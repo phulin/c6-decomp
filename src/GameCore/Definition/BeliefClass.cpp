@@ -1,12 +1,12 @@
 #include "GameCore/Definition/BeliefClass.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eb1b0
 void BeliefClass::SetBeliefClassType(const char* beliefClassType) {
     m_BeliefClassType = beliefClassType ? beliefClassType : "";
-    m_BeliefClassTypeHash = beliefClassType ? c6::initialization::MakeHash(beliefClassType) : 0;
+    m_BeliefClassTypeHash = beliefClassType ? GameCore::Utilities::MakeHash(beliefClassType) : 0;
 }
 
 // Linux XP2 RVA 0x21eb1f0

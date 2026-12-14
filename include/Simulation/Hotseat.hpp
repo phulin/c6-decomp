@@ -4,11 +4,15 @@
 
 #include <memory>
 
-namespace c6 {
+namespace Simulation {
 
 struct PlayerUpkeep;
-namespace found_city { struct Record; }
-namespace initialization { struct StartingGrants; }
+}
+
+namespace GameCore::City { struct Instance; }
+
+namespace Simulation {
+namespace Initialization { struct StartingGrants; }
 
 // Local driver for the two-capital scenario. References into the game, player
 // managers and city rosters remain stable for the lifetime of this session.
@@ -19,11 +23,11 @@ public:
     GameSession(const GameSession&) = delete;
     GameSession& operator=(const GameSession&) = delete;
 
-    Game game;
-    [[nodiscard]] const Processor& turns() const;
-    [[nodiscard]] const initialization::StartingGrants& units() const;
+    GameCore::Game::Instance game;
+    [[nodiscard]] const GameCore::Phase::Processor& turns() const;
+    [[nodiscard]] const Initialization::StartingGrants& units() const;
     [[nodiscard]] const PlayerUpkeep& player(std::int32_t id) const;
-    [[nodiscard]] const found_city::Record& capital(std::int32_t id) const;
+    [[nodiscard]] const GameCore::City::Instance& capital(std::int32_t id) const;
     [[nodiscard]] bool ready(std::int32_t id) const;
     [[nodiscard]] bool processing() const;
     [[nodiscard]] std::int32_t pending() const;
@@ -37,4 +41,4 @@ private:
 
 void game_command(std::istream&, std::ostream&, GameSession&);
 
-} // namespace c6
+} // namespace Simulation

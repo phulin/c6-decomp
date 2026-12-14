@@ -6,14 +6,14 @@ namespace GameEffects::Requirements {
 
 class CombatOtherPlayerIsHuman : public GameEffects::Requirements::SimpleRequirement {
 public:
-    explicit CombatOtherPlayerIsHuman(c6::modifiers::events::PlotEvents&);
+    explicit CombatOtherPlayerIsHuman(Simulation::Modifiers::Events::PlotEvents&);
     ~CombatOtherPlayerIsHuman() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool OnInitialize(const c6::requirements::Parameters&) override;
-    c6::requirements::State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
 private:
-    c6::modifiers::events::PlotEvents& data_;
+    Simulation::Modifiers::Events::PlotEvents& data_;
 };
 
 } // namespace GameEffects::Requirements

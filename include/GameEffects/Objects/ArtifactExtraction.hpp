@@ -5,27 +5,28 @@
 
 #include <string>
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events { struct ObjectStream; }
+namespace GameEffects::Objects {
 
-struct ArtifactExtractionObject final : ModifierObject, PlotInterface, GameInterface, RandomInterface {
-    ArtifactExtractionObject(Objects& objects, PlotCoord location, Id turn);
-    ObjectTypeId GetTypeId() const override;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+struct ArtifactExtraction final : ModifierObject, Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::RandomInterface {
+    ArtifactExtraction(Simulation::Modifiers::Events::Objects& objects, Simulation::PlotCoord location, Simulation::Modifiers::Id turn);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
     bool Less(const ModifierObject& other) const override;
     bool Equal(const ModifierObject& other) const override;
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    const Map::Plot* GetPlot() const override;
-    Id GetPlotIndex() const override;
-    PlotCoord GetPlotLocation() const override;
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    Simulation::Modifiers::Id GetPlotIndex() const override;
+    Simulation::PlotCoord GetPlotLocation() const override;
     bool IsFixedLocation() const;
-    Id GetRandomValue(Id index) const override;
+    Simulation::Modifiers::Id GetRandomValue(Simulation::Modifiers::Id index) const override;
 private:
-    friend struct ObjectStream;
-    Objects& objects;
-    PlotCoord location;
-    Id turn, roll;
+    friend Simulation::Modifiers::Events::ObjectStream;
+    Simulation::Modifiers::Events::Objects& objects;
+    Simulation::PlotCoord location;
+    Simulation::Modifiers::Id turn, roll;
 
 public:
     // XP2 declaration 0x23724a0
@@ -41,6 +42,10 @@ public:
     std::string ToString() const;
 };
 
+} // namespace GameEffects::Objects
+
+namespace Simulation::Modifiers::Events {
+
 Object MakeObject(Objects& objects, PlotCoord location, Id turn);
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

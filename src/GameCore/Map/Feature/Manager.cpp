@@ -11,20 +11,24 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace c6 {
+namespace GameCore::Map::Feature {
 
-map_turn::FeatureManager::FeatureManager(const plot_yield::Rules& parent) : rules(parent) {}
+Manager::Manager(const GameCore::Map::Improvement::Yields& parent) : rules(parent) {}
+
+} // namespace GameCore::Map::Feature
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2dd2c00
-map_turn::VolcanoManager::VolcanoManager(terrain::Builder& builder, world::RandomEvents& state,
-                                        random_events::Manager& disasters, const RiverManager& water)
-    : FeatureManager(builder.world.build.yields), terrain(builder), world(state),
+MapTurn::VolcanoManager::VolcanoManager(GameCore::Map::Terrain::Builder& builder, World::RandomEvents& state,
+                                        Simulation::RandomEvents::Manager& disasters, const GameCore::Map::River::Manager& water)
+    : GameCore::Map::Feature::Manager(builder.world.build.yields), terrain(builder), world(state),
       events(disasters), rivers(water), parent(&rules.map) {}
 
 namespace {
 
-using map_turn::Id;
-using map_turn::Report;
+using MapTurn::Id;
+using MapTurn::Report;
 
 constexpr PlotCoord invalid_plot{-9999, -9999};
 
@@ -32,7 +36,7 @@ Id end_turn(Id start, Id duration) {
     return static_cast<Id>(static_cast<std::uint32_t>(start) + duration);
 }
 
-void report(const map_turn::Reports& reports, const plot_yield::Rules& rules,
+void report(const MapTurn::Reports& reports, const GameCore::Map::Improvement::Yields& rules,
             Report::Type type, Id plot, bool active, std::optional<bool> prevented = {}) {
     if (!reports.send) return;
     const auto location = rules.map.GetPlotXY(plot);
@@ -40,7 +44,7 @@ void report(const map_turn::Reports& reports, const plot_yield::Rules& rules,
     reports.send({type, location, active, revealed, prevented});
 }
 
-void report_eruption(const map_turn::FeatureManager& manager, const world::Volcano& volcano,
+void report_eruption(const GameCore::Map::Feature::Manager& manager, const GameCore::Map::Feature::Volcano& volcano,
                      bool active) {
     report(manager.reports, manager.rules, Report::Type::eruption, volcano.plot, active);
     for (const auto plot : volcano.affected_plots) {
@@ -48,7 +52,7 @@ void report_eruption(const map_turn::FeatureManager& manager, const world::Volca
     }
 }
 
-bool is_erupting(const std::vector<world::Eruption>& eruptions, Id turn,
+bool is_erupting(const std::vector<World::Eruption>& eruptions, Id turn,
                  Id* severity, Id* remaining) {
     if (eruptions.empty()) return false;
     const auto& last = eruptions.back();
@@ -59,14 +63,14 @@ bool is_erupting(const std::vector<world::Eruption>& eruptions, Id turn,
     return true;
 }
 
-bool ends_now(const std::vector<world::Eruption>& eruptions, Id turn) {
+bool ends_now(const std::vector<World::Eruption>& eruptions, Id turn) {
     if (eruptions.empty()) return false;
     const auto& last = eruptions.back();
     return end_turn(last.start, last.duration) == turn;
 }
 
-Id count_eruptions(const std::vector<world::Eruption>& eruptions, Id severity) {
-    return static_cast<Id>(std::ranges::count_if(eruptions, [severity](const world::Eruption& e) {
+Id count_eruptions(const std::vector<World::Eruption>& eruptions, Id severity) {
+    return static_cast<Id>(std::ranges::count_if(eruptions, [severity](const World::Eruption& e) {
         return severity < 0 || severity == e.severity;
     }));
 }
@@ -78,43 +82,53 @@ Id divide_q8(Id a, Id b) {
 
 } // namespace
 
-namespace map_turn {
+}
+
+namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd2b10
-void FeatureManager::RegisterComponent(components::Map& map, const char* name,
-                                       components::MapFactory factory) {
+void Manager::RegisterComponent(Simulation::Components::Map& map, const char* name,
+                                       Simulation::Components::MapFactory factory) {
     map.feature_index = map.RegisterComponent(name, factory);
 }
 
 // Linux XP2 RVA 0x2dd2a50
-const FeatureManager* FeatureManager::Get(const components::Game& game) {
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
     if (!game.map) return nullptr;
     const auto* slot = game.map->GetComponentByIndex(game.map->feature_index);
-    const auto* binding = dynamic_cast<const components::FeatureComponent*>(slot);
+    const auto* binding = dynamic_cast<const Simulation::Components::FeatureComponent*>(slot);
     return binding ? &binding->manager : nullptr;
 }
 
 // Linux XP2 RVA 0x2dd2ab0
-FeatureManager* FeatureManager::Edit(components::Game& game) {
+Manager* Manager::Edit(Simulation::Components::Game& game) {
     if (!game.map) return nullptr;
     auto* slot = game.map->EditComponentByIndex(game.map->feature_index);
-    auto* binding = dynamic_cast<components::FeatureComponent*>(slot);
+    auto* binding = dynamic_cast<Simulation::Components::FeatureComponent*>(slot);
     return binding ? &binding->manager : nullptr;
 }
 
+} // namespace GameCore::Map::Feature
+
+namespace Simulation {
+
+namespace MapTurn {
+
 // Linux XP2 RVA 0x2dd86a0
-void StoreVolcanoPlot::operator()(const Map::Plot* plot) const {
+void StoreVolcanoPlot::operator()(const GameCore::Map::IInstance::Plot* plot) const {
     plots.push_back(plot->index);
 }
 
 // Linux XP2 RVA 0x2dd86d0
-bool NamedVolcano::operator()(const world::Volcano& row) const {
+bool NamedVolcano::operator()(const GameCore::Map::Feature::Volcano& row) const {
     return row.type == type;
 }
 
-} // namespace map_turn
+} // namespace MapTurn
 
-namespace world {
+}
+
+namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd9a40
 bool Volcano::IsNaturalWonder() const { return false; }
@@ -123,20 +137,20 @@ bool Volcano::IsNaturalWonder() const { return false; }
 bool NaturalWonderVolcano::IsNaturalWonder() const { return true; }
 
 // Linux XP2 RVA 0x2dd9610
-const std::vector<Id>& Volcano::GetEruptionPeriods() const { return periods_q8; }
+const std::vector<Simulation::World::Id>& Volcano::GetEruptionPeriods() const { return periods_q8; }
 
 // Linux XP2 RVA 0x2dd1e90
-void Volcano::StoreVolcanoData(const Map& map, const RandomEvents& game,
-                               const random_events::Manager& events) {
+void Volcano::StoreVolcanoData(const GameCore::Map::IInstance& map, const Simulation::World::RandomEvents& game,
+                               const Simulation::RandomEvents::Manager& events) {
     if (plot == -1) return;
     const auto* center = map.GetPlot(plot);
     if (!center) throw std::out_of_range("volcano plot");
-    map.IterateNeighbors(center, 1, map_turn::StoreVolcanoPlot{affected_plots});
-    const Id turns = Id(std::uint32_t(game.GetExpectedGameTurns()) << 8);
-    const Id setting = game.configured_realism;
+    map.IterateNeighbors(center, 1, Simulation::MapTurn::StoreVolcanoPlot{affected_plots});
+    const Simulation::World::Id turns = Simulation::World::Id(std::uint32_t(game.GetExpectedGameTurns()) << 8);
+    const Simulation::World::Id setting = game.configured_realism;
     for (const auto& row : events.definitions) {
-        if (row.effect_operator != random_events::volcano) continue;
-        const Id severity = row.severity;
+        if (row.effect_operator != Simulation::RandomEvents::volcano) continue;
+        const Simulation::World::Id severity = row.severity;
         while (severity >= std::ssize(periods_q8)) {
             periods_q8.push_back(-256);
             chances_q8.push_back(0);
@@ -145,15 +159,21 @@ void Volcano::StoreVolcanoData(const Map& map, const RandomEvents& game,
         if (!(frequency > 0)) continue;
         const float whole = std::floor(frequency);
         if (whole >= 0x1p31f) throw std::domain_error("invalid eruption frequency");
-        const auto raw = Id((std::uint32_t(whole) << 8) | std::uint32_t((frequency - whole) * 256));
-        periods_q8.at(severity) = divide_q8(turns, raw);
-        chances_q8.at(severity) = divide_q8(100 * 256, periods_q8[severity]);
+        const auto raw = Simulation::World::Id((std::uint32_t(whole) << 8) | std::uint32_t((frequency - whole) * 256));
+        periods_q8.at(severity) = Simulation::divide_q8(turns, raw);
+        chances_q8.at(severity) = Simulation::divide_q8(100 * 256, periods_q8[severity]);
     }
 }
 
+} // namespace GameCore::Map::Feature
+
+namespace Simulation {
+
+namespace World {
+
 // Linux XP2 RVA 0x2dd5d50
-const Volcano* Volcanoes::GetVolcano(Id type) const {
-    const auto it = std::ranges::find_if(normal, map_turn::NamedVolcano{type});
+const GameCore::Map::Feature::Volcano* Volcanoes::GetVolcano(Id type) const {
+    const auto it = std::ranges::find_if(normal, MapTurn::NamedVolcano{type});
     return it == normal.end() ? nullptr : &*it;
 }
 
@@ -196,12 +216,12 @@ std::uint32_t Volcanoes::GetTotalVolcanoes() const {
     return std::uint32_t(GetNumNormalVolcanoes(false)) + GetNumNaturalWonderVolcanoes();
 }
 
-} // namespace world
+} // namespace World
 
-namespace map_turn {
+namespace MapTurn {
 
 // Linux XP2 RVA 0x2dd2ea0
-void VolcanoManager::Initialize(const Map* map) {
+void VolcanoManager::Initialize(const GameCore::Map::IInstance* map) {
     parent = map;
     Reset();
 }
@@ -220,7 +240,7 @@ void VolcanoManager::Reset() {
     events.climate.ice.clear();
     terrain.volcano_by_plot.clear();
     terrain.volcanoes = &world.volcanoes;
-    terrain.store_volcano_data = [&map = rules.map, &game = world, &manager = events](world::Volcano& site) {
+    terrain.store_volcano_data = [&map = rules.map, &game = world, &manager = events](GameCore::Map::Feature::Volcano& site) {
         site.StoreVolcanoData(map, game, manager);
     };
 }
@@ -239,14 +259,14 @@ void VolcanoManager::RebuildVolcanoMap() {
 namespace {
 
 template<class Predicate>
-bool at_volcano(const terrain::Builder::VolcanoAt& site, Predicate check) {
-    if (const auto* normal = std::get_if<const world::Volcano*>(&site)) return check(**normal);
-    if (const auto* wonder = std::get_if<const world::NaturalWonderVolcano*>(&site)) return check(**wonder);
+bool at_volcano(const GameCore::Map::Terrain::Builder::VolcanoAt& site, Predicate check) {
+    if (const auto* normal = std::get_if<const GameCore::Map::Feature::Volcano*>(&site)) return check(**normal);
+    if (const auto* wonder = std::get_if<const GameCore::Map::Feature::NaturalWonderVolcano*>(&site)) return check(**wonder);
     return false;
 }
 
 template<class Predicate>
-bool adjacent_volcano(const terrain::Builder& terrain, Id plot, const RiverManager* rivers,
+bool adjacent_volcano(const GameCore::Map::Terrain::Builder& terrain, Id plot, const GameCore::Map::River::Manager* rivers,
                       Predicate check) {
     const auto& rules = terrain.world.build.yields;
     const auto* p = rules.map.GetPlot(plot);
@@ -264,7 +284,7 @@ bool adjacent_volcano(const terrain::Builder& terrain, Id plot, const RiverManag
 Id VolcanoManager::GetVolcanoType(Id plot) const {
     const auto site = terrain.GetVolcanoAt(plot);
     if (at_volcano(site, [](const auto& v) { return v.IsNaturalWonder(); })) return -1;
-    const auto* normal = std::get_if<const world::Volcano*>(&site);
+    const auto* normal = std::get_if<const GameCore::Map::Feature::Volcano*>(&site);
     return normal ? (*normal)->type : -1;
 }
 
@@ -300,64 +320,72 @@ bool VolcanoManager::IsTileEruptionSusceptible(Id plot) const {
     return adjacent_volcano(terrain, plot, nullptr, [&](Id other) { return IsActive(other); });
 }
 
-} // namespace map_turn
+} // namespace MapTurn
 
-namespace world {
+}
+
+namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2a13670
-const std::vector<Id>& Volcano::GetAffectedPlots() const {
+const std::vector<Simulation::World::Id>& Volcano::GetAffectedPlots() const {
     return affected_plots;
 }
 
 // Linux XP2 RVA 0x2dd2150
-Id Volcano::GetEruptions(Id severity) const {
-    return count_eruptions(eruptions, severity);
+Simulation::World::Id Volcano::GetEruptions(Simulation::World::Id severity) const {
+    return Simulation::count_eruptions(eruptions, severity);
 }
 
 // Linux XP2 RVA 0x2dd21a0
-void Volcano::SetErupting(const Eruption& eruption, const map_turn::FeatureManager& manager) {
+void Volcano::SetErupting(const Simulation::World::Eruption& eruption, const Manager& manager) {
     eruptions.push_back(eruption);
-    if (!manager.generating) report_eruption(manager, *this, true);
+    if (!manager.generating) Simulation::report_eruption(manager, *this, true);
 }
 
 // Linux XP2 RVA 0x2dd2410
-void Volcano::DoTurn(Id turn, const map_turn::FeatureManager& manager) {
-    if (ends_now(eruptions, turn)) report_eruption(manager, *this, false);
+void Volcano::DoTurn(Simulation::World::Id turn, const Manager& manager) {
+    if (Simulation::ends_now(eruptions, turn)) Simulation::report_eruption(manager, *this, false);
 }
 
 // Linux XP2 RVA 0x2dd2670
-bool Volcano::IsErupting(Id turn, Id* severity, Id* remaining) const {
-    return is_erupting(eruptions, turn, severity, remaining);
+bool Volcano::IsErupting(Simulation::World::Id turn, Simulation::World::Id* severity, Simulation::World::Id* remaining) const {
+    return Simulation::is_erupting(eruptions, turn, severity, remaining);
 }
 
 // Linux XP2 RVA 0x2dd26e0
-Id NaturalWonderVolcano::GetEruptions(Id severity) const {
-    return count_eruptions(eruptions, severity);
+Simulation::World::Id NaturalWonderVolcano::GetEruptions(Simulation::World::Id severity) const {
+    return Simulation::count_eruptions(eruptions, severity);
 }
 
 // Linux XP2 RVA 0x2dd2730
-void NaturalWonderVolcano::SetErupting(const Eruption& eruption,
-                                      const map_turn::FeatureManager& manager) {
+void NaturalWonderVolcano::SetErupting(const Simulation::World::Eruption& eruption,
+                                      const Manager& manager) {
     eruptions.push_back(eruption);
     if (!manager.generating && !plots.empty()) {
-        report(manager.reports, manager.rules, Report::Type::eruption, plots.front(), true);
+        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::eruption, plots.front(), true);
     }
 }
 
 // Linux XP2 RVA 0x2dd2880
-void NaturalWonderVolcano::DoTurn(Id turn, const map_turn::FeatureManager& manager) {
-    if (ends_now(eruptions, turn) && !plots.empty()) {
-        report(manager.reports, manager.rules, Report::Type::eruption, plots.front(), false);
+void NaturalWonderVolcano::DoTurn(Simulation::World::Id turn, const Manager& manager) {
+    if (Simulation::ends_now(eruptions, turn) && !plots.empty()) {
+        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::eruption, plots.front(), false);
     }
 }
 
 // Linux XP2 RVA 0x2dd29e0
-bool NaturalWonderVolcano::IsErupting(Id turn, Id* severity, Id* remaining) const {
-    return is_erupting(eruptions, turn, severity, remaining);
+bool NaturalWonderVolcano::IsErupting(Simulation::World::Id turn, Simulation::World::Id* severity, Simulation::World::Id* remaining) const {
+    return Simulation::is_erupting(eruptions, turn, severity, remaining);
 }
 
+} // namespace GameCore::Map::Feature
+
+namespace Simulation {
+
+namespace World {
+
 // Linux XP2 RVA 0x2dd5c30
-void Volcanoes::MarkErupted(Id type, Id severity, Id turn, const map_turn::FeatureManager& manager) {
+void Volcanoes::MarkErupted(Id type, Id severity, Id turn, const GameCore::Map::Feature::Manager& manager) {
     for (auto& volcano : normal) {
         if (volcano.type == type) {
             volcano.SetErupting({turn, GetDefaultEruptionDuration(severity), severity}, manager);
@@ -366,7 +394,7 @@ void Volcanoes::MarkErupted(Id type, Id severity, Id turn, const map_turn::Featu
 }
 
 // Linux XP2 RVA 0x2dd6300
-PlotCoord Volcanoes::GetVolcanoLocation(Id type, const Map& map) const {
+PlotCoord Volcanoes::GetVolcanoLocation(Id type, const GameCore::Map::IInstance& map) const {
     for (const auto& volcano : normal) {
         if (volcano.type == type) return map.GetPlotXY(volcano.plot);
     }
@@ -397,7 +425,7 @@ const std::vector<Id>& Volcanoes::GetNaturalWonderVolcanoLocation(Id feature) co
 
 // Linux XP2 RVA 0x2dd8060
 void Volcanoes::MarkEruptedNaturalWonder(Id feature, Id severity, Id turn,
-                                         const map_turn::FeatureManager& manager) {
+                                         const GameCore::Map::Feature::Manager& manager) {
     for (auto& volcano : wonders) {
         if (volcano.feature == feature) {
             volcano.SetErupting({turn, GetDefaultEruptionDuration(severity), severity}, manager);
@@ -412,12 +440,14 @@ Id Volcanoes::GetNumNaturalWondersEruptions() const {
     return static_cast<Id>(count);
 }
 
-} // namespace world
+} // namespace World
 
-namespace map_turn {
+}
+
+namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd33f0
-void FeatureManager::CalculateSusceptibleTiles(const world::Volcanoes& volcanoes) {
+void Manager::CalculateSusceptibleTiles(const Simulation::World::Volcanoes& volcanoes) {
     susceptible.clear();
     for (const auto& volcano : volcanoes.normal) {
         if (!volcano.IsActive()) continue;
@@ -432,20 +462,20 @@ void FeatureManager::CalculateSusceptibleTiles(const world::Volcanoes& volcanoes
 }
 
 // Linux XP2 RVA 0x2dd3610
-void FeatureManager::DoTurn(Id turn, world::Volcanoes& volcanoes) {
+void Manager::DoTurn(Simulation::MapTurn::Id turn, Simulation::World::Volcanoes& volcanoes) {
     UpdateVolcanoes(turn, volcanoes);
     CalculateSusceptibleTiles(volcanoes);
 }
 
 // Linux XP2 RVA 0x2dd3630
-void FeatureManager::UpdateVolcanoes(Id turn, world::Volcanoes& volcanoes) const {
+void Manager::UpdateVolcanoes(Simulation::MapTurn::Id turn, Simulation::World::Volcanoes& volcanoes) const {
     for (auto& volcano : volcanoes.normal) volcano.DoTurn(turn, *this);
     for (auto& volcano : volcanoes.wonders) volcano.DoTurn(turn, *this);
 }
 
 // Linux XP2 RVA 0x2dd68f0
-void FeatureManager::GetEruptionSusceptibleTiles(Id player, std::vector<Id>& out,
-        const std::function<bool(Id, Id)>& is_revealed) const {
+void Manager::GetEruptionSusceptibleTiles(Simulation::MapTurn::Id player, std::vector<Simulation::MapTurn::Id>& out,
+        const std::function<bool(Simulation::MapTurn::Id, Simulation::MapTurn::Id)>& is_revealed) const {
     out.clear();
     for (const auto plot : susceptible) {
         if (is_revealed(player, plot) && !rules.plots.at(plot).impassable) out.push_back(plot);
@@ -453,11 +483,11 @@ void FeatureManager::GetEruptionSusceptibleTiles(Id player, std::vector<Id>& out
 }
 
 // Linux XP2 RVA 0x2dd6cb0
-std::vector<Id> FeatureManager::GetAffectedNaturalWonderPlots(
-        Id feature, const world::Volcanoes& volcanoes) const {
-    std::vector<Id> affected;
+std::vector<Simulation::MapTurn::Id> Manager::GetAffectedNaturalWonderPlots(
+        Simulation::MapTurn::Id feature, const Simulation::World::Volcanoes& volcanoes) const {
+    std::vector<Simulation::MapTurn::Id> affected;
     const auto& plots = volcanoes.GetNaturalWonderVolcanoLocation(feature);
-    for (Id i = 0; i < static_cast<Id>(plots.size()); ++i) {
+    for (Simulation::MapTurn::Id i = 0; i < static_cast<Simulation::MapTurn::Id>(plots.size()); ++i) {
         const auto center = rules.map.GetPlotXY(plots[i]);
         // XP2 passes the outer plot ordinal as the direction on all six iterations.
         for (int repeat = 0; repeat < 6; ++repeat) {
@@ -470,66 +500,62 @@ std::vector<Id> FeatureManager::GetAffectedNaturalWonderPlots(
     return affected;
 }
 
-} // namespace map_turn
+} // namespace GameCore::Map::Feature
 
-namespace plot_yield {
+namespace GameCore::Map::River {
 
 // Linux XP2 RVA 0x2d61470
-Index River::GetID() const { return id; }
+Simulation::PlotYield::Index Instance::GetID() const { return id; }
 
 // Linux XP2 RVA 0x2d66ff0
-Index River::GetType() const { return type; }
+Simulation::PlotYield::Index Instance::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2de4290
-void River::SetFlooded(const Flood& flood, const map_turn::RiverManager& manager) {
+void Instance::SetFlooded(const Simulation::PlotYield::Flood& flood, const Manager& manager) {
     const auto prevented = flood.prevented;
     floods.push_back(flood);
     if (manager.generating) return;
     for (const auto plot : floodplains) {
-        report(manager.reports, manager.rules, Report::Type::flood, plot, true, prevented);
+        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::flood, plot, true, prevented);
     }
 }
 
 // Linux XP2 RVA 0x2de4450
-bool River::IsFlooded(Index turn, Flood* out) const {
+bool Instance::IsFlooded(Simulation::PlotYield::Index turn, Simulation::PlotYield::Flood* out) const {
     if (floods.empty()) return false;
     const auto& last = floods.back();
-    if (end_turn(last.start, last.duration) <= turn) return false;
+    if (Simulation::end_turn(last.start, last.duration) <= turn) return false;
     if (out) *out = last;
     return true;
 }
 
 // Linux XP2 RVA 0x2de44b0
-void River::DoTurn(Index turn, const map_turn::RiverManager& manager) {
+void Instance::DoTurn(Simulation::PlotYield::Index turn, const Manager& manager) {
     if (floods.empty()) return;
     const auto& last = floods.back();
-    if (end_turn(last.start, last.duration) != turn) return;
+    if (Simulation::end_turn(last.start, last.duration) != turn) return;
     for (const auto plot : floodplains) {
-        report(manager.reports, manager.rules, Report::Type::flood, plot, false);
+        Simulation::report(manager.reports, manager.rules, Simulation::MapTurn::Report::Type::flood, plot, false);
     }
 }
 
 // Linux XP2 RVA 0x2de4640
-bool River::IsPlotInFloodplain(Index plot) const {
+bool Instance::IsPlotInFloodplain(Simulation::PlotYield::Index plot) const {
     return std::ranges::find(floodplains, plot) != floodplains.end();
 }
 
 // Linux XP2 RVA 0x2de9d00
-bool River::IsFloodable() const {
+bool Instance::IsFloodable() const {
     return type != -1 && !floodplains.empty();
 }
 
 // Linux XP2 RVA 0x2de9d20
-Index River::GetNumFloods() const {
-    return static_cast<Index>(floods.size());
+Simulation::PlotYield::Index Instance::GetNumFloods() const {
+    return static_cast<Simulation::PlotYield::Index>(floods.size());
 }
 
-} // namespace plot_yield
-
-namespace map_turn {
-
 // Linux XP2 RVA 0x2de4f50
-const plot_yield::River* RiverDataModel::GetRiver(Id type) const {
+const Instance* RiverDataModel::GetRiver(Simulation::MapTurn::Id type) const {
     for (const auto* river : rivers) {
         if (river->type == type) return river;
     }
@@ -537,7 +563,7 @@ const plot_yield::River* RiverDataModel::GetRiver(Id type) const {
 }
 
 // Linux XP2 RVA 0x2de5020
-const plot_yield::River* RiverDataModel::GetRiverByID(Id id) const {
+const Instance* RiverDataModel::GetRiverByID(Simulation::MapTurn::Id id) const {
     for (const auto* river : rivers) {
         if (river->GetID() == id) return river;
     }
@@ -545,10 +571,10 @@ const plot_yield::River* RiverDataModel::GetRiverByID(Id id) const {
 }
 
 // Linux XP2 RVA 0x2de50e0
-std::vector<Id> RiverDataModel::GetRiverTypes(Id plot) const {
-    std::vector<Id> types;
+std::vector<Simulation::MapTurn::Id> RiverDataModel::GetRiverTypes(Simulation::MapTurn::Id plot) const {
+    std::vector<Simulation::MapTurn::Id> types;
     if (plot >= 0 && plot < std::ssize(plot_river_ids)) {
-        for (const Id id : plot_river_ids[plot]) {
+        for (const Simulation::MapTurn::Id id : plot_river_ids[plot]) {
             if (const auto* river = GetRiverByID(id)) types.push_back(river->GetType());
         }
     }
@@ -556,24 +582,24 @@ std::vector<Id> RiverDataModel::GetRiverTypes(Id plot) const {
 }
 
 // Linux XP2 RVA 0x2de5930
-PlotCoord RiverDataModel::GetFloodplainLocation(Id type, const Map& map) const {
+Simulation::PlotCoord RiverDataModel::GetFloodplainLocation(Simulation::MapTurn::Id type, const GameCore::Map::IInstance& map) const {
     for (const auto* river : rivers) {
         if (river->type == type && !river->floodplains.empty()) {
             return map.GetPlot(river->floodplains.front())->location;
         }
     }
-    return invalid_plot;
+    return Simulation::invalid_plot;
 }
 
 // Linux XP2 RVA 0x2de5b00
-Id RiverDataModel::GetNumFloods() const {
+Simulation::MapTurn::Id RiverDataModel::GetNumFloods() const {
     std::uint32_t count = 0;
     for (const auto* river : rivers) count += river->GetNumFloods();
-    return static_cast<Id>(count);
+    return static_cast<Simulation::MapTurn::Id>(count);
 }
 
 // Linux XP2 RVA 0x2de5b50
-const plot_yield::River* RiverDataModel::GetRiverInstanceForFloodplain(Id plot) const {
+const Instance* RiverDataModel::GetRiverInstanceForFloodplain(Simulation::MapTurn::Id plot) const {
     for (const auto* river : rivers) {
         if (river->IsPlotInFloodplain(plot)) return river;
     }
@@ -581,21 +607,21 @@ const plot_yield::River* RiverDataModel::GetRiverInstanceForFloodplain(Id plot) 
 }
 
 // Linux XP2 RVA 0x2de5c50
-bool RiverDataModel::IsFlooded(Id plot, Id turn, plot_yield::Flood* out) const {
+bool RiverDataModel::IsFlooded(Simulation::MapTurn::Id plot, Simulation::MapTurn::Id turn, Simulation::PlotYield::Flood* out) const {
     const auto* river = GetRiverInstanceForFloodplain(plot);
     return river && river->IsFlooded(turn, out);
 }
 
 // Linux XP2 RVA 0x21d5990
-std::vector<Id> RiverManager::GetRiverTypes(Id plot) const {
+std::vector<Simulation::MapTurn::Id> Manager::GetRiverTypes(Simulation::MapTurn::Id plot) const {
     return GetRiverModel().GetRiverTypes(plot);
 }
 
 // Linux XP2 RVA 0x2de95e0
-void RiverManager::DamageAllStructures(Id type, disaster_damage::Manager& damage) const {
+void Manager::DamageAllStructures(Simulation::MapTurn::Id type, GameCore::Game::RandomEvents& damage) const {
     const auto* river = GetRiver(type);
     if (!river) throw std::invalid_argument("missing river for structure damage");
-    for (const Id plot : river->floodplains) {
+    for (const Simulation::MapTurn::Id plot : river->floodplains) {
         const auto& tile = rules.plots.at(plot);
         if (tile.GetDistrictType() != -1) damage.PillageDistrict(plot);
         if (tile.GetImprovementType() != -1) damage.PillageImprovement(plot);
@@ -603,73 +629,72 @@ void RiverManager::DamageAllStructures(Id type, disaster_damage::Manager& damage
 }
 
 // Linux XP2 RVA 0x21d59e0
-const plot_yield::River* RiverManager::GetRiver(Id type) const {
+const Instance* Manager::GetRiver(Simulation::MapTurn::Id type) const {
     return GetRiverModel().GetRiver(type);
 }
 
 // Linux XP2 RVA 0x2a13560
-Id RiverManager::GetNumFloods() const {
+Simulation::MapTurn::Id Manager::GetNumFloods() const {
     return GetRiverModel().GetNumFloods();
 }
 
 // Linux XP2 RVA 0x2de67b0
-void RiverManager::DoTurn(Id turn) {
+void Manager::DoTurn(Simulation::MapTurn::Id turn) {
     UpdateFloods(turn);
 }
 
 // Linux XP2 RVA 0x2de67c0
-void RiverManager::UpdateFloods(Id turn) {
+void Manager::UpdateFloods(Simulation::MapTurn::Id turn) {
     for (auto* river : rivers) river->DoTurn(turn, *this);
 }
 
 // Linux XP2 RVA 0x2de92a0
-void RiverManager::MarkFlooded(Id type, Id severity, Id turn, bool prevented) {
+void Manager::MarkFlooded(Simulation::MapTurn::Id type, Simulation::MapTurn::Id severity, Simulation::MapTurn::Id turn, bool prevented) {
     for (auto* river : rivers) {
         if (river->type == type) river->SetFlooded({turn, 1, severity, prevented}, *this);
     }
 }
 
 // Linux XP2 RVA 0x2de9780
-Id RiverManager::GetDefaultFloodDuration(Id) {
+Simulation::MapTurn::Id Manager::GetDefaultFloodDuration(Simulation::MapTurn::Id) {
     return 1;
 }
 
 // Linux XP2 RVA 0x2dea170
-PlotCoord RiverManager::GetFloodplainLocation(Id type) const {
+Simulation::PlotCoord Manager::GetFloodplainLocation(Simulation::MapTurn::Id type) const {
     return GetRiverModel().GetFloodplainLocation(type, rules.map);
 }
 
-} // namespace map_turn
-} // namespace c6
+} // namespace GameCore::Map::River
 
-namespace c6::map_turn {
+namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd2a70
-const FeatureManager& FeatureManager::Get(const components::Map* parent) {
+const Manager& Manager::Get(const Simulation::Components::Map* parent) {
     auto* slot = parent->GetComponentByIndex(parent->feature_index);
-    return static_cast<const components::FeatureComponent*>(slot)->manager;
+    return static_cast<const Simulation::Components::FeatureComponent*>(slot)->manager;
 }
 
 // Linux XP2 RVA 0x2dd2a90
-const FeatureManager& FeatureManager::Get(const components::Map& parent) {
+const Manager& Manager::Get(const Simulation::Components::Map& parent) {
     auto* slot = parent.GetComponentByIndex(parent.feature_index);
-    return static_cast<const components::FeatureComponent*>(slot)->manager;
+    return static_cast<const Simulation::Components::FeatureComponent*>(slot)->manager;
 }
 
 // Linux XP2 RVA 0x2dd2ad0
-FeatureManager& FeatureManager::Edit(components::Map* parent) {
+Manager& Manager::Edit(Simulation::Components::Map* parent) {
     auto* slot = parent->EditComponentByIndex(parent->feature_index);
-    return static_cast<components::FeatureComponent*>(slot)->manager;
+    return static_cast<Simulation::Components::FeatureComponent*>(slot)->manager;
 }
 
 // Linux XP2 RVA 0x2dd2af0
-FeatureManager& FeatureManager::Edit(components::Map& parent) {
+Manager& Manager::Edit(Simulation::Components::Map& parent) {
     auto* slot = parent.EditComponentByIndex(parent.feature_index);
-    return static_cast<components::FeatureComponent*>(slot)->manager;
+    return static_cast<Simulation::Components::FeatureComponent*>(slot)->manager;
 }
 
 // XP2 pending 0x2dd2b80
-GameCore::Map::Feature::Manager * FeatureManager::CreateComponent(GameCore::Map::IInstance * pkParent) {
+GameCore::Map::Feature::Manager * Manager::CreateComponent(GameCore::Map::IInstance * pkParent) {
     /* XP2 assembly
     0x2dd2b80: push   rbp
     0x2dd2b81: push   r14
@@ -708,7 +733,7 @@ GameCore::Map::Feature::Manager * FeatureManager::CreateComponent(GameCore::Map:
 }
 
 // XP2 pending 0x2dd2fd0
-bool FeatureManager::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {
+bool Manager::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {
     /* XP2 assembly
     0x2dd2fd0: push   rbp
     0x2dd2fd1: push   r15
@@ -898,7 +923,7 @@ bool FeatureManager::Read(Serialization::IStream & loadFrom, unsigned int uiBloc
 }
 
 // XP2 pending 0x2dd35a0
-bool FeatureManager::Write(Serialization::OStream & saveTo) const {
+bool Manager::Write(Serialization::OStream & saveTo) const {
     /* XP2 assembly
     0x2dd35a0: push   r14
     0x2dd35a2: push   rbx
@@ -933,7 +958,7 @@ bool FeatureManager::Write(Serialization::OStream & saveTo) const {
 }
 
 // XP2 pending 0x2dd54e0
-void FeatureManager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded) {
+void Manager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost, int iFertilityAdded) {
     /* XP2 assembly
     0x2dd54e0: push   rbp
     0x2dd54e1: push   r15
@@ -1361,7 +1386,7 @@ void FeatureManager::SendNotification(GameCore::NamedVolcanoTypes eVolcano, Game
 }
 
 // XP2 pending 0x2dd6060
-Localization::String FeatureManager::GetVolcanoName(int iPlotIndex) const {
+Localization::String Manager::GetVolcanoName(int iPlotIndex) const {
     /* XP2 assembly
     0x2dd6060: push   rbp
     0x2dd6061: push   r15
@@ -1457,7 +1482,7 @@ Localization::String FeatureManager::GetVolcanoName(int iPlotIndex) const {
 }
 
 // XP2 pending 0x2dd61b0
-Localization::String FeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
+Localization::String Manager::GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const {
     /* XP2 assembly
     0x2dd61b0: push   rbp
     0x2dd61b1: push   r15
@@ -1540,7 +1565,7 @@ Localization::String FeatureManager::GetVolcanoName(GameCore::NamedVolcanoTypes 
 }
 
 // XP2 pending 0x2dd91a0
-const GameCore::XP2::Map::Instance & FeatureManager::GetParent() const {
+const GameCore::XP2::Map::Instance & Manager::GetParent() const {
     /* XP2 assembly
     0x2dd91a0: mov    rax,QWORD PTR [rdi+0x8]
     0x2dd91a4: ret
@@ -1550,7 +1575,7 @@ const GameCore::XP2::Map::Instance & FeatureManager::GetParent() const {
 
 // XP2 pending 0x2dd9aa0
 // XP2 pending 0x2dd9b30
-void FeatureManager::Destruct() {
+void Manager::Destruct() {
     /* XP2 assembly
     0x2dd9aa0: push   rbx
     0x2dd9aa1: mov    rbx,rdi
@@ -1589,10 +1614,6 @@ void FeatureManager::Destruct() {
     */
     ::xp2::unimplemented(0x2dd9aa0);
 }
-
-} // namespace c6::map_turn
-
-namespace c6::world {
 
 // XP2 pending 0x2dd9810
 // XP2 pending 0x2dd9a60
@@ -1706,10 +1727,6 @@ GameCore::Map::Feature::NaturalWonderVolcano & NaturalWonderVolcano::Assign(cons
     */
     ::xp2::unimplemented(0x2de22d0);
 }
-
-} // namespace c6::world
-
-namespace c6::world {
 
 // XP2 pending 0x2dd9430
 // XP2 pending 0x2dd9a20
@@ -1869,4 +1886,4 @@ GameCore::Map::Feature::Volcano & Volcano::Assign(const GameCore::Map::Feature::
     ::xp2::unimplemented(0x2de2e00);
 }
 
-} // namespace c6::world
+} // namespace GameCore::Map::Feature

@@ -5,8 +5,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Initialization;
+using GameCore::Utilities::MakeHash;
 using Names = std::vector<std::string>;
 
 void expect(bool ok, const char* message) {
@@ -14,13 +15,13 @@ void expect(bool ok, const char* message) {
 }
 
 struct Host : MapScripts, MapLua, Effects {
-    Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{10, 6, true, false};
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{10, 6, true, false};
     Initializer game{config, processor, gameplay, map_random, *this, &map};
     MapFiles files;
-    std::vector<initialization::Error> errors;
+    std::vector<Initialization::Error> errors;
     Names events;
     std::string name;
     Id seed = 0;
@@ -114,7 +115,7 @@ struct Host : MapScripts, MapLua, Effects {
     Script ResolveScriptPath() override { throw std::logic_error("legacy path"); }
     bool GenerateRandomMap() override { throw std::logic_error("legacy generator"); }
     bool AssignStartingPositions() override { throw std::logic_error("legacy assignment"); }
-    void ReportError(initialization::Error error, Hash code) override {
+    void ReportError(Initialization::Error error, Hash code) override {
         expect(code == 0x5c1317d7, "generation error code");
         errors.push_back(error);
     }
@@ -122,16 +123,16 @@ struct Host : MapScripts, MapLua, Effects {
 
 void test_typed_starts() {
     Host h;
-    StartPositions positions{h.game};
+    GameCore::Map::StartPosInfo positions{h.game};
     h.config.leaders = {{3000, 1}, {3010, 0}, {300, 2}};
     h.config.civilizations = {{3000, 0}, {3010, 1}};
-    const StartPositions::Leader leader{3000};
-    const StartPositions::Civilization civ{3000};
+    const GameCore::Map::StartPosInfo::Leader leader{3000};
+    const GameCore::Map::StartPosInfo::Civilization civ{3000};
     expect(positions.Info(leader) == StartPosInfo{StartType::leader, 1} &&
            positions.Info(civ) == StartPosInfo{StartType::civilization, 0} &&
-           positions.Info(StartPositions::Leader{none}) == StartPosInfo{StartType::leader, -1} &&
-           positions.Info(StartPositions::Leader{300}).index == -1 &&
-           positions.Info(StartPositions::Civilization{1}).index == 1, "resolve typed hashes or indices");
+           positions.Info(GameCore::Map::StartPosInfo::Leader{none}) == StartPosInfo{StartType::leader, -1} &&
+           positions.Info(GameCore::Map::StartPosInfo::Leader{300}).index == -1 &&
+           positions.Info(GameCore::Map::StartPosInfo::Civilization{1}).index == 1, "resolve typed hashes or indices");
     expect(positions.RandomMajor() == StartPosInfo{StartType::random_major, -1} &&
            positions.RandomMinor() == StartPosInfo{StartType::random_minor, -1} &&
            positions.Info(StartType::empty) == StartPosInfo{StartType::empty, -1} &&
@@ -306,7 +307,7 @@ void test_overrides() {
 
 void test_script_assignment() {
     Host h;
-    h.config.slots[0] = Slot{3, 201, 301, major};
+    h.config.slots[0] = GameCore::Configuration::Player::Instance{3, 201, 301, major};
     h.game.InitializePlayerManager();
     h.game.InitializePlayers();
     h.map_random.Initialize(99);
@@ -322,7 +323,7 @@ void test_script_assignment() {
 
 void test_script_order() {
     Host h;
-    h.config.slots[0] = Slot{3, 201, 301, major};
+    h.config.slots[0] = GameCore::Configuration::Player::Instance{3, 201, 301, major};
     h.map_random.Initialize(10);
     h.table = false;
     h.on_call = [&] {

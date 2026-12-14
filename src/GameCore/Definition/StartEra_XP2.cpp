@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartEra_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 void StartEra_XP2::SetEraType(const char* eraType) {
     if (eraType) m_EraType = eraType;
     else m_EraType.reset();
-    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
+    m_EraTypeHash = eraType ? GameCore::Utilities::MakeHash(eraType) : 0;
 }
 
 // Linux XP2 RVA 0x226f080

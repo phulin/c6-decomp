@@ -9,7 +9,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d84b60
-void HeroCreateRandomResource::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroCreateRandomResource::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -58,7 +58,7 @@ void HeroCreateRandomResource::Start(Actor& actor, const Command& command) {
     auto& game = units().game;
     const auto& economy = resources.build.economy;
     const bool restrict = economy && economy->manager.IsActive();
-    c6::weighted::WeightedVector<int, 1> choices;
+    GameCore::Utilities::WeightedVector<int, 1> choices;
     for (int i = 0; i < int(definitions.size()); ++i) {
         if (restrict && resources.resource_count.at(i) <= 0) continue;
         if (ResourceIsValidAtTarget(i, *plot)) choices.push_back(i, 90 + game.GetRandNum(20));

@@ -12,9 +12,9 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::eras;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Eras;
+namespace init = Simulation::Initialization;
 using Ids = std::vector<Int>;
 using Reports = std::vector<std::tuple<Hash, Int, std::optional<Int>>>;
 constexpr Hash ancient = 0x3000, classical = 0x4000, medieval = 0x5000;
@@ -24,16 +24,16 @@ void check(bool ok, const char* reason) {
 }
 
 struct Fixture : init::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map;
     init::Initializer game{config, processor, gameplay, map, *this};
-    great_people::GreatPeople people;
-    research::GameTechs tech;
-    civics::GameCulture civics;
-    score::Eras scores;
-    GameEras world{game, people, tech, civics, scores};
-    PlayerEras player{world, 0};
+    GameCore::Game::GreatPeople people;
+    GameCore::Game::Techs tech;
+    GameCore::Game::Culture civics;
+    Score::Eras scores;
+    GameCore::Game::Eras world{game, people, tech, civics, scores};
+    GameCore::Player::Eras player{world, 0};
     std::vector<std::tuple<init::Step, Int, Int>> steps;
     Reports reports;
     Ids agendas;
@@ -266,7 +266,7 @@ void TestEraCache() {
 void TestConstruction() {
     Fixture f;
     f.people.current_era = f.tech.current_era = f.civics.current_era = 2;
-    auto ages = GameEras::Construct(f.game, f.people, f.tech, f.civics, f.scores);
+    auto ages = GameCore::Game::Eras::Construct(f.game, f.people, f.tech, f.civics, f.scores);
     check(ages.GetCurrentEra() == -1 && f.tech.current_era == -1 && f.civics.current_era == -1 &&
           ages.start_turn == -1 && ages.countdown == -1 && !ages.player_eras_changed &&
           !ages.thresholds_calculated && ages.golden.empty() && ages.dark.empty() &&
@@ -276,25 +276,25 @@ void TestConstruction() {
           f.scores.extra_per_pride_moment.empty() && f.scores.minimum_for_extra.empty(),
           "construction precedes per-player allocation");
     check(ages.EditParent() == &f.game && ages.GetParent() == &f.game, "bound game parent");
-    components::Context context;
-    components::Game registry(context, {});
-    check(!GameEras::Get(registry), "missing era component");
-    registry.AddComponent(std::make_unique<components::Component>(), "Other");
-    registry.AddComponent(std::make_unique<components::ErasComponent>(ages), "GameEras");
+    Components::Context context;
+    Components::Game registry(context, {});
+    check(!GameCore::Game::Eras::Get(registry), "missing era component");
+    registry.AddComponent(std::make_unique<Components::Component>(), "Other");
+    registry.AddComponent(std::make_unique<Components::ErasComponent>(ages), "GameEras");
     registry.eras_index = 1;
-    check(GameEras::Get(registry) == &ages, "registered game era manager");
+    check(GameCore::Game::Eras::Get(registry) == &ages, "registered game era manager");
     EraSignals signals;
     ages.SubscribeToSignals(signals);
     registry.UninitializeComponents();
     check(signals.tech_boost.Empty() && ages.listeners.handles.empty(), "game teardown releases era signals");
 
     f.game.players[1].game_era = 3;
-    auto player = PlayerEras::Construct(ages, 1);
+    auto player = GameCore::Player::Eras::Construct(ages, 1);
     check(player.id == 1 && player.archive_id == UINT32_MAX && player.GetGameEra() == -1 &&
           player.GetEra() == -1 && f.game.players[0].era == 1, "only the selected player starts without eras");
-    check(PlayerEras::Construct(ages, -1).id == -1, "absent player parent");
+    check(GameCore::Player::Eras::Construct(ages, -1).id == -1, "absent player parent");
     f.game.scratch_player.era = 8;
-    check(PlayerEras::Construct(ages, f.game.scratch_id).GetEra() == -1, "scratch player parent");
+    check(GameCore::Player::Eras::Construct(ages, f.game.scratch_id).GetEra() == -1, "scratch player parent");
 
     PlayerChoices original;
     original.available = {2, 1};
@@ -313,7 +313,7 @@ void TestConstruction() {
 
 void TestEmergencyGold() {
     Fixture f;
-    components::EconomicRules rules;
+    GameCore::Rules::Economic::Instance rules;
     const auto gold = [&](Int rate) { return rules.GetGoldPerPlayerForEmergency(f.world, rate); };
     f.people.current_era = -1;
     check(!gold(35), "no world era");
@@ -359,66 +359,66 @@ void TestScoreModifiers() {
               "wrapping modifier and zero report independent of points");
         f.scores.report = {};
     };
-    verify(AdjustPlayerEraScorePerTechBoost{}, 0, 0,
-           &GameEras::ChangePlayerEraScorePerTechBoost,
-           &GameEras::GetPlayerEraScorePerTechBoost);
-    verify(AdjustPlayerEraScorePerCivicBoost{}, 1, 1,
-           &GameEras::ChangePlayerEraScorePerCivicBoost,
-           &GameEras::GetPlayerEraScorePerCivicBoost);
-    verify(AdjustPlayerEraScorePerCurrentTech{}, 2, 2,
-           &GameEras::ChangePlayerEraScorePerCurrentTech,
-           &GameEras::GetPlayerEraScorePerCurrentTech);
-    verify(AdjustPlayerEraScorePerCurrentCivic{}, 3, 3,
-           &GameEras::ChangePlayerEraScorePerCurrentCivic,
-           &GameEras::GetPlayerEraScorePerCurrentCivic);
-    verify(AdjustPlayerEraScorePerCityReligionConversion{}, 4, 4,
-           &GameEras::ChangePlayerEraScorePerCityReligionConversion,
-           &GameEras::GetPlayerEraScorePerCityReligionConversion);
-    verify(AdjustPlayerEraScorePerDistrictConstructed{}, 5, 5,
-           &GameEras::ChangePlayerEraScorePerDistrictConstructed,
-           &GameEras::GetPlayerEraScorePerDistrictConstructed);
-    verify(AdjustPlayerEraScorePerCorpsKilled{}, 7, 7,
-           &GameEras::ChangePlayerEraScorePerCorpsKilled,
-           &GameEras::GetPlayerEraScorePerCorpsKilled);
-    verify(AdjustPlayerEraScorePerArmyKilled{}, 8, 8,
-           &GameEras::ChangePlayerEraScorePerArmyKilled,
-           &GameEras::GetPlayerEraScorePerArmyKilled);
-    verify(AdjustPlayerEraScorePerTradeRouteCompleted{}, 9, 9,
-           &GameEras::ChangePlayerEraScorePerTradeRouteCompleted,
-           &GameEras::GetPlayerEraScorePerTradeRouteCompleted);
-    verify(AdjustPlayerEraScorePerContinentDiscovered{}, 10, 10,
-           &GameEras::ChangePlayerEraScorePerContinentDiscovered,
-           &GameEras::GetPlayerEraScorePerContinentDiscovered);
-    verify(AdjustPlayerEraScorePerNaturalWonderDiscovered{}, 11, 11,
-           &GameEras::ChangePlayerEraScorePerNaturalWonderDiscovered,
-           &GameEras::GetPlayerEraScorePerNaturalWonderDiscovered);
-    verify(AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled{}, 12, 12,
-           &GameEras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled,
-           &GameEras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled);
-    verify(AdjustPlayerEraScorePerScienceBuildingConstructed{}, 13, 14,
-           &GameEras::ChangePlayerEraScorePerScienceBuildingConstructed,
-           &GameEras::GetPlayerEraScorePerScienceBuildingConstructed);
-    verify(AdjustPlayerEraScorePerCultureBuildingConstructed{}, 14, 13,
-           &GameEras::ChangePlayerEraScorePerCultureBuildingConstructed,
-           &GameEras::GetPlayerEraScorePerCultureBuildingConstructed);
-    verify(AdjustPlayerEraScorePerAerodromeBuildingConstructed{}, 15, 15,
-           &GameEras::ChangePlayerEraScorePerAerodromeBuildingConstructed,
-           &GameEras::GetPlayerEraScorePerAerodromeBuildingConstructed);
-    verify(AdjustPlayerEraScorePerIndustrialBuildingConstructed{}, 16, 16,
-           &GameEras::ChangePlayerEraScorePerIndustrialBuildingConstructed,
-           &GameEras::GetPlayerEraScorePerIndustrialBuildingConstructed);
-    verify(AdjustPlayerEraScorePerArtifactExtracted{}, 18, 18,
-           &GameEras::ChangePlayerEraScorePerArtifactExtracted,
-           &GameEras::GetPlayerEraScorePerArtifactExtracted);
-    verify(AdjustPlayerEraScorePerGreatPersonEarned{}, 19, 19,
-           &GameEras::ChangePlayerEraScorePerGreatPersonEarned,
-           &GameEras::GetPlayerEraScorePerGreatPersonEarned);
-    verify(AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR{}, 20, 20,
-           &GameEras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR,
-           &GameEras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR);
-    verify(AdjustPlayerEraScorePerUnitPromotionEarned{}, 21, 21,
-           &GameEras::ChangePlayerEraScorePerUnitPromotionEarned,
-           &GameEras::GetPlayerEraScorePerUnitPromotionEarned);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerTechBoost{}, 0, 0,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerTechBoost,
+           &GameCore::Game::Eras::GetPlayerEraScorePerTechBoost);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerCivicBoost{}, 1, 1,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerCivicBoost,
+           &GameCore::Game::Eras::GetPlayerEraScorePerCivicBoost);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerCurrentTech{}, 2, 2,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerCurrentTech,
+           &GameCore::Game::Eras::GetPlayerEraScorePerCurrentTech);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerCurrentCivic{}, 3, 3,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerCurrentCivic,
+           &GameCore::Game::Eras::GetPlayerEraScorePerCurrentCivic);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerCityReligionConversion{}, 4, 4,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerCityReligionConversion,
+           &GameCore::Game::Eras::GetPlayerEraScorePerCityReligionConversion);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerDistrictConstructed{}, 5, 5,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerDistrictConstructed,
+           &GameCore::Game::Eras::GetPlayerEraScorePerDistrictConstructed);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerCorpsKilled{}, 7, 7,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerCorpsKilled,
+           &GameCore::Game::Eras::GetPlayerEraScorePerCorpsKilled);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerArmyKilled{}, 8, 8,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerArmyKilled,
+           &GameCore::Game::Eras::GetPlayerEraScorePerArmyKilled);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerTradeRouteCompleted{}, 9, 9,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerTradeRouteCompleted,
+           &GameCore::Game::Eras::GetPlayerEraScorePerTradeRouteCompleted);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerContinentDiscovered{}, 10, 10,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerContinentDiscovered,
+           &GameCore::Game::Eras::GetPlayerEraScorePerContinentDiscovered);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerNaturalWonderDiscovered{}, 11, 11,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerNaturalWonderDiscovered,
+           &GameCore::Game::Eras::GetPlayerEraScorePerNaturalWonderDiscovered);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled{}, 12, 12,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled,
+           &GameCore::Game::Eras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerScienceBuildingConstructed{}, 13, 14,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerScienceBuildingConstructed,
+           &GameCore::Game::Eras::GetPlayerEraScorePerScienceBuildingConstructed);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerCultureBuildingConstructed{}, 14, 13,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerCultureBuildingConstructed,
+           &GameCore::Game::Eras::GetPlayerEraScorePerCultureBuildingConstructed);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerAerodromeBuildingConstructed{}, 15, 15,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerAerodromeBuildingConstructed,
+           &GameCore::Game::Eras::GetPlayerEraScorePerAerodromeBuildingConstructed);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerIndustrialBuildingConstructed{}, 16, 16,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerIndustrialBuildingConstructed,
+           &GameCore::Game::Eras::GetPlayerEraScorePerIndustrialBuildingConstructed);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerArtifactExtracted{}, 18, 18,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerArtifactExtracted,
+           &GameCore::Game::Eras::GetPlayerEraScorePerArtifactExtracted);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerGreatPersonEarned{}, 19, 19,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerGreatPersonEarned,
+           &GameCore::Game::Eras::GetPlayerEraScorePerGreatPersonEarned);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR{}, 20, 20,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR,
+           &GameCore::Game::Eras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerUnitPromotionEarned{}, 21, 21,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerUnitPromotionEarned,
+           &GameCore::Game::Eras::GetPlayerEraScorePerUnitPromotionEarned);
 }
 
 void TestScoreSignals() {
@@ -456,7 +456,7 @@ void TestScoreSignals() {
     check(points[1] == 1 && points[2] == 2 && points[18] == 3 && points[19] == 4 &&
           deltas == Ids{1, 2, 3, 4}, "rebinding replaces all research subscriptions");
 
-    test::ConstructionFixture city;
+    Test::ConstructionFixture city;
     city.religions.religions.Edit().push_back({2, 0, {1, 1}});
     auto& faith = city.city.faith;
     faith.entries = {{.type = 2}};
@@ -548,7 +548,7 @@ void TestScoreSignals() {
 void TestSpyMission() {
     Fixture f;
     auto& w = f.world;
-    AdjustPlayerEraScorePerSpySuccessfulMission effect;
+    GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission effect;
     City city{1, 0};
     Ids deltas, modifiers, quests;
     f.scores.report = [&](Int player, Int delta) {
@@ -617,7 +617,7 @@ void TestPlayer() {
     Fixture f;
     auto& w = f.world;
     auto& p = f.player;
-    PlayerEras absent{w, -1};
+    GameCore::Player::Eras absent{w, -1};
     check(w.GetFirstEra() == 1 && absent.CalculateEra() == 1 && p.CalculateEra() == 1,
           "first era by chronology");
     check(!absent.HasGoldenAge() && !absent.HasDarkAge(), "unattached owner");
@@ -625,8 +625,8 @@ void TestPlayer() {
     f.tech.nodes = {{3, false}, {1}, {0}, {2}};
     f.civics.definitions = {{1, 0}, {1, 2}, {1, -1}};
     f.civics.nodes = {{2}, {1}, {0}};
-    research::PlayerTechs tech(f.tech);
-    civics::PlayerCulture culture(f.civics);
+    GameCore::Player::Techs tech(f.tech);
+    GameCore::Player::Culture culture(f.civics);
     w.players[0].techs = &tech;
     w.players[0].culture = &culture;
     tech.acquired = {true, true, true, true};
@@ -663,7 +663,7 @@ void TestThresholds() {
           ClampToInt(123) == 123, "symmetric clamp");
     check(ScaleByPercentageClamped(-7, 50) == -3 && ScaleByPercentageClamped(limit, 300) == limit,
           "scale with wide intermediate");
-    Rules r;
+    Eras::Rules r;
     r.speed.cost_percent = 67;
     r.speed.scaling = {{99, 150}, {0x50b150fa, 75, {{28, 22}, {28, 23}, {4, 0}}}};
     check(r.speed.GameSpeedScalingMultiplier(28, 0x50b150fa) == 22 &&
@@ -714,20 +714,20 @@ void TestShifts() {
     f.tech.nodes = {{0}, {1}, {2}, {3}, {4}};
     f.civics.definitions = {{5, 1}, {5, 0}, {5, 2}, {5, 3}, {5, -1}};
     f.civics.nodes = {{0}, {1}, {2}, {3}, {4}};
-    research::PlayerTechs tech(f.tech);
-    civics::PlayerCulture culture(f.civics);
+    GameCore::Player::Techs tech(f.tech);
+    GameCore::Player::Culture culture(f.civics);
     tech.acquired[3] = true;
     w.players[0].techs = &tech;
     w.players[0].culture = &culture;
     City first{5, 0}, second{2, 0};
-    identity::CulturalIdentity a{first, 0, {3, 4}}, b{second, 0, {2, 1}};
+    GameCore::City::CulturalIdentity a{first, 0, {3, 4}}, b{second, 0, {2, 1}};
     GrowthSources low{}, high{};
     low.amenities.civics = 1;
     high.amenities.civics = 6;
     w.players[0].cities.emplace(9, CityView{a, low});
     w.players[0].cities.emplace(5, CityView{b, high});
     f.game.players[0].city_order = {5, 9};
-    check(GameEras::GetThresholdShiftFromGovernment(9) == 0, "government stub");
+    check(GameCore::Game::Eras::GetThresholdShiftFromGovernment(9) == 0, "government stub");
     auto& row = w.thresholds[0];
     row.shifts[7] = 5;
     row.shifts[8] = -5;
@@ -882,7 +882,7 @@ void TestAges() {
     w.thresholds[0].shifts[9] = 1;
     f.scores.ChangeEraScore(0, 33, 0);
     f.scores.ChangeEraScore(1, 13, 2);
-    identity::Player owner{.id = 0};
+    GameCore::Player::CulturalIdentity owner{.id = 0};
     w.players[0].loyalty = &owner;
     w.DoGoldenAgesAndDarkAges(1, 0);
     check(signals == Ids{20, 1, -20, 2, -1, 10}, "per-player clear and reassign order");
@@ -914,7 +914,7 @@ struct Transfers : ActivationEffects {
         events.push_back(static_cast<Int>(city));
     }
     void Run(ActivationStep) override {}
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     void CalculateScore(bool) override {}
     void ActivateAIControl(bool) override {}
     std::span<const Id> CityOrder() const override { return {}; }
@@ -939,14 +939,14 @@ void TestCityLoss() {
     w.HandleDarkAgeCityLoss(0);
     check(transfers.events.empty(), "no free city owner");
     f.game.lists.free = {62, 63};
-    Map map{60, 26, true, false};
+    GameCore::Map::IInstance map{60, 26, true, false};
     City capital{1, 0}, weak{2, 0}, strong{8, 0}, middle{4, 0};
-    identity::CulturalIdentity a{capital, 0, {1, 10}}, b{weak, 0, {14, 10}},
+    GameCore::City::CulturalIdentity a{capital, 0, {1, 10}}, b{weak, 0, {14, 10}},
                                c{strong, 0, {27, 10}}, d{middle, 0, {40, 10}};
     a.capital = true;
-    identity::Player owner{.id = 0};
-    const identity::CulturalIdentity* cities[]{&a, &b, &c, &d};
-    identity::Context pressure{.map = &map, .alive = {&owner, 1}, .cities = cities};
+    GameCore::Player::CulturalIdentity owner{.id = 0};
+    const GameCore::City::CulturalIdentity* cities[]{&a, &b, &c, &d};
+    Identity::Context pressure{.map = &map, .alive = {&owner, 1}, .cities = cities};
     w.pressure = &pressure;
     f.game.players[0].city_order = {3, 1, 4, 2};
     GrowthSources growth;

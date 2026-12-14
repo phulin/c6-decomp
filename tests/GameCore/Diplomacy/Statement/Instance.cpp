@@ -11,12 +11,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::diplomacy;
-using c6::messages::DiplomacyAction;
-using c6::messages::DiplomacySession;
-using c6::messages::DiplomacyStatement;
-using c6::messages::Encode;
-using c6::PlotCoord;
+using namespace Simulation::Diplomacy;
+using Simulation::Messages::Encode;
+using Simulation::PlotCoord;
 constexpr Id neutral = 0xd69a0de2, exchange = 0xd6b6fe21, response = 0x07b76848;
 constexpr Id delegation = 0xc08d3473;
 
@@ -42,8 +39,8 @@ void Body(T& decoded, const T& source, const std::string& bytes) {
 }
 
 void TestStreams() {
-    DiplomacyStatement statement;
-    auto first = DiplomacyStatement::CreateMessage();
+    GameCore::Messages::DiplomacyStatement statement;
+    auto first = GameCore::Messages::DiplomacyStatement::CreateMessage();
     Check(statement.fields.empty() && !first->GetUnreadiesTurn() &&
           first->GetInstanceName() == "DiplomacyStatement", "statement prototype");
     Fields fields{{9, -1}, {3, 0xf1234567u}, {1, PlotCoord{5, -7}}};
@@ -51,42 +48,42 @@ void TestStreams() {
     fields.clear();
     Body(*first, statement, Words({3, 1, 3, 9, 2, 0, 0, UINT32_MAX, 3, 3, 0, 0, 0xf1234567,
                                  1, 13, 0x01000001, 8, 5, Id(-7)}));
-    Check(Encode(DiplomacyStatement{3, 1, first->fields}) == Encode(statement), "copy fields");
+    Check(Encode(GameCore::Messages::DiplomacyStatement{3, 1, first->fields}) == Encode(statement), "copy fields");
     const ActionFields nested{{7, true}, {2, -1}};
-    Body(*first, DiplomacyStatement{3, 1, {{0x88916b23, nested}}},
+    Body(*first, GameCore::Messages::DiplomacyStatement{3, 1, {{0x88916b23, nested}}},
          Words({3, 1, 1, 0x88916b23, 10, 0x05000000, 0, 2, 2, 2, 0, 0, UINT32_MAX, 7, 1, 0, 0, 1}));
-    Statement meeting{0, 1, neutral};
+    GameCore::Diplomacy::Statement::Instance meeting{0, 1, neutral};
     meeting.hospitality_city = {3, 4};
     statement.Init(meeting);
     Check(statement.fields.size() == 15 && statement.from == 0 && statement.to == 1 &&
-          DiplomacyStatement(meeting).fields.size() == 12, "instance initialization upserts");
-    DiplomacyAction action;
-    auto second = DiplomacyAction::CreateMessage();
+          GameCore::Messages::DiplomacyStatement(meeting).fields.size() == 12, "instance initialization upserts");
+    GameCore::Messages::DiplomacyAction action;
+    auto second = GameCore::Messages::DiplomacyAction::CreateMessage();
     Check(action.fields.empty() && second->GetUnreadiesTurn() &&
           second->GetInstanceName() == "DiplomacyAction", "action prototype");
     ActionFields map{{9, true}, {3, Fields{{77, Id(42)}}}};
     action.Init(1, 2, map);
     Body(*second, action, Words({1, 2, 2, 3, 22, 0x41000000, 0, 1, 77, 3, 0, 0, 42,
                                  9, 1, 0, 0, 1}));
-    Check(Encode(DiplomacyAction{1, 2, map}) == Encode(action), "ordered action map");
-    const auto result = Action::CreateResult(meeting);
+    Check(Encode(GameCore::Messages::DiplomacyAction{1, 2, map}) == Encode(action), "ordered action map");
+    const auto result = GameCore::Diplomacy::Action::Instance::CreateResult(meeting);
     action.Init(result);
     Check(action.fields.size() == 10 && action.from == 0 && action.to == 1 &&
-          DiplomacyAction(result).fields.size() == 8, "action instance initialization");
+          GameCore::Messages::DiplomacyAction(result).fields.size() == 8, "action instance initialization");
 
-    DiplomacySession session;
-    auto third = DiplomacySession::CreateMessage();
+    GameCore::Messages::DiplomacySession session;
+    auto third = GameCore::Messages::DiplomacySession::CreateMessage();
     Check(session.actor == -1 && session.command == 0x3dc84696 && !third->GetUnreadiesTurn() &&
           third->GetInstanceName() == "DiplomacySession", "session prototype");
-    Body(*third, DiplomacySession{7}, Words({7, 0x3dc84696, UINT32_MAX, 0, 0}));
+    Body(*third, GameCore::Messages::DiplomacySession{7}, Words({7, 0x3dc84696, UINT32_MAX, 0, 0}));
     session.Init(2, close_command, 0);
-    Check(Encode(session) == Encode(DiplomacySession{2, close_command, 0}), "explicit command");
+    Check(Encode(session) == Encode(GameCore::Messages::DiplomacySession{2, close_command, 0}), "explicit command");
     session.parameters = {{8, false}};
     session.statement = {{7, 1}};
     Body(*third, session, Words({2, close_command, 0, 1, 8, 1, 0, 0, 0, 1, 7, 2, 0, 0, 1}));
     third->Init(restore_command, meeting);
     Check(third->actor == 0 && third->id == 1 && third->statement.size() == 13 &&
-          third->parameters.size() == 1 && DiplomacySession(restore_command, meeting).statement.size() == 12,
+          third->parameters.size() == 1 && GameCore::Messages::DiplomacySession(restore_command, meeting).statement.size() == 12,
           "restore fills second map");
     for (auto bytes : {Words({3, 4, 1, 9, 2}), Words({3, 4, UINT32_MAX}),
                        Words({3, 4, 1, 9, 6, 0, 0, 1})}) {
@@ -117,12 +114,12 @@ void TestStatementFields() {
                           {0x9c594aff, 1}, {0x18383f56, 0}, {0x7f30e862, 1u}, {0xb387e941, 20u},
                           {0x47ed08aa, 21u}, {0x9bba1fc1, initial}, {0xec12c74a, 4u},
                           {0xaa26a82a, 23u}}, "base statement order, types and values");
-    Statement copy{5, 6, 1};
+    GameCore::Diplomacy::Statement::Instance copy{5, 6, 1};
     copy.FromVariants(fields);
     copy.FromVariants({{0x1226a98f, 42u}});
     Check(copy.type == neutral && copy.from == 1 && copy.to == 0 && copy.session == 1 &&
           copy.subtype == 42 && copy.reason == 23 && copy.ai_state == 4, "sparse overlay");
-    Session session{1, 0};
+    GameCore::Diplomacy::Session::Instance session{1, 0};
     session.history = {{1, 0, 404}, s, {0, 1, 77}};
     Check(session.GetResponseStatement(0)->type == neutral && !session.GetResponseStatement(4) &&
           session.GetStatementCount(0, outgoing) == 1 && session.GetStatementCount(0, incoming) == 2 &&
@@ -138,14 +135,14 @@ void TestStatementFields() {
           reply.to_mood == 20 && reply.ai_state == -1 && reply.hospitality_city == s.hospitality_city,
           "reverse endpoints and moods, preserve city");
     Check(s.MakeResponse(1, 12).subtype == 12 && s.MeetingResponse(3, 9, {}).response == 3 &&
-          s.MakeResponse(7, 2, Statement{0, 0, 17}).type == 17, "response overloads");
-    Statement plain{0, 1, response};
+          s.MakeResponse(7, 2, GameCore::Diplomacy::Statement::Instance{0, 0, 17}).type == 17, "response overloads");
+    GameCore::Diplomacy::Statement::Instance plain{0, 1, response};
     Check(plain.MakeResponse(12).to == 0 && plain.MakeResponse(13, 99).subtype == 99,
           "base response");
 }
 
 template<class Proposal>
-void TestProposal(Id type, Id action_type, const Action& action) {
+void TestProposal(Id type, Id action_type, const GameCore::Diplomacy::Action::Instance& action) {
     StatementRegistry registry;
     Proposal::Register(registry);
     Check(registry.size() == 1 && registry.at(type)(17).type == 17, "registered factory takes type");
@@ -161,16 +158,16 @@ void TestProposal(Id type, Id action_type, const Action& action) {
           "participant factory owns a fresh action");
     auto other = CreateStatement(type, 2, 1).value();
     Check(!other.proposed_action && other.initiator == -1, "generic setters do not create an action");
-    auto payload = DiplomacyStatement{s}.fields;
+    auto payload = GameCore::Messages::DiplomacyStatement{s}.fields;
     Check(payload.size() == 12 && payload.back().first == 0x88916b23 &&
           CreateNoticeStatement(payload)->proposed_action == action, "nested action round trip");
-    Action override{1, 2, delegation};
-    payload.back().second = DiplomacyAction{override}.fields;
+    GameCore::Diplomacy::Action::Instance override{1, 2, delegation};
+    payload.back().second = GameCore::Messages::DiplomacyAction{override}.fields;
     Proposal::FromVariants(other, payload);
     Check(other.proposed_action == override, "embedded primary wins over reconstruction");
     for (Id reply : {positive, 0x164480cdu, 0x8fb405fdu}) {
         auto response = s.MakeResponse(reply);
-        auto fields = DiplomacyStatement{response}.fields;
+        auto fields = GameCore::Messages::DiplomacyStatement{response}.fields;
         Check(!response.proposed_action && fields.size() == 11, "reply starts empty");
         Proposal::FromVariants(response, fields);
         auto expected = action;
@@ -190,27 +187,27 @@ void TestRegistry() {
               "each stock entry resolves through its factory");
     }
     StatementRegistry registry;
-    DeclareWar::Register(registry);
+    GameCore::Diplomacy::Statement::DeclareWar::Register(registry);
     Check(registry.size() == 22 && registry.at(0x1a57f59d)(4).type == 4, "war statement registrations");
-    Check(RegisterStatement(registry, 8, nullptr) && RegisterStatement(registry, 8, &DeclareWar::Create) &&
+    Check(RegisterStatement(registry, 8, nullptr) && RegisterStatement(registry, 8, &GameCore::Diplomacy::Statement::DeclareWar::Create) &&
           IsValidStatementType(8, registry) && !CreateStatement(8, registry) && !CreateStatement(9, registry),
           "duplicate insert succeeds without replacing a null factory");
     AiStateInformation info{3, 0x80000023, 0xf0f01122};
     auto s = CreateStatement(response, 2, 0, &info).value();
     Check(s.from == 2 && s.to == 0 && s.GetAiInformation() == info &&
           !CreateStatement(0, 1, 2, &info), "optional metadata copied after factory success");
-    auto decoded = CreateNoticeStatement(DiplomacyStatement{s}.fields).value();
+    auto decoded = CreateNoticeStatement(GameCore::Messages::DiplomacyStatement{s}.fields).value();
     Check(decoded.GetAiInformation() == AiStateInformation{3, info.reason, UINT32_MAX},
           "third word stays local");
     s.SetAiInformation({});
     Check(s.GetAiInformation() == AiStateInformation{} &&
           CreateStatement(response, 1, 2)->GetAiInformation() == AiStateInformation{}, "metadata reset");
-    TestProposal<DeclareFriend>(0xc0b4a8bf, 0xc0b4a8bf, DeclareFriend::CreateAction(2, 1, true, false));
-    TestProposal<Delegation>(0xcb570780, 0xc08d3473, Delegation::CreateAction(2, 1, true));
-    TestProposal<Embassy>(0x3ab7164c, 0xe7bac8f1, Embassy::CreateAction(2, 1, true));
-    TestProposal<MakeAlliance>(0x4e5674c5, 0xcae88246, MakeAlliance::CreateAction(2, 1, true));
-    TestProposal<OpenBorders>(0x2b27c6b5, 0xb4f9542d, OpenBorders::CreateAction(2, 1, true));
-    TestProposal<RenewAlliance>(0x0f46727f, 0x0f46727f, RenewAlliance::CreateAction(2, 1, true));
+    TestProposal<GameCore::Diplomacy::Action::SetFriend>(0xc0b4a8bf, 0xc0b4a8bf, GameCore::Diplomacy::Action::SetFriend::CreateAction(2, 1, true, false));
+    TestProposal<GameCore::Diplomacy::Action::SetDelegation>(0xcb570780, 0xc08d3473, GameCore::Diplomacy::Action::SetDelegation::CreateAction(2, 1, true));
+    TestProposal<GameCore::Diplomacy::Action::SetEmbassy>(0x3ab7164c, 0xe7bac8f1, GameCore::Diplomacy::Action::SetEmbassy::CreateAction(2, 1, true));
+    TestProposal<GameCore::Diplomacy::Action::SetAllied>(0x4e5674c5, 0xcae88246, GameCore::Diplomacy::Action::SetAllied::CreateAction(2, 1, true));
+    TestProposal<GameCore::Diplomacy::Action::SetOpenBorders>(0x2b27c6b5, 0xb4f9542d, GameCore::Diplomacy::Action::SetOpenBorders::CreateAction(2, 1, true));
+    TestProposal<GameCore::Diplomacy::Action::RenewAlliance>(0x0f46727f, 0x0f46727f, GameCore::Diplomacy::Action::RenewAlliance::CreateAction(2, 1, true));
 }
 
 void TestActionFields() {
@@ -226,7 +223,7 @@ void TestActionFields() {
     Check(fields == ActionFields{{0xecdf8382, delegation}, {0x4d66d1e2, 42u}, {0x9c594aff, 0},
                                  {0x18383f56, 1}, {0x068cc46e, 3u}, {0xec12c74a, 4u},
                                  {0xaa26a82a, 77u}}, "action keys");
-    Action copy{-1, -1, 0};
+    GameCore::Diplomacy::Action::Instance copy{-1, -1, 0};
     copy.FromVariants(fields);
     Check(copy == a, "base action");
     a.enabled = true;
@@ -250,20 +247,20 @@ void TestActionFields() {
     copy.WarFromVariants(fields, wars);
     Check(Id(copy.parameter) == wars.front() && copy.alternate, "resolve war definitions");
 
-    Statement s{1, 0, exchange};
-    auto result = Action::CreateResult(s);
+    GameCore::Diplomacy::Statement::Instance s{1, 0, exchange};
+    auto result = GameCore::Diplomacy::Action::Instance::CreateResult(s);
     fields.clear();
     result.ResultToVariants(fields);
-    Action restored{-1, -1, 0};
+    GameCore::Diplomacy::Action::Instance restored{-1, -1, 0};
     restored.ResultFromVariants(fields);
     Check(restored == result && result.type == statement_result &&
-          result.result == DiplomacyStatement(s).fields, "owned result payload");
+          result.result == GameCore::Messages::DiplomacyStatement(s).fields, "owned result payload");
 }
 
-struct Game : c6::TurnEffects {
-    c6::Processor turns;
-    c6::messages::Manager queue;
-    Manager game;
+struct Game : Simulation::TurnEffects {
+    GameCore::Phase::Processor turns;
+    Simulation::Messages::Manager queue;
+    GameCore::Diplomacy::Manager game;
 
     Game() {
         turns.new_game = turns.hotseat = turns.any_multiplayer = false;
@@ -276,7 +273,7 @@ struct Game : c6::TurnEffects {
         game.ever_alive = {0, 1};
         queue.Initialize();
         queue.BindTurns(turns, *this);
-        c6::messages::BindDiplomacy(queue, game, turns, *this);
+        Simulation::Messages::BindDiplomacy(queue, game, turns, *this);
     }
 
     std::vector<Id> approvals{};
@@ -291,7 +288,7 @@ struct Game : c6::TurnEffects {
     void DoTurnActivate(Int, bool) override {}
     void DoTurn(Int) override {}
     void DoInactiveAITurn(Int) override {}
-    void ReportTurn(c6::TurnReport) override {}
+    void ReportTurn(Simulation::TurnReport) override {}
     Int EndTurnBlockingState(Int, bool) override { return 0; }
     bool IsDoneTurn(Int) override { return false; }
     void DoSetTurnComplete(Int, Id) override {}
@@ -301,8 +298,8 @@ struct Game : c6::TurnEffects {
     void EndPlayerTurn(Int) override {}
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
-    void ReportRound(c6::RoundReport) override {}
-    void BroadcastGameTurnComplete(c6::GameTurnComplete) override {}
+    void ReportRound(Simulation::RoundReport) override {}
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete) override {}
     void EndWorldTurn(Int) override {}
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override { throw std::logic_error("expected bound manager"); }
@@ -338,7 +335,7 @@ void TestRequests() {
     Check(s.history.size() == 3 && s.pending.empty(), "statement execution drains outgoing");
     Check(s.AddResponse(0, positive, &fields, m) && s.pending.back().response == positive &&
           s.pending.back().subtype == 99, "response uses history");
-    Session empty{0, 1};
+    GameCore::Diplomacy::Session::Instance empty{0, 1};
     Check(empty.AddResponse(1, 17, &fields, m) && empty.pending.back().type == response &&
           empty.pending.back().to == 0 && empty.pending.back().response == 17, "fallback response");
     s.Process(99, 0, fields);
@@ -355,24 +352,24 @@ void TestRequests() {
 void TestDelivery() {
     Game f;
     auto& m = f.game;
-    Statement s{1, 0, neutral};
+    GameCore::Diplomacy::Statement::Instance s{1, 0, neutral};
     m.diplomacy_enabled = false;
-    Check(!m.ProcessStatement(0, 1, DiplomacyStatement{s}.fields), "disabled statement rejected");
+    Check(!m.ProcessStatement(0, 1, GameCore::Messages::DiplomacyStatement{s}.fields), "disabled statement rejected");
     m.diplomacy_enabled = true;
-    Check(!m.ProcessStatement(1, 0, {}) && m.ProcessStatement(8, 9, DiplomacyStatement{s}.fields) &&
+    Check(!m.ProcessStatement(1, 0, {}) && m.ProcessStatement(8, 9, GameCore::Messages::DiplomacyStatement{s}.fields) &&
           m.open.front().history.back().from == 1, "embedded endpoints win");
     m.open.front().pending.push_back(s);
-    DiplomacyStatement{}.Execute(m);
+    GameCore::Messages::DiplomacyStatement{}.Execute(m);
     Check(m.open.front().history.size() == 2 && !f.turns.players[0].turn_updates,
           "even rejected statement drains queue without turn update");
-    std::vector<Action> actions;
-    m.process_action = [&](Action a) { actions.push_back(a); };
-    Action incoming{1, 0, delegation};
+    std::vector<GameCore::Diplomacy::Action::Instance> actions;
+    m.process_action = [&](GameCore::Diplomacy::Action::Instance a) { actions.push_back(a); };
+    GameCore::Diplomacy::Action::Instance incoming{1, 0, delegation};
     incoming.enabled = true;
     incoming.flags = 4;
     m.actions = {{delegation, 1, 0}, {delegation, 0, 1}, incoming};
     Check(!m.ProcessAction(1, 0, {}) && !m.SendAction(1, 0, 7) &&
-          m.ProcessAction(8, 9, DiplomacyAction{incoming}.fields) &&
+          m.ProcessAction(8, 9, GameCore::Messages::DiplomacyAction{incoming}.fields) &&
           actions == std::vector{incoming} && m.actions.size() == 2 && m.actions.back() == incoming,
           "decoded action removes first key match irrespective of flags");
     Check(m.ProcessAction(1, 0, {{0xecdf8382, delegation}}) && actions.back().from == 1 &&
@@ -385,18 +382,18 @@ void TestDelivery() {
     Check(actions.size() == 5 && actions[3].from == 0 && actions[3].enabled &&
           actions.back().from == 1 && actions.back().flags == 7 && f.turns.players[0].turn_updates == 2,
           "authority bit preserves gameplay endpoints");
-    DiplomacyAction{}.Execute(m, f.turns, f);
+    GameCore::Messages::DiplomacyAction{}.Execute(m, f.turns, f);
     Check(f.turns.players[0].turn_updates == 3, "action rejection still runs game update");
-    DiplomacySession{1, close_command, 0}.Execute(m, f.turns, f);
+    GameCore::Messages::DiplomacySession{1, close_command, 0}.Execute(m, f.turns, f);
     Check(f.turns.players[0].turn_updates == 3 && m.closed.size() == 1, "active human skips update");
 
     Game simultaneous;
-    simultaneous.turns.phases.front().mode = c6::TurnPhase::simultaneous;
+    simultaneous.turns.phases.front().mode = GameCore::Definition::TurnPhase::simultaneous;
     simultaneous.turns.players[0].active = false;
     simultaneous.turns.players[0].turn_complete = true;
     simultaneous.turns.active_count = 0;
     bool delivered = false;
-    simultaneous.game.process_action = [&](const Action&) {
+    simultaneous.game.process_action = [&](const GameCore::Diplomacy::Action::Instance&) {
         delivered = simultaneous.turns.players[0].active && !simultaneous.turns.players[0].turn_complete;
     };
     Check(simultaneous.game.SendAction(0, 1, delegation), "inactive human action send");
@@ -407,33 +404,33 @@ void TestDelivery() {
     close.turns.players[0].active = false;
     close.turns.players[1].active = true;
     close.turns.needs_update = true;
-    DiplomacySession{0, close_command, 0}.Execute(close.game, close.turns, close);
+    GameCore::Messages::DiplomacySession{0, close_command, 0}.Execute(close.game, close.turns, close);
     Check(close.turns.needs_update, "two human members skip update");
     close.game.open.push_back({1, 0});
     close.game.open.front().pending.push_back(s);
-    DiplomacySession{99, close_command, 0}.Execute(close.game, close.turns, close);
+    GameCore::Messages::DiplomacySession{99, close_command, 0}.Execute(close.game, close.turns, close);
     Check(!close.turns.needs_update && close.turns.players[1].turn_updates == 1 &&
           close.game.open.front().history.size() == 1, "even missing session can advance game");
 }
 
 void TestQueuedPeace() {
-    using namespace c6::deals;
+    using namespace Simulation::Deals;
     for (auto [reply, elapsed] : {std::pair{positive, 10}, std::pair{positive, 9},
                                  std::pair{0x164480cdu, 10}, std::pair{0x8fb405fdu, 10}}) {
         Game f;
         auto& m = f.game;
         f.turns.players[1].human = true;
         m.players[1].ai = false;
-        c6::Treasury money{0};
-        c6::TreasuryInputs gold;
-        c6::PlayerResources stock{c6::Economic{100}, {}};
-        PlayerDiplomacy players[2];
-        DiplomaticRelations relations{2};
+        GameCore::Player::Treasury money{0};
+        Simulation::TreasuryInputs gold;
+        GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+        GameCore::Player::Diplomacy players[2];
+        GameCore::Game::DiplomaticRelations relations{2};
         const Int alive[]{0, 1};
         Treaties treaties{relations, {}, {}, alive};
         Context context;
         context.treaties = &treaties;
-        c6::deals::Manager deals{context};
+        GameCore::Diplomacy::Deal::Manager deals{context};
         m.deal_manager = &deals;
         WarContext world{context};
         world.Bind(m);
@@ -443,26 +440,26 @@ void TestQueuedPeace() {
             context.players.emplace(id, Player{money, gold, stock});
         }
         context.turn = 4;
-        players[1].DeclareWarOn(0, war::surprise, false, false, false, world);
+        players[1].DeclareWarOn(0, War::surprise, false, false, false, world);
         players[1].weariness[0] = 2150;
         players[0].weariness[1] = 600;
         context.turn += elapsed;
         // Exercise the initiating host's own action, statement and close messages.
-        Check(m.SendAction(SetWarState::Create(0, 1, war::peace, false)) && m.open.empty(),
+        Check(m.SendAction(GameCore::Diplomacy::Action::SetWarState::Create(0, 1, War::peace, false)) && m.open.empty(),
               "local request starts with a queued action");
         f.queue.ProcessMessages();
         Check(m.open.empty() && m.closed.size() == 1 && m.closed.front().history.size() == 1 &&
               m.closed.front().history.front().proposed_action ==
-                  SetWarState::Create(0, 1, war::peace, false) && context.AtWar(0, 1),
+                  GameCore::Diplomacy::Action::SetWarState::Create(0, 1, War::peace, false) && context.AtWar(0, 1),
               "local sender closes after broadcasting without making peace");
 
-        const auto peace = SetWarState::Create(1, 0, war::peace, false);
-        f.queue.QueueMessage(1, Encode(DiplomacyAction{peace}));
+        const auto peace = GameCore::Diplomacy::Action::SetWarState::Create(1, 0, War::peace, false);
+        f.queue.QueueMessage(1, Encode(GameCore::Messages::DiplomacyAction{peace}));
         Check(m.open.empty() && context.AtWar(0, 1), "queued peace request");
         f.queue.ProcessMessages();
         auto& session = m.open.front();
         const auto& proposal = session.pending.front();
-        Check(proposal.type == MakePeace::statement_type && proposal.proposed_action == peace &&
+        Check(proposal.type == GameCore::Diplomacy::Statement::MakePeace::statement_type && proposal.proposed_action == peace &&
               proposal.initiator == 1 && session.history.empty() && context.AtWar(0, 1),
               "request creates a directed pending proposal before the sender's statement arrives");
 
@@ -472,7 +469,7 @@ void TestQueuedPeace() {
                   "local recipient sees the original proposal");
             ++reports;
         };
-        f.queue.QueueMessage(1, Encode(DiplomacyStatement{proposal}));
+        f.queue.QueueMessage(1, Encode(GameCore::Messages::DiplomacyStatement{proposal}));
         f.queue.ProcessMessages();
         Check(reports == 1 && session.history.size() == 1 && session.pending.empty() &&
               context.AtWar(0, 1), "proposal waits for external human choice");
@@ -502,7 +499,7 @@ void TestQueuedPeace() {
               relations.GetWarChangedTurn(0, 1) == (settled ? context.turn : 4) &&
               players[1].weariness[0] == (settled ? 150 : 2150) &&
               players[0].weariness[1] == (settled ? 0 : 600) &&
-              !Agreements::Find(deals, 0, 1, Agreements::peace),
+              !GameCore::Diplomacy::Deal::Item::Agreements::Find(deals, 0, 1, GameCore::Diplomacy::Deal::Item::Agreements::peace),
               "only legal acceptance changes war and weariness, with no invented deal item");
     }
 }
@@ -510,26 +507,26 @@ void TestQueuedPeace() {
 void TestRestore() {
     Game f;
     auto& m = f.game;
-    Statement s{1, 0, neutral};
-    Statement other = s;
+    GameCore::Diplomacy::Statement::Instance s{1, 0, neutral};
+    GameCore::Diplomacy::Statement::Instance other = s;
     other.subtype = 5;
-    c6::PlayerNotifications notices[2];
+    GameCore::Reporting::Notification::PlayerNotifications notices[2];
     for (Int i : {0, 1}) {
         auto& p = m.players[i];
         p.notifications = &notices[i];
         for (Id id : {2, 3, 4}) {
             notices[i].records.push_back({.type=0xe661da67, .locks=1, .id=id});
-            p.notice_statements[id] = DiplomacyStatement{id == 3 ? other : s}.fields;
+            p.notice_statements[id] = GameCore::Messages::DiplomacyStatement{id == 3 ? other : s}.fields;
         }
     }
     m.DismissMatching(0, other);
     Check(notices[0].Find(3)->dismissed && !notices[1].Find(3)->dismissed, "one owner");
     m.DismissMatching(other);
     Check(notices[1].Find(3)->dismissed && !notices[0].Find(2)->dismissed, "two owners");
-    DiplomacySession malformed{1, restore_command, 0};
+    GameCore::Messages::DiplomacySession malformed{1, restore_command, 0};
     malformed.Execute(m, f.turns, f);
     Check(m.open.empty() && !notices[0].Find(2)->dismissed, "no embedded type");
-    auto payload = DiplomacyStatement{s}.fields;
+    auto payload = GameCore::Messages::DiplomacyStatement{s}.fields;
     Check(NoticeRecipient(payload) == 0 && NoticeRecipient({}) == -1 &&
           CreateNoticeStatement(payload)->type == neutral && !CreateNoticeStatement({}),
           "restore lookup");
@@ -542,7 +539,7 @@ void TestRestore() {
     Check(!notice.expired && !f.queue.HasPendingMessages(), "inactive recipient");
     m.players[0].active = true;
     m.local_player = 1;
-    DiplomacySession restore{restore_command, s};
+    GameCore::Messages::DiplomacySession restore{restore_command, s};
     restore.Execute(m, f.turns, f);
     Check(notices[0].Find(2)->dismissed && notices[0].Find(4)->dismissed &&
           notices[1].Find(2)->dismissed && m.open.empty(), "dismiss before checking recipient");
@@ -561,7 +558,7 @@ void TestRestore() {
     Check(!m.RestoreSession(s), "no human participant");
 }
 
-namespace init = c6::initialization;
+namespace init = Simulation::Initialization;
 
 struct MapSetup : init::Effects {
     void Run(init::Step, Int, Int) override {}
@@ -577,13 +574,13 @@ struct MapSetup : init::Effects {
 };
 
 struct ProposalGame : Game {
-    c6::Treasury treasury[2]{c6::Treasury{0}, c6::Treasury{1}};
-    c6::TreasuryInputs gold;
-    c6::PlayerResources stock{c6::Economic{100}, {}};
-    PlayerDiplomacy players[2];
-    DiplomaticRelations relations{2};
-    c6::deals::Treaties treaties{relations};
-    c6::deals::Context context;
+    GameCore::Player::Treasury treasury[2]{GameCore::Player::Treasury{0}, GameCore::Player::Treasury{1}};
+    Simulation::TreasuryInputs gold;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    GameCore::Player::Diplomacy players[2];
+    GameCore::Game::DiplomaticRelations relations{2};
+    Simulation::Deals::Treaties treaties{relations};
+    Simulation::Deals::Context context;
     WarContext world{context};
     ProposalEffects effects{world, 25, 50, 8};
 
@@ -593,7 +590,7 @@ struct ProposalGame : Game {
         for (Int id : {0, 1}) {
             players[id].player = id;
             relations.players[id] = &players[id];
-            context.players.emplace(id, c6::deals::Player{treasury[id], gold, stock});
+            context.players.emplace(id, Simulation::Deals::Player{treasury[id], gold, stock});
         }
         game.proposals = &effects;
     }
@@ -612,7 +609,7 @@ void CheckStatementType(Id kind, Id action) {
 
 void TestSessionSetup() {
     Game scheduler;
-    Manager sessions;
+    GameCore::Diplomacy::Manager sessions;
     MessageRegistry registry;
     NameRows rows{{"MOOD"}, {"STATEMENT"}, {"SUBTYPE"}, {"MODIFIER", "MOOD"}};
     sessions.Initialize(registry, rows, nullptr);
@@ -621,13 +618,13 @@ void TestSessionSetup() {
           registry.keys == StockMessages().keys && registry.names.size() == 23, "registration without a game");
     for (const char* name : {"MOOD", "STATEMENT", "SUBTYPE", "MODIFIER", "AI", "HUMAN", "CLOSE",
                              "RESTORE", "INITIAL", "ACKNOWLEDGE", "POSITIVE", "NEGATIVE", "RESPONSE_IGNORE"}) {
-        const auto* value = registry.GetKeyName(init::MakeHash(name));
+        const auto* value = registry.GetKeyName(GameCore::Utilities::MakeHash(name));
         Check(value && std::string_view(value) == name, "name registry includes query and fixed keys");
     }
 
     MapSetup effects;
-    init::Configuration config;
-    c6::Random gameplay, map;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Random gameplay, map;
     init::Initializer game{config, scheduler.turns, gameplay, map, effects};
     MessageRegistry live;
     SessionSetup setup{sessions, live, scheduler, rows};
@@ -679,79 +676,79 @@ void TestMessageRegistry() {
           m.keys[26] == VariantKeys::value_type{0xdb0ea53b, 2} && m.actions.size() == 10 &&
           m.names.size() == 10, "ordered shared registrations");
     for (const auto& [id, name] : m.names) {
-        Check(init::MakeHash(name.c_str()) == id && m.actions.at(id)(id) == CreateAction(id),
+        Check(GameCore::Utilities::MakeHash(name.c_str()) == id && m.actions.at(id)(id) == CreateAction(id),
               "factory type matches the registered action name");
     }
-    m.names[Denounce::statement_type] = "retained";
+    m.names[GameCore::Diplomacy::Statement::Denounce::statement_type] = "retained";
     m.RegisterName("DENOUNCE");
-    Check(m.names.at(Denounce::statement_type) == "retained" &&
-          m.RegisterAction(77, nullptr) && m.RegisterAction(77, SetDenounced::Create) &&
+    Check(m.names.at(GameCore::Diplomacy::Statement::Denounce::statement_type) == "retained" &&
+          m.RegisterAction(77, nullptr) && m.RegisterAction(77, GameCore::Diplomacy::Action::SetDenounced::Create) &&
           !m.actions.at(77), "first name and factory remain authoritative");
 }
 
 void TestStockStatements() {
-    CheckStatementType<Defeat>(0x07ad627c, UINT32_MAX);
-    CheckStatementType<Denounce>(0x95fde458, 0x95fde458);
-    CheckStatementType<GenericResponse>(response, UINT32_MAX);
-    CheckStatementType<MeetingStatement>(neutral, UINT32_MAX);
-    CheckStatementType<Greeting>(0x7f2fc718, UINT32_MAX);
-    const auto meeting = MeetingStatement::Create(1, 0);
-    Check(meeting.type == Greeting::statement_type && meeting.from == 1 && meeting.to == 0 &&
-          MeetingStatement::GetHospitalityCityLocation(meeting) == PlotCoord::Default(),
+    CheckStatementType<GameCore::Diplomacy::Statement::Defeat>(0x07ad627c, UINT32_MAX);
+    CheckStatementType<GameCore::Diplomacy::Statement::Denounce>(0x95fde458, 0x95fde458);
+    CheckStatementType<GameCore::Diplomacy::Statement::Response>(response, UINT32_MAX);
+    CheckStatementType<GameCore::Diplomacy::Statement::FirstMeeting>(neutral, UINT32_MAX);
+    CheckStatementType<GameCore::Diplomacy::Statement::Greeting>(0x7f2fc718, UINT32_MAX);
+    const auto meeting = GameCore::Diplomacy::Statement::FirstMeeting::Create(1, 0);
+    Check(meeting.type == GameCore::Diplomacy::Statement::Greeting::statement_type && meeting.from == 1 && meeting.to == 0 &&
+          GameCore::Diplomacy::Statement::FirstMeeting::GetHospitalityCityLocation(meeting) == PlotCoord::Default(),
           "endpoint-only meeting factory uses the greeting key");
-    auto packet = DiplomacyStatement{meeting};
+    auto packet = GameCore::Messages::DiplomacyStatement{meeting};
     Check(packet.fields.size() == 12 && packet.fields.back().first == 0xa005ae08 &&
           !CreateNoticeStatement(packet.fields)->meeting_instance,
           "meeting writes the city before the greeting key selects the receiving factory");
-    const auto generic = GenericResponse::Create(1, 0);
-    Session session{1, 0};
-    GenericResponse::Process(generic, &session);
+    const auto generic = GameCore::Diplomacy::Statement::Response::Create(1, 0);
+    GameCore::Diplomacy::Session::Instance session{1, 0};
+    GameCore::Diplomacy::Statement::Response::Process(generic, &session);
     Check(generic.type == response && generic.from == 1 && generic.to == 0 && session.pending.empty(),
           "generic response is inert");
     const AiStateInformation info{2, 9, 77};
-    const auto defeated = Defeat::Create(0, 1, &info);
-    const auto denounced = Denounce::Create(1, 0, &info);
+    const auto defeated = GameCore::Diplomacy::Statement::Defeat::Create(0, 1, &info);
+    const auto denounced = GameCore::Diplomacy::Statement::Denounce::Create(1, 0, &info);
     Check(defeated.initiator == 0 && defeated.to == 1 && defeated.GetAiInformation() == info &&
           denounced.initiator == 1 && denounced.to == 0 && denounced.GetAiInformation() == info,
           "announcement factories set the initiator");
-    auto greeting = Greeting::Create(1, 0);
+    auto greeting = GameCore::Diplomacy::Statement::Greeting::Create(1, 0);
     Fields fields;
-    Greeting::ToVariants(greeting, fields, nullptr);
-    auto copy = Greeting::Create(3, 0, 1);
+    GameCore::Diplomacy::Statement::Greeting::ToVariants(greeting, fields, nullptr);
+    auto copy = GameCore::Diplomacy::Statement::Greeting::Create(3, 0, 1);
     Check(copy.type == 3 && copy.from == 0 && copy.to == 1, "custom greeting type");
-    Greeting::FromVariants(copy, fields);
-    const auto reply = Greeting::MakeResponse(copy, 9, 42, {});
-    Check(fields == DiplomacyStatement{greeting}.fields && copy.type == Greeting::statement_type &&
+    GameCore::Diplomacy::Statement::Greeting::FromVariants(copy, fields);
+    const auto reply = GameCore::Diplomacy::Statement::Greeting::MakeResponse(copy, 9, 42, {});
+    Check(fields == GameCore::Messages::DiplomacyStatement{greeting}.fields && copy.type == GameCore::Diplomacy::Statement::Greeting::statement_type &&
           reply.from == 0 && reply.to == 1 && reply.response == 9 && reply.subtype == 42,
           "greeting uses base fields and reply");
     StatementRegistry registry;
-    Warning::Register(registry);
-    Warning warning{0x379ac48b};
-    const auto w = Warning::Create(0xbdc2fdab, 1, 0, &info);
-    Check(registry.size() == 9 && Warning::Create(warning.type).from == -1 &&
-          Warning::GetActionType(warning.type) == UINT32_MAX && Warning::GetActionType(w.type) == 0x7a5c1020 &&
-          w.GetAiInformation() == info && w.initiator == -1 && !Warning::ActionRequiresResponse() &&
-          Warning::IsValid(), "nine warning kinds, optional metadata and promise lookup");
+    GameCore::Diplomacy::Statement::Warning::Register(registry);
+    GameCore::Diplomacy::Statement::Warning warning{0x379ac48b};
+    const auto w = GameCore::Diplomacy::Statement::Warning::Create(0xbdc2fdab, 1, 0, &info);
+    Check(registry.size() == 9 && GameCore::Diplomacy::Statement::Warning::Create(warning.type).from == -1 &&
+          GameCore::Diplomacy::Statement::Warning::GetActionType(warning.type) == UINT32_MAX && GameCore::Diplomacy::Statement::Warning::GetActionType(w.type) == 0x7a5c1020 &&
+          w.GetAiInformation() == info && w.initiator == -1 && !GameCore::Diplomacy::Statement::Warning::ActionRequiresResponse() &&
+          GameCore::Diplomacy::Statement::Warning::IsValid(), "nine warning kinds, optional metadata and promise lookup");
 
-    StatementResult result{statement_result};
-    SetPromise promise{SetPromise::action_type};
-    SetDenounced denounce{Denounce::statement_type};
+    GameCore::Diplomacy::Action::StatementResult result{statement_result};
+    GameCore::Diplomacy::Action::SetPromise promise{GameCore::Diplomacy::Action::SetPromise::action_type};
+    GameCore::Diplomacy::Action::SetDenounced denounce{GameCore::Diplomacy::Statement::Denounce::statement_type};
     Check(result.result.empty() && promise.duration == -1 && promise.parameter == -1 && !denounce.enabled &&
-          StatementResult::Create(statement_result) == result && SetPromise::Create(promise.type) == promise &&
-          SetDenounced::Create(denounce.type) == denounce, "default actions and factories");
-    auto nested = StatementResult::Create(fields);
+          GameCore::Diplomacy::Action::StatementResult::Create(statement_result) == result && GameCore::Diplomacy::Action::SetPromise::Create(promise.type) == promise &&
+          GameCore::Diplomacy::Action::SetDenounced::Create(denounce.type) == denounce, "default actions and factories");
+    auto nested = GameCore::Diplomacy::Action::StatementResult::Create(fields);
     fields.clear();
-    Check(nested.from == 1 && nested.to == 0 && nested.result == DiplomacyStatement{greeting}.fields &&
-          StatementResult::Create(Fields{{0x18383f56, 4}}).from == -1, "result copies fields and sparse endpoints");
+    Check(nested.from == 1 && nested.to == 0 && nested.result == GameCore::Messages::DiplomacyStatement{greeting}.fields &&
+          GameCore::Diplomacy::Action::StatementResult::Create(Fields{{0x18383f56, 4}}).from == -1, "result copies fields and sparse endpoints");
     std::vector<Id> keys;
-    Manager manager;
-    Check(SetPromise::IsValid() && SetPromise::TestProcess(&keys) && StatementResult::IsValid() &&
-          StatementResult::TestProcess(&keys) && keys.empty() && IsValidActionType(promise.type) &&
+    GameCore::Diplomacy::Manager manager;
+    Check(GameCore::Diplomacy::Action::SetPromise::IsValid() && GameCore::Diplomacy::Action::SetPromise::TestProcess(&keys) && GameCore::Diplomacy::Action::StatementResult::IsValid() &&
+          GameCore::Diplomacy::Action::StatementResult::TestProcess(&keys) && keys.empty() && IsValidActionType(promise.type) &&
           !IsValidActionType(77) && manager.TestAction(&promise, nullptr) &&
           manager.TestAction(&denounce, nullptr) && manager.TestAction(&result, &keys) &&
           !manager.TestAction(nullptr, &keys), "base and specialized action probes");
     const ActionFields war_fields{{0x0a653b30, Int(0x8123)}};
-    Check(!manager.TestAction(0, 1, SetWarState::type, &war_fields, &keys) &&
+    Check(!manager.TestAction(0, 1, GameCore::Diplomacy::Action::SetWarState::type, &war_fields, &keys) &&
           keys == std::vector<Id>{0x9e3cae9f, 0x90d3d457} && !manager.TestAction(0, 1, 77, nullptr, &keys),
           "typed probe always returns false, preserving output");
     manager.diplomacy_enabled = false;
@@ -768,21 +765,21 @@ void TestAnnouncements() {
         Check(event == 0xfc731e25, "local report type");
         reported.push_back(CreateNoticeStatement(fields)->type);
     };
-    auto loss = Defeat::Create(0, 1);
+    auto loss = GameCore::Diplomacy::Statement::Defeat::Create(0, 1);
     loss.session = 1;
     loss.response = initial;
     loss.subtype = 42;
-    Defeat::Process(loss, &session, m, p);
+    GameCore::Diplomacy::Statement::Defeat::Process(loss, &session, m, p);
     Check(session.pending.size() == 1 && session.pending.front().from == 1 &&
           session.pending.front().subtype == 0xb6fa1284 && !session.pending.front().response,
           "defeat resets the subtype on the fixed reply");
     m.ProcessPending();
     Check(reported == std::vector<Id>{loss.type}, "local reply reaches report through session dispatch");
-    auto greeting = Greeting::Create(0, 1);
+    auto greeting = GameCore::Diplomacy::Statement::Greeting::Create(0, 1);
     greeting.session = 1;
     greeting.response = initial;
     greeting.subtype = 17;
-    Greeting::Process(greeting, &session, m, p);
+    GameCore::Diplomacy::Statement::Greeting::Process(greeting, &session, m, p);
     Check(session.pending.front().subtype == 17, "greeting retains subtype");
     m.ProcessPending();
     Check(reported.back() == greeting.type, "incoming greeting");
@@ -793,19 +790,19 @@ void TestAnnouncements() {
         {"CHOICE_DENOUNCE", 0x95fde458}, {"CHOICE_RENEW_ALLIANCE", 0x0f46727f}
     };
     for (auto [choice, kind] : choices) {
-        greeting.response = init::MakeHash(choice);
-        Greeting::Process(greeting, &session, m, p);
+        greeting.response = GameCore::Utilities::MakeHash(choice);
+        GameCore::Diplomacy::Statement::Greeting::Process(greeting, &session, m, p);
         Check(session.pending.size() == 1 && session.pending.front().type == kind &&
               session.pending.front().from == 0 && session.pending.front().to == 1,
               "greeting routes a selected response to a statement");
         session.pending.clear();
     }
     greeting.response = 33;
-    Greeting::Process(greeting, &session, m, p);
+    GameCore::Diplomacy::Statement::Greeting::Process(greeting, &session, m, p);
     Check(session.pending.empty(), "unknown greeting choice ignored");
     std::string notice;
     m.send_notice = [&](Int recipient, Id kind, const Fields& fields) {
-        Check(kind == 0xe661da67 && recipient == 1 && fields == DiplomacyStatement{greeting}.fields,
+        Check(kind == 0xe661da67 && recipient == 1 && fields == GameCore::Messages::DiplomacyStatement{greeting}.fields,
               "notice holds the original typed statement");
         notice += 's';
     };
@@ -826,15 +823,15 @@ void TestDenouncement() {
     p.grievances_for_denouncement = 15;
     auto& r = f.relations;
     const AiStateInformation info{4, 0x1234, 77};
-    const auto action = SetDenounced::Create(0, 1, true, &info);
+    const auto action = GameCore::Diplomacy::Action::SetDenounced::Create(0, 1, true, &info);
     p.valid_action = [](Int from, Id kind, Int to) {
         return from == 0 && to == 1 && kind == 0xa9b9dcbf;
     };
-    Check(action.GetAiState() == info && SetDenounced::IsValid(action, p) &&
-          !SetDenounced::IsValid(SetDenounced::Create(1, 0, true), p) &&
-          SetDenounced::IsValid(SetDenounced::Create(1, 0, false), p) &&
-          !SetDenounced::IsValid(SetDenounced::Create(0, 0, false), p) &&
-          !SetDenounced::IsValid(SetDenounced::Create(0, 5, false), p), "directional validity");
+    Check(action.GetAiState() == info && GameCore::Diplomacy::Action::SetDenounced::IsValid(action, p) &&
+          !GameCore::Diplomacy::Action::SetDenounced::IsValid(GameCore::Diplomacy::Action::SetDenounced::Create(1, 0, true), p) &&
+          GameCore::Diplomacy::Action::SetDenounced::IsValid(GameCore::Diplomacy::Action::SetDenounced::Create(1, 0, false), p) &&
+          !GameCore::Diplomacy::Action::SetDenounced::IsValid(GameCore::Diplomacy::Action::SetDenounced::Create(0, 0, false), p) &&
+          !GameCore::Diplomacy::Action::SetDenounced::IsValid(GameCore::Diplomacy::Action::SetDenounced::Create(0, 5, false), p), "directional validity");
     std::string trace;
     p.denounced = [&](Int from, Int to) {
         Check(f.players[from].GetDenouncedTurn(to) == f.context.turn, "turn before denouncement signal");
@@ -843,30 +840,30 @@ void TestDenouncement() {
     r.effects.report = [&](Id event, Int, Int, Int) { if (event == 0x7989583f) trace += 'g'; };
     f.players[1].SetHasDenounced(0, false, p);
     Check(trace == "sg" && r.GetGrievanceScore(0, 1) == 15, "false still stamps and grants grievances");
-    SetDenounced::Process(SetDenounced::Create(1, 1, true), m, p);
-    SetDenounced::Process(SetDenounced::Create(1, 0, true, &info), m, p);
+    GameCore::Diplomacy::Action::SetDenounced::Process(GameCore::Diplomacy::Action::SetDenounced::Create(1, 1, true), m, p);
+    GameCore::Diplomacy::Action::SetDenounced::Process(GameCore::Diplomacy::Action::SetDenounced::Create(1, 0, true, &info), m, p);
     Check(trace == "sgsg" && m.open.front().pending.front().GetAiInformation() == info &&
           r.grievance_log.size() == 2, "same-player no-op, state before human announcement");
     m.AbandonSession(1, -1);
     auto& session = m.open.emplace_back(0, 1);
-    auto announce = Denounce::Create(0, 1, &info);
+    auto announce = GameCore::Diplomacy::Statement::Denounce::Create(0, 1, &info);
     announce.session = 1;
     announce.response = initial;
     auto broadcast = m.broadcast_action;
-    m.broadcast_action = [&](const Action& a, Id flags) {
+    m.broadcast_action = [&](const GameCore::Diplomacy::Action::Instance& a, Id flags) {
         Check(flags == 1 && a.GetAiState() == info && session.pending.empty(), "send before reply");
         broadcast(a, flags);
     };
-    Denounce::Process(announce, &session, m, p);
+    GameCore::Diplomacy::Statement::Denounce::Process(announce, &session, m, p);
     Check(session.pending.size() == 1 && session.pending.front().from == 1 &&
           !session.pending.front().response && !f.players[0].HasDenounced(1), "deferred denouncement");
     f.context.turn = 21;
     f.queue.ProcessMessages();
     Check(f.players[0].GetDenouncedTurn(1) == 21 && trace == "sgsgsg" &&
           r.GetGrievanceScore(0, 1) == 15, "queued action uses delivery turn and opposite grievance direction");
-    auto disabled = SetDenounced::Create(1, 0, false);
+    auto disabled = GameCore::Diplomacy::Action::SetDenounced::Create(1, 0, false);
     m.AbandonSession(1, -1);
-    SetDenounced::Process(disabled, m, p);
+    GameCore::Diplomacy::Action::SetDenounced::Process(disabled, m, p);
     Check(m.open.empty() && trace == "sgsgsgsg", "disabled action still calls setter without a session");
 }
 
@@ -874,7 +871,7 @@ constexpr Id warning_kind = 0xbdc2fdab, promise_kind = 0xfadf5055;
 constexpr Id pledge_warning = 0xfd477c47, pledge = 0x9c55a0d8;
 
 struct PromiseGame : ProposalGame {
-    c6::congress::Player congress[2];
+    GameCore::Player::Congress congress[2];
     PromiseGame() {
         effects.promise_rules = {{22, 2, 0}, {promise_kind, 8, 12}, {promise_kind, 100, 3}, {pledge, 5, 0}};
         for (Int id : {0, 1}) {
@@ -913,24 +910,24 @@ void TestPromises() {
               !sender.last_promises[0].contains(promise_kind), "favor between the two promise records");
         trace += 'f';
     };
-    auto action = SetPromise::Create(1, 0, promise_kind, 17, false);
+    auto action = GameCore::Diplomacy::Action::SetPromise::Create(1, 0, promise_kind, 17, false);
     Check(action.parameter == Int(promise_kind) && action.subtype == promise_kind &&
-          action.duration == 17 && !action.enabled && CreateAction(DiplomacyAction{action}.fields) == action,
+          action.duration == 17 && !action.enabled && CreateAction(GameCore::Messages::DiplomacyAction{action}.fields) == action,
           "signed promise and separate unsigned subtype survive message");
-    SetPromise::Process(action, m, p);
+    GameCore::Diplomacy::Action::SetPromise::Process(action, m, p);
     Check(trace == "maf" && f.congress[0].favor == 28 && f.players[0].favor == 28 &&
           sender.last_promises[0].at(promise_kind).turn == 17, "accepted promise pays target");
     action.enabled = true;
     action.duration = 18;
-    SetPromise::Process(action, m, p);
+    GameCore::Diplomacy::Action::SetPromise::Process(action, m, p);
     Check(trace == "mafr" && sender.blackboard.no_promises[0] == 1 && f.congress[1].favor == 28 &&
           f.relations.GetGrievanceScore(1, 0) == 12 && sender.promises[0][promise_kind].turn == 18 &&
           f.relations.grievance_log.back().turn == 19, "refusal refunds and applies current-turn grievances");
-    SetPromise::Process(SetPromise::Create(1, 0, pledge, 21, true), m, p);
+    GameCore::Diplomacy::Action::SetPromise::Process(GameCore::Diplomacy::Action::SetPromise::Create(1, 0, pledge, 21, true), m, p);
     Check(sender.blackboard.no_pledges[0] == 0 && trace == "mafr" && f.congress[1].favor == 33,
           "pledge has separate counter and no refusal log");
-    SetPromise::Process(SetPromise::Create(1, 1, promise_kind, 1, true), m, p);
-    SetPromise::Process(SetPromise::Create(1, 0, UINT32_MAX, 1, true), m, p);
+    GameCore::Diplomacy::Action::SetPromise::Process(GameCore::Diplomacy::Action::SetPromise::Create(1, 1, promise_kind, 1, true), m, p);
+    GameCore::Diplomacy::Action::SetPromise::Process(GameCore::Diplomacy::Action::SetPromise::Create(1, 0, UINT32_MAX, 1, true), m, p);
     Check(!sender.promises.contains(1) && !sender.promises[0].contains(UINT32_MAX),
           "self and invalid promises do nothing");
 }
@@ -941,23 +938,23 @@ void TestWarnings() {
         PromiseGame f;
         auto& m = f.game;
         auto& s = m.open.emplace_back(0, 1);
-        auto warning = Warning::Create(warning_kind, 0, 1);
+        auto warning = GameCore::Diplomacy::Statement::Warning::Create(warning_kind, 0, 1);
         warning.initiator = 0;
         warning.session = 1;
         warning.response = initial;
-        f.effects.response = [&](const Action& a, Int from) {
-            Check(a.type == SetPromise::action_type && a.from == 0 && a.to == 1 && from == 0 &&
+        f.effects.response = [&](const GameCore::Diplomacy::Action::Instance& a, Int from) {
+            Check(a.type == GameCore::Diplomacy::Action::SetPromise::action_type && a.from == 0 && a.to == 1 && from == 0 &&
                   !a.enabled && a.duration == 19 && f.congress[0].favor == 12, "cost precedes choice");
             return answer;
         };
         const auto send = m.broadcast_action;
-        m.broadcast_action = [&](const Action& a, Id flags) {
+        m.broadcast_action = [&](const GameCore::Diplomacy::Action::Instance& a, Id flags) {
             Check(s.pending.size() == 1 && a.enabled == (answer != 1) && flags == 1 &&
                   s.pending.front().response == (answer == 1 ? positive : negative),
                   "reply queued before promise action");
             send(a, flags);
         };
-        Warning::Process(warning, &s, m, f.effects);
+        GameCore::Diplomacy::Statement::Warning::Process(warning, &s, m, f.effects);
         f.queue.ProcessMessages();
         Check(f.players[0].promises[1].at(promise_kind).refused == (answer != 1) &&
               f.congress[0].favor == (answer == 1 ? 12 : 20) && f.congress[1].favor == (answer == 1 ? 28 : 20) &&
@@ -968,7 +965,7 @@ void TestWarnings() {
         PromiseGame f;
         auto& m = f.game;
         auto& s = m.open.emplace_back(1, 0);
-        auto warning = Warning::Create(warning_kind, 1, 0);
+        auto warning = GameCore::Diplomacy::Statement::Warning::Create(warning_kind, 1, 0);
         warning.initiator = 1;
         warning.session = 1;
         warning.response = initial;
@@ -978,7 +975,7 @@ void TestWarnings() {
         Check(reports == 1 && f.congress[1].favor == 12, "human target reported after debit");
         auto reply = warning.MakeResponse(choice);
         std::string order;
-        m.broadcast_action = [&](const Action& a, Id flags) {
+        m.broadcast_action = [&](const GameCore::Diplomacy::Action::Instance& a, Id flags) {
             Check(a.from == 1 && a.to == 0 && a.enabled == (choice != positive) && flags == 3 &&
                   f.players[1].blackboard.no_promises[0] == Int(choice == negative), "reversed transport authority");
             order += s.pending.empty() ? 'a' : 'r';
@@ -988,7 +985,7 @@ void TestWarnings() {
             Check(command == close_command, "expected close");
             order += 'c';
         };
-        Warning::Process(reply, &s, m, f.effects);
+        GameCore::Diplomacy::Statement::Warning::Process(reply, &s, m, f.effects);
         if (choice == 7) Check(order.empty() && s.pending.empty(), "unknown response ignored");
         if (choice == positive) Check(order == "r" && s.pending.front().subtype == positive &&
                                       f.congress[0].favor == 28, "positive acknowledgment first");
@@ -1000,39 +997,39 @@ void TestWarnings() {
     auto& m = f.game;
     auto& s = m.open.emplace_back(1, 0);
     m.broadcast_statement = {};
-    auto pledge_reply = Warning::Create(pledge_warning, 0, 1);
+    auto pledge_reply = GameCore::Diplomacy::Statement::Warning::Create(pledge_warning, 0, 1);
     pledge_reply.session = 1;
     pledge_reply.initiator = 1;
     pledge_reply.response = negative;
-    Warning::Process(pledge_reply, &s, m, f.effects);
+    GameCore::Diplomacy::Statement::Warning::Process(pledge_reply, &s, m, f.effects);
     Check(s.pending.size() == 1 && s.pending.front().type == 0xeabd49ad &&
           s.pending.front().response == initial && s.pending.front().initiator == 0 &&
           !f.queue.HasPendingMessages(), "pledge refusal creates a declaration instead of a promise");
     int closes = 0;
     m.broadcast_command = [&](Id, Id, Int) { ++closes; };
     m.players[1].ai = false;
-    Warning::Process(pledge_reply, &s, m, f.effects);
+    GameCore::Diplomacy::Statement::Warning::Process(pledge_reply, &s, m, f.effects);
     pledge_reply.initiator = 0;
-    Warning::Process(pledge_reply, &s, m, f.effects);
+    GameCore::Diplomacy::Statement::Warning::Process(pledge_reply, &s, m, f.effects);
     Check(closes == 2, "human initiator closes either reply direction");
 }
 
 void TestProposalValidity() {
     ProposalGame f;
     auto& p = f.effects;
-    auto d = Delegation::CreateAction(1, 0, true);
-    auto b = OpenBorders::CreateAction(1, 0, true);
-    auto a = RenewAlliance::CreateAction(1, 0, true);
-    auto friend_request = DeclareFriend::CreateAction(1, 0, true, false);
+    auto d = GameCore::Diplomacy::Action::SetDelegation::CreateAction(1, 0, true);
+    auto b = GameCore::Diplomacy::Action::SetOpenBorders::CreateAction(1, 0, true);
+    auto a = GameCore::Diplomacy::Action::RenewAlliance::CreateAction(1, 0, true);
+    auto friend_request = GameCore::Diplomacy::Action::SetFriend::CreateAction(1, 0, true, false);
     Check(p.ValidEmbassy() && p.ValidAllied() && p.ValidDelegation(d) && p.ValidOpenBorders(b) &&
           !p.ValidRenewal(a), "peaceful pair without an alliance");
-    Check(!p.ValidDelegation(Delegation::CreateAction(1, 1, false)) &&
-          !p.ValidOpenBorders(OpenBorders::CreateAction(-1, 0, false)) &&
-          !p.ValidRenewal(RenewAlliance::CreateAction(2, 0, false)) &&
-          !p.ValidFriend(DeclareFriend::CreateAction(0, 0, false, false)), "invalid endpoints even on removal");
+    Check(!p.ValidDelegation(GameCore::Diplomacy::Action::SetDelegation::CreateAction(1, 1, false)) &&
+          !p.ValidOpenBorders(GameCore::Diplomacy::Action::SetOpenBorders::CreateAction(-1, 0, false)) &&
+          !p.ValidRenewal(GameCore::Diplomacy::Action::RenewAlliance::CreateAction(2, 0, false)) &&
+          !p.ValidFriend(GameCore::Diplomacy::Action::SetFriend::CreateAction(0, 0, false, false)), "invalid endpoints even on removal");
     f.relations.war_types.at(f.relations.index(1, 0)) = 0;
     Check(!p.ValidDelegation(d) && !p.ValidOpenBorders(b), "war invalidates access");
-    Check(f.game.RequestSession(Delegation::Create(1, 0)), "add pending delegation");
+    Check(f.game.RequestSession(GameCore::Diplomacy::Action::SetDelegation::Create(1, 0)), "add pending delegation");
     f.game.ValidatePending(1);
     Check(f.game.open.empty(), "pending proposal uses its embedded action for validation");
     d.enabled = b.enabled = a.enabled = friend_request.enabled = false;
@@ -1053,16 +1050,16 @@ void TestProposalValidity() {
     Check(!p.ValidRenewal(a) && p.ValidFriend(friend_request) &&
           validations == std::vector<Id>{7, 0xe6955567}, "first resolved action and friendship hash");
 
-    c6::PlayerNotifications notices;
+    GameCore::Reporting::Notification::PlayerNotifications notices;
     notices.records.push_back({.type=0xe661da67, .id=9});
     auto& receiver = f.game.players[0];
     receiver.notifications = &notices;
     receiver.notices[9] = {-1, UINT32_MAX};
-    auto s = Delegation::Create(1, 0);
+    auto s = GameCore::Diplomacy::Action::SetDelegation::Create(1, 0);
     s.response = initial;
-    receiver.notice_statements[9] = DiplomacyStatement{s}.fields;
+    receiver.notice_statements[9] = GameCore::Messages::DiplomacyStatement{s}.fields;
     Check(f.game.HasPendingNotificationForAction(0x1ec6b6b0, 0, 1), "delegation notice action");
-    receiver.notice_statements[9] = DiplomacyStatement{s.MakeResponse(positive)}.fields;
+    receiver.notice_statements[9] = GameCore::Messages::DiplomacyStatement{s.MakeResponse(positive)}.fields;
     Check(!f.game.HasPendingNotificationForAction(0x1ec6b6b0, 0, 1), "response no longer blocks");
 }
 
@@ -1072,18 +1069,18 @@ void TestProposalActions() {
     auto& m = f.game;
     auto& r = f.relations;
     std::vector<Int> results;
-    p.result = [&](const Action&, Int other, Int value) {
+    p.result = [&](const GameCore::Diplomacy::Action::Instance&, Int other, Int value) {
         Check(other == 0, "sender result addresses recipient");
         results.push_back(value);
     };
-    auto d = Delegation::CreateAction(1, 0, true);
+    auto d = GameCore::Diplomacy::Action::SetDelegation::CreateAction(1, 0, true);
     d.flags = 1;
     f.treasury[1].SetGoldBalance(25 * 256 - 1);
     p.SetDelegation(d, m);
     Check(results == std::vector<Int>{1} && !f.players[1].HasDelegationAt(0) &&
           !f.treasury[0].GetGoldBalance(), "one Q8 step short, success result without transfer");
-    auto b = OpenBorders::CreateAction(1, 0, true);
-    auto e = Embassy::CreateAction(1, 0, true);
+    auto b = GameCore::Diplomacy::Action::SetOpenBorders::CreateAction(1, 0, true);
+    auto e = GameCore::Diplomacy::Action::SetEmbassy::CreateAction(1, 0, true);
     b.flags = e.flags = 1;
     f.treasury[1].SetGoldBalance(58 * 256);
     std::string order;
@@ -1110,12 +1107,12 @@ void TestProposalActions() {
     Check(!f.players[1].open_borders_from[0] && f.players[1].borders_closed_turn[0] == 19 &&
           order == "dbcx" && results.size() == 3, "removals skip result callbacks");
     p.SetAllied();
-    m.Dispatch(MakeAlliance::CreateAction(1, 0, true));
+    m.Dispatch(GameCore::Diplomacy::Action::SetAllied::CreateAction(1, 0, true));
     Check(!r.IsAllied(0, 1) && m.open.empty(), "SetAllied process is empty");
     r.SetIsAllied(0, 1, 3, 8);
     f.players[1].RenewAlliance(0, r, 12);
     Check(r.GetDeclaredAllianceTurn(1, 0) == 12, "reset alliance age");
-    auto renewal = RenewAlliance::CreateAction(1, 0, true);
+    auto renewal = GameCore::Diplomacy::Action::RenewAlliance::CreateAction(1, 0, true);
     renewal.flags = 1;
     p.Renew(renewal, m);
     Check(r.GetDeclaredAllianceTurn(1, 0) == 19 && results.size() == 4, "renewed on current turn");
@@ -1132,7 +1129,7 @@ void TestProposalActions() {
     f.players[1].SetHasDeclaredFriendship(0, false, r, 17);
     Check(reports.size() == 1 && !r.HasDeclaredFriendship(0, 1), "disable reports relation only");
     reports.clear();
-    auto friendship = DeclareFriend::CreateAction(1, 0, true, true);
+    auto friendship = GameCore::Diplomacy::Action::SetFriend::CreateAction(1, 0, true, true);
     friendship.flags = 1;
     p.SetFriend(friendship, m);
     Check(results.back() == 12 && reports.empty(), "ignored friendship result");
@@ -1147,8 +1144,8 @@ void TestProposalActions() {
     Check(!r.HasDeclaredFriendship(0, 1) && reports.size() == 6 && results.size() == 6,
           "negative friendship clears both sides without sender result");
 
-    for (auto action : {DeclareFriend::CreateAction(1, 0, true, false), Embassy::CreateAction(1, 0, true),
-                        RenewAlliance::CreateAction(1, 0, true), OpenBorders::CreateAction(1, 0, true)}) {
+    for (auto action : {GameCore::Diplomacy::Action::SetFriend::CreateAction(1, 0, true, false), GameCore::Diplomacy::Action::SetEmbassy::CreateAction(1, 0, true),
+                        GameCore::Diplomacy::Action::RenewAlliance::CreateAction(1, 0, true), GameCore::Diplomacy::Action::SetOpenBorders::CreateAction(1, 0, true)}) {
         m.Dispatch(action);
         Check(m.open.size() == 1 && m.open.front().pending.front().proposed_action == action,
               "human recipient gets a pending proposal");
@@ -1169,9 +1166,9 @@ void TestQueuedDelegation() {
         ProposalGame f;
         auto& m = f.game;
         MapSetup setup;
-        init::Configuration config;
+        GameCore::Configuration::Game::Instance config;
         config.slots[0].level = init::major;
-        c6::Random random, terrain;
+        GameCore::Random random, terrain;
         random.SetSynchronous(true);
         random.seed = 0xb3d48262;
         random.calls = 601;
@@ -1183,19 +1180,19 @@ void TestQueuedDelegation() {
         };
         Check(rng() == 0x7ac305647ebf7ec3ull, "archived initial gameplay RNG");
         init::Initializer game{config, f.turns, random, terrain, setup};
-        c6::contact::Manager contacts{game, f.relations, m, 0};
+        Simulation::Contact::Manager contacts{game, f.relations, m, 0};
         contacts.sources.push_back({.index=6, .delegate=true});
         f.world.contacts = &contacts;
         f.treasury[1].SetGoldBalance(50 * 256);
         f.treasury[0].SetGoldBalance(10 * 256);
-        const auto request = Delegation::CreateAction(1, 0, true);
+        const auto request = GameCore::Diplomacy::Action::SetDelegation::CreateAction(1, 0, true);
         std::string order;
         f.world.report_statement = [&](Id event, const Fields& fields) {
             const auto s = CreateNoticeStatement(fields).value();
             Check(event == 0xfc731e25 && s.proposed_action == request, "reported proposal and acknowledgment");
             order += s.response == initial ? 'i' : 'a';
         };
-        auto command = Encode(DiplomacyAction{request});
+        auto command = Encode(GameCore::Messages::DiplomacyAction{request});
         Check(Fingerprint(command) == 0x3d2b999458f90af3ull, "archived initial delegation packet");
         f.queue.QueueMessage(1, command);
         f.queue.ProcessMessages();
@@ -1213,15 +1210,15 @@ void TestQueuedDelegation() {
                   "visibility before recipient credit");
             order += 'c';
         };
-        f.effects.result = [&](const Action& a, Int other, Int result) {
+        f.effects.result = [&](const GameCore::Diplomacy::Action::Instance& a, Int other, Int result) {
             Check(a.from == 1 && a.to == 0 && a.flags == 3 && other == 0 && result == 1,
                   "override transport authority preserves action direction");
             order += 'r';
         };
         if (reply != close_command) {
             const auto send = m.broadcast_action;
-            m.broadcast_action = [&, send](Action action, Id flags) {
-                Check(Fingerprint(Encode(DiplomacyAction{action})) == 0x8e6407dc5e76c70cull,
+            m.broadcast_action = [&, send](GameCore::Diplomacy::Action::Instance action, Id flags) {
+                Check(Fingerprint(Encode(GameCore::Messages::DiplomacyAction{action})) == 0x8e6407dc5e76c70cull,
                       "archived embedded delegation packet");
                 Check((reply == positive) == session->pending.empty(), "refusal queues acknowledgment first");
                 send(action, flags);
@@ -1229,7 +1226,7 @@ void TestQueuedDelegation() {
             Check(m.AddResponse(1, 0, reply) && !session->pending.front().proposed_action,
                   "response creation leaves the proposal in history");
             if (reply != 0x8fb405fd) {
-                const auto packet = Encode(DiplomacyStatement{session->pending.front()});
+                const auto packet = Encode(GameCore::Messages::DiplomacyStatement{session->pending.front()});
                 Check(Fingerprint(packet) == (reply == positive ? 0x89fcaab93a60395aull : 0xdcd1e789b7701525ull),
                       "archived response packet");
             }
@@ -1244,7 +1241,7 @@ void TestQueuedDelegation() {
         }
         const auto close = m.broadcast_command;
         m.broadcast_command = [&](Id id, Id operation, Int actor) {
-            Check(Fingerprint(Encode(DiplomacySession{id, operation, actor})) == 0xeaec776630c63960ull,
+            Check(Fingerprint(Encode(GameCore::Messages::DiplomacySession{id, operation, actor})) == 0xeaec776630c63960ull,
                   "archived close packet");
             close(id, operation, actor);
         };
@@ -1258,7 +1255,7 @@ void TestQueuedDelegation() {
             Check(order == "i" && f.treasury[0].GetGoldBalance() == 10 * 256 && session->history.size() == 1,
                   "initial exit sends no action");
         } else {
-            f.effects.SetDelegation(Delegation::CreateAction(1, 0, false), m);
+            f.effects.SetDelegation(GameCore::Diplomacy::Action::SetDelegation::CreateAction(1, 0, false), m);
             Check(order == "iadmcrx" && !f.players[1].GetVisibilityOn(0) &&
                   !f.players[1].HasDelegationAt(0), "delegation removal updates visibility without a transfer");
         }
@@ -1269,7 +1266,7 @@ void TestExternalProposals() {
     {
         ProposalGame f;
         auto& m = f.game;
-        auto order = Delegation::CreateAction(0, 1, true);
+        auto order = GameCore::Diplomacy::Action::SetDelegation::CreateAction(0, 1, true);
         f.treasury[0].SetGoldBalance(25 * 256);
         bool missing = false;
         try {
@@ -1277,12 +1274,12 @@ void TestExternalProposals() {
         } catch (const std::logic_error&) { missing = true; }
         Check(missing && !f.players[0].HasDelegationAt(1) && f.treasury[0].GetGoldBalance() == 25 * 256,
               "no implicit choice for an external recipient");
-        f.effects.response = [](const Action&, Int) { return 2; };
+        f.effects.response = [](const GameCore::Diplomacy::Action::Instance&, Int) { return 2; };
         Check(m.SendAction(order), "externally ordered delegation");
         f.queue.ProcessMessages();
         Check(m.open.empty() && !f.players[0].HasDelegationAt(1) && !f.treasury[1].GetGoldBalance() &&
               f.turns.players[0].turn_updates == 1, "refusal leaves access and gold unchanged");
-        f.effects.response = [](const Action&, Int) { return 1; };
+        f.effects.response = [](const GameCore::Diplomacy::Action::Instance&, Int) { return 1; };
         Check(m.SendAction(order), "retry delegation");
         f.queue.ProcessMessages();
         Check(m.open.empty() && f.players[0].HasDelegationAt(1) && f.treasury[1].GetGoldBalance() == 25 * 256 &&
@@ -1294,13 +1291,13 @@ void TestExternalProposals() {
         m.players[1].ai = false;
         f.turns.players[1].human = true;
         f.treasury[1].SetGoldBalance(25 * 256);
-        auto action = Delegation::CreateAction(1, 0, true);
-        f.queue.QueueMessage(1, Encode(DiplomacyAction{action}));
+        auto action = GameCore::Diplomacy::Action::SetDelegation::CreateAction(1, 0, true);
+        f.queue.QueueMessage(1, Encode(GameCore::Messages::DiplomacyAction{action}));
         f.queue.ProcessMessages();
         auto& session = m.open.front();
         Check(session.history.empty() && session.pending.front().proposed_action == action,
               "wait for remote human statement");
-        f.queue.QueueMessage(1, Encode(DiplomacyStatement{session.pending.front()}));
+        f.queue.QueueMessage(1, Encode(GameCore::Messages::DiplomacyStatement{session.pending.front()}));
         f.queue.ProcessMessages();
         Check(m.AddResponse(1, 0, reply), "explicit response");
         f.queue.ProcessMessages();
@@ -1314,12 +1311,12 @@ void TestExternalProposals() {
         auto& m = f.game;
         f.treasury[0].SetGoldBalance(25 * 256);
         std::vector<Id> decisions;
-        f.effects.response = [&](const Action& a, Int sender) {
+        f.effects.response = [&](const GameCore::Diplomacy::Action::Instance& a, Int sender) {
             Check(a.from == 0 && a.to == 1 && sender == 0, "external response endpoints");
             decisions.push_back(a.flags);
             return answer;
         };
-        Check(m.RequestSession(Delegation::Create(0, 1)), "send proposal to external controller");
+        Check(m.RequestSession(GameCore::Diplomacy::Action::SetDelegation::Create(0, 1)), "send proposal to external controller");
         f.queue.ProcessMessages();
         Check(decisions == (answer == 1 ? std::vector<Id>{0, 1} : std::vector<Id>{0}) &&
               f.players[0].HasDelegationAt(1) == (answer == 1) &&
@@ -1332,14 +1329,14 @@ void TestMeetings() {
     Game f;
     auto& m = f.game;
     MapSetup setup;
-    init::Configuration config;
-    c6::Random random, terrain;
-    c6::Map grid(7, 5, false, false);
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Random random, terrain;
+    GameCore::Map::IInstance grid(7, 5, false, false);
     init::Initializer game{config, f.turns, random, terrain, setup, &grid};
     game.lists.ever_alive = game.lists.alive = game.allocation = {0, 1};
-    c6::visibility::Manager sight(game);
+    GameCore::Map::Player::Visibility::Manager sight(game);
     sight.Initialize(7, 5, false, false);
-    PlayerDiplomacy a, b;
+    GameCore::Player::Diplomacy a, b;
     std::vector<Int> lookups;
     std::vector<Id> reports;
     MeetingEffects meetings{grid, sight, {{0, &a}, {1, &b}}, [&](Int id) -> std::optional<Int> {
@@ -1373,21 +1370,21 @@ void TestMeetings() {
           "mutual radius reveal without current sight or RNG");
     a.SetHadFriendlyMeeting(1, false);
     b.SetHadFriendlyMeeting(0, false);
-    Statement s{0, 1, 0x6622681e};
+    GameCore::Diplomacy::Statement::Instance s{0, 1, 0x6622681e};
     s.hospitality_city = {0, 4};
     meetings.ProcessMeetingResult(s);
     Check(!a.HadFriendlyMeeting(1), "nonpositive has no gameplay result");
     s.response = positive;
-    meetings.ProcessResult(Action::CreateResult(s));
+    meetings.ProcessResult(GameCore::Diplomacy::Action::Instance::CreateResult(s));
     Check(a.HadFriendlyMeeting(1) && !b.HadFriendlyMeeting(0) && sight.GetVisibility(0).IsRevealed(28),
           "visit benefits sender");
     s.type = 0x411e77e0;
     s.hospitality_city = {6, 4};
     meetings.ProcessMeetingResult(s);
     Check(b.HadFriendlyMeeting(0) && sight.GetVisibility(1).IsRevealed(34), "hospitality benefits recipient");
-    auto& open = m.open.emplace_back(Session{1, 0});
+    auto& open = m.open.emplace_back(GameCore::Diplomacy::Session::Instance{1, 0});
     std::vector<Id> sent;
-    m.broadcast_action = [&](Action a, Id) { sent.push_back(a.type); };
+    m.broadcast_action = [&](GameCore::Diplomacy::Action::Instance a, Id) { sent.push_back(a.type); };
     meetings.SendResultAction(s, m);
     meetings.ProcessMeeting(s, &open, m);
     Check(sent == std::vector<Id>{statement_result, statement_result} &&

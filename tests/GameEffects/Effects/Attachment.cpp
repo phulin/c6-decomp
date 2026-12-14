@@ -14,16 +14,16 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
-namespace init = c6::initialization;
-namespace ev = c6::modifiers::events;
+using namespace Simulation::Modifiers;
+namespace init = Simulation::Initialization;
+namespace ev = Simulation::Modifiers::Events;
 
-struct UnitSubject final : ModifierObject, ev::UnitInterface {
-    explicit UnitSubject(init::StartingUnit& value) : unit(value) {}
-    init::StartingUnit* EditUnit() override { return &unit; }
-    const init::StartingUnit* GetUnit() const override { return &unit; }
-    ev::Component GetUnitComponentId() const override { return c6::unit_lifetime::GetComponentID(unit); }
-    init::StartingUnit& unit;
+struct UnitSubject final : GameEffects::Objects::ModifierObject, ev::UnitInterface {
+    explicit UnitSubject(GameCore::Unit::Instance& value) : unit(value) {}
+    GameCore::Unit::Instance* EditUnit() override { return &unit; }
+    const GameCore::Unit::Instance* GetUnit() const override { return &unit; }
+    ev::Component GetUnitComponentId() const override { return Simulation::UnitLifetime::GetComponentID(unit); }
+    GameCore::Unit::Instance& unit;
 };
 
 void check(bool value, const char* why) {
@@ -31,21 +31,21 @@ void check(bool value, const char* why) {
 }
 
 struct Fixture {
-    c6::test::ConstructionFixture map;
+    Simulation::Test::ConstructionFixture map;
     init::MinorCivBonuses bonuses;
-    init::StartingUnit unit{0, 0, 7};
+    GameCore::Unit::Instance unit{0, 0, 7};
     Object target = std::make_shared<UnitSubject>(unit);
     Object slots[3];
-    std::shared_ptr<SimpleModifierDefinition> child = std::make_shared<SimpleModifierDefinition>();
-    std::shared_ptr<SimpleModifierDefinition> parent = std::make_shared<SimpleModifierDefinition>();
-    ModifierSystem system;
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> child = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> parent = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    GameEffects::ModifierSystem system;
     AttachmentBindings bindings{&system, map.grants, bonuses,
-        [this](const init::Player& p) { return slots[p.GetID()]; },
-        [this](const init::StartingUnit& u) { return &u == &unit ? target : Object{}; }};
+        [this](const GameCore::Player::Instance& p) { return slots[p.GetID()]; },
+        [this](const GameCore::Unit::Instance& u) { return &u == &unit ? target : Object{}; }};
 
     Fixture() {
         for (int i = 0; i < 3; ++i) {
-            slots[i] = std::make_shared<ModifierObject>(20 + i);
+            slots[i] = std::make_shared<GameEffects::Objects::ModifierObject>(20 + i);
             map.processor.players[i].valid = true;
             map.game.players[i].id = i;
             map.config.slots[i].leader = 0x1111;
@@ -55,7 +55,7 @@ struct Fixture {
         bonuses.indices["bonus"] = 5;
         map.grants.types.resize(1);
         map.grants.types[0].promotion_class = "SCOUT";
-        bindings.promotion_class = [](const Definition&) { return init::MakeHash("SCOUT"); };
+        bindings.promotion_class = [](const Definition&) { return GameCore::Utilities::MakeHash("SCOUT"); };
         child->type = 1;
         child->id = "child";
         child->arguments = {{"A", "0"}, {"B", "1"}};
@@ -71,18 +71,18 @@ struct Fixture {
     void Register(unsigned type, const char* name) {
         auto factory = bindings.Factory(type, name);
         check(factory && factory->type == type, "effect registration");
-        system.GetLibrary().factories[type] = std::make_shared<DynamicModifierFactory>(
+        system.GetLibrary().factories[type] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
             Resolve{}, nullptr, std::make_shared<EffectFactory>(std::move(*factory)));
     }
 };
 
 void defaults() {
     Fixture f;
-    check(DoNothing::GetTypeName() == "EFFECT_DO_NOTHING" && !f.bindings.Factory(3, "invalid"),
+    check(GameEffects::Effects::DoNothing::GetTypeName() == "EFFECT_DO_NOTHING" && !f.bindings.Factory(3, "invalid"),
           "no-op name, unknown factory");
-    auto effect = std::make_shared<DoNothing>();
-    check(effect->BaseEffect::Initialize(f.child) && effect->Initialize(f.child) &&
-          effect->BaseEffect::SupportsRemove() && !effect->SupportsRemove(), "no-op defaults");
+    auto effect = std::make_shared<GameEffects::Effects::DoNothing>();
+    check(effect->GameEffects::Effects::BaseEffect::Initialize(f.child) && effect->Initialize(f.child) &&
+          effect->GameEffects::Effects::BaseEffect::SupportsRemove() && !effect->SupportsRemove(), "no-op defaults");
     auto hooks = BindEffect(effect);
     hooks.activate(8);
     hooks.before_update(8);
@@ -115,7 +115,7 @@ void overrides() {
 
 void nested() {
     Fixture f;
-    AttachModifierEffect effect(f.bindings);
+    GameEffects::Effects::AttachModifierEffect effect(f.bindings);
     check(effect.GetTypeName() == "EFFECT_ATTACH_MODIFIER" && effect.SupportsRemove() &&
           !effect.Initialize(f.child) && !effect.Apply(f.target), "empty child name");
     f.bindings.system = nullptr;
@@ -140,7 +140,7 @@ void nested() {
 
 void promotion() {
     Fixture f;
-    AttachModifierIfPromotionClassMatches effect(f.bindings);
+    GameEffects::Effects::AttachModifierIfPromotionClassMatches effect(f.bindings);
     f.Register(3, "EFFECT_ATTACH_MODIFIER_IF_PROMOTION_CLASS_MATCHES");
     check(effect.Initialize(f.parent) && !effect.Apply(f.slots[0]) && !effect.Remove(f.slots[1]),
           "no unit interface");
@@ -158,7 +158,7 @@ void promotion() {
 
 void minors() {
     Fixture f;
-    AttachModifierToMinorCivBonusType effect(f.bindings);
+    GameEffects::Effects::AttachModifierToMinorCivBonusType effect(f.bindings);
     f.Register(4, "EFFECT_ATTACH_MODIFIER_TO_MINORCIVBONUSTYPE");
     f.parent->arguments.emplace_back("MinorCivBonusType", "bonus");
     check(effect.Initialize(f.parent) && effect.Apply({}) && effect.Remove({}), "empty minor roster");
@@ -178,7 +178,7 @@ void minors() {
 
 void players() {
     Fixture f;
-    AttachModifierToPlayerType effect(f.bindings);
+    GameEffects::Effects::AttachModifierToPlayerType effect(f.bindings);
     f.Register(5, "EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE");
     check(effect.Initialize(f.parent) && !effect.Apply({}) && !effect.Remove({}), "default invalid player");
     f.parent->arguments.emplace_back("PlayerType", "1.99");
@@ -191,22 +191,22 @@ void players() {
 }
 
 struct UnitFixture : owner_tests::Fixture {
-    c6::city_transfer::World world{cities};
-    c6::city_transfer::Player player{world, 0};
-    c6::city_transfer::Roster roster{player};
-    init::StartingUnit& unit = *grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
+    Simulation::CityTransfer::World world{cities};
+    Simulation::CityTransfer::Player player{world, 0};
+    Simulation::CityTransfer::Roster roster{player};
+    GameCore::Unit::Instance& unit = *grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
     init::MinorCivBonuses bonuses;
     Object target = std::make_shared<UnitSubject>(unit);
     AttachmentBindings bindings{nullptr, grants, bonuses, {}, {}};
-    std::shared_ptr<SimpleModifierDefinition> def = std::make_shared<SimpleModifierDefinition>();
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     UnitFixture() {
         bindings.health = this;
         trace.clear();
     }
-    void Send(c6::movement::Event e) override {
-        if (e.type == c6::movement::EventType::unit_restored) trace += "restored ";
+    void Send(Simulation::Movement::Event e) override {
+        if (e.type == Simulation::Movement::EventType::unit_restored) trace += "restored ";
     }
-    void Kill(c6::combat::MeleeUnit& u, bool delay, Id player) override {
+    void Kill(Simulation::Combat::MeleeUnit& u, bool delay, Id player) override {
         check(&u == &unit.health && delay && player == -1, "delayed death without attacker");
         lifetime.Kill(u, delay, player);
     }
@@ -243,9 +243,9 @@ void domain_and_yield() {
     UnitFixture f;
     auto& player = f.grants.State(0);
     f.stats.player = &player;
-    std::array<c6::TrainingDefinition, 2> rows{};
-    c6::PlayerUnitProduction production;
-    c6::UnitTraining training{rows, production, nullptr};
+    std::array<Simulation::TrainingDefinition, 2> rows{};
+    Simulation::PlayerUnitProduction production;
+    Simulation::UnitTraining training{rows, production, nullptr};
     training.creation = &f.live;
     init::UnitManager manager{player, training, f.pool};
     player.unit_manager = &manager;
@@ -257,7 +257,7 @@ void domain_and_yield() {
     auto free = f.create("EFFECT_GRANT_UNIT_BY_DOMAIN");
     check(free.apply(f.target, 4) && player.units.size() == 1, "no eligible domain unit");
     player.build_units[1] = 1;
-    init::StartingUnit* granted = nullptr;
+    GameCore::Unit::Instance* granted = nullptr;
     f.live.created = [&](auto& unit, auto city) {
         check(city == init::none && unit.type == 1 && unit.owner == 0 &&
               f.stats.GetNumUnitsConstructed(1) == 0, "no city and signal before stats");
@@ -267,16 +267,16 @@ void domain_and_yield() {
           !free.remove(f.target, 4) && player.units.size() == 2 &&
           !GameEffects::Effects::GrantFreeUnitByDomain(f.bindings).SupportsRemove(),
           "domain grant uses production eligibility and ignores purchase-only candidate");
-    init::StartingUnit unplaced{0, 1, 42};
+    GameCore::Unit::Instance unplaced{0, 1, 42};
     unplaced.operations.location = init::invalid;
     check(free.apply(std::make_shared<UnitSubject>(unplaced), 4) && player.units.size() == 2,
           "invalid location succeeds without creation");
 
-    c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    defs.yields = {{c6::plot_yield::food}, {c6::plot_yield::production}, {c6::plot_yield::gold}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields = {{Simulation::PlotYield::food}, {Simulation::PlotYield::production}, {Simulation::PlotYield::gold}};
     f.bindings.yields = &defs;
     rows[1].cost = 31;
-    f.grants.economic = c6::Economic{67};
+    f.grants.economic = Simulation::Economic{67};
     f.def->arguments = {{"YieldType", "YIELD_GOLD"}, {"UnitCostPercent", "50"}};
     auto reward = f.create("EFFECT_GRANT_PLAYER_YIELD_PERCENT_UNIT_COST");
     const auto balance = [&] { return player.treasury.GetGoldBalance(); };
@@ -297,12 +297,12 @@ void domain_and_yield() {
 void adjacent_strength() {
     UnitFixture f;
     f.game.players[0].id = 0;
-    f.grants.types[1].hash = init::MakeHash("UNIT_COLOMBIAN_LLANERO");
-    c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    c6::plot_yield::Rules yields{f.map, defs};
+    f.grants.types[1].hash = GameCore::Utilities::MakeHash("UNIT_COLOMBIAN_LLANERO");
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{f.map, defs};
     ev::Objects objects{f.cities, yields, {}};
-    c6::modifiers::Instance effects(objects.pool);
-    c6::combat::ProposalBindings bindings{f.game};
+    GameEffects::Instance effects(objects.pool);
+    Simulation::Combat::ProposalBindings bindings{f.game};
     bindings.effects = &effects;
     auto factory = bindings.Factory(9, "EFFECT_GRANT_STRENGTH_PER_ADJACENT_UNIT_TYPE");
     f.def->id = "LLANERO_ADJACENCY_STRENGTH";
@@ -319,15 +319,15 @@ void adjacent_strength() {
     auto& friend2 = *f.grants.InitUnit(0, 1, {0, 5});
     f.grants.InitUnit(0, 0, {0, 3});
     check(friend1.GetLocation() != friend2.GetLocation(), "two neighboring units");
-    using namespace c6::combat;
-    auto attack = std::make_shared<ProposalObject>(
-        StrengthProposal{f.unit.health, enemy.health, nullptr, CombatType::melee}, &objects);
+    using namespace Simulation::Combat;
+    auto attack = std::make_shared<GameEffects::Objects::ProposedCombat>(
+        GameEffects::ProposedCombat{f.unit.health, enemy.health, nullptr, CombatType::melee}, &objects);
     check(effect && !effect->apply(owner, 8) && effect->apply(attack, 8) &&
           effect->remove(attack, 8) && attack->GetCombat().attack == 4 &&
           attack->GetCombat().defense == 0, "two friendly matches across layers, no undo");
     f.def->arguments[0].value = "-1.25";
-    auto defense = std::make_shared<ProposalObject>(
-        StrengthProposal{enemy.health, f.unit.health, nullptr, CombatType::melee}, &objects);
+    auto defense = std::make_shared<GameEffects::Objects::ProposedCombat>(
+        GameEffects::ProposedCombat{enemy.health, f.unit.health, nullptr, CombatType::melee}, &objects);
     auto penalty = factory->create(f.def, owner);
     check(penalty && penalty->apply(defense, 8) && defense->GetCombat().defense == -4 &&
           defense->GetCombat().attack == 0, "defender centered signed Q8 bonus");
@@ -356,7 +356,7 @@ void combat_adjustments() {
     UnitFixture f;
     auto& health = f.unit.health;
     health.combat = 20;
-    health.era = c6::combat::Era{2, 0};
+    health.era = Simulation::Combat::Era{2, 0};
     f.def->arguments = {{"Amount", "-1.25"}};
     auto era = f.create("EFFECT_ADJUST_UNIT_ERA_STRENGTH_MODIFIER");
     check(era.apply(f.target, 0) && health.GetCombat(false) == 16, "signed Q8 strength per era");
@@ -369,9 +369,9 @@ void combat_adjustments() {
     f.unit.ChangeEraStrengthModifier(1);
     check(health.strength_per_era == INT32_MIN, "strength delta wraps");
 
-    c6::coastal_raid::Capture capture{f.lifetime, f, f};
+    Simulation::CoastalRaid::Capture capture{f.lifetime, f, f};
     f.bindings.capture = &capture;
-    f.grants.types[0].hash = init::MakeHash("UNIT_CAPTURE");
+    f.grants.types[0].hash = GameCore::Utilities::MakeHash("UNIT_CAPTURE");
     f.grants.State(0).build_units = {1, -1};
     f.def->arguments = {{"CanCapture", "true"}, {"UnitType", "UNIT_CAPTURE"}};
     auto take = f.create("EFFECT_ADJUST_UNIT_COMBAT_CAPTURE");
@@ -392,7 +392,7 @@ void combat_adjustments() {
 
 void unit_damage() {
     UnitFixture f;
-    AdjustUnitDamage effect(f.bindings);
+    GameEffects::Effects::AdjustUnitDamage effect(f.bindings);
     auto& health = f.unit.health;
     health.damage = 12;
     check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_DAMAGE" && effect.Initialize(f.def) &&
@@ -409,7 +409,7 @@ void unit_damage() {
 
 void unit_movement() {
     UnitFixture f;
-    RestoreUnitMovement effect(f.bindings);
+    GameEffects::Effects::RestoreUnitMovement effect(f.bindings);
     auto& move = f.moving(f.unit);
     move.remaining_q8 = 11;
     move.attacks_remaining = 0;
@@ -434,17 +434,17 @@ void unit_movement() {
 
 void unit_maintenance() {
     UnitFixture f;
-    AdjustUnitIgnoreResourceMaintenance effect(f.bindings);
-    c6::ResourceClimate climate;
-    c6::UnitActivation activation{0, climate};
+    GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance effect(f.bindings);
+    Simulation::ResourceClimate climate;
+    Simulation::UnitActivation activation{0, climate};
     auto& move = f.moving(f.unit);
-    c6::TurnUnit unit{move, f.unit.health, f.unit.operations};
+    Simulation::TurnUnit unit{move, f.unit.health, f.unit.operations};
     auto& record = activation.units.try_emplace(f.unit.id, unit).first->second;
     activation.definitions[move.type] = {0, 2};
-    c6::PlayerResources stock{c6::Economic{100}, {c6::ResourceConsumption{true, 0, 0, 100}}};
-    c6::influence::PlayerInfluence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 0, 100}}};
+    GameCore::Player::Influence influence;
     auto& state = f.roster.grants;
-    c6::PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, stock};
+    Simulation::PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, stock};
     upkeep.unit_activation = &activation;
     f.roster.manager.upkeep = &upkeep;
     check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_IGNORE_RESOURCE_MAINTENANCE" &&

@@ -5,38 +5,38 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace pc = production_commands;
-namespace ops = skip_turn;
+using namespace Simulation;
+namespace pc = ProductionCommands;
+namespace ops = SkipTurn;
 using ops::EventType;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture, ops::Effects {
-    initialization::GrantPlayer& player = grants.players.at(0);
-    initialization::StartingUnit& unit = player.units.try_emplace(91, 0, 7, 91).first->second;
-    movement::Unit& mover = player.movement.units[unit.id];
+struct Fixture : Test::ConstructionFixture, ops::Effects {
+    Initialization::GrantPlayer& player = grants.players.at(0);
+    GameCore::Unit::Instance& unit = player.units.try_emplace(91, 0, 7, 91).first->second;
+    Simulation::Movement::Unit& mover = player.movement.units[unit.id];
     ops::Context context{0, unit.id, 0, -1, 1, 8, 10, true, true, true, false,
                          false, true, true, 1, 1};
-    ops::Manager operations{mover, unit.operations, nullptr, context, *this};
+    GameCore::Unit::Operations::Manager operations{mover, unit.operations, nullptr, context, *this};
     pc::Actor actor{operations, unit};
-    pc::Manager manager;
+    GameCore::XP2::Unit::Commands::Manager manager;
     pc::World commands{builder};
     pc::Player& modifiers = commands.players[0];
-    visibility::Instance sight;
+    GameCore::Map::Player::Visibility::Instance sight;
     std::vector<ops::Event> events;
-    plot_yield::DistrictState district{1, true};
+    PlotYield::DistrictState district{1, true};
     DistrictWork district_work{district, p->index, 83};
     ZoningDefinition zones[3]{};
-    PlayerDistrictProduction zoning{zones, {0, 100, 100}};
-    DistrictProduction districts{zoning, yields, {&district_work}};
+    GameCore::Player::Districts zoning{zones, {0, 100, 100}};
+    GameCore::City::Districts districts{zoning, yields, {&district_work}};
     BuildingWork work;
     BuildingCompletion completion{city.buildings, 3};
     BuildingDefinition building;
     BuildingProduction buildings{std::span{&building, 1}};
-    wonders::Construction construction{world, city};
+    Wonders::Construction construction{world, city};
     ProjectDefinition project;
     ProjectStats stats{{0}};
     ProjectProduction projects{std::span{&project, 1}, stats};
@@ -53,7 +53,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         grants.occupants.AddUnit({0, unit.id}, p->location, 0, map);
         grants.layer_zero_counts[p->index] = 1;
         sight.Initialize(nullptr, 0, 16, 12, true, false);
-        sight.SetGroupVisibilityCount(visibility::combined, p->index, 1);
+        sight.SetGroupVisibilityCount(Visibility::combined, p->index, 1);
         commands.local_visibility = &sight;
         commands.observer_can_see = [](int id) { return id == 0; };
         manager.worlds.production = &commands;
@@ -93,7 +93,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
               "production command changed gameplay RNG");
     }
 
-    void Send(int owner, movement::Id id, ops::Event event) override {
+    void Send(int owner, Simulation::Movement::Id id, ops::Event event) override {
         check(owner == 0 && id == unit.id, "wrong reporting actor");
         events.push_back(event);
     }
@@ -104,42 +104,42 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 
 void factories() {
     Fixture f;
-    unit_commands::Manager registry;
-    using namespace c6::production_commands;
-    check(pc::DistrictProduction::Create(f.commands)->GetHash() == district, "DistrictProduction factory");
-    pc::DistrictProduction::Register(registry, f.commands);
-    check(dynamic_cast<pc::DistrictProduction*>(registry.GetHandlerFromHash(district)), "DistrictProduction registration");
-    check(WonderProduction::Create(f.commands)->GetHash() == wonder, "WonderProduction factory");
-    WonderProduction::Register(registry, f.commands);
-    check(dynamic_cast<WonderProduction*>(registry.GetHandlerFromHash(wonder)), "WonderProduction registration");
-    check(HarvestWonder::Create(f.commands)->GetHash() == harvest_wonder, "HarvestWonder factory");
-    HarvestWonder::Register(registry, f.commands);
-    check(dynamic_cast<HarvestWonder*>(registry.GetHandlerFromHash(harvest_wonder)), "HarvestWonder registration");
-    check(pc::BuildingProduction::Create(f.commands)->GetHash() == building, "BuildingProduction factory");
-    pc::BuildingProduction::Register(registry, f.commands);
-    check(dynamic_cast<pc::BuildingProduction*>(registry.GetHandlerFromHash(building)), "BuildingProduction registration");
-    check(pc::ProjectProduction::Create(f.commands)->GetHash() == project, "ProjectProduction factory");
-    pc::ProjectProduction::Register(registry, f.commands);
-    check(dynamic_cast<pc::ProjectProduction*>(registry.GetHandlerFromHash(project)), "ProjectProduction registration");
-    check(XP2DistrictProduction::Create(f.commands)->GetHash() == district, "XP2DistrictProduction factory");
-    XP2DistrictProduction::Register(registry, f.commands);
-    check(dynamic_cast<XP2DistrictProduction*>(registry.GetHandlerFromHash(district)), "XP2DistrictProduction registration");
+    GameCore::XP2::Unit::Commands::Manager registry;
+    using namespace Simulation::ProductionCommands;
+    check(GameCore::Unit::Commands::DistrictProduction::Create(f.commands)->GetHash() == district, "DistrictProduction factory");
+    GameCore::Unit::Commands::DistrictProduction::Register(registry, f.commands);
+    check(dynamic_cast<GameCore::Unit::Commands::DistrictProduction*>(registry.GetHandlerFromHash(district)), "DistrictProduction registration");
+    check(GameCore::Unit::Commands::WonderProduction::Create(f.commands)->GetHash() == wonder, "WonderProduction factory");
+    GameCore::Unit::Commands::WonderProduction::Register(registry, f.commands);
+    check(dynamic_cast<GameCore::Unit::Commands::WonderProduction*>(registry.GetHandlerFromHash(wonder)), "WonderProduction registration");
+    check(GameCore::Unit::Commands::HarvestWonder::Create(f.commands)->GetHash() == harvest_wonder, "HarvestWonder factory");
+    GameCore::Unit::Commands::HarvestWonder::Register(registry, f.commands);
+    check(dynamic_cast<GameCore::Unit::Commands::HarvestWonder*>(registry.GetHandlerFromHash(harvest_wonder)), "HarvestWonder registration");
+    check(GameCore::Unit::Commands::BuildingProduction::Create(f.commands)->GetHash() == building, "BuildingProduction factory");
+    GameCore::Unit::Commands::BuildingProduction::Register(registry, f.commands);
+    check(dynamic_cast<GameCore::Unit::Commands::BuildingProduction*>(registry.GetHandlerFromHash(building)), "BuildingProduction registration");
+    check(GameCore::Unit::Commands::ProjectProduction::Create(f.commands)->GetHash() == project, "ProjectProduction factory");
+    GameCore::Unit::Commands::ProjectProduction::Register(registry, f.commands);
+    check(dynamic_cast<GameCore::Unit::Commands::ProjectProduction*>(registry.GetHandlerFromHash(project)), "ProjectProduction registration");
+    check(GameCore::Unit::Commands::XP2::DistrictProduction::Create(f.commands)->GetHash() == district, "XP2DistrictProduction factory");
+    GameCore::Unit::Commands::XP2::DistrictProduction::Register(registry, f.commands);
+    check(dynamic_cast<GameCore::Unit::Commands::XP2::DistrictProduction*>(registry.GetHandlerFromHash(district)), "XP2DistrictProduction registration");
 }
 
 void registration() {
     Fixture f;
-    pc::Manager empty;
-    check(pc::DistrictProduction::MakeRequest(empty).runtime_id == -1, "absent command");
-    check(pc::DistrictProduction::MakeRequest(f.manager).runtime_id == 6 &&
-          pc::WonderProduction::MakeRequest(f.manager).runtime_id == 11 &&
-          pc::HarvestWonder::MakeRequest(f.manager).runtime_id == 12 &&
-          pc::ProjectProduction::MakeRequest(f.manager).runtime_id == 35, "request IDs");
-    check(dynamic_cast<pc::XP2DistrictProduction*>(f.manager.GetHandler(6)) &&
-          dynamic_cast<pc::WonderProduction*>(f.manager.GetHandler(11)) &&
-          dynamic_cast<pc::HarvestWonder*>(f.manager.GetHandler(12)) &&
-          dynamic_cast<pc::BuildingProduction*>(f.manager.GetHandler(18)) &&
-          dynamic_cast<pc::ProjectProduction*>(f.manager.GetHandler(35)), "registered production commands");
-    pc::Request req;
+    GameCore::XP2::Unit::Commands::Manager empty;
+    check(GameCore::Unit::Commands::DistrictProduction::MakeRequest(empty).runtime_id == -1, "absent command");
+    check(GameCore::Unit::Commands::DistrictProduction::MakeRequest(f.manager).runtime_id == 6 &&
+          GameCore::Unit::Commands::WonderProduction::MakeRequest(f.manager).runtime_id == 11 &&
+          GameCore::Unit::Commands::HarvestWonder::MakeRequest(f.manager).runtime_id == 12 &&
+          GameCore::Unit::Commands::ProjectProduction::MakeRequest(f.manager).runtime_id == 35, "request IDs");
+    check(dynamic_cast<GameCore::Unit::Commands::XP2::DistrictProduction*>(f.manager.GetHandler(6)) &&
+          dynamic_cast<GameCore::Unit::Commands::WonderProduction*>(f.manager.GetHandler(11)) &&
+          dynamic_cast<GameCore::Unit::Commands::HarvestWonder*>(f.manager.GetHandler(12)) &&
+          dynamic_cast<GameCore::Unit::Commands::BuildingProduction*>(f.manager.GetHandler(18)) &&
+          dynamic_cast<GameCore::Unit::Commands::ProjectProduction*>(f.manager.GetHandler(35)), "registered production commands");
+    GameCore::Unit::Commands::Request req;
     check(f.manager.MakeRequest(pc::building, {}, req) && req.runtime_id == 18 &&
           !req.parameters && !req.from_user && !req.flags, "base request without parameters");
     auto& mods = f.modifiers;
@@ -154,8 +154,8 @@ void registration() {
 
 void buildings() {
     Fixture f;
-    pc::BuildingProduction command(f.commands);
-    pc::Request request;
+    GameCore::Unit::Commands::BuildingProduction command(f.commands);
+    GameCore::Unit::Commands::Request request;
     f.manager.MakeRequest(command.GetHash(), {}, request);
     pc::Values out;
     out.scalars[2] = 4;
@@ -177,7 +177,7 @@ void buildings() {
     f.mover.remaining_q8 = 0;
     check(!eligible(), "spent movement");
     f.mover.remaining_q8 = 512;
-    f.unit.operations.location = initialization::invalid;
+    f.unit.operations.location = Initialization::invalid;
     check(!eligible(), "off map");
     f.unit.operations.location = f.p->location;
     f.plot.owner = 1;
@@ -215,7 +215,7 @@ void buildings() {
           !f.mover.remaining_q8 && !f.unit.operations.delayed_death, "fractional Q8 before multiplier");
     check(f.events == std::vector<ops::Event>{
         {EventType(0xb6b48d9c), 0, 6, 6}, {EventType::activity, 0, int(0xb164c04c)},
-        {EventType(0xb2176dc4), 0, 2, 3}, {unit_commands::command_started, pc::building}},
+        {EventType(0xb2176dc4), 0, 2, 3}, {UnitCommands::command_started, pc::building}},
         "visible activity, charge and command order");
     f.unchanged_rng();
 }
@@ -224,8 +224,8 @@ void districts() {
     Fixture f;
     f.district.complete = false;
     f.queue.entries.front().item = {ProductionKind::district, 1};
-    pc::DistrictProduction base(f.commands);
-    pc::XP2DistrictProduction xp2(f.commands);
+    GameCore::Unit::Commands::DistrictProduction base(f.commands);
+    GameCore::Unit::Commands::XP2::DistrictProduction xp2(f.commands);
     const auto request = base.MakeRequest(f.manager);
     f.manager.hold_cycling[pc::district] = true;
     const auto eligible = [&](auto& handler) { return handler.CanStart(f.actor, request, false, nullptr); };
@@ -272,7 +272,7 @@ void districts() {
 }
 void projects() {
     Fixture f;
-    pc::ProjectProduction command(f.commands);
+    GameCore::Unit::Commands::ProjectProduction command(f.commands);
     const auto request = command.MakeRequest(f.manager);
     const auto eligible = [&] { return command.CanStart(f.actor, request, false, nullptr); };
     f.queue.entries.front().item = {ProductionKind::project, 0};
@@ -306,8 +306,8 @@ void projects() {
               "progress precedes project flag and action reports");
         progress = true;
     };
-    f.cities.dispatch = [&](found_city::Step step, auto*, auto* unit, int) {
-        if (step != found_city::Step::delayed_death) return;
+    f.cities.dispatch = [&](FoundCity::Step step, auto*, auto* unit, int) {
+        if (step != FoundCity::Step::delayed_death) return;
         check(progress && f.city.turn.GetProjectProduction() && unit == &f.unit &&
               unit->build_charges == 6 && f.events.size() == 4, "charge delta precedes death");
         death = true;
@@ -320,7 +320,7 @@ void projects() {
     check(f.events == std::vector<ops::Event>{
         {EventType(0xb6b48d9c), 0, 6, 6}, {EventType(0x981a9186), 0xb164c04c},
         {EventType(0xb2176dc4), 0, 6, 3}, {EventType(0xc1300ee7), 0, 0},
-        {unit_commands::command_started, pc::project}}, "project reports doubled count before destruction");
+        {UnitCommands::command_started, pc::project}}, "project reports doubled count before destruction");
     f.unchanged_rng();
 
     Fixture incomplete;
@@ -339,7 +339,7 @@ void projects() {
 void wonder_production() {
     Fixture f;
     f.wonder();
-    pc::WonderProduction command(f.commands);
+    GameCore::Unit::Commands::WonderProduction command(f.commands);
     const auto request = command.MakeRequest(f.manager);
     const auto eligible = [&] { return command.CanStart(f.actor, request, false, nullptr); };
     f.modifiers.wonder_percent = 0;
@@ -386,7 +386,7 @@ void wonder_production() {
 void check_harvest() {
     Fixture f;
     f.wonder();
-    pc::HarvestWonder command(f.commands);
+    GameCore::Unit::Commands::HarvestWonder command(f.commands);
     const auto request = command.MakeRequest(f.manager);
     f.queue.buildings_q8[0] = 31 * 256 + 255;
     check(!command.CanStart(f.actor, request, true, nullptr) &&
@@ -416,7 +416,7 @@ void check_harvest() {
           f.queue.GetConstructionPlot(0) == -1 && f.unit.build_charges == 2 &&
           !f.mover.remaining_q8, "two halves of whole progress then removal");
     check(f.events.size() == 4 && f.events[1] == ops::Event{EventType(0x981a9186), 0xa2ae6a48} &&
-          f.events.back() == ops::Event{unit_commands::command_started, pc::harvest_wonder},
+          f.events.back() == ops::Event{UnitCommands::command_started, pc::harvest_wonder},
           "harvest event subtype");
     f.unchanged_rng();
 
@@ -424,7 +424,7 @@ void check_harvest() {
     vacant.wonder();
     vacant.queue.entries.clear();
     vacant.queue.buildings_q8[0] = 11 * 256;
-    pc::HarvestWonder(vacant.commands).Start(vacant.actor, request);
+    GameCore::Unit::Commands::HarvestWonder(vacant.commands).Start(vacant.actor, request);
     check(vacant.queue.overflow_q8 == 1408 && vacant.player.treasury.GetGoldBalance() == 1408 &&
           vacant.plot.wonder == -1, "harvest calls one-argument progress on an empty queue");
 }

@@ -5,7 +5,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Transfer.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23ba690
 void PlayerDominationVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -24,7 +24,7 @@ bool PlayerDominationVictory::GetProgress(int& current, int& total) const {
         if (it == roster.end()) continue;
         for (const auto& [id, city] : it->second.cities) {
             if (!data_.world.CountsForDomination(city)) continue;
-            const auto owner = city_transfer::GetOriginalOwner(city);
+            const auto owner = Simulation::CityTransfer::GetOriginalOwner(city);
             if (!std::ranges::any_of(majors,
                 // Linux XP2 RVA 0x2412d40
                 [owner](int major) { return major == owner; })) continue;
@@ -36,20 +36,20 @@ bool PlayerDominationVictory::GetProgress(int& current, int& total) const {
 }
 
 // Linux XP2 RVA 0x23ba8a0
-bool PlayerDominationVictory::OnInitialize(const Parameters&) {
+bool PlayerDominationVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     m_PlayerId = data_.Player(GetSubject()).value_or(-1);
     if (m_PlayerId == -1) return true;
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.city_built.Subscribe(
         // Linux XP2 RVA 0x2412e20
-        [this](const found_city::Record* city, bool) { OnCityBuiltOrDestroyed(city); });
+        [this](const GameCore::City::Instance* city, bool) { OnCityBuiltOrDestroyed(city); });
     handles_[1] = signals.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x2412f00
-        [this](const found_city::Record* city) { OnCityBuiltOrDestroyed(city); });
+        [this](const GameCore::City::Instance* city) { OnCityBuiltOrDestroyed(city); });
     handles_[2] = signals.city_razed.Subscribe(
         // Linux XP2 RVA 0x2412fe0
-        [this](int player, const found_city::Record* city) { OnCityRazed(player, city); });
+        [this](int player, const GameCore::City::Instance* city) { OnCityRazed(player, city); });
     handles_[3] = signals.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x24130c0
         [this](int player) { OnPlayerRemoved(player); });
@@ -61,41 +61,41 @@ bool PlayerDominationVictory::OnInitialize(const Parameters&) {
 PlayerDominationVictory::~PlayerDominationVictory() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x23bac30
-State PlayerDominationVictory::Test() {
-    if (m_PlayerId == -1) return NeverMet;
+GameEffects::RequirementState PlayerDominationVictory::Test() {
+    if (m_PlayerId == -1) return GameEffects::RequirementState::NeverMet;
     const auto& majors = data_.world.GetWasEverAliveMajorIDs();
     const auto& game = data_.world.game;
     const auto& alive = game.GetAlive();
-    if (alive.empty()) return NeverMet;
+    if (alive.empty()) return GameEffects::RequirementState::NeverMet;
     if (std::ranges::all_of(alive,
         // Linux XP2 RVA 0x24130d0
         [&](int p) { return !game.turn_state(p).IsAlive() || p == m_PlayerId; }))
-        return AlwaysMet;
+        return GameEffects::RequirementState::AlwaysMet;
     for (int player : alive) {
-        if (game.IsMajor(player) && !data_.world.HasEverBuiltACity(player)) return NotMet;
+        if (game.IsMajor(player) && !data_.world.HasEverBuiltACity(player)) return GameEffects::RequirementState::NotMet;
         const auto& roster = data_.world.transfers.cities.players;
         const auto it = roster.find(player);
         if (it == roster.end()) continue;
         for (const auto& [id, city] : it->second.cities) {
             if (!data_.world.CountsForDomination(city)) continue;
-            const auto owner = city_transfer::GetOriginalOwner(city);
+            const auto owner = Simulation::CityTransfer::GetOriginalOwner(city);
             if (std::ranges::any_of(majors,
                 // Linux XP2 RVA 0x2413110
                 [owner](int major) { return major == owner; }) && player != m_PlayerId)
-                return NotMet;
+                return GameEffects::RequirementState::NotMet;
         }
     }
-    return AlwaysMet;
+    return GameEffects::RequirementState::AlwaysMet;
 }
 
 // Linux XP2 RVA 0x23bae60
-void PlayerDominationVictory::OnCityBuiltOrDestroyed(const found_city::Record* city) {
-    if (city && (city->key.owner == m_PlayerId || city_transfer::IsOriginalCapital(*city))) Invalidate();
+void PlayerDominationVictory::OnCityBuiltOrDestroyed(const GameCore::City::Instance* city) {
+    if (city && (city->key.owner == m_PlayerId || Simulation::CityTransfer::IsOriginalCapital(*city))) Invalidate();
 }
 
 // Linux XP2 RVA 0x23baeb0
-void PlayerDominationVictory::OnCityRazed(int, const found_city::Record* city) {
-    if (city && city_transfer::IsOriginalCapital(*city)) Invalidate();
+void PlayerDominationVictory::OnCityRazed(int, const GameCore::City::Instance* city) {
+    if (city && Simulation::CityTransfer::IsOriginalCapital(*city)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23baed0
@@ -103,4 +103,4 @@ void PlayerDominationVictory::OnPlayerRemoved(int player) {
     if (player != m_PlayerId) Invalidate();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

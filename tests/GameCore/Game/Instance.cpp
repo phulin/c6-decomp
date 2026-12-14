@@ -25,17 +25,17 @@ void check(bool condition, const std::string& message) {
 std::string run(auto& game, const std::string& line) {
     std::istringstream input(line);
     std::ostringstream output;
-    c6::game_command(input, output, game);
+    Simulation::game_command(input, output, game);
     return output.str();
 }
 
-void reject(c6::Game& game, const std::string& line) {
+void reject(GameCore::Game::Instance& game, const std::string& line) {
     const bool initialized = game.initialized;
     const auto before = initialized ? run(game, "snapshot") : std::string{};
     std::istringstream input(line);
     std::ostringstream output;
     try {
-        c6::game_command(input, output, game);
+        Simulation::game_command(input, output, game);
     } catch (const std::invalid_argument&) {
         check(output.str().empty(), "rejected command wrote output: " + line);
         check(game.initialized == initialized, "command changed setup state: " + line);
@@ -47,17 +47,17 @@ void reject(c6::Game& game, const std::string& line) {
     throw std::runtime_error("accepted invalid command: " + line);
 }
 
-bool same_random(const c6::Random& a, const c6::Random& b) {
+bool same_random(const GameCore::Random& a, const GameCore::Random& b) {
     return a.seed == b.seed && a.calls == b.calls && a.resets == b.resets &&
            a.locks == b.locks && a.sync == b.sync;
 }
 
 void test_sync_access() {
-    c6::Game game;
+    GameCore::Game::Instance game;
     const auto& view = game;
     bool changed = false;
-    c6::SyncRandomVariable tracked{game.gameplay, &changed};
-    c6::SyncRandomVariable detached{game.map, nullptr};
+    Simulation::SyncRandomVariable tracked{game.gameplay, &changed};
+    Simulation::SyncRandomVariable detached{game.map, nullptr};
     check(&detached.edit() == &game.map && !changed, "unattached random edit");
     check(&tracked.edit() == &game.gameplay && changed, "attached random edit");
     run(game, "setup 15 43 77");
@@ -82,8 +82,8 @@ void test_sync_access() {
 }
 
 void test_phase_access() {
-    const c6::Game game;
-    c6::Processor processor;
+    const GameCore::Game::Instance game;
+    GameCore::Phase::Processor processor;
     check(!game.IsTurnProcessing(processor) && !game.IsHumanFirstActivated(processor) &&
           game.GetCurrentTurnPhase(processor) == -1 &&
           game.GetCurrentTurnSegment(processor) == 0xffffffffu &&
@@ -108,7 +108,7 @@ void test_phase_access() {
 }
 
 void test_resume() {
-    c6::Game game;
+    GameCore::Game::Instance game;
     check(run(game, "setup 11 22 33") == "ok\n", "setup failed");
     check(run(game, "city 9 1 3839") == "ok\n", "city registration failed");
     check(run(game, "city 2 2 1024") == "ok\n", "second city registration failed");
@@ -125,9 +125,9 @@ void test_resume() {
     game.policy.Reset(56);
     const auto snapshot = run(game, "snapshot");
     check(snapshot.ends_with(" 2 2 2 1024 9 2 0\n"), "snapshot cities are not sorted by ID");
-    c6::Game copied(game);
+    GameCore::Game::Instance copied(game);
     check(same_random(copied.gameplay, game.gameplay), "copy lost gameplay state");
-    c6::Game restored;
+    GameCore::Game::Instance restored;
     check(run(restored, "restore " + snapshot) == "ok\n", "restore failed");
     check(restored.initialized && same_random(restored.gameplay, game.gameplay) &&
               same_random(restored.map, game.map) && same_random(restored.policy, game.policy),
@@ -151,43 +151,43 @@ void test_resume() {
 // Plot values and worker choices are fixture assumptions. City food, housing
 // and amenities are queried again after each change to buildings or workers.
 void test_granary_activation() {
-    constexpr c6::Economic standard{100};
-    c6::Game game;
+    constexpr Simulation::Economic standard{100};
+    GameCore::Game::Instance game;
     run(game, "setup 11 22 33");
     run(game, "city 9 1 3839");
     auto& city = game.cities.at(9);
     constexpr int monument = 0, palace = 1, granary = 3;
     constexpr int center = 502;
-    constexpr c6::ProductionRules granary_rules{.cost = 65, .type_hash = 0xd26a83b4u};
-    c6::CityBuildings buildings;
+    constexpr Simulation::ProductionRules granary_rules{.cost = 65, .type_hash = 0xd26a83b4u};
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(4);
     buildings.SetBuildingLocation(palace, center);
     buildings.SetEraCreatedToGameEra(palace, 0);
-    const c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0};
-    c6::CityBuildQueue queue;
+    const Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 0};
+    GameCore::City::BuildQueue queue;
     queue.buildings_q8.resize(4);
     queue.construction_plots.resize(4, -1);
     queue.SetConstructionPlot(granary, center);
-    queue.entries.push_back({{c6::ProductionKind::building, granary}});
+    queue.entries.push_back({{Simulation::ProductionKind::building, granary}});
     check(!queue.AddProgress(granary_rules, 16639, &completion) &&
               queue.GetConstructionPlot(granary) == center && !buildings.HasBuilding(granary) &&
               buildings.GetEraCreated(granary) == -1, "Granary state before completion");
-    c6::GrowthBuilding rows[4]{};
+    GameCore::Definition::Building_XP2 rows[4]{};
     rows[palace] = {.housing = 1, .entertainment = 2};
     rows[granary] = {.housing = 2, .food = {.base = 1}};
     constexpr std::int32_t plot_food[] = {2, 2, 2};
-    c6::GrowthSources sources{rows};
+    Simulation::GrowthSources sources{rows};
     sources.housing.fresh_water = true;
     sources.food.plot_food = plot_food;
     sources.food.current_era = completion.game_era;
-    c6::CityCitizens citizens;
+    GameCore::City::Citizens citizens;
     const auto resolve_inputs = [&] {
         for (const auto index : {palace, granary}) {
             rows[index].present = buildings.HasBuilding(index);
             rows[index].pillaged = buildings.IsPillaged(index);
             rows[index].food.era_created = buildings.GetEraCreated(index);
         }
-        return c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+        return GameCore::City::Growth::ResolveInputs(city, sources, citizens, standard);
     };
     citizens.plots.resize(3);
     citizens.AssignCitizenToWorkPlot(0, 0, false);
@@ -195,8 +195,8 @@ void test_granary_activation() {
     citizens.AssignCitizenToWorkPlot(1, 1);
     const auto before = resolve_inputs();
     check(before.food_yield_q8 == 1024 && before.housing == 6 && before.amenities == 2 &&
-              c6::CityGrowth::GetHousingFromBuildings(sources) == 1 &&
-              c6::CityGrowth::GetFoodSurplus(city, before.food_yield_q8, standard) == 512,
+              GameCore::City::Growth::GetHousingFromBuildings(sources) == 1 &&
+              GameCore::City::Growth::GetFoodSurplus(city, before.food_yield_q8, standard) == 512,
           "Granary initial yields");
 
     // The building finishes before growth, so its food applies this turn.
@@ -208,9 +208,9 @@ void test_granary_activation() {
               queue.overflow_q8 == 1023, "Granary queue after completion");
     const auto first = resolve_inputs();
     check(first.food_yield_q8 == 1280 && first.housing == 8 &&
-              c6::CityGrowth::GetHousingFromBuildings(sources) == 3, "Granary completion yields");
+              GameCore::City::Growth::GetHousingFromBuildings(sources) == 3, "Granary completion yields");
     const auto old_population = city.population;
-    c6::CityGrowth::DoCityGrowth(city, first, standard);
+    GameCore::City::Growth::DoCityGrowth(city, first, standard);
     check(city.population == 2 && city.growth.GetFood() == 767, "first Granary activation");
 
     // Supply the next plot choice and order. The production rate is a test input.
@@ -218,22 +218,22 @@ void test_granary_activation() {
     citizens.AssignCitizenToWorkPlot(2, 1);
     const auto assigned = resolve_inputs();
     check(assigned.food_yield_q8 == 1792 && assigned.housing == 8 &&
-              c6::CityGrowth::GetFoodSurplus(city, assigned.food_yield_q8, standard) == 768,
+              GameCore::City::Growth::GetFoodSurplus(city, assigned.food_yield_q8, standard) == 768,
           "food after population change");
     queue.SetConstructionPlot(monument, center);
-    queue.entries.push_back({{c6::ProductionKind::building, monument}});
+    queue.entries.push_back({{Simulation::ProductionKind::building, monument}});
     check(!queue.DoTurnActivate({.cost = 60}, 1280, 1280, &completion), "unexpected Monument completion");
     check(queue.entries.size() == 1 && queue.overflow_q8 == 0 &&
               queue.GetCurrentBuildProgress() == 2303 && queue.GetConstructionPlot(monument) == center &&
               !buildings.HasBuilding(monument), "Monument did not consume overflow once");
     const auto second = resolve_inputs();
-    c6::CityGrowth::DoCityGrowth(city, second, standard);
+    GameCore::City::Growth::DoCityGrowth(city, second, standard);
     check(city.population == 2 && city.growth.GetFood() == 1535 &&
               second.food_yield_q8 == 1792 && second.housing == 8, "second Granary activation");
 }
 
 void test_validation() {
-    c6::Game game;
+    GameCore::Game::Instance game;
     reject(game, "draw gameplay 8");
     reject(game, "city 1 1 0");
     reject(game, "snapshot");
@@ -259,7 +259,7 @@ void test_validation() {
 }
 
 void test_hotseat_rules(const char* path) {
-    c6::GameSession session;
+    Simulation::GameSession session;
     for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0"}) run(session, line);
     // Batch 8258 inferred entry to Culture, followed by Technologies.
     session.game.gameplay.calls = 30;
@@ -314,7 +314,7 @@ void test_hotseat_rules(const char* path) {
 }
 
 void test_hotseat() {
-    c6::GameSession session;
+    Simulation::GameSession session;
     run(session, "setup 11 22 33");
     run(session, "city 9 1 3839");
     run(session, "city 6 1 0");
@@ -346,7 +346,7 @@ void test_hotseat() {
         std::istringstream fields(line);
         std::ostringstream result;
         try {
-            c6::game_command(fields, result, session);
+            Simulation::game_command(fields, result, session);
             throw std::runtime_error(std::string("accepted invalid order ") + line);
         } catch (const std::invalid_argument&) {}
         check(result.str().empty() && turns == before && pending == session.pending() &&
@@ -492,7 +492,7 @@ void test_hotseat() {
 }
 
 void test_hotseat_purchases() {
-    c6::GameSession session;
+    Simulation::GameSession session;
     for (auto line : {"setup 11 22 33", "city 9 1 0", "city 6 1 0", "hotseat 9 6", "step", "step"})
         run(session, line);
     const auto& city = session.capital(0);
@@ -552,12 +552,12 @@ void test_hotseat_purchases() {
 }
 
 void test_one_line() {
-    c6::Game game;
+    GameCore::Game::Instance game;
     std::istringstream input("setup 1 2 3\ndraw map 0\n");
     std::ostringstream output;
-    c6::game_command(input, output, game);
+    Simulation::game_command(input, output, game);
     check(output.str() == "ok\n" && game.map.calls == 0, "command read the next line");
-    c6::game_command(input, output, game);
+    Simulation::game_command(input, output, game);
     check(output.str() == "ok\n0\n" && game.map.calls == 1, "next command could not resume");
 }
 
@@ -565,7 +565,7 @@ void test_one_line() {
 
 int main() {
     try {
-        c6::Game game;
+        GameCore::Game::Instance game;
         check(&game.GetParameters() == &game.parameters && game.GetParameters().CITY_MAX_BUY_PLOT_RANGE() == 3,
               "game owns global parameters");
         test_sync_access();

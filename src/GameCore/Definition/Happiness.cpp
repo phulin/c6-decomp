@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Happiness.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fe3b0
 void Happiness::SetHappinessType(const char* happinessType) {
     m_HappinessType = happinessType ? happinessType : "";
-    m_HappinessTypeHash = happinessType ? c6::initialization::MakeHash(happinessType) : 0;
+    m_HappinessTypeHash = happinessType ? GameCore::Utilities::MakeHash(happinessType) : 0;
 }
 
 // Linux XP2 RVA 0x21fe3f0

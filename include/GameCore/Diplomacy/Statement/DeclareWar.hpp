@@ -8,20 +8,20 @@
 
 #include <set>
 
-namespace c6::influence { struct EnvoyOrders; }
-namespace c6::governors { struct Governors; }
-namespace c6::eras { struct GameEras; }
+namespace Simulation::Influence { struct EnvoyOrders; }
+namespace GameCore::Player { struct Governors; }
+namespace GameCore::Game { struct Eras; }
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 
-namespace war {
+namespace War {
 inline constexpr Id surprise = 0x4396d725, formal = 0x73b8c966, holy = 0x09e5f2ae;
 inline constexpr Id reconquest = 0x75729ccc, liberation = 0xfff75c0e, protectorate = 0x114b1c94;
 inline constexpr Id colonial = 0x21d37fe8, territorial = 0x4599ae3f, golden = 0xd75800ed;
 inline constexpr Id emergency = 0x01f4de45, retribution = 0x38eb3cec, ideological = 0xab59e8ec;
 inline constexpr Id joint = 0x1d3fe969, suzerain = 0x5064ce64, pact = 0xfb189687;
 inline constexpr Id peace = UINT32_MAX;
-} // namespace war
+} // namespace War
 
 struct WarFailure {
     enum class Reason { earliest, friendly, denounce, delay, pact, cause, peace };
@@ -58,7 +58,7 @@ struct WarPlayer {
     void AddBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
     void RemoveBannedDiploActionsSpecificCivilizations(Int action, Int civilization);
     std::array<bool, 64> converted_by{};
-    governors::Governors* governors = nullptr; // Sites in city roster order per owner.
+    GameCore::Player::Governors* governors = nullptr; // Sites in city roster order per owner.
     std::optional<Int> capital_plot{};
 
     [[nodiscard]] bool HasCityConvertedBy(Int other) const;
@@ -70,27 +70,27 @@ struct WarPlayer {
 
 struct WarContext {
     // game.treaties holds the shared relations, speed, and living players.
-    deals::Context& game;
+    Deals::Context& game;
     std::array<WarPlayer, 64> players{};
     std::map<Id, WarRule> rules{}; // Diplomatic action hash to loaded definition.
     Int earliest_major_turn = 0, denounce_delay = 5, peace_minimum = 10;
     Int minor_action_index = -1;
     Int adjacent_range = 10, adjacent_cities = 2;
-    const Map* map = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
     std::vector<Int> alive_minors{};
     std::set<Id> tier_three{};
     std::optional<Int> golden_commemoration{}; // Resolved XP1 reference.
-    const eras::GameEras* eras = nullptr;
-    contact::Manager* contacts = nullptr;
-    influence::EnvoyOrders* envoys = nullptr;
+    const GameCore::Game::Eras* eras = nullptr;
+    Contact::Manager* contacts = nullptr;
+    Influence::EnvoyOrders* envoys = nullptr;
 
     std::function<void(Int owner, Int other, bool value)> delegation{}, embassy{};
     std::function<void(Int target, Int sender)> block_influence{};
     std::function<void(Int actor, Int other, Id war, bool joint)> declared{};
     std::function<void(Id type, Int recipient, Int actor, Int other)> notify{};
     std::function<void(Id event, const Fields&)> report_statement{};
-    std::function<Int(const Action&, Int sender)> peace_response{};
-    std::function<void(const Action&, Int other, Int result)> peace_result{};
+    std::function<Int(const GameCore::Diplomacy::Action::Instance&, Int sender)> peace_response{};
+    std::function<void(const GameCore::Diplomacy::Action::Instance&, Int other, Int result)> peace_result{};
 
     std::function<void(Id notice, Int recipient, Int other, Id promise)> promise_notice{};
     std::function<void(Int owner, Int other, Id promise)> promise_broken{}, promise_kept{};
@@ -101,9 +101,9 @@ struct WarContext {
     Int reduction_denounced = 0, reduction_at_war = 0;
     // IsDiplomaticActionValid, with a hash or collection index and native flags.
     std::function<bool(Int player, Int action, Int target, bool, bool, bool, Fields*, bool)> action_valid{};
-    void BindCombat(city_range_attack::Manager&) const;
-    deals::Treaties& treaties() const;
-    void Bind(Manager&);
+    void BindCombat(CityRangeAttack::Manager&) const;
+    Deals::Treaties& treaties() const;
+    void Bind(GameCore::Diplomacy::Manager&);
     [[nodiscard]] bool IsOccupyingOriginalFriendCity(Int occupier, Int actor) const;
     [[nodiscard]] bool AreAdjacentEmpires(Int actor, Int other) const;
     [[nodiscard]] bool HasGoldenAgeWithCommemorationType(Int player, Int choice) const;
@@ -112,15 +112,19 @@ struct WarContext {
 [[nodiscard]] bool WarTypeNeedsDenouncement(Id);
 [[nodiscard]] Id DeclarationForAction(Id action);
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 struct DeclareWar {
-    static void Register(StatementRegistry&);
-    [[nodiscard]] static bool Registered(Id type);
-    [[nodiscard]] static Statement Create(Id type);
-    [[nodiscard]] static Statement Create(Id type, Int from, Int to);
-    [[nodiscard]] static Id GetActionType();
+    static void Register(Simulation::Diplomacy::StatementRegistry&);
+    [[nodiscard]] static bool Registered(Simulation::Diplomacy::Id type);
+    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type);
+    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    [[nodiscard]] static Simulation::Diplomacy::Id GetActionType();
     [[nodiscard]] static bool ActionRequiresResponse();
     [[nodiscard]] static bool IsValid();
-    static void Process(const Statement&, const Session*, Manager&, const WarContext&);
+    static void Process(const Instance&, const GameCore::Diplomacy::Session::Instance*, GameCore::Diplomacy::Manager&, const Simulation::Diplomacy::WarContext&);
 
 public:
     // XP2 declaration 0x2918e80
@@ -134,15 +138,15 @@ public:
 
 // Sessions store statement values. The native subclasses add no state beyond
 // the two action slots used here, so dispatch keeps the stored value as owner.
-struct ProposeAction : Statement {
-    explicit ProposeAction(Id);
-    ProposeAction(Id, Int from, Int to);
-    [[nodiscard]] static Id GetActionType(const Statement&);
-    [[nodiscard]] static bool ActionRequiresResponse(const Statement&);
-    [[nodiscard]] static bool IsValid(const Statement&, const Manager&);
-    static void ToVariants(const Statement&, Fields&, const Session* = nullptr);
-    static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
-    static void Process(Statement&, const Session*, Manager&, const WarContext&);
+struct ProposeAction : Instance {
+    explicit ProposeAction(Simulation::Diplomacy::Id);
+    ProposeAction(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    [[nodiscard]] static Simulation::Diplomacy::Id GetActionType(const Instance&);
+    [[nodiscard]] static bool ActionRequiresResponse(const Instance&);
+    [[nodiscard]] static bool IsValid(const Instance&, const GameCore::Diplomacy::Manager&);
+    static void ToVariants(const Instance&, Simulation::Diplomacy::Fields&, const GameCore::Diplomacy::Session::Instance* = nullptr);
+    static void FromVariants(Instance&, const Simulation::Diplomacy::Fields&, std::span<const Simulation::Diplomacy::Id> wars = {});
+    static void Process(Instance&, const GameCore::Diplomacy::Session::Instance*, GameCore::Diplomacy::Manager&, const Simulation::Diplomacy::WarContext&);
 
 public:
     // XP2 declaration 0x291b980
@@ -151,14 +155,14 @@ public:
 };
 
 struct MakePeace : ProposeAction {
-    static constexpr Id statement_type = 0x19a71b70;
-    using Registration = std::pair<Id, Statement (*)(Id)>;
-    explicit MakePeace(Id);
-    MakePeace(Id, Int from, Int to);
-    [[nodiscard]] static Statement Create(Id type);
-    [[nodiscard]] static Statement Create(Int from, Int to);
+    static constexpr Simulation::Diplomacy::Id statement_type = 0x19a71b70;
+    using Registration = std::pair<Simulation::Diplomacy::Id, Instance (*)(Simulation::Diplomacy::Id)>;
+    explicit MakePeace(Simulation::Diplomacy::Id);
+    MakePeace(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type);
+    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     [[nodiscard]] static Registration Register();
-    static void FromVariants(Statement&, const Fields&, std::span<const Id> wars = {});
+    static void FromVariants(Instance&, const Simulation::Diplomacy::Fields&, std::span<const Simulation::Diplomacy::Id> wars = {});
 
 public:
     // XP2 declaration 0x291b510
@@ -168,14 +172,18 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Action {
+
 struct SetWarState {
-    static constexpr Id type = 0x44001a67;
-    [[nodiscard]] static Action Create(Id type);
-    [[nodiscard]] static Action Create(Int from, Int to, Id war, bool joint);
+    static constexpr Simulation::Diplomacy::Id type = 0x44001a67;
+    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type);
+    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id war, bool joint);
     [[nodiscard]] static bool IsValid();
-    [[nodiscard]] static bool ShowUI(const Action&);
-    [[nodiscard]] static bool TestProcess(const Action&, std::vector<Id>* report_keys);
-    static void Process(const Action&, Manager&, WarContext&);
+    [[nodiscard]] static bool ShowUI(const Instance&);
+    [[nodiscard]] static bool TestProcess(const Instance&, std::vector<Simulation::Diplomacy::Id>* report_keys);
+    static void Process(const Instance&, GameCore::Diplomacy::Manager&, Simulation::Diplomacy::WarContext&);
 
 public:
     // XP2 declaration 0x29105a0
@@ -184,4 +192,4 @@ public:
     void Destruct();
 };
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Diplomacy::Action

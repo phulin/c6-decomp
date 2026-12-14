@@ -11,7 +11,7 @@
 namespace GameCore::Lua {
 
 namespace effect_queries {
-using namespace c6::modifiers;
+using namespace Simulation::Modifiers;
 constexpr int registry = -10000;
 char gameKey;
 
@@ -254,7 +254,7 @@ int32_t IGameEffects::lGetModifierArgumentString(lua_State* L) {
     return effect_queries::stringResult(L, effect_queries::query(L, [&](auto& game) -> std::string {
         auto mod = game.GetModifierSystem().GetModifier(id);
         if (!mod || !mod->GetDefinition()) return {};
-        c6::modifiers::ArgumentProcessor processor(mod->GetDefinition()->GetArguments(), mod->GetOwner());
+        GameEffects::ArgumentProcessor processor(mod->GetDefinition()->GetArguments(), mod->GetOwner());
         return processor.GetStringValue(name, "");
     }));
 }
@@ -628,7 +628,7 @@ int32_t IGameEffects::lGetObjectType(lua_State * L) {
 // Linux XP2 RVA 0x2cb9000
 int32_t IGameEffects::lGetObjectsPlayerId(lua_State* L) {
     const auto id = effect_queries::object(L, [](const auto& object) {
-        auto* player = dynamic_cast<c6::modifiers::events::PlayerInterface*>(object.get());
+        auto* player = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(object.get());
         return player ? std::optional<int>(player->GetPlayerId()) : std::nullopt;
     });
     return !id || *id == -1 ? 0 : effect_queries::integer(L, *id);
@@ -712,7 +712,7 @@ int32_t IGameEffects::lGetRequirementInnerRequirementSets(lua_State* L) {
         std::vector<int> ids;
         if (leaf) {
             for (const auto& inner : leaf->GetInnerRequirementSets()) {
-                if (auto set = std::dynamic_pointer_cast<c6::requirements::SimpleRequirementSet>(inner))
+                if (auto set = std::dynamic_pointer_cast<GameEffects::RequirementSets::SimpleRequirementSet>(inner))
                     ids.push_back(set->GetInstanceId());
             }
         }

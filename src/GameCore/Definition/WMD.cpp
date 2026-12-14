@@ -1,5 +1,5 @@
 #include "GameCore/Definition/WMD.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ void WMD::SetName(const char* name) {
 // Linux XP2 RVA 0x221f390
 void WMD::SetWeaponType(const char* weaponType) {
     m_WeaponType = weaponType ? weaponType : "";
-    m_WeaponTypeHash = weaponType ? c6::initialization::MakeHash(weaponType) : 0;
+    m_WeaponTypeHash = weaponType ? GameCore::Utilities::MakeHash(weaponType) : 0;
 }
 
 // Linux XP2 RVA 0x22778d0

@@ -7,25 +7,25 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 using Id = std::int32_t;
 using Hash = std::uint32_t;
 using Hashes = CityStream::Hashes;
-using Record = found_city::Record;
+using Record = GameCore::City::Instance;
 using In = std::istream;
 using Out = std::ostream;
 constexpr Id city_version = 51;
 
 template<class... Fields>
 Out& put(Out& out, const Fields&... fields) {
-    (message_stream::Write(out, fields), ...);
+    (MessageStream::Write(out, fields), ...);
     return out;
 }
 
 template<class... Fields>
 In& get(In& in, Fields&... fields) {
-    (message_stream::Read(in, fields), ...);
+    (MessageStream::Read(in, fields), ...);
     return in;
 }
 
@@ -104,10 +104,10 @@ void read_rows(In& in, const CityStream& codec, std::vector<T>& rows, Args... ar
     });
 }
 
-NotificationTarget component(WorkerCityID key) { return {std::int16_t(key.owner), 2, key.id}; }
+GameCore::Player::ComponentID component(WorkerCityID key) { return {std::int16_t(key.owner), 2, key.id}; }
 
 WorkerCityID city_key(In& in) {
-    const auto id = take<NotificationTarget>(in);
+    const auto id = take<GameCore::Player::ComponentID>(in);
     return {id.owner, id.id};
 }
 
@@ -116,16 +116,16 @@ WorkerCityID city_key(In& in) {
 // The city and economy specializations use the same counted byte format.
 // Linux XP2 RVA 0x1ff5430
 Out& CityStream::Write(Out& out, const std::string& text) const {
-    return message_stream::WriteString(out, text);
+    return MessageStream::WriteString(out, text);
 }
 
 // Linux XP2 RVA 0x1ff4d20
 In& CityStream::Read(In& in, std::string& text) const {
-    return message_stream::ReadString(in, text);
+    return MessageStream::ReadString(in, text);
 }
 
 // Linux XP2 RVA 0x2890910
-Out& CityStream::Write(Out& out, const plot_yield::DynamicAdjacencyBonus& row) const {
+Out& CityStream::Write(Out& out, const PlotYield::DynamicAdjacencyBonus& row) const {
     put(out, city_version);
     production.districts.WriteIndexToHash(out, row.district);
     put(out, hash(production.features, row.feature), hash(terrains, row.terrain), hash(improvements, row.improvement),
@@ -134,7 +134,7 @@ Out& CityStream::Write(Out& out, const plot_yield::DynamicAdjacencyBonus& row) c
 }
 
 // Linux XP2 RVA 0x28909f0
-In& CityStream::Read(In& in, plot_yield::DynamicAdjacencyBonus& row) const {
+In& CityStream::Read(In& in, PlotYield::DynamicAdjacencyBonus& row) const {
     Version v(in);
     row.district = production.districts.Read(in);
     row.feature = index(in, production.features);
@@ -176,50 +176,50 @@ In& CityStream::Read(In& in, HappinessYield& row) const {
 }
 
 // Linux XP2 RVA 0x2890db0
-Out& CityStream::Write(Out& out, const plot_yield::TerrainModifier& row) const {
+Out& CityStream::Write(Out& out, const PlotYield::TerrainModifier& row) const {
     return put(out, hash(terrains, row.terrain), hash(improvements, row.improvement),
                row.change.yield, row.change.amount);
 }
 
 // Linux XP2 RVA 0x2890e00
-In& CityStream::Read(In& in, plot_yield::TerrainModifier& row) const {
+In& CityStream::Read(In& in, PlotYield::TerrainModifier& row) const {
     row.terrain = index(in, terrains);
     row.improvement = index(in, improvements);
     return get(in, row.change.yield, row.change.amount);
 }
 
 // Linux XP2 RVA 0x2890e50
-Out& CityStream::Write(Out& out, const plot_yield::CityState::ValidTerrain& row) const {
+Out& CityStream::Write(Out& out, const PlotYield::CityState::ValidTerrain& row) const {
     return put(out, hash(terrains, row.terrain), hash(improvements, row.improvement));
 }
 
 // Linux XP2 RVA 0x2890e80
-In& CityStream::Read(In& in, plot_yield::CityState::ValidTerrain& row) const {
+In& CityStream::Read(In& in, PlotYield::CityState::ValidTerrain& row) const {
     row.terrain = index(in, terrains);
     row.improvement = index(in, improvements);
     return in;
 }
 
 // Linux XP2 RVA 0x2890eb0
-Out& CityStream::Write(Out& out, const plot_yield::TerrainClassModifier& row) const {
+Out& CityStream::Write(Out& out, const PlotYield::TerrainClassModifier& row) const {
     return put(out, hash(improvements, row.improvement), row.change.yield, row.change.amount);
 }
 
 // Linux XP2 RVA 0x2890ef0
-In& CityStream::Read(In& in, plot_yield::TerrainClassModifier& row) const {
+In& CityStream::Read(In& in, PlotYield::TerrainClassModifier& row) const {
     row.improvement = index(in, improvements);
     return get(in, row.change.yield, row.change.amount);
 }
 
 // Linux XP2 RVA 0x2884a40
-Out& CityStream::Write(Out& out, const found_city::CityDistricts& districts) const {
+Out& CityStream::Write(Out& out, const FoundCity::CityDistricts& districts) const {
     put(out, 4);
     write_list(out, districts.ids, [&](Hash id) { put(out, id); });
     return put(out, districts.production ? districts.production->extra_districts : 0);
 }
 
 // Linux XP2 RVA 0x2884a90
-In& CityStream::Read(In& in, found_city::CityDistricts& districts) const {
+In& CityStream::Read(In& in, FoundCity::CityDistricts& districts) const {
     districts.InitializeLists();
     Version v(in);
     read_list(in, districts.ids, [&] { return take<Hash>(in); });
@@ -243,12 +243,12 @@ In& CityStream::Read(In& in, found_city::CityDistricts& districts) const {
 }
 
 // Linux XP2 RVA 0x286e7b0
-Out& CityStream::Write(Out& out, const CityCitizens& c) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Citizens& c) const {
     put(out, 2);
     std::vector<Id> counts(c.plots.size());
     for (auto field : {&PlotWorkers::ordinary, &PlotWorkers::forced}) {
         std::ranges::transform(c.plots, counts.begin(), field);
-        message_stream::WriteArray(out, counts);
+        MessageStream::WriteArray(out, counts);
     }
     write_array(out, yields, c.focus, &WorkerYield::favored);
     write_array(out, yields, c.focus, &WorkerYield::disfavored);
@@ -256,12 +256,12 @@ Out& CityStream::Write(Out& out, const CityCitizens& c) const {
 }
 
 // Linux XP2 RVA 0x286e890
-In& CityStream::Read(In& in, CityCitizens& c) const {
+In& CityStream::Read(In& in, GameCore::City::Citizens& c) const {
     Version v(in);
-    if (c.plots.empty()) c.plots.resize(found_city::CityHexspace::GetNumPlots());
+    if (c.plots.empty()) c.plots.resize(FoundCity::CityHexspace::GetNumPlots());
     std::vector<Id> counts(c.plots.size());
     for (auto field : {&PlotWorkers::ordinary, &PlotWorkers::forced}) {
-        const auto count = message_stream::ReadArray(in, counts);
+        const auto count = MessageStream::ReadArray(in, counts);
         for (std::size_t i = 0; i < std::min<std::size_t>(count, counts.size()); ++i)
             c.plots[i].*field = counts[i];
     }
@@ -274,7 +274,7 @@ In& CityStream::Read(In& in, CityCitizens& c) const {
 }
 
 // Linux XP2 RVA 0x28b0ce0
-void CityStream::LoadCitizens(In& in, CityCitizens& citizens) const {
+void CityStream::LoadCitizens(In& in, GameCore::City::Citizens& citizens) const {
     Read(in, citizens);
 }
 
@@ -286,20 +286,20 @@ In& CityStream::ReadCitizens(In& in, Record& city) const {
 
 // Linux XP2 RVA 0x28b0d00
 void CityStream::DiscardCitizensDelta(In& in) const {
-    FAutoVariable<CityCitizens>::DummyLoadDelta([&](auto& temporary) {
+    FAutoVariable<GameCore::City::Citizens>::DummyLoadDelta([&](auto& temporary) {
         temporary.Construct(yields.size());
         Read(in, temporary);
     });
 }
 
 // Linux XP2 RVA 0x287f7d0
-Out& CityStream::Write(Out& out, const tourism::Modifier& row) const {
+Out& CityStream::Write(Out& out, const Tourism::Modifier& row) const {
     return put(out, 17, hash(improvements, row.improvement), row.object, row.wonder, row.religious,
                row.percent, row.source);
 }
 
 // Linux XP2 RVA 0x287f840
-In& CityStream::Read(In& in, tourism::Modifier& row) const {
+In& CityStream::Read(In& in, Tourism::Modifier& row) const {
     Version v(in);
     row.improvement = index(in, improvements);
     get(in, row.object, row.wonder);
@@ -310,12 +310,12 @@ In& CityStream::Read(In& in, tourism::Modifier& row) const {
 }
 
 // Linux XP2 RVA 0x287f8f0
-Out& CityStream::Write(Out& out, const CityCulture::GreatWorkYield& row) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Culture::GreatWorkYield& row) const {
     return put(out, 17, row.object, row.yield, row.change, row.percent);
 }
 
 // Linux XP2 RVA 0x287f950
-In& CityStream::Read(In& in, CityCulture::GreatWorkYield& row) const {
+In& CityStream::Read(In& in, GameCore::City::Culture::GreatWorkYield& row) const {
     Version v(in);
     get(in, row.object);
     v.since(8, row.yield, lookup(yields, 0x24f057ec)); // YIELD_FOOD
@@ -357,7 +357,7 @@ In& CityStream::ReadCulture(In& in, State& state) const {
 }
 
 // Linux XP2 RVA 0x2887340
-Out& CityStream::Write(Out& out, const CityGold& g) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Gold& g) const {
     put(out, 11, g.plot_cost_modifier);
     write_array(out, production.units.rows, g.unit_discount);
     write_array(out, production.buildings.rows, g.building_discount);
@@ -370,7 +370,7 @@ Out& CityStream::Write(Out& out, const CityGold& g) const {
 }
 
 // Linux XP2 RVA 0x2887460
-In& CityStream::Read(In& in, CityGold& g) const {
+In& CityStream::Read(In& in, GameCore::City::Gold& g) const {
     Version v(in);
     get(in, g.plot_cost_modifier);
     if (v.number < 6) {
@@ -416,7 +416,7 @@ Out& CityStream::WriteGrowth(Out& out, const State& state) const {
         g.last_starving, g.last_food_focus, g.last_housing, g.last_low_amenities, a.city_states,
         a.governors, a.districts, a.natural_wonders, a.traits, h.no_fresh_water_housing,
         a.add_per_adjacent_luxury, a.per_qualifying_religion, a.minimum_followers);
-    write_list(out, g.feature_appeal, [&](const CityGrowth::FeatureAppeal& row) {
+    write_list(out, g.feature_appeal, [&](const GameCore::City::Growth::FeatureAppeal& row) {
         if (Hash(row.feature) >= production.features.size()) throw std::invalid_argument("city appeal feature");
         put(out, production.features[row.feature], row.amount);
     });
@@ -460,18 +460,18 @@ In& CityStream::ReadGrowth(In& in, State& state) const {
     v.since(21, a.per_qualifying_religion);
     v.since(21, a.minimum_followers);
     if (v.number >= 7) read_list(in, g.feature_appeal, [&] {
-        return CityGrowth::FeatureAppeal{index(in, production.features), take(in)};
+        return GameCore::City::Growth::FeatureAppeal{index(in, production.features), take(in)};
     });
     return in;
 }
 
 // Linux XP2 RVA 0x28c2810
-Out& CityStream::Write(Out& out, const religion::ReligionInCity& row) const {
+Out& CityStream::Write(Out& out, const Simulation::Religion::ReligionInCity& row) const {
     return put(out, 5, hash(religions, row.type), row.followers, row.pressure, row.initiated);
 }
 
 // Linux XP2 RVA 0x28c2870
-In& CityStream::Read(In& in, religion::ReligionInCity& row) const {
+In& CityStream::Read(In& in, Simulation::Religion::ReligionInCity& row) const {
     Version v(in);
     row.type = index(in, religions);
     get(in, row.followers, row.pressure);
@@ -480,7 +480,7 @@ In& CityStream::Read(In& in, religion::ReligionInCity& row) const {
 }
 
 // Linux XP2 RVA 0x28c28e0
-Out& CityStream::Write(Out& out, const religion::CityReligion& r) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Religion& r) const {
     put(out, 5, hash(religions, r.majority));
     write_rows(out, *this, r.entries);
     return put(out, hash(religions, r.next), r.turns, r.pressure_modifier, r.religious_combat_bonus,
@@ -489,7 +489,7 @@ Out& CityStream::Write(Out& out, const religion::CityReligion& r) const {
 }
 
 // Linux XP2 RVA 0x28c29b0
-In& CityStream::Read(In& in, religion::CityReligion& r) const {
+In& CityStream::Read(In& in, GameCore::City::Religion& r) const {
     Version v(in);
     r.majority = index(in, religions);
     read_rows(in, *this, r.entries);
@@ -520,7 +520,7 @@ Out& CityStream::WriteResources(Out& out, const Record& record) const {
 // Linux XP2 RVA 0x28c6270
 In& CityStream::ReadResources(In& in, Record& record) const {
     Version v(in);
-    const auto key = take<NotificationTarget>(in);
+    const auto key = take<GameCore::Player::ComponentID>(in);
     // A newly loaded city may still be staged outside the player roster.
     const Record* parent = nullptr;
     if (key.IsValid()) {
@@ -529,11 +529,11 @@ In& CityStream::ReadResources(In& in, Record& record) const {
         } else if (const auto* world = record.districts.world) {
             const auto owner = world->players.find(key.GetOwner());
             if (owner != world->players.end())
-                parent = teleport_operations::FindCity(owner->second, key.GetID());
+                parent = TeleportOperations::FindCity(owner->second, key.GetID());
         }
     }
     auto& r = record.resources;
-    const auto plots = r.area ? r.area->plots : std::span<const found_city::Plot>{};
+    const auto plots = r.area ? r.area->plots : std::span<const GameCore::Map::Plot::CityAttributes>{};
     const auto rules = r.area ? r.area->improvements : std::span<const ImprovementHousingRule>{};
     r.Initialize(record, plots);
     // The payload belongs to the destination component, even with a different parent.
@@ -567,12 +567,12 @@ In& CityStream::ReadResources(In& in, Record& record) const {
 }
 
 // Linux XP2 RVA 0x2862690
-Out& CityStream::Write(Out& out, const relics::Slot& row) const {
+Out& CityStream::Write(Out& out, const Relics::Slot& row) const {
     return put(out, 10, row.type, row.work);
 }
 
 // Linux XP2 RVA 0x28626d0
-In& CityStream::Read(In& in, relics::Slot& row) const {
+In& CityStream::Read(In& in, Relics::Slot& row) const {
     const auto version = take(in);
     get(in, row.type);
     if (version <= 4) take(in);
@@ -596,10 +596,10 @@ In& CityStream::Read(In& in, FeatureAdjustment& row) const {
 // Only the current XP2 writer format is supported. The simulation
 // never resolves names or evaluates the arguments.
 // Linux XP2 RVA 0x2d4e3c0
-Out& message_stream::WriteText(Out& out, const SavedText& text, unsigned depth) {
+Out& MessageStream::WriteText(Out& out, const SavedText& text, unsigned depth) {
     if (depth > 64 || text.arguments.size() > UINT8_MAX) throw std::invalid_argument("city name arguments");
     put(out, UINT32_MAX, std::uint8_t{1});
-    message_stream::WriteString(out, text.key);
+    MessageStream::WriteString(out, text.key);
     put(out, std::uint8_t(text.arguments.size()));
     for (const auto& arg : text.arguments) {
         put(out, std::uint8_t(arg.value.index()));
@@ -614,17 +614,17 @@ Out& message_stream::WriteText(Out& out, const SavedText& text, unsigned depth) 
     for (Hash i = 0; i < text.arguments.size(); ++i) {
         if (text.arguments[i].name.empty()) continue;
         put(out, i, std::uint8_t{1});
-        message_stream::WriteString(out, text.arguments[i].name);
+        MessageStream::WriteString(out, text.arguments[i].name);
     }
     return out;
 }
 
 // Linux XP2 RVA 0x2d4e6e0
-In& message_stream::ReadText(In& in, SavedText& text, unsigned depth) {
+In& MessageStream::ReadText(In& in, SavedText& text, unsigned depth) {
     if (depth > 64 || take<Hash>(in) != UINT32_MAX || take<std::uint8_t>(in) != 1)
         throw std::runtime_error("unsupported city name format");
     text = {};
-    message_stream::ReadString(in, text.key);
+    MessageStream::ReadString(in, text.key);
     const auto wide = [&] {
         const auto lo = take<Hash>(in);
         return lo | (std::uint64_t(take<Hash>(in)) << 32);
@@ -645,17 +645,17 @@ In& message_stream::ReadText(In& in, SavedText& text, unsigned depth) {
         const auto i = take<Hash>(in);
         if (i >= text.arguments.size() || take<std::uint8_t>(in) != 1 || !text.arguments[i].name.empty())
             throw std::runtime_error("invalid named argument");
-        message_stream::ReadString(in, text.arguments[i].name);
+        MessageStream::ReadString(in, text.arguments[i].name);
     }
     return in;
 }
 
 Out& CityStream::Write(Out& out, const SavedText& text, unsigned depth) const {
-    return message_stream::WriteText(out, text, depth);
+    return MessageStream::WriteText(out, text, depth);
 }
 
 In& CityStream::Read(In& in, SavedText& text, unsigned depth) const {
-    return message_stream::ReadText(in, text, depth);
+    return MessageStream::ReadText(in, text, depth);
 }
 
 // Linux XP2 RVA 0x28627e0
@@ -701,14 +701,14 @@ Out& CityStream::WriteBuildings(Out& out, const State& state) const {
             put(out, hash(yields, row.yield), row.amount);
         });
     }
-    write_list(out, y.wonder_changes, [&](const plot_yield::Change& row) {
+    write_list(out, y.wonder_changes, [&](const PlotYield::Change& row) {
         put(out, hash(yields, row.yield), row.amount);
     });
-    write_list(out, state.works.works, [&](const relics::GreatWorkBuilding& row) {
+    write_list(out, state.works.works, [&](const GameCore::City::GreatWorkBuilding& row) {
         types.Write(out, row.building);
         write_rows(out, *this, row.slots);
     });
-    write_list(out, state.works.extra, [&](const relics::Extra& row) {
+    write_list(out, state.works.extra, [&](const Relics::Extra& row) {
         types.Write(out, row.building);
         put(out, row.slot, row.count);
     });
@@ -737,11 +737,11 @@ In& CityStream::ReadBuildings(In& in, State& state) const {
         }
     }
     if (version >= 4) read_list(in, y.wonder_changes, [&] {
-        return plot_yield::Change{index(in, yields), take(in)};
+        return PlotYield::Change{index(in, yields), take(in)};
     });
     if (version >= 2) {
         for (auto n = take<Hash>(in); n; --n) {
-            relics::GreatWorkBuilding row{types.Read(in)};
+            GameCore::City::GreatWorkBuilding row{types.Read(in)};
             read_rows(in, *this, row.slots);
             if (row.building == -1) continue;
             for (const auto& slot : row.slots) slots.city.great_works += slot.work != -1;
@@ -751,7 +751,7 @@ In& CityStream::ReadBuildings(In& in, State& state) const {
     if (version >= 5) {
         slots.extra.clear();
         for (auto n = take<Hash>(in); n; --n) {
-            relics::Extra row{types.Read(in), take(in), take(in)};
+            Relics::Extra row{types.Read(in), take(in), take(in)};
             if (row.building != -1) slots.extra.push_back(row);
         }
     }
@@ -761,13 +761,13 @@ In& CityStream::ReadBuildings(In& in, State& state) const {
 }
 
 // Linux XP2 RVA 0x2871980
-Out& CityStream::Write(Out& out, const CityCombat& c) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Combat& c) const {
     return put(out, 7, c.outer_strength, c.inner_strength, c.ranged_modifier, c.siege_protection,
                c.anti_air, c.city_bonus, c.friendly_bonus, c.attack_range_modifier, c.hit_points_modifier);
 }
 
 // Linux XP2 RVA 0x2871a10
-In& CityStream::Read(In& in, CityCombat& c) const {
+In& CityStream::Read(In& in, GameCore::City::Combat& c) const {
     Version v(in);
     get(in, c.outer_strength, c.inner_strength, c.ranged_modifier);
     v.since(2, c.siege_protection);
@@ -780,7 +780,7 @@ In& CityStream::Read(In& in, CityCombat& c) const {
 }
 
 namespace {
-using Rates = trade::CityRates;
+using Rates = Trade::CityRates;
 constexpr struct { Id first; Id Rates::*field; } trade_rates[]{
     {10, &Rates::give_domestic}, {4, &Rates::give_foreign}, {4, &Rates::receive_foreign},
     {5, &Rates::domestic_bonus}, {5, &Rates::foreign_bonus}, {6, &Rates::foreign_destination_luxury},
@@ -791,7 +791,7 @@ constexpr struct { Id first; Id Rates::*field; } trade_rates[]{
 } // namespace
 
 // Linux XP2 RVA 0x28c71e0
-Out& CityStream::Write(Out& out, const trade::CityTrade& t) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Trade& t) const {
     put(out, 12);
     write_list(out, t.posts, [&](bool post) { put(out, post); });
     put(out, t.foreign_routes);
@@ -800,7 +800,7 @@ Out& CityStream::Write(Out& out, const trade::CityTrade& t) const {
 }
 
 // Linux XP2 RVA 0x28c73f0
-In& CityStream::Read(In& in, trade::CityTrade& t) const {
+In& CityStream::Read(In& in, GameCore::City::Trade& t) const {
     t.InitializeLists(Id(yields.size()));
     Version v(in);
     if (v.number >= 2) read_list(in, t.posts, [&] { return take<bool>(in); });
@@ -813,12 +813,12 @@ In& CityStream::Read(In& in, trade::CityTrade& t) const {
 }
 
 // Linux XP2 RVA 0x2872120
-Out& CityStream::Write(Out& out, const identity::Presence& p) const {
+Out& CityStream::Write(Out& out, const Identity::Presence& p) const {
     return put(out, 14, p.player, p.amount_q8, p.rejected);
 }
 
 // Linux XP2 RVA 0x2872170
-In& CityStream::Read(In& in, identity::Presence& p) const {
+In& CityStream::Read(In& in, Identity::Presence& p) const {
     Version v(in);
     get(in, p.player);
     if (v.number <= 5) {
@@ -831,7 +831,7 @@ In& CityStream::Read(In& in, identity::Presence& p) const {
 }
 
 // Linux XP2 RVA 0x2872220
-Out& CityStream::Write(Out& out, const identity::CulturalIdentity& c) const {
+Out& CityStream::Write(Out& out, const GameCore::City::CulturalIdentity& c) const {
     put(out, 14, c.loyalty_q8, c.last_change_q8);
     write_rows(out, *this, c.accumulated);
     return put(out, c.trend, c.turns, c.transfer_player, c.age_q8, c.governor_domestic_q8,
@@ -840,12 +840,12 @@ Out& CityStream::Write(Out& out, const identity::CulturalIdentity& c) const {
 }
 
 // Linux XP2 RVA 0x2872340
-In& CityStream::Read(In& in, identity::CulturalIdentity& c) const {
+In& CityStream::Read(In& in, GameCore::City::CulturalIdentity& c) const {
     Version v(in);
     v.since(6, c.loyalty_q8, 100 * 256);
     v.since(11, c.last_change_q8);
     read_rows(in, *this, c.accumulated);
-    v.since(2, c.trend, identity::Trend::steady);
+    v.since(2, c.trend, Identity::Trend::steady);
     v.since(2, c.turns, -1);
     v.since(5, c.transfer_player, -1);
     v.since(3, c.age_q8);
@@ -862,12 +862,12 @@ In& CityStream::Read(In& in, identity::CulturalIdentity& c) const {
 }
 
 // Linux XP2 RVA 0x28bdf70
-Out& CityStream::Write(Out& out, const FreePowerSource& r) const {
+Out& CityStream::Write(Out& out, const GameCore::City::FreePowerSource& r) const {
     return put(out, 10, r.amount_q8, r.type, r.count, r.plot);
 }
 
 // Linux XP2 RVA 0x28bdfd0
-In& CityStream::Read(In& in, FreePowerSource& r) const {
+In& CityStream::Read(In& in, GameCore::City::FreePowerSource& r) const {
     Version v(in);
     get(in, r.amount_q8, r.type);
     v.since(7, r.count);
@@ -876,12 +876,12 @@ In& CityStream::Read(In& in, FreePowerSource& r) const {
 }
 
 // Linux XP2 RVA 0x28be070
-Out& CityStream::Write(Out& out, const TemporaryPowerSource& r) const {
+Out& CityStream::Write(Out& out, const GameCore::City::TemporaryPowerSource& r) const {
     return put(out, 10, r.amount_q8, hash(resources, r.resource), component(r.generator));
 }
 
 // Linux XP2 RVA 0x28be0c0
-In& CityStream::Read(In& in, TemporaryPowerSource& r) const {
+In& CityStream::Read(In& in, GameCore::City::TemporaryPowerSource& r) const {
     const auto version = take(in);
     get(in, r.amount_q8);
     r.resource = index(in, resources);
@@ -890,7 +890,7 @@ In& CityStream::Read(In& in, TemporaryPowerSource& r) const {
 }
 
 // Linux XP2 RVA 0x28be120
-Out& CityStream::Write(Out& out, const RequiredPowerSource& r) const {
+Out& CityStream::Write(Out& out, const GameCore::City::RequiredPowerSource& r) const {
     put(out, 10, r.amount_q8);
     production.buildings.Write(out, r.building);
     production.projects.Write(out, r.project);
@@ -898,7 +898,7 @@ Out& CityStream::Write(Out& out, const RequiredPowerSource& r) const {
 }
 
 // Linux XP2 RVA 0x28be170
-In& CityStream::Read(In& in, RequiredPowerSource& r) const {
+In& CityStream::Read(In& in, GameCore::City::RequiredPowerSource& r) const {
     take(in);
     get(in, r.amount_q8);
     r.building = production.buildings.Read(in);
@@ -907,12 +907,12 @@ In& CityStream::Read(In& in, RequiredPowerSource& r) const {
 }
 
 // Linux XP2 RVA 0x28be1c0
-Out& CityStream::Write(Out& out, const GeneratedPowerSource& r) const {
+Out& CityStream::Write(Out& out, const GameCore::City::GeneratedPowerSource& r) const {
     return put(out, 10, r.amount_q8, hash(resources, r.resource), r.fuel_q8, component(r.recipient), r.plot);
 }
 
 // Linux XP2 RVA 0x28be220
-In& CityStream::Read(In& in, GeneratedPowerSource& r) const {
+In& CityStream::Read(In& in, GameCore::City::GeneratedPowerSource& r) const {
     Version v(in);
     get(in, r.amount_q8);
     r.resource = index(in, resources);
@@ -923,7 +923,7 @@ In& CityStream::Read(In& in, GeneratedPowerSource& r) const {
 }
 
 // Linux XP2 RVA 0x28be2d0
-Out& CityStream::Write(Out& out, const CityPower& p) const {
+Out& CityStream::Write(Out& out, const GameCore::City::Power& p) const {
     put(out, 10, p.free_q8, p.temporary_q8, p.required_q8, p.required_from_modifiers_q8,
         p.ever_powered, p.last_notification_turn);
     write_rows(out, *this, p.free_sources);
@@ -934,7 +934,7 @@ Out& CityStream::Write(Out& out, const CityPower& p) const {
 }
 
 // Linux XP2 RVA 0x28be390
-In& CityStream::Read(In& in, CityPower& p) const {
+In& CityStream::Read(In& in, GameCore::City::Power& p) const {
     p.InitializeLists();
     Version v(in);
     get(in, p.free_q8, p.temporary_q8);
@@ -999,7 +999,7 @@ Out& CityStream::Write(Out& out, const State& state) const {
     put(out, r.espionage_defense, r.turn.project_production, r.prevent_bypass, r.prevent_melee);
     Write(out, r.name);
     if (write_map) write_map(out, MapKind::attributes, r);
-    else message_stream::WriteAttributes(out, r.attributes, r.attribute_arrays);
+    else MessageStream::WriteAttributes(out, r.attributes, r.attribute_arrays);
 
     Write(out, r.districts);
     Write(out, r.citizens);
@@ -1015,7 +1015,7 @@ Out& CityStream::Write(Out& out, const State& state) const {
     Write(out, c);
     Write(out, r.turn.power);
     if (write_map) write_map(out, MapKind::properties, r);
-    else message_stream::WriteProperties(out, r.properties, message_stream::PropertyKeys::names, property_names);
+    else MessageStream::WriteProperties(out, r.properties, MessageStream::PropertyKeys::names, property_names);
     put(out, r.controller_id, r.founded);
     write_list(out, p.allowed_improvements, [&](Id type) { put(out, hash(improvements, type)); });
     write_list(out, r.population_unit_created, [&](Id amount) { put(out, amount); });
@@ -1033,7 +1033,7 @@ void CityStream::LoadArchive(In& in, State& state) const {
     auto& y = r.yields.value();
     auto& p = r.plot_state;
     auto& header = r.GetAutoArchive().getHeader();
-    const auto encoded = take<NotificationTarget>(in);
+    const auto encoded = take<GameCore::Player::ComponentID>(in);
     const auto priority = take<std::uint8_t>(in);
     std::string type;
     Read(in, type);
@@ -1054,8 +1054,8 @@ void CityStream::LoadArchive(In& in, State& state) const {
         read_map(in, MapKind::attributes, r);
         read_map(in, MapKind::properties, r);
     } else {
-        message_stream::ReadAttributes(in, r.attributes, r.attribute_arrays);
-        message_stream::ReadProperties(in, r.properties, property_names);
+        MessageStream::ReadAttributes(in, r.attributes, r.attribute_arrays);
+        MessageStream::ReadProperties(in, r.properties, property_names);
     }
     get(in, r.queue.effects.delayed_death, c.owner_before_occupation, c.liberator, r.city_build_ai_id,
         r.city.population, c.capital, r.original_capital, state.transfer.transferring, r.transfer,
@@ -1208,7 +1208,7 @@ In& CityStream::Read(In& in, State& state) const {
     if (v.number == 33 || v.number == 34) take(in);
     Read(in, r.name);
     if (read_map) read_map(in, MapKind::attributes, r);
-    else message_stream::ReadAttributes(in, r.attributes, r.attribute_arrays);
+    else MessageStream::ReadAttributes(in, r.attributes, r.attribute_arrays);
 
     Read(in, r.districts);
     ReadCitizens(in, r);
@@ -1232,7 +1232,7 @@ In& CityStream::Read(In& in, State& state) const {
     y.loyalty_q8 = c.loyalty_q8;
     if (v.number >= 36) Read(in, r.turn.power);
     if (read_map) read_map(in, MapKind::properties, r);
-    else message_stream::ReadProperties(in, r.properties, property_names);
+    else MessageStream::ReadProperties(in, r.properties, property_names);
     get(in, r.controller_id);
     v.since(8, r.founded);
     if (v.number >= 24) read_list(in, p.allowed_improvements, [&] { return index(in, improvements); });
@@ -1243,4 +1243,4 @@ In& CityStream::Read(In& in, State& state) const {
     return in;
 }
 
-} // namespace c6
+} // namespace Simulation

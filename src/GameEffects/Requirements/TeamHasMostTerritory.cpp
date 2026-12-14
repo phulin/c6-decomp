@@ -7,7 +7,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2394bb0
 void TeamHasMostTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -120,12 +120,12 @@ void TeamHasMostTerritory::PushTextArguments(GameEffects::LocalizedString & str)
 }
 
 // Linux XP2 RVA 0x2394d40
-int TeamHasMostTerritory::GetTerritorySize(const ScenarioBindings& data, int player) {
+int TeamHasMostTerritory::GetTerritorySize(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.Stats(player).GetNumOwnedTiles(data.objects.plots);
 }
 
 // Linux XP2 RVA 0x2394d50
-bool TeamHasMostTerritory::OnInitialize(const Parameters&) {
+bool TeamHasMostTerritory::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.turn_started.Subscribe(
@@ -139,18 +139,18 @@ bool TeamHasMostTerritory::OnInitialize(const Parameters&) {
 TeamHasMostTerritory::~TeamHasMostTerritory() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x2394e80
-State TeamHasMostTerritory::Test() {
+GameEffects::RequirementState TeamHasMostTerritory::Test() {
     namespace v = GameEffects::Requirements::Victory;
     const auto team = data_.Team(GetSubject());
-    if (!team || !data_.IsGame(GetContext())) return NotMet;
+    if (!team || !data_.IsGame(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto& game = data_.world.game;
     v::TeamScoreVec points;
     v::CalculatePoints(points, game.GetTeamPlayersMap(), data_, GetTerritorySize);
-    if (!v::ContainsTeam(points, game, *team)) return NotMet;
-    return points.size() == 1 || v::ScoreTieBreaker(points, data_.world, *team) ? Met : NotMet;
+    if (!v::ContainsTeam(points, game, *team)) return GameEffects::RequirementState::NotMet;
+    return points.size() == 1 || v::ScoreTieBreaker(points, data_.world, *team) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2395240
 void TeamHasMostTerritory::OnGameTurnStarted() { Invalidate(); }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

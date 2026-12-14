@@ -18,9 +18,9 @@ public:
     const GameCore::Cache::Map::Player::Visibility::Manager & GetPlayerVisibility() const;
     GameCore::Cache::Map::Player::Visibility::Instance & EditPlayerVisibility(GameCore::PlayerTypes ePlayer);
     GameCore::Cache::Map::Player::Visibility::Manager & EditPlayerVisibility();
-    const GameCore::Cache::Map::Plot::Instance * GetAdjacentPlot(const c6::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const;
-    const GameCore::Cache::Map::Plot::Instance * GetPlotFromDelta(c6::PlotCoord kLoc, int iDX, int iDY) const;
-    const GameCore::Cache::Map::Plot::Instance * GetPlotFromDeltaWithRangeCheck(c6::PlotCoord kLoc, int iDX, int iDY, int iRange) const;
+    const GameCore::Cache::Map::Plot::Instance * GetAdjacentPlot(const Simulation::PlotCoord & kLocation, GameCore::DirectionTypes eDirection) const;
+    const GameCore::Cache::Map::Plot::Instance * GetPlotFromDelta(Simulation::PlotCoord kLoc, int iDX, int iDY) const;
+    const GameCore::Cache::Map::Plot::Instance * GetPlotFromDeltaWithRangeCheck(Simulation::PlotCoord kLoc, int iDX, int iDY, int iRange) const;
     const GameCore::Cache::Map::Plot::Instance * GetAdjacentPlot(int iX, int iY, GameCore::DirectionTypes eDirection) const;
     const GameCore::Cache::Map::CityPlots & GetCityPlots() const;
     CityPlots& EditCityPlots() { return m_kCityPlots; }
@@ -57,16 +57,16 @@ public:
     virtual void RegisterComponents();
     virtual GameCore::Cache::Map::Plot::Instance * EditPlot(int iX, int iY);
     virtual const GameCore::Cache::Map::Plot::Instance * GetPlot(int iX, int iY) const;
-    virtual GameCore::Cache::Map::Plot::Instance * EditPlot(const c6::PlotCoord & kLocation);
-    virtual const GameCore::Cache::Map::Plot::Instance * GetPlot(const c6::PlotCoord & kLocation) const;
+    virtual GameCore::Cache::Map::Plot::Instance * EditPlot(const Simulation::PlotCoord & kLocation);
+    virtual const GameCore::Cache::Map::Plot::Instance * GetPlot(const Simulation::PlotCoord & kLocation) const;
     virtual GameCore::Cache::Map::Plot::Instance * EditPlotCheckInvalid(int iX, int iY);
     virtual const GameCore::Cache::Map::Plot::Instance * GetPlotCheckInvalid(int iX, int iY) const;
-    virtual GameCore::Cache::Map::Plot::Instance * EditPlotCheckInvalid(const c6::PlotCoord & kLocation);
-    virtual const GameCore::Cache::Map::Plot::Instance * GetPlotCheckInvalid(const c6::PlotCoord & kLocation) const;
+    virtual GameCore::Cache::Map::Plot::Instance * EditPlotCheckInvalid(const Simulation::PlotCoord & kLocation);
+    virtual const GameCore::Cache::Map::Plot::Instance * GetPlotCheckInvalid(const Simulation::PlotCoord & kLocation) const;
     virtual GameCore::Cache::Map::Plot::Instance * EditPlotUnchecked(int iX, int iY);
     virtual const GameCore::Cache::Map::Plot::Instance * GetPlotUnchecked(int iX, int iY) const;
-    virtual GameCore::Cache::Map::Plot::Instance * EditPlotUnchecked(const c6::PlotCoord & kLocation);
-    virtual const GameCore::Cache::Map::Plot::Instance * GetPlotUnchecked(const c6::PlotCoord & kLocation) const;
+    virtual GameCore::Cache::Map::Plot::Instance * EditPlotUnchecked(const Simulation::PlotCoord & kLocation);
+    virtual const GameCore::Cache::Map::Plot::Instance * GetPlotUnchecked(const Simulation::PlotCoord & kLocation) const;
     virtual GameCore::Cache::Map::Plot::Instance * EditPlot(int iIndex);
     virtual const GameCore::Cache::Map::Plot::Instance * GetPlot(int iIndex) const;
     virtual GameCore::Cache::Map::Plot::Instance * EditPlotUnchecked(int iIndex);
@@ -84,7 +84,7 @@ protected:
 private:
     GameCore::Cache::Game::Instance* m_pkParent;
     // Host binding for the global live map queries.
-    c6::initialization::Initializer* game_ = nullptr;
+    Simulation::Initialization::Initializer* game_ = nullptr;
     GameCore::Map::Reflection::Counts1 m_kCounts{};  // 0x60
     GameCore::Map::Reflection::Resources1 m_kResources;  // 0x70
     GameCore::Cache::Map::UnitContainer m_kUnits;  // 0xb0

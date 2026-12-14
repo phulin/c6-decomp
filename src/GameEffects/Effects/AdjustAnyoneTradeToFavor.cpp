@@ -13,10 +13,10 @@ const char* AdjustAnyoneTradeToFavor::GetTypeName() { return "EFFECT_ADJUST_PLAY
 void AdjustAnyoneTradeToFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23cdc10
-bool AdjustAnyoneTradeToFavor::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustAnyoneTradeToFavor::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
-    m_iAmount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
+    m_iAmount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
     return true;
 }
 
@@ -42,7 +42,7 @@ bool AdjustAnyoneTradeToFavor::Remove(const Player& subject) {
 AdjustAnyoneTradeToFavor::~AdjustAnyoneTradeToFavor() = default;
 
 // Linux XP2 RVA 0x25e5ef0
-AdjustAnyoneTradeToFavor::AdjustAnyoneTradeToFavor(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustAnyoneTradeToFavor::AdjustAnyoneTradeToFavor(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

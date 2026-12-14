@@ -13,8 +13,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::decisions;
+using namespace Simulation;
+using namespace Simulation::Decisions;
 using enum DecisionType;
 using Hash = std::uint32_t;
 
@@ -24,9 +24,9 @@ void check(bool value, const char* message) {
 
 struct Events final : NotificationEffects {
     std::vector<Hash> dismissed, sessions;
-    void Added(int, const Notification&) override {}
-    void Activated(int, const Notification&, bool) override { throw std::logic_error("unexpected activation"); }
-    void Dismissed(int, const Notification& n) override {
+    void Added(int, const GameCore::Reporting::Notification::Instance&) override {}
+    void Activated(int, const GameCore::Reporting::Notification::Instance&, bool) override { throw std::logic_error("unexpected activation"); }
+    void Dismissed(int, const GameCore::Reporting::Notification::Instance& n) override {
         check(n.dismissed, "dismissal order");
         dismissed.push_back(n.type);
     }
@@ -41,16 +41,16 @@ struct Fixture {
     DecisionSources sources;
     PlayerDecisions p{.player = 0, .turn = 12, .human = true, .strategic_commands = true,
                       .tactical_commands = true, .sources = &sources};
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     NotificationUpdate update{.configured_human = true};
     Events events;
 
-    Notification make(DecisionType type, Hash severity = 1, NotificationParameters parameters = {}) {
+    GameCore::Reporting::Notification::Instance make(DecisionType type, Hash severity = 1, NotificationParameters parameters = {}) {
         auto record = manager.Create({type, severity, false}, p, update, {false, parameters});
         check(record && !record->base_only, "registered notice");
         return std::move(*record);
     }
-    NotificationTarget send(Notification n) {
+    GameCore::Player::ComponentID send(GameCore::Reporting::Notification::Instance n) {
         return manager.Send(std::move(n), true, p, update, events);
     }
 };
@@ -97,26 +97,26 @@ void initialization_and_phases() {
     }
 }
 
-struct Faith final : religion::Effects {
+struct Faith final : Simulation::Religion::Effects {
     void GiveFreeTokenToPlayer(int, int) override {}
-    void CityChangedReligion(religion::CityReligion&, int, int) override {}
-    void ReportReligion(const religion::CityReligion&, int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, int, int) override {}
+    void ReportReligion(const GameCore::City::Religion&, int) override {}
     void PlayerSignal(int, int, int) override {}
-    void SetHasCityConvertedBy(int, int, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(int, int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(int, int) const override { return false; }
-    int TradePressure(const religion::CityReligion&, const religion::CityReligion&, int, bool) const override {
+    int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, int, bool) const override {
         return 0;
     }
 };
 
 void religion_choices() {
     Fixture f;
-    Map map{8, 6, true, false};
+    GameCore::Map::IInstance map{8, 6, true, false};
     Faith effects;
-    religion::GameReligion game{map, effects};
-    religion::PlayerReligion owner{0};
-    world::Religion world;
+    GameCore::Game::Religion game{map, effects};
+    GameCore::Player::Religion owner{0};
+    World::Religion world;
     f.sources.religions = &game;
     f.sources.religion = &owner;
     f.sources.faith = &world;
@@ -152,10 +152,10 @@ void religion_choices() {
 
 void spies() {
     Fixture f;
-    PlayerEspionage state{0};
-    movement::Unit movement;
-    combat::MeleeUnit health;
-    skip_turn::Operations operations;
+    GameCore::Player::Espionage state{0};
+    Simulation::Movement::Unit movement;
+    Combat::MeleeUnit health;
+    SkipTurn::Operations operations;
     TurnUnit unit{movement, health, operations};
     unit.location = {2, 2};
     health.owner = 0;
@@ -187,7 +187,7 @@ void spies() {
 void city_and_artifact() {
     Fixture f;
     f.p.human = false;
-    player_operations::Archaeology units[]{{1, 2, -1, 2, 4, true}, {2, 2, 1, 3, 5, false}};
+    GameCore::Unit::Archaeology units[]{{1, 2, -1, 2, 4, true}, {2, 2, 1, 3, 5, false}};
     f.sources.archaeology = units;
     check(ChooseArtifactPlayerExpired(f.p), "artifact home and choosing must match");
     units[1].SetChoosingArtifact(true);
@@ -216,8 +216,8 @@ void city_and_artifact() {
     n.target.type = 2;
     std::optional<TargetCity> current;
     int lookups = 0;
-    f.sources.city = [&](NotificationTarget key) {
-        check(key == NotificationTarget{4, 2, 5}, "full city identity");
+    f.sources.city = [&](GameCore::Player::ComponentID key) {
+        check(key == GameCore::Player::ComponentID{4, 2, 5}, "full city identity");
         ++lookups;
         return current;
     };
@@ -234,13 +234,13 @@ void city_and_artifact() {
 
 void governors_and_claims() {
     Fixture f;
-    identity::Player owner{.id = 0};
-    identity::Context context;
-    governors::Rules rules;
+    GameCore::Player::CulturalIdentity owner{.id = 0};
+    Identity::Context context;
+    Governors::Rules rules;
     City city{1, 0};
-    identity::CulturalIdentity home{city, 0, {1, 2}};
-    governors::Site sites[]{{2, home}};
-    governors::Governors titles{owner, context, rules, sites};
+    GameCore::City::CulturalIdentity home{city, 0, {1, 2}};
+    Governors::Site sites[]{{2, home}};
+    GameCore::Player::Governors titles{owner, context, rules, sites};
     f.sources.governors = &titles;
     auto& governor = titles.instances[0];
     governor.promotions = {1};
@@ -252,7 +252,7 @@ void governors_and_claims() {
     ++titles.points;
     check(!GovernorOpportunityExpired(f.p) && !GovernorPromotionExpired(f.p) && GovernorIdleExpired(f.p),
           "unspent title with no idle governor");
-    governor.assigned = governors::unassigned;
+    governor.assigned = Governors::unassigned;
     for (auto kind : {GovernorAppointment, GovernorOpportunity, GovernorPromotionNotification,
                       GovernorIdleNotification}) {
         check(f.send(f.make(kind)).IsValid(), "governor notification accepted");
@@ -263,7 +263,7 @@ void governors_and_claims() {
     f.manager.Update(f.p, f.update, f.events);
     check(f.manager.players[0].records.empty(), "all governor records expired");
 
-    great_people::GreatPeople people;
+    GameCore::Game::GreatPeople people;
     f.sources.people = &people;
     people.present = {{.player = 1}};
     check(ClaimGreatPersonExpired(f.p), "other player's claim");
@@ -277,9 +277,9 @@ void governors_and_claims() {
 
 void influence_choice() {
     Fixture f;
-    influence::PlayerInfluence account;
-    influence::Player sender{0, true, influence::CivilizationLevel{true, false}};
-    influence::Recipient recipients[]{{{2, true, influence::CivilizationLevel{false, true}}}};
+    GameCore::Player::Influence account;
+    Influence::Player sender{0, true, Influence::CivilizationLevel{true, false}};
+    Influence::Recipient recipients[]{{{2, true, Influence::CivilizationLevel{false, true}}}};
     f.sources.influence = &account;
     f.sources.sender = &sender;
     f.sources.recipients = recipients;
@@ -297,10 +297,10 @@ void influence_choice() {
 
 void emergencies_and_congress() {
     Fixture f;
-    congress::Manager congress;
-    diplomacy::Manager diplomacy;
-    emergency::Manager emergencies{congress, diplomacy};
-    world::Congress world;
+    GameCore::Congress::Manager congress;
+    GameCore::Diplomacy::Manager diplomacy;
+    GameCore::Emergency::Manager emergencies{congress, diplomacy};
+    World::Congress world;
     f.sources.congress = &congress;
     f.sources.sessions = &world;
     f.p.human = false;
@@ -330,7 +330,7 @@ void emergencies_and_congress() {
     check(!emergencies.GetNextEmergencyThatNeedsPlayerAttention(0, target, type) && target == 0 &&
           type == 5 && AcknowledgeEmergencyExpired(f.p), "exhaustion preserves outputs");
     check(CongressInSessionExpired(f.p), "no session");
-    congress.segment = world::Congress::regular;
+    congress.segment = World::Congress::regular;
     check(!CongressInSessionExpired(f.p) && f.send(f.make(CongressInSession)).IsValid(), "active session");
     owner.completed_turn = f.p.turn;
     check(CongressInSessionExpired(f.p), "completed this turn");
@@ -356,9 +356,9 @@ void emergencies_and_congress() {
     auto collect = [&] { return congress.GetDiscussionsToDecideOn(types, targets, reasons, 0, world); };
     check(!collect() && types.size() == 1 && reasons.size() == 1 && targets.size() == 1,
           "regular session preserves supplied vectors");
-    congress.segment = world::Congress::special;
+    congress.segment = World::Congress::special;
     check(!collect(), "special session also suppresses proposals");
-    congress.segment = world::Congress::resolution;
+    congress.segment = World::Congress::resolution;
     std::vector<Hash> options{11};
     congress.FindDiscussionOptions(3, 3, options);
     check(options.size() == 1, "hostile proposal cannot target self");
@@ -407,7 +407,7 @@ void defeat_and_promotions() {
     auto promote = f.make(DecisionType::PromoteUnit);
     auto& group = *promote.promotion;
     check(PromoteUnitExpired(group) && promote.IsNeeded(f.p) && group.units.capacity() >= 8, "empty group");
-    const NotificationTarget a{0, 1, 5}, b{0, 1, 6};
+    const GameCore::Player::ComponentID a{0, 1, 5}, b{0, 1, 6};
     group.AddPromotableUnit(a);
     group.AddPromotableUnit(b);
     other = promote;
@@ -415,12 +415,12 @@ void defeat_and_promotions() {
     ++other.count;
     check(!promote.IsDuplicate(other), "different counts");
     --other.count;
-    unit_lifetime::RemovePromotableUnit(group, a);
+    UnitLifetime::RemovePromotableUnit(group, a);
     check(!promote.IsDuplicate(other) && group.GetTarget() == b, "retargeted after first promotion");
     const auto key = f.send(std::move(promote));
     auto* attached = f.manager.players[0].Find(key.id);
     check(attached && !attached->IsExpired(f.p), "promotion state attached");
-    unit_lifetime::RemovePromotableUnit(*attached->promotion, b);
+    UnitLifetime::RemovePromotableUnit(*attached->promotion, b);
     check(attached->IsExpired(f.p), "last promotion consumed");
     f.manager.Update(f.p, f.update, f.events);
     check(!f.manager.Find(key), "empty promotion removed");

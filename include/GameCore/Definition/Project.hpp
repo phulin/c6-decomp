@@ -2,7 +2,7 @@
 
 #include "GameCore/City/BuildQueue.hpp"
 
-namespace c6 {
+namespace Simulation {
 
 // The collection borrows immutable project rows in collection order.
 // Direct index queries can use the span without building the hash index.
@@ -22,4 +22,4 @@ private:
 
 };
 
-} // namespace c6
+} // namespace Simulation

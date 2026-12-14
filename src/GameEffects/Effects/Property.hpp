@@ -2,10 +2,10 @@
 
 #include "Data/TypedVariant.hpp"
 #include "GameEffects/LexicalConversion/Functions.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
-namespace c6::modifiers::property {
+namespace Simulation::Modifiers::Property {
 
 enum class Storage { scalar, player_buffer };
 
@@ -37,4 +37,4 @@ inline bool write(Data::TypedVariantMap& properties, std::uint32_t key, const st
     }
 }
 
-} // namespace c6::modifiers::property
+} // namespace Simulation::Modifiers::Property

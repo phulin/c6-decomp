@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedVolcano.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void NamedVolcano::SetName(const char* name) {
 // Linux XP2 RVA 0x2204540
 void NamedVolcano::SetNamedVolcanoType(const char* namedVolcanoType) {
     m_NamedVolcanoType = namedVolcanoType ? namedVolcanoType : "";
-    m_NamedVolcanoTypeHash = namedVolcanoType ? c6::initialization::MakeHash(namedVolcanoType) : 0;
+    m_NamedVolcanoTypeHash = namedVolcanoType ? GameCore::Utilities::MakeHash(namedVolcanoType) : 0;
 }
 
 // Linux XP2 RVA 0x2240c90

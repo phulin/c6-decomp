@@ -9,26 +9,36 @@
 #include <map>
 #include <vector>
 
-namespace c6 { struct WorkerCityID; enum class ResourceOwnership : std::int32_t; }
-namespace c6::initialization { struct Initializer; }
-namespace c6::congress { struct Player; struct Minor; }
-namespace c6::deals { struct Context; }
-namespace c6::diplomacy { struct DiplomaticRelations; }
-namespace c6::dismissal_commands { struct Player; struct State; }
-namespace c6::found_city { struct World; struct Record; }
-namespace c6::modifiers::collections { struct DiplomaticRoster; }
-namespace c6::player_operations { struct Manager; }
-namespace c6::policies { struct PlayerPolicies; }
-namespace c6::religion { struct CityReligion; struct GameReligion; struct PlayerReligion; }
-namespace c6::trade { struct Manager; }
+namespace Simulation { struct WorkerCityID; enum class ResourceOwnership : std::int32_t; }
+namespace Simulation::Initialization { struct Initializer; }
+namespace GameCore::Player { struct Congress; }
+namespace Simulation::Congress { struct Minor; }
+namespace Simulation::Deals { struct Context; }
+namespace GameCore::Game { struct DiplomaticRelations; }
+namespace Simulation::DismissalCommands { struct Player; struct State; }
+namespace GameCore::City {
 
-namespace c6::influence {
+struct Placement;
+
+struct Instance;
+
+} // namespace GameCore::City
+
+namespace Simulation::Modifiers::Collections { struct DiplomaticRoster; }
+namespace Simulation::PlayerOperations { struct Manager; }
+namespace Simulation::Policies { struct PlayerPolicies; }
+namespace GameCore::City { struct Religion; }
+namespace GameCore::Game { struct Religion; }
+namespace GameCore::Player { struct Religion; }
+namespace GameCore::Trade { struct Manager; }
+
+namespace Simulation::Influence {
 
 enum class Kind { major, minor, barbarian, free_cities, other };
 
 struct EnvoyPlayer {
-    PlayerInfluence& influence;
-    dismissal_commands::Player& levy; // Shared level, suzerain and levy counter.
+    GameCore::Player::Influence& influence;
+    DismissalCommands::Player& levy; // Shared level, suzerain and levy counter.
     Kind kind;
     Id minor_bonus = none, capital_plot = none;
     std::array<Id, 64> received{}, virtual_tokens{}, modifier{}, maximum{}, open_borders{};
@@ -37,12 +47,12 @@ struct EnvoyPlayer {
     std::vector<Id> yield_per_given_token{}, yield_per_tributary{}, yield_modifier_per_tributary{}; // Q8
     Id suzerain_changes = 0, unique_bonus_disabled = 0, levy_discount_percent = 0;
 
-    const policies::PlayerPolicies* policies = nullptr;
-    congress::Player* congress = nullptr;
-    congress::Minor* congress_minor = nullptr;
+    const Policies::PlayerPolicies* policies = nullptr;
+    GameCore::Player::Congress* congress = nullptr;
+    Congress::Minor* congress_minor = nullptr;
     std::vector<Id> favor_by_bonus{};
-    religion::PlayerReligion* faith = nullptr;
-    religion::CityReligion* capital = nullptr;
+    GameCore::Player::Religion* faith = nullptr;
+    GameCore::City::Religion* capital = nullptr;
     Observer observe{};
 
     void Initialize(Id owner, std::uint32_t yield_count, const std::function<void()>& initialize_log = {});
@@ -83,8 +93,8 @@ struct EnvoySignals {
 // One game. Supply valid player slots and the ordered live roster separately.
 // All bindings, including the roster, must remain valid during synchronous calls.
 struct EnvoyOrders final : EnvoyEffects {
-    explicit EnvoyOrders(diplomacy::DiplomaticRelations& game) : relations(game) {}
-    diplomacy::DiplomaticRelations& relations;
+    explicit EnvoyOrders(GameCore::Game::DiplomaticRelations& game) : relations(game) {}
+    GameCore::Game::DiplomaticRelations& relations;
     std::map<Id, EnvoyPlayer> players{};
     std::vector<Id> alive{}, ever_alive{};
     Id free_first_meet = 0;
@@ -92,32 +102,32 @@ struct EnvoyOrders final : EnvoyEffects {
     // Current Era_XP1.LiberatedEnvoys. Missing game or era skips the award.
     std::function<std::optional<Id>()> liberated_envoys{};
     Id minimum = 3, turn = 0;
-    dismissal_commands::State* levies = nullptr;
-    deals::Context* deals = nullptr;
+    DismissalCommands::State* levies = nullptr;
+    Deals::Context* deals = nullptr;
     std::span<const Id> resources{}; // Non-null definition indices, in collection order.
-    trade::Manager* trade = nullptr;
-    const religion::GameReligion* religions = nullptr;
+    GameCore::Trade::Manager* trade = nullptr;
+    const GameCore::Game::Religion* religions = nullptr;
     EnvoySignals signals{};
     std::function<void(Id from, Id to, bool)> make_peace{};
     std::function<void(Id from, Id to, std::uint32_t war, bool, bool, bool)> declare_war{};
     std::function<void(Id owner, Id target)> return_levied{};
 
-    initialization::Initializer* game = nullptr;
-    void BindGame(initialization::Initializer&);
-    void Bind(player_operations::Manager&);
+    Initialization::Initializer* game = nullptr;
+    void BindGame(Initialization::Initializer&);
+    void Bind(PlayerOperations::Manager&);
     void OnPlayersMet(Id owner, Id first, Id second);
     void OnTradeRouteStarted(Id owner, WorkerCityID from, WorkerCityID to);
     void OnWarDeclared(Id owner, Id first, Id second, std::uint32_t war);
     void OnPeaceDeclared(Id owner, Id first, Id second);
     void ClearAllTokensReceived(Id owner);
     void OnPlayerDestroyed(Id owner, Id destroyed);
-    void OnCityLiberated(Id owner, Id liberator, const found_city::Record* city);
+    void OnCityLiberated(Id owner, Id liberator, const GameCore::City::Instance* city);
     void GrantPlayerSuzerainship(Id owner, Id sender);
     void RemoveNonSuzerainTokens(Id owner);
     [[nodiscard]] bool IsSuzerainUniqueBonusDisabled(Id owner) const;
     void ChangeSuzerainUniqueBonusDisabledCount(Id owner, Id delta);
     // Invoke from signals.game in the subscription order of the loaded game.
-    void OnCityToken(found_city::World&, found_city::Record&, Id sender, Id recipient, Id delta) const;
+    void OnCityToken(GameCore::City::Placement&, GameCore::City::Instance&, Id sender, Id recipient, Id delta) const;
     void OnHistoryToken(Id sender, Id recipient, Id previous, bool had_levy,
                         const std::function<void(EnvoyMoment)>& handle) const;
     [[nodiscard]] Player Owner(Id) const;
@@ -165,13 +175,17 @@ private:
     void Dispatch(Id recipient, Id sender, Id delta, Id previous, bool levy);
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // The argument processor supplies resolved Amount (Q8), YieldType and player interface values.
 // Linux XP2 RVA 0x2431f00
 struct AdjustInfluencePointsPerTurn {
-    Id amount = 0;
-    bool Initialize(std::optional<Id> amount_q8);
-    bool Apply(EnvoyPlayer&) const;
-    bool Remove(EnvoyPlayer&) const;
+    Simulation::Influence::Id amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
+    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -184,8 +198,8 @@ public:
 struct AdjustDisableInfluence {
     bool disable = false;
     bool Initialize(std::optional<bool> value);
-    bool Apply(EnvoyPlayer&) const;
-    bool Remove(EnvoyPlayer&) const;
+    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
+    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -197,10 +211,10 @@ public:
 
 // Linux XP2 RVA 0x24321d0
 struct AdjustPlayerLevyDiscount {
-    Id percent = 0;
-    bool Initialize(Id percent_q8 = 0);
-    bool Apply(EnvoyPlayer&) const;
-    bool Remove(EnvoyPlayer&) const;
+    Simulation::Influence::Id percent = 0;
+    bool Initialize(Simulation::Influence::Id percent_q8 = 0);
+    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
+    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -211,10 +225,10 @@ public:
 
 // Linux XP2 RVA 0x2436930 0x2436960
 struct AlliancePlayersShareSuzerain {
-    modifiers::Object owner{};
-    bool Initialize(modifiers::Object);
-    bool Apply(EnvoyOrders&, const modifiers::collections::DiplomaticRoster&) const;
-    bool Remove(EnvoyOrders&, const modifiers::collections::DiplomaticRoster&) const;
+    Simulation::Modifiers::Object owner{};
+    bool Initialize(Simulation::Modifiers::Object);
+    bool Apply(Simulation::Influence::EnvoyOrders&, const Simulation::Modifiers::Collections::DiplomaticRoster&) const;
+    bool Remove(Simulation::Influence::EnvoyOrders&, const Simulation::Modifiers::Collections::DiplomaticRoster&) const;
 
 public:
     static const char * GetTypeName();
@@ -226,8 +240,8 @@ public:
 // Linux XP2 RVA 0x2438060
 struct AdjustPlayerSuzerainBonusDisabled {
     bool Initialize();
-    bool Apply(EnvoyOrders&, Id owner) const;
-    bool Remove(EnvoyOrders&, Id owner) const;
+    bool Apply(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
+    bool Remove(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -239,10 +253,10 @@ public:
 
 // Linux XP2 RVA 0x2432230
 struct AdjustPlayerOpenBordersFromInfluence {
-    Id other = none;
-    bool Initialize(std::optional<Id> player);
-    bool Apply(EnvoyOrders&, Id owner) const;
-    bool Remove(EnvoyOrders&, Id owner) const;
+    Simulation::Influence::Id other = Simulation::Influence::none;
+    bool Initialize(std::optional<Simulation::Influence::Id> player);
+    bool Apply(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
+    bool Remove(Simulation::Influence::EnvoyOrders&, Simulation::Influence::Id owner) const;
 
 public:
     static const char * GetTypeName();
@@ -253,10 +267,10 @@ public:
 
 // Linux XP2 RVA 0x2431a60
 struct AdjustDuplicateFirstInfluenceToken {
-    Id amount = 0;
-    bool Initialize(std::optional<Id> amount_q8);
-    bool Apply(PlayerInfluence&, const Player&) const;
-    bool Remove(PlayerInfluence&, const Player&) const;
+    Simulation::Influence::Id amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -267,10 +281,10 @@ public:
 
 // Linux XP2 RVA 0x2432410
 struct AdjustPlayerTokenOnFirstMeeting {
-    Id amount = 0;
-    bool Initialize(std::optional<Id> amount_q8);
-    bool Apply(PlayerInfluence&, const Player&) const;
-    bool Remove(PlayerInfluence&, const Player&) const;
+    Simulation::Influence::Id amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -281,10 +295,10 @@ public:
 
 // Linux XP2 RVA 0x2432430
 struct AdjustPlayerTokenOnTradeRouteStarted {
-    Id amount = 0;
-    bool Initialize(std::optional<Id> amount_q8);
-    bool Apply(PlayerInfluence&, const Player&) const;
-    bool Remove(PlayerInfluence&, const Player&) const;
+    Simulation::Influence::Id amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -295,10 +309,10 @@ public:
 
 // Linux XP2 RVA 0x2431a80
 struct AdjustDuplicateInfluenceTokenWhenRivalGovernment {
-    Id amount = 0;
-    bool Initialize(std::optional<Id> amount_q8);
-    bool Apply(PlayerInfluence&, const Player&) const;
-    bool Remove(PlayerInfluence&, const Player&) const;
+    Simulation::Influence::Id amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -309,10 +323,10 @@ public:
 
 // Linux XP2 RVA 0x2431aa0
 struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo {
-    Id amount = 0;
-    bool Initialize(std::optional<Id> amount_q8);
-    bool Apply(PlayerInfluence&, const Player&) const;
-    bool Remove(PlayerInfluence&, const Player&) const;
+    Simulation::Influence::Id amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -323,10 +337,10 @@ public:
 
 // Linux XP2 RVA 0x2435e50
 struct AdjustDuplicateInfluenceTokenWhenSameReligion {
-    Id amount = 0;
-    bool Initialize(std::optional<Id> amount_q8);
-    bool Apply(PlayerInfluence&, const Player&) const;
-    bool Remove(PlayerInfluence&, const Player&) const;
+    Simulation::Influence::Id amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -337,10 +351,10 @@ public:
 
 // Linux XP2 RVA 0x2432700
 struct AdjustPlayerYieldChangePerTributary {
-    Id yield = 0, amount = 0;
-    bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
-    bool Apply(EnvoyPlayer&) const;
-    bool Remove(EnvoyPlayer&) const;
+    Simulation::Influence::Id yield = 0, amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> definition, std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
+    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -351,10 +365,10 @@ public:
 
 // Linux XP2 RVA 0x2432720
 struct AdjustPlayerYieldChangePerUsedInfluenceToken {
-    Id yield = 0, amount = 0;
-    bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
-    bool Apply(EnvoyPlayer&) const;
-    bool Remove(EnvoyPlayer&) const;
+    Simulation::Influence::Id yield = 0, amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> definition, std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
+    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -365,10 +379,10 @@ public:
 
 // Linux XP2 RVA 0x2432760
 struct AdjustPlayerYieldModifierPerTributary {
-    Id yield = 0, amount = 0;
-    bool Initialize(std::optional<Id> definition, std::optional<Id> amount_q8);
-    bool Apply(EnvoyPlayer&) const;
-    bool Remove(EnvoyPlayer&) const;
+    Simulation::Influence::Id yield = 0, amount = 0;
+    bool Initialize(std::optional<Simulation::Influence::Id> definition, std::optional<Simulation::Influence::Id> amount_q8);
+    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
+    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -377,4 +391,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::influence
+} // namespace GameEffects::Effects

@@ -14,10 +14,10 @@
 #include <cstring>
 
 namespace {
-using namespace c6::modifiers;
+using namespace Simulation::Modifiers;
 
-modifiers::Definition arguments(ModifierArguments values) {
-    auto def = std::make_shared<SimpleModifierDefinition>();
+Modifiers::Definition arguments(ModifierArguments values) {
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->arguments = std::move(values);
     return def;
 }
@@ -32,25 +32,25 @@ T number(const Data::TypedVariant& value) {
 }
 
 template<class Effect, class Target, class Bindings>
-void properties(Effect& effect, Target& target, Bindings& bindings, const modifiers::Object& subject) {
-    const auto key = init::MakeHash("example");
+void properties(Effect& effect, Target& target, Bindings& bindings, const Modifiers::Object& subject) {
+    const auto key = GameCore::Utilities::MakeHash("example");
     const auto& map = target.GetDynamicProperties();
     check(&target.EditDynamicProperties() == &map, "live map identity");
     check(effect.Initialize(arguments({})) && !effect.Apply(target) && effect.Remove(target) && map.empty(),
           "absent arguments and missing removal key");
     check(effect.Initialize(arguments({{"Value", "word"}})) && effect.Apply(target) &&
-          map.contains(init::MakeHash("")) && effect.Remove(target), "missing key hashes empty string");
+          map.contains(GameCore::Utilities::MakeHash("")) && effect.Remove(target), "missing key hashes empty string");
     check(effect.Initialize(arguments({{"Key", "example"}, {"Value", "-12"}, {"RemoveValue", "9.8"}})) &&
           effect.Apply(target) && map.at(key).type == 2, "integer apply");
     const auto integer = [&] {
-        if constexpr (std::is_same_v<Target, init::Player>) return number<int>(map.at(key));
+        if constexpr (std::is_same_v<Target, GameCore::Player::Instance>) return number<int>(map.at(key));
         else return map.at(key).AsInt();
     };
     check(integer() == -12 && effect.Remove(target) && integer() == 9, "stoi replacement truncates suffix");
     check(effect.Initialize(arguments({{"Key", "example"}, {"Value", ".25"}, {"RemoveValue", "-7"}})) &&
           effect.Apply(target) && map.at(key).type == 4, "float apply");
     const auto decimal = [&] {
-        if constexpr (std::is_same_v<Target, init::Player>) return number<float>(map.at(key));
+        if constexpr (std::is_same_v<Target, GameCore::Player::Instance>) return number<float>(map.at(key));
         else return float(map.at(key));
     };
     check(decimal() == .25f && effect.Remove(target) && decimal() == -7.f, "float remove keeps original type");
@@ -78,7 +78,7 @@ void property_effects() {
     init::MinorCivBonuses bonuses;
     AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
     ResourceClimate fuel;
-    climate::Manager climate{fuel, &f.yields};
+    GameCore::Game::Climate::Manager climate{fuel, &f.yields};
     WorldBindings world{f.b, climate};
     for (auto name : {"EFFECT_ADJUST_ACCUMULATING_BONUS", "EFFECT_ADJUST_BONUS_RATE",
                       "EFFECT_ADJUST_ACTIVE_BUILDING_PRODUCTION", "EFFECT_ADJUST_DISTRICT_PROPERTY",
@@ -116,42 +116,42 @@ void property_effects() {
     check(invalid && out == -21, "invalid integer propagates before assignment");
 }
 
-struct Belief final : BeliefEffect {
+struct Belief final : GameEffects::Effects::BeliefEffect {
     bool Apply(Reference value) override { return value == Reference{2, {0, 3}}; }
 };
 
-struct District final : DistrictEffect {
+struct District final : GameEffects::Effects::DistrictEffect {
     DistrictWork* expected{};
     bool Apply(DistrictWork& district) override { return &district == expected; }
 };
 
-struct Alliance final : AllianceEffect {
-    using AllianceEffect::AllianceEffect;
-    bool Apply(init::Player& a, init::Player& b) override {
+struct Alliance final : GameEffects::Effects::AllianceEffect {
+    using GameEffects::Effects::AllianceEffect::AllianceEffect;
+    bool Apply(GameCore::Player::Instance& a, GameCore::Player::Instance& b) override {
         return &a == &game.players[0] && &b == &game.players[1];
     }
-    bool Remove(init::Player& a, init::Player& b) override { return Apply(a, b); }
+    bool Remove(GameCore::Player::Instance& a, GameCore::Player::Instance& b) override { return Apply(a, b); }
 };
 
-struct Route final : TradeRouteEffect {
-    trade::Route* expected{};
-    bool Apply(trade::Route& route) override { return &route == expected; }
-    bool Remove(trade::Route& route) override { return &route == expected; }
+struct Route final : GameEffects::Effects::TradeRouteEffect {
+    GameCore::Trade::Route* expected{};
+    bool Apply(GameCore::Trade::Route& route) override { return &route == expected; }
+    bool Remove(GameCore::Trade::Route& route) override { return &route == expected; }
 };
 
-struct Governor final : GovernorEffect {
-    governors::Instance* expected{};
-    bool Apply(governors::Instance& governor) override { return &governor == expected; }
-    bool Remove(governors::Instance& governor) override { return &governor == expected; }
+struct Governor final : GameEffects::Effects::GovernorEffect {
+    GameCore::Governor::Instance* expected{};
+    bool Apply(GameCore::Governor::Instance& governor) override { return &governor == expected; }
+    bool Remove(GameCore::Governor::Instance& governor) override { return &governor == expected; }
 };
 
-void dispatch(BaseEffect& effect, const modifiers::Object& owner, bool removable = true) {
+void dispatch(GameEffects::Effects::BaseEffect& effect, const Modifiers::Object& owner, bool removable = true) {
     check(effect.Apply(owner) && effect.Remove(owner) == removable, "dispatch to typed owner");
-    auto wrong = std::make_shared<modifiers::ModifierObject>(7);
+    auto wrong = std::make_shared<GameEffects::Objects::ModifierObject>(7);
     check(!effect.Apply(wrong) && !effect.Remove(wrong), "unsupported owner");
 }
 
-void missing(BaseEffect& effect, const modifiers::Object& owner) {
+void missing(GameEffects::Effects::BaseEffect& effect, const Modifiers::Object& owner) {
     check(!effect.Apply(owner) && !effect.Remove(owner), "owner no longer present");
 }
 }
@@ -185,35 +185,35 @@ int main() {
     Alliance alliance(f.game);
     f.processor.players[1].valid = true;
     f.game.player_to_index[1] = 1;
-    auto pair = std::make_shared<ev::AllianceObject>(f.objects, modifiers::collections::AllianceReference{1, 0, 4});
+    auto pair = std::make_shared<GameEffects::Objects::Alliance>(f.objects, Modifiers::Collections::AllianceReference{1, 0, 4});
     dispatch(alliance, pair);
     f.processor.players[1].valid = false;
     missing(alliance, pair);
 
     Route route;
     check(route.Initialize({}), "route base accepts empty parameters");
-    trade::Manager routes(f.map);
-    const trade::CityID start{0, 7}, end{1, 9};
-    trade::Route entry;
+    GameCore::Trade::Manager routes(f.map);
+    const Trade::CityID start{0, 7}, end{1, 9};
+    GameCore::Trade::Route entry;
     entry.Initialize(4, 12, {}, start, end, 6);
     routes.graph.AddPath(start, end, {0, 1});
     routes.graph.AddRoute(start, end, entry);
     route.expected = routes.EditRoute(start, end);
-    auto link = std::make_shared<ev::TradeRouteObject>(f.objects, routes, start, end);
+    auto link = std::make_shared<GameEffects::Objects::TradeRoute>(f.objects, routes, start, end);
     dispatch(route, link);
-    trade::CityRouteInfo removed;
+    GameCore::Trade::CityRouteInfo removed;
     routes.graph.RemoveRouteByCityPair(start, end, removed);
     missing(route, link);
 
     Governor governor;
     check(governor.Initialize({}), "governor base accepts empty parameters");
-    identity::Player player{.id = 0};
-    identity::Context world{.map = &f.map};
-    governors::Rules rules;
-    governors::Governors manager{player, world, rules, {}};
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context world{.map = &f.map};
+    Governors::Rules rules;
+    GameCore::Player::Governors manager{player, world, rules, {}};
     governor.expected = manager.Add();
     governor.expected->owner = 0;
-    auto official = std::make_shared<governors::GovernorObject>(manager, governor.expected, 0, 0);
+    auto official = std::make_shared<GameEffects::Objects::Governor>(manager, governor.expected, 0, 0);
     dispatch(governor, official);
     player.id = 1;
     missing(governor, official);

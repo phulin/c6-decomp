@@ -15,7 +15,7 @@ void check(bool result, const char* message) {
     if (!result) throw std::runtime_error(message);
 }
 
-using Q8 = c6::FixedPointT<8>;
+using Q8 = FixedPointT<8>;
 
 void caches() {
     GameCore::CachedValue<Q8> cache;
@@ -153,7 +153,7 @@ struct HandlerTest {
     }
 
     static void run() {
-        c6::test::DefinitionContext fixture;
+        Simulation::Test::DefinitionContext fixture;
         fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
         Definition::RepositoryTest::populate(*fixture.context.m_pkDefinitions);
         Handler<CitySiteEvaluation> handler;

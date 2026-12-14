@@ -1,6 +1,6 @@
 #include "GameCore/DatabaseLogger.hpp"
 
-namespace c6 {
+namespace GameCore {
 
 // XP2 pending 0x2d32960
 // XP2 pending 0x2d32970
@@ -77,4 +77,4 @@ void DatabaseLogger::Log(const char * szMessage, Database::LogTypes eType) {
     ::xp2::unimplemented(0x2d32990);
 }
 
-} // namespace c6
+} // namespace GameCore

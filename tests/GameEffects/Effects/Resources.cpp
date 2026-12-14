@@ -10,18 +10,18 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::resource_effects;
-namespace py = plot_yield;
+using namespace Simulation;
+using namespace Simulation::ResourceModifiers;
+namespace py = PlotYield;
 
 constexpr std::uint32_t bonus = 0xa3fcd07b, luxury = 0xa9f06a65, strategic = 0xc163880a;
-const ResourceConsumption mine{true, 0, 2, 50};
+const GameCore::Definition::Resource_Consumption mine{true, 0, 2, 50};
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     Fixture() {
         defs.resources = {{400, bonus, "bonus"}, {401, strategic, "strategic"}, {402, luxury, "luxury"},
                           {403, py::artifact_class, "artifact"}, {404, 99, "other"}};
@@ -33,7 +33,7 @@ struct Fixture : test::ConstructionFixture {
     }
 
     py::Plot& place(Id index, Id resource, Id improvement = -1, WorkerCityID working = {0, 42}) {
-        const auto* p = found_city::CityHexspace::GetPlotFromCityIndex(map, city, index);
+        const auto* p = FoundCity::CityHexspace::GetPlotFromCityIndex(map, city, index);
         auto& owner = cities.plots.at(p->index);
         owner.owner = working.owner;
         owner.SetWorkingCity(working.owner, working.id);
@@ -101,7 +101,7 @@ void local_counts() {
     check(r.CountLocalResources(bonus) == 2 && r.CountLocalResources(strategic) == 2 &&
           r.CountLocalResources(luxury) == 2 && r.CountLocalResources(py::artifact_class) == 1 &&
           !r.CountLocalResources(99), "visible deposits include pillaged tiles and same ID across owners");
-    const trade::ModifierCounts counts{f.city.trade, f.city.trade};
+    const Trade::ModifierCounts counts{f.city.trade, f.city.trade};
     check(counts.DestinationStrategic() == 2 && counts.DestinationLuxury() == 2 &&
           counts.OriginBonus() == 2 && counts.OriginLuxury() == 2 && counts.OriginStrategic() == 2,
           "resource classes reach route bonuses");
@@ -112,13 +112,13 @@ void local_counts() {
     r.by_type[0] = 3;
     check(y.GetCalculatedResourceYieldByCount(0) == 10 && y.GetCalculatedYieldByNumberOfResources(0) == 6,
           "two improved bonus deposits and one luxury contribute squared and distinct counts");
-    AdjustCityExtraAmenityForLuxuryDiversity extra;
+    GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity extra;
     auto& amenities = f.city.growth.amenities;
     check(extra.Initialize({.amount_q8 = 767}) && extra.Apply(f.city) &&
-          CityGrowth::GetAmenitiesFromLuxuries(amenities) == 2, "one improved local luxury");
+          GameCore::City::Growth::GetAmenitiesFromLuxuries(amenities) == 2, "one improved local luxury");
     lux.pillaged = true;
     check(y.GetCalculatedResourceYieldByCount(0) == 8 && y.GetCalculatedYieldByNumberOfResources(0) == 3 &&
-          counts.DestinationLuxury() == 2 && !CityGrowth::GetAmenitiesFromLuxuries(amenities),
+          counts.DestinationLuxury() == 2 && !GameCore::City::Growth::GetAmenitiesFromLuxuries(amenities),
           "pillage changes improvement queries while trade retains the visible class");
     check(extra.Remove(f.city) && !amenities.GetExtraAmenityModifier(), "remove luxury modifier");
     f.city.identity.location = {0, 0};
@@ -127,18 +127,18 @@ void local_counts() {
 
 void harvest_effects() {
     Fixture f;
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.builder, sight};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
     f.world.harvest = &harvest;
     f.techs.definitions.resize(1);
     f.culture.definitions.resize(1);
     f.plot.resource = 0;
     harvest.resources[0] = {{py::food, 20}};
-    PlayerResources player{Economic{100}, {std::nullopt}};
+    GameCore::Player::Resources player{Economic{100}, {std::nullopt}};
     f.builder.players[0].stock = &player;
     player.ChangePreventHarvestResource(-1);
     check(!player.IsPreventHarvestResource(), "a negative restriction permits harvesting");
-    AdjustPlayerPreventHarvestResource block, allow;
+    GameEffects::Effects::AdjustPlayerPreventHarvestResource block, allow;
     check(block.Initialize({.enable = true}) && allow.Initialize({}) && block.Apply(player) &&
           !player.IsPreventHarvestResource() && block.Apply(player) && player.IsPreventHarvestResource() &&
           !harvest.CanPlayerHarvestResource(f.p, 0, true, true) &&
@@ -146,7 +146,7 @@ void harvest_effects() {
     check(allow.Apply(player) && harvest.CanPlayerHarvestResource(f.p, 0, true, true) &&
           allow.Remove(player) && player.IsPreventHarvestResource() && block.Remove(player) &&
           !player.IsPreventHarvestResource(), "false Enable subtracts a count and removal restores it");
-    AdjustCityResourceHarvestBonus effect;
+    GameEffects::Effects::AdjustCityResourceHarvestBonus effect;
     check(effect.Initialize({.amount_q8 = 25 * 256 + 1}) && effect.Apply(f.city) &&
           harvest.CalculateHarvestYield(20, 0, *f.p) == 25 && effect.Remove(f.city) &&
           harvest.CalculateHarvestYield(20, 0, *f.p) == 20, "harvest scales from live city amount");
@@ -160,18 +160,18 @@ void extraction() {
     Fixture f;
     auto& c = f.city;
     auto& tile = f.place(1, 1, 2);
-    AdjustCityExtraAccumulate common;
-    AdjustCityExtraAccumulateForStrategicDiversity diversity;
-    AdjustCityExtraAccumulateSpecificResource specific;
-    AdjustExtraAccumaltionTerrainModifier terrain;
+    GameEffects::Effects::AdjustCityExtraAccumulate common;
+    GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity diversity;
+    GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource specific;
+    GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier terrain;
     check(common.Initialize({.amount_q8 = 256}) && common.Apply(c) &&
           diversity.Initialize({.amount_q8 = 512}) && diversity.Apply(c) &&
           specific.Initialize({.amount_q8 = 768, .resource_type = 1}) && specific.Apply(c) &&
           terrain.Initialize({.amount_q8 = 50 * 256, .terrain_type = 2}) && terrain.Apply(c),
           "install general, diversity, specific and terrain amounts");
-    const plot_yield::Resource defs[]{{}, {}, {}, {.present = false}, {}};
-    PlayerResources player{Economic{100}, {std::nullopt, mine, ResourceConsumption{false, 0, 2, 5}, mine, mine}, defs};
-    AdjustPlayerResourceAccumulationModifier all, one;
+    const GameCore::Definition::Resource defs[]{{}, {}, {}, {.present = false}, {}};
+    GameCore::Player::Resources player{Economic{100}, {std::nullopt, mine, GameCore::Definition::Resource_Consumption{false, 0, 2, 5}, mine, mine}, defs};
+    GameEffects::Effects::AdjustPlayerResourceAccumulationModifier all, one;
     check(all.Initialize({.amount_q8 = 256}) && all.Apply(player) &&
           !player.GetExtraAccumulationModifier(0) && player.GetExtraAccumulationModifier(1) == 1 &&
           !player.GetExtraAccumulationModifier(2) && !player.GetExtraAccumulationModifier(3) &&
@@ -196,15 +196,15 @@ void extraction() {
 }
 
 void caps() {
-    const plot_yield::Resource defs[]{{}, {}, {}, {.present = false}, {}};
-    PlayerResources player{Economic{67}, {mine, ResourceConsumption{false, 0, 0, 10},
-        ResourceConsumption{true, 0, 0, 0}, mine, std::nullopt}, defs};
+    const GameCore::Definition::Resource defs[]{{}, {}, {}, {.present = false}, {}};
+    GameCore::Player::Resources player{Economic{67}, {mine, GameCore::Definition::Resource_Consumption{false, 0, 0, 10},
+        GameCore::Definition::Resource_Consumption{true, 0, 0, 0}, mine, std::nullopt}, defs};
     ResourceEffects events{};
     std::vector<std::array<Id, 3>> reports;
     events.report_change = [&](Id type) {
         reports.push_back({type, player.GetResourceStockpileCap(0), player.GetResourceStockpileCap(1)});
     };
-    AdjustPlayerResourceStockpileCap cap;
+    GameEffects::Effects::AdjustPlayerResourceStockpileCap cap;
     check(cap.Initialize({.amount_q8 = 255}) && !cap.Apply(player, events) && !cap.Remove(player, events),
           "zero amount rejects both paths");
     for (Id type : {2, 3, 4}) {
@@ -217,32 +217,32 @@ void caps() {
           cap.Apply(player, events) && cap.Remove(player, events), "all and specific modifiers");
     check(reports == std::vector<std::array<Id, 3>>{{-1, 36, 9}, {-1, 32, 5}, {1, 32, 8}, {1, 32, 4}},
           "one post-update report per effect, each signed change scales separately");
-    PlayerResources empty{Economic{100}, {}};
+    GameCore::Player::Resources empty{Economic{100}, {}};
     check(cap.Initialize({.amount_q8 = 256}) && cap.Apply(empty, events) && reports.size() == 5 &&
           reports.back()[0] == -1, "empty all-resources path still reports");
 }
 
 void imports() {
-    PlayerResources player{Economic{100}, {mine, std::nullopt}};
-    Treasury treasury{0};
+    GameCore::Player::Resources player{Economic{100}, {mine, std::nullopt}};
+    GameCore::Player::Treasury treasury{0};
     TreasuryInputs gold;
-    deals::Player owner{treasury, gold, player};
+    Deals::Player owner{treasury, gold, player};
     int starts = 0;
     owner.import_started = [&](Id type, Id amount) {
         check(type == 1 && amount == 2 && !player.HasResource(1, ResourceOwnership::Imported), "signal before import");
         ++starts;
     };
-    AdjustPlayerFreeResourceImport imported;
+    GameEffects::Effects::AdjustPlayerFreeResourceImport imported;
     check(imported.Initialize({.amount_q8 = 767, .resource_type = 1}) && imported.Apply(owner) &&
           player.GetAvailableResourceAmount(1) == 2 && imported.Remove(owner) &&
           !player.GetAvailableResourceAmount(1) && starts == 1, "import changes available luxury immediately");
-    AdjustPlayerFreeResourceImportExtraction rate;
+    GameEffects::Effects::AdjustPlayerFreeResourceImportExtraction rate;
     check(rate.Initialize({.amount_q8 = 513, .resource_type = 0}) && rate.Apply(player) &&
           player.GetResourceImportedExtracted(0) == 2 && !player.GetAvailableResourceAmount(0), "deferred extraction");
     player.DoTurnActivate({});
     check(rate.Remove(player) && !player.GetResourceImportedExtracted(0) && player.GetAvailableResourceAmount(0) == 2,
           "rate reversal preserves extracted stock");
-    AdjustPlayerFullAccessOneStrategic access;
+    GameEffects::Effects::AdjustPlayerFullAccessOneStrategic access;
     check(access.Initialize({.access = true}) && access.Apply(player) && player.IsFullAccessOneStrategic() &&
           access.Remove(player) && !player.IsFullAccessOneStrategic() &&
           access.Initialize({}) && access.Apply(player) && !player.IsFullAccessOneStrategic() &&
@@ -250,17 +250,17 @@ void imports() {
 }
 
 void amenities() {
-    const plot_yield::Resource defs[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 2}, {.class_name = "RESOURCECLASS_BONUS"}};
-    PlayerResources player{defs};
+    const GameCore::Definition::Resource defs[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 2}, {.class_name = "RESOURCECLASS_BONUS"}};
+    GameCore::Player::Resources player{defs};
     player.ChangeResourceAmount(0, ResourceOwnership::Owned, 1);
-    AdjustPlayerBanResource ban;
-    AdjustPlayerNoCapResource no_cap;
+    GameEffects::Effects::AdjustPlayerBanResource ban;
+    GameEffects::Effects::AdjustPlayerNoCapResource no_cap;
     check(ban.Initialize({.resource_type = 0}) && ban.Apply(player) && !player.CanAccessResourceForAmenities(0) &&
           no_cap.Initialize({.resource_type = 1}) && no_cap.Apply(player) && player.IsNoCapResource(1) &&
           ban.Remove(player) && player.CanAccessResourceForAmenities(0) && no_cap.Remove(player) &&
           !player.IsNoCapResource(1), "independent ban and allocation cap counters");
-    AdjustPlayerOwnedLuxuryAmenities a;
-    AdjustPlayerOwnedBonusResourceAmenities b;
+    GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities a;
+    GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities b;
     ResourceEffects events{};
     std::vector<std::array<Id, 2>> changes;
     events.allocate_luxuries = [&] {
@@ -274,8 +274,8 @@ void amenities() {
 
 void immediate_grants() {
     Fixture f;
-    PlayerResources account{Economic{100}, {std::nullopt, mine, std::nullopt, std::nullopt, std::nullopt}};
-    PlayerResources next{Economic{100}, {std::nullopt}};
+    GameCore::Player::Resources account{Economic{100}, {std::nullopt, mine, std::nullopt, std::nullopt, std::nullopt}};
+    GameCore::Player::Resources next{Economic{100}, {std::nullopt}};
     f.builder.players[0].stock = &account;
     f.builder.players[1].stock = &next;
     std::vector<Id> changes;
@@ -283,7 +283,7 @@ void immediate_grants() {
         check(kind == ResourceOwnership::Owned, "grant goes to owned stock");
         changes.insert(changes.end(), {id, delta});
     };
-    GrantFreeResourceInCity city;
+    GameEffects::Effects::GrantFreeResourceInCity city;
     check(city.Initialize({}) && city.resource == -1 && city.Apply(f.city, f.builder) &&
           city.Remove(f.city, f.builder) && changes.empty(), "missing resource ignored");
     check(city.Initialize({.amount_q8 = 511, .resource_type = 0}) && city.Apply(f.city, f.builder) &&
@@ -292,9 +292,9 @@ void immediate_grants() {
     check(city.Remove(f.city, f.builder) && next.Stock()[0].amounts[0] == -1 &&
           account.Stock()[0].amounts[0] == 1, "remove resolves current owner");
 
-    initialization::StartingUnit unit{0, 0, 65536};
-    GrantFreeResourceFromUnitPlot deposit;
-    unit.operations.location = initialization::invalid;
+    GameCore::Unit::Instance unit{0, 0, 65536};
+    GameEffects::Effects::GrantFreeResourceFromUnitPlot deposit;
+    unit.operations.location = Initialization::invalid;
     check(deposit.Initialize({.amount_q8 = -257}) && deposit.amount == -2 &&
           !deposit.Apply(unit, f.builder), "unplaced unit");
     unit.operations.location = f.p->location;
@@ -305,16 +305,16 @@ void immediate_grants() {
           changes == std::vector{0, 1}, "unit owner cannot see the resource");
     f.game.allocation = f.game.lists.alive = f.game.lists.ever_alive = {0};
     f.processor.players[0].valid = f.processor.players[0].alive = true;
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     sight.Initialize(16, 12, true, false);
-    resource_reveal::Builder reveal{f.game, sight, f.yields};
-    resource_reveal::Resources resources{reveal, f.builder, 0, f.viewer};
+    GameCore::Map::Resource::Builder reveal{f.game, sight, f.yields};
+    ResourceReveal::Resources resources{reveal, f.builder, 0, f.viewer};
     Id calls = 0;
     resources.unlocked = [&](Id owner, Id id) {
         check(owner == 0 && id == 1 && f.viewer.unlocked[id], "visibility before unlock");
         ++calls;
     };
-    GrantFreeResourceVisibility visibility;
+    GameEffects::Effects::GrantFreeResourceVisibility visibility;
     check(visibility.Initialize({}) && !visibility.Apply(resources) && !calls &&
           visibility.Initialize({.resource_type = 1}) && !visibility.Apply(resources) &&
           !visibility.Apply(resources) && calls == 1 && !visibility.Remove() &&
@@ -327,11 +327,11 @@ void immediate_grants() {
 
 void grants() {
     Fixture f;
-    PlayerResources player{Economic{100}, {mine, std::nullopt, ResourceConsumption{false, 0, 1, 3}, mine}};
-    GrantPlayerFreeResourceExtracted all;
-    GrantFreeResourceExtracted city;
+    GameCore::Player::Resources player{Economic{100}, {mine, std::nullopt, GameCore::Definition::Resource_Consumption{false, 0, 1, 3}, mine}};
+    GameEffects::Effects::GrantPlayerFreeResourceExtracted all;
+    GameEffects::Effects::GrantFreeResourceExtracted city;
     std::vector<Id> owners;
-    auto resolve = [&](Id owner) -> PlayerResources& { owners.push_back(owner); return player; };
+    auto resolve = [&](Id owner) -> GameCore::Player::Resources& { owners.push_back(owner); return player; };
     check(all.Initialize({.amount_q8 = 513}) && all.Apply(player) && player.GetFreeResourcesExtracted(0) == 2 &&
           player.GetFreeResourcesExtracted(3) == 2 && !player.GetFreeResourcesExtracted(1) &&
           !player.GetFreeResourcesExtracted(2), "player grant filters by consumption");

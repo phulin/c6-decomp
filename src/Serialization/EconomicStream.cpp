@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::message_stream {
+namespace Simulation::MessageStream {
 
 // Linux XP2 RVA 0x264bed0
 std::ostream& WriteString(std::ostream& out, const std::string& value) {
@@ -36,12 +36,12 @@ std::istream& ReadString(std::istream& in, std::string& value) {
     return in;
 }
 
-} // namespace c6::message_stream
+} // namespace Simulation::MessageStream
 
-namespace c6::monopolies {
+namespace Simulation::Monopolies {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 constexpr Int version = 2;
 
 std::ostream& write_rows(std::ostream& out, const auto& rows, auto emit) {
@@ -60,33 +60,33 @@ std::istream& read_rows(std::istream& in, auto& rows, auto decode) {
 } // namespace
 
 // Linux XP2 RVA 0x2646140
-std::ostream& Archive::WriteSummary(std::ostream& out, const ResourceMonopolySummary& row) const {
+std::ostream& Archive::WriteSummary(std::ostream& out, const GameCore::Game::Economic::ResourceMonopolySummary& row) const {
     Write(out, version);
-    initialization::WritePlayerID(out, row.player);
+    Initialization::WritePlayerID(out, row.player);
     return Write(out, row.count);
 }
 
 // Linux XP2 RVA 0x2646180
-std::istream& Archive::ReadSummary(std::istream& in, ResourceMonopolySummary& row) const {
+std::istream& Archive::ReadSummary(std::istream& in, GameCore::Game::Economic::ResourceMonopolySummary& row) const {
     Int stored;
     Read(in, stored);
-    initialization::ReadPlayerID(in, row.player);
+    Initialization::ReadPlayerID(in, row.player);
     return Read(in, row.count);
 }
 
 // Linux XP2 RVA 0x26461c0
-std::ostream& Archive::WriteIndustry(std::ostream& out, const Business& row) const {
+std::ostream& Archive::WriteIndustry(std::ostream& out, const GameCore::Game::Economic::PlayerIndustry& row) const {
     Write(out, version);
-    initialization::WritePlayerID(out, row.player);
+    Initialization::WritePlayerID(out, row.player);
     WriteResource(out, resources, row.resource);
     return Write(out, row.deactivated);
 }
 
 // Linux XP2 RVA 0x2646210
-std::istream& Archive::ReadIndustry(std::istream& in, Business& row) const {
+std::istream& Archive::ReadIndustry(std::istream& in, GameCore::Game::Economic::PlayerIndustry& row) const {
     Int stored;
     Read(in, stored);
-    initialization::ReadPlayerID(in, row.player);
+    Initialization::ReadPlayerID(in, row.player);
     row.resource = ReadResource(in, resources);
     if (stored >= 2) Read(in, row.deactivated);
     else row.deactivated = false;
@@ -94,25 +94,25 @@ std::istream& Archive::ReadIndustry(std::istream& in, Business& row) const {
 }
 
 // Linux XP2 RVA 0x2646280
-std::ostream& Archive::WriteCorporation(std::ostream& out, const PlayerCorporation& row) const {
+std::ostream& Archive::WriteCorporation(std::ostream& out, const GameCore::Game::Economic::PlayerCorporation& row) const {
     Write(out, version);
-    initialization::WritePlayerID(out, row.player);
+    Initialization::WritePlayerID(out, row.player);
     WriteResource(out, resources, row.resource);
     Write(out, row.deactivated);
     Write(out, row.location);
-    return message_stream::WriteString(out, row.name);
+    return MessageStream::WriteString(out, row.name);
 }
 
 // Linux XP2 RVA 0x26462e0
-std::istream& Archive::ReadCorporation(std::istream& in, PlayerCorporation& row) const {
+std::istream& Archive::ReadCorporation(std::istream& in, GameCore::Game::Economic::PlayerCorporation& row) const {
     Int stored;
     Read(in, stored);
-    initialization::ReadPlayerID(in, row.player);
+    Initialization::ReadPlayerID(in, row.player);
     row.resource = ReadResource(in, resources);
     if (stored >= 2) {
         Read(in, row.deactivated);
         Read(in, row.location);
-        message_stream::ReadString(in, row.name);
+        MessageStream::ReadString(in, row.name);
     } else {
         row.deactivated = false;
         row.location = PlotCoord::Default();
@@ -136,37 +136,37 @@ std::istream& Archive::ReadCounts(std::istream& in, Counts& rows) const {
 }
 
 // Linux XP2 RVA 0x264f840
-std::ostream& Archive::WriteSummaries(std::ostream& out, const std::vector<ResourceMonopolySummary>& rows) const {
+std::ostream& Archive::WriteSummaries(std::ostream& out, const std::vector<GameCore::Game::Economic::ResourceMonopolySummary>& rows) const {
     return write_rows(out, rows, [&](const auto& row) { WriteSummary(out, row); });
 }
 
 // Linux XP2 RVA 0x264f570
-std::istream& Archive::ReadSummaries(std::istream& in, std::vector<ResourceMonopolySummary>& rows) const {
+std::istream& Archive::ReadSummaries(std::istream& in, std::vector<GameCore::Game::Economic::ResourceMonopolySummary>& rows) const {
     return read_rows(in, rows, [&](auto& row) { ReadSummary(in, row); });
 }
 
 // Linux XP2 RVA 0x2650c10
-std::ostream& Archive::WriteIndustries(std::ostream& out, const std::vector<Business>& rows) const {
+std::ostream& Archive::WriteIndustries(std::ostream& out, const std::vector<GameCore::Game::Economic::PlayerIndustry>& rows) const {
     return write_rows(out, rows, [&](const auto& row) { WriteIndustry(out, row); });
 }
 
 // Linux XP2 RVA 0x2650680
-std::istream& Archive::ReadIndustries(std::istream& in, std::vector<Business>& rows) const {
+std::istream& Archive::ReadIndustries(std::istream& in, std::vector<GameCore::Game::Economic::PlayerIndustry>& rows) const {
     return read_rows(in, rows, [&](auto& row) { ReadIndustry(in, row); });
 }
 
 // Linux XP2 RVA 0x2652110
-std::ostream& Archive::WriteCorporations(std::ostream& out, const std::vector<PlayerCorporation>& rows) const {
+std::ostream& Archive::WriteCorporations(std::ostream& out, const std::vector<GameCore::Game::Economic::PlayerCorporation>& rows) const {
     return write_rows(out, rows, [&](const auto& row) { WriteCorporation(out, row); });
 }
 
 // Linux XP2 RVA 0x2651af0
-std::istream& Archive::ReadCorporations(std::istream& in, std::vector<PlayerCorporation>& rows) const {
+std::istream& Archive::ReadCorporations(std::istream& in, std::vector<GameCore::Game::Economic::PlayerCorporation>& rows) const {
     return read_rows(in, rows, [&](auto& row) { ReadCorporation(in, row); });
 }
 
 // Linux XP2 RVA 0x26463a0
-std::ostream& Archive::WriteManager(std::ostream& out, const Manager& manager) const {
+std::ostream& Archive::WriteManager(std::ostream& out, const GameCore::Game::Economic::Manager& manager) const {
     Write(out, version);
     WriteCounts(out, manager.controlled_);
     WriteSummaries(out, manager.summaries_);
@@ -175,7 +175,7 @@ std::ostream& Archive::WriteManager(std::ostream& out, const Manager& manager) c
 }
 
 // Linux XP2 RVA 0x2646400
-std::istream& Archive::ReadManager(std::istream& in, Manager& manager) const {
+std::istream& Archive::ReadManager(std::istream& in, GameCore::Game::Economic::Manager& manager) const {
     Int stored;
     Read(in, stored);
     ReadCounts(in, manager.controlled_);
@@ -184,4 +184,4 @@ std::istream& Archive::ReadManager(std::istream& in, Manager& manager) const {
     return ReadCorporations(in, manager.corporations);
 }
 
-} // namespace c6::monopolies
+} // namespace Simulation::Monopolies

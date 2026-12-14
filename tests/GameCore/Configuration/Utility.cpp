@@ -8,7 +8,6 @@
 #include <utility>
 
 namespace {
-using c6::initialization::ConfigurationUtility;
 using namespace Data;
 
 void check(bool ok, const char* message) {
@@ -25,28 +24,28 @@ struct ObservedMap : TypedVariantMap {
 
 void defaults() {
     ObservedMap values;
-    auto* slot = ConfigurationUtility::SetDefaultValue(&values, 19, -7, false);
+    auto* slot = GameCore::Configuration::Utility::SetDefaultValue(&values, 19, -7, false);
     check(slot == &values.at(19) && slot->type == 2 && slot->AsInt() == -7, "missing signed");
     slot->Set("old");
-    check(ConfigurationUtility::SetDefaultValue(&values, 19, 5, false) == slot && slot->type == 5,
+    check(GameCore::Configuration::Utility::SetDefaultValue(&values, 19, 5, false) == slot && slot->type == 5,
           "existing signed");
-    check(ConfigurationUtility::SetDefaultValue(&values, 19, 0, true) == slot &&
+    check(GameCore::Configuration::Utility::SetDefaultValue(&values, 19, 0, true) == slot &&
           slot->type == 2 && slot->bytes.empty() && !slot->AsInt(), "force signed");
 
-    auto* u = ConfigurationUtility::SetDefaultValue(&values, 7, UINT32_MAX, true);
+    auto* u = GameCore::Configuration::Utility::SetDefaultValue(&values, 7, UINT32_MAX, true);
     check(u == &values.at(7) && u->type == 3 && u->AsUnsigned() == UINT32_MAX, "missing unsigned");
     u->Set(-2);
-    check(ConfigurationUtility::SetDefaultValue(&values, 7, 10u, false) == u &&
+    check(GameCore::Configuration::Utility::SetDefaultValue(&values, 7, 10u, false) == u &&
           u->AsInt() == -2 && u->type == 2, "existing unsigned");
-    check(ConfigurationUtility::SetDefaultValue(&values, 7, 10u, true) == u &&
+    check(GameCore::Configuration::Utility::SetDefaultValue(&values, 7, 10u, true) == u &&
           u->AsUnsigned() == 10 && u->type == 3, "force unsigned");
 
-    auto* f = ConfigurationUtility::SetDefaultValue(&values, 8, -0.f, false);
+    auto* f = GameCore::Configuration::Utility::SetDefaultValue(&values, 8, -0.f, false);
     check(f == &values.at(8) && f->type == 4 && std::signbit(float(*f)), "missing float");
     f->Set("keep");
-    check(ConfigurationUtility::SetDefaultValue(&values, 8, 1.5f, false) == f &&
+    check(GameCore::Configuration::Utility::SetDefaultValue(&values, 8, 1.5f, false) == f &&
           f->bytes == std::string("keep", 5), "existing float");
-    check(ConfigurationUtility::SetDefaultValue(&values, 8, 1.5f, true) == f &&
+    check(GameCore::Configuration::Utility::SetDefaultValue(&values, 8, 1.5f, true) == f &&
           f->bytes.empty() && float(*f) == 1.5f, "force float");
     check(values.changed == std::vector<VariantKey>{19, 7, 8}, "only missing defaults signal");
     values.SetVariant(8, 1.5f);
@@ -116,7 +115,7 @@ void containers() {
           vector.begin()->m_key == 0 && vector.GetSize() == 1, "vector removal");
     auto* empty = vector.SetVariant(3, "");
     check(empty->element_size == 1 && empty->flags == 0x20000000, "empty first assignment");
-    check(!GameCore::SharedParameters::Instance{}.Write(tree) && !c6::BuildParameters{}.Write(tree) &&
+    check(!GameCore::SharedParameters::Instance{}.Write(tree) && !Simulation::BuildParameters{}.Write(tree) &&
           tree.GetSize() == 2 && tree.at(0).AsInt() == -3, "unsupported parameter writers retain map");
 }
 } // namespace

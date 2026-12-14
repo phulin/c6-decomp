@@ -27,7 +27,7 @@ public:
     ~Cities();
     GameCore::City::Instance * Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const xp2::Type<"GameCore::City::Placement::Parameters"> * pkPlacement);
 private:
-    ::c6::FAutoArchiveClassContainer<GameCore::Player::Cities> m_syncArchive{*this, "Player::Cities"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::Player::Cities> m_syncArchive{*this, "Player::Cities"};  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_pPlayer;  // 0x98
     xp2::Type<"GameCore::Player::Cities::CityList"> m_kCities;  // 0xa0
     bool m_Initialized;  // 0xe8
@@ -35,16 +35,16 @@ private:
     bool m_bCitiesFreshWaterHousingBonus;  // 0xf0
     int m_iCityUrbanDefenses;  // 0xf4
     GameCore::Message::Handle m_kOnGameStateLocked;  // 0xf8
-    ::c6::FAutoVariable<GameCore::ContinentTypes, GameCore::Player::Cities> m_eHomeContinent;  // 0x108
-    c6::FAutoVariable<std::vector<GameCore::ContinentTypes>, GameCore::Player::Cities> m_aeSettledContinents;  // 0x120
-    c6::FAutoVariable<std::vector<GameCore::BuildingTypes>, GameCore::Player::Cities> m_buildingBuildMap;  // 0x148
-    ::c6::FAutoVariable<eastl::vector<eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes>>, GameCore::Player::Cities> m_buildingBuildOverrides;  // 0x170
-    ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iExtraStartingPopulationOffHomeContinent;  // 0x1a0
-    ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iPopulationAfterConquest;  // 0x1b8
-    c6::FAutoVariable<std::vector<GameCore::BuildingTypes>, GameCore::Player::Cities> m_bannedBuildings;  // 0x1d0
-    c6::FAutoVariable<std::vector<GameCore::DistrictTypes>, GameCore::Player::Cities> m_bannedDistricts;  // 0x1f8
-    c6::FAutoVariable<std::vector<GameCore::DistrictTypes>, GameCore::Player::Cities> m_bannedDistrictBuildings;  // 0x220
-    c6::FAutoVariable<std::vector<GameCore::ProjectTypes>, GameCore::Player::Cities> m_bannedProjects;  // 0x248
+    ::FAutoVariable<GameCore::ContinentTypes, GameCore::Player::Cities> m_eHomeContinent;  // 0x108
+    FAutoVariable<std::vector<GameCore::ContinentTypes>, GameCore::Player::Cities> m_aeSettledContinents;  // 0x120
+    FAutoVariable<std::vector<GameCore::BuildingTypes>, GameCore::Player::Cities> m_buildingBuildMap;  // 0x148
+    ::FAutoVariable<eastl::vector<eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes>>, GameCore::Player::Cities> m_buildingBuildOverrides;  // 0x170
+    ::FAutoVariable<int, GameCore::Player::Cities> m_iExtraStartingPopulationOffHomeContinent;  // 0x1a0
+    ::FAutoVariable<int, GameCore::Player::Cities> m_iPopulationAfterConquest;  // 0x1b8
+    FAutoVariable<std::vector<GameCore::BuildingTypes>, GameCore::Player::Cities> m_bannedBuildings;  // 0x1d0
+    FAutoVariable<std::vector<GameCore::DistrictTypes>, GameCore::Player::Cities> m_bannedDistricts;  // 0x1f8
+    FAutoVariable<std::vector<GameCore::DistrictTypes>, GameCore::Player::Cities> m_bannedDistrictBuildings;  // 0x220
+    FAutoVariable<std::vector<GameCore::ProjectTypes>, GameCore::Player::Cities> m_bannedProjects;  // 0x248
 };
 
 } // namespace GameCore::Player

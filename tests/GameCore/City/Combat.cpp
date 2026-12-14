@@ -9,15 +9,15 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::city_combat;
+using namespace Simulation;
+using namespace Simulation::CityCombat;
 
 void check(bool value, const char* label) {
     if (!value) throw std::runtime_error(label);
 }
 
 void state() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& c = f.city.EditCombat();
     check(&c == &f.city.GetCombat() && &c.EditCity() == &f.city && &c.GetCity() == &f.city,
           "live city combat parent");
@@ -45,7 +45,7 @@ void state() {
 }
 
 void numeric_effects() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
     const auto& c = city.GetCombat();
     const auto test = [&](auto effect, auto get) {
@@ -56,21 +56,21 @@ void numeric_effects() {
         check(effect.Initialize() && !effect.amount && effect.Apply(city) && !(c.*get)(),
               "missing amount resets to zero");
     };
-    test(AdjustCityHitPoints{}, &CityCombat::GetHitPointsModifier);
-    test(AdjustCityInnerDefense{}, &CityCombat::GetInnerDefenseStrengthModifier);
-    test(AdjustCityOuterDefense{}, &CityCombat::GetOuterDefenseStrengthModifier);
-    test(AdjustCityRangedStrike{}, &CityCombat::GetRangedStrikeStrengthModifier);
-    test(AdjustCityAirDefenseBonus{}, &CityCombat::GetAntiAirDefenseBonus);
-    test(AdjustCityCombatBonus{}, &CityCombat::GetCityCombatBonus);
-    test(AdjustCityFriendlyCombatBonus{}, &CityCombat::GetCityFriendlyCombatBonus);
+    test(GameEffects::Effects::AdjustCityHitPoints{}, &GameCore::City::Combat::GetHitPointsModifier);
+    test(GameEffects::Effects::AdjustCityInnerDefense{}, &GameCore::City::Combat::GetInnerDefenseStrengthModifier);
+    test(GameEffects::Effects::AdjustCityOuterDefense{}, &GameCore::City::Combat::GetOuterDefenseStrengthModifier);
+    test(GameEffects::Effects::AdjustCityRangedStrike{}, &GameCore::City::Combat::GetRangedStrikeStrengthModifier);
+    test(GameEffects::Effects::AdjustCityAirDefenseBonus{}, &GameCore::City::Combat::GetAntiAirDefenseBonus);
+    test(GameEffects::Effects::AdjustCityCombatBonus{}, &GameCore::City::Combat::GetCityCombatBonus);
+    test(GameEffects::Effects::AdjustCityFriendlyCombatBonus{}, &GameCore::City::Combat::GetCityFriendlyCombatBonus);
 }
 
 void walls() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
-    ranged_operations::CityWalls walls{city};
-    AdjustCityPreventBypassOuterDefenses bypass;
-    AdjustCityPreventMeleeAttackOuterDefenses melee;
+    RangedOperations::CityWalls walls{city};
+    GameEffects::Effects::AdjustCityPreventBypassOuterDefenses bypass;
+    GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses melee;
     check(bypass.Initialize() && melee.Initialize(), "argument-free protection effects");
     check(bypass.Apply(city) && bypass.Apply(city) && melee.Apply(city) &&
           bypass.Remove(city) && walls.GetPreventBypassOuterDefenses() &&
@@ -82,12 +82,12 @@ void walls() {
 }
 
 void urban() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& player = f.cities.players.at(0);
     player.owner = &f.game.players.at(0);
     player.owner->id = 0;
     PlayerBuildingProduction buildings;
-    city_transfer::CityRules rules;
+    CityTransfer::CityRules rules;
     rules.buildings = &buildings;
     BuildingProduction production{};
     production.player = &buildings;
@@ -102,8 +102,8 @@ void urban() {
               "urban write before report");
         reports.push_back(value);
     };
-    AdjustCitiesUrbanDefenses effect;
-    AdjustCityHitPoints hit;
+    GameEffects::Effects::AdjustCitiesUrbanDefenses effect;
+    GameEffects::Effects::AdjustCityHitPoints hit;
     check(hit.Initialize(2 * 256) && hit.Apply(f.city) && outer() == 102, "building plus city modifier");
     check(effect.Initialize(400 * 256 + 255) && effect.defense_value == 400 &&
           effect.Apply(rules, player) && outer() == 402, "urban defenses replace building sum");
@@ -120,15 +120,15 @@ void urban() {
 }
 
 void attacks() {
-    test::ConstructionFixture f;
-    DistrictCombat first{200}, second{100};
+    Test::ConstructionFixture f;
+    GameCore::District::Combat first{200}, second{100};
     const std::uint32_t ids[] = {2, 4};
     CityDefenses defs{.urban_defenses = 30, .max_ranged_strength_trained = 10, .districts = ids,
         .find_district = [&](auto id) { return id == 2 ? &first : &second; }};
-    city_range_attack::District center{{0, 2}, f.city.GetLocation(), f.city, first, defs, 2, true};
-    city_range_attack::District other{{0, 4}, f.p->location, f.city, second, defs, 3, true};
+    CityRangeAttack::District center{{0, 2}, f.city.GetLocation(), f.city, first, defs, 2, true};
+    CityRangeAttack::District other{{0, 4}, f.p->location, f.city, second, defs, 3, true};
     const auto& c = f.city.GetCombat();
-    AdjustCityAttacksPerTurn count;
+    GameEffects::Effects::AdjustCityAttacksPerTurn count;
     check(count.Initialize(513) && count.Apply(center) && c.GetAttacksPerTurn() == 3 &&
           first.attacks_remaining == 2 && !second.attacks_remaining, "immediate change only at center");
     c.Restore(defs, f.city.buildings);
@@ -139,12 +139,12 @@ void attacks() {
     check(count.Initialize(-257) && count.Apply(center) && c.GetAttacksPerTurn() == -1 &&
           !first.attacks_remaining && count.Remove(center) && first.attacks_remaining == 2,
           "allowance is signed but remaining count clamps");
-    AdjustDistrictAttackRange range;
+    GameEffects::Effects::AdjustDistrictAttackRange range;
     check(range.Initialize(511) && !range.Apply(nullptr) && !range.Remove(nullptr) &&
           !c.GetAttackRangeModifier(), "missing district city rejects effect");
     check(range.Apply(&f.city) && center.GetAttackRange() == 3 && other.GetAttackRange() == 4,
           "one city range shared by both districts");
-    AdjustCityRangedStrike strength;
+    GameEffects::Effects::AdjustCityRangedStrike strength;
     check(strength.Initialize(-10 * 256) && strength.Apply(f.city) && !center.Strength() &&
           !center.GetAttackRange() && !other.GetAttackRange(), "strength gates modified range");
     check(strength.Remove(f.city) && range.Remove(&f.city) && center.Strength() == 10 * 256 &&
@@ -152,13 +152,13 @@ void attacks() {
 }
 
 void siege() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     Int inner = 0, outer = 0, queries = 0;
     TurnDistrict state{3, inner, outer};
-    unit_lifetime::Manager manager{f.cities};
+    GameCore::Unit::Manager manager{f.cities};
     auto& c = f.city.EditCombat();
     const auto location = f.city.GetLocation();
-    manager.districts.emplace(f.map.GetPlotIndex(location), unit_lifetime::District{f.city.key, state});
+    manager.districts.emplace(f.map.GetPlotIndex(location), UnitLifetime::District{f.city.key, state});
     std::vector<bool> reports;
     manager.report_siege = [&](WorkerCityID key, bool value) {
         check(key == f.city.key && state.besieged == value && c.HasSiegeProtection() != value,
@@ -173,7 +173,7 @@ void siege() {
     c.SetSiegeProtection(false, manager);
     c.SetSiegeProtection(false, manager);
     check(queries == 2 && reports == std::vector<bool>{true}, "equal protection still recomputes");
-    AdjustCitySiegeProtection effect;
+    GameEffects::Effects::AdjustCitySiegeProtection effect;
     check(effect.Initialize(true) && effect.Apply(f.city, manager) && !state.besieged &&
           effect.Remove(f.city, manager) && state.besieged, "remove inverts true");
     check(effect.Initialize() && effect.Apply(f.city, manager) && effect.Remove(f.city, manager) &&
@@ -182,7 +182,7 @@ void siege() {
 }
 
 void strength_queries() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& owner = f.cities.players.at(0);
     auto& other = owner.cities.try_emplace(51, WorkerCityID{0, 51}, f.grants.State(0).religion).first->second;
     auto& tile = f.cities.EditCityAttributes(*f.p);
@@ -196,7 +196,7 @@ void strength_queries() {
     Int suzerain = -1;
     bool friendly = false;
     std::string calls;
-    combat::CityCombatPlots plots{f.cities, f.p->location, target->location,
+    Combat::CityCombatPlots plots{f.cities, f.p->location, target->location,
         [&](Int city_owner) {
             check(city_owner == 0, "influence of working city owner");
             calls += 's';
@@ -207,45 +207,45 @@ void strength_queries() {
             calls += 't';
             return friendly;
         }};
-    combat::MeleeContext ctx{};
+    Combat::MeleeContext ctx{};
     ctx.cities = &plots;
-    combat::MeleeUnit local{}, visitor{.owner = 2};
-    check(combat::GetCityCombatBonus(local, ctx) == -3 * 256 &&
-          combat::GetCityFriendlyCombatBonus(local, ctx) == 7 * 256 && calls == "s",
+    Combat::MeleeUnit local{}, visitor{.owner = 2};
+    check(Combat::GetCityCombatBonus(local, ctx) == -3 * 256 &&
+          Combat::GetCityFriendlyCombatBonus(local, ctx) == 7 * 256 && calls == "s",
           "signed bonus and influence query before own-city check");
-    check(!combat::GetCityCombatBonus(visitor, ctx) && !combat::GetCityFriendlyCombatBonus(visitor, ctx) &&
+    check(!Combat::GetCityCombatBonus(visitor, ctx) && !Combat::GetCityFriendlyCombatBonus(visitor, ctx) &&
           calls == "sst", "foreign nonfriend");
     suzerain = 2;
-    check(combat::GetCityFriendlyCombatBonus(visitor, ctx) == 7 * 256 && calls == "sstst",
+    check(Combat::GetCityFriendlyCombatBonus(visitor, ctx) == 7 * 256 && calls == "sstst",
           "suzerain admitted after team check");
     friendly = true;
     suzerain = -1;
-    check(combat::GetCityFriendlyCombatBonus(visitor, ctx) == 7 * 256, "friendly team");
+    check(Combat::GetCityFriendlyCombatBonus(visitor, ctx) == 7 * 256, "friendly team");
     local.religious_strength = 1;
     calls.clear();
-    check(!combat::GetCityCombatBonus(local, ctx) && !combat::GetCityFriendlyCombatBonus(local, ctx) &&
+    check(!Combat::GetCityCombatBonus(local, ctx) && !Combat::GetCityFriendlyCombatBonus(local, ctx) &&
           calls.empty(), "positive religious strength excludes both city bonuses");
     local.religious_strength = 0;
-    check(combat::GetAttackStrengthModifier(visitor, local, ctx) == 7 * 256 &&
-          combat::GetDefenseStrengthModifier(local, visitor, ctx) == 4 * 256,
+    check(Combat::GetAttackStrengthModifier(visitor, local, ctx) == 7 * 256 &&
+          Combat::GetDefenseStrengthModifier(local, visitor, ctx) == 4 * 256,
           "both units use the defender's working city");
     local.anti_air_combat = 3;
-    check(combat::GetAntiAirDefenseBonus(local, ctx) == 12 * 256,
+    check(Combat::GetAntiAirDefenseBonus(local, ctx) == 12 * 256,
           "anti-air uses target owning city");
     visitor.anti_air_combat = 3;
-    check(!combat::GetAntiAirDefenseBonus(visitor, ctx), "foreign owning city");
-    auto& unit = f.grants.State(0).units.try_emplace(8, initialization::StartingUnit{0, 0, 8}).first->second;
-    city_range_attack::Modifiers mods;
+    check(!Combat::GetAntiAirDefenseBonus(visitor, ctx), "foreign owning city");
+    auto& unit = f.grants.State(0).units.try_emplace(8, GameCore::Unit::Instance{0, 0, 8}).first->second;
+    CityRangeAttack::Modifiers mods;
     mods.terrain.cities = &plots;
-    check(city_range_attack::Manager::GetDefenseStrengthModifier(unit, mods) == 7 * 256,
+    check(CityRangeAttack::Manager::GetDefenseStrengthModifier(unit, mods) == 7 * 256,
           "district attack includes only the friendly city bonus");
     ctx.has_defender_plot = false;
-    check(!combat::GetCityCombatBonus(local, ctx) && !combat::GetCityFriendlyCombatBonus(local, ctx),
+    check(!Combat::GetCityCombatBonus(local, ctx) && !Combat::GetCityFriendlyCombatBonus(local, ctx),
           "missing defender plot");
     ctx.has_defender_plot = true;
     tile.SetWorkingCity(UINT32_MAX);
     calls.clear();
-    check(!combat::GetCityCombatBonus(local, ctx) && !combat::GetCityFriendlyCombatBonus(local, ctx) &&
+    check(!Combat::GetCityCombatBonus(local, ctx) && !Combat::GetCityFriendlyCombatBonus(local, ctx) &&
           calls.empty(), "owning city cannot substitute for missing working city");
 }
 } // namespace

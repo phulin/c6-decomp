@@ -1,9 +1,9 @@
 #include "GameCore/Pathfinder/PathCache.hpp"
 
-namespace c6::skip_turn {
+namespace GameCore::Pathfinder {
 
 // XP2 pending 0x26b0b90
-GameCore::Pathfinder::ResultNode & PathNode::Assign(const GameCore::Pathfinder::ResultNode &) {
+GameCore::Pathfinder::ResultNode & ResultNode::Assign(const GameCore::Pathfinder::ResultNode &) {
     /* XP2 assembly
     0x26b0b90: push   r14
     0x26b0b92: push   rbx
@@ -25,7 +25,7 @@ GameCore::Pathfinder::ResultNode & PathNode::Assign(const GameCore::Pathfinder::
 }
 
 // XP2 pending 0x26b17a0
-void PathNode::Construct(GameCore::Pathfinder::ResultNode &&) {
+void ResultNode::Construct(GameCore::Pathfinder::ResultNode &&) {
     /* XP2 assembly
     0x26b17a0: push   r14
     0x26b17a2: push   rbx
@@ -46,7 +46,7 @@ void PathNode::Construct(GameCore::Pathfinder::ResultNode &&) {
 }
 
 // XP2 pending 0x2a539b0
-AutoVariableString PathNode::toString() const {
+AutoVariableString ResultNode::toString() const {
     /* XP2 assembly
     0x2a539b0: push   rbp
     0x2a539b1: push   r15
@@ -90,7 +90,7 @@ AutoVariableString PathNode::toString() const {
 }
 
 // XP2 pending 0x2c05060
-void PathNode::Construct(const GameCore::Pathfinder::ResultNode &) {
+void ResultNode::Construct(const GameCore::Pathfinder::ResultNode &) {
     /* XP2 assembly
     0x2c05060: push   r14
     0x2c05062: push   rbx
@@ -110,12 +110,8 @@ void PathNode::Construct(const GameCore::Pathfinder::ResultNode &) {
     ::xp2::unimplemented(0x2c05060);
 }
 
-} // namespace c6::skip_turn
-
-namespace c6::skip_turn {
-
 // XP2 pending 0x26b0da0
-void PathCache::Construct() {
+void ResultNodeArray::Construct() {
     /* XP2 assembly
     0x26b0da0: jmp    1e3d090 <Types::Vector<GameCore::Pathfinder::ResultNode, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
     */
@@ -123,7 +119,7 @@ void PathCache::Construct() {
 }
 
 // XP2 pending 0x29436d0
-GameCore::Pathfinder::ResultNodeArray & PathCache::Assign(GameCore::Pathfinder::ResultNodeArray &&) {
+GameCore::Pathfinder::ResultNodeArray & ResultNodeArray::Assign(GameCore::Pathfinder::ResultNodeArray &&) {
     /* XP2 assembly
     0x29436d0: push   rbx
     0x29436d1: mov    rbx,rdi
@@ -136,7 +132,7 @@ GameCore::Pathfinder::ResultNodeArray & PathCache::Assign(GameCore::Pathfinder::
 }
 
 // XP2 pending 0x2a53a30
-AutoVariableString PathCache::toString() const {
+AutoVariableString ResultNodeArray::toString() const {
     /* XP2 assembly
     0x2a53a30: push   r14
     0x2a53a32: push   rbx
@@ -162,11 +158,11 @@ AutoVariableString PathCache::toString() const {
 }
 
 // XP2 pending 0x2c04f80
-void PathCache::Construct(const GameCore::Pathfinder::ResultNodeArray &) {
+void ResultNodeArray::Construct(const GameCore::Pathfinder::ResultNodeArray &) {
     /* XP2 assembly
     0x2c04f80: jmp    1e64a60 <Types::Vector<GameCore::Pathfinder::ResultNode, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::Pathfinder::ResultNode, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
     */
     ::xp2::unimplemented(0x2c04f80);
 }
 
-} // namespace c6::skip_turn
+} // namespace GameCore::Pathfinder

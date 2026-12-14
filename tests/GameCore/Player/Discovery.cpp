@@ -9,11 +9,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = c6::initialization;
+using namespace Simulation;
+namespace init = Simulation::Initialization;
 using init::Id;
 using init::Hash;
-using visibility::State;
+using Visibility::State;
 constexpr PlotCoord site{1, 1};
 constexpr Id index = 5;
 
@@ -21,21 +21,21 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{4, 3, false, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{4, 3, false, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants units{game, techs, culture, policies, faith, *this, *this};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules tiles{map, defs};
-    visibility::Manager sight{game};
-    visibility::Discovery rules{units, tiles, 2};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields tiles{map, defs};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Visibility::Discovery rules{units, tiles, 2};
 
     Fixture() {
         defs.features = {{1}, {2, true}};
@@ -46,14 +46,14 @@ struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
         sight.discovery = &rules;
         game.InitializePlayerManager();
         for (Id id : {3, 0, 1}) {
-            config.slots[id] = init::Slot{1, 2, 3, id == 3 ? init::barbarian : init::major};
+            config.slots[id] = GameCore::Configuration::Player::Instance{1, 2, 3, id == 3 ? init::barbarian : init::major};
             game.ManagerInitializePlayer(id, 0);
             units.State(id);
         }
         sight.Initialize(4, 3, false, false);
     }
 
-    NotificationTarget add(Id owner, Hash type, Id layer) {
+    GameCore::Player::ComponentID add(Id owner, Hash type, Id layer) {
         auto& unit = *units.Create(owner, type);
         unit.operations.location = site;
         units.occupants.AddUnit({owner, unit.id}, site, layer, map);
@@ -70,15 +70,15 @@ struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
 };
 
 void memory() {
@@ -130,7 +130,7 @@ void units() {
           grid.GetUnitsByIndex(1, 1, 1).front().owner == 3 && grid.GetUnitsByIndex(site, 17).empty() &&
           grid.GetUnitsByIndex(0, 1, 0).empty() && grid.GetUnitsByIndex(site, -1).empty(),
           "layers use insertion order, independent of layer ID");
-    check(!visibility::no_source.IsValid() && !NotificationTarget{0, 1, UINT32_MAX}.IsValid() &&
+    check(!Visibility::no_source.IsValid() && !GameCore::Player::ComponentID{0, 1, UINT32_MAX}.IsValid() &&
           a.IsValid() && !f.rules.GetUnit({2, 0, a.id}) && !f.rules.GetUnit({1, 0, 5}),
           "source validation and lookup");
     auto unit = f.rules.GetUnit(a);
@@ -141,7 +141,7 @@ void units() {
         trace += 'E';
     };
     f.rules.clans_active = true;
-    f.rules.clan_sighting = [&](const TurnUnit& u, const Map::Plot& plot) {
+    f.rules.clan_sighting = [&](const TurnUnit& u, const GameCore::Map::IInstance::Plot& plot) {
         check(u.health.owner == 1 && plot.index == 7, "clan location uses origin");
         trace += 'C';
     };
@@ -168,8 +168,8 @@ void contents() {
     f.units.occupants.AddUnit({1, 77}, site, 8, f.map);
     f.add(3, 0x4000, 1);
     std::string trace;
-    rules.view_plot = [&](Id, const Map::Plot*, Id, bool, State, NotificationTarget) { trace += 'P'; };
-    rules.view_unit = [&](Id, const TurnUnit* unit, const Map::Plot*, Id origin, bool, NotificationTarget) {
+    rules.view_plot = [&](Id, const GameCore::Map::IInstance::Plot*, Id, bool, State, GameCore::Player::ComponentID) { trace += 'P'; };
+    rules.view_unit = [&](Id, const TurnUnit* unit, const GameCore::Map::IInstance::Plot*, Id origin, bool, GameCore::Player::ComponentID) {
         check(origin == 7, "unit revealed by origin");
         trace += char('0' + unit->type);
     };
@@ -220,10 +220,10 @@ void first_contact() {
         f.config.game_mode = 0xe9685ee7;
         f.config.slots[0].SetAsHuman();
         f.processor.players[0].human = true;
-        diplomacy::Manager sessions;
-        diplomacy::DiplomaticRelations relations{4};
-        diplomacy::PlayerDiplomacy people[4];
-        contact::Manager contacts{f.game, relations, sessions, 6, &f.sight};
+        GameCore::Diplomacy::Manager sessions;
+        GameCore::Game::DiplomaticRelations relations{4};
+        GameCore::Player::Diplomacy people[4];
+        Contact::Manager contacts{f.game, relations, sessions, 6, &f.sight};
         for (Id id : f.game.allocation) {
             auto& person = people[id];
             person.player = id;
@@ -234,7 +234,7 @@ void first_contact() {
         }
         sessions.ever_alive = f.game.lists.ever_alive;
         sessions.local_player = 0;
-        contacts.owner = [&](const Map::Plot& plot) { return f.tiles.plots.at(plot.index).owner; };
+        contacts.owner = [&](const GameCore::Map::IInstance::Plot& plot) { return f.tiles.plots.at(plot.index).owner; };
         f.rules.contacts = &contacts;
         int encounters = 0, meetings = 0;
         contacts.players_met = [&](Id first, Id second) {
@@ -251,7 +251,7 @@ void first_contact() {
         const Id viewer = territory ? 1 : 0;
         f.sight.ChangeVisibilityCount(viewer, index, 0);
         check(meetings == int(territory) && !encounters, "revealed territory but hidden units");
-        unit_sight::Manager vision{f.units, f.tiles, f.sight};
+        GameCore::Unit::Sight::Manager vision{f.units, f.tiles, f.sight};
         if (scenario == scout_moves) {
             f.units.unit_sight = &vision;
             f.units.types[0].sight = 1;
@@ -288,14 +288,14 @@ void wonder_relic() {
     f.game.players[0].capital = PlotCoord{2, 0};
     f.tiles.plots[index].feature = 1;
     f.tiles.plots[6].feature = 1;
-    relics::Rules rules{4, {0}, {{4}, {4}}, {{8, 4}}};
+    Relics::Rules rules{4, {0}, {{4}, {4}}, {{8, 4}}};
     rules.buildings.resize(1);
-    relics::Culture culture{f.gameplay, rules, 5};
+    Relics::Culture culture{f.gameplay, rules, 5};
     City city{1, 0};
-    identity::CulturalIdentity capital{city, 0, *f.game.players[0].capital};
-    CityBuildings buildings{{{2}}};
-    relics::Buildings sites[]{{capital, buildings, {{0, {{8}}}}}};
-    relics::Player recipient{faith, f.map, culture, sites};
+    GameCore::City::CulturalIdentity capital{city, 0, *f.game.players[0].capital};
+    GameCore::City::Buildings buildings{{{2}}};
+    Relics::Buildings sites[]{{capital, buildings, {{0, {{8}}}}}};
+    Relics::Player recipient{faith, f.map, culture, sites};
     f.rules.relic_players[0] = &recipient;
     f.gameplay.Initialize(3);
     f.sight.ChangeVisibilityCount(0, index, 0);
@@ -315,7 +315,7 @@ void incite_targets() {
           "signed descending weights and stable ties");
     StableSortItems(weights);
     check(weights == InciteTargets{{3, 2}, {0, 2}, {2, 1}}, "stable order");
-    BarbarianTribe tribe;
+    GameCore::Barbarian::Instance tribe;
     tribe.incite_targets = weights;
     tribe.AddInciteTarget(2);
     tribe.AddInciteTarget(2);
@@ -325,8 +325,8 @@ void incite_targets() {
     check(copied == InciteTargets{{2, 3}, {3, 3}, {0, 2}, {1, 1}}, "ties keep latest ranking");
     copied.clear();
     check(tribe.incite_targets.size() == 4, "target snapshot");
-    diplomacy::DiplomaticRelations relations{5};
-    diplomacy::PlayerDiplomacy people[4];
+    GameCore::Game::DiplomaticRelations relations{5};
+    GameCore::Player::Diplomacy people[4];
     for (int id = 0; id < 4; ++id) {
         people[id].player = id;
         relations.players[id] = &people[id];
@@ -344,7 +344,7 @@ void clan_movement() {
     Fixture f;
     const std::vector<NpcUnitDefinition> definitions;
     NpcPlayer barbarian{3, f.tiles, definitions};
-    BarbarianManager manager;
+    GameCore::Barbarian::Manager manager;
     manager.player = &barbarian;
     manager.improvement = 0;
     manager.tribes.resize(3);
@@ -364,22 +364,22 @@ void clan_movement() {
           manager.EditTribeByCampLocation(camp->location) == &tribe &&
           !manager.EditTribeByCampLocation(init::invalid) && !reader.GetTribeByCampLocation(init::invalid) &&
           !manager.GetTribeByCampLocation(site), "first matching camp, regardless of alive flag");
-    capabilities::Manager caps;
+    GameCore::Game::Capabilities::Manager caps;
     f.game.capability_manager = &caps;
     f.rules.barbarians = &manager;
     f.rules.clans_active = true;
     auto foreign = f.rules.GetUnit(f.add(1, 0x4000, 3));
     const auto local = f.add(3, 0x3000, 2);
     auto own = f.rules.GetUnit(local);
-    check(!Clans::IsActive(caps), "empty capabilities override");
+    check(!GameCore::Barbarian::ClansManager::IsActive(caps), "empty capabilities override");
     f.rules.UnitMoved(*foreign, init::invalid);
     check(tribe.incite_targets.empty(), "clan mode inactive");
-    caps.Initialize(capabilities::Rules{{0x6e293fcc}});
-    check(Clans::IsActive(caps), "clan capability");
-    Clans::OnForeignUnitMovedNearCamp(manager, true, nullptr, camp);
-    Clans::OnForeignUnitMovedNearCamp(manager, true, &*foreign, nullptr);
-    Clans::OnForeignUnitMovedNearCamp(manager, false, &*foreign, camp);
-    Clans::OnForeignUnitMovedNearCamp(manager, true, &*own, camp);
+    caps.Initialize(Capabilities::Rules{{0x6e293fcc}});
+    check(GameCore::Barbarian::ClansManager::IsActive(caps), "clan capability");
+    GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(manager, true, nullptr, camp);
+    GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(manager, true, &*foreign, nullptr);
+    GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(manager, false, &*foreign, camp);
+    GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(manager, true, &*own, camp);
     f.rules.VisitCamp(*foreign, f.map.GetPlot(index));
     foreign->location = init::invalid;
     f.rules.UnitMoved(*foreign, site);
@@ -389,17 +389,17 @@ void clan_movement() {
     check(!f.game.players[3].HasEncountered(1) && tribe.incite_targets == InciteTargets{{1, 1}},
           "movement near camp counts without sight");
     f.rules.VisitCamp(*foreign, camp);
-    Clans::OnForeignUnitMovedNearCamp(manager, true, &*foreign, camp);
+    GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(manager, true, &*foreign, camp);
     auto& local_unit = f.units.State(3).units.at(local.id);
     check(local_unit.GetBarbarianTribeIndex() == -1, "unaffiliated unit");
-    Clans::OnViewForeignUnit(manager, true, &*foreign, f.map.GetPlot(index), f.units);
+    GameCore::Barbarian::ClansManager::OnViewForeignUnit(manager, true, &*foreign, f.map.GetPlot(index), f.units);
     local_unit.barbarian_tribe = 1;
     auto second = f.add(3, 0x5000, 8);
     f.units.State(3).units.at(second.id).barbarian_tribe = 1;
-    Clans::OnViewForeignUnit(manager, true, &*own, f.map.GetPlot(index), f.units);
-    Clans::OnViewForeignUnit(manager, false, &*foreign, f.map.GetPlot(index), f.units);
+    GameCore::Barbarian::ClansManager::OnViewForeignUnit(manager, true, &*own, f.map.GetPlot(index), f.units);
+    GameCore::Barbarian::ClansManager::OnViewForeignUnit(manager, false, &*foreign, f.map.GetPlot(index), f.units);
     check(tribe.incite_targets == InciteTargets{{1, 3}}, "no credit from unaffiliated or own sightings");
-    Clans::OnViewForeignUnit(manager, true, &*foreign, f.map.GetPlot(index), f.units);
+    GameCore::Barbarian::ClansManager::OnViewForeignUnit(manager, true, &*foreign, f.map.GetPlot(index), f.units);
     f.rules.ViewUnit(3, *foreign, index, false);
     check(tribe.incite_targets == InciteTargets{{1, 7}} && manager.tribes[2].incite_targets.empty() &&
           !f.gameplay.calls && !f.map_random.calls, "each clan unit at origin counts, including repeats");
@@ -407,17 +407,17 @@ void clan_movement() {
 
 void team_sight() {
     Fixture f;
-    diplomacy::Manager sessions;
-    diplomacy::DiplomaticRelations relations{4};
-    diplomacy::PlayerDiplomacy people[2];
-    contact::Manager contacts{f.game, relations, sessions, 6, &f.sight};
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{4};
+    GameCore::Player::Diplomacy people[2];
+    Contact::Manager contacts{f.game, relations, sessions, 6, &f.sight};
     for (int i = 0; i < 2; ++i) {
         people[i].player = i;
         relations.players[i] = &people[i];
         people[i].AddDynamicVisibility(i + 1, 4, 7);
         f.config.slots[i].team = 9;
     }
-    contacts.owner = [](const Map::Plot&) { return -1; };
+    contacts.owner = [](const GameCore::Map::IInstance::Plot&) { return -1; };
     contacts.sources = {{.index=4, .tech=true}};
     f.rules.contacts = &contacts;
     relations.allies_share_visibility = true;
@@ -447,12 +447,12 @@ void placement_and_resources() {
     Fixture f;
     f.defs.resources = {{123, 0xa9f06a65, "luxury"}};
     f.tiles.plots[index].resource = 0;
-    plot_yield::Player viewers[2];
+    PlotYield::Player viewers[2];
     for (Id id : {0, 1}) {
         viewers[id].unlocked = {true};
         f.tiles.players.slots[id] = {id, &viewers[id]};
     }
-    resource_reveal::Builder resources{f.game, f.sight, f.tiles};
+    GameCore::Map::Resource::Builder resources{f.game, f.sight, f.tiles};
     f.sight.resources = &resources;
     std::vector<Id> reveals;
     resources.resource_revealed = [&](Id player, Id resource) {

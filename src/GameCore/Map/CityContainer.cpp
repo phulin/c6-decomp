@@ -3,7 +3,7 @@
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a415f0
-CityContainer::CityContainer(const c6::plot_yield::Rules* parent)
+CityContainer::CityContainer(const GameCore::Map::Improvement::Yields* parent)
     : m_uiWidth(0), m_uiHeight(0), m_pkParent(parent) {}
 
 // Linux XP2 RVA 0x2a41600
@@ -21,17 +21,17 @@ void CityContainer::Initialize(unsigned int width, unsigned int height) {
 void CityContainer::Uninitialize() {}
 
 // Linux XP2 RVA 0x2a41800
-void CityContainer::AddCity(const GameCore::Player::ComponentID&, const c6::PlotCoord&) {}
+void CityContainer::AddCity(const GameCore::Player::ComponentID&, const Simulation::PlotCoord&) {}
 
 // Linux XP2 RVA 0x2a41810
-void CityContainer::RemoveCity(const GameCore::Player::ComponentID&, const c6::PlotCoord&) {}
+void CityContainer::RemoveCity(const GameCore::Player::ComponentID&, const Simulation::PlotCoord&) {}
 
 // Linux XP2 RVA 0x2a41820
 void CityContainer::Clear() {}
 
 // Linux XP2 RVA 0x2c8a870
 GameCore::Player::ComponentID CityContainer::GetCity(int x, int y) const {
-    return GetCity(c6::PlotCoord{x, y});
+    return GetCity(Simulation::PlotCoord{x, y});
 }
 
 } // namespace GameCore::Map

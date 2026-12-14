@@ -5,35 +5,38 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
-namespace c6 { struct NotificationTarget; struct WorkerCityID; }
-namespace c6::found_city { struct Record; }
-namespace c6::initialization { struct StartingUnit; struct Player; }
-namespace c6::diplomacy { struct DiplomaticRelations; enum class RelationSignal; }
-namespace c6::requirements { struct CitySignals; }
-namespace c6::great_people { struct GreatActivation; }
-namespace c6::modifiers::collections { struct AllianceReference; struct Roster; }
-namespace c6::modifiers::events { struct Objects; }
+namespace GameCore::Player { struct ComponentID; }
+namespace Simulation { struct WorkerCityID; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Unit { struct Instance; }
+namespace GameCore::Player { struct Instance; }
+namespace GameCore::Game { struct DiplomaticRelations; }
+namespace Simulation::Diplomacy { enum class RelationSignal; }
+namespace Simulation::Requirements { struct CitySignals; }
+namespace Simulation::GreatPeople { struct GreatActivation; }
+namespace Simulation::Modifiers::Collections { struct AllianceReference; struct Roster; }
+namespace Simulation::Modifiers::Events { struct Objects; }
 
-namespace c6::modifiers {
+namespace GameEffects {
 
 class ObjectPool {
 public:
-    using Weak = std::weak_ptr<ModifierObject>;
-    using Entries = std::vector<std::pair<Id, Weak>>;
+    using Weak = std::weak_ptr<GameEffects::Objects::ModifierObject>;
+    using Entries = std::vector<std::pair<Simulation::Modifiers::Id, Weak>>;
 
     ObjectPool();
-    Id GetNextInstanceId() const;
-    void SetNextInstanceId(Id);
+    Simulation::Modifiers::Id GetNextInstanceId() const;
+    void SetNextInstanceId(Simulation::Modifiers::Id);
     void Trim();
     void ClearObjects();
-    Object Share(Object);
-    void Append(Object);
-    Object FindObject(Id) const;
+    Simulation::Modifiers::Object Share(Simulation::Modifiers::Object);
+    void Append(Simulation::Modifiers::Object);
+    Simulation::Modifiers::Object FindObject(Simulation::Modifiers::Id) const;
     const Entries& GetObjects() const;
 private:
     struct Index {
-        Id next;
-        std::map<ObjectTypeId, std::vector<Weak>> types{};
+        Simulation::Modifiers::Id next;
+        std::map<Simulation::Modifiers::ObjectTypeId, std::vector<Weak>> types{};
         Entries entries{};
     };
     Index live_, temporary_;
@@ -43,17 +46,21 @@ public:
     void Destruct();
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 struct AllianceEffects {
-    ModifierSystem& system;
-    diplomacy::DiplomaticRelations& relations;
-    events::Objects& objects;
+    GameEffects::ModifierSystem& system;
+    GameCore::Game::DiplomaticRelations& relations;
+    Events::Objects& objects;
     struct Row { Id type, minimum_level; std::string modifier; };
     std::vector<Row> rows{};
 };
 
 struct EventRules {
-    events::Objects& objects;
-    ModifierSystem& system;
+    Events::Objects& objects;
+    GameEffects::ModifierSystem& system;
     using Names = std::vector<std::string>;
     Names game{};
     using Hash = std::uint32_t;
@@ -74,30 +81,30 @@ struct EventRules {
 
 class GameEventHandler {
 public:
-    using Unit = initialization::StartingUnit;
-    using Movement = requirements::Signal<const Unit&, PlotCoord, PlotCoord>;
+    using Unit = GameCore::Unit::Instance;
+    using Movement = Requirements::Signal<const Unit&, PlotCoord, PlotCoord>;
     GameEventHandler() = default;
     GameEventHandler(const GameEventHandler&) = delete;
     ~GameEventHandler();
     void Listen(Unsubscribe);
     void BindMovement(Movement&);
-    void OnRelationSignal(AllianceEffects&, diplomacy::RelationSignal, Id first, Id second, Id value);
-    void OnAllianceStarted_AttachGameEffects(AllianceEffects&, const collections::AllianceReference&);
-    void OnAllianceEnded_DetachGameEffects(AllianceEffects&, const collections::AllianceReference&);
+    void OnRelationSignal(AllianceEffects&, Diplomacy::RelationSignal, Id first, Id second, Id value);
+    void OnAllianceStarted_AttachGameEffects(AllianceEffects&, const Collections::AllianceReference&);
+    void OnAllianceEnded_DetachGameEffects(AllianceEffects&, const Collections::AllianceReference&);
     void OnAllianceLeveled_ReapplyGameEffects(AllianceEffects&, Id first, Id second, Id new_level);
-    void BindPlayerInitialization(EventRules&, collections::Roster&);
-    void OnPlayerInitialized_AttachGameEffects(EventRules&, const initialization::Player*);
-    void OnPlayerAgendaAdded_AttachGameEffects(EventRules&, const initialization::Player*, Id agenda, Id visibility);
+    void BindPlayerInitialization(EventRules&, Collections::Roster&);
+    void OnPlayerInitialized_AttachGameEffects(EventRules&, const GameCore::Player::Instance*);
+    void OnPlayerAgendaAdded_AttachGameEffects(EventRules&, const GameCore::Player::Instance*, Id agenda, Id visibility);
     void OnPrideMomentComplimented_AttachGameEffects(EventRules&, Id moment, Id type, Id player, Id recipient);
-    void OnGreatWorkAdded_AttachGameEffects(EventRules&, const found_city::Record*, Id work);
-    void OnGreatWorkRemoved_DetachGameEffects(EventRules&, const found_city::Record*, Id work);
+    void OnGreatWorkAdded_AttachGameEffects(EventRules&, const GameCore::City::Instance*, Id work);
+    void OnGreatWorkRemoved_DetachGameEffects(EventRules&, const GameCore::City::Instance*, Id work);
     void OnGameStarted_AttachGameEffects(EventRules&);
-    void BindAnnexation(EventRules&, requirements::CitySignals&);
-    void OnPlotAnnexed_ReapplyGameEffects(EventRules&, const Map::Plot&, WorkerCityID old_city);
-    void BindActivation(EventRules&, const great_people::GreatActivation&);
-    void OnGreatPersonActivated_AttachGameEffects(EventRules&, const great_people::GreatActivation&,
+    void BindAnnexation(EventRules&, Requirements::CitySignals&);
+    void OnPlotAnnexed_ReapplyGameEffects(EventRules&, const GameCore::Map::IInstance::Plot&, WorkerCityID old_city);
+    void BindActivation(EventRules&, const GreatPeople::GreatActivation&);
+    void OnGreatPersonActivated_AttachGameEffects(EventRules&, const GreatPeople::GreatActivation&,
                                                  const Unit*, Id person);
-    Unsubscribe WhenUnitMoves(NotificationTarget, Movement::Callback);
+    Unsubscribe WhenUnitMoves(GameCore::Player::ComponentID, Movement::Callback);
     Unsubscribe WhenPlayerUnitMoves(Id owner, Movement::Callback);
 
 private:
@@ -107,4 +114,4 @@ private:
     Unsubscribe unit_moved_, player_moved_;
 };
 
-} // namespace c6::modifiers
+} // namespace Simulation::Modifiers

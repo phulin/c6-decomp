@@ -6,7 +6,6 @@
 #include <limits>
 #include <type_traits>
 
-namespace c6 {
 template<unsigned Bits>
 struct FixedPointT {
     static_assert(Bits > 0 && Bits < 32);
@@ -53,4 +52,3 @@ struct FixedPointT {
         return static_cast<Raw>(result);
     }
 };
-} // namespace c6

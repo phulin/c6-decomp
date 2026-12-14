@@ -2074,7 +2074,7 @@ void Espionage::OnSpyMissionCompleted(GameCore::AI::EspionageAct spyMission, Gam
 }
 
 // XP2 pending 0x20b9ef0
-::c6::FAutoArchive & Espionage::GetAutoArchive() {
+::FAutoArchive & Espionage::GetAutoArchive() {
     /* XP2 assembly
     0x20b9ef0: mov    rax,rdi
     0x20b9ef3: ret

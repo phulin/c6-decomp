@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Unit_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,13 +7,13 @@ namespace GameCore::Definition {
 void Unit_XP2::SetResourceMaintenanceType(const char* resourceMaintenanceType) {
     if (resourceMaintenanceType) m_ResourceMaintenanceType = resourceMaintenanceType;
     else m_ResourceMaintenanceType.reset();
-    m_ResourceMaintenanceTypeHash = resourceMaintenanceType ? c6::initialization::MakeHash(resourceMaintenanceType) : 0;
+    m_ResourceMaintenanceTypeHash = resourceMaintenanceType ? GameCore::Utilities::MakeHash(resourceMaintenanceType) : 0;
 }
 
 // Linux XP2 RVA 0x221e9e0
 void Unit_XP2::SetUnitType(const char* unitType) {
     m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
+    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
 }
 
 // Linux XP2 RVA 0x2277420

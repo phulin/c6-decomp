@@ -3,12 +3,20 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Definition/Leader.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23917c0
 void SpecificLeaderEliminated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-namespace scenario_events = c6::modifiers::events;
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
+namespace scenario_events = Simulation::Modifiers::Events;
+
+}
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23918e0
 // Linux XP2 RVA 0x2391940
@@ -17,7 +25,7 @@ SpecificLeaderEliminated::~SpecificLeaderEliminated() {
 }
 
 // Linux XP2 RVA 0x23917d0
-bool SpecificLeaderEliminated::OnInitialize(const c6::requirements::Parameters& parameters) {
+bool SpecificLeaderEliminated::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     if (!data_) return false;
     const auto args = data_->Arguments(parameters);
     m_eSpecificLeader = args.GetDefinitionIndex("LeaderType", data_->leaders, UINT32_MAX);
@@ -30,18 +38,18 @@ bool SpecificLeaderEliminated::OnInitialize(const c6::requirements::Parameters& 
 }
 
 // Linux XP2 RVA 0x2391960
-c6::requirements::State SpecificLeaderEliminated::Test() {
-    auto* view = data_->Query<scenario_events::GameInterface>(GetContext());
+GameEffects::RequirementState SpecificLeaderEliminated::Test() {
+    auto* view = data_->Query<Simulation::Modifiers::Events::GameInterface>(GetContext());
     const auto* game = view ? view->GetGame() : nullptr;
-    if (!game || !game->IsInitialized()) return NotMet;
+    if (!game || !game->IsInitialized()) return GameEffects::RequirementState::NotMet;
     const auto& manager = game->GetPlayerManager();
     for (const auto id : manager.GetWasEverAlive()) {
         if (!manager.GetPlayer(id)) continue;
         const auto* row = data_->leaders.Find(manager.GetConfiguration(id).GetLeaderTypeID());
         if (row && row->GetCollectionIndex() == std::uint32_t(m_eSpecificLeader) &&
-            !manager.turn_state(id).IsAlive()) return AlwaysMet;
+            !manager.turn_state(id).IsAlive()) return GameEffects::RequirementState::AlwaysMet;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2391a50
@@ -49,4 +57,4 @@ void SpecificLeaderEliminated::OnPlayerTurnStart(int) {
     Invalidate();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

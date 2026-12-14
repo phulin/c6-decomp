@@ -14,7 +14,7 @@ public:
     Constants1& operator=(const Constants1&) = default;
 
     unsigned int m_id;  // 0x0
-    c6::PlotCoord m_kLocation;  // 0x4
+    Simulation::PlotCoord m_kLocation;  // 0x4
     GameCore::DistrictTypes m_eDistrictType;  // 0xc
     bool m_bIsCityCenter;  // 0x10
 };

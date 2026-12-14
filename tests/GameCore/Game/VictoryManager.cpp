@@ -13,7 +13,7 @@
 #include <utility>
 
 namespace {
-using namespace c6::victory;
+using namespace Simulation::Victory;
 using Log = std::vector<std::string>;
 
 void Check(bool condition, const char* message) {
@@ -144,7 +144,7 @@ std::shared_ptr<Set> AsSet(std::shared_ptr<RequirementSet> set) {
 
 void CheckSetup() {
     Host h;
-    VictoryManager m(h);
+    GameCore::Game::VictoryManager m(h);
     Check(!m.IsInitialized() && m.GetWinningTeam() == none &&
           m.GetWinningVictoryType() == none, "new manager");
     Check(m.Initialize() && m.IsInitialized() && m.Initialize(), "idempotent setup");
@@ -190,7 +190,7 @@ void CheckDestruction() {
     Host h;
     std::weak_ptr<RequirementSet> victory, defeat;
     {
-        VictoryManager manager(h);
+        GameCore::Game::VictoryManager manager(h);
         manager.Initialize();
         manager.InitializeGlobalDefeats();
         h.add(h.a);
@@ -204,7 +204,7 @@ void CheckDestruction() {
           "implicit destruction unwinds vectors in reverse before player handle");
     h.log.clear();
     {
-        VictoryManager manager(h);
+        GameCore::Game::VictoryManager manager(h);
         manager.Initialize();
         manager.Uninitialize();
     }
@@ -212,20 +212,20 @@ void CheckDestruction() {
 }
 
 void CheckVictoryEnabled() {
-    namespace req = c6::requirements;
+    namespace req = Simulation::Requirements;
     Host h;
-    VictoryManager manager(h);
+    GameCore::Game::VictoryManager manager(h);
     manager.Initialize();
-    GameVictoryEnabled no_game(nullptr, 42), missing(&manager, 0), disabled(&manager, 2),
+    GameEffects::Requirements::GameVictoryEnabled no_game(nullptr, 42), missing(&manager, 0), disabled(&manager, 2),
                        enabled(&manager, 0xf0000000u), inverse(&manager, 42);
-    const req::Parameters parameters{std::make_shared<req::Definition>()};
-    Check(no_game.OnInitialize(parameters) && no_game.Test() == req::NeverMet &&
-          missing.Initialize(parameters) && missing.GetState() == req::NeverMet &&
-          disabled.Initialize(parameters) && disabled.GetState() == req::NeverMet,
+    const req::Parameters parameters{std::make_shared<GameEffects::SimpleRequirementDefinition>()};
+    Check(no_game.OnInitialize(parameters) && no_game.Test() == GameEffects::RequirementState::NeverMet &&
+          missing.Initialize(parameters) && missing.GetState() == GameEffects::RequirementState::NeverMet &&
+          disabled.Initialize(parameters) && disabled.GetState() == GameEffects::RequirementState::NeverMet,
           "missing game, zero hash and disabled victory");
-    Check(enabled.Initialize(parameters) && enabled.GetState() == req::AlwaysMet &&
-          inverse.Initialize({std::make_shared<req::Definition>(1, true)}) &&
-          inverse.GetState() == req::NeverMet, "enabled high hash and inverse requirement");
+    Check(enabled.Initialize(parameters) && enabled.GetState() == GameEffects::RequirementState::AlwaysMet &&
+          inverse.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(1, true)}) &&
+          inverse.GetState() == GameEffects::RequirementState::NeverMet, "enabled high hash and inverse requirement");
     manager.Uninitialize();
     enabled.Invalidate();
     Check(enabled.IsMet(), "enablement fixed at initialization");
@@ -233,7 +233,7 @@ void CheckVictoryEnabled() {
 
 void CheckVictory() {
     Host h;
-    VictoryManager m(h);
+    GameCore::Game::VictoryManager m(h);
     m.Initialize();
     h.add(h.a);
     h.missing = "t3/0";
@@ -293,7 +293,7 @@ void CheckVictory() {
 void CheckNotices() {
     using Kind = DefeatNotice::Kind;
     Host h;
-    VictoryManager manager(h);
+    GameCore::Game::VictoryManager manager(h);
     manager.Initialize();
     h.add(h.a);
     h.log.clear();
@@ -316,11 +316,11 @@ void CheckNotices() {
 
     h.c.human = false;
     h.war = false;
-    cities[1].location = c6::PlotCoord::Default();
+    cities[1].location = Simulation::PlotCoord::Default();
     notices.clear();
     h.log.clear();
     manager.HandlePlayerDefeat(0, 0);
-    Check(notices == std::vector<DefeatNotice>{{1, Kind::Known, c6::PlotCoord::Default(), 0, true}} &&
+    Check(notices == std::vector<DefeatNotice>{{1, Kind::Known, Simulation::PlotCoord::Default(), 0, true}} &&
           h.log == Log{"notice", "lost 0/0", "D 0/0"}, "no units skips other cities, peace skips session");
     h.roster.units = units;
     manager.HandlePlayerDefeat(0, 0);
@@ -347,7 +347,7 @@ void CheckNotices() {
 
 void CheckDefeat() {
     Host h;
-    VictoryManager m(h);
+    GameCore::Game::VictoryManager m(h);
     m.Initialize();
     h.add(h.a);
     h.add(h.b);
@@ -374,15 +374,15 @@ void CheckDefeat() {
               !m.GetVictoryRequirements(1, 3) && m.GetVictoryRequirements(0, 3),
               "defeat signal sees final bindings");
     };
-    namespace msg = c6::messages;
+    namespace msg = Simulation::Messages;
     msg::Manager delivery;
     delivery.Initialize();
     delivery.BindRetirement(m);
-    auto retirement = msg::PlayerRetire::CreateMessage();
+    auto retirement = GameCore::Messages::PlayerRetire::CreateMessage();
     Check(retirement->GetInstanceName() == "PlayerRetire" && !retirement->GetUnreadiesTurn() &&
           retirement->player == -1, "retirement defaults");
     retirement->Execute(m);
-    msg::PlayerRetire{64}.Execute(m);
+    GameCore::Messages::PlayerRetire{64}.Execute(m);
     Check(h.log.empty(), "invalid retirement does not notify");
     retirement->Init(1);
     const auto bytes = msg::Encode(*retirement);
@@ -400,7 +400,7 @@ void CheckRoster() {
     DefeatCity cities[]{{0, true}, {0}};
     DefeatUnit units[]{{0, 0, 0}, {0, 1, 100}, {0, 1, 0, true}};
     DefeatRoster roster{100, 0, 0, cities, units};
-    PlayerDefaultDefeat rule;
+    GameEffects::Requirements::PlayerDefaultDefeat rule;
     Check(!rule.OnInitialize(none, names) && rule.Test(nullptr) == 3, "reject missing owner first");
     Check(rule.OnInitialize(0, names) && rule.Test(nullptr) == 1, "missing subject after setup");
     Check(rule.Test(&roster) == 1, "no unit peak yet");
@@ -473,9 +473,9 @@ void CheckRequirementConstruction() {
     Log log;
     RosterHost events(log);
     {
-        PlayerDefaultDefeat leaf;
+        GameEffects::Requirements::PlayerDefaultDefeat leaf;
         Check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && !leaf.GetDefinition() &&
-              leaf.Test() == c6::requirements::NeverMet && !leaf.Bind(events),
+              leaf.Test() == GameEffects::RequirementState::NeverMet && !leaf.Bind(events),
               "default defeat starts without a subject or subscriptions");
     }
     Check(log.empty(), "unused leaf has no cleanup effects");
@@ -497,27 +497,27 @@ void CheckRequirementConstruction() {
         target.unsubscribe();
         Check(!set->callback, "moved handle disconnects original subscription");
     };
-    exercise.operator()<VictoryManager::DefeatRequirement>();
-    exercise.operator()<VictoryManager::VictoryRequirement>();
+    exercise.operator()<GameCore::Game::VictoryManager::DefeatRequirement>();
+    exercise.operator()<GameCore::Game::VictoryManager::VictoryRequirement>();
     Check(log == Log{"drop moved", "drop moved"}, "one removal per handle");
 }
 
 void CheckDefaultDefeat() {
     Host h;
     RosterHost events(h.log);
-    PlayerDefaultDefeat rule;
+    GameEffects::Requirements::PlayerDefaultDefeat rule;
     Check(!rule.Bind(events) && h.log.empty(), "no subscriptions for absent owner");
     rule.OnInitialize(0, names);
-    auto subject = std::make_shared<c6::requirements::ModifierObject>(39);
+    auto subject = std::make_shared<Simulation::Requirements::ModifierObject>(39);
     h.default_defeat = rule.Bind(events, subject);
     {
-        auto bound = std::dynamic_pointer_cast<c6::requirements::TestAll>(h.default_defeat);
+        auto bound = std::dynamic_pointer_cast<GameEffects::RequirementSets::TestAll>(h.default_defeat);
         Check(bound && bound->GetContext() == subject && bound->GetSubject() == subject &&
               bound->GetRequirements().size() == 1 &&
               bound->GetRequirements().front()->GetSubject() == subject, "stock set and leaf");
     }
     Check(h.log == Log{"+city", "+unit", "test"}, "subscribe city then unit before evaluation");
-    VictoryManager manager(h);
+    GameCore::Game::VictoryManager manager(h);
     manager.Initialize();
     h.add(h.a);
     auto set = manager.GetDefeatRequirements(0, 0);
@@ -588,41 +588,41 @@ void CheckDefaultDefeat() {
 }
 
 void CheckTeamRequirements() {
-    namespace req = c6::requirements;
-    struct Condition final : req::SimpleRequirement {
-        req::State state = req::NotMet;
-        req::State Test() override { return state; }
+    namespace req = Simulation::Requirements;
+    struct Condition final : GameEffects::Requirements::SimpleRequirement {
+        GameEffects::RequirementState state = GameEffects::RequirementState::NotMet;
+        GameEffects::RequirementState Test() override { return state; }
     };
     auto first = std::make_shared<Condition>();
     auto second = std::make_shared<Condition>();
-    first->Initialize({std::make_shared<req::Definition>(2)});
-    second->Initialize({std::make_shared<req::Definition>(1)});
-    auto definition = std::make_shared<req::SetDefinition>();
+    first->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(2)});
+    second->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(1)});
+    auto definition = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
     definition->members = {"one", "two"};
-    auto set = std::make_shared<req::TestAll>();
+    auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
     set->Initialize({definition, {}, {}, [&](auto&, auto&, auto id) {
         return id == "one" ? first : second;
     }});
     Host h;
     h.team_set = set;
-    VictoryManager manager(h);
+    GameCore::Game::VictoryManager manager(h);
     manager.Initialize();
     h.add(h.a);
     int current, total;
-    first->state = req::Met;
+    first->state = GameEffects::RequirementState::Met;
     first->Invalidate();
     Check(manager.GetVictoryProgress(7, 0, current, total) && current == 200 && total == 300 &&
           manager.GetWinningTeam() == none, "weighted live team progress");
-    second->SetState(req::MetOnce, true);
+    second->SetState(GameEffects::RequirementState::MetOnce, true);
     Check(set->IsMet() && manager.GetWinningTeam() == none,
           "trigger resets silently after the callback sees a transient state");
     second->Invalidate();
-    second->state = req::AlwaysMet;
+    second->state = GameEffects::RequirementState::AlwaysMet;
     second->Invalidate();
     Check(manager.GetWinningTeam() == 7 && manager.GetWinningVictoryType() == 0 &&
           set->GetRequirements() == std::vector<req::Leaf>{first},
           "permanent success pruned before dispatch");
-    first->state = req::NotMet;
+    first->state = GameEffects::RequirementState::NotMet;
     first->Invalidate();
     Check(!set->IsMet() && !manager.GetVictoryRequirements(0, 7) &&
           manager.GetVictoryProgress(7, 0, current, total) && current == 1 && total == 1,
@@ -631,7 +631,7 @@ void CheckTeamRequirements() {
 
 void CheckGlobalDefeat() {
     Host h;
-    VictoryManager m(h);
+    GameCore::Game::VictoryManager m(h);
     m.Initialize();
     m.InitializeGlobalDefeats();
     h.add(h.c);
@@ -656,20 +656,20 @@ void CheckGlobalDefeat() {
 }
 
 namespace leaves {
-using namespace c6::requirements;
+using namespace Simulation::Requirements;
 struct Fixture {
     Host host;
-    VictoryManager manager{host};
-    c6::diplomacy::DiplomaticRelations relations{4};
-    c6::initialization::Player players[4];
-    c6::civics::GameCulture culture;
-    c6::civics::PlayerCulture first{culture}, second{culture};
-    c6::civics::Major majors[2]{{0, 7, first}, {1, 7, second}};
-    c6::civics::TourismWorld tourism{majors[0], majors, 2};
-    c6::Treasury treasury{1};
-    c6::congress::Player congress;
-    c6::stats::Stats stats{treasury, congress};
-    c6::Economic speed{150};
+    GameCore::Game::VictoryManager manager{host};
+    GameCore::Game::DiplomaticRelations relations{4};
+    GameCore::Player::Instance players[4];
+    GameCore::Game::Culture culture;
+    GameCore::Player::Culture first{culture}, second{culture};
+    Simulation::Civics::Major majors[2]{{0, 7, first}, {1, 7, second}};
+    Simulation::Civics::TourismWorld tourism{majors[0], majors, 2};
+    GameCore::Player::Treasury treasury{1};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{treasury, congress};
+    Simulation::Economic speed{150};
     int turn = 1;
     int ids[3]{0, 1, 2};
     PlayerView a{players[0], nullptr, &first}, b{players[1], nullptr, &second};
@@ -680,7 +680,7 @@ struct Fixture {
         [](const Object& obj) -> std::optional<int> { if (obj) return obj->GetInstanceId(); return {}; },
         [this](int id) { return id >= 0 && id < 4 ? views[id] : nullptr; }};
     RelationQueries world{relations, turn, ids, [](int) { return true; }};
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     VictorySignals events{queries, world, host,
         [this](const Object& obj) { return obj == params.context && obj ? &manager : nullptr; },
@@ -694,7 +694,7 @@ struct Fixture {
         majors[0].met.set(1);
     }
     template<class T> void Register(std::string_view name) {
-        c6::modifiers::RequirementSystem system;
+        GameEffects::RequirementSystem system;
         Check(name == T::GetTypeName() && events.Register(system, 1, name), "victory leaf name");
         auto leaf = system.leaf_types.at(1).create();
         Check(std::dynamic_pointer_cast<T>(leaf) && leaf->GetInstanceId() == -1 &&
@@ -705,16 +705,16 @@ struct Fixture {
 
 void Registration() {
     Fixture f;
-    f.Register<PlayerHasScienceVP>("REQUIREMENT_PLAYER_HAS_SCIENCE_VICTORY_POINTS");
-    f.Register<PlayerHasHighestRankInAnyVictory>("REQUIREMENT_PLAYER_IS_WINNING_ANY_VICTORY");
-    f.Register<PlayerIsCloseToVictory>("REQUIREMENT_PLAYER_IS_CLOSE_TO_VICTORY");
-    f.Register<TouristsExceedStaycationers>("REQUIREMENT_TOURISTS_EXCEED_STAYCATIONERS");
+    f.Register<GameEffects::Requirements::PlayerHasScienceVP>("REQUIREMENT_PLAYER_HAS_SCIENCE_VICTORY_POINTS");
+    f.Register<GameEffects::Requirements::PlayerHasHighestRankInAnyVictory>("REQUIREMENT_PLAYER_IS_WINNING_ANY_VICTORY");
+    f.Register<GameEffects::Requirements::PlayerIsCloseToVictory>("REQUIREMENT_PLAYER_IS_CLOSE_TO_VICTORY");
+    f.Register<GameEffects::Requirements::TouristsExceedStaycationers>("REQUIREMENT_TOURISTS_EXCEED_STAYCATIONERS");
     Check(f.world.started.Empty() && f.events.science_changed.Empty(), "release subscriptions");
 }
 
 void Tourism() {
     Fixture f;
-    TouristsExceedStaycationers leaf(f.events);
+    GameEffects::Requirements::TouristsExceedStaycationers leaf(f.events);
     f.second.staycationers = 11;
     f.first.tourists_from[1] = 11;
     int current, total;
@@ -722,12 +722,12 @@ void Tourism() {
           current == 11 && total == 11, "tourist tie only completes progress");
     f.first.tourists_from[1] = 14;
     f.world.started.Emit(&f.minor);
-    Check(!leaf.IsMet() && leaf.Test() == Met, "minor turn ignored");
+    Check(!leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::Met, "minor turn ignored");
     f.world.started.Emit(&f.c);
     Check(leaf.IsMet() && leaf.GetProgress(current, total) && current == 11 && total == 11,
           "any major refreshes, progress capped");
     f.majors[0].met.reset(1);
-    Check(leaf.Test() == NotMet && leaf.GetProgress(current, total) && !current,
+    Check(leaf.Test() == GameEffects::RequirementState::NotMet && leaf.GetProgress(current, total) && !current,
           "unmet major contributes no tourists");
     for (int id : {0, 3}) {
         f.params.subject = std::make_shared<ModifierObject>(id);
@@ -741,7 +741,7 @@ void Tourism() {
 
 void Science() {
     Fixture f;
-    PlayerHasScienceVP leaf(f.events);
+    GameEffects::Requirements::PlayerHasScienceVP leaf(f.events);
     Check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && !leaf.GetDefinition() &&
           f.events.science_changed.Empty(), "fresh science leaf does not listen before setup");
     int current, total;
@@ -750,9 +750,9 @@ void Science() {
           current == 76 && total == 76, "whole progress hides fractional shortfall");
     ++f.stats.history.science_q8;
     f.events.science_changed.Emit(0);
-    Check(!leaf.IsMet() && leaf.Test() == AlwaysMet, "only owner's score change refreshes");
+    Check(!leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::AlwaysMet, "only owner's score change refreshes");
     f.events.science_changed.Emit(1);
-    Check(leaf.GetState() == AlwaysMet, "exact fractional threshold");
+    Check(leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "exact fractional threshold");
     f.stats.ChangeScienceVictoryPoints(-1);
     Check(!leaf.IsMet(), "live stats event");
     f.stats.ChangeScienceVictoryPoints(512);
@@ -766,10 +766,10 @@ void Science() {
 
 void ScienceRate() {
     Fixture f;
-    PlayerHasScienceVP leaf(f.events);
+    GameEffects::Requirements::PlayerHasScienceVP leaf(f.events);
     auto& stats = f.stats;
     stats.history.science_q8 = 76 * 256;
-    c6::stats::AdjustPlayerScienceVPPerTurn effect;
+    GameEffects::Effects::AdjustPlayerScienceVPPerTurn effect;
     Check(leaf.Initialize(f.params) && !leaf.IsMet(), "science threshold starts at 76.5");
     Check(effect.Initialize() && effect.Apply(stats) && !stats.GetScienceVictoryPointsPerTurn(),
           "missing amount defaults to zero");
@@ -798,7 +798,7 @@ void Ranking() {
     own->value = other->value = 11;
     second->value = 40;
     rival->value = 41;
-    PlayerHasHighestRankInAnyVictory leaf(f.events);
+    GameEffects::Requirements::PlayerHasHighestRankInAnyVictory leaf(f.events);
     Check(leaf.Initialize(f.params) && !leaf.IsMet(), "ties and second place");
     second->value = 42;
     f.world.started.Emit(&f.minor);
@@ -808,18 +808,18 @@ void Ranking() {
     Check(!leaf.IsMet(), "lost sole lead");
     own->value = 16777217;
     other->value = 16777216;
-    Check(leaf.Test() == NotMet, "single precision tie");
+    Check(leaf.Test() == GameEffects::RequirementState::NotMet, "single precision tie");
     own->available = false;
-    Check(leaf.Test() == Met, "unordered zero denominator comparison");
+    Check(leaf.Test() == GameEffects::RequirementState::Met, "unordered zero denominator comparison");
     f.host.victories.clear();
-    Check(leaf.Test() == NotMet, "no victories");
+    Check(leaf.Test() == GameEffects::RequirementState::NotMet, "no victories");
     f.params.context.reset();
     Check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing game");
 }
 
 void Threat() {
     Fixture f;
-    PlayerIsCloseToVictory leaf(f.events);
+    GameEffects::Requirements::PlayerIsCloseToVictory leaf(f.events);
     bool threat = false;
     f.events.major_threat = [&](int observer, int other) {
         Check(observer == 0 && other == 1, "observer and subject");
@@ -828,7 +828,7 @@ void Threat() {
     Check(leaf.Initialize(f.params) && !leaf.IsMet(), "supplied diplomatic judgment");
     threat = true;
     f.world.started.Emit(&f.b);
-    Check(!leaf.IsMet() && leaf.Test() == Met, "target turn skipped");
+    Check(!leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::Met, "target turn skipped");
     f.world.started.Emit(&f.a);
     Check(leaf.IsMet(), "observer turn");
     f.params.subject.reset();

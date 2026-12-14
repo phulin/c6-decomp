@@ -5,9 +5,9 @@
 
 namespace GameEffects::Requirements::Victory {
 
-using Bindings = c6::requirements::ScenarioBindings;
-using Metric = c6::requirements::PlayerMetric;
-using Game = c6::initialization::Initializer;
+using Bindings = Simulation::Requirements::ScenarioBindings;
+using Metric = Simulation::Requirements::PlayerMetric;
+using Game = Simulation::Initialization::Initializer;
 using Members = std::vector<int>;
 using Teams = std::map<int, Members>;
 using TeamScoreVec = std::vector<std::pair<const Members*, int>>;
@@ -21,8 +21,8 @@ void FilterByHighestScore(TeamScoreVec& scores);
 bool ContainsTeam(const TeamScoreVec& scores, const Game& game, int team);
 void CalculatePoints(TeamScoreVec& points, const TeamScoreVec& tied, const Bindings& data, Metric metric);
 int FindLowestPlayerID(const Members* members);
-bool CheckTeamPointsSumLead(const Bindings& data, const c6::requirements::Object& context,
-    const c6::requirements::Object& subject, int& points, std::vector<const Members*>& tied, Metric metric);
-bool ScoreTieBreaker(TeamScoreVec& scores, const c6::victory::TeamWorld& world, int team);
+bool CheckTeamPointsSumLead(const Bindings& data, const Simulation::Requirements::Object& context,
+    const Simulation::Requirements::Object& subject, int& points, std::vector<const Members*>& tied, Metric metric);
+bool ScoreTieBreaker(TeamScoreVec& scores, const Simulation::Victory::TeamWorld& world, int team);
 void AwardPoints(TeamScoreVec& points, TeamScoreVec& scores);
 } // namespace GameEffects::Requirements::Victory

@@ -20,23 +20,23 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::village;
+using namespace Simulation;
+using namespace Simulation::Village;
 
 void expect(bool pass, const char* what) {
     if (!pass) throw std::runtime_error(what);
 }
 
-struct PlayerSubject final : modifiers::ModifierObject, modifiers::events::PlayerInterface {
-    PlayerSubject(Int instance, Int player) : ModifierObject{instance}, player{player} {}
-    modifiers::events::Player* EditPlayer() override { return nullptr; }
-    const modifiers::events::Player* GetPlayer() const override { return nullptr; }
+struct PlayerSubject final : GameEffects::Objects::ModifierObject, Modifiers::Events::PlayerInterface {
+    PlayerSubject(Int instance, Int player) : GameEffects::Objects::ModifierObject{instance}, player{player} {}
+    Modifiers::Events::Player* EditPlayer() override { return nullptr; }
+    const Modifiers::Events::Player* GetPlayer() const override { return nullptr; }
     Int GetPlayerId() const override { return player; }
     Int player;
 };
 
-struct Fixture : test::ConstructionFixture {
-    GoodyHut hut{grants};
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Goody_Hut hut{grants};
     Unit unit{0, 0, 65536};
 
     Fixture() {
@@ -49,9 +49,9 @@ struct Fixture : test::ConstructionFixture {
 void lifecycle() {
     Fixture f;
     f.game.players[7].id = 7;
-    GoodyHut fresh(f.grants, &f.game.players[7]);
+    GameCore::Player::Goody_Hut fresh(f.grants, &f.game.players[7]);
     expect(fresh.parent == &f.game.players[7] && fresh.owner == 7 && fresh.player_goodies.empty() &&
-           fresh.archive_id == initialization::none, "parent saved before goody definitions are initialized");
+           fresh.archive_id == Initialization::none, "parent saved before goody definitions are initialized");
     auto& h = f.hut;
     f.config.slots[7].status = 3;
     h.types.resize(2);
@@ -123,7 +123,7 @@ struct Veteran : Fixture {
     bool promote = false, notify = false;
     PromotionUnitType type{1, 0};
     PlayerPromotions promotions{gameplay, 5, {&type, 1}, {}};
-    UnitExperience xp{unit, unit.health, promotions, promote, notify};
+    GameCore::Unit::Experience xp{unit, unit.health, promotions, promote, notify};
     Experience experience{xp};
     Veteran() {
         hut.experience = [&](const Unit& u) -> Experience& {
@@ -154,7 +154,7 @@ void experience_modifiers() {
     f.xp.Reset();
     expect(e.GetExperienceModifier(true) == 281 && e.CanEarnExperience(),
            "reset reaches village and combat view, retaining government bonus");
-    player_effects::Bonuses bonuses{f.game.players[0]};
+    PlayerEffects::Bonuses bonuses{f.game.players[0]};
     bonuses.policies = &f.grants.State(0).policies;
     bonuses.flat = {{0xc819e0a3, 50}};
     e.bonuses = &bonuses;
@@ -200,7 +200,7 @@ void eligibility() {
     row.upgrade = true;
     expect(!h.IsValid(row, &f.unit, &tile) && h.IsValid(row, nullptr, &tile), "upgrade gate");
 
-    trade::Manager routes{f.map};
+    GameCore::Trade::Manager routes{f.map};
     h.trade = &routes;
     routes.players[0].capacity = 0;
     row = {.index = 1, .weight = 4, .trader = true};
@@ -208,8 +208,8 @@ void eligibility() {
     ++routes.players[0].capacity;
     expect(h.IsValid(row, nullptr, &tile) && h.IsValid(row, &f.unit, &tile), "parent trade capacity");
 
-    diplomacy::DiplomaticRelations relations(4);
-    diplomacy::PlayerDiplomacy owner, minor;
+    GameCore::Game::DiplomaticRelations relations(4);
+    GameCore::Player::Diplomacy owner, minor;
     owner.player = 0;
     minor.player = 2;
     relations.players[0] = &owner;
@@ -226,13 +226,13 @@ void eligibility() {
     row.city_state = false;
     row.strategic_resources = true;
     h.plots = &f.yields;
-    PlayerResources stock(Economic{100}, {std::nullopt, ResourceConsumption{true, 1, 1, 50}});
+    GameCore::Player::Resources stock(Economic{100}, {std::nullopt, GameCore::Definition::Resource_Consumption{true, 1, 1, 50}});
     h.resources[0] = &stock;
     expect(!h.IsValid(row, &f.unit, &tile) && h.IsValid(row, nullptr, &tile), "requires strategic class");
-    f.defs.resources[1].class_hash = initialization::MakeHash("RESOURCECLASS_STRATEGIC");
+    f.defs.resources[1].class_hash = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
     f.defs.resources[1].tech = 0;
     f.techs.definitions = {{40, 0}};
-    research::PlayerTechs player(f.techs);
+    GameCore::Player::Techs player(f.techs);
     f.viewer.techs = &player;
     f.yields.techs = &f.techs;
     expect(!h.IsValid(row, &f.unit, &tile), "hidden strategic resource");
@@ -286,7 +286,7 @@ void yield_grant() {
     auto& gold = f.grants.State(0).treasury;
     f.hut.plots = &f.yields;
     f.grants.economic = Economic{150};
-    GrantYield reward;
+    GameEffects::Effects::GrantYield reward;
     expect(reward.Initialize() && !reward.amount && !reward.scale && reward.yield == -1 &&
            reward.Initialize(-257, false, 3) && reward.amount == -2 && reward.yield == 3 &&
            reward.Initialize(25 * 256 + 100, true, f.defs.types.gold), "whole amount, scale and yield");
@@ -301,14 +301,14 @@ void yield_grant() {
 void rate_grant() {
     Fixture f;
     f.hut.plots = &f.yields;
-    f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
-                     {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                     {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
     auto& owner = f.grants.State(0);
-    influence::PlayerInfluence influence;
-    PlayerResources stock{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
     PlayerUpkeep active{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, stock};
     f.game.players[0].upkeep = &active;
-    GrantYieldBasedOnCurrentYieldRate give;
+    GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate give;
     expect(give.Initialize() && give.base == -1 && give.grant == -1 && !give.multiplier_q8 &&
            !give(f.hut, {0}) && !owner.treasury.GetGoldBalance(), "missing arguments");
     active.science.tributaries_q8 = 3 * 256 + 128;
@@ -320,13 +320,13 @@ void rate_grant() {
            !f.gameplay.calls, "negative fractional grant rounds down and persists");
 }
 
-struct Health : combat::HealthEffects {
+struct Health : Combat::HealthEffects {
     int changed = 0, cleared = 0;
-    void DamageChanged(const combat::MeleeUnit&, Int, Int, Int) override { ++changed; }
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return true; }
-    void ClearOperations(combat::MeleeUnit&) override { ++cleared; }
-    void UnitHealed(const combat::MeleeUnit&, Int, Int) override { throw std::runtime_error("healed"); }
-    void Kill(combat::MeleeUnit&, bool, Int) override { throw std::runtime_error("kill"); }
+    void DamageChanged(const Combat::MeleeUnit&, Int, Int, Int) override { ++changed; }
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return true; }
+    void ClearOperations(Combat::MeleeUnit&) override { ++cleared; }
+    void UnitHealed(const Combat::MeleeUnit&, Int, Int) override { throw std::runtime_error("healed"); }
+    void Kill(Combat::MeleeUnit&, bool, Int) override { throw std::runtime_error("kill"); }
 };
 
 void healing() {
@@ -346,7 +346,7 @@ void healing() {
 void experience_grant() {
     Veteran f;
     Subject target{0, &f.unit};
-    AdjustUnitGrantExperience grant;
+    GameEffects::Effects::AdjustUnitGrantExperience grant;
     expect(grant.Initialize() && !grant.amount && grant.Initialize(767) && grant.amount == 2 &&
            !grant.SupportsRemove() && !grant.Remove(), "grant XP arguments and removal");
     f.experience.can_earn = false;
@@ -361,11 +361,11 @@ void experience_grant() {
 
 void relic_grant() {
     Fixture f;
-    relics::Rules rules{4, {0}, {{4}, {4}}, {{8, 4}}};
+    Relics::Rules rules{4, {0}, {{4}, {4}}, {{8, 4}}};
     rules.buildings.resize(1);
-    relics::Culture culture{f.gameplay, rules};
-    relics::Buildings building{f.city.identity, f.city.buildings, {{0, {{8}}}}};
-    relics::Player owner{f.grants.State(0).religion, f.map, culture, {&building, 1}};
+    Relics::Culture culture{f.gameplay, rules};
+    Relics::Buildings building{f.city.identity, f.city.buildings, {{0, {{8}}}}};
+    Relics::Player owner{f.grants.State(0).religion, f.map, culture, {&building, 1}};
     auto& h = f.hut;
     h.relics = &owner;
     SubType row{2, 1};
@@ -374,10 +374,10 @@ void relic_grant() {
     expect(!h.IsValid(row, &f.unit, nullptr), "no building for relic");
     f.city.buildings.entries[0] = {static_cast<std::int16_t>(f.p->index)};
     expect(h.IsValid(row, &f.unit, nullptr) && h.IsValid(row, nullptr, &tile), "free slot");
-    GrantRelic grant;
-    expect(grant.Initialize() && !grant.count && grant.source == initialization::none &&
+    GameEffects::Effects::GrantRelic grant;
+    expect(grant.Initialize() && !grant.count && grant.source == Initialization::none &&
            grant.Initialize(767, "RELIC_SOURCE_TRIBAL_VILLAGE") && grant.count == 2 &&
-           grant.source == relics::tribal_village && !grant.SupportsRemove(),
+           grant.source == Relics::tribal_village && !grant.SupportsRemove(),
            "relic amount and optional hashed source");
     expect(!grant(h, {0}) && !grant(h, {-1}) && !f.gameplay.calls, "capital required for grant");
     f.game.players[0].capital = f.city.identity.location;
@@ -386,7 +386,7 @@ void relic_grant() {
     expect(culture.works.size() == 1 && culture.works[0].name == "LOC_RELIC_TRIBAL_VILLAGE" &&
            f.gameplay.calls == 1 && !h.IsValid(row, nullptr, &tile), "one draw for one vacancy");
     building.works.front().slots.push_back({8});
-    expect(grant.Initialize(-1) && grant.count == -1 && grant.source == initialization::none &&
+    expect(grant.Initialize(-1) && grant.count == -1 && grant.source == Initialization::none &&
            !grant(h, {0}) && f.gameplay.calls == 1, "negative grant skips a vacant slot");
     expect(grant.Initialize(256, "RELIC_SOURCE_CITY_STATE") && !grant(h, {0}) &&
            f.gameplay.calls == 2 && culture.works.size() == 2 &&
@@ -400,7 +400,7 @@ void tech_boost() {
     f.techs.iteration = {0};
     f.techs.eras = {{0, {0}}};
     f.techs.boosts = {{0, 50}};
-    AdjustPlayerRandomTechnologyBoostGoodyHut grant;
+    GameEffects::Effects::AdjustPlayerRandomTechnologyBoostGoodyHut grant;
     expect(grant.Initialize() && !grant.count && grant.source == 1
         && grant.Initialize(600, "CAPTURED_CITY") && grant.count == 2 && grant.source == 7,
         "technology boost argument conversion");
@@ -421,12 +421,12 @@ void civic_boost() {
     f.culture.iteration = {0};
     f.culture.eras = {{0, {0}}};
     f.culture.boosts = {{0, 50}};
-    AdjustPlayerRandomCivicBoostGoodyHut grant;
+    GameEffects::Effects::AdjustPlayerRandomCivicBoostGoodyHut grant;
     expect(grant.Initialize(-1, "CAPTURED_CITY") && grant.source == 7 && grant.count == -1
         && grant.Initialize(600, "captured_city") && grant.source == 1 && grant.count == 2,
         "civic boost source requires exact match");
     std::vector<Int> sources;
-    civics::CivicEffects effects;
+    Simulation::Civics::CivicEffects effects;
     f.grants.State(1).culture.effects = &effects;
     effects.boost = [&](auto, Int, Int, Int source) { sources.push_back(source); };
     expect(!grant(f.hut, {1}) && f.grants.State(1).culture.boost_triggered.at(0) &&
@@ -441,9 +441,9 @@ void attachments() {
     h.plots = &f.yields;
     f.grants.economic = Economic{150};
     SubType row{11, 1};
-    row.modifiers.emplace_back(GrantYield{f.defs.types.gold, 25, true});
+    row.modifiers.emplace_back(GameEffects::Effects::GrantYield{f.defs.types.gold, 25, true});
     std::vector<Subject> seen;
-    row.modifiers.emplace_back([&](GoodyHut&, const Subject& s) {
+    row.modifiers.emplace_back([&](GameCore::Player::Goody_Hut&, const Subject& s) {
         seen.push_back(s);
         return true;
     });
@@ -483,7 +483,7 @@ void application() {
     auto& row = hut.types[0].subtypes[0];
     row.type_hash = 35;
     row.subtype_hash = 48;
-    row.modifiers.emplace_back(AdjustUnitGrantExperience{3});
+    row.modifiers.emplace_back(GameEffects::Effects::AdjustUnitGrantExperience{3});
     std::vector<Int> order;
     hut.complete_movement = [&](Unit& actor) {
         expect(actor.operations.GetNeedsMovementCompletion() && hut.player_goodies[0] == 1 &&
@@ -515,7 +515,7 @@ void application() {
     f.config.slots[0].SetAsAI();
     hut.ApplyGoodyHut(&u, nullptr, 9);
     expect(f.xp.points == 13, "AI gets only the modifier");
-    row.modifiers = {GrantYield{f.defs.types.gold, 5, false}};
+    row.modifiers = {GameEffects::Effects::GrantYield{f.defs.types.gold, 5, false}};
     hut.plot_triggered = [&](const Plot& p, const SubType& subtype) {
         expect(&p == &tile && subtype.index == 12, "plot signal");
         order.push_back(4);
@@ -558,11 +558,11 @@ void archived_entries() {
         h.recon_types = {f.unit.type};
         h.types.resize(7, {100, 9});
         h.types[0].subtypes = {{.index = 2, .weight = 55,
-            .modifiers = {AdjustPlayerRandomCivicBoostGoodyHut{1}}}};
+            .modifiers = {GameEffects::Effects::AdjustPlayerRandomCivicBoostGoodyHut{1}}}};
         h.types[3].subtypes = {{.index = 11, .weight = 20, .requires_unit = true, .experience = true,
-            .modifiers = {AdjustUnitGrantExperience{20}}}};
+            .modifiers = {GameEffects::Effects::AdjustUnitGrantExperience{20}}}};
         h.types[4].subtypes = {{.index = 15, .weight = 55,
-            .modifiers = {AdjustPlayerRandomTechnologyBoostGoodyHut{1}}}};
+            .modifiers = {GameEffects::Effects::AdjustPlayerRandomTechnologyBoostGoodyHut{1}}}};
         h.Reset();
         f.techs.definitions.resize(77);
         f.culture.definitions.resize(61);
@@ -581,7 +581,7 @@ void archived_entries() {
         f.culture.eras = {{0, f.culture.iteration}};
         auto& state = f.grants.State(0);
         state.techs.Reset(f.techs);
-        state.culture = civics::PlayerCulture{f.culture};
+        state.culture = GameCore::Player::Culture{f.culture};
         state.techs.queue = state.culture.queue = {0};
         state.techs.TriggerBoost(f.techs, 4);
         f.gameplay.Initialize(entry.seed);
@@ -604,8 +604,8 @@ void archived_entries() {
 
 void envoy() {
     Fixture f;
-    influence::PlayerInfluence player;
-    GrantInfluenceToken grant{player};
+    GameCore::Player::Influence player;
+    GameEffects::Effects::GrantInfluenceToken grant{player};
     expect(grant.Initialize(511) && grant.amount == 1 && !grant(f.hut, {0}) &&
            player.tokens_to_give == 1 && !player.IsGivingTokensConsidered(), "unassigned envoy");
     expect(!grant.SupportsRemove() && !grant.Remove() && player.tokens_to_give == 1,
@@ -617,7 +617,7 @@ void envoy() {
 
 void favor() {
     Fixture f;
-    congress::Player player;
+    GameCore::Player::Congress player;
     player.id = 0;
     AddFavor grant{player, 20};
     expect(grant(f.hut, {0}) && player.favor == 20, "ordinary favor");
@@ -643,16 +643,16 @@ void technology() {
 void strategic() {
     Fixture f;
     f.hut.plots = &f.yields;
-    const auto strategic = initialization::MakeHash("RESOURCECLASS_STRATEGIC");
+    const auto strategic = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
     f.defs.resources = {{0, strategic, "", 0}, {1, strategic, "", 1}, {2, strategic, "", 1}};
     f.viewer.unlocked = {true, true, true};
     f.techs.definitions = {{10, 1}, {10, 0}};
     f.techs.eras = {{5}, {3}};
-    ResourceConsumption row{true, 1, 1, 50};
-    PlayerResources stock(Economic{100}, {row, row, row});
+    GameCore::Definition::Resource_Consumption row{true, 1, 1, 50};
+    GameCore::Player::Resources stock(Economic{100}, {row, row, row});
     f.hut.resources[0] = &stock;
     stock.Stock()[2].amounts[0] = 45;
-    AdjustMostAdvancedStrategicResourceCount grant;
+    GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount grant;
     expect(grant.Initialize(-257) && grant.amount == -2 && grant.Initialize() && grant.amount == 0 &&
            grant.Initialize(20 * 256 + 128), "whole strategic grant");
     expect(grant(f.hut, {0}) && stock.Stock()[2].amounts[0] == 65,
@@ -663,9 +663,9 @@ void strategic() {
            stock.Stock()[2].amounts[0] == 65, "none eligible, earlier grants persist");
 }
 
-struct Operations : skip_turn::Effects {
+struct Operations : SkipTurn::Effects {
     std::optional<bool> CanStartOperation(Int, Int, Int) override { return {}; }
-    void Send(Int, Hash, skip_turn::Event) override { ++changes; }
+    void Send(Int, Hash, SkipTurn::Event) override { ++changes; }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Int) override {}
     Int changes = 0;
@@ -683,7 +683,7 @@ void replacement() {
         type.combat = 20 + i;
         if (i != 2) type.upgrades.push_back(i + 1);
     }
-    f.grants.plot = [](const Unit&, const Map::Plot&) { return initialization::PlacementPlot{}; };
+    f.grants.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return Initialization::PlacementPlot{}; };
     auto* first = f.grants.InitUnit(0, 0, f.p->location);
     auto& player = f.grants.State(0);
     player.movement.units.at(first->id).embarked = true;
@@ -697,7 +697,7 @@ void replacement() {
     PlayerPromotions promotions{f.gameplay, 5, types, definitions};
     struct Flags { bool can = false, notify = false; };
     std::map<Hash, Flags> flags;
-    std::map<Hash, UnitExperience> xp;
+    std::map<Hash, GameCore::Unit::Experience> xp;
     std::map<Hash, Experience> views;
     std::vector<Int> levels;
     h.experience = [&](const Unit& unit) -> Experience& {
@@ -714,7 +714,7 @@ void replacement() {
     initial.level = 2;
     initial.points = 19;
     initial.can_promote = true;
-    unit_lifetime::Manager lifetime{f.cities};
+    GameCore::Unit::Manager lifetime{f.cities};
     Operations ops;
     Upgrade upgrade{f.builder, lifetime, &ops};
     f.plot.improvement = 9;
@@ -727,7 +727,7 @@ void replacement() {
     expect(xp.at(next->id).points == 19 && xp.at(next->id).level == 2 &&
            xp.at(next->id).can_promote && xp.at(next->id).at_threshold &&
            levels == std::vector<Int>{2} && ops.changes == 1, "replacement experience and charges");
-    AdjustUnitUpgradeGoodyHut reward{upgrade};
+    GameEffects::Effects::AdjustUnitUpgradeGoodyHut reward{upgrade};
     expect(reward.Initialize() && !reward.count && reward.Initialize(-1) && reward.count == -1 &&
            !reward(h, {0, next}) && !next->operations.delayed_death, "nonpositive upgrade count skips");
     expect(reward.Initialize(767) && reward.count == 2 && !reward.SupportsRemove() && !reward.Remove(),
@@ -738,32 +738,32 @@ void replacement() {
 
 void nearest_city() {
     Fixture f;
-    visibility::Manager sight{f.game};
-    harvest::World world{f.builder, sight};
-    AdjustCityPopulation grant{1};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World world{f.builder, sight};
+    GameEffects::Effects::AdjustCityPopulation grant{1};
     UnitNearestOwnerCity collection{world, grant};
     std::vector<CityRecord*> items;
     expect(collection.GetItems({-1}, items) && items.empty(), "no owner");
     expect(collection.GetItems({0, &f.unit}, items) && items.size() == 1 && items[0] == &f.city,
            "unit resolves owning city");
 
-    namespace col = c6::modifiers::collections;
+    namespace col = Simulation::Modifiers::Collections;
     col::Roster roster;
     auto owner = std::make_shared<PlayerSubject>(10, 0);
-    auto wrapper = std::make_shared<modifiers::ModifierObject>(11);
-    roster.nearest_owner_city = [&](const modifiers::Object& obj) -> modifiers::Object {
-        const auto* player = obj ? dynamic_cast<const modifiers::events::PlayerInterface*>(obj.get()) : nullptr;
+    auto wrapper = std::make_shared<GameEffects::Objects::ModifierObject>(11);
+    roster.nearest_owner_city = [&](const Modifiers::Object& obj) -> Modifiers::Object {
+        const auto* player = obj ? dynamic_cast<const Modifiers::Events::PlayerInterface*>(obj.get()) : nullptr;
         std::vector<CityRecord*> found;
         collection.GetItems({player ? player->GetPlayerId() : -1, &f.unit}, found);
         return found.empty() || found.front() != &f.city ? nullptr : wrapper;
     };
-    auto name = col::UnitNearestOwnerCity::GetTypeName();
+    auto name = GameEffects::Collections::UnitNearestOwnerCity::GetTypeName();
     expect(name == "COLLECTION_UNIT_NEAREST_OWNER_CITY", "nearest city type");
     auto factory = roster.Factory(1, name);
     expect(factory && !factory->create({}) && !factory->create(wrapper), "player interface required");
-    auto bound = std::dynamic_pointer_cast<col::UnitNearestOwnerCity>(factory->create(owner));
-    modifiers::Objects out;
-    expect(bound && bound->Items(out) && out == modifiers::Objects{wrapper}, "nearest city wrapper");
+    auto bound = std::dynamic_pointer_cast<GameEffects::Collections::UnitNearestOwnerCity>(factory->create(owner));
+    Modifiers::Objects out;
+    expect(bound && bound->Items(out) && out == Modifiers::Objects{wrapper}, "nearest city wrapper");
     int changes = 0;
     bound->GetOnChanged().Subscribe([&] { ++changes; });
     col::City own{wrapper, {0,42}}, foreign{wrapper, {1,42}};
@@ -774,7 +774,7 @@ void nearest_city() {
     bound->OnCityBuiltOrDestroyed(own);
     expect(changes == 3, "nearest city refresh checks owner on both events");
 
-    f.unit.operations.location = initialization::invalid;
+    f.unit.operations.location = Initialization::invalid;
     collection.GetItems({0, &f.unit}, items);
     expect(items.size() == 1, "no unit plot");
     expect(bound->Items(out) && out.empty(), "re-query after unit leaves plot");
@@ -794,27 +794,27 @@ void free_units() {
     f.grants.types[1].hash = 0x9966;
     auto& player = f.grants.State(0);
     player.build_units = {1, 0};
-    f.grants.plot = [](const Unit&, const Map::Plot&) { return initialization::PlacementPlot{}; };
-    congress::Player congress;
-    stats::UnitDefinition defs[2]{};
+    f.grants.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return Initialization::PlacementPlot{}; };
+    GameCore::Player::Congress congress;
+    Stats::UnitDefinition defs[2]{};
     defs[1].promotion_class = 4;
-    stats::Stats stats{player.treasury, congress, {}, {}, defs};
+    GameCore::Player::Stats stats{player.treasury, congress, {}, {}, defs};
     stats.player = &player;
     CityTraining live{f.grants, stats, 0, 42, f.city.identity.location};
     PlayerUnitProduction costs;
     costs.entries.resize(2);
     TrainingDefinition types[2]{};
     UnitTraining units{types, costs, &f.city.city};
-    stats::Training rules{f.techs, f.culture, [](Int) { return true; }};
+    Stats::Training rules{f.techs, f.culture, [](Int) { return true; }};
     auto training = [&](CityRecord&) { return TrainingView{live, &units}; };
     f.grants.abilities = {{.all_units = true}};
-    GrantFreeUnitInCity free{training};
+    GameEffects::Effects::GrantFreeUnitInCity free{training};
     expect(free.Initialize() && free.type == -1 && !free.count && free.use_replacement &&
            free.Initialize(1, -1, false) && free.count == -1 && !free.use_replacement && free(f.city) &&
            player.units.empty(), "defaults and negative grant quantity");
     expect(free.Initialize(0, 2 * 256 + 255) && free.count == 2, "fractional grant quantity");
     expect(free(f.city) && stats.constructed[1] == 2, "grant two replacement units");
-    GrantFreeUnitByClass recon{training, rules};
+    GameEffects::Effects::GrantFreeUnitByClass recon{training, rules};
     expect(recon.Initialize() && recon.promotion_class == -1 && recon.Initialize(4), "resolved class and fallback");
     expect(recon(f.city) && stats.constructed[1] == 3 &&
            player.units.rbegin()->second.operations.location == f.city.identity.location,
@@ -837,35 +837,35 @@ void notifications() {
     auto& h = f.hut;
     f.game.AllocateInstance(0);
     f.config.slots[0].SetAsHuman();
-    movement::Unit moving;
-    skip_turn::Context context{};
+    Simulation::Movement::Unit moving;
+    SkipTurn::Context context{};
     Operations events;
-    skip_turn::Manager manager{moving, f.unit.operations, nullptr, context, events};
+    GameCore::Unit::Operations::Manager manager{moving, f.unit.operations, nullptr, context, events};
     TurnUnit unit{moving, f.unit.health, f.unit.operations};
     unit.human = true;
     UnitStart start;
     auto& actor = start.actors.try_emplace(f.unit.id, unit, manager).first->second;
     PromotionUnitType type{1, 0};
     PlayerPromotions promotions{f.gameplay, 5, {&type, 1}, {}};
-    UnitExperience xp{f.unit, f.unit.health, promotions, actor.can_promote, actor.notify_needed};
+    GameCore::Unit::Experience xp{f.unit, f.unit.health, promotions, actor.can_promote, actor.notify_needed};
     Experience view{xp};
     h.experience = [&](const Unit&) -> Experience& { return view; };
     h.unit_start = &start;
-    PromoteUnit notification;
+    GameCore::Reporting::Notification::PromoteUnit notification;
     start.find_promotion = [&](Int) { return &notification; };
-    h.types = {{1, 9, {{.index = 2, .weight = 1, .modifiers = {AdjustUnitGrantExperience{20}}}}}};
+    h.types = {{1, 9, {{.index = 2, .weight = 1, .modifiers = {GameEffects::Effects::AdjustUnitGrantExperience{20}}}}}};
     h.Reset();
     h.ApplyGoodyHut(&f.unit, nullptr, 9);
     expect(actor.can_promote && !actor.notify_needed && notification.units.size() == 1 &&
            notification.units.front().id == f.unit.id, "non-recon notification after signal");
 
-    identity::Player player{.id = 0};
-    identity::Context world{.map = &f.map};
-    governors::Rules rules;
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context world{.map = &f.map};
+    Governors::Rules rules;
     rules.promotions.resize(2);
-    governors::Governors governors{player, world, rules};
-    h.types[0].subtypes[0].modifiers = {[&](GoodyHut&, const Subject&) {
-        return governors::AdjustPlayerGovernorPoints{1}.Apply(governors);
+    GameCore::Player::Governors governors{player, world, rules};
+    h.types[0].subtypes[0].modifiers = {[&](GameCore::Player::Goody_Hut&, const Subject&) {
+        return GameEffects::Effects::AdjustPlayerGovernorPoints{1}.Apply(governors);
     }};
     h.ApplyGoodyHut(&f.unit, nullptr, 9);
     expect(governors.points == 1, "existing governor title effect");

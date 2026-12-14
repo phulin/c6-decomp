@@ -1,18 +1,18 @@
 #include "GameCore/Definition/RandomEvent_Notification.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22094d0
 void RandomEvent_Notification::SetNotificationType(const char* notificationType) {
     m_NotificationType = notificationType ? notificationType : "";
-    m_NotificationTypeHash = notificationType ? c6::initialization::MakeHash(notificationType) : 0;
+    m_NotificationTypeHash = notificationType ? GameCore::Utilities::MakeHash(notificationType) : 0;
 }
 
 // Linux XP2 RVA 0x2209510
 void RandomEvent_Notification::SetRandomEventType(const char* randomEventType) {
     m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
+    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
 }
 
 // Linux XP2 RVA 0x2209550

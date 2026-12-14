@@ -5,18 +5,16 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
-namespace c6::visibility { struct Instance; }
+namespace GameCore::Map::Player::Visibility { struct Instance; }
 
-namespace c6::production_commands {
+namespace Simulation::ProductionCommands {
 
-using unit_commands::Actor;
-using unit_commands::BaseHandler;
-using unit_commands::Command;
-using unit_commands::Hash;
-using unit_commands::Int;
-using unit_commands::Manager;
-using unit_commands::Request;
-using unit_commands::Values;
+using UnitCommands::Actor;
+
+using UnitCommands::Hash;
+using UnitCommands::Int;
+
+using UnitCommands::Values;
 
 inline constexpr Hash building = 0xfd1bd244, district = 0xb8e60f7f, project = 0xb3ec17d3,
                       wonder = 0x666d2d87, harvest_wonder = 0x0f423544;
@@ -38,25 +36,29 @@ struct Charge {
 };
 
 struct World {
-    builder::World& build;
+    GameCore::Map::Improvement::Builder& build;
     std::map<Int, Player> players{};
     std::vector<Charge> buildings{}, districts{};
     Int wonder_max_era = 0;
     std::function<bool(Int)> observer_can_see{};
-    const visibility::Instance* local_visibility = nullptr;
+    const GameCore::Map::Player::Visibility::Instance* local_visibility = nullptr;
 
     // Replace the initialized command slots. This binding outlives the handlers.
-    void Register(Manager&);
+    void Register(GameCore::XP2::Unit::Commands::Manager&);
 };
 
+}
+
+namespace GameCore::Unit::Commands {
+
 struct BuildingProduction final : BaseHandler {
-    World& world;
-    explicit BuildingProduction(World&);
-    static void Register(Manager&, World&);
-    static std::unique_ptr<BuildingProduction> Create(World&);
-    bool CanAddProduction(const initialization::StartingUnit&, Int building, Int& percent) const;
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    Simulation::ProductionCommands::World& world;
+    explicit BuildingProduction(Simulation::ProductionCommands::World&);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&, Simulation::ProductionCommands::World&);
+    static std::unique_ptr<BuildingProduction> Create(Simulation::ProductionCommands::World&);
+    bool CanAddProduction(const GameCore::Unit::Instance&, Simulation::ProductionCommands::Int building, Simulation::ProductionCommands::Int& percent) const;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     // XP2 declaration 0x2d7ea10
@@ -65,71 +67,79 @@ public:
 };
 
 struct DistrictProduction : BaseHandler {
-    World& world;
-    explicit DistrictProduction(World&);
-    static void Register(Manager&, World&);
-    static std::unique_ptr<DistrictProduction> Create(World&);
-    static Request MakeRequest(const Manager&);
+    Simulation::ProductionCommands::World& world;
+    explicit DistrictProduction(Simulation::ProductionCommands::World&);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&, Simulation::ProductionCommands::World&);
+    static std::unique_ptr<DistrictProduction> Create(Simulation::ProductionCommands::World&);
+    static Request MakeRequest(const GameCore::XP2::Unit::Commands::Manager&);
     using BaseHandler::MakeRequest;
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     ~DistrictProduction() override;
 };
 
-struct XP2DistrictProduction final : DistrictProduction {
-    explicit XP2DistrictProduction(World&);
-    static void Register(Manager&, World&);
-    static std::unique_ptr<XP2DistrictProduction> Create(World&);
-    bool CanAddProduction(const initialization::StartingUnit&, Int district, Int& percent) const;
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands::XP2 {
+
+struct DistrictProduction final : GameCore::Unit::Commands::DistrictProduction {
+    explicit DistrictProduction(Simulation::ProductionCommands::World&);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&, Simulation::ProductionCommands::World&);
+    static std::unique_ptr<DistrictProduction> Create(Simulation::ProductionCommands::World&);
+    bool CanAddProduction(const GameCore::Unit::Instance&, Simulation::ProductionCommands::Int district, Simulation::ProductionCommands::Int& percent) const;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Command&) override;
 
 public:
-    ~XP2DistrictProduction() override;
+    ~DistrictProduction() override;
 };
 
+} // namespace GameCore::Unit::Commands::XP2
+
+namespace GameCore::Unit::Commands {
+
 struct ProjectProduction final : BaseHandler {
-    World& world;
-    explicit ProjectProduction(World&);
-    static void Register(Manager&, World&);
-    static std::unique_ptr<ProjectProduction> Create(World&);
-    static Request MakeRequest(const Manager&);
+    Simulation::ProductionCommands::World& world;
+    explicit ProjectProduction(Simulation::ProductionCommands::World&);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&, Simulation::ProductionCommands::World&);
+    static std::unique_ptr<ProjectProduction> Create(Simulation::ProductionCommands::World&);
+    static Request MakeRequest(const GameCore::XP2::Unit::Commands::Manager&);
     using BaseHandler::MakeRequest;
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     ~ProjectProduction() override;
 };
 
 struct WonderProduction final : BaseHandler {
-    World& world;
-    explicit WonderProduction(World&);
-    static void Register(Manager&, World&);
-    static std::unique_ptr<WonderProduction> Create(World&);
-    static Request MakeRequest(const Manager&);
+    Simulation::ProductionCommands::World& world;
+    explicit WonderProduction(Simulation::ProductionCommands::World&);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&, Simulation::ProductionCommands::World&);
+    static std::unique_ptr<WonderProduction> Create(Simulation::ProductionCommands::World&);
+    static Request MakeRequest(const GameCore::XP2::Unit::Commands::Manager&);
     using BaseHandler::MakeRequest;
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     ~WonderProduction() override;
 };
 
 struct HarvestWonder final : BaseHandler {
-    World& world;
-    explicit HarvestWonder(World&);
-    static void Register(Manager&, World&);
-    static std::unique_ptr<HarvestWonder> Create(World&);
-    static Request MakeRequest(const Manager&);
+    Simulation::ProductionCommands::World& world;
+    explicit HarvestWonder(Simulation::ProductionCommands::World&);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&, Simulation::ProductionCommands::World&);
+    static std::unique_ptr<HarvestWonder> Create(Simulation::ProductionCommands::World&);
+    static Request MakeRequest(const GameCore::XP2::Unit::Commands::Manager&);
     using BaseHandler::MakeRequest;
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     ~HarvestWonder() override;
 };
 
-} // namespace c6::production_commands
+} // namespace GameCore::Unit::Commands

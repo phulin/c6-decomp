@@ -13,39 +13,39 @@
 #include <utility>
 
 namespace {
-using namespace c6;
-using namespace c6::plot_views;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::PlotViews;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, combat::HealthEffects,
-                 movement::Reporter {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay{true}, map_rng;
-    Map map{8, 6, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Combat::HealthEffects,
+                 Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay{true}, map_rng;
+    GameCore::Map::IInstance map{8, 6, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
-    builder::World build{cities, yields};
-    visibility::Manager sight{game};
-    harvest::World harvest{build, sight};
-    wonders::World land{build};
-    terrain::Builder terrain{harvest, land};
-    const Map::Plot& p = *map.GetPlot(0, 2);
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{build, sight};
+    Wonders::World land{build};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    const GameCore::Map::IInstance::Plot& p = *map.GetPlot(0, 2);
     py::Plot& live = yields.plots.at(p.index);
-    Instance view{terrain, p};
+    GameCore::Map::Plot::Instance view{terrain, p};
 
     Fixture() {
         cities.plots.resize(map.GetPlotCount());
@@ -61,12 +61,12 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     Id neighbor(Id direction) const {
         return map.GetAdjacentPlot(p.location, direction)->index;
     }
-    void Send(movement::Event) override {}
-    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Send(Simulation::Movement::Event) override {}
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
     void Run(init::Step, Id, Id) override {}
     bool AIActive() const override { return false; }
     std::uint32_t ComponentCount() const override { return 0; }
@@ -79,20 +79,20 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -109,12 +109,12 @@ void attributes() {
     a.SetDistrict(0x80000009);
     check(a.GetPlayer() == -128 && a.IsValid() && a.purchased == WorkerCityID{-128, 0xffff0001} &&
           a.working == WorkerCityID{-128, 0x80000006} &&
-          a.GetDistrict() == NotificationTarget{-128, 3, 0x80000009}, "packed player, full IDs");
+          a.GetDistrict() == GameCore::Player::ComponentID{-128, 3, 0x80000009}, "packed player, full IDs");
     a.SetWorkingCity(WorkerCityID{11, 88});
     a.SetPlayer(257);
     check(a.working == WorkerCityID{1, 88} && a.purchased->owner == 1 &&
           a.GetDistrict() == DistrictID(1, 0x80000009), "one player for all components");
-    check(DistrictID(0x10002, 8) == NotificationTarget{2, 3, 8}, "component owner width");
+    check(DistrictID(0x10002, 8) == GameCore::Player::ComponentID{2, 3, 8}, "component owner width");
     a.SetDomainTypeValid(2, true);
     a.SetDomainTypeValid(4, true);
     a.SetDomainTypeValid(-1, true);
@@ -124,7 +124,7 @@ void attributes() {
     check(!a.AreAllDomainsValid(20) && a.valid_domains == 12, "clear domain");
     a.Update({4, 5, 6, INT16_MIN, 0xdeadbeef, 7, -1234}, f.live);
     check(a.working == WorkerCityID{7, 4} && a.purchased == WorkerCityID{7, 5} &&
-          a.GetDistrict() == NotificationTarget{7, 3, 6} && a.AreAllDomainsValid(0x10000) &&
+          a.GetDistrict() == GameCore::Player::ComponentID{7, 3, 6} && a.AreAllDomainsValid(0x10000) &&
           a.GetPlotYieldEffect() == 0xdeadbeef && f.live.GetOwner() == 7 && f.live.city_id == 5 &&
           f.live.GetWonderType() == -1234 && f.live.IsOwned(), "reflection, signed short mask");
     a.Initialize(f.live);
@@ -161,7 +161,7 @@ void workers() {
     check(!world.GetWorkerCount(f.p), "invalid player");
     a.SetOwningCity({0, 17});
     check(!world.GetWorkerCount(f.p), "missing roster");
-    religion::PlayerReligion religion{0};
+    GameCore::Player::Religion religion{0};
     auto& city = world.players[0].cities.try_emplace(65539, WorkerCityID{0, 65539}, religion).first->second;
     city.identity.location = f.p.location;
     city.citizens.plots = {{1, 2}, {3, 4}};
@@ -183,8 +183,8 @@ void workers() {
     const CaptureDistrict district{{0, 3, 45}, f.p.index, 0};
     TrainingDistricts districts{f.map, {}};
     districts.players[0] = {&district, 1};
-    teleport_operations::World manager{f.land, districts};
-    const NotificationTarget key{0, 2, 3};
+    TeleportOperations::World manager{f.land, districts};
+    const GameCore::Player::ComponentID key{0, 2, 3};
     check(!FindCity(manager, key) && !FindDistrict(manager, district.key), "unmapped player");
     py::Player viewer;
     f.yields.players.slots[0] = {0, &viewer};
@@ -290,7 +290,7 @@ void resources() {
     check(f.harvest.reveal.IsStartingPlot(f.p), "set start");
     SetStartingPlot(f.game.starts, f.p.index, false);
     check(!f.harvest.reveal.IsStartingPlot(f.p), "clear start");
-    unit_pillage::Route route;
+    UnitPillage::Route route;
     check(!IsRouteBridged(route), "unbridged");
     route.movement.bridged = true;
     check(IsRouteBridged(route), "bridge bit independent of route type");
@@ -308,19 +308,19 @@ void boundaries() {
     check(&v.GetMap() == &f.map && v.IsAt(0, 2) && !v.IsAt(8, 2) && !v.IsAt(0, 1), "identity");
     check(!v.GetArea() && !c.GetArea() && !v.GetLandmass() && !v.GetRegion() && !c.GetRegion(),
           "unresolved geography");
-    std::vector<regions::Instance*> owners(f.map.GetPlotCount());
+    std::vector<GameCore::Map::Region::Instance*> owners(f.map.GetPlotCount());
     v.regions = owners;
     // Region identities are borrowed opaque pointers and are never dereferenced here.
     alignas(std::max_align_t) std::byte marker{};
-    auto* region = reinterpret_cast<regions::Instance*>(&marker);
+    auto* region = reinterpret_cast<GameCore::Map::Region::Instance*>(&marker);
     owners[f.p.index] = region;
     check(v.GetRegion() == region && c.GetRegion() == region, "live region owners");
     auto& city = f.cities.plots[f.p.index];
-    map::Instance world(f.map, f.terrain);
+    GameCore::Map::Instance world(f.map, f.terrain);
     f.game.map_instance = &world;
     auto* mass = world.EditLandmasses().Add();
     city.landmass = mass->GetID();
-    Instance snapshot(v);
+    GameCore::Map::Plot::Instance snapshot(v);
     mass->ChangePlotCount(90);
     check(v.GetLandmass() == mass && snapshot.GetLandmass() == mass &&
           c.GetLandmass()->GetPlotCount() == 90, "live landmass identity before publication");
@@ -334,7 +334,7 @@ void boundaries() {
           c.GetArea()->second.counts.at(0) == 8, "mutable area");
     const Id west = f.neighbor(4);
     f.build.tiles[west].area = 2;
-    const Instance far{f.terrain, *f.map.GetPlot(4, 0)};
+    const GameCore::Map::Plot::Instance far{f.terrain, *f.map.GetPlot(4, 0)};
     check(v.IsAdjacentToArea(2) && !far.IsAdjacentToArea(2) &&
           v.SharesAdjacentArea(far), "shared first area, wrapped neighbor");
     for (Id d = 0; d < 6; ++d) f.build.tiles[f.neighbor(d)].area = 2;
@@ -411,7 +411,7 @@ void rivers() {
         }
     }
     e.flow[0] = 0;
-    const Instance edge{f.terrain, *f.map.GetPlot(0, 5)};
+    const GameCore::Map::Plot::Instance edge{f.terrain, *f.map.GetPlot(0, 5)};
     check(!v.IsRiverCrossingFlowClockwise(1) && !edge.IsRiverCrossingFlowClockwise(0),
           "reversed or absent flow");
     e.river_count = 0;
@@ -434,12 +434,12 @@ void rivers() {
 void eruption_risk() {
     Fixture f;
     ResourceClimate resources{};
-    climate::Manager climate{resources, &f.yields};
-    random_events::Manager events{climate};
-    world::RandomEvents game;
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    Simulation::RandomEvents::Manager events{climate};
+    World::RandomEvents game;
     auto& sites = game.volcanoes;
-    map_turn::RiverManager rivers{f.yields};
-    map_turn::VolcanoManager manager{f.terrain, game, events, rivers};
+    GameCore::Map::River::Manager rivers{f.yields};
+    MapTurn::VolcanoManager manager{f.terrain, game, events, rivers};
     events.features = &manager;
     check(manager.parent == &f.map && &events.features->rules == &f.yields &&
           events.features->susceptible.empty() && manager.plot_data.empty() &&
@@ -457,7 +457,7 @@ void eruption_risk() {
     check(manager.parent == &f.map && sites.normal.empty() && f.yields.features.changes.empty() &&
           f.terrain.volcanoes == &sites, "initialize binds and resets shared feature state");
     game.configured_realism = 2;
-    events.definitions = {{0, random_events::volcano, 1}};
+    events.definitions = {{0, Simulation::RandomEvents::volcano, 1}};
     events.definitions.front().frequencies = {{2, 5}};
     f.terrain.AddVolcano(first);
     auto& site = sites.normal.front();
@@ -483,7 +483,7 @@ void eruption_risk() {
           "first erupting neighbor in direction order");
     check(!manager.IsAffectedByEruption(second, 7) && manager.IsAffectedByEruption(center, 7),
           "a volcano checks its own history exclusively");
-    py::River river{9, {center, first}};
+    GameCore::Map::River::Instance river{9, {center, first}};
     rivers.rivers.push_back(&river);
     check(!manager.IsAffectedByEruption(center, 6) && !manager.CanSufferEruption(center) &&
           manager.IsAffectedByEruption(first, 6) && manager.IsTileEruptionSusceptible(center),
@@ -517,20 +517,20 @@ void wonder_notifications() {
     f.sight.Initialize(8, 6, true, false);
     f.yields.visibility = &f.sight;
     ResourceClimate resources{};
-    climate::Manager climate{resources, &f.yields};
-    random_events::Manager events{climate};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    Simulation::RandomEvents::Manager events{climate};
     events.alive_majors = {2, 0, 1};
-    events.definitions = {{0, random_events::volcano, 0}, {1, random_events::volcano, 1},
-                          {2, random_events::volcano, 2}, {3, random_events::volcano, 3}};
-    world::Volcanoes sites;
+    events.definitions = {{0, Simulation::RandomEvents::volcano, 0}, {1, Simulation::RandomEvents::volcano, 1},
+                          {2, Simulation::RandomEvents::volcano, 2}, {3, Simulation::RandomEvents::volcano, 3}};
+    World::Volcanoes sites;
     const auto revealed = f.neighbor(0);
     sites.wonders = {{1, {f.p.index, revealed, f.neighbor(1)}}};
-    f.sight.SetGroupRevealed(visibility::combined, 2, revealed, true);
-    f.sight.SetGroupRevealed(visibility::combined, 1, revealed, true);
-    f.sight.SetGroupRevealed(visibility::combined, 0, f.neighbor(1), true);
+    f.sight.SetGroupRevealed(Visibility::combined, 2, revealed, true);
+    f.sight.SetGroupRevealed(Visibility::combined, 1, revealed, true);
+    f.sight.SetGroupRevealed(Visibility::combined, 0, f.neighbor(1), true);
     std::vector<std::pair<Id, Hash>> sent;
     events.effects.notify_wonder = [&](Id player, Hash notice, PlotCoord where, Id feature,
-                                       random_events::Damage damage, Id fertility) {
+                                       Simulation::RandomEvents::Damage damage, Id fertility) {
         check(where == f.map.GetPlotXY(revealed) && feature == 1 && damage.tiles == 5 &&
               damage.population == 2 && damage.units == 3 && fertility == 7, "wonder notification payload");
         sent.emplace_back(player, notice);
@@ -540,12 +540,12 @@ void wonder_notifications() {
     check(sent == decltype(sent){{2, 0xab83acad}, {1, 0xab83acad}, {2, 0xdc849c3b}, {1, 0xdc849c3b},
                                   {2, 0x458dcd81}, {1, 0x458dcd81}},
           "first revealed wonder tile determines recipients across all three severities");
-    map_turn::FeatureManager features{f.yields};
+    GameCore::Map::Feature::Manager features{f.yields};
     events.features = &features;
-    random_events::HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     record.start_turn = 6;
     sent.clear();
-    events.effects.notify_wonder = [&](Id player, Hash notice, PlotCoord, Id, random_events::Damage, Id) {
+    events.effects.notify_wonder = [&](Id player, Hash notice, PlotCoord, Id, Simulation::RandomEvents::Damage, Id) {
         check(record.start_plot == -1 && sites.wonders.front().IsErupting(6),
               "eruption history precedes notifications and event location follows them");
         sent.emplace_back(player, notice);
@@ -560,13 +560,13 @@ void adjacency_yield() {
     Fixture f;
     f.game.allocation = f.game.lists.ever_alive = {2};
     f.sight.Initialize(8, 6, true, false);
-    components::Context context;
-    components::Game components{context, {}};
+    Components::Context context;
+    Components::Game components{context, {}};
     f.game.components = &components;
-    auto& manager = components::RuleManager::Get(components);
+    auto& manager = GameCore::Rules::Manager::Get(components);
     manager.Register("YIELDS", {});
     manager.CreateRules();
-    map::Instance owner{f.map, f.terrain};
+    GameCore::Map::Instance owner{f.map, f.terrain};
     f.game.map_instance = &owner;
     py::Player player;
     constexpr Id campus = 2, science = 3;
@@ -596,9 +596,9 @@ void adjacency_yield() {
           f.view.GetAdjacencyYield(2, 8, campus, science) == 3 &&
           f.view.GetAdjacencyYield(2, city, campus, 0) == 0,
           "unowned preview uses explicit player, city slot, yield and dynamic 9/2 bonus");
-    py::CachedPlot cached{f.p};
+    GameCore::Cache::Map::Plot::Instance cached{f.p};
     cached.plot.index = f.neighbor(3);
-    auto* rules = components::YieldRules::Get(manager);
+    auto* rules = GameCore::Rules::Yields::Instance::Get(manager);
     check(rules->GetAdjacencyYield(owner, cached, 2, city, campus, science) == 7 &&
           rules->GetAdjacencyYield(owner, f.p, 2, city, -1, science) == 0 &&
           f.gameplay.calls == before, "cached coordinates resolve to live plot without gameplay draws");
@@ -616,7 +616,7 @@ void adjacency_types() {
     f.defs.adjacency[0].terrain = 0;
     auto& row = f.defs.adjacency[1];
     auto& tile = f.yields.plots[f.neighbor(1)];
-    Instance neighbor{f.terrain, *f.map.GetPlot(f.neighbor(1))};
+    GameCore::Map::Plot::Instance neighbor{f.terrain, *f.map.GetPlot(f.neighbor(1))};
     Id subtype = 99;
     f.game.allocation = f.game.lists.ever_alive = {0, 1, 2};
     const auto bonus = [&](Id direction = 1) {
@@ -687,18 +687,18 @@ void adjacency_types() {
 
 void initialize() {
     Fixture f;
-    map::Instance owner{f.map, f.terrain};
+    GameCore::Map::Instance owner{f.map, f.terrain};
     f.game.map_instance = &owner;
     f.view.regions = owner.regions.owners;
-    Instance copy{f.view};
+    GameCore::Map::Plot::Instance copy{f.view};
     check(&copy.EditMap() == &owner && &copy.terrain == &f.terrain && &copy.plot == &f.p &&
           copy.regions.data() == f.view.regions.data(), "copy retains live component views");
     copy.EditMap().owned_plots = 17;
     check(f.view.EditMap().owned_plots == 17, "plot edit resolves the active map");
     const Id i = f.p.index;
-    unit_pillage::World pillage{f.build, f};
+    UnitPillage::World pillage{f.build, f};
     ResourceClimate climate;
-    builder::Routes routes{pillage, climate};
+    GameCore::Map::Route::Builder routes{pillage, climate};
     f.harvest.routes = &routes;
     pillage.routes[i] = {1, {true, true, 2.0f}};
     routes.route_era[i] = 7;
@@ -713,16 +713,16 @@ void initialize() {
     f.build.tiles[i].resource_count = 4;
     f.terrain.edges[i].river_count = 3;
     SetStartingPlot(f.game.starts, i, true);
-    std::vector<regions::Instance*> owners(f.map.GetPlotCount());
-    regions::Instance region;
+    std::vector<GameCore::Map::Region::Instance*> owners(f.map.GetPlotCount());
+    GameCore::Map::Region::Instance region;
     owners[i] = &region;
     f.view.regions = owners;
     f.build.areas[5] = {};
     auto* properties = f.live.properties.get();
-    const Instance saved{f.view};
+    const GameCore::Map::Plot::Instance saved{f.view};
     check(saved.GetRegion() == &region && saved.GetArea() == &*f.build.areas.find(5) &&
           saved.CopiedFields()->tile.properties.get() == properties, "copy shares resolved pointers");
-    const auto identity = Instance::Initialize(f.terrain, i, 65537, 32768, owners);
+    const auto identity = GameCore::Map::Plot::Instance::Initialize(f.terrain, i, 65537, 32768, owners);
     const auto& fields = *saved.CopiedFields();
     check(saved.GetRegion() == &region && saved.GetAreaID() == 5 && saved.IsUnit() &&
           saved.GetFeature().GetType() == 3 && saved.GetRiverCrossingCount() == 3 &&
@@ -730,12 +730,12 @@ void initialize() {
           fields.route == 1 && fields.route_era == 7 && fields.bridged && fields.starting &&
           fields.feature.layout == 3 && fields.resources == 4 && fields.attributes,
           "copied fields and object links survive resetting source plot");
-    Instance second(saved);
+    GameCore::Map::Plot::Instance second(saved);
     second.ChangeRiverCrossingCount(-2);
     check(second.GetRiverCrossingCount() == 1 && saved.GetRiverCrossingCount() == 3 &&
           !f.view.IsRiver() && second.CopiedFields()->tile.properties.get() == properties,
           "copying a copy keeps properties shared and river counts independent");
-    check(Instance::GetSerializationVersion() == 6 && identity.index == i &&
+    check(GameCore::Map::Plot::Instance::GetSerializationVersion() == 6 && identity.index == i &&
           identity.location == PlotCoord{1, -32768}, "version and packed coordinates");
     check(f.live.feature == -1 && f.live.terrain == -1 && f.live.improvement == -1 &&
           f.live.resource == -1 && !f.live.appeal && !f.live.pillaged && !f.live.feature_volatile &&
@@ -746,7 +746,7 @@ void initialize() {
           !pillage.routes[i].IsRoute() && !IsRouteBridged(pillage.routes[i]) &&
           !routes.route_era.contains(i) && f.yields.plots[i + 1].terrain == 0,
           "reset the selected live plot layers");
-    const auto blank = Instance::Default(f.terrain, i);
+    const auto blank = GameCore::Map::Plot::Instance::Default(f.terrain, i);
     check(blank.location == PlotCoord::Default() && blank.index == i, "constructor sentinel");
 }
 

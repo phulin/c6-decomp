@@ -19,26 +19,26 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::History;
+namespace init = Simulation::Initialization;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{2};
-    requirements::RelationQueries queries{relations, processor.turn, {}, {}};
-    Manager history{ages, lookup, queries};
-    const std::vector<Moment>& list = history.GetMomentList();
-    init::GameSignals& signals = game.GetSignals();
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{2};
+    Requirements::RelationQueries queries{relations, processor.turn, {}, {}};
+    GameCore::Game::History::Manager history{ages, lookup, queries};
+    const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
+    GameCore::Game::Signals& signals = game.GetSignals();
 
     Fixture() {
         game.allocation = {1, 0};
@@ -52,7 +52,7 @@ struct Fixture : test::ConstructionFixture {
         config.eras = {{100, 0}};
         ages.Reset();
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         signals.build = &builder;
         gameplay.Initialize(541);
@@ -71,7 +71,7 @@ struct Fixture : test::ConstructionFixture {
 void monopoly() {
     Fixture f;
     f.define({0x7c499bd1, 0x0f4a6687});
-    ResourceMonopolyGained dispatch{{f.history}};
+    GameCore::Game::History::ResourceMonopolyGained dispatch{{f.history}};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.resource_monopoly_gained.Empty(), "detached monopoly initialization");
     f.game.game_attached = true;
@@ -79,8 +79,8 @@ void monopoly() {
     dispatch.OnSignal(-1, 0);
     dispatch.OnSignal(0, -1);
     check(f.list.empty(), "invalid monopoly");
-    city_transfer::World transfers{f.cities};
-    monopolies::Manager economics;
+    CityTransfer::World transfers{f.cities};
+    GameCore::Game::Economic::Manager economics;
     economics.world = &f.builder;
     economics.cities = &transfers;
     economics.capability = [](Hash) { return true; };
@@ -120,7 +120,7 @@ void monopoly() {
 void parks() {
     Fixture f;
     f.define({0x41fc35d4, 0x9b99cf7d});
-    NationalParkCreatedDispatcher dispatch{{f.history}};
+    GameCore::Game::History::NationalParkCreatedDispatcher dispatch{{f.history}};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.park_constructed.Empty(), "detached park initialization");
     f.game.game_attached = true;
@@ -128,7 +128,7 @@ void parks() {
     dispatch.OnSignal(-1, {1, 1});
     dispatch.OnSignal(0, PlotCoord::Default());
     check(f.list.empty(), "invalid park");
-    culture_operations::NationalParks parks{f.builder};
+    GameCore::Game::NationalParks parks{f.builder};
     parks.DesignatePark(0, f.p->location);
     dispatch.OnSignal(0, {2, 2});
     dispatch.OnSignal(1, {3, 3});
@@ -164,7 +164,7 @@ void project_definitions() {
     ProjectStats stats{std::vector<Id>(std::size(rows))};
     ProjectProduction work{rows, stats};
     f.queue.effects.projects = &work;
-    CityOperationManager operations{f.processor, 0};
+    GameCore::City::Operations::Manager operations{f.processor, 0};
     BuildRequest request;
     check(operations.build.MakeRequest(f.queue, f.map, {{0xa803a54b, high}}, request) &&
           request.parameters->GetProjectType() == 0 &&
@@ -185,7 +185,7 @@ void projects() {
     constexpr Hash world[] = {0x29ef36a2, 0x8df27a48, 0xa1c27ccd, 0xd539c8d1};
     constexpr Hash personal[] = {0x1f577b4e, 0x5a3fd253, 0x8787dc28, 0x709d62a2};
     for (int i = 0; i < 4; ++i) f.define({world[i], personal[i]});
-    ProjectCompletedMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::ProjectCompletedMomentDispatcher dispatch{{f.history}};
     check(dispatch.Initialize() && f.signals.project_completed.Empty(), "no project definitions");
     ProjectDefinition defs[7]{};
     defs[0].type = "PROJECT_LAUNCH_EARTH_SATELLITE";
@@ -197,7 +197,7 @@ void projects() {
           dispatch.projects == std::array{-1, -1, -1, -1, -1, -1}, "missing and mismatched project hashes");
     defs[1].present = true;
     defs[2].type = "PROJECT_LAUNCH_MOON_LANDING";
-    defs[3].hash = init::MakeHash("PROJECT_LAUNCH_MARS_BASE");
+    defs[3].hash = GameCore::Utilities::MakeHash("PROJECT_LAUNCH_MARS_BASE");
     defs[4].type = "PROJECT_LAUNCH_EXOPLANET_EXPEDITION";
     defs[5].type = "PROJECT_MANHATTAN_PROJECT";
     defs[6].type = "PROJECT_OPERATION_IVY";
@@ -206,11 +206,11 @@ void projects() {
     f.game.game_attached = true;
     check(dispatch.Initialize() && !f.signals.project_completed.Empty() &&
           dispatch.projects == std::array{5, 6, 1, 2, 3, 4}, "all six project indices");
-    city_transfer::World transfers{f.cities};
-    city_transfer::Player first{transfers, 0}, second{transfers, 1};
-    city_transfer::Roster owner{first}, other{second};
-    congress::Player a, b;
-    stats::Stats current{owner.grants.treasury, a}, previous{other.grants.treasury, b};
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player first{transfers, 0}, second{transfers, 1};
+    CityTransfer::Roster owner{first}, other{second};
+    GameCore::Player::Congress a, b;
+    GameCore::Player::Stats current{owner.grants.treasury, a}, previous{other.grants.treasury, b};
     owner.grants.statistics = &current;
     other.grants.statistics = &previous;
     current.projects.counts.resize(7);
@@ -252,7 +252,7 @@ void projects() {
     other.grants.statistics = &previous;
     dispatch.OnProjectCompleted(&f.city, 1);
     check(f.list.size() == 1 && f.list[0].type == world[0] && f.list[0].actor == 0 &&
-          f.list[0].extra == decltype(Moment::extra){{0x6305dd79, 1}},
+          f.list[0].extra == decltype(GameCore::Game::History::Moment::extra){{0x6305dd79, 1}},
           "world first with the owner as the only finisher");
     f.history.Reset();
     for (Id i = 1; i <= 4; ++i) {
@@ -288,27 +288,27 @@ void projects() {
 
 void project_queue_history() {
     Fixture f;
-    const Hash satellite = init::MakeHash("PROJECT_LAUNCH_EARTH_SATELLITE");
-    const Hash group = init::MakeHash("launches");
+    const Hash satellite = GameCore::Utilities::MakeHash("PROJECT_LAUNCH_EARTH_SATELLITE");
+    const Hash group = GameCore::Utilities::MakeHash("launches");
     const ProjectRequirement prerequisite[] = {{0, 1}};
     ProjectDefinition rows[] = {
         {.type = "PROJECT_LAUNCH_EARTH_SATELLITE", .hash = satellite, .cost = 2, .parameter = 3, .player_limit = 1},
         {.type = "PROJECT_LAUNCH_MOON_LANDING", .cost = 7, .prerequisites = prerequisite}
     };
     rows[0].SetCostProgressionModel("COST_PROGRESSION_PREVIOUS_GROUP_COPIES");
-    c6::test::ResolveCostGroup(rows[0], "launches");
+    Simulation::Test::ResolveCostGroup(rows[0], "launches");
     f.people.projects = rows;
     f.define({0x29ef36a2, 0x1f577b4e, 0x8df27a48});
-    city_transfer::World transfers{f.cities};
-    city_transfer::Player first{transfers, 0}, second{transfers, 1};
-    city_transfer::Roster a{first}, b{second};
-    congress::Player congress_a, congress_b;
-    stats::Stats leader{.treasury = a.grants.treasury, .congress = congress_a, .project_count = 2};
-    stats::Stats rival{.treasury = b.grants.treasury, .congress = congress_b, .project_count = 2};
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player first{transfers, 0}, second{transfers, 1};
+    CityTransfer::Roster a{first}, b{second};
+    GameCore::Player::Congress congress_a, congress_b;
+    GameCore::Player::Stats leader{.treasury = a.grants.treasury, .congress = congress_a, .project_count = 2};
+    GameCore::Player::Stats rival{.treasury = b.grants.treasury, .congress = congress_b, .project_count = 2};
     a.grants.statistics = &leader;
     b.grants.statistics = &rival;
     auto& player = f.game.players[0];
-    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
     auto& rival_city = f.cities.players[1].cities.try_emplace(90, WorkerCityID{1, 90}, b.grants.religion).first->second;
     ProjectStats standalone{{0, 0}, {{group, 99}}};
     ProjectProduction work{rows, standalone};
@@ -329,14 +329,14 @@ void project_queue_history() {
               "player listener sees cleared queue, owner stats and group before history");
         order += 'P';
     });
-    const auto release_game = f.signals.project_completed.Subscribe([&](const found_city::Record* city, Id project) {
+    const auto release_game = f.signals.project_completed.Subscribe([&](const GameCore::City::Instance* city, Id project) {
         check(project == 0 && !f.list.empty() && f.list.back().actor == city->GetOwner() &&
               f.list.back().GetExtraData(0x6305dd79) == 0 &&
               f.scores.GetPlayerCurrentScore(city->GetOwner()) == 1,
               "game listener after history sees correct player score");
         order += 'G';
     });
-    CityOperationManager operations{f.processor, 0};
+    GameCore::City::Operations::Manager operations{f.processor, 0};
     BuildRequest request;
     auto& build = operations.build;
     check(build.MakeProject(1, request) && !build.Start(f.queue, request) && f.queue.IsEmpty() &&
@@ -354,7 +354,7 @@ void project_queue_history() {
           "repeat order hits live player limit without a second award");
     f.processor.players[0].alive = false;
     f.game.InitializeLists();
-    CityOperationManager rival_operations{f.processor, 1};
+    GameCore::City::Operations::Manager rival_operations{f.processor, 1};
     check(rival_city.queue.CanAdvance(0) && !rival_city.queue.CanAdvance(1) &&
           rival_operations.build.Start(rival_city.queue, request) && rival_city.queue.AddProgress({}, 512) &&
           order == "PGG" && f.list.size() == 2 && f.list[1].type == 0x1f577b4e && f.list[1].actor == 1 &&
@@ -379,8 +379,8 @@ void districts() {
         "DISTRICT_NEIGHBORHOOD", "DISTRICT_CANAL"};
     for (Hash hash : adjacency) f.define({hash});
     f.define({0x0ee0af24, 0x9e852eed, 0x21bc8721, 0x47cb51a0});
-    f.defs.districts = {{plot_yield::city_center}};
-    for (auto name : names) f.defs.districts.push_back({init::MakeHash(name)});
+    f.defs.districts = {{PlotYield::city_center}};
+    for (auto name : names) f.defs.districts.push_back({GameCore::Utilities::MakeHash(name)});
     ZoningDefinition defs[9]{};
     init::DistrictTraits::Row traits[9]{};
     traits[1].trait = traits[2].trait = 8;
@@ -388,14 +388,14 @@ void districts() {
     f.history.traits[0].civilization = owned;
     f.signals.districts = defs;
     f.signals.district_traits = traits;
-    DistrictConstructedMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::DistrictConstructedMomentDispatcher dispatch{{f.history}};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.district_constructed.Empty(), "detached district initialization");
     f.game.game_attached = true;
     check(dispatch.Initialize() && !f.signals.district_constructed.Empty() &&
           dispatch.districts == std::array{1, 2, 3, 4, 5, 6, 7, 8}, "district indices");
-    district_placement::World sites{f.world, defs};
-    district_placement::Placed placed{f.yields, *f.p, 0};
+    DistrictConstruction::World sites{f.world, defs};
+    DistrictConstruction::Placed placed{f.yields, *f.p, 0};
     auto& d = placed.work;
     d.SetCity(f.city);
     d.SetLocation(f.map, 6, 6);
@@ -459,7 +459,7 @@ void improvements() {
         "IMPROVEMENT_GEOTHERMAL_PLANT", "IMPROVEMENT_SOLAR_FARM", "IMPROVEMENT_WIND_FARM",
         "IMPROVEMENT_OFFSHORE_WIND_FARM", "IMPROVEMENT_INDUSTRY", "IMPROVEMENT_CORPORATION"};
     f.defs.improvements = {{77}};
-    for (auto name : names) f.defs.improvements.push_back({init::MakeHash(name)});
+    for (auto name : names) f.defs.improvements.push_back({GameCore::Utilities::MakeHash(name)});
     f.builder.definitions.resize(9);
     f.builder.definitions[0].trait = f.builder.definitions[1].trait = 9;
     const Id owned[] = {9};
@@ -467,7 +467,7 @@ void improvements() {
     f.history.traits[0].leader = owned;
     f.defs.yields.resize(3);
     f.yields.features.changes[f.p->index] = {-2, 0, 1};
-    ImprovementConstructedMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::ImprovementConstructedMomentDispatcher dispatch{{f.history}};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.improvement_constructed.Empty(), "detached improvement initialization");
     f.game.game_attached = true;
@@ -500,7 +500,7 @@ void improvements() {
           f.list[5].type == 0xa23b6cb2 && f.list[5].city_name == "North" &&
           f.list[6].type == 0xc0690881 && f.list[7].type == 0x8cfaa979, "world firsts and renewables group");
     for (Id i : {6, 7})
-        check(f.list[i].extra == decltype(Moment::extra){{0x3bda8bb9, 1}} && f.list[i].city_name == "North",
+        check(f.list[i].extra == decltype(GameCore::Game::History::Moment::extra){{0x3bda8bb9, 1}} && f.list[i].city_name == "North",
               "business stores resource only");
     owner = 1;
     f.plot.resource = -1;
@@ -531,7 +531,7 @@ void subscriptions() {
     check(!f.signals.project_completed.Empty() && !f.signals.resource_monopoly_gained.Empty() &&
           !f.signals.improvement_constructed.Empty() && !f.signals.district_constructed.Empty() &&
           !f.signals.park_constructed.Empty(), "manager registers construction dispatchers");
-    culture_operations::NationalParks parks{f.builder};
+    GameCore::Game::NationalParks parks{f.builder};
     parks.DesignatePark(1, f.p->location);
     check(f.list.size() == 1 && f.list.front().actor == 1 && f.scores.GetPlayerCurrentScore(1) == 1,
           "manager subscriptions survive temporary dispatcher destruction");

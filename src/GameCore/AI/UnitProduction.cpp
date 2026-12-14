@@ -1481,7 +1481,7 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(std::vector<unsigned int> de
     0x21bf465: mov    rdi,rbx
     0x21bf468: call   1f76d40 <_Unwind_Resume@plt>
     */
-    c6::weighted::WeightedVector<UnitTypes, 1> choices;
+    GameCore::Utilities::WeightedVector<UnitTypes, 1> choices;
     choices.reserve(unsigned(m_offenseUnits.size()));
     const auto desired = resolveTags(desiredUnitTagHash);
     const auto forbidden = resolveTags(forbiddenUnitTagHash);

@@ -13,7 +13,7 @@ const char* AllUnitDeaths::GetTypeName() { return "COLLECTION_ALL_UNIT_DEATHS"; 
 void AllUnitDeaths::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x245afe0
-AllUnitDeaths::AllUnitDeaths(c6::modifiers::events::PlotEvents& data)
+AllUnitDeaths::AllUnitDeaths(Simulation::Modifiers::Events::PlotEvents& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x233f110
@@ -23,11 +23,11 @@ AllUnitDeaths::~AllUnitDeaths() {
 }
 
 // Linux XP2 RVA 0x233f1b0
-bool AllUnitDeaths::GetItems(c6::modifiers::Objects& items) {
+bool AllUnitDeaths::GetItems(Simulation::Modifiers::Objects& items) {
     const auto* stats = data_.Stats();
     if (!stats) return false;
     for (std::int64_t id = 0; id <= stats->GetNumUnitsKilled(); ++id)
-        items.push_back(c6::modifiers::events::MakeObject(data_.objects, nullptr, id));
+        items.push_back(Simulation::Modifiers::Events::MakeObject(data_.objects, nullptr, id));
     return true;
 }
 
@@ -37,14 +37,14 @@ bool AllUnitDeaths::OnInitialize() {
     if (!data_.Stats()) return false;
     m_OnCombat = data_.Grants().game.GetSignals().combat_occurred.Subscribe(
         // Linux XP2 RVA 0x23fa730
-        [this](const c6::ranged_operations::Results& results) {
-            using c6::ranged_operations::Slot;
+        [this](const GameCore::Combat::Results& results) {
+            using Simulation::RangedOperations::Slot;
             const auto delayed = [&](Slot slot) {
                 const auto* unit = results.GetUnit(slot);
                 return unit && unit->orders.operations.IsDelayedDeath();
             };
             if (delayed(Slot::attacker) || delayed(Slot::defender))
-                AddItem(c6::modifiers::events::MakeObject(
+                AddItem(Simulation::Modifiers::Events::MakeObject(
                     data_.objects, &results, data_.Stats()->GetNumUnitsKilled()));
         });
     return true;

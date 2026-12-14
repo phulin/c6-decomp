@@ -13,23 +13,23 @@
 #include <tuple>
 
 namespace {
-using namespace c6;
-using namespace c6::stats;
-using Formation = combat::MilitaryFormation;
+using namespace Simulation;
+using namespace Simulation::Stats;
+using Formation = Combat::MilitaryFormation;
 
 void Check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    initialization::GrantPlayer owner{Treasury{1}, religion::PlayerReligion{1},
-        research::PlayerTechs{techs}, civics::PlayerCulture{culture}, policies::PlayerPolicies{policies}};
-    congress::Player congress;
-    score::Player score;
-    Stats stats{owner.treasury, congress};
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    Initialization::GrantPlayer owner{GameCore::Player::Treasury{1}, GameCore::Player::Religion{1},
+        GameCore::Player::Techs{techs}, GameCore::Player::Culture{culture}, Policies::PlayerPolicies{policies}};
+    GameCore::Player::Congress congress;
+    Score::Player score;
+    GameCore::Player::Stats stats{owner.treasury, congress};
 
     Fixture() {
         congress.id = score.id = 1;
@@ -38,64 +38,64 @@ struct Fixture {
 };
 
 struct Town {
-    Map map{44, 26, true, false};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules rules{map, defs};
-    plot_yield::Player player;
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    PlotYield::Player player;
     City city{1, 0};
-    CityCitizens citizens;
-    CityBuildings buildings{{{0}}};
-    CityBuildQueue queue;
-    plot_yield::CityState state{{1, 9}, 0, &buildings};
+    GameCore::City::Citizens citizens;
+    GameCore::City::Buildings buildings{{{0}}};
+    GameCore::City::BuildQueue queue;
+    PlotYield::CityState state{{1, 9}, 0, &buildings};
     CityYields yields{city, citizens, queue, rules, state};
 
     Town() {
-        namespace py = plot_yield;
+        namespace py = PlotYield;
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
         rules.players.slots[1] = {1, &player};
     }
 };
 
 void TestDistrictCapacity() {
-    test::ConstructionFixture game;
+    Test::ConstructionFixture game;
     auto& owner = game.cities.players.at(0);
-    PlayerDistrictProduction player{};
-    DistrictProduction a{player, game.yields, {}}, b{player, game.yields, {}};
+    GameCore::Player::Districts player{};
+    GameCore::City::Districts a{player, game.yields, {}}, b{player, game.yields, {}};
     game.city.queue.effects.districts = &a;
     game.city.city.population = 4;
-    Check(Stats::GetNumDistrictsPossible(game.cities.players[1], 3) == 0, "empty city roster");
-    Check(Stats::GetNumDistrictsPossible(owner, 3) == 2, "round each city separately");
+    Check(GameCore::Player::Stats::GetNumDistrictsPossible(game.cities.players[1], 3) == 0, "empty city roster");
+    Check(GameCore::Player::Stats::GetNumDistrictsPossible(owner, 3) == 2, "round each city separately");
     auto& second = owner.cities.try_emplace(43, WorkerCityID{0, 43}, game.grants.State(0).religion).first->second;
     second.queue.effects.districts = &b;
     second.city.population = 1;
     b.ChangeExtraDistricts(2);
-    Check(Stats::GetNumDistrictsPossible(owner, 3) == 5, "sum live city capacities and bonuses");
-    Check(Stats::GetNumDistrictsPossible(owner, 0) == 2, "delegate per-city population rule");
+    Check(GameCore::Player::Stats::GetNumDistrictsPossible(owner, 3) == 5, "sum live city capacities and bonuses");
+    Check(GameCore::Player::Stats::GetNumDistrictsPossible(owner, 0) == 2, "delegate per-city population rule");
     a.extra_districts = INT32_MAX - 2;
-    Check(Stats::GetNumDistrictsPossible(owner, 3) == INT32_MIN + 2, "signed 32-bit accumulation");
+    Check(GameCore::Player::Stats::GetNumDistrictsPossible(owner, 3) == INT32_MIN + 2, "signed 32-bit accumulation");
 }
 
 void TestThemedBuildings() {
-    test::ConstructionFixture game;
+    Test::ConstructionFixture game;
     auto& owner = game.grants.State(0);
-    found_city::Record second{{0, 43}, owner.religion};
-    relics::Rules defs;
+    GameCore::City::Instance second{{0, 43}, owner.religion};
+    Relics::Rules defs;
     defs.buildings.resize(3);
     for (auto& building : defs.buildings) building.rows = {{0, 1, 5}};
-    relics::Culture works{game.gameplay, defs};
+    Relics::Culture works{game.gameplay, defs};
     works.works.emplace_back(0, 0, "", 1);
-    tourism::Rules rules{game.cities};
+    Tourism::Rules rules{game.cities};
     rules.great_works = &works;
     game.city.buildings.entries = {{1, -1, true}, {}, {3}};
     second.buildings.entries = {{4}, {5}, {}};
-    relics::Buildings a{game.city.identity, game.city.buildings,
+    Relics::Buildings a{game.city.identity, game.city.buildings,
         {{2, {{0, 0}}}, {1, {{0, 99}}}, {0, {{0, 0}}}}};
-    relics::Buildings b{second.identity, second.buildings, {{0, {{0}}}, {1, {{0, 0}}}}};
-    const tourism::City cities[]{{game.city, rules, &a}, {second, rules, &b}};
-    tourism::Player player{0};
-    congress::Player congress;
+    Relics::Buildings b{second.identity, second.buildings, {{0, {{0}}}, {1, {{0, 0}}}}};
+    const Tourism::City cities[]{{game.city, rules, &a}, {second, rules, &b}};
+    Tourism::Player player{0};
+    GameCore::Player::Congress congress;
     congress.visitor_stats = &player;
-    Stats stats{owner.treasury, congress};
+    GameCore::Player::Stats stats{owner.treasury, congress};
     stats.player = &owner;
     Check(!stats.GetNumThemedBuildings(), "no cities");
     player.cities = cities;
@@ -108,8 +108,8 @@ void TestThemedBuildings() {
 }
 
 void TestGameStats() {
-    initialization::GameSignals signals;
-    GameStats game;
+    GameCore::Game::Signals signals;
+    GameCore::Game::Stats game;
     game.killed = 9;
     game.Initialize(signals, 3, 2);
     Check(game.archive_id == 0xaffff && !signals.building_constructed.Empty() &&
@@ -117,7 +117,7 @@ void TestGameStats() {
     signals.building_constructed.Emit(nullptr, 1, 7, true);
     signals.building_constructed.Emit(nullptr, 1, 7, false);
     Check(game.buildings.counts == std::vector<Int>{0, 1}, "construction signal excludes repairs");
-    initialization::StartingUnit unit{1, 2, 19};
+    GameCore::Unit::Instance unit{1, 2, 19};
     game.UnitConstructed(nullptr);
     game.UnitConstructed(&unit);
     game.IncrementNumUnitsConstructed(-1);
@@ -156,7 +156,7 @@ void TestGameStats() {
 void TestActivation() {
     Fixture f;
     auto& s = f.stats;
-    combat::MeleeUnit land{}, air{}, sea{}, other{};
+    Combat::MeleeUnit land{}, air{}, sea{}, other{};
     land.combat = 21;
     land.damage = 50;
     air.combat = 5;
@@ -228,7 +228,7 @@ void TestYields() {
     const CityYields* cities[]{&a.yields, &b.yields};
     s.cities = cities;
     a.defs.terrains = {{111}};
-    a.defs.terrain_changes = {{111, {plot_yield::food, 2}}};
+    a.defs.terrain_changes = {{111, {PlotYield::food, 2}}};
     a.state.plots = {0};
     a.rules.plots[0].terrain = 0;
     a.citizens.plots = {{1, 0}};
@@ -261,7 +261,7 @@ void TestPlots() {
     auto& map = town.rules;
     auto& plots = map.plots;
     town.defs.features = {{42, true}};
-    plot_yield::DistrictState district{1};
+    PlotYield::DistrictState district{1};
     for (Int i = 0; i < 8; ++i) plots[i].owner = 1;
     plots[0].district = &district;
     plots[0].improvement = 7;
@@ -291,7 +291,7 @@ void TestPlots() {
     const CityYields* cities[]{&town.yields};
     s.cities = cities;
     town.yields.happiness = Happiness::Ecstatic;
-    score::CityView view[]{{town.city, town.buildings}};
+    Score::CityView view[]{{town.city, town.buildings}};
     f.score.cities = view;
     Check(s.GetOverallHappiness() == 6 && s.GetNumBuildingsOfType(0) == 1,
           "city happiness index and building count");
@@ -354,8 +354,8 @@ void TestProgress() {
     s.diplomatic_changed = [&](Int id, Int delta, bool flag) {
         signals.emplace_back(id, delta, flag, s.GetDiplomaticVictoryPoints());
     };
-    const auto first = initialization::MakeHash("one");
-    const auto second = initialization::MakeHash("two");
+    const auto first = GameCore::Utilities::MakeHash("one");
+    const auto second = GameCore::Utilities::MakeHash("two");
     s.history.diplomatic_steps = {{first, {96}}, {first, {32}}};
     s.ChangeDiplomaticVictoryPoints() = 128;
     s.ChangeDiplomaticVictoryPointsBasedOnTooltip("one", 3);
@@ -408,9 +408,9 @@ void TestTraining() {
           !s.IsUnitAffectMaxStrengthStats(2) && !s.IsUnitAffectMaxStrengthStats(3) &&
           s.IsUnitAffectMaxStrengthStats(4) && !s.IsUnitAffectMaxStrengthStats(-1) &&
           !s.IsUnitAffectMaxStrengthStats(5), "air, exclusion, missing and explicit formation flags");
-    combat::MeleeUnit melee{};
+    Combat::MeleeUnit melee{};
     melee.combat = 20;
-    melee.era = combat::Era{2, 1};
+    melee.era = Combat::Era{2, 1};
     melee.strength_per_era = 2;
     melee.formation = Formation::corps;
     melee.formation_adjustment = 3;
@@ -447,7 +447,7 @@ void TestUnits() {
     auto& s = f.stats;
     UnitDefinition defs[]{{2, 3}, {0, 3}, {2}};
     s.definitions = defs;
-    combat::MeleeUnit corps{}, army{}, dying{}, civilian{};
+    Combat::MeleeUnit corps{}, army{}, dying{}, civilian{};
     corps.combat = 1;
     corps.formation = Formation::corps;
     army.formation = Formation::army;
@@ -522,7 +522,7 @@ void TestObservations() {
     Fixture f;
     auto& s = f.stats;
     f.congress.met = {1, 63};
-    combat::MeleeUnit unit{};
+    Combat::MeleeUnit unit{};
     for (Int id : {1, 2, 63}) {
         unit.owner = id;
         s.OnPlayerRemovedPlotFeature(id, 99);
@@ -581,7 +581,7 @@ void TestDisasters() {
 
 void TestLifecycle() {
     Fixture f;
-    auto fresh = Stats::Construct(f.owner, f.congress);
+    auto fresh = GameCore::Player::Stats::Construct(f.owner, f.congress);
     Check(fresh.GetPlayer() == &f.owner && &fresh.treasury == &f.owner.treasury &&
           &fresh.congress == &f.congress && !fresh.history.military && !fresh.history.science_q8 &&
           fresh.constructed.empty() && fresh.projects.counts.empty() && fresh.lost_plots.empty() &&

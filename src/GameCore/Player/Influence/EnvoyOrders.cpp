@@ -19,7 +19,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::influence {
+namespace Simulation::Influence {
 namespace {
 
 bool slot(Id id) { return id >= 0 && id < 64; }
@@ -190,18 +190,18 @@ Id EnvoyOrders::GetCopyStrategicsCount(Id owner, Id other) const {
 
 std::uint32_t EnvoyOrders::ResourceClassHash(Id resource) const {
     if (!deals || !deals->definitions) throw std::logic_error("envoy resource copies need definitions");
-    return initialization::MakeHash(deals->definitions->resources.at(resource).class_name.c_str());
+    return GameCore::Utilities::MakeHash(deals->definitions->resources.at(resource).class_name.c_str());
 }
 
 // Linux XP2 RVA 0x21f1880
 bool EnvoyOrders::IsResourceStrategic(Id resource) const {
-    static const auto strategic = initialization::MakeHash("RESOURCECLASS_STRATEGIC");
+    static const auto strategic = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
     return resource != none && ResourceClassHash(resource) == strategic;
 }
 
 // Linux XP2 RVA 0x21f17f0
 bool EnvoyOrders::IsResourceLuxury(Id resource) const {
-    static const auto luxury = initialization::MakeHash("RESOURCECLASS_LUXURY");
+    static const auto luxury = GameCore::Utilities::MakeHash("RESOURCECLASS_LUXURY");
     return resource != none && ResourceClassHash(resource) == luxury;
 }
 
@@ -335,12 +335,12 @@ Id EnvoyOrders::GetSuzerain(Id recipient) const {
 
 namespace {
 
-bool open(const diplomacy::DiplomaticRelations& game, Id other, Id recipient) {
+bool open(const GameCore::Game::DiplomaticRelations& game, Id other, Id recipient) {
     return game.player(other).open_borders_from.at(recipient) != 0 ||
            game.IsAllied(other, recipient) || game.IsPermanentlyAllied(other, recipient);
 }
 
-void change_visibility(diplomacy::RelationEffects& effects, Id recipient, Id player, bool grant) {
+void change_visibility(Diplomacy::RelationEffects& effects, Id recipient, Id player, bool grant) {
     if (effects.sight) {
         if (grant) effects.sight->AddOutgoingVisibility(recipient, player);
         else effects.sight->RemoveOutgoingVisibility(recipient, player);
@@ -525,9 +525,9 @@ void EnvoyOrders::OnPlayerDestroyed(Id owner, Id destroyed) {
 }
 
 // Linux XP2 RVA 0x2b24030
-void EnvoyOrders::OnCityLiberated(Id owner, Id liberator, const found_city::Record* city) {
-    if (!city || city->key.owner != owner || !city_transfer::IsOriginalCapital(*city) ||
-        city_transfer::GetOriginalOwner(*city) != owner) return;
+void EnvoyOrders::OnCityLiberated(Id owner, Id liberator, const GameCore::City::Instance* city) {
+    if (!city || city->key.owner != owner || !CityTransfer::IsOriginalCapital(*city) ||
+        CityTransfer::GetOriginalOwner(*city) != owner) return;
     ClearAllTokensReceived(owner);
     if (!players.contains(liberator) || !CanGiveInfluence(Owner(liberator)) ||
         !CanReceiveInfluence(Owner(owner)) || !game_present || !liberated_envoys) return;
@@ -572,7 +572,7 @@ void EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount(Id owner, Id delta) {
 }
 
 // Linux XP2 RVA 0x28996a0
-void EnvoyOrders::OnCityToken(found_city::World& world, found_city::Record& city,
+void EnvoyOrders::OnCityToken(GameCore::City::Placement& world, GameCore::City::Instance& city,
                               Id sender, Id recipient, Id delta) const {
     if (!players.contains(sender) || !players.contains(recipient) || city.key.owner != recipient) return;
     auto& owner = world.players.at(recipient);
@@ -614,7 +614,7 @@ Id EnvoyPlayer::GetSendInfluenceTokenFavorByBonusType(Id bonus) const {
     return favor_by_bonus.at(bonus);
 }
 
-void EnvoyOrders::BindGame(initialization::Initializer& world) {
+void EnvoyOrders::BindGame(Initialization::Initializer& world) {
     game = &world;
     game->GetSignals().envoys = this;
     for (auto& [id, row] : players) row.influence.parent = &world.players.at(id);
@@ -719,8 +719,8 @@ Id EnvoyOrders::GetCurrentGovernment(Id player) const {
 
 // Linux XP2 RVA 0x2c0b710
 bool EnvoyOrders::HasAnyRoute(Id sender, Id recipient) const {
-    return trade && (diplomacy::CountOutgoingRoutesTo(*trade, sender, recipient) > 0 ||
-                     diplomacy::CountOutgoingRoutesTo(*trade, recipient, sender) > 0);
+    return trade && (Diplomacy::CountOutgoingRoutesTo(*trade, sender, recipient) > 0 ||
+                     Diplomacy::CountOutgoingRoutesTo(*trade, recipient, sender) > 0);
 }
 
 Id EnvoyOrders::GetReligionInMajorityOfCities(Id player) const {
@@ -732,7 +732,7 @@ void EnvoyOrders::LogTokenGiven(Id sender, Id recipient, bool was_suzerain) {
     if (signals.log) signals.log(sender, recipient, was_suzerain);
 }
 
-void EnvoyOrders::Bind(player_operations::Manager& manager) {
+void EnvoyOrders::Bind(PlayerOperations::Manager& manager) {
     if (!manager.calls.valid_player) {
         manager.calls.valid_player = [this](Id id) { return slot(id) && players.contains(id); };
     }
@@ -742,21 +742,25 @@ void EnvoyOrders::Bind(player_operations::Manager& manager) {
     };
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x234db20
-bool AdjustInfluencePointsPerTurn::Initialize(std::optional<Id> amount_q8) {
+bool AdjustInfluencePointsPerTurn::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234dba0
-bool AdjustInfluencePointsPerTurn::Apply(EnvoyPlayer& p) const {
-    p.influence.ChangeBasePointsPerTurn(product(amount, 256), p.observe);
+bool AdjustInfluencePointsPerTurn::Apply(Simulation::Influence::EnvoyPlayer& p) const {
+    p.influence.ChangeBasePointsPerTurn(Simulation::Influence::product(amount, 256), p.observe);
     return true;
 }
 
 // Linux XP2 RVA 0x234dbe0
-bool AdjustInfluencePointsPerTurn::Remove(EnvoyPlayer& p) const {
-    p.influence.ChangeBasePointsPerTurn(product(amount, -256), p.observe);
+bool AdjustInfluencePointsPerTurn::Remove(Simulation::Influence::EnvoyPlayer& p) const {
+    p.influence.ChangeBasePointsPerTurn(Simulation::Influence::product(amount, -256), p.observe);
     return true;
 }
 
@@ -767,13 +771,13 @@ bool AdjustDisableInfluence::Initialize(std::optional<bool> value) {
 }
 
 // Linux XP2 RVA 0x23a47b0
-bool AdjustDisableInfluence::Apply(EnvoyPlayer& p) const {
+bool AdjustDisableInfluence::Apply(Simulation::Influence::EnvoyPlayer& p) const {
     p.influence.SetNotEarningPoints(disable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a47d0
-bool AdjustDisableInfluence::Remove(EnvoyPlayer& p) const {
+bool AdjustDisableInfluence::Remove(Simulation::Influence::EnvoyPlayer& p) const {
     p.influence.SetNotEarningPoints(!disable);
     return true;
 }
@@ -782,40 +786,40 @@ bool AdjustDisableInfluence::Remove(EnvoyPlayer& p) const {
 bool AdjustDisableInfluence::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x234f360
-bool AdjustPlayerLevyDiscount::Initialize(Id percent_q8) {
+bool AdjustPlayerLevyDiscount::Initialize(Simulation::Influence::Id percent_q8) {
     percent = percent_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234f3e0
-bool AdjustPlayerLevyDiscount::Apply(EnvoyPlayer& player) const {
+bool AdjustPlayerLevyDiscount::Apply(Simulation::Influence::EnvoyPlayer& player) const {
     player.levy.AddLevyDiscountPercent(percent);
     return true;
 }
 
 // Linux XP2 RVA 0x234f400
-bool AdjustPlayerLevyDiscount::Remove(EnvoyPlayer& player) const {
+bool AdjustPlayerLevyDiscount::Remove(Simulation::Influence::EnvoyPlayer& player) const {
     player.levy.RemoveLevyDiscountPercent(percent);
     return true;
 }
 
 // Linux XP2 RVA 0x23aac10
-bool AlliancePlayersShareSuzerain::Initialize(modifiers::Object source) {
+bool AlliancePlayersShareSuzerain::Initialize(Simulation::Modifiers::Object source) {
     owner = std::move(source);
     return true;
 }
 
 // Linux XP2 RVA 0x23aac70
-bool AlliancePlayersShareSuzerain::Apply(EnvoyOrders& orders,
-        const modifiers::collections::DiplomaticRoster& groups) const {
+bool AlliancePlayersShareSuzerain::Apply(Simulation::Influence::EnvoyOrders& orders,
+        const Simulation::Modifiers::Collections::DiplomaticRoster& groups) const {
     if (const auto pair = groups.AllianceFor(owner))
         orders.relations.SetSharesSuzerain(pair->first, pair->second, true, orders.turn);
     return true;
 }
 
 // Linux XP2 RVA 0x23aacc0
-bool AlliancePlayersShareSuzerain::Remove(EnvoyOrders& orders,
-        const modifiers::collections::DiplomaticRoster& groups) const {
+bool AlliancePlayersShareSuzerain::Remove(Simulation::Influence::EnvoyOrders& orders,
+        const Simulation::Modifiers::Collections::DiplomaticRoster& groups) const {
     if (const auto pair = groups.AllianceFor(owner))
         orders.relations.SetSharesSuzerain(pair->first, pair->second, false, orders.turn);
     return true;
@@ -825,13 +829,13 @@ bool AlliancePlayersShareSuzerain::Remove(EnvoyOrders& orders,
 bool AdjustPlayerSuzerainBonusDisabled::Initialize() { return true; }
 
 // Linux XP2 RVA 0x23d5140
-bool AdjustPlayerSuzerainBonusDisabled::Apply(EnvoyOrders& orders, Id owner) const {
+bool AdjustPlayerSuzerainBonusDisabled::Apply(Simulation::Influence::EnvoyOrders& orders, Simulation::Influence::Id owner) const {
     orders.ChangeSuzerainUniqueBonusDisabledCount(owner, 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d5160
-bool AdjustPlayerSuzerainBonusDisabled::Remove(EnvoyOrders& orders, Id owner) const {
+bool AdjustPlayerSuzerainBonusDisabled::Remove(Simulation::Influence::EnvoyOrders& orders, Simulation::Influence::Id owner) const {
     orders.ChangeSuzerainUniqueBonusDisabledCount(owner, -1);
     return true;
 }
@@ -840,201 +844,197 @@ bool AdjustPlayerSuzerainBonusDisabled::Remove(EnvoyOrders& orders, Id owner) co
 bool AdjustPlayerSuzerainBonusDisabled::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x234f600
-bool AdjustPlayerOpenBordersFromInfluence::Initialize(std::optional<Id> player) {
+bool AdjustPlayerOpenBordersFromInfluence::Initialize(std::optional<Simulation::Influence::Id> player) {
     if (!player) return false;
     other = *player;
     return true;
 }
 
 // Linux XP2 RVA 0x234f630
-bool AdjustPlayerOpenBordersFromInfluence::Apply(EnvoyOrders& orders, Id owner) const {
+bool AdjustPlayerOpenBordersFromInfluence::Apply(Simulation::Influence::EnvoyOrders& orders, Simulation::Influence::Id owner) const {
     orders.IncrementOpenBordersCount(owner, other);
     return true;
 }
 
 // Linux XP2 RVA 0x234f650
-bool AdjustPlayerOpenBordersFromInfluence::Remove(EnvoyOrders& orders, Id owner) const {
+bool AdjustPlayerOpenBordersFromInfluence::Remove(Simulation::Influence::EnvoyOrders& orders, Simulation::Influence::Id owner) const {
     orders.DecrementOpenBordersCount(owner, other);
     return true;
 }
 
 // Linux XP2 RVA 0x234b220
-bool AdjustDuplicateFirstInfluenceToken::Initialize(std::optional<Id> amount_q8) {
+bool AdjustDuplicateFirstInfluenceToken::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234b2a0
-bool AdjustDuplicateFirstInfluenceToken::Apply(PlayerInfluence& p, const Player& player) const {
-    if (!CanGiveInfluence(player)) return false;
+bool AdjustDuplicateFirstInfluenceToken::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    if (!Simulation::Influence::CanGiveInfluence(player)) return false;
     p.ChangeDuplicateFirstTokens(player, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b2e0
-bool AdjustDuplicateFirstInfluenceToken::Remove(PlayerInfluence& p, const Player& player) const {
-    if (!CanGiveInfluence(player)) return false;
-    p.ChangeDuplicateFirstTokens(player, subtract(0, amount));
+bool AdjustDuplicateFirstInfluenceToken::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    if (!Simulation::Influence::CanGiveInfluence(player)) return false;
+    p.ChangeDuplicateFirstTokens(player, Simulation::Influence::subtract(0, amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2350ad0
-bool AdjustPlayerTokenOnFirstMeeting::Initialize(std::optional<Id> amount_q8) {
+bool AdjustPlayerTokenOnFirstMeeting::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2350b50
-bool AdjustPlayerTokenOnFirstMeeting::Apply(PlayerInfluence& p, const Player& player) const {
-    if (!CanGiveInfluence(player)) return false;
+bool AdjustPlayerTokenOnFirstMeeting::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    if (!Simulation::Influence::CanGiveInfluence(player)) return false;
     p.ChangeTokensOnFirstToMeet(player, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350b90
-bool AdjustPlayerTokenOnFirstMeeting::Remove(PlayerInfluence& p, const Player& player) const {
-    if (!CanGiveInfluence(player)) return false;
-    p.ChangeTokensOnFirstToMeet(player, subtract(0, amount));
+bool AdjustPlayerTokenOnFirstMeeting::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    if (!Simulation::Influence::CanGiveInfluence(player)) return false;
+    p.ChangeTokensOnFirstToMeet(player, Simulation::Influence::subtract(0, amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2350bf0
-bool AdjustPlayerTokenOnTradeRouteStarted::Initialize(std::optional<Id> amount_q8) {
+bool AdjustPlayerTokenOnTradeRouteStarted::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2350c70
-bool AdjustPlayerTokenOnTradeRouteStarted::Apply(PlayerInfluence& p, const Player& player) const {
-    if (!CanGiveInfluence(player)) return false;
+bool AdjustPlayerTokenOnTradeRouteStarted::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    if (!Simulation::Influence::CanGiveInfluence(player)) return false;
     p.ChangeTokensOnTradeRouteStarted(player, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350cb0
-bool AdjustPlayerTokenOnTradeRouteStarted::Remove(PlayerInfluence& p, const Player& player) const {
-    if (!CanGiveInfluence(player)) return false;
-    p.ChangeTokensOnTradeRouteStarted(player, subtract(0, amount));
+bool AdjustPlayerTokenOnTradeRouteStarted::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    if (!Simulation::Influence::CanGiveInfluence(player)) return false;
+    p.ChangeTokensOnTradeRouteStarted(player, Simulation::Influence::subtract(0, amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234b340
-bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize(std::optional<Id> amount_q8) {
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234b3c0
-bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply(PlayerInfluence& p, const Player& player) const {
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
     p.ChangeDuplicateTokensWhenRivalGovernment(player, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b3e0
-bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove(PlayerInfluence& p, const Player& player) const {
-    p.ChangeDuplicateTokensWhenRivalGovernment(player, subtract(0, amount));
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    p.ChangeDuplicateTokensWhenRivalGovernment(player, Simulation::Influence::subtract(0, amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234b420
-bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize(std::optional<Id> amount_q8) {
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234b4a0
-bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply(PlayerInfluence& p, const Player& player) const {
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
     p.ChangeDuplicateTokensWhenTradeRouteTo(player, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b4c0
-bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove(PlayerInfluence& p, const Player& player) const {
-    p.ChangeDuplicateTokensWhenTradeRouteTo(player, subtract(0, amount));
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    p.ChangeDuplicateTokensWhenTradeRouteTo(player, Simulation::Influence::subtract(0, amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a4f80
-bool AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize(std::optional<Id> amount_q8) {
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a5000
-bool AdjustDuplicateInfluenceTokenWhenSameReligion::Apply(PlayerInfluence& p, const Player& player) const {
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
     p.ChangeDuplicateTokensWhenSameReligion(player, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5020
-bool AdjustDuplicateInfluenceTokenWhenSameReligion::Remove(PlayerInfluence& p, const Player& player) const {
-    p.ChangeDuplicateTokensWhenSameReligion(player, subtract(0, amount));
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
+    p.ChangeDuplicateTokensWhenSameReligion(player, Simulation::Influence::subtract(0, amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2352810
-bool AdjustPlayerYieldChangePerTributary::Initialize(std::optional<Id> definition,
-                                                      std::optional<Id> amount_q8) {
+bool AdjustPlayerYieldChangePerTributary::Initialize(std::optional<Simulation::Influence::Id> definition,
+                                                      std::optional<Simulation::Influence::Id> amount_q8) {
     yield = definition.value_or(0);
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23528d0
-bool AdjustPlayerYieldChangePerTributary::Apply(EnvoyPlayer& p) const {
-    p.ChangeYieldPerTributary(yield, product(amount, 256));
+bool AdjustPlayerYieldChangePerTributary::Apply(Simulation::Influence::EnvoyPlayer& p) const {
+    p.ChangeYieldPerTributary(yield, Simulation::Influence::product(amount, 256));
     return true;
 }
 
 // Linux XP2 RVA 0x2352920
-bool AdjustPlayerYieldChangePerTributary::Remove(EnvoyPlayer& p) const {
-    p.ChangeYieldPerTributary(yield, product(amount, -256));
+bool AdjustPlayerYieldChangePerTributary::Remove(Simulation::Influence::EnvoyPlayer& p) const {
+    p.ChangeYieldPerTributary(yield, Simulation::Influence::product(amount, -256));
     return true;
 }
 
 // Linux XP2 RVA 0x2352990
-bool AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize(std::optional<Id> definition,
-                                                               std::optional<Id> amount_q8) {
+bool AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize(std::optional<Simulation::Influence::Id> definition,
+                                                               std::optional<Simulation::Influence::Id> amount_q8) {
     yield = definition.value_or(0);
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2352a50
-bool AdjustPlayerYieldChangePerUsedInfluenceToken::Apply(EnvoyPlayer& p) const {
-    p.ChangeYieldPerGivenToken(yield, product(amount, 256));
+bool AdjustPlayerYieldChangePerUsedInfluenceToken::Apply(Simulation::Influence::EnvoyPlayer& p) const {
+    p.ChangeYieldPerGivenToken(yield, Simulation::Influence::product(amount, 256));
     return true;
 }
 
 // Linux XP2 RVA 0x2352aa0
-bool AdjustPlayerYieldChangePerUsedInfluenceToken::Remove(EnvoyPlayer& p) const {
-    p.ChangeYieldPerGivenToken(yield, product(amount, -256));
+bool AdjustPlayerYieldChangePerUsedInfluenceToken::Remove(Simulation::Influence::EnvoyPlayer& p) const {
+    p.ChangeYieldPerGivenToken(yield, Simulation::Influence::product(amount, -256));
     return true;
 }
 
 // Linux XP2 RVA 0x2352c90
-bool AdjustPlayerYieldModifierPerTributary::Initialize(std::optional<Id> definition,
-                                                        std::optional<Id> amount_q8) {
+bool AdjustPlayerYieldModifierPerTributary::Initialize(std::optional<Simulation::Influence::Id> definition,
+                                                        std::optional<Simulation::Influence::Id> amount_q8) {
     yield = definition.value_or(0);
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2352d50
-bool AdjustPlayerYieldModifierPerTributary::Apply(EnvoyPlayer& p) const {
-    p.ChangeYieldModifierPerTributary(yield, product(amount, 256));
+bool AdjustPlayerYieldModifierPerTributary::Apply(Simulation::Influence::EnvoyPlayer& p) const {
+    p.ChangeYieldModifierPerTributary(yield, Simulation::Influence::product(amount, 256));
     return true;
 }
 
 // Linux XP2 RVA 0x2352da0
-bool AdjustPlayerYieldModifierPerTributary::Remove(EnvoyPlayer& p) const {
-    p.ChangeYieldModifierPerTributary(yield, product(amount, -256));
+bool AdjustPlayerYieldModifierPerTributary::Remove(Simulation::Influence::EnvoyPlayer& p) const {
+    p.ChangeYieldModifierPerTributary(yield, Simulation::Influence::product(amount, -256));
     return true;
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x23a4730
 const char* AdjustDisableInfluence::GetTypeName() { return "EFFECT_ADJUST_DISABLE_INFLUENCE"; }
@@ -1057,10 +1057,6 @@ void AdjustDisableInfluence::Construct() {
     ::xp2::unimplemented(0x2580e70);
 }
 
-} // namespace c6::influence
-
-namespace c6::influence {
-
 // Linux XP2 RVA 0x234b200
 const char* AdjustDuplicateFirstInfluenceToken::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN"; }
 
@@ -1081,10 +1077,6 @@ void AdjustDuplicateFirstInfluenceToken::Construct() {
     */
     ::xp2::unimplemented(0x2486450);
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x234b320
 const char* AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT"; }
@@ -1107,10 +1099,6 @@ void AdjustDuplicateInfluenceTokenWhenRivalGovernment::Construct() {
     ::xp2::unimplemented(0x24869b0);
 }
 
-} // namespace c6::influence
-
-namespace c6::influence {
-
 // Linux XP2 RVA 0x23a4f60
 const char* AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_SAME_RELIGION"; }
 
@@ -1131,10 +1119,6 @@ void AdjustDuplicateInfluenceTokenWhenSameReligion::Construct() {
     */
     ::xp2::unimplemented(0x2582a10);
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x234b400
 const char* AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_TRADE_ROUTE_TO"; }
@@ -1157,10 +1141,6 @@ void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Construct() {
     ::xp2::unimplemented(0x2486f10);
 }
 
-} // namespace c6::influence
-
-namespace c6::influence {
-
 // Linux XP2 RVA 0x234db00
 const char* AdjustInfluencePointsPerTurn::GetTypeName() { return "EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN"; }
 
@@ -1181,10 +1161,6 @@ void AdjustInfluencePointsPerTurn::Construct() {
     */
     ::xp2::unimplemented(0x24910e0);
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x234f340
 const char* AdjustPlayerLevyDiscount::GetTypeName() { return "EFFECT_ADJUST_PLAYER_LEVY_DISCOUNT_PERCENT"; }
@@ -1207,10 +1183,6 @@ void AdjustPlayerLevyDiscount::Construct() {
     ::xp2::unimplemented(0x24982e0);
 }
 
-} // namespace c6::influence
-
-namespace c6::influence {
-
 // Linux XP2 RVA 0x234f5e0
 const char* AdjustPlayerOpenBordersFromInfluence::GetTypeName() { return "EFFECT_ADJUST_PLAYER_OPEN_BORDERS_FROM_INFLUENCE"; }
 
@@ -1231,10 +1203,6 @@ void AdjustPlayerOpenBordersFromInfluence::Construct() {
     */
     ::xp2::unimplemented(0x2499300);
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x23d5110
 const char* AdjustPlayerSuzerainBonusDisabled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SUZERAIN_BONUS_DISABLED"; }
@@ -1257,10 +1225,6 @@ void AdjustPlayerSuzerainBonusDisabled::Construct() {
     ::xp2::unimplemented(0x26056e0);
 }
 
-} // namespace c6::influence
-
-namespace c6::influence {
-
 // Linux XP2 RVA 0x2350ab0
 const char* AdjustPlayerTokenOnFirstMeeting::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOKEN_ON_FIRST_MEETING"; }
 
@@ -1281,10 +1245,6 @@ void AdjustPlayerTokenOnFirstMeeting::Construct() {
     */
     ::xp2::unimplemented(0x249dac0);
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x2350bd0
 const char* AdjustPlayerTokenOnTradeRouteStarted::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOKEN_ON_TRADE_ROUTE_STARTED"; }
@@ -1307,10 +1267,6 @@ void AdjustPlayerTokenOnTradeRouteStarted::Construct() {
     ::xp2::unimplemented(0x249e020);
 }
 
-} // namespace c6::influence
-
-namespace c6::influence {
-
 // Linux XP2 RVA 0x23527f0
 const char* AdjustPlayerYieldChangePerTributary::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_TRIBUTARY"; }
 
@@ -1331,10 +1287,6 @@ void AdjustPlayerYieldChangePerTributary::Construct() {
     */
     ::xp2::unimplemented(0x24a5610);
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x2352970
 const char* AdjustPlayerYieldChangePerUsedInfluenceToken::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN"; }
@@ -1357,10 +1309,6 @@ void AdjustPlayerYieldChangePerUsedInfluenceToken::Construct() {
     ::xp2::unimplemented(0x24a5b70);
 }
 
-} // namespace c6::influence
-
-namespace c6::influence {
-
 // Linux XP2 RVA 0x2352c70
 const char* AdjustPlayerYieldModifierPerTributary::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_TRIBUTARY"; }
 
@@ -1381,10 +1329,6 @@ void AdjustPlayerYieldModifierPerTributary::Construct() {
     */
     ::xp2::unimplemented(0x24a6630);
 }
-
-} // namespace c6::influence
-
-namespace c6::influence {
 
 // Linux XP2 RVA 0x23aabf0
 const char* AlliancePlayersShareSuzerain::GetTypeName() { return "EFFECT_ALLIANCE_SHARE_SUZERAIN"; }
@@ -1409,4 +1353,4 @@ void AlliancePlayersShareSuzerain::Construct() {
     ::xp2::unimplemented(0x259a430);
 }
 
-} // namespace c6::influence
+} // namespace GameEffects::Effects

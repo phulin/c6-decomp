@@ -12,15 +12,15 @@ const char* AdjustUnitEnableWallAttackWholeGame::GetTypeName() { return "EFFECT_
 void AdjustUnitEnableWallAttackWholeGame::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2611dc0
-AdjustUnitEnableWallAttackWholeGame::AdjustUnitEnableWallAttackWholeGame(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustUnitEnableWallAttackWholeGame::AdjustUnitEnableWallAttackWholeGame(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x2438530
 AdjustUnitEnableWallAttackWholeGame::~AdjustUnitEnableWallAttackWholeGame() = default;
 
 // Linux XP2 RVA 0x23d7be0
-bool AdjustUnitEnableWallAttackWholeGame::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustUnitEnableWallAttackWholeGame::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     m_Enable = args.GetBooleanValue("Enable", false);
     return true;
 }
@@ -28,7 +28,7 @@ bool AdjustUnitEnableWallAttackWholeGame::Initialize(const c6::modifiers::Defini
 // Linux XP2 RVA 0x23d7c40
 bool AdjustUnitEnableWallAttackWholeGame::Apply(const Player& object) {
     auto& grants = data_.terrain.world.build.game.grants;
-    auto& manager = c6::initialization::UnitManager::ForPlayer(grants, object.GetID());
+    auto& manager = Simulation::Initialization::UnitManager::ForPlayer(grants, object.GetID());
     manager.ChangeEnableWallAttackWholeGame(m_Enable ? 1 : -1);
     return true;
 }
@@ -36,7 +36,7 @@ bool AdjustUnitEnableWallAttackWholeGame::Apply(const Player& object) {
 // Linux XP2 RVA 0x23d7c70
 bool AdjustUnitEnableWallAttackWholeGame::Remove(const Player& object) {
     auto& grants = data_.terrain.world.build.game.grants;
-    auto& manager = c6::initialization::UnitManager::ForPlayer(grants, object.GetID());
+    auto& manager = Simulation::Initialization::UnitManager::ForPlayer(grants, object.GetID());
     manager.ChangeEnableWallAttackWholeGame(m_Enable ? -1 : 1);
     return true;
 }

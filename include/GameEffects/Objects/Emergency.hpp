@@ -8,33 +8,37 @@
 
 #include <string>
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
 struct EmergencyInterface : ObjectInterface {
-    virtual congress::EmergencyStore::Key GetEmergency() const = 0;
+    virtual Congress::EmergencyStore::Key GetEmergency() const = 0;
 };
 
-struct EmergencyObject final : ModifierObject, EmergencyInterface, GameInterface, PlayerInterface, CityInterface {
-    EmergencyObject(Objects& objects, const congress::EmergencyStore& store,
-                    map::CityManager cities, congress::EmergencyStore::Key key);
-    ObjectTypeId GetTypeId() const override;
+}
+
+namespace GameEffects::Objects {
+
+struct Emergency final : ModifierObject, Simulation::Modifiers::Events::EmergencyInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::CityInterface {
+    Emergency(Simulation::Modifiers::Events::Objects& objects, const Simulation::Congress::EmergencyStore& store,
+                    GameCore::City::CManager cities, Simulation::Congress::EmergencyStore::Key key);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    congress::EmergencyStore::Key GetEmergency() const override;
-    Player* EditPlayer() override;
-    const Player* GetPlayer() const override;
-    Id GetPlayerId() const override;
-    City* EditCity() override;
-    City* GetCity() const override;
-    Component GetCityComponentId() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Congress::EmergencyStore::Key GetEmergency() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
+    Simulation::Modifiers::Events::City* EditCity() override;
+    Simulation::Modifiers::Events::City* GetCity() const override;
+    Simulation::Modifiers::Events::Component GetCityComponentId() const override;
 private:
-    Objects& objects;
-    const congress::EmergencyStore& store;
-    map::CityManager cities;
-    congress::EmergencyStore::Key key;
+    Simulation::Modifiers::Events::Objects& objects;
+    const Simulation::Congress::EmergencyStore& store;
+    GameCore::City::CManager cities;
+    Simulation::Congress::EmergencyStore::Key key;
 
 public:
     // XP2 declaration 0x23eac60
@@ -52,4 +56,4 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

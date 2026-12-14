@@ -8,16 +8,16 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
-void CityEventSignals::Forward(city_transfer::Step step, const found_city::Record& city, Int player) {
-    using enum city_transfer::Step;
+void CityEventSignals::Forward(CityTransfer::Step step, const GameCore::City::Instance& city, Int player) {
+    using enum Simulation::CityTransfer::Step;
     switch (step) {
     case occupied: players.signals.occupied.Emit(player, &city.key); break;
     case last_occupied: players.signals.last_occupied.Emit(player, &city.key); break;
     case destroying: players.signals.destroyed.Emit(&city.key); break;
-    case city_transfer::Step::liberated: this->liberated.Emit(player, &city.key); break;
-    case city_transfer::Step::razed: this->razed.Emit(player, &city.key); break;
+    case CityTransfer::Step::liberated: this->liberated.Emit(player, &city.key); break;
+    case CityTransfer::Step::razed: this->razed.Emit(player, &city.key); break;
     default: break;
     }
 }
@@ -37,11 +37,15 @@ void CityEventSignals::SetHasCityConvertedBy(Int owner, Int responsible, bool va
     }
 }
 
-const found_city::Record* CityHistoryRequirement::City() const {
+const GameCore::City::Instance* CityHistoryRequirement::City() const {
     auto city = events_.city(GetSubject());
     if (!city) city = events_.city(GetContext());
     return city.value_or(nullptr);
 }
+
+}
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23778d0
 std::string_view CityOriginalOwner::GetTypeName() { return "REQUIREMENT_CITY_IS_ORIGINAL_OWNER"; }
@@ -67,92 +71,100 @@ std::string_view CityOwnerAllyIsAtWar::GetTypeName() { return "REQUIREMENT_CITY_
 // Linux XP2 RVA 0x23b42c0
 std::string_view CityRazed::GetTypeName() { return "REQUIREMENT_CITY_RAZED"; }
 
-bool CityEventSignals::Register(modifiers::RequirementSystem& system, std::uint32_t type,
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
+bool CityEventSignals::Register(GameEffects::RequirementSystem& system, std::uint32_t type,
                                 std::string_view name) {
-    modifiers::RequirementSystem::Factory factory;
-    if (name == CityOriginalOwner::GetTypeName())
-        factory.create = [this] { return std::make_shared<CityOriginalOwner>(*this); };
-    else if (name == CityTransferTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<CityTransferTypeMatches>(*this); };
-    else if (name == FriendlyCityOccupied::GetTypeName())
-        factory.create = [this] { return std::make_shared<FriendlyCityOccupied>(*this); };
-    else if (name == CityConverted::GetTypeName())
-        factory.create = [this] { return std::make_shared<CityConverted>(*this); };
-    else if (name == CityLiberated::GetTypeName())
-        factory.create = [this] { return std::make_shared<CityLiberated>(*this); };
-    else if (name == CityOccupied::GetTypeName())
-        factory.create = [this] { return std::make_shared<CityOccupied>(*this); };
-    else if (name == CityOwnerAllyIsAtWar::GetTypeName())
-        factory.create = [this] { return std::make_shared<CityOwnerAllyIsAtWar>(*this); };
-    else if (name == CityRazed::GetTypeName())
-        factory.create = [this] { return std::make_shared<CityRazed>(*this); };
+    GameEffects::RequirementSystem::Factory factory;
+    if (name == GameEffects::Requirements::CityOriginalOwner::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityOriginalOwner>(*this); };
+    else if (name == GameEffects::Requirements::CityTransferTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityTransferTypeMatches>(*this); };
+    else if (name == GameEffects::Requirements::FriendlyCityOccupied::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::FriendlyCityOccupied>(*this); };
+    else if (name == GameEffects::Requirements::CityConverted::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityConverted>(*this); };
+    else if (name == GameEffects::Requirements::CityLiberated::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityLiberated>(*this); };
+    else if (name == GameEffects::Requirements::CityOccupied::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityOccupied>(*this); };
+    else if (name == GameEffects::Requirements::CityOwnerAllyIsAtWar::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityOwnerAllyIsAtWar>(*this); };
+    else if (name == GameEffects::Requirements::CityRazed::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityRazed>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x23778f0
-bool CityOriginalOwner::OnInitialize(const Parameters&) {
+bool CityOriginalOwner::OnInitialize(const Simulation::Requirements::Parameters&) {
     const auto* city = City();
-    SetState(city && city->key.owner != -1 && city->key.owner == city_transfer::GetOriginalOwner(*city)
-        ? AlwaysMet : NeverMet);
+    SetState(city && city->key.owner != -1 && city->key.owner == Simulation::CityTransfer::GetOriginalOwner(*city)
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x2377a20
-bool CityTransferTypeMatches::OnInitialize(const Parameters& params) {
+bool CityTransferTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& params) {
     const auto name = events_.transfer_type ? events_.transfer_type(params) : "";
-    const auto type = initialization::MakeHash(name.c_str());
+    const auto type = GameCore::Utilities::MakeHash(name.c_str());
     const auto* city = City();
-    SetState(city && city->key.owner != -1 && city_transfer::GetLastTransferType(*city) == type
-        ? AlwaysMet : NeverMet);
+    SetState(city && city->key.owner != -1 && Simulation::CityTransfer::GetLastTransferType(*city) == type
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x2379de0
-bool FriendlyCityOccupied::OnInitialize(const Parameters&) {
+bool FriendlyCityOccupied::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x23ff9f0
-        [this](const PlayerView* player) { OnPlayerTurnStart(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnPlayerTurnStart(player); });
     return true;
 }
 
 // Linux XP2 RVA 0x2379f10
-State FriendlyCityOccupied::Test() {
+GameEffects::RequirementState FriendlyCityOccupied::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
     return context && subject && events_.promises.world.IsOccupyingOriginalFriendCity(
-        subject->player.id, context->player.id) ? Met : NotMet;
+        subject->player.id, context->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2379fa0
-void FriendlyCityOccupied::OnPlayerTurnStart(const PlayerView* player) {
+void FriendlyCityOccupied::OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player) {
     const auto* subject = ResolvePlayer(GetSubject());
     if (subject && player && subject->player.id == player->player.id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b0030
-bool CityConverted::OnInitialize(const Parameters&) {
+bool CityConverted::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = events_.converted.Subscribe(
         // Linux XP2 RVA 0x240f330
-        [this](View actor, View recipient, const WorkerCityID& city) {
+        [this](View actor, View recipient, const Simulation::WorkerCityID& city) {
             OnCityConverted(actor, recipient, city);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x23b0160
-State CityConverted::Test() {
+GameEffects::RequirementState CityConverted::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
     return context && subject && events_.promises.world.players.at(context->player.id)
-        .HasCityConvertedBy(subject->player.id) ? Met : NotMet;
+        .HasCityConvertedBy(subject->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b01f0
-void CityConverted::OnCityConverted(View actor, View recipient, const WorkerCityID& city) {
+void CityConverted::OnCityConverted(View actor, View recipient, const Simulation::WorkerCityID& city) {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
     if (!subject || subject->player.id != actor.player.id || !context || context->player.id != city.owner ||
@@ -165,75 +177,75 @@ void CityConverted::OnCityConverted(View actor, View recipient, const WorkerCity
 }
 
 // Linux XP2 RVA 0x23b3520
-bool CityLiberated::OnInitialize(const Parameters& params) {
+bool CityLiberated::OnInitialize(const Simulation::Requirements::Parameters& params) {
     Disconnect();
     only_owner_ = !events_.only_owners_city || events_.only_owners_city(params);
     handles_[0] = events_.liberated.Subscribe(
         // Linux XP2 RVA 0x2410b20
-        [this](Int actor, const WorkerCityID* city) { OnCityLiberated(actor, city); });
+        [this](Int actor, const Simulation::WorkerCityID* city) { OnCityLiberated(actor, city); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b36a0
-State CityLiberated::Test() {
+GameEffects::RequirementState CityLiberated::Test() {
     const auto context = queries_.interface_id(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto* history = world_.relations.sources.at(subject->player.id).occupation;
-    if (!history) return NotMet;
-    if (only_owner_ && history->GetNumCitiesLiberated(*context) > 0) return AlwaysMet;
+    if (!history) return GameEffects::RequirementState::NotMet;
+    if (only_owner_ && history->GetNumCitiesLiberated(*context) > 0) return GameEffects::RequirementState::AlwaysMet;
     // A zero owner count falls through to the same met-player scan as the unrestricted case.
     const auto& observer = world_.relations.player(*context);
     for (Int id : events_.promises.world.treaties().alive)
         if (observer.HasMet(id, world_.relations) && history->GetNumCitiesLiberated(id) > 0)
-            return AlwaysMet;
-    return NotMet;
+            return GameEffects::RequirementState::AlwaysMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b37a0
-void CityLiberated::OnCityLiberated(Int actor, const WorkerCityID* city) {
+void CityLiberated::OnCityLiberated(Int actor, const Simulation::WorkerCityID* city) {
     const auto* context = ResolvePlayer(GetContext());
     if (context && city && queries_.interface_id(GetSubject()) == actor &&
         (!only_owner_ || city->owner == context->player.id)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b3860
-bool CityOccupied::OnInitialize(const Parameters& params) {
+bool CityOccupied::OnInitialize(const Simulation::Requirements::Parameters& params) {
     Disconnect();
     only_owner_ = !events_.only_owners_city || events_.only_owners_city(params);
     auto& signals = queries_.signals;
     // Linux XP2 RVA 0x2410c00
-    auto occupied = [this](Int previous, const WorkerCityID* city) { OnCityOccupied(previous, city); };
+    auto occupied = [this](Int previous, const Simulation::WorkerCityID* city) { OnCityOccupied(previous, city); };
     handles_[0] = signals.occupied.Subscribe(occupied);
     handles_[1] = signals.last_occupied.Subscribe(occupied);
     handles_[2] = signals.built.Subscribe(
         // Linux XP2 RVA 0x2410ce0
-        [this](const WorkerCityID* city, bool) { OnCityBuilt(city); });
+        [this](const Simulation::WorkerCityID* city, bool) { OnCityBuilt(city); });
     handles_[3] = signals.destroyed.Subscribe(
         // Linux XP2 RVA 0x2410dc0
-        [this](const WorkerCityID* city) { OnCityDestroyed(city); });
+        [this](const Simulation::WorkerCityID* city) { OnCityDestroyed(city); });
     handles_[4] = events_.loyalty.Subscribe(
         // Linux XP2 RVA 0x2410ea0
-        [this](Int previous, const WorkerCityID* city) { OnCityLoyaltyChanged(previous, city); });
+        [this](Int previous, const Simulation::WorkerCityID* city) { OnCityLoyaltyChanged(previous, city); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b3c70
-State CityOccupied::Test() {
+GameEffects::RequirementState CityOccupied::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto* history = world_.relations.sources.at(subject->player.id).occupation;
-    if (!history) return NotMet;
+    if (!history) return GameEffects::RequirementState::NotMet;
     for (Int id : events_.promises.world.treaties().alive) {
         if (id == subject->player.id || (only_owner_ && id != context->player.id)) continue;
-        if (history->IsOccupyingOriginalCity(id)) return Met;
+        if (history->IsOccupyingOriginalCity(id)) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b3d80
-void CityOccupied::OnCityOccupied(Int previous, const WorkerCityID* city) {
+void CityOccupied::OnCityOccupied(Int previous, const Simulation::WorkerCityID* city) {
     const auto* context = ResolvePlayer(GetContext());
     const auto subject = queries_.interface_id(GetSubject());
     if (context && city && (subject == previous || subject == city->owner) &&
@@ -241,24 +253,24 @@ void CityOccupied::OnCityOccupied(Int previous, const WorkerCityID* city) {
 }
 
 // Linux XP2 RVA 0x23b3e20
-void CityOccupied::OnCityLoyaltyChanged(Int previous, const WorkerCityID* city) {
+void CityOccupied::OnCityLoyaltyChanged(Int previous, const Simulation::WorkerCityID* city) {
     const auto subject = queries_.interface_id(GetSubject());
     if (queries_.interface_id(GetContext()) && city && (subject == previous || subject == city->owner))
         Invalidate();
 }
 
 // Linux XP2 RVA 0x23b3ea0
-void CityOccupied::OnCityBuilt(const WorkerCityID* city) {
+void CityOccupied::OnCityBuilt(const Simulation::WorkerCityID* city) {
     if (city && queries_.interface_id(GetContext()) == city->owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b3f00
-void CityOccupied::OnCityDestroyed(const WorkerCityID* city) {
+void CityOccupied::OnCityDestroyed(const Simulation::WorkerCityID* city) {
     if (city && queries_.interface_id(GetSubject()) == city->owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b3f90
-bool CityOwnerAllyIsAtWar::OnInitialize(const Parameters&) {
+bool CityOwnerAllyIsAtWar::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     const auto pair = events_.alliance ? events_.alliance(GetContext()) : std::nullopt;
     const auto* city = events_.city(GetSubject()).value_or(nullptr);
@@ -277,8 +289,8 @@ bool CityOwnerAllyIsAtWar::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23b4240
-State CityOwnerAllyIsAtWar::Test() {
-    return world_.IsAtWarWithAnyMajorCiv(ally_) ? Met : NotMet;
+GameEffects::RequirementState CityOwnerAllyIsAtWar::Test() {
+    return world_.IsAtWarWithAnyMajorCiv(ally_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b4270
@@ -287,55 +299,39 @@ void CityOwnerAllyIsAtWar::OnWar(View a, View b) {
 }
 
 // Linux XP2 RVA 0x23b42e0
-bool CityRazed::OnInitialize(const Parameters& params) {
+bool CityRazed::OnInitialize(const Simulation::Requirements::Parameters& params) {
     Disconnect();
     only_owner_ = !events_.only_owners_city || events_.only_owners_city(params);
     handles_[0] = events_.razed.Subscribe(
         // Linux XP2 RVA 0x2411140
-        [this](Int previous, const WorkerCityID* city) { OnCityRazed(previous, city); });
+        [this](Int previous, const Simulation::WorkerCityID* city) { OnCityRazed(previous, city); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b4460
-State CityRazed::Test() {
+GameEffects::RequirementState CityRazed::Test() {
     const auto context = queries_.interface_id(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto* history = world_.relations.sources.at(subject->player.id).occupation;
-    return history && history->GetNumCitiesRazed(*context) > 0 ? AlwaysMet : NotMet;
+    return history && history->GetNumCitiesRazed(*context) > 0 ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b44d0
-void CityRazed::OnCityRazed(Int previous, const WorkerCityID* city) {
+void CityRazed::OnCityRazed(Int previous, const Simulation::WorkerCityID* city) {
     const auto* context = ResolvePlayer(GetContext());
     if (context && city && queries_.interface_id(GetSubject()) == city->owner &&
         (!only_owner_ || context->player.id == previous)) Invalidate();
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b0020
 void CityConverted::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b3510
 void CityLiberated::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b3850
 void CityOccupied::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23778e0
 void CityOriginalOwner::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -355,23 +351,11 @@ void CityOriginalOwner::Construct() {
     ::xp2::unimplemented(0x2505180);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b3f80
 void CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b42d0
 void CityRazed::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23779c0
 void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -398,11 +382,7 @@ void CityTransferTypeMatches::Construct() {
     ::xp2::unimplemented(0x2505970);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2379dd0
 void FriendlyCityOccupied::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

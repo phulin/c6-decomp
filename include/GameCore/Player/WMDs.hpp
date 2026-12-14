@@ -37,10 +37,10 @@ public:
     // XP2 declaration 0x2bc6420
     void GetWMDCounts(int * pkBuffer, unsigned int uiBufferSize) const;
 private:
-    ::c6::FAutoArchiveClassContainer<GameCore::Player::WMDs> m_syncArchive{*this, "WMDs"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::Player::WMDs> m_syncArchive{*this, "WMDs"};  // 0x0
     GameCore::Player::Instance * m_pkParent;  // 0x98
-    c6::FAutoVariable<std::vector<int>, GameCore::Player::WMDs> m_aiWMDs;  // 0xa0
-    ::c6::FAutoVariable<unsigned int, GameCore::Player::WMDs> m_uiWMDArraySize;  // 0xc8
+    FAutoVariable<std::vector<int>, GameCore::Player::WMDs> m_aiWMDs;  // 0xa0
+    ::FAutoVariable<unsigned int, GameCore::Player::WMDs> m_uiWMDArraySize;  // 0xc8
 };
 
 } // namespace GameCore::Player

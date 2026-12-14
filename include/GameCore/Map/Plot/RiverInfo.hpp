@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-namespace c6::plot_views {
+namespace Simulation::PlotViews {
 
 struct RiverInfo {
     // East, southeast, southwest, west, northwest, northeast.
@@ -12,4 +12,4 @@ struct RiverInfo {
     std::array<bool, 6> edges{};
 };
 
-} // namespace c6::plot_views
+} // namespace Simulation::PlotViews

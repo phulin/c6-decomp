@@ -1,18 +1,22 @@
 #include "GameEffects/Collections/Combat.hpp"
 
-namespace c6::modifiers::collections {
+namespace Simulation::Modifiers::Collections {
 namespace {
-const combat::ProposedCombat* info(const Object& object) {
-    const auto* proposal = dynamic_cast<const combat::ProposalObject*>(object.get());
+const Combat::ProposedCombat* info(const Object& object) {
+    const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(object.get());
     return proposal ? &proposal->GetCombat() : nullptr;
 }
 }
+
+}
+
+namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x23413b0
 std::string_view PlayerCombat::GetTypeName() { return "COLLECTION_PLAYER_COMBAT"; }
 
 // Linux XP2 RVA 0x23413d0
-bool PlayerCombat::GetItems(Objects& out) {
+bool PlayerCombat::GetItems(Simulation::Modifiers::Objects& out) {
     if (!proposals_) return true;
     const auto& objects = proposals_->GetCollection();
     out.reserve(objects.size());
@@ -22,8 +26,8 @@ bool PlayerCombat::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x2341490
-bool PlayerCombat::ObjectRelevant(const Object& object) const {
-    const auto* c = info(object);
+bool PlayerCombat::ObjectRelevant(const Simulation::Modifiers::Object& object) const {
+    const auto* c = Simulation::Modifiers::Collections::info(object);
     return c && c->HasPlayer(player_);
 }
 
@@ -37,12 +41,12 @@ bool PlayerCombat::OnInitialize() {
     proposals_ = &roster_.proposals;
     handles_[0] = proposals_->WhenPlayerCombatProposed(player_,
         // Linux XP2 RVA 0x23fb8d0
-        [this](const Object& object) { OnCombatProposed(object); });
+        [this](const Simulation::Modifiers::Object& object) { OnCombatProposed(object); });
     return true;
 }
 
 // Linux XP2 RVA 0x2341740
-void PlayerCombat::OnCombatProposed(const Object& object) {
+void PlayerCombat::OnCombatProposed(const Simulation::Modifiers::Object& object) {
     AddItem(object);
 }
 
@@ -50,7 +54,7 @@ void PlayerCombat::OnCombatProposed(const Object& object) {
 std::string_view UnitCombat::GetTypeName() { return "COLLECTION_UNIT_COMBAT"; }
 
 // Linux XP2 RVA 0x23433e0
-bool UnitCombat::GetItems(Objects& out) {
+bool UnitCombat::GetItems(Simulation::Modifiers::Objects& out) {
     if (!proposals_) return true;
     const auto& objects = proposals_->GetCollection();
     out.reserve(objects.size());
@@ -60,8 +64,8 @@ bool UnitCombat::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x2343490
-bool UnitCombat::ObjectRelevant(const Object& object) const {
-    const auto* c = info(object);
+bool UnitCombat::ObjectRelevant(const Simulation::Modifiers::Object& object) const {
+    const auto* c = Simulation::Modifiers::Collections::info(object);
     return c && c->HasUnit(unit_);
 }
 
@@ -75,12 +79,12 @@ bool UnitCombat::OnInitialize() {
     proposals_ = &roster_.proposals;
     handles_[0] = proposals_->WhenUnitCombatProposed(unit_,
         // Linux XP2 RVA 0x23fca90
-        [this](const Object& object) { OnCombatProposed(object); });
+        [this](const Simulation::Modifiers::Object& object) { OnCombatProposed(object); });
     return true;
 }
 
 // Linux XP2 RVA 0x2343790
-void UnitCombat::OnCombatProposed(const Object& object) {
+void UnitCombat::OnCombatProposed(const Simulation::Modifiers::Object& object) {
     AddItem(object);
 }
 
@@ -88,7 +92,7 @@ void UnitCombat::OnCombatProposed(const Object& object) {
 std::string_view AllianceCombats::GetTypeName() { return "COLLECTION_ALLIANCE_COMBATS"; }
 
 // Linux XP2 RVA 0x23998c0
-bool AllianceCombats::GetItems(Objects& out) {
+bool AllianceCombats::GetItems(Simulation::Modifiers::Objects& out) {
     if (!proposals_) return true;
     const auto& objects = proposals_->GetCollection();
     for (const auto& object : objects)
@@ -97,8 +101,8 @@ bool AllianceCombats::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x2399950
-bool AllianceCombats::ObjectRelevant(const Object& object) const {
-    const auto* c = info(object);
+bool AllianceCombats::ObjectRelevant(const Simulation::Modifiers::Object& object) const {
+    const auto* c = Simulation::Modifiers::Collections::info(object);
     return c && ((m_PlayerA != -1 && c->HasPlayer(m_PlayerA)) ||
                  (m_PlayerB != -1 && c->HasPlayer(m_PlayerB)));
 }
@@ -114,12 +118,12 @@ bool AllianceCombats::OnInitialize() {
     proposals_ = &roster_.proposals;
     handles_[0] = proposals_->GetCombatProposedEvent().Subscribe(
         // Linux XP2 RVA 0x240b220
-        [this](const Object& object) { OnCombatProposed(object); });
+        [this](const Simulation::Modifiers::Object& object) { OnCombatProposed(object); });
     return true;
 }
 
 // Linux XP2 RVA 0x23999b0
-void AllianceCombats::OnCombatProposed(const Object& object) {
+void AllianceCombats::OnCombatProposed(const Simulation::Modifiers::Object& object) {
     if (ObjectRelevant(object)) AddItem(object);
 }
 
@@ -127,7 +131,7 @@ void AllianceCombats::OnCombatProposed(const Object& object) {
 std::string_view EmergencyCombats::GetTypeName() { return "COLLECTION_EMERGENCY_COMBATS"; }
 
 // Linux XP2 RVA 0x239c3d0
-bool EmergencyCombats::GetItems(Objects& out) {
+bool EmergencyCombats::GetItems(Simulation::Modifiers::Objects& out) {
     if (!proposals_) return true;
     const auto& objects = proposals_->GetCollection();
     for (const auto& object : objects)
@@ -136,10 +140,10 @@ bool EmergencyCombats::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x239c460
-bool EmergencyCombats::ObjectRelevant(const Object& object) const {
+bool EmergencyCombats::ObjectRelevant(const Simulation::Modifiers::Object& object) const {
     const auto* event = EditEvent();
     if (!event) return false;
-    const auto* c = info(object);
+    const auto* c = Simulation::Modifiers::Collections::info(object);
     if (!c) return false;
     return (c->attacker && event->ContainsPlayerID(c->attacker->owner)) ||
            (c->attacking_district_owner && event->ContainsPlayerID(*c->attacking_district_owner)) ||
@@ -155,19 +159,23 @@ bool EmergencyCombats::OnInitialize() {
     proposals_ = &roster_.proposals;
     handles_[0] = proposals_->GetCombatProposedEvent().Subscribe(
         // Linux XP2 RVA 0x240c870
-        [this](const Object& object) { OnCombatProposed(object); });
+        [this](const Simulation::Modifiers::Object& object) { OnCombatProposed(object); });
     return true;
 }
 
 // Linux XP2 RVA 0x239c540
-void EmergencyCombats::OnCombatProposed(const Object& object) {
+void EmergencyCombats::OnCombatProposed(const Simulation::Modifiers::Object& object) {
     if (ObjectRelevant(object)) AddItem(object);
 }
+
+} // namespace GameEffects::Collections
+
+namespace Simulation::Modifiers::Collections {
 
 namespace {
 template<class T>
 CollectionFactory MakeFactory(CombatRoster& data, std::uint32_t type) {
-    return {type, [&data](const Object& owner) -> std::shared_ptr<SimpleCollection> {
+    return {type, [&data](const Object& owner) -> std::shared_ptr<GameEffects::Collections::SimpleCollection> {
         auto collection = std::make_shared<T>(data);
         return collection->Initialize(owner) ? collection : nullptr;
     }};
@@ -175,19 +183,19 @@ CollectionFactory MakeFactory(CombatRoster& data, std::uint32_t type) {
 }
 
 std::optional<CollectionFactory> CombatRoster::Factory(std::uint32_t type, std::string_view name) {
-    if (name == PlayerCombat::GetTypeName()) return MakeFactory<PlayerCombat>(*this, type);
-    if (name == UnitCombat::GetTypeName()) return MakeFactory<UnitCombat>(*this, type);
-    if (name == AllianceCombats::GetTypeName()) return MakeFactory<AllianceCombats>(*this, type);
-    if (name == EmergencyCombats::GetTypeName()) return MakeFactory<EmergencyCombats>(*this, type);
+    if (name == GameEffects::Collections::PlayerCombat::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerCombat>(*this, type);
+    if (name == GameEffects::Collections::UnitCombat::GetTypeName()) return MakeFactory<GameEffects::Collections::UnitCombat>(*this, type);
+    if (name == GameEffects::Collections::AllianceCombats::GetTypeName()) return MakeFactory<GameEffects::Collections::AllianceCombats>(*this, type);
+    if (name == GameEffects::Collections::EmergencyCombats::GetTypeName()) return MakeFactory<GameEffects::Collections::EmergencyCombats>(*this, type);
     return {};
 }
 
-} // namespace c6::modifiers::collections
+} // namespace Simulation::Modifiers::Collections
 
-namespace c6::modifiers::collections {
+namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x25626c0
-AllianceCombats::AllianceCombats(CombatRoster& roster) : CombatCollection(roster) {}
+AllianceCombats::AllianceCombats(Simulation::Modifiers::Collections::CombatRoster& roster) : Simulation::Modifiers::Collections::CombatCollection(roster) {}
 
 // Linux XP2 RVA 0x2399710
 // Linux XP2 RVA 0x2399780
@@ -195,10 +203,6 @@ AllianceCombats::~AllianceCombats() = default;
 
 // Linux XP2 RVA 0x23997b0
 void AllianceCombats::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239c240
 // XP2 pending 0x239c2b0
@@ -283,10 +287,6 @@ void EmergencyCombats::Construct() {
     ::xp2::unimplemented(0x25683d0);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x2341330
 // XP2 pending 0x2341390
 void PlayerCombat::Destruct() {
@@ -356,10 +356,6 @@ void PlayerCombat::Construct() {
     ::xp2::unimplemented(0x2462890);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x2343340
 // XP2 pending 0x23433a0
 void UnitCombat::Destruct() {
@@ -403,4 +399,4 @@ void UnitCombat::Destruct() {
 // Linux XP2 RVA 0x23433d0
 void UnitCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
+} // namespace GameEffects::Collections

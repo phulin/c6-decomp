@@ -14,13 +14,13 @@
 #include <span>
 #include <vector>
 
-namespace c6::found_city { struct Record; }
-namespace c6::map { struct CityPlotView; }
-namespace c6::plot_yield { struct Rules; }
-namespace c6::unit_lifetime { struct Manager; }
-namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
+namespace GameCore::City { struct Instance; }
+namespace Simulation::Map { struct CityPlotView; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace GameCore::Unit { struct Manager; }
+namespace Simulation::Initialization { struct GrantPlayer; struct StartingGrants; }
 
-namespace c6 {
+namespace Simulation {
 
 // Indexed by map plot. Resource visibility and current whole yields are
 // evaluated for the expanding city's owner.
@@ -48,8 +48,8 @@ struct PlotInfluenceParameters {
 
 struct PlotInfluence {
     struct Live {
-        const plot_yield::Rules& yields;
-        const map::CityPlotView& purchases;
+        const GameCore::Map::Improvement::Yields& yields;
+        const Map::CityPlotView& purchases;
     };
     std::span<const CulturePlot> plots;
     std::int32_t center;
@@ -63,8 +63,8 @@ struct PlotInfluence {
 
 // The list and ownership queries must reflect each completed annexation.
 struct BorderExpansion {
-    const Map& map;
-    Random& gameplay;
+    const GameCore::Map::IInstance& map;
+    GameCore::Random& gameplay;
     bool capability = false;
     bool has_city = true;
     std::optional<bool> can_annex{};  // Missing civilization level if disengaged.
@@ -77,8 +77,12 @@ struct BorderExpansion {
     std::function<void(PlotCoord)> annex{};
 };
 
-struct CityCulture {
-    found_city::Record* parent = nullptr;
+}
+
+namespace GameCore::City {
+
+struct Culture {
+    Instance* parent = nullptr;
     std::int32_t stored_q8 = 0;
     std::int32_t plots_acquired = 0; // Net annexations, including founding, purchases and transfers.
     std::int32_t plots_from_culture = 0; // Successful culture expansions only.
@@ -92,20 +96,20 @@ struct CityCulture {
         std::int32_t object, yield, change, percent;
         bool operator==(const GreatWorkYield&) const = default;
     };
-    std::vector<tourism::Modifier> tourism_modifiers{};
+    std::vector<Simulation::Tourism::Modifier> tourism_modifiers{};
     std::int32_t min_era = -1, enhanced_percent = 0;
     std::int32_t improvement_percent = 0, park_percent = 0, green_percent = 0;
     std::vector<GreatWorkYield> great_work_yields{};
 
-    [[nodiscard]] static CityCulture Construct() noexcept;
-    ~CityCulture();
-    CityCulture& operator=(const CityCulture&);
+    [[nodiscard]] static Culture Construct() noexcept;
+    ~Culture();
+    Culture& operator=(const Culture&);
     void Reset();
-    void Initialize(found_city::Record&);
-    [[nodiscard]] found_city::Record& EditCity();
-    [[nodiscard]] const found_city::Record& GetCity() const;
-    [[nodiscard]] const initialization::GrantPlayer& GetPlayer(const initialization::StartingGrants&) const;
-    [[nodiscard]] initialization::GrantPlayer& EditPlayer(initialization::StartingGrants&) const;
+    void Initialize(Instance&);
+    [[nodiscard]] Instance& EditCity();
+    [[nodiscard]] const Instance& GetCity() const;
+    [[nodiscard]] const Simulation::Initialization::GrantPlayer& GetPlayer(const Simulation::Initialization::StartingGrants&) const;
+    [[nodiscard]] Simulation::Initialization::GrantPlayer& EditPlayer(Simulation::Initialization::StartingGrants&) const;
     [[nodiscard]] std::int32_t GetCultureYield() const;
     void ChangeTourismFromGreenEnergyModifier(std::int32_t delta);
     [[nodiscard]] std::int32_t GetTourismFromGreenEnergyModifier() const;
@@ -125,12 +129,12 @@ struct CityCulture {
     void SetNoCultureBorderExpansion(bool value) noexcept;
     [[nodiscard]] bool GetNoCultureBorderExpansion() const noexcept;
     [[nodiscard]] std::int32_t GetCultureCostNextPlot(
-        const BorderExpansion& border, const Economic& economic) const;
-    [[nodiscard]] std::int32_t GetTurnsLeft(const BorderExpansion&, const Economic&) const;
-    void GetBuyablePlotList(const Map& map, const PlotInfluence& rules,
+        const Simulation::BorderExpansion& border, const Simulation::Economic& economic) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(const Simulation::BorderExpansion&, const Simulation::Economic&) const;
+    void GetBuyablePlotList(const GameCore::Map::IInstance& map, const Simulation::PlotInfluence& rules,
         std::vector<std::int32_t>& candidates) const;
-    [[nodiscard]] const Map::Plot* GetNextBuyablePlot(const BorderExpansion& border) const;
-    void DoBorderExpansion(const BorderExpansion& border, const Economic& economic);
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetNextBuyablePlot(const Simulation::BorderExpansion& border) const;
+    void DoBorderExpansion(const Simulation::BorderExpansion& border, const Simulation::Economic& economic);
 
 public:
     // XP2 declaration 0x2882430
@@ -138,7 +142,11 @@ public:
     AutoVariableString toString() const;
 };
 
-struct DistrictCombat;
+} // namespace GameCore::City
+
+namespace GameCore::District { struct Combat; }
+
+namespace Simulation {
 
 struct CityDefenses {
     bool free_cities = false;
@@ -147,28 +155,32 @@ struct CityDefenses {
     std::int32_t max_ranged_strength_trained = 0;
     std::span<const std::optional<std::int32_t>> building_hit_points{};
     std::span<const std::uint32_t> districts{};
-    std::function<DistrictCombat*(std::uint32_t)> find_district{};
+    std::function<GameCore::District::Combat*(std::uint32_t)> find_district{};
 };
 
-struct CityCombat {
+}
+
+namespace GameCore::City {
+
+struct Combat {
     std::int32_t attacks_per_turn = 1;
     std::int32_t ranged_modifier = 0;
     std::int32_t hit_points_modifier = 0;
     std::int32_t outer_strength = 0, inner_strength = 0;
     bool siege_protection = false;
     std::int32_t anti_air = 0, city_bonus = 0, friendly_bonus = 0, attack_range_modifier = 0;
-    found_city::Record* parent = nullptr;
+    Instance* parent = nullptr;
 
-    void Initialize(found_city::Record&);
-    [[nodiscard]] found_city::Record& EditCity();
-    [[nodiscard]] const found_city::Record& GetCity() const;
+    void Initialize(Instance&);
+    [[nodiscard]] Instance& EditCity();
+    [[nodiscard]] const Instance& GetCity() const;
     void ChangeAttackRangeModifier(std::int32_t delta) noexcept;
     void ChangeInnerDefenseStrengthModifier(std::int32_t delta) noexcept;
     void ChangeOuterDefenseStrengthModifier(std::int32_t delta) noexcept;
     void ChangeAntiAirDefenseBonus(std::int32_t delta) noexcept;
     void ChangeCityCombatBonus(std::int32_t delta) noexcept;
     void ChangeCityFriendlyCombatBonus(std::int32_t delta) noexcept;
-    void SetSiegeProtection(bool value, unit_lifetime::Manager&);
+    void SetSiegeProtection(bool value, GameCore::Unit::Manager&);
     [[nodiscard]] std::int32_t GetInnerDefenseStrengthModifier() const noexcept;
     [[nodiscard]] std::int32_t GetOuterDefenseStrengthModifier() const noexcept;
     [[nodiscard]] std::int32_t GetAntiAirDefenseBonus() const noexcept;
@@ -184,8 +196,8 @@ struct CityCombat {
     void ChangeHitPointsModifier(std::int32_t delta) noexcept;
     [[nodiscard]] std::int32_t GetHitPointsModifier() const noexcept;
     [[nodiscard]] std::int32_t GetOuterDefenseHitPoints(
-        const CityDefenses& defenses, const CityBuildings& buildings) const;
-    void Restore(const CityDefenses& defenses, const CityBuildings& buildings) const;
+        const Simulation::CityDefenses& defenses, const Buildings& buildings) const;
+    void Restore(const Simulation::CityDefenses& defenses, const Buildings& buildings) const;
 
 public:
     // XP2 declaration 0x2872030
@@ -199,25 +211,33 @@ public:
     GameCore::City::Combat & Assign(GameCore::City::Combat &&);
 };
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 enum class Defense : std::uint32_t { garrison = 0x5e97d629, outer = 0x6da56a3d };
 
-struct DistrictCombat {
+}
+
+namespace GameCore::District {
+
+struct Combat {
     std::optional<std::int32_t> hit_points{};  // Absent definition or no hit points.
     std::int32_t damage = 0;
     std::int32_t outer_damage = 0;
     std::int32_t attacks_remaining = 0;
     bool has_city = true;  // Result of the city lookup after CanAttack.
 
-    DistrictWork* parent = nullptr;
-    void Initialize(DistrictWork*);
-    [[nodiscard]] std::int32_t GetDamage(Defense type) const noexcept;
-    [[nodiscard]] std::int32_t GetMaxDamage(Defense type, std::int32_t outer_hp) const noexcept;
+    Simulation::DistrictWork* parent = nullptr;
+    void Initialize(Simulation::DistrictWork*);
+    [[nodiscard]] std::int32_t GetDamage(Simulation::Defense type) const noexcept;
+    [[nodiscard]] std::int32_t GetMaxDamage(Simulation::Defense type, std::int32_t outer_hp) const noexcept;
     [[nodiscard]] bool HasWalls(std::int32_t outer_hp) const noexcept;
     [[nodiscard]] std::int32_t GetAttackStrength(bool ignore_walls, std::int32_t outer_hp,
-        std::int32_t max_ranged, const CityCombat& city) const noexcept;
+        std::int32_t max_ranged, const GameCore::City::Combat& city) const noexcept;
     [[nodiscard]] bool CanAttack(std::int32_t outer_hp, std::int32_t max_ranged,
-        const CityCombat& city) const noexcept;
-    void Restore(std::int32_t outer_hp, std::int32_t max_ranged, const CityCombat& city) noexcept;
+        const GameCore::City::Combat& city) const noexcept;
+    void Restore(std::int32_t outer_hp, std::int32_t max_ranged, const GameCore::City::Combat& city) noexcept;
 
 public:
     // XP2 declaration 0x2921270
@@ -225,6 +245,10 @@ public:
     // XP2 declaration 0x2921280
     void Destruct();
 };
+
+} // namespace GameCore::District
+
+namespace Simulation {
 
 struct BuildingPower {
     std::int32_t building;  // Resolved base definition index, -1 if missing.
@@ -247,10 +271,14 @@ struct PowerRules {
 };
 
 struct PowerContext {
-    const CityBuildings& buildings;
-    const CityBuildQueue& queue;
+    const GameCore::City::Buildings& buildings;
+    const GameCore::City::BuildQueue& queue;
     const PowerRules& rules;
 };
+
+}
+
+namespace GameCore::City {
 
 struct FreePowerSource {
     // Linux XP2 RVA 0x28c0c20
@@ -263,10 +291,10 @@ struct FreePowerSource {
     FreePowerSource& operator=(const FreePowerSource&) = default;
     FreePowerSource();
     std::int32_t amount_q8, type, count;
-    PlotCoord plot;
+    Simulation::PlotCoord plot;
 
-    FreePowerSource(std::int32_t amount_q8, std::int32_t type, std::int32_t count, PlotCoord plot);
-    [[nodiscard]] bool Matches(std::int32_t type, PlotCoord plot) const;
+    FreePowerSource(std::int32_t amount_q8, std::int32_t type, std::int32_t count, Simulation::PlotCoord plot);
+    [[nodiscard]] bool Matches(std::int32_t type, Simulation::PlotCoord plot) const;
     bool operator==(const FreePowerSource&) const = default;
 
 public:
@@ -286,10 +314,10 @@ struct TemporaryPowerSource {
     TemporaryPowerSource& operator=(const TemporaryPowerSource&) = default;
     TemporaryPowerSource();
     std::int32_t amount_q8, resource;
-    WorkerCityID generator;
+    Simulation::WorkerCityID generator;
 
-    TemporaryPowerSource(std::int32_t amount_q8, std::int32_t resource, WorkerCityID generator);
-    [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID generator) const;
+    TemporaryPowerSource(std::int32_t amount_q8, std::int32_t resource, Simulation::WorkerCityID generator);
+    [[nodiscard]] bool Matches(std::int32_t resource, Simulation::WorkerCityID generator) const;
     bool operator==(const TemporaryPowerSource&) const = default;
 
 public:
@@ -310,12 +338,12 @@ struct GeneratedPowerSource {
     GeneratedPowerSource& operator=(GeneratedPowerSource&&) noexcept = default;
 
     std::int32_t amount_q8, resource, fuel_q8;
-    WorkerCityID recipient;
-    PlotCoord plot;
+    Simulation::WorkerCityID recipient;
+    Simulation::PlotCoord plot;
 
     GeneratedPowerSource(std::int32_t amount_q8, std::int32_t resource, std::int32_t fuel_q8,
-        WorkerCityID recipient, PlotCoord plot);
-    [[nodiscard]] bool Matches(std::int32_t resource, WorkerCityID recipient, PlotCoord plot) const;
+        Simulation::WorkerCityID recipient, Simulation::PlotCoord plot);
+    [[nodiscard]] bool Matches(std::int32_t resource, Simulation::WorkerCityID recipient, Simulation::PlotCoord plot) const;
     bool operator==(const GeneratedPowerSource&) const = default;
 
 public:
@@ -348,8 +376,8 @@ public:
     AutoVariableString toString() const;
 };
 
-struct CityPower {
-    [[nodiscard]] static CityPower Construct() noexcept;
+struct Power {
+    [[nodiscard]] static Power Construct() noexcept;
     std::int32_t free_q8 = 0;
     std::int32_t temporary_q8 = 0;
     std::int32_t required_q8 = 0;
@@ -362,33 +390,33 @@ struct CityPower {
     std::vector<TemporaryPowerSource> temporary_sources{};
     std::vector<GeneratedPowerSource> generated_sources{};
 
-    const found_city::Record* parent = nullptr;
+    const Instance* parent = nullptr;
 
-    void Initialize(const found_city::Record&);
-    [[nodiscard]] const found_city::Record& GetCity() const;
+    void Initialize(const Instance&);
+    [[nodiscard]] const Instance& GetCity() const;
     void InitializeLists();
     void ResetTemporaryPower();
-    void ChangeFreePower(std::int32_t delta_q8, std::int32_t type, PlotCoord plot,
-        const PowerContext& context);
+    void ChangeFreePower(std::int32_t delta_q8, std::int32_t type, Simulation::PlotCoord plot,
+        const Simulation::PowerContext& context);
     void ChangeGeneratedPower(std::int32_t delta_q8, std::int32_t resource, std::int32_t fuel_q8,
-        WorkerCityID recipient, PlotCoord plot);
+        Simulation::WorkerCityID recipient, Simulation::PlotCoord plot);
     void ChangeTemporaryPower(std::int32_t delta_q8, std::int32_t resource, std::int32_t fuel_q8,
-        WorkerCityID generator, PlotCoord plot, const PowerCity& target, const PowerNetwork& network);
-    void CheckNotifications(const PowerCity& target, const PowerNetwork& network);
+        Simulation::WorkerCityID generator, Simulation::PlotCoord plot, const Simulation::PowerCity& target, const Simulation::PowerNetwork& network);
+    void CheckNotifications(const Simulation::PowerCity& target, const Simulation::PowerNetwork& network);
 
     [[nodiscard]] std::int32_t GetModifiedFreePower() const noexcept;
     [[nodiscard]] std::int32_t GetFreePower() const noexcept;
     [[nodiscard]] std::int32_t GetTemporaryPower() const noexcept;
     [[nodiscard]] std::int32_t GetRequiredPower() const noexcept;
     [[nodiscard]] std::int32_t GetMissingPower() const noexcept;
-    [[nodiscard]] bool IsFullyPoweredByActiveProject(const PowerContext& context) const;
-    [[nodiscard]] bool IsFullyPowered(const PowerContext& context) const;
+    [[nodiscard]] bool IsFullyPoweredByActiveProject(const Simulation::PowerContext& context) const;
+    [[nodiscard]] bool IsFullyPowered(const Simulation::PowerContext& context) const;
     void ResetRequiredPower() noexcept;
     void ChangeRequiredPower(std::int32_t delta_q8, std::int32_t building, std::int32_t project);
-    void ChangeRequiredPowerFromModifiers(std::int32_t delta_q8, const PowerContext& context);
-    void ChangeModifiedFreePower(std::int32_t delta, const PowerContext& context);
-    void RecalculatePower(const PowerContext& context);
-    void DoTurnActivate(const PowerContext& context);
+    void ChangeRequiredPowerFromModifiers(std::int32_t delta_q8, const Simulation::PowerContext& context);
+    void ChangeModifiedFreePower(std::int32_t delta, const Simulation::PowerContext& context);
+    void RecalculatePower(const Simulation::PowerContext& context);
+    void DoTurnActivate(const Simulation::PowerContext& context);
 
 public:
     [[nodiscard]] const std::vector<FreePowerSource>& GetFreePowerSources() const;
@@ -399,19 +427,29 @@ public:
     GameCore::City::Power & Assign(const GameCore::City::Power &);
     // XP2 declaration 0x28be660
     void Destruct();
-    [[nodiscard]] std::int32_t GetFreePowerAtPlot(PlotCoord location) const noexcept;
+    [[nodiscard]] std::int32_t GetFreePowerAtPlot(Simulation::PlotCoord location) const noexcept;
     // XP2 declaration 0x28bf750
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 struct CityYields;
 struct ActivationCity;
-namespace identity { struct Context; struct CulturalIdentity; }
+namespace Identity { struct Context; }
+
+}
+
+namespace GameCore::City { struct CulturalIdentity; }
+
+namespace Simulation {
 
 struct CityIdentity {
-    identity::CulturalIdentity& local;
-    const identity::Context& world;
+    GameCore::City::CulturalIdentity& local;
+    const Identity::Context& world;
     ActivationCity& record;
 };
 
@@ -443,11 +481,11 @@ struct CityTurnInputs {
 
 struct CityTurnState {
     City& city;
-    CityBuildQueue& queue;
-    CityCitizens& citizens;
-    CityCulture culture = CityCulture::Construct();
-    CityCombat combat{};
-    CityPower power = CityPower::Construct();
+    GameCore::City::BuildQueue& queue;
+    GameCore::City::Citizens& citizens;
+    GameCore::City::Culture culture = GameCore::City::Culture::Construct();
+    GameCore::City::Combat combat{};
+    GameCore::City::Power power = GameCore::City::Power::Construct();
     bool project_production = false;
 
     [[nodiscard]] bool GetProjectProduction() const noexcept;
@@ -455,11 +493,15 @@ struct CityTurnState {
     [[nodiscard]] GrowthInputs ResolveGrowth(const CityTurnInputs& inputs) const;
 };
 
-struct CityTurnManager {
-    CityTurnState* state = nullptr;
-    void Initialize(found_city::Record&);
+}
+
+namespace GameCore::City {
+
+struct TurnManager {
+    Simulation::CityTurnState* state = nullptr;
+    void Initialize(Instance&);
     void DoFoundCity();
-    void DoTurnActivate(const CityTurnInputs& inputs) const;
+    void DoTurnActivate(const Simulation::CityTurnInputs& inputs) const;
     void DoTurn();
     void DoTurnDeactivate();
 
@@ -470,4 +512,4 @@ public:
     void Destruct();
 };
 
-}  // namespace c6
+} // namespace GameCore::City

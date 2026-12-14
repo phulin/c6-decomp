@@ -12,7 +12,7 @@ public:
     static constexpr int AVAILABLE_INDEX = -1;
 
     static T defaultValue() {
-        if constexpr (std::is_same_v<T, c6::PlotCoord>) return c6::PlotCoord::Default();
+        if constexpr (std::is_same_v<T, Simulation::PlotCoord>) return Simulation::PlotCoord::Default();
         else return T{};
     }
 
@@ -46,8 +46,8 @@ public:
         using board_stream::Write;
         Write(out, 1);
         if constexpr (std::is_same_v<T, std::string>) {
-            c6::message_stream::WriteString(out, slot.m_data);
-        } else if constexpr (std::is_same_v<T, c6::FixedPointT<8>>) {
+            Simulation::MessageStream::WriteString(out, slot.m_data);
+        } else if constexpr (std::is_same_v<T, FixedPointT<8>>) {
             Write(out, slot.m_data.raw);
         } else if constexpr (requires { slot.m_data.size(); }) {
             Write(out, static_cast<unsigned>(slot.m_data.size()));
@@ -64,8 +64,8 @@ public:
         int version;
         Read(in, version);
         if constexpr (std::is_same_v<T, std::string>) {
-            c6::message_stream::ReadString(in, slot.m_data);
-        } else if constexpr (std::is_same_v<T, c6::FixedPointT<8>>) {
+            Simulation::MessageStream::ReadString(in, slot.m_data);
+        } else if constexpr (std::is_same_v<T, FixedPointT<8>>) {
             Read(in, slot.m_data.raw);
         } else if constexpr (requires { slot.m_data.size(); }) {
             unsigned count;

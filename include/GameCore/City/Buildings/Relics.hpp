@@ -16,10 +16,15 @@
 #include <string>
 #include <vector>
 
-namespace c6::civics { struct PlayerCulture; }
-namespace c6::governors { struct Governors; }
+namespace GameCore::Player {
 
-namespace c6::relics {
+struct Culture;
+
+struct Governors;
+
+} // namespace GameCore::Player
+
+namespace Simulation::Relics {
 
 using Int = std::int32_t;
 using Hash = std::uint32_t;
@@ -58,11 +63,15 @@ struct Rules {
     std::vector<Building> buildings{};
 };
 
+}
+
+namespace GameCore::Game {
+
 struct GreatWork {
-    Int type, player, turn;
+    Simulation::Relics::Int type, player, turn;
     std::string name;
     GreatWork();
-    GreatWork(Int type, Int player, std::string name, Int current_turn);
+    GreatWork(Simulation::Relics::Int type, Simulation::Relics::Int player, std::string name, Simulation::Relics::Int current_turn);
 
 public:
     // XP2 declaration 0x29074c0
@@ -80,18 +89,26 @@ public:
     GameCore::Game::GreatWork & Assign(const GameCore::Game::GreatWork &);
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::Relics {
+
 struct Slot {
     Int type, work = -1; // Index into the game list, distinct from GreatWork::type.
     bool operator==(const Slot&) const = default;
 };
 
+}
+
+namespace GameCore::City {
+
 struct GreatWorkBuilding {
-    GreatWorkBuilding(Int building, std::vector<Slot> slots = {});
+    GreatWorkBuilding(Simulation::Relics::Int building, std::vector<Simulation::Relics::Slot> slots = {});
     GreatWorkBuilding(const GreatWorkBuilding&);
     GreatWorkBuilding& operator=(const GreatWorkBuilding&) = default;
 
-    Int building;
-    std::vector<Slot> slots{};
+    Simulation::Relics::Int building;
+    std::vector<Simulation::Relics::Slot> slots{};
 
 public:
     // XP2 declaration 0x28634f0
@@ -101,6 +118,10 @@ public:
     // XP2 declaration 0x2868c30
     void Destruct();
 };
+
+} // namespace GameCore::City
+
+namespace Simulation::Relics {
 
 struct Extra {
     Int building, slot, count;
@@ -116,14 +137,14 @@ struct Culture;
 
 // Live city and building views, with the ordered Great Work records for this city.
 struct Buildings {
-    identity::CulturalIdentity& city;
-    const CityBuildings& buildings;
-    std::vector<GreatWorkBuilding> works{};
+    GameCore::City::CulturalIdentity& city;
+    const GameCore::City::Buildings& buildings;
+    std::vector<GameCore::City::GreatWorkBuilding> works{};
     std::vector<Extra> extra{};
-    const governors::Governors* governors = nullptr;
+    const GameCore::Player::Governors* governors = nullptr;
     const AutoTheme* auto_theme = nullptr;
 
-    [[nodiscard]] const std::vector<GreatWorkBuilding>& GetGreatWorkBuildings() const;
+    [[nodiscard]] const std::vector<GameCore::City::GreatWorkBuilding>& GetGreatWorkBuildings() const;
     [[nodiscard]] Int GetExtraGreatWorkSlotsAnyType(Int building) const;
     [[nodiscard]] Int GetExtraGreatWorkSlots(Int building, Int slot) const;
     void AddGreatWorkSlots(Int building, const Rules&);
@@ -139,7 +160,7 @@ struct Buildings {
     [[nodiscard]] Int GetNumGreatWorks(const Culture&, Int object = -1) const;
     void GetGreatWorks(const Culture&, std::vector<Int>& output, Int object = -1) const;
     [[nodiscard]] bool IsBuildingThemedCorrectly(Int building, const Culture&,
-        const civics::PlayerCulture* player = nullptr) const;
+        const GameCore::Player::Culture* player = nullptr) const;
     void CheckForThemedBuilding(Int building, const Culture&) const;
     // DWARF: bool CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork, GameCore::GreatWorkListIndex iTradedWork) const;
     [[nodiscard]] bool CanTradeGreatWorks(Int existing, Int traded, const Culture&) const;
@@ -164,10 +185,10 @@ struct Report {
 };
 
 struct Culture {
-    Random& gameplay;
+    GameCore::Random& gameplay;
     const Rules& rules;
     Int current_turn = 0;
-    std::vector<GreatWork> works{};
+    std::vector<GameCore::Game::GreatWork> works{};
     std::function<void(const Buildings&, Int building)> themed{};
     std::function<void(Int player, Int type)> created{};
     std::function<void(Notice)> notify{};
@@ -190,11 +211,11 @@ struct Culture {
     Int AddRelic(Buildings&, Int building, Int slot, Hash source);
 };
 
-[[nodiscard]] Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay);
+[[nodiscard]] Int ChooseAtRandom(std::span<const Int> candidates, GameCore::Random& gameplay);
 
 struct Player {
-    const religion::PlayerReligion& owner;
-    const Map& map;
+    const GameCore::Player::Religion& owner;
+    const GameCore::Map::IInstance& map;
     Culture& culture;
     std::span<Buildings> cities; // Player manager order.
 
@@ -203,4 +224,4 @@ struct Player {
     void CreateRelic(PlotCoord, Hash source) const;
 };
 
-} // namespace c6::relics
+} // namespace Simulation::Relics

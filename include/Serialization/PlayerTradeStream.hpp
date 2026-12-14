@@ -5,33 +5,33 @@
 
 #include <span>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Definitions are in collection order. The player supplies the participant
 // flag during load, even when its upkeep managers have not been installed.
 struct PlayerTradeStream {
     using Definitions = std::span<const Hash>;
-    using Table = std::map<Id, Id> trade::PlayerRates::*;
+    using Table = std::map<Id, Id> Simulation::Trade::PlayerRates::*;
     using History = std::array<bool, 64>;
 
-    const Player& player;
-    trade::Player& state;
+    const GameCore::Player::Instance& player;
+    GameCore::Player::Trade& state;
     Definitions yields, improvements, terrains;
 
     Id ImprovementIndex(Hash key) const;
     Id TerrainIndex(Hash key) const;
-    std::ostream& WriteList(std::ostream&, const trade::Amounts&) const;
-    std::istream& ReadList(std::istream&, trade::Amounts&) const;
-    std::istream& ReadVersionedList(std::istream&, trade::Amounts&, Id version,
-                                    Id first, trade::Amounts fallback) const;
+    std::ostream& WriteList(std::ostream&, const Trade::Amounts&) const;
+    std::istream& ReadList(std::istream&, Trade::Amounts&) const;
+    std::istream& ReadVersionedList(std::istream&, Trade::Amounts&, Id version,
+                                    Id first, Trade::Amounts fallback) const;
     bool WriteImprovements(std::ostream&, Table) const;
     bool WriteTerrains(std::ostream&, Table) const;
     bool ReadImprovements(std::istream&, Table) const;
     bool ReadTerrains(std::istream&, Table) const;
     bool ReadVersionedImprovements(std::istream&, Table, Id version, Id first,
-                                   const trade::Amounts& fallback) const;
+                                   const Trade::Amounts& fallback) const;
     bool ReadVersionedTerrains(std::istream&, Table, Id version, Id first,
-                               const trade::Amounts& fallback) const;
+                               const Trade::Amounts& fallback) const;
     static std::istream& ReadHistory(std::istream&, History&, Id version,
                                      Id first, const History& fallback);
 
@@ -39,4 +39,4 @@ struct PlayerTradeStream {
     std::istream& ReadTrade(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

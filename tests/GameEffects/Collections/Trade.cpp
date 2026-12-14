@@ -7,44 +7,44 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
-namespace col = c6::modifiers::collections;
-namespace tr = c6::trade;
+using namespace Simulation::Modifiers;
+namespace col = Simulation::Modifiers::Collections;
+namespace tr = Simulation::Trade;
 using tr::CityID;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
-Object object(Id id) { return std::make_shared<ModifierObject>(id); }
+Object object(Id id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 
-struct AllianceSubject final : ModifierObject, c6::modifiers::events::AllianceInterface {
-    AllianceSubject(Id instance, col::AllianceReference alliance) : ModifierObject{instance}, alliance{alliance} {}
+struct AllianceSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::AllianceInterface {
+    AllianceSubject(Id instance, col::AllianceReference alliance) : GameEffects::Objects::ModifierObject{instance}, alliance{alliance} {}
     col::AllianceReference GetAlliance() const override { return alliance; }
     col::AllianceReference alliance;
 };
 
-struct EmergencySubject final : ModifierObject, c6::modifiers::events::EmergencyInterface {
-    EmergencySubject(Id instance, c6::congress::EmergencyStore::Key key) : ModifierObject{instance}, key{key} {}
-    c6::congress::EmergencyStore::Key GetEmergency() const override { return key; }
-    c6::congress::EmergencyStore::Key key;
+struct EmergencySubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::EmergencyInterface {
+    EmergencySubject(Id instance, Simulation::Congress::EmergencyStore::Key key) : GameEffects::Objects::ModifierObject{instance}, key{key} {}
+    Simulation::Congress::EmergencyStore::Key GetEmergency() const override { return key; }
+    Simulation::Congress::EmergencyStore::Key key;
 };
 
 struct Fixture {
-    c6::Map map{9, 5, true, false};
-    tr::Manager game{map};
+    GameCore::Map::IInstance map{9, 5, true, false};
+    GameCore::Trade::Manager game{map};
     col::Roster data;
-    c6::congress::EmergencyStore store;
-    c6::diplomacy::DiplomaticRelations diplomacy{4};
+    Simulation::Congress::EmergencyStore store;
+    GameCore::Game::DiplomaticRelations diplomacy{4};
     col::DiplomaticRoster groups{data, store, diplomacy};
     col::TradeRoster routes{groups, game};
     col::Player p{object(1), 1}, q{object(2), 2};
     col::City a{object(3), {1, 1}}, b{object(4), {2, 1}}, c{object(5), {1, 2}};
     CityID x{3, 3}, y{3, 4};
     Object alliance = std::make_shared<AllianceSubject>(6, col::AllianceReference{1, 2, 0});
-    Object emergency = std::make_shared<EmergencySubject>(7, c6::congress::EmergencyStore::Key{2, 5, 10});
-    col::AllianceTradeRoutes allies{routes};
-    col::EmergencyTradeRoutes members{routes};
+    Object emergency = std::make_shared<EmergencySubject>(7, Simulation::Congress::EmergencyStore::Key{2, 5, 10});
+    GameEffects::Collections::AllianceTradeRoutes allies{routes};
+    GameEffects::Collections::EmergencyTradeRoutes members{routes};
 
     Fixture() {
         p.cities = {&c, &a};
@@ -55,7 +55,7 @@ struct Fixture {
         e.type = 5;
         e.start = 10;
         e.members = {9, 1};
-        routes.active = [](const tr::Route& route) { return object(route.id); };
+        routes.active = [](const GameCore::Trade::Route& route) { return object(route.id); };
         routes.by_city = [](CityID from, CityID to) { return object(100 + 10 * from.owner + to.owner); };
         routes.potential = [](CityID from, CityID to) { return object(200 + 10 * from.owner + to.owner); };
         game.cities = {{a.key, 0}, {b.key, 1}, {c.key, 2}, {x, 3}, {y, 4}};
@@ -63,7 +63,7 @@ struct Fixture {
     }
 
     void add(Id id, CityID from, CityID to) {
-        tr::Route route;
+        GameCore::Trade::Route route;
         route.Initialize(id, 1, {}, from, to, 6);
         game.graph.AddPath(from, to, {0, 1});
         game.graph.AddRoute(from, to, route);
@@ -77,7 +77,7 @@ void queries() {
     f.add(12, f.a.key, f.b.key);
     f.game.graph.AddPath(f.a.key, f.y, {0, 1});
     std::vector<Id> ids;
-    auto collect = [&](const tr::Route& route) { ids.push_back(route.id); };
+    auto collect = [&](const GameCore::Trade::Route& route) { ids.push_back(route.id); };
     f.game.graph.IterateOutgoingRoutes(f.a.key, collect);
     f.game.IterateOutgoingRoutes(f.x, collect);
     f.game.cities[0].IterateOutgoingRoutes(nullptr, collect);
@@ -88,7 +88,7 @@ void queries() {
     f.game.CreateTempRoute(f.b.key, f.a.key, -1);
     f.game.CreateTempRoute(f.x, f.b.key, -1);
     std::vector<CityID> from, to;
-    f.game.IterateTempRoutes([&](const tr::Route& route) {
+    f.game.IterateTempRoutes([&](const GameCore::Trade::Route& route) {
         from.push_back(route.GetOriginCity());
         to.push_back(route.GetDestinationCity());
     });
@@ -96,7 +96,7 @@ void queries() {
           to == std::vector<CityID>{f.a.key,f.b.key}, "ordered preview copies");
 }
 
-std::vector<Id> items(SimpleCollection& c) {
+std::vector<Id> items(GameEffects::Collections::SimpleCollection& c) {
     Objects out;
     check(c.Items(out), "snapshot available");
     std::vector<Id> result;
@@ -106,12 +106,12 @@ std::vector<Id> items(SimpleCollection& c) {
 
 void snapshots() {
     Fixture f;
-    auto an = col::AllianceTradeRoutes::GetTypeName();
-    auto en = col::EmergencyTradeRoutes::GetTypeName();
+    auto an = GameEffects::Collections::AllianceTradeRoutes::GetTypeName();
+    auto en = GameEffects::Collections::EmergencyTradeRoutes::GetTypeName();
     check(an == "COLLECTION_ALLIANCE_TRADEROUTES" && en == "COLLECTION_EMERGENCY_TRADE_ROUTES" &&
           !f.routes.Factory(99, "unknown"), "registered names");
-    check(std::dynamic_pointer_cast<col::AllianceTradeRoutes>(f.routes.Factory(1, an)->create(f.alliance)) &&
-          std::dynamic_pointer_cast<col::EmergencyTradeRoutes>(f.routes.Factory(2, en)->create(f.emergency)),
+    check(std::dynamic_pointer_cast<GameEffects::Collections::AllianceTradeRoutes>(f.routes.Factory(1, an)->create(f.alliance)) &&
+          std::dynamic_pointer_cast<GameEffects::Collections::EmergencyTradeRoutes>(f.routes.Factory(2, en)->create(f.emergency)),
           "factories");
     f.add(10, f.a.key, f.x);
     f.add(11, f.x, f.b.key);
@@ -137,7 +137,7 @@ void snapshots() {
 struct Events {
     std::vector<Id> ids;
     int changes = 0;
-    explicit Events(SimpleCollection& c) {
+    explicit Events(GameEffects::Collections::SimpleCollection& c) {
         c.GetOnChanged().Subscribe([this] { ++changes; });
         c.GetOnItemsAddedOrRemoved().Subscribe([this](const Object& o, bool add) {
             ids.push_back((add ? 1 : -1) * o->GetInstanceId());
@@ -149,7 +149,7 @@ void lifetimes() {
     Fixture f;
     col::TradeRoster routes{f.groups, f.game};
     {
-        col::AllianceTradeRoutes collection{routes};
+        GameEffects::Collections::AllianceTradeRoutes collection{routes};
         check(routes.started.Empty() && routes.preview.Empty() && routes.ended.Empty() &&
               routes.finalized.Empty() && routes.cleared.Empty(), "no subscriptions before initialize");
         check(collection.Initialize(f.alliance) && !routes.started.Empty() && !routes.preview.Empty() &&

@@ -4,15 +4,15 @@
 
 namespace GameEffects::Collections {
 
-class AllTeams final : public c6::modifiers::collections::RosterCollection {
+class AllTeams final : public Simulation::Modifiers::Collections::RosterCollection {
 public:
-    explicit AllTeams(c6::modifiers::collections::Roster&);
+    explicit AllTeams(Simulation::Modifiers::Collections::Roster&);
     AllTeams(const AllTeams&) = delete;
     AllTeams& operator=(const AllTeams&) = delete;
     ~AllTeams() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
 
 private:

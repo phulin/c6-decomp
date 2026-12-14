@@ -5,14 +5,14 @@
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 
-namespace c6::found_city { struct Record; }
-namespace c6::city_transfer { struct World; }
+namespace GameCore::City { struct Instance; }
+namespace Simulation::CityTransfer { struct World; }
 
-namespace c6::victory {
+namespace GameCore::Definition {
 
-struct TieBreaker : score::LineItem {
-    Id priority;
-    [[nodiscard]] Id GetTieBreakerPriority() const;
+struct ScoringLineItem : Simulation::Score::LineItem {
+    Simulation::Victory::Id priority;
+    [[nodiscard]] Simulation::Victory::Id GetTieBreakerPriority() const;
 
 public:
     void SetCategory(const char* value);
@@ -61,20 +61,24 @@ public:
     std::uint32_t collection_index{};
 };
 
-struct TeamWorld {
-    initialization::Initializer& game;
-    const city_transfer::World& transfers;
-    std::span<const TieBreaker> tie_breakers{};
-    requirements::Signal<Id> player_destroyed{};
-    requirements::Signal<const found_city::Record*, bool> built{};
-    requirements::Signal<const found_city::Record*> destroyed{};
-    requirements::Signal<Id, const found_city::Record*> razed{};
+} // namespace GameCore::Definition
 
-    const score::Scoring& GetScoring(Id player) const;
+namespace Simulation::Victory {
+
+struct TeamWorld {
+    Initialization::Initializer& game;
+    const CityTransfer::World& transfers;
+    std::span<const GameCore::Definition::ScoringLineItem> tie_breakers{};
+    Requirements::Signal<Id> player_destroyed{};
+    Requirements::Signal<const GameCore::City::Instance*, bool> built{};
+    Requirements::Signal<const GameCore::City::Instance*> destroyed{};
+    Requirements::Signal<Id, const GameCore::City::Instance*> razed{};
+
+    const GameCore::Player::Scoring& GetScoring(Id player) const;
     Id GetScore(Id player) const;
     const std::vector<Id>& GetWasEverAliveMajorIDs() const;
     bool HasEverBuiltACity(Id player) const;
-    bool CountsForDomination(const found_city::Record&) const;
+    bool CountsForDomination(const GameCore::City::Instance&) const;
 };
 
 struct TeamScore {
@@ -83,47 +87,51 @@ struct TeamScore {
     bool operator==(const TeamScore&) const = default;
 };
 
-class TeamHasHighestScore final : public requirements::SimpleRequirement {
+}
+
+namespace GameEffects::Requirements {
+
+class TeamHasHighestScore final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x2551950
-    TeamHasHighestScore(TeamWorld& world, Id team, bool game_interface = true)
+    TeamHasHighestScore(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team, bool game_interface = true)
         : world_(world), team_(team), game_interface_(game_interface) {}
     ~TeamHasHighestScore() override;
-    bool OnInitialize(const requirements::Parameters&) override;
-    requirements::State Test() override;
-    static void FilterByHighestScore(std::vector<TeamScore>& scores);
-    static bool ContainsTeam(std::span<const TeamScore> scores, Id team);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    static void FilterByHighestScore(std::vector<Simulation::Victory::TeamScore>& scores);
+    static bool ContainsTeam(std::span<const Simulation::Victory::TeamScore> scores, Simulation::Victory::Id team);
     void OnGameTurnIncremented();
 private:
-    TeamWorld& world_;
-    Id team_;
+    Simulation::Victory::TeamWorld& world_;
+    Simulation::Victory::Id team_;
     bool game_interface_;
-    std::array<Unsubscribe, 3> handles_{};
+    std::array<Simulation::Victory::Unsubscribe, 3> handles_{};
 
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-class TeamDominationVictory final : public requirements::SimpleRequirement {
+class TeamDominationVictory final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x25dba50
-    TeamDominationVictory(TeamWorld& world, Id team) : world_(world), team_(team) {}
+    TeamDominationVictory(Simulation::Victory::TeamWorld& world, Simulation::Victory::Id team) : world_(world), team_(team) {}
     ~TeamDominationVictory() override;
-    bool GetProgress(Id& current, Id& total) const override;
-    bool OnInitialize(const requirements::Parameters&) override;
-    requirements::State Test() override;
-    void OnCityBuiltOrDestroyed(const found_city::Record*);
-    void OnCityRazed(Id player, const found_city::Record*);
-    void OnPlayerRemoved(Id player);
+    bool GetProgress(Simulation::Victory::Id& current, Simulation::Victory::Id& total) const override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnCityBuiltOrDestroyed(const GameCore::City::Instance*);
+    void OnCityRazed(Simulation::Victory::Id player, const GameCore::City::Instance*);
+    void OnPlayerRemoved(Simulation::Victory::Id player);
 private:
-    TeamWorld& world_;
-    Id team_;
-    std::array<Unsubscribe, 4> handles_{};
+    Simulation::Victory::TeamWorld& world_;
+    Simulation::Victory::Id team_;
+    std::array<Simulation::Victory::Unsubscribe, 4> handles_{};
 
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace c6::victory
+} // namespace GameEffects::Requirements

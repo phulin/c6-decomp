@@ -23,7 +23,7 @@ public:
     // Linux XP2 RVA 0x21ef810
     void SetCivicType(const char* value) {
         m_CivicType = value ? value : "";
-        m_CivicTypeHash = value ? c6::initialization::MakeHash(m_CivicType.c_str()) : 0;
+        m_CivicTypeHash = value ? GameCore::Utilities::MakeHash(m_CivicType.c_str()) : 0;
     }
     Civic_XP2();
     // Linux XP2 RVA 0x2229930

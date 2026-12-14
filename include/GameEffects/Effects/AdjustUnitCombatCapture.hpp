@@ -6,13 +6,13 @@ namespace GameEffects::Effects {
 
 class AdjustUnitCombatCapture : public GameEffects::Effects::UnitEffect {
 public:
-    explicit AdjustUnitCombatCapture(c6::modifiers::AttachmentBindings&);
+    explicit AdjustUnitCombatCapture(Simulation::Modifiers::AttachmentBindings&);
     ~AdjustUnitCombatCapture() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    using UnitEffect::Apply;
-    using UnitEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
+    using GameEffects::Effects::UnitEffect::Apply;
+    using GameEffects::Effects::UnitEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Unit&) override;
     bool Remove(const Unit&) override;
 private:

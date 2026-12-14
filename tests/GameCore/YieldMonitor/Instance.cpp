@@ -6,9 +6,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::yield_monitor;
-namespace py = c6::plot_yield;
-using Key = Instance::TradeYieldsKey;
+using namespace Simulation::YieldMonitor;
+namespace py = Simulation::PlotYield;
+using Key = GameCore::YieldMonitor::Instance::TradeYieldsKey;
 constexpr CityID home{0, 9}, foreign{1, 7}, other{1, 12};
 constexpr Hash plot = 0x1f943311, all = 0x8fef0d8e, route = 0x14deda5a;
 
@@ -17,15 +17,15 @@ void check(bool value, const char* why) {
 }
 
 struct Fixture {
-    c6::Map map{4, 3, false, false};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules terrain{map, defs};
-    c6::trade::Manager routes{map};
-    c6::Processor turns;
+    GameCore::Map::IInstance map{4, 3, false, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields terrain{map, defs};
+    GameCore::Trade::Manager routes{map};
+    GameCore::Phase::Processor turns;
     Context game{{terrain, routes, turns}};
-    Instance& monitor = EditInstance(game);
+    GameCore::YieldMonitor::Instance& monitor = EditInstance(game);
     std::vector<Hash> reports;
-    std::vector<c6::PlotCoord> locations;
+    std::vector<Simulation::PlotCoord> locations;
     std::vector<Key> endpoints;
 
     Fixture() {
@@ -37,7 +37,7 @@ struct Fixture {
         routes.cities = {{home, 0}, {foreign, 1}, {other, 2}};
         routes.players[0].rates[1].flat = 257;
         routes.cities[1].rates[2].receive_foreign = 33;
-        monitor.report_plot = [this](Hash h, c6::PlotCoord location) {
+        monitor.report_plot = [this](Hash h, Simulation::PlotCoord location) {
             reports.push_back(h);
             locations.push_back(location);
         };
@@ -48,8 +48,8 @@ struct Fixture {
         };
     }
 
-    const c6::trade::Route& add(CityID to = foreign) {
-        c6::trade::Route r;
+    const GameCore::Trade::Route& add(CityID to = foreign) {
+        GameCore::Trade::Route r;
         r.Initialize(10, 1, {0, 4}, home, to, 6);
         routes.graph.AddPath(home, to, {0, to == foreign ? 1 : 2});
         routes.graph.AddRoute(home, to, r);
@@ -64,9 +64,9 @@ struct Fixture {
 };
 
 void snapshots() {
-    using Row = Instance::TradeYields;
+    using Row = GameCore::YieldMonitor::Instance::TradeYields;
     Row empty;
-    check(empty.origin == c6::trade::no_city && empty.destination == c6::trade::no_city &&
+    check(empty.origin == Simulation::Trade::no_city && empty.destination == Simulation::Trade::no_city &&
           empty.origin_yields.empty() && empty.destination_yields.empty(), "empty trade snapshot");
     const Key original{home, foreign};
     Key copy(original), moved(std::move(copy)), assigned;
@@ -80,14 +80,14 @@ void snapshots() {
     source.origin_yields[0] = 4;
     source.destination_yields.clear();
     Row relocated(std::move(saved));
-    check(!(relocated != original) && relocated.origin_yields == c6::trade::Amounts{257, -13} &&
-          relocated.destination_yields == c6::trade::Amounts{0, 512, 3}, "independent Q8 snapshots");
+    check(!(relocated != original) && relocated.origin_yields == Simulation::Trade::Amounts{257, -13} &&
+          relocated.destination_yields == Simulation::Trade::Amounts{0, 512, 3}, "independent Q8 snapshots");
     empty = relocated;
     relocated.origin_yields.clear();
     relocated.destination_yields.front() = 17;
     source = std::move(empty);
-    check(!(source != original) && source.origin_yields == c6::trade::Amounts{257, -13} &&
-          source.destination_yields == c6::trade::Amounts{0, 512, 3}, "replace both lists on assignment");
+    check(!(source != original) && source.origin_yields == Simulation::Trade::Amounts{257, -13} &&
+          source.destination_yields == Simulation::Trade::Amounts{0, 512, 3}, "replace both lists on assignment");
 }
 
 void setup() {
@@ -124,7 +124,7 @@ void plots() {
     f.terrain.plots[8].terrain = 0;
     m.CheckForPlotYieldChanges();
     check(f.reports == std::vector<Hash>{plot, plot, all} &&
-          f.locations == std::vector<c6::PlotCoord>{{2, 0}, {0, 2}} &&
+          f.locations == std::vector<Simulation::PlotCoord>{{2, 0}, {0, 2}} &&
           m.plot_yields[2][0] == -2 && m.plot_yields[2][1] == 8 && m.plot_yields[8][0] == 2,
           "one report per changed plot in index order then one summary");
     m.CheckForPlotYieldChanges();

@@ -239,7 +239,7 @@ unsigned Manager::Add(Command command, const GameCore::City::Instance* city, boo
     fillChild<Districts>(entry.m_kDistricts, city, owners->populationPerDistrict);
     fillChild<Trade>(entry.m_kTrade, &city->GetTrade(), owners->trade, owners->live.game);
     fillChild<CulturalIdentity>(entry.m_kCulturalIdentity, &city->GetCulturalIdentity(), identity);
-    const c6::PowerContext power{city->GetBuildings(), city->GetBuildQueue(), owners->power};
+    const Simulation::PowerContext power{city->GetBuildings(), city->GetBuildQueue(), owners->power};
     fillChild<Power>(entry.m_kPower, &city->GetPower(), power);
     if (city->HasCityBuildAI())
         fillChild<AI::CityBuild>(entry.m_kCityAi, &city->GetCityBuildAI());
@@ -323,7 +323,7 @@ void Manager::OnBuildingAddedToMap(unsigned event, const Events::EventData1* dat
     const auto& map = owners->live;
     const auto* plot = map.grid.GetPlot(data->kLocation);
     if (!plot) return;
-    const auto id = c6::teleport_operations::GetOwningCity(map.build.yields.plots.at(plot->index));
+    const auto id = Simulation::TeleportOperations::GetOwningCity(map.build.yields.plots.at(plot->index));
     if (const auto* city = liveCity(id)) PublishCityCacheUpdate(event, city->GetComponentID());
 }
 

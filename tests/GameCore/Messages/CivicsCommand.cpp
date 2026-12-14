@@ -9,11 +9,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::civics_commands;
+using namespace Simulation;
+using namespace Simulation::CivicsCommands;
 using enum Command;
-using civics::Report;
-using policies::Slot;
+using Simulation::Civics::Report;
+using Policies::Slot;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
@@ -27,9 +27,9 @@ std::string words(std::initializer_list<Hash> values) {
 }
 
 void streams() {
-    Message empty;
-    auto message = Message::CreateMessage();
-    check(Message::GetInstanceName() == "CivicsCommand" && message->GetUnreadiesTurn()
+    GameCore::Messages::CivicsCommand empty;
+    auto message = GameCore::Messages::CivicsCommand::CreateMessage();
+    check(GameCore::Messages::CivicsCommand::GetInstanceName() == "CivicsCommand" && message->GetUnreadiesTurn()
           && empty.assign.empty() && empty.clear.empty() && message->clear.empty(), "message defaults");
 
     std::ostringstream out;
@@ -39,13 +39,13 @@ void streams() {
     ReadCommand(kind, empty.command);
     check(empty.command == Command(-2), "unknown command preserved");
 
-    Message single(6, clear_policy_slot, 1, -1);
-    check(messages::Encode(single) == words({0xe57882af, 6, 2, 1, UINT32_MAX, 0, 0}), "scalar fields");
+    GameCore::Messages::CivicsCommand single(6, clear_policy_slot, 1, -1);
+    check(Messages::Encode(single) == words({0xe57882af, 6, 2, 1, UINT32_MAX, 0, 0}), "scalar fields");
     SlotValuePair pair{0xfedcba98, 5};
     check(pair.policy == 0xfedcba98 && pair.slot == 5, "policy then slot");
     std::vector<Id> clear{1, 3};
     std::vector<SlotValuePair> assign{pair, {7, -2}};
-    Message batch(63, multi_policy_change, clear, assign);
+    GameCore::Messages::CivicsCommand batch(63, multi_policy_change, clear, assign);
     clear.clear();
     assign.clear();
     std::ostringstream body;
@@ -57,8 +57,8 @@ void streams() {
     check(message->player == 63 && message->command == multi_policy_change && message->first == -1
           && message->second == -1 && message->clear == batch.clear && message->assign == batch.assign,
           "batch decode");
-    std::istringstream next(messages::Encode(single));
-    message_stream::SetFromBuffer(next, messages::Codec{}, *message);
+    std::istringstream next(Messages::Encode(single));
+    MessageStream::SetFromBuffer(next, Messages::Codec{}, *message);
     check(message->clear.empty() && message->assign.empty() && message->first == 1, "decoder reuse");
     std::istringstream short_body(body.str().substr(0, body.str().size() - 1));
     bool threw = false;
@@ -71,9 +71,9 @@ struct Effects final : TurnEffects, NotificationEffects {
     void DoTurn(Id player) override { check(player == 0, "human owner"); ++updates; }
     Id EndTurnBlockingState(Id, bool refresh) override { ++blocks; return refresh ? 23 : 0; }
     void LocalBlockingChanged(Id, Id) override { ++local; }
-    void Added(Id, const Notification&) override {}
-    void Dismissed(Id, const Notification&) override {}
-    void Activated(Id, const Notification&, bool) override {}
+    void Added(Id, const GameCore::Reporting::Notification::Instance&) override {}
+    void Dismissed(Id, const GameCore::Reporting::Notification::Instance&) override {}
+    void Activated(Id, const GameCore::Reporting::Notification::Instance&, bool) override {}
     void BeginPlayerTurn(Id) override {}
     void BeginWorldTurn(Id) override {}
     void BeginPhase(Id) override {}
@@ -89,7 +89,7 @@ struct Effects final : TurnEffects, NotificationEffects {
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
     void ReportRound(RoundReport) override {}
-    void BroadcastGameTurnComplete(GameTurnComplete) override {}
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete) override {}
     void EndWorldTurn(Id) override {}
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override {}
@@ -97,8 +97,8 @@ struct Effects final : TurnEffects, NotificationEffects {
 
 constexpr Hash discipline = 1795855951, urban = 1036612372, autocracy = 1163285806;
 
-policies::Rules rules() {
-    policies::Rules r;
+Policies::Rules rules() {
+    Policies::Rules r;
     r.allows_any = {false, false, false, false, true};
     r.policies = {{1, 0}, {1, 0}, {0, 0}, {0, 0}};
     r.policies[0].hash = discipline;
@@ -112,8 +112,8 @@ policies::Rules rules() {
     return r;
 }
 
-civics::GameCulture graph() {
-    civics::GameCulture g;
+GameCore::Game::Culture graph() {
+    GameCore::Game::Culture g;
     g.definitions.resize(41, {20});
     for (Id i = 0; i <= 40; ++i) g.nodes.push_back({i});
     g.eras = {{0}};
@@ -121,21 +121,21 @@ civics::GameCulture graph() {
 }
 
 struct Fixture {
-    policies::Rules definitions = rules();
-    civics::GameCulture game = graph();
-    civics::PlayerCulture culture{game};
-    research::GameTechs techs;
-    research::PlayerTechs research{techs};
-    policies::Context context{definitions, game, culture, techs, research, 1};
-    policies::PlayerPolicies state{definitions};
-    Processor turns;
+    Policies::Rules definitions = rules();
+    GameCore::Game::Culture game = graph();
+    GameCore::Player::Culture culture{game};
+    GameCore::Game::Techs techs;
+    GameCore::Player::Techs research{techs};
+    Policies::Context context{definitions, game, culture, techs, research, 1};
+    Policies::PlayerPolicies state{definitions};
+    GameCore::Phase::Processor turns;
     Effects effects;
     Player player{context, state};
-    World world{turns, effects};
-    messages::Manager queue;
+    CivicsCommands::World world{turns, effects};
+    Messages::Manager queue;
     std::vector<std::string> packets;
-    Cache cache{world, {turns, 0, true}, [&](const Message& m) {
-        packets.push_back(messages::Encode(m));
+    Cache cache{world, {turns, 0, true}, [&](const GameCore::Messages::CivicsCommand& m) {
+        packets.push_back(Messages::Encode(m));
         queue.QueueMessage(11, packets.back());
     }};
 
@@ -229,13 +229,13 @@ void requests() {
           "admission separate from government eligibility");
     f.queue.ProcessMessages();
     check(f.state.current == 1 && !cache.PolicyChangeMade() && cache.GovernmentChangeMade(), "direct setter");
-    Message(-1, change_government, 0, 0).Execute(f.world);
-    Message(64, change_government, 0, 0).Execute(f.world);
+    GameCore::Messages::CivicsCommand(-1, change_government, 0, 0).Execute(f.world);
+    GameCore::Messages::CivicsCommand(64, change_government, 0, 0).Execute(f.world);
     check(f.effects.updates == 3 && f.state.current == 1, "invalid owners ignored");
-    Message(0, Command(4), 0, 0).Execute(f.world);
+    GameCore::Messages::CivicsCommand(0, Command(4), 0, 0).Execute(f.world);
     check(f.effects.updates == 4 && !cache.PolicyChangeMade(), "unknown kind still updates human");
     f.world.players[63] = &f.player;
-    Message(63, clear_policy_slot, 0, -1).Execute(f.world);
+    GameCore::Messages::CivicsCommand(63, clear_policy_slot, 0, -1).Execute(f.world);
     check(f.effects.updates == 4 && cache.PolicyChangeMade(), "last player index, nonhuman");
 }
 
@@ -288,17 +288,17 @@ void culture_queries() {
           && cache.GetCivicCompletedThisTurn() == -1, "initial civic");
     check(f.state.CivicUnlocksGovernment(f.definitions, 8) && !f.state.CivicUnlocksGovernment(f.definitions, -1)
           && cache.CivicUnlocksGovernment(8) && !cache.CivicUnlocksGovernment(0), "prerequisite query");
-    namespace ops = player_operations;
+    namespace ops = PlayerOperations;
     struct Operations final : ops::Effects {
         void ReportOperation(Id, Hash) override {}
         void UpdateEndTurnBlockingState(Id) override {}
     } effects;
-    ops::Registry registry;
+    GameCore::Player::Operations::Manager registry;
     registry.Initialize();
     ops::Manager manager{registry, effects, 0, true, true, true, false};
     manager.culture.emplace(f.game, f.culture);
-    ops::Request select;
-    check(manager.MakeRequest(ops::Operation::progress_civic, {{ops::key::civic, 0u}}, select),
+    GameCore::Player::Operations::Request select;
+    check(manager.MakeRequest(ops::Operation::progress_civic, {{ops::Key::civic, 0u}}, select),
           "external civic selection");
     manager.Process(select);
     check(f.culture.GetProgressingCivic() == 0, "operation targets shared culture");
@@ -310,12 +310,12 @@ void culture_queries() {
     check(cache.GetCostToUnlockPolicies() == 0, "free while completed");
     f.culture.DoEndTurn();
     ++f.turns.turn;
-    Treasury treasury(0);
+    GameCore::Player::Treasury treasury(0);
     treasury.SetGoldBalance(1200 * 256);
     ops::Unlock unlock{cache.GetCostToUnlockPolicies(), f.definitions.unlock.with_faith, &treasury,
         [&](Id id) { check(id == 0 && cache.CivicCompletedThisTurn(), "unlock callback"); }};
     manager.unlock = &unlock;
-    ops::Request buy;
+    GameCore::Player::Operations::Request buy;
     check(unlock.cost == 1000 && manager.MakeRequest(ops::Operation::unlock_policies, {}, buy), "paid unlock");
     manager.Process(buy);
     check(treasury.GetGoldBalance() == 200 * 256 && cache.GetCostToUnlockPolicies() == 0,
@@ -331,7 +331,7 @@ void culture_queries() {
     cache.SetGovernmentChangeConsidered(false);
     check(f.effects.blocks == 1 && f.effects.updates == 0 && f.turns.players[0].blocking_state == 23,
           "blocking refresh without turn update");
-    NotificationManager notifications;
+    GameCore::Reporting::Notification::Manager notifications;
     TurnNotifications binding{notifications, f.effects};
     f.effects.notifications[0] = &binding;
     f.turns.local_player = 0;
@@ -353,7 +353,7 @@ void cost() {
     f.techs.definitions.resize(2, {20});
     f.techs.nodes = {{0}, {1}};
     f.techs.iteration = {0, 1};
-    f.research = research::PlayerTechs(f.techs);
+    f.research = GameCore::Player::Techs(f.techs);
     context.turn = 3;
     check(p.GetCostToUnlockPolicies(context) == 110 && f.cache.GetCostToUnlockPolicies() == 100,
           "same turn and next turn, live turn overrides old context");
@@ -411,8 +411,8 @@ void reports() {
 }
 
 void cache_lifetime() {
-    Processor turns;
-    CachedTurn parent{turns, 0, true};
+    GameCore::Phase::Processor turns;
+    GameCore::Cache::Player::Instance parent{turns, 0, true};
     GameCore::Cache::Player::Techs techs(&parent);
     check(techs.GetResearchQueue().size() == 0 && techs.GetResearchingTech() == GameCore::TechTypes(-1)
           && techs.GetTurnsLeft() == 0, "initial research queue and reflection fields");
@@ -434,7 +434,7 @@ void cache_lifetime() {
     auto& values = event.m_kValues;
     const bool flags[]{false, true};
     const bool other[]{true, false};
-    const c6::FixedPointT<8> progress[]{{-21}, {1001}};
+    const FixedPointT<8> progress[]{{-21}, {1001}};
     values.m_abHasCivic.push_back(flags, 2);
     values.m_abCivicRevealed.push_back(other, 2);
     values.m_abBoostTriggered.push_back(other, 2);

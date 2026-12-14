@@ -6,7 +6,8 @@
 #include "GameEffects/IRequirementSetFactory.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
-namespace c6::modifiers {
+namespace GameEffects {
+
 class RequirementLibrary {
 public:
     RequirementLibrary();
@@ -27,4 +28,5 @@ private:
     std::vector<std::tuple<std::uint32_t, std::unique_ptr<GameEffects::IRequirementFactory>>> factories_;
     std::vector<std::tuple<std::uint32_t, std::unique_ptr<GameEffects::IRequirementSetFactory>>> set_factories_;
 };
-}  // namespace c6::modifiers
+
+} // namespace GameEffects

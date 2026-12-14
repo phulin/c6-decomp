@@ -12,8 +12,7 @@
 
 namespace {
 
-using namespace c6::capabilities;
-using c6::initialization::Configuration;
+using namespace Simulation::Capabilities;
 
 constexpr Hash heroes = 0x82ef2304, economic = 0x10c40410, gold = 0x798f719c;
 
@@ -22,38 +21,38 @@ void check(bool ok, const char* why) {
 }
 
 void context_access() {
-    c6::components::XP2Context a, b;
-    auto& live = Manager::Edit(&a);
+    GameCore::XP2::Context::Instance a, b;
+    auto& live = GameCore::Game::Capabilities::Manager::Edit(&a);
     live.Initialize(Rules{{heroes}});
-    check(&Manager::Get(&a) == &live && &Get(&a) == &live && Get(&a).HasCapability(heroes) &&
+    check(&GameCore::Game::Capabilities::Manager::Get(&a) == &live && &Get(&a) == &live && Get(&a).HasCapability(heroes) &&
           !Get(&b).HasCapability(heroes), "context owns a distinct live manager");
-    auto& writable = Manager::Edit(nullptr);
+    auto& writable = GameCore::Game::Capabilities::Manager::Edit(nullptr);
     writable.Initialize(Rules{{economic}});
-    check(&Manager::Edit(nullptr) == &writable && writable.HasCapability(economic) &&
-          &Get(nullptr) == &Manager::Get(nullptr) && &Get(nullptr) != &writable &&
+    check(&GameCore::Game::Capabilities::Manager::Edit(nullptr) == &writable && writable.HasCapability(economic) &&
+          &Get(nullptr) == &GameCore::Game::Capabilities::Manager::Get(nullptr) && &Get(nullptr) != &writable &&
           !Get(nullptr).HasCapability(economic), "separate read and edit fallback statics");
     writable.Initialize(nullptr);
 }
 
 void allowances() {
-    PlayerAllowances values;
-    check(values == PlayerAllowances{} && values.Get(0) == 0, "empty allowance row");
+    GameCore::Game::Capabilities::PlayerAllowances values;
+    check(values == GameCore::Game::Capabilities::PlayerAllowances{} && values.Get(0) == 0, "empty allowance row");
     values.ClearTo(65, 1);
     values.Set(64, 2);
     values.Set(-1, 9);
     values.Set(65, 7);
     check(values.Get(-1) == 0 && values.Get(0) == 1 && values.Get(64) == 2 &&
           values.Get(65) == 0, "bounded allowance writes and reads");
-    const PlayerAllowances copy{values};
+    const GameCore::Game::Capabilities::PlayerAllowances copy{values};
     check(values == copy, "deep copy");
     values.Set(0, -3);
     check(values != copy && copy.Get(0) == 1 && values.Get(0) == -3, "independent storage");
     values.ClearTo(64, 1);
     check(values != copy && values.Get(0) == 1 && !values.Get(64), "replace length and values");
     values.ClearTo(0, 3);
-    check(values == PlayerAllowances{}, "zero length");
+    check(values == GameCore::Game::Capabilities::PlayerAllowances{}, "zero length");
 
-    Manager manager;
+    GameCore::Game::Capabilities::Manager manager;
     const auto* first = manager.GetSharedAllowance(copy);
     check(first != &copy && *first == copy, "manager owns a copy");
     const auto* second = manager.GetSharedAllowance(values);
@@ -62,13 +61,13 @@ void allowances() {
     check(manager.GetSharedAllowance(values) != first, "trailing value matters");
     values.Set(64, 2);
     check(manager.GetSharedAllowance(values) == first && first->Get(64) == 2 &&
-          manager.GetSharedAllowance(PlayerAllowances{}) == second, "shares all equal rows");
+          manager.GetSharedAllowance(GameCore::Game::Capabilities::PlayerAllowances{}) == second, "shares all equal rows");
 }
 
 void instances() {
     Instance high{heroes}, low{economic};
     check(high.GetType() == heroes && high.GetAllowance(-1) == 1, "unbound instance");
-    PlayerAllowances row;
+    GameCore::Game::Capabilities::PlayerAllowances row;
     row.ClearTo(2, 0);
     high.SetAllowances(&row);
     row.Set(1, 2);
@@ -83,7 +82,7 @@ void instances() {
 
 void rules() {
     const Rules input{.hashes={heroes, gold, economic, 0u, 0xffffffffu}, .count=8};
-    Manager manager{&input};
+    GameCore::Game::Capabilities::Manager manager{&input};
     check(manager.HasCapability(gold) && manager.HasCapability(0u) &&
           manager.HasCapability(0xffffffffu) && !manager.HasCapability(gold+1), "joined hashes");
     check(manager.HasCapability("CAPABILITY_MONOPOLIES") && manager.HasCapability("") &&
@@ -113,12 +112,12 @@ void rules() {
 }
 
 void participants() {
-    Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config.slots[63].SetAsAI();
     config.slots[3].SetAsHuman();
     config.slots[1].alive = true;
     config.slots[1].status = 0;
-    Manager manager;
+    GameCore::Game::Capabilities::Manager manager;
     manager.Initialize(Rules{.hashes={heroes, economic, economic}});
     manager.Initialize(config);
     check(manager.GetAllowance(65, heroes) == 1, "absent utility leaves instances unbound");
@@ -155,14 +154,14 @@ void participants() {
 }
 
 void multiplayer() {
-    Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config.slots[0].SetAsHuman();
     config.slots[1].SetAsAI();
-    Manager manager;
+    GameCore::Game::Capabilities::Manager manager;
     manager.Initialize(Rules{.hashes={heroes}});
     manager.engine = [](Int player, Hash) { return player == 0 ? 2 : 0; };
-    c6::identity::Context context;
-    c6::heroes::Manager consumer{context};
+    Simulation::Identity::Context context;
+    GameCore::Game::HeroesManager consumer{context};
     consumer.local = 0;
     for (Hash mode : {0xe9685ee7u, 0x0c67cee3u, 0u}) {
         config.game_mode = mode;
@@ -189,8 +188,8 @@ void archived() {
     rules.hashes.resize(rows);
     std::vector<std::string> names(rows);
     for (std::size_t i = 0; i < rows; ++i) std::cin >> rules.hashes[i] >> names[i];
-    Manager manager{&rules};
-    Configuration config;
+    GameCore::Game::Capabilities::Manager manager{&rules};
+    GameCore::Configuration::Game::Instance config;
     config.slots[0].SetAsHuman();
     std::vector<Hash> calls;
     manager.engine = [&](Int, Hash type) {
@@ -199,7 +198,7 @@ void archived() {
     };
     manager.Initialize(config);
     for (std::size_t i = 0; i < rows; ++i) {
-        check(c6::initialization::MakeHash(names[i].c_str()) == rules.hashes[i] &&
+        check(GameCore::Utilities::MakeHash(names[i].c_str()) == rules.hashes[i] &&
               manager.HasCapability(names[i].c_str()) && manager.HasCapability(rules.hashes[i]),
               "missing archived capability");
     }

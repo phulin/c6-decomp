@@ -7,7 +7,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x25704c0
-TeamCities::TeamCities(c6::modifiers::collections::Roster& data)
+TeamCities::TeamCities(Simulation::Modifiers::Collections::Roster& data)
     : RosterCollection(data) {}
 
 // Linux XP2 RVA 0x239fe30
@@ -23,12 +23,12 @@ const char* TeamCities::GetTypeName() { return "COLLECTION_TEAM_CITIES"; }
 void TeamCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x239fee0
-bool TeamCities::GetItems(c6::modifiers::Objects& items) {
+bool TeamCities::GetItems(Simulation::Modifiers::Objects& items) {
     if (!data_.team_objects) return false;
     auto& objects = *data_.team_objects;
     auto& game = objects.world.grants.game;
     const auto& players = game.GetAlive();
-    const auto* owner = dynamic_cast<const c6::modifiers::events::TeamInterface*>(GetOwner().get());
+    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(GetOwner().get());
     if (!owner) return true;
     const auto team = owner->GetTeam();
     std::size_t count = 0;
@@ -54,7 +54,7 @@ bool TeamCities::GetItems(c6::modifiers::Objects& items) {
 }
 
 namespace {
-bool Transferring(const c6::found_city::World& world, const c6::found_city::Record& city) {
+bool Transferring(const GameCore::City::Placement& world, const GameCore::City::Instance& city) {
     if (!world.transfers) return false;
     const auto& states = world.transfers->states.at(city.key.owner);
     const auto it = states.find(city.key.id);

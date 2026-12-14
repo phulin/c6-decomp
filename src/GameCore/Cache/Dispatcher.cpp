@@ -1,7 +1,7 @@
 #include "GameCore/Cache/Entry.hpp"
 #include <EASTL/hash_map.h>
 #include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include <cstring>
 #include <list>
 #include <memory>
@@ -239,7 +239,7 @@ void Dispatcher::RegisterEntryType(unsigned int hType, const char * pszName) {
 
 // Linux XP2 RVA 0x27232f0
 void Dispatcher::RegisterEntryType(const char * pszName) {
-    if (pszName && *pszName) RegisterEntryType(c6::initialization::MakeHash(pszName), pszName);
+    if (pszName && *pszName) RegisterEntryType(GameCore::Utilities::MakeHash(pszName), pszName);
 }
 
 // Linux XP2 RVA 0x2723320

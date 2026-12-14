@@ -12,15 +12,15 @@ const char* AdjustPlayerValidUnitBuild::GetTypeName() { return "EFFECT_ADJUST_PL
 void AdjustPlayerValidUnitBuild::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24a3f30
-AdjustPlayerValidUnitBuild::AdjustPlayerValidUnitBuild(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustPlayerValidUnitBuild::AdjustPlayerValidUnitBuild(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x2432680
 AdjustPlayerValidUnitBuild::~AdjustPlayerValidUnitBuild() = default;
 
 // Linux XP2 RVA 0x2352320
-bool AdjustPlayerValidUnitBuild::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustPlayerValidUnitBuild::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     std::string type;
     m_Unit = args.TryGetValue("UnitType", type)
         ? data_.terrain.world.build.game.grants.FindIndex(type.c_str()) : -1;
@@ -30,14 +30,14 @@ bool AdjustPlayerValidUnitBuild::Initialize(const c6::modifiers::Definition& def
 // Linux XP2 RVA 0x2352390
 bool AdjustPlayerValidUnitBuild::Apply(const Player& object) {
     auto& grants = data_.terrain.world.build.game.grants;
-    c6::initialization::UnitManager::ForPlayer(grants, object.GetID()).ChangeFreePass(m_Unit);
+    Simulation::Initialization::UnitManager::ForPlayer(grants, object.GetID()).ChangeFreePass(m_Unit);
     return true;
 }
 
 // Linux XP2 RVA 0x23523b0
 bool AdjustPlayerValidUnitBuild::Remove(const Player& object) {
     auto& grants = data_.terrain.world.build.game.grants;
-    c6::initialization::UnitManager::ForPlayer(grants, object.GetID()).RemoveFreePass(m_Unit);
+    Simulation::Initialization::UnitManager::ForPlayer(grants, object.GetID()).RemoveFreePass(m_Unit);
     return true;
 }
 

@@ -10,9 +10,9 @@
 #include <functional>
 #include <memory>
 
-namespace c6::map { struct Instance; }
+namespace GameCore::Map { struct Instance; }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 using MessageHandle = GameCore::Message::Handle;
 
@@ -142,6 +142,6 @@ public:
     }
 };
 
-using MapInitializedSignal = ProtoSignal<void(map::Instance*)>;
+using MapInitializedSignal = ProtoSignal<void(GameCore::Map::Instance*)>;
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

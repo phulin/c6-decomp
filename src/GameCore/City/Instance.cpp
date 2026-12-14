@@ -3,46 +3,46 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::found_city {
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x286e3b0
-const Plot& World::GetAttributes(const Map::Plot* plot) const {
-    static const Plot empty;
+const GameCore::Map::Plot::CityAttributes& Placement::GetAttributes(const GameCore::Map::IInstance::Plot* plot) const {
+    static const GameCore::Map::Plot::CityAttributes empty;
     return plot ? GetCityAttributes(*plot) : empty;
 }
 
 // Linux XP2 RVA 0x286e3d0
-const Plot& World::GetAttributes(Id index) const { return GetAttributes(Geometry().GetPlot(index)); }
+const GameCore::Map::Plot::CityAttributes& Placement::GetAttributes(Simulation::FoundCity::Id index) const { return GetAttributes(Geometry().GetPlot(index)); }
 
 // Linux XP2 RVA 0x286e400
-const Plot& World::GetAttributes(Id x, Id y) const { return GetAttributes(Geometry().GetPlotIndex(x, y)); }
+const GameCore::Map::Plot::CityAttributes& Placement::GetAttributes(Simulation::FoundCity::Id x, Simulation::FoundCity::Id y) const { return GetAttributes(Geometry().GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x286e430
-const Plot& World::GetAttributes(PlotCoord location) const {
+const GameCore::Map::Plot::CityAttributes& Placement::GetAttributes(Simulation::PlotCoord location) const {
     return GetAttributes(Geometry().GetPlotIndex(location));
 }
 
 // Linux XP2 RVA 0x286e450
-Plot& World::EditAttributes(const Map::Plot* plot) {
+GameCore::Map::Plot::CityAttributes& Placement::EditAttributes(const GameCore::Map::IInstance::Plot* plot) {
     if (!plot) throw std::invalid_argument("city attribute edits require a plot");
     return EditCityAttributes(*plot);
 }
 
 // Linux XP2 RVA 0x286e460
-Plot& World::EditAttributes(Id index) { return EditAttributes(Geometry().GetPlot(index)); }
+GameCore::Map::Plot::CityAttributes& Placement::EditAttributes(Simulation::FoundCity::Id index) { return EditAttributes(Geometry().GetPlot(index)); }
 
 // Linux XP2 RVA 0x286e480
-Plot& World::EditAttributes(Id x, Id y) { return EditAttributes(Geometry().GetPlotIndex(x, y)); }
+GameCore::Map::Plot::CityAttributes& Placement::EditAttributes(Simulation::FoundCity::Id x, Simulation::FoundCity::Id y) { return EditAttributes(Geometry().GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x286e4b0
-Plot& World::EditAttributes(PlotCoord location) { return EditAttributes(Geometry().GetPlotIndex(location)); }
+GameCore::Map::Plot::CityAttributes& Placement::EditAttributes(Simulation::PlotCoord location) { return EditAttributes(Geometry().GetPlotIndex(location)); }
 
 // Linux XP2 RVA 0x286e590
-std::string_view World::GetOwnerCivilizationAdjective(const DistrictWork* district) const {
+std::string_view Placement::GetOwnerCivilizationAdjective(const Simulation::DistrictWork* district) const {
     const auto* rules = YieldRules();
     if (district && rules) {
         const auto owner = district->GetOwner(*rules);
-        if (Hash(owner) <= initialization::Initializer::scratch_id) {
+        if (Simulation::FoundCity::Hash(owner) <= Simulation::Initialization::Initializer::scratch_id) {
             if (const auto* player = grants.game.GetPlayer(owner))
                 return player->GetCivilizationAdjective(grants.game.config);
         }
@@ -51,100 +51,100 @@ std::string_view World::GetOwnerCivilizationAdjective(const DistrictWork* distri
 }
 
 // Linux XP2 RVA 0x286e620
-std::string_view World::GetName(const Record* city) {
+std::string_view Placement::GetName(const Instance* city) {
     return city ? std::string_view(city->name) : "Unknown City";
 }
 
 // Linux XP2 RVA 0x286e710
-PlotCoord World::GetLocation(const Record* city) {
-    return city ? PlotCoord::Copy(city->GetLocation()) : PlotCoord::Default();
+Simulation::PlotCoord Placement::GetLocation(const Instance* city) {
+    return city ? Simulation::PlotCoord::Copy(city->GetLocation()) : Simulation::PlotCoord::Default();
 }
 
 // Linux XP2 RVA 0x286e740
-PlotCoord World::GetLocation(const DistrictWork* district, const Map& map) {
-    return district ? PlotCoord::Copy(district->GetLocation(map)) : PlotCoord::Default();
+Simulation::PlotCoord Placement::GetLocation(const Simulation::DistrictWork* district, const GameCore::Map::IInstance& map) {
+    return district ? Simulation::PlotCoord::Copy(district->GetLocation(map)) : Simulation::PlotCoord::Default();
 }
 
 // Linux XP2 RVA 0x286e770
-NotificationTarget World::GetComponentID(const Record* city) {
-    return city ? city->GetComponentID() : NotificationTarget{-1, 2, UINT32_MAX};
+GameCore::Player::ComponentID Placement::GetComponentID(const Instance* city) {
+    return city ? city->GetComponentID() : GameCore::Player::ComponentID{-1, 2, UINT32_MAX};
 }
 
 // Linux XP2 RVA 0x286e790
-NotificationTarget World::GetComponentID(const DistrictWork* district, const plot_yield::Rules& rules) {
-    return district ? district->GetComponentID(rules) : NotificationTarget{-1, 3, UINT32_MAX};
+GameCore::Player::ComponentID Placement::GetComponentID(const Simulation::DistrictWork* district, const GameCore::Map::Improvement::Yields& rules) {
+    return district ? district->GetComponentID(rules) : GameCore::Player::ComponentID{-1, 3, UINT32_MAX};
 }
 
 // Linux XP2 RVA 0x1fcd0d0
-const CityBuildQueue& Record::GetBuildQueue() const { return queue; }
+const BuildQueue& Instance::GetBuildQueue() const { return queue; }
 
 // Linux XP2 RVA 0x1fe24a0
-const CityDistricts& Record::GetDistricts() const { return districts; }
+const Simulation::FoundCity::CityDistricts& Instance::GetDistricts() const { return districts; }
 
 // Linux XP2 RVA 0x1fe26d0
-const CityBuildings& Record::GetBuildings() const { return buildings; }
+const Buildings& Instance::GetBuildings() const { return buildings; }
 
 // Linux XP2 RVA 0x1fe4ba0
-const CityGrowth& Record::GetGrowth() const { return city.growth; }
+const Growth& Instance::GetGrowth() const { return city.growth; }
 
 // Linux XP2 RVA 0x241f9a0
-CityGrowth& Record::EditGrowth() { MarkEdited(&city.growth); return city.growth; }
+Growth& Instance::EditGrowth() { MarkEdited(&city.growth); return city.growth; }
 
 // Linux XP2 RVA 0x28bdee0
-CityTurnManager& Record::EditTurnManager() { return turn_manager; }
+TurnManager& Instance::EditTurnManager() { return turn_manager; }
 
 // Linux XP2 RVA 0x20bd090
-bool Record::IsDelayedDeath() const { return queue.effects.delayed_death; }
+bool Instance::IsDelayedDeath() const { return queue.effects.delayed_death; }
 
 // Linux XP2 RVA 0x1fe4bd0
-const CityCitizens& Record::GetCitizens() const { return citizens; }
+const Citizens& Instance::GetCitizens() const { return citizens; }
 
 // Linux XP2 RVA 0x1fe5080
-const CityPower& Record::GetPower() const { return turn.power; }
+const Power& Instance::GetPower() const { return turn.power; }
 
 // Linux XP2 RVA 0x1fe56d0
-bool Record::IsCapital() const { return identity.capital; }
+bool Instance::IsCapital() const { return identity.capital; }
 
 // Linux XP2 RVA 0x1fe5be0
-const identity::CulturalIdentity& Record::GetCulturalIdentity() const { return identity; }
+const CulturalIdentity& Instance::GetCulturalIdentity() const { return identity; }
 
 // Linux XP2 RVA 0x2002a70
-const religion::CityReligion& Record::GetReligion() const { return faith; }
+const Religion& Instance::GetReligion() const { return faith; }
 
 // Linux XP2 RVA 0x2002be0
-const CityResources& Record::GetResources() const { return resources; }
+const Resources& Instance::GetResources() const { return resources; }
 
 // Linux XP2 RVA 0x200de00
-const CityGold& Record::GetGold() const { return gold; }
+const Gold& Instance::GetGold() const { return gold; }
 
 // Linux XP2 RVA 0x241fea0
-CityGold& Record::EditGold() { MarkEdited(&gold); return gold; }
+Gold& Instance::EditGold() { MarkEdited(&gold); return gold; }
 
 // Linux XP2 RVA 0x20de150
-const CityCulture& Record::GetCulture() const { return turn.culture; }
+const Culture& Instance::GetCulture() const { return turn.culture; }
 
 // Linux XP2 RVA 0x20e0360
-const trade::CityTrade& Record::GetTrade() const { return trade; }
+const Trade& Instance::GetTrade() const { return trade; }
 
 // Linux XP2 RVA 0x21d52f0
-const CityCombat& Record::GetCombat() const { return turn.combat; }
+const Combat& Instance::GetCombat() const { return turn.combat; }
 
 // Linux XP2 RVA 0x241f750
-CityCombat& Record::EditCombat() { MarkEdited(&turn.combat); return turn.combat; }
+Combat& Instance::EditCombat() { MarkEdited(&turn.combat); return turn.combat; }
 
 // Linux XP2 RVA 0x1fe2290
-Id Record::GetOwner() const { return key.owner; }
+Simulation::FoundCity::Id Instance::GetOwner() const { return key.owner; }
 
 // Linux XP2 RVA 0x1fe2720
-Hash Record::GetID() const { return key.id; }
+Simulation::FoundCity::Hash Instance::GetID() const { return key.id; }
 
 // Linux XP2 RVA 0x1fe2200
-NotificationTarget Record::GetComponentID() const {
+GameCore::Player::ComponentID Instance::GetComponentID() const {
     return {static_cast<std::int16_t>(key.owner), 2, key.id};
 }
 
 // Linux XP2 RVA 0x28949a0
-void Record::SetComponentID(Id owner, Hash id) {
+void Instance::SetComponentID(Simulation::FoundCity::Id owner, Simulation::FoundCity::Hash id) {
     MarkEdited(&key.id);
     key.id = id;
     MarkEdited(&key.owner);
@@ -156,59 +156,67 @@ void Record::SetComponentID(Id owner, Hash id) {
 }
 
 // Linux XP2 RVA 0x1fe29b0
-const PlotCoord& Record::GetLocation() const { return identity.location; }
+const Simulation::PlotCoord& Instance::GetLocation() const { return identity.location; }
 
 // Linux XP2 RVA 0x285fbf0
-Id Record::GetX() const { return identity.location.x; }
+Simulation::FoundCity::Id Instance::GetX() const { return identity.location.x; }
 
 // Linux XP2 RVA 0x285fc00
-Id Record::GetY() const { return identity.location.y; }
+Simulation::FoundCity::Id Instance::GetY() const { return identity.location.y; }
 
 // Linux XP2 RVA 0x288cee0
-const Map::Plot* Record::GetPlot(const Map& map) const {
+const GameCore::Map::IInstance::Plot* Instance::GetPlot(const GameCore::Map::IInstance& map) const {
     return map.GetPlot(GetX(), GetY());
 }
 
 // Linux XP2 RVA 0x2898710
-const DistrictWork* Record::GetDistrict() const {
+const Simulation::DistrictWork* Instance::GetDistrict() const {
     const auto* roster = GetDistricts().production;
     return roster ? roster->GetDistrictAt(GetLocation()) : nullptr;
 }
 
 // Linux XP2 RVA 0x28992e0
-bool Record::IsCityState(const initialization::Initializer& game) const {
-    return game.GetConfiguration(GetOwner()).level == religion::minor_level;
+bool Instance::IsCityState(const Simulation::Initialization::Initializer& game) const {
+    return game.GetConfiguration(GetOwner()).level == Simulation::Religion::minor_level;
 }
 
 // Linux XP2 RVA 0x288ce90
-bool Record::IsHuman(const initialization::Initializer& game) const {
+bool Instance::IsHuman(const Simulation::Initialization::Initializer& game) const {
     return game.GetConfiguration(GetOwner()).IsHuman();
 }
 
 // Linux XP2 RVA 0x288ceb0
-bool Record::IsAI(const initialization::Initializer& game) const {
+bool Instance::IsAI(const Simulation::Initialization::Initializer& game) const {
     return !game.GetConfiguration(GetOwner()).IsHuman();
 }
 
+} // namespace GameCore::City
+
+namespace Simulation::FoundCity {
+
 // Linux XP2 RVA 0x289bdb0
-bool IsGameStateLocked(const initialization::Initializer& game) {
+bool IsGameStateLocked(const Initialization::Initializer& game) {
     return game.game_state_locks != 0;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2894940
-bool Record::IsStateLocked(const initialization::Initializer& game) const {
-    return IsGameStateLocked(game);
+bool Instance::IsStateLocked(const Simulation::Initialization::Initializer& game) const {
+    return Simulation::FoundCity::IsGameStateLocked(game);
 }
 
 // Linux XP2 RVA 0x265afd0
-const plot_yield::PropertyMap& Record::GetDynamicProperties() const { return properties; }
+const Simulation::PlotYield::PropertyMap& Instance::GetDynamicProperties() const { return properties; }
 
 // Linux XP2 RVA 0x2420350
-plot_yield::PropertyMap& Record::EditDynamicProperties() { MarkEdited(&properties); return properties; }
+Simulation::PlotYield::PropertyMap& Instance::EditDynamicProperties() { MarkEdited(&properties); return properties; }
 
 // Linux XP2 RVA 0x288ce40
-void Record::Initialize(const Parameters&) {
-    identity.location = view.location = initialization::invalid;
+void Instance::Initialize(const Simulation::FoundCity::Parameters&) {
+    identity.location = view.location = Simulation::Initialization::invalid;
     trade.plot = -1;
     properties.clear();
     attributes.clear();
@@ -216,17 +224,17 @@ void Record::Initialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2894300
-void Record::SetModifierObject(std::shared_ptr<modifiers::ModifierObject> object) const {
+void Instance::SetModifierObject(std::shared_ptr<GameEffects::Objects::ModifierObject> object) const {
     modifier = std::move(object);
 }
 
 // Linux XP2 RVA 0x2899300
-std::shared_ptr<modifiers::ModifierObject> Record::GetModifierObject() const {
+std::shared_ptr<GameEffects::Objects::ModifierObject> Instance::GetModifierObject() const {
     return modifier;
 }
 
 // Linux XP2 RVA 0x28942c0
-void Record::UnsubscribeFromSignals(bool has_game) {
+void Instance::UnsubscribeFromSignals(bool has_game) {
     if (!has_game) return;
     for (auto& handle : subscriptions) {
         if (auto unsubscribe = std::exchange(handle, {})) unsubscribe();
@@ -234,23 +242,27 @@ void Record::UnsubscribeFromSignals(bool has_game) {
 }
 
 // Linux XP2 RVA 0x20216e0
-void Record::SetAiController(Hash id) { controller_id = id; }
+void Instance::SetAiController(Simulation::FoundCity::Hash id) { controller_id = id; }
 
 // Linux XP2 RVA 0x2894b50
-void World::SetName(Record& city, const char* value) {
+void Placement::SetName(Instance& city, const char* value) {
     const bool renamed = !city.name.empty() && city.name != value;
     city.name = value;
-    if (renamed) Signal(Step::renamed, &city);
+    if (renamed) Signal(Simulation::FoundCity::Step::renamed, &city);
     if (city.GetLocation().IsValid() && city_report)
         city_report(0xd4820ab3, city.GetComponentID());
 }
 
 // Linux XP2 RVA 0x2894e30
-void World::SetAsOriginalCapital(Record& city, bool value) {
+void Placement::SetAsOriginalCapital(Instance& city, bool value) {
     city.original_capital = value;
-    Signal(Step::capital_changed, &city);
+    Signal(Simulation::FoundCity::Step::capital_changed, &city);
     if (city_report) city_report(0x7bbbe6e0, city.GetComponentID());
 }
+
+} // namespace GameCore::City
+
+namespace Simulation::FoundCity {
 
 namespace {
 
@@ -266,218 +278,222 @@ auto& effect(CityRecord& city, Id yield) {
 
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x288c6c0
-Id Record::GetHousingPerDistrict() const { return growth.housing.housing_per_district; }
+Simulation::FoundCity::Id Instance::GetHousingPerDistrict() const { return growth.housing.housing_per_district; }
 
 // Linux XP2 RVA 0x2428590
-void Record::ChangeHousingPerDistrict(Id delta) {
+void Instance::ChangeHousingPerDistrict(Simulation::FoundCity::Id delta) {
     auto& amount = growth.housing.housing_per_district;
-    amount = add(amount, delta);
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x2420490
-void Record::ChangeEspionageDefenseBonus(Id delta) {
-    espionage_defense = add(espionage_defense, delta);
+void Instance::ChangeEspionageDefenseBonus(Simulation::FoundCity::Id delta) {
+    espionage_defense = Simulation::FoundCity::add(espionage_defense, delta);
 }
 
 // Linux XP2 RVA 0x2bea3e0
-Id Record::GetEspionageDefenseBonus() const { return espionage_defense; }
+Simulation::FoundCity::Id Instance::GetEspionageDefenseBonus() const { return espionage_defense; }
 
 // Linux XP2 RVA 0x24286e0
-void Record::SetSettlerConsumePop(bool value) { settler_consume_pop = value; }
+void Instance::SetSettlerConsumePop(bool value) { settler_consume_pop = value; }
 
 // Linux XP2 RVA 0x28214a0
-bool Record::GetSettlerConsumePop() const { return settler_consume_pop; }
+bool Instance::GetSettlerConsumePop() const { return settler_consume_pop; }
 
 // Linux XP2 RVA 0x242b3b0
-void Record::ChangePopulationUnitCreated(Id delta, Id unit) {
+void Instance::ChangePopulationUnitCreated(Simulation::FoundCity::Id delta, Simulation::FoundCity::Id unit) {
     auto& amount = population_unit_created.at(unit);
-    amount = add(amount, delta);
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x242b3f0
-void Record::SetPreventBypassOuterDefenses() { prevent_bypass = add(prevent_bypass, 1); }
+void Instance::SetPreventBypassOuterDefenses() { prevent_bypass = Simulation::FoundCity::add(prevent_bypass, 1); }
 
 // Linux XP2 RVA 0x242b410
-void Record::RemovePreventBypassOuterDefenses() { prevent_bypass = add(prevent_bypass, -1); }
+void Instance::RemovePreventBypassOuterDefenses() { prevent_bypass = Simulation::FoundCity::add(prevent_bypass, -1); }
 
 // Linux XP2 RVA 0x242b440
-void Record::SetPreventMeleeAttackOuterDefenses() { prevent_melee = add(prevent_melee, 1); }
+void Instance::SetPreventMeleeAttackOuterDefenses() { prevent_melee = Simulation::FoundCity::add(prevent_melee, 1); }
 
 // Linux XP2 RVA 0x242b460
-void Record::RemovePreventMeleeAttackOuterDefenses() { prevent_melee = add(prevent_melee, -1); }
+void Instance::RemovePreventMeleeAttackOuterDefenses() { prevent_melee = Simulation::FoundCity::add(prevent_melee, -1); }
 
 // Linux XP2 RVA 0x24202c0
-void Record::ChangeBuildingProductionBonus(Id delta) {
+void Instance::ChangeBuildingProductionBonus(Simulation::FoundCity::Id delta) {
     auto& bonus = yields.value().building.bonus;
-    bonus = add(bonus, delta);
+    bonus = Simulation::FoundCity::add(bonus, delta);
 }
 
 // Linux XP2 RVA 0x24202f0
-void Record::ChangeDistrictProductionBonus(Id delta) {
+void Instance::ChangeDistrictProductionBonus(Simulation::FoundCity::Id delta) {
     auto& bonus = yields.value().district.bonus;
-    bonus = add(bonus, delta);
+    bonus = Simulation::FoundCity::add(bonus, delta);
 }
 
 // Linux XP2 RVA 0x2420320
-void Record::ChangeUnitProductionBonus(Id delta) {
+void Instance::ChangeUnitProductionBonus(Simulation::FoundCity::Id delta) {
     auto& bonus = yields.value().unit.bonus;
-    bonus = add(bonus, delta);
+    bonus = Simulation::FoundCity::add(bonus, delta);
 }
 
 // Linux XP2 RVA 0x289c2c0
-Id Record::GetBuildingProductionBonus() const { return yields.value().building.bonus; }
+Simulation::FoundCity::Id Instance::GetBuildingProductionBonus() const { return yields.value().building.bonus; }
 
 // Linux XP2 RVA 0x289c290
-Id Record::GetDistrictProductionBonus() const { return yields.value().district.bonus; }
+Simulation::FoundCity::Id Instance::GetDistrictProductionBonus() const { return yields.value().district.bonus; }
 
 // Linux XP2 RVA 0x289c260
-Id Record::GetUnitProductionBonus() const { return yields.value().unit.bonus; }
+Simulation::FoundCity::Id Instance::GetUnitProductionBonus() const { return yields.value().unit.bonus; }
 
 // Linux XP2 RVA 0x24207d0
-void Record::ChangeYieldModifierFromFaithCity(Id yield, Id delta) {
-    auto& amount = effect(*this, yield).from_faith_percent;
-    amount = add(amount, delta);
+void Instance::ChangeYieldModifierFromFaithCity(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    auto& amount = Simulation::FoundCity::effect(*this, yield).from_faith_percent;
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x242b590
-void Record::ChangeYieldPerTerrainClassCities(Id yield, Id delta) {
-    auto& amount = static_cast<Hash>(yield) < per_terrain_class.size()
+void Instance::ChangeYieldPerTerrainClassCities(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    auto& amount = static_cast<Simulation::FoundCity::Hash>(yield) < per_terrain_class.size()
         ? per_terrain_class[yield] : per_terrain_class_fallback;
-    amount = add(amount, delta);
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x2420810
-void Record::ChangeYieldPerDistrict(Id yield, Id delta) {
-    auto& amount = effect(*this, yield).per_district;
-    amount = add(amount, delta);
+void Instance::ChangeYieldPerDistrict(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    auto& amount = Simulation::FoundCity::effect(*this, yield).per_district;
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x2423b50
-void Record::ChangeYieldPerBuildingComplete(Id yield, Id delta) {
-    auto& amount = static_cast<Hash>(yield) < per_building.size() ? per_building[yield] : per_building_fallback;
-    amount = add(amount, delta);
+void Instance::ChangeYieldPerBuildingComplete(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    auto& amount = static_cast<Simulation::FoundCity::Hash>(yield) < per_building.size() ? per_building[yield] : per_building_fallback;
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x285fe40
-Id Record::GetYieldPerUnitComplete(Id yield) const {
-    return static_cast<Hash>(yield) < per_unit.size() ? per_unit[yield] : per_unit_fallback;
+Simulation::FoundCity::Id Instance::GetYieldPerUnitComplete(Simulation::FoundCity::Id yield) const {
+    return static_cast<Simulation::FoundCity::Hash>(yield) < per_unit.size() ? per_unit[yield] : per_unit_fallback;
 }
 
 // Linux XP2 RVA 0x2428740
-void Record::ChangeExtraYieldPerPopulation(Id yield, Id delta_q8) {
-    auto& amount = effect(*this, yield).extra_per_population_q8;
-    amount = add(amount, delta_q8);
+void Instance::ChangeExtraYieldPerPopulation(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta_q8) {
+    auto& amount = Simulation::FoundCity::effect(*this, yield).extra_per_population_q8;
+    amount = Simulation::FoundCity::add(amount, delta_q8);
 }
 
 // Linux XP2 RVA 0x289c490
-Id Record::GetExtraYieldPerPopulation(Id yield) const {
-    return effect(*this, yield).extra_per_population_q8;
+Simulation::FoundCity::Id Instance::GetExtraYieldPerPopulation(Simulation::FoundCity::Id yield) const {
+    return Simulation::FoundCity::effect(*this, yield).extra_per_population_q8;
 }
 
 // Linux XP2 RVA 0x242b510
-void Record::ChangeYieldChangesBonusWithPowerModifier(Id yield, Id delta) {
-    auto& amount = effect(*this, yield).powered_row_bonus;
-    amount = add(amount, delta);
+void Instance::ChangeYieldChangesBonusWithPowerModifier(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    auto& amount = Simulation::FoundCity::effect(*this, yield).powered_row_bonus;
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x289c340
-Id Record::GetYieldChangesBonusWithPowerModifier(Id yield) const {
-    return effect(*this, yield).powered_row_bonus;
+Simulation::FoundCity::Id Instance::GetYieldChangesBonusWithPowerModifier(Simulation::FoundCity::Id yield) const {
+    return Simulation::FoundCity::effect(*this, yield).powered_row_bonus;
 }
 
 // Linux XP2 RVA 0x26adbc0
-Id Record::GetYieldModifierFromFaithCity(Id yield) const {
-    return effect(*this, yield).from_faith_percent;
+Simulation::FoundCity::Id Instance::GetYieldModifierFromFaithCity(Simulation::FoundCity::Id yield) const {
+    return Simulation::FoundCity::effect(*this, yield).from_faith_percent;
 }
 
 // Linux XP2 RVA 0x2898800
-void Record::ChangeAllowIncomingRegionalStackingCount(Id yield, Id delta) {
+void Instance::ChangeAllowIncomingRegionalStackingCount(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
     if (yield == -1 || yield >= std::ssize(yields.value().effects)) return;
-    auto& amount = effect(*this, yield).regional_stacking;
-    amount = add(amount, delta);
+    auto& amount = Simulation::FoundCity::effect(*this, yield).regional_stacking;
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x2897460
-void Record::SetYieldModifier(Id yield, Id value) {
-    effect(*this, yield).modifier_percent = value;
+void Instance::SetYieldModifier(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id value) {
+    Simulation::FoundCity::effect(*this, yield).modifier_percent = value;
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
 }
 
 // Linux XP2 RVA 0x2897520
-void Record::SetFollowerYieldModifier(Id yield, Id value) {
-    effect(*this, yield).follower_percent = value;
+void Instance::SetFollowerYieldModifier(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id value) {
+    Simulation::FoundCity::effect(*this, yield).follower_percent = value;
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
 }
 
 // Linux XP2 RVA 0x28975e0
-void Record::SetYieldModifierPerGovernorTitle(Id yield, Id value_q8) {
-    effect(*this, yield).per_title_percent_q8 = value_q8;
+void Instance::SetYieldModifierPerGovernorTitle(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id value_q8) {
+    Simulation::FoundCity::effect(*this, yield).per_title_percent_q8 = value_q8;
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
 }
 
 // Linux XP2 RVA 0x28976c0
-void Record::SetYieldChange(Id yield, Id value) {
-    effect(*this, yield).change = value;
+void Instance::SetYieldChange(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id value) {
+    Simulation::FoundCity::effect(*this, yield).change = value;
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
 }
 
 // Linux XP2 RVA 0x21d5240
-Id Record::GetYieldModifier(Id yield) const {
-    return effect(*this, yield).modifier_percent;
+Simulation::FoundCity::Id Instance::GetYieldModifier(Simulation::FoundCity::Id yield) const {
+    return Simulation::FoundCity::effect(*this, yield).modifier_percent;
 }
 
 // Linux XP2 RVA 0x2897580
-void Record::ChangeFollowerYieldModifier(Id yield, Id delta) {
-    auto& amount = effect(*this, yield).follower_percent;
-    amount = add(amount, delta);
+void Instance::ChangeFollowerYieldModifier(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    auto& amount = Simulation::FoundCity::effect(*this, yield).follower_percent;
+    amount = Simulation::FoundCity::add(amount, delta);
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
 }
 
 // Linux XP2 RVA 0x2897720
-void Record::ChangeYieldChange(Id yield, Id delta) {
-    auto& amount = effect(*this, yield).change;
-    amount = add(amount, delta);
+void Instance::ChangeYieldChange(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    auto& amount = Simulation::FoundCity::effect(*this, yield).change;
+    amount = Simulation::FoundCity::add(amount, delta);
     if (yield_report) yield_report(0xef1e2348, GetComponentID(), yield);
 }
 
 // Linux XP2 RVA 0x2897780
-void Record::GetCityYields(std::vector<GameAttribute>& result) const {
+void Instance::GetCityYields(std::vector<Simulation::GameAttribute>& result) const {
     const auto& rates = yields.value();
     result.resize(rates.effects.size());
-    for (Id yield = 0; yield < std::ssize(result); ++yield)
+    for (Simulation::FoundCity::Id yield = 0; yield < std::ssize(result); ++yield)
         result[yield] = rates.CalculateYield(yield);
 }
 
 // Linux XP2 RVA 0x2897840
-void Record::GetCityBuildingYields(std::vector<BuildingYieldRow>& result) const {
+void Instance::GetCityBuildingYields(std::vector<Simulation::FoundCity::BuildingYieldRow>& result) const {
     const auto& rates = yields.value();
     result.clear();
     result.reserve(rates.buildings.size());
-    for (Id type = 0; type < std::ssize(rates.buildings); ++type) {
+    for (Simulation::FoundCity::Id type = 0; type < std::ssize(rates.buildings); ++type) {
         if (!GetBuildings().HasBuilding(type)) continue;
-        auto& row = result.emplace_back(type, std::vector<Id>(rates.effects.size()));
-        for (Id yield = 0; yield < std::ssize(row.amounts_q8); ++yield)
+        auto& row = result.emplace_back(type, std::vector<Simulation::FoundCity::Id>(rates.effects.size()));
+        for (Simulation::FoundCity::Id yield = 0; yield < std::ssize(row.amounts_q8); ++yield)
             row.amounts_q8[yield] = rates.CalculateYieldFromOwnedBuilding(type, yield);
     }
     result.shrink_to_fit();
 }
 
 // Linux XP2 RVA 0x28979d0
-void Record::GetCityBuildingPotentialYields(std::vector<BuildingYieldRow>& result, bool powered) const {
+void Instance::GetCityBuildingPotentialYields(std::vector<Simulation::FoundCity::BuildingYieldRow>& result, bool powered) const {
     const auto& rates = yields.value();
     result.clear();
     result.reserve(rates.buildings.size());
-    for (Id type = 0; type < std::ssize(rates.buildings); ++type) {
-        auto& row = result.emplace_back(type, std::vector<Id>(rates.effects.size()));
+    for (Simulation::FoundCity::Id type = 0; type < std::ssize(rates.buildings); ++type) {
+        auto& row = result.emplace_back(type, std::vector<Simulation::FoundCity::Id>(rates.effects.size()));
         const auto& def = rates.buildings[type];
         if (!def.valid) continue;
-        const DistrictWork* live = nullptr;
-        const RegionalDistrict* regional = nullptr;
+        const Simulation::DistrictWork* live = nullptr;
+        const Simulation::RegionalDistrict* regional = nullptr;
         const auto* roster = GetDistricts().production;
         if (def.regional_range > 0 && roster) {
             const auto* production = queue.effects.buildings;
-            const Id required = production && type < std::ssize(production->definitions)
+            const Simulation::FoundCity::Id required = production && type < std::ssize(production->definitions)
                 ? production->definitions[type].rules.prerequisite_district
                 : def.prerequisite ? def.prerequisite->type : -1;
             if (const auto* district = required == -1 ? nullptr : roster->GetDistrict(required, false)) {
@@ -486,15 +502,15 @@ void Record::GetCityBuildingPotentialYields(std::vector<BuildingYieldRow>& resul
                 if (it != rates.regional_districts.end()) regional = &it->second;
             }
         }
-        for (Id yield = 0; yield < std::ssize(row.amounts_q8); ++yield) {
+        for (Simulation::FoundCity::Id yield = 0; yield < std::ssize(row.amounts_q8); ++yield) {
             const auto base = rates.CalculateYieldFromBuildingType(type, yield, powered);
             auto& value = row.amounts_q8[yield];
             value = rates.ApplyYieldModifiers(base, type, yield);
             if (live) {
-                value = add(value, static_cast<Id>(std::int64_t{live->GetExtraRegionalYield(yield)} * 256));
+                value = Simulation::FoundCity::add(value, static_cast<Simulation::FoundCity::Id>(std::int64_t{live->GetExtraRegionalYield(yield)} * 256));
             } else if (regional) {
                 for (const auto& extra : regional->extra) {
-                    if (extra.yield == yield) value = add(value, static_cast<Id>(std::int64_t{extra.amount} * 256));
+                    if (extra.yield == yield) value = Simulation::FoundCity::add(value, static_cast<Simulation::FoundCity::Id>(std::int64_t{extra.amount} * 256));
                 }
             }
         }
@@ -502,4 +518,4 @@ void Record::GetCityBuildingPotentialYields(std::vector<BuildingYieldRow>& resul
     result.shrink_to_fit();
 }
 
-} // namespace c6::found_city
+} // namespace GameCore::City

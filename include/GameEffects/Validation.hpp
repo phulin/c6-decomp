@@ -9,24 +9,30 @@
 
 // Run simulation-visible destructor work explicitly while borrowed services
 // are still available. Ordinary C++ member destruction follows at slot erasure.
-namespace c6::player_operations {
-struct Archaeology;
-void ReleaseArchaeology(Archaeology&);
+namespace GameCore::Unit { struct Archaeology; }
+
+namespace Simulation::PlayerOperations {
+void ReleaseArchaeology(GameCore::Unit::Archaeology&);
 }
 
-namespace c6::movement { struct Unit; }
-namespace c6::modifiers { class ObjectPool; struct ModifierObject; }
+namespace Simulation::Movement { struct Unit; }
+namespace GameEffects { class ObjectPool; }
+namespace GameEffects::Objects { struct ModifierObject; }
+namespace GameCore::Unit { struct Instance; }
 
-namespace c6::initialization {
-struct StartingUnit;
+namespace Simulation::Initialization {
 struct StartingGrants;
 
-struct UnitValidation {
-    const modifiers::ObjectPool& objects;
+}
+
+namespace GameEffects {
+
+struct Validation {
+    const ObjectPool& objects;
     std::int32_t log_priority;
     std::function<void()> warning{};
-    std::function<void(const std::shared_ptr<modifiers::ModifierObject>&)> log_references{};
-    [[nodiscard]] std::uint32_t CheckNoUnitReferences(const StartingUnit*) const;
+    std::function<void(const std::shared_ptr<GameEffects::Objects::ModifierObject>&)> log_references{};
+    [[nodiscard]] std::uint32_t CheckNoUnitReferences(const GameCore::Unit::Instance*) const;
 
 public:
     // XP2 declaration 0x2328ad0
@@ -45,20 +51,30 @@ public:
     int Check_NoPlayerReferences(GameCore::Player::Instance * pPlayer);
 };
 
-void ConstructUnitBase(StartingUnit&, movement::Unit&);
-void ConstructUnitCommon(StartingUnit&, movement::Unit&);
-void ConstructUnit(StartingUnit&, movement::Unit&, StartingGrants* = nullptr);
-// Local adapters for the separate movement link and serialized key.
-void AssignFormation(StartingUnit&, movement::Unit&, std::optional<std::uint32_t>);
-void RestoreFormationLink(StartingUnit&, StartingGrants&, std::uint32_t);
+} // namespace GameEffects
 
-void OnFormationIDChanged(StartingUnit&, StartingGrants&, std::uint32_t);
-void ReleaseUnit(StartingUnit&, const UnitValidation* = nullptr);
+namespace Simulation::Initialization {
+
+void ConstructUnitBase(GameCore::Unit::Instance&, Simulation::Movement::Unit&);
+void ConstructUnitCommon(GameCore::Unit::Instance&, Simulation::Movement::Unit&);
+void ConstructUnit(GameCore::Unit::Instance&, Simulation::Movement::Unit&, StartingGrants* = nullptr);
+// Local adapters for the separate movement link and serialized key.
+void AssignFormation(GameCore::Unit::Instance&, Simulation::Movement::Unit&, std::optional<std::uint32_t>);
+void RestoreFormationLink(GameCore::Unit::Instance&, StartingGrants&, std::uint32_t);
+
+void OnFormationIDChanged(GameCore::Unit::Instance&, StartingGrants&, std::uint32_t);
+void ReleaseUnit(GameCore::Unit::Instance&, const GameEffects::Validation* = nullptr);
 }
 
-namespace c6::found_city {
-struct Record;
-struct CityResources;
-void UninitializeResources(CityResources&);
-void ReleaseCity(Record&);
+namespace GameCore::City {
+
+struct Instance;
+
+struct Resources;
+
+} // namespace GameCore::City
+
+namespace Simulation::FoundCity {
+void UninitializeResources(GameCore::City::Resources&);
+void ReleaseCity(GameCore::City::Instance&);
 }

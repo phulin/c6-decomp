@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 
 // Linux XP2 RVA 0x2326da0
 LexicalConversion::Type LexicalConversion::GetLexicalType(const std::string& value) {
@@ -34,6 +34,10 @@ Id LexicalConversion::ToQ8(float value) {
     return FixedPointT<8>::FromFloat(value);
 }
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x2325ce0
 std::vector<ArgumentFunction*>& ArgumentFunction::GetFunctions() {
     static std::vector<ArgumentFunction*> functions;
@@ -47,24 +51,24 @@ void ArgumentFunction::Add(ArgumentFunction* fn) { GetFunctions().push_back(fn);
 void ArgumentFunction::Remove(ArgumentFunction* fn) { std::erase(GetFunctions(), fn); }
 
 // Linux XP2 RVA 0x2326200
-ArgumentProcessor::ArgumentProcessor(const requirements::Parameters& params,
-                                     const std::function<Object(const requirements::Object&)>& resolve)
+ArgumentProcessor::ArgumentProcessor(const Simulation::Requirements::Parameters& params,
+                                     const std::function<Simulation::Modifiers::Object(const Simulation::Requirements::Object&)>& resolve)
     : requirement_arguments_(&params.definition->GetArguments()), owner_(resolve(params.context)) {}
 
-ArgumentProcessor::ArgumentProcessor(const ModifierArguments& arguments, const Object& owner)
+ArgumentProcessor::ArgumentProcessor(const Simulation::Modifiers::ModifierArguments& arguments, const Simulation::Modifiers::Object& owner)
     : arguments_(&arguments), owner_(owner) {}
 
 // Linux XP2 RVA 0x2326130
-ArgumentProcessor::ArgumentProcessor(const GameEffects::ArgumentList& arguments, const Object& owner)
+ArgumentProcessor::ArgumentProcessor(const GameEffects::ArgumentList& arguments, const Simulation::Modifiers::Object& owner)
     : requirement_arguments_(&arguments), owner_(owner) {}
 
 // Linux XP2 RVA 0x2326160
-ArgumentProcessor::ArgumentProcessor(const Definition& definition, const Object& owner)
+ArgumentProcessor::ArgumentProcessor(const Simulation::Modifiers::Definition& definition, const Simulation::Modifiers::Object& owner)
     : arguments_(&definition->GetArguments()), owner_(owner) {}
 
 // Linux XP2 RVA 0x20dd650
-Id ArgumentProcessor::GetDefinitionIndex(std::string_view key,
-                                         const std::map<Id, movement::UnitDefinition>& units, Id fallback) const {
+Simulation::Modifiers::Id ArgumentProcessor::GetDefinitionIndex(std::string_view key,
+                                         const std::map<Simulation::Modifiers::Id, Simulation::Movement::UnitDefinition>& units, Simulation::Modifiers::Id fallback) const {
     std::string type;
     if (!TryGetValue(key, type)) return fallback;
     for (const auto& [index, unit] : units)
@@ -72,8 +76,12 @@ Id ArgumentProcessor::GetDefinitionIndex(std::string_view key,
     return fallback;
 }
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 namespace {
-Id definition_index(const ArgumentProcessor& args, std::string_view key,
+Id definition_index(const GameEffects::ArgumentProcessor& args, std::string_view key,
                     std::span<const std::string> types, Id fallback) {
     std::string type;
     if (!args.TryGetValue(key, type)) return fallback;
@@ -83,24 +91,28 @@ Id definition_index(const ArgumentProcessor& args, std::string_view key,
 }
 } // namespace
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x20df550
-Id ArgumentProcessor::GetFeatureIndex(std::string_view key, std::span<const std::string> types, Id fallback) const {
-    return definition_index(*this, key, types, fallback);
+Simulation::Modifiers::Id ArgumentProcessor::GetFeatureIndex(std::string_view key, std::span<const std::string> types, Simulation::Modifiers::Id fallback) const {
+    return Simulation::Modifiers::definition_index(*this, key, types, fallback);
 }
 
 // Linux XP2 RVA 0x24208a0
-Id ArgumentProcessor::GetCivicIndex(std::string_view key, std::span<const std::string> types, Id fallback) const {
-    return definition_index(*this, key, types, fallback);
+Simulation::Modifiers::Id ArgumentProcessor::GetCivicIndex(std::string_view key, std::span<const std::string> types, Simulation::Modifiers::Id fallback) const {
+    return Simulation::Modifiers::definition_index(*this, key, types, fallback);
 }
 
 // Linux XP2 RVA 0x20dd540
-Id ArgumentProcessor::GetYieldIndex(std::string_view key, std::span<const std::string> types, Id fallback) const {
-    return definition_index(*this, key, types, fallback);
+Simulation::Modifiers::Id ArgumentProcessor::GetYieldIndex(std::string_view key, std::span<const std::string> types, Simulation::Modifiers::Id fallback) const {
+    return Simulation::Modifiers::definition_index(*this, key, types, fallback);
 }
 
 // Linux XP2 RVA 0x20ddf50
-Id ArgumentProcessor::GetImprovementIndex(std::string_view key, std::span<const std::string> types, Id fallback) const {
-    return definition_index(*this, key, types, fallback);
+Simulation::Modifiers::Id ArgumentProcessor::GetImprovementIndex(std::string_view key, std::span<const std::string> types, Simulation::Modifiers::Id fallback) const {
+    return Simulation::Modifiers::definition_index(*this, key, types, fallback);
 }
 
 // Linux XP2 RVA 0x2326350
@@ -137,23 +149,23 @@ bool ArgumentProcessor::Parse(const std::string& text, bool& value) {
 }
 
 // Linux XP2 RVA 0x23264e0
-bool ArgumentProcessor::Parse(const std::string& text, Id& value) {
-    const auto type = LexicalConversion::GetLexicalType(text);
-    if (type != LexicalConversion::Integer && type != LexicalConversion::Decimal) return false;
+bool ArgumentProcessor::Parse(const std::string& text, Simulation::Modifiers::Id& value) {
+    const auto type = Simulation::Modifiers::LexicalConversion::GetLexicalType(text);
+    if (type != Simulation::Modifiers::LexicalConversion::Integer && type != Simulation::Modifiers::LexicalConversion::Decimal) return false;
     float number = 0;
-    LexicalConversion::Convert(text, number);
-    value = LexicalConversion::ToQ8(number);
+    Simulation::Modifiers::LexicalConversion::Convert(text, number);
+    value = Simulation::Modifiers::LexicalConversion::ToQ8(number);
     return true;
 }
 
 // Linux XP2 RVA 0x2326530
-Id ArgumentProcessor::ProcessNumeric(const std::string& type, Id value, const std::string& extra,
+Simulation::Modifiers::Id ArgumentProcessor::ProcessNumeric(const std::string& type, Simulation::Modifiers::Id value, const std::string& extra,
                                      const std::string& second) const {
     if (type.empty()) return value;
     const auto* fn = FindFunction(
         // Linux XP2 RVA 0x23f9110
         [&type](const ArgumentFunction& fn) { return type == fn.name; });
-    Id output = 0;
+    Simulation::Modifiers::Id output = 0;
     if (fn && fn->evaluate(value, extra, second, output, owner_)) return output;
     return value;
 }
@@ -165,9 +177,9 @@ bool ArgumentProcessor::TryGetValue(std::string_view name, bool& value) const {
 }
 
 // Linux XP2 RVA 0x2326460
-bool ArgumentProcessor::TryGetValue(std::string_view name, Id& value) const {
+bool ArgumentProcessor::TryGetValue(std::string_view name, Simulation::Modifiers::Id& value) const {
     const auto* arg = FindArgument(name);
-    Id parsed;
+    Simulation::Modifiers::Id parsed;
     if (!arg || !Parse(arg->value, parsed)) return false;
     value = ProcessNumeric(arg->type, parsed, arg->extra, arg->second_extra);
     return true;
@@ -188,8 +200,8 @@ bool ArgumentProcessor::GetBooleanValue(std::string_view name, bool fallback) co
 }
 
 // Linux XP2 RVA 0x2326690
-Id ArgumentProcessor::GetNumericValue(std::string_view name, Id fallback) const {
-    Id result;
+Simulation::Modifiers::Id ArgumentProcessor::GetNumericValue(std::string_view name, Simulation::Modifiers::Id fallback) const {
+    Simulation::Modifiers::Id result;
     return TryGetValue(name, result) ? result : fallback;
 }
 
@@ -225,14 +237,18 @@ void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::strin
     }
 }
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 namespace {
 template<class T, class Parse>
-T* ReadValues(const ArgumentDefinition* arg, std::array<T, 32>& out, Parse parse) {
+T* ReadValues(const GameEffects::ArgumentDefinition* arg, std::array<T, 32>& out, Parse parse) {
     T* result = out.data();
     if (!arg) return result;
     std::vector<std::string> tokens;
     tokens.reserve(32);
-    ArgumentProcessor::Tokenize(arg->value, tokens);
+    GameEffects::ArgumentProcessor::Tokenize(arg->value, tokens);
     for (const auto& token : tokens) {
         if (result == out.data() + out.size()) break;
         if (parse(token, *result)) ++result;
@@ -241,17 +257,21 @@ T* ReadValues(const ArgumentDefinition* arg, std::array<T, 32>& out, Parse parse
 }
 } // namespace
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x23267d0
 bool* ArgumentProcessor::GetBooleanValues(std::string_view name, std::array<bool, 32>& out) const {
-    return ReadValues(FindArgument(name), out,
+    return Simulation::Modifiers::ReadValues(FindArgument(name), out,
         [](const std::string& token, bool& result) { return Parse(token, result); });
 }
 
 // Linux XP2 RVA 0x2326b90
-Id* ArgumentProcessor::GetNumericValues(std::string_view name, std::array<Id, 32>& out) const {
+Simulation::Modifiers::Id* ArgumentProcessor::GetNumericValues(std::string_view name, std::array<Simulation::Modifiers::Id, 32>& out) const {
     const auto* arg = FindArgument(name);
-    return ReadValues(arg, out, [&](const std::string& token, Id& result) {
-        Id parsed;
+    return Simulation::Modifiers::ReadValues(arg, out, [&](const std::string& token, Simulation::Modifiers::Id& result) {
+        Simulation::Modifiers::Id parsed;
         if (!Parse(token, parsed)) return false;
         result = ProcessNumeric(arg->type, parsed, arg->extra, arg->second_extra);
         return true;
@@ -260,15 +280,11 @@ Id* ArgumentProcessor::GetNumericValues(std::string_view name, std::array<Id, 32
 
 // Linux XP2 RVA 0x2326cd0
 std::string* ArgumentProcessor::GetStringValues(std::string_view name, std::array<std::string, 32>& out) const {
-    return ReadValues(FindArgument(name), out, [](const std::string& token, std::string& result) {
+    return Simulation::Modifiers::ReadValues(FindArgument(name), out, [](const std::string& token, std::string& result) {
         result = token;
         return true;
     });
 }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // XP2 pending 0x2325c10
 void ArgumentFunction::Construct() {
@@ -300,10 +316,6 @@ void ArgumentFunction::Destruct() {
     */
     ::xp2::unimplemented(0x2325cd0);
 }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // XP2 pending 0x20dd310
 // XP2 pending 0x20e0c60
@@ -488,4 +500,4 @@ uint32_t ArgumentProcessor::GetDefinitionIndex(::xp2::Type<"GameEffects::Argumen
     ::xp2::unimplemented(0x20df860);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects

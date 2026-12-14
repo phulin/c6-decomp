@@ -6,24 +6,28 @@
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
-namespace c6::unit_owner { struct Manager; }
+namespace Simulation::UnitOwner { struct Manager; }
 
-namespace c6::apostle_operations {
+namespace Simulation::ApostleOperations {
 
-namespace ops = skip_turn;
-using unit_operations::Hash;
-using unit_operations::Id;
-using unit_operations::Registry;
-using Unit = initialization::StartingUnit;
+namespace ops = SkipTurn;
+using UnitOperations::Hash;
+using UnitOperations::Id;
+using UnitOperations::Registry;
+using Unit = GameCore::Unit::Instance;
 
 using Definition = GameCore::Definition::Unit;
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2435ed0
 struct AdjustInquisitionStartCharges {
-    Id amount = -1;
-    bool Initialize(std::optional<religion::Q8> amount_q8 = {});
-    bool Apply(religion::PlayerReligion&) const;
-    bool Remove(religion::PlayerReligion&) const;
+    Simulation::ApostleOperations::Id amount = -1;
+    bool Initialize(std::optional<Simulation::Religion::Q8> amount_q8 = {});
+    bool Apply(GameCore::Player::Religion&) const;
+    bool Remove(GameCore::Player::Religion&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -35,11 +39,11 @@ public:
 
 // Linux XP2 RVA 0x2432d40 0x2432d70
 struct AdjustUnitConvertsBarbarians {
-    Id converts = 0;
+    Simulation::ApostleOperations::Id converts = 0;
     const GameEffects::ModifierObjectReference owner{};
     bool Initialize(std::optional<bool> value = {});
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::ApostleOperations::Unit&) const;
+    bool Remove(Simulation::ApostleOperations::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -48,65 +52,73 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::ApostleOperations {
+
 enum class Failure { charges, territory };
 
 struct Rules {
-    found_city::World& world;
-    religion::FoundingEffects& effects;
+    GameCore::City::Placement& world;
+    Simulation::Religion::FoundingEffects& effects;
     std::span<const Definition> definitions; // Indexed as in StartingGrants::types.
     std::function<void(Id owner, Id religion)> inquisition_launched{};
-    unit_owner::Manager* transfer = nullptr;
+    UnitOwner::Manager* transfer = nullptr;
     bool observer_can_see_player = false;
     bool visible_to_local_player = false;
     std::vector<Failure>* failures = nullptr; // Optional reports for key 0x87150719.
 };
 
-struct EvangelizeBelief final : ops::BaseHandler {
-    explicit EvangelizeBelief(Rules&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const ops::Context&);
-    static std::unique_ptr<EvangelizeBelief> Create(Rules&);
-    static bool Register(Registry&, Rules&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+}
+
+namespace GameCore::Unit::Operations {
+
+struct EvangelizeBelief final : BaseHandler {
+    explicit EvangelizeBelief(Simulation::ApostleOperations::Rules&);
+    static Simulation::ApostleOperations::Hash GetOperationHash();
+    static Simulation::ApostleOperations::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static std::unique_ptr<EvangelizeBelief> Create(Simulation::ApostleOperations::Rules&);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::ApostleOperations::Rules&);
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 private:
-    Rules& rules;
+    Simulation::ApostleOperations::Rules& rules;
 
 public:
     ~EvangelizeBelief() override;
 };
 
-struct LaunchInquisition final : ops::BaseHandler {
-    explicit LaunchInquisition(Rules&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const ops::Context&);
-    static std::unique_ptr<LaunchInquisition> Create(Rules&);
-    static bool Register(Registry&, Rules&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+struct LaunchInquisition final : BaseHandler {
+    explicit LaunchInquisition(Simulation::ApostleOperations::Rules&);
+    static Simulation::ApostleOperations::Hash GetOperationHash();
+    static Simulation::ApostleOperations::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static std::unique_ptr<LaunchInquisition> Create(Simulation::ApostleOperations::Rules&);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::ApostleOperations::Rules&);
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 private:
-    Rules& rules;
+    Simulation::ApostleOperations::Rules& rules;
 
 public:
     ~LaunchInquisition() override;
 };
 
-struct ConvertBarbarians final : ops::BaseHandler {
-    explicit ConvertBarbarians(Rules&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const ops::Context&);
-    static std::unique_ptr<ConvertBarbarians> Create(Rules&);
-    static bool Register(Registry&, Rules&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+struct ConvertBarbarians final : BaseHandler {
+    explicit ConvertBarbarians(Simulation::ApostleOperations::Rules&);
+    static Simulation::ApostleOperations::Hash GetOperationHash();
+    static Simulation::ApostleOperations::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static std::unique_ptr<ConvertBarbarians> Create(Simulation::ApostleOperations::Rules&);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::ApostleOperations::Rules&);
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 private:
-    Rules& rules;
+    Simulation::ApostleOperations::Rules& rules;
 
 public:
     ~ConvertBarbarians() override;
 };
 
-} // namespace c6::apostle_operations
+} // namespace GameCore::Unit::Operations

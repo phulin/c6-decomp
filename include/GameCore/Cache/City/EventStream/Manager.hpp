@@ -5,11 +5,11 @@
 
 #include <span>
 
-namespace c6 { struct BorderExpansion; struct PowerRules; }
-namespace c6::city_transfer { struct World; }
-namespace c6::deals { struct Treaties; }
-namespace c6::diplomacy { struct PlayerDiplomacy; }
-namespace c6::trade { struct Manager; }
+namespace Simulation { struct BorderExpansion; struct PowerRules; }
+namespace Simulation::CityTransfer { struct World; }
+namespace Simulation::Deals { struct Treaties; }
+namespace GameCore::Player { struct Diplomacy; }
+namespace GameCore::Trade { struct Manager; }
 
 namespace GameCore::Cache::City::EventStream {
 
@@ -20,13 +20,13 @@ struct Owners {
     std::span<Player::Instance* const> players;
     std::span<const PlayerTypes> alive;
     const PlayerTypes& localPlayer;
-    const c6::PowerRules& power;
-    const c6::BorderExpansion& border;
-    const c6::city_transfer::World& transfers;
-    c6::trade::Manager& trade;
+    const Simulation::PowerRules& power;
+    const Simulation::BorderExpansion& border;
+    const Simulation::CityTransfer::World& transfers;
+    GameCore::Trade::Manager& trade;
     int populationPerDistrict;
-    std::span<const c6::diplomacy::PlayerDiplomacy> diplomacy{};
-    const c6::deals::Treaties* treaties = nullptr;
+    std::span<const GameCore::Player::Diplomacy> diplomacy{};
+    const Simulation::Deals::Treaties* treaties = nullptr;
 };
 
 const Owners& GetOwners();

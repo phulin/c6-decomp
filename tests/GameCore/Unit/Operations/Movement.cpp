@@ -9,10 +9,10 @@
 
 namespace {
 
-using namespace c6::movement_operations;
-using c6::PlotCoord;
-namespace mv = c6::movement;
-namespace registry = c6::unit_operations;
+using namespace Simulation::MovementOperations;
+using Simulation::PlotCoord;
+namespace mv = Simulation::Movement;
+namespace registry = Simulation::UnitOperations;
 
 void check(bool condition, const char* what) {
     if (!condition) throw std::runtime_error(what);
@@ -26,11 +26,11 @@ struct Fixture : ops::Effects, mv::Reporter {
                                 {0x1124b3d3}, {ops::move_to_hash}, {0x411ac6df}, {0xcbb2f941},
                                 {0x9c0b44c6}}};
     Registry handlers{rows};
-    c6::Map map{8, 8, false, false};
+    GameCore::Map::IInstance map{8, 8, false, false};
     mv::Player player;
     mv::Plot tiles[64]{};
     std::map<Id, std::vector<const mv::Unit*>> stacks;
-    std::map<Hash, ops::Manager*> actors;
+    std::map<Hash, GameCore::Unit::Operations::Manager*> actors;
     std::vector<Hash> moved, emptied, completed;
     std::vector<mv::Event> movement;
     std::vector<std::pair<Hash, Hash>> searches;
@@ -40,11 +40,11 @@ struct Fixture : ops::Effects, mv::Reporter {
     int pending = 0, blocking = 0;
 
     struct Group {
-        mv::Formation& formation;
+        GameCore::Formation::Instance& formation;
         ops::FormationState state;
-        ops::PathCache path;
-        mv::Placement rules;
-        mv::TwoLayer finder{{8, 8, false, false}, {false, true}};
+        GameCore::Pathfinder::ResultNodeArray path;
+        GameCore::Rules::Players::Shared::Instance rules;
+        GameCore::Pathfinder::TwoLayer finder{{8, 8, false, false}, {false, true}};
         ops::MoveServices services;
 
         Group(Fixture& f, Hash id, PlotCoord pos)
@@ -67,7 +67,7 @@ struct Fixture : ops::Effects, mv::Reporter {
             services.finder = &finder;
             services.BindPlacement(rules);
             services.edge = [this](auto from, auto to) {
-                return mv::Step{{1, 2, 2, 2}, {8, 8, false, false}, rules.plot(from), rules.plot(to),
+                return GameCore::Rules::Movement::Instance{{1, 2, 2, 2}, {8, 8, false, false}, rules.plot(from), rules.plot(to),
                                 {}, false, false, false, {}};
             };
             services.slowed_by_zoc = [](auto, auto, auto) { return false; };
@@ -103,7 +103,7 @@ struct Fixture : ops::Effects, mv::Reporter {
     struct Actor {
         ops::Context context;
         ops::Operations orders;
-        ops::Manager manager;
+        GameCore::Unit::Operations::Manager manager;
 
         Actor(Fixture& f, Hash id, Hash group, Id type, Group& g)
             : context{0, id, 0, -1, 17, -1, -1, true, true, true, false, false, true, true, 1, 1},
@@ -126,14 +126,14 @@ struct Fixture : ops::Effects, mv::Reporter {
     } a{*this, first, 0, 1, left}, b{*this, second, 1, 2, right};
 
     World world{
-        [&](Id owner, Hash id) -> ops::Manager* {
+        [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager* {
             lookups.emplace_back(owner, id);
             return actors.contains(id) && actors.at(id)->context.owner == owner ? actors.at(id) : nullptr;
         },
-        [&](const ops::Manager& actor) -> const mv::Placement& {
+        [&](const GameCore::Unit::Operations::Manager& actor) -> const GameCore::Rules::Players::Shared::Instance& {
             return actor.formation == &left.state ? left.rules : right.rules;
         },
-        [&](const mv::Unit& unit) -> ops::Manager* {
+        [&](const mv::Unit& unit) -> GameCore::Unit::Operations::Manager* {
             edits.push_back(&unit);
             for (auto [id, manager] : actors) if (&manager->unit == &unit) return manager;
             return nullptr;
@@ -167,7 +167,7 @@ struct Fixture : ops::Effects, mv::Reporter {
 void archived_registry() {
     // linux-operation-registry/native-1.json, seven observed definition positions.
     // The other slots have synthetic unregistered hashes.
-    std::vector<registry::Definition> rows;
+    std::vector<GameCore::Definition::UnitOperation> rows;
     for (Hash i = 0; i < 63; ++i) rows.push_back({0xbe000000u + i});
     rows[1].hash = 0x9c0b44c6;
     rows[8].hash = 0x324e52e7;
@@ -181,12 +181,12 @@ void archived_registry() {
     Registry r(definitions);
     r.Initialize();
     r.RegisterAvailable({.movement = &f.world, .exploration = &f.exploration});
-    check(RouteTo::Register(r) && WaitFor::Register(r, f.world), "register route and wait");
-    check(r.SlotCount() == 63 && dynamic_cast<AutomateExplore*>(r.GetHandler(1)) &&
-          dynamic_cast<Disembark*>(r.GetHandler(8)) &&
-          dynamic_cast<Embark*>(r.GetHandler(9)) && dynamic_cast<MoveToUnit*>(r.GetHandler(20)) &&
-          dynamic_cast<RouteTo*>(r.GetHandler(35)) && dynamic_cast<SwapUnits*>(r.GetHandler(49)) &&
-          dynamic_cast<WaitFor*>(r.GetHandler(53)), "archived definition slots");
+    check(GameCore::Unit::Operations::RouteTo::Register(r) && GameCore::Unit::Operations::WaitFor::Register(r, f.world), "register route and wait");
+    check(r.SlotCount() == 63 && dynamic_cast<GameCore::Unit::Operations::AutomateExplore*>(r.GetHandler(1)) &&
+          dynamic_cast<GameCore::Unit::Operations::Disembark*>(r.GetHandler(8)) &&
+          dynamic_cast<GameCore::Unit::Operations::Embark*>(r.GetHandler(9)) && dynamic_cast<GameCore::Unit::Operations::MoveToUnit*>(r.GetHandler(20)) &&
+          dynamic_cast<GameCore::Unit::Operations::RouteTo*>(r.GetHandler(35)) && dynamic_cast<GameCore::Unit::Operations::SwapUnits*>(r.GetHandler(49)) &&
+          dynamic_cast<GameCore::Unit::Operations::WaitFor*>(r.GetHandler(53)), "archived definition slots");
     for (const Hash slot : {1, 8, 9, 20, 35, 49, 53}) {
         const auto hash = definitions.At(slot)->hash;
         const auto* handler = r.GetHandlerFromHash(hash);
@@ -197,7 +197,7 @@ void archived_registry() {
         if (slot == 20 || slot == 53)
             check(dynamic_cast<UnitTarget*>(parameters.get()), "unit factory");
         else
-            check(dynamic_cast<registry::SingleLocation*>(parameters.get()), "location factory");
+            check(dynamic_cast<GameCore::SharedParameters::SingleLocation*>(parameters.get()), "location factory");
     }
 }
 
@@ -206,42 +206,42 @@ void registration() {
     Registry r(f.rows);
     ops::Context context{};
     r.Bind(context);
-    check(Embark::GetOperationType(context) == -1 && Disembark::GetOperationType(context) == -1 &&
-          SwapUnits::GetOperationType(context) == -1 && MoveToUnit::GetOperationType(context) == -1,
+    check(GameCore::Unit::Operations::Embark::GetOperationType(context) == -1 && GameCore::Unit::Operations::Disembark::GetOperationType(context) == -1 &&
+          GameCore::Unit::Operations::SwapUnits::GetOperationType(context) == -1 && GameCore::Unit::Operations::MoveToUnit::GetOperationType(context) == -1,
           "unregistered classes");
-    check(RouteTo::GetOperationType(context) == -1 && WaitFor::GetOperationType(context) == -1,
+    check(GameCore::Unit::Operations::RouteTo::GetOperationType(context) == -1 && GameCore::Unit::Operations::WaitFor::GetOperationType(context) == -1,
           "unregistered route and wait");
-    check(RouteTo::GetOperationHash() == 0x411ac6df && RouteTo{}.GetHash() == 0x411ac6df &&
-          RouteTo::Create()->GetHash() == 0x411ac6df && RouteTo::Register(r) &&
-          RouteTo::GetOperationType(context) == 6, "Route To registration");
-    check(WaitFor::GetOperationHash() == 0xcbb2f941 && WaitFor{f.world}.GetHash() == 0xcbb2f941 &&
-          WaitFor::Create(f.world)->GetHash() == 0xcbb2f941 && WaitFor::Register(r, f.world) &&
-          WaitFor::GetOperationType(context) == 7, "Wait For registration");
-    check(Embark::GetOperationHash() == 0x1124b3d3 && Embark{}.GetHash() == 0x1124b3d3 &&
-          Embark::Create()->GetHash() == 0x1124b3d3 && Embark::Register(r), "Embark registration");
-    check(Disembark::GetOperationHash() == 0x324e52e7 && Disembark{}.GetHash() == 0x324e52e7 &&
-          Disembark::Create()->GetHash() == 0x324e52e7 && Disembark::Register(r), "Disembark registration");
-    check(SwapUnits::GetOperationHash() == 0x7fa205d1 && SwapUnits{f.world}.GetHash() == 0x7fa205d1 &&
-          SwapUnits::Create(f.world)->GetHash() == 0x7fa205d1 && SwapUnits::Register(r, f.world),
+    check(GameCore::Unit::Operations::RouteTo::GetOperationHash() == 0x411ac6df && GameCore::Unit::Operations::RouteTo{}.GetHash() == 0x411ac6df &&
+          GameCore::Unit::Operations::RouteTo::Create()->GetHash() == 0x411ac6df && GameCore::Unit::Operations::RouteTo::Register(r) &&
+          GameCore::Unit::Operations::RouteTo::GetOperationType(context) == 6, "Route To registration");
+    check(GameCore::Unit::Operations::WaitFor::GetOperationHash() == 0xcbb2f941 && GameCore::Unit::Operations::WaitFor{f.world}.GetHash() == 0xcbb2f941 &&
+          GameCore::Unit::Operations::WaitFor::Create(f.world)->GetHash() == 0xcbb2f941 && GameCore::Unit::Operations::WaitFor::Register(r, f.world) &&
+          GameCore::Unit::Operations::WaitFor::GetOperationType(context) == 7, "Wait For registration");
+    check(GameCore::Unit::Operations::Embark::GetOperationHash() == 0x1124b3d3 && GameCore::Unit::Operations::Embark{}.GetHash() == 0x1124b3d3 &&
+          GameCore::Unit::Operations::Embark::Create()->GetHash() == 0x1124b3d3 && GameCore::Unit::Operations::Embark::Register(r), "Embark registration");
+    check(GameCore::Unit::Operations::Disembark::GetOperationHash() == 0x324e52e7 && GameCore::Unit::Operations::Disembark{}.GetHash() == 0x324e52e7 &&
+          GameCore::Unit::Operations::Disembark::Create()->GetHash() == 0x324e52e7 && GameCore::Unit::Operations::Disembark::Register(r), "Disembark registration");
+    check(GameCore::Unit::Operations::SwapUnits::GetOperationHash() == 0x7fa205d1 && GameCore::Unit::Operations::SwapUnits{f.world}.GetHash() == 0x7fa205d1 &&
+          GameCore::Unit::Operations::SwapUnits::Create(f.world)->GetHash() == 0x7fa205d1 && GameCore::Unit::Operations::SwapUnits::Register(r, f.world),
           "Swap Units registration");
-    check(MoveToUnit::GetOperationHash() == 0x59047564 && MoveToUnit{f.world}.GetHash() == 0x59047564 &&
-          MoveToUnit::Create(f.world)->GetHash() == 0x59047564 && MoveToUnit::Register(r, f.world),
+    check(GameCore::Unit::Operations::MoveToUnit::GetOperationHash() == 0x59047564 && GameCore::Unit::Operations::MoveToUnit{f.world}.GetHash() == 0x59047564 &&
+          GameCore::Unit::Operations::MoveToUnit::Create(f.world)->GetHash() == 0x59047564 && GameCore::Unit::Operations::MoveToUnit::Register(r, f.world),
           "Move To Unit registration");
-    check(Embark::GetOperationType(context) == 4 && Disembark::GetOperationType(context) == 0 &&
-          SwapUnits::GetOperationType(context) == 1 && MoveToUnit::GetOperationType(context) == 3,
+    check(GameCore::Unit::Operations::Embark::GetOperationType(context) == 4 && GameCore::Unit::Operations::Disembark::GetOperationType(context) == 0 &&
+          GameCore::Unit::Operations::SwapUnits::GetOperationType(context) == 1 && GameCore::Unit::Operations::MoveToUnit::GetOperationType(context) == 3,
           "slot IDs follow definitions");
     r.Uninitialize();
     r.RegisterAvailable();
     check(r.GetHandler(0) && r.GetHandler(4) && !r.GetHandler(1) && !r.GetHandler(3) &&
           f.handlers.GetHandler(1) && f.handlers.GetHandler(3), "world bindings");
-    const auto absent = SwapUnits::MakeRequest(r, 1, 2, -1);
+    const auto absent = GameCore::Unit::Operations::SwapUnits::MakeRequest(r, 1, 2, -1);
     check(absent.runtime_id == -1 && !absent.parameters && !absent.flags, "no swap handler");
-    const auto request = SwapUnits::MakeRequest(f.handlers, -3, 7, -1);
+    const auto request = GameCore::Unit::Operations::SwapUnits::MakeRequest(f.handlers, -3, 7, -1);
     check(request.runtime_id == 1 && request.flags == -1 && request.parameters->GetModifiers() == -1 &&
           request.parameters->target == PlotCoord{-3, 7} && !request.append && !request.from_user,
           "swap request flag copies");
-    auto args = SwapUnits{f.world}.MakeParameters();
-    auto& loc = dynamic_cast<registry::SingleLocation&>(*args);
+    auto args = GameCore::Unit::Operations::SwapUnits{f.world}.MakeParameters();
+    auto& loc = dynamic_cast<GameCore::SharedParameters::SingleLocation&>(*args);
     check(!loc.AsLocation().IsValid(), "initial swap location");
     loc.SetAsLocation(-4, INT32_MAX);
     check(loc.AsLocation() == PlotCoord{-4, INT32_MAX}, "coordinate width");
@@ -254,13 +254,13 @@ void explore_registration() {
     registry.RegisterAvailable();
     ops::Context context{};
     registry.Bind(context);
-    check(AutomateExplore::GetOperationType(context) == -1, "explore needs external queries");
-    check(AutomateExplore::GetOperationHash() == 0x9c0b44c6 &&
-          AutomateExplore{f.exploration}.GetHash() == 0x9c0b44c6 &&
-          AutomateExplore::Create(f.exploration)->GetHash() == 0x9c0b44c6 &&
-          AutomateExplore::Register(registry, f.exploration) &&
-          AutomateExplore::GetOperationType(context) == 8, "explore registration");
-    const auto& handler = dynamic_cast<const AutomateExplore&>(*registry.GetHandler(8));
+    check(GameCore::Unit::Operations::AutomateExplore::GetOperationType(context) == -1, "explore needs external queries");
+    check(GameCore::Unit::Operations::AutomateExplore::GetOperationHash() == 0x9c0b44c6 &&
+          GameCore::Unit::Operations::AutomateExplore{f.exploration}.GetHash() == 0x9c0b44c6 &&
+          GameCore::Unit::Operations::AutomateExplore::Create(f.exploration)->GetHash() == 0x9c0b44c6 &&
+          GameCore::Unit::Operations::AutomateExplore::Register(registry, f.exploration) &&
+          GameCore::Unit::Operations::AutomateExplore::GetOperationType(context) == 8, "explore registration");
+    const auto& handler = dynamic_cast<const GameCore::Unit::Operations::AutomateExplore&>(*registry.GetHandler(8));
     auto params = handler.MakeParameters();
     auto* location = handler.EditParameters(params.get());
     check(location && !location->AsLocation().IsValid(), "explore location default");
@@ -279,7 +279,7 @@ void explore_admission() {
     auto& actor = f.a.manager;
     auto& unit = actor.unit;
     auto& world = f.exploration;
-    AutomateExplore handler(world);
+    GameCore::Unit::Operations::AutomateExplore handler(world);
     ops::Request order;
     check(f.handlers.MakeRequest(handler.GetHash(), {}, order) && !order.parameters->target.IsValid(),
           "explore needs no argument coordinates");
@@ -316,9 +316,9 @@ void explore_admission() {
 
     using Report = registry::Results::Report;
     using Reason = Report::Reason;
-    c6::plot_yield::Definitions definitions{};
+    GameCore::AI::ValueManager definitions{};
     definitions.improvements.push_back({.hash = 11, .goody = true});
-    c6::plot_yield::Rules plots(f.map, definitions);
+    GameCore::Map::Improvement::Yields plots(f.map, definitions);
     auto& destination = plots.plots.at(f.map.GetPlotIndex(away));
     destination.improvement = 0;
     registry::Results preview;
@@ -361,7 +361,7 @@ void explore_stops() {
     Fixture f;
     auto& actor = f.a.manager;
     auto& world = f.exploration;
-    AutomateExplore handler(world);
+    GameCore::Unit::Operations::AutomateExplore handler(world);
     const auto stopped = [&] {
         ops::ProcessingData data{8, -2, away, false, true, true, true};
         auto expected = data;
@@ -416,7 +416,7 @@ void explore_retarget() {
         Fixture f;
         auto& actor = f.a.manager;
         auto& world = f.exploration;
-        AutomateExplore handler(world);
+        GameCore::Unit::Operations::AutomateExplore handler(world);
         int queries = 0;
         std::vector<PlotCoord> seen;
         world.get_influence = [&](Id owner, PlotCoord p) {
@@ -462,8 +462,8 @@ void explore_order() {
         return target;
     };
     ops::Request order;
-    check(f.handlers.MakeRequest(AutomateExplore::GetOperationHash(),
-          {{registry::key::x, 3}, {registry::key::y, 3}, {registry::key::modifiers, 4}}, order) &&
+    check(f.handlers.MakeRequest(GameCore::Unit::Operations::AutomateExplore::GetOperationHash(),
+          {{registry::Key::x, 3}, {registry::Key::y, 3}, {registry::Key::modifiers, 4}}, order) &&
           order.parameters->target == away, "read location payload");
     order.from_user = true;
     check(actor.Execute(order) == ops::Result::continued && actor.operations.queue.size() == 1 &&
@@ -490,11 +490,11 @@ void shore() {
     Fixture f;
     Shore handler;
     auto& actor = f.a.manager;
-    actor.unit.embarked = std::is_same_v<Shore, Disembark>;
+    actor.unit.embarked = std::is_same_v<Shore, GameCore::Unit::Operations::Disembark>;
     actor.unit.modifiers.embarked_base = 2;
     const bool initial = actor.unit.embarked;
     ops::Request order;
-    check(f.handlers.MakeRequest(handler.GetHash(), {{registry::key::x, 3}, {registry::key::y, 3}}, order)
+    check(f.handlers.MakeRequest(handler.GetHash(), {{registry::Key::x, 3}, {registry::Key::y, 3}}, order)
           && handler.GetTargetPlot(actor, order) == f.map.GetPlot(away), "inherited location parameters");
     check(!handler.CanStart(actor, order, home, true) && !handler.CanStart(actor, {}, {}, false),
           "shore preview and execution rejected");
@@ -512,7 +512,7 @@ void shore() {
 
 void move_to_unit() {
     Fixture f;
-    MoveToUnit handler(f.world);
+    GameCore::Unit::Operations::MoveToUnit handler(f.world);
     auto& actor = f.a.manager;
     auto& target = f.b.manager;
     check(!handler.CanStart(actor, {}, home, false) && !IsImmobile(target), "missing parameters");
@@ -564,7 +564,7 @@ void move_to_unit() {
     f.b.orders.location = away;
     ops::ProcessingData data{4, 7, home, false, false, true};
     auto before = data;
-    check(!handler.Update(actor, order, data) && before == data && !ops::MoveTo::ChangeSelectionCycle(actor)
+    check(!handler.Update(actor, order, data) && before == data && !GameCore::Unit::Operations::MoveTo::ChangeSelectionCycle(actor)
           && !handler.TimerComplete(actor, order, data) && before == data, "no step or cycle effect");
     before.done = true;
     check(!handler.CheckComplete(actor, order, data) && before == data, "present target completes at distance");
@@ -582,10 +582,10 @@ void move_to_unit() {
 
 void move_to_unit_completion() {
     Fixture f;
-    MoveToUnit handler(f.world);
+    GameCore::Unit::Operations::MoveToUnit handler(f.world);
     auto& actor = f.a.manager;
     auto parameters = std::make_shared<UnitTarget>();
-    const ops::Node node{ops::Operation{3, -1, parameters}};
+    const GameCore::Unit::Operations::Node node{ops::Operation{3, -1, parameters}};
     ops::ProcessingData data{8, -1, away, false, true, true};
     const auto original = data;
     auto missing = [&] {
@@ -614,14 +614,14 @@ void move_to_unit_completion() {
 
 void route_to() {
     Fixture f;
-    RouteTo handler;
+    GameCore::Unit::Operations::RouteTo handler;
     auto& actor = f.a.manager;
     const auto params = handler.MakeParameters();
     auto* location = handler.EditParameters(params.get());
     check(location && !location->AsLocation().IsValid() && location == handler.GetParameters(params.get()) &&
           !handler.GetParameters(nullptr) && !handler.EditParameters(nullptr), "route location parameters");
     ops::Request order;
-    check(f.handlers.MakeRequest(handler.GetHash(), {{registry::key::x, away.x}, {registry::key::y, away.y}},
+    check(f.handlers.MakeRequest(handler.GetHash(), {{registry::Key::x, away.x}, {registry::Key::y, away.y}},
                                     order) && order.runtime_id == 6, "route arguments");
     check(!handler.CanStart(actor, {}, {}, false) && !handler.CanStart(actor, order, home, true) &&
           !actor.CanStart(order), "route is disabled for execution and preview");
@@ -670,13 +670,13 @@ void route_to() {
 
 void wait_for() {
     Fixture f;
-    WaitFor handler(f.world);
+    GameCore::Unit::Operations::WaitFor handler(f.world);
     auto& actor = f.a.manager;
     const auto params = handler.MakeParameters();
     auto* target = handler.EditParameters(params.get());
     check(target && target == handler.GetParameters(params.get()) && !target->unit.AsUnitID().IsValid() &&
           !handler.GetParameters(nullptr) && !handler.EditParameters(nullptr), "wait parameters");
-    ops::Node node{ops::Operation{7, -1, params}};
+    GameCore::Unit::Operations::Node node{ops::Operation{7, -1, params}};
     check(handler.CanStart(actor, {}, {}, false) && handler.CanStart(actor, node, home, true) &&
           f.lookups.empty(), "wait admission does not query the target");
     ops::ProcessingData data{4, 5, away, false, true, true, true};
@@ -727,9 +727,9 @@ void wait_insert() {
     orders.automation = 8;
     orders.timer = 7;
     ops::Request route;
-    check(f.handlers.MakeRequest(RouteTo::GetOperationHash(), {{registry::key::x, away.x},
-          {registry::key::y, away.y}}, route), "make tail route");
-    const ops::Node tail{route, 16, ops::awake, -1};
+    check(f.handlers.MakeRequest(GameCore::Unit::Operations::RouteTo::GetOperationHash(), {{registry::Key::x, away.x},
+          {registry::Key::y, away.y}}, route), "make tail route");
+    const GameCore::Unit::Operations::Node tail{route, 16, ops::awake, -1};
     orders.queue.push_back(tail);
     Registry empty(f.rows);
     empty.Initialize();
@@ -740,30 +740,30 @@ void wait_insert() {
               orders.queue[0].runtime_id == 7, "report after insertion on waiting actor");
         events.push_back(event);
     };
-    WaitFor::Insert(actor, target);
+    GameCore::Unit::Operations::WaitFor::Insert(actor, target);
     check(orders.queue == std::vector{tail} && events.empty(), "no operation registered");
     f.handlers.Bind(f.a.context);
-    WaitFor::Insert(actor, target);
-    WaitFor handler(f.world);
+    GameCore::Unit::Operations::WaitFor::Insert(actor, target);
+    GameCore::Unit::Operations::WaitFor handler(f.world);
     const auto& front = orders.queue.front();
     const auto* params = handler.GetParameters(front.parameters.get());
     check(events == std::vector<ops::Event>{{ops::EventType::inserted, 0, 7}} &&
           front.push_turn == 17 && front.previous_activity == ops::sleep && front.previous_automation == 8 &&
           front.directive == -1 && !front.flags && params && !params->modifiers &&
-          params->unit.AsUnitID() == c6::NotificationTarget{3, 1, second}, "front metadata and component");
+          params->unit.AsUnitID() == GameCore::Player::ComponentID{3, 1, second}, "front metadata and component");
     check(actor.unit.activity == ops::sleep && orders.timer == 7 && orders.automation == 8 &&
           !f.pending && !f.blocking && f.lookups.empty(), "no immediate activation or clearing");
     registry::Codec codec{f.handlers};
     std::stringstream stream;
     codec.WriteQueue(stream, orders.queue);
-    std::vector<ops::Node> saved;
+    std::vector<GameCore::Unit::Operations::Node> saved;
     codec.ReadQueue(stream, saved);
     check(saved.size() == 2 && saved[0].runtime_id == 7 && saved[0].previous_automation == 8 &&
           saved[0].parameters != front.parameters &&
           handler.GetParameters(saved[0].parameters.get())->unit.AsUnitID() == params->unit.AsUnitID() &&
           saved[1].runtime_id == 6 && saved[1].parameters->target == away, "saved wait and route");
     Fixture idle;
-    WaitFor::Insert(idle.a.manager, idle.b.manager);
+    GameCore::Unit::Operations::WaitFor::Insert(idle.a.manager, idle.b.manager);
     check(idle.a.orders.queue.size() == 1 && idle.a.manager.unit.activity == ops::awake &&
           idle.lookups.empty() && idle.a.manager.Activate() == ops::Result::continued &&
           idle.a.orders.queue.empty(), "empty insert waits for explicit activation");
@@ -771,7 +771,7 @@ void wait_insert() {
 
 void swap_candidates() {
     Fixture f;
-    SwapUnits handler(f.world);
+    GameCore::Unit::Operations::SwapUnits handler(f.world);
     auto& actor = f.a.manager;
     auto& other = f.b.manager;
     check(!HasMovedIntoZOC(actor) && AreSameFormationClass(f.left.rules, 1, 2) &&
@@ -856,10 +856,10 @@ void swap_execution() {
         a->manager.unit.activity = ops::sleep;
     }
     auto& actor = f.a.manager;
-    SwapUnits handler(f.world);
+    GameCore::Unit::Operations::SwapUnits handler(f.world);
     ops::Request request;
-    check(f.handlers.MakeRequest(handler.GetHash(), {{registry::key::x, away.x}, {registry::key::y, away.y},
-              {registry::key::flags, 12}, {registry::key::modifiers, 0x800}}, request) &&
+    check(f.handlers.MakeRequest(handler.GetHash(), {{registry::Key::x, away.x}, {registry::Key::y, away.y},
+              {registry::Key::flags, 12}, {registry::Key::modifiers, 0x800}}, request) &&
           request.runtime_id == 1 && request.flags == 12 && request.parameters->GetModifiers() == 0x800,
           "map input preserves distinct flags and modifiers");
     check(handler.CanStart(actor, request, away, true) && actor.CanStart(request) && f.emptied.empty() &&
@@ -895,8 +895,8 @@ void swap_execution() {
 void swap_failures() {
     Fixture f;
     auto& actor = f.a.manager;
-    SwapUnits handler(f.world);
-    const ops::Node node = SwapUnits::MakeRequest(f.handlers, away.x, away.y, 0);
+    GameCore::Unit::Operations::SwapUnits handler(f.world);
+    const GameCore::Unit::Operations::Node node = GameCore::Unit::Operations::SwapUnits::MakeRequest(f.handlers, away.x, away.y, 0);
     ops::StartData data;
     f.right.formation.moved_into_zoc = true;
     handler.Start(actor, node, data);
@@ -939,8 +939,8 @@ int main() {
         explore_stops();
         explore_retarget();
         explore_order();
-        shore<Embark>();
-        shore<Disembark>();
+        shore<GameCore::Unit::Operations::Embark>();
+        shore<GameCore::Unit::Operations::Disembark>();
         move_to_unit();
         move_to_unit_completion();
         route_to();

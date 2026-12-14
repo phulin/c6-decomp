@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Visibility_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221f0f0
 void Visibility_XP2::SetVisibilityType(const char* visibilityType) {
     m_VisibilityType = visibilityType ? visibilityType : "";
-    m_VisibilityTypeHash = visibilityType ? c6::initialization::MakeHash(visibilityType) : 0;
+    m_VisibilityTypeHash = visibilityType ? GameCore::Utilities::MakeHash(visibilityType) : 0;
 }
 
 // Linux XP2 RVA 0x22777d0

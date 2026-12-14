@@ -5,13 +5,13 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 using Kind = ProductionKind;
 using Id = std::int32_t;
 using Hash = std::uint32_t;
-namespace wire = message_stream;
+namespace wire = MessageStream;
 
 constexpr Id queue_version = 16;
 constexpr Id node_version = 2;
@@ -23,7 +23,7 @@ T read(std::istream& in) {
     return value;
 }
 
-void select(BuildQueueNode& node, Kind kind) {
+void select(GameCore::City::BuildQueueNode& node, Kind kind) {
     const auto valid = [](Kind k) { return k >= Kind::unit && k <= Kind::project; };
     if (valid(node.item.kind)) node.other_types[static_cast<unsigned>(node.item.kind)] = node.item.index;
     node.item = {kind, valid(kind) ? std::exchange(node.other_types[static_cast<unsigned>(kind)], -1) : -1};
@@ -31,44 +31,48 @@ void select(BuildQueueNode& node, Kind kind) {
 
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x284c5d0
-bool CityBuildQueue::Write(std::ostream& out, const BuildQueueNode& node, const ProductionStream& types) const {
-    wire::Write(out, node_version);
-    wire::Write(out, CityBuildOperation::hash);
-    wire::Write(out, node.item.kind);
-    wire::Write(out, node.flags);
+bool BuildQueue::Write(std::ostream& out, const BuildQueueNode& node, const Simulation::ProductionStream& types) const {
+    Simulation::MessageStream::Write(out, Simulation::node_version);
+    Simulation::MessageStream::Write(out, Simulation::CityBuildOperation::hash);
+    Simulation::MessageStream::Write(out, node.item.kind);
+    Simulation::MessageStream::Write(out, node.flags);
     switch (node.item.kind) {
-    case Kind::unit:
+    case Simulation::Kind::unit:
         types.units.Write(out, node.GetUnitType());
-        city_operations::Codec::WriteFormation(out, node.GetMilitaryFormationType());
+        Simulation::CityOperations::Codec::WriteFormation(out, node.GetMilitaryFormationType());
         break;
-    case Kind::building: types.buildings.Write(out, node.GetBuildingType()); break;
-    case Kind::district: types.districts.Write(out, node.GetDistrictType()); break;
-    case Kind::project: types.projects.Write(out, node.GetProjectType()); break;
+    case Simulation::Kind::building: types.buildings.Write(out, node.GetBuildingType()); break;
+    case Simulation::Kind::district: types.districts.Write(out, node.GetDistrictType()); break;
+    case Simulation::Kind::project: types.projects.Write(out, node.GetProjectType()); break;
     }
-    wire::Write(out, node.modifiers);
+    Simulation::MessageStream::Write(out, node.modifiers);
     const auto* plot = types.map.GetPlot(node.plot);
-    wire::Write(out, node.raw_location.value_or(plot ? plot->location : PlotCoord::Default()));
+    Simulation::MessageStream::Write(out, node.raw_location.value_or(plot ? plot->location : Simulation::PlotCoord::Default()));
     return true;
 }
 
 // Linux XP2 RVA 0x284d070
-bool CityBuildQueue::Read(std::istream& in, BuildQueueNode& node, const ProductionStream& types) {
-    const auto version = read<Id>(in);
-    read<Hash>(in);
-    select(node, read<Kind>(in));
-    wire::Read(in, node.flags);
+bool BuildQueue::Read(std::istream& in, BuildQueueNode& node, const Simulation::ProductionStream& types) {
+    const auto version = Simulation::read<Simulation::Id>(in);
+    Simulation::read<Simulation::Hash>(in);
+    Simulation::select(node, Simulation::read<Simulation::Kind>(in));
+    Simulation::MessageStream::Read(in, node.flags);
     switch (node.item.kind) {
-    case Kind::unit:
+    case Simulation::Kind::unit:
         node.item.index = types.units.Read(in);
-        if (version >= 2) node.formation = city_operations::Codec::ReadFormation(in);
+        if (version >= 2) node.formation = Simulation::CityOperations::Codec::ReadFormation(in);
         break;
-    case Kind::building: node.item.index = types.buildings.Read(in); break;
-    case Kind::district: node.item.index = types.districts.Read(in); break;
-    case Kind::project: node.item.index = types.projects.Read(in); break;
+    case Simulation::Kind::building: node.item.index = types.buildings.Read(in); break;
+    case Simulation::Kind::district: node.item.index = types.districts.Read(in); break;
+    case Simulation::Kind::project: node.item.index = types.projects.Read(in); break;
     }
-    wire::Read(in, node.modifiers);
-    node.raw_location = read<PlotCoord>(in);
+    Simulation::MessageStream::Read(in, node.modifiers);
+    node.raw_location = Simulation::read<Simulation::PlotCoord>(in);
     const auto* plot = node.raw_location->IsValid() ? types.map.GetPlot(*node.raw_location) : nullptr;
     node.plot = plot ? plot->index : -1;
     return true;
@@ -81,32 +85,36 @@ bool BuildQueueNode::Read(std::istream&) { return true; }
 bool BuildQueueNode::Write(std::ostream&) const { return true; }
 
 // Linux XP2 RVA 0x28217f0
-bool BuildQueueNode::ReadParameters(const BuildFields& fields, const ProductionStream& types) {
-    const auto load = [&]<Kind kind>(Hash field, const city_operations::Types<kind>& catalog) {
+bool BuildQueueNode::ReadParameters(const Simulation::BuildFields& fields, const Simulation::ProductionStream& types) {
+    const auto load = [&]<Simulation::Kind kind>(Simulation::Hash field, const Simulation::CityOperations::Types<kind>& catalog) {
         const auto it = fields.find(field);
         if (it == fields.end()) return;
         const auto value = it->second;
         auto& slot = kind == item.kind ? item.index : other_types[static_cast<unsigned>(kind)];
-        slot = value < catalog.rows.size() || IsHash(value) ? catalog.HashToIndex(value) : -1;
+        slot = value < catalog.rows.size() || Simulation::IsHash(value) ? catalog.HashToIndex(value) : -1;
     };
     load(0x8ec26d13, types.units);
     load(0x5fae19ef, types.districts);
     load(0xb5361112, types.buildings);
     load(0xa803a54b, types.projects);
-    if (const auto it = fields.find(0x7ec3eadf); it != fields.end()) formation = static_cast<Id>(it->second);
+    if (const auto it = fields.find(0x7ec3eadf); it != fields.end()) formation = static_cast<Simulation::Id>(it->second);
     return true;
 }
 
 // Linux XP2 RVA 0x284d1a0
-bool BuildQueueNode::Read(const BuildFields& fields, const ProductionStream& types) {
+bool BuildQueueNode::Read(const Simulation::BuildFields& fields, const Simulation::ProductionStream& types) {
     ReadParameters(fields, types);
-    if (const auto it = fields.find(0x053af4ae); it != fields.end()) select(*this, Kind(it->second));
-    if (const auto it = fields.find(0xc65a8ea6); it != fields.end()) flags = static_cast<Id>(it->second);
+    if (const auto it = fields.find(0x053af4ae); it != fields.end()) Simulation::select(*this, Simulation::Kind(it->second));
+    if (const auto it = fields.find(0xc65a8ea6); it != fields.end()) flags = static_cast<Simulation::Id>(it->second);
     return true;
 }
 
 // Linux XP2 RVA 0x284d200
-bool BuildQueueNode::Write(BuildFields&) const { return false; }
+bool BuildQueueNode::Write(Simulation::BuildFields&) const { return false; }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 namespace {
 
@@ -119,7 +127,7 @@ Id feature_index(std::span<const Hash> rows, Hash hash) {
 } // namespace
 
 // Linux XP2 RVA 0x284c120
-std::ostream& ProductionStream::Write(std::ostream& out, const CityBuildQueue::FeatureOverride& row) const {
+std::ostream& ProductionStream::Write(std::ostream& out, const GameCore::City::BuildQueue::FeatureOverride& row) const {
     wire::Write(out, queue_version);
     districts.Write(out, row.first);
     const auto index = feature_index(features, static_cast<Hash>(row.second));
@@ -127,7 +135,7 @@ std::ostream& ProductionStream::Write(std::ostream& out, const CityBuildQueue::F
 }
 
 // Linux XP2 RVA 0x284c160
-std::istream& ProductionStream::Read(std::istream& in, CityBuildQueue::FeatureOverride& row) const {
+std::istream& ProductionStream::Read(std::istream& in, GameCore::City::BuildQueue::FeatureOverride& row) const {
     read<Id>(in);
     row.first = districts.Read(in);
     row.second = feature_index(features, read<Hash>(in));
@@ -178,7 +186,7 @@ void read_array(std::istream& in, const Catalog& catalog, Rows& rows, Project pr
 } // namespace
 
 // Linux XP2 RVA 0x284c220
-std::ostream& ProductionStream::Write(std::ostream& out, const CityBuildQueue& q) const {
+std::ostream& ProductionStream::Write(std::ostream& out, const GameCore::City::BuildQueue& q) const {
     wire::Write(out, queue_version);
     wire::Write(out, q.GetSize());
     for (Hash i = 0; i < q.GetSize(); ++i) {
@@ -223,12 +231,12 @@ std::ostream& ProductionStream::Write(std::ostream& out, const CityBuildQueue& q
 }
 
 // Linux XP2 RVA 0x284c6e0
-std::istream& ProductionStream::Read(std::istream& in, CityBuildQueue& q) const {
+std::istream& ProductionStream::Read(std::istream& in, GameCore::City::BuildQueue& q) const {
     q.Reset({buildings.rows.size(), units.rows.size(), districts.rows.size(), projects.rows.size(), features.size()});
     const auto version = read<Id>(in);
     for (auto left = read<Hash>(in); left; --left) {
         read<Hash>(in);
-        BuildQueueNode node;
+        GameCore::City::BuildQueueNode node;
         q.Read(in, node, *this);
         q.entries.push_back(node);
     }
@@ -277,12 +285,12 @@ std::istream& ProductionStream::Read(std::istream& in, CityBuildQueue& q) const 
     return in;
 }
 
-namespace build_queue {
+namespace BuildQueue {
 
 // Linux XP2 RVA 0x284dd50
-void PushFront(CityBuildQueue& q, const BuildOperation& operation) {
+void PushFront(GameCore::City::BuildQueue& q, const GameCore::City::Operations::Operation& operation) {
     q.OnRemoveFrontEntry();
-    BuildQueueNode node;
+    GameCore::City::BuildQueueNode node;
     q.CopyFromOperationNode(node, operation);
     auto& entries = q.GetQueue();
     entries.insert(entries.begin(), node);
@@ -291,10 +299,10 @@ void PushFront(CityBuildQueue& q, const BuildOperation& operation) {
 }
 
 // Linux XP2 RVA 0x285e1f0
-void DoTurnDeactivate(CityBuildQueue&) {}
+void DoTurnDeactivate(GameCore::City::BuildQueue&) {}
 
 // Linux XP2 RVA 0x284d8f0
-CityBuildQueue& MoveAssign(CityBuildQueue& dst, CityBuildQueue&& src) {
+GameCore::City::BuildQueue& MoveAssign(GameCore::City::BuildQueue& dst, GameCore::City::BuildQueue&& src) {
     if (&dst == &src) return dst;
     dst.production_yield = src.production_yield;
     dst.wonder_q8 = src.wonder_q8;
@@ -333,7 +341,7 @@ CityBuildQueue& MoveAssign(CityBuildQueue& dst, CityBuildQueue&& src) {
 }
 
 // Linux XP2 RVA 0x2854b30
-Hash GetCurrentProductionTypeHash(const CityBuildQueue& q, const ProductionStream& types) {
+Hash GetCurrentProductionTypeHash(const GameCore::City::BuildQueue& q, const ProductionStream& types) {
     const auto* node = q.Front();
     if (!node) return 0;
     const auto index = static_cast<Hash>(node->item.index);
@@ -348,7 +356,7 @@ Hash GetCurrentProductionTypeHash(const CityBuildQueue& q, const ProductionStrea
 }
 
 // Linux XP2 RVA 0x285df80
-bool HasBeenPlaced(const CityBuildQueue& q, Hash key, const ProductionStream& types) {
+bool HasBeenPlaced(const GameCore::City::BuildQueue& q, Hash key, const ProductionStream& types) {
     const auto building = types.buildings.HashToIndex(key);
     if (building != -1) return q.HasBuildingBeenPlaced(building);
     const auto district = types.districts.HashToIndex(key);
@@ -356,7 +364,7 @@ bool HasBeenPlaced(const CityBuildQueue& q, Hash key, const ProductionStream& ty
 }
 
 // Linux XP2 RVA 0x285e000
-Id GetConstructionPlot(const CityBuildQueue& q, Hash key, const ProductionStream& types) {
+Id GetConstructionPlot(const GameCore::City::BuildQueue& q, Hash key, const ProductionStream& types) {
     if (!IsHash(key)) return q.GetConstructionPlot(static_cast<Id>(key));
     const auto building = types.buildings.HashToIndex(key);
     if (building != -1) return q.GetConstructionPlot(building);
@@ -364,5 +372,5 @@ Id GetConstructionPlot(const CityBuildQueue& q, Hash key, const ProductionStream
     return district != -1 ? q.GetZoningPlot(district) : -1;
 }
 
-} // namespace build_queue
-} // namespace c6
+} // namespace BuildQueue
+} // namespace Simulation

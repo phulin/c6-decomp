@@ -5,19 +5,19 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::utilities {
+namespace Simulation::Utility {
 
 // Linux XP2 RVA 0x28e8a90
-void ShuffleArray(std::uint32_t* values, std::int32_t count, Random& stream) {
+void ShuffleArray(std::uint32_t* values, std::int32_t count, GameCore::Random& stream) {
     for (std::int32_t i = 0; i < count; ++i) {
         const auto offset = stream.Get(static_cast<std::uint16_t>(count - i));
         if (offset) std::swap(values[i], values[i + offset]);
     }
 }
 
-} // namespace c6::utilities
+} // namespace Simulation::Utility
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
 
 constexpr Hash random_type = 0x193ce2ac;
@@ -30,49 +30,61 @@ bool keyword(std::string_view value, std::string_view upper) {
 
 } // namespace
 
+}
+
+namespace GameCore::Configuration::Player {
+
 // Linux XP2 RVA 0x28eb7a0
-void Slot::SetLeaderTypeName(const char* name) {
+void Instance::SetLeaderTypeName(const char* name) {
     const std::string_view value = name ? name : "";
-    const auto pool = keyword(value, "RANDOM_POOL1") ? random_pool1 :
-                      keyword(value, "RANDOM_POOL2") ? random_pool2 : 0;
-    if (value.empty() || keyword(value, "RANDOM") || pool) {
+    const auto pool = Simulation::Initialization::keyword(value, "RANDOM_POOL1") ? Simulation::Initialization::random_pool1 :
+                      Simulation::Initialization::keyword(value, "RANDOM_POOL2") ? Simulation::Initialization::random_pool2 : 0;
+    if (value.empty() || Simulation::Initialization::keyword(value, "RANDOM") || pool) {
         leader_name = "";
-        leader = none;
+        leader = Simulation::Initialization::none;
         leader_pool = pool;
         return;
     }
-    if (keyword(value, "UNDEFINED")) {
+    if (Simulation::Initialization::keyword(value, "UNDEFINED")) {
         leader_name.reset();
         leader = 0;
     } else {
         leader_name = name;
-        leader = MakeHash(leader_name->c_str());
+        leader = GameCore::Utilities::MakeHash(leader_name->c_str());
     }
     leader_pool = 0;
 }
 
 // Linux XP2 RVA 0x28eb0d0
-void Slot::SetCivilizationTypeName(const char* name) {
+void Instance::SetCivilizationTypeName(const char* name) {
     const std::string_view value = name ? name : "";
-    if (value.empty() || keyword(value, "RANDOM")) {
+    if (value.empty() || Simulation::Initialization::keyword(value, "RANDOM")) {
         civilization_name = "";
-        civilization = none;
-    } else if (keyword(value, "UNDEFINED")) {
+        civilization = Simulation::Initialization::none;
+    } else if (Simulation::Initialization::keyword(value, "UNDEFINED")) {
         civilization_name.reset();
         civilization = 0;
     } else {
         civilization_name = name;
-        civilization = MakeHash(civilization_name->c_str());
+        civilization = GameCore::Utilities::MakeHash(civilization_name->c_str());
     }
 }
 
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e4da0
-bool Configuration::IsPlayByCloud() const noexcept {
+bool Instance::IsPlayByCloud() const noexcept {
     return game_mode == 0x10ff95a6;
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Player {
+
 // Linux XP2 RVA 0x28eafc0
-void Slot::SetSlotStatus(Id value, Configuration* owner) {
+void Instance::SetSlotStatus(Simulation::Initialization::Id value, GameCore::Configuration::Game::Instance* owner) {
     status = value;
     if (!owner) return;
     if (owner->IsPlayByCloud() && value != 3) human_required = value == 0;
@@ -80,13 +92,17 @@ void Slot::SetSlotStatus(Id value, Configuration* owner) {
 }
 
 // Linux XP2 RVA 0x28ec2a0
-bool Slot::IsHidden() const noexcept {
+bool Instance::IsHidden() const noexcept {
     return IsParticipant() && hidden;
 }
 
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e4ed0
-Hash Configuration::GetParticipatingPlayerCount(bool majors_only) const noexcept {
-    Hash count = 0;
+Simulation::Initialization::Hash Instance::GetParticipatingPlayerCount(bool majors_only) const noexcept {
+    Simulation::Initialization::Hash count = 0;
     for (const auto& slot : slots) {
         if (slot.IsParticipant() && (!majors_only || slot.IsMajor())) ++count;
     }
@@ -94,44 +110,60 @@ Hash Configuration::GetParticipatingPlayerCount(bool majors_only) const noexcept
 }
 
 // Linux XP2 RVA 0x28e5170
-Hash Configuration::GetHiddenPlayerCount() const noexcept {
-    return static_cast<Hash>(std::ranges::count_if(slots, &Slot::IsHidden));
+Simulation::Initialization::Hash Instance::GetHiddenPlayerCount() const noexcept {
+    return static_cast<Simulation::Initialization::Hash>(std::ranges::count_if(slots, &GameCore::Configuration::Player::Instance::IsHidden));
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Player {
+
 // Linux XP2 RVA 0x28ebd10
-void Slot::SetTeam(Id value) noexcept {
+void Instance::SetTeam(Simulation::Initialization::Id value) noexcept {
     team = value;
 }
 
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e4dd0
-bool Configuration::IsTeamInUse(Id team) const noexcept {
-    return std::ranges::any_of(slots, [team](const Slot& slot) {
+bool Instance::IsTeamInUse(Simulation::Initialization::Id team) const noexcept {
+    return std::ranges::any_of(slots, [team](const GameCore::Configuration::Player::Instance& slot) {
         return slot.IsParticipant() && slot.GetTeam() == team;
     });
 }
 
 // Linux XP2 RVA 0x28e55a0
-void Configuration::UpdateMissingTeams() {
-    Id next = 0;
-    for (Slot& slot : slots) {
+void Instance::UpdateMissingTeams() {
+    Simulation::Initialization::Id next = 0;
+    for (GameCore::Configuration::Player::Instance& slot : slots) {
         if (!slot.IsParticipant() || slot.GetTeam() != -1) continue;
         while (IsTeamInUse(next)) ++next;
         slot.SetTeam(next++);
     }
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Player {
+
 // Linux XP2 RVA 0x28ebda0
-void Slot::SetHandicapTypeID(Hash value, const Configuration& config) {
-    if (value == none) {
-        handicap = none;
+void Instance::SetHandicapTypeID(Simulation::Initialization::Hash value, const GameCore::Configuration::Game::Instance& config) {
+    if (value == Simulation::Initialization::none) {
+        handicap = Simulation::Initialization::none;
     } else if (value < config.difficulties.size()) {
-        const auto it = std::ranges::find(config.difficulties, static_cast<Id>(value),
-                                         &std::pair<const Hash, Id>::second);
-        handicap = it != config.difficulties.end() ? it->first : none;
+        const auto it = std::ranges::find(config.difficulties, static_cast<Simulation::Initialization::Id>(value),
+                                         &std::pair<const Simulation::Initialization::Hash, Simulation::Initialization::Id>::second);
+        handicap = it != config.difficulties.end() ? it->first : Simulation::Initialization::none;
     } else {
-        handicap = IsHash(value) ? value : none;
+        handicap = Simulation::IsHash(value) ? value : Simulation::Initialization::none;
     }
 }
+
+} // namespace GameCore::Configuration::Player
+
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x29f8870
 void LeaderSetup::GetAllPossibleLeaders(Pool& out) const {
@@ -154,7 +186,7 @@ std::string LeaderSetup::LeaderValue(const std::string& value) {
 }
 
 // Linux XP2 RVA 0x29f94e0
-bool LeaderSetup::GetPossibleValuesForPlayer(const Slot& slot, Pool& out) const {
+bool LeaderSetup::GetPossibleValuesForPlayer(const GameCore::Configuration::Player::Instance& slot, Pool& out) const {
     if (!slot.leader_values || !rules.links_available) return false;
     const auto& text = *slot.leader_values;
     std::size_t begin = 0;
@@ -279,7 +311,7 @@ bool LeaderSetup::PickRandomLeader_DistinctLeader(const Pool& pool, std::uint32_
 
 namespace {
 
-void set_level(Slot& slot, const LeaderRules::Civilization& civ) {
+void set_level(GameCore::Configuration::Player::Instance& slot, const LeaderRules::Civilization& civ) {
     slot.SetCivilizationLevelTypeName(civ.level_name.c_str());
     if (civ.level_name.empty()) slot.level = civ.level;
 }
@@ -287,7 +319,7 @@ void set_level(Slot& slot, const LeaderRules::Civilization& civ) {
 } // namespace
 
 // Linux XP2 RVA 0x28eb3b0
-bool LeaderSetup::SetCivilizationDefaults(Slot& slot) const {
+bool LeaderSetup::SetCivilizationDefaults(GameCore::Configuration::Player::Instance& slot) const {
     if (!slot.civilization) {
         if (slot.leader == none || slot.leader == random_type || !slot.leader_name) {
             slot.SetCivilizationTypeName(nullptr);
@@ -314,7 +346,7 @@ bool LeaderSetup::SetCivilizationDefaults(Slot& slot) const {
             }
         }
         for (const auto& civ : rules.civilizations) {
-            if (MakeHash(civ.name.c_str()) == slot.civilization) {
+            if (GameCore::Utilities::MakeHash(civ.name.c_str()) == slot.civilization) {
                 set_level(slot, civ);
                 if (slot.GetCivilizationDescription().empty())
                     slot.SetCivilizationDescription(civ.description.c_str());
@@ -331,13 +363,13 @@ bool LeaderSetup::SetCivilizationDefaults(Slot& slot) const {
     return true;
 }
 
-LeaderSetup::Pool LeaderSetup::candidates(const Slot& slot, const Pool& all) const {
+LeaderSetup::Pool LeaderSetup::candidates(const GameCore::Configuration::Player::Instance& slot, const Pool& all) const {
     Pool result;
     if (!GetPossibleValuesForPlayer(slot, result) || result.empty()) return all;
     return result;
 }
 
-void LeaderSetup::select(Slot& slot, const Pool& pool, std::uint32_t index) const {
+void LeaderSetup::select(GameCore::Configuration::Player::Instance& slot, const Pool& pool, std::uint32_t index) const {
     // The native unchecked access happens after the draw, even when the pool is empty.
     if (index >= pool.size()) throw std::logic_error("no leader pair to assign");
     slot.SetLeaderTypeName(pool[index].first.c_str());
@@ -347,7 +379,7 @@ void LeaderSetup::select(Slot& slot, const Pool& pool, std::uint32_t index) cons
 
 // Linux XP2 RVA 0x29f8e70
 bool LeaderSetup::ResolveRandomLeaderForPlayerFromCustomPool(Id id, const Pool& all, Hash pool_id) const {
-    Slot& slot = game.config.EditPlayerConfiguration(id);
+    GameCore::Configuration::Player::Instance& slot = game.config.EditPlayerConfiguration(id);
     if (!slot.IsMajor()) return true;
     auto pool = candidates(slot, all);
     if (pool_id != random_pool1 && pool_id != random_pool2) return false;
@@ -368,7 +400,7 @@ bool LeaderSetup::ResolveRandomLeaderForPlayerFromCustomPool(Id id, const Pool& 
 
 // Linux XP2 RVA 0x29f89d0
 bool LeaderSetup::ResolveRandomLeaderForPlayer(Id id, const Pool& all) const {
-    Slot& slot = game.config.EditPlayerConfiguration(id);
+    GameCore::Configuration::Player::Instance& slot = game.config.EditPlayerConfiguration(id);
     if (!slot.IsMajor()) return true;
     if (slot.leader_pool && ResolveRandomLeaderForPlayerFromCustomPool(id, all, slot.leader_pool))
         return true;
@@ -413,7 +445,7 @@ void LeaderSetup::GetPossibleCityStates(Indices& out) const {
             auto index = resolve(name);
             if (!index) return;
             const auto& civ = rules.civilizations[*index];
-            if (civ.level != religion::minor_level) return;
+            if (civ.level != Simulation::Religion::minor_level) return;
             if (serialized) {
                 if (!rules.targeted_map || civ.allowed) plots.emplace(plot, *index);
             } else {
@@ -440,7 +472,7 @@ void LeaderSetup::GetPossibleCityStates(Indices& out) const {
     if (out.empty()) {
         for (std::uint32_t i = 0; i < rules.civilizations.size(); ++i) {
             const auto& civ = rules.civilizations[i];
-            if (civ.level == religion::minor_level && civ.allowed) out.push_back(i);
+            if (civ.level == Simulation::Religion::minor_level && civ.allowed) out.push_back(i);
         }
     }
     sort_unique(out);
@@ -451,8 +483,8 @@ void LeaderSetup::GetPossibleCityStates(Indices& out) const {
     std::erase_if(out, [&](auto i) { return ExcludedCityState(excluded, i); });
 }
 
-void LeaderSetup::ShuffleArray(Indices& indices, Random& stream) {
-    utilities::ShuffleArray(indices.data(), static_cast<Id>(indices.size()), stream);
+void LeaderSetup::ShuffleArray(Indices& indices, GameCore::Random& stream) {
+    Utility::ShuffleArray(indices.data(), static_cast<Id>(indices.size()), stream);
 }
 
 // Linux XP2 RVA 0x28e7690
@@ -461,8 +493,8 @@ void LeaderSetup::GetShuffledAvailableCityStates(Indices& out) const {
     GetPossibleCityStates(possible);
     out.clear();
     for (auto i : possible) {
-        const auto type = MakeHash(rules.civilizations[i].name.c_str());
-        const bool used = std::ranges::any_of(game.config.slots, [type](const Slot& s) {
+        const auto type = GameCore::Utilities::MakeHash(rules.civilizations[i].name.c_str());
+        const bool used = std::ranges::any_of(game.config.slots, [type](const GameCore::Configuration::Player::Instance& s) {
             return s.IsInUse() && s.IsMinor() && s.civilization == type;
         });
         if (!used) out.push_back(i);
@@ -470,7 +502,7 @@ void LeaderSetup::GetShuffledAvailableCityStates(Indices& out) const {
     if (game.game_attached) ShuffleArray(out, game.gameplay);
 }
 
-void LeaderSetup::assign_city_state(Slot& slot, const LeaderRules::Civilization& civ,
+void LeaderSetup::assign_city_state(GameCore::Configuration::Player::Instance& slot, const LeaderRules::Civilization& civ,
                                     Id status, bool reset_team) const {
     slot.SetSlotStatus(status, &game.config);
     if (reset_team) slot.SetTeam(-1);
@@ -528,9 +560,9 @@ bool LeaderSetup::CITY_STATE_COUNT() const {
 namespace {
 
 // Both global slots search the cached participants first and allocate from the high end.
-Slot* add_global_player(Configuration& config, const LeaderRules& rules, const char* name,
+GameCore::Configuration::Player::Instance* add_global_player(GameCore::Configuration::Game::Instance& config, const LeaderRules& rules, const char* name,
                         bool copy_adjective) {
-    const auto type = MakeHash(name);
+    const auto type = GameCore::Utilities::MakeHash(name);
     for (const auto* slot : config.GetParticipants()) {
         if (slot->GetCivilizationTypeID() == type) return nullptr;
     }
@@ -592,15 +624,15 @@ RandomResolution LeaderSetup::Resolution() const {
             GetAllPossibleLeaders(pool);
             return pool;
         },
-        [*this](Id id, Configuration& config, const Pool& pool) {
+        [*this](Id id, GameCore::Configuration::Game::Instance& config, const Pool& pool) {
             if (&config != &game.config) throw std::logic_error("leader configuration mismatch");
             return ResolveRandomLeaderForPlayer(id, pool);
         },
-        [*this](Configuration& config) {
+        [*this](GameCore::Configuration::Game::Instance& config) {
             if (&config != &game.config) throw std::logic_error("city-state configuration mismatch");
             return RandomCityStates();
         }
     };
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

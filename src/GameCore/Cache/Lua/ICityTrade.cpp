@@ -314,7 +314,7 @@ int32_t ICityTrade::lRoutesHelper(lua_State * L, const GameCore::Cache::City::Tr
 }
 
 // XP2 pending 0x277fd90
-int32_t ICityTrade::lRouteYieldsHelper(lua_State * L, const eastl::vector<c6::FixedPointT<8>> & yields) {
+int32_t ICityTrade::lRouteYieldsHelper(lua_State * L, const eastl::vector<FixedPointT<8>> & yields) {
     /* XP2 assembly
     0x277fd90: push   rbp
     0x277fd91: push   r15

@@ -1,4 +1,4 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -26,7 +26,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::plot_yield {
+namespace Simulation::PlotYield {
 namespace {
 
 const PropertyMap empty_properties{};
@@ -125,10 +125,14 @@ bool matches(const Change& change, Index yield) {
 
 } // namespace
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x2219c00
 void Terrain::SetTerrainType(const char* value) {
     name = value ? value : "";
-    hash = value ? initialization::MakeHash(name.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(name.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x2d61540
@@ -140,7 +144,7 @@ void Terrain::SetIsMountain(bool value) { mountain = value; }
 // Linux XP2 RVA 0x21f8a80
 void Feature::SetFeatureType(const char* value) {
     name = value ? value : "";
-    hash = value ? initialization::MakeHash(name.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(name.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x2233950
@@ -155,10 +159,10 @@ const std::vector<const GameCore::Definition::Feature_YieldChange*>& Feature::Ge
 }
 
 // Linux XP2 RVA 0x1fe7d70
-Hash Resource::GetTypeHash() const { return hash; }
+Simulation::PlotYield::Hash Resource::GetTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x20dfa00
-Hash Resource::GetResourceTypeHash() const { return hash; }
+Simulation::PlotYield::Hash Resource::GetResourceTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x20e33f0
 const char* Resource::GetTypeName() const { return name.c_str(); }
@@ -175,35 +179,35 @@ const char* Resource::GetPeakEra() const { return peak_era.c_str(); }
 // Linux XP2 RVA 0x22152a0
 void Resource::SetResourceType(const char* value) {
     name = value ? value : "";
-    hash = value ? initialization::MakeHash(name.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(name.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x2215260
 void Resource::SetResourceClassType(const char* value) {
     class_name = value ? value : "";
-    class_hash = value ? initialization::MakeHash(class_name.c_str()) : 0;
+    class_hash = value ? GameCore::Utilities::MakeHash(class_name.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x2215180
 void Resource::SetPeakEra(const char* value) { peak_era = value ? value : ""; }
 
 // Linux XP2 RVA 0x2d85380
-Index Resource::GetFrequency() const { return frequency; }
+Simulation::PlotYield::Index Resource::GetFrequency() const { return frequency; }
 
 // Linux XP2 RVA 0x226b670
-void Resource::SetFrequency(Index value) { frequency = value; }
+void Resource::SetFrequency(Simulation::PlotYield::Index value) { frequency = value; }
 
 // Linux XP2 RVA 0x2be57c0
-Index Resource::GetHappiness() const { return happiness; }
+Simulation::PlotYield::Index Resource::GetHappiness() const { return happiness; }
 
 // Linux XP2 RVA 0x226b680
-void Resource::SetHappiness(Index value) { happiness = value; }
+void Resource::SetHappiness(Simulation::PlotYield::Index value) { happiness = value; }
 
 // Linux XP2 RVA 0x2d85390
-Index Resource::GetSeaFrequency() const { return sea_frequency; }
+Simulation::PlotYield::Index Resource::GetSeaFrequency() const { return sea_frequency; }
 
 // Linux XP2 RVA 0x226b6d0
-void Resource::SetSeaFrequency(Index value) { sea_frequency = value; }
+void Resource::SetSeaFrequency(Simulation::PlotYield::Index value) { sea_frequency = value; }
 
 // Linux XP2 RVA 0x2b74d70
 const char* Resource::GetPrereqCivic() const {
@@ -217,10 +221,10 @@ void Resource::SetPrereqCivic(const char* value) {
 }
 
 // Linux XP2 RVA 0x2b74860
-const civics::Civic* Resource::GetPrereqCivicReference() const { return civic_reference; }
+const Civic* Resource::GetPrereqCivicReference() const { return civic_reference; }
 
 // Linux XP2 RVA 0x231fc70
-void Resource::SetPrereqCivicReference(const civics::Civic* value) { civic_reference = value; }
+void Resource::SetPrereqCivicReference(const Civic* value) { civic_reference = value; }
 
 // Linux XP2 RVA 0x242bf60
 const char* Resource::GetPrereqTech() const { return prereq_tech ? prereq_tech->c_str() : nullptr; }
@@ -232,10 +236,10 @@ void Resource::SetPrereqTech(const char* value) {
 }
 
 // Linux XP2 RVA 0x242bf90
-const research::Technology* Resource::GetPrereqTechReference() const { return tech_reference; }
+const Technology* Resource::GetPrereqTechReference() const { return tech_reference; }
 
 // Linux XP2 RVA 0x231fca0
-void Resource::SetPrereqTechReference(const research::Technology* value) { tech_reference = value; }
+void Resource::SetPrereqTechReference(const Technology* value) { tech_reference = value; }
 
 // Linux XP2 RVA 0x21d5560
 const std::vector<const GameCore::Definition::Resource_Harvest*>& Resource::GetHarvests() const {
@@ -248,35 +252,43 @@ const std::vector<const GameCore::Definition::Improvement_ValidResource*>& Resou
 }
 
 // Linux XP2 RVA 0x2d0cc80
-const std::vector<Index>& Resource::GetValidTerrains() const { return valid_terrains; }
+const std::vector<Simulation::PlotYield::Index>& Resource::GetValidTerrains() const { return valid_terrains; }
 
 // Linux XP2 RVA 0x21d6820
-const std::vector<std::optional<ResourceYield>>& Resource::GetYieldChangeCollection() const {
+const std::vector<std::optional<Simulation::PlotYield::ResourceYield>>& Resource::GetYieldChangeCollection() const {
     return changes;
 }
 
+} // namespace GameCore::Definition
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x23ee2e0
-const Map::Plot* PlotYieldData::GetPlot() const { return plot; }
+const GameCore::Map::IInstance::Plot* PlotYieldData::GetPlot() const { return plot; }
 
 // Linux XP2 RVA 0x2342580
-Index PlotYieldData::GetPlotIndex(const Map& map) const { return plot ? plot->GetIndex(map) : -1; }
+Simulation::PlotYield::Index PlotYieldData::GetPlotIndex(const GameCore::Map::IInstance& map) const { return plot ? plot->GetIndex(map) : -1; }
 
 // Linux XP2 RVA 0x23ee420
-PlotCoord PlotYieldData::GetPlotLocation() const {
-    return plot ? plot->GetLocation() : PlotCoord::Default();
+Simulation::PlotCoord PlotYieldData::GetPlotLocation() const {
+    return plot ? plot->GetLocation() : Simulation::PlotCoord::Default();
 }
 
 // Linux XP2 RVA 0x23f1ce0
-std::vector<Change> PlotYieldData::GetPlotYields() const { return changes; }
+std::vector<Simulation::PlotYield::Change> PlotYieldData::GetPlotYields() const { return changes; }
 
-Index Resource::TechIndex() const {
+} // namespace GameEffects
+
+namespace GameCore::Definition {
+
+Simulation::PlotYield::Index Resource::TechIndex() const {
     const auto* ref = GetPrereqTechReference();
-    return ref ? static_cast<Index>(ref->GetCollectionIndex()) : tech;
+    return ref ? static_cast<Simulation::PlotYield::Index>(ref->GetCollectionIndex()) : tech;
 }
 
-Index Resource::CivicIndex() const {
+Simulation::PlotYield::Index Resource::CivicIndex() const {
     const auto* ref = GetPrereqCivicReference();
-    return ref ? static_cast<Index>(ref->GetCollectionIndex()) : civic;
+    return ref ? static_cast<Simulation::PlotYield::Index>(ref->GetCollectionIndex()) : civic;
 }
 
 // Linux XP2 RVA 0x1fcd1c0
@@ -286,16 +298,16 @@ std::uint32_t Resource::GetCollectionIndex() const noexcept { return collection_
 std::uint32_t Terrain::GetCollectionIndex() const { return collection_index; }
 
 // Linux XP2 RVA 0x20f4080
-Hash Terrain::GetTypeHash() const { return hash; }
+Simulation::PlotYield::Hash Terrain::GetTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x20e3230
 const char* Terrain::GetTypeName() const { return name.c_str(); }
 
 // Linux XP2 RVA 0x2961070
-Index Terrain::GetAntiquityPriority() const { return antiquity_priority; }
+Simulation::PlotYield::Index Terrain::GetAntiquityPriority() const { return antiquity_priority; }
 
 // Linux XP2 RVA 0x2bcad90
-Index Terrain::GetDefenseModifier() const { return defense_modifier; }
+Simulation::PlotYield::Index Terrain::GetDefenseModifier() const { return defense_modifier; }
 
 // Linux XP2 RVA 0x2d19d50
 bool Terrain::IsImpassable() const { return impassable; }
@@ -304,25 +316,25 @@ bool Terrain::IsImpassable() const { return impassable; }
 bool Terrain::IsShallowWater() const { return shallow_water; }
 
 // Linux XP2 RVA 0x2bf69d0
-Hash Terrain::GetTerrainTypeHash() const { return hash; }
+Simulation::PlotYield::Hash Terrain::GetTerrainTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x2bcadc0
 bool Terrain::IsWater() const { return water; }
 
 // Linux XP2 RVA 0x2427270
-const std::vector<Index>& Terrain::GetTerrainClasses() const { return classes; }
+const std::vector<Simulation::PlotYield::Index>& Terrain::GetTerrainClasses() const { return classes; }
 
 // Linux XP2 RVA 0x1fe8250
 std::uint32_t Feature::GetCollectionIndex() const { return collection_index; }
 
 // Linux XP2 RVA 0x1fe7fb0
-Hash Feature::GetTypeHash() const { return hash; }
+Simulation::PlotYield::Hash Feature::GetTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x20e32b0
 const char* Feature::GetTypeName() const { return name.c_str(); }
 
 // Linux XP2 RVA 0x2961080
-Index Feature::GetAntiquityPriority() const { return antiquity_priority; }
+Simulation::PlotYield::Index Feature::GetAntiquityPriority() const { return antiquity_priority; }
 
 // Linux XP2 RVA 0x2d19be0
 bool Feature::IsCoast() const { return coast; }
@@ -333,16 +345,16 @@ const char* Feature::GetCustomPlacement() const {
 }
 
 // Linux XP2 RVA 0x2143420
-Index Feature::GetDangerValue() const { return danger_value; }
+Simulation::PlotYield::Index Feature::GetDangerValue() const { return danger_value; }
 
 // Linux XP2 RVA 0x2bcada0
-Index Feature::GetDefenseModifier() const { return defense_modifier; }
+Simulation::PlotYield::Index Feature::GetDefenseModifier() const { return defense_modifier; }
 
 // Linux XP2 RVA 0x2bf6a00
 bool Feature::IsDoubleAdjacentTerrainYield() const { return double_adjacent_terrain; }
 
 // Linux XP2 RVA 0x20a11a0
-Hash Feature::GetFeatureTypeHash() const { return hash; }
+Simulation::PlotYield::Hash Feature::GetFeatureTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x2d19bc0
 bool Feature::IsFollowRulesInWB() const { return follow_rules_in_wb; }
@@ -354,16 +366,16 @@ bool Feature::IsImpassable() const { return impassable; }
 bool Feature::IsLake() const { return lake; }
 
 // Linux XP2 RVA 0x2d19c20
-Index Feature::GetMaxDistanceLand() const { return max_distance_land; }
+Simulation::PlotYield::Index Feature::GetMaxDistanceLand() const { return max_distance_land; }
 
 // Linux XP2 RVA 0x2d19c30
-Index Feature::GetMinDistanceLand() const { return min_distance_land; }
+Simulation::PlotYield::Index Feature::GetMinDistanceLand() const { return min_distance_land; }
 
 // Linux XP2 RVA 0x2d19cc0
-Index Feature::GetMinDistanceNW() const { return min_distance_wonder; }
+Simulation::PlotYield::Index Feature::GetMinDistanceNW() const { return min_distance_wonder; }
 
 // Linux XP2 RVA 0x2bcad70
-Index Feature::GetMovementChange() const { return movement_change; }
+Simulation::PlotYield::Index Feature::GetMovementChange() const { return movement_change; }
 
 // Linux XP2 RVA 0x2194af0
 bool Feature::IsNaturalWonder() const { return natural_wonder; }
@@ -387,39 +399,43 @@ bool Feature::IsRequiresRiver() const { return requires_river; }
 bool Feature::IsSettlement() const { return settlement; }
 
 // Linux XP2 RVA 0x2d19910
-Index Feature::GetTiles() const { return tiles; }
+Simulation::PlotYield::Index Feature::GetTiles() const { return tiles; }
 
 // Linux XP2 RVA 0x2d19c70
-const std::vector<Index>& Feature::GetAdjacentFeatures() const { return adjacent_features; }
+const std::vector<Simulation::PlotYield::Index>& Feature::GetAdjacentFeatures() const { return adjacent_features; }
 
 // Linux XP2 RVA 0x2d19c40
-const std::vector<Index>& Feature::GetAdjacentTerrains() const { return adjacent_terrains; }
+const std::vector<Simulation::PlotYield::Index>& Feature::GetAdjacentTerrains() const { return adjacent_terrains; }
 
 // Linux XP2 RVA 0x2bf6a90
-const std::vector<AdjacentYield>& Feature::GetAdjacentYields() const { return adjacent; }
+const std::vector<Simulation::PlotYield::AdjacentYield>& Feature::GetAdjacentYields() const { return adjacent; }
 
 // Linux XP2 RVA 0x21d6780
 const GameCore::Definition::Feature_RemoveReferenceCollection& Feature::GetFeatureRemoveCollection() const { return removal_yields; }
 
 // Linux XP2 RVA 0x2d19c80
-const std::vector<Index>& Feature::GetNotAdjacentTerrains() const {
+const std::vector<Simulation::PlotYield::Index>& Feature::GetNotAdjacentTerrains() const {
     return not_adjacent_terrains;
 }
 
 // Linux XP2 RVA 0x2d19ca0
-const std::vector<Index>& Feature::GetNotNearFeatures() const { return not_near_features; }
+const std::vector<Simulation::PlotYield::Index>& Feature::GetNotNearFeatures() const { return not_near_features; }
 
 // Linux XP2 RVA 0x26d1570
-const research::Technology* Feature::GetRemoveTechReference() const { return remove_tech; }
+const Technology* Feature::GetRemoveTechReference() const { return remove_tech; }
 
 // Linux XP2 RVA 0x2d19cb0
-const std::vector<Index>& Feature::GetValidTerrains() const { return valid_terrains; }
+const std::vector<Simulation::PlotYield::Index>& Feature::GetValidTerrains() const { return valid_terrains; }
 
-Rules::Rules(const Map& map, const Definitions& defs)
+} // namespace GameCore::Definition
+
+namespace GameCore::Map::Improvement {
+
+Yields::Yields(const GameCore::Map::IInstance& map, const GameCore::AI::ValueManager& defs)
     : map(map), defs(defs), plots(map.GetPlotCount()) {}
 
 // Linux XP2 RVA 0x2a5cc90
-const CityState* Rules::FindCity(Index player, Hash id) const {
+const Simulation::PlotYield::CityState* Yields::FindCity(Simulation::PlotYield::Index player, Simulation::PlotYield::Hash id) const {
     if (id == 0xffffffffu) return nullptr;
     // The owner's occupied slots are represented by cities. The native
     // container indexes the slot without comparing generation bits.
@@ -429,38 +445,46 @@ const CityState* Rules::FindCity(Index player, Hash id) const {
     return nullptr;
 }
 
-const CityState* Rules::owning_city(const Plot& plot) const {
+const Simulation::PlotYield::CityState* Yields::owning_city(const Simulation::PlotYield::Plot& plot) const {
     return FindCity(plot.owner, plot.city_id);
 }
 
-const Player& Rules::player_at(Index player) const {
-    return required(players.slots.at(player).player);
+const Simulation::PlotYield::Player& Yields::player_at(Simulation::PlotYield::Index player) const {
+    return Simulation::PlotYield::required(players.slots.at(player).player);
 }
 
-bool Rules::has_tech(const Player& player, Index tech) const {
-    return required(player.techs).HasTech(required(techs), tech);
+bool Yields::has_tech(const Simulation::PlotYield::Player& player, Simulation::PlotYield::Index tech) const {
+    return Simulation::PlotYield::required(player.techs).HasTech(Simulation::PlotYield::required(techs), tech);
 }
 
-bool Rules::has_civic(const Player& player, Index civic) const {
-    return required(player.culture).HasCivic(required(culture), civic);
+bool Yields::has_civic(const Simulation::PlotYield::Player& player, Simulation::PlotYield::Index civic) const {
+    return Simulation::PlotYield::required(player.culture).HasCivic(Simulation::PlotYield::required(culture), civic);
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x21f1070
 Index YieldTypes::NameToYieldType(Hash name) const {
     switch (name) {
-        case plot_yield::food: return food;
-        case plot_yield::production: return production;
-        case plot_yield::gold: return gold;
-        case plot_yield::science: return science;
-        case plot_yield::culture: return culture;
-        case plot_yield::faith: return faith;
+        case PlotYield::food: return food;
+        case PlotYield::production: return production;
+        case PlotYield::gold: return gold;
+        case PlotYield::science: return science;
+        case PlotYield::culture: return culture;
+        case PlotYield::faith: return faith;
         default: return -1;
     }
 }
 
+}
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x21c4950
-Index Definitions::NormalizeYields(Index value_q8, Index yield,
-    std::optional<Index> strategic_bonus_q8) const {
+Simulation::PlotYield::Index ValueManager::NormalizeYields(Simulation::PlotYield::Index value_q8, Simulation::PlotYield::Index yield,
+    std::optional<Simulation::PlotYield::Index> strategic_bonus_q8) const {
     if (yield == -1) {
         return 0;
     }
@@ -469,13 +493,17 @@ Index Definitions::NormalizeYields(Index value_q8, Index yield,
     if (!(whole >= -0x1p31f && whole < 0x1p31f)) {
         throw std::invalid_argument("invalid default yield value");
     }
-    const auto fraction = static_cast<Index>((weight - whole) * 256.0f) & 255;
-    value_q8 = multiply_q8(value_q8, q8(static_cast<Index>(whole)) | fraction);
+    const auto fraction = static_cast<Simulation::PlotYield::Index>((weight - whole) * 256.0f) & 255;
+    value_q8 = Simulation::PlotYield::multiply_q8(value_q8, Simulation::PlotYield::q8(static_cast<Simulation::PlotYield::Index>(whole)) | fraction);
     if (strategic_bonus_q8) {
-        value_q8 = multiply_q8(value_q8, add(std::min(q8(9), *strategic_bonus_q8), q8(1)));
+        value_q8 = Simulation::PlotYield::multiply_q8(value_q8, Simulation::PlotYield::add(std::min(Simulation::PlotYield::q8(9), *strategic_bonus_q8), Simulation::PlotYield::q8(1)));
     }
     return value_q8;
 }
+
+} // namespace GameCore::AI
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2005000
 bool Players::IsValidRange(Index id) const {
@@ -500,23 +528,35 @@ Index Player::GetRevealedResourceType(Index plot) const {
     return in_range(*revealed, plot) ? static_cast<std::int16_t>((*revealed)[plot]) : 0;
 }
 
-Index Rules::ReadRevealedResource(Index player, Index plot) const {
+}
+
+namespace GameCore::Map::Improvement {
+
+Simulation::PlotYield::Index Yields::ReadRevealedResource(Simulation::PlotYield::Index player, Simulation::PlotYield::Index plot) const {
     if (visibility) return visibility->GetRevealedResourceType(player, plot);
     const auto* viewer = players.GetValidPlayer(player);
     return viewer ? viewer->GetRevealedResourceType(plot) : -1;
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2870f70
 bool Player::GetTerrainWorkImpassable(Index terrain) const {
     return (terrain_work_source ? *terrain_work_source : terrain_work).at(terrain) > 0;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2b6c6c0
-bool Rules::IsResourceVisible(const Player& player, Index resource) const {
+bool Yields::IsResourceVisible(const Simulation::PlotYield::Player& player, Simulation::PlotYield::Index resource) const {
     if (resource == -1) {
         return false;
     }
-    const auto index = find_type(defs.resources, resource);
+    const auto index = Simulation::PlotYield::find_type(defs.resources, resource);
     if (index == -1) {
         return false;
     }
@@ -538,29 +578,41 @@ bool Rules::IsResourceVisible(const Player& player, Index resource) const {
 }
 
 // Linux XP2 RVA 0x2b6c8b0
-Index Rules::GetPlayerVisibleResource(const Player& player, Index resource) const {
+Simulation::PlotYield::Index Yields::GetPlayerVisibleResource(const Simulation::PlotYield::Player& player, Simulation::PlotYield::Index resource) const {
     return IsResourceVisible(player, resource) ? resource : -1;
 }
 
 // Linux XP2 RVA 0x2bcba50
-Index Rules::GetVisibleResource(const Player& player, Index resource) const {
+Simulation::PlotYield::Index Yields::GetVisibleResource(const Simulation::PlotYield::Player& player, Simulation::PlotYield::Index resource) const {
     return GetPlayerVisibleResource(player, resource);
 }
 
 // Linux XP2 RVA 0x2bcba20
-Index Rules::GetVisibleResource(Index player, Index resource) const {
+Simulation::PlotYield::Index Yields::GetVisibleResource(Simulation::PlotYield::Index player, Simulation::PlotYield::Index resource) const {
     return player == -1 || player == 1000 ? resource : GetVisibleResource(player_at(player), resource);
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2bc8d80
 bool Plot::IsFinalKindOf(Hash type) {
     return type == 0;
 }
 
+}
+
+namespace GameCore::Cache::Map::Plot {
+
 // Linux XP2 RVA 0x27f7e80
-bool CachedPlot::IsFinalKindOf(Hash type) {
+bool Instance::IsFinalKindOf(Simulation::PlotYield::Hash type) {
     return type == 0x49ec56a8;
 }
+
+} // namespace GameCore::Cache::Map::Plot
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2bca7f0
 const PropertyMap& Plot::GetDynamicProperties() const {
@@ -580,13 +632,13 @@ const PropertyMap& Plot::GetDynamicProperties(Hash key) const {
 }
 
 // Linux XP2 RVA 0x2bca6d0
-ImprovementInstance Plot::GetImprovement() const {
-    return ImprovementInstance(this);
+GameCore::Map::Improvement::Instance Plot::GetImprovement() const {
+    return GameCore::Map::Improvement::Instance(this);
 }
 
 // Linux XP2 RVA 0x2bcaa30
-ImprovementInstance Plot::EditImprovement() {
-    ImprovementInstance result(this);
+GameCore::Map::Improvement::Instance Plot::EditImprovement() {
+    GameCore::Map::Improvement::Instance result(this);
     result.editable = this;
     return result;
 }
@@ -608,46 +660,54 @@ PropertyMap* Plot::EditDynamicProperties(Hash key) {
     return value.type == 10 || value.type == 22 ? value.entries.get() : nullptr;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2bcae70
-ImprovementInstance::ImprovementInstance(const Plot* owner) : plot(owner) {}
+Instance::Instance(const Simulation::PlotYield::Plot* owner) : plot(owner) {}
 
 // Linux XP2 RVA 0x2421440
-bool ImprovementInstance::IsValid() const {
+bool Instance::IsValid() const {
     return plot != nullptr;
 }
 
 // Linux XP2 RVA 0x2a3e750
-Index ImprovementInstance::GetType() const {
-    return required(plot).GetImprovementType();
+Simulation::PlotYield::Index Instance::GetType() const {
+    return Simulation::PlotYield::required(plot).GetImprovementType();
 }
 
 // Linux XP2 RVA 0x2a3e790
-bool ImprovementInstance::IsPillaged() const {
-    return required(plot).IsImprovementPillaged();
+bool Instance::IsPillaged() const {
+    return Simulation::PlotYield::required(plot).IsImprovementPillaged();
 }
 
 // Linux XP2 RVA 0x2a3e7d0
-const PropertyMap& ImprovementInstance::GetProperties() const {
-    return required(plot).GetDynamicProperties(improvement_properties);
+const Simulation::PlotYield::PropertyMap& Instance::GetProperties() const {
+    return Simulation::PlotYield::required(plot).GetDynamicProperties(Simulation::PlotYield::improvement_properties);
 }
 
 // Linux XP2 RVA 0x2a3e8c0
-PropertyMap* ImprovementInstance::EditProperties() {
+Simulation::PlotYield::PropertyMap* Instance::EditProperties() {
     if (!editable) throw std::invalid_argument("improvement is read-only");
-    return editable->EditDynamicProperties(improvement_properties);
+    return editable->EditDynamicProperties(Simulation::PlotYield::improvement_properties);
 }
 
 // Linux XP2 RVA 0x2a3e7f0
-Hash ImprovementInstance::GetDirections() const {
-    const auto* value = find_property(GetProperties(), directions);
+Simulation::PlotYield::Hash Instance::GetDirections() const {
+    const auto* value = Simulation::PlotYield::find_property(GetProperties(), Simulation::PlotYield::directions);
     return value ? value->AsUnsigned() : 0;
 }
 
 // Linux XP2 RVA 0x2a3e7a0
-bool ImprovementInstance::HasDirection(Index direction) const {
-    const auto* value = find_property(GetProperties(), directions);
+bool Instance::HasDirection(Simulation::PlotYield::Index direction) const {
+    const auto* value = Simulation::PlotYield::find_property(GetProperties(), Simulation::PlotYield::directions);
     return value && (value->AsUnsigned() & (1u << (direction & 31)));
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2bc81b0
 Index Plot::GetDistrictType() const {
@@ -665,33 +725,37 @@ bool Plot::IsDistrictPillaged() const {
 }
 
 // Linux XP2 RVA 0x2bc8170
-bool Plot::IsCity(const Definitions& defs) const {
+bool Plot::IsCity(const GameCore::AI::ValueManager& defs) const {
     const auto type = GetDistrictType();
     return type != -1 && defs.districts.at(type).hash == city_center;
 }
 
 // Linux XP2 RVA 0x2bc97d0
-bool Plot::IsWater(const Definitions& defs) const {
+bool Plot::IsWater(const GameCore::AI::ValueManager& defs) const {
     return terrain == 15 || terrain == 16
         || (in_range(defs.terrains, terrain) && defs.terrains[terrain].IsWater());
 }
 
 // Linux XP2 RVA 0x2bca640
-bool Plot::IsNaturalWonder(const Definitions& defs) const {
+bool Plot::IsNaturalWonder(const GameCore::AI::ValueManager& defs) const {
     return in_range(defs.features, feature) && defs.features[feature].IsNaturalWonder();
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2bc8100
-bool Rules::IsWonderComplete(const Plot& plot) const {
+bool Yields::IsWonderComplete(const Simulation::PlotYield::Plot& plot) const {
     if (plot.GetWonderType() == -1) {
         return false;
     }
     const auto* city = owning_city(plot);
-    return city && required(city->buildings).HasBuilding(plot.GetWonderType());
+    return city && Simulation::PlotYield::required(city->buildings).HasBuilding(plot.GetWonderType());
 }
 
 // Linux XP2 RVA 0x2bc96c0
-Index Rules::GetAppeal(const Map::Plot& plot) const {
+Simulation::PlotYield::Index Yields::GetAppeal(const GameCore::Map::IInstance::Plot& plot) const {
     const auto& data = plots.at(plot.index);
     if (data.IsOwned()) {
         return data.GetCachedAppeal();
@@ -702,8 +766,12 @@ Index Rules::GetAppeal(const Map::Plot& plot) const {
     return unowned_appeal(plot);
 }
 
+} // namespace GameCore::Map::Improvement
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x23f1cb0
-Index PlotYieldData::GetPlotYield(Index yield) const {
+Simulation::PlotYield::Index PlotYieldData::GetPlotYield(Simulation::PlotYield::Index yield) const {
     for (const auto& row : changes) {
         if (row.yield == yield) {
             return row.amount;
@@ -712,17 +780,29 @@ Index PlotYieldData::GetPlotYield(Index yield) const {
     return 0;
 }
 
+} // namespace GameEffects
+
+namespace Simulation::PlotYield {
+
 // Linux XP2 RVA 0x2dd39b0
 Index FeatureManager::GetPlotYield(Index plot, Index yield) const {
     const auto found = changes.find(plot);
     return lookup(found != changes.end() && plot >= 0 ? found->second : fallback, yield);
 }
 
-// Linux XP2 RVA 0x2de4080
-Index River::GetFloods(Index severity) const {
-    return static_cast<Index>(std::ranges::count_if(floods,
-        [severity](const Flood& flood) { return severity < 0 || flood.severity == severity; }));
 }
+
+namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de4080
+Simulation::PlotYield::Index Instance::GetFloods(Simulation::PlotYield::Index severity) const {
+    return static_cast<Simulation::PlotYield::Index>(std::ranges::count_if(floods,
+        [severity](const Simulation::PlotYield::Flood& flood) { return severity < 0 || flood.severity == severity; }));
+}
+
+} // namespace GameCore::Map::River
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2969e40
 Index Climate::GetActiveDroughtTypeAtPlot(Index plot) const {
@@ -734,17 +814,25 @@ Index Climate::GetActiveDroughtTypeAtPlot(Index plot) const {
     return -1;
 }
 
+}
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x26ad560
-bool Definitions::AreSameOrReplacement(Index first, Index second) const {
-    const auto replaced = [&](Index type, Index replacement) {
-        return in_range(districts, type) && replacement != -1
-            && contains(districts[type].replaced_by, replacement);
+bool ValueManager::AreSameOrReplacement(Simulation::PlotYield::Index first, Simulation::PlotYield::Index second) const {
+    const auto replaced = [&](Simulation::PlotYield::Index type, Simulation::PlotYield::Index replacement) {
+        return Simulation::PlotYield::in_range(districts, type) && replacement != -1
+            && Simulation::PlotYield::contains(districts[type].replaced_by, replacement);
     };
     return first == second || replaced(first, second) || replaced(second, first);
 }
 
+} // namespace GameCore::AI
+
+namespace Simulation::PlotYield {
+
 // Linux XP2 RVA 0x2885790
-bool CityState::HasDistrict(const Definitions& defs, Index type, bool complete,
+bool CityState::HasDistrict(const GameCore::AI::ValueManager& defs, Index type, bool complete,
     bool replacements) const {
     if (!in_range(defs.districts, type) && static_cast<Hash>(type) <= 0x7ff) {
         return false;
@@ -765,11 +853,15 @@ bool CityState::HasDistrict(const Definitions& defs, Index type, bool complete,
     return false;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x288b060
-bool Rules::HasDroughtPrevention(const CityState& city) const {
+bool Yields::HasDroughtPrevention(const Simulation::PlotYield::CityState& city) const {
     for (const auto& row : defs.district_xp2) {
         if (row.prevents) {
-            const auto type = find_type(defs.districts, row.type);
+            const auto type = Simulation::PlotYield::find_type(defs.districts, row.type);
             if (type != -1 && city.HasDistrict(defs, type, true, true)) {
                 return true;
             }
@@ -779,7 +871,7 @@ bool Rules::HasDroughtPrevention(const CityState& city) const {
         if (!row.prevents) {
             continue;
         }
-        const auto type = find_type(defs.improvements, row.type);
+        const auto type = Simulation::PlotYield::find_type(defs.improvements, row.type);
         if (type == -1) {
             continue;
         }
@@ -799,16 +891,20 @@ bool Rules::HasDroughtPrevention(const CityState& city) const {
 }
 
 // Linux XP2 RVA 0x28645d0
-Index Rules::GetBuildingsAtLocation(const CityBuildings& buildings,
-    Index plot, std::vector<Index>& result) const {
+Simulation::PlotYield::Index Yields::GetBuildingsAtLocation(const GameCore::City::Buildings& buildings,
+    Simulation::PlotYield::Index plot, std::vector<Simulation::PlotYield::Index>& result) const {
     result.clear();
-    for (Index i = 0; in_range(defs.buildings, i); ++i) {
+    for (Simulation::PlotYield::Index i = 0; Simulation::PlotYield::in_range(defs.buildings, i); ++i) {
         if (buildings.GetBuildingLocation(i) == plot) {
             result.push_back(i);
         }
     }
-    return static_cast<Index>(result.size());
+    return static_cast<Simulation::PlotYield::Index>(result.size());
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x2bf6b70
 Index CityState::GetYieldPerFlood(Index yield) const {
@@ -848,22 +944,30 @@ Index CityState::GetYieldPerTerrainClassCitiesImprovement(Index yield, Index imp
     return total;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2b80470
-Index Rules::GetNumDifferentTerrainTypesForCities(Index player) const {
+Simulation::PlotYield::Index Yields::GetNumDifferentTerrainTypesForCities(Simulation::PlotYield::Index player) const {
     std::vector<bool> present(defs.terrain_class_count);
     for (const auto& city : cities) {
         if (city.key.owner != player || !map.GetPlot(city.center)) {
             continue;
         }
-        const auto type = find_type(defs.terrains, plots.at(city.center).terrain);
+        const auto type = Simulation::PlotYield::find_type(defs.terrains, plots.at(city.center).terrain);
         if (type != -1) {
             for (auto index : defs.terrains[type].GetTerrainClasses()) {
                 present.at(index) = true;
             }
         }
     }
-    return static_cast<Index>(std::ranges::count(present, true));
+    return static_cast<Simulation::PlotYield::Index>(std::ranges::count(present, true));
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
 
 // Linux XP2 RVA 0x29cec50
 Index GreatPeople::CountPeopleReceivedByPlayer(Index person_class, Index player) const {
@@ -888,16 +992,20 @@ Index Player::GetYieldChangePerEarnedGreatPersonClassOnResource(
     return total;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2b130e0
-Index Rules::CalculateYieldChangePerEarnedGreatPersonClassOnResource(
-    Index player, Index yield, Index resource) const {
-    Index total = 0;
+Simulation::PlotYield::Index Yields::CalculateYieldChangePerEarnedGreatPersonClassOnResource(
+    Simulation::PlotYield::Index player, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index resource) const {
+    Simulation::PlotYield::Index total = 0;
     if (great_people) {
         for (auto type : defs.great_person_classes) {
             const auto amount = player_at(player).GetYieldChangePerEarnedGreatPersonClassOnResource(
                 yield, type, resource);
             if (amount > 0) {
-                total = add(total, multiply(amount, great_people->CountPeopleReceivedByPlayer(type, player)));
+                total = Simulation::PlotYield::add(total, Simulation::PlotYield::multiply(amount, great_people->CountPeopleReceivedByPlayer(type, player)));
             }
         }
     }
@@ -905,7 +1013,7 @@ Index Rules::CalculateYieldChangePerEarnedGreatPersonClassOnResource(
 }
 
 // Linux XP2 RVA 0x2a3ff50
-bool Rules::IsBonusValid(Index player, const Adjacency* row) const {
+bool Yields::IsBonusValid(Simulation::PlotYield::Index player, const Simulation::PlotYield::Adjacency* row) const {
     if (!row) {
         return false;
     }
@@ -919,40 +1027,48 @@ bool Rules::IsBonusValid(Index player, const Adjacency* row) const {
     }
     for (const auto& exclusion : defs.excluded) {
         if (exclusion.id == row->id
-            && (!owner.civilization_traits || contains(*owner.civilization_traits, exclusion.trait)
-                || !owner.leader_traits || contains(*owner.leader_traits, exclusion.trait))) {
+            && (!owner.civilization_traits || Simulation::PlotYield::contains(*owner.civilization_traits, exclusion.trait)
+                || !owner.leader_traits || Simulation::PlotYield::contains(*owner.leader_traits, exclusion.trait))) {
             return false;
         }
     }
     return true;
 }
 
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
+
 // Linux XP2 RVA 0x2a41070
-bool MapChange::MatchesOtherDistrictPlot(const Map::Plot& target) const {
+bool MapChange::MatchesOtherDistrictPlot(const GameCore::Map::IInstance::Plot& target) const {
     return plot == target.index;
 }
 
 // Linux XP2 RVA 0x2a41090
-bool MapChange::MatchesSpecificDistrictPlot(const Map::Plot& target) const {
+bool MapChange::MatchesSpecificDistrictPlot(const GameCore::Map::IInstance::Plot& target) const {
     return plot == target.index;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2a3f150
-Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
-    const Map::Plot* plot, std::span<const MapChange> changes, std::vector<Index>* tiles) const {
+Simulation::PlotYield::Index Yields::GetPlayerYieldFrom(Simulation::PlotYield::Index player, const Simulation::PlotYield::Adjacency* row, Simulation::PlotYield::Index yield,
+    const GameCore::Map::IInstance::Plot* plot, std::span<const Simulation::PlotYield::MapChange> changes, std::vector<Simulation::PlotYield::Index>* tiles) const {
     if (!row || !plot || !IsBonusValid(player, row)
         || (yield != -1 && row->change.yield != yield)) {
         return 0;
     }
-    const auto amount = q8(row->change.amount);
-    Index total = row->self ? amount : 0;
+    const auto amount = Simulation::PlotYield::q8(row->change.amount);
+    Simulation::PlotYield::Index total = row->self ? amount : 0;
     if (row->river && plots.at(plot->index).river) {
-        total = add(total, amount);
+        total = Simulation::PlotYield::add(total, amount);
         if (tiles) {
             tiles->push_back(plot->index);
         }
     }
-    for (Index dir = 0; dir < 6; ++dir) {
+    for (Simulation::PlotYield::Index dir = 0; dir < 6; ++dir) {
         const auto* neighbor = map.GetAdjacentPlot(plot->location, dir);
         if (!neighbor) {
             continue;
@@ -960,17 +1076,17 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
         const auto& other = plots.at(neighbor->index);
         bool include = false;
         const auto contribute = [&] {
-            total = add(total, amount);
+            total = Simulation::PlotYield::add(total, amount);
             include = true;
         };
         const auto resource = ReadRevealedResource(player, neighbor->index);
         if (row->sea_resource && other.IsWater(defs) && resource != -1
-            && defs.resources.at(resource).class_hash != artifact_class) {
+            && defs.resources.at(resource).class_hash != Simulation::PlotYield::artifact_class) {
             contribute();
         }
         if (resource != -1) {
             const auto& type = defs.resources.at(resource);
-            if (row->resource && type.class_hash != artifact_class) {
+            if (row->resource && type.class_hash != Simulation::PlotYield::artifact_class) {
                 contribute();
             }
             if (type.GetResourceClassType() == row->resource_class) {
@@ -982,7 +1098,7 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
         }
         const auto district = other.GetDistrictType();
         if (row->other_district && other.owner == player && district != -1) {
-            const auto found = std::ranges::find_if(changes, [&](const MapChange& change) {
+            const auto found = std::ranges::find_if(changes, [&](const Simulation::PlotYield::MapChange& change) {
                 return change.MatchesOtherDistrictPlot(*neighbor);
             });
             if (found != changes.end() && found->district == district) {
@@ -1011,7 +1127,7 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
         }
         if (row->district != -1) {
             if (!changes.empty()) {
-                const auto found = std::ranges::find_if(changes, [&](const MapChange& change) {
+                const auto found = std::ranges::find_if(changes, [&](const Simulation::PlotYield::MapChange& change) {
                     return change.MatchesSpecificDistrictPlot(*neighbor);
                 });
                 if (found != changes.end() && found->district == row->district) {
@@ -1027,11 +1143,11 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
         }
     }
     if (row->tiles_required > 1) {
-        const auto divisor = q8(row->tiles_required);
+        const auto divisor = Simulation::PlotYield::q8(row->tiles_required);
         if (divisor == 0) {
             throw std::domain_error("zero adjacency divisor in Q8");
         }
-        total = static_cast<Index>((std::int64_t{total} * 256) / divisor);
+        total = static_cast<Simulation::PlotYield::Index>((std::int64_t{total} * 256) / divisor);
     }
     if (yield == -1) {
         total = defs.NormalizeYields(total, yield);
@@ -1040,17 +1156,17 @@ Index Rules::GetPlayerYieldFrom(Index player, const Adjacency* row, Index yield,
 }
 
 // Linux XP2 RVA 0x2a3fd30
-Index Rules::GetPlayerBonusTechYieldFrom(Index player, Index improvement, Index yield) const {
+Simulation::PlotYield::Index Yields::GetPlayerBonusTechYieldFrom(Simulation::PlotYield::Index player, Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index yield) const {
     if (!players.IsValid(player)) {
         return 0;
     }
     const auto& owner = player_at(player);
-    const auto index = find_type(defs.improvements, improvement);
-    Index total = 0;
+    const auto index = Simulation::PlotYield::find_type(defs.improvements, improvement);
+    Simulation::PlotYield::Index total = 0;
     if (index != -1) {
         for (const auto& row : defs.improvements[index].bonuses) {
-            if (row && matches(row->change, yield) && row->tech != -1 && has_tech(owner, row->tech)) {
-                total = add(total, q8(row->change.amount));
+            if (row && Simulation::PlotYield::matches(row->change, yield) && row->tech != -1 && has_tech(owner, row->tech)) {
+                total = Simulation::PlotYield::add(total, Simulation::PlotYield::q8(row->change.amount));
             }
         }
     }
@@ -1058,17 +1174,17 @@ Index Rules::GetPlayerBonusTechYieldFrom(Index player, Index improvement, Index 
 }
 
 // Linux XP2 RVA 0x2a3fe40
-Index Rules::GetPlayerBonusCivicYieldFrom(Index player, Index improvement, Index yield) const {
+Simulation::PlotYield::Index Yields::GetPlayerBonusCivicYieldFrom(Simulation::PlotYield::Index player, Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index yield) const {
     if (!players.IsValid(player)) {
         return 0;
     }
     const auto& owner = player_at(player);
-    const auto index = find_type(defs.improvements, improvement);
-    Index total = 0;
+    const auto index = Simulation::PlotYield::find_type(defs.improvements, improvement);
+    Simulation::PlotYield::Index total = 0;
     if (index != -1) {
         for (const auto& row : defs.improvements[index].bonuses) {
-            if (row && matches(row->change, yield) && row->civic != -1 && has_civic(owner, row->civic)) {
-                total = add(total, q8(row->change.amount));
+            if (row && Simulation::PlotYield::matches(row->change, yield) && row->civic != -1 && has_civic(owner, row->civic)) {
+                total = Simulation::PlotYield::add(total, Simulation::PlotYield::q8(row->change.amount));
             }
         }
     }
@@ -1076,56 +1192,56 @@ Index Rules::GetPlayerBonusCivicYieldFrom(Index player, Index improvement, Index
 }
 
 // Linux XP2 RVA 0x2a3fc60
-Index Rules::GetPlayerBonusYieldFromModifiers(Index improvement, const Map::Plot& plot, Index yield) const {
+Simulation::PlotYield::Index Yields::GetPlayerBonusYieldFromModifiers(Simulation::PlotYield::Index improvement, const GameCore::Map::IInstance::Plot& plot, Simulation::PlotYield::Index yield) const {
     if (!effects) {
         return 0;
     }
     const auto handle = effects->add(plot, owning_city(plots.at(plot.index)), improvement);
-    const auto result = q8(effects->get(handle).GetPlotYield(yield));
+    const auto result = Simulation::PlotYield::q8(effects->get(handle).GetPlotYield(yield));
     effects->remove(handle);
     return result;
 }
 
 // Linux XP2 RVA 0x2a3ee50
-Index Rules::GetPlayerYieldFrom(Index player, Index improvement, Index yield,
-    const Map::Plot* plot, std::vector<Contribution>* contributions) const {
-    if (!in_range(defs.improvements, improvement)) {
+Simulation::PlotYield::Index Yields::GetPlayerYieldFrom(Simulation::PlotYield::Index player, Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index yield,
+    const GameCore::Map::IInstance::Plot* plot, std::vector<Simulation::PlotYield::Contribution>* contributions) const {
+    if (!Simulation::PlotYield::in_range(defs.improvements, improvement)) {
         return 0;
     }
     const auto& type = defs.improvements[improvement];
-    Index total = 0;
+    Simulation::PlotYield::Index total = 0;
     for (const auto& row : type.changes) {
         if (row.yield == -1) {
             throw std::invalid_argument("missing improvement yield reference");
         }
         if (yield == -1) {
-            total = add(total, defs.NormalizeYields(q8(row.amount), row.yield));
+            total = Simulation::PlotYield::add(total, defs.NormalizeYields(Simulation::PlotYield::q8(row.amount), row.yield));
         } else if (row.yield == yield) {
-            total = add(total, q8(row.amount));
+            total = Simulation::PlotYield::add(total, Simulation::PlotYield::q8(row.amount));
             break;
         }
     }
     for (const auto& ref : type.adjacency) {
-        std::vector<Index> tiles;
+        std::vector<Simulation::PlotYield::Index> tiles;
         const auto* row = ref.row == -1 ? nullptr : &defs.adjacency.at(ref.row);
         const auto amount = GetPlayerYieldFrom(player, row, yield, plot, {},
             contributions ? &tiles : nullptr);
-        total = add(total, q8(amount));
+        total = Simulation::PlotYield::add(total, Simulation::PlotYield::q8(amount));
         if (contributions && !tiles.empty()) {
             contributions->push_back({ref.id_hash, std::move(tiles)});
         }
     }
     if (contributions) {
-        total = add(total, GetPlayerBonusYieldFromModifiers(improvement, required(plot), yield));
+        total = Simulation::PlotYield::add(total, GetPlayerBonusYieldFromModifiers(improvement, Simulation::PlotYield::required(plot), yield));
     }
-    total = add(total, GetPlayerBonusTechYieldFrom(player, improvement, yield));
-    total = add(total, GetPlayerBonusCivicYieldFrom(player, improvement, yield));
+    total = Simulation::PlotYield::add(total, GetPlayerBonusTechYieldFrom(player, improvement, yield));
+    total = Simulation::PlotYield::add(total, GetPlayerBonusCivicYieldFrom(player, improvement, yield));
     return total >> 8;
 }
 
 // Linux XP2 RVA 0x2a3ed90
-Index Rules::GetYieldFrom(Index improvement, Index yield, const Map::Plot* plot,
-    std::vector<Contribution>* contributions) const {
+Simulation::PlotYield::Index Yields::GetYieldFrom(Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index yield, const GameCore::Map::IInstance::Plot* plot,
+    std::vector<Simulation::PlotYield::Contribution>* contributions) const {
     if (improvement == -1 || !plot) {
         return 0;
     }
@@ -1134,9 +1250,9 @@ Index Rules::GetYieldFrom(Index improvement, Index yield, const Map::Plot* plot,
 }
 
 // Linux XP2 RVA 0x2bf5ad0
-Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_only) const {
+Simulation::PlotYield::Index Yields::GetYield(Simulation::PlotYield::PlotInput input, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index player, bool natural_only) const {
     const auto& plot = input.is_final_kind_of(0) ? input.plot
-        : required(map.GetPlot(input.plot.GetLocation()));
+        : Simulation::PlotYield::required(map.GetPlot(input.plot.GetLocation()));
     const auto& data = plots.at(plot.index);
     if (data.owner != -1) {
         player = data.owner;
@@ -1147,22 +1263,22 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
     }
 
     const auto& names = defs.types;
-    Index total = 0;
+    Simulation::PlotYield::Index total = 0;
     if (!data.IsCity(defs) && data.GetDistrictType() != -1) {
         if (natural_only || !data.IsDistrictComplete()) {
             return 0;
         }
-        const auto citizens = [&](const CitizenChanges& rows) {
+        const auto citizens = [&](const Simulation::PlotYield::CitizenChanges& rows) {
             for (const auto& row : rows) {
                 if (row && names.NameToYieldType(row->yield) == yield) {
-                    total = add(total, row->amount);
+                    total = Simulation::PlotYield::add(total, row->amount);
                 }
             }
         };
         citizens(defs.districts.at(data.GetDistrictType()).citizens);
         if (const auto* city = owning_city(data)) {
-            std::vector<Index> buildings;
-            (void)GetBuildingsAtLocation(required(city->buildings), plot.index, buildings);
+            std::vector<Simulation::PlotYield::Index> buildings;
+            (void)GetBuildingsAtLocation(Simulation::PlotYield::required(city->buildings), plot.index, buildings);
             for (auto type : buildings) {
                 citizens(defs.buildings.at(type).citizens);
             }
@@ -1173,11 +1289,11 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
     if (data.terrain != -1) {
         const auto type = defs.terrains.at(data.terrain).GetTerrainTypeHash();
         for (const auto& entry : defs.terrain_changes) {
-            if (!matches(entry, type, names, yield)) {
+            if (!Simulation::PlotYield::matches(entry, type, names, yield)) {
                 continue;
             }
-            Index multiplier = 1;
-            for (Index dir = 0; dir < 6; ++dir) {
+            Simulation::PlotYield::Index multiplier = 1;
+            for (Simulation::PlotYield::Index dir = 0; dir < 6; ++dir) {
                 const auto* adjacent = map.GetAdjacentPlot(plot.location.x, plot.location.y, dir);
                 if (adjacent) {
                     const auto feature = plots.at(adjacent->index).feature;
@@ -1186,7 +1302,7 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
                     }
                 }
             }
-            total = multiply(amount(entry), multiplier);
+            total = Simulation::PlotYield::multiply(Simulation::PlotYield::amount(entry), multiplier);
             break;
         }
     }
@@ -1196,19 +1312,19 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
             total = 0;
         }
         for (const auto& entry : defs.feature_changes) {
-            if (matches(entry, feature.GetFeatureTypeHash(), names, yield)) {
-                total = add(total, amount(entry));
+            if (Simulation::PlotYield::matches(entry, feature.GetFeatureTypeHash(), names, yield)) {
+                total = Simulation::PlotYield::add(total, Simulation::PlotYield::amount(entry));
                 break;
             }
         }
     }
-    total = add(total, features.GetPlotYield(plot.index, yield));
+    total = Simulation::PlotYield::add(total, features.GetPlotYield(plot.index, yield));
     const auto visible = GetVisibleResource(player, data.resource);
     if (visible != -1) {
         for (const auto& entry : defs.resources.at(visible).GetYieldChangeCollection()) {
             if (!entry) continue;
-            if (const auto change = matching_amount(*entry, yield)) {
-                total = add(total, *change);
+            if (const auto change = Simulation::PlotYield::matching_amount(*entry, yield)) {
+                total = Simulation::PlotYield::add(total, *change);
                 break;
             }
         }
@@ -1217,21 +1333,21 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
         if (data.improvement != -1 && !data.pillaged) {
             const auto& type = defs.improvements.at(data.improvement);
             for (const auto& row : type.changes) {
-                if (matches(row, yield)) {
-                    total = add(total, GetYieldFrom(data.improvement, yield, &plot));
+                if (Simulation::PlotYield::matches(row, yield)) {
+                    total = Simulation::PlotYield::add(total, GetYieldFrom(data.improvement, yield, &plot));
                     break;
                 }
             }
             if (names.NameToYieldType(type.appeal_yield) == yield) {
-                const auto value = multiply(GetAppeal(plot), type.appeal_percent) / 100;
-                total = add(total, q8(value) >> 8);
+                const auto value = Simulation::PlotYield::multiply(GetAppeal(plot), type.appeal_percent) / 100;
+                total = Simulation::PlotYield::add(total, Simulation::PlotYield::q8(value) >> 8);
             }
             const auto instance = data.GetImprovement();
-            if (instance.IsValid() && in_range(defs.yields, yield)) {
-                const auto* changes = find_property(instance.GetProperties(), yield_changes);
+            if (instance.IsValid() && Simulation::PlotYield::in_range(defs.yields, yield)) {
+                const auto* changes = Simulation::PlotYield::find_property(instance.GetProperties(), Simulation::PlotYield::yield_changes);
                 if (const auto* values = changes ? changes->AsMap() : nullptr) {
-                    if (const auto* property = find_property(*values, defs.yields[yield].hash)) {
-                        total = add(total, property->AsInt());
+                    if (const auto* property = Simulation::PlotYield::find_property(*values, defs.yields[yield].hash)) {
+                        total = Simulation::PlotYield::add(total, property->AsInt());
                     }
                 }
             }
@@ -1244,10 +1360,10 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
             }
         }
         if (data.effects) {
-            total = add(total, data.effects->GetPlotYield(yield));
+            total = Simulation::PlotYield::add(total, data.effects->GetPlotYield(yield));
         }
     }
-    for (Index dir = 0; dir < 6; ++dir) {
+    for (Simulation::PlotYield::Index dir = 0; dir < 6; ++dir) {
         const auto* neighbor = map.GetAdjacentPlot(plot.location, dir);
         if (!neighbor) {
             continue;
@@ -1255,12 +1371,12 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
         const auto& other = plots.at(neighbor->index);
         if (other.feature != -1) {
             for (const auto& entry : defs.features.at(other.feature).GetAdjacentYields()) {
-                if (const auto change = matching_amount(entry, yield)) {
-                    total = add(total, *change);
+                if (const auto change = Simulation::PlotYield::matching_amount(entry, yield)) {
+                    total = Simulation::PlotYield::add(total, *change);
                 }
             }
         }
-        const auto district = find_type(defs.districts, other.GetDistrictType());
+        const auto district = Simulation::PlotYield::find_type(defs.districts, other.GetDistrictType());
         if (district == -1 || natural_only) {
             continue;
         }
@@ -1269,12 +1385,12 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
             continue;
         }
         for (const auto& row : defs.districts[district].adjacent) {
-            if (!matches(row.change, yield) || (data.improvement != -1 && row.unimproved)) {
+            if (!Simulation::PlotYield::matches(row.change, yield) || (data.improvement != -1 && row.unimproved)) {
                 continue;
             }
-            const auto building = find_type(defs.buildings, row.building);
+            const auto building = Simulation::PlotYield::find_type(defs.buildings, row.building);
             if (building != -1) {
-                const auto& buildings = required(city->buildings);
+                const auto& buildings = Simulation::PlotYield::required(city->buildings);
                 if (buildings.GetBuildingLocation(building) != neighbor->index
                     || buildings.IsPillaged(building)) {
                     continue;
@@ -1282,29 +1398,29 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
             }
             const auto appeal = GetAppeal(plot);
             if (appeal >= row.minimum && appeal <= row.maximum) {
-                total = add(total, row.change.amount);
+                total = Simulation::PlotYield::add(total, row.change.amount);
             }
         }
     }
     if (!natural_only) {
         if (players.IsValid(player) && data.resource != -1 && players.GetValidPlayer(player)) {
-            total = add(total,
+            total = Simulation::PlotYield::add(total,
                 CalculateYieldChangePerEarnedGreatPersonClassOnResource(player, yield, data.resource));
         }
         if (const auto* city = owning_city(data)) {
             if (city->GetYieldPerFlood(yield) > 0 && data.floodplain_river) {
                 const auto floods = data.floodplain_river->GetFloods(-1);
-                total = add(total, multiply(floods, city->GetYieldPerFlood(yield)));
+                total = Simulation::PlotYield::add(total, Simulation::PlotYield::multiply(floods, city->GetYieldPerFlood(yield)));
             }
             if (city->HasCityTerrainAdjacentImprovementModifier(data.terrain, yield)) {
-                for (Index dir = 0; dir < 6; ++dir) {
+                for (Simulation::PlotYield::Index dir = 0; dir < 6; ++dir) {
                     const auto* neighbor = map.GetAdjacentPlot(plot.location, dir);
                     if (!neighbor) {
                         continue;
                     }
                     const auto& other = plots.at(neighbor->index);
                     if (other.owner == data.owner && other.improvement != -1) {
-                        total = add(total, city->GetCityTerrainAdjacentImprovementModifier(
+                        total = Simulation::PlotYield::add(total, city->GetCityTerrainAdjacentImprovementModifier(
                             data.terrain, other.improvement, yield) >> 8);
                     }
                 }
@@ -1312,28 +1428,32 @@ Index Rules::GetYield(PlotInput input, Index yield, Index player, bool natural_o
             if (data.owner != -1 && city->GetYieldPerTerrainClassCitiesImprovement(
                 yield, data.improvement) > 0) {
                 const auto amount = city->GetYieldPerTerrainClassCitiesImprovement(yield, data.improvement);
-                total = add(total, multiply(amount, GetNumDifferentTerrainTypesForCities(data.owner)));
+                total = Simulation::PlotYield::add(total, Simulation::PlotYield::multiply(amount, GetNumDifferentTerrainTypesForCities(data.owner)));
             }
         }
     }
     if (yield == names.food && climate.GetActiveDroughtTypeAtPlot(plot.index) != -1) {
         const auto* city = data.owner == -1 ? nullptr : owning_city(data);
         if (!city || !HasDroughtPrevention(*city)) {
-            total = std::max(0, static_cast<Index>(static_cast<Hash>(total) - defs.drought_loss));
+            total = std::max(0, static_cast<Simulation::PlotYield::Index>(static_cast<Simulation::PlotYield::Hash>(total) - defs.drought_loss));
         }
     }
     return total;
 }
 
 // Linux XP2 RVA 0x2bc9650
-Index Rules::GetPlotYield(const Map::Plot& plot, Index yield, Index player, bool natural_only) const {
+Simulation::PlotYield::Index Yields::GetPlotYield(const GameCore::Map::IInstance::Plot& plot, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index player, bool natural_only) const {
     return GetYield(plot, yield, player, natural_only);
 }
 
 // Linux XP2 RVA 0x2bc9690
-Index Rules::GetPlotYield(const Map::Plot& plot, Index yield) const {
+Simulation::PlotYield::Index Yields::GetPlotYield(const GameCore::Map::IInstance::Plot& plot, Simulation::PlotYield::Index yield) const {
     return GetPlotYield(plot, yield, local_observer, false);
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
 
 Index WorkerQuery::operator()(Index plot, Index yield, Index player) const {
     if (static_cast<Hash>(plot) >= plots.size() || !plots[plot].present) {
@@ -1343,12 +1463,12 @@ Index WorkerQuery::operator()(Index plot, Index yield, Index player) const {
     return actual ? rules.GetPlotYield(*actual, yield, player, false) : 0;
 }
 
-} // namespace c6::plot_yield
+} // namespace Simulation::PlotYield
 
-namespace c6::plot_yield {
+namespace GameCore::AI {
 
 // XP2 pending 0x21c2ee0
-GameCore::FixedPoint Definitions::Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21c2ee0: push   rbp
     0x21c2ee1: push   r15
@@ -1437,7 +1557,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::BeliefTypes belief, GameCore::
 }
 
 // XP2 pending 0x21c3030
-GameCore::FixedPoint Definitions::ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> & mods, GameCore::AI::AiMapChanges & changes) {
+GameCore::FixedPoint ValueManager::ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> & mods, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x21c3030: push   rbp
     0x21c3031: push   r15
@@ -1535,7 +1655,7 @@ GameCore::FixedPoint Definitions::ModifierValue(GameCore::AI::GameModifierAnalys
 }
 
 // XP2 pending 0x21c31b0
-GameCore::FixedPoint Definitions::Value(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes) {
+GameCore::FixedPoint ValueManager::Value(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x21c31b0: push   rbp
     0x21c31b1: push   r15
@@ -2967,7 +3087,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::BuildingTypes building, GameCo
 }
 
 // XP2 pending 0x21c4a50
-GameCore::FixedPoint Definitions::NormalizePseudoYields(GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent) {
+GameCore::FixedPoint ValueManager::NormalizePseudoYields(GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent) {
     /* XP2 assembly
     0x21c4a50: push   rbp
     0x21c4a51: push   r15
@@ -3090,7 +3210,7 @@ GameCore::FixedPoint Definitions::NormalizePseudoYields(GameCore::FixedPoint ini
 }
 
 // XP2 pending 0x21c4bf0
-GameCore::FixedPoint Definitions::DiscountIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
+GameCore::FixedPoint ValueManager::DiscountIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
     /* XP2 assembly
     0x21c4bf0: push   rbp
     0x21c4bf1: push   r15
@@ -3311,7 +3431,7 @@ GameCore::FixedPoint Definitions::DiscountIncomeStream(GameCore::FixedPoint init
 }
 
 // XP2 pending 0x21c4f40
-GameCore::FixedPoint Definitions::AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+GameCore::FixedPoint ValueManager::AmenityValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
     /* XP2 assembly
     0x21c4f40: push   rbp
     0x21c4f41: push   r15
@@ -3610,7 +3730,7 @@ GameCore::FixedPoint Definitions::AmenityValue(const GameCore::Player::Instance 
 }
 
 // XP2 pending 0x21c53f0
-GameCore::FixedPoint Definitions::PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+GameCore::FixedPoint ValueManager::PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
     /* XP2 assembly
     0x21c53f0: push   rbp
     0x21c53f1: push   r15
@@ -3873,7 +3993,7 @@ GameCore::FixedPoint Definitions::PowerValue(const GameCore::Player::Instance & 
 }
 
 // XP2 pending 0x21c5840
-GameCore::FixedPoint Definitions::Value(GameCore::UnitTypes unit, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
+GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21c5840: push   rbp
     0x21c5841: push   r15
@@ -5033,7 +5153,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::UnitTypes unit, GameCore::Fixe
 }
 
 // XP2 pending 0x21c6b00
-GameCore::FixedPoint Definitions::HousingModifierValue(const GameCore::AI::CityBuild & cityAi, const GameCore::City::Growth & cityGrowth, GameCore::FixedPoint discountRate, int currentPopulation, int housingIncrease, int startTurn, int endTurn) {
+GameCore::FixedPoint ValueManager::HousingModifierValue(const GameCore::AI::CityBuild & cityAi, const GameCore::City::Growth & cityGrowth, GameCore::FixedPoint discountRate, int currentPopulation, int housingIncrease, int startTurn, int endTurn) {
     /* XP2 assembly
     0x21c6b00: push   rbp
     0x21c6b01: push   r15
@@ -5364,7 +5484,7 @@ GameCore::FixedPoint Definitions::HousingModifierValue(const GameCore::AI::CityB
 }
 
 // XP2 pending 0x21c7040
-GameCore::FixedPoint Definitions::CultureBombValue(GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+GameCore::FixedPoint ValueManager::CultureBombValue(GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21c7040: push   rbp
     0x21c7041: push   r15
@@ -5465,7 +5585,7 @@ GameCore::FixedPoint Definitions::CultureBombValue(GameCore::FixedPoint discount
 }
 
 // XP2 pending 0x21c71b0
-GameCore::FixedPoint Definitions::AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
+GameCore::FixedPoint ValueManager::AdjacenciesWithChanges(const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21c71b0: push   rbp
     0x21c71b1: push   r15
@@ -5532,7 +5652,7 @@ GameCore::FixedPoint Definitions::AdjacenciesWithChanges(const GameCore::PlotCoo
 }
 
 // XP2 pending 0x21c7290
-GameCore::FixedPoint Definitions::NetValue(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot) {
+GameCore::FixedPoint ValueManager::NetValue(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot) {
     /* XP2 assembly
     0x21c7290: push   rbp
     0x21c7291: push   r15
@@ -5879,7 +5999,7 @@ GameCore::FixedPoint Definitions::NetValue(GameCore::BuildingTypes building, Gam
 }
 
 // XP2 pending 0x21c77d0
-GameCore::FixedPoint Definitions::HarvestFeatureValue(GameCore::FeatureTypes feature, GameCore::FixedPoint discountRate, const GameCore::Map::Plot::Instance * plot, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
+GameCore::FixedPoint ValueManager::HarvestFeatureValue(GameCore::FeatureTypes feature, GameCore::FixedPoint discountRate, const GameCore::Map::Plot::Instance * plot, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
     /* XP2 assembly
     0x21c77d0: push   rbp
     0x21c77d1: push   r15
@@ -6178,7 +6298,7 @@ GameCore::FixedPoint Definitions::HarvestFeatureValue(GameCore::FeatureTypes fea
 }
 
 // XP2 pending 0x21c7c50
-GameCore::FixedPoint Definitions::HarvestResourceValue(GameCore::ResourceTypes resource, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
+GameCore::FixedPoint ValueManager::HarvestResourceValue(GameCore::ResourceTypes resource, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
     /* XP2 assembly
     0x21c7c50: push   rbp
     0x21c7c51: push   r15
@@ -6403,7 +6523,7 @@ GameCore::FixedPoint Definitions::HarvestResourceValue(GameCore::ResourceTypes r
 }
 
 // XP2 pending 0x21c7f90
-GameCore::FixedPoint Definitions::Value(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
+GameCore::FixedPoint ValueManager::Value(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x21c7f90: push   rbp
     0x21c7f91: push   r15
@@ -7089,7 +7209,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::ImprovementTypes improvement, 
 }
 
 // XP2 pending 0x21c8a90
-GameCore::FixedPoint Definitions::GainResourceValue(const GameCore::Player::Instance & player, GameCore::ResourceTypes resource, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+GameCore::FixedPoint ValueManager::GainResourceValue(const GameCore::Player::Instance & player, GameCore::ResourceTypes resource, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
     /* XP2 assembly
     0x21c8a90: push   rbp
     0x21c8a91: push   r15
@@ -7780,7 +7900,7 @@ GameCore::FixedPoint Definitions::GainResourceValue(const GameCore::Player::Inst
 }
 
 // XP2 pending 0x21c9530
-GameCore::FixedPoint Definitions::Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const std::vector<GameCore::PolicyTypes> & policies, const std::vector<GameCore::GovernmentTypes> & govts, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & policyMods, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & govtMods, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const std::vector<GameCore::PolicyTypes> & policies, const std::vector<GameCore::GovernmentTypes> & govts, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & policyMods, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & govtMods, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21c9530: push   rbp
     0x21c9531: push   r15
@@ -8494,7 +8614,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::CivicTypes civic, GameCore::Fi
 }
 
 // XP2 pending 0x21ca0b0
-GameCore::FixedPoint Definitions::DiscountTimedIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime) {
+GameCore::FixedPoint ValueManager::DiscountTimedIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime) {
     /* XP2 assembly
     0x21ca0b0: push   rbp
     0x21ca0b1: push   r15
@@ -8568,7 +8688,7 @@ GameCore::FixedPoint Definitions::DiscountTimedIncomeStream(GameCore::FixedPoint
 }
 
 // XP2 pending 0x21ca190
-GameCore::FixedPoint Definitions::Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21ca190: push   r15
     0x21ca192: push   r14
@@ -8621,7 +8741,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::CommemorationTypes commemorati
 }
 
 // XP2 pending 0x21ca260
-GameCore::FixedPoint Definitions::Value(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
+GameCore::FixedPoint ValueManager::Value(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes) {
     /* XP2 assembly
     0x21ca260: push   rbp
     0x21ca261: push   r15
@@ -10333,7 +10453,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::DistrictTypes district, GameCo
 }
 
 // XP2 pending 0x21cbfd0
-GameCore::FixedPoint Definitions::Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21cbfd0: push   rbp
     0x21cbfd1: push   r15
@@ -11094,7 +11214,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::ProjectTypes project, GameCore
 }
 
 // XP2 pending 0x21ccc80
-GameCore::FixedPoint Definitions::NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+GameCore::FixedPoint ValueManager::NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21ccc80: push   rbp
     0x21ccc81: push   r15
@@ -11482,7 +11602,7 @@ GameCore::FixedPoint Definitions::NetValue(GameCore::DistrictTypes district, Gam
 }
 
 // XP2 pending 0x21cd260
-GameCore::FixedPoint Definitions::DiscountFixedAmount(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
+GameCore::FixedPoint ValueManager::DiscountFixedAmount(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
     /* XP2 assembly
     0x21cd260: push   rbp
     0x21cd261: push   r15
@@ -11644,7 +11764,7 @@ GameCore::FixedPoint Definitions::DiscountFixedAmount(GameCore::FixedPoint initi
 }
 
 // XP2 pending 0x21cd4b0
-GameCore::FixedPoint Definitions::Value(GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & owner, GameCore::PlayerTypes target, bool & ignoreFavored) {
+GameCore::FixedPoint ValueManager::Value(GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & owner, GameCore::PlayerTypes target, bool & ignoreFavored) {
     /* XP2 assembly
     0x21cd4b0: push   rbp
     0x21cd4b1: push   r15
@@ -12784,7 +12904,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::EmergencyTypes emergencyType, 
 }
 
 // XP2 pending 0x21ce800
-GameCore::FixedPoint Definitions::CityCaptureValue(const GameCore::Player::CityID & city, GameCore::FixedPoint discountRate, const GameCore::Player::Instance & player, bool ignoreDefenses, bool checkStartingPoint) {
+GameCore::FixedPoint ValueManager::CityCaptureValue(const GameCore::Player::CityID & city, GameCore::FixedPoint discountRate, const GameCore::Player::Instance & player, bool ignoreDefenses, bool checkStartingPoint) {
     /* XP2 assembly
     0x21ce800: push   rbp
     0x21ce801: push   r15
@@ -13362,7 +13482,7 @@ GameCore::FixedPoint Definitions::CityCaptureValue(const GameCore::Player::CityI
 }
 
 // XP2 pending 0x21cf190
-GameCore::FixedPoint Definitions::Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts) {
+GameCore::FixedPoint ValueManager::Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts) {
     /* XP2 assembly
     0x21cf190: push   rbp
     0x21cf191: push   r15
@@ -13431,7 +13551,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::WarTypes war, GameCore::FixedP
 }
 
 // XP2 pending 0x21cf260
-c6::FixedPointT<8> Definitions::CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player) {
+FixedPointT<8> ValueManager::CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x21cf260: push   rbp
     0x21cf261: push   r15
@@ -13732,7 +13852,7 @@ c6::FixedPointT<8> Definitions::CityValue(const GameCore::AI::CityKnowledge & ci
 }
 
 // XP2 pending 0x21cf6a0
-GameCore::FixedPoint Definitions::Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21cf6a0: push   rbp
     0x21cf6a1: push   r15
@@ -13981,7 +14101,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::GovernmentTypes government, Ga
 }
 
 // XP2 pending 0x21cfab0
-GameCore::FixedPoint Definitions::Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21cfab0: push   rbp
     0x21cfab1: push   r15
@@ -14313,7 +14433,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::GovernorTypes governor, GameCo
 }
 
 // XP2 pending 0x21d0010
-GameCore::FixedPoint Definitions::Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21d0010: push   rbp
     0x21d0011: push   r15
@@ -14471,7 +14591,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::GovernorPromotionTypes govProm
 }
 
 // XP2 pending 0x21d0270
-GameCore::FixedPoint Definitions::NetValue(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+GameCore::FixedPoint ValueManager::NetValue(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
     /* XP2 assembly
     0x21d0270: push   rbp
     0x21d0271: push   r15
@@ -14938,7 +15058,7 @@ GameCore::FixedPoint Definitions::NetValue(GameCore::ImprovementTypes improvemen
 }
 
 // XP2 pending 0x21d0a00
-GameCore::UnitTypes Definitions::GetCheapestBuilderForImprovement(GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player) {
+GameCore::UnitTypes ValueManager::GetCheapestBuilderForImprovement(GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player) {
     /* XP2 assembly
     0x21d0a00: push   rbp
     0x21d0a01: push   r15
@@ -15026,7 +15146,7 @@ GameCore::UnitTypes Definitions::GetCheapestBuilderForImprovement(GameCore::Impr
 }
 
 // XP2 pending 0x21d0b10
-GameCore::FixedPoint Definitions::Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21d0b10: push   rbp
     0x21d0b11: push   r15
@@ -15158,7 +15278,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::PolicyTypes policy, GameCore::
 }
 
 // XP2 pending 0x21d0d00
-GameCore::FixedPoint Definitions::Value(GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
+GameCore::FixedPoint ValueManager::Value(GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount, int startTurn, int endTurn, const GameCore::Player::Instance & player) {
     /* XP2 assembly
     0x21d0d00: push   rbp
     0x21d0d01: push   r15
@@ -15275,7 +15395,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::ResolutionTypes resolution, in
 }
 
 // XP2 pending 0x21d0ec0
-GameCore::FixedPoint Definitions::Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21d0ec0: push   rbp
     0x21d0ec1: push   r15
@@ -16388,7 +16508,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::TechTypes tech, GameCore::Fixe
 }
 
 // XP2 pending 0x21d2130
-GameCore::FixedPoint Definitions::Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21d2130: push   rbp
     0x21d2131: push   r15
@@ -16595,7 +16715,7 @@ GameCore::FixedPoint Definitions::Value(GameCore::UnitPromotionTypes promotion, 
 }
 
 // XP2 pending 0x21d2470
-GameCore::FixedPoint Definitions::TradeRouteValue(const GameCore::Player::Instance * player, GameCore::FixedPoint discount, int startTurn, int endTurn, const int extraRoutes) {
+GameCore::FixedPoint ValueManager::TradeRouteValue(const GameCore::Player::Instance * player, GameCore::FixedPoint discount, int startTurn, int endTurn, const int extraRoutes) {
     /* XP2 assembly
     0x21d2470: push   rbp
     0x21d2471: push   r15
@@ -16726,7 +16846,7 @@ GameCore::FixedPoint Definitions::TradeRouteValue(const GameCore::Player::Instan
 }
 
 // XP2 pending 0x21d2640
-GameCore::FixedPoint Definitions::AllianceValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+GameCore::FixedPoint ValueManager::AllianceValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
     /* XP2 assembly
     0x21d2640: push   rbp
     0x21d2641: push   r15
@@ -16885,7 +17005,7 @@ GameCore::FixedPoint Definitions::AllianceValue(GameCore::FixedPoint discountRat
 }
 
 // XP2 pending 0x21d2860
-GameCore::FixedPoint Definitions::AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21d2860: push   rbp
     0x21d2861: push   r15
@@ -16950,7 +17070,7 @@ GameCore::FixedPoint Definitions::AllianceBenefits(GameCore::AllianceTypes allia
 }
 
 // XP2 pending 0x21d2950
-GameCore::FixedPoint Definitions::WarValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+GameCore::FixedPoint ValueManager::WarValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
     /* XP2 assembly
     0x21d2950: push   rbp
     0x21d2951: push   r15
@@ -17543,7 +17663,7 @@ GameCore::FixedPoint Definitions::WarValue(GameCore::FixedPoint discountRate, in
 }
 
 // XP2 pending 0x21d3220
-GameCore::FixedPoint Definitions::WarCost(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+GameCore::FixedPoint ValueManager::WarCost(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
     /* XP2 assembly
     0x21d3220: push   rbp
     0x21d3221: push   r15
@@ -17692,7 +17812,7 @@ GameCore::FixedPoint Definitions::WarCost(GameCore::FixedPoint discountRate, int
 }
 
 // XP2 pending 0x21d3430
-GameCore::FixedPoint Definitions::WarmongerCost(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+GameCore::FixedPoint ValueManager::WarmongerCost(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
     /* XP2 assembly
     0x21d3430: push   rbp
     0x21d3431: push   r15
@@ -17772,7 +17892,7 @@ GameCore::FixedPoint Definitions::WarmongerCost(GameCore::WarTypes war, GameCore
 }
 
 // XP2 pending 0x21d35e0
-GameCore::FixedPoint Definitions::InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
+GameCore::FixedPoint ValueManager::InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods) {
     /* XP2 assembly
     0x21d35e0: push   rbp
     0x21d35e1: push   r15
@@ -17858,7 +17978,7 @@ GameCore::FixedPoint Definitions::InfluenceValue(int numTokens, GameCore::FixedP
 }
 
 // XP2 pending 0x21d3720
-GameCore::UnitTypes Definitions::GetBuilderType() {
+GameCore::UnitTypes ValueManager::GetBuilderType() {
     /* XP2 assembly
     0x21d3720: mov    edi,0x11d57532
     0x21d3725: jmp    1ee7a10 <GameCore::Types::GetIndex(GameCore::UnitTypes)@plt>
@@ -17867,7 +17987,7 @@ GameCore::UnitTypes Definitions::GetBuilderType() {
 }
 
 // XP2 pending 0x21d3750
-GameCore::FixedPoint Definitions::GetBestTradeRouteValue(const GameCore::Player::Instance * player) {
+GameCore::FixedPoint ValueManager::GetBestTradeRouteValue(const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x21d3750: push   rbx
     0x21d3751: mov    rbx,rdi
@@ -17890,7 +18010,7 @@ GameCore::FixedPoint Definitions::GetBestTradeRouteValue(const GameCore::Player:
 }
 
 // XP2 pending 0x21d3790
-GameCore::FixedPoint Definitions::LevyValue(const GameCore::Player::Instance & player, GameCore::PlayerTypes minorCiv, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
+GameCore::FixedPoint ValueManager::LevyValue(const GameCore::Player::Instance & player, GameCore::PlayerTypes minorCiv, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
     /* XP2 assembly
     0x21d3790: push   rbp
     0x21d3791: push   r15
@@ -17994,31 +18114,35 @@ GameCore::FixedPoint Definitions::LevyValue(const GameCore::Player::Instance & p
     ::xp2::unimplemented(0x21d3790);
 }
 
-} // namespace c6::plot_yield
+} // namespace GameCore::AI
 
-namespace c6::plot_yield {
+namespace GameCore::Cache::Map::Plot {
 
 // Linux XP2 RVA 0x27993a0
-bool CachedPlot::IsValidFoundLocation() const {
+bool Instance::IsValidFoundLocation() const {
     return cache_variants.m_bValidFoundLocation;
 }
 
 // Linux XP2 RVA 0x27f7df0
-CachedPlot::CachedPlot() = default;
+Instance::Instance() = default;
 
 // Linux XP2 RVA 0x27f7e20
 // Linux XP2 RVA 0x27f7e50
-CachedPlot::~CachedPlot() = default;
+Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x27f7e70
-bool CachedPlot::IsKindOf(unsigned int uiType) const {
-    return uiType == 0x49ec56a8 || Plot::IsKindOf(uiType);
+bool Instance::IsKindOf(unsigned int uiType) const {
+    return uiType == 0x49ec56a8 || Simulation::PlotYield::Plot::IsKindOf(uiType);
 }
+
+} // namespace GameCore::Cache::Map::Plot
+
+namespace Simulation::PlotYield {
 
 namespace {
 namespace Reflection = GameCore::Map::Plot::Reflection;
 
-void apply_plot(CachedPlot& dst, const Reflection::Constants1& c, const Reflection::Variants1& v) {
+void apply_plot(GameCore::Cache::Map::Plot::Instance& dst, const Reflection::Constants1& c, const Reflection::Variants1& v) {
     dst.plot.location = {c.m_iX, c.m_iY};
     dst.terrain = c.m_eTerrainType;
     dst.continent = c.m_eContinentType;
@@ -18051,20 +18175,20 @@ void apply_plot(CachedPlot& dst, const Reflection::Constants1& c, const Reflecti
     dst.feature_volatile = v.m_bIsFeatureVolatile;
 }
 
-void snapshot_plot(CachedPlot& dst, const plot_views::Instance& source) {
+void snapshot_plot(GameCore::Cache::Map::Plot::Instance& dst, const GameCore::Map::Plot::Instance& source) {
     dst.area = source.GetArea();
     dst.landmass = source.GetLandmass();
     dst.region = source.GetRegion();
     dst.plot.index = source.plot.index;
     Reflection::Constants1 constants{};
     Reflection::Variants1 variants{};
-    CachedPlot::Fill(&source, &constants);
-    CachedPlot::Fill(&source, &variants, false);
+    GameCore::Cache::Map::Plot::Instance::Fill(&source, &constants);
+    GameCore::Cache::Map::Plot::Instance::Fill(&source, &variants, false);
     apply_plot(dst, constants, variants);
-    CachedPlot::Fill(&source, &dst.cache_variants);
+    GameCore::Cache::Map::Plot::Instance::Fill(&source, &dst.cache_variants);
 }
 
-void update_attributes(CachedPlot& dst, const Reflection::CityAttributes1& data) {
+void update_attributes(GameCore::Cache::Map::Plot::Instance& dst, const Reflection::CityAttributes1& data) {
     if (data.IsValid()) {
         dst.EditCityAttributes().Update(data, dst);
     } else {
@@ -18078,18 +18202,22 @@ void update_attributes(CachedPlot& dst, const Reflection::CityAttributes1& data)
 }
 } // namespace
 
+}
+
+namespace GameCore::Cache::Map::Plot {
+
 // Linux XP2 RVA 0x27f7e90
-void CachedPlot::Initialize(const GameCore::Map::Plot::Instance * pkPlot, bool bInitailizeChildObjects) {
-    snapshot_plot(*this, *pkPlot);
+void Instance::Initialize(const GameCore::Map::Plot::Instance * pkPlot, bool bInitailizeChildObjects) {
+    Simulation::PlotYield::snapshot_plot(*this, *pkPlot);
     InitializeCityAttributes();
-    Reflection::CityAttributes1 data;
+    Simulation::PlotYield::Reflection::CityAttributes1 data;
     Fill(pkPlot, &data, false);
-    update_attributes(*this, data);
+    Simulation::PlotYield::update_attributes(*this, data);
     cached_properties.reset();
 }
 
 // Linux XP2 RVA 0x27f7f40
-void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Constants1 * pkData) {
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Constants1 * pkData) {
     const auto& e = pkPlot->edges();
     const auto& t = pkPlot->tile();
     *pkData = {std::int16_t(pkPlot->plot.GetX()), std::int16_t(pkPlot->plot.GetY()),
@@ -18100,8 +18228,8 @@ void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Ma
 }
 
 // Linux XP2 RVA 0x27f8040
-void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) {
-    const plot_views::Instance snapshot(*pkPlot);
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) {
+    const GameCore::Map::Plot::Instance snapshot(*pkPlot);
     const auto& fields = *snapshot.CopiedFields();
     const auto& t = fields.tile;
     const auto& yields = pkPlot->terrain.world.build.yields;
@@ -18114,11 +18242,11 @@ void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Ma
 }
 
 // Linux XP2 RVA 0x27f80f0
-void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) {
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) {
     const auto& build = pkPlot->terrain.world.build;
     const auto& t = pkPlot->tile();
     const auto& defs = build.yields.defs;
-    movement::Plot movement{};
+    Simulation::Movement::Plot movement{};
     int defense = 0;
     if (t.terrain != -1) {
         const auto& terrain = defs.terrains.at(t.terrain);
@@ -18151,24 +18279,24 @@ void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Ma
 }
 
 // Linux XP2 RVA 0x27f81c0
-void CachedPlot::Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdateChildObjects) {
-    snapshot_plot(*this, *pkPlot);
-    Reflection::CityAttributes1 data;
+void Instance::Update(const GameCore::Map::Plot::Instance * pkPlot, bool bUpdateChildObjects) {
+    Simulation::PlotYield::snapshot_plot(*this, *pkPlot);
+    Simulation::PlotYield::Reflection::CityAttributes1 data;
     Fill(pkPlot, &data, false);
-    update_attributes(*this, data);
+    Simulation::PlotYield::update_attributes(*this, data);
 }
 
 // Linux XP2 RVA 0x27f8250
-void CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects) {
+void Instance::Update(const GameCore::Cache::Map::EventStream::PlotEntry & kEventData, bool bUpdateChildObjects) {
     parent->Update(kEventData, *this);
-    apply_plot(*this, kEventData.m_kConstants, kEventData.m_kVariants);
+    Simulation::PlotYield::apply_plot(*this, kEventData.m_kConstants, kEventData.m_kVariants);
     plot.index = parent->GetPlotIndex(plot.location);
     cache_variants = kEventData.m_kCacheVariants;
-    update_attributes(*this, kEventData.m_kCityAttributes);
+    Simulation::PlotYield::update_attributes(*this, kEventData.m_kCityAttributes);
 }
 
 // XP2 pending 0x27f82e0
-void CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEntry & kEventData, bool bUpdateChildObjects) {
+void Instance::Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEntry & kEventData, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27f82e0: mov    rax,rsi
     0x27f82e3: mov    esi,DWORD PTR [rax+0x8]
@@ -18185,7 +18313,7 @@ void CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotPropertiesE
 }
 
 // XP2 pending 0x27f8300
-void CachedPlot::SetCachedProperties(unsigned int hKey, const ::xp2::Type<"Data::VariantContainer"> & kContainer) {
+void Instance::SetCachedProperties(unsigned int hKey, const ::xp2::Type<"Data::VariantContainer"> & kContainer) {
     /* XP2 assembly
     0x27f8300: push   rbp
     0x27f8301: push   r15
@@ -18286,12 +18414,12 @@ void CachedPlot::SetCachedProperties(unsigned int hKey, const ::xp2::Type<"Data:
 }
 
 // Linux XP2 RVA 0x27f8440
-void CachedPlot::ClearCachedProperties(unsigned int hKey) {
+void Instance::ClearCachedProperties(unsigned int hKey) {
     if (cached_properties) cached_properties->RemoveVariant(hKey);
 }
 
 // XP2 pending 0x27f8460
-void CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotAppealEntryValue & kEventData, bool bUpdateChildObjects) {
+void Instance::Update(const GameCore::Cache::Map::EventStream::PlotAppealEntryValue & kEventData, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27f8460: movzx  eax,WORD PTR [rsi]
     0x27f8463: mov    WORD PTR [rdi+0x4a],ax
@@ -18301,7 +18429,7 @@ void CachedPlot::Update(const GameCore::Cache::Map::EventStream::PlotAppealEntry
 }
 
 // XP2 pending 0x27f8470
-void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) {
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) {
     /* XP2 assembly
     0x27f8470: push   r14
     0x27f8472: push   rbx
@@ -18452,7 +18580,7 @@ void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Ma
 }
 
 // Linux XP2 RVA 0x27f8670
-void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) {
+void Instance::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) {
     const auto& city = pkPlot->terrain.world.build.game.GetCityAttributes(pkPlot->plot);
     *pkData = {city.working ? city.working->id : UINT32_MAX,
                city.purchased ? city.purchased->id : UINT32_MAX, city.district_id,
@@ -18460,7 +18588,7 @@ void CachedPlot::Fill(const GameCore::Map::Plot::Instance * pkPlot, GameCore::Ma
 }
 
 // XP2 pending 0x27f8690
-void CachedPlot::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const {
+void Instance::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) const {
     /* XP2 assembly
     0x27f8690: push   r14
     0x27f8692: push   rbx
@@ -18611,7 +18739,7 @@ void CachedPlot::Fill(GameCore::Map::Plot::Reflection::TerrainVis1 * pkData) con
 }
 
 // XP2 pending 0x27f8890
-void CachedPlot::Fill(GameCore::Map::Plot::Reflection::Constants1 * pkData) const {
+void Instance::Fill(GameCore::Map::Plot::Reflection::Constants1 * pkData) const {
     /* XP2 assembly
     0x27f8890: movzx  eax,WORD PTR [rdi+0x28]
     0x27f8894: mov    WORD PTR [rsi],ax
@@ -18688,7 +18816,7 @@ void CachedPlot::Fill(GameCore::Map::Plot::Reflection::Constants1 * pkData) cons
 }
 
 // XP2 pending 0x27f8990
-void CachedPlot::Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
+void Instance::Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
     /* XP2 assembly
     0x27f8990: push   rbx
     0x27f8991: mov    rbx,rsi
@@ -18753,7 +18881,7 @@ void CachedPlot::Fill(GameCore::Map::Plot::Reflection::Variants1 * pkData, bool 
 }
 
 // XP2 pending 0x27f8a40
-void CachedPlot::Fill(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const {
+void Instance::Fill(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const {
     /* XP2 assembly
     0x27f8a40: push   rbx
     0x27f8a41: mov    rbx,rsi
@@ -18770,7 +18898,7 @@ void CachedPlot::Fill(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData,
 }
 
 // XP2 pending 0x27f8a60
-void CachedPlot::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) const {
+void Instance::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) const {
     /* XP2 assembly
     0x27f8a60: push   rbp
     0x27f8a61: push   r15
@@ -18845,30 +18973,30 @@ void CachedPlot::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) 
 }
 
 // Linux XP2 RVA 0x27f8b30
-const GameCore::Cache::Map::Plot::CityAttributes & CachedPlot::GetCityAttributes() const {
+const GameCore::Cache::Map::Plot::CityAttributes & Instance::GetCityAttributes() const {
     return GameCore::Cache::Map::CityPlots::GetAttributes(city_attribute_index);
 }
 
 // Linux XP2 RVA 0x27f8b40
-GameCore::Cache::Map::Plot::CityAttributes & CachedPlot::EditCityAttributes() {
+GameCore::Cache::Map::Plot::CityAttributes & Instance::EditCityAttributes() {
     using GameCore::Cache::Map::CityPlots;
     if (!city_attribute_index) city_attribute_index = static_cast<std::uint16_t>(CityPlots::AllocateAttributes());
     return CityPlots::EditAttributes(city_attribute_index);
 }
 
 // Linux XP2 RVA 0x27f8b60
-void CachedPlot::ClearCityAttributes() {
+void Instance::ClearCityAttributes() {
     GameCore::Cache::Map::CityPlots::DeallocateAttributes(city_attribute_index);
     city_attribute_index = 0;
 }
 
 // Linux XP2 RVA 0x27f8b80
-void CachedPlot::InitializeCityAttributes() {
+void Instance::InitializeCityAttributes() {
     city_attribute_index = 0;
 }
 
 // XP2 pending 0x27f8b90
-const ::Data::TypedVariantKeyedContainer & CachedPlot::GetDynamicProperties() const {
+const ::Data::TypedVariantKeyedContainer & Instance::GetDynamicProperties() const {
     /* XP2 assembly
     0x27f8b90: push   r15
     0x27f8b92: push   r14
@@ -18895,7 +19023,7 @@ const ::Data::TypedVariantKeyedContainer & CachedPlot::GetDynamicProperties() co
 }
 
 // XP2 pending 0x27f8bd0
-const GameCore::Map::IInstance & CachedPlot::GetMap() const {
+const GameCore::Map::IInstance & Instance::GetMap() const {
     /* XP2 assembly
     0x27f8bd0: push   rax
     0x27f8bd1: call   1e24740 <GameCore::Cache::Map::GetInstance()@plt>
@@ -18906,7 +19034,7 @@ const GameCore::Map::IInstance & CachedPlot::GetMap() const {
 }
 
 // XP2 pending 0x27f8be0
-GameCore::Map::IInstance & CachedPlot::EditMap() {
+GameCore::Map::IInstance & Instance::EditMap() {
     /* XP2 assembly
     0x27f8be0: push   rax
     0x27f8be1: call   1e24740 <GameCore::Cache::Map::GetInstance()@plt>
@@ -18917,59 +19045,59 @@ GameCore::Map::IInstance & CachedPlot::EditMap() {
 }
 
 // Linux XP2 RVA 0x27f8bf0
-const ::Data::TypedVariantKeyedContainer & CachedPlot::GetCachedProperties() const {
-    return cached_properties ? *cached_properties : empty_cached_properties;
+const ::Data::TypedVariantKeyedContainer & Instance::GetCachedProperties() const {
+    return cached_properties ? *cached_properties : Simulation::PlotYield::empty_cached_properties;
 }
 
 // Linux XP2 RVA 0x27f8c10
-const ::Data::TypedVariantKeyedContainer & CachedPlot::GetCachedProperties(unsigned int hKey) const {
+const ::Data::TypedVariantKeyedContainer & Instance::GetCachedProperties(unsigned int hKey) const {
     if (cached_properties) {
         if (auto* entry = cached_properties->FindVariant(hKey)) {
             if (auto* map = static_cast<const ::Data::TypedVariantKeyedContainer*>(*entry)) return *map;
         }
     }
-    return empty_cached_properties;
+    return Simulation::PlotYield::empty_cached_properties;
 }
 
 // Linux XP2 RVA 0x27f8c60
-int CachedPlot::GetWorkerCount() const {
+int Instance::GetWorkerCount() const {
     return cache_variants.m_cWorkerCount;
 }
 
 // Linux XP2 RVA 0x27f8c70
-bool CachedPlot::IsForcedWorkedState() const {
+bool Instance::IsForcedWorkedState() const {
     return cache_variants.m_bWorkedOverride;
 }
 
 // Linux XP2 RVA 0x27f8c90
-int CachedPlot::GetMovementCost() const {
+int Instance::GetMovementCost() const {
     return cache_variants.m_iMovementCost;
 }
 
 // Linux XP2 RVA 0x27f8ca0
-int CachedPlot::GetDefenseModifier() const {
+int Instance::GetDefenseModifier() const {
     return cache_variants.m_iDefenseModifier;
 }
 
 // Linux XP2 RVA 0x27f8cb0
-int CachedPlot::GetAppeal() const {
+int Instance::GetAppeal() const {
     return appeal;
 }
 
 // Linux XP2 RVA 0x2cc9c40
-bool CachedPlot::IsChokepoint() const {
+bool Instance::IsChokepoint() const {
     return cache_variants.m_bChokepoint;
 }
 
-} // namespace c6::plot_yield
+} // namespace GameCore::Cache::Map::Plot
 
-namespace c6::plot_yield {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f8940
 void Feature::SetAddCivic(const char* value) {
     if (value) add_civic = value;
     else add_civic.reset();
-    add_civic_hash = value ? c6::initialization::MakeHash(add_civic->c_str()) : 0;
+    add_civic_hash = value ? GameCore::Utilities::MakeHash(add_civic->c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x21f89c0
@@ -19005,7 +19133,7 @@ void Feature::SetQuoteAudio(const char* value) {
 void Feature::SetRemoveTech(const char* value) {
     if (value) remove_tech_name = value;
     else remove_tech_name.reset();
-    remove_tech_hash = value ? c6::initialization::MakeHash(remove_tech_name->c_str()) : 0;
+    remove_tech_hash = value ? GameCore::Utilities::MakeHash(remove_tech_name->c_str()) : 0;
 }
 
 // XP2 pending 0x2233700
@@ -19392,10 +19520,6 @@ const char* Feature::GetName() const {
     return display_name.c_str();
 }
 
-} // namespace c6::plot_yield
-
-namespace c6::plot_yield {
-
 // XP2 pending 0x20dff10
 const GameCore::Definition::UnitReferenceCollection & Resource::GetStrategicUnitCollection() const {
     /* XP2 assembly
@@ -19662,22 +19786,18 @@ const char* Resource::GetName() const {
     return display_name.c_str();
 }
 
-} // namespace c6::plot_yield
-
-namespace c6::plot_yield {
-
 // Linux XP2 RVA 0x2216620
-void ResourceFeature::SetFeatureType(const char* value) {
+void Resource_ValidFeature::SetFeatureType(const char* value) {
     feature = value ? value : "";
 }
 
 // Linux XP2 RVA 0x2216640
-void ResourceFeature::SetResourceType(const char* value) {
+void Resource_ValidFeature::SetResourceType(const char* value) {
     resource = value ? value : "";
 }
 
 // XP2 pending 0x226cf20
-void ResourceFeature::Construct() {
+void Resource_ValidFeature::Construct() {
     /* XP2 assembly
     0x226cf20: push   r15
     0x226cf22: push   r14
@@ -19710,13 +19830,13 @@ void ResourceFeature::Construct() {
 }
 
 // Linux XP2 RVA 0x226cf80
-void ResourceFeature::SetDatabaseRowId(std::int32_t value) {
+void Resource_ValidFeature::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // XP2 pending 0x227ff30
 // XP2 pending 0x227ff60
-void ResourceFeature::Destruct() {
+void Resource_ValidFeature::Destruct() {
     /* XP2 assembly
     0x227ff30: push   rbx
     0x227ff31: mov    rbx,rdi
@@ -19743,16 +19863,12 @@ void ResourceFeature::Destruct() {
 }
 
 // Linux XP2 RVA 0x22ff3f0
-void ResourceFeature::SetCollectionIndex(std::uint32_t value) {
+void Resource_ValidFeature::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231df80
-void ResourceFeature::ResolveProperties(Database::IDatabaseQuery1*) {}
-
-} // namespace c6::plot_yield
-
-namespace c6::plot_yield {
+void Resource_ValidFeature::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // XP2 pending 0x2194cd0
 const GameCore::Definition::Improvement_ValidTerrainReferenceCollection & Terrain::GetImprovementCollection() const {
@@ -19956,12 +20072,12 @@ const char* Terrain::GetName() const {
     return display_name.c_str();
 }
 
-} // namespace c6::plot_yield
+} // namespace GameCore::Definition
 
-namespace c6::plot_yield {
+namespace GameCore::Map::Improvement {
 
 // XP2 pending 0x2a3e760
-GameCore::PlayerTypes ImprovementInstance::GetOwner() const {
+GameCore::PlayerTypes Instance::GetOwner() const {
     /* XP2 assembly
     0x2a3e760: mov    rdi,QWORD PTR [rdi]
     0x2a3e763: jmp    1fb9340 <GameCore::Map::Plot::Instance::GetImprovementOwner() const@plt>
@@ -19970,7 +20086,7 @@ GameCore::PlayerTypes ImprovementInstance::GetOwner() const {
 }
 
 // XP2 pending 0x2a3e770
-GameCore::Map::Improvement::IDType ImprovementInstance::GetID() const {
+GameCore::Map::Improvement::IDType Instance::GetID() const {
     /* XP2 assembly
     0x2a3e770: push   rbx
     0x2a3e771: mov    rbx,rdi
@@ -19983,38 +20099,34 @@ GameCore::Map::Improvement::IDType ImprovementInstance::GetID() const {
     ::xp2::unimplemented(0x2a3e770);
 }
 
-} // namespace c6::plot_yield
-
-namespace c6::plot_yield {
-
 // Linux XP2 RVA 0x2a3e910
-Index Rules::GetDistrictYieldFrom(Index district, Index yield, Index x, Index y,
-    std::span<const MapChange> changes) const {
+Simulation::PlotYield::Index Yields::GetDistrictYieldFrom(Simulation::PlotYield::Index district, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index x, Simulation::PlotYield::Index y,
+    std::span<const Simulation::PlotYield::MapChange> changes) const {
     const auto* plot = map.GetPlot(x, y);
     return plot ? GetDistrictYieldFrom(district, yield, plot, changes) : 0;
 }
 
 // Linux XP2 RVA 0x2a3ed30
-Index Rules::GetYieldFrom(Index improvement, Index yield, Index x, Index y) const {
+Simulation::PlotYield::Index Yields::GetYieldFrom(Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index x, Simulation::PlotYield::Index y) const {
     const auto* plot = map.GetPlot(x, y);
     return plot ? GetYieldFrom(improvement, yield, plot) : 0;
 }
 
 // Linux XP2 RVA 0x2a3edf0
-Index Rules::GetYieldFrom(Index improvement, Index yield, PlotCoord location) const {
+Simulation::PlotYield::Index Yields::GetYieldFrom(Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index yield, Simulation::PlotCoord location) const {
     const auto* plot = map.GetPlot(location);
     return plot ? GetYieldFrom(improvement, yield, plot) : 0;
 }
 
 // Linux XP2 RVA 0x2a40190
-GameCore::AdjacencyBonusTypes Rules::GetAdjacencyBonusType(Index player, Hash city,
-    Index district, const plot_views::Instance& neighbor, Index direction, Index& subtype) const {
+GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(Simulation::PlotYield::Index player, Simulation::PlotYield::Hash city,
+    Simulation::PlotYield::Index district, const GameCore::Map::Plot::Instance& neighbor, Simulation::PlotYield::Index direction, Simulation::PlotYield::Index& subtype) const {
     using enum GameCore::AdjacencyBonusTypes;
-    if (!in_range(defs.districts, district)) return NO_ADJACENCY;
+    if (!Simulation::PlotYield::in_range(defs.districts, district)) return NO_ADJACENCY;
     const auto& live = plots.at(neighbor.plot.index);
     const auto& tile = neighbor.CopiedFields() ? neighbor.CopiedFields()->tile : live;
     const auto district_type = neighbor.GetDistrictType();
-    const auto typed = [&](GameCore::AdjacencyBonusTypes bonus, Index type) {
+    const auto typed = [&](GameCore::AdjacencyBonusTypes bonus, Simulation::PlotYield::Index type) {
         subtype = type;
         return bonus;
     };
@@ -20040,7 +20152,7 @@ GameCore::AdjacencyBonusTypes Rules::GetAdjacencyBonusType(Index player, Hash ci
         const auto resource = ReadRevealedResource(player, neighbor.plot.index);
         if (resource != -1) {
             const auto& type = defs.resources.at(resource);
-            if (type.class_hash != artifact_class) {
+            if (type.class_hash != Simulation::PlotYield::artifact_class) {
                 if (row.sea_resource && tile.IsWater(defs)) return ADJACENCY_SEA_RESOURCE;
                 if (row.resource) return ADJACENCY_RESOURCE;
             }
@@ -20080,7 +20192,7 @@ GameCore::AdjacencyBonusTypes Rules::GetAdjacencyBonusType(Index player, Hash ci
 }
 
 // XP2 pending 0x2a409a0
-String::Basic Rules::GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes eYield) const {
+String::Basic Yields::GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, GameCore::IDType cityID, GameCore::DistrictTypes district, const GameCore::Map::Plot::Instance * plot, GameCore::YieldTypes eYield) const {
     /* XP2 assembly
     0x2a409a0: push   rbp
     0x2a409a1: push   r15
@@ -20532,7 +20644,7 @@ String::Basic Rules::GetAdjacencyBonusTooltip(GameCore::PlayerTypes ePlayer, Gam
 }
 
 // XP2 pending 0x2a412e0
-Rules::YieldContributions::YieldContributions() {
+Yields::YieldContributions::YieldContributions() {
     /* XP2 assembly
     0x2a412e0: xorps  xmm0,xmm0
     0x2a412e3: movups XMMWORD PTR [rdi+0x8],xmm0
@@ -20543,7 +20655,7 @@ Rules::YieldContributions::YieldContributions() {
 }
 
 // XP2 pending 0x2a412f0
-Rules::YieldContributions::~YieldContributions() {
+Yields::YieldContributions::~YieldContributions() {
     /* XP2 assembly
     0x2a412f0: add    rdi,0x8
     0x2a412f4: jmp    1f5db40 <std::__1::__vector_base<int, std::__1::allocator<int> >::~__vector_base()@plt>
@@ -20552,7 +20664,7 @@ Rules::YieldContributions::~YieldContributions() {
 }
 
 // XP2 pending 0x2a41530
-Rules::YieldContributions::YieldContributions(Rules::YieldContributions &&) {
+Yields::YieldContributions::YieldContributions(Yields::YieldContributions &&) {
     /* XP2 assembly
     0x2a41530: mov    eax,DWORD PTR [rsi]
     0x2a41532: mov    DWORD PTR [rdi],eax
@@ -20572,9 +20684,9 @@ Rules::YieldContributions::YieldContributions(Rules::YieldContributions &&) {
     ::xp2::unimplemented(0x2a41530);
 }
 
-} // namespace c6::plot_yield
+} // namespace GameCore::Map::Improvement
 
-namespace c6::plot_yield {
+namespace GameEffects {
 
 // XP2 pending 0x23f1c80
 void PlotYieldData::Construct(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride) {
@@ -20608,4 +20720,4 @@ void PlotYieldData::Destruct() {
     ::xp2::unimplemented(0x243d770);
 }
 
-} // namespace c6::plot_yield
+} // namespace GameEffects

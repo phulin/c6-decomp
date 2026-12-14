@@ -10,13 +10,13 @@ namespace GameCore::Cache::City {
 Trade::Trade(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // Linux XP2 RVA 0x2720c40
-void Trade::Initialize(const GameCore::City::Trade* city, bool, c6::trade::Manager& trade, const c6::initialization::Initializer& players) {
+void Trade::Initialize(const GameCore::City::Trade* city, bool, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players) {
     m_kValues.m_kVariants.m_bActiveTradingPosts.fill(false);
     Fill(city, m_kValues, trade, players);
 }
 
 // Linux XP2 RVA 0x2720c80
-void Trade::Fill(const GameCore::City::Trade* city, Values& values, c6::trade::Manager& trade, const c6::initialization::Initializer& players) {
+void Trade::Fill(const GameCore::City::Trade* city, Values& values, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players) {
     for (const auto id : players.GetWasEverAliveIDs()) {
         values.m_kVariants.m_bActiveTradingPosts[id] = city->HasActiveTradingPost(id, trade);
         values.m_kVariants.m_bInactiveTradingPosts[id] = city->HasInactiveTradingPost(id, trade);
@@ -34,13 +34,13 @@ void Trade::Fill(const GameCore::City::Trade* city, Values& values, c6::trade::M
 }
 
 // Linux XP2 RVA 0x2720de0
-void Trade::Update(const GameCore::City::Trade* city, bool, bool syncCheck, c6::trade::Manager& trade, const c6::initialization::Initializer& players) {
+void Trade::Update(const GameCore::City::Trade* city, bool, bool syncCheck, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players) {
     if (syncCheck) Check(city, m_kValues, trade, players);
     Fill(city, m_kValues, trade, players);
 }
 
 // Linux XP2 RVA 0x2720e10
-void Trade::Check(const GameCore::City::Trade* city, const Values&, c6::trade::Manager& trade, const c6::initialization::Initializer& players) {
+void Trade::Check(const GameCore::City::Trade* city, const Values&, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players) {
     Values scratch;
     Fill(city, scratch, trade, players);
 }
@@ -52,7 +52,7 @@ void Trade::Update(const GameCore::Cache::City::EventStream::Entry & kEventData)
 }
 
 // Linux XP2 RVA 0x2720ec0
-void Trade::Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Reflection::CityRouteInfo1& values, c6::trade::Manager& trade) {
+void Trade::Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Reflection::CityRouteInfo1& values, GameCore::Trade::Manager& trade) {
     const auto origin = route->GetOriginCity();
     values.m_kOriginCity = {PlayerTypes(origin.owner), origin.id};
     const auto destination = route->GetDestinationCity();
@@ -63,8 +63,8 @@ void Trade::Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Refle
     values.m_axOriginYields.resize(count);
     values.m_axDestinationYields.resize(count);
     for (int i = 0; i < count; ++i) {
-        values.m_axOriginYields[i] = c6::FixedPointT<8>{route->GetOriginYieldAmount(trade, i)};
-        values.m_axDestinationYields[i] = c6::FixedPointT<8>{route->GetDestinationYieldAmount(trade, i)};
+        values.m_axOriginYields[i] = FixedPointT<8>{route->GetOriginYieldAmount(trade, i)};
+        values.m_axDestinationYields[i] = FixedPointT<8>{route->GetDestinationYieldAmount(trade, i)};
     }
 }
 

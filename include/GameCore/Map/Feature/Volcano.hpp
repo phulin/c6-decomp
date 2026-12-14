@@ -2,30 +2,30 @@
 
 #include "GameCore/Map/Feature/Manager.hpp"
 
-namespace c6::map_turn {
+namespace Simulation::MapTurn {
 
 struct StoreVolcanoPlot {
     std::vector<Id>& plots;
-    void operator()(const Map::Plot*) const;
+    void operator()(const GameCore::Map::IInstance::Plot*) const;
 };
 
 struct NamedVolcano {
     Id type;
-    bool operator()(const world::Volcano&) const;
+    bool operator()(const GameCore::Map::Feature::Volcano&) const;
 };
 
 // Full map feature component. Turn-only callers can use its FeatureManager
 // interface without constructing the terrain and climate services.
-struct VolcanoManager : FeatureManager {
-    VolcanoManager(terrain::Builder&, world::RandomEvents&, random_events::Manager&, const RiverManager&);
-    terrain::Builder& terrain;
-    world::RandomEvents& world;
-    random_events::Manager& events;
-    const RiverManager& rivers;
-    const Map* parent = nullptr;
+struct VolcanoManager : GameCore::Map::Feature::Manager {
+    VolcanoManager(GameCore::Map::Terrain::Builder&, World::RandomEvents&, Simulation::RandomEvents::Manager&, const GameCore::Map::River::Manager&);
+    GameCore::Map::Terrain::Builder& terrain;
+    World::RandomEvents& world;
+    Simulation::RandomEvents::Manager& events;
+    const GameCore::Map::River::Manager& rivers;
+    const GameCore::Map::IInstance* parent = nullptr;
     std::vector<std::vector<Id>> plot_data{};
 
-    void Initialize(const Map*);
+    void Initialize(const GameCore::Map::IInstance*);
     void Uninitialize();
     void Reset();
     void RebuildVolcanoMap();
@@ -38,4 +38,4 @@ struct VolcanoManager : FeatureManager {
     [[nodiscard]] bool IsTileEruptionSusceptible(Id plot) const;
 };
 
-} // namespace c6::map_turn
+} // namespace Simulation::MapTurn

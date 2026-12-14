@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Project_GreatPersonPoint.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Project_GreatPersonPoint::SetGreatPersonClassType(const char* greatPersonCl
 // Linux XP2 RVA 0x22069c0
 void Project_GreatPersonPoint::SetPointProgressionModel(const char* pointProgressionModel) {
     m_PointProgressionModel = pointProgressionModel ? pointProgressionModel : "";
-    m_PointProgressionModelHash = pointProgressionModel ? c6::initialization::MakeHash(pointProgressionModel) : 0;
+    m_PointProgressionModelHash = pointProgressionModel ? GameCore::Utilities::MakeHash(pointProgressionModel) : 0;
 }
 
 // Linux XP2 RVA 0x2206a00

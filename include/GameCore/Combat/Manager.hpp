@@ -11,12 +11,12 @@
 #include <optional>
 #include <vector>
 
-namespace c6 {
+namespace Simulation::Movement { struct Unit; }
+namespace GameCore::Map { struct UnitContainer; }
+namespace Simulation::Initialization { struct StartingGrants; }
+namespace GameCore { class Random; }
 
-namespace movement { struct Unit; }
-namespace initialization { struct UnitContainer; struct StartingGrants; }
-
-class Random;
+namespace Simulation {
 
 struct DamageParameters {
     std::int32_t attacker_strength_q8;
@@ -52,9 +52,9 @@ struct DamageParameters {
 };
 
 // Passing no random stream uses average damage.
-std::int32_t CalculateDamage(const DamageParameters& inputs, Random* random = nullptr);
+std::int32_t CalculateDamage(const DamageParameters& inputs, GameCore::Random* random = nullptr);
 
-namespace combat {
+namespace Combat {
 
 struct Strength {
     std::int32_t base_q8 = 0;
@@ -64,7 +64,7 @@ struct Strength {
 };
 
 // Stock unit damage takes the defender first and tests its base before adding modifiers.
-std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, Random* random = nullptr);
+std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, GameCore::Random* random = nullptr);
 
 // Raw signed Q8. Negative multipliers select the stock wounded multiplier.
 std::int32_t GetStrengthReductionForDamage(std::int32_t damage_percent, std::int32_t reduction_percent,
@@ -82,13 +82,18 @@ class HealthEffects;
 
 enum class Territory : std::int32_t { none = -1, all, friendly, neutral, enemy };
 
-struct HealingModifiers {
+}
+}
+
+namespace GameCore::Unit {
+
+struct HealthModifiers {
     std::int32_t enemy = 0;
     std::int32_t neutral = 0;
     std::int32_t friendly = 0;
 
-    void Reset(movement::Unit&);
-    bool operator==(const HealingModifiers&) const = default;
+    void Reset(Simulation::Movement::Unit&);
+    bool operator==(const HealthModifiers&) const = default;
     void ChangeUniversalHealing(std::int32_t delta);
     void ChangeFriendlyTerritoryHeal(std::int32_t delta);
     void ChangeNeutralTerritoryHeal(std::int32_t delta);
@@ -121,6 +126,12 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
+
+} // namespace GameCore::Unit
+
+namespace Simulation {
+
+namespace Combat {
 
 // Supply the converted dynamic property if present.
 std::int32_t GetMaxDamage(std::optional<std::int32_t> override_value);
@@ -165,8 +176,8 @@ struct MeleeUnit {
     bool eligible_to_heal = false;
     bool naval_domain = false;
     std::int32_t religious_strength = 0;
-    HealingModifiers healing{};
-    HealthReligionModifiers religious_healing{};
+    GameCore::Unit::HealthModifiers healing{};
+    GameCore::Unit::HealthReligionModifiers religious_healing{};
 
     // When absent, infer sea or land from the healing domain flag.
     std::optional<std::int32_t> domain{};
@@ -220,8 +231,8 @@ struct MeleeUnit {
     void ChangeFlankingBonusModifier(std::int32_t delta);
     void ChangeSupportBonusModifier(std::int32_t delta);
 
-    [[nodiscard]] const HealingModifiers& GetHealthModifiers() const;
-    [[nodiscard]] const HealthReligionModifiers& GetHealthReligionModifiers() const;
+    [[nodiscard]] const GameCore::Unit::HealthModifiers& GetHealthModifiers() const;
+    [[nodiscard]] const GameCore::Unit::HealthReligionModifiers& GetHealthReligionModifiers() const;
 
     [[nodiscard]] bool IsDead() const;
     void SetDamage(std::int32_t value, HealthEffects& effects);
@@ -309,14 +320,21 @@ struct AdjacentUnit {
 
 // The target of an interception can differ from the defending unit's plot.
 struct CombatMap {
-    const Map& map;
-    const initialization::UnitContainer& occupants;
+    const GameCore::Map::IInstance& map;
+    const GameCore::Map::UnitContainer& occupants;
     // Live roster used to resolve occupants found on adjacent plots.
-    const initialization::StartingGrants& grants;
+    const Initialization::StartingGrants& grants;
     PlotCoord attacker, defender, target;
 };
 
-struct CombatProposals;
+}
+}
+
+namespace GameEffects { struct CombatProposals; }
+
+namespace Simulation {
+
+namespace Combat {
 struct StrengthRules;
 struct CityCombatPlots;
 
@@ -348,7 +366,7 @@ struct MeleeContext {
     std::int32_t city_anti_air = 0;
     // Returns signed Q8. The boolean distinguishes attack from defense.
     std::function<std::int32_t(Bonus, const MeleeUnit&, const MeleeUnit&, CombatType, bool)> bonus{};
-    CombatProposals* proposals = nullptr;
+    GameEffects::CombatProposals* proposals = nullptr;
     std::uint32_t proposal_id = 0; // Already proposed for the two modifier entry points.
     const CityCombatPlots* cities = nullptr;
     const StrengthRules* rules = nullptr;
@@ -388,9 +406,9 @@ struct MeleeDamage {
 
 // Calculates the exchange. Does not validate the attack or apply its results.
 MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defender,
-                                const MeleeContext& context, Random* random = nullptr);
+                                const MeleeContext& context, GameCore::Random* random = nullptr);
 
-} // namespace combat
+} // namespace Combat
 
 // Read the twelve required fields, leaving any remaining arguments in the stream.
 DamageParameters read_combat_inputs(std::istream& input);
@@ -398,4 +416,4 @@ DamageParameters read_combat_inputs(std::istream& input);
 // Read the arguments of one combat command from its line stream.
 void combat_command(std::istream& input, std::ostream& output);
 
-} // namespace c6
+} // namespace Simulation

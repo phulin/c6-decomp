@@ -1,12 +1,12 @@
 #include "GameCore/Definition/BehaviorTree.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eaef0
 void BehaviorTree::SetTreeName(const char* treeName) {
     m_TreeName = treeName ? treeName : "";
-    m_TreeNameHash = treeName ? c6::initialization::MakeHash(treeName) : 0;
+    m_TreeNameHash = treeName ? GameCore::Utilities::MakeHash(treeName) : 0;
 }
 
 // Linux XP2 RVA 0x2222d90

@@ -1,4 +1,5 @@
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Utilities.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Utilities {
@@ -335,6 +336,11 @@ int ModifySortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, 
     xp2::unimplemented(0x2166120);
 }
 
+// Linux XP2 RVA 0x2d577c0
+Hash MakeHash(const char* name) {
+    return GetLazyHasher().CalcString(name, UINT32_MAX);
+}
+
 // XP2 pending 0x2d577e0
 unsigned int MakeHash(const xp2::Type<"char16"> * pszString) {
     /* XP2 assembly
@@ -419,7 +425,7 @@ int ClampToPositveInt(int64_t iNum) {
 // Linux XP2 RVA 0x2d57970
 int ScaleByPercentageInvertedClamped(int iNum, int iDivisor) {
     const std::int64_t value = iNum;
-    return c6::eras::ClampToInt(iDivisor ? value * 100 / iDivisor : value);
+    return Simulation::Eras::ClampToInt(iDivisor ? value * 100 / iDivisor : value);
 }
 
 // XP2 pending 0x2d57b40

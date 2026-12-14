@@ -5,8 +5,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Initialization;
+using GameCore::Utilities::MakeHash;
 using Pool = LeaderSetup::Pool;
 using Indices = LeaderSetup::Indices;
 
@@ -15,9 +16,9 @@ void expect(bool ok, const char* message) {
 }
 
 struct Fixture : Effects {
-    Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
     Initializer game{config, processor, gameplay, map_random, *this};
     LeaderRules rules;
     LeaderSetup setup{game, rules};
@@ -37,7 +38,7 @@ struct Fixture : Effects {
 };
 
 void test_names() {
-    Slot s;
+    GameCore::Configuration::Player::Instance s;
     s.SetLeaderTypeName("rAndOm_PoOl1");
     expect(s.leader_pool == 0xaa26c9a0 && s.leader_name == "" && s.leader == none, "first pool");
     s.SetLeaderTypeName("RANDOM_POOL2");
@@ -58,7 +59,7 @@ void test_names() {
 }
 
 void test_slots() {
-    Configuration c;
+    GameCore::Configuration::Game::Instance c;
     auto& s = c.slots[4];
     s.hidden = true;
     s.level = major;
@@ -89,7 +90,7 @@ void test_slots() {
 }
 
 void test_teams() {
-    Configuration c;
+    GameCore::Configuration::Game::Instance c;
     for (Id i : {1, 3, 7, 8, 12}) c.slots[i].status = 3;
     c.slots[2].SetTeam(1);
     c.slots[7].SetTeam(0);
@@ -108,7 +109,7 @@ void test_team_pairs() {
     Fixture f;
     f.game.InitializePlayerManager();
     for (Id id : {6, 1, 5, 3, 2, 4}) {
-        f.config.slots[id] = Slot{3, 0x2000, 0x3000, major, id == 2 ? -1 : 7};
+        f.config.slots[id] = GameCore::Configuration::Player::Instance{3, 0x2000, 0x3000, major, id == 2 ? -1 : 7};
         f.game.InitializePlayer(id);
     }
     f.game.InitializeLists();
@@ -133,7 +134,7 @@ void test_pool() {
     expect(LeaderSetup::LeaderValue("no separator") == "no separator" &&
            LeaderSetup::LeaderValue("c::x:y") == "y" && LeaderSetup::LeaderValue("c:").empty(),
            "extract text after last colon");
-    Slot s;
+    GameCore::Configuration::Player::Instance s;
     out.clear();
     expect(!f.setup.GetPossibleValuesForPlayer(s, out), "no player-specific value");
     s.leader_values = "X::B,Y:C,B, A,,";
@@ -215,9 +216,9 @@ void test_picks() {
 
 void test_defaults() {
     Fixture f;
-    Slot slot;
+    GameCore::Configuration::Player::Instance slot;
     f.rules.leaders = {{"first"}, {"Z"}, {"A"}};
-    f.rules.civilizations = {{"Y", major}, {"X", religion::minor_level}};
+    f.rules.civilizations = {{"Y", major}, {"X", Simulation::Religion::minor_level}};
     f.rules.civilization_leaders = {{"Z", "X"}, {"A", "X"}, {"Z", "Y"}};
     auto& x = f.rules.civilizations[1];
     x.description = "Long X";
@@ -230,7 +231,7 @@ void test_defaults() {
     slot.SetCivilizationTypeName("UNDEFINED");
     slot.SetLeaderTypeName("Z");
     expect(f.setup.SetCivilizationDefaults(slot) && slot.civilization_name == "X" &&
-           slot.level == religion::minor_level, "infer first linked civilization and update level");
+           slot.level == Simulation::Religion::minor_level, "infer first linked civilization and update level");
     expect(slot.description == "Long X" && slot.short_description == "Custom" &&
            slot.civilization_adjective == "Xian" && slot.color == none &&
            slot.display_name == "Leader Z" && slot.agenda_name == "AGENDA_Z", "fill missing defaults only");
@@ -327,8 +328,8 @@ void test_resolution() {
 
 void minors(LeaderRules& r) {
     r.leaders = {{"L1"}, {"L2"}, {"L3"}};
-    r.civilizations = {{"major", major}, {"one", religion::minor_level}, {"two", religion::minor_level},
-                       {"three", religion::minor_level}, {"blocked", religion::minor_level, false}};
+    r.civilizations = {{"major", major}, {"one", Simulation::Religion::minor_level}, {"two", Simulation::Religion::minor_level},
+                       {"three", Simulation::Religion::minor_level}, {"blocked", Simulation::Religion::minor_level, false}};
     r.civilization_leaders = {{"L1", "one"}, {"L2", "two"}, {"L3", "three"}};
 }
 
@@ -363,14 +364,14 @@ void test_possible_city_states() {
 }
 
 void test_shuffle() {
-    Random stream;
+    GameCore::Random stream;
     stream.Initialize(1);
-    utilities::ShuffleArray(nullptr, -1, stream);
-    utilities::ShuffleArray(nullptr, 0, stream);
+    Utility::ShuffleArray(nullptr, -1, stream);
+    Utility::ShuffleArray(nullptr, 0, stream);
     expect(!stream.calls && stream.seed == 1, "nonpositive signed counts skip the stream");
     Indices large(65536);
     large.front() = 0xffffffff;
-    utilities::ShuffleArray(large.data(), 65536, stream);
+    Utility::ShuffleArray(large.data(), 65536, stream);
     expect(large.front() == 0xffffffff && stream.calls == 65536 && stream.seed == 14090241u,
            "first bound wraps to zero and last bound is one, both consume draws");
 
@@ -383,9 +384,9 @@ void test_shuffle() {
     out.clear();
     LeaderSetup::ShuffleArray(out, f.gameplay);
     expect(out.empty() && f.gameplay.calls == 3, "empty shuffle");
-    f.config.slots[1] = Slot{5, MakeHash("one"), none, religion::minor_level};
-    f.config.slots[2] = Slot{2, MakeHash("two"), none, religion::minor_level};
-    f.config.slots[3] = Slot{3, MakeHash("three"), none, major};
+    f.config.slots[1] = GameCore::Configuration::Player::Instance{5, MakeHash("one"), none, Simulation::Religion::minor_level};
+    f.config.slots[2] = GameCore::Configuration::Player::Instance{2, MakeHash("two"), none, Simulation::Religion::minor_level};
+    f.config.slots[3] = GameCore::Configuration::Player::Instance{3, MakeHash("three"), none, major};
     f.game.game_attached = false;
     f.setup.GetShuffledAvailableCityStates(out);
     expect(out == Indices{2, 3} && f.gameplay.calls == 3, "remove only in-use minor IDs, no game no shuffle");
@@ -417,11 +418,11 @@ void test_random_city_states() {
     Fixture f;
     minors(f.rules);
     auto& c = f.config;
-    c.slots[0] = Slot{1, MakeHash("two"), none, religion::minor_level};
-    c.slots[1] = Slot{5, none, none, religion::minor_level, 6};
-    c.slots[2] = Slot{0, MakeHash("RANDOM"), none, religion::minor_level};
-    c.slots[3] = Slot{3, none, none, religion::minor_level};
-    c.slots[4] = Slot{1, 0, none, religion::minor_level};
+    c.slots[0] = GameCore::Configuration::Player::Instance{1, MakeHash("two"), none, Simulation::Religion::minor_level};
+    c.slots[1] = GameCore::Configuration::Player::Instance{5, none, none, Simulation::Religion::minor_level, 6};
+    c.slots[2] = GameCore::Configuration::Player::Instance{0, MakeHash("RANDOM"), none, Simulation::Religion::minor_level};
+    c.slots[3] = GameCore::Configuration::Player::Instance{3, none, none, Simulation::Religion::minor_level};
+    c.slots[4] = GameCore::Configuration::Player::Instance{1, 0, none, Simulation::Religion::minor_level};
     expect(f.setup.RandomCityStates() && f.gameplay.calls == 2 && c.slots[1].team == 6 &&
            c.slots[1].leader_name == "L1" && c.slots[2].leader_name == "L3" && c.slots[2].IsHidden() &&
            c.slots[3].status == 2 && !c.slots[4].civilization && c.participants == std::vector<Id>{0, 1, 2, 4},
@@ -488,7 +489,7 @@ void test_dependent_values() {
         expect(c.start_year == year && year == -2000 && month == 0, "write year before start turn");
         return 99;
     };
-    c.slots[1] = Slot{3, 0, none, major, 1};
+    c.slots[1] = GameCore::Configuration::Player::Instance{3, 0, none, major, 1};
     c.slots[1].SetLeaderTypeName("L1");
     c.game_mode = 0xe9685ee7;
     c.handicap = 0x9999;
@@ -512,8 +513,8 @@ void test_startup() {
     r.civilizations.push_back({"CIVILIZATION_FREE_CITIES", free_cities});
     r.civilization_leaders.emplace_back("B", "Y");
     r.civilization_leaders.emplace_back("A", "X");
-    c.slots[0] = Slot{3, none, none, major, 8};
-    c.slots[1] = Slot{3, none, none, major, 8};
+    c.slots[0] = GameCore::Configuration::Player::Instance{3, none, none, major, 8};
+    c.slots[1] = GameCore::Configuration::Player::Instance{3, none, none, major, 8};
     c.slots[0].SetLeaderTypeName("RANDOM_POOL1");
     c.leader_pools[random_pool1] = {"B"};
     c.UpdatePlayerLists();

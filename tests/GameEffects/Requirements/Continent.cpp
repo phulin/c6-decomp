@@ -8,24 +8,24 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 using Int = std::int32_t;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
-    initialization::Player a, b, c;
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Instance a, b, c;
     PlayerView context{a}, subject{b}, foreign{c};
-    diplomacy::DiplomaticRelations relations{3};
+    GameCore::Game::DiplomaticRelations relations{3};
     Int turn = 31;
     Int ids[3]{0, 1, 2};
     RelationQueries world_queries{relations, turn, ids, [](Int) { return true; }};
     ContinentQueries data{world_queries, cities, yields, ids};
     PlayerSignals signals;
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(1),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(1),
                       std::make_shared<ModifierObject>(0)};
     PlayerQueries players{signals,
         [](const Object& o) -> std::optional<Int> {
@@ -37,7 +37,7 @@ struct Fixture : test::ConstructionFixture {
             if (id == 1) return &context;
             return id == 2 ? &foreign : nullptr;
         }};
-    const Map::Plot& center = *map.GetPlot(city.identity.location);
+    const GameCore::Map::IInstance::Plot& center = *map.GetPlot(city.identity.location);
     WorkerCityID own{0, 42}, other{1, 9}, outside{2, 21};
 
     Fixture() {
@@ -57,8 +57,8 @@ struct Fixture : test::ConstructionFixture {
 
 void home() {
     Fixture f;
-    PlayerOnNonHomeContinent away(f.players, f.data);
-    PlayerSharesHomeContinent share(f.players, f.data);
+    GameEffects::Requirements::PlayerOnNonHomeContinent away(f.players, f.data);
+    GameEffects::Requirements::PlayerSharesHomeContinent share(f.players, f.data);
     check(away.Initialize(f.params) && share.Initialize(f.params) &&
           !away.IsMet() && share.IsMet(), "same home");
     f.cities.players.at(1).home_continent = 5;
@@ -77,7 +77,7 @@ void home() {
     f.signals.destroyed.Emit(&f.other);
     check(away.IsMet() && !share.IsMet(), "destroyed event and second city");
     f.cities.players.at(1).home_continent = f.cities.players.at(0).home_continent = -1;
-    check(away.Test() == NotMet && share.Test() == NotMet, "unknown home");
+    check(away.Test() == GameEffects::RequirementState::NotMet && share.Test() == GameEffects::RequirementState::NotMet, "unknown home");
     f.cities.players.at(0).home_continent = 4;
     f.params.context = f.params.subject;
     check(away.Initialize(f.params) && !away.IsMet() && share.Initialize(f.params) &&
@@ -92,8 +92,8 @@ void terrain_counts() {
     coast.landmass = 4;
     f.cities.landmass_sizes[4] = 9;
     auto& mountain = f.yields.plots.at(near.index);
-    PlayerMountainCities high(f.players, f.data, {256, 50 * 256, false, 256});
-    PlayerCoastalCities port(f.players, f.data, {256, 50 * 256});
+    GameEffects::Requirements::PlayerMountainCities high(f.players, f.data, {256, 50 * 256, false, 256});
+    GameEffects::Requirements::PlayerCoastalCities port(f.players, f.data, {256, 50 * 256});
     check(high.Initialize(f.params) && port.Initialize(f.params) && !high.IsMet() && !port.IsMet(),
           "small water body");
     mountain.terrain = 5;
@@ -107,8 +107,8 @@ void terrain_counts() {
     f.add_city();
     f.signals.occupied.Emit(2, &f.other);
     check(!high.IsMet() && !port.IsMet(), "exact threshold fails above");
-    PlayerCoastalCities below(f.players, f.data, {256, 50 * 256 + 255, true});
-    PlayerMountainCities minimum(f.players, f.data, {3 * 256, 0});
+    GameEffects::Requirements::PlayerCoastalCities below(f.players, f.data, {256, 50 * 256 + 255, true});
+    GameEffects::Requirements::PlayerMountainCities minimum(f.players, f.data, {3 * 256, 0});
     check(below.Initialize(f.params) && !below.IsMet() &&
           minimum.Initialize(f.params) && !minimum.IsMet(), "exact threshold also fails below and too few cities");
     coast.impassable = true;
@@ -127,11 +127,11 @@ void terrain_counts() {
 
 void emergency_continent() {
     Fixture f;
-    congress::Emergency event;
+    GameCore::Emergency::Instance event;
     f.world_queries.emergency = [&](const Object&) { return &event; };
     event.data_type = 0;
     event.data = {0, static_cast<std::uint32_t>(f.center.index)};
-    PlayerHasCityOnEmergencyPlotContinent leaf(f.players, f.data);
+    GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent leaf(f.players, f.data);
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "consult cached continents");
     auto& empire = f.cities.players.at(0);
     empire.continents = {3, 4};
@@ -141,7 +141,7 @@ void emergency_continent() {
     f.world_queries.started.Emit(&f.subject);
     check(leaf.IsMet(), "second emergency plot");
     event.data_type = 1;
-    check(leaf.Test() == NotMet, "player data is not plot data");
+    check(leaf.Test() == GameEffects::RequirementState::NotMet, "player data is not plot data");
     event.data_type = 0;
     f.params.subject = f.params.context;
     f.cities.players.at(1).continents = {4};
@@ -150,26 +150,26 @@ void emergency_continent() {
 
 void declarations() {
     Fixture f;
-    PlayerAttackedContinent attack(f.players, f.data);
-    PlayerPeacefulOnContinent peace(f.players, f.data);
+    GameEffects::Requirements::PlayerAttackedContinent attack(f.players, f.data);
+    GameEffects::Requirements::PlayerPeacefulOnContinent peace(f.players, f.data);
     check(attack.Initialize(f.params) && peace.Initialize(f.params) &&
           !attack.IsMet() && peace.IsMet(), "initial continent relations");
     const auto index = f.relations.index(0, 2);
     auto& pair = f.relations.pairs[index];
     pair.aggressor = 0;
     f.relations.war_types[index] = 1;
-    check(attack.Test() == NotMet && peace.Test() == Met, "war on another continent");
+    check(attack.Test() == GameEffects::RequirementState::NotMet && peace.Test() == GameEffects::RequirementState::Met, "war on another continent");
     f.cities.players.at(2).home_continent = 4;
     f.world_queries.war.Emit(f.context, f.foreign, 1, false);
     check(!attack.IsMet(), "war unrelated to subject");
     f.world_queries.war.Emit(f.foreign, f.subject, 1, false);
-    check(attack.IsMet() && peace.IsMet() && peace.Test() == NotMet, "separate signal subscriptions");
+    check(attack.IsMet() && peace.IsMet() && peace.Test() == GameEffects::RequirementState::NotMet, "separate signal subscriptions");
     f.relations.SetJointWarTarget(0, 1, 2, 31);
-    check(attack.Test() == NotMet, "joint target excluded");
+    check(attack.Test() == GameEffects::RequirementState::NotMet, "joint target excluded");
     f.relations.SetJointWarTarget(0, 1, -1, 31);
     for (auto hash : {0xfb189687u, 0x01f4de45u}) {
         f.relations.war_types[index] = static_cast<Int>(hash);
-        check(attack.Test() == NotMet && peace.Test() == NotMet, "only attack excludes special types");
+        check(attack.Test() == GameEffects::RequirementState::NotMet && peace.Test() == GameEffects::RequirementState::NotMet, "only attack excludes special types");
     }
     f.world_queries.peace.Emit(f.context, f.foreign);
     check(peace.IsMet(), "peace ignored without subject");
@@ -179,21 +179,21 @@ void declarations() {
     f.world_queries.peace.Emit(f.foreign, f.subject);
     check(peace.IsMet(), "hostilities cleared");
     f.cities.players.at(0).home_continent = -1;
-    check(peace.Test() == NotMet, "unknown subject home");
+    check(peace.Test() == GameEffects::RequirementState::NotMet, "unknown subject home");
     f.params.context = f.params.subject;
-    check(attack.Initialize(f.params) && attack.Test() == NeverMet, "self attack");
+    check(attack.Initialize(f.params) && attack.Test() == GameEffects::RequirementState::NeverMet, "self attack");
 }
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlayerAttackedContinent(f.players, f.data));
-    CheckFreshRequirement(PlayerCoastalCities(f.players, f.data));
-    CheckFreshRequirement(PlayerHasCityOnEmergencyPlotContinent(f.players, f.data));
-    CheckFreshRequirement(PlayerMountainCities(f.players, f.data));
-    CheckFreshRequirement(PlayerOnNonHomeContinent(f.players, f.data));
-    CheckFreshRequirement(PlayerPeacefulOnContinent(f.players, f.data));
-    CheckFreshRequirement(PlayerSharesHomeContinent(f.players, f.data));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlayerAttackedContinent(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerCoastalCities(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasCityOnEmergencyPlotContinent(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerMountainCities(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerOnNonHomeContinent(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerPeacefulOnContinent(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerSharesHomeContinent(f.players, f.data));
 }
 
 } // namespace

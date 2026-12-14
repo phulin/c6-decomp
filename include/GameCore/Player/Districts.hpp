@@ -3,7 +3,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // The host resolves the two configured definitions and their direct traits.
 // A missing definition differs from an existing definition with no traits.
@@ -16,13 +16,13 @@ struct DistrictTraits {
     std::span<const Row> rows{};
 };
 
-struct DistrictManager : PlayerDistrictProduction {
+struct DistrictManager : GameCore::Player::Districts {
     std::uint64_t archive_id = none;
 
     DistrictManager() = default;
     DistrictManager(const DistrictManager&) = delete;
     DistrictManager& operator=(const DistrictManager&) = delete;
-    void Initialize(Player&, const DistrictTraits&, std::size_t features);
+    void Initialize(GameCore::Player::Instance&, const DistrictTraits&, std::size_t features);
     void SetCanEverZone(const DistrictTraits&);
     void Reset(const DistrictTraits&, std::size_t features);
     void Uninitialize();
@@ -31,4 +31,4 @@ private:
     std::vector<Id> replacements{};
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

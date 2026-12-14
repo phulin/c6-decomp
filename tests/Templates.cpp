@@ -9,7 +9,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 
 #include <deque>
@@ -78,7 +78,7 @@ void indexes() {
 }
 
 void dispatch() {
-    using namespace c6::initialization;
+    using namespace Simulation::Initialization;
     struct Collect {
         std::string result;
         bool operator()(char value) {
@@ -114,7 +114,7 @@ void ordering() {
     queue.RemoveAt(99);
     check(queue.toString([](int n) { return std::to_string(n); }) == "{(1), (3), (2)}",
           "past-end removal still pops the tail");
-    c6::weighted::WeightedVector<std::string, 1> choices;
+    GameCore::Utilities::WeightedVector<std::string, 1> choices;
     choices.push_back("low", -1);
     choices.push_back("first", 3);
     auto i = choices.push_back("second", 0);
@@ -159,7 +159,7 @@ void queues() {
     check(Queue::GetSize(rows) == 1 && *Queue::Front(rows) == 2, "all excluded values");
     Queue::PopFront(rows);
     check(!Queue::Front(rows) && !Queue::GetAt(rows, 0), "empty queue");
-    using Strings = c6::Types::Vector<std::string>;
+    using Strings = Simulation::Types::Vector<std::string>;
     std::vector<std::string> names{"a", "b"};
     check(Strings::Erase(names, 2) == names.end(), "out of range erase");
     check(*Strings::Erase(names, 0) == "b", "erase successor");
@@ -169,25 +169,25 @@ void queues() {
 }
 
 void numeric() {
-    using Q8 = c6::FixedPointT<8>;
+    using Q8 = FixedPointT<8>;
     check(Q8::AsInt(-1) == -1 && Q8::Round(-128) == 0 && Q8::Round(-129) == -1, "negative half");
     check(Q8::FromFloat(-1.25f) == -320, "negative fraction");
     bool overflow = false;
     check(Q8::AddClamped(INT32_MAX, 1, &overflow) == INT32_MAX && overflow, "positive clamp");
     check(Q8::AddClamped(2, 3, &overflow) == 5 && overflow, "sticky overflow");
-    c6::TPlotCoord2<Q8> point{{512}, {128}};
+    Simulation::TPlotCoord2<Q8> point{{512}, {128}};
     Q8* first = point;
     first->raw = -256;
-    check(point == c6::TPlotCoord2<Q8>{{-256}, {128}}, "coordinate conversion aliases x");
-    c6::diplomacy::DiplomaticRelationship<bool> relation;
+    check(point == Simulation::TPlotCoord2<Q8>{{-256}, {128}}, "coordinate conversion aliases x");
+    Simulation::Diplomacy::DiplomaticRelationship<bool> relation;
     check(!relation.value.has_value() && relation.game_turn == -1, "unset relationship before manager assignment");
-    c6::TPlotCoord2<std::int16_t> p{INT16_MAX, 0};
+    Simulation::TPlotCoord2<std::int16_t> p{INT16_MAX, 0};
     p += {1, -1};
     check(p.x == INT16_MIN && p.y == -1, "coordinate width");
 }
 
 void slots() {
-    using Slots = c6::RecycledIDContainer<int>;
+    using Slots = RecycledIDContainer<int>;
     std::map<unsigned, int> entries{{2, 41}};
     check(Slots::Find(entries, 0x90002) == &entries.begin()->second, "ignore stale generation");
     check(!Slots::Find(entries, UINT32_MAX) && !Slots::Find(entries, 1), "invalid slot");
@@ -202,7 +202,7 @@ void slots() {
 }
 
 void draws() {
-    using Weighted = c6::weighted::WeightedVector<int, 1>;
+    using Weighted = GameCore::Utilities::WeightedVector<int, 1>;
     Weighted choices{{{7, 0}, {8, 65537}}};
     unsigned calls = 0;
     const auto value = choices.ChooseByWeight([&](std::uint16_t bound, const char*) {
@@ -228,7 +228,7 @@ void callbacks() {
     check(found && complete && calls == 2 && sites == std::vector{9, 10}, "bounded region scan");
     int value = 3;
     int observed = 0;
-    c6::FAutoVariable<int>::Edit(value, [&](int prior) { observed = prior; }) = 4;
+    FAutoVariable<int>::Edit(value, [&](int prior) { observed = prior; }) = 4;
     check(observed == 3 && value == 4, "mark before edit");
     GameEffects::FactoryRepository<unsigned, std::shared_ptr<int>> repo;
     repo.Register(10, std::make_shared<int>(42));

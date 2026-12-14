@@ -4,7 +4,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 namespace {
 
 const District* Location(const City& city, Id building) {
@@ -40,21 +40,24 @@ void DestroyMatching(GameplayEvents& events, Match match) {
     events.objects.pool.Trim();
 }
 
-Object Improvement(Objects& objects, const ImprovementReference& ref) {
-    return objects.pool.Share(std::make_shared<ImprovementObject>(objects, ref));
+Object Improvement(Objects& objects, const GameEffects::ImprovementReference& ref) {
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(objects, ref));
 }
 
 } // namespace
 
+} // namespace Simulation::Modifiers::Events
+
+namespace GameEffects {
 // Linux XP2 RVA 0x23de240
 GreatPersonIndividualReference::GreatPersonIndividualReference() : unit(nullptr), person(-1) {}
 
 // Linux XP2 RVA 0x23de250
-GreatPersonIndividualReference::GreatPersonIndividualReference(Unit* subject, Id type)
+GreatPersonIndividualReference::GreatPersonIndividualReference(GameCore::Unit::Instance* subject, Simulation::Modifiers::Id type)
     : unit(subject), person(type) {}
 
 // Linux XP2 RVA 0x242f9b0
-GreatPersonIndividualReference GreatPersonIndividualReference::Create(Unit* subject, Id type) {
+GreatPersonIndividualReference GreatPersonIndividualReference::Create(GameCore::Unit::Instance* subject, Simulation::Modifiers::Id type) {
     return {subject, type};
 }
 
@@ -63,19 +66,28 @@ bool GreatPersonIndividualReference::operator==(const GreatPersonIndividualRefer
     return unit == other.unit && person == other.person;
 }
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers::Events {
 // Linux XP2 RVA 0x242e6e0
 bool UnitComponentLess(const Unit* first, const Unit* second) {
     if (!first || !second) return !first && second;
-    return unit_lifetime::GetComponentID(*first).GetBits() < unit_lifetime::GetComponentID(*second).GetBits();
+    return UnitLifetime::GetComponentID(*first).GetBits() < UnitLifetime::GetComponentID(*second).GetBits();
 }
 
+} // namespace Simulation::Modifiers::Events
+
+namespace GameEffects {
 // Both comparisons must pass. This is unsuitable as a map comparator.
 // Linux XP2 RVA 0x23de280
 bool GreatPersonIndividualReference::operator<(const GreatPersonIndividualReference& other) const {
-    return UnitComponentLess(unit, other.unit) && person < other.person;
+    return Simulation::Modifiers::Events::UnitComponentLess(unit, other.unit) && person < other.person;
 }
 
-void GameplayEvents::BindGreatPeople(const great_people::GreatPeople& people) {
+} // namespace GameEffects
+
+namespace Simulation::Modifiers::Events {
+void GameplayEvents::BindGreatPeople(const GameCore::Game::GreatPeople& people) {
     auto& signals = objects.world.grants.game.GetSignals();
     Listen(signals.great_person_created.Subscribe([this, &people](Unit* unit, Id person, Id yield, Id percent) {
         OnGreatPersonCreated_AttachGameEffects(people, unit, person, yield, percent);
@@ -84,8 +96,8 @@ void GameplayEvents::BindGreatPeople(const great_people::GreatPeople& people) {
 
 // Linux XP2 RVA 0x23e50c0
 void GameplayEvents::OnGreatPersonCreated_AttachGameEffects(
-        const great_people::GreatPeople& people, Unit* unit, Id type, Id, Id) {
-    const auto ref = GreatPersonIndividualReference::Create(unit, type);
+        const GameCore::Game::GreatPeople& people, Unit* unit, Id type, Id, Id) {
+    const auto ref = GameEffects::GreatPersonIndividualReference::Create(unit, type);
     if (!ref.unit || ref.person == -1 || !people.IndividualAt(ref.person)) return;
     Attach(*this, Source::great_person_birth, ref.person, [&] { return objects.MakeObject(ref.unit); });
 }
@@ -201,28 +213,28 @@ void GameplayEvents::OnDistrictPillaged_DetachGameEffects(const District* distri
 }
 
 // Linux XP2 RVA 0x23e13b0
-void GameplayEvents::OnImprovementConstructed_AttachGameEffects(const ImprovementReference& ref) {
+void GameplayEvents::OnImprovementConstructed_AttachGameEffects(const GameEffects::ImprovementReference& ref) {
     if (ref.plot == -1 || ref.type == -1) return;
     Attach(*this, Source::improvement, ref.type, [&] { return Improvement(objects, ref); });
 }
 
 // Linux XP2 RVA 0x23e1ab0
-void GameplayEvents::OnImprovementRepaired_AttachGameEffects(const Map::Plot* plot, Id type) {
-    const ImprovementReference ref(objects.world, plot, type);
+void GameplayEvents::OnImprovementRepaired_AttachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type) {
+    const GameEffects::ImprovementReference ref(objects.world, plot, type);
     if (ref.plot == -1 || ref.type == -1) return;
     Attach(*this, Source::improvement, ref.type, [&] { return Improvement(objects, ref); });
 }
 
 // Linux XP2 RVA 0x23e1670
-void GameplayEvents::OnImprovementDestroyed_DetachGameEffects(const Map::Plot* plot, Id owner, Id type) {
-    const ImprovementReference ref(objects.world, plot, type, owner);
+void GameplayEvents::OnImprovementDestroyed_DetachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id owner, Id type) {
+    const GameEffects::ImprovementReference ref(objects.world, plot, type, owner);
     if (ref.plot == -1 || ref.type == -1) return;
     system.ObjectDestroyed(Improvement(objects, ref));
 }
 
 // Linux XP2 RVA 0x23e1890
-void GameplayEvents::OnImprovementPillaged_DetatchGameEffects(const Map::Plot* plot, Id type) {
-    const ImprovementReference ref(objects.world, plot, type);
+void GameplayEvents::OnImprovementPillaged_DetatchGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type) {
+    const GameEffects::ImprovementReference ref(objects.world, plot, type);
     if (ref.plot == -1 || ref.type == -1) return;
     system.ClearModifiers(Improvement(objects, ref));
 }
@@ -231,11 +243,11 @@ void GameplayEvents::OnImprovementPillaged_DetatchGameEffects(const Map::Plot* p
 void GameplayEvents::OnCityDestroyed_DetachGameEffects(const City* city) {
     if (!city) return;
     DestroyMatching(*this, [&](const Object& object) {
-        if (const auto* owner = dynamic_cast<const CityObject*>(object.get()))
+        if (const auto* owner = dynamic_cast<const GameEffects::Objects::City*>(object.get()))
             return owner->GetCityComponentId() == city->GetComponentID();
-        if (const auto* district = dynamic_cast<const DistrictObject*>(object.get()))
+        if (const auto* district = dynamic_cast<const GameEffects::Objects::District*>(object.get()))
             return district->GetCityComponentId() == city->GetComponentID();
-        if (const auto* improvement = dynamic_cast<const ImprovementObject*>(object.get()))
+        if (const auto* improvement = dynamic_cast<const GameEffects::Objects::Improvement*>(object.get()))
             return improvement->GetCityComponentId() == city->GetComponentID();
         const auto* owner = dynamic_cast<const CityInterface*>(object.get());
         return owner && owner->GetCityComponentId() == city->GetComponentID();
@@ -253,26 +265,26 @@ void GameplayEvents::OnDistrictDestroyed_DetachGameEffects(const District* distr
 void GameplayEvents::OnUnitDestroyed_DetachGameEffects(const Unit* unit) {
     if (!unit) return;
     const auto primary = objects.MakeObject(unit);
-    const auto key = unit_lifetime::GetComponentID(*unit);
+    const auto key = UnitLifetime::GetComponentID(*unit);
     DestroyMatching(*this, [&](const Object& object) {
-        if (const auto* owner = dynamic_cast<const UnitObject*>(object.get())) return owner->GetUnitComponentId() == key;
+        if (const auto* owner = dynamic_cast<const GameEffects::Objects::Unit*>(object.get())) return owner->GetUnitComponentId() == key;
         const auto* owner = dynamic_cast<const UnitInterface*>(object.get());
         return owner && owner->GetUnitComponentId() == key;
     });
 }
 
-void GameplayEvents::BindPlots(requirements::PlotConditions& plots) {
+void GameplayEvents::BindPlots(Requirements::PlotConditions& plots) {
     BindMovement(plots.unit_moved);
-    Listen(plots.constructed.Subscribe([this](const Map::Plot* plot, Id type) {
-        OnImprovementConstructed_AttachGameEffects(ImprovementReference(objects.world, plot, type));
+    Listen(plots.constructed.Subscribe([this](const GameCore::Map::IInstance::Plot* plot, Id type) {
+        OnImprovementConstructed_AttachGameEffects(GameEffects::ImprovementReference(objects.world, plot, type));
     }));
-    Listen(plots.destroyed.Subscribe([this](const Map::Plot* plot, Id owner, Id type) {
+    Listen(plots.destroyed.Subscribe([this](const GameCore::Map::IInstance::Plot* plot, Id owner, Id type) {
         OnImprovementDestroyed_DetachGameEffects(plot, owner, type);
     }));
-    Listen(plots.pillaged.Subscribe([this](const Map::Plot* plot, Id type) {
+    Listen(plots.pillaged.Subscribe([this](const GameCore::Map::IInstance::Plot* plot, Id type) {
         OnImprovementPillaged_DetatchGameEffects(plot, type);
     }));
-    Listen(plots.repaired.Subscribe([this](const Map::Plot* plot, Id type) {
+    Listen(plots.repaired.Subscribe([this](const GameCore::Map::IInstance::Plot* plot, Id type) {
         OnImprovementRepaired_AttachGameEffects(plot, type);
     }));
     Listen(plots.district_constructed.Subscribe([this](const District& d) {
@@ -289,4 +301,4 @@ void GameplayEvents::BindPlots(requirements::PlotConditions& plots) {
     }));
 }
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

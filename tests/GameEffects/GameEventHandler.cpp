@@ -6,19 +6,19 @@
 #include "GameEffects/Requirements/Plot.hpp"
 
 namespace {
-using namespace c6::modifiers;
+using namespace Simulation::Modifiers;
 using ev::Source;
 
-struct CitySubject final : ModifierObject, ev::CityInterface {
-    explicit CitySubject(ev::Component component) : ModifierObject{0}, component{component} {}
+struct CitySubject final : GameEffects::Objects::ModifierObject, ev::CityInterface {
+    explicit CitySubject(ev::Component component) : GameEffects::Objects::ModifierObject{0}, component{component} {}
     ev::Component GetCityComponentId() const override { return component; }
     ev::City* EditCity() override { return nullptr; }
     ev::City* GetCity() const override { return nullptr; }
     ev::Component component;
 };
 
-struct UnitSubject final : ModifierObject, ev::UnitInterface {
-    explicit UnitSubject(ev::Component component) : ModifierObject{0}, component{component} {}
+struct UnitSubject final : GameEffects::Objects::ModifierObject, ev::UnitInterface {
+    explicit UnitSubject(ev::Component component) : GameEffects::Objects::ModifierObject{0}, component{component} {}
     ev::Unit* EditUnit() override { return nullptr; }
     const ev::Unit* GetUnit() const override { return nullptr; }
     ev::Component GetUnitComponentId() const override { return component; }
@@ -26,11 +26,11 @@ struct UnitSubject final : ModifierObject, ev::UnitInterface {
 };
 
 struct EventFixture : OwnerFixture {
-    PlayerDistrictProduction districts{{}, {}};
-    DistrictProduction production{districts, yields, {&district}};
-    requirements::PlotConditions plot_events{b, {}};
+    GameCore::Player::Districts districts{{}, {}};
+    GameCore::City::Districts production{districts, yields, {&district}};
+    Requirements::PlotConditions plot_events{b, {}};
     std::string applications;
-    ModifierSystem system;
+    GameEffects::ModifierSystem system;
     ev::GameplayEvents events{objects, system};
 
     EventFixture() {
@@ -39,7 +39,7 @@ struct EventFixture : OwnerFixture {
         auto collection = std::make_shared<CollectionFactory>();
         collection->type = 10;
         collection->create = [](const Object& object) {
-            auto owner = std::make_shared<Owner>();
+            auto owner = std::make_shared<GameEffects::Collections::Owner>();
             owner->Initialize(object);
             return owner;
         };
@@ -56,9 +56,9 @@ struct EventFixture : OwnerFixture {
             return e;
         };
         system.GetLibrary().factories[12] =
-            std::make_shared<DynamicModifierFactory>(Resolve{}, collection, effect);
+            std::make_shared<GameEffects::Factories::DynamicModifierFactory>(Resolve{}, collection, effect);
         for (auto name : {"A", "B", "C"}) {
-            auto def = std::make_shared<SimpleModifierDefinition>();
+            auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
             def->id = name;
             def->type = name[0] == 'B' ? 99 : 12;
             def->run_once = name[0] == 'C';
@@ -115,9 +115,9 @@ void player_events() {
 
 void births() {
     EventFixture f;
-    using Ref = ev::GreatPersonIndividualReference;
+    using Ref = GameEffects::GreatPersonIndividualReference;
     auto& unit = f.unit;
-    init::StartingUnit other{0, 0, 43}, alias{0, 0, 42};
+    GameCore::Unit::Instance other{0, 0, 43}, alias{0, 0, 42};
     const Ref empty, first{&unit, 1};
     check(!empty.unit && empty.person == -1 && first == Ref::Create(&unit, 1) &&
           first != Ref{&unit, 2} && first != Ref{&alias, 1}, "pointer and person equality");
@@ -126,11 +126,11 @@ void births() {
           ev::UnitComponentLess(&unit, &other) && first < Ref{&other, 2} &&
           !(first < Ref{&other, 0}) && !(first < Ref{&unit, 2}), "strict comparison on both fields");
 
-    great_people::GreatPeople people{.classes = {{.unit = 0}}, .individuals = {{0, 0}, {0, 0, 3, true}},
+    GameCore::Game::GreatPeople people{.classes = {{.unit = 0}}, .individuals = {{0, 0}, {0, 0, 3, true}},
                                    .eras = {{0, 10}}};
-    score::Eras scores;
-    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
-    great_people::GreatGrants grants{f.grants, eras, f.defs};
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
     people.grants = &grants;
     f.grants.types = {{.hash = 0x1234, .base_moves = 2}};
     f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
@@ -168,7 +168,7 @@ void unit_events() {
     e.OnUnitAbilityEarned_AttachGameEffects(&u, 0);
     e.OnUnitPromotionEarned_AttachGameEffects(&u, 0);
     auto primary = f.objects.MakeObject(&u);
-    auto generic = f.objects.pool.Share(std::make_shared<UnitSubject>(unit_lifetime::GetComponentID(u)));
+    auto generic = f.objects.pool.Share(std::make_shared<UnitSubject>(UnitLifetime::GetComponentID(u)));
     f.system.AttachModifier(generic, "A", true);
     std::string trace;
     ability->GetOnDestroyed().Subscribe([&](const Object&) {

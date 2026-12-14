@@ -9,12 +9,12 @@
 
 #include <stdexcept>
 
-namespace c6::found_city {
+namespace Simulation::FoundCity {
 namespace {
 
 Id add(Id a, Id b) { return Id(Hash(a) + Hash(b)); }
 
-std::size_t yield_count(const CityResources& resources) {
+std::size_t yield_count(const GameCore::City::Resources& resources) {
     if (!resources.rates) return 0;
     const auto& yields = resources.rates->rules.defs.yields;
     return yields.empty() ? 6 : yields.size();
@@ -22,7 +22,7 @@ std::size_t yield_count(const CityResources& resources) {
 
 } // namespace
 
-void BindResourcePlots(Record& record, std::span<const Plot> plots) {
+void BindResourcePlots(GameCore::City::Instance& record, std::span<const GameCore::Map::Plot::CityAttributes> plots) {
     auto& resources = record.EditResources();
     // The native constructor already had the definition tables. Complete the
     // deferred allocation here without clearing changes made since construction.
@@ -40,37 +40,41 @@ void BindResourcePlots(Record& record, std::span<const Plot> plots) {
     record.growth.amenities.area = resources.area ? &*resources.area : nullptr;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x24222e0
-CityResources& Record::EditResources() { MarkEdited(&resources); return resources; }
+Resources& Instance::EditResources() { MarkEdited(&resources); return resources; }
 
 // Linux XP2 RVA 0x28c65d0
-void CityResources::Initialize(Record& record, std::span<const Plot> plots) {
+void Resources::Initialize(Instance& record, std::span<const GameCore::Map::Plot::CityAttributes> plots) {
     parent = &record;
     harvest_bonus = 0;
-    const auto yields = yield_count(*this);
-    by_count = {std::vector<Id>(yields)};
-    by_type = {std::vector<Id>(yields)};
+    const auto yields = Simulation::FoundCity::yield_count(*this);
+    by_count = {std::vector<Simulation::FoundCity::Id>(yields)};
+    by_type = {std::vector<Simulation::FoundCity::Id>(yields)};
     extra = diversity_bonus = 0;
     record.growth.amenities.extra_per_local_luxury = 0;
     terrain_modifiers.assign(rates ? rates->rules.defs.terrains.size() : 0, 0);
     specific_modifiers.assign(rates ? rates->rules.defs.resources.size() : 0, 0);
-    BindResourcePlots(record, plots);
+    Simulation::FoundCity::BindResourcePlots(record, plots);
 }
 
 // Linux XP2 RVA 0x28c6da0
-const Record& CityResources::GetCity() const {
+const Instance& Resources::GetCity() const {
     if (!parent) throw std::logic_error("city resources have no parent");
     return *parent;
 }
 
 // Linux XP2 RVA 0x28c6780
-Id CityResources::CountLocalResources(Hash resource_class) const {
+Simulation::FoundCity::Id Resources::CountLocalResources(Simulation::FoundCity::Hash resource_class) const {
     const auto& record = GetCity();
     const auto& tiles = area.value();
     const auto& rules = tiles.rules;
-    Id count = 0;
-    for (Hash i = 0; i < CityHexspace::GetNumPlots(); ++i) {
-        const auto* plot = CityHexspace::GetPlotFromCityIndex(rules.map, record, i);
+    Simulation::FoundCity::Id count = 0;
+    for (Simulation::FoundCity::Hash i = 0; i < Simulation::FoundCity::CityHexspace::GetNumPlots(); ++i) {
+        const auto* plot = Simulation::FoundCity::CityHexspace::GetPlotFromCityIndex(rules.map, record, i);
         if (!plot) continue;
         const auto* working = tiles.GetWorkingCity(plot->location);
         if (!working || working->key.id != record.GetID()) continue;
@@ -80,7 +84,7 @@ Id CityResources::CountLocalResources(Hash resource_class) const {
         case 0xa3fcd07b: // Bonus
         case 0xa9f06a65: // Luxury
         case 0xc163880a: // Strategic
-        case plot_yield::artifact_class:
+        case Simulation::PlotYield::artifact_class:
             if (tiles.GetResourceClassTypeHash(rules.defs.resources.at(type)) == resource_class) ++count;
             break;
         }
@@ -89,59 +93,59 @@ Id CityResources::CountLocalResources(Hash resource_class) const {
 }
 
 // Linux XP2 RVA 0x24222f0
-void CityResources::ChangeResourceYieldByCount(Id yield, Id delta) {
-    by_count[yield] = add(by_count[yield], delta);
+void Resources::ChangeResourceYieldByCount(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    by_count[yield] = Simulation::FoundCity::add(by_count[yield], delta);
 }
 
 // Linux XP2 RVA 0x2423340
-void CityResources::ChangeYieldByNumberOfResources(Id yield, Id delta) {
-    by_type[yield] = add(by_type[yield], delta);
+void Resources::ChangeYieldByNumberOfResources(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
+    by_type[yield] = Simulation::FoundCity::add(by_type[yield], delta);
 }
 
 // Linux XP2 RVA 0x28c6fb0
-Id CityResources::GetResourceYieldByCount(Id yield) const { return by_count[yield]; }
+Simulation::FoundCity::Id Resources::GetResourceYieldByCount(Simulation::FoundCity::Id yield) const { return by_count[yield]; }
 
 // Linux XP2 RVA 0x28c6fc0
-Id CityResources::GetYieldByNumberOfResources(Id yield) const { return by_type[yield]; }
+Simulation::FoundCity::Id Resources::GetYieldByNumberOfResources(Simulation::FoundCity::Id yield) const { return by_type[yield]; }
 
 // Linux XP2 RVA 0x2be5980
-Id CityResources::GetHarvestBonusModifier() const { return harvest_bonus; }
+Simulation::FoundCity::Id Resources::GetHarvestBonusModifier() const { return harvest_bonus; }
 
 // Linux XP2 RVA 0x24286c0
-void CityResources::ChangeHarvestBonusModifier(Id delta) {
-    harvest_bonus = add(harvest_bonus, delta);
+void Resources::ChangeHarvestBonusModifier(Simulation::FoundCity::Id delta) {
+    harvest_bonus = Simulation::FoundCity::add(harvest_bonus, delta);
 }
 
 // Linux XP2 RVA 0x242b280
-void CityResources::ChangeExtraAccumulationModifier(Id delta) {
-    extra = add(extra, delta);
+void Resources::ChangeExtraAccumulationModifier(Simulation::FoundCity::Id delta) {
+    extra = Simulation::FoundCity::add(extra, delta);
 }
 
 // Linux XP2 RVA 0x242b2a0
-void CityResources::ChangeExtraAccumulationForStrategicDiversityModifier(Id delta) {
-    diversity_bonus = add(diversity_bonus, delta);
+void Resources::ChangeExtraAccumulationForStrategicDiversityModifier(Simulation::FoundCity::Id delta) {
+    diversity_bonus = Simulation::FoundCity::add(diversity_bonus, delta);
 }
 
 // Linux XP2 RVA 0x242b2c0
-void CityResources::ChangeExtraAccumulationSpecificResourceModifier(Id resource, Id delta) {
+void Resources::ChangeExtraAccumulationSpecificResourceModifier(Simulation::FoundCity::Id resource, Simulation::FoundCity::Id delta) {
     auto& value = specific_modifiers.at(resource);
-    value = add(value, delta);
+    value = Simulation::FoundCity::add(value, delta);
 }
 
 // Linux XP2 RVA 0x242b6d0
-void CityResources::ChangeExtraAccumulationTerrainModifier(Id terrain, Id delta) {
+void Resources::ChangeExtraAccumulationTerrainModifier(Simulation::FoundCity::Id terrain, Simulation::FoundCity::Id delta) {
     auto& value = terrain_modifiers.at(terrain);
-    value = add(value, delta);
+    value = Simulation::FoundCity::add(value, delta);
 }
 
-} // namespace c6::found_city
+} // namespace GameCore::City
 
-namespace c6::resource_effects {
+namespace Simulation::ResourceModifiers {
 namespace {
 
 Id negate(Id amount) { return Id(0u - std::uint32_t(amount)); }
 
-void change_accumulation(PlayerResources& player, Id resource, Id delta) {
+void change_accumulation(GameCore::Player::Resources& player, Id resource, Id delta) {
     if (resource != -1) {
         player.ChangeExtraAccumulationModifier(resource, delta);
         return;
@@ -151,7 +155,7 @@ void change_accumulation(PlayerResources& player, Id resource, Id delta) {
     }
 }
 
-bool change_cap(PlayerResources& player, Id resource, Id delta, const ResourceEffects& effects) {
+bool change_cap(GameCore::Player::Resources& player, Id resource, Id delta, const ResourceEffects& effects) {
     if (!delta) return false;
     if (resource == -1) {
         for (Id i = 0; i < std::ssize(player.Stock()); ++i) {
@@ -167,29 +171,33 @@ bool change_cap(PlayerResources& player, Id resource, Id delta, const ResourceEf
 
 } // namespace
 
-using player_effects::AsInt;
+using PlayerEffects::AsInt;
 
 namespace {
-void grant_resource(builder::Player& player, Id resource, Id amount) {
+void grant_resource(GameCore::Player::Improvements& player, Id resource, Id amount) {
     if (!player.stock) throw std::logic_error("missing grant resource account");
     player.stock->ChangeFreeResources(resource, amount, player.effects);
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x236acc0
-bool GrantFreeResourceFromUnitPlot::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool GrantFreeResourceFromUnitPlot::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x236ad40
-bool GrantFreeResourceFromUnitPlot::Apply(const initialization::StartingUnit& unit, builder::World& world) const {
+bool GrantFreeResourceFromUnitPlot::Apply(const GameCore::Unit::Instance& unit, GameCore::Map::Improvement::Builder& world) const {
     const auto& rules = world.yields;
-    const Id owner = unit.GetOwner();
+    const Simulation::ResourceModifiers::Id owner = unit.GetOwner();
     const auto* plot = unit.GetPlot(rules.map);
     if (plot) {
-        const Id type = rules.GetVisibleResource(owner, GrowthPlots::GetResourceType(rules.plots.at(plot->index)));
-        if (type != -1) grant_resource(world.players.at(owner), type, amount);
+        const Simulation::ResourceModifiers::Id type = rules.GetVisibleResource(owner, Simulation::GrowthPlots::GetResourceType(rules.plots.at(plot->index)));
+        if (type != -1) Simulation::ResourceModifiers::grant_resource(world.players.at(owner), type, amount);
     }
     return false;
 }
@@ -201,32 +209,32 @@ bool GrantFreeResourceFromUnitPlot::Remove() const { return false; }
 bool GrantFreeResourceFromUnitPlot::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236ae00
-bool GrantFreeResourceInCity::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool GrantFreeResourceInCity::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x236aec0
-bool GrantFreeResourceInCity::Apply(const Record& city, builder::World& world) const {
-    grant_resource(world.players.at(city.GetOwner()), resource, amount);
+bool GrantFreeResourceInCity::Apply(const GameCore::City::Instance& city, GameCore::Map::Improvement::Builder& world) const {
+    Simulation::ResourceModifiers::grant_resource(world.players.at(city.GetOwner()), resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x236aef0
-bool GrantFreeResourceInCity::Remove(const Record& city, builder::World& world) const {
-    grant_resource(world.players.at(city.GetOwner()), resource, negate(amount));
+bool GrantFreeResourceInCity::Remove(const GameCore::City::Instance& city, GameCore::Map::Improvement::Builder& world) const {
+    Simulation::ResourceModifiers::grant_resource(world.players.at(city.GetOwner()), resource, Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x236af40
-bool GrantFreeResourceVisibility::Initialize(const Arguments& args) {
+bool GrantFreeResourceVisibility::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x236afb0
-bool GrantFreeResourceVisibility::Apply(resource_reveal::Resources& player) const {
+bool GrantFreeResourceVisibility::Apply(Simulation::ResourceReveal::Resources& player) const {
     player.SetFreeResourceVisibility(resource);
     return false;
 }
@@ -238,299 +246,303 @@ bool GrantFreeResourceVisibility::Remove() const { return false; }
 bool GrantFreeResourceVisibility::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a39c0
-bool AdjustCityResourceHarvestBonus::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustCityResourceHarvestBonus::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3a40
-bool AdjustCityResourceHarvestBonus::Apply(Record& city) const {
+bool AdjustCityResourceHarvestBonus::Apply(GameCore::City::Instance& city) const {
     city.EditResources().ChangeHarvestBonusModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3a60
-bool AdjustCityResourceHarvestBonus::Remove(Record& city) const {
-    city.EditResources().ChangeHarvestBonusModifier(negate(amount));
+bool AdjustCityResourceHarvestBonus::Remove(GameCore::City::Instance& city) const {
+    city.EditResources().ChangeHarvestBonusModifier(Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce710
-bool AdjustCityExtraAccumulate::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustCityExtraAccumulate::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce790
-bool AdjustCityExtraAccumulate::Apply(Record& city) const {
+bool AdjustCityExtraAccumulate::Apply(GameCore::City::Instance& city) const {
     city.EditResources().ChangeExtraAccumulationModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce7b0
-bool AdjustCityExtraAccumulate::Remove(Record& city) const {
-    city.EditResources().ChangeExtraAccumulationModifier(negate(amount));
+bool AdjustCityExtraAccumulate::Remove(GameCore::City::Instance& city) const {
+    city.EditResources().ChangeExtraAccumulationModifier(Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce7f0
-bool AdjustCityExtraAccumulateForStrategicDiversity::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustCityExtraAccumulateForStrategicDiversity::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce870
-bool AdjustCityExtraAccumulateForStrategicDiversity::Apply(Record& city) const {
+bool AdjustCityExtraAccumulateForStrategicDiversity::Apply(GameCore::City::Instance& city) const {
     city.EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce890
-bool AdjustCityExtraAccumulateForStrategicDiversity::Remove(Record& city) const {
-    city.EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(negate(amount));
+bool AdjustCityExtraAccumulateForStrategicDiversity::Remove(GameCore::City::Instance& city) const {
+    city.EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce8d0
-bool AdjustCityExtraAccumulateSpecificResource::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustCityExtraAccumulateSpecificResource::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23ce990
-bool AdjustCityExtraAccumulateSpecificResource::Apply(Record& city) const {
+bool AdjustCityExtraAccumulateSpecificResource::Apply(GameCore::City::Instance& city) const {
     city.EditResources().ChangeExtraAccumulationSpecificResourceModifier(resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce9b0
-bool AdjustCityExtraAccumulateSpecificResource::Remove(Record& city) const {
-    city.EditResources().ChangeExtraAccumulationSpecificResourceModifier(resource, negate(amount));
+bool AdjustCityExtraAccumulateSpecificResource::Remove(GameCore::City::Instance& city) const {
+    city.EditResources().ChangeExtraAccumulationSpecificResourceModifier(resource, Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce9f0
-bool AdjustCityExtraAmenityForLuxuryDiversity::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustCityExtraAmenityForLuxuryDiversity::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23cea70
-bool AdjustCityExtraAmenityForLuxuryDiversity::Apply(Record& city) const {
+bool AdjustCityExtraAmenityForLuxuryDiversity::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeExtraAmenityModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cea90
-bool AdjustCityExtraAmenityForLuxuryDiversity::Remove(Record& city) const {
-    city.growth.amenities.ChangeExtraAmenityModifier(negate(amount));
+bool AdjustCityExtraAmenityForLuxuryDiversity::Remove(GameCore::City::Instance& city) const {
+    city.growth.amenities.ChangeExtraAmenityModifier(Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d01e0
-bool AdjustExtraAccumaltionTerrainModifier::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustExtraAccumaltionTerrainModifier::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     terrain = args.terrain_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d02a0
-bool AdjustExtraAccumaltionTerrainModifier::Apply(Record& city) const {
+bool AdjustExtraAccumaltionTerrainModifier::Apply(GameCore::City::Instance& city) const {
     city.EditResources().ChangeExtraAccumulationTerrainModifier(terrain, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d02c0
-bool AdjustExtraAccumaltionTerrainModifier::Remove(Record& city) const {
-    city.EditResources().ChangeExtraAccumulationTerrainModifier(terrain, negate(amount));
+bool AdjustExtraAccumaltionTerrainModifier::Remove(GameCore::City::Instance& city) const {
+    city.EditResources().ChangeExtraAccumulationTerrainModifier(terrain, Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d4160
-bool AdjustPlayerPreventHarvestResource::Initialize(const Arguments& args) {
+bool AdjustPlayerPreventHarvestResource::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
     enabled = args.enable;
     return true;
 }
 
 // Linux XP2 RVA 0x23d41c0
-bool AdjustPlayerPreventHarvestResource::Apply(PlayerResources& player) const {
+bool AdjustPlayerPreventHarvestResource::Apply(GameCore::Player::Resources& player) const {
     player.ChangePreventHarvestResource(enabled ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d41f0
-bool AdjustPlayerPreventHarvestResource::Remove(PlayerResources& player) const {
+bool AdjustPlayerPreventHarvestResource::Remove(GameCore::Player::Resources& player) const {
     player.ChangePreventHarvestResource(enabled ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d43a0
-bool AdjustPlayerResourceAccumulationModifier::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerResourceAccumulationModifier::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d4460
-bool AdjustPlayerResourceAccumulationModifier::Apply(PlayerResources& player) const {
-    change_accumulation(player, resource, amount);
+bool AdjustPlayerResourceAccumulationModifier::Apply(GameCore::Player::Resources& player) const {
+    Simulation::ResourceModifiers::change_accumulation(player, resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d4540
-bool AdjustPlayerResourceAccumulationModifier::Remove(PlayerResources& player) const {
-    change_accumulation(player, resource, negate(amount));
+bool AdjustPlayerResourceAccumulationModifier::Remove(GameCore::Player::Resources& player) const {
+    Simulation::ResourceModifiers::change_accumulation(player, resource, Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d4640
-bool AdjustPlayerResourceStockpileCap::Initialize(const Arguments& args) {
+bool AdjustPlayerResourceStockpileCap::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
     resource = args.resource_type;
-    amount = AsInt(args.amount_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23d4700
-bool AdjustPlayerResourceStockpileCap::Apply(PlayerResources& player, const ResourceEffects& effects) const {
-    return change_cap(player, resource, amount, effects);
+bool AdjustPlayerResourceStockpileCap::Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
+    return Simulation::ResourceModifiers::change_cap(player, resource, amount, effects);
 }
 
 // Linux XP2 RVA 0x23d4890
-bool AdjustPlayerResourceStockpileCap::Remove(PlayerResources& player, const ResourceEffects& effects) const {
-    return change_cap(player, resource, negate(amount), effects);
+bool AdjustPlayerResourceStockpileCap::Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
+    return Simulation::ResourceModifiers::change_cap(player, resource, Simulation::ResourceModifiers::negate(amount), effects);
 }
 
 // Linux XP2 RVA 0x23d3a50
-bool AdjustPlayerFreeResourceImportExtraction::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerFreeResourceImportExtraction::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d3b10
-bool AdjustPlayerFreeResourceImportExtraction::Apply(PlayerResources& player) const {
+bool AdjustPlayerFreeResourceImportExtraction::Apply(GameCore::Player::Resources& player) const {
     player.ChangeImportResourceExtracted(resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3b30
-bool AdjustPlayerFreeResourceImportExtraction::Remove(PlayerResources& player) const {
-    player.ChangeImportResourceExtracted(resource, negate(amount));
+bool AdjustPlayerFreeResourceImportExtraction::Remove(GameCore::Player::Resources& player) const {
+    player.ChangeImportResourceExtracted(resource, Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234e8a0
-bool AdjustPlayerFreeResourceImport::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerFreeResourceImport::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x234e960
-bool AdjustPlayerFreeResourceImport::Apply(deals::Player& player) const {
+bool AdjustPlayerFreeResourceImport::Apply(Simulation::Deals::Player& player) const {
     player.BeginImportResource(resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234e980
-bool AdjustPlayerFreeResourceImport::Remove(deals::Player& player) const {
+bool AdjustPlayerFreeResourceImport::Remove(Simulation::Deals::Player& player) const {
     player.EndImportResource(resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2b20
-bool AdjustPlayerBanResource::Initialize(const Arguments& args) {
+bool AdjustPlayerBanResource::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d2b90
-bool AdjustPlayerBanResource::Apply(PlayerResources& player) const {
+bool AdjustPlayerBanResource::Apply(GameCore::Player::Resources& player) const {
     player.ChangeBannedResource(resource, 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2bb0
-bool AdjustPlayerBanResource::Remove(PlayerResources& player) const {
+bool AdjustPlayerBanResource::Remove(GameCore::Player::Resources& player) const {
     player.ChangeBannedResource(resource, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3e40
-bool AdjustPlayerNoCapResource::Initialize(const Arguments& args) {
+bool AdjustPlayerNoCapResource::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d3eb0
-bool AdjustPlayerNoCapResource::Apply(PlayerResources& player) const {
+bool AdjustPlayerNoCapResource::Apply(GameCore::Player::Resources& player) const {
     player.ChangeNoCapResource(resource, 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3ed0
-bool AdjustPlayerNoCapResource::Remove(PlayerResources& player) const {
+bool AdjustPlayerNoCapResource::Remove(GameCore::Player::Resources& player) const {
     player.ChangeNoCapResource(resource, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x234e9d0
-bool AdjustPlayerFullAccessOneStrategic::Initialize(const Arguments& args) {
+bool AdjustPlayerFullAccessOneStrategic::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
     access = args.access;
     return true;
 }
 
 // Linux XP2 RVA 0x234ea30
-bool AdjustPlayerFullAccessOneStrategic::Apply(PlayerResources& player) const {
+bool AdjustPlayerFullAccessOneStrategic::Apply(GameCore::Player::Resources& player) const {
     player.SetFullAccessOneStrategic(access);
     return true;
 }
 
 // Linux XP2 RVA 0x234ea50
-bool AdjustPlayerFullAccessOneStrategic::Remove(PlayerResources& player) const {
+bool AdjustPlayerFullAccessOneStrategic::Remove(GameCore::Player::Resources& player) const {
     player.SetFullAccessOneStrategic(!access);
     return true;
 }
 
 // Linux XP2 RVA 0x234f800
-bool AdjustPlayerOwnedBonusResourceAmenities::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerOwnedBonusResourceAmenities::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234f880
-bool AdjustPlayerOwnedBonusResourceAmenities::Apply(PlayerResources& player, const ResourceEffects& effects) const {
+bool AdjustPlayerOwnedBonusResourceAmenities::Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
     player.ChangeExtraAmenitiesPerOwnedBonusResource(amount, effects);
     return true;
 }
 
 // Linux XP2 RVA 0x234f8a0
-bool AdjustPlayerOwnedBonusResourceAmenities::Remove(PlayerResources& player, const ResourceEffects& effects) const {
-    player.ChangeExtraAmenitiesPerOwnedBonusResource(negate(amount), effects);
+bool AdjustPlayerOwnedBonusResourceAmenities::Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
+    player.ChangeExtraAmenitiesPerOwnedBonusResource(Simulation::ResourceModifiers::negate(amount), effects);
     return true;
 }
 
 // Linux XP2 RVA 0x234f8e0
-bool AdjustPlayerOwnedLuxuryAmenities::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerOwnedLuxuryAmenities::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234f960
-bool AdjustPlayerOwnedLuxuryAmenities::Apply(PlayerResources& player, const ResourceEffects& effects) const {
+bool AdjustPlayerOwnedLuxuryAmenities::Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
     player.ChangeExtraAmenitiesPerOwnedLuxuryResource(amount, effects);
     return true;
 }
 
 // Linux XP2 RVA 0x234f980
-bool AdjustPlayerOwnedLuxuryAmenities::Remove(PlayerResources& player, const ResourceEffects& effects) const {
-    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(negate(amount), effects);
+bool AdjustPlayerOwnedLuxuryAmenities::Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
+    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(Simulation::ResourceModifiers::negate(amount), effects);
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::ResourceModifiers {
+
 namespace {
-void change_free_extraction(PlayerResources& player, Id resource, Id delta) {
+void change_free_extraction(GameCore::Player::Resources& player, Id resource, Id delta) {
     if (resource != -1) {
         player.ChangeFreeResourcesExtracted(resource, delta);
         return;
@@ -543,47 +555,47 @@ void change_free_extraction(PlayerResources& player, Id resource, Id delta) {
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23dcf10
-bool GrantPlayerFreeResourceExtracted::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool GrantPlayerFreeResourceExtracted::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23dcfd0
-bool GrantPlayerFreeResourceExtracted::Apply(PlayerResources& player) const {
-    change_free_extraction(player, resource, amount);
+bool GrantPlayerFreeResourceExtracted::Apply(GameCore::Player::Resources& player) const {
+    Simulation::ResourceModifiers::change_free_extraction(player, resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23dd0a0
-bool GrantPlayerFreeResourceExtracted::Remove(PlayerResources& player) const {
-    change_free_extraction(player, resource, negate(amount));
+bool GrantPlayerFreeResourceExtracted::Remove(GameCore::Player::Resources& player) const {
+    Simulation::ResourceModifiers::change_free_extraction(player, resource, Simulation::ResourceModifiers::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23dcb70
-bool GrantFreeResourceExtracted::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool GrantFreeResourceExtracted::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     resource = args.resource_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23dcc30
-bool GrantFreeResourceExtracted::Apply(const Record& city, const Resolve& resolve) const {
-    change_free_extraction(resolve(city.GetOwner()), resource, amount);
+bool GrantFreeResourceExtracted::Apply(const GameCore::City::Instance& city, const Resolve& resolve) const {
+    Simulation::ResourceModifiers::change_free_extraction(resolve(city.GetOwner()), resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23dcd10
-bool GrantFreeResourceExtracted::Remove(const Record& city, const Resolve& resolve) const {
-    change_free_extraction(resolve(city.GetOwner()), resource, negate(amount));
+bool GrantFreeResourceExtracted::Remove(const GameCore::City::Instance& city, const Resolve& resolve) const {
+    Simulation::ResourceModifiers::change_free_extraction(resolve(city.GetOwner()), resource, Simulation::ResourceModifiers::negate(amount));
     return true;
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x23ce6f0
 const char* AdjustCityExtraAccumulate::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION"; }
@@ -606,10 +618,6 @@ void AdjustCityExtraAccumulate::Construct() {
     ::xp2::unimplemented(0x25e94c0);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x23ce7d0
 const char* AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION_FOR_STRATEGIC_DIVERSITY"; }
 
@@ -630,10 +638,6 @@ void AdjustCityExtraAccumulateForStrategicDiversity::Construct() {
     */
     ::xp2::unimplemented(0x25e9a20);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x23ce8b0
 const char* AdjustCityExtraAccumulateSpecificResource::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION_SPECIFIC_RESOURCE"; }
@@ -656,10 +660,6 @@ void AdjustCityExtraAccumulateSpecificResource::Construct() {
     ::xp2::unimplemented(0x25e9f80);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x23ce9d0
 const char* AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY"; }
 
@@ -680,10 +680,6 @@ void AdjustCityExtraAmenityForLuxuryDiversity::Construct() {
     */
     ::xp2::unimplemented(0x25ea4e0);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x23a39a0
 const char* AdjustCityResourceHarvestBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_RESOURCE_HARVEST_BONUS"; }
@@ -706,10 +702,6 @@ void AdjustCityResourceHarvestBonus::Construct() {
     ::xp2::unimplemented(0x257ddb0);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x23d01c0
 const char* AdjustExtraAccumaltionTerrainModifier::GetTypeName() { return "EFFECT_ADJUST_EXTRA_ACCUMALATION_TERRAIN"; }
 
@@ -730,10 +722,6 @@ void AdjustExtraAccumaltionTerrainModifier::Construct() {
     */
     ::xp2::unimplemented(0x25f1ae0);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x23d2b00
 const char* AdjustPlayerBanResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_RESOURCE"; }
@@ -756,10 +744,6 @@ void AdjustPlayerBanResource::Construct() {
     ::xp2::unimplemented(0x25fbef0);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x234e880
 const char* AdjustPlayerFreeResourceImport::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_RESOURCE_IMPORT"; }
 
@@ -781,10 +765,6 @@ void AdjustPlayerFreeResourceImport::Construct() {
     ::xp2::unimplemented(0x2495700);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x23d3a30
 const char* AdjustPlayerFreeResourceImportExtraction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_RESOURCE_IMPORT_EXTRACTION"; }
 
@@ -805,10 +785,6 @@ void AdjustPlayerFreeResourceImportExtraction::Construct() {
     */
     ::xp2::unimplemented(0x25ffad0);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x234e9a0
 const char* AdjustPlayerFullAccessOneStrategic::GetTypeName() { return "EFFECT_ADJUST_FULL_ACCESS_ONE_STRATEGIC"; }
@@ -834,10 +810,6 @@ void AdjustPlayerFullAccessOneStrategic::Construct() {
     ::xp2::unimplemented(0x2495c60);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x23d3e20
 const char* AdjustPlayerNoCapResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_NO_CAP_RESOURCE"; }
 
@@ -858,10 +830,6 @@ void AdjustPlayerNoCapResource::Construct() {
     */
     ::xp2::unimplemented(0x2601050);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x234f7e0
 const char* AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() { return "EFFECT_ADJUST_OWNED_BONUS_RESOURCE_EXTRA_AMENITIES"; }
@@ -884,10 +852,6 @@ void AdjustPlayerOwnedBonusResourceAmenities::Construct() {
     ::xp2::unimplemented(0x2499dc0);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x234f8c0
 const char* AdjustPlayerOwnedLuxuryAmenities::GetTypeName() { return "EFFECT_ADJUST_OWNED_LUXURY_EXTRA_AMENITIES"; }
 
@@ -909,10 +873,6 @@ void AdjustPlayerOwnedLuxuryAmenities::Construct() {
     ::xp2::unimplemented(0x249a320);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x23d4140
 const char* AdjustPlayerPreventHarvestResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_PREVENT_HARVEST_RESOURCE"; }
 
@@ -933,10 +893,6 @@ void AdjustPlayerPreventHarvestResource::Construct() {
     */
     ::xp2::unimplemented(0x2602070);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x23d42f0
 const char* AdjustPlayerResourceAccumulationModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER"; }
@@ -971,10 +927,6 @@ void AdjustPlayerResourceAccumulationModifier::Construct() {
     ::xp2::unimplemented(0x2602b60);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x23d4620
 const char* AdjustPlayerResourceStockpileCap::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP"; }
 
@@ -995,10 +947,6 @@ void AdjustPlayerResourceStockpileCap::Construct() {
     */
     ::xp2::unimplemented(0x26030c0);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x23dcb50
 const char* GrantFreeResourceExtracted::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_EXTRACTED"; }
@@ -1021,10 +969,6 @@ void GrantFreeResourceExtracted::Construct() {
     ::xp2::unimplemented(0x261ea60);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x236aca0
 const char* GrantFreeResourceFromUnitPlot::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_FROM_UNIT_PLOT"; }
 
@@ -1045,10 +989,6 @@ void GrantFreeResourceFromUnitPlot::Construct() {
     */
     ::xp2::unimplemented(0x24e6590);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x236ade0
 const char* GrantFreeResourceInCity::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_IN_CITY"; }
@@ -1071,10 +1011,6 @@ void GrantFreeResourceInCity::Construct() {
     ::xp2::unimplemented(0x24e6af0);
 }
 
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
-
 // Linux XP2 RVA 0x236af20
 const char* GrantFreeResourceVisibility::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_VISIBILITY"; }
 
@@ -1095,10 +1031,6 @@ void GrantFreeResourceVisibility::Construct() {
     */
     ::xp2::unimplemented(0x24e7050);
 }
-
-} // namespace c6::resource_effects
-
-namespace c6::resource_effects {
 
 // Linux XP2 RVA 0x23dcef0
 const char* GrantPlayerFreeResourceExtracted::GetTypeName() { return "EFFECT_GRANT_PLAYER_FREE_RESOURCE_EXTRACTED"; }
@@ -1121,4 +1053,4 @@ void GrantPlayerFreeResourceExtracted::Construct() {
     ::xp2::unimplemented(0x261f520);
 }
 
-} // namespace c6::resource_effects
+} // namespace GameEffects::Effects

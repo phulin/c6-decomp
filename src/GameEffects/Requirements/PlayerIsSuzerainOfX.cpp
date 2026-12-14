@@ -1,8 +1,8 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2386cc0
 void PlayerIsSuzerainOfX::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

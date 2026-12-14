@@ -7,7 +7,7 @@
 
 namespace {
 
-using namespace c6::policies;
+using namespace Simulation::Policies;
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -15,8 +15,8 @@ void Check(bool condition, const char* message) {
 
 struct Fixture {
     Rules rules;
-    c6::civics::GameCulture culture;
-    c6::research::GameTechs technologies;
+    GameCore::Game::Culture culture;
+    GameCore::Game::Techs technologies;
 
     Fixture() {
         culture.definitions.resize(41, {20});
@@ -40,11 +40,11 @@ void ArchivedChoices() {
     rules.policies[53] = {0, 26};
     rules.obsolete = {{3, 53}};
     rules.governments[1].policy_to_unlock = 103;
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{rules, f.culture, player, f.technologies, techs, 1};
     PlayerPolicies p(rules);
-    ReplaceGovernmentSlotType founding_fathers;
+    GameEffects::Effects::ReplaceGovernmentSlotType founding_fathers;
     Check(founding_fathers.Initialize({.added = 4, .replaced = 2, .replaces_all = true})
         && founding_fathers.Apply({p, c}), "Founding Fathers slot replacement");
     Check(p.SetCurrentGovernment(c, 0) && p.slots == std::vector<Slot>{{1}, {0}}, "Chiefdom");
@@ -96,8 +96,8 @@ void Eligibility() {
     age.minimum_era = 1;
     age.maximum_era = 2;
     age.exclusive_to = {1, 0};
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{r, f.culture, player, f.technologies, techs};
     PlayerPolicies p(r);
     p.current = 0;
@@ -142,7 +142,7 @@ void Eligibility() {
             && state.GetSlotPolicy(0) == none, "obsolete signal state");
         Check(count == reports, "previous report sent before next removal");
         ++count;
-    }, [&](c6::civics::Report event, int id) {
+    }, [&](Simulation::Civics::Report event, int id) {
         Check(count == reports + 1 && static_cast<std::uint32_t>(event) == 0xd127ff37 && id == 3,
             "original policy reported after signal");
         ++reports;
@@ -151,7 +151,7 @@ void Eligibility() {
 }
 
 void FillStorage() {
-    using namespace c6::policies::detail;
+    using namespace Simulation::Policies::Detail;
     constexpr Fill a{0, false, 1, 2}, b{5, true, 3, 7}, c{2, false, 2, 0}, d{3, true, 0, 0};
     for (auto move : {MoveBackwardImpl, MoveBackwardChooser, MoveBackwardGeneric, MoveBackward}) {
         std::array entries{a, b, c, d};
@@ -194,8 +194,8 @@ void SlotTypes() {
     f.rules.allows_any = std::vector<bool>(13);
     f.rules.allows_any[4] = true;
     f.rules.policies.push_back({12});
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs};
     PlayerPolicies p(f.rules);
     p.current = 0;
@@ -214,8 +214,8 @@ void SlotTypes() {
 
 void Assignments() {
     Fixture f;
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs};
     player.SetCivic(f.culture, 0, true);
     PlayerPolicies p(f.rules);
@@ -274,10 +274,10 @@ void HistoryOrdering() {
     f.culture.definitions[1].cost = f.culture.definitions[2].cost = 40;
     f.culture.definitions[3].present = false;
     f.culture.nodes[0].cost_q8 = 99 * 256;
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs};
-    detail::PreviousGovernmentPolicySort sort{c};
+    Detail::PreviousGovernmentPolicySort sort{c};
     Check(sort({1, 1}, {1, 0}) && !sort({1, 0}, {1, 1}), "definition costs ignore node costs");
     Check(!sort({1, 1}, {0, 2}) && !sort({0, 2}, {1, 1}), "ties ignore slot types");
     for (int id : {3, 4, 5, 6}) {
@@ -350,10 +350,10 @@ void HistoryOrdering() {
 
 void HistoryHeap() {
     Fixture f;
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs};
-    detail::PreviousGovernmentPolicySort sort{c};
+    Detail::PreviousGovernmentPolicySort sort{c};
     std::vector<Slot> rows{{0, 0}, {1, 1}, {2, 2}, {3, 3}};
     sort.PushHeap(rows, 3, 1, {4});
     Check(rows == std::vector<Slot>{{0, 0}, {4}, {2, 2}, {1, 1}}, "push stops at subtree root");
@@ -380,10 +380,10 @@ void HistoryHeap() {
 }
 
 void SlotEffects() {
-    using c6::civics::Report;
+    using Simulation::Civics::Report;
     Fixture f;
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs, 7};
     player.SetCivic(f.culture, 0, true);
     PlayerPolicies p(f.rules);
@@ -404,7 +404,7 @@ void SlotEffects() {
         if (report == Report::civic_completion_changed)
             Check(!p.PolicyChangeMade(7) && player.completed_this_turn, "change before completion event");
     }};
-    AdjustGovernmentSlotType grant;
+    GameEffects::Effects::AdjustGovernmentSlotType grant;
     Check(grant.Initialize({.type = 1}) && grant.Apply(target)
         && p.slots == std::vector<Slot>{{1, 0}, {0, 2}, {1}} && p.additions == std::vector<int>{1}
         && signals == std::vector{Signal::PolicyRemoved, Signal::PolicyRemoved, Signal::SlotsBuilt}
@@ -432,7 +432,7 @@ void SlotEffects() {
         Check(false, "invalid removal should be silent");
     });
 
-    ReplaceGovernmentSlotType replace;
+    GameEffects::Effects::ReplaceGovernmentSlotType replace;
     p.SlotPolicy(c, 0, 0);
     p.previous = {{0, 3}};
     Check(replace.Initialize({.added = 4, .replaced = 1, .replaces_all = true})
@@ -454,8 +454,8 @@ void SlotEffects() {
 
 void GovernmentModifiers() {
     Fixture f;
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs};
     PlayerPolicies p(f.rules);
     p.SetCurrentGovernment(c, 0);
@@ -471,7 +471,7 @@ void GovernmentModifiers() {
     Check(p.modifiers[0].delta == std::numeric_limits<int>::min(), "wrap modifier addition");
     p.RemoveGovernmentTypeSlotModifier(c, 1, 4, true);
     Check(p.modifiers[0].delta == std::numeric_limits<int>::max(), "wrap modifier reversal");
-    AdjustGovernmentSlots effect;
+    GameEffects::Effects::AdjustGovernmentSlots effect;
     std::vector<int> sizes;
     SlotTarget target{p, c, [&](const auto& state, Signal signal, int) {
         if (signal == Signal::SlotsBuilt) sizes.push_back(state.GetNumPolicySlots());
@@ -490,7 +490,7 @@ void GovernmentModifiers() {
 }
 
 void BuildingLegacy() {
-    using c6::civics::Report;
+    using Simulation::Civics::Report;
     Fixture f;
     auto& r = f.rules;
     r.governments[0].policy_to_unlock = 0;
@@ -498,9 +498,9 @@ void BuildingLegacy() {
     r.governments.push_back({{}, none, 2, 0});
     r.governments_by_tier = {{none, 2, 1, 1}, {}};
     r.buildings = {{}, {false, 0}, {true, 0}, {true, 1}, {true, none}};
-    c6::civics::PlayerCulture player(f.culture);
+    GameCore::Player::Culture player(f.culture);
     player.owner = 2;
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{r, f.culture, player, f.technologies, techs, 8};
     PlayerPolicies p(r);
     Check(p.GetPolicyToUnlock(r, 2) == none, "no government or prior tier");
@@ -557,8 +557,8 @@ void Rebuilding() {
     f.rules.policies[1].civic = 1;
     f.rules.policies[2].civic = none;
     f.rules.policies[3].exclusive_to = {1};
-    c6::civics::PlayerCulture player(f.culture);
-    c6::research::PlayerTechs techs(f.technologies);
+    GameCore::Player::Culture player(f.culture);
+    GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs};
     player.SetCivic(f.culture, 0, true);
     player.SetCivic(f.culture, 1, true);

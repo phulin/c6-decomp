@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Improvement_Tourism.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2200270
 void Improvement_Tourism::SetImprovementType(const char* improvementType) {
     m_ImprovementType = improvementType ? improvementType : "";
-    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
+    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
 }
 
 // Linux XP2 RVA 0x22002b0
@@ -24,7 +24,7 @@ void Improvement_Tourism::SetPrereqTech(const char* prereqTech) {
 // Linux XP2 RVA 0x2200370
 void Improvement_Tourism::SetTourismSource(const char* tourismSource) {
     m_TourismSource = tourismSource ? tourismSource : "";
-    m_TourismSourceHash = tourismSource ? c6::initialization::MakeHash(tourismSource) : 0;
+    m_TourismSourceHash = tourismSource ? GameCore::Utilities::MakeHash(tourismSource) : 0;
 }
 
 // Linux XP2 RVA 0x223c0c0

@@ -3,74 +3,78 @@
 
 #include <bit>
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x2372b80
-CombatResultsObject::CombatResultsObject(Objects& objects, const ranged_operations::Results* results)
+CombatResults::CombatResults(Simulation::Modifiers::Events::Objects& objects, const GameCore::Combat::Results* results)
     : ModifierObject(0), objects(objects), results(results) {
     temporary = IsTemporary();
     for (auto& value : rolls) value = objects.world.grants.game.GetRandNum(100);
 }
 
 // Linux XP2 RVA 0x2372c60
-ObjectTypeId CombatResultsObject::GetTypeId() const {
-    return std::bit_cast<ObjectTypeId>(std::array{0x459982db00a1ee72ULL, 0xde2e959e0b491889ULL});
+Simulation::Modifiers::ObjectTypeId CombatResults::GetTypeId() const {
+    return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(std::array{0x459982db00a1ee72ULL, 0xde2e959e0b491889ULL});
 }
 
 // Linux XP2 RVA 0x2372d00
-ObjectInterface* CombatResultsObject::QueryInterface(const ObjectTypeId& type, bool report) {
-    if (type == ICombatResultsInterface::GetInterfaceTypeId()) return static_cast<CombatResultsInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
-    if (type == IRandomInterface::GetInterfaceTypeId()) return static_cast<RandomInterface*>(this);
+Simulation::Modifiers::Events::ObjectInterface* CombatResults::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
+    if (type == GameEffects::ICombatResultsInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::CombatResultsInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
+    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::RandomInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2373020
-bool CombatResultsObject::IsTemporary() const { return true; }
+bool CombatResults::IsTemporary() const { return true; }
 
 // Linux XP2 RVA 0x2372f30
-bool CombatResultsObject::Less(const ModifierObject& other) const {
+bool CombatResults::Less(const ModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
     return GetInstanceId() < other.GetInstanceId();
 }
 
 // Linux XP2 RVA 0x2372fc0
-bool CombatResultsObject::Equal(const ModifierObject& other) const {
+bool CombatResults::Equal(const ModifierObject& other) const {
     return other.GetTypeId() == GetTypeId() && GetInstanceId() == other.GetInstanceId();
 }
 
 // Linux XP2 RVA 0x2373030
-const ranged_operations::Results* CombatResultsObject::GetCombatResults() const { return results; }
+const GameCore::Combat::Results* CombatResults::GetCombatResults() const { return results; }
 
 // Linux XP2 RVA 0x2373050
-const Map::Plot* CombatResultsObject::GetPlot() const {
+const GameCore::Map::IInstance::Plot* CombatResults::GetPlot() const {
     return objects.plots.map.GetPlot(results->GetLocation());
 }
 
 // Linux XP2 RVA 0x23730a0
-Id CombatResultsObject::GetPlotIndex() const {
+Simulation::Modifiers::Id CombatResults::GetPlotIndex() const {
     return GetPlot() ? GetPlot()->GetIndex(objects.plots.map) : -1;
 }
 
 // Linux XP2 RVA 0x23730e0
-PlotCoord CombatResultsObject::GetPlotLocation() const { return results->GetLocation(); }
+Simulation::PlotCoord CombatResults::GetPlotLocation() const { return results->GetLocation(); }
 
 // Linux XP2 RVA 0x2434eb0
-bool CombatResultsObject::IsFixedLocation() const { return true; }
+bool CombatResults::IsFixedLocation() const { return true; }
 
 // Linux XP2 RVA 0x2373120
-Id CombatResultsObject::GetRandomValue(Id index) const {
+Simulation::Modifiers::Id CombatResults::GetRandomValue(Simulation::Modifiers::Id index) const {
     return std::uint32_t(index) < rolls.size() ? rolls[index] : 100;
 }
 
+} // namespace GameEffects::Objects
+
+namespace Simulation::Modifiers::Events {
+
 // Linux XP2 RVA 0x233fc30
-Object MakeObject(Objects& objects, const ranged_operations::Results* results) {
-    return objects.pool.Share(std::make_shared<CombatResultsObject>(objects, results));
+Object MakeObject(Objects& objects, const GameCore::Combat::Results* results) {
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::CombatResults>(objects, results));
 }
 
-void BindCombatResults(Objects& objects, requirements::CombatConditions& conditions) {
-    conditions.results = [&objects](const requirements::Object& subject) -> const ranged_operations::Results* {
+void BindCombatResults(Objects& objects, Requirements::CombatConditions& conditions) {
+    conditions.results = [&objects](const Requirements::Object& subject) -> const GameCore::Combat::Results* {
         if (!subject) return nullptr;
         auto owner = objects.pool.FindObject(subject->GetInstanceId());
         if (owner.get() != subject.get()) return nullptr;
@@ -79,12 +83,12 @@ void BindCombatResults(Objects& objects, requirements::CombatConditions& conditi
     };
 }
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
 // XP2 pending 0x2372c40
-void CombatResultsObject::Destruct() {
+void CombatResults::Destruct() {
     /* XP2 assembly
     0x2372c40: push   rbx
     0x2372c41: mov    rbx,rdi
@@ -97,7 +101,7 @@ void CombatResultsObject::Destruct() {
 }
 
 // XP2 pending 0x2372c80
-std::string CombatResultsObject::GetTypeName() const {
+std::string CombatResults::GetTypeName() const {
     /* XP2 assembly
     0x2372c80: push   r14
     0x2372c82: push   rbx
@@ -123,7 +127,7 @@ std::string CombatResultsObject::GetTypeName() const {
 }
 
 // XP2 pending 0x2372cc0
-std::string CombatResultsObject::GetName() const {
+std::string CombatResults::GetName() const {
     /* XP2 assembly
     0x2372cc0: push   r14
     0x2372cc2: push   rbx
@@ -149,7 +153,7 @@ std::string CombatResultsObject::GetName() const {
 }
 
 // XP2 pending 0x2372df0
-std::string CombatResultsObject::ToString() const {
+std::string CombatResults::ToString() const {
     /* XP2 assembly
     0x2372df0: push   r15
     0x2372df2: push   r14
@@ -225,4 +229,4 @@ std::string CombatResultsObject::ToString() const {
     ::xp2::unimplemented(0x2372df0);
 }
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

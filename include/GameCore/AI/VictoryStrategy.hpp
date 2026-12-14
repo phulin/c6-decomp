@@ -65,8 +65,8 @@ private:
     eastl::vector<bool> m_meetsExclusiveCondition;  // 0x78
     std::vector<int> m_nextTurnChangeAllowed;  // 0x90
     std::vector<int> m_extraStrategyConditions;  // 0xa8
-    std::vector<c6::FixedPointT<8>> m_pseudoYieldPriorities;  // 0xc0
-    std::vector<c6::FixedPointT<8>> m_yieldPriorities;  // 0xd8
+    std::vector<FixedPointT<8>> m_pseudoYieldPriorities;  // 0xc0
+    std::vector<FixedPointT<8>> m_yieldPriorities;  // 0xd8
     bool m_isDone;  // 0xf0
 };
 

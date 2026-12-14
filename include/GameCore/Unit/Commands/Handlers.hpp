@@ -19,39 +19,44 @@
 #include <vector>
 #include <string>
 
-namespace c6 {
-class Processor;
-namespace initialization { struct GameSignals; }
+namespace Simulation::UnitCommands { struct HeroCommands; }
+namespace GameCore::Phase { class Processor; }
+namespace GameCore::Game { struct Signals; }
+
+namespace Simulation {
+
 struct ClanDispersal;
 struct ClanEntry;
 struct TurnUnit;
-namespace unit_upgrade { struct Manager; }
-namespace formation_commands { struct State; }
-namespace dismissal_commands { struct State; }
-namespace great_people { struct GreatActivation; }
-namespace production_commands { struct World; }
-namespace relocation_commands { struct State; }
-namespace ranged_operations { struct World; struct Actor; }
-namespace religious_actions { struct Rules; }
-namespace trade_operations { struct World; }
-struct PromoteUnit;
-namespace combat { class HealthEffects; }
 }
 
-namespace c6::unit_commands {
+namespace GameCore::Unit::Upgrade { struct Manager; }
+namespace Simulation::FormationCommands { struct State; }
+namespace Simulation::DismissalCommands { struct State; }
+namespace Simulation::GreatPeople { struct GreatActivation; }
+namespace Simulation::ProductionCommands { struct World; }
+namespace Simulation::RelocationCommands { struct State; }
+namespace GameCore::Combat { struct Manager; }
+namespace Simulation::RangedOperations { struct Actor; }
+namespace Simulation::ReligiousActions { struct Rules; }
+namespace Simulation::TradeOperations { struct World; }
+namespace GameCore::Reporting::Notification { struct PromoteUnit; }
+namespace Simulation::Combat { class HealthEffects; }
+
+namespace Simulation::UnitCommands {
 
 using Hash = std::uint32_t;
 using Int = std::int32_t;
 inline constexpr Hash wake = 0x0bf458e5, cancel = 0x1fc9af6d, promote = 0xb4edd43f,
                       upgrade = 0xd34b69c0, disperse_clan = 0x25eb8706, raid_clan = 0xad4cd51e;
 inline constexpr Hash priority_target = 0x940a6c81;
-inline constexpr auto command_started = static_cast<skip_turn::EventType>(0xfc7db95e);
+inline constexpr auto command_started = static_cast<SkipTurn::EventType>(0xfc7db95e);
 
 // Decoded scalar input and scalar/array output for the supported handlers.
 struct Values {
     std::map<Hash, Int> scalars{};
     std::map<Hash, std::vector<Int>> arrays{};
-    std::map<Hash, std::vector<NotificationTarget>> components{};
+    std::map<Hash, std::vector<GameCore::Player::ComponentID>> components{};
     std::map<Hash, std::vector<std::string_view>> strings{};
 };
 
@@ -65,10 +70,14 @@ struct Parameters {
     virtual void ReadPayload(std::istream&, const Codec&) = 0;
 };
 
+}
+
+namespace GameCore::Unit::Commands {
+
 struct Command {
-    Int runtime_id;
-    std::shared_ptr<Parameters> parameters;
-    Int flags;
+    Simulation::UnitCommands::Int runtime_id;
+    std::shared_ptr<Simulation::UnitCommands::Parameters> parameters;
+    Simulation::UnitCommands::Int flags;
     Command();
     Command(const Command&) = default;
     Command(Command&&) noexcept = default;
@@ -103,14 +112,22 @@ public:
     static void Construct(const GameCore::Unit::Commands::Request &);
 };
 
+} // namespace GameCore::Unit::Commands
+
+namespace Simulation::UnitCommands {
+
 struct Actor;
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433570
 struct AdjustUnitPromoteNoFinishMoves {
     bool enabled = false;
     bool Initialize(std::optional<bool> no_finish_moves);
-    bool Apply(UnitExperience&) const;
-    bool Remove(UnitExperience&) const;
+    bool Apply(GameCore::Unit::Experience&) const;
+    bool Remove(GameCore::Unit::Experience&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -120,14 +137,18 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::UnitCommands {
+
 struct Promotions {
-    UnitExperience& xp;
-    combat::HealthEffects& health_effects;
+    GameCore::Unit::Experience& xp;
+    Combat::HealthEffects& health_effects;
     Int heal_amount;
-    std::function<PromoteUnit*(Int owner)> find_notification{};
+    std::function<GameCore::Reporting::Notification::PromoteUnit*(Int owner)> find_notification{};
     std::function<void(Int)> level_changed{}, promotion_signal{};
 
-    initialization::GameSignals* signals = nullptr;
+    GameCore::Game::Signals* signals = nullptr;
     bool GetPromoteNoFinishMoves() const;
     void Promote(const Actor&, Int promotion);
 };
@@ -135,26 +156,30 @@ struct Promotions {
 // All references describe the same unit. Without a live processor the
 // operations context supplies the resolved turn and player queries.
 struct Actor {
-    skip_turn::Manager& operations;
-    initialization::StartingUnit& unit;
+    GameCore::Unit::Operations::Manager& operations;
+    GameCore::Unit::Instance& unit;
     Promotions* promotions = nullptr;
-    const Processor* turns = nullptr;
+    const GameCore::Phase::Processor* turns = nullptr;
     bool escaping_spy = false;
-    unit_upgrade::Manager* upgrades = nullptr;
+    GameCore::Unit::Upgrade::Manager* upgrades = nullptr;
 };
 
+}
+
+namespace GameCore::Unit::Commands {
+
 struct BaseHandler {
-    explicit BaseHandler(Hash type) : hash(type) {}
+    explicit BaseHandler(Simulation::UnitCommands::Hash type) : hash(type) {}
     virtual ~BaseHandler();
-    const Hash hash;
-    Int runtime_id = -1;
-    Hash GetHash() const;
-    void Register(Int id);
-    virtual bool CanStart(const Actor&, const Command&, bool preview, Values*) = 0;
-    virtual bool GetResults(const Actor&, const Command&, bool preview, Values*);
-    virtual void Start(Actor&, const Command&);
-    virtual bool MakeRequest(const Values&, Request&) const;
-    virtual std::shared_ptr<Parameters> MakeParameters() const;
+    const Simulation::UnitCommands::Hash hash;
+    Simulation::UnitCommands::Int runtime_id = -1;
+    Simulation::UnitCommands::Hash GetHash() const;
+    void Register(Simulation::UnitCommands::Int id);
+    virtual bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool preview, Simulation::UnitCommands::Values*) = 0;
+    virtual bool GetResults(const Simulation::UnitCommands::Actor&, const Command&, bool preview, Simulation::UnitCommands::Values*);
+    virtual void Start(Simulation::UnitCommands::Actor&, const Command&);
+    virtual bool MakeRequest(const Simulation::UnitCommands::Values&, Request&) const;
+    virtual std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const;
 
 public:
     // XP2 declaration 0x2d7d0c0
@@ -164,61 +189,65 @@ public:
     Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
 };
 
-struct Manager : public components::Component {
-    static const Manager* Get(const components::Game&);
-    static Manager* Edit(components::Game&);
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::XP2::Unit::Commands {
+
+struct Manager : public Simulation::Components::Component {
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
     Manager();
     void Reset();
 
     // Loaded UnitCommands entries indexed by type hash. Absent definitions
     // remain registered, but cannot hold cycling.
-    std::map<Hash, bool> hold_cycling{};
+    std::map<Simulation::UnitCommands::Hash, bool> hold_cycling{};
     // Optional factory for external commands. The second argument marks
     // an expansion-specific replacement or addition.
-    std::function<std::unique_ptr<BaseHandler>(Hash, bool)> factory{};
+    std::function<std::unique_ptr<GameCore::Unit::Commands::BaseHandler>(Simulation::UnitCommands::Hash, bool)> factory{};
 
-    ClanDispersal* clans = nullptr;
+    Simulation::ClanDispersal* clans = nullptr;
     // Bind before Initialize. Each object must outlive registered handlers.
     struct Worlds {
-        dismissal_commands::State* dismissal = nullptr;
-        formation_commands::State* formation = nullptr;
-        great_people::GreatActivation* great_people = nullptr;
-        production_commands::World* production = nullptr;
-        relocation_commands::State* relocation = nullptr;
-        religious_actions::Rules* religious = nullptr;
-        trade_operations::World* trade = nullptr;
-        ranged_operations::World* ranged = nullptr;
-        struct HeroCommands* heroes = nullptr;
+        Simulation::DismissalCommands::State* dismissal = nullptr;
+        Simulation::FormationCommands::State* formation = nullptr;
+        Simulation::GreatPeople::GreatActivation* great_people = nullptr;
+        Simulation::ProductionCommands::World* production = nullptr;
+        Simulation::RelocationCommands::State* relocation = nullptr;
+        Simulation::ReligiousActions::Rules* religious = nullptr;
+        Simulation::TradeOperations::World* trade = nullptr;
+        GameCore::Combat::Manager* ranged = nullptr;
+        Simulation::UnitCommands::HeroCommands* heroes = nullptr;
     } worlds;
 
     void Initialize() override;
     void Uninitialize() override;
     void RegisterCommands();
-    void Bind(ClanEntry&, std::function<Actor(TurnUnit&)> resolve);
+    void Bind(Simulation::ClanEntry&, std::function<Simulation::UnitCommands::Actor(Simulation::TurnUnit&)> resolve);
     void RegisterUpgrade();
     void RegisterXP2Upgrade();
     void RegisterRaidClan();
     void RegisterDisperseClan();
     void UnregisterCommands();
-    void Register(std::unique_ptr<BaseHandler>);
-    BaseHandler* GetHandler(Int);
-    const BaseHandler* GetHandler(Int) const;
-    Int GetHandlerIDFromHash(Hash) const;
-    BaseHandler* GetHandlerFromHash(Hash);
-    const BaseHandler* GetHandlerFromHash(Hash) const;
-    bool MakeRequest(Hash, const Values&, Request&) const;
-    bool MakeParameters(Request&) const;
-    bool CanStart(const Actor&, const Command&, bool preview = false, Values* = nullptr);
-    bool GetResults(const Actor&, const Command&, bool preview = false, Values* = nullptr);
-    void Start(Actor&, const Request&);
-    void Execute(Actor&, const Request&);
-    bool HoldCycling(const Actor&);
+    void Register(std::unique_ptr<GameCore::Unit::Commands::BaseHandler>);
+    GameCore::Unit::Commands::BaseHandler* GetHandler(Simulation::UnitCommands::Int);
+    const GameCore::Unit::Commands::BaseHandler* GetHandler(Simulation::UnitCommands::Int) const;
+    Simulation::UnitCommands::Int GetHandlerIDFromHash(Simulation::UnitCommands::Hash) const;
+    GameCore::Unit::Commands::BaseHandler* GetHandlerFromHash(Simulation::UnitCommands::Hash);
+    const GameCore::Unit::Commands::BaseHandler* GetHandlerFromHash(Simulation::UnitCommands::Hash) const;
+    bool MakeRequest(Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&, GameCore::Unit::Commands::Request&) const;
+    bool MakeParameters(GameCore::Unit::Commands::Request&) const;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Command&, bool preview = false, Simulation::UnitCommands::Values* = nullptr);
+    bool GetResults(const Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Command&, bool preview = false, Simulation::UnitCommands::Values* = nullptr);
+    void Start(Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Request&);
+    void Execute(Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Request&);
+    bool HoldCycling(const Simulation::UnitCommands::Actor&);
 
 private:
-    std::vector<std::unique_ptr<BaseHandler>> handlers{};
-    std::map<Hash, Int> ids{};
-    bool RegisterBound(Hash, bool expansion);
-    void RegisterExternal(Hash, bool expansion = false);
+    std::vector<std::unique_ptr<GameCore::Unit::Commands::BaseHandler>> handlers{};
+    std::map<Simulation::UnitCommands::Hash, Simulation::UnitCommands::Int> ids{};
+    bool RegisterBound(Simulation::UnitCommands::Hash, bool expansion);
+    void RegisterExternal(Simulation::UnitCommands::Hash, bool expansion = false);
 
 public:
     // XP2 declaration 0x2d7be40
@@ -229,22 +258,26 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::XP2::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
 struct Upgrade : BaseHandler {
-    struct Location final : Parameters {
-        PlotCoord target{-9999, -9999};
-        void SetAsLocation(PlotCoord);
-        bool Read(const Values&) override;
-        void WritePayload(std::ostream&, const Codec&) const override;
-        void ReadPayload(std::istream&, const Codec&) override;
+    struct Location final : Simulation::UnitCommands::Parameters {
+        Simulation::PlotCoord target{-9999, -9999};
+        void SetAsLocation(Simulation::PlotCoord);
+        bool Read(const Simulation::UnitCommands::Values&) override;
+        void WritePayload(std::ostream&, const Simulation::UnitCommands::Codec&) const override;
+        void ReadPayload(std::istream&, const Simulation::UnitCommands::Codec&) override;
     };
     Upgrade();
     static std::unique_ptr<Upgrade> Create();
-    static Int GetCommandType(const Manager&);
-    static Location& EditParameters(const std::shared_ptr<Parameters>&);
-    static bool MakeRequests(const Manager&, PlotCoord location, Request&);
-    std::shared_ptr<Parameters> MakeParameters() const override;
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    static Simulation::UnitCommands::Int GetCommandType(const GameCore::XP2::Unit::Commands::Manager&);
+    static Location& EditParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>&);
+    static bool MakeRequests(const GameCore::XP2::Unit::Commands::Manager&, Simulation::PlotCoord location, Request&);
+    std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     ~Upgrade() override;
@@ -252,43 +285,51 @@ public:
 
 struct PriorityTarget final : BaseHandler {
     using Location = Upgrade::Location;
-    ranged_operations::World* world;
-    explicit PriorityTarget(ranged_operations::World*);
-    static std::unique_ptr<PriorityTarget> Create(ranged_operations::World*);
-    static void Register(Manager&);
-    static Request MakeRequest(const Manager&);
+    GameCore::Combat::Manager* world;
+    explicit PriorityTarget(GameCore::Combat::Manager*);
+    static std::unique_ptr<PriorityTarget> Create(GameCore::Combat::Manager*);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&);
+    static Request MakeRequest(const GameCore::XP2::Unit::Commands::Manager&);
     using BaseHandler::MakeRequest;
-    static const Location* GetParameters(const std::shared_ptr<Parameters>&);
-    std::shared_ptr<Parameters> MakeParameters() const override;
+    static const Location* GetParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>&);
+    std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const override;
     struct Targets {
-        std::vector<Int> plots{}, types{};
+        std::vector<Simulation::UnitCommands::Int> plots{}, types{};
         bool any = false;
     };
-    void VisitNeighbor(const ranged_operations::Actor&, PlotCoord origin, Int range, const Map::Plot&,
+    void VisitNeighbor(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord origin, Simulation::UnitCommands::Int range, const GameCore::Map::IInstance::Plot&,
                        Targets&) const;
-    bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
-    void Start(Actor&, const Command&) override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool preview, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     ~PriorityTarget() override;
 };
 
-struct XP2Upgrade final : Upgrade {
-    XP2Upgrade();
-    static std::unique_ptr<XP2Upgrade> Create();
-    void Start(Actor&, const Command&) override;
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands::XP2 {
+
+struct Upgrade final : GameCore::Unit::Commands::Upgrade {
+    Upgrade();
+    static std::unique_ptr<Upgrade> Create();
+    void Start(Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Command&) override;
 
 public:
-    ~XP2Upgrade() override;
+    ~Upgrade() override;
 };
 
+} // namespace GameCore::Unit::Commands::XP2
+
+namespace GameCore::Unit::Commands {
+
 struct RaidClan final : BaseHandler {
-    ClanDispersal& clans;
-    Int camp;
-    explicit RaidClan(ClanDispersal&);
-    static std::unique_ptr<RaidClan> Create(ClanDispersal&);
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    Simulation::ClanDispersal& clans;
+    Simulation::UnitCommands::Int camp;
+    explicit RaidClan(Simulation::ClanDispersal&);
+    static std::unique_ptr<RaidClan> Create(Simulation::ClanDispersal&);
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     // XP2 declaration 0x2d90b00
@@ -298,12 +339,12 @@ public:
 };
 
 struct DisperseClan final : BaseHandler {
-    ClanDispersal& clans;
-    Int camp, xp;
-    explicit DisperseClan(ClanDispersal&);
-    static std::unique_ptr<DisperseClan> Create(ClanDispersal&);
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    Simulation::ClanDispersal& clans;
+    Simulation::UnitCommands::Int camp, xp;
+    explicit DisperseClan(Simulation::ClanDispersal&);
+    static std::unique_ptr<DisperseClan> Create(Simulation::ClanDispersal&);
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     // XP2 declaration 0x2d80040
@@ -314,8 +355,8 @@ public:
 
 struct Wake final : BaseHandler {
     Wake();
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     // XP2 declaration 0x2d92060
@@ -327,9 +368,9 @@ public:
 
 struct Cancel final : BaseHandler {
     Cancel();
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
-    static Request MakeRequest(const Manager&);
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
+    static Request MakeRequest(const GameCore::XP2::Unit::Commands::Manager&);
     using BaseHandler::MakeRequest;
 
 public:
@@ -342,27 +383,26 @@ public:
 
 struct Promote final : BaseHandler {
     struct ClassParameters;
-    static unit_commands::Promote::ClassParameters* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
-    static const unit_commands::Promote::ClassParameters* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
-    struct ClassParameters final : Parameters {
-        Int promotion;
+    static Promote::ClassParameters* EditParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>&);
+    static const Promote::ClassParameters* GetParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>&);
+    struct ClassParameters final : Simulation::UnitCommands::Parameters {
+        Simulation::UnitCommands::Int promotion;
         ClassParameters();
-        bool Read(const Values&) override;
-        void WritePayload(std::ostream&, const Codec&) const override;
-        void ReadPayload(std::istream&, const Codec&) override;
-
+        bool Read(const Simulation::UnitCommands::Values&) override;
+        void WritePayload(std::ostream&, const Simulation::UnitCommands::Codec&) const override;
+        void ReadPayload(std::istream&, const Simulation::UnitCommands::Codec&) override;
 
     public:
         // XP2 declaration 0x2d90210
         void Destruct();
     };
     Promote();
-    std::shared_ptr<Parameters> MakeParameters() const override;
-    static Int GetCommandType(const Manager&);
-    static bool MakeRequests(const Manager&, Int promotion, Request&);
-    bool CanStart(const Actor&, const Command&, bool, Values*) override;
-    bool GetResults(const Actor&, const Command&, bool, Values*) override;
-    void Start(Actor&, const Command&) override;
+    std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const override;
+    static Simulation::UnitCommands::Int GetCommandType(const GameCore::XP2::Unit::Commands::Manager&);
+    static bool MakeRequests(const GameCore::XP2::Unit::Commands::Manager&, Simulation::UnitCommands::Int promotion, Request&);
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    bool GetResults(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     // XP2 declaration 0x2d8f910
@@ -372,21 +412,26 @@ public:
     ~Promote() override;
 };
 
-struct Cache;
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Cache::Unit { struct Manager; }
+
+namespace GameCore::Messages {
+
 struct UnitCommand {
-    Hash type;
+    Simulation::UnitCommands::Hash type;
     std::string_view name;
-    Int owner = -1;
-    movement::Id unit = UINT32_MAX;
+    Simulation::UnitCommands::Int owner = -1;
+    Simulation::Movement::Id unit = UINT32_MAX;
     std::int16_t component_type = 0;
-    Request request{};
+    GameCore::Unit::Commands::Request request{};
 
     UnitCommand();
     static std::string_view GetInstanceName();
     static std::unique_ptr<UnitCommand> CreateMessage();
-    void Init(Int, movement::Id, const Request&);
+    void Init(Simulation::UnitCommands::Int, Simulation::Movement::Id, const GameCore::Unit::Commands::Request&);
     [[nodiscard]] bool GetUnreadiesTurn() const;
-    void Execute(const Cache&) const;
+    void Execute(const GameCore::Cache::Unit::Manager&) const;
 
 public:
     // XP2 declaration 0x2807a00
@@ -396,18 +441,22 @@ public:
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
-struct Cache {
-    Manager& registry;
-    std::function<Actor*(Int, movement::Id)> find;
-    std::function<bool(Int)> cached_turn_active, live_turn_active;
-    std::function<void(const UnitCommand&)> broadcast;
+} // namespace GameCore::Messages
+
+namespace GameCore::Cache::Unit {
+
+struct Manager {
+    GameCore::XP2::Unit::Commands::Manager& registry;
+    std::function<Simulation::UnitCommands::Actor*(Simulation::UnitCommands::Int, Simulation::Movement::Id)> find;
+    std::function<bool(Simulation::UnitCommands::Int)> cached_turn_active, live_turn_active;
+    std::function<void(const GameCore::Messages::UnitCommand&)> broadcast;
     // Optional engine read lock around CanStartCommand.
     std::function<void(bool)> lock{};
 
-    bool CanStartCommand(Int owner, movement::Id, Hash, const Values&, bool preview, Values* results) const;
-    bool GetCommandResults(Int owner, movement::Id, Hash, const Values&, bool preview, Values* results) const;
-    void RequestCommand(Int owner, movement::Id, Hash, const Values&) const;
-    void RequestCommandImmediate(Int owner, movement::Id, Hash, const Values&) const;
+    bool CanStartCommand(Simulation::UnitCommands::Int owner, Simulation::Movement::Id, Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&, bool preview, Simulation::UnitCommands::Values* results) const;
+    bool GetCommandResults(Simulation::UnitCommands::Int owner, Simulation::Movement::Id, Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&, bool preview, Simulation::UnitCommands::Values* results) const;
+    void RequestCommand(Simulation::UnitCommands::Int owner, Simulation::Movement::Id, Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&) const;
+    void RequestCommandImmediate(Simulation::UnitCommands::Int owner, Simulation::Movement::Id, Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&) const;
 
 public:
     // XP2 declaration 0x2805fd0
@@ -446,10 +495,14 @@ public:
     static int GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity);
 };
 
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Exports {
+
 struct UnitCommands {
-    const Cache& cache;
-    bool CanStart(Int, movement::Id, Hash, const Values&, bool preview, Values* results) const;
-    void Request(Int, movement::Id, Hash, const Values&) const;
+    const GameCore::Cache::Unit::Manager& cache;
+    bool CanStart(Simulation::UnitCommands::Int, Simulation::Movement::Id, Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&, bool preview, Simulation::UnitCommands::Values* results) const;
+    void Request(Simulation::UnitCommands::Int, Simulation::Movement::Id, Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&) const;
 
 public:
     // XP2 declaration 0x2c93de0
@@ -470,8 +523,12 @@ public:
     unsigned int DecrementReference();
 };
 
+} // namespace GameCore::Exports
+
+namespace Simulation::UnitCommands {
+
 struct Codec {
-    const Manager& registry;
+    const GameCore::XP2::Unit::Commands::Manager& registry;
     std::span<const Hash> promotions{};
 
     Hash IndexToHash(Int) const;
@@ -479,20 +536,20 @@ struct Codec {
     void WriteIndexToHash(std::ostream&, Int) const;
     void WritePromotion(std::ostream&, Int) const;
     Int ReadPromotion(std::istream&) const;
-    void WritePromote(std::ostream&, const Promote::ClassParameters&) const;
-    void ReadPromote(std::istream&, Promote::ClassParameters&) const;
-    static void WriteUnitID(std::ostream&, const NotificationTarget&);
-    static void ReadUnitID(std::istream&, NotificationTarget&);
-    static void WriteUnit(std::ostream&, const NotificationTarget&, Int modifiers);
-    static void ReadUnit(std::istream&, NotificationTarget&, Int& modifiers);
+    void WritePromote(std::ostream&, const GameCore::Unit::Commands::Promote::ClassParameters&) const;
+    void ReadPromote(std::istream&, GameCore::Unit::Commands::Promote::ClassParameters&) const;
+    static void WriteUnitID(std::ostream&, const GameCore::Player::ComponentID&);
+    static void ReadUnitID(std::istream&, GameCore::Player::ComponentID&);
+    static void WriteUnit(std::ostream&, const GameCore::Player::ComponentID&, Int modifiers);
+    static void ReadUnit(std::istream&, GameCore::Player::ComponentID&, Int& modifiers);
     static void WriteLocation(std::ostream&, PlotCoord, Int modifiers);
     static void ReadLocation(std::istream&, PlotCoord&, Int& modifiers);
     static void WriteType(std::ostream&, Int);
     static Int ReadType(std::istream&);
-    std::ostream& WriteRequest(std::ostream&, const Request&) const;
-    std::istream& ReadRequest(std::istream&, Request&) const;
-    void PutInBufferBody(std::ostream&, const UnitCommand&) const;
-    void SetFromBufferBody(std::istream&, UnitCommand&) const;
+    std::ostream& WriteRequest(std::ostream&, const GameCore::Unit::Commands::Request&) const;
+    std::istream& ReadRequest(std::istream&, GameCore::Unit::Commands::Request&) const;
+    void PutInBufferBody(std::ostream&, const GameCore::Messages::UnitCommand&) const;
+    void SetFromBufferBody(std::istream&, GameCore::Messages::UnitCommand&) const;
 };
 
-} // namespace c6::unit_commands
+} // namespace Simulation::UnitCommands

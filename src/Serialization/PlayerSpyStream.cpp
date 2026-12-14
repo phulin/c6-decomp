@@ -6,10 +6,10 @@
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 using In = std::istream;
 using Out = std::ostream;
 constexpr Id current_version = 17;
@@ -94,7 +94,7 @@ In& PlayerSpyStream::ReadVersionedPromotions(In& in, std::vector<Id>& rows, Id v
 }
 
 // Linux XP2 RVA 0x2aefe20
-Out& PlayerSpyStream::WriteCaptured(Out& out, const elimination::CapturedSpy& spy) const {
+Out& PlayerSpyStream::WriteCaptured(Out& out, const Elimination::CapturedSpy& spy) const {
     Write(out, current_version);
     WritePlayerID(out, spy.owner);
     Write(out, spy.type);
@@ -105,7 +105,7 @@ Out& PlayerSpyStream::WriteCaptured(Out& out, const elimination::CapturedSpy& sp
 }
 
 // Linux XP2 RVA 0x2aefe90
-In& PlayerSpyStream::ReadCaptured(In& in, elimination::CapturedSpy& spy) const {
+In& PlayerSpyStream::ReadCaptured(In& in, Elimination::CapturedSpy& spy) const {
     const auto version = take(in);
     ReadPlayerID(in, spy.owner);
     spy.type = version >= 7 ? take<Hash>(in) : 0;
@@ -117,7 +117,7 @@ In& PlayerSpyStream::ReadCaptured(In& in, elimination::CapturedSpy& spy) const {
 }
 
 // Linux XP2 RVA 0x2aeff70
-Out& PlayerSpyStream::WriteOffMap(Out& out, const OffMapSpy& spy) const {
+Out& PlayerSpyStream::WriteOffMap(Out& out, const GameCore::Player::OffMapSpy& spy) const {
     Write(out, current_version);
     Write(out, spy.type_hash);
     Write(out, spy.name);
@@ -132,7 +132,7 @@ Out& PlayerSpyStream::WriteOffMap(Out& out, const OffMapSpy& spy) const {
 }
 
 // Linux XP2 RVA 0x2af0010
-In& PlayerSpyStream::ReadOffMap(In& in, OffMapSpy& spy) const {
+In& PlayerSpyStream::ReadOffMap(In& in, GameCore::Player::OffMapSpy& spy) const {
     const auto version = take(in);
     Read(in, spy.type_hash);
     Read(in, spy.name);
@@ -166,7 +166,7 @@ In& PlayerSpyStream::ReadSource(In& in, CityWithSources& row) {
 }
 
 // Linux XP2 RVA 0x2af01f0
-Out& PlayerSpyStream::WriteMission(Out& out, const MissionHistoryRecord& row) const {
+Out& PlayerSpyStream::WriteMission(Out& out, const GameCore::Player::MissionHistoryRecord& row) const {
     Write(out, current_version);
     Write(out, row.name);
     WriteOperation(out, row.operation);
@@ -181,7 +181,7 @@ Out& PlayerSpyStream::WriteMission(Out& out, const MissionHistoryRecord& row) co
 }
 
 // Linux XP2 RVA 0x2af02a0
-In& PlayerSpyStream::ReadMission(In& in, MissionHistoryRecord& row) const {
+In& PlayerSpyStream::ReadMission(In& in, GameCore::Player::MissionHistoryRecord& row) const {
     const auto version = take(in);
     Read(in, row.name);
     row.operation = ReadVersionedOperation(in, version, 9, -1);
@@ -197,7 +197,7 @@ In& PlayerSpyStream::ReadMission(In& in, MissionHistoryRecord& row) const {
 }
 
 // Linux XP2 RVA 0x2af03a0
-Out& PlayerSpyStream::WriteCounterYield(Out& out, const PlayerEspionage::CounterYield& row) {
+Out& PlayerSpyStream::WriteCounterYield(Out& out, const GameCore::Player::Espionage::CounterYield& row) {
     Write(out, current_version);
     WriteYieldType(out, row.yield);
     Write(out, row.amount);
@@ -205,7 +205,7 @@ Out& PlayerSpyStream::WriteCounterYield(Out& out, const PlayerEspionage::Counter
 }
 
 // Linux XP2 RVA 0x2af03f0
-In& PlayerSpyStream::ReadCounterYield(In& in, PlayerEspionage::CounterYield& row) {
+In& PlayerSpyStream::ReadCounterYield(In& in, GameCore::Player::Espionage::CounterYield& row) {
     (void)take(in);
     ReadYieldType(in, row.yield);
     Read(in, row.amount);
@@ -213,14 +213,14 @@ In& PlayerSpyStream::ReadCounterYield(In& in, PlayerEspionage::CounterYield& row
 }
 
 // Linux XP2 RVA 0x2af0440
-Out& PlayerSpyStream::WriteTargetYield(Out& out, const PlayerEspionage::TargetYield& row) {
+Out& PlayerSpyStream::WriteTargetYield(Out& out, const GameCore::Player::Espionage::TargetYield& row) {
     Write(out, current_version);
     WriteYieldType(out, row.yield);
     return Write(out, row.percent);
 }
 
 // Linux XP2 RVA 0x2af0480
-In& PlayerSpyStream::ReadTargetYield(In& in, PlayerEspionage::TargetYield& row) {
+In& PlayerSpyStream::ReadTargetYield(In& in, GameCore::Player::Espionage::TargetYield& row) {
     (void)take(in);
     ReadYieldType(in, row.yield);
     return Read(in, row.percent);
@@ -259,4 +259,4 @@ In& PlayerSpyStream::ReadEspionage(In& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

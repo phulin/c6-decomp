@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace c6::player_effects {
+namespace Simulation::PlayerEffects {
 namespace {
 Id negative(Id amount) { return static_cast<Id>(0u - amount); }
 
@@ -25,56 +25,60 @@ void reset_flat(std::vector<Bonuses::FlatBonus>& flat, std::span<const Hash> def
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2a56620
-BonusComponent::BonusComponent(initialization::Initializer& owner, std::span<const Hash> rows)
+Bonuses::Bonuses(Simulation::Initialization::Initializer& owner, std::span<const Simulation::PlayerEffects::Hash> rows)
     : game(owner), definitions(rows) {
     ResetPlayer();
 }
 
 // Linux XP2 RVA 0x2a56540
-void BonusComponent::Register(components::PlayerManager& manager, const char* name, components::Factory make) {
+void Bonuses::Register(Simulation::Components::PlayerManager& manager, const char* name, Simulation::Components::Factory make) {
     manager.bonuses_index = manager.RegisterComponent(name, std::move(make));
 }
 
 // Linux XP2 RVA 0x2a565b0
-std::unique_ptr<BonusComponent> BonusComponent::Create(initialization::Initializer& game,
-                                                        std::span<const Hash> definitions) {
-    return std::make_unique<BonusComponent>(game, definitions);
+std::unique_ptr<Bonuses> Bonuses::Create(Simulation::Initialization::Initializer& game,
+                                                        std::span<const Simulation::PlayerEffects::Hash> definitions) {
+    return std::make_unique<Bonuses>(game, definitions);
 }
 
 // Linux XP2 RVA 0x2a56460
-const BonusComponent* BonusComponent::Get(const components::PlayerManager& manager, Id id) {
+const Bonuses* Bonuses::Get(const Simulation::Components::PlayerManager& manager, Simulation::PlayerEffects::Id id) {
     return Get(manager, manager.roster.at(id));
 }
 
 // Linux XP2 RVA 0x2a56490
-const BonusComponent* BonusComponent::Get(const components::PlayerManager& manager,
-                                          const components::PlayerComponents* player) {
-    return dynamic_cast<const BonusComponent*>(player->GetComponentByIndex(manager.bonuses_index));
+const Bonuses* Bonuses::Get(const Simulation::Components::PlayerManager& manager,
+                                          const GameCore::Player::IInstance* player) {
+    return dynamic_cast<const Bonuses*>(player->GetComponentByIndex(manager.bonuses_index));
 }
 
 // Linux XP2 RVA 0x2a564b0
-const BonusComponent* BonusComponent::Get(const components::PlayerManager& manager,
-                                          const components::PlayerComponents& player) {
-    return dynamic_cast<const BonusComponent*>(player.GetComponentByIndex(manager.bonuses_index));
+const Bonuses* Bonuses::Get(const Simulation::Components::PlayerManager& manager,
+                                          const GameCore::Player::IInstance& player) {
+    return dynamic_cast<const Bonuses*>(player.GetComponentByIndex(manager.bonuses_index));
 }
 
 // Linux XP2 RVA 0x2a564d0
-BonusComponent* BonusComponent::Edit(components::PlayerManager& manager, Id id) {
+Bonuses* Bonuses::Edit(Simulation::Components::PlayerManager& manager, Simulation::PlayerEffects::Id id) {
     return Edit(manager, manager.roster.at(id));
 }
 
 // Linux XP2 RVA 0x2a56500
-BonusComponent* BonusComponent::Edit(components::PlayerManager& manager, components::PlayerComponents* player) {
-    return dynamic_cast<BonusComponent*>(player->EditComponentByIndex(manager.bonuses_index));
+Bonuses* Bonuses::Edit(Simulation::Components::PlayerManager& manager, GameCore::Player::IInstance* player) {
+    return dynamic_cast<Bonuses*>(player->EditComponentByIndex(manager.bonuses_index));
 }
 
 // Linux XP2 RVA 0x2a56520
-BonusComponent* BonusComponent::Edit(components::PlayerManager& manager, components::PlayerComponents& player) {
-    return dynamic_cast<BonusComponent*>(player.EditComponentByIndex(manager.bonuses_index));
+Bonuses* Bonuses::Edit(Simulation::Components::PlayerManager& manager, GameCore::Player::IInstance& player) {
+    return dynamic_cast<Bonuses*>(player.EditComponentByIndex(manager.bonuses_index));
 }
 
-void BonusComponent::InitializePlayer(Id id) {
+void Bonuses::InitializePlayer(Simulation::PlayerEffects::Id id) {
     auto& owner = *game.GetPlayer(id);
     if (!state || &state->player != &owner) {
         state.emplace(owner);
@@ -83,19 +87,23 @@ void BonusComponent::InitializePlayer(Id id) {
     state->Initialize(definitions);
 }
 
-void BonusComponent::ResetPlayer() {
+void Bonuses::ResetPlayer() {
     if (state) return state->Reset(definitions);
-    reset_flat(initial_flat, definitions);
+    Simulation::PlayerEffects::reset_flat(initial_flat, definitions);
 }
 
-void BonusComponent::Uninitialize() {
+void Bonuses::Uninitialize() {
     if (state) state->Uninitialize();
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::PlayerEffects {
 
 // Linux XP2 RVA 0x2a567c0
 void Bonuses::Initialize(std::span<const Hash> definitions) {
     archive_id = player.IsScratch() ? UINT32_MAX
-        : NotificationTarget{static_cast<std::int16_t>(player.GetID()), 0x13, 0}.GetBits();
+        : GameCore::Player::ComponentID{static_cast<std::int16_t>(player.GetID()), 0x13, 0}.GetBits();
     Reset(definitions);
 }
 
@@ -120,7 +128,7 @@ Id Bonuses::GetIndex(Hash type) const { return GetTypeIndex(type); }
 // Linux XP2 RVA 0x2a568b0
 Id Bonuses::GetFlatBonus(Hash type) const {
     const Id index = GetIndex(type);
-    if (index == -1 || (policies && civics::PlayerCulture::IsInAnarchy(*policies))) return 0;
+    if (index == -1 || (policies && GameCore::Player::Culture::IsInAnarchy(*policies))) return 0;
     return flat[index].amount;
 }
 
@@ -133,24 +141,32 @@ void Bonuses::ChangeFlatBonus(Hash type, Id delta) {
     if (index != -1) change(flat[index].amount, delta);
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x234c2b0
-bool AdjustFlatBonus::Initialize(Id amount_q8, const std::string& bonus_type) {
-    amount = AsInt(amount_q8);
-    bonus = initialization::MakeHash(bonus_type.c_str());
+bool AdjustFlatBonus::Initialize(Simulation::PlayerEffects::Id amount_q8, const std::string& bonus_type) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+    bonus = GameCore::Utilities::MakeHash(bonus_type.c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x234c3a0
-bool AdjustFlatBonus::Apply(Bonuses& target) const {
+bool AdjustFlatBonus::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeFlatBonus(bonus, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c3c0
-bool AdjustFlatBonus::Remove(Bonuses& target) const {
-    target.ChangeFlatBonus(bonus, negative(amount));
+bool AdjustFlatBonus::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangeFlatBonus(bonus, Simulation::PlayerEffects::negative(amount));
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::PlayerEffects {
 
 // Linux XP2 RVA 0x24215a0
 void Bonuses::ChangeNumberOfModifiedCityTiles(Id amount) {
@@ -343,94 +359,98 @@ void PlayerEvents::OnGreatPersonCreated(const Id* owner) const {
     stats.congress.ChangeDiplomaticFavor(speed.AdjustForGameSpeed(raw) >> 8, 8);
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x234e2a0
-bool AdjustPlayerCityTiles::Initialize(const BonusArguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerCityTiles::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234e320
-bool AdjustPlayerCityTiles::Apply(Bonuses& target) const {
+bool AdjustPlayerCityTiles::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeNumberOfModifiedCityTiles(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234e340
-bool AdjustPlayerCityTiles::Remove(Bonuses& target) const {
-    target.ChangeNumberOfModifiedCityTiles(negative(amount));
+bool AdjustPlayerCityTiles::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangeNumberOfModifiedCityTiles(Simulation::PlayerEffects::negative(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a96e0
-bool AdjustUnitPillageDistrictModifier::Initialize(const BonusArguments& args) {
+bool AdjustUnitPillageDistrictModifier::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
     context = args.context;
-    amount = pillage_amount(args.amount_q8);
+    amount = Simulation::PlayerEffects::pillage_amount(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a97c0
-bool AdjustUnitPillageDistrictModifier::Apply(Bonuses& target) const {
+bool AdjustUnitPillageDistrictModifier::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangePillageDistrictModifiers(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a97e0
-bool AdjustUnitPillageDistrictModifier::Remove(Bonuses& target) const {
-    target.ChangePillageDistrictModifiers(negative(amount));
+bool AdjustUnitPillageDistrictModifier::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangePillageDistrictModifiers(Simulation::PlayerEffects::negative(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a9820
-bool AdjustUnitPillageImprovementModifier::Initialize(const BonusArguments& args) {
-    amount = pillage_amount(args.amount_q8);
+bool AdjustUnitPillageImprovementModifier::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
+    amount = Simulation::PlayerEffects::pillage_amount(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a98b0
-bool AdjustUnitPillageImprovementModifier::Apply(Bonuses& target) const {
+bool AdjustUnitPillageImprovementModifier::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangePillageImprovementModifiers(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a98d0
-bool AdjustUnitPillageImprovementModifier::Remove(Bonuses& target) const {
-    target.ChangePillageImprovementModifiers(negative(amount));
+bool AdjustUnitPillageImprovementModifier::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangePillageImprovementModifiers(Simulation::PlayerEffects::negative(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3c80
-bool AdjustPlayerHealingFromDispersal::Initialize(const BonusArguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerHealingFromDispersal::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3d00
-bool AdjustPlayerHealingFromDispersal::Apply(Bonuses& target) const {
+bool AdjustPlayerHealingFromDispersal::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeHealingFromDispersal(amount);
     return false;
 }
 
 // Linux XP2 RVA 0x23d3d20
-bool AdjustPlayerHealingFromDispersal::Remove(Bonuses& target) const {
-    target.ChangeHealingFromDispersal(negative(amount));
+bool AdjustPlayerHealingFromDispersal::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangeHealingFromDispersal(Simulation::PlayerEffects::negative(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23dc860
-bool FoundForeignContinentCityTradeRouteCapacity::Initialize(const BonusArguments& args) {
-    amount = AsInt(args.amount_q8);
+bool FoundForeignContinentCityTradeRouteCapacity::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc8e0
-bool FoundForeignContinentCityTradeRouteCapacity::Apply(Bonuses& target) const {
+bool FoundForeignContinentCityTradeRouteCapacity::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeFoundForeignContinentCityTradeRoute(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc900
-bool FoundForeignContinentCityTradeRouteCapacity::Remove(Bonuses& target) const {
-    target.ChangeFoundForeignContinentCityTradeRoute(negative(amount));
+bool FoundForeignContinentCityTradeRouteCapacity::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangeFoundForeignContinentCityTradeRoute(Simulation::PlayerEffects::negative(amount));
     return true;
 }
 
@@ -440,20 +460,20 @@ bool FoundForeignContinentCityTradeRouteCapacity::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23dc970
-bool GoldenAgeTradeRouteCapacity::Initialize(const BonusArguments& args) {
-    amount = AsInt(args.amount_q8);
+bool GoldenAgeTradeRouteCapacity::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc9f0
-bool GoldenAgeTradeRouteCapacity::Apply(Bonuses& target) const {
+bool GoldenAgeTradeRouteCapacity::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeGoldenAgeAddTradeRoute(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23dca10
-bool GoldenAgeTradeRouteCapacity::Remove(Bonuses& target) const {
-    target.ChangeGoldenAgeAddTradeRoute(negative(amount));
+bool GoldenAgeTradeRouteCapacity::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangeGoldenAgeAddTradeRoute(Simulation::PlayerEffects::negative(amount));
     return true;
 }
 
@@ -463,19 +483,19 @@ bool GoldenAgeTradeRouteCapacity::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23dce30
-bool GrantInfluenceTokenLevyMilitary::Initialize(const BonusArguments& args) {
-    amount = AsInt(args.amount_q8);
+bool GrantInfluenceTokenLevyMilitary::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23dceb0
-bool GrantInfluenceTokenLevyMilitary::Apply(Bonuses& target) const {
+bool GrantInfluenceTokenLevyMilitary::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeModifiedLevyTokens(amount);
     return false;
 }
 
 // Linux XP2 RVA 0x23dced0
-bool GrantInfluenceTokenLevyMilitary::Remove(Bonuses&) const {
+bool GrantInfluenceTokenLevyMilitary::Remove(Simulation::PlayerEffects::Bonuses&) const {
     return false;
 }
 
@@ -485,20 +505,20 @@ bool GrantInfluenceTokenLevyMilitary::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23d3b70
-bool AdjustPlayerGreatPersonFavorModifier::Initialize(const BonusArguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustPlayerGreatPersonFavorModifier::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3bf0
-bool AdjustPlayerGreatPersonFavorModifier::Apply(Bonuses& target) const {
+bool AdjustPlayerGreatPersonFavorModifier::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangGreatPersonFavorModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3c20
-bool AdjustPlayerGreatPersonFavorModifier::Remove(Bonuses& target) const {
-    target.ChangGreatPersonFavorModifier(negative(amount));
+bool AdjustPlayerGreatPersonFavorModifier::Remove(Simulation::PlayerEffects::Bonuses& target) const {
+    target.ChangGreatPersonFavorModifier(Simulation::PlayerEffects::negative(amount));
     return true;
 }
 
@@ -508,19 +528,19 @@ bool AdjustPlayerGreatPersonFavorModifier::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x236a0b0
-bool GrantCombatAdjacency::Initialize(const BonusArguments& args) {
+bool GrantCombatAdjacency::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
     enable = args.enable;
     return true;
 }
 
 // Linux XP2 RVA 0x236a110
-bool GrantCombatAdjacency::Apply(Bonuses& target) const {
+bool GrantCombatAdjacency::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.SetCombatAdjacency(enable);
     return true;
 }
 
 // Linux XP2 RVA 0x236a130
-bool GrantCombatAdjacency::Remove(Bonuses&) const {
+bool GrantCombatAdjacency::Remove(Simulation::PlayerEffects::Bonuses&) const {
     return false;
 }
 
@@ -530,19 +550,19 @@ bool GrantCombatAdjacency::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23cfc00
-bool AdjustDistrictAddNavalUnit::Initialize(const BonusArguments& args) {
+bool AdjustDistrictAddNavalUnit::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
     district = args.district;
     return true;
 }
 
 // Linux XP2 RVA 0x23cfc70
-bool AdjustDistrictAddNavalUnit::Apply(Bonuses& target) const {
+bool AdjustDistrictAddNavalUnit::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.SetDistrictAddNavalUnits(district);
     return true;
 }
 
 // Linux XP2 RVA 0x23cfc90
-bool AdjustDistrictAddNavalUnit::Remove(Bonuses& target) const {
+bool AdjustDistrictAddNavalUnit::Remove(Simulation::PlayerEffects::Bonuses& target) const {
     target.RemoveDistrictAddNavalUnits(district);
     return true;
 }
@@ -553,19 +573,19 @@ bool AdjustDistrictAddNavalUnit::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23d6b60
-bool AdjustSettledForeignContinentUnitClass::Initialize(const BonusArguments& args) {
+bool AdjustSettledForeignContinentUnitClass::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
     promotion = args.promotion_class;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6bd0
-bool AdjustSettledForeignContinentUnitClass::Apply(Bonuses& target) const {
+bool AdjustSettledForeignContinentUnitClass::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.SetFoundForeignContinentCityAddUnitClasses(promotion);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6bf0
-bool AdjustSettledForeignContinentUnitClass::Remove(Bonuses& target) const {
+bool AdjustSettledForeignContinentUnitClass::Remove(Simulation::PlayerEffects::Bonuses& target) const {
     target.RemoveFoundForeignContinentCityAddUnitClasses(promotion);
     return true;
 }
@@ -576,51 +596,51 @@ bool AdjustSettledForeignContinentUnitClass::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23d31a0
-bool AdjustPlayerCapital::Initialize(const BonusArguments& args) {
+bool AdjustPlayerCapital::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
     district = args.district;
     project = args.project;
     return true;
 }
 
 // Linux XP2 RVA 0x23d3250
-bool AdjustPlayerCapital::Apply(Bonuses& target) const {
+bool AdjustPlayerCapital::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     if (district != -1) target.SetMoveCapitalDistrict(district);
     if (project != -1) target.SetMoveCapitalProject(project);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3290
-bool AdjustPlayerCapital::Remove(Bonuses& target) const {
+bool AdjustPlayerCapital::Remove(Simulation::PlayerEffects::Bonuses& target) const {
     if (district != -1) target.SetMoveCapitalDistrict(-1);
     if (project != -1) target.SetMoveCapitalProject(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d8030
-bool AdjustUnitIgnoreStrategicResourceLevied::Initialize(const BonusArguments& args) {
+bool AdjustUnitIgnoreStrategicResourceLevied::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
     ignore = args.ignore;
     return true;
 }
 
 // Linux XP2 RVA 0x23d8090
-bool AdjustUnitIgnoreStrategicResourceLevied::Apply(Bonuses& target) const {
+bool AdjustUnitIgnoreStrategicResourceLevied::Apply(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeIgnoreStrategicResourceLevied(ignore ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d80c0
-bool AdjustUnitIgnoreStrategicResourceLevied::Remove(Bonuses& target) const {
+bool AdjustUnitIgnoreStrategicResourceLevied::Remove(Simulation::PlayerEffects::Bonuses& target) const {
     target.ChangeIgnoreStrategicResourceLevied(ignore ? -1 : 1);
     return true;
 }
 
-} // namespace c6::player_effects
+} // namespace GameEffects::Effects
 
-namespace c6::player_effects {
+namespace GameCore::Player {
 
 // XP2 pending 0x2a56710
 // XP2 pending 0x2a56780
-void BonusComponent::Destruct() {
+void Bonuses::Destruct() {
     /* XP2 assembly
     0x2a56710: push   r14
     0x2a56712: push   rbx
@@ -661,7 +681,7 @@ void BonusComponent::Destruct() {
 }
 
 // XP2 pending 0x2a567a0
-GameCore::Player::Bonuses & BonusComponent::Assign(const GameCore::Player::Bonuses & rhs) {
+GameCore::Player::Bonuses & Bonuses::Assign(const GameCore::Player::Bonuses & rhs) {
     /* XP2 assembly
     0x2a567a0: push   rbx
     0x2a567a1: mov    rbx,rdi
@@ -675,9 +695,9 @@ GameCore::Player::Bonuses & BonusComponent::Assign(const GameCore::Player::Bonus
     ::xp2::unimplemented(0x2a567a0);
 }
 
-} // namespace c6::player_effects
+} // namespace GameCore::Player
 
-namespace c6::player_effects {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23cfbe0
 const char* AdjustDistrictAddNavalUnit::GetTypeName() { return "EFFECT_DISTRICT_ADD_NAVAL_UNIT"; }
@@ -700,10 +720,6 @@ void AdjustDistrictAddNavalUnit::Construct() {
     ::xp2::unimplemented(0x25f0000);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x234c290
 const char* AdjustFlatBonus::GetTypeName() { return "EFFECT_ADJUST_FLAT_BONUS"; }
 
@@ -724,10 +740,6 @@ void AdjustFlatBonus::Construct() {
     */
     ::xp2::unimplemented(0x2489fa0);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23d3180
 const char* AdjustPlayerCapital::GetTypeName() { return "EFFECT_ADJUST_PLAYER_CAPITAL"; }
@@ -750,10 +762,6 @@ void AdjustPlayerCapital::Construct() {
     ::xp2::unimplemented(0x25fd9d0);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x234e280
 const char* AdjustPlayerCityTiles::GetTypeName() { return "EFFECT_ADJUST_PLAYER_CITY_TILES"; }
 
@@ -774,10 +782,6 @@ void AdjustPlayerCityTiles::Construct() {
     */
     ::xp2::unimplemented(0x24936c0);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23d3b50
 const char* AdjustPlayerGreatPersonFavorModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GREATPERSON_FAVOR_MODIFIER"; }
@@ -800,10 +804,6 @@ void AdjustPlayerGreatPersonFavorModifier::Construct() {
     ::xp2::unimplemented(0x2600030);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23d3c60
 const char* AdjustPlayerHealingFromDispersal::GetTypeName() { return "EFFECT_ADJUST_PLAYER_HEALING_FROM_DISPERSAL"; }
 
@@ -824,10 +824,6 @@ void AdjustPlayerHealingFromDispersal::Construct() {
     */
     ::xp2::unimplemented(0x2600590);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23d6b40
 const char* AdjustSettledForeignContinentUnitClass::GetTypeName() { return "EFFECT_SETTLED_FOREIGN_CONTINENT_UNIT_CLASS"; }
@@ -850,10 +846,6 @@ void AdjustSettledForeignContinentUnitClass::Construct() {
     ::xp2::unimplemented(0x260c7c0);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23d8010
 const char* AdjustUnitIgnoreStrategicResourceLevied::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_STRATEGIC_RESOURCE_LEVIED"; }
 
@@ -874,10 +866,6 @@ void AdjustUnitIgnoreStrategicResourceLevied::Construct() {
     */
     ::xp2::unimplemented(0x26138a0);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23a96c0
 const char* AdjustUnitPillageDistrictModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"; }
@@ -902,10 +890,6 @@ void AdjustUnitPillageDistrictModifier::Construct() {
     ::xp2::unimplemented(0x2595e00);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23a9800
 const char* AdjustUnitPillageImprovementModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_PILLAGE_IMPROVEMENT_MODIFIER"; }
 
@@ -926,10 +910,6 @@ void AdjustUnitPillageImprovementModifier::Construct() {
     */
     ::xp2::unimplemented(0x2596360);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23dc820
 const char* FoundForeignContinentCityTradeRouteCapacity::GetTypeName() { return "EFFECT_GRANT_FOUND_FOREIGN_CITY_TRADE_ROUTE_CAPACITY"; }
@@ -956,10 +936,6 @@ void FoundForeignContinentCityTradeRouteCapacity::Construct() {
     ::xp2::unimplemented(0x261da60);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23dc930
 const char* GoldenAgeTradeRouteCapacity::GetTypeName() { return "EFFECT_GRANT_GOLDEN_AGE_TRADE_ROUTE_CAPACITY"; }
 
@@ -985,10 +961,6 @@ void GoldenAgeTradeRouteCapacity::Construct() {
     ::xp2::unimplemented(0x261dfc0);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x236a090
 const char* GrantCombatAdjacency::GetTypeName() { return "EFFECT_GRANT_COMBAT_ADJACENCY"; }
 
@@ -1009,10 +981,6 @@ void GrantCombatAdjacency::Construct() {
     */
     ::xp2::unimplemented(0x24e4460);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23dcdf0
 const char* GrantInfluenceTokenLevyMilitary::GetTypeName() { return "EFFECT_GRANT_INFLUENCE_TOKEN_LEVY_MILITARY"; }
@@ -1039,4 +1007,4 @@ void GrantInfluenceTokenLevyMilitary::Construct() {
     ::xp2::unimplemented(0x261efc0);
 }
 
-} // namespace c6::player_effects
+} // namespace GameEffects::Effects

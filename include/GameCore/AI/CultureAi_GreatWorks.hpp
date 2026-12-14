@@ -40,8 +40,8 @@ private:
     void CalculateGreatWorkValues();
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x28
     bool m_doneOffTurn;  // 0x30
-    std::vector<c6::FixedPointT<8>> m_greatWorkValues;  // 0x38
-    std::vector<c6::FixedPointT<8>> m_workingGreatWorkValues;  // 0x50
+    std::vector<FixedPointT<8>> m_greatWorkValues;  // 0x38
+    std::vector<FixedPointT<8>> m_workingGreatWorkValues;  // 0x50
     std::vector<GameCore::Player::Operations::Request> m_requests;  // 0x68
 };
 

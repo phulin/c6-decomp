@@ -16,21 +16,21 @@
 #include "GameEffects/Requirements/SpecificLeaderEliminated.hpp"
 #include "GameEffects/Requirements/UnitHasAbility.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
-modifiers::Object Scenario::Resolve(const Object& ref) const {
+Modifiers::Object Scenario::Resolve(const Object& ref) const {
     if (!ref) return {};
     auto object = objects.pool.FindObject(ref->GetInstanceId());
     return object.get() == ref.get() ? object : nullptr;
 }
 
-modifiers::ArgumentProcessor Scenario::Arguments(const Parameters& parameters) const {
-    modifiers::ArgumentProcessor args(parameters, [this](const Object& ref) { return Resolve(ref); });
+GameEffects::ArgumentProcessor Scenario::Arguments(const Parameters& parameters) const {
+    GameEffects::ArgumentProcessor args(parameters, [this](const Object& ref) { return Resolve(ref); });
     args.functions = functions;
     return args;
 }
 
-bool Scenario::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
+bool Scenario::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
     auto bind = [&]<class T>() {
         if (name != T::GetTypeName()) return false;
         system.leaf_types[type].create = [this] {
@@ -46,13 +46,13 @@ bool Scenario::Register(modifiers::RequirementSystem& system, std::uint32_t type
            bind.operator()<GameEffects::Requirements::GameIsMultiplayer>() ||
            bind.operator()<GameEffects::Requirements::PlayerLeaderTagMatches>() ||
            bind.operator()<GameEffects::Requirements::PlayerLeaderTypeMatches>() ||
-           bind.operator()<PlayerHasAtLeastNumBuildings>() ||
-           bind.operator()<PlayerHasGreatPerson>() ||
-           bind.operator()<PlayerMeetsScoreThreshold>() ||
-           bind.operator()<PlotPropertyMatches>() ||
-           bind.operator()<SpecificLeaderEliminated>() ||
-           bind.operator()<UnitHasAbility>() ||
+           bind.operator()<GameEffects::Requirements::PlayerHasAtLeastNumBuildings>() ||
+           bind.operator()<GameEffects::Requirements::PlayerHasGreatPerson>() ||
+           bind.operator()<GameEffects::Requirements::PlayerMeetsScoreThreshold>() ||
+           bind.operator()<GameEffects::Requirements::PlotPropertyMatches>() ||
+           bind.operator()<GameEffects::Requirements::SpecificLeaderEliminated>() ||
+           bind.operator()<GameEffects::Requirements::UnitHasAbility>() ||
            (victories && victories->Register(system, type, name));
 }
 
-} // namespace c6::requirements
+} // namespace Simulation::Requirements

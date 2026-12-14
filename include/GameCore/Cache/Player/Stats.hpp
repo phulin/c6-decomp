@@ -27,7 +27,7 @@ public:
     bool GetHasRevivedPlayer(GameCore::PlayerTypes otherPlayer) const;
     int GetNumProjectsAdvanced(GameCore::ProjectTypes eProject) const;
     int GetNumCitiesFollowingReligion() const;
-    c6::FixedPointT<8> GetTourism() const;
+    FixedPointT<8> GetTourism() const;
     // XP2 declaration 0x27ea700
     // DWARF: std::__1::string GetTourismToolTip() const;
     std::string GetTourismToolTip() const;

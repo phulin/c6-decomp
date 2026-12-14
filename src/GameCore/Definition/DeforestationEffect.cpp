@@ -1,12 +1,12 @@
 #include "GameCore/Definition/DeforestationEffect.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f1f20
 void DeforestationEffect::SetDeforestationEffectType(const char* deforestationEffectType) {
     m_DeforestationEffectType = deforestationEffectType ? deforestationEffectType : "";
-    m_DeforestationEffectTypeHash = deforestationEffectType ? c6::initialization::MakeHash(deforestationEffectType) : 0;
+    m_DeforestationEffectTypeHash = deforestationEffectType ? GameCore::Utilities::MakeHash(deforestationEffectType) : 0;
 }
 
 // Linux XP2 RVA 0x21f1f60

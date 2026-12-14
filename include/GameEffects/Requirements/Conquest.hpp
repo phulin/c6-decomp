@@ -5,34 +5,38 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
-namespace c6::modifiers { class RequirementSystem; }
+namespace GameEffects { class RequirementSystem; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct ConquestQueries {
     using Id = std::int32_t;
     using Lookup = std::function<std::optional<Id>(const Object&)>;
-    city_transfer::World& world;
+    CityTransfer::World& world;
     std::function<bool(const Object&)> game_context;
     Lookup player, team;
-    std::function<modifiers::ArgumentProcessor(const Parameters&)> arguments;
+    std::function<GameEffects::ArgumentProcessor(const Parameters&)> arguments;
 
-    bool Register(modifiers::RequirementSystem&, std::uint32_t, std::string_view);
+    bool Register(GameEffects::RequirementSystem&, std::uint32_t, std::string_view);
 };
+
+}
+
+namespace GameEffects::Requirements {
 
 class PlayerConqueredXCityStates final : public SimpleRequirement {
 public:
     using Id = std::int32_t;
-    explicit PlayerConqueredXCityStates(ConquestQueries&);
+    explicit PlayerConqueredXCityStates(Simulation::Requirements::ConquestQueries&);
     ~PlayerConqueredXCityStates() override;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnCityConquered(Id, const found_city::Record*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnCityConquered(Id, const GameCore::City::Instance*);
 private:
-    ConquestQueries& queries_;
+    Simulation::Requirements::ConquestQueries& queries_;
     Id threshold_q8_ = 0;
-    Unsubscribe handle_;
+    Simulation::Requirements::Unsubscribe handle_;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -43,19 +47,19 @@ public:
 class TeamConqueredXCityStates final : public SimpleRequirement {
 public:
     using Id = std::int32_t;
-    explicit TeamConqueredXCityStates(ConquestQueries&);
+    explicit TeamConqueredXCityStates(Simulation::Requirements::ConquestQueries&);
     ~TeamConqueredXCityStates() override;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnCityConquered(Id, const found_city::Record*);
-    void OnCityCeded(Id, const found_city::Record*);
-    void OnCityReturned(Id, const found_city::Record*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnCityConquered(Id, const GameCore::City::Instance*);
+    void OnCityCeded(Id, const GameCore::City::Instance*);
+    void OnCityReturned(Id, const GameCore::City::Instance*);
 private:
-    ConquestQueries& queries_;
+    Simulation::Requirements::ConquestQueries& queries_;
     Id threshold_q8_ = 0;
-    std::array<Unsubscribe, 3> handles_{};
-    void changed(Id, const found_city::Record*);
+    std::array<Simulation::Requirements::Unsubscribe, 3> handles_{};
+    void changed(Id, const GameCore::City::Instance*);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -63,4 +67,4 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

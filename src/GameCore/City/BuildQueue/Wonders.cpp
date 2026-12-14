@@ -13,17 +13,21 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x2423b00
-void found_city::Record::ChangeWonderGrantEnvoys(std::int32_t delta) {
+void Instance::ChangeWonderGrantEnvoys(std::int32_t delta) {
     wonder_envoys = static_cast<std::int32_t>(std::int64_t{wonder_envoys} + delta);
 }
 
 // Linux XP2 RVA 0x2bd7b60
-std::int32_t found_city::Record::GetWonderGrantEnvoys() const {
+std::int32_t Instance::GetWonderGrantEnvoys() const {
     return wonder_envoys;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2886df0
 void DistrictWork::MarkForDelete() noexcept {
@@ -35,22 +39,26 @@ bool DistrictWork::IsMarkedForDelete() const noexcept {
     return marked_for_delete;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28862a0
-const DistrictWork* DistrictProduction::GetDistrictAt(std::int32_t plot) const {
+const Simulation::DistrictWork* Districts::GetDistrictAt(std::int32_t plot) const {
     for (const auto* district : districts)
         if (district && district->plot == plot) return district;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2886330
-DistrictWork* DistrictProduction::EditDistrictAt(std::int32_t plot) const {
+Simulation::DistrictWork* Districts::EditDistrictAt(std::int32_t plot) const {
     for (auto* district : districts)
         if (district && district->plot == plot) return district;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x285c730
-bool CityBuildQueue::PreCreateCanalConnection(std::int32_t index, std::int32_t plot, std::int32_t connection) {
+bool BuildQueue::PreCreateCanalConnection(std::int32_t index, std::int32_t plot, std::int32_t connection) {
     if (!effects.districts || !effects.buildings || !effects.buildings->wonders) return false;
     auto& construction = *effects.buildings->wonders;
     auto& world = construction.world;
@@ -73,18 +81,18 @@ bool CityBuildQueue::PreCreateCanalConnection(std::int32_t index, std::int32_t p
 }
 
 // Linux XP2 RVA 0x2423210
-void CityBuildQueue::SetModifierValidFeatureWonders(std::int32_t feature, bool valid) {
+void BuildQueue::SetModifierValidFeatureWonders(std::int32_t feature, bool valid) {
     valid_wonder_features.at(feature) = valid;
 }
 
 // Linux XP2 RVA 0x2857130
-bool CityBuildQueue::GetValidFeatureForWonder(std::int32_t feature) const noexcept {
+bool BuildQueue::GetValidFeatureForWonder(std::int32_t feature) const noexcept {
     return static_cast<std::size_t>(feature) < valid_wonder_features.size() && valid_wonder_features[feature];
 }
 
-} // namespace c6
+} // namespace GameCore::City
 
-namespace c6::wonders {
+namespace Simulation::Wonders {
 
 // Linux XP2 RVA 0x2a3d7e0
 void AdjacentImprovement::operator()(const Plot* p) {
@@ -98,7 +106,7 @@ void AdjacentImprovement::operator()(const Plot* p) {
 
 namespace {
 
-CityRecord* find_city(found_city::World& game, Id player, Hash city) {
+CityRecord* find_city(GameCore::City::Placement& game, Id player, Hash city) {
     const auto owner = game.players.find(player);
     if (owner == game.players.end()) return nullptr;
     const auto record = owner->second.cities.find(city);
@@ -231,7 +239,7 @@ bool World::CanHaveWonder(const Plot* p, Id building, Id player, Permissions fla
         if (districts && districts->sites) {
             const auto& sites = districts->sites->world;
             if (sites.CanHaveCanal(p, nullptr, false) ||
-                rules::cities::Instance{sites}.GetCanalWonderDirection(*p) == -1) return false;
+                GameCore::Rules::Cities::Instance{sites}.GetCanalWonderDirection(*p) == -1) return false;
         } else if (!can_have_canal || can_have_canal(*p) ||
                    !canal_wonder_direction || canal_wonder_direction(*p) == -1) return false;
     }
@@ -271,7 +279,7 @@ bool researched(const World& world, Id player, Id tech, ProductionDiagnostics* o
     return false;
 }
 
-const char* feature_yield(const plot_yield::YieldTypes& types, Id yield) {
+const char* feature_yield(const PlotYield::YieldTypes& types, Id yield) {
     if (yield == types.culture) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_CULTURE_AMOUNT";
     if (yield == types.faith) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT";
     if (yield == types.food) return "LOC_OPERATION_REMOVE_FEATURE_YIELDS_FOOD_AMOUNT";
@@ -281,7 +289,7 @@ const char* feature_yield(const plot_yield::YieldTypes& types, Id yield) {
     return nullptr;
 }
 
-bool belongs_to(const plot_yield::Plot& plot, const CityRecord& city) {
+bool belongs_to(const PlotYield::Plot& plot, const CityRecord& city) {
     return plot.owner == city.key.owner && plot.city_id == city.key.id;
 }
 
@@ -403,7 +411,7 @@ bool World::CanHaveWonder(const Plot* p, Id building, Id player, Hash city) cons
 }
 
 // Linux XP2 RVA 0x2a3e320
-void SetWonderType(plot_yield::Plot& plot, Id building) {
+void SetWonderType(PlotYield::Plot& plot, Id building) {
     plot.wonder = static_cast<std::int16_t>(building);
 }
 
@@ -460,15 +468,15 @@ bool World::SetWonderType(const Plot* p, Id building, Id player) {
     }
     auto* city = find_city(builder.game, plot.owner, plot.city_id);
     if (!city) {
-        wonders::SetWonderType(plot, -1);
+        Wonders::SetWonderType(plot, -1);
         return false;
     }
     const auto& rows = rules.defs.districts;
-    const auto it = std::ranges::find(rows, 0x62f1b509u, &plot_yield::District::hash);
+    const auto it = std::ranges::find(rows, 0x62f1b509u, &PlotYield::District::hash);
     const auto district = it == rows.end() ? -1 : static_cast<Id>(it - rows.begin());
     auto* districts = city->queue.effects.districts;
     if (building == -1) {
-        wonders::SetWonderType(plot, -1);
+        Wonders::SetWonderType(plot, -1);
         auto* current = districts ? districts->EditDistrictAt(p->index) : nullptr;
         if (current && district != -1 && current->GetType() == district) DestroyDistrict(*city, current);
         return true;
@@ -480,7 +488,7 @@ bool World::SetWonderType(const Plot* p, Id building, Id player) {
         current = districts->GetDistrictAt(p->index);
     }
     if (!current) return false;
-    wonders::SetWonderType(plot, building);
+    Wonders::SetWonderType(plot, building);
     const auto& game = builder.game.grants.game;
     const auto* sight = game.visibility ? game.visibility : rules.visibility;
     if (sight && !sight->AreVisibilityUpdateMessagesDisabled() &&
@@ -507,7 +515,7 @@ void Construction::ChangeYieldPerWonderComplete(Id yield, Id delta) {
 
 // Linux XP2 RVA 0x26ac220
 const Plot* Construction::GetBestWonderLocation(Id building) const {
-    using found_city::CityHexspace;
+    using FoundCity::CityHexspace;
     const auto& rules = world.builder.yields;
     for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
         const auto* p = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
@@ -575,7 +583,7 @@ bool Construction::Allows(Id building, Id plot, ProductionDiagnostics* diagnosti
         return true;
     }
 
-    using found_city::CityHexspace;
+    using FoundCity::CityHexspace;
     D::Plots valid, potential, mountains;
     for (std::uint32_t i = 1; i < CityHexspace::GetNumPlots(); ++i) {
         const auto* p = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
@@ -603,14 +611,14 @@ bool Construction::Allows(Id building, Id plot, ProductionDiagnostics* diagnosti
 }
 
 namespace {
-Id canal_type(const DistrictProduction& districts) {
+Id canal_type(const GameCore::City::Districts& districts) {
     if (districts.sites) return districts.sites->world.GetCanalDistrict();
     const auto rows = districts.player.definitions;
     const auto it = std::ranges::find(rows, true, &ZoningDefinition::canal);
     return it == rows.end() ? -1 : static_cast<Id>(it - rows.begin());
 }
 
-ProductionRules next_order(const CityBuildQueue& queue) {
+ProductionRules next_order(const GameCore::City::BuildQueue& queue) {
     const auto* node = queue.Front();
     if (!node) return {};
     if (queue.effects.rules_for) return queue.effects.rules_for(*node);
@@ -636,8 +644,8 @@ void World::MarkAdjacentCitiesNavigable(const Plot& site) {
     }
 }
 
-void World::VisitCanalConnections(CityBuildQueue& queue, const Plot& site,
-    const std::function<void(DistrictProduction&, Id, const Plot&)>& visit) const {
+void World::VisitCanalConnections(GameCore::City::BuildQueue& queue, const Plot& site,
+    const std::function<void(GameCore::City::Districts&, Id, const Plot&)>& visit) const {
     auto* districts = queue.effects.districts;
     if (!districts) return;
     const auto type = canal_type(*districts);
@@ -658,7 +666,7 @@ bool Construction::OnPreCreateWonder(Id building, const Plot& site) {
     const auto canal = canal_type(*districts);
     if (canal == -1 || (!districts->sites && !world.canal_wonder_direction)) return true;
     const auto direction = districts->sites
-        ? rules::cities::Instance{districts->sites->world}.GetCanalWonderDirection(site)
+        ? GameCore::Rules::Cities::Instance{districts->sites->world}.GetCanalWonderDirection(site)
         : world.canal_wonder_direction(site);
     const auto& rules = world.builder.yields;
     for (auto d : {direction, Hexspace::Direction::TurnAround(direction)}) {
@@ -683,7 +691,7 @@ void World::RemoveWonderFromCities(Id building, WorkerCityID winner) {
         // The high word changes when a slot is reused. RecycledIDContainer walks slots.
         std::vector<Hash> ids;
         for (const auto& [id, city] : player->second.cities) ids.push_back(id);
-        std::ranges::sort(ids, initialization::SlotOrder{});
+        std::ranges::sort(ids, Initialization::SlotOrder{});
         for (auto id : ids) {
             auto& city = player->second.cities.at(id);
             auto& queue = city.queue;
@@ -701,7 +709,7 @@ void World::RemoveWonderFromCities(Id building, WorkerCityID winner) {
             const bool removed = queue.RemoveBuilding(building);
             if (plot >= 0 && canal) {
                 const auto* site = builder.yields.map.GetPlot(plot);
-                if (site) VisitCanalConnections(queue, *site, [&](DistrictProduction& districts, Id, const Plot& p) {
+                if (site) VisitCanalConnections(queue, *site, [&](GameCore::City::Districts& districts, Id, const Plot& p) {
                     auto* instance = districts.EditDistrictAt(p.index);
                     if (instance && !instance->IsComplete()) DestroyDistrict(city, instance);
                 });
@@ -797,4 +805,4 @@ bool Construction::Start(Id building, Id plot, const BuildingWork& work) {
     return true;
 }
 
-} // namespace c6::wonders
+} // namespace Simulation::Wonders

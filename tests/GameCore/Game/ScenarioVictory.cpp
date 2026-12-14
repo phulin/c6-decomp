@@ -27,33 +27,33 @@
 #include "ConstructionFixture.hpp"
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
-using Horde = PlayerHasGoldenHordeVictory;
-using Stomp = PlayerHasCompStompVictory;
-using Rivals = TeamHasAncientRivalsVictory;
+using namespace Simulation;
+using namespace Simulation::Requirements;
+using Horde = GameEffects::Requirements::PlayerHasGoldenHordeVictory;
+using Stomp = GameEffects::Requirements::PlayerHasCompStompVictory;
+using Rivals = GameEffects::Requirements::TeamHasAncientRivalsVictory;
 namespace v = GameEffects::Requirements::Victory;
 
 void check(bool success, const char* message) {
     if (!success) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
-    city_transfer::World transfers{cities};
-    victory::TeamWorld teams{game, transfers};
-    modifiers::events::Objects objects{cities, yields};
+struct Fixture : Test::ConstructionFixture {
+    CityTransfer::World transfers{cities};
+    Victory::TeamWorld teams{game, transfers};
+    Modifiers::Events::Objects objects{cities, yields};
     ScenarioBindings data{objects, teams};
-    modifiers::RequirementSystem registry;
-    initialization::GameSignals& events = game.GetSignals();
-    visibility::Manager sight{game};
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
-    std::array<score::Player, 3> inputs;
-    std::array<congress::Player, 3> congress;
-    std::array<std::optional<stats::Stats>, 3> statistics;
-    std::array<std::optional<score::Scoring>, 3> scores;
+    GameEffects::RequirementSystem registry;
+    GameCore::Game::Signals& events = game.GetSignals();
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    std::array<Score::Player, 3> inputs;
+    std::array<GameCore::Player::Congress, 3> congress;
+    std::array<std::optional<GameCore::Player::Stats>, 3> statistics;
+    std::array<std::optional<GameCore::Player::Scoring>, 3> scores;
     std::array<std::optional<PlayerUpkeep>, 3> upkeep;
-    std::array<modifiers::Object, 4> subjects;
+    std::array<Modifiers::Object, 4> subjects;
     unsigned next = 1;
 
     Fixture() {
@@ -68,7 +68,7 @@ struct Fixture : test::ConstructionFixture {
             game.players[i].game = &game;
             game.player_to_id[i] = game.player_to_index[i] = i;
             config.slots[i].team = i == 0 || i == 2 ? 5 : i;
-            config.slots[i].level = i == 3 ? initialization::none : initialization::major;
+            config.slots[i].level = i == 3 ? Initialization::none : Initialization::major;
             config.slots[i].status = i < 3 ? 3 : 1;
             processor.players[i].valid = true;
             if (i == 4) continue;
@@ -93,8 +93,8 @@ struct Fixture : test::ConstructionFixture {
     }
 
     template<class T>
-    std::shared_ptr<T> make(int player, modifiers::ModifierArguments args = {}) {
-        auto row = std::make_shared<Definition>();
+    std::shared_ptr<T> make(int player, Modifiers::ModifierArguments args = {}) {
+        auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>();
         row->id = std::string(T::GetTypeName()) + std::to_string(next);
         row->arguments.assign(args.begin(), args.end());
         row->type = next++;
@@ -106,7 +106,7 @@ struct Fixture : test::ConstructionFixture {
         return result;
     }
 
-    found_city::Record& add(int owner, int original, unsigned id) {
+    GameCore::City::Instance& add(int owner, int original, unsigned id) {
         auto& result = cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
             grants.State(owner).religion).first->second;
         result.identity.original_owner = original;
@@ -116,12 +116,12 @@ struct Fixture : test::ConstructionFixture {
 
 void followers() {
     Fixture f;
-    const religion::ReligionData founded[] = {{1, 0, {1, 1}}, {2, 1, {2, 2}}, {3, 2, {3, 3}}};
+    const GameCore::Game::ReligionData founded[] = {{1, 0, {1, 1}}, {2, 1, {2, 2}}, {3, 2, {3, 3}}};
     f.religions.religions = founded;
     auto& a = f.city.faith;
     auto& b = f.add(1, 1, 50).faith;
     auto& c = f.add(2, 2, 51).faith;
-    religion::CityReligion* cities[] = {&a, &b, &c};
+    GameCore::City::Religion* cities[] = {&a, &b, &c};
     f.religions.ever_alive_cities = cities;
     a.majority = 1;
     b.majority = 2;
@@ -129,8 +129,8 @@ void followers() {
     a.entries = {{1, 5, 500}, {2, 1, 100}};
     b.entries = {{2, 5, 500}};
     c.entries = {{3, 2, 200}};
-    auto player = f.make<PlayerHasMostReligionFollowers>(0);
-    auto team = f.make<TeamHasMostReligionFollowers>(0);
+    auto player = f.make<GameEffects::Requirements::PlayerHasMostReligionFollowers>(0);
+    auto team = f.make<GameEffects::Requirements::TeamHasMostReligionFollowers>(0);
     int count = -1;
     std::vector<int> tied;
     check(player->CheckFollowerCount(count, tied) && count == 5 && tied == std::vector{1} &&
@@ -138,7 +138,7 @@ void followers() {
     b.entries = {{2, 7, 700}};
     std::vector<const v::Members*> teams;
     check(team->CheckFollowerCount(count, teams) && count == 7 && teams.size() == 1 &&
-          team->IsMet() && team->Test() == NotMet, "team tie before turn refresh");
+          team->IsMet() && team->Test() == GameEffects::RequirementState::NotMet, "team tie before turn refresh");
     f.events.turn_started.Emit(7);
     check(!team->IsMet() && !player->CheckFollowerCount(count, tied), "greater rival, tied team");
     b.entries = {{2, 8, 800}};
@@ -146,7 +146,7 @@ void followers() {
     b.entries = {{2, 4, 400}};
     f.events.turn_started.Emit(8);
     check(player->IsMet() && team->IsMet(), "unique leader after turn");
-    check(player->Initialize({std::make_shared<Definition>(), {}, f.subjects[0]}) &&
+    check(player->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, f.subjects[0]}) &&
           !player->IsMet(), "missing game");
     player.reset();
     team.reset();
@@ -158,9 +158,9 @@ void promotions() {
     f.grants.types.resize(3);
     f.grants.types[0].promotion_class = "MELEE";
     f.grants.types[1].promotion_class = "melee";
-    auto add = [&](int owner, int type, int formation) -> initialization::StartingUnit& {
+    auto add = [&](int owner, int type, int formation) -> GameCore::Unit::Instance& {
         auto& units = f.grants.State(owner).units;
-        auto id = static_cast<movement::Id>(units.size() + 1);
+        auto id = static_cast<Simulation::Movement::Id>(units.size() + 1);
         return units.try_emplace(id, owner, type, id, -1, formation).first->second;
     };
     auto& own = add(0, 0, 1);
@@ -168,9 +168,9 @@ void promotions() {
     auto& ally = add(2, 0, 0);
     auto& unrelated = add(0, 1, 2);
     auto& empty = add(0, 2, 2);
-    const modifiers::ModifierArguments args{{"PromotionClass", "MELEE"}};
-    auto player = f.make<PlayerHasMostPromotionClass>(0, args);
-    auto team = f.make<TeamHasMostPromotionClass>(0, args);
+    const Modifiers::ModifierArguments args{{"PromotionClass", "MELEE"}};
+    auto player = f.make<GameEffects::Requirements::PlayerHasMostPromotionClass>(0, args);
+    auto team = f.make<GameEffects::Requirements::TeamHasMostPromotionClass>(0, args);
     check(!player->IsMet() && !team->IsMet(), "army beats corps, opposing team wins score tie");
     std::vector<const v::Members*> tied;
     int count = 0;
@@ -180,7 +180,7 @@ void promotions() {
     f.scores[1]->cached_score = 2;
     f.events.unit_created.Emit(&unrelated, nullptr);
     f.events.unit_destroyed.Emit(&empty);
-    check(!team->IsMet() && team->Test() == Met, "different and absent classes ignored");
+    check(!team->IsMet() && team->Test() == GameEffects::RequirementState::Met, "different and absent classes ignored");
     f.events.unit_created.Emit(&ally, nullptr);
     check(team->IsMet(), "equal score resolved by lowest member");
     ally.operations.delayed_death = true;
@@ -189,10 +189,10 @@ void promotions() {
     other.military_formation = 1;
     std::vector<int> players;
     check(player->CheckUnitCount(count, players) && count == 2 && players == std::vector{1} &&
-          player->Test() == NotMet && team->Test() == Met, "score advantage differs by roster");
+          player->Test() == GameEffects::RequirementState::NotMet && team->Test() == GameEffects::RequirementState::Met, "score advantage differs by roster");
     f.scores[1]->cached_score = 1;
     f.events.turn_started.Emit(1);
-    check(player->IsMet() && !f.make<PlayerHasMostPromotionClass>(1, args)->IsMet(),
+    check(player->IsMet() && !f.make<GameEffects::Requirements::PlayerHasMostPromotionClass>(1, args)->IsMet(),
           "equal scores use lowest player");
     own.military_formation = 0;
     f.events.unit_created.Emit(&other, nullptr);
@@ -210,7 +210,7 @@ void army() {
     Fixture f;
     auto& a = f.statistics[0]->history.strength[2];
     auto& b = f.statistics[1]->history.strength[2];
-    auto rule = f.make<PlayerStandingArmyLead>(1, {{"MinimumDelta", "-5"}, {"StrengthRatio", "1.5"}});
+    auto rule = f.make<GameEffects::Requirements::PlayerStandingArmyLead>(1, {{"MinimumDelta", "-5"}, {"StrengthRatio", "1.5"}});
     check(!rule->IsMet(), "no armies");
     a = 10;
     b = 14;
@@ -223,14 +223,14 @@ void army() {
     b = 29;
     f.events.unit_destroyed.Emit(nullptr);
     check(!rule->IsMet(), "below positive ratio");
-    auto row = std::make_shared<Definition>();
+    auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     row->arguments = {{"StrengthRatio", "-2"}};
     a = 20;
     b = 10;
     check(rule->Initialize({row, f.subjects[0], f.subjects[1]}) && rule->IsMet(),
           "negative ratio reverses comparison");
     --a;
-    check(rule->Test() == NotMet, "negative ratio misses by one");
+    check(rule->Test() == GameEffects::RequirementState::NotMet, "negative ratio misses by one");
     row->arguments = {};
     a = 0;
     b = 5;
@@ -247,14 +247,14 @@ void observations() {
     seen.parks[1] = 8;
     seen.forests[1] = 3;
     seen.removed[1] = 1;
-    auto green = f.make<PlayerEnvironment>(1);
-    check(!green->IsMet() && !f.make<PlayerEnvironment>(0)->IsMet(), "equal threshold and self");
+    auto green = f.make<GameEffects::Requirements::PlayerEnvironment>(1);
+    check(!green->IsMet() && !f.make<GameEffects::Requirements::PlayerEnvironment>(0)->IsMet(), "equal threshold and self");
     ++seen.forests[1];
     f.events.player_turn_start.Emit(1);
-    check(!green->IsMet() && green->Test() == Met, "subject turn ignored");
+    check(!green->IsMet() && green->Test() == GameEffects::RequirementState::Met, "subject turn ignored");
     f.events.player_turn_start.Emit(0);
     check(green->IsMet(), "context turn refresh");
-    auto below = f.make<PlayerEnvironment>(1, {{"BelowThreshold", "1"}, {"ForestPlacedValue", "4"}});
+    auto below = f.make<GameEffects::Requirements::PlayerEnvironment>(1, {{"BelowThreshold", "1"}, {"ForestPlacedValue", "4"}});
     check(!below->IsMet(), "score 51 above threshold");
     ++seen.removed[1];
     f.events.player_turn_start.Emit(0);
@@ -265,23 +265,23 @@ void observations() {
         f.yields.plots.at(i).terrain = 0;
         f.yields.plots.at(i).improvement = i ? -1 : 0;
     }
-    const modifiers::ModifierArguments args{{"TileExploitationPercentageHighThreshold", "75"},
+    const Modifiers::ModifierArguments args{{"TileExploitationPercentageHighThreshold", "75"},
         {"TileExploitationPercentageLowThreshold", "25"}, {"TileExploitationValue", "10"},
         {"PlotFeaturesRemovedValue", "4"}, {"NationalParksConstructedValue", "1"},
         {"TotalScoreThreshold", "0"}, {"BelowThreshold", "1"}};
-    auto exploit = f.make<PlayerExploitation>(1, args);
-    check(exploit->IsMet() && !f.make<PlayerExploitation>(0, args)->IsMet(), "inclusive low and self");
+    auto exploit = f.make<GameEffects::Requirements::PlayerExploitation>(1, args);
+    check(exploit->IsMet() && !f.make<GameEffects::Requirements::PlayerExploitation>(0, args)->IsMet(), "inclusive low and self");
     f.yields.plots.at(1).improvement = 0;
     f.events.player_turn_start.Emit(1);
-    check(exploit->IsMet() && exploit->Test() == NotMet, "neutral band equality and turn filtering");
+    check(exploit->IsMet() && exploit->Test() == GameEffects::RequirementState::NotMet, "neutral band equality and turn filtering");
     f.events.player_turn_start.Emit(0);
     check(!exploit->IsMet(), "context refresh");
     --seen.removed[1];
-    check(exploit->Test() == Met, "removed minus parks");
+    check(exploit->Test() == GameEffects::RequirementState::Met, "removed minus parks");
     f.yields.plots.at(2).improvement = 0;
-    check(exploit->Test() == NotMet, "inclusive high");
+    check(exploit->Test() == GameEffects::RequirementState::NotMet, "inclusive high");
     city.queue.effects.delayed_death = true;
-    check(exploit->Test() == Met, "absent holdings yield zero percent");
+    check(exploit->Test() == GameEffects::RequirementState::Met, "absent holdings yield zero percent");
     green.reset();
     below.reset();
     exploit.reset();
@@ -290,9 +290,9 @@ void observations() {
 
 void chronology() {
     Fixture f;
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras world{f.game, people, f.techs, f.culture, scores};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras world{f.game, people, f.techs, f.culture, scores};
     GameCore::Definition::EraCollection definitions;
     for (int index = 0; index < 3; ++index) {
         auto row = std::make_unique<GameCore::Definition::Era>();
@@ -304,7 +304,7 @@ void chronology() {
     f.transfers.eras = &world;
     f.data.era_definitions = &definitions;
     people.current_era = 0;
-    auto era = f.make<EraIs>(0, {{"EraType", "ERA_1"}});
+    auto era = f.make<GameEffects::Requirements::EraIs>(0, {{"EraType", "ERA_1"}});
     check(!era->IsMet() && f.events.player_era_changed.Empty(), "only game era subscribed");
     people.current_era = 2;
     f.events.game_era_changed.Emit(0, 2);
@@ -313,11 +313,11 @@ void chronology() {
     f.events.game_era_changed.Emit(2, 0);
     f.events.game_era_changed.Emit(0, -1);
     era->OnPlayerChangeEra(1, 2, 0);
-    check(era->IsMet() && era->Test() == NotMet, "leaving target does not refresh cached state");
+    check(era->IsMet() && era->Test() == GameEffects::RequirementState::NotMet, "leaving target does not refresh cached state");
     era->OnPlayerChangeEra(0, 2, 0);
     check(!era->IsMet(), "direct context-player handler");
     people.current_era = -1;
-    check(era->Test() == NotMet && !f.make<EraIs>(1)->IsMet(), "missing era");
+    check(era->Test() == GameEffects::RequirementState::NotMet && !f.make<GameEffects::Requirements::EraIs>(1)->IsMet(), "missing era");
     era.reset();
     check(f.events.game_era_changed.Empty(), "era handle released");
 }
@@ -332,10 +332,10 @@ void horde() {
     f.builder.players[0].improved = {f.p->index};
     check(Horde::GetBarbariansKilledScore(f.data, 1) == 7 &&
           Horde::GetBarbariansCampsClearedScore(f.data, 0) == 3 &&
-          Horde::GetUnpillagedImprovementScore(f.data, 0) == 5 && zero->Test() == Met,
+          Horde::GetUnpillagedImprovementScore(f.data, 0) == 5 && zero->Test() == GameEffects::RequirementState::Met,
           "weighted sum beats individual category");
     f.plot.pillaged = true;
-    check(zero->IsMet() && zero->Test() == NotMet, "live pillage, cached leaf before turn");
+    check(zero->IsMet() && zero->Test() == GameEffects::RequirementState::NotMet, "live pillage, cached leaf before turn");
     f.events.turn_started.Emit(5);
     check(!zero->IsMet(), "game turn invalidates");
     PlayerStandings points{{1, -5}, {2, -4}, {0, -3}};
@@ -343,8 +343,8 @@ void horde() {
     zero->FilterByHighestScore(points);
     check(points == PlayerStandings{{2, -3}, {0, -3}} && !zero->ContainsPlayer(points, 1),
           "stable signed maximum");
-    check(zero->Initialize({std::make_shared<Definition>(), {}, f.subjects[0]}) &&
-          zero->Test() == NotMet, "absent game context");
+    check(zero->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, f.subjects[0]}) &&
+          zero->Test() == GameEffects::RequirementState::NotMet, "absent game context");
     zero.reset();
     check(f.events.turn_started.Empty(), "horde disconnects after reinitialization");
 }
@@ -368,10 +368,10 @@ void stomp() {
     f.events.turn_started.Emit(4);
     check(!one->IsMet(), "remaining AI major suppresses victory");
     f.game.lists.majors = {1, 0};
-    check(one->Test() == Met, "removed AI no longer blocks");
+    check(one->Test() == GameEffects::RequirementState::Met, "removed AI no longer blocks");
     captured.queue.effects.delayed_death = true;
-    check(one->Test() == NotMet, "departing city excluded");
-    check(one->ScoreTieBreaker({{1, 4}}, 1) == Met && one->ScoreTieBreaker({}, 1) == NotMet,
+    check(one->Test() == GameEffects::RequirementState::NotMet, "departing city excluded");
+    check(one->ScoreTieBreaker({{1, 4}}, 1) == GameEffects::RequirementState::Met && one->ScoreTieBreaker({}, 1) == GameEffects::RequirementState::NotMet,
           "single and empty tiebreaks");
     one.reset();
     check(f.events.turn_started.Empty() && f.events.city_conquered.Empty(), "stomp disconnects");
@@ -383,19 +383,19 @@ void domination() {
     rival.original_capital = true;
     f.add(1, 3, 51).original_capital = true;
     f.cities.players[1].peak = 0;
-    auto rule = f.make<PlayerDominationVictory>(0);
+    auto rule = f.make<GameEffects::Requirements::PlayerDominationVictory>(0);
     int current = -1, total = -1;
     check(!rule->IsMet() && rule->GetProgress(current, total) && current == 1 && total == 3,
           "teammate holds eliminated founder capital, unfounded major adds one");
     f.cities.players[1].peak = 1;
-    check(rule->Test() == NotMet, "teammate cannot hold a required capital");
+    check(rule->Test() == GameEffects::RequirementState::NotMet, "teammate cannot hold a required capital");
     rival.queue.effects.delayed_death = true;
     f.events.city_built.Emit(nullptr, false);
     f.events.player_destroyed.Emit(0);
     auto& other = f.add(1, 1, 52);
     f.events.city_destroyed.Emit(&other);
     f.events.city_razed.Emit(1, &other);
-    check(!rule->IsMet() && rule->Test() == AlwaysMet, "unrelated changes ignored");
+    check(!rule->IsMet() && rule->Test() == GameEffects::RequirementState::AlwaysMet, "unrelated changes ignored");
     f.events.city_razed.Emit(2, &rival);
     check(rule->IsMet() && rule->GetProgress(current, total) && total == 1, "capital raze refresh");
     f.transfers.states[2][50].transferring = true;
@@ -413,11 +413,11 @@ void domination() {
     f.events.player_destroyed.Emit(2);
     check(!rule->IsMet(), "other removal refresh");
     f.game.lists.alive = {0};
-    check(rule->Test() == AlwaysMet, "last player bypasses founding");
+    check(rule->Test() == GameEffects::RequirementState::AlwaysMet, "last player bypasses founding");
     f.game.lists.alive.clear();
-    check(rule->Test() == NeverMet && !rule->GetProgress(current, total) && total == 2,
+    check(rule->Test() == GameEffects::RequirementState::NeverMet && !rule->GetProgress(current, total) && total == 2,
           "empty alive roster preserves outputs");
-    check(rule->Initialize({std::make_shared<Definition>()}) && rule->Test() == NeverMet,
+    check(rule->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>()}) && rule->Test() == GameEffects::RequirementState::NeverMet,
           "missing player interface");
     check(f.events.city_built.Empty() && f.events.city_destroyed.Empty() &&
           f.events.city_razed.Empty() && f.events.player_destroyed.Empty(), "domination disconnects");
@@ -427,14 +427,14 @@ void teams() {
     Fixture f;
     auto zero = f.make<Rivals>(0);
     check(!zero->IsMet(), "four ties broken by team score sum");
-    f.sight.EditVisibility(2).SetGroupRevealed(visibility::own, 5, true);
+    f.sight.EditVisibility(2).SetGroupRevealed(Visibility::own, 5, true);
     f.events.turn_started.Emit(1);
     check(zero->IsMet() && Rivals::GetNumRevealedHexes(f.data, 2) == 1,
           "teammate reveal wins category");
     f.inputs[1].tiles_pillaged = 500;
-    check(zero->Test() == NotMet, "category awards one point regardless of margin");
+    check(zero->Test() == GameEffects::RequirementState::NotMet, "category awards one point regardless of margin");
     f.scores[1]->cached_score = 2;
-    check(zero->Test() == Met && !f.make<Rivals>(1)->IsMet(), "lowest player wins, not lowest team");
+    check(zero->Test() == GameEffects::RequirementState::Met && !f.make<Rivals>(1)->IsMet(), "lowest player wins, not lowest team");
     f.grants.State(1).culture.repeated = 5;
     check(!Rivals::GetNumCivicsCompleted(f.data, 1) && !Rivals::GetNumWonders(f.data, 1) &&
           Rivals::GetPlayerID(f.data, 2) == 2, "no repeat civics");
@@ -452,35 +452,35 @@ void teams() {
           && sum == 2 && tied.size() == 1, "higher opponent rejects without clearing output");
     f.scores[1]->cached_score = 2;
     zero.reset();
-    auto territory = f.make<TeamHasMostTerritory>(0);
+    auto territory = f.make<GameEffects::Requirements::TeamHasMostTerritory>(0);
     check(territory->IsMet(), "sole territory leader");
     f.yields.plots.at(f.neighbor(0)->index).owner = 1;
     f.events.turn_started.Emit(2);
     check(!territory->IsMet(), "equal scores use lowest team");
-    const victory::TieBreaker items[] = {{{score::scenario1}, 1}, {{score::scenario2}, 4}};
+    const GameCore::Definition::ScoringLineItem items[] = {{{Score::scenario1}, 1}, {{Score::scenario2}, 4}};
     f.teams.tie_breakers = items;
     f.inputs[1].scenario1 = 5;
     f.inputs[2].scenario2 = 1;
-    check(territory->Test() == Met, "priority-ordered raw team scores");
+    check(territory->Test() == GameEffects::RequirementState::Met, "priority-ordered raw team scores");
     territory.reset();
     check(f.events.turn_started.Empty(), "team cleanup");
 }
 
 void highest() {
     Fixture f;
-    auto zero = f.make<PlayerHasHighestScore>(0);
+    auto zero = f.make<GameEffects::Requirements::PlayerHasHighestScore>(0);
     check(!zero->IsMet(), "trailing major");
     f.scores[1]->cached_score = 1;
     f.events.player_turn_start.Emit(3);
     check(zero->IsMet(), "any player start, tied score lowest ID");
-    const victory::TieBreaker items[] = {{{score::scenario1}, 1}, {{score::scenario2}, 4}};
+    const GameCore::Definition::ScoringLineItem items[] = {{{Score::scenario1}, 1}, {{Score::scenario2}, 4}};
     f.teams.tie_breakers = items;
     f.inputs[0].scenario1 = 8;
     f.inputs[2].scenario2 = 1;
-    check(zero->Test() == NotMet && f.make<PlayerHasHighestScore>(2)->IsMet(),
+    check(zero->Test() == GameEffects::RequirementState::NotMet && f.make<GameEffects::Requirements::PlayerHasHighestScore>(2)->IsMet(),
           "raw score per player by descending priority");
     f.scores[2]->cached_score = 1 << 23;
-    check(zero->Test() == Met, "signed Q8 overflow excludes player");
+    check(zero->Test() == GameEffects::RequirementState::Met, "signed Q8 overflow excludes player");
     zero.reset();
     check(f.events.player_turn_start.Empty() && !f.gameplay.GetCallCount() &&
           !f.map_rng.GetCallCount(), "score cleanup and unchanged RNG");

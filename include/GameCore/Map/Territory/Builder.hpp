@@ -6,20 +6,20 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/Movement.hpp"
 
-namespace c6::map {
+namespace GameCore::Map::Territory {
 
-struct TerritoryBuilder : movement::PathCallbacks {
-    explicit TerritoryBuilder(Instance&);
-    ~TerritoryBuilder() override;
-    static const TerritoryBuilder& Get(const initialization::Initializer&);
-    static const TerritoryBuilder& Get(const Instance*);
-    static const TerritoryBuilder& Get(const Instance&);
-    static TerritoryBuilder& Edit(initialization::Initializer&);
-    static TerritoryBuilder& Edit(Instance*);
-    static TerritoryBuilder& Edit(Instance&);
-    [[nodiscard]] const Instance& GetParent() const;
-    Instance& EditParent();
-    void Initialize(Instance&);
+struct Builder : Simulation::Movement::PathCallbacks {
+    explicit Builder(GameCore::Map::Instance&);
+    ~Builder() override;
+    static const Builder& Get(const Simulation::Initialization::Initializer&);
+    static const Builder& Get(const GameCore::Map::Instance*);
+    static const Builder& Get(const GameCore::Map::Instance&);
+    static Builder& Edit(Simulation::Initialization::Initializer&);
+    static Builder& Edit(GameCore::Map::Instance*);
+    static Builder& Edit(GameCore::Map::Instance&);
+    [[nodiscard]] const GameCore::Map::Instance& GetParent() const;
+    GameCore::Map::Instance& EditParent();
+    void Initialize(GameCore::Map::Instance&);
     void Uninitialize();
     void Reset();
     void Recalculate();
@@ -27,21 +27,21 @@ struct TerritoryBuilder : movement::PathCallbacks {
     // Scoped to BuildBodiesOfWater in XP2. Named here for direct storage tests.
     struct CachedPlotData { int iLandmassID; };
     void BuildBodiesOfWater();
-    void AddPlotToTerritory(terrain::Territories&, terrain::Territory&, PlotCoord) const;
-    bool PathDest(PlotCoord) const override;
-    bool TerritoryValid(movement::PathNode*, movement::PathNode&);
-    bool JoinTerritory(movement::PathNode&, builder::Id);
-    bool PathValid(movement::PathNode* from, movement::PathNode& to) override {
+    void AddPlotToTerritory(Container&, Simulation::Terrain::Territory&, Simulation::PlotCoord) const;
+    bool PathDest(Simulation::PlotCoord) const override;
+    bool TerritoryValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&);
+    bool JoinTerritory(GameCore::Pathfinder::WorkingNode&, Simulation::Builder::Id);
+    bool PathValid(GameCore::Pathfinder::WorkingNode* from, GameCore::Pathfinder::WorkingNode& to) override {
         return TerritoryValid(from, to);
     }
-    bool PathNodeAdd(movement::PathNode& to, builder::Id event) override {
+    bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& to, Simulation::Builder::Id event) override {
         return JoinTerritory(to, event);
     }
-    void OnMapGenerationComplete(builder::Hash source);
+    void OnMapGenerationComplete(Simulation::Builder::Hash source);
 
-    Instance* parent;
-    terrain::Territory* current = nullptr;
-    std::unique_ptr<movement::TwoLayer> finder{};
+    GameCore::Map::Instance* parent;
+    Simulation::Terrain::Territory* current = nullptr;
+    std::unique_ptr<GameCore::Pathfinder::TwoLayer> finder{};
     std::function<void()> unsubscribe{};
 
 public:
@@ -52,6 +52,10 @@ public:
     // XP2 declaration 0x2d1a4c0
     void Destruct();
 };
+
+} // namespace GameCore::Map::Territory
+
+namespace Simulation::Map {
 
 struct OceanSplitter {
     using Mark = std::uint8_t;
@@ -67,10 +71,10 @@ struct OceanSplitter {
         int distance = 0;
     };
 
-    explicit OceanSplitter(TerritoryBuilder&);
+    explicit OceanSplitter(GameCore::Map::Territory::Builder&);
     ~OceanSplitter();
-    bool SubdivideLandmassIntoTerritories(builder::Id);
-    unsigned MarkLandmass(MarkGrid&, Mark, builder::Id) const;
+    bool SubdivideLandmassIntoTerritories(Builder::Id);
+    unsigned MarkLandmass(MarkGrid&, Mark, Builder::Id) const;
     unsigned MarkImpassable(MarkGrid&, Mark) const;
     unsigned AppendFloodfillSeedLocationsFromMarkBoundary(unsigned start, Mark first, Mark second,
                                                          MarkGrid&, Mark);
@@ -84,8 +88,8 @@ struct OceanSplitter {
     unsigned ReplaceMark(MarkGrid&, Mark old, Mark replacement) const;
     void BuildTerritoryFromMark(const MarkGrid&, Mark, bool sea);
 
-    TerritoryBuilder& builder;
-    Instance& map;
+    GameCore::Map::Territory::Builder& builder;
+    GameCore::Map::Instance& map;
     MarkGrid terrain, temp_a, temp_b;
     std::vector<FloodFillNode> stack, singular_points;
 
@@ -95,4 +99,4 @@ private:
     unsigned flood(MarkGrid&, unsigned seeds, Mark old, int range, bool collect);
 };
 
-} // namespace c6::map
+} // namespace Simulation::Map

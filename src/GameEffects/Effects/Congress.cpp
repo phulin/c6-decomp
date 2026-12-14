@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/Congress.hpp"
 
-namespace c6::congress {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23cc7e0
 const char* AddFavor::GetTypeName() { return "EFFECT_ADD_PLAYER_FAVOR"; }
@@ -25,10 +25,6 @@ void AddFavor::Construct() {
     ::xp2::unimplemented(0x25e1900);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d08f0
 const char* AdjustGovernmentSlotTypeGrantFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE_GRANT_FAVOR"; }
 
@@ -49,10 +45,6 @@ void AdjustGovernmentSlotTypeGrantFavor::Construct() {
     */
     ::xp2::unimplemented(0x25f35e0);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // Linux XP2 RVA 0x23d25a0
 const char* AdjustPlayerAllianceFavorMultiplier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALLIANCE_FAVOR_MULTIPLIER"; }
@@ -75,10 +67,6 @@ void AdjustPlayerAllianceFavorMultiplier::Construct() {
     ::xp2::unimplemented(0x25fa430);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d2d00
 const char* AdjustPlayerBidCostModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BID_COST_MODIFIER"; }
 
@@ -100,10 +88,6 @@ void AdjustPlayerBidCostModifier::Construct() {
     ::xp2::unimplemented(0x25fc9b0);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d3010
 const char* AdjustPlayerBuildingFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BUILDING_FAVOR"; }
 
@@ -124,10 +108,6 @@ void AdjustPlayerBuildingFavor::Construct() {
     */
     ::xp2::unimplemented(0x25fd470);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // Linux XP2 RVA 0x23d32d0
 const char* AdjustPlayerDiplomaticVP::GetTypeName() { return "EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS"; }
@@ -161,10 +141,6 @@ void AdjustPlayerDiplomaticVP::Construct() {
     ::xp2::unimplemented(0x25fdf90);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d3410
 const char* AdjustPlayerEmergencyFavorModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_EMERGENCY_FAVOR_MODIFIER"; }
 
@@ -185,10 +161,6 @@ void AdjustPlayerEmergencyFavorModifier::Construct() {
     */
     ::xp2::unimplemented(0x25fe550);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // Linux XP2 RVA 0x23d3710
 const char* AdjustPlayerExtraFavorPerTurn::GetTypeName() { return "EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN"; }
@@ -211,10 +183,6 @@ void AdjustPlayerExtraFavorPerTurn::Construct() {
     ::xp2::unimplemented(0x25ff010);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d3820
 const char* AdjustPlayerFavorRefundForSuccessfulResolution::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FAVOR_REFUND_FOR_SUCCESSFUL_RESOLUTION"; }
 
@@ -235,10 +203,6 @@ void AdjustPlayerFavorRefundForSuccessfulResolution::Construct() {
     */
     ::xp2::unimplemented(0x25ff570);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // Linux XP2 RVA 0x23d3fd0
 const char* AdjustPlayerPolicyFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_POLICY_FAVOR"; }
@@ -261,10 +225,6 @@ void AdjustPlayerPolicyFavor::Construct() {
     ::xp2::unimplemented(0x2601b10);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d4d90
 const char* AdjustPlayerSendInfluenceTokenFavorByBonusType::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SEND_INFLUENCE_TOKEN_FAVOR_BY_BONUS_TYPE"; }
 
@@ -285,10 +245,6 @@ void AdjustPlayerSendInfluenceTokenFavorByBonusType::Construct() {
     */
     ::xp2::unimplemented(0x26046c0);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // Linux XP2 RVA 0x23d4ee0
 const char* AdjustPlayerSendTradeRouteFavorByBonusType::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SEND_TRADE_ROUTE_FAVOR_BY_BONUS_TYPE"; }
@@ -311,10 +267,6 @@ void AdjustPlayerSendTradeRouteFavorByBonusType::Construct() {
     ::xp2::unimplemented(0x2604c40);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d5190
 const char* AdjustPlayerSuzerainFavorByBonusType::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_BY_BONUS_TYPE"; }
 
@@ -335,10 +287,6 @@ void AdjustPlayerSuzerainFavorByBonusType::Construct() {
     */
     ::xp2::unimplemented(0x2605c40);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // Linux XP2 RVA 0x23d52e0
 const char* AdjustPlayerSuzerainFavorMultiplier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER"; }
@@ -361,10 +309,6 @@ void AdjustPlayerSuzerainFavorMultiplier::Construct() {
     ::xp2::unimplemented(0x26061a0);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d5510
 const char* AdjustPlayerTourismFavor::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOURISM_FAVOR"; }
 
@@ -386,10 +330,6 @@ void AdjustPlayerTourismFavor::Construct() {
     ::xp2::unimplemented(0x2606c60);
 }
 
-} // namespace c6::congress
-
-namespace c6::congress {
-
 // Linux XP2 RVA 0x23d5650
 const char* AdjustPlayerTradeRouteByBonusTypeModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_BY_CITY_STATE_BONUS_TYPE_MODIFIER"; }
 
@@ -410,10 +350,6 @@ void AdjustPlayerTradeRouteByBonusTypeModifier::Construct() {
     */
     ::xp2::unimplemented(0x26071c0);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // Linux XP2 RVA 0x23dd6a0
 const char* PlayerSendOutGoldToEmergenciesOfType::GetTypeName() { return "EFFECT_PLAYER_SEND_GOLD_TO_EMERGENCIES_OF_TYPE"; }
@@ -437,10 +373,6 @@ void PlayerSendOutGoldToEmergenciesOfType::Construct() {
     */
     ::xp2::unimplemented(0x26211b0);
 }
-
-} // namespace c6::congress
-
-namespace c6::congress {
 
 // XP2 pending 0x25fdfd0
 void TooltippedTrackedValue::Construct() {
@@ -467,4 +399,4 @@ void TooltippedTrackedValue::Construct() {
     ::xp2::unimplemented(0x25fdfd0);
 }
 
-} // namespace c6::congress
+} // namespace GameEffects::Effects

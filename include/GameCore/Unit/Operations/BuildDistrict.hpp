@@ -3,13 +3,13 @@
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 
-namespace c6::district_placement { struct World; }
+namespace Simulation::DistrictConstruction { struct World; }
 
 namespace GameCore::Unit::Operations {
 
 class BuildDistrict final : public BaseHandler {
-    using World = c6::district_placement::World;
-    using Parameters = c6::skip_turn::Parameters;
+    using World = Simulation::DistrictConstruction::World;
+    using Parameters = Simulation::SkipTurn::Parameters;
     using Id = std::int32_t;
     World& sites;
 
@@ -19,7 +19,7 @@ public:
         Id district = 0;
         explicit ClassParameters(const World&);
         ~ClassParameters() override;
-        bool Read(const c6::unit_operations::Arguments&) override;
+        bool Read(const Simulation::UnitOperations::Arguments&) override;
         void WriteStream(std::ostream&) const override;
         void ReadStream(std::istream&) override;
         std::string toString() const;
@@ -27,18 +27,18 @@ public:
 
     explicit BuildDistrict(World&);
     ~BuildDistrict() override;
-    static bool Register(c6::unit_operations::Registry&, World&);
+    static bool Register(Simulation::UnitOperations::Registry&, World&);
     static std::unique_ptr<BuildDistrict> Create(World&);
-    static Id GetOperationType(const c6::skip_turn::Context&);
+    static Id GetOperationType(const Simulation::SkipTurn::Context&);
     static Types::TypeHash GetOperationHash();
     static Id GetRequestDistrictType(const std::shared_ptr<Parameters>&);
     static void SetAsRequestDistrictType(const std::shared_ptr<Parameters>&, Id);
     std::shared_ptr<Parameters> MakeParameters() const override;
     static ClassParameters* EditParameters(Parameters*);
     static const ClassParameters* GetParameters(const Parameters*);
-    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
-                  std::optional<c6::PlotCoord>, bool) const override;
-    void Start(c6::skip_turn::Manager&, const Node&, c6::skip_turn::StartData&) const override;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(GameCore::Unit::Operations::Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 };
 
 } // namespace GameCore::Unit::Operations

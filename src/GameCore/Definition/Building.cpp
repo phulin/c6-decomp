@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 void Building::SetAdjacentDistrict(const char* adjacentDistrict) {
     if (adjacentDistrict) m_AdjacentDistrict = adjacentDistrict;
     else m_AdjacentDistrict.reset();
-    m_AdjacentDistrictHash = adjacentDistrict ? c6::initialization::MakeHash(adjacentDistrict) : 0;
+    m_AdjacentDistrictHash = adjacentDistrict ? GameCore::Utilities::MakeHash(adjacentDistrict) : 0;
 }
 
 // Linux XP2 RVA 0x21ec6f0
@@ -31,7 +31,7 @@ void Building::SetAdvisorType(const char* advisorType) {
 // Linux XP2 RVA 0x21ec840
 void Building::SetBuildingType(const char* buildingType) {
     m_BuildingType = buildingType ? buildingType : "";
-    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
+    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
 }
 
 // Linux XP2 RVA 0x21ec880
@@ -84,7 +84,7 @@ void Building::SetPrereqTech(const char* prereqTech) {
 void Building::SetPurchaseYield(const char* purchaseYield) {
     if (purchaseYield) m_PurchaseYield = purchaseYield;
     else m_PurchaseYield.reset();
-    m_PurchaseYieldHash = purchaseYield ? c6::initialization::MakeHash(purchaseYield) : 0;
+    m_PurchaseYieldHash = purchaseYield ? GameCore::Utilities::MakeHash(purchaseYield) : 0;
 }
 
 // Linux XP2 RVA 0x21ecbe0

@@ -30,7 +30,7 @@ public:
     // XP2 declaration 0x1ffe3f0
     void Update(const GameCore::District::Instance & district);
     // XP2 declaration 0x1ffe710
-    void Update(GameCore::BuildingTypes wonder, const c6::PlotCoord & location);
+    void Update(GameCore::BuildingTypes wonder, const Simulation::PlotCoord & location);
     // XP2 declaration 0x1ffe7c0
     int GetNumDefenses() const;
     // XP2 declaration 0x1ffe870
@@ -45,7 +45,7 @@ public:
     GameCore::Player::CityID GetId() const;
     // XP2 declaration 0x2003a10
     GameCore::PlayerTypes GetOwner() const;
-    const c6::PlotCoord & GetLocation() const;
+    const Simulation::PlotCoord & GetLocation() const;
     bool OwnedBy(GameCore::PlayerTypes player) const;
     ~CityKnowledge();
     // XP2 declaration 0x20079d0
@@ -77,15 +77,15 @@ public:
     const xp2::Type<"GameCore::AI::CityKnowledge::ResourceIndexList<int>"> & GetOwnedResources() const;
 public:
     GameCore::Player::CityID m_id;  // 0x0
-    c6::PlotCoord m_location = c6::PlotCoord::Default();  // 0x8
+    Simulation::PlotCoord m_location = Simulation::PlotCoord::Default();  // 0x8
     unsigned m_region{UINT32_MAX};  // 0x10
     bool m_isOriginalCapital{};  // 0x14
     bool m_isCapital{};  // 0x15
     bool m_isOccupied{};  // 0x16
     int m_turnsSinceObservation{};  // 0x18
     int m_population{};  // 0x1c
-    c6::FixedPointT<8> m_currentLoyalty;  // 0x20
-    c6::FixedPointT<8> m_loyaltyChangePerTurn;  // 0x24
+    FixedPointT<8> m_currentLoyalty;  // 0x20
+    FixedPointT<8> m_loyaltyChangePerTurn;  // 0x24
     GameCore::PlayerTypes m_nextCivIdentity;  // 0x28
     GameCore::ReligionTypes m_cityReligion{};  // 0x2c
     std::vector<int> m_expectedYield;  // 0x30

@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <limits>
 
-namespace c6::trade {
+namespace Simulation::Trade {
 namespace {
 
 Int add(Int a, Int b) {
@@ -15,78 +15,90 @@ Int whole(Int value) {
     return static_cast<Int>(static_cast<std::uint32_t>(value) << 8);
 }
 
-const CityTrade* city_at(const Manager& game, PlotCoord p) {
-    const auto it = std::ranges::find(game.cities, game.map.GetPlotIndex(p), &CityTrade::plot);
+const GameCore::City::Trade* city_at(const GameCore::Trade::Manager& game, PlotCoord p) {
+    const auto it = std::ranges::find(game.cities, game.map.GetPlotIndex(p), &GameCore::City::Trade::plot);
     return it != game.cities.end() ? &*it : nullptr;
 }
 
 struct Release {
-    MovementPathFinder* finder;
+    GameCore::Trade::MovementPathFinder* finder;
     ~Release() { finder->ReleaseLock(); }
 };
 
 } // namespace
 
+}
+
+namespace GameCore::Trade {
+
 // Linux XP2 RVA 0x26aeba0
 MovementPathFinder::MovementPathFinder() = default;
 
 // The pool supplies the grid and installs the trade delegates.
-MovementPathFinder::MovementPathFinder(movement::Grid grid) : MovementPathFinder() {
-    movement::InitializationParameters parameters;
+MovementPathFinder::MovementPathFinder(Simulation::Movement::Grid grid) : MovementPathFinder() {
+    Simulation::Movement::InitializationParameters parameters;
     parameters.grid = grid;
-    parameters.delegates = movement::BindCallbacks(*this);
+    parameters.delegates = Simulation::Movement::BindCallbacks(*this);
     Initialize(parameters);
 }
 
 // Linux XP2 RVA 0x26aec00
-void MovementPathFinder::Initialize(const movement::InitializationParameters& parameters) {
+void MovementPathFinder::Initialize(const Simulation::Movement::InitializationParameters& parameters) {
     search.InitializeInstance(parameters);
 }
 
 // Linux XP2 RVA 0x26aec10
 void MovementPathFinder::Uninitialize() { search.UninitializeInstance(); }
 
+} // namespace GameCore::Trade
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b95e80
-Int Player::GetRouteRange(Int base) const { return add(base, extra_range); }
+Simulation::Trade::Int Trade::GetRouteRange(Simulation::Trade::Int base) const { return Simulation::Trade::add(base, extra_range); }
 
 // Linux XP2 RVA 0x2b95ea0
-void Player::ChangeExtraRouteRange(Int delta) {
+void Trade::ChangeExtraRouteRange(Simulation::Trade::Int delta) {
     if (!delta) return;
-    extra_range = add(extra_range, delta);
+    extra_range = Simulation::Trade::add(extra_range, delta);
     if (range_changed) range_changed();
 }
 
 // Linux XP2 RVA 0x2b95f40
-Int Player::GetLandRangeRefuel(Int base) const { return add(base, extra_land); }
+Simulation::Trade::Int Trade::GetLandRangeRefuel(Simulation::Trade::Int base) const { return Simulation::Trade::add(base, extra_land); }
 
 // Linux XP2 RVA 0x2b95f60
-void Player::ChangeExtraLandRangeRefuel(Int delta) {
+void Trade::ChangeExtraLandRangeRefuel(Simulation::Trade::Int delta) {
     if (!delta) return;
-    extra_land = add(extra_land, delta);
+    extra_land = Simulation::Trade::add(extra_land, delta);
     if (range_changed) range_changed();
 }
 
 // Linux XP2 RVA 0x2b95fc0
-Int Player::GetWaterRangeRefuel(Int base) const { return add(base, extra_water); }
+Simulation::Trade::Int Trade::GetWaterRangeRefuel(Simulation::Trade::Int base) const { return Simulation::Trade::add(base, extra_water); }
 
 // Linux XP2 RVA 0x2b95fe0
-void Player::ChangeExtraWaterRangeRefuel(Int delta) {
+void Trade::ChangeExtraWaterRangeRefuel(Simulation::Trade::Int delta) {
     if (!delta) return;
-    extra_water = add(extra_water, delta);
+    extra_water = Simulation::Trade::add(extra_water, delta);
     if (range_changed) range_changed();
 }
 
 // Linux XP2 RVA 0x2c0d680
-bool Player::IsForbidLandRouteDomestic() const { return forbid_domestic_land > 0; }
+bool Trade::IsForbidLandRouteDomestic() const { return forbid_domestic_land > 0; }
 
 // Linux XP2 RVA 0x2c0d690
-bool Player::IsForbidLandRouteInternational() const { return forbid_international_land > 0; }
+bool Trade::IsForbidLandRouteInternational() const { return forbid_international_land > 0; }
+
+} // namespace GameCore::Player
+
+namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2c084d0
-Int Manager::GetTraderUnitType() const { return trader_type.value_or(-1); }
+Simulation::Trade::Int Manager::GetTraderUnitType() const { return trader_type.value_or(-1); }
 
 // Linux XP2 RVA 0x2c084a0
-bool Manager::IsWaterRouteAllowed(Int owner) const {
+bool Manager::IsWaterRouteAllowed(Simulation::Trade::Int owner) const {
     const auto& player = players.at(owner);
     const auto type = GetTraderUnitType();
     if (player.embark_rules) return player.embark_rules->CanEmbark(owner, type);
@@ -94,7 +106,7 @@ bool Manager::IsWaterRouteAllowed(Int owner) const {
 }
 
 // Linux XP2 RVA 0x2c08510
-bool Manager::IsLandRouteAllowed(Int owner, PlotCoord destination) const {
+bool Manager::IsLandRouteAllowed(Simulation::Trade::Int owner, Simulation::PlotCoord destination) const {
     const auto* plot = Tile(destination);
     if (owner == -1 || !plot) return false;
     const auto& player = players.at(owner);
@@ -103,14 +115,18 @@ bool Manager::IsLandRouteAllowed(Int owner, PlotCoord destination) const {
 }
 
 // Linux XP2 RVA 0x2c08580
-Int Manager::GetLandTileRange(Int owner) const {
+Simulation::Trade::Int Manager::GetLandTileRange(Simulation::Trade::Int owner) const {
     return players.at(owner).GetLandRangeRefuel(land_refuel);
 }
 
 // Linux XP2 RVA 0x2c085a0
-Int Manager::GetWaterTileRange(Int owner) const {
+Simulation::Trade::Int Manager::GetWaterTileRange(Simulation::Trade::Int owner) const {
     return players.at(owner).GetWaterRangeRefuel(water_refuel);
 }
+
+} // namespace GameCore::Trade
+
+namespace Simulation::Trade {
 
 // Linux XP2 RVA 0x2c10d20
 Int TradePathCacheData::GetBestRoute() const { return best_road; }
@@ -130,29 +146,33 @@ bool TradePathCacheData::IsWaterRouteAllowed() const { return water; }
 // Linux XP2 RVA 0x2c10da0
 bool TradePathCacheData::IsLandRouteAllowed() const { return land; }
 
-const Plot* Manager::Tile(PlotCoord location) const {
-    static const Plot plain{};
+}
+
+namespace GameCore::Trade {
+
+const Simulation::Trade::Plot* Manager::Tile(Simulation::PlotCoord location) const {
+    static const Simulation::Trade::Plot plain{};
     if (!map.IsPlot(location)) return nullptr;
     const auto it = plots.find(map.GetPlotIndex(location));
     return it == plots.end() ? &plain : &it->second;
 }
 
 // Linux XP2 RVA 0x2c10b00
-bool Movement::IsOnlyWaterPlot(const Plot* plot) {
+bool Movement::IsOnlyWaterPlot(const Simulation::Trade::Plot* plot) {
     if (!plot) return false;
     if (plot->domains) return (*plot->domains & 5u) == 1;
     return plot->water && !plot->multiple_domains;
 }
 
 // Linux XP2 RVA 0x2c10b60
-bool Movement::IsOnlyLandPlot(const Plot* plot) {
+bool Movement::IsOnlyLandPlot(const Simulation::Trade::Plot* plot) {
     if (!plot) return false;
     if (plot->domains) return (*plot->domains & 5u) == 4;
     return !plot->water && !plot->multiple_domains;
 }
 
 // Linux XP2 RVA 0x2c10aa0
-bool Movement::IsHardDomainTransition(const Plot* from, const Plot* to) {
+bool Movement::IsHardDomainTransition(const Simulation::Trade::Plot* from, const Simulation::Trade::Plot* to) {
     return from && to && ((IsOnlyLandPlot(from) && IsOnlyWaterPlot(to)) ||
                           (IsOnlyWaterPlot(from) && IsOnlyLandPlot(to)));
 }
@@ -171,7 +191,7 @@ void MovementPathFinder::PathInitialize() {
     cache.land_refuel = cache.land ? player.GetLandRangeRefuel(game->land_refuel) : 3;
     cache.water_refuel = player.GetWaterRangeRefuel(game->water_refuel);
     cache.best_road = game->best_road;
-    for (Int other = 0; other < 64; ++other)
+    for (Simulation::Trade::Int other = 0; other < 64; ++other)
         cache.war[other] = other != owner && player.war.contains(other);
 }
 
@@ -179,19 +199,19 @@ void MovementPathFinder::PathInitialize() {
 void MovementPathFinder::PathUninitialize() {}
 
 // Linux XP2 RVA 0x2c0f8c0
-bool MovementPathFinder::PathDest(PlotCoord p) const { return p == search.path.destination; }
+bool MovementPathFinder::PathDest(Simulation::PlotCoord p) const { return p == search.path.destination; }
 
 // Linux XP2 RVA 0x2c0f900
-bool MovementPathFinder::PathDestValid(PlotCoord) const { return true; }
+bool MovementPathFinder::PathDestValid(Simulation::PlotCoord) const { return true; }
 
 // Linux XP2 RVA 0x2c100e0
-Int MovementPathFinder::PathNodeExtraChildrenCount(const Node& node) const {
+Simulation::Trade::Int MovementPathFinder::PathNodeExtraChildrenCount(const Simulation::Trade::Node& node) const {
     const auto* plot = game->Tile(node.location());
-    return plot && plot->portal ? static_cast<Int>(plot->portal->size()) : 0;
+    return plot && plot->portal ? static_cast<Simulation::Trade::Int>(plot->portal->size()) : 0;
 }
 
 // Linux XP2 RVA 0x2c10110
-bool MovementPathFinder::PathNodeGetExtraChildren(const Node& node, Int index, PlotCoord& exit) const {
+bool MovementPathFinder::PathNodeGetExtraChildren(const Simulation::Trade::Node& node, Simulation::Trade::Int index, Simulation::PlotCoord& exit) const {
     const auto* plot = game->Tile(node.location());
     if (!plot || !plot->portal || static_cast<unsigned>(index) >= plot->portal->size()) return false;
     exit = (*plot->portal)[index];
@@ -199,20 +219,20 @@ bool MovementPathFinder::PathNodeGetExtraChildren(const Node& node, Int index, P
 }
 
 // Linux XP2 RVA 0x2c10740
-void MovementPathFinder::CalculateMovementPoints(const Node* parent, const Node* child) {
+void MovementPathFinder::CalculateMovementPoints(const Simulation::Trade::Node* parent, const Simulation::Trade::Node* child) {
     if (parent == cache.parent && child == cache.child) return;
-    Int remaining = parent ? parent->remaining_q8 : whole(cache.range);
-    Int refuel = 0;
+    Simulation::Trade::Int remaining = parent ? parent->remaining_q8 : Simulation::Trade::whole(cache.range);
+    Simulation::Trade::Int refuel = 0;
     if (parent && remaining >= 0 && child) {
         const auto* from = game->Tile(parent->location());
         const auto* to = game->Tile(child->location());
         if (Movement::IsHardDomainTransition(from, to) ||
             (!cache.IsLandRouteAllowed() && Movement::IsOnlyLandPlot(to))) {
-            remaining = std::min(remaining, whole(1));
+            remaining = std::min(remaining, Simulation::Trade::whole(1));
         }
         // Refueling uses the district we leave, including non-center districts.
-        if (from && from->trade_embark && from->district_city != no_city) {
-            const auto it = std::ranges::find(game->cities, from->district_city, &CityTrade::key);
+        if (from && from->trade_embark && from->district_city != Simulation::Trade::no_city) {
+            const auto it = std::ranges::find(game->cities, from->district_city, &GameCore::City::Trade::key);
             if (it != game->cities.end()) {
                 const auto center = game->map.GetPlotXY(it->plot);
                 if (it->HasActiveTradingPost(cache.owner, *game) || center == search.path.origin) {
@@ -228,22 +248,22 @@ void MovementPathFinder::CalculateMovementPoints(const Node* parent, const Node*
     cache.parent = parent;
     cache.child = child;
     cache.refueled = refuel > 0;
-    if (cache.refueled) remaining = whole(refuel);
-    cache.remaining_q8 = child ? add(remaining, -256) : -256;
+    if (cache.refueled) remaining = Simulation::Trade::whole(refuel);
+    cache.remaining_q8 = child ? Simulation::Trade::add(remaining, -256) : -256;
 }
 
 // Linux XP2 RVA 0x2c0fe60
-bool MovementPathFinder::PathAdd(Node* parent, Node& child, Int event) {
+bool MovementPathFinder::PathAdd(Simulation::Trade::Node* parent, Simulation::Trade::Node& child, Simulation::Trade::Int event) {
     if (event == 5) return true;
-    if (parent && parent->location() == search.path.origin) parent->remaining_q8 = whole(cache.range);
+    if (parent && parent->location() == search.path.origin) parent->remaining_q8 = Simulation::Trade::whole(cache.range);
     CalculateMovementPoints(parent, &child);
     child.remaining_q8 = cache.remaining_q8;
     return true;
 }
 
 // Linux XP2 RVA 0x2c0fb10
-bool MovementPathFinder::PathValid(Node* parent, Node& child) {
-    const PlotCoord p = child.location();
+bool MovementPathFinder::PathValid(Simulation::Trade::Node* parent, Simulation::Trade::Node& child) {
+    const Simulation::PlotCoord p = child.location();
     const auto& plot = *game->Tile(p);
     auto& flags = child.cache;
     flags.visible = true;
@@ -252,7 +272,7 @@ bool MovementPathFinder::PathValid(Node* parent, Node& child) {
     flags.water = plot.water;
     flags.revealed = cache.GetPlayerVisibility().contains(game->map.GetPlotIndex(p));
     flags.foreign_city = flags.enemy_city = false;
-    if (const auto* city = city_at(*game, p); city && city->key.owner != -1 && city->key.owner != cache.GetOwner()) {
+    if (const auto* city = Simulation::Trade::city_at(*game, p); city && city->key.owner != -1 && city->key.owner != cache.GetOwner()) {
         flags.enemy_city = cache.war.at(city->key.owner);
         flags.foreign_city = !flags.enemy_city;
     }
@@ -272,23 +292,23 @@ bool MovementPathFinder::PathValid(Node* parent, Node& child) {
 }
 
 // Linux XP2 RVA 0x2c0f910
-Int MovementPathFinder::PathCost(Node& parent, Node& child) {
+Simulation::Trade::Int MovementPathFinder::PathCost(Simulation::Trade::Node& parent, Simulation::Trade::Node& child) {
     const auto* from = game->Tile(parent.location());
     const auto* to = game->Tile(child.location());
     CalculateMovementPoints(&parent, &child);
-    Int cost = 100;
+    Simulation::Trade::Int cost = 100;
     if (!cache.refueled && Movement::IsHardDomainTransition(from, to)) cost += 10000;
     const bool both = to->domains ? (*to->domains & 5u) == 5 : to->multiple_domains;
-    if (both || (to->mountain && to->portal) || city_at(*game, child.location())) return whole(cost);
+    if (both || (to->mountain && to->portal) || Simulation::Trade::city_at(*game, child.location())) return Simulation::Trade::whole(cost);
     if (to->road != -1) {
         cost += cache.GetBestRoute() != -1 && cache.GetBestRoute() == to->road ? 10 : 50;
     } else if (to->water) {
         cost += 50;
     } else if (to->movement_cost > 0) {
-        if (to->movement_cost == std::numeric_limits<Int>::max()) return whole(to->movement_cost);
-        cost = add(cost, static_cast<Int>(static_cast<std::uint32_t>(to->movement_cost) * 100));
+        if (to->movement_cost == std::numeric_limits<Simulation::Trade::Int>::max()) return Simulation::Trade::whole(to->movement_cost);
+        cost = Simulation::Trade::add(cost, static_cast<Simulation::Trade::Int>(static_cast<std::uint32_t>(to->movement_cost) * 100));
     }
-    return whole(cost);
+    return Simulation::Trade::whole(cost);
 }
 
 // Linux XP2 RVA 0x2a50920
@@ -319,10 +339,10 @@ void Movement::SetMaxPathFinders(std::uint32_t count) { maximum = std::max(1u, c
 std::uint32_t Movement::GetMaxPathFinders() const { return maximum; }
 
 // Linux XP2 RVA 0x2c0f450
-void Movement::Initialize(const Map& world) {
+void Movement::Initialize(const GameCore::Map::IInstance& world) {
     map = &world;
     if (finders.size() > maximum) finders.resize(maximum);
-    const movement::Grid grid{world.GetGridWidth(), world.GetGridHeight(), world.IsWrapX(), world.IsWrapY()};
+    const Simulation::Movement::Grid grid{world.GetGridWidth(), world.GetGridHeight(), world.IsWrapX(), world.IsWrapY()};
     for (auto it = finders.begin(); it != finders.end();) {
         auto& search = (*it)->search;
         if (search.GetWidth() != grid.width || search.GetHeight() != grid.height) {
@@ -368,13 +388,13 @@ Movement& Manager::PathFinders() const {
 }
 
 // Linux XP2 RVA 0x2c106c0
-bool Movement::GeneratePath(MovementPathFinder& finder, const Manager& game, Int owner,
-                            PlotCoord from, PlotCoord to, std::uint32_t flags, Nodes* result) {
+bool Movement::GeneratePath(MovementPathFinder& finder, const Manager& game, Simulation::Trade::Int owner,
+                            Simulation::PlotCoord from, Simulation::PlotCoord to, std::uint32_t flags, Simulation::Trade::Nodes* result) {
     finder.owner = owner;
     finder.game = &game;
     const bool success = finder.search.GenerateInstancePath(nullptr, from, to, flags, false);
     if (result) {
-        skip_turn::PathCache copy;
+        GameCore::Pathfinder::ResultNodeArray copy;
         copy.CopyPath(finder.search.last_node);
         result->clear();
         for (const auto& node : copy.path) result->push_back(node.GetLocation());
@@ -383,17 +403,17 @@ bool Movement::GeneratePath(MovementPathFinder& finder, const Manager& game, Int
 }
 
 // Linux XP2 RVA 0x2c10690
-bool Movement::TestPath(MovementPathFinder* finder, const Manager& game, Int owner,
-                        PlotCoord from, PlotCoord to, std::uint32_t flags, Nodes* result) {
+bool Movement::TestPath(MovementPathFinder* finder, const Manager& game, Simulation::Trade::Int owner,
+                        Simulation::PlotCoord from, Simulation::PlotCoord to, std::uint32_t flags, Simulation::Trade::Nodes* result) {
     return finder && GeneratePath(*finder, game, owner, from, to, flags, result);
 }
 
 // Linux XP2 RVA 0x2c10620
-bool Movement::TestPath(const Manager& game, Int owner, PlotCoord from, PlotCoord to,
-                        std::uint32_t flags, Nodes* result) {
+bool Movement::TestPath(const Manager& game, Simulation::Trade::Int owner, Simulation::PlotCoord from, Simulation::PlotCoord to,
+                        std::uint32_t flags, Simulation::Trade::Nodes* result) {
     auto* finder = AcquirePathFinder();
     if (!finder) return false;
-    Release release{finder};
+    Simulation::Trade::Release release{finder};
     return TestPath(finder, game, owner, from, to, flags, result);
 }
 
@@ -415,7 +435,7 @@ void PathfinderCachingJob::Execute(MovementPathFinder* finder, WorkEntry& entry)
 void PathfinderCachingJob::Execute() {
     auto* finder = Movement::Edit(game).AcquirePathFinder();
     if (!finder) return;
-    Release release{finder};
+    Simulation::Trade::Release release{finder};
     for (std::size_t i = 0; i < claims->size(); ++i) {
         long expected = 0;
         if (std::atomic_ref(claims->at(i)).compare_exchange_strong(expected, 1L))
@@ -424,27 +444,27 @@ void PathfinderCachingJob::Execute() {
 }
 
 // Linux XP2 RVA 0x2bfc610
-void Graph::SubmitJob(JobSet& jobs, PathfinderCachingJob& job) {
+void Graph::SubmitJob(Simulation::Trade::JobSet& jobs, PathfinderCachingJob& job) {
     jobs.submitted.push_back(&job);
 }
 
 // Linux XP2 RVA 0x2bfc660
-void Graph::RunJobs(JobSet& jobs) {
+void Graph::RunJobs(Simulation::Trade::JobSet& jobs) {
     for (auto* job : jobs.submitted)
         jobs.running.push_back(std::async(std::launch::async, [job] { job->Execute(); }));
     jobs.submitted.clear();
 }
 
 // Linux XP2 RVA 0x2bfc670
-void Graph::WaitForJobs(JobSet& jobs) {
+void Graph::WaitForJobs(Simulation::Trade::JobSet& jobs) {
     for (auto& task : jobs.running) task.get();
     jobs.running.clear();
 }
 
 // Linux XP2 RVA 0x2bfb180
-void Graph::UpdatePaths(Manager& game, CityID from, Int owner) {
+void Graph::UpdatePaths(Manager& game, Simulation::Trade::CityID from, Simulation::Trade::Int owner) {
     if (owner == -1) return;
-    const auto origin = std::ranges::find(game.cities, from, &CityTrade::key);
+    const auto origin = std::ranges::find(game.cities, from, &GameCore::City::Trade::key);
     if (origin == game.cities.end()) return;
     auto& movement = game.PathFinders();
     const auto maximum = movement.GetMaxPathFinders();
@@ -462,7 +482,7 @@ void Graph::UpdatePaths(Manager& game, CityID from, Int owner) {
                                              game.map.GetPlotXY(target.plot), edge};
         if (maximum == 1) {
             if (auto* finder = movement.AcquirePathFinder()) {
-                Release release{finder};
+                Simulation::Trade::Release release{finder};
                 caller.Execute(finder, entry);
             }
         } else {
@@ -475,7 +495,7 @@ void Graph::UpdatePaths(Manager& game, CityID from, Int owner) {
         // Only the larger batch branch sizes claims.
         auto* finder = movement.AcquirePathFinder();
         if (finder && !claims.empty()) {
-            Release release{finder};
+            Simulation::Trade::Release release{finder};
             caller.Execute();
         }
         return;
@@ -486,7 +506,7 @@ void Graph::UpdatePaths(Manager& game, CityID from, Int owner) {
     for (auto& worker : workers) worker.Initialize(work, claims);
     // Own the async futures in this scope so a throwing host callback joins
     // all workers before their borrowed claims and path entries are destroyed.
-    JobSet batch;
+    Simulation::Trade::JobSet batch;
     if (jobs) std::swap(batch, *jobs);
     for (auto& worker : workers) SubmitJob(batch, worker);
     RunJobs(batch);
@@ -496,41 +516,41 @@ void Graph::UpdatePaths(Manager& game, CityID from, Int owner) {
 }
 
 // Linux XP2 RVA 0x2bfbaf0
-void Graph::AddPathToCity(CityID from, CityID to, const Path& path) { AddPath(from, to, path); }
+void Graph::AddPathToCity(Simulation::Trade::CityID from, Simulation::Trade::CityID to, const Simulation::Trade::Path& path) { AddPath(from, to, path); }
 
 // Linux XP2 RVA 0x2bfbbe0
-const Path* Graph::GetPathToCity(CityID from, CityID to) const { return GetPath(from, to); }
+const Simulation::Trade::Path* Graph::GetPathToCity(Simulation::Trade::CityID from, Simulation::Trade::CityID to) const { return GetPath(from, to); }
 
 // Linux XP2 RVA 0x2c08eb0
-const Path* Manager::GetExistingPath(CityID from, CityID to) const {
+const Simulation::Trade::Path* Manager::GetExistingPath(Simulation::Trade::CityID from, Simulation::Trade::CityID to) const {
     return graph.GetPathToCity(from, to);
 }
 
 // Linux XP2 RVA 0x2c061c0
-bool Manager::HasExistingPath(CityID from, CityID to) const {
+bool Manager::HasExistingPath(Simulation::Trade::CityID from, Simulation::Trade::CityID to) const {
     return GetExistingPath(from, to) != nullptr;
 }
 
 // Linux XP2 RVA 0x2c0c150
-bool Manager::HasNewPath(CityID from, CityID to) const {
-    const auto origin = std::ranges::find(cities, from, &CityTrade::key);
-    const auto destination = std::ranges::find(cities, to, &CityTrade::key);
+bool Manager::HasNewPath(Simulation::Trade::CityID from, Simulation::Trade::CityID to) const {
+    const auto origin = std::ranges::find(cities, from, &GameCore::City::Trade::key);
+    const auto destination = std::ranges::find(cities, to, &GameCore::City::Trade::key);
     if (origin == cities.end() || destination == cities.end()) return false;
     return PathFinders().TestPath(*this, from.owner, map.GetPlotXY(origin->plot),
                                   map.GetPlotXY(destination->plot), 0, nullptr);
 }
 
 // Linux XP2 RVA 0x2c06210
-bool Manager::FindNewPath(CityID from, CityID to, Path& path) const {
+bool Manager::FindNewPath(Simulation::Trade::CityID from, Simulation::Trade::CityID to, Simulation::Trade::Path& path) const {
     path.clear();
-    const auto origin = std::ranges::find(cities, from, &CityTrade::key);
-    const auto destination = std::ranges::find(cities, to, &CityTrade::key);
+    const auto origin = std::ranges::find(cities, from, &GameCore::City::Trade::key);
+    const auto destination = std::ranges::find(cities, to, &GameCore::City::Trade::key);
     if (origin == cities.end() || destination == cities.end()) return false;
     if (const auto* reverse = graph.GetPathToCity(to, from)) {
         path.assign(reverse->rbegin(), reverse->rend());
         return true;
     }
-    Nodes nodes;
+    Simulation::Trade::Nodes nodes;
     if (!PathFinders().TestPath(*this, from.owner, map.GetPlotXY(origin->plot),
                                 map.GetPlotXY(destination->plot), 0, &nodes)) return false;
     for (auto it = nodes.rbegin(); it != nodes.rend(); ++it) {
@@ -538,10 +558,6 @@ bool Manager::FindNewPath(CityID from, CityID to, Path& path) const {
     }
     return true;
 }
-
-} // namespace c6::trade
-
-namespace c6::trade {
 
 // XP2 pending 0x26677e0
 GameCore::Trade::Movement & Movement::GetInstance() {
@@ -586,10 +602,6 @@ int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore
     ::xp2::unimplemented(0x2c10730);
 }
 
-} // namespace c6::trade
-
-namespace c6::trade {
-
 // XP2 pending 0x26aebd0
 // XP2 pending 0x26aebe0
 void MovementPathFinder::Destruct() {
@@ -606,10 +618,6 @@ void MovementPathFinder::Destruct() {
     */
     ::xp2::unimplemented(0x26aebd0);
 }
-
-} // namespace c6::trade
-
-namespace c6::trade {
 
 // XP2 pending 0x2bf95d0
 // XP2 pending 0x2bf9600
@@ -704,4 +712,4 @@ void PathfinderCachingJob::WorkEntry::Construct(PathfinderCachingJob::WorkEntry 
     ::xp2::unimplemented(0x2c04cd0);
 }
 
-} // namespace c6::trade
+} // namespace GameCore::Trade

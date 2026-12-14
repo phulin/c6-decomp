@@ -12,12 +12,16 @@ namespace GameCore::Definition { class Government_SlotCount; }
 #include <optional>
 #include <span>
 
-namespace c6::initialization { struct Player; }
+namespace GameCore::Player { struct Instance; }
 
-namespace c6::influence {
+namespace Simulation::Influence {
 
 using Id = std::int32_t;
 inline constexpr Id none = -1;
+
+}
+
+namespace GameCore::Definition {
 
 struct Government {
     std::int32_t points_per_turn;
@@ -96,6 +100,10 @@ public:
     std::optional<std::string> prereq_civic{};
 };
 
+} // namespace GameCore::Definition
+
+namespace Simulation::Influence {
+
 struct CivilizationLevel {
     bool can_give;
     bool can_receive;
@@ -135,7 +143,7 @@ struct Context {
     std::int32_t points_per_ally_tributary = 0;
     // One entry per non-null alive player, including none for those without a suzerain.
     std::span<const Id> alive_suzerains{};
-    std::span<const Government> governments{};
+    std::span<const GameCore::Definition::Government> governments{};
     std::int32_t speed_cost_percent = 100;
 };
 
@@ -150,15 +158,23 @@ struct Context {
 enum class Signal : std::uint32_t {
     InfluenceChanged = 0xd35e571d, SendTokenNotification = 0x579b28d1, UpdateEndTurnBlocking = 0
 };
-struct PlayerInfluence;
-using Observer = std::function<void(const PlayerInfluence&, Signal)>;
+}
 
-struct PlayerInfluence {
-    PlayerInfluence();
-    initialization::Player* parent = nullptr;
-    initialization::Player& EditPlayer();
+namespace GameCore::Player { struct Influence; }
+
+namespace Simulation::Influence {
+using Observer = std::function<void(const GameCore::Player::Influence&, Signal)>;
+
+}
+
+namespace GameCore::Player {
+
+struct Influence {
+    Influence();
+    Instance* parent = nullptr;
+    Instance& EditPlayer();
     bool initialized = false;
-    Id owner = none;
+    Simulation::Influence::Id owner = Simulation::Influence::none;
     std::int32_t points_earned_q8 = 0;
     std::int32_t base_points_per_turn_q8 = 0;
     bool not_earning_points = false;
@@ -173,64 +189,64 @@ struct PlayerInfluence {
     std::int32_t duplicate_tokens_when_trade_route_to = 0;
     std::int32_t duplicate_tokens_when_same_religion = 0;
 
-    [[nodiscard]] Id GetPlayer() const;
+    [[nodiscard]] Simulation::Influence::Id GetPlayer() const;
     [[nodiscard]] bool IsGivingTokensConsidered() const;
-    void CheckSendTokenNotification(const Observer& = {}) const;
+    void CheckSendTokenNotification(const Simulation::Influence::Observer& = {}) const;
     [[nodiscard]] std::int32_t GetPointsEarned() const;
     [[nodiscard]] std::int32_t GetPointsThreshold() const;
     [[nodiscard]] std::int32_t GetTokensPerThreshold() const;
     [[nodiscard]] std::int32_t GetTokensToGive() const;
 
     [[nodiscard]] std::int32_t GetDuplicateFirstTokens() const;
-    void SetDuplicateFirstTokens(const Player&, std::int32_t value);
-    void ChangeDuplicateFirstTokens(const Player&, std::int32_t delta);
+    void SetDuplicateFirstTokens(const Simulation::Influence::Player&, std::int32_t value);
+    void ChangeDuplicateFirstTokens(const Simulation::Influence::Player&, std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetTokensOnFirstToMeet() const;
-    void SetTokensOnFirstToMeet(const Player&, std::int32_t value);
-    void ChangeTokensOnFirstToMeet(const Player&, std::int32_t delta);
+    void SetTokensOnFirstToMeet(const Simulation::Influence::Player&, std::int32_t value);
+    void ChangeTokensOnFirstToMeet(const Simulation::Influence::Player&, std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetTokensOnTradeRouteStarted() const;
-    void SetTokensOnTradeRouteStarted(const Player&, std::int32_t value);
-    void ChangeTokensOnTradeRouteStarted(const Player&, std::int32_t delta);
+    void SetTokensOnTradeRouteStarted(const Simulation::Influence::Player&, std::int32_t value);
+    void ChangeTokensOnTradeRouteStarted(const Simulation::Influence::Player&, std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetDuplicateTokensWhenRivalGovernment() const;
-    void SetDuplicateTokensWhenRivalGovernment(const Player&, std::int32_t value);
-    void ChangeDuplicateTokensWhenRivalGovernment(const Player&, std::int32_t delta);
+    void SetDuplicateTokensWhenRivalGovernment(const Simulation::Influence::Player&, std::int32_t value);
+    void ChangeDuplicateTokensWhenRivalGovernment(const Simulation::Influence::Player&, std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetDuplicateTokensWhenTradeRouteTo() const;
-    void SetDuplicateTokensWhenTradeRouteTo(const Player&, std::int32_t value);
-    void ChangeDuplicateTokensWhenTradeRouteTo(const Player&, std::int32_t delta);
+    void SetDuplicateTokensWhenTradeRouteTo(const Simulation::Influence::Player&, std::int32_t value);
+    void ChangeDuplicateTokensWhenTradeRouteTo(const Simulation::Influence::Player&, std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetDuplicateTokensWhenSameReligion() const;
-    void SetDuplicateTokensWhenSameReligion(const Player&, std::int32_t value);
-    void ChangeDuplicateTokensWhenSameReligion(const Player&, std::int32_t delta);
+    void SetDuplicateTokensWhenSameReligion(const Simulation::Influence::Player&, std::int32_t value);
+    void ChangeDuplicateTokensWhenSameReligion(const Simulation::Influence::Player&, std::int32_t delta);
 
-    [[nodiscard]] bool GiveFreeTokenToPlayer(const Player& sender, const Recipient&, EnvoyEffects&);
-    [[nodiscard]] bool GiveTokenToPlayer(const Player& sender, const Recipient&, EnvoyEffects&,
-                                         const Observer& = {});
+    [[nodiscard]] bool GiveFreeTokenToPlayer(const Simulation::Influence::Player& sender, const Simulation::Influence::Recipient&, Simulation::Influence::EnvoyEffects&);
+    [[nodiscard]] bool GiveTokenToPlayer(const Simulation::Influence::Player& sender, const Simulation::Influence::Recipient&, Simulation::Influence::EnvoyEffects&,
+                                         const Simulation::Influence::Observer& = {});
 
-    [[nodiscard]] std::int32_t GetPointsPerTurn(const Context&) const;  // Q8
+    [[nodiscard]] std::int32_t GetPointsPerTurn(const Simulation::Influence::Context&) const;  // Q8
     void SetNotEarningPoints(bool value);
-    void SetBasePointsPerTurn(std::int32_t value_q8, const Observer& = {});
-    void ChangeBasePointsPerTurn(std::int32_t delta_q8, const Observer& = {});
-    void SetPointsEarned(const Context&, std::int32_t value_q8, const Observer& = {});
-    void ChangePointsEarned(const Context&, std::int32_t delta_q8, const Observer& = {});
-    void SetPointsThreshold(std::int32_t value, const Observer& = {});
-    void ChangePointsThreshold(std::int32_t delta, const Observer& = {});
-    void SetTokensPerThreshold(std::int32_t value, const Observer& = {});
-    void ChangeTokensPerThreshold(std::int32_t delta, const Observer& = {});
-    void SetTokensToGive(std::int32_t value, const Observer& = {});
-    void ChangeTokensToGive(std::int32_t delta, const Observer& = {});
-    void SetGivingTokensConsidered(bool value, const Observer& = {});
-    void CheckForTokensEarned(const Context&, const Observer& = {});
-    void OnGovernmentEnacted(const Context&, Id player, Id government, const Observer& = {});
-    void OnGovernmentRetracted(const Context&, Id player, Id government, const Observer& = {});
+    void SetBasePointsPerTurn(std::int32_t value_q8, const Simulation::Influence::Observer& = {});
+    void ChangeBasePointsPerTurn(std::int32_t delta_q8, const Simulation::Influence::Observer& = {});
+    void SetPointsEarned(const Simulation::Influence::Context&, std::int32_t value_q8, const Simulation::Influence::Observer& = {});
+    void ChangePointsEarned(const Simulation::Influence::Context&, std::int32_t delta_q8, const Simulation::Influence::Observer& = {});
+    void SetPointsThreshold(std::int32_t value, const Simulation::Influence::Observer& = {});
+    void ChangePointsThreshold(std::int32_t delta, const Simulation::Influence::Observer& = {});
+    void SetTokensPerThreshold(std::int32_t value, const Simulation::Influence::Observer& = {});
+    void ChangeTokensPerThreshold(std::int32_t delta, const Simulation::Influence::Observer& = {});
+    void SetTokensToGive(std::int32_t value, const Simulation::Influence::Observer& = {});
+    void ChangeTokensToGive(std::int32_t delta, const Simulation::Influence::Observer& = {});
+    void SetGivingTokensConsidered(bool value, const Simulation::Influence::Observer& = {});
+    void CheckForTokensEarned(const Simulation::Influence::Context&, const Simulation::Influence::Observer& = {});
+    void OnGovernmentEnacted(const Simulation::Influence::Context&, Simulation::Influence::Id player, Simulation::Influence::Id government, const Simulation::Influence::Observer& = {});
+    void OnGovernmentRetracted(const Simulation::Influence::Context&, Simulation::Influence::Id player, Simulation::Influence::Id government, const Simulation::Influence::Observer& = {});
 
     // Only the influence accrual segment of DoTurn.
-    void AccrueTurn(const Context&, const Observer& = {});
+    void AccrueTurn(const Simulation::Influence::Context&, const Simulation::Influence::Observer& = {});
 
 private:
-    void ApplyGovernment(const Context&, Id player, Id government, int sign, const Observer&);
+    void ApplyGovernment(const Simulation::Influence::Context&, Simulation::Influence::Id player, Simulation::Influence::Id government, int sign, const Simulation::Influence::Observer&);
 
 public:
     // XP2 declaration 0x2b20220
@@ -245,4 +261,4 @@ public:
     void Destruct();
 };
 
-}  // namespace c6::influence
+} // namespace GameCore::Player

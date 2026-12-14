@@ -4,15 +4,15 @@
 
 namespace GameEffects::Requirements {
 
-class PlayerIsMajor final : public c6::requirements::ConstRequirement {
+class PlayerIsMajor final : public GameEffects::Requirements::ConstRequirement {
 public:
-    explicit PlayerIsMajor(c6::modifiers::events::SocietyBindings& data);
+    explicit PlayerIsMajor(Simulation::Modifiers::Events::SocietyBindings& data);
     ~PlayerIsMajor() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
 private:
-    bool OnInitialize(const c6::requirements::Parameters&) override;
-    c6::modifiers::events::SocietyBindings& data_;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    Simulation::Modifiers::Events::SocietyBindings& data_;
 };
 
 } // namespace GameEffects::Requirements

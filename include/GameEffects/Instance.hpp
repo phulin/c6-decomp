@@ -11,7 +11,8 @@
 #include <string>
 #include <vector>
 
-namespace c6::modifiers {
+namespace GameEffects {
+
 class Instance;
 
 struct MetaDataProvider {
@@ -86,11 +87,19 @@ public:
     GameEffects::LocalizedString GetRequirementTextByContext(GameEffects::RequirementReference requirement, const std::string & context) const;
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 struct Validation {
     // Linux XP2 RVA 0x233d5b0
-    explicit Validation(Instance& instance) : owner(instance) {}
-    Instance& owner;
+    explicit Validation(GameEffects::Instance& instance) : owner(instance) {}
+    GameEffects::Instance& owner;
 };
+
+}
+
+namespace GameEffects {
 
 struct DatabaseUtility {
     struct DynamicModifier {
@@ -99,7 +108,7 @@ struct DatabaseUtility {
         GameEffects::ModifierTypeId ModifierTypeId;
     };
 
-    using DefinitionList = std::vector<Definition, GameEffects::Memory::Allocator<Definition>>;
+    using DefinitionList = std::vector<Simulation::Modifiers::Definition, GameEffects::Memory::Allocator<Simulation::Modifiers::Definition>>;
 
     // Linux XP2 RVA 0x23cab80
     DatabaseUtility(ModifierSystem& m, RequirementSystem& r) : modifiers(m), requirements(r) {}
@@ -147,17 +156,25 @@ struct DatabaseUtility {
     static const char* GetGreatWorkModifiersSql();
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 struct EffectBindings {
     ModifierRegistry modifiers;
-    RequirementSystem::Registry requirements;
+    GameEffects::RequirementSystem::Registry requirements;
     std::function<void(GameEventHandler&)> bind_events;
     std::function<void()> initialize_logging;
     std::function<void(Validation&)> before_load, after_load;
 };
 
+}
+
+namespace GameEffects {
+
 class Instance {
 public:
-    explicit Instance(ObjectPool&, EffectBindings = {});
+    explicit Instance(ObjectPool&, Simulation::Modifiers::EffectBindings = {});
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize();
@@ -172,9 +189,9 @@ public:
     // Linux XP2 RVA 0x23291f0
     const RequirementSystem& GetRequirementSystem() const { return requirements_; }
     // Linux XP2 RVA 0x2329220
-    GameEventHandler& GetGameEventHandler() { return events_; }
+    Simulation::Modifiers::GameEventHandler& GetGameEventHandler() { return events_; }
     // Linux XP2 RVA 0x2329230
-    const GameEventHandler& GetGameEventHandler() const { return events_; }
+    const Simulation::Modifiers::GameEventHandler& GetGameEventHandler() const { return events_; }
     // Linux XP2 RVA 0x2329240
     MetaDataProvider& GetMetaDataProvider() { return metadata_; }
     // Linux XP2 RVA 0x2329250
@@ -188,24 +205,24 @@ public:
     // Linux XP2 RVA 0x2329290
     const DatabaseUtility& GetDatabaseUtility() const { return database_; }
     // Linux XP2 RVA 0x23292a0
-    combat::CombatProposals& GetCombatProposals() { return combat_; }
+    CombatProposals& GetCombatProposals() { return combat_; }
     // Linux XP2 RVA 0x23292b0
-    const combat::CombatProposals& GetCombatProposals() const { return combat_; }
+    const CombatProposals& GetCombatProposals() const { return combat_; }
     // Linux XP2 RVA 0x23292c0
-    found_city::PlotYieldBindings& GetPlotYields() { return plots_; }
+    PlotYields& GetPlotYields() { return plots_; }
     // Linux XP2 RVA 0x23292d0
-    const found_city::PlotYieldBindings& GetPlotYields() const { return plots_; }
+    const PlotYields& GetPlotYields() const { return plots_; }
 private:
     ObjectPool& pool_;
-    EffectBindings bindings_;
+    Simulation::Modifiers::EffectBindings bindings_;
     ModifierSystem modifiers_;
     RequirementSystem requirements_;
     DatabaseUtility database_;
-    GameEventHandler events_;
+    Simulation::Modifiers::GameEventHandler events_;
     MetaDataProvider metadata_;
     TextProvider text_;
-    combat::CombatProposals combat_;
-    found_city::PlotYieldBindings plots_;
+    CombatProposals combat_;
+    PlotYields plots_;
 
 public:
     // XP2 declaration 0x23284e0
@@ -215,4 +232,5 @@ public:
     // XP2 declaration 0x2329210
     const GameCore::Game::Signals & GetSignals() const;
 };
-}  // namespace c6::modifiers
+
+} // namespace GameEffects

@@ -11,8 +11,8 @@
 
 namespace {
 using GameEffects::Memory::Allocator;
-using c6::initialization::MessageHandle;
-using namespace c6::modifiers;
+using Simulation::Initialization::MessageHandle;
+using namespace Simulation::Modifiers;
 
 void check(bool result, const char* reason) {
     if (!result) throw std::runtime_error(reason);
@@ -35,7 +35,7 @@ void lifetimes() {
 }
 
 void storage() {
-    Allocator<ArgumentDefinition> a;
+    Allocator<GameEffects::ArgumentDefinition> a;
     auto* p = a.allocate(2, &a);
     a.construct(p, "Name", "Value");
     a.construct(p + 1, *p);
@@ -55,7 +55,7 @@ void storage() {
 }
 
 void arguments() {
-    Allocator<ArgumentDefinition> a;
+    Allocator<GameEffects::ArgumentDefinition> a;
     auto* p = a.allocate(3);
     a.construct(p);
     std::string value = "gold";
@@ -63,7 +63,7 @@ void arguments() {
     a.construct(p + 2, std::string("n"), std::string("v"), std::string("t"),
                 std::string("first"), std::string("second"));
     check(p->name.empty() && p[1].value == value && p[1].name == "YIELD_MODIFIER_X" &&
-          p[2] == ArgumentDefinition("n", "v", "t", "first", "second"), "forward argument strings");
+          p[2] == GameEffects::ArgumentDefinition("n", "v", "t", "first", "second"), "forward argument strings");
     a.destroy(p);
     a.construct(p, std::move(p[2]));
     check(p->name == "n" && p->second_extra == "second", "move argument");
@@ -85,8 +85,8 @@ void arguments() {
 void ownership() {
     Allocator<Object> a;
     auto* p = a.allocate(3);
-    auto object = std::make_shared<ModifierObject>(51);
-    std::weak_ptr<ModifierObject> weak = object;
+    auto object = std::make_shared<GameEffects::Objects::ModifierObject>(51);
+    std::weak_ptr<GameEffects::Objects::ModifierObject> weak = object;
     a.construct(p);
     a.construct(p + 1, std::as_const(object));
     a.construct(p + 2, std::move(p[1]));
@@ -100,7 +100,7 @@ void ownership() {
     a.deallocate(p, 3);
 
     using Entry = std::pair<const Object, TrackedSubject>;
-    Object key = std::make_shared<ModifierObject>(12);
+    Object key = std::make_shared<GameEffects::Objects::ModifierObject>(12);
     TrackedSubject subject(nullptr, {});
     bool unsubscribed = false;
     subject.changed = [&] { unsubscribed = true; };
@@ -114,7 +114,7 @@ void ownership() {
 }
 
 void subscriptions() {
-    c6::initialization::ProtoSignal<void()> signal;
+    Simulation::Initialization::ProtoSignal<void()> signal;
     bool called = false;
     auto sub = signal.Subscribe([&] { called = true; });
     Allocator<MessageHandle> a;
@@ -132,7 +132,7 @@ void subscriptions() {
     using Entry = std::tuple<Object, Set, MessageHandle>;
     Allocator<Entry> entries;
     auto* q = entries.allocate(2);
-    auto object = std::make_shared<ModifierObject>(7);
+    auto object = std::make_shared<GameEffects::Objects::ModifierObject>(7);
     entries.construct(q, object, nullptr, signal.Subscribe([&] { called = true; }));
     entries.construct(q + 1, std::move(*q));
     entries.destroy(q);

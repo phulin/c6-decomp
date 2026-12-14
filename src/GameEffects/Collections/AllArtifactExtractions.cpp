@@ -11,12 +11,12 @@ const char* AllArtifactExtractions::GetTypeName() { return "COLLECTION_ALL_ARTIF
 void AllArtifactExtractions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x233e060
-bool AllArtifactExtractions::GetItems(c6::modifiers::Objects&) {
+bool AllArtifactExtractions::GetItems(Simulation::Modifiers::Objects&) {
     return true;
 }
 
 // Linux XP2 RVA 0x2457270
-AllArtifactExtractions::AllArtifactExtractions(c6::modifiers::events::PlotEvents& data)
+AllArtifactExtractions::AllArtifactExtractions(Simulation::Modifiers::Events::PlotEvents& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x233dfc0
@@ -30,8 +30,8 @@ bool AllArtifactExtractions::OnInitialize() {
     if (m_OnExtraction) m_OnExtraction();
     m_OnExtraction = data_.Grants().game.GetSignals().artifact_extracted.Subscribe(
         // Linux XP2 RVA 0x23f9e40
-        [this](const auto*, const c6::Map::Plot* plot, int) {
-            if (plot) AddItem(c6::modifiers::events::MakeObject(
+        [this](const auto*, const GameCore::Map::IInstance::Plot* plot, int) {
+            if (plot) AddItem(Simulation::Modifiers::Events::MakeObject(
                 data_.objects, plot->location, data_.Grants().game.GetCurrentGameTurn()));
         });
     return true;

@@ -19,8 +19,8 @@ public:
     GameCore::AI::Operation::OperationTarget & operator=(const GameCore::AI::Operation::OperationTarget &);
     GameCore::PlayerTypes Enemy;  // 0x0
     GameCore::AI::AiTargetType TargetType;  // 0x4
-    c6::PlotCoord Location;  // 0x8
-    c6::PlotCoord Rally;  // 0x10
+    Simulation::PlotCoord Location;  // 0x8
+    Simulation::PlotCoord Rally;  // 0x10
     GameCore::Player::ComponentID TargetId;  // 0x18
 };
 

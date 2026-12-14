@@ -9,10 +9,10 @@ namespace {
 
 // SavedText is the current XP2 wire representation also used by city names.
 // Preserve argument bits, names and base text without composing the string.
-c6::SavedText SaveLabel(const Localization::String& label, unsigned depth) {
+Simulation::SavedText SaveLabel(const Localization::String& label, unsigned depth) {
     if (depth > 64 || label.arguments.size() > UINT8_MAX)
         throw std::invalid_argument("localized argument limit");
-    c6::SavedText text;
+    Simulation::SavedText text;
     const auto& key = label.base;
     if (key.buffer && key.length) {
         if (key.offset > key.bufferLength || key.length > key.bufferLength - key.offset)
@@ -38,7 +38,7 @@ c6::SavedText SaveLabel(const Localization::String& label, unsigned depth) {
     return text;
 }
 
-Localization::String LoadLabel(const c6::SavedText& text) {
+Localization::String LoadLabel(const Simulation::SavedText& text) {
     Localization::String label;
     if (!text.key.empty()) {
         auto& key = label.base;
@@ -57,7 +57,7 @@ Localization::String LoadLabel(const c6::SavedText& text) {
         case 3: arg.single = std::bit_cast<float>(std::get<std::uint32_t>(saved.value)); break;
         case 4: arg.real = std::bit_cast<double>(std::get<std::uint64_t>(saved.value)); break;
         case 5:
-            arg.text = std::make_shared<Localization::String>(LoadLabel(std::get<c6::SavedText>(saved.value)));
+            arg.text = std::make_shared<Localization::String>(LoadLabel(std::get<Simulation::SavedText>(saved.value)));
             break;
         }
     }
@@ -67,12 +67,12 @@ Localization::String LoadLabel(const c6::SavedText& text) {
 } // namespace
 
 std::ostream& Write(std::ostream& out, const Localization::String& label) {
-    return c6::message_stream::WriteText(out, SaveLabel(label, 0));
+    return Simulation::MessageStream::WriteText(out, SaveLabel(label, 0));
 }
 
 std::istream& Read(std::istream& in, Localization::String& label) {
-    c6::SavedText text;
-    c6::message_stream::ReadText(in, text);
+    Simulation::SavedText text;
+    Simulation::MessageStream::ReadText(in, text);
     label = LoadLabel(text);
     return in;
 }

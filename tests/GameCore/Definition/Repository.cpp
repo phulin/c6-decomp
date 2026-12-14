@@ -26,7 +26,7 @@ struct RepositoryTest {
         using Context::Globals;
         static_assert(sizeof(Repository) == 0x2e80);
         check(!Globals::GetContext() && !Globals::EditContext(), "unbound context");
-        c6::test::DefinitionContext fixture;
+        Simulation::Test::DefinitionContext fixture;
         auto& context = fixture.context;
         check(Globals::GetContext() == &context && Globals::EditContext() == &context &&
               !context.GetDefinitions() && !Globals::GetDefinitions(), "context before startup");
@@ -45,8 +45,8 @@ struct RepositoryTest {
         check(!Globals::GetDefinitions(), "released repository");
     }
 
-    static void initialization_switch(c6::initialization::GameStream& stream, const Repository& previous) {
-        c6::initialization::ContextStream other{stream};
+    static void initialization_switch(Simulation::Initialization::GameStream& stream, const Repository& previous) {
+        GameCore::Context::Instance other{stream};
         other.m_pkDefinitions = std::make_unique<Repository>();
         auto* original = std::exchange(Context::Globals::ms_pkCurrentContext, &other);
         check(&Definitions::GetYieldDefinitions() != &previous.GetYieldDefinitions() &&
@@ -111,7 +111,6 @@ struct RepositoryTest {
 
     static void lifecycle() {
         using Context::Globals;
-        using c6::capabilities::Manager;
         sqlite3* db = nullptr;
         check(sqlite3_open(":memory:", &db) == 0, "open gameplay database");
         check(sqlite3_exec(db, R"(
@@ -129,12 +128,12 @@ struct RepositoryTest {
             CREATE TABLE Yields(DefaultValue, IconString, Name, OccupiedCityChange, YieldType);
             INSERT INTO Yields VALUES (1, '', '', 0, 'YIELD_GOLD'), (2, '', '', 0, 'YIELD_FOOD');
         )", nullptr, nullptr, nullptr) == 0, "seed gameplay catalogs");
-        check(!Manager::HasInstance() && &Manager::GetInstance() == &Manager::Get(nullptr), "no context");
-        c6::test::DefinitionContext fixture;
+        check(!GameCore::Game::Capabilities::Manager::HasInstance() && &GameCore::Game::Capabilities::Manager::GetInstance() == &GameCore::Game::Capabilities::Manager::Get(nullptr), "no context");
+        Simulation::Test::DefinitionContext fixture;
         Globals::ms_pkCurrentContext = nullptr;
         check(!Globals::GetLogging() && !Globals::GetLogFile(), "no logging manager");
         Logging logging;
-        Manager previous;
+        GameCore::Game::Capabilities::Manager previous;
         fixture.game.capability_manager = &previous;
         std::vector<int> released;
         bool replaced = false, shutdown = false;
@@ -154,13 +153,13 @@ struct RepositoryTest {
                   Globals::GetConfiguration() == &fixture.config && Globals::EditConfiguration() == &fixture.config,
                   "shared configuration");
             check(Globals::GetConfigurationDatabase() == config_db && Globals::GetGameplayDatabase() == game_db &&
-                  !Manager::HasInstance() && !Globals::GetTags(), "game not started");
+                  !GameCore::Game::Capabilities::Manager::HasInstance() && !Globals::GetTags(), "game not started");
             context.indices.SetNoVersion();
             context.StartupGame();
             check(config_db->queries.empty() && game_db->queries.size() == 9 + 1499 &&
                   game_db->queries[0] == "SELECT Count(*) FROM GameCapabilities" &&
                   game_db->queries[8] == "SELECT Type, Tag from TypeTags", "gameplay database and query order");
-            check(Manager::HasInstance() && &Manager::GetInstance() == context.GetCapabilities() &&
+            check(GameCore::Game::Capabilities::Manager::HasInstance() && &GameCore::Game::Capabilities::Manager::GetInstance() == context.GetCapabilities() &&
                   context.EditCapabilities() == fixture.game.capability_manager &&
                   fixture.game.capability_manager->HasCapability(0xfffffffbU), "capability binding and unsigned hash");
             check(Globals::GetTags() == context.GetTags() && context.GetTags()->HasTag(44u, "Z") &&
@@ -180,20 +179,20 @@ struct RepositoryTest {
                   context.indices.yield_types.gold == -1 && !Globals::GetTags()->HasTag(44u, "Z") &&
                   !fixture.game.capability_manager->HasCapability(0xfffffffbU), "startup replaces all three catalogs");
             context.m_pkDefinitions->m_YieldDefinitions.push_back(std::make_unique<CatalogProbe>(shutdown, false));
-            c6::Game game;
+            GameCore::Game::Instance game;
             Globals::ms_pkCurrentGame = &game;
             Globals::ms_pkParameters = &game.parameters;
             check(Globals::GetGame() == &game && Globals::EditGame() == &game &&
                   Globals::GetParameters() == &game.parameters, "game globals");
             context.ShutdownGame();
             check(shutdown && !Globals::GetGame() && !Globals::GetParameters() && !Globals::GetDefinitions() &&
-                  !Manager::HasInstance() && !Globals::GetTags() && fixture.game.capability_manager == &previous &&
+                  !GameCore::Game::Capabilities::Manager::HasInstance() && !Globals::GetTags() && fixture.game.capability_manager == &previous &&
                   context.IsInitialized() && released.empty(), "ordered game shutdown keeps databases open");
             context.StartupGame();
             context.Uninitialize();
             context.Uninitialize();
             check(!context.IsInitialized() && !Globals::GetGameplayDatabase() && !Globals::GetConfigurationDatabase() &&
-                  released == std::vector{2, 1} && Globals::GetDefinitions() && Manager::HasInstance(),
+                  released == std::vector{2, 1} && Globals::GetDefinitions() && GameCore::Game::Capabilities::Manager::HasInstance(),
                   "uninitialize releases databases independently of catalogs");
         }
         check(!Globals::GetContext() && !Globals::GetConfiguration() && fixture.game.capability_manager == &previous,
@@ -251,7 +250,7 @@ struct RepositoryTest {
     static void release() {
         std::vector<int> order;
         {
-            c6::test::DefinitionContext fixture;
+            Simulation::Test::DefinitionContext fixture;
             auto& owner = fixture.context.m_pkDefinitions;
             owner = std::make_unique<Repository>();
             owner->m_AgendaDefinitions.push_back(std::make_unique<Tracked<Agenda>>(order, 1));

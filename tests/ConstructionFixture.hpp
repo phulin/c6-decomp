@@ -4,11 +4,11 @@
 
 #include <stdexcept>
 
-namespace c6::test {
-namespace init = initialization;
-namespace py = plot_yield;
+namespace Simulation::Test {
+namespace init = Initialization;
+namespace py = PlotYield;
 
-struct ConstructionFixture : init::Effects, religion::Effects, religion::FaithEffects, movement::Reporter {
+struct ConstructionFixture : init::Effects, Simulation::Religion::Effects, Simulation::Religion::FaithEffects, Simulation::Movement::Reporter {
     using Id = init::Id;
     using Hash = init::Hash;
     void Run(init::Step, Id, Id) override {}
@@ -21,48 +21,48 @@ struct ConstructionFixture : init::Effects, religion::Effects, religion::FaithEf
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_rng;
-    Map map{16, 12, true, false};
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{16, 12, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0,1,2,3,4,5}};
-    py::Rules yields{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0,1,2,3,4,5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
     py::Player viewer;
-    builder::World builder{cities, yields};
-    wonders::World world{builder};
-    found_city::Record& city = cities.players[0].cities.try_emplace(42, WorkerCityID{0, 42},
+    GameCore::Map::Improvement::Builder builder{cities, yields};
+    Wonders::World world{builder};
+    GameCore::City::Instance& city = cities.players[0].cities.try_emplace(42, WorkerCityID{0, 42},
         grants.State(0).religion).first->second;
-    CityBuildQueue& queue = city.queue;
-    const Map::Plot* p = map.GetPlot(6, 6);
+    GameCore::City::BuildQueue& queue = city.queue;
+    const GameCore::Map::IInstance::Plot* p = map.GetPlot(6, 6);
     py::Plot& plot = yields.plots.at(p->index);
-    builder::Tile& tile = builder.tiles.at(p->index);
+    Builder::Tile& tile = builder.tiles.at(p->index);
     ConstructionFixture() {
         cities.plots.resize(map.GetPlotCount());
         city.identity.location = {5, 6};
@@ -78,8 +78,8 @@ struct ConstructionFixture : init::Effects, religion::Effects, religion::FaithEf
         plot.city_id = 42;
         plot.terrain = 0;
     }
-    const Map::Plot* neighbor(int d) const { return map.GetAdjacentPlot(p->location, d); }
+    const GameCore::Map::IInstance::Plot* neighbor(int d) const { return map.GetAdjacentPlot(p->location, d); }
     py::Plot& other(int d) { return yields.plots.at(neighbor(d)->index); }
 };
 
-} // namespace c6::test
+} // namespace Simulation::Test

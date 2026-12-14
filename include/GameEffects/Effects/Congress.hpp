@@ -4,20 +4,25 @@
 
 #include "GameCore/Congress/Manager.hpp"
 
-namespace c6 { class Treasury; }
-namespace c6::stats { struct Stats; }
+namespace GameCore::Player {
 
-namespace c6::congress {
+class Treasury;
+
+struct Stats;
+
+} // namespace GameCore::Player
+
+namespace GameEffects::Effects {
 
 // Arguments use the definition indices and signed Q8 values returned by the
 // effect argument processor. The caller supplies the modifier context query.
 // Linux XP2 RVA 0x2437270 0x24372a0
 struct AddFavor {
-    Int amount = 0;
+    Simulation::Congress::Int amount = 0;
     std::function<bool()> is_emergency{};
-    bool Initialize(Int amount_q8 = 0, std::function<bool()> context = {});
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0, std::function<bool()> context = {});
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -29,10 +34,10 @@ public:
 
 // Linux XP2 RVA 0x2437d40
 struct AdjustPlayerBuildingFavor {
-    Int building = -1, favor = 0;
-    bool Initialize(Int building_type = -1, Int favor_q8 = 0);
-    bool Apply(civics::PlayerCulture&) const;
-    bool Remove(civics::PlayerCulture&) const;
+    Simulation::Congress::Int building = -1, favor = 0;
+    bool Initialize(Simulation::Congress::Int building_type = -1, Simulation::Congress::Int favor_q8 = 0);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -44,10 +49,10 @@ public:
 
 // Linux XP2 RVA 0x2437f00
 struct AdjustPlayerPolicyFavor {
-    Int policy = -1, favor = 0;
-    bool Initialize(Int policy_type = -1, Int favor_q8 = 0);
-    bool Apply(policies::PlayerPolicies&) const;
-    bool Remove(policies::PlayerPolicies&) const;
+    Simulation::Congress::Int policy = -1, favor = 0;
+    bool Initialize(Simulation::Congress::Int policy_type = -1, Simulation::Congress::Int favor_q8 = 0);
+    bool Apply(Simulation::Policies::PlayerPolicies&) const;
+    bool Remove(Simulation::Policies::PlayerPolicies&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -59,10 +64,10 @@ public:
 
 // Linux XP2 RVA 0x24380e0
 struct AdjustPlayerTourismFavor {
-    Int tourism = 0, favor = 0;
-    bool Initialize(Int tourism_q8 = 0, Int favor_q8 = 0);
-    bool Apply(civics::PlayerCulture&) const;
-    bool Remove(civics::PlayerCulture&) const;
+    Simulation::Congress::Int tourism = 0, favor = 0;
+    bool Initialize(Simulation::Congress::Int tourism_q8 = 0, Simulation::Congress::Int favor_q8 = 0);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -74,10 +79,10 @@ public:
 
 // Linux XP2 RVA 0x2437970
 struct AdjustGovernmentSlotTypeGrantFavor {
-    Int slot = -1, amount = 0;
-    bool Initialize(Int slot_type = -1, Int amount_q8 = 0);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int slot = -1, amount = 0;
+    bool Initialize(Simulation::Congress::Int slot_type = -1, Simulation::Congress::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
 
 public:
     static const char * GetTypeName();
@@ -88,12 +93,12 @@ public:
 
 // Linux XP2 RVA 0x2438c40
 struct PlayerSendOutGoldToEmergenciesOfType {
-    Int amount_q8 = 0;
-    Hash emergency = UINT32_MAX;
-    bool Initialize(Int value_q8 = 0, Hash type = UINT32_MAX);
-    bool Apply(const Player&, const emergency::Manager&,
-               const std::function<Treasury&(Int target)>& treasury) const;
-    bool Remove(const Player&) const;
+    Simulation::Congress::Int amount_q8 = 0;
+    Simulation::Congress::Hash emergency = UINT32_MAX;
+    bool Initialize(Simulation::Congress::Int value_q8 = 0, Simulation::Congress::Hash type = UINT32_MAX);
+    bool Apply(const GameCore::Player::Congress&, const GameCore::Emergency::Manager&,
+               const std::function<GameCore::Player::Treasury&(Simulation::Congress::Int target)>& treasury) const;
+    bool Remove(const GameCore::Player::Congress&) const;
 
 public:
     static const char * GetTypeName();
@@ -105,10 +110,10 @@ public:
 // Linux XP2 RVA 0x2437dc0
 struct AdjustPlayerEmergencyFavorModifier {
     bool member = false, target = false;
-    Int amount = 0;
-    bool Initialize(bool for_member = false, bool for_target = false, Int amount_q8 = 0);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int amount = 0;
+    bool Initialize(bool for_member = false, bool for_target = false, Simulation::Congress::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -120,10 +125,10 @@ public:
 
 // Linux XP2 RVA 0x2437e20
 struct AdjustPlayerFavorRefundForSuccessfulResolution {
-    Int resolution = -1, option = 0, percent = 0;
-    bool Initialize(const Manager&, Int type = -1, Int which_effect_q8 = 0, Int percent_q8 = 0);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int resolution = -1, option = 0, percent = 0;
+    bool Initialize(const GameCore::Congress::Manager&, Simulation::Congress::Int type = -1, Simulation::Congress::Int which_effect_q8 = 0, Simulation::Congress::Int percent_q8 = 0);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -133,19 +138,27 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Congress {
+
 struct TrackedArguments {
     Int amount_q8 = 0, divisor_q8 = 256, priority_q8 = 0;
     std::string tooltip{};
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x243d760
 struct TooltippedTrackedValue {
-    Int amount = 0, divisor = 1, priority = 0;
+    Simulation::Congress::Int amount = 0, divisor = 1, priority = 0;
     std::string tooltip{};
-    Hash source = 0;
-    bool Initialize(const TrackedArguments&);
-    [[nodiscard]] Int GetChangeAmount(); // Q8
-    void UpdateTrackedValue(stats::Stats&, Int delta_q8) const;
+    Simulation::Congress::Hash source = 0;
+    bool Initialize(const Simulation::Congress::TrackedArguments&);
+    [[nodiscard]] Simulation::Congress::Int GetChangeAmount(); // Q8
+    void UpdateTrackedValue(GameCore::Player::Stats&, Simulation::Congress::Int delta_q8) const;
 
 public:
     // XP2 declaration 0x25fdfd0
@@ -156,9 +169,9 @@ public:
 struct AdjustPlayerDiplomaticVP {
     TooltippedTrackedValue value{};
     bool victory_resolution = false;
-    bool Initialize(const TrackedArguments&, bool resolution = false);
-    bool Apply(stats::Stats&);
-    bool Remove(stats::Stats&) const;
+    bool Initialize(const Simulation::Congress::TrackedArguments&, bool resolution = false);
+    bool Apply(GameCore::Player::Stats&);
+    bool Remove(GameCore::Player::Stats&) const;
 
 public:
     static const char * GetTypeName();
@@ -169,10 +182,10 @@ public:
 
 // Linux XP2 RVA 0x2437e00
 struct AdjustPlayerExtraFavorPerTurn {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int amount = 0;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -184,10 +197,10 @@ public:
 
 // Linux XP2 RVA 0x24380a0
 struct AdjustPlayerSuzerainFavorMultiplier {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int amount = 0;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -199,10 +212,10 @@ public:
 
 // Linux XP2 RVA 0x2437c20
 struct AdjustPlayerAllianceFavorMultiplier {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int amount = 0;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -214,10 +227,10 @@ public:
 
 // Linux XP2 RVA 0x2437d00
 struct AdjustPlayerBidCostModifier {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int amount = 0;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -229,10 +242,10 @@ public:
 
 // Linux XP2 RVA 0x2438080
 struct AdjustPlayerSuzerainFavorByBonusType {
-    Int amount = 0, bonus = -1;
-    bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int amount = 0, bonus = -1;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -244,10 +257,10 @@ public:
 
 // Linux XP2 RVA 0x2438000
 struct AdjustPlayerSendInfluenceTokenFavorByBonusType {
-    Int amount = 0, bonus = -1;
-    bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
-    bool Apply(influence::EnvoyPlayer&) const;
-    bool Remove(influence::EnvoyPlayer&) const;
+    Simulation::Congress::Int amount = 0, bonus = -1;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
+    bool Apply(Simulation::Influence::EnvoyPlayer&) const;
+    bool Remove(Simulation::Influence::EnvoyPlayer&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -259,10 +272,10 @@ public:
 
 // Linux XP2 RVA 0x2438020
 struct AdjustPlayerSendTradeRouteFavorByBonusType {
-    Int amount = 0, bonus = -1;
-    bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
-    bool Apply(trade_operations::BonusFavor&) const;
-    bool Remove(trade_operations::BonusFavor&) const;
+    Simulation::Congress::Int amount = 0, bonus = -1;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
+    bool Apply(Simulation::TradeOperations::BonusFavor&) const;
+    bool Remove(Simulation::TradeOperations::BonusFavor&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -274,10 +287,10 @@ public:
 
 // Linux XP2 RVA 0x2438100
 struct AdjustPlayerTradeRouteByBonusTypeModifier {
-    Int amount = 0, bonus = -1;
-    bool Initialize(Int amount_q8 = 0, Int bonus_type = -1);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::Congress::Int amount = 0, bonus = -1;
+    bool Initialize(Simulation::Congress::Int amount_q8 = 0, Simulation::Congress::Int bonus_type = -1);
+    bool Apply(GameCore::Player::Congress&) const;
+    bool Remove(GameCore::Player::Congress&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -287,4 +300,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::congress
+} // namespace GameEffects::Effects

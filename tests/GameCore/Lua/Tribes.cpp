@@ -13,7 +13,7 @@ int lua_pcall(lua_State*, int, int, int);
 }
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 namespace lua = GameCore::Lua;
 
 void check(bool ok, const char* message) {
@@ -28,10 +28,10 @@ void run(lua_State* L, const char* source) {
 }
 
 int main() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.gameplay.Initialize(1);
     f.processor.players[2].valid = f.processor.players[2].alive = true;
-    f.config.slots[2].level = initialization::barbarian;
+    f.config.slots[2].level = Initialization::barbarian;
     f.builder.players[2] = {};
     f.plot.owner = -1;
     f.yields.players.slots[2] = {2, &f.viewer};
@@ -40,18 +40,18 @@ int main() {
     f.builder.definitions[0].camp = true;
     f.game.GetSignals().build = &f.builder;
     f.grants.types = {{.hash=5000, .base_moves=2, .combat=10}};
-    f.grants.plot = [&](const auto&, const Map::Plot& plot) {
+    f.grants.plot = [&](const auto&, const GameCore::Map::IInstance::Plot& plot) {
         const auto& tile = f.yields.plots.at(plot.index);
-        return initialization::PlacementPlot{.terrain=tile.terrain, .owner=tile.owner,
+        return Initialization::PlacementPlot{.terrain=tile.terrain, .owner=tile.owner,
             .impassable=tile.impassable, .revealed=true, .water=tile.IsWater(f.defs)};
     };
 
-    unit_lifetime::Manager lifetime{f.cities};
+    GameCore::Unit::Manager lifetime{f.cities};
     std::map<unsigned, NpcUnit> views;
     std::vector<NpcUnitDefinition> definitions{{"unit", {"spawn"}, 10}};
     NpcPlayer player{2, f.yields, definitions};
     player.BindUnits(lifetime, views);
-    BarbarianManager manager;
+    GameCore::Barbarian::Manager manager;
     manager.player = &player;
     manager.improvement = 0;
     manager.names = {{0}};

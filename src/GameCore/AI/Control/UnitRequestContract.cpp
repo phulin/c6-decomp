@@ -9,17 +9,17 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x1fe4c10
 GameCore::UnitTypes UnitRequestContract::GetUnit() const {
-    return UnitTypes(request && request->kind == c6::ProductionKind::unit ? request->index : -1);
+    return UnitTypes(request && request->kind == Simulation::ProductionKind::unit ? request->index : -1);
 }
 
 // Linux XP2 RVA 0x1fe4c40
 GameCore::BuildingTypes UnitRequestContract::GetBuilding() const {
-    return BuildingTypes(request && request->kind == c6::ProductionKind::building ? request->index : -1);
+    return BuildingTypes(request && request->kind == Simulation::ProductionKind::building ? request->index : -1);
 }
 
 // Linux XP2 RVA 0x1fe4c60
 GameCore::DistrictTypes UnitRequestContract::GetDistrict() const {
-    return DistrictTypes(request && request->kind == c6::ProductionKind::district ? request->index : -1);
+    return DistrictTypes(request && request->kind == Simulation::ProductionKind::district ? request->index : -1);
 }
 
 // Linux XP2 RVA 0x2009890
@@ -468,7 +468,7 @@ void UnitRequestContract::BuildingCreated(GameCore::BuildingTypes building, Game
 
 // Linux XP2 RVA 0x2009fb0
 void UnitRequestContract::UnitCreated(GameCore::Unit::Instance * unit, unsigned cityId) {
-    using c6::ai_cities::Progress;
+    using Simulation::AICities::Progress;
     if (unit->GetType() != static_cast<int>(GetUnit()) ||
         (m_requiredCity != UINT32_MAX && m_requiredCity != cityId) ||
         (GetProgress() != Progress::active && GetProgress() != Progress::accepted)) return;
@@ -505,10 +505,10 @@ void UnitRequestContract::DistrictCreated(GameCore::DistrictTypes district, Game
 
 // Linux XP2 RVA 0x200a0e0
 GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::UnitTypes unit, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity, bool keepControl) {
-    request = c6::ProductionItem{c6::ProductionKind::unit, static_cast<int>(unit)};
+    request = Simulation::ProductionItem{Simulation::ProductionKind::unit, static_cast<int>(unit)};
     m_requiredCity = requiredCity;
     m_keepControl = keepControl;
-    c6::FixedPointT<8> value;
+    FixedPointT<8> value;
     value = presentValue;
     SetPresentValue(value);
     instance = &player;
@@ -1036,7 +1036,7 @@ bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
     0x200a9f4: mov    rdi,rbx
     0x200a9f7: call   1f76d40 <_Unwind_Resume@plt>
     */
-    using c6::ai_cities::Progress;
+    using Simulation::AICities::Progress;
     SetStatus(Progress::active);
     (void)controller.GetReservedPlot(GetOwner(), 0);
     if (GetUnit() == UnitTypes{-1} || !controller.BuildUnit(static_cast<int>(GetUnit()), GetPresentValue().GetRaw())) {
@@ -1057,7 +1057,7 @@ int unitTurns(const CityBuild& build, int unit) {
     const auto& queue = build.city().queue;
     const auto rate = build.yields->GetProductionYield(0x15d11e18u);
     const auto cost = queue.GetUnitProductionCost(unit, 0);
-    return queue.GetTurnsLeft({c6::ProductionKind::unit, unit}, {.cost = cost}, rate);
+    return queue.GetTurnsLeft({Simulation::ProductionKind::unit, unit}, {.cost = cost}, rate);
 }
 } // namespace
 
@@ -1281,7 +1281,7 @@ bool UnitRequestContract::Update(const GameCore::AI::CityBuild & controller) {
     if (unit == -1) return true;
     SetPresentValue({std::max(GetPresentValue().GetRaw(), controller.UnitValue(unit))});
     SetEstimate(unitTurns(controller, unit));
-    return controller.city().queue.GetCurrentProduction(c6::ProductionKind::unit) == unit;
+    return controller.city().queue.GetCurrentProduction(Simulation::ProductionKind::unit) == unit;
 }
 
 // Linux XP2 RVA 0x200ad20
@@ -1751,7 +1751,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     0x200b457: mov    rdi,rbx
     0x200b45a: call   1f76d40 <_Unwind_Resume@plt>
     */
-    using c6::ai_cities::Progress;
+    using Simulation::AICities::Progress;
     if (m_requiredCity != UINT32_MAX && m_requiredCity != controller.city().GetID()) return false;
     if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1})
         xp2::unimplemented(0x200ad20);
@@ -1761,7 +1761,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     const auto& definition = queue.effects.units->definitions[unit];
     const auto& extra = controller.manager.units.at(unit);
     if (GetProgress() == Progress::submitted && !definition.combat &&
-        queue.GetCurrentProduction(c6::ProductionKind::unit) == unit) return false;
+        queue.GetCurrentProduction(Simulation::ProductionKind::unit) == unit) return false;
     if (controller.DefensiveBuildsOnly() && (!definition.combat || extra.bombard > 0 || extra.recon))
         return false;
     if (definition.domain == 0) {
@@ -1771,7 +1771,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
         const auto& rules = land.builder.yields;
         bool access = false;
         // Linux XP2 RVA 0x200d460
-        auto checkWater = [&](const c6::Map::Plot* plot) {
+        auto checkWater = [&](const GameCore::Map::IInstance::Plot* plot) {
             if (rules.plots.at(plot->index).IsWater(rules.defs) && !land.IsLake(*plot)) access = true;
         };
         rules.map.IterateNeighbors(controller.city().GetLocation(), 1, checkWater);
@@ -1787,7 +1787,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
         if (!access) return false;
     }
     if (GetProgress() == Progress::active &&
-        queue.GetCurrentProduction(c6::ProductionKind::unit) != unit) return false;
+        queue.GetCurrentProduction(Simulation::ProductionKind::unit) != unit) return false;
     if (GetTimeLimit() > 0 && unitTurns(controller, unit) > GetTimeLimit()) return false;
     return GetProgress() == Progress::completed || (!extra.must_purchase && queue.CanTrain(unit, 0, false));
 }

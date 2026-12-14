@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Discussion.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,14 +11,14 @@ void Discussion::SetDescription(const char* description) {
 // Linux XP2 RVA 0x21f45d0
 void Discussion::SetDiscussionType(const char* discussionType) {
     m_DiscussionType = discussionType ? discussionType : "";
-    m_DiscussionTypeHash = discussionType ? c6::initialization::MakeHash(discussionType) : 0;
+    m_DiscussionTypeHash = discussionType ? GameCore::Utilities::MakeHash(discussionType) : 0;
 }
 
 // Linux XP2 RVA 0x21f4610
 void Discussion::SetEmergencyType(const char* emergencyType) {
     if (emergencyType) m_EmergencyType = emergencyType;
     else m_EmergencyType.reset();
-    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
+    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
 }
 
 // Linux XP2 RVA 0x21f4690
@@ -29,7 +29,7 @@ void Discussion::SetName(const char* name) {
 // Linux XP2 RVA 0x21f46b0
 void Discussion::SetProposalType(const char* proposalType) {
     m_ProposalType = proposalType ? proposalType : "";
-    m_ProposalTypeHash = proposalType ? c6::initialization::MakeHash(proposalType) : 0;
+    m_ProposalTypeHash = proposalType ? GameCore::Utilities::MakeHash(proposalType) : 0;
 }
 
 // Linux XP2 RVA 0x222e170

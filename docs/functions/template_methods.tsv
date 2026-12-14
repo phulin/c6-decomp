@@ -75,12 +75,12 @@ rva	implementation	test	status	limits
 0x1fe5300	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x1fe5310	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x1fe5420	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x1fe5810	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x1fe5820	Simulation::Weighted::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x1fe5880	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x1fe58c0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x1fe58d0	Simulation::Weighted::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x1fe58e0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1fe5810	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1fe5820	GameCore::Utilities::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1fe5880	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1fe58c0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1fe58d0	GameCore::Utilities::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1fe58e0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x1fe6b90	GameCore::Utilities::Queue::IsEmpty	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x1fe6ef0	GameCore::Utilities::Queue::Front	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x1fe71d0	GameCore::Utilities::Queue::Front	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
@@ -133,8 +133,8 @@ rva	implementation	test	status	limits
 0x1ff9d70	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1ff9e10	Simulation::Initialization::ProtoSignal::SignalLink::SignalLink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1ff9e30	Simulation::Initialization::ProtoSignal::SignalLink::Inc_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x1ffa930	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x1ffa940	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1ffa930	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x1ffa940	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x1ffac80	GameCore::IndexList::operator=	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x1ffadf0	GameCore::IndexList::operator=	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x1ffc5e0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
@@ -238,12 +238,12 @@ rva	implementation	test	status	limits
 0x203b8d0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x203b8e0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x203b970	GameCore::Utilities::Queue::PushBack	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
-0x203b990	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x203b9a0	Simulation::Weighted::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x203b9b0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x203b9f0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x203ba00	Simulation::Weighted::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x203ba50	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x203b990	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x203b9a0	GameCore::Utilities::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x203b9b0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x203b9f0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x203ba00	GameCore::Utilities::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x203ba50	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x203bb80	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x203bb90	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x203bbb0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
@@ -275,8 +275,8 @@ rva	implementation	test	status	limits
 0x20532b0	Simulation::Initialization::ProtoSignal::SignalLink::Dec_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2053340	Simulation::Initialization::ProtoSignal::SignalLink::Unlink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2053380	Simulation::Initialization::ProtoSignal::SignalLink::~SignalLink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2053a20	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2053a30	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2053a20	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2053a30	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x20592d0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x20592e0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2059740	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
@@ -740,17 +740,17 @@ rva	implementation	test	status	limits
 0x2134160	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2134180	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2134390	GameCore::AI::RegionEvaluator::RegionEvaluator	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
-0x213caf0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x213cb00	Simulation::Weighted::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x213cb10	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x213cb60	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x213cb70	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x213cb80	Simulation::Weighted::WeightedVector::ChooseByWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x213cc20	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x213d080	Simulation::Weighted::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2140770	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2140790	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2140980	Simulation::Weighted::WeightedVector::GetTotalWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213caf0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213cb00	GameCore::Utilities::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213cb10	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213cb60	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213cb70	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213cb80	GameCore::Utilities::WeightedVector::ChooseByWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213cc20	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x213d080	GameCore::Utilities::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2140770	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2140790	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2140980	GameCore::Utilities::WeightedVector::GetTotalWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x214df00	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x214df70	GameCore::IndexList::~IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x214ead0	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -792,13 +792,13 @@ rva	implementation	test	status	limits
 0x217a190	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x217a470	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x217a480	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
-0x217a4b0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x217a4b0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x217a4c0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x217a4d0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x217a4f0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x217a530	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x217a540	Simulation::Weighted::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x217a590	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x217a4f0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x217a530	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x217a540	GameCore::Utilities::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x217a590	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x217a9c0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x217a9d0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2181200	Simulation::Initialization::ProtoSignal::SignalLink::Dec_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -822,19 +822,19 @@ rva	implementation	test	status	limits
 0x2181e70	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2181f10	Simulation::Initialization::ProtoSignal::SignalLink::SignalLink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2181f30	Simulation::Initialization::ProtoSignal::SignalLink::Inc_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2182590	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2182710	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2182590	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2182710	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2189580	GameCore::Utilities::Queue::Front	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x2189c30	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2189cc0	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2189e30	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2189e40	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2189e90	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2189ea0	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2189eb0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2189ef0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2189f00	Simulation::Weighted::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2189f50	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2189e90	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2189ea0	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2189eb0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2189ef0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2189f00	GameCore::Utilities::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2189f50	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x218a020	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x218a110	GameCore::IndexList::Initialize	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x218a120	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -846,8 +846,8 @@ rva	implementation	test	status	limits
 0x2190a20	Simulation::Initialization::ProtoSignal::SignalLink::Dec_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2190a50	Simulation::Initialization::ProtoSignal::SignalLink::Unlink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2190a90	Simulation::Initialization::ProtoSignal::SignalLink::~SignalLink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2190ed0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2191050	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2190ed0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2191050	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2191190	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x21911d0	Simulation::Initialization::ProtoSignal::EnsureRing	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2191290	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -4555,10 +4555,10 @@ rva	implementation	test	status	limits
 0x2633660	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2633700	Simulation::Initialization::ProtoSignal::SignalLink::SignalLink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2633720	Simulation::Initialization::ProtoSignal::SignalLink::Inc_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x263cdb0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x263ce10	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x263ce70	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x263cf30	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x263cdb0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x263ce10	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x263ce70	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x263cf30	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x263cf40	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x263cf50	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x263cfb0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
@@ -4582,8 +4582,8 @@ rva	implementation	test	status	limits
 0x263de90	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x263df30	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x263e1c0	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x263ece0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x263ee60	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x263ece0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x263ee60	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x263f030	Simulation::Initialization::ProtoSignal::SignalLink::Inc_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x263f060	Simulation::Initialization::ProtoSignal::SignalLink::Dec_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x263f0f0	Simulation::Initialization::ProtoSignal::SignalLink::Unlink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -5857,8 +5857,8 @@ rva	implementation	test	status	limits
 0x26a41d0	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x26a43a0	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x26a5810	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x26a6170	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x26a6180	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26a6170	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26a6180	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x26a6190	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x26a6ab0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x26a8240	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
@@ -5868,12 +5868,12 @@ rva	implementation	test	status	limits
 0x26a8bc0	GameCore::IndexList::edit	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x26a8bf0	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x26a8c00	GameCore::IndexList::get	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x26a8cb0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x26a8cc0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x26a8d00	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x26a8d90	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x26ab970	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x26abaf0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26a8cb0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26a8cc0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26a8d00	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26a8d90	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26ab970	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x26abaf0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x26ac1c0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x26ac1d0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x26aeb60	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
@@ -5932,19 +5932,19 @@ rva	implementation	test	status	limits
 0x26eee90	GameCore::Definition::DefinitionCollectionWithTypeIndex::Find	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x26efd40	GameCore::Definition::DefinitionCollectionWithTypeIndex::GetCount	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2702bc0	GameCore::Definition::DefinitionCollection::At	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2704960	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2704980	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x27049c0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x27049d0	Simulation::Weighted::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2704a20	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2704cc0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2704e40	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2704960	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2704980	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x27049c0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x27049d0	GameCore::Utilities::WeightedVector::ChooseAtRandom	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2704a20	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2704cc0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2704e40	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2705cb0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2705cc0	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2708f60	Simulation::Weighted::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2708f70	Simulation::Weighted::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2708f80	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2709000	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2708f60	GameCore::Utilities::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2708f70	GameCore::Utilities::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2708f80	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2709000	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x270baf0	GameCore::Utilities::Queue::GetSize	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x270bb00	GameCore::Utilities::Queue::GetAt	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x270bbd0	GameCore::Utilities::Queue::Queue	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
@@ -5964,42 +5964,42 @@ rva	implementation	test	status	limits
 0x281a400	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x281db20	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x281fc40	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x28292e0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x28293c0	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x28292e0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x28293c0	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2829890	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x28298a0	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2829960	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2829970	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2829ae0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2829b70	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2829c00	Simulation::Weighted::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2829c10	Simulation::Weighted::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2829c20	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2829c00	GameCore::Utilities::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2829c10	GameCore::Utilities::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2829c20	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2829e60	GameCore::Definition::DefinitionCollectionWithTypeIndex::GetCount	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2829e70	GameCore::Definition::DefinitionCollectionWithTypeIndex::Find	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x282a230	Simulation::Weighted::WeightedVector::Write	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x282a350	Simulation::Weighted::WeightedVector::WeightedElement::Write	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x282b5c0	Simulation::Weighted::WeightedVector::operator=	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x282b670	Simulation::Weighted::WeightedVector::Read	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x282b7b0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x282b7c0	Simulation::Weighted::WeightedVector::WeightedElement::Read	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x282a230	GameCore::Utilities::WeightedVector::Write	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x282a350	GameCore::Utilities::WeightedVector::WeightedElement::Write	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x282b5c0	GameCore::Utilities::WeightedVector::operator=	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x282b670	GameCore::Utilities::WeightedVector::Read	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x282b7b0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x282b7c0	GameCore::Utilities::WeightedVector::WeightedElement::Read	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2832750	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x28327d0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2832990	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2832ad0	GameCore::AI::RegionEvaluator::Initialize	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
 0x2832c00	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2832da0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2832da0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2832db0	GameCore::AI::RegionEvaluator::HasLocation	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
 0x2832dc0	GameCore::AI::RegionEvaluator::back	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
-0x2832dd0	Simulation::Weighted::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2832dd0	GameCore::Utilities::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2832df0	GameCore::AI::RegionEvaluator::back	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
 0x2832e00	GameCore::AI::RegionEvaluator::end	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
 0x2832e10	GameCore::AI::RegionEvaluator::begin	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
-0x2832e20	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2832e70	Simulation::Weighted::WeightedVector::ChooseByWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2832f10	Simulation::Weighted::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2832f20	Simulation::Weighted::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2832f40	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2832e20	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2832e70	GameCore::Utilities::WeightedVector::ChooseByWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2832f10	GameCore::Utilities::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2832f20	GameCore::Utilities::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2832f40	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2832fd0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2832fe0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x283b580	Simulation::Initialization::ProtoSignal::EnsureRing	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6014,9 +6014,9 @@ rva	implementation	test	status	limits
 0x283c760	GameCore::AI::RegionEvaluator::~RegionEvaluator	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
 0x283ce30	GameCore::AI::RegionEvaluator::Scratchpad	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
 0x283dc10	GameCore::AI::RegionEvaluator::RegionEvaluator	tests/Templates.cpp regions	implemented	Caller supplies region lookup, plots, formatting and stream operations.
-0x283e4e0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x283e510	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x283e690	Simulation::Weighted::WeightedVector::GetTotalWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x283e4e0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x283e510	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x283e690	GameCore::Utilities::WeightedVector::GetTotalWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2849980	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2849990	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x28499d0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6174,17 +6174,17 @@ rva	implementation	test	status	limits
 0x294d1a0	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d200	GameCore::IndexList::edit	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d210	GameCore::IndexList::edit	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x294d220	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x294d230	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x294d2d0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x294d220	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x294d230	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x294d2d0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x294d2e0	GameCore::IndexList::get	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d300	GameCore::IndexList::get	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d3a0	GameCore::IndexList::DoReset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d3e0	GameCore::IndexList::operator=	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d460	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d470	GameCore::IndexList::DoReset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x294d620	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x294d7a0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x294d620	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x294d7a0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29507d0	GameCore::IndexList::~IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x29509d0	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x29509f0	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
@@ -6236,10 +6236,10 @@ rva	implementation	test	status	limits
 0x29745d0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x29747e0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x29747f0	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2974840	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2974850	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2974890	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2974930	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2974840	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2974850	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2974890	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2974930	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2974970	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2974980	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x29749b0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
@@ -6252,31 +6252,31 @@ rva	implementation	test	status	limits
 0x2974c70	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2974e20	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2974e30	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2976610	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2976790	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297a9b0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297aa50	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297aa90	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2976610	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2976790	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297a9b0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297aa50	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297aa90	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x297aaf0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x297ab90	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297ac90	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297ab90	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297ac90	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x297aca0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x297acb0	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x297ad10	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297ad60	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297ae60	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297ae90	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297aea0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297aec0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297b010	Simulation::Weighted::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297b020	Simulation::Weighted::WeightedVector::SetWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297b030	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297f350	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297f500	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297f860	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x297f9f0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2980280	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2980400	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297ad10	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297ad60	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297ae60	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297ae90	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297aea0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297aec0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297b010	GameCore::Utilities::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297b020	GameCore::Utilities::WeightedVector::SetWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297b030	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297f350	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297f500	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297f860	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x297f9f0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2980280	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2980400	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29874b0	Simulation::Diplomacy::DiplomaticRelationship::DiplomaticRelationship	tests/Templates.cpp numeric	implemented	Manager initializes value after construction.
 0x2987c40	Simulation::Diplomacy::DiplomaticRelationship::DiplomaticRelationship	tests/Templates.cpp numeric	implemented	Manager initializes value after construction.
 0x2987cb0	Simulation::Diplomacy::DiplomaticRelationship::DiplomaticRelationship	tests/Templates.cpp numeric	implemented	Manager initializes value after construction.
@@ -6319,24 +6319,24 @@ rva	implementation	test	status	limits
 0x29d3ce0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x29d4130	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x29d4140	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
-0x29d4190	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29d41c0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29d4200	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29d4210	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29d4270	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29d4190	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29d41c0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29d4200	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29d4210	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29d4270	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29d4350	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x29d9330	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29d94b0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29d9330	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29d94b0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29db7e0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x29db900	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29db960	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29db9b0	Simulation::Weighted::WeightedVector::StableSortItems	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29dba40	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29dba50	Simulation::Weighted::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29dba60	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29de200	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29de380	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29debc0	Simulation::Weighted::WeightedVector::WeightedElement::operator<	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29db900	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29db960	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29db9b0	GameCore::Utilities::WeightedVector::StableSortItems	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29dba40	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29dba50	GameCore::Utilities::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29dba60	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29de200	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29de380	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29debc0	GameCore::Utilities::WeightedVector::WeightedElement::operator<	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29eb6d0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x29ee240	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x29eed90	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6361,7 +6361,7 @@ rva	implementation	test	status	limits
 0x29fba60	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x29fba70	GameCore::IndexList::Initialize	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x29fba80	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x29fbac0	Simulation::Weighted::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fbac0	GameCore::Utilities::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29fbae0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x29fbaf0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x29fbb10	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
@@ -6371,32 +6371,32 @@ rva	implementation	test	status	limits
 0x29fbc00	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x29fbc50	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x29fbc60	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
-0x29fbc90	Simulation::Weighted::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fbca0	Simulation::Weighted::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fbc90	GameCore::Utilities::WeightedVector::begin	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fbca0	GameCore::Utilities::WeightedVector::end	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29fbd10	GameCore::IndexList::~IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x29fc9c0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fc9d0	Simulation::Weighted::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fc9e0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fcab0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fe960	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fe9d0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fee20	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fee30	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29fef70	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29ff040	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29ff0a0	Simulation::Weighted::WeightedVector::WeightedElement::~WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29ff1e0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x29ff3d0	Simulation::Weighted::WeightedVector::WeightedElement::operator=	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fc9c0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fc9d0	GameCore::Utilities::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fc9e0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fcab0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fe960	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fe9d0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fee20	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fee30	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29fef70	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29ff040	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29ff0a0	GameCore::Utilities::WeightedVector::WeightedElement::~WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29ff1e0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x29ff3d0	GameCore::Utilities::WeightedVector::WeightedElement::operator=	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x29ff520	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x2a02480	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a02490	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a02560	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a045f0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a047a0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a02480	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a02490	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a02560	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a045f0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a047a0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2a09110	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2a0d570	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2a0d600	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2a134d0	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a134d0	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2a138b0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2a138c0	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2a138f0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
@@ -6422,14 +6422,14 @@ rva	implementation	test	status	limits
 0x2a1e010	GameCore::IndexList::operator=	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2a2e530	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2a2e540	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2a2e650	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a2e660	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a2e680	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a2e7d0	Simulation::Weighted::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a2e7e0	Simulation::Weighted::WeightedVector::SetWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a2e7f0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a31350	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2a314d0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a2e650	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a2e660	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a2e680	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a2e7d0	GameCore::Utilities::WeightedVector::GetElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a2e7e0	GameCore::Utilities::WeightedVector::SetWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a2e7f0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a31350	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2a314d0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2a349c0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2a349d0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2a34d10	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6527,14 +6527,14 @@ rva	implementation	test	status	limits
 0x2b03710	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2b037b0	Simulation::Initialization::ProtoSignal::SignalLink::SignalLink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2b043e0	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2b079e0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b07a80	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b07ac0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b07b60	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b079e0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b07a80	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b07ac0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b07b60	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2b07ca0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2b07d40	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2b08d00	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b08eb0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b08d00	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b08eb0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2b0d590	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2b0d5a0	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2b0d880	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6655,12 +6655,12 @@ rva	implementation	test	status	limits
 0x2b4e0d0	GameCore::IndexList::DoReset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2b50be0	GameCore::IndexList::operator=	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2b51030	GameCore::IndexList::operator=	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x2b557b0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b557e0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b55820	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b558c0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b55cc0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2b55e70	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b557b0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b557e0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b55820	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b558c0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b55cc0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2b55e70	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2b596c0	GameCore::Utilities::Queue::Queue	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x2b59710	GameCore::Utilities::Queue::Queue	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x2b62630	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6705,12 +6705,12 @@ rva	implementation	test	status	limits
 0x2b8f880	GameCore::Utilities::Queue::operator=	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x2b925d0	GameCore::Utilities::Queue::Find	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x2b98270	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x2baabb0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2baabc0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2baac20	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2baad70	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2bb94e0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2bb96a0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2baabb0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2baabc0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2baac20	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2baad70	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2bb94e0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2bb96a0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2bc55a0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2bc5640	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2bc56d0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6781,16 +6781,16 @@ rva	implementation	test	status	limits
 0x2c4efe0	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2c4f0f0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c4f180	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x2c4f370	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c4f390	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c4f3d0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c4f680	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c4f370	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c4f390	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c4f3d0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c4f680	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2c4f810	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c4f980	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2c4f990	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2c4f9e0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c4f9f0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c4faa0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c4f9e0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c4f9f0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c4faa0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2c4fe20	GameCore::IndexList::IsValidIndex	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2c4fe40	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2c50170	GameCore::IndexList::get	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
@@ -6804,10 +6804,10 @@ rva	implementation	test	status	limits
 0x2c54270	GameCore::IndexList::operator=	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2c54310	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c543c0	GameCore::IndexList::DoReset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x2c547a0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c54920	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c55100	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c55280	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c547a0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c54920	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c55100	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c55280	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2c6a400	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c6a4a0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c6daf0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
@@ -6819,17 +6819,17 @@ rva	implementation	test	status	limits
 0x2c85310	GameCore::Definition::DefinitionCollectionWithTypeIndex::At	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2c85340	GameCore::Definition::DefinitionCollectionWithTypeIndex::At	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2c85360	GameCore::Definition::DefinitionCollectionWithTypeIndex::Find	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2c97120	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c97130	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c971b0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c971c0	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c971d0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c974d0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c975f0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c98820	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c99490	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c99df0	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2c9a700	Simulation::Weighted::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c97120	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c97130	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c971b0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c971c0	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c971d0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c974d0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c975f0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c98820	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c99490	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c99df0	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2c9a700	GameCore::Utilities::WeightedVector::clear	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2c9f0f0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c9f130	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c9f170	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6860,13 +6860,13 @@ rva	implementation	test	status	limits
 0x2d7e4d0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2d7ef00	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2d7ef10	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2d85290	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2d852a0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2d852e0	Simulation::Weighted::WeightedVector::ChooseByWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2d85370	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2d85530	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2d856b0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2d85770	Simulation::Weighted::WeightedVector::GetTotalWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2d85290	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2d852a0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2d852e0	GameCore::Utilities::WeightedVector::ChooseByWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2d85370	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2d85530	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2d856b0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2d85770	GameCore::Utilities::WeightedVector::GetTotalWeight	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2d93700	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2d93710	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2d987d0	GameCore::Definition::DefinitionCollectionWithTypeIndex::Find	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
@@ -6886,76 +6886,76 @@ rva	implementation	test	status	limits
 0x2dceb90	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2dcebb0	GameCore::Definition::DefinitionCollectionWithTypeIndex::Find	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2dd8c80	GameCore::IndexList::Initialize	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
-0x2dd9620	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dd9620	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2dd9630	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2dd9640	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2dd9670	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2dd96b0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dd9670	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dd96b0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2dd96c0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2dd96d0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2dd9740	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2de3940	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2de3ac0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dd9740	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2de3940	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2de3ac0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2dea0d0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2dea210	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dea210	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2dea220	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2dea230	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2dea280	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2dea2c0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dea280	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dea2c0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2dea2d0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2dea2e0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2dea350	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2ded0a0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2ded220	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2dea350	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2ded0a0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2ded220	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2100	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2df2220	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2df2a40	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2a40	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2a50	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2df2a60	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2df2a90	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2ad0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2a90	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2ad0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2ae0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2df2af0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2df2b60	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2b70	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2b60	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2b70	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2b80	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2df2b90	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2df2bc0	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2c00	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2bc0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2c00	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2c10	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2df2c20	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2df2c90	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2ca0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2c90	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2ca0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2cb0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2df2cc0	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2df2d00	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2d40	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2d00	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2d40	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2d50	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2df2d60	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2df2dd0	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2de0	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2dd0	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2de0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2df0	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2df2e00	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2df2e40	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2e80	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2e40	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2e80	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2e90	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2df2ea0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2df2f10	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2f20	Simulation::Weighted::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2f10	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2f20	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2f30	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2df2f40	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.
-0x2df2f80	Simulation::Weighted::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df2fc0	Simulation::Weighted::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2f80	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df2fc0	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2df2fd0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2df2fe0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
-0x2df3050	Simulation::Weighted::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df8df0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df8f70	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df91d0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df9350	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df95b0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df9730	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df9990	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df9b10	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df9d70	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
-0x2df9ef0	Simulation::Weighted::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df3050	GameCore::Utilities::WeightedVector::~WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df8df0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df8f70	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df91d0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df9350	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df95b0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df9730	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df9990	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df9b10	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df9d70	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
+0x2df9ef0	GameCore::Utilities::WeightedVector::WeightedElement::WeightedElement	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.

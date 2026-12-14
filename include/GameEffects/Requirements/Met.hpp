@@ -10,7 +10,7 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    bool OnInitialize(const c6::requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 public:
     ~Met() override;
     Met();

@@ -2,23 +2,23 @@
 
 #include "GameCore/Game/Initialization.hpp"
 
-namespace c6::builder { struct Player; }
-namespace c6::influence { struct Player; }
+namespace GameCore::Player { struct Improvements; }
+namespace Simulation::Influence { struct Player; }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 struct PlayerQuestsStream {
-    quests::PlayerQuests& state;
+    GameCore::Player::Quests& state;
     const Initializer& game;
-    const influence::Player& owner;
+    const Influence::Player& owner;
 
-    [[nodiscard]] const Player* GetPlayer(Id) const;
+    [[nodiscard]] const GameCore::Player::Instance* GetPlayer(Id) const;
     std::ostream& WriteQuests(std::ostream&) const;
     std::istream& ReadQuests(std::istream&) const;
 };
 
 struct PlayerImprovementsStream {
-    builder::Player& state;
+    GameCore::Player::Improvements& state;
 
     static std::ostream& WritePlots(std::ostream&, const std::vector<Id>&);
     static void ReadPlots(std::istream&, std::vector<Id>&);
@@ -26,4 +26,4 @@ struct PlayerImprovementsStream {
     std::istream& ReadImprovements(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

@@ -39,8 +39,8 @@ using PriorityList = std::vector<BehaviorTreePriority<T>>;
 using DefinitionHashes = std::span<const unsigned>;
 
 namespace board_stream {
-using c6::message_stream::Read;
-using c6::message_stream::Write;
+using Simulation::MessageStream::Read;
+using Simulation::MessageStream::Write;
 
 inline int index(DefinitionHashes hashes, unsigned hash) {
     if (hash < hashes.size()) return static_cast<int>(hash);

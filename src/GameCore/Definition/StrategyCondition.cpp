@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StrategyCondition.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ const char* StrategyCondition::GetStringValue() const {
 void StrategyCondition::SetConditionFunction(const char* conditionFunction) {
     if (conditionFunction) m_ConditionFunction = conditionFunction;
     else m_ConditionFunction.reset();
-    m_ConditionFunctionHash = conditionFunction ? c6::initialization::MakeHash(conditionFunction) : 0;
+    m_ConditionFunctionHash = conditionFunction ? GameCore::Utilities::MakeHash(conditionFunction) : 0;
 }
 
 // Linux XP2 RVA 0x2218df0

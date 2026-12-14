@@ -1,4 +1,4 @@
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "Serialization/PlayerStream.hpp"
 #include "GameCore/Player/NameManager.hpp"
 #include "Serialization/DistrictStream.hpp"
@@ -33,10 +33,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Write;
-using message_stream::Read;
+using MessageStream::Write;
+using MessageStream::Read;
 using Definitions = PlayerStream::Definitions;
 
 template<class T>
@@ -69,7 +69,7 @@ void write_ints(std::ostream& out, std::span<const Id> values) {
 } // namespace
 
 // Linux XP2 RVA 0x2a53b90
-std::ostream& PlayerStream::WriteNode(std::ostream& out, const skip_turn::PathNode& node) {
+std::ostream& PlayerStream::WriteNode(std::ostream& out, const GameCore::Pathfinder::ResultNode& node) {
     Write(out, Id{1});
     Write(out, node.data1_q8);
     Write(out, node.data2);
@@ -79,7 +79,7 @@ std::ostream& PlayerStream::WriteNode(std::ostream& out, const skip_turn::PathNo
 }
 
 // Linux XP2 RVA 0x2a53bf0
-std::istream& PlayerStream::ReadNode(std::istream& in, skip_turn::PathNode& node) {
+std::istream& PlayerStream::ReadNode(std::istream& in, GameCore::Pathfinder::ResultNode& node) {
     read<Id>(in);
     Read(in, node.data1_q8);
     Read(in, node.data2);
@@ -89,16 +89,16 @@ std::istream& PlayerStream::ReadNode(std::istream& in, skip_turn::PathNode& node
 }
 
 // Linux XP2 RVA 0x2a53c50
-std::ostream& PlayerStream::WritePath(std::ostream& out, const std::vector<skip_turn::PathNode>& path) {
+std::ostream& PlayerStream::WritePath(std::ostream& out, const std::vector<GameCore::Pathfinder::ResultNode>& path) {
     write_count(out, path.size());
     for (const auto& node : path) WriteNode(out, node);
     return out;
 }
 
 // Linux XP2 RVA 0x2a53cb0
-std::istream& PlayerStream::ReadPath(std::istream& in, std::vector<skip_turn::PathNode>& path) {
+std::istream& PlayerStream::ReadPath(std::istream& in, std::vector<GameCore::Pathfinder::ResultNode>& path) {
     read_vector(in, path, [](std::istream& input) {
-        skip_turn::PathNode node;
+        GameCore::Pathfinder::ResultNode node;
         ReadNode(input, node);
         return node;
     });
@@ -106,7 +106,7 @@ std::istream& PlayerStream::ReadPath(std::istream& in, std::vector<skip_turn::Pa
 }
 
 // Linux XP2 RVA 0x293b440
-std::ostream& PlayerStream::WriteFormation(std::ostream& out, const movement::Formation& group) {
+std::ostream& PlayerStream::WriteFormation(std::ostream& out, const GameCore::Formation::Instance& group) {
     Write(out, Id{1});
     Write(out, group.id);
     Write(out, group.location);
@@ -130,7 +130,7 @@ std::ostream& PlayerStream::WriteFormation(std::ostream& out, const movement::Fo
 
 // The logical owner ID replaces the native cached player pointer.
 // Linux XP2 RVA 0x293b560
-std::istream& PlayerStream::ReadFormation(std::istream& in, movement::Formation& group) {
+std::istream& PlayerStream::ReadFormation(std::istream& in, GameCore::Formation::Instance& group) {
     read<Id>(in);
     Read(in, group.id);
     Read(in, group.location);
@@ -219,8 +219,8 @@ std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& en
         check_slot(used, slot);
         read_entry(slot);
     }
-    slots.serial = recycled_stream::generation(in);
-    const auto free = recycled_stream::links(in, used, count, entries.size());
+    slots.serial = RecycledStream::generation(in);
+    const auto free = RecycledStream::links(in, used, count, entries.size());
     slots.released.assign(free.rbegin(), free.rend());
     return in;
 }
@@ -228,13 +228,13 @@ std::istream& read_slots(std::istream& in, ComponentSlots& slots, const auto& en
 } // namespace
 
 // Linux XP2 RVA 0x2b04f20
-std::ostream& PlayerStream::WriteContainer(std::ostream& out, const Player::Formations& groups) {
+std::ostream& PlayerStream::WriteContainer(std::ostream& out, const GameCore::Player::Instance::Formations& groups) {
     return write_slots(out, groups.slots, groups, groups.Capacity(),
                        [&](const auto& group) { WriteFormation(out, group); });
 }
 
 // Linux XP2 RVA 0x2b050a0
-std::istream& PlayerStream::ReadContainer(std::istream& in, Player::Formations& groups) {
+std::istream& PlayerStream::ReadContainer(std::istream& in, GameCore::Player::Instance::Formations& groups) {
     return read_slots(in, groups.slots, groups, groups.Capacity(), [&](Hash capacity) {
         groups.Destroy();
         groups.Reserve(capacity);
@@ -270,7 +270,7 @@ void PlayerUnitStream::DestroyContainer() const {
 void PlayerUnitStream::Reserve(Hash count) const {
     auto& owner = manager.owner;
     if (count > max_slots) throw std::length_error("unit capacity exceeds 16 bits");
-    if (count > owner.UnitCapacity()) owner.unit_slots.Extend(owner.units.size(), RecycledIDContainer<StartingUnit>::Capacity(count, "slot capacity exceeds 16 bits"));
+    if (count > owner.UnitCapacity()) owner.unit_slots.Extend(owner.units.size(), RecycledIDContainer<GameCore::Unit::Instance>::Capacity(count, "slot capacity exceeds 16 bits"));
 }
 
 // Linux XP2 RVA 0x2ba9220
@@ -289,13 +289,13 @@ std::istream& PlayerUnitStream::ReadContainer(std::istream& in) const {
 }
 
 // Linux XP2 RVA 0x2b04d70
-std::ostream& PlayerStream::WriteFormations(std::ostream& out, const Player::Formations& groups) {
+std::ostream& PlayerStream::WriteFormations(std::ostream& out, const GameCore::Player::Instance::Formations& groups) {
     Write(out, Id{1});
     return WriteContainer(out, groups);
 }
 
 // Linux XP2 RVA 0x2b04da0
-std::istream& PlayerStream::ReadFormations(std::istream& in, Player::Formations& groups) {
+std::istream& PlayerStream::ReadFormations(std::istream& in, GameCore::Player::Instance::Formations& groups) {
     read<Id>(in);
     return ReadContainer(in, groups);
 }
@@ -358,7 +358,7 @@ std::istream& PlayerStream::ReadGoodies(std::istream& in, std::vector<Id>& count
 }
 
 // Linux XP2 RVA 0x2a562e0
-std::ostream& PlayerStream::WriteBonuses(std::ostream& out, const player_effects::Bonuses& bonuses) {
+std::ostream& PlayerStream::WriteBonuses(std::ostream& out, const PlayerEffects::Bonuses& bonuses) {
     Write(out, Id{4});
     write_count(out, bonuses.flat.size());
     for (const auto& entry : bonuses.flat) {
@@ -369,7 +369,7 @@ std::ostream& PlayerStream::WriteBonuses(std::ostream& out, const player_effects
 }
 
 // Linux XP2 RVA 0x2a56330
-std::istream& PlayerStream::ReadBonuses(std::istream& in, player_effects::Bonuses& bonuses) {
+std::istream& PlayerStream::ReadBonuses(std::istream& in, PlayerEffects::Bonuses& bonuses) {
     if (read<Id>(in) != 4) throw std::invalid_argument("unsupported player bonuses version");
     for (auto& entry : bonuses.flat) entry.amount = 0;
     const auto count = read<Hash>(in);
@@ -382,7 +382,7 @@ std::istream& PlayerStream::ReadBonuses(std::istream& in, player_effects::Bonuse
 }
 
 namespace {
-Id era_index(const Configuration& config, Hash key) {
+Id era_index(const GameCore::Configuration::Game::Instance& config, Hash key) {
     if (key < config.eras.size()) return Id(key);
     const auto it = std::ranges::find(config.eras, key, &Era::type);
     return it == config.eras.end() ? -1 : Id(it - config.eras.begin());
@@ -390,7 +390,7 @@ Id era_index(const Configuration& config, Hash key) {
 } // namespace
 
 // Linux XP2 RVA 0x2aee400
-std::ostream& PlayerStream::WriteEras(std::ostream& out, const Player& player) const {
+std::ostream& PlayerStream::WriteEras(std::ostream& out, const GameCore::Player::Instance& player) const {
     Write(out, Id{2});
     for (Id value : {player.era, player.game_era}) {
         const Id index = era_index(config, Hash(value));
@@ -400,7 +400,7 @@ std::ostream& PlayerStream::WriteEras(std::ostream& out, const Player& player) c
 }
 
 // Linux XP2 RVA 0x2aee450
-std::istream& PlayerStream::ReadEras(std::istream& in, Player& player) const {
+std::istream& PlayerStream::ReadEras(std::istream& in, GameCore::Player::Instance& player) const {
     if (read<Id>(in) != 2) throw std::invalid_argument("unsupported player eras version");
     player.era = era_index(config, read<Hash>(in));
     player.game_era = era_index(config, read<Hash>(in));
@@ -409,7 +409,7 @@ std::istream& PlayerStream::ReadEras(std::istream& in, Player& player) const {
 
 // XP2 writes the feature as a signed integer but reads it via FeatureTypes.
 // Linux XP2 RVA 0x2b4ecc0
-std::ostream& PlayerStream::WriteChop(std::ostream& out, const Player::Chop& entry) {
+std::ostream& PlayerStream::WriteChop(std::ostream& out, const GameCore::Player::Instance::Chop& entry) {
     Write(out, entry.feature);
     Write(out, entry.ban);
     Write(out, entry.yield);
@@ -417,7 +417,7 @@ std::ostream& PlayerStream::WriteChop(std::ostream& out, const Player::Chop& ent
 }
 
 // Linux XP2 RVA 0x2b4ed10
-std::istream& PlayerStream::ReadChop(std::istream& in, Player::Chop& entry) const {
+std::istream& PlayerStream::ReadChop(std::istream& in, GameCore::Player::Instance::Chop& entry) const {
     entry.feature = index_of(features, read<Hash>(in));
     Read(in, entry.ban);
     Read(in, entry.yield);
@@ -425,7 +425,7 @@ std::istream& PlayerStream::ReadChop(std::istream& in, Player::Chop& entry) cons
 }
 
 // Linux XP2 RVA 0x2b4ed60
-std::ostream& PlayerStream::WritePillage(std::ostream& out, const Player::Pillage& entry) const {
+std::ostream& PlayerStream::WritePillage(std::ostream& out, const GameCore::Player::Instance::Pillage& entry) const {
     Write(out, entry.plunder);
     Write(out, hash_of(improvements, entry.improvement));
     districts.Write(out, entry.district);
@@ -433,7 +433,7 @@ std::ostream& PlayerStream::WritePillage(std::ostream& out, const Player::Pillag
 }
 
 // Linux XP2 RVA 0x2b4edb0
-std::istream& PlayerStream::ReadPillage(std::istream& in, Player::Pillage& entry) const {
+std::istream& PlayerStream::ReadPillage(std::istream& in, GameCore::Player::Instance::Pillage& entry) const {
     Read(in, entry.plunder);
     entry.improvement = index_of(improvements, read<Hash>(in));
     entry.district = districts.Read(in);
@@ -456,7 +456,7 @@ constexpr PlayerPart participant_parts[]{
 };
 
 // Local binding. XP2 stores policy data in the player culture component.
-policies::PlayerPolicies* research_bindings(const Player& player, const PlayerRecords& records) {
+Policies::PlayerPolicies* research_bindings(const GameCore::Player::Instance& player, const PlayerRecords& records) {
     if (!records.tech_rules && !records.culture_catalog) return nullptr;
     auto* active = player.active_upkeep();
     auto* grants = player.roster ? &player.roster->player.world.cities.grants
@@ -483,7 +483,7 @@ policies::PlayerPolicies* research_bindings(const Player& player, const PlayerRe
     throw std::invalid_argument("missing player policy state");
 }
 
-void check_bindings(const Player& player, const PlayerRecords& records) {
+void check_bindings(const GameCore::Player::Instance& player, const PlayerRecords& records) {
     if (records.congress_stream) {
         const auto& c = *records.congress_stream;
         if (c.council.id != player.id || (c.envoys.congress && c.envoys.congress != &c.council) ||
@@ -600,7 +600,7 @@ void check_bindings(const Player& player, const PlayerRecords& records) {
 } // namespace
 
 // Linux XP2 RVA 0x2b4ee00
-std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
+std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Player::Instance& player,
                                        const PlayerRecords& records, const Writer& write) const {
     check_bindings(player, records);
     auto* policies = research_bindings(player, records);
@@ -624,9 +624,9 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
             records.district_stream->WriteDistricts(out);
         else if (part == PlayerPart::names && records.name_manager) out << *records.name_manager;
         else if (part == PlayerPart::culture && policies)
-            research::stream::WritePlayerCulture(out, *records.culture_catalog, *player.GetCulture(), *policies);
+            Research::Stream::WritePlayerCulture(out, *records.culture_catalog, *player.GetCulture(), *policies);
         else if (part == PlayerPart::techs && records.tech_rules)
-            research::stream::WritePlayerTechs(out, *records.tech_rules, *player.GetTechs());
+            Research::Stream::WritePlayerTechs(out, *records.tech_rules, *player.GetTechs());
         else if (part == PlayerPart::resources && records.resources_stream)
             records.resources_stream->WriteResources(out);
         else if (part == PlayerPart::treasury && records.treasury_stream)
@@ -695,7 +695,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const Player& player,
 }
 
 // Linux XP2 RVA 0x2b4f490
-std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerRecords records,
+std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Instance& player, PlayerRecords records,
                                       const Reader& consume) const {
     check_bindings(player, records);
     auto* policies = research_bindings(player, records);
@@ -715,9 +715,9 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
             records.district_stream->ReadDistricts(in);
         else if (part == PlayerPart::names && records.name_manager) in >> *records.name_manager;
         else if (part == PlayerPart::culture && policies)
-            research::stream::ReadPlayerCulture(in, *records.culture_catalog, *player.EditCulture(), *policies);
+            Research::Stream::ReadPlayerCulture(in, *records.culture_catalog, *player.EditCulture(), *policies);
         else if (part == PlayerPart::techs && records.tech_rules)
-            research::stream::ReadPlayerTechs(in, *records.tech_rules, *player.EditTechs());
+            Research::Stream::ReadPlayerTechs(in, *records.tech_rules, *player.EditTechs());
         else if (part == PlayerPart::resources && records.resources_stream)
             records.resources_stream->ReadResources(in);
         else if (part == PlayerPart::treasury && records.treasury_stream)
@@ -777,12 +777,12 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
         player.allowed_projects.assign(projects.rows.size(), 0);
         read_array(in, projects.rows, player.allowed_projects);
         read_vector(in, player.chop_behaviors, [&](std::istream& input) {
-            Player::Chop entry;
+            GameCore::Player::Instance::Chop entry;
             ReadChop(input, entry);
             return entry;
         });
         read_vector(in, player.additional_pillage, [&](std::istream& input) {
-            Player::Pillage entry;
+            GameCore::Player::Instance::Pillage entry;
             ReadPillage(input, entry);
             return entry;
         });
@@ -808,4 +808,4 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, Player& player, PlayerR
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

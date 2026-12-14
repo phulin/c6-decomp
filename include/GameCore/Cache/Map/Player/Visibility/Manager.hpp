@@ -47,7 +47,7 @@ public:
     unsigned int GetLayerIndexID(unsigned int uiIndex) const;
     static GameCore::Cache::Map::Player::Visibility::Manager & GetInstance();
     bool IsValid(int iX, int iY) const;
-    bool IsValid(c6::PlotCoord kLocation) const;
+    bool IsValid(Simulation::PlotCoord kLocation) const;
     bool IsValid(unsigned int uiPlotIndex) const;
     // XP2 declaration 0x2c91f30
     bool IsVisibleToAnyHuman(int iX, int iY) const;

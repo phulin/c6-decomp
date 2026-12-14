@@ -5,13 +5,13 @@
 #include "Serialization/MessageStream.hpp"
 
 namespace GameCore::Unit::Operations {
-namespace ops = c6::skip_turn;
-namespace wire = c6::message_stream;
-using c6::builder::Id;
-using c6::builder::Hash;
+namespace ops = Simulation::SkipTurn;
+namespace wire = Simulation::MessageStream;
+using Simulation::Builder::Id;
+using Simulation::Builder::Hash;
 
 // Linux XP2 RVA 0x2d970e0
-bool BuildImprovement::Register(c6::unit_operations::Registry& registry, World& world) {
+bool BuildImprovement::Register(Simulation::UnitOperations::Registry& registry, World& world) {
     return registry.Register(Create(world));
 }
 
@@ -26,7 +26,7 @@ Id BuildImprovement::GetOperationType(const ops::Context& context) {
 }
 
 // Linux XP2 RVA 0x2d972c0
-BuildImprovement::BuildImprovement(World& world) : BaseHandler(Hash(GetOperationHash())), world(world) {}
+BuildImprovement::BuildImprovement(World& world) : GameCore::Unit::Operations::BaseHandler(Hash(GetOperationHash())), world(world) {}
 
 // Linux XP2 RVA 0x2d98520
 Id BuildImprovement::GetRequestImprovementType(const ops::Request& request) {
@@ -59,7 +59,7 @@ const BuildImprovement::ClassParameters* BuildImprovement::GetParameters(const o
 void BuildImprovement::ClassParameters::WriteStream(std::ostream& out) const {
     wire::Write(out, Id{1});
     wire::Write(out, modifiers);
-    c6::WriteImprovement(out, definitions, improvement);
+    Simulation::WriteImprovement(out, definitions, improvement);
 }
 
 // Linux XP2 RVA 0x2d971c0
@@ -67,19 +67,19 @@ void BuildImprovement::ClassParameters::ReadStream(std::istream& in) {
     Id version;
     wire::Read(in, version);
     wire::Read(in, modifiers);
-    improvement = c6::ReadImprovement(in, definitions);
+    improvement = Simulation::ReadImprovement(in, definitions);
 }
 
 // Linux XP2 RVA 0x2d97200
-bool BuildImprovement::ClassParameters::Read(const c6::unit_operations::Arguments& args) {
-    const auto it = args.find(c6::unit_operations::key::improvement);
+bool BuildImprovement::ClassParameters::Read(const Simulation::UnitOperations::Arguments& args) {
+    const auto it = args.find(Simulation::UnitOperations::Key::improvement);
     improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
     return true;
 }
 
 // Linux XP2 RVA 0x2d97240
 bool BuildImprovement::ClassParameters::Write(::Data::TypedVariantMap& values) const {
-    values.SetVariant(c6::unit_operations::key::improvement, Hash(improvement));
+    values.SetVariant(Simulation::UnitOperations::Key::improvement, Hash(improvement));
     return true;
 }
 

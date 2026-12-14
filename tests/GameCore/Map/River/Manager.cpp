@@ -9,28 +9,26 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using map_turn::RiverManager;
-using plot_yield::River;
-using D = map_turn::RiverDirection;
+using namespace Simulation;
+using D = MapTurn::RiverDirection;
 using Ids = std::vector<int>;
 using Edges = std::vector<PlotCoord>;
-namespace re = random_events;
+namespace re = Simulation::RandomEvents;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 struct Fixture {
-    Map map{8, 6, true, false};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules rules{map, defs};
-    RiverManager manager{rules};
+    GameCore::Map::IInstance map{8, 6, true, false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    GameCore::Map::River::Manager manager{rules};
     ResourceClimate resources{};
-    climate::Manager climate{resources, &rules};
+    GameCore::Game::Climate::Manager climate{resources, &rules};
     re::Manager events{climate};
-    world::RandomEvents world{};
-    map_turn::FloodSettings settings{world, events, 2};
+    World::RandomEvents world{};
+    MapTurn::FloodSettings settings{world, events, 2};
 
     Fixture() {
         manager.Reset();
@@ -42,53 +40,53 @@ struct Fixture {
 
 void river_slot() {
     Fixture f;
-    components::Context context;
-    components::XP2Game game{context, {}};
-    check(!RiverManager::Get(game) && !RiverManager::Edit(game), "absent map");
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, {}};
+    check(!GameCore::Map::River::Manager::Get(game) && !GameCore::Map::River::Manager::Edit(game), "absent map");
     game.map = game.CreateMap();
     auto& map = *game.map;
-    game.resolve_map = [&](std::string_view name) -> components::MapFactory {
-        if (name == "River") return [&](auto&) { return std::make_unique<components::RiverComponent>(f.manager); };
-        return [](auto&) { return std::make_unique<components::Component>(); };
+    game.resolve_map = [&](std::string_view name) -> Components::MapFactory {
+        if (name == "River") return [&](auto&) { return std::make_unique<Components::RiverComponent>(f.manager); };
+        return [](auto&) { return std::make_unique<Components::Component>(); };
     };
     map.RegisterComponents();
     check(map.route_index == 0 && map.feature_index == 1 && map.river_index == 2 &&
-          !RiverManager::Get(game) && !RiverManager::Edit(game), "registration precedes creation");
-    RiverManager::RegisterComponent(map, "River", [&](auto& owner) {
+          !GameCore::Map::River::Manager::Get(game) && !GameCore::Map::River::Manager::Edit(game), "registration precedes creation");
+    GameCore::Map::River::Manager::RegisterComponent(map, "River", [&](auto& owner) {
         check(&owner == &map, "river factory receives live owner");
-        return std::make_unique<components::RiverComponent>(f.manager);
+        return std::make_unique<Components::RiverComponent>(f.manager);
     });
     check(map.river_index == 2 && map.entries.size() == 6, "registration keeps the existing slot");
     map.CreateComponents();
-    check(RiverManager::Get(game) == &f.manager && RiverManager::Edit(game) == &f.manager,
+    check(GameCore::Map::River::Manager::Get(game) == &f.manager && GameCore::Map::River::Manager::Edit(game) == &f.manager,
           "shared river manager");
-    check(&RiverManager::Get(&map) == &f.manager && &RiverManager::Edit(map) == &f.manager,
+    check(&GameCore::Map::River::Manager::Get(&map) == &f.manager && &GameCore::Map::River::Manager::Edit(map) == &f.manager,
           "map and game share the same river component");
-    auto* row = RiverManager::Edit(&map).AppendRiver();
-    check(RiverManager::Get(map).GetRiverByIndex(0) == row, "map lookup sees appended river");
-    check(RiverManager::Get(game)->GetRiverByIndex(0) == row, "changes visible through const lookup");
+    auto* row = GameCore::Map::River::Manager::Edit(&map).AppendRiver();
+    check(GameCore::Map::River::Manager::Get(map).GetRiverByIndex(0) == row, "map lookup sees appended river");
+    check(GameCore::Map::River::Manager::Get(game)->GetRiverByIndex(0) == row, "changes visible through const lookup");
     map.river_index = map.feature_index;
-    check(!RiverManager::Get(game) && !RiverManager::Edit(game), "foreign slot");
+    check(!GameCore::Map::River::Manager::Get(game) && !GameCore::Map::River::Manager::Edit(game), "foreign slot");
 }
 
 void model() {
-    River blank;
+    GameCore::Map::River::Instance blank;
     check(blank.GetPlots().empty() && blank.GetEdges().empty() && blank.GetFloodplains().empty() &&
           blank.GetCustomName().empty() && blank.floods.empty() && blank.periods_q8.empty() &&
           blank.chances_q8.empty(), "constructed river containers");
     blank.EditPlots().push_back(19);
     check(&blank.EditPlots() == &blank.GetPlots() && blank.GetPlots() == Ids{19} &&
           blank.GetRiverFloodplains().empty(), "editing river plots leaves floodplain plots alone");
-    map_turn::RiverDataModel fresh;
+    GameCore::Map::River::RiverDataModel fresh;
     check(!fresh.next_id && !fresh.GetNumRivers() && fresh.owned.empty() &&
           fresh.plot_river_ids.empty() && fresh.floodplain_river_ids.empty(), "fresh river model");
     Fixture f;
     auto& m = f.manager;
-    RiverManager initial{f.rules};
+    GameCore::Map::River::Manager initial{f.rules};
     check(initial.GetParent() == &f.map && !initial.GetNumRivers() && initial.plot_river_ids.empty(),
           "river manager starts with an empty model and the supplied parent");
     check(initial.AppendRiver()->id == 0, "before reset the archived ID starts at zero");
-    Map other{4, 3, false, false};
+    GameCore::Map::IInstance other{4, 3, false, false};
     m.Initialize(&other);
     m.Uninitialize();
     auto& model = m.EditRiverModel();
@@ -228,9 +226,9 @@ void manager_edges() {
 void discovery() {
     Fixture f;
     auto& m = f.manager;
-    Random rng;
+    GameCore::Random rng;
     rng.Initialize(3);
-    check(map_turn::choose_river_at_random(Ids{20,30,40},rng) == 40 && rng.calls == 1 &&
+    check(MapTurn::choose_river_at_random(Ids{20,30,40},rng) == 40 && rng.calls == 1 &&
           rng.seed == 0xc5531b80, "uniform index uses gameplay stream");
     rng.Initialize(3);
     auto* a = m.AddRiver(7);
@@ -239,7 +237,7 @@ void discovery() {
     m.names.definitions = {{20,{5},"A"}, {30,{5},"B"}, {40,{9},"C"}, {50,{5,9},"D"},
                            {60,{std::nullopt,5},"E"}, {70,{},"F"}};
     m.names.ever_alive_major_civs = {9,5};
-    Random duplicate;
+    GameCore::Random duplicate;
     duplicate.Initialize(2);
     check(m.ChooseRiverName(5,duplicate) == 20 && duplicate.seed == 0x838ccd13,
           "duplicate links retain weight and collection order");
@@ -339,14 +337,14 @@ void periods() {
 }
 
 void generation() {
-    test::ConstructionFixture f;
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.builder,sight};
-    terrain::Builder builder{harvest,f.world};
+    Test::ConstructionFixture f;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder,sight};
+    GameCore::Map::Terrain::Builder builder{harvest,f.world};
     builder.features.resize(3);
     builder.features[0].valid_terrains = {0};
     builder.features[2].valid_terrains = {0};
-    RiverManager m{f.yields};
+    GameCore::Map::River::Manager m{f.yields};
     m.Reset();
     m.floodplain_features = {202,200};
     auto* a = m.AddRiver(4);
@@ -441,10 +439,10 @@ void prevention() {
     plot.owner = 2;
     plot.city_id = 44;
     plot.wonder = 0;
-    CityBuildings buildings{{{-1}}};
+    GameCore::City::Buildings buildings{{{-1}}};
     f.rules.cities.push_back({{2,44},8,&buildings});
-    plot_yield::DistrictState wonder{8,false,false,false,7};
-    plot_yield::DistrictState dam{2,true,false,false,6};
+    PlotYield::DistrictState wonder{8,false,false,false,7};
+    PlotYield::DistrictState dam{2,true,false,false,6};
     check(!m.HasWonderOnFloodplain(0,6,false,-1,owner), "wonder needs a district");
     plot.district = &wonder;
     check(!m.HasWonderOnFloodplain(0,6,false,-1,owner), "completion required even with flag off");
@@ -456,13 +454,13 @@ void prevention() {
           model.HasWonderOnFloodplain(f.rules,0,6,false,2,owner) && owner == 7,
           "filter by plot owner, report district owner");
     f.rules.plots[5].district = &dam;
-    Random gameplay;
+    GameCore::Random gameplay;
     re::Damage damage;
     f.events.prevention_districts[6] = 55;
     check(f.events.FloodRiver(6,1,1,owner,damage,gameplay) && owner == 6 &&
           river->floods.back().prevented, "live qualifying district takes precedence");
     dam.pillaged = true;
-    re::HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     record.start_turn = 2;
     f.climate.halt_flood_fertility = true;
     int signal = -1;

@@ -17,8 +17,8 @@ public:
     // XP2 declaration 0x27dae60
     static void Fill(const GameCore::Player::GreatPeoplePoints * pkGreatPeoplePoints, GameCore::PlayerGreatPeoplePoints::Reflection::Variants1 * pkBuffer, bool bUpdateChildObjects);
     void Update(const GameCore::Cache::PlayerGreatPeoplePoints::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    c6::FixedPointT<8> GetPointsTotal(GameCore::GreatPersonClassTypes eClass) const;
-    c6::FixedPointT<8> GetPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const;
+    FixedPointT<8> GetPointsTotal(GameCore::GreatPersonClassTypes eClass) const;
+    FixedPointT<8> GetPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const;
     // XP2 declaration 0x27daf80
     bool IsNoPatronageWith(GameCore::YieldTypes eYield) const;
 private:

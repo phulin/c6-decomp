@@ -33,7 +33,7 @@ void dispatch() {
     GameCore::ExecuteGameCore([&] { GameCore::ExecuteGameCore([&] { ++visits; }); });
     check(visits == 1, "nested standalone dispatch");
 
-    c6::test::LockedEngine engine;
+    Simulation::Test::LockedEngine engine;
     auto read = [counter = 0, &engine, &visits]() mutable {
         check(++counter == 1 && engine.depth == 1, "by-value dispatch under engine lock");
         GameCore::ExecuteGameCore([&] {
@@ -55,11 +55,11 @@ void dispatch() {
 }
 
 void exercise() {
-    c6::test::LockedEngine engine;
+    Simulation::Test::LockedEngine engine;
     OwnerFixture f;
     init::MinorCivBonuses bonuses;
-    modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
-    modifiers::Instance game(f.objects.pool);
+    Modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    GameEffects::Instance game(f.objects.pool);
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
     auto* L = vm.get();
     luaL_openlibs(L);
@@ -87,36 +87,36 @@ void exercise() {
     auto city = f.objects.MakeObject(&f.city);
     const int owner = city->GetInstanceId();
     check(GameEffects::GetModifierObject(game, owner) == city, "live object identity");
-    auto transient = f.objects.pool.Share(std::make_shared<modifiers::ModifierObject>());
+    auto transient = f.objects.pool.Share(std::make_shared<GameEffects::Objects::ModifierObject>());
     const int expired = transient->GetInstanceId();
     transient.reset();
     check(!GameEffects::GetModifierObject(game, expired), "expired object");
     auto& rules = game.GetRequirementSystem();
-    auto leafDef = std::make_shared<requirements::Definition>();
+    auto leafDef = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     leafDef->id = "eligible";
     leafDef->type = 11;
     leafDef->likeliness = -13;
     leafDef->arguments = {{"X", "a"}, {"X", "b"}};
-    auto setDef = std::make_shared<requirements::SetDefinition>();
+    auto setDef = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
     setDef->id = "gate";
     setDef->type = 12;
     setDef->members = {"eligible"};
-    rules.leaf_types[11] = {[] { return std::make_shared<requirements::ConstRequirement>(); }, {}};
-    rules.set_types[12] = [] { return std::make_shared<requirements::TestAll>(); };
+    rules.leaf_types[11] = {[] { return std::make_shared<GameEffects::Requirements::ConstRequirement>(); }, {}};
+    rules.set_types[12] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
     rules.AddRequirementDefinition(leafDef);
     rules.AddRequirementSetDefinition(setDef);
     auto leaf = rules.GetRequirement(city, city, "eligible");
-    leaf->ForceState(requirements::Met);
+    leaf->ForceState(GameEffects::RequirementState::Met);
     auto& system = game.GetModifierSystem();
     auto effect = bindings.Factory(42, "EFFECT_ADJUST_CITY_UNIT_MAX_LEVEL");
-    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->type = 0xfffffffe;
     def->id = "level";
     def->arguments = {{"Amount", "3"}, {"Text", "VALUE"}};
     def->owner_set = def->subject_set = "gate";
     system.GetLibrary().Register(def->type,
-        std::make_shared<modifiers::DynamicModifierFactory>(rules.Resolver(), nullptr,
-            std::make_shared<modifiers::EffectFactory>(effect.value())));
+        std::make_shared<GameEffects::Factories::DynamicModifierFactory>(rules.Resolver(), nullptr,
+            std::make_shared<Modifiers::EffectFactory>(effect.value())));
     system.AddModifierDefinition(def);
     const auto previous = f.city.max_unit_level;
     auto mod = system.AttachModifier(city, def, true).modifier;
@@ -194,7 +194,7 @@ void exercise() {
     sqlite3* raw = nullptr;
     check(!sqlite3_open(":memory:", &raw), "open catalog");
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
-    test::DefinitionContext fixture;
+    Test::DefinitionContext fixture;
     fixture.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
     check(!sqlite3_exec(raw, R"(
         CREATE TABLE ModifierStrings(ModifierId, Context, Text);

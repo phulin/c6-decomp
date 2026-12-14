@@ -26,7 +26,7 @@ int sqlite3_close(sqlite3*);
 }
 
 namespace {
-using c6::initialization::MakeHash;
+using GameCore::Utilities::MakeHash;
 
 int index_of(const auto* row) {
     return row ? static_cast<int>(row->GetCollectionIndex()) : -1;
@@ -84,7 +84,7 @@ void compare_catalog(const char* path) {
     const auto rc = sqlite3_open_v2(path, &raw, read_only, nullptr);
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
     if (rc) throw std::runtime_error("open stock gameplay database");
-    c6::test::DefinitionContext fixture;
+    Simulation::Test::DefinitionContext fixture;
     auto& context = fixture.context;
     context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(db.get()));
     context.StartupGame();

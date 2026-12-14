@@ -4,22 +4,26 @@
 
 #include <optional>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 struct GrantPlayer;
-struct UnitContainer;
+}
+
+namespace GameCore::Map { struct UnitContainer; }
+
+namespace Simulation::Initialization {
 struct Occupant;
 }
 
-namespace c6 {
+namespace Simulation {
 
 // One entry in the owner's unit list. Aircraft being inspected or moved need a manager.
 struct RebaseMember {
     TurnUnit& unit;
-    skip_turn::Manager* manager = nullptr;
+    GameCore::Unit::Operations::Manager* manager = nullptr;
     std::optional<std::int32_t> definition_air_slots{};
     std::int32_t extra_air_slots = 0;
 
-    [[nodiscard]] NotificationTarget GetComponentID() const noexcept;
+    [[nodiscard]] GameCore::Player::ComponentID GetComponentID() const noexcept;
     void ChangeAirSlotModifier(std::int32_t delta);
     [[nodiscard]] std::int32_t GetAirSlots() const noexcept;
 };
@@ -27,36 +31,36 @@ struct RebaseMember {
 struct Rebase {
     using Locations = std::vector<std::uint32_t>;
     ImprovementCapture& owner;
-    initialization::UnitContainer& occupants;
+    GameCore::Map::UnitContainer& occupants;
     std::map<std::int32_t, std::uint8_t>& layer_zero_counts;
     std::vector<RebaseMember> units{};
     // Resolve the new end-turn plot when using SetAirUnit.
     std::function<UnitEndPlot*(std::int32_t)> end_plot{};
 
     // Bind when the operation managers use this player's starting units.
-    initialization::GrantPlayer* roster = nullptr;
+    Initialization::GrantPlayer* roster = nullptr;
 
     // Install borrowed callbacks. Keep this object alive and the unit list stable.
     void BindCapture();
-    void BindChildren(skip_turn::MoveServices& world);
-    void BindAirPlacement(skip_turn::MoveServices& world);
+    void BindChildren(SkipTurn::MoveServices& world);
+    void BindAirPlacement(SkipTurn::MoveServices& world);
 
-    [[nodiscard]] std::span<const initialization::Occupant> GetUnits(PlotCoord) const;
-    void InspectImprovement(const RebaseMember&, const Map::Plot& origin, std::int32_t range,
-                            const Map::Plot& candidate, Locations& out) const;
-    [[nodiscard]] bool GetReBaseLocations(const RebaseMember*, const Map::Plot*, Locations&) const;
-    bool TryReBase(RebaseMember*, const Map::Plot*, bool notify);
+    [[nodiscard]] std::span<const Initialization::Occupant> GetUnits(PlotCoord) const;
+    void InspectImprovement(const RebaseMember&, const GameCore::Map::IInstance::Plot& origin, std::int32_t range,
+                            const GameCore::Map::IInstance::Plot& candidate, Locations& out) const;
+    [[nodiscard]] bool GetReBaseLocations(const RebaseMember*, const GameCore::Map::IInstance::Plot*, Locations&) const;
+    bool TryReBase(RebaseMember*, const GameCore::Map::IInstance::Plot*, bool notify);
     bool ReBaseUnit(RebaseMember&, PlotCoord origin, PlotCoord destination, bool notify);
     bool MoveUnit(RebaseMember&, PlotCoord destination);
     bool PlaceUnit(RebaseMember&, PlotCoord destination);
     std::int32_t SetAirUnit(RebaseMember&, PlotCoord destination, std::uint32_t options,
                             std::uint32_t validate);
 
-    RebaseMember* Find(NotificationTarget);
+    RebaseMember* Find(GameCore::Player::ComponentID);
 
 private:
-    RebaseMember& Member(const skip_turn::Manager&);
-    bool Pair(RebaseMember&, const Map::Plot&);
+    RebaseMember& Member(const GameCore::Unit::Operations::Manager&);
+    bool Pair(RebaseMember&, const GameCore::Map::IInstance::Plot&);
 };
 
-} // namespace c6
+} // namespace Simulation

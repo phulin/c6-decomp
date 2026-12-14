@@ -15,7 +15,7 @@ ActiveOperations::~ActiveOperations() {
 }
 
 const Operation::Operation* ActiveOperations::Find(unsigned id) const {
-    return c6::RecycledIDContainer<const Operation::Operation>::Find(rows, id);
+    return RecycledIDContainer<const Operation::Operation>::Find(rows, id);
 }
 
 unsigned ActiveOperations::Add(Operation::Operation** out) {
@@ -125,7 +125,7 @@ bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
 const ActiveOperations& Military::GetAllOperations() const { return m_activeOperations; }
 
 // XP2 pending 0x210f9d0
-std::vector<c6::FixedPointT<8>> & Military::GetScoutUses() {
+std::vector<FixedPointT<8>> & Military::GetScoutUses() {
     /* XP2 assembly
     0x210f9d0: push   rax
     0x210f9d1: add    rdi,0x458
@@ -847,9 +847,9 @@ void Military::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x2147a50
-GameCore::AI::Operation::Operation * Military::StartMilitaryOperation(unsigned int opHash, c6::PlotCoord target, bool allowInvalidStart) {
+GameCore::AI::Operation::Operation * Military::StartMilitaryOperation(unsigned int opHash, Simulation::PlotCoord target, bool allowInvalidStart) {
     auto& game = *m_player->game;
-    if (c6::requirements::PlayerView{*m_player}.IsHuman(game.config)) return nullptr;
+    if (Simulation::Requirements::PlayerView{*m_player}.IsHuman(game.config)) return nullptr;
 
     const auto* diplomacy = m_player->GetDiplomacy();
     const auto* state = game.player_lifecycle.diplomacy;
@@ -1362,7 +1362,7 @@ const GameCore::AI::Operation::Operation * Military::GetOperation(unsigned id) c
 
 // Linux XP2 RVA 0x2148450
 GameCore::AI::Operation::Operation * Military::EditOperation(unsigned id) {
-    auto* operation = c6::RecycledIDContainer<Operation::Operation>::Find(m_activeOperations.rows, id);
+    auto* operation = RecycledIDContainer<Operation::Operation>::Find(m_activeOperations.rows, id);
     return operation && operation->GetControlId() == id ? operation : nullptr;
 }
 
@@ -1577,7 +1577,7 @@ void Military::EndOperation(unsigned id) {
 }
 
 // Linux XP2 RVA 0x2148770
-c6::FixedPointT<8> Military::GetOperationAdvantage(c6::FixedPointT<8> multiplier, const Player::Instance* enemy, c6::FixedPointT<8> enemyStrength) const {
+FixedPointT<8> Military::GetOperationAdvantage(FixedPointT<8> multiplier, const Player::Instance* enemy, FixedPointT<8> enemyStrength) const {
     if (multiplier.raw <= -5 * 256) return {int(0u - unsigned(enemyStrength.raw))};
     const int own = m_player->GetStats()->GetMaxMeleeStrengthTrained();
     const int other = enemy ? enemy->GetStats()->GetMaxMeleeStrengthTrained() : own;
@@ -6360,7 +6360,7 @@ void Military::ScriptForceUpdateTargets() {
 }
 
 // XP2 pending 0x214d170
-::c6::FAutoArchive * Military::CreateOperation(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+::FAutoArchive * Military::CreateOperation(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x214d170: push   r15
     0x214d172: push   r14
@@ -6408,7 +6408,7 @@ void Military::ScriptForceUpdateTargets() {
 }
 
 // XP2 pending 0x214d200
-bool Military::DestroyOperation(::c6::FAutoArchiveHeader & destroyArchive) {
+bool Military::DestroyOperation(::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x214d200: push   r14
     0x214d202: push   rbx
@@ -6559,7 +6559,7 @@ GameCore::TechTypes Military::GetDesiredTech() const {
 }
 
 // XP2 pending 0x2702c10
-const std::vector<c6::FixedPointT<8>> & Military::GetLevyCosts() const {
+const std::vector<FixedPointT<8>> & Military::GetLevyCosts() const {
     /* XP2 assembly
     0x2702c10: lea    rax,[rdi+0x510]
     0x2702c17: ret
@@ -6568,7 +6568,7 @@ const std::vector<c6::FixedPointT<8>> & Military::GetLevyCosts() const {
 }
 
 // XP2 pending 0x2702c20
-const std::vector<c6::FixedPointT<8>> & Military::GetLevyValues() const {
+const std::vector<FixedPointT<8>> & Military::GetLevyValues() const {
     /* XP2 assembly
     0x2702c20: lea    rax,[rdi+0x538]
     0x2702c27: ret

@@ -5,7 +5,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameCore/Map/ComponentIDVector.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -40,29 +40,29 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::player_operations {
+namespace Simulation::PlayerOperations {
 
 // Linux XP2 RVA 0x2c12040
-void ReleaseArchaeology(Archaeology& state) {
+void ReleaseArchaeology(GameCore::Unit::Archaeology& state) {
     if (auto disconnect = std::exchange(state.unsubscribe_home, {})) disconnect();
 }
 
-} // namespace c6::player_operations
+} // namespace Simulation::PlayerOperations
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
 
 Id whole(Id value) {
     return static_cast<Id>(static_cast<Hash>(value) << 8);
 }
 
-Id default_layer(const StartingGrants& grants, const StartingUnit& unit) {
+Id default_layer(const StartingGrants& grants, const GameCore::Unit::Instance& unit) {
     // Retain a supplied nonzero layer on synthetic definitions.
     const auto layer = grants.types.at(unit.GetType()).layer;
-    return layer ? layer : components::PlacementRules::GetDefaultMapLayer(grants, &unit);
+    return layer ? layer : GameCore::Rules::Placement::Instance::GetDefaultMapLayer(grants, &unit);
 }
 
-bool earlier(const Configuration& config, Id chronology, Id era) {
+bool earlier(const GameCore::Configuration::Game::Instance& config, Id chronology, Id era) {
     return era >= 0 && static_cast<std::size_t>(era) < config.eras.size() &&
            config.eras[era].chronology < chronology;
 }
@@ -79,37 +79,41 @@ std::optional<Id> quantity(const UnitGrant& row, Hash handicap) {
 
 } // namespace
 
+}
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x21ac9e0
-const trade::Unit& StartingUnit::GetTrade() const { return trade; }
+const Trade& Instance::GetTrade() const { return trade; }
 
 // Linux XP2 RVA 0x24228b0
-player_operations::Archaeology& StartingUnit::EditArchaeology() { return archaeology; }
+Archaeology& Instance::EditArchaeology() { return archaeology; }
 
 // Linux XP2 RVA 0x2421030
-skip_turn::Operations& StartingUnit::EditEspionage() { return operations; }
+Simulation::SkipTurn::Operations& Instance::EditEspionage() { return operations; }
 
 // Linux XP2 RVA 0x2423180
-trade::Unit& StartingUnit::EditTrade() { return trade; }
+Trade& Instance::EditTrade() { return trade; }
 
 // Linux XP2 RVA 0x24224d0
-combat::MeleeUnit& StartingUnit::EditCombatModifiers() { return health; }
+Simulation::Combat::MeleeUnit& Instance::EditCombatModifiers() { return health; }
 
 // Linux XP2 RVA 0x2423e60
-combat::HealingModifiers& StartingUnit::EditHealthModifiers() { return health.healing; }
+HealthModifiers& Instance::EditHealthModifiers() { return health.healing; }
 
 // Linux XP2 RVA 0x2422630
-movement::MovementModifiers& StartingUnit::EditMovementModifiers(StartingGrants& grants) {
+MovementModifiers& Instance::EditMovementModifiers(Simulation::Initialization::StartingGrants& grants) {
     return grants.players.at(owner).movement.units.at(id).modifiers;
 }
 
 // Linux XP2 RVA 0x2c283a0
-int StartingUnit::GetFormationID(const StartingGrants& grants) const {
+int Instance::GetFormationID(const Simulation::Initialization::StartingGrants& grants) const {
     const auto* group = grants.players.at(owner).movement.GetFormation(id);
     return group ? static_cast<int>(group->GetID()) : -1;
 }
 
 // Linux XP2 RVA 0x21a3c00
-movement::Formation* StartingUnit::EditFormation(StartingGrants& grants) {
+GameCore::Formation::Instance* Instance::EditFormation(Simulation::Initialization::StartingGrants& grants) {
     auto& roster = grants.players.at(owner).movement;
     const auto link = roster.units.at(id).formation;
     if (!link) return nullptr;
@@ -118,12 +122,16 @@ movement::Formation* StartingUnit::EditFormation(StartingGrants& grants) {
 }
 
 // Linux XP2 RVA 0x24229e0
-EditableGreatPerson StartingUnit::EditGreatPerson() {
+Simulation::Initialization::EditableGreatPerson Instance::EditGreatPerson() {
     return {great_person_individual, great_person_class, great_person_charges};
 }
 
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
+
 // Local slot selection shared by units and formations. The maps own the objects.
-movement::Id ComponentSlots::Allocate(std::size_t count) {
+Simulation::Movement::Id ComponentSlots::Allocate(std::size_t count) {
     if (count > 0xffff) throw std::length_error("component slots exhausted");
     const auto slot = released.empty() ? static_cast<Hash>(count) : released.back();
     if (!released.empty()) released.pop_back();
@@ -155,17 +163,12 @@ void ComponentSlots::ReserveSlot(std::size_t count, Hash id) {
     }
 }
 
-// Linux XP2 RVA 0x2d577c0
-Hash MakeHash(const char* name) {
-    return GameCore::Utilities::GetLazyHasher().CalcString(name, none);
-}
-
-std::optional<research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
+std::optional<Research::BoostPlayer> StartingGrants::FindBoostPlayer(Id owner) {
     const auto it = players.find(owner);
     if (it == players.end()) return std::nullopt;
     auto& state = it->second;
     const auto& slot = game.GetConfiguration(owner);
-    research::BoostPlayer player{state.techs, state.culture, state.research_effects,
+    Research::BoostPlayer player{state.techs, state.culture, state.research_effects,
                                   owner == Initializer::scratch_id, slot.level == barbarian,
                                   slot.IsMajor(), state.statistics};
     player.unit_roster = &state;
@@ -177,9 +180,9 @@ GrantPlayer& StartingGrants::State(Id owner) {
     if (auto it = players.find(owner); it != players.end()) return it->second;
     const auto& slot = game.GetConfiguration(owner);
     auto* parent = static_cast<Hash>(owner) < game.players.size() ? &game.players[owner] : nullptr;
-    GrantPlayer state{Treasury{owner}, religion::PlayerReligion{owner, slot.level, slot.IsMajor()},
-        research::PlayerTechs{parent}, civics::PlayerCulture{civics, parent}, policies::PlayerPolicies{policies},
-        research::ResearchEffects{}};
+    GrantPlayer state{GameCore::Player::Treasury{owner}, GameCore::Player::Religion{owner, slot.level, slot.IsMajor()},
+        GameCore::Player::Techs{parent}, GameCore::Player::Culture{civics, parent}, Policies::PlayerPolicies{policies},
+        Research::ResearchEffects{}};
     state.research_effects.player = owner;
     state.research_effects.team = slot.team;
     state.research_effects.boost_manager = boost_manager;
@@ -206,7 +209,7 @@ const UnitType* StartingGrants::At(Hash index) const {
 
 // Linux XP2 RVA 0x265b2e0
 const UnitType* StartingGrants::Find(const char* name) const {
-    return FindUnitDefinition(MakeHash(name));
+    return FindUnitDefinition(GameCore::Utilities::MakeHash(name));
 }
 
 // Linux XP2 RVA 0x1fe82a0
@@ -236,7 +239,7 @@ Id StartingGrants::FindIndex(Hash key) const {
 
 // Linux XP2 RVA 0x2907780
 Id StartingGrants::FindIndex(const char* name) const {
-    return FindIndex(MakeHash(name));
+    return FindIndex(GameCore::Utilities::MakeHash(name));
 }
 
 Id StartingGrants::ConfiguredEra() const {
@@ -250,12 +253,12 @@ Id StartingGrants::ConfiguredEra() const {
     return era < config.eras.size() ? static_cast<Id>(era) : -1;
 }
 
-void StartingGrants::Signal(GrantStep step, Id owner, StartingUnit* unit, Id value) {
+void StartingGrants::Signal(GrantStep step, Id owner, GameCore::Unit::Instance* unit, Id value) {
     if (step == GrantStep::game_unit && game.game_attached) {
         const auto* cities = value != -1 && Hash(owner) < game.players.size()
             ? game.players[owner].GetCities() : nullptr;
         game.GetSignals().unit_created.Emit(unit,
-            cities ? teleport_operations::FindCity(*cities, Hash(value)) : nullptr);
+            cities ? TeleportOperations::FindCity(*cities, Hash(value)) : nullptr);
     }
     if (dispatch) dispatch(step, owner, unit, value);
 }
@@ -266,7 +269,7 @@ Id StartingGrants::AdjustForGameSpeed(Id value) const {
 }
 
 // Linux XP2 RVA 0x2b31b00
-void StartingGrants::GrantYield(Id owner, Id yield, Id amount_q8, const plot_yield::YieldTypes& indices) {
+void StartingGrants::GrantYield(Id owner, Id yield, Id amount_q8, const PlotYield::YieldTypes& indices) {
     auto& player = players.at(owner);
     if (yield == indices.culture) {
         player.culture.ChangeCurrentCulturalProgress(civics, amount_q8);
@@ -308,7 +311,7 @@ void StartingGrants::SetAllTechsByPreviousEra(Id owner, Id era) {
         if (tech < 0 || static_cast<std::size_t>(tech) >= techs.definitions.size() ||
             !earlier(game.config, chronology, techs.definitions[tech].era)) continue;
         state.techs.acquired.at(tech) = true;
-        using enum research::ResearchStep;
+        using enum Simulation::Research::ResearchStep;
         const auto& emit = state.research_effects.dispatch;
         if (state.unit_manager) state.unit_manager->RecomputeAllCosts();
         if (emit) emit(unit_costs, tech);
@@ -352,7 +355,7 @@ void GrantPlayer::UpdateMaxRangedStrengthTrained(Id value) {
 }
 
 // Combat uses a resolved player modifier on the live health record.
-void GrantPlayer::RefreshFormationStrength(StartingUnit& unit) const {
+void GrantPlayer::RefreshFormationStrength(GameCore::Unit::Instance& unit) const {
     const auto rank = unit.military_formation;
     unit.health.formation_adjustment = (rank == 1 || rank == 2)
         ? GetModifiedArmyCorpsStrength(movement.units.at(unit.id).GetDomain() != 0, rank == 1) : 0;
@@ -379,28 +382,36 @@ void GrantPlayer::ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta
     on_district[district][unit] += delta;
 }
 
+}
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x1fe4ef0
-Id StartingUnit::GetType() const {
+Simulation::Initialization::Id Instance::GetType() const {
     return type;
 }
 
 // Linux XP2 RVA 0x206dfd0
-const skip_turn::Operations& StartingUnit::GetEspionage() const {
+const Simulation::SkipTurn::Operations& Instance::GetEspionage() const {
     return operations;
 }
 
 // Linux XP2 RVA 0x2c1c740
-bool StartingUnit::IsHuman(const Initializer& game) const {
+bool Instance::IsHuman(const Simulation::Initialization::Initializer& game) const {
     return game.GetConfiguration(owner).IsHuman();
 }
 
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
+
 // Linux XP2 RVA 0x2ba88e0
-bool GrantPlayer::MatchesType(const StartingUnit& unit, Id type) {
+bool GrantPlayer::MatchesType(const GameCore::Unit::Instance& unit, Id type) {
     return unit.GetType() == type;
 }
 
 // Linux XP2 RVA 0x2ba5590
-const StartingUnit* GrantPlayer::Find(Id type) const {
+const GameCore::Unit::Instance* GrantPlayer::Find(Id type) const {
     for (const auto& [id, unit] : units) {
         if (MatchesType(unit, type)) return &unit;
     }
@@ -431,23 +442,23 @@ void GrantPlayer::ReleaseUnitSlots() {
 // ComponentSlots omits unused trailing entries of the last eight-slot block.
 // Linux XP2 RVA 0x2bab610
 Hash GrantPlayer::UnitCapacity() const {
-    return RecycledIDContainer<StartingUnit>::Capacity(units.size() + unit_slots.released.size(),
+    return RecycledIDContainer<GameCore::Unit::Instance>::Capacity(units.size() + unit_slots.released.size(),
         "too many unit slots");
 }
 
 // The native container looks up the low word alone, even for an old ID.
 // Linux XP2 RVA 0x2baa650
-StartingUnit* GrantPlayer::FindUnitSlot(Hash id) {
-    return RecycledIDContainer<StartingUnit>::Find(units, id);
+GameCore::Unit::Instance* GrantPlayer::FindUnitSlot(Hash id) {
+    return RecycledIDContainer<GameCore::Unit::Instance>::Find(units, id);
 }
 
 // Linux XP2 RVA 0x2ba5580
-StartingUnit* GrantPlayer::FindByID(movement::Id id) {
+GameCore::Unit::Instance* GrantPlayer::FindByID(Simulation::Movement::Id id) {
     return FindUnitSlot(id);
 }
 
 namespace {
-StartingUnit* insert_unit(GrantPlayer& player, Hash id) {
+GameCore::Unit::Instance* insert_unit(GrantPlayer& player, Hash id) {
     auto& moving = player.movement.units.try_emplace(id).first->second;
     auto& unit = player.units.try_emplace(id, player.movement.formations.owner, -1, id).first->second;
     ConstructUnit(unit, moving, player.grants);
@@ -457,7 +468,7 @@ StartingUnit* insert_unit(GrantPlayer& player, Hash id) {
 } // namespace
 
 // Linux XP2 RVA 0x2baa4f0
-StartingUnit* GrantPlayer::AddUnitSlot() {
+GameCore::Unit::Instance* GrantPlayer::AddUnitSlot() {
     if (units.size() >= 0x10000) return nullptr;
     const auto id = unit_slots.Allocate(units.size());
     if (FindUnitSlot(id & 0xffff) || movement.units.contains(id))
@@ -466,7 +477,7 @@ StartingUnit* GrantPlayer::AddUnitSlot() {
 }
 
 // Linux XP2 RVA 0x2baa6b0
-StartingUnit* GrantPlayer::AddUnitSlotAt(Hash id) {
+GameCore::Unit::Instance* GrantPlayer::AddUnitSlotAt(Hash id) {
     if (auto* previous = FindUnitSlot(id & 0xffff)) return previous;
     unit_slots.ReserveSlot(units.size(), id);
     return insert_unit(*this, id);
@@ -555,17 +566,17 @@ bool StartingGrants::AreTheSameType(Id a, Id b) const {
 }
 
 // Linux XP2 RVA 0x2c43240
-bool StartingGrants::AreUnitsOfSameType(const StartingUnit& a, const StartingUnit& b, bool) const {
+bool StartingGrants::AreUnitsOfSameType(const GameCore::Unit::Instance& a, const GameCore::Unit::Instance& b, bool) const {
     return AreTheSameType(a.type, b.type);
 }
 
 // Linux XP2 RVA 0x2429090
-void StartingGrants::SetInvalidTerrain(movement::Unit& unit, Id terrain) {
+void StartingGrants::SetInvalidTerrain(Simulation::Movement::Unit& unit, Id terrain) {
     unit.invalid_terrain.at(terrain) = true;
 }
 
 // Linux XP2 RVA 0x2c27c30
-bool StartingGrants::GetInvalidTerrain(const movement::Unit& unit, Id terrain) {
+bool StartingGrants::GetInvalidTerrain(const Simulation::Movement::Unit& unit, Id terrain) {
     return terrain >= 0 && static_cast<std::size_t>(terrain) < unit.invalid_terrain.size() &&
            unit.invalid_terrain[terrain];
 }
@@ -595,65 +606,73 @@ bool RemoveOccupant(std::vector<Occupant>& units, Occupant unit) {
     return true;
 }
 
+}
+
+namespace GameCore {
+
 // Linux XP2 RVA 0x2beef60
-Hash LayeredPlotCoord::GetLayerID() const { return layer; }
+Simulation::Initialization::Hash LayeredPlotCoord::GetLayerID() const { return layer; }
+
+} // namespace GameCore
+
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4e1e0
 UnitContainer::UnitContainer() = default;
 
 // Linux XP2 RVA 0x2a4df10
-UnitLayer::UnitLayer(Id layer, Hash columns, Hash rows)
+SparseComponentIDGridEntry::SparseComponentIDGridEntry(Simulation::Initialization::Id layer, Simulation::Initialization::Hash columns, Simulation::Initialization::Hash rows)
     : id(layer), width(columns), height(rows), grid_size(columns * rows) {}
 
 // Linux XP2 RVA 0x2a4ef50
-Hash UnitLayer::GetGridSize() const { return grid_size; }
+Simulation::Initialization::Hash SparseComponentIDGridEntry::GetGridSize() const { return grid_size; }
 
 // Linux XP2 RVA 0x2a4ec80
-Id UnitLayer::GetID() const {
+Simulation::Initialization::Id SparseComponentIDGridEntry::GetID() const {
     return id;
 }
 
 // Linux XP2 RVA 0x2a4ef60
-Hash UnitLayer::GetAllocationCount() const {
+Simulation::Initialization::Hash SparseComponentIDGridEntry::GetAllocationCount() const {
     return allocations;
 }
 
 // Linux XP2 RVA 0x2a4ef70
-Hash UnitLayer::GetWidth() const {
+Simulation::Initialization::Hash SparseComponentIDGridEntry::GetWidth() const {
     return width;
 }
 
 // Linux XP2 RVA 0x2a4ef80
-Hash UnitLayer::GetHeight() const {
+Simulation::Initialization::Hash SparseComponentIDGridEntry::GetHeight() const {
     return height;
 }
 
 // Linux XP2 RVA 0x2a4e170
-bool UnitLayer::Contains(Occupant unit, Id x, Id y) const {
+bool SparseComponentIDGridEntry::Contains(Simulation::Initialization::Occupant unit, Simulation::Initialization::Id x, Simulation::Initialization::Id y) const {
     const auto* list = Get({x, y});
-    return list && FindOccupant(*list, unit);
+    return list && Simulation::Initialization::FindOccupant(*list, unit);
 }
 
 // Linux XP2 RVA 0x2a4e1a0
-void UnitLayer::Clear(Id x, Id y) {
+void SparseComponentIDGridEntry::Clear(Simulation::Initialization::Id x, Simulation::Initialization::Id y) {
     // This overload leaves the allocation counter unchanged.
-    plots.erase(Hash(y) * width + Hash(x));
+    plots.erase(Simulation::Initialization::Hash(y) * width + Simulation::Initialization::Hash(x));
 }
 
 // Linux XP2 RVA 0x2a4ddc0
-void UnitLayer::Clear() {
+void SparseComponentIDGridEntry::Clear() {
     plots.clear();
     allocations = 0;
 }
 
 // Linux XP2 RVA 0x27c4550
-const UnitLayer* UnitLayer::GetGrid() const {
+const SparseComponentIDGridEntry* SparseComponentIDGridEntry::GetGrid() const {
     // A layer owns the grid directly in this representation.
     return this;
 }
 
 // Linux XP2 RVA 0x2a4dfa0
-void UnitLayer::Destroy() {
+void SparseComponentIDGridEntry::Destroy() {
     Clear();
 }
 
@@ -664,7 +683,7 @@ void UnitContainer::DestroyLayers() {
 }
 
 // Linux XP2 RVA 0x2a4e480
-void UnitContainer::Initialize(Hash columns, Hash rows) {
+void UnitContainer::Initialize(Simulation::Initialization::Hash columns, Simulation::Initialization::Hash rows) {
     if (!layers.empty()) {
         const auto& first = *layers.front().GetGrid();
         if (first.GetAllocationCount() || first.GetWidth() != columns || first.GetHeight() != rows)
@@ -685,31 +704,31 @@ void UnitContainer::Clear() {
 }
 
 // Linux XP2 RVA 0x2a4e540
-Id UnitContainer::GetLayerIDIndex(Id layer) const {
-    for (Id i = 0; i < std::ssize(layers); ++i)
+Simulation::Initialization::Id UnitContainer::GetLayerIDIndex(Simulation::Initialization::Id layer) const {
+    for (Simulation::Initialization::Id i = 0; i < std::ssize(layers); ++i)
         if (layers[i].id == layer) return i;
     return -1;
 }
 
 // Linux XP2 RVA 0x2a4e5b0
-Id UnitContainer::GetLayerIndexID(Id index) const {
+Simulation::Initialization::Id UnitContainer::GetLayerIndexID(Simulation::Initialization::Id index) const {
     return index >= 0 && index < std::ssize(layers) ? layers[index].GetID() : -1;
 }
 
 // Linux XP2 RVA 0x2a4e600
-UnitLayer* UnitContainer::FindLayer(Id layer) {
-    const auto it = std::ranges::find(layers, layer, &UnitLayer::id);
+SparseComponentIDGridEntry* UnitContainer::FindLayer(Simulation::Initialization::Id layer) {
+    const auto it = std::ranges::find(layers, layer, &SparseComponentIDGridEntry::id);
     return it == layers.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x2a4e660
-const UnitLayer* UnitContainer::FindLayer(Id layer) const {
-    const auto it = std::ranges::find(layers, layer, &UnitLayer::id);
+const SparseComponentIDGridEntry* UnitContainer::FindLayer(Simulation::Initialization::Id layer) const {
+    const auto it = std::ranges::find(layers, layer, &SparseComponentIDGridEntry::id);
     return it == layers.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x2a4e8f0
-bool UnitContainer::IsUnitAt(Occupant unit, Id x, Id y, Id layer) const {
+bool UnitContainer::IsUnitAt(Simulation::Initialization::Occupant unit, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const {
     if (layer != -1) {
         const auto* grid = FindLayer(layer);
         return grid && grid->Contains(unit, x, y);
@@ -720,101 +739,101 @@ bool UnitContainer::IsUnitAt(Occupant unit, Id x, Id y, Id layer) const {
 }
 
 // Linux XP2 RVA 0x2a4e990
-Id UnitContainer::GetUnitLayerID(Occupant unit, Id x, Id y) const {
-    for (Id i = 0; i < std::ssize(layers); ++i)
+Simulation::Initialization::Id UnitContainer::GetUnitLayerID(Simulation::Initialization::Occupant unit, Simulation::Initialization::Id x, Simulation::Initialization::Id y) const {
+    for (Simulation::Initialization::Id i = 0; i < std::ssize(layers); ++i)
         if (layers[i].Contains(unit, x, y)) return GetLayerIndexID(i);
     return -1;
 }
 
 // Linux XP2 RVA 0x2a4e740
-std::span<const Occupant> UnitContainer::GetUnits(Id x, Id y, const UnitLayer* layer) const {
+std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnits(Simulation::Initialization::Id x, Simulation::Initialization::Id y, const SparseComponentIDGridEntry* layer) const {
     if (layer)
         if (const auto* list = layer->Get({x, y})) return *list;
     return {};
 }
 
 // Linux XP2 RVA 0x21ac9c0
-std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location, const UnitLayer* layer) const {
+std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnits(Simulation::PlotCoord location, const SparseComponentIDGridEntry* layer) const {
     return GetUnits(location.x, location.y, layer);
 }
 
 // Linux XP2 RVA 0x2a4e7d0
-std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location) const {
+std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnits(Simulation::PlotCoord location) const {
     return GetUnits(location.x, location.y, 0);
 }
 
 // Linux XP2 RVA 0x21a3c30
-std::span<const Occupant> UnitContainer::GetUnits(const LayeredPlotCoord& plot) const {
-    return GetUnits(plot.location.x, plot.location.y, Id(plot.GetLayerID()));
+std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnits(const GameCore::LayeredPlotCoord& plot) const {
+    return GetUnits(plot.location.x, plot.location.y, Simulation::Initialization::Id(plot.GetLayerID()));
 }
 
 // Linux XP2 RVA 0x213d060
-std::span<const Occupant> UnitContainer::GetUnits(PlotCoord location, Id layer) const {
+std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnits(Simulation::PlotCoord location, Simulation::Initialization::Id layer) const {
     return GetUnits(location.x, location.y, layer);
 }
 
 // Linux XP2 RVA 0x2a4ea30
-Id UnitContainer::GetUnitCount(Id x, Id y, Id layer) const {
-    return static_cast<Id>(GetUnits(x, y, FindLayer(layer)).size());
+Simulation::Initialization::Id UnitContainer::GetUnitCount(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const {
+    return static_cast<Simulation::Initialization::Id>(GetUnits(x, y, FindLayer(layer)).size());
 }
 
 // Linux XP2 RVA 0x27b5c20
-Id UnitContainer::GetUnitCount(PlotCoord location, Id layer) const {
+Simulation::Initialization::Id UnitContainer::GetUnitCount(Simulation::PlotCoord location, Simulation::Initialization::Id layer) const {
     return GetUnitCount(location.x, location.y, layer);
 }
 
 // Linux XP2 RVA 0x2a4ea70
-Id UnitContainer::GetUnitCount(Id x, Id y) const {
+Simulation::Initialization::Id UnitContainer::GetUnitCount(Simulation::Initialization::Id x, Simulation::Initialization::Id y) const {
     // The count overload uses the first allocated layer even if its ID is nonzero.
-    return layers.empty() ? 0 : static_cast<Id>(GetUnits(x, y, &layers.front()).size());
+    return layers.empty() ? 0 : static_cast<Simulation::Initialization::Id>(GetUnits(x, y, &layers.front()).size());
 }
 
 // Linux XP2 RVA 0x2167940
-Id UnitContainer::GetUnitCount(PlotCoord location) const {
+Simulation::Initialization::Id UnitContainer::GetUnitCount(Simulation::PlotCoord location) const {
     return GetUnitCount(location.x, location.y);
 }
 
 // Linux XP2 RVA 0x2a4eab0
-Id UnitContainer::GetUnitCountByIndex(Id x, Id y, Id index) const {
-    return static_cast<Id>(GetUnitsByIndex(x, y, index).size());
+Simulation::Initialization::Id UnitContainer::GetUnitCountByIndex(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id index) const {
+    return static_cast<Simulation::Initialization::Id>(GetUnitsByIndex(x, y, index).size());
 }
 
 // Linux XP2 RVA 0x27b5c30
-Id UnitContainer::GetUnitCountByIndex(PlotCoord location, Id index) const {
+Simulation::Initialization::Id UnitContainer::GetUnitCountByIndex(Simulation::PlotCoord location, Simulation::Initialization::Id index) const {
     return GetUnitCountByIndex(location.x, location.y, index);
 }
 
 // Linux XP2 RVA 0x2a4e010
-const std::vector<Occupant>* UnitLayer::Get(Hash index) const {
+const std::vector<Simulation::Initialization::Occupant>* SparseComponentIDGridEntry::Get(Simulation::Initialization::Hash index) const {
     if (index >= grid_size) return nullptr;
     const auto it = plots.find(index);
     return it == plots.end() ? nullptr : &it->second;
 }
 
 // Linux XP2 RVA 0x2a4e030
-const std::vector<Occupant>* UnitLayer::Get(PlotCoord location) const {
-    return Get(Hash(location.y) * width + Hash(location.x));
+const std::vector<Simulation::Initialization::Occupant>* SparseComponentIDGridEntry::Get(Simulation::PlotCoord location) const {
+    return Get(Simulation::Initialization::Hash(location.y) * width + Simulation::Initialization::Hash(location.x));
 }
 
 // Linux XP2 RVA 0x2a4e040
-bool UnitLayer::Add(Occupant unit, Hash index) {
+bool SparseComponentIDGridEntry::Add(Simulation::Initialization::Occupant unit, Simulation::Initialization::Hash index) {
     if (index >= grid_size) return false;
     auto [it, created] = plots.try_emplace(index);
     if (created) ++allocations;
-    AddOccupant(it->second, unit);
+    Simulation::Initialization::AddOccupant(it->second, unit);
     return true;
 }
 
 // Linux XP2 RVA 0x2a4e0b0
-bool UnitLayer::Add(Occupant unit, PlotCoord location) {
-    return Add(unit, Hash(location.y) * width + Hash(location.x));
+bool SparseComponentIDGridEntry::Add(Simulation::Initialization::Occupant unit, Simulation::PlotCoord location) {
+    return Add(unit, Simulation::Initialization::Hash(location.y) * width + Simulation::Initialization::Hash(location.x));
 }
 
 // Linux XP2 RVA 0x2a4e100
-bool UnitLayer::Remove(Occupant unit, PlotCoord location) {
-    const auto it = plots.find(Hash(location.y) * width + Hash(location.x));
+bool SparseComponentIDGridEntry::Remove(Simulation::Initialization::Occupant unit, Simulation::PlotCoord location) {
+    const auto it = plots.find(Simulation::Initialization::Hash(location.y) * width + Simulation::Initialization::Hash(location.x));
     if (it == plots.end()) return false;
-    if (!RemoveOccupant(it->second, unit)) return false;
+    if (!Simulation::Initialization::RemoveOccupant(it->second, unit)) return false;
     if (it->second.empty()) {
         plots.erase(it);
         --allocations;
@@ -823,7 +842,7 @@ bool UnitLayer::Remove(Occupant unit, PlotCoord location) {
 }
 
 // Linux XP2 RVA 0x2a4dd00
-UnitLayer& UnitContainer::AddLayer(Id layer, const Map& map) {
+SparseComponentIDGridEntry& UnitContainer::AddLayer(Simulation::Initialization::Id layer, const IInstance& map) {
     if (auto* existing = FindLayer(layer)) return *existing;
     // Standalone placements may supply geometry before map initialization.
     if (!width && !height) Initialize(map.GetGridWidth(), map.GetGridHeight());
@@ -831,8 +850,8 @@ UnitLayer& UnitContainer::AddLayer(Id layer, const Map& map) {
 }
 
 // Linux XP2 RVA 0x2a4e6c0
-std::span<const Occupant> UnitContainer::GetUnits(Id x, Id y, Id layer) const {
-    const PlotCoord location{x, y};
+std::span<const Simulation::Initialization::Occupant> UnitContainer::GetUnits(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const {
+    const Simulation::PlotCoord location{x, y};
     if (layer != -1) {
         for (const auto& grid : layers) {
             if (grid.id == layer) {
@@ -844,31 +863,35 @@ std::span<const Occupant> UnitContainer::GetUnits(Id x, Id y, Id layer) const {
 }
 
 // Linux XP2 RVA 0x27f3fa0
-void UnitContainer::AddUnit(Occupant unit, PlotCoord location, Id layer, const Map& map) {
+void UnitContainer::AddUnit(Simulation::Initialization::Occupant unit, Simulation::PlotCoord location, Simulation::Initialization::Id layer, const IInstance& map) {
     AddUnit(unit, location.x, location.y, layer, map);
 }
 
 // Linux XP2 RVA 0x2a4e7f0
-void UnitContainer::AddUnit(Occupant unit, Id x, Id y, Id layer, const Map& map) {
+void UnitContainer::AddUnit(Simulation::Initialization::Occupant unit, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer, const IInstance& map) {
     AddLayer(layer, map).Add(unit, {x, y});
 }
 
 // Linux XP2 RVA 0x27f4010
-Id UnitContainer::RemoveUnit(Occupant unit, PlotCoord location, Id layer) {
+Simulation::Initialization::Id UnitContainer::RemoveUnit(Simulation::Initialization::Occupant unit, Simulation::PlotCoord location, Simulation::Initialization::Id layer) {
     return RemoveUnit(unit, location.x, location.y, layer);
 }
 
 // Linux XP2 RVA 0x2a4e820
-Id UnitContainer::RemoveUnit(Occupant unit, Id x, Id y, Id layer) {
-    const PlotCoord location{x, y};
-    Id last = -1;
+Simulation::Initialization::Id UnitContainer::RemoveUnit(Simulation::Initialization::Occupant unit, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) {
+    const Simulation::PlotCoord location{x, y};
+    Simulation::Initialization::Id last = -1;
     for (auto& grid : layers) {
         if ((layer == -1 || grid.id == layer) && grid.Remove(unit, location)) last = grid.id;
     }
     return last;
 }
 
-bool StartingGrants::Conflict(const StartingUnit& unit, PlotCoord location, Id layer) const {
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
+
+bool StartingGrants::Conflict(const GameCore::Unit::Instance& unit, PlotCoord location, Id layer) const {
     for (const auto& other : occupants.GetUnits(location, layer)) {
         if (other.owner != unit.owner) return true;
         if (other.id != unit.id &&
@@ -878,7 +901,7 @@ bool StartingGrants::Conflict(const StartingUnit& unit, PlotCoord location, Id l
 }
 
 // Linux XP2 RVA 0x2c42d70
-const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit, PlotCoord center,
+const GameCore::Map::IInstance::Plot* StartingGrants::FindAlternateLocation(const GameCore::Unit::Instance& unit, PlotCoord center,
                                                        Id range, bool skip_center, LocationFilter filter) const {
     if (!game.map || !plot) throw std::logic_error("alternate placement requires map queries");
     const auto& map = *game.map;
@@ -894,7 +917,7 @@ const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit,
         }
     }
     Id score = std::numeric_limits<Id>::max();
-    const Map::Plot* best = nullptr;
+    const GameCore::Map::IInstance::Plot* best = nullptr;
     for (std::int64_t q = -std::int64_t{range}; q <= range; ++q) {
         for (std::int64_t r = -std::int64_t{range}; r <= range; ++r) {
             const auto* candidate = map.GetPlotFromDeltaWithRangeCheck(center, q, r, range);
@@ -915,7 +938,7 @@ const Map::Plot* StartingGrants::FindAlternateLocation(const StartingUnit& unit,
 }
 
 // Linux XP2 RVA 0x2c424c0
-Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location, Hash flags,
+Id StartingGrants::IsValidLocation(const GameCore::Unit::Instance& unit, PlotCoord location, Hash flags,
                                     PlotCoord* result, Id range, LocationFilter filter) const {
     if (!game.map || !plot) throw std::logic_error("placement requires map queries");
     const auto* target = game.map->GetPlot(location);
@@ -947,13 +970,13 @@ Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location,
                 invalid_plot = tile.defensible &&
                     (moving.ranged_combat > moving.combat || (flags & 0x40) ||
                      moving.bombard_combat > moving.combat ||
-                     (fortify::IsCombat(moving) && !(flags & 1)));
+                     (Fortify::IsCombat(moving) && !(flags & 1)));
             } else if ((flags & 3) != 3) {
                 invalid_plot = (!moving.enter_foreign && tile.borders_closed) ||
                                (tile.district && tile.district_defense_q8 > 0);
             }
             if (unit.IsBarbarian(game) && unit.GetBarbarianTribeIndex() >= 0 &&
-                (game.capability_manager ? Clans::IsActive(*game.capability_manager) : clans_active)) {
+                (game.capability_manager ? GameCore::Barbarian::ClansManager::IsActive(*game.capability_manager) : clans_active)) {
                 if (!barbarians) throw std::logic_error("clan placement requires the barbarian manager");
                 const auto* tribe = barbarians->GetTribe(unit.GetBarbarianTribeIndex());
                 if (tribe && tribe->GetPlayerBribeTurnsRemaining(tile.owner) > 0) {
@@ -976,45 +999,53 @@ Id StartingGrants::IsValidLocation(const StartingUnit& unit, PlotCoord location,
 }
 
 // Linux XP2 RVA 0x2baa9e0
-Id StartingGrants::Set(StartingUnit& unit, Id x, Id y, Hash options, Hash validation) {
+Id StartingGrants::Set(GameCore::Unit::Instance& unit, Id x, Id y, Hash options, Hash validation) {
     return Set(unit, PlotCoord{x, y}, options, validation);
 }
 
 // Linux XP2 RVA 0x2c41520
-Id StartingGrants::Set(StartingUnit& unit, PlotCoord destination, Hash options, Hash validation) {
+Id StartingGrants::Set(GameCore::Unit::Instance& unit, PlotCoord destination, Hash options, Hash validation) {
     return UnitPlacement(*this, unit).Set(destination, options, validation);
 }
 
+}
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2c299b0
-bool StartingUnit::RestoreVisibility(StartingGrants& grants) {
+bool Instance::RestoreVisibility(Simulation::Initialization::StartingGrants& grants) {
     if (health.IsDead() || operations.IsDelayedDeath() || !GetLocation().IsValid()) return true;
     auto& moving = grants.players.at(owner).movement.units.at(id);
     const auto& game = grants.game;
-    Id state = 0;
+    Simulation::Initialization::Id state = 0;
     if (game.visibility) {
-        TurnUnit view{moving, health, operations, {}, nullptr, GetLocation(), type, hero_class, IsHuman(game)};
-        state = static_cast<Id>(culture_operations::GetLocalPlayerVisibility(game, *game.visibility)
+        Simulation::TurnUnit view{moving, health, operations, {}, nullptr, GetLocation(), type, hero_class, IsHuman(game)};
+        state = static_cast<Simulation::Initialization::Id>(Simulation::CultureOperations::GetLocalPlayerVisibility(game, *game.visibility)
                                     .GetRevealedState(&view));
     }
-    const auto send = [&](PlacementReport report) {
-        report.target = unit_lifetime::GetComponentID(*this);
+    const auto send = [&](Simulation::Initialization::PlacementReport report) {
+        report.target = Simulation::UnitLifetime::GetComponentID(*this);
         if (grants.placement.report) grants.placement.report(*this, report);
     };
     if (state) send({.event = 0xc1300ee7, .location = GetLocation(), .visible = state == 2,
                      .visibility_state = state});
     if (health.damage) send({.event = 0xf8a5ab14, .location = GetLocation(),
                              .damage = health.damage, .max_damage = health.max_damage});
-    const Id charges = std::max(builder::GetBuildCharges(*this), GetReligion().GetSpreadCharges());
+    const Simulation::Initialization::Id charges = std::max(Simulation::Builder::GetBuildCharges(*this), GetReligion().GetSpreadCharges());
     if (charges) send({.event = 0xb2176dc4, .location = GetLocation(), .charges = charges});
-    if (moving.activity != skip_turn::awake)
+    if (moving.activity != Simulation::SkipTurn::awake)
         send({.event = 0xe23b112d, .location = GetLocation(), .activity = moving.activity});
     return true;
 }
 
-UnitPlacement::UnitPlacement(StartingGrants& world, StartingUnit& subject)
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
+
+UnitPlacement::UnitPlacement(StartingGrants& world, GameCore::Unit::Instance& subject)
     : key{subject.owner, subject.id}, operations(subject.operations), grants(&world), unit(&subject) {}
 
-UnitPlacement::UnitPlacement(skip_turn::Manager& member, skip_turn::MoveServices& world,
+UnitPlacement::UnitPlacement(GameCore::Unit::Operations::Manager& member, SkipTurn::MoveServices& world,
                              StartingGrants* live)
     : rules(world.placement_rules), key{member.context.owner, member.context.unit_id},
       operations(member.operations), grants(live ? live : world.ordinary.grants),
@@ -1024,7 +1055,7 @@ void UnitPlacement::Signal(GrantStep step, Id prior) const {
     if (grants && grants->dispatch) grants->dispatch(step, key.owner, unit, prior);
 }
 
-Id UnitPlacement::LocalVisibility(movement::Unit& moving, PlotCoord location, bool arriving) const {
+Id UnitPlacement::LocalVisibility(Simulation::Movement::Unit& moving, PlotCoord location, bool arriving) const {
     if (services && services->ordinary.visibility_state)
         return services->ordinary.visibility_state(*actor, location, arriving);
     if (!grants) return 0;
@@ -1056,7 +1087,7 @@ void UnitPlacement::Report(const PlacementReport& report) const {
     else if (grants && grants->placement.report) grants->placement.report(*unit, report);
 }
 
-void UnitPlacement::CityChanged(const Map::Plot& p, bool arrival) const {
+void UnitPlacement::CityChanged(const GameCore::Map::IInstance::Plot& p, bool arrival) const {
     if (!grants || !grants->plot) return;
     const auto& placement = grants->placement;
     if (!placement.report && !placement.city_unit_changed && !(services && services->ordinary.report)) return;
@@ -1201,7 +1232,7 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
             if (turn) turn->health.embarked = open_water;
             if (effects && effects->embark_changed) effects->embark_changed(*actor, open_water, from.IsValid());
             else if (grants && grants->embark_changed) grants->embark_changed(*unit, open_water, from.IsValid());
-            components::PlacementRules::EmbarkedStateChange(
+            GameCore::Rules::Placement::Instance::EmbarkedStateChange(
                 services ? services->player : roster->movement, key.id, open_water, from.IsValid(),
                 services ? services->reports : grants->reports);
         }
@@ -1219,9 +1250,9 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
                 {static_cast<std::int16_t>(key.owner), 1, key.id});
         }
         if (moved.parent && !moved.parent->IsValid()) moved.parent.reset();
-        moved.moved.emplace(NotificationTarget{static_cast<std::int16_t>(key.owner), 1, key.id},
+        moved.moved.emplace(GameCore::Player::ComponentID{static_cast<std::int16_t>(key.owner), 1, key.id},
                             moved.location, was_visible, visible, transition_type,
-                            moved.parent.value_or(NotificationTarget{}));
+                            moved.parent.value_or(GameCore::Player::ComponentID{}));
         Report(moved);
     } else {
         complete();
@@ -1240,17 +1271,17 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
     else if (grants && grants->entry) grants->entry->UnitMoved(*unit, from);
     else if (effects && effects->improvement_moved) effects->improvement_moved(*actor, from);
     else Signal(GrantStep::improvement_moved, prior);
-    fortify::SetFortifyTurns(operations, 0);
+    Fortify::SetFortifyTurns(operations, 0);
     PlacementPlot tile;
     if (effects && effects->fortification_grants)
         tile.building_fortification = effects->fortification_grants(destination);
     else if (grants && grants->plot) tile = grants->plot(*unit, *dest);
     if (tile.improvement || tile.fortification != 0) {
         if (!tile.improvement_pillaged && tile.fortification > 0)
-            fortify::SetFortifyTurns(operations, tile.fortification);
+            Fortify::SetFortifyTurns(operations, tile.fortification);
     } else {
         for (const auto turns : tile.building_fortification)
-            if (turns > 0) fortify::SetFortifyTurns(operations, turns);
+            if (turns > 0) Fortify::SetFortifyTurns(operations, turns);
     }
     if (grants && unit) grants->game.GetSignals().unit_moved.Emit(unit, from, destination);
     if (effects && effects->aftermath) effects->aftermath(*actor, initial, from);
@@ -1274,13 +1305,13 @@ Id UnitPlacement::Set(PlotCoord destination, Hash options, Hash validation) {
 
 // Linux XP2 RVA 0x2b55f40
 Id StartingGrants::GetTotalWeight(std::span<const WeightedChoice> choices) {
-    return weighted::WeightedVector<Id, 50>::Total(choices);
+    return GameCore::Utilities::WeightedVector<Id, 50>::Total(choices);
 }
 
 // Linux XP2 RVA 0x2b55830
 Id StartingGrants::ChooseByWeight(std::span<const WeightedChoice> choices) {
     const auto roll = game.GetRandNum(static_cast<std::uint16_t>(GetTotalWeight(choices)));
-    return weighted::WeightedVector<Id, 50>::Select(choices, roll, &WeightedChoice::index);
+    return GameCore::Utilities::WeightedVector<Id, 50>::Select(choices, roll, &WeightedChoice::index);
 }
 
 // Linux XP2 RVA 0x2b55220
@@ -1318,10 +1349,18 @@ UnitManager& UnitManager::ForPlayer(const StartingGrants& grants, Id owner) {
     return *manager;
 }
 
-// Linux XP2 RVA 0x24227f0
-void StartingUnit::ChangeEraStrengthModifier(int delta) {
-    health.strength_per_era = static_cast<Id>(Hash(health.strength_per_era) + Hash(delta));
 }
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x24227f0
+void Instance::ChangeEraStrengthModifier(int delta) {
+    health.strength_per_era = static_cast<Simulation::Initialization::Id>(Simulation::Initialization::Hash(health.strength_per_era) + Simulation::Initialization::Hash(delta));
+}
+
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x242ce60
 void UnitManager::ChangeEnableWallAttackWholeGame(Id delta) {
@@ -1338,7 +1377,7 @@ void UnitManager::SetBannedProductionYield(PurchaseYield yield) {
         const auto type = city.queue.GetCurrentProduction(ProductionKind::unit);
         if (type == -1) continue;
         const auto& row = owner.grants->types.at(type);
-        if (harvest::NameToFormationClassType(row.formation_class) != 2)
+        if (Harvest::NameToFormationClassType(row.formation_class) != 2)
             city.queue.PopFront();
     }
 }
@@ -1378,14 +1417,14 @@ void UnitManager::InitializeResourceCosts() {
 
 // Keep both roster views available until after the last subscriber.
 // Linux XP2 RVA 0x2c263f0
-void ReleaseUnit(StartingUnit& unit, const UnitValidation* validation) {
+void ReleaseUnit(GameCore::Unit::Instance& unit, const GameEffects::Validation* validation) {
     unit.SetModifierObject({});
     if (validation) (void)validation->CheckNoUnitReferences(&unit);
     unit.operations.queue.clear();
     unit.disabled_operations.reset();
     unit.archive.formation_changed = nullptr;
     unit.vision.plots.clear();
-    player_operations::ReleaseArchaeology(unit.archaeology);
+    PlayerOperations::ReleaseArchaeology(unit.archaeology);
     unit.archive_id.reset();
     unit.archive = {};
 }
@@ -1565,7 +1604,7 @@ void StartingGrants::AssignBasePromotionsToUnits(Id owner) {
 }
 
 // Linux XP2 RVA 0x2ba71d0
-void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
+void StartingGrants::AssignBasePromotions(GameCore::Unit::Instance* unit) {
     if (!unit) return;
     const Id type = unit->type;
     auto& promotions = State(unit->owner).base_promotions;
@@ -1579,7 +1618,7 @@ void StartingGrants::AssignBasePromotions(StartingUnit* unit) {
 }
 
 // Linux XP2 RVA 0x2c291e0
-bool StartingGrants::CanHaveAbility(const StartingUnit& unit, Id index) const {
+bool StartingGrants::CanHaveAbility(const GameCore::Unit::Instance& unit, Id index) const {
     if (static_cast<Hash>(unit.type) >= types.size() ||
         static_cast<Hash>(index) >= abilities.size()) return false;
     const auto& row = types[unit.type];
@@ -1595,7 +1634,7 @@ bool StartingGrants::CanHaveAbility(const StartingUnit& unit, Id index) const {
 }
 
 // Linux XP2 RVA 0x2c27260
-void StartingGrants::AddInitialAbilities(StartingUnit& unit) {
+void StartingGrants::AddInitialAbilities(GameCore::Unit::Instance& unit) {
     auto& state = unit.veteran;
     const Id count = static_cast<Id>(state.abilities.size());
     for (Id i = 0; i < count; ++i) {
@@ -1622,11 +1661,11 @@ Id StartingGrants::GetUnitBaseLifespan(Id type) const {
     const auto* row = Definition(type);
     if (!row || !row->base_lifespan) return 0;
     if (duration_speed) return duration_speed->AdjustForGameSpeed(*row->base_lifespan, 0x50b150fa);
-    return eras::ScaleByPercentageClamped(*row->base_lifespan, AdjustForGameSpeed(100));
+    return Eras::ScaleByPercentageClamped(*row->base_lifespan, AdjustForGameSpeed(100));
 }
 
 // Linux XP2 RVA 0x2c23dc0
-void StartingGrants::ResetUnit(StartingUnit& unit) {
+void StartingGrants::ResetUnit(GameCore::Unit::Instance& unit) {
     auto& moving = State(unit.owner).movement.units.at(unit.id);
     unit.veteran.abilities.assign(abilities.size(), 0);
     moving.invalid_terrain.assign(terrain_count, false);
@@ -1653,7 +1692,7 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
     else unit.religion.Reset(moving, {});
     unit.EditTrade().Reset();
     unit.hero_ranged_modifier = 0;
-    heroes::RosterHero{&unit}.Reset();
+    GameCore::Unit::Hero{&unit}.Reset();
     if (component) component(UnitComponent::reset, unit);
     unit.disabled_operations.reset();
     if (operation_definitions) {
@@ -1668,7 +1707,7 @@ void StartingGrants::ResetUnit(StartingUnit& unit) {
 
 // Component callbacks supply separate subsystem stores. AI roles are outside the simulator.
 // Linux XP2 RVA 0x2c26ab0
-bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool scratch) {
+bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_levied, bool scratch) {
     auto& player = State(unit.GetOwner());
     auto& moving = player.movement.units.at(unit.GetID());
     moving = {};
@@ -1695,8 +1734,8 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit.vision.through_features = unit.vision.through_terrain = false;
     unit.EditHealthModifiers().Reset(moving);
     unit.health.religious_healing.Reset();
-    unit_sight::SightModifiers::Reset(unit);
-    unit_state::AttackRangeModifiers{unit}.Reset();
+    GameCore::Unit::SightModifiers::Reset(unit);
+    GameCore::Unit::AttackRangeModifiers{unit}.Reset();
     moving.movement_owner = &player;
     if (game.player_lifecycle.diplomacy)
         moving.modifiers.diplomacy = game.players.at(unit.owner).GetDiplomacy();
@@ -1706,7 +1745,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     unit.SetCanAttackAfterMoving(true);
     ResetUnit(unit);
     if (!definition) {
-        unit_sight::SightModifiers::SetSightRange(unit, 3);
+        GameCore::Unit::SightModifiers::SetSightRange(unit, 3);
         moving.remaining_q8 = whole(2);
         return true;
     }
@@ -1714,18 +1753,18 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     moving.combat = unit.health.combat = type.combat;
     moving.ranged_combat = type.ranged;
     moving.bombard_combat = type.bombard;
-    moving.base_moves = movement::GetBaseMoves(type);
+    moving.base_moves = Simulation::Movement::GetBaseMoves(type);
     moving.can_capture = type.capture;
     moving.can_attack = type.attack;
-    unit_sight::SightModifiers::SetSightRange(unit, type.sight);
+    GameCore::Unit::SightModifiers::SetSightRange(unit, type.sight);
     unit.range = type.range;
     moving.remaining_q8 = whole(moving.GetMaxMoves());
-    unit.build_charges = movement::GetBuildCharges(type);
+    unit.build_charges = Simulation::Movement::GetBuildCharges(type);
     unit.park_charges = type.park_charges;
     unit.disaster_charges = type.disaster_charges;
     unit.religion.Initialize(unit, moving, type);
     if (component) component(UnitComponent::rock_band, unit);
-    heroes::RosterHero{}.Initialize(unit);
+    GameCore::Unit::Hero{}.Initialize(unit);
     if (component) component(UnitComponent::hero, unit);
     if (type.archaeologist) {
         unit.EditArchaeology().Initialize(unit.id);
@@ -1738,7 +1777,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     AddInitialAbilities(unit);
     Signal(GrantStep::initial_abilities, unit.owner, &unit);
     AssignBasePromotions(&unit);
-    if (unit_progression::GetInitialLevel(type) >= 2 && !scratch) {
+    if (UnitProgression::GetInitialLevel(type) >= 2 && !scratch) {
         if (experience) {
             auto& xp = GetExperience(unit);
             xp.ChangeExperience(xp.GetExperienceForNextLevel());
@@ -1749,7 +1788,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
     const auto hero_class = hero_manager ? hero_manager->GetUnitHeroClassType(unit.type)
         : hero == hero_types.end() ? -1 : static_cast<Id>(hero - hero_types.begin());
     if (hero_class != -1) {
-        if (hero_manager) heroes::RosterHero{&unit}.Set(hero_class, *hero_manager);
+        if (hero_manager) GameCore::Unit::Hero{&unit}.Set(hero_class, *hero_manager);
         else {
             unit.hero_class = hero_class;
             unit.health.hero = true;
@@ -1764,7 +1803,7 @@ bool StartingGrants::InitializeUnit(StartingUnit& unit, bool starts_levied, bool
 }
 
 // Linux XP2 RVA 0x2b04e20
-void StartingGrants::CreateFormation(StartingUnit& unit) {
+void StartingGrants::CreateFormation(GameCore::Unit::Instance& unit) {
     auto& state = State(unit.owner);
     auto& roster = state.movement;
     auto& member = roster.units.at(unit.id);
@@ -1789,12 +1828,12 @@ void StartingGrants::CreateFormation(StartingUnit& unit) {
 }
 
 // Linux XP2 RVA 0x2ba4f30
-StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParameters params) {
+GameCore::Unit::Instance* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParameters params) {
     const auto* def = FindUnitDefinition(hash);
     if (!def) return nullptr;
     auto& state = State(owner);
     auto& roster = state.movement;
-    StartingUnit* unit = nullptr;
+    GameCore::Unit::Instance* unit = nullptr;
     if (state.units.size() < 0x10000 && !state.FindByID(params.id)) {
         const auto& player = owner == Initializer::scratch_id ? game.scratch_player : game.players.at(owner);
         if (!formations && roster.formations.Find(params.formation))
@@ -1804,7 +1843,7 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
         unit = params.id == none ? state.AddUnitSlot() : state.AddUnitSlotAt(params.id);
         const auto id = unit->id;
         unit->type = static_cast<Id>(def - types.data());
-        unit->GetAutoArchive() = unit_lifetime::GetComponentID(*unit).GetBits();
+        unit->GetAutoArchive() = UnitLifetime::GetComponentID(*unit).GetBits();
         auto& moving = roster.units.at(id);
         if (InitializeUnit(*unit, params.starts_levied, player.IsScratch())) {
             state.peak_units = std::max(state.peak_units, static_cast<Hash>(state.units.size()));
@@ -1830,21 +1869,21 @@ StartingUnit* StartingGrants::Create(Id owner, Hash hash, Hash city, UnitParamet
 }
 
 // Linux XP2 RVA 0x26aefa0
-StartingUnit* StartingGrants::InitUnit(Id owner, PlotCoord location, Hash hash, Hash city) {
+GameCore::Unit::Instance* StartingGrants::InitUnit(Id owner, PlotCoord location, Hash hash, Hash city) {
     auto* unit = Create(owner, hash, city);
     if (unit && location.IsValid()) Set(*unit, location, true);
     return unit;
 }
 
 // Linux XP2 RVA 0x26aef20
-StartingUnit* StartingGrants::InitUnit(Id owner, Id type, PlotCoord location) {
+GameCore::Unit::Instance* StartingGrants::InitUnit(Id owner, Id type, PlotCoord location) {
     const auto* def = FindUnitDefinition(static_cast<Hash>(type));
     return def ? InitUnit(owner, location, def->hash) : nullptr;
 }
 
 // Linux XP2 RVA 0x26aeeb0
-StartingUnit* StartingGrants::InitUnitByName(Id owner, const char* name, PlotCoord location) {
-    return InitUnit(owner, location, MakeHash(name));
+GameCore::Unit::Instance* StartingGrants::InitUnitByName(Id owner, const char* name, PlotCoord location) {
+    return InitUnit(owner, location, GameCore::Utilities::MakeHash(name));
 }
 
 // Linux XP2 RVA 0x2b2b000
@@ -1926,21 +1965,21 @@ void StartingGrants::InitializeStartingState(Id owner) {
     }
     for (const auto& gov : rules.governments) {
         if (gov.id == -1 || gov.change) continue;
-        const policies::Context context{policies, civics, state.culture, techs, state.techs,
+        const Policies::Context context{policies, civics, state.culture, techs, state.techs,
             game.GetCurrentGameTurn(), ConfiguredEra(), player.era};
         state.policies.SetCurrentGovernment(context, gov.id, state.policy_observer);
     }
     for (Id civic : rules.starting_civics) {
-        if (civic != -1) state.culture.SetProgressingCivic(civics, civic, civics::InsertMode::Replace);
+        if (civic != -1) state.culture.SetProgressingCivic(civics, civic, Simulation::Civics::InsertMode::Replace);
     }
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization
 
-namespace c6::initialization {
+namespace GameCore::Map {
 
 // XP2 pending 0x2a4f050
-void UnitLayer::Construct(unsigned int uiID, GameCore::Map::SparseComponentIDGrid * pkGrid) {
+void SparseComponentIDGridEntry::Construct(unsigned int uiID, GameCore::Map::SparseComponentIDGrid * pkGrid) {
     /* XP2 assembly
     0x2a4f050: mov    DWORD PTR [rdi],esi
     0x2a4f052: mov    QWORD PTR [rdi+0x8],rdx
@@ -1948,10 +1987,6 @@ void UnitLayer::Construct(unsigned int uiID, GameCore::Map::SparseComponentIDGri
     */
     ::xp2::unimplemented(0x2a4f050);
 }
-
-} // namespace c6::initialization
-
-namespace c6::initialization {
 
 // XP2 pending 0x2a4e240
 void UnitContainer::Destruct() {
@@ -2123,12 +2158,12 @@ AutoVariableString UnitContainer::toString() const {
     ::xp2::unimplemented(0x2a4ebe0);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Map
 
-namespace c6::initialization {
+namespace GameCore::Unit {
 
 // XP2 pending 0x1fe4f00
-GameCore::IDType StartingUnit::GetAiController() const {
+GameCore::IDType Instance::GetAiController() const {
     /* XP2 assembly
     0x1fe4f00: mov    eax,DWORD PTR [rdi+0x308]
     0x1fe4f06: ret
@@ -2137,7 +2172,7 @@ GameCore::IDType StartingUnit::GetAiController() const {
 }
 
 // XP2 pending 0x213ca00
-const GameCore::AI::Planning::Instance * StartingUnit::GetAiPlanner() const {
+const GameCore::AI::Planning::Instance * Instance::GetAiPlanner() const {
     /* XP2 assembly
     0x213ca00: mov    rax,QWORD PTR [rdi+0xbc8]
     0x213ca07: ret
@@ -2146,7 +2181,7 @@ const GameCore::AI::Planning::Instance * StartingUnit::GetAiPlanner() const {
 }
 
 // XP2 pending 0x265ae30
-const GameCore::Unit::Hero & StartingUnit::GetHero() const {
+const GameCore::Unit::Hero & Instance::GetHero() const {
     /* XP2 assembly
     0x265ae30: lea    rax,[rdi+0xce8]
     0x265ae37: ret
@@ -2155,7 +2190,7 @@ const GameCore::Unit::Hero & StartingUnit::GetHero() const {
 }
 
 // XP2 pending 0x265ae50
-GameCore::Unit::Hero & StartingUnit::EditHero() {
+GameCore::Unit::Hero & Instance::EditHero() {
     /* XP2 assembly
     0x265ae50: add    rdi,0xcd8
     0x265ae57: jmp    1f94a20 <FAutoVariable<GameCore::Unit::Hero, GameCore::Unit::Instance>::edit()@plt>
@@ -2164,12 +2199,12 @@ GameCore::Unit::Hero & StartingUnit::EditHero() {
 }
 
 // Linux XP2 RVA 0x265af30
-bool StartingUnit::IsHero() const {
-    return c6::heroes::RosterHero(const_cast<StartingUnit*>(this)).IsHero();
+bool Instance::IsHero() const {
+    return Hero(const_cast<Instance*>(this)).IsHero();
 }
 
 // XP2 pending 0x26d74f0
-void StartingUnit::SetAiGoal(const GameCore::PlotCoord & goal) {
+void Instance::SetAiGoal(const GameCore::PlotCoord & goal) {
     /* XP2 assembly
     0x26d74f0: add    rdi,0x310
     0x26d74f7: jmp    1eb6380 <void CopyAssignment<GameCore::PlotCoord, FAutoVariable<GameCore::PlotCoord, GameCore::Unit::Instance> >(FAutoVariable<GameCore::PlotCoord, GameCore::Unit::Instance>&, GameCore::PlotCoord const&)@plt>
@@ -2178,7 +2213,7 @@ void StartingUnit::SetAiGoal(const GameCore::PlotCoord & goal) {
 }
 
 // XP2 pending 0x26d75c0
-GameCore::PlotCoord StartingUnit::GetAiGoal() const {
+GameCore::PlotCoord Instance::GetAiGoal() const {
     /* XP2 assembly
     0x26d75c0: push   rbx
     0x26d75c1: mov    rbx,rdi
@@ -2192,7 +2227,7 @@ GameCore::PlotCoord StartingUnit::GetAiGoal() const {
 }
 
 // XP2 pending 0x2805b90
-GameCore::PlayerTypes StartingUnit::GetBarbarianTargetPlayer() const {
+GameCore::PlayerTypes Instance::GetBarbarianTargetPlayer() const {
     /* XP2 assembly
     0x2805b90: mov    eax,DWORD PTR [rdi+0x618]
     0x2805b96: ret
@@ -2201,7 +2236,7 @@ GameCore::PlayerTypes StartingUnit::GetBarbarianTargetPlayer() const {
 }
 
 // XP2 pending 0x2c26a70
-void StartingUnit::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2c26a70: push   rbx
     0x2c26a71: mov    rbx,rdi
@@ -2214,7 +2249,7 @@ void StartingUnit::Destruct() {
 }
 
 // XP2 pending 0x2c26a90
-bool StartingUnit::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2c26a90: test   esi,esi
     0x2c26a92: sete   al
@@ -2224,7 +2259,7 @@ bool StartingUnit::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2c26aa0
-bool StartingUnit::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2c26aa0: test   esi,esi
     0x2c26aa2: sete   al
@@ -2234,7 +2269,7 @@ bool StartingUnit::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2c27370
-void StartingUnit::SetImmobile(bool bValue) {
+void Instance::SetImmobile(bool bValue) {
     /* XP2 assembly
     0x2c27370: push   rax
     0x2c27371: mov    BYTE PTR [rsp+0x7],sil
@@ -2248,15 +2283,15 @@ void StartingUnit::SetImmobile(bool bValue) {
 }
 
 // Linux XP2 RVA 0x2c28c90
-void StartingUnit::ChangeDisasterCharges(int change, skip_turn::Effects* reports) {
-    const Id previous = disaster_charges;
-    disaster_charges = std::max(0, Id(Hash(previous) + Hash(change)));
+void Instance::ChangeDisasterCharges(int change, Simulation::SkipTurn::Effects* reports) {
+    const Simulation::Initialization::Id previous = disaster_charges;
+    disaster_charges = std::max(0, Simulation::Initialization::Id(Simulation::Initialization::Hash(previous) + Simulation::Initialization::Hash(change)));
     if (change && reports)
-        reports->Send(owner, id, {skip_turn::EventType(0xb2176dc4), 0, disaster_charges, previous});
+        reports->Send(owner, id, {Simulation::SkipTurn::EventType(0xb2176dc4), 0, disaster_charges, previous});
 }
 
 // Linux XP2 RVA 0x2c28d20
-const char * StartingUnit::GetName() const {
+const char * Instance::GetName() const {
     const auto* definition = GameCore::Definitions::GetUnitDefinitions().Find(type);
     if (!definition) return "Unknown Unit";
     if (IsGreatPerson()) {
@@ -2267,13 +2302,17 @@ const char * StartingUnit::GetName() const {
 }
 
 // Linux XP2 RVA 0x2c28e00
-int StartingUnit::GetNoDefensiveBonusCount() const { return 0; }
+int Instance::GetNoDefensiveBonusCount() const { return 0; }
 
 // Linux XP2 RVA 0x2c29040
-void StartingUnit::ChangeUpgradeDiscount(int iDiscount) {
-    veteran.discount = static_cast<Id>(std::int64_t{veteran.discount} + iDiscount);
+void Instance::ChangeUpgradeDiscount(int iDiscount) {
+    veteran.discount = static_cast<Simulation::Initialization::Id>(std::int64_t{veteran.discount} + iDiscount);
     if (veteran.discount < 0) veteran.discount = 0;
 }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
 
 // Resolve the live grant catalog in the same order as Types::GetTypeIndexT.
 Id StartingGrants::AbilityIndex(Hash key) const {
@@ -2285,14 +2324,18 @@ Id StartingGrants::AbilityIndex(Hash key) const {
     return -1;
 }
 
+}
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2c295b0
-Id StartingUnit::GetAbilityCount(const StartingGrants& grants, Id ability) const {
-    const Id index = grants.AbilityIndex(ability);
-    return Hash(index) < veteran.abilities.size() ? veteran.abilities[index] : 0;
+Simulation::Initialization::Id Instance::GetAbilityCount(const Simulation::Initialization::StartingGrants& grants, Simulation::Initialization::Id ability) const {
+    const Simulation::Initialization::Id index = grants.AbilityIndex(ability);
+    return Simulation::Initialization::Hash(index) < veteran.abilities.size() ? veteran.abilities[index] : 0;
 }
 
 // XP2 pending 0x2c29880
-bool StartingUnit::RestoreVisualState() {
+bool Instance::RestoreVisualState() {
     /* XP2 assembly
     0x2c29880: push   r14
     0x2c29882: push   rbx
@@ -2373,4 +2416,4 @@ bool StartingUnit::RestoreVisualState() {
     ::xp2::unimplemented(0x2c29880);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Unit

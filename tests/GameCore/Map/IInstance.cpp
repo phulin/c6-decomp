@@ -12,9 +12,8 @@
 
 namespace {
 
-using c6::Hexspace;
-using c6::Map;
-using c6::PlotCoord;
+using Simulation::Hexspace;
+using Simulation::PlotCoord;
 
 constexpr auto smallest = std::numeric_limits<std::int32_t>::min();
 constexpr auto largest = std::numeric_limits<std::int32_t>::max();
@@ -64,15 +63,15 @@ void conversion() {
         check(Hexspace::XToPlotX(q, y) == x && Hexspace::XToPlotX(axial) == x,
               "Both inverse conversions restore x with 32-bit wrapping");
     }
-    check(Map::CoordRange(-12, 6, true) == 6 && Map::CoordRange(-13, 6, true) == 5 &&
-              Map::CoordRange(12, 6, true) == 0 && Map::CoordRange(5, 6, true) == 5 &&
-              Map::CoordRange(smallest, 6, true) == 4 && Map::CoordRange(-2, 0, false) == -2,
+    check(GameCore::Map::IInstance::CoordRange(-12, 6, true) == 6 && GameCore::Map::IInstance::CoordRange(-13, 6, true) == 5 &&
+              GameCore::Map::IInstance::CoordRange(12, 6, true) == 0 && GameCore::Map::IInstance::CoordRange(5, 6, true) == 5 &&
+              GameCore::Map::IInstance::CoordRange(smallest, 6, true) == 4 && GameCore::Map::IInstance::CoordRange(-2, 0, false) == -2,
           "CoordRange treats negative and positive exact multiples differently");
-    check(Map::CoordRange(-1, smallest, true) == largest && Map::CoordRange(8, -3, true) == 2,
+    check(GameCore::Map::IInstance::CoordRange(-1, smallest, true) == largest && GameCore::Map::IInstance::CoordRange(8, -3, true) == 2,
           "Signed division and wrapping addition also handle negative divisors");
     for (auto pair : {PlotCoord{1, 0}, PlotCoord{smallest, -1}}) {
         try {
-            (void)Map::CoordRange(pair.x, pair.y, true);
+            (void)GameCore::Map::IInstance::CoordRange(pair.x, pair.y, true);
             check(false, "A division fault must be rejected");
         } catch (const std::invalid_argument&) {
         }
@@ -113,7 +112,7 @@ void validity() {
 }
 
 void distance() {
-    const Map cylinder(6, 4, true, false), vertical(6, 4, false, true);
+    const GameCore::Map::IInstance cylinder(6, 4, true, false), vertical(6, 4, false, true);
     check(cylinder.GetPlotDistance(0, 1, 5, 1) == 1 && cylinder.GetPlotDistance({5, 1}, {0, 1}) == 1 &&
               cylinder.GetPlotDistance({0, 0}, {14, 0}) == 8,
           "Both instance overloads try exactly one horizontal seam in either direction");
@@ -125,27 +124,27 @@ void distance() {
     check(Hexspace::Distance(-3, -4) == 7, "Same-sign axial deltas add");
     check(Hexspace::Distance(3, -4) == 4, "Opposite-sign axial deltas take the maximum");
     check(Hexspace::Distance(largest, 1) == smallest, "Same-sign distance wraps on overflow");
-    check(Map::GetPlotDistance({0, -1}, {1, 0}, 44, 26, false, false) == 1,
+    check(GameCore::Map::IInstance::GetPlotDistance({0, -1}, {1, 0}, 44, 26, false, false) == 1,
           "Odd negative rows use the floor of half the row");
-    check(Map::GetPlotDistance(0, 0, 43, 0, 44, 26, true, false) == 1,
+    check(GameCore::Map::IInstance::GetPlotDistance(0, 0, 43, 0, 44, 26, true, false) == 1,
           "The horizontal seam connects the endpoints");
-    check(Map::GetPlotDistance(43, 0, 0, 0, 44, 26, true, false) == 1,
+    check(GameCore::Map::IInstance::GetPlotDistance(43, 0, 0, 0, 44, 26, true, false) == 1,
           "The horizontal seam works in both directions");
-    check(Map::GetPlotDistance(0, 0, 100, 0, 44, 26, true, false) == 56,
+    check(GameCore::Map::IInstance::GetPlotDistance(0, 0, 100, 0, 44, 26, true, false) == 56,
           "Horizontal wrap tests one map width in each direction");
-    check(Map::GetPlotDistance(0, 0, 0, 25, 44, 26, false, true) == 25,
+    check(GameCore::Map::IInstance::GetPlotDistance(0, 0, 0, 25, 44, 26, false, true) == 25,
           "Vertical wrap and map height do not affect distance");
-    check(Map::GetPlotDistance(1073741823, smallest, 0, 0, 0, 0, false, false) == 0,
+    check(GameCore::Map::IInstance::GetPlotDistance(1073741823, smallest, 0, 0, 0, 0, false, false) == 0,
           "The smallest row has the stock positive offset");
-    check(Map::GetPlotDistance(0, 0, smallest, 1, 0, 0, false, false) == 1,
+    check(GameCore::Map::IInstance::GetPlotDistance(0, 0, smallest, 1, 0, 0, false, false) == 1,
           "Opposite-sign deltas compare wrapped absolute values as signed");
-    check(Map::GetPlotDistance(smallest, 1, 0, 0, 0, 0, false, false) == smallest + 1,
+    check(GameCore::Map::IInstance::GetPlotDistance(smallest, 1, 0, 0, 0, 0, false, false) == smallest + 1,
           "Delta order is observable when the column delta is the smallest integer");
-    check(Map::GetPlotDistance(0, 0, 0, 1, smallest, 0, true, false) == 1,
+    check(GameCore::Map::IInstance::GetPlotDistance(0, 0, 0, 1, smallest, 0, true, false) == 1,
           "The stock wrapping calculation uses second minus first");
-    check(Map::GetPlotDistance(0, 1, 0, 0, smallest, 0, true, false) == smallest + 1,
+    check(GameCore::Map::IInstance::GetPlotDistance(0, 1, 0, 0, smallest, 0, true, false) == smallest + 1,
           "Reversing the endpoints can change the stock wrapped distance on overflow");
-    check(Map::GetPlotDistance(-2, -3, 0, 0, smallest, 0, true, false) == 3,
+    check(GameCore::Map::IInstance::GetPlotDistance(-2, -3, 0, 0, smallest, 0, true, false) == 3,
           "The stock delta order applies to negative odd rows");
 }
 
@@ -154,28 +153,28 @@ void adjacency() {
         PlotCoord{0, 1}, PlotCoord{1, 0}, invalid, invalid, PlotCoord{43, 0}, PlotCoord{43, 1},
     };
     for (std::int32_t direction = 0; direction < 6; ++direction) {
-        check(Map::GetAdjacentPlotCoord({0, 0}, direction, 44, 26, true, false) ==
+        check(GameCore::Map::IInstance::GetAdjacentPlotCoord({0, 0}, direction, 44, 26, true, false) ==
                   north_edge[direction],
               "Each direction respects row parity and the horizontal seam");
     }
-    check(Map::GetAdjacentPlotCoord(0, 1, 0, 44, 26, false, false) == PlotCoord{1, 2},
+    check(GameCore::Map::IInstance::GetAdjacentPlotCoord(0, 1, 0, 44, 26, false, false) == PlotCoord{1, 2},
           "Northeast advances one column from an odd row");
-    check(Map::GetAdjacentPlotCoord(0, 0, 3, 44, 26, true, true) == PlotCoord{43, 25},
+    check(GameCore::Map::IInstance::GetAdjacentPlotCoord(0, 0, 3, 44, 26, true, true) == PlotCoord{43, 25},
           "Both axes can wrap independently");
-    check(Map::GetAdjacentPlotCoord(44, 27, -1, 44, 26, true, true) == PlotCoord{0, 1},
+    check(GameCore::Map::IInstance::GetAdjacentPlotCoord(44, 27, -1, 44, 26, true, true) == PlotCoord{0, 1},
           "The current coordinate is subject to positive wrapping");
-    check(Map::GetAdjacentPlotCoord(-44, 0, -1, 44, 26, true, true) == invalid,
+    check(GameCore::Map::IInstance::GetAdjacentPlotCoord(-44, 0, -1, 44, 26, true, true) == invalid,
           "A negative exact multiple of the width is out of range");
-    check(Map::GetAdjacentPlotCoord(0, -26, -1, 44, 26, true, true) == invalid,
+    check(GameCore::Map::IInstance::GetAdjacentPlotCoord(0, -26, -1, 44, 26, true, true) == invalid,
           "A negative exact multiple of the height is out of range");
 }
 
 void plot_access() {
-    const Map map(7, 4, true, false);
+    const GameCore::Map::IInstance map(7, 4, true, false);
     const auto* plot = map.GetPlot(19);
     check(plot->GetX() == 5 && plot->GetY() == 2 && plot->GetLocation() == PlotCoord{5, 2} &&
               plot->GetIndex(map) == 19, "Stored plot coordinates resolve on the supplied map");
-    const Map::Plot synthetic{4, {65535, 32768}};
+    const GameCore::Map::IInstance::Plot synthetic{4, {65535, 32768}};
     check(synthetic.GetX() == -1 && synthetic.GetY() == -32768 &&
               synthetic.GetLocation() == PlotCoord{-1, -32768} &&
               synthetic.GetIndex(map) == -229377,
@@ -183,11 +182,11 @@ void plot_access() {
 }
 
 void lookup() {
-    const Map cylinder(7, 4, true, false), vertical(3, 5, false, true);
+    const GameCore::Map::IInstance cylinder(7, 4, true, false), vertical(3, 5, false, true);
     check(cylinder.IsWrapX() && !cylinder.IsWrapY() && !vertical.IsWrapX() && vertical.IsWrapY() &&
           cylinder.GetGridWidth() == 7 && cylinder.GetGridHeight() == 4 &&
           vertical.GetGridWidth() == 3 && vertical.GetGridHeight() == 5, "Independent map axes");
-    const Map map(6, 4, true, true);
+    const GameCore::Map::IInstance map(6, 4, true, true);
     check(map.GetPlotCount() == 24 && map.IsPlot(23) && !map.IsPlot(24) && !map.IsPlot(-1),
           "Index bounds use an unsigned comparison");
     check(map.IsPlot(5, 3) && !map.IsPlot(6, 0) && !map.IsPlot({-1, 2}) && !map.IsPlot({2, 4}),
@@ -218,7 +217,7 @@ void lookup() {
     check(map.GetPlot(smallest, largest) == map.GetPlot(22), "Signed remainder handles both extremes");
     for (int width : {-1, 0, largest}) {
         try {
-            Map unsupported(width, 2, false, false);
+            GameCore::Map::IInstance unsupported(width, 2, false, false);
             check(false, "Reject unsupported dense map sizes");
         } catch (const std::invalid_argument&) {
         }
@@ -226,7 +225,7 @@ void lookup() {
 }
 
 void deltas() {
-    const Map map(6, 4, true, false);
+    const GameCore::Map::IInstance map(6, 4, true, false);
     check(map.GetPlotAtHex(-1, 3) == map.GetPlot(18), "Axial x is converted using the target row");
     check(map.GetPlotFromDelta({0, 1}, -1, 0) == map.GetPlot(11) &&
               map.GetPlotIndexFromDelta({0, 1}, -1, 0) == -1,
@@ -238,17 +237,17 @@ void deltas() {
               map.GetPlotIndexFromDeltaWithRangeCheck({0, 1}, 1, 1, 2) == 14 &&
               map.GetPlotIndexFromDelta({0, 1}, 1, -1) == 1,
           "Axial range and row parity both affect the result");
-    check(Map::WrapCoordDifference(3, 6, true) == 3 && Map::WrapCoordDifference(-3, 6, true) == -3 &&
-              Map::WrapCoordDifference(14, 6, true) == 8 && Map::WrapCoordDifference(-4, 6, true) == 2 &&
-              Map::WrapCoordDifference(-4, 6, false) == -4,
+    check(GameCore::Map::IInstance::WrapCoordDifference(3, 6, true) == 3 && GameCore::Map::IInstance::WrapCoordDifference(-3, 6, true) == -3 &&
+              GameCore::Map::IInstance::WrapCoordDifference(14, 6, true) == 8 && GameCore::Map::IInstance::WrapCoordDifference(-4, 6, true) == 2 &&
+              GameCore::Map::IInstance::WrapCoordDifference(-4, 6, false) == -4,
           "Wrapping adjusts once and preserves half-width ties");
-    check(Map::GetPlotDelta({0, 0}, {5, 2}, 6, 4, true, true) == PlotCoord{2, -2} &&
-              Map::GetPlotDelta({0, 0}, {14, 0}, 6, 4, true, false) == PlotCoord{-2, 0},
+    check(GameCore::Map::IInstance::GetPlotDelta({0, 0}, {5, 2}, 6, 4, true, true) == PlotCoord{2, -2} &&
+              GameCore::Map::IInstance::GetPlotDelta({0, 0}, {14, 0}, 6, 4, true, false) == PlotCoord{-2, 0},
           "Plot delta wraps before and after axial conversion and returns first minus second");
 }
 
 void direction() {
-    const Map map(6, 4, true, false);
+    const GameCore::Map::IInstance map(6, 4, true, false);
     constexpr std::array indices{13, 7, 1, 0, 11, 12};
     for (int d = 0; d < 6; ++d) {
         const auto* plot = map.GetAdjacentPlot({0, 1}, d);
@@ -323,10 +322,10 @@ void enumeration() {
 }
 
 void closures() {
-    const Map map(6, 4, true, false);
-    for (auto closure : {&Map::VisitNeighbor, &Map::VisitRing, &Map::VisitRingClockwise}) {
+    const GameCore::Map::IInstance map(6, 4, true, false);
+    for (auto closure : {&GameCore::Map::IInstance::VisitNeighbor, &GameCore::Map::IInstance::VisitRing, &GameCore::Map::IInstance::VisitRingClockwise}) {
         std::vector<int> seen;
-        const Map::Visitor visit = [&](const Map::Plot* plot) { seen.push_back(plot->index); };
+        const GameCore::Map::IInstance::Visitor visit = [&](const GameCore::Map::IInstance::Plot* plot) { seen.push_back(plot->index); };
         (map.*closure)({-2, 3}, visit);
         (map.*closure)({2, 4}, visit);
         (map.*closure)({-10000, 2}, visit);
@@ -342,10 +341,10 @@ void closures() {
 }
 
 void traversal_overloads() {
-    const Map map(7, 7, false, false);
+    const GameCore::Map::IInstance map(7, 7, false, false);
     const auto* center = map.GetPlot(17);
     std::vector<int> seen;
-    const auto collect = [&](const Map::Plot* plot) { seen.push_back(plot->index); };
+    const auto collect = [&](const GameCore::Map::IInstance::Plot* plot) { seen.push_back(plot->index); };
     for (bool pointer : {false, true}) {
         seen.clear();
         if (pointer) map.IterateNeighbors(center, 1, collect);
@@ -373,10 +372,10 @@ void traversal_overloads() {
             ++live;
         }
         ~CountCopies() { --live; }
-        void operator()(const Map::Plot*) const { throw std::runtime_error("stop"); }
+        void operator()(const GameCore::Map::IInstance::Plot*) const { throw std::runtime_error("stop"); }
     };
     int copies = 0, live = 0;
-    const Map::Visitor visit = CountCopies{copies, live};
+    const GameCore::Map::IInstance::Visitor visit = CountCopies{copies, live};
     copies = 0;
     try {
         map.IterateRing(center->location, 1, visit);
@@ -388,7 +387,7 @@ void traversal_overloads() {
     seen.clear();
     try {
         map.IterateNeighbors(3, 2, std::numeric_limits<std::uint32_t>::max(),
-                             [&](const Map::Plot* plot) {
+                             [&](const GameCore::Map::IInstance::Plot* plot) {
             collect(plot);
             if (seen.size() == 3) throw std::runtime_error("stop");
         });
@@ -399,9 +398,9 @@ void traversal_overloads() {
 }
 
 void traversal() {
-    const Map map(7, 7, false, false);
+    const GameCore::Map::IInstance map(7, 7, false, false);
     std::vector<int> seen;
-    const auto collect = [&](const Map::Plot* plot) { seen.push_back(plot->index); };
+    const auto collect = [&](const GameCore::Map::IInstance::Plot* plot) { seen.push_back(plot->index); };
     map.IterateRing(3, 2, 2, collect);
     check(seen == std::vector{32, 31, 15, 8, 4, 11, 2, 3, 19, 25, 30, 22},
           "Regular ring visits corners and their intermediate points in host order");
@@ -419,12 +418,12 @@ void traversal() {
     map.IterateNeighbors(0, 0, 1, collect);
     check(seen == std::vector{0, 0, 0, 7, 1}, "Zero radius emits the center and null plots are skipped");
     seen.clear();
-    const Map narrow(2, 3, true, false);
+    const GameCore::Map::IInstance narrow(2, 3, true, false);
     narrow.IterateRing(0, 1, 1, collect);
     check(seen == std::vector{5, 3, 1, 0, 3, 4}, "Wrapped duplicates are visited twice");
     seen.clear();
     try {
-        map.IterateNeighbors(3, 2, 1, [&](const Map::Plot* plot) {
+        map.IterateNeighbors(3, 2, 1, [&](const GameCore::Map::IInstance::Plot* plot) {
             collect(plot);
             map.IterateRing(0, 0, 0, collect);
             if (plot->index == 24) {
@@ -438,10 +437,10 @@ void traversal() {
 }
 
 void edges() {
-    Map map(5, 4, true, false);
+    GameCore::Map::IInstance map(5, 4, true, false);
     check(map.GetGridDimensions() == std::array{5, 4} && map.GetMaxPlotDistance() == 4 &&
-          Map(5, 4, false, true).GetMaxPlotDistance() == 5 &&
-          Map(1, 1, true, true).GetMaxPlotDistance() == 1, "dimensions and wrapped extrema");
+          GameCore::Map::IInstance(5, 4, false, true).GetMaxPlotDistance() == 5 &&
+          GameCore::Map::IInstance(1, 1, true, true).GetMaxPlotDistance() == 1, "dimensions and wrapped extrema");
     check(map.EditPlotFromDelta({0, 2}, -1, 0) == map.GetPlot(14) &&
           map.EditPlotFromDeltaWithRangeCheck({0, 2}, -1, 0, 1) == map.GetPlot(14) &&
           !map.EditPlotFromDeltaWithRangeCheck({0, 2}, -1, -1, 1) &&
@@ -493,9 +492,9 @@ void edges() {
 void command() {
     std::istringstream input("0 0 0 -9998 0 0 0\n1 44 1 0 0 +43 0\n2 44 26 1 0 0 0 4\n");
     std::ostringstream output;
-    c6::geometry_command(input, output);
-    c6::geometry_command(input, output);
-    c6::geometry_command(input, output);
+    Simulation::geometry_command(input, output);
+    Simulation::geometry_command(input, output);
+    Simulation::geometry_command(input, output);
     check(output.str() == "1\n1\n43 0\n", "Commands consume a single line and emit decimal output");
 
     for (const char* request : {
@@ -506,7 +505,7 @@ void command() {
         std::istringstream malformed(request);
         std::ostringstream result;
         try {
-            c6::geometry_command(malformed, result);
+            Simulation::geometry_command(malformed, result);
             check(false, "Malformed geometry commands must throw");
         } catch (const std::invalid_argument&) {
             check(result.str().empty(), "Malformed geometry commands have no output");

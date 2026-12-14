@@ -9,7 +9,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d87f00
-void HeroNavalGoldRaid::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroNavalGoldRaid::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -41,7 +41,7 @@ bool HeroNavalGoldRaid::PlotHasValidTarget(const Actor& actor, const HeroPlot& p
         const auto* unit = find(id);
         if (!unit) continue;
         const auto& moving = movement(*unit).units.at(id.id);
-        if (c6::fortify::IsCombat(moving) && moving.domain == 0) return true;
+        if (Simulation::Fortify::IsCombat(moving) && moving.domain == 0) return true;
     }
     const auto& cities = state.manager.world->cities;
     const int improvement = cities.plots.at(plot.index).improvement;
@@ -69,8 +69,8 @@ void HeroNavalGoldRaid::Start(Actor& actor, const Command& command) {
         else units().entry->UnitActivateImprovement(&hero, units().game.map->GetPlot(at));
     }
     const auto location = ship ? ship->GetLocation() : at;
-    actor.operations.Send({c6::skip_turn::EventType(0x202a89dd), 0, location.x, location.y, location});
-    if (ship) c6::combat::ChangeDamage(ship->health, 50, hero.owner, *state.health);
+    actor.operations.Send({Simulation::SkipTurn::EventType(0x202a89dd), 0, location.x, location.y, location});
+    if (ship) Simulation::Combat::ChangeDamage(ship->health, 50, hero.owner, *state.health);
     grant(actor, state.manager.world->cities.yield_rules->defs.types.gold,
           GetCurrentScaledValue(hero.owner, m_iBaseRaidGold, true));
     HeroBaseHandler::Start(actor, command);
@@ -120,8 +120,8 @@ Localization::String HeroNavalGoldRaid::GetCommandHelpText(GameCore::PlayerTypes
 }
 
 // Linux XP2 RVA 0x2d88840
-std::shared_ptr<c6::unit_commands::Parameters> HeroNavalGoldRaid::MakeParameters() const {
-    return std::make_shared<c6::unit_commands::Upgrade::Location>();
+std::shared_ptr<Simulation::UnitCommands::Parameters> HeroNavalGoldRaid::MakeParameters() const {
+    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
 }
 
 // XP2 pending 0x2d888d0

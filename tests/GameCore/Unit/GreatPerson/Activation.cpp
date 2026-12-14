@@ -7,12 +7,12 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::great_people;
-namespace init = initialization;
-namespace rel = religion;
-namespace ops = skip_turn;
-namespace cmd = unit_commands;
+using namespace Simulation;
+using namespace Simulation::GreatPeople;
+namespace init = Initialization;
+namespace rel = Simulation::Religion;
+namespace ops = SkipTurn;
+namespace cmd = UnitCommands;
 
 constexpr PlotCoord here{3, 3}, east{4, 3};
 constexpr Hash city_id = 17;
@@ -23,32 +23,32 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Reporter, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{12, 10, true, false};
+struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::Movement::Reporter, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{12, 10, true, false};
     init::Initializer setup{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture civics;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture civics;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants units{setup, techs, civics, policies, faith, *this, *this};
-    rel::GameReligion religion{map, *this};
-    found_city::World world{units, religion};
-    GreatPeople people{.classes = {{.unit = 0, .district = 0}}, .individuals = {{0, 0, 2}}};
-    score::Eras scores;
-    eras::GameEras eras{setup, people, techs, civics, scores};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Game::Religion religion{map, *this};
+    GameCore::City::Placement world{units, religion};
+    GameCore::Game::GreatPeople people{.classes = {{.unit = 0, .district = 0}}, .individuals = {{0, 0, 2}}};
+    Score::Eras scores;
+    GameCore::Game::Eras eras{setup, people, techs, civics, scores};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GreatGrants grants{units, eras, defs};
-    relics::Rules rules;
-    relics::Culture culture{gameplay, rules, 31};
+    Relics::Rules rules;
+    Relics::Culture culture{gameplay, rules, 31};
     GreatActivation state{people, world, culture};
-    religious_units::FoundingRules founding{world, *this, founders};
-    religious_units::FoundReligion prophet{founding};
+    ReligiousUnits::FoundingRules founding{world, *this, founders};
+    GameCore::Unit::Operations::FoundReligion prophet{founding};
     ops::Context context{0, 0, 0, -1, 31, 17, 8, true, true, true, false, false, true, true, 1, 1};
-    cmd::Manager registry;
-    cmd::Request request;
+    GameCore::XP2::Unit::Commands::Manager registry;
+    GameCore::Unit::Commands::Request request;
     Unit* unit = nullptr;
     const Int center = map.GetPlotIndex(here), neighbor = map.GetPlotIndex(east);
     std::string trace;
@@ -59,7 +59,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
         config.slots[0].level = init::major;
         setup.players[0].location = here;
         units.types = {{.hash = 21, .base_moves = 3, .action_charges = 7}, {.hash = 22, .base_moves = 2}};
-        units.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{.city_domain_valid = true}; };
+        units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{.city_domain_valid = true}; };
         defs.districts = {{111}};
         people.grants = &grants;
         people.turn = 31;
@@ -79,9 +79,9 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
         world.plots[center].owner = 0;
         world.plots[center].purchased = city.key;
         world.workers = [](auto&) { return WorkerInputs{.food_surplus_q8 = [] { return 0; }}; };
-        world.dispatch = [&](found_city::Step step, auto*, auto*, Int) {
-            if (step == found_city::Step::delayed_death) trace += 'd';
-            if (step == found_city::Step::annexed) trace += 't';
+        world.dispatch = [&](FoundCity::Step step, auto*, auto*, Int) {
+            if (step == FoundCity::Step::delayed_death) trace += 'd';
+            if (step == FoundCity::Step::annexed) trace += 't';
         };
         state.actions.resize(1);
         state.types.resize(2);
@@ -90,19 +90,19 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
         state.at_war = [](Int a, Int b) { return a == 0 && b == 2; };
         registry.worlds.great_people = &state;
         registry.Initialize();
-        check(dynamic_cast<ActivateGreatPerson*>(registry.GetHandlerFromHash(activate_great_person)),
+        check(dynamic_cast<GameCore::Unit::Commands::ActivateGreatPerson*>(registry.GetHandlerFromHash(activate_great_person)),
               "registered great person command");
         auto original = registry.GetHandlerIDFromHash(activate_great_person);
-        ActivateGreatPerson::Register(registry, state);
+        GameCore::Unit::Commands::ActivateGreatPerson::Register(registry, state);
         check(original >= 0 && registry.MakeRequest(activate_great_person, {}, request) &&
               request.runtime_id == original && !request.parameters, "in-place command registration");
         trace.clear();
     }
     init::GrantPlayer& player() { return units.players.at(0); }
-    movement::Unit& moving() { return player().movement.units.at(unit->id); }
-    ops::Manager manager() { return {moving(), unit->operations, nullptr, context, *this}; }
+    Simulation::Movement::Unit& moving() { return player().movement.units.at(unit->id); }
+    GameCore::Unit::Operations::Manager manager() { return {moving(), unit->operations, nullptr, context, *this}; }
     Action& rule() { return state.actions[0]; }
-    found_city::Record& city() { return world.players.at(0).cities.at(city_id); }
+    GameCore::City::Instance& city() { return world.players.at(0).cities.at(city_id); }
     bool valid() {
         ActivationResults r;
         return state.CanActivate(0, 0, false, here, r);
@@ -135,15 +135,15 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
     void BalanceSignal(Int, Int) override {}
     void Report(Int, rel::FaithReport) override {}
     void GiveFreeTokenToPlayer(Int, Int) override {}
-    void CityChangedReligion(rel::CityReligion&, Int, Int) override {}
-    void ReportReligion(const rel::CityReligion&, Int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
+    void ReportReligion(const GameCore::City::Religion&, Int) override {}
     void PlayerSignal(Int, Int, Int) override {}
-    void SetHasCityConvertedBy(Int, Int, const rel::CityReligion&) override {}
-    void ReportFollowers(const rel::CityReligion&) override {}
+    void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Int, Int) const override { return false; }
-    Int TradePressure(const rel::CityReligion&, const rel::CityReligion&, Int, bool) const override { return 0; }
-    void Send(movement::Event event) override {
-        if (event.type == movement::EventType::unit_exhausted) trace += 'm';
+    Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override { return 0; }
+    void Send(Simulation::Movement::Event event) override {
+        if (event.type == Simulation::Movement::EventType::unit_exhausted) trace += 'm';
     }
     std::optional<bool> CanStartOperation(Int, Int, Int) override { return true; }
     void Send(Int owner, Hash id, ops::Event event) override {
@@ -154,10 +154,10 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, movement::Re
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Int) override {}
     void BeliefAdded(Int, Int, Int) override {}
-    void CityPantheonChanged(rel::CityReligion&, Int, Int) override {}
+    void CityPantheonChanged(GameCore::City::Religion&, Int, Int) override {}
     void ReportPantheon(Int, Int) override {}
     void PantheonFounded(Int, Int) override {}
-    void ReportHolyCity(const rel::CityReligion&) override {}
+    void ReportHolyCity(const GameCore::City::Religion&) override {}
     void ReportFounding(Int, Int) override {}
     void ReligionFounded(Int, Int) override {}
     void ReportBelief(Int, Int) override {}
@@ -176,10 +176,10 @@ void command() {
     auto& gold = f.player().treasury;
     auto op = f.manager();
     cmd::Actor actor{op, u};
-    ActivateGreatPerson handler(game);
-    auto created = ActivateGreatPerson::Create(game);
+    GameCore::Unit::Commands::ActivateGreatPerson handler(game);
+    auto created = GameCore::Unit::Commands::ActivateGreatPerson::Create(game);
     check(handler.GetHash() == activate_great_person && &created->game == &game &&
-          dynamic_cast<ActivateGreatPerson*>(f.registry.GetHandler(f.request.runtime_id)), "handler");
+          dynamic_cast<GameCore::Unit::Commands::ActivateGreatPerson*>(f.registry.GetHandler(f.request.runtime_id)), "handler");
     check(game.GetClass(u) == 0 && game.GetIndividual(u) == 0 &&
           game.GetClassDefinition(u) == &f.people.classes[0] &&
           game.GetIndividualDefinition(u) == &f.people.individuals[0], "live component");
@@ -281,12 +281,12 @@ void sites() {
     rule = {.incomplete_wonder = true, .district = 0};
     const ZoningDefinition defs[2]{};
     const Int replacements[]{1, 1};
-    PlayerDistrictProduction districts{defs, {}};
+    GameCore::Player::Districts districts{defs, {}};
     districts.build_districts = replacements;
     game.districts[0] = &districts;
     game.wonder_district = 0;
     auto& site = game.sites[f.center];
-    plot_yield::DistrictState data{1, true};
+    PlotYield::DistrictState data{1, true};
     DistrictWork district{data, f.center};
     site.district = &district;
     site.wonder = 4;
@@ -384,7 +384,7 @@ void plots() {
     Fixture f;
     auto& game = f.state;
     f.setup.allocation = f.setup.lists.ever_alive = {0};
-    visibility::Manager sight(f.setup);
+    GameCore::Map::Player::Visibility::Manager sight(f.setup);
     sight.Initialize(12, 10, true, false);
     f.setup.visibility = &sight;
     auto& view = sight.EditVisibility(0);
@@ -392,8 +392,8 @@ void plots() {
     ActivationResults r;
     game.InspectActivationPlot(f.map.GetPlot(here), 0, 0, false, r, out);
     check(out.size() == 1, "unrevealed");
-    view.SetGroupRevealed(visibility::combined, f.neighbor, true);
-    view.SetGroupRevealed(visibility::combined, f.center, true);
+    view.SetGroupRevealed(Visibility::combined, f.neighbor, true);
+    view.SetGroupRevealed(Visibility::combined, f.center, true);
     game.InspectActivationPlot(f.map.GetPlot(here), 0, 0, false, r, out);
     check(out == std::vector<Hash>{123, Hash(f.center)}, "visitor appends");
     game.GetActivationPlots(0, 0, out);
@@ -418,8 +418,8 @@ void plots() {
 
 void tiles() {
     Fixture f;
-    great_people::ActivationCity listener{f.city()};
-    AddExpendedGreatPersonTiles effect;
+    GreatPeople::ActivationCity listener{f.city()};
+    GameEffects::Effects::AddExpendedGreatPersonTiles effect;
     check(effect.Initialize({}) && effect.amount == 0 && effect.Initialize(511) && effect.amount == 1,
           "Amount defaults to zero and floors");
     listener.ChangeExpendedGreatPersonTiles(-1);
@@ -453,7 +453,7 @@ void works() {
     auto& city = f.city();
     auto& rule = f.rule();
     u.great_person_charges = 0;
-    rule.type = init::MakeHash("PERSON");
+    rule.type = GameCore::Utilities::MakeHash("PERSON");
     rule.works = {none, 3, 2};
     rule.gold = 1;
     f.player().treasury.SetGoldBalance(256);
@@ -464,8 +464,8 @@ void works() {
     f.rules.buildings[1].rows = {{9, 2, 1}};
     f.rules.relic_object = 4;
     f.rules.relic_buildings = {1};
-    relics::Buildings slots{city.identity, city.buildings, {{0, {{9}}}, {1, {{9}, {9}}}}};
-    relics::Player player{f.player().religion, f.map, culture, {&slots, 1}};
+    Relics::Buildings slots{city.identity, city.buildings, {{0, {{9}}}, {1, {{9}, {9}}}}};
+    Relics::Player player{f.player().religion, f.map, culture, {&slots, 1}};
     game.relic_players[0] = &player;
     city.buildings.SetBuildingLocation(0, f.neighbor);
     const auto calls = f.gameplay.calls;
@@ -500,7 +500,7 @@ void works() {
         check(b == 1 && culture.works.size() == 2, "theming after append");
         f.trace += 'h';
     };
-    culture.report = [&](relics::Report report) {
+    culture.report = [&](Relics::Report report) {
         check(report.unit == u.id && report.city == here && report.building == 1 &&
               report.work == Int(culture.works.size()) - 1, "work report");
         f.trace += 'w';
@@ -530,7 +530,7 @@ void works() {
     check(!game.HasGreatWorkInTile(slots, 0, here), "null author");
     culture.works[1].type = 1;
     check(!game.HasGreatWorkInTile(slots, none, here), "unresolved author never matches sentinel");
-    rule.type = init::MakeHash("OTHER");
+    rule.type = GameCore::Utilities::MakeHash("OTHER");
     city.buildings.SetBuildingLocation(1, f.neighbor);
     check(game.HasGreatWorkInTile(slots, 0, east) && !game.HasGreatWorkInTile(slots, 0, here) &&
           f.gameplay.calls == calls, "live author and building location across multiple buildings");

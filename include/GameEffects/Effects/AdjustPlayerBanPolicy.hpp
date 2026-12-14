@@ -9,14 +9,14 @@ class AdjustPlayerBanPolicy : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
+    using GameEffects::Effects::PlayerEffect::Apply;
+    using GameEffects::Effects::PlayerEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;
     bool SupportsRemove() const override;
     ~AdjustPlayerBanPolicy() override;
-    explicit AdjustPlayerBanPolicy(c6::modifiers::WorldBindings&);
+    explicit AdjustPlayerBanPolicy(Simulation::Modifiers::WorldBindings&);
 private:
     GameCore::PolicyTypes m_ePolicy;  // 0x8
 };

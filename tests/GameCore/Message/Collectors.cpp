@@ -8,11 +8,10 @@
 namespace {
 using namespace GameCore::Message;
 using namespace GameCore::Message::SignalBase;
-using c6::PlotCoord;
-using c6::initialization::PlayerSignals;
-using Priority = PlayerSignals::Priority;
-using Units = PlayerSignals::Units;
-using Status = PlayerSignals::Status;
+using Simulation::PlotCoord;
+using Priority = GameCore::Player::Signals::Priority;
+using Units = GameCore::Player::Signals::Units;
+using Status = GameCore::Player::Signals::Status;
 using Continue = std::function<Status()>;
 
 void check(bool condition, const char* message) {
@@ -82,7 +81,7 @@ void invoke() {
     CollectorInvocation<CollectorOr<bool>, bool(int&)> test;
     check(test.Invoke(any, [](int& x) { --x; return false; }, value) && value == 19 && any.Result(),
           "return collector continuation, not callback result");
-    PlayerSignals player;
+    GameCore::Player::Signals player;
     Active active;
     auto before = player.start_new_turn.Subscribe(Slot<Listener>(&active, &Listener::start));
     auto after = player.start_new_turn.Subscribe([&](Priority) { ++active.calls; return false; });
@@ -96,13 +95,13 @@ void invoke() {
 }
 
 void first_valid() {
-    PlayerSignals::CollectorFirstValid<PlotCoord> first;
+    GameCore::Player::Signals::CollectorFirstValid<PlotCoord> first;
     auto& result = first.Result();
     check(result == PlotCoord::Default() && first({7, -9999}) && !result.IsValid(), "invalid plot ignored");
     CollectorInvocation<decltype(first), PlotCoord(GameCore::PlayerTypes, int)> invocation;
     check(invocation.Invoke(first, [](auto, int y) { return PlotCoord{3, y}; }, GameCore::PlayerTypes{}, 6)
           && first({9, 9}) && result == PlotCoord{3, 6}, "first valid plot retained");
-    PlayerSignals player;
+    GameCore::Player::Signals player;
     int calls = 0;
     auto a = player.request_camp_location.Subscribe([](auto, int) { return PlotCoord{1, 2}; });
     auto b = player.request_camp_location.Subscribe([&](auto, int) { ++calls; return PlotCoord{8, 8}; });
@@ -111,7 +110,7 @@ void first_valid() {
 }
 
 void vectors() {
-    PlayerSignals::CollectorVector<Units> values;
+    GameCore::Player::Signals::CollectorVector<Units> values;
     auto& result = values.Result();
     check(result.empty() && values({}) && values({2, 2}) && values({1}) && result == Units{2, 2, 1},
           "ordered append including duplicates");
@@ -129,7 +128,7 @@ void vectors() {
     } catch (int code) {
         check(code == 9 && token.use_count() == 1, "temporary result released on collector failure");
     }
-    PlayerSignals player;
+    GameCore::Player::Signals player;
     Listener listener;
     auto a = player.request_units.Subscribe(Slot(&listener, &Listener::request));
     auto b = player.request_units.Subscribe([](auto, int, bool, unsigned) { return Units{9}; });
@@ -140,7 +139,7 @@ void vectors() {
 }
 
 void off_turn() {
-    PlayerSignals::CollectorOne one;
+    GameCore::Player::Signals::CollectorOne one;
     auto& result = one.Result();
     check(!result && one(Status::NOT_PROCESSED) && !result && one(Status::PROCESSED_CONTINUE)
           && one(Status::NOT_PROCESSED) && result && !one(Status::PROCESSED_STOP), "status handling");
@@ -149,7 +148,7 @@ void off_turn() {
     Continue next = [token] { ++*token; return Status::PROCESSED_STOP; };
     bool proceed = invocation.Invoke(one, [](Continue fn) { return fn(); }, next);
     check(!proceed && *token == 1 && token.use_count() == 2, "stop and release argument");
-    PlayerSignals player;
+    GameCore::Player::Signals player;
     int calls = 0;
     auto a = player.off_turn_processing.Subscribe([&](Continue) { ++calls; return Status::PROCESSED_CONTINUE; });
     auto b = player.off_turn_processing.Subscribe([](Continue fn) { return fn(); });

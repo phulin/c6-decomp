@@ -23,7 +23,7 @@ void Check(bool condition, const char* message) {
 }
 
 void CheckBalance() {
-    c6::Treasury treasury{0};
+    GameCore::Player::Treasury treasury{0};
     Check(treasury.GetGoldBalance() == 0, "initial balance");
     treasury.SetGoldBalance(257);
     treasury.ChangeGoldBalance(-258);
@@ -63,11 +63,11 @@ void CheckBalance() {
 }
 
 void CheckLifecycle() {
-    c6::Treasury t{3};
+    GameCore::Player::Treasury t{3};
     Check(t.GetPlayer() == 3 && t.archive_id == UINT32_MAX, "construction binds owner");
     t.Initialize(7, true);
     Check(t.GetPlayer() == 7 && t.archive_id == 0x240007, "participant treasury component");
-    c6::TreasuryInputs inputs{};
+    Simulation::TreasuryInputs inputs{};
     inputs.deal_items[{4, 1}] = {0, 7, 2};
     t.ChangeGoldDiplomaticDeal({4, 1}, true, inputs);
     t.ChangeGoldDispersalForImprovement(3, 17);
@@ -109,7 +109,7 @@ void CheckLifecycle() {
 }
 
 void CheckRateEvents() {
-    c6::Treasury t{4};
+    GameCore::Player::Treasury t{4};
     t.SetGoldBalance(-257);
     std::vector<int> events;
     t.gold_report = [&](int player) {
@@ -132,28 +132,28 @@ void CheckRateEvents() {
 }
 
 void CheckEffects() {
-    c6::Treasury t{0};
+    GameCore::Player::Treasury t{0};
     t.SetGoldBalance(100 * gold);
-    c6::AdjustMultiplyTreasury multiply;
+    GameEffects::Effects::AdjustMultiplyTreasury multiply;
     Check(multiply.Initialize(-1) && !multiply.Apply(t) && !multiply.SupportsRemove() &&
           !multiply.Remove(t) && t.GetGoldBalance() == 99 * gold,
           "multiply floors the percent, mutates once and returns false");
     Check(multiply.Initialize(std::nullopt) && !multiply.Apply(t) && t.GetGoldBalance() == 99 * gold,
           "missing amount resets multiplier");
-    c6::AdjustPlayerGoldInterestPercent interest;
+    GameEffects::Effects::AdjustPlayerGoldInterestPercent interest;
     Check(interest.Initialize(640) && interest.Apply(t) && t.GetGoldInterestPercent() == 640 &&
           t.GetGoldYield({}) == 633 && interest.Remove(t) && !t.GetGoldInterestPercent(),
           "interest keeps fractions and removes the same percentage");
-    c6::AdjustGoldDispersal dispersal;
+    GameEffects::Effects::AdjustGoldDispersal dispersal;
     Check(dispersal.Initialize(-1, gold) && dispersal.Apply(t) && dispersal.Remove(t) &&
           t.dispersal_gold_q8.empty(), "missing improvement skips both changes");
     Check(dispersal.Initialize(3, gold + 255) && dispersal.Apply(t) &&
           t.GetGoldDispersalForImprovmenet(3) == gold && dispersal.Remove(t) &&
           !t.GetGoldDispersalForImprovmenet(3), "dispersal adds whole gold to one improvement");
-    c6::AdjustUnitMaintenanceDiscount units;
-    c6::AdjustWMDMaintenanceModifier wmd;
-    c6::AdjustPlayerUnitUpgradeDiscountPercent upgrade;
-    c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent levy;
+    GameEffects::Effects::AdjustUnitMaintenanceDiscount units;
+    GameEffects::Effects::AdjustWMDMaintenanceModifier wmd;
+    GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent upgrade;
+    GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent levy;
     Check(units.Initialize(257) && units.Apply(t) && t.GetMaintDiscountPerUnit() == 1 &&
           wmd.Initialize(33 * gold + 7) && wmd.Apply(t) && t.GetMaintDiscountPerWMDModifier() == 33 &&
           upgrade.Initialize(-257) && upgrade.Apply(t) && t.GetUnitUpgradeDiscountPercent() == -2 &&
@@ -166,7 +166,7 @@ void CheckEffects() {
 }
 
 void CheckCityQuote() {
-    c6::Treasury treasury{0};
+    GameCore::Player::Treasury treasury{0};
     Check(!treasury.CanAfford(120), "unfunded Scout quote");
     treasury.SetGoldBalance(256000);
     Check(treasury.CanAfford(120), "funded Scout quote");
@@ -183,7 +183,7 @@ void CheckCityQuote() {
 }
 
 void CheckYield() {
-    c6::Treasury treasury{4};
+    GameCore::Player::Treasury treasury{4};
     treasury.ChangeGoldInterestPercent(-1);
     Check(treasury.GetGoldInterestPercent() == 0, "interest cannot become negative");
     treasury.ChangeGoldInterestPercent(640);
@@ -193,8 +193,8 @@ void CheckYield() {
     treasury.ChangeGoldRateChange(-3);
     Check(treasury.GetGoldRateChange() == -2, "rate change preserves sign and fraction");
 
-    c6::CityGold cities[]{{257}, {384}};
-    c6::TreasuryInputs inputs{.cities = cities, .beliefs_q8 = 3, .tokens_q8 = 4,
+    GameCore::City::Gold cities[]{{257}, {384}};
+    Simulation::TreasuryInputs inputs{.cities = cities, .beliefs_q8 = 3, .tokens_q8 = 4,
         .tributaries_q8 = 5, .delegations = 1, .embassies = 2, .monopolies = 3,
         .tributaries_percent_q8 = 10 * gold, .great_people_percent_q8 = 15 * gold};
     Check(treasury.GetGoldYield(inputs) == 2743, "apply combined percent once to full base");
@@ -221,9 +221,9 @@ void CheckYield() {
 }
 
 void CheckDeals() {
-    c6::Treasury treasury{0};
-    c6::CityGold cities[]{{4 * gold}};
-    c6::TreasuryInputs inputs{.cities = cities, .great_people_percent_q8 = 50 * gold};
+    GameCore::Player::Treasury treasury{0};
+    GameCore::City::Gold cities[]{{4 * gold}};
+    Simulation::TreasuryInputs inputs{.cities = cities, .great_people_percent_q8 = 50 * gold};
     inputs.deal_items[{2, 1}] = {1, 0, 3};
     inputs.deal_items[{2, 2}] = {0, 1, 2};
     inputs.deal_items[{2, 3}] = {1, 2, 99};
@@ -248,12 +248,12 @@ void CheckDeals() {
 }
 
 void CheckMaintenance() {
-    c6::Treasury treasury{3};
+    GameCore::Player::Treasury treasury{3};
     const std::int32_t buildings[]{1, 0, 3};
-    const c6::DistrictUpkeep districts[]{{5, false, false}, {6, true, true}, {2, true, false}};
-    c6::CityGold cities[]{{0, 0, buildings, districts}, {0, 0, buildings}};
-    const c6::UnitUpkeep units[]{{3, 2, 1, 1}, {1, 12, 3, 1}, {0, 7, 7, 7}};
-    const c6::WmdUpkeep wmds[]{{5, 2}, {-1, 1}};
+    const Simulation::DistrictUpkeep districts[]{{5, false, false}, {6, true, true}, {2, true, false}};
+    GameCore::City::Gold cities[]{{0, 0, buildings, districts}, {0, 0, buildings}};
+    const Simulation::UnitUpkeep units[]{{3, 2, 1, 1}, {1, 12, 3, 1}, {0, 7, 7, 7}};
+    const Simulation::WmdUpkeep wmds[]{{5, 2}, {-1, 1}};
     treasury.maintenance_discount_per_unit = 1;
     Check(treasury.CalculateMaintenanceFromCities(cities) == 10 * gold,
         "only present districts with an unpillaged copy cost gold");
@@ -267,82 +267,82 @@ void CheckMaintenance() {
 }
 
 void CheckAccounting() {
-    using Source = c6::MaintenanceStep::Source;
-    c6::Treasury t{3};
-    c6::MaintenanceSteps steps;
+    using Source = Simulation::MaintenanceStep::Source;
+    GameCore::Player::Treasury t{3};
+    Simulation::MaintenanceSteps steps;
     const int costs[]{2, 1};
-    c6::CityGold cities[]{{}, {.building_costs = costs}};
-    const c6::UnitUpkeep units[]{{3, 2, 1, 1}, {1, 1, 0, 1}, {0, 1, 1, 1}};
-    const c6::WmdUpkeep wmds[]{{1, 0}, {5, 2}, {-1, 8}};
+    GameCore::City::Gold cities[]{{}, {.building_costs = costs}};
+    const Simulation::UnitUpkeep units[]{{3, 2, 1, 1}, {1, 1, 0, 1}, {0, 1, 1, 1}};
+    const Simulation::WmdUpkeep wmds[]{{1, 0}, {5, 2}, {-1, 8}};
     t.SetMaintDiscountPerUnit(1);
     t.ChangeMaintDiscountPerWMDModifier(33);
     Check(t.CalculateMaintenanceFromCities(cities, &steps) == 3 * gold &&
-          steps == c6::MaintenanceSteps{{Source::city, 3 * gold, 1}}, "skip zero city subtotal");
+          steps == Simulation::MaintenanceSteps{{Source::city, 3 * gold, 1}}, "skip zero city subtotal");
     Check(t.CalculateUnitMaintenance(units, &steps) == 14 * gold &&
-          steps == c6::MaintenanceSteps{{Source::unit, 4 * gold, 0, 3, 1, 2, 0},
+          steps == Simulation::MaintenanceSteps{{Source::unit, 4 * gold, 0, 3, 1, 2, 0},
                                         {Source::unit, 4 * gold, 0, 5, 1, 1, 1},
                                         {Source::unit, 5 * gold, 0, 6, 1, 1, 2},
                                         {Source::unit, gold, 1, 2, 1, 1, 2}},
           "definition then formation order, discounted singles and zero counts omitted");
     Check(t.CalculateWMDMaintenance(wmds, &steps) == 840 && t.GetWMDMaintenance(wmds) == 3 &&
-          steps == c6::MaintenanceSteps{{Source::wmd, 840, 1}}, "whole query floors fractional upkeep");
-    c6::TreasuryInputs inputs{.cities = cities, .units = units, .wmds = wmds, .current_turn = 15};
+          steps == Simulation::MaintenanceSteps{{Source::wmd, 840, 1}}, "whole query floors fractional upkeep");
+    Simulation::TreasuryInputs inputs{.cities = cities, .units = units, .wmds = wmds, .current_turn = 15};
     inputs.deal_items[{5, 1}] = {3, 1, 2, 10, 6};
     inputs.deal_items[{5, 2}] = {1, 3, 9, 20, 5};
     inputs.deal_items[{4, 7}] = {3, 2, 1, 4, 9};
-    for (auto key : {c6::GoldDealKey{5, 1}, {5, 2}, {4, 7}, {99, 2}, {5, 1}})
+    for (auto key : {Simulation::GoldDealKey{5, 1}, {5, 2}, {4, 7}, {99, 2}, {5, 1}})
         t.ChangeGoldDiplomaticDeal(key, true, inputs);
     auto total = t.CalculateTotalMaintenance(inputs, &steps);
     Check(total.Value() == 22 * gold + 840 && total.modifier.Value() == 0 &&
           t.GetTotalMaintenance(inputs) == total.Value() && steps.size() == 4 &&
-          steps[0] == c6::MaintenanceStep{Source::cities, 3 * gold} &&
-          steps[1] == c6::MaintenanceStep{Source::units, 14 * gold} &&
-          steps[2] == c6::MaintenanceStep{Source::wmds, 840} &&
+          steps[0] == Simulation::MaintenanceStep{Source::cities, 3 * gold} &&
+          steps[1] == Simulation::MaintenanceStep{Source::units, 14 * gold} &&
+          steps[2] == Simulation::MaintenanceStep{Source::wmds, 840} &&
           steps[3].source == Source::deals && steps[3].amount_q8 == 5 * gold,
           "only outgoing deals have nested steps in aggregate");
     const auto& items = steps[3].details;
-    Check(items.size() == 3 && items[0] == items[2] && items[0].deal == c6::GoldDealKey{5, 1} &&
+    Check(items.size() == 3 && items[0] == items[2] && items[0].deal == Simulation::GoldDealKey{5, 1} &&
           items[0].amount_q8 == 2 * gold && items[0].index == 1 && items[0].turns_left == 1 &&
-          items[1].deal == c6::GoldDealKey{4, 7} && items[1].index == 2 && items[1].turns_left == -2,
+          items[1].deal == Simulation::GoldDealKey{4, 7} && items[1].index == 2 && items[1].turns_left == -2,
           "preserve key order, duplicates and signed remaining turns");
     Check(!t.CalculateTotalMaintenance({}, &steps).Value() && steps.empty(), "no matching items");
 }
 
 void CheckLiveMaintenance() {
-    using Source = c6::MaintenanceStep::Source;
-    c6::test::ConstructionFixture f;
-    c6::ResourceClimate resources;
-    c6::climate::Manager climate{resources};
+    using Source = Simulation::MaintenanceStep::Source;
+    Simulation::Test::ConstructionFixture f;
+    Simulation::ResourceClimate resources;
+    GameCore::Game::Climate::Manager climate{resources};
     climate.map = &f.yields;
     climate.lowlands = {{1, f.p->index}};
     climate.last_severity = 2;
-    c6::Treasury t{0};
-    c6::MaintenanceSteps steps;
-    const c6::BuildingUpkeep buildings[]{{4, 1, 0}, {99, 2, 3}, {-1}, {7}};
+    GameCore::Player::Treasury t{0};
+    Simulation::MaintenanceSteps steps;
+    const Simulation::BuildingUpkeep buildings[]{{4, 1, 0}, {99, 2, 3}, {-1}, {7}};
     f.city.buildings.entries = {{2, -1, true}, {3}, {4}, {-1}};
-    c6::plot_yield::DistrictState d0{0, false}, d1{1, true, true}, d2{1, true};
-    c6::DistrictWork a{d0, 5}, b{d1, 6}, c{d2, 7};
-    c6::PlayerDistrictProduction owner{};
-    c6::DistrictProduction live{owner, f.yields, {&a, &b, &c}};
-    const c6::DistrictUpkeep districts[]{{10, true, false}, {3, false, true}};
-    c6::CityGold cities[]{{.districts = districts, .record = &f.city, .buildings = buildings,
+    Simulation::PlotYield::DistrictState d0{0, false}, d1{1, true, true}, d2{1, true};
+    Simulation::DistrictWork a{d0, 5}, b{d1, 6}, c{d2, 7};
+    GameCore::Player::Districts owner{};
+    GameCore::City::Districts live{owner, f.yields, {&a, &b, &c}};
+    const Simulation::DistrictUpkeep districts[]{{10, true, false}, {3, false, true}};
+    GameCore::City::Gold cities[]{{.districts = districts, .record = &f.city, .buildings = buildings,
                            .climate = &climate, .district_state = &live}};
     Check(!cities[0].GetBuildingMaintenance(-1) && !cities[0].GetBuildingMaintenance(0) &&
           cities[0].GetBuildingMaintenance(1) == 18 && cities[0].GetBuildingMaintenance(2) == -1 &&
           !cities[0].GetBuildingMaintenance(3) && !cities[0].GetBuildingMaintenance(4),
           "live building presence, damage, coastal and ordinary costs");
     Check(t.CalculateMaintenanceFromCities(cities, &steps) == 20 * gold &&
-          steps == c6::MaintenanceSteps{{Source::city, 20 * gold, 0}},
+          steps == Simulation::MaintenanceSteps{{Source::city, 20 * gold, 0}},
           "one fee per complete district type, including a partly pillaged type");
-    c6::score::Player score;
-    c6::congress::Player congress;
-    c6::stats::Stats stats{t, congress};
-    const c6::score::CityView views[]{{f.city.city, f.city.buildings}};
+    Simulation::Score::Player score;
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{t, congress};
+    const Simulation::Score::CityView views[]{{f.city.city, f.city.buildings}};
     score.cities = views;
     stats.score = &score;
     Check(t.CalculateBuildingMaintenance(buildings, stats, cities, &steps) == 22 * gold &&
           t.GetBuildingMaintenance(buildings, stats, cities) == 22 &&
-          steps == c6::MaintenanceSteps{{Source::building, 4 * gold, 0, 4, 0, 1},
+          steps == Simulation::MaintenanceSteps{{Source::building, 4 * gold, 0, 4, 0, 1},
                                         {Source::building, 18 * gold, 1, 1, 0, 1}},
           "ordinary building stats count pillaged copies, coastal charges use live climate");
     d2.pillaged = true;
@@ -350,18 +350,18 @@ void CheckLiveMaintenance() {
     Check(t.GetTotalMaintenance({.cities = cities}) == -gold &&
           t.GetBuildingMaintenance(buildings, stats, cities) == 4, "all copies pillaged");
     const int costs[]{5, 2, -1};
-    const c6::score::District rows[]{{0, false, false}, {1, true, true}, {1, true, false},
+    const Simulation::Score::District rows[]{{0, false, false}, {1, true, true}, {1, true, false},
                                       {1, true, false}, {2, true, false}};
     score.districts = rows;
     Check(t.CalculateDistrictMaintenance(costs, score, &steps) == 4 * gold &&
-          steps == c6::MaintenanceSteps{{Source::district, 4 * gold, 1, 2, 0, 2}} &&
+          steps == Simulation::MaintenanceSteps{{Source::district, 4 * gold, 1, 2, 0, 2}} &&
           t.GetDistrictMaintenance(costs, score) == 4, "district query counts every intact complete copy");
-    c6::combat::MeleeUnit corps{}, single{};
-    corps.formation = c6::combat::MilitaryFormation::corps;
-    const c6::stats::Unit roster[]{{corps, 0, 2}, {single, 0, 2}, {.melee = single, .type = 0,
+    Simulation::Combat::MeleeUnit corps{}, single{};
+    corps.formation = Simulation::Combat::MilitaryFormation::corps;
+    const Simulation::Stats::Unit roster[]{{corps, 0, 2}, {single, 0, 2}, {.melee = single, .type = 0,
                                    .domain = 2, .levied = true}};
     stats.units = roster;
-    const c6::UnitUpkeep units[]{{3, 8, 0, 0}};
+    const Simulation::UnitUpkeep units[]{{3, 8, 0, 0}};
     Check(t.GetUnitMaintenance(units, &stats) == 8, "live counts skip levies and preserve formation");
     single.delayed_death = true;
     Check(t.GetTotalMaintenance({.units = units, .stats = &stats}) == 5 * gold,
@@ -369,22 +369,22 @@ void CheckLiveMaintenance() {
 }
 
 void CheckSiphoning() {
-    c6::CityGold cities[]{{511, 3}, {4 * gold, 2}, {255, 1}, {9 * gold, -1}};
-    Check(c6::Treasury::ApplySiphonLosses(cities) == 3 * gold, "siphoning uses whole yield");
+    GameCore::City::Gold cities[]{{511, 3}, {4 * gold, 2}, {255, 1}, {9 * gold, -1}};
+    Check(GameCore::Player::Treasury::ApplySiphonLosses(cities) == 3 * gold, "siphoning uses whole yield");
     Check(cities[0].siphoned_gold == 2 && cities[1].siphoned_gold == 0
         && cities[2].siphoned_gold == 1 && cities[3].siphoned_gold == -1, "remaining city losses");
     cities[1].ChangeSiphonedGold(Limits::max());
     cities[1].ChangeSiphonedGold(1);
     Check(cities[1].GetSiphonedGold() == Limits::min(), "siphon counter is signed and wraps");
-    c6::CityGold negative[]{{-1, 1}};
-    Check(c6::Treasury::ApplySiphonLosses(negative) == -gold && negative[0].siphoned_gold == 2,
+    GameCore::City::Gold negative[]{{-1, 1}};
+    Check(GameCore::Player::Treasury::ApplySiphonLosses(negative) == -gold && negative[0].siphoned_gold == 2,
         "signed city yield is floored with no lower clamp");
 }
 
 void CheckPenalties() {
-    c6::Treasury treasury{0};
+    GameCore::Player::Treasury treasury{0};
     treasury.maintenance_discount_per_unit = 1;
-    const c6::DisbandCandidate units[]{{1, 1, 0, 0}, {2, 2, 3, 1}, {3, 2, 1, 3},
+    const Simulation::DisbandCandidate units[]{{1, 1, 0, 0}, {2, 2, 3, 1}, {3, 2, 1, 3},
         {4, 2, 5, 0}, {5, 2, 1, 0}};
     const std::span candidates{units};
     Check(treasury.SelectUnitToDisband(candidates.first(1)) == 0, "discount removes eligibility");
@@ -406,11 +406,11 @@ void CheckPenalties() {
 }
 
 void CheckBankruptcyNotices() {
-    c6::Treasury t{4};
+    GameCore::Player::Treasury t{4};
     t.bankruptcy_rules = {-5, -3, -2, -7};
     std::vector<int> events;
-    t.notify = [&](c6::TreasuryNotice notice) {
-        Check(notice.player == 4 && notice.type == c6::TreasuryNotice::Type::bankruptcy &&
+    t.notify = [&](Simulation::TreasuryNotice notice) {
+        Check(notice.player == 4 && notice.type == Simulation::TreasuryNotice::Type::bankruptcy &&
               !notice.location.IsValid() && t.GetGoldBalance() < 0, "bankruptcy before reset");
         events.push_back(t.GetBankruptcyAmenities());
     };
@@ -430,16 +430,16 @@ void CheckBankruptcyNotices() {
 }
 
 void CheckDisband() {
-    using Type = c6::TreasuryNotice::Type;
-    namespace init = c6::initialization;
-    c6::test::ConstructionFixture f;
+    using Type = Simulation::TreasuryNotice::Type;
+    namespace init = Simulation::Initialization;
+    Simulation::Test::ConstructionFixture f;
     auto& player = f.grants.State(0);
     auto& t = player.treasury;
-    c6::unit_lifetime::Manager manager{f.cities};
+    GameCore::Unit::Manager manager{f.cities};
     f.grants.types.resize(3);
     f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
-    const c6::UnitUpkeep definitions[]{{3, 0, 0, 0}, {1, 0, 0, 0}, {2, 0, 0, 0}};
-    std::vector<c6::TreasuryNotice> notices;
+    const Simulation::UnitUpkeep definitions[]{{3, 0, 0, 0}, {1, 0, 0, 0}, {2, 0, 0, 0}};
+    std::vector<Simulation::TreasuryNotice> notices;
     t.notify = [&](const auto& notice) { notices.push_back(notice); };
     t.DisbandUnit(manager, definitions);
     auto* child = manager.Create(0, 1, 3, 4);
@@ -451,13 +451,13 @@ void CheckDisband() {
     auto* promoted = manager.Create(0, 2, 6, 5);
     Check(parent && promoted, "placed candidates");
     promoted->promotions.insert(7);
-    const auto key = c6::unit_lifetime::GetComponentID(*parent);
-    manager.pairings.AddChild(key, c6::unit_lifetime::GetComponentID(*child));
+    const auto key = Simulation::UnitLifetime::GetComponentID(*parent);
+    manager.pairings.AddChild(key, Simulation::UnitLifetime::GetComponentID(*child));
     const auto draws = f.gameplay.calls;
     t.DisbandUnit(manager, definitions);
     Check(promoted->operations.IsDelayedDeath() && !parent->operations.IsDelayedDeath() &&
           notices.size() == 1 && notices[0].type == Type::disband && notices[0].unit_type == 2 &&
-          notices[0].location == c6::PlotCoord{6, 5} && !promoted->operations.location.IsValid(),
+          notices[0].location == Simulation::PlotCoord{6, 5} && !promoted->operations.location.IsValid(),
           "fewer children wins, keep location from before delayed death");
     Check(manager.DoDelayedDeath(*promoted), "finish first removal");
     notices.clear();
@@ -471,16 +471,16 @@ void CheckDisband() {
     };
     Check(t.DoTaxForGold({.units = definitions, .unit_manager = &manager}) == 2 &&
           notices.size() == 3 && notices[0].type == Type::disband &&
-          notices[0].location == c6::PlotCoord{4, 5} && notices[1].type == Type::disband &&
+          notices[0].location == Simulation::PlotCoord{4, 5} && notices[1].type == Type::disband &&
           !notices[1].location.IsValid() && notices[2].type == Type::bankruptcy &&
           !t.GetGoldBalance() && player.units.size() == 2 && draws == f.gameplay.calls,
           "rescans include delayed units before cleanup, bankruptcy last, no draws");
 }
 
 void CheckTurn() {
-    c6::Treasury treasury{0};
-    c6::CityGold cities[]{{3 * gold + 1, 2}};
-    c6::TreasuryInputs inputs{.cities = cities};
+    GameCore::Player::Treasury treasury{0};
+    GameCore::City::Gold cities[]{{3 * gold + 1, 2}};
+    Simulation::TreasuryInputs inputs{.cities = cities};
     treasury.SetGoldBalance(10 * gold);
     treasury.ChangeGoldInterestPercent(10 * gold);
     Check(treasury.DoTaxForGold(inputs) == 0, "normal turn");
@@ -512,9 +512,9 @@ void CheckTurn() {
 
 void CheckGranaryEndpoints() {
     // The two-turn yield is inferred from the saved income. See docs/treasury.md.
-    c6::Treasury treasury{0};
+    GameCore::Player::Treasury treasury{0};
     treasury.SetGoldBalance(2560);
-    c6::CityGold cities[]{{1792}};
+    GameCore::City::Gold cities[]{{1792}};
     for (int round = 0; round < 2; ++round) {
         Check(treasury.DoTaxForGold({.cities = cities}) == 0, "granary turn");
     }

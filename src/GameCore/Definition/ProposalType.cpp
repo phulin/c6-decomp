@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ProposalType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -17,7 +17,7 @@ void ProposalType::SetName(const char* name) {
 void ProposalType::SetProposalType(const char* proposalType) {
     if (proposalType) m_ProposalType = proposalType;
     else m_ProposalType.reset();
-    m_ProposalTypeHash = proposalType ? c6::initialization::MakeHash(proposalType) : 0;
+    m_ProposalTypeHash = proposalType ? GameCore::Utilities::MakeHash(proposalType) : 0;
 }
 
 // Linux XP2 RVA 0x22440e0

@@ -6,42 +6,38 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::modifiers {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2370f30
-bool PurchaseProductionInCity::Initialize(const Definition& definition) {
-    ArgumentProcessor args(definition, context);
+bool PurchaseProductionInCity::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     return true;
 }
 
 // Linux XP2 RVA 0x2370f50
-bool PurchaseProductionInCity::Apply(found_city::Record& city) {
+bool PurchaseProductionInCity::Apply(GameCore::City::Instance& city) {
     auto& game = data.world.game.grants.game;
     const auto required = city.GetBuildQueue().GetCurrentBuildProgressRequired();
-    const auto progress = player_effects::AsInt(city.GetBuildQueue().GetCurrentBuildProgress());
+    const auto progress = Simulation::PlayerEffects::AsInt(city.GetBuildQueue().GetCurrentBuildProgress());
     auto* player = game.GetPlayer(city.GetOwner());
     if (!player || !player->IsValid(game.config)) return false;
-    const auto remaining = static_cast<Id>(std::uint32_t(required) - progress);
+    const auto remaining = static_cast<Simulation::Modifiers::Id>(std::uint32_t(required) - progress);
     const auto* treasury = player->GetTreasury();
     if (!treasury) throw std::logic_error("missing city owner treasury");
-    const auto gold = player_effects::AsInt(treasury->GetGoldBalance());
+    const auto gold = Simulation::PlayerEffects::AsInt(treasury->GetGoldBalance());
     const auto purchase = std::min(remaining, gold / 2);
     const auto rules = data.rules(city);
     const auto* completion = data.completion ? data.completion(city) : nullptr;
-    city.EditBuildQueue().AddProgress(rules, static_cast<Id>(std::uint32_t(purchase) << 8), 0, true, completion);
-    player->EditTreasury()->ChangeGoldBalance(static_cast<Id>(0u - (std::uint32_t(purchase) << 9)));
+    city.EditBuildQueue().AddProgress(rules, static_cast<Simulation::Modifiers::Id>(std::uint32_t(purchase) << 8), 0, true, completion);
+    player->EditTreasury()->ChangeGoldBalance(static_cast<Simulation::Modifiers::Id>(0u - (std::uint32_t(purchase) << 9)));
     return true;
 }
 
 // Linux XP2 RVA 0x2371070
-bool PurchaseProductionInCity::Remove(found_city::Record&) { return false; }
+bool PurchaseProductionInCity::Remove(GameCore::City::Instance&) { return false; }
 
 // Linux XP2 RVA 0x2371080
 bool PurchaseProductionInCity::SupportsRemove() const { return false; }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // Linux XP2 RVA 0x2370f10
 const char* PurchaseProductionInCity::GetTypeName() { return "EFFECT_PURCHASE_PRODUCTION_IN_CITY"; }
@@ -64,4 +60,4 @@ void PurchaseProductionInCity::Construct() {
     ::xp2::unimplemented(0x24f9c10);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects::Effects

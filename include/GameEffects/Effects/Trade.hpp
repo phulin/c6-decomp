@@ -4,15 +4,13 @@
 
 #include "GameCore/Player/Trade.hpp"
 
-namespace c6::modifiers { class ArgumentProcessor; }
-namespace c6::builder { struct Routes; }
-namespace c6::found_city { struct Record; }
-namespace c6::trade_effects {
+namespace GameEffects { class ArgumentProcessor; }
+namespace GameCore::Map::Route { struct Builder; }
+namespace GameCore::City { struct Instance; }
 
-using trade::CityTrade;
-using trade::Int;
-using trade::Player;
-using trade::Route;
+namespace Simulation::TradeEffects {
+
+using Trade::Int;
 
 // Resolved argument values. A missing definition has index -1.
 struct Arguments {
@@ -25,12 +23,16 @@ struct Arguments {
     bool international_majors = false, international_minors = false;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2431ca0
 struct AdjustForbidLandRoute {
     bool domestic = false;
-    bool Initialize(const modifiers::ArgumentProcessor&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const GameEffects::ArgumentProcessor&);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
     bool SupportsRemove() const;
 
 public:
@@ -42,10 +44,10 @@ public:
 
 // Linux XP2 RVA 0x2432a90
 struct AdjustTradeRouteCapacityOnMeeting {
-    Int amount = 0;
-    bool Initialize(const modifiers::ArgumentProcessor&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int amount = 0;
+    bool Initialize(const GameEffects::ArgumentProcessor&);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
     bool SupportsRemove() const;
 
 public:
@@ -57,9 +59,9 @@ public:
 
 // Linux XP2 RVA 0x2432ab0
 struct AdjustTradeRouteWaterRange {
-    Int amount = 0;
-    bool Initialize(const modifiers::ArgumentProcessor&);
-    bool Apply(Player&) const;
+    Simulation::TradeEffects::Int amount = 0;
+    bool Initialize(const GameEffects::ArgumentProcessor&);
+    bool Apply(GameCore::Player::Trade&) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -72,10 +74,10 @@ public:
 
 // Linux XP2 RVA 0x2431cc0
 struct AdjustFreeCivicBoostFirstTradingPostEachCiv {
-    Int amount = 0;
-    bool Initialize(const modifiers::ArgumentProcessor&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int amount = 0;
+    bool Initialize(const GameEffects::ArgumentProcessor&);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
     bool SupportsRemove() const;
 
 public:
@@ -87,10 +89,10 @@ public:
 
 // Linux XP2 RVA 0x2431d00
 struct AdjustFreeTechBoostFirstTradingPostEachCiv {
-    Int amount = 0;
-    bool Initialize(const modifiers::ArgumentProcessor&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int amount = 0;
+    bool Initialize(const GameEffects::ArgumentProcessor&);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
     bool SupportsRemove() const;
 
 public:
@@ -102,10 +104,10 @@ public:
 
 // Linux XP2 RVA 0x2432a70
 struct AdjustTradeRouteCapacity {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&, const trade::Manager&) const;
-    bool Remove(Player&, const trade::Manager&) const;
+    Simulation::TradeEffects::Int amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments&);
+    bool Apply(GameCore::Player::Trade&, const GameCore::Trade::Manager&) const;
+    bool Remove(GameCore::Player::Trade&, const GameCore::Trade::Manager&) const;
 
 public:
     static const char * GetTypeName();
@@ -117,9 +119,9 @@ public:
 // Linux XP2 RVA 0x2438c60
 struct TradeRouteDisable {
     bool majors = false, minors = false, domestic = false;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&, trade::Manager&) const;
-    bool Remove(Player&, trade::Manager&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments&);
+    bool Apply(GameCore::Player::Trade&, GameCore::Trade::Manager&) const;
+    bool Remove(GameCore::Player::Trade&, GameCore::Trade::Manager&) const;
 
 public:
     static const char * GetTypeName();
@@ -130,7 +132,7 @@ public:
 
 // Linux XP2 RVA 0x24343b0
 struct GrantCityRoadToCapital {
-    bool Apply(const found_city::Record&, trade::Manager&, builder::Routes&) const;
+    bool Apply(const GameCore::City::Instance&, GameCore::Trade::Manager&, GameCore::Map::Route::Builder&) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -143,7 +145,7 @@ public:
 
 // Linux XP2 RVA 0x24343d0
 struct GrantCityTradingPost {
-    bool Apply(found_city::Record&, trade::Manager*) const;
+    bool Apply(GameCore::City::Instance&, GameCore::Trade::Manager*) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -156,9 +158,9 @@ public:
 
 // Linux XP2 RVA 0x2438bc0
 struct GrantRouteInRadius {
-    Int radius = 0, route = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(const Map::Plot* center, builder::Routes&) const;
+    Simulation::TradeEffects::Int radius = 0, route = -1;
+    bool Initialize(const Simulation::TradeEffects::Arguments&);
+    bool Apply(const GameCore::Map::IInstance::Plot* center, GameCore::Map::Route::Builder&) const;
     bool Remove() const;
 
 public:
@@ -170,10 +172,10 @@ public:
 
 // Linux XP2 RVA 0x2431520
 struct AdjustCityTradeRouteYieldForDomestic {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -184,10 +186,10 @@ public:
 
 // Linux XP2 RVA 0x2431540
 struct AdjustCityTradeRouteYieldForInternational {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -198,10 +200,10 @@ public:
 
 // Linux XP2 RVA 0x2431560
 struct AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -212,10 +214,10 @@ public:
 
 // Linux XP2 RVA 0x2431580
 struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -226,10 +228,10 @@ public:
 
 // Linux XP2 RVA 0x24315a0
 struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -240,10 +242,10 @@ public:
 
 // Linux XP2 RVA 0x24315c0
 struct AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -254,10 +256,10 @@ public:
 
 // Linux XP2 RVA 0x24315e0
 struct AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -268,10 +270,10 @@ public:
 
 // Linux XP2 RVA 0x2431600
 struct AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -282,10 +284,10 @@ public:
 
 // Linux XP2 RVA 0x2431620
 struct AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -296,10 +298,10 @@ public:
 
 // Linux XP2 RVA 0x2431690
 struct AdjustCityYieldFromForeignTradeRoutesPassingThrough {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -310,10 +312,10 @@ public:
 
 // Linux XP2 RVA 0x2431740
 struct AdjustCityYieldPerMajorTradePartner {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -324,10 +326,10 @@ public:
 
 // Linux XP2 RVA 0x2432b30
 struct AdjustTradeRouteYieldFromOthers {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -338,11 +340,11 @@ public:
 
 // Linux XP2 RVA 0x2436470
 struct AdjustTradeRouteYieldToOthers {
-    Int yield = -1, amount_q8 = 0;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
     bool domestic = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityTrade&) const;
-    bool Remove(CityTrade&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::City::Trade&) const;
+    bool Remove(GameCore::City::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -353,11 +355,11 @@ public:
 
 // Linux XP2 RVA 0x2436430
 struct AdjustTradeRouteYieldChange {
-    Int yield = -1, amount = 0;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
     bool origin = false, destination = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(Route&) const;
-    bool Remove(Route&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Trade::Route&) const;
+    bool Remove(GameCore::Trade::Route&) const;
 
 public:
     static const char * GetTypeName();
@@ -368,10 +370,10 @@ public:
 
 // Linux XP2 RVA 0x24314c0
 struct AdjustCityStateTradeRouteDistrictYield {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -382,10 +384,10 @@ public:
 
 // Linux XP2 RVA 0x24314e0
 struct AdjustCityStateTradeRouteFlatYield {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -396,10 +398,10 @@ public:
 
 // Linux XP2 RVA 0x2432ad0
 struct AdjustTradeRouteYield {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -410,11 +412,11 @@ public:
 
 // Linux XP2 RVA 0x2432af0
 struct AdjustTradeRouteYieldForDomestic {
-    Int yield = -1, amount_q8 = 0;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
     bool intercontinental = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -425,11 +427,11 @@ public:
 
 // Linux XP2 RVA 0x2432b10
 struct AdjustTradeRouteYieldForInternational {
-    Int yield = -1, amount_q8 = 0;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
     bool intercontinental = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -440,10 +442,10 @@ public:
 
 // Linux XP2 RVA 0x2432b50
 struct AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -454,10 +456,10 @@ public:
 
 // Linux XP2 RVA 0x2436450
 struct AdjustTradeRouteYieldPerSpecialtyDistrictForInternational {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -468,10 +470,10 @@ public:
 
 // Linux XP2 RVA 0x2432470
 struct AdjustPlayerTradeRouteDestinationYieldForAllyRoute {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -482,10 +484,10 @@ public:
 
 // Linux XP2 RVA 0x2432490
 struct AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -496,10 +498,10 @@ public:
 
 // Linux XP2 RVA 0x24324b0
 struct AdjustPlayerTradeRouteOriginYieldForAllyRoute {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -510,10 +512,10 @@ public:
 
 // Linux XP2 RVA 0x24324d0
 struct AdjustPlayerTradeRouteOriginYieldForSuzerainRoute {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -524,10 +526,10 @@ public:
 
 // Linux XP2 RVA 0x2432510
 struct AdjustPlayerTradeRouteYieldPerFollower {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -538,10 +540,10 @@ public:
 
 // Linux XP2 RVA 0x2432550
 struct AdjustPlayerTradeRouteYieldPerPathTile {
-    Int yield = -1, amount_q8 = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount_q8 = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -552,10 +554,10 @@ public:
 
 // Linux XP2 RVA 0x2432570
 struct AdjustPlayerTradeRouteYieldPerPostInForeignCity {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -566,10 +568,10 @@ public:
 
 // Linux XP2 RVA 0x2432590
 struct AdjustPlayerTradeRouteYieldPerPostInOwnCity {
-    Int yield = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -580,10 +582,10 @@ public:
 
 // Linux XP2 RVA 0x24322b0
 struct AdjustPlayerProgressDiffTradeBonus {
-    Int divisor = 0;
-    bool Initialize(Int tech_civics_per_yield_q8);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int divisor = 0;
+    bool Initialize(Simulation::TradeEffects::Int tech_civics_per_yield_q8);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -594,10 +596,10 @@ public:
 
 // Linux XP2 RVA 0x2432170
 struct AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity {
-    Int yield = -1, amount = 0, improvement = -1;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::TradeEffects::Int yield = -1, amount = 0, improvement = -1;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -608,11 +610,11 @@ public:
 
 // Linux XP2 RVA 0x2432530
 struct AdjustPlayerTradeRouteYieldPerImprovementInTargetCity {
-    Int yield = -1, amount = 0, improvement = -1;
+    Simulation::TradeEffects::Int yield = -1, amount = 0, improvement = -1;
     bool origin = false, destination = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -623,11 +625,11 @@ public:
 
 // Linux XP2 RVA 0x2438140
 struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic {
-    Int yield = -1, amount = 0, terrain = -1;
+    Simulation::TradeEffects::Int yield = -1, amount = 0, terrain = -1;
     bool origin = false, destination = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -638,11 +640,11 @@ public:
 
 // Linux XP2 RVA 0x2438160
 struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational {
-    Int yield = -1, amount = 0, terrain = -1;
+    Simulation::TradeEffects::Int yield = -1, amount = 0, terrain = -1;
     bool origin = false, destination = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -653,11 +655,11 @@ public:
 
 // Linux XP2 RVA 0x2436370
 struct AdjustPlayerTradeRouteYieldModifier {
-    Int yield = -1, amount = 0;
+    Simulation::TradeEffects::Int yield = -1, amount = 0;
     bool origin = false, destination = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::TradeEffects::Arguments& args);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -668,10 +670,10 @@ public:
 
 // Linux XP2 RVA 0x2432120 0x2432150
 struct AdjustPlayerInternationalTradeRouteYieldModifier {
-    std::vector<Int> yields{}, amounts_q8{};
-    bool Initialize(const std::vector<Int>& definitions, const std::vector<Int>& values_q8);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    std::vector<Simulation::TradeEffects::Int> yields{}, amounts_q8{};
+    bool Initialize(const std::vector<Simulation::TradeEffects::Int>& definitions, const std::vector<Simulation::TradeEffects::Int>& values_q8);
+    bool Apply(GameCore::Player::Trade&) const;
+    bool Remove(GameCore::Player::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -680,4 +682,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::trade_effects
+} // namespace GameEffects::Effects

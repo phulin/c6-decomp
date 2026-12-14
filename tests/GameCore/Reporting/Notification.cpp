@@ -15,8 +15,8 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::reporting;
+using namespace Simulation;
+using namespace Simulation::Reporting;
 
 void check(bool result, const char* message) {
     if (!result) throw std::runtime_error(message);
@@ -24,22 +24,22 @@ void check(bool result, const char* message) {
 
 struct Events : NotificationEffects {
     std::uint32_t added = 0;
-    void Added(std::int32_t owner, const Notification& record) override {
+    void Added(std::int32_t owner, const GameCore::Reporting::Notification::Instance& record) override {
         check(owner == 2 && record.owner == owner && record.id == added && !record.automatic,
               "manual addition already attached with next ID");
         ++added;
     }
-    void Dismissed(std::int32_t, const Notification&) override {}
-    void Activated(std::int32_t, const Notification&, bool) override {}
+    void Dismissed(std::int32_t, const GameCore::Reporting::Notification::Instance&) override {}
+    void Activated(std::int32_t, const GameCore::Reporting::Notification::Instance&, bool) override {}
     void LocalBlockingChanged(std::int32_t, std::int32_t) override {}
 };
 
 constexpr Type ordinary{static_cast<DecisionType>(77), 99};
 
 void fields() {
-    const auto empty = NotificationManager::CreatePlayerNotification();
+    const auto empty = GameCore::Reporting::Notification::Manager::CreatePlayerNotification();
     check(empty.next_id == 0 && empty.owner == 0 && empty.records.empty(), "zeroed player list");
-    Notification n{.type = 77};
+    GameCore::Reporting::Notification::Instance n{.type = 77};
     n.SetMessage("m");
     n.SetSummary("s");
     n.SetLocation({-9999, 88});
@@ -59,7 +59,7 @@ void fields() {
 }
 
 void sends() {
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     PlayerDecisions p{.player = 2, .turn = 9, .previously_active_this_turn = true};
     NotificationUpdate update{.configured_human = true};
@@ -68,7 +68,7 @@ void sends() {
     def.summary = "base";
     def.expires_this_turn = true;
     Recipient to{manager, p, update, events, {&def, 1}};
-    auto get = [&](NotificationTarget id) -> const Notification& {
+    auto get = [&](GameCore::Player::ComponentID id) -> const GameCore::Reporting::Notification::Instance& {
         const auto* n = manager.Find(id);
         check(n && n->added_turn == 9 && id.type == 38, "attached and stamped");
         return *n;
@@ -78,7 +78,7 @@ void sends() {
     check(Send(to, ordinary).IsInvalid(), "subtype ignored during duplicate check");
     check(manager.Dismiss(plain, events), "dismiss original");
     check(get(Send(to, ordinary)).expire_delta == 1, "dismissed duplicate ignored");
-    NotificationTarget city{2, 4, 8};
+    GameCore::Player::ComponentID city{2, 4, 8};
     const auto& a = get(Send(to, ordinary, city));
     check(a.target == city && a.expire_delta == 2 && a.summary == "base", "target and owner deadline");
     ++city.id;
@@ -95,7 +95,7 @@ void sends() {
     check(e.location == plot && e.message == "plot" && e.summary == "here", "location text");
 
     constexpr auto key = 0x55c7a3f8;
-    const auto& f = get(Send(to, ordinary, "one", "1", Value{key, -9}));
+    const auto& f = get(Send(to, ordinary, "one", "1", GameCore::Reporting::Value{key, -9}));
     check(f.duplicate_key == -9 && f.message == "one" && f.summary == "1", "one integer");
     const auto& g = get(Send(to, ordinary, "two", "2", {key, -9}, {key, 31}));
     check(g.duplicate_key == 31 && g.integers.size() == 1 && g.message == "two", "last key wins");
@@ -116,7 +116,7 @@ void sends() {
     check(Send(to, unknown, city).IsInvalid() && !manager.base_pool->available.empty(),
           "missing definition returns instance to pool");
     int calls = 0;
-    update.create = [&](const AutoDecision&, const PlayerDecisions& owner) -> std::optional<Notification> {
+    update.create = [&](const AutoDecision&, const PlayerDecisions& owner) -> std::optional<GameCore::Reporting::Notification::Instance> {
         check(owner.player == (calls == 0 ? -1 : 2), "owner passed to factory");
         ++calls;
         return {};
@@ -130,8 +130,8 @@ void sends() {
 }
 
 void duplicates() {
-    auto compare = [](Notification::DuplicateCheck predicate, std::uint32_t key, bool pair, bool reverse) {
-        Notification a{.type = 99}, b{.type = 99};
+    auto compare = [](GameCore::Reporting::Notification::Instance::DuplicateCheck predicate, std::uint32_t key, bool pair, bool reverse) {
+        GameCore::Reporting::Notification::Instance a{.type = 99}, b{.type = 99};
         a.integers[key] = -5;
         check(!predicate(a, b), "first parameter differs");
         b.integers[key] = -5;
@@ -163,34 +163,34 @@ void duplicates() {
 }
 
 void gameplay() {
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     PlayerDecisions player{.player = 2, .human = true};
     NotificationUpdate update{.configured_human = true};
     const CityDecision cities[]{{7, false, true}};
     player.cities = cities;
-    constexpr auto boost = static_cast<DecisionType>(research::BoostReport::notification);
+    constexpr auto boost = static_cast<DecisionType>(Research::BoostReport::notification);
     const AutoDecision definitions[]{{boost, 2, false}, {DecisionType::ChooseCityProduction, 4, false},
                                       {DecisionType::PlayerDefeated, 3, false}};
     Recipient to{manager, player, update, events, definitions};
-    research::GameTechs game;
+    GameCore::Game::Techs game;
     game.definitions = {{25}, {50}};
     game.nodes = {{0}, {1}};
     game.iteration = {0, 1};
     game.boosts = {{0, 40}, {1, 40}};
-    research::PlayerTechs techs{game};
-    research::ResearchEffects effects;
-    effects.boost = [&](research::BoostReport event, int id, int, int) {
-        if (event == research::BoostReport::notification)
-            check(Send(to, {boost}, "", "", Value{0x772a31a3, id}).IsValid(), "distinct research boosts");
+    GameCore::Player::Techs techs{game};
+    Research::ResearchEffects effects;
+    effects.boost = [&](Research::BoostReport event, int id, int, int) {
+        if (event == Research::BoostReport::notification)
+            check(Send(to, {boost}, "", "", GameCore::Reporting::Value{0x772a31a3, id}).IsValid(), "distinct research boosts");
     };
     techs.TriggerBoost(game, 1, 5, effects);
-    check(Send(to, {boost}, "new", "", Value{0x772a31a3, 1}).IsInvalid(), "duplicate boost");
+    check(Send(to, {boost}, "new", "", GameCore::Reporting::Value{0x772a31a3, 1}).IsInvalid(), "duplicate boost");
     techs.TriggerBoost(game, 0, 5, effects);
     check(events.added == 2 && manager.players[2].records.back().Integer(0x772a31a3) == 0,
           "pooled replacement has current boost");
     const Type production{DecisionType::ChooseCityProduction};
-    check(Send(to, production, NotificationTarget{2, 4, 7}).IsValid(), "production accepted");
+    check(Send(to, production, GameCore::Player::ComponentID{2, 4, 7}).IsValid(), "production accepted");
     player.strategic_commands = true;
     check(manager.GetEndTurnBlocking(player) == std::bit_cast<int>(0xe162694fu), "production blocks");
     player.cities = {};
@@ -212,17 +212,17 @@ void gameplay() {
 } // namespace
 
 int main() {
-    NotificationTarget component{1, 7, 42};
+    GameCore::Player::ComponentID component{1, 7, 42};
     PlotCoord location{8, 9};
-    const Value id(9, component), plot(10, location);
+    const GameCore::Reporting::Value id(9, component), plot(10, location);
     component.id = 0;
     location = {};
-    NotificationTarget owned;
+    GameCore::Player::ComponentID owned;
     PlotCoord point;
     std::memcpy(&owned, id.GetValue().bytes.data(), sizeof(owned));
     std::memcpy(&point, plot.GetValue().bytes.data(), sizeof(point));
     check(id.key == 9 && &id.GetValue() == &id.value && id.value.type == 1024 &&
-          owned == NotificationTarget{1, 7, 42}, "owned component");
+          owned == GameCore::Player::ComponentID{1, 7, 42}, "owned component");
     check(plot.key == 10 && plot.value.type == 13 && point == PlotCoord{8, 9}, "owned plot");
     try {
         fields();

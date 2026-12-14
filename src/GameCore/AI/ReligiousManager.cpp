@@ -598,7 +598,7 @@ void ReligiousManager::RemoveReligiousAi(GameCore::PlayerTypes player) {
 }
 
 // XP2 pending 0x2183190
-::c6::FAutoArchive * ReligiousManager::CreateMajorCivReligious(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+::FAutoArchive * ReligiousManager::CreateMajorCivReligious(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x2183190: push   r15
     0x2183192: push   r14
@@ -647,7 +647,7 @@ void ReligiousManager::RemoveReligiousAi(GameCore::PlayerTypes player) {
 }
 
 // XP2 pending 0x2183220
-bool ReligiousManager::DestroyMajorCivReligious(::c6::FAutoArchiveHeader & destroyArchive) {
+bool ReligiousManager::DestroyMajorCivReligious(::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x2183220: push   r14
     0x2183222: push   rbx

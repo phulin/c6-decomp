@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Continent.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0ef0
 void Continent::SetContinentType(const char* continentType) {
     m_ContinentType = continentType ? continentType : "";
-    m_ContinentTypeHash = continentType ? c6::initialization::MakeHash(continentType) : 0;
+    m_ContinentTypeHash = continentType ? GameCore::Utilities::MakeHash(continentType) : 0;
 }
 
 // Linux XP2 RVA 0x21f0f30

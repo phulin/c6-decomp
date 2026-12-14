@@ -16,7 +16,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/BehaviorTree/BarbarianRecruitNode.hpp"
 #include "GameCore/AI/BehaviorTree/BarbarianSpawnRateNode.hpp"
@@ -51,7 +51,7 @@ void BehaviorTree::ChangeOwnerName(const std::string& name) {
 }
 
 // Linux XP2 RVA 0x1fe4d30
-void BehaviorTree::SetPresentValue(c6::FixedPointT<8> value) {
+void BehaviorTree::SetPresentValue(FixedPointT<8> value) {
     m_presentValue = value;
 }
 
@@ -2106,7 +2106,7 @@ void BehaviorTree::InitializeUpdateFunctions() {
 }
 
 // XP2 pending 0x26b5c20
-void BehaviorTree::SynchronizeDefinitions(::c6::FAutoVariableBase * nodeDefs) {
+void BehaviorTree::SynchronizeDefinitions(::FAutoVariableBase * nodeDefs) {
     /* XP2 assembly
     0x26b5c20: push   rbp
     0x26b5c21: push   rbx
@@ -2163,7 +2163,7 @@ void BehaviorTree::Uninitialize() {
         auto& owner = *manager().GetOwner();
         auto& control = owner.GetAiControlManager();
         if (m_controlId != UINT32_MAX) {
-            const auto it = std::ranges::find(control.controllers, m_controlId, &c6::AIController::id);
+            const auto it = std::ranges::find(control.controllers, m_controlId, &GameCore::AI::Control::Instance::id);
             if (it != control.controllers.end() && it->callbacks == &m_callbacks)
                 control.DestroyController(m_controlId);
         }
@@ -2265,7 +2265,7 @@ void BehaviorTree::Reset(Control::ControlPriority priority, bool firstActivation
     if (m_treeManager) EditBlackboard().CleanJobs(manager().currentTurn());
     m_syncArchive.variables[18].dirty = true;
     for (auto& contract : m_managedContracts)
-        if (contract == nullptr || contract->GetProgress() == c6::ai_cities::Progress::invalid)
+        if (contract == nullptr || contract->GetProgress() == Simulation::AICities::Progress::invalid)
             contract.Release();
     std::erase(m_managedContracts, nullptr);
     m_actionsTaken = false;
@@ -2642,7 +2642,7 @@ const char * BehaviorTree::DefaultLogFunction(const GameCore::AI::BehaviorTree::
 }
 
 // Linux XP2 RVA 0x26d72c0
-c6::FixedPointT<8> BehaviorTree::GetPresentValue() const {
+FixedPointT<8> BehaviorTree::GetPresentValue() const {
     return m_presentValue;
 }
 
@@ -2667,7 +2667,7 @@ void BehaviorTree::MakeTemporary() {
 }
 
 // Linux XP2 RVA 0x26e5c20
-::c6::FAutoArchive & BehaviorTree::GetAutoArchive() {
+::FAutoArchive & BehaviorTree::GetAutoArchive() {
     return m_syncArchive;
 }
 

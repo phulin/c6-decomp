@@ -1,12 +1,12 @@
 #include "GameCore/Definition/MomentIllustrationType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203300
 void MomentIllustrationType::SetMomentIllustrationType(const char* momentIllustrationType) {
     m_MomentIllustrationType = momentIllustrationType ? momentIllustrationType : "";
-    m_MomentIllustrationTypeHash = momentIllustrationType ? c6::initialization::MakeHash(momentIllustrationType) : 0;
+    m_MomentIllustrationTypeHash = momentIllustrationType ? GameCore::Utilities::MakeHash(momentIllustrationType) : 0;
 }
 
 // Linux XP2 RVA 0x223f430

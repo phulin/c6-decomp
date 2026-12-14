@@ -42,7 +42,7 @@ void cachedNode() {
 }
 
 void emergencyMembers() {
-    c6::congress::Emergency event;
+    GameCore::Emergency::Instance event;
     check(event.begin() == event.End());
     event.members = {7, 0, 4};
     check(event.begin() == event.members.cbegin() && event.End() == event.members.cend());

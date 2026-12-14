@@ -15,8 +15,8 @@ public:
 
     bool m_bCanGiveInfluence;  // 0x0
     bool m_bCanReceiveInfluence;  // 0x1
-    c6::FixedPointT<8> m_xPointsEarned;  // 0x4
-    c6::FixedPointT<8> m_xPointsPerTurn;  // 0x8
+    FixedPointT<8> m_xPointsEarned;  // 0x4
+    FixedPointT<8> m_xPointsPerTurn;  // 0x8
     int m_iPointsThreshold;  // 0xc
     int m_iTokensPerThreshold;  // 0x10
     int m_iTokensToGive;  // 0x14

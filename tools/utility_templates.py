@@ -66,12 +66,12 @@ def review(native):
 def compare():
     source = "".join(f'#include "GameCore/{h}.hpp"\n' for h in HEADERS)
     source += "using namespace GameCore; using namespace GameCore::AI;\n"
-    for i, value in enumerate(("int", "bool", "Simulation::FixedPointT<8>", "std::string", "BoostSupport",
+    for i, value in enumerate(("int", "bool", "FixedPointT<8>", "std::string", "BoostSupport",
                                "TriggeredTreeInfo", "DiplomaticPreference", "CitySiteEvaluation")):
         source += f"using H{i} = Lists::Handler<{value}>; void release{i}(H{i}* p) {{ p->~H{i}(); }}\n"
     source += "using Lazy = InitializeOnUse<int>; void release(Lazy* p) { p->~Lazy(); }\n"
     source += "void site(CitySiteEvaluation* p) { p->~CitySiteEvaluation(); }\n"
-    for i, value in enumerate(("CachedValue<Simulation::FixedPointT<8>>", "BoostSupport", "TriggeredTreeInfo")):
+    for i, value in enumerate(("CachedValue<FixedPointT<8>>", "BoostSupport", "TriggeredTreeInfo")):
         source += f"""using V{i} = {value};
 void copy{i}(V{i}* p, const V{i}& v) {{ new (p) V{i}(v); }}
 void move{i}(V{i}* p, V{i}&& v) {{ new (p) V{i}(std::move(v)); }}

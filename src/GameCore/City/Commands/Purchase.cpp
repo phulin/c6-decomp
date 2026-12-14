@@ -23,8 +23,8 @@ const Purchase::ClassParameters* Purchase::GetParameters(const Payload* paramete
     return static_cast<const ClassParameters*>(parameters);
 }
 
-BaseHandler::Payload* Purchase::Prepare(const Manager& manager, c6::city_command_requests::Request& out) {
-    const auto* handler = manager.GetHandlerFromHash(c6::CityCommand::purchase);
+BaseHandler::Payload* Purchase::Prepare(const Manager& manager, Simulation::CityCommandRequests::Request& out) {
+    const auto* handler = manager.GetHandlerFromHash(Simulation::CityCommand::purchase);
     if (!handler) return nullptr;
     out.type = handler->GetType();
     out.parameters = handler->NewParameters();
@@ -32,22 +32,22 @@ BaseHandler::Payload* Purchase::Prepare(const Manager& manager, c6::city_command
 }
 
 // Linux XP2 RVA 0x281d710
-bool Purchase::MakeRequest(const Manager& manager, Id building, c6::city_command_requests::Request& out) {
+bool Purchase::MakeRequest(const Manager& manager, Id building, Simulation::CityCommandRequests::Request& out) {
     auto* parameters = Prepare(manager, out);
     if (!parameters) return false;
-    c6::CityPurchase::SetBuildingParameters(building, parameters);
+    Simulation::CityPurchase::SetBuildingParameters(building, parameters);
     return true;
 }
 
 // Linux XP2 RVA 0x281d880
-bool Purchase::MakeRequest(const Manager& manager, Id unit, Id formation, c6::city_command_requests::Request& out) {
+bool Purchase::MakeRequest(const Manager& manager, Id unit, Id formation, Simulation::CityCommandRequests::Request& out) {
     auto* parameters = Prepare(manager, out);
     if (!parameters) return false;
-    c6::CityPurchase::SetUnitParameters(unit, formation, parameters);
+    Simulation::CityPurchase::SetUnitParameters(unit, formation, parameters);
     return true;
 }
 
-bool Purchase::UpdatesBlocking(const c6::CityCommandManager& manager) const {
+bool Purchase::UpdatesBlocking(const Simulation::CityCommandManager& manager) const {
     return manager.purchase && manager.purchase->UpdatesEndTurnBlockingState();
 }
 
@@ -57,20 +57,20 @@ std::unique_ptr<Purchase> Purchase::Create() {
 }
 
 // Linux XP2 RVA 0x281c970
-Purchase::Purchase() { hash = c6::CityCommand::purchase; }
+Purchase::Purchase() { hash = Simulation::CityCommand::purchase; }
 
 // Linux XP2 RVA 0x281dc80
 Purchase::~Purchase() = default;
 
-bool Purchase::CanStart(const c6::CityCommandManager& manager, const c6::CityCommand& request,
-                        bool preview, c6::CityCommandResults* results) const {
-    const auto* item = std::get_if<c6::PurchaseRequest>(&request.parameters);
+bool Purchase::CanStart(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request,
+                        bool preview, Simulation::CityCommandResults* results) const {
+    const auto* item = std::get_if<Simulation::PurchaseRequest>(&request.parameters);
     return manager.purchase && item && manager.purchase->CanStartBase(*item, preview,
         results ? &results->plots : nullptr, results ? &results->production : nullptr);
 }
 
-bool Purchase::Start(const c6::CityCommandManager& manager, const c6::CityCommand& request) const {
-    const auto* item = std::get_if<c6::PurchaseRequest>(&request.parameters);
+bool Purchase::Start(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request) const {
+    const auto* item = std::get_if<Simulation::PurchaseRequest>(&request.parameters);
     return manager.purchase && item && manager.purchase->StartBase(*item, manager.context);
 }
 

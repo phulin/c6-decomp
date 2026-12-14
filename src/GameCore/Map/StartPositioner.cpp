@@ -8,7 +8,7 @@
 #include <memory>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
 
 Id add(Id a, Id b) { return Id(std::uint32_t(a) + std::uint32_t(b)); }
@@ -26,13 +26,17 @@ Id definition(const std::vector<T>& rows, Hash key) {
 // Linux XP2 RVA 0x2d130f0
 ContinentStartInfo::ContinentStartInfo() : continent(-1), landmass(-1), fertility(0), plots(0) {}
 
+}
+
+namespace GameCore::Map::StartRegion {
+
 // Linux XP2 RVA 0x2d03db0
-StartRegion::StartRegion()
+Instance::Instance()
     : id(-1), landmass(-1), plots(0), continent(-1), fertility(0), divisions(0),
       used(false), north(false), south(false), east(false), west(false) {}
 
 // Linux XP2 RVA 0x2d03df0
-void StartRegion::Initialize(Id value, bool) {
+void Instance::Initialize(Simulation::Initialization::Id value, bool) {
     id = landmass = value;
     plots = 0;
     continent = -1;
@@ -41,78 +45,86 @@ void StartRegion::Initialize(Id value, bool) {
 }
 
 // Linux XP2 RVA 0x2d03e10
-void StartRegion::ChangePlotCount(Id change) {
-    if (change) plots = add(plots, change);
+void Instance::ChangePlotCount(Simulation::Initialization::Id change) {
+    if (change) plots = Simulation::Initialization::add(plots, change);
 }
 
 // Linux XP2 RVA 0x2d03e20
-Id StartRegion::GetContinentType() const { return continent; }
+Simulation::Initialization::Id Instance::GetContinentType() const { return continent; }
 
 // Linux XP2 RVA 0x2d03e30
-void StartRegion::SetContinentType(Id value) { continent = value; }
+void Instance::SetContinentType(Simulation::Initialization::Id value) { continent = value; }
 
 // Linux XP2 RVA 0x2ccd6f0
-Id StartRegion::GetLandmassID() const { return landmass; }
+Simulation::Initialization::Id Instance::GetLandmassID() const { return landmass; }
 
 // Linux XP2 RVA 0x2d13020
-void StartRegion::SetLandmassID(Id value) { landmass = value; }
+void Instance::SetLandmassID(Simulation::Initialization::Id value) { landmass = value; }
 
 // Linux XP2 RVA 0x2d03e40
-std::uint32_t StartRegion::GetFertility() const { return fertility; }
+std::uint32_t Instance::GetFertility() const { return fertility; }
 
 // Linux XP2 RVA 0x2d03e50
-void StartRegion::SetFertility(std::uint32_t value) { fertility = value; }
+void Instance::SetFertility(std::uint32_t value) { fertility = value; }
 
 // Linux XP2 RVA 0x2ccd6e0
-const terrain::Boundaries& StartRegion::GetBoundaries() const { return bounds; }
+const Simulation::Terrain::Boundaries& Instance::GetBoundaries() const { return bounds; }
 
 // Linux XP2 RVA 0x2d03e60
-void StartRegion::SetBoundaries(const terrain::Boundaries& value) { bounds = value; }
+void Instance::SetBoundaries(const Simulation::Terrain::Boundaries& value) { bounds = value; }
 
 // Linux XP2 RVA 0x2d12ef0
-void StartRegion::SetUsed(bool value) { used = value; }
+void Instance::SetUsed(bool value) { used = value; }
 
 // Linux XP2 RVA 0x2d12f90
-Id StartRegion::GetNumDivisions() const { return divisions; }
+Simulation::Initialization::Id Instance::GetNumDivisions() const { return divisions; }
 
 // Linux XP2 RVA 0x2d12f00
-void StartRegion::SetNumDivisions(Id value) { divisions = value; }
+void Instance::SetNumDivisions(Simulation::Initialization::Id value) { divisions = value; }
 
 // Linux XP2 RVA 0x2d13040
-void StartRegion::ChangeNumDivisions(Id change) { divisions = add(divisions, change); }
+void Instance::ChangeNumDivisions(Simulation::Initialization::Id change) { divisions = Simulation::Initialization::add(divisions, change); }
 
 // Linux XP2 RVA 0x2d130a0
-void StartRegion::SetChoppedNorthEdge(bool value) { north = value; }
+void Instance::SetChoppedNorthEdge(bool value) { north = value; }
 
 // Linux XP2 RVA 0x2d130b0
-void StartRegion::SetChoppedSouthEdge(bool value) { south = value; }
+void Instance::SetChoppedSouthEdge(bool value) { south = value; }
 
 // Linux XP2 RVA 0x2d130c0
-void StartRegion::SetChoppedEastEdge(bool value) { east = value; }
+void Instance::SetChoppedEastEdge(bool value) { east = value; }
 
 // Linux XP2 RVA 0x2d130d0
-void StartRegion::SetChoppedWestEdge(bool value) { west = value; }
+void Instance::SetChoppedWestEdge(bool value) { west = value; }
 
 // Linux XP2 RVA 0x2d13150
-bool StartRegion::WasChoppedNorthEdge() const { return north; }
+bool Instance::WasChoppedNorthEdge() const { return north; }
 
 // Linux XP2 RVA 0x2d13160
-bool StartRegion::WasChoppedSouthEdge() const { return south; }
+bool Instance::WasChoppedSouthEdge() const { return south; }
 
 // Linux XP2 RVA 0x2d13170
-bool StartRegion::WasChoppedEastEdge() const { return east; }
+bool Instance::WasChoppedEastEdge() const { return east; }
 
 // Linux XP2 RVA 0x2d13180
-bool StartRegion::WasChoppedWestEdge() const { return west; }
+bool Instance::WasChoppedWestEdge() const { return west; }
+
+} // namespace GameCore::Map::StartRegion
+
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2d0cd10
-StartRegions::StartRegions(const terrain::Builder& source)
+StartPositioner::StartPositioner(const GameCore::Map::Terrain::Builder& source)
     : terrain(source), build(source.world.build), yields(build.yields),
       map(yields.map), game(build.game.grants.game) {
     Uninitialize();
 }
 
-static void clear_regions(StartRegions& starts) {
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
+
+static void clear_regions(GameCore::Map::StartPositioner& starts) {
     starts.requested = 0;
     starts.areas.clear();
     starts.majors.clear();
@@ -121,11 +133,15 @@ static void clear_regions(StartRegions& starts) {
     starts.ocean.clear();
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2d0cde0
-void StartRegions::Uninitialize() {
-    clear_regions(*this);
+void StartPositioner::Uninitialize() {
+    Simulation::Initialization::clear_regions(*this);
     // The native reset leaves the tundra modifier and terrain IDs intact.
-    const Id modifier = weights.tundra_modifier;
+    const Simulation::Initialization::Id modifier = weights.tundra_modifier;
     weights = {};
     weights.tundra_modifier = modifier;
     ice = -1;
@@ -134,68 +150,72 @@ void StartRegions::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x2d0cf40
-void StartRegions::Initialize() {
-    clear_regions(*this);
+void StartPositioner::Initialize() {
+    Simulation::Initialization::clear_regions(*this);
     weights = parameters;
-    ice = definition(yields.defs.features, 0x5bec0394);
+    ice = Simulation::Initialization::definition(yields.defs.features, 0x5bec0394);
     yield_count = yields.defs.yields.size();
     const auto& types = yields.defs.terrains;
-    snow = {definition(types, 0x67ea840f), definition(types, 0xe5031280), definition(types, 0x29b146f4)};
-    tundra = {definition(types, 0x48f29eab), definition(types, 0xeb62b0f6), definition(types, 0xdf49ddbd)};
+    snow = {Simulation::Initialization::definition(types, 0x67ea840f), Simulation::Initialization::definition(types, 0xe5031280), Simulation::Initialization::definition(types, 0x29b146f4)};
+    tundra = {Simulation::Initialization::definition(types, 0x48f29eab), Simulation::Initialization::definition(types, 0xeb62b0f6), Simulation::Initialization::definition(types, 0xdf49ddbd)};
 }
 
 // Linux XP2 RVA 0x2ccd690
-StartRegions::Regions& StartRegions::GetMajorStartRegions() { return majors; }
+StartPositioner::Regions& StartPositioner::GetMajorStartRegions() { return majors; }
 
 // Linux XP2 RVA 0x2ccd6c0
-StartRegions::Regions& StartRegions::GetMinorStartRegions() { return minors; }
+StartPositioner::Regions& StartPositioner::GetMinorStartRegions() { return minors; }
 
 // Linux XP2 RVA 0x2d0da20
-void StartRegions::MarkMajorRegionUsed(Id index) { majors.at(index).SetUsed(true); }
+void StartPositioner::MarkMajorRegionUsed(Simulation::Initialization::Id index) { majors.at(index).SetUsed(true); }
 
 // Linux XP2 RVA 0x2ccd700
-Id StartRegions::GetOceanStartTile(Id index) const { return ocean.at(index); }
+Simulation::Initialization::Id StartPositioner::GetOceanStartTile(Simulation::Initialization::Id index) const { return ocean.at(index); }
 
 // Linux XP2 RVA 0x2d0edd0
-bool StartRegions::IsTooCloseToRegionEdge(const Plot& plot, Id region, Id distance) const {
-    if (region < 0 || region > Id(majors.size())) return false;
+bool StartPositioner::IsTooCloseToRegionEdge(const Plot& plot, Simulation::Initialization::Id region, Simulation::Initialization::Id distance) const {
+    if (region < 0 || region > Simulation::Initialization::Id(majors.size())) return false;
     const auto& r = majors.at(region);
     const auto& b = r.GetBoundaries();
     // XP2 calls GetY for both east and west too.
-    const Id y = plot.GetY();
-    return (r.WasChoppedNorthEdge() && add(y, distance) > b.north) ||
-           (r.WasChoppedSouthEdge() && sub(y, distance) < b.south) ||
-           (r.WasChoppedEastEdge() && add(y, distance) > b.east) ||
-           (r.WasChoppedWestEdge() && sub(y, distance) < b.west);
+    const Simulation::Initialization::Id y = plot.GetY();
+    return (r.WasChoppedNorthEdge() && Simulation::Initialization::add(y, distance) > b.north) ||
+           (r.WasChoppedSouthEdge() && Simulation::Initialization::sub(y, distance) < b.south) ||
+           (r.WasChoppedEastEdge() && Simulation::Initialization::add(y, distance) > b.east) ||
+           (r.WasChoppedWestEdge() && Simulation::Initialization::sub(y, distance) < b.west);
 }
 
 // Linux XP2 RVA 0x2d0eee0
-Id StartRegions::GetRegionEdgePenalty(const Plot& plot, Id region) const {
-    if (region < 0 || region > Id(majors.size())) return 0;
+Simulation::Initialization::Id StartPositioner::GetRegionEdgePenalty(const Plot& plot, Simulation::Initialization::Id region) const {
+    if (region < 0 || region > Simulation::Initialization::Id(majors.size())) return 0;
     const auto& b = majors.at(region).GetBoundaries();
-    const Id x = add(b.east, b.west) / 2, y = add(b.north, b.south) / 2;
+    const Simulation::Initialization::Id x = Simulation::Initialization::add(b.east, b.west) / 2, y = Simulation::Initialization::add(b.north, b.south) / 2;
     if (y == b.north || x == b.east) return 100;
-    const Id dy = mul(10, sub(plot.GetY(), y)) / sub(b.north, y);
-    const Id dx = mul(10, sub(plot.GetX(), x)) / sub(b.east, x);
-    return add(std::abs(dy), std::abs(dx));
+    const Simulation::Initialization::Id dy = Simulation::Initialization::mul(10, Simulation::Initialization::sub(plot.GetY(), y)) / Simulation::Initialization::sub(b.north, y);
+    const Simulation::Initialization::Id dx = Simulation::Initialization::mul(10, Simulation::Initialization::sub(plot.GetX(), x)) / Simulation::Initialization::sub(b.east, x);
+    return Simulation::Initialization::add(std::abs(dy), std::abs(dx));
 }
 
 // Linux XP2 RVA 0x2d0f040
-Id StartRegions::GetTooCloseFertilityPenalty(const Plot& plot, Id region) const {
-    Id zone = exclusion_zone, maximum = 0;
-    for (const auto& start : StartPositions{game}.GetStartPositions()) {
-        const Id distance = map.GetPlotDistance(start.first, plot.GetIndex(map));
+Simulation::Initialization::Id StartPositioner::GetTooCloseFertilityPenalty(const Plot& plot, Simulation::Initialization::Id region) const {
+    Simulation::Initialization::Id zone = exclusion_zone, maximum = 0;
+    for (const auto& start : StartPosInfo{game}.GetStartPositions()) {
+        const Simulation::Initialization::Id distance = map.GetPlotDistance(start.first, plot.GetIndex(map));
         // This reduction happens again for each successive plot in tree order.
-        if (region < 0 || region > Id(majors.size())) zone /= 2;
-        if (distance == add(zone, 2)) maximum = std::max(maximum, 25);
-        else if (distance == add(zone, 1)) maximum = std::max(maximum, 50);
+        if (region < 0 || region > Simulation::Initialization::Id(majors.size())) zone /= 2;
+        if (distance == Simulation::Initialization::add(zone, 2)) maximum = std::max(maximum, 25);
+        else if (distance == Simulation::Initialization::add(zone, 1)) maximum = std::max(maximum, 50);
         else if (distance == zone) maximum = std::max(maximum, 75);
         else if (distance < zone) return 100;
     }
     return maximum;
 }
 
-static Id strategic_bonus(const StartRegions& starts, const plot_yield::Resource& resource) {
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
+
+static Id strategic_bonus(const GameCore::Map::StartPositioner& starts, const GameCore::Definition::Resource& resource) {
     Id required = 1;
     const auto& grants = starts.build.game.grants;
     const auto consider = [&](const auto& graph, Id reference) {
@@ -215,59 +235,63 @@ static Id strategic_bonus(const StartRegions& starts, const plot_yield::Resource
            required <= add(start->chronology, w.strategic_range) ? w.strategic_additional : 0;
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2d0e240
-Id StartRegions::GetPlotFertility(const Plot& plot, Id region, bool penalize) const {
+Simulation::Initialization::Id StartPositioner::GetPlotFertility(const Plot& plot, Simulation::Initialization::Id region, bool penalize) const {
     if (IsTooCloseToRegionEdge(plot, region, major_distance / 3)) return 0;
-    Id penalty = 0;
+    Simulation::Initialization::Id penalty = 0;
     if (penalize) {
         penalty = GetRegionEdgePenalty(plot, region);
-        penalty = add(penalty, GetTooCloseFertilityPenalty(plot, region));
+        penalty = Simulation::Initialization::add(penalty, GetTooCloseFertilityPenalty(plot, region));
     }
     const auto& p = yields.plots.at(plot.index);
     const auto& tile = build.tiles.at(plot.index);
     if (std::ranges::find(snow, p.terrain) != snow.end()) return std::max(0, weights.snow_ice);
     if (tile.mountain) return 0;
-    Id total = 0;
+    Simulation::Initialization::Id total = 0;
     if (tile.resource_count > 0) {
         const auto& resource = yields.defs.resources.at(p.resource);
         switch (resource.class_hash) {
-        case 0xc163880a: total = add(weights.strategic, strategic_bonus(*this, resource)); break;
+        case 0xc163880a: total = Simulation::Initialization::add(weights.strategic, Simulation::Initialization::strategic_bonus(*this, resource)); break;
         case 0xa9f06a65: total = weights.luxury; break;
         case 0xa3fcd07b: total = weights.bonus; break;
         }
     }
-    if (std::ranges::find(tundra, p.terrain) != tundra.end()) total = add(total, weights.tundra_modifier);
-    if (tile.coastal_land) total = add(total, weights.coast);
+    if (std::ranges::find(tundra, p.terrain) != tundra.end()) total = Simulation::Initialization::add(total, weights.tundra_modifier);
+    if (tile.coastal_land) total = Simulation::Initialization::add(total, weights.coast);
     if (!fresh_water) throw std::logic_error("start fertility requires a fresh water query");
-    if (fresh_water(plot)) total = add(total, weights.fresh_water);
+    if (fresh_water(plot)) total = Simulation::Initialization::add(total, weights.fresh_water);
     bool wonder = false;
-    for (Id d = 0; d < 6; ++d) {
+    for (Simulation::Initialization::Id d = 0; d < 6; ++d) {
         const auto* other = map.GetAdjacentPlot(plot.GetLocation(), d);
         if (!other) continue;
         const auto& neighbor = yields.plots.at(other->index);
         if (neighbor.feature == ice) return std::max(0, weights.snow_ice);
         if (neighbor.feature != -1 && neighbor.IsNaturalWonder(yields.defs)) wonder = true;
-        if (build.tiles.at(other->index).mountain) total = add(total, weights.mountain_adjacent);
+        if (build.tiles.at(other->index).mountain) total = Simulation::Initialization::add(total, weights.mountain_adjacent);
     }
-    if (wonder) total = add(total, weights.wonder_adjacent);
-    if (p.river) total = add(total, weights.river);
+    if (wonder) total = Simulation::Initialization::add(total, weights.wonder_adjacent);
+    if (p.river) total = Simulation::Initialization::add(total, weights.river);
     for (std::uint32_t i = 0; i < yield_count; ++i) {
-        const Id value = yields.GetYield(plot, Id(i), -1, true);
-        total = add(total, mul(value, Id(i) == yields.defs.types.gold ? 1 : weights.gold_exchange));
+        const Simulation::Initialization::Id value = yields.GetYield(plot, Simulation::Initialization::Id(i), -1, true);
+        total = Simulation::Initialization::add(total, Simulation::Initialization::mul(value, Simulation::Initialization::Id(i) == yields.defs.types.gold ? 1 : weights.gold_exchange));
     }
-    if (penalty > 0) total = mul(total, sub(100, penalty)) / 100;
+    if (penalty > 0) total = Simulation::Initialization::mul(total, Simulation::Initialization::sub(100, penalty)) / 100;
     return std::max(0, total);
 }
 
 // Linux XP2 RVA 0x2d12d00
-bool StartRegions::SameArea(const ContinentStartInfo& area, Id landmass, Id continent) {
+bool StartPositioner::SameArea(const Simulation::Initialization::ContinentStartInfo& area, Simulation::Initialization::Id landmass, Simulation::Initialization::Id continent) {
     return area.landmass == landmass && area.continent == continent;
 }
 
 // Linux XP2 RVA 0x2d0e6d0
-void StartRegions::AddAreaInfo(const Plot& plot, std::uint32_t fertility) {
-    const Id landmass = build.game.plots.at(plot.index).landmass;
-    const Id continent = yields.plots.at(plot.index).GetContinentType();
+void StartPositioner::AddAreaInfo(const Plot& plot, std::uint32_t fertility) {
+    const Simulation::Initialization::Id landmass = build.game.plots.at(plot.index).landmass;
+    const Simulation::Initialization::Id continent = yields.plots.at(plot.index).GetContinentType();
     auto it = std::ranges::find_if(areas, [&](const auto& a) { return SameArea(a, landmass, continent); });
     const auto [x, y] = plot.location;
     if (it == areas.end()) {
@@ -280,7 +304,7 @@ void StartRegions::AddAreaInfo(const Plot& plot, std::uint32_t fertility) {
         area.bounds.north = area.bounds.south = y;
         return;
     }
-    it->plots = add(it->plots, 1);
+    it->plots = Simulation::Initialization::add(it->plots, 1);
     it->fertility += fertility;
     auto& b = it->bounds;
     // Only one edge can change per plot, even at a new corner.
@@ -291,20 +315,20 @@ void StartRegions::AddAreaInfo(const Plot& plot, std::uint32_t fertility) {
 }
 
 // Linux XP2 RVA 0x2d113b0
-bool StartRegions::MatchesContinent(const terrain::Continent& row, Id continent) {
+bool StartPositioner::MatchesContinent(const GameCore::Map::Continent::Instance& row, Simulation::Initialization::Id continent) {
     return row.GetContinentType() == continent;
 }
 
 // Linux XP2 RVA 0x2d11850
-bool StartRegions::MoreFertileArea(const ContinentStartInfo& a, const ContinentStartInfo& b) {
+bool StartPositioner::MoreFertileArea(const Simulation::Initialization::ContinentStartInfo& a, const Simulation::Initialization::ContinentStartInfo& b) {
     return a.fertility > b.fertility;
 }
 
 // Linux XP2 RVA 0x2d0d1d0
-void StartRegions::ComputeTileFertilityValues() {
-    for (Id i = 0; i < Id(map.GetPlotCount()); ++i) {
+void StartPositioner::ComputeTileFertilityValues() {
+    for (Simulation::Initialization::Id i = 0; i < Simulation::Initialization::Id(map.GetPlotCount()); ++i) {
         const auto& plot = *map.GetPlot(i);
-        const Id continent = yields.plots.at(i).GetContinentType();
+        const Simulation::Initialization::Id continent = yields.plots.at(i).GetContinentType();
         if (continent == -1) continue;
         const auto fertility = GetPlotFertility(plot, -1, false);
         // XP2 copies the vector per plot. Only AddAreaInfo persists.
@@ -317,12 +341,12 @@ void StartRegions::ComputeTileFertilityValues() {
         match->ChangeFertility(fertility);
         AddAreaInfo(plot, fertility);
     }
-    map_generation::sort_map_rows(areas, MoreFertileArea);
+    Simulation::MapGeneration::sort_map_rows(areas, MoreFertileArea);
 }
 
 // Linux XP2 RVA 0x2d0d310
-Id StartRegions::FindLargestLandmass() const {
-    Id id = -1, largest = 0;
+Simulation::Initialization::Id StartPositioner::FindLargestLandmass() const {
+    Simulation::Initialization::Id id = -1, largest = 0;
     for (const auto& land : landmasses) {
         if (!land.water && land.plots > largest) {
             id = land.id;
@@ -333,11 +357,11 @@ Id StartRegions::FindLargestLandmass() const {
 }
 
 // Linux XP2 RVA 0x2d0d3e0
-void StartRegions::CreateMajorRegions(std::uint32_t major_min, std::uint32_t minor_min, Id landmass) {
+void StartPositioner::CreateMajorRegions(std::uint32_t major_min, std::uint32_t minor_min, Simulation::Initialization::Id landmass) {
     for (const auto& area : areas) {
         if (area.fertility < minor_min) continue;
         const bool major = area.fertility >= major_min && (landmass == -1 || area.landmass == landmass);
-        StartRegion region;
+        GameCore::Map::StartRegion::Instance region;
         region.ChangePlotCount(area.plots);
         region.SetContinentType(area.continent);
         region.SetLandmassID(area.landmass);
@@ -348,66 +372,66 @@ void StartRegions::CreateMajorRegions(std::uint32_t major_min, std::uint32_t min
 }
 
 // Linux XP2 RVA 0x2d0e110
-std::uint32_t StartRegions::GetTotalMapFertility() const {
+std::uint32_t StartPositioner::GetTotalMapFertility() const {
     std::uint32_t total = 0;
     for (const auto& area : areas) total += area.fertility;
     return total;
 }
 
 // Linux XP2 RVA 0x2d0e160
-std::uint32_t StartRegions::GetTotalMajorRegionFertility() const {
+std::uint32_t StartPositioner::GetTotalMajorRegionFertility() const {
     std::uint32_t total = 0;
     for (const auto& region : majors) total += region.GetFertility();
     return total;
 }
 
 // Linux XP2 RVA 0x2d0e1b0
-Id StartRegions::GetNumDivisionsPlanned(bool major) const {
-    Id total = 0;
-    for (const auto& region : major ? majors : minors) total = add(total, region.GetNumDivisions());
+Simulation::Initialization::Id StartPositioner::GetNumDivisionsPlanned(bool major) const {
+    Simulation::Initialization::Id total = 0;
+    for (const auto& region : major ? majors : minors) total = Simulation::Initialization::add(total, region.GetNumDivisions());
     return total;
 }
 
 // Linux XP2 RVA 0x2d12040
-bool StartRegions::MajorDivisionPriority(const StartRegion& a, const StartRegion& b) {
+bool StartPositioner::MajorDivisionPriority(const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
     return a.GetFertility() / (a.GetNumDivisions() + 1u) >
            b.GetFertility() / (b.GetNumDivisions() + 1u);
 }
 
 // Linux XP2 RVA 0x2d12940
-bool StartRegions::MinorDivisionPriority(const StartRegion& a, const StartRegion& b) {
+bool StartPositioner::MinorDivisionPriority(const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
     return a.GetFertility() / (a.GetNumDivisions() + 1u) >
            b.GetFertility() / (b.GetNumDivisions() + 1u);
 }
 
 // Linux XP2 RVA 0x2d0d540
-void StartRegions::ComputeNumMajorDivisionsNeeded(Id count) {
+void StartPositioner::ComputeNumMajorDivisionsNeeded(Simulation::Initialization::Id count) {
     while (!majors.empty() && GetNumDivisionsPlanned(true) < count) {
-        map_generation::sort_map_rows(majors, MajorDivisionPriority);
+        Simulation::MapGeneration::sort_map_rows(majors, MajorDivisionPriority);
         majors.front().ChangeNumDivisions(1);
     }
 }
 
 // Linux XP2 RVA 0x2d0d900
-void StartRegions::ComputeNumMinorDivisionsNeeded(Id count) {
+void StartPositioner::ComputeNumMinorDivisionsNeeded(Simulation::Initialization::Id count) {
     while (!minors.empty() && GetNumDivisionsPlanned(false) < count) {
-        map_generation::sort_map_rows(minors, MinorDivisionPriority);
+        Simulation::MapGeneration::sort_map_rows(minors, MinorDivisionPriority);
         minors.front().ChangeNumDivisions(1);
     }
 }
 
 // Linux XP2 RVA 0x2d0ecd0
-Id StartRegions::ComputeRowFertility(Id continent, std::uint32_t landmass,
-                                      Id west, Id east, Id south, Id north) const {
+Simulation::Initialization::Id StartPositioner::ComputeRowFertility(Simulation::Initialization::Id continent, std::uint32_t landmass,
+                                      Simulation::Initialization::Id west, Simulation::Initialization::Id east, Simulation::Initialization::Id south, Simulation::Initialization::Id north) const {
     south = std::max(0, south);
     north = std::min(north, map.GetGridHeight() - 1);
-    Id total = 0;
-    for (Id y = south; y <= north; ++y) {
+    Simulation::Initialization::Id total = 0;
+    for (Simulation::Initialization::Id y = south; y <= north; ++y) {
         for (auto x = std::int64_t(west); x <= east; ++x) {
-            const auto* plot = map.GetPlot(Id(x), y);
+            const auto* plot = map.GetPlot(Simulation::Initialization::Id(x), y);
             if (plot && yields.plots.at(plot->index).GetContinentType() == continent &&
                 std::uint32_t(build.game.plots.at(plot->index).landmass) == landmass) {
-                total = add(total, GetPlotFertility(*plot, -1, false));
+                total = Simulation::Initialization::add(total, GetPlotFertility(*plot, -1, false));
             }
         }
     }
@@ -415,31 +439,31 @@ Id StartRegions::ComputeRowFertility(Id continent, std::uint32_t landmass,
 }
 
 // Linux XP2 RVA 0x2d0ea50
-void StartRegions::ChopIntoTwoRegions(bool horizontal, StartRegion& first, StartRegion& second,
-                                       Id percent) const {
+void StartPositioner::ChopIntoTwoRegions(bool horizontal, GameCore::Map::StartRegion::Instance& first, GameCore::Map::StartRegion::Instance& second,
+                                       Simulation::Initialization::Id percent) const {
     second.SetContinentType(first.GetContinentType());
     second.SetLandmassID(first.GetLandmassID());
-    const Id target = Id((first.GetFertility() * std::uint32_t(percent)) / 100u);
+    const Simulation::Initialization::Id target = Simulation::Initialization::Id((first.GetFertility() * std::uint32_t(percent)) / 100u);
     auto a = first.GetBoundaries(), b = first.GetBoundaries();
-    Id cursor = horizontal ? a.south : a.west;
-    const Id limit = horizontal ? a.north : a.east;
-    Id score = 0;
+    Simulation::Initialization::Id cursor = horizontal ? a.south : a.west;
+    const Simulation::Initialization::Id limit = horizontal ? a.north : a.east;
+    Simulation::Initialization::Id score = 0;
     while (score < target && cursor < limit) {
-        const Id row = ComputeRowFertility(first.GetContinentType(), first.GetLandmassID(),
+        const Simulation::Initialization::Id row = ComputeRowFertility(first.GetContinentType(), first.GetLandmassID(),
             horizontal ? a.west : cursor, horizontal ? a.east : cursor,
             horizontal ? cursor : a.south, horizontal ? cursor : a.north);
-        score = add(score, row);
+        score = Simulation::Initialization::add(score, row);
         ++cursor;
     }
     if (horizontal) {
-        a.north = sub(cursor, 1);
+        a.north = Simulation::Initialization::sub(cursor, 1);
         first.SetBoundaries(a);
         first.SetChoppedNorthEdge(true);
         b.south = cursor;
         second.SetBoundaries(b);
         second.SetChoppedSouthEdge(true);
     } else {
-        a.east = sub(cursor, 1);
+        a.east = Simulation::Initialization::sub(cursor, 1);
         first.SetBoundaries(a);
         first.SetChoppedEastEdge(true);
         b.west = cursor;
@@ -451,24 +475,24 @@ void StartRegions::ChopIntoTwoRegions(bool horizontal, StartRegion& first, Start
 }
 
 // Linux XP2 RVA 0x2d0ec90
-void StartRegions::ChopIntoThreeRegions(bool horizontal, StartRegion& first, StartRegion& second,
-                                         StartRegion& third) const {
+void StartPositioner::ChopIntoThreeRegions(bool horizontal, GameCore::Map::StartRegion::Instance& first, GameCore::Map::StartRegion::Instance& second,
+                                         GameCore::Map::StartRegion::Instance& third) const {
     ChopIntoTwoRegions(horizontal, first, second, 33);
     ChopIntoTwoRegions(horizontal, second, third, 50);
 }
 
 // Linux XP2 RVA 0x2d0e830
-void StartRegions::SubdivideRegion(StartRegion& region, bool major) {
-    const Id count = region.GetNumDivisions();
+void StartPositioner::SubdivideRegion(GameCore::Map::StartRegion::Instance& region, bool major) {
+    const Simulation::Initialization::Id count = region.GetNumDivisions();
     if (count <= 1) {
         (major ? majors : minors).push_back(region);
         return;
     }
     const auto& b = region.GetBoundaries();
-    const bool horizontal = sub(b.north, b.south) >= sub(b.east, b.west);
+    const bool horizontal = Simulation::Initialization::sub(b.north, b.south) >= Simulation::Initialization::sub(b.east, b.west);
     // Each jump-table arm selects two or three children and a fixed
     // division count per child. Counts above 24 have no output arm.
-    Id children, divisions;
+    Simulation::Initialization::Id children, divisions;
     switch (count) {
     case 2: children = 2; divisions = 1; break;
     case 3: children = 3; divisions = 1; break;
@@ -483,7 +507,7 @@ void StartRegions::SubdivideRegion(StartRegion& region, bool major) {
     case 21: case 22: case 23: case 24: children = 3; divisions = 8; break;
     default: return;
     }
-    StartRegion second, third;
+    GameCore::Map::StartRegion::Instance second, third;
     if (children == 2) ChopIntoTwoRegions(horizontal, region, second, 50);
     else ChopIntoThreeRegions(horizontal, region, second, third);
     region.SetNumDivisions(divisions);
@@ -497,30 +521,30 @@ void StartRegions::SubdivideRegion(StartRegion& region, bool major) {
 }
 
 // Linux XP2 RVA 0x2d0e820
-void StartRegions::DivideContinentIntoRegions(StartRegion& region, bool major) {
+void StartPositioner::DivideContinentIntoRegions(GameCore::Map::StartRegion::Instance& region, bool major) {
     SubdivideRegion(region, major);
 }
 
 // Linux XP2 RVA 0x2d0d5c0
-void StartRegions::DivideMajorRegions() {
+void StartPositioner::DivideMajorRegions() {
     auto input = majors;
     majors.clear();
     for (auto& region : input) DivideContinentIntoRegions(region, true);
 }
 
 // Linux XP2 RVA 0x2d0d980
-void StartRegions::DivideMinorRegions() {
+void StartPositioner::DivideMinorRegions() {
     auto input = minors;
     minors.clear();
     for (auto& region : input) DivideContinentIntoRegions(region, false);
 }
 
 // Linux XP2 RVA 0x2d0d750
-void StartRegions::RecomputeRegionFertility() {
+void StartPositioner::RecomputeRegionFertility() {
     for (auto& region : minors) {
         std::uint32_t fertility = 0;
         const auto& b = region.GetBoundaries();
-        for (Id i = 0; i < Id(map.GetPlotCount()); ++i) {
+        for (Simulation::Initialization::Id i = 0; i < Simulation::Initialization::Id(map.GetPlotCount()); ++i) {
             const auto& plot = *map.GetPlot(i);
             const auto landmass = build.game.plots.at(i).landmass;
             if (region.GetContinentType() != yields.plots.at(i).GetContinentType() ||
@@ -533,17 +557,17 @@ void StartRegions::RecomputeRegionFertility() {
 }
 
 // Linux XP2 RVA 0x2d0fd80
-bool StartRegions::MoreFertileMajor(const StartRegion& a, const StartRegion& b) {
+bool StartPositioner::MoreFertileMajor(const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
     return a.GetFertility() > b.GetFertility();
 }
 
 // Linux XP2 RVA 0x2d10660
-bool StartRegions::MoreFertileMinor(const StartRegion& a, const StartRegion& b) {
+bool StartPositioner::MoreFertileMinor(const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
     return a.GetFertility() > b.GetFertility();
 }
 
 // Linux XP2 RVA 0x2d0d140
-void StartRegions::DivideMapIntoMajorRegions(Id count, std::uint32_t major_min, std::uint32_t minor_min,
+void StartPositioner::DivideMapIntoMajorRegions(Simulation::Initialization::Id count, std::uint32_t major_min, std::uint32_t minor_min,
                                               bool largest_only) {
     Initialize();
     ComputeTileFertilityValues();
@@ -551,11 +575,11 @@ void StartRegions::DivideMapIntoMajorRegions(Id count, std::uint32_t major_min, 
     requested = count;
     ComputeNumMajorDivisionsNeeded(count);
     DivideMajorRegions();
-    map_generation::sort_map_rows(majors, MoreFertileMajor);
+    Simulation::MapGeneration::sort_map_rows(majors, MoreFertileMajor);
 }
 
 // Linux XP2 RVA 0x2d0d660
-void StartRegions::DivideMapIntoMinorRegions(Id count) {
+void StartPositioner::DivideMapIntoMinorRegions(Simulation::Initialization::Id count) {
     for (auto region : majors) {
         region.SetUsed(false);
         region.SetNumDivisions(0);
@@ -564,19 +588,23 @@ void StartRegions::DivideMapIntoMinorRegions(Id count) {
     RecomputeRegionFertility();
     ComputeNumMinorDivisionsNeeded(count);
     DivideMinorRegions();
-    map_generation::sort_map_rows(minors, MoreFertileMinor);
+    Simulation::MapGeneration::sort_map_rows(minors, MoreFertileMinor);
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
 
 namespace {
 
 constexpr Id ocean_radius = 3;
 
-bool open_ocean(const plot_yield::Plot& plot) {
+bool open_ocean(const PlotYield::Plot& plot) {
     return plot.terrain == 16 && plot.feature == -1;
 }
 
 template<class Visit>
-void scan_ocean(const StartRegions& starts, Id radius, Visit visit) {
+void scan_ocean(const GameCore::Map::StartPositioner& starts, Id radius, Visit visit) {
     Id run = 0;
     for (Id index = 0; index < Id(starts.map.GetPlotCount()); ++index) {
         if (!open_ocean(starts.yields.plots.at(index))) {
@@ -588,7 +616,7 @@ void scan_ocean(const StartRegions& starts, Id radius, Visit visit) {
     }
 }
 
-bool clear_ocean(const StartRegions& starts, Id candidate, Id radius) {
+bool clear_ocean(const GameCore::Map::StartPositioner& starts, Id candidate, Id radius) {
     const auto location = starts.map.GetPlot(candidate)->GetLocation();
     for (Id x = -radius; x <= radius; ++x) {
         for (Id y = -radius; y <= radius; ++y) {
@@ -601,89 +629,97 @@ bool clear_ocean(const StartRegions& starts, Id candidate, Id radius) {
 
 } // namespace
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2d0e020
-Id StartRegions::GetTotalOceanStartCandidates(bool reduced) const {
-    const Id radius = reduced ? std::max(1, ocean_radius - 1) : ocean_radius;
-    Id count = 0;
-    scan_ocean(*this, radius, [&](Id) { ++count; });
+Simulation::Initialization::Id StartPositioner::GetTotalOceanStartCandidates(bool reduced) const {
+    const Simulation::Initialization::Id radius = reduced ? std::max(1, Simulation::Initialization::ocean_radius - 1) : Simulation::Initialization::ocean_radius;
+    Simulation::Initialization::Id count = 0;
+    Simulation::Initialization::scan_ocean(*this, radius, [&](Simulation::Initialization::Id) { ++count; });
     return count;
 }
 
 // Linux XP2 RVA 0x2d0def0
-Id StartRegions::FindNearestCiv(Id plot, std::span<const Id> land, std::span<const Id> sea) const {
-    Id distance = std::numeric_limits<Id>::max();
-    for (Id other : land) distance = std::min(distance, map.GetPlotDistance(plot, other));
-    for (Id other : sea) distance = std::min(distance, map.GetPlotDistance(plot, other));
+Simulation::Initialization::Id StartPositioner::FindNearestCiv(Simulation::Initialization::Id plot, std::span<const Simulation::Initialization::Id> land, std::span<const Simulation::Initialization::Id> sea) const {
+    Simulation::Initialization::Id distance = std::numeric_limits<Simulation::Initialization::Id>::max();
+    for (Simulation::Initialization::Id other : land) distance = std::min(distance, map.GetPlotDistance(plot, other));
+    for (Simulation::Initialization::Id other : sea) distance = std::min(distance, map.GetPlotDistance(plot, other));
     return distance;
 }
 
-using OceanCandidate = StartRegions::OceanCandidate;
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
+
+using OceanCandidate = GameCore::Map::StartPositioner::OceanCandidate;
+
+}
+
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2d10b40
-OceanCandidate* OceanCandidate::MoveBackward(
+Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackward(
     OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
     return MoveBackwardGeneric(first, last, out);
 }
 
 // Linux XP2 RVA 0x2d10b90
-OceanCandidate* OceanCandidate::UninitializedMove(
+Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::UninitializedMove(
     OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
     return std::uninitialized_move(first, last, out);
 }
 
 // Linux XP2 RVA 0x2d10c20
-OceanCandidate* OceanCandidate::MoveBackwardGeneric(
+Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackwardGeneric(
     OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
     return MoveBackwardChooser(first, last, out);
 }
 
 // Linux XP2 RVA 0x2d10c30
-OceanCandidate* OceanCandidate::MoveBackwardChooser(
+Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackwardChooser(
     OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
     return MoveBackwardImpl(first, last, out);
 }
 
 // Linux XP2 RVA 0x2d10c40
-OceanCandidate* OceanCandidate::MoveBackwardImpl(
+Simulation::Initialization::OceanCandidate* Simulation::Initialization::OceanCandidate::MoveBackwardImpl(
     OceanCandidate* first, OceanCandidate* last, OceanCandidate* out) {
     return std::move_backward(first, last, out);
 }
 
 // Linux XP2 RVA 0x2d11170
-bool StartRegions::MoreDistant(const OceanCandidate& a, const OceanCandidate& b) {
+bool StartPositioner::MoreDistant(const OceanCandidate& a, const OceanCandidate& b) {
     return a.distance > b.distance;
 }
 
 // Linux XP2 RVA 0x2d0da40
-Id StartRegions::PlaceOceanStartCivs(bool reduced, Id count, std::span<const Id> land) {
-    const Id radius = reduced ? std::max(1, ocean_radius - 2) : ocean_radius;
-    std::vector<Id> candidates, eligible, chosen;
-    scan_ocean(*this, radius, [&](Id plot) { candidates.push_back(plot); });
+Simulation::Initialization::Id StartPositioner::PlaceOceanStartCivs(bool reduced, Simulation::Initialization::Id count, std::span<const Simulation::Initialization::Id> land) {
+    const Simulation::Initialization::Id radius = reduced ? std::max(1, Simulation::Initialization::ocean_radius - 2) : Simulation::Initialization::ocean_radius;
+    std::vector<Simulation::Initialization::Id> candidates, eligible, chosen;
+    Simulation::Initialization::scan_ocean(*this, radius, [&](Simulation::Initialization::Id plot) { candidates.push_back(plot); });
     // Passes with smaller radii append to the same list, retaining duplicates.
-    for (Id r = radius; r >= 0 && Id(eligible.size()) < count; --r) {
-        for (Id plot : candidates) {
-            if (clear_ocean(*this, plot, r)) eligible.push_back(plot);
+    for (Simulation::Initialization::Id r = radius; r >= 0 && Simulation::Initialization::Id(eligible.size()) < count; --r) {
+        for (Simulation::Initialization::Id plot : candidates) {
+            if (Simulation::Initialization::clear_ocean(*this, plot, r)) eligible.push_back(plot);
         }
     }
-    if (Id(eligible.size()) >= count) {
-        while (Id(chosen.size()) < count) {
+    if (Simulation::Initialization::Id(eligible.size()) >= count) {
+        while (Simulation::Initialization::Id(chosen.size()) < count) {
             std::vector<OceanCandidate> ranked;
-            for (Id plot : eligible) ranked.push_back({plot, FindNearestCiv(plot, land, chosen)});
-            map_generation::sort_map_rows(ranked, MoreDistant);
+            for (Simulation::Initialization::Id plot : eligible) ranked.push_back({plot, FindNearestCiv(plot, land, chosen)});
+            Simulation::MapGeneration::sort_map_rows(ranked, MoreDistant);
             chosen.push_back(ranked.front().plot);
             // Native copies and restores the full eligible list, including the winner.
         }
     }
     ocean.insert(ocean.end(), chosen.begin(), chosen.end());
-    return Id(chosen.size());
+    return Simulation::Initialization::Id(chosen.size());
 }
 
-} // namespace c6::initialization
-
-namespace c6::initialization {
-
 // XP2 pending 0x2d0cf00
-void StartRegions::Destruct() {
+void StartPositioner::Destruct() {
     /* XP2 assembly
     0x2d0cf00: push   rbx
     0x2d0cf01: mov    rbx,rdi
@@ -704,14 +740,14 @@ void StartRegions::Destruct() {
 }
 
 // Linux XP2 RVA 0x2d0f550
-StartPosInfo StartRegions::GetStartPosInfo(int plot) const {
+Simulation::Initialization::StartPosInfo StartPositioner::GetStartPosInfo(int plot) const {
     const auto& starts = game.starts.positions;
     const auto found = starts.find(plot);
-    return found == starts.end() ? StartPositions::None() : found->second;
+    return found == starts.end() ? StartPosInfo::None() : found->second;
 }
 
 // Linux XP2 RVA 0x2d0f5b0
-GameCore::Map::StartPosType StartRegions::GetStartPosType(int plot) const {
+GameCore::Map::StartPosType StartPositioner::GetStartPosType(int plot) const {
     const auto& starts = game.starts.positions;
     const auto found = starts.find(plot);
     return found == starts.end() ? GameCore::Map::StartPosType{}
@@ -719,7 +755,7 @@ GameCore::Map::StartPosType StartRegions::GetStartPosType(int plot) const {
 }
 
 // XP2 pending 0x2d0f750
-bool StartRegions::RestoreVisualState() {
+bool StartPositioner::RestoreVisualState() {
     /* XP2 assembly
     0x2d0f750: push   rbp
     0x2d0f751: push   r15
@@ -779,16 +815,16 @@ bool StartRegions::RestoreVisualState() {
     ::xp2::unimplemented(0x2d0f750);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Map
 
-namespace c6::initialization {
+namespace GameCore::Map::StartRegion {
 
 // XP2 pending 0x2d03de0
-void StartRegion::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2d03de0: ret
     */
     ::xp2::unimplemented(0x2d03de0);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Map::StartRegion

@@ -13,7 +13,7 @@ public:
     TemporaryPowerSource1(const TemporaryPowerSource1&);
     TemporaryPowerSource1(TemporaryPowerSource1&&);
     TemporaryPowerSource1& operator=(TemporaryPowerSource1&&);
-    c6::FixedPointT<8> m_xAmount;  // 0x0
+    FixedPointT<8> m_xAmount;  // 0x0
     GameCore::ResourceTypes m_eSource;  // 0x4
     alignas(8) GameCore::Player::CityID m_kFromCity;  // 0x8
 };

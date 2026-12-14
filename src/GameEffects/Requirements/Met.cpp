@@ -13,8 +13,8 @@ void Met::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x233aa50
-bool Met::OnInitialize(const c6::requirements::Parameters&) {
-    SetState(c6::requirements::Met);
+bool Met::OnInitialize(const Simulation::Requirements::Parameters&) {
+    SetState(GameEffects::RequirementState::Met);
     return true;
 }
 

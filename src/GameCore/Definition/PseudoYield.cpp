@@ -1,12 +1,12 @@
 #include "GameCore/Definition/PseudoYield.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22078c0
 void PseudoYield::SetPseudoYieldType(const char* pseudoYieldType) {
     m_PseudoYieldType = pseudoYieldType ? pseudoYieldType : "";
-    m_PseudoYieldTypeHash = pseudoYieldType ? c6::initialization::MakeHash(pseudoYieldType) : 0;
+    m_PseudoYieldTypeHash = pseudoYieldType ? GameCore::Utilities::MakeHash(pseudoYieldType) : 0;
 }
 
 // Linux XP2 RVA 0x22441b0

@@ -27,11 +27,11 @@ void* GameClimateManager::operator new(size_t bytes) {
 }
 
 // Linux XP2 RVA 0x2c86f00
-GameClimateManager::GameClimateManager(const c6::climate::Manager* live)
+GameClimateManager::GameClimateManager(const GameCore::Game::Climate::Manager* live)
     : m_pkInstance(live), m_pkCacheInstance(nullptr) {}
 
 // Linux XP2 RVA 0x2c86f40
-GameClimateManager::GameClimateManager(const c6::climate::Manager& snapshot)
+GameClimateManager::GameClimateManager(const GameCore::Game::Climate::Manager& snapshot)
     : m_pkInstance(nullptr), m_pkCacheInstance(&snapshot) {}
 
 // Linux XP2 RVA 0x2c86f80

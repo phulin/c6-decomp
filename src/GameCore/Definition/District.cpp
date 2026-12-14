@@ -1,5 +1,5 @@
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -17,7 +17,7 @@ void District::SetAdvisorType(const char* advisorType) {
 // Linux XP2 RVA 0x21f48d0
 void District::SetCostProgressionModel(const char* costProgressionModel) {
     m_CostProgressionModel = costProgressionModel ? costProgressionModel : "";
-    m_CostProgressionModelHash = costProgressionModel ? c6::initialization::MakeHash(costProgressionModel) : 0;
+    m_CostProgressionModelHash = costProgressionModel ? GameCore::Utilities::MakeHash(costProgressionModel) : 0;
 }
 
 // Linux XP2 RVA 0x21f4910
@@ -29,13 +29,13 @@ void District::SetDescription(const char* description) {
 // Linux XP2 RVA 0x21f4980
 void District::SetDistrictType(const char* districtType) {
     m_DistrictType = districtType ? districtType : "";
-    m_DistrictTypeHash = districtType ? c6::initialization::MakeHash(districtType) : 0;
+    m_DistrictTypeHash = districtType ? GameCore::Utilities::MakeHash(districtType) : 0;
 }
 
 // Linux XP2 RVA 0x21f49c0
 void District::SetMilitaryDomain(const char* militaryDomain) {
     m_MilitaryDomain = militaryDomain ? militaryDomain : "";
-    m_MilitaryDomainHash = militaryDomain ? c6::initialization::MakeHash(militaryDomain) : 0;
+    m_MilitaryDomainHash = militaryDomain ? GameCore::Utilities::MakeHash(militaryDomain) : 0;
 }
 
 // Linux XP2 RVA 0x21f4a00
@@ -46,7 +46,7 @@ void District::SetName(const char* name) {
 // Linux XP2 RVA 0x21f4a20
 void District::SetPlunderType(const char* plunderType) {
     m_PlunderType = plunderType ? plunderType : "";
-    m_PlunderTypeHash = plunderType ? c6::initialization::MakeHash(plunderType) : 0;
+    m_PlunderTypeHash = plunderType ? GameCore::Utilities::MakeHash(plunderType) : 0;
 }
 
 // Linux XP2 RVA 0x21f4a60

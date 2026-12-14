@@ -5,25 +5,23 @@
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/City/Culture.hpp"
 
-namespace c6 { struct CityCulture; }
-namespace c6::relics { struct Rules; }
+namespace GameCore::City { struct Culture; }
+namespace Simulation::Relics { struct Rules; }
 
-namespace c6::tourism {
-
-using civics::PlayerCulture;
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2437670
-class AdjustCityGreenEnergyTourism final : public modifiers::CityEffect {
+class AdjustCityGreenEnergyTourism final : public CityEffect {
 public:
     using CityEffect::Apply;
     using CityEffect::Remove;
     static std::string_view GetTypeName();
-    bool Initialize(const modifiers::Definition&) override;
-    bool Apply(found_city::Record&) override;
-    bool Remove(found_city::Record&) override;
-    std::span<const modifiers::ArgumentFunction> functions{};
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::City::Instance&) override;
+    bool Remove(GameCore::City::Instance&) override;
+    std::span<const GameEffects::ArgumentFunction> functions{};
 private:
-    Int amount_ = 0;
+    Simulation::Tourism::Int amount_ = 0;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -31,8 +29,12 @@ public:
     static void Construct();
 };
 
-[[nodiscard]] std::optional<modifiers::EffectFactory> TourismEffectFactory(
-    Hash type, std::string_view name, std::span<const modifiers::ArgumentFunction> functions = {});
+} // namespace GameEffects::Effects
+
+namespace Simulation::Tourism {
+
+[[nodiscard]] std::optional<Modifiers::EffectFactory> TourismEffectFactory(
+    Hash type, std::string_view name, std::span<const GameEffects::ArgumentFunction> functions = {});
 
 // Resolved arguments. Numeric inputs are signed Q8 and types are collection indices.
 struct Arguments {
@@ -41,12 +43,16 @@ struct Arguments {
     bool boosts_wonders = false, religious = false, no_tourism = false, enable = false, is_wonder = false;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24319a0
 struct AdjustDistrictTourismAdjacencyYieldModifier {
-    Int amount = 0, yield = -1;
-    bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> yields);
-    bool Apply(District&) const;
-    bool Remove(District&) const;
+    Simulation::Tourism::Int amount = 0, yield = -1;
+    bool Initialize(const GameEffects::ArgumentProcessor&, std::span<const std::string> yields);
+    bool Apply(Simulation::Tourism::District&) const;
+    bool Remove(Simulation::Tourism::District&) const;
 
 public:
     static const char * GetTypeName();
@@ -57,10 +63,10 @@ public:
 
 // Linux XP2 RVA 0x24312a0
 struct AdjustCityGreatWorkYield {
-    Int change = 0, scaling = 0, object = -1, yield = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(CityCulture&) const;
-    bool Remove(CityCulture&) const;
+    Simulation::Tourism::Int change = 0, scaling = 0, object = -1, yield = -1;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::City::Culture&) const;
+    bool Remove(GameCore::City::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -71,10 +77,10 @@ public:
 
 // Linux XP2 RVA 0x2431500
 struct AdjustCityTourismLateEras {
-    Int era = -1, modifier = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(CityCulture&) const;
-    bool Remove(CityCulture&) const;
+    Simulation::Tourism::Int era = -1, modifier = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::City::Culture&) const;
+    bool Remove(GameCore::City::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -83,21 +89,29 @@ public:
     static void Construct();
 };
 
-struct CityObject final : modifiers::ModifierObject {
-    explicit CityObject(Int id) : ModifierObject(id) {}
+} // namespace GameEffects::Effects
+
+namespace Simulation::Tourism {
+
+struct CityObject final : GameEffects::Objects::ModifierObject {
+    explicit CityObject(Int id) : GameEffects::Objects::ModifierObject(id) {}
     City* city = nullptr;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2435c90
 struct AdjustCityTourism {
-    Int scaling = 0, improvement = -1, object = -1;
+    Simulation::Tourism::Int scaling = 0, improvement = -1, object = -1;
     bool wonders = false, religious = false;
-    bool Initialize(const Arguments&);
-    bool Apply(City&, Int source) const;
-    bool Remove(City&, Int source) const;
-    bool Apply(const modifiers::Object&, Int source) const;
-    bool Remove(const modifiers::Object&, Int source) const;
-    [[nodiscard]] modifiers::Effect Bind() const;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(Simulation::Tourism::City&, Simulation::Tourism::Int source) const;
+    bool Remove(Simulation::Tourism::City&, Simulation::Tourism::Int source) const;
+    bool Apply(const Simulation::Modifiers::Object&, Simulation::Tourism::Int source) const;
+    bool Remove(const Simulation::Modifiers::Object&, Simulation::Tourism::Int source) const;
+    [[nodiscard]] Simulation::Modifiers::Effect Bind() const;
 
 public:
     static const char * GetTypeName();
@@ -108,10 +122,10 @@ public:
 
 // Linux XP2 RVA 0x2431b00
 struct AdjustExtraGreatWorkSlots {
-    Int building = -1, slot = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(relics::Buildings&, const PlayerBuildingProduction&, const relics::Rules&) const;
-    bool Remove(relics::Buildings&) const;
+    Simulation::Tourism::Int building = -1, slot = -1, amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(Simulation::Relics::Buildings&, const Simulation::PlayerBuildingProduction&, const Simulation::Relics::Rules&) const;
+    bool Remove(Simulation::Relics::Buildings&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -123,10 +137,10 @@ public:
 
 // Linux XP2 RVA 0x2434ab0
 struct GrantYieldPerGreatWorkInCity {
-    Int object = -1, yield = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(const City&, const plot_yield::YieldTypes&) const;
-    bool Remove(const City&) const;
+    Simulation::Tourism::Int object = -1, yield = -1, amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(const Simulation::Tourism::City&, const Simulation::PlotYield::YieldTypes&) const;
+    bool Remove(const Simulation::Tourism::City&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -138,10 +152,10 @@ public:
 
 // Linux XP2 RVA 0x2431fc0
 struct AdjustPlayerAutoThemedBuilding {
-    Int building = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&, const PlayerBuildingProduction&);
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int building = -1;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&, const Simulation::PlayerBuildingProduction&);
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -152,11 +166,11 @@ public:
 
 // Linux XP2 RVA 0x2437490
 struct AdjustAutoThemedBuildingsWithXSlots {
-    Int amount = 0;
+    Simulation::Tourism::Int amount = 0;
     bool wonder = false;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -167,11 +181,11 @@ public:
 
 // Linux XP2 RVA 0x2437a40
 struct AdjustGreatWorkObjectNoTourism {
-    Int object = -1;
+    Simulation::Tourism::Int object = -1;
     bool disabled = false;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -182,10 +196,10 @@ public:
 
 // Linux XP2 RVA 0x2437a60
 struct AdjustGreatWorkObjectTourismModifier {
-    Int object = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int object = -1, amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -197,9 +211,9 @@ public:
 // Linux XP2 RVA 0x2431fa0
 struct AdjustPlayerAlwaysFullReligiousTourism {
     bool enable = false;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -210,10 +224,10 @@ public:
 
 // Linux XP2 RVA 0x2436350
 struct AdjustPlayerTourismFromNationalParks {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(culture_operations::NationalParks&, Int player) const;
-    bool Remove(culture_operations::NationalParks&, Int player) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Game::NationalParks&, Simulation::Tourism::Int player) const;
+    bool Remove(GameCore::Game::NationalParks&, Simulation::Tourism::Int player) const;
 
 public:
     static const char * GetTypeName();
@@ -224,10 +238,10 @@ public:
 
 // Linux XP2 RVA 0x24319c0
 struct AdjustDistrictTourismChange {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(District&) const;
-    bool Remove(District&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(Simulation::Tourism::District&) const;
+    bool Remove(Simulation::Tourism::District&) const;
 
 public:
     static const char * GetTypeName();
@@ -238,10 +252,10 @@ public:
 
 // Linux XP2 RVA 0x2437690
 struct AdjustCityImprovementTourism {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(City&) const;
-    bool Remove(City&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(Simulation::Tourism::City&) const;
+    bool Remove(Simulation::Tourism::City&) const;
 
 public:
     static const char * GetTypeName();
@@ -252,10 +266,10 @@ public:
 
 // Linux XP2 RVA 0x24376b0
 struct AdjustCityNationalParkTourism {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(City&) const;
-    bool Remove(City&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(Simulation::Tourism::City&) const;
+    bool Remove(Simulation::Tourism::City&) const;
 
 public:
     static const char * GetTypeName();
@@ -266,10 +280,10 @@ public:
 
 // Linux XP2 RVA 0x2437770
 struct AdjustCityTourismPerFeature {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(City&) const;
-    bool Remove(City&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(Simulation::Tourism::City&) const;
+    bool Remove(Simulation::Tourism::City&) const;
 
 public:
     static const char * GetTypeName();
@@ -280,10 +294,10 @@ public:
 
 // Linux XP2 RVA 0x24373a0
 struct AdjustAllGreatWorksTourismModifier {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -294,10 +308,10 @@ public:
 
 // Linux XP2 RVA 0x24373c0
 struct AdjustAllGreatWorksYieldsModifier {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -308,10 +322,10 @@ public:
 
 // Linux XP2 RVA 0x2432330
 struct AdjustPlayerReligiousTourismReduction {
-    Int modifier = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int modifier = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -322,10 +336,10 @@ public:
 
 // Linux XP2 RVA 0x2432450
 struct AdjustPlayerTourism {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -336,10 +350,10 @@ public:
 
 // Linux XP2 RVA 0x24324f0
 struct AdjustPlayerTradeRouteTourismModifier {
-    Int amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int amount = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -350,10 +364,10 @@ public:
 
 // Linux XP2 RVA 0x2437ee0
 struct AdjustPlayerOverallTourismReduction {
-    Int modifier = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Tourism::Int modifier = 0;
+    bool Initialize(const Simulation::Tourism::Arguments&);
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
 
 public:
     static const char * GetTypeName();
@@ -362,4 +376,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::tourism
+} // namespace GameEffects::Effects

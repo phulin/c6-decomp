@@ -27,8 +27,8 @@ int sqlite3_close(sqlite3*);
 
 namespace {
 
-using namespace c6;
-using namespace c6::research;
+using namespace Simulation;
+using namespace Simulation::Research;
 using IDs = std::vector<std::int32_t>;
 
 void expect(bool result, const char* message) {
@@ -54,8 +54,8 @@ struct Fixture {
 
 void builders(const Fixture& file) {
     using namespace GameCore::Definition;
-    rules::Catalog db(file.path);
-    std::unique_ptr<Database::IDatabaseQuery1> query(new rules::Query(db, "SELECT ?1, ?2, 2.5"));
+    Rules::Catalog db(file.path);
+    std::unique_ptr<Database::IDatabaseQuery1> query(new Rules::Query(db, "SELECT ?1, ?2, 2.5"));
     expect(query->Bind(1, "rule", true) && query->Bind(2, 31) && query->Step() &&
            std::string(query->GetText(0)) == "rule" && query->GetInt(1) == 31 &&
            query->GetFloat(2) == 2.5f && !query->Step(), "typed catalog query");
@@ -67,15 +67,15 @@ void builders(const Fixture& file) {
     expect(tech.type_name == "TECH_B" && tech.hash == 468224264u, "technology type");
     tech.SetTechnologyType(nullptr);
     expect(tech.type_name.empty() && tech.hash == 0, "clear technology type");
-    civics::Civic civic{};
+    GameCore::Definition::Civic civic{};
     civic.SetCivicType("CIVIC_B");
     expect(civic.type_name == "CIVIC_B" && civic.hash == 3108334499u, "civic type");
     civic.SetCivicType(nullptr);
     expect(civic.type_name.empty() && civic.hash == 0, "clear civic type");
 
-    rules::Query t(db, "SELECT 41, '', 1, -12, 1, 'details', 0, 'unit', 'ERA_B', 'T', 1, 'TECH_B', -3 "
+    Rules::Query t(db, "SELECT 41, '', 1, -12, 1, 'details', 0, 'unit', 'ERA_B', 'T', 1, 'TECH_B', -3 "
                        "UNION ALL SELECT 7, NULL, 0, 1, 0, NULL, 1, NULL, 'A', 'T', 0, 'B', NULL");
-    rules::Query c(db, "SELECT 42, 'advisor', 0, 'CIVIC_B', 11, '', 1, 'ship', 'ERA_A', 'C', 0, 0 "
+    Rules::Query c(db, "SELECT 42, 'advisor', 0, 'CIVIC_B', 11, '', 1, 'ship', 'ERA_A', 'C', 0, 0 "
                        "UNION ALL SELECT 9, NULL, 1, 'A', 2, NULL, 0, NULL, 'B', 'C', 1, NULL");
     expect(t.Next() && c.Next(), "base rows");
     auto a = std::unique_ptr<Technology>(TechnologyCollectionBuilder::BuildDefinition(&t));
@@ -99,8 +99,8 @@ void builders(const Fixture& file) {
     b.reset(CivicCollectionBuilder::BuildDefinition(&c));
     expect(nullable(*a) && nullable(*b), "nulls survive both builders");
 
-    rules::Query tx(db, "SELECT 0, 1, 0, 'TECH_B'");
-    rules::Query cx(db, "SELECT 13, 'CIVIC_B', 0, 1");
+    Rules::Query tx(db, "SELECT 0, 1, 0, 'TECH_B'");
+    Rules::Query cx(db, "SELECT 13, 'CIVIC_B', 0, 1");
     expect(tx.Next() && cx.Next(), "extension rows");
     auto x = std::unique_ptr<Technology_XP2>(Technology_XP2CollectionBuilder::BuildDefinition(&tx));
     auto y = std::unique_ptr<Civic_XP2>(Civic_XP2CollectionBuilder::BuildDefinition(&cx));
@@ -109,16 +109,16 @@ void builders(const Fixture& file) {
     expect(y->m_DatabaseRowId == 13 && !y->IsHiddenUntilPrereqComplete() && y->IsRandomPrereqs() && y->m_CivicType == "CIVIC_B" &&
            y->GetTypeHash() == 3108334499u, "civic extension");
 
-    rules::Query tp(db, "SELECT 21, 'TECH_A', 'TECH_B'");
-    rules::Query cp(db, "SELECT 34, 'CIVIC_B', 'CIVIC_A'");
+    Rules::Query tp(db, "SELECT 21, 'TECH_A', 'TECH_B'");
+    Rules::Query cp(db, "SELECT 34, 'CIVIC_B', 'CIVIC_A'");
     expect(tp.Next() && cp.Next(), "prerequisite rows");
     auto p = std::unique_ptr<TechnologyPrereq>(TechnologyPrereqCollectionBuilder::BuildDefinition(&tp));
     auto q = std::unique_ptr<CivicPrereq>(CivicPrereqCollectionBuilder::BuildDefinition(&cp));
     expect(p->m_DatabaseRowId == 21 && p->m_Technology == "TECH_B" && p->m_PrereqTech == "TECH_A", "technology link");
     expect(q->m_DatabaseRowId == 34 && q->m_Civic == "CIVIC_B" && q->m_PrereqCivic == "CIVIC_A", "civic link");
 
-    rules::Query tc(db, "SELECT 89, 111, 'TECH_B'");
-    rules::Query cc(db, "SELECT 144, 'CIVIC_B', 233");
+    Rules::Query tc(db, "SELECT 89, 111, 'TECH_B'");
+    Rules::Query cc(db, "SELECT 144, 'CIVIC_B', 233");
     expect(tc.Next() && cc.Next(), "cost rows");
     auto m = std::unique_ptr<TechnologyRandomCost>(TechnologyRandomCostCollectionBuilder::BuildDefinition(&tc));
     auto n = std::unique_ptr<CivicRandomCost>(CivicRandomCostCollectionBuilder::BuildDefinition(&cc));
@@ -156,11 +156,11 @@ void load(const Fixture& file) {
            ('TECH_COST_PERCENT_CHANGE_AFTER_GAME_ERA','25'),('CIVIC_COST_PERCENT_CHANGE_BEFORE_GAME_ERA','-5'),
            ('CIVIC_COST_PERCENT_CHANGE_AFTER_GAME_ERA','10');
     )sql");
-    Random random;
+    GameCore::Random random;
     random.Initialize(2);
-    GameTechs techs;
+    GameCore::Game::Techs techs;
     techs.Initialize(&random);
-    civics::GameCulture culture;
+    GameCore::Game::Culture culture;
     LoadResearchCatalog(file.path, techs, culture);
     expect(techs.nodes.empty() && culture.nodes.empty() && !random.calls && random.seed == 2,
            "definition loading leaves graph and gameplay stream untouched");
@@ -200,8 +200,8 @@ void load(const Fixture& file) {
     techs.InitializeNewGame();
     expect(random.calls == 4 && random.seed == 2993822286u && techs.nodes[2].prerequisites == IDs{1,0} &&
            techs.GetTechCost(2, true) == 60 && techs.GetTechCost(2) == 75, "random technology and era cost");
-    PlayerTechs player(techs);
-    civics::PlayerCulture civ(culture);
+    GameCore::Player::Techs player(techs);
+    GameCore::Player::Culture civ(culture);
     expect(!player.CanResearch(techs, 2) && !player.IsTechRevealed(techs, 2) &&
            !civ.CanProgress(culture, 1), "unmet prerequisites");
     player.acquired[1] = true;
@@ -218,8 +218,8 @@ void load(const Fixture& file) {
 }
 
 void reject(const Fixture& file) {
-    GameTechs techs;
-    civics::GameCulture culture;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
     techs.definitions = {{67}};
     culture.definitions = {{89}};
     const auto rejected = [&] {

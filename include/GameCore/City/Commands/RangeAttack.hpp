@@ -7,37 +7,41 @@
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 
-namespace c6::city_command_requests { struct Parameters; struct RangeAttack; }
+namespace Simulation::CityCommandRequests { struct Parameters; struct RangeAttack; }
+namespace GameCore::Player { struct Diplomacy; }
 
-namespace c6 {
-namespace diplomacy { struct PlayerDiplomacy; }
+namespace GameCore::City::Commands {
 
 struct RangeAttack final : GameCore::City::Commands::BaseHandler {
-    using ClassParameters = city_command_requests::RangeAttack;
+    using ClassParameters = Simulation::CityCommandRequests::RangeAttack;
     static std::unique_ptr<RangeAttack> Create();
     RangeAttack();
     ~RangeAttack() override;
     bool Supported() const override { return true; }
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
-    static const city_command_requests::RangeAttack* GetParameters(const city_command_requests::Parameters*);
-    static city_command_requests::RangeAttack* EditParameters(city_command_requests::Parameters*);
-    static void SetParameters(PlotCoord, city_command_requests::RangeAttack&);
-    static bool MakeRequest(const CityCommandRegistry&, PlotCoord, city_command_requests::Request&);
-    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
-    bool Start(const CityCommandManager&, const CityCommand&) const override;
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    static const Simulation::CityCommandRequests::RangeAttack* GetParameters(const Simulation::CityCommandRequests::Parameters*);
+    static Simulation::CityCommandRequests::RangeAttack* EditParameters(Simulation::CityCommandRequests::Parameters*);
+    static void SetParameters(Simulation::PlotCoord, Simulation::CityCommandRequests::RangeAttack&);
+    static bool MakeRequest(const Manager&, Simulation::PlotCoord, Simulation::CityCommandRequests::Request&);
+    bool CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*) const override;
+    bool Start(const Simulation::CityCommandManager&, const Simulation::CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
 };
 
-namespace city_range_attack {
+} // namespace GameCore::City::Commands
+
+namespace Simulation {
+
+namespace CityRangeAttack {
 using Int = std::int32_t;
 using Hash = std::uint32_t;
-using Unit = initialization::StartingUnit;
+using Unit = GameCore::Unit::Instance;
 inline constexpr Hash ranged = 0x2ec4ce4d, district_vs_unit = 0x068286ea;
 
 struct DistrictStrength {
-    const initialization::StartingGrants& units;
-    const movement::Placement& placement;
+    const Initialization::StartingGrants& units;
+    const GameCore::Rules::Players::Shared::Instance& placement;
     std::span<const Int> outer_strength{}, city_strength{};
     // Nullopt means the owner cannot receive influence.
     std::function<std::optional<Int>(Int)> most_tokens{};
@@ -47,8 +51,8 @@ struct DistrictStrength {
 struct District {
     WorkerCityID key;
     PlotCoord location;
-    found_city::Record& city;
-    DistrictCombat& combat;
+    GameCore::City::Instance& city;
+    GameCore::District::Combat& combat;
     const CityDefenses& defenses;
     std::optional<Int> definition_range{};
     bool complete = false, pillaged = false;
@@ -70,7 +74,7 @@ struct District {
 };
 
 struct Modifiers {
-    combat::MeleeContext terrain{};
+    Combat::MeleeContext terrain{};
     Int proposed_attack = 0, proposed_defense = 0;
     bool attacker_barbarian = false;
     Int attacker_owner = -1;
@@ -78,7 +82,7 @@ struct Modifiers {
 
 struct Support {
     Unit* unit = nullptr;
-    combat::MemberDamage hit{};
+    Combat::MemberDamage hit{};
     Int maximum = 0, damage_from = 0;
     bool retreat = false;
 };
@@ -88,7 +92,7 @@ struct Results {
     Unit* unit = nullptr;
     PlotCoord location{-9999, -9999};
     Hash type = UINT32_MAX, versus = UINT32_MAX;
-    combat::MemberDamage attacker{}, defender{};
+    Combat::MemberDamage attacker{}, defender{};
     Int garrison_hp = 0, outer_hp = 0, unit_hp = 0;
     Int attacker_era = -1, defender_era = -1, experience = 0;
     bool advances = false, retaliates = false, retreat_when_killed = false;
@@ -109,17 +113,17 @@ struct JointWar {
 };
 
 struct Weariness {
-    diplomacy::PlayerDiplomacy& diplomacy;
+    GameCore::Player::Diplomacy& diplomacy;
     Int declaration_points, overall_percent = 0, enemy_percent = 0, domestic_percent = 0;
 };
 
 struct Manager {
-    const unit_sight::Manager& sight;
-    const movement::Placement& placement;
-    combat::HealthEffects& health;
+    const GameCore::Unit::Sight::Manager& sight;
+    const GameCore::Rules::Players::Shared::Instance& placement;
+    Combat::HealthEffects& health;
     std::function<District*(WorkerCityID)> district;
-    std::function<skip_turn::Manager&(Unit&)> operations;
-    std::function<village::Experience(Unit&)> experience;
+    std::function<GameCore::Unit::Operations::Manager&(Unit&)> operations;
+    std::function<Village::Experience(Unit&)> experience;
     std::function<Modifiers(const Results&)> propose{};
     std::function<void()> forget{};
     std::function<void(Step, const Results&)> effect{};
@@ -129,7 +133,7 @@ struct Manager {
     std::function<Weariness(Int player, Int opponent)> weariness{};
     Int era_warmonger_points = 0;
     std::function<JointWar(Int)> joint_war{};
-    std::function<bool(Results&, Random*, bool)> generate_icbm{};
+    std::function<bool(Results&, GameCore::Random*, bool)> generate_icbm{};
     std::function<void(const Results&)> resolve_icbm{};
 
     static Hash GetCombatType(const District*, const Unit*);
@@ -137,19 +141,19 @@ struct Manager {
     static void SetCombatTypeFromMembers(Results*);
 
     [[nodiscard]] bool IsEnemy(Int owner, Int opponent) const;
-    [[nodiscard]] const movement::PlacementDistrict* GetEnemyDefensibleDistrict(PlotCoord, Int) const;
+    [[nodiscard]] const Simulation::Movement::PlacementDistrict* GetEnemyDefensibleDistrict(PlotCoord, Int) const;
     static bool IsBetterDefenderThan(const Unit*, const Unit*);
     [[nodiscard]] Unit* GetBestDefender(PlotCoord, Int owner, const District*, Hash flags) const;
     bool TestRangedAttackInto(const District& district, int x, int y) const;
-    bool TestRangedAttackInto(const District& district, const Map::Plot* plot) const;
+    bool TestRangedAttackInto(const District& district, const GameCore::Map::IInstance::Plot* plot) const;
     [[nodiscard]] bool TestRangedAttackInto(const District&, PlotCoord) const;
     static Int GetDistrictStrengthReductionForDamage(Int damage_percent, Int reduction_percent);
     static Int GetAttackStrengthModifier(const District&, const Modifiers&);
     static Int GetDefenseStrengthModifier(const Unit&, const Modifiers&);
-    static Int CalculateDamage(Int attack_q8, Int defense_q8, Random*);
+    static Int CalculateDamage(Int attack_q8, Int defense_q8, GameCore::Random*);
     [[nodiscard]] Int CalculateExperienceEarned(Unit*) const;
     bool GenerateRangedDistrictVsUnitCombatResults(Results&, bool average) const;
-    bool GenerateRangedDistrictVsUnitCombatResults(Results&, Random*) const;
+    bool GenerateRangedDistrictVsUnitCombatResults(Results&, GameCore::Random*) const;
     bool GenerateRangedCombatResults(Results*, bool average, bool execution = true) const;
     bool GenerateCombatResults(Results*, bool average, bool execution = true) const;
     bool GenerateCombatResults(Hash type, District*, Unit*, Results&, Hash flags = 0) const;
@@ -162,11 +166,11 @@ struct Manager {
     void ApplyWarWeariness(const Results&) const;
     void ResolveCombat(Results&) const;
     bool RangedAttackInto(District& district, int x, int y) const;
-    bool RangedAttackInto(District& district, const Map::Plot* plot) const;
+    bool RangedAttackInto(District& district, const GameCore::Map::IInstance::Plot* plot) const;
     bool RangedAttackInto(District&, PlotCoord) const;
 private:
     void Emit(Step, const Results&) const;
 };
 
-} // namespace city_range_attack
-} // namespace c6
+} // namespace CityRangeAttack
+} // namespace Simulation

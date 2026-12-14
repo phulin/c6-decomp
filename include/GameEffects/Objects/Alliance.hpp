@@ -7,24 +7,28 @@
 
 #include <string>
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
 struct AllianceInterface : ObjectInterface {
-    virtual collections::AllianceReference GetAlliance() const = 0;
+    virtual Collections::AllianceReference GetAlliance() const = 0;
 };
 
-struct AllianceObject final : ModifierObject, AllianceInterface, GameInterface {
-    AllianceObject(Objects& objects, collections::AllianceReference key);
-    ObjectTypeId GetTypeId() const override;
+}
+
+namespace GameEffects::Objects {
+
+struct Alliance final : ModifierObject, Simulation::Modifiers::Events::AllianceInterface, Simulation::Modifiers::Events::GameInterface {
+    Alliance(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Collections::AllianceReference key);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    collections::AllianceReference GetAlliance() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Collections::AllianceReference GetAlliance() const override;
 private:
-    Objects& objects;
-    collections::AllianceReference key;
+    Simulation::Modifiers::Events::Objects& objects;
+    Simulation::Modifiers::Collections::AllianceReference key;
 
 public:
     // XP2 declaration 0x23e7f00
@@ -42,4 +46,4 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

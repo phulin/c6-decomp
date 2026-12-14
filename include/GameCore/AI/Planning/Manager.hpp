@@ -39,13 +39,13 @@ public:
     void OnWarDeclared();
 private:
     static const unsigned int AI_PLANNING_LOG = 1519005902U;
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::Planning::Manager> m_syncArchive{*this, "AI::Planning::Manager"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::Planning::Manager> m_syncArchive{*this, "AI::Planning::Manager"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0
-    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Planning::Manager> m_priority;  // 0xa8
+    ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Planning::Manager> m_priority;  // 0xa8
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xc0
     GameCore::Message::Handle m_turnDeactivatedSignal;  // 0xd0
-    c6::FAutoVariable<std::vector<GameCore::AI::Planning::Instance>, GameCore::AI::Planning::Manager> m_unitPlanners;  // 0xe0
+    FAutoVariable<std::vector<GameCore::AI::Planning::Instance>, GameCore::AI::Planning::Manager> m_unitPlanners;  // 0xe0
 };
 
 } // namespace GameCore::AI::Planning

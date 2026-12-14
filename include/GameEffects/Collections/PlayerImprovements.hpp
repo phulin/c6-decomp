@@ -4,18 +4,18 @@
 
 namespace GameEffects::Collections {
 
-class PlayerImprovements final : public c6::modifiers::SimpleCollection {
+class PlayerImprovements final : public GameEffects::Collections::SimpleCollection {
 public:
-    explicit PlayerImprovements(c6::modifiers::events::SocietyBindings& data);
+    explicit PlayerImprovements(Simulation::Modifiers::Events::SocietyBindings& data);
     ~PlayerImprovements() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
     bool OnInitialize() override;
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
 private:
     void Disconnect();
-    std::array<c6::requirements::Unsubscribe, 5> handles_{};
-    c6::modifiers::events::SocietyBindings& data_;
+    std::array<Simulation::Requirements::Unsubscribe, 5> handles_{};
+    Simulation::Modifiers::Events::SocietyBindings& data_;
 };
 
 } // namespace GameEffects::Collections

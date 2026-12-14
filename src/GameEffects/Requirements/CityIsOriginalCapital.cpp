@@ -12,13 +12,13 @@ const char* CityIsOriginalCapital::GetTypeName() { return "REQUIREMENT_CITY_IS_O
 void CityIsOriginalCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23771e0
-bool CityIsOriginalCapital::OnInitialize(const c6::requirements::Parameters&) {
-    using City = c6::modifiers::events::CityInterface;
+bool CityIsOriginalCapital::OnInitialize(const Simulation::Requirements::Parameters&) {
+    using City = Simulation::Modifiers::Events::CityInterface;
     auto* view = data_.Query<City>(GetSubject());
     if (!view) view = data_.Query<City>(GetContext());
     const auto* city = view ? view->GetCity() : nullptr;
-    SetState(city && c6::city_transfer::IsOriginalCapital(*city)
-                 ? c6::requirements::AlwaysMet : c6::requirements::NeverMet);
+    SetState(city && Simulation::CityTransfer::IsOriginalCapital(*city)
+                 ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
@@ -26,6 +26,6 @@ bool CityIsOriginalCapital::OnInitialize(const c6::requirements::Parameters&) {
 CityIsOriginalCapital::~CityIsOriginalCapital() = default;
 
 // Linux XP2 RVA 0x2503190
-CityIsOriginalCapital::CityIsOriginalCapital(c6::requirements::Scenario& data) : data_(data) {}
+CityIsOriginalCapital::CityIsOriginalCapital(Simulation::Requirements::Scenario& data) : data_(data) {}
 
 } // namespace GameEffects::Requirements

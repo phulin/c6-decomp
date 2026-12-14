@@ -12,14 +12,14 @@ const char* AdjustCultureBombConvertsCity::GetTypeName() { return "EFFECT_ADJUST
 void AdjustCultureBombConvertsCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2480300
-AdjustCultureBombConvertsCity::AdjustCultureBombConvertsCity(c6::modifiers::WorldBindings& bindings) : PlayerEffect(bindings) {}
+AdjustCultureBombConvertsCity::AdjustCultureBombConvertsCity(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x24317f0
 AdjustCultureBombConvertsCity::~AdjustCultureBombConvertsCity() = default;
 
 // Linux XP2 RVA 0x2349dd0
-bool AdjustCultureBombConvertsCity::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
+bool AdjustCultureBombConvertsCity::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
     arguments.functions = data_.functions;
     m_bConvertsCity = arguments.GetBooleanValue("ConvertsCity", true);
     return true;

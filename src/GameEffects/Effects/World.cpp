@@ -49,28 +49,28 @@
 
 #include <stdexcept>
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 namespace {
 
-archaeology::World* ArchaeologyFromObject(const Object& object) {
-    auto* interface = object ? dynamic_cast<events::GameInterface*>(object.get()) : nullptr;
+GameCore::Game::Archaeology* ArchaeologyFromObject(const Object& object) {
+    auto* interface = object ? dynamic_cast<Events::GameInterface*>(object.get()) : nullptr;
     auto* game = interface ? interface->EditGame() : nullptr;
-    return game && game->components ? components::GameArchaeologyComponent::Edit(*game->components) : nullptr;
+    return game && game->components ? Components::GameArchaeologyComponent::Edit(*game->components) : nullptr;
 }
 
-const initialization::Player* PlayerFromObject(const Object& object) {
-    auto* interface = object ? dynamic_cast<events::PlayerInterface*>(object.get()) : nullptr;
+const GameCore::Player::Instance* PlayerFromObject(const Object& object) {
+    auto* interface = object ? dynamic_cast<Events::PlayerInterface*>(object.get()) : nullptr;
     return interface ? interface->EditPlayer() : nullptr;
 }
 
-const Map::Plot* PlotFromObject(const Object& object) {
-    const auto* interface = object ? dynamic_cast<const events::PlotInterface*>(object.get()) : nullptr;
+const GameCore::Map::IInstance::Plot* PlotFromObject(const Object& object) {
+    const auto* interface = object ? dynamic_cast<const Events::PlotInterface*>(object.get()) : nullptr;
     return interface ? interface->GetPlot() : nullptr;
 }
 
 } // namespace
 
-initialization::Player* WorldBindings::EditSubject(const initialization::Player& subject) const {
+GameCore::Player::Instance* WorldBindings::EditSubject(const GameCore::Player::Instance& subject) const {
     auto* player = terrain.world.build.game.grants.game.EditValidPlayer(subject.GetID());
     return player == &subject ? player : nullptr;
 }
@@ -126,22 +126,22 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustNeutralizeIndefinitely>(*this); });
     if (name == GameEffects::Effects::GrantYieldPerResourceTypeInCity::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::GrantYieldPerResourceTypeInCity>(*this); });
-    if (name == TriggerGameMechanic::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<TriggerGameMechanic>(*this); });
-    if (name == AdjustPlayerUnitDistrictPercent::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<AdjustPlayerUnitDistrictPercent>(*this); });
-    if (name == PlayerAdjustYieldFromDelegations::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<PlayerAdjustYieldFromDelegations>(*this); });
-    if (name == PlayerAdjustYieldFromEmbassies::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<PlayerAdjustYieldFromEmbassies>(*this); });
+    if (name == GameEffects::Effects::TriggerGameMechanic::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::TriggerGameMechanic>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerUnitDistrictPercent::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerUnitDistrictPercent>(*this); });
+    if (name == GameEffects::Effects::PlayerAdjustYieldFromDelegations::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerAdjustYieldFromDelegations>(*this); });
+    if (name == GameEffects::Effects::PlayerAdjustYieldFromEmbassies::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerAdjustYieldFromEmbassies>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerEraScore::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerEraScore>(*this); });
     if (name == GameEffects::Effects::AddUpgradeMilitaryFormationOnCityConquest::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddUpgradeMilitaryFormationOnCityConquest>(*this); });
-    if (name == ExploreEntireMap::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<ExploreEntireMap>(*this); });
-    if (name == AddSequesteredCarbon::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<AddSequesteredCarbon>(*this); });
+    if (name == GameEffects::Effects::ExploreEntireMap::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::ExploreEntireMap>(*this); });
+    if (name == GameEffects::Effects::AddSequesteredCarbon::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddSequesteredCarbon>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerImprovedRouteLevel::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerImprovedRouteLevel>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerImmediateTradingPost::GetTypeName())
@@ -160,20 +160,24 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::CityGrantHero>(*this); });
     if (name == GameEffects::Effects::PlayerDiscoverHero::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerDiscoverHero>(*this); });
-    if (name == MapRemoveCliffsInDirection::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<MapRemoveCliffsInDirection>(*this); });
+    if (name == GameEffects::Effects::MapRemoveCliffsInDirection::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::MapRemoveCliffsInDirection>(*this); });
     return {};
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2369880
-bool GameEffect::Apply(const Object& object) {
-    auto* game = ArchaeologyFromObject(object);
+bool GameEffect::Apply(const Simulation::Modifiers::Object& object) {
+    auto* game = Simulation::Modifiers::ArchaeologyFromObject(object);
     return game && Apply(*game);
 }
 
 // Linux XP2 RVA 0x23698c0
-bool GameEffect::Remove(const Object& object) {
-    auto* game = ArchaeologyFromObject(object);
+bool GameEffect::Remove(const Simulation::Modifiers::Object& object) {
+    auto* game = Simulation::Modifiers::ArchaeologyFromObject(object);
     return game && Remove(*game);
 }
 
@@ -184,8 +188,8 @@ bool GameEffect::Remove(Game&) { return false; }
 std::string_view TriggerGameMechanic::GetTypeName() { return "EFFECT_TRIGGER_GAME_MECHANIC"; }
 
 // Linux XP2 RVA 0x2371aa0
-bool TriggerGameMechanic::Initialize(const Definition& def) {
-    name_ = ArgumentProcessor(def, context).GetStringValue("MechanicName", "").c_str();
+bool TriggerGameMechanic::Initialize(const Simulation::Modifiers::Definition& def) {
+    name_ = GameEffects::ArgumentProcessor(def, context).GetStringValue("MechanicName", "").c_str();
     return true;
 }
 
@@ -204,14 +208,14 @@ bool TriggerGameMechanic::Remove(Game&) { return false; }
 bool TriggerGameMechanic::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2370dc0
-bool PlayerEffect::Apply(const Object& object) {
-    const auto* player = PlayerFromObject(object);
+bool PlayerEffect::Apply(const Simulation::Modifiers::Object& object) {
+    const auto* player = Simulation::Modifiers::PlayerFromObject(object);
     return player && Apply(*player);
 }
 
 // Linux XP2 RVA 0x2370e00
-bool PlayerEffect::Remove(const Object& object) {
-    const auto* player = PlayerFromObject(object);
+bool PlayerEffect::Remove(const Simulation::Modifiers::Object& object) {
+    const auto* player = Simulation::Modifiers::PlayerFromObject(object);
     return player && Remove(*player);
 }
 
@@ -222,8 +226,8 @@ bool PlayerEffect::Remove(const Player&) { return false; }
 std::string_view AdjustPlayerUnitDistrictPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT"; }
 
 // Linux XP2 RVA 0x2351dc0
-bool AdjustPlayerUnitDistrictPercent::Initialize(const Definition& def) {
-    ArgumentProcessor args(def, context);
+bool AdjustPlayerUnitDistrictPercent::Initialize(const Simulation::Modifiers::Definition& def) {
+    GameEffects::ArgumentProcessor args(def, context);
     args.functions = data_.functions;
     amount_ = args.GetNumericValue("Amount", 0) >> 8;
     return true;
@@ -243,8 +247,12 @@ bool AdjustPlayerUnitDistrictPercent::Remove(const Player& player) {
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Modifiers {
+
 namespace {
-diplomacy::PlayerDiplomacy& diplomacy_for(WorldBindings& bindings, const initialization::Player& player) {
+GameCore::Player::Diplomacy& diplomacy_for(WorldBindings& bindings, const GameCore::Player::Instance& player) {
     auto& game = bindings.terrain.world.build.game.grants.game;
     auto* diplomacy = game.players.at(player.GetID()).EditDiplomacy();
     if (!diplomacy) throw std::logic_error("unbound diplomacy");
@@ -252,12 +260,16 @@ diplomacy::PlayerDiplomacy& diplomacy_for(WorldBindings& bindings, const initial
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2370340
 std::string_view PlayerAdjustYieldFromDelegations::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_DELEGATIONS"; }
 
 // Linux XP2 RVA 0x2370360
-bool PlayerAdjustYieldFromDelegations::Initialize(const Definition& def) {
-    ArgumentProcessor args(def, context);
+bool PlayerAdjustYieldFromDelegations::Initialize(const Simulation::Modifiers::Definition& def) {
+    GameEffects::ArgumentProcessor args(def, context);
     args.functions = data_.functions;
     yield_ = args.GetYieldIndex("YieldType", data_.yield_types, -1);
     amount_ = args.GetNumericValue("Amount", 0) >> 8;
@@ -266,13 +278,13 @@ bool PlayerAdjustYieldFromDelegations::Initialize(const Definition& def) {
 
 // Linux XP2 RVA 0x2370420
 bool PlayerAdjustYieldFromDelegations::Apply(const Player& player) {
-    diplomacy_for(data_, player).ChangeYieldPerDelegation(amount_, yield_);
+    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerDelegation(amount_, yield_);
     return true;
 }
 
 // Linux XP2 RVA 0x2370440
 bool PlayerAdjustYieldFromDelegations::Remove(const Player& player) {
-    diplomacy_for(data_, player).ChangeYieldPerDelegation(-amount_, yield_);
+    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerDelegation(-amount_, yield_);
     return true;
 }
 
@@ -280,8 +292,8 @@ bool PlayerAdjustYieldFromDelegations::Remove(const Player& player) {
 std::string_view PlayerAdjustYieldFromEmbassies::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_EMBASSIES"; }
 
 // Linux XP2 RVA 0x2370480
-bool PlayerAdjustYieldFromEmbassies::Initialize(const Definition& def) {
-    ArgumentProcessor args(def, context);
+bool PlayerAdjustYieldFromEmbassies::Initialize(const Simulation::Modifiers::Definition& def) {
+    GameEffects::ArgumentProcessor args(def, context);
     args.functions = data_.functions;
     yield_ = args.GetYieldIndex("YieldType", data_.yield_types, -1);
     amount_ = args.GetNumericValue("Amount", 0) >> 8;
@@ -290,13 +302,13 @@ bool PlayerAdjustYieldFromEmbassies::Initialize(const Definition& def) {
 
 // Linux XP2 RVA 0x2370540
 bool PlayerAdjustYieldFromEmbassies::Apply(const Player& player) {
-    diplomacy_for(data_, player).ChangeYieldPerEmbassy(amount_, yield_);
+    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerEmbassy(amount_, yield_);
     return true;
 }
 
 // Linux XP2 RVA 0x2370560
 bool PlayerAdjustYieldFromEmbassies::Remove(const Player& player) {
-    diplomacy_for(data_, player).ChangeYieldPerEmbassy(-amount_, yield_);
+    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerEmbassy(-amount_, yield_);
     return true;
 }
 
@@ -319,8 +331,8 @@ bool ExploreEntireMap::SupportsRemove() const { return false; }
 std::string_view AddSequesteredCarbon::GetTypeName() { return "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON"; }
 
 // Linux XP2 RVA 0x23ccbf0
-bool AddSequesteredCarbon::Initialize(const Definition& def) {
-    ArgumentProcessor args(def, context);
+bool AddSequesteredCarbon::Initialize(const Simulation::Modifiers::Definition& def) {
+    GameEffects::ArgumentProcessor args(def, context);
     args.functions = data_.functions;
     amount_ = args.GetNumericValue("Amount", 0) >> 8;
     return true;
@@ -328,7 +340,7 @@ bool AddSequesteredCarbon::Initialize(const Definition& def) {
 
 // Linux XP2 RVA 0x23ccc70
 bool AddSequesteredCarbon::Apply(const Player& player) {
-    const Id id = player.GetID();
+    const Simulation::Modifiers::Id id = player.GetID();
     data_.climate.SequesterCarbon(id, amount_, data_.terrain.world.build.game.grants.game.IsMajor(id));
     return true;
 }
@@ -336,20 +348,28 @@ bool AddSequesteredCarbon::Apply(const Player& player) {
 // Linux XP2 RVA 0x23cccb0
 bool AddSequesteredCarbon::Remove(const Player&) { return false; }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Modifiers {
+
 // Linux XP2 RVA 0x236fc00
 PlotCoord GetAdjacentPlotAtDistance(PlotCoord origin, Id direction, Id distance,
                                     Id width, Id height, bool wrap_x, bool wrap_y) {
     const Id q = Hexspace::PlotXToX(origin) + Hexspace::Direction::X(direction) * distance;
     const Id y = origin.y + Hexspace::Direction::Y(direction) * distance;
-    return {Map::CoordRange(Hexspace::XToPlotX(q, y), width, wrap_x), Map::CoordRange(y, height, wrap_y)};
+    return {GameCore::Map::IInstance::CoordRange(Hexspace::XToPlotX(q, y), width, wrap_x), GameCore::Map::IInstance::CoordRange(y, height, wrap_y)};
 }
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236f940
 std::string_view MapRemoveCliffsInDirection::GetTypeName() { return "EFFECT_MAP_REMOVE_CLIFFS_IN_DIRECTION"; }
 
 // Linux XP2 RVA 0x236f960
-bool MapRemoveCliffsInDirection::Initialize(const Definition& def) {
-    ArgumentProcessor args(def, context);
+bool MapRemoveCliffsInDirection::Initialize(const Simulation::Modifiers::Definition& def) {
+    GameEffects::ArgumentProcessor args(def, context);
     args.functions = data_.functions;
     radius_ = args.GetNumericValue("Radius", 0) >> 8;
     directions_ = 0x3f;
@@ -357,24 +377,24 @@ bool MapRemoveCliffsInDirection::Initialize(const Definition& def) {
 }
 
 // Linux XP2 RVA 0x236f9f0
-bool MapRemoveCliffsInDirection::Apply(const Object& object) {
-    const auto* origin = PlotFromObject(object);
+bool MapRemoveCliffsInDirection::Apply(const Simulation::Modifiers::Object& object) {
+    const auto* origin = Simulation::Modifiers::PlotFromObject(object);
     if (!origin) return true;
     auto& builder = data_.terrain;
     const auto& rules = builder.world.build.yields;
     const auto& map = rules.map;
-    const auto first_land = [&](Id direction) -> const Map::Plot* {
-        for (Id distance = 1; distance <= radius_; ++distance) {
-            const auto coord = GetAdjacentPlotAtDistance(origin->GetLocation(), direction, distance,
+    const auto first_land = [&](Simulation::Modifiers::Id direction) -> const GameCore::Map::IInstance::Plot* {
+        for (Simulation::Modifiers::Id distance = 1; distance <= radius_; ++distance) {
+            const auto coord = Simulation::Modifiers::GetAdjacentPlotAtDistance(origin->GetLocation(), direction, distance,
                 map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
             const auto* plot = map.GetPlot(coord);
             if (!plot || !rules.plots.at(plot->index).IsWater(rules.defs)) return plot;
         }
         return nullptr;
     };
-    for (Id direction = 0; direction < 6; ++direction) {
+    for (Simulation::Modifiers::Id direction = 0; direction < 6; ++direction) {
         if (!(directions_ & (1u << direction))) continue;
-        const Id back = Hexspace::Direction::TurnAround(direction);
+        const Simulation::Modifiers::Id back = Simulation::Hexspace::Direction::TurnAround(direction);
         const auto* bank = first_land(direction);
         if (!bank) continue;
         const auto it = builder.edges.find(bank->index);
@@ -385,11 +405,7 @@ bool MapRemoveCliffsInDirection::Apply(const Object& object) {
 }
 
 // Linux XP2 RVA 0x236fc90
-bool MapRemoveCliffsInDirection::Remove(const Object&) { return false; }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
+bool MapRemoveCliffsInDirection::Remove(const Simulation::Modifiers::Object&) { return false; }
 
 // Linux XP2 RVA 0x23ccbe0
 void AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -409,10 +425,6 @@ void AddSequesteredCarbon::Construct() {
     ::xp2::unimplemented(0x25e23a0);
 }
 
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
-
 // Linux XP2 RVA 0x2351db0
 void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -430,10 +442,6 @@ void AdjustPlayerUnitDistrictPercent::Construct() {
     */
     ::xp2::unimplemented(0x24a2220);
 }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // Linux XP2 RVA 0x2369820
 void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -453,10 +461,6 @@ void ExploreEntireMap::Construct() {
     ::xp2::unimplemented(0x24e1440);
 }
 
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
-
 // XP2 pending 0x248d020
 void GameEffect::Construct() {
     /* XP2 assembly
@@ -471,10 +475,6 @@ void GameEffect::Construct() {
     */
     ::xp2::unimplemented(0x248d020);
 }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // Linux XP2 RVA 0x236f950
 void MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -494,10 +494,6 @@ void MapRemoveCliffsInDirection::Construct() {
     ::xp2::unimplemented(0x24f4bb0);
 }
 
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
-
 // Linux XP2 RVA 0x2370350
 void PlayerAdjustYieldFromDelegations::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -515,10 +511,6 @@ void PlayerAdjustYieldFromDelegations::Construct() {
     */
     ::xp2::unimplemented(0x24f7690);
 }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // Linux XP2 RVA 0x2370470
 void PlayerAdjustYieldFromEmbassies::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -538,10 +530,6 @@ void PlayerAdjustYieldFromEmbassies::Construct() {
     ::xp2::unimplemented(0x24f7bf0);
 }
 
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
-
 // XP2 pending 0x2468a90
 void PlayerEffect::Construct() {
     /* XP2 assembly
@@ -556,10 +544,6 @@ void PlayerEffect::Construct() {
     */
     ::xp2::unimplemented(0x2468a90);
 }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // Linux XP2 RVA 0x2371a70
 void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -594,4 +578,4 @@ void TriggerGameMechanic::Construct() {
     ::xp2::unimplemented(0x24fb2f0);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects::Effects

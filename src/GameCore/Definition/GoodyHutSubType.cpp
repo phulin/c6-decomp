@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GoodyHutSubType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -22,7 +22,7 @@ void GoodyHutSubType::SetModifierID(const char* modifierID) {
 // Linux XP2 RVA 0x21fa300
 void GoodyHutSubType::SetSubTypeGoodyHut(const char* subTypeGoodyHut) {
     m_SubTypeGoodyHut = subTypeGoodyHut ? subTypeGoodyHut : "";
-    m_SubTypeGoodyHutHash = subTypeGoodyHut ? c6::initialization::MakeHash(subTypeGoodyHut) : 0;
+    m_SubTypeGoodyHutHash = subTypeGoodyHut ? GameCore::Utilities::MakeHash(subTypeGoodyHut) : 0;
 }
 
 // Linux XP2 RVA 0x2235a70

@@ -170,7 +170,7 @@ void Religion::Update(const GameCore::Cache::PlayerReligion::EventStream::Entry&
 }
 
 // Linux XP2 RVA 0x27e58c0
-c6::FixedPointT<8> Religion::GetFaithYield() const {
+FixedPointT<8> Religion::GetFaithYield() const {
     return m_FaithYield.Value();
 }
 
@@ -189,7 +189,7 @@ std::string Religion::GetFaithYieldToolTip() const {
 }
 
 // Linux XP2 RVA 0x27e5900
-c6::FixedPointT<8> Religion::GetFaithBalance() const {
+FixedPointT<8> Religion::GetFaithBalance() const {
     return m_Variants.m_xFaithBalance;
 }
 

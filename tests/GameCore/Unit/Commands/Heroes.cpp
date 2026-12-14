@@ -15,10 +15,10 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace uc = unit_commands;
-namespace ops = skip_turn;
-using Unit = initialization::StartingUnit;
+using namespace Simulation;
+namespace uc = UnitCommands;
+namespace ops = SkipTurn;
+using Unit = GameCore::Unit::Instance;
 using Hash = std::uint32_t;
 constexpr Hash kill = 0x19d6e65c, transform = 0xa46efbb1, boost = 0xa3acd12f, envoy = 0xbd267d77, levy = 0xe6a84cbe,
                complete = 0xcc3352ac, destroy = 0x55fbb654, restore = 0x5fb835b2, raid = 0x9b988476,
@@ -44,26 +44,26 @@ struct Activation final : ActivationEffects {
     void ReportAttacksRemaining(Id, int) override {}
     void ReportProcessedTurn(Id) override {}
     std::span<const Id> FormationOrder() const override { return {}; }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
 };
 
-struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects {
-    city_transfer::World transfer{cities};
-    heroes::Manager heroes{transfer.pressure};
-    diplomacy::DiplomaticRelations relations{2};
-    visibility::Manager sight{game};
-    harvest::World resources{builder, sight};
-    unit_lifetime::Manager lifetime{cities};
+struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects {
+    CityTransfer::World transfer{cities};
+    GameCore::Game::HeroesManager heroes{transfer.pressure};
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World resources{builder, sight};
+    GameCore::Unit::Manager lifetime{cities};
     Activation activation;
-    PlayerTurnManager turns{grants.players.at(0).movement, activation};
+    GameCore::Player::TurnManager turns{grants.players.at(0).movement, activation};
     uc::HeroCommands bindings{heroes, relations};
-    uc::Manager registry;
+    GameCore::XP2::Unit::Commands::Manager registry;
     ops::Context context{0, 0, 0, -1, 1, 8, 10, true, true, true, false, false, true, true, 1, 1};
     std::vector<Hash> events;
     Unit* hero;
     Fixture() {
-        config.slots[0] = initialization::Slot{3, 1, 2, initialization::major};
-        config.slots[1] = initialization::Slot{1, 2, 3, religion::minor_level};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, Initialization::major};
+        config.slots[1] = GameCore::Configuration::Player::Instance{1, 2, 3, Simulation::Religion::minor_level};
         game.allocation = {0, 1};
         game.grants = &grants;
         game.local_observer = 0;
@@ -74,10 +74,10 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         grants.types[0].combat = 20;
         grants.types[0].base_moves = 2;
         grants.types[1] = grants.types[2] = grants.types[0];
-        grants.types[1].hash = initialization::MakeHash("UNIT_QUESTING_KNIGHT");
+        grants.types[1].hash = GameCore::Utilities::MakeHash("UNIT_QUESTING_KNIGHT");
         grants.types[1].base_lifespan = 12;
         grants.types[2].layer = 1;
-        grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{}; };
+        grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
         gameplay.Initialize(127);
         heroes.world = &transfer;
         heroes.classes[1] = {};
@@ -103,10 +103,10 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
             heroes.commands.push_back({1, hash});
         }
     }
-    movement::Unit& moving(const Unit& unit) {
+    Simulation::Movement::Unit& moving(const Unit& unit) {
         return grants.players.at(unit.owner).movement.units.at(unit.id);
     }
-    Unit& add(int owner, const Map::Plot* where, int type = 0) {
+    Unit& add(int owner, const GameCore::Map::IInstance::Plot* where, int type = 0) {
         auto& unit = *grants.Create(owner, type);
         grants.Set(unit, where->location, false);
         auto& m = moving(unit);
@@ -114,28 +114,28 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         m.activity = ops::awake;
         return unit;
     }
-    bool order(Hash hash, const Map::Plot* where = nullptr, bool run = false,
+    bool order(Hash hash, const GameCore::Map::IInstance::Plot* where = nullptr, bool run = false,
                bool preview = false, uc::Values* results = nullptr) {
-        uc::Request request;
+        GameCore::Unit::Commands::Request request;
         uc::Values input;
-        if (where) input.scalars = {{unit_operations::key::x, where->location.x},
-                                    {unit_operations::key::y, where->location.y}};
+        if (where) input.scalars = {{UnitOperations::Key::x, where->location.x},
+                                    {UnitOperations::Key::y, where->location.y}};
         check(registry.MakeRequest(hash, input, request), "request construction");
-        ops::Manager operations{moving(*hero), hero->operations, nullptr, context, *this};
+        GameCore::Unit::Operations::Manager operations{moving(*hero), hero->operations, nullptr, context, *this};
         uc::Actor actor{operations, *hero};
         const bool ok = registry.CanStart(actor, request, preview, results);
         if (run) registry.Execute(actor, request);
         return ok;
     }
-    void Send(int, movement::Id, ops::Event event) override { events.push_back(Hash(event.type)); }
+    void Send(int, Simulation::Movement::Id, ops::Event event) override { events.push_back(Hash(event.type)); }
     std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(int) override {}
-    void Kill(combat::MeleeUnit& u, bool delay, int owner) override { lifetime.Kill(u, delay, owner); }
-    void DamageChanged(const combat::MeleeUnit&, int, int, int) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, int, int) override {}
+    void Kill(Combat::MeleeUnit& u, bool delay, int owner) override { lifetime.Kill(u, delay, owner); }
+    void DamageChanged(const Combat::MeleeUnit&, int, int, int) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, int, int) override {}
 };
 
 void lifecycle() {
@@ -180,7 +180,7 @@ void random_tech() {
     own.city = true;
     own.owner = 0;
     own.purchased = f.city.key;
-    f.defs.improvements = {{123}, {initialization::MakeHash("IMPROVEMENT_BARBARIAN_CAMP")}};
+    f.defs.improvements = {{123}, {GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP")}};
     f.other(4).improvement = 0;
     uc::Values empty;
     check(!f.order(boost, nullptr, true) && f.order(boost, nullptr, false, true, &empty) &&
@@ -201,12 +201,12 @@ void random_tech() {
     f.techs.eras = {{5, {4, 1}}, {12, {2}}, {3, {0, 5, 6, 3}}};
     f.game.players.at(0).era = 2;
     auto& owner = f.grants.players.at(0);
-    research::PlayerTechs techs{f.techs};
-    influence::PlayerInfluence influence;
-    PlayerResources resources{f.defs.resources};
+    GameCore::Player::Techs techs{f.techs};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{f.defs.resources};
     PlayerUpkeep upkeep{f.techs, techs, owner.treasury, f.culture, owner.culture, influence, resources};
     f.game.players.at(0).upkeep = &upkeep;
-    ops::Manager operations{f.moving(*f.hero), f.hero->operations, nullptr, f.context, f};
+    GameCore::Unit::Operations::Manager operations{f.moving(*f.hero), f.hero->operations, nullptr, f.context, f};
     uc::Actor actor{operations, *f.hero};
     const auto& handler = dynamic_cast<const Boost&>(*f.registry.GetHandlerFromHash(boost));
     check(handler.AnalyzePlotTarget(actor, *f.neighbor(0)) == 0x2dd33302 &&
@@ -325,7 +325,7 @@ void resources() {
     f.plot.improvement = 0;
     check(!f.order(create), "improved plot");
     f.plot.improvement = -1;
-    Random expected = f.gameplay;
+    GameCore::Random expected = f.gameplay;
     const auto first = 90 + expected.Get(20);
     const auto last = 90 + expected.Get(20);
     const int selected = expected.Get(first + last) < first ? 0 : 2;
@@ -341,7 +341,7 @@ void resources() {
           player.techs.overflow_q8 == 60 * 256 && player.culture.overflow_q8 == 50 * 256,
           "resource consumed before science and culture");
     f.moving(*f.hero).remaining_q8 = 512;
-    monopolies::Manager economy;
+    GameCore::Game::Economic::Manager economy;
     economy.capability = [](Hash) { return true; };
     f.builder.economy.emplace(economy, -1, -1, 0, 0);
     f.resources.resource_count[2] = 1;
@@ -356,11 +356,11 @@ void districts() {
     tile.purchased = f.city.key;
     tile.owner = 0;
     tile.district = 1;
-    plot_yield::DistrictState district{1};
+    PlotYield::DistrictState district{1};
     DistrictWork work{district, f.p->index, 83};
     ZoningDefinition zones[3]{};
-    PlayerDistrictProduction zoning{zones, {0, 100, 100}};
-    DistrictProduction districts{zoning, f.yields, {&work}};
+    GameCore::Player::Districts zoning{zones, {0, 100, 100}};
+    GameCore::City::Districts districts{zoning, f.yields, {&work}};
     f.plot.district = &district;
     f.queue.effects.districts = &districts;
     f.queue.districts_q8.resize(3);
@@ -386,17 +386,17 @@ void districts() {
 
 void himiko() {
     Fixture f;
-    diplomacy::PlayerDiplomacy diplomacy[2];
-    influence::PlayerInfluence influence[2];
-    dismissal_commands::Player players[2];
-    influence::EnvoyOrders envoys{f.relations};
+    GameCore::Player::Diplomacy diplomacy[2];
+    GameCore::Player::Influence influence[2];
+    DismissalCommands::Player players[2];
+    Influence::EnvoyOrders envoys{f.relations};
     envoys.alive = {0, 1};
     for (int i : {0, 1}) {
         diplomacy[i].player = i;
         f.relations.players[i] = &diplomacy[i];
-        players[i].level = influence::CivilizationLevel{i == 0, i != 0};
-        const auto kind = i ? influence::Kind::minor : influence::Kind::major;
-        envoys.players.emplace(i, influence::EnvoyPlayer{influence[i], players[i], kind});
+        players[i].level = Influence::CivilizationLevel{i == 0, i != 0};
+        const auto kind = i ? Influence::Kind::minor : Influence::Kind::major;
+        envoys.players.emplace(i, Influence::EnvoyPlayer{influence[i], players[i], kind});
     }
     f.bindings.envoys = &envoys;
     f.relations.SetHasMet(0, 1, 1);
@@ -427,7 +427,7 @@ void himiko() {
 
 void levy_execution() {
     owner_tests::Fixture f;
-    f.config.slots[1].level = religion::minor_level;
+    f.config.slots[1].level = Simulation::Religion::minor_level;
     f.game.allocation = {0, 1};
     f.processor.players[0].alive = f.processor.players[1].alive = true;
     f.lifetime.at_war = [](int, int) { return false; };
@@ -437,32 +437,32 @@ void levy_execution() {
         return unit;
     };
     const bool founders[2]{};
-    dismissal_commands::State levies{f.transfer, founders};
+    DismissalCommands::State levies{f.transfer, founders};
     PlayerUnitProduction costs;
     costs.entries.resize(2);
     costs.entries[owner_tests::warrior].cost = 40;
     levies.players[0].stats = &f.stats;
     levies.players[0].production = &costs;
-    levies.players[1].level = influence::CivilizationLevel{false, true};
+    levies.players[1].level = Influence::CivilizationLevel{false, true};
     levies.players[1].suzerain = 0;
     levies.purchase_percent = 25;
     levies.military_duration = 3;
-    diplomacy::DiplomaticRelations relations{2};
-    influence::EnvoyOrders envoys{relations};
-    influence::PlayerInfluence minor;
-    envoys.players.emplace(1, influence::EnvoyPlayer{minor, levies.players[1], influence::Kind::minor});
+    GameCore::Game::DiplomaticRelations relations{2};
+    Influence::EnvoyOrders envoys{relations};
+    GameCore::Player::Influence minor;
+    envoys.players.emplace(1, Influence::EnvoyPlayer{minor, levies.players[1], Influence::Kind::minor});
     envoys.levies = &levies;
-    city_transfer::World transfer{f.cities};
-    heroes::Manager heroes{transfer.pressure};
+    CityTransfer::World transfer{f.cities};
+    GameCore::Game::HeroesManager heroes{transfer.pressure};
     heroes.world = &transfer;
     heroes.classes[1] = {};
     heroes.commands.push_back({1, levy});
     uc::HeroCommands bindings{heroes, relations, &envoys};
-    uc::Manager registry;
+    GameCore::XP2::Unit::Commands::Manager registry;
     registry.worlds.heroes = &bindings;
     registry.Initialize();
-    plot_yield::Definitions defs{{0,1,2,3,4,5}};
-    plot_yield::Rules yields{f.map, defs};
+    GameCore::AI::ValueManager defs{{0,1,2,3,4,5}};
+    GameCore::Map::Improvement::Yields yields{f.map, defs};
     f.cities.yield_rules = &yields;
     auto& hero = *f.grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
     hero.hero_class = 1;
@@ -474,9 +474,9 @@ void levy_execution() {
     gold.ChangeGoldBalance(256);
     const auto before = gold.GetGoldBalance();
     ops::Context context{0, hero.id, 0, -1, 1, 8, 10, true, true, true, false, false, true, true, 1, 1};
-    ops::Manager operations{f.moving(hero), hero.operations, nullptr, context, f};
+    GameCore::Unit::Operations::Manager operations{f.moving(hero), hero.operations, nullptr, context, f};
     uc::Actor actor{operations, hero};
-    uc::Request request;
+    GameCore::Unit::Commands::Request request;
     check(registry.MakeRequest(levy, {}, request) && registry.CanStart(actor, request), "levy admission");
     registry.Execute(actor, request);
     check(levies.players[1].HasLevyActive() && gold.GetGoldBalance() == before &&

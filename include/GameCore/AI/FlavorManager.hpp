@@ -18,10 +18,10 @@ public:
     // XP2 declaration 0x20ba7d0
     ~FlavorManager();
 private:
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::FlavorManager> m_syncArchive{*this, "AI::Economic"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::FlavorManager> m_syncArchive{*this, "AI::Economic"};  // 0x0
     GameCore::Player::Instance * m_pPlayer;  // 0x98
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_personalityFlavor;  // 0xa0
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_activeFlavor;  // 0xc8
+    FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_personalityFlavor;  // 0xa0
+    FAutoVariable<std::vector<int>, GameCore::AI::FlavorManager> m_activeFlavor;  // 0xc8
 };
 
 } // namespace GameCore::AI

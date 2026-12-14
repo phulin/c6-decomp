@@ -6,11 +6,11 @@
 
 #include <stdexcept>
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 namespace {
 using Int = std::int32_t;
 
-const congress::Emergency* lookup(const EmergencyQueries& q, const Object& object) {
+const GameCore::Emergency::Instance* lookup(const EmergencyQueries& q, const Object& object) {
     const auto key = q.key(object);
     return key ? q.manager.congress.emergencies.EditEmergency(*key) : nullptr;
 }
@@ -27,11 +27,15 @@ bool EmergencyCondition::CombatMember(const Parameters& p, bool attacker, bool s
     return e->ContainsPlayerID(id) && e->GetTarget() != id && (!score || e->GetPlayerScore(id) != 0);
 }
 
-bool EmergencyCondition::Ranking(const Parameters& p, bool (congress::Emergency::*predicate)(Int) const) {
+bool EmergencyCondition::Ranking(const Parameters& p, bool (GameCore::Emergency::Instance::*predicate)(Int) const) {
     const auto* e = lookup(queries_, p.context);
     const auto player = queries_.player(p.subject);
     return e && player && (e->*predicate)(*player);
 }
+
+}
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23b4570
 std::string_view CombatAttackerIsEmergencyMember::GetTypeName() {
@@ -39,9 +43,9 @@ std::string_view CombatAttackerIsEmergencyMember::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x23b4590
-bool CombatAttackerIsEmergencyMember::OnInitialize(const Parameters& p) {
+bool CombatAttackerIsEmergencyMember::OnInitialize(const Simulation::Requirements::Parameters& p) {
     SetState(CombatMember(p, true, false)
-             ? AlwaysMet : NeverMet);
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
@@ -51,9 +55,9 @@ std::string_view CombatDefenderIsEmergencyMember::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x23b4750
-bool CombatDefenderIsEmergencyMember::OnInitialize(const Parameters& p) {
+bool CombatDefenderIsEmergencyMember::OnInitialize(const Simulation::Requirements::Parameters& p) {
     SetState(CombatMember(p, false, false)
-             ? AlwaysMet : NeverMet);
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
@@ -63,9 +67,9 @@ std::string_view CombatAttackerIsEmergencyMemberWithScore::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x23f2340
-bool CombatAttackerIsEmergencyMemberWithScore::OnInitialize(const Parameters& p) {
+bool CombatAttackerIsEmergencyMemberWithScore::OnInitialize(const Simulation::Requirements::Parameters& p) {
     SetState(CombatMember(p, true, true)
-             ? AlwaysMet : NeverMet);
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
@@ -75,49 +79,57 @@ std::string_view CombatDefenderIsEmergencyMemberWithScore::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x23f2440
-bool CombatDefenderIsEmergencyMemberWithScore::OnInitialize(const Parameters& p) {
+bool CombatDefenderIsEmergencyMemberWithScore::OnInitialize(const Simulation::Requirements::Parameters& p) {
     SetState(CombatMember(p, false, true)
-             ? AlwaysMet : NeverMet);
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2e70
-bool PlayerGotFirstPlaceInEmergency::OnInitialize(const Parameters& p) {
-    SetState(Ranking(p, &congress::Emergency::IsPlayerInFirstPlace)
-             ? AlwaysMet : NeverMet);
+bool PlayerGotFirstPlaceInEmergency::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    SetState(Ranking(p, &GameCore::Emergency::Instance::IsPlayerInFirstPlace)
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2f30
-bool PlayerGotHighTierScoreInEmergency::OnInitialize(const Parameters& p) {
-    SetState(Ranking(p, &congress::Emergency::IsPlayerInTopScoreBracket)
-             ? AlwaysMet : NeverMet);
+bool PlayerGotHighTierScoreInEmergency::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    SetState(Ranking(p, &GameCore::Emergency::Instance::IsPlayerInTopScoreBracket)
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f2ff0
-bool PlayerGotLowTierScoreInEmergency::OnInitialize(const Parameters& p) {
-    SetState(Ranking(p, &congress::Emergency::IsPlayerInBottomScoreBracket)
-             ? AlwaysMet : NeverMet);
+bool PlayerGotLowTierScoreInEmergency::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    SetState(Ranking(p, &GameCore::Emergency::Instance::IsPlayerInBottomScoreBracket)
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23f3b60
-bool PlayerIsEmergencyMemberWithScore::OnInitialize(const Parameters& p) {
-    const auto* e = lookup(queries_, p.context);
+bool PlayerIsEmergencyMemberWithScore::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    const auto* e = Simulation::Requirements::lookup(queries_, p.context);
     const auto player = e ? queries_.player(p.subject) : std::nullopt;
     SetState(e && player && e->ContainsPlayerID(*player) && e->GetPlayerScore(*player) != 0
-             ? AlwaysMet : NeverMet);
+             ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
+
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
 
 EmergencyRequirement::~EmergencyRequirement() {
     if (first_) first_();
     if (second_) second_();
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x23f3730
-bool PlayerInJointEmergency::OnInitialize(const Parameters&) {
+bool PlayerInJointEmergency::OnInitialize(const Simulation::Requirements::Parameters&) {
     if (first_) first_();
     if (second_) second_();
     current_ = nullptr;
@@ -142,22 +154,22 @@ void PlayerInJointEmergency::OnEmergencyStartOrEnd(Int target, Int type, Int) {
 }
 
 // Linux XP2 RVA 0x23f3940
-State PlayerInJointEmergency::Test() {
+GameEffects::RequirementState PlayerInJointEmergency::Test() {
     const auto a = queries_.player(GetContext());
     const auto b = queries_.player(GetSubject());
     const auto* e = std::exchange(current_, nullptr);
     if (!e || !a || !b || e->GetTarget() == *a || e->GetTarget() == *b ||
-        !e->ContainsPlayerID(*a) || !e->ContainsPlayerID(*b)) return NotMet;
-    if (!hostile_only_) return Met;
+        !e->ContainsPlayerID(*a) || !e->ContainsPlayerID(*b)) return GameEffects::RequirementState::NotMet;
+    if (!hostile_only_) return GameEffects::RequirementState::Met;
     const auto& definitions = queries_.manager.definitions;
     const auto it = definitions.find(e->GetType());
-    if (it == definitions.end()) return NotMet;
+    if (it == definitions.end()) return GameEffects::RequirementState::NotMet;
     // A missing XP2 extension leaves the result at Met.
-    return it->second.hostile.value_or(true) ? Met : NotMet;
+    return it->second.hostile.value_or(true) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b7960
-bool PlayerAtWarWithEmergencyPlayer::OnInitialize(const Parameters&) {
+bool PlayerAtWarWithEmergencyPlayer::OnInitialize(const Simulation::Requirements::Parameters&) {
     if (first_) first_();
     first_ = queries_.events.player_turn.Subscribe([this](Int id) { OnTurnSignal(id); });
     return true;
@@ -174,19 +186,19 @@ void PlayerAtWarWithEmergencyPlayer::OnPlayerTurnStart(Int player) {
 }
 
 // Linux XP2 RVA 0x23b7a30
-State PlayerAtWarWithEmergencyPlayer::Test() {
-    const auto* e = lookup(queries_, GetContext());
+GameEffects::RequirementState PlayerAtWarWithEmergencyPlayer::Test() {
+    const auto* e = Simulation::Requirements::lookup(queries_, GetContext());
     const auto id = queries_.player(GetSubject());
-    if (!e || !id) return NotMet;
+    if (!e || !id) return GameEffects::RequirementState::NotMet;
     const auto relation = queries_.manager.relations.find(*id);
-    if (relation == queries_.manager.relations.end() || !relation->second) return NotMet;
+    if (relation == queries_.manager.relations.end() || !relation->second) return GameEffects::RequirementState::NotMet;
     for (auto it = e->GetMemberPlayers(); it != e->GetMemberPlayersEnd(); ++it)
-        if (relation->second->at_war.at(*it)) return Met;
-    return NotMet;
+        if (relation->second->at_war.at(*it)) return GameEffects::RequirementState::Met;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bd060
-bool PlayerHasEnvoyWithEmergencyPlayer::OnInitialize(const Parameters&) {
+bool PlayerHasEnvoyWithEmergencyPlayer::OnInitialize(const Simulation::Requirements::Parameters&) {
     if (first_) first_();
     first_ = queries_.events.player_turn.Subscribe([this](Int id) { OnTurnSignal(id); });
     return true;
@@ -203,24 +215,20 @@ void PlayerHasEnvoyWithEmergencyPlayer::OnPlayerTurnStart(Int player) {
 }
 
 // Linux XP2 RVA 0x23bd110
-State PlayerHasEnvoyWithEmergencyPlayer::Test() {
-    const auto* e = lookup(queries_, GetContext());
+GameEffects::RequirementState PlayerHasEnvoyWithEmergencyPlayer::Test() {
+    const auto* e = Simulation::Requirements::lookup(queries_, GetContext());
     const auto id = queries_.player(GetSubject());
-    if (!e || !id) return NotMet;
+    if (!e || !id) return GameEffects::RequirementState::NotMet;
     if (!queries_.envoys) throw std::logic_error("missing envoy orders");
     for (auto plot : e->GetData(0)) {
         const auto* city = queries_.manager.city_at(plot);
         if (!city) continue;
         const auto owner = city->identity.original_owner;
         if (queries_.manager.minors.contains(owner) && queries_.envoys->GetMaxTokensReceived(owner, *id))
-            return Met;
+            return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b4580
 void CombatAttackerIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -240,10 +248,6 @@ void CombatAttackerIsEmergencyMember::Construct() {
     ::xp2::unimplemented(0x25aee10);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23f2330
 void CombatAttackerIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -261,10 +265,6 @@ void CombatAttackerIsEmergencyMemberWithScore::Construct() {
     */
     ::xp2::unimplemented(0x262d4d0);
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b4740
 void CombatDefenderIsEmergencyMember::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -284,10 +284,6 @@ void CombatDefenderIsEmergencyMember::Construct() {
     ::xp2::unimplemented(0x25afdd0);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23f2430
 void CombatDefenderIsEmergencyMemberWithScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -306,19 +302,11 @@ void CombatDefenderIsEmergencyMemberWithScore::Construct() {
     ::xp2::unimplemented(0x262dcb0);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b7940
 const char* PlayerAtWarWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_WITH_EMERGENCY_MEMBER"; }
 
 // Linux XP2 RVA 0x23b7950
 void PlayerAtWarWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23f2e50
 const char* PlayerGotFirstPlaceInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_FIRST_PLACE_IN_EMERGENCY"; }
@@ -341,10 +329,6 @@ void PlayerGotFirstPlaceInEmergency::Construct() {
     ::xp2::unimplemented(0x262fcc0);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23f2f10
 const char* PlayerGotHighTierScoreInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_HIGH_TIER_SCORE_IN_EMERGENCY"; }
 
@@ -365,10 +349,6 @@ void PlayerGotHighTierScoreInEmergency::Construct() {
     */
     ::xp2::unimplemented(0x26304a0);
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23f2fd0
 const char* PlayerGotLowTierScoreInEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_GOT_LOW_TIER_SCORE_IN_EMERGENCY"; }
@@ -391,29 +371,17 @@ void PlayerGotLowTierScoreInEmergency::Construct() {
     ::xp2::unimplemented(0x2630c80);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bd040
 const char* PlayerHasEnvoyWithEmergencyPlayer::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_ENVOY_WITH_EMERGENCY_DATA_PLAYER"; }
 
 // Linux XP2 RVA 0x23bd050
 void PlayerHasEnvoyWithEmergencyPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23f3710
 const char* PlayerInJointEmergency::GetTypeName() { return "REQUIREMENT_PLAYER_IN_JOINT_EMERGENCY"; }
 
 // Linux XP2 RVA 0x23f3720
 void PlayerInJointEmergency::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23f3b40
 const char* PlayerIsEmergencyMemberWithScore::GetTypeName() { return "REQUIREMENT_PLAYER_IS_EMERGENCY_MEMBER_WITH_SCORE"; }
@@ -436,4 +404,4 @@ void PlayerIsEmergencyMemberWithScore::Construct() {
     ::xp2::unimplemented(0x2632cc0);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

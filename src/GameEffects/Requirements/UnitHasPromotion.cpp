@@ -16,25 +16,25 @@ const char* UnitHasPromotion::GetTypeName() { return "REQUIREMENT_UNIT_HAS_PROMO
 void UnitHasPromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x255a630
-UnitHasPromotion::UnitHasPromotion(c6::requirements::UnitConditions& data) : UnitConstant(data) {}
+UnitHasPromotion::UnitHasPromotion(Simulation::Requirements::UnitConditions& data) : UnitConstant(data) {}
 
 // Linux XP2 RVA 0x2435690
 UnitHasPromotion::~UnitHasPromotion() = default;
 
 // Linux XP2 RVA 0x2396fd0
-bool UnitHasPromotion::OnInitialize(const c6::requirements::Parameters& parameters) {
-    c6::modifiers::ArgumentProcessor arguments(parameters.definition->GetArguments(), {});
+bool UnitHasPromotion::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters.definition->GetArguments(), {});
     const auto promotion = arguments.GetDefinitionIndex(
         "UnitPromotionType", GameCore::Definitions::GetUnitPromotionDefinitions(), UINT32_MAX);
-    auto state = c6::requirements::NeverMet;
+    auto state = GameEffects::RequirementState::NeverMet;
     const auto& subject = GetSubject();
     const auto* unit = data_.has_unit && !data_.HasUnit(subject) ? nullptr : data_.Unit(subject);
     if (unit) {
         // The roster's experience lookup takes a mutable unit even for read-only queries.
         const auto& experience = data_.Grants().GetExperience(
-            const_cast<c6::initialization::StartingUnit&>(*unit));
+            const_cast<GameCore::Unit::Instance&>(*unit));
         if (experience.HasPromotion(static_cast<std::int32_t>(promotion)))
-            state = c6::requirements::AlwaysMet;
+            state = GameEffects::RequirementState::AlwaysMet;
     }
     SetState(state);
     return true;

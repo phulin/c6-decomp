@@ -20,7 +20,7 @@ public:
     int m_iFavorPerTurnFromTradingPartners;  // 0x8
     int m_iLandRangeRefuel;  // 0xc
     int m_iWaterRangeRefuel;  // 0x10
-    eastl::vector<c6::FixedPointT<8>> m_axInternationalYieldMultipliers;  // 0x18
+    eastl::vector<FixedPointT<8>> m_axInternationalYieldMultipliers;  // 0x18
 };
 
 } // namespace GameCore::PlayerTrade::Reflection

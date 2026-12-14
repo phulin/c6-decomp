@@ -15,9 +15,9 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
-using namespace city_range_attack;
+using namespace CityRangeAttack;
 
 Int Add(Int a, Int b) { return Int(Hash(a) + Hash(b)); }
 Int Multiply(Int a, Int b) { return Int(Hash(a) * Hash(b)); }
@@ -30,19 +30,23 @@ District* Source(const CityCommandContext* ctx) {
     return district && district->key == key && &district->city == &ctx->city ? district : nullptr;
 }
 
-movement::Unit CombatStrengths(const Unit& unit, const movement::Unit& moves) {
-    movement::Unit strengths{};
+Simulation::Movement::Unit CombatStrengths(const Unit& unit, const Simulation::Movement::Unit& moves) {
+    Simulation::Movement::Unit strengths{};
     strengths.combat = unit.health.GetCombat();
     strengths.ranged_combat = moves.ranged_combat;
     strengths.bombard_combat = moves.bombard_combat;
     return strengths;
 }
 
-bool CombatUnit(const Unit& unit, const movement::Unit& moves) {
-    return fortify::IsCombat(CombatStrengths(unit, moves));
+bool CombatUnit(const Unit& unit, const Simulation::Movement::Unit& moves) {
+    return Fortify::IsCombat(CombatStrengths(unit, moves));
 }
 
 } // namespace
+
+}
+
+namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281ddd0
 std::unique_ptr<RangeAttack> RangeAttack::Create() {
@@ -50,7 +54,7 @@ std::unique_ptr<RangeAttack> RangeAttack::Create() {
 }
 
 // Linux XP2 RVA 0x281de10
-RangeAttack::RangeAttack() { hash = CityCommand::range_attack; }
+RangeAttack::RangeAttack() { hash = Simulation::CityCommand::range_attack; }
 
 // Linux XP2 RVA 0x281e7e0
 RangeAttack::~RangeAttack() = default;
@@ -60,30 +64,30 @@ std::shared_ptr<RangeAttack::Payload> RangeAttack::NewParameters() const {
 }
 
 // Linux XP2 RVA 0x281e4f0
-void RangeAttack::SetParameters(PlotCoord plot, city_command_requests::RangeAttack& parameters) {
+void RangeAttack::SetParameters(Simulation::PlotCoord plot, Simulation::CityCommandRequests::RangeAttack& parameters) {
     parameters.location = plot;
 }
 
 // Linux XP2 RVA 0x281e510
-bool RangeAttack::MakeRequest(const CityCommandRegistry& registry, PlotCoord plot,
-                              city_command_requests::Request& request) {
-    const auto* handler = registry.GetHandlerFromHash(CityCommand::range_attack);
+bool RangeAttack::MakeRequest(const Manager& registry, Simulation::PlotCoord plot,
+                              Simulation::CityCommandRequests::Request& request) {
+    const auto* handler = registry.GetHandlerFromHash(Simulation::CityCommand::range_attack);
     if (!handler) return false;
     request.type = handler->GetType();
     request.parameters = handler->NewParameters();
     request.flags = 0;
-    auto* parameters = dynamic_cast<city_command_requests::RangeAttack*>(request.parameters.get());
+    auto* parameters = dynamic_cast<Simulation::CityCommandRequests::RangeAttack*>(request.parameters.get());
     if (!parameters) return false;
     SetParameters(plot, *parameters);
     return true;
 }
 
 // Linux XP2 RVA 0x281df30
-bool RangeAttack::CanStart(const CityCommandManager& manager, const CityCommand& request, bool,
-                           CityCommandResults* results) const {
-    const auto* target = std::get_if<PlotCoord>(&request.parameters);
+bool RangeAttack::CanStart(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request, bool,
+                           Simulation::CityCommandResults* results) const {
+    const auto* target = std::get_if<Simulation::PlotCoord>(&request.parameters);
     if (!target) return false;
-    const auto* district = Source(manager.context);
+    const auto* district = Simulation::Source(manager.context);
     if (!district) return false;
     const bool remaining = district->HasRemainingAttacks();
     if (district->Strength() <= 0 || !remaining || district->pillaged || !district->complete) return false;
@@ -93,8 +97,8 @@ bool RangeAttack::CanStart(const CityCommandManager& manager, const CityCommand&
     const auto origin = district->location;
     const auto owner = district->key.owner;
     const auto range = district->GetAttackRange();
-    const auto in_range = [&](PlotCoord plot) {
-        return Map::GetPlotDistance(origin, plot, map.GetGridWidth(), map.GetGridHeight(),
+    const auto in_range = [&](Simulation::PlotCoord plot) {
+        return GameCore::Map::IInstance::GetPlotDistance(origin, plot, map.GetGridWidth(), map.GetGridHeight(),
                                     map.IsWrapX(), map.IsWrapY()) <= range;
     };
     if (target->IsValid()) {
@@ -102,7 +106,7 @@ bool RangeAttack::CanStart(const CityCommandManager& manager, const CityCommand&
             && attacks.TestRangedAttackInto(*district, *target);
     }
 
-    std::vector<unit_sight::PlotEntry> sight;
+    std::vector<GameCore::Unit::Sight::PlotEntry> sight;
     attacks.sight.GetSightPlots(owner, range, origin.x, origin.y, false, false, sight);
     bool any = false;
     std::vector<std::uint32_t> plots, types;
@@ -125,14 +129,14 @@ bool RangeAttack::CanStart(const CityCommandManager& manager, const CityCommand&
 }
 
 // Linux XP2 RVA 0x281e3d0
-bool RangeAttack::Start(const CityCommandManager& manager, const CityCommand& request) const {
-    const auto* target = std::get_if<PlotCoord>(&request.parameters);
+bool RangeAttack::Start(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request) const {
+    const auto* target = std::get_if<Simulation::PlotCoord>(&request.parameters);
     if (!target) return false;
-    auto* district = Source(manager.context);
+    auto* district = Simulation::Source(manager.context);
     if (!district) return false;
     const auto& ctx = *manager.context;
     const bool fired = target->IsValid() && ctx.range_attack->RangedAttackInto(*district, *target);
-    ctx.BaseStart(CityCommand::range_attack);
+    ctx.BaseStart(Simulation::CityCommand::range_attack);
     return fired;
 }
 
@@ -141,10 +145,14 @@ bool RangeAttack::UpdatesEndTurnBlockingState() {
     return true;
 }
 
-namespace city_range_attack {
+} // namespace GameCore::City::Commands
+
+namespace Simulation {
+
+namespace CityRangeAttack {
 
 namespace {
-const Unit* roster_unit(const DistrictStrength& strength, const movement::Unit& mover) {
+const Unit* roster_unit(const DistrictStrength& strength, const Simulation::Movement::Unit& mover) {
     const auto player = strength.units.players.find(mover.owner);
     if (player == strength.units.players.end()) return nullptr;
     const auto& roster = player->second;
@@ -162,7 +170,7 @@ const Unit* District::GetGarrisonedUnit() const {
     if (!complete || internal_only) return nullptr;
     if (!strength) return garrison;
     const auto* best = strength->placement.GetBestDefender(location, -1, -1, nullptr, 0);
-    if (!best || !fortify::IsCombat(*best)) return nullptr;
+    if (!best || !Fortify::IsCombat(*best)) return nullptr;
     return roster_unit(*strength, *best);
 }
 
@@ -192,7 +200,7 @@ Int District::GetBaseDefenseStrengthModifiers(bool ignore_garrison) const {
         const auto* unit = roster_unit(*strength, *best);
         if (!unit) throw std::logic_error("district defender missing from unit roster");
         const auto& health = unit->health;
-        const auto wound = combat::GetStrengthReductionForDamage(Multiply(health.damage, 100) / 100,
+        const auto wound = Combat::GetStrengthReductionForDamage(Multiply(health.damage, 100) / 100,
             health.GetStrengthReductionForDamageModifier());
         const Int adjusted = Int(Hash(Q8(health.GetCombat())) - Hash(wound));
         if (adjusted > base) total = Int(Hash(adjusted) - Hash(base));
@@ -256,7 +264,7 @@ bool Manager::IsEnemy(Int owner, Int opponent) const {
 }
 
 // Linux XP2 RVA 0x28c9da0
-const movement::PlacementDistrict* Manager::GetEnemyDefensibleDistrict(PlotCoord plot, Int owner) const {
+const Simulation::Movement::PlacementDistrict* Manager::GetEnemyDefensibleDistrict(PlotCoord plot, Int owner) const {
     const auto* target = placement.GetEnemyDistrict(plot, owner);
     return target && target->defensible ? target : nullptr;
 }
@@ -299,7 +307,7 @@ bool Manager::TestRangedAttackInto(const District& district, int x, int y) const
 }
 
 // Linux XP2 RVA 0x28cd110
-bool Manager::TestRangedAttackInto(const District& district, const Map::Plot* plot) const {
+bool Manager::TestRangedAttackInto(const District& district, const GameCore::Map::IInstance::Plot* plot) const {
     return plot && TestRangedAttackInto(district, plot->location.x, plot->location.y);
 }
 
@@ -309,7 +317,7 @@ bool Manager::RangedAttackInto(District& district, int x, int y) const {
 }
 
 // Linux XP2 RVA 0x28ccac0
-bool Manager::RangedAttackInto(District& district, const Map::Plot* plot) const {
+bool Manager::RangedAttackInto(District& district, const GameCore::Map::IInstance::Plot* plot) const {
     return plot && RangedAttackInto(district, plot->location);
 }
 
@@ -322,7 +330,7 @@ bool Manager::TestRangedAttackInto(const District& attacker, PlotCoord target) c
 
 // Linux XP2 RVA 0x2bdd140
 Int Manager::GetDistrictStrengthReductionForDamage(Int damage_percent, Int reduction_percent) {
-    return combat::GetStrengthReductionForDamage(damage_percent, reduction_percent, 10);
+    return Combat::GetStrengthReductionForDamage(damage_percent, reduction_percent, 10);
 }
 
 // Linux XP2 RVA 0x2bdefe0
@@ -347,16 +355,16 @@ Int Manager::GetAttackStrengthModifier(const District& source, const Modifiers& 
 // Linux XP2 RVA 0x2bdc950
 Int Manager::GetDefenseStrengthModifier(const Unit& target, const Modifiers& mods) {
     auto defender = target.health;
-    defender.fortify_turns = fortify::GetFortifyTurns(target.operations);
+    defender.fortify_turns = Fortify::GetFortifyTurns(target.operations);
     auto terrain = mods.terrain;
-    terrain.type = combat::CombatType::ranged;
+    terrain.type = Combat::CombatType::ranged;
     terrain.other_defense_q8 = Add(terrain.other_defense_q8, Q8(mods.proposed_defense));
-    return combat::GetDefenseStrengthModifier(defender, mods.attacker_owner, mods.attacker_barbarian, terrain);
+    return Combat::GetDefenseStrengthModifier(defender, mods.attacker_owner, mods.attacker_barbarian, terrain);
 }
 
 // Linux XP2 RVA 0x2bd9300
-Int Manager::CalculateDamage(Int attack_q8, Int defense_q8, Random* random) {
-    return c6::CalculateDamage({attack_q8, defense_q8, 100, 0, 0, UINT32_MAX, 10, 1, 24, 5, 12, false}, random);
+Int Manager::CalculateDamage(Int attack_q8, Int defense_q8, GameCore::Random* random) {
+    return Simulation::CalculateDamage({attack_q8, defense_q8, 100, 0, 0, UINT32_MAX, 10, 1, 24, 5, 12, false}, random);
 }
 
 // Linux XP2 RVA 0x2bd93b0
@@ -366,8 +374,8 @@ Int Manager::CalculateExperienceEarned(Unit* defender) const {
     if (!xp.CanEarnExperience()) return 0;
     const auto& moves = sight.units.players.at(defender->owner).movement.units.at(defender->id);
     const auto strengths = CombatStrengths(*defender, moves);
-    const city_combat::ExperienceMember d{xp, strengths, false, false};
-    return city_combat::CalculateExperienceEarned(false, nullptr, &d, ranged_operations::Type::ranged,
+    const CityCombat::ExperienceMember d{xp, strengths, false, false};
+    return CityCombat::CalculateExperienceEarned(false, nullptr, &d, RangedOperations::Type::ranged,
                                                   district_vs_unit, false, false);
 }
 
@@ -377,7 +385,7 @@ bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, bool av
 }
 
 // Linux XP2 RVA 0x28d1340
-bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, Random* random) const {
+bool Manager::GenerateRangedDistrictVsUnitCombatResults(Results& result, GameCore::Random* random) const {
     const auto& source = *result.district;
     auto& unit = *result.unit;
     auto& a = result.attacker;
@@ -416,7 +424,7 @@ Hash Manager::GetCombatType(const District* d, const Unit*) {
 // Linux XP2 RVA 0x28cd390
 Hash Manager::GetCombatTypeFromMembers(const Results& r) {
     if (!r.district) return UINT32_MAX;
-    if (r.wmd != UINT32_MAX) return Hash(ranged_operations::Type::icbm);
+    if (r.wmd != UINT32_MAX) return Hash(RangedOperations::Type::icbm);
     return GetCombatType(r.district, r.unit);
 }
 
@@ -447,9 +455,9 @@ bool Manager::GenerateCombatResults(Results* r, bool average, bool execution) co
     if (r->type == UINT32_MAX) SetCombatTypeFromMembers(r);
     bool generated = false;
     if (r->type == ranged) generated = GenerateRangedCombatResults(r, average, execution);
-    else if (r->type == Hash(ranged_operations::Type::icbm) && generate_icbm)
+    else if (r->type == Hash(RangedOperations::Type::icbm) && generate_icbm)
         generated = generate_icbm(*r, average ? nullptr : &sight.units.game.gameplay, execution);
-    city_combat::AdjustRetreats(*this, *r);
+    CityCombat::AdjustRetreats(*this, *r);
     return generated;
 }
 
@@ -514,7 +522,7 @@ void Manager::AwardJointWarExperience(Int player, Int enemy, PlotCoord plot, Int
         auto& owner = sight.units.players.at(id);
         for (auto& [key, unit] : owner.units) {
             if (!CombatUnit(unit, owner.movement.units.at(key)) || experience(unit).state.can_promote) continue;
-            const auto distance = Map::GetPlotDistance(unit.operations.location, plot,
+            const auto distance = GameCore::Map::IInstance::GetPlotDistance(unit.operations.location, plot,
                 map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
             if (distance < best_distance) {
                 best = &unit;
@@ -532,7 +540,7 @@ void Manager::ResolveRangedDistrictVsUnitCombat(const Results& result) const {
     const auto& map = placement.map;
     if (!source || !unit || (!map.GetPlot(result.location) && !map.GetPlot(unit->operations.location))) return;
     source->ChangeRemainingAttackCount(-1);
-    combat::ChangeDamage(unit->health, result.defender.damage_to, source->key.owner, health);
+    Combat::ChangeDamage(unit->health, result.defender.damage_to, source->key.owner, health);
     experience(*unit).state.ChangeExperience(result.experience);
     AwardJointWarExperience(unit->owner, source->key.owner, result.location, result.experience);
     if (unit->health.IsDead()) {
@@ -567,8 +575,8 @@ void Manager::ApplyWarWeariness(const Results& result) const {
     const auto defender = result.unit ? result.unit->owner : -1;
     const Hash versus = result.unit ? district_vs_unit : 0xad159255;
     if (result.versus != UINT32_MAX && result.versus != versus) return;
-    city_combat::ApplyWarWeariness(weariness, era_warmonger_points, placement,
-        result.location, ranged_operations::Type(result.type), versus,
+    CityCombat::ApplyWarWeariness(weariness, era_warmonger_points, placement,
+        result.location, RangedOperations::Type(result.type), versus,
         result.wmd != UINT32_MAX,
         {attacker, game.IsMajor(attacker)}, {defender, game.IsMajor(defender),
         result.unit ? &result.unit->health : nullptr}, [&](Int owner) { return game.IsMajor(owner); });
@@ -576,7 +584,7 @@ void Manager::ApplyWarWeariness(const Results& result) const {
 
 // Linux XP2 RVA 0x28cbbe0
 void Manager::ResolveCombat(Results& result) const {
-    using ranged_operations::Type;
+    using RangedOperations::Type;
     const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
     if (result.unit) Emit(Step::defender_visibility, result);
     if (result.interceptor.unit) Emit(Step::interceptor_visibility, result);
@@ -590,9 +598,9 @@ void Manager::ResolveCombat(Results& result) const {
     ApplyWarWeariness(result);
     if (result.unit) {
         auto& manager = operations(*result.unit);
-        if (manager.unit.activity == fortify::sentry) {
+        if (manager.unit.activity == Fortify::sentry) {
             manager.Clear();
-            manager.SetActivityType(skip_turn::awake);
+            manager.SetActivityType(SkipTurn::awake);
         }
     }
     Emit(Step::statistics, result);
@@ -610,13 +618,13 @@ bool Manager::RangedAttackInto(District& source, PlotCoord target) const {
     return true;
 }
 
-} // namespace city_range_attack
-} // namespace c6
+} // namespace CityRangeAttack
+} // namespace Simulation
 
-namespace c6::city_combat {
+namespace Simulation::CityCombat {
 
 // Linux XP2 RVA 0x28d5eb0
-void ApplyWarWeariness(const WearinessLookup& lookup, Id era_points, const movement::Placement& placement,
+void ApplyWarWeariness(const WearinessLookup& lookup, Id era_points, const GameCore::Rules::Players::Shared::Instance& placement,
                        PlotCoord location, Type type, Hash versus, bool special, Side a, Side d,
                        const std::function<bool(Id)>& is_major) {
     if (!lookup) return;
@@ -630,7 +638,7 @@ void ApplyWarWeariness(const WearinessLookup& lookup, Id era_points, const movem
         if (!a.unit) return;
         d.unit = nullptr;
         break;
-    case city_range_attack::district_vs_unit:
+    case CityRangeAttack::district_vs_unit:
         if (!d.unit) return;
         a.unit = nullptr;
         break;
@@ -667,8 +675,8 @@ namespace {
 
 struct RetreatMember {
     bool valid;
-    const combat::MeleeUnit* unit;
-    combat::MemberDamage& hit;
+    const Combat::MeleeUnit* unit;
+    Combat::MemberDamage& hit;
     Id maximum;
 };
 
@@ -698,8 +706,8 @@ void adjust(std::array<RetreatMember, 4> members, Find find, Credit credit) {
 
 } // namespace
 
-void AdjustRetreats(const city_range_attack::Manager& world, city_range_attack::Results& r) {
-    const auto support = [](city_range_attack::Support& s) -> RetreatMember {
+void AdjustRetreats(const CityRangeAttack::Manager& world, CityRangeAttack::Results& r) {
+    const auto support = [](CityRangeAttack::Support& s) -> RetreatMember {
         return {s.unit != nullptr, s.unit ? &s.unit->health : nullptr, s.hit, s.maximum};
     };
     adjust({{{r.district != nullptr, nullptr, r.attacker, r.garrison_hp},
@@ -718,8 +726,8 @@ void AdjustRetreats(const city_range_attack::Manager& world, city_range_attack::
         });
 }
 
-void AdjustRetreats(const World& world, Results& r) {
-    using ranged_operations::Slot;
+void AdjustRetreats(const GameCore::Combat::Manager& world, GameCore::Combat::Results& r) {
+    using RangedOperations::Slot;
     const auto side = [&](Slot slot) -> RetreatMember {
         auto& member = *r.EditCombatMember(slot);
         const auto* unit = member.IsUnit() ? r.GetUnit(slot) : nullptr;
@@ -739,18 +747,18 @@ void AdjustRetreats(const World& world, Results& r) {
         }, [&](auto index, Id damage) { r.SetDamageFrom(Slot(index), damage); });
 }
 
-} // namespace c6::city_combat
+} // namespace Simulation::CityCombat
 
-namespace c6 {
+namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281e810
-city_command_requests::RangeAttack* RangeAttack::EditParameters(city_command_requests::Parameters* parameters) {
-    return static_cast<city_command_requests::RangeAttack*>(parameters);
+Simulation::CityCommandRequests::RangeAttack* RangeAttack::EditParameters(Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<Simulation::CityCommandRequests::RangeAttack*>(parameters);
 }
 
 // Linux XP2 RVA 0x281e820
-const city_command_requests::RangeAttack* RangeAttack::GetParameters(const city_command_requests::Parameters* parameters) {
-    return static_cast<const city_command_requests::RangeAttack*>(parameters);
+const Simulation::CityCommandRequests::RangeAttack* RangeAttack::GetParameters(const Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<const Simulation::CityCommandRequests::RangeAttack*>(parameters);
 }
 
-}  // namespace c6
+} // namespace GameCore::City::Commands

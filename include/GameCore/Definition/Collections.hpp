@@ -1,28 +1,38 @@
 #pragma once
 
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Definition/References.hpp"
 
 #include <algorithm>
 #include <memory>
 
-namespace c6::research { struct Boost; }
-namespace c6::policies { struct UnlockSpeed; }
-namespace c6 { struct TurnSegment; }
-namespace c6 { struct GrowthBuilding; }
-namespace c6::builder { struct RouteXP2; }
-namespace c6 { struct ResourceConsumption; }
-namespace c6::builder { struct Improvement; }
+namespace GameCore::Definition {
+
+struct Boost;
+
+struct GameSpeed;
+
+struct TurnSegment;
+
+struct Building_XP2;
+
+struct Route_XP2;
+
+struct Resource_Consumption;
+
+struct Improvement_XP2;
+
+} // namespace GameCore::Definition
 
 namespace GameCore::Definition {
-using Boost = c6::research::Boost;
-using GameSpeed = c6::policies::UnlockSpeed;
-using TurnSegment = c6::TurnSegment;
-using Building_XP2 = c6::GrowthBuilding;
-using Route_XP2 = c6::builder::RouteXP2;
-using Resource_Consumption = c6::ResourceConsumption;
-using Improvement_XP2 = c6::builder::Improvement;
+using Boost = GameCore::Definition::Boost;
+using GameSpeed = GameCore::Definition::GameSpeed;
+using TurnSegment = GameCore::Definition::TurnSegment;
+using Building_XP2 = GameCore::Definition::Building_XP2;
+using Route_XP2 = GameCore::Definition::Route_XP2;
+using Resource_Consumption = GameCore::Definition::Resource_Consumption;
+using Improvement_XP2 = GameCore::Definition::Improvement_XP2;
 
 template<class T>
 struct DefinitionCollection {
@@ -134,7 +144,7 @@ struct DefinitionCollectionWithTypeIndex : DefinitionCollection<T> {
     }
     // Linux XP2 template DefinitionCollectionWithTypeIndex.FindByName
     [[nodiscard]] const T* Find(const char* name) const {
-        return Find(c6::initialization::MakeHash(name));
+        return Find(GameCore::Utilities::MakeHash(name));
     }
     // Linux XP2 template DefinitionCollectionWithTypeIndex.FindIndex
     [[nodiscard]] std::int32_t FindIndex(std::uint32_t key) const {
@@ -143,7 +153,7 @@ struct DefinitionCollectionWithTypeIndex : DefinitionCollection<T> {
     }
     // Linux XP2 template DefinitionCollectionWithTypeIndex.FindIndexByName
     [[nodiscard]] std::int32_t FindIndex(const char* name) const {
-        return FindIndex(c6::initialization::MakeHash(name));
+        return FindIndex(GameCore::Utilities::MakeHash(name));
     }
 };
 

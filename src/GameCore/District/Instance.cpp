@@ -3,7 +3,7 @@
 namespace GameCore::District {
 
 // XP2 pending 0x28bcfc0
-::c6::FAutoArchive & Instance::GetAutoArchive() {
+::FAutoArchive & Instance::GetAutoArchive() {
     /* XP2 assembly
     0x28bcfc0: mov    rax,rdi
     0x28bcfc3: ret

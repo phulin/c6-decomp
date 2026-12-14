@@ -1,12 +1,12 @@
 #include "GameCore/Definition/SavingType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216ec0
 void SavingType::SetSavingType(const char* savingType) {
     m_SavingType = savingType ? savingType : "";
-    m_SavingTypeHash = savingType ? c6::initialization::MakeHash(savingType) : 0;
+    m_SavingTypeHash = savingType ? GameCore::Utilities::MakeHash(savingType) : 0;
 }
 
 // Linux XP2 RVA 0x226dbc0

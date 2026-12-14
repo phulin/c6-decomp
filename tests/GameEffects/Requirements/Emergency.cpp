@@ -11,31 +11,31 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::requirements;
+using namespace Simulation::Requirements;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    c6::congress::Manager session;
-    c6::diplomacy::Manager diplomacy;
-    c6::emergency::Events events;
-    c6::emergency::Manager manager{session, diplomacy};
-    c6::combat::ProposedCombat combat;
-    Parameters p{std::make_shared<Definition>(), std::make_shared<ModifierObject>(1),
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
+    Simulation::Emergency::Events events;
+    GameCore::Emergency::Manager manager{session, diplomacy};
+    Simulation::Combat::ProposedCombat combat;
+    Parameters p{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(1),
                  std::make_shared<ModifierObject>(0)};
     EmergencyQueries q{manager, events,
-        [](const Object& o) -> std::optional<c6::congress::EmergencyStore::Key> {
+        [](const Object& o) -> std::optional<Simulation::Congress::EmergencyStore::Key> {
             if (!o) return {};
-            return c6::congress::EmergencyStore::Key{4, 7, 5};
+            return Simulation::Congress::EmergencyStore::Key{4, 7, 5};
         },
         [](const Object& o) -> std::optional<int> {
             if (!o) return {};
             return o->GetInstanceId();
         },
         [this](const Object& o) { return o ? &combat : nullptr; }};
-    c6::congress::Emergency& e = manager.add(4, 7);
+    GameCore::Emergency::Instance& e = manager.add(4, 7);
     Fixture() {
         e.start = 5;
         e.end = 19;
@@ -50,9 +50,9 @@ struct Fixture {
 void constants() {
     Fixture f;
     f.e.complete = f.e.expired = true;
-    PlayerGotFirstPlaceInEmergency best(f.q);
-    PlayerGotHighTierScoreInEmergency high(f.q);
-    PlayerGotLowTierScoreInEmergency low(f.q);
+    GameEffects::Requirements::PlayerGotFirstPlaceInEmergency best(f.q);
+    GameEffects::Requirements::PlayerGotHighTierScoreInEmergency high(f.q);
+    GameEffects::Requirements::PlayerGotLowTierScoreInEmergency low(f.q);
     check(best.Initialize(f.p) && best.IsMet() && high.Initialize(f.p) && high.IsMet() &&
           low.Initialize(f.p) && !low.IsMet(), "explicit historical start and overlapping ranks");
     f.p.subject = std::make_shared<ModifierObject>(2);
@@ -60,18 +60,18 @@ void constants() {
           best.OnInitialize(f.p) && !best.IsMet(), "low bracket");
     f.e.scores[2] = 0;
     check(low.IsMet(), "constant leaves retain their result");
-    PlayerIsEmergencyMemberWithScore member(f.q);
+    GameEffects::Requirements::PlayerIsEmergencyMemberWithScore member(f.q);
     check(member.Initialize(f.p) && !member.IsMet(), "zero score");
     f.p.subject = std::make_shared<ModifierObject>(4);
     f.e.scores[4] = -1;
     check(member.OnInitialize(f.p) && member.IsMet(), "player leaf includes target and negative score");
-    c6::combat::MeleeUnit a;
+    Simulation::Combat::MeleeUnit a;
     a.owner = 4;
     f.combat = {&a, 0, nullptr, 2};
-    CombatAttackerIsEmergencyMember attack(f.q);
-    CombatDefenderIsEmergencyMember defend(f.q);
-    CombatAttackerIsEmergencyMemberWithScore scored_attack(f.q);
-    CombatDefenderIsEmergencyMemberWithScore scored_defend(f.q);
+    GameEffects::Requirements::CombatAttackerIsEmergencyMember attack(f.q);
+    GameEffects::Requirements::CombatDefenderIsEmergencyMember defend(f.q);
+    GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore scored_attack(f.q);
+    GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore scored_defend(f.q);
     check(attack.Initialize(f.p) && !attack.IsMet() && defend.Initialize(f.p) && defend.IsMet() &&
           scored_attack.Initialize(f.p) && !scored_attack.IsMet() && scored_defend.Initialize(f.p) &&
           !scored_defend.IsMet(), "unit wins over district, combat excludes target");
@@ -89,14 +89,14 @@ void constants() {
 void joint() {
     Fixture f;
     {
-        PlayerInJointEmergency both(f.q), hostile(f.q, true);
-        check(both.Initialize(f.p) && hostile.Initialize(f.p) && both.Test() == NotMet,
+        GameEffects::Requirements::PlayerInJointEmergency both(f.q), hostile(f.q, true);
+        check(both.Initialize(f.p) && hostile.Initialize(f.p) && both.Test() == GameEffects::RequirementState::NotMet,
               "no event during initialization");
         check(both.OnInitialize(f.p), "reinitialize subscriptions");
         f.manager.definitions[7].hostile = false;
         both.OnEmergencyStartOrEnd(4, 7, 99);
         hostile.OnEmergencySignal(4, 7, 99);
-        check(both.IsMet() && !hostile.IsMet() && both.Test() == NotMet, "start ignored, event consumed");
+        check(both.IsMet() && !hostile.IsMet() && both.Test() == GameEffects::RequirementState::NotMet, "start ignored, event consumed");
         f.manager.definitions[7].hostile.reset();
         f.events.ended.Emit(4, 7, 5);
         check(hostile.IsMet(), "absent extension succeeds");
@@ -123,16 +123,16 @@ void joint() {
 
 void turn() {
     Fixture f;
-    c6::diplomacy::DiplomaticRelations game(6);
-    c6::diplomacy::PlayerDiplomacy diplomacy;
+    GameCore::Game::DiplomaticRelations game(6);
+    GameCore::Player::Diplomacy diplomacy;
     f.manager.relations[0] = &diplomacy;
-    c6::influence::EnvoyOrders orders(game);
-    c6::influence::PlayerInfluence influence;
-    c6::dismissal_commands::Player levy;
-    orders.players.emplace(5, c6::influence::EnvoyPlayer{influence, levy, c6::influence::Kind::minor});
+    Simulation::Influence::EnvoyOrders orders(game);
+    GameCore::Player::Influence influence;
+    Simulation::DismissalCommands::Player levy;
+    orders.players.emplace(5, Simulation::Influence::EnvoyPlayer{influence, levy, Simulation::Influence::Kind::minor});
     f.q.envoys = &orders;
-    c6::religion::PlayerReligion religion{4};
-    c6::found_city::Record city{{4, 2}, religion};
+    GameCore::Player::Religion religion{4};
+    GameCore::City::Instance city{{4, 2}, religion};
     city.identity.original_owner = 5;
     f.manager.minors.insert(5);
     f.manager.city_at = [&](unsigned plot) { return plot == 3 ? &city : nullptr; };
@@ -140,10 +140,10 @@ void turn() {
     f.e.data = {2, 3};
     diplomacy.at_war[4] = true;
     {
-        PlayerAtWarWithEmergencyPlayer war(f.q);
-        PlayerHasEnvoyWithEmergencyPlayer envoy(f.q);
-        check(war.Initialize(f.p) && envoy.Initialize(f.p) && war.Test() == NotMet &&
-              envoy.Test() == NotMet, "target excluded, no historical tokens");
+        GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer war(f.q);
+        GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer envoy(f.q);
+        check(war.Initialize(f.p) && envoy.Initialize(f.p) && war.Test() == GameEffects::RequirementState::NotMet &&
+              envoy.Test() == GameEffects::RequirementState::NotMet, "target excluded, no historical tokens");
         check(war.OnInitialize(f.p) && envoy.OnInitialize(f.p), "replace turn subscriptions");
         diplomacy.at_war[3] = true;
         orders.players.at(5).maximum[0] = 2;
@@ -163,10 +163,10 @@ void turn() {
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlayerAtWarWithEmergencyPlayer(f.q));
-    CheckFreshRequirement(PlayerHasEnvoyWithEmergencyPlayer(f.q));
-    CheckFreshRequirement(PlayerInJointEmergency(f.q));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlayerAtWarWithEmergencyPlayer(f.q));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasEnvoyWithEmergencyPlayer(f.q));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerInJointEmergency(f.q));
 }
 
 } // namespace

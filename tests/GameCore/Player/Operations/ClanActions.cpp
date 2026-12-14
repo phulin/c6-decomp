@@ -11,30 +11,30 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace ops = player_operations;
+using namespace Simulation;
+namespace ops = PlayerOperations;
 using enum ops::Operation;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
-    visibility::Manager sight{game};
-    harvest::World harvest{builder, sight};
-    unit_lifetime::Manager lifetime{cities};
-    diplomacy::DiplomaticRelations relations{3};
-    diplomacy::PlayerDiplomacy diplomacy[3];
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{builder, sight};
+    GameCore::Unit::Manager lifetime{cities};
+    GameCore::Game::DiplomaticRelations relations{3};
+    GameCore::Player::Diplomacy diplomacy[3];
     ClanReports reports{game, relations};
-    Clans clans{100, 10, 2};
+    GameCore::Barbarian::ClansManager clans{100, 10, 2};
     std::vector<NpcUnitDefinition> definitions{{"swords", {"M"}, 20}};
     NpcPlayer npc{63, yields, definitions};
-    BarbarianManager manager;
+    GameCore::Barbarian::Manager manager;
     ClanOperations rules{manager, builder};
     ops::ClanActions actions{rules, harvest, lifetime, relations};
     PlayerUnitProduction production;
-    Treasury& gold = grants.players.at(0).treasury;
-    ops::Parameters params{{ops::BribeClan::plot_key, Hash(p->index)}, {42, ops::Array{7, 2}}};
+    GameCore::Player::Treasury& gold = grants.players.at(0).treasury;
+    ops::Parameters params{{GameCore::Player::Operations::BribeClan::plot_key, Hash(p->index)}, {42, ops::Array{7, 2}}};
     std::string trace;
 
     Fixture() {
@@ -49,10 +49,10 @@ struct Fixture : test::ConstructionFixture {
         builder.definitions = {{.camp = true}};
         plot.improvement = 0;
         plot.owner = -1;
-        plot.city_id = initialization::none;
+        plot.city_id = Initialization::none;
         grants.types = {{.hash = 100, .base_moves = 2, .combat = 20},
                         {.hash = 101, .base_moves = 3, .build_charges = 3}};
-        grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{.terrain = 0}; };
+        grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{.terrain = 0}; };
         manager.player = &npc;
         manager.clans = &clans;
         manager.types = {{.scout = "S", .melee = "M", .ranged = "R", .bribe_cost = 11, .incite_cost = 5,
@@ -73,29 +73,29 @@ struct Fixture : test::ConstructionFixture {
         rules.units = [&](Id player) -> const auto& { check(player == 0, "price player"); return production; };
     }
 
-    BarbarianTribe& tribe() { return manager.tribes.front(); }
+    GameCore::Barbarian::Instance& tribe() { return manager.tribes.front(); }
 
-    initialization::StartingUnit& capture(Id owner = 0, Id type = 1) {
+    GameCore::Unit::Instance& capture(Id owner = 0, Id type = 1) {
         auto* unit = grants.InitUnit(63, type, p->location);
         unit->barbarian_tribe = 0;
         grants.players.at(63).movement.units.at(unit->id).SetOriginalOwner(owner);
         return *unit;
     }
 
-    void request(ops::BaseHandler& handler, ops::Operation expected) {
-        ops::Request out;
+    void request(GameCore::Player::Operations::BaseHandler& handler, ops::Operation expected) {
+        GameCore::Player::Operations::Request out;
         out.parameters[90] = 9u;
         check(handler.type == expected && !handler.MakeRequest(0, params, nullptr) &&
               handler.MakeRequest(0, params, &out) && out.type == expected && out.parameters == params,
               "request type and copied variant map");
         handler.Initialize(0, out);
-        capabilities::Manager caps;
+        GameCore::Game::Capabilities::Manager caps;
         game.capability_manager = &caps;
         check(!handler.CanStart(true, nullptr), "mode disabled");
         game.capability_manager = nullptr;
         handler.parameters.clear();
         check(!handler.CanStart(true, nullptr), "missing plot");
-        handler.parameters[ops::BribeClan::plot_key] = 1u;
+        handler.parameters[GameCore::Player::Operations::BribeClan::plot_key] = 1u;
         check(!handler.CanStart(true, nullptr), "no tribe at plot");
         handler.Start();
         handler.Initialize(0, out);
@@ -138,23 +138,23 @@ void selection() {
 
 void spawn() {
     Fixture f;
-    ops::HireClan handler{f.actions};
+    GameCore::Player::Operations::HireClan handler{f.actions};
     handler.player = 0;
     auto& tribe = f.tribe();
     auto* unit = f.grants.Create(0, 100);
     const auto* center = f.map.GetPlot(f.city.identity.location);
-    const auto* first = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, 1);
-    const auto* second = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, 3);
+    const auto* first = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.city, 1);
+    const auto* second = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.city, 3);
     auto spawn = [&] { return handler.FindSpawnPlot(tribe, unit); };
-    check(!handler.FindSpawnPlot(BarbarianTribe{}, unit) && spawn() == center, "invalid camp and center fallback");
+    check(!handler.FindSpawnPlot(GameCore::Barbarian::Instance{}, unit) && spawn() == center, "invalid camp and center fallback");
     auto& tile = f.yields.plots[first->index];
     tile.owner = 0;
     f.yields.plots[second->index].owner = 0;
-    check(spawn() == first && !initialization::GetUnitCount(f.grants, *first), "first equal distance");
+    check(spawn() == first && !Initialization::GetUnitCount(f.grants, *first), "first equal distance");
     f.grants.layer_zero_counts[first->index] = 1;
-    check(spawn() == second && initialization::GetUnitCount(f.grants, *first) == 1, "occupied");
+    check(spawn() == second && Initialization::GetUnitCount(f.grants, *first) == 1, "occupied");
     f.grants.layer_zero_counts[first->index] = 255;
-    check(spawn() == first && initialization::GetUnitCount(f.grants, *first) == -1, "signed count");
+    check(spawn() == first && Initialization::GetUnitCount(f.grants, *first) == -1, "signed count");
     tile.impassable = true;
     check(spawn() == second, "impassable");
     tile.impassable = false;
@@ -165,7 +165,7 @@ void spawn() {
     check(spawn() == second, "camp improvement");
     tile.improvement = -1;
     f.grants.plot = [&](const auto&, const auto& p) {
-        return initialization::PlacementPlot{.terrain = 0, .impassable = &p == first};
+        return Initialization::PlacementPlot{.terrain = 0, .impassable = &p == first};
     };
     check(spawn() == second && handler.FindSpawnPlot(tribe, nullptr) == first, "optional unit validation");
     f.plot.owner = 0;
@@ -175,9 +175,9 @@ void spawn() {
 
 void hire() {
     Fixture f;
-    ops::HireClan handler{f.actions};
+    GameCore::Player::Operations::HireClan handler{f.actions};
     f.request(handler, hire_clan);
-    check(ops::HireClan::Create(f.actions)->type == hire_clan, "hire factory");
+    check(GameCore::Player::Operations::HireClan::Create(f.actions)->type == hire_clan, "hire factory");
     auto& tribe = f.tribe();
     f.definitions[0].can_ever_train = false;
     check(!handler.CanStart(true, nullptr), "cannot preview absent hire");
@@ -194,7 +194,7 @@ void hire() {
     f.gold.SetGoldBalance(200 * 256);
     auto& state = f.grants.players.at(0);
     f.grants.dispatch = [&](auto step, auto, auto* unit, auto) {
-        if (step == initialization::GrantStep::entry_effects) {
+        if (step == Initialization::GrantStep::entry_effects) {
             state.movement.FinishUnitMoves(unit->id, f.grants.reports);
             f.trace += 'P';
         }
@@ -224,7 +224,7 @@ void hire() {
     check(!handler.CanStart(false, nullptr) && handler.CanStart(true, nullptr), "hire cooldown");
     f.processor.turn = 13;
     check(handler.CanStart(false, nullptr), "hire interval boundary");
-    f.grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{.impassable = true}; };
+    f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{.impassable = true}; };
     f.clans.hired = {};
     handler.Start();
     const auto& stats = tribe.GetStats(0);
@@ -235,9 +235,9 @@ void hire() {
 
 void incite() {
     Fixture f;
-    ops::InciteClan handler{f.actions};
+    GameCore::Player::Operations::InciteClan handler{f.actions};
     f.request(handler, incite_clan);
-    check(ops::InciteClan::Create(f.actions)->type == incite_clan, "incite factory");
+    check(GameCore::Player::Operations::InciteClan::Create(f.actions)->type == incite_clan, "incite factory");
     auto& tribe = f.tribe();
     tribe.turns_in_enemy_territory = 5;
     tribe.SetRampageTarget(1);
@@ -251,14 +251,14 @@ void incite() {
           "human can open choice without affording a specific target");
     handler.Start();
     check(tribe.rampage_target == -1 && !tribe.last_incite && f.trace.empty(), "no choice does nothing");
-    handler.parameters[ops::key::flags] = 3u;
+    handler.parameters[ops::Key::flags] = 3u;
     check(handler.GetAgainstPlayer(tribe) == -1, "auto flag is equality");
     f.processor.players[0].human = false;
     check(handler.GetAgainstPlayer(tribe) == 1, "AI chooses known target");
     f.processor.players[0].human = true;
-    handler.parameters[ops::key::flags] = 1u;
+    handler.parameters[ops::Key::flags] = 1u;
     check(handler.GetAgainstPlayer(tribe) == 1, "human auto selection");
-    handler.parameters[ops::key::other_player] = 2u;
+    handler.parameters[ops::Key::other_player] = 2u;
     check(handler.GetAgainstPlayer(tribe) == 2, "explicit target bypasses contact");
     f.manager.types[0].incite_cost = -12;
     check(!handler.CanStart(true, nullptr), "negative price hidden");
@@ -321,9 +321,9 @@ void prisoners() {
 
 void ransom() {
     Fixture f;
-    ops::RansomClan handler{f.actions};
+    GameCore::Player::Operations::RansomClan handler{f.actions};
     f.request(handler, ransom_clan);
-    check(ops::RansomClan::Create(f.actions)->type == ransom_clan, "ransom factory");
+    check(GameCore::Player::Operations::RansomClan::Create(f.actions)->type == ransom_clan, "ransom factory");
     check(!handler.CanStart(true, nullptr), "no captive");
     handler.Start();
     auto& original = f.capture();
@@ -346,7 +346,7 @@ void ransom() {
         f.trace += 'G';
     };
     f.grants.dispatch = [&](auto step, auto, auto* unit, auto) {
-        if (step == initialization::GrantStep::game_unit) {
+        if (step == Initialization::GrantStep::game_unit) {
             state.movement.units.at(unit->id).original_owner = 2;
             f.trace += 'U';
         }
@@ -369,7 +369,7 @@ void ransom() {
     };
     f.clans.conversion_changed = [&](auto&, int delta) {
         check(npc.units.empty() && npc.movement.units.empty() && delta == 4 &&
-              !initialization::GetUnitCount(f.grants, *f.p), "destroy captive before conversion");
+              !Initialization::GetUnitCount(f.grants, *f.p), "destroy captive before conversion");
         f.trace += 'C';
     };
     f.clans.ransomed = [&](auto& t, auto& unit, int player) {
@@ -388,7 +388,7 @@ void ransom() {
 
 void ransom_failures() {
     Fixture f;
-    ops::RansomClan handler{f.actions};
+    GameCore::Player::Operations::RansomClan handler{f.actions};
     f.request(handler, ransom_clan);
     f.capture();
     f.gold.SetGoldBalance(34 * 256);
@@ -422,19 +422,19 @@ void dispatch() {
     f.actions.ai_unit_captured = [&](int, auto ids) { check(ids.size() == 1, "assigned controller"); f.trace += 'A'; };
     ops::Factories factories;
     f.actions.Bind(factories);
-    ops::Registry registry;
+    GameCore::Player::Operations::Manager registry;
     registry.Initialize(factories);
     Effects effects;
     ops::Manager player{registry, effects, 0, true, true, true, false};
     check(registry.CreateHandler(bribe_clan)->type == bribe_clan, "bind bribe alongside actions");
-    f.params[ops::key::other_player] = 2u;
+    f.params[ops::Key::other_player] = 2u;
     for (auto operation : {hire_clan, incite_clan, ransom_clan}) {
-        ops::Request request;
+        GameCore::Player::Operations::Request request;
         check(player.MakeRequest(operation, f.params, request) && request.parameters == f.params,
               "registered request");
         f.gold.SetGoldBalance(0);
         const auto prior = effects.updates;
-        auto received = test::RoundTripPlayerOrder(player, request);
+        auto received = Test::RoundTripPlayerOrder(player, request);
         request.parameters.clear();
         received->Execute(player);
         check(effects.updates == prior, "no common effects for rejected request");

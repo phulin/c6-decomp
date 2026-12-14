@@ -10,7 +10,7 @@ namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d84150
 HeroBaseHandler::HeroBaseHandler(HeroCommands& state, std::uint32_t type)
-    : BaseHandler(type), state(state), m_bRequiresFullMovement(false), m_bRequiresAnyMovement(true),
+    : GameCore::Unit::Commands::BaseHandler(type), state(state), m_bRequiresFullMovement(false), m_bRequiresAnyMovement(true),
       m_bEndsTurn(true), m_bOneUsePerTurn(false), m_iChargesRequired(1), m_iMovesCost(0),
       m_iGrievances(0), m_eProgressionModel(-1) {}
 
@@ -46,12 +46,12 @@ bool HeroBaseHandler::CanStart(const Actor& actor, const Command&, bool preview,
 void HeroBaseHandler::Start(Actor& actor, const Command& command) {
     auto& unit = actor.unit;
     if (m_iChargesRequired > 0)
-        c6::religious_actions::ChangeActionCharges(unit, -m_iChargesRequired, actor.operations.effects);
+        Simulation::ReligiousActions::ChangeActionCharges(unit, -m_iChargesRequired, actor.operations.effects);
     if (m_bEndsTurn) movement(unit).FinishUnitMoves(unit.id, units().reports);
     else if (m_iMovesCost > 0)
         movement(unit).ChangeUnitMovesRemaining(unit.id, -m_iMovesCost * 256, units().reports);
     if (m_bOneUsePerTurn) unit.EditDynamicProperties()[hash].Set(units().game.GetCurrentGameTurn());
-    BaseHandler::Start(actor, command);
+    GameCore::Unit::Commands::BaseHandler::Start(actor, command);
 }
 
 // Linux XP2 RVA 0x2d844e0
@@ -59,7 +59,7 @@ int HeroBaseHandler::GetCurrentScaledValue(int player, int value, bool speed) co
     if (player == -1 || !value || m_eProgressionModel == -1) return value;
     auto& grants = units();
     if (const auto it = state.properties.find(hash); it != state.properties.end()) {
-        c6::ProductionCosts costs;
+        Simulation::ProductionCosts costs;
         int percent = 0;
         if (m_eProgressionModel == 1) {
             const auto& owner = grants.players.at(player);
@@ -73,18 +73,18 @@ int HeroBaseHandler::GetCurrentScaledValue(int player, int value, bool speed) co
     }
     if (speed) value = grants.AdjustForGameSpeed(value);
     if (value < 6) return value;
-    using Q8 = c6::FixedPointT<8>;
+    using Q8 = FixedPointT<8>;
     return Q8::Round(Q8::FromFloat(static_cast<float>(value) / 5.f)) * 5;
 }
 
 // Linux XP2 RVA 0x2d84630
 HeroBaseHandler::~HeroBaseHandler() = default;
 
-c6::initialization::StartingGrants& HeroBaseHandler::units() const {
+Simulation::Initialization::StartingGrants& HeroBaseHandler::units() const {
     return state.manager.world->cities.grants;
 }
 
-HeroUnit* HeroBaseHandler::find(c6::initialization::Occupant id) const {
+HeroUnit* HeroBaseHandler::find(Simulation::Initialization::Occupant id) const {
     auto& players = units().players;
     const auto player = players.find(id.owner);
     if (player == players.end()) return nullptr;
@@ -93,11 +93,11 @@ HeroUnit* HeroBaseHandler::find(c6::initialization::Occupant id) const {
     return it == roster.end() ? nullptr : &it->second;
 }
 
-c6::movement::Player& HeroBaseHandler::movement(const HeroUnit& unit) const {
+Simulation::Movement::Player& HeroBaseHandler::movement(const HeroUnit& unit) const {
     return units().players.at(unit.owner).movement;
 }
 
-c6::found_city::Record* HeroBaseHandler::city(const HeroPlot& plot) const {
+GameCore::City::Instance* HeroBaseHandler::city(const HeroPlot& plot) const {
     const auto& info = state.manager.world->cities.plots.at(plot.index);
     return info.purchased ? state.manager.world->Find(*info.purchased) : nullptr;
 }
@@ -114,9 +114,9 @@ bool HeroBaseHandler::failure(Values* out, std::string_view reason) {
     return false;
 }
 
-c6::PlotCoord HeroBaseHandler::target(const Command& command) {
-    const auto* location = dynamic_cast<const c6::unit_commands::Upgrade::Location*>(command.parameters.get());
-    return location ? location->target : c6::PlotCoord{-9999, -9999};
+Simulation::PlotCoord HeroBaseHandler::target(const Command& command) {
+    const auto* location = dynamic_cast<const GameCore::Unit::Commands::Upgrade::Location*>(command.parameters.get());
+    return location ? location->target : Simulation::PlotCoord{-9999, -9999};
 }
 
 void HeroBaseHandler::restore(HeroUnit& unit) const {
@@ -126,9 +126,9 @@ void HeroBaseHandler::restore(HeroUnit& unit) const {
         player.RestoreFormationMovement(*group, units().reports);
 }
 
-void HeroBaseHandler::report(const Actor& actor, std::uint32_t hash, const HeroUnit& unit, c6::PlotCoord at) {
+void HeroBaseHandler::report(const Actor& actor, std::uint32_t hash, const HeroUnit& unit, Simulation::PlotCoord at) {
     actor.operations.effects.Send(unit.owner, unit.id,
-        {c6::skip_turn::EventType(hash), 0, at.x, at.y, unit.GetLocation()});
+        {Simulation::SkipTurn::EventType(hash), 0, at.x, at.y, unit.GetLocation()});
 }
 
 void HeroBaseHandler::finish(Actor& actor, const Command& command, std::uint32_t event) {
@@ -139,7 +139,7 @@ void HeroBaseHandler::finish(Actor& actor, const Command& command, std::uint32_t
 void HeroBaseHandler::grant(const Actor& actor, int yield, int amount) const {
     const auto& types = state.manager.world->cities.yield_rules->defs.types;
     units().GrantYield(actor.unit.owner, yield, static_cast<int>(std::uint32_t(amount) << 8), types);
-    actor.operations.Send({c6::skip_turn::EventType(0x45b517d6), 0, amount, yield, actor.unit.GetLocation()});
+    actor.operations.Send({Simulation::SkipTurn::EventType(0x45b517d6), 0, amount, yield, actor.unit.GetLocation()});
 }
 
 const HeroPlot* HeroBaseHandler::current(const Actor& actor) const {
@@ -162,8 +162,8 @@ const HeroPlot* HeroBaseHandler::current(const Actor& actor) const {
 #include "GameCore/Unit/Commands/HeroAreaDamageHeal.hpp"
 #include "GameCore/Unit/Commands/HeroCreateRandomResource.hpp"
 
-namespace c6::unit_commands {
-bool RegisterHeroCommand(Manager& registry, HeroCommands& state, Hash hash) {
+namespace Simulation::UnitCommands {
+bool RegisterHeroCommand(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state, Hash hash) {
     switch (hash) {
     case 0x19d6e65c: GameCore::Unit::Commands::HeroKillWeakerUnit::Register(registry, state); return true;
     case 0xa46efbb1: GameCore::Unit::Commands::HeroTransformUnit::Register(registry, state); return true;
@@ -180,4 +180,4 @@ bool RegisterHeroCommand(Manager& registry, HeroCommands& state, Hash hash) {
     default: return false;
     }
 }
-} // namespace c6::unit_commands
+} // namespace Simulation::UnitCommands

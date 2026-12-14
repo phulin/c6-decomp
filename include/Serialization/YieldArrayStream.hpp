@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <span>
 
-namespace c6::message_stream {
+namespace Simulation::MessageStream {
 
 // Definitions in collection index order. The values are signed raw Q8.
 struct YieldArrayStream {
@@ -47,4 +47,4 @@ struct YieldArrayStream {
     }
 };
 
-} // namespace c6::message_stream
+} // namespace Simulation::MessageStream

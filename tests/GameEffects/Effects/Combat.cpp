@@ -11,19 +11,19 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::combat;
-using namespace c6::modifiers;
-namespace init = c6::initialization;
-namespace col = c6::modifiers::collections;
+using namespace Simulation::Combat;
+using namespace Simulation::Modifiers;
+namespace init = Simulation::Initialization;
+namespace col = Simulation::Modifiers::Collections;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 void support() {
-    c6::test::ConstructionFixture f;
-    c6::city_transfer::World world{f.cities};
-    c6::PlayerBuildingProduction a, b;
+    Simulation::Test::ConstructionFixture f;
+    Simulation::CityTransfer::World world{f.cities};
+    Simulation::PlayerBuildingProduction a, b;
     world.city_rules[0].buildings = &a;
     world.city_rules[1].buildings = &b;
     a.build_buildings = {1, 1, -1};
@@ -31,7 +31,7 @@ void support() {
     auto& buildings = f.city.buildings;
     buildings.entries.resize(3);
     buildings.entries[1].units_supported = INT16_MAX;
-    AdjustNumUnitsSupported effect;
+    GameEffects::Effects::AdjustNumUnitsSupported effect;
     check(effect.Initialize() && effect.Apply(f.city, world) && effect.Remove(f.city, world) &&
           effect.building == -1 && effect.amount == 0, "unresolved building");
     check(effect.Initialize(0, 511) && effect.Apply(f.city, world) && effect.building == 1 &&
@@ -45,10 +45,10 @@ void support() {
           buildings.GetNumUnitsSupported(2) == -2, "replacement sentinel skips writes");
 
     const Id prerequisites[]{1};
-    c6::TrainingDefinition units[1]{};
+    Simulation::TrainingDefinition units[1]{};
     units[0].prerequisite_buildings = prerequisites;
-    c6::PlayerUnitProduction costs;
-    c6::UnitTraining training{units, costs, nullptr};
+    Simulation::PlayerUnitProduction costs;
+    Simulation::UnitTraining training{units, costs, nullptr};
     training.buildings = &buildings;
     f.queue.effects.units = &training;
     buildings.entries[1].location = 5;
@@ -58,19 +58,19 @@ void support() {
           "training checks the live support limit on the replacement building");
 }
 
-std::shared_ptr<SimpleModifierDefinition> definition(ModifierArguments arguments = {}) {
-    auto def = std::make_shared<SimpleModifierDefinition>();
+std::shared_ptr<GameEffects::SimpleModifierDefinition> definition(ModifierArguments arguments = {}) {
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->id = "stack";
     def->arguments = std::move(arguments);
     return def;
 }
 
-struct Fixture : c6::test::ConstructionFixture {
-    init::StartingUnit a{0, 1, 7}, d{1, 2, 8};
-    Object owner = std::make_shared<ModifierObject>(40);
-    Object subject = std::make_shared<ProposalObject>(StrengthProposal{a.health, d.health, nullptr, CombatType::melee});
-    StrengthProposal& info = static_cast<ProposalObject&>(*subject).EditCombat();
-    init::Player& player = game.players[0];
+struct Fixture : Simulation::Test::ConstructionFixture {
+    GameCore::Unit::Instance a{0, 1, 7}, d{1, 2, 8};
+    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(40);
+    Object subject = std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{a.health, d.health, nullptr, CombatType::melee});
+    GameEffects::ProposedCombat& info = static_cast<GameEffects::Objects::ProposedCombat&>(*subject).EditCombat();
+    GameCore::Player::Instance& player = game.players[0];
     ProposalBindings data{game};
 
     void unchanged_rng() const {
@@ -92,30 +92,30 @@ struct Fixture : c6::test::ConstructionFixture {
 
 void proposal_interfaces() {
     Fixture f;
-    events::Objects owners{f.cities, f.yields, {}};
-    CombatProposals proposals;
+    Events::Objects owners{f.cities, f.yields, {}};
+    GameEffects::CombatProposals proposals;
     proposals.objects = &owners;
     f.info.attack = -7;
     f.info.attack_yields.emplace_back(2, 33, 1, 0);
     f.info.defense_yields.emplace_back(3, -5, 0, 1);
-    StrengthProposal copy(f.info);
+    GameEffects::ProposedCombat copy(f.info);
     copy.attack_yields.clear();
     copy.defense_yields.front().yield = 5;
     check(copy.attack == -7 && copy.attacker == f.info.attacker && f.info.attack_yields.size() == 1 &&
           f.info.defense_yields.front().yield == 3, "proposal copies both independent yield lists");
     proposals.ProposeCombat(copy);
-    auto& proposal = dynamic_cast<ProposalObject&>(*proposals.GetCollection().front());
+    auto& proposal = dynamic_cast<GameEffects::Objects::ProposedCombat&>(*proposals.GetCollection().front());
     int reports = 0;
-    owners.unsupported_interface = [&](const ModifierObject& source, ObjectTypeId type) {
+    owners.unsupported_interface = [&](const GameEffects::Objects::ModifierObject& source, ObjectTypeId type) {
         check(&source == &proposal && type == ObjectTypeId{}, "unsupported interface report");
         ++reports;
     };
-    check(proposal.QueryInterface(events::IProposedCombatInterface::GetInterfaceTypeId(), true) ==
+    check(proposal.QueryInterface(GameEffects::IProposedCombatInterface::GetInterfaceTypeId(), true) ==
               static_cast<ProposedCombatInterface*>(&proposal) &&
-          proposal.QueryInterface(events::IPlotInterface::GetInterfaceTypeId(), true) ==
-              static_cast<events::PlotInterface*>(&proposal) &&
-          proposal.QueryInterface(events::IGameInterface::GetInterfaceTypeId(), true) ==
-              static_cast<events::GameInterface*>(&proposal) && proposal.IsFixedLocation() &&
+          proposal.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) ==
+              static_cast<Events::PlotInterface*>(&proposal) &&
+          proposal.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
+              static_cast<Events::GameInterface*>(&proposal) && proposal.IsFixedLocation() &&
           proposal.GetGame() == &f.game && proposal.EditGame() == &f.game, "live proposal interfaces");
     check(!proposal.QueryInterface({}, false) && !reports && !proposal.QueryInterface({}, true) &&
           reports == 1, "only requested misses report");
@@ -126,10 +126,10 @@ void identity_strength() {
     using GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity;
     Fixture f;
     f.processor.players[0].valid = true;
-    events::Objects objects{f.cities, f.yields, {}};
+    Events::Objects objects{f.cities, f.yields, {}};
     auto owner = objects.MakeObject(&f.player);
     f.info.plot = f.p;
-    auto subject = std::make_shared<ProposalObject>(f.info, &objects);
+    auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(f.info, &objects);
     auto& combat = subject->EditCombat();
     auto& rows = f.city.identity.accumulated;
     rows = {{0, 1, false}, {1, 2, false}};
@@ -159,13 +159,13 @@ void identity_strength() {
 
 void proposal_owners() {
     Fixture f;
-    for (auto name : {AdjustPlayerStrengthModifier::GetTypeName(), AdjustUnitCombatUnitCapture::GetTypeName(),
+    for (auto name : {GameEffects::Effects::AdjustPlayerStrengthModifier::GetTypeName(), GameEffects::Effects::AdjustUnitCombatUnitCapture::GetTypeName(),
                       std::string_view(GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::GetTypeName())}) {
         auto factory = f.data.Factory(8, name);
         auto def = definition();
         def->id = "long proposal modifier identifier";
-        auto owner = std::make_shared<ModifierObject>(5);
-        std::weak_ptr<ModifierObject> weak = owner;
+        auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(5);
+        std::weak_ptr<GameEffects::Objects::ModifierObject> weak = owner;
         auto bound = factory->create(def, owner);
         owner.reset();
         check(bound && weak.use_count() == 1, "effect retains one owner");
@@ -176,8 +176,8 @@ void proposal_owners() {
 
 void player_strength() {
     Fixture f;
-    AdjustPlayerStrengthModifier effect{f.data, f.owner};
-    const auto key = init::MakeHash("battles");
+    GameEffects::Effects::AdjustPlayerStrengthModifier effect{f.data, f.owner};
+    const auto key = GameCore::Utilities::MakeHash("battles");
     f.game.lists.ever_majors = {0, 1, 2};
     f.config.turn_limit = 0x026a0850;
     f.game.max_turns = 75;
@@ -209,7 +209,7 @@ void player_strength() {
           f.info.attack == 1 && dates == 9, "removal retains the latest total without re-evaluation");
     check(effect.Apply(f.owner) && effect.Remove(f.subject) && f.info.attack == 1,
           "non-proposal clears saved total");
-    AdjustPlayerStrengthModifier unowned{f.data};
+    GameEffects::Effects::AdjustPlayerStrengthModifier unowned{f.data};
     check(unowned.Initialize(def) && unowned.Apply(f.subject) && unowned.Remove(f.subject) &&
           f.info.attack == 1, "no owner player");
     f.config.turn_limit = init::none;
@@ -228,8 +228,8 @@ void player_strength() {
 
 void player_limits() {
     Fixture f;
-    AdjustPlayerStrengthModifier effect{f.data, f.owner};
-    const auto key = init::MakeHash("score");
+    GameEffects::Effects::AdjustPlayerStrengthModifier effect{f.data, f.owner};
+    const auto key = GameCore::Utilities::MakeHash("score");
     f.config.turn_limit = 0x026a0850;
     f.config.turn_from_date = [](auto...) { return 1024; };
     f.game.max_turns = 1024;
@@ -249,7 +249,7 @@ void player_limits() {
     // Captured initialization parameters in player-strength-modifier-source.json.
     // Each receives an independent synthetic proposal without eligibility filtering.
     for (Id amount : {0, 0, 10, 5, 5, 10, 5, 100}) {
-        auto subject = std::make_shared<ProposalObject>(StrengthProposal{f.a.health, f.d.health, nullptr,
+        auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{f.a.health, f.d.health, nullptr,
             CombatType::melee});
         check(effect.Initialize(definition({{"Amount", std::to_string(amount)}})) &&
               effect.Apply(subject) && subject->GetCombat().attack == amount &&
@@ -260,8 +260,8 @@ void player_limits() {
 
 void sides() {
     Fixture f;
-    AdjustAttackerStrengthModifier attack{f.data};
-    AdjustDefenderStrengthModifier defense{f.data};
+    GameEffects::Effects::AdjustAttackerStrengthModifier attack{f.data};
+    GameEffects::Effects::AdjustDefenderStrengthModifier defense{f.data};
     auto def = definition({{"Amount", "5.5"}, {"StackPercent", "50"}});
     check(attack.GetTypeName() == "EFFECT_ADJUST_ATTACKER_STRENGTH_MODIFIER" &&
           defense.GetTypeName() == "EFFECT_ADJUST_DEFENDER_STRENGTH_MODIFIER" &&
@@ -300,7 +300,7 @@ void alliances() {
         if (o == f.owner) return pair;
         return {};
     };
-    AdjustAlliancePlayerStrengthModifier effect{f.data};
+    GameEffects::Effects::AdjustAlliancePlayerStrengthModifier effect{f.data};
     check(effect.GetTypeName() == "EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER" &&
           effect.Initialize(definition({{"Amount", "-0.5"}})) && effect.Apply(f.subject) &&
           !f.info.defense, "missing alliance");
@@ -315,7 +315,7 @@ void alliances() {
 
 void capture() {
     Fixture f;
-    AdjustUnitCombatUnitCapture effect{f.data, f.owner};
+    GameEffects::Effects::AdjustUnitCombatUnitCapture effect{f.data, f.owner};
     check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_COMBAT_UNIT_CAPTURE" &&
           effect.Initialize(definition({{"CanCapture", "true"}, {"UnitType", "recruit"}})) &&
           effect.Apply(f.subject) && f.info.CanCaptureCombatUnits() && f.info.GetCaptureUnitType() == 23,
@@ -330,7 +330,7 @@ void capture() {
 
 void rewards() {
     Fixture f;
-    AdjustUnitPostCombatYield effect{f.data};
+    GameEffects::Effects::AdjustUnitPostCombatYield effect{f.data};
     auto def = definition({{"YieldType", "gold"}, {"PercentDefeatedStrength", "-2.25"},
         {"OnlyWhenDefeatedEarlierEraUnit", "true"}, {"ReligiousCombat", "1"}});
     check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_POST_COMBAT_YIELD" && effect.SupportsRemove() &&
@@ -356,15 +356,15 @@ void rewards() {
 void dispatch() {
     Fixture f;
     col::Roster players;
-    events::Objects owners{f.cities, f.yields, {}};
+    Events::Objects owners{f.cities, f.yields, {}};
     f.processor.players[0].valid = true;
     f.owner = owners.MakeObject(&f.player);
     check(f.owner->GetPrimaryObject() == f.owner, "live combat player owner");
-    c6::congress::EmergencyStore store;
-    c6::diplomacy::DiplomaticRelations diplomacy{2};
+    Simulation::Congress::EmergencyStore store;
+    GameCore::Game::DiplomaticRelations diplomacy{2};
     col::DiplomaticRoster groups{players, store, diplomacy};
-    ModifierSystem system;
-    CombatProposals proposals{&system};
+    GameEffects::ModifierSystem system;
+    GameEffects::CombatProposals proposals{&system};
     col::CombatRoster roster{groups, proposals};
     auto collection = roster.Factory(1, "COLLECTION_PLAYER_COMBAT");
     auto attach = [&](std::uint32_t type, std::string_view name, ModifierArguments args) {
@@ -373,7 +373,7 @@ void dispatch() {
         def->type = type;
         def->id = std::to_string(type);
         check(factory && factory->type == type && !factory->validate(def), "factory registration");
-        system.GetLibrary().factories[type] = std::make_shared<DynamicModifierFactory>(
+        system.GetLibrary().factories[type] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
             Resolve{}, std::make_shared<CollectionFactory>(*collection), std::make_shared<EffectFactory>(*factory));
         auto result = system.AttachModifier(f.owner, def, true);
         check(result.modifier && !result.code, "attached to combat collection");
@@ -383,12 +383,12 @@ void dispatch() {
         if (owner == f.owner) return col::AllianceReference{0, 2, 4};
         return {};
     };
-    attach(2, AdjustPlayerStrengthModifier::GetTypeName(), {{"Amount", "4"}, {"StackPercent", "50"}});
-    attach(3, AdjustDefenderStrengthModifier::GetTypeName(), {{"Amount", "-2"}});
-    attach(4, AdjustUnitCombatUnitCapture::GetTypeName(), {{"CanCapture", "1"}, {"UnitType", "recruit"}});
-    attach(5, AdjustUnitPostCombatYield::GetTypeName(), {{"YieldType", "gold"}});
-    attach(6, AdjustAttackerStrengthModifier::GetTypeName(), {{"Amount", "5"}});
-    attach(7, AdjustAlliancePlayerStrengthModifier::GetTypeName(), {{"Amount", "3"}});
+    attach(2, GameEffects::Effects::AdjustPlayerStrengthModifier::GetTypeName(), {{"Amount", "4"}, {"StackPercent", "50"}});
+    attach(3, GameEffects::Effects::AdjustDefenderStrengthModifier::GetTypeName(), {{"Amount", "-2"}});
+    attach(4, GameEffects::Effects::AdjustUnitCombatUnitCapture::GetTypeName(), {{"CanCapture", "1"}, {"UnitType", "recruit"}});
+    attach(5, GameEffects::Effects::AdjustUnitPostCombatYield::GetTypeName(), {{"YieldType", "gold"}});
+    attach(6, GameEffects::Effects::AdjustAttackerStrengthModifier::GetTypeName(), {{"Amount", "5"}});
+    attach(7, GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::GetTypeName(), {{"Amount", "3"}});
     MeleeContext ctx{};
     ctx.proposals = &proposals;
     ctx.proposal_id = proposals.ProposeCombat(f.info);

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/HeroClass.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,13 +12,13 @@ const char* HeroClass::GetTypeName() const {
 void HeroClass::SetArtifactGreatWorkType(const char* artifactGreatWorkType) {
     if (artifactGreatWorkType) m_ArtifactGreatWorkType = artifactGreatWorkType;
     else m_ArtifactGreatWorkType.reset();
-    m_ArtifactGreatWorkTypeHash = artifactGreatWorkType ? c6::initialization::MakeHash(artifactGreatWorkType) : 0;
+    m_ArtifactGreatWorkTypeHash = artifactGreatWorkType ? GameCore::Utilities::MakeHash(artifactGreatWorkType) : 0;
 }
 
 // Linux XP2 RVA 0x21fe800
 void HeroClass::SetCreationProjectType(const char* creationProjectType) {
     m_CreationProjectType = creationProjectType ? creationProjectType : "";
-    m_CreationProjectTypeHash = creationProjectType ? c6::initialization::MakeHash(creationProjectType) : 0;
+    m_CreationProjectTypeHash = creationProjectType ? GameCore::Utilities::MakeHash(creationProjectType) : 0;
 }
 
 // Linux XP2 RVA 0x21fe840
@@ -30,20 +30,20 @@ void HeroClass::SetDescription(const char* description) {
 void HeroClass::SetDiscoveryMinEraType(const char* discoveryMinEraType) {
     if (discoveryMinEraType) m_DiscoveryMinEraType = discoveryMinEraType;
     else m_DiscoveryMinEraType.reset();
-    m_DiscoveryMinEraTypeHash = discoveryMinEraType ? c6::initialization::MakeHash(discoveryMinEraType) : 0;
+    m_DiscoveryMinEraTypeHash = discoveryMinEraType ? GameCore::Utilities::MakeHash(discoveryMinEraType) : 0;
 }
 
 // Linux XP2 RVA 0x21fe8e0
 void HeroClass::SetEpicGreatWorkType(const char* epicGreatWorkType) {
     if (epicGreatWorkType) m_EpicGreatWorkType = epicGreatWorkType;
     else m_EpicGreatWorkType.reset();
-    m_EpicGreatWorkTypeHash = epicGreatWorkType ? c6::initialization::MakeHash(epicGreatWorkType) : 0;
+    m_EpicGreatWorkTypeHash = epicGreatWorkType ? GameCore::Utilities::MakeHash(epicGreatWorkType) : 0;
 }
 
 // Linux XP2 RVA 0x21fe960
 void HeroClass::SetHeroClassType(const char* heroClassType) {
     m_HeroClassType = heroClassType ? heroClassType : "";
-    m_HeroClassTypeHash = heroClassType ? c6::initialization::MakeHash(heroClassType) : 0;
+    m_HeroClassTypeHash = heroClassType ? GameCore::Utilities::MakeHash(heroClassType) : 0;
 }
 
 // Linux XP2 RVA 0x21fe9a0
@@ -54,7 +54,7 @@ void HeroClass::SetName(const char* name) {
 // Linux XP2 RVA 0x21fe9c0
 void HeroClass::SetUnitType(const char* unitType) {
     m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
+    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
 }
 
 // Linux XP2 RVA 0x2239920

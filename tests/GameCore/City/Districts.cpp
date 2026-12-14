@@ -10,18 +10,18 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
-namespace dp = district_placement;
-namespace py = plot_yield;
+using namespace Simulation;
+namespace dp = DistrictConstruction;
+namespace py = PlotYield;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     std::array<ZoningDefinition, 4> types{};
-    PlayerDistrictProduction player{types, {1, 63, 25, 1}};
-    DistrictProduction districts{player, yields, {}, yields.cities.front().center};
+    GameCore::Player::Districts player{types, {1, 63, 25, 1}};
+    GameCore::City::Districts districts{player, yields, {}, yields.cities.front().center};
     dp::World sites{world, types};
     dp::Construction build{sites, city};
     py::DistrictState center{0, true};
@@ -58,7 +58,7 @@ void modifiers() {
     check(q.GetValidFeatureForDistrict(1, 0) && !q.GetValidFeatureForDistrict(2, 1), "exact override");
     q.RemoveModifierValidFeatureDistricts(1, 0);
     check(copy.size() == 4 && q.GetModifierValidFeatureDistricts() ==
-        std::vector<CityBuildQueue::FeatureOverride>{{2,0},{1,1}}, "remove all matching pairs");
+        std::vector<GameCore::City::BuildQueue::FeatureOverride>{{2,0},{1,1}}, "remove all matching pairs");
 
     auto& player = f.player;
     player.RemoveFeatureRequiredForSpecialtyDistricts(1);
@@ -148,7 +148,7 @@ void counts() {
     work.districts.clear();
     auto& second = f.cities.players[0].cities.try_emplace(43, WorkerCityID{0,43},
         f.grants.State(0).religion).first->second;
-    DistrictProduction another{f.player, f.yields, {&a}};
+    GameCore::City::Districts another{f.player, f.yields, {&a}};
     dp::Construction site{f.sites, second};
     site.Bind(another);
     check(!f.allowed() && f.queue.CanZone(1, f.p->index, true), "map rejects prior instance in another city");
@@ -355,7 +355,7 @@ void site_diagnostics() {
     using D = ProductionDiagnostics;
     D out;
     auto prepare = [&](int n) {
-        const auto id = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, n)->index;
+        const auto id = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.city, n)->index;
         auto& tile = f.yields.plots.at(id);
         tile.terrain = 0;
         tile.owner = 0;
@@ -431,12 +431,12 @@ void repair() {
     check(!f.allowed({.potential = true}), "repair checks full city identity");
     f.plot.owner = 0;
     ResourceClimate resources{};
-    climate::Manager climate{resources};
+    GameCore::Game::Climate::Manager climate{resources};
     f.world.climate = &climate;
     climate.lowlands.push_back({0, f.p->index, true});
     check(!f.allowed() && !f.queue.CanZoneFront(1, f.p->index), "live flood blocks repair");
     climate.lowlands.clear();
-    world::Fallout fallout{f.map};
+    GameCore::Game::Fallout::Manager fallout{f.map};
     fallout.OnMapInitialized();
     f.world.fallout = &fallout;
     fallout.SetFalloutTurnsRemaining(f.p->index, 1);
@@ -518,9 +518,9 @@ void rivers() {
     const int plot = f.p->index;
     const int other = f.neighbor(0)->index;
     f.types[1].one_per_river = true;
-    py::River river{4, {plot, other}}, empty{7};
-    map_turn::RiverManager manager{f.yields, {&river, &empty}};
-    map_turn::RiverDataModel model{manager.rivers};
+    GameCore::Map::River::Instance river{4, {plot, other}}, empty{7};
+    GameCore::Map::River::Manager manager{f.yields, {&river, &empty}};
+    GameCore::Map::River::RiverDataModel model{manager.rivers};
     f.sites.rivers = &manager;
     check(model.GetRiverForFloodplain(plot) == 4 && model.CanBeFlooded(plot) &&
           !model.CanBeFlooded(-1) && manager.GetRiverForFloodplain(-1) == -1, "floodplain lookup");
@@ -662,7 +662,7 @@ void district_removal() {
     q.RemoveDistrictDependentBuildings(1);
     check(q.GetSize() == 1 && q.GetConstructionPlot(1) == -1 && q.buildings_q8[1] == 0 &&
           q.buildings_q8[2] == 37 && q.buildings_q8[3] == 37, "cancel dependent building on other plot");
-    city_transfer::CityRules rules;
+    CityTransfer::CityRules rules;
     reset();
     q.SetZoningPlot(1, index);
     q.districts_q8[1] = 18;
@@ -708,13 +708,13 @@ void river_conflict() {
     const auto* other = f.neighbor(0);
     const auto index = f.p->index;
     f.types[1].one_per_river = true;
-    py::River river{4, {index,other->index}};
-    map_turn::RiverManager manager{f.yields, {&river}};
+    GameCore::Map::River::Instance river{4, {index,other->index}};
+    GameCore::Map::River::Manager manager{f.yields, {&river}};
     f.sites.rivers = &manager;
     auto& rival = f.cities.players[1].cities.try_emplace(42, WorkerCityID{1,42},
         f.grants.State(1).religion).first->second;
-    PlayerDistrictProduction player{f.types, {1,63,25,1}};
-    DistrictProduction work{player, f.yields, {}};
+    GameCore::Player::Districts player{f.types, {1,63,25,1}};
+    GameCore::City::Districts work{player, f.yields, {}};
     dp::Construction rival_build{f.sites, rival};
     rival_build.Bind(work);
     f.other(0).owner = 1;
@@ -750,8 +750,8 @@ void river_conflict() {
 }
 
 void setter() {
-    struct Health : combat::HealthEffects {
-        using Unit = combat::MeleeUnit;
+    struct Health : Combat::HealthEffects {
+        using Unit = Combat::MeleeUnit;
         void Kill(Unit&, bool, int) override {}
         void DamageChanged(const Unit&, int, int, int) override {}
         bool HealOperationAtFront(const Unit&) override { return false; }
@@ -761,7 +761,7 @@ void setter() {
     Fixture f;
     auto& w = f.sites;
     std::vector<int> calls;
-    unit_pillage::World pillage{f.builder,health};
+    UnitPillage::World pillage{f.builder,health};
     w.pillage = &pillage;
     pillage.improvement_changed = [&](const auto&, int type, bool pillaged) {
         check(type == 2 && !pillaged && f.plot.district && f.plot.improvement == 2,
@@ -917,16 +917,16 @@ void creation() {
 void clearing() {
     Fixture f;
     const auto id = f.p->index;
-    f.config.slots[0] = test::init::Slot{3, 1, 2, test::init::major};
+    f.config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, Test::init::major};
     f.game.grants = &f.grants;
     f.game.allocation = {0};
     f.processor.players[0].valid = f.processor.players[0].alive = true;
     f.game.lists.alive = f.game.lists.ever_alive = {0};
     f.game.local_observer = 0;
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     sight.Initialize(16, 12, true, false);
-    sight.SetGroupRevealed(visibility::own, 0, id, true);
-    harvest::World harvest{f.builder,sight};
+    sight.SetGroupRevealed(Visibility::own, 0, id, true);
+    Harvest::World harvest{f.builder,sight};
     f.sites.harvest = &harvest;
     harvest.resource_count = harvest.land_resource_count = {0};
     f.tile.area = 3;

@@ -15,7 +15,7 @@ int IPlayerConfiguration::pRegister(lua_State* L) {
     auto& config = ScriptMapBindings::Get(L).map.world.game.config;
     detail::pushGlobalTable(L, "PlayerConfigurations");
     for (int id = 0; id < 64; ++id) {
-        Push(L, const_cast<c6::initialization::Slot*>(&config.GetPlayerConfiguration(id)));
+        Push(L, const_cast<GameCore::Configuration::Player::Instance*>(&config.GetPlayerConfiguration(id)));
         lua_rawseti(L, -2, id);
     }
     return 0;

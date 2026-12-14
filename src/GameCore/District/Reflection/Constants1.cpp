@@ -4,7 +4,7 @@ namespace GameCore::District::Reflection {
 
 // Linux XP2 RVA 0x2726770
 Constants1::Constants1()
-    : m_kLocation(c6::PlotCoord::Default()) {}
+    : m_kLocation(Simulation::PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x2726b60
 Constants1::Constants1(Constants1&&) = default;

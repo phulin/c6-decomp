@@ -1,18 +1,18 @@
 #include "GameCore/Definition/HeroClassProgression.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fec10
 void HeroClassProgression::SetEraType(const char* eraType) {
     m_EraType = eraType ? eraType : "";
-    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
+    m_EraTypeHash = eraType ? GameCore::Utilities::MakeHash(eraType) : 0;
 }
 
 // Linux XP2 RVA 0x21fec50
 void HeroClassProgression::SetHeroClassType(const char* heroClassType) {
     m_HeroClassType = heroClassType ? heroClassType : "";
-    m_HeroClassTypeHash = heroClassType ? c6::initialization::MakeHash(heroClassType) : 0;
+    m_HeroClassTypeHash = heroClassType ? GameCore::Utilities::MakeHash(heroClassType) : 0;
 }
 
 // Linux XP2 RVA 0x2239c50

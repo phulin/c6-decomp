@@ -4,10 +4,14 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 
-namespace c6::tourism {
+namespace Simulation::Tourism {
 namespace {
 Int negate(Int amount) { return Int(0u - Hash(amount)); }
 } // namespace
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23cee40
 std::string_view AdjustCityGreenEnergyTourism::GetTypeName() {
@@ -15,57 +19,65 @@ std::string_view AdjustCityGreenEnergyTourism::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x23cee60
-bool AdjustCityGreenEnergyTourism::Initialize(const modifiers::Definition& definition) {
-    modifiers::ArgumentProcessor args(definition, context);
+bool AdjustCityGreenEnergyTourism::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = functions;
     amount_ = args.GetNumericValue("Amount", 0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23ceee0
-bool AdjustCityGreenEnergyTourism::Apply(found_city::Record& city) {
+bool AdjustCityGreenEnergyTourism::Apply(GameCore::City::Instance& city) {
     city.EditCulture().ChangeTourismFromGreenEnergyModifier(amount_);
     return true;
 }
 
 // Linux XP2 RVA 0x23cef00
-bool AdjustCityGreenEnergyTourism::Remove(found_city::Record& city) {
-    city.EditCulture().ChangeTourismFromGreenEnergyModifier(negate(amount_));
+bool AdjustCityGreenEnergyTourism::Remove(GameCore::City::Instance& city) {
+    city.EditCulture().ChangeTourismFromGreenEnergyModifier(Simulation::Tourism::negate(amount_));
     return true;
 }
 
-std::optional<modifiers::EffectFactory> TourismEffectFactory(
-        Hash type, std::string_view name, std::span<const modifiers::ArgumentFunction> functions) {
-    if (name != AdjustCityGreenEnergyTourism::GetTypeName()) return {};
-    return modifiers::MakeEffectFactory(type, [functions] {
-        auto effect = std::make_shared<AdjustCityGreenEnergyTourism>();
+} // namespace GameEffects::Effects
+
+namespace Simulation::Tourism {
+
+std::optional<Modifiers::EffectFactory> TourismEffectFactory(
+        Hash type, std::string_view name, std::span<const GameEffects::ArgumentFunction> functions) {
+    if (name != GameEffects::Effects::AdjustCityGreenEnergyTourism::GetTypeName()) return {};
+    return Modifiers::MakeEffectFactory(type, [functions] {
+        auto effect = std::make_shared<GameEffects::Effects::AdjustCityGreenEnergyTourism>();
         effect->functions = functions;
         return effect;
     });
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x234abf0
 bool AdjustDistrictTourismAdjacencyYieldModifier::Initialize(
-        const modifiers::ArgumentProcessor& args, std::span<const std::string> yields) {
+        const GameEffects::ArgumentProcessor& args, std::span<const std::string> yields) {
     amount = args.GetNumericValue("Amount", 0) >> 8;
     yield = args.GetYieldIndex("YieldType", yields, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x234acb0
-bool AdjustDistrictTourismAdjacencyYieldModifier::Apply(District& district) const {
+bool AdjustDistrictTourismAdjacencyYieldModifier::Apply(Simulation::Tourism::District& district) const {
     district.ChangeTourismAdjacencyYieldModifier(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234acd0
-bool AdjustDistrictTourismAdjacencyYieldModifier::Remove(District& district) const {
-    district.ChangeTourismAdjacencyYieldModifier(yield, negate(amount));
+bool AdjustDistrictTourismAdjacencyYieldModifier::Remove(Simulation::Tourism::District& district) const {
+    district.ChangeTourismAdjacencyYieldModifier(yield, Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23469a0
-bool AdjustCityGreatWorkYield::Initialize(const Arguments& args) {
+bool AdjustCityGreatWorkYield::Initialize(const Simulation::Tourism::Arguments& args) {
     change = args.change_q8 >> 8;
     scaling = args.scaling_q8 >> 8;
     object = args.object;
@@ -75,38 +87,38 @@ bool AdjustCityGreatWorkYield::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x2346b50
-bool AdjustCityGreatWorkYield::Apply(CityCulture& city) const {
+bool AdjustCityGreatWorkYield::Apply(GameCore::City::Culture& city) const {
     city.ChangeGreatWorkYieldModifier(object, yield, change, scaling);
     return true;
 }
 
 // Linux XP2 RVA 0x2346b80
-bool AdjustCityGreatWorkYield::Remove(CityCulture& city) const {
-    city.ChangeGreatWorkYieldModifier(object, yield, negate(change), negate(scaling));
+bool AdjustCityGreatWorkYield::Remove(GameCore::City::Culture& city) const {
+    city.ChangeGreatWorkYieldModifier(object, yield, Simulation::Tourism::negate(change), Simulation::Tourism::negate(scaling));
     return true;
 }
 
 // Linux XP2 RVA 0x2347f30
-bool AdjustCityTourismLateEras::Initialize(const Arguments& args) {
+bool AdjustCityTourismLateEras::Initialize(const Simulation::Tourism::Arguments& args) {
     modifier = args.modifier_q8 >> 8;
     era = args.era;
     return true;
 }
 
 // Linux XP2 RVA 0x2347ff0
-bool AdjustCityTourismLateEras::Apply(CityCulture& city) const {
+bool AdjustCityTourismLateEras::Apply(GameCore::City::Culture& city) const {
     city.SetMinEraEnhancedTourismModifier(era, modifier);
     return true;
 }
 
 // Linux XP2 RVA 0x2348010
-bool AdjustCityTourismLateEras::Remove(CityCulture& city) const {
+bool AdjustCityTourismLateEras::Remove(GameCore::City::Culture& city) const {
     city.SetMinEraEnhancedTourismModifier(-1, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3c30
-bool AdjustCityTourism::Initialize(const Arguments& args) {
+bool AdjustCityTourism::Initialize(const Simulation::Tourism::Arguments& args) {
     scaling = args.scaling_q8 >> 8;
     wonders = args.boosts_wonders;
     religious = args.religious;
@@ -116,42 +128,42 @@ bool AdjustCityTourism::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x23a3dc0
-bool AdjustCityTourism::Apply(City& city, Int source) const {
+bool AdjustCityTourism::Apply(Simulation::Tourism::City& city, Simulation::Tourism::Int source) const {
     city.ChangeTourism(improvement, object, wonders, religious, scaling, source);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3e00
-bool AdjustCityTourism::Remove(City& city, Int source) const {
-    city.ChangeTourism(improvement, object, wonders, religious, negate(scaling), source);
+bool AdjustCityTourism::Remove(Simulation::Tourism::City& city, Simulation::Tourism::Int source) const {
+    city.ChangeTourism(improvement, object, wonders, religious, Simulation::Tourism::negate(scaling), source);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3e40
-bool AdjustCityTourism::Apply(const modifiers::Object& subject, Int source) const {
-    const auto* object = dynamic_cast<CityObject*>(subject.get());
+bool AdjustCityTourism::Apply(const Simulation::Modifiers::Object& subject, Simulation::Tourism::Int source) const {
+    const auto* object = dynamic_cast<Simulation::Tourism::CityObject*>(subject.get());
     if (!object || !object->city) return false;
     Apply(*object->city, source);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3e80
-bool AdjustCityTourism::Remove(const modifiers::Object& subject, Int source) const {
-    const auto* object = dynamic_cast<CityObject*>(subject.get());
+bool AdjustCityTourism::Remove(const Simulation::Modifiers::Object& subject, Simulation::Tourism::Int source) const {
+    const auto* object = dynamic_cast<Simulation::Tourism::CityObject*>(subject.get());
     if (!object || !object->city) return false;
     Remove(*object->city, source);
     return true;
 }
 
-modifiers::Effect AdjustCityTourism::Bind() const {
-    modifiers::Effect result;
-    result.apply = [rule = *this](const auto& object, Int source) { return rule.Apply(object, source); };
-    result.remove = [rule = *this](const auto& object, Int source) { return rule.Remove(object, source); };
+Simulation::Modifiers::Effect AdjustCityTourism::Bind() const {
+    Simulation::Modifiers::Effect result;
+    result.apply = [rule = *this](const auto& object, Simulation::Tourism::Int source) { return rule.Apply(object, source); };
+    result.remove = [rule = *this](const auto& object, Simulation::Tourism::Int source) { return rule.Remove(object, source); };
     return result;
 }
 
 // Linux XP2 RVA 0x234b6e0
-bool AdjustExtraGreatWorkSlots::Initialize(const Arguments& args) {
+bool AdjustExtraGreatWorkSlots::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     slot = args.slot;
     building = args.building;
@@ -159,20 +171,20 @@ bool AdjustExtraGreatWorkSlots::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x234b820
-bool AdjustExtraGreatWorkSlots::Apply(relics::Buildings& buildings, const PlayerBuildingProduction& player,
-                                      const relics::Rules& rules) const {
+bool AdjustExtraGreatWorkSlots::Apply(Simulation::Relics::Buildings& buildings, const Simulation::PlayerBuildingProduction& player,
+                                      const Simulation::Relics::Rules& rules) const {
     buildings.ChangeExtraGreatWorkSlots(player.GetBuildBuilding(building), slot, amount, rules);
     return true;
 }
 
 // Linux XP2 RVA 0x234b870
-bool AdjustExtraGreatWorkSlots::Remove(relics::Buildings&) const { return false; }
+bool AdjustExtraGreatWorkSlots::Remove(Simulation::Relics::Buildings&) const { return false; }
 
 // Linux XP2 RVA 0x234b880
 bool AdjustExtraGreatWorkSlots::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236f300
-bool GrantYieldPerGreatWorkInCity::Initialize(const Arguments& args) {
+bool GrantYieldPerGreatWorkInCity::Initialize(const Simulation::Tourism::Arguments& args) {
     object = args.object;
     yield = args.yield;
     amount = args.amount_q8 >> 8;
@@ -180,317 +192,313 @@ bool GrantYieldPerGreatWorkInCity::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x236f430
-bool GrantYieldPerGreatWorkInCity::Apply(const City& city, const plot_yield::YieldTypes& indices) const {
+bool GrantYieldPerGreatWorkInCity::Apply(const Simulation::Tourism::City& city, const Simulation::PlotYield::YieldTypes& indices) const {
     const auto count = city.buildings && city.rules.great_works
         ? city.buildings->GetNumGreatWorks(*city.rules.great_works, object) : 0;
-    const Int total_q8 = Int((Hash(amount) * Hash(count)) << 8);
+    const Simulation::Tourism::Int total_q8 = Simulation::Tourism::Int((Simulation::Tourism::Hash(amount) * Simulation::Tourism::Hash(count)) << 8);
     city.rules.world.grants.GrantYield(city.record.GetOwner(), yield, total_q8, indices);
     return false;
 }
 
 // Linux XP2 RVA 0x236f4a0
-bool GrantYieldPerGreatWorkInCity::Remove(const City&) const { return false; }
+bool GrantYieldPerGreatWorkInCity::Remove(const Simulation::Tourism::City&) const { return false; }
 
 // Linux XP2 RVA 0x236f4b0
 bool GrantYieldPerGreatWorkInCity::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x234e190
-bool AdjustPlayerAutoThemedBuilding::Initialize(const Arguments& args) {
+bool AdjustPlayerAutoThemedBuilding::Initialize(const Simulation::Tourism::Arguments& args) {
     building = args.building;
     return true;
 }
 
 // Linux XP2 RVA 0x234e210
-bool AdjustPlayerAutoThemedBuilding::Apply(PlayerCulture& player, const PlayerBuildingProduction& production) {
+bool AdjustPlayerAutoThemedBuilding::Apply(GameCore::Player::Culture& player, const Simulation::PlayerBuildingProduction& production) {
     building = production.GetBuildBuilding(building);
     if (building != -1) player.SetAutoThemedBuilding(building);
     return true;
 }
 
 // Linux XP2 RVA 0x234e260
-bool AdjustPlayerAutoThemedBuilding::Remove(PlayerCulture& player) const {
+bool AdjustPlayerAutoThemedBuilding::Remove(GameCore::Player::Culture& player) const {
     player.SetAutoThemedBuilding(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdd00
-bool AdjustAutoThemedBuildingsWithXSlots::Initialize(const Arguments& args) {
+bool AdjustAutoThemedBuildingsWithXSlots::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     wonder = args.is_wonder;
     return true;
 }
 
 // Linux XP2 RVA 0x23cddb0
-bool AdjustAutoThemedBuildingsWithXSlots::Apply(PlayerCulture& player) const {
+bool AdjustAutoThemedBuildingsWithXSlots::Apply(GameCore::Player::Culture& player) const {
     if (wonder) player.ChangeAutoThemedWondersWithXSlots(amount);
     else player.ChangeAutoThemedBuildingsWithXSlots(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cddf0
-bool AdjustAutoThemedBuildingsWithXSlots::Remove(PlayerCulture& player) const {
-    if (wonder) player.ChangeAutoThemedWondersWithXSlots(negate(amount));
-    else player.ChangeAutoThemedBuildingsWithXSlots(negate(amount));
+bool AdjustAutoThemedBuildingsWithXSlots::Remove(GameCore::Player::Culture& player) const {
+    if (wonder) player.ChangeAutoThemedWondersWithXSlots(Simulation::Tourism::negate(amount));
+    else player.ChangeAutoThemedBuildingsWithXSlots(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d12c0
-bool AdjustGreatWorkObjectNoTourism::Initialize(const Arguments& args) {
+bool AdjustGreatWorkObjectNoTourism::Initialize(const Simulation::Tourism::Arguments& args) {
     object = args.object;
     disabled = args.no_tourism;
     return true;
 }
 
 // Linux XP2 RVA 0x23d1360
-bool AdjustGreatWorkObjectNoTourism::Apply(PlayerCulture& player) const {
+bool AdjustGreatWorkObjectNoTourism::Apply(GameCore::Player::Culture& player) const {
     player.SetGreatWorkObjectNoTourism(object, disabled);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1380
-bool AdjustGreatWorkObjectNoTourism::Remove(PlayerCulture& player) const {
+bool AdjustGreatWorkObjectNoTourism::Remove(GameCore::Player::Culture& player) const {
     player.SetGreatWorkObjectNoTourism(object, !disabled);
     return true;
 }
 
 // Linux XP2 RVA 0x23d13d0
-bool AdjustGreatWorkObjectTourismModifier::Initialize(const Arguments& args) {
+bool AdjustGreatWorkObjectTourismModifier::Initialize(const Simulation::Tourism::Arguments& args) {
     object = args.object;
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d1490
-bool AdjustGreatWorkObjectTourismModifier::Apply(PlayerCulture& player) const {
+bool AdjustGreatWorkObjectTourismModifier::Apply(GameCore::Player::Culture& player) const {
     player.ChangeGreatWorkObjectTourismModifier(object, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d14b0
-bool AdjustGreatWorkObjectTourismModifier::Remove(PlayerCulture& player) const {
-    player.ChangeGreatWorkObjectTourismModifier(object, negate(amount));
+bool AdjustGreatWorkObjectTourismModifier::Remove(GameCore::Player::Culture& player) const {
+    player.ChangeGreatWorkObjectTourismModifier(object, Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234e0c0
-bool AdjustPlayerAlwaysFullReligiousTourism::Initialize(const Arguments& args) {
+bool AdjustPlayerAlwaysFullReligiousTourism::Initialize(const Simulation::Tourism::Arguments& args) {
     enable = args.enable;
     return true;
 }
 
 // Linux XP2 RVA 0x234e120
-bool AdjustPlayerAlwaysFullReligiousTourism::Apply(PlayerCulture& player) const {
+bool AdjustPlayerAlwaysFullReligiousTourism::Apply(GameCore::Player::Culture& player) const {
     player.SetAlwaysFullReligiousTourism(enable);
     return true;
 }
 
 // Linux XP2 RVA 0x234e140
-bool AdjustPlayerAlwaysFullReligiousTourism::Remove(PlayerCulture& player) const {
+bool AdjustPlayerAlwaysFullReligiousTourism::Remove(GameCore::Player::Culture& player) const {
     player.SetAlwaysFullReligiousTourism(!enable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7f40
-bool AdjustPlayerTourismFromNationalParks::Initialize(const Arguments& args) {
+bool AdjustPlayerTourismFromNationalParks::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a7fc0
-bool AdjustPlayerTourismFromNationalParks::Apply(culture_operations::NationalParks& parks, Int player) const {
+bool AdjustPlayerTourismFromNationalParks::Apply(GameCore::Game::NationalParks& parks, Simulation::Tourism::Int player) const {
     parks.ChangeTourismNationalParksModifier(player, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7fe0
-bool AdjustPlayerTourismFromNationalParks::Remove(culture_operations::NationalParks& parks, Int player) const {
-    parks.ChangeTourismNationalParksModifier(player, negate(amount));
+bool AdjustPlayerTourismFromNationalParks::Remove(GameCore::Game::NationalParks& parks, Simulation::Tourism::Int player) const {
+    parks.ChangeTourismNationalParksModifier(player, Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234ad10
-bool AdjustDistrictTourismChange::Initialize(const Arguments& args) {
+bool AdjustDistrictTourismChange::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234ad90
-bool AdjustDistrictTourismChange::Apply(District& subject) const {
+bool AdjustDistrictTourismChange::Apply(Simulation::Tourism::District& subject) const {
     subject.ChangeTourismChange(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234adb0
-bool AdjustDistrictTourismChange::Remove(District& subject) const {
-    subject.ChangeTourismChange(negate(amount));
+bool AdjustDistrictTourismChange::Remove(Simulation::Tourism::District& subject) const {
+    subject.ChangeTourismChange(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cef40
-bool AdjustCityImprovementTourism::Initialize(const Arguments& args) {
+bool AdjustCityImprovementTourism::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23cefc0
-bool AdjustCityImprovementTourism::Apply(City& subject) const {
+bool AdjustCityImprovementTourism::Apply(Simulation::Tourism::City& subject) const {
     subject.ChangeImprovementTourismModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cefe0
-bool AdjustCityImprovementTourism::Remove(City& subject) const {
-    subject.ChangeImprovementTourismModifier(negate(amount));
+bool AdjustCityImprovementTourism::Remove(Simulation::Tourism::City& subject) const {
+    subject.ChangeImprovementTourismModifier(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf020
-bool AdjustCityNationalParkTourism::Initialize(const Arguments& args) {
+bool AdjustCityNationalParkTourism::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23cf0a0
-bool AdjustCityNationalParkTourism::Apply(City& subject) const {
+bool AdjustCityNationalParkTourism::Apply(Simulation::Tourism::City& subject) const {
     subject.ChangeNationalParkTourismModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf0c0
-bool AdjustCityNationalParkTourism::Remove(City& subject) const {
-    subject.ChangeNationalParkTourismModifier(negate(amount));
+bool AdjustCityNationalParkTourism::Remove(Simulation::Tourism::City& subject) const {
+    subject.ChangeNationalParkTourismModifier(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf510
-bool AdjustCityTourismPerFeature::Initialize(const Arguments& args) {
+bool AdjustCityTourismPerFeature::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23cf590
-bool AdjustCityTourismPerFeature::Apply(City& subject) const {
+bool AdjustCityTourismPerFeature::Apply(Simulation::Tourism::City& subject) const {
     subject.ChangeTourismPerFeature(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf5b0
-bool AdjustCityTourismPerFeature::Remove(City& subject) const {
-    subject.ChangeTourismPerFeature(negate(amount));
+bool AdjustCityTourismPerFeature::Remove(Simulation::Tourism::City& subject) const {
+    subject.ChangeTourismPerFeature(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd2f0
-bool AdjustAllGreatWorksTourismModifier::Initialize(const Arguments& args) {
+bool AdjustAllGreatWorksTourismModifier::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23cd370
-bool AdjustAllGreatWorksTourismModifier::Apply(PlayerCulture& subject) const {
+bool AdjustAllGreatWorksTourismModifier::Apply(GameCore::Player::Culture& subject) const {
     subject.ChangeAllGreatWorksTourismReplacement(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd390
-bool AdjustAllGreatWorksTourismModifier::Remove(PlayerCulture& subject) const {
-    subject.ChangeAllGreatWorksTourismReplacement(negate(amount));
+bool AdjustAllGreatWorksTourismModifier::Remove(GameCore::Player::Culture& subject) const {
+    subject.ChangeAllGreatWorksTourismReplacement(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd3d0
-bool AdjustAllGreatWorksYieldsModifier::Initialize(const Arguments& args) {
+bool AdjustAllGreatWorksYieldsModifier::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23cd450
-bool AdjustAllGreatWorksYieldsModifier::Apply(PlayerCulture& subject) const {
+bool AdjustAllGreatWorksYieldsModifier::Apply(GameCore::Player::Culture& subject) const {
     subject.ChangeAllGreatWorksYieldReplacement(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd470
-bool AdjustAllGreatWorksYieldsModifier::Remove(PlayerCulture& subject) const {
-    subject.ChangeAllGreatWorksYieldReplacement(negate(amount));
+bool AdjustAllGreatWorksYieldsModifier::Remove(GameCore::Player::Culture& subject) const {
+    subject.ChangeAllGreatWorksYieldReplacement(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234ff90
-bool AdjustPlayerReligiousTourismReduction::Initialize(const Arguments& args) {
+bool AdjustPlayerReligiousTourismReduction::Initialize(const Simulation::Tourism::Arguments& args) {
     modifier = args.modifier_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2350010
-bool AdjustPlayerReligiousTourismReduction::Apply(PlayerCulture& subject) const {
+bool AdjustPlayerReligiousTourismReduction::Apply(GameCore::Player::Culture& subject) const {
     subject.ChangeReligiousTourismReduction(modifier);
     return true;
 }
 
 // Linux XP2 RVA 0x2350030
-bool AdjustPlayerReligiousTourismReduction::Remove(PlayerCulture& subject) const {
-    subject.ChangeReligiousTourismReduction(negate(modifier));
+bool AdjustPlayerReligiousTourismReduction::Remove(GameCore::Player::Culture& subject) const {
+    subject.ChangeReligiousTourismReduction(Simulation::Tourism::negate(modifier));
     return true;
 }
 
 // Linux XP2 RVA 0x2350d30
-bool AdjustPlayerTourism::Initialize(const Arguments& args) {
+bool AdjustPlayerTourism::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2350db0
-bool AdjustPlayerTourism::Apply(PlayerCulture& subject) const {
+bool AdjustPlayerTourism::Apply(GameCore::Player::Culture& subject) const {
     subject.ChangeTourismModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350dd0
-bool AdjustPlayerTourism::Remove(PlayerCulture& subject) const {
-    subject.ChangeTourismModifier(negate(amount));
+bool AdjustPlayerTourism::Remove(GameCore::Player::Culture& subject) const {
+    subject.ChangeTourismModifier(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2351410
-bool AdjustPlayerTradeRouteTourismModifier::Initialize(const Arguments& args) {
+bool AdjustPlayerTradeRouteTourismModifier::Initialize(const Simulation::Tourism::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2351490
-bool AdjustPlayerTradeRouteTourismModifier::Apply(PlayerCulture& subject) const {
+bool AdjustPlayerTradeRouteTourismModifier::Apply(GameCore::Player::Culture& subject) const {
     subject.ChangeExtraTradeRouteTourismModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23514b0
-bool AdjustPlayerTradeRouteTourismModifier::Remove(PlayerCulture& subject) const {
-    subject.ChangeExtraTradeRouteTourismModifier(negate(amount));
+bool AdjustPlayerTradeRouteTourismModifier::Remove(GameCore::Player::Culture& subject) const {
+    subject.ChangeExtraTradeRouteTourismModifier(Simulation::Tourism::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3f10
-bool AdjustPlayerOverallTourismReduction::Initialize(const Arguments& args) {
+bool AdjustPlayerOverallTourismReduction::Initialize(const Simulation::Tourism::Arguments& args) {
     modifier = args.modifier_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d3f90
-bool AdjustPlayerOverallTourismReduction::Apply(PlayerCulture& subject) const {
+bool AdjustPlayerOverallTourismReduction::Apply(GameCore::Player::Culture& subject) const {
     subject.ChangeOverallTourismReduction(modifier);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3fb0
-bool AdjustPlayerOverallTourismReduction::Remove(PlayerCulture& subject) const {
-    subject.ChangeOverallTourismReduction(negate(modifier));
+bool AdjustPlayerOverallTourismReduction::Remove(GameCore::Player::Culture& subject) const {
+    subject.ChangeOverallTourismReduction(Simulation::Tourism::negate(modifier));
     return true;
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x23cd2d0
 const char* AdjustAllGreatWorksTourismModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_GREAT_WORKS_TOURISM_MODIFIER"; }
@@ -513,10 +521,6 @@ void AdjustAllGreatWorksTourismModifier::Construct() {
     ::xp2::unimplemented(0x25e43e0);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x23cd3b0
 const char* AdjustAllGreatWorksYieldsModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_GREAT_WORKS_YIELDS_MODIFIER"; }
 
@@ -537,10 +541,6 @@ void AdjustAllGreatWorksYieldsModifier::Construct() {
     */
     ::xp2::unimplemented(0x25e4940);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x23cdce0
 const char* AdjustAutoThemedBuildingsWithXSlots::GetTypeName() { return "EFFECT_ADJUST_AUTO_THEMED_BUILDINGS_WITH_X_SLOTS"; }
@@ -563,10 +563,6 @@ void AdjustAutoThemedBuildingsWithXSlots::Construct() {
     ::xp2::unimplemented(0x25e6450);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x2346980
 const char* AdjustCityGreatWorkYield::GetTypeName() { return "EFFECT_ADJUST_CITY_GREATWORK_YIELD"; }
 
@@ -588,10 +584,6 @@ void AdjustCityGreatWorkYield::Construct() {
     ::xp2::unimplemented(0x2473250);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x23cee50
 void AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -609,10 +601,6 @@ void AdjustCityGreenEnergyTourism::Construct() {
     */
     ::xp2::unimplemented(0x25eb500);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x23cef20
 const char* AdjustCityImprovementTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_IMPROVEMENT_TOURISM"; }
@@ -635,10 +623,6 @@ void AdjustCityImprovementTourism::Construct() {
     ::xp2::unimplemented(0x25eba60);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x23cf000
 const char* AdjustCityNationalParkTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_NATIONAL_PARK_TOURISM"; }
 
@@ -659,10 +643,6 @@ void AdjustCityNationalParkTourism::Construct() {
     */
     ::xp2::unimplemented(0x25ebfc0);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x23a3c10
 const char* AdjustCityTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM"; }
@@ -685,10 +665,6 @@ void AdjustCityTourism::Construct() {
     ::xp2::unimplemented(0x257edd0);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x2347f10
 const char* AdjustCityTourismLateEras::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS"; }
 
@@ -709,10 +685,6 @@ void AdjustCityTourismLateEras::Construct() {
     */
     ::xp2::unimplemented(0x2479a10);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x23cf4f0
 const char* AdjustCityTourismPerFeature::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE"; }
@@ -735,10 +707,6 @@ void AdjustCityTourismPerFeature::Construct() {
     ::xp2::unimplemented(0x25edfc0);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x234abd0
 const char* AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_TOURISM_ADJACENCY_YIELD_MOFIFIER"; }
 
@@ -759,10 +727,6 @@ void AdjustDistrictTourismAdjacencyYieldModifier::Construct() {
     */
     ::xp2::unimplemented(0x2484410);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x234acf0
 const char* AdjustDistrictTourismChange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_TOURISM_CHANGE"; }
@@ -785,10 +749,6 @@ void AdjustDistrictTourismChange::Construct() {
     ::xp2::unimplemented(0x2484970);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x234b6c0
 const char* AdjustExtraGreatWorkSlots::GetTypeName() { return "EFFECT_ADJUST_EXTRA_GREAT_WORK_SLOTS"; }
 
@@ -809,10 +769,6 @@ void AdjustExtraGreatWorkSlots::Construct() {
     */
     ::xp2::unimplemented(0x2487f30);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x23d12a0
 const char* AdjustGreatWorkObjectNoTourism::GetTypeName() { return "EFFECT_ADJUST_GREAT_WORK_OBJECT_NO_TOURISM"; }
@@ -835,10 +791,6 @@ void AdjustGreatWorkObjectNoTourism::Construct() {
     ::xp2::unimplemented(0x25f5310);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x23d13b0
 const char* AdjustGreatWorkObjectTourismModifier::GetTypeName() { return "EFFECT_ADJUST_GREAT_WORK_OBJECT_TOURISM_MODIFIER"; }
 
@@ -859,10 +811,6 @@ void AdjustGreatWorkObjectTourismModifier::Construct() {
     */
     ::xp2::unimplemented(0x25f5870);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x234e0a0
 const char* AdjustPlayerAlwaysFullReligiousTourism::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"; }
@@ -885,10 +833,6 @@ void AdjustPlayerAlwaysFullReligiousTourism::Construct() {
     ::xp2::unimplemented(0x2492c00);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x234e170
 const char* AdjustPlayerAutoThemedBuilding::GetTypeName() { return "EFFECT_ADJUST_PLAYER_AUTO_THEMED_BUILDING"; }
 
@@ -909,10 +853,6 @@ void AdjustPlayerAutoThemedBuilding::Construct() {
     */
     ::xp2::unimplemented(0x2493160);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x23d3ef0
 const char* AdjustPlayerOverallTourismReduction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_OVERALL_TOURISM_REDUCTION"; }
@@ -935,10 +875,6 @@ void AdjustPlayerOverallTourismReduction::Construct() {
     ::xp2::unimplemented(0x26015b0);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x234ff70
 const char* AdjustPlayerReligiousTourismReduction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RELIGIOUS_TOURISM_REDUCTION"; }
 
@@ -959,10 +895,6 @@ void AdjustPlayerReligiousTourismReduction::Construct() {
     */
     ::xp2::unimplemented(0x249bf70);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x2350cf0
 const char* AdjustPlayerTourism::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOURISM"; }
@@ -989,10 +921,6 @@ void AdjustPlayerTourism::Construct() {
     ::xp2::unimplemented(0x249e580);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x23a7f00
 const char* AdjustPlayerTourismFromNationalParks::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOURISM_FROM_NATIONAL_PARKS"; }
 
@@ -1018,10 +946,6 @@ void AdjustPlayerTourismFromNationalParks::Construct() {
     ::xp2::unimplemented(0x2590190);
 }
 
-} // namespace c6::tourism
-
-namespace c6::tourism {
-
 // Linux XP2 RVA 0x23513f0
 const char* AdjustPlayerTradeRouteTourismModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER"; }
 
@@ -1042,10 +966,6 @@ void AdjustPlayerTradeRouteTourismModifier::Construct() {
     */
     ::xp2::unimplemented(0x24a0160);
 }
-
-} // namespace c6::tourism
-
-namespace c6::tourism {
 
 // Linux XP2 RVA 0x236f2e0
 const char* GrantYieldPerGreatWorkInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_GREAT_WORK_IN_CITY"; }
@@ -1068,4 +988,4 @@ void GrantYieldPerGreatWorkInCity::Construct() {
     ::xp2::unimplemented(0x24f3b20);
 }
 
-} // namespace c6::tourism
+} // namespace GameEffects::Effects

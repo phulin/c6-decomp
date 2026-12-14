@@ -5,15 +5,15 @@
 
 namespace {
 using namespace owner_tests;
-using namespace c6::apostle_operations;
-namespace registry = unit_operations;
+using namespace Simulation::ApostleOperations;
+namespace registry = UnitOperations;
 
 constexpr Hash convert = 0x4cab9003, evangelize = 0xa4a61aed, launch = 0xbcc1d2a7;
 constexpr auto changed = ops::EventType(0xb2176dc4), depleted = ops::EventType(0xc1300ee7);
 
 // linux-operation-registry/native-1.json. Other slots use synthetic hashes.
 registry::Definitions slots() {
-    std::vector<registry::Definition> rows;
+    std::vector<GameCore::Definition::UnitOperation> rows;
     for (Hash i = 0; i < 63; ++i) rows.push_back({0xbe000000u + i});
     rows[5].hash = convert;
     rows[10].hash = evangelize;
@@ -23,24 +23,24 @@ registry::Definitions slots() {
 
 struct Scenario : Fixture {
     Unit& unit = *grants.InitUnit(0, apostle, center);
-    rel::PlayerReligion& player = grants.State(0).religion;
+    GameCore::Player::Religion& player = grants.State(0).religion;
     Definition flags[2]{};
     Rules rules{cities, *this, flags, {}, &transfer};
     std::vector<Failure> failures;
     registry::Definitions rows = slots();
     Registry handlers{rows};
     ops::Context context{0, unit.id, 0, -1, 31, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::FormationState formation{grants.State(0).movement.formations.at(*moving(unit).formation),
         center, [this](Hash id) { return id == unit.id ? &manager : nullptr; }};
-    ops::Manager manager{moving(unit), unit.operations, &cache, context, *this, &formation};
+    GameCore::Unit::Operations::Manager manager{moving(unit), unit.operations, &cache, context, *this, &formation};
     ops::Result result = ops::Result::empty;
     registry::Cache requests{handlers, [](Id owner) { return owner == 0; },
-        [this](const ops::UnitOperation& msg) {
+        [this](const GameCore::Messages::UnitOperation& msg) {
             result = msg.Execute(requests.turn_active, requests.find);
         },
         [this](Id owner, Hash id) { return owner == unit.owner && id == unit.id ? &manager : nullptr; }};
-    registry::UnitOperations api{requests};
+    GameCore::Exports::UnitOperations api{requests};
 
     Scenario() {
         flags[0].SetIsEvangelizeBelief(true);
@@ -52,8 +52,8 @@ struct Scenario : Fixture {
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
         handlers.Initialize();
-        check(EvangelizeBelief::Register(handlers, rules) && LaunchInquisition::Register(handlers, rules) &&
-              ConvertBarbarians::Register(handlers, rules), "register handlers");
+        check(GameCore::Unit::Operations::EvangelizeBelief::Register(handlers, rules) && GameCore::Unit::Operations::LaunchInquisition::Register(handlers, rules) &&
+              GameCore::Unit::Operations::ConvertBarbarians::Register(handlers, rules), "register handlers");
         handlers.Uninitialize();
         handlers.Initialize();
         const registry::Worlds worlds{.apostles = &rules};
@@ -73,15 +73,15 @@ struct Scenario : Fixture {
 
 void registration() {
     Scenario f;
-    check(f.handlers.SlotCount() == 63 && ConvertBarbarians::GetOperationHash() == convert &&
-          EvangelizeBelief::GetOperationHash() == evangelize && LaunchInquisition::GetOperationHash() == launch,
+    check(f.handlers.SlotCount() == 63 && GameCore::Unit::Operations::ConvertBarbarians::GetOperationHash() == convert &&
+          GameCore::Unit::Operations::EvangelizeBelief::GetOperationHash() == evangelize && GameCore::Unit::Operations::LaunchInquisition::GetOperationHash() == launch,
           "hashes and slot count");
-    check(ConvertBarbarians{f.rules}.GetHash() == convert && ConvertBarbarians::Create(f.rules)->hash == convert &&
-          EvangelizeBelief{f.rules}.GetHash() == evangelize && EvangelizeBelief::Create(f.rules)->hash == evangelize &&
-          LaunchInquisition{f.rules}.GetHash() == launch && LaunchInquisition::Create(f.rules)->hash == launch,
+    check(GameCore::Unit::Operations::ConvertBarbarians{f.rules}.GetHash() == convert && GameCore::Unit::Operations::ConvertBarbarians::Create(f.rules)->hash == convert &&
+          GameCore::Unit::Operations::EvangelizeBelief{f.rules}.GetHash() == evangelize && GameCore::Unit::Operations::EvangelizeBelief::Create(f.rules)->hash == evangelize &&
+          GameCore::Unit::Operations::LaunchInquisition{f.rules}.GetHash() == launch && GameCore::Unit::Operations::LaunchInquisition::Create(f.rules)->hash == launch,
           "construction and factories");
-    check(ConvertBarbarians::GetOperationType(f.context) == 5 && EvangelizeBelief::GetOperationType(f.context) == 10 &&
-          LaunchInquisition::GetOperationType(f.context) == 17, "archived slots");
+    check(GameCore::Unit::Operations::ConvertBarbarians::GetOperationType(f.context) == 5 && GameCore::Unit::Operations::EvangelizeBelief::GetOperationType(f.context) == 10 &&
+          GameCore::Unit::Operations::LaunchInquisition::GetOperationType(f.context) == 17, "archived slots");
     for (Id slot : {5, 10, 17}) {
         const auto hash = f.rows.At(slot)->hash;
         const auto* handler = f.handlers.GetHandlerFromHash(hash);
@@ -91,9 +91,9 @@ void registration() {
               "reverse lookup and parameter-free request");
     }
     f.handlers.Uninitialize();
-    check(EvangelizeBelief::GetOperationType(f.context) == -1 &&
-          LaunchInquisition::GetOperationType(f.context) == -1 &&
-          ConvertBarbarians::GetOperationType(f.context) == -1, "missing handler IDs");
+    check(GameCore::Unit::Operations::EvangelizeBelief::GetOperationType(f.context) == -1 &&
+          GameCore::Unit::Operations::LaunchInquisition::GetOperationType(f.context) == -1 &&
+          GameCore::Unit::Operations::ConvertBarbarians::GetOperationType(f.context) == -1, "missing handler IDs");
 }
 
 void apostle_modifiers() {
@@ -105,13 +105,13 @@ void apostle_modifiers() {
     p.SetLaunchedInquisition(false);
     p.SetStartInquisitionCharges(4);
     check(!p.HasLaunchedInquisition() && p.GetStartInquisitionCharges() == 4, "independent state");
-    AdjustInquisitionStartCharges cost;
+    GameEffects::Effects::AdjustInquisitionStartCharges cost;
     check(cost.Initialize() && cost.Apply(p) && p.GetStartInquisitionCharges() == -1 &&
           cost.Initialize(-257) && cost.Apply(p) && p.GetStartInquisitionCharges() == -2 &&
           cost.Initialize(511) && cost.Apply(p) && p.GetStartInquisitionCharges() == 1 &&
           cost.SupportsRemove() && cost.Remove(p) && p.GetStartInquisitionCharges() == -1,
           "signed Q8 amount, overwrite and reset");
-    AdjustUnitConvertsBarbarians effect;
+    GameEffects::Effects::AdjustUnitConvertsBarbarians effect;
     auto& u = f.unit;
     check(effect.Initialize() && effect.Apply(u) && !u.religion.IsConvertsBarbarians() &&
           effect.Remove(u) && u.religion.IsConvertsBarbarians() &&
@@ -128,8 +128,8 @@ void apostle_modifiers() {
 
 void admission() {
     Scenario f;
-    EvangelizeBelief belief{f.rules};
-    LaunchInquisition inquiry{f.rules};
+    GameCore::Unit::Operations::EvangelizeBelief belief{f.rules};
+    GameCore::Unit::Operations::LaunchInquisition inquiry{f.rules};
     // The passed plot is foreign. These operations read the actor's plot.
     const auto can = [&](const auto& handler, bool preview = false) {
         return handler.CanStart(f.manager, {}, PlotCoord{3, 2}, preview);
@@ -171,7 +171,7 @@ void evangelism() {
     Scenario f;
     f.rules.observer_can_see_player = f.rules.visible_to_local_player = true;
     ops::StartData data;
-    EvangelizeBelief{f.rules}.Start(f.manager, {}, data);
+    GameCore::Unit::Operations::EvangelizeBelief{f.rules}.Start(f.manager, {}, data);
     check(data.remove && !data.action && f.player.GetNumBeliefsEarned() == 3 &&
           f.religions.GetReligion(1)->beliefs.empty() && f.unit.operations.IsDelayedDeath() &&
           !f.unit.operations.location.IsValid() && f.unit.religion.GetSpreadCharges() == 3,
@@ -195,7 +195,7 @@ void inquisition() {
             f.trace += "signal ";
         };
         ops::StartData data;
-        LaunchInquisition{f.rules}.Start(f.manager, {}, data);
+        GameCore::Unit::Operations::LaunchInquisition{f.rules}.Start(f.manager, {}, data);
         check(data.remove && !data.action && f.unit.operations.IsDelayedDeath() &&
               f.trace == "event event signal event death sight " &&
               f.events == std::vector<ops::Event>{{ops::EventType::started, launch, 0},
@@ -207,7 +207,7 @@ void inquisition() {
         Scenario f;
         f.rules.inquisition_launched = [&](Id, Id) { f.player.SetStartInquisitionCharges(cost); };
         ops::StartData data;
-        LaunchInquisition{f.rules}.Start(f.manager, {}, data);
+        GameCore::Unit::Operations::LaunchInquisition{f.rules}.Start(f.manager, {}, data);
         check(data.remove && !data.action && !f.manager.unit.CanMove() && !f.unit.operations.IsDelayedDeath() &&
               f.unit.religion.GetSpreadCharges() == 3 - cost && f.events.size() == (cost ? 2u : 1u) &&
               (!cost || f.events.back() == ops::Event{changed, 0, 3 - cost, 3}),
@@ -218,7 +218,7 @@ void inquisition() {
 
 void conversion() {
     Scenario f;
-    ConvertBarbarians handler{f.rules};
+    GameCore::Unit::Operations::ConvertBarbarians handler{f.rules};
     const auto can = [&](bool preview = false) {
         return handler.CanStart(f.manager, {}, PlotCoord{6, 3}, preview);
     };
@@ -286,7 +286,7 @@ void requests() {
 
     Scenario g;
     g.charges(2);
-    AdjustInquisitionStartCharges cost;
+    GameEffects::Effects::AdjustInquisitionStartCharges cost;
     check(cost.Initialize(256) && cost.Apply(g.player), "custom charge cost");
     PlayerUnitProduction production;
     g.rules.inquisition_launched = [&](Id, Id) { production.launched_inquisition = g.player.HasLaunchedInquisition(); };
@@ -296,7 +296,7 @@ void requests() {
     g.unchanged_rng();
 
     Scenario h;
-    AdjustUnitConvertsBarbarians ability;
+    GameEffects::Effects::AdjustUnitConvertsBarbarians ability;
     check(ability.Initialize(true) && ability.Apply(h.unit), "grant ability");
     auto* victim = h.grants.InitUnit(barbarians, warrior, h.map.GetAdjacentPlot(center, 2)->location);
     check(h.api.CanStart(0, h.unit.id, convert, {}, false), "adjacent only");

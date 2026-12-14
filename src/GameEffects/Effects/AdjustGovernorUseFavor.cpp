@@ -10,7 +10,7 @@
 namespace GameEffects::Effects {
 
 namespace {
-void change_favor(c6::governors::Governors& governors, int owner, int amount) {
+void change_favor(GameCore::Player::Governors& governors, int owner, int amount) {
     governors.ChangeDiplomaticFavor(amount);
     if (governors.events.report) governors.events.report(0x68e7d3da, owner, amount, 4, {});
 }
@@ -39,12 +39,12 @@ void AdjustGovernorUseFavor::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x23d1070
-bool AdjustGovernorUseFavor::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustGovernorUseFavor::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_GovernorType = GameCore::GovernorTypes(args.GetDefinitionIndex("GovernorType", data_.governors, UINT32_MAX));
     m_bNeutralize = args.GetBooleanValue("Neutralize", false);
-    m_iFavorAmount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("FavorAmount", 0));
+    m_iFavorAmount = FixedPointT<8>::AsInt(args.GetNumericValue("FavorAmount", 0));
     return true;
 }
 
@@ -83,7 +83,7 @@ bool AdjustGovernorUseFavor::Remove(const Player& subject) {
 AdjustGovernorUseFavor::~AdjustGovernorUseFavor() = default;
 
 // Linux XP2 RVA 0x25f4db0
-AdjustGovernorUseFavor::AdjustGovernorUseFavor(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustGovernorUseFavor::AdjustGovernorUseFavor(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

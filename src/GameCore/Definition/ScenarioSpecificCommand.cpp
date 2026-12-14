@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ScenarioSpecificCommand.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void ScenarioSpecificCommand::SetCommandName(const char* commandName) {
 void ScenarioSpecificCommand::SetTargetHeuristic(const char* targetHeuristic) {
     if (targetHeuristic) m_TargetHeuristic = targetHeuristic;
     else m_TargetHeuristic.reset();
-    m_TargetHeuristicHash = targetHeuristic ? c6::initialization::MakeHash(targetHeuristic) : 0;
+    m_TargetHeuristicHash = targetHeuristic ? GameCore::Utilities::MakeHash(targetHeuristic) : 0;
 }
 
 // Linux XP2 RVA 0x2217040

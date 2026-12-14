@@ -10,9 +10,9 @@
 
 namespace {
 
-using namespace c6::religion;
+using namespace Simulation::Religion;
 constexpr Q8 unit = 256;
-constexpr ReligionData religions[] = {
+constexpr GameCore::Game::ReligionData religions[] = {
     {1, 4, {2, 2}, true}, {2, 5, {9, 9}}, {0, 6, {7, 7}}
 };
 
@@ -26,7 +26,7 @@ struct Recorder : Effects {
     Id responsible = none, owner = none;
     bool before = false, after = false;
     int turns_on_report = 0;
-    std::vector<const CityReligion*> reports{};
+    std::vector<const GameCore::City::Religion*> reports{};
     bool alliance = false;
     Q8 outgoing = 0, reverse = 0;
     mutable std::string queries;
@@ -37,14 +37,14 @@ struct Recorder : Effects {
         sender = from;
         recipient = to;
     }
-    void CityChangedReligion(CityReligion& city, Id old, Id type) override {
+    void CityChangedReligion(GameCore::City::Religion& city, Id old, Id type) override {
         events += 'C';
         previous = old;
         current = type;
         before = city.HasBeenInitiated(type);
         check(city.majority == type, "majority written before signal");
     }
-    void ReportReligion(const CityReligion& city, Id type) override {
+    void ReportReligion(const GameCore::City::Religion& city, Id type) override {
         events += 'R';
         reports.push_back(&city);
         after = city.HasBeenInitiated(type);
@@ -56,11 +56,11 @@ struct Recorder : Effects {
         owner = player;
         check(type == current, "player signal carries new majority");
     }
-    void SetHasCityConvertedBy(Id player, Id actor, const CityReligion&) override {
+    void SetHasCityConvertedBy(Id player, Id actor, const GameCore::City::Religion&) override {
         events += 'D';
         check(player == owner && actor == responsible, "conversion direction");
     }
-    void ReportFollowers(const CityReligion& city) override {
+    void ReportFollowers(const GameCore::City::Religion& city) override {
         events += 'F';
         turns_on_report = city.turns;
     }
@@ -70,7 +70,7 @@ struct Recorder : Effects {
         second = b;
         return alliance;
     }
-    Q8 TradePressure(const CityReligion& source, const CityReligion&, Id type, bool back) const override {
+    Q8 TradePressure(const GameCore::City::Religion& source, const GameCore::City::Religion&, Id type, bool back) const override {
         check(source.majority == type, "only matching religion can travel via trade");
         queries += back ? 'B' : 'O';
         return back ? reverse : outgoing;
@@ -78,25 +78,25 @@ struct Recorder : Effects {
 };
 
 struct Fixture {
-    c6::Map map{44, 26, true, false};
+    GameCore::Map::IInstance map{44, 26, true, false};
     Recorder record;
-    PlayerReligion owner{5};
-    c6::City city{3, 0};
+    GameCore::Player::Religion owner{5};
+    Simulation::City city{3, 0};
     CityView view{city, owner, {3, 2}};
-    CityReligion state{&view};
-    CityReligion* cities[1]{&state};
-    GameReligion game{map, record, {}, religions, cities, cities};
+    GameCore::City::Religion state{&view};
+    GameCore::City::Religion* cities[1]{&state};
+    GameCore::Game::Religion game{map, record, {}, religions, cities, cities};
 };
 
 struct FaithFixture : Fixture, PantheonEffects {
-    c6::world::Religion world{};
+    Simulation::World::Religion world{};
     FaithInputs in{world};
     std::string events, queries;
     Q8 projected = 0, current = 0;
     Id quote = 25, last_formation = none;
     bool alter_on_signal = false;
     Q8 before_payment = 0;
-    std::vector<const CityReligion*> city_signals{};
+    std::vector<const GameCore::City::Religion*> city_signals{};
 
     void BeliefAdded(Id player, Id religion, Id belief) override {
         events += 'A';
@@ -104,7 +104,7 @@ struct FaithFixture : Fixture, PantheonEffects {
               "belief signal sees updated pantheon");
         before_payment = world.players.at(player).GetFaithBalance();
     }
-    void CityPantheonChanged(CityReligion& target, Id previous, Id belief) override {
+    void CityPantheonChanged(GameCore::City::Religion& target, Id previous, Id belief) override {
         events += 'Y';
         check(previous == none && belief == target.GetActivePantheon(world), "city pantheon payload");
         city_signals.push_back(&target);
@@ -245,15 +245,15 @@ void found_pantheon() {
           "direct indices, unsigned hash threshold and missing definitions");
     const Id roster[]{0, 1, 2, 3};
     game.ever_alive_players = roster;
-    PlayerReligion other{1};
+    GameCore::Player::Religion other{1};
     CityView foreign_view{f.city, other, {4, 2}};
     CityView owned_view{f.city, p, {5, 2}};
-    CityReligion foreign{&foreign_view}, owned{&owned_view};
-    CityReligion* cities[]{&f.state, &foreign, &owned};
+    GameCore::City::Religion foreign{&foreign_view}, owned{&owned_view};
+    GameCore::City::Religion* cities[]{&f.state, &foreign, &owned};
     game.ever_alive_cities = cities;
     f.record.current = 0;
     game.UpdatePlayerCities(1);
-    check(f.record.reports == std::vector<const CityReligion*>{&foreign}, "ordered owner reports");
+    check(f.record.reports == std::vector<const GameCore::City::Religion*>{&foreign}, "ordered owner reports");
     f.record.reports.clear();
 
     auto& state = f.world.players.at(0);
@@ -263,7 +263,7 @@ void found_pantheon() {
           !game.IsInSomePantheon(15, f.world), "includes cityless former players, excludes none");
     game.FoundPantheon(p, 1, f.world, f);
     game.FoundPantheon(p, 9999, f.world, f);
-    PlayerReligion invalid{none};
+    GameCore::Player::Religion invalid{none};
     game.FoundPantheon(invalid, initiation, f.world, f);
     check(f.events.empty() && state.GetFaithBalance() == 6400 && !state.HasCreatedPantheon(),
           "duplicate belief and invalid inputs do nothing");
@@ -272,7 +272,7 @@ void found_pantheon() {
     game.FoundPantheon(p, initiation, f.world, f);
     check(f.events == "ACFYYHX" && f.before_payment == 6400 && state.GetFaithBalance() == 0 &&
           state.GetPantheon() == 15 && f.record.reports == f.city_signals &&
-          f.city_signals == std::vector<const CityReligion*>{&f.state, &owned},
+          f.city_signals == std::vector<const GameCore::City::Religion*>{&f.state, &owned},
           "archived balance and belief, synthetic ordered propagation");
     game.FoundPantheon(p, 2, f.world, f);
     game.FoundPantheon(other, initiation, f.world, f);
@@ -304,13 +304,13 @@ void tobacco_faith() {
 }
 
 void holy_city_strength() {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     Fixture f;
-    PlayerReligion rival{4}, displaced{7}, missing{9};
-    const PlayerReligion* players[]{&rival, &f.owner, &displaced, &missing};
+    GameCore::Player::Religion rival{4}, displaced{7}, missing{9};
+    const GameCore::Player::Religion* players[]{&rival, &f.owner, &displaced, &missing};
     CityView captured{f.city, rival, {5, 2}};
-    CityReligion other{&captured};
-    CityReligion* cities[]{&f.state, &other};
+    GameCore::City::Religion other{&captured};
+    GameCore::City::Religion* cities[]{&f.state, &other};
     f.game.ever_alive_cities = cities;
     f.owner.holy_city = f.view.location;
     displaced.holy_city = captured.location;
@@ -346,11 +346,11 @@ void holy_city_strength() {
 void belief_yields() {
     Fixture f;
     auto& p = f.owner;
-    PlayerReligion other{9};
+    GameCore::Player::Religion other{9};
     CityView other_view{f.city, other, {4, 2}};
     CityView third_view{f.city, other, {5, 2}};
-    CityReligion second{&other_view}, third{&third_view};
-    CityReligion* cities[]{&f.state, &second, &third};
+    GameCore::City::Religion second{&other_view}, third{&third_view};
+    GameCore::City::Religion* cities[]{&f.state, &second, &third};
     f.game.ever_alive_cities = cities;
     const Id districts[]{1, 3};
     f.view.district_counts = districts;
@@ -377,8 +377,8 @@ void belief_yields() {
           !stats.GetNumDistrictsFollowingReligion(1, true) &&
           !stats.GetNumCitiesFollowingReligionWithWonder(true), "fallback disabled for founded-only");
     CityView fourth_view{f.city, p, {6, 2}};
-    CityReligion fourth{&fourth_view};
-    CityReligion* tied[]{&f.state, &fourth};
+    GameCore::City::Religion fourth{&fourth_view};
+    GameCore::City::Religion* tied[]{&f.state, &fourth};
     f.game.ever_alive_cities = tied;
     check(p.GetReligionInMajorityOfCities(f.game) == none, "exactly half of cities insufficient");
     fourth.majority = f.state.majority = 0;
@@ -472,8 +472,8 @@ void faith_purchases() {
     state.faith_q8 = 6400;
     check(p.CanAffordUnit(8, 1, 1, f.in, f) && p.CanAffordBuilding(8, 1, f.in, f) &&
           p.CanAffordDistrict(8, 1, f.in, f) && f.queries == "UBDUBD", "exact cost");
-    c6::PlotCoord plot{9, 4};
-    check(!p.CanAffordPlot(8, plot) && plot == c6::PlotCoord{9, 4}, "plot never affordable");
+    Simulation::PlotCoord plot{9, 4};
+    check(!p.CanAffordPlot(8, plot) && plot == Simulation::PlotCoord{9, 4}, "plot never affordable");
     state.faith_q8 = -1;
     f.quote = 0;
     check(!p.CanAffordDistrict(8, 0, f.in, f), "negative Q8 floors below zero");
@@ -497,7 +497,7 @@ void faith_notifications() {
 
 void turn_spread() {
     Fixture f;
-    PlayerReligion foreign{9};
+    GameCore::Player::Religion foreign{9};
     foreign.spread_distance = 0;
     f.owner.spread_distance = 1;
     f.city.population = 1;
@@ -505,9 +505,9 @@ void turn_spread() {
     f.state.majority = 2;
     CityView near_view{f.city, foreign, {4, 2}};
     CityView far_view{f.city, foreign, {5, 2}};
-    CityReligion near{&near_view}, far{&far_view};
+    GameCore::City::Religion near{&near_view}, far{&far_view};
     near.entries = far.entries = {{none, 1, 100}};
-    CityReligion* all[]{&f.state, &near, &far};
+    GameCore::City::Religion* all[]{&f.state, &near, &far};
     f.game.ever_alive_cities = all;
     f.game.alive_cities = {};
     auto& p = f.owner;
@@ -589,9 +589,9 @@ void religion_activation() {
     f.state.majority = 2;
     f.state.entries = {{2, 3, 300}};
     CityView other_view{f.city, p, {4, 2}};
-    CityReligion other{&other_view};
+    GameCore::City::Religion other{&other_view};
     other.entries = {{none, 3, 3000}};
-    CityReligion* both[]{&f.state, &other};
+    GameCore::City::Religion* both[]{&f.state, &other};
     f.game.ever_alive_cities = f.game.alive_cities = both;
     p.DoReligion(f.game, f.in, f);
     check(other.entries.back().pressure == unit && other.next == 2 && other.turns == 11,
@@ -599,15 +599,15 @@ void religion_activation() {
 }
 
 void construction() {
-    auto empty = ReligionData::Default();
+    auto empty = GameCore::Game::ReligionData::Default();
     check(empty.type == none && empty.founder == none && empty.founded_turn == none &&
-          empty.holy_city == c6::PlotCoord::Default() && empty.custom_name.empty() &&
+          empty.holy_city == Simulation::PlotCoord::Default() && empty.custom_name.empty() &&
           empty.beliefs.empty() && empty.enabled_buildings.empty() && empty.enabled_units.empty() &&
           !empty.awards_envoy && !empty.auto_spreads && !empty.condemn_prohibited &&
           !empty.anyone_condemns_favor && !empty.envoy_pressure, "empty religion record");
-    auto row = ReligionData::Founded(2, 4, true, 17);
+    auto row = GameCore::Game::ReligionData::Founded(2, 4, true, 17);
     check(row.type == 2 && row.founder == 4 && row.founded_turn == 17 &&
-          row.holy_city == c6::PlotCoord::Default() && !row.awards_envoy, "founding uses current turn");
+          row.holy_city == Simulation::PlotCoord::Default() && !row.awards_envoy, "founding uses current turn");
     row.custom_name = "One";
     row.holy_city = {2, 3};
     row.beliefs = {8, 7};
@@ -616,49 +616,49 @@ void construction() {
     row.awards_envoy = row.condemn_prohibited = row.auto_spreads = true;
     row.envoy_pressure = -2;
     row.anyone_condemns_favor = 5;
-    auto copy = ReligionData::Copy(row);
+    auto copy = GameCore::Game::ReligionData::Copy(row);
     row = {};
-    const auto intact = [](const ReligionData& r) {
+    const auto intact = [](const GameCore::Game::ReligionData& r) {
         return r.type == 2 && r.founder == 4 && r.founded_turn == 17 &&
-               r.holy_city == c6::PlotCoord{2, 3} && r.custom_name == "One" &&
+               r.holy_city == Simulation::PlotCoord{2, 3} && r.custom_name == "One" &&
                r.beliefs == std::vector<Id>{8, 7} && r.enabled_buildings == std::vector<Id>{2} &&
                r.enabled_units == std::vector<Id>{9, 9} && r.awards_envoy && r.condemn_prohibited &&
                r.auto_spreads && r.envoy_pressure == -2 && r.anyone_condemns_favor == 5;
     };
     check(intact(copy), "independent religion copy");
-    auto moved = ReligionData::Move(std::move(copy));
+    auto moved = GameCore::Game::ReligionData::Move(std::move(copy));
     check(intact(moved) && copy.type == 2 && copy.founded_turn == 17, "move retains source scalars");
 
-    c6::test::ConstructionFixture f;
+    Simulation::Test::ConstructionFixture f;
     f.faith.pantheon_player = 4;
-    auto game = GameReligion::Construct(f.map, f, f.faith);
+    auto game = GameCore::Game::Religion::Construct(f.map, f, f.faith);
     check(game.GetMinimumFaithNextPantheon() == INT32_MAX && game.GetReligions().empty() &&
           game.archive_id == 0x9ffff && f.faith.pantheon_player == none, "before religion initialization");
     game.Initialize(f.faith);
     check(game.GetMinimumFaithNextPantheon() == 25, "initialization applies pantheon rules");
-    c6::components::Context context;
-    c6::components::Game registry(context, {});
-    check(!GameReligion::Get(registry), "missing religion component");
-    registry.AddComponent(std::make_unique<c6::components::Component>(), "Other");
+    Simulation::Components::Context context;
+    Simulation::Components::Game registry(context, {});
+    check(!GameCore::Game::Religion::Get(registry), "missing religion component");
+    registry.AddComponent(std::make_unique<Simulation::Components::Component>(), "Other");
     registry.AddComponent(std::make_unique<GameReligionComponent>(game, f.faith), "GameReligion");
     registry.religion_index = 1;
-    check(GameReligion::Get(registry) == &game, "registered religion component");
+    check(GameCore::Game::Religion::Get(registry) == &game, "registered religion component");
 
     f.game.players[1].id = 1;
     f.game.players[1].game = &f.game;
     f.game.grants = &f.grants;
     f.faith.players[1] = {7, 982};
     f.processor.players[0].valid = f.processor.players[1].valid = true;
-    auto owner = PlayerReligion::Construct(&f.game.players[1]);
+    auto owner = GameCore::Player::Religion::Construct(&f.game.players[1]);
     check(&owner.GetPlayer() == &f.game.players[1] && owner.id == 1 && owner.archive_id == UINT32_MAX &&
           !owner.unsubscribe && owner.strength_by_religion.empty() && owner.belief_yields.empty() &&
           owner.worship_modifiers.empty() && !owner.spread_distance && !owner.spread_tech &&
           !owner.great_person_founder && !owner.start_inquisition_charges &&
           !f.faith.players[1].pantheon && !f.faith.players[1].faith_q8,
           "construction zeroes archive fields before registration, subscription and reset");
-    check(PlayerReligion::Construct(nullptr).id == none, "unbound religion player");
+    check(GameCore::Player::Religion::Construct(nullptr).id == none, "unbound religion player");
     CityView view{f.city.city, owner, {1, 2}};
-    auto city = CityReligion::Default();
+    auto city = GameCore::City::Religion::Default();
     check(!city.parent && city.entries.empty() && city.majority == none && city.next == none &&
           city.GetLastRealReligion() == none && !city.turns && !city.pressure_modifier &&
           !city.ignore_combat && !city.ignore_pressure && !city.extra_promotions &&
@@ -673,7 +673,7 @@ void construction() {
     city.turns = 7;
     city.ignore_combat = true;
     city.extra_promotions = 2;
-    auto snapshot = CityReligion::Copy(city);
+    auto snapshot = GameCore::City::Religion::Copy(city);
     city.entries.clear();
     check(snapshot.parent == &view && snapshot.entries.size() == 9 && snapshot.entries.back().initiated &&
           snapshot.GetLastRealReligion() == 2 && snapshot.majority == none && snapshot.turns == 7 &&
@@ -734,7 +734,7 @@ void lookup_and_state() {
     check(s.GetMajorityReligion() == 2 && s.previous_majority == 1, "retain previous nonempty");
     s.SetMajorityReligion(2);
     check(s.previous_majority == 2, "same value still updates previous majority");
-    PlayerReligion other{1};
+    GameCore::Player::Religion other{1};
     const CityView replacement{f.city, other, {0, 0}};
     s.Initialize(replacement);
     check(s.entries.empty() && &s.GetCity() == &replacement && &s.GetPlayer() == &other &&
@@ -747,10 +747,10 @@ void lookup_and_state() {
           s.entries.size() == 2, "initiation first match and absent");
     s.SetInitiated(1, false);
     check(!s.HasBeenInitiated(1), "clear initiation");
-    check(CityReligion::MatchesInitiationQuery(1, s.entries[0]) &&
-          !CityReligion::MatchesInitiationQuery(4, s.entries[0]) &&
-          CityReligion::MatchesInitiationUpdate(1, s.entries[1]) &&
-          !CityReligion::MatchesInitiationUpdate(none, s.entries[1]),
+    check(GameCore::City::Religion::MatchesInitiationQuery(1, s.entries[0]) &&
+          !GameCore::City::Religion::MatchesInitiationQuery(4, s.entries[0]) &&
+          GameCore::City::Religion::MatchesInitiationUpdate(1, s.entries[1]) &&
+          !GameCore::City::Religion::MatchesInitiationUpdate(none, s.entries[1]),
           "both initiation predicates compare only religion type");
     s.ChangeNumExtraPromotions(INT32_MAX);
     s.ChangeNumExtraPromotions(1);
@@ -848,8 +848,8 @@ void majority_and_conquest() {
     f.owner.suzerain = none;
     check(s.CanConvert(f.game), "no suzerain");
 
-    PlayerReligion new_owner{8};
-    c6::City conquered{2, 0};
+    GameCore::Player::Religion new_owner{8};
+    Simulation::City conquered{2, 0};
     CityView replacement{conquered, new_owner, {3, 2}};
     s.DoConquest(1, 8, replacement, f.game);
     check(s.parent == &replacement && s.majority == 2 && s.previous_majority == 1 &&
@@ -1014,9 +1014,9 @@ void incoming_and_forecast() {
     target.majority = 2;
     target.entries = {{2, 5, 11 * unit}, {1, 1, 3 * unit}};
     CityView source_view{f.city, source_owner, {4, 2}};
-    CityReligion source{&source_view};
+    GameCore::City::Religion source{&source_view};
     source.majority = 1;
-    CityReligion* cities[]{&target, &source};
+    GameCore::City::Religion* cities[]{&target, &source};
     game.ever_alive_cities = cities;
     game.alive_cities = cities;
     source_owner.spread_distance = 1;
@@ -1067,9 +1067,9 @@ void incoming_and_forecast() {
     target.RecomputeNextReligion(game);
     check(target.next == none && !target.turns, "already majority");
     CityView other_view{f.city, source_owner, {3, 3}};
-    CityReligion other{&other_view};
+    GameCore::City::Religion other{&other_view};
     other.majority = 1;
-    CityReligion* both[]{&other, &source};
+    GameCore::City::Religion* both[]{&other, &source};
     game.ever_alive_cities = both;
     target.SetNextReligionDirty();
     target.RecomputeNextReligion(game);

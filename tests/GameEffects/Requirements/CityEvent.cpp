@@ -13,39 +13,39 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
 struct Fixture {
-    diplomacy::DiplomaticRelations game{3};
-    diplomacy::PlayerDiplomacy states[3];
-    initialization::Player players[3];
+    GameCore::Game::DiplomaticRelations game{3};
+    GameCore::Player::Diplomacy states[3];
+    GameCore::Player::Instance players[3];
     PlayerView a{players[0]}, b{players[1]}, c{players[2]};
     const PlayerView* views[3]{&a, &b, &c};
     int turn = 20;
     int majors[3]{0, 1, 2};
     bool alive[3]{true, true, true};
     PlayerSignals signals;
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     PlayerQueries q{signals,
         [](const Object& o) -> std::optional<int> { if (o) return o->GetInstanceId(); return {}; },
         [this](int id) { return id >= 0 && id < 3 ? views[id] : nullptr; }};
     RelationQueries r{game, turn, majors, [this](int id) { return alive[id]; }};
-    deals::Treaties treaties{game, {}, {}, majors};
-    deals::Context context;
-    diplomacy::WarContext war{context};
-    diplomacy::ProposalEffects promises{war};
-    congress::EmergencyStore emergencies;
-    city_transfer::Diplomacy history;
-    religion::PlayerReligion faith{0};
-    found_city::Record home{{0, 41}, faith}, abroad{{1, 43}, faith};
+    Deals::Treaties treaties{game, {}, {}, majors};
+    Deals::Context context;
+    Diplomacy::WarContext war{context};
+    Diplomacy::ProposalEffects promises{war};
+    Congress::EmergencyStore emergencies;
+    GameCore::AI::Diplomatic history;
+    GameCore::Player::Religion faith{0};
+    GameCore::City::Instance home{{0, 41}, faith}, abroad{{1, 43}, faith};
     CityEventSignals events{q, r, promises, emergencies,
-        [this](const Object& o) -> std::optional<const found_city::Record*> {
+        [this](const Object& o) -> std::optional<const GameCore::City::Instance*> {
             if (!o) return {};
             if (o->GetInstanceId() == 0) return &home;
             if (o->GetInstanceId() == 1) return &abroad;
@@ -66,7 +66,7 @@ struct Fixture {
     }
 
     template<class T> void registration(std::string_view name) {
-        modifiers::RequirementSystem system;
+        GameEffects::RequirementSystem system;
         check(name == T::GetTypeName() && events.Register(system, 9, name), "leaf name");
         auto leaf = system.leaf_types.at(9).create();
         check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "registered leaf type");
@@ -75,38 +75,38 @@ struct Fixture {
 
 void registration() {
     Fixture f;
-    f.registration<CityOriginalOwner>("REQUIREMENT_CITY_IS_ORIGINAL_OWNER");
-    f.registration<CityTransferTypeMatches>("REQUIREMENT_CITY_TRANSFER_TYPE_MATCHES");
-    f.registration<FriendlyCityOccupied>("REQUIREMENT_CITY_OCCUPIED_FRIEND");
-    f.registration<CityConverted>("REQUIREMENT_CITY_CONVERTED");
-    f.registration<CityLiberated>("REQUIREMENT_CITY_LIBERATED");
-    f.registration<CityOccupied>("REQUIREMENT_CITY_OCCUPIED");
-    f.registration<CityOwnerAllyIsAtWar>("REQUIREMENT_CITY_OWNER_ALLY_AT_WAR");
-    f.registration<CityRazed>("REQUIREMENT_CITY_RAZED");
+    f.registration<GameEffects::Requirements::CityOriginalOwner>("REQUIREMENT_CITY_IS_ORIGINAL_OWNER");
+    f.registration<GameEffects::Requirements::CityTransferTypeMatches>("REQUIREMENT_CITY_TRANSFER_TYPE_MATCHES");
+    f.registration<GameEffects::Requirements::FriendlyCityOccupied>("REQUIREMENT_CITY_OCCUPIED_FRIEND");
+    f.registration<GameEffects::Requirements::CityConverted>("REQUIREMENT_CITY_CONVERTED");
+    f.registration<GameEffects::Requirements::CityLiberated>("REQUIREMENT_CITY_LIBERATED");
+    f.registration<GameEffects::Requirements::CityOccupied>("REQUIREMENT_CITY_OCCUPIED");
+    f.registration<GameEffects::Requirements::CityOwnerAllyIsAtWar>("REQUIREMENT_CITY_OWNER_ALLY_AT_WAR");
+    f.registration<GameEffects::Requirements::CityRazed>("REQUIREMENT_CITY_RAZED");
     check(f.signals.occupied.Empty() && f.signals.last_occupied.Empty() && f.signals.built.Empty() &&
           f.signals.destroyed.Empty() && f.events.loyalty.Empty() && f.events.razed.Empty() &&
           f.events.liberated.Empty() && f.events.converted.Empty() && f.r.started.Empty() &&
           f.r.war.Empty() && f.r.peace.Empty(), "all handles released");
-    modifiers::RequirementSystem system;
+    GameEffects::RequirementSystem system;
     check(!f.events.Register(system, 1, "UNKNOWN"), "unknown requirement");
 }
 
 void test_history() {
     Fixture f;
-    CityOriginalOwner original(f.events);
-    CityTransferTypeMatches matches(f.events);
+    GameEffects::Requirements::CityOriginalOwner original(f.events);
+    GameEffects::Requirements::CityTransferTypeMatches matches(f.events);
     f.events.transfer_type = [](const Parameters&) { return "TRANSFER_TEST"; };
     f.home.identity.original_owner = 0;
     f.abroad.identity.original_owner = 0;
-    f.home.transfer = initialization::MakeHash("TRANSFER_TEST");
+    f.home.transfer = GameCore::Utilities::MakeHash("TRANSFER_TEST");
     check(original.Initialize(f.params) && matches.Initialize(f.params) &&
-          original.Test() == NeverMet && matches.Test() == NeverMet, "subject takes precedence");
+          original.Test() == GameEffects::RequirementState::NeverMet && matches.Test() == GameEffects::RequirementState::NeverMet, "subject takes precedence");
     f.params.subject = std::make_shared<ModifierObject>(2);
     check(original.Initialize(f.params) && matches.Initialize(f.params) &&
           !original.IsMet() && !matches.IsMet(), "stale city blocks fallback");
     f.params.subject.reset();
     check(original.Initialize(f.params) && matches.Initialize(f.params) &&
-          original.Test() == AlwaysMet && matches.Test() == AlwaysMet, "context fallback");
+          original.Test() == GameEffects::RequirementState::AlwaysMet && matches.Test() == GameEffects::RequirementState::AlwaysMet, "context fallback");
     f.home.key.owner = -1;
     check(original.IsMet() && matches.IsMet(), "frozen state");
     check(original.Initialize(f.params) && matches.Initialize(f.params) &&
@@ -117,14 +117,14 @@ void test_history() {
 
 void occupation() {
     Fixture f;
-    using enum city_transfer::Step;
-    CityOccupied owner(f.events), any(f.events);
-    FriendlyCityOccupied friendly(f.events);
+    using enum Simulation::CityTransfer::Step;
+    GameEffects::Requirements::CityOccupied owner(f.events), any(f.events);
+    GameEffects::Requirements::FriendlyCityOccupied friendly(f.events);
     check(owner.Initialize(f.params) && friendly.Initialize(f.params), "occupation init");
     f.events.only_owners_city = [](const Parameters&) { return false; };
     check(any.Initialize(f.params), "unrestricted init");
     f.history.SetOccupyingOriginalCity(1, true);
-    check(any.Test() == NotMet, "ignore self");
+    check(any.Test() == GameEffects::RequirementState::NotMet, "ignore self");
     f.history.SetOccupyingOriginalCity(2, true);
     f.game.SetHasDeclaredFriendship(0, 2, true, f.turn);
     f.events.Forward(occupied, f.home, 2);
@@ -134,7 +134,7 @@ void occupation() {
     f.r.started.Emit(&f.b);
     check(any.IsMet() && !owner.IsMet() && friendly.IsMet(), "friend and unrestricted occupation");
     f.treaties.alive = std::span{f.majors}.first(2);
-    check(any.Test() == NotMet, "nonliving original owner");
+    check(any.Test() == GameEffects::RequirementState::NotMet, "nonliving original owner");
     f.history.SetOccupyingOriginalCity(0, true);
     f.events.Forward(last_occupied, f.abroad, 2);
     check(!owner.IsMet(), "owner event filter");
@@ -162,16 +162,16 @@ void occupation() {
 
 void decisions() {
     Fixture f;
-    using enum city_transfer::Step;
-    CityLiberated freed(f.events), any(f.events);
-    CityRazed burned(f.events), unrestricted(f.events);
+    using enum Simulation::CityTransfer::Step;
+    GameEffects::Requirements::CityLiberated freed(f.events), any(f.events);
+    GameEffects::Requirements::CityRazed burned(f.events), unrestricted(f.events);
     check(freed.Initialize(f.params) && burned.Initialize(f.params), "default decision leaves");
     f.events.only_owners_city = [](const Parameters&) { return false; };
     check(any.Initialize(f.params) && unrestricted.Initialize(f.params), "wide decision leaves");
     f.history.ChangeNumCitiesLiberated(2, 1);
-    check(freed.Test() == NotMet && any.Test() == NotMet, "unknown third party");
+    check(freed.Test() == GameEffects::RequirementState::NotMet && any.Test() == GameEffects::RequirementState::NotMet, "unknown third party");
     f.game.SetHasMet(0, 2, f.turn);
-    check(freed.Test() == AlwaysMet && any.Test() == AlwaysMet, "zero owner count scans met players");
+    check(freed.Test() == GameEffects::RequirementState::AlwaysMet && any.Test() == GameEffects::RequirementState::AlwaysMet, "zero owner count scans met players");
     f.events.Forward(liberated, f.home, 2);
     check(!freed.IsMet() && !any.IsMet(), "wrong liberator");
     f.events.Forward(liberated, f.abroad, 1);
@@ -179,25 +179,25 @@ void decisions() {
     f.history.ChangeNumCitiesLiberated(2, -1);
     f.history.ChangeNumCitiesLiberated(0, 1);
     f.events.Forward(liberated, f.home, 1);
-    check(freed.GetState() == AlwaysMet && any.Test() == NotMet, "owner shortcut and self not met");
+    check(freed.GetState() == GameEffects::RequirementState::AlwaysMet && any.Test() == GameEffects::RequirementState::NotMet, "owner shortcut and self not met");
     f.history.ChangeNumCitiesRazed(2, 1);
-    check(unrestricted.Test() == NotMet, "raze test always reads owner count");
+    check(unrestricted.Test() == GameEffects::RequirementState::NotMet, "raze test always reads owner count");
     f.history.ChangeNumCitiesRazed(0, 1);
     f.events.Forward(razed, f.home, 0);
     check(!burned.IsMet() && !unrestricted.IsMet(), "wrong razer");
     f.events.Forward(razed, f.abroad, 2);
     check(!burned.IsMet() && unrestricted.IsMet(), "previous owner filter");
     f.events.Forward(razed, f.abroad, 0);
-    check(burned.GetState() == AlwaysMet, "positive raze count");
+    check(burned.GetState() == GameEffects::RequirementState::AlwaysMet, "positive raze count");
 }
 
 void alliances() {
     Fixture f;
-    CityOwnerAllyIsAtWar ally(f.events);
+    GameEffects::Requirements::CityOwnerAllyIsAtWar ally(f.events);
     check(ally.Initialize(f.params) && !ally.IsMet(), "ally starts at peace");
     f.game.war_types[f.game.index(2,0)] = 1;
     f.r.war.Emit(f.a, f.b, 1, false);
-    check(!ally.IsMet() && ally.Test() == Met, "ignore unrelated declaration");
+    check(!ally.IsMet() && ally.Test() == GameEffects::RequirementState::Met, "ignore unrelated declaration");
     f.r.war.Emit(f.a, f.c, 1, false);
     check(ally.IsMet(), "ally defending");
     f.game.war_types[f.game.index(2,0)] = -1;
@@ -207,7 +207,7 @@ void alliances() {
     f.game.war_types[f.game.index(2,0)] = 1;
     check(ally.Initialize(f.params) && ally.IsMet(), "reverse pair");
     f.params.subject = f.params.context;
-    CityOwnerAllyIsAtWar outsider(f.events);
+    GameEffects::Requirements::CityOwnerAllyIsAtWar outsider(f.events);
     check(!outsider.Initialize(f.params), "unrelated city");
     f.events.alliance = {};
     check(!outsider.Initialize(f.params), "missing alliance");
@@ -215,7 +215,7 @@ void alliances() {
 
 void conversion() {
     Fixture f;
-    CityConverted leaf(f.events);
+    GameEffects::Requirements::CityConverted leaf(f.events);
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "initial conversion");
     constexpr auto type = 0xef5ea8c1u;
     auto& record = f.states[0].promises[1][type];
@@ -234,7 +234,7 @@ void conversion() {
     emergency.data = {f.home.key.id};
     f.events.SetHasCityConvertedBy(0, 1, true, f.home.key);
     disconnect();
-    check(called && !leaf.IsMet() && leaf.Test() == Met && record.broken &&
+    check(called && !leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::Met && record.broken &&
           record.broken_turn == f.turn && f.states[0].GetIncursionsSince(1, type, f.turn - 1) == 1,
           "same-city emergency suppresses invalidation only");
     emergency.data = {f.home.key.id + 1, f.home.key.id};
@@ -255,12 +255,12 @@ void conversion() {
     f.events.SetHasCityConvertedBy(0, 1, true, f.home.key);
     check(leaf.IsMet(), "other emergency data kind");
     f.views[1] = nullptr;
-    check(leaf.Test() == NotMet, "unresolved subject");
+    check(leaf.Test() == GameEffects::RequirementState::NotMet, "unresolved subject");
 }
 
 void release_listeners() {
     Fixture f;
-    std::unique_ptr<SimpleRequirement> leaf = std::make_unique<CityOccupied>(f.events);
+    std::unique_ptr<GameEffects::Requirements::SimpleRequirement> leaf = std::make_unique<GameEffects::Requirements::CityOccupied>(f.events);
     check(leaf->Initialize(f.params) && !f.signals.occupied.Empty() &&
           !f.signals.last_occupied.Empty() && !f.signals.built.Empty() &&
           !f.signals.destroyed.Empty() && !f.events.loyalty.Empty(), "occupation listeners bound");
@@ -269,7 +269,7 @@ void release_listeners() {
           f.signals.built.Empty() && f.signals.destroyed.Empty() && f.events.loyalty.Empty(),
           "virtual delete drops every occupation listener");
 
-    auto converted = std::make_shared<CityConverted>(f.events);
+    auto converted = std::make_shared<GameEffects::Requirements::CityConverted>(f.events);
     check(converted->Initialize(f.params) && !f.events.converted.Empty(), "conversion bound");
     converted.reset();
     check(f.events.converted.Empty(), "shared release drops conversion listener");
@@ -277,13 +277,13 @@ void release_listeners() {
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(FriendlyCityOccupied(f.events));
-    CheckFreshRequirement(CityConverted(f.events));
-    CheckFreshRequirement(CityLiberated(f.events));
-    CheckFreshRequirement(CityOccupied(f.events));
-    CheckFreshRequirement(CityOwnerAllyIsAtWar(f.events));
-    CheckFreshRequirement(CityRazed(f.events));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::FriendlyCityOccupied(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::CityConverted(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::CityLiberated(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::CityOccupied(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::CityOwnerAllyIsAtWar(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::CityRazed(f.events));
 }
 
 } // namespace

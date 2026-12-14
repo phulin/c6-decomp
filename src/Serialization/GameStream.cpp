@@ -25,13 +25,13 @@
 #include <deque>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x2824810
-void UninitializeAutoplay(Autoplay&) {}
+void UninitializeAutoplay(GameCore::Game::Autoplay::Manager&) {}
 
 // Linux XP2 RVA 0x2a0b2d0
-void UninitializeProcessor(Processor& processor) {
+void UninitializeProcessor(GameCore::Phase::Processor& processor) {
     UninitializeAutoplay(processor.autoplay);
 }
 
@@ -112,37 +112,37 @@ Hash RuleStream::PlacementID() { return 0xf3e6941e; }
 
 // Linux XP2 RVA 0x2bef160
 void RuleStream::WritePlacement(std::ostream& out) {
-    message_stream::Write(out, PlacementID());
-    message_stream::Write(out, 1u);
+    MessageStream::Write(out, PlacementID());
+    MessageStream::Write(out, 1u);
 }
 
 // Linux XP2 RVA 0x2bef150
 void RuleStream::ReadPlacement(std::istream& in, Hash& version) {
-    message_stream::Read(in, version);
+    MessageStream::Read(in, version);
 }
 
 // Linux XP2 RVA 0x2bec510
 void RuleStream::Write(std::ostream& out) const {
-    message_stream::Write(out, 1u);
-    message_stream::Write(out, 1u);
+    MessageStream::Write(out, 1u);
+    MessageStream::Write(out, 1u);
     WritePlacement(out);
 }
 
 // Linux XP2 RVA 0x2bec460
-void RuleStream::Read(std::istream& in, components::Game* game) {
-    auto* placement = game && game->rules ? components::PlacementRules::Get(*game->rules) : nullptr;
+void RuleStream::Read(std::istream& in, Components::Game* game) {
+    auto* placement = game && game->rules ? GameCore::Rules::Placement::Instance::Get(*game->rules) : nullptr;
     auto& target = placement ? placement->last_read_version : placement_version;
     Hash version, key;
-    message_stream::Read(in, version);
+    MessageStream::Read(in, version);
     if (version == 1) {
         Hash ignored;
-        message_stream::Read(in, ignored);
-        message_stream::Read(in, key);
+        MessageStream::Read(in, ignored);
+        MessageStream::Read(in, key);
         if (key == PlacementID()) ReadPlacement(in, target);
         return;
     }
     do {
-        message_stream::Read(in, key);
+        MessageStream::Read(in, key);
         if (key == PlacementID()) ReadPlacement(in, target);
         else if (read_legacy_rule) read_legacy_rule(key, in);
     } while (key);
@@ -154,22 +154,22 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     const auto& game = stream.game;
     auto save = [&](GameRecord record) {
         if (record == history && game.components) {
-            if (const auto* manager = c6::history::Manager::Get(*game.components)) {
+            if (const auto* manager = GameCore::Game::History::Manager::Get(*game.components)) {
                 out << *manager;
                 return;
             }
         }
         stream.write(record, out);
     };
-    message_stream::Write(out, Id{22});
+    MessageStream::Write(out, Id{22});
     stream.rules.Write(out);
     game.processor.Write(out, stream.turns.world);
-    message_stream::Write(out, game.GetCurrentGameTurn());
-    message_stream::Write(out, game.GetMaxGameTurns());
+    MessageStream::Write(out, game.GetCurrentGameTurn());
+    MessageStream::Write(out, game.GetMaxGameTurns());
     WritePlayerID(out, game.GetLocalPlayer());
     if (const auto* state = OwnedState(stream.game)) {
         const auto& parameters = state->keyed_parameters;
-        message_stream::WriteAttributes(out, parameters.scalars, parameters.arrays);
+        MessageStream::WriteAttributes(out, parameters.scalars, parameters.arrays);
     } else save(keyed_parameters);
     save(map);
     save(religion);
@@ -180,7 +180,7 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     out << game.gameplay;
     for (auto section : after_random) save(section.record);
     for (auto section : before_pause) save(section.record);
-    message_stream::Write(out, stream.pause.paused);
+    MessageStream::Write(out, stream.pause.paused);
     save(game_effects);
     stream.deals.Write(out);
     save(notifications);
@@ -202,7 +202,7 @@ void restore_free_cities(GameStream& stream) {
     stream.run(RestoreStep::resolve_free_cities);
     for (Id id = 0; id < 64; ++id) {
         auto& slot = game.config.slots[id];
-        if (slot.level != initialization::free_cities) continue;
+        if (slot.level != Initialization::free_cities) continue;
         game.InitializePlayer(id);
         slot.alive = true;
         break;
@@ -221,7 +221,7 @@ void restore_plots(GameStream& stream) {
     }
     auto& cities = map ? map->EditCities() : land->builder.game;
     if (map) map->GetCityPlots().RestorePlotYieldData();
-    else map::CityPlots{cities}.RestorePlotYieldData();
+    else GameCore::Map::CityPlots{cities}.RestorePlotYieldData();
     cities.RestoreValidDomainData();
     if (!land) {
         stream.run(RestoreStep::district_domains);
@@ -258,13 +258,13 @@ void post_load(GameStream& stream) {
     auto& game = stream.game;
     game.InitializeLocalPlayer();
     restore_plots(stream);
-    if (stream.monitor) yield_monitor::EditInstance(*stream.monitor).Initialize();
+    if (stream.monitor) YieldMonitor::EditInstance(*stream.monitor).Initialize();
     else stream.run(RestoreStep::yield_monitor);
     if (game.graphs) {
         game.graphs->techs.InitializePostLoad();
         game.graphs->culture.InitializePostLoad();
     } else {
-        auto* tech = game.components ? research::GameTechs::Edit(*game.components) : nullptr;
+        auto* tech = game.components ? GameCore::Game::Techs::Edit(*game.components) : nullptr;
         if (tech) tech->InitializePostLoad();
         else stream.run(RestoreStep::techs);
         stream.run(RestoreStep::culture);
@@ -275,7 +275,7 @@ void post_load(GameStream& stream) {
     for (auto id : game.GetWasEverAlive()) game.GetPlayer(id)->InitializePostLoad();
     if (game.components) game.components->rules->InitializePostLoad();
     else stream.run(RestoreStep::rules);
-    auto* camps = game.components ? BarbarianManager::Edit(*game.components) : nullptr;
+    auto* camps = game.components ? GameCore::Barbarian::Manager::Edit(*game.components) : nullptr;
     if (camps) camps->InitializePostLoad();
     else stream.run(RestoreStep::barbarians);
     game.InitializeVictoryConditions();
@@ -305,28 +305,28 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     auto& game = stream.game;
     auto load = [&](GameRecord record) {
         if (record == history && game.components) {
-            if (auto* manager = c6::history::Manager::Edit(*game.components)) {
+            if (auto* manager = GameCore::Game::History::Manager::Edit(*game.components)) {
                 in >> *manager;
                 return;
             }
         }
         stream.read(record, in);
         if (record == GameRecord::climate && game.components)
-            if (auto* live = c6::climate::Manager::Edit(*game.components))
+            if (auto* live = GameCore::Game::Climate::Manager::Edit(*game.components))
                 live->PostUnserialize(game.GetCurrentGameTurn());
     };
     stream.Reset();
     Id version, local;
-    message_stream::Read(in, version);
+    MessageStream::Read(in, version);
     if (version >= 14) stream.rules.Read(in, game.components);
     game.processor.Read(in, game.config, stream.turns.world);
-    message_stream::Read(in, game.processor.turn);
-    message_stream::Read(in, game.max_turns);
+    MessageStream::Read(in, game.processor.turn);
+    MessageStream::Read(in, game.max_turns);
     ReadPlayerID(in, local);
     game.SetLocalPlayer(local);
     if (auto* state = OwnedState(game)) {
         auto& parameters = state->keyed_parameters;
-        message_stream::ReadAttributes(in, parameters.scalars, parameters.arrays);
+        MessageStream::ReadAttributes(in, parameters.scalars, parameters.arrays);
     } else load(keyed_parameters);
     load(map);
     if (version >= 9) load(religion);
@@ -346,9 +346,9 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         if (version >= section.since) load(section.record);
     if (version <= 16) {
         Id obsolete;
-        message_stream::Read(in, obsolete);
+        MessageStream::Read(in, obsolete);
     }
-    if (version >= 16) message_stream::Read(in, stream.pause.paused);
+    if (version >= 16) MessageStream::Read(in, stream.pause.paused);
     stream.turns.WaitForJobs();
     load(game_effects);
     if (version >= 5) stream.deals.Read(in);
@@ -360,14 +360,14 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
 }
 
 namespace {
-plot_yield::YieldTypes ResolveYields(auto index) {
-    plot_yield::YieldTypes types;
-    types.faith = index(plot_yield::faith);
-    types.culture = index(plot_yield::culture);
-    types.food = index(plot_yield::food);
-    types.gold = index(plot_yield::gold);
-    types.production = index(plot_yield::production);
-    types.science = index(plot_yield::science);
+PlotYield::YieldTypes ResolveYields(auto index) {
+    PlotYield::YieldTypes types;
+    types.faith = index(PlotYield::faith);
+    types.culture = index(PlotYield::culture);
+    types.food = index(PlotYield::food);
+    types.gold = index(PlotYield::gold);
+    types.production = index(PlotYield::production);
+    types.science = index(PlotYield::science);
     return types;
 }
 } // namespace
@@ -382,10 +382,10 @@ void IndexSerializer::Initialize() {
 }
 
 // Standalone plot simulations can also supply their own ordered yield rows.
-void IndexSerializer::Initialize(plot_yield::Definitions& defs) {
+void IndexSerializer::Initialize(GameCore::AI::ValueManager& defs) {
     version = 1;
     auto index = [&](Hash type) -> Id {
-        const auto row = std::ranges::find(defs.yields, type, &plot_yield::Yield::hash);
+        const auto row = std::ranges::find(defs.yields, type, &PlotYield::Yield::hash);
         return row == defs.yields.end() ? -1 : static_cast<Id>(row - defs.yields.begin());
     };
     defs.types = yield_types = ResolveYields(index);
@@ -396,10 +396,10 @@ void IndexSerializer::Initialize(plot_yield::Definitions& defs) {
 void IndexSerializer::InitializePostLoad() { version = 1; }
 
 // Linux XP2 RVA 0x2d34280
-void IndexSerializer::SaveVersion(std::ostream& out) const { message_stream::Write(out, Id{1}); }
+void IndexSerializer::SaveVersion(std::ostream& out) const { MessageStream::Write(out, Id{1}); }
 
 // Linux XP2 RVA 0x2d34290
-void IndexSerializer::LoadVersion(std::istream& in) { message_stream::Read(in, version); }
+void IndexSerializer::LoadVersion(std::istream& in) { MessageStream::Read(in, version); }
 
 // Linux XP2 RVA 0x2d342a0
 void IndexSerializer::SetNoVersion() { version = -1; }
@@ -409,15 +409,19 @@ Id IndexSerializer::GetVersion() const { return version; }
 
 using GameCore::Context::Globals;
 
+}
+
+namespace GameCore::Context {
+
 // The simulator borrows the initializer and its configuration. Never leave a
 // borrowed manager or a current-context pointer referring to a destroyed owner.
-void ContextStream::DetachCapabilities() {
+void Instance::DetachCapabilities() {
     auto& bound = stream.game.capability_manager;
     if (m_pkCapabilities && bound == m_pkCapabilities.get()) bound = previous_capabilities;
     previous_capabilities = nullptr;
 }
 
-ContextStream::~ContextStream() {
+Instance::~Instance() {
     DetachCapabilities();
     if (Globals::ms_pkCurrentContext == this) {
         Globals::ms_pkCurrentContext = nullptr;
@@ -426,27 +430,31 @@ ContextStream::~ContextStream() {
 }
 
 // Linux XP2 RVA 0x290bbe0
-bool ContextStream::IsLoading() const { return loading; }
+bool Instance::IsLoading() const { return loading; }
 
 // Linux XP2 RVA 0x290d7f0
-void ContextStream::SetLoadingState(bool value) { loading = value; }
+void Instance::SetLoadingState(bool value) { loading = value; }
 
 // Linux XP2 RVA 0x290caa0
-void ContextStream::InitializeExistingGame() {
+void Instance::InitializeExistingGame() {
     if (scripting) {
-        stream.run(RestoreStep::startup_scripts);
-        stream.game.effects.Run(Step::load_gameplay_scripts);
+        stream.run(Simulation::Initialization::RestoreStep::startup_scripts);
+        stream.game.effects.Run(Simulation::Initialization::Step::load_gameplay_scripts);
     }
-    if (achievements) stream.run(RestoreStep::startup_achievements);
-    if (stream.game.IsInstanced()) stream.run(RestoreStep::startup_summary);
+    if (achievements) stream.run(Simulation::Initialization::RestoreStep::startup_achievements);
+    if (stream.game.IsInstanced()) stream.run(Simulation::Initialization::RestoreStep::startup_summary);
 }
+
+} // namespace GameCore::Context
+
+namespace Simulation::Initialization {
 
 namespace {
 constexpr Hash major_key = 0xfd1bbf76, minor_key = 0x4e33fe49, guid_key = 0xf4e540d8;
 
 // XP2 emits the keys in minor, GUID, major order.
 void write_metadata(std::ostream& out, const Metadata& data) {
-    using message_stream::Write;
+    using MessageStream::Write;
     Write(out, 3u);
     auto scalar = [&](Hash key, Hash value) {
         Write(out, key);
@@ -466,8 +474,8 @@ void write_metadata(std::ostream& out, const Metadata& data) {
 }
 
 Metadata read_metadata(std::istream& in) {
-    plot_yield::PropertyMap fields;
-    message_stream::ReadProperties(in, fields);
+    PlotYield::PropertyMap fields;
+    MessageStream::ReadProperties(in, fields);
     Metadata data;
     if (auto it = fields.find(major_key); it != fields.end()) data.major = it->second.AsUnsigned();
     if (auto it = fields.find(minor_key); it != fields.end()) data.minor = it->second.AsUnsigned();
@@ -503,37 +511,45 @@ GuidFields parse_guid(std::string_view text) {
 const std::string achievement_marker = "CONTEXT_ACHIEVEMENTS";
 } // namespace
 
+}
+
+namespace GameCore::Context {
+
 // Linux XP2 RVA 0x290bde0
-Metadata ContextStream::MakeMetaData() const {
+Simulation::Initialization::Metadata Instance::MakeMetaData() const {
     return {1, 0, "347AB2C4-678F-4AE1-BCC5-211FB7A53AB2"};
 }
 
 // Linux XP2 RVA 0x290bf00
-Id ContextStream::ReadMetaData(const Metadata& data) const {
+Simulation::Initialization::Id Instance::ReadMetaData(const Simulation::Initialization::Metadata& data) const {
     const auto current = MakeMetaData();
     if (data.major > current.major) return 2;
-    const auto guid = parse_guid(data.guid.c_str());
-    return guid == GuidFields{} || guid == parse_guid(current.guid) ? 0 : 2;
+    const auto guid = Simulation::Initialization::parse_guid(data.guid.c_str());
+    return guid == Simulation::Initialization::GuidFields{} || guid == Simulation::Initialization::parse_guid(current.guid) ? 0 : 2;
 }
+
+} // namespace GameCore::Context
+
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x2c11de0
 std::ostream& ContextTrailers::WriteTutorial(std::ostream& out) const {
-    return message_stream::Write(out, tutorial);
+    return MessageStream::Write(out, tutorial);
 }
 
 // Linux XP2 RVA 0x2c11df0
 std::istream& ContextTrailers::ReadTutorial(std::istream& in) {
-    return message_stream::Read(in, tutorial);
+    return MessageStream::Read(in, tutorial);
 }
 
 // Linux XP2 RVA 0x28ec5d0
 std::ostream& ContextTrailers::WriteAchievements(std::ostream& out) const {
-    using message_stream::Write;
+    using MessageStream::Write;
     const auto vector = [&](const auto& rows) {
         Write(out, Hash(rows.size()));
         for (auto value : rows) Write(out, value);
     };
-    message_stream::WriteString(out, achievement_marker);
+    MessageStream::WriteString(out, achievement_marker);
     Write(out, Id{17});
     vector(last_civic_boost);
     vector(last_tech_boost);
@@ -560,12 +576,12 @@ std::ostream& ContextTrailers::WriteAchievements(std::ostream& out) const {
     Write(out, comet_strike);
     Write(out, cities_lost_in_dark_age);
     Write(out, tech_boosts_past_era);
-    return message_stream::WriteString(out, achievement_marker);
+    return MessageStream::WriteString(out, achievement_marker);
 }
 
 // Linux XP2 RVA 0x28ec790
 std::istream& ContextTrailers::ReadAchievements(std::istream& in) {
-    using message_stream::Read;
+    using MessageStream::Read;
     const auto vector = [&](auto& rows) {
         Hash count;
         Read(in, count);
@@ -574,7 +590,7 @@ std::istream& ContextTrailers::ReadAchievements(std::istream& in) {
     };
     // The native reader consumes the two marker strings without comparing them.
     std::string marker;
-    message_stream::ReadString(in, marker);
+    MessageStream::ReadString(in, marker);
     Id version;
     Read(in, version);
     if (version != 17) throw std::runtime_error("expected XP2 achievements version 17");
@@ -598,7 +614,7 @@ std::istream& ContextTrailers::ReadAchievements(std::istream& in) {
     Read(in, count);
     pillaged_districts.clear();
     for (; count; --count) {
-        NotificationTarget key;
+        GameCore::Player::ComponentID key;
         Hash value;
         Read(in, key);
         Read(in, value);
@@ -608,13 +624,17 @@ std::istream& ContextTrailers::ReadAchievements(std::istream& in) {
     Read(in, comet_strike);
     Read(in, cities_lost_in_dark_age);
     Read(in, tech_boosts_past_era);
-    return message_stream::ReadString(in, marker);
+    return MessageStream::ReadString(in, marker);
 }
 
+}
+
+namespace GameCore::Context {
+
 // Linux XP2 RVA 0x290bbf0
-Id ContextStream::Write(std::ostream& out) const {
-    message_stream::Write(out, Id{5});
-    write_metadata(out, MakeMetaData());
+Simulation::Initialization::Id Instance::Write(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, Simulation::Initialization::Id{5});
+    Simulation::Initialization::write_metadata(out, MakeMetaData());
     indices.SaveVersion(out);
     out << stream;
     trailers.WriteTutorial(out);
@@ -623,18 +643,18 @@ Id ContextStream::Write(std::ostream& out) const {
 }
 
 // Linux XP2 RVA 0x290bca0
-Id ContextStream::Read(std::istream& in) {
+Simulation::Initialization::Id Instance::Read(std::istream& in) {
     SetLoadingState(true);
-    Id version;
-    message_stream::Read(in, version);
-    Id result = 2;
+    Simulation::Initialization::Id version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::Initialization::Id result = 2;
     if (version <= 5) {
-        const Metadata metadata = version == 5 ? read_metadata(in) : Metadata{};
+        const Simulation::Initialization::Metadata metadata = version == 5 ? Simulation::Initialization::read_metadata(in) : Simulation::Initialization::Metadata{};
         result = ReadMetaData(metadata);
         if (!result) {
             if (version >= 4) indices.LoadVersion(in);
             else indices.SetNoVersion();
-            if (version <= 1) stream.read(GameRecord::legacy_configuration, in);
+            if (version <= 1) stream.read(Simulation::Initialization::GameRecord::legacy_configuration, in);
             in >> stream;
             trailers.ReadTutorial(in);
             if (version >= 3) trailers.ReadAchievements(in);
@@ -646,22 +666,18 @@ Id ContextStream::Read(std::istream& in) {
     return result;
 }
 
-} // namespace c6::initialization
-
-namespace c6::initialization {
-
 // Linux XP2 RVA 0x24264d0
-const GameCore::Configuration::Game::Instance & ContextStream::GetConfiguration() {
+const GameCore::Configuration::Game::Instance & Instance::GetConfiguration() {
     return stream.game.config;
 }
 
 // Linux XP2 RVA 0x263d890
-GameCore::Configuration::Game::Instance & ContextStream::EditConfiguration() {
+GameCore::Configuration::Game::Instance & Instance::EditConfiguration() {
     return stream.game.config;
 }
 
 // XP2 pending 0x27226b0
-const GameCore::Game::Instance * ContextStream::GetGame() const {
+const GameCore::Game::Instance * Instance::GetGame() const {
     /* XP2 assembly
     0x27226b0: mov    rax,QWORD PTR [rdi+0x28]
     0x27226b4: ret
@@ -670,7 +686,7 @@ const GameCore::Game::Instance * ContextStream::GetGame() const {
 }
 
 // XP2 pending 0x2906890
-GameCore::Game::Instance * ContextStream::GetGame() {
+GameCore::Game::Instance * Instance::GetGame() {
     /* XP2 assembly
     0x2906890: mov    rax,QWORD PTR [rdi+0x28]
     0x2906894: ret
@@ -679,7 +695,7 @@ GameCore::Game::Instance * ContextStream::GetGame() {
 }
 
 // XP2 pending 0x290c000
-void ContextStream::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x290c000: push   rbp
     0x290c001: push   r15
@@ -820,7 +836,7 @@ void ContextStream::Construct() {
 
 // XP2 pending 0x290c200
 // XP2 pending 0x290c310
-void ContextStream::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x290c200: push   r14
     0x290c202: push   rbx
@@ -895,7 +911,7 @@ void ContextStream::Destruct() {
 }
 
 // Linux XP2 RVA 0x290c320
-bool ContextStream::Initialize(Connection configuration, Connection gameplay) {
+bool Instance::Initialize(Connection configuration, Connection gameplay) {
     /* XP2 assembly
     0x290c320: push   r15
     0x290c322: push   r14
@@ -991,7 +1007,7 @@ bool ContextStream::Initialize(Connection configuration, Connection gameplay) {
 }
 
 // Linux XP2 RVA 0x290c460
-void ContextStream::Uninitialize() {
+void Instance::Uninitialize() {
     /* XP2 assembly
     0x290c460: push   r14
     0x290c462: push   rbx
@@ -1089,7 +1105,7 @@ void ContextStream::Uninitialize() {
 }
 
 // XP2 pending 0x290c5d0
-void ContextStream::UnRegisterAutoArchiveTypes() {
+void Instance::UnRegisterAutoArchiveTypes() {
     /* XP2 assembly
     0x290c5d0: push   r15
     0x290c5d2: push   r14
@@ -1293,22 +1309,22 @@ void ContextStream::UnRegisterAutoArchiveTypes() {
 }
 
 // Linux XP2 RVA 0x290c910
-bool ContextStream::IsInitialized() const {
+bool Instance::IsInitialized() const {
     return m_Initialized;
 }
 
 // Linux XP2 RVA 0x290c920
-Database::IDatabaseConnection1 * ContextStream::GetConfigurationDatabase() {
+Database::IDatabaseConnection1 * Instance::GetConfigurationDatabase() {
     return m_pConfigurationDatabase.get();
 }
 
 // Linux XP2 RVA 0x290c930
-Database::IDatabaseConnection1 * ContextStream::GetGameplayDatabase() {
+Database::IDatabaseConnection1 * Instance::GetGameplayDatabase() {
     return m_pGameplayDatabase.get();
 }
 
 // XP2 pending 0x290c940
-bool ContextStream::InitializeDatabase(Database::IDatabaseConnection1 * db) const {
+bool Instance::InitializeDatabase(Database::IDatabaseConnection1 * db) const {
     /* XP2 assembly
     0x290c940: push   rbx
     0x290c941: sub    rsp,0x20
@@ -1333,7 +1349,7 @@ bool ContextStream::InitializeDatabase(Database::IDatabaseConnection1 * db) cons
 }
 
 // XP2 pending 0x290c980
-bool ContextStream::ValidateDatabase(Database::IDatabaseConnection1 * db) const {
+bool Instance::ValidateDatabase(Database::IDatabaseConnection1 * db) const {
     /* XP2 assembly
     0x290c980: push   rax
     0x290c981: mov    rdi,rsp
@@ -1347,27 +1363,27 @@ bool ContextStream::ValidateDatabase(Database::IDatabaseConnection1 * db) const 
 }
 
 // Linux XP2 RVA 0x290c9b0
-const GameCore::Definition::Repository * ContextStream::GetDefinitions() const {
+const GameCore::Definition::Repository * Instance::GetDefinitions() const {
     return m_pkDefinitions.get();
 }
 
 // Linux XP2 RVA 0x290c9c0
-const GameCore::Game::Capabilities::Manager * ContextStream::GetCapabilities() const {
+const GameCore::Game::Capabilities::Manager * Instance::GetCapabilities() const {
     return m_pkCapabilities.get();
 }
 
 // Linux XP2 RVA 0x290c9d0
-GameCore::Game::Capabilities::Manager * ContextStream::EditCapabilities() {
+GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
     return m_pkCapabilities.get();
 }
 
 // Linux XP2 RVA 0x290c9e0
-const GameCore::Tag::Repository * ContextStream::GetTags() const {
+const GameCore::Tag::Repository * Instance::GetTags() const {
     return m_pkTags.get();
 }
 
 // XP2 pending 0x290c9f0
-void ContextStream::SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig) {
+void Instance::SetConfiguration(const ::Data::TypedVariantMap & kSourceConfig) {
     /* XP2 assembly
     0x290c9f0: push   rbp
     0x290c9f1: push   rbx
@@ -1393,7 +1409,7 @@ void ContextStream::SetConfiguration(const ::Data::TypedVariantMap & kSourceConf
 }
 
 // XP2 pending 0x290ca30
-bool ContextStream::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults) {
+bool Instance::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig, GameCore::Interfaces::IErrorResults1 * pkResults) {
     /* XP2 assembly
     0x290ca30: push   rbp
     0x290ca31: push   r14
@@ -1433,7 +1449,7 @@ bool ContextStream::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceCo
 }
 
 // XP2 pending 0x290cd10
-GameCore::WorldBuilder::Manager & ContextStream::GetWorldBuilder() {
+GameCore::WorldBuilder::Manager & Instance::GetWorldBuilder() {
     /* XP2 assembly
     0x290cd10: push   rbx
     0x290cd11: mov    rbx,rdi
@@ -1451,7 +1467,7 @@ GameCore::WorldBuilder::Manager & ContextStream::GetWorldBuilder() {
 }
 
 // XP2 pending 0x290cd40
-bool ContextStream::RestoreVisualState() {
+bool Instance::RestoreVisualState() {
     /* XP2 assembly
     0x290cd40: mov    rdi,QWORD PTR [rdi+0x28]
     0x290cd44: test   rdi,rdi
@@ -1464,7 +1480,7 @@ bool ContextStream::RestoreVisualState() {
 }
 
 // XP2 pending 0x290cd60
-bool ContextStream::InitializeVisualState() {
+bool Instance::InitializeVisualState() {
     /* XP2 assembly
     0x290cd60: mov    rdi,QWORD PTR [rdi+0x28]
     0x290cd64: test   rdi,rdi
@@ -1476,13 +1492,17 @@ bool ContextStream::InitializeVisualState() {
     ::xp2::unimplemented(0x290cd60);
 }
 
+} // namespace GameCore::Context
+
+namespace Simulation::Initialization {
+
 namespace {
 using Query = std::unique_ptr<Database::IDatabaseQuery1>;
 
-capabilities::Rules ReadCapabilities(Database::IDatabaseConnection1& db) {
+Capabilities::Rules ReadCapabilities(Database::IDatabaseConnection1& db) {
     Query count(db.Query("SELECT Count(*) FROM GameCapabilities", -1));
     Query rows(db.Query("SELECT T.Hash FROM GameCapabilities GC INNER JOIN Types T on GC.GameCapability = T.Type", -1));
-    capabilities::Rules rules;
+    Capabilities::Rules rules;
     rules.rows_available = bool(rows);
     if (count && rows && count->Step()) {
         rules.count = count->GetInt(0);
@@ -1493,11 +1513,11 @@ capabilities::Rules ReadCapabilities(Database::IDatabaseConnection1& db) {
     return rules;
 }
 
-TagRepository ReadTags(Database::IDatabaseConnection1& db) {
-    std::vector<TagRepository::TypeRow> types;
+GameCore::Tag::Repository ReadTags(Database::IDatabaseConnection1& db) {
+    std::vector<GameCore::Tag::Repository::TypeRow> types;
     std::vector<std::string> vocabularies;
-    std::vector<TagRepository::TagRow> tags;
-    std::vector<TagRepository::Link> links;
+    std::vector<GameCore::Tag::Repository::TagRow> tags;
+    std::vector<GameCore::Tag::Repository::Link> links;
     if (Query count{db.Query("select count(*), count(distinct Type) from TypeTags", -1)}; count && count->Step()) {
         links.reserve(count->GetInt(0));
         types.reserve(count->GetInt(1));
@@ -1528,12 +1548,16 @@ TagRepository ReadTags(Database::IDatabaseConnection1& db) {
     if (Query rows{db.Query("SELECT Type, Tag from TypeTags", -1)}) {
         while (rows->Step()) links.push_back({save(rows->GetText(0)), save(rows->GetText(1))});
     }
-    return TagRepository::Construct(types, vocabularies, tags, links);
+    return GameCore::Tag::Repository::Construct(types, vocabularies, tags, links);
 }
 } // namespace
 
+}
+
+namespace GameCore::Context {
+
 // Linux XP2 RVA 0x290cda0
-void ContextStream::StartupGame() {
+void Instance::StartupGame() {
     /* XP2 assembly
     0x290cda0: push   rbp
     0x290cda1: push   r15
@@ -1679,20 +1703,20 @@ void ContextStream::StartupGame() {
     */
     auto* db = m_pGameplayDatabase.get();
     m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
-    auto rules = ReadCapabilities(*db);
-    auto manager = std::make_unique<capabilities::Manager>(&rules);
+    auto rules = Simulation::Initialization::ReadCapabilities(*db);
+    auto manager = std::make_unique<GameCore::Game::Capabilities::Manager>(&rules);
     auto& bound = stream.game.capability_manager;
     if (!m_pkCapabilities) previous_capabilities = bound;
     if (bound) manager->engine = bound->engine;
     bound = manager.get();
     m_pkCapabilities = std::move(manager);
-    m_pkTags = std::make_unique<TagRepository>(ReadTags(*db));
+    m_pkTags = std::make_unique<GameCore::Tag::Repository>(Simulation::Initialization::ReadTags(*db));
     m_pkDefinitions->Initialize(db);
     indices.Initialize();
 }
 
 // XP2 pending 0x290cfc0
-void ContextStream::RegisterAutoArchiveTypes() {
+void Instance::RegisterAutoArchiveTypes() {
     /* XP2 assembly
     0x290cfc0: push   r15
     0x290cfc2: push   r14
@@ -1916,7 +1940,7 @@ void ContextStream::RegisterAutoArchiveTypes() {
 }
 
 // Linux XP2 RVA 0x290d380
-void ContextStream::ShutdownGame() {
+void Instance::ShutdownGame() {
     /* XP2 assembly
     0x290d380: push   r14
     0x290d382: push   rbx
@@ -2020,7 +2044,7 @@ void ContextStream::ShutdownGame() {
 }
 
 // XP2 pending 0x290d510
-GameCore::Game::Instance * ContextStream::CreateGame() {
+GameCore::Game::Instance * Instance::CreateGame() {
     /* XP2 assembly
     0x290d510: push   rbp
     0x290d511: push   r14
@@ -2059,7 +2083,7 @@ GameCore::Game::Instance * ContextStream::CreateGame() {
 }
 
 // XP2 pending 0x290d590
-GameCore::Tutorial::Instance * ContextStream::CreateTutorial() {
+GameCore::Tutorial::Instance * Instance::CreateTutorial() {
     /* XP2 assembly
     0x290d590: push   rbp
     0x290d591: push   r14
@@ -2098,7 +2122,7 @@ GameCore::Tutorial::Instance * ContextStream::CreateTutorial() {
 }
 
 // XP2 pending 0x290d610
-GameCore::Scripting::Manager * ContextStream::CreateScriptingManager() {
+GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
     /* XP2 assembly
     0x290d610: push   rbp
     0x290d611: push   r14
@@ -2135,7 +2159,7 @@ GameCore::Scripting::Manager * ContextStream::CreateScriptingManager() {
 }
 
 // XP2 pending 0x290d680
-GameCore::WorldBuilder::Manager * ContextStream::CreateWorldBuilderManager() {
+GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
     /* XP2 assembly
     0x290d680: push   rbp
     0x290d681: push   r14
@@ -2172,7 +2196,7 @@ GameCore::WorldBuilder::Manager * ContextStream::CreateWorldBuilderManager() {
 }
 
 // XP2 pending 0x290d6f0
-GameCore::Cache::Context::Instance * ContextStream::CreateCacheContext() {
+GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     /* XP2 assembly
     0x290d6f0: push   rbp
     0x290d6f1: push   r14
@@ -2209,7 +2233,7 @@ GameCore::Cache::Context::Instance * ContextStream::CreateCacheContext() {
 }
 
 // XP2 pending 0x290d880
-GameCore::Tuner::Manager & ContextStream::GetTuner() {
+GameCore::Tuner::Manager & Instance::GetTuner() {
     /* XP2 assembly
     0x290d880: lea    rax,[rdi+0x19e0]
     0x290d887: ret
@@ -2218,7 +2242,7 @@ GameCore::Tuner::Manager & ContextStream::GetTuner() {
 }
 
 // XP2 pending 0x2cb5190
-GameCore::Context::Achievements * ContextStream::EditAchievements() {
+GameCore::Context::Achievements * Instance::EditAchievements() {
     /* XP2 assembly
     0x2cb5190: mov    rax,QWORD PTR [rdi+0x10]
     0x2cb5194: ret
@@ -2227,7 +2251,7 @@ GameCore::Context::Achievements * ContextStream::EditAchievements() {
 }
 
 // XP2 pending 0x2d4d8b0
-GameCore::Scripting::Manager & ContextStream::GetScripting() {
+GameCore::Scripting::Manager & Instance::GetScripting() {
     /* XP2 assembly
     0x2d4d8b0: mov    rax,QWORD PTR [rdi+0x1a18]
     0x2d4d8b7: ret
@@ -2236,7 +2260,7 @@ GameCore::Scripting::Manager & ContextStream::GetScripting() {
 }
 
 // XP2 pending 0x2da4dd0
-GameCore::Tutorial::Instance * ContextStream::GetTutorial() {
+GameCore::Tutorial::Instance * Instance::GetTutorial() {
     /* XP2 assembly
     0x2da4dd0: mov    rax,QWORD PTR [rdi+0x19d8]
     0x2da4dd7: ret
@@ -2244,4 +2268,4 @@ GameCore::Tutorial::Instance * ContextStream::GetTutorial() {
     ::xp2::unimplemented(0x2da4dd0);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Context

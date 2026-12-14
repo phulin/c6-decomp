@@ -140,7 +140,7 @@ void Treasury::Update(const GameCore::Player::Treasury * pkTreasury, bool bUpdat
 void Treasury::Uninitialize() {}
 
 // Linux XP2 RVA 0x27f0e10
-void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer, const c6::TreasuryInputs& inputs) {
+void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer, const Simulation::TreasuryInputs& inputs) {
     /* XP2 assembly
     0x27f0e10: push   r15
     0x27f0e12: push   r14
@@ -205,7 +205,7 @@ void Treasury::Update(const GameCore::Cache::PlayerTreasury::EventStream::Entry&
 }
 
 // Linux XP2 RVA 0x27f0ed0
-c6::FixedPointT<8> Treasury::GetGoldYield() const {
+FixedPointT<8> Treasury::GetGoldYield() const {
     return m_GoldYield.Value();
 }
 
@@ -224,7 +224,7 @@ std::string Treasury::GetGoldYieldToolTip() const {
 }
 
 // Linux XP2 RVA 0x27f0f10
-c6::FixedPointT<8> Treasury::GetGoldBalance() const {
+FixedPointT<8> Treasury::GetGoldBalance() const {
     return m_Variants.m_xGoldBalance;
 }
 

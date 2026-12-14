@@ -3,8 +3,6 @@
 #include <cstdint>
 #include <stdexcept>
 
-namespace c6 {
-
 // Slot lookup deliberately ignores the generation. The full-width invalid ID is distinct.
 template<class T, unsigned BlockSize = 8, unsigned SlotBits = 16>
 struct RecycledIDContainer {
@@ -37,4 +35,3 @@ struct RecycledIDContainer {
         for (std::uint32_t i = 0; i < capacity; ++i) free_slots.push_back(i);
     }
 };
-} // namespace c6

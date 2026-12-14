@@ -9,76 +9,104 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 
 // Linux XP2 RVA 0x1fe2430
-std::int32_t plot_yield::Plot::GetImprovementType() const {
+std::int32_t PlotYield::Plot::GetImprovementType() const {
     return improvement;
 }
 
+}
+
+namespace GameCore::Map::Plot {
+
 // Linux XP2 RVA 0x242e6d0
-std::int32_t found_city::Plot::GetImprovementOwner() const {
+std::int32_t CityAttributes::GetImprovementOwner() const {
     return improvement_owner;
 }
 
+} // namespace GameCore::Map::Plot
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x1fe2440
-bool plot_yield::Plot::IsImprovementPillaged() const {
+bool PlotYield::Plot::IsImprovementPillaged() const {
     return pillaged;
 }
 
 // Linux XP2 RVA 0x263d310
-bool plot_yield::Improvement::IsGoody() const {
+bool PlotYield::Improvement::IsGoody() const {
     return goody;
 }
 
 // Linux XP2 RVA 0x2bca510
-bool plot_yield::Plot::IsGoodyHut(const Definitions& defs) const {
+bool PlotYield::Plot::IsGoodyHut(const GameCore::AI::ValueManager& defs) const {
     const auto type = GetImprovementType();
     return type >= 0 && type < std::ssize(defs.improvements) && defs.improvements[type].IsGoody();
 }
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x28325a0
-bool builder::Improvement::IsBarbarianCamp() const {
+bool Improvement_XP2::IsBarbarianCamp() const {
     return camp;
 }
 
 // Linux XP2 RVA 0x2bec0e0
-bool builder::Improvement::IsRemoveOnEntry() const {
+bool Improvement_XP2::IsRemoveOnEntry() const {
     return remove_on_entry;
 }
 
 // Linux XP2 RVA 0x263dac0
-std::int32_t builder::Improvement::GetDispersalGold() const {
+std::int32_t Improvement_XP2::GetDispersalGold() const {
     return dispersal_gold;
 }
 
 // Linux XP2 RVA 0x263d1d0
-std::uint32_t builder::Improvement::GetImprovementOnRemoveHash() const {
+std::uint32_t Improvement_XP2::GetImprovementOnRemoveHash() const {
     return on_remove;
 }
 
+} // namespace GameCore::Definition
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2a3d0b0
-std::int32_t builder::World::GetBarbarianCampImprovement() const {
-    for (Id i = 0; i < std::ssize(definitions); ++i)
+std::int32_t Builder::GetBarbarianCampImprovement() const {
+    for (Simulation::Builder::Id i = 0; i < std::ssize(definitions); ++i)
         if (definitions[i].IsBarbarianCamp()) return i;
     return -1;
 }
 
+} // namespace GameCore::Map::Improvement
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2c27420
-bool initialization::StartingUnit::IsBarbarian(const Initializer& game) const {
+bool Instance::IsBarbarian(const Simulation::Initialization::Initializer& game) const {
     return game.IsBarbarian(owner);
 }
 
+} // namespace GameCore::Unit
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x200ddf0
-bool initialization::UnitType::IsMakeTradeRoute() const {
+bool Initialization::UnitType::IsMakeTradeRoute() const {
     return trader;
 }
 
 // Linux XP2 RVA 0x263d2f0
-std::int32_t initialization::GrantPlayer::GetModifiedGoody(Id improvement) const {
+std::int32_t Initialization::GrantPlayer::GetModifiedGoody(Id improvement) const {
     auto it = modified_goody.find(improvement);
     return it == modified_goody.end() ? -1 : it->second;
 }
+
+}
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x263dad0
 std::int32_t Treasury::GetGoldDispersalForImprovmenet(std::int32_t type) const {
@@ -87,16 +115,20 @@ std::int32_t Treasury::GetGoldDispersalForImprovmenet(std::int32_t type) const {
 }
 
 // Linux XP2 RVA 0x263d2e0
-std::int32_t religion::PlayerReligion::GetFaithFromDispersal() const {
+std::int32_t Religion::GetFaithFromDispersal() const {
     return dispersal_faith;
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x263d330
-std::int32_t initialization::GrantPlayer::GetHealingFromDispersal() const {
+std::int32_t Initialization::GrantPlayer::GetHealingFromDispersal() const {
     return dispersal_healing;
 }
 
-namespace improvement_entry {
+namespace ImprovementEntry {
 namespace {
 Id add(Id a, Id b) { return static_cast<Id>(static_cast<Hash>(a) + static_cast<Hash>(b)); }
 Id whole(Id amount) { return static_cast<Id>(static_cast<Hash>(amount) << 8); }
@@ -153,7 +185,7 @@ Id Rules::UnitTakeMovementDamage(TurnUnit* unit, PlotCoord previous) {
         });
     };
     scan(*current, 1);
-    combat::ChangeDamage(unit->health, damage.total, -1, health);
+    Combat::ChangeDamage(unit->health, damage.total, -1, health);
     for (Id id : build.game.grants.game.lists.alive) {
         const Id amount = damage.by_owner.at(id);
         if (amount > 0 && damage_signal) damage_signal(*unit, id, amount);
@@ -164,7 +196,7 @@ Id Rules::UnitTakeMovementDamage(TurnUnit* unit, PlotCoord previous) {
 }
 
 // Linux XP2 RVA 0x2bea9e0
-bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
+bool Rules::UnitActivateImprovement(GameCore::Unit::Instance* unit, const Plot* plot) {
     const auto camp = build.GetBarbarianCampImprovement();
     auto& grants = build.game.grants;
     auto& game = grants.game;
@@ -176,7 +208,7 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
     if (type == -1) return false;
     const auto& definition = build.definitions.at(type);
     const auto active = [&] {
-        return game.capability_manager ? Clans::IsActive(*game.capability_manager) : clans_active;
+        return game.capability_manager ? GameCore::Barbarian::ClansManager::IsActive(*game.capability_manager) : clans_active;
     };
     if (unit && type == camp && active()) {
         if (clans) {
@@ -207,7 +239,7 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
     if (goody()) {
         const auto reward = modified == -1 ? type : modified;
         if (auto* hut = villages.at(owner)) {
-            const village::Plot site{plot->location, tile.owner, tile.city_id};
+            const Village::Plot site{plot->location, tile.owner, tile.city_id};
             hut->ApplyGoodyHut(unit, &site, reward);
         } else {
             if (!village) throw std::logic_error("missing village reward handler");
@@ -245,16 +277,16 @@ bool Rules::UnitActivateImprovement(StartingUnit* unit, const Plot* plot) {
 }
 
 // Linux XP2 RVA 0x2bea990
-void Rules::UnitMoved(StartingUnit& unit, PlotCoord previous) {
+void Rules::UnitMoved(GameCore::Unit::Instance& unit, PlotCoord previous) {
     UnitActivateImprovement(&unit, build.yields.map.GetPlot(unit.operations.location));
     auto& movement = build.game.grants.State(unit.owner).movement.units.at(unit.id);
     TurnUnit actor{movement, unit.health, unit.operations, {}, nullptr, unit.operations.location, unit.type};
     UnitTakeMovementDamage(&actor, previous);
 }
 
-void Rules::placed(Id owner, movement::Id unit, PlotCoord previous) {
+void Rules::placed(Id owner, Simulation::Movement::Id unit, PlotCoord previous) {
     UnitMoved(build.game.grants.State(owner).units.at(unit), previous);
 }
 
-} // namespace improvement_entry
-} // namespace c6
+} // namespace ImprovementEntry
+} // namespace Simulation

@@ -4,30 +4,34 @@
 
 #include <stdexcept>
 
-namespace c6::elimination {
+namespace GameCore::Rules::Players {
 
 // Linux XP2 RVA 0x2bf1370
-PlayerRules* PlayerRules::Get(const components::RuleManager& rules) {
-    return dynamic_cast<PlayerRules*>(rules.GetRules(initialization::MakeHash("PLAYERS")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("PLAYERS")));
 }
 
 // Linux XP2 RVA 0x2bf1400
-void PlayerRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
 
 // Linux XP2 RVA 0x2bf1410
-void PlayerRules::InitializePostLoad() {}
+void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2bf2020
-Hash PlayerRules::GetID() const { return 0xe6f44243; }
+Simulation::Elimination::Hash Instance::GetID() const { return 0xe6f44243; }
 
 // Linux XP2 RVA 0x2bf1de0
-void PlayerRules::PlayerIntroduced(initialization::Initializer& game, Id player, Hash reason) {
+void Instance::PlayerIntroduced(Simulation::Initialization::Initializer& game, Simulation::Elimination::Id player, Simulation::Elimination::Hash reason) {
     if (player == -1) return;
     if (report) report(0xa4b6c9d5, reason, 0xf06a2af2, player);
-    if (static_cast<Hash>(player) >= game.player_to_index.size() || game.player_to_index[player] == -1) return;
+    if (static_cast<Simulation::Elimination::Hash>(player) >= game.player_to_index.size() || game.player_to_index[player] == -1) return;
     if (auto* instance = game.GetPlayer(player); instance && introduced)
         introduced(*instance, reason);
 }
+
+} // namespace GameCore::Rules::Players
+
+namespace Simulation::Elimination {
 
 // Linux XP2 RVA 0x27cf200
 Hash Captivity::GetNumSpiesCaptured() const { return Hash(spies.size()); }
@@ -42,7 +46,7 @@ const CapturedSpy* Captivity::GetNthCapturedSpy(Id index) const {
 const std::vector<CapturedSpy>& Captivity::GetCapturedSpies() const { return spies; }
 
 // Linux XP2 RVA 0x2af2ac0
-void Captivity::AddCapturedSpy(const UnitExperience& xp, const initialization::StartingGrants& grants) {
+void Captivity::AddCapturedSpy(const GameCore::Unit::Experience& xp, const Initialization::StartingGrants& grants) {
     const auto& unit = xp.unit;
     CapturedSpy spy{unit.owner, grants.types.at(unit.type).hash, unit.citizen_name, xp.GetLevel()};
     if (!xp.GetPromotions().empty()) spy.promotions = xp.GetPromotions();
@@ -76,16 +80,16 @@ void Captivity::OnPlayerDestroyed(Id owner) {
     std::erase_if(spies, [owner](const CapturedSpy& spy) { return spy.OwnedBy(owner); });
 }
 
-World::World(city_transfer::World& world, TurnEffects& effects)
+World::World(CityTransfer::World& world, TurnEffects& effects)
     : transfers(world), game(world.cities.grants.game), turns(effects) {
     world_builder = game.config.world_builder;
     // Stock ScoringLineItems in definition order. The host can supply a
     // replacement span when it supplies different scoring rules.
-    static const victory::TieBreaker lines[] = {
-        {{score::civics, 3}, 100}, {{score::cities, 5}, 90}, {{score::districts, 2}, 80},
-        {{score::population}, 70}, {{score::great_people, 5}, 60}, {{score::religion, 5}, 50},
-        {{score::techs, 2}, 40}, {{score::wonders, 15}, 30}, {{score::buildings}, 1030},
-        {{score::converted, 2}, 1020}, {{score::era_score}, 1010},
+    static const GameCore::Definition::ScoringLineItem lines[] = {
+        {{Score::civics, 3}, 100}, {{Score::cities, 5}, 90}, {{Score::districts, 2}, 80},
+        {{Score::population}, 70}, {{Score::great_people, 5}, 60}, {{Score::religion, 5}, 50},
+        {{Score::techs, 2}, 40}, {{Score::wonders, 15}, 30}, {{Score::buildings}, 1030},
+        {{Score::converted, 2}, 1020}, {{Score::era_score}, 1010},
     };
     teams.tie_breakers = lines;
 }
@@ -102,12 +106,12 @@ bool World::WasEverAlive(Id id) const {
     return player && player->WasEverAlive();
 }
 
-const Record* World::GetCapitalCity(Id owner) const {
+const GameCore::City::Instance* World::GetCapitalCity(Id owner) const {
     return GetCapitalCity(game.players.at(owner), transfers.cities, owner);
 }
 
 // Linux XP2 RVA 0x2a59930
-const Record* World::GetCapitalCity(const initialization::Player& player, const found_city::World& cities, Id owner) {
+const GameCore::City::Instance* World::GetCapitalCity(const GameCore::Player::Instance& player, const GameCore::City::Placement& cities, Id owner) {
     for (Id id : player.city_order) {
         const auto& city = cities.players.at(owner).cities.at(id);
         if (city.identity.capital) return &city;
@@ -122,7 +126,7 @@ void World::ReturnAllCapturedSpies(Id captor) {
     held.clear();
     for (const auto& spy : snapshot) {
         if (!IsAlive(spy.owner) || !GetCapitalCity(spy.owner)) continue;
-        OffMapSpy saved;
+        GameCore::Player::OffMapSpy saved;
         saved.type_hash = spy.type;
         saved.promotions = spy.promotions;
         saved.level = spy.level;
@@ -169,7 +173,7 @@ void World::PlayerDefeated(Id listener, Id player, Id) {
             for (Id id : game.players[owner].city_order) {
                 auto& city = cities.players.at(owner).cities.at(id);
                 if (!transfers.IsOccupied(city, true) ||
-                    city_transfer::GetOwnerBeforeOccupation(city) != player) continue;
+                    CityTransfer::GetOwnerBeforeOccupation(city) != player) continue;
                 transfers.SetOccupied(city, false);
                 const auto* current = transfers.Find(city.key);
                 if (current) game.GetSignals().city_ceded.Emit(player, current);
@@ -190,12 +194,12 @@ void World::PlayerDefeated(Id listener, Id player, Id) {
 }
 
 // Linux XP2 RVA 0x2b30140
-void World::OnCityLiberated(Id listener, Id, const Record* city) {
+void World::OnCityLiberated(Id listener, Id, const GameCore::City::Instance* city) {
     CityLiberated(listener, city, 0xd2022433);
 }
 
 // Linux XP2 RVA 0x2bf1460
-void World::CityLiberated(Id listener, const Record* city, Hash reason) {
+void World::CityLiberated(Id listener, const GameCore::City::Instance* city, Hash reason) {
     if (!GetValidPlayer(listener) || !city || listener != city->key.owner ||
         IsAlive(listener) || !WasEverAlive(listener)) return;
     SetAlive(listener, true);
@@ -213,8 +217,8 @@ const Player* World::GetValidPlayer(Id id) const {
     const auto& slot = game.config.slots[id];
     auto& player = players_[id];
     player = {id, slot.team, slot.IsMajor(),
-              game.players[id].initialized && slot.civilization != initialization::none,
-              slot.level == initialization::barbarian, slot.level == initialization::free_cities,
+              game.players[id].initialized && slot.civilization != Initialization::none,
+              slot.level == Initialization::barbarian, slot.level == Initialization::free_cities,
               IsAlive(id), WasEverAlive(id), slot.IsHuman(), slot.IsMinor()};
     return &player;
 }
@@ -256,7 +260,7 @@ void World::TeamWon(Id team, Id type) {
     if (team_won) team_won(team, type);
 }
 
-void World::Report(victory::Event event, Id owner, Id type) {
+void World::Report(Victory::Event event, Id owner, Id type) {
     if (report) report(event, owner, type);
 }
 
@@ -268,32 +272,32 @@ Unsubscribe World::SubscribePlayer(std::function<void(const Player&)> fn) {
     return revived_.Subscribe(std::move(fn));
 }
 
-Unsubscribe World::SubscribeCityDestroyed(std::function<void(const victory::DefeatCity*)> fn) {
+Unsubscribe World::SubscribeCityDestroyed(std::function<void(const Victory::DefeatCity*)> fn) {
     return city_destroyed_.Subscribe(std::move(fn));
 }
 
-Unsubscribe World::SubscribeUnitDestroyed(std::function<void(const victory::DefeatUnit*)> fn) {
+Unsubscribe World::SubscribeUnitDestroyed(std::function<void(const Victory::DefeatUnit*)> fn) {
     return unit_destroyed_.Subscribe(std::move(fn));
 }
 
-static victory::DefeatUnit unit_view(const initialization::StartingUnit& unit) {
+static Victory::DefeatUnit unit_view(const GameCore::Unit::Instance& unit) {
     return {unit.owner, unit.type, unit.health.damage, unit.operations.IsDelayedDeath(),
             unit.health.max_damage, unit.operations.location};
 }
 
-void World::UnitDestroyed(const initialization::StartingUnit& unit) {
+void World::UnitDestroyed(const GameCore::Unit::Instance& unit) {
     const auto victim = unit_view(unit);
     unit_destroyed_.Emit(&victim);
 }
 
-void World::CityDestroyed(Record& city) {
+void World::CityDestroyed(GameCore::City::Instance& city) {
     // The native city removal site sets delayed death before dispatch.
     city.queue.effects.delayed_death = true;
-    const victory::DefeatCity victim{city.key.owner, city.queue.effects.delayed_death};
+    const Victory::DefeatCity victim{city.key.owner, city.queue.effects.delayed_death};
     city_destroyed_.Emit(&victim);
 }
 
-const victory::DefeatRoster* World::GetRoster(Id id) const {
+const Victory::DefeatRoster* World::GetRoster(Id id) const {
     if (!GetValidPlayer(id)) return nullptr;
     const auto& world = transfers.cities;
     cities_.clear();
@@ -316,78 +320,78 @@ const victory::DefeatRoster* World::GetRoster(Id id) const {
     return &roster_;
 }
 
-std::shared_ptr<victory::RequirementSet> World::GetRequirementSet(
-        victory::Scope scope, Id owner, Id type) {
+std::shared_ptr<Victory::RequirementSet> World::GetRequirementSet(
+        Victory::Scope scope, Id owner, Id type) {
     auto& player_begin = game.GetSignals().player_turn_start;
-    if (scope == victory::Scope::Game &&
-        defeats.at(type).type_hash == initialization::MakeHash("DEFEAT_TIME")) {
-        auto definition = std::make_shared<requirements::SetDefinition>();
+    if (scope == Victory::Scope::Game &&
+        defeats.at(type).type_hash == GameCore::Utilities::MakeHash("DEFEAT_TIME")) {
+        auto definition = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
         definition->members = {"TIME_DEFEAT_SCORE_DISABLED", "TIME_DEFEAT_MAX_TURN_REACHED"};
-        auto set = std::make_shared<requirements::TestAll>();
-        set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto name) -> requirements::Leaf {
+        auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
+        set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto name) -> Requirements::Leaf {
             if (name == "TIME_DEFEAT_SCORE_DISABLED") {
-                auto disabled = std::make_shared<victory::GameVictoryEnabled>(
-                    game.victory, initialization::MakeHash("VICTORY_SCORE"));
-                disabled->Initialize({std::make_shared<requirements::Definition>(1, true)});
+                auto disabled = std::make_shared<GameEffects::Requirements::GameVictoryEnabled>(
+                    game.victory, GameCore::Utilities::MakeHash("VICTORY_SCORE"));
+                disabled->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(1, true)});
                 return disabled;
             }
-            auto limit = std::make_shared<victory::GameTurnMaxReached>(&game, player_begin);
-            limit->Initialize({std::make_shared<requirements::Definition>()});
+            auto limit = std::make_shared<GameEffects::Requirements::GameTurnMaxReached>(&game, player_begin);
+            limit->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>()});
             return limit;
         }});
         return set;
     }
-    if (scope == victory::Scope::Team &&
-        victories.at(type).type_hash == initialization::MakeHash("VICTORY_SCORE")) {
-        auto definition = std::make_shared<requirements::SetDefinition>();
+    if (scope == Victory::Scope::Team &&
+        victories.at(type).type_hash == GameCore::Utilities::MakeHash("VICTORY_SCORE")) {
+        auto definition = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
         definition->members = {"VICTORY_SCORE_REQUIRES_MAX_TURN_REACHED",
                                "VICTORY_SCORE_TEAM_HAS_HIGHEST_SCORE"};
-        auto set = std::make_shared<requirements::TestAll>();
-        set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto name) -> requirements::Leaf {
+        auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
+        set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto name) -> Requirements::Leaf {
             if (name == "VICTORY_SCORE_REQUIRES_MAX_TURN_REACHED") {
-                auto limit = std::make_shared<victory::GameTurnMaxReached>(&game, player_begin);
-                limit->Initialize({std::make_shared<requirements::Definition>(0)});
+                auto limit = std::make_shared<GameEffects::Requirements::GameTurnMaxReached>(&game, player_begin);
+                limit->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(0)});
                 return limit;
             }
-            auto highest = std::make_shared<victory::TeamHasHighestScore>(teams, owner);
-            highest->Initialize({std::make_shared<requirements::Definition>()});
+            auto highest = std::make_shared<GameEffects::Requirements::TeamHasHighestScore>(teams, owner);
+            highest->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>()});
             return highest;
         }});
         return set;
     }
-    if (scope == victory::Scope::Team &&
-        victories.at(type).type_hash == initialization::MakeHash("VICTORY_DIPLOMATIC")) {
-        auto leaf = std::make_shared<victory::TeamDiplomaticVictory>(
+    if (scope == Victory::Scope::Team &&
+        victories.at(type).type_hash == GameCore::Utilities::MakeHash("VICTORY_DIPLOMATIC")) {
+        auto leaf = std::make_shared<GameEffects::Requirements::TeamDiplomaticVictory>(
             game, owner, player_begin, diplomatic_points);
-        if (!leaf->Initialize({std::make_shared<requirements::Definition>()})) return {};
-        auto definition = std::make_shared<requirements::SetDefinition>();
+        if (!leaf->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>()})) return {};
+        auto definition = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
         definition->members = {"DIPLOMATIC_VICTORY_REQUIREMENT"};
-        auto set = std::make_shared<requirements::TestAll>();
+        auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
         set->Initialize({definition, {}, {}, [&](const auto&, const auto&, auto) { return leaf; }});
         return set;
     }
-    if (scope == victory::Scope::Player &&
-        defeats.at(type).type_hash == initialization::MakeHash("DEFEAT_DEFAULT")) {
+    if (scope == Victory::Scope::Player &&
+        defeats.at(type).type_hash == GameCore::Utilities::MakeHash("DEFEAT_DEFAULT")) {
         // The stock requirement looks up just one unit name.
         const auto& types = transfers.cities.grants.types;
         std::vector<std::string_view> names(types.size());
-        const auto settler = initialization::MakeHash("UNIT_SETTLER");
+        const auto settler = GameCore::Utilities::MakeHash("UNIT_SETTLER");
         for (std::size_t i = 0; i < types.size(); ++i) {
             if (types[i].hash == settler) names[i] = "UNIT_SETTLER";
         }
-        victory::PlayerDefaultDefeat rule;
+        GameEffects::Requirements::PlayerDefaultDefeat rule;
         if (!rule.OnInitialize(owner, names)) return {};
         return rule.Bind(*this);
     }
     return other_set ? other_set(scope, owner, type) : nullptr;
 }
 
-} // namespace c6::elimination
+} // namespace Simulation::Elimination
 
-namespace c6::elimination {
+namespace GameCore::Rules::Players {
 
 // XP2 pending 0x2bf1380
-bool PlayerRules::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bf1380: mov    al,0x1
     0x2bf1382: cmp    esi,0xe6f44243
@@ -402,7 +406,7 @@ bool PlayerRules::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bf13a0
-bool PlayerRules::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bf13a0: cmp    esi,0xe6f44243
     0x2bf13a6: sete   al
@@ -412,7 +416,7 @@ bool PlayerRules::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bf13b0
-void PlayerRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2bf13b0: push   rbx
     0x2bf13b1: mov    rbx,rdi
@@ -430,7 +434,7 @@ void PlayerRules::Construct() {
 }
 
 // XP2 pending 0x2bf13e0
-void PlayerRules::Read(Serialization::IStream & stream) {
+void Instance::Read(Serialization::IStream & stream) {
     /* XP2 assembly
     0x2bf13e0: lea    rax,[rdi+0x8]
     0x2bf13e4: mov    rdi,rsi
@@ -441,7 +445,7 @@ void PlayerRules::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x2bf13f0
-void PlayerRules::Write(Serialization::OStream & stream) {
+void Instance::Write(Serialization::OStream & stream) {
     /* XP2 assembly
     0x2bf13f0: ret
     */
@@ -449,7 +453,7 @@ void PlayerRules::Write(Serialization::OStream & stream) {
 }
 
 // XP2 pending 0x2bf1420
-void PlayerRules::Uninitialize(::xp2::NativeCall) {
+void Instance::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2bf1420: mov    rdi,QWORD PTR [rip+0x1015391]        # 3c067b8 <GameCore::Rules::Players::ms_pkInstance>
     0x2bf1427: test   rdi,rdi
@@ -465,7 +469,7 @@ void PlayerRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x2bf18f0
-Localization::String PlayerRules::GetWarmongerLevel(int iWarmongerPoints) {
+Localization::String Instance::GetWarmongerLevel(int iWarmongerPoints) {
     /* XP2 assembly
     0x2bf18f0: push   rbp
     0x2bf18f1: push   r15
@@ -535,7 +539,7 @@ Localization::String PlayerRules::GetWarmongerLevel(int iWarmongerPoints) {
 }
 
 // XP2 pending 0x2bf2000
-void PlayerRules::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2bf2000: push   rbx
     0x2bf2001: mov    rbx,rdi
@@ -547,4 +551,4 @@ void PlayerRules::Destruct() {
     ::xp2::unimplemented(0x2bf2000);
 }
 
-} // namespace c6::elimination
+} // namespace GameCore::Rules::Players

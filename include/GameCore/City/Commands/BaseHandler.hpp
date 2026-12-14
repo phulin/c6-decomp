@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <memory>
 
-namespace c6 {
+namespace Simulation {
 struct CityCommand;
 struct CityCommandManager;
 struct CityCommandResults;
-namespace city_command_requests { struct Inputs; struct Request; struct Parameters; }
+namespace CityCommandRequests { struct Inputs; struct Request; struct Parameters; }
 }
 
 namespace GameCore::City::Commands {
@@ -17,18 +17,18 @@ class BaseHandler {
 public:
     using Hash = std::uint32_t;
     using Id = std::int32_t;
-    using Payload = c6::city_command_requests::Parameters;
+    using Payload = Simulation::CityCommandRequests::Parameters;
     virtual ~BaseHandler();
     BaseHandler();
     void Register(Id);
     [[nodiscard]] Id GetType() const;
     [[nodiscard]] Hash GetHash() const;
-    bool MakeRequest(const c6::city_command_requests::Inputs&, c6::city_command_requests::Request&) const;
+    bool MakeRequest(const Simulation::CityCommandRequests::Inputs&, Simulation::CityCommandRequests::Request&) const;
     virtual std::shared_ptr<Payload> NewParameters() const = 0;
     virtual bool Supported() const = 0;
-    virtual bool CanStart(const c6::CityCommandManager&, const c6::CityCommand&, bool, c6::CityCommandResults*) const = 0;
-    virtual bool Start(const c6::CityCommandManager&, const c6::CityCommand&) const = 0;
-    virtual bool UpdatesBlocking(const c6::CityCommandManager&) const = 0;
+    virtual bool CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*) const = 0;
+    virtual bool Start(const Simulation::CityCommandManager&, const Simulation::CityCommand&) const = 0;
+    virtual bool UpdatesBlocking(const Simulation::CityCommandManager&) const = 0;
 
     Id type = -1;
     Hash hash;

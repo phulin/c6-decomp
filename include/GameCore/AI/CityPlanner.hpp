@@ -36,7 +36,7 @@ public:
     void DoTurnActivate(int turnLimit, int settlementDecrement);
     // XP2 declaration 0x211f060
     // DWARF: void InitializeCityPriorities(const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & yieldAdvantages, Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & yieldPreferences) const;
-    void InitializeCityPriorities(const std::vector<c6::FixedPointT<8>> & yieldAdvantages, std::vector<c6::FixedPointT<8>> & yieldPreferences) const;
+    void InitializeCityPriorities(const std::vector<FixedPointT<8>> & yieldAdvantages, std::vector<FixedPointT<8>> & yieldPreferences) const;
     // XP2 declaration 0x211f220
     bool EvaluateSettleLocation(const GameCore::Map::Plot::Instance * plot, GameCore::AI::CitySettleSiteEvaluation & evaluation, GameCore::AI::PlotEvaluation & scratchpad) const;
     // XP2 declaration 0x211f6e0

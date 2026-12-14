@@ -6,7 +6,7 @@
 #include <span>
 #include <utility>
 
-namespace c6::detail {
+namespace Simulation::Detail {
 
 // Shared partition and tie order of XP2 tourism, park and city rankings.
 template<class T, class Compare>
@@ -56,4 +56,4 @@ void SortTourismEntries(std::span<T> plots, Compare before) {
     std::stable_sort(plots.begin(), plots.end(), before);
 }
 
-} // namespace c6::detail
+} // namespace Simulation::Detail

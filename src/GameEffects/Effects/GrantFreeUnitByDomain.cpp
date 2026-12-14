@@ -12,30 +12,30 @@ const char* GrantFreeUnitByDomain::GetTypeName() { return "EFFECT_GRANT_UNIT_BY_
 void GrantFreeUnitByDomain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24e7b10
-GrantFreeUnitByDomain::GrantFreeUnitByDomain(c6::modifiers::AttachmentBindings& bindings)
-    : UnitEffect(bindings) {}
+GrantFreeUnitByDomain::GrantFreeUnitByDomain(Simulation::Modifiers::AttachmentBindings& bindings)
+    : GameEffects::Effects::UnitEffect(bindings) {}
 
 // Linux XP2 RVA 0x2434570
 // Linux XP2 RVA 0x24345a0
 GrantFreeUnitByDomain::~GrantFreeUnitByDomain() = default;
 
 // Linux XP2 RVA 0x236b120
-bool GrantFreeUnitByDomain::Initialize(const c6::modifiers::Definition& definition) {
-    m_Domain = c6::modifiers::ArgumentProcessor(definition, context).GetStringValue("UnitDomain", "");
+bool GrantFreeUnitByDomain::Initialize(const Simulation::Modifiers::Definition& definition) {
+    m_Domain = GameEffects::ArgumentProcessor(definition, context).GetStringValue("UnitDomain", "");
     return true;
 }
 
 // Linux XP2 RVA 0x236b210
 bool GrantFreeUnitByDomain::Apply(const Unit& object) {
     const auto owner = object.GetOwner();
-    const auto& manager = c6::initialization::UnitManager::ForPlayer(data_.grants, owner);
+    const auto& manager = Simulation::Initialization::UnitManager::ForPlayer(data_.grants, owner);
     const auto& training = manager.training;
     const auto* live = training.creation;
     if (!live || live->owner != owner || &live->grants != &data_.grants)
         throw std::logic_error("unbound unit creation for grant owner");
 
     auto& grants = live->grants;
-    const auto domain = c6::NameToDomainType(c6::initialization::MakeHash(m_Domain.c_str()));
+    const auto domain = Simulation::NameToDomainType(GameCore::Utilities::MakeHash(m_Domain.c_str()));
     const auto type = live->stats.GetBestUnitOfDomain(domain, {grants.techs, grants.civics,
         [&training](int index) { return training.CanEverTrain(index); }});
     if (type == -1) return true;
@@ -45,7 +45,7 @@ bool GrantFreeUnitByDomain::Apply(const Unit& object) {
     if (!row) throw std::logic_error("missing selected unit definition");
     auto* unit = grants.InitUnit(owner, plot->GetLocation(), row->hash);
     if (!unit) return false;
-    if (live->created) live->created(*unit, c6::initialization::none);
+    if (live->created) live->created(*unit, Simulation::Initialization::none);
     const auto& moving = manager.owner.movement.units.at(unit->id);
     live->stats.UnitConstructed({unit->health, unit->type, moving.domain, moving.ranged_combat,
                                 moving.bombard_combat, 0, 0, unit->levied, unit->military_formation == -1});

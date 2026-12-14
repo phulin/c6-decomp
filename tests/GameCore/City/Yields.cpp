@@ -6,8 +6,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+namespace py = Simulation::PlotYield;
 using Index = CityYields::Index;
 constexpr py::YieldTypes types{0, 1, 2, 3, 4, 5};
 constexpr Index food = types.food, production = types.production, gold = types.gold;
@@ -19,14 +19,14 @@ void Check(bool value, const char* reason) {
 }
 
 struct Fixture {
-    Map map{44, 26, true, false};
-    py::Definitions defs{types};
-    py::Rules rules{map, defs};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::AI::ValueManager defs{types};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player player;
     City city{3, 0};
-    CityCitizens citizens;
-    CityBuildings owned;
-    CityBuildQueue queue;
+    GameCore::City::Citizens citizens;
+    GameCore::City::Buildings owned;
+    GameCore::City::BuildQueue queue;
     py::CityState state{{0, 9}, 502, &owned};
     CityYields yields{city, citizens, queue, rules, state};
 
@@ -56,7 +56,7 @@ void CheckTiles() {
     Check(y.GetYieldFromTiles(production) == 8 * 256, "positive workers and present plots only");
     y.capital = true;
     Check(y.GetYieldFromTiles(production) == 10 * 256, "capital adds matching improvement plots once");
-    builder::Player player;
+    GameCore::Player::Improvements player;
     y.improvements = &player;
     Check(y.GetYieldFromTiles(production) == 8 * 256, "live player supersedes supplied improvement list");
     player.AddImprovement(503);
@@ -152,7 +152,7 @@ void CheckRegional() {
     Fixture f;
     auto& y = f.yields;
     f.owned.entries[0] = {502, 0, false};
-    CityBuildings other{{{504, 0, false}, {505, 0, false}}};
+    GameCore::City::Buildings other{{{504, 0, false}, {505, 0, false}}};
     f.rules.cities = {f.state, {{1, 3}, 502, &other}, {{0, 8}, 504, &other}};
     y.other_power[8] = true;
     auto& local = y.buildings[0];
@@ -249,7 +249,7 @@ void CheckBase() {
         && y.GetYieldFromIncomingTradeRoutes(production) == 0
         && y.GetYieldFromForeignRoutesPassingThrough(production) == 33
         && y.GetYieldFromForeignRoutesPassingThrough(-1) == 0, "no route manager and passing count");
-    trade::Manager routes{f.map};
+    GameCore::Trade::Manager routes{f.map};
     const WorkerCityID other{1, 8};
     routes.cities = {{f.state.key, 502}, {other, 501}};
     for (int id : {0, 1}) {
@@ -347,11 +347,11 @@ void CheckModifiers() {
     row.per_title_percent_q8 = 128;
     row.follower_percent = 2;
     y.established_governor_titles = 3;
-    religion::CityReligion religion;
+    GameCore::City::Religion religion;
     religion.majority = 1;
     religion.entries = {{0, 5}, {1, 2}};
     y.religion = &religion;
-    religion::PlayerReligion founder{0};
+    GameCore::Player::Religion founder{0};
     founder.AddReligiousBuildingModifier(production, 5, true);
     founder.AddReligiousBuildingModifier(production, 2, false);
     founder.AddReligiousBuildingModifier(gold, 15, false);
@@ -400,7 +400,7 @@ void CheckProduction() {
     y.ChangeDistrictProductionBonus(4);
     f.queue.building_q8 = 288;
     f.queue.city_unit_q8 = 224;
-    GameAttribute a;
+    Simulation::GameAttribute a;
     a.base.total_q8 = 1;
     y.AddProductionSpecificYield(a, food, unit_kind);
     y.AddProductionSpecificYield(a, production, 0u);
@@ -460,18 +460,18 @@ void CheckGranary() {
     const WorkerYield available[]{{0}, {1}, {2}, {3}, {4}, {5}};
     const WorkerInputs workers{.city = f.state.key, .plots = plots, .yields = available,
         .food_surplus_q8 = [&] {
-            return CityGrowth::GetFoodSurplus(f.city, y.GetYield(food), standard);
+            return GameCore::City::Growth::GetFoodSurplus(f.city, y.GetYield(food), standard);
         }, .yield_rules = &f.rules};
     f.citizens.DoFoundCity(f.city, workers);
     Check(y.GetYield(food) == 1024 && y.GetProductionYield() == 1024, "Palace and first citizen");
     f.owned.entries[1] = {502, 0, false};
     Check(y.GetYield(food) == 1280 && y.GetProductionYield() == 1024, "Granary adds food only");
     const PopulationEffects effects{f.citizens, workers};
-    CityGrowth::DoCityGrowth(f.city, {y.GetYield(food), 8, 2}, standard, &effects);
+    GameCore::City::Growth::DoCityGrowth(f.city, {y.GetYield(food), 8, 2}, standard, &effects);
     Check(f.city.population == 2 && f.city.growth.GetFood() == 767
         && y.GetYield(food) == 1792 && y.GetProductionYield() == 1280,
         "live second worker adds food and a fifth production");
-    CityGrowth::DoCityGrowth(f.city, {y.GetYield(food), 8, 2}, standard, &effects);
+    GameCore::City::Growth::DoCityGrowth(f.city, {y.GetYield(food), 8, 2}, standard, &effects);
     Check(f.city.growth.GetFood() == 1535, "next growth step");
 }
 } // namespace

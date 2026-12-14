@@ -34,7 +34,7 @@ int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
 int sqlite3_close(sqlite3*);
 }
 
-namespace c6::test {
+namespace Simulation::Test {
 namespace {
 using GameCore::Definition::Repository;
 
@@ -181,7 +181,7 @@ void check_rules(const Repository& repo) {
 
 // Adapt the repository's grouped references and XP2 extensions to the graph test's
 // simulator views. The links still point at the original repository definitions.
-void research_inputs(const Repository& repo, research::GameTechs& techs, civics::GameCulture& culture) {
+void research_inputs(const Repository& repo, GameCore::Game::Techs& techs, GameCore::Game::Culture& culture) {
     for (const auto& era : repo.GetEraDefinitions()) {
         auto& t = techs.eras.emplace_back(era->GetChronologyIndex());
         for (const auto* tech : era->GetTechCollectionReference())
@@ -214,8 +214,8 @@ void research_inputs(const Repository& repo, research::GameTechs& techs, civics:
 }
 } // namespace
 
-std::unique_ptr<Repository> stock_catalog(const char* path, research::GameTechs& techs,
-                                          civics::GameCulture& culture) {
+std::unique_ptr<Repository> stock_catalog(const char* path, GameCore::Game::Techs& techs,
+                                          GameCore::Game::Culture& culture) {
     sqlite3* raw = nullptr;
     constexpr int read_only = 1;
     const auto rc = sqlite3_open_v2(path, &raw, read_only, nullptr);
@@ -244,4 +244,4 @@ std::unique_ptr<Repository> stock_catalog(const char* path, research::GameTechs&
     std::cerr << "Checked 324 XP2 collections, 19,956 rows, 126 boosts and 30 city-state properties\n";
     return repo;
 }
-} // namespace c6::test
+} // namespace Simulation::Test

@@ -26,7 +26,7 @@ public:
     // XP2 declaration 0x2d8cd70
     static bool MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDType unitId, GameCore::Unit::Commands::Request * request);
     // XP2 declaration 0x2d8cdb0
-    virtual std::shared_ptr<c6::unit_commands::Parameters> MakeParameters() const;
+    virtual std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const;
     // XP2 declaration 0x2d8cf70
     virtual ~NameUnit();
 };

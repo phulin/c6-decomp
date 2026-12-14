@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitPromotionClass.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void UnitPromotionClass::SetName(const char* name) {
 // Linux XP2 RVA 0x221dc60
 void UnitPromotionClass::SetPromotionClassType(const char* promotionClassType) {
     m_PromotionClassType = promotionClassType ? promotionClassType : "";
-    m_PromotionClassTypeHash = promotionClassType ? c6::initialization::MakeHash(promotionClassType) : 0;
+    m_PromotionClassTypeHash = promotionClassType ? GameCore::Utilities::MakeHash(promotionClassType) : 0;
 }
 
 // Linux XP2 RVA 0x22764e0

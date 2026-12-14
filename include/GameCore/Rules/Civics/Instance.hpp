@@ -6,9 +6,9 @@
 
 #include "GameCore/Rules/Civics/Shared/Instance.hpp"
 
-namespace c6::rules::civics {
+namespace GameCore::Rules::Civics {
 
-struct Instance final : shared::Instance {
+struct Instance final : Shared::Instance {
     Instance();
     ~Instance();
     std::uint32_t last_read_version;
@@ -22,4 +22,4 @@ struct Instance final : shared::Instance {
     void Write(std::ostream&);
 };
 
-} // namespace c6::rules::civics
+} // namespace GameCore::Rules::Civics

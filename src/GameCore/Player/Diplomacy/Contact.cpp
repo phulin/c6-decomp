@@ -7,53 +7,53 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::diplomacy {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2aa65a0
-bool PlayerDiplomacy::HasMet(Int other, const DiplomaticRelations& relations) const {
+bool Diplomacy::HasMet(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& relations) const {
     return relations.valid(other) && player != other && relations.HasMet(player, other);
 }
 
 // Linux XP2 RVA 0x2aaa040
-Int PlayerDiplomacy::GetMetTurn(Int other, const DiplomaticRelations& relations) const {
+Simulation::Diplomacy::Int Diplomacy::GetMetTurn(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& relations) const {
     return relations.valid(other) && player != other ? relations.GetMetTurn(player, other) : -1;
 }
 
 // Linux XP2 RVA 0x2aacfd0
-Int PlayerDiplomacy::GetNumMinorsMet(const contact::Manager& contacts) const {
-    Int count = 0;
-    for (Int other : contacts.game.GetWasEverAliveMinors())
+Simulation::Diplomacy::Int Diplomacy::GetNumMinorsMet(const Simulation::Contact::Manager& contacts) const {
+    Simulation::Diplomacy::Int count = 0;
+    for (Simulation::Diplomacy::Int other : contacts.game.GetWasEverAliveMinors())
         if (player != other && HasMet(other, contacts.relations)) ++count;
     return count;
 }
 
 // Linux XP2 RVA 0x2aa78a0
-bool PlayerDiplomacy::HasAllied(Int other, const DiplomaticRelations& relations) const {
+bool Diplomacy::HasAllied(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& relations) const {
     return relations.IsAllied(player, other);
 }
 
 // Linux XP2 RVA 0x2aa86f0
-bool PlayerDiplomacy::HasDelegationAt(Int other) const {
+bool Diplomacy::HasDelegationAt(Simulation::Diplomacy::Int other) const {
     return delegation.at(other);
 }
 
 // Linux XP2 RVA 0x2aa8710
-bool PlayerDiplomacy::HasEmbassyAt(Int other) const {
+bool Diplomacy::HasEmbassyAt(Simulation::Diplomacy::Int other) const {
     return embassy.at(other);
 }
 
 // Linux XP2 RVA 0x206dec0
-Int PlayerDiplomacy::GetVisibilityOn(Int other) const {
+Simulation::Diplomacy::Int Diplomacy::GetVisibilityOn(Simulation::Diplomacy::Int other) const {
     return visibility.at(other);
 }
 
 // Linux XP2 RVA 0x2ab7710
-Int PlayerDiplomacy::GetVisibilitySource(Int other) const {
+Simulation::Diplomacy::Int Diplomacy::GetVisibilitySource(Simulation::Diplomacy::Int other) const {
     return visibility_source.at(other);
 }
 
 // Linux XP2 RVA 0x2aad330
-void PlayerDiplomacy::SetVisibilityOn(Int other, Int level, const DiplomaticRelations& relations) {
+void Diplomacy::SetVisibilityOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int level, const GameCore::Game::DiplomaticRelations& relations) {
     level = std::min(level, 4);
     if (visibility.at(other) == level) return;
     visibility[other] = level;
@@ -62,74 +62,74 @@ void PlayerDiplomacy::SetVisibilityOn(Int other, Int level, const DiplomaticRela
 }
 
 // Linux XP2 RVA 0x2ab76e0
-void PlayerDiplomacy::SetVisibilitySource(Int other, Int source) {
+void Diplomacy::SetVisibilitySource(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int source) {
     visibility_source.at(other) = source;
 }
 
 // Linux XP2 RVA 0x2aae9b0
-void PlayerDiplomacy::AddDynamicVisibility(Int amount, Int source, Int origin) {
+void Diplomacy::AddDynamicVisibility(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int origin) {
     additions.push_back({amount, source, origin});
 }
 
 // Linux XP2 RVA 0x2aae9e0
-void PlayerDiplomacy::RemoveDynamicVisibility(Int source) {
-    std::erase_if(additions, [source](const VisibilityAddition& row) { return row.source == source; });
+void Diplomacy::RemoveDynamicVisibility(Simulation::Diplomacy::Int source) {
+    std::erase_if(additions, [source](const Simulation::Diplomacy::VisibilityAddition& row) { return row.source == source; });
 }
 
 // Linux XP2 RVA 0x2aad7a0
-std::vector<VisibilityAddition> PlayerDiplomacy::GetDynamicVisibility(Int source) const {
-    std::vector<VisibilityAddition> matches;
+std::vector<Simulation::Diplomacy::VisibilityAddition> Diplomacy::GetDynamicVisibility(Simulation::Diplomacy::Int source) const {
+    std::vector<Simulation::Diplomacy::VisibilityAddition> matches;
     for (auto row : additions) if (row.source == source) matches.push_back(row);
     return matches;
 }
 
 // Linux XP2 RVA 0x2aad560
-bool PlayerDiplomacy::IsVisibilitySourceActive(Int other, const contact::VisibilitySource& source,
-                                              const contact::Manager& contacts) const {
+bool Diplomacy::IsVisibilitySourceActive(Simulation::Diplomacy::Int other, const Simulation::Contact::VisibilitySource& source,
+                                              const Simulation::Contact::Manager& contacts) const {
     const auto* trade = contacts.relations.trade;
     const auto has_addition = [&] { return !GetDynamicVisibility(source.index).empty(); };
     bool active = false;
     if (source.tech) active = has_addition();
-    else if (source.trader) active = trade && CountOutgoingRoutesTo(*trade, player, other) > 0;
+    else if (source.trader) active = trade && Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, player, other) > 0;
     else if (source.delegate) active = HasDelegationAt(other) || HasEmbassyAt(other);
     else if (source.trait) active = has_addition();
     else if (source.ally) active = HasAllied(other, contacts.relations);
     else if (source.spy) {
-        const Int level = contacts.spying_level(player, other);
+        const Simulation::Diplomacy::Int level = contacts.spying_level(player, other);
         active = source.level_required ? level >= source.level_required : level > 0;
     } else if (source.great_person) active = has_addition();
 
     return active || (source.trade_post_trait && has_addition() && trade &&
-                      contact::HasTradingPostInOpponentCity(*trade, player, other, false));
+                      Simulation::Contact::HasTradingPostInOpponentCity(*trade, player, other, false));
 }
 
 // Linux XP2 RVA 0x2aa63e0
-void PlayerDiplomacy::RecheckVisibilityOn(Int other, const contact::Manager& contacts) {
+void Diplomacy::RecheckVisibilityOn(Simulation::Diplomacy::Int other, const Simulation::Contact::Manager& contacts) {
     if (!contacts.game.config.slots.at(other).IsMajor()) return;
-    Id level = 0;
-    Int last = -1;
+    Simulation::Diplomacy::Id level = 0;
+    Simulation::Diplomacy::Int last = -1;
     for (const auto& source : contacts.sources) {
         if (!IsVisibilitySourceActive(other, source, contacts)) continue;
         if (source.tech || source.trait || source.great_person || source.trade_post_trait) {
             const auto rows = GetDynamicVisibility(source.index);
             if (rows.empty()) continue;
-            level += static_cast<Id>(rows.front().amount);
+            level += static_cast<Simulation::Diplomacy::Id>(rows.front().amount);
         } else {
             ++level;
         }
         last = source.index;
     }
-    SetVisibilityOn(other, static_cast<Int>(level), contacts.relations);
+    SetVisibilityOn(other, static_cast<Simulation::Diplomacy::Int>(level), contacts.relations);
     SetVisibilitySource(other, last);
 }
 
 // Linux XP2 RVA 0x2aad820
-void PlayerDiplomacy::RecheckVisibilityOnAll(const contact::Manager& contacts) {
-    for (Int other : contacts.game.lists.alive) RecheckVisibilityOn(other, contacts);
+void Diplomacy::RecheckVisibilityOnAll(const Simulation::Contact::Manager& contacts) {
+    for (Simulation::Diplomacy::Int other : contacts.game.lists.alive) RecheckVisibilityOn(other, contacts);
 }
 
 // Linux XP2 RVA 0x2aa9f10
-void PlayerDiplomacy::SetHasMet(Int other, const contact::Manager& contacts) {
+void Diplomacy::SetHasMet(Simulation::Diplomacy::Int other, const Simulation::Contact::Manager& contacts) {
     const auto& slots = contacts.game.config.slots;
     if (slots.at(player).IsMajor() && slots.at(other).IsMajor()) gossip.try_emplace(other);
     RecheckVisibilityOn(other, contacts);
@@ -137,23 +137,23 @@ void PlayerDiplomacy::SetHasMet(Int other, const contact::Manager& contacts) {
 }
 
 // Linux XP2 RVA 0x2aa1980
-void PlayerDiplomacy::OnPlayersMet(Int first, Int second, const contact::Manager& contacts) {
+void Diplomacy::OnPlayersMet(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second, const Simulation::Contact::Manager& contacts) {
     if (first != player || second == -1) return;
     met_era.at(second) = contacts.game.players.at(player).era;
     contacts.relations.player(second).met_era.at(player) = contacts.game.players.at(second).era;
 }
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Player
 
-namespace c6::contact {
+namespace Simulation::Contact {
 namespace {
 
-const visibility::Instance& sight(const Manager& manager, Int viewer) {
+const GameCore::Map::Player::Visibility::Instance& sight(const Manager& manager, Int viewer) {
     if (!manager.visibility) throw std::logic_error("Contact discovery needs the visibility manager");
     return manager.visibility->GetVisibility(viewer);
 }
 
-const Map& geometry(const Manager& manager) {
+const GameCore::Map::IInstance& geometry(const Manager& manager) {
     if (!manager.game.map) throw std::logic_error("Contact location needs the initialized map");
     return *manager.game.map;
 }
@@ -161,7 +161,7 @@ const Map& geometry(const Manager& manager) {
 } // namespace
 
 // Linux XP2 RVA 0x2b970b0
-bool HasTradingPostInOpponentCity(const trade::Manager& trade, Int player, Int other, bool active_only) {
+bool HasTradingPostInOpponentCity(const GameCore::Trade::Manager& trade, Int player, Int other, bool active_only) {
     for (const auto& city : trade.cities) {
         if (city.key.owner != other) continue;
         if (city.HasActiveTradingPost(player, trade) ||
@@ -171,24 +171,24 @@ bool HasTradingPostInOpponentCity(const trade::Manager& trade, Int player, Int o
 }
 
 // Linux XP2 RVA 0x2919e10
-diplomacy::Statement FirstMeeting::Create(Id type, Int from, Int to) {
+GameCore::Diplomacy::Statement::Instance FirstMeeting::Create(Id type, Int from, Int to) {
     return {.from = from, .to = to, .type = type, .session = UINT32_MAX, .ai_state = -1};
 }
 
 // Linux XP2 RVA 0x291a340
-void FirstMeeting::SetHospitalityCityLocation(diplomacy::Statement& statement, PlotCoord location) {
+void FirstMeeting::SetHospitalityCityLocation(GameCore::Diplomacy::Statement::Instance& statement, PlotCoord location) {
     statement.hospitality_city = location;
 }
 
 // Linux XP2 RVA 0x2c43960
-void Manager::CompleteMovement(NotificationTarget source) const {
+void Manager::CompleteMovement(GameCore::Player::ComponentID source) const {
     if (source.owner == -1 || source.id == UINT32_MAX || source.GetType() != 1) return;
     if (!edit_unit) return;
     if (auto* unit = edit_unit(source)) unit->CompleteMovement();
 }
 
 // Linux XP2 RVA 0x2a597f0
-const found_city::Record* Manager::FindClosest(Int player, const Map::Plot& plot,
+const GameCore::City::Instance* Manager::FindClosest(Int player, const GameCore::Map::IInstance::Plot& plot,
                                                bool prefer_owner, Int expected_owner) const {
     const auto& source = relations.sources.at(player);
     if (!source.cities) return nullptr;
@@ -199,7 +199,7 @@ const found_city::Record* Manager::FindClosest(Int player, const Map::Plot& plot
     }
     const auto& map = geometry(*this);
     const auto& roster = source.roster ? *source.roster : game.players.at(player);
-    const found_city::Record* best = nullptr;
+    const GameCore::City::Instance* best = nullptr;
     Int distance = INT32_MAX;
     for (Int id : roster.city_order) {
         const auto& city = cities.at(id);
@@ -213,7 +213,7 @@ const found_city::Record* Manager::FindClosest(Int player, const Map::Plot& plot
 }
 
 // Linux XP2 RVA 0x2b51f50
-void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTarget source) {
+void Manager::Meet(Int first, Int second, const GameCore::Map::IInstance::Plot* plot, GameCore::Player::ComponentID source) {
     const auto& players = game.processor.players;
     if (first == -1 || second == -1 || first == second ||
         !players.at(first).IsAlive() || !players.at(second).IsAlive()) return;
@@ -227,7 +227,7 @@ void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTar
     const auto& left = game.config.slots.at(first);
     const auto& right = game.config.slots.at(second);
     auto event = [&](Id type) { if (report) report(type, source, first, second); };
-    if (left.level == initialization::barbarian || right.level == initialization::barbarian) {
+    if (left.level == Initialization::barbarian || right.level == Initialization::barbarian) {
         event(0x09a285e8);
         return;
     }
@@ -243,7 +243,7 @@ void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTar
         event(0x892f171c);
         if (!game.IsGenerating() && left.IsHuman() != right.IsHuman()) {
             // The caller measures from city to plot after the plot-to-city search.
-            const auto distance = [&](const found_city::Record* city) {
+            const auto distance = [&](const GameCore::City::Instance* city) {
                 if (!city) return INT32_MAX;
                 const auto& map = geometry(*this);
                 return map.GetPlotDistance(map.GetPlotIndex(city->identity.location), plot->index);
@@ -252,7 +252,7 @@ void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTar
             const Int first_distance = distance(first_city);
             const auto* second_city = FindClosest(second, *plot, false, -1);
             const Int second_distance = distance(second_city);
-            PlotCoord location = initialization::invalid;
+            PlotCoord location = Initialization::invalid;
             Id type = 0xd69a0de2;
             if (first_distance <= hospitality_distance && first_distance < second_distance) {
                 location = first_city->identity.location;
@@ -274,9 +274,9 @@ void Manager::Meet(Int first, Int second, const Map::Plot* plot, NotificationTar
 }
 
 // Linux XP2 RVA 0x2be2780
-void Manager::ViewPlot(Int viewer, const Map::Plot* plot, Int origin, bool,
-                       visibility::State state, NotificationTarget source) {
-    if (!plot || state == visibility::State::unknown) return;
+void Manager::ViewPlot(Int viewer, const GameCore::Map::IInstance::Plot* plot, Int origin, bool,
+                       Visibility::State state, GameCore::Player::ComponentID source) {
+    if (!plot || state == Visibility::State::unknown) return;
     const Int other = owner(*plot);
     if (other == viewer || !relations.valid(other)) return;
     if (game.config.slots.at(other).IsHuman()) {
@@ -288,14 +288,14 @@ void Manager::ViewPlot(Int viewer, const Map::Plot* plot, Int origin, bool,
 }
 
 // Linux XP2 RVA 0x2be2880
-void Manager::ViewUnit(Int viewer, const TurnUnit* unit, const Map::Plot* plot,
-                       Int origin, bool, NotificationTarget source) {
+void Manager::ViewUnit(Int viewer, const TurnUnit* unit, const GameCore::Map::IInstance::Plot* plot,
+                       Int origin, bool, GameCore::Player::ComponentID source) {
     if (!unit) return;
     const Int other = unit->movement.owner;
     if (!game.config.slots.at(other).IsHuman()) {
         Meet(viewer, other, plot, source);
     } else if (origin < 0) {
-        Meet(other, viewer, plot, visibility::no_source);
+        Meet(other, viewer, plot, Visibility::no_source);
     } else if (sight(*this, other).IsRevealed(origin)) {
         Meet(other, viewer, geometry(*this).GetPlot(origin), source);
     }
@@ -311,8 +311,8 @@ void Manager::UnitMoved(const TurnUnit& unit, PlotCoord) {
         if (viewer == player || (human && !game.config.slots.at(viewer).IsHuman())) continue;
         if (!sight(*this, viewer).IsVisible(location)) continue;
         if (!relations.player(viewer).HasMet(player, relations))
-            Meet(viewer, player, geometry(*this).GetPlot(unit.location), visibility::no_source);
+            Meet(viewer, player, geometry(*this).GetPlot(unit.location), Visibility::no_source);
     }
 }
 
-} // namespace c6::contact
+} // namespace Simulation::Contact

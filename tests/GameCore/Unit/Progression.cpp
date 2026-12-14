@@ -7,7 +7,7 @@
 
 namespace {
 using namespace owner_tests;
-using namespace c6::unit_progression;
+using namespace Simulation::UnitProgression;
 
 void experience() {
     Fixture f;
@@ -24,8 +24,8 @@ void experience() {
     f.processor.players[1].valid = false;
     check(!GetPlayer(xp, f.game) && !EditPlayer(xp, f.game), "manager hides invalid player");
 
-    AdjustUnitAttackExperienceModifier attack;
-    AdjustUnitExperienceModifier general;
+    GameEffects::Effects::AdjustUnitAttackExperienceModifier attack;
+    GameEffects::Effects::AdjustUnitExperienceModifier general;
     check(attack.Initialize() && !attack.amount && general.Initialize() && !general.amount,
           "empty modifier arguments");
     check(attack.Initialize(-25 * 256 + 4) && attack.amount == -25 && attack.Apply(xp) &&
@@ -38,7 +38,7 @@ void experience() {
     check(general.Initialize(256) && general.Apply(xp) && xp.general_q8 == 258 &&
           general.Remove(xp) && xp.general_q8 == 255, "negative percentage is converted on removal");
 
-    AdjustUnitExperienceLevel level;
+    GameEffects::Effects::AdjustUnitExperienceLevel level;
     check(level.Initialize() && !level.amount && !level.Apply(nullptr), "missing subject");
     Id reported = 0;
     xp.report = [&](Hash event, Id value) {
@@ -63,7 +63,7 @@ void promotions() {
     f.pool.selections = {{0, 1}, {1, 4}, {2, 3}};
     std::vector<Id> order;
     xp.promoted = [&](Id id) { order.push_back(id); };
-    GrantPromotion effect;
+    GameEffects::Effects::GrantPromotion effect;
     std::array<Id, 33> choices{};
     choices[0] = 1;
     choices[1] = 0;
@@ -96,7 +96,7 @@ void formations() {
     training.creation = &f.live;
     training.has_civic = [](Id) -> bool { throw std::runtime_error("live civic query was overridden"); };
     training.has_tech = [](Id) -> bool { throw std::runtime_error("live technology query was overridden"); };
-    AdjustCorpsArmyPrereq unlock;
+    GameEffects::Effects::AdjustCorpsArmyPrereq unlock;
     check(unlock.Initialize() && unlock.corps && unlock.domain == 2 && unlock.Apply(costs) &&
           training.CanFormMilitaryFormation(2, 1), "empty land unlock");
     check(unlock.Initialize(true, "DOMAIN_LAND", 4, 6) && unlock.Apply(costs) &&
@@ -111,12 +111,12 @@ void formations() {
           !unlock.SupportsRemove() && costs.GetCorpsArmyUnlockCivic(false, false) == 11,
           "other domains target naval slot");
 
-    check(NameToMilitaryFormationType(init::MakeHash("STANDARD_MILITARY_FORMATION")) == 0 &&
-          NameToMilitaryFormationType(init::MakeHash("CORPS_MILITARY_FORMATION")) == 1 &&
-          NameToMilitaryFormationType(init::MakeHash("ARMY_MILITARY_FORMATION")) == 2 &&
+    check(NameToMilitaryFormationType(GameCore::Utilities::MakeHash("STANDARD_MILITARY_FORMATION")) == 0 &&
+          NameToMilitaryFormationType(GameCore::Utilities::MakeHash("CORPS_MILITARY_FORMATION")) == 1 &&
+          NameToMilitaryFormationType(GameCore::Utilities::MakeHash("ARMY_MILITARY_FORMATION")) == 2 &&
           NameToMilitaryFormationType(0) == -1, "formation hashes");
-    AdjustUnitMilitaryFormation formation;
-    AdjustCorpsArmyModifiedStrength strength;
+    GameEffects::Effects::AdjustUnitMilitaryFormation formation;
+    GameEffects::Effects::AdjustCorpsArmyModifiedStrength strength;
     check(formation.Initialize() && formation.formation == -1 && !formation.Apply(nullptr, f.live) &&
           strength.Initialize() && strength.corps && strength.domain == 2 && !strength.amount,
           "formation defaults and missing unit");
@@ -144,11 +144,11 @@ void charges() {
     Fixture f;
     auto& player = f.grants.State(0);
     player.extra_build_by_type = {0, 1};
-    AdjustUnitBuildCharges effect;
+    GameEffects::Effects::AdjustUnitBuildCharges effect;
     check(effect.Initialize(f.grants, {}) && !effect.amount && effect.type == -1, "builder fallback missing");
     effect.AttachModifier(1);
     effect.DetachModifier(1);
-    f.grants.types[apostle].hash = init::MakeHash("UNIT_BUILDER");
+    f.grants.types[apostle].hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
     GrantPlayer* target = &player;
     const auto owner = [&] { return target; };
     check(effect.Initialize(f.grants, owner, 767) && effect.type == apostle && effect.amount == 2,
@@ -185,17 +185,17 @@ void charges() {
 void religion_and_owner() {
     Fixture f;
     auto& unit = *f.grants.InitUnit(barbarians, apostle, center);
-    AdjustUnitNWDeferredCharges charges;
+    GameEffects::Effects::AdjustUnitNWDeferredCharges charges;
     check(&EditReligion(unit) == &unit.GetReligion() && charges.Initialize() && !charges.amount &&
           charges.Initialize(-257) && charges.Apply(unit) && unit.GetReligion().GetNWDeferredCharges() == -2 &&
           charges.Remove(unit) && unit.GetReligion().GetNWDeferredCharges() == 0, "deferred charges stay signed");
-    AdjustUnitRelicUponDeath relic;
-    unit.religion.SetRelicUponDeath(relics::martyred_apostle);
+    GameEffects::Effects::AdjustUnitRelicUponDeath relic;
+    unit.religion.SetRelicUponDeath(Relics::martyred_apostle);
     check(relic.Initialize("RELIC_SOURCE_GOVERNOR") && relic.Apply(unit) &&
-          Hash(unit.religion.IsRelicUponDeath()) == relics::governor && relic.Remove(unit) &&
+          Hash(unit.religion.IsRelicUponDeath()) == Relics::governor && relic.Remove(unit) &&
           unit.religion.IsRelicUponDeath() == -1, "removal clears the source");
     check(relic.Initialize() && relic.source == -1, "empty source");
-    AdjustUnitOwner transfer;
+    GameEffects::Effects::AdjustUnitOwner transfer;
     check(!transfer.Initialize({}) && transfer.Initialize(0) && !transfer.Initialize({}) && !transfer.owner &&
           transfer.Apply(nullptr, f.transfer), "owner interface and null subject");
     Unit* acquired = nullptr;
@@ -212,9 +212,9 @@ void ability_and_operation() {
     PlayerUnitProduction costs;
     UnitTraining training{{}, costs, nullptr};
     ResourceClimate climate;
-    unit_upgrade::Manager manager{f.lifetime, training, f.live, climate, f, f, f.transfer.experience};
+    GameCore::Unit::Upgrade::Manager manager{f.lifetime, training, f.live, climate, f, f, f.transfer.experience};
     manager.abilities = {{}, {.all_combat_units = true}};
-    GrantAbility ability;
+    GameEffects::Effects::GrantAbility ability;
     check(ability.Initialize() && ability.ability == -1 && ability.Apply(unit, manager) &&
           ability.Remove(unit, manager) && unit.veteran.abilities.empty(), "missing ability still reports success");
     check(ability.Initialize(0) && ability.Apply(unit, manager) && !unit.veteran.HasAbility(0),
@@ -224,14 +224,14 @@ void ability_and_operation() {
           veteran.abilities[1] == 2 && ability.Remove(unit, manager) && veteran.HasAbility(1) &&
           ability.Remove(unit, manager) && !veteran.HasAbility(1), "stacked ability counts");
 
-    unit_operations::Definitions rows({{ops::move_to_hash}, {ops::skip_hash}});
-    unit_operations::Disabled disabled{rows, {false, false}};
+    UnitOperations::Definitions rows({{ops::move_to_hash}, {ops::skip_hash}});
+    UnitOperations::Disabled disabled{rows, {false, false}};
     ops::Context context{};
     context.skip_id = 1;
     context.disabled_operations = &disabled;
     context.turn_active = context.tactical_commands = context.has_plot = true;
-    ops::Manager orders{f.moving(unit), unit.operations, nullptr, context, f};
-    ChangeUnitOperationAvailable change;
+    GameCore::Unit::Operations::Manager orders{f.moving(unit), unit.operations, nullptr, context, f};
+    GameEffects::Effects::ChangeUnitOperationAvailable change;
     check(change.Initialize() && change.operation == -1 && !change.available && change.Apply(disabled) &&
           orders.CanStart(), "unknown index ignored");
     check(change.Initialize(1) && change.Apply(disabled) && !orders.CanStart() &&
@@ -248,7 +248,7 @@ void grant_unit() {
     f.stats.player = &player;
     f.grants.experience = f.transfer.experience;
     auto& source = *f.grants.InitUnit(0, apostle, center);
-    GrantUnitWithExperience grant;
+    GameEffects::Effects::GrantUnitWithExperience grant;
     check(grant.Initialize() && grant.type == -1 && !grant.unique_override && !grant.experience &&
           grant.Apply(source, f.live) && player.units.size() == 1, "invalid type still succeeds");
     player.build_units[apostle] = -1;

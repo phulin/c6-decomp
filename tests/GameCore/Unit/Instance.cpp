@@ -10,7 +10,7 @@ using namespace owner_tests;
 void unit_identity() {
     Fixture f;
     auto& grants = f.grants;
-    grants.experience = [&](Unit& u) -> UnitExperience& { return f.xp(u); };
+    grants.experience = [&](Unit& u) -> GameCore::Unit::Experience& { return f.xp(u); };
     auto& u = *grants.Create(1, warrior);
     check(u.GetDefinition(grants) == &grants.types[warrior] && u.GetOwner() == 1 &&
           u.GetID() == 0x10000 && !u.HasProcessedTurn(), "new unit identity");
@@ -59,7 +59,7 @@ void coordinates() {
     const auto& location = u.GetLocation();
     check(&location == &u.operations.location && location == center && u.GetX() == 0 && u.GetY() == 4 &&
           u.GetPlot(f.map) == f.map.GetPlot(center), "position and plot");
-    const init::LayeredPlotCoord literal{{-9, 6}, 0x80000001};
+    const GameCore::LayeredPlotCoord literal{{-9, 6}, 0x80000001};
     check(literal.location == PlotCoord{-9, 6} && literal.layer == 0x80000001, "full layer width");
 
     u.layer = 9;
@@ -144,7 +144,7 @@ void formation() {
     check(mover.GetInvalidTerrain(16), "sentinel and upper bound skip");
     mover.RemoveInvalidTerrain(16);
     check(!mover.GetInvalidTerrain(16) && group.GetIgnores(player.units, 16, 1) ==
-          movement::Ignores{true, true, false, false}, "ignore masks survive terrain removal");
+          Simulation::Movement::Ignores{true, true, false, false}, "ignore masks survive terrain removal");
     mover.SetIgnoreFeature(1, false);
     mover.SetIgnoreTerrain(16, false);
     check(!mover.GetIgnoreTerrain(16) && !mover.GetIgnoreFeature(1), "clear ignore masks");
@@ -164,22 +164,22 @@ void readiness() {
     ops::Context context{};
     context.unit_id = u.id;
     context.local_player = 1;
-    ops::Manager actor{move, u.operations, nullptr, context, f, &formation};
+    GameCore::Unit::Operations::Manager actor{move, u.operations, nullptr, context, f, &formation};
     move.activity = ops::awake;
     move.SetNeedsAttention(true);
-    check(unit_state::IsReadyToSelect(actor) && !actor.IsReadyToSelect() &&
-          unit_state::IsReadyToAutomate(actor), "unit readiness is independent of local selection");
+    check(UnitState::IsReadyToSelect(actor) && !actor.IsReadyToSelect() &&
+          UnitState::IsReadyToAutomate(actor), "unit readiness is independent of local selection");
     u.operations.automation = 7;
-    check(!unit_state::IsReadyToSelect(actor) && unit_state::IsReadyToAutomate(actor), "automated");
+    check(!UnitState::IsReadyToSelect(actor) && UnitState::IsReadyToAutomate(actor), "automated");
     u.operations.automation = -1;
     actor.formation = nullptr;
-    check(!unit_state::IsReadyToSelect(actor), "cycle past detached member");
+    check(!UnitState::IsReadyToSelect(actor), "cycle past detached member");
     actor.formation = &formation;
     u.operations.queue.emplace_back();
-    check(!unit_state::IsReadyToSelect(actor) && !unit_state::IsReadyToAutomate(actor), "pending order");
+    check(!UnitState::IsReadyToSelect(actor) && !UnitState::IsReadyToAutomate(actor), "pending order");
     u.operations.queue.clear();
     move.remaining_q8 = 0;
-    check(!unit_state::IsReadyToAutomate(actor) && !unit_state::IsReadyToSelect(actor), "no moves");
+    check(!UnitState::IsReadyToAutomate(actor) && !UnitState::IsReadyToSelect(actor), "no moves");
     f.unchanged_rng();
 }
 } // namespace

@@ -2,32 +2,32 @@
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 
-namespace c6::builder {
+namespace Simulation::Builder {
 
 // Visitors retain the result across the entire center-inclusive neighborhood.
 struct AdjacentImprovement {
-    const plot_yield::Rules& rules;
+    const GameCore::Map::Improvement::Yields& rules;
     Id type;
     bool& found;
     void operator()(const Plot*) const;
 };
 
 struct AdjacentSpecialty {
-    const World& world;
+    const GameCore::Map::Improvement::Builder& world;
     Id owner;
     bool& found;
     void operator()(const Plot*) const;
 };
 
 struct AdjacentResource {
-    const plot_yield::Rules& rules;
+    const GameCore::Map::Improvement::Yields& rules;
     Id row;
     bool& found;
     void operator()(const Plot*) const;
 };
 
 struct RevealedResource {
-    const plot_yield::Rules& rules;
+    const GameCore::Map::Improvement::Yields& rules;
     Id player;
     bool& found;
 
@@ -36,17 +36,17 @@ struct RevealedResource {
     void Luxury(const Plot*) const;
 };
 
-namespace valid_terrain {
-bool MatchesTerrain(const plot_yield::Terrain&, Hash);
-bool MatchesImprovement(const plot_yield::Improvement&, Hash);
-bool MatchesCivic(const civics::Civic&, Hash);
+namespace ValidTerrain {
+bool MatchesTerrain(const GameCore::Definition::Terrain&, Hash);
+bool MatchesImprovement(const PlotYield::Improvement&, Hash);
+bool MatchesCivic(const GameCore::Definition::Civic&, Hash);
 bool MatchesTechnology(Hash technology, Hash key);
 }
 
-namespace valid_feature {
-bool MatchesFeature(const plot_yield::Feature&, Hash);
-bool MatchesImprovement(const plot_yield::Improvement&, Hash);
-bool MatchesCivic(const civics::Civic&, Hash);
+namespace ValidFeature {
+bool MatchesFeature(const GameCore::Definition::Feature&, Hash);
+bool MatchesImprovement(const PlotYield::Improvement&, Hash);
+bool MatchesCivic(const GameCore::Definition::Civic&, Hash);
 bool MatchesTechnology(Hash technology, Hash key);
 }
 
@@ -58,7 +58,7 @@ struct PlacementRow {
 
 // Load resolved rows into the same per-improvement lists used by placement.
 // Technology hashes follow the collection order in StartingGrants::techs.
-void LoadPlacementRows(World&, std::span<const PlacementRow> terrains,
+void LoadPlacementRows(GameCore::Map::Improvement::Builder&, std::span<const PlacementRow> terrains,
                        std::span<const PlacementRow> features, std::span<const Hash> technologies);
 
-} // namespace c6::builder
+} // namespace Simulation::Builder

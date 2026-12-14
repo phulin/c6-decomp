@@ -16,7 +16,7 @@ template<class Collection, class T>
     const auto key = static_cast<unsigned int>(type);
     if (key < definitions.GetCount()) return key;
     const HashID id(key);
-    if (c6::IsHash(id.ID)) {
+    if (Simulation::IsHash(id.ID)) {
         // This export returns the first position in the primary sequence.
         for (unsigned int i = 0; i < definitions.size(); ++i) {
             const auto* row = definitions.At(i);

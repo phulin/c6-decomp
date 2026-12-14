@@ -4,13 +4,13 @@
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
-namespace c6::reporting {
+namespace GameCore::Reporting::Event {
 
 class UnitMoved {
 public:
-    using ParameterMap = std::map<std::uint32_t, std::variant<NotificationTarget, PlotCoord, bool, std::uint32_t>>;
-    UnitMoved(NotificationTarget unit, PlotCoord location, bool from_visible, bool to_visible,
-              std::uint32_t state_change, NotificationTarget parent);
+    using ParameterMap = std::map<std::uint32_t, std::variant<GameCore::Player::ComponentID, Simulation::PlotCoord, bool, std::uint32_t>>;
+    UnitMoved(GameCore::Player::ComponentID unit, Simulation::PlotCoord location, bool from_visible, bool to_visible,
+              std::uint32_t state_change, GameCore::Player::ComponentID parent);
     [[nodiscard]] const ParameterMap& Get() const;
 private:
     ParameterMap parameters;
@@ -20,4 +20,4 @@ public:
     void Destruct();
 };
 
-} // namespace c6::reporting
+} // namespace GameCore::Reporting::Event

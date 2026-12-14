@@ -1,9 +1,9 @@
 #include "GameEffects/Validation.hpp"
 
-namespace c6::initialization {
+namespace GameEffects {
 
 // XP2 pending 0x2328ad0
-void UnitValidation::PreInit_Database_CheckDynamicModifiers() {
+void Validation::PreInit_Database_CheckDynamicModifiers() {
     /* XP2 assembly
     0x2328ad0: push   r15
     0x2328ad2: push   r14
@@ -153,7 +153,7 @@ void UnitValidation::PreInit_Database_CheckDynamicModifiers() {
 }
 
 // XP2 pending 0x2328db0
-void UnitValidation::PostInit_CheckCachedModifierDefinitions() {
+void Validation::PostInit_CheckCachedModifierDefinitions() {
     /* XP2 assembly
     0x2328db0: push   rbp
     0x2328db1: push   r15
@@ -396,7 +396,7 @@ void UnitValidation::PostInit_CheckCachedModifierDefinitions() {
 }
 
 // XP2 pending 0x233d5c0
-void UnitValidation::Destruct() {
+void Validation::Destruct() {
     /* XP2 assembly
     0x233d5c0: ret
     */
@@ -404,7 +404,7 @@ void UnitValidation::Destruct() {
 }
 
 // XP2 pending 0x233d790
-int UnitValidation::Check_NoCityReferences(GameCore::City::Instance * pCity) {
+int Validation::Check_NoCityReferences(GameCore::City::Instance * pCity) {
     /* XP2 assembly
     0x233d790: push   rbp
     0x233d791: push   r15
@@ -497,7 +497,7 @@ int UnitValidation::Check_NoCityReferences(GameCore::City::Instance * pCity) {
 }
 
 // XP2 pending 0x233d8d0
-void UnitValidation::LogAllReferences(const GameEffects::ModifierObjectReference & o) {
+void Validation::LogAllReferences(const GameEffects::ModifierObjectReference & o) {
     /* XP2 assembly
     0x233d8d0: push   r15
     0x233d8d2: push   r14
@@ -673,7 +673,7 @@ void UnitValidation::LogAllReferences(const GameEffects::ModifierObjectReference
 }
 
 // XP2 pending 0x233db60
-int UnitValidation::Check_NoDistrictReferences(GameCore::District::Instance * pDistrict) {
+int Validation::Check_NoDistrictReferences(GameCore::District::Instance * pDistrict) {
     /* XP2 assembly
     0x233db60: push   rbp
     0x233db61: push   r15
@@ -766,7 +766,7 @@ int UnitValidation::Check_NoDistrictReferences(GameCore::District::Instance * pD
 }
 
 // XP2 pending 0x233dca0
-int UnitValidation::Check_NoPlayerReferences(GameCore::Player::Instance * pPlayer) {
+int Validation::Check_NoPlayerReferences(GameCore::Player::Instance * pPlayer) {
     /* XP2 assembly
     0x233dca0: push   rbp
     0x233dca1: push   r15
@@ -858,4 +858,4 @@ int UnitValidation::Check_NoPlayerReferences(GameCore::Player::Instance * pPlaye
     ::xp2::unimplemented(0x233dca0);
 }
 
-} // namespace c6::initialization
+} // namespace GameEffects

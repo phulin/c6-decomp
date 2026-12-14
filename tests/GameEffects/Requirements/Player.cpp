@@ -14,9 +14,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Requirements;
+namespace init = Simulation::Initialization;
 using Int = std::int32_t;
 
 void check(bool ok, const char* message) {
@@ -26,7 +26,7 @@ void check(bool ok, const char* message) {
 template<class Game>
 void connect(Game& game, Int owner, Int target) {
     auto& link = game.prerequisite_rows.emplace_back();
-    if constexpr (std::is_same_v<Game, research::GameTechs>) {
+    if constexpr (std::is_same_v<Game, GameCore::Game::Techs>) {
         link = std::make_unique<GameCore::Definition::TechnologyPrereq>();
         link->SetPrereqTechReference(&game.definitions[target]);
     } else {
@@ -50,26 +50,26 @@ Game tree() {
 }
 
 struct Fixture : init::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map;
     init::Initializer game{config, processor, gameplay, map, *this};
-    great_people::GreatPeople people;
-    research::GameTechs techs = tree<research::GameTechs>();
-    civics::GameCulture culture = tree<civics::GameCulture>();
-    score::Eras scores;
-    eras::GameEras world{game, people, techs, culture, scores};
-    init::Player a, b, other;
-    research::PlayerTechs science_a{techs}, science_b{techs};
-    civics::PlayerCulture civics_a{culture}, civics_b{culture};
+    GameCore::Game::GreatPeople people;
+    GameCore::Game::Techs techs = tree<GameCore::Game::Techs>();
+    GameCore::Game::Culture culture = tree<GameCore::Game::Culture>();
+    Score::Eras scores;
+    GameCore::Game::Eras world{game, people, techs, culture, scores};
+    GameCore::Player::Instance a, b, other;
+    GameCore::Player::Techs science_a{techs}, science_b{techs};
+    GameCore::Player::Culture civics_a{culture}, civics_b{culture};
     ProjectStats projects{{0, 0}};
-    policies::Rules rules;
-    policies::PlayerPolicies policy_a{rules}, policy_b{rules};
+    Policies::Rules rules;
+    Policies::PlayerPolicies policy_a{rules}, policy_b{rules};
     PlayerView context{a, &science_a, &civics_a, nullptr, &policy_a};
     PlayerView subject{b, &science_b, &civics_b, &projects, &policy_b};
     PlayerView unrelated{other};
     PlayerSignals signals;
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     PlayerQueries queries{signals,
         [](const Object& o) -> std::optional<Int> {
@@ -101,9 +101,9 @@ void constants() {
     auto& b = f.config.slots[1];
     a.level = init::free_cities;
     b.level = init::major;
-    PlayerIsMinor minor(f.queries);
+    GameEffects::Requirements::PlayerIsMinor minor(f.queries);
     check(minor.GetTypeName() == "REQUIREMENT_PLAYER_IS_MINOR" && minor.Initialize(f.params) &&
-          minor.GetState() == NeverMet, "major subject takes precedence");
+          minor.GetState() == GameEffects::RequirementState::NeverMet, "major subject takes precedence");
     b.level = init::barbarian;
     check(minor.Initialize(f.params) && !minor.IsMet(), "barbarian excluded");
     b.level = init::free_cities;
@@ -117,7 +117,7 @@ void constants() {
     check(minor.Initialize(p) && minor.IsMet(), "missing subject interface falls back to context");
     p.context.reset();
     check(minor.Initialize(p) && !minor.IsMet(), "missing both");
-    PlayerIsTeamMember member(f.queries, [&](const Object& o) -> std::optional<Int> {
+    GameEffects::Requirements::PlayerIsTeamMember member(f.queries, [&](const Object& o) -> std::optional<Int> {
         if (o == f.params.context) return 3;
         return {};
     });
@@ -129,16 +129,16 @@ void constants() {
     p = f.params;
     p.context = p.subject;
     check(member.Initialize(p) && !member.IsMet(), "missing team interface");
-    PlayerOwnsObject owner(f.queries);
+    GameEffects::Requirements::PlayerOwnsObject owner(f.queries);
     check(owner.GetTypeName() == "REQUIREMENT_PLAYER_OWNS_OBJECT" && owner.Initialize(f.params) &&
           !owner.IsMet(), "different player IDs");
     p.context = std::make_shared<ModifierObject>(1);
     check(owner.Initialize(p) && owner.IsMet(), "different wrappers for same player");
     p.subject.reset();
     check(owner.Initialize(p) && !owner.IsMet(), "missing object");
-    congress::Emergency event;
+    GameCore::Emergency::Instance event;
     event.target = 2;
-    PlayerIsEmergencyTarget target(f.queries, [&](const Object& o) {
+    GameEffects::Requirements::PlayerIsEmergencyTarget target(f.queries, [&](const Object& o) {
         return o == f.params.context ? &event : nullptr;
     });
     check(target.GetTypeName() == "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET" &&
@@ -152,10 +152,10 @@ void constants() {
 
 void progress() {
     Fixture f;
-    PlayerHasCivic civic(f.queries, 3);
-    PlayerHasTechnology tech(f.queries, 3);
+    GameEffects::Requirements::PlayerHasCivic civic(f.queries, 3);
+    GameEffects::Requirements::PlayerHasTechnology tech(f.queries, 3);
     check(tech.Initialize(f.params) && civic.Initialize(f.params) &&
-          tech.Test() == NotMet && civic.Test() == NotMet, "new research");
+          tech.Test() == GameEffects::RequirementState::NotMet && civic.Test() == GameEffects::RequirementState::NotMet, "new research");
     f.science_b.progress_q8 = {255, 257, 511, 767, 12000};
     f.civics_b.progress_q8 = {256, 511, 512, 768, 12500};
     f.culture.nodes[1].cost_q8 = 30 * 256;
@@ -176,17 +176,17 @@ void progress() {
     check(!tech.IsMet() && !civic.IsMet(), "unrelated player or prerequisite");
     f.signals.civic.Emit(&f.subject, 3);
     f.signals.technology.Emit(&f.subject, 3);
-    check(tech.GetState() == AlwaysMet && civic.GetState() == AlwaysMet, "acquired");
-    PlayerHasCivic invalid(f.queries, -1);
-    PlayerHasTechnology unknown(f.queries, -1);
+    check(tech.GetState() == GameEffects::RequirementState::AlwaysMet && civic.GetState() == GameEffects::RequirementState::AlwaysMet, "acquired");
+    GameEffects::Requirements::PlayerHasCivic invalid(f.queries, -1);
+    GameEffects::Requirements::PlayerHasTechnology unknown(f.queries, -1);
     current = 47;
     total = 76;
     check(invalid.Initialize(f.params) && unknown.Initialize(f.params) &&
           !invalid.GetProgress(current, total) && !unknown.GetProgress(current, total) &&
-          current == 47 && total == 76 && invalid.Test() == NotMet && unknown.Test() == NotMet,
+          current == 47 && total == 76 && invalid.Test() == GameEffects::RequirementState::NotMet && unknown.Test() == GameEffects::RequirementState::NotMet,
           "missing definition leaves outputs untouched");
     f.params.subject = std::make_shared<ModifierObject>(8);
-    check(civic.Initialize(f.params) && civic.Test() == NotMet && !tech.Initialize(f.params),
+    check(civic.Initialize(f.params) && civic.Test() == GameEffects::RequirementState::NotMet && !tech.Initialize(f.params),
           "civic only needs interface");
     f.params.subject.reset();
     check(!civic.Initialize(f.params) && !tech.Initialize(f.params), "missing interface");
@@ -195,9 +195,9 @@ void progress() {
 void differential() {
     Fixture f;
     f.civics_a.repeated = f.science_b.repeated = 20;
-    PlayerFinishedResearch tied(f.queries), ahead(f.queries, 511), behind(f.queries, -1);
+    GameEffects::Requirements::PlayerFinishedResearch tied(f.queries), ahead(f.queries, 511), behind(f.queries, -1);
     check(tied.Initialize(f.params) && ahead.Initialize(f.params) && behind.Initialize(f.params) &&
-          tied.Test() == NotMet && ahead.Test() == NotMet && behind.Test() == NotMet, "empty trees");
+          tied.Test() == GameEffects::RequirementState::NotMet && ahead.Test() == GameEffects::RequirementState::NotMet && behind.Test() == GameEffects::RequirementState::NotMet, "empty trees");
     f.science_b.acquired[1] = true;
     f.signals.technology.Emit(nullptr, 1);
     f.signals.technology.Emit(&f.unrelated, 1);
@@ -212,7 +212,7 @@ void differential() {
     check(!ahead.IsMet() && tied.IsMet() && !behind.IsMet(), "nonzero tie");
     f.science_a.acquired[0] = true;
     behind.OnTechnologyResearched(f.context, 0);
-    check(behind.IsMet() && tied.Test() == Met, "negative threshold");
+    check(behind.IsMet() && tied.Test() == GameEffects::RequirementState::Met, "negative threshold");
     f.civics_b.acquired[2] = true;
     behind.OnCivicCulturevated(f.subject, 2);
     check(!behind.IsMet(), "subject catches up");
@@ -220,10 +220,10 @@ void differential() {
 
 void projects() {
     Fixture f;
-    PlayerHasCompletedProject first(f.queries, 1), two(f.queries, 1, 767), missing(f.queries, -1);
-    c6::test::CheckFreshRequirement(first);
+    GameEffects::Requirements::PlayerHasCompletedProject first(f.queries, 1), two(f.queries, 1, 767), missing(f.queries, -1);
+    Simulation::Test::CheckFreshRequirement(first);
     check(first.Initialize(f.params) && two.Initialize(f.params) && missing.Initialize(f.params) &&
-          first.Test() == NotMet && missing.Test() == NeverMet, "project definition");
+          first.Test() == GameEffects::RequirementState::NotMet && missing.Test() == GameEffects::RequirementState::NeverMet, "project definition");
     WorkerCityID own{1, 45}, foreign{0, 13};
     f.projects.ProjectAdvanced(1);
     f.signals.project.Emit(nullptr, 1);
@@ -231,10 +231,10 @@ void projects() {
     f.signals.project.Emit(&own, 0);
     check(!first.IsMet(), "wrong project or owner");
     f.signals.project.Emit(&own, 1);
-    check(first.GetState() == AlwaysMet && two.GetState() == NotMet, "minimum completions");
+    check(first.GetState() == GameEffects::RequirementState::AlwaysMet && two.GetState() == GameEffects::RequirementState::NotMet, "minimum completions");
     f.projects.ProjectAdvanced(1);
     two.OnProjectAdvanced(1, 1);
-    check(two.GetState() == AlwaysMet, "second completion");
+    check(two.GetState() == GameEffects::RequirementState::AlwaysMet, "second completion");
     f.params.subject.reset();
     check(!first.Initialize(f.params), "project missing interface");
 }
@@ -243,14 +243,14 @@ void configuration() {
     Fixture f;
     f.a.difficulty = 3;
     f.b.difficulty = 5;
-    PlayerHandicapAtOrAbove equal(f.queries, 3), higher(f.queries, 4), absent(f.queries, -1);
+    GameEffects::Requirements::PlayerHandicapAtOrAbove equal(f.queries, 3), higher(f.queries, 4), absent(f.queries, -1);
     check(equal.Initialize(f.params) && higher.Initialize(f.params) && absent.Initialize(f.params) &&
-          f.context.GetHandicap() == 3 && equal.Test() == AlwaysMet && higher.Test() == NeverMet &&
-          absent.Test() == NeverMet, "handicap uses context");
-    PlayerIsHuman human(f.queries);
-    const SimpleRequirement& leaf = human;
+          f.context.GetHandicap() == 3 && equal.Test() == GameEffects::RequirementState::AlwaysMet && higher.Test() == GameEffects::RequirementState::NeverMet &&
+          absent.Test() == GameEffects::RequirementState::NeverMet, "handicap uses context");
+    GameEffects::Requirements::PlayerIsHuman human(f.queries);
+    const GameEffects::Requirements::SimpleRequirement& leaf = human;
     f.config.slots[1].SetAsAI();
-    check(leaf.IsEphemeral() && human.Initialize(f.params) && human.Test() == NotMet, "ephemeral");
+    check(leaf.IsEphemeral() && human.Initialize(f.params) && human.Test() == GameEffects::RequirementState::NotMet, "ephemeral");
     f.config.slots[1].SetAsHuman();
     f.signals.connected.Emit(0);
     check(!human.IsMet() && f.subject.IsHuman(f.config), "other connection");
@@ -265,13 +265,13 @@ void configuration() {
     f.b.id = 64;
     check(f.subject.IsHuman(f.config), "configuration fallback");
     f.params.subject.reset();
-    check(human.Initialize(f.params) && human.Test() == NotMet, "no player interface");
+    check(human.Initialize(f.params) && human.Test() == GameEffects::RequirementState::NotMet, "no player interface");
 }
 
 void governments() {
     Fixture f;
-    PlayerHasSameGovernment same(f.queries);
-    check(same.Initialize(f.params) && same.Test() == Met, "two unset governments");
+    GameEffects::Requirements::PlayerHasSameGovernment same(f.queries);
+    check(same.Initialize(f.params) && same.Test() == GameEffects::RequirementState::Met, "two unset governments");
     f.policy_a.current = 7;
     f.signals.government.Emit(&f.unrelated, 7);
     check(same.IsMet(), "foreign government");
@@ -281,17 +281,17 @@ void governments() {
     same.OnGovernmentChanged(f.subject, 0);
     check(same.IsMet(), "subject changed");
     f.params.context.reset();
-    check(same.Initialize(f.params) && same.Test() == NotMet, "no context");
+    check(same.Initialize(f.params) && same.Test() == GameEffects::RequirementState::NotMet, "no context");
 }
 
 void ages() {
     Fixture f;
     f.world.golden = {true, false};
     f.world.dark = {false, true};
-    PlayerHasDarkAge dark(f.queries);
-    PlayerHasGoldenAge golden(f.queries);
+    GameEffects::Requirements::PlayerHasDarkAge dark(f.queries);
+    GameEffects::Requirements::PlayerHasGoldenAge golden(f.queries);
     check(dark.Initialize(f.params) && golden.Initialize(f.params) &&
-          dark.Test() == Met && golden.Test() == NotMet, "subject ages");
+          dark.Test() == GameEffects::RequirementState::Met && golden.Test() == GameEffects::RequirementState::NotMet, "subject ages");
     f.world.golden[1] = true;
     f.world.dark[1] = false;
     f.signals.golden.Emit(2, true);
@@ -306,18 +306,18 @@ void ages() {
     dark.OnPlayerDarkAgeChanged(1, false);
     check(!golden.IsMet() && dark.IsMet(), "subject age refresh");
     f.queries.game = {};
-    PlayerHasDarkAge no_game(f.queries);
-    check(no_game.Initialize(f.params) && no_game.Test() == NotMet, "missing game");
+    GameEffects::Requirements::PlayerHasDarkAge no_game(f.queries);
+    check(no_game.Initialize(f.params) && no_game.Test() == GameEffects::RequirementState::NotMet, "missing game");
 }
 void city_count() {
     Fixture f;
     City city{1, 0};
-    CityBuildings buildings;
-    score::CityView cities[]{{city, buildings}};
-    score::Player stats;
+    GameCore::City::Buildings buildings;
+    Score::CityView cities[]{{city, buildings}};
+    Score::Player stats;
     f.context.stats = &stats;
     WorkerCityID a{0, 99}, b{1, 52}, c{2, 41};
-    PlayerHasAtLeastNumCities one(f.queries, 511), zero(f.queries);
+    GameEffects::Requirements::PlayerHasAtLeastNumCities one(f.queries, 511), zero(f.queries);
     check(one.Initialize(f.params) && !one.IsMet() && zero.Initialize(f.params) && zero.IsMet(),
           "city count and default threshold");
     stats.cities = cities;
@@ -348,17 +348,17 @@ void city_count() {
 
 void construction() {
     Fixture f;
-    test::ConstructionFixture city;
+    Test::ConstructionFixture city;
     f.params.subject = f.params.context;
     BuildingCompletion completion{city.city.buildings, 0};
     BuildingDefinition definition{.completion = &completion};
     BuildingProduction catalog{{&definition, 1}};
     city.queue.effects.buildings = &catalog;
     PlayerBuildingProduction buildings;
-    CityBuildQueue* queues[] = {&city.queue};
+    GameCore::City::BuildQueue* queues[] = {&city.queue};
     buildings.cities = queues;
     f.context.buildings = &buildings;
-    PlayerHasBuilding building(f.queries, 0), invalid(f.queries, -1);
+    GameEffects::Requirements::PlayerHasBuilding building(f.queries, 0), invalid(f.queries, -1);
     city.city.buildings.entries[0].location = -1;
     check(building.Initialize(f.params) && !building.IsMet() &&
           invalid.Initialize(f.params) && !invalid.IsMet(), "absent building");
@@ -367,46 +367,46 @@ void construction() {
     f.signals.building.Emit(nullptr, 0, 1, true);
     f.signals.building.Emit(&other, 0, 1, true);
     f.signals.building.Emit(&city.city.key, 0, 256, true);
-    check(!building.IsMet() && building.Test() == AlwaysMet, "building event tests low byte");
+    check(!building.IsMet() && building.Test() == GameEffects::RequirementState::AlwaysMet, "building event tests low byte");
     f.signals.building.Emit(&city.city.key, 5, 257, false);
-    check(building.GetState() == AlwaysMet && invalid.Test() == NotMet,
+    check(building.GetState() == GameEffects::RequirementState::AlwaysMet && invalid.Test() == GameEffects::RequirementState::NotMet,
           "any qualifying building event for this owner");
     std::array<ZoningDefinition, 2> types{};
-    PlayerDistrictProduction player{types, {1, 1}};
-    plot_yield::DistrictState state{1};
+    GameCore::Player::Districts player{types, {1, 1}};
+    PlotYield::DistrictState state{1};
     DistrictWork entry{state, 10};
-    DistrictProduction work{player, city.yields, {&entry}};
-    district_placement::World world{city.world, types};
+    GameCore::City::Districts work{player, city.yields, {&entry}};
+    DistrictConstruction::World world{city.world, types};
     city.queue.effects.districts = &work;
     f.context.districts = &world;
-    PlayerHasDistrict district(f.queries, 1), unknown(f.queries, -1);
+    GameEffects::Requirements::PlayerHasDistrict district(f.queries, 1), unknown(f.queries, -1);
     check(district.Initialize(f.params) && !district.IsMet() &&
           unknown.Initialize(f.params) && !unknown.IsMet(), "unfinished district");
     state.complete = state.pillaged = true;
-    check(district.Test() == NotMet, "pillaged district");
+    check(district.Test() == GameEffects::RequirementState::NotMet, "pillaged district");
     state.pillaged = false;
     f.signals.district.Emit(1, true);
     check(!district.IsMet(), "different district owner");
     f.signals.district.Emit(0, false);
-    check(district.GetState() == AlwaysMet && !unknown.IsMet(), "complete district");
+    check(district.GetState() == GameEffects::RequirementState::AlwaysMet && !unknown.IsMet(), "complete district");
 }
 
 void maya() {
     Fixture f;
-    auto def = std::make_shared<Definition>();
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->arguments = {{"CivilizationType", "CIVILIZATION_MAYA"}};
     f.params.definition = def;
     auto& subject = f.config.slots[1];
-    subject.civilization = init::MakeHash("CIVILIZATION_MAYA");
+    subject.civilization = GameCore::Utilities::MakeHash("CIVILIZATION_MAYA");
     f.config.civilizations[subject.civilization] = 4;
-    const auto leader = init::MakeHash("LEADER_LADY_SIX_SKY");
+    const auto leader = GameCore::Utilities::MakeHash("LEADER_LADY_SIX_SKY");
     f.config.leaders[leader] = 1;
-    PlayerTypeMatches leaf(f.queries);
-    check(leaf.Initialize(f.params) && leaf.GetState() == AlwaysMet, "Maya subject");
+    GameEffects::Requirements::PlayerTypeMatches leaf(f.queries);
+    check(leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "Maya subject");
     subject.civilization = 0;
-    check(leaf.IsMet() && leaf.OnInitialize(f.params) && leaf.GetState() == NeverMet,
+    check(leaf.IsMet() && leaf.OnInitialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet,
           "snapshot changes only when initialized");
-    subject.civilization = init::MakeHash("CIVILIZATION_MAYA");
+    subject.civilization = GameCore::Utilities::MakeHash("CIVILIZATION_MAYA");
     def->arguments.emplace_back("LeaderType", "LEADER_LADY_SIX_SKY");
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "require both filters");
     subject.leader = leader;
@@ -414,37 +414,37 @@ void maya() {
     def->arguments = {{"LeaderType", "UNKNOWN"}};
     check(leaf.Initialize(f.params) && leaf.IsMet(), "unresolved definition yields wildcard");
     f.params.subject = std::make_shared<ModifierObject>(2);
-    check(leaf.Initialize(f.params) && leaf.GetState() == NeverMet, "interface without live player");
+    check(leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet, "interface without live player");
     f.params.subject.reset();
-    check(!leaf.Initialize(f.params) && leaf.GetState() == NeverMet, "no subject interface leaves state alone");
+    check(!leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet, "no subject interface leaves state alone");
 }
 
 void district_threshold() {
     Fixture f;
     CitySignals cities;
-    score::DistrictDefinition types[]{{true}, {false}};
-    score::District districts[]{{0, true, true}, {0, true, false}, {0, true, false},
+    Score::DistrictDefinition types[]{{true}, {false}};
+    Score::District districts[]{{0, true, true}, {0, true, false}, {0, true, false},
                                 {1, true, false}, {0, false, false}};
-    score::Player stats;
+    Score::Player stats;
     stats.district_definitions = types;
     stats.districts = districts;
     f.subject.stats = &stats;
-    auto def = std::make_shared<Definition>();
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     f.params.definition = def;
     def->arguments = {{"DistrictPercentThreshold", "60"}, {"MinDistrictsNeeded", "3"},
                       {"AboveThreshold", "false"}};
-    test::ConstructionFixture game;
-    district_placement::World world{game.world, {}};
-    PlayerDistrictProduction player{};
-    DistrictProduction work{player, game.yields, {}};
+    Test::ConstructionFixture game;
+    DistrictConstruction::World world{game.world, {}};
+    GameCore::Player::Districts player{};
+    GameCore::City::Districts work{player, game.yields, {}};
     auto& town = game.cities.players[1].cities.try_emplace(
         4, WorkerCityID{1, 4}, game.grants.State(1).religion).first->second;
     CityView own{4, town.identity}, foreign{42, game.city.identity};
     town.queue.effects.districts = &work;
     f.subject.districts = &world;
     town.city.population = 15;
-    auto leaf = std::make_shared<PlayerDistrictThreshold>(f.queries, cities);
-    check(leaf->Initialize(f.params) && leaf->OnInitialize(f.params) && leaf->Test() == NotMet,
+    auto leaf = std::make_shared<GameEffects::Requirements::PlayerDistrictThreshold>(f.queries, cities);
+    check(leaf->Initialize(f.params) && leaf->OnInitialize(f.params) && leaf->Test() == GameEffects::RequirementState::NotMet,
           "three completed specialty districts, equality fails below");
     town.city.population = 16;
     cities.city_built.Emit(&foreign, true);
@@ -480,9 +480,9 @@ void district_threshold() {
     def->arguments = {{"DistrictPercentThreshold", "60.75"}};
     check(leaf->Initialize(f.params) && !leaf->IsMet(), "equality fails above");
     town.city.population = 12;
-    check(leaf->Test() == Met, "strictly above");
+    check(leaf->Test() == GameEffects::RequirementState::Met, "strictly above");
     town.city.population = 6;
-    check(leaf->Test() == NotMet, "minimum possible defaults to three");
+    check(leaf->Test() == GameEffects::RequirementState::NotMet, "minimum possible defaults to three");
     town.city.population = 21;
     def->arguments = {{"DistrictPercentThreshold", "42"}};
     check(leaf->Initialize(f.params) && !leaf->IsMet(), "integer percentage truncation");
@@ -497,19 +497,19 @@ void district_threshold() {
 void test_constructors() {
     Fixture f;
     CitySignals cities;
-    c6::test::CheckFreshRequirement(PlayerDistrictThreshold(f.queries, cities));
-    check(PlayerDistrictThreshold::GetTypeName() == "REQUIREMENT_PLAYER_DISTRICT_THRESHOLD", "requirement type");
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlayerFinishedResearch(f.queries));
-    CheckFreshRequirement(PlayerHasCivic(f.queries, 1));
-    CheckFreshRequirement(PlayerHasSameGovernment(f.queries));
-    CheckFreshRequirement(PlayerHasTechnology(f.queries, 1));
-    CheckFreshRequirement(PlayerIsHuman(f.queries));
-    CheckFreshRequirement(PlayerHasAtLeastNumCities(f.queries));
-    CheckFreshRequirement(PlayerHasBuilding(f.queries, 1));
-    CheckFreshRequirement(PlayerHasDarkAge(f.queries));
-    CheckFreshRequirement(PlayerHasDistrict(f.queries, 1));
-    CheckFreshRequirement(PlayerHasGoldenAge(f.queries));
+    Simulation::Test::CheckFreshRequirement(GameEffects::Requirements::PlayerDistrictThreshold(f.queries, cities));
+    check(GameEffects::Requirements::PlayerDistrictThreshold::GetTypeName() == "REQUIREMENT_PLAYER_DISTRICT_THRESHOLD", "requirement type");
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlayerFinishedResearch(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasCivic(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasSameGovernment(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasTechnology(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsHuman(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasAtLeastNumCities(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasBuilding(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasDarkAge(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasDistrict(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasGoldenAge(f.queries));
 }
 
 } // namespace

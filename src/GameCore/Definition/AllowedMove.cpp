@@ -1,12 +1,12 @@
 #include "GameCore/Definition/AllowedMove.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e9190
 void AllowedMove::SetAllowedMoveType(const char* allowedMoveType) {
     m_AllowedMoveType = allowedMoveType ? allowedMoveType : "";
-    m_AllowedMoveTypeHash = allowedMoveType ? c6::initialization::MakeHash(allowedMoveType) : 0;
+    m_AllowedMoveTypeHash = allowedMoveType ? GameCore::Utilities::MakeHash(allowedMoveType) : 0;
 }
 
 // Linux XP2 RVA 0x2221ab0

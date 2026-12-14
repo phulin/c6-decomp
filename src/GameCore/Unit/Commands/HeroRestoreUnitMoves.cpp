@@ -5,7 +5,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d893e0
-void HeroRestoreUnitMoves::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroRestoreUnitMoves::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -63,8 +63,8 @@ void HeroRestoreUnitMoves::Start(Actor& actor, const Command& command) {
 }
 
 // Linux XP2 RVA 0x2d89b20
-std::shared_ptr<c6::unit_commands::Parameters> HeroRestoreUnitMoves::MakeParameters() const {
-    return std::make_shared<c6::unit_commands::Upgrade::Location>();
+std::shared_ptr<Simulation::UnitCommands::Parameters> HeroRestoreUnitMoves::MakeParameters() const {
+    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
 }
 
 // XP2 pending 0x2d89bb0

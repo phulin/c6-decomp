@@ -10,29 +10,29 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+namespace py = Simulation::PlotYield;
 
 void Check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    Map map{4, 3, true, false};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules world{map, defs};
-    std::array<found_city::Plot, 12> plots{};
-    world::Fallout fallout{map};
+    GameCore::Map::IInstance map{4, 3, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields world{map, defs};
+    std::array<GameCore::Map::Plot::CityAttributes, 12> plots{};
+    GameCore::Game::Fallout::Manager fallout{map};
     PillageEffects effects{map};
-    CityBuildQueue queue;
-    CityBuildings buildings{{{6, 2, false}, {}}};
+    GameCore::City::BuildQueue queue;
+    GameCore::City::Buildings buildings{{{6, 2, false}, {}}};
     std::array<ZoningDefinition, 3> types{};
-    PlayerDistrictProduction player{types, {20, 17, 31}};
+    GameCore::Player::Districts player{types, {20, 17, 31}};
     py::DistrictState state{1, true};
     int garrison = 4, outer = 7;
     TurnDistrict combat{12, garrison, outer};
     DistrictWork district{state, 6, 11, &combat};
-    DistrictProduction districts{player, world, {&district}};
+    GameCore::City::Districts districts{player, world, {&district}};
     Fixture() {
         types[0].hash = 0xabcdef12;
         types[1].hash = 0x800;
@@ -57,7 +57,7 @@ void CheckBuilding() {
     auto& b = f.buildings;
     auto& q = f.queue;
     City city{2, 0};
-    CityCitizens workers;
+    GameCore::City::Citizens workers;
     py::CityState state{{1, 3}, 5, &b};
     CityYields yields{city, workers, q, f.world, state};
     yields.buildings.resize(2);

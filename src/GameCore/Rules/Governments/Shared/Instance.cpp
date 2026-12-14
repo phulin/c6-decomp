@@ -1,8 +1,8 @@
 #include "GameCore/Rules/Governments/Shared/Instance.hpp"
 
-namespace c6::rules::governments {
+namespace GameCore::Rules::Governments {
 
 // Linux XP2 RVA 0x26ae670
-shared::Instance::Instance() = default;
+Shared::Instance::Instance() = default;
 
 }

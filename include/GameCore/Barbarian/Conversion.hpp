@@ -2,13 +2,13 @@
 
 #include "GameCore/Barbarian/Instance.hpp"
 
-namespace c6 {
+namespace Simulation::Contact { struct Manager; }
+namespace Simulation::Elimination { struct World; }
+namespace GameCore::Game { struct Eras; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Player { struct Stats; }
 
-namespace contact { struct Manager; }
-namespace elimination { struct World; }
-namespace eras { struct GameEras; }
-namespace found_city { struct Record; }
-namespace stats { struct Stats; }
+namespace Simulation {
 
 // Loaded joins retain definition order, including duplicate matches.
 struct ClanUnitCondition {
@@ -18,17 +18,17 @@ struct ClanUnitCondition {
 struct TribeConversion {
     using Id = std::int32_t;
     using Hash = std::uint32_t;
-    using Unit = initialization::StartingUnit;
+    using Unit = GameCore::Unit::Instance;
 
     TribeLifecycle& lifecycle;
-    elimination::World& players;
-    eras::GameEras& eras;
-    contact::Manager& contacts;
+    Elimination::World& players;
+    GameCore::Game::Eras& eras;
+    Contact::Manager& contacts;
     Id standard_points, standard_claim_interval, strength_range;
     Id threshold = 0, turns_since_claim = 0;
     std::vector<std::pair<Hash, Hash>> civilization_traits{}; // Civilization and trait hashes.
     std::vector<ClanUnitCondition> conditions{};
-    std::function<stats::Stats&(Id)> stats_for{};
+    std::function<GameCore::Player::Stats&(Id)> stats_for{};
     std::function<void(Unit*, Id, bool, bool, Unit**)> change_owner{};
     std::function<void(Hash, PlotCoord, Id)> validity_report{};
     std::function<void(Id)> slot_changed{}, created_log{};
@@ -39,28 +39,28 @@ struct TribeConversion {
     void Reset();
     [[nodiscard]] Id GetConversionPointThreshold() const;
     [[nodiscard]] Id CountConversionCandidatesAvailable() const;
-    [[nodiscard]] bool IsTribeValidCityLocation(const BarbarianTribe*) const;
-    [[nodiscard]] bool CanTribeConvertToMinorCivNow(const BarbarianTribe*) const;
+    [[nodiscard]] bool IsTribeValidCityLocation(const GameCore::Barbarian::Instance*) const;
+    [[nodiscard]] bool CanTribeConvertToMinorCivNow(const GameCore::Barbarian::Instance*) const;
     void RefreshAllTribeConversionValidity();
     void InitializePostLoad();
-    void OnTribeCreated(const BarbarianTribe*);
-    void OnCityBuilt(const found_city::Record&);
+    void OnTribeCreated(const GameCore::Barbarian::Instance*);
+    void OnCityBuilt(const GameCore::City::Instance&);
     [[nodiscard]] Id GetCurrentEra() const;
-    void PopulatePlayerStatsFromTribe(Id, const BarbarianTribe*);
-    void ConvertTribeToMinorCiv(BarbarianTribe*);
+    void PopulatePlayerStatsFromTribe(Id, const GameCore::Barbarian::Instance*);
+    void ConvertTribeToMinorCiv(GameCore::Barbarian::Instance*);
 
     void RebuildUniqueUnitClaimList();
     void OnGameStarted();
-    [[nodiscard]] bool IsUnitAllowedByTribeData(const BarbarianTribe*, Id unit) const;
-    [[nodiscard]] bool CanTribeTrainUnit(const BarbarianTribe*, Id unit) const;
+    [[nodiscard]] bool IsUnitAllowedByTribeData(const GameCore::Barbarian::Instance*, Id unit) const;
+    [[nodiscard]] bool CanTribeTrainUnit(const GameCore::Barbarian::Instance*, Id unit) const;
     [[nodiscard]] Id GetUnitEraAvailable(Id unit) const;
-    [[nodiscard]] bool CanTribeClaimUniqueUnit(const BarbarianTribe*, Id unit) const;
+    [[nodiscard]] bool CanTribeClaimUniqueUnit(const GameCore::Barbarian::Instance*, Id unit) const;
     [[nodiscard]] Id CountTribeUniqueUnitClaims(Id tribe) const;
     void ClearTribeUniqueUnitClaim(Id unit);
     void TribeClaimUniqueUnit(Id tribe, Id claim);
     Id SelectNextTribeToClaimUniqueUnit();
-    bool AttemptTribeClaimUniqueUnit(const BarbarianTribe&);
+    bool AttemptTribeClaimUniqueUnit(const GameCore::Barbarian::Instance&);
     void DoTurnActivate(bool first);
 };
 
-} // namespace c6
+} // namespace Simulation

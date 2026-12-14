@@ -10,8 +10,8 @@
 #include <string>
 
 namespace {
-using namespace c6::great_people;
-using c6::Happiness;
+using namespace Simulation::GreatPeople;
+using Simulation::Happiness;
 constexpr Int max_cost = std::numeric_limits<Int>::max();
 
 void check(bool condition, const char* message) {
@@ -25,7 +25,7 @@ Player player(Int id) {
 
 void catalog() {
     namespace d = GameCore::Definition;
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     check(game.archive_id == 0x7ffff && !game.timeline_initialized && game.past.timeline.empty() &&
           game.present.empty() && game.rejections.empty() && game.guarantees.empty() &&
           !game.listeners.points && !game.listeners.game_era && !game.listeners.player_era,
@@ -54,11 +54,11 @@ void catalog() {
 }
 
 void balances() {
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     game.classes.resize(2);
     Player owner{.id = 4, .alive = true};
-    GreatPeoplePoints p(game, &owner);
-    check(!GreatPeoplePoints(game, nullptr).CanEarnPoints() && !p.CanEarnPoints(),
+    GameCore::Player::GreatPeoplePoints p(game, &owner);
+    check(!GameCore::Player::GreatPeoplePoints(game, nullptr).CanEarnPoints() && !p.CanEarnPoints(),
           "unbound and missing level");
     owner.can_earn_great_people = false;
     check(!p.CanEarnPoints(), "disabled level");
@@ -113,7 +113,7 @@ void balances() {
 }
 
 void generation() {
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     game.classes = {{1}, {0}};
     game.district_rules = {{3, 0, 3}, {none, 0, 77}, {3, none, 77}, {2, 0, 77}};
     game.citizen_rules = {{3, 0, 1}, {3, none, 10}};
@@ -128,8 +128,8 @@ void generation() {
     check(d.GetGreatPersonPointAdjuster() == 1 && d.GetGreatPersonPointMultiplier() == 50 &&
           d.GetGreatPersonPointChange(0) == 127 && d.GetGreatPersonPointChange(-1) == 0,
           "whole adjuster and multiplier, fractional class change");
-    c6::CityCitizens citizens{{{}, {1, 1}}};
-    c6::CityBuildings buildings{{{3}, {3, 0, true}, {}}};
+    GameCore::City::Citizens citizens{{{}, {1, 1}}};
+    GameCore::City::Buildings buildings{{{3}, {3, 0, true}, {}}};
     HappinessBonus happiness[]{{Happiness::Happy, 0, 3}, {Happiness::Happy, 0, -1},
                                {Happiness::Ecstatic, 0, 77}};
     std::vector<Q8> cache(2);
@@ -141,7 +141,7 @@ void generation() {
     auto owner = player(0);
     owner.cities = {&city, 1};
     owner.government_percent = 3;
-    GreatPeoplePoints p(game, &owner);
+    GameCore::Player::GreatPeoplePoints p(game, &owner);
     p.SetBonusPointsPerTurn(0, 511);
     p.ChangeBonusPointsPerTurnPercent(0, 30);
     // (1 adjuster + 4 district + 3 workers + 1 building)*256 + 127.
@@ -185,12 +185,12 @@ void generation() {
 }
 
 void yields() {
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     game.classes.resize(2);
     game.present = {{0, none, 0, 0, 9}, {1}};
     auto owner = player(0);
     owner.has_spawn_location = [](Int) { return false; };
-    GreatPeoplePoints p(game, &owner);
+    GameCore::Player::GreatPeoplePoints p(game, &owner);
     p.SetBonusPointsPerTurn(0, 512);
     p.SetBonusPointsPerTurn(1, 768);
     game.faith_per_unused_point = 0.4f;
@@ -205,7 +205,7 @@ void yields() {
     p.SetYieldModifierPerEarnedGreatPerson(6, 7);
     check(p.GetYieldModifierPerEarnedGreatPerson(6) == 0 &&
           p.GetYieldModifierPerEarnedGreatPerson(5) == 256 &&
-          c6::score::GetNumPeopleReceived(game.past, 0) == 2 &&
+          Simulation::Score::GetNumPeopleReceived(game.past, 0) == 2 &&
           p.GetYieldModifierFromEarnedGreatPeople(5) == 512, "score and yield use the same history");
     game.yield_modifier_cap = 1;
     check(p.GetYieldModifierFromEarnedGreatPeople(5) == 256, "yield cap");
@@ -217,7 +217,7 @@ void yields() {
 }
 
 void costs() {
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     check(game.GetLastEra() == none && game.GetNextEra(none) == none, "no eras");
     game.eras = {{10, 100}, {40, 101}, {30, 89}, {20, 75}};
     game.start_era = game.current_era = 0;
@@ -230,7 +230,7 @@ void costs() {
     check(game.CalculateNewPersonEra() == 3 && game.CalculatePersonCost(0, 3) == 75 &&
           game.CalculatePersonCost(0, 0) == 100 && game.CalculatePersonCost(0, 2) == 115 &&
           game.CalculatePersonCost(0, 1) == 255, "two steps compound 101 to 161 to 257");
-    game.economic = c6::Economic(67);
+    game.economic = Simulation::Economic(67);
     check(game.AdjustForGameSpeed(101) == 67 && game.CalculatePersonCost(1, 1) == 170,
           "apply speed before final divisor");
     game.has_game = false;
@@ -241,7 +241,7 @@ void costs() {
 }
 
 void candidates() {
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     game.classes.resize(3);
     game.eras = {{0, 50}, {1, 76}, {2, 100}};
     game.current_era = game.start_era = 0;
@@ -269,7 +269,7 @@ void candidates() {
     check(ids == std::vector<Int>{3}, "duplicate permitted for another player");
     game.FindNewPeopleCandidates(0, 1, false, none, ids);
     check(ids == std::vector<Int>{0, 1}, "ordered matching definitions");
-    c6::Random rng;
+    GameCore::Random rng;
     rng.Initialize(3);
     check(ChooseAtRandom(ids, rng) == 1 && rng.seed == 0xc5531b80 && rng.calls == 1, "bound two");
     rng.Initialize(3);
@@ -302,12 +302,12 @@ void candidates() {
 }
 
 void eligibility() {
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     game.classes.resize(1);
     game.individuals = {{none, 2}, {0, 2}};
     game.present = {{0, none, 1, 2, 17}, {1}};
     auto owner = player(3);
-    GreatPeoplePoints p(game, &owner);
+    GameCore::Player::GreatPeoplePoints p(game, &owner);
     const auto* row = game.GetAvailablePersonForClass(0);
     check(row && row->IsValid() && !game.present[1].IsValid() && !Entry{none, 0, 3, 0}.IsValid()
           && !Entry{0, 3, 4}.IsValid(), "validity needs class, individual, era");
@@ -356,12 +356,12 @@ void eligibility() {
 }
 
 void claims() {
-    GreatPeople game;
+    GameCore::Game::GreatPeople game;
     game.classes.resize(1);
     game.present = {{0, none, 0, 0, 10}};
     game.individuals = {{0, 0}};
     auto first = player(7), second = player(3);
-    GreatPeoplePoints a(game, &first), b(game, &second);
+    GameCore::Player::GreatPeoplePoints a(game, &first), b(game, &second);
     a.SetPointsTotal(0, 10 * 256);
     b.SetPointsTotal(0, 10 * 256);
     game.alive = {&a, &b};

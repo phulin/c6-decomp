@@ -8,34 +8,45 @@
 #include <map>
 #include <span>
 
-namespace c6::found_city { struct Record; struct World; }
-namespace c6::governors { struct Governors; }
-namespace c6::modifiers { class RequirementSystem; }
-namespace c6::movement { struct Unit; }
-namespace c6::plot_yield { struct Rules; }
-namespace c6::ranged_operations { struct Actor; }
-namespace c6::religion { struct CityReligion; }
-namespace c6::rest_repair { struct District; }
+namespace GameCore::City {
 
-namespace c6::combat {
+struct Instance;
+
+struct Placement;
+
+} // namespace GameCore::City
+
+namespace GameCore::Player { struct Governors; }
+namespace GameEffects { class RequirementSystem; }
+namespace Simulation::Movement { struct Unit; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace Simulation::RangedOperations { struct Actor; }
+namespace GameCore::City { struct Religion; }
+namespace Simulation::RestRepair { struct District; }
+
+namespace Simulation::Combat {
 
 // Bind the shared city and plot stores. Districts are those of the healing
 // unit's player. Improvement rates are indexed by definition collection index.
 struct HealingWorld {
-    const plot_yield::Rules& plots;
-    const found_city::World& cities;
-    std::map<std::int32_t, const governors::Governors*> governors{};
-    std::span<const rest_repair::District> districts{};
+    const GameCore::Map::Improvement::Yields& plots;
+    const GameCore::City::Placement& cities;
+    std::map<std::int32_t, const GameCore::Player::Governors*> governors{};
+    std::span<const RestRepair::District> districts{};
     std::span<const std::int32_t> improvement_rates{};
-    [[nodiscard]] const found_city::Record* GetPurchasedByCity(PlotCoord) const;
+    [[nodiscard]] const GameCore::City::Instance* GetPurchasedByCity(PlotCoord) const;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24330e0
 struct AdjustUnitHeal {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(MeleeUnit&, HealthEffects&) const;
-    bool Remove(MeleeUnit&) const;
+    bool Apply(Simulation::Combat::MeleeUnit&, Simulation::Combat::HealthEffects&) const;
+    bool Remove(Simulation::Combat::MeleeUnit&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -48,10 +59,10 @@ public:
 // Linux XP2 RVA 0x2433100
 struct AdjustUnitHealingModifiers {
     std::int32_t amount = 0;
-    Territory territory = Territory::none;
+    Simulation::Combat::Territory territory = Simulation::Combat::Territory::none;
     bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
-    bool Apply(MeleeUnit*) const;
-    bool Remove(MeleeUnit*) const;
+    bool Apply(Simulation::Combat::MeleeUnit*) const;
+    bool Remove(Simulation::Combat::MeleeUnit*) const;
 
 public:
     static const char * GetTypeName();
@@ -63,10 +74,10 @@ public:
 // Linux XP2 RVA 0x2433120
 struct AdjustUnitHealingReligionModifiers {
     std::int32_t amount = 0;
-    Territory territory = Territory::none;
+    Simulation::Combat::Territory territory = Simulation::Combat::Territory::none;
     bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
-    bool Apply(MeleeUnit*) const;
-    bool Remove(MeleeUnit*) const;
+    bool Apply(Simulation::Combat::MeleeUnit*) const;
+    bool Remove(Simulation::Combat::MeleeUnit*) const;
 
 public:
     static const char * GetTypeName();
@@ -79,8 +90,8 @@ public:
 struct AdjustCityReligiousHeal {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(religion::CityReligion&) const;
-    bool Remove(religion::CityReligion&) const;
+    bool Apply(GameCore::City::Religion&) const;
+    bool Remove(GameCore::City::Religion&) const;
 
 public:
     static const char * GetTypeName();
@@ -93,8 +104,8 @@ public:
 struct AdjustDisableHealing {
     bool disable = false, foreign = false;
     bool Initialize(std::optional<bool> disable, std::optional<bool> foreign);
-    bool Apply(PlayerHealing&) const;
-    bool Remove(PlayerHealing&) const;
+    bool Apply(Simulation::Combat::PlayerHealing&) const;
+    bool Remove(Simulation::Combat::PlayerHealing&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -104,14 +115,22 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Combat {
+
 // These counters already live on the movement unit and the combat actor.
-void SetHealAfterAction(movement::Unit&, bool);
-[[nodiscard]] bool CanHealAfterAction(const movement::Unit&);
+void SetHealAfterAction(Simulation::Movement::Unit&, bool);
+[[nodiscard]] bool CanHealAfterAction(const Simulation::Movement::Unit&);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434630
 struct GrantHealAfterAction {
-    bool Apply(movement::Unit&) const;
-    bool Remove(movement::Unit&) const;
+    bool Apply(Simulation::Movement::Unit&) const;
+    bool Remove(Simulation::Movement::Unit&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -121,14 +140,22 @@ public:
     static void Construct();
 };
 
-void ChangePostCombatHeal(ranged_operations::Actor&, std::int32_t delta);
+} // namespace GameEffects::Effects
+
+namespace Simulation::Combat {
+
+void ChangePostCombatHeal(RangedOperations::Actor&, std::int32_t delta);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24334d0
 struct AdjustUnitPostCombatHeal {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(ranged_operations::Actor&) const;
-    bool Remove(ranged_operations::Actor&) const;
+    bool Apply(Simulation::RangedOperations::Actor&) const;
+    bool Remove(Simulation::RangedOperations::Actor&) const;
 
 public:
     static const char * GetTypeName();
@@ -136,6 +163,10 @@ public:
     // XP2 declaration 0x24c5400
     static void Construct();
 };
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Combat {
 
 struct ParticipantID {
     std::int32_t owner = -1;
@@ -155,25 +186,29 @@ struct ProposedCombat {
 };
 
 struct CombatQueries {
-    std::function<const ProposedCombat*(const requirements::Object&)> proposal;
-    std::function<std::optional<std::int32_t>(const requirements::Object&)> player;
-    std::function<std::optional<std::int32_t>(const requirements::Parameters&)> minimum_amount_q8{};
-    bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name) const;
+    std::function<const ProposedCombat*(const Requirements::Object&)> proposal;
+    std::function<std::optional<std::int32_t>(const Requirements::Object&)> player;
+    std::function<std::optional<std::int32_t>(const Requirements::Parameters&)> minimum_amount_q8{};
+    bool Register(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name) const;
 };
 
 // Both native leaves store a constant state at initialization.
-class CombatCondition : public requirements::ConstRequirement {
+class CombatCondition : public GameEffects::Requirements::ConstRequirement {
 public:
     explicit CombatCondition(CombatQueries queries) : queries_(std::move(queries)) {}
 protected:
     CombatQueries queries_;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2435240
-struct PlayerIsAttacking final : CombatCondition {
-    using CombatCondition::CombatCondition;
+struct PlayerIsAttacking final : Simulation::Combat::CombatCondition {
+    using Simulation::Combat::CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
-    bool OnInitialize(const requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -182,10 +217,10 @@ public:
 };
 
 // Linux XP2 RVA 0x2435180
-struct OpponentIsWounded final : CombatCondition {
-    using CombatCondition::CombatCondition;
+struct OpponentIsWounded final : Simulation::Combat::CombatCondition {
+    using Simulation::Combat::CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
-    bool OnInitialize(const requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -194,10 +229,10 @@ public:
 };
 
 // Linux XP2 RVA 0x24355b0
-struct UnitDamageMinimum final : CombatCondition {
-    using CombatCondition::CombatCondition;
+struct UnitDamageMinimum final : Simulation::Combat::CombatCondition {
+    using Simulation::Combat::CombatCondition::CombatCondition;
     static std::string_view GetTypeName();
-    bool OnInitialize(const requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -205,4 +240,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::combat
+} // namespace GameEffects::Requirements

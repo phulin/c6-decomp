@@ -14,7 +14,7 @@ namespace GameCore::Cache::Player {
 class Techs {
 public:
     using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
-    using FixedPointArray = ::Types::Vector<c6::FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+    using FixedPointArray = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
     using ResearchQueue = ::Types::Vector<GameCore::TechTypes, ::Types::LinearAlloc::Default<1, 0>>;
 
     class Values {
@@ -34,9 +34,9 @@ public:
     const ResearchQueue & GetResearchQueue() const;
     int GetTurnsLeft() const;
     bool HasTech(GameCore::TechTypes eTech) const;
-    c6::FixedPointT<8> GetScienceYield() const;
+    FixedPointT<8> GetScienceYield() const;
     GameCore::TechTypes GetResearchingTech() const;
-    c6::FixedPointT<8> GetResearchProgress(GameCore::TechTypes eTech) const;
+    FixedPointT<8> GetResearchProgress(GameCore::TechTypes eTech) const;
     bool HasBoostBeenTriggered(GameCore::TechTypes eTech) const;
     bool CanTriggerBoost(GameCore::TechTypes eTech) const;
     bool IsTechRevealed(GameCore::TechTypes eTech) const;
@@ -74,6 +74,5 @@ private:
     Values m_kValues;  // 0x8
     std::vector<int> m_TurnsLeftForTech;  // 0x100
 };
-
 
 } // namespace GameCore::Cache::Player

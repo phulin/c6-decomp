@@ -7,24 +7,24 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::governors;
-namespace req = c6::requirements;
-namespace mods = c6::modifiers;
+using namespace Simulation::Governors;
+namespace req = Simulation::Requirements;
+namespace mods = Simulation::Modifiers;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    c6::Map map{12,9,true,false};
-    c6::City base{1,0};
-    c6::identity::CulturalIdentity city{base,0,{4,5}};
-    c6::identity::Player player{.id=0};
-    c6::identity::Context world{.map=&map};
+    GameCore::Map::IInstance map{12,9,true,false};
+    Simulation::City base{1,0};
+    GameCore::City::CulturalIdentity city{base,0,{4,5}};
+    GameCore::Player::CulturalIdentity player{.id=0};
+    Simulation::Identity::Context world{.map=&map};
     Site site{65536,city};
     Rules rules;
-    Governors manager{player,world,rules,{&site,1}};
-    Instance* g;
+    GameCore::Player::Governors manager{player,world,rules,{&site,1}};
+    GameCore::Governor::Instance* g;
     Fixture() {
         rules.governors.resize(1);
         rules.promotions.resize(2);
@@ -44,21 +44,21 @@ void identity() {
     check(!m.GetGovernorByID(0) && !m.EditGovernorByID(0) &&
           m.GetGovernorByID(g.id) == &g && m.EditGovernorByID(g.id) == &g, "generation is significant");
     check(!m.GetAssignedCity(nullptr) && !m.EditAssignedCity(nullptr), "missing governor");
-    GovernorObject obj(m,&g,1,-2), same(m,&g,1,-2), variant(m,&g,1,0), before(m,&g,0,4);
-    namespace event = mods::events;
+    GameEffects::Objects::Governor obj(m,&g,1,-2), same(m,&g,1,-2), variant(m,&g,1,0), before(m,&g,0,4);
+    namespace event = mods::Events;
     GovernorEffects effects(m, {});
     int misses = 0;
-    effects.unsupported_interface = [&](const mods::ModifierObject& owner, mods::ObjectTypeId type) {
+    effects.unsupported_interface = [&](const GameEffects::Objects::ModifierObject& owner, mods::ObjectTypeId type) {
         check(&owner == &obj && type == obj.GetTypeId(), "interface diagnostic arguments");
         ++misses;
     };
-    auto* governor = obj.QueryInterface(event::IGovernorInterface::GetInterfaceTypeId(), true);
-    auto* city = obj.QueryInterface(event::ICityInterface::GetInterfaceTypeId(), true);
+    auto* governor = obj.QueryInterface(GameEffects::IGovernorInterface::GetInterfaceTypeId(), true);
+    auto* city = obj.QueryInterface(GameEffects::ICityInterface::GetInterfaceTypeId(), true);
     check(governor == static_cast<GovernorInterface*>(&obj) && city == static_cast<AssignedCityInterface*>(&obj) &&
-          obj.QueryInterface(event::IGameInterface::GetInterfaceTypeId(), true) == static_cast<event::GameInterface*>(&obj) &&
-          obj.QueryInterface(event::IPlayerInterface::GetInterfaceTypeId(), true) == static_cast<event::PlayerInterface*>(&obj) &&
-          obj.QueryInterface(event::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<event::PlotInterface*>(&obj) &&
-          obj.QueryInterface(event::ITeamInterface::GetInterfaceTypeId(), true) == static_cast<event::TeamInterface*>(&obj),
+          obj.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) == static_cast<event::GameInterface*>(&obj) &&
+          obj.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) == static_cast<event::PlayerInterface*>(&obj) &&
+          obj.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<event::PlotInterface*>(&obj) &&
+          obj.QueryInterface(GameEffects::ITeamInterface::GetInterfaceTypeId(), true) == static_cast<event::TeamInterface*>(&obj),
           "governor exposes six distinct interfaces even before assignment");
     check(!obj.QueryInterface(obj.GetTypeId(), false) && !misses &&
           !obj.QueryInterface(obj.GetTypeId(), true) && misses == 1, "optional unsupported interface report");
@@ -67,8 +67,8 @@ void identity() {
           obj.GetGovernorType() == 0 && !obj.IsFixedLocation() && !obj.IsTemporary(), "owner properties");
     check(obj.Equal(same) && !obj.Less(same) && !obj.Equal(variant) &&
           before.Less(obj) && obj.Less(variant) && !variant.Less(obj), "signed object comparison");
-    struct Other : mods::ModifierObject {
-        using ModifierObject::ModifierObject;
+    struct Other : GameEffects::Objects::ModifierObject {
+        using GameEffects::Objects::ModifierObject::ModifierObject;
         mods::ObjectTypeId type;
         mods::ObjectTypeId GetTypeId() const override { return type; }
     };
@@ -82,9 +82,9 @@ void identity() {
     check(low.type < obj.GetTypeId() && obj.GetTypeId() < high.type && !(low.type == high.type) &&
           obj.Less(low) && !low.Less(obj) && !obj.Less(high) && high.Less(obj) &&
           !obj.Equal(low) && !high.Equal(obj), "reverse GUID comparison ignores instance ids");
-    Instance later = g;
+    GameCore::Governor::Instance later = g;
     ++later.id;
-    GovernorObject after(m,&later,0,0);
+    GameEffects::Objects::Governor after(m,&later,0,0);
     check(obj.Less(after) && !after.Less(obj), "component comparison precedes subtype");
     check(obj.GetGovernor() == &g && obj.EditGovernor() == &g && !obj.GetCity() &&
           !obj.EditCity() && obj.GetCityComponentId() == unassigned && !obj.GetPlot() &&
@@ -102,11 +102,11 @@ void identity() {
 }
 
 void live_owner() {
-    c6::test::ConstructionFixture live;
+    Simulation::Test::ConstructionFixture live;
     Fixture f;
-    GovernorObject owner(f.manager, f.g, 0, 0);
+    GameEffects::Objects::Governor owner(f.manager, f.g, 0, 0);
     check(!owner.EditGame() && !owner.GetGame() && !owner.GetPlayer() && !owner.EditPlayer() &&
-          owner.GetPlotLocation() == c6::PlotCoord::Default(), "unbound governor");
+          owner.GetPlotLocation() == Simulation::PlotCoord::Default(), "unbound governor");
     auto& game = live.game;
     auto& player = game.players[0];
     player.id = 0;
@@ -126,7 +126,7 @@ void live_owner() {
     game.player_to_index[0] = -1;
     check(!owner.EditPlayer() && !owner.GetPlayer() && owner.GetTeam() == -1 &&
           !owner.GetTeamPlayers(), "unmapped owner");
-    GovernorObject empty(f.manager, nullptr, 0, 0);
+    GameEffects::Objects::Governor empty(f.manager, nullptr, 0, 0);
     check(!empty.GetPlayer() && !empty.EditPlayer(), "invalid component");
 }
 
@@ -137,13 +137,13 @@ void selection() {
     g.assigned = f.site.key();
     f.rules.governors[0].hash = 0x81234567;
     f.rules.governors[0].societies = {3};
-    f.rules.modifiers = {{-1, GovernorAdjustIdentityPerTitle{100}, "invalid"},
-                         {0, GovernorAdjustIdentityPerTitle{100}, "missing"},
-                         {0, GovernorAdjustIdentityPerTitle{2}, "titles"},
-                         {1, AdjustIgnoreIdentityPressure{true}, "ignore"},
-                         {0, AdjustGovernorIdentityPressure{4,true}, "pressure"}};
+    f.rules.modifiers = {{-1, GameEffects::Effects::GovernorAdjustIdentityPerTitle{100}, "invalid"},
+                         {0, GameEffects::Effects::GovernorAdjustIdentityPerTitle{100}, "missing"},
+                         {0, GameEffects::Effects::GovernorAdjustIdentityPerTitle{2}, "titles"},
+                         {1, GameEffects::Effects::AdjustIgnoreIdentityPressure{true}, "ignore"},
+                         {0, GameEffects::Effects::AdjustGovernorIdentityPressure{4,true}, "pressure"}};
     auto definition = [](std::string id) {
-        auto def = std::make_shared<mods::SimpleModifierDefinition>();
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = std::move(id);
         return def;
     };
@@ -190,13 +190,13 @@ void selection() {
     m.OnGovernorEstablished(&g,&f.site);
     check(!effects.Find(g), "no owner when all definitions are absent");
     m.OnGovernorRemovedFromCity(&g,&f.site);
-    f.rules.assignment_rules = {std::nullopt, GovernorCannotAssign{0,true},
-                                GovernorCannotAssign{0x81234567,false}};
+    f.rules.assignment_rules = {std::nullopt, GameCore::Definition::GovernorCannotAssign{0,true},
+                                GameCore::Definition::GovernorCannotAssign{0x81234567,false}};
     effects.system.AddModifierDefinition(ignore);
     effects.system.AddModifierDefinition(titles);
     m.OnGovernorPromoted(&g,1);
     check(!effects.Find(g), "false matching rule and true unrelated rule");
-    f.rules.assignment_rules.push_back(GovernorCannotAssign{0x81234567,true});
+    f.rules.assignment_rules.push_back(GameCore::Definition::GovernorCannotAssign{0x81234567,true});
     m.OnGovernorPromoted(&g,1);
     check(effects.Find(g) && effects.Find(g)->GetInstanceId() == first + 2 &&
           g.ignore_pressure == 1 && !g.per_title, "removal makes owner even without prior attachments");
@@ -214,11 +214,11 @@ void governor_bonuses() {
     f.rules.promotions.resize(3);
     g.Initialize(f.rules);
     g.SetPromotion(0);
-    f.rules.modifiers = {{0, AdjustGovernorAlliancePoints{2}},
-                         {1, AdjustGovernorGrievenceScore{1, 1}},
-                         {2, AdjustPreventStructuralDamage{true}}};
+    f.rules.modifiers = {{0, GameEffects::Effects::AdjustGovernorAlliancePoints{2}},
+                         {1, GameEffects::Effects::AdjustGovernorGrievenceScore{1, 1}},
+                         {2, GameEffects::Effects::AdjustPreventStructuralDamage{true}}};
     auto definition = [](std::string id) {
-        auto def = std::make_shared<mods::SimpleModifierDefinition>();
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = std::move(id);
         return def;
     };
@@ -243,17 +243,17 @@ void attachment() {
     Fixture f;
     auto& m = f.manager;
     auto& g = *f.g;
-    f.rules.modifiers = {{0, AdjustGovernorIdentityPressure{4,true}},
-                         {1, GovernorAdjustIdentityPerTitle{2}}};
-    auto base = std::make_shared<mods::SimpleModifierDefinition>();
+    f.rules.modifiers = {{0, GameEffects::Effects::AdjustGovernorIdentityPressure{4,true}},
+                         {1, GameEffects::Effects::GovernorAdjustIdentityPerTitle{2}}};
+    auto base = std::make_shared<GameEffects::SimpleModifierDefinition>();
     base->id = "pressure";
     base->subject_set = "eligible";
     base->owner_limit = 1;
-    auto promotion = std::make_shared<mods::SimpleModifierDefinition>();
+    auto promotion = std::make_shared<GameEffects::SimpleModifierDefinition>();
     promotion->id = "titles";
     promotion->owner_limit = 1;
     GovernorSignals signals;
-    m.events.signal = [&](Signal event, const Instance& source, Site* site, Int promotion) {
+    m.events.signal = [&](Signal event, const GameCore::Governor::Instance& source, Site* site, Int promotion) {
         signals.Dispatch(event, source, site, promotion);
     };
     GovernorQueries queries{signals,
@@ -263,15 +263,15 @@ void attachment() {
             return live->GetCity();
         },
         [&](Int player) { return player == f.player.id ? &m : nullptr; }};
-    mods::RequirementSystem requirements;
+    GameEffects::RequirementSystem requirements;
     requirements.leaf_types[1].create = [&] {
-        return std::make_shared<CityHasGovernorWithXTitles>(queries, 2 * 256);
+        return std::make_shared<GameEffects::Requirements::CityHasGovernorWithXTitles>(queries, 2 * 256);
     };
-    requirements.set_types[2] = [] { return std::make_shared<req::TestAll>(); };
-    requirements.AddRequirementDefinition(std::make_shared<req::Definition>(
-        req::Definition{"gate",1}));
-    requirements.AddRequirementSetDefinition(std::make_shared<req::SetDefinition>(
-        req::SetDefinition{{"gate"},"eligible",2}));
+    requirements.set_types[2] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
+    requirements.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        GameEffects::SimpleRequirementDefinition{"gate",1}));
+    requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        GameEffects::SimpleRequirementSetDefinition{{"gate"},"eligible",2}));
     GovernorEffects effects(m, {base,promotion}, requirements.Resolver());
     g.assigned = f.site.key();
     g.SetEstablished(m,true);

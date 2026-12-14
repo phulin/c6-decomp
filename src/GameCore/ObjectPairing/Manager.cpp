@@ -7,46 +7,46 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace GameCore::ObjectPairing {
 
 // Linux XP2 RVA 0x2696570
-ObjectPairing::ObjectPairing() = default;
+Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2696440
-const ObjectPairing* ObjectPairing::Get(const components::Game& game) {
-    return dynamic_cast<const ObjectPairing*>(game.GetComponentByIndex(game.pairing_index));
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.pairing_index));
 }
 
 // Linux XP2 RVA 0x2696460
-ObjectPairing* ObjectPairing::Edit(components::Game& game) {
-    return dynamic_cast<ObjectPairing*>(game.EditComponentByIndex(game.pairing_index));
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.pairing_index));
 }
 
 // Linux XP2 RVA 0x2696740
-void ObjectPairing::Initialize(components::Game* parent) { game = parent; }
+void Manager::Initialize(Simulation::Components::Game* parent) { game = parent; }
 
 // Linux XP2 RVA 0x2696760
-void ObjectPairing::Reset() {
+void Manager::Reset() {
     children.clear();
     parents.clear();
 }
 
 // Linux XP2 RVA 0x2696790
-void ObjectPairing::DoTurn() noexcept {}
+void Manager::DoTurn() noexcept {}
 
 // Linux XP2 RVA 0x26967b0
-bool ObjectPairing::AddChild(Key parent, Key child) {
+bool Manager::AddChild(Key parent, Key child) {
     if (parent == invalid || child == invalid) return false;
     auto& list = children[parent.GetBits()];
     if (std::ranges::find(list, child) != list.end()) return false;
     list.push_back(child);
     parents[child.GetBits()] = parent;
-    if (report) report(added, parent, child);
+    if (report) report(GameCore::ObjectPairing::Manager::added, parent, child);
     return true;
 }
 
 // Linux XP2 RVA 0x26969d0
-bool ObjectPairing::RemoveChild(Key parent, Key child) {
+bool Manager::RemoveChild(Key parent, Key child) {
     if (parent == invalid || child == invalid) return false;
     auto row = children.find(parent.GetBits());
     if (row == children.end()) return false;
@@ -55,12 +55,12 @@ bool ObjectPairing::RemoveChild(Key parent, Key child) {
     if (it == list.end()) return false;
     list.erase(it);
     parents.erase(child.GetBits());
-    if (report) report(removed, parent, child);
+    if (report) report(GameCore::ObjectPairing::Manager::removed, parent, child);
     return true;
 }
 
 // Linux XP2 RVA 0x2696b40
-bool ObjectPairing::MoveChild(Key parent, Key child) {
+bool Manager::MoveChild(Key parent, Key child) {
     const auto previous = GetParent(child);
     if (previous == parent) return false;
     RemoveChild(previous, child);
@@ -68,14 +68,14 @@ bool ObjectPairing::MoveChild(Key parent, Key child) {
 }
 
 // Linux XP2 RVA 0x2696bb0
-ObjectPairing::Key ObjectPairing::GetParent(Key child) const {
+Manager::Key Manager::GetParent(Key child) const {
     if (child == invalid) return invalid;
     const auto it = parents.find(child.GetBits());
     return it == parents.end() ? invalid : it->second;
 }
 
 // Linux XP2 RVA 0x2696c70
-const std::vector<ObjectPairing::Key>& ObjectPairing::GetChildren(Key parent) const {
+const std::vector<Manager::Key>& Manager::GetChildren(Key parent) const {
     static const std::vector<Key> empty;
     if (parent == invalid) return empty;
     const auto it = children.find(parent.GetBits());
@@ -83,9 +83,13 @@ const std::vector<ObjectPairing::Key>& ObjectPairing::GetChildren(Key parent) co
 }
 
 // Linux XP2 RVA 0x2696d60
-std::int32_t ObjectPairing::GetNumChildren(Key parent) const {
+std::int32_t Manager::GetNumChildren(Key parent) const {
     return static_cast<std::int32_t>(GetChildren(parent).size());
 }
+
+} // namespace GameCore::ObjectPairing
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x20bcfa0
 bool CaptureDistrict::IsMarkedForDelete() const noexcept {
@@ -104,7 +108,7 @@ std::int32_t CaptureDefinition::GetAirSlots() const noexcept {
 }
 
 // Linux XP2 RVA 0x26b11b0
-NotificationTarget CapturePlot::GetImprovementID(std::int32_t index) const noexcept {
+GameCore::Player::ComponentID CapturePlot::GetImprovementID(std::int32_t index) const noexcept {
     return {static_cast<std::int16_t>(improvement_owner), 0x46, static_cast<std::uint32_t>(index)};
 }
 
@@ -113,7 +117,7 @@ std::span<const ImprovementCapture::Id> ImprovementCapture::GetImprovementPlots(
     return improvements ? improvements->improved : improvement_plots;
 }
 
-void ImprovementCapture::BindUnits(unit_lifetime::Manager& manager) {
+void ImprovementCapture::BindUnits(GameCore::Unit::Manager& manager) {
     if (&map != manager.world.grants.game.map || &pairing != &manager.pairings)
         throw std::invalid_argument("capture requires the unit manager's map and pairings");
     units = &manager;
@@ -144,8 +148,8 @@ bool visit_occupants(const ImprovementCapture& capture, std::int32_t index, Visi
 
 // Linux XP2 RVA 0x2bee850
 bool ImprovementCapture::IsOccupiedByEnemy(Id index, bool major_only) const {
-    return visit_occupants(*this, index, [&](Id owner, const movement::Unit& unit) {
-        return fortify::IsCombat(unit) && at_war(owner) && (!major_only || major);
+    return visit_occupants(*this, index, [&](Id owner, const Simulation::Movement::Unit& unit) {
+        return Fortify::IsCombat(unit) && at_war(owner) && (!major_only || major);
     });
 }
 
@@ -161,7 +165,7 @@ ImprovementCapture::Id ImprovementCapture::GetOccupyingPlayer(Id index) const {
     Id result = -1;
     for (auto plot : GetImprovementPlots()) {
         if (plot != index) continue;
-        visit_occupants(*this, index, [&](Id owner, const movement::Unit&) {
+        visit_occupants(*this, index, [&](Id owner, const Simulation::Movement::Unit&) {
             result = owner;
             return false;
         });
@@ -173,13 +177,13 @@ ImprovementCapture::Id ImprovementCapture::GetOccupyingPlayer(Id index) const {
 void ImprovementCapture::HandleImprovementVisResets(Id) noexcept {}
 
 // Linux XP2 RVA 0x2bef760
-void ImprovementCapture::ExecuteForcedUnitRebase(std::span<const NotificationTarget> children,
+void ImprovementCapture::ExecuteForcedUnitRebase(std::span<const GameCore::Player::ComponentID> children,
                                                 PlotCoord location) {
     for (auto child : children) {
         if (child.GetType() != 1) continue;
         auto* live = units ? units->EditUnit({child.owner, child.id}) : nullptr;
         if (units && !live) continue;
-        auto* unit = find_unit(live ? unit_lifetime::GetComponentID(*live) : child);
+        auto* unit = find_unit(live ? UnitLifetime::GetComponentID(*live) : child);
         if (live && (!unit || &unit->health != &live->health || &unit->operations != &live->operations ||
                      &unit->movement != &units->world.grants.players.at(live->owner).movement.units.at(live->id)))
             throw std::invalid_argument("rebase requires the live child and its movement state");
@@ -199,7 +203,7 @@ void ImprovementCapture::ExecuteForcedUnitRebase(std::span<const NotificationTar
 }
 
 // Linux XP2 RVA 0x2bef910
-void ImprovementCapture::ExecuteForcedUnitRebase(NotificationTarget parent, PlotCoord location) {
+void ImprovementCapture::ExecuteForcedUnitRebase(GameCore::Player::ComponentID parent, PlotCoord location) {
     const auto snapshot = pairing.GetChildren(parent);
     ExecuteForcedUnitRebase(snapshot, location);
 }
@@ -254,12 +258,12 @@ void ImprovementCapture::ExecuteImprovementCaptures() {
     }
 }
 
-} // namespace c6
+} // namespace Simulation
 
-namespace c6 {
+namespace GameCore::ObjectPairing {
 
 // XP2 pending 0x2696480
-void ObjectPairing::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     /* XP2 assembly
     0x2696480: push   r15
     0x2696482: push   r14
@@ -302,7 +306,7 @@ void ObjectPairing::RegisterComponent(const char * pszComponentID, GameCore::Gam
 }
 
 // XP2 pending 0x2696500
-GameCore::ObjectPairing::Manager * ObjectPairing::CreateComponent() {
+GameCore::ObjectPairing::Manager * Manager::CreateComponent() {
     /* XP2 assembly
     0x2696500: push   rbp
     0x2696501: push   r14
@@ -340,7 +344,7 @@ GameCore::ObjectPairing::Manager * ObjectPairing::CreateComponent() {
 
 // XP2 pending 0x26966e0
 // XP2 pending 0x2696720
-void ObjectPairing::Destruct() {
+void Manager::Destruct() {
     /* XP2 assembly
     0x26966e0: push   rbx
     0x26966e1: mov    rbx,rdi
@@ -369,7 +373,7 @@ void ObjectPairing::Destruct() {
 }
 
 // XP2 pending 0x2696750
-void ObjectPairing::Uninitialize(::xp2::NativeCall) {
+void Manager::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2696750: mov    rax,QWORD PTR [rdi]
     0x2696753: jmp    QWORD PTR [rax+0x20]
@@ -378,7 +382,7 @@ void ObjectPairing::Uninitialize(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x26967a0
-GameCore::ObjectPairing::Manager & ObjectPairing::GetInstance() {
+GameCore::ObjectPairing::Manager & Manager::GetInstance() {
     /* XP2 assembly
     0x26967a0: push   rax
     0x26967a1: call   1e7ee70 <GameCore::ObjectPairing::Manager::Edit()@plt>
@@ -389,7 +393,7 @@ GameCore::ObjectPairing::Manager & ObjectPairing::GetInstance() {
 }
 
 // XP2 pending 0x2696df0
-AutoVariableString ObjectPairing::toString() const {
+AutoVariableString Manager::toString() const {
     /* XP2 assembly
     0x2696df0: push   rbx
     0x2696df1: mov    rbx,rdi
@@ -401,4 +405,4 @@ AutoVariableString ObjectPairing::toString() const {
     ::xp2::unimplemented(0x2696df0);
 }
 
-} // namespace c6
+} // namespace GameCore::ObjectPairing

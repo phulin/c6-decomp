@@ -172,8 +172,8 @@ rva	implementation	test	status	limits
 0x2c500e0	Serialization::WriteIndexHashArray	tests/Serialization/Array.cpp nested	implemented	Shared array behavior tested. Requires the element codec and lifetime operations for this payload.
 0x2c501a0	Serialization::ReadIndexHashArray	tests/Serialization/Array.cpp indexed	implemented	Generic outer array loop. Element stream operators remain separate.
 0x2c50f40	Serialization::ReadIndexHashArray	tests/Serialization/Array.cpp nested	implemented	Shared array behavior tested. Requires the element codec and lifetime operations for this payload.
-0x1fcdc10	Simulation::FixedPointT<8>::operator=(int)	tests/Serialization/Array.cpp versioned	implemented	Q8 raw signed word. Computed tests only.
-0x21c1020	Simulation::FixedPointT<8>::SetRaw	tests/Serialization/Array.cpp fixed_point	implemented	Q8 raw signed word. Computed tests only.
-0x2c9b110	Simulation::FixedPointT<8>::GetRaw	tests/Serialization/Array.cpp fixed_point	implemented	Q8 raw signed word. Computed tests only.
+0x1fcdc10	FixedPointT<8>::operator=(int)	tests/Serialization/Array.cpp versioned	implemented	Q8 raw signed word. Computed tests only.
+0x21c1020	FixedPointT<8>::SetRaw	tests/Serialization/Array.cpp fixed_point	implemented	Q8 raw signed word. Computed tests only.
+0x2c9b110	FixedPointT<8>::GetRaw	tests/Serialization/Array.cpp fixed_point	implemented	Q8 raw signed word. Computed tests only.
 0x2c9afe0	Serialization::Write	tests/Serialization/Array.cpp fixed_point	implemented	Q8 raw signed word. Computed tests only.
 0x2c9b010	Serialization::Read	tests/Serialization/Array.cpp fixed_point	implemented	Q8 raw signed word. Computed tests only.

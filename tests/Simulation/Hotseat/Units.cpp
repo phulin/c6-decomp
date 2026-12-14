@@ -10,24 +10,24 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using Id = std::int32_t;
-constexpr movement::Id builder_id = 65536;
+constexpr Simulation::Movement::Id builder_id = 65536;
 
 void check(bool result, const std::string& what) {
     if (!result) throw std::runtime_error(what);
 }
 
 void definitions() {
-    movement::TerrainDefinition terrain{-3};
-    initialization::UnitType unit{.base_moves = -4, .build_charges = 7};
-    check(terrain.GetMovementCost() == -3 && movement::GetBaseMoves(unit) == -4 &&
-          movement::GetBuildCharges(unit) == 7, "signed movement and Builder definition fields");
+    Simulation::Movement::TerrainDefinition terrain{-3};
+    Initialization::UnitType unit{.base_moves = -4, .build_charges = 7};
+    check(terrain.GetMovementCost() == -3 && Simulation::Movement::GetBaseMoves(unit) == -4 &&
+          Simulation::Movement::GetBuildCharges(unit) == 7, "signed movement and Builder definition fields");
     terrain.movement_cost = 2;
     unit.base_moves = 5;
     unit.build_charges = -6;
-    check(terrain.GetMovementCost() == 2 && movement::GetBaseMoves(unit) == 5 &&
-          movement::GetBuildCharges(unit) == -6, "reread changed definition fields");
+    check(terrain.GetMovementCost() == 2 && Simulation::Movement::GetBaseMoves(unit) == 5 &&
+          Simulation::Movement::GetBuildCharges(unit) == -6, "reread changed definition fields");
 }
 
 struct Scenario {
@@ -101,7 +101,7 @@ struct Scenario {
         const auto& turn = session.player(owner).unit_activation->units.at(builder_id).unit;
         const auto pos = world.game.map->GetPlotXY(plot);
         check(roster.GetCount() == 1 && roster.GetPeakUnits() == 1 && record.GetOwner() == owner &&
-              record.GetDefinition(world)->hash == initialization::MakeHash("UNIT_BUILDER") &&
+              record.GetDefinition(world)->hash == GameCore::Utilities::MakeHash("UNIT_BUILDER") &&
               group.GetOwner() == owner && group.GetUnits() == std::vector{builder_id} &&
               &turn.operations == &record.operations && &turn.movement == &moving &&
               &turn.health == &record.health, "shared roster, formation and activation state");
@@ -114,7 +114,7 @@ struct Scenario {
               group.HasMoved() == moved && record.build_charges == 3 &&
               !record.operations.IsBusy() && !record.operations.GetNeedsMovementCompletion() &&
               record.GetOperationQueue().empty() && group.cache.path.empty() &&
-              moving.activity == skip_turn::awake, "movement budget and completed operations");
+              moving.activity == SkipTurn::awake, "movement budget and completed operations");
     }
 
     void move(Id owner, Id dest, Id remaining) {
@@ -203,7 +203,7 @@ void improvements() {
     s.run("buy-plot 0 9 546");
     s.run("move 0 65536 547");
     s.run("improve 0 65536 0");
-    check(unit.build_charges == 1 && CityGrowth::GetHousingFromImprovements(city.growth.housing) == 1,
+    check(unit.build_charges == 1 && GameCore::City::Growth::GetHousingFromImprovements(city.growth.housing) == 1,
           "two Farms on working plots supply one housing");
     s.run("end 0");
     s.run("step");

@@ -6,8 +6,8 @@
 
 namespace {
 
-namespace ops = c6::skip_turn;
-using namespace c6::fortify;
+namespace ops = Simulation::SkipTurn;
+using namespace Simulation::Fortify;
 
 void Check(bool ok, const char* message) {
     if (!ok) {
@@ -16,7 +16,7 @@ void Check(bool ok, const char* message) {
 }
 
 struct Fixture : ops::Effects {
-    c6::movement::Unit unit;
+    Simulation::Movement::Unit unit;
     ops::Operations operations;
     ops::Context context{};
     Handler handler{unit, operations, context, *this};
@@ -38,7 +38,7 @@ struct Fixture : ops::Effects {
         context.plot_unit_limit = 1;
     }
 
-    void Send(std::int32_t owner, c6::movement::Id id, ops::Event event) override {
+    void Send(std::int32_t owner, Simulation::Movement::Id id, ops::Event event) override {
         Check(owner == 5 && id == UINT32_MAX - 1, "wrong reporting identity");
         events.push_back(event);
         if (event.type == ops::EventType::activity) {

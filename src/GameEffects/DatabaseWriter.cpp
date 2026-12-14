@@ -1,6 +1,6 @@
 #include "GameEffects/DatabaseWriter.hpp"
 
-namespace c6::modifiers {
+namespace GameEffects {
 
 // XP2 pending 0x23274b0
 void DatabaseWriter::Write() {
@@ -545,4 +545,4 @@ void DatabaseWriter::Destruct() {
     ::xp2::unimplemented(0x290d8f0);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects

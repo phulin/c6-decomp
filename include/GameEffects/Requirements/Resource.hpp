@@ -7,25 +7,28 @@
 #include <map>
 #include <span>
 
-namespace c6 {
-class PlayerResources;
+namespace GameCore::Player { class Resources; }
+
+namespace Simulation {
 enum class ResourceOwnership : std::int32_t;
 struct GrowthPlots;
-namespace found_city { struct Record; }
-namespace plot_yield { struct Plot; struct Rules; }
 }
 
-namespace c6::requirements {
+namespace GameCore::City { struct Instance; }
+namespace Simulation::PlotYield { struct Plot; }
+namespace GameCore::Map::Improvement { struct Yields; }
+
+namespace Simulation::Requirements {
 
 struct ResourceQueries {
     using Int = std::int32_t;
-    const plot_yield::Rules& plots;
-    std::map<Int, const PlayerResources*> stock{};
+    const GameCore::Map::Improvement::Yields& plots;
+    std::map<Int, const GameCore::Player::Resources*> stock{};
     std::map<Int, std::span<const GrowthPlots>> cities{};
     Signal<const PlayerView*, Int> visibility{};
     Signal<const PlayerView*, Int, ResourceOwnership, Int> resources{};
-    Signal<const plot_yield::Plot*> constructed{}, destroyed{}, pillaged{}, repaired{};
-    Signal<Int, const found_city::Record*> conquered{};
+    Signal<const PlotYield::Plot*> constructed{}, destroyed{}, pillaged{}, repaired{};
+    Signal<Int, const GameCore::City::Instance*> conquered{};
     Signal<Int, Int> enacted{}, expired{}, reneged{};
 };
 
@@ -36,25 +39,33 @@ public:
 protected:
     using Int = std::int32_t;
     ResourceQueries& resources_;
-    const PlayerResources* Stock(const PlayerView*) const;
+    const GameCore::Player::Resources* Stock(const PlayerView*) const;
 };
+
+}
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2381640
 // Linux XP2 RVA 0x23817b0
-class PlayerHasDesiredLuxury final : public ResourceRequirement {
+class PlayerHasDesiredLuxury final : public Simulation::Requirements::ResourceRequirement {
 public:
     // Linux XP2 RVA 0x2523750
-    PlayerHasDesiredLuxury(PlayerQueries queries, ResourceQueries& resources)
-        : ResourceRequirement(std::move(queries), resources) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnLuxuriesChanged(const plot_yield::Plot*);
+    PlayerHasDesiredLuxury(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources)
+        : Simulation::Requirements::ResourceRequirement(std::move(queries), resources) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnLuxuriesChanged(const Simulation::PlotYield::Plot*);
     void OnTradeDealChanged(Int, Int);
 
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
+
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
 
 class ResourceTypeRequirement : public ResourceRequirement {
 public:
@@ -65,16 +76,20 @@ protected:
     bool Matches(const PlayerView*, Int) const;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2385000
 // Linux XP2 RVA 0x2385060
-class PlayerHasResourceVisibility final : public ResourceTypeRequirement {
+class PlayerHasResourceVisibility final : public Simulation::Requirements::ResourceTypeRequirement {
 public:
     // Linux XP2 RVA 0x25294d0
-    PlayerHasResourceVisibility(PlayerQueries queries, ResourceQueries& resources, Int resource)
-        : ResourceTypeRequirement(std::move(queries), resources, resource) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerResourceVisibilityChanged(const PlayerView*, Int);
+    PlayerHasResourceVisibility(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource)
+        : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerResourceVisibilityChanged(const Simulation::Requirements::PlayerView*, Int);
 
 public:
     static const char * GetTypeName();
@@ -83,14 +98,14 @@ public:
 
 // Linux XP2 RVA 0x23be530
 // Linux XP2 RVA 0x23be590
-class PlayerHasResourceOwned final : public ResourceTypeRequirement {
+class PlayerHasResourceOwned final : public Simulation::Requirements::ResourceTypeRequirement {
 public:
     // Linux XP2 RVA 0x25c74d0
-    PlayerHasResourceOwned(PlayerQueries queries, ResourceQueries& resources, Int resource)
-        : ResourceTypeRequirement(std::move(queries), resources, resource) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerResourcesChanged(const PlayerView*, Int);
+    PlayerHasResourceOwned(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource)
+        : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerResourcesChanged(const Simulation::Requirements::PlayerView*, Int);
 
 public:
     static const char * GetTypeName();
@@ -99,18 +114,18 @@ public:
 
 // Linux XP2 RVA 0x23f31c0
 // Linux XP2 RVA 0x23f3220
-class PlayerHasResourceImproved final : public ResourceTypeRequirement {
+class PlayerHasResourceImproved final : public Simulation::Requirements::ResourceTypeRequirement {
 public:
     // Linux XP2 RVA 0x2631460
-    PlayerHasResourceImproved(PlayerQueries queries, ResourceQueries& resources, Int resource)
-        : ResourceTypeRequirement(std::move(queries), resources, resource) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerResourcesChanged(const PlayerView*, Int);
+    PlayerHasResourceImproved(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::ResourceQueries& resources, Int resource)
+        : Simulation::Requirements::ResourceTypeRequirement(std::move(queries), resources, resource) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerResourcesChanged(const Simulation::Requirements::PlayerView*, Int);
 
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

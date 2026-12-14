@@ -4,15 +4,15 @@
 #include <iosfwd>
 #include <memory>
 
-namespace c6::rules::buildings {
+namespace GameCore::Rules::Buildings {
 
-namespace shared {
+namespace Shared {
 struct Instance {
     Instance();
 };
-} // namespace shared
+} // namespace Shared
 
-struct Instance final : shared::Instance {
+struct Instance final : Shared::Instance {
     Instance();
     ~Instance();
     std::uint32_t last_read_version;
@@ -28,4 +28,4 @@ struct Instance final : shared::Instance {
 
 [[nodiscard]] Instance* Get(const std::unique_ptr<Instance>&);
 
-} // namespace c6::rules::buildings
+} // namespace GameCore::Rules::Buildings

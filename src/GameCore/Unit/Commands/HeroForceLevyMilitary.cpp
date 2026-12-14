@@ -8,7 +8,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d85e90
-void HeroForceLevyMilitary::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroForceLevyMilitary::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -43,7 +43,7 @@ bool HeroForceLevyMilitary::CanLevyPlayerMilitary(int owner, int minor, Values* 
     if (player.HasLevyActive())
         return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_LEVY_ACTIVE");
     for (const auto& [id, unit] : units().players.at(minor).GetList())
-        if (c6::dismissal_commands::CanBeLevied(units(), unit, minor)) return true;
+        if (Simulation::DismissalCommands::CanBeLevied(units(), unit, minor)) return true;
     return failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_NO_LEVY_AVAILABLE");
 }
 

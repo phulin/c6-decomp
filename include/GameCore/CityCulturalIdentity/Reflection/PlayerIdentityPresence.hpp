@@ -10,8 +10,8 @@ namespace GameCore::CityCulturalIdentity::Reflection {
 class PlayerIdentityPresence {
 public:
     GameCore::PlayerTypes ePlayer;  // 0x0
-    c6::FixedPointT<8> xIdentityTotal;  // 0x4
-    c6::FixedPointT<8> xIdentityPerTurn;  // 0x8
+    FixedPointT<8> xIdentityTotal;  // 0x4
+    FixedPointT<8> xIdentityPerTurn;  // 0x8
 };
 
 } // namespace GameCore::CityCulturalIdentity::Reflection

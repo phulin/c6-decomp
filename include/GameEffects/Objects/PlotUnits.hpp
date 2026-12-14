@@ -3,9 +3,9 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 
-inline bool AttachLayer(const AttachmentBindings& data, ModifierSystem& system, PlotCoord location,
+inline bool AttachLayer(const AttachmentBindings& data, GameEffects::ModifierSystem& system, PlotCoord location,
                         Id layer, const std::string& modifier, const ModifierArguments& arguments) {
     const auto& occupants = data.grants.occupants;
     bool attached = false;
@@ -27,4 +27,4 @@ inline bool AttachLayer(const AttachmentBindings& data, ModifierSystem& system, 
     return attached;
 }
 
-} // namespace c6::modifiers
+} // namespace Simulation::Modifiers

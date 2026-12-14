@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Commands/HeroGrantRandomTechBoost.hpp"
 #include "HeroCommandState.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
 #include <array>
@@ -15,7 +15,7 @@ constexpr std::uint32_t camp_target = 0x4e5bd999, used_camp = 0x70e2896f;
 }
 
 // Linux XP2 RVA 0x2d86ce0
-void HeroGrantRandomTechBoost::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroGrantRandomTechBoost::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -70,7 +70,7 @@ std::uint32_t HeroGrantRandomTechBoost::AnalyzePlotTarget(const Actor& actor, co
     const auto& live = rules->plots.at(plot.index);
     const auto type = live.GetImprovementType();
     if (type < 0 || type >= std::ssize(rules->defs.improvements) ||
-        rules->defs.improvements[type].hash != c6::initialization::MakeHash("IMPROVEMENT_BARBARIAN_CAMP"))
+        rules->defs.improvements[type].hash != GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP"))
         return no_target;
     const auto* used = live.GetDynamicProperties().FindVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH);
     return used && *used ? used_camp : camp_target;
@@ -104,7 +104,7 @@ void HeroGrantRandomTechBoost::Start(Actor& actor, const Command& command) {
     const int era = player.GetEra();
     const auto* upkeep = player.active_upkeep();
     const auto& rules = upkeep ? upkeep->tech_rules : grants.techs;
-    const int next = c6::great_people::GetNextEra(rules.eras, era);
+    const int next = Simulation::GreatPeople::GetNextEra(rules.eras, era);
     const auto& effects = upkeep ? upkeep->research_effects : grants.players.at(owner).research_effects;
     auto* techs = player.EditTechs();
     if (!techs) techs = &grants.players.at(owner).techs;
@@ -113,7 +113,7 @@ void HeroGrantRandomTechBoost::Start(Actor& actor, const Command& command) {
 }
 
 // Linux XP2 RVA 0x2d873b0
-Request HeroGrantRandomTechBoost::MakeRequest(const c6::unit_commands::Manager& registry) {
+Request HeroGrantRandomTechBoost::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& registry) {
     Request request;
     request.runtime_id = registry.GetHandlerIDFromHash(0xa3acd12f);
     return request;

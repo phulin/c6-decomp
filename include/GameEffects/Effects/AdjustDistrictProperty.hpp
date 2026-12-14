@@ -9,15 +9,15 @@ class AdjustDistrictProperty : public GameEffects::Effects::DistrictEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit AdjustDistrictProperty(c6::modifiers::WorldBindings& bindings);
+    explicit AdjustDistrictProperty(Simulation::Modifiers::WorldBindings& bindings);
     ~AdjustDistrictProperty() override;
-    using DistrictEffect::Apply;
-    using DistrictEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::DistrictWork& district) override;
-    bool Remove(c6::DistrictWork& district) override;
+    using GameEffects::Effects::DistrictEffect::Apply;
+    using GameEffects::Effects::DistrictEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(Simulation::DistrictWork& district) override;
+    bool Remove(Simulation::DistrictWork& district) override;
 private:
-    c6::modifiers::WorldBindings& data_;
+    Simulation::Modifiers::WorldBindings& data_;
     uint32_t m_Key;  // 0x8
     int32_t m_Amount;  // 0xc
 };

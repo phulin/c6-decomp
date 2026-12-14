@@ -4,7 +4,7 @@
 #include "GameCore/Game/TeamVictory.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2384100
 void PlayerHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -86,7 +86,7 @@ bool PlayerHasMostReligionFollowers::CheckFollowerCount(int& count, std::vector<
 }
 
 // Linux XP2 RVA 0x2384320
-bool PlayerHasMostReligionFollowers::OnInitialize(const Parameters&) {
+bool PlayerHasMostReligionFollowers::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.turn_started.Subscribe(
@@ -100,13 +100,13 @@ bool PlayerHasMostReligionFollowers::OnInitialize(const Parameters&) {
 PlayerHasMostReligionFollowers::~PlayerHasMostReligionFollowers() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x2384460
-State PlayerHasMostReligionFollowers::Test() {
+GameEffects::RequirementState PlayerHasMostReligionFollowers::Test() {
     int count;
     std::vector<int> tied;
-    return CheckFollowerCount(count, tied) && tied.empty() ? Met : NotMet;
+    return CheckFollowerCount(count, tied) && tied.empty() ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23844d0
 void PlayerHasMostReligionFollowers::OnGameTurnStarted() { Invalidate(); }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

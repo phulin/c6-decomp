@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticVisibilitySource_XP1.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void DiplomaticVisibilitySource_XP1::SetTradePostTrait(const char* tradePostTrai
 // Linux XP2 RVA 0x21f4480
 void DiplomaticVisibilitySource_XP1::SetVisibilitySourceType(const char* visibilitySourceType) {
     m_VisibilitySourceType = visibilitySourceType ? visibilitySourceType : "";
-    m_VisibilitySourceTypeHash = visibilitySourceType ? c6::initialization::MakeHash(visibilitySourceType) : 0;
+    m_VisibilitySourceTypeHash = visibilitySourceType ? GameCore::Utilities::MakeHash(visibilitySourceType) : 0;
 }
 
 // Linux XP2 RVA 0x222e000

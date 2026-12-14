@@ -7,8 +7,8 @@
 
 #include <stdexcept>
 
-namespace c6::deal_messages {
-namespace wire = message_stream;
+namespace Simulation::DealMessages {
+namespace wire = MessageStream;
 
 // Linux XP2 RVA 0x2d22770
 void WriteAction(std::ostream& out, Action action) {
@@ -35,99 +35,103 @@ Id ReadItemType(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2954890
-Id GetResourceTypeHash(const plot_yield::Definitions& definitions, Id value) {
+Id GetResourceTypeHash(const GameCore::AI::ValueManager& definitions, Id value) {
     if (value < definitions.resources.size()) return definitions.resources[value].hash;
     return IsHash(value) ? value : UINT32_MAX;
 }
 
-} // namespace c6::deal_messages
+} // namespace Simulation::DealMessages
 
-namespace c6::deals {
-namespace wire = message_stream;
+namespace Simulation::Deals {
+namespace wire = MessageStream;
 namespace {
 
-const plot_yield::Definitions& Definitions(const Context& context) {
+const GameCore::AI::ValueManager& Definitions(const Context& context) {
     if (!context.definitions) throw std::logic_error("missing deal resource definitions");
     return *context.definitions;
 }
 
-void ReadMap(std::istream& in, Item& item) {
+void ReadMap(std::istream& in, GameCore::Diplomacy::Deal::Item::Instance& item) {
     wire::ReadProperties(in, item.parameters, {
         .register_key = [&](const char* name) { item.context.parameter_manager.RegisterKey(name); }
     });
 }
 } // namespace
 
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
 // Linux XP2 RVA 0x2c72250
-void Item::WriteParameters(std::ostream& out) const {
-    wire::Write(out, 1);
-    wire::WriteProperties(out, parameters, wire::PropertyKeys::hashes);
+void Instance::WriteParameters(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, 1);
+    Simulation::MessageStream::WriteProperties(out, parameters, Simulation::MessageStream::PropertyKeys::hashes);
 }
 
 // Linux XP2 RVA 0x2c72220
-void Item::ReadParameters(std::istream& in) {
-    Int version;
-    wire::Read(in, version);
-    ReadMap(in, *this);
+void Instance::ReadParameters(std::istream& in) {
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::Deals::ReadMap(in, *this);
 }
 
 // Linux XP2 RVA 0x2c73390
 void Resources::WriteParameters(std::ostream& out) const {
-    Parameters copy;
+    Simulation::Deals::Parameters copy;
     copy.Copy(parameters);
-    copy[value_key] = {2, deal_messages::GetResourceTypeHash(Definitions(context), Id(resource))};
-    wire::Write(out, 1);
-    wire::WriteProperties(out, copy, wire::PropertyKeys::hashes);
+    copy[value_key] = {2, Simulation::DealMessages::GetResourceTypeHash(Simulation::Deals::Definitions(context), Simulation::Deals::Id(resource))};
+    Simulation::MessageStream::Write(out, 1);
+    Simulation::MessageStream::WriteProperties(out, copy, Simulation::MessageStream::PropertyKeys::hashes);
 }
 
 // Linux XP2 RVA 0x2c73300
 void Resources::ReadParameters(std::istream& in) {
-    Int version;
-    wire::Read(in, version);
-    ReadMap(in, *this);
-    const trade_operations::Resources table{Definitions(context)};
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::Deals::ReadMap(in, *this);
+    const Simulation::TradeOperations::Resources table{Simulation::Deals::Definitions(context)};
     const auto* entry = parameters.FindVariant(value_key);
-    const Id value = entry ? entry->AsUnsigned() : UINT32_MAX;
+    const Simulation::Deals::Id value = entry ? entry->AsUnsigned() : UINT32_MAX;
     parameters.RemoveVariant(value_key);
     // ReadParameters resolves once, then SetValueType translates that index again.
-    SetValueType({2, Id(table.GetIndex(value))});
+    SetValueType({2, Simulation::Deals::Id(table.GetIndex(value))});
 }
 
 // Linux XP2 RVA 0x2c72150
-void Item::Write(std::ostream& out) const {
-    wire::Write(out, 5);
-    wire::Write(out, id);
-    wire::Write(out, parent_id);
-    deal_messages::WriteItemType(out, stored_type);
-    wire::Write(out, subtype);
-    wire::Write(out, enacted_turn);
-    wire::Write(out, duration);
-    wire::Write(out, from);
-    wire::Write(out, to);
-    wire::Write(out, from_renewed);
-    wire::Write(out, to_renewed);
-    wire::Write(out, locked);
-    wire::Write(out, unacceptable);
+void Instance::Write(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, 5);
+    Simulation::MessageStream::Write(out, id);
+    Simulation::MessageStream::Write(out, parent_id);
+    Simulation::DealMessages::WriteItemType(out, stored_type);
+    Simulation::MessageStream::Write(out, subtype);
+    Simulation::MessageStream::Write(out, enacted_turn);
+    Simulation::MessageStream::Write(out, duration);
+    Simulation::MessageStream::Write(out, from);
+    Simulation::MessageStream::Write(out, to);
+    Simulation::MessageStream::Write(out, from_renewed);
+    Simulation::MessageStream::Write(out, to_renewed);
+    Simulation::MessageStream::Write(out, locked);
+    Simulation::MessageStream::Write(out, unacceptable);
     WriteParameters(out);
 }
 
 // Linux XP2 RVA 0x2c72030
-void Item::Read(std::istream& in) {
-    Int version, stamp;
-    wire::Read(in, version);
-    wire::Read(in, id);
-    if (version >= 5) wire::Read(in, parent_id);
+void Instance::Read(std::istream& in) {
+    Simulation::Deals::Int version, stamp;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, id);
+    if (version >= 5) Simulation::MessageStream::Read(in, parent_id);
     else parent_id = 0;
-    stored_type = deal_messages::ReadItemType(in);
-    if (version >= 2) wire::Read(in, subtype);
-    wire::Read(in, stamp);
-    wire::Read(in, duration);
-    wire::Read(in, from);
-    wire::Read(in, to);
-    wire::Read(in, from_renewed);
-    wire::Read(in, to_renewed);
-    if (version >= 3) wire::Read(in, locked);
-    if (version >= 4) wire::Read(in, unacceptable);
+    stored_type = Simulation::DealMessages::ReadItemType(in);
+    if (version >= 2) Simulation::MessageStream::Read(in, subtype);
+    Simulation::MessageStream::Read(in, stamp);
+    Simulation::MessageStream::Read(in, duration);
+    Simulation::MessageStream::Read(in, from);
+    Simulation::MessageStream::Read(in, to);
+    Simulation::MessageStream::Read(in, from_renewed);
+    Simulation::MessageStream::Read(in, to_renewed);
+    if (version >= 3) Simulation::MessageStream::Read(in, locked);
+    if (version >= 4) Simulation::MessageStream::Read(in, unacceptable);
     else unacceptable = false;
     if (version >= 2) ReadParameters(in);
     enacted_turn = stamp;
@@ -135,55 +139,59 @@ void Item::Read(std::istream& in) {
 
 // Linux XP2 RVA 0x2c70940
 void Gold::Write(std::ostream& out) const {
-    Item::Write(out);
-    wire::Write(out, 1);
-    wire::Write(out, amount);
+    Instance::Write(out);
+    Simulation::MessageStream::Write(out, 1);
+    Simulation::MessageStream::Write(out, amount);
 }
 
 // Linux XP2 RVA 0x2c70900
 void Gold::Read(std::istream& in) {
-    Item::Read(in);
-    Int version;
-    wire::Read(in, version);
-    wire::Read(in, amount);
+    Instance::Read(in);
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, amount);
 }
 
 // Linux XP2 RVA 0x2c732c0
 void Resources::Write(std::ostream& out) const {
-    Item::Write(out);
-    wire::Write(out, 2);
-    wire::Write(out, amount);
+    Instance::Write(out);
+    Simulation::MessageStream::Write(out, 2);
+    Simulation::MessageStream::Write(out, amount);
 }
 
 // Linux XP2 RVA 0x2c73270
 void Resources::Read(std::istream& in) {
-    Item::Read(in);
-    Int version;
-    wire::Read(in, version);
-    wire::Read(in, amount);
+    Instance::Read(in);
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, amount);
     if (version == 1) {
-        Id hash;
-        wire::Read(in, hash);
-        const trade_operations::Resources table{Definitions(context)};
-        resource = table.GetIndex(Id(table.GetTypeIndex(hash)));
+        Simulation::Deals::Id hash;
+        Simulation::MessageStream::Read(in, hash);
+        const Simulation::TradeOperations::Resources table{Simulation::Deals::Definitions(context)};
+        resource = table.GetIndex(Simulation::Deals::Id(table.GetTypeIndex(hash)));
     }
 }
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal {
 
 // Linux XP2 RVA 0x2c755b0
 bool Manager::Read(std::istream& in) {
     deals_.clear();
     players_.clear(); // Drop borrowed views if a manager is reused.
-    Id version, count;
-    wire::Read(in, version);
+    Simulation::Deals::Id version, count;
+    Simulation::MessageStream::Read(in, version);
     if (version > 2) return false;
-    if (version == 2) wire::Read(in, next_id);
-    wire::Read(in, count);
+    if (version == 2) Simulation::MessageStream::Read(in, next_id);
+    Simulation::MessageStream::Read(in, count);
     deals_.reserve(count);
     for (; count; --count) {
         auto deal = std::make_unique<Instance>(context_);
-        deal_messages::ReadDeal(in, *deal);
+        Simulation::DealMessages::ReadDeal(in, *deal);
         for (const auto& item : deal->items) {
-            auto* gold = dynamic_cast<Gold*>(item.get());
+            auto* gold = dynamic_cast<GameCore::Diplomacy::Deal::Item::Gold*>(item.get());
             if (gold && gold->IsEnacted() && gold->duration != 0) gold->BindLookup(deal->id);
         }
         AddDeal(std::move(deal));
@@ -193,19 +201,19 @@ bool Manager::Read(std::istream& in) {
 
 // Linux XP2 RVA 0x2c75720
 bool Manager::Write(std::ostream& out) const {
-    wire::Write(out, 2);
-    wire::Write(out, next_id);
-    wire::Write(out, Id(deals_.size()));
-    for (const auto& deal : deals_) deal_messages::WriteDeal(out, *deal);
+    Simulation::MessageStream::Write(out, 2);
+    Simulation::MessageStream::Write(out, next_id);
+    Simulation::MessageStream::Write(out, Simulation::Deals::Id(deals_.size()));
+    for (const auto& deal : deals_) Simulation::DealMessages::WriteDeal(out, *deal);
     return true;
 }
 
-} // namespace c6::deals
+} // namespace GameCore::Diplomacy::Deal
 
-namespace c6::deal_messages {
+namespace Simulation::DealMessages {
 
 // Linux XP2 RVA 0x2c67c20
-std::ostream& WriteDeal(std::ostream& out, const deals::Instance& deal) {
+std::ostream& WriteDeal(std::ostream& out, const GameCore::Diplomacy::Deal::Instance& deal) {
     wire::Write(out, 5);
     wire::Write(out, deal.id);
     wire::Write(out, deal.first);
@@ -222,7 +230,7 @@ std::ostream& WriteDeal(std::ostream& out, const deals::Instance& deal) {
 }
 
 // Linux XP2 RVA 0x2c67d00
-std::istream& ReadDeal(std::istream& in, deals::Instance& deal) {
+std::istream& ReadDeal(std::istream& in, GameCore::Diplomacy::Deal::Instance& deal) {
     Int version;
     wire::Read(in, version);
     if (version == 2 || version == 3) {
@@ -241,7 +249,7 @@ std::istream& ReadDeal(std::istream& in, deals::Instance& deal) {
     for (; count; --count) {
         Id type;
         wire::Read(in, type);
-        auto item = deals::Manager::CreateDealItem(deal.context, type);
+        auto item = GameCore::Diplomacy::Deal::Manager::CreateDealItem(deal.context, type);
         if (!item) continue;
         item->Read(in);
         deal.AddItem(item);
@@ -249,21 +257,25 @@ std::istream& ReadDeal(std::istream& in, deals::Instance& deal) {
     return in;
 }
 
+}
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d22760
 std::string_view DiplomacyDeal::GetInstanceName() { return "DiplomacyDeal"; }
 
 // Linux XP2 RVA 0x2d22560
-DiplomacyDeal::DiplomacyDeal(deals::Context& context)
+DiplomacyDeal::DiplomacyDeal(Simulation::Deals::Context& context)
     : name(GetInstanceName()), proposal(context) {}
 
 // Linux XP2 RVA 0x2d225b0
-DiplomacyDeal::DiplomacyDeal(Action action, Int from, Int to, const deals::Instance& deal)
+DiplomacyDeal::DiplomacyDeal(Simulation::DealMessages::Action action, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to, const GameCore::Diplomacy::Deal::Instance& deal)
     : DiplomacyDeal(deal.context) {
     Init(action, from, to, deal);
 }
 
 // Linux XP2 RVA 0x2d22640
-void DiplomacyDeal::Init(Action next, Int sender, Int recipient, const deals::Instance& deal) {
+void DiplomacyDeal::Init(Simulation::DealMessages::Action next, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient, const GameCore::Diplomacy::Deal::Instance& deal) {
     action = next;
     from = sender;
     to = recipient;
@@ -271,7 +283,7 @@ void DiplomacyDeal::Init(Action next, Int sender, Int recipient, const deals::In
 }
 
 // Linux XP2 RVA 0x2d227d0
-std::unique_ptr<DiplomacyDeal> DiplomacyDeal::CreateMessage(deals::Context& context) {
+std::unique_ptr<DiplomacyDeal> DiplomacyDeal::CreateMessage(Simulation::Deals::Context& context) {
     return std::make_unique<DiplomacyDeal>(context);
 }
 
@@ -280,38 +292,42 @@ bool DiplomacyDeal::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d22690
 void DiplomacyDeal::PutInBufferBody(std::ostream& out) const {
-    WriteAction(out, action);
-    wire::Write(out, from);
-    wire::Write(out, to);
-    WriteDeal(out, proposal);
+    Simulation::DealMessages::WriteAction(out, action);
+    Simulation::MessageStream::Write(out, from);
+    Simulation::MessageStream::Write(out, to);
+    Simulation::DealMessages::WriteDeal(out, proposal);
 }
 
 // Linux XP2 RVA 0x2d226e0
 void DiplomacyDeal::SetFromBufferBody(std::istream& in) {
-    action = ReadAction(in);
-    wire::Read(in, from);
-    wire::Read(in, to);
-    ReadDeal(in, proposal);
+    action = Simulation::DealMessages::ReadAction(in);
+    Simulation::MessageStream::Read(in, from);
+    Simulation::MessageStream::Read(in, to);
+    Simulation::DealMessages::ReadDeal(in, proposal);
 }
 
 // Linux XP2 RVA 0x2d22660
-void DiplomacyDeal::Execute(diplomacy::Manager& sessions, deals::Manager& manager,
-                            Processor& turns, TurnEffects& effects) const {
-    sessions.ProcessDeal(Int(action), from, to, proposal, false, manager);
+void DiplomacyDeal::Execute(GameCore::Diplomacy::Manager& sessions, GameCore::Diplomacy::Deal::Manager& manager,
+                            GameCore::Phase::Processor& turns, Simulation::TurnEffects& effects) const {
+    sessions.ProcessDeal(Simulation::DealMessages::Int(action), from, to, proposal, false, manager);
     turns.GameUpdate(effects);
 }
 
-void Bind(messages::Context& context, diplomacy::Manager& sessions, deals::Manager& manager) {
+} // namespace GameCore::Messages
+
+namespace Simulation::DealMessages {
+
+void Bind(GameCore::Exports::Context& context, GameCore::Diplomacy::Manager& sessions, GameCore::Diplomacy::Deal::Manager& manager) {
     sessions.deal_manager = &manager;
     context.manager.DealMessage(manager.GetContext());
-    context.manager.BindMessage<DiplomacyDeal>(DiplomacyDeal::type, messages::Codec{},
+    context.manager.BindMessage<GameCore::Messages::DiplomacyDeal>(GameCore::Messages::DiplomacyDeal::type, Messages::Codec{},
         [&sessions, &manager, &turns = context.turns, &effects = context.effects](const auto& message) {
             message.Execute(sessions, manager, turns, effects);
         });
 }
 
 // Linux XP2 RVA 0x2c69e90
-void ToVariants(const deals::Instance& deal, diplomacy::DealFields& fields) {
+void ToVariants(const GameCore::Diplomacy::Deal::Instance& deal, Diplomacy::DealFields& fields) {
     const auto put = [&](Id key, auto value) {
         for (auto& [id, field] : fields) {
             if (id == key) { field = value; return; }
@@ -330,7 +346,7 @@ void ToVariants(const deals::Instance& deal, diplomacy::DealFields& fields) {
 }
 
 // Linux XP2 RVA 0x2c69fb0
-void FromVariants(deals::Instance& deal, const diplomacy::DealFields& fields) {
+void FromVariants(GameCore::Diplomacy::Deal::Instance& deal, const Diplomacy::DealFields& fields) {
     for (const auto& [key, value] : fields) {
         if (key != 0x9740dd19) continue;
         std::istringstream body(std::get<std::string>(value));
@@ -340,55 +356,59 @@ void FromVariants(deals::Instance& deal, const diplomacy::DealFields& fields) {
 }
 
 // Linux XP2 RVA 0x2c751f0
-void PrepareDealFromStatement(diplomacy::Manager& game, deals::Manager& deals, Int from, Int to,
-                              const diplomacy::DealFields& terms) {
-    deals::Instance proposal{deals.GetContext()};
+void PrepareDealFromStatement(GameCore::Diplomacy::Manager& game, GameCore::Diplomacy::Deal::Manager& deals, Int from, Int to,
+                              const Diplomacy::DealFields& terms) {
+    GameCore::Diplomacy::Deal::Instance proposal{deals.GetContext()};
     FromVariants(proposal, terms);
     game.RemovePendingDeal(from, to);
-    diplomacy::SetWorkingDeal(deals, deals::Direction::outgoing, from, to, proposal);
-    diplomacy::SetWorkingDeal(deals, deals::Direction::incoming, to, from, proposal);
+    Diplomacy::SetWorkingDeal(deals, Deals::Direction::outgoing, from, to, proposal);
+    Diplomacy::SetWorkingDeal(deals, Deals::Direction::incoming, to, from, proposal);
 }
 
 // Linux XP2 RVA 0x291aee0
-void SetDeal(diplomacy::Statement& statement, const deals::Instance& proposal) {
+void SetDeal(GameCore::Diplomacy::Statement::Instance& statement, const GameCore::Diplomacy::Deal::Instance& proposal) {
     ToVariants(proposal, statement.terms);
 }
 
 // Linux XP2 RVA 0x2722de0
-const diplomacy::DealFields& GetDealData(const diplomacy::Statement& statement) { return statement.terms; }
+const Diplomacy::DealFields& GetDealData(const GameCore::Diplomacy::Statement::Instance& statement) { return statement.terms; }
 
 // Linux XP2 RVA 0x2722df0
-Action GetDealAction(const diplomacy::Statement& statement) { return Action(statement.deal_action); }
+Action GetDealAction(const GameCore::Diplomacy::Statement::Instance& statement) { return Action(statement.deal_action); }
 
 // Linux XP2 RVA 0x291aef0
-void SetDealAction(diplomacy::Statement& statement, Action action) { statement.deal_action = Id(action); }
+void SetDealAction(GameCore::Diplomacy::Statement::Instance& statement, Action action) { statement.deal_action = Id(action); }
 
 // Linux XP2 RVA 0x291af00
-void SetRespondingToDealAction(diplomacy::Statement& statement, Action action) {
+void SetRespondingToDealAction(GameCore::Diplomacy::Statement::Instance& statement, Action action) {
     statement.responding_to = Id(action);
 }
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x291a930
-MakeDeal::MakeDeal(Id kind) : Statement(Statement::Construct(kind)) {}
+MakeDeal::MakeDeal(Simulation::DealMessages::Id kind) : Instance(Instance::Construct(kind)) {}
 
 // Linux XP2 RVA 0x291af10
-Id MakeDeal::GetActionType() { return make_deal; }
+Simulation::DealMessages::Id MakeDeal::GetActionType() { return Simulation::DealMessages::make_deal; }
 
 // Linux XP2 RVA 0x291af70
 bool MakeDeal::IsValid() { return true; }
 
 // Linux XP2 RVA 0x291af80
-void MakeDeal::SendNotification(const diplomacy::Statement& s, const diplomacy::Session* owner,
-                                bool delivered, diplomacy::Manager& game) {
+void MakeDeal::SendNotification(const Instance& s, const GameCore::Diplomacy::Session::Instance* owner,
+                                bool delivered, GameCore::Diplomacy::Manager& game) {
     if (delivered) game.RemoveNotifications(s.GetFromPlayer(), s.GetToPlayer());
     else s.SendNotification(owner, false, game);
 }
 
 // Linux XP2 RVA 0x291b120
-diplomacy::Statement MakeDeal::Create(Id kind) { return MakeDeal{kind}; }
+Instance MakeDeal::Create(Simulation::DealMessages::Id kind) { return MakeDeal{kind}; }
 
 // Linux XP2 RVA 0x291b200
-diplomacy::Statement MakeDeal::Create(Id kind, Int sender, Int recipient) {
+Instance MakeDeal::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
     auto statement = Create(kind);
     statement.SetFromPlayer(sender);
     statement.SetToPlayer(recipient);
@@ -396,13 +416,13 @@ diplomacy::Statement MakeDeal::Create(Id kind, Int sender, Int recipient) {
 }
 
 // Linux XP2 RVA 0x291b310
-MakeDemand::MakeDemand(Id kind) : MakeDeal(kind) {}
+MakeDemand::MakeDemand(Simulation::DealMessages::Id kind) : MakeDeal(kind) {}
 
 // Linux XP2 RVA 0x291b330
-diplomacy::Statement MakeDemand::Create(Id kind) { return MakeDemand{kind}; }
+Instance MakeDemand::Create(Simulation::DealMessages::Id kind) { return MakeDemand{kind}; }
 
 // Linux XP2 RVA 0x291b410
-diplomacy::Statement MakeDemand::Create(Id kind, Int sender, Int recipient) {
+Instance MakeDemand::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
     auto statement = Create(kind);
     statement.SetFromPlayer(sender);
     statement.SetToPlayer(recipient);
@@ -410,14 +430,18 @@ diplomacy::Statement MakeDemand::Create(Id kind, Int sender, Int recipient) {
 }
 
 // Linux XP2 RVA 0x291b440
-void MakeDemand::Register(diplomacy::StatementRegistry& registry) {
-    diplomacy::RegisterStatement(registry, make_demand, Create);
+void MakeDemand::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, Simulation::DealMessages::make_demand, Create);
 }
 
+} // namespace GameCore::Diplomacy::Statement
+
+namespace Simulation::DealMessages {
+
 namespace {
-diplomacy::Statement offer(Id type, Int from, Int to, const deals::Instance& proposal,
+GameCore::Diplomacy::Statement::Instance offer(Id type, Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
                            Action action, Action previous) {
-    auto statement = diplomacy::CreateStatement(type).value();
+    auto statement = Diplomacy::CreateStatement(type).value();
     statement.SetFromPlayer(from);
     statement.SetToPlayer(to);
     SetDeal(statement, proposal);
@@ -428,26 +452,26 @@ diplomacy::Statement offer(Id type, Int from, Int to, const deals::Instance& pro
 }
 
 // Linux XP2 RVA 0x291b190
-diplomacy::Statement CreateDeal(Int from, Int to, const deals::Instance& proposal,
+GameCore::Diplomacy::Statement::Instance CreateDeal(Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
                                 Action action, Action previous) {
     return offer(make_deal, from, to, proposal, action, previous);
 }
 
 // Linux XP2 RVA 0x291b3a0
-diplomacy::Statement CreateDemand(Int from, Int to, const deals::Instance& proposal,
+GameCore::Diplomacy::Statement::Instance CreateDemand(Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
                                   Action action, Action previous) {
     return offer(make_demand, from, to, proposal, action, previous);
 }
 
 // Linux XP2 RVA 0x291ade0
-void SetResponse(diplomacy::Statement& reply, Action action, Action previous,
-                 const deals::Instance& proposal, const diplomacy::Manager& game) {
+void SetResponse(GameCore::Diplomacy::Statement::Instance& reply, Action action, Action previous,
+                 const GameCore::Diplomacy::Deal::Instance& proposal, const GameCore::Diplomacy::Manager& game) {
     Id response = 0, subtype = 0xb6fa1284;
     const auto human = [&] { return game.players.contains(reply.from) && !game.IsAI(reply.from); };
     switch (action) {
     case Action::accepted:
         subtype = human() ? 0xc20ef7ff : 0x988a4fb4;
-        response = diplomacy::positive;
+        response = Diplomacy::positive;
         break;
     case Action::rejected:
     case Action::rejected_permanent:
@@ -455,7 +479,7 @@ void SetResponse(diplomacy::Statement& reply, Action action, Action previous,
         response = 0x164480cd;
         break;
     case Action::adjusted:
-        response = subtype = diplomacy::positive;
+        response = subtype = Diplomacy::positive;
         break;
     default: break;
     }
@@ -467,26 +491,26 @@ void SetResponse(diplomacy::Statement& reply, Action action, Action previous,
 }
 
 // Linux XP2 RVA 0x291ada0
-diplomacy::Statement MakeResponse(const diplomacy::Statement& prior, Action action, Action previous,
-                                  const deals::Instance& proposal, const diplomacy::Manager& game) {
+GameCore::Diplomacy::Statement::Instance MakeResponse(const GameCore::Diplomacy::Statement::Instance& prior, Action action, Action previous,
+                                  const GameCore::Diplomacy::Deal::Instance& proposal, const GameCore::Diplomacy::Manager& game) {
     auto reply = prior.MakeResponse(0, 0xb6fa1284);
     SetResponse(reply, action, previous, proposal, game);
     return reply;
 }
 
 // Linux XP2 RVA 0x291a980
-void Process(const diplomacy::Statement& s, const diplomacy::Session* session,
-             diplomacy::Manager& game, deals::Manager& deals) {
+void Process(const GameCore::Diplomacy::Statement::Instance& s, const GameCore::Diplomacy::Session::Instance* session,
+             GameCore::Diplomacy::Manager& game, GameCore::Diplomacy::Deal::Manager& deals) {
     const auto& terms = GetDealData(s);
     const auto prepare = [&] {
         if (!terms.empty()) PrepareDealFromStatement(game, deals, s.from, s.to, terms);
     };
-    if (s.GetResponseType() == diplomacy::initial) {
+    if (s.GetResponseType() == Diplomacy::initial) {
         if (game.IsAI(s.to)) {
             game.AddStatement(s.session, s.MakeResponse(0xcaff10c3));
         } else if (s.from == game.local_player || s.to == game.local_player) {
             prepare();
-            diplomacy::Fields fields;
+            Diplomacy::Fields fields;
             s.DealToVariants(fields, session);
             if (game.deal_report) game.deal_report(0xfc731e25, fields);
         }
@@ -502,8 +526,8 @@ void Process(const diplomacy::Statement& s, const diplomacy::Session* session,
         }
     } else if (s.from != game.local_player) {
         return;
-    } else if (s.GetResponseType() == diplomacy::positive) {
-        if (game.IsAI(s.to)) game.AddStatement(s.session, s.MakeResponse(diplomacy::positive, 0xc20ef7ff));
+    } else if (s.GetResponseType() == Diplomacy::positive) {
+        if (game.IsAI(s.to)) game.AddStatement(s.session, s.MakeResponse(Diplomacy::positive, 0xc20ef7ff));
         else game.CloseSession(s.session);
         return;
     } else if (s.GetResponseType() == 0x164480cd || s.GetResponseType() == 0x8fb405fd) {
@@ -512,14 +536,14 @@ void Process(const diplomacy::Statement& s, const diplomacy::Session* session,
         else game.CloseSession(s.session);
         return;
     }
-    diplomacy::ProcessBase(s, session, game, game.deal_report);
+    Diplomacy::ProcessBase(s, session, game, game.deal_report);
 }
 
 // Linux XP2 RVA 0x2c74aa0
 Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding_to) const {
     using enum Action;
     if (!diplomacy.IsActionAllowed(make_deal, 0)) return 0;
-    auto* deal = deals.GetWorkingDeal(deals::Direction::outgoing, from, to);
+    auto* deal = deals.GetWorkingDeal(Deals::Direction::outgoing, from, to);
     if (!deal) return 0;
     if (action != closed) {
         const Int status = deal->IsValid();
@@ -533,7 +557,7 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
             action = proposed;
         } else if (action == proposed || action == inspect) {
             const auto count = [&](Int a, Int b) {
-                return deal->GetItemCount(a, b, deals::Instance::any_type, UINT32_MAX);
+                return deal->GetItemCount(a, b, GameCore::Diplomacy::Deal::Instance::any_type, UINT32_MAX);
             };
             const Int forward = count(deal->first, deal->second);
             const Int reverse = count(deal->second, deal->first);
@@ -557,7 +581,7 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
     diplomacy.pending_deals.emplace_back(from, to);
     if ((sender || (to == diplomacy.local_player && !immediate)) &&
         (action == accepted || action == rejected || action == closed || action == rejected_permanent)) {
-        DiplomacyDeal message{deal->context};
+        GameCore::Messages::DiplomacyDeal message{deal->context};
         message.Init(action, from, to, *deal);
         messages.BroadcastMessage(message);
     }
@@ -573,7 +597,7 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
         if (auto statement = create()) diplomacy.RequestSession(*statement);
         return 1;
     }
-    std::optional<diplomacy::Statement> statement;
+    std::optional<GameCore::Diplomacy::Statement::Instance> statement;
     if (const auto* prior = session->GetResponseStatement(from)) {
         if (prior->type != make_deal && prior->type != make_demand) return 1;
         if (statements.make_response) statement = statements.make_response(*prior, action, responding_to, *deal);
@@ -593,32 +617,32 @@ Int Requests::SendWorkingDeal(Action action, Int from, Int to, Action responding
     return 1;
 }
 
+}
+
+namespace GameCore::Cache::Diplomacy::Deal {
+
 // Linux XP2 RVA 0x2722920
-deals::Instance* Cache::GetWorkingDeal(deals::Direction direction, Int first, Int second) const {
+GameCore::Diplomacy::Deal::Instance* Manager::GetWorkingDeal(Simulation::Deals::Direction direction, Simulation::DealMessages::Int first, Simulation::DealMessages::Int second) const {
     return requests.deals.GetWorkingDeal(direction, first, second);
 }
 
 // Linux XP2 RVA 0x2722930
-void Cache::CopyIncomingToOutgoingWorkingDeal(Int first, Int second) const {
+void Manager::CopyIncomingToOutgoingWorkingDeal(Simulation::DealMessages::Int first, Simulation::DealMessages::Int second) const {
     requests.deals.CopyIncomingToOutgoingWorkingDeal(first, second);
 }
 
 // Linux XP2 RVA 0x2722940
-Int Cache::SendWorkingDeal(Action action, Int from, Int to, Action responding_to) const {
+Simulation::DealMessages::Int Manager::SendWorkingDeal(Simulation::DealMessages::Action action, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to, Simulation::DealMessages::Action responding_to) const {
     return requests.SendWorkingDeal(action, from, to, responding_to);
 }
 
 // Linux XP2 RVA 0x2722980
-void Cache::ClearWorkingDeal(deals::Direction direction, Int first, Int second) const {
+void Manager::ClearWorkingDeal(Simulation::Deals::Direction direction, Simulation::DealMessages::Int first, Simulation::DealMessages::Int second) const {
     requests.deals.ClearWorkingDeal(direction, first, second);
 }
 
-} // namespace c6::deal_messages
-
-namespace c6::deal_messages {
-
 // XP2 pending 0x27228f0
-void Cache::Initialize() {
+void Manager::Initialize() {
     /* XP2 assembly
     0x27228f0: ret
     */
@@ -626,7 +650,7 @@ void Cache::Initialize() {
 }
 
 // XP2 pending 0x2722900
-void Cache::Uninitialize() {
+void Manager::Uninitialize() {
     /* XP2 assembly
     0x2722900: ret
     */
@@ -634,7 +658,7 @@ void Cache::Uninitialize() {
 }
 
 // XP2 pending 0x2722910
-const GameCore::Cache::Diplomacy::Deal::DealArray & Cache::GetPlayerDeals(GameCore::PlayerTypes ePlayer) {
+const GameCore::Cache::Diplomacy::Deal::DealArray & Manager::GetPlayerDeals(GameCore::PlayerTypes ePlayer) {
     /* XP2 assembly
     0x2722910: jmp    1f62d20 <GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(GameCore::PlayerTypes)@plt>
     */
@@ -642,7 +666,7 @@ const GameCore::Cache::Diplomacy::Deal::DealArray & Cache::GetPlayerDeals(GameCo
 }
 
 // XP2 pending 0x2722950
-GameCore::Cache::Diplomacy::Deal::DealRef Cache::CreateDeal(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer) {
+GameCore::Cache::Diplomacy::Deal::DealRef Manager::CreateDeal(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer) {
     /* XP2 assembly
     0x2722950: push   rbx
     0x2722951: mov    rbx,rdi
@@ -655,7 +679,7 @@ GameCore::Cache::Diplomacy::Deal::DealRef Cache::CreateDeal(GameCore::PlayerType
 }
 
 // XP2 pending 0x2722960
-GameCore::Cache::Diplomacy::Deal::ItemRef Cache::CreateDealItem(GameCore::Diplomacy::Deal::Item::Types eType) {
+GameCore::Cache::Diplomacy::Deal::ItemRef Manager::CreateDealItem(GameCore::Diplomacy::Deal::Item::Types eType) {
     /* XP2 assembly
     0x2722960: push   rbx
     0x2722961: mov    rbx,rdi
@@ -668,7 +692,7 @@ GameCore::Cache::Diplomacy::Deal::ItemRef Cache::CreateDealItem(GameCore::Diplom
 }
 
 // XP2 pending 0x2722970
-void Cache::GetPossibleDealItems(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer, GameCore::Diplomacy::Deal::Item::Types eType, GameCore::Cache::Diplomacy::Deal::ItemArray & kItems) {
+void Manager::GetPossibleDealItems(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer, GameCore::Diplomacy::Deal::Item::Types eType, GameCore::Cache::Diplomacy::Deal::ItemArray & kItems) {
     /* XP2 assembly
     0x2722970: ret
     */
@@ -676,7 +700,7 @@ void Cache::GetPossibleDealItems(GameCore::PlayerTypes eThisPlayer, GameCore::Pl
 }
 
 // XP2 pending 0x2722990
-bool Cache::ViewPendingDeal(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer) {
+bool Manager::ViewPendingDeal(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer) {
     /* XP2 assembly
     0x2722990: push   rbp
     0x2722991: push   r15
@@ -929,9 +953,9 @@ bool Cache::ViewPendingDeal(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerT
     ::xp2::unimplemented(0x2722990);
 }
 
-} // namespace c6::deal_messages
+} // namespace GameCore::Cache::Diplomacy::Deal
 
-namespace c6::deal_messages {
+namespace GameCore::Diplomacy::Statement {
 
 // XP2 pending 0x291afc0
 bool MakeDeal::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -1052,10 +1076,6 @@ void MakeDeal::Destruct() {
     ::xp2::unimplemented(0x291b2b0);
 }
 
-} // namespace c6::deal_messages
-
-namespace c6::deal_messages {
-
 // XP2 pending 0x291b460
 void MakeDemand::Destruct() {
     /* XP2 assembly
@@ -1069,9 +1089,9 @@ void MakeDemand::Destruct() {
     ::xp2::unimplemented(0x291b460);
 }
 
-} // namespace c6::deal_messages
+} // namespace GameCore::Diplomacy::Statement
 
-namespace c6::deal_messages {
+namespace GameCore::Messages {
 
 // XP2 pending 0x2c76110
 // XP2 pending 0x2d227b0
@@ -1115,4 +1135,4 @@ void DiplomacyDeal::DebugPrintBody(char * szAddendum, size_t lenAddendum) const 
     ::xp2::unimplemented(0x2d22730);
 }
 
-} // namespace c6::deal_messages
+} // namespace GameCore::Messages

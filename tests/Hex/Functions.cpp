@@ -32,9 +32,9 @@ void bind(T value) {
 } // namespace
 
 void check_grid_helpers() {
-    using Region = c6::regions::RegionSplitter::MarkData;
-    using Ocean = c6::map::OceanSplitter::MarkData;
-    using Cached = c6::map::TerritoryBuilder::CachedPlotData;
+    using Region = GameCore::Map::Region::RegionSplitter::MarkData;
+    using Ocean = Simulation::Map::OceanSplitter::MarkData;
+    using Cached = GameCore::Map::Territory::Builder::CachedPlotData;
     bind<Region, &Region::mMark>(Region(9));
     bind<Ocean, &Ocean::mark>(Ocean(13));
     bind<Cached, &Cached::iLandmassID>(Cached{0x12345678});

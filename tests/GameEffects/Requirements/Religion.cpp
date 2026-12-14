@@ -7,9 +7,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
-using religion::Id;
+using namespace Simulation;
+using namespace Simulation::Requirements;
+using Simulation::Religion::Id;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
@@ -17,16 +17,16 @@ void check(bool value, const char* reason) {
 
 Object object(Id id) { return std::make_shared<ModifierObject>(id); }
 
-struct Fixture : religion::Effects {
-    Map map{8, 8, false, false};
-    world::Religion world;
-    religion::GameReligion game{map, *this};
+struct Fixture : Simulation::Religion::Effects {
+    GameCore::Map::IInstance map{8, 8, false, false};
+    World::Religion world;
+    GameCore::Game::Religion game{map, *this};
     ReligionSignals signals;
-    religion::PlayerReligion a{0}, b{1}, minor{62}, last{63};
+    GameCore::Player::Religion a{0}, b{1}, minor{62}, last{63};
     City city{3, 0};
-    religion::CityView v1{city, a, {1, 1}}, v2{city, a, {1, 2}}, v3{city, b, {2, 3}};
-    religion::CityReligion first{&v1}, second{&v2}, foreign{&v3};
-    std::array<religion::CityReligion*, 3> cities{&first, &second, &foreign};
+    Simulation::Religion::CityView v1{city, a, {1, 1}}, v2{city, a, {1, 2}}, v3{city, b, {2, 3}};
+    GameCore::City::Religion first{&v1}, second{&v2}, foreign{&v3};
+    std::array<GameCore::City::Religion*, 3> cities{&first, &second, &foreign};
     ReligionCity one{70, &first}, two{71, &second}, other{70, &foreign};
     Object belief = object(286), religion_key = object(80), town = object(81), team = object(82);
     Object receiver = object(0), founder = object(1);
@@ -38,7 +38,7 @@ struct Fixture : religion::Effects {
             if (!o || o->GetInstanceId() >= 64) return {};
             return o->GetInstanceId();
         },
-        [&](Id id) -> const religion::PlayerReligion* {
+        [&](Id id) -> const GameCore::Player::Religion* {
             for (auto* p : {&a, &b, &minor, &last}) if (p->id == id) return p;
             return nullptr;
         },
@@ -55,20 +55,20 @@ struct Fixture : religion::Effects {
         game.alive_cities = cities;
     }
     Parameters params(Object context, Object subject) {
-        return {std::make_shared<Definition>(), context, subject};
+        return {std::make_shared<GameEffects::SimpleRequirementDefinition>(), context, subject};
     }
     void add_religion(Id type = 3) { game.religions.Edit().push_back({type, 1, {2, 3}, false, 8}); }
-    void CityChangedReligion(religion::CityReligion& row, Id old, Id current) override {
+    void CityChangedReligion(GameCore::City::Religion& row, Id old, Id current) override {
         for (auto* c : {&one, &two, &other})
             if (c->faith == &row) signals.conversion.Emit(c, old, current);
     }
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -80,21 +80,21 @@ void pantheons() {
     struct Row { Id player, leaf, set; };
     constexpr Row recorded[]{{0, 0, 0}, {1, 1, 1}, {62, 1, 1}, {63, 1, 1}};
     for (const auto row : recorded) {
-        auto leaf = std::make_shared<PlayerHasPantheon>(f.queries);
+        auto leaf = std::make_shared<GameEffects::Requirements::PlayerHasPantheon>(f.queries);
         const auto subject = object(row.player);
         check(leaf->Initialize(f.params(f.belief, subject)) && leaf->Test() == row.leaf &&
               leaf->GetState() == row.leaf, "recorded pantheon leaf");
-        TestAll all;
-        auto def = std::make_shared<SetDefinition>();
+        GameEffects::RequirementSets::TestAll all;
+        auto def = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
         def->members = {"player_has_pantheon"};
         check(all.Initialize({def, f.belief, subject, [&](auto&&...) { return leaf; }}) &&
               all.GetState() == row.set, "recorded pantheon set");
     }
 
-    PlayerHasPantheon player{f.queries};
-    CityFollowsPantheon city{f.queries};
+    GameEffects::Requirements::PlayerHasPantheon player{f.queries};
+    GameEffects::Requirements::CityFollowsPantheon city{f.queries};
     check(player.Initialize(f.params(f.belief, f.receiver)) &&
-          city.Initialize(f.params(f.belief, f.town)) && city.Test() == Met, "active pantheon");
+          city.Initialize(f.params(f.belief, f.town)) && city.Test() == GameEffects::RequirementState::Met, "active pantheon");
     f.a.SetPantheon(7, f.world);
     f.signals.pantheon.Emit(&f.other, 9, 10);
     check(player.IsMet() && !city.IsMet(), "city ID alone matches despite foreign owner");
@@ -104,14 +104,14 @@ void pantheons() {
     player.OnCityChangedPantheon(&f.one, 7, 15);
     city.OnCityChangedPantheon(&f.one, 7, 15);
     check(player.IsMet() && city.IsMet(), "direct pantheon invalidation");
-    check(player.Initialize(f.params(f.belief, object(9))) && player.Test() == NotMet &&
-          city.Initialize(f.params({}, f.town)) && city.Test() == NotMet, "missing interfaces");
+    check(player.Initialize(f.params(f.belief, object(9))) && player.Test() == GameEffects::RequirementState::NotMet &&
+          city.Initialize(f.params({}, f.town)) && city.Test() == GameEffects::RequirementState::NotMet, "missing interfaces");
 }
 
 void city_religion() {
     Fixture f;
     f.add_religion();
-    CityFollowsReligion by_type{f.queries}, by_founder{f.queries};
+    GameEffects::Requirements::CityFollowsReligion by_type{f.queries}, by_founder{f.queries};
     check(by_type.Initialize(f.params(f.religion_key, f.town)) &&
           by_founder.Initialize(f.params(f.founder, f.town)), "city conditions");
     f.a.SetGainsAllFollowerBeliefs(true);
@@ -121,30 +121,30 @@ void city_religion() {
     f.signals.conversion.Emit(&f.other, -1, 3);
     check(by_type.IsMet() && !by_founder.IsMet(), "minority followers apply only to religion interface");
     f.a.SetGainsAllFollowerBeliefs(false);
-    check(by_type.Test() == NotMet, "without modifier require majority");
+    check(by_type.Test() == GameEffects::RequirementState::NotMet, "without modifier require majority");
     f.first.majority = 3;
     by_founder.OnCityChangedReligion(&f.one, -1, 3);
-    check(by_founder.IsMet() && by_type.Test() == Met, "player and religion match");
+    check(by_founder.IsMet() && by_type.Test() == GameEffects::RequirementState::Met, "player and religion match");
     f.one.faith = nullptr;
-    check(by_founder.Test() == NotMet && by_type.Test() == NotMet, "missing city");
+    check(by_founder.Test() == GameEffects::RequirementState::NotMet && by_type.Test() == GameEffects::RequirementState::NotMet, "missing city");
 }
 
 void founders() {
     Fixture f;
     auto p = f.params(f.receiver, f.founder);
-    FoundedNoReligion context{f.queries};
-    PlayerFoundedNoReligion subject{f.queries};
-    PlayerFoundedReligionWithBelief belief{f.queries, 7};
+    GameEffects::Requirements::FoundedNoReligion context{f.queries};
+    GameEffects::Requirements::PlayerFoundedNoReligion subject{f.queries};
+    GameEffects::Requirements::PlayerFoundedReligionWithBelief belief{f.queries, 7};
     check(context.Initialize(p) && subject.Initialize(p) && belief.Initialize(p) &&
-          subject.Test() == Met && context.Test() == Met && belief.Test() == NotMet,
+          subject.Test() == GameEffects::RequirementState::Met && context.Test() == GameEffects::RequirementState::Met && belief.Test() == GameEffects::RequirementState::NotMet,
           "before founding");
     f.add_religion();
     f.signals.founded.Emit(62, 11);
-    check(context.GetState() == Met && subject.GetState() == NeverMet, "subject only, any founding");
+    check(context.GetState() == GameEffects::RequirementState::Met && subject.GetState() == GameEffects::RequirementState::NeverMet, "subject only, any founding");
     f.game.religions.Edit().push_back({0, 0, {1, 1}});
     context.OnReligionFounded(1, 3);
     subject.OnReligionFounded(1, 3);
-    check(context.GetState() == NeverMet, "type zero counts as founded");
+    check(context.GetState() == GameEffects::RequirementState::NeverMet, "type zero counts as founded");
     f.game.religions.Edit().front().beliefs = {2, 7};
     f.signals.belief_added.Emit(1, 3, 2);
     check(!belief.IsMet(), "unrelated belief");
@@ -155,30 +155,30 @@ void founders() {
     check(!belief.IsMet(), "game missing");
     f.queries.game = &f.game;
     check(subject.Initialize(f.params({}, {})) && context.Initialize(f.params({}, {})) &&
-          subject.Test() == Met && context.Test() == Met, "missing subject or context");
+          subject.Test() == GameEffects::RequirementState::Met && context.Test() == GameEffects::RequirementState::Met, "missing subject or context");
 
-    PlayerIsReligionFounder founder{f.queries};
-    check(founder.Initialize(f.params(f.religion_key, f.founder)) && founder.Test() == AlwaysMet,
+    GameEffects::Requirements::PlayerIsReligionFounder founder{f.queries};
+    check(founder.Initialize(f.params(f.religion_key, f.founder)) && founder.Test() == GameEffects::RequirementState::AlwaysMet,
           "native founder");
     check(f.b.IsReligionCreatedBy(3, 1, f.game) && !f.b.IsReligionCreatedBy(3, 2, f.game) &&
           !f.b.IsReligionCreatedBy(4, 1, f.game) && !f.last.IsReligionCreatedBy(3, 1, f.game),
           "type and founder must both match");
-    check(founder.Initialize(f.params(f.religion_key, f.receiver)) && founder.Test() == NeverMet,
+    check(founder.Initialize(f.params(f.religion_key, f.receiver)) && founder.Test() == GameEffects::RequirementState::NeverMet,
           "different owner");
     f.a.SetFounderBeliefOfMajorityReligion(true);
     f.first.majority = 3;
-    check(founder.Test() == NeverMet, "half is insufficient");
+    check(founder.Test() == GameEffects::RequirementState::NeverMet, "half is insufficient");
     f.second.majority = 3;
-    check(founder.Test() == AlwaysMet, "majority founder benefit");
+    check(founder.Test() == GameEffects::RequirementState::AlwaysMet, "majority founder benefit");
     f.a.SetFounderBeliefOfMajorityReligion(false);
-    check(founder.Test() == NeverMet, "founder benefit disabled");
+    check(founder.Test() == GameEffects::RequirementState::NeverMet, "founder benefit disabled");
 }
 
 void majorities() {
     Fixture f;
     f.add_religion();
-    PlayerFoundedOurReligion founded{f.queries};
-    PlayerMajorityReligionIsOwner team{f.queries};
+    GameEffects::Requirements::PlayerFoundedOurReligion founded{f.queries};
+    GameEffects::Requirements::PlayerMajorityReligionIsOwner team{f.queries};
     check(founded.Initialize(f.params(f.receiver, f.founder)) &&
           team.Initialize(f.params(f.team, f.receiver)), "majority subscriptions");
     f.first.majority = f.second.majority = 3;
@@ -194,23 +194,23 @@ void majorities() {
     check(!team.IsMet(), "founder outside owner team");
     f.second.majority = -1;
     founded.OnCityChangesReligion(&f.two, 3, -1);
-    check(!founded.IsMet() && team.Test() == NotMet, "matching outgoing religion");
+    check(!founded.IsMet() && team.Test() == GameEffects::RequirementState::NotMet, "matching outgoing religion");
     f.game.religions.Edit().clear();
-    check(founded.Test() == NotMet, "both absent do not match");
+    check(founded.Test() == GameEffects::RequirementState::NotMet, "both absent do not match");
 }
 
 void reception() {
     Fixture f;
     const auto p = f.params(f.receiver, f.founder);
-    PlayerReligionReceived yes{f.queries};
-    PlayerReligionNotReceived no{f.queries, 3 * 256 + 255};
+    GameEffects::Requirements::PlayerReligionReceived yes{f.queries};
+    GameEffects::Requirements::PlayerReligionNotReceived no{f.queries, 3 * 256 + 255};
     check(yes.Initialize(p) && no.Initialize(p) && !yes.IsMet() && !no.IsMet(), "no founder");
     f.add_religion(0);
-    check(yes.Test() == NotMet && no.Test() == NotMet, "pantheon ignored");
+    check(yes.Test() == GameEffects::RequirementState::NotMet && no.Test() == GameEffects::RequirementState::NotMet, "pantheon ignored");
     f.game.religions.Edit().front().type = 3;
-    check(no.Test() == NotMet, "delay pending");
+    check(no.Test() == GameEffects::RequirementState::NotMet, "delay pending");
     f.queries.turn = 11;
-    check(no.Test() == Met && !no.IsMet(), "whole delay reached, no turn subscription");
+    check(no.Test() == GameEffects::RequirementState::Met && !no.IsMet(), "whole delay reached, no turn subscription");
     f.foreign.majority = 3;
     f.signals.conversion.Emit(&f.other, 1, 3);
     check(!no.IsMet() && !yes.IsMet(), "founder city ignored");
@@ -224,23 +224,23 @@ void reception() {
     no.OnCityChangedReligion(&f.two, 3, -1);
     check(no.IsMet() && !yes.IsMet(), "conversion lost");
     f.queries.turn = 7;
-    PlayerReligionNotReceived negative{f.queries, -1};
-    check(negative.Initialize(p) && negative.Test() == Met, "negative Q8 shift");
+    GameEffects::Requirements::PlayerReligionNotReceived negative{f.queries, -1};
+    check(negative.Initialize(p) && negative.Test() == GameEffects::RequirementState::Met, "negative Q8 shift");
 }
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(CityFollowsPantheon(f.queries));
-    CheckFreshRequirement(CityFollowsReligion(f.queries));
-    CheckFreshRequirement(FoundedNoReligion(f.queries));
-    CheckFreshRequirement(PlayerFoundedOurReligion(f.queries));
-    CheckFreshRequirement(PlayerFoundedReligionWithBelief(f.queries));
-    CheckFreshRequirement(PlayerHasPantheon(f.queries));
-    CheckFreshRequirement(PlayerMajorityReligionIsOwner(f.queries));
-    CheckFreshRequirement(PlayerReligionNotReceived(f.queries));
-    CheckFreshRequirement(PlayerReligionReceived(f.queries));
-    CheckFreshRequirement(PlayerFoundedNoReligion(f.queries));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::CityFollowsPantheon(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityFollowsReligion(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::FoundedNoReligion(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerFoundedOurReligion(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerFoundedReligionWithBelief(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasPantheon(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerMajorityReligionIsOwner(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerReligionNotReceived(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerReligionReceived(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerFoundedNoReligion(f.queries));
 }
 
 } // namespace

@@ -16,17 +16,22 @@
 #include <utility>
 #include <vector>
 
-namespace c6 {
+namespace Simulation::SpyOperations { struct Types; }
+namespace GameCore::Rules::Espionage::Shared { struct Instance; }
+namespace GameCore::Player { struct Instance; }
+namespace Simulation::Elimination { struct Captivity; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::AI::Control { struct Manager; }
 
-namespace spy_operations { struct Types; struct World; }
-namespace initialization { struct Player; }
-namespace elimination { struct Captivity; }
-namespace found_city { struct Record; }
-
-struct AIControl;
+namespace Simulation {
 struct TurnUnit;
-namespace combat { struct MeleeUnit; }
-namespace initialization { struct StartingUnit; struct StartingGrants; struct GrantPlayer; }
+namespace Combat { struct MeleeUnit; }
+}
+
+namespace GameCore::Unit { struct Instance; }
+
+namespace Simulation {
+namespace Initialization { struct StartingGrants; struct GrantPlayer; }
 
 struct CityWithSources {
     WorkerCityID city;
@@ -34,15 +39,19 @@ struct CityWithSources {
     bool operator==(const CityWithSources&) const = default;
 };
 
+}
+
+namespace GameCore::Player {
+
 struct OffMapSpy {
     std::uint32_t type_hash = 0;
     std::int32_t name = -1, level = 1, experience = 0, return_turn = 0;
     std::uint32_t controller = UINT32_MAX;
-    PlotCoord destination{-9999, -9999};
+    Simulation::PlotCoord destination{-9999, -9999};
     std::int32_t destination_owner = -1;
     std::vector<std::int32_t> promotions{};
     // The native default constructor leaves the old ID unwritten.
-    movement::Id previous_id = UINT32_MAX;
+    Simulation::Movement::Id previous_id = UINT32_MAX;
 
     // Linux XP2 RVA 0x2af4a50
     OffMapSpy() = default;
@@ -55,8 +64,8 @@ struct OffMapSpy {
 
     OffMapSpy(std::uint32_t type, std::int32_t name, std::int32_t level = 1,
               std::int32_t experience = 0, std::int32_t turn = 0, std::uint32_t controller = UINT32_MAX,
-              PlotCoord destination = {-9999, -9999}, std::int32_t owner = -1,
-              std::vector<std::int32_t> promotions = {}, movement::Id previous = UINT32_MAX)
+              Simulation::PlotCoord destination = {-9999, -9999}, std::int32_t owner = -1,
+              std::vector<std::int32_t> promotions = {}, Simulation::Movement::Id previous = UINT32_MAX)
         : type_hash(type), name(name), level(level), experience(experience), return_turn(turn),
           controller(controller), destination(destination), destination_owner(owner),
           promotions(std::move(promotions)), previous_id(previous) {}
@@ -73,6 +82,10 @@ public:
     // XP2 declaration 0x2afe670
     GameCore::Player::OffMapSpy & Assign(const GameCore::Player::OffMapSpy &);
 };
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 struct PromotionUnitType {
     std::uint32_t promotion_class;
@@ -95,14 +108,14 @@ struct RandomPromotionSelection {
 
 struct ProposedPromotion {
     std::int32_t promotion;
-    movement::Id unit;
-    [[nodiscard]] bool Matches(movement::Id, std::int32_t index) const;
+    Simulation::Movement::Id unit;
+    [[nodiscard]] bool Matches(Simulation::Movement::Id, std::int32_t index) const;
     bool operator==(const ProposedPromotion&) const = default;
 };
 
 // Owned by the player's unit manager. Both definition spans use collection indices.
 struct PlayerPromotions {
-    Random& gameplay;
+    GameCore::Random& gameplay;
     std::int32_t level_multiplier;
     std::span<const PromotionUnitType> types;
     std::span<const PromotionType> definitions;
@@ -111,28 +124,32 @@ struct PlayerPromotions {
     std::vector<ProposedPromotion> proposed{};
 
     [[nodiscard]] bool IsPromotionOfValidClass(std::int32_t type, std::int32_t promotion) const;
-    void ResetPromotionChoices(initialization::GrantPlayer&);
-    bool AddRandomBasePromotion(initialization::StartingGrants&, std::int32_t owner, std::int32_t type);
+    void ResetPromotionChoices(Initialization::GrantPlayer&);
+    bool AddRandomBasePromotion(Initialization::StartingGrants&, std::int32_t owner, std::int32_t type);
     void AddUnlimitedPromotionChoiceUnitType(std::int32_t type);
     void RemoveUnlimitedPromotionChoiceUnitType(std::int32_t type);
     [[nodiscard]] bool UnitTypeReceievesUnlimitedPromotionChoices(std::int32_t type) const;
-    static RandomPromotionSelection RemoveAtRandom(std::vector<RandomPromotionSelection>&, Random&);
+    static RandomPromotionSelection RemoveAtRandom(std::vector<RandomPromotionSelection>&, GameCore::Random&);
     static void SortByCount(std::span<RandomPromotionSelection> pool);
-    void GenerateRandomPromotions(std::int32_t type, movement::Id unit);
-    [[nodiscard]] bool IsProposedPromotion(movement::Id unit, std::int32_t promotion) const;
-    void SetPromotionSelected(movement::Id unit, std::int32_t promotion, bool clear);
-    void SwapProposedPromotionUnitID(movement::Id previous, movement::Id current);
-    [[nodiscard]] bool HasProposedPromotions(movement::Id unit) const;
+    void GenerateRandomPromotions(std::int32_t type, Simulation::Movement::Id unit);
+    [[nodiscard]] bool IsProposedPromotion(Simulation::Movement::Id unit, std::int32_t promotion) const;
+    void SetPromotionSelected(Simulation::Movement::Id unit, std::int32_t promotion, bool clear);
+    void SwapProposedPromotionUnitID(Simulation::Movement::Id previous, Simulation::Movement::Id current);
+    [[nodiscard]] bool HasProposedPromotions(Simulation::Movement::Id unit) const;
 
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // The argument processor supplies the resolved UnitType index.
 // Linux XP2 RVA 0x24349f0
 struct GrantUnitTypeUnlimitedPromotionChoices {
     std::int32_t type = -1;
     bool Initialize(std::optional<std::int32_t> unit_type);
-    bool Apply(PlayerPromotions&) const;
-    bool Remove(PlayerPromotions&) const;
+    bool Apply(Simulation::PlayerPromotions&) const;
+    bool Remove(Simulation::PlayerPromotions&) const;
 
 public:
     static const char * GetTypeName();
@@ -145,7 +162,7 @@ public:
 struct PlayerUnitsGrantRandomBasePromotion {
     std::int32_t type = -1;
     bool Initialize(std::optional<std::int32_t> unit_type);
-    bool Apply(PlayerPromotions&, initialization::StartingGrants&, std::int32_t owner) const;
+    bool Apply(Simulation::PlayerPromotions&, Simulation::Initialization::StartingGrants&, std::int32_t owner) const;
     bool Remove() const;
 
 public:
@@ -155,15 +172,19 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace GameCore::Unit {
+
 // Share the unit's citizen name and promotion set. Bind the two flags to
 // UnitStartActor when using the later promotion notification pass.
-struct UnitExperience {
+struct Experience {
     // Existing roster views can also attach to populated units without resetting them.
-    static UnitExperience Create(initialization::StartingUnit&, PlayerPromotions&, bool&, bool&);
-    static UnitExperience Copy(const UnitExperience&, initialization::StartingUnit&, bool&, bool&);
-    initialization::StartingUnit& unit;
-    const combat::MeleeUnit& health;
-    PlayerPromotions& player;
+    static Experience Create(Instance&, Simulation::PlayerPromotions&, bool&, bool&);
+    static Experience Copy(const Experience&, Instance&, bool&, bool&);
+    Instance& unit;
+    const Simulation::Combat::MeleeUnit& health;
+    Simulation::PlayerPromotions& player;
     bool& can_promote;
     bool& notify_needed;
     bool at_threshold = false;
@@ -205,8 +226,12 @@ public:
     GameCore::Unit::Experience & Assign(const GameCore::Unit::Experience &);
 };
 
+} // namespace GameCore::Unit
+
+namespace Simulation {
+
 struct SpyUnit {
-    UnitExperience& experience;
+    GameCore::Unit::Experience& experience;
     std::uint32_t controller = UINT32_MAX;
     void SetAiController(std::uint32_t value);
 };
@@ -216,6 +241,10 @@ struct SpyDecisionUnit {
     bool spy, escaping;
     std::int32_t plot_owner;
 };
+
+}
+
+namespace GameCore::Player {
 
 struct MissionHistoryRecord {
     std::int32_t name, operation;
@@ -230,33 +259,33 @@ public:
     AutoVariableString toString() const;
 };
 
-struct PlayerEspionage {
-    static PlayerEspionage Create(std::int32_t owner, elimination::Captivity&);
+struct Espionage {
+    static Espionage Create(std::int32_t owner, Simulation::Elimination::Captivity&);
     static constexpr std::uint32_t escape_route = 0x23d49db5, dragnet_priority = 0x652183a2,
                                    mission_aborted = 0xc50ce99b;
     std::int32_t owner;
-    std::vector<CityWithSources> sources{};
+    std::vector<Simulation::CityWithSources> sources{};
     std::vector<OffMapSpy> off_map{};
-    const AIControl* control = nullptr;
-    const movement::Relations* relations = nullptr;
+    const GameCore::AI::Control::Manager* control = nullptr;
+    const Simulation::Movement::Relations* relations = nullptr;
     // The host supplies live city queries and unit creation/removal when reached.
-    std::function<std::optional<WorkerCityID>(PlotCoord)> city_at{};
-    std::function<std::optional<PlotCoord>()> capital{};
-    std::function<SpyUnit*(std::int32_t owner, PlotCoord, std::uint32_t hash, bool)> init_unit{};
-    std::function<void(SpyUnit&, bool, std::int32_t)> destroy{};
-    std::function<void(SpyUnit&)> unit_created{};
-    std::function<void(SpyUnit&, std::uint32_t event, std::uint32_t subtype)> report{};
+    std::function<std::optional<Simulation::WorkerCityID>(Simulation::PlotCoord)> city_at{};
+    std::function<std::optional<Simulation::PlotCoord>()> capital{};
+    std::function<Simulation::SpyUnit*(std::int32_t owner, Simulation::PlotCoord, std::uint32_t hash, bool)> init_unit{};
+    std::function<void(Simulation::SpyUnit&, bool, std::int32_t)> destroy{};
+    std::function<void(Simulation::SpyUnit&)> unit_created{};
+    std::function<void(Simulation::SpyUnit&, std::uint32_t event, std::uint32_t subtype)> report{};
     // Requests before subclass creation, phase, expiry and duplicate checks.
-    std::function<void(std::int32_t, const Notification&)> notify{};
+    std::function<void(std::int32_t, const GameCore::Reporting::Notification::Instance&)> notify{};
 
     std::vector<MissionHistoryRecord> history{};
     // Event type, subtype, owner and index into history.
     std::function<void(std::uint32_t, std::uint32_t, std::int32_t, std::int32_t)> report_mission{};
     [[nodiscard]] const std::vector<MissionHistoryRecord>& GetMissionHistories() const;
-    void AddSpyMission(const spy_operations::Types&, std::int32_t turn, std::int32_t name,
-                       std::uint32_t operation, WorkerCityID, std::int32_t plot,
+    void AddSpyMission(const Simulation::SpyOperations::Types&, std::int32_t turn, std::int32_t name,
+                       std::uint32_t operation, Simulation::WorkerCityID, std::int32_t plot,
                        std::int32_t result, std::int32_t level, std::int32_t extra);
-    void UpdateWithEscapeResult(std::int32_t name, std::int32_t operation, WorkerCityID,
+    void UpdateWithEscapeResult(std::int32_t name, std::int32_t operation, Simulation::WorkerCityID,
                                 std::int32_t result, std::int32_t level);
 
     std::int32_t global_offense = 0, global_defense = 0, extra_boosts = 0;
@@ -265,17 +294,17 @@ struct PlayerEspionage {
     struct CounterYield { std::int32_t yield, amount, divisor; };
     struct TargetYield { std::int32_t yield, percent; };
     std::vector<TargetYield> target_yields{};
-    initialization::Player* parent = nullptr;
+    Instance* parent = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
     std::vector<std::function<void()>> subscriptions{};
-    void Initialize(initialization::Player&, spy_operations::World&);
+    void Initialize(Instance&, GameCore::Rules::Espionage::Shared::Instance&);
     void Uninitialize();
-    void Reset(elimination::Captivity&);
-    void Assign(const PlayerEspionage&, elimination::Captivity&, const elimination::Captivity&);
-    [[nodiscard]] const initialization::Player& GetPlayer() const;
-    [[nodiscard]] initialization::Player& EditPlayer();
-    void OnCityCaptured(spy_operations::World&, std::int32_t previous, const found_city::Record&);
-    void OnSpySuccessful(spy_operations::World&, std::int32_t player, const found_city::Record*, bool detected);
+    void Reset(Simulation::Elimination::Captivity&);
+    void Assign(const Espionage&, Simulation::Elimination::Captivity&, const Simulation::Elimination::Captivity&);
+    [[nodiscard]] const Instance& GetPlayer() const;
+    [[nodiscard]] Instance& EditPlayer();
+    void OnCityCaptured(GameCore::Rules::Espionage::Shared::Instance&, std::int32_t previous, const GameCore::City::Instance&);
+    void OnSpySuccessful(GameCore::Rules::Espionage::Shared::Instance&, std::int32_t player, const GameCore::City::Instance*, bool detected);
 
     void ChangeSpyCapacity(std::int32_t);
     void ChangeGlobalOffenseBonus(std::int32_t);
@@ -296,24 +325,24 @@ struct PlayerEspionage {
     void TurnStartExpireSources(std::int32_t turn);
     void TurnStartReturnSpies(std::int32_t turn);
     void CheckNotifications() const;
-    void MoveSpyOffMap(SpyUnit&, std::uint32_t type_hash, std::int32_t return_turn, PlotCoord);
-    SpyUnit* AddReturningSpy(const OffMapSpy&);
+    void MoveSpyOffMap(Simulation::SpyUnit&, std::uint32_t type_hash, std::int32_t return_turn, Simulation::PlotCoord);
+    Simulation::SpyUnit* AddReturningSpy(const OffMapSpy&);
     [[nodiscard]] std::uint32_t GetNumSpiesOffMap() const;
     [[nodiscard]] const OffMapSpy& GetNthOffMapSpy(std::int32_t index) const;
-    void AddCityWithSources(WorkerCityID, std::int32_t turn, std::int32_t operation_turns,
-                            std::int32_t multiplier, const Economic&);
-    [[nodiscard]] bool IsCityWithSources(WorkerCityID) const;
-    [[nodiscard]] std::int32_t GetSourceTurnsRemaining(const WorkerCityID*, std::int32_t turn) const;
+    void AddCityWithSources(Simulation::WorkerCityID, std::int32_t turn, std::int32_t operation_turns,
+                            std::int32_t multiplier, const Simulation::Economic&);
+    [[nodiscard]] bool IsCityWithSources(Simulation::WorkerCityID) const;
+    [[nodiscard]] std::int32_t GetSourceTurnsRemaining(const Simulation::WorkerCityID*, std::int32_t turn) const;
 
     // Own units and flattened living major rosters respectively, in native order.
-    [[nodiscard]] bool HasEscapingSpy(std::span<const SpyDecisionUnit> own) const;
-    [[nodiscard]] bool IsTrackingSpy(std::span<const SpyDecisionUnit> majors) const;
-    [[nodiscard]] const TurnUnit* GetNextEscapingSpy(std::span<const SpyDecisionUnit> own) const;
-    [[nodiscard]] const TurnUnit* GetNextPursuedSpy(std::span<const SpyDecisionUnit> majors) const;
+    [[nodiscard]] bool HasEscapingSpy(std::span<const Simulation::SpyDecisionUnit> own) const;
+    [[nodiscard]] bool IsTrackingSpy(std::span<const Simulation::SpyDecisionUnit> majors) const;
+    [[nodiscard]] const Simulation::TurnUnit* GetNextEscapingSpy(std::span<const Simulation::SpyDecisionUnit> own) const;
+    [[nodiscard]] const Simulation::TurnUnit* GetNextPursuedSpy(std::span<const Simulation::SpyDecisionUnit> majors) const;
 
 public:
     // XP2 declaration 0x2af0df0
     void Destruct();
 };
 
-} // namespace c6
+} // namespace GameCore::Player

@@ -5,28 +5,28 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
-namespace c6::civics { struct PlayerCulture; }
-namespace c6::policies { struct PlayerPolicies; struct Rules; }
+namespace GameCore::Player { struct Culture; }
+namespace Simulation::Policies { struct PlayerPolicies; struct Rules; }
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 
 struct DiplomacyGovernment {
-    const policies::PlayerPolicies& policies;
-    const civics::PlayerCulture& culture;
+    const Policies::PlayerPolicies& policies;
+    const GameCore::Player::Culture& culture;
 };
 
 // The host resolves the player interface of each modifier object.
 struct DiplomacyEffectContext {
-    DiplomaticRelations& relations;
-    std::function<PlayerDiplomacy*(const modifiers::Object&)> player;
+    GameCore::Game::DiplomaticRelations& relations;
+    std::function<GameCore::Player::Diplomacy*(const Modifiers::Object&)> player;
     Int turn = 0;
     bool unserializing = false, generating = false;
-    modifiers::ModifierSystem* effects = nullptr;
+    GameEffects::ModifierSystem* effects = nullptr;
     Int start_turn = 0;
     // External diplomatic thresholds (Q8) and whole regional military strength.
     std::function<Int(Int owner)> first_threshold_q8{}, second_threshold_q8{};
     std::function<Int(Int owner, Int other)> regional_strength{};
-    const policies::Rules* government_rules = nullptr;
+    const Policies::Rules* government_rules = nullptr;
     std::map<Int, DiplomacyGovernment> governments{};
 };
 
@@ -55,43 +55,47 @@ struct DiplomacyArguments {
     Int percent_of_grievances = 10 * 256, percent_of_grievances_delta = 30 * 256;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 struct DiplomacyBaseEffect {
     DiplomacyBaseEffect();
     // Linux XP2 RVA 0x2434050 0x2434060
     virtual ~DiplomacyBaseEffect() = default;
-    bool Initialize(DiplomacyEffectContext&, const modifiers::Object& source,
-                    const modifiers::SimpleModifierDefinition&, const DiplomacyArguments&);
-    virtual bool DiplomacyBaseEffect_Initialize(const modifiers::SimpleModifierDefinition&,
-                                               const DiplomacyArguments&);
-    virtual void AttachModifier(Int id) = 0;
-    virtual void DetachModifier(Int id) = 0;
+    bool Initialize(Simulation::Diplomacy::DiplomacyEffectContext&, const Simulation::Modifiers::Object& source,
+                    const GameEffects::SimpleModifierDefinition&, const Simulation::Diplomacy::DiplomacyArguments&);
+    virtual bool DiplomacyBaseEffect_Initialize(const GameEffects::SimpleModifierDefinition&,
+                                               const Simulation::Diplomacy::DiplomacyArguments&);
+    virtual void AttachModifier(Simulation::Diplomacy::Int id) = 0;
+    virtual void DetachModifier(Simulation::Diplomacy::Int id) = 0;
     [[nodiscard]] virtual bool SupportsRemove() const = 0;
     [[nodiscard]] virtual const std::string& Description() const = 0;
-    void BeforeUpdate(Int id);
-    void AfterUpdate(Int id);
-    bool Apply(const modifiers::Object& subject, Int id);
-    bool Remove(const modifiers::Object& subject, Int id);
-    virtual bool Apply(Int other, Int id);
-    virtual bool Remove(Int other, Int id);
-    [[nodiscard]] PlayerDiplomacy& GetOwner() const;
-    [[nodiscard]] modifiers::ModifierSystem* GetGameEffects() const;
-    void SetInitialValue(Int);
-    void SetMaxValue(Int);
-    [[nodiscard]] Int GetMaxValue() const;
-    void SetIncrementValue(Int);
-    void SetIncrementTurns(Int);
-    void SetModifierValue(Int);
-    void AccumulateExtraValue(Int amount, Int other);
-    [[nodiscard]] Int GetCurrentValue(Int other) const;
-    bool GetMetaDataValue(std::string_view key, const modifiers::Object& subject, Int id, Int& out_q8) const;
-    bool GetMetaDataValue(std::string_view key, const modifiers::Object& subject, Int id, std::string& out) const;
+    void BeforeUpdate(Simulation::Diplomacy::Int id);
+    void AfterUpdate(Simulation::Diplomacy::Int id);
+    bool Apply(const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id);
+    bool Remove(const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id);
+    virtual bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id);
+    virtual bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id);
+    [[nodiscard]] GameCore::Player::Diplomacy& GetOwner() const;
+    [[nodiscard]] GameEffects::ModifierSystem* GetGameEffects() const;
+    void SetInitialValue(Simulation::Diplomacy::Int);
+    void SetMaxValue(Simulation::Diplomacy::Int);
+    [[nodiscard]] Simulation::Diplomacy::Int GetMaxValue() const;
+    void SetIncrementValue(Simulation::Diplomacy::Int);
+    void SetIncrementTurns(Simulation::Diplomacy::Int);
+    void SetModifierValue(Simulation::Diplomacy::Int);
+    void AccumulateExtraValue(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int other);
+    [[nodiscard]] Simulation::Diplomacy::Int GetCurrentValue(Simulation::Diplomacy::Int other) const;
+    bool GetMetaDataValue(std::string_view key, const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id, Simulation::Diplomacy::Int& out_q8) const;
+    bool GetMetaDataValue(std::string_view key, const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id, std::string& out) const;
 
-    DiplomacyEffectContext* context = nullptr;
-    PlayerDiplomacy* owner = nullptr;
-    Int score_visibility = 0, reason_visibility = 1, reduction_value = 0, reduction_turns = 0;
-    Int modifier = 0, initial_value = 0, max_value = 0, increment_value = 0, increment_turns = 0;
+    Simulation::Diplomacy::DiplomacyEffectContext* context = nullptr;
+    GameCore::Player::Diplomacy* owner = nullptr;
+    Simulation::Diplomacy::Int score_visibility = 0, reason_visibility = 1, reduction_value = 0, reduction_turns = 0;
+    Simulation::Diplomacy::Int modifier = 0, initial_value = 0, max_value = 0, increment_value = 0, increment_turns = 0;
     bool accumulates = false, update_while_dead = true;
-    std::optional<Int> override_value{};
+    std::optional<Simulation::Diplomacy::Int> override_value{};
 
 public:
     // XP2 declaration 0x2366580
@@ -100,26 +104,26 @@ public:
 
 // Linux XP2 RVA 0x2433e90 0x2434220
 struct DiplomacySimpleEffect : DiplomacyBaseEffect {
-    static constexpr Id message_sent_turn = 0x069a7776;
+    static constexpr Simulation::Diplomacy::Id message_sent_turn = 0x069a7776;
     DiplomacySimpleEffect();
-    bool DiplomacyBaseEffect_Initialize(const modifiers::SimpleModifierDefinition&,
-                                        const DiplomacyArguments&) override;
-    virtual bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&);
-    void AttachModifier(Int id) override;
-    void DetachModifier(Int id) override;
-    virtual bool CanSendStatement(Int other, Int id) const;
-    [[nodiscard]] Int GetMessageThrottleTurns() const;
+    bool DiplomacyBaseEffect_Initialize(const GameEffects::SimpleModifierDefinition&,
+                                        const Simulation::Diplomacy::DiplomacyArguments&) override;
+    virtual bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&);
+    void AttachModifier(Simulation::Diplomacy::Int id) override;
+    void DetachModifier(Simulation::Diplomacy::Int id) override;
+    virtual bool CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetMessageThrottleTurns() const;
     using DiplomacyBaseEffect::Apply;
     using DiplomacyBaseEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
     [[nodiscard]] const std::string& Description() const override { return description; }
-    [[nodiscard]] modifiers::Effect Bind();
+    [[nodiscard]] Simulation::Modifiers::Effect Bind();
 
     std::string diplomacy_key{}, statement_key{}, description{};
-    Int throttle = 20, threshold = 0;
-    Id reason = 0;
+    Simulation::Diplomacy::Int throttle = 20, threshold = 0;
+    Simulation::Diplomacy::Id reason = 0;
     bool hidden_agenda = false;
 
 public:
@@ -134,13 +138,13 @@ public:
 // Linux XP2 RVA 0x2434070
 struct DiplomacyBrokenPromise final : DiplomacySimpleEffect {
     DiplomacyBrokenPromise();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -154,13 +158,13 @@ public:
 // Linux XP2 RVA 0x2434160
 struct DiplomacyKeptPromise final : DiplomacySimpleEffect {
     DiplomacyKeptPromise();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -174,13 +178,13 @@ public:
 // Linux XP2 RVA 0x2434190
 struct DiplomacyNoPromise final : DiplomacySimpleEffect {
     DiplomacyNoPromise();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -194,13 +198,13 @@ public:
 // Linux XP2 RVA 0x2436af0
 struct DiplomacyBrokenPledge final : DiplomacySimpleEffect {
     DiplomacyBrokenPledge();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -214,13 +218,13 @@ public:
 // Linux XP2 RVA 0x2436b20
 struct DiplomacyKeptPledge final : DiplomacySimpleEffect {
     DiplomacyKeptPledge();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -234,13 +238,13 @@ public:
 // Linux XP2 RVA 0x2436b50
 struct DiplomacyNoPledge final : DiplomacySimpleEffect {
     DiplomacyNoPledge();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -254,15 +258,15 @@ public:
 // Linux XP2 RVA 0x2434020
 struct DiplomacyArchaeology final : DiplomacySimpleEffect {
     DiplomacyArchaeology();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
-    [[nodiscard]] bool HasNewIncursions(Int other, Id since) const;
-    bool CanSendStatement(Int other, Int id) const override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
+    [[nodiscard]] bool HasNewIncursions(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id since) const;
+    bool CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -276,15 +280,15 @@ public:
 // Linux XP2 RVA 0x24340d0
 struct DiplomacyEspionage final : DiplomacySimpleEffect {
     DiplomacyEspionage();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
-    [[nodiscard]] bool HasNewIncursions(Int other, Id since) const;
-    bool CanSendStatement(Int other, Int id) const override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
+    [[nodiscard]] bool HasNewIncursions(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id since) const;
+    bool CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int amount = 0;
+    Simulation::Diplomacy::Int amount = 0;
 
 public:
     static const char * GetTypeName();
@@ -300,8 +304,8 @@ struct DiplomacyForceIncursion final : DiplomacySimpleEffect {
     DiplomacyForceIncursion();
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
 
 public:
@@ -318,8 +322,8 @@ struct DiplomacyGovernments final : DiplomacySimpleEffect {
     DiplomacyGovernments();
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
 
 public:
     static const char * GetTypeName();
@@ -331,13 +335,13 @@ public:
 // Linux XP2 RVA 0x24341c0
 struct DiplomacyOneSidedTrades final : DiplomacySimpleEffect {
     DiplomacyOneSidedTrades();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Id trade_per_point = 0;
+    Simulation::Diplomacy::Id trade_per_point = 0;
 
 public:
     static const char * GetTypeName();
@@ -351,16 +355,16 @@ public:
 // Linux XP2 RVA 0x24341f0
 struct DiplomacySettledCities final : DiplomacySimpleEffect {
     DiplomacySettledCities();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
-    [[nodiscard]] bool HasNewIncursions(Int other, Id since) const;
-    bool CanSendStatement(Int other, Int id) const override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
+    [[nodiscard]] bool HasNewIncursions(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id since) const;
+    bool CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
     bool include_capital = false;
-    Int penalty = 0, range = 0;
+    Simulation::Diplomacy::Int penalty = 0, range = 0;
 
 public:
     static const char * GetTypeName();
@@ -374,27 +378,27 @@ public:
 // Linux XP2 RVA 0x2434240
 struct DiplomacyThirdPartyEffects final : DiplomacySimpleEffect {
     DiplomacyThirdPartyEffects();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
     enum class Type {
         none, war_friend, denounce_friend, friendship_friend, alliance_friend,
         war_enemy, denounce_enemy, friendship_enemy, alliance_enemy
     };
     [[nodiscard]] Type ConvertTPETNameToEnum(const char* name) const;
-    [[nodiscard]] Int CalculateDeclaredSurpriseWarOnFriend(Int first, Int second) const;
-    [[nodiscard]] Int CalculateDenoucedFriend(Int first, Int second) const;
-    [[nodiscard]] Int CalculateDeclaredFriendshipWithFriend(Int first, Int second) const;
-    [[nodiscard]] Int CalculateAlliedWithFriend(Int first, Int second) const;
-    [[nodiscard]] Int CalculateDeclaredSurpriseWarOnEnemy(Int first, Int second) const;
-    [[nodiscard]] Int CalculateDenouncedEnemy(Int first, Int second) const;
-    [[nodiscard]] Int CalculateDeclaredFriendshipWithEnemy(Int first, Int second) const;
-    [[nodiscard]] Int CalculateAlliedWithEnemy(Int first, Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateDeclaredSurpriseWarOnFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateDenoucedFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateDeclaredFriendshipWithFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateAlliedWithFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateDeclaredSurpriseWarOnEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateDenouncedEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateDeclaredFriendshipWithEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateAlliedWithEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
     Type type = Type::none;
-    Int max_magnitude = 0, amount = 0, turns = 0;
+    Simulation::Diplomacy::Int max_magnitude = 0, amount = 0, turns = 0;
 
 public:
     // XP2 declaration 0x2368240
@@ -408,14 +412,14 @@ public:
 // Linux XP2 RVA 0x2436b80
 struct DiplomacyRandomEffect final : DiplomacySimpleEffect {
     DiplomacyRandomEffect();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    static constexpr Id relationship_set = 0xe59a8aec;
-    Int range = 0, difficulty_offset = 0;
+    static constexpr Simulation::Diplomacy::Id relationship_set = 0xe59a8aec;
+    Simulation::Diplomacy::Int range = 0, difficulty_offset = 0;
 
 public:
     static const char * GetTypeName();
@@ -429,14 +433,14 @@ public:
 // Linux XP2 RVA 0x2436bb0
 struct DiplomacyTradeRelations final : DiplomacySimpleEffect {
     DiplomacyTradeRelations();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    [[nodiscard]] bool HasTraderWaitingToRenew(Int first, Int second) const;
-    Int bonus = 0, penalty = 0;
+    [[nodiscard]] bool HasTraderWaitingToRenew(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    Simulation::Diplomacy::Int bonus = 0, penalty = 0;
     bool per_route = false, only_inbound = false;
 
 public:
@@ -449,13 +453,13 @@ public:
 // Linux XP2 RVA 0x2438a50
 struct DiplomacyNewWarmonger final : DiplomacySimpleEffect {
     DiplomacyNewWarmonger();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    Int lower_limit = 0, percent = 0;
+    Simulation::Diplomacy::Int lower_limit = 0, percent = 0;
 
 public:
     static const char * GetTypeName();
@@ -469,14 +473,14 @@ public:
 // Linux XP2 RVA 0x2438ab0
 struct DiplomacyThirdPartyWarmonger final : DiplomacySimpleEffect {
     DiplomacyThirdPartyWarmonger();
-    bool DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
     using DiplomacySimpleEffect::Apply;
     using DiplomacySimpleEffect::Remove;
-    bool Apply(Int other, Int id) override;
-    bool Remove(Int other, Int id) override;
+    bool Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
+    bool Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) override;
     [[nodiscard]] bool SupportsRemove() const override;
-    [[nodiscard]] Int GetTotalGrievancesAgainst(Int first, Int second) const;
-    Int lower_limit = 0, percent = 0;
+    [[nodiscard]] Simulation::Diplomacy::Int GetTotalGrievancesAgainst(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const;
+    Simulation::Diplomacy::Int lower_limit = 0, percent = 0;
 
 public:
     static const char * GetTypeName();
@@ -487,4 +491,4 @@ public:
     const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 };
 
-} // namespace c6::diplomacy
+} // namespace GameEffects::Effects

@@ -14,9 +14,9 @@
 #include <tuple>
 
 namespace {
-using namespace c6;
-using namespace c6::secret_societies;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::SecretSocieties;
+namespace init = Simulation::Initialization;
 using Ids = std::vector<Id>;
 
 void check(bool ok, const char* why) {
@@ -27,8 +27,8 @@ constexpr Id minor = 3;
 constexpr PlotCoord capital{6, 5}, origin{2, 3}, elsewhere{8, 6};
 constexpr auto invalid = PlotCoord::Default();
 
-governors::Rules governor_rules() {
-    governors::Rules rules;
+Governors::Rules governor_rules() {
+    Governors::Rules rules;
     rules.governors.resize(2);
     rules.promotions.resize(5);
     rules.governors[0].societies = {0};
@@ -42,19 +42,19 @@ governors::Rules governor_rules() {
     return rules;
 }
 
-struct Fixture : test::ConstructionFixture {
-    capabilities::Manager caps;
-    diplomacy::DiplomaticRelations relations{4};
-    diplomacy::PlayerDiplomacy dip[4];
-    influence::PlayerInfluence influence[4];
-    dismissal_commands::Player levy[4];
-    influence::EnvoyOrders orders{relations};
-    governors::Rules rules = governor_rules();
-    identity::Player ids[3]{{.id = 0}, {.id = 1}, {.id = 2}};
-    identity::Context context{};
-    governors::Governors titles[3]{{ids[0], context, rules}, {ids[1], context, rules},
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Game::Capabilities::Manager caps;
+    GameCore::Game::DiplomaticRelations relations{4};
+    GameCore::Player::Diplomacy dip[4];
+    GameCore::Player::Influence influence[4];
+    DismissalCommands::Player levy[4];
+    Influence::EnvoyOrders orders{relations};
+    Governors::Rules rules = governor_rules();
+    GameCore::Player::CulturalIdentity ids[3]{{.id = 0}, {.id = 1}, {.id = 2}};
+    Identity::Context context{};
+    GameCore::Player::Governors titles[3]{{ids[0], context, rules}, {ids[1], context, rules},
                                    {ids[2], context, rules}};
-    Manager m;
+    GameCore::Game::SecretSocietyManager m;
     std::vector<Notice> notices;
     std::vector<std::tuple<Hash, Id, Id>> reports;
 
@@ -64,15 +64,15 @@ struct Fixture : test::ConstructionFixture {
             auto& slot = config.slots[i];
             if (i == 0) slot.SetAsHuman();
             else slot.SetAsAI();
-            slot.level = i == minor ? contact::minor : init::major;
+            slot.level = i == minor ? Contact::minor : init::major;
             game.players[i].id = i;
             game.players[i].ever_alive = true;
             processor.players[i].alive = processor.players[i].valid = true;
             dip[i].player = i;
             relations.players[i] = &dip[i];
-            levy[i].level = influence::CivilizationLevel{i != minor, i == minor};
-            const auto kind = i == minor ? influence::Kind::minor : influence::Kind::major;
-            orders.players.emplace(i, influence::EnvoyPlayer{influence[i], levy[i], kind});
+            levy[i].level = Influence::CivilizationLevel{i != minor, i == minor};
+            const auto kind = i == minor ? Influence::Kind::minor : Influence::Kind::major;
+            orders.players.emplace(i, Influence::EnvoyPlayer{influence[i], levy[i], kind});
             if (i != minor) {
                 m.governors[i] = &titles[i];
                 titles[i].societies = &m;
@@ -83,7 +83,7 @@ struct Fixture : test::ConstructionFixture {
         game.SetCurrentGameTurn(23);
         game.players[minor].capital = capital;
         game.capability_manager = &caps;
-        caps.Initialize(capabilities::Rules{{capability}});
+        caps.Initialize(Capabilities::Rules{{capability}});
         orders.alive = game.lists.alive;
         orders.BindGame(game);
         m.parent = &game;
@@ -103,23 +103,23 @@ void component() {
     f.m.Uninitialize();
     auto& signals = f.game.GetSignals();
     {
-        components::Context context;
-        components::XP2Game registry{context, [](auto, auto) -> components::Factory {
-            return [] { return std::make_unique<components::Component>(); };
+        Components::Context context;
+        GameCore::XP2::Game::Instance registry{context, [](auto, auto) -> Components::Factory {
+            return [] { return std::make_unique<Components::Component>(); };
         }};
         registry.RegisterComponents();
-        check(registry.society_index == 23 && registry.society_hash == init::MakeHash("SecretSocietyManager") &&
-              !Manager::Edit(registry) && !Manager::Get(registry), "registry before creation");
-        Manager::RegisterComponent(registry, "SecretSocietyManager", [&] {
-            auto manager = Manager::CreateComponent();
+        check(registry.society_index == 23 && registry.society_hash == GameCore::Utilities::MakeHash("SecretSocietyManager") &&
+              !GameCore::Game::SecretSocietyManager::Edit(registry) && !GameCore::Game::SecretSocietyManager::Get(registry), "registry before creation");
+        GameCore::Game::SecretSocietyManager::RegisterComponent(registry, "SecretSocietyManager", [&] {
+            auto manager = GameCore::Game::SecretSocietyManager::CreateComponent();
             check(!manager->GetParent() && manager->societies.empty() && manager->archive_id == 0x59ffff,
                   "manager defaults");
             manager->parent = &f.game;
             return manager;
         });
         registry.CreateComponents();
-        auto* manager = Manager::Edit(registry);
-        check(manager && Manager::Get(registry) == manager && manager->EditParent() == &f.game &&
+        auto* manager = GameCore::Game::SecretSocietyManager::Edit(registry);
+        check(manager && GameCore::Game::SecretSocietyManager::Get(registry) == manager && manager->EditParent() == &f.game &&
               manager->GetParent() == &f.game && registry.factories.size() == 34, "registry identity");
         manager->Initialize();
         check(!signals.governor_appointed.Empty() && !signals.game_era_changed.Empty() &&
@@ -136,7 +136,7 @@ void component() {
 void lifecycle() {
     Fixture f;
     auto& m = f.m;
-    SecretSociety empty, typed{2};
+    GameCore::Game::SecretSociety empty, typed{2};
     check(empty.type == -1 && typed.type == 2 && empty.turn == -1 && typed.turn == -1 &&
           empty.location == invalid && typed.location == invalid && typed.members.empty() &&
           typed.aware.empty(), "society defaults");
@@ -193,7 +193,7 @@ void allowances() {
           m.GetNumPlayersInSociety(0) == 1, "single player allowance hides membership only");
     f.game.SetLocalPlayer(-1);
     check(m.IsAllowedToUse(1) && m.IsMember(0, 0), "no local player bypasses allowance");
-    f.caps.Initialize(capabilities::Rules{{99}});
+    f.caps.Initialize(Capabilities::Rules{{99}});
     check(!m.IsActive() && !m.IsAllowedToUse(0), "missing mode");
 }
 
@@ -339,9 +339,9 @@ void membership() {
 void eras_and_choices() {
     Fixture f;
     auto& m = f.m;
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras world{f.game, people, f.techs, f.culture, scores};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras world{f.game, people, f.techs, f.culture, scores};
     people.eras = {{10, 0}, {30, 0}, {20, 0}};
     people.current_era = 0;
     auto& t = f.titles[0];
@@ -358,7 +358,7 @@ void eras_and_choices() {
     people.eras[1].chronology = 20;
     check(!t.CanEarnPromotion(0, 1), "equal chronology favors the distinct minimum era");
     people.current_era = 0;
-    governors::Instance g(f.rules);
+    GameCore::Governor::Instance g(f.rules);
     g.SetOwner(1);
     g.SetType(0);
     m.OnGovernorAppointed(nullptr);
@@ -416,7 +416,7 @@ void envoys() {
     m.definitions[2]->city_state = 100;
     m.definitions[3]->city_state = -1;
     f.relations.SetHasMet(1, minor, 0);
-    const influence::Player sender{1, true, f.levy[1].level};
+    const Influence::Player sender{1, true, f.levy[1].level};
     auto& player = f.influence[1];
     player.tokens_to_give = 2;
     player.duplicate_first_tokens = 1;
@@ -453,9 +453,9 @@ void visibility_change() {
     f.dip[1].SetVisibilityOn(0, 2, f.relations);
     m.OnDiplomaticVisibilityChanged(viewer, target);
     check(!m.IsAware(1, 0), "no contact, null participant, insufficient visibility");
-    diplomacy::Manager sessions;
-    contact::Manager contacts{f.game, f.relations, sessions, 5};
-    gossip::Manager history{contacts};
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, f.relations, sessions, 5};
+    GameCore::Game::Gossip::Manager history{contacts};
     f.dip[1].SetVisibilityOn(0, 3, f.relations);
     check(!m.IsAware(1, 0), "visibility write precedes gossip dispatch");
     f.dip[1].RecordVisibilityLevels(history);
@@ -489,7 +489,7 @@ void map_signals() {
     check(m.GetSociety(2)->location == origin && m.GetSociety(3)->location == elsewhere &&
           f.gameplay.calls == 2, "wonder and camp discovery sites");
     unit.operations.location = capital;
-    village::GoodyHut village{f.grants};
+    GameCore::Player::Goody_Hut village{f.grants};
     village.types = {{1, -1, {{5, 1}}}};
     village.Initialize(0);
     village.ApplyGoodyHut(&unit, nullptr, 1);

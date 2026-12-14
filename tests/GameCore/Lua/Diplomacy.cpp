@@ -1,6 +1,6 @@
 #include "GameCore/Map/Fixture.hpp"
 #include <sstream>
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Lua/IDeal.hpp"
@@ -33,12 +33,12 @@ void run(lua_State* L, const char* chunk) {
     check(lua_gettop(L) == 0, "Lua stack balance");
 }
 
-void dealChecks(lua_State* L, deals::Context& context) {
-    deals::Instance deal(context, 0, 1);
+void dealChecks(lua_State* L, Deals::Context& context) {
+    GameCore::Diplomacy::Deal::Instance deal(context, 0, 1);
     deal.SetIsDemand(true);
     lua::IDeal::Push(L, &deal);
     lua_setfield(L, lua::detail::globals, "offer");
-    lua_pushinteger(L, deals::Gold::type);
+    lua_pushinteger(L, GameCore::Diplomacy::Deal::Item::Gold::type);
     lua_setfield(L, lua::detail::globals, "goldType");
     run(L, R"(
         local d, g = offer, goldType
@@ -170,16 +170,16 @@ void dealChecks(lua_State* L, deals::Context& context) {
     check(items.size() == 3 && items.front()->GetValueType().bits == 42 &&
           items[1]->GetFromPlayer() == 1 && items[2]->IsUnacceptable(), "Lua edits the owning deal");
     const auto& parameters = items.front()->GetParameters();
-    const auto child = c6::initialization::MakeHash("child");
+    const auto child = GameCore::Utilities::MakeHash("child");
     check(parameters.at(9).flags == 0x05000000 && parameters.at(11).type == 4 &&
           parameters.at(13).type == 4 && context.parameter_manager.names.at(child) == "child" &&
           !lua::ScriptMapBindings::Get(L).propertyNames.names.contains(child), "deal key registry and float tags");
     std::stringstream stream;
     items.front()->WriteParameters(stream);
-    deals::Gold loaded(context);
+    GameCore::Diplomacy::Deal::Item::Gold loaded(context);
     loaded.ReadParameters(stream);
     check(loaded.parameters == parameters && stream.peek() == EOF, "Lua variants survive the parameter stream");
-    deals::Gold copy(context);
+    GameCore::Diplomacy::Deal::Item::Gold copy(context);
     copy.Assign(*items.front());
     copy.parameters.at(9).AsMap()->at(child).AsMap()->SetVariant(3, false);
     check(bool(parameters.at(9).AsMap()->at(child).AsMap()->at(3)), "nested assignment owns its children");
@@ -229,18 +229,18 @@ void exercise() {
     Fixture f;
     f.world.Initialize();
     f.game.InitializePlayerManager();
-    diplomacy::PlayerDiplomacy players[2];
-    diplomacy::Manager sessions;
-    diplomacy::DiplomaticRelations relations{2};
-    contact::Manager contacts{f.game, relations, sessions, 4, &f.sight};
-    Treasury money{0};
+    GameCore::Player::Diplomacy players[2];
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{2};
+    Contact::Manager contacts{f.game, relations, sessions, 4, &f.sight};
+    GameCore::Player::Treasury money{0};
     TreasuryInputs gold;
-    PlayerResources stock{Economic{100}, {}};
-    deals::Treaties terms{relations};
-    deals::Context context;
-    diplomacy::WarContext wars{context};
-    diplomacy::ProposalEffects proposals{wars};
-    diplomacy::DiplomacyState state{contacts, proposals};
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    Deals::Treaties terms{relations};
+    Deals::Context context;
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState state{contacts, proposals};
     context.treaties = &terms;
     f.processor.turn = context.turn = 12;
     for (int i : {0, 1}) {
@@ -252,18 +252,18 @@ void exercise() {
         f.processor.players[i].alive = true;
         relations.players[i] = &players[i];
         sessions.players[i].ai = false;
-        context.players.emplace(i, deals::Player{money, gold, stock});
+        context.players.emplace(i, Deals::Player{money, gold, stock});
         context.players.at(i).major = true;
     }
     f.game.InitializeLists();
     f.sight.Initialize(5, 4, false, false);
     terms.alive = f.game.lists.alive;
     state.Bind();
-    diplomacy::PlayerDiploInitParameters params;
+    Diplomacy::PlayerDiploInitParameters params;
     params.serialization = true;
     for (int i : {0, 1}) players[i].Initialize(i, state, params);
 
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
     auto* L = vm.get();
@@ -279,7 +279,7 @@ void exercise() {
     lua::IPlayerVisibility::Register(L);
     lua::IMap::Register(L);
     std::vector<unsigned> events;
-    contacts.report = [&](unsigned event, NotificationTarget source, int a, int b) {
+    contacts.report = [&](unsigned event, GameCore::Player::ComponentID source, int a, int b) {
         check(a == 0 && b == 1 && !source.IsValid() && players[1].HasMet(0, relations), "contact report");
         events.push_back(event);
     };

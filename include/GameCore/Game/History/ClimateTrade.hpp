@@ -4,11 +4,11 @@
 
 #include "GameCore/Game/History/Manager.hpp"
 
-namespace c6::history {
+namespace GameCore::Game::History {
 
-struct CoastalFloodMitigated : Dispatcher {
+struct CoastalFloodMitigated : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(WorkerCityID, Id lowland) const;
+    void OnSignal(Simulation::WorkerCityID, Simulation::History::Id lowland) const;
 
 public:
     // XP2 declaration 0x29ed690
@@ -17,9 +17,9 @@ public:
     static void Construct();
 };
 
-struct RiverFloodMitigated : Dispatcher {
+struct RiverFloodMitigated : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(Id player, Id river, Id event) const;
+    void OnSignal(Simulation::History::Id player, Simulation::History::Id river, Simulation::History::Id event) const;
 
 public:
     // XP2 declaration 0x29ed8b0
@@ -28,9 +28,9 @@ public:
     static void Construct();
 };
 
-struct RandomEventSeaLevelDispatcher : Dispatcher {
+struct RandomEventSeaLevelDispatcher : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(Id event) const;
+    void OnSignal(Simulation::History::Id event) const;
 
 public:
     // XP2 declaration 0x29ed870
@@ -39,9 +39,9 @@ public:
     static void Construct();
 };
 
-struct CityPowerGeneratedFromResource : Dispatcher {
+struct CityPowerGeneratedFromResource : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(const found_city::Record*, Id resource) const;
+    void OnSignal(const GameCore::City::Instance*, Simulation::History::Id resource) const;
 
 public:
     // XP2 declaration 0x29ed630
@@ -50,9 +50,9 @@ public:
     static void Construct();
 };
 
-struct TradingPostChangedDispatcher : Dispatcher {
+struct TradingPostChangedDispatcher : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(const found_city::Record&, Id player, bool constructed) const;
+    void OnSignal(const GameCore::City::Instance&, Simulation::History::Id player, bool constructed) const;
 
 public:
     // XP2 declaration 0x29ed910
@@ -61,10 +61,10 @@ public:
     static void Construct();
 };
 
-struct RouteChangedDispatched : Dispatcher {
-    Id railroad = -1;
+struct RouteChangedDispatched : IHistoricMomentDispatcher {
+    Simulation::History::Id railroad = -1;
     bool Initialize();
-    void OnSignal(PlotCoord location, Id route, Id player) const;
+    void OnSignal(Simulation::PlotCoord location, Simulation::History::Id route, Simulation::History::Id player) const;
 
 public:
     // XP2 declaration 0x29ed8d0
@@ -73,4 +73,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

@@ -38,6 +38,6 @@ int main() {
     if (!GameCore::luaL_optbool(std::nullopt, true) || GameCore::luaL_optbool(std::nullopt, false) ||
         !GameCore::luaL_optbool(true, false) || GameCore::luaL_optbool(false, true))
         throw std::runtime_error("optional script boolean");
-    c6::components::Component service;
+    Simulation::Components::Component service;
     service.InitializeNewGame();
 }

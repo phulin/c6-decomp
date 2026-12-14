@@ -19,8 +19,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
@@ -28,13 +28,13 @@ void check(bool value, const char* message) {
 
 struct Fixture {
     City base{1,0};
-    identity::CulturalIdentity identity{base,0,{4,3}}, rival{base,1,{1,1}};
+    GameCore::City::CulturalIdentity identity{base,0,{4,3}}, rival{base,1,{1,1}};
     CityView city{65536,identity}, other{65536,rival}, second{65537,identity};
-    identity::Rules rules;
+    Identity::Rules rules;
     CitySignals signals;
     Object subject = std::make_shared<ModifierObject>();
     Object no_city = std::make_shared<ModifierObject>();
-    Parameters params{std::make_shared<Definition>(),{},subject};
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(),{},subject};
     CityQueries queries{signals, [&](const Object& o) -> std::optional<const CityView*> {
         if (o == subject) return &city;
         if (o == no_city) return nullptr;
@@ -44,15 +44,15 @@ struct Fixture {
 
 void buildings() {
     Fixture f;
-    CityBuildings records;
+    GameCore::City::Buildings records;
     records.entries.resize(3);
     PlayerBuildingProduction player;
     player.build_buildings = {0,2,2};
     std::optional<std::uint32_t> tiers[]{std::nullopt,33,44};
     BuildingView view{records,player,tiers};
     f.city.buildings = &view;
-    CityHasBuilding building(f.queries,1), missing(f.queries,-1);
-    CityHasBuildingTier tier(f.queries,44);
+    GameEffects::Requirements::CityHasBuilding building(f.queries,1), missing(f.queries,-1);
+    GameEffects::Requirements::CityHasBuildingTier tier(f.queries,44);
     records.entries[0].location = 1;
     check(building.Initialize(f.params) && !building.IsMet() && tier.Initialize(f.params) &&
           !tier.IsMet() && missing.Initialize(f.params) && !missing.IsMet(),
@@ -60,7 +60,7 @@ void buildings() {
     records.entries[2].location = 0;
     building.OnBuildingChanged(f.other,2);
     tier.OnBuildingConstructed(f.second,2);
-    check(!building.IsMet() && !tier.IsMet() && building.Test() == Met && tier.Test() == Met,
+    check(!building.IsMet() && !tier.IsMet() && building.Test() == GameEffects::RequirementState::Met && tier.Test() == GameEffects::RequirementState::Met,
           "construction in another city ignored");
     f.signals.building_constructed.Emit(f.city,0,1,false);
     check(building.IsMet() && tier.IsMet(), "any matching city event rechecks replacement");
@@ -81,19 +81,19 @@ void buildings() {
 
 void districts() {
     Fixture f;
-    Map map{8,6,false,false};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules world{map,defs};
+    GameCore::Map::IInstance map{8,6,false,false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields world{map,defs};
     ZoningDefinition types[4]{};
     types[2].requires_population = true;
-    PlayerDistrictProduction player{types,{}};
+    GameCore::Player::Districts player{types,{}};
     std::int32_t builds[]{0,2,2,3};
     player.build_districts = builds;
-    plot_yield::DistrictState state{2};
+    PlotYield::DistrictState state{2};
     DistrictWork district{state,1};
-    DistrictProduction zoning{player,world,{nullptr,&district}};
+    GameCore::City::Districts zoning{player,world,{nullptr,&district}};
     CaptureDistrict capture{};
-    DistrictRules rules;
+    GameCore::Rules::Districts::Shared::Instance rules;
     rules.replaces = {{1,{0}}, {2,{1,0}}, {3,{1}}};
     rules.capture[&district] = &capture;
     f.city.zoning = &zoning;
@@ -106,7 +106,7 @@ void districts() {
     check(rules.DistrictsMatch(2,2,true) && rules.DistrictsMatch(2,3,false) &&
           !rules.DistrictsMatch(2,3,true) && rules.DistrictsMatch(&district,3,false) &&
           rules.DistrictsMatch(nullptr,-1,true), "sibling replacements and missing type");
-    plot_yield::DistrictState other_state{3};
+    PlotYield::DistrictState other_state{3};
     DistrictWork other{other_state,2};
     check(rules.DistrictsMatch(nullptr,nullptr,true) && rules.DistrictsMatch(&district,&district,true) &&
           !rules.DistrictsMatch(nullptr,&district,false) && !rules.DistrictsMatch(&other,nullptr,true) &&
@@ -114,13 +114,13 @@ void districts() {
           "identity, absent districts and sibling replacements");
     other_state.type = -1;
     check(rules.DistrictsMatch(nullptr,&other,true), "missing district uses sentinel type");
-    CityHasDistrict generic(f.queries,3), exact(f.queries,1,true), missing(f.queries,-1);
-    CityHasDistrict complete(f.queries,2,true,false);
+    GameEffects::Requirements::CityHasDistrict generic(f.queries,3), exact(f.queries,1,true), missing(f.queries,-1);
+    GameEffects::Requirements::CityHasDistrict complete(f.queries,2,true,false);
     check(!missing.Initialize(f.params) && generic.Initialize(f.params) &&
           complete.Initialize(f.params) && exact.Initialize(f.params) &&
-          exact.Test() == NeverMet && !generic.IsMet() && !complete.IsMet(),
+          exact.Test() == GameEffects::RequirementState::NeverMet && !generic.IsMet() && !complete.IsMet(),
           "unavailable exact district can never be built");
-    CityHasXSpecialtyDistricts specialty(f.queries,511), any(f.queries,256,false);
+    GameEffects::Requirements::CityHasXSpecialtyDistricts specialty(f.queries,511), any(f.queries,256,false);
     auto context = f.params;
     context.context = f.subject;
     context.subject.reset();
@@ -135,7 +135,7 @@ void districts() {
     district.marked_for_delete = false;
     capture.marked_for_delete = true;
     check(!rules.IsActive(&district) && !rules.IsFunctioning(&district) &&
-          generic.Test() == NotMet, "deletion suppresses activity");
+          generic.Test() == GameEffects::RequirementState::NotMet, "deletion suppresses activity");
     capture.marked_for_delete = false;
     specialty.OnDistrictUpdated(nullptr);
     specialty.OnDistrictUpdated(&second);
@@ -143,7 +143,7 @@ void districts() {
     check(!generic.IsMet() && !specialty.IsMet(), "wrong owner or city ignored");
     f.signals.constructed.Emit(&key,false);
     check(generic.IsMet() && complete.IsMet() && specialty.IsMet() && any.IsMet() &&
-          specialty.Test() == Met, "construction rechecks matching component");
+          specialty.Test() == GameEffects::RequirementState::Met, "construction rechecks matching component");
     state.pillaged = true;
     f.signals.pillaged.Emit(&key);
     check(rules.IsActive(&district) && !rules.IsFunctioning(&district) &&
@@ -162,20 +162,20 @@ void districts() {
     f.signals.destroyed.Emit(&key);
     check(!complete.IsMet(), "destruction always subscribed");
     context.context.reset();
-    check(!specialty.Initialize(context) && specialty.Test() == NeverMet, "no city interface");
+    check(!specialty.Initialize(context) && specialty.Test() == GameEffects::RequirementState::NeverMet, "no city interface");
     context.subject = f.no_city;
-    check(specialty.Initialize(context) && specialty.Test() == NotMet, "interface without a city");
+    check(specialty.Initialize(context) && specialty.Test() == GameEffects::RequirementState::NotMet, "interface without a city");
 }
 
 void population() {
     Fixture f;
-    CityHasXPopulation condition(f.queries, 2 * 256 + 255), any(f.queries);
+    GameEffects::Requirements::CityHasXPopulation condition(f.queries, 2 * 256 + 255), any(f.queries);
     check(condition.Initialize(f.params) && !condition.IsMet() &&
           any.Initialize(f.params) && any.IsMet(), "default and supplied population");
     f.base.population = 2;
     condition.OnCityPopulationChanged(nullptr,1);
     f.signals.population.Emit(&f.second,1);
-    check(!condition.IsMet() && condition.Test() == Met, "wrong city and fractional amount");
+    check(!condition.IsMet() && condition.Test() == GameEffects::RequirementState::Met, "wrong city and fractional amount");
     f.signals.population.Emit(&f.other,0);
     check(condition.IsMet(), "population compares numeric ID regardless of owner");
     f.base.population = 1;
@@ -186,26 +186,26 @@ void population() {
     check(condition.Initialize(f.params), "context initialization");
     f.base.population = 3;
     f.signals.population.Emit(&f.city,2);
-    check(!condition.IsMet() && condition.Test() == Met, "only test falls back to context");
+    check(!condition.IsMet() && condition.Test() == GameEffects::RequirementState::Met, "only test falls back to context");
     f.params.subject = f.no_city;
     check(condition.Initialize(f.params) && !condition.IsMet(), "null city suppresses fallback");
 }
 
 void loyalty() {
     Fixture f;
-    CityHasFullLoyalty condition(f.queries);
+    GameEffects::Requirements::CityHasFullLoyalty condition(f.queries);
     check(condition.Initialize(f.params) && condition.IsMet(), "exact maximum");
     --f.identity.loyalty_q8;
     condition.OnCityLoyaltyScoreChanged(f.other);
     f.signals.loyalty.Emit(f.second);
-    check(condition.IsMet() && condition.Test() == NotMet, "loyalty matches both owner and city ID");
+    check(condition.IsMet() && condition.Test() == GameEffects::RequirementState::NotMet, "loyalty matches both owner and city ID");
     f.signals.loyalty.Emit(f.city);
     check(!condition.IsMet(), "one Q8 unit below full");
     f.rules.maximum = 95;
     condition.OnCityLoyaltyScoreChanged(f.city);
     check(condition.IsMet(), "above changed maximum");
     f.queries.rules = nullptr;
-    CityHasFullLoyalty missing(f.queries);
+    GameEffects::Requirements::CityHasFullLoyalty missing(f.queries);
     check(missing.Initialize(f.params) && !missing.IsMet(), "no global parameters");
     f.params.context = f.subject;
     f.params.subject.reset();
@@ -219,15 +219,15 @@ void garrison() {
     GarrisonDistrict skipped{{4,3},false,false,true,&unit};
     const GarrisonDistrict* rows[]{nullptr,&skipped,&district};
     f.city.districts = rows;
-    CityHasGarrisonUnit any(f.queries), corps(f.queries,2), other(f.queries,3);
+    GameEffects::Requirements::CityHasGarrisonUnit any(f.queries), corps(f.queries,2), other(f.queries,3);
     check(any.Initialize(f.params) && corps.Initialize(f.params) && other.Initialize(f.params) &&
           !any.IsMet() && !corps.IsMet(), "requires defensible and reported garrison");
     district.has_garrison = true;
     district.garrison = nullptr;
-    check(any.Test() == NotMet, "missing unit lookup");
+    check(any.Test() == GameEffects::RequirementState::NotMet, "missing unit lookup");
     district.garrison = &unit;
     district.internal_only = true;
-    check(any.Test() == Met && corps.Test() == Met && other.Test() == NotMet,
+    check(any.Test() == GameEffects::RequirementState::Met && corps.Test() == GameEffects::RequirementState::Met && other.Test() == GameEffects::RequirementState::NotMet,
           "regular lookup permits internal district, filters formation");
     district.has_garrison = false;
     const PlotCoord away{6,2};
@@ -240,7 +240,7 @@ void garrison() {
     f.signals.moved.Emit(unit,away,unit.location);
     check(any.IsMet() && corps.IsMet() && !other.IsMet(), "moving onto center before roster update");
     unit.location = away;
-    check(any.Test() == NotMet, "moved unit location read live");
+    check(any.Test() == GameEffects::RequirementState::NotMet, "moved unit location read live");
     f.signals.moved.Emit(unit,f.identity.location,away);
     check(!any.IsMet() && !corps.IsMet(), "leaving resets moving unit");
     district.has_garrison = true;
@@ -252,16 +252,16 @@ void garrison() {
     check(!any.IsMet(), "unbound subject unsubscribes");
 }
 
-struct MapFixture : test::ConstructionFixture {
-    city_transfer::World transfers{cities};
+struct MapFixture : Test::ConstructionFixture {
+    CityTransfer::World transfers{cities};
     CityView view{city.key.id, city.identity};
     CityView second{43, city.identity};
-    identity::CulturalIdentity rival{city.city, 1, {1,1}};
+    GameCore::City::CulturalIdentity rival{city.city, 1, {1,1}};
     CityView other{city.key.id, rival};
     CitySignals signals;
     Object subject = std::make_shared<ModifierObject>();
     Object no_city = std::make_shared<ModifierObject>();
-    Parameters params{std::make_shared<Definition>(), {}, subject};
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), {}, subject};
     CityQueries queries{signals, [&](const Object& o) -> std::optional<const CityView*> {
         if (o == subject) return &view;
         if (o == no_city) return nullptr;
@@ -271,7 +271,7 @@ struct MapFixture : test::ConstructionFixture {
 
 void any_wonder() {
     Fixture f;
-    CityBuildings records;
+    GameCore::City::Buildings records;
     records.entries.resize(3);
     PlayerBuildingProduction player;
     player.build_buildings = {2, 1, 0};
@@ -281,8 +281,8 @@ void any_wonder() {
     rows[2].rules.wonder = true;
     records.entries[0].location = 1;
     {
-        CityHasAnyWonder wonder;
-        check(!wonder.Initialize(f.params) && wonder.Test() == NotMet, "unbound wonder");
+        GameEffects::Requirements::CityHasAnyWonder wonder;
+        check(!wonder.Initialize(f.params) && wonder.Test() == GameEffects::RequirementState::NotMet, "unbound wonder");
         wonder.Bind(f.queries, rows);
         check(wonder.OnInitialize(f.params) && wonder.Initialize(f.params) && !wonder.IsMet(),
               "ordinary building does not qualify through a replacement");
@@ -290,19 +290,19 @@ void any_wonder() {
         records.entries[2].pillaged = true;
         wonder.OnBuildingConstructed(f.other, 2);
         f.signals.building_constructed.Emit(f.second, 2, 0, false);
-        check(!wonder.IsMet() && wonder.Test() == Met, "component mismatch and pillaged wonder");
+        check(!wonder.IsMet() && wonder.Test() == GameEffects::RequirementState::Met, "component mismatch and pillaged wonder");
         f.signals.building_constructed.Emit(f.city, 0, 7, true);
         check(wonder.IsMet(), "any building event in subject city");
         records.entries[2].location = -1;
         wonder.OnBuildingDestroyed(f.other, 2);
         f.signals.building_destroyed.Emit(f.second, 2, 0, false);
-        check(wonder.IsMet() && wonder.Test() == NotMet, "destroyed event compares full component");
+        check(wonder.IsMet() && wonder.Test() == GameEffects::RequirementState::NotMet, "destroyed event compares full component");
         f.signals.building_destroyed.Emit(f.city, 1, 0, false);
         check(!wonder.IsMet(), "destruction refreshes the live building list");
         records.entries[2].location = 1;
         f.params.context = f.subject;
         f.params.subject.reset();
-        check(wonder.Initialize(f.params) && wonder.Test() == NotMet, "no context fallback for wonders");
+        check(wonder.Initialize(f.params) && wonder.Test() == GameEffects::RequirementState::NotMet, "no context fallback for wonders");
         f.params.subject = f.no_city;
         check(wonder.Initialize(f.params) && !wonder.IsMet(), "null city");
     }
@@ -313,15 +313,15 @@ void any_wonder() {
 void improved_resource() {
     MapFixture f;
     ResourceQueries resources{f.yields};
-    initialization::Player owner, rival;
+    GameCore::Player::Instance owner, rival;
     owner.id = 0;
     rival.id = 1;
     PlayerView player{owner}, other{rival};
-    auto def = std::make_shared<Definition>();
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->arguments = {{"ResourceType", "RESOURCE_IRON"}};
     f.params.definition = def;
     f.defs.resources[1].name = "RESOURCE_IRON";
-    f.defs.conditions = {plot_yield::Condition{401, true}};
+    f.defs.conditions = {PlotYield::Condition{401, true}};
     auto& site = f.cities.plots.at(f.p->index);
     site.owner = 0;
     site.SetWorkingCity(0, f.view.id);
@@ -329,15 +329,15 @@ void improved_resource() {
     f.plot.resource = 1;
     f.plot.improvement = 2;
     {
-        CityHasResourceTypeImproved improved;
-        check(!improved.Initialize(f.params) && improved.Test() == NotMet, "unbound resource");
+        GameEffects::Requirements::CityHasResourceTypeImproved improved;
+        check(!improved.Initialize(f.params) && improved.Test() == GameEffects::RequirementState::NotMet, "unbound resource");
         improved.Bind(f.queries, resources);
         check(improved.OnInitialize(f.params) && improved.Initialize(f.params) && !improved.IsMet(),
               "hidden resource");
         f.viewer.unlocked[1] = true;
         improved.OnPlayerResourcesChanged(&other, 1);
         resources.resources.Emit(&player, 0, ResourceOwnership::Owned, 3);
-        check(!improved.IsMet() && improved.Test() == Met, "player and resource must match");
+        check(!improved.IsMet() && improved.Test() == GameEffects::RequirementState::Met, "player and resource must match");
         resources.resources.Emit(&player, 1, ResourceOwnership::Imported, -2);
         check(improved.IsMet(), "stock event ignores quantity and ownership kind");
         f.plot.pillaged = true;
@@ -345,7 +345,7 @@ void improved_resource() {
         improved.OnImprovementConstructedOrDestroyed(nullptr);
         f.signals.plot_annexed.Emit(0, &f.view, f.p, {});
         resources.pillaged.Emit(&f.plot);
-        check(improved.IsMet() && improved.Test() == NotMet, "unrelated purchased plot");
+        check(improved.IsMet() && improved.Test() == GameEffects::RequirementState::NotMet, "unrelated purchased plot");
         site.purchased = f.view.key();
         f.signals.plot_annexed.Emit(1, nullptr, f.p, f.other.key());
         check(!improved.IsMet(), "annexation uses current purchases");
@@ -372,7 +372,7 @@ void improved_resource() {
         check(!improved.IsMet(), "purchased but no longer working for the subject");
         site.SetWorkingCity(0, f.view.id);
         def->arguments.clear();
-        check(improved.Initialize(f.params) && improved.Test() == NotMet, "missing resource resets index");
+        check(improved.Initialize(f.params) && improved.Test() == GameEffects::RequirementState::NotMet, "missing resource resets index");
         def->arguments = {{"ResourceType", "unknown"}};
         check(improved.Initialize(f.params) && !improved.IsMet(), "unknown resource still initializes");
         def->arguments = {{"ResourceType", "RESOURCE_IRON"}};
@@ -380,7 +380,7 @@ void improved_resource() {
         f.params.subject.reset();
         check(improved.Initialize(f.params) && !improved.IsMet(), "no context fallback for resources");
         f.params.subject = f.no_city;
-        check(improved.Initialize(f.params) && improved.Test() == NotMet, "no live city");
+        check(improved.Initialize(f.params) && improved.Test() == GameEffects::RequirementState::NotMet, "no live city");
     }
     check(resources.resources.Empty() && resources.constructed.Empty() && resources.destroyed.Empty() &&
           resources.pillaged.Empty() && resources.repaired.Empty() && f.signals.plot_annexed.Empty() &&
@@ -398,7 +398,7 @@ void player_feature() {
             return {};
         },
         [&](int) { return &view; }};
-    auto definition = std::make_shared<Definition>();
+    auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     definition->arguments = {{"FeatureType", "FEATURE_ZHANGYE_DANXIA"}};
     f.params.definition = definition;
     f.defs.features[2].name = "FEATURE_ZHANGYE_DANXIA";
@@ -406,15 +406,15 @@ void player_feature() {
     auto& purchased = f.cities.plots.at(f.p->index).purchased;
     purchased = f.other.key();
     {
-        PlayerHasFeature feature;
+        GameEffects::Requirements::PlayerHasFeature feature;
         feature.Bind(players, f.queries);
-        check(!feature.Initialize({definition, f.subject, f.no_city}) && feature.Test() == NotMet,
+        check(!feature.Initialize({definition, f.subject, f.no_city}) && feature.Test() == GameEffects::RequirementState::NotMet,
               "context cannot supply a missing subject player");
         check(feature.Initialize(f.params) && !feature.IsMet(), "rival city with same ID excluded");
         purchased = f.city.key;
         f.plot.owner = 1;
         f.signals.feature_placed.Emit(f.p, 2);
-        check(!feature.IsMet() && feature.Test() == Met, "events filter by plot owner, test by city purchase");
+        check(!feature.IsMet() && feature.Test() == GameEffects::RequirementState::Met, "events filter by plot owner, test by city purchase");
         f.plot.owner = 0;
         feature.OnFeatureChanged(f.p, 1);
         check(!feature.IsMet(), "wrong event type");
@@ -448,13 +448,13 @@ void purchased_feature() {
     f.yields.plots[near->index].feature = 7;
     f.cities.plots[near->index].purchased = f.second.key();
     f.cities.plots[far->index].purchased = f.view.key();
-    CityHasFeature feature(f.queries, 7), empty(f.queries);
+    GameEffects::Requirements::CityHasFeature feature(f.queries, 7), empty(f.queries);
     check(feature.Initialize(f.params) && !feature.IsMet() && empty.Initialize(f.params) &&
           empty.IsMet(), "purchased plots only and unresolved feature matches empty tile");
     f.yields.plots[far->index].feature = 7;
     feature.OnFeatureChanged(nullptr, 7);
     f.signals.feature_placed.Emit(far, 1);
-    check(feature.Test() == Met && !feature.IsMet(), "null plot and other type ignored");
+    check(feature.Test() == GameEffects::RequirementState::Met && !feature.IsMet(), "null plot and other type ignored");
     f.signals.feature_placed.Emit(near, 7);
     check(feature.IsMet(), "same feature elsewhere triggers a new search");
     f.yields.plots[far->index].feature = 8;
@@ -477,14 +477,14 @@ void purchased_feature() {
     check(feature.IsMet(), "city construction rechecks purchased plots");
     f.params.context = f.subject;
     f.params.subject.reset();
-    check(feature.Initialize(f.params) && feature.Test() == NotMet, "no fallback to context");
+    check(feature.Initialize(f.params) && feature.Test() == GameEffects::RequirementState::NotMet, "no fallback to context");
 }
 
 void national_park() {
     MapFixture f;
-    culture_operations::NationalParks parks{f.builder};
+    GameCore::Game::NationalParks parks{f.builder};
     f.queries.parks = &parks;
-    CityHasNationalPark park(f.queries);
+    GameEffects::Requirements::CityHasNationalPark park(f.queries);
     check(park.Initialize(f.params) && !park.IsMet(), "no parks");
     for (auto& tile : f.yields.plots) {
         tile.owner = 0;
@@ -506,7 +506,7 @@ void national_park() {
     elsewhere.city_id = f.view.id;
     park.OnNationalParkBuilt(0, {-1, -1});
     f.signals.park_constructed.Emit(0, f.map.GetPlotXY(17));
-    check(park.Test() == Met && !park.IsMet(), "park signal matches both owner and city");
+    check(park.Test() == GameEffects::RequirementState::Met && !park.IsMet(), "park signal matches both owner and city");
     f.signals.park_constructed.Emit(1, base);
     check(park.IsMet(), "park signal checks the plot even for another event player");
     f.yields.plots[parks.parks.front().plots[1]].appeal = -2;
@@ -520,11 +520,11 @@ void capital_continent() {
     auto& home = f.cities.players.at(0).home_continent;
     home = 5;
     f.yields.plots[f.map.GetPlotIndex(f.city.identity.location)].continent = 3;
-    CityIsOwnerCapitalContinent condition(f.queries);
+    GameEffects::Requirements::CityIsOwnerCapitalContinent condition(f.queries);
     check(condition.Initialize(f.params) && condition.IsMet(), "no capital qualifies");
     f.city.identity.capital = true;
     f.signals.capital_changed.Emit(f.other);
-    check(condition.IsMet() && condition.Test() == NotMet, "capital exists on a different home continent");
+    check(condition.IsMet() && condition.Test() == GameEffects::RequirementState::NotMet, "capital exists on a different home continent");
     f.signals.capital_changed.Emit(f.second);
     check(!condition.IsMet(), "capital change filters subject player");
     home = 3;
@@ -540,7 +540,7 @@ void capital_continent() {
     check(!condition.IsMet(), "matching subject player rechecks context");
     home = 3;
     f.params.subject = f.no_city;
-    check(condition.Initialize(f.params) && condition.Test() == NotMet, "null city blocks context");
+    check(condition.Initialize(f.params) && condition.Test() == GameEffects::RequirementState::NotMet, "null city blocks context");
     f.params.subject = f.subject;
     f.city.identity.owner = -1;
     check(condition.Initialize(f.params) && !condition.IsMet(), "ownerless city");
@@ -550,18 +550,18 @@ void high_adjacency() {
     MapFixture f;
     f.defs.districts[1].replaced_by = {2};
     ZoningDefinition types[3]{};
-    PlayerDistrictProduction player{types, {}};
-    plot_yield::DistrictState state{2};
+    GameCore::Player::Districts player{types, {}};
+    PlotYield::DistrictState state{2};
     DistrictWork district{state, f.p->index};
-    DistrictProduction zoning{player, f.yields, {&district}};
+    GameCore::City::Districts zoning{player, f.yields, {&district}};
     DistrictYields yields{f.yields, state, *f.p};
     yields.ChangeBaseYieldChange(2, 2);
     yields.ChangeAdjacencyYieldModifier(2, 100);
-    DistrictRules rules;
+    GameCore::Rules::Districts::Shared::Instance rules;
     rules.yields[&district] = &yields;
     f.queries.district_rules = &rules;
     f.view.zoning = &zoning;
-    CityHasHighAdjacencyDistrict condition(f.queries, 1, 2, 3 * 256 + 255), missing(f.queries, -1, 2);
+    GameEffects::Requirements::CityHasHighAdjacencyDistrict condition(f.queries, 1, 2, 3 * 256 + 255), missing(f.queries, -1, 2);
     check(condition.Initialize(f.params) && !condition.IsMet() &&
           missing.Initialize(f.params) && !missing.IsMet(), "unmodified yield and unresolved district");
     const auto other = f.other.key(), second = f.second.key(), key = f.view.key();
@@ -569,14 +569,14 @@ void high_adjacency() {
     condition.OnDistrictConstructed(nullptr);
     condition.OnDistrictConstructed(&second);
     f.signals.repaired.Emit(&key);
-    check(!condition.IsMet() && condition.Test() == Met, "incomplete replacement qualifies at whole threshold");
+    check(!condition.IsMet() && condition.Test() == GameEffects::RequirementState::Met, "incomplete replacement qualifies at whole threshold");
     f.signals.constructed.Emit(&other, false);
     check(condition.IsMet(), "same numeric city ID across owners");
     state.pillaged = true;
     condition.OnDistrictDestroyed(nullptr);
     condition.OnDistrictDestroyed(&second);
     f.signals.pillaged.Emit(&key);
-    check(condition.IsMet() && condition.Test() == NotMet, "pillage affects yield without a subscription");
+    check(condition.IsMet() && condition.Test() == GameEffects::RequirementState::NotMet, "pillage affects yield without a subscription");
     f.signals.destroyed.Emit(&key);
     check(!condition.IsMet(), "destruction updates adjacency");
     state.pillaged = false;
@@ -585,7 +585,7 @@ void high_adjacency() {
     check(condition.Initialize(f.params) && condition.IsMet(), "adjacency context fallback");
     zoning.districts.clear();
     condition.OnDistrictDestroyed(&key);
-    check(condition.IsMet() && condition.Test() == NotMet, "only test falls back to context");
+    check(condition.IsMet() && condition.Test() == GameEffects::RequirementState::NotMet, "only test falls back to context");
 }
 
 void nearby_features() {
@@ -597,14 +597,14 @@ void nearby_features() {
     center.owner = outside.owner = 0;
     edge.owner = 1;
     edge.city_id = f.second.id;
-    CityHasXFeatureType two(f.queries, 7, 767), one(f.queries, 7, 256), none(f.queries, 8);
+    GameEffects::Requirements::CityHasXFeatureType two(f.queries, 7, 767), one(f.queries, 7, 256), none(f.queries, 8);
     check(two.Initialize(f.params) && !two.IsMet() && one.Initialize(f.params) && one.IsMet() &&
           none.Initialize(f.params) && none.IsMet(), "feature includes center, excludes fourth ring and foreign tile");
     edge.owner = 0;
     two.OnConstCityInstancePlayerTypes(nullptr, 0);
     f.signals.feature_placed.Emit(f.p, 7);
     f.signals.city_conquered.Emit(1, &f.view);
-    check(!two.IsMet() && two.Test() == Met, "third ring of another friendly city qualifies");
+    check(!two.IsMet() && two.Test() == GameEffects::RequirementState::Met, "third ring of another friendly city qualifies");
     f.signals.city_conquered.Emit(0, &f.other);
     check(two.IsMet(), "conquest uses player argument");
     center.feature = -1;
@@ -623,8 +623,8 @@ void nearby_terrain() {
     center.owner = 0;
     for (int terrain = 0; terrain <= 15; ++terrain) {
         f.plot.terrain = terrain + 1;
-        CityHasXTerrainType with_hills(f.queries, terrain, 512, true);
-        CityHasXTerrainType exact(f.queries, terrain, 512);
+        GameEffects::Requirements::CityHasXTerrainType with_hills(f.queries, terrain, 512, true);
+        GameEffects::Requirements::CityHasXTerrainType exact(f.queries, terrain, 512);
         check(with_hills.Initialize(f.params) && exact.Initialize(f.params) && !exact.IsMet() &&
               with_hills.IsMet() == (terrain <= 12 && terrain % 3 == 0), "XP2 hills table");
     }
@@ -633,17 +633,17 @@ void nearby_terrain() {
     edge.owner = 1;
     outside.owner = 0;
     edge.terrain = outside.terrain = 3;
-    CityHasXTerrainType one(f.queries, 3, 511), three(f.queries, 3, 768, true);
+    GameEffects::Requirements::CityHasXTerrainType one(f.queries, 3, 511), three(f.queries, 3, 768, true);
     check(one.Initialize(f.params) && one.IsMet() && three.Initialize(f.params) && !three.IsMet(),
           "terrain begins at one even with no qualifying plot");
     center.terrain = 3;
-    check(three.Test() == NotMet, "foreign and distant terrain excluded");
+    check(three.Test() == GameEffects::RequirementState::NotMet, "foreign and distant terrain excluded");
     edge.owner = 0;
     edge.city_id = f.second.id;
     edge.terrain = 4;
     three.OnConstCityInstancePlayerTypes(nullptr, 0);
     f.signals.plot_annexed.Emit(1, &f.view, f.p, {});
-    check(three.Test() == Met && !three.IsMet(), "center and another city's hills in third ring");
+    check(three.Test() == GameEffects::RequirementState::Met && !three.IsMet(), "center and another city's hills in third ring");
     f.signals.plot_annexed.Emit(0, &f.other, nullptr, {});
     check(three.IsMet(), "annexation matches player");
     center.terrain = 5;
@@ -660,12 +660,12 @@ void powered() {
                      f.city.turn.power, {f.city.buildings, f.queue, rules}};
     f.view.power = &source;
     rules.signal = [&](bool first) { f.signals.power_changed.Emit(f.view, first); };
-    CityIsPowered condition(f.queries);
+    GameEffects::Requirements::CityIsPowered condition(f.queries);
     check(condition.Initialize(f.params) && condition.IsMet(), "zero power demand qualifies");
     source.power.required_q8 = 256;
     condition.OnCityPowerChanged(f.other, false);
     f.signals.power_changed.Emit(f.second, true);
-    check(condition.IsMet() && condition.Test() == NotMet, "power event matches full city key");
+    check(condition.IsMet() && condition.Test() == GameEffects::RequirementState::NotMet, "power event matches full city key");
     condition.OnCityPowerChanged(f.view, true);
     check(!condition.IsMet(), "event flag cannot satisfy demand");
     source.power.required_from_modifiers_q8 = 256;
@@ -681,21 +681,21 @@ void powered() {
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(CityHasBuilding(f.queries, 1));
-    CheckFreshRequirement(CityHasFeature(f.queries));
-    CheckFreshRequirement(CityHasNationalPark(f.queries));
-    CheckFreshRequirement(CityIsOwnerCapitalContinent(f.queries));
-    CheckFreshRequirement(CityHasDistrict(f.queries, 1));
-    CheckFreshRequirement(CityHasFullLoyalty(f.queries));
-    CheckFreshRequirement(CityHasGarrisonUnit(f.queries));
-    CheckFreshRequirement(CityHasHighAdjacencyDistrict(f.queries, 1, 2));
-    CheckFreshRequirement(CityHasXFeatureType(f.queries, 1));
-    CheckFreshRequirement(CityHasXPopulation(f.queries));
-    CheckFreshRequirement(CityHasXSpecialtyDistricts(f.queries));
-    CheckFreshRequirement(CityHasXTerrainType(f.queries, 1));
-    CheckFreshRequirement(CityHasBuildingTier(f.queries, 1));
-    CheckFreshRequirement(CityIsPowered(f.queries));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::CityHasBuilding(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasFeature(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasNationalPark(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityIsOwnerCapitalContinent(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasDistrict(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasFullLoyalty(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasGarrisonUnit(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasHighAdjacencyDistrict(f.queries, 1, 2));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasXFeatureType(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasXPopulation(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasXSpecialtyDistricts(f.queries));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasXTerrainType(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::CityHasBuildingTier(f.queries, 1));
+    CheckFreshRequirement(GameEffects::Requirements::CityIsPowered(f.queries));
 }
 
 } // namespace

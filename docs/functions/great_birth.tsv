@@ -3,14 +3,14 @@ rva	implementation	test	status	limits
 0x23b57b0	GameEffects::Requirements::GreatPersonTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Resolved class argument and subject interface.
 0x23b5960	GameEffects::Requirements::GreatPersonTypeMatches::Test	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Resolved class to unit reference.
 0x23b5a40	GameEffects::Requirements::GreatPersonTypeMatches::OnGreatPersonCreated	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Live subject component ID.
-0x23de240	Simulation::Modifiers::Events::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Empty reference.
-0x23de250	Simulation::Modifiers::Events::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Unit and individual.
-0x23de260	Simulation::Modifiers::Events::GreatPersonIndividualReference::operator==	tests/GameEffects/GameEventHandler.cpp births	implemented	Pointer and individual equality.
-0x23de280	Simulation::Modifiers::Events::GreatPersonIndividualReference::operator<	tests/GameEffects/GameEventHandler.cpp births	implemented	Both component and individual must compare less.
+0x23de240	GameEffects::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Empty reference.
+0x23de250	GameEffects::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Unit and individual.
+0x23de260	GameEffects::GreatPersonIndividualReference::operator==	tests/GameEffects/GameEventHandler.cpp births	implemented	Pointer and individual equality.
+0x23de280	GameEffects::GreatPersonIndividualReference::operator<	tests/GameEffects/GameEventHandler.cpp births	implemented	Both component and individual must compare less.
 0x23e50c0	Simulation::Modifiers::Events::GameplayEvents::OnGreatPersonCreated_AttachGameEffects	tests/GameEffects/GameEventHandler.cpp births	implemented	Loaded birth modifier joins, definitions and effect implementations supplied. Excludes logging.
 0x24114c0	GameEffects::Requirements::GreatPersonTypeMatches::OnInitialize lambda	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Game signal supplies the unit and individual.
 0x242e6e0	Simulation::Modifiers::Events::UnitComponentLess	tests/GameEffects/GameEventHandler.cpp births	implemented	Null precedes a live unit.
-0x242f9b0	Simulation::Modifiers::Events::GreatPersonIndividualReference::Create	tests/GameEffects/GameEventHandler.cpp births	implemented	-
+0x242f9b0	GameEffects::GreatPersonIndividualReference::Create	tests/GameEffects/GameEventHandler.cpp births	implemented	-
 0x242f9e0	GameCore::Game::GreatPeople::IndividualAt	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Dense definitions.
 0x2869e40	GameCore::Game::GreatPeople::FindIndividual	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Reverse scan for equal hashes in insertion order.
 0x29581b0	GameCore::Game::GreatPeople::GetIndividualTypeIndex	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Individual hash supplied with each definition.

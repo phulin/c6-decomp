@@ -11,14 +11,22 @@
 #include <set>
 #include <thread>
 
-namespace c6::trade {
+namespace Simulation::Trade {
 
 using Int = std::int32_t;
 using Nodes = std::vector<PlotCoord>;
-using Node = movement::PathNode;
-struct Manager;
+using Node = GameCore::Pathfinder::WorkingNode;
+}
+
+namespace GameCore::Trade { struct Manager; }
+
+namespace Simulation::Trade {
 struct Plot;
-struct Edge;
+}
+
+namespace GameCore::Trade { struct Edge; }
+
+namespace Simulation::Trade {
 
 struct TradePathCacheData {
     Int owner = -1, best_road = -1;
@@ -40,28 +48,32 @@ struct TradePathCacheData {
 
 };
 
-struct MovementPathFinder final : movement::PathCallbacks {
+}
+
+namespace GameCore::Trade {
+
+struct MovementPathFinder final : Simulation::Movement::PathCallbacks {
     MovementPathFinder();
-    explicit MovementPathFinder(movement::Grid grid);
-    void Initialize(const movement::InitializationParameters&);
+    explicit MovementPathFinder(Simulation::Movement::Grid grid);
+    void Initialize(const Simulation::Movement::InitializationParameters&);
     void Uninitialize();
-    movement::TwoLayer search;
+    GameCore::Pathfinder::TwoLayer search;
     const Manager* game = nullptr;
-    Int owner = -1;
-    TradePathCacheData cache{};
+    Simulation::Trade::Int owner = -1;
+    Simulation::Trade::TradePathCacheData cache{};
 
     bool TryLock();
     void ReleaseLock();
     void PathInitialize() override;
     void PathUninitialize() override;
-    bool PathDest(PlotCoord p) const override;
-    bool PathDestValid(PlotCoord p) const override;
-    bool PathValid(Node* parent, Node& child) override;
-    Int PathCost(Node& parent, Node& child) override;
-    bool PathAdd(Node* parent, Node& child, Int event) override;
-    void CalculateMovementPoints(const Node* parent, const Node* child);
-    Int PathNodeExtraChildrenCount(const Node& node) const override;
-    bool PathNodeGetExtraChildren(const Node& node, Int index, PlotCoord& exit) const override;
+    bool PathDest(Simulation::PlotCoord p) const override;
+    bool PathDestValid(Simulation::PlotCoord p) const override;
+    bool PathValid(Simulation::Trade::Node* parent, Simulation::Trade::Node& child) override;
+    Simulation::Trade::Int PathCost(Simulation::Trade::Node& parent, Simulation::Trade::Node& child) override;
+    bool PathAdd(Simulation::Trade::Node* parent, Simulation::Trade::Node& child, Simulation::Trade::Int event) override;
+    void CalculateMovementPoints(const Simulation::Trade::Node* parent, const Simulation::Trade::Node* child);
+    Simulation::Trade::Int PathNodeExtraChildrenCount(const Simulation::Trade::Node& node) const override;
+    bool PathNodeGetExtraChildren(const Simulation::Trade::Node& node, Simulation::Trade::Int index, Simulation::PlotCoord& exit) const override;
 
     // Track the native critical section's recursive ownership without keeping
     // a system mutex locked across the singleton work-list return.
@@ -77,23 +89,23 @@ public:
 
 struct Movement {
     static Movement& Edit(const Manager&);
-    const Map* map = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
     std::vector<std::unique_ptr<MovementPathFinder>> finders{};
     void Initialize(const std::function<std::uint32_t(std::uint32_t, std::uint32_t)>& option);
     void SetMaxPathFinders(std::uint32_t count);
     std::uint32_t GetMaxPathFinders() const;
-    void Initialize(const Map& world);
+    void Initialize(const GameCore::Map::IInstance& world);
     void Uninitialize();
     MovementPathFinder* AcquirePathFinder();
-    bool TestPath(const Manager& game, Int owner, PlotCoord from, PlotCoord to,
-                  std::uint32_t flags, Nodes* result);
-    bool TestPath(MovementPathFinder* finder, const Manager& game, Int owner,
-                  PlotCoord from, PlotCoord to, std::uint32_t flags, Nodes* result);
-    bool GeneratePath(MovementPathFinder& finder, const Manager& game, Int owner,
-                      PlotCoord from, PlotCoord to, std::uint32_t flags, Nodes* result);
-    static bool IsOnlyWaterPlot(const Plot* plot);
-    static bool IsOnlyLandPlot(const Plot* plot);
-    static bool IsHardDomainTransition(const Plot* from, const Plot* to);
+    bool TestPath(const Manager& game, Simulation::Trade::Int owner, Simulation::PlotCoord from, Simulation::PlotCoord to,
+                  std::uint32_t flags, Simulation::Trade::Nodes* result);
+    bool TestPath(MovementPathFinder* finder, const Manager& game, Simulation::Trade::Int owner,
+                  Simulation::PlotCoord from, Simulation::PlotCoord to, std::uint32_t flags, Simulation::Trade::Nodes* result);
+    bool GeneratePath(MovementPathFinder& finder, const Manager& game, Simulation::Trade::Int owner,
+                      Simulation::PlotCoord from, Simulation::PlotCoord to, std::uint32_t flags, Simulation::Trade::Nodes* result);
+    static bool IsOnlyWaterPlot(const Simulation::Trade::Plot* plot);
+    static bool IsOnlyLandPlot(const Simulation::Trade::Plot* plot);
+    static bool IsHardDomainTransition(const Simulation::Trade::Plot* from, const Simulation::Trade::Plot* to);
 
 private:
     std::uint32_t maximum = 1;
@@ -111,8 +123,8 @@ public:
 
 struct PathfinderCachingJob {
     struct WorkEntry {
-        Int owner;
-        PlotCoord from, to;
+        Simulation::Trade::Int owner;
+        Simulation::PlotCoord from, to;
         Edge* edge;
 
     public:
@@ -130,7 +142,7 @@ struct PathfinderCachingJob {
     Manager& game;
     Work* work = nullptr;
     Claims* claims = nullptr;
-    Nodes result{};
+    Simulation::Trade::Nodes result{};
 
     void Initialize(Work& entries, Claims& status);
     void Execute(MovementPathFinder* finder, WorkEntry& entry);
@@ -142,9 +154,13 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Trade
+
+namespace Simulation::Trade {
+
 struct JobSet {
-    std::vector<PathfinderCachingJob*> submitted{};
+    std::vector<GameCore::Trade::PathfinderCachingJob*> submitted{};
     std::vector<std::future<void>> running{};
 };
 
-} // namespace c6::trade
+} // namespace Simulation::Trade

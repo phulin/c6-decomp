@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "XP2/Types.hpp"
 #include <vector>
 

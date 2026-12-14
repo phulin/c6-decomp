@@ -207,7 +207,7 @@ int32_t IGameGreatPeople::lGrantPerson(lua_State* L) {
     const int person = Definitions::GetGreatPersonIndividualDefinitions().FindIndex(Utility::GetNumberOrHash(L, 2));
     const int type = Definitions::GetGreatPersonClassDefinitions().FindIndex(Utility::GetNumberOrHash(L, 3));
     const int era = Definitions::GetEraDefinitions().FindIndex(Utility::GetNumberOrHash(L, 4));
-    auto entry = c6::great_people::NewTimelineEntry(person, type, era, int(lua_tointeger(L, 5)));
+    auto entry = Simulation::GreatPeople::NewTimelineEntry(person, type, era, int(lua_tointeger(L, 5)));
     const int player = int(lua_tointeger(L, 6));
     (void)lua_toboolean(L, 7); // XP2 discards this before constructing default parameters.
     if (entry.IsValid() && game->has_game) {

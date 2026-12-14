@@ -17,17 +17,17 @@
 
 namespace {
 
-using namespace c6;
+using namespace Simulation;
 using Kind = ResourceOwnership;
 using Int = std::int32_t;
-const ResourceConsumption iron{true, 0, 2, 50};
+const GameCore::Definition::Resource_Consumption iron{true, 0, 2, 50};
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
 void ConsumptionDefinition() {
-    ResourceConsumption row{false, 0, 0, 0};
+    GameCore::Definition::Resource_Consumption row{false, 0, 0, 0};
     row.SetDatabaseRowId(-27);
     row.SetCollectionIndex(UINT32_MAX);
     Check(row.GetDatabaseRowId() == -27 && row.collection_index == UINT32_MAX, "row and collection identities");
@@ -39,7 +39,7 @@ void ConsumptionDefinition() {
     row.SetResourceType(nullptr);
     Check(!*row.GetTypeName() && !row.GetResourceTypeHash(), "null resource clears name and hash");
 
-    plot_yield::Resource resource{};
+    GameCore::Definition::Resource resource{};
     row.SetResourceReference(&resource);
     row.SetTechnologyReference(0);
     row.SetObsoleteTech("");
@@ -67,8 +67,8 @@ void ConsumptionDefinition() {
 }
 
 void ResourceOwner() {
-    initialization::Player owner;
-    PlayerResources fresh(&owner);
+    GameCore::Player::Instance owner;
+    GameCore::Player::Resources fresh(&owner);
     bool detached = false;
     try { (void)fresh.GetPlayer(); }
     catch (const std::logic_error&) { detached = true; }
@@ -77,11 +77,11 @@ void ResourceOwner() {
           !fresh.IsPreventHarvestResource() && !fresh.GetExtraAmenitiesPerOwnedLuxuryResource() &&
           !fresh.GetExtraAmenitiesPerOwnedBonusResource(), "blank resource account before initialization");
     owner.id = 5;
-    plot_yield::Player viewer;
+    PlotYield::Player viewer;
     viewer.unlocked = {true};
-    plot_yield::Resource definitions[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}, {.class_name = "RESOURCECLASS_LUXURY", .happiness = 1},
+    GameCore::Definition::Resource definitions[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}, {.class_name = "RESOURCECLASS_LUXURY", .happiness = 1},
                                      {.class_name = "RESOURCECLASS_BONUS", .happiness = 0}};
-    PlayerResources account{definitions};
+    GameCore::Player::Resources account{definitions};
     account.Stock()[0].amounts[0] = 12;
     account.Initialize(owner, viewer);
     Check(&account.GetPlayer() == &owner && &account.EditPlayer() == &owner &&
@@ -121,9 +121,9 @@ void ResourceOwner() {
 
 void RateQueries() {
     using Values = std::vector<Int>;
-    plot_yield::Resource defs[4]{};
+    GameCore::Definition::Resource defs[4]{};
     defs[1].present = false;
-    PlayerResources account{Economic{150}, {iron, iron, std::nullopt, iron}, defs};
+    GameCore::Player::Resources account{Economic{150}, {iron, iron, std::nullopt, iron}, defs};
     account.ChangeExportResourceExtracted(-1, 40);
     account.ChangeExportResourceExtracted(3, INT32_MAX);
     account.ChangeExportResourceExtracted(3, 1);
@@ -157,8 +157,8 @@ void RateQueries() {
 }
 
 void Advisor() {
-    ResourceConsumption first{true, 0, 0, 20, 7};
-    PlayerResources stock{Economic{100}, {first, std::nullopt, iron, iron, iron}};
+    GameCore::Definition::Resource_Consumption first{true, 0, 0, 20, 7};
+    GameCore::Player::Resources stock{Economic{100}, {first, std::nullopt, iron, iron, iron}};
     ResourceClimate climate;
     UnitActivation units{4, climate};
     units.demand = {2, 15, 3, 0, 0x7fffff};
@@ -183,16 +183,16 @@ void Advisor() {
 }
 
 void ResourceSources() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& owner = f.game.players[0];
     owner.id = 0;
-    PlayerResources stock{Economic{100}, {std::nullopt, ResourceConsumption{true, 1, 3, 50}}};
+    GameCore::Player::Resources stock{Economic{100}, {std::nullopt, GameCore::Definition::Resource_Consumption{true, 1, 3, 50}}};
     stock.Initialize(owner, f.viewer);
     f.viewer.unlocked = {true, true};
     f.builder.definitions.resize(1);
     f.builder.definitions[0].resources = {{1}};
     const auto a = f.p->index, b = f.neighbor(0)->index, c = f.neighbor(1)->index, d = f.neighbor(2)->index;
-    plot_yield::DistrictState district{0, true};
+    PlotYield::DistrictState district{0, true};
     for (auto index : {a, b, c, d}) {
         auto& tile = f.yields.plots.at(index);
         tile.owner = 0;
@@ -218,19 +218,19 @@ void ResourceSources() {
 }
 
 void MinorRates() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.game.players[0].id = 0;
-    PlayerResources stock{Economic{100}, {iron, std::nullopt}};
+    GameCore::Player::Resources stock{Economic{100}, {iron, std::nullopt}};
     stock.Initialize(f.game.players[0], f.viewer);
     f.game.lists.minors = {1, 2};
-    diplomacy::DiplomaticRelations relations{3};
-    influence::EnvoyOrders envoys{relations};
-    std::array<influence::PlayerInfluence, 3> influence;
-    std::array<dismissal_commands::Player, 3> levies;
-    for (Int i : {1, 2}) envoys.players.emplace(i, influence::EnvoyPlayer{influence[i], levies[i],
-                                                                       influence::Kind::minor});
+    GameCore::Game::DiplomaticRelations relations{3};
+    Influence::EnvoyOrders envoys{relations};
+    std::array<GameCore::Player::Influence, 3> influence;
+    std::array<DismissalCommands::Player, 3> levies;
+    for (Int i : {1, 2}) envoys.players.emplace(i, Influence::EnvoyPlayer{influence[i], levies[i],
+                                                                       Influence::Kind::minor});
     levies[1].suzerain = 0;
-    PlayerResources minor{Economic{100}, {iron, std::nullopt}};
+    GameCore::Player::Resources minor{Economic{100}, {iron, std::nullopt}};
     auto& state = f.grants.State(1);
     PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence[1], minor};
     f.game.players[1].upkeep = &upkeep;
@@ -247,7 +247,7 @@ void MinorRates() {
 }
 
 void Mine() {
-    PlayerResources player{Economic{100}, {iron}};
+    GameCore::Player::Resources player{Economic{100}, {iron}};
     const ResourcePlot mine[]{ {.visible_resource = 0, .compatible_improvement = true} };
     const ResourceCity cities[]{ {mine} };
     Check(player.GetResourceAmount(0, Kind::Owned) == 0 && player.GetResourceAccumulationPerTurn(0) == 0,
@@ -261,7 +261,7 @@ void Mine() {
 }
 
 void Accounts() {
-    PlayerResources player{Economic{100}, {iron, std::nullopt, ResourceConsumption{false, 1, 1, 4}}};
+    GameCore::Player::Resources player{Economic{100}, {iron, std::nullopt, GameCore::Definition::Resource_Consumption{false, 1, 1, 4}}};
     player.ChangeReservedResourceAmount(-1, 3);
     player.ChangeAccumulatedResourcesPerTurn(-1, 2);
     player.ChangeExtraAccumulationModifier(-1, 4);
@@ -314,8 +314,8 @@ void Accounts() {
 }
 
 void Lifecycle() {
-    const plot_yield::Resource definitions[]{{}, {.present = false}};
-    PlayerResources player{Economic{100}, {iron, std::nullopt}, definitions};
+    const GameCore::Definition::Resource definitions[]{{}, {.present = false}};
+    GameCore::Player::Resources player{Economic{100}, {iron, std::nullopt}, definitions};
     std::string trace;
     ResourceEffects effects{};
     effects.allocate_luxuries = [&] {
@@ -352,8 +352,8 @@ void Lifecycle() {
 }
 
 void SparseAmounts() {
-    const plot_yield::Resource definitions[]{{}, {.present = false}, {}, {}};
-    PlayerResources player{Economic{100}, {iron, iron, std::nullopt, iron}, definitions};
+    const GameCore::Definition::Resource definitions[]{{}, {.present = false}, {}, {}};
+    GameCore::Player::Resources player{Economic{100}, {iron, iron, std::nullopt, iron}, definitions};
     auto stock = player.Stock();
     stock[0] = {{52, 1}, 2};
     stock[1] = {{12, 1}};
@@ -363,11 +363,11 @@ void SparseAmounts() {
           "zero null slots, preserve definition indices and apply only positive caps");
     Check(player.GetAvailableResourceAmount(1) == 13 && player.GetAvailableResourceAmount(0) == 51,
           "vector query leaves scalar stock untouched");
-    Check(PlayerResources{Economic{100}, {}}.GetAvailableResourceAmounts().empty(), "empty collection");
+    Check(GameCore::Player::Resources{Economic{100}, {}}.GetAvailableResourceAmounts().empty(), "empty collection");
 }
 
 void Caps() {
-    PlayerResources player{Economic{67}, {iron, ResourceConsumption{true, 0, 0, 0}}};
+    GameCore::Player::Resources player{Economic{67}, {iron, GameCore::Definition::Resource_Consumption{true, 0, 0, 0}}};
     Check(player.GetResourceStockpileCap(0) == 33, "scaled cap");
     player.ChangeResourceStockpileCapModifier(0, 5);
     player.ChangeResourceStockpileCapModifier(0, -5);
@@ -383,7 +383,7 @@ void Caps() {
 }
 
 void Extraction() {
-    PlayerResources player{Economic{100}, {iron, ResourceConsumption{true, 1, 2, 50}, std::nullopt}};
+    GameCore::Player::Resources player{Economic{100}, {iron, GameCore::Definition::Resource_Consumption{true, 1, 2, 50}, std::nullopt}};
     player.ChangeImportResourceExtracted(0, 3);
     player.ChangeFreeResourcesExtracted(0, 5);
     player.ChangeFreeResourcesExtracted(1, -5);
@@ -434,10 +434,10 @@ void Extraction() {
 }
 
 void Obsolescence() {
-    static const ResourceConsumption strategic{true, 0, 2, 50, 4};
-    static const ResourceConsumption ordinary{false, 9, 0, 0, 6};
-    const plot_yield::Resource definitions[]{{}, {}, {}, {}, {.present = false}};
-    PlayerResources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
+    static const GameCore::Definition::Resource_Consumption strategic{true, 0, 2, 50, 4};
+    static const GameCore::Definition::Resource_Consumption ordinary{false, 9, 0, 0, 6};
+    const GameCore::Definition::Resource definitions[]{{}, {}, {}, {}, {.present = false}};
+    GameCore::Player::Resources player{Economic{100}, {strategic, ordinary, iron, std::nullopt, strategic}, definitions};
     Check(strategic.GetTechnologyReference() == 4 && !iron.GetTechnologyReference(), "optional ObsoleteTech");
     ResourceEffects effects{};
     for (int id : {-1, 0, 1, 2, 3, 4, 5})
@@ -457,20 +457,20 @@ void Obsolescence() {
     Check(player.GetAvailableResourceAmount(0) == 3 && player.GetResourceAccumulationPerTurn(0) == 512 &&
           player.GetAvailableResourceAmount(1) == 0, "known ObsoleteTech does not suppress extraction");
 
-    test::ConstructionFixture live_fixture;
+    Test::ConstructionFixture live_fixture;
     auto& owner = live_fixture.game.players[0];
     owner.id = 0;
     owner.game = &live_fixture.game;
     live_fixture.game.grants = &live_fixture.grants;
-    initialization::ResearchComponents graphs{live_fixture.culture, live_fixture.techs, 0, 1};
+    Initialization::ResearchComponents graphs{live_fixture.culture, live_fixture.techs, 0, 1};
     live_fixture.game.graphs = &graphs;
     live_fixture.techs.definitions = {{100}};
     live_fixture.techs.nodes = {{0}};
     auto& state = live_fixture.grants.State(0);
     state.techs.acquired = {true};
-    static const ResourceConsumption known{true, 0, 2, 50, 0};
-    static const plot_yield::Resource live_definition{};
-    PlayerResources live{Economic{100}, {known}, std::span{&live_definition, 1}};
+    static const GameCore::Definition::Resource_Consumption known{true, 0, 2, 50, 0};
+    static const GameCore::Definition::Resource live_definition{};
+    GameCore::Player::Resources live{Economic{100}, {known}, std::span{&live_definition, 1}};
     live.Initialize(owner, live_fixture.viewer);
     Check(!live.IsObsolete(0), "live HasTech result is discarded for acquired owner");
     state.techs.acquired[0] = false;
@@ -478,20 +478,20 @@ void Obsolescence() {
 }
 
 void TerrainAndDiversity() {
-    const Map map{10, 8, true, false};
-    plot_yield::Definitions defs{};
+    const GameCore::Map::IInstance map{10, 8, true, false};
+    GameCore::AI::ValueManager defs{};
     defs.resources = {{101, 1, "iron"}, {102, 1, "other"}};
-    plot_yield::Rules rules{map, defs};
-    plot_yield::Player owner;
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    PlotYield::Player owner;
     owner.unlocked = {true, true};
     rules.players.slots[0] = {0, &owner};
-    const religion::PlayerReligion faith{0};
-    found_city::Record record{{0, 65536}, faith};
+    const GameCore::Player::Religion faith{0};
+    GameCore::City::Instance record{{0, 65536}, faith};
     record.identity.location = {3, 4};
     rules.cities = {{record.key}};
-    std::vector<found_city::Plot> plots(map.GetPlotCount());
+    std::vector<GameCore::Map::Plot::CityAttributes> plots(map.GetPlotCount());
     const GrowthPlots area{record, rules, plots};
-    const auto index = found_city::CityHexspace::GetPlotFromCityIndex(map, record, 0)->index;
+    const auto index = FoundCity::CityHexspace::GetPlotFromCityIndex(map, record, 0)->index;
     auto& tile = rules.plots.at(index);
     tile.resource = 1;
     tile.improvement = 2;
@@ -514,7 +514,7 @@ void TerrainAndDiversity() {
           city.GetExtraAccumulationSpecificResourceModifier(1) == -1 &&
           owner_city.GetExtraAccumulationTerrainModifier(0) == -20 &&
           owner_city.GetExtraAccumulationTerrainModifier(1) == 50, "city and owning-city modifier indices");
-    PlayerResources player{Economic{100}, {ResourceConsumption{true, 1, 2, 50}, iron}};
+    GameCore::Player::Resources player{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 1, 2, 50}, iron}};
     std::vector<Int> rates;
     ResourceEffects effects{};
     effects.amount_changed = [&](Int, Kind, Int delta) { rates.push_back(delta); };
@@ -527,7 +527,7 @@ void TerrainAndDiversity() {
 }
 
 void Maintenance() {
-    PlayerResources player{Economic{100}, {iron}};
+    GameCore::Player::Resources player{Economic{100}, {iron}};
     player.ChangeResourceAmount(0, Kind::Owned, 8);
     player.ChangeReservedResourceAmount(0, 3);
     const BuildingResourceCost costs[]{

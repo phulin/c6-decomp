@@ -9,11 +9,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::unit_lifetime;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::UnitLifetime;
+namespace init = Simulation::Initialization;
 using init::Hash;
-using found_city::Step;
+using FoundCity::Step;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
@@ -22,22 +22,22 @@ void check(bool ok, const char* reason) {
 constexpr PlotCoord center{7, 6};
 constexpr Hash first = 65536, second = 131073, third = 196610;
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, combat::HealthEffects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{16, 14, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, Combat::HealthEffects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{16, 14, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules rules;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules rules;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, rules, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    Manager manager{cities};
-    std::vector<movement::Event> events{};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::Unit::Manager manager{cities};
+    std::vector<Simulation::Movement::Event> events{};
     std::vector<Hash> deaths{};
     Id damage_events = 0;
 
@@ -49,7 +49,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         grants.types[1].layer = 1;
         grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
         cities.plots.resize(map.GetPlotCount());
-        cities.dispatch = [&](Step step, auto*, StartingUnit* unit, Id) {
+        cities.dispatch = [&](Step step, auto*, GameCore::Unit::Instance* unit, Id) {
             if (step == Step::delayed_death) {
                 check(unit->operations.IsDelayedDeath() && unit->health.delayed_death &&
                       unit->GetTrade().delayed_death, "flags before signal");
@@ -59,18 +59,18 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         gameplay.Initialize(34);
     }
 
-    StartingUnit& add(Id owner, PlotCoord location = center, Id type = 0) {
+    GameCore::Unit::Instance& add(Id owner, PlotCoord location = center, Id type = 0) {
         auto* unit = grants.Create(owner, type);
         if (location.IsValid()) grants.Set(*unit, location, false);
         return *unit;
     }
 
-    void Send(movement::Event event) override { events.push_back(event); }
-    void Kill(combat::MeleeUnit& u, bool delay, Id player) override { manager.Kill(u, delay, player); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override { ++damage_events; }
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Send(Simulation::Movement::Event event) override { events.push_back(event); }
+    void Kill(Combat::MeleeUnit& u, bool delay, Id player) override { manager.Kill(u, delay, player); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override { ++damage_events; }
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
     void Run(init::Step, Id, Id) override {}
     bool AIActive() const override { return false; }
     std::uint32_t ComponentCount() const override { return 0; }
@@ -83,44 +83,44 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
 
 void test_component() {
     Fixture f;
-    components::Context context;
-    components::XP2Game xp2(context, [](auto, auto) { return components::Factory{}; });
+    Components::Context context;
+    GameCore::XP2::Game::Instance xp2(context, [](auto, auto) { return Components::Factory{}; });
     xp2.RegisterComponents();
-    check(xp2.unit_manager_index == 0 && xp2.unit_manager_hash == init::MakeHash("UnitManager") &&
+    check(xp2.unit_manager_index == 0 && xp2.unit_manager_hash == GameCore::Utilities::MakeHash("UnitManager") &&
           xp2.factories.at(xp2.unit_manager_index).hash == xp2.unit_manager_hash,
           "XP2 registration records the unit factory");
-    components::Game game(context, {});
-    check(!Manager::Get(game) && !Manager::Edit(game) && !f.manager.game, "no registered manager");
+    Components::Game game(context, {});
+    check(!GameCore::Unit::Manager::Get(game) && !GameCore::Unit::Manager::Edit(game) && !f.manager.game, "no registered manager");
     game.RegisterComponent("Other", {});
-    Manager::RegisterComponent(game, "UnitManager", [&] { return Manager::CreateComponent(f.cities); });
-    check(game.unit_manager_index == 1 && game.unit_manager_hash == init::MakeHash("UnitManager") &&
-          !Manager::Get(game), "register captures hash and actual component index");
-    auto created = Manager::CreateComponent(f.cities);
+    GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] { return GameCore::Unit::Manager::CreateComponent(f.cities); });
+    check(game.unit_manager_index == 1 && game.unit_manager_hash == GameCore::Utilities::MakeHash("UnitManager") &&
+          !GameCore::Unit::Manager::Get(game), "register captures hash and actual component index");
+    auto created = GameCore::Unit::Manager::CreateComponent(f.cities);
     check(created && !created->game && &created->world == &f.cities, "factory binds world");
     game.live.push_back({0, "Other", {}, {}});
     game.live.push_back({game.unit_manager_hash, "UnitManager", {}, game.factories[1].create()});
-    auto* manager = Manager::Edit(game);
-    check(manager && Manager::Get(game) == manager, "both lookups resolve the same object");
+    auto* manager = GameCore::Unit::Manager::Edit(game);
+    check(manager && GameCore::Unit::Manager::Get(game) == manager, "both lookups resolve the same object");
     manager->Initialize(&game);
     manager->Uninitialize();
     check(manager->game == &game, "uninitialization leaves the parent attached");
@@ -143,7 +143,7 @@ void test_component() {
     moving.needs_attention = true;
     manager->FinishMoves(unit);
     check(!moving.remaining_q8 && !moving.needs_attention && !group.remaining_q8 && f.events.size() == 5 &&
-          f.events[3].type == movement::EventType::unit_exhausted && !f.gameplay.calls,
+          f.events[3].type == Simulation::Movement::EventType::unit_exhausted && !f.gameplay.calls,
           "finish dispatch reports exhaustion before group synchronization");
     manager->FinishMoves(unit);
     check(f.events.size() == 5, "finishing an exhausted unit is silent");
@@ -165,7 +165,7 @@ void test_formations() {
           group.GetAutoArchive() == group.GetComponentID().GetBits() &&
           &group.GetUnits() == &group.members && group.GetUnits() == std::vector{first},
           "creation attaches the archive ID after adding the member");
-    check(&two.GetTrade() == &two.trade && two.GetTrade().key == trade::UnitID{0, second} &&
+    check(&two.GetTrade() == &two.trade && two.GetTrade().key == Trade::UnitID{0, second} &&
           two.GetTrade().trader && !one.GetTrade().trader &&
           two.GetTrade().plot == f.map.GetPlotIndex({6, 6}), "unit owns its trade component");
     group.members.push_back(second);
@@ -190,7 +190,7 @@ void test_formations() {
     mover.religious_strength = 1;
     check(group.IncludesReligiousCombatUnits(f.grants), "live positive religious strength");
 
-    movement::Formations list(3);
+    GameCore::Player::Formations list(3);
     check(list.owner == 3 && list.Begin() == list.End(), "new empty collection");
     auto* high = list.CreateAt(0x10006);
     check(high && high->GetID() == UINT32_MAX && high->GetOwner() == 0 && high->GetDomain() == 0 &&
@@ -263,7 +263,7 @@ void test_archive_links() {
     unit->PostAutoArchiveCreate(f.grants);
     check(unit->GetAutoArchive() == Component{0, 1, second}.GetBits() && !moving.formation,
           "missing group invalidates imported link");
-    auto* group = manager.CreateFormation({0, 44, first}, [](movement::Formation& loaded) {
+    auto* group = manager.CreateFormation({0, 44, first}, [](GameCore::Formation::Instance& loaded) {
         loaded.id = first;
         loaded.owner = 0;
         loaded.location = center;
@@ -276,7 +276,7 @@ void test_archive_links() {
     moving.formation.reset();
     group->PostAutoArchiveCreate(f.grants);
     check(moving.formation == first, "group repair reaches an existing member");
-    auto* added = manager.CreateUnit({0, 1, third}, [](StartingUnit& restored, movement::Unit& state) {
+    auto* added = manager.CreateUnit({0, 1, third}, [](GameCore::Unit::Instance& restored, Simulation::Movement::Unit& state) {
         check(restored.archive.priority == 1 && !restored.archive_id &&
               restored.archive.formation_changed && !state.attacks_remaining &&
               restored.operations.automation == 0, "archive path constructs before loading fields");
@@ -308,19 +308,19 @@ void test_path_projection() {
     const Component key = GetComponentID(unit);
     const auto dest = f.map.GetPlotIndex({12, 6});
     const auto from = f.map.GetPlotIndex(center);
-    visibility::Instance sight;
+    GameCore::Map::Player::Visibility::Instance sight;
     sight.Initialize(nullptr, 0, 16, 14, true, false);
-    std::vector<terrain::Edges> edges(f.map.GetPlotCount());
+    std::vector<Terrain::Edges> edges(f.map.GetPlotCount());
     edges.at(from).river_count = 1;
     edges.at(from).river_crossings = 1 << f.map.GetDirectionToPlot(center, {8, 6});
-    routes::Area mountains;
+    Routes::Area mountains;
     mountains.mountains = true;
-    routes::Manager portals(f.map, {[&](const auto&) { return &mountains; }});
+    GameCore::Map::Route::Manager portals(f.map, {[&](const auto&) { return &mountains; }});
     portals.Initialize(f.map, [](auto) {});
     portals.AddPortalAtPlot({8, 6}, {9, 6});
     portals.AddPortalAtPlot({12, 6}, {11, 6});
     std::vector<Id> crossings{4};
-    std::vector<MovementNode> nodes(1);
+    std::vector<GameCore::Unit::MovementNode> nodes(1);
     check(nodes[0].exit_source == -1 && nodes[0].entry_source == -1 &&
           nodes[0].result.GetLocation() == PlotCoord{-1, -1}, "empty movement node");
     nodes[0].Copy({123, 9, 3, 2, 5});
@@ -328,7 +328,7 @@ void test_path_projection() {
           nodes[0].result.data2 == 9 && nodes[0].result.flags == 3, "copy preserves result metadata");
     Hash observed = 0;
     Id result = -1;
-    PathInputs inputs{sight, edges, portals, [&](skip_turn::PathCache* output, PlotCoord p, Hash flags) {
+    PathInputs inputs{sight, edges, portals, [&](GameCore::Pathfinder::ResultNodeArray* output, PlotCoord p, Hash flags) {
         check(p == PlotCoord{12, 6}, "destination forwarded");
         observed = flags;
         if (result != 2) output->path = {{0, 2, 1, 12, 6}, {8, 1, 0, 8, 6}, {250, 1, 0, 7, 6}};
@@ -349,31 +349,31 @@ void test_path_projection() {
     result = 1;
     check(f.manager.GetMoveToPath(key, dest, nodes, crossings, inputs) && nodes.size() == 3 &&
           crossings.empty() && nodes[1].exit_source == -1, "unrevealed obstacles suppressed");
-    sight.SetGroupRevealed(visibility::combined, from + 1, true);
+    sight.SetGroupRevealed(Visibility::combined, from + 1, true);
     check(f.manager.GetMoveToPath(key, dest, nodes, crossings, inputs) && crossings == std::vector{from} &&
           nodes[1].exit_source == from + 2 && nodes[0].entry_source == dest - 1 &&
           nodes[2].entry_source == -1 && nodes[0].result.flags == 1 && !f.gameplay.calls,
           "revealed far bank and nonadjacent portal sources follow reverse path storage");
 
-    struct Preview : skip_turn::Effects {
+    struct Preview : SkipTurn::Effects {
         std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
-        void Send(Id, Hash, skip_turn::Event) override { throw std::logic_error("unexpected order event"); }
+        void Send(Id, Hash, SkipTurn::Event) override { throw std::logic_error("unexpected order event"); }
         void ProcessPending() override {}
         void UpdateEndTurnBlockingState(Id) override {}
     } preview;
     auto& player = f.grants.players.at(0).movement;
-    skip_turn::FormationState state{player.formations.at(*moving.formation), center, {}};
-    skip_turn::PathCache active;
+    SkipTurn::FormationState state{player.formations.at(*moving.formation), center, {}};
+    GameCore::Pathfinder::ResultNodeArray active;
     active.path = {{3, 4, 0, 1, 2}};
-    skip_turn::Context context{};
+    SkipTurn::Context context{};
     context.unit_id = unit.id;
     context.player_human = true;
     context.plot_unit_limit = 1;
     context.map = &f.map;
     context.visible_to_owner = [](const auto&) { return true; };
-    skip_turn::MoveServices services{player, f};
+    SkipTurn::MoveServices services{player, f};
     services.validate = [](const auto&, auto, auto, auto*, auto, auto) { return 1; };
-    movement::TwoLayer finder{{16, 14, true, false}, {false, true}};
+    GameCore::Pathfinder::TwoLayer finder{{16, 14, true, false}, {false, true}};
     services.finder = &finder;
     auto& query = finder.path.queries;
     query.is_automated = [](auto) { return false; };
@@ -381,19 +381,19 @@ void test_path_projection() {
     query.mountain = query.impassable = query.water = query.canyon = [](auto) { return false; };
     query.placement = [](auto, auto) { return 1; };
     query.friendly_count = [](auto p) { return unsigned(p == center); };
-    query.occupants = [](auto) { return movement::PathOccupants{-1, {}, false, false}; };
+    query.occupants = [](auto) { return Simulation::Movement::PathOccupants{-1, {}, false, false}; };
     query.feature = [](auto) { return std::nullopt; };
     query.plot_owner = [](auto) { return -1; };
     query.edge = [](auto a, auto b) {
-        movement::Step step{{1, 2, 2, 2}, {16, 14, true, false}, {}, {}, {}, false, false, false, {}};
+        GameCore::Rules::Movement::Instance step{{1, 2, 2, 2}, {16, 14, true, false}, {}, {}, {}, false, false, false, {}};
         step.from.location = a;
         step.to.location = b;
         step.to.terrain_cost = 1;
         return step;
     };
     query.renewal_zoc = query.slowed_by_zoc = [](auto, auto) { return false; };
-    skip_turn::Manager actor{moving, unit.operations, &active, context, preview, &state, &services};
-    const skip_turn::MoveExecution move(actor);
+    GameCore::Unit::Operations::Manager actor{moving, unit.operations, &active, context, preview, &state, &services};
+    const SkipTurn::MoveExecution move(actor);
     inputs.test_move = [&](auto* output, auto p, auto flags) { return move.TestMoveTo(output, p, flags); };
     check(f.manager.GetMoveToPath(key, from + 1, nodes, crossings, inputs) && nodes.size() == 2 &&
           nodes[0].result.GetLocation() == PlotCoord{8, 6} && nodes[1].result.GetLocation() == center &&
@@ -408,7 +408,7 @@ void test_create_at_plot() {
     check(!f.manager.Create(0, 700, center.x, center.y) && !player.unit_slots.serial &&
           f.deaths.empty(), "unknown type never reaches placement or destruction");
     std::vector<Id> origins;
-    f.grants.dispatch = [&](init::GrantStep step, Id, StartingUnit* unit, Id value) {
+    f.grants.dispatch = [&](init::GrantStep step, Id, GameCore::Unit::Instance* unit, Id value) {
         if (step != init::GrantStep::game_unit) return;
         check(unit && !unit->operations.location.IsValid(), "creation precedes placement");
         origins.push_back(value);
@@ -469,7 +469,7 @@ void test_pairings() {
 
 void test_promotions() {
     const Component a{0, 1, first}, b{0, 1, second}, c{1, 1, first};
-    PromoteUnit notice{a, {a, a, b, c}};
+    GameCore::Reporting::Notification::PromoteUnit notice{a, {a, a, b, c}};
     RemovePromotableUnit(notice, empty);
     RemovePromotableUnit(notice, {0, 2, first});
     check(notice.units.size() == 4, "missing targets");
@@ -483,7 +483,7 @@ void test_promotions() {
     auto& unit = f.add(0);
     f.add(0, {8, 7});
     auto& opponent = f.add(1);
-    const StartingUnit loaded{1, 2, third};
+    const GameCore::Unit::Instance loaded{1, 2, third};
     check(GetComponentID(opponent) == c && GetComponentID(unit) == a &&
           loaded.health.owner == 1 && loaded.health.id == third, "component identity");
     notice = {a, {a, b}};
@@ -513,9 +513,9 @@ void test_lifetime() {
           !m.EditUnit({0, third}) && m.EditUnit({0, first}) == &u && f.grants.players.size() == 1,
           "null, invalid player, missing unit and live component");
     check(u.health.id == first && u.health.owner == 0 && u.health.combat == 20, "health binding");
-    combat::ChangeDamage(u.health, 99, 7, f);
+    Combat::ChangeDamage(u.health, 99, 7, f);
     check(!u.health.IsDead() && !u.operations.IsDelayedDeath() && f.deaths.empty(), "nonlethal damage");
-    combat::ChangeDamage(u.health, 1, 7, f);
+    Combat::ChangeDamage(u.health, 1, 7, f);
     check(u.health.IsDead() && u.health.delayed_death && u.operations.IsDelayedDeath() &&
           u.operations.location == init::invalid && f.grants.occupants.GetUnits(center, 0).empty() &&
           f.grants.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 0 &&
@@ -566,7 +566,7 @@ void test_children() {
           "child snapshot survives unlinking, missing lookup ignored, parent last");
     check(a.health.delayed_death && b.health.delayed_death && !other.health.delayed_death &&
           f.grants.players.at(0).units.size() == 2, "children always delayed");
-    check(m.DoDelayedDeath(a) && combat::DoDelayedDeath(b.health, m), "child disposal");
+    check(m.DoDelayedDeath(a) && Combat::DoDelayedDeath(b.health, m), "child disposal");
 
     Fixture g;
     auto& parent = g.add(0);
@@ -615,8 +615,8 @@ void test_neighbors() {
     check(m.DestroyUnit(&victim, true) && district.besieged &&
           !groups.at(first).HasMovedIntoZOC() && groups.at(second).HasMovedIntoZOC() &&
           groups.at(third).HasMovedIntoZOC(), "same layer, flagged groups only");
-    using enum movement::EventType;
-    check(f.events == std::vector<movement::Event>{{formation_zoc, first, 0}, {formation_zoc, third, 1}},
+    using enum Simulation::Movement::EventType;
+    check(f.events == std::vector<Simulation::Movement::Event>{{formation_zoc, first, 0}, {formation_zoc, third, 1}},
           "direction order and unchanged true flag reported");
 }
 
@@ -637,7 +637,7 @@ void test_siege() {
     f.add(0, adjacent, 1);
     check(!m.IsBesieged(district, center) && controls == 6, "gap, inspect all passable surface neighbors");
     f.add(0, adjacent);
-    m.auto_siege = [](const StartingUnit& u) { return u.layer == 0; };
+    m.auto_siege = [](const GameCore::Unit::Instance& u) { return u.layer == 0; };
     m.at_war = [](Id a, Id b) { return a == 1 && b == 0; };
     check(m.IsBesieged(district, center) && controls == 11, "auto siege despite earlier gap");
     m.at_war = [](Id, Id) { return false; };

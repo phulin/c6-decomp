@@ -1,12 +1,12 @@
 #include "GameCore/Definition/BuildingReplace.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed920
 void BuildingReplace::SetCivUniqueBuildingType(const char* civUniqueBuildingType) {
     m_CivUniqueBuildingType = civUniqueBuildingType ? civUniqueBuildingType : "";
-    m_CivUniqueBuildingTypeHash = civUniqueBuildingType ? c6::initialization::MakeHash(civUniqueBuildingType) : 0;
+    m_CivUniqueBuildingTypeHash = civUniqueBuildingType ? GameCore::Utilities::MakeHash(civUniqueBuildingType) : 0;
 }
 
 // Linux XP2 RVA 0x21ed960

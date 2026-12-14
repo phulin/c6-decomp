@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace c6::weighted {
+namespace Simulation::Weighted {
 using Roll = std::function<std::uint16_t(std::uint16_t, const char*)>;
 
 using Civic = GameCore::CivicTypes;
@@ -26,6 +26,9 @@ using NamedVolcano = GameCore::NamedVolcanoTypes;
 using Tech = GameCore::TechTypes;
 using Unit = GameCore::UnitTypes;
 
+} // namespace Simulation::Weighted
+
+namespace GameCore::Utilities {
 template<class T, unsigned InlineCount>
 // Linux XP2 template WeightedVector.WeightedVector
 // Linux XP2 template WeightedVector.operator=
@@ -109,15 +112,15 @@ struct WeightedVector {
     // Linux XP2 template WeightedVector.GetTotalWeight
     [[nodiscard]] std::int32_t GetTotalWeight() const { return Total(items); }
     // Linux XP2 template WeightedVector.ChooseByWeight
-    [[nodiscard]] T ChooseByWeight(const Roll& roll, const char* label) const {
+    [[nodiscard]] T ChooseByWeight(const Simulation::Weighted::Roll& roll, const char* label) const {
         return Select(items, roll(static_cast<std::uint16_t>(GetTotalWeight()), label), &Element::value);
     }
     // Linux XP2 template WeightedVector.ChooseAtRandom
-    [[nodiscard]] T ChooseAtRandom(const Roll& roll, const char* label) const {
+    [[nodiscard]] T ChooseAtRandom(const Simulation::Weighted::Roll& roll, const char* label) const {
         return items.at(roll(static_cast<std::uint16_t>(items.size()), label)).value;
     }
     // Linux XP2 template WeightedVector.RemoveAtRandom
-    T RemoveAtRandom(const Roll& roll, const char* label) {
+    T RemoveAtRandom(const Simulation::Weighted::Roll& roll, const char* label) {
         const auto index = roll(static_cast<std::uint16_t>(items.size()), label);
         T value = items.at(index).value;
         items.erase(items.begin() + index);
@@ -125,4 +128,4 @@ struct WeightedVector {
     }
 };
 
-} // namespace c6::weighted
+} // namespace GameCore::Utilities

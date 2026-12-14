@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/GameEraAtLeast.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x237a000
 void GameEraAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -28,4 +28,4 @@ void GameEraAtLeast::PushTextArguments(GameEffects::LocalizedString & str) const
     ::xp2::unimplemented(0x237a010);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

@@ -3,48 +3,44 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameEffects/Effects/Player.hpp"
 
-namespace c6::modifiers {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236f0a0
-bool GrantYieldPerFeatureTypeInCity::Initialize(const Definition& definition) {
-    ArgumentProcessor args(definition, context);
+bool GrantYieldPerFeatureTypeInCity::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data.functions;
     feature = args.GetFeatureIndex("FeatureType", data.feature_types, -1);
     yield = args.GetYieldIndex("YieldType", data.yield_types, -1);
-    amount = player_effects::AsInt(args.GetNumericValue("Amount", 0));
+    amount = Simulation::PlayerEffects::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236f190
-bool GrantYieldPerFeatureTypeInCity::Apply(found_city::Record& city) {
+bool GrantYieldPerFeatureTypeInCity::Apply(GameCore::City::Instance& city) {
     auto& game = data.world.game;
     const auto owner = city.GetOwner();
     const auto& rules = data.world.yields;
-    const GrowthPlots plots{city, rules, game.plots};
-    using Hexspace = found_city::CityHexspace;
-    const auto size = static_cast<Id>(Hexspace::GetNumPlots());
-    Id count = 0;
-    for (Id index = 0; index < size; ++index) {
+    const Simulation::GrowthPlots plots{city, rules, game.plots};
+    using Hexspace = Simulation::FoundCity::CityHexspace;
+    const auto size = static_cast<Simulation::Modifiers::Id>(Hexspace::GetNumPlots());
+    Simulation::Modifiers::Id count = 0;
+    for (Simulation::Modifiers::Id index = 0; index < size; ++index) {
         const auto* plot = Hexspace::GetPlotFromCityIndex(rules.map, city, index);
         if (!plot) continue;
         const auto* working = plots.GetWorkingCity(plot->GetLocation());
         if (working && working->key.id == city.GetID() && rules.plots.at(plot->index).feature == feature)
             ++count;
     }
-    const auto total = static_cast<Id>((std::uint32_t(amount) * count) << 8);
+    const auto total = static_cast<Simulation::Modifiers::Id>((std::uint32_t(amount) * count) << 8);
     game.grants.GrantYield(owner, yield, total, rules.defs.types);
     return true;
 }
 
 // Linux XP2 RVA 0x236f2c0
-bool GrantYieldPerFeatureTypeInCity::Remove(found_city::Record&) { return false; }
+bool GrantYieldPerFeatureTypeInCity::Remove(GameCore::City::Instance&) { return false; }
 
 // Linux XP2 RVA 0x236f2d0
 bool GrantYieldPerFeatureTypeInCity::SupportsRemove() const { return false; }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // Linux XP2 RVA 0x236f080
 const char* GrantYieldPerFeatureTypeInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_FEATURE_IN_CITY"; }
@@ -67,4 +63,4 @@ void GrantYieldPerFeatureTypeInCity::Construct() {
     ::xp2::unimplemented(0x24f35c0);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects::Effects

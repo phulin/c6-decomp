@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/PlotNearCapital.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238e890
 void PlotNearCapital::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -18,4 +18,4 @@ void PlotNearCapital::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

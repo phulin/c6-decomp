@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-namespace c6::capabilities {
+namespace GameCore::Game::Capabilities {
 
 // Linux XP2 RVA 0x2965ae0
 PlayerAllowances::PlayerAllowances() = default;
@@ -15,19 +15,19 @@ PlayerAllowances::PlayerAllowances() = default;
 PlayerAllowances::PlayerAllowances(const PlayerAllowances&) = default;
 
 // Linux XP2 RVA 0x29652b0
-Int PlayerAllowances::Get(Int player) const noexcept {
+Simulation::Capabilities::Int PlayerAllowances::Get(Simulation::Capabilities::Int player) const noexcept {
     const auto index = static_cast<std::uint32_t>(player);
     return index < values_.size() ? values_[index] : 0;
 }
 
 // Linux XP2 RVA 0x29652d0
-void PlayerAllowances::Set(Int player, Int allowance) noexcept {
+void PlayerAllowances::Set(Simulation::Capabilities::Int player, Simulation::Capabilities::Int allowance) noexcept {
     const auto index = static_cast<std::uint32_t>(player);
     if (index < values_.size()) values_[index] = allowance;
 }
 
 // Linux XP2 RVA 0x29652f0
-void PlayerAllowances::ClearTo(std::uint32_t count, Int allowance) {
+void PlayerAllowances::ClearTo(std::uint32_t count, Simulation::Capabilities::Int allowance) {
     values_.assign(count, allowance);
 }
 
@@ -35,6 +35,10 @@ void PlayerAllowances::ClearTo(std::uint32_t count, Int allowance) {
 bool PlayerAllowances::operator==(const PlayerAllowances& other) const noexcept {
     return values_ == other.values_;
 }
+
+} // namespace GameCore::Game::Capabilities
+
+namespace Simulation::Capabilities {
 
 // Linux XP2 RVA 0x2965ac0
 Instance::Instance(Hash type) noexcept : type_(type) {}
@@ -45,7 +49,7 @@ Hash Instance::GetType() const noexcept {
 }
 
 // Linux XP2 RVA 0x2965b00
-void Instance::SetAllowances(const PlayerAllowances* allowances) noexcept {
+void Instance::SetAllowances(const GameCore::Game::Capabilities::PlayerAllowances* allowances) noexcept {
     allowances_ = allowances;
 }
 
@@ -69,49 +73,61 @@ bool InstanceComparator::operator()(const Instance& a, const Instance& b) const 
     return a.GetType() < b.GetType();
 }
 
+}
+
+namespace GameCore::Game::Capabilities {
+
 // Linux XP2 RVA 0x29657c0
-const Manager& Manager::Get(const components::Context* context) {
+const Manager& Manager::Get(const Simulation::Components::Context* context) {
     if (context) return context->capabilities;
     static const Manager fallback;
     return fallback;
 }
 
 // Linux XP2 RVA 0x2965850
-Manager& Manager::Edit(components::Context* context) {
+Manager& Manager::Edit(Simulation::Components::Context* context) {
     if (context) return context->capabilities;
     static Manager fallback;
     return fallback;
 }
 
+} // namespace GameCore::Game::Capabilities
+
+namespace Simulation::Capabilities {
+
 // Linux XP2 RVA 0x2965910
-const Manager& Get(const components::Context* context) {
-    return Manager::Get(context);
+const GameCore::Game::Capabilities::Manager& Get(const Components::Context* context) {
+    return GameCore::Game::Capabilities::Manager::Get(context);
 }
 
+}
+
+namespace GameCore::Game::Capabilities {
+
 // Linux XP2 RVA 0x2965360
-Manager::Manager(const Rules* rules) {
+Manager::Manager(const Simulation::Capabilities::Rules* rules) {
     Initialize(rules);
 }
 
 // Linux XP2 RVA 0x29653b0
-void Manager::Initialize(const Rules* rules) {
+void Manager::Initialize(const Simulation::Capabilities::Rules* rules) {
     instances_.clear();
     shared_.clear();
     if (!rules) return;
     if (rules->count && rules->rows_available) {
         instances_.reserve(*rules->count);
-        for (Hash type : rules->hashes) instances_.emplace_back(type);
+        for (Simulation::Capabilities::Hash type : rules->hashes) instances_.emplace_back(type);
     }
     std::sort(instances_.begin(), instances_.end());
 }
 
 // Linux XP2 RVA 0x2965520
-void Manager::Initialize(const initialization::Configuration& config) {
+void Manager::Initialize(const GameCore::Configuration::Game::Instance& config) {
     IntializePlayerAllowances(config);
 }
 
 // Linux XP2 RVA 0x2965530
-void Manager::IntializePlayerAllowances(const initialization::Configuration& config) {
+void Manager::IntializePlayerAllowances(const GameCore::Configuration::Game::Instance& config) {
     if (!engine) return;
     // Avoid retaining dangling pointers if the supplied utility throws.
     for (auto& row : instances_) row.SetAllowances(nullptr);
@@ -119,7 +135,7 @@ void Manager::IntializePlayerAllowances(const initialization::Configuration& con
     PlayerAllowances values;
     for (auto& row : instances_) {
         values.ClearTo(65, 1);
-        for (Int id = 0; id < static_cast<Int>(config.slots.size()); ++id) {
+        for (Simulation::Capabilities::Int id = 0; id < static_cast<Simulation::Capabilities::Int>(config.slots.size()); ++id) {
             if (config.slots[id].IsParticipant()) values.Set(id, engine(id, row.GetType()));
         }
         row.SetAllowances(GetSharedAllowance(values));
@@ -136,32 +152,28 @@ const PlayerAllowances* Manager::GetSharedAllowance(const PlayerAllowances& valu
 
 // Linux XP2 RVA 0x29656e0
 bool Manager::HasCapability(const char* name) const {
-    return name && HasCapability(initialization::MakeHash(name));
+    return name && HasCapability(GameCore::Utilities::MakeHash(name));
 }
 
 // Linux XP2 RVA 0x2965700
-bool Manager::HasCapability(Hash type) const {
+bool Manager::HasCapability(Simulation::Capabilities::Hash type) const {
     const auto [first, last] = std::equal_range(instances_.begin(), instances_.end(),
-                                               type, InstanceComparator{});
+                                               type, Simulation::Capabilities::InstanceComparator{});
     return first != last;
 }
 
 // Linux XP2 RVA 0x2965730
-Int Manager::GetAllowance(Int player, const char* name) const {
-    return name ? GetAllowance(player, initialization::MakeHash(name)) : 0;
+Simulation::Capabilities::Int Manager::GetAllowance(Simulation::Capabilities::Int player, const char* name) const {
+    return name ? GetAllowance(player, GameCore::Utilities::MakeHash(name)) : 0;
 }
 
 // Linux XP2 RVA 0x2965760
-Int Manager::GetAllowance(Int player, Hash type) const {
+Simulation::Capabilities::Int Manager::GetAllowance(Simulation::Capabilities::Int player, Simulation::Capabilities::Hash type) const {
     const auto [first, last] = std::equal_range(instances_.begin(), instances_.end(),
-                                               type, InstanceComparator{});
+                                               type, Simulation::Capabilities::InstanceComparator{});
     if (first != last) return first->GetAllowance(player);
     return engine ? engine(player, type) : 0;
 }
-
-} // namespace c6::capabilities
-
-namespace c6::capabilities {
 
 // XP2 pending 0x290deb0
 void Manager::Destruct() {
@@ -189,10 +201,6 @@ bool Manager::HasInstance() {
     return context && context->GetCapabilities();
 }
 
-} // namespace c6::capabilities
-
-namespace c6::capabilities {
-
 // XP2 pending 0x290df70
 void PlayerAllowances::Destruct() {
     /* XP2 assembly
@@ -201,4 +209,4 @@ void PlayerAllowances::Destruct() {
     ::xp2::unimplemented(0x290df70);
 }
 
-} // namespace c6::capabilities
+} // namespace GameCore::Game::Capabilities

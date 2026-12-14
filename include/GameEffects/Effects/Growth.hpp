@@ -8,26 +8,28 @@
 #include <memory>
 #include <string>
 
-namespace c6::city_transfer { struct CityRules; }
-namespace c6::found_city { struct Player; }
-namespace c6::modifiers { struct ModifierObject; }
-namespace c6::wonders { struct World; }
+namespace Simulation::CityTransfer { struct CityRules; }
+namespace Simulation::FoundCity { struct Player; }
+namespace GameEffects::Objects { struct ModifierObject; }
+namespace Simulation::Wonders { struct World; }
 
-namespace c6::growth_effects {
+namespace Simulation::GrowthEffects {
 
 using Id = std::int32_t;
-using found_city::Record;
-using village::AdjustCityPopulation;
 
 // Numeric values come from the argument processor in signed Q8. Definition
 // arguments are resolved indices, with -1 for an absent definition.
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2430f90
 struct AdjustAddAmenityPerAdjacentLuxury {
     bool add = false;
     bool Initialize(bool add_amenity = false);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -38,10 +40,10 @@ public:
 
 // Linux XP2 RVA 0x2431030
 struct AdjustBuildingHousing {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -54,8 +56,8 @@ public:
 struct AdjustCitiesFreshWaterBonus {
     bool bonus = false;
     bool Initialize(bool has_bonus = false);
-    bool Apply(found_city::Player& player) const;
-    bool Remove(found_city::Player& player) const;
+    bool Apply(Simulation::FoundCity::Player& player) const;
+    bool Remove(Simulation::FoundCity::Player& player) const;
 
 public:
     static const char * GetTypeName();
@@ -66,10 +68,10 @@ public:
 
 // Linux XP2 RVA 0x2431190
 struct AdjustCityAmenitiesFromCityStates {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -80,10 +82,10 @@ public:
 
 // Linux XP2 RVA 0x24311b0
 struct AdjustCityAmenitiesFromGreatPeople {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -94,10 +96,10 @@ public:
 
 // Linux XP2 RVA 0x24311d0
 struct AdjustCityAmenitiesFromReligion {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -108,10 +110,10 @@ public:
 
 // Linux XP2 RVA 0x2431260
 struct AdjustCityEntertainmentFromWonderAdjacentNextToLake {
-    Id building = -1;
-    bool Initialize(Id building_type = -1);
-    bool Apply(Record& city, const wonders::World& world) const;
-    bool Remove(Record&) const;
+    Simulation::GrowthEffects::Id building = -1;
+    bool Initialize(Simulation::GrowthEffects::Id building_type = -1);
+    bool Apply(GameCore::City::Instance& city, const Simulation::Wonders::World& world) const;
+    bool Remove(GameCore::City::Instance&) const;
     bool SupportsRemove() const;
 
 public:
@@ -123,10 +125,10 @@ public:
 
 // Linux XP2 RVA 0x24312c0
 struct AdjustCityGrowth {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -137,11 +139,11 @@ public:
 
 // Linux XP2 RVA 0x2431300
 struct AdjustCityHappinessYield {
-    Happiness happiness = Happiness::None;
-    Id yield = -1, amount = 0;
-    bool Initialize(Happiness level = Happiness::None, Id yield_type = -1, Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::Happiness happiness = Simulation::Happiness::None;
+    Simulation::GrowthEffects::Id yield = -1, amount = 0;
+    bool Initialize(Simulation::Happiness level = Simulation::Happiness::None, Simulation::GrowthEffects::Id yield_type = -1, Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -152,10 +154,10 @@ public:
 
 // Linux XP2 RVA 0x2431320
 struct AdjustCityHousingFromGreatPeople {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -166,10 +168,10 @@ public:
 
 // Linux XP2 RVA 0x2431340
 struct AdjustCityHousingFromGreatWorks {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -180,10 +182,10 @@ public:
 
 // Linux XP2 RVA 0x2431880
 struct AdjustDistrictAmenity {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(DistrictWork& district, district_placement::World& world) const;
-    bool Remove(DistrictWork& district, district_placement::World& world) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
+    bool Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
 
 public:
     static const char * GetTypeName();
@@ -194,10 +196,10 @@ public:
 
 // Linux XP2 RVA 0x24318c0
 struct AdjustDistrictExtraEntertainment {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(DistrictWork& district) const;
-    bool Remove(DistrictWork& district) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(Simulation::DistrictWork& district) const;
+    bool Remove(Simulation::DistrictWork& district) const;
 
 public:
     static const char * GetTypeName();
@@ -208,10 +210,10 @@ public:
 
 // Linux XP2 RVA 0x24318e0
 struct AdjustDistrictExtraRegionalEntertainment {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(DistrictWork& district) const;
-    bool Remove(DistrictWork& district) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(Simulation::DistrictWork& district) const;
+    bool Remove(Simulation::DistrictWork& district) const;
 
 public:
     static const char * GetTypeName();
@@ -222,10 +224,10 @@ public:
 
 // Linux XP2 RVA 0x2431900
 struct AdjustDistrictExtraRegionalRange {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(DistrictWork& district) const;
-    bool Remove(DistrictWork& district) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(Simulation::DistrictWork& district) const;
+    bool Remove(Simulation::DistrictWork& district) const;
 
 public:
     static const char * GetTypeName();
@@ -236,10 +238,10 @@ public:
 
 // Linux XP2 RVA 0x2431940
 struct AdjustDistrictHousing {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(DistrictWork& district, district_placement::World& world) const;
-    bool Remove(DistrictWork& district, district_placement::World& world) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
+    bool Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const;
 
 public:
     static const char * GetTypeName();
@@ -250,10 +252,10 @@ public:
 
 // Linux XP2 RVA 0x2431ec0
 struct AdjustImprovementHousing {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -266,8 +268,8 @@ public:
 struct AdjustNoFreshWaterHousing {
     bool no_housing = false;
     bool Initialize(bool value = false);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -278,10 +280,10 @@ public:
 
 // Linux XP2 RVA 0x24327f0
 struct AdjustPolicyAmenity {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -292,10 +294,10 @@ public:
 
 // Linux XP2 RVA 0x2432810
 struct AdjustPolicyHousing {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -304,17 +306,25 @@ public:
     static void Construct();
 };
 
-[[nodiscard]] Record* EditCity(const builder::World&, Id owner, std::uint32_t id);
-[[nodiscard]] Record* EditCity(const builder::World&, NotificationTarget city);
+} // namespace GameEffects::Effects
+
+namespace Simulation::GrowthEffects {
+
+[[nodiscard]] GameCore::City::Instance* EditCity(const GameCore::Map::Improvement::Builder&, Id owner, std::uint32_t id);
+[[nodiscard]] GameCore::City::Instance* EditCity(const GameCore::Map::Improvement::Builder&, GameCore::Player::ComponentID city);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2432830 0x2432860
 struct AdjustPopulationFromPlot {
-    Id amount = 0;
-    std::shared_ptr<modifiers::ModifierObject> owner{};
-    bool Initialize(Id amount_q8 = 0, std::shared_ptr<modifiers::ModifierObject> object = {});
+    Simulation::GrowthEffects::Id amount = 0;
+    std::shared_ptr<GameEffects::Objects::ModifierObject> owner{};
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0, std::shared_ptr<GameEffects::Objects::ModifierObject> object = {});
     // A missing location represents a missing plot interface.
-    bool Apply(const builder::World& world, std::optional<PlotCoord> location,
-               const std::function<const PopulationEffects*(Record&)>& effects = {}) const;
+    bool Apply(const GameCore::Map::Improvement::Builder& world, std::optional<Simulation::PlotCoord> location,
+               const std::function<const Simulation::PopulationEffects*(GameCore::City::Instance&)>& effects = {}) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -327,10 +337,10 @@ public:
 
 // Linux XP2 RVA 0x24338a0
 struct AdjustWaterHousing {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -341,10 +351,10 @@ public:
 
 // Linux XP2 RVA 0x2435ad0
 struct AdjustCityHousingPerDistrict {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -357,8 +367,8 @@ public:
 struct AdjustCitySettlerConsumePop {
     bool enabled = false;
     bool Initialize(bool value = false);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -369,10 +379,10 @@ public:
 
 // Linux XP2 RVA 0x2435e70
 struct AdjustExtraStartingPopulationOffHomeContinent {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(found_city::Player& player) const;
-    bool Remove(found_city::Player& player) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(Simulation::FoundCity::Player& player) const;
+    bool Remove(Simulation::FoundCity::Player& player) const;
 
 public:
     static const char * GetTypeName();
@@ -383,10 +393,10 @@ public:
 
 // Linux XP2 RVA 0x2435eb0
 struct AdjustImprovementAmenity {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -397,10 +407,10 @@ public:
 
 // Linux XP2 RVA 0x2436490
 struct AdjustTraitAmenity {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -411,10 +421,10 @@ public:
 
 // Linux XP2 RVA 0x2437590
 struct AdjustCityEntertainment {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
     bool SupportsRemove() const;
 
 public:
@@ -424,20 +434,28 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::GrowthEffects {
+
 [[nodiscard]] Id NameToFreePowerSourceType(std::uint32_t hash);
 
 // An unbound city models a failed city query. The plot interface is optional.
 struct PowerTarget {
-    Record* city = nullptr;
+    GameCore::City::Instance* city = nullptr;
     std::optional<PlotCoord> location{};
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2437630
 struct AdjustCityFreePower {
-    Id amount = 0, source = -1;
-    bool Initialize(Id amount_q8 = 0, const std::string& source_type = {});
-    bool Apply(const PowerTarget& target, const PowerRules& rules) const;
-    bool Remove(const PowerTarget& target, const PowerRules& rules) const;
+    Simulation::GrowthEffects::Id amount = 0, source = -1;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0, const std::string& source_type = {});
+    bool Apply(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const;
+    bool Remove(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const;
 
 public:
     static const char * GetTypeName();
@@ -448,10 +466,10 @@ public:
 
 // Linux XP2 RVA 0x24376d0
 struct AdjustCityPopulationCreateUnit {
-    Id amount = 0, unit = -1;
-    bool Initialize(Id amount_q8 = 0, Id unit_type = -1);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0, unit = -1;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0, Simulation::GrowthEffects::Id unit_type = -1);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -462,10 +480,10 @@ public:
 
 // Linux XP2 RVA 0x2437730
 struct AdjustCityRequiredPower {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city, const PowerRules& rules) const;
-    bool Remove(Record& city, const PowerRules& rules) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
+    bool Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
 
 public:
     static const char * GetTypeName();
@@ -476,10 +494,10 @@ public:
 
 // Linux XP2 RVA 0x2437b60
 struct AdjustModifiedFreePowerInCity {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city, const PowerRules& rules) const;
-    bool Remove(Record& city, const PowerRules& rules) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
+    bool Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const;
     bool SupportsRemove() const;
 
 public:
@@ -491,10 +509,10 @@ public:
 
 // Linux XP2 RVA 0x2437ba0
 struct AdjustNaturalWonderAmenity {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amount = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
     bool SupportsRemove() const;
 
 public:
@@ -506,10 +524,10 @@ public:
 
 // Linux XP2 RVA 0x24381c0
 struct AdjustPopulationAfterConquest {
-    Id percent = 0;
-    bool Initialize(Id percent_q8 = 0);
-    bool Apply(city_transfer::CityRules& rules) const;
-    bool Remove(city_transfer::CityRules& rules) const;
+    Simulation::GrowthEffects::Id percent = 0;
+    bool Initialize(Simulation::GrowthEffects::Id percent_q8 = 0);
+    bool Apply(Simulation::CityTransfer::CityRules& rules) const;
+    bool Remove(Simulation::CityTransfer::CityRules& rules) const;
 
 public:
     static const char * GetTypeName();
@@ -520,10 +538,10 @@ public:
 
 // Linux XP2 RVA 0x2438240
 struct AdjustReligionAmenitiesForMinimumFollowers {
-    Id amenities = 0, followers = 0;
-    bool Initialize(Id amenities_q8 = 0, Id followers_q8 = 0);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::GrowthEffects::Id amenities = 0, followers = 0;
+    bool Initialize(Simulation::GrowthEffects::Id amenities_q8 = 0, Simulation::GrowthEffects::Id followers_q8 = 0);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -532,4 +550,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::growth_effects
+} // namespace GameEffects::Effects

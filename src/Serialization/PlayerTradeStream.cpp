@@ -3,13 +3,13 @@
 #include "Serialization/ArrayStream.hpp"
 #include "Serialization/VersionedYieldStream.hpp"
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
-using message_stream::YieldArrayStream;
-using trade::Amounts;
-using Rates = trade::PlayerRates;
+using MessageStream::Read;
+using MessageStream::Write;
+using MessageStream::YieldArrayStream;
+using Trade::Amounts;
+using Rates = Trade::PlayerRates;
 using Table = PlayerTradeStream::Table;
 using Definitions = PlayerTradeStream::Definitions;
 
@@ -136,21 +136,21 @@ bool PlayerTradeStream::ReadVersionedTerrains(std::istream& in, Table table, Id 
 std::istream& PlayerTradeStream::ReadHistory(std::istream& in, History& history, Id version,
                                             Id first, const History& fallback) {
     if (version < first) history = fallback;
-    else if (message_stream::ReadArray(in, history) != history.size())
+    else if (MessageStream::ReadArray(in, history) != history.size())
         throw std::invalid_argument("unexpected trading post history length");
     return in;
 }
 
 namespace {
-struct Counter { Id trade::Player::*field; Id first; };
+struct Counter { Id GameCore::Player::Trade::*field; Id first; };
 constexpr Counter counters[]{
-    {&trade::Player::extra_range, 2}, {&trade::Player::improved_level, 10},
-    {&trade::Player::immediate_post, 14}, {&trade::Player::gain_radius, 15},
-    {&trade::Player::anyone_plunder_favor, 21}, {&trade::Player::anyone_trade_to_favor, 22},
-    {&trade::Player::extra_land, 2}, {&trade::Player::extra_water, 2},
-    {&trade::Player::free_tech, 24}, {&trade::Player::free_civic, 29},
-    {&trade::Player::meeting_capacity, 28}, {&trade::Player::forbid_domestic_land, 26},
-    {&trade::Player::forbid_international_land, 26}
+    {&GameCore::Player::Trade::extra_range, 2}, {&GameCore::Player::Trade::improved_level, 10},
+    {&GameCore::Player::Trade::immediate_post, 14}, {&GameCore::Player::Trade::gain_radius, 15},
+    {&GameCore::Player::Trade::anyone_plunder_favor, 21}, {&GameCore::Player::Trade::anyone_trade_to_favor, 22},
+    {&GameCore::Player::Trade::extra_land, 2}, {&GameCore::Player::Trade::extra_water, 2},
+    {&GameCore::Player::Trade::free_tech, 24}, {&GameCore::Player::Trade::free_civic, 29},
+    {&GameCore::Player::Trade::meeting_capacity, 28}, {&GameCore::Player::Trade::forbid_domestic_land, 26},
+    {&GameCore::Player::Trade::forbid_international_land, 26}
 };
 struct Rate { Id Rates::*field; Id first = 0; Id whole = 0; };
 constexpr Rate bonuses[]{
@@ -169,7 +169,7 @@ constexpr Table improvement_tables[]{&Rates::origin_improvement, &Rates::destina
 constexpr Table terrain_tables[]{&Rates::origin_domestic_terrain, &Rates::destination_domestic_terrain,
                                  &Rates::origin_international_terrain, &Rates::destination_international_terrain};
 
-trade::DefinitionCounts counts(const PlayerTradeStream& stream) {
+Trade::DefinitionCounts counts(const PlayerTradeStream& stream) {
     if (stream.yields.size() > INT32_MAX || stream.improvements.size() > INT32_MAX ||
         stream.terrains.size() > INT32_MAX) throw std::length_error("trade catalog too large");
     return {Id(stream.yields.size()), Id(stream.improvements.size()), Id(stream.terrains.size())};
@@ -187,8 +187,8 @@ std::ostream& PlayerTradeStream::WriteTrade(std::ostream& out) const {
     Write(out, state.capacity);
     Write(out, state.last_capacity);
     for (auto counter : counters) Write(out, state.*counter.field);
-    message_stream::WriteArray(out, state.granted_civic);
-    message_stream::WriteArray(out, state.granted_tech);
+    MessageStream::WriteArray(out, state.granted_civic);
+    MessageStream::WriteArray(out, state.granted_tech);
 
     const auto write_rate = [&](Rate rate) {
         Amounts values(yields.size(), Rates{}.*rate.field);
@@ -227,7 +227,7 @@ std::istream& PlayerTradeStream::ReadTrade(std::istream& in) const {
     const auto read_rate = [&](Rate rate) {
         const Id initial = Rates{}.*rate.field;
         Amounts values(yields.size(), initial);
-        if (rate.first) message_stream::ReadVersionedYields(in, yields, values, version, rate.first, rate.whole);
+        if (rate.first) MessageStream::ReadVersionedYields(in, yields, values, version, rate.first, rate.whole);
         else YieldArrayStream{yields}.ReadYields(in, values);
         for (std::size_t i = 0; i < values.size(); ++i)
             if (values[i] != initial) state.rates[i].*rate.field = values[i];
@@ -272,4 +272,4 @@ std::istream& PlayerTradeStream::ReadTrade(std::istream& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

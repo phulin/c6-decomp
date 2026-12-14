@@ -1,12 +1,12 @@
 #include "GameCore/Definition/AiOperationType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8bf0
 void AiOperationType::SetOperationType(const char* operationType) {
     m_OperationType = operationType ? operationType : "";
-    m_OperationTypeHash = operationType ? c6::initialization::MakeHash(operationType) : 0;
+    m_OperationTypeHash = operationType ? GameCore::Utilities::MakeHash(operationType) : 0;
 }
 
 // Linux XP2 RVA 0x22217b0

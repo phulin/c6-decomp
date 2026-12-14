@@ -3,7 +3,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameCore::Definition {
-using c6::initialization::MakeHash;
+using GameCore::Utilities::MakeHash;
 
 // Linux XP2 RVA 0x21f10f0
 Utility::Id Utility::NameToBeliefClassType(Hash name) {
@@ -93,21 +93,21 @@ const char* Utility::GreatPersonActionAttachmentTargetTypeToName(Id target) {
 }
 
 // Linux XP2 RVA 0x21f1750
-bool Utility::IsResourceBonus(Id resource, const c6::plot_yield::Definitions& definitions) {
+bool Utility::IsResourceBonus(Id resource, const GameCore::AI::ValueManager& definitions) {
     static const auto expected = MakeHash("RESOURCECLASS_BONUS");
     return resource != -1 &&
            MakeHash(definitions.resources.at(resource).GetResourceClassType()) == expected;
 }
 
 // Linux XP2 RVA 0x21f1910
-bool Utility::IsResourceArtifact(Id resource, const c6::plot_yield::Definitions& definitions) {
+bool Utility::IsResourceArtifact(Id resource, const GameCore::AI::ValueManager& definitions) {
     static const auto expected = MakeHash("RESOURCECLASS_ARTIFACT");
     return resource != -1 &&
            MakeHash(definitions.resources.at(resource).GetResourceClassType()) == expected;
 }
 
 // Linux XP2 RVA 0x21f19a0
-bool Utility::IsResourceLeyline(Id resource, const c6::plot_yield::Definitions& definitions) {
+bool Utility::IsResourceLeyline(Id resource, const GameCore::AI::ValueManager& definitions) {
     static const auto expected = MakeHash("RESOURCECLASS_LEY_LINE");
     return resource != -1 &&
            MakeHash(definitions.resources.at(resource).GetResourceClassType()) == expected;

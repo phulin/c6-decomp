@@ -98,13 +98,13 @@ int32_t IUnitManager::lFinishMoves(lua_State* L) {
 namespace {
 int relocateUnit(lua_State* L, bool place) {
     auto* unit = IUnit::GetInstance(L, 1);
-    auto destination = c6::PlotCoord::Default();
+    auto destination = Simulation::PlotCoord::Default();
     Utility::GetPlotLocation(L, &destination, 2, 0, nullptr);
     if (!unit) return 0;
     auto& owners = ScriptMapBindings::Get(L).rebases;
     auto it = owners.find(unit->owner);
     auto* service = it == owners.end() ? nullptr : it->second;
-    auto* member = service ? service->Find(c6::unit_lifetime::GetComponentID(*unit)) : nullptr;
+    auto* member = service ? service->Find(Simulation::UnitLifetime::GetComponentID(*unit)) : nullptr;
     if (!member || &member->unit.health != &unit->health || !member->manager)
         return luaL_error(L, "Unit movement is not bound to this unit.");
     if (place) service->PlaceUnit(*member, destination);
@@ -472,7 +472,7 @@ int32_t IUnitManager::lInitUnit(lua_State* L) {
     const int owner = player->GetID();
     const int type = Utility::GetNumberOrHash(L, 2);
     if (type == -1) return 0;
-    auto location = c6::PlotCoord::Default();
+    auto location = Simulation::PlotCoord::Default();
     if (lua_gettop(L) >= 4)
         location = {int(lua_tointeger(L, 3)), int(lua_tointeger(L, 4))};
     auto& grants = unitGrants(L);
@@ -490,11 +490,11 @@ int32_t IUnitManager::lInitUnitValidAdjacentHex(lua_State* L) {
     const int owner = player->GetID();
     const int type = Utility::GetNumberOrHash(L, 2);
     if (type == -1) return 0;
-    const c6::PlotCoord location{int(lua_tointeger(L, 3)), int(lua_tointeger(L, 4))};
+    const Simulation::PlotCoord location{int(lua_tointeger(L, 3)), int(lua_tointeger(L, 4))};
     const int range = int(lua_tointeger(L, 5));
     auto& grants = unitGrants(L);
     auto* unit = grants.InitUnit(owner, type, location);
-    auto alternate = c6::PlotCoord::Default();
+    auto alternate = Simulation::PlotCoord::Default();
     if (!unit || grants.IsValidLocation(*unit, location, 0x20, &alternate, range) != 2)
         return 0;
     grants.Set(*unit, alternate, 0, 0);

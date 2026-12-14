@@ -3,11 +3,11 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
-namespace c6::found_city { struct Player; }
+namespace Simulation::FoundCity { struct Player; }
 
 namespace GameCore::Lua {
 
-class IPlayerCities : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerCities, c6::found_city::Player> {
+class IPlayerCities : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerCities, Simulation::FoundCity::Player> {
 public:
     // Linux XP2 RVA 0x2cd61f0
     static const char* GetTypeName() { return "PlayerCities"; }

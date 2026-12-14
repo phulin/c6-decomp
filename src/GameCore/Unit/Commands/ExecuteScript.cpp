@@ -77,16 +77,16 @@ GameCore::Unit::Commands::ExecuteScript * ExecuteScript::Create() {
 }
 
 // Linux XP2 RVA 0x2d80810
-ExecuteScript::ExecuteScript(Lua::Host& host) : BaseHandler(0x4d75cf01), host(host) {}
+ExecuteScript::ExecuteScript(Lua::Host& host) : GameCore::Unit::Commands::BaseHandler(0x4d75cf01), host(host) {}
 
 // Linux XP2 RVA 0x2d80830
-bool ExecuteScript::CanStart(const c6::unit_commands::Actor* actor, const Command&, bool,
-                             c6::unit_commands::Values*) {
+bool ExecuteScript::CanStart(const Simulation::UnitCommands::Actor* actor, const Command&, bool,
+                             Simulation::UnitCommands::Values*) {
     return actor && actor->operations.formation;
 }
 
 // Linux XP2 RVA 0x2d80850
-void ExecuteScript::Start(c6::unit_commands::Actor* actor, const Command& command) {
+void ExecuteScript::Start(Simulation::UnitCommands::Actor* actor, const Command& command) {
     if (!actor) return;
     const auto name = static_cast<const ClassParameters&>(*command.parameters).sFunctionName;
     if (name.empty()) return;
@@ -99,8 +99,8 @@ void ExecuteScript::Start(c6::unit_commands::Actor* actor, const Command& comman
     if (Lua::Utility::CallHook(host, scripts, name.c_str(), args, result)) {
         const auto& values = static_cast<const ClassParameters&>(*command.parameters).kParameters.values;
         const auto it = values.find(0x4e0f1ae7);
-        const auto number = it == values.end() ? 0 : c6::messages::GetNumberOrHash(&it->second);
-        actor->operations.Send({c6::unit_commands::command_started, GetHash(), result,
+        const auto number = it == values.end() ? 0 : Simulation::Messages::GetNumberOrHash(&it->second);
+        actor->operations.Send({Simulation::UnitCommands::command_started, GetHash(), result,
                                 static_cast<int>(number)});
     }
     scripts.DestroyArgs(args);
@@ -153,7 +153,7 @@ bool ExecuteScript::MakeRequests(const GameCore::PlayerTypes playerId, GameCore:
 }
 
 // Linux XP2 RVA 0x2d80a40
-std::shared_ptr<c6::unit_commands::Parameters> ExecuteScript::MakeParameters() const {
+std::shared_ptr<Simulation::UnitCommands::Parameters> ExecuteScript::MakeParameters() const {
     return std::make_shared<ClassParameters>();
 }
 
@@ -254,13 +254,13 @@ ExecuteScript::ClassParameters::ClassParameters() = default;
 // Linux XP2 RVA 0x2d80c00
 ExecuteScript::ClassParameters::~ClassParameters() = default;
 
-bool ExecuteScript::ClassParameters::Read(const c6::unit_commands::Values& input) {
+bool ExecuteScript::ClassParameters::Read(const Simulation::UnitCommands::Values& input) {
     Lua::Parameters copy;
     copy.components = input.components;
     for (const auto& [key, value] : input.scalars)
         copy.values[key] = static_cast<std::uint32_t>(value);
     for (const auto& [key, array] : input.arrays)
-        copy.values[key] = c6::player_operations::Array(array.begin(), array.end());
+        copy.values[key] = Simulation::PlayerOperations::Array(array.begin(), array.end());
     for (const auto& [key, strings] : input.strings) {
         if (strings.size() == 1) copy.values[key] = std::string(strings.front());
         else copy.strings[key].assign(strings.begin(), strings.end());
@@ -268,11 +268,11 @@ bool ExecuteScript::ClassParameters::Read(const c6::unit_commands::Values& input
     return Read(copy);
 }
 
-void ExecuteScript::ClassParameters::WritePayload(std::ostream&, const c6::unit_commands::Codec&) const {
+void ExecuteScript::ClassParameters::WritePayload(std::ostream&, const Simulation::UnitCommands::Codec&) const {
     throw std::logic_error("ExecuteScript command serialization unavailable");
 }
 
-void ExecuteScript::ClassParameters::ReadPayload(std::istream&, const c6::unit_commands::Codec&) {
+void ExecuteScript::ClassParameters::ReadPayload(std::istream&, const Simulation::UnitCommands::Codec&) {
     throw std::logic_error("ExecuteScript command deserialization unavailable");
 }
 

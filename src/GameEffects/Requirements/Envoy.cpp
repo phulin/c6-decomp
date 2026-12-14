@@ -8,10 +8,10 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Stats.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23bd290
-bool PlayerHasGivenInfluenceTokens::OnInitialize(const Parameters&) {
+bool PlayerHasGivenInfluenceTokens::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = envoys_.token.Subscribe(
         // Linux XP2 RVA 0x2414160
@@ -20,12 +20,12 @@ bool PlayerHasGivenInfluenceTokens::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23bd440
-State PlayerHasGivenInfluenceTokens::Test() {
+GameEffects::RequirementState PlayerHasGivenInfluenceTokens::Test() {
     auto* receiver = ResolvePlayer(GetContext());
     auto* sender = ResolvePlayer(GetSubject());
     return receiver && sender &&
            envoys_.orders.GetTokensReceived(receiver->player.id, sender->player.id) >= minimum_
-        ? Met : NotMet;
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bd4e0
@@ -35,7 +35,7 @@ void PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken(View, View receiv
 }
 
 // Linux XP2 RVA 0x23c0630
-bool PlayerIsSuzerain::OnInitialize(const Parameters&) {
+bool PlayerIsSuzerain::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = envoys_.token.Subscribe(
         // Linux XP2 RVA 0x24153d0
@@ -51,15 +51,15 @@ bool PlayerIsSuzerain::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23c0960
-State PlayerIsSuzerain::Test() {
+GameEffects::RequirementState PlayerIsSuzerain::Test() {
     auto* city = ResolvePlayer(GetContext());
     auto* subject = ResolvePlayer(GetSubject());
-    if (!city || !subject) return NeverMet;
+    if (!city || !subject) return GameEffects::RequirementState::NeverMet;
     const Int player = subject->player.id;
-    if (envoys_.orders.players.at(player).kind != influence::Kind::major) return NeverMet;
+    if (envoys_.orders.players.at(player).kind != Simulation::Influence::Kind::major) return GameEffects::RequirementState::NeverMet;
     const Int suzerain = envoys_.orders.GetSuzerain(city->player.id);
-    if (suzerain == -1) return NotMet;
-    return suzerain == player || world_.relations.SharesSuzerain(suzerain, player) ? Met : NotMet;
+    if (suzerain == -1) return GameEffects::RequirementState::NotMet;
+    return suzerain == player || world_.relations.SharesSuzerain(suzerain, player) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c0a50
@@ -76,7 +76,7 @@ void PlayerIsSuzerain::OnAllianceChanged(Int a, Int b) {
 }
 
 // Linux XP2 RVA 0x23c0b20
-bool PlayerIsSuzerainXType::OnInitialize(const Parameters&) {
+bool PlayerIsSuzerainXType::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = envoys_.token.Subscribe(
         // Linux XP2 RVA 0x24156b0
@@ -85,21 +85,21 @@ bool PlayerIsSuzerainXType::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23c0d20
-State PlayerIsSuzerainXType::Test() {
+GameEffects::RequirementState PlayerIsSuzerainXType::Test() {
     const auto* p = ResolvePlayer(GetSubject());
-    if (!p) return NotMet;
+    if (!p) return GameEffects::RequirementState::NotMet;
     Int count = 0;
     for (Int id : envoys_.orders.alive) {
-        if (envoys_.orders.players.at(id).kind != influence::Kind::minor ||
+        if (envoys_.orders.players.at(id).kind != Simulation::Influence::Kind::minor ||
             envoys_.orders.GetSuzerain(id) != p->player.id) continue;
         if (queries_.configuration && envoys_.inherited_leader) {
             const auto leader = queries_.configuration->GetPlayerConfiguration(id).leader;
             if (envoys_.inherited_leader(leader) == leader_) ++count;
         }
         // Even a zero threshold is checked only inside the suzerain branch.
-        if (count >= amount_) return Met;
+        if (count >= amount_) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c0e50
@@ -108,46 +108,46 @@ void PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken(View, View) {
 }
 
 // Linux XP2 RVA 0x23f3c70
-bool PlayerIsSuzerainBonusEnabled::OnInitialize(const Parameters&) {
+bool PlayerIsSuzerainBonusEnabled::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = envoys_.disabled.Subscribe(
         // Linux XP2 RVA 0x241a980
-        [this](const PlayerView* p, bool) { OnPlayerSuzerainUniqueBonusDisableChanged(p, false); });
+        [this](const Simulation::Requirements::PlayerView* p, bool) { OnPlayerSuzerainUniqueBonusDisableChanged(p, false); });
     return true;
 }
 
 // Linux XP2 RVA 0x23f3da0
-State PlayerIsSuzerainBonusEnabled::Test() {
+GameEffects::RequirementState PlayerIsSuzerainBonusEnabled::Test() {
     const auto* p = ResolvePlayer(GetContext());
-    if (!p) return NeverMet;
-    return envoys_.orders.IsSuzerainUniqueBonusDisabled(p->player.id) ? NotMet : Met;
+    if (!p) return GameEffects::RequirementState::NeverMet;
+    return envoys_.orders.IsSuzerainUniqueBonusDisabled(p->player.id) ? GameEffects::RequirementState::NotMet : GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23f3de0
-void PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged(const PlayerView* p, bool) {
+void PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged(const Simulation::Requirements::PlayerView* p, bool) {
     if (p && queries_.interface_id(GetContext()) == p->player.id) Invalidate();
 }
 
 // Linux XP2 RVA 0x237c380
-bool PlayerCityStateProtector::OnInitialize(const Parameters&) {
+bool PlayerCityStateProtector::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x2400190
-        [this](const PlayerView* p) { if (p) OnTurnStarted(*p); });
+        [this](const Simulation::Requirements::PlayerView* p) { if (p) OnTurnStarted(*p); });
     return true;
 }
 
 // Linux XP2 RVA 0x237c5e0
-State PlayerCityStateProtector::Test() {
+GameEffects::RequirementState PlayerCityStateProtector::Test() {
     const auto* a = ResolvePlayer(GetContext());
     const auto* b = ResolvePlayer(GetSubject());
-    if (!a || !b || a->player.id == b->player.id || !envoys_.statistics) return NotMet;
+    if (!a || !b || a->player.id == b->player.id || !envoys_.statistics) return GameEffects::RequirementState::NotMet;
     const auto* stats = envoys_.statistics(a->player.id);
-    if (!stats) return NotMet;
+    if (!stats) return GameEffects::RequirementState::NotMet;
     const Int count = stats->GetMetCityStateWarCounts(b->player.id);
-    if (!bounds_.no_lower && count < (bounds_.lower_q8 >> 8)) return NotMet;
-    if (!bounds_.no_upper && count > (bounds_.upper_q8 >> 8)) return NotMet;
-    return Met;
+    if (!bounds_.no_lower && count < (bounds_.lower_q8 >> 8)) return GameEffects::RequirementState::NotMet;
+    if (!bounds_.no_upper && count > (bounds_.upper_q8 >> 8)) return GameEffects::RequirementState::NotMet;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x237c6a0
@@ -156,15 +156,19 @@ void PlayerCityStateProtector::OnTurnStarted(View player) {
     if (p && p->player.id == player.player.id) Invalidate();
 }
 
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
 // Linux XP2 RVA 0x2aacc20
 bool EnvoyQueries::HasConqueredMinor(Int subject) const {
     const auto& src = world.relations.sources.at(subject);
     if (!src.cities) return false;
-    auto taken = [this](const found_city::Record& city) {
+    auto taken = [this](const GameCore::City::Instance& city) {
         const Int original = city.identity.original_owner;
         if (city.key.owner == original) return false;
         const auto kind = orders.players.at(original).kind;
-        return kind != influence::Kind::major && kind != influence::Kind::barbarian;
+        return kind != Influence::Kind::major && kind != Influence::Kind::barbarian;
     };
     if (src.roster) {
         for (Int id : src.roster->city_order)
@@ -181,14 +185,18 @@ bool EnvoyQueries::HasActiveDOWOnMinor(Int subject) const {
     for (Int other : orders.alive) {
         if (subject == other || !world.IsAtWarWith(subject, other)) continue;
         const auto kind = orders.players.at(other).kind;
-        if (kind != influence::Kind::barbarian && kind != influence::Kind::major &&
-            kind != influence::Kind::free_cities) return true;
+        if (kind != Influence::Kind::barbarian && kind != Influence::Kind::major &&
+            kind != Influence::Kind::free_cities) return true;
     }
     return false;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x23b8c40
-bool PlayerCompetingMinors::OnInitialize(const Parameters&) {
+bool PlayerCompetingMinors::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = envoys_.token.Subscribe(
         // Linux XP2 RVA 0x2412250
@@ -197,20 +205,20 @@ bool PlayerCompetingMinors::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23b8df0
-State PlayerCompetingMinors::Test() {
+GameEffects::RequirementState PlayerCompetingMinors::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const Int player = subject->player.id;
     const auto& orders = envoys_.orders;
     for (Int id : orders.alive) {
-        if (id == context->player.id || orders.players.at(id).kind != influence::Kind::minor) continue;
+        if (id == context->player.id || orders.players.at(id).kind != Simulation::Influence::Kind::minor) continue;
         const Int tokens = orders.GetTokensReceived(id, context->player.id);
         if (!tokens) continue;
         const auto product = static_cast<Int>(static_cast<std::uint32_t>(tokens) * percent_);
-        if (orders.GetTokensReceived(id, player) > product / 100) return Met;
+        if (orders.GetTokensReceived(id, player) > product / 100) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b8f20
@@ -220,7 +228,7 @@ void PlayerCompetingMinors::OnPlayerGaveInfluenceToken(View sender, View, Int) {
 }
 
 // Linux XP2 RVA 0x23c1720
-bool PlayerNotCompetingMinors::OnInitialize(const Parameters&) {
+bool PlayerNotCompetingMinors::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = envoys_.token.Subscribe(
         // Linux XP2 RVA 0x2415a30
@@ -229,19 +237,19 @@ bool PlayerNotCompetingMinors::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23c1850
-State PlayerNotCompetingMinors::Test() {
+GameEffects::RequirementState PlayerNotCompetingMinors::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const Int player = subject->player.id;
     const auto& orders = envoys_.orders;
     for (Int id : orders.alive) {
         const auto kind = orders.players.at(id).kind;
-        if (kind == influence::Kind::major || kind == influence::Kind::barbarian) continue;
+        if (kind == Simulation::Influence::Kind::major || kind == Simulation::Influence::Kind::barbarian) continue;
         if (orders.GetTokensReceived(id, context->player.id) && orders.GetTokensReceived(id, player) > 0)
-            return NotMet;
+            return GameEffects::RequirementState::NotMet;
     }
-    return Met;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23c1980
@@ -251,7 +259,7 @@ void PlayerNotCompetingMinors::OnPlayerGaveInfluenceToken(View sender, View, Int
 }
 
 // Linux XP2 RVA 0x23b8f80
-bool PlayerConqueringAllyingMinors::OnInitialize(const Parameters&) {
+bool PlayerConqueringAllyingMinors::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.war.Subscribe(
         // Linux XP2 RVA 0x2412330
@@ -266,19 +274,19 @@ bool PlayerConqueringAllyingMinors::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23b9220
-State PlayerConqueringAllyingMinors::Test() {
+GameEffects::RequirementState PlayerConqueringAllyingMinors::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const Int player = subject->player.id;
     const auto& orders = envoys_.orders;
-    if (envoys_.HasActiveDOWOnMinor(player) || envoys_.HasConqueredMinor(player)) return Met;
+    if (envoys_.HasActiveDOWOnMinor(player) || envoys_.HasConqueredMinor(player)) return GameEffects::RequirementState::Met;
     for (Int id : orders.alive) {
         const auto kind = orders.players.at(id).kind;
-        if (kind == influence::Kind::major || kind == influence::Kind::barbarian) continue;
-        if (orders.GetSuzerain(id) == player) return Met;
+        if (kind == Simulation::Influence::Kind::major || kind == Simulation::Influence::Kind::barbarian) continue;
+        if (orders.GetSuzerain(id) == player) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b9340
@@ -298,7 +306,7 @@ void PlayerConqueringAllyingMinors::OnPlayerGaveInfluenceToken(View sender, View
 }
 
 // Linux XP2 RVA 0x23c19e0
-bool PlayerNotInvolvedMinors::OnInitialize(const Parameters&) {
+bool PlayerNotInvolvedMinors::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.war.Subscribe(
         // Linux XP2 RVA 0x2415b10
@@ -313,19 +321,19 @@ bool PlayerNotInvolvedMinors::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23c1c80
-State PlayerNotInvolvedMinors::Test() {
+GameEffects::RequirementState PlayerNotInvolvedMinors::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const Int player = subject->player.id;
     const auto& orders = envoys_.orders;
-    if (envoys_.HasActiveDOWOnMinor(player) || envoys_.HasConqueredMinor(player)) return NotMet;
+    if (envoys_.HasActiveDOWOnMinor(player) || envoys_.HasConqueredMinor(player)) return GameEffects::RequirementState::NotMet;
     for (Int id : orders.alive) {
         const auto kind = orders.players.at(id).kind;
-        if (kind == influence::Kind::major || kind == influence::Kind::barbarian) continue;
-        if (orders.GetSuzerain(id) == player) return NotMet;
+        if (kind == Simulation::Influence::Kind::major || kind == Simulation::Influence::Kind::barbarian) continue;
+        if (orders.GetSuzerain(id) == player) return GameEffects::RequirementState::NotMet;
     }
-    return Met;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23c1d90
@@ -345,13 +353,13 @@ void PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken(View sender, View, Int)
 }
 
 // Linux XP2 RVA 0x2386cd0
-bool PlayerIsSuzerainOfX::OnInitialize(const Parameters& p) {
-    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+bool PlayerIsSuzerainOfX::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
     std::string leader;
     m_eLeaderType = -1;
     if (queries_.configuration && args.TryGetValue("LeaderType", leader)) {
         const auto& rows = queries_.configuration->leaders;
-        auto it = rows.find(initialization::MakeHash(leader.c_str()));
+        auto it = rows.find(GameCore::Utilities::MakeHash(leader.c_str()));
         if (it != rows.end()) m_eLeaderType = it->second;
     }
     Disconnect();
@@ -362,20 +370,20 @@ bool PlayerIsSuzerainOfX::OnInitialize(const Parameters& p) {
 }
 
 // Linux XP2 RVA 0x2386e70
-State PlayerIsSuzerainOfX::Test() {
+GameEffects::RequirementState PlayerIsSuzerainOfX::Test() {
     auto id = queries_.interface_id(GetSubject());
     if (!id) id = queries_.interface_id(GetContext());
     const auto* player = id ? queries_.player(*id) : nullptr;
-    if (!player || !queries_.configuration) return NotMet;
+    if (!player || !queries_.configuration) return GameEffects::RequirementState::NotMet;
     const auto& config = *queries_.configuration;
     for (Int minor : envoys_.orders.alive) {
-        if (envoys_.orders.players.at(minor).kind != influence::Kind::minor ||
+        if (envoys_.orders.players.at(minor).kind != Simulation::Influence::Kind::minor ||
             envoys_.orders.GetSuzerain(minor) != player->player.id) continue;
         const auto leader = config.GetPlayerConfiguration(minor).leader;
         const auto it = config.leaders.find(leader);
-        if (it != config.leaders.end() && it->second == m_eLeaderType) return Met;
+        if (it != config.leaders.end() && it->second == m_eLeaderType) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2386fa0
@@ -383,19 +391,11 @@ void PlayerIsSuzerainOfX::OnPlayerGaveInfluenceToken(View, View) {
     Invalidate();
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x237c360
 const char* PlayerCityStateProtector::GetTypeName() { return "REQUIREMENT_PLAYER_CITY_STATE_PROTECTOR"; }
 
 // Linux XP2 RVA 0x237c370
 void PlayerCityStateProtector::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b8c20
 const char* PlayerCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_COMPETING_MINORS"; }
@@ -403,19 +403,11 @@ const char* PlayerCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_CO
 // Linux XP2 RVA 0x23b8c30
 void PlayerCompetingMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b8f60
 const char* PlayerConqueringAllyingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_CONQUERING_ALLYING_MINORS"; }
 
 // Linux XP2 RVA 0x23b8f70
 void PlayerConqueringAllyingMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23bd270
 const char* PlayerHasGivenInfluenceTokens::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GIVEN_INFLUENCE_TOKENS"; }
@@ -423,19 +415,11 @@ const char* PlayerHasGivenInfluenceTokens::GetTypeName() { return "REQUIREMENT_P
 // Linux XP2 RVA 0x23bd280
 void PlayerHasGivenInfluenceTokens::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23c0610
 const char* PlayerIsSuzerain::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN"; }
 
 // Linux XP2 RVA 0x23c0620
 void PlayerIsSuzerain::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23f3c50
 const char* PlayerIsSuzerainBonusEnabled::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN_BONUS_ENABLED"; }
@@ -443,19 +427,11 @@ const char* PlayerIsSuzerainBonusEnabled::GetTypeName() { return "REQUIREMENT_PL
 // Linux XP2 RVA 0x23f3c60
 void PlayerIsSuzerainBonusEnabled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23c0b00
 const char* PlayerIsSuzerainXType::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZERAIN_X_TYPE"; }
 
 // Linux XP2 RVA 0x23c0b10
 void PlayerIsSuzerainXType::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c1700
 const char* PlayerNotCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_NOT_COMPETING_MINORS"; }
@@ -463,14 +439,10 @@ const char* PlayerNotCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER
 // Linux XP2 RVA 0x23c1710
 void PlayerNotCompetingMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23c19c0
 const char* PlayerNotInvolvedMinors::GetTypeName() { return "REQUIREMENT_PLAYER_NOT_INVOLVED_MINORS"; }
 
 // Linux XP2 RVA 0x23c19d0
 void PlayerNotInvolvedMinors::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

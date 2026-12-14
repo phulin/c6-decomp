@@ -2,7 +2,7 @@
 
 #include "Serialization/YieldArrayStream.hpp"
 
-namespace c6::message_stream {
+namespace Simulation::MessageStream {
 
 // The int fallback is expressed in whole units, unlike the raw Q8 wire values.
 // Linux XP2 RVA 0x28c8980
@@ -15,4 +15,4 @@ inline bool ReadVersionedYields(std::istream& in, std::span<const std::uint32_t>
     return true;
 }
 
-} // namespace c6::message_stream
+} // namespace Simulation::MessageStream

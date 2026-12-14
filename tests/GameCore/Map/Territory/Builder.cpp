@@ -3,14 +3,13 @@
 #include "GameCore/Player/EventManager.hpp"
 
 namespace {
-using map::TerritoryBuilder;
 
 void container() {
     Fixture f;
-    map::Instance w(f.map, f.b);
-    auto& sites = Territories::Edit(w);
-    const auto& read = Territories::Get(&w);
-    check(&sites == &read && &sites == &Territories::Edit(&w) && &sites == &Territories::Get(w) &&
+    GameCore::Map::Instance w(f.map, f.b);
+    auto& sites = GameCore::Map::Territory::Container::Edit(w);
+    const auto& read = GameCore::Map::Territory::Container::Get(&w);
+    check(&sites == &read && &sites == &GameCore::Map::Territory::Container::Edit(&w) && &sites == &GameCore::Map::Territory::Container::Get(w) &&
           !sites.GetCount() && sites.by_plot.empty(), "map owns empty container");
     sites.Initialize();
     auto* a = sites.Add();
@@ -58,17 +57,17 @@ void container() {
 
 void lifecycle() {
     Fixture f;
-    map::Instance w(f.map, f.b);
+    GameCore::Map::Instance w(f.map, f.b);
     f.game.map_instance = &w;
-    auto& b = TerritoryBuilder::Edit(f.game);
-    check(&b == &TerritoryBuilder::Get(f.game) && &b == &TerritoryBuilder::Edit(w),
+    auto& b = GameCore::Map::Territory::Builder::Edit(f.game);
+    check(&b == &GameCore::Map::Territory::Builder::Get(f.game) && &b == &GameCore::Map::Territory::Builder::Edit(w),
           "current map owns the shared builder");
     auto& signal = f.game.GetSignals().map_generation_complete;
-    check(&b == &TerritoryBuilder::Get(w) && &b == &TerritoryBuilder::Get(&w) &&
-          &b == &TerritoryBuilder::Edit(&w) && &b.EditParent() == &w && &b.GetParent() == &w &&
+    check(&b == &GameCore::Map::Territory::Builder::Get(w) && &b == &GameCore::Map::Territory::Builder::Get(&w) &&
+          &b == &GameCore::Map::Territory::Builder::Edit(&w) && &b.EditParent() == &w && &b.GetParent() == &w &&
           !b.finder && signal.Empty(), "builder component and parent");
     {
-        TerritoryBuilder temporary(w);
+        GameCore::Map::Territory::Builder temporary(w);
         temporary.Initialize(w);
         check(!signal.Empty(), "subscribe on initialize");
     }
@@ -106,12 +105,12 @@ void lifecycle() {
 
 void plots() {
     Fixture f;
-    map::Instance w(f.map, f.b);
+    GameCore::Map::Instance w(f.map, f.b);
     auto& sites = w.territories;
     auto& b = w.territory_builder;
     w.InitializeComponents();
     w.terrain_classes = {0, 1, 1};
-    movement::PathNode first{2, 1}, second{3, 1}, third{4, 1};
+    GameCore::Pathfinder::WorkingNode first{2, 1}, second{3, 1}, third{4, 1};
     f.terrain_at(34, 1);
     f.terrain_at(35, 2);
     check(b.TerritoryValid(nullptr, first) && b.TerritoryValid(&first, second) &&
@@ -145,14 +144,14 @@ void plots() {
 
 void marks() {
     Fixture f;
-    map::Instance w(f.map, f.b);
+    GameCore::Map::Instance w(f.map, f.b);
     w.InitializeComponents();
     auto* mass = w.landmasses.Add();
     mass->Initialize(mass->GetID(), true);
     for (Id i : {32, 63, 68}) f.cities.plots[i].landmass = mass->GetID();
     f.yields.plots[32].impassable = f.yields.plots[33].impassable = true;
     {
-        using Splitter = map::OceanSplitter;
+        using Splitter = Map::OceanSplitter;
         Splitter s(w.territory_builder);
         Splitter::FloodFillNode node;
         check(Splitter::MarkData{}.mark == 0 && Splitter::MarkData(255).mark == 255 &&
@@ -181,8 +180,8 @@ void marks() {
 
 void flood() {
     Fixture f;
-    map::Instance w(f.map, f.b);
-    map::OceanSplitter s(w.territory_builder);
+    GameCore::Map::Instance w(f.map, f.b);
+    Map::OceanSplitter s(w.territory_builder);
     auto& g = s.temp_a;
     s.SetFloodfillSeedLocation(0, {0, 0}, g, 9);
     check(s.ExecuteFloodfillWithRange(g, 1, 1, 0) == 1 &&
@@ -194,7 +193,7 @@ void flood() {
     s.SetFloodfillSeedLocation(1, {7, 0}, g, 3);
     check(!s.ExecuteFloodfill(g, 0, 0) && s.ExecuteFloodfill(g, 2, 0) == 507 &&
           g[6].mark == 2 && g[7].mark == 3 && !s.CountMark(g, 0), "first seed wins ties");
-    std::ranges::fill(g, map::OceanSplitter::MarkData{});
+    std::ranges::fill(g, Map::OceanSplitter::MarkData{});
     for (Id i : {0, 1, 2, 3, 4}) g[i].mark = 8;
     g[31].mark = 5;
     g[5].mark = 6;
@@ -210,7 +209,7 @@ void flood() {
 
 void oceans() {
     Fixture f;
-    map::Instance w(f.map, f.b);
+    GameCore::Map::Instance w(f.map, f.b);
     w.InitializeComponents();
     auto* mass = w.landmasses.Add();
     mass->Initialize(mass->GetID(), true);
@@ -219,7 +218,7 @@ void oceans() {
         f.terrain_at(i, 15);
         f.cities.plots[i].landmass = mass->GetID();
     }
-    map::OceanSplitter s(w.territory_builder);
+    Map::OceanSplitter s(w.territory_builder);
     auto& sites = w.territories;
     check(s.SubdivideLandmassIntoTerritories(mass->GetID()) && sites.GetCount() == 1 &&
           !sites.Get(0)->IsSea() && sites.Get(0)->plots == 384 && !sites.GetAtPlot(63),
@@ -253,7 +252,7 @@ void oceans() {
 
 void water_order() {
     Fixture f;
-    map::Instance w(f.map, f.b);
+    GameCore::Map::Instance w(f.map, f.b);
     w.InitializeComponents();
     const auto start = [](Id i) { return 32 * (i / 3) + 10 * (i % 3); };
     for (Id i = 0; i < 29; ++i) {
@@ -274,7 +273,7 @@ void water_order() {
 
 void water() {
     Fixture f;
-    map::Instance w(f.map, f.b);
+    GameCore::Map::Instance w(f.map, f.b);
     w.InitializeComponents();
     w.terrain_classes = {0};
     auto& sites = w.territories;

@@ -9,15 +9,15 @@ class TradeRouteCancel : public GameEffects::Effects::TradeRouteEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    using TradeRouteEffect::Apply;
-    using TradeRouteEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::trade::Route&) override;
-    bool Remove(c6::trade::Route&) override;
+    using GameEffects::Effects::TradeRouteEffect::Apply;
+    using GameEffects::Effects::TradeRouteEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::Trade::Route&) override;
+    bool Remove(GameCore::Trade::Route&) override;
     ~TradeRouteCancel() override;
-    explicit TradeRouteCancel(c6::modifiers::WorldBindings&);
+    explicit TradeRouteCancel(Simulation::Modifiers::WorldBindings&);
 private:
-    c6::modifiers::WorldBindings& data_;
+    Simulation::Modifiers::WorldBindings& data_;
     bool m_AffectOrigin;  // 0x8
     bool m_AffectDestination;  // 0x9
     GameCore::YieldTypes m_Yield;  // 0xc

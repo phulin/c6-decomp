@@ -612,7 +612,7 @@ void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
 }
 
 // XP2 pending 0x20b9be0
-::c6::FAutoArchive * EspionageManager::CreateMajorCivEspionage(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+::FAutoArchive * EspionageManager::CreateMajorCivEspionage(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x20b9be0: push   r15
     0x20b9be2: push   r14
@@ -658,7 +658,7 @@ void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
 }
 
 // XP2 pending 0x20b9c70
-bool EspionageManager::DestroyMajorCivEspionage(::c6::FAutoArchiveHeader & destroyArchive) {
+bool EspionageManager::DestroyMajorCivEspionage(::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x20b9c70: push   r14
     0x20b9c72: push   rbx

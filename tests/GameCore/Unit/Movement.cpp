@@ -15,7 +15,7 @@
 
 namespace {
 
-using namespace c6::movement;
+using namespace Simulation::Movement;
 using Limits = std::numeric_limits<std::int32_t>;
 
 void Check(bool condition, const char* message) {
@@ -24,8 +24,8 @@ void Check(bool condition, const char* message) {
     }
 }
 
-Step PlainStep() {
-    Step step{{1, 2, 2, 2}, {44, 26, true, false}, {}, {}, {}, true, false, false,
+GameCore::Rules::Movement::Instance PlainStep() {
+    GameCore::Rules::Movement::Instance step{{1, 2, 2, 2}, {44, 26, true, false}, {}, {}, {}, true, false, false,
               {2, 768, 512}};
     step.from.location = {0, 3};
     step.to.location = {43, 3};
@@ -56,14 +56,14 @@ PathSearch PlainSearch() {
 }
 
 struct Board {
-    c6::Map map{5, 5, true, false};
+    GameCore::Map::IInstance map{5, 5, true, false};
     Player player, foreign, third;
     Unit& actor = player.units[1];
     Unit& other = foreign.units[1];
     Unit& friend_unit = player.units[2];
     Unit& rival = third.units[1];
-    Formation& group = player.formations[1];
-    Placement rules{map, group, player.units, 0, 3};
+    GameCore::Formation::Instance& group = player.formations[1];
+    GameCore::Rules::Players::Shared::Instance rules{map, group, player.units, 0, 3};
     std::array<Plot, 25> tiles{};
     Plot& origin = tiles[10];
     Plot& target = tiles[14];
@@ -256,29 +256,29 @@ void CheckUnitControl() {
 }
 
 void CheckLayeredControl() {
-    using namespace c6::initialization;
+    using namespace Simulation::Initialization;
     Board b;
     auto& r = b.rules;
     const auto center = b.origin.location;
     const auto west = b.target.location;
     const auto* dest = b.map.GetPlot(west);
-    Check(!Movement::ConsumesAllMoves(&b.group, b.map.GetPlot(center), dest, dest) &&
-          !Movement::CostsOnlyOne(&b.group, b.map.GetPlot(center), dest, dest) &&
-          !Movement::ConsumesAllMoves(nullptr, nullptr, nullptr, nullptr) &&
-          !Movement::CostsOnlyOne(nullptr, nullptr, nullptr, nullptr), "formation cost overrides");
+    Check(!GameCore::Formation::Movement::ConsumesAllMoves(&b.group, b.map.GetPlot(center), dest, dest) &&
+          !GameCore::Formation::Movement::CostsOnlyOne(&b.group, b.map.GetPlot(center), dest, dest) &&
+          !GameCore::Formation::Movement::ConsumesAllMoves(nullptr, nullptr, nullptr, nullptr) &&
+          !GameCore::Formation::Movement::CostsOnlyOne(nullptr, nullptr, nullptr, nullptr), "formation cost overrides");
 
-    UnitContainer grid;
+    GameCore::Map::UnitContainer grid;
     grid.Initialize(5, 5);
     grid.AddUnit({0, 1}, center, 0, b.map);
     grid.AddUnit({1, 1}, west, 3, b.map);
-    std::map<const Unit*, StartingUnit> records{
-        {&b.actor, StartingUnit{0, 0, 1}}, {&b.other, StartingUnit{1, 0, 1}}};
+    std::map<const Unit*, GameCore::Unit::Instance> records{
+        {&b.actor, GameCore::Unit::Instance{0, 0, 1}}, {&b.other, GameCore::Unit::Instance{1, 0, 1}}};
     records.at(&b.actor).operations.location = center;
     auto& controller = records.at(&b.other);
     controller.operations.location = west;
     b.other.domain = b.group.domain = 2;
     b.other.religion = 9;
-    c6::visibility::Instance sight;
+    GameCore::Map::Player::Visibility::Instance sight;
     sight.Initialize(nullptr, 0, 5, 5, true, false);
     r.visible = [&](auto observer, auto pos) {
         return observer == sight.GetPlayerID() && sight.IsVisible(pos);
@@ -299,17 +299,17 @@ void CheckLayeredControl() {
         }
         return b.list;
     };
-    const LayeredPlotCoord religious{center, 3};
-    const auto none = c6::PlotCoord::Default();
+    const GameCore::LayeredPlotCoord religious{center, 3};
+    const auto none = Simulation::PlotCoord::Default();
     Check(!r.IsInEnemyZOC(0, 2, 8, religious, none, false), "unseen religious controller");
-    sight.SetGroupVisibilityCount(c6::visibility::combined, dest->index, 1);
+    sight.SetGroupVisibilityCount(Simulation::Visibility::combined, dest->index, 1);
     Check(grid.GetLayerIDIndex(3) == 1 && r.IsInEnemyZOC(0, 2, 8, religious, none, false) &&
           !r.IsInEnemyZOC(0, 2, 9, religious, none, false) &&
           !r.IsInEnemyZOC(0, 2, 8, {center, 1}, none, false), "religion uses ID, not layer index");
-    const c6::PlotCoord wrapped{-1, west.y};
+    const Simulation::PlotCoord wrapped{-1, west.y};
     Check(!r.IsInEnemyZOC(0, 2, 8, religious, wrapped, false) &&
           r.IsInEnemyZOC(0, 2, 8, religious, wrapped, true) &&
-          r.IsInEnemyZOC(0, 2, 8, religious, c6::PlotCoord{west.x, -1}, false),
+          r.IsInEnemyZOC(0, 2, 8, religious, Simulation::PlotCoord{west.x, -1}, false),
           "wrapped exception, full stack and off-map destination");
     const auto detached = *dest;
     Check(r.IsInEnemyZOC(0, 2, 8, religious, &detached, false), "exception compares plot identity");
@@ -390,7 +390,7 @@ void CheckSlowingQueries() {
           "live immunity precedes any occupancy query");
     Check(s.queries.renewal_zoc(dest, to) && b.visits > 0,
           "renewal reads cached domain, layer, religion and immunity");
-    PathNode parent{1, 2, nullptr, 0, 1}, child{0, 2};
+    GameCore::Pathfinder::WorkingNode parent{1, 2, nullptr, 0, 1}, child{0, 2};
     parent.cache.revealed = true;
     s.base_moves[2] = 3;
     s.CalculateMovementPoints(&parent, child);
@@ -486,12 +486,12 @@ void CheckEmbarkGrants() {
 void CheckStacking() {
     Board b;
     auto& r = b.rules;
-    Check(!Placement::CanShareLocation(&b.actor, &b.friend_unit) &&
-          !Placement::CanShareLocation(&b.actor, &b.actor) && !Placement::CanShareLocation(nullptr, nullptr),
+    Check(!GameCore::Rules::Players::Shared::Instance::CanShareLocation(&b.actor, &b.friend_unit) &&
+          !GameCore::Rules::Players::Shared::Instance::CanShareLocation(&b.actor, &b.actor) && !GameCore::Rules::Players::Shared::Instance::CanShareLocation(nullptr, nullptr),
           "constant sharing gate");
-    Check(Placement::Validate(&b.actor, false) == 1 && Placement::Validate(nullptr, true) == 1 &&
-          Placement::ValidateRange(&b.actor, 1, true) == 1 &&
-          Placement::ValidateRange(nullptr, INT32_MIN, false) == 1 && !b.visits,
+    Check(GameCore::Rules::Players::Shared::Instance::Validate(&b.actor, false) == 1 && GameCore::Rules::Players::Shared::Instance::Validate(nullptr, true) == 1 &&
+          GameCore::Rules::Players::Shared::Instance::ValidateRange(&b.actor, 1, true) == 1 &&
+          GameCore::Rules::Players::Shared::Instance::ValidateRange(nullptr, INT32_MIN, false) == 1 && !b.visits,
           "validation helpers accept without a placement search");
     auto& first = r.definitions.at(0);
     auto& second = r.definitions.at(1);
@@ -577,8 +577,8 @@ void CheckVisibility() {
     Check(!r.HasVisibleEnemyUnit(0, {}, &blocks) && !blocks &&
           !r.HasVisibleEnemyUnit(0, b.list) && !r.HasVisibleEnemyUnit(0, b.list, nullptr),
           "player checks reset even empty output and omit religious rivalry");
-    const c6::NotificationTarget ours[]{{0, 1, 99}, {0, 1, 1}};
-    const c6::NotificationTarget others[]{{3, 1, 1}, {1, 1, 0x20001}};
+    const GameCore::Player::ComponentID ours[]{{0, 1, 99}, {0, 1, 1}};
+    const GameCore::Player::ComponentID others[]{{3, 1, 1}, {1, 1, 0x20001}};
     Check(!r.HasRivalUnit(b.group, ours) && !r.HasRivalUnit(ours, ours) &&
           r.HasRivalUnit(b.group, others) && r.HasRivalUnit(ours, others),
           "rival lookup skips missing slots and resolves equal unit IDs by owner");
@@ -621,7 +621,7 @@ void CheckDefenders() {
     b.dead = nullptr;
     a.religious_strength = u.religious_strength = 2;
     Check(best(0x108) == &u, "religious priority");
-    const c6::NotificationTarget ids[]{{1, 1, 88}, {0, 1, 1}, {1, 1, 1}};
+    const GameCore::Player::ComponentID ids[]{{1, 1, 88}, {0, 1, 1}, {1, 1, 1}};
     Check(r.HasReligiousDefender(ids, -1, 0, 0) && !r.HasReligiousDefender(ids, 2, 0, 0) &&
           !r.HasReligiousDefender(ids, 1, 0, 4), "religious owner and movement checks");
     b.seen = false;
@@ -671,7 +671,7 @@ void CheckUnitPlacement() {
     auto& def = r.definitions.at(0);
     auto& foreign = r.players.at(1);
     const auto valid = [&](unsigned flags = 0) { return r.IsValidLocation(u, p.location, flags); };
-    c6::PlotCoord out{-1, -1};
+    Simulation::PlotCoord out{-1, -1};
     Check(!r.IsValidLocation(u, {-1, -1}, 0, &out) && !b.visits &&
           r.IsValidLocation(u, p.location, 0, &out) == 1 && out == p.location, "plot and output");
     Check(u.GetInvalidTerrains().empty(), "empty terrain mask");
@@ -817,25 +817,25 @@ void CheckShorePlacement() {
 }
 
 void CheckFormationPlacement() {
-    Formation group{};
+    GameCore::Formation::Instance group{};
     Units units;
     const auto& first = units[7];
     const auto& second = units[3];
-    const c6::PlotCoord target{8, 9};
+    const Simulation::PlotCoord target{8, 9};
     Check(group.IsValidLocation(units, target, 0, nullptr, 0, {}, {}) == 1, "empty formation");
     group.members = {9, 10};
     Check(group.IsValidLocation(units, target, 0, nullptr, 0, {}, {}) == 1, "all members missing");
 
     group.members = {9, 7, 7, 10, 3, 7};
     for (const auto status : {0, 2, Limits::min(), 1}) {
-        c6::PlotCoord result{0, 0};
+        Simulation::PlotCoord result{0, 0};
         std::vector<const Unit*> visits;
         PlacementFilter filter = [used = false](auto, auto, auto) mutable {
             if (used) return false;
             used = true;
             return true;
         };
-        UnitPlacement validate = [&](const Unit& unit, const c6::PlotCoord& location,
+        UnitPlacement validate = [&](const Unit& unit, const Simulation::PlotCoord& location,
                 auto options, auto* out, auto range, PlacementFilter copy) {
             Check(&location == &target && options == 0x80000030u && out == &result && range == -4,
                 "placement arguments");
@@ -852,7 +852,7 @@ void CheckFormationPlacement() {
             "ordered duplicates, early exit and retained writes");
     }
 
-    c6::PlotCoord written{};
+    Simulation::PlotCoord written{};
     bool threw = false;
     try {
         (void)group.IsValidLocation(units, target, 0, &written, 0, {},
@@ -906,7 +906,7 @@ void CheckPathDestination() {
 void CheckPathCache() {
     auto s = PlainSearch();
     auto& q = s.queries;
-    PathNode node{0, 3};
+    GameCore::Pathfinder::WorkingNode node{0, 3};
     q.friendly_count = [](auto) { return 0u; };
     q.mountain = q.impassable = q.water = [](auto) { return true; };
     q.occupants = [](auto) { return PathOccupants{7, 8, true, false}; };
@@ -922,12 +922,12 @@ void CheckPathCache() {
     s.PathNodeInitializeCache(nullptr, node);
     Check(c.visible, "initialized skips all queries");
     q.visible = [](auto) { return true; };
-    PathNode target{43, 3};
+    GameCore::Pathfinder::WorkingNode target{43, 3};
     s.PathNodeInitializeCache(nullptr, target);
     Check(!target.cache.feature_blocks, "destination exception");
     q.feature = [](auto) { return PathFeature{{}, 2}; };
     s.automated = true;
-    PathNode same_x{43, 5}, same_y{4, 3}, neither{4, 4};
+    GameCore::Pathfinder::WorkingNode same_x{43, 5}, same_y{4, 3}, neither{4, 4};
     for (auto* n : {&same_x, &same_y, &neither}) {
         s.PathNodeInitializeCache(nullptr, *n);
     }
@@ -947,7 +947,7 @@ void CheckPathCache() {
 
 void CheckPathPreview() {
     auto s = PlainSearch();
-    PathNode from{0, 3}, to{43, 3};
+    GameCore::Pathfinder::WorkingNode from{0, 3}, to{43, 3};
     s.CalculateMovementPoints(nullptr, from);
     Check(s.last == PathPreview{nullptr, &from, 0, 512, 0, 1}, "start preview");
     Check(s.PathAdd(nullptr, from, 0) && from.remaining_q8 == 512 && from.turn == 1, "add start");
@@ -958,7 +958,7 @@ void CheckPathPreview() {
     Check(s.last == PathPreview{&from, &to, 256, 768, 0, 2}, "hidden renewal");
     from.exit_q8 = 300;
     Check(s.PathAdd(&from, to, 1) && to.remaining_q8 == 768 && to.turn == 2, "identity memo hit");
-    PathNode other = to;
+    GameCore::Pathfinder::WorkingNode other = to;
     s.queries.renewal_zoc = [](auto, auto) { return true; };
     s.CalculateMovementPoints(&from, other);
     Check(s.last == PathPreview{&from, &other, 300, 212, 0, 2}, "ZOC uses actual source");
@@ -998,10 +998,10 @@ void CheckPathPreview() {
 
 void CheckPathValid() {
     auto s = PlainSearch();
-    PathNode root{0, 3}, child{43, 3};
+    GameCore::Pathfinder::WorkingNode root{0, 3}, child{43, 3};
     Check(s.PathValid(nullptr, root) && root.cache.initialized && s.last.turn == 1, "start valid");
     s.PathAdd(nullptr, root, 0);
-    PathNode duplicate{0, 3};
+    GameCore::Pathfinder::WorkingNode duplicate{0, 3};
     Check(!s.PathValid(&root, duplicate) && s.last.child == &duplicate, "reject after preview");
     s.queries.friendly_count = [](auto) { return 1u; };
     Check(!s.PathValid(&root, child) && s.abort && s.last.remaining_q8 == 256
@@ -1028,7 +1028,7 @@ void CheckPathValid() {
     Check(s.PathValid(&root, child), "unset coordinate permits attack");
     child.cache.enemy_unit = child.cache.enemy_obstructs = false;
     s.destination = child.location();
-    PathNode middle{1, 3, &root, 0, 1};
+    GameCore::Pathfinder::WorkingNode middle{1, 3, &root, 0, 1};
     middle.cache.visible = middle.cache.revealed = true;
     middle.cache.friendly = 1;
     child.parent = &root;
@@ -1085,7 +1085,7 @@ void CheckPathValid() {
 
 void CheckPathTerritory() {
     auto s = PlainSearch();
-    PathNode parent{1, 3, nullptr, 512, 1}, child{43, 3};
+    GameCore::Pathfinder::WorkingNode parent{1, 3, nullptr, 512, 1}, child{43, 3};
     parent.cache.revealed = true;
     s.queries.plot_owner = [](auto p) { Check(p.x == 1, "owner of parent"); return 3; };
     s.queries.at_war = [](int a, int b) { return a == 3 && b == 5; };
@@ -1127,7 +1127,7 @@ void CheckPathCost() {
     auto s = PlainSearch();
     auto& q = s.queries;
     q.canyon = [](auto) { return false; };
-    PathNode from{0, 3, nullptr, 512, 1}, to{43, 3};
+    GameCore::Pathfinder::WorkingNode from{0, 3, nullptr, 512, 1}, to{43, 3};
     to.cache.revealed = true;
     Check(s.PathCost(from, to) == 1002 * 256 && s.last.remaining_q8 == 256,
           "revealed edge bias is separate from movement");
@@ -1166,10 +1166,10 @@ void CheckPathCost() {
 }
 
 struct RouteSearch {
-    Formation formation;
+    GameCore::Formation::Instance formation;
     Units units;
     PathFormation input{&formation, units, 5, -1, true, 1};
-    TwoLayer finder;
+    GameCore::Pathfinder::TwoLayer finder;
     PathSearch& s = finder.path;
 
     explicit RouteSearch(Grid grid = {5, 5, false, false}) : finder(grid, {false, true}) {
@@ -1226,7 +1226,7 @@ void CheckScratchAccessors() {
     s.includes_hover = s.includes_air = true;
     s.maximum = -101;
     s.final_destination.reset();
-    c6::visibility::Instance sight;
+    GameCore::Map::Player::Visibility::Instance sight;
     s.sight = &sight;
     Check(!s.IncludesLandUnit() && s.IncludesNavalUnit() && s.IncludesAirUnit() &&
           s.IncludesHoverUnit() && s.CanAttack() && s.IsAutomated() && !s.IsHuman() &&
@@ -1241,30 +1241,30 @@ void CheckScratchAccessors() {
     Check(start.cache.GetNumFriendlyUnitsOfType() == 65535u, "friendly count keeps low sixteen bits");
     start.cache.SetNumFriendlyUnitsOfType(65536);
     Check(start.cache.GetNumFriendlyUnitsOfType() == 0, "friendly count truncation");
-    PackedCoord edge{511, 384};
+    GameCore::Pathfinder::PackedCoord edge{511, 384};
     Check(edge.value == 0xff80 && edge.GetX() == 255 && edge.GetY() == 128 &&
-          edge.GetCoord() == c6::PlotCoord{255, 128}, "unsigned packed coordinate bytes");
+          edge.GetCoord() == Simulation::PlotCoord{255, 128}, "unsigned packed coordinate bytes");
 }
 
 void CheckFinderLifecycle() {
-    using c6::PlotCoord;
-    auto n = PathNode::WorkingNode();
+    using Simulation::PlotCoord;
+    auto n = GameCore::Pathfinder::WorkingNode::MakeWorkingNode();
     Check(n.location() == PlotCoord{-1, -1} && !n.parent && !n.cache.initialized &&
-          n.children.empty() && n.status == PathNode::Status::unseen && n.total_q8 == 0 &&
+          n.children.empty() && n.status == GameCore::Pathfinder::WorkingNode::Status::unseen && n.total_q8 == 0 &&
           !n.known_q8 && !n.turn && !n.exit_q8 && !n.heuristic && !n.remaining_q8,
           "working node initial state before assigning plot coordinates");
-    TwoLayer f;
+    GameCore::Pathfinder::TwoLayer f;
     InitializationParameters empty;
     Check(!empty.grid.width && !empty.grid.height && !empty.grid.wrap_x && !empty.grid.wrap_y &&
           !empty.data && !empty.delegates.notify_list && !empty.delegates.initialize &&
           !f.GetLastNode() && !f.GetInitializeDelegate() && !f.IsPathDest({0, 0}),
           "uninitialized finder and empty delegate slots");
-    c6::Map map(4, 2, true, false);
+    GameCore::Map::IInstance map(4, 2, true, false);
     InitializationParameters init(map);
     Check(init.grid.width == 4 && init.grid.height == 2 && init.grid.wrap_x && !init.grid.wrap_y &&
           !init.delegates.edge_cost && !init.data, "map initialization parameters");
     init.data = &map;
-    init.delegates.is_path_dest = [&](PlotCoord p, const void* data, TwoLayer& current) {
+    init.delegates.is_path_dest = [&](PlotCoord p, const void* data, GameCore::Pathfinder::TwoLayer& current) {
         return data == &map && p == current.path.destination;
     };
     f.InitializeInstance(init);
@@ -1306,7 +1306,7 @@ void CheckFinderLifecycle() {
     try { (void)f.GetPartialMoveNode(end); }
     catch (const std::out_of_range&) { released = true; }
     Check(released, "release partial layer");
-    MovementPathFinder movement;
+    GameCore::Formation::MovementPathFinder movement;
     Check(!movement.formation && !movement.move_flags && !movement.max_turns && !movement.minimum_moves,
           "movement finder has no bounded request");
     movement.Initialize(init);
@@ -1319,9 +1319,9 @@ void CheckFinderLifecycle() {
 }
 
 void CheckDelegateSlots() {
-    using c6::PlotCoord;
+    using Simulation::PlotCoord;
     const PlotCoord from{0, 0}, to{1, 0};
-    TwoLayer f;
+    GameCore::Pathfinder::TwoLayer f;
     InitializationParameters parameters;
     parameters.grid = {2, 1, false, false};
     f.InitializeInstance(parameters);
@@ -1330,12 +1330,12 @@ void CheckDelegateSlots() {
     Check(f.udFunc({}, &a, b, 4) == 256 && f.udFunc({}, a, b, 5) == 256,
           "missing integer and fixed delegates each default to one point");
     f.SetData(&parameters);
-    PathDelegates::Node integer = [&](PathNode* p, PathNode& n, int e, const void* d, TwoLayer& finder) {
+    PathDelegates::Node integer = [&](GameCore::Pathfinder::WorkingNode* p, GameCore::Pathfinder::WorkingNode& n, int e, const void* d, GameCore::Pathfinder::TwoLayer& finder) {
         Check(p == &a && &n == &b && e == -6 && d == &parameters && &finder == &f,
               "integer delegate gets original arguments");
         return -2;
     };
-    PathDelegates::Cost fixed = [&](PathNode& p, PathNode& n, int e, const void* d, TwoLayer& finder) {
+    PathDelegates::Cost fixed = [&](GameCore::Pathfinder::WorkingNode& p, GameCore::Pathfinder::WorkingNode& n, int e, const void* d, GameCore::Pathfinder::TwoLayer& finder) {
         Check(&p == &a && &n == &b && e == 99 && d == &parameters && &finder == &f,
               "cost delegate gets original arguments");
         return -2;
@@ -1343,7 +1343,7 @@ void CheckDelegateSlots() {
     Check(f.udFunc(integer, &a, b, -6) == -512 && f.udFunc(fixed, a, b, 99) == -2,
           "integer callback converted to Q8, fixed cost already in Q8");
     std::string log;
-    Check(!f.SetInitializeDelegate([&](const void* d, const PathFormation* input, TwoLayer& current) {
+    Check(!f.SetInitializeDelegate([&](const void* d, const PathFormation* input, GameCore::Pathfinder::TwoLayer& current) {
         Check(d == &parameters && !input && &current == &f, "initializer payload");
         log += 'i';
     }), "no initializer to replace");
@@ -1352,7 +1352,7 @@ void CheckDelegateSlots() {
     Check(!f.GetInitializeDelegate() && copy && saved, "initializer copy survives clearing");
     copy(&parameters, nullptr, f);
     f.SetInitializeDelegate(saved);
-    Check(!f.SetIsPathDestDelegate([&](PlotCoord p, const void* d, TwoLayer& current) {
+    Check(!f.SetIsPathDestDelegate([&](PlotCoord p, const void* d, GameCore::Pathfinder::TwoLayer& current) {
         Check(d == &parameters && &current == &f, "path predicate data");
         log += 'p';
         return p == to ? -3 : 0;
@@ -1360,7 +1360,7 @@ void CheckDelegateSlots() {
     auto predicate = f.SetIsPathDestDelegate({});
     Check(!f.IsPathDest(to) && predicate, "missing destination never matches");
     f.SetIsPathDestDelegate(predicate);
-    f.SetDestValidDelegate([&](PlotCoord p, const void*, TwoLayer&) {
+    f.SetDestValidDelegate([&](PlotCoord p, const void*, GameCore::Pathfinder::TwoLayer&) {
         log += 'd';
         return p == to;
     });
@@ -1369,12 +1369,12 @@ void CheckDelegateSlots() {
     auto heuristic = f.SetHeuristicDelegate([](const auto&, auto, auto, int) { return 7; });
     Check(!heuristic && f.SetHeuristicDelegate({})(f.path, from, to, 0) == 7,
           "previous heuristic returned");
-    f.SetNotifyListDelegate([&](PathNode* parent, PathNode&, int e, const void*, TwoLayer&) {
+    f.SetNotifyListDelegate([&](GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode&, int e, const void*, GameCore::Pathfinder::TwoLayer&) {
         Check(!parent, "list notifications always have null parent");
         log += char('0' + e);
         return 0;
     });
-    f.SetNotifyChildDelegate([&](PathNode*, PathNode&, int e, const void*, TwoLayer&) {
+    f.SetNotifyChildDelegate([&](GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, int e, const void*, GameCore::Pathfinder::TwoLayer&) {
         log += char('A' + e);
         return 0;
     });
@@ -1382,19 +1382,19 @@ void CheckDelegateSlots() {
     auto child = f.SetNotifyChildDelegate({});
     Check(list && child && !f.SetNotifyListDelegate(list) && !f.SetNotifyChildDelegate(child),
           "child and list callbacks have independent storage");
-    f.SetValidDelegate([&](PathNode*, PathNode&, int, const void*, TwoLayer&) {
+    f.SetValidDelegate([&](GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, int, const void*, GameCore::Pathfinder::TwoLayer&) {
         log += 'v';
         return -1;
     });
     log.clear();
     Check(!f.GenerateInstancePath(nullptr, from, to, 3, false) && log == "i1vAd23vp" &&
-          b.status == PathNode::Status::unseen, "negative node validity rejects only the edge");
+          b.status == GameCore::Pathfinder::WorkingNode::Status::unseen, "negative node validity rejects only the edge");
     auto previous = f.SetValidDelegate({});
     Check(previous && previous(&a, b, 0, nullptr, f) == -1, "saved validity callback");
     log.clear();
     Check(f.GenerateInstancePath(nullptr, from, to, 3, false) && log == "i1Ad23FE1p23Fp" &&
           b.known_q8 == 256, "delegate removal restores default validation and cost");
-    f.SetNotifyListDelegate([](PathNode*, PathNode&, int e, const void*, TwoLayer& finder) {
+    f.SetNotifyListDelegate([](GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, int e, const void*, GameCore::Pathfinder::TwoLayer& finder) {
         if (e == 3) finder.SetAbort(true);
         return 1;
     });
@@ -1403,8 +1403,8 @@ void CheckDelegateSlots() {
 }
 
 void CheckFinderOwnership() {
-    c6::Map map(3, 2, false, false);
-    Movement pool{{false, false}};
+    GameCore::Map::IInstance map(3, 2, false, false);
+    GameCore::Formation::Movement pool{{false, false}};
     pool.SetMaxPathFinders(2);
     pool.Initialize(map);
     auto* a = pool.AcquirePathFinder();
@@ -1412,7 +1412,7 @@ void CheckFinderOwnership() {
     a->ReleaseLock();
     a->GetLock();
     a->ReleaseLock();
-    MovementPathFinder* other = nullptr;
+    GameCore::Formation::MovementPathFinder* other = nullptr;
     std::thread worker([&] {
         other = pool.AcquirePathFinder();
         other->ReleaseLock();
@@ -1432,9 +1432,9 @@ void CheckFinderOwnership() {
 }
 
 void CheckBreadthFirstCallbacks() {
-    using c6::PlotCoord;
+    using Simulation::PlotCoord;
     RouteSearch route;
-    MovementPathFinder f;
+    GameCore::Formation::MovementPathFinder f;
     f.formation = &route.formation;
     f.max_turns = 1;
     auto& s = f.path;
@@ -1449,7 +1449,7 @@ void CheckBreadthFirstCallbacks() {
           !f.BreadthFirstPathDest(s.destination) &&
           !f.BreadthFirstPathHeuristic(s.origin, s.destination, -256),
           "custom search starts at the formation maximum and has no destination");
-    PathNode root{0, 0}, parent{1, 0, &root, 512, 1}, child{2, 0};
+    GameCore::Pathfinder::WorkingNode root{0, 0}, parent{1, 0, &root, 512, 1}, child{2, 0};
     Plot plot{};
     plot.owner = 6;
     plot.district_type = 7;
@@ -1510,7 +1510,7 @@ void CheckBreadthFirstCallbacks() {
     child.cache.feature_blocks = true;
     Check(!f.BreadthFirstPathValid(&parent, child), "ordinary path validity remains the last gate");
 
-    PlotsOnly out;
+    GameCore::AI::Planning::PlotsOnly out;
     out.Initialize(route.units.at(7), true, 2);
     Check(!out.GetsCombatInfo() && out.require_moves && out.positions.capacity() >= 61,
           "plot-only radius reserve and filter");
@@ -1548,12 +1548,12 @@ void CheckBreadthFirstCallbacks() {
 }
 
 void CheckReachablePlots() {
-    using c6::PlotCoord;
+    using Simulation::PlotCoord;
     RouteSearch route;
     const PlotCoord start{0, 0};
-    c6::Map map(6, 1, false, false);
-    Movement pool{{false, true}};
-    PlotsOnly out;
+    GameCore::Map::IInstance map(6, 1, false, false);
+    GameCore::Formation::Movement pool{{false, true}};
+    GameCore::AI::Planning::PlotsOnly out;
     pool.BreadthFirstSearch(route.input, start, out, true, 0, 0);
     pool.BreadthFirstSearch(route.input, start, out, true, 3, 0);
     Check(out.positions.empty(), "unsupported turn limits return before acquisition");
@@ -1639,18 +1639,18 @@ void CheckPathInitialize() {
     group.members = {7, 8, 9, 10, 11};
     f.units[9].domain = 2;
     f.units[10].domain = 0;
-    c6::Map map(5, 5, true, false);
-    c6::visibility::Instance sight;
+    GameCore::Map::IInstance map(5, 5, true, false);
+    GameCore::Map::Player::Visibility::Instance sight;
     sight.Initialize(nullptr, 5, 5, 5, true, false);
-    sight.SetGroupRevealed(c6::visibility::combined, 7, true);
+    sight.SetGroupRevealed(Simulation::Visibility::combined, 7, true);
     s.map = &map;
     s.origin = {0, 0};
     s.destination = {7, 1};
-    f.input.location = c6::PlotCoord{2, 1};
+    f.input.location = Simulation::PlotCoord{2, 1};
     s.flags = 0x4000;
     s.abort = true;
     std::string order;
-    s.queries.player_visibility = [&](auto id) -> const c6::visibility::Instance& {
+    s.queries.player_visibility = [&](auto id) -> const GameCore::Map::Player::Visibility::Instance& {
         Check(id == 5 && !s.can_attack && !s.automated && !s.embarked && s.maximum == 0,
               "reset member flags before visibility");
         order += 'v';
@@ -1675,11 +1675,11 @@ void CheckPathInitialize() {
     s.queries.visible = s.queries.revealed = {};
     s.queries.friendly_count = [](auto) { return 2u; };
     s.queries.placement = [](auto, auto options) { return int(options == 1); };
-    PathNode tile{2, 1};
+    GameCore::Pathfinder::WorkingNode tile{2, 1};
     s.PathNodeInitializeCache(nullptr, tile);
     Check(!tile.cache.visible && tile.cache.revealed && tile.cache.friendly == 1 &&
           s.PathDestValid(tile.location(), true), "cached sight and true formation location");
-    sight.SetGroupVisibilityCount(c6::visibility::combined, 7, 1);
+    sight.SetGroupVisibilityCount(Simulation::Visibility::combined, 7, 1);
     Check(!s.PathDestValid(tile.location(), true), "cached sight tracks live changes");
     group.members.clear();
     s.queries.location_layer = {};
@@ -1692,7 +1692,7 @@ void CheckPathInitialize() {
 }
 
 void CheckMovementPool() {
-    Movement pool{{false, true}};
+    GameCore::Formation::Movement pool{{false, true}};
     Check(!pool.map && pool.finders.empty() && pool.GetMaxPathFinders() == 1,
           "movement singleton starts with one unallocated finder");
     pool.Initialize([](auto section, auto key) {
@@ -1701,7 +1701,7 @@ void CheckMovementPool() {
     });
     pool.Initialize([](auto, auto) { return 0u; });
     Check(pool.GetMaxPathFinders() == 2 && pool.finders.empty(), "zero option retains existing maximum");
-    c6::Map first(6, 4, false, false);
+    GameCore::Map::IInstance first(6, 4, false, false);
     pool.Initialize(first);
     Check(pool.map == &first && pool.finders.size() == 2, "allocate configured pool");
     auto* kept = pool.finders[0].get();
@@ -1718,7 +1718,7 @@ void CheckMovementPool() {
     Check(kept->scratch1 == &first && kept->scratch2 == &second, "independent scratch pointers");
     kept->normal({2, 1}).turn = 7;
     pool.SetMaxPathFinders(3);
-    c6::Map wrapped(6, 4, true, false);
+    GameCore::Map::IInstance wrapped(6, 4, true, false);
     pool.Initialize(wrapped);
     Check(pool.finders.size() == 3 && pool.finders.front().get() == kept &&
           pool.finders[1].get() == &second && kept->normal({2, 1}).turn == 7 &&
@@ -1727,12 +1727,12 @@ void CheckMovementPool() {
           "retain storage and force reset on same dimensions, then grow and clear scratch");
     pool.SetMaxPathFinders(0);
     Check(pool.GetMaxPathFinders() == 1 && pool.finders.size() == 3, "clamp now, trim on map change");
-    c6::Map taller(6, 5, false, false);
+    GameCore::Map::IInstance taller(6, 5, false, false);
     pool.Initialize(taller);
     Check(pool.finders.size() == 1 && pool.finders.front()->GetHeight() == 5 &&
           pool.finders.front()->normal({2, 1}).turn == 0 && !pool.finders.front()->force_reset,
           "replace height mismatch");
-    c6::Map wider(7, 5, false, false);
+    GameCore::Map::IInstance wider(7, 5, false, false);
     pool.Initialize(wider);
     auto& finder = *pool.finders.front();
     Check(finder.GetWidth() == 7 && !finder.force_reset, "replace width mismatch");
@@ -1748,11 +1748,11 @@ void CheckMovementPool() {
 }
 
 void CheckPathOrder() {
-    TwoLayer f{{10, 8, true, false}, {false, false}};
+    GameCore::Pathfinder::TwoLayer f{{10, 8, true, false}, {false, false}};
     Check(f.isValid({9, 7}) && !f.isValid({10, 7}) && !f.isValid({-1, 3}) &&
           !f.isValid({0, 8}) && f.xRange(-1) == 9 && f.xRange(12) == 2 &&
           f.xRange(-10) == 10 && f.yRange(-1) == -1, "bounds and negative exact wrap");
-    TwoLayer vertical{{6, 7, false, true}, {false, false}};
+    GameCore::Pathfinder::TwoLayer vertical{{6, 7, false, true}, {false, false}};
     Check(vertical.yRange(-1) == 6 && vertical.yRange(14) == 0 && vertical.xRange(6) == 6,
           "vertical range");
     const auto insert = [&](int x, int total, int known) {
@@ -1772,7 +1772,7 @@ void CheckPathOrder() {
     h->total_q8 = 15;
     f.UpdateOpenNode(*h);
     for (auto* expected : {b, a, g, e, h, c, d}) {
-        Check(f.GetBest() == expected && expected->status == PathNode::Status::closed,
+        Check(f.GetBest() == expected && expected->status == GameCore::Pathfinder::WorkingNode::Status::closed,
               "head ties before, tail after, decrease keeps equal-total predecessors");
     }
     Check(!f.GetBest(), "empty frontier");
@@ -1786,15 +1786,15 @@ void CheckPathOrder() {
     f.Push(*b);
     f.Push(*a);
     Check(f.Pop() == b && f.Pop() == a && !f.Pop(), "unique pending LIFO");
-    PathNode wide{258, 511};
+    GameCore::Pathfinder::WorkingNode wide{258, 511};
     a->PushChild(wide);
     a->PushChild(wide);
-    Check(a->children == std::vector<PackedCoord>{{2, 255}, {2, 255}}, "retained byte coordinates");
+    Check(a->children == std::vector<GameCore::Pathfinder::PackedCoord>{{2, 255}, {2, 255}}, "retained byte coordinates");
     a->cache.initialized = a->cache.revealed = true;
     a->parent = b;
     a->turn = 2;
     a->Clear();
-    Check(a->status == PathNode::Status::unseen && a->children.empty() && !a->parent &&
+    Check(a->status == GameCore::Pathfinder::WorkingNode::Status::unseen && a->children.empty() && !a->parent &&
           !a->turn && !a->cache.initialized && a->cache.revealed && a->x == 0,
           "node clear invalidates only the cache initialization bit");
 }
@@ -1815,7 +1815,7 @@ void CheckPathPropagation() {
     a.cache.revealed = b.cache.revealed = c.cache.revealed = d.cache.revealed = true;
     f.LinkChild(a, b);
     auto& partial = f.GetPartialMoveNode({1, 0});
-    Check(b.status == PathNode::Status::open && b.known_q8 == 1002 * 256 &&
+    Check(b.status == GameCore::Pathfinder::WorkingNode::Status::open && b.known_q8 == 1002 * 256 &&
           b.heuristic == 3000 && b.parent == &a && b.remaining_q8 == 256 &&
           partial.parent == &a && partial.total_q8 == b.total_q8 && partial.known_q8 == 2002 * 256 &&
           !partial.remaining_q8 && partial.turn == 1 && partial.cache.revealed,
@@ -1825,7 +1825,7 @@ void CheckPathPropagation() {
     Check(f.GetBest() == &partial && !f.GetBest(), "no nested stops");
     b.PushChild(c);
     c.PushChild(d);
-    c.status = PathNode::Status::closed;
+    c.status = GameCore::Pathfinder::WorkingNode::Status::closed;
     c.known_q8 = d.known_q8 = INT32_MAX;
     d.total_q8 = INT32_MAX;
     f.AddToOpen(d);
@@ -1835,7 +1835,7 @@ void CheckPathPropagation() {
           "propagate through closed and open descendants");
     b.known_q8 = c.known_q8 = INT32_MAX;
     f.LinkChild(a, b);
-    Check(b.status == PathNode::Status::closed && c.known_q8 == 2011 * 256,
+    Check(b.status == GameCore::Pathfinder::WorkingNode::Status::closed && c.known_q8 == 2011 * 256,
           "closed improvement propagates without reopening");
     d.known_q8 = INT32_MAX;
     f.LinkChild(a, d);
@@ -1867,17 +1867,17 @@ void CheckPathExpansion() {
     root.remaining_q8 = 512;
     root.turn = 1;
     root.cache.revealed = true;
-    c6::Map map(5, 5, false, false);
-    c6::routes::Area area;
+    GameCore::Map::IInstance map(5, 5, false, false);
+    Simulation::Routes::Area area;
     area.mountains = true;
-    c6::routes::Layers layers{[&](const c6::Map::Plot&) { return &area; }, {}, {}};
-    c6::routes::Manager portals(map, layers);
+    Simulation::Routes::Layers layers{[&](const GameCore::Map::IInstance::Plot&) { return &area; }, {}, {}};
+    GameCore::Map::Route::Manager portals(map, layers);
     portals.Initialize(map, [](std::string_view) {});
     portals.AddPortalAtPlot({1, 1}, {0, 0});
     portals.AddPortalAtPlot({3, 4}, {0, 0});
     portals.AddPortalAtPlot({4, 4}, {0, 0});
     portals.BindExits(s.queries);
-    c6::PlotCoord out{};
+    Simulation::PlotCoord out{};
     Check(s.PathNodeExtraChildrenCount(root) == 2 && s.PathNodeGetExtraChildren(root, 1, out) &&
           out == s.destination && !s.PathNodeGetExtraChildren(root, 2, out) && out == s.destination,
           "direct portal lookup preserves output on invalid index");
@@ -1885,7 +1885,7 @@ void CheckPathExpansion() {
     Check(!s.PathNodeExtraChildrenCount(root), "naval portal exclusion");
     s.includes_naval = false;
     f.CreateChildren(root);
-    Check(root.children == std::vector<PackedCoord>{{2, 2}, {2, 1}, {2, 0}, {1, 0}, {0, 1}, {1, 2},
+    Check(root.children == std::vector<GameCore::Pathfinder::PackedCoord>{{2, 2}, {2, 1}, {2, 0}, {1, 0}, {0, 1}, {1, 2},
                                                       {3, 4}, {4, 4}},
           "odd row directions then valid portal exits");
     Check(f.Step() == 1 && f.last_node == &f.normal(s.destination) &&
@@ -1904,9 +1904,9 @@ void CheckPathExpansion() {
 }
 
 void CheckInstanceDelegates() {
-    using c6::PlotCoord;
+    using Simulation::PlotCoord;
     struct Delegates final : PathCallbacks {
-        TwoLayer finder{{1, 1, false, false}, {}, this};
+        GameCore::Pathfinder::TwoLayer finder{{1, 1, false, false}, {}, this};
         mutable std::string events;
         bool allow = false, redirect = false;
         PlotCoord requested{};
@@ -1918,18 +1918,18 @@ void CheckInstanceDelegates() {
             Check(finder.path.flags == 9, "initializer sees new request");
         }
         void PathUninitialize() override { events += 'u'; }
-        bool PathNodeAdd(PathNode& node, int event) override {
+        bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& node, int event) override {
             events += char('0' + event);
             Check(node.total_q8 == 3 * 256 && node.heuristic == 3,
                   "root cost precedes node events");
             return false;
         }
-        bool PathValid(PathNode* parent, PathNode& child) override {
+        bool PathValid(GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child) override {
             events += 'v';
-            Check(!parent && child.status == PathNode::Status::unseen, "root seeded directly");
+            Check(!parent && child.status == GameCore::Pathfinder::WorkingNode::Status::unseen, "root seeded directly");
             return false;
         }
-        bool PathAdd(PathNode* parent, PathNode&, int event) override {
+        bool PathAdd(GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode&, int event) override {
             events += 'a';
             Check(!parent && event == 0, "null parent add follows root validation");
             return false;
@@ -1979,10 +1979,10 @@ void CheckInstanceDelegates() {
           "closed probe reloads destination after callback changes");
 
     PathCallbacks empty;
-    TwoLayer bare{{2, 1, false, false}, {}, &empty};
+    GameCore::Pathfinder::TwoLayer bare{{2, 1, false, false}, {}, &empty};
     const PlotCoord other{1, 0};
     Check(!bare.GenerateInstancePath(nullptr, start, other, 0, false) && !bare.last_node &&
-          bare.normal(other).status == PathNode::Status::closed && bare.normal(other).known_q8 == 256,
+          bare.normal(other).status == GameCore::Pathfinder::WorkingNode::Status::closed && bare.normal(other).known_q8 == 256,
           "absent destination predicate exhausts the grid with default unit edge cost");
     Check(bare.GenerateInstancePath(nullptr, start, other, 0, true) &&
           bare.last_node == &bare.normal(other), "closed hit requires no destination predicate");
@@ -1991,7 +1991,7 @@ void CheckInstanceDelegates() {
 void CheckGeneratedPaths() {
     RouteSearch route;
     auto& f = route.finder;
-    const c6::PlotCoord from{1, 1}, to{3, 2};
+    const Simulation::PlotCoord from{1, 1}, to{3, 2};
     auto& q = f.path.queries;
     f.SetData(&route.formation);
     f.reset_on_data_change = true;
@@ -2019,7 +2019,7 @@ void CheckGeneratedPaths() {
     Check(!f.GeneratePath(route.input, from, to, 0x100, true) && !f.last_node &&
           f.normal(from).remaining_q8 == 512 && !f.normal(to).cache.initialized,
           "changed flags force reset and seed origin before destination validation");
-    q.placement = [](auto p, auto) { return int(p != c6::PlotCoord{2, 1}); };
+    q.placement = [](auto p, auto) { return int(p != Simulation::PlotCoord{2, 1}); };
     Check(f.GeneratePath(route.input, from, to, 0, false) && f.last_node->parent == &f.normal({2, 2}),
           "placement rejection chooses the alternate branch");
     Check(!f.GeneratePath(route.input, {-1, 1}, to, 0, false) && f.last_node == last,
@@ -2067,7 +2067,7 @@ void CheckValues() {
 }
 
 void CheckStepValues() {
-    Formation group;
+    GameCore::Formation::Instance group;
     auto s = PlainStep();
     s.formation = &group;
     s.moves = {0x800001, -87, 97};
@@ -2087,7 +2087,7 @@ void CheckStepValues() {
 }
 
 void CheckPlotCosts() {
-    Step s = PlainStep();
+    GameCore::Rules::Movement::Instance s = PlainStep();
     Values v;
     s.to.terrain_cost = 2;
     s.to.feature_change = 1;
@@ -2157,7 +2157,7 @@ void CheckRoutesAndRivers() {
 }
 
 void CheckPortalAndShore() {
-    Step s = PlainStep();
+    GameCore::Rules::Movement::Instance s = PlainStep();
     s.portal_has_exit = true;
     Values v;
     Check(s.grid.IsAdjacentPlotCoord(s.to.location, s.from.location), "cylinder seam");
@@ -2567,7 +2567,7 @@ void ReplayRestore(std::istream& in) {
 
 void Replay(std::istream& in) {
     in.exceptions(std::ios::failbit | std::ios::badbit);
-    Step s{};
+    GameCore::Rules::Movement::Instance s{};
     auto& p = s.parameters;
     in >> p.city_cost >> p.river_cost >> p.portal_cost >> p.embark_cost
        >> s.grid.width >> s.grid.height >> s.grid.wrap_x >> s.grid.wrap_y;
@@ -2575,7 +2575,7 @@ void Replay(std::istream& in) {
     ReadPlot(in, s.to);
     std::int32_t terrain, feature, count;
     in >> terrain >> feature >> count;
-    Formation group;
+    GameCore::Formation::Instance group;
     Units units;
     for (int i = 0; i < count; ++i) {
         Id id;
@@ -2603,9 +2603,9 @@ void Replay(std::istream& in) {
     s.formation = &group;
     auto v = s.CostValues(exit, ZoneOfControl::query);
     PrintValues(v);
-    for (const auto phase : {&Step::ToPlotCity, &Step::ToPlotTerrain, &Step::ToPlotFeature,
-                             &Step::ToPlotImprovement, &Step::AlongRoute, &Step::CrossingRiver,
-                             &Step::CrossingPortal, &Step::Embarking, &Step::Disembarking}) {
+    for (const auto phase : {&GameCore::Rules::Movement::Instance::ToPlotCity, &GameCore::Rules::Movement::Instance::ToPlotTerrain, &GameCore::Rules::Movement::Instance::ToPlotFeature,
+                             &GameCore::Rules::Movement::Instance::ToPlotImprovement, &GameCore::Rules::Movement::Instance::AlongRoute, &GameCore::Rules::Movement::Instance::CrossingRiver,
+                             &GameCore::Rules::Movement::Instance::CrossingPortal, &GameCore::Rules::Movement::Instance::Embarking, &GameCore::Rules::Movement::Instance::Disembarking}) {
         (s.*phase)(v);
         PrintValues(v);
     }

@@ -31,16 +31,16 @@ void StringTable::Clear() { m_indexTable.clear(); }
 
 // Linux XP2 RVA 0x26c3840
 void StringTable::Write(std::ostream& out) const {
-    c6::message_stream::Write(out, 1u);
-    c6::message_stream::Write(out, static_cast<unsigned>(m_indexTable.size()));
+    Simulation::MessageStream::Write(out, 1u);
+    Simulation::MessageStream::Write(out, static_cast<unsigned>(m_indexTable.size()));
     for (const auto& entry : m_indexTable) entry.Write(out);
 }
 
 // Linux XP2 RVA 0x26c38a0
 void StringTable::Read(std::istream& in) {
     unsigned version, count;
-    c6::message_stream::Read(in, version);
-    c6::message_stream::Read(in, count);
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, count);
     m_indexTable.clear();
     for (unsigned i = 0; i < count; ++i) m_indexTable.emplace_back().Read(in);
 }

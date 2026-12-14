@@ -18,10 +18,10 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::found_city;
-namespace init = c6::initialization;
-namespace ops = c6::skip_turn;
+using namespace Simulation;
+using namespace Simulation::FoundCity;
+namespace init = Simulation::Initialization;
+namespace ops = Simulation::SkipTurn;
 constexpr PlotCoord center{18, 11}, second{16, 7};
 constexpr Hash first = 65536, next = 131073;
 constexpr Id command = 9; // Supplied registry index.
@@ -31,28 +31,28 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    World w{grants, religions};
-    plot_yield::Definitions worker_defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules worker_rules{map, worker_defs};
-    plot_yield::Player worker_player;
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement w{grants, religions};
+    GameCore::AI::ValueManager worker_defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields worker_rules{map, worker_defs};
+    PlotYield::Player worker_player;
     std::map<Hash, Id> results{};
-    FoundCity handler{w, &results};
+    GameCore::Unit::Operations::FoundCity handler{w, &results};
     ops::Context context{0, first, 0, -1, 0, 17, 8, true, true, true, false,
                          false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     std::vector<Step> steps;
     std::vector<ops::Event> events;
     std::vector<Id> annexed;
@@ -63,7 +63,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
 
     Fixture() {
         game.grants = &grants;
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
         config.start_era = ancient;
         config.eras = {{ancient, 0}};
         game.players[0].location = center;
@@ -71,11 +71,11 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         game.lists.ever_alive = game.lists.majors = {0, 1};
         grants.eras.resize(1);
         grants.eras[0].major_units = {{0}, {21, 1, true}};
-        worker_defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
-                              {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+        worker_defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                              {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
         worker_defs.terrains = {{100}, {101}, {102}};
-        worker_defs.terrain_changes = {{100, {plot_yield::food, 1}},
-            {101, {plot_yield::food, 4}}, {102, {plot_yield::food, 8}}};
+        worker_defs.terrain_changes = {{100, {PlotYield::food, 1}},
+            {101, {PlotYield::food, 4}}, {102, {PlotYield::food, 8}}};
         for (auto& plot : worker_rules.plots) plot.terrain = 0;
         worker_rules.players.slots[0] = {0, &worker_player};
         grants.types.resize(22);
@@ -86,7 +86,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         grants.types[21].formation_class = 2;
         grants.types[21].combat = 20;
         grants.types[21].base_moves = 2;
-        grants.plot = [](const StartingUnit&, const Map::Plot&) {
+        grants.plot = [](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&) {
             init::PlacementPlot p;
             p.revealed = true;
             return p;
@@ -102,12 +102,12 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         w.center_district = 0;
         w.capital_buildings = {false, true};
         tile(center).continent = 5;
-        w.buyable = [&](const Record&) { ++queries; return std::vector<Id>{}; };
-        w.workers = [&](Record& city) {
+        w.buyable = [&](const GameCore::City::Instance&) { ++queries; return std::vector<Id>{}; };
+        w.workers = [&](GameCore::City::Instance& city) {
             auto& list = plots[city.key.id];
             list.clear();
             map.IterateNeighbors(city.identity.location.x, city.identity.location.y, 1,
-                [&](const Map::Plot* p) {
+                [&](const GameCore::Map::IInstance::Plot* p) {
                     list.push_back(WorkerPlot{p->location});
                     list.back().working_city_matches = tile(p->location).working == city.key;
                 });
@@ -120,7 +120,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
             inputs.yield_rules = &worker_rules;
             return inputs;
         };
-        w.dispatch = [&](Step step, Record* city, StartingUnit* unit, Id index) {
+        w.dispatch = [&](Step step, GameCore::City::Instance* city, GameCore::Unit::Instance* unit, Id index) {
             steps.push_back(step);
             if (step == Step::annexed) annexed.push_back(index);
             if (step == Step::initialized) city->queue.effects.choose_production = [&] { chose = true; };
@@ -136,10 +136,10 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         gameplay.SetSynchronous(true);
     }
 
-    Plot& tile(PlotCoord p) { return w.plots.at(map.GetPlot(p)->index); }
+    GameCore::Map::Plot::CityAttributes& tile(PlotCoord p) { return w.plots.at(map.GetPlot(p)->index); }
     init::GrantPlayer& roster() { return grants.players.at(0); }
-    StartingUnit& unit() { return roster().units.at(context.unit_id); }
-    ops::Manager manager() {
+    GameCore::Unit::Instance& unit() { return roster().units.at(context.unit_id); }
+    GameCore::Unit::Operations::Manager manager() {
         return {roster().movement.units.at(context.unit_id), unit().operations, &cache, context, *this};
     }
     void Run(init::Step, Id, Id) override {}
@@ -152,23 +152,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -206,7 +206,7 @@ void test_rules() {
           w.GetNumTiles() == 9, "live start-era catalog");
     f.config.start_eras.clear();
     w.eras[0] = {2, 3, 4, 5, 6, 7, 8};
-    Record scratch{{0, 4}, f.roster().religion};
+    GameCore::City::Instance scratch{{0, 4}, f.roster().religion};
     f.game.SetCurrentGameTurn(14);
     w.Initialize(scratch, {});
     check(scratch.founded == 14 && !scratch.identity.location.IsValid() &&
@@ -231,12 +231,12 @@ void test_instance_events() {
     Fixture f;
     auto& w = f.w;
     auto& city = *w.Create(0, {});
-    check(city.GetComponentID() == NotificationTarget{0, 2, first} &&
+    check(city.GetComponentID() == GameCore::Player::ComponentID{0, 2, first} &&
           city.archive_id == city.GetComponentID().GetBits(), "creation assigns archive bits");
     check(city.IsHuman(f.game) && !city.IsAI(f.game) && !city.IsCityState(f.game),
           "city reads its player's configuration");
     f.config.slots[0].SetAsAI();
-    f.config.slots[0].level = religion::minor_level;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
     check(!city.IsHuman(f.game) && city.IsAI(f.game) && city.IsCityState(f.game),
           "control and civilization level are live");
     check(!IsGameStateLocked(f.game) && !city.IsStateLocked(f.game), "no game locks");
@@ -244,7 +244,7 @@ void test_instance_events() {
     check(IsGameStateLocked(f.game) && city.IsStateLocked(f.game), "any nonzero lock count");
 
     std::string trace;
-    w.dispatch = [&](Step step, Record* current, StartingUnit*, Id) {
+    w.dispatch = [&](Step step, GameCore::City::Instance* current, GameCore::Unit::Instance*, Id) {
         check(current == &city, "signal subject");
         if (step == Step::renamed) {
             check(city.name == "West" || city.name == "East", "name assigned before signal");
@@ -254,7 +254,7 @@ void test_instance_events() {
             trace += city.original_capital ? 'Y' : 'n';
         }
     };
-    w.city_report = [&](Hash event, NotificationTarget target) {
+    w.city_report = [&](Hash event, GameCore::Player::ComponentID target) {
         check(target == city.GetComponentID(), "city report key");
         if (event == 0xd4820ab3) trace += 'R';
         else if (event == 0x7bbbe6e0) trace += 'C';
@@ -287,14 +287,14 @@ void test_component_construction() {
     CInstance concrete;
     check(!concrete.queue.effects.delayed_death && concrete.key == base.key, "city starts alive");
     std::optional<CityYields> rates;
-    CityResources resources{base.key, rates};
+    GameCore::City::Resources resources{base.key, rates};
     check(!resources.parent && &resources.city == &base.key && &resources.rates == &rates &&
           resources.terrain_modifiers.empty() && resources.specific_modifiers.empty() &&
           resources.by_type.values.empty() && resources.by_count.values.empty() &&
           !resources.extra && !resources.diversity_bonus && !resources.harvest_bonus,
           "uninitialized resource lists and modifiers");
-    ExpelOptions options;
-    const NotificationTarget target{2, 4, 0x80000005u};
+    GameCore::Rules::Placement::ExpelOptions options;
+    const GameCore::Player::ComponentID target{2, 4, 0x80000005u};
     options.SetExpeller(target);
     options.SetFailureAction(1);
     check(options.expeller == target && options.mode == 1 && options.filter == -1 &&
@@ -307,30 +307,30 @@ void test_city_archive() {
         std::uint64_t id = 0;
         int attached = 0, detached = 0;
         std::string_view reject;
-        void Attach(AutoArchive& a) override {
+        void Attach(FAutoArchive& a) override {
             check(a.owner && a.variables.empty() &&
                   (a.getHeader().m_typeName == "City" || (a.getHeader().m_typeName == "City::CulturalIdentity" && registered.size() == 72)),
                   "attach each archive before its fields, with identity immediately before power");
             ++attached;
         }
-        void Register(AutoArchive& a, const AutoArchive::Variable& v) override {
+        void Register(FAutoArchive& a, const FAutoArchive::Variable& v) override {
             check(!a.getHeader().m_priority && !a.debug_full_payload_delta_union && !v.dirty && v.value,
                   "registration precedes component edits and archive configuration");
             if (v.name == reject) throw std::runtime_error("registration rejected");
             registered.push_back(v.name);
         }
-        void SetID(AutoArchive& a) override { id = a.GetID(); }
-        void Release(AutoArchive&, const AutoArchive::Variable& v) noexcept override {
+        void SetID(FAutoArchive& a) override { id = a.GetID(); }
+        void Release(FAutoArchive&, const FAutoArchive::Variable& v) noexcept override {
             released.push_back(v.name);
         }
-        void Detach(AutoArchive&) noexcept override { ++detached; }
+        void Detach(FAutoArchive&) noexcept override { ++detached; }
     } sync;
     Fixture f;
     f.w.city_sync = &sync;
     auto& faith = f.roster().religion;
     const CityConstruction context{.world = &f.w};
     {
-        Record city{{0, first}, faith, context};
+        GameCore::City::Instance city{{0, first}, faith, context};
         check(&city.GetAutoArchive() == &city.archive, "city returns its own archive");
         const auto& fields = city.archive.variables;
         check(sync.attached == 2 && !sync.detached && sync.registered.size() == 87 &&
@@ -364,7 +364,7 @@ void test_city_archive() {
         sync.registered.clear();
         sync.released.clear();
         bool rejected = false;
-        try { Record city{{0, first}, faith, context}; }
+        try { GameCore::City::Instance city{{0, first}, faith, context}; }
         catch (const std::runtime_error& e) { rejected = std::string_view(e.what()) == "registration rejected"; }
         check(rejected && sync.attached == archives && sync.detached == archives && sync.registered.size() == count &&
               std::equal(sync.registered.begin(), sync.registered.end(), sync.released.rbegin(), sync.released.rend()) &&
@@ -378,12 +378,12 @@ void test_city_archive() {
 
 void test_city_construction() {
     Fixture f;
-    plot_yield::Definitions defs{{0, 4, 2, 3, 1, 5}};
+    GameCore::AI::ValueManager defs{{0, 4, 2, 3, 1, 5}};
     defs.yields.resize(7);
     defs.districts.resize(2);
     defs.terrains.resize(3);
     defs.resources.resize(4);
-    plot_yield::Rules rules{f.map, defs};
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
     auto& signals = f.game.GetSignals();
     auto& faith = f.roster().religion;
     const UnitBuildingPrerequisite prerequisites[]{{1, 6}};
@@ -394,7 +394,7 @@ void test_city_construction() {
     };
     check(unused(), "no city listeners before construction");
     {
-        Record city{{0, init::none}, faith, context};
+        GameCore::City::Instance city{{0, init::none}, faith, context};
         check(!city.GetLocation().IsValid() && !city.archive_id && !city.IsCapital() &&
               !city.original_capital && !city.IsDelayedDeath() && !city.identity.occupied &&
               !city.identity.owner_before_occupation && !city.identity.liberator &&
@@ -446,8 +446,8 @@ void test_city_construction() {
 void test_city_subscriptions() {
     Fixture f;
     auto& original = f.game.GetSignals();
-    init::GameSignals replacement;
-    Record detached{{0, 1}, f.roster().religion};
+    GameCore::Game::Signals replacement;
+    GameCore::City::Instance detached{{0, 1}, f.roster().religion};
     bool rejected = false;
     try { detached.SubscribeToSignals(&replacement); }
     catch (const std::logic_error&) { rejected = true; }
@@ -479,19 +479,19 @@ void test_city_subscriptions() {
 void test_initialize() {
     Fixture f;
     auto& w = f.w;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields.resize(7);
-    plot_yield::Rules rules{f.map, defs};
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
     w.BindPlotYields(rules);
-    city_transfer::World transfers{w};
+    CityTransfer::World transfers{w};
     transfers.RefreshViews();
     auto& city = *w.Create(0, {2, false, true, 8, 14});
     auto& activation = transfers.state(city).activation;
     activation.just_conquered_from = activation.just_rebelled_from = 3;
-    city_transfer::SetTurnCityFounded(city, INT32_MIN);
-    check(city_transfer::GetTurnCityFounded(city) == INT32_MIN && f.gameplay.calls == 601 &&
+    CityTransfer::SetTurnCityFounded(city, INT32_MIN);
+    check(CityTransfer::GetTurnCityFounded(city) == INT32_MIN && f.gameplay.calls == 601 &&
           !f.map_random.calls, "the founding turn setter stores raw signed turns without a fallback");
-    city_transfer::SetTurnCityFounded(city, 14);
+    CityTransfer::SetTurnCityFounded(city, 14);
     city.name = "Old";
     city.EditDynamicProperties()[4].Set(22);
     city.attributes[4].Set(12);
@@ -531,7 +531,7 @@ void test_initialize() {
     city.per_wonder = city.per_building = city.per_unit = city.per_terrain_class = {1};
     const std::vector<Id> zeros(7);
     f.game.SetCurrentGameTurn(20);
-    w.create_city_build_ai = [&](Record& current, bool loading) {
+    w.create_city_build_ai = [&](GameCore::City::Instance& current, bool loading) {
         check(&current == &city && !loading && current.name.empty() && current.transfer == 99 &&
               current.identity.owner_before_occupation == 0 && current.identity.liberator == -1 &&
               activation.just_conquered_from == -1 && activation.just_rebelled_from == -1 &&
@@ -568,7 +568,7 @@ void test_initialize() {
               view->per_flood == zeros && !view->per_flood_fallback && view->allowed_improvements.empty(),
               "reset city terrain, improvement, adjacency and flood lists");
     }
-    w.create_city_build_ai = [](Record&, bool) { return std::nullopt; };
+    w.create_city_build_ai = [](GameCore::City::Instance&, bool) { return std::nullopt; };
     w.Initialize(city, {.founded = 0});
     check(!city.has_city_build_ai && city.city_build_ai_id == init::none && !city.founded &&
           f.gameplay.calls == 601, "missing component and explicit turn zero");
@@ -588,8 +588,8 @@ void test_city_events() {
     traded.Emit(4, city.key, {1, 22});
     check(city.city.population == 3 && city.GetGrowth().GetFood() == 18 && f.gameplay.calls == 601,
           "trade callback changes neither growth nor gameplay RNG");
-    init::GameSignals other;
-    std::optional<EventManager> listener{std::in_place};
+    GameCore::Game::Signals other;
+    std::optional<GameCore::City::EventManager> listener{std::in_place};
     listener->Initialize(city, other);
     check(!other.resource_traded.Empty(), "separate event manager subscribed");
     listener.reset();
@@ -611,10 +611,10 @@ void test_city_events() {
 void test_district_owner() {
     Fixture f;
     auto& w = f.w;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules rules{f.map, defs};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
     w.BindPlotYields(rules);
-    plot_yield::DistrictState district{0};
+    PlotYield::DistrictState district{0};
     DistrictWork work{district, 9};
     auto& plot = rules.plots[9];
     auto& player = f.game.players[2];
@@ -742,10 +742,10 @@ void test_border_effects() {
     BorderExpansion border{f.map, f.gameplay, true, true, true, 50};
     border.culture_yield_q8 = [] { return 256; };
     border.buyable_plots = [] { return std::vector<Id>{}; };
-    AdjustBorderExpansion change;
+    GameEffects::Effects::AdjustBorderExpansion change;
     check(change.Initialize(25 * 256 + 127) && change.Apply(city) &&
           culture.GetBorderExpansionModifier() == 25, "whole percentage from Q8 Amount");
-    NoCultureBorderExpansion stop;
+    GameEffects::Effects::NoCultureBorderExpansion stop;
     check(stop.Initialize() && stop.Apply(city) && stop.Apply(city), "disable cultural annexation");
     const auto calls = f.gameplay.calls;
     culture.DoBorderExpansion(border, f.grants.economic);
@@ -764,8 +764,8 @@ void test_preview() {
     auto manager = f.manager();
     auto& p = f.w.players[0];
     auto& h = f.handler;
-    check(h.hash == 0x5733ac6c && FoundCity::GetOperationHash() == h.hash, "handler");
-    AdjustDisableSettling effect;
+    check(h.hash == 0x5733ac6c && GameCore::Unit::Operations::FoundCity::GetOperationHash() == h.hash, "handler");
+    GameEffects::Effects::AdjustDisableSettling effect;
     check(effect.Initialize() && effect.SupportsRemove() && effect.Apply(f.roster()) &&
           !f.roster().IsSettlingDisabled() && effect.Remove(f.roster()) && f.roster().IsSettlingDisabled(),
           "missing Disabled means false, removal writes the opposite");
@@ -798,19 +798,19 @@ void test_preview() {
 
 void test_opening() {
     Fixture f;
-    const unit_operations::Definitions definitions{{{ops::skip_hash}, {FoundCity::GetOperationHash()}}};
-    unit_operations::Registry registry{definitions};
-    ops::Request request{{command, 7, std::make_shared<unit_operations::SingleLocation>(), 43}, true, true};
+    const UnitOperations::Definitions definitions{{{ops::skip_hash}, {GameCore::Unit::Operations::FoundCity::GetOperationHash()}}};
+    UnitOperations::Registry registry{definitions};
+    ops::Request request{{command, 7, std::make_shared<GameCore::SharedParameters::SingleLocation>(), 43}, true, true};
     std::weak_ptr<ops::Parameters> previous = request.parameters;
-    check(FoundCity::GetOperationType(registry) == -1 && !FoundCity::MakeRequest(registry, request) &&
+    check(GameCore::Unit::Operations::FoundCity::GetOperationType(registry) == -1 && !GameCore::Unit::Operations::FoundCity::MakeRequest(registry, request) &&
           request.runtime_id == command && previous.lock() == request.parameters, "unregistered founding");
-    check(FoundCity::Register(registry, f.w) && FoundCity::GetOperationType(registry) == 1 &&
-          FoundCity::MakeRequest(registry, request) && request.runtime_id == 1 &&
+    check(GameCore::Unit::Operations::FoundCity::Register(registry, f.w) && GameCore::Unit::Operations::FoundCity::GetOperationType(registry) == 1 &&
+          GameCore::Unit::Operations::FoundCity::MakeRequest(registry, request) && request.runtime_id == 1 &&
           previous.expired() && !request.parameters && request.directive == 7 && request.flags == 43 &&
           request.append && request.from_user, "registered request replaces only type and parameters");
     registry.Bind(f.context);
     request = {};
-    check(FoundCity::MakeRequest(registry, request), "opening request");
+    check(GameCore::Unit::Operations::FoundCity::MakeRequest(registry, request), "opening request");
     auto manager = f.manager();
     check(manager.operations.location == center && manager.unit.remaining_q8 == 512 &&
           f.roster().units.at(next).operations.location == PlotCoord{17, 11}, "opening roster");
@@ -857,14 +857,14 @@ void test_opening() {
     BuildingCompletion completion{c.buildings, 0};
     BorderExpansion border{f.map, f.gameplay};
     CityTurnInputs inputs{completion, border, [] {}, [] {}};
-    std::array<GrowthBuilding, 2> buildings{};
+    std::array<GameCore::Definition::Building_XP2, 2> buildings{};
     buildings[1].entertainment = 1;
     std::array<Id, 7> food{2, 0, 0, 2};
     inputs.growth = c.growth;
     inputs.growth.buildings = buildings;
     inputs.growth.food.plot_food = food;
     inputs.growth.housing.fresh_water = true;
-    CityTurnManager{&c.turn}.DoTurnActivate(inputs);
+    GameCore::City::TurnManager{&c.turn}.DoTurnActivate(inputs);
     check(c.city.growth.food_q8 == 512, "turn activation uses the founded city");
 }
 
@@ -873,7 +873,7 @@ void test_second() {
     auto& w = f.w;
     check(f.manager().Execute(ops::Request{{command}}) == ops::Result::started, "first city");
     auto* capital = &w.players.at(0).cities.at(first);
-    religion::ReligionData religion{2, 0, center};
+    GameCore::Game::ReligionData religion{2, 0, center};
     f.religions.religions = {&religion, 1};
     capital->faith.SetMajorityReligion(2);
     std::array cities{&capital->faith};
@@ -904,7 +904,7 @@ void test_second() {
           city.faith.majority == 2, "pre-creation majority spreads double pressure");
     // The second fixture stops after roster cleanup. Timing is supplied here.
     const auto before = f.gameplay;
-    unit_lifetime::Manager lifetime{w};
+    GameCore::Unit::Manager lifetime{w};
     check(lifetime.DoDelayedDeath(f.roster().units.at(first)) &&
           !lifetime.DoDelayedDeath(f.roster().units.at(next)) &&
           lifetime.DoDelayedDeath(f.unit()), "only the two consumed Settlers are disposed");
@@ -920,7 +920,7 @@ void test_founding_reports() {
     Fixture f;
     f.game.local_observer = 1000;
     f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive = {0};
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.visibility = &sight;
     sight.Initialize(44, 26, true, false);
     f.w.features[4] = {true, true};
@@ -950,10 +950,10 @@ void test_founding_reports() {
 
 void test_founding_names() {
     Fixture f;
-    components::NameCatalog catalog;
+    Components::NameCatalog catalog;
     catalog.capitals = {{"A", "L", "Capital"}};
     catalog.cities = {{"A", {}, {}, "Capital"}, {"A", {}, {}, "Second"}};
-    components::NameManager names{f.w, catalog};
+    GameCore::Game::NameManager names{f.w, catalog};
     names.Initialize();
     names.BindFounding();
     f.config.slots[0].SetCivilizationTypeName("A");
@@ -975,9 +975,9 @@ void test_founding_names() {
 void test_placement() {
     {
         Fixture xy;
-        World::PlacementParameters placement;
+        GameCore::City::Placement::PlacementParameters placement;
         check(placement.m_kWhere == PlotCoord::Default(), "invalid default placement");
-        placement = World::PlacementParameters(second);
+        placement = GameCore::City::Placement::PlacementParameters(second);
         auto* city = xy.w.Create(0, {}, center.x, center.y, &placement);
         check(city && city->GetLocation() == center && placement.m_kWhere == second &&
               city->IsKindOf(0) && city->IsFinalKindOf(0) &&
@@ -1081,7 +1081,7 @@ void test_territory() {
     player.modified_tiles = 0;
     player.most_tokens = 1;
     player.annex_with_tokens = true;
-    w.buyable = [&](const Record&) { return std::vector<Id>{500 + (++f.queries) * 10}; };
+    w.buyable = [&](const GameCore::City::Instance&) { return std::vector<Id>{500 + (++f.queries) * 10}; };
     w.OnPlayerGaveInfluenceToken(c, 1, 0);
     check(f.gameplay.calls == 601, "nonpositive token count");
     w.OnPlayerGaveInfluenceToken(c, 1, 3);
@@ -1092,14 +1092,14 @@ void test_territory() {
 void test_live_buyable() {
     Fixture f;
     auto& world = f.w;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields.resize(6);
     defs.terrains = {{101, true}};
     defs.features = {{102, true}};
     defs.resources = {{103, 104, "strategic"}};
-    defs.conditions = {plot_yield::Condition{103, true}};
+    defs.conditions = {PlotYield::Condition{103, true}};
     defs.improvements = {{105}};
-    plot_yield::Rules rules{f.map, defs};
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
     world.buyable = {};
     world.BindPlotYields(rules);
     rules.players.slots[0] = {0, &f.worker_player};
@@ -1115,7 +1115,7 @@ void test_live_buyable() {
     check(choices().empty() && f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u,
           "owned and nonpositive candidates reject before visibility, yield or random calls");
     world.plot_influence.distance_multiplier = 100;
-    plot_yield::Player viewer;
+    PlotYield::Player viewer;
     viewer.unlocked = {false};
     viewer.revealed.emplace(f.map.GetPlotCount(), 0);
     rules.players.slots[0] = {0, &viewer};
@@ -1143,10 +1143,10 @@ void test_live_buyable() {
     rules.plots[499].feature = -1;
     east.terrain = east.resource = west.feature = -1;
     rules.features.changes[500] = {2};
-    plot_yield::PlotYieldData effect{{{5, 2}}};
+    GameEffects::PlotYieldData effect{{{5, 2}}};
     east.effects = &effect;
     check(choices() == std::vector<Id>{500, 504}, "all yield types and non-natural effects");
-    rules.climate.droughts = {plot_yield::Drought{1, true, {500}}};
+    rules.climate.droughts = {PlotYield::Drought{1, true, {500}}};
     check(choices() == std::vector<Id>{504}, "active drought changes the ranking");
     rules.climate.droughts.clear();
     auto& other = *world.Create(0, {});
@@ -1165,13 +1165,13 @@ void test_live_buyable() {
 
 void test_founding_bonus_plots() {
     Fixture f;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields.resize(6);
     defs.improvements = {{100}};
-    defs.improvements[0].appeal_yield = plot_yield::faith;
+    defs.improvements[0].appeal_yield = PlotYield::faith;
     defs.improvements[0].appeal_percent = 100;
-    plot_yield::Rules rules{f.map, defs};
-    plot_yield::Player viewer;
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
+    PlotYield::Player viewer;
     rules.players.slots[0] = {0, &viewer};
     rules.features.changes[500] = {2};
     rules.plots[499].improvement = f.w.plots[499].improvement = 0;
@@ -1193,16 +1193,16 @@ void test_founding_bonus_plots() {
 
 void test_wrapped_buyable() {
     Fixture f;
-    Map grid{2, 3, true, false};
+    GameCore::Map::IInstance grid{2, 3, true, false};
     f.game.map = &grid;
     auto& world = f.w;
     world.plots.resize(grid.GetPlotCount());
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields.resize(6);
     defs.improvements = {{100}};
-    defs.improvements[0].appeal_yield = plot_yield::faith;
-    plot_yield::Rules rules{grid, defs};
-    plot_yield::Player viewer;
+    defs.improvements[0].appeal_yield = PlotYield::faith;
+    GameCore::Map::Improvement::Yields rules{grid, defs};
+    PlotYield::Player viewer;
     rules.players.slots[0] = {0, &viewer};
     world.BindPlotYields(rules);
     auto& city = *world.Create(0, {});
@@ -1213,7 +1213,7 @@ void test_wrapped_buyable() {
     for (auto& plot : rules.plots) plot.improvement = 0;
     std::vector<Id> reads;
     rules.unowned_appeal = [&](const auto& plot) { reads.push_back(plot.index); return 0; };
-    const map::CityPlotView purchases{world};
+    const Map::CityPlotView purchases{world};
     const PlotInfluence::Live live{rules, purchases};
     PlotInfluence influence{{}, 2, 0, city.GetID(), {.max_distance = 1}, -1, &live};
     std::vector<Id> candidates{90};
@@ -1232,13 +1232,13 @@ constexpr PlotCoord target{19, 13};
 constexpr std::uint32_t target_index = 591;
 
 struct PlotFixture : Fixture {
-    Record& founded;
-    religion::FaithInputs inputs{faith};
+    GameCore::City::Instance& founded;
+    Simulation::Religion::FaithInputs inputs{faith};
     CityPurchase purchase;
     CityCommandManager commands{processor, &purchase};
     PurchaseRequest request;
 
-    Record& create_capital() {
+    GameCore::City::Instance& create_capital() {
         check(manager().Execute(ops::Request{{command}}) == ops::Result::started, "found purchase city");
         return w.players.at(0).cities.at(first);
     }
@@ -1288,12 +1288,12 @@ void test_culture_acquisitions() {
           f.gameplay.calls == calls, "index annexation changes only territory");
     constexpr Id candidate = 548, following = 504;
     check(border.owner(candidate) == -1 && border.owner(following) == -1, "unowned candidates");
-    f.w.buyable = [&](const Record& owner) {
+    f.w.buyable = [&](const GameCore::City::Instance& owner) {
         check(&owner == &city && border.owner(candidate) == 0, "refreshed list sees the annexation");
         return std::vector<Id>{following};
     };
     bool observed = false;
-    f.w.annex_signal = [&](Id owner, Record& subject, const Map::Plot& plot, auto prior) {
+    f.w.annex_signal = [&](Id owner, GameCore::City::Instance& subject, const GameCore::Map::IInstance::Plot& plot, auto prior) {
         observed = true;
         check(!owner && &subject == &city && plot.index == candidate && !prior &&
               culture.plots_acquired == 8 && !culture.plots_from_culture &&
@@ -1317,7 +1317,7 @@ void test_city_plots() {
     const auto* plot = f.map.GetPlot(center);
     const PlotCoord diagonal{2, 2}, off_axis{2, 3};
     {
-        map::CityPlots plots(w);
+        GameCore::Map::CityPlots plots(w);
         check(!plots.initialized && w.free_attributes.capacity() >= 256 &&
               plots.Initialize(), "reserve live city slots before initialization");
         plots.SetPurchasedByCity(init::invalid, buyer.key);
@@ -1435,25 +1435,25 @@ void test_annex_transition() {
     const auto& p = *f.map.GetPlot(center);
     w.SetPurchasedByCity(center, 0, first);
     first_city.turn.culture.plots_acquired = 2;
-    using Health = combat::MeleeUnit;
-    struct HealthHooks : combat::HealthEffects {
+    using Health = Combat::MeleeUnit;
+    struct HealthHooks : Combat::HealthEffects {
         void DamageChanged(const Health&, Id, Id, Id) override {}
         void Kill(Health&, bool, Id) override {}
         bool HealOperationAtFront(const Health&) override { return false; }
         void ClearOperations(Health&) override {}
         void UnitHealed(const Health&, Id, Id) override {}
     } health;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.improvements = {{77}};
-    plot_yield::Rules rules{f.map, defs};
-    plot_yield::Player viewer;
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
+    PlotYield::Player viewer;
     rules.players.slots[0] = {0, &viewer};
-    builder::World build{w, rules};
+    GameCore::Map::Improvement::Builder build{w, rules};
     build.players[0] = {};
     build.players[1] = {};
     build.definitions.resize(1);
-    movement::Relations relations{2, {0, 0}};
-    improvement_entry::Rules entry{build, relations, health};
+    Simulation::Movement::Relations relations{2, {0, 0}};
+    ImprovementEntry::Rules entry{build, relations, health};
     f.grants.entry = &entry;
     auto& live = rules.plots.at(p.index);
     auto& tile = f.tile(center);
@@ -1482,7 +1482,7 @@ void test_annex_transition() {
         trace += 'N';
     };
     f.grants.layer_zero_counts[p.index] = 1;
-    w.expel = [&](PlotCoord at, const ExpelOptions& options) {
+    w.expel = [&](PlotCoord at, const GameCore::Rules::Placement::ExpelOptions& options) {
         check(at == center && options.mode == 0 && options.filter == 0 &&
               options.failure(&actor, at, nullptr) == 1, "annex failure action for air");
         trace += 'E';
@@ -1495,7 +1495,7 @@ void test_annex_transition() {
             trace += 'P';
         }
     };
-    w.annex_signal = [&](Id owner, Record& city, const auto& site, auto previous) {
+    w.annex_signal = [&](Id owner, GameCore::City::Instance& city, const auto& site, auto previous) {
         check(!owner && &city == &receiving && &site == &p && previous == first_city.key &&
               first_city.turn.culture.plots_acquired == 2 && receiving.turn.culture.plots_acquired == 1,
               "annex signal before previous owner changes");
@@ -1519,7 +1519,7 @@ void test_placement_effects() {
     auto& w = f.w;
     f.game.local_observer = 0;
     f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive = {0};
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.visibility = &sight;
     sight.Initialize(44, 26, true, false);
     auto& city = *w.Create(0, {});
@@ -1529,16 +1529,16 @@ void test_placement_effects() {
     zones[0].cost = 20;
     zones[1].cost = 40;
     const std::array<Id, 2> replacements{0, 0};
-    PlayerDistrictProduction player{zones, {0, 0}};
+    GameCore::Player::Districts player{zones, {0, 0}};
     player.build_districts = replacements;
-    World::RecomputeAllCosts(player);
+    GameCore::City::Placement::RecomputeAllCosts(player);
     check(player.costs == std::vector<Id>{20, 40}, "costs in full definition order");
     zones[1].cost = 60;
-    f.worker_defs.districts = {{plot_yield::city_center}};
+    f.worker_defs.districts = {{PlotYield::city_center}};
     auto& rules = f.worker_rules;
-    DistrictProduction districts{player, rules, {}};
+    GameCore::City::Districts districts{player, rules, {}};
     city.queue.effects.districts = &districts;
-    plot_yield::DistrictState state{0};
+    PlotYield::DistrictState state{0};
     DistrictWork district{state, index};
     std::string trace;
     districts.set_district_type = [&](Id type, Id at) {
@@ -1584,7 +1584,7 @@ void test_placement_effects() {
         check(key == city.key && value == 2, "local observer sees new city");
         trace += 'V';
     };
-    w.expel = [&](PlotCoord at, const ExpelOptions& options) {
+    w.expel = [&](PlotCoord at, const GameCore::Rules::Placement::ExpelOptions& options) {
         if (at != center) return; // A unit on the ring also receives annexation handling.
         check(at == center && options.mode == 1 && options.filter == -1 && !options.failure, "center expulsion options");
         trace += 'E';
@@ -1597,7 +1597,7 @@ void test_placement_effects() {
     w.ReportMinimumDistance(city, *f.map.GetPlot(20, 11));
     check(trace == "M", "only a different owning city reports");
     w.eras[2].buildings = {{1, 0, 2, true}};
-    f.config.slots[0].level = religion::minor_level;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
     w.StartingBuildings(city, center, 0);
     check(city.buildings.HasBuilding(0), "minor receives matching start-era grant");
     city.buildings.RemoveBuilding(0);
@@ -1669,12 +1669,12 @@ void test_attributes() {
 }
 
 void test_yield_interfaces() {
-    namespace ev = modifiers::events;
+    namespace ev = Modifiers::Events;
     Fixture f;
-    modifiers::ModifierSystem system;
+    GameEffects::ModifierSystem system;
     f.game.game_effects = &system;
     auto& world = f.w;
-    PlotYieldBindings isolated{&system};
+    GameEffects::PlotYields isolated{&system};
     check(isolated.system == &system && isolated.GetCollectionItemAddedEvent().Empty(),
           "registry starts with an empty signal");
     auto& bindings = world.PlotModifiers();
@@ -1693,13 +1693,13 @@ void test_yield_interfaces() {
           object.GetPlotLocation() == center && object.GetPlotIndex() == p.index,
           "live plot and embedded yield data");
     const auto query = [&](auto guid) { return object.QueryInterface(guid, true); };
-    check(query(ev::IPlotYieldsInterface::GetInterfaceTypeId()) == static_cast<PlotYieldInterface*>(&object) &&
-          query(ev::IPlayerInterface::GetInterfaceTypeId()) == static_cast<ev::PlayerInterface*>(&object) &&
-          query(ev::ICityInterface::GetInterfaceTypeId()) == static_cast<ev::CityInterface*>(&object) &&
-          query(ev::IGameInterface::GetInterfaceTypeId()) == static_cast<ev::GameInterface*>(&object) &&
-          query(ev::IPlotInterface::GetInterfaceTypeId()) == static_cast<ev::PlotInterface*>(&object),
+    check(query(GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()) == static_cast<PlotYieldInterface*>(&object) &&
+          query(GameEffects::IPlayerInterface::GetInterfaceTypeId()) == static_cast<ev::PlayerInterface*>(&object) &&
+          query(GameEffects::ICityInterface::GetInterfaceTypeId()) == static_cast<ev::CityInterface*>(&object) &&
+          query(GameEffects::IGameInterface::GetInterfaceTypeId()) == static_cast<ev::GameInterface*>(&object) &&
+          query(GameEffects::IPlotInterface::GetInterfaceTypeId()) == static_cast<ev::PlotInterface*>(&object),
           "five supported interfaces");
-    const auto team_guid = ev::ITeamInterface::GetInterfaceTypeId();
+    const auto team_guid = GameEffects::ITeamInterface::GetInterfaceTypeId();
     Id reports = 0;
     bindings.unsupported_interface = [&](const auto& source, auto type) {
         check(&source == subject.get() && type == team_guid, "unsupported interface details");
@@ -1720,9 +1720,9 @@ void test_yield_interfaces() {
     tile.purchased = second_city.key;
     check(object.GetCity() == &second_city && object.EditCity() == &second_city,
           "current purchasing city differs from preview");
-    CityPlotYields local(world);
-    PlayerPlotYields empire(world);
-    SinglePlotYields single(world);
+    GameEffects::Collections::CityPlotYields local(world);
+    GameEffects::Collections::PlayerPlotYields empire(world);
+    GameEffects::Collections::SinglePlotYields single(world);
     check(local.Initialize(subject) && empire.Initialize(subject) && single.Initialize(subject) &&
           local.ObjectRelevant(subject) && empire.ObjectRelevant(subject) && single.ObjectRelevant(subject),
           "collections read owner interfaces without custom resolvers");
@@ -1730,7 +1730,7 @@ void test_yield_interfaces() {
     f.game.player_to_index[0] = -1;
     check(!object.GetCity() && !object.EditCity() && !object.EditPlayer() && !object.GetPlayer() &&
           !object.GetTeamPlayers() && !local.ObjectRelevant(subject), "stale city generation and player slot");
-    PlotYieldObject empty{world, -1, first_city.key, -1};
+    GameEffects::Objects::PlotYields empty{world, -1, first_city.key, -1};
     check(!empty.GetPlot() && empty.GetPlotIndex() == -1 && empty.GetPlotLocation() == PlotCoord::Default() &&
           !empty.GetCity() && !empty.EditCity() && empty.GetCityComponentId().IsInvalid(),
           "null plot fallback");
@@ -1743,7 +1743,7 @@ void test_yield_objects() {
     auto& tile = f.tile(center);
     const auto& city = *w.Create(0, {});
     tile.improvement_owner = 1;
-    auto object = std::make_shared<PlotYieldObject>(w, p.index, city.key, 4);
+    auto object = std::make_shared<GameEffects::Objects::PlotYields>(w, p.index, city.key, 4);
     check(object->IsTemporary() && object->IsFixedLocation(), "plot yields use temporary fixed-location objects");
     check(object->temporary && object->plot == 502 && object->city == city.key &&
           object->improvement == 4 && object->data.changes.empty() && object->GetPlayerId() == 1 &&
@@ -1755,9 +1755,9 @@ void test_yield_objects() {
     object->ChangePlotYield(1, 0);
     check(object->data.changes.size() == 2 && object->data.GetPlotYield(3) == INT32_MIN &&
           object->data.changes[1].yield == 1, "wrap, first match and zero row retained");
-    AdjustPlotYield rule, empty, mismatch;
-    const auto plain = std::make_shared<modifiers::ModifierObject>(12);
-    PlotYieldObject same{w, 0, city.key, -1};
+    GameEffects::Effects::AdjustPlotYield rule, empty, mismatch;
+    const auto plain = std::make_shared<GameEffects::Objects::ModifierObject>(12);
+    GameEffects::Objects::PlotYields same{w, 0, city.key, -1};
     object->SetInstanceId(12);
     check(!object->Equal(*plain) && !object->Equal(same), "yield identity includes object type and instance ID");
     same.SetInstanceId(12);
@@ -1779,7 +1779,7 @@ void test_yield_objects() {
 
 void test_remove_all_yields() {
     Fixture f;
-    modifiers::ModifierSystem system;
+    GameEffects::ModifierSystem system;
     auto& w = f.w;
     auto& registry = w.PlotModifiers();
     registry.system = &system;
@@ -1814,13 +1814,13 @@ void test_yield_collections() {
     const auto& p = *f.map.GetPlot(center);
     const auto& city = *w.Create(0, {});
     const auto& other = *w.Create(0, {});
-    const auto owner = std::make_shared<modifiers::ModifierObject>(45);
-    auto local = std::make_shared<CityPlotYields>(w);
-    auto empire = std::make_shared<PlayerPlotYields>(w);
-    auto single = std::make_shared<SinglePlotYields>(w);
+    const auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(45);
+    auto local = std::make_shared<GameEffects::Collections::CityPlotYields>(w);
+    auto empire = std::make_shared<GameEffects::Collections::PlayerPlotYields>(w);
+    auto single = std::make_shared<GameEffects::Collections::SinglePlotYields>(w);
     check(!local->OnInitialize() && !empire->OnInitialize() && single->OnInitialize(),
           "missing interfaces reject city and player, plot retains index zero");
-    auto zero = std::make_shared<PlotYieldObject>(w, 0, city.key, -1);
+    auto zero = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, city.key, -1);
     check(single->ObjectRelevant(zero), "default plot zero");
     single->plot = [](const auto&) { return -1; };
     check(!single->Initialize(owner), "negative single plot rejected");
@@ -1829,24 +1829,24 @@ void test_yield_collections() {
     single->plot = [&](const auto&) { return p.index; };
     check(local->Initialize(owner) && empire->Initialize(owner) && single->Initialize(owner),
           "initialize live plot collections");
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules rules{f.map, defs};
-    plot_yield::Player viewer;
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
+    PlotYield::Player viewer;
     rules.players.slots[0] = {0, &viewer};
     w.BindPlotYields(rules);
-    modifiers::ModifierSystem system;
+    GameEffects::ModifierSystem system;
     w.PlotModifiers().system = &system;
     w.SetPurchasedByCity(center, 0, first);
     const auto old = w.yield_effects.front().object;
     check(local->ObjectRelevant(old) && empire->ObjectRelevant(old) && single->ObjectRelevant(old) &&
           !local->ObjectRelevant(owner) && !empire->ObjectRelevant(owner) && !single->ObjectRelevant(owner),
           "match current ownership, player and plot interfaces");
-    modifiers::Objects items{owner};
-    check(local->GetItems(items) && items == modifiers::Objects{owner, old}, "enumeration appends in collection order");
+    Modifiers::Objects items{owner};
+    check(local->GetItems(items) && items == Modifiers::Objects{owner, old}, "enumeration appends in collection order");
     items.clear();
-    check(empire->GetItems(items) && items == modifiers::Objects{old}, "player enumeration");
+    check(empire->GetItems(items) && items == Modifiers::Objects{old}, "player enumeration");
     items.clear();
-    check(single->GetItems(items) && items == modifiers::Objects{old}, "single plot enumeration");
+    check(single->GetItems(items) && items == Modifiers::Objects{old}, "single plot enumeration");
     Id notices = 0;
     auto observe = [&](const auto& item, bool add) { check(add && item == old, "matching addition"); ++notices; };
     auto a = local->GetOnItemsAddedOrRemoved().Subscribe(observe);
@@ -1860,19 +1860,19 @@ void test_yield_collections() {
     single->ItemAdded(old);
     a(); b(); c();
     check(notices == 3, "listeners forward only relevant additions");
-    AdjustPlotYield bonus;
+    GameEffects::Effects::AdjustPlotYield bonus;
     check(bonus.Initialize(std::array{512}, std::array{0, 1}), "one amount applies to multiple yields");
-    auto definition = std::make_shared<modifiers::SimpleModifierDefinition>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->id = "territory";
-    auto collection = std::make_shared<modifiers::CollectionFactory>();
+    auto collection = std::make_shared<Modifiers::CollectionFactory>();
     collection->type = 1;
     collection->create = [local](const auto&) { return local; };
-    auto effect = std::make_shared<modifiers::EffectFactory>();
+    auto effect = std::make_shared<Modifiers::EffectFactory>();
     effect->type = 2;
     effect->create = [bonus](const auto&, const auto&) { return bonus.Bind(); };
     definition->type = 3;
-    system.GetLibrary().factories[3] = std::make_shared<modifiers::DynamicModifierFactory>(
-        modifiers::Resolve{}, collection, effect);
+    system.GetLibrary().factories[3] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
+        Modifiers::Resolve{}, collection, effect);
     system.AddModifierDefinition(definition);
     const auto attached = system.AttachModifier(owner, "territory", true);
     check(!attached.code && attached.modifier && attached.modifier->IsActivated(), "attach plot effect");
@@ -1880,7 +1880,7 @@ void test_yield_collections() {
     check(rules.GetYield(p, 0, 0) == 2 && rules.GetYield(p, 1, 0) == 2 && !rules.GetYield(p, 0, 0, true),
           "worked plot consumes the existing modifier subject");
     check(rules.GetPlayerBonusYieldFromModifiers(4, p, 1) == 512 && !w.GetPlotYields(2) &&
-          modifier.GetSubjects() == modifiers::Objects{old} && old->data.GetPlotYield(1) == 2,
+          modifier.GetSubjects() == Modifiers::Objects{old} && old->data.GetPlotYield(1) == 2,
           "preview streams a temporary subject, then destroys it without replacing the permanent handle");
     w.SetPurchasedByCity(center, 0, next);
     check(!local->ObjectRelevant(old) && modifier.GetSubjects().empty() && modifier.GetTrackedObjects().empty() &&
@@ -1893,16 +1893,16 @@ void test_yield_collections() {
     check(!rules.GetYield(p, 0, 0), "deactivation reverses the applied changes");
     modifier.Activate();
     w.center_district = -1;
-    city_transfer::World transfers{w};
+    CityTransfer::World transfers{w};
     transfers.RefreshViews();
     Id destroyed = 0, sight = 0;
-    transfers.effects.signal = [&](city_transfer::Step step, Record& failed, Id) {
-        if (step == city_transfer::Step::destroying) {
+    transfers.effects.signal = [&](CityTransfer::Step step, GameCore::City::Instance& failed, Id) {
+        if (step == CityTransfer::Step::destroying) {
             check(failed.key.id == 0x30002 && failed.identity.location == center,
                   "teardown sees failed center and city ID");
             ++destroyed;
         }
-        check(step != city_transfer::Step::displace_spies && step != city_transfer::Step::remove_parks,
+        check(step != CityTransfer::Step::displace_spies && step != CityTransfer::Step::remove_parks,
               "failed placement always uses transfer teardown");
     };
     w.visibility = [&](Id, Id, Id delta) { sight += delta; };
@@ -1949,7 +1949,7 @@ void test_plot_domains() {
 
 void test_city_hexspace() {
     Fixture f;
-    Record city{{0, first}, f.roster().religion};
+    GameCore::City::Instance city{{0, first}, f.roster().religion};
     using Hex = CityHexspace;
     check(Hex::ComputePlotsFromRadius(-1) == 0 && Hex::ComputePlotsFromRadius(0) == 1 &&
           Hex::ComputePlotsFromRadius(2) == 19 && Hex::ComputePlotsFromRadius(4) == 61 &&
@@ -2075,7 +2075,7 @@ void test_base_plot_purchase() {
               "base plot report follows debit and annexation");
         order += 'R';
     };
-    p.plot_signal = [&](const Map::Plot& tile) { check(tile.index == target_index, "plot signal"); order += 'S'; };
+    p.plot_signal = [&](const GameCore::Map::IInstance::Plot& tile) { check(tile.index == target_index, "plot signal"); order += 'S'; };
     p.base_start = [&] { order += 'C'; };
     check(p.StartBase(f.request) && !p.StartBase(f.request) && order == "RSCC" && f.gameplay.calls == 601,
           "base plot success then duplicate rejection still completes command");
@@ -2113,7 +2113,7 @@ void test_recorded_plot_purchase() {
     };
     const auto workers = f.w.workers;
     city.citizens.plots.resize(8);
-    f.w.workers = [&](Record& record) {
+    f.w.workers = [&](GameCore::City::Instance& record) {
         auto inputs = workers(record);
         auto& plots = f.plots.at(first);
         plots.push_back(WorkerPlot{target, true, tile.working == record.key});
@@ -2121,7 +2121,7 @@ void test_recorded_plot_purchase() {
         f.worker_rules.plots.at(f.map.GetPlotIndex(target)).terrain = 2;
         return inputs;
     };
-    f.w.dispatch = [&](Step step, Record* record, StartingUnit*, Id index) {
+    f.w.dispatch = [&](Step step, GameCore::City::Instance* record, GameCore::Unit::Instance*, Id index) {
         check(record == &city && index == 591 && tile.purchased == city.key && tile.working == city.key,
               "new ownership visible during annexation");
         if (step == Step::activate_improvement) events += 'I';
@@ -2132,7 +2132,7 @@ void test_recorded_plot_purchase() {
         }
     };
     p.plot_report = [&](PlotCoord location) { check(location == target, "report location"); events += 'R'; };
-    p.plot_signal = [&](const Map::Plot& plot) { check(plot.index == 591, "signal tile"); events += 'P'; };
+    p.plot_signal = [&](const GameCore::Map::IInstance::Plot& plot) { check(plot.index == 591, "signal tile"); events += 'P'; };
     p.base_start = [&] { events += 'B'; };
     check(f.commands.Start(f.request) && events == "GSIARPB", "funded execution order");
     check(treasury.GetGoldBalance() == 243200 && tile.owner == 0 && p.GetPlotPurchaseCost(target) == -1 &&
@@ -2162,8 +2162,8 @@ void test_recorded_plot_purchase() {
 void test_split_reports() {
     Fixture f;
     auto& w = f.w;
-    unit_lifetime::Manager lifetime{w};
-    formation_commands::State manager{lifetime, {}, {}, {}};
+    GameCore::Unit::Manager lifetime{w};
+    FormationCommands::State manager{lifetime, {}, {}, {}};
     f.grants.formations = &manager;
     auto& player = f.roster();
     auto& roster = player.movement;
@@ -2175,18 +2175,18 @@ void test_split_reports() {
     roster.units.at(third->id).formation = first;
     roster.units.at(next).remaining_q8 = 127;
     roster.units.at(third->id).remaining_q8 = 333;
-    using Component = unit_lifetime::Component;
+    using Component = UnitLifetime::Component;
     using Report = std::tuple<Hash, Component, Component>;
-    const auto a = unit_lifetime::GetComponentID(f.unit());
-    const auto b = unit_lifetime::GetComponentID(player.units.at(next));
-    const auto c = unit_lifetime::GetComponentID(*third);
-    constexpr auto none = formation_commands::no_unit;
+    const auto a = UnitLifetime::GetComponentID(f.unit());
+    const auto b = UnitLifetime::GetComponentID(player.units.at(next));
+    const auto c = UnitLifetime::GetComponentID(*third);
+    constexpr auto none = FormationCommands::no_unit;
     constexpr Hash split = 0x45b4e4f8, refresh = 0xcc1b6864;
     std::vector<Report> reports;
     manager.report = [&](Hash type, Component unit, Component partner) {
         reports.emplace_back(type, unit, partner);
     };
-    w.dispatch = [&](Step step, Record*, StartingUnit* unit, Id) {
+    w.dispatch = [&](Step step, GameCore::City::Instance*, GameCore::Unit::Instance* unit, Id) {
         check(step == Step::formation_changed && !roster.units.at(unit->id).formation &&
               reports.empty() && group.remaining_q8 == (unit->id == first ? 127 : 333),
               "detachment and attribute update precede split signal and report");
@@ -2311,7 +2311,6 @@ int main() {
 // XP2 test 0x2894c30 Instance::SetLocalizedName
 // XP2 test 0x2898500 Instance::RestoreVisualState
 // XP2 test 0x2898630 Instance::RestoreVisibility
-
 
 // XP2 test 0x28b2d10 Resources::operator=
 // XP2 test 0x28c6740 Resources::~Resources

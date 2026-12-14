@@ -20,7 +20,7 @@ public:
     GameCore::Player::DistrictID kDistrict2;  // 0x30
     GameCore::Player::ComponentID kComponentID1;  // 0x38
     GameCore::Player::ComponentID kComponentID2;  // 0x40
-    c6::PlotCoord kLocation;  // 0x48
+    Simulation::PlotCoord kLocation;  // 0x48
     int iData1;  // 0x50
     int iData2;  // 0x54
     int iData3;  // 0x58

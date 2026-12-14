@@ -127,8 +127,8 @@ int FindLowestPlayerID(const Members* members) {
 }
 
 // Linux XP2 RVA 0x2394980
-bool CheckTeamPointsSumLead(const Bindings& data, const c6::requirements::Object& context,
-    const c6::requirements::Object& subject, int& points, std::vector<const Members*>& tied, Metric metric) {
+bool CheckTeamPointsSumLead(const Bindings& data, const Simulation::Requirements::Object& context,
+    const Simulation::Requirements::Object& subject, int& points, std::vector<const Members*>& tied, Metric metric) {
     if (!data.IsGame(context)) return false;
     const auto* members = data.TeamPlayers(subject);
     const auto team = data.Team(subject);
@@ -144,10 +144,10 @@ bool CheckTeamPointsSumLead(const Bindings& data, const c6::requirements::Object
 }
 
 // Linux XP2 RVA 0x2394fa0
-bool ScoreTieBreaker(TeamScoreVec& scores, const c6::victory::TeamWorld& world, int team) {
+bool ScoreTieBreaker(TeamScoreVec& scores, const Simulation::Victory::TeamWorld& world, int team) {
     const auto& game = world.game;
     if (!ContainsTeam(scores, game, team)) return false;
-    const auto rank = [&](const c6::victory::TieBreaker* item) {
+    const auto rank = [&](const GameCore::Definition::ScoringLineItem* item) {
         for (auto& [members, score] : scores) {
             unsigned sum = 0;
             if (members) {
@@ -163,9 +163,9 @@ bool ScoreTieBreaker(TeamScoreVec& scores, const c6::victory::TeamWorld& world, 
     };
     if (!rank(nullptr)) return false;
     if (scores.size() == 1) return true;
-    std::vector<const c6::victory::TieBreaker*> items;
+    std::vector<const GameCore::Definition::ScoringLineItem*> items;
     for (const auto& item : world.tie_breakers) items.push_back(&item);
-    std::ranges::sort(items, std::greater{}, &c6::victory::TieBreaker::GetTieBreakerPriority);
+    std::ranges::sort(items, std::greater{}, &GameCore::Definition::ScoringLineItem::GetTieBreakerPriority);
     for (const auto* item : items) {
         if (!rank(item)) return false;
         if (scores.size() == 1) return true;

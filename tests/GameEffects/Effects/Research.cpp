@@ -7,10 +7,10 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::research_effects;
-namespace research = c6::research;
-namespace civics = c6::civics;
-namespace mod = c6::modifiers;
+using namespace Simulation::ResearchEffects;
+namespace research = Simulation::Research;
+namespace civics = Simulation::Civics;
+namespace mod = Simulation::Modifiers;
 
 void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -28,16 +28,16 @@ Graph graph() {
 }
 
 struct Fixture {
-    research::GameTechs technologies = graph<research::GameTechs>();
-    civics::GameCulture civic_graph = graph<civics::GameCulture>();
-    research::PlayerTechs techs{technologies};
-    civics::PlayerCulture culture{civic_graph};
+    GameCore::Game::Techs technologies = graph<GameCore::Game::Techs>();
+    GameCore::Game::Culture civic_graph = graph<GameCore::Game::Culture>();
+    GameCore::Player::Techs techs{technologies};
+    GameCore::Player::Culture culture{civic_graph};
     research::ResearchEffects effects{};
     civics::CivicEffects civic_effects{};
-    c6::Random gameplay;
+    GameCore::Random gameplay;
     Player player{technologies, civic_graph, techs, culture, effects, gameplay, 0};
-    Object owner = std::make_shared<mod::ModifierObject>(42);
-    Object other = std::make_shared<mod::ModifierObject>(91);
+    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(42);
+    Object other = std::make_shared<GameEffects::Objects::ModifierObject>(91);
     Resolve resolve = [this](const Object& object) { return object == owner ? &player : nullptr; };
     std::vector<Id> completed_techs, completed_civics;
     std::vector<std::pair<Id, Id>> eurekas, inspirations;
@@ -73,8 +73,8 @@ void hooks(const T& effect) {
 }
 
 void steal_boosts() {
-    c6::PlayerEspionage player{3};
-    c6::spy_operations::AdjustPlayerStealTechBoosts effect;
+    GameCore::Player::Espionage player{3};
+    GameEffects::Effects::AdjustPlayerStealTechBoosts effect;
     check(effect.Initialize() && !effect.amount && effect.Apply(player) &&
           !player.GetExtraStealTechBoosts(), "default steal count change");
     player.ChangeExtraStealTechBoosts(INT32_MAX);
@@ -86,10 +86,10 @@ void steal_boosts() {
 }
 
 void earned_boosts() {
-    using namespace c6::great_people;
-    GreatPeople game;
-    GreatPeoplePoints points{game, nullptr};
-    GrantBoostWithGreatPerson effect;
+    using namespace Simulation::GreatPeople;
+    GameCore::Game::GreatPeople game;
+    GameCore::Player::GreatPeoplePoints points{game, nullptr};
+    GameEffects::Effects::GrantBoostWithGreatPerson effect;
     check(effect.Initialize() && effect.person_class == -1 && effect.tech_boost &&
           effect.other_players && effect.Apply(points), "earned boost defaults");
     const GreatPersonEarnedBoost row{1, false, true};
@@ -109,7 +109,7 @@ void earned_boosts() {
 
 void adjustments() {
     Fixture f;
-    AdjustCivicBoost civic;
+    GameEffects::Effects::AdjustCivicBoost civic;
     check(civic.Initialize(f.owner, {.amount_q8 = -257}) && civic.amount == -2,
         "negative Q8 amount rounds down");
     hooks(civic);
@@ -122,7 +122,7 @@ void adjustments() {
     check(civic.Initialize(f.other, {.amount_q8 = 256}) && civic.Apply(f.resolve)
         && f.culture.modified_boost == 0 && civic.Remove(f.resolve), "missing civic owner succeeds");
 
-    AdjustTechnologyBoost tech;
+    GameEffects::Effects::AdjustTechnologyBoost tech;
     check(tech.SupportsRemove() && civic.SupportsRemove(), "boost adjustments support removal");
     check(tech.Initialize(f.owner, {.amount_q8 = 10 * 256 + 255}) && tech.amount == 10,
         "whole technology boost amount");
@@ -137,9 +137,9 @@ void adjustments() {
 
     // DynamicModifier applies to a subject that has no player interface.
     check(tech.Initialize(f.owner, {.amount_q8 = 256}), "rebind adjustment");
-    auto def = std::make_shared<mod::SimpleModifierDefinition>();
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->id = "eureka";
-    mod::DynamicModifier dynamic(f.owner, def, BindOwner(tech, f.resolve));
+    GameEffects::Modifiers::DynamicModifier dynamic(f.owner, def, BindOwner(tech, f.resolve));
     dynamic.SetInstanceId(8);
     dynamic.ApplyEffect(f.other);
     check(f.techs.modified_boost == 1, "retained owner wins over subject");
@@ -151,12 +151,12 @@ void adjustments() {
 
 void wonders() {
     Fixture f;
-    AdjustFreeCivicBoostWonderEra civic;
+    GameEffects::Effects::AdjustFreeCivicBoostWonderEra civic;
     check(civic.Initialize({.amount_q8 = 511}) && civic.SupportsRemove()
         && civic.Apply(f.player) && f.culture.GetFreeCivicBoostWonderEra() == 1,
         "wonder inspiration counter");
     check(civic.Remove(f.player) && !f.culture.GetFreeCivicBoostWonderEra(), "remove inspiration");
-    AdjustFreeTechBoostWonderEra tech;
+    GameEffects::Effects::AdjustFreeTechBoostWonderEra tech;
     f.techs.ChangeFreeTechBoostWonderEra(std::numeric_limits<Id>::max());
     check(tech.Initialize({.amount_q8 = 256}) && tech.SupportsRemove() && tech.Apply(f.player)
         && f.techs.free_boost_wonder_era == std::numeric_limits<Id>::min(),
@@ -168,8 +168,8 @@ void wonders() {
 
 void random_grants() {
     Fixture f;
-    GrantPlayerRandomCivic civic;
-    GrantPlayerRandomTechnology tech;
+    GameEffects::Effects::GrantPlayerRandomCivic civic;
+    GameEffects::Effects::GrantPlayerRandomTechnology tech;
     check(civic.Initialize({}) && !civic.count && !civic.SupportsRemove() && !civic.Apply(nullptr)
         && civic.Apply(&f.player), "random civic requires player, zero count succeeds");
     check(tech.Initialize({.amount_q8 = -1}) && tech.count == -1 && !tech.SupportsRemove()
@@ -211,7 +211,7 @@ void random_recheck() {
 
 void specific_technology() {
     Fixture f;
-    GrantPlayerSpecificTechnology grant;
+    GameEffects::Effects::GrantPlayerSpecificTechnology grant;
     check(grant.Initialize({}) && grant.tech == -1 && !grant.Apply(f.player)
         && !grant.SupportsRemove(), "missing technology default");
     f.techs.queue = {3, 1};
@@ -232,7 +232,7 @@ void specific_technology() {
 
 void great_person() {
     Fixture f;
-    GrantPlayerSpecificTechBoostGreatPerson grant;
+    GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson grant;
     check(grant.Initialize(f.other, {.tech_type = 0}) && !grant.Apply(f.resolve)
         && !grant.SupportsRemove() && !f.techs.boost_triggered[0], "missing Great Person owner");
     check(grant.Initialize(f.owner, {}) && grant.tech == -1 && !grant.grant_tech_if_boosted
@@ -257,9 +257,9 @@ void great_person() {
 
 void era_boosts() {
     Fixture f;
-    GrantAllTechnologyBoostByEra all;
-    GrantRandomTechnologyBoostByEra tech;
-    GrantRandomCivicBoostByEra civic;
+    GameEffects::Effects::GrantAllTechnologyBoostByEra all;
+    GameEffects::Effects::GrantRandomTechnologyBoostByEra tech;
+    GameEffects::Effects::GrantRandomCivicBoostByEra civic;
     check(all.Initialize({}) && all.first == -1 && all.last == -1 && !all.Apply(f.player)
         && tech.Initialize({.amount_q8 = 256}) && !tech.Apply(f.player)
         && civic.Initialize({.amount_q8 = 256}) && !civic.Apply(f.player)
@@ -284,8 +284,8 @@ void era_boosts() {
 
 void new_era() {
     Fixture f;
-    GrantRandomCivicBoostsOnNewEra civic;
-    GrantRandomTechnologyBoostsOnNewEra tech;
+    GameEffects::Effects::GrantRandomCivicBoostsOnNewEra civic;
+    GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra tech;
     const Arguments deferred{.amount_q8 = 511};
     check(civic.Initialize(deferred) && civic.Apply(f.player) && f.culture.free_boosts_on_new_era == 1
         && tech.Initialize(deferred) && tech.Apply(f.player) && f.techs.free_boosts_on_new_era == 1,
@@ -318,11 +318,11 @@ void new_era() {
 
 void modifier_lifetime() {
     Fixture f;
-    GrantRandomTechnologyBoostsOnNewEra tech;
+    GameEffects::Effects::GrantRandomTechnologyBoostsOnNewEra tech;
     check(tech.Initialize({.amount_q8 = 256, .apply_immediately = true}), "bind subject grant");
-    auto def = std::make_shared<mod::SimpleModifierDefinition>();
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->id = "era boost";
-    mod::DynamicModifier dynamic(f.owner, def, BindSubject(tech, f.resolve));
+    GameEffects::Modifiers::DynamicModifier dynamic(f.owner, def, BindSubject(tech, f.resolve));
     dynamic.SetInstanceId(14);
     dynamic.Activate();
     check(f.techs.free_boosts_on_new_era == 1 && f.techs.boost_triggered[2],

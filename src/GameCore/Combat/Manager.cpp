@@ -11,7 +11,7 @@
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Random.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -29,7 +29,7 @@ extern "C" float c6_glibc_expf(float) noexcept;
 __asm__(".symver c6_glibc_expf, expf@GLIBC_2.2.5");
 #endif
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 constexpr std::uint16_t extra_damage_bound = 12;
@@ -92,7 +92,7 @@ Integer read_decimal(std::istream& input, const char* field)
 } // namespace
 
 // Linux XP2 RVA 0x2bd8980
-std::int32_t CalculateDamage(const DamageParameters& inputs, Random* random)
+std::int32_t CalculateDamage(const DamageParameters& inputs, GameCore::Random* random)
 {
     const std::int32_t extra = inputs.average_damage || !random
         ? extra_damage_bound / 2 : random->Get(extra_damage_bound);
@@ -132,7 +132,7 @@ std::int32_t CalculateDamage(const DamageParameters& inputs, Random* random)
     return damage > inputs.defender_max_hp ? inputs.defender_max_hp : damage;
 }
 
-namespace combat {
+namespace Combat {
 namespace {
 
 constexpr std::int32_t max_hit_points = 100;
@@ -191,17 +191,17 @@ void visit_neighbors(const MeleeContext& context, Center center, Visit visit)
         if (!plot) continue;
         for (int layer = 0; layer < world.occupants.GetLayerCount(); ++layer) {
             for (const auto key : world.occupants.GetUnitsByIndex(plot->location, layer)) {
-                const NotificationTarget id{static_cast<std::int16_t>(key.owner), 0, key.id};
+                const GameCore::Player::ComponentID id{static_cast<std::int16_t>(key.owner), 0, key.id};
                 if (!id.IsValid()) continue;
                 const auto player = world.grants.players.find(id.owner);
                 if (player == world.grants.players.end()) continue;
-                const auto* unit = RecycledIDContainer<const initialization::StartingUnit>::Find(
+                const auto* unit = RecycledIDContainer<const GameCore::Unit::Instance>::Find(
                     player->second.units, id.id);
                 if (!unit) continue;
                 const auto& mover = player->second.movement.units.at(unit->id);
-                visit(AdjacentUnit{unit->owner, unit->id, fortify::IsCombat(mover),
+                visit(AdjacentUnit{unit->owner, unit->id, Fortify::IsCombat(mover),
                                    mover.GetDomain() == 1, mover.IsEmbarked(),
-                                   mover.activity == skip_turn::intercept, unit->health.damage,
+                                   mover.activity == SkipTurn::intercept, unit->health.damage,
                                    unit->health.anti_air_combat, unit->levied});
             }
         }
@@ -233,21 +233,26 @@ std::int32_t Strength::RoundedModifier() const
     return FixedPointT<8>::Round(modifier_q8);
 }
 
+} // namespace Combat
+} // namespace Simulation
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x23ca920
-StrengthProposal::StrengthProposal(const MeleeUnit& a, const MeleeUnit& d,
-                                   const Map::Plot* target, CombatType combat)
-    : ProposedCombat{&a, std::nullopt, &d}, plot(target), type(combat)
+ProposedCombat::ProposedCombat(const Simulation::Combat::MeleeUnit& a, const Simulation::Combat::MeleeUnit& d,
+                                   const GameCore::Map::IInstance::Plot* target, Simulation::Combat::CombatType combat)
+    : Simulation::Combat::ProposedCombat{&a, std::nullopt, &d}, plot(target), type(combat)
 {
 }
 
 // Linux XP2 RVA 0x23cab00
-const std::vector<PostCombatYield>& StrengthProposal::GetPostCombatYields(std::int32_t player) const
+const std::vector<Simulation::Combat::PostCombatYield>& ProposedCombat::GetPostCombatYields(std::int32_t player) const
 {
     return PlayerIsAttacking(player) ? attack_yields : defense_yields;
 }
 
 // Linux XP2 RVA 0x23cab20
-void StrengthProposal::AddPostCombatYield(std::int32_t player, std::int32_t yield, std::int32_t percent,
+void ProposedCombat::AddPostCombatYield(std::int32_t player, std::int32_t yield, std::int32_t percent,
                                           bool earlier_era_only, bool religious)
 {
     auto& list = PlayerIsAttacking(player) ? attack_yields : defense_yields;
@@ -255,31 +260,35 @@ void StrengthProposal::AddPostCombatYield(std::int32_t player, std::int32_t yiel
 }
 
 // Linux XP2 RVA 0x23508b0
-void StrengthProposal::AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount)
+void ProposedCombat::AdjustPlayerStrengthModifier(std::int32_t player, std::int32_t amount)
 {
     auto& value = PlayerIsAttacking(player) ? attack : defense;
-    value = add(value, amount);
+    value = Simulation::Combat::add(value, amount);
 }
 
 // Linux XP2 RVA 0x23ca990
-StrengthProposal::StrengthProposal(std::int32_t owner, const MeleeUnit& d, const Map::Plot* target,
-                                   CombatType combat)
-    : ProposedCombat{nullptr, owner, &d}, plot(target), type(combat) {}
+ProposedCombat::ProposedCombat(std::int32_t owner, const Simulation::Combat::MeleeUnit& d, const GameCore::Map::IInstance::Plot* target,
+                                   Simulation::Combat::CombatType combat)
+    : Simulation::Combat::ProposedCombat{nullptr, owner, &d}, plot(target), type(combat) {}
 
 // Linux XP2 RVA 0x23caa00
-StrengthProposal::StrengthProposal(const MeleeUnit& a, std::int32_t owner, const Map::Plot* target,
-                                   CombatType combat)
-    : ProposedCombat{&a, {}, nullptr, owner}, plot(target), type(combat) {}
+ProposedCombat::ProposedCombat(const Simulation::Combat::MeleeUnit& a, std::int32_t owner, const GameCore::Map::IInstance::Plot* target,
+                                   Simulation::Combat::CombatType combat)
+    : Simulation::Combat::ProposedCombat{&a, {}, nullptr, owner}, plot(target), type(combat) {}
 
 // Linux XP2 RVA 0x23caa70
-StrengthProposal::StrengthProposal(const MeleeUnit& a, const Map::Plot* target)
-    : ProposedCombat{&a, {}, nullptr}, plot(target), type(static_cast<CombatType>(0x61c414a2)) {}
+ProposedCombat::ProposedCombat(const Simulation::Combat::MeleeUnit& a, const GameCore::Map::IInstance::Plot* target)
+    : Simulation::Combat::ProposedCombat{&a, {}, nullptr}, plot(target), type(static_cast<Simulation::Combat::CombatType>(0x61c414a2)) {}
 
 // Linux XP2 RVA 0x23caae0
-void StrengthProposal::AdjustOpponentStrengthModifier(std::int32_t player, std::int32_t amount) {
+void ProposedCombat::AdjustOpponentStrengthModifier(std::int32_t player, std::int32_t amount) {
     auto& value = PlayerIsAttacking(player) ? defense : attack;
-    value = add(value, amount);
+    value = Simulation::Combat::add(value, amount);
 }
+
+} // namespace GameEffects
+
+namespace Simulation::Combat {
 
 // Linux XP2 RVA 0x23416d0
 bool ProposedCombat::HasPlayer(std::int32_t owner) const {
@@ -304,76 +313,84 @@ std::uint32_t ProposedCombat::GetVersusType() const {
     return defender ? 0x068286ea : 0xad159255;
 }
 
+} // namespace Simulation::Combat
+
+namespace GameEffects::Objects {
+
 // Linux XP2 RVA 0x23ef160
-ProposalObject::ProposalObject(const StrengthProposal& proposal, modifiers::events::Objects* objects)
+ProposedCombat::ProposedCombat(const GameEffects::ProposedCombat& proposal, Simulation::Modifiers::Events::Objects* objects)
     : ModifierObject(0), info_(proposal), objects_(objects) {
     temporary = true;
 }
 
 // Linux XP2 RVA 0x23ef270
-modifiers::ObjectTypeId ProposalObject::GetTypeId() const {
+Simulation::Modifiers::ObjectTypeId ProposedCombat::GetTypeId() const {
     return {{0x79,0x41,0xf6,0x3f,0xc6,0x56,0x94,0x48,0x8a,0x19,0x8d,0x81,0x93,0x04,0x30,0x96}};
 }
 
 // Linux XP2 RVA 0x23ef310
-modifiers::events::ObjectInterface* ProposalObject::QueryInterface(const modifiers::ObjectTypeId& type, bool report) {
-    using namespace modifiers::events;
-    if (type == IProposedCombatInterface::GetInterfaceTypeId()) return static_cast<ProposedCombatInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
+Simulation::Modifiers::Events::ObjectInterface* ProposedCombat::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
+    using namespace Simulation::Modifiers::Events;
+    if (type == GameEffects::IProposedCombatInterface::GetInterfaceTypeId()) return static_cast<Simulation::Combat::ProposedCombatInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects_ && objects_->unsupported_interface) objects_->unsupported_interface(*this, type);
     return nullptr;
 }
 
 // Linux XP2 RVA 0x23ef680
-initialization::Initializer* ProposalObject::EditGame() {
+Simulation::Initialization::Initializer* ProposedCombat::EditGame() {
     return objects_ ? &objects_->world.grants.game : nullptr;
 }
 
 // Linux XP2 RVA 0x23ef6a0
-const initialization::Initializer* ProposalObject::GetGame() const {
+const Simulation::Initialization::Initializer* ProposedCombat::GetGame() const {
     return objects_ ? &objects_->world.grants.game : nullptr;
 }
 
 // Linux XP2 RVA 0x23ef760
-bool ProposalObject::IsFixedLocation() const { return true; }
+bool ProposedCombat::IsFixedLocation() const { return true; }
 
 // Linux XP2 RVA 0x23ef290
-std::string ProposalObject::GetTypeName() const { return "LOC_MODIFIER_OBJECT_PROPOSED_COMBAT"; }
+std::string ProposedCombat::GetTypeName() const { return "LOC_MODIFIER_OBJECT_PROPOSED_COMBAT"; }
 
 // Linux XP2 RVA 0x23ef2d0
-std::string ProposalObject::GetName() const { return "ProposedCombat"; }
+std::string ProposedCombat::GetName() const { return "ProposedCombat"; }
 
 // Linux XP2 RVA 0x23ef540
-bool ProposalObject::Less(const ModifierObject& other) const {
+bool ProposedCombat::Less(const ModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
     return GetInstanceId() < other.GetInstanceId();
 }
 
 // Linux XP2 RVA 0x23ef5d0
-bool ProposalObject::Equal(const ModifierObject& other) const {
+bool ProposedCombat::Equal(const ModifierObject& other) const {
     return other.GetTypeId() == GetTypeId() && GetInstanceId() == other.GetInstanceId();
 }
 
 // Linux XP2 RVA 0x23ef630
-bool ProposalObject::IsTemporary() const { return true; }
+bool ProposedCombat::IsTemporary() const { return true; }
 
 // Linux XP2 RVA 0x23ef640
-StrengthProposal& ProposalObject::EditCombat() { return info_; }
+GameEffects::ProposedCombat& ProposedCombat::EditCombat() { return info_; }
 
 // Linux XP2 RVA 0x23ef660
-const StrengthProposal& ProposalObject::GetCombat() const { return info_; }
+const GameEffects::ProposedCombat& ProposedCombat::GetCombat() const { return info_; }
 
 // Linux XP2 RVA 0x23ef6c0
-const Map::Plot* ProposalObject::GetPlot() const { return info_.plot; }
+const GameCore::Map::IInstance::Plot* ProposedCombat::GetPlot() const { return info_.plot; }
 
 // Linux XP2 RVA 0x23ef6e0
-std::int32_t ProposalObject::GetPlotIndex() const { return GetPlot() ? GetPlot()->index : -1; }
+std::int32_t ProposedCombat::GetPlotIndex() const { return GetPlot() ? GetPlot()->index : -1; }
 
 // Linux XP2 RVA 0x23ef710
-PlotCoord ProposalObject::GetPlotLocation() const {
-    return GetPlot() ? GetPlot()->location : PlotCoord::Default();
+Simulation::PlotCoord ProposedCombat::GetPlotLocation() const {
+    return GetPlot() ? GetPlot()->location : Simulation::PlotCoord::Default();
 }
+
+} // namespace GameEffects::Objects
+
+namespace Simulation::Combat {
 
 namespace {
 ParticipantID participant(const MeleeUnit* u) {
@@ -381,69 +398,73 @@ ParticipantID participant(const MeleeUnit* u) {
 }
 
 template<class Key>
-void emit_if_bound(std::map<Key, CombatProposals::Event>& signals, Key key, const modifiers::Object& obj) {
+void emit_if_bound(std::map<Key, GameEffects::CombatProposals::Event>& signals, Key key, const Modifiers::Object& obj) {
     const auto it = signals.find(key);
     if (it != signals.end()) it->second.Emit(obj);
 }
 
 template<class Key>
-requirements::Unsubscribe subscribe(std::map<Key, CombatProposals::Event>& signals,
-                                    Key key, CombatProposals::Event::Callback callback) {
+Requirements::Unsubscribe subscribe(std::map<Key, GameEffects::CombatProposals::Event>& signals,
+                                    Key key, GameEffects::CombatProposals::Event::Callback callback) {
     auto off = signals[key].Subscribe(std::move(callback));
     std::erase_if(signals, [](const auto& entry) { return entry.second.Empty(); });
     return off;
 }
 } // namespace
 
+} // namespace Simulation::Combat
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x23ca1a0
-CombatProposals::CombatProposals(modifiers::ModifierSystem* system) : system_(system) {
+CombatProposals::CombatProposals(ModifierSystem* system) : system_(system) {
     event_.Subscribe(
         // Linux XP2 RVA 0x2419690
-        [this](const modifiers::Object& obj) {
-            const auto* proposal = dynamic_cast<const ProposalObject*>(obj.get());
+        [this](const Simulation::Modifiers::Object& obj) {
+            const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(obj.get());
             if (!proposal) return;
             const auto& c = proposal->GetCombat();
             auto a = c.attacker ? c.attacker->owner : c.attacking_district_owner.value_or(-1);
             auto d = c.defender ? c.defender->owner : c.defending_district_owner.value_or(-1);
-            if (a != -1) emit_if_bound(by_player_, a, obj);
-            if (d != -1 && d != a) emit_if_bound(by_player_, d, obj);
+            if (a != -1) Simulation::Combat::emit_if_bound(by_player_, a, obj);
+            if (d != -1 && d != a) Simulation::Combat::emit_if_bound(by_player_, d, obj);
         });
     event_.Subscribe(
         // Linux XP2 RVA 0x2419860
-        [this](const modifiers::Object& obj) {
-            const auto* proposal = dynamic_cast<const ProposalObject*>(obj.get());
+        [this](const Simulation::Modifiers::Object& obj) {
+            const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(obj.get());
             if (!proposal) return;
             const auto& c = proposal->GetCombat();
-            const auto a = participant(c.attacker);
-            const auto d = participant(c.defender);
-            auto valid = [](ParticipantID id) {
+            const auto a = Simulation::Combat::participant(c.attacker);
+            const auto d = Simulation::Combat::participant(c.defender);
+            auto valid = [](Simulation::Combat::ParticipantID id) {
                 return std::uint16_t(id.owner) != UINT16_MAX && id.id != UINT32_MAX;
             };
-            if (valid(a)) emit_if_bound(by_unit_, a, obj);
-            if (valid(d) && d != a) emit_if_bound(by_unit_, d, obj);
+            if (valid(a)) Simulation::Combat::emit_if_bound(by_unit_, a, obj);
+            if (valid(d) && d != a) Simulation::Combat::emit_if_bound(by_unit_, d, obj);
         });
 }
 
 // Linux XP2 RVA 0x2341480
-const modifiers::Objects& CombatProposals::GetCollection() const { return active_; }
+const Simulation::Modifiers::Objects& CombatProposals::GetCollection() const { return active_; }
 
 // Linux XP2 RVA 0x2399890
 CombatProposals::Event& CombatProposals::GetCombatProposedEvent() { return event_; }
 
 // Linux XP2 RVA 0x2341590
-requirements::Unsubscribe CombatProposals::WhenPlayerCombatProposed(std::int32_t key, Event::Callback fn) {
-    return subscribe(by_player_, key, std::move(fn));
+Simulation::Requirements::Unsubscribe CombatProposals::WhenPlayerCombatProposed(std::int32_t key, Event::Callback fn) {
+    return Simulation::Combat::subscribe(by_player_, key, std::move(fn));
 }
 
 // Linux XP2 RVA 0x2343600
-requirements::Unsubscribe CombatProposals::WhenUnitCombatProposed(ParticipantID key, Event::Callback fn) {
-    return subscribe(by_unit_, key, std::move(fn));
+Simulation::Requirements::Unsubscribe CombatProposals::WhenUnitCombatProposed(Simulation::Combat::ParticipantID key, Event::Callback fn) {
+    return Simulation::Combat::subscribe(by_unit_, key, std::move(fn));
 }
 
 // Linux XP2 RVA 0x23ca480
-CombatProposals::Id CombatProposals::ProposeCombat(const StrengthProposal& combat) {
+CombatProposals::Id CombatProposals::ProposeCombat(const ProposedCombat& combat) {
     const Id id = ++serial_;
-    auto object = std::make_shared<ProposalObject>(combat, objects);
+    auto object = std::make_shared<GameEffects::Objects::ProposedCombat>(combat, objects);
     object->SetInstanceId(static_cast<std::int32_t>(id));
     active_.push_back(object);
     event_.Emit(object);
@@ -452,14 +473,14 @@ CombatProposals::Id CombatProposals::ProposeCombat(const StrengthProposal& comba
 }
 
 // Linux XP2 RVA 0x23ca8a0
-const StrengthProposal* CombatProposals::GetCombatInfo(Id id) const {
+const ProposedCombat* CombatProposals::GetCombatInfo(Id id) const {
     for (const auto& obj : active_)
-        if (Id(obj->GetInstanceId()) == id) return &static_cast<const ProposalObject&>(*obj).GetCombat();
+        if (Id(obj->GetInstanceId()) == id) return &static_cast<const GameEffects::Objects::ProposedCombat&>(*obj).GetCombat();
     return nullptr;
 }
 
 // Linux XP2 RVA 0x23ca7c0
-modifiers::Modifiers CombatProposals::GetModifiers(Id id) const {
+Simulation::Modifiers::Modifiers CombatProposals::GetModifiers(Id id) const {
     if (system_) {
         for (const auto& obj : active_)
             if (Id(obj->GetInstanceId()) == id) return system_->GetModifiersAffecting(obj);
@@ -467,10 +488,10 @@ modifiers::Modifiers CombatProposals::GetModifiers(Id id) const {
     return {};
 }
 
-void CombatProposals::Destroy(const modifiers::Object& obj) {
+void CombatProposals::Destroy(const Simulation::Modifiers::Object& obj) {
     if (system_) system_->ObjectDestroyed(obj);
     else obj->GetOnDestroyed().Emit(obj);
-    if (destroyed) destroyed(Id(obj->GetInstanceId()), static_cast<ProposalObject&>(*obj).EditCombat());
+    if (destroyed) destroyed(Id(obj->GetInstanceId()), static_cast<GameEffects::Objects::ProposedCombat&>(*obj).EditCombat());
 }
 
 // Linux XP2 RVA 0x23ca5d0
@@ -485,13 +506,17 @@ void CombatProposals::ForgetCombat(Id id) {
 
 // Linux XP2 RVA 0x2328730
 void CombatProposals::ForgetAllCombat() {
-    modifiers::Objects previous;
+    Simulation::Modifiers::Objects previous;
     previous.swap(active_);
     for (const auto& object : previous) Destroy(object);
 }
 
+} // namespace GameEffects
+
+namespace Simulation::Combat {
+
 // Linux XP2 RVA 0x2bd8b80
-std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, Random* random)
+std::int32_t CalculateUnitVsUnitDamage(Strength defender, Strength attacker, GameCore::Random* random)
 {
     if (defender.base_q8 <= 0) {
         return truncate_to_i32((65.0f * 0.01f) * max_hit_points);
@@ -655,6 +680,10 @@ void MeleeUnit::ChangeFlankingBonusModifier(std::int32_t delta)
     flanking_percent = add(flanking_percent, delta);
 }
 
+} // namespace Simulation::Combat
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2357770
 bool AdjustUnitFlankingBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
 {
@@ -663,25 +692,33 @@ bool AdjustUnitFlankingBonusModifier::Initialize(std::optional<std::int32_t> per
 }
 
 // Linux XP2 RVA 0x23577f0
-bool AdjustUnitFlankingBonusModifier::Apply(MeleeUnit& unit) const
+bool AdjustUnitFlankingBonusModifier::Apply(Simulation::Combat::MeleeUnit& unit) const
 {
     unit.ChangeFlankingBonusModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357810
-bool AdjustUnitFlankingBonusModifier::Remove(MeleeUnit& unit) const
+bool AdjustUnitFlankingBonusModifier::Remove(Simulation::Combat::MeleeUnit& unit) const
 {
     // XP2 uses sete after comparing the stored amount with zero.
     unit.ChangeFlankingBonusModifier(amount == 0);
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Combat {
+
 // Linux XP2 RVA 0x2423150
 void MeleeUnit::ChangeSupportBonusModifier(std::int32_t delta)
 {
     support_percent = add(support_percent, delta);
 }
+
+} // namespace Simulation::Combat
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235b870
 bool AdjustUnitSupportBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
@@ -691,19 +728,25 @@ bool AdjustUnitSupportBonusModifier::Initialize(std::optional<std::int32_t> perc
 }
 
 // Linux XP2 RVA 0x235b8f0
-bool AdjustUnitSupportBonusModifier::Apply(MeleeUnit& unit) const
+bool AdjustUnitSupportBonusModifier::Apply(Simulation::Combat::MeleeUnit& unit) const
 {
     unit.ChangeSupportBonusModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235b910
-bool AdjustUnitSupportBonusModifier::Remove(MeleeUnit& unit) const
+bool AdjustUnitSupportBonusModifier::Remove(Simulation::Combat::MeleeUnit& unit) const
 {
     // XP2 uses sete after comparing the stored amount with zero.
     unit.ChangeSupportBonusModifier(amount == 0);
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation {
+
+namespace Combat {
 
 // Linux XP2 RVA 0x2bdb060
 std::int32_t GetTerrainBonus(const MeleeUnit& attacker, const MeleeContext& context)
@@ -761,15 +804,15 @@ std::int32_t GetAmphibiousAttackPenalty(const MeleeUnit& attacker, const MeleeCo
 }
 
 // Linux XP2 RVA 0x26ac710
-std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit* unit, const religion::GameReligion& game,
-                                             std::span<const religion::PlayerReligion* const> ever_alive)
+std::int32_t GetNumberHolyCitiesCombatBonus(const MeleeUnit* unit, const GameCore::Game::Religion& game,
+                                             std::span<const GameCore::Player::Religion* const> ever_alive)
 {
     if (!unit || unit->owner == -1) return 0;
-    const auto it = std::ranges::find(ever_alive, unit->owner, &religion::PlayerReligion::id);
+    const auto it = std::ranges::find(ever_alive, unit->owner, &GameCore::Player::Religion::id);
     if (it == ever_alive.end()) return 0;
     const auto type = (*it)->GetReligionTypeCreated(game);
-    if (type == religion::none) return 0;
-    const auto count = religion::GetNumHolySitesFollowingReligion({**it, game}, true, ever_alive);
+    if (type == Simulation::Religion::none) return 0;
+    const auto count = Simulation::Religion::GetNumHolySitesFollowingReligion({**it, game}, true, ever_alive);
     return GetNumberHolyCitiesCombatBonus(unit, type, count);
 }
 
@@ -796,8 +839,8 @@ std::int32_t GetNeighborCombatBonus(const MeleeUnit* unit, const MeleeContext& c
 }
 
 // Linux XP2 RVA 0x26acb90
-std::int32_t GetNumberMilitaryPoliciesCombatBonus(const MeleeUnit* unit, const policies::Rules& rules,
-                                                  const policies::PlayerPolicies& player,
+std::int32_t GetNumberMilitaryPoliciesCombatBonus(const MeleeUnit* unit, const Policies::Rules& rules,
+                                                  const Policies::PlayerPolicies& player,
                                                   std::optional<std::int32_t> military_slot)
 {
     if (!unit || unit->owner == -1 || !military_slot) return 0;
@@ -831,9 +874,9 @@ std::int32_t GetUnusedMovementCombatBonus(const MeleeUnit& unit)
 }
 
 // Linux XP2 RVA 0x2bd88a0
-StrengthRules* StrengthRules::Get(const components::RuleManager& rules)
+StrengthRules* StrengthRules::Get(const GameCore::Rules::Manager& rules)
 {
-    return dynamic_cast<StrengthRules*>(rules.GetRules(initialization::MakeHash("COMBAT")));
+    return dynamic_cast<StrengthRules*>(rules.GetRules(GameCore::Utilities::MakeHash("COMBAT")));
 }
 
 // Linux XP2 RVA 0x2bd8930
@@ -995,7 +1038,7 @@ std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUn
 }
 
 // Linux XP2 RVA 0x2bdf560
-std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const ranged_operations::District& district,
+std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const RangedOperations::District& district,
                                        bool ignore_ranged_penalty, const MeleeContext& context)
 {
     auto total = add(health_and_fuel(attacker), GetAmphibiousAttackPenalty(attacker, context));
@@ -1011,7 +1054,7 @@ std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const ranged_o
 }
 
 // Linux XP2 RVA 0x2bdd250
-std::int32_t GetDefenseStrengthModifier(const ranged_operations::District& district,
+std::int32_t GetDefenseStrengthModifier(const RangedOperations::District& district,
                                         const MeleeUnit& attacker, const MeleeContext& context)
 {
     const auto& damage = district.damage;
@@ -1022,7 +1065,7 @@ std::int32_t GetDefenseStrengthModifier(const ranged_operations::District& distr
         const auto* unit = district.strike->GetGarrisonedUnit();
         reduction = unit ? unit->health.GetStrengthReductionForDamageModifier() : 0;
     }
-    auto total = subtract(0, city_range_attack::Manager::GetDistrictStrengthReductionForDamage(percent, reduction));
+    auto total = subtract(0, CityRangeAttack::Manager::GetDistrictStrengthReductionForDamage(percent, reduction));
     total = add(total, GetTerrainBonus(attacker, context));
     const auto* info = context.proposals ? context.proposals->GetCombatInfo(context.proposal_id) : nullptr;
     return add(add(total, info ? q8(info->defense) : 0), context.other_defense_q8);
@@ -1033,7 +1076,7 @@ std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, std::int32_t 
                                         bool barbarian, const MeleeContext& context)
 {
     const auto percent = multiply(defender.damage, 100) / max_hit_points;
-    auto total = subtract(0, city_range_attack::Manager::GetDistrictStrengthReductionForDamage(
+    auto total = subtract(0, CityRangeAttack::Manager::GetDistrictStrengthReductionForDamage(
         percent, defender.GetStrengthReductionForDamageModifier()));
     if (defender.major && defender.fuel_reduction > 0) total = subtract(total, q8(defender.fuel_reduction));
     if (defender.embarked && !defender.can_fight_embarked) return total;
@@ -1050,7 +1093,7 @@ std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, std::int32_t 
 
 namespace {
 template<class Query>
-std::int32_t with_proposal(MeleeContext& context, const StrengthProposal& proposal, Query query)
+std::int32_t with_proposal(MeleeContext& context, const GameEffects::ProposedCombat& proposal, Query query)
 {
     if (!context.proposals) return query();
     auto& manager = *context.proposals;
@@ -1063,7 +1106,7 @@ std::int32_t with_proposal(MeleeContext& context, const StrengthProposal& propos
 
 // Linux XP2 RVA 0x2bde430
 std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const MeleeUnit& defender,
-                                       const Map::Plot* plot, MeleeContext context)
+                                       const GameCore::Map::IInstance::Plot* plot, MeleeContext context)
 {
     return with_proposal(context, {attacker, defender, plot, context.type},
         [&] { return GetAttackStrengthModifier(attacker, defender, context); });
@@ -1071,23 +1114,23 @@ std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const MeleeUni
 
 // Linux XP2 RVA 0x2bd98f0
 std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const MeleeUnit& attacker,
-                                        const Map::Plot* plot, MeleeContext context)
+                                        const GameCore::Map::IInstance::Plot* plot, MeleeContext context)
 {
     return with_proposal(context, {attacker, defender, plot, context.type},
         [&] { return GetDefenseStrengthModifier(defender, attacker, context); });
 }
 
 // Linux XP2 RVA 0x2bdf470
-std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const ranged_operations::District& district,
-                                       bool ignore_ranged_penalty, const Map::Plot* plot, MeleeContext context)
+std::int32_t GetAttackStrengthModifier(const MeleeUnit& attacker, const RangedOperations::District& district,
+                                       bool ignore_ranged_penalty, const GameCore::Map::IInstance::Plot* plot, MeleeContext context)
 {
     return with_proposal(context, {attacker, district.site.owner, plot, context.type},
         [&] { return GetAttackStrengthModifier(attacker, district, ignore_ranged_penalty, context); });
 }
 
 // Linux XP2 RVA 0x2bdd180
-std::int32_t GetDefenseStrengthModifier(const ranged_operations::District& district, const MeleeUnit& attacker,
-                                        MeleeContext context, CombatProposals& proposals)
+std::int32_t GetDefenseStrengthModifier(const RangedOperations::District& district, const MeleeUnit& attacker,
+                                        MeleeContext context, GameEffects::CombatProposals& proposals)
 {
     context.proposals = &proposals;
     return with_proposal(context, {attacker, district.site.owner, nullptr, context.type},
@@ -1095,8 +1138,8 @@ std::int32_t GetDefenseStrengthModifier(const ranged_operations::District& distr
 }
 
 // Linux XP2 RVA 0x2bdc870
-std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const city_range_attack::District& district,
-                                        const Map::Plot* plot, MeleeContext context)
+std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const CityRangeAttack::District& district,
+                                        const GameCore::Map::IInstance::Plot* plot, MeleeContext context)
 {
     return with_proposal(context, {district.key.owner, defender, plot, context.type},
         [&] { return GetDefenseStrengthModifier(defender, district.key.owner, district.barbarian, context); });
@@ -1105,7 +1148,7 @@ std::int32_t GetDefenseStrengthModifier(const MeleeUnit& defender, const city_ra
 // Capture chance is queried only to format preview text, outside the simulation.
 // Linux XP2 RVA 0x28cf960
 MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defender,
-                                const MeleeContext& context, Random* random)
+                                const MeleeContext& context, GameCore::Random* random)
 {
     MeleeDamage result{};
     auto& a = result.attacker;
@@ -1152,7 +1195,7 @@ MeleeDamage GenerateMeleeDamage(const MeleeUnit& attacker, const MeleeUnit& defe
     return result;
 }
 
-} // namespace combat
+} // namespace Combat
 
 DamageParameters read_combat_inputs(std::istream& input)
 {
@@ -1184,7 +1227,7 @@ void combat_command(std::istream& input, std::ostream& output)
         return;
     }
 
-    Random random;
+    GameCore::Random random;
     random.seed = read_decimal<std::uint32_t>(input, "invalid random seed");
     random.calls = read_decimal<std::uint32_t>(input, "invalid random call count");
     if (!(input >> std::ws).eof()) {
@@ -1194,12 +1237,12 @@ void combat_command(std::istream& input, std::ostream& output)
     output << damage << ' ' << random.seed << ' ' << random.calls << '\n';
 }
 
-} // namespace c6
+} // namespace Simulation
 
-namespace c6::combat {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c2ca00
-AutoVariableString HealingModifiers::toString() const {
+AutoVariableString HealthModifiers::toString() const {
     /* XP2 assembly
     0x2c2ca00: push   r14
     0x2c2ca02: push   rbx
@@ -1231,10 +1274,6 @@ AutoVariableString HealingModifiers::toString() const {
     */
     ::xp2::unimplemented(0x2c2ca00);
 }
-
-} // namespace c6::combat
-
-namespace c6::combat {
 
 // XP2 pending 0x2c2ca60
 AutoVariableString HealthReligionModifiers::toString() const {
@@ -1270,4 +1309,4 @@ AutoVariableString HealthReligionModifiers::toString() const {
     ::xp2::unimplemented(0x2c2ca60);
 }
 
-} // namespace c6::combat
+} // namespace GameCore::Unit

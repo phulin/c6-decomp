@@ -14,7 +14,7 @@ namespace GameCore::Unit::Reflection {
 // Linux XP2 RVA 0x2805ad0 (implicit copy assignment)
 class Variants1 {
 public:
-    c6::PlotCoord m_kLocation = c6::PlotCoord::Default();  // 0x0
+    Simulation::PlotCoord m_kLocation = Simulation::PlotCoord::Default();  // 0x0
     GameCore::DirectionTypes m_eFacingDirection;  // 0x8
     GameCore::PlayerTypes m_eOwner;  // 0xc
     std::string m_szName;  // 0x10
@@ -32,9 +32,9 @@ public:
     int m_iRange;  // 0x44
     int m_iFortifyTurns;  // 0x48
     int m_iMaxMoves;  // 0x4c
-    c6::FixedPointT<8> m_xMovesRemaining;  // 0x50
-    c6::FixedPointT<8> m_xMovementMovesRemaining;  // 0x54
-    c6::FixedPointT<8> m_xFormationMovesRemaining;  // 0x58
+    FixedPointT<8> m_xMovesRemaining;  // 0x50
+    FixedPointT<8> m_xMovementMovesRemaining;  // 0x54
+    FixedPointT<8> m_xFormationMovesRemaining;  // 0x58
     int m_iFormationMaxMoves;  // 0x5c
     int m_iAttacksRemaining;  // 0x60
     int m_iBuildCharges;  // 0x64

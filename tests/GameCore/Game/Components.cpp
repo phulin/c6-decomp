@@ -20,8 +20,8 @@
 #include <type_traits>
 
 namespace {
-using namespace c6::components;
-using c6::initialization::MakeHash;
+using namespace Simulation::Components;
+using GameCore::Utilities::MakeHash;
 using Log = std::vector<std::string>;
 
 void check(bool value, const char* why) {
@@ -38,11 +38,11 @@ struct Recorder final : Component {
     void Uninitialize() override { log.push_back("end " + name); }
 };
 
-struct Parent : XP2Context {
+struct Parent : GameCore::XP2::Context::Instance {
     std::vector<Hash> groups;
     void RegisterComponents(Hash type) override {
         Context::RegisterComponents(type);
-        XP2Context::RegisterComponents(type);
+        GameCore::XP2::Context::Instance::RegisterComponents(type);
         groups.push_back(type);
     }
 };
@@ -65,10 +65,10 @@ void economic_rules() {
     using GameCore::UnitTypes;
     using GameCore::BuildingTypes;
     using GameCore::Utilities::ScaleByPercentageInvertedClamped;
-    c6::test::DefinitionContext fixture;
+    Simulation::Test::DefinitionContext fixture;
     fixture.context.Initialize({}, {});
     fixture.context.m_pkDefinitions = std::make_unique<rows::Repository>();
-    EconomicRules rules;
+    GameCore::Rules::Economic::Instance rules;
     auto& districts = const_cast<rows::DistrictCollection&>(defs::GetDistrictDefinitions());
     auto& buildings = const_cast<rows::BuildingCollection&>(defs::GetBuildingDefinitions());
     auto& units = const_cast<rows::UnitCollection&>(defs::GetUnitDefinitions());
@@ -88,9 +88,9 @@ void economic_rules() {
     const auto type = DistrictTypes(0);
     check(!Shared::GetDistrictCostGroup(type) && !Shared::GetBuildingCostGroup(BuildingTypes(0)) &&
           !Shared::GetUnitCostGroup(UnitTypes(0)), "absent cost properties");
-    c6::test::ResolveCostGroup(district, "Alpha");
-    c6::test::ResolveCostGroup(building, "Beta");
-    c6::test::ResolveCostGroup(unit, "COST_GROUP_HERO_CLAIM_PROJECTS");
+    Simulation::Test::ResolveCostGroup(district, "Alpha");
+    Simulation::Test::ResolveCostGroup(building, "Beta");
+    Simulation::Test::ResolveCostGroup(unit, "COST_GROUP_HERO_CLAIM_PROJECTS");
     check(Shared::GetDistrictCostGroup(type) == 0xeedee991 &&
           Shared::GetBuildingCostGroup(BuildingTypes(0)) == 0xd05c54a2 &&
           Shared::GetUnitCostGroup(UnitTypes(0)) == 0xe044c835, "independent property lookups by collection");
@@ -133,10 +133,10 @@ void emergency_favor() {
     using GameCore::Context::Globals;
     using GameCore::PlayerTypes;
     constexpr auto player = PlayerTypes(3);
-    EconomicRules rules;
+    GameCore::Rules::Economic::Instance rules;
     check(!Globals::GetParameters() && rules.GetPlayerFavorForTargetSucceedEmergency(PlayerTypes(-1)) == 0,
           "absent target exits before reading global parameters");
-    c6::test::DefinitionContext context;
+    Simulation::Test::DefinitionContext context;
     GameCore::Game::GlobalParameters parameters;
     Globals::ms_pkParameters = &parameters;
     Context parent;
@@ -147,11 +147,11 @@ void emergency_favor() {
           rules.GetPlayerFavorForMemberSucceedEmergency(PlayerTypes(-1)) == 50 &&
           rules.GetPlayerFavorForTargetSucceedEmergency(player) == 50, "base favor without player manager");
 
-    c6::congress::Manager session;
+    GameCore::Congress::Manager session;
     game.players.SetInstance(new PlayerManager);
     auto& roster = *game.players.Edit();
-    c6::congress::Player::Register(roster, "Congress", [&] {
-        return std::make_unique<c6::congress::PlayerBinding>(session);
+    GameCore::Player::Congress::Register(roster, "Congress", [&] {
+        return std::make_unique<Simulation::Congress::PlayerBinding>(session);
     });
     auto& owner = roster.roster[3];
     owner.AddComponent(roster.entries.at(roster.congress_index).create());
@@ -179,7 +179,7 @@ void registry_copies() {
     game.RegisterComponent("original", make);
     players.RegisterComponent("original", make);
     players.RegisterAIComponent("original", make);
-    auto& rules = RuleManager::Get(game);
+    auto& rules = GameCore::Rules::Manager::Get(game);
     rules.Register("original", make);
     rules.CreateRules();
     const auto verify = [&](auto& source) {
@@ -204,18 +204,18 @@ void registry_copies() {
               "rule entry points at the existing instance");
     }
     f.log.clear();
-    RuleManager::Set(game, &rules);
-    check(&RuleManager::Get(game) == &rules && f.log.empty(), "same rules remain installed");
-    auto* replacement = new RuleManager;
-    RuleManager::Set(game, replacement);
-    check(f.log == Log{"-copy"} && &RuleManager::Get(game) == replacement, "replacement releases old rules");
-    RuleManager::Set(game, nullptr);
-    RuleManager::Set(game, nullptr);
+    GameCore::Rules::Manager::Set(game, &rules);
+    check(&GameCore::Rules::Manager::Get(game) == &rules && f.log.empty(), "same rules remain installed");
+    auto* replacement = new GameCore::Rules::Manager;
+    GameCore::Rules::Manager::Set(game, replacement);
+    check(f.log == Log{"-copy"} && &GameCore::Rules::Manager::Get(game) == replacement, "replacement releases old rules");
+    GameCore::Rules::Manager::Set(game, nullptr);
+    GameCore::Rules::Manager::Set(game, nullptr);
     check(!game.rules, "detached rule manager");
 }
 
 void rules() {
-    UnitRules units;
+    GameCore::Rules::Units::Instance units;
     units.last_read_version = UINT32_MAX;
     units.Initialize();
     check(!units.last_read_version, "fresh unit rules clear the version");
@@ -226,32 +226,32 @@ void rules() {
         rule.Initialize();
         check(!rule.last_read_version, "fresh rules clear the last read version");
     };
-    version(EconomicRules{});
-    version(DistrictRules{});
-    version(ImprovementRules{});
-    version(YieldRules{});
+    version(GameCore::Rules::Economic::Instance{});
+    version(GameCore::Rules::Districts::Instance{});
+    version(GameCore::Rules::Improvements::Instance{});
+    version(GameCore::Rules::Yields::Instance{});
 
     Fixture f;
     Game game(f.parent, f.resolve);
-    auto& builtin = RuleManager::Get(game);
-    check(&builtin == game.rules.get() && !UnitRules::Get(builtin), "rule services belong to their game");
+    auto& builtin = GameCore::Rules::Manager::Get(game);
+    check(&builtin == game.rules.get() && !GameCore::Rules::Units::Instance::Get(builtin), "rule services belong to their game");
     for (auto* name : {"DISTRICTS", "ECONOMIC", "IMPROVEMENT", "UNITS", "YIELDS"})
         builtin.Register(name, {});
     builtin.CreateRules();
-    check(DistrictRules::Get(builtin) && DistrictRules::Get(builtin) == builtin.GetRules(MakeHash("DISTRICTS")),
+    check(GameCore::Rules::Districts::Instance::Get(builtin) && GameCore::Rules::Districts::Instance::Get(builtin) == builtin.GetRules(MakeHash("DISTRICTS")),
           "DISTRICTS rule instance");
-    check(EconomicRules::Get(builtin) && EconomicRules::Get(builtin) == builtin.GetRules(MakeHash("ECONOMIC")),
+    check(GameCore::Rules::Economic::Instance::Get(builtin) && GameCore::Rules::Economic::Instance::Get(builtin) == builtin.GetRules(MakeHash("ECONOMIC")),
           "ECONOMIC rule instance");
-    check(ImprovementRules::Get(builtin) && ImprovementRules::Get(builtin) == builtin.GetRules(MakeHash("IMPROVEMENT")),
+    check(GameCore::Rules::Improvements::Instance::Get(builtin) && GameCore::Rules::Improvements::Instance::Get(builtin) == builtin.GetRules(MakeHash("IMPROVEMENT")),
           "IMPROVEMENT rule instance");
-    check(UnitRules::Get(builtin) && UnitRules::Get(builtin) == builtin.GetRules(MakeHash("UNITS")),
+    check(GameCore::Rules::Units::Instance::Get(builtin) && GameCore::Rules::Units::Instance::Get(builtin) == builtin.GetRules(MakeHash("UNITS")),
           "UNITS rule instance");
-    check(YieldRules::Get(builtin) && YieldRules::Get(builtin) == builtin.GetRules(MakeHash("YIELDS")),
+    check(GameCore::Rules::Yields::Instance::Get(builtin) && GameCore::Rules::Yields::Instance::Get(builtin) == builtin.GetRules(MakeHash("YIELDS")),
           "YIELDS rule instance");
     builtin.UninitializeRules();
-    check(!UnitRules::Get(builtin), "cleared rule service");
+    check(!GameCore::Rules::Units::Instance::Get(builtin), "cleared rule service");
 
-    RuleManager rules;
+    GameCore::Rules::Manager rules;
     const auto make = [&](const char* name) { return f.resolve(Group::rule,name); };
     rules.Register(nullptr, {});
     rules.Register("A", make("old"));
@@ -310,36 +310,36 @@ void game_container() {
           "container releases owned components in reverse");
 }
 
-struct SyncTrace : c6::ArchiveSync {
+struct SyncTrace : Simulation::ArchiveSync {
     Log trace;
     std::size_t reject = 0;
     struct Rejected {};
 
-    void Attach(c6::AutoArchive& archive) override {
+    void Attach(FAutoArchive& archive) override {
         check(archive.owner && archive.variables.empty(), "empty game archive at registration");
         trace.emplace_back(archive.getHeader().m_typeName.c_str());
     }
-    void Register(c6::AutoArchive& archive, const c6::AutoArchive::Variable& field) override {
+    void Register(FAutoArchive& archive, const FAutoArchive::Variable& field) override {
         if (archive.variables.size() == reject) throw Rejected{};
         check(field.value && !field.dirty, "archive field bound before edits");
         trace.emplace_back(field.name);
     }
-    void SetID(c6::AutoArchive& archive) override {
+    void SetID(FAutoArchive& archive) override {
         check(archive.GetID() == 0x4ffff && archive.variables.size() == 6 &&
               archive.variables[2].dirty, "archive identity follows RNG edit");
         trace.emplace_back("ID");
         if (reject == 7) throw Rejected{};
     }
-    void Release(c6::AutoArchive&, const c6::AutoArchive::Variable& field) noexcept override {
+    void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
         trace.push_back("-" + std::string(field.name));
     }
-    void Detach(c6::AutoArchive& archive) noexcept override {
+    void Detach(FAutoArchive& archive) noexcept override {
         trace.emplace_back(archive.variables.empty() ? "detach" : "still registered");
     }
 };
 
 void archive_lifetime() {
-    c6::test::ConstructionFixture host;
+    Simulation::Test::ConstructionFixture host;
     SyncTrace sync;
     Context parent;
     parent.sync = &sync;
@@ -359,10 +359,10 @@ void archive_lifetime() {
               !state.gameplay.calls, "ordered archive binds live game fields without a draw");
         state.gameplay_changed = false;
         check(!fields[2].dirty, "gameplay dirty bit belongs to the registered field");
-        c6::initialization::EditGameplay(state.game);
+        Simulation::Initialization::EditGameplay(state.game);
         check(fields[2].dirty && !fields[3].dirty && !state.gameplay.calls, "editing marks only RNG");
         auto payload = [&](std::string label) {
-            return std::shared_ptr<c6::plot_yield::PropertyMap>(new c6::plot_yield::PropertyMap,
+            return std::shared_ptr<Simulation::PlotYield::PropertyMap>(new Simulation::PlotYield::PropertyMap,
                 [&, label](auto* map) { delete map; sync.trace.push_back(label); });
         };
         state.keyed_parameters.scalars[7].Set(123);
@@ -396,7 +396,7 @@ void archive_lifetime() {
 }
 
 void manager_storage() {
-    c6::test::ConstructionFixture host;
+    Simulation::Test::ConstructionFixture host;
     Context parent;
     Log log;
     Game owner(parent, {}, host.config, host.map_rng, host);
@@ -424,13 +424,13 @@ void manager_storage() {
     game.lists.alive = game.processor.alive_order = {5, 2};
     game.lists.teams[1] = {2};
     game.player_lifecycle.destroy = [&](auto kind, auto& player) {
-        if (kind == c6::initialization::PlayerManagerKind::trade)
+        if (kind == Simulation::Initialization::PlayerManagerKind::trade)
             log.push_back(game.lists.alive.empty() && game.lists.teams.empty() &&
                           game.GetPlayerToIndex()[player.id] == -1
                           ? "destroy " + std::to_string(player.id) : "stale membership");
     };
-    manager->storage->defaults[5].entries = std::shared_ptr<c6::plot_yield::PropertyMap>(
-        new c6::plot_yield::PropertyMap, [&](auto* map) {
+    manager->storage->defaults[5].entries = std::shared_ptr<Simulation::PlotYield::PropertyMap>(
+        new Simulation::PlotYield::PropertyMap, [&](auto* map) {
             delete map;
             log.push_back(owner.players.HasInstance() ? "installed" : "defaults");
         });
@@ -450,11 +450,11 @@ void manager_storage() {
     { PlayerManager other; }
     check(owner.players.GetInstance() == replacement, "uninstalled manager preserves the current instance");
 
-    using c6::initialization::Initializer;
+    using Simulation::Initialization::Initializer;
     static_assert(!std::is_copy_constructible_v<Initializer> && !std::is_move_constructible_v<Initializer>);
     Game registry(parent, {});
     auto& external = registry.CreatePlayerManager();
-    std::weak_ptr<c6::initialization::EventManager> events;
+    std::weak_ptr<Simulation::Initialization::EventManager> events;
     {
         Initializer temporary{host.config, host.processor, host.gameplay, host.map_rng, host};
         temporary.components = &registry;
@@ -469,10 +469,10 @@ void manager_storage() {
 void player_lifetime() {
     CorePlayerComponent core;
     check(!core.parent && core.active, "standalone core starts active without a parent");
-    c6::initialization::Player owner;
+    GameCore::Player::Instance owner;
     owner.id = 7;
     {
-        PlayerComponent component;
+        GameCore::Player::Component::IInstance component;
         check(!component.parent && component.active, "player component uses core defaults");
         component.parent = &owner;
         component.active = false;
@@ -589,7 +589,7 @@ void base() {
 
 void expansion() {
     Fixture f;
-    XP2Game game(f.parent,f.resolve);
+    GameCore::XP2::Game::Instance game(f.parent,f.resolve);
     game.RegisterComponents();
     game.RegisterComponents();
     check(game.factories.size() == 34 && game.factories[0].name == "UnitManager" &&
@@ -611,7 +611,7 @@ void expansion() {
         };
     };
     auto map = game.CreateMap();
-    check(dynamic_cast<XP2Map*>(map.get()) && &map->parent == &game, "XP2 map constructor");
+    check(dynamic_cast<GameCore::XP2::Map::Instance*>(map.get()) && &map->parent == &game, "XP2 map constructor");
     map->RegisterComponents();
     map->CreateComponents();
     check(f.log == Log{"+Route","+Feature","+River","+Terrain","+Territories","+TerritoryBuilder"},

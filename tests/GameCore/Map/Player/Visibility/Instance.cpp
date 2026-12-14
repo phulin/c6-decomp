@@ -6,21 +6,21 @@
 #include <utility>
 
 namespace {
-using namespace c6;
-using namespace c6::visibility;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Visibility;
+namespace init = Simulation::Initialization;
 
 void check(bool success, const char* message) {
     if (!success) throw std::runtime_error(message);
 }
 
 struct Fixture : init::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map grid{5, 4, true, false};
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance grid{5, 4, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &grid};
-    Manager manager{game};
+    GameCore::Map::Player::Visibility::Manager manager{game};
 
     Fixture() {
         game.allocation = {7, 2, 63};
@@ -43,13 +43,13 @@ struct Fixture : init::Effects {
 };
 
 void layer_storage() {
-    Instance::Layer blank;
+    GameCore::Map::Player::Visibility::Instance::Layer blank;
     check(blank.id == UINT32_MAX && blank.index == UINT32_MAX && !blank.width &&
           !blank.GetSize() && !blank.IsInitialized(), "default layer has invalid keys");
     blank.Initialize(3, 3);
     blank.Initialize(0, 2);
     check(!blank.IsInitialized() && !blank.GetSize() && blank.width == 2, "empty resize releases counts");
-    Instance::Layer layer{99, 3};
+    GameCore::Map::Player::Visibility::Instance::Layer layer{99, 3};
     check(!layer.IsInitialized() && layer.GetIndex() == 3 && layer.GetSize() == 0, "empty layer");
     layer.Clear(-1);
     layer.Initialize(8, 4);
@@ -64,12 +64,12 @@ void layer_storage() {
     check(layer.GetCount(5) == 0 && layer.GetSize() == 6, "resize reallocates");
     auto* entry = layer.GetEntry(2);
     *entry = -7;
-    Instance::Layer moved{10, 2};
+    GameCore::Map::Player::Visibility::Instance::Layer moved{10, 2};
     moved.MoveCopy(std::move(layer));
     check(moved.id == 99 && moved.index == 3 && moved.width == 3 && moved.GetEntry(2) == entry &&
           moved.GetCount(2) == -7 && !layer.IsInitialized() && !layer.GetSize() &&
           layer.id == 99 && layer.index == 3 && layer.width == 3, "move transfers only storage ownership");
-    Instance::Layer again{std::move(moved)};
+    GameCore::Map::Player::Visibility::Instance::Layer again{std::move(moved)};
     check(again.GetEntry(2) == entry && !moved.IsInitialized() && moved.width == 3,
           "layer relocation preserves count addresses");
     layer.Initialize(6, 3);
@@ -79,7 +79,7 @@ void layer_storage() {
 }
 
 void layers() {
-    Instance v;
+    GameCore::Map::Player::Visibility::Instance v;
     check(v.Initialize(nullptr, 7, 5, 4, true, false), "initial allocation");
     v.InitializeVisibilityLayer();
     check(v.GetLayerIDIndex(sight) == 0 && v.GetLayerIDIndex(17) == UINT32_MAX, "sight layer");
@@ -128,13 +128,13 @@ void layers() {
 void setup() {
     Fixture f;
     auto& m = f.manager;
-    check(&Manager::GetInstance() == &m && m.IsValid(4, 3) && m.IsValid(PlotCoord{0, 0}) &&
+    check(&GameCore::Map::Player::Visibility::Manager::GetInstance() == &m && m.IsValid(4, 3) && m.IsValid(PlotCoord{0, 0}) &&
           !m.IsValid(-1, 1) && !m.IsValid(0, -1) && !m.IsValid(5, 0) && !m.IsValid(0, 4) &&
           !m.IsValid(PlotCoord{-1, 1}) && !m.IsValid(PlotCoord{5, 0}) && !m.IsValid(PlotCoord{0, 4}) &&
           m.IsValid(19u) && !m.IsValid(20u) && !m.IsValid(UINT32_MAX) && !m.IsValid(19),
           "manager checks dimensions before linearization and distinguishes plots from players");
-    Manager late{f.game};
-    check(&Manager::GetInstance() == &late && !late.GetPlayerCount(), "latest manager registered");
+    GameCore::Map::Player::Visibility::Manager late{f.game};
+    check(&GameCore::Map::Player::Visibility::Manager::GetInstance() == &late && !late.GetPlayerCount(), "latest manager registered");
     late.InitializePlayer(7);
     check(!late.IsValid(7), "uninitialized manager");
     f.game.DisableVisibilityUpdateMessages(true);
@@ -174,12 +174,12 @@ void setup() {
 }
 
 void indexed_views() {
-    Instance empty;
+    GameCore::Map::Player::Visibility::Instance empty;
     check(empty.GetPlayerID() == -1 && !empty.IsValid(0u) && !empty.GetLayerCount() &&
           !empty.GetNumRevealedHexes() && empty.GetOutgoingVisibility().empty() &&
           empty.GetOutgoingVisibilityBlockers().empty(), "unbound visibility state");
     Fixture f;
-    Manager m{f.game};
+    GameCore::Map::Player::Visibility::Manager m{f.game};
     check(!m.InitializeIndex(1, 2), "uninitialized manager rejects indexed allocation");
     m.Initialize(5, 4, true, false);
     check(!m.InitializeIndex(-1, 2) && m.GetVisibilityByIndex(1).GetPlayerID() == 2,
@@ -210,12 +210,12 @@ void indexed_views() {
 }
 
 void validate_contents() {
-    test::ConstructionFixture world;
+    Test::ConstructionFixture world;
     world.defs.resources.resize(2);
     world.defs.resources[1].hash = 0xfffffffe;
     world.defs.improvements.resize(1);
     world.defs.improvements[0].hash = 7;
-    Instance empty;
+    GameCore::Map::Player::Visibility::Instance empty;
     empty.Validate(world.builder);
     check(!empty.GetLayerCount(), "validation never creates missing layers");
     Fixture f;
@@ -274,7 +274,7 @@ void plot_queries() {
     v.SetGroupVisibilityCount(combined, 5, 2);
     check(v.IsVisible(5u) && v.IsVisible({0, 1}) && v.IsVisible(0, 1) && !v.IsVisible(20u) &&
           v.GetRevealedState(0, 1) == State::visible, "combined sight");
-    Builder builder{m};
+    Visibility::Builder builder{m};
     builder.SetRevealed(7, 5, false);
     check(!v.IsRevealed(5) && v.GetNumRevealedHexes() == 1 && v.GetRevealedState(5u) == State::visible,
           "plot visibility takes precedence");
@@ -288,9 +288,9 @@ void unit_queries() {
     Fixture f;
     auto& m = f.manager;
     auto& v = m.EditVisibility(7);
-    movement::Unit movement;
-    combat::MeleeUnit health;
-    skip_turn::Operations ops;
+    Simulation::Movement::Unit movement;
+    Combat::MeleeUnit health;
+    SkipTurn::Operations ops;
     TurnUnit unit{movement, health, ops};
     std::optional<bool> team = false;
     m.effects.team_visibility = [&](const TurnUnit&) { return team; };
@@ -337,7 +337,7 @@ void sharing() {
     check(v.RemoveOutgoingVisibilityBlocker(2) && !v.RemoveOutgoingVisibilityBlocker(2), "last blocker");
     f.game.local_observer = 2;
     std::vector<Id> visited;
-    m.effects.view_plot_contents = [&](Id player, Id, Id, bool, State, NotificationTarget) {
+    m.effects.view_plot_contents = [&](Id player, Id, Id, bool, State, GameCore::Player::ComponentID) {
         visited.push_back(player);
     };
     check(m.ChangeVisibilityCount(7, 6, 1, 0) == State::visible && visited == std::vector<Id>{2} &&
@@ -357,20 +357,20 @@ void transitions() {
     Fixture f;
     auto& m = f.manager;
     auto& v = m.EditVisibility(7);
-    const NotificationTarget source{7, 4, 123};
+    const GameCore::Player::ComponentID source{7, 4, 123};
     const auto stealth = m.GetHiddenVisibilityLayerID(0);
     std::string order;
     Id last_origin = -3, last_range = 0, view_origin = -3;
     bool first = false;
     State reported = State::unknown;
     Index mask = 0;
-    m.effects.update_revealed_at = [&](const Map::Plot* plot, Id player) {
+    m.effects.update_revealed_at = [&](const GameCore::Map::IInstance::Plot* plot, Id player) {
         check(player == 7 && plot == f.grid.GetPlot(8) && v.IsRevealed(8) && v.IsVisible(8),
               "resource update sees committed discovery and sight");
         order += 'R';
     };
     m.effects.propagate = [&](Id player, Id plot, State state, Index bits, bool initial,
-                              Id origin, Id range, NotificationTarget unit) {
+                              Id origin, Id range, GameCore::Player::ComponentID unit) {
         check(player == 7 && plot == 8 && state == v.GetRevealedState(8) &&
               unit == (bits == 3 ? no_source : source), "observer arguments");
         order += 'P';
@@ -381,7 +381,7 @@ void transitions() {
         last_range = range;
     };
     m.effects.view_plot_contents = [&](Id player, Id plot, Id origin, bool initial, State state,
-                                      NotificationTarget unit) {
+                                      GameCore::Player::ComponentID unit) {
         check(player == 7 && plot == 8 && state == v.GetRevealedState(8) &&
               initial == first && unit == source, "view arguments");
         view_origin = origin;
@@ -436,7 +436,7 @@ void discovery() {
     auto& v = m.EditVisibility(7);
     std::vector<Id> seen;
     m.effects.propagate = [&](Id, Id plot, State state, Index mask, bool first,
-                              Id origin, Id range, NotificationTarget source) {
+                              Id origin, Id range, GameCore::Player::ComponentID source) {
         check(state == State::revealed && mask == 255 && first && origin == plot &&
               range == 1 && source == no_source, "radius arguments");
         seen.push_back(plot);

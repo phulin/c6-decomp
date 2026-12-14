@@ -5,12 +5,12 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Collections/Diplomatic.hpp"
 
-namespace c6::modifiers::collections {
+namespace Simulation::Modifiers::Collections {
 
 struct CombatRoster {
     DiplomaticRoster& groups;
-    combat::CombatProposals& proposals;
-    std::function<const combat::MeleeUnit*(const Object&)> unit{};
+    GameEffects::CombatProposals& proposals;
+    std::function<const Combat::MeleeUnit*(const Object&)> unit{};
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };
 
@@ -19,18 +19,22 @@ public:
     explicit CombatCollection(CombatRoster& roster) : DiplomaticCollection(roster.groups), roster_(roster) {}
 protected:
     CombatRoster& roster_;
-    combat::CombatProposals* proposals_ = nullptr;
+    GameEffects::CombatProposals* proposals_ = nullptr;
 };
 
-struct PlayerCombat final : CombatCollection {
-    using CombatCollection::CombatCollection;
+}
+
+namespace GameEffects::Collections {
+
+struct PlayerCombat final : Simulation::Modifiers::Collections::CombatCollection {
+    using Simulation::Modifiers::Collections::CombatCollection::CombatCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects&) override;
-    bool ObjectRelevant(const Object&) const;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
     bool OnInitialize() override;
-    void OnCombatProposed(const Object&);
+    void OnCombatProposed(const Simulation::Modifiers::Object&);
 private:
-    Id player_ = -1;
+    Simulation::Modifiers::Id player_ = -1;
 
 public:
     // XP2 declaration 0x2341330
@@ -41,16 +45,16 @@ public:
     static void Construct();
 };
 
-struct UnitCombat final : CombatCollection {
+struct UnitCombat final : Simulation::Modifiers::Collections::CombatCollection {
     // Linux XP2 RVA 0x2467f50
-    explicit UnitCombat(CombatRoster& roster) : CombatCollection(roster) {}
+    explicit UnitCombat(Simulation::Modifiers::Collections::CombatRoster& roster) : Simulation::Modifiers::Collections::CombatCollection(roster) {}
     static std::string_view GetTypeName();
-    bool GetItems(Objects&) override;
-    bool ObjectRelevant(const Object&) const;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
     bool OnInitialize() override;
-    void OnCombatProposed(const Object&);
+    void OnCombatProposed(const Simulation::Modifiers::Object&);
 private:
-    combat::ParticipantID unit_{};
+    Simulation::Combat::ParticipantID unit_{};
 
 public:
     // XP2 declaration 0x2343340
@@ -59,30 +63,30 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct AllianceCombats final : CombatCollection {
-    explicit AllianceCombats(CombatRoster&);
+struct AllianceCombats final : Simulation::Modifiers::Collections::CombatCollection {
+    explicit AllianceCombats(Simulation::Modifiers::Collections::CombatRoster&);
     AllianceCombats(const AllianceCombats&) = delete;
     AllianceCombats& operator=(const AllianceCombats&) = delete;
     ~AllianceCombats() override;
     static std::string_view GetTypeName();
-    bool GetItems(Objects&) override;
-    bool ObjectRelevant(const Object&) const;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
     bool OnInitialize() override;
-    void OnCombatProposed(const Object&);
+    void OnCombatProposed(const Simulation::Modifiers::Object&);
 private:
-    Id m_PlayerA = 0, m_PlayerB = 0;
+    Simulation::Modifiers::Id m_PlayerA = 0, m_PlayerB = 0;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct EmergencyCombats final : CombatCollection {
-    using CombatCollection::CombatCollection;
+struct EmergencyCombats final : Simulation::Modifiers::Collections::CombatCollection {
+    using Simulation::Modifiers::Collections::CombatCollection::CombatCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects&) override;
-    bool ObjectRelevant(const Object&) const;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
     bool OnInitialize() override;
-    void OnCombatProposed(const Object&);
+    void OnCombatProposed(const Simulation::Modifiers::Object&);
 
 public:
     // XP2 declaration 0x239c240
@@ -93,4 +97,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::modifiers::collections
+} // namespace GameEffects::Collections

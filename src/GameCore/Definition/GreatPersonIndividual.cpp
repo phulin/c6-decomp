@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,42 +7,42 @@ namespace GameCore::Definition {
 void GreatPersonIndividual::SetActionEffectTextOverride(const char* actionEffectTextOverride) {
     if (actionEffectTextOverride) m_ActionEffectTextOverride = actionEffectTextOverride;
     else m_ActionEffectTextOverride.reset();
-    m_ActionEffectTextOverrideHash = actionEffectTextOverride ? c6::initialization::MakeHash(actionEffectTextOverride) : 0;
+    m_ActionEffectTextOverrideHash = actionEffectTextOverride ? GameCore::Utilities::MakeHash(actionEffectTextOverride) : 0;
 }
 
 // Linux XP2 RVA 0x21fc650
 void GreatPersonIndividual::SetActionNameTextOverride(const char* actionNameTextOverride) {
     if (actionNameTextOverride) m_ActionNameTextOverride = actionNameTextOverride;
     else m_ActionNameTextOverride.reset();
-    m_ActionNameTextOverrideHash = actionNameTextOverride ? c6::initialization::MakeHash(actionNameTextOverride) : 0;
+    m_ActionNameTextOverrideHash = actionNameTextOverride ? GameCore::Utilities::MakeHash(actionNameTextOverride) : 0;
 }
 
 // Linux XP2 RVA 0x21fc6d0
 void GreatPersonIndividual::SetActionRequiresCityGreatWorkObjectType(const char* actionRequiresCityGreatWorkObjectType) {
     if (actionRequiresCityGreatWorkObjectType) m_ActionRequiresCityGreatWorkObjectType = actionRequiresCityGreatWorkObjectType;
     else m_ActionRequiresCityGreatWorkObjectType.reset();
-    m_ActionRequiresCityGreatWorkObjectTypeHash = actionRequiresCityGreatWorkObjectType ? c6::initialization::MakeHash(actionRequiresCityGreatWorkObjectType) : 0;
+    m_ActionRequiresCityGreatWorkObjectTypeHash = actionRequiresCityGreatWorkObjectType ? GameCore::Utilities::MakeHash(actionRequiresCityGreatWorkObjectType) : 0;
 }
 
 // Linux XP2 RVA 0x21fc750
 void GreatPersonIndividual::SetActionRequiresCompletedDistrictType(const char* actionRequiresCompletedDistrictType) {
     if (actionRequiresCompletedDistrictType) m_ActionRequiresCompletedDistrictType = actionRequiresCompletedDistrictType;
     else m_ActionRequiresCompletedDistrictType.reset();
-    m_ActionRequiresCompletedDistrictTypeHash = actionRequiresCompletedDistrictType ? c6::initialization::MakeHash(actionRequiresCompletedDistrictType) : 0;
+    m_ActionRequiresCompletedDistrictTypeHash = actionRequiresCompletedDistrictType ? GameCore::Utilities::MakeHash(actionRequiresCompletedDistrictType) : 0;
 }
 
 // Linux XP2 RVA 0x21fc7d0
 void GreatPersonIndividual::SetActionRequiresMilitaryUnitDomain(const char* actionRequiresMilitaryUnitDomain) {
     if (actionRequiresMilitaryUnitDomain) m_ActionRequiresMilitaryUnitDomain = actionRequiresMilitaryUnitDomain;
     else m_ActionRequiresMilitaryUnitDomain.reset();
-    m_ActionRequiresMilitaryUnitDomainHash = actionRequiresMilitaryUnitDomain ? c6::initialization::MakeHash(actionRequiresMilitaryUnitDomain) : 0;
+    m_ActionRequiresMilitaryUnitDomainHash = actionRequiresMilitaryUnitDomain ? GameCore::Utilities::MakeHash(actionRequiresMilitaryUnitDomain) : 0;
 }
 
 // Linux XP2 RVA 0x21fc850
 void GreatPersonIndividual::SetActionRequiresMissingBuildingType(const char* actionRequiresMissingBuildingType) {
     if (actionRequiresMissingBuildingType) m_ActionRequiresMissingBuildingType = actionRequiresMissingBuildingType;
     else m_ActionRequiresMissingBuildingType.reset();
-    m_ActionRequiresMissingBuildingTypeHash = actionRequiresMissingBuildingType ? c6::initialization::MakeHash(actionRequiresMissingBuildingType) : 0;
+    m_ActionRequiresMissingBuildingTypeHash = actionRequiresMissingBuildingType ? GameCore::Utilities::MakeHash(actionRequiresMissingBuildingType) : 0;
 }
 
 // Linux XP2 RVA 0x21fc8d0
@@ -61,28 +61,28 @@ void GreatPersonIndividual::SetActionRequiresNearbyUnitWithTagB(const char* acti
 void GreatPersonIndividual::SetActionRequiresOnOrAdjacentFeatureType(const char* actionRequiresOnOrAdjacentFeatureType) {
     if (actionRequiresOnOrAdjacentFeatureType) m_ActionRequiresOnOrAdjacentFeatureType = actionRequiresOnOrAdjacentFeatureType;
     else m_ActionRequiresOnOrAdjacentFeatureType.reset();
-    m_ActionRequiresOnOrAdjacentFeatureTypeHash = actionRequiresOnOrAdjacentFeatureType ? c6::initialization::MakeHash(actionRequiresOnOrAdjacentFeatureType) : 0;
+    m_ActionRequiresOnOrAdjacentFeatureTypeHash = actionRequiresOnOrAdjacentFeatureType ? GameCore::Utilities::MakeHash(actionRequiresOnOrAdjacentFeatureType) : 0;
 }
 
 // Linux XP2 RVA 0x21fca30
 void GreatPersonIndividual::SetActionRequiresUnitMilitaryFormation(const char* actionRequiresUnitMilitaryFormation) {
     if (actionRequiresUnitMilitaryFormation) m_ActionRequiresUnitMilitaryFormation = actionRequiresUnitMilitaryFormation;
     else m_ActionRequiresUnitMilitaryFormation.reset();
-    m_ActionRequiresUnitMilitaryFormationHash = actionRequiresUnitMilitaryFormation ? c6::initialization::MakeHash(actionRequiresUnitMilitaryFormation) : 0;
+    m_ActionRequiresUnitMilitaryFormationHash = actionRequiresUnitMilitaryFormation ? GameCore::Utilities::MakeHash(actionRequiresUnitMilitaryFormation) : 0;
 }
 
 // Linux XP2 RVA 0x21fcab0
 void GreatPersonIndividual::SetBirthEffectTextOverride(const char* birthEffectTextOverride) {
     if (birthEffectTextOverride) m_BirthEffectTextOverride = birthEffectTextOverride;
     else m_BirthEffectTextOverride.reset();
-    m_BirthEffectTextOverrideHash = birthEffectTextOverride ? c6::initialization::MakeHash(birthEffectTextOverride) : 0;
+    m_BirthEffectTextOverrideHash = birthEffectTextOverride ? GameCore::Utilities::MakeHash(birthEffectTextOverride) : 0;
 }
 
 // Linux XP2 RVA 0x21fcb30
 void GreatPersonIndividual::SetBirthNameTextOverride(const char* birthNameTextOverride) {
     if (birthNameTextOverride) m_BirthNameTextOverride = birthNameTextOverride;
     else m_BirthNameTextOverride.reset();
-    m_BirthNameTextOverrideHash = birthNameTextOverride ? c6::initialization::MakeHash(birthNameTextOverride) : 0;
+    m_BirthNameTextOverrideHash = birthNameTextOverride ? GameCore::Utilities::MakeHash(birthNameTextOverride) : 0;
 }
 
 // Linux XP2 RVA 0x21fcbb0
@@ -93,7 +93,7 @@ void GreatPersonIndividual::SetEraType(const char* eraType) {
 // Linux XP2 RVA 0x21fcbd0
 void GreatPersonIndividual::SetGender(const char* gender) {
     m_Gender = gender ? gender : "";
-    m_GenderHash = gender ? c6::initialization::MakeHash(gender) : 0;
+    m_GenderHash = gender ? GameCore::Utilities::MakeHash(gender) : 0;
 }
 
 // Linux XP2 RVA 0x21fcc10
@@ -104,7 +104,7 @@ void GreatPersonIndividual::SetGreatPersonClassType(const char* greatPersonClass
 // Linux XP2 RVA 0x21fcc30
 void GreatPersonIndividual::SetGreatPersonIndividualType(const char* greatPersonIndividualType) {
     m_GreatPersonIndividualType = greatPersonIndividualType ? greatPersonIndividualType : "";
-    m_GreatPersonIndividualTypeHash = greatPersonIndividualType ? c6::initialization::MakeHash(greatPersonIndividualType) : 0;
+    m_GreatPersonIndividualTypeHash = greatPersonIndividualType ? GameCore::Utilities::MakeHash(greatPersonIndividualType) : 0;
 }
 
 // Linux XP2 RVA 0x21fcc70

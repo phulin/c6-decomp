@@ -13,15 +13,27 @@
 #include <span>
 #include <vector>
 
-namespace c6::civics { struct PlayerCulture; }
+namespace GameCore::Player {
 
-namespace c6::initialization { struct Player; struct Initializer; }
-namespace c6::trade { struct Manager; struct CityTrade; struct Route; }
+struct Culture;
 
-namespace c6::identity {
+struct Instance;
+
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization { struct Initializer; }
+namespace GameCore::Trade { struct Manager; }
+namespace GameCore::City { struct Trade; }
+namespace GameCore::Trade { struct Route; }
+
+namespace Simulation::Identity {
 
 using Int = std::int32_t;
-struct CulturalIdentity;
+}
+
+namespace GameCore::City { struct CulturalIdentity; }
+
+namespace Simulation::Identity {
 struct Context;
 
 struct Rules {
@@ -43,7 +55,7 @@ struct Rules {
 };
 
 struct Governor {
-    const CulturalIdentity* assigned = nullptr;
+    const GameCore::City::CulturalIdentity* assigned = nullptr;
     bool ignore_pressure = false;
     Int domestic = 0, foreign = 0, domestic_once = 0, foreign_once = 0;
 };
@@ -56,56 +68,60 @@ struct PlayerCulturalIdentity {
     Int pillage_foreign = 0, pillage_local = 0, skip_free_city = 0;
     Int foreign_work_q8 = 0, domestic_work_q8 = 0;
     Int foreign_wonder_q8 = 0, domestic_wonder_q8 = 0, loyal_coast = 0;
-    const initialization::Player* parent = nullptr;
+    const GameCore::Player::Instance* parent = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
 };
 
-struct Player : PlayerCulturalIdentity {
-    Int id = -1;
-    bool major = true, minor = false, free_cities = false;
-    Int home_continent = -1, cultural_ally = -1;
-    std::vector<Int> met{}, teammates{};
-    const civics::PlayerCulture* culture = nullptr;
-    std::vector<Governor> governors{};
-    const CulturalIdentity* capital = nullptr;
-    Int excess_score = 0;
-    Int founded_religion = -1, most_tokens = 0;
-    std::optional<float> free_city_factor{};  // Difficulty property 0xdaee0b65.
-    Int extra_starting_population_off_continent = 0;
+}
 
-    void Initialize(const initialization::Player&);
+namespace GameCore::Player {
+
+struct CulturalIdentity : Simulation::Identity::PlayerCulturalIdentity {
+    Simulation::Identity::Int id = -1;
+    bool major = true, minor = false, free_cities = false;
+    Simulation::Identity::Int home_continent = -1, cultural_ally = -1;
+    std::vector<Simulation::Identity::Int> met{}, teammates{};
+    const Culture* culture = nullptr;
+    std::vector<Simulation::Identity::Governor> governors{};
+    const GameCore::City::CulturalIdentity* capital = nullptr;
+    Simulation::Identity::Int excess_score = 0;
+    Simulation::Identity::Int founded_religion = -1, most_tokens = 0;
+    std::optional<float> free_city_factor{};  // Difficulty property 0xdaee0b65.
+    Simulation::Identity::Int extra_starting_population_off_continent = 0;
+
+    void Initialize(const Instance&);
     void Reset();
     void Uninitialize();
-    [[nodiscard]] const initialization::Player& GetPlayer() const;
-    void ChangeExtraCapitalPressureRadius(Int delta);
-    [[nodiscard]] Int GetIdentityPerTurnForDomesticTradeRouteOrigin() const;
-    void ChangeIdentityPerTurnForTradeRouteOrigin(Int delta_q8);
-    [[nodiscard]] Int GetMartialLawModifier() const;
-    void ChangeMartialLawModifier(Int delta);
-    [[nodiscard]] Int GetPostCombatLocalLoyalty() const;
-    void ChangePostCombatLocalLoyalty(Int delta);
-    [[nodiscard]] Int GetPostCombatForeignLoyalty() const;
-    void ChangePostCombatForeignLoyalty(Int delta);
-    [[nodiscard]] Int GetAdditionalGoldenAgePostCombatLoyalty() const;
-    void ChangeAdditionalGoldenAgePostCombatLoyalty(Int delta);
-    [[nodiscard]] Int GetPostPillageLocalLoyalty() const;
-    void ChangePostPillageLocalLoyalty(Int delta);
-    [[nodiscard]] Int GetPostPillageForeignLoyalty() const;
-    void ChangePostPillageForeignLoyalty(Int delta);
+    [[nodiscard]] const Instance& GetPlayer() const;
+    void ChangeExtraCapitalPressureRadius(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnForDomesticTradeRouteOrigin() const;
+    void ChangeIdentityPerTurnForTradeRouteOrigin(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetMartialLawModifier() const;
+    void ChangeMartialLawModifier(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetPostCombatLocalLoyalty() const;
+    void ChangePostCombatLocalLoyalty(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetPostCombatForeignLoyalty() const;
+    void ChangePostCombatForeignLoyalty(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetAdditionalGoldenAgePostCombatLoyalty() const;
+    void ChangeAdditionalGoldenAgePostCombatLoyalty(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetPostPillageLocalLoyalty() const;
+    void ChangePostPillageLocalLoyalty(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetPostPillageForeignLoyalty() const;
+    void ChangePostPillageForeignLoyalty(Simulation::Identity::Int delta);
     [[nodiscard]] bool GetSkipFreeCityStep() const;
-    void ChangeGetSkipFreeCityStep(Int delta);
-    [[nodiscard]] Int GetDomesticIdentityPerTurnFromNearbyGreatWorks() const;
-    void ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(Int delta_q8);
-    [[nodiscard]] Int GetForeignIdentityPerTurnFromNearbyGreatWorks() const;
-    void ChangeForeignIdentityPerTurnFromNearbyGreatWorks(Int delta_q8);
-    [[nodiscard]] Int GetDomesticIdentityPerTurnFromNearbyWonders() const;
-    void ChangeDomesticIdentityPerTurnFromNearbyWonders(Int delta_q8);
-    [[nodiscard]] Int GetForeignIdentityPerTurnFromNearbyWonders() const;
-    void ChangeForeignIdentityPerTurnFromNearbyWonders(Int delta_q8);
+    void ChangeGetSkipFreeCityStep(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetDomesticIdentityPerTurnFromNearbyGreatWorks() const;
+    void ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetForeignIdentityPerTurnFromNearbyGreatWorks() const;
+    void ChangeForeignIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetDomesticIdentityPerTurnFromNearbyWonders() const;
+    void ChangeDomesticIdentityPerTurnFromNearbyWonders(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetForeignIdentityPerTurnFromNearbyWonders() const;
+    void ChangeForeignIdentityPerTurnFromNearbyWonders(Simulation::Identity::Int delta_q8);
     [[nodiscard]] bool IsAlwaysLoyalCoastalHomeContinent() const;
-    void ChangeAlwaysLoyalCoastalHomeContinentCount(Int delta);
-    [[nodiscard]] Int GetCapitalPressureRadius(const Rules&) const;
-    [[nodiscard]] Int GetCivWideLoyaltyPerCivilian(const Rules&, bool has_parent = true) const;
+    void ChangeAlwaysLoyalCoastalHomeContinentCount(Simulation::Identity::Int delta);
+    [[nodiscard]] Simulation::Identity::Int GetCapitalPressureRadius(const Simulation::Identity::Rules&) const;
+    [[nodiscard]] Simulation::Identity::Int GetCivWideLoyaltyPerCivilian(const Simulation::Identity::Rules&, bool has_parent = true) const;
 
 public:
     // XP2 declaration 0x2a6c060
@@ -115,30 +131,34 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::Identity {
+
 struct Context {
     // Borrowed collections in manager order. Include the activated city.
-    const Map* map = nullptr;
-    std::span<const Player> alive{};
-    std::span<const CulturalIdentity* const> cities{};
+    const GameCore::Map::IInstance* map = nullptr;
+    std::span<const GameCore::Player::CulturalIdentity> alive{};
+    std::span<const GameCore::City::CulturalIdentity* const> cities{};
     Rules rules{};
     Economic economic{100};
     // Without these world queries, assume no starvation and content citizens.
-    std::function<Int(const CulturalIdentity&)> food_yield_q8{}, amenities{};
-    std::function<void(const CulturalIdentity&)> signal{};
-    std::function<void(const CulturalIdentity&, std::uint32_t, std::optional<Int>)> event{};
-    std::function<void(const CulturalIdentity&, std::uint32_t)> notify{};
+    std::function<Int(const GameCore::City::CulturalIdentity&)> food_yield_q8{}, amenities{};
+    std::function<void(const GameCore::City::CulturalIdentity&)> signal{};
+    std::function<void(const GameCore::City::CulturalIdentity&, std::uint32_t, std::optional<Int>)> event{};
+    std::function<void(const GameCore::City::CulturalIdentity&, std::uint32_t)> notify{};
     // Plot queries default to the city owner and continent on occupied plots.
     std::function<Int(PlotCoord)> plot_owner{}, continent{};
     Int starting_capital_population = 0, starting_other_population = 0;
 
     // An allocated owner may receive a city before its revival signal.
     // Keep these identities out of living-player iteration and find().
-    std::span<const Player> inactive{};
-    const trade::Manager* routes = nullptr;
+    std::span<const GameCore::Player::CulturalIdentity> inactive{};
+    const GameCore::Trade::Manager* routes = nullptr;
     std::function<bool(PlotCoord)> coastal_land{};
-    [[nodiscard]] const Player* find(Int id) const;
-    [[nodiscard]] const Player& player(Int id) const;
-    [[nodiscard]] const CulturalIdentity* at(PlotCoord location) const;
+    [[nodiscard]] const GameCore::Player::CulturalIdentity* find(Int id) const;
+    [[nodiscard]] const GameCore::Player::CulturalIdentity& player(Int id) const;
+    [[nodiscard]] const GameCore::City::CulturalIdentity* at(PlotCoord location) const;
 };
 
 struct Presence {
@@ -146,16 +166,20 @@ struct Presence {
     bool rejected;
 };
 
+}
+
+namespace GameCore::City {
+
 struct CityIdentityPressure {
     const CulturalIdentity* source;
-    Int ownership_q8 = 0, population_q8 = 0, age_q8 = 0, modifiers_q8 = 0;
+    Simulation::Identity::Int ownership_q8 = 0, population_q8 = 0, age_q8 = 0, modifiers_q8 = 0;
 
     CityIdentityPressure(const CulturalIdentity* city) : source(city) {}
     CityIdentityPressure(const CityIdentityPressure&);
     CityIdentityPressure(CityIdentityPressure&&) noexcept;
     CityIdentityPressure& operator=(const CityIdentityPressure&) = default;
     CityIdentityPressure& operator=(CityIdentityPressure&&) = default;
-    [[nodiscard]] Int GetIdentityPressureTotal() const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPressureTotal() const;
 
 public:
     // XP2 declaration 0x287ec60
@@ -166,8 +190,12 @@ public:
     GameCore::City::CityIdentityPressure & Assign(GameCore::City::CityIdentityPressure &&);
 };
 
+} // namespace GameCore::City
+
+namespace Simulation::Identity {
+
 struct NearbyPressure {
-    const CulturalIdentity* source;
+    const GameCore::City::CulturalIdentity* source;
     Int player, amount_q8;
 };
 using Nearby = std::vector<NearbyPressure>;
@@ -180,10 +208,10 @@ struct PressureQuery {
     bool assume_owner = false;
 
     [[nodiscard]] bool CanIgnoreIdentityPressureFromPlayer(Int source) const;
-    void VisitPlot(const Map::Plot*, Int& domestic_q8, Int& foreign_q8,
-        std::vector<CityIdentityPressure>* details) const;
+    void VisitPlot(const GameCore::Map::IInstance::Plot*, Int& domestic_q8, Int& foreign_q8,
+        std::vector<GameCore::City::CityIdentityPressure>* details) const;
     [[nodiscard]] Int GetLoyaltyPerTurnFromIdentityPressureRatio(
-        std::vector<CityIdentityPressure>* details = nullptr, bool raw = false) const;
+        std::vector<GameCore::City::CityIdentityPressure>* details = nullptr, bool raw = false) const;
 };
 
 struct District {
@@ -212,7 +240,7 @@ struct CulturalIdentityState {
     Int always_loyal = 0, per_turn_q8 = 0, cached_level = -1, extra_citizen_q8 = 0;
     Trend trend = Trend::steady;
     Int turns = -1;
-    const trade::CityTrade* trade_city = nullptr;
+    const GameCore::City::Trade* trade_city = nullptr;
 
     Int governor_domestic_q8 = 0, governor_foreign_q8 = 0;
     Int last_loss_notification = INT32_MIN, martial_law_target = -1;
@@ -221,86 +249,90 @@ struct CulturalIdentityState {
 
 };
 
-struct CulturalIdentity : CulturalIdentityState {
-    AutoArchive archive;
-    CulturalIdentity(const City&, Int owner, PlotCoord, Int original = -1, Int previous = -1,
-                     Int liberated_by = -1, Int starting_loyalty = 100, ArchiveSync* = nullptr);
+}
+
+namespace GameCore::City {
+
+struct CulturalIdentity : Simulation::Identity::CulturalIdentityState {
+    FAutoArchive archive;
+    CulturalIdentity(const Simulation::City&, Simulation::Identity::Int owner, Simulation::PlotCoord, Simulation::Identity::Int original = -1, Simulation::Identity::Int previous = -1,
+                     Simulation::Identity::Int liberated_by = -1, Simulation::Identity::Int starting_loyalty = 100, Simulation::ArchiveSync* = nullptr);
     CulturalIdentity(const CulturalIdentity&);
     ~CulturalIdentity();
-    void BindArchive(ArchiveSync*);
-    [[nodiscard]] const City& GetCity() const;
-    void Initialize(Int starting_loyalty);
+    void BindArchive(Simulation::ArchiveSync*);
+    [[nodiscard]] const Simulation::City& GetCity() const;
+    void Initialize(Simulation::Identity::Int starting_loyalty);
     void Uninitialize();
-    [[nodiscard]] Int GetMartialLawTarget() const;
+    [[nodiscard]] Simulation::Identity::Int GetMartialLawTarget() const;
     [[nodiscard]] bool IsMartialLaw() const;
-    void BeginMartialLaw(const initialization::Initializer&, Int previous);
+    void BeginMartialLaw(const Simulation::Initialization::Initializer&, Simulation::Identity::Int previous);
     void EndMartialLaw();
-    [[nodiscard]] static Int CalculateIdentityPerTurnAtLocation(const Context&, Int owner, Int source, PlotCoord);
-    [[nodiscard]] static Int CalculateLoyaltyPerTurnAtPlot(const Context&, Int owner, PlotCoord, bool assume_owner);
-    [[nodiscard]] static bool MatchesAccumulation(Int player, const Presence&);
-    [[nodiscard]] static bool MatchesRejectionQuery(Int player, const Presence&);
-    [[nodiscard]] static bool MatchesRejectionUpdate(Int player, const Presence&);
+    [[nodiscard]] static Simulation::Identity::Int CalculateIdentityPerTurnAtLocation(const Simulation::Identity::Context&, Simulation::Identity::Int owner, Simulation::Identity::Int source, Simulation::PlotCoord);
+    [[nodiscard]] static Simulation::Identity::Int CalculateLoyaltyPerTurnAtPlot(const Simulation::Identity::Context&, Simulation::Identity::Int owner, Simulation::PlotCoord, bool assume_owner);
+    [[nodiscard]] static bool MatchesAccumulation(Simulation::Identity::Int player, const Simulation::Identity::Presence&);
+    [[nodiscard]] static bool MatchesRejectionQuery(Simulation::Identity::Int player, const Simulation::Identity::Presence&);
+    [[nodiscard]] static bool MatchesRejectionUpdate(Simulation::Identity::Int player, const Simulation::Identity::Presence&);
 
-    void VisitOutgoingRoute(const trade::Route&, Int rate_q8, Int& total_q8) const;
-    [[nodiscard]] Int GetLoyaltyFromGreatWorksCitizen() const;
-    void ChangeLoyaltyFromGreatWorksCitizen(Int delta);
+    void VisitOutgoingRoute(const GameCore::Trade::Route&, Simulation::Identity::Int rate_q8, Simulation::Identity::Int& total_q8) const;
+    [[nodiscard]] Simulation::Identity::Int GetLoyaltyFromGreatWorksCitizen() const;
+    void ChangeLoyaltyFromGreatWorksCitizen(Simulation::Identity::Int delta);
 
-    [[nodiscard]] Int GetLoyalty() const;
-    [[nodiscard]] Int GetLastLoyaltyChnage() const;
-    [[nodiscard]] Int GetTransferPlayer() const;
-    [[nodiscard]] Int GetExtraIdentityPerTurnPerCitizen() const;
-    void ChangeExtraIdentityPerTurnPerCitizen(Int delta_q8);
-    [[nodiscard]] Int GetIdentityPerTurnFromModifiers() const;
-    void ChangeIdentityPerTurnFromModifiers(const Context&, Int delta_q8);
-    [[nodiscard]] Int GetIdentityPressureFromAges(Int target) const;
-    void ChangeIdentityPressureFromAges(Int delta_q8);
-    [[nodiscard]] Int GetIdentityPressureFromModifiers(Int target) const;
-    void ChangeIdentityPressureFromModifiers(Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetLoyalty() const;
+    [[nodiscard]] Simulation::Identity::Int GetLastLoyaltyChnage() const;
+    [[nodiscard]] Simulation::Identity::Int GetTransferPlayer() const;
+    [[nodiscard]] Simulation::Identity::Int GetExtraIdentityPerTurnPerCitizen() const;
+    void ChangeExtraIdentityPerTurnPerCitizen(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromModifiers() const;
+    void ChangeIdentityPerTurnFromModifiers(const Simulation::Identity::Context&, Simulation::Identity::Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPressureFromAges(Simulation::Identity::Int target) const;
+    void ChangeIdentityPressureFromAges(Simulation::Identity::Int delta_q8);
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPressureFromModifiers(Simulation::Identity::Int target) const;
+    void ChangeIdentityPressureFromModifiers(Simulation::Identity::Int delta_q8);
 
-    [[nodiscard]] Int GetIdentityPressureFromOwnership(const Rules&, Int target) const;
-    [[nodiscard]] Int GetIdentityPerTurnPerCitizen(const Context&) const;
-    [[nodiscard]] Int GetIdentityPressureFromPopulation(const Context&, PlotCoord target) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromOwnership(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromMartialLaw(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromOccupation(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromStarvation(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromTradeRoutes(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromGovernor() const;
-    [[nodiscard]] Int GetIdentityPerTurnFromHappiness(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromReligion(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromInfluenceTokens(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromFreeCities(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromCityStates(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromOriginalOwnership(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromOwnershipBeforeOccupation(const Context&) const;
-    [[nodiscard]] Int GetIdentityPerTurnFromCapitalRadius(const Context&, Int source) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPressureFromOwnership(const Simulation::Identity::Rules&, Simulation::Identity::Int target) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnPerCitizen(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPressureFromPopulation(const Simulation::Identity::Context&, Simulation::PlotCoord target) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromOwnership(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromMartialLaw(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromOccupation(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromStarvation(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromTradeRoutes(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromGovernor() const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromHappiness(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromReligion(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromInfluenceTokens(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromFreeCities(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromCityStates(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromOriginalOwnership(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromOwnershipBeforeOccupation(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromCapitalRadius(const Simulation::Identity::Context&, Simulation::Identity::Int source) const;
 
     // source == -1 enumerates all living players.
-    Int GetIdentityPerTurnFromNearbyGovernors(const Context&, Int source, Nearby* = nullptr) const;
-    Int GetIdentityPerTurnFromNearbyGreatWorks(const Context&, Int source, Nearby* = nullptr) const;
-    Int GetIdentityPerTurnFromNearbyWonders(const Context&, Int source, Nearby* = nullptr) const;
-    Int GovernorPressure(const Context&, const Player&, Nearby*) const;
-    Int GreatWorkPressure(const Context&, const Player&, Nearby*) const;
-    Int WonderPressure(const Context&, const Player&, Nearby*) const;
+    Simulation::Identity::Int GetIdentityPerTurnFromNearbyGovernors(const Simulation::Identity::Context&, Simulation::Identity::Int source, Simulation::Identity::Nearby* = nullptr) const;
+    Simulation::Identity::Int GetIdentityPerTurnFromNearbyGreatWorks(const Simulation::Identity::Context&, Simulation::Identity::Int source, Simulation::Identity::Nearby* = nullptr) const;
+    Simulation::Identity::Int GetIdentityPerTurnFromNearbyWonders(const Simulation::Identity::Context&, Simulation::Identity::Int source, Simulation::Identity::Nearby* = nullptr) const;
+    Simulation::Identity::Int GovernorPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&, Simulation::Identity::Nearby*) const;
+    Simulation::Identity::Int GreatWorkPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&, Simulation::Identity::Nearby*) const;
+    Simulation::Identity::Int WonderPressure(const Simulation::Identity::Context&, const GameCore::Player::CulturalIdentity&, Simulation::Identity::Nearby*) const;
 
-    [[nodiscard]] bool IsAlwaysFullyLoyalAtLocation(const Context&) const;
-    [[nodiscard]] bool IsAlwaysFullyLoyal(const Context&) const;
-    [[nodiscard]] Int CalculateIdentityPerTurn(const Context&, Int source) const;
-    [[nodiscard]] Int CalculateLoyaltyPerTurn(const Context&) const;
-    [[nodiscard]] Int GetAccumulatedIdentity(const Context&, Int player) const;
-    [[nodiscard]] Int GetAccumulatedIdentityPercent(Int player) const; // Q8
+    [[nodiscard]] bool IsAlwaysFullyLoyalAtLocation(const Simulation::Identity::Context&) const;
+    [[nodiscard]] bool IsAlwaysFullyLoyal(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int CalculateIdentityPerTurn(const Simulation::Identity::Context&, Simulation::Identity::Int source) const;
+    [[nodiscard]] Simulation::Identity::Int CalculateLoyaltyPerTurn(const Simulation::Identity::Context&) const;
+    [[nodiscard]] Simulation::Identity::Int GetAccumulatedIdentity(const Simulation::Identity::Context&, Simulation::Identity::Int player) const;
+    [[nodiscard]] Simulation::Identity::Int GetAccumulatedIdentityPercent(Simulation::Identity::Int player) const; // Q8
     void ResetAccumulatedIdentity();
-    void ChangeAccumulatedIdentity(const Context&, Int player, Int delta_q8);
-    [[nodiscard]] bool HasBeenRejectedByPlayer(Int player) const;
-    void DoRejectedByPlayer(const Context&, Int player);
-    [[nodiscard]] Int GetPotentialTransferPlayer(const Context&) const;
-    void RecalculateConversionTrends(const Context&);
-    void ChangeLoyalty(const Context&, Int delta_q8);
-    void DoTurnActivate(const Context&);
-    void DoCityCreated(const Context&);
-    void DoCityUnitChanged(const Context&);
-    void DoCityKept(const Context&);
-    void DoGovernorChanged(const Context&);
+    void ChangeAccumulatedIdentity(const Simulation::Identity::Context&, Simulation::Identity::Int player, Simulation::Identity::Int delta_q8);
+    [[nodiscard]] bool HasBeenRejectedByPlayer(Simulation::Identity::Int player) const;
+    void DoRejectedByPlayer(const Simulation::Identity::Context&, Simulation::Identity::Int player);
+    [[nodiscard]] Simulation::Identity::Int GetPotentialTransferPlayer(const Simulation::Identity::Context&) const;
+    void RecalculateConversionTrends(const Simulation::Identity::Context&);
+    void ChangeLoyalty(const Simulation::Identity::Context&, Simulation::Identity::Int delta_q8);
+    void DoTurnActivate(const Simulation::Identity::Context&);
+    void DoCityCreated(const Simulation::Identity::Context&);
+    void DoCityUnitChanged(const Simulation::Identity::Context&);
+    void DoCityKept(const Simulation::Identity::Context&);
+    void DoGovernorChanged(const Simulation::Identity::Context&);
 
 public:
     const GameCore::IdentityConversionOutcome GetConversionOutcome() const;
@@ -314,4 +346,4 @@ public:
     AutoVariableString toString() const;
 };
 
-}  // namespace c6::identity
+} // namespace GameCore::City

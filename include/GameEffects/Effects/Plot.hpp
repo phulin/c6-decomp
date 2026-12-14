@@ -6,14 +6,13 @@
 
 #include "GameCore/Map/Plot/Yields.hpp"
 
-namespace c6::plot_effects {
+namespace Simulation::PlotEffects {
 
-using plot_yield::CityState;
-using plot_yield::Hash;
-using plot_yield::Index;
-using plot_yield::Player;
-using plot_yield::Property;
-using plot_yield::Rules;
+using PlotYield::CityState;
+using PlotYield::Hash;
+using PlotYield::Index;
+using PlotYield::Player;
+using PlotYield::Property;
 
 // Definition references resolved by the argument processor. Numeric arguments
 // still have their signed Q8 values.
@@ -26,18 +25,22 @@ struct Arguments {
 };
 
 struct PlotTarget {
-    Rules* rules = nullptr;
+    GameCore::Map::Improvement::Yields* rules = nullptr;
     std::function<PlotCoord()> location{}; // Empty when the object lacks IPlotInterface.
     std::function<Property()> create_map{}; // Empty uses the standard typed map.
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2431ee0
 struct AdjustImprovementProperty {
-    Hash key = 0;
-    Index amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(const PlotTarget&) const;
-    bool Remove(const PlotTarget&) const;
+    Simulation::PlotEffects::Hash key = 0;
+    Simulation::PlotEffects::Index amount = 0;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(const Simulation::PlotEffects::PlotTarget&) const;
+    bool Remove(const Simulation::PlotEffects::PlotTarget&) const;
 
 public:
     static const char * GetTypeName();
@@ -48,10 +51,10 @@ public:
 
 // Linux XP2 RVA 0x2436d50
 struct GrantImprovementAdjacentYields {
-    Index scaling_factor = 100;
-    bool Initialize(const Arguments&);
-    bool Apply(const PlotTarget&) const;
-    bool Remove(const PlotTarget&) const;
+    Simulation::PlotEffects::Index scaling_factor = 100;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(const Simulation::PlotEffects::PlotTarget&) const;
+    bool Remove(const Simulation::PlotEffects::PlotTarget&) const;
 
 public:
     static const char * GetTypeName();
@@ -62,10 +65,10 @@ public:
 
 // Linux XP2 RVA 0x24377b0
 struct AdjustCityYieldPerFlood {
-    Index yield = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    Simulation::PlotEffects::Index yield = -1, amount = 0;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -76,10 +79,10 @@ public:
 
 // Linux XP2 RVA 0x2438360
 struct AdjustTerrainYieldFromAdjacentImprovements {
-    Index terrain = -1, improvement = -1, yield = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    Simulation::PlotEffects::Index terrain = -1, improvement = -1, yield = -1, amount = 0;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -90,10 +93,10 @@ public:
 
 // Linux XP2 RVA 0x24377f0
 struct AdjustCityYieldPerTerrainClassCitiesImprovement {
-    Index yield = -1, improvement = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    Simulation::PlotEffects::Index yield = -1, improvement = -1, amount = 0;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -104,10 +107,10 @@ public:
 
 // Linux XP2 RVA 0x24326e0
 struct AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource {
-    Index person_class = -1, resource = -1, yield = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::PlotEffects::Index person_class = -1, resource = -1, yield = -1, amount = 0;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::Player&) const;
+    bool Remove(Simulation::PlotYield::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -118,10 +121,10 @@ public:
 
 // Linux XP2 RVA 0x2437b20
 struct AdjustImprovementValidTerrain {
-    Index terrain = -1, improvement = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    Simulation::PlotEffects::Index terrain = -1, improvement = -1;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -132,10 +135,10 @@ public:
 
 // Linux XP2 RVA 0x24359b0
 struct AdjustCityAllowedImprovement {
-    Index improvement = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    Simulation::PlotEffects::Index improvement = -1;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -146,11 +149,11 @@ public:
 
 // Linux XP2 RVA 0x2434af0 0x2434b20
 struct ImprovementAdjacency {
-    Index improvement = -1, district = -1, yield = -1, tiles_required = 1, amount = 0;
+    Simulation::PlotEffects::Index improvement = -1, district = -1, yield = -1, tiles_required = 1, amount = 0;
     std::string description{};
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -161,11 +164,11 @@ public:
 
 // Linux XP2 RVA 0x2436be0 0x2436c10
 struct DistrictAdjacency {
-    Index district = -1, yield = -1, tiles_required = 1, amount = 0;
+    Simulation::PlotEffects::Index district = -1, yield = -1, tiles_required = 1, amount = 0;
     std::string description{};
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -176,11 +179,11 @@ public:
 
 // Linux XP2 RVA 0x2436c30 0x2436c60
 struct FeatureAdjacency {
-    Index feature = -1, district = -1, yield = -1, tiles_required = 1, amount = 0;
+    Simulation::PlotEffects::Index feature = -1, district = -1, yield = -1, tiles_required = 1, amount = 0;
     std::string description{};
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -191,11 +194,11 @@ public:
 
 // Linux XP2 RVA 0x2436e50 0x2436e80
 struct RiverAdjacency {
-    Index district = -1, yield = -1, amount = 0;
+    Simulation::PlotEffects::Index district = -1, yield = -1, amount = 0;
     std::string description{};
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -206,11 +209,11 @@ public:
 
 // Linux XP2 RVA 0x2436ea0 0x2436ed0
 struct TerrainAdjacency {
-    Index district = -1, terrain = -1, yield = -1, tiles_required = 1, amount = 0;
+    Simulation::PlotEffects::Index district = -1, terrain = -1, yield = -1, tiles_required = 1, amount = 0;
     std::string description{};
-    bool Initialize(const Arguments&);
-    bool Apply(CityState&) const;
-    bool Remove(CityState&) const;
+    bool Initialize(const Simulation::PlotEffects::Arguments&);
+    bool Apply(Simulation::PlotYield::CityState&) const;
+    bool Remove(Simulation::PlotYield::CityState&) const;
 
 public:
     static const char * GetTypeName();
@@ -219,4 +222,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::plot_effects
+} // namespace GameEffects::Effects

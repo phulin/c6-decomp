@@ -3,26 +3,26 @@
 
 #include <bit>
 
-namespace c6::requirements {
+namespace GameEffects {
 
 // Linux XP2 RVA 0x233b670
-const std::string& Definition::GetId() const { return id; }
+const std::string& SimpleRequirementDefinition::GetId() const { return id; }
 
 // Linux XP2 RVA 0x233b680
-std::uint32_t Definition::GetTypeId() const { return type; }
+std::uint32_t SimpleRequirementDefinition::GetTypeId() const { return type; }
 
 // Linux XP2 RVA 0x233b910
-const std::string& SetDefinition::GetId() const { return id; }
+const std::string& SimpleRequirementSetDefinition::GetId() const { return id; }
 
 // Linux XP2 RVA 0x233b920
-std::uint32_t SetDefinition::GetTypeId() const { return type; }
+std::uint32_t SimpleRequirementSetDefinition::GetTypeId() const { return type; }
 
 // Linux XP2 RVA 0x233b930
-const std::vector<std::string>& SetDefinition::GetRequirements() const { return members; }
+const std::vector<std::string>& SimpleRequirementSetDefinition::GetRequirements() const { return members; }
 
-} // namespace c6::requirements
+} // namespace GameEffects
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 namespace {
 
 template<class T>
@@ -56,42 +56,50 @@ auto Find(const std::vector<std::weak_ptr<T>>& list, Id id) {
 
 } // namespace
 
+}
+
+namespace GameEffects::Objects {
+
 // Linux XP2 RVA 0x2335d50
-void ModifierObject::CacheRequirement(const requirements::Leaf& leaf) {
+void ModifierObject::CacheRequirement(const Simulation::Requirements::Leaf& leaf) {
     leaves_[{leaf->GetContext()->GetInstanceId(), leaf->GetDefinition()->GetId()}] = leaf;
 }
 
 // Linux XP2 RVA 0x2335e80
-void ModifierObject::CacheRequirementSet(const Set& set) {
+void ModifierObject::CacheRequirementSet(const Simulation::Modifiers::Set& set) {
     sets_[{set->GetContext()->GetInstanceId(), set->GetDefinition()->GetId()}] = set;
 }
 
 // Linux XP2 RVA 0x2335fb0
-requirements::Leaf ModifierObject::GetRequirement(const std::string& name, Id context) const {
+Simulation::Requirements::Leaf ModifierObject::GetRequirement(const std::string& name, Simulation::Modifiers::Id context) const {
     const auto it = leaves_.find({context, name});
     return it == leaves_.end() ? nullptr : it->second.lock();
 }
 
 // Linux XP2 RVA 0x2336060
-Set ModifierObject::GetRequirementSet(const std::string& name, Id context) const {
+Simulation::Modifiers::Set ModifierObject::GetRequirementSet(const std::string& name, Simulation::Modifiers::Id context) const {
     const auto it = sets_.find({context, name});
     return it == sets_.end() ? nullptr : it->second.lock();
 }
+
+} // namespace GameEffects::Objects
+
+namespace GameEffects {
 
 // Linux XP2 RVA 0x2337d00
 RequirementSystem::RequirementSystem() = default;
 
 // Linux XP2 RVA 0x2337dd0
 RequirementSystem::~RequirementSystem() {
-    TrimWeakList(sets_, true);
-    TrimWeakList(leaves_, true);
+    Simulation::Modifiers::TrimWeakList(sets_, true);
+    Simulation::Modifiers::TrimWeakList(leaves_, true);
 }
 
 RequirementSystem::RequirementSystem(Registry registered) {
     for (auto& [name, factory] : registered.leaves)
-        registered_leaves_.emplace(initialization::MakeHash(name.c_str()), std::move(factory));
+        registered_leaves_.emplace(GameCore::Utilities::MakeHash(name.c_str()), std::move(factory));
     for (auto& [name, factory] : registered.sets)
-        registered_sets_.emplace(initialization::MakeHash(name.c_str()), std::move(factory));
+        registered_sets_.emplace(GameCore::Utilities::MakeHash(name.c_str()), std::move(factory));
 }
 
 const RequirementSystem::Factory* RequirementSystem::GetRequirementFactoryByType(std::uint32_t type) const {
@@ -148,8 +156,8 @@ RequirementSystem::SetDefinition RequirementSystem::GetRequirementSetDefinition(
 }
 
 // Linux XP2 RVA 0x2336a40
-requirements::Leaf RequirementSystem::GetRequirement(
-    const Object& context, const Object& subject, const std::string& name) {
+Simulation::Requirements::Leaf RequirementSystem::GetRequirement(
+    const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name) {
     if (!context || !subject || name.empty()) return {};
     if (auto cached = subject->GetRequirement(name, context->GetInstanceId())) return cached;
     auto definition = GetRequirementDefinition(name);
@@ -158,15 +166,15 @@ requirements::Leaf RequirementSystem::GetRequirement(
     if (!type || !type->create) return {};
     auto leaf = type->create();
     if (!leaf || !leaf->Initialize({definition, context, subject})) return {};
-    leaf->SetInstanceId(std::bit_cast<Id>(next_++));
+    leaf->SetInstanceId(std::bit_cast<Simulation::Modifiers::Id>(next_++));
     subject->CacheRequirement(leaf);
-    Remember(leaves_, leaf);
+    Simulation::Modifiers::Remember(leaves_, leaf);
     return leaf;
 }
 
 // Linux XP2 RVA 0x23326e0
-Set RequirementSystem::GetRequirementSet(
-    const Object& context, const Object& subject, const std::string& name) {
+Simulation::Modifiers::Set RequirementSystem::GetRequirementSet(
+    const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name) {
     if (!context || !subject || name.empty()) return {};
     if (auto cached = subject->GetRequirementSet(name, context->GetInstanceId())) return cached;
     auto definition = GetRequirementSetDefinition(name);
@@ -179,66 +187,66 @@ Set RequirementSystem::GetRequirementSet(
         return GetRequirement(context, subject, std::string(id));
     };
     if (!set->Initialize({definition, context, subject, resolve})) return {};
-    set->SetInstanceId(std::bit_cast<Id>(next_++));
+    set->SetInstanceId(std::bit_cast<Simulation::Modifiers::Id>(next_++));
     subject->CacheRequirementSet(set);
-    Remember(sets_, set);
+    Simulation::Modifiers::Remember(sets_, set);
     return set;
 }
 
-Resolve RequirementSystem::Resolver() {
-    return [this](const Object& context, const Object& subject, const std::string& name) {
+Simulation::Modifiers::Resolve RequirementSystem::Resolver() {
+    return [this](const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name) {
         return GetRequirementSet(context, subject, name);
     };
 }
 
 // Linux XP2 RVA 0x2337fc0
-requirements::Leaf RequirementSystem::GetRequirement(Id id) const { return Find(leaves_, id); }
+Simulation::Requirements::Leaf RequirementSystem::GetRequirement(Simulation::Modifiers::Id id) const { return Simulation::Modifiers::Find(leaves_, id); }
 
 // Linux XP2 RVA 0x2338630
-Set RequirementSystem::GetRequirementSet(Id id) const { return Find(sets_, id); }
+Simulation::Modifiers::Set RequirementSystem::GetRequirementSet(Simulation::Modifiers::Id id) const { return Simulation::Modifiers::Find(sets_, id); }
 
 // Linux XP2 RVA 0x2338040
-std::vector<requirements::Leaf> RequirementSystem::GetAllRequirements() const {
-    return Select(leaves_, [](const auto&) { return true; });
+std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetAllRequirements() const {
+    return Simulation::Modifiers::Select(leaves_, [](const auto&) { return true; });
 }
 
 // Linux XP2 RVA 0x23386b0
-std::vector<Set> RequirementSystem::GetAllRequirementSets() const {
-    return Select(sets_, [](const auto&) { return true; });
+std::vector<Simulation::Modifiers::Set> RequirementSystem::GetAllRequirementSets() const {
+    return Simulation::Modifiers::Select(sets_, [](const auto&) { return true; });
 }
 
 // Linux XP2 RVA 0x2338130
-std::vector<requirements::Leaf> RequirementSystem::GetRequirementsOwnedBy(const Object& owner) const {
+std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetRequirementsOwnedBy(const Simulation::Modifiers::Object& owner) const {
     if (!owner) return {};
-    return Select(leaves_, [&](const auto& leaf) { return leaf.GetContext() == owner; });
+    return Simulation::Modifiers::Select(leaves_, [&](const auto& leaf) { return leaf.GetContext() == owner; });
 }
 
 // Linux XP2 RVA 0x23387a0
-std::vector<Set> RequirementSystem::GetRequirementSetsOwnedBy(const Object& owner) const {
+std::vector<Simulation::Modifiers::Set> RequirementSystem::GetRequirementSetsOwnedBy(const Simulation::Modifiers::Object& owner) const {
     if (!owner) return {};
-    return Select(sets_, [&](const auto& set) { return set.GetContext() == owner; });
+    return Simulation::Modifiers::Select(sets_, [&](const auto& set) { return set.GetContext() == owner; });
 }
 
 // Linux XP2 RVA 0x2338250
-std::vector<requirements::Leaf> RequirementSystem::GetRequirementsReferencing(const Object& object) const {
+std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetRequirementsReferencing(const Simulation::Modifiers::Object& object) const {
     if (!object) return {};
-    return Select(leaves_, [&](const auto& leaf) { return leaf.References(object); });
+    return Simulation::Modifiers::Select(leaves_, [&](const auto& leaf) { return leaf.References(object); });
 }
 
 // Linux XP2 RVA 0x23388c0
-std::vector<Set> RequirementSystem::GetRequirementSetsReferencing(const Object& object) const {
+std::vector<Simulation::Modifiers::Set> RequirementSystem::GetRequirementSetsReferencing(const Simulation::Modifiers::Object& object) const {
     if (!object) return {};
-    return Select(sets_, [&](const auto& set) { return set.References(object); });
+    return Simulation::Modifiers::Select(sets_, [&](const auto& set) { return set.References(object); });
 }
 
 // Linux XP2 RVA 0x2338370
-std::vector<requirements::Leaf> RequirementSystem::GetRequirementsById(const std::string& name) const {
-    return Select(leaves_, [&](const auto& leaf) { return leaf.GetDefinition()->GetId() == name; });
+std::vector<Simulation::Requirements::Leaf> RequirementSystem::GetRequirementsById(const std::string& name) const {
+    return Simulation::Modifiers::Select(leaves_, [&](const auto& leaf) { return leaf.GetDefinition()->GetId() == name; });
 }
 
 // Linux XP2 RVA 0x23389e0
-std::vector<Set> RequirementSystem::GetRequirementSetsById(const std::string& name) const {
-    return Select(sets_, [&](const auto& set) { return set.GetDefinition()->GetId() == name; });
+std::vector<Simulation::Modifiers::Set> RequirementSystem::GetRequirementSetsById(const std::string& name) const {
+    return Simulation::Modifiers::Select(sets_, [&](const auto& set) { return set.GetDefinition()->GetId() == name; });
 }
 
 // Linux XP2 RVA 0x2338ba0
@@ -256,4 +264,4 @@ void RequirementSystem::ReserveTemporaryRequirements(std::uint32_t count) {
     temporary_.entries.reserve(count);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects

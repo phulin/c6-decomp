@@ -3,20 +3,21 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Influence.hpp"
 
-namespace c6 {
+namespace Simulation {
 struct ImprovementCapture;
-namespace climate { struct Manager; }
-namespace stats { struct Stats; }
-namespace harvest { struct World; }
-namespace world { struct Fallout; }
 }
 
-namespace c6::wonders {
+namespace GameCore::Game::Climate { struct Manager; }
+namespace GameCore::Player { struct Stats; }
+namespace Simulation::Harvest { struct World; }
+namespace GameCore::Game::Fallout { struct Manager; }
 
-using builder::Id;
-using builder::Hash;
-using Plot = Map::Plot;
-using CityRecord = found_city::Record;
+namespace Simulation::Wonders {
+
+using Builder::Id;
+using Builder::Hash;
+using Plot = GameCore::Map::IInstance::Plot;
+using CityRecord = GameCore::City::Instance;
 
 struct Definition {
     bool river = false, coast = false, lake = false, adjacent_land = false, not_lake = false;
@@ -34,33 +35,33 @@ struct Permissions {
 enum class WonderNotice { own, met, unmet, salvage };
 
 struct World {
-    builder::World& builder;
+    GameCore::Map::Improvement::Builder& builder;
     std::map<Id, Definition> definitions{}; // Building collection indices
     std::set<Id> removable_improvements{}, valid_wonder_placement{}, shallow_terrains{};
     Id lake_max_size = 9;
-    world::Fallout* fallout = nullptr;
-    climate::Manager* climate = nullptr;
+    GameCore::Game::Fallout::Manager* fallout = nullptr;
+    GameCore::Game::Climate::Manager* climate = nullptr;
     std::map<Id, const ImprovementCapture*> improvements{};
     std::function<bool(const Plot&)> can_have_canal{};
     std::function<Id(const Plot&)> canal_wonder_direction{};
     std::map<Id, Id> feature_remove_tech{}, first_harvest_tech{};
     std::map<Id, std::vector<std::pair<Id, bool>>> chop_rules{}; // Player to ordered (feature, banned)
     std::map<Id, Id> prevent_harvest{}; // Player to modifier count
-    harvest::World* harvest = nullptr; // Shared harvest rows, modifiers, previews and terrain updates.
-    unit_pillage::World* pillage = nullptr;
+    Harvest::World* harvest = nullptr; // Shared harvest rows, modifiers, previews and terrain updates.
+    UnitPillage::World* pillage = nullptr;
     bool shutting_down = false;
     std::function<void(CityRecord&, DistrictWork&)> report_destroy{}, player_destroy{}, game_destroy{};
     std::function<void(CityRecord&, Id plot)> destroy_district{}; // Release externally allocated district.
     void DestroyDistrict(CityRecord&, DistrictWork*);
 
-    std::map<Id, stats::Stats*> statistics{};
+    std::map<Id, GameCore::Player::Stats*> statistics{};
     std::function<bool(Id recipient, Id owner)> has_met{};
     std::function<void(WonderNotice, Id recipient, WorkerCityID city, Id building, Id plot, Id amount)> notify{};
     std::function<bool(const Plot&, const Plot& connection, bool)> can_connect_canal{};
     void MarkAdjacentCitiesNavigable(const Plot& site);
     void RemoveWonderFromCities(Id building, WorkerCityID winner);
-    void VisitCanalConnections(CityBuildQueue&, const Plot& site,
-        const std::function<void(DistrictProduction&, Id, const Plot&)>& visit) const;
+    void VisitCanalConnections(GameCore::City::BuildQueue&, const Plot& site,
+        const std::function<void(GameCore::City::Districts&, Id, const Plot&)>& visit) const;
 
     [[nodiscard]] bool IsChopBanned(Id player, Id feature) const;
     [[nodiscard]] bool IsPreventHarvestResource(Id player) const;
@@ -79,7 +80,7 @@ struct World {
     bool SetWonderType(Id x, Id y, Id building, Id player);
 };
 
-void SetWonderType(plot_yield::Plot& plot, Id building);
+void SetWonderType(PlotYield::Plot& plot, Id building);
 
 struct AdjacentImprovement {
     const World& world;
@@ -89,7 +90,7 @@ struct AdjacentImprovement {
 };
 
 struct AdjacentFeature {
-    const plot_yield::Rules& world;
+    const GameCore::Map::Improvement::Yields& world;
     std::vector<Id> multipliers_q8;
     Id result_q8 = 256;
     void operator()(const Plot* plot);
@@ -108,8 +109,8 @@ struct Construction {
     [[nodiscard]] Id GetYieldPerWonderComplete(Id yield) const;
     void ChangeYieldPerWonderComplete(Id yield, Id delta);
 
-    influence::PlayerInfluence* influence = nullptr;
-    influence::Observer observe_influence{};
+    GameCore::Player::Influence* influence = nullptr;
+    Influence::Observer observe_influence{};
     bool OnPreCreateWonder(Id building, const Plot& site);
     void WonderConstructionComplete(Id building, Id plot, bool transfer);
     void PostWonderConstructionComplete(Id building, bool transfer);
@@ -119,4 +120,4 @@ struct Construction {
     bool Start(Id building, Id plot, const BuildingWork& work);
 };
 
-} // namespace c6::wonders
+} // namespace Simulation::Wonders

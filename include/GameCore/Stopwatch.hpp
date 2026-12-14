@@ -5,7 +5,8 @@
 #include <cstdint>
 #include <functional>
 
-namespace c6 {
+namespace GameCore {
+
 struct Stopwatch {
     struct Timer {
         std::function<double()> peek;
@@ -58,4 +59,5 @@ public:
     // DWARF: static GameCore::Stopwatch::TimerValueType GetTimerDelta(double dFrom);
     static ::xp2::Type<"GameCore::Stopwatch::TimerValueType"> GetTimerDelta(double dFrom);
 };
-} // namespace c6
+
+} // namespace GameCore

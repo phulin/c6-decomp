@@ -9,9 +9,9 @@
 
 #include <array>
 
-namespace c6::district_placement { struct World; }
+namespace Simulation::DistrictConstruction { struct World; }
 
-namespace c6::ranged_operations {
+namespace Simulation::RangedOperations {
 
 using Hash = std::uint32_t;
 using Id = std::int32_t;
@@ -31,59 +31,63 @@ enum class WMDStatus : Hash {
 
 enum class Slot : Hash { attacker, defender, interceptor, anti_air };
 
+}
+
+namespace GameCore::Combat {
+
 // The damage formulas use Q8 strengths and full-width temporaries. The member
 // accessors store whole points and expose the signed low word of each statistic.
-struct Member : combat::MemberDamage {
+struct Member : Simulation::Combat::MemberDamage {
     Member();
     void Clear();
 
     [[nodiscard]] bool IsValid() const;
     [[nodiscard]] bool IsUnit() const;
     [[nodiscard]] bool IsDistrict() const;
-    [[nodiscard]] Id GetPlayer() const;
-    [[nodiscard]] const NotificationTarget& GetID() const;
-    [[nodiscard]] NotificationTarget GetUnitID() const;
-    [[nodiscard]] NotificationTarget GetDistrictID() const;
-    void SetID(const NotificationTarget&);
-    void SetLocation(const PlotCoord&);
-    [[nodiscard]] const PlotCoord& GetLocation() const;
-    [[nodiscard]] Hash GetCombatSubType() const;
-    void SetCombatSubType(Hash);
-    [[nodiscard]] bool GetFlag(Hash) const;
-    void SetFlag(Hash, bool);
+    [[nodiscard]] Simulation::RangedOperations::Id GetPlayer() const;
+    [[nodiscard]] const GameCore::Player::ComponentID& GetID() const;
+    [[nodiscard]] GameCore::Player::ComponentID GetUnitID() const;
+    [[nodiscard]] GameCore::Player::ComponentID GetDistrictID() const;
+    void SetID(const GameCore::Player::ComponentID&);
+    void SetLocation(const Simulation::PlotCoord&);
+    [[nodiscard]] const Simulation::PlotCoord& GetLocation() const;
+    [[nodiscard]] Simulation::RangedOperations::Hash GetCombatSubType() const;
+    void SetCombatSubType(Simulation::RangedOperations::Hash);
+    [[nodiscard]] bool GetFlag(Simulation::RangedOperations::Hash) const;
+    void SetFlag(Simulation::RangedOperations::Hash, bool);
 
-    [[nodiscard]] Id GetDamageTo() const;
-    [[nodiscard]] Id GetFinalDamageTo() const;
-    [[nodiscard]] Id GetDamageFrom() const;
-    [[nodiscard]] Id GetDefenseDamageTo() const;
-    [[nodiscard]] Id GetFinalDefenseDamageTo() const;
-    [[nodiscard]] Id GetMaxHitPoints() const;
-    [[nodiscard]] Id GetMaxDefenseHitPoints() const;
-    [[nodiscard]] Id GetExperience() const;
-    [[nodiscard]] Id GetCombatStrength() const;
-    [[nodiscard]] Id GetStrengthModifier() const;
-    [[nodiscard]] Id GetEra() const;
-    void SetDamageTo(Id);
-    void SetFinalDamageTo(Id);
-    void SetDamageFrom(Id);
-    void SetDefenseDamageTo(Id);
-    void SetFinalDefenseDamageTo(Id);
-    void SetMaxHitPoints(Id);
-    void SetMaxDefenseHitPoints(Id);
-    void SetExperience(Id);
-    void SetCombatStrength(Id);
-    void SetStrengthModifier(Id);
-    void SetEra(Id);
+    [[nodiscard]] Simulation::RangedOperations::Id GetDamageTo() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetFinalDamageTo() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetDamageFrom() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetDefenseDamageTo() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetFinalDefenseDamageTo() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetMaxHitPoints() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetMaxDefenseHitPoints() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetExperience() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetCombatStrength() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetStrengthModifier() const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetEra() const;
+    void SetDamageTo(Simulation::RangedOperations::Id);
+    void SetFinalDamageTo(Simulation::RangedOperations::Id);
+    void SetDamageFrom(Simulation::RangedOperations::Id);
+    void SetDefenseDamageTo(Simulation::RangedOperations::Id);
+    void SetFinalDefenseDamageTo(Simulation::RangedOperations::Id);
+    void SetMaxHitPoints(Simulation::RangedOperations::Id);
+    void SetMaxDefenseHitPoints(Simulation::RangedOperations::Id);
+    void SetExperience(Simulation::RangedOperations::Id);
+    void SetCombatStrength(Simulation::RangedOperations::Id);
+    void SetStrengthModifier(Simulation::RangedOperations::Id);
+    void SetEra(Simulation::RangedOperations::Id);
 
-    void StoreHit(combat::MemberDamage);
+    void StoreHit(Simulation::Combat::MemberDamage);
     std::int16_t damage_from = 0, outer = 0, final_outer = 0;
     std::int16_t maximum = 0, outer_max = 0, xp = 0;
-    Id era = -1;
+    Simulation::RangedOperations::Id era = -1;
 
 private:
-    NotificationTarget id;
-    PlotCoord location;
-    Hash sub_type;
+    GameCore::Player::ComponentID id;
+    Simulation::PlotCoord location;
+    Simulation::RangedOperations::Hash sub_type;
     std::uint16_t flags;
 
 public:
@@ -110,55 +114,63 @@ public:
     GameCore::Combat::Member & Assign(const GameCore::Combat::Member &);
 };
 
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
+
 struct AirSupport {
     Actor* actor = nullptr;
-    Member hit{};
+    GameCore::Combat::Member hit{};
     District* district = nullptr;
 };
 
+}
+
+namespace GameCore::Combat {
+
 struct Results {
     Results();
-    Results(Actor* source, Actor* target, District* site = nullptr,
-            PlotCoord plot = PlotCoord::Default(), Type kind = Type::none);
+    Results(Simulation::RangedOperations::Actor* source, Simulation::RangedOperations::Actor* target, Simulation::RangedOperations::District* site = nullptr,
+            Simulation::PlotCoord plot = Simulation::PlotCoord::Default(), Simulation::RangedOperations::Type kind = Simulation::RangedOperations::Type::none);
 
-    Actor* attacker = nullptr;
-    Actor* defender = nullptr;
-    District* district = nullptr;
-    District* attacking_district = nullptr;
-    PlotCoord alt_source = PlotCoord::Default(), location = PlotCoord::Default();
-    Type type = Type::none;
-    Hash defense_type = UINT32_MAX;
+    Simulation::RangedOperations::Actor* attacker = nullptr;
+    Simulation::RangedOperations::Actor* defender = nullptr;
+    Simulation::RangedOperations::District* district = nullptr;
+    Simulation::RangedOperations::District* attacking_district = nullptr;
+    Simulation::PlotCoord alt_source = Simulation::PlotCoord::Default(), location = Simulation::PlotCoord::Default();
+    Simulation::RangedOperations::Type type = Simulation::RangedOperations::Type::none;
+    Simulation::RangedOperations::Hash defense_type = UINT32_MAX;
     bool advances = false, retaliates = true, captured = false, location_pillaged = false;
     bool individual_placement = false;
     bool district_major = false;
-    Hash wmd = UINT32_MAX;
-    WMDStatus wmd_status = WMDStatus::none;
+    Simulation::RangedOperations::Hash wmd = UINT32_MAX;
+    Simulation::RangedOperations::WMDStatus wmd_status = Simulation::RangedOperations::WMDStatus::none;
     bool execution = true;
 
     Member attack{}, defense{};
-    AirSupport interceptor{}, anti_air{};
-    Id damage_member_count = 0;
+    Simulation::RangedOperations::AirSupport interceptor{}, anti_air{};
+    Simulation::RangedOperations::Id damage_member_count = 0;
     std::array<Member, 50> damage_members{};
 
     // Only the checked lookups and the member location overload accept an invalid slot.
-    [[nodiscard]] const Member* GetCombatMember(Slot) const;
-    [[nodiscard]] Member* EditCombatMember(Slot);
-    [[nodiscard]] Actor* GetUnit(Slot) const;
-    [[nodiscard]] District* GetDistrict(Slot) const;
-    void SetUnit(Slot, Actor*);
-    void SetDistrict(Slot, District*);
+    [[nodiscard]] const Member* GetCombatMember(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Member* EditCombatMember(Simulation::RangedOperations::Slot);
+    [[nodiscard]] Simulation::RangedOperations::Actor* GetUnit(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Simulation::RangedOperations::District* GetDistrict(Simulation::RangedOperations::Slot) const;
+    void SetUnit(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Actor*);
+    void SetDistrict(Simulation::RangedOperations::Slot, Simulation::RangedOperations::District*);
     void ClearSupportMembers();
-    void SetDamageMemberCount(Id);
-    [[nodiscard]] PlotCoord GetLocation(Slot) const;
-    [[nodiscard]] const PlotCoord& GetLocation() const;
-    void SetLocation(const PlotCoord&);
-    [[nodiscard]] const PlotCoord& GetAltSourceLocation() const;
-    void SetAltSourceLocation(const PlotCoord&);
-    [[nodiscard]] Type GetType() const;
-    void SetType(Type);
-    [[nodiscard]] Hash GetVersusType() const;
-    [[nodiscard]] Hash GetDefenseType() const;
-    void SetDefenseType(Hash);
+    void SetDamageMemberCount(Simulation::RangedOperations::Id);
+    [[nodiscard]] Simulation::PlotCoord GetLocation(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] const Simulation::PlotCoord& GetLocation() const;
+    void SetLocation(const Simulation::PlotCoord&);
+    [[nodiscard]] const Simulation::PlotCoord& GetAltSourceLocation() const;
+    void SetAltSourceLocation(const Simulation::PlotCoord&);
+    [[nodiscard]] Simulation::RangedOperations::Type GetType() const;
+    void SetType(Simulation::RangedOperations::Type);
+    [[nodiscard]] Simulation::RangedOperations::Hash GetVersusType() const;
+    [[nodiscard]] Simulation::RangedOperations::Hash GetDefenseType() const;
+    void SetDefenseType(Simulation::RangedOperations::Hash);
     [[nodiscard]] bool GetAttackIsRanged() const;
     [[nodiscard]] bool GetAttackIsBombard() const;
     [[nodiscard]] bool GetAttackerAdvances() const;
@@ -169,35 +181,35 @@ struct Results {
     void SetDefenderCaptured(bool);
     void SetLocationIsPillaged(bool);
 
-    [[nodiscard]] Id GetDamageTo(Slot) const;
-    [[nodiscard]] Id GetFinalDamageTo(Slot) const;
-    [[nodiscard]] Id GetDamageFrom(Slot) const;
-    [[nodiscard]] Id GetDefenseDamageTo(Slot) const;
-    [[nodiscard]] Id GetExperience(Slot) const;
-    [[nodiscard]] Id GetCombatStrength(Slot) const;
-    [[nodiscard]] Id GetStrengthModifier(Slot) const;
-    void SetDamageTo(Slot, Id);
-    void SetFinalDamageTo(Slot, Id);
-    void SetDamageFrom(Slot, Id);
-    void SetDefenseDamageTo(Slot, Id);
-    void SetFinalDefenseDamageTo(Slot, Id);
-    void SetMaxHitPoints(Slot, Id);
-    void SetMaxDefenseHitPoints(Slot, Id);
-    void SetExperience(Slot, Id);
-    void SetCombatStrength(Slot, Id);
-    void SetStrengthModifier(Slot, Id);
-    void SetEra(Slot, Id);
+    [[nodiscard]] Simulation::RangedOperations::Id GetDamageTo(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetFinalDamageTo(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetDamageFrom(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetDefenseDamageTo(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetExperience(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetCombatStrength(Simulation::RangedOperations::Slot) const;
+    [[nodiscard]] Simulation::RangedOperations::Id GetStrengthModifier(Simulation::RangedOperations::Slot) const;
+    void SetDamageTo(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetFinalDamageTo(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetDamageFrom(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetDefenseDamageTo(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetFinalDefenseDamageTo(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetMaxHitPoints(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetMaxDefenseHitPoints(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetExperience(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetCombatStrength(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetStrengthModifier(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
+    void SetEra(Simulation::RangedOperations::Slot, Simulation::RangedOperations::Id);
 
     void Clear();
-    void SetLocation(const PlotCoord* value);
-    void SetAltSourceLocation(const PlotCoord* value);
+    void SetLocation(const Simulation::PlotCoord* value);
+    void SetAltSourceLocation(const Simulation::PlotCoord* value);
     const char* GetCombatName() const;
-    static const char* GetCombatName(Type value);
+    static const char* GetCombatName(Simulation::RangedOperations::Type value);
     const char* GetDefenseName() const;
-    static const char* GetDefenseName(Hash value);
+    static const char* GetDefenseName(Simulation::RangedOperations::Hash value);
     const char* GetCombatVsName() const;
-    static const char* GetCombatVsName(Hash value);
-    const char* GetMemberTypeName(Slot slot, const district_placement::World& sites) const;
+    static const char* GetCombatVsName(Simulation::RangedOperations::Hash value);
+    const char* GetMemberTypeName(Simulation::RangedOperations::Slot slot, const Simulation::DistrictConstruction::World& sites) const;
 
 public:
     // XP2 declaration 0x21678e0
@@ -231,10 +243,6 @@ public:
     void SetWMDStatus(GameCore::WMDStatus eWMDStatus);
 };
 
-} // namespace c6::ranged_operations
-
-namespace c6::ranged_operations {
-
 class Member::PreviewText {
 public:
     // XP2 declaration 0x21683e0
@@ -251,4 +259,4 @@ private:
     xp2::Type<"GameCore::Combat::Member::PreviewText::StringArray"> aTextStrings;  // 0x8
 };
 
-} // namespace c6::ranged_operations
+} // namespace GameCore::Combat

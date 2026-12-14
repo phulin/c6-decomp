@@ -6,7 +6,7 @@
 #include <string_view>
 
 using namespace GameEffects;
-using namespace c6::modifiers::events;
+using namespace Simulation::Modifiers::Events;
 using namespace std::literals;
 
 static void Check(bool valid, const char* name) {

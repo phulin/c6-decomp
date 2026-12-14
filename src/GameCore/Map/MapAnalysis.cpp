@@ -5,7 +5,7 @@
 #include <cmath>
 #include <tuple>
 
-namespace c6::regions {
+namespace Simulation::Regions {
 namespace {
 
 constexpr Int unit = 256;
@@ -23,6 +23,10 @@ template<class T>
 bool has(const auto& v, const T& value) { return std::ranges::find(v, value) != v.end(); }
 
 } // namespace
+
+}
+
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2cf4dc0
 RegionCell::RegionCell(RegionCell&& other) noexcept {
@@ -64,32 +68,32 @@ MergeRegion& MergeRegion::operator=(MergeRegion&& other) noexcept {
 RegionCell::RegionCell() = default;
 
 // Linux XP2 RVA 0x2cfbda0
-void RegionCell::Set(regions::Center p, Int r, Id face) {
+void RegionCell::Set(Simulation::Regions::Center p, Simulation::Regions::Int r, Simulation::Regions::Id face) {
     center = p;
     radius = r;
-    faces.push_back(Int(face));
+    faces.push_back(Simulation::Regions::Int(face));
 }
 
 // Linux XP2 RVA 0x2cfbcf0
-void RegionCell::AddFace(Id face) { faces.push_back(Int(face)); }
+void RegionCell::AddFace(Simulation::Regions::Id face) { faces.push_back(Simulation::Regions::Int(face)); }
 
 // Linux XP2 RVA 0x2cfbdf0
-void RegionCell::LinkTo(Id cell) { links.push_back(Int(cell)); }
+void RegionCell::LinkTo(Simulation::Regions::Id cell) { links.push_back(Simulation::Regions::Int(cell)); }
 
 // Linux XP2 RVA 0x2cfbce0
-const Center& RegionCell::Center() const { return center; }
+const Simulation::Regions::Center& RegionCell::Center() const { return center; }
 
 // Linux XP2 RVA 0x2cfc6d0
-Int RegionCell::Radius() const { return radius; }
+Simulation::Regions::Int RegionCell::Radius() const { return radius; }
 
 // Linux XP2 RVA 0x2cfc6f0
-void RegionCell::ChangeRadius(Int value) { radius = std::min(radius, value); }
+void RegionCell::ChangeRadius(Simulation::Regions::Int value) { radius = std::min(radius, value); }
 
 // Linux XP2 RVA 0x2cfc6c0
-Id RegionCell::Order() const { return links.size(); }
+Simulation::Regions::Id RegionCell::Order() const { return links.size(); }
 
 // Linux XP2 RVA 0x2cfc720
-Int RegionCell::GetLink(Id index) const { return links.at(index); }
+Simulation::Regions::Int RegionCell::GetLink(Simulation::Regions::Id index) const { return links.at(index); }
 
 // Linux XP2 RVA 0x2cfc730
 void RegionCell::MakeRegionNode() { region = true; }
@@ -98,7 +102,7 @@ void RegionCell::MakeRegionNode() { region = true; }
 bool RegionCell::IsRegion() const { return region; }
 
 // Linux XP2 RVA 0x2cfc740
-void RegionCell::MakeChokePoint(Int a, Int b) {
+void RegionCell::MakeChokePoint(Simulation::Regions::Int a, Simulation::Regions::Int b) {
     choke = true;
     pairs.push_back({a, b});
 }
@@ -113,7 +117,7 @@ void RegionCell::MarkPruned() { pruned = true; }
 bool RegionCell::HasBeenPruned() const { return pruned; }
 
 // Linux XP2 RVA 0x2cf51c0
-void RegionCell::ChangeChokePoint(Int from, Int to) {
+void RegionCell::ChangeChokePoint(Simulation::Regions::Int from, Simulation::Regions::Int to) {
     for (auto& [a, b] : pairs) {
         if (a == from && b != to) a = to;
         if (b == from && a != to) b = to;
@@ -121,34 +125,34 @@ void RegionCell::ChangeChokePoint(Int from, Int to) {
 }
 
 // Linux XP2 RVA 0x2cf5270
-void RegionCell::RemoveLink(Int index) {
+void RegionCell::RemoveLink(Simulation::Regions::Int index) {
     std::erase(links, index);
     for (auto& i : links) if (i > index) --i;
-    std::erase_if(pairs, [index](const auto& pair) { return has(pair, index); });
+    std::erase_if(pairs, [index](const auto& pair) { return Simulation::Regions::has(pair, index); });
     for (auto& pair : pairs)
         for (auto& i : pair) if (i > index) --i;
 }
 
 // Linux XP2 RVA 0x2cf54a0
-Analysis::Analysis() = default;
+MapAnalysis::MapAnalysis() = default;
 
 // Linux XP2 RVA 0x2cf99a0
-void Analysis::RemoveGraphCell(Int index) {
+void MapAnalysis::RemoveGraphCell(Simulation::Regions::Int index) {
     for (auto& cell : graph) cell.RemoveLink(index);
     graph.erase(graph.begin() + index);
 }
 
 // Linux XP2 RVA 0x2cf7b00
-void Analysis::PruneOrphans() {
-    for (Id i = 0; i < graph.size();)
+void MapAnalysis::PruneOrphans() {
+    for (Simulation::Regions::Id i = 0; i < graph.size();)
         if (!graph[i].Order()) RemoveGraphCell(i);
         else ++i;
 }
 
 // Linux XP2 RVA 0x2cf7ec0
-bool Analysis::PruneLeaves() {
+bool MapAnalysis::PruneLeaves() {
     const auto before = graph.size();
-    for (Id i = 0; i < graph.size();) {
+    for (Simulation::Regions::Id i = 0; i < graph.size();) {
         const auto& c = graph[i];
         if (c.Order() == 1 && c.Radius() < graph[c.GetLink(0)].Radius()) RemoveGraphCell(i);
         else ++i;
@@ -157,27 +161,27 @@ bool Analysis::PruneLeaves() {
 }
 
 // Linux XP2 RVA 0x2cf7fb0
-bool Analysis::PruneSmallRegions() {
+bool MapAnalysis::PruneSmallRegions() {
     const auto before = graph.size();
-    for (Id i = 0; i < graph.size();)
-        if (graph[i].Order() == 1 && graph[i].Radius() < fixed(1.5f)) RemoveGraphCell(i);
+    for (Simulation::Regions::Id i = 0; i < graph.size();)
+        if (graph[i].Order() == 1 && graph[i].Radius() < Simulation::Regions::fixed(1.5f)) RemoveGraphCell(i);
         else ++i;
     return before != graph.size();
 }
 
 // Linux XP2 RVA 0x2cf8080
-void Analysis::MarkRegions() {
+void MapAnalysis::MarkRegions() {
     for (auto& c : graph) {
         if (c.Order() != 2) {
             c.MakeRegionNode();
             continue;
         }
-        Int limit = 3 * square(c.Radius());
-        if (limit <= 12 * unit) continue;
+        Simulation::Regions::Int limit = 3 * Simulation::Regions::square(c.Radius());
+        if (limit <= 12 * Simulation::Regions::unit) continue;
         bool covered = false;
         for (auto& other : graph) {
-            Int x = c.center.x - other.center.x, y = c.center.y - other.center.y;
-            Int d = 3 * square(x + y / 2) + mul(square(y), fixed(2.25f));
+            Simulation::Regions::Int x = c.center.x - other.center.x, y = c.center.y - other.center.y;
+            Simulation::Regions::Int d = 3 * Simulation::Regions::square(x + y / 2) + Simulation::Regions::mul(Simulation::Regions::square(y), Simulation::Regions::fixed(2.25f));
             if (d > 0 && d <= limit && other.Radius() >= c.Radius()) {
                 covered = true;
                 break;
@@ -188,16 +192,16 @@ void Analysis::MarkRegions() {
 }
 
 // Linux XP2 RVA 0x2cf83d0
-void Analysis::FindChokePoints() {
-    for (Int i = 0; i < Int(graph.size()); ++i) {
+void MapAnalysis::FindChokePoints() {
+    for (Simulation::Regions::Int i = 0; i < Simulation::Regions::Int(graph.size()); ++i) {
         if (!graph[i].IsRegion()) continue;
-        const Id order = graph[i].Order();
-        for (Id j = 0; j < order; ++j) {
-            Int previous = i, minimum = i, next = graph[i].GetLink(j);
+        const Simulation::Regions::Id order = graph[i].Order();
+        for (Simulation::Regions::Id j = 0; j < order; ++j) {
+            Simulation::Regions::Int previous = i, minimum = i, next = graph[i].GetLink(j);
             while (!graph[next].IsRegion()) {
                 const auto& c = graph[next];
                 if (c.Radius() <= graph[minimum].Radius()) minimum = next;
-                Int outgoing = c.GetLink(c.GetLink(0) == previous);
+                Simulation::Regions::Int outgoing = c.GetLink(c.GetLink(0) == previous);
                 previous = next;
                 next = outgoing;
             }
@@ -205,7 +209,7 @@ void Analysis::FindChokePoints() {
             if (next <= i) continue;
             graph[minimum].MakeChokePoint(i, next);
             for (auto end : {i, next}) {
-                if (minimum == end || has(graph[end].links, minimum)) continue;
+                if (minimum == end || Simulation::Regions::has(graph[end].links, minimum)) continue;
                 if (end == i) {
                     graph[minimum].LinkTo(end);
                     graph[end].LinkTo(minimum);
@@ -219,15 +223,15 @@ void Analysis::FindChokePoints() {
 }
 
 // Linux XP2 RVA 0x2cf8740
-void Analysis::CleanGraph() {
-    for (Id i = 0; i < graph.size();)
+void MapAnalysis::CleanGraph() {
+    for (Simulation::Regions::Id i = 0; i < graph.size();)
         if (!graph[i].IsRegion() && !graph[i].IsChokePoint()) RemoveGraphCell(i);
         else ++i;
 }
 
 // Linux XP2 RVA 0x2cf9850
-bool Analysis::MergeCells(Int from, Int to, Int choke) {
-    for (Int i : graph[from].links) {
+bool MapAnalysis::MergeCells(Simulation::Regions::Int from, Simulation::Regions::Int to, Simulation::Regions::Int choke) {
+    for (Simulation::Regions::Int i : graph[from].links) {
         if (i == choke || i == to) continue;
         graph[to].LinkTo(i);
         graph[i].LinkTo(to);
@@ -242,9 +246,9 @@ bool Analysis::MergeCells(Int from, Int to, Int choke) {
 }
 
 // Linux XP2 RVA 0x2cf87b0
-bool Analysis::MergeGraphRegions() {
-    Int chosen = -1, radius = 0;
-    for (Int i = 0; i < Int(graph.size()); ++i) {
+bool MapAnalysis::MergeGraphRegions() {
+    Simulation::Regions::Int chosen = -1, radius = 0;
+    for (Simulation::Regions::Int i = 0; i < Simulation::Regions::Int(graph.size()); ++i) {
         auto& c = graph[i];
         if (!c.IsChokePoint() || c.HasBeenPruned()) continue;
         if (chosen < 0 || c.Radius() > radius) {
@@ -254,20 +258,20 @@ bool Analysis::MergeGraphRegions() {
     }
     if (chosen < 0) return false;
     graph[chosen].MarkPruned();
-    for (Id j = 0; j < graph[chosen].pairs.size();) {
+    for (Simulation::Regions::Id j = 0; j < graph[chosen].pairs.size();) {
         auto [a, b] = graph[chosen].pairs[j];
         auto x = graph[a].Radius(), y = graph[b].Radius();
         bool skip = (graph[a].IsChokePoint() && x > radius) ||
                     (graph[b].IsChokePoint() && y > radius);
-        if (a == chosen) skip |= radius < mul(y, fixed(y < x ? .9f : .85f));
-        else if (b == chosen) skip |= radius < mul(x, fixed(x < y ? .9f : .85f));
-        else skip |= radius < mul(std::min(x, y), fixed(.9f)) &&
-                     radius < mul(std::max(x, y), fixed(.85f));
+        if (a == chosen) skip |= radius < Simulation::Regions::mul(y, Simulation::Regions::fixed(y < x ? .9f : .85f));
+        else if (b == chosen) skip |= radius < Simulation::Regions::mul(x, Simulation::Regions::fixed(x < y ? .9f : .85f));
+        else skip |= radius < Simulation::Regions::mul(std::min(x, y), Simulation::Regions::fixed(.9f)) &&
+                     radius < Simulation::Regions::mul(std::max(x, y), Simulation::Regions::fixed(.85f));
         if (skip) {
             ++j;
             continue;
         }
-        Int from = x < y ? a : b;
+        Simulation::Regions::Int from = x < y ? a : b;
         if (MergeCells(from, x < y ? b : a, chosen)) break;
         if (from < chosen) --chosen;
     }
@@ -275,7 +279,7 @@ bool Analysis::MergeGraphRegions() {
 }
 
 // Linux XP2 RVA 0x2cf7020
-void Analysis::MakeDualGraph(const Builder& b) {
+void MapAnalysis::MakeDualGraph(const GameCore::Map::Region::Builder& b) {
     regions.at(0).CreateDualGraph(verts, ranged, graph);
     PruneOrphans();
     SetRadii(b);
@@ -288,6 +292,10 @@ void Analysis::MakeDualGraph(const Builder& b) {
         while (MergeGraphRegions()) {}
 }
 
+} // namespace GameCore::Map
+
+namespace Simulation::Regions {
+
 // Linux XP2 RVA 0x2cf0bc0
 bool VertOrderLeft(PlotCoord a, PlotCoord b) {
     if (a.x != b.x) return a.x < b.x;
@@ -295,31 +303,35 @@ bool VertOrderLeft(PlotCoord a, PlotCoord b) {
     return a.y < b.y;
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2cf6d00
-void Analysis::MakeAndSortVerts(const Builder& b) {
+void MapAnalysis::MakeAndSortVerts(const GameCore::Map::Region::Builder& b) {
     verts.reserve(b.map.GetPlotCount());
-    for (Id i = 0; i < b.map.GetPlotCount(); ++i)
+    for (Simulation::Regions::Id i = 0; i < b.map.GetPlotCount(); ++i)
         if (b.impassable(i) || b.water(i)) verts.push_back(b.map.GetPlot(i)->GetLocation());
-    std::stable_sort(verts.begin(), verts.end(), VertOrderLeft);
-    for (auto& p : verts) p.x = Hexspace::PlotXToX(p);
+    std::stable_sort(verts.begin(), verts.end(), Simulation::Regions::VertOrderLeft);
+    for (auto& p : verts) p.x = Simulation::Hexspace::PlotXToX(p);
 }
 
 // Linux XP2 RVA 0x2cf6e50
-void Analysis::MakeRegions() {
-    Id extra = verts.size() % 3;
+void MapAnalysis::MakeRegions() {
+    Simulation::Regions::Id extra = verts.size() % 3;
     regions.reserve(verts.size() / 3 + (extra != 0));
-    for (Id i = 0; i < verts.size();) {
+    for (Simulation::Regions::Id i = 0; i < verts.size();) {
         bool pair = (extra == 1 && i == 0) || i + 3 > verts.size();
-        regions.emplace_back(verts, i, i + 1, pair ? -1 : Int(i + 2));
+        regions.emplace_back(verts, i, i + 1, pair ? -1 : Simulation::Regions::Int(i + 2));
         i += pair ? 2 : 3;
     }
 }
 
 // Linux XP2 RVA 0x2cf78f0
-void Analysis::MergeRegionSinglePass(std::vector<MergeRegion>& work) {
+void MapAnalysis::MergeRegionSinglePass(std::vector<MergeRegion>& work) {
     work.clear();
     work.reserve(regions.size() / 2 + 1);
-    for (Id i = 0; i < regions.size(); i += 2) {
+    for (Simulation::Regions::Id i = 0; i < regions.size(); i += 2) {
         if (i + 1 < regions.size()) work.emplace_back(verts, regions[i], regions[i + 1]);
         else work.push_back(std::move(regions[i]));
     }
@@ -327,16 +339,16 @@ void Analysis::MergeRegionSinglePass(std::vector<MergeRegion>& work) {
 }
 
 // Linux XP2 RVA 0x2cf6f80
-void Analysis::MergeRegions() {
+void MapAnalysis::MergeRegions() {
     std::vector<MergeRegion> work;
     while (regions.size() > 1) MergeRegionSinglePass(work);
 }
 
 // Linux XP2 RVA 0x2cf7000
-void Analysis::PruneInterior() { regions.at(0).PruneUnitFaces(verts); }
+void MapAnalysis::PruneInterior() { regions.at(0).PruneUnitFaces(verts); }
 
 // Linux XP2 RVA 0x2cf5610
-void Analysis::AnalyzeWholeMap(const Builder* b) {
+void MapAnalysis::AnalyzeWholeMap(const GameCore::Map::Region::Builder* b) {
     points.clear();
     verts.clear();
     regions.clear();
@@ -351,6 +363,10 @@ void Analysis::AnalyzeWholeMap(const Builder* b) {
     MakeDualGraph(*b);
     IdentifyChokePoints(*b);
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Regions {
 
 // Linux XP2 RVA 0x2166f00
 float HexMagnitudeSq(PlotCoord p) {
@@ -377,14 +393,18 @@ bool IsInCircle(PlotCoord a, PlotCoord b, PlotCoord c, PlotCoord d) {
            - x * v * c.y - y * w * a.y - z * u * b.y > 0;
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2cf1030
-MergeRegion::MergeRegion(Verts v, Int a, Int b, Int c) : vertices(&v) {
+MergeRegion::MergeRegion(Verts v, Simulation::Regions::Int a, Simulation::Regions::Int b, Simulation::Regions::Int c) : vertices(&v) {
     indices.push_back(a);
     if (b > 0) indices.push_back(b);
     if (c > 0) indices.push_back(c);
     if (indices.size() > 1) edges.push_back({0, 1});
     if (indices.size() == 3) {
-        if (Analysis::orientation(v[a], v[b], v[c])) {
+        if (MapAnalysis::orientation(v[a], v[b], v[c])) {
             edges.push_back({2, 0});
             triangles.push_back({{0, 1, 2}});
         }
@@ -395,25 +415,25 @@ MergeRegion::MergeRegion(Verts v, Int a, Int b, Int c) : vertices(&v) {
 // Linux XP2 RVA 0x2cf2580
 bool MergeRegion::MakeTriangle(Verts v, MergeRegion& left, MergeRegion& right) {
     const auto [l, r] = bridges.back();
-    PlotCoord a = v[left.indices[l]], b = v[right.indices[r]];
+    Simulation::PlotCoord a = v[left.indices[l]], b = v[right.indices[r]];
     auto candidate = [&](MergeRegion& part, bool is_left) {
-        const Int end = is_left ? l : r;
+        const Simulation::Regions::Int end = is_left ? l : r;
         // Only incident edges are queried. Visit their other ends in vertex order.
-        std::vector<Int> neighbors;
+        std::vector<Simulation::Regions::Int> neighbors;
         for (auto [i, j] : part.edges) {
             if (i == end) neighbors.push_back(j);
             if (j == end) neighbors.push_back(i);
         }
         std::ranges::sort(neighbors);
-        auto pos = [&](Int i) { return v[part.indices[i]]; };
+        auto pos = [&](Simulation::Regions::Int i) { return v[part.indices[i]]; };
         for (;;) {
-            Int best = -1, second = -1;
+            Simulation::Regions::Int best = -1, second = -1;
             float first_dot = 0, second_dot = 0;
             for (auto i : neighbors) {
                 auto p = pos(i);
-                if (Analysis::orientation(a, b, p) != 2) continue;
+                if (MapAnalysis::orientation(a, b, p) != 2) continue;
                 auto delta = is_left ? a - p : p - b;
-                float dot = HexDotProduct(a - b, delta) / std::sqrt(HexMagnitudeSq(delta));
+                float dot = Simulation::Regions::HexDotProduct(a - b, delta) / std::sqrt(Simulation::Regions::HexMagnitudeSq(delta));
                 if (best == -1 || dot > first_dot) {
                     second = best;
                     second_dot = first_dot;
@@ -424,13 +444,13 @@ bool MergeRegion::MakeTriangle(Verts v, MergeRegion& left, MergeRegion& right) {
                     second_dot = dot;
                 }
             }
-            if (second == -1 || !IsInCircle(a, b, pos(best), pos(second))) return best;
+            if (second == -1 || !Simulation::Regions::IsInCircle(a, b, pos(best), pos(second))) return best;
             std::erase(neighbors, best);
             auto edge = std::ranges::find_if(part.edges, [&](Edge e) {
                 return (e.a == end && e.b == best) || (e.b == end && e.a == best);
             });
-            Int index = edge - part.edges.begin();
-            std::erase_if(part.triangles, [&](const auto& t) { return has(t.edges, index); });
+            Simulation::Regions::Int index = edge - part.edges.begin();
+            std::erase_if(part.triangles, [&](const auto& t) { return Simulation::Regions::has(t.edges, index); });
             std::erase_if(joining, [&](const auto& t) { return t.left == is_left && t.edge == index; });
             for (auto& t : part.triangles)
                 for (auto& i : t.edges) if (i >= index) --i;
@@ -438,17 +458,17 @@ bool MergeRegion::MakeTriangle(Verts v, MergeRegion& left, MergeRegion& right) {
             part.edges.erase(edge);
         }
     };
-    const Int y = candidate(right, false), x = candidate(left, true);
+    const Simulation::Regions::Int y = candidate(right, false), x = candidate(left, true);
     if (x == -1 && y == -1) return false;
-    bool use_left = y == -1 || (x != -1 && IsInCircle(a, b, v[right.indices[y]], v[left.indices[x]]));
+    bool use_left = y == -1 || (x != -1 && Simulation::Regions::IsInCircle(a, b, v[right.indices[y]], v[left.indices[x]]));
     auto& part = use_left ? left : right;
-    Int end = use_left ? l : r, chosen = use_left ? x : y;
-    Int index = -1;
-    for (Id i = 0; i < part.edges.size(); ++i) {
+    Simulation::Regions::Int end = use_left ? l : r, chosen = use_left ? x : y;
+    Simulation::Regions::Int index = -1;
+    for (Simulation::Regions::Id i = 0; i < part.edges.size(); ++i) {
         auto [p, q] = part.edges[i];
         if ((p == end && q == chosen) || (q == end && p == chosen)) index = i;
     }
-    Int prev = Int(bridges.size()) - 1;
+    Simulation::Regions::Int prev = Simulation::Regions::Int(bridges.size()) - 1;
     bridges.push_back(use_left ? Edge{x, r} : Edge{l, y});
     joining.push_back({use_left, index, use_left ? prev : prev + 1, use_left ? prev + 1 : prev});
     return true;
@@ -456,22 +476,22 @@ bool MergeRegion::MakeTriangle(Verts v, MergeRegion& left, MergeRegion& right) {
 
 // Linux XP2 RVA 0x2cf1ab0
 MergeRegion::MergeRegion(Verts v, MergeRegion& left, MergeRegion& right) : vertices(&v) {
-    auto lower = [&](Int i, Int j) {
+    auto lower = [&](Simulation::Regions::Int i, Simulation::Regions::Int j) {
         return std::tie(v[i].y, v[i].x) < std::tie(v[j].y, v[j].x);
     };
     auto l = left.indices, r = right.indices;
     std::stable_sort(l.begin(), l.end(), lower);
     std::stable_sort(r.begin(), r.end(), lower);
-    for (Id i = 0, j = 0; i < l.size() && j < r.size();) {
+    for (Simulation::Regions::Id i = 0, j = 0; i < l.size() && j < r.size();) {
         auto crosses = [&](const MergeRegion& part) {
             for (auto [p, q] : part.edges)
-                if (Analysis::intersects(v[l[i]], v[r[j]], v[part.indices[p]], v[part.indices[q]]))
+                if (MapAnalysis::intersects(v[l[i]], v[r[j]], v[part.indices[p]], v[part.indices[q]]))
                     return true;
             return false;
         };
         if (!crosses(left) && !crosses(right)) {
-            auto local = [](const auto& entries, Int x) {
-                return Int(std::ranges::find(entries, x) - entries.begin());
+            auto local = [](const auto& entries, Simulation::Regions::Int x) {
+                return Simulation::Regions::Int(std::ranges::find(entries, x) - entries.begin());
             };
             bridges.push_back({local(left.indices, l[i]), local(right.indices, r[j])});
             while (MakeTriangle(v, left, right)) {}
@@ -485,7 +505,7 @@ MergeRegion::MergeRegion(Verts v, MergeRegion& left, MergeRegion& right) : verti
     indices.swap(left.indices);
     edges.swap(left.edges);
     triangles.swap(left.triangles);
-    const Int offset = indices.size(), first = edges.size(), last = first + bridges.size();
+    const Simulation::Regions::Int offset = indices.size(), first = edges.size(), last = first + bridges.size();
     indices.insert(indices.end(), right.indices.begin(), right.indices.end());
     for (auto& e : right.edges) { e.a += offset; e.b += offset; }
     for (auto e : bridges) edges.push_back({e.a, e.b + offset});
@@ -505,7 +525,7 @@ void MergeRegion::PruneUnitFaces(Verts v) {
         bool long_edge = false;
         for (auto i : t.edges) {
             auto [a, b] = edges[i];
-            auto d = HexMagnitudeSq(v[a] - v[b]);
+            auto d = Simulation::Regions::HexMagnitudeSq(v[a] - v[b]);
             if (d == 3.f) continue;
             if (long_edge || d != 9.f) return false;
             long_edge = true;
@@ -515,7 +535,7 @@ void MergeRegion::PruneUnitFaces(Verts v) {
 }
 
 // Linux XP2 RVA 0x2cf4be0
-bool MergeRegion::GetVerts(Verts v, Id face, PlotCoord& a, PlotCoord& b, PlotCoord& c) const {
+bool MergeRegion::GetVerts(Verts v, Simulation::Regions::Id face, Simulation::PlotCoord& a, Simulation::PlotCoord& b, Simulation::PlotCoord& c) const {
     if (face >= triangles.size()) return false;
     const auto& e = triangles[face].edges;
     auto [i, j] = edges[e[0]];
@@ -525,6 +545,10 @@ bool MergeRegion::GetVerts(Verts v, Id face, PlotCoord& a, PlotCoord& b, PlotCoo
     c = v[indices[k == i || k == j ? m : k]];
     return true;
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Regions {
 
 namespace {
 Int determinant(std::array<Int, 3> a, std::array<Int, 3> b) {
@@ -577,28 +601,32 @@ bool CircumCircleRanged(PlotCoord a, PlotCoord b, PlotCoord c, Center& out, Int&
     return true;
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2cf3e70
 void MergeRegion::CreateDualGraph(Verts v, bool ranged, std::vector<RegionCell>& graph) {
     graph.reserve(triangles.size());
-    auto circle = ranged ? CircumCircleRanged : CircumCircleStd;
-    for (Id i = 0; i < triangles.size(); ++i) {
-        PlotCoord a, b, c;
+    auto circle = ranged ? Simulation::Regions::CircumCircleRanged : Simulation::Regions::CircumCircleStd;
+    for (Simulation::Regions::Id i = 0; i < triangles.size(); ++i) {
+        Simulation::PlotCoord a, b, c;
         GetVerts(v, i, a, b, c);
-        Center center;
-        Int radius;
+        Simulation::Regions::Center center;
+        Simulation::Regions::Int radius;
         if (!circle(a, b, c, center, radius)) continue;
         auto& face = triangles[i];
         // The strict center coincidence threshold of 0.001 converts to Q8 zero.
         face.cell = graph.size();
         auto& cell = graph.emplace_back();
         cell.Set(center, radius, i);
-        for (Id j = 0; j < i; ++j) {
+        for (Simulation::Regions::Id j = 0; j < i; ++j) {
             auto& other = triangles[j];
             for (auto k : other.edges) {
                 auto e = edges[k];
-                if (HexMagnitudeSq(v[indices[e.a]] - v[indices[e.b]]) == 3.f) continue;
-                if (!has(face.edges, k)) continue;
-                if (other.cell != none && other.cell != face.cell) {
+                if (Simulation::Regions::HexMagnitudeSq(v[indices[e.a]] - v[indices[e.b]]) == 3.f) continue;
+                if (!Simulation::Regions::has(face.edges, k)) continue;
+                if (other.cell != Simulation::Regions::none && other.cell != face.cell) {
                     cell.LinkTo(other.cell);
                     graph[other.cell].LinkTo(face.cell);
                 }
@@ -607,6 +635,10 @@ void MergeRegion::CreateDualGraph(Verts v, bool ranged, std::vector<RegionCell>&
         }
     }
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Regions {
 
 // Linux XP2 RVA 0x2cf0c00
 PlotCoord CoordToPlot(Center p, Center& offset, bool nearest) {
@@ -649,19 +681,23 @@ Int GetDistToCell(PlotCoord a, PlotCoord b, Center offset) {
     return fixed(std::sqrt(real(GetHexDistToCellSq(a, b, offset))));
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2cf7b60
-void Analysis::SetRadii(const Builder& b) {
+void MapAnalysis::SetRadii(const GameCore::Map::Region::Builder& b) {
     for (auto& cell : graph) {
-        Center offset;
-        auto base = CoordToPlot(cell.Center(), offset, true);
-        for (Int x = 0; x <= (cell.Radius() >> 8); ++x) {
-            for (Int y = 0; y <= (cell.Radius() >> 8); ++y) {
-                const Int range = (cell.Radius() + 255) >> 8;
-                for (Int dx : {x, -x}) {
-                    for (Int dy : {y, -y}) {
+        Simulation::Regions::Center offset;
+        auto base = Simulation::Regions::CoordToPlot(cell.Center(), offset, true);
+        for (Simulation::Regions::Int x = 0; x <= (cell.Radius() >> 8); ++x) {
+            for (Simulation::Regions::Int y = 0; y <= (cell.Radius() >> 8); ++y) {
+                const Simulation::Regions::Int range = (cell.Radius() + 255) >> 8;
+                for (Simulation::Regions::Int dx : {x, -x}) {
+                    for (Simulation::Regions::Int dy : {y, -y}) {
                         auto* p = b.map.GetPlotFromDeltaWithRangeCheck(base, dx, dy, range);
                         if (p && (b.impassable(p->index) || b.water(p->index)))
-                            cell.ChangeRadius(GetDistToCell(p->GetLocation(), base, offset));
+                            cell.ChangeRadius(Simulation::Regions::GetDistToCell(p->GetLocation(), base, offset));
                     }
                 }
             }
@@ -669,28 +705,36 @@ void Analysis::SetRadii(const Builder& b) {
     }
 }
 
+} // namespace GameCore::Map
+
+namespace Simulation::Regions {
+
 // Linux XP2 RVA 0x2cf4330
 Int Cross(Center a, PlotCoord b) { return projected(a) * b.y - projected(b) * a.y; }
 
 // Linux XP2 RVA 0x2cf4400
 Int Cross(PlotCoord a, PlotCoord b) { return (projected(a) * b.y - projected(b) * a.y) * unit; }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2cf4440
-Id MergeRegion::FindTriangleContainingPoint(Verts v, Center p, PlotCoord& start, PlotCoord& end) const {
-    for (Id i = 0; i < triangles.size(); ++i) {
-        PlotCoord a, b, c;
+Simulation::Regions::Id MergeRegion::FindTriangleContainingPoint(Verts v, Simulation::Regions::Center p, Simulation::PlotCoord& start, Simulation::PlotCoord& end) const {
+    for (Simulation::Regions::Id i = 0; i < triangles.size(); ++i) {
+        Simulation::PlotCoord a, b, c;
         GetVerts(v, i, a, b, c);
         auto u = b - a, w = c - a;
-        Int d = Cross(u, w);
-        Int x = divide(Cross(p, w) - Cross(a, w), d);
-        Int y = divide(Cross(a, u) - Cross(p, u), d);
-        if (x < 0 || y < 0 || x + y > unit) continue;
+        Simulation::Regions::Int d = Simulation::Regions::Cross(u, w);
+        Simulation::Regions::Int x = Simulation::Regions::divide(Simulation::Regions::Cross(p, w) - Simulation::Regions::Cross(a, w), d);
+        Simulation::Regions::Int y = Simulation::Regions::divide(Simulation::Regions::Cross(a, u) - Simulation::Regions::Cross(p, u), d);
+        if (x < 0 || y < 0 || x + y > Simulation::Regions::unit) continue;
 
-        Int best = -unit;
-        auto closest = [&](PlotCoord from, PlotCoord to, PlotCoord first) {
-            Center delta{p.x - from.x * unit, p.y - from.y * unit};
+        Simulation::Regions::Int best = -Simulation::Regions::unit;
+        auto closest = [&](Simulation::PlotCoord from, Simulation::PlotCoord to, Simulation::PlotCoord first) {
+            Simulation::Regions::Center delta{p.x - from.x * Simulation::Regions::unit, p.y - from.y * Simulation::Regions::unit};
             auto edge = to - from;
-            Int h = divide(std::abs(Cross(delta, edge)), fixed(std::sqrt(HexMagnitudeSq(edge))));
+            Simulation::Regions::Int h = Simulation::Regions::divide(std::abs(Simulation::Regions::Cross(delta, edge)), Simulation::Regions::fixed(std::sqrt(Simulation::Regions::HexMagnitudeSq(edge))));
             if (best < 0 || h < best) {
                 best = h;
                 start = first;
@@ -703,8 +747,12 @@ Id MergeRegion::FindTriangleContainingPoint(Verts v, Center p, PlotCoord& start,
         closest(c, a, a);
         return i;
     }
-    return none;
+    return Simulation::Regions::none;
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Regions {
 
 // Linux XP2 RVA 0x2cf0850
 Int orientation(Center a, Center b, PlotCoord c) {
@@ -765,66 +813,70 @@ PlotCoord HexVecIterate(Cube& p, const Cube& delta) {
     return {Int(rounded[0]), Int(rounded[1])};
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2cf53a0
-Analysis::Line::Line(const Builder& b, const Map::Plot& p, const Map::Plot& q, Id area, Id landmass)
+MapAnalysis::Line::Line(const GameCore::Map::Region::Builder& b, const IInstance::Plot& p, const IInstance::Plot& q, Simulation::Regions::Id area, Simulation::Regions::Id landmass)
     : start(p.GetLocation()), end(q.GetLocation()), area(area), landmass(landmass),
       start_area(b.area(p.index)), end_area(b.area(q.index)) {}
 
 // Linux XP2 RVA 0x2d00690
-bool Analysis::Line::operator==(const Line& line) const { return start == line.start && end == line.end; }
+bool MapAnalysis::Line::operator==(const Line& line) const { return start == line.start && end == line.end; }
 
 // Linux XP2 RVA 0x2cf5410
-bool Analysis::Chain::InChain(const Line* line) const {
-    for (const auto& branch : branches) if (has(branch, line)) return true;
+bool MapAnalysis::Chain::InChain(const Line* line) const {
+    for (const auto& branch : branches) if (Simulation::Regions::has(branch, line)) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2cf8d40
-void Analysis::MarkMapCells(const Builder& b, PlotCoord a, PlotCoord z) {
-    PlotCoord first = a, last = z;
+void MapAnalysis::MarkMapCells(const GameCore::Map::Region::Builder& b, Simulation::PlotCoord a, Simulation::PlotCoord z) {
+    Simulation::PlotCoord first = a, last = z;
     if (std::tie(first.x, first.y) > std::tie(last.x, last.y)) std::swap(first, last);
     auto d = last - first;
-    Int n = Hexspace::Distance(d.x, d.y);
-    Id area = none, landmass = none;
+    Simulation::Regions::Int n = Simulation::Hexspace::Distance(d.x, d.y);
+    Simulation::Regions::Id area = Simulation::Regions::none, landmass = Simulation::Regions::none;
     bool valid = true;
     if (n) {
-        Cube p{float(first.x), float(first.y), float(-first.x - first.y)};
-        Cube delta{float(d.x) / n, float(d.y) / n, 0};
-        for (Int i = 0; i < n; ++i) {
-            auto tile = grid(HexVecIterate(p, delta));
-            if (tile != grid(first) && tile != grid(last)) {
+        Simulation::Regions::Cube p{float(first.x), float(first.y), float(-first.x - first.y)};
+        Simulation::Regions::Cube delta{float(d.x) / n, float(d.y) / n, 0};
+        for (Simulation::Regions::Int i = 0; i < n; ++i) {
+            auto tile = Simulation::Regions::grid(Simulation::Regions::HexVecIterate(p, delta));
+            if (tile != Simulation::Regions::grid(first) && tile != Simulation::Regions::grid(last)) {
                 auto index = b.map.GetPlot(tile)->index;
-                Id id = b.area(index);
-                if (area == none) {
+                Simulation::Regions::Id id = b.area(index);
+                if (area == Simulation::Regions::none) {
                     area = id;
                     landmass = b.land.builder.game.plots.at(index).landmass;
                 } else if (area != id) valid = false;
             }
-            if (!has(points, tile)) points.push_back(tile);
+            if (!Simulation::Regions::has(points, tile)) points.push_back(tile);
         }
     }
     if (!valid) return;
-    Line line{b, *b.map.GetPlot(grid(a)), *b.map.GetPlot(grid(z)), area, landmass};
-    if (!has(lines, line)) lines.push_back(line);
+    Line line{b, *b.map.GetPlot(Simulation::Regions::grid(a)), *b.map.GetPlot(Simulation::Regions::grid(z)), area, landmass};
+    if (!Simulation::Regions::has(lines, line)) lines.push_back(line);
 }
 
 // Linux XP2 RVA 0x2cf72f0
-void Analysis::IdentifyChokePoints(const Builder& b) {
+void MapAnalysis::IdentifyChokePoints(const GameCore::Map::Region::Builder& b) {
     for (auto& cell : graph) {
         if (!cell.IsChokePoint()) continue;
         const auto& region = regions.at(0);
-        std::array<PlotCoord, 3> v;
+        std::array<Simulation::PlotCoord, 3> v;
         auto face = region.FindTriangleContainingPoint(verts, cell.Center(), v[0], v[1]);
         if (!region.GetVerts(verts, face, v[0], v[1], v[2])) continue;
-        Int best = -1;
-        PlotCoord start{}, end{};
+        Simulation::Regions::Int best = -1;
+        Simulation::PlotCoord start{}, end{};
         for (auto pair : cell.pairs) {
             for (auto i : pair) {
                 auto pos = graph.at(i).Center();
                 for (unsigned j = 0; j < 3; ++j) {
                     auto p = v[j], q = v[(j + 1) % 3];
-                    if (!regions::intersects(cell.Center(), pos, p, q)) continue;
-                    Int d = GetHexDistToCellSq(p, q, {}) >> 8;
+                    if (!Simulation::Regions::intersects(cell.Center(), pos, p, q)) continue;
+                    Simulation::Regions::Int d = Simulation::Regions::GetHexDistToCellSq(p, q, {}) >> 8;
                     if (d >= 2 && (best < 0 || d < best)) {
                         start = p;
                         end = q;
@@ -833,10 +885,10 @@ void Analysis::IdentifyChokePoints(const Builder& b) {
                     break;
                 }
                 if (best >= 0 && !(cell.IsRegion() && pos == cell.Center())) continue;
-                Int nearest = -unit;
+                Simulation::Regions::Int nearest = -Simulation::Regions::unit;
                 for (unsigned j = 0; j < 3; ++j) {
                     auto p = v[j], q = v[(j + 1) % 3];
-                    Int d = DistToLineSq(p, q, cell.Center());
+                    Simulation::Regions::Int d = Simulation::Regions::DistToLineSq(p, q, cell.Center());
                     if (nearest < 0 || d < nearest) {
                         start = p;
                         end = q;
@@ -850,12 +902,8 @@ void Analysis::IdentifyChokePoints(const Builder& b) {
     }
 }
 
-} // namespace c6::regions
-
-namespace c6::regions {
-
 // XP2 pending 0x2cf5560
-void Analysis::Destruct() {
+void MapAnalysis::Destruct() {
     /* XP2 assembly
     0x2cf5560: push   rbx
     0x2cf5561: mov    rbx,rdi
@@ -878,7 +926,7 @@ void Analysis::Destruct() {
 }
 
 // XP2 pending 0x2cf7a30
-void Analysis::LogRegions() {
+void MapAnalysis::LogRegions() {
     /* XP2 assembly
     0x2cf7a30: push   rbp
     0x2cf7a31: push   r15
@@ -949,7 +997,7 @@ void Analysis::LogRegions() {
 }
 
 // XP2 pending 0x2cfebe0
-void Analysis::Chain::Destruct() {
+void MapAnalysis::Chain::Destruct() {
     /* XP2 assembly
     0x2cfebe0: add    rdi,0x8
     0x2cfebe4: jmp    1f09080 <eastl::vector<eastl::vector<GameCore::Map::MapAnalysis::ChokePointLine const*, eastl::allocator>, eastl::allocator>::~vector()@plt>
@@ -958,7 +1006,7 @@ void Analysis::Chain::Destruct() {
 }
 
 // XP2 pending 0x2d006d0
-void Analysis::Line::Construct(const Analysis::Line &) {
+void MapAnalysis::Line::Construct(const MapAnalysis::Line &) {
     /* XP2 assembly
     0x2d006d0: push   r14
     0x2d006d2: push   rbx
@@ -982,7 +1030,7 @@ void Analysis::Line::Construct(const Analysis::Line &) {
 }
 
 // XP2 pending 0x2d00840
-void Analysis::Line::Construct(Analysis::Line &&) {
+void MapAnalysis::Line::Construct(MapAnalysis::Line &&) {
     /* XP2 assembly
     0x2d00840: push   r14
     0x2d00842: push   rbx
@@ -1004,10 +1052,6 @@ void Analysis::Line::Construct(Analysis::Line &&) {
     */
     ::xp2::unimplemented(0x2d00840);
 }
-
-} // namespace c6::regions
-
-namespace c6::regions {
 
 // XP2 pending 0x2cf3c50
 void MergeRegion::LogRegion() {
@@ -1184,10 +1228,6 @@ void MergeRegion::Destruct() {
     */
     ::xp2::unimplemented(0x2cfc370);
 }
-
-} // namespace c6::regions
-
-namespace c6::regions {
 
 // XP2 pending 0x2cf4d90
 void RegionCell::Destruct() {
@@ -1399,4 +1439,4 @@ void RegionCell::Log(GameCore::Interfaces::ILogFile1 * log) {
     ::xp2::unimplemented(0x2cf4ec0);
 }
 
-} // namespace c6::regions
+} // namespace GameCore::Map

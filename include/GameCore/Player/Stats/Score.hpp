@@ -12,9 +12,9 @@
 #include <span>
 #include <vector>
 
-namespace c6 { struct PlayerDistrictProduction; }
+namespace GameCore::Player { struct Districts; }
 
-namespace c6::score {
+namespace Simulation::Score {
 
 using Int = std::int32_t;
 
@@ -87,11 +87,11 @@ struct Eras {
     [[nodiscard]] Int GetMinScoreForExtraEraScore(Int player) const;
 };
 
-[[nodiscard]] Int GetNumPeopleReceived(const plot_yield::GreatPeople& people, Int player);
+[[nodiscard]] Int GetNumPeopleReceived(const PlotYield::GreatPeople& people, Int player);
 
 struct CityView {
     const City& city;
-    const CityBuildings& buildings;
+    const GameCore::City::Buildings& buildings;
 };
 
 struct BuildingDefinition {
@@ -120,21 +120,21 @@ struct Player {
     std::span<const DistrictDefinition> district_definitions{};
     std::span<const Int> build_districts{}; // Player replacement table, empty for identity.
     std::span<const District> districts{};
-    const plot_yield::GreatPeople* great_people = nullptr;
+    const PlotYield::GreatPeople* great_people = nullptr;
     const Eras* eras = nullptr;
-    const civics::GameCulture* game_culture = nullptr;
-    const civics::PlayerCulture* culture = nullptr;
-    const research::PlayerTechs* techs = nullptr;
-    const Treasury* treasury = nullptr;
+    const GameCore::Game::Culture* game_culture = nullptr;
+    const GameCore::Player::Culture* culture = nullptr;
+    const GameCore::Player::Techs* techs = nullptr;
+    const GameCore::Player::Treasury* treasury = nullptr;
     const TreasuryInputs* gold = nullptr;
-    const religion::ReligionStats* faith = nullptr;
+    const Simulation::Religion::ReligionStats* faith = nullptr;
     Int tiles_pillaged = 0;
     Int outgoing_route_capacity = 0;
     std::function<void(Int player)> report_capacity{}; // 0xa5423bfe
     Int scenario1 = 0, scenario2 = 0, scenario3 = 0;
 
     // When bound, use this player's definitions, replacements and occupied slots.
-    const PlayerDistrictProduction* zoning = nullptr;
+    const GameCore::Player::Districts* zoning = nullptr;
     [[nodiscard]] std::size_t DistrictDefinitionCount() const;
     [[nodiscard]] Int GetNumUniqueDistrictsAvailable(bool specialty) const;
     [[nodiscard]] Int GetAverageNumConstructableDistricts() const; // Q8
@@ -160,20 +160,24 @@ struct Player {
     void ChangeScoringScenario3(Int delta);
 };
 
-struct Scoring {
-    const Player& player;
-    Int cached_turn;
-    Int cached_score;
+}
 
-    explicit Scoring(const Player& owner);
-    Int CalculateScore(Int turn, bool force);
-    [[nodiscard]] Int GetScore(Int turn) const;
-    [[nodiscard]] Int GetCategoryScore(std::size_t index) const;
-    [[nodiscard]] Int GetRawScore(const LineItem& item) const;
+namespace GameCore::Player {
+
+struct Scoring {
+    const Simulation::Score::Player& player;
+    Simulation::Score::Int cached_turn;
+    Simulation::Score::Int cached_score;
+
+    explicit Scoring(const Simulation::Score::Player& owner);
+    Simulation::Score::Int CalculateScore(Simulation::Score::Int turn, bool force);
+    [[nodiscard]] Simulation::Score::Int GetScore(Simulation::Score::Int turn) const;
+    [[nodiscard]] Simulation::Score::Int GetCategoryScore(std::size_t index) const;
+    [[nodiscard]] Simulation::Score::Int GetRawScore(const Simulation::Score::LineItem& item) const;
 
 public:
     // XP2 declaration 0x2b7bf00
     void Destruct();
 };
 
-} // namespace c6::score
+} // namespace GameCore::Player

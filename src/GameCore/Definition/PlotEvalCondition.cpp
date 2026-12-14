@@ -1,5 +1,5 @@
 #include "GameCore/Definition/PlotEvalCondition.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ const char* PlotEvalCondition::GetGoodTooltipString() const {
 // Linux XP2 RVA 0x22050b0
 void PlotEvalCondition::SetConditionType(const char* conditionType) {
     m_ConditionType = conditionType ? conditionType : "";
-    m_ConditionTypeHash = conditionType ? c6::initialization::MakeHash(conditionType) : 0;
+    m_ConditionTypeHash = conditionType ? GameCore::Utilities::MakeHash(conditionType) : 0;
 }
 
 // Linux XP2 RVA 0x22050f0

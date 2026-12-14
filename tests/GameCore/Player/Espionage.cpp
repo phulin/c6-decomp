@@ -10,7 +10,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 constexpr PlotCoord target{4, 7}, home{1, 1};
 constexpr WorkerCityID city{3, 0x80000001u};
 
@@ -19,16 +19,16 @@ void check(bool condition, const char* message) {
 }
 
 struct Fixture {
-    Random rng;
+    GameCore::Random rng;
     PromotionUnitType types[2]{{10, 2}, {11, 0}};
     PromotionType definitions[5]{{10}, {10, {3, 0}}, {10}, {10}, {11}};
     PlayerPromotions player{rng, 5, types, definitions, {}, {{0, 0}, {1, 0}, {4, 0}, {2, -1}, {3, 1}}};
-    initialization::StartingUnit unit{2, 0, 0x80000008u};
-    combat::MeleeUnit health;
+    GameCore::Unit::Instance unit{2, 0, 0x80000008u};
+    Combat::MeleeUnit health;
     bool ready = false, notify = false;
-    UnitExperience xp{unit, health, player, ready, notify};
+    GameCore::Unit::Experience xp{unit, health, player, ready, notify};
     SpyUnit spy{xp};
-    PlayerEspionage spies{2};
+    GameCore::Player::Espionage spies{2};
     Fixture() {
         rng.seed = 9;
         health.owner = unit.owner;
@@ -37,23 +37,23 @@ struct Fixture {
 };
 
 void constructors() {
-    OffMapSpy blank;
+    GameCore::Player::OffMapSpy blank;
     check(!blank.type_hash && blank.name == -1 && blank.level == 1 && !blank.experience &&
           !blank.return_turn && blank.controller == UINT32_MAX && blank.destination == PlotCoord{-9999, -9999} &&
           blank.destination_owner == -1 && blank.promotions.empty() && blank.previous_id == UINT32_MAX,
           "off-map spy defaults");
-    const OffMapSpy original{0xabcd4321, 8, 3, 115, -1, 0xff001122, target, 34, {9, 2, 9}, 0x80001234};
-    OffMapSpy duplicate(original);
+    const GameCore::Player::OffMapSpy original{0xabcd4321, 8, 3, 115, -1, 0xff001122, target, 34, {9, 2, 9}, 0x80001234};
+    GameCore::Player::OffMapSpy duplicate(original);
     check(duplicate == original && duplicate.promotions.data() != original.promotions.data(),
           "off-map spy copy owns promotions");
     const auto* storage = duplicate.promotions.data();
-    OffMapSpy moved(std::move(duplicate));
+    GameCore::Player::OffMapSpy moved(std::move(duplicate));
     check(moved == original && moved.promotions.data() == storage && duplicate.destination == target &&
           duplicate.previous_id == original.previous_id, "move transfers promotions and retains source IDs");
     Fixture f;
-    elimination::Captivity captivity;
+    Elimination::Captivity captivity;
     captivity.spies.push_back({1, 20, 42, 1});
-    auto spies = PlayerEspionage::Create(2, captivity);
+    auto spies = GameCore::Player::Espionage::Create(2, captivity);
     check(spies.owner == 2 && !spies.parent && spies.subscriptions.empty() && !spies.capacity &&
           !spies.global_offense && !spies.global_defense && !spies.extra_boosts &&
           spies.sources.empty() && spies.off_map.empty() && spies.history.empty() && captivity.spies.empty() &&
@@ -62,7 +62,7 @@ void constructors() {
     f.unit.citizen_name = 4;
     f.unit.veteran_name = "old";
     f.ready = f.notify = true;
-    auto xp = UnitExperience::Create(f.unit, f.player, f.ready, f.notify);
+    auto xp = GameCore::Unit::Experience::Create(f.unit, f.player, f.ready, f.notify);
     check(!f.ready && !f.notify && xp.level == 1 && !xp.points && xp.general_q8 == 256 &&
           !xp.attacking_q8 && f.unit.promotions.empty() && f.unit.citizen_name == -1 &&
           f.unit.veteran_name.empty(), "new experience calls reset");
@@ -76,9 +76,9 @@ void constructors() {
     xp.attacking_q8 = -27;
     xp.no_finish_moves = 4;
     xp.at_threshold = f.ready = true;
-    initialization::StartingUnit next{2, 0, 10};
+    GameCore::Unit::Instance next{2, 0, 10};
     bool ready = false, notify = true;
-    auto copy = UnitExperience::Copy(xp, next, ready, notify);
+    auto copy = GameCore::Unit::Experience::Copy(xp, next, ready, notify);
     check(ready && !notify && copy.at_threshold && copy.points == 41 && copy.level == 3 &&
           copy.general_q8 == 413 && copy.attacking_q8 == -27 && copy.no_finish_moves == 4 &&
           next.stored_promotions == 2 && next.veteran_name == "veteran" && next.citizen_name == 7 &&
@@ -89,7 +89,7 @@ void constructors() {
 }
 
 void sources() {
-    PlayerEspionage spies{2};
+    GameCore::Player::Espionage spies{2};
     spies.TurnStartExpireSources(1);
     check(!spies.IsCityWithSources(city) && !spies.GetSourceTurnsRemaining(nullptr, 1), "empty sources");
     spies.AddCityWithSources(city, 10, 3, 3, Economic{67});
@@ -118,7 +118,7 @@ void promotion_choices() {
     check(!p.UnitTypeReceievesUnlimitedPromotionChoices(0) && !p.HasProposedPromotions(7),
           "ordinary limited choices");
     auto pool = p.selections;
-    Random sample;
+    GameCore::Random sample;
     sample.seed = 9;
     check(PlayerPromotions::RemoveAtRandom(pool, sample) == RandomPromotionSelection{1, 0} &&
           pool == std::vector<RandomPromotionSelection>{{0, 0}, {4, 0}, {2, -1}, {3, 1}} &&
@@ -176,7 +176,7 @@ void promotion_predicates() {
     p.RemoveUnlimitedPromotionChoiceUnitType(0);
     p.RemoveUnlimitedPromotionChoiceUnitType(0);
     check(p.unlimited == std::vector{1}, "remove every occurrence, including duplicate loaded data");
-    GrantUnitTypeUnlimitedPromotionChoices effect;
+    GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices effect;
     check(effect.Initialize({}) && effect.type == -1 && effect.Apply(p) && p.unlimited.back() == -1 &&
           effect.Remove(p) && p.unlimited == std::vector{1}, "unresolved unit type uses sentinel");
     check(effect.Initialize(0) && effect.Apply(p) && effect.Apply(p), "grant unlimited options");
@@ -291,11 +291,11 @@ void transfer() {
     m.MoveSpyOffMap(f.spy, 0x12345678, 12, target);
     m.MoveSpyOffMap(f.spy, 0x12345678, -1, home);
     auto saved = m.GetNthOffMapSpy(0);
-    check(saved == OffMapSpy{0x12345678, 5, 1, 15, 12, 11, target, 3, {0, 3}, f.unit.id} &&
+    check(saved == GameCore::Player::OffMapSpy{0x12345678, 5, 1, 15, 12, 11, target, 3, {0, 3}, f.unit.id} &&
           destroyed == 2 && m.GetNthOffMapSpy(1).destination_owner == -1, "off-map fields");
     m.init_unit = [](int, PlotCoord, unsigned, bool) -> SpyUnit* { return nullptr; };
     check(!m.AddReturningSpy(saved), "creation failure");
-    AIControl ai;
+    GameCore::AI::Control::Manager ai;
     ai.controllers.push_back({11});
     m.control = &ai;
     f.player.proposed = {{2, f.unit.id}};
@@ -334,13 +334,13 @@ void transfer() {
 }
 
 void returns() {
-    PlayerEspionage m{2};
+    GameCore::Player::Espionage m{2};
     m.TurnStartReturnSpies(3);
-    movement::Relations relations{4};
+    Simulation::Movement::Relations relations{4};
     relations.alliance_types.assign(6, 1);
     m.relations = &relations;
     auto make = [](unsigned type, int turn, int owner) {
-        return OffMapSpy{type, 1, 2, 8, turn, 5, target, owner};
+        return GameCore::Player::OffMapSpy{type, 1, 2, 8, turn, 5, target, owner};
     };
     m.off_map = {make(1, -1, 4), make(2, 11, 3), make(3, 10, 3), make(4, 9, -1),
                  make(5, 90, 4), make(6, 20, -1), make(7, 13, 3), make(8, 9, 2)};
@@ -364,20 +364,20 @@ void returns() {
         order.push_back(type);
         return nullptr;
     };
-    m.notify = [&](int owner, const Notification& record) {
+    m.notify = [&](int owner, const GameCore::Reporting::Notification::Instance& record) {
         check(owner == 2 && record.type == 0xc50ce99b && record.location == home, "abort at capital");
         order.push_back(0);
     };
     m.TurnStartReturnSpies(10);
     check(queries == 8 && capitals == 3 && order == std::vector<unsigned>{3, 4, 5, 0, 6, 0} &&
-          m.off_map == std::vector<OffMapSpy>{make(1, -1, 4), make(2, 11, 3), make(9, 1, 3),
+          m.off_map == std::vector<GameCore::Player::OffMapSpy>{make(1, -1, 4), make(2, 11, 3), make(9, 1, 3),
                                               make(7, 13, 3)}, "no retries, no capital, future returns");
 }
 
 void turn() {
-    PlayerEspionage m{5};
+    GameCore::Player::Espionage m{5};
     std::vector<unsigned> types;
-    m.notify = [&](int owner, const Notification& r) {
+    m.notify = [&](int owner, const GameCore::Reporting::Notification::Instance& r) {
         check(owner == 5 && m.off_map.empty() && m.sources.empty(), "requests after expiry and return");
         types.push_back(r.type);
     };
@@ -401,9 +401,9 @@ void turn() {
 }
 
 void decisions() {
-    PlayerEspionage m{2};
+    GameCore::Player::Espionage m{2};
     Fixture f, g;
-    movement::Unit a, b;
+    Simulation::Movement::Unit a, b;
     TurnUnit first{a, f.health, f.unit.operations}, next{b, g.health, g.unit.operations};
     std::array<SpyDecisionUnit, 2> rows{{{first, true, true, 2}, {next, true, true, 2}}};
     check(!m.HasEscapingSpy({}) && !m.GetNextEscapingSpy({}) && !m.IsTrackingSpy(rows) &&

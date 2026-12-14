@@ -6,11 +6,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 using Id = std::int32_t;
-using initialization::StartingUnit;
 constexpr PlotCoord invalid{-9999, -9999};
 
 Id add(Id value, Id delta) {
@@ -31,43 +30,47 @@ void NpcUnit::SetBarbarianTribeIndex(Id index) {
     if (record) record->barbarian_tribe = index;
 }
 
+}
+
+namespace GameCore::Barbarian {
+
 // Linux XP2 RVA 0x263d420
-bool BarbarianTribe::IsAlive() const { return alive; }
+bool Instance::IsAlive() const { return alive; }
 
 // Linux XP2 RVA 0x2832c90
-void BarbarianTribe::SetAlive(bool value) { alive = value; }
+void Instance::SetAlive(bool value) { alive = value; }
 
 // Linux XP2 RVA 0x2708f30
-Id BarbarianTribe::GetTribeNameType() const { return name; }
+Simulation::Id Instance::GetTribeNameType() const { return name; }
 
 // Linux XP2 RVA 0x282ef30
-PlotCoord BarbarianManager::GetCampForTribe(Id owner, Id index) const {
-    if (owner != player->id) return invalid;
+Simulation::PlotCoord Manager::GetCampForTribe(Simulation::Id owner, Simulation::Id index) const {
+    if (owner != player->id) return Simulation::invalid;
     const auto* tribe = GetTribe(index);
-    return tribe && tribe->IsAlive() ? tribe->GetCampLocation() : invalid;
+    return tribe && tribe->IsAlive() ? tribe->GetCampLocation() : Simulation::invalid;
 }
 
 // Linux XP2 RVA 0x2827500
-void BarbarianTribe::OnUnitDied(const BarbarianManager& manager, const StartingUnit& unit) {
+void Instance::OnUnitDied(const Manager& manager, const GameCore::Unit::Instance& unit) {
     const auto& player = *manager.GetPlayer();
     if (unit.owner != player.id) {
-        boldness = add(boldness, manager.boldness_per_kill);
+        boldness = Simulation::add(boldness, manager.boldness_per_kill);
         return;
     }
-    const auto found = std::ranges::find(player.units, &unit, &NpcUnit::record);
+    const auto found = std::ranges::find(player.units, &unit, &Simulation::NpcUnit::record);
     if (found == player.units.end()) throw std::logic_error("missing barbarian unit AI record");
     if ((*found)->GetAIType() == 2) {
-        scouts = add(scouts, -1);
+        scouts = Simulation::add(scouts, -1);
         turns_since_scout_death = 0;
-        boldness = add(boldness, manager.boldness_per_scout_lost);
+        boldness = Simulation::add(boldness, manager.boldness_per_scout_lost);
     } else {
-        if (player.definitions.at(unit.type).formation_class != 1) military = add(military, -1);
-        boldness = add(boldness, manager.boldness_per_unit_lost);
+        if (player.definitions.at(unit.type).formation_class != 1) military = Simulation::add(military, -1);
+        boldness = Simulation::add(boldness, manager.boldness_per_unit_lost);
     }
 }
 
 // Linux XP2 RVA 0x282efc0
-void BarbarianManager::OnCombatOccurred(const StartingUnit* attacker, const StartingUnit* defender) {
+void Manager::OnCombatOccurred(const GameCore::Unit::Instance* attacker, const GameCore::Unit::Instance* defender) {
     if (!attacker || !defender) return;
     const auto* member = attacker->owner == player->id ? attacker : defender;
     if (member->owner != player->id) return;
@@ -78,14 +81,14 @@ void BarbarianManager::OnCombatOccurred(const StartingUnit* attacker, const Star
 }
 
 // Linux XP2 RVA 0x282f910
-void BarbarianManager::OnPillage(const StartingUnit* unit, Id, Id, Id, Id) {
+void Manager::OnPillage(const GameCore::Unit::Instance* unit, Simulation::Id, Simulation::Id, Simulation::Id, Simulation::Id) {
     if (!unit || unit->owner != player->id || unit->GetBarbarianTribeIndex() < 0) return;
     auto& score = tribes.at(unit->GetBarbarianTribeIndex()).raid_score;
-    score = add(score, 5);
+    score = Simulation::add(score, 5);
 }
 
 // Linux XP2 RVA 0x263af10
-void Clans::OnTribeDestroyed(const BarbarianTribe* tribe) {
+void ClansManager::OnTribeDestroyed(const Instance* tribe) {
     if (!tribe) return;
     if (reports && reports->notify) {
         const auto& game = reports->game;
@@ -99,8 +102,8 @@ void Clans::OnTribeDestroyed(const BarbarianTribe* tribe) {
 }
 
 // Linux XP2 RVA 0x282f500
-void BarbarianManager::OnImprovementDestroyed(const unit_lifetime::Manager& units, const Map::Plot& plot,
-                                              Id, Id type, bool) {
+void Manager::OnImprovementDestroyed(const GameCore::Unit::Manager& units, const GameCore::Map::IInstance::Plot& plot,
+                                              Simulation::Id, Simulation::Id type, bool) {
     if (ignore_improvement || type != improvement) return;
     --num_camps;
     for (auto& tribe : tribes) {
@@ -124,7 +127,7 @@ void BarbarianManager::OnImprovementDestroyed(const unit_lifetime::Manager& unit
 }
 
 // Linux XP2 RVA 0x2830ec0
-void BarbarianManager::RemoveTribe(builder::World& world, Id index) {
+void Manager::RemoveTribe(GameCore::Map::Improvement::Builder& world, Simulation::Id index) {
     if (index < 0 || index >= std::ssize(tribes)) return;
     for (auto& tribe : tribes) {
         if (tribe.GetTribeIndex() != index) continue;
@@ -139,18 +142,26 @@ void BarbarianManager::RemoveTribe(builder::World& world, Id index) {
 }
 
 // Linux XP2 RVA 0x2639f60
-bool Clans::IsClanExcludeUnitType(const NpcPlayer& player, Id type) const {
+bool ClansManager::IsClanExcludeUnitType(const Simulation::NpcPlayer& player, Simulation::Id type) const {
     return type == -1 || player.definitions.at(type).clan_excluded;
 }
 
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2828b20
-bool BribedTerritory::operator()(const movement::Plot* plot, const movement::Unit*,
-                                 const movement::UnitDefinition*) const {
+bool BribedTerritory::operator()(const Simulation::Movement::Plot* plot, const Simulation::Movement::Unit*,
+                                 const Simulation::Movement::UnitDefinition*) const {
     return plot->owner == player;
 }
 
+}
+
+namespace GameCore::Barbarian {
+
 // Linux XP2 RVA 0x2827f60
-void BarbarianTribe::ExpelTribeUnitsFromPlayerTerritory(TribeLifecycle& lifecycle, Id owner) {
+void Instance::ExpelTribeUnitsFromPlayerTerritory(Simulation::TribeLifecycle& lifecycle, Simulation::Id owner) {
     auto& manager = lifecycle.rules.manager;
     const auto& npc = *manager.GetPlayer();
     auto& players = lifecycle.rules.world.game.grants.players;
@@ -162,35 +173,35 @@ void BarbarianTribe::ExpelTribeUnitsFromPlayerTerritory(TribeLifecycle& lifecycl
         const auto* plot = npc.world.map.GetPlot(unit.operations.location);
         if (!plot || npc.world.plots.at(plot->index).owner != owner) continue;
         auto& actor = lifecycle.operations(unit);
-        skip_turn::MoveExecution movement(actor);
-        PlotCoord destination = invalid;
+        Simulation::SkipTurn::MoveExecution movement(actor);
+        Simulation::PlotCoord destination = Simulation::invalid;
         const auto& formation = actor.formation->formation;
         const auto& validator = actor.moves->placement_rules
             ? actor.moves->placement_rules->Validator() : actor.moves->validate;
         const auto status = formation.IsValidLocation(roster.movement.units, unit.operations.location,
-            0x20, &destination, INT32_MAX, BribedTerritory{owner}, validator);
+            0x20, &destination, INT32_MAX, Simulation::BribedTerritory{owner}, validator);
         if (status != 2) continue;
         movement.SetFormation(destination, 1, 0);
         actor.Clear();
-        actor.SetActivityType(skip_turn::awake);
+        actor.SetActivityType(Simulation::SkipTurn::awake);
     }
 }
 
 // Linux XP2 RVA 0x2827ba0
-void BarbarianTribe::ExpelForeignUnitsFromCamp(TribeLifecycle& lifecycle) {
+void Instance::ExpelForeignUnitsFromCamp(Simulation::TribeLifecycle& lifecycle) {
     auto& grants = lifecycle.rules.world.game.grants;
     const auto* clans = lifecycle.rules.manager.clans;
     auto* reports = clans ? clans->reports : nullptr;
-    for (Id layer = 0; layer < grants.occupants.GetLayerCount(); ++layer) {
+    for (Simulation::Id layer = 0; layer < grants.occupants.GetLayerCount(); ++layer) {
         const auto view = grants.occupants.GetUnitsByIndex(camp, layer);
         // Placement and immediate death both invalidate the layer's span.
-        const std::vector<initialization::Occupant> occupants(view.begin(), view.end());
+        const std::vector<Simulation::Initialization::Occupant> occupants(view.begin(), view.end());
         for (const auto key : occupants) {
             auto* unit = lifecycle.lifetime.EditUnit(key);
             if (!unit) throw std::logic_error("missing unit on camp layer");
             if (unit->IsBarbarian(grants.game) && unit->GetBarbarianTribeIndex() == index) continue;
             const auto& owner = grants.game.processor.players.at(unit->owner);
-            PlotCoord destination = invalid;
+            Simulation::PlotCoord destination = Simulation::invalid;
             const bool moved = grants.IsValidLocation(*unit, camp, 0x20, &destination, 2) == 2;
             if (moved) {
                 grants.Set(*unit, destination, false);
@@ -204,7 +215,11 @@ void BarbarianTribe::ExpelForeignUnitsFromCamp(TribeLifecycle& lifecycle) {
     }
 }
 
-void TribeLifecycle::Bind(unit_pillage::World* pillage) {
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
+void TribeLifecycle::Bind(UnitPillage::World* pillage) {
     if (&lifetime.world != &rules.world.game || (pillage && &pillage->build != &rules.world))
         throw std::invalid_argument("tribe listeners require one world");
     if (auto* clans = rules.manager.clans) {
@@ -212,20 +227,20 @@ void TribeLifecycle::Bind(unit_pillage::World* pillage) {
         clans->lifecycle = this;
     }
     auto& destroyed = rules.world.destroyed;
-    destroyed = [this, prior = std::move(destroyed)](const Map::Plot& plot, Id owner, Id type, bool pillaged) {
+    destroyed = [this, prior = std::move(destroyed)](const GameCore::Map::IInstance::Plot& plot, Id owner, Id type, bool pillaged) {
         if (prior) prior(plot, owner, type, pillaged);
         rules.manager.OnImprovementDestroyed(lifetime, plot, owner, type, pillaged);
     };
-    rules.expel = [this](BarbarianTribe& tribe, Id player) {
+    rules.expel = [this](GameCore::Barbarian::Instance& tribe, Id player) {
         tribe.ExpelTribeUnitsFromPlayerTerritory(*this, player);
     };
     if (pillage) {
         auto& signal = pillage->on_pillage;
-        signal = [this, prior = std::move(signal)](StartingUnit& unit, Id improvement, Id building, Id district, Id plot) {
+        signal = [this, prior = std::move(signal)](GameCore::Unit::Instance& unit, Id improvement, Id building, Id district, Id plot) {
             if (prior) prior(unit, improvement, building, district, plot);
             rules.manager.OnPillage(&unit, improvement, building, district, plot);
         };
     }
 }
 
-} // namespace c6
+} // namespace Simulation

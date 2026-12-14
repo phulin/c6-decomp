@@ -9,22 +9,22 @@
 #include <sstream>
 
 namespace {
-using map::Stream;
-using map::PlotRecord;
+using Map::Stream;
+using Map::PlotRecord;
 using Section = Stream::Section;
-namespace wire = message_stream;
+namespace wire = MessageStream;
 
-struct State : Fixture, combat::HealthEffects {
-    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+struct State : Fixture, Combat::HealthEffects {
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
 
-    unit_pillage::World pillage{build, *this};
+    UnitPillage::World pillage{build, *this};
     ResourceClimate climate;
-    builder::Routes routes{pillage, climate};
-    c6::map::Instance world{map, b};
+    GameCore::Map::Route::Builder routes{pillage, climate};
+    GameCore::Map::Instance world{map, b};
     std::vector<Hash> sizes{0x11223344}, continents{0x88776655}, buildings{0x12345678};
     Stream stream{world, sizes, continents, {buildings}};
 
@@ -100,24 +100,24 @@ void definitions() {
           s.ReadContinentType(data) == 0 && s.ReadFeature(data) == 1 && s.ReadTerrain(data) == -1,
           "enum remapping");
     data.str({});
-    terrain::Continent c;
+    GameCore::Map::Continent::Instance c;
     c.type = 0;
     c.id = -255;
     c.fertility = UINT32_MAX;
     c.plots = 400;
-    terrain::Continent copy;
+    GameCore::Map::Continent::Instance copy;
     copy.boundaries.north = 3;
     check(&s.WriteContinent(data, c) == &data && data.str().size() == 20 &&
           &s.ReadContinent(data, copy) == &data && copy.id == -255 && copy.type == 0 &&
           copy.plots == 400 && copy.fertility == UINT32_MAX && copy.boundaries.north == 3, "continent");
     data.str({});
-    const trade_operations::Resources table{f.defs};
+    const TradeOperations::Resources table{f.defs};
     std::array<Id, 2> counts{-2, 7}, loaded{11, 33};
-    check(map::WriteResourceCounts(data, table, counts) && data.str().size() == 20, "resource counts");
+    check(Map::WriteResourceCounts(data, table, counts) && data.str().size() == 20, "resource counts");
     f.defs.resources[0].hash = 10000;
     std::swap(f.defs.resources[0], f.defs.resources[1]);
     data << '!';
-    check(map::ReadResourceCounts(data, table, loaded) && loaded == std::array<Id, 2>{7, 33} &&
+    check(Map::ReadResourceCounts(data, table, loaded) && loaded == std::array<Id, 2>{7, 33} &&
           data.get() == '!', "missing resource consumes amount without clearing unrelated entry");
 }
 
@@ -182,8 +182,8 @@ void plots() {
     const auto first = sequence.str().substr(8, 55);
     auto read_rows = [&](Hash count) {
         std::stringstream input;
-        message_stream::Write(input, 6);
-        message_stream::Write(input, count);
+        MessageStream::Write(input, 6);
+        MessageStream::Write(input, count);
         for (Hash i = 0; i < count; ++i) input << first;
         input << '!';
         s.ReadPlots(input);
@@ -310,7 +310,7 @@ void map_body() {
     f.b.continents.emplace_back().type = 0;
     std::vector<Section> calls;
     auto& s = f.stream;
-    s.write_section = [&](Section section, const c6::map::Instance&, std::ostream& out) {
+    s.write_section = [&](Section section, const GameCore::Map::Instance&, std::ostream& out) {
         calls.push_back(section);
         out.put(char(10 + int(section)));
         return section != Section::components;

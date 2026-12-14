@@ -8,7 +8,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23922b0
 void TeamHasAncientRivalsVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -337,31 +337,31 @@ void TeamHasAncientRivalsVictory::PushTextArguments(GameEffects::LocalizedString
 }
 
 // Linux XP2 RVA 0x23928b0
-int TeamHasAncientRivalsVictory::GetNumRevealedHexes(const ScenarioBindings& data, int player) {
+int TeamHasAncientRivalsVictory::GetNumRevealedHexes(const Simulation::Requirements::ScenarioBindings& data, int player) {
     auto& game = data.world.game;
     if (!game.visibility) throw std::logic_error("missing player visibility");
     return static_cast<int>(game.players.at(player).EditVisibility(*game.visibility).GetNumRevealedHexes());
 }
 
 // Linux XP2 RVA 0x23928c0
-int TeamHasAncientRivalsVictory::GetNumTilesPillaged(const ScenarioBindings& data, int player) {
+int TeamHasAncientRivalsVictory::GetNumTilesPillaged(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.world.GetScoring(player).player.GetNumtTilesPillaged();
 }
 
 // Linux XP2 RVA 0x23928d0
-int TeamHasAncientRivalsVictory::GetNumCivicsCompleted(const ScenarioBindings& data, int player) {
+int TeamHasAncientRivalsVictory::GetNumCivicsCompleted(const Simulation::Requirements::ScenarioBindings& data, int player) {
     const auto* culture = data.world.game.players.at(player).GetCulture();
     if (!culture) throw std::logic_error("missing player culture");
     return culture->GetNumCivicsCompleted(data.objects.world.grants.civics, false);
 }
 
 // Linux XP2 RVA 0x23928f0
-int TeamHasAncientRivalsVictory::GetNumWonders(const ScenarioBindings& data, int player) {
+int TeamHasAncientRivalsVictory::GetNumWonders(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.world.GetScoring(player).player.GetNumWonders();
 }
 
 // Linux XP2 RVA 0x2392c90
-bool TeamHasAncientRivalsVictory::OnInitialize(const Parameters&) {
+bool TeamHasAncientRivalsVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.turn_started.Subscribe(
@@ -375,11 +375,11 @@ bool TeamHasAncientRivalsVictory::OnInitialize(const Parameters&) {
 TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x2392dc0
-State TeamHasAncientRivalsVictory::Test() {
+GameEffects::RequirementState TeamHasAncientRivalsVictory::Test() {
     namespace v = GameEffects::Requirements::Victory;
-    if (!data_.IsGame(GetContext())) return NotMet;
+    if (!data_.IsGame(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto team = data_.Team(GetSubject());
-    if (!team) return NotMet;
+    if (!team) return GameEffects::RequirementState::NotMet;
     const auto& game = data_.world.game;
     const auto& teams = game.GetTeamPlayersMap();
     v::TeamScoreVec points;
@@ -388,11 +388,11 @@ State TeamHasAncientRivalsVictory::Test() {
     v::CalculatePoints(points, teams, data_, GetNumCivicsCompleted);
     v::CalculatePoints(points, teams, data_, GetNumWonders);
     v::FilterByHighestScore(points);
-    if (!v::ContainsTeam(points, game, *team)) return NotMet;
-    if (points.size() == 1) return Met;
+    if (!v::ContainsTeam(points, game, *team)) return GameEffects::RequirementState::NotMet;
+    if (points.size() == 1) return GameEffects::RequirementState::Met;
     v::TeamScoreVec scores;
     v::CalculatePoints(scores, points, data_, GetScore);
-    if (!v::ContainsTeam(scores, game, *team)) return NotMet;
+    if (!v::ContainsTeam(scores, game, *team)) return GameEffects::RequirementState::NotMet;
     int winner = -1, lowest = -1;
     for (const auto& [members, score] : scores) {
         const int player = v::FindLowestPlayerID(members);
@@ -401,20 +401,20 @@ State TeamHasAncientRivalsVictory::Test() {
             lowest = player;
         }
     }
-    return winner == *team ? Met : NotMet;
+    return winner == *team ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2393200
-int TeamHasAncientRivalsVictory::GetScore(const ScenarioBindings& data, int player) {
+int TeamHasAncientRivalsVictory::GetScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.world.GetScore(player);
 }
 
 // Linux XP2 RVA 0x2393290
-int TeamHasAncientRivalsVictory::GetPlayerID(const ScenarioBindings& data, int player) {
+int TeamHasAncientRivalsVictory::GetPlayerID(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.world.game.players.at(player).GetID();
 }
 
 // Linux XP2 RVA 0x23932a0
 void TeamHasAncientRivalsVictory::OnGameTurnStarted() { Invalidate(); }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

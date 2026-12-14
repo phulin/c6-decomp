@@ -8,15 +8,15 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Data/VariantKeys.hpp"
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Host callbacks cover only missing managers and queries. The live game
 // always supplies the roster and the map component traversal.
-struct WorldEffects final : world::Effects {
+struct WorldEffects final : World::Effects {
     explicit WorldEffects(Initializer& game) : game(game) {}
     Initializer& game;
-    world::Effects* host = nullptr;
-    void Run(world::Step) override;
+    World::Effects* host = nullptr;
+    void Run(World::Step) override;
     Hash MapComponentCount() const override;
     void MapComponentTurn(Hash) override;
     void CheckGuarantees(Id, Id) override;
@@ -25,9 +25,9 @@ struct WorldEffects final : world::Effects {
     void ReportVolcano(Id, bool) override;
     bool IsRevealed(Id, Id) const override;
     void NotifyVolcano(Id, Id, Hash) override;
-    void CompilePossibleEvents(Id, world::EventChoices&) override;
+    void CompilePossibleEvents(Id, World::EventChoices&) override;
     void LogPossibleEvents(Id) override;
-    void ApplyEvent(const world::PossibleEvent&) override;
+    void ApplyEvent(const World::PossibleEvent&) override;
     Id DiplomaticFavorPerTurnQ8(Id, bool) const override;
     void ChangeDiplomaticFavor(Id, Id, Id) override;
     bool HasDiscussions() const override;
@@ -37,7 +37,7 @@ struct WorldEffects final : world::Effects {
 // As in the ordinary attribute stream, type declarations belong to the manager.
 struct KeyedParameters {
     VariantKeys& manager;
-    plot_yield::PropertyMap scalars{}, arrays{};
+    PlotYield::PropertyMap scalars{}, arrays{};
     bool empty() const { return scalars.empty() && arrays.empty(); }
     void clear() {
         scalars.clear();
@@ -48,30 +48,30 @@ struct KeyedParameters {
 // The ordinary simulator bindings borrow their receiver. Keep those references
 // stable for the lifetime of a game, including during GameStream::Reset.
 struct GameState {
-    GameState(components::Game&, Configuration&, Random& map_random, Effects&);
+    GameState(Components::Game&, GameCore::Configuration::Game::Instance&, GameCore::Random& map_random, Effects&);
     GameState(const GameState&) = delete;
     GameState& operator=(const GameState&) = delete;
 
-    Processor processor;
-    Random gameplay;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay;
     VariantKeys default_variants;
     KeyedParameters keyed_parameters{default_variants};
-    messages::PauseState pause;
+    Messages::PauseState pause;
     Initializer game;
-    AutoArchive archive;
+    FAutoArchive archive;
     std::uint64_t& archive_id = archive.getHeader().m_id;
     bool& gameplay_changed;
-    std::unique_ptr<modifiers::ModifierSystem> effects;
+    std::unique_ptr<GameEffects::ModifierSystem> effects;
     MessageHandle map_initialized;
 
     WorldEffects world_effects{game};
     WorldTurnManager world{.gameplay = gameplay, .effects = world_effects, .game = &game};
-    void BindWorldTurn(TurnEffects&, world::Effects* host = nullptr);
-    void OnMapInitialized(map::Instance*);
+    void BindWorldTurn(TurnEffects&, World::Effects* host = nullptr);
+    void OnMapInitialized(GameCore::Map::Instance*);
 };
 
 // A registry can also be used by a standalone initializer.
 GameState* OwnedState(Initializer&);
-Random& EditGameplay(Initializer&) noexcept;
+GameCore::Random& EditGameplay(Initializer&) noexcept;
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

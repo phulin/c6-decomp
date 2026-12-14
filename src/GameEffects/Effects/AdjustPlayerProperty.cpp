@@ -13,18 +13,18 @@ const char* AdjustPlayerProperty::GetTypeName() { return "EFFECT_ADJUST_PLAYER_P
 void AdjustPlayerProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x249ade0
-AdjustPlayerProperty::AdjustPlayerProperty(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustPlayerProperty::AdjustPlayerProperty(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x24322d0
 AdjustPlayerProperty::~AdjustPlayerProperty() = default;
 
 // Linux XP2 RVA 0x234faa0
-bool AdjustPlayerProperty::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustPlayerProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_Amount = args.GetNumericValue("Amount", 0) >> 8;
-    m_Key = c6::initialization::MakeHash(args.GetStringValue("Key", "").c_str());
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
     return true;
 }
 

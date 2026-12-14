@@ -191,7 +191,7 @@ void check(bool ok, const char* reason) {
 }
 
 using Player = GameCore::PlayerTypes;
-using Fixed = c6::FixedPointT<8>;
+using Fixed = FixedPointT<8>;
 
 struct Object {
     int count = 0;

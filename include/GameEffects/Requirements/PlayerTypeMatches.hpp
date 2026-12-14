@@ -4,15 +4,15 @@
 
 #include "GameEffects/Requirements/Player.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2435360
 class PlayerTypeMatches : public ConstRequirement {
 public:
-    explicit PlayerTypeMatches(PlayerQueries queries) : queries_(std::move(queries)) {}
-    bool OnInitialize(const Parameters&) override;
+    explicit PlayerTypeMatches(Simulation::Requirements::PlayerQueries queries) : queries_(std::move(queries)) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 private:
-    PlayerQueries queries_;
+    Simulation::Requirements::PlayerQueries queries_;
 
 public:
     static const char * GetTypeName();
@@ -21,4 +21,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

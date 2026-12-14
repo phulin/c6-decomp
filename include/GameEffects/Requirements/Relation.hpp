@@ -8,22 +8,25 @@
 #include <set>
 #include <span>
 
-namespace c6::congress { struct Emergency; struct EmergencyStore; }
-namespace c6::deals { struct Instance; }
-namespace c6::diplomacy { struct DiplomaticRelations; struct PlayerDiplomacy; struct WarContext; }
+namespace GameCore::Emergency { struct Instance; }
+namespace Simulation::Congress { struct EmergencyStore; }
+namespace GameCore::Diplomacy::Deal { struct Instance; }
+namespace GameCore::Game { struct DiplomaticRelations; }
+namespace GameCore::Player { struct Diplomacy; }
+namespace Simulation::Diplomacy { struct WarContext; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct RelationQueries {
     using Int = std::int32_t;
     using Pair = Signal<const PlayerView&, const PlayerView&>;
     using Alliance = Signal<const PlayerView&, const PlayerView&, Int>;
 
-    const diplomacy::DiplomaticRelations& relations;
+    const GameCore::Game::DiplomaticRelations& relations;
     const Int& turn;
     std::span<const Int> majors;
     std::function<bool(Int)> alive;
-    std::function<const congress::Emergency*(const Object&)> emergency{};
+    std::function<const GameCore::Emergency::Instance*(const Object&)> emergency{};
     // The HAS_MET_AND_BEEN_TO_WAR blackboard cell belongs to the context player.
     std::set<std::pair<Int, Int>> met_at_war{};
     Pair met{}, peace{};
@@ -31,7 +34,7 @@ struct RelationQueries {
     Signal<const PlayerView&, const PlayerView&, Int, bool> war{};
     Signal<const PlayerView*> started{};
     Alliance allied{}, ended{}, leveled{};
-    Signal<Int, Int, const deals::Instance&> deal_enacted{};
+    Signal<Int, Int, const GameCore::Diplomacy::Deal::Instance&> deal_enacted{};
     std::function<void(Int observer, Int player, std::uint32_t promise, Int turn)> add_incursion{};
 
     [[nodiscard]] bool IsAtWarWith(Int player, Int other) const;
@@ -52,15 +55,19 @@ protected:
     RelationQueries& world_;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2378240
 // Linux XP2 RVA 0x23782a0
-class CultureBombed final : public RelationRequirement {
+class CultureBombed final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25088a0
-    CultureBombed(PlayerQueries queries, RelationQueries& relations)
-        : RelationRequirement(std::move(queries), relations) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    CultureBombed(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnCultureBombed(Int owner, Int previous);
 
 public:
@@ -70,13 +77,13 @@ public:
 
 // Linux XP2 RVA 0x2383650
 // Linux XP2 RVA 0x23836b0
-class PlayerHasMet final : public RelationRequirement {
+class PlayerHasMet final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25265a0
-    PlayerHasMet(PlayerQueries queries, RelationQueries& relations)
-        : RelationRequirement(std::move(queries), relations) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerHasMet(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayersMet(View, View);
 
 public:
@@ -86,15 +93,15 @@ public:
 
 // Linux XP2 RVA 0x2387c60
 // Linux XP2 RVA 0x2387ce0
-class PlayerMetXTurnsAgo final : public RelationRequirement {
+class PlayerMetXTurnsAgo final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x2533f40
-    PlayerMetXTurnsAgo(PlayerQueries queries, RelationQueries& world, Int turns_q8 = 10 * 256)
-        : RelationRequirement(std::move(queries), world), turns_(turns_q8 >> 8) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerMetXTurnsAgo(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int turns_q8 = 10 * 256)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), world), turns_(turns_q8 >> 8) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayersMet(View, View);
-    void OnPlayerTurnStarted(const PlayerView*);
+    void OnPlayerTurnStarted(const Simulation::Requirements::PlayerView*);
 private:
     Int turns_;
 
@@ -105,13 +112,13 @@ public:
 
 // Linux XP2 RVA 0x23b7590
 // Linux XP2 RVA 0x23b7640
-class PlayerAtWarAndHaveMet final : public RelationRequirement {
+class PlayerAtWarAndHaveMet final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25b9b00
-    PlayerAtWarAndHaveMet(PlayerQueries queries, RelationQueries& relations)
-        : RelationRequirement(std::move(queries), relations) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerAtWarAndHaveMet(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayerMet(View, View);
     void OnWarDeclared(View, View, Int);
     void OnPeaceDeclared(View, View);
@@ -123,16 +130,16 @@ public:
 
 // Linux XP2 RVA 0x23be940
 // Linux XP2 RVA 0x23bea10
-class PlayerIsAtPeace final : public RelationRequirement {
+class PlayerIsAtPeace final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c7cf0
-    PlayerIsAtPeace(PlayerQueries queries, RelationQueries& world, Int minimum_q8 = -256)
-        : RelationRequirement(std::move(queries), world), minimum_(minimum_q8 >> 8) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerIsAtPeace(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int minimum_q8 = -256)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), world), minimum_(minimum_q8 >> 8) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnWarDeclared(View, View, Int);
     void OnPeaceDeclared(View, View);
-    void OnTurnStarted(const PlayerView*);
+    void OnTurnStarted(const Simulation::Requirements::PlayerView*);
 private:
     Int minimum_;
 
@@ -143,13 +150,13 @@ public:
 
 // Linux XP2 RVA 0x23bee00
 // Linux XP2 RVA 0x23beeb0
-class PlayerIsAtPeaceWithAllMajors final : public RelationRequirement {
+class PlayerIsAtPeaceWithAllMajors final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c8560
-    PlayerIsAtPeaceWithAllMajors(PlayerQueries queries, RelationQueries& relations)
-        : RelationRequirement(std::move(queries), relations) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerIsAtPeaceWithAllMajors(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnWarDeclared(View, View, Int);
     void OnPeaceDeclared(View, View);
 
@@ -160,13 +167,13 @@ public:
 
 // Linux XP2 RVA 0x23bf1a0
 // Linux XP2 RVA 0x23bf220
-class PlayerIsAtWar final : public RelationRequirement {
+class PlayerIsAtWar final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c8db0
-    PlayerIsAtWar(PlayerQueries queries, RelationQueries& relations)
-        : RelationRequirement(std::move(queries), relations) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerIsAtWar(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnWar(View, View);
 private:
     Int owner_ = -1;
@@ -178,13 +185,13 @@ public:
 
 // Linux XP2 RVA 0x23bbbb0
 // Linux XP2 RVA 0x23bbc60
-class PlayerHasActiveAllianceOfAtLeastLevel final : public RelationRequirement {
+class PlayerHasActiveAllianceOfAtLeastLevel final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c0ec0
-    PlayerHasActiveAllianceOfAtLeastLevel(PlayerQueries queries, RelationQueries& world, Int level_q8 = 0)
-        : RelationRequirement(std::move(queries), world), level_(level_q8 >> 8) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerHasActiveAllianceOfAtLeastLevel(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int level_q8 = 0)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), world), level_(level_q8 >> 8) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnAllianceUpdated(Int, Int);
 private:
     Int level_;
@@ -196,13 +203,13 @@ public:
 
 // Linux XP2 RVA 0x23b6e60
 // Linux XP2 RVA 0x23b6ec0
-class PlayerAllianceLevelWithPlayer final : public RelationRequirement {
+class PlayerAllianceLevelWithPlayer final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25b86b0
-    PlayerAllianceLevelWithPlayer(PlayerQueries queries, RelationQueries& world, Int level_q8 = 0)
-        : RelationRequirement(std::move(queries), world), level_(level_q8 >> 8) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerAllianceLevelWithPlayer(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int level_q8 = 0)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), world), level_(level_q8 >> 8) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnAllianceLevelIncreased(Int, Int, Int);
 private:
     Int level_;
@@ -214,14 +221,14 @@ public:
 
 // Linux XP2 RVA 0x23be290
 // Linux XP2 RVA 0x23be2f0
-class PlayerHasManyAlliances final : public RelationRequirement {
+class PlayerHasManyAlliances final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25c6cc0
-    PlayerHasManyAlliances(PlayerQueries queries, RelationQueries& world,
+    PlayerHasManyAlliances(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world,
                            Int min_owner_q8 = 256, bool fewer = false)
-        : RelationRequirement(std::move(queries), world), minimum_(min_owner_q8 >> 8), fewer_(fewer) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+        : Simulation::Requirements::RelationRequirement(std::move(queries), world), minimum_(min_owner_q8 >> 8), fewer_(fewer) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnTurnStarted(View);
 private:
     Int minimum_;
@@ -232,27 +239,35 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
 struct WarQueries {
     using Int = std::int32_t;
     RelationQueries& world;
-    const diplomacy::WarContext& wars;
-    const congress::EmergencyStore& emergencies;
+    const Diplomacy::WarContext& wars;
+    const Congress::EmergencyStore& emergencies;
     [[nodiscard]] Int IsFightingJointWarAgainst(Int actor, Int target) const;
     [[nodiscard]] bool IsFightingAnyJointWarWith(Int actor, Int other) const;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2386530
 // Linux XP2 RVA 0x23865b0
-class PlayerIsNeighbor final : public RelationRequirement {
+class PlayerIsNeighbor final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x252f510
-    PlayerIsNeighbor(PlayerQueries queries, WarQueries& data)
-        : RelationRequirement(std::move(queries), data.world), data_(data) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnCityChanged(const WorkerCityID&);
+    PlayerIsNeighbor(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::WarQueries& data)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnCityChanged(const Simulation::WorkerCityID&);
 private:
-    WarQueries& data_;
+    Simulation::Requirements::WarQueries& data_;
 
 public:
     static const char * GetTypeName();
@@ -261,21 +276,25 @@ public:
 
 // Linux XP2 RVA 0x23b7ce0
 // Linux XP2 RVA 0x23b7d60
-class PlayerAtWarWithNeighbor final : public RelationRequirement {
+class PlayerAtWarWithNeighbor final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25bab70
-    PlayerAtWarWithNeighbor(PlayerQueries queries, WarQueries& data)
-        : RelationRequirement(std::move(queries), data.world), data_(data) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerAtWarWithNeighbor(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::WarQueries& data)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnWarStateChanged(View, View);
 private:
-    WarQueries& data_;
+    Simulation::Requirements::WarQueries& data_;
 
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
+
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
 
 struct DeclarationOptions {
     bool while_met = false;
@@ -283,20 +302,24 @@ struct DeclarationOptions {
     std::string war_type{};
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x23b9730
 // Linux XP2 RVA 0x23b97b0
-class PlayerDeclaredWar final : public RelationRequirement {
+class PlayerDeclaredWar final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x25bdcc0
-    PlayerDeclaredWar(PlayerQueries queries, WarQueries& data, DeclarationOptions options = {})
-        : RelationRequirement(std::move(queries), data.world), data_(data), options_(std::move(options)) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerDeclaredWar(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::WarQueries& data, Simulation::Requirements::DeclarationOptions options = {})
+        : Simulation::Requirements::RelationRequirement(std::move(queries), data.world), data_(data), options_(std::move(options)) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnWarDeclared(View, View, Int);
     void OnPeaceDeclared(View, View);
 private:
-    WarQueries& data_;
-    DeclarationOptions options_;
+    Simulation::Requirements::WarQueries& data_;
+    Simulation::Requirements::DeclarationOptions options_;
     Int opponent_ = -1, type_ = -1;
 
 public:
@@ -306,15 +329,15 @@ public:
 
 // Linux XP2 RVA 0x237d1a0
 // Linux XP2 RVA 0x237d200
-class PlayerDealEnacted final : public RelationRequirement {
+class PlayerDealEnacted final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x2519570
-    PlayerDealEnacted(PlayerQueries queries, RelationQueries& relations)
-        : RelationRequirement(std::move(queries), relations) {}
+    PlayerDealEnacted(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnDealEnacted(Int, Int, const deals::Instance&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnDealEnacted(Int, Int, const GameCore::Diplomacy::Deal::Instance&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -322,15 +345,15 @@ public:
 
 // Linux XP2 RVA 0x2389370
 // Linux XP2 RVA 0x23893d0
-class PlayerTurnStarted final : public RelationRequirement {
+class PlayerTurnStarted final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x2537a10
-    PlayerTurnStarted(PlayerQueries queries, RelationQueries& relations)
-        : RelationRequirement(std::move(queries), relations) {}
+    PlayerTurnStarted(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerTurnStart(const PlayerView*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerTurnStart(const Simulation::Requirements::PlayerView*);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -338,16 +361,16 @@ public:
 
 // Linux XP2 RVA 0x23897a0
 // Linux XP2 RVA 0x2389820
-class PlayerWithShieldOrOnIt final : public RelationRequirement {
+class PlayerWithShieldOrOnIt final : public Simulation::Requirements::RelationRequirement {
 public:
     // Linux XP2 RVA 0x2538a20
-    PlayerWithShieldOrOnIt(PlayerQueries queries, RelationQueries& relations, Int agreement_value_q8 = 0)
-        : RelationRequirement(std::move(queries), relations), minimum_(agreement_value_q8 >> 8) {}
+    PlayerWithShieldOrOnIt(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& relations, Int agreement_value_q8 = 0)
+        : Simulation::Requirements::RelationRequirement(std::move(queries), relations), minimum_(agreement_value_q8 >> 8) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnDealEnacted(Int, Int, const deals::Instance&);
-    void OnPlayerTurnStart(const PlayerView*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnDealEnacted(Int, Int, const GameCore::Diplomacy::Deal::Instance&);
+    void OnPlayerTurnStart(const Simulation::Requirements::PlayerView*);
 private:
     Int minimum_;
 
@@ -355,4 +378,4 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

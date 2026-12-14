@@ -7,10 +7,14 @@
 
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 
-namespace c6::spy_operations { struct World; }
+namespace GameCore::Rules::Espionage::Shared { struct Instance; }
 
-namespace c6::gossip {
-using diplomacy::Int;
+namespace Simulation::Gossip {
+using Diplomacy::Int;
+
+}
+
+namespace GameCore::Game::Gossip {
 
 class TurnVisibility {
 public:
@@ -18,23 +22,23 @@ public:
     TurnVisibility(const TurnVisibility&) noexcept;
     TurnVisibility& operator=(const TurnVisibility&) = default;
     bool operator==(const TurnVisibility&) const = default;
-    void SetTurn(Int) noexcept;
-    void SetViewingPlayer(Int) noexcept;
-    void SetViewedPlayer(Int) noexcept;
-    void SetVisibility(Int) noexcept;
-    void SetSource(Int) noexcept;
-    void SetSourceNameIndex(Int) noexcept;
-    [[nodiscard]] Int GetTurn() const noexcept;
-    [[nodiscard]] Int GetViewingPlayer() const noexcept;
-    [[nodiscard]] Int GetViewedPlayer() const noexcept;
-    [[nodiscard]] Int GetVisibility() const noexcept;
-    [[nodiscard]] Int GetSource() const noexcept;
-    [[nodiscard]] Int GetSourceNameIndex() const noexcept;
+    void SetTurn(Simulation::Gossip::Int) noexcept;
+    void SetViewingPlayer(Simulation::Gossip::Int) noexcept;
+    void SetViewedPlayer(Simulation::Gossip::Int) noexcept;
+    void SetVisibility(Simulation::Gossip::Int) noexcept;
+    void SetSource(Simulation::Gossip::Int) noexcept;
+    void SetSourceNameIndex(Simulation::Gossip::Int) noexcept;
+    [[nodiscard]] Simulation::Gossip::Int GetTurn() const noexcept;
+    [[nodiscard]] Simulation::Gossip::Int GetViewingPlayer() const noexcept;
+    [[nodiscard]] Simulation::Gossip::Int GetViewedPlayer() const noexcept;
+    [[nodiscard]] Simulation::Gossip::Int GetVisibility() const noexcept;
+    [[nodiscard]] Simulation::Gossip::Int GetSource() const noexcept;
+    [[nodiscard]] Simulation::Gossip::Int GetSourceNameIndex() const noexcept;
 
 private:
     std::uint16_t turn;
     std::int8_t viewing, viewed, visibility, source;
-    Int name;
+    Simulation::Gossip::Int name;
 
 public:
     // XP2 declaration 0x29b38b0
@@ -43,14 +47,14 @@ public:
 };
 
 struct Manager {
-    contact::Manager& contacts;
+    Simulation::Contact::Manager& contacts;
     TurnVisibility fallback{};
     std::vector<TurnVisibility> history{};
-    const spy_operations::World* spies = nullptr;
-    std::function<void(const initialization::Player*, const initialization::Player*)> changed{};
+    const GameCore::Rules::Espionage::Shared::Instance* spies = nullptr;
+    std::function<void(const GameCore::Player::Instance*, const GameCore::Player::Instance*)> changed{};
 
-    [[nodiscard]] const TurnVisibility& GetMostRecent(Int viewing, Int viewed) const;
-    Int ChooseNewSource(Int viewing, Int origin);
+    [[nodiscard]] const TurnVisibility& GetMostRecent(Simulation::Gossip::Int viewing, Simulation::Gossip::Int viewed) const;
+    Simulation::Gossip::Int ChooseNewSource(Simulation::Gossip::Int viewing, Simulation::Gossip::Int origin);
     void AddTurnVisibility(TurnVisibility);
 
 public:
@@ -94,4 +98,4 @@ public:
     GameCore::Game::Gossip::Occurrence * CreateOccurrence(GameCore::GossipTypes eType);
 };
 
-} // namespace c6::gossip
+} // namespace GameCore::Game::Gossip

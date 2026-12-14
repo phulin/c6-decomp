@@ -136,7 +136,7 @@ template<class T>
 void check_indexed(std::uint32_t T::*hash, const char* rva) {
     DefinitionCollectionWithTypeIndex<T> rows;
     if (rows.Find(0u)) throw std::runtime_error(rva);
-    const auto key = c6::initialization::MakeHash("TEST_ROW");
+    const auto key = GameCore::Utilities::MakeHash("TEST_ROW");
     for (auto value : {key, 0u, key, UINT32_MAX}) {
         auto row = std::make_unique<T>();
         (*row).*hash = value;
@@ -154,7 +154,7 @@ template<class T>
 void check_find_index(std::uint32_t T::*hash, std::uint32_t T::*index, const char* rva) {
     DefinitionCollectionWithTypeIndex<T> rows;
     auto& row = rows.m_Definitions.emplace_back(std::make_unique<T>());
-    (*row).*hash = c6::initialization::MakeHash("TEST_ROW");
+    (*row).*hash = GameCore::Utilities::MakeHash("TEST_ROW");
     (*row).*index = 73;
     rows.m_DefinitionsByHash.push_back(row.get());
     if (rows.FindIndex(0u) != 73 || rows.FindIndex("TEST_ROW") != 73 ||
@@ -190,20 +190,20 @@ void check_references(const char* rva) {
 namespace {
 void catalog_fields() {
     {
-        c6::TurnSegment row{};
+        GameCore::Definition::TurnSegment row{};
         row.collection_index = 47;
         if (row.GetTypeHash() != row.single_player || row.GetCollectionIndex() != 47)
-            throw std::runtime_error("c6::TurnSegment definition fields");
+            throw std::runtime_error("GameCore::Definition::TurnSegment definition fields");
     }
     {
-        c6::policies::UnlockSpeed row{};
+        GameCore::Definition::GameSpeed row{};
         row.hash = 42; row.collection_index = 2; row.cost_multiplier = 135;
         if (row.GetCollectionIndex() != 2 || row.GetTypeHash() != 42 || row.GetCostMultiplier() != 135 ||
             &row.GetGameSpeedScalingCollection() != &row.scaling || &row.GetGameSpeedTurnCollection() != &row.turns)
-            throw std::runtime_error("c6::policies::UnlockSpeed definition fields");
+            throw std::runtime_error("GameCore::Definition::GameSpeed definition fields");
     }
     {
-        c6::influence::Government row{};
+        GameCore::Definition::Government row{};
         if (row.GetTier()) throw std::runtime_error("absent government tier");
         row.hash = 51; row.collection_index = 3; row.type = "GOVERNMENT_A"; row.tier = "TIER_1";
         GameCore::Definition::Civic civic{};
@@ -212,45 +212,45 @@ void catalog_fields() {
             row.GetGovernmentType() != row.type || row.GetTypeName() != row.type || row.GetTier() != *row.tier ||
             &row.GetGovernmentSlotsReference() != &row.slots || row.GetPolicyToUnlockReference() ||
             row.GetPrereqCivicReference() != &civic)
-            throw std::runtime_error("c6::influence::Government definition fields");
+            throw std::runtime_error("GameCore::Definition::Government definition fields");
     }
     {
-        c6::builder::Improvement row{};
+        GameCore::Definition::Improvement_XP2 row{};
         row.improvement_type_hash = 7; row.disaster_resistant = true;
         if (!row.IsDisasterResistant() || row.IsPreventsDrought()) throw std::runtime_error("independent flags");
         row.disaster_resistant = false; row.prevents_drought = true;
         if (row.IsDisasterResistant() || !row.IsPreventsDrought() ||
             row.GetTypeHash() != 7 || row.GetImprovementTypeHash() != 7)
-            throw std::runtime_error("c6::builder::Improvement definition fields");
+            throw std::runtime_error("GameCore::Definition::Improvement_XP2 definition fields");
     }
     {
-        c6::builder::Route row{};
+        GameCore::Definition::Route row{};
         row.hash = 17; row.collection_index = 63; row.type = "ROUTE_A"; row.movement_cost = 0.625f;
         Era era{};
         row.prerequisite_era = &era;
         if (row.GetCollectionIndex() != 63 || row.GetTypeHash() != 17 || row.GetRouteTypeHash() != 17 ||
             row.GetTypeName() != row.type || row.GetMovementCost() != 0.625f || row.GetPrereqEraReference() != &era)
-            throw std::runtime_error("c6::builder::Route definition fields");
+            throw std::runtime_error("GameCore::Definition::Route definition fields");
     }
     {
-        c6::builder::RouteXP2 row{};
+        GameCore::Definition::Route_XP2 row{};
         row.hash = 64;
         Technology tech{};
         row.prerequisite_tech = &tech;
         if (row.GetTypeHash() != 64 || row.GetPrereqTechReference() != &tech)
-            throw std::runtime_error("c6::builder::RouteXP2 definition fields");
+            throw std::runtime_error("GameCore::Definition::Route_XP2 definition fields");
     }
     {
-        c6::builder::RouteCost row{};
+        GameCore::Definition::Route_ResourceCost row{};
         Resource resource{};
         Route route{};
         row.resource_reference = &resource; row.route_reference = &route;
         if (row.GetResourceReference() != &resource || row.GetRouteReference() != &route)
-            throw std::runtime_error("c6::builder::RouteCost definition fields");
+            throw std::runtime_error("GameCore::Definition::Route_ResourceCost definition fields");
     }
-    if (c6::builder::base::RemoveImprovement::GetOperationHash() != 0xb1a33524)
+    if (Simulation::Builder::Base::RemoveImprovement::GetOperationHash() != 0xb1a33524)
         throw std::runtime_error("RemoveImprovement base operation hash");
-    if (c6::builder::base::BuildRoute::GetOperationHash() != 0x06e68aef)
+    if (Simulation::Builder::Base::BuildRoute::GetOperationHash() != 0x06e68aef)
         throw std::runtime_error("BuildRoute base operation hash");
 }
 }

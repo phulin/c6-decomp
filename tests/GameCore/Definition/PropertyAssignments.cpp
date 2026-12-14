@@ -846,7 +846,7 @@ void multiple(void (*assign)(Row*, DefinitionReferenceCollection<Target>&&), Rea
 
 int main() {
     {
-        c6::civics::GameCulture game;
+        GameCore::Game::Culture game;
         game.definitions = {{40}, {20}};
         auto& owner = game.definitions[0];
         auto& target = game.definitions[1];
@@ -859,13 +859,13 @@ int main() {
         CivicPrereqPrereqCivicReferencePropertyBuilder::AssignProperty(&link, &target);
         check(row->GetPrereqCivicReference() == &target, "late civic prerequisite");
         target.SetCollectionIndex(1);
-        c6::Random random;
+        GameCore::Random random;
         game.InitializeNewGame(random);
         check(game.nodes.at(0).prerequisites == std::vector<std::int32_t>{1} && !random.calls,
               "graph reads late civic link without drawing random numbers");
     }
     {
-        c6::research::GameTechs game;
+        GameCore::Game::Techs game;
         game.definitions = {{40}, {20}};
         auto& owner = game.definitions[0];
         auto& target = game.definitions[1];
@@ -878,7 +878,7 @@ int main() {
         TechnologyPrereqPrereqTechReferencePropertyBuilder::AssignProperty(&link, &target);
         check(row->GetPrereqTechReference() == &target, "late tech prerequisite");
         target.SetCollectionIndex(1);
-        c6::Random random;
+        GameCore::Random random;
         game.InitializeNewGame(random);
         check(game.nodes.at(0).prerequisites == std::vector<std::int32_t>{1} && !random.calls,
               "graph reads late tech link without drawing random numbers");

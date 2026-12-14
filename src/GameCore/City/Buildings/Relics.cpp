@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::relics {
+namespace Simulation::Relics {
 namespace {
 
 Int add(Int a, Int b) {
@@ -23,7 +23,7 @@ const Slot* lookup(const Buildings& city, Int building, Int slot) {
     return nullptr;
 }
 
-Int first_free(const GreatWorkBuilding& row, std::optional<Int> type = {}) {
+Int first_free(const GameCore::City::GreatWorkBuilding& row, std::optional<Int> type = {}) {
     for (std::size_t i = 0; i < row.slots.size(); ++i)
         if (row.slots[i].work == -1 && (!type || row.slots[i].type == *type))
             return static_cast<Int>(i);
@@ -41,7 +41,11 @@ void refresh_count(Buildings& city) {
 
 } // namespace
 
-GreatWorkBuilding::GreatWorkBuilding(Int building, std::vector<Slot> slots)
+}
+
+namespace GameCore::City {
+
+GreatWorkBuilding::GreatWorkBuilding(Simulation::Relics::Int building, std::vector<Simulation::Relics::Slot> slots)
     : building(building), slots(std::move(slots)) {}
 
 // Linux XP2 RVA 0x2863510
@@ -50,8 +54,12 @@ GreatWorkBuilding::GreatWorkBuilding(const GreatWorkBuilding& rhs) {
     slots = rhs.slots;
 }
 
+} // namespace GameCore::City
+
+namespace Simulation::Relics {
+
 // Linux XP2 RVA 0x2002b20
-const std::vector<GreatWorkBuilding>& Buildings::GetGreatWorkBuildings() const {
+const std::vector<GameCore::City::GreatWorkBuilding>& Buildings::GetGreatWorkBuildings() const {
     return works;
 }
 
@@ -75,7 +83,7 @@ void Buildings::AddGreatWorkSlots(Int building, const Rules& rules) {
     if (std::size_t(building) >= rules.buildings.size()) return;
     const auto& rows = rules.buildings[building].rows;
     if (rows.empty() && GetExtraGreatWorkSlotsAnyType(building) <= 0) return;
-    GreatWorkBuilding result{building};
+    GameCore::City::GreatWorkBuilding result{building};
     for (const auto& row : rows)
         if (row.type != -1 && row.count > 0)
             result.slots.insert(result.slots.end(), row.count, Slot{row.type});
@@ -87,7 +95,7 @@ void Buildings::AddGreatWorkSlots(Int building, const Rules& rules) {
 
 // Linux XP2 RVA 0x2864470
 void Buildings::RemoveGreatWorkSlots(Int building) {
-    std::erase_if(works, [&](const GreatWorkBuilding& row) { return row.building == building; });
+    std::erase_if(works, [&](const GameCore::City::GreatWorkBuilding& row) { return row.building == building; });
     refresh_count(*this);
 }
 
@@ -165,27 +173,43 @@ Int Buildings::GetNumGreatWorks(const Culture& game, Int object) const {
     return count;
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2977590
 GreatWork::GreatWork() : type(-1), player(-1), turn(-1) {}
+
+} // namespace GameCore::Game
+
+namespace Simulation::Relics {
 
 // Linux XP2 RVA 0x2978790
 Int Culture::FindOrAddGreatWork(Int type) {
     for (Int i = 0; i < std::ssize(works); ++i)
         if (works[i].type == type) return i;
-    GreatWork work;
+    GameCore::Game::GreatWork work;
     work.type = type;
     work.turn = current_turn;
     works.push_back(work);
     return static_cast<Int>(works.size() - 1);
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x29775b0
-GreatWork::GreatWork(Int type, Int player, std::string name, Int current_turn)
+GreatWork::GreatWork(Simulation::Relics::Int type, Simulation::Relics::Int player, std::string name, Simulation::Relics::Int current_turn)
     : type(type), player(player), turn(current_turn), name(std::move(name)) {}
+
+} // namespace GameCore::Game
+
+namespace Simulation::Relics {
 
 // Linux XP2 RVA 0x2978660
 bool Culture::HasGreatWorkBeenCreated(Int type) const {
-    return std::ranges::any_of(works, [&](const GreatWork& work) { return work.type == type; });
+    return std::ranges::any_of(works, [&](const GameCore::Game::GreatWork& work) { return work.type == type; });
 }
 
 // Linux XP2 RVA 0x29794b0
@@ -224,7 +248,7 @@ void Buildings::GetGreatWorks(const Culture& game, std::vector<Int>& output, Int
 
 // Linux XP2 RVA 0x2867ae0
 bool Buildings::IsBuildingThemedCorrectly(Int building, const Culture& game,
-                                         const civics::PlayerCulture* player) const {
+                                         const GameCore::Player::Culture* player) const {
     if (std::size_t(building) >= game.rules.buildings.size()) return true;
     const auto& def = game.rules.buildings[building];
     AutoTheme live;
@@ -235,7 +259,7 @@ bool Buildings::IsBuildingThemedCorrectly(Int building, const Culture& game,
         theme = &live;
     }
     if (theme) {
-        const auto it = std::ranges::find(works, building, &GreatWorkBuilding::building);
+        const auto it = std::ranges::find(works, building, &GameCore::City::GreatWorkBuilding::building);
         if (it != works.end()) {
             auto slots = GetExtraGreatWorkSlotsAnyType(building);
             for (const auto& row : def.rows) slots = add(slots, row.count);
@@ -248,7 +272,7 @@ bool Buildings::IsBuildingThemedCorrectly(Int building, const Culture& game,
     if (def.rows.size() != 1) return false;
     const auto& rule = def.rows.front();
     if (rule.tourism_multiplier <= 0 && rule.yield_multiplier <= 0) return false;
-    std::vector<const GreatWork*> collection;
+    std::vector<const GameCore::Game::GreatWork*> collection;
     for (const auto& row : works) {
         if (row.building != building) continue;
         for (const auto& slot : row.slots) {
@@ -347,9 +371,9 @@ void Player::AddGreatWork(Int work) const {
 }
 
 // Linux XP2 RVA 0x297aaa0
-Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay) {
+Int ChooseAtRandom(std::span<const Int> candidates, GameCore::Random& gameplay) {
     if (candidates.empty()) throw std::invalid_argument("empty relic candidate list");
-    return weighted::WeightedVector<Int, 30>::ChooseAtRandom(candidates, gameplay);
+    return GameCore::Utilities::WeightedVector<Int, 30>::ChooseAtRandom(candidates, gameplay);
 }
 
 // Linux XP2 RVA 0x2978a70
@@ -399,7 +423,7 @@ Buildings* Player::GetNearestRelicSlot(PlotCoord origin, Int& building, Int& slo
             const auto site = map.GetPlotXY(city.buildings.GetBuildingLocation(type));
             // XP2 returns immediately on an invalid origin, leaving both outputs untouched.
             if (!origin.IsValid()) return &city;
-            const auto distance = Map::GetPlotDistance(site, origin, map.GetGridWidth(),
+            const auto distance = GameCore::Map::IInstance::GetPlotDistance(site, origin, map.GetGridWidth(),
                 map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
             if (distance >= best) continue;
             best = distance;
@@ -424,9 +448,9 @@ void Player::CreateRelic(PlotCoord origin, Hash source) const {
     if (culture.report) culture.report({owner.id, 0xffffffffu, city->city.location, building, work});
 }
 
-} // namespace c6::relics
+} // namespace Simulation::Relics
 
-namespace c6::relics {
+namespace GameCore::City {
 
 // XP2 pending 0x28634f0
 void GreatWorkBuilding::Construct() {
@@ -468,9 +492,9 @@ void GreatWorkBuilding::Destruct() {
     ::xp2::unimplemented(0x2868c30);
 }
 
-} // namespace c6::relics
+} // namespace GameCore::City
 
-namespace c6::relics {
+namespace GameCore::Game {
 
 // XP2 pending 0x29074c0
 void GreatWork::Construct(const GameCore::Game::GreatWork &) {
@@ -592,4 +616,4 @@ GameCore::Game::GreatWork & GreatWork::Assign(const GameCore::Game::GreatWork &)
     ::xp2::unimplemented(0x297f030);
 }
 
-} // namespace c6::relics
+} // namespace GameCore::Game

@@ -3,7 +3,7 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "XP2/Types.hpp"
 
-namespace c6 { bool IsHash(std::uint32_t) noexcept; }
+namespace Simulation { bool IsHash(std::uint32_t) noexcept; }
 
 namespace GameCore::Types {
 
@@ -16,7 +16,7 @@ template<class Collection, class T>
         return row ? row->GetTypeHash() : UINT32_MAX;
     }
     const HashID id(key);
-    return c6::IsHash(id.ID) ? id.ID : UINT32_MAX;
+    return Simulation::IsHash(id.ID) ? id.ID : UINT32_MAX;
 }
 
 // Linux XP2 template Types.GetTypeIndexT
@@ -25,7 +25,7 @@ template<class Collection, class T>
     const auto key = static_cast<std::uint32_t>(type);
     if (key < definitions.GetCount()) return type;
     const HashID id(key);
-    if (c6::IsHash(id.ID)) {
+    if (Simulation::IsHash(id.ID)) {
         if (const auto* row = definitions.Find(id.ID))
             return static_cast<T>(row->GetCollectionIndex());
     }
@@ -38,7 +38,7 @@ const auto* text_row(const Collection& definitions, T type) {
     const auto key = static_cast<std::uint32_t>(type);
     if (key < definitions.GetCount()) return definitions.At(key);
     const HashID id(key);
-    return c6::IsHash(id.ID) ? definitions.Find(id.ID) : nullptr;
+    return Simulation::IsHash(id.ID) ? definitions.Find(id.ID) : nullptr;
 }
 } // namespace detail
 

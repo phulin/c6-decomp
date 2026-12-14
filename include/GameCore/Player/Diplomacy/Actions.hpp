@@ -4,16 +4,17 @@
 
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 
-namespace c6::civics { struct PlayerCulture; struct GameCulture; }
+namespace GameCore::Player { struct Culture; }
+namespace GameCore::Game { struct Culture; }
 
-namespace c6::diplomacy {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2435750
 struct AddDiploActionOverride {
-    Int action = 0, civic = -1, tech = -1;
-    bool Initialize(Int action_index = 0, Int civic_index = -1, Int tech_index = -1);
-    bool Apply(PlayerDiplomacy&) const;
-    bool Remove(PlayerDiplomacy&) const;
+    Simulation::Diplomacy::Int action = 0, civic = -1, tech = -1;
+    bool Initialize(Simulation::Diplomacy::Int action_index = 0, Simulation::Diplomacy::Int civic_index = -1, Simulation::Diplomacy::Int tech_index = -1);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -25,11 +26,11 @@ public:
 
 // Linux XP2 RVA 0x24374b0
 struct AdjustBannedDiplomaticActions {
-    Int action = -1;
+    Simulation::Diplomacy::Int action = -1;
     bool banned = false;
-    bool Initialize(Int action_index = -1, bool value = false);
-    bool Apply(WarPlayer&) const;
-    bool Remove(WarPlayer&) const;
+    bool Initialize(Simulation::Diplomacy::Int action_index = -1, bool value = false);
+    bool Apply(Simulation::Diplomacy::WarPlayer&) const;
+    bool Remove(Simulation::Diplomacy::WarPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -40,10 +41,10 @@ public:
 
 // Linux XP2 RVA 0x24374d0
 struct AdjustBannedDiplomaticActionsSpecificCivilization {
-    Int action = -1, civilization = -1;
-    bool Initialize(Int action_index = -1, Int civilization_index = -1);
-    bool Apply(WarPlayer&) const;
-    bool Remove(WarPlayer&) const;
+    Simulation::Diplomacy::Int action = -1, civilization = -1;
+    bool Initialize(Simulation::Diplomacy::Int action_index = -1, Simulation::Diplomacy::Int civilization_index = -1);
+    bool Apply(Simulation::Diplomacy::WarPlayer&) const;
+    bool Remove(Simulation::Diplomacy::WarPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -52,18 +53,22 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Diplomacy {
+
 struct StateAction {
     Int index;
     bool team_only = false;
 };
 
 struct DiplomaticActions {
-    Manager& sessions;
+    GameCore::Diplomacy::Manager& sessions;
     ProposalEffects& proposals;
     bool paused = false;
     Int purchase_divisor = 5;
-    const civics::GameCulture* civics = nullptr;
-    std::array<const civics::PlayerCulture*, 64> culture{};
+    const GameCore::Game::Culture* civics = nullptr;
+    std::array<const GameCore::Player::Culture*, 64> culture{};
     // The host supplies the current diplomatic state for each directed pair.
     std::function<Int(Int actor, Int target)> state{};
     std::map<Int, std::vector<StateAction>> valid_actions{};
@@ -73,4 +78,4 @@ struct DiplomaticActions {
     [[nodiscard]] Int GetDiplomaticActionCost(Id hash) const;
 };
 
-} // namespace c6::diplomacy
+} // namespace Simulation::Diplomacy

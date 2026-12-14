@@ -34,7 +34,7 @@ constexpr int SQLITE_INTEGER = 1, SQLITE_TEXT = 3, SQLITE_NULL = 5;
 constexpr int SQLITE_OK = 0, SQLITE_ROW = 100, SQLITE_DONE = 101;
 #endif
 
-namespace c6::rules {
+namespace Simulation::Rules {
 
 Catalog::Catalog(const std::filesystem::path& file) {
     // Encode filename delimiters before adding the immutable URI parameter.
@@ -133,11 +133,11 @@ const char* Query::CheckedText(int column) const {
     return value;
 }
 
-} // namespace c6::rules
+} // namespace Simulation::Rules
 
 namespace GameCore::Game {
-using c6::rules::Catalog;
-using c6::rules::Query;
+using Simulation::Rules::Catalog;
+using Simulation::Rules::Query;
 
 // Linux XP2 RVA 0x29ad530
 GlobalParameters::GlobalParameters(const Catalog* db) {
@@ -694,10 +694,6 @@ bool GlobalParameters::Get(Query* rows, const char* name, bool* out, bool fallba
 bool GlobalParameters::Get(Query* rows, const char* name, std::uint32_t* out, std::uint32_t fallback) const {
     return read_parameter(rows ? rows->statement_ : nullptr, name, out, fallback);
 }
-
-} // namespace GameCore::Game
-
-namespace GameCore::Game {
 
 // XP2 pending 0x1fe4cc0
 int GlobalParameters::AI_CURRENT_TASK_BIAS() const {

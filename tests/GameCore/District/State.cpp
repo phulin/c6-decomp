@@ -10,8 +10,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace dp = district_placement;
+using namespace Simulation;
+namespace dp = DistrictConstruction;
 using Hash = std::uint32_t;
 constexpr Hash base = 0x80001001, campus = 0x80001002, person = 0x80002001, scout = 0x80002002;
 
@@ -19,16 +19,16 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture, combat::HealthEffects {
+struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
     std::array<ZoningDefinition, 2> types{};
-    PlayerDistrictProduction player{types, {10, 20}};
-    DistrictProduction districts{player, yields, {}, yields.cities.front().center};
+    GameCore::Player::Districts player{types, {10, 20}};
+    GameCore::City::Districts districts{player, yields, {}, yields.cities.front().center};
     dp::World sites{world, types};
     dp::Construction build{sites, city};
-    initialization::GrantPlayer& owner = grants.State(0);
-    unit_pillage::World pillage{builder, *this};
+    Initialization::GrantPlayer& owner = grants.State(0);
+    UnitPillage::World pillage{builder, *this};
     ResourceClimate climate;
-    builder::Routes routes{pillage, climate};
+    GameCore::Map::Route::Builder routes{pillage, climate};
     const std::array<Hash, 3> classes{100, person, person};
 
     Fixture() {
@@ -42,23 +42,23 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         owner.build_units = {1, 1};
         grants.types = {{.hash = scout}, {.hash = scout+1}};
         game.grants = &grants;
-        grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{.revealed = true}; };
+        grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{.revealed = true}; };
     }
     DistrictWork& make() {
         auto* work = build.Create(p->location, 1, false, false);
         check(work, "district registration");
         return *work;
     }
-    void Kill(combat::MeleeUnit&, bool, int) override { throw std::runtime_error("unexpected death"); }
-    void DamageChanged(const combat::MeleeUnit&, int, int, int) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, int, int) override {}
+    void Kill(Combat::MeleeUnit&, bool, int) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const Combat::MeleeUnit&, int, int, int) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, int, int) override {}
 };
 
 void district_slots() {
-    PlayerDistrictProduction roster{};
-    plot_yield::DistrictState a{}, b{}, c{}, d{};
+    GameCore::Player::Districts roster{};
+    PlotYield::DistrictState a{}, b{}, c{}, d{};
     DistrictWork first{a, 0}, loaded{b, 1}, next{c, 2}, last{d, 3};
     roster.Clear();
     check(!roster.Remove(0) && !roster.slot_capacity, "empty container");
@@ -99,7 +99,7 @@ void player_creation() {
     auto* first = roster.Create(f.sites, -10, 6, 1, f.city);
     check(first && first->GetLocation(f.map) == PlotCoord{-10, 6} && first->GetID() == 0x10000 &&
           first->GetCityID() == 42 && first->GetType() == 1 && first->combat->id == first->GetID() &&
-          first->archive_id == NotificationTarget{0, 3, 0x10000}.GetBits() && !f.plot.district &&
+          first->archive_id == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() && !f.plot.district &&
           f.districts.districts.empty() && roster.GetList().at(0x10000) == first,
           "player creation restores combat and archive before city registration");
     roster.Destroy(nullptr);
@@ -139,7 +139,7 @@ void district_identity() {
     auto& d = f.make();
     check(registered && f.player.GetList().at(0x81230001) == &d && d.GetCityID() == 42 && d.GetOwner(f.yields) == 0 &&
           d.GetCity(f.sites) == &f.city && d.EditCity(f.sites) == &f.city &&
-          d.GetComponentID(f.yields) == NotificationTarget{0,3,0x81230001}, "registered instance");
+          d.GetComponentID(f.yields) == GameCore::Player::ComponentID{0,3,0x81230001}, "registered instance");
     check(d.GetTypeHash(f.types) == campus && d.GetDefinition(f.types) == &f.types[1] &&
           d.GetCombat()->hit_points == 100 && d.combat->garrison_max == 100 &&
           d.GetLastTurnDamaged() == -100 && d.combat->outer_max == 80 &&
@@ -178,7 +178,7 @@ void district_identity() {
 void reset() {
     Fixture f;
     auto& d = f.make();
-    DistrictCombat detached{123, 10, 4, 2};
+    GameCore::District::Combat detached{123, 10, 4, 2};
     detached.Initialize(&d);
     check(detached.parent == &d && detached.hit_points == 123 && detached.damage == 10 &&
           detached.outer_damage == 4 && detached.attacks_remaining == 2, "binding only changes parent");
@@ -227,12 +227,12 @@ void district_costs() {
     cfg.start_eras = {{campus, -100, -5}, {base, 200, 25}};
     cfg.start_era = campus;
     check(cfg.start_eras.front().GetDistrictProductionRate() == -5 &&
-          initialization::Initializer::GetDistrictProductionRate(cfg) == 25,
+          Initialization::Initializer::GetDistrictProductionRate(cfg) == 25,
           "resolve the era index before indexing the start rows");
     cfg.start_era = 0;
-    check(initialization::Initializer::GetDistrictProductionRate(cfg) == -5, "index argument");
+    check(Initialization::Initializer::GetDistrictProductionRate(cfg) == -5, "index argument");
     cfg.start_era = scout;
-    check(initialization::Initializer::GetDistrictProductionRate(cfg) == 1, "unknown era rate");
+    check(Initialization::Initializer::GetDistrictProductionRate(cfg) == 1, "unknown era rate");
     cfg.start_era = 1;
     auto& owner = f.game.players[0];
     owner.game = &f.game;
@@ -244,13 +244,13 @@ void district_costs() {
     auto& placed = f.make();
     placed.state.complete = true;
     check(f.player.RecomputeCost(0) == 100, "no era or whole average");
-    plot_yield::DistrictState state{1, true, true};
+    PlotYield::DistrictState state{1, true, true};
     DistrictWork other{state, 2};
     check(f.player.Add(other) && f.player.RecomputeCost(0) == 60, "two completed districts grant discount");
     owner.era = 0;
     check(f.player.RecomputeCost(0) == 45, "current era enables configured start rate");
     cfg.start_eras.pop_back();
-    check(initialization::Initializer::GetDistrictProductionRate(cfg) == 1 &&
+    check(Initialization::Initializer::GetDistrictProductionRate(cfg) == 1 &&
           f.player.RecomputeCost(0) == 59, "missing start row applies one percent rate");
 }
 
@@ -343,7 +343,7 @@ void production() {
     f.sites.SetComplete(&d, false, false);
     check(!d.IsComplete() && road.IsRoute(), "route manager also runs when clearing completion");
     f.routes.SetRouteType(f.p, -1, -1);
-    c6::builder::RouteXP2 expansion{};
+    GameCore::Definition::Route_XP2 expansion{};
     expansion.SetIsBuildOnlyWithUnit(true);
     f.routes.definitions[0].expansion = &expansion;
     f.sites.SetComplete(&d, false, false);
@@ -352,9 +352,9 @@ void production() {
 
 void training() {
     Fixture f;
-    congress::Player congress;
-    std::array<stats::UnitDefinition, 2> unit_defs{};
-    stats::Stats stats{f.owner.treasury, congress, {}, {}, unit_defs};
+    GameCore::Player::Congress congress;
+    std::array<Stats::UnitDefinition, 2> unit_defs{};
+    GameCore::Player::Stats stats{f.owner.treasury, congress, {}, {}, unit_defs};
     stats.player = &f.owner;
     std::array<TrainingDefinition, 2> defs{};
     PlayerUnitProduction costs;
@@ -372,8 +372,8 @@ void training() {
           f.owner.units.begin()->second.GetLocation() == f.p->location &&
           created_in == 42, "grant uses live city training and build replacement");
     const auto target = f.neighbor(1)->location;
-    f.grants.plot = [&](const auto&, const Map::Plot& p) {
-        return initialization::PlacementPlot{.revealed = p.location == target};
+    f.grants.plot = [&](const auto&, const GameCore::Map::IInstance::Plot& p) {
+        return Initialization::PlacementPlot{.revealed = p.location == target};
     };
     d.SetComplete(true, true, &f.sites);
     check(stats.GetNumUnitsConstructed(1) == 2 && f.grants.occupants.GetUnits(target).size() == 1 &&
@@ -399,13 +399,13 @@ void regional() {
           d.GetExtraEntertainment() == -2 && d.GetExtraRegionalYield(1) == 3, "separate signed counters");
     d.ChangeExtraRegionalRange(INT32_MAX);
     const RegionalBuilding copies[]{{.distance = 2, .instance = &d}};
-    const GrowthBuilding buildings[]{{.entertainment = 2, .regional_range = 1, .regional_copies = copies}};
+    const GameCore::Definition::Building_XP2 buildings[]{{.entertainment = 2, .regional_range = 1, .regional_copies = copies}};
     const DistrictEntertainment local[]{{3, 0, true, false, &d}};
     GrowthSources growth{buildings};
     growth.amenities.district_entertainment = local;
-    check(CityGrowth::GetAmenitiesFromEntertainment(growth) == 1, "regional building out of range");
+    check(GameCore::City::Growth::GetAmenitiesFromEntertainment(growth) == 1, "regional building out of range");
     d.ChangeExtraRegionalRange(1);
-    check(CityGrowth::GetAmenitiesFromEntertainment(growth) == 8, "range and entertainment from district");
+    check(GameCore::City::Growth::GetAmenitiesFromEntertainment(growth) == 8, "range and entertainment from district");
 
     auto& y = f.city.yields.emplace(f.city.city, f.city.citizens, f.queue, f.yields, f.city.plot_state);
     d.yields->ChangeYieldChange(1, 2);
@@ -438,7 +438,7 @@ void regional() {
     f.player.build_districts = replacements;
     b.prerequisite = nullptr;
     check(y.GetYieldChange(0, 2) == 4, "building copy resolves the player replacement");
-    std::vector<found_city::BuildingYieldRow> rows;
+    std::vector<FoundCity::BuildingYieldRow> rows;
     f.city.GetCityBuildingPotentialYields(rows, false);
     check(rows[0].amounts_q8[1] == 2*256, "potential lookup uses the exact prerequisite");
     def.rules.prerequisite_district = 1;

@@ -13,26 +13,26 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::random_events;
+using namespace Simulation;
+using namespace Simulation::RandomEvents;
 
 void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    Map grid{5, 5, false, false};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules map{grid, defs};
+    GameCore::Map::IInstance grid{5, 5, false, false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields map{grid, defs};
     ResourceClimate resources{};
-    climate::Manager atmosphere{resources, &map};
-    map_turn::RiverManager rivers{map};
-    map_turn::FeatureManager features{map};
-    plot_yield::River river{};
+    GameCore::Game::Climate::Manager atmosphere{resources, &map};
+    GameCore::Map::River::Manager rivers{map};
+    GameCore::Map::Feature::Manager features{map};
+    GameCore::Map::River::Instance river{};
     Manager events{atmosphere};
-    world::Fallout fallout{grid};
-    world::RandomEvents state{};
-    Random rng{};
+    GameCore::Game::Fallout::Manager fallout{grid};
+    World::RandomEvents state{};
+    GameCore::Random rng{};
 
     Fixture() {
         events.rivers = &rivers;
@@ -60,13 +60,13 @@ void lifecycle() {
     Fixture f;
     auto& world = f.state;
     auto& events = f.events;
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     game.RegisterComponents();
     check(!Component::Get(game) && !Component::Edit(game) && game.events_index == 28 &&
-          game.events_hash == initialization::MakeHash("RandomEvents"), "event component identity");
+          game.events_hash == GameCore::Utilities::MakeHash("RandomEvents"), "event component identity");
     Component::RegisterComponent(game, "RandomEvents", [&] { return Component::CreateComponent(world, events); });
     game.CreateComponents();
     auto* c = Component::Edit(game);
@@ -127,7 +127,7 @@ void eligibility() {
         m.allowance = 3;
         check(!m.IsEventAllowed(row), "out-of-range allowance");
     }
-    for (auto kind : {storm, drought, one_off, climate::sea_level, floodplain, volcano})
+    for (auto kind : {storm, drought, one_off, Climate::sea_level, floodplain, volcano})
         check(m.IsEventAllowed({2, kind}), "ungated operator");
 }
 
@@ -152,7 +152,7 @@ void weights() {
           "missing and nonpositive climate cases");
     check(m.PopulateClimateEvents(1, 2.19f, out, increase) == 11 && increase == 5 &&
           out.events.back() == PossibleEvent{1, 3}, "scale after truncating tenths, then heat");
-    plot_yield::River prior{}, empty{}, unnamed{};
+    GameCore::Map::River::Instance prior{}, empty{}, unnamed{};
     prior.type = 9;
     prior.floodplains = {1};
     prior.floods = {{1, 1, 1, true}};
@@ -262,11 +262,11 @@ void sea_level() {
     m.definitions = {
         {.type=1, .effect_operator=storm, .frequencies={{1, 1}}},
         {.type=2, .effect_operator=storm, .unit_triggered=true, .frequencies={{1, 1}}},
-        {.type=3, .effect_operator=climate::sea_level, .climate_points=7, .frequencies={{1, 1}}},
-        {.type=4, .effect_operator=climate::sea_level, .climate_points=3, .frequencies={{1, 0}}},
-        {.type=5, .effect_operator=climate::sea_level, .severity=2, .climate_points=6,
+        {.type=3, .effect_operator=Climate::sea_level, .climate_points=7, .frequencies={{1, 1}}},
+        {.type=4, .effect_operator=Climate::sea_level, .climate_points=3, .frequencies={{1, 0}}},
+        {.type=5, .effect_operator=Climate::sea_level, .severity=2, .climate_points=6,
          .frequencies={{1, 1}}},
-        {.type=6, .effect_operator=climate::sea_level, .climate_points=4, .frequencies={{1, 1}}}
+        {.type=6, .effect_operator=Climate::sea_level, .climate_points=4, .frequencies={{1, 1}}}
     };
     auto& climate = f.atmosphere;
     climate.realism = 1;
@@ -295,7 +295,7 @@ void sea_level() {
 void accidents() {
     Fixture f;
     auto& events = f.events;
-    world::Fallout fallout{f.grid};
+    GameCore::Game::Fallout::Manager fallout{f.grid};
     events.fallout = &fallout;
     events.definitions = {{.type=9, .effect_operator=nuclear_accident, .severity=3,
         .frequencies={{1, 1.5f}}, .damage={{7, 100}, {8, 0}}, .min_turn_at_risk=4, .hexes=1}};
@@ -305,8 +305,8 @@ void accidents() {
     fallout.reactors[0].age = 3;
     fallout.reactors[1].age = 5;
     fallout.reactors[2].age = 4;
-    CityBuildings city{{{12, 0, false}}}, other{{{18, 0, true}}};
-    events.buildings_at = [&](int i) -> CityBuildings* {
+    GameCore::City::Buildings city{{{12, 0, false}}}, other{{{18, 0, true}}};
+    events.buildings_at = [&](int i) -> GameCore::City::Buildings* {
         return i == 12 ? &city : i == 18 ? &other : nullptr;
     };
     fallout.is_city = [](int) { return false; };
@@ -329,15 +329,15 @@ void accidents() {
           !f.rng.calls, "live accident weight in the no-event remainder");
 
     f.map.plots[13].impassable = true;
-    DamageByPlayer probe;
+    GameCore::Game::PlayerRandomDamageArray probe;
     events.RollAccidentDamage({7, 100}, *f.grid.GetPlot(13), probe, f.rng);
     check(!f.rng.calls && probe.empty(), "impassable ring tile skips draw");
-    HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     events.TriggerNuclearAccident({9, 3}, record, 20, f.rng);
     check(!f.rng.calls && fallout.reactors[1].last_accident == -1, "invalid accident site");
     std::vector<int> hits;
     std::string log;
-    events.effects.deal_damage = [&](int rule, int plot, DamageByPlayer& damage, Random& stream) {
+    events.effects.deal_damage = [&](int rule, int plot, GameCore::Game::PlayerRandomDamageArray& damage, GameCore::Random& stream) {
         check(rule == 7 && &stream == &f.rng && city.IsPillaged(0) &&
               fallout.reactors[1].last_accident == 20, "stamp and pillage precede damage");
         ++damage[1].tiles;
@@ -346,7 +346,7 @@ void accidents() {
         hits.push_back(plot);
     };
     events.effects.site_name = [](const PossibleEvent&) { return "Coast"; };
-    events.effects.damage_signal = [&](int type, const DamageByPlayer& damage) {
+    events.effects.damage_signal = [&](int type, const GameCore::Game::PlayerRandomDamageArray& damage) {
         check(type == 9 && record.damage.tiles == 6 && damage.at(2).population == 6,
               "history precedes damage signal and excludes nonliving totals");
         log += 'S';
@@ -369,7 +369,7 @@ void accidents() {
 }
 
 void application() {
-    HistoricalEvent original;
+    GameCore::Game::HistoricalEvent original;
     original.type = 1;
     original.river = 2;
     original.volcano = 3;
@@ -383,19 +383,19 @@ void application() {
     original.fertility_added = 13;
     original.name = std::string(64, 'A');
     original.spread = true;
-    auto matches = [](const HistoricalEvent& event) {
+    auto matches = [](const GameCore::Game::HistoricalEvent& event) {
         return event.type == 1 && event.river == 2 && event.volcano == 3 && event.feature == 4 &&
             event.start_plot == 5 && event.current_plot == 6 && event.direction == 7 &&
             event.start_turn == 8 && event.end_turn == 9 && event.damage.tiles == 10 &&
             event.damage.population == 11 && event.damage.units == 12 &&
             event.fertility_added == 13 && event.name == std::string(64, 'A') && event.spread;
     };
-    HistoricalEvent copied(original);
+    GameCore::Game::HistoricalEvent copied(original);
     original.name.front() = 'B';
     check(matches(copied), "history copy owns an independent name");
-    HistoricalEvent moved(std::move(copied));
+    GameCore::Game::HistoricalEvent moved(std::move(copied));
     check(matches(moved) && copied.spread && copied.current_plot == 6, "history move retains source scalars");
-    HistoricalEvent blank;
+    GameCore::Game::HistoricalEvent blank;
     check(blank.type == -1 && blank.river == -1 && blank.volcano == -1 && blank.feature == -1 &&
           blank.start_plot == -1 && blank.current_plot == -1 && blank.direction == -1 &&
           blank.start_turn == -1 && blank.end_turn == -1 && !blank.damage.tiles &&
@@ -419,7 +419,7 @@ void application() {
     m.river_index = [](Id type) { return type == -102 ? 4 : type; };
     m.volcano_index = [](Id type) { return type == -103 ? 5 : type; };
     m.feature_index = [](Id type) { return type == -104 ? 6 : type; };
-    m.trigger_climate = [&](PossibleEvent& event, HistoricalEvent& record, Random& rng) {
+    m.trigger_climate = [&](PossibleEvent& event, GameCore::Game::HistoricalEvent& record, GameCore::Random& rng) {
         check(&rng == &f.rng && record.start_turn == 13 && record.end_turn == 13 &&
               record.start_plot == -1 && record.current_plot == -1, "history defaults before trigger");
         if (event.type == 1) {
@@ -442,7 +442,7 @@ void application() {
     apply({3, 9, -1, -1, -1, 12});
     apply({2, -1, -1, -1, -1, 1});
     check(m.history.back().end_turn == 20 && f.rng.calls == 3, "only drought scales duration");
-    m.trigger_accident = [&](PossibleEvent& event, HistoricalEvent& record, Random& rng) {
+    m.trigger_accident = [&](PossibleEvent& event, GameCore::Game::HistoricalEvent& record, GameCore::Random& rng) {
         check(event.type == 4 && &rng == &f.rng, "accident delegation");
         record.damage.tiles = 6;
     };
@@ -497,7 +497,7 @@ void affected_cities() {
     check(affected() == Cities{{5, 9}, {1, 9}, {5, 10}, {5, UINT32_MAX}},
           "affected city list reads current ownership");
     event.type = 1;
-    weather::Manager weather{events};
+    GameCore::Game::Climate::ClimateData weather{events};
     f.atmosphere.Initialize(&weather);
     const auto model = f.atmosphere.GetStormModel();
     std::vector<Id> plots{33};
@@ -533,14 +533,14 @@ void flooding() {
         check(type == 9 && plot == 8 && severity == 2 && f.river.GetFloods(2) > 0, "flood marked first");
         trace.push_back(prevented ? 1 : 0);
     };
-    m.effects.deal_damage = [&](Id rule, Id plot, DamageByPlayer& damage, Random& rng) {
+    m.effects.deal_damage = [&](Id rule, Id plot, GameCore::Game::PlayerRandomDamageArray& damage, GameCore::Random& rng) {
         check(&rng == &f.rng, "flood damage stream");
         trace.push_back(rule * 100 + plot);
         ++damage[1].tiles;
         ++damage[5].units;
         ++damage[7].population;
     };
-    m.effects.damage_signal = [&](Id type, const DamageByPlayer& damage) {
+    m.effects.damage_signal = [&](Id type, const GameCore::Game::PlayerRandomDamageArray& damage) {
         check(type == 9 && damage.at(7).population == 3, "signal precedes alive player filter");
         trace.push_back(30);
     };
@@ -568,7 +568,7 @@ void flooding() {
         check(prevented && !loss.tiles && fertility == 1, "protected flood notification");
         trace.push_back(41);
     };
-    HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     record.start_turn = 3;
     m.effects.site_name = [](const PossibleEvent&) { return "River"; };
     m.effects.prevention_signal = [&](Id player, Id river, Id type) {
@@ -623,7 +623,7 @@ void eruptions() {
         check(plot == 13 && type == -1 && amount == 0 && !f.rng.calls, "remove bonus before draw");
         trace.push_back(1);
     };
-    m.effects.deal_damage = [&](Id rule, Id plot, DamageByPlayer& damage, Random&) {
+    m.effects.deal_damage = [&](Id rule, Id plot, GameCore::Game::PlayerRandomDamageArray& damage, GameCore::Random&) {
         hits.push_back(rule * 100 + plot);
         ++damage[1].tiles;
     };
@@ -631,7 +631,7 @@ void eruptions() {
         check(plot == 12, "report at volcano");
         trace.push_back(2);
     };
-    m.effects.damage_signal = [&](Id, const DamageByPlayer&) { trace.push_back(3); };
+    m.effects.damage_signal = [&](Id, const GameCore::Game::PlayerRandomDamageArray&) { trace.push_back(3); };
     Damage damage;
     m.EruptVolcano(sites, 5, 1, 8, damage, f.rng);
     std::vector<Id> expected{113, 107, 111, 116, 213, 207, 211, 216};
@@ -658,7 +658,7 @@ void eruptions() {
         trace.push_back(6);
         return event.feature == -1 ? "Peak" : "Wonder";
     };
-    HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     record.start_turn = 10;
     trace.clear();
     m.TriggerVolcanoEvent(sites, {1, 0, -1, 5}, record, f.rng);

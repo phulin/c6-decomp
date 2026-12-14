@@ -11,11 +11,11 @@ namespace GameCore::CityCulturalIdentity::Reflection {
 class CityIdentityPressure {
 public:
     GameCore::Player::CityID kCityID;  // 0x0
-    c6::FixedPointT<8> xIdentityPressureTotal;  // 0x8
-    c6::FixedPointT<8> xIdentityPressureFromOwnership;  // 0xc
-    c6::FixedPointT<8> xIdentityPressureFromPopulation;  // 0x10
-    c6::FixedPointT<8> xIdentityPressureFromAges;  // 0x14
-    c6::FixedPointT<8> xIdentityPressureFromModifiers;  // 0x18
+    FixedPointT<8> xIdentityPressureTotal;  // 0x8
+    FixedPointT<8> xIdentityPressureFromOwnership;  // 0xc
+    FixedPointT<8> xIdentityPressureFromPopulation;  // 0x10
+    FixedPointT<8> xIdentityPressureFromAges;  // 0x14
+    FixedPointT<8> xIdentityPressureFromModifiers;  // 0x18
 };
 
 } // namespace GameCore::CityCulturalIdentity::Reflection

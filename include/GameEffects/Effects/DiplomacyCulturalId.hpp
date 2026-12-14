@@ -9,15 +9,15 @@ class DiplomacyCulturalId : public GameEffects::Effects::DiplomacySimpleEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    using DiplomacySimpleEffect::Apply;
-    using DiplomacySimpleEffect::Remove;
+    using GameEffects::Effects::DiplomacySimpleEffect::Apply;
+    using GameEffects::Effects::DiplomacySimpleEffect::Remove;
     bool Apply(int other, int id) override;
     bool Remove(int other, int id) override;
     bool SupportsRemove() const override;
     // XP2 declaration 0x23abd30
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 private:
-    bool DiplomacySimpleEffect_Initialize(const c6::diplomacy::DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
 public:
     ~DiplomacyCulturalId() override;
 protected:

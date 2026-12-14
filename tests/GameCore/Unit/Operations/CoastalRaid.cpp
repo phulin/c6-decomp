@@ -8,32 +8,32 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::coastal_raid;
+using namespace Simulation;
+using namespace Simulation::CoastalRaid;
 using owner_tests::check;
 using owner_tests::center;
-namespace init = initialization;
-namespace py = plot_yield;
-namespace uo = unit_operations;
+namespace init = Initialization;
+namespace py = PlotYield;
+namespace uo = UnitOperations;
 
 constexpr Id ship = 1, civilian = 0;
 constexpr Hash hash = 0xcfb9b561;
 
 struct Fixture : owner_tests::Fixture {
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
-    builder::World build{cities, yields};
-    movement::Relations relations{};
-    score::Player score;
-    unit_pillage::World pillage{build, *this};
-    improvement_entry::Rules entry{build, relations, *this};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    Simulation::Movement::Relations relations{};
+    Score::Player score;
+    UnitPillage::World pillage{build, *this};
+    ImprovementEntry::Rules entry{build, relations, *this};
     Capture capture{lifetime, *this, *this};
-    World world{pillage, entry, capture};
-    c6::coastal_raid::xp2::CoastalRaid raid{world};
-    const Map::Plot& site = *map.GetAdjacentPlot(center, 4);
+    CoastalRaid::World world{pillage, entry, capture};
+    GameCore::Unit::Operations::XP2::CoastalRaid raid{world};
+    const GameCore::Map::IInstance::Plot& site = *map.GetAdjacentPlot(center, 4);
     py::Plot& tile = yields.plots.at(site.index);
     ops::Context context{0, 0, 0, -1, 4, 9, 8, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     Unit* actor = nullptr;
     ops::Operation request{1, -1, raid.MakeParameters()};
 
@@ -42,7 +42,7 @@ struct Fixture : owner_tests::Fixture {
         grants.types[ship].base_moves = 5;
         grants.types[civilian].build_charges = 3;
         grants.types[civilian].formation_class = 0xf1c32241;
-        grants.plot = [](const Unit&, const Map::Plot& p) {
+        grants.plot = [](const Unit&, const GameCore::Map::IInstance::Plot& p) {
             return init::PlacementPlot{.revealed = true, .water = p.location == center};
         };
         actor = grants.InitUnit(0, ship, center);
@@ -67,19 +67,19 @@ struct Fixture : owner_tests::Fixture {
         culture.definitions.resize(1);
     }
 
-    Modifiers& modifiers() { return capture.modifiers[{0, actor->id}]; }
-    ops::Manager orders() { return {moving(*actor), actor->operations, &cache, context, *this}; }
+    CoastalRaid::Modifiers& modifiers() { return capture.modifiers[{0, actor->id}]; }
+    GameCore::Unit::Operations::Manager orders() { return {moving(*actor), actor->operations, &cache, context, *this}; }
     Unit& add(Id player = 1) { return *grants.InitUnit(player, civilian, site.location); }
     void start() {
         auto m = orders();
         ops::StartData data;
-        raid.Start(m, ops::Node(request), data);
+        raid.Start(m, GameCore::Unit::Operations::Node(request), data);
         check(data.remove && data.action, "valid location completes the operation");
     }
 };
 
 void effects() {
-    Modifiers m;
+    CoastalRaid::Modifiers m;
     check(!m.CanConductRaid() && !m.CanCaptureCombatUnits(), "initial abilities");
     m.capture_combat = true;
     m.SetConductRaid(true);
@@ -88,12 +88,12 @@ void effects() {
     m.ChangeRaidBonus(1);
     check(m.GetRaidBonus() == INT32_MIN, "wrapped bonus");
     m.ChangeRaidBonus(INT32_MIN);
-    AdjustUnitRaiding raid;
+    GameEffects::Effects::AdjustUnitRaiding raid;
     check(raid.Initialize(true, 5 * 256 + 255) && raid.Apply(m) && m.GetRaidBonus() == 5, "Q8 bonus");
     check(raid.Remove(m) && !m.CanConductRaid() && m.GetRaidBonus() == 0, "revoke");
     check(raid.Initialize(false, -1) && raid.Apply(m) && m.GetRaidBonus() == -1 &&
           raid.Remove(m) && m.CanConductRaid(), "negative fraction and inverted flag");
-    AdjustUnitAdvancedCoastalRaid advanced;
+    GameEffects::Effects::AdjustUnitAdvancedCoastalRaid advanced;
     check(advanced.Initialize() && advanced.Apply(m) && m.advanced == -1 &&
           advanced.Remove(m) && m.advanced == 0, "default negative adjustment");
     m.ChangeAdvancedCoastalRaid(1);
@@ -122,30 +122,30 @@ void requests() {
     registry.Initialize();
     ops::Request request;
     request.flags = 17;
-    check(!CoastalRaid::MakeRequest(registry, center, request) && request.runtime_id == -1,
+    check(!GameCore::Unit::Operations::CoastalRaid::MakeRequest(registry, center, request) && request.runtime_id == -1,
           "missing handler");
-    CoastalRaid base{f.world};
-    c6::coastal_raid::xp2::CoastalRaid expansion{f.world};
-    check(CoastalRaid::GetOperationHash() == hash && c6::coastal_raid::xp2::CoastalRaid::GetOperationHash() == hash &&
+    GameCore::Unit::Operations::CoastalRaid base{f.world};
+    GameCore::Unit::Operations::XP2::CoastalRaid expansion{f.world};
+    check(GameCore::Unit::Operations::CoastalRaid::GetOperationHash() == hash && GameCore::Unit::Operations::XP2::CoastalRaid::GetOperationHash() == hash &&
           base.hash == hash && expansion.hash == hash, "same definition");
-    auto first = CoastalRaid::Create(f.world);
-    auto second = c6::coastal_raid::xp2::CoastalRaid::Create(f.world);
+    auto first = GameCore::Unit::Operations::CoastalRaid::Create(f.world);
+    auto second = GameCore::Unit::Operations::XP2::CoastalRaid::Create(f.world);
     check(first->hash == hash && &second->world == &f.world, "factories");
-    check(CoastalRaid::Register(registry, f.world) &&
-          !dynamic_cast<c6::coastal_raid::xp2::CoastalRaid*>(registry.GetHandler(1)), "base slot");
+    check(GameCore::Unit::Operations::CoastalRaid::Register(registry, f.world) &&
+          !dynamic_cast<GameCore::Unit::Operations::XP2::CoastalRaid*>(registry.GetHandler(1)), "base slot");
     auto params = base.MakeParameters();
-    check(dynamic_cast<uo::SingleLocation*>(params.get()) && !params->target.IsValid(),
+    check(dynamic_cast<GameCore::SharedParameters::SingleLocation*>(params.get()) && !params->target.IsValid(),
           "single location");
-    check(c6::coastal_raid::xp2::CoastalRaid::Register(registry, f.world) && registry.SlotCount() == 2 &&
-          dynamic_cast<c6::coastal_raid::xp2::CoastalRaid*>(registry.GetHandler(1)), "XP2 replaces base");
+    check(GameCore::Unit::Operations::XP2::CoastalRaid::Register(registry, f.world) && registry.SlotCount() == 2 &&
+          dynamic_cast<GameCore::Unit::Operations::XP2::CoastalRaid*>(registry.GetHandler(1)), "XP2 replaces base");
     registry.Uninitialize();
     registry.Initialize();
     registry.RegisterAvailable({.coastal_raid = &f.world});
-    check(dynamic_cast<c6::coastal_raid::xp2::CoastalRaid*>(registry.GetHandler(1)), "shared registry replaces base raid");
-    check(CoastalRaid::MakeRequest(registry, center, request) && request.runtime_id == 1 &&
+    check(dynamic_cast<GameCore::Unit::Operations::XP2::CoastalRaid*>(registry.GetHandler(1)), "shared registry replaces base raid");
+    check(GameCore::Unit::Operations::CoastalRaid::MakeRequest(registry, center, request) && request.runtime_id == 1 &&
           request.parameters->target == center && request.flags == 17, "typed request");
     const auto target = f.site.location;
-    check(registry.MakeRequest(hash, {{uo::key::x, Hash(target.x)}, {uo::key::y, Hash(target.y)}}, request)
+    check(registry.MakeRequest(hash, {{uo::Key::x, Hash(target.x)}, {uo::Key::y, Hash(target.y)}}, request)
           && request.parameters->target == target, "map request");
     registry.Bind(f.context);
     auto manager = f.orders();
@@ -215,7 +215,7 @@ void eligibility() {
     check(!valid(), "remote target");
     f.request.parameters->target = init::invalid;
     ops::StartData data;
-    f.raid.Start(m, ops::Node(f.request), data);
+    f.raid.Start(m, GameCore::Unit::Operations::Node(f.request), data);
     check(!data.remove && !data.action && !f.tile.pillaged, "invalid coordinate");
     f.unchanged_rng();
 }
@@ -254,14 +254,14 @@ void base_raid() {
     uo::Definitions rows{{{hash}}};
     Registry registry{rows};
     registry.Initialize();
-    check(CoastalRaid::Register(registry, f.world), "register base raid");
+    check(GameCore::Unit::Operations::CoastalRaid::Register(registry, f.world), "register base raid");
     registry.Bind(f.context);
-    check(CoastalRaid::GetOperationType(f.context) == 0 &&
-          c6::coastal_raid::xp2::CoastalRaid::GetOperationType(f.context) == 0,
+    check(GameCore::Unit::Operations::CoastalRaid::GetOperationType(f.context) == 0 &&
+          GameCore::Unit::Operations::XP2::CoastalRaid::GetOperationType(f.context) == 0,
           "both raid types resolve the loaded slot");
     ops::Request order;
-    check(CoastalRaid::MakeRequest(registry, f.site.location, order), "base raid order");
-    auto* base = dynamic_cast<CoastalRaid*>(registry.GetHandler(0));
+    check(GameCore::Unit::Operations::CoastalRaid::MakeRequest(registry, f.site.location, order), "base raid order");
+    auto* base = dynamic_cast<GameCore::Unit::Operations::CoastalRaid*>(registry.GetHandler(0));
     f.modifiers().advanced = 1;
     f.world.advanced_cost = 1;
     m.unit.remaining_q8 = 2 * 256;
@@ -272,7 +272,7 @@ void base_raid() {
     check(base->CanStart(m, {}, false, &preview) && preview.plots == std::vector<Hash>{Hash(f.site.index)},
           "base preview applies advanced pillaging");
     ops::StartData invalid;
-    base->Start(m, ops::Node(ops::Operation{0, -1, base->MakeParameters()}), invalid);
+    base->Start(m, GameCore::Unit::Operations::Node(ops::Operation{0, -1, base->MakeParameters()}), invalid);
     check(!invalid.action && !invalid.remove && m.unit.remaining_q8 == 512, "invalid coordinate leaves order untouched");
     f.modifiers().bonus = 4;
     f.actor->build_charges = 3;
@@ -321,7 +321,7 @@ void activation() {
     Fixture f;
     f.defs.improvements[0].goody = true;
     f.build.definitions[0].remove_on_entry = true;
-    f.entry.village = [&](Unit* unit, const Map::Plot& p, Id type) {
+    f.entry.village = [&](Unit* unit, const GameCore::Map::IInstance::Plot& p, Id type) {
         check(unit == f.actor && &p == &f.site && type == 0, "village");
         f.trace += "hut ";
     };
@@ -339,7 +339,7 @@ void activation() {
     f.defs.improvements[0].goody = false;
     f.build.definitions[0].camp = true;
     f.pillage.clans_active = true;
-    BarbarianManager manager;
+    GameCore::Barbarian::Manager manager;
     ClanOperations rules{manager, f.build};
     ClanDispersal clans{rules, f.entry};
     f.world.clans = &clans;
@@ -374,9 +374,9 @@ void structures() {
     check(!legal(), "incomplete");
     state.complete = true;
     ZoningDefinition definition{};
-    PlayerDistrictProduction player{{&definition, 1}, {20}};
+    GameCore::Player::Districts player{{&definition, 1}, {20}};
     DistrictWork work{state, f.site.index, 20};
-    DistrictProduction districts{player, f.yields, {&work}};
+    GameCore::City::Districts districts{player, f.yields, {&work}};
     queue.effects.districts = &districts;
     queue.buildings_q8.resize(1);
     queue.districts_q8.resize(1);
@@ -448,8 +448,8 @@ void civilian_capture() {
     auto context = g.context;
     context.owner = 1;
     context.unit_id = passenger.id;
-    ops::Manager old_orders{state, passenger.operations, nullptr, context, g};
-    g.capture.operations = [&](Unit& u) -> ops::Manager& {
+    GameCore::Unit::Operations::Manager old_orders{state, passenger.operations, nullptr, context, g};
+    g.capture.operations = [&](Unit& u) -> GameCore::Unit::Operations::Manager& {
         check(&u == &passenger && u.operations.location == center, "old unit relocates to ship");
         return old_orders;
     };
@@ -493,8 +493,8 @@ void capture_branches() {
     auto context = f.context;
     context.owner = victim.owner;
     context.unit_id = victim.id;
-    ops::Manager orders{f.moving(victim), victim.operations, nullptr, context, f};
-    capture.operations = [&](Unit&) -> ops::Manager& { return orders; };
+    GameCore::Unit::Operations::Manager orders{f.moving(victim), victim.operations, nullptr, context, f};
+    capture.operations = [&](Unit&) -> GameCore::Unit::Operations::Manager& { return orders; };
     capture.retreated = [&](Unit& old) {
         check(old.operations.location == retreat && f.moving(old).remaining_q8 == 0, "retreat signal");
         f.trace += "retreat ";
@@ -568,12 +568,12 @@ void combat_capture() {
 // Reproduce only the common capture call with externally supplied positions.
 void archived_capture() {
     owner_tests::Fixture f;
-    f.map = Map{44, 26, true, false};
+    f.map = GameCore::Map::IInstance{44, 26, true, false};
     f.cities.plots.resize(f.map.GetPlotCount());
     auto& grants = f.grants;
     grants.types.resize(22);
-    grants.types[0] = {.hash = init::MakeHash("UNIT_SETTLER"), .base_moves = 2};
-    grants.types[21] = {.hash = init::MakeHash("UNIT_WARRIOR"), .base_moves = 2, .combat = 20};
+    grants.types[0] = {.hash = GameCore::Utilities::MakeHash("UNIT_SETTLER"), .base_moves = 2};
+    grants.types[21] = {.hash = GameCore::Utilities::MakeHash("UNIT_WARRIOR"), .base_moves = 2, .combat = 20};
     for (Id owner : {0, 1}) {
         grants.InitUnit(owner, 0, {10 + owner, 10});
         grants.InitUnit(owner, 21, {17 + owner, 11});

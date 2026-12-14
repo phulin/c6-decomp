@@ -35,21 +35,21 @@ void run(lua_State* L, const char* source) {
 void tradeQueries() {
     Fixture f;
     f.world.Initialize();
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
-    trade::Manager manager{f.map};
-    congress::Manager session;
+    GameCore::Trade::Manager manager{f.map};
+    GameCore::Congress::Manager session;
     session.favor_per_partner = 3;
     session.routes = &manager;
-    components::Context parent;
-    components::Game registry{parent, {}};
+    Components::Context parent;
+    Components::Game registry{parent, {}};
     f.game.components = &registry;
     registry.trade_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<components::TradeComponent>(manager), "TradeManager");
+    registry.AddComponent(std::make_unique<Components::TradeComponent>(manager), "TradeManager");
     registry.congress_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<components::CongressComponent>(session), "WorldCongress");
+    registry.AddComponent(std::make_unique<Components::CongressComponent>(session), "WorldCongress");
 
-    constexpr trade::CityID home{0, 7}, foreign{1, 7};
+    constexpr Trade::CityID home{0, 7}, foreign{1, 7};
     manager.yield_count = 3;
     manager.gold = 2;
     manager.base_range = 8;
@@ -118,14 +118,14 @@ void tradeQueries() {
         assert(m:CalculateDestinationYieldFromModifiers(0,7,1,7,1,-1) == -20/256)
         assert(m:CalculateYieldFromOutgoingRoutes(0,7,1) == 0)
     )");
-    c6::test::LockedEngine engine;
+    Simulation::Test::LockedEngine engine;
     GameCore::Cache::Trade::Manager cache;
     cache.Bind(registry);
     const auto homePlayer = GameCore::PlayerTypes(0), awayPlayer = GameCore::PlayerTypes(1);
     const auto yield = GameCore::YieldTypes(1), all = GameCore::YieldTypes(-1);
     const auto resource = GameCore::ResourceTypes(-1);
     const auto religion = GameCore::ReligionTypes(1);
-    trade::Amounts amounts;
+    Trade::Amounts amounts;
     check(cache.CanStartRoute(homePlayer, 7, awayPlayer, 7, false) ==
           manager.CanStartRoute(home, foreign, false), "CanStartRoute");
     check(cache.CanStartRouteWithResource(homePlayer, 7, awayPlayer, 7, resource) ==

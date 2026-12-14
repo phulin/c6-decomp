@@ -14,26 +14,32 @@
 #include <set>
 #include <vector>
 
-namespace c6 {
-struct ProjectAmenities;
+namespace GameCore::Definition { struct Project; }
+
+namespace Simulation {
 struct TurnUnit;
 struct CityPurchase;
 struct ProductionDiagnostics;
-namespace archaeology { struct World; }
-namespace world { struct EventChoices; }
-namespace ranged_operations { struct Results; }
-namespace city_transfer { struct World; }
-namespace found_city { struct Record; }
-namespace initialization { struct StartingUnit; struct Player; }
-namespace plot_yield { struct Rules; }
-namespace player_effects { struct Grants; }
-namespace stats { struct Stats; }
+}
 
-namespace heroes {
+namespace GameCore::Game { struct Archaeology; }
+namespace Simulation::World { struct EventChoices; }
+namespace GameCore::Combat { struct Results; }
+namespace Simulation::CityTransfer { struct World; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Unit { struct Instance; }
+namespace GameCore::Player { struct Instance; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace Simulation::PlayerEffects { struct Grants; }
+namespace GameCore::Player { struct Stats; }
+
+namespace Simulation {
+
+namespace Heroes {
 using Int = std::int32_t;
 
-using Unit = initialization::StartingUnit;
-using CityRecord = found_city::Record;
+using Unit = GameCore::Unit::Instance;
+using CityRecord = GameCore::City::Instance;
 
 struct Definition {
     Int radius = 0, loyalty = 0; // Properties 0x11953d5c and 0x86fe4a9d.
@@ -54,12 +60,17 @@ struct Weight {
     bool operator==(const Weight&) const = default;
 };
 
-struct Claim {
-    Int hero, era, turn, last_era;
+}
+}
+
+namespace GameCore::Player {
+
+struct HeroClaimData {
+    Simulation::Heroes::Int hero, era, turn, last_era;
     // Linux XP2 RVA 0x269ee50
-    Claim() : hero(-1), era(-1), turn(-1), last_era(-1) {}
-    Claim(Int type, Int first, Int when, Int last) : hero(type), era(first), turn(when), last_era(last) {}
-    bool operator==(const Claim&) const = default;
+    HeroClaimData() : hero(-1), era(-1), turn(-1), last_era(-1) {}
+    HeroClaimData(Simulation::Heroes::Int type, Simulation::Heroes::Int first, Simulation::Heroes::Int when, Simulation::Heroes::Int last) : hero(type), era(first), turn(when), last_era(last) {}
+    bool operator==(const HeroClaimData&) const = default;
 
 public:
     // XP2 declaration 0x269df60
@@ -67,52 +78,64 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation {
+
+namespace Heroes {
+
 struct Source {
     Int type = 0, value = -1;
     bool operator==(const Source&) const = default;
 };
 
-struct Manager;
-struct RosterHero;
-struct Player {
-    Manager& manager;
-    Int id;
-    player_effects::Grants& grants;
-    stats::Stats& stats;
-    Int discovery_project = -1, hut_chance = 0;
+}
+}
+
+namespace GameCore::Game { struct HeroesManager; }
+namespace GameCore::Unit { struct Hero; }
+
+namespace GameCore::Player {
+
+struct Heroes {
+    GameCore::Game::HeroesManager& manager;
+    Simulation::Heroes::Int id;
+    Simulation::PlayerEffects::Grants& grants;
+    Stats& stats;
+    Simulation::Heroes::Int discovery_project = -1, hut_chance = 0;
     std::vector<bool> discovered{};
-    std::vector<Int> influence_chance{}, suzerain_count{};
-    std::vector<Weight> order{};
-    std::vector<Claim> claims{};
+    std::vector<Simulation::Heroes::Int> influence_chance{}, suzerain_count{};
+    std::vector<Simulation::Heroes::Weight> order{};
+    std::vector<HeroClaimData> claims{};
     std::uint64_t archive_id = UINT32_MAX;
     std::vector<std::function<void()>> handles{};
 
     void Reset();
     [[nodiscard]] bool IsAllowedToUse() const;
-    [[nodiscard]] Int GetCurrentEra() const;
-    [[nodiscard]] bool IsHeroDiscovered(Int hero) const;
-    void SetHeroDiscovered(Int hero, bool value, Source);
+    [[nodiscard]] Simulation::Heroes::Int GetCurrentEra() const;
+    [[nodiscard]] bool IsHeroDiscovered(Simulation::Heroes::Int hero) const;
+    void SetHeroDiscovered(Simulation::Heroes::Int hero, bool value, Simulation::Heroes::Source);
     void RefreshHeroDiscoveryProject();
     [[nodiscard]] bool CanDiscoverHeroes() const;
-    [[nodiscard]] Int GetNextHeroClassDiscovery() const;
-    [[nodiscard]] bool CouldClaimHeroNow(Int hero) const;
+    [[nodiscard]] Simulation::Heroes::Int GetNextHeroClassDiscovery() const;
+    [[nodiscard]] bool CouldClaimHeroNow(Simulation::Heroes::Int hero) const;
     void RebuildHeroDiscoveryOrder();
-    void DiscoverHeroOnEncounter(Int hero);
-    Int GoodyHutAttemptDiscoverHero(bool force);
-    Int NaturalWonderAttemptDiscoverHero(Int feature, bool force);
-    Int NewContinentAttemptDiscoverHero(Int continent, bool force);
-    void RegisterClaimData(Int hero);
-    [[nodiscard]] Int GetHeroLastAppearanceEra(Int hero) const;
-    void SetHeroLastAppearanceEra(Int hero, Int era);
-    [[nodiscard]] Int GetHeroTotalLifespanMod(Int hero) const;
-    [[nodiscard]] bool IsHeroUnitAlive(Int hero) const;
+    void DiscoverHeroOnEncounter(Simulation::Heroes::Int hero);
+    Simulation::Heroes::Int GoodyHutAttemptDiscoverHero(bool force);
+    Simulation::Heroes::Int NaturalWonderAttemptDiscoverHero(Simulation::Heroes::Int feature, bool force);
+    Simulation::Heroes::Int NewContinentAttemptDiscoverHero(Simulation::Heroes::Int continent, bool force);
+    void RegisterClaimData(Simulation::Heroes::Int hero);
+    [[nodiscard]] Simulation::Heroes::Int GetHeroLastAppearanceEra(Simulation::Heroes::Int hero) const;
+    void SetHeroLastAppearanceEra(Simulation::Heroes::Int hero, Simulation::Heroes::Int era);
+    [[nodiscard]] Simulation::Heroes::Int GetHeroTotalLifespanMod(Simulation::Heroes::Int hero) const;
+    [[nodiscard]] bool IsHeroUnitAlive(Simulation::Heroes::Int hero) const;
 
 public:
     // XP2 declaration 0x265b010
     GameCore::Player::HeroDiscoveryWeightArray GetDiscoveryOrder() const;
-    Player(Manager&, Int, player_effects::Grants&, stats::Stats&);
-    ~Player();
-    void Initialize(initialization::Player& parent);
+    Heroes(GameCore::Game::HeroesManager&, Simulation::Heroes::Int, Simulation::PlayerEffects::Grants&, Stats&);
+    ~Heroes();
+    void Initialize(Instance& parent);
     void SubscribeToSignals();
     void Uninitialize();
     void UnsubscribeFromSignals();
@@ -120,14 +143,20 @@ public:
     String::Basic DiscoveryOrderToString() const;
     // XP2 declaration 0x269cad0
     bool AIAttemptDiscoverHero();
-    Int InfluenceCityStateAttemptDiscoverHero(const initialization::Player* to, bool force);
+    Simulation::Heroes::Int InfluenceCityStateAttemptDiscoverHero(const Instance* to, bool force);
     // XP2 declaration 0x269d7f0
     bool CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const;
-    void OnPlayerInitialized(initialization::Player* player);
-    void OnPlayerPropertyChanged(const initialization::Player* player, std::uint32_t key, Int delta);
-    void OnCityPropertyChanged(const CityRecord* city, std::uint32_t key, Int delta);
-    void OnBuildingConstructed(CityRecord* city, Int building, Int, bool);
+    void OnPlayerInitialized(Instance* player);
+    void OnPlayerPropertyChanged(const Instance* player, std::uint32_t key, Simulation::Heroes::Int delta);
+    void OnCityPropertyChanged(const Simulation::Heroes::CityRecord* city, std::uint32_t key, Simulation::Heroes::Int delta);
+    void OnBuildingConstructed(Simulation::Heroes::CityRecord* city, Simulation::Heroes::Int building, Simulation::Heroes::Int, bool);
 };
+
+} // namespace GameCore::Player
+
+namespace Simulation {
+
+namespace Heroes {
 
 struct PlayerTotals {
     Int id, discovered = 0, claimed = 0, recalls = 0;
@@ -138,91 +167,96 @@ struct HeroTotals {
     bool operator==(const HeroTotals&) const = default;
 };
 
-struct Manager {
-    const identity::Context& context;
-    bool enabled = false, multiplayer = false;
-    Int local = -1, fortify_max = 2;
-    std::set<Int> human{};
-    std::map<Int, Int> allowances{};
-    std::map<Int, Definition> classes{};
-    std::map<Int, std::vector<identity::CulturalIdentity*>> cities{};
-    std::function<void(const identity::CulturalIdentity&, Int)> report{}; // 0x45b517d6
-    // The world owns the map, roster, city components, rules and gameplay RNG.
-    city_transfer::World* world = nullptr;
-    std::map<Int, Player> players{};
-    std::vector<Progression> progression{};
-    std::vector<Int> claimants{};
-    std::vector<bool> valid{};
-    Int lost_claim_percent = 0, hut_percent = 0, continent_percent = 0, wonder_percent = 0;
-    Int hero_slot = -1, low_lifespan_threshold = 0;
-    std::function<void(Int turn, std::span<const PlayerTotals>, std::span<const HeroTotals>)> track{};
-    std::function<void(Int player, Int hero)> discovered_signal{};
-    std::function<void(Int player, Int hero, Source)> discovered_report{}, discovered_notice{};
-    std::function<void(Unit&, Int hero)> claimed_notice{}, initialized_signal{}, initialized_report{};
-    archaeology::World* archaeology = nullptr;
-    std::function<void(CityRecord&, Int building, Int hero)> name_override{};
-    std::function<void(CityRecord&, Int hero, Int amount)> salvage_notice{};
-    // The host supplies any additional decision gate before a discovery or claim.
-    std::function<bool(Int player)> attempt{};
-    std::function<bool(Int player, Int hero)> claim_allowed{};
+}
+}
 
-    [[nodiscard]] CityRecord* FindCity(Int owner, std::uint32_t city) const;
-    void Reset(Int threshold);
-    void DoTurn(Int turn, std::span<const Int> alive_majors) const;
+namespace GameCore::Game {
+
+struct HeroesManager {
+    const Simulation::Identity::Context& context;
+    bool enabled = false, multiplayer = false;
+    Simulation::Heroes::Int local = -1, fortify_max = 2;
+    std::set<Simulation::Heroes::Int> human{};
+    std::map<Simulation::Heroes::Int, Simulation::Heroes::Int> allowances{};
+    std::map<Simulation::Heroes::Int, Simulation::Heroes::Definition> classes{};
+    std::map<Simulation::Heroes::Int, std::vector<GameCore::City::CulturalIdentity*>> cities{};
+    std::function<void(const GameCore::City::CulturalIdentity&, Simulation::Heroes::Int)> report{}; // 0x45b517d6
+    // The world owns the map, roster, city components, rules and gameplay RNG.
+    Simulation::CityTransfer::World* world = nullptr;
+    std::map<Simulation::Heroes::Int, GameCore::Player::Heroes> players{};
+    std::vector<Simulation::Heroes::Progression> progression{};
+    std::vector<Simulation::Heroes::Int> claimants{};
+    std::vector<bool> valid{};
+    Simulation::Heroes::Int lost_claim_percent = 0, hut_percent = 0, continent_percent = 0, wonder_percent = 0;
+    Simulation::Heroes::Int hero_slot = -1, low_lifespan_threshold = 0;
+    std::function<void(Simulation::Heroes::Int turn, std::span<const Simulation::Heroes::PlayerTotals>, std::span<const Simulation::Heroes::HeroTotals>)> track{};
+    std::function<void(Simulation::Heroes::Int player, Simulation::Heroes::Int hero)> discovered_signal{};
+    std::function<void(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::Heroes::Source)> discovered_report{}, discovered_notice{};
+    std::function<void(Simulation::Heroes::Unit&, Simulation::Heroes::Int hero)> claimed_notice{}, initialized_signal{}, initialized_report{};
+    Archaeology* archaeology = nullptr;
+    std::function<void(Simulation::Heroes::CityRecord&, Simulation::Heroes::Int building, Simulation::Heroes::Int hero)> name_override{};
+    std::function<void(Simulation::Heroes::CityRecord&, Simulation::Heroes::Int hero, Simulation::Heroes::Int amount)> salvage_notice{};
+    // The host supplies any additional decision gate before a discovery or claim.
+    std::function<bool(Simulation::Heroes::Int player)> attempt{};
+    std::function<bool(Simulation::Heroes::Int player, Simulation::Heroes::Int hero)> claim_allowed{};
+
+    [[nodiscard]] Simulation::Heroes::CityRecord* FindCity(Simulation::Heroes::Int owner, std::uint32_t city) const;
+    void Reset(Simulation::Heroes::Int threshold);
+    void DoTurn(Simulation::Heroes::Int turn, std::span<const Simulation::Heroes::Int> alive_majors) const;
     void RebuildValidHeroClasses();
     void ValidatePlayerHeroDiscoveryOrders(bool force);
-    [[nodiscard]] bool IsHeroClassValid(Int hero) const;
-    [[nodiscard]] Int GetHeroClaimPlayer(Int hero) const;
-    void SetHeroClaimPlayer(Int hero, Int player);
-    [[nodiscard]] NotificationTarget GetHeroOriginCityID(Int hero) const;
-    [[nodiscard]] Int GetUnitHeroClassType(Int unit) const;
-    [[nodiscard]] Int GetHeroClassUnitType(Int hero) const;
-    [[nodiscard]] Int GetHeroClassBaseCharges(Int hero) const;
-    void OnUnitTriggerGoodyHut(const Unit*, Int hut, const plot_yield::Rules&);
-    [[nodiscard]] Int GetProjectHeroClass(Int project) const;
-    [[nodiscard]] bool IsHeroProject(Int project) const;
-    [[nodiscard]] bool CanAdvanceProject(const CityRecord&, Int project) const;
-    [[nodiscard]] bool CanTrain(const CityRecord&, Int unit, bool preview, ProductionDiagnostics*) const;
-    bool CreateHero(Int player, Int hero, PlotCoord, Int building);
-    void ApplyHeroClassProgression(Unit*, const Progression&) const;
-    void OnUnitInitialized(Unit*, CityRecord*);
-    void OnUnitDestroyed(Unit*);
-    void OnUnitPropertyChanged(Unit*, std::uint32_t key) const;
-    void OnCombatOcurred(const ranged_operations::Results&) const;
-    std::span<const ProjectAmenities> projects{};
-    Int threshold = 0, influence_percent = 10, suzerain_percent = 100;
+    [[nodiscard]] bool IsHeroClassValid(Simulation::Heroes::Int hero) const;
+    [[nodiscard]] Simulation::Heroes::Int GetHeroClaimPlayer(Simulation::Heroes::Int hero) const;
+    void SetHeroClaimPlayer(Simulation::Heroes::Int hero, Simulation::Heroes::Int player);
+    [[nodiscard]] GameCore::Player::ComponentID GetHeroOriginCityID(Simulation::Heroes::Int hero) const;
+    [[nodiscard]] Simulation::Heroes::Int GetUnitHeroClassType(Simulation::Heroes::Int unit) const;
+    [[nodiscard]] Simulation::Heroes::Int GetHeroClassUnitType(Simulation::Heroes::Int hero) const;
+    [[nodiscard]] Simulation::Heroes::Int GetHeroClassBaseCharges(Simulation::Heroes::Int hero) const;
+    void OnUnitTriggerGoodyHut(const Simulation::Heroes::Unit*, Simulation::Heroes::Int hut, const GameCore::Map::Improvement::Yields&);
+    [[nodiscard]] Simulation::Heroes::Int GetProjectHeroClass(Simulation::Heroes::Int project) const;
+    [[nodiscard]] bool IsHeroProject(Simulation::Heroes::Int project) const;
+    [[nodiscard]] bool CanAdvanceProject(const Simulation::Heroes::CityRecord&, Simulation::Heroes::Int project) const;
+    [[nodiscard]] bool CanTrain(const Simulation::Heroes::CityRecord&, Simulation::Heroes::Int unit, bool preview, Simulation::ProductionDiagnostics*) const;
+    bool CreateHero(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::PlotCoord, Simulation::Heroes::Int building);
+    void ApplyHeroClassProgression(Simulation::Heroes::Unit*, const Simulation::Heroes::Progression&) const;
+    void OnUnitInitialized(Simulation::Heroes::Unit*, Simulation::Heroes::CityRecord*);
+    void OnUnitDestroyed(Simulation::Heroes::Unit*);
+    void OnUnitPropertyChanged(Simulation::Heroes::Unit*, std::uint32_t key) const;
+    void OnCombatOcurred(const GameCore::Combat::Results&) const;
+    std::span<const GameCore::Definition::Project> projects{};
+    Simulation::Heroes::Int threshold = 0, influence_percent = 10, suzerain_percent = 100;
     std::uint64_t archive_id = UINT32_MAX;
     std::vector<std::function<void()>> handles{};
-    bool TryPlaceHeroEpic(const RosterHero&, Int work);
-    void CreateHeroEpicGreatWork(const RosterHero&);
-    void ConsiderAntiquitySite(c6::world::EventChoices&, PlotCoord, const Map::Plot&) const;
-    void CreateHeroAntiquitySite(Int player, Int hero, PlotCoord);
-    Unit* LoadTurnUnit(TurnUnit&) const;
-    void OnEncounterUnit(Int player, Int unit);
-    void OnFindWonder(Int player, Int feature);
-    void OnFindNewContinent(Int player, Int continent);
-    void OnCityConquered(CityRecord*);
-    void OnCityBuildingOverrideAdded(CityRecord&, Int old_type, Int new_type) const;
-    void OnPlayerChangedEra(Int player);
-    void OnTechnologyResearched(Player*);
-    void OnDistrictConstructed(Int owner);
+    bool TryPlaceHeroEpic(const GameCore::Unit::Hero&, Simulation::Heroes::Int work);
+    void CreateHeroEpicGreatWork(const GameCore::Unit::Hero&);
+    void ConsiderAntiquitySite(Simulation::World::EventChoices&, Simulation::PlotCoord, const GameCore::Map::IInstance::Plot&) const;
+    void CreateHeroAntiquitySite(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::PlotCoord);
+    Simulation::Heroes::Unit* LoadTurnUnit(Simulation::TurnUnit&) const;
+    void OnEncounterUnit(Simulation::Heroes::Int player, Simulation::Heroes::Int unit);
+    void OnFindWonder(Simulation::Heroes::Int player, Simulation::Heroes::Int feature);
+    void OnFindNewContinent(Simulation::Heroes::Int player, Simulation::Heroes::Int continent);
+    void OnCityConquered(Simulation::Heroes::CityRecord*);
+    void OnCityBuildingOverrideAdded(Simulation::Heroes::CityRecord&, Simulation::Heroes::Int old_type, Simulation::Heroes::Int new_type) const;
+    void OnPlayerChangedEra(Simulation::Heroes::Int player);
+    void OnTechnologyResearched(GameCore::Player::Heroes*);
+    void OnDistrictConstructed(Simulation::Heroes::Int owner);
     void OnGameStarted();
     void InitializePostLoad();
 
     [[nodiscard]] bool IsActive() const;
-    [[nodiscard]] bool IsAllowedToUse(Int player) const;
-    [[nodiscard]] Int CalculateLoyaltyChangePerTurn(const identity::CulturalIdentity& city,
-                                                    TurnUnit* unit) const;
+    [[nodiscard]] bool IsAllowedToUse(Simulation::Heroes::Int player) const;
+    [[nodiscard]] Simulation::Heroes::Int CalculateLoyaltyChangePerTurn(const GameCore::City::CulturalIdentity& city,
+                                                    Simulation::TurnUnit* unit) const;
 
 public:
     class HeroTrackingData;
     class PlayerHeroesTrackingData;
     // XP2 declaration 0x2654b60
     static const GameCore::Game::HeroesManager & Get();
-    static std::unique_ptr<Manager> CreateComponent(const identity::Context&);
-    explicit Manager(const identity::Context&);
-    ~Manager();
-    void Initialize(city_transfer::World& parent);
+    static std::unique_ptr<HeroesManager> CreateComponent(const Simulation::Identity::Context&);
+    explicit HeroesManager(const Simulation::Identity::Context&);
+    ~HeroesManager();
+    void Initialize(Simulation::CityTransfer::World& parent);
     void SubscribeToSignals();
     // XP2 declaration 0x2655c50
     void InitializeLogging();
@@ -232,10 +266,10 @@ public:
     const GameCore::Game::Instance * GetParent() const;
     // XP2 declaration 0x26560a0
     GameCore::Game::Instance * EditParent();
-    void OnArtifactExtracted(const Unit*, const Map::Plot*, Int work);
-    void OnUnitFindWonder(const Unit* unit, Int, PlotCoord);
-    void OnUnitFindNewContinent(const Unit* unit, Int);
-    void OnCheckNewFaithPurchases(Int player, Int new_q8, Int old_q8);
+    void OnArtifactExtracted(const Simulation::Heroes::Unit*, const GameCore::Map::IInstance::Plot*, Simulation::Heroes::Int work);
+    void OnUnitFindWonder(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int, Simulation::PlotCoord);
+    void OnUnitFindNewContinent(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int);
+    void OnCheckNewFaithPurchases(Simulation::Heroes::Int player, Simulation::Heroes::Int new_q8, Simulation::Heroes::Int old_q8);
     // XP2 declaration 0x2657a00
     void LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerTypes ePlayer, String::Basic sEvent) const;
     // XP2 declaration 0x2657c60
@@ -244,45 +278,49 @@ public:
     void SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const;
     // XP2 declaration 0x2658530
     void OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::Player::Instance * pkSecondPlayer);
-    void OnPlayerGaveInfluenceToken(const initialization::Player* from, const initialization::Player* to, Int count);
-    bool CanResurrectKill(const Unit* hero, const Unit* victim) const;
-    void ResurrectKill(const Unit* hero, const Unit* victim, PlotCoord location, Int damage) const;
+    void OnPlayerGaveInfluenceToken(const GameCore::Player::Instance* from, const GameCore::Player::Instance* to, Simulation::Heroes::Int count);
+    bool CanResurrectKill(const Simulation::Heroes::Unit* hero, const Simulation::Heroes::Unit* victim) const;
+    void ResurrectKill(const Simulation::Heroes::Unit* hero, const Simulation::Heroes::Unit* victim, Simulation::PlotCoord location, Simulation::Heroes::Int damage) const;
     // XP2 declaration 0x2658840
     void SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const;
     // XP2 declaration 0x2658930
     void SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const;
     // XP2 declaration 0x2658c00
     bool IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const;
-    bool TryAddHeroArtifactToBuilding(const Unit* unit);
+    bool TryAddHeroArtifactToBuilding(const Simulation::Heroes::Unit* unit);
     struct ClassCommand {
-        Int hero;
+        Simulation::Heroes::Int hero;
         std::uint32_t hash;
         std::optional<bool> passive{};
     };
     std::vector<ClassCommand> commands{};
     const std::uint32_t goody_hut;
-    std::map<std::pair<Int, std::uint32_t>, const CityPurchase*> purchases{};
-    std::function<void(Int hero, Int owner, Int work)> artifact_log{};
-    std::function<void(const CityRecord&, Int hero)> faith_notice{};
-    [[nodiscard]] bool CanStartCommand(std::uint32_t hash, const Unit*, std::uint32_t activity) const;
+    std::map<std::pair<Simulation::Heroes::Int, std::uint32_t>, const Simulation::CityPurchase*> purchases{};
+    std::function<void(Simulation::Heroes::Int hero, Simulation::Heroes::Int owner, Simulation::Heroes::Int work)> artifact_log{};
+    std::function<void(const Simulation::Heroes::CityRecord&, Simulation::Heroes::Int hero)> faith_notice{};
+    [[nodiscard]] bool CanStartCommand(std::uint32_t hash, const Simulation::Heroes::Unit*, std::uint32_t activity) const;
 };
 
+} // namespace GameCore::Game
+
+namespace GameCore::Unit {
+
 // The creation and destruction signals use the persistent roster component.
-struct RosterHero {
-    Unit* unit;
-    RosterHero();
-    explicit RosterHero(Unit* parent) : unit(parent) {}
-    RosterHero(const RosterHero&);
-    ~RosterHero();
-    [[nodiscard]] const Unit* GetUnit() const;
-    RosterHero& operator=(const RosterHero&) = delete;
-    Int GetClass() const;
-    void Initialize(Unit&);
+struct Hero {
+    Simulation::Heroes::Unit* unit;
+    Hero();
+    explicit Hero(Simulation::Heroes::Unit* parent) : unit(parent) {}
+    Hero(const Hero&);
+    ~Hero();
+    [[nodiscard]] const Simulation::Heroes::Unit* GetUnit() const;
+    Hero& operator=(const Hero&) = delete;
+    Simulation::Heroes::Int GetClass() const;
+    void Initialize(Simulation::Heroes::Unit&);
     void Reset();
     [[nodiscard]] bool IsHero() const;
-    void Set(Int hero, const Manager&);
-    [[nodiscard]] NotificationTarget GetOriginCityID() const;
-    void SetOriginCityID(NotificationTarget);
+    void Set(Simulation::Heroes::Int hero, const GameCore::Game::HeroesManager&);
+    [[nodiscard]] GameCore::Player::ComponentID GetOriginCityID() const;
+    void SetOriginCityID(GameCore::Player::ComponentID);
 
     // XP2 declaration 0x2c1bd40
     // DWARF: AutoVariableString toString() const;
@@ -293,24 +331,30 @@ struct RosterHero {
     GameCore::Unit::Hero & Assign(GameCore::Unit::Hero &&);
 private:
     // A view borrows the roster. Default construction and native copies own a value.
-    struct Value { Int hero; NotificationTarget origin; };
+    struct Value { Simulation::Heroes::Int hero; GameCore::Player::ComponentID origin; };
     std::optional<Value> value{};
 };
 
+} // namespace GameCore::Unit
+
+namespace Simulation {
+
+namespace Heroes {
+
 struct Hero {
     TurnUnit* unit;
-    const Manager& manager;
+    const GameCore::Game::HeroesManager& manager;
     [[nodiscard]] Int GetClass() const;
     [[nodiscard]] const Definition* GetClassDefinition() const;
     void DoEndTurn();
 };
 
-} // namespace heroes
-} // namespace c6
+} // namespace Heroes
+} // namespace Simulation
 
-namespace c6::heroes {
+namespace GameCore::Game {
 
-class Manager::HeroTrackingData {
+class HeroesManager::HeroTrackingData {
 public:
     // XP2 declaration 0x265a680
     HeroTrackingData();
@@ -323,11 +367,7 @@ private:
     GameCore::PlayerTypes eClaimPlayer;  // 0xc
 };
 
-} // namespace c6::heroes
-
-namespace c6::heroes {
-
-class Manager::PlayerHeroesTrackingData {
+class HeroesManager::PlayerHeroesTrackingData {
 public:
     // XP2 declaration 0x265a630
     PlayerHeroesTrackingData();
@@ -340,4 +380,4 @@ private:
     int iNumRecalled;  // 0xc
 };
 
-} // namespace c6::heroes
+} // namespace GameCore::Game

@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::great_people {
+namespace Simulation::GreatPeople {
 namespace {
 
 bool valid(const auto& entries, Int index) { return Hash(index) < entries.size(); }
@@ -21,7 +21,7 @@ const ActivationSite& site(const GreatActivation& state, Int index) {
     return it == state.sites.end() ? empty : it->second;
 }
 
-found_city::Record* owning_city(found_city::World& world, const Map::Plot* plot) {
+GameCore::City::Instance* owning_city(GameCore::City::Placement& world, const GameCore::Map::IInstance::Plot* plot) {
     if (!plot) return nullptr;
     const auto key = world.plots.at(plot->index).purchased;
     if (!key) return nullptr;
@@ -31,7 +31,7 @@ found_city::Record* owning_city(found_city::World& world, const Map::Plot* plot)
     return it == player->second.cities.end() ? nullptr : &it->second;
 }
 
-relics::Buildings& work_slots(const GreatActivation& state, const found_city::Record& city) {
+Relics::Buildings& work_slots(const GreatActivation& state, const GameCore::City::Instance& city) {
     for (auto& slots : state.relic_players.at(city.key.owner)->cities)
         if (&slots.buildings == &city.buildings) return slots;
     throw std::logic_error("missing Great Work city binding");
@@ -43,7 +43,7 @@ Int build_district(const GreatActivation& state, Int player, Int type) {
 }
 
 template<class Predicate>
-bool has_unit(const found_city::World& world, PlotCoord location, Predicate matches) {
+bool has_unit(const GameCore::City::Placement& world, PlotCoord location, Predicate matches) {
     const auto& roster = world.grants;
     for (const auto key : roster.occupants.GetUnits(location, 0)) {
         auto it = roster.players.find(key.owner);
@@ -55,8 +55,8 @@ bool has_unit(const found_city::World& world, PlotCoord location, Predicate matc
     return false;
 }
 
-bool tagged(const GreatActivation& state, const Map::Plot& plot, Int player, Hash tag) {
-    return has_unit(state.world, plot.location, [&](const Unit& unit, const movement::Unit&) {
+bool tagged(const GreatActivation& state, const GameCore::Map::IInstance::Plot& plot, Int player, Hash tag) {
+    return has_unit(state.world, plot.location, [&](const Unit& unit, const Simulation::Movement::Unit&) {
         return unit.owner == player && valid(state.world.grants.types, unit.type)
             && state.types.at(unit.type).tags.contains(tag);
     });
@@ -93,26 +93,34 @@ void ActivationCity::ChangeExpendedGreatPersonTiles(Int delta) {
     tiles = Int(Hash(tiles) + Hash(delta));
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2343d90
-bool AddExpendedGreatPersonTiles::Initialize(std::optional<Q8> amount_q8) {
+bool AddExpendedGreatPersonTiles::Initialize(std::optional<Simulation::GreatPeople::Q8> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2343e10
-bool AddExpendedGreatPersonTiles::Apply(ActivationCity& target) const {
+bool AddExpendedGreatPersonTiles::Apply(Simulation::GreatPeople::ActivationCity& target) const {
     target.ChangeExpendedGreatPersonTiles(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2343e30
-bool AddExpendedGreatPersonTiles::Remove(ActivationCity& target) const {
-    target.ChangeExpendedGreatPersonTiles(Int(0u - Hash(amount)));
+bool AddExpendedGreatPersonTiles::Remove(Simulation::GreatPeople::ActivationCity& target) const {
+    target.ChangeExpendedGreatPersonTiles(Simulation::GreatPeople::Int(0u - Simulation::GreatPeople::Hash(amount)));
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::GreatPeople {
+
 // Linux XP2 RVA 0x28823a0
-void ActivationCity::OnGreatPersonExpended(found_city::World& world, const Unit& unit, Int) {
+void ActivationCity::OnGreatPersonExpended(GameCore::City::Placement& world, const Unit& unit, Int) {
     const auto index = world.religions.map.GetPlotIndex(unit.operations.location);
     const auto key = world.plots.at(index).purchased;
     if (key && key->id == city.key.id && key->owner == unit.owner && GetExpendedGreatPersonTiles() > 0)
@@ -120,7 +128,7 @@ void ActivationCity::OnGreatPersonExpended(found_city::World& world, const Unit&
 }
 
 // Linux XP2 RVA 0x2899800
-void ActivationCity::OnActivation(found_city::World& world, const Unit* unit, Int person) {
+void ActivationCity::OnActivation(GameCore::City::Placement& world, const Unit* unit, Int person) {
     if (unit && unit->owner == city.key.owner) OnGreatPersonExpended(world, *unit, person);
 }
 
@@ -139,14 +147,14 @@ Int GreatActivation::GetFreeGreatWorkForSlot(Int person, Int slot, Int) const {
     for (Int i = 0; valid(definitions, i); ++i) {
         if (culture.HasGreatWorkBeenCreated(i)) continue;
         const auto& def = definitions[i];
-        if (def.person && initialization::MakeHash(def.person->c_str()) == actions.at(person).type
+        if (def.person && GameCore::Utilities::MakeHash(def.person->c_str()) == actions.at(person).type
             && culture.IsValidObjectForSlot(slot, def.object)) return i;
     }
     return none;
 }
 
 // Linux XP2 RVA 0x28683a0
-bool GreatActivation::HasGreatWorkInTile(const relics::Buildings& city, Int person, PlotCoord location) const {
+bool GreatActivation::HasGreatWorkInTile(const Relics::Buildings& city, Int person, PlotCoord location) const {
     const auto index = world.religions.map.GetPlotIndex(location);
     const auto& definitions = culture.rules.definitions;
     for (const auto& row : city.works) {
@@ -155,7 +163,7 @@ bool GreatActivation::HasGreatWorkInTile(const relics::Buildings& city, Int pers
             if (slot.work == none) continue;
             const auto type = culture.works.at(slot.work).type;
             if (!valid(definitions, type) || !definitions[type].person) continue;
-            const auto hash = initialization::MakeHash(definitions[type].person->c_str());
+            const auto hash = GameCore::Utilities::MakeHash(definitions[type].person->c_str());
             const auto author = std::ranges::find(actions, hash, &Action::type);
             if (author != actions.end() && author - actions.begin() == person) return true;
         }
@@ -164,7 +172,7 @@ bool GreatActivation::HasGreatWorkInTile(const relics::Buildings& city, Int pers
 }
 
 // Linux XP2 RVA 0x2865fe0
-bool GreatActivation::CanAddGreatWorkToBuilding(const relics::Buildings& city, Int person,
+bool GreatActivation::CanAddGreatWorkToBuilding(const Relics::Buildings& city, Int person,
                                                 PlotCoord location) const {
     const auto index = world.religions.map.GetPlotIndex(location);
     for (const auto& row : city.works) {
@@ -176,7 +184,7 @@ bool GreatActivation::CanAddGreatWorkToBuilding(const relics::Buildings& city, I
 }
 
 // Linux XP2 RVA 0x28660c0
-Int GreatActivation::AddGreatWorkToBuilding(relics::Buildings& city, Int person, PlotCoord location,
+Int GreatActivation::AddGreatWorkToBuilding(Relics::Buildings& city, Int person, PlotCoord location,
                                             Int& building) {
     const auto index = world.religions.map.GetPlotIndex(location);
     for (auto& row : city.works) {
@@ -217,31 +225,31 @@ void GreatActivation::AddGreatWorkToTile(const Unit& unit, Int person, PlotCoord
 }
 
 // Linux XP2 RVA 0x2c1b3a0
-void GreatActivation::InspectOwner(const Map::Plot* plot, Int player, bool& found) const {
+void GreatActivation::InspectOwner(const GameCore::Map::IInstance::Plot* plot, Int player, bool& found) const {
     if (plot && world.plots.at(plot->index).owner == player) found = true;
 }
 
 // Linux XP2 RVA 0x2c1b490
-void GreatActivation::InspectTagA(const Map::Plot& plot, Int player, Hash tag, bool& found) const {
+void GreatActivation::InspectTagA(const GameCore::Map::IInstance::Plot& plot, Int player, Hash tag, bool& found) const {
     if (tagged(*this, plot, player, tag)) found = true;
 }
 
 // Linux XP2 RVA 0x2c1b670
-void GreatActivation::InspectTagB(const Map::Plot& plot, Int player, Hash tag, bool& found) const {
+void GreatActivation::InspectTagB(const GameCore::Map::IInstance::Plot& plot, Int player, Hash tag, bool& found) const {
     if (tagged(*this, plot, player, tag)) found = true;
 }
 
 // Linux XP2 RVA 0x2c1b850
-void GreatActivation::InspectLandUnit(const Map::Plot& plot, Int player, bool& found) const {
-    if (has_unit(world, plot.location, [&](const Unit& unit, const movement::Unit& move) {
-        return move.domain == 2 && fortify::IsCombat(move) && unit.owner == player;
+void GreatActivation::InspectLandUnit(const GameCore::Map::IInstance::Plot& plot, Int player, bool& found) const {
+    if (has_unit(world, plot.location, [&](const Unit& unit, const Simulation::Movement::Unit& move) {
+        return move.domain == 2 && Fortify::IsCombat(move) && unit.owner == player;
     })) found = true;
 }
 
 // Despite the requirement name, this visitor tests diplomacy without an IsCombat gate.
 // Linux XP2 RVA 0x2c1ba00
-void GreatActivation::InspectEnemy(const Map::Plot& plot, Int player, bool& found) const {
-    if (has_unit(world, plot.location, [&](const Unit& unit, const movement::Unit&) {
+void GreatActivation::InspectEnemy(const GameCore::Map::IInstance::Plot& plot, Int player, bool& found) const {
+    if (has_unit(world, plot.location, [&](const Unit& unit, const Simulation::Movement::Unit&) {
         return unit.owner != player && at_war(player, unit.owner);
     })) found = true;
 }
@@ -287,7 +295,7 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
         fail(result.suzerain);
     if (rule.adjacent_owned) {
         bool found = false;
-        map.IterateRing(location.x, location.y, 1, [&](const Map::Plot* p) { InspectOwner(p, player, found); });
+        map.IterateRing(location.x, location.y, 1, [&](const GameCore::Map::IInstance::Plot* p) { InspectOwner(p, player, found); });
         if (!found) fail(result.adjacent_owned);
     }
 
@@ -331,8 +339,8 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
     }
     if (rule.military_domain) {
         bool matched = false;
-        const bool eligible = has_unit(world, location, [&](const Unit& unit, const movement::Unit& move) {
-            if (move.domain != *rule.military_domain || !fortify::IsCombat(move) || unit.owner != player)
+        const bool eligible = has_unit(world, location, [&](const Unit& unit, const Simulation::Movement::Unit& move) {
+            if (move.domain != *rule.military_domain || !Fortify::IsCombat(move) || unit.owner != player)
                 return false;
             matched = true;
             return !rule.gain_experience || can_earn_experience(unit);
@@ -343,8 +351,8 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
         }
         if (!eligible && rule.gain_experience) fail(result.experience);
     }
-    if (rule.no_military && has_unit(world, location, [&](const Unit&, const movement::Unit& move) {
-        return fortify::IsCombat(move) && move.domain == domain();
+    if (rule.no_military && has_unit(world, location, [&](const Unit&, const Simulation::Movement::Unit& move) {
+        return Fortify::IsCombat(move) && move.domain == domain();
     })) fail(result.no_military);
     const auto adjacent = [&](auto match) {
         for (Int i = 0; i < 6; ++i) {
@@ -367,8 +375,8 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
         }
         if (!found) fail(result.adjacent_barbarian);
     }
-    if (rule.military_formation && !has_unit(world, location, [&](const Unit& unit, const movement::Unit& move) {
-        if (unit.military_formation != *rule.military_formation || !fortify::IsCombat(move)
+    if (rule.military_formation && !has_unit(world, location, [&](const Unit& unit, const Simulation::Movement::Unit& move) {
+        if (unit.military_formation != *rule.military_formation || !Fortify::IsCombat(move)
             || unit.owner != player) return false;
         if (!valid(units.types, unit.type)) return true;
         const auto& def = types.at(unit.type);
@@ -379,17 +387,17 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
     }
 
     bool a = false, b = false;
-    if (rule.tag_a) map.IterateNeighbors(location.x, location.y, 2, [&](const Map::Plot* p) {
+    if (rule.tag_a) map.IterateNeighbors(location.x, location.y, 2, [&](const GameCore::Map::IInstance::Plot* p) {
         InspectTagA(*p, player, *rule.tag_a, a);
     });
-    if (rule.tag_b) map.IterateNeighbors(location.x, location.y, 2, [&](const Map::Plot* p) {
+    if (rule.tag_b) map.IterateNeighbors(location.x, location.y, 2, [&](const GameCore::Map::IInstance::Plot* p) {
         InspectTagB(*p, player, *rule.tag_b, b);
     });
     if ((rule.tag_a || rule.tag_b) && !(a || b)) fail(result.nearby);
     const auto in_range = [&](std::optional<Int> distance, auto inspect) {
         if (!distance || *distance < 0) return;
         bool found = false;
-        map.IterateNeighbors(location.x, location.y, std::min(*distance, 8), [&](const Map::Plot* p) {
+        map.IterateNeighbors(location.x, location.y, std::min(*distance, 8), [&](const GameCore::Map::IInstance::Plot* p) {
             (this->*inspect)(*p, player, found);
         });
         if (!found) fail(result.nearby);
@@ -412,7 +420,7 @@ bool GreatActivation::CanActivate(Int person, Int player, bool founder, PlotCoor
     }
     if (rule.relic_slot) {
         Int building = none, slot = none;
-        if (!relic_players.at(player)->GetNearestRelicSlot(initialization::invalid, building, slot))
+        if (!relic_players.at(player)->GetNearestRelicSlot(Initialization::invalid, building, slot))
             fail(result.relic_slot);
     }
     if (rule.missing_building != none && city && city->buildings.HasBuilding(rule.missing_building)) {
@@ -436,7 +444,7 @@ bool GreatActivation::CanActivate(const Unit& unit, PlotCoord location, Activati
 }
 
 // Linux XP2 RVA 0x2c1afb0
-void GreatActivation::InspectActivationPlot(const Map::Plot* plot, Int person, Int player, bool founder,
+void GreatActivation::InspectActivationPlot(const GameCore::Map::IInstance::Plot* plot, Int person, Int player, bool founder,
                                             ActivationResults& results, std::vector<Hash>& out) const {
     if (!plot) return;
     const auto* visibility = world.grants.game.visibility;
@@ -457,36 +465,40 @@ void GreatActivation::GetActivationPlots(Int person, Int player, std::vector<Has
         InspectActivationPlot(map.GetPlot(i), person, player, founder, results, out);
 }
 
+}
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d7c220
-ActivateGreatPerson::ActivateGreatPerson(GreatActivation& state) : BaseHandler(activate_great_person), game(state) {}
+ActivateGreatPerson::ActivateGreatPerson(Simulation::GreatPeople::GreatActivation& state) : BaseHandler(Simulation::GreatPeople::activate_great_person), game(state) {}
 
 // Linux XP2 RVA 0x2d7c1e0
-std::unique_ptr<ActivateGreatPerson> ActivateGreatPerson::Create(GreatActivation& state) {
+std::unique_ptr<ActivateGreatPerson> ActivateGreatPerson::Create(Simulation::GreatPeople::GreatActivation& state) {
     return std::make_unique<ActivateGreatPerson>(state);
 }
 
 // Linux XP2 RVA 0x2d7c160
-void ActivateGreatPerson::Register(unit_commands::Manager& manager, GreatActivation& state) {
+void ActivateGreatPerson::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::GreatPeople::GreatActivation& state) {
     manager.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2d7c240
-bool ActivateGreatPerson::CanStart(const unit_commands::Actor& actor, const unit_commands::Command&,
-                                   bool preview, unit_commands::Values*) {
+bool ActivateGreatPerson::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&,
+                                   bool preview, Simulation::UnitCommands::Values*) {
     const auto& manager = actor.operations;
     const auto& unit = actor.unit;
     const auto location = unit.operations.location;
     if (!manager.unit.formation || !manager.context.has_plot || !game.world.religions.map.GetPlot(location)
-        || !unit.IsGreatPerson() || !manager.unit.CanMove() || !valid(game.world.grants.types, unit.type)
+        || !unit.IsGreatPerson() || !manager.unit.CanMove() || !Simulation::GreatPeople::valid(game.world.grants.types, unit.type)
         || game.types.at(unit.type).found_religion
         || manager.FormationFriendlyCount() > manager.context.plot_unit_limit) return false;
-    ActivationResults result;
+    Simulation::GreatPeople::ActivationResults result;
     return game.CanActivate(unit, location, result) || (preview && !result.hidden);
 }
 
 // Linux XP2 RVA 0x2d7cce0
-void ActivateGreatPerson::Start(unit_commands::Actor& actor, const unit_commands::Command& command) {
-    using Event = skip_turn::EventType;
+void ActivateGreatPerson::Start(Simulation::UnitCommands::Actor& actor, const Command& command) {
+    using Event = Simulation::SkipTurn::EventType;
     auto& unit = actor.unit;
     auto& manager = actor.operations;
     auto& units = game.world.grants;
@@ -498,7 +510,7 @@ void ActivateGreatPerson::Start(unit_commands::Actor& actor, const unit_commands
     if (unit.GetGreatPersonActionCharges() > 0) {
         if (game.GetIndividualDefinition(unit)) {
             const auto cost = game.actions.at(game.GetIndividual(unit)).gold;
-            if (cost) player.treasury.ChangeGoldBalance(Q8(0u - Hash(price(*cost))));
+            if (cost) player.treasury.ChangeGoldBalance(Simulation::GreatPeople::Q8(0u - Simulation::GreatPeople::Hash(Simulation::GreatPeople::price(*cost))));
         }
         game.people.grants->ChangeActionCharges(unit, -1);
         expend = unit.GetGreatPersonActionCharges() <= 0;
@@ -524,10 +536,6 @@ void ActivateGreatPerson::Start(unit_commands::Actor& actor, const unit_commands
     }
     BaseHandler::Start(actor, command);
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // XP2 pending 0x2d7d070
 GameCore::Unit::Commands::Request ActivateGreatPerson::MakeRequest() {
@@ -560,9 +568,9 @@ GameCore::Unit::Commands::Request ActivateGreatPerson::MakeRequest() {
 // Linux XP2 RVA 0x2d7d1d0
 ActivateGreatPerson::~ActivateGreatPerson() = default;
 
-} // namespace c6::great_people
+} // namespace GameCore::Unit::Commands
 
-namespace c6::great_people {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2343d70
 const char* AddExpendedGreatPersonTiles::GetTypeName() { return "EFFECT_ADD_EXPENDED_GREAT_PERSON_TILES"; }
@@ -585,4 +593,4 @@ void AddExpendedGreatPersonTiles::Construct() {
     ::xp2::unimplemented(0x2469ab0);
 }
 
-} // namespace c6::great_people
+} // namespace GameEffects::Effects

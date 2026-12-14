@@ -2,11 +2,15 @@
 
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::found_city { struct Record; }
+namespace GameCore::City { struct Instance; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct Scenario;
+
+}
+
+namespace GameEffects::Requirements {
 
 class PlayerHasAtLeastNumBuildings : public SimpleRequirement {
 public:
@@ -14,19 +18,19 @@ public:
     PlayerHasAtLeastNumBuildings() = default;
     // Linux XP2 RVA 0x237f530
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS"; }
-    explicit PlayerHasAtLeastNumBuildings(Scenario& data) : data_(&data) {}
+    explicit PlayerHasAtLeastNumBuildings(Simulation::Requirements::Scenario& data) : data_(&data) {}
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~PlayerHasAtLeastNumBuildings() override;
-    bool OnInitialize(const c6::requirements::Parameters&) override;
-    c6::requirements::State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
 private:
-    c6::requirements::Scenario* data_ = nullptr;
+    Simulation::Requirements::Scenario* data_ = nullptr;
     std::int32_t m_Amount{};
     std::int32_t m_eBuilding{};
-    Unsubscribe m_OnBuildingConstructed{};
-    Unsubscribe m_OnBuildingDestroyed{};
-    Unsubscribe m_OnBuildingPillageChanged{};
-    void OnBuildingChanged(const found_city::Record* city, int);
+    Simulation::Requirements::Unsubscribe m_OnBuildingConstructed{};
+    Simulation::Requirements::Unsubscribe m_OnBuildingDestroyed{};
+    Simulation::Requirements::Unsubscribe m_OnBuildingPillageChanged{};
+    void OnBuildingChanged(const GameCore::City::Instance* city, int);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

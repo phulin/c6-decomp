@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticState.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ void DiplomaticState::SetName(const char* name) {
 // Linux XP2 RVA 0x21f3440
 void DiplomaticState::SetStateType(const char* stateType) {
     m_StateType = stateType ? stateType : "";
-    m_StateTypeHash = stateType ? c6::initialization::MakeHash(stateType) : 0;
+    m_StateTypeHash = stateType ? GameCore::Utilities::MakeHash(stateType) : 0;
 }
 
 // Linux XP2 RVA 0x222c9e0

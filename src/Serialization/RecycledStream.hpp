@@ -6,11 +6,11 @@
 #include <stdexcept>
 #include <vector>
 
-namespace c6::recycled_stream {
+namespace Simulation::RecycledStream {
 
 inline std::uint32_t word(std::istream& in) {
     std::uint32_t value;
-    message_stream::Read(in, value);
+    MessageStream::Read(in, value);
     return value;
 }
 
@@ -45,4 +45,4 @@ inline std::vector<std::uint16_t> links(std::istream& in, std::vector<bool>& use
     return order;
 }
 
-} // namespace c6::recycled_stream
+} // namespace Simulation::RecycledStream

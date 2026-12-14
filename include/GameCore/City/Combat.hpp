@@ -5,38 +5,42 @@
 #include "GameCore/City/Turn.hpp"
 #include "GameCore/Combat/Manager.hpp"
 
-namespace c6::city_transfer { struct CityRules; }
-namespace c6::found_city { struct Player; struct World; }
-namespace c6::city_range_attack { struct District; }
+namespace Simulation::CityTransfer { struct CityRules; }
+namespace Simulation::FoundCity { struct Player; }
+namespace GameCore::City { struct Placement; }
+namespace Simulation::CityRangeAttack { struct District; }
 
-namespace c6::combat {
+namespace Simulation::Combat {
 
 // Both unit strength queries use the working city on the defender's plot.
 // The anti-air query uses the owning city at the target instead.
 struct CityCombatPlots {
-    const found_city::World& world;
+    const GameCore::City::Placement& world;
     PlotCoord defender, target;
     std::function<std::int32_t(std::int32_t)> suzerain;
     std::function<bool(std::int32_t, std::int32_t)> teams_friendly;
-    [[nodiscard]] const found_city::Record* WorkingCity() const;
-    [[nodiscard]] const found_city::Record* OwningCity() const;
+    [[nodiscard]] const GameCore::City::Instance* WorkingCity() const;
+    [[nodiscard]] const GameCore::City::Instance* OwningCity() const;
 };
 
 std::int32_t GetCityCombatBonus(const MeleeUnit&, const MeleeContext&);
 std::int32_t GetCityFriendlyCombatBonus(const MeleeUnit&, const MeleeContext&);
 
-} // namespace c6::combat
+} // namespace Simulation::Combat
 
-namespace c6::city_combat {
+namespace Simulation::CityCombat {
 using Int = std::int32_t;
-using found_city::Record;
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2431120
 struct AdjustCitiesUrbanDefenses {
-    Int defense_value = 0;
-    bool Initialize(std::optional<Int> defense_value_q8 = {});
-    bool Apply(city_transfer::CityRules&, const found_city::Player&) const;
-    bool Remove(city_transfer::CityRules&, const found_city::Player&) const;
+    Simulation::CityCombat::Int defense_value = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> defense_value_q8 = {});
+    bool Apply(Simulation::CityTransfer::CityRules&, const Simulation::FoundCity::Player&) const;
+    bool Remove(Simulation::CityTransfer::CityRules&, const Simulation::FoundCity::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -47,10 +51,10 @@ public:
 
 // Linux XP2 RVA 0x2435a30
 struct AdjustCityAttacksPerTurn {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(city_range_attack::District& center) const;
-    bool Remove(city_range_attack::District& center) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(Simulation::CityRangeAttack::District& center) const;
+    bool Remove(Simulation::CityRangeAttack::District& center) const;
 
 public:
     static const char * GetTypeName();
@@ -63,8 +67,8 @@ public:
 struct AdjustCitySiegeProtection {
     bool protect = false;
     bool Initialize(std::optional<bool> protected_value = {});
-    bool Apply(Record&, unit_lifetime::Manager&) const;
-    bool Remove(Record&, unit_lifetime::Manager&) const;
+    bool Apply(GameCore::City::Instance&, GameCore::Unit::Manager&) const;
+    bool Remove(GameCore::City::Instance&, GameCore::Unit::Manager&) const;
 
 public:
     static const char * GetTypeName();
@@ -76,8 +80,8 @@ public:
 // Linux XP2 RVA 0x24376f0
 struct AdjustCityPreventBypassOuterDefenses {
     bool Initialize();
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -89,8 +93,8 @@ public:
 // Linux XP2 RVA 0x2437710
 struct AdjustCityPreventMeleeAttackOuterDefenses {
     bool Initialize();
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -102,10 +106,10 @@ public:
 // District::EditCity may fail. Its result is the input to the two effect methods.
 // Linux XP2 RVA 0x2437870
 struct AdjustDistrictAttackRange {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record* city) const;
-    bool Remove(Record* city) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance* city) const;
+    bool Remove(GameCore::City::Instance* city) const;
 
 public:
     static const char * GetTypeName();
@@ -116,10 +120,10 @@ public:
 
 // Linux XP2 RVA 0x2430e10
 struct AdjustCityHitPoints {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -130,10 +134,10 @@ public:
 
 // Linux XP2 RVA 0x2431360
 struct AdjustCityInnerDefense {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -144,10 +148,10 @@ public:
 
 // Linux XP2 RVA 0x2431380
 struct AdjustCityOuterDefense {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -158,10 +162,10 @@ public:
 
 // Linux XP2 RVA 0x2431440
 struct AdjustCityRangedStrike {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -172,10 +176,10 @@ public:
 
 // Linux XP2 RVA 0x2435970
 struct AdjustCityAirDefenseBonus {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -186,10 +190,10 @@ public:
 
 // Linux XP2 RVA 0x2435a70
 struct AdjustCityCombatBonus {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -200,10 +204,10 @@ public:
 
 // Linux XP2 RVA 0x2437650
 struct AdjustCityFriendlyCombatBonus {
-    Int amount = 0;
-    bool Initialize(std::optional<Int> amount_q8 = {});
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::CityCombat::Int amount = 0;
+    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -212,4 +216,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::city_combat
+} // namespace GameEffects::Effects

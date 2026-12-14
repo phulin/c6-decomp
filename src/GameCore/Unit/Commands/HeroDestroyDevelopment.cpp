@@ -7,7 +7,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d85800
-void HeroDestroyDevelopment::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroDestroyDevelopment::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -38,7 +38,7 @@ bool HeroDestroyDevelopment::CanStart(const Actor& actor, const Command& command
     const auto* district = districts ? districts->GetDistrictAt(plot->index) : nullptr;
     if (!district) return false;
     bool legal = true;
-    if (c6::harvest::IsCityCenter(record, *district, *units().game.map))
+    if (Simulation::Harvest::IsCityCenter(record, *district, *units().game.map))
         legal = failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_ON_CITY_CENTER");
     if (district->IsPillaged())
         legal = failure(results, "LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_PILLAGED");

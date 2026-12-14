@@ -50,7 +50,7 @@ void check(bool ok, std::source_location at = std::source_location::current()) {
 }
 
 struct Definitions {
-    c6::test::DefinitionContext context;
+    Simulation::Test::DefinitionContext context;
     unsigned melee, ranged, priority;
     Definitions() {
         using namespace GameCore::Definition;
@@ -135,7 +135,7 @@ void Selection(UnitProduction& production, const Definitions& defs) {
     check(rows[0].UnitType == UnitTypes{0} && rows[2].UnitType == UnitTypes{2});
 }
 
-void Tick(c6::test::ConstructionFixture& world, c6::initialization::Player& player,
+void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player,
           const Definitions& defs) {
     auto list = std::make_unique<TargetList>();
     AiTarget observed;
@@ -154,7 +154,7 @@ void Tick(c6::test::ConstructionFixture& world, c6::initialization::Player& play
     team.Initialize(&player, def);
     team.SetTargetPoint({7, 4});
     team.UpdateMovePoints();
-    check(team.m_opPositions[0] == c6::PlotCoord{7, 4});
+    check(team.m_opPositions[0] == Simulation::PlotCoord{7, 4});
     check(team.UpdateUnits(7, {}, nullptr, true, true) == 0 && !team.MeetsMinimumRequirements());
     check(team.GetNeededUnit() == UnitTypes{1});
     auto& roster = *player.EditUnits();
@@ -203,7 +203,7 @@ void Tick(c6::test::ConstructionFixture& world, c6::initialization::Player& play
     team.SetRallyPoint({2, 4});
     def.SafeRallyPoint = true;
     team.UpdateMovePoints();
-    check(team.m_opPositions[0] == c6::PlotCoord{2, 4});
+    check(team.m_opPositions[0] == Simulation::PlotCoord{2, 4});
     auto& candidate = world.yields.plots.at(world.map.GetPlotIndex(unit.GetLocation()));
     candidate.owner = 0;
     team.UpdateMovePoints();
@@ -211,7 +211,7 @@ void Tick(c6::test::ConstructionFixture& world, c6::initialization::Player& play
     world.grants.types[1].domain = 0;
     world.yields.plots.at(world.map.GetPlotIndex({8, 4})).terrain = 15;
     team.UpdateMovePoints();
-    check(team.m_opPositions[0] == c6::PlotCoord{8, 4});
+    check(team.m_opPositions[0] == Simulation::PlotCoord{8, 4});
     team.m_endangeredMembers = {4};
     team.m_teamTargets.emplace_back();
     team.m_hasEnemiesNear = true;
@@ -219,9 +219,9 @@ void Tick(c6::test::ConstructionFixture& world, c6::initialization::Player& play
     check(team.m_endangeredMembers.empty() && team.m_teamTargets.empty() && !team.GetStrengthAdvantage());
     check(team.m_opPositions[3] == unit.GetLocation() && team.m_opPositions[5] == team.m_opPositions[1]);
 
-    c6::AIControl control;
+    GameCore::AI::Control::Manager control;
     player.ai_control = &control;
-    c6::NpcUnit view;
+    Simulation::NpcUnit view;
     view.controller = unit.controller;
     view.record = &unit;
     control.units.push_back(&view);
@@ -250,17 +250,17 @@ void Tick(c6::test::ConstructionFixture& world, c6::initialization::Player& play
 
 int main() {
     Definitions defs;
-    c6::test::ConstructionFixture world;
+    Simulation::Test::ConstructionFixture world;
     world.game.grants = &world.grants;
     world.cities.BindPlotYields(world.yields);
-    c6::city_transfer::World transfers{world.cities};
-    c6::city_transfer::Player owner{transfers, 0};
-    c6::city_transfer::Roster roster{owner};
+    Simulation::CityTransfer::World transfers{world.cities};
+    Simulation::CityTransfer::Player owner{transfers, 0};
+    Simulation::CityTransfer::Roster roster{owner};
     auto& player = world.game.players[0];
     player.game = &world.game;
     player.id = 0;
-    c6::congress::Player voter;
-    auto stats = c6::stats::Stats::Construct(roster.grants, voter);
+    GameCore::Player::Congress voter;
+    auto stats = GameCore::Player::Stats::Construct(roster.grants, voter);
     roster.grants.statistics = &stats;
     Military military;
     player.military_ai = &military;

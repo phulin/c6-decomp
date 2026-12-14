@@ -21,14 +21,14 @@
 #include <memory>
 #include <stdexcept>
 
-namespace c6::found_city {
+namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x28c65c0
-void UninitializeResources(CityResources&) {}
+void UninitializeResources(GameCore::City::Resources&) {}
 
 // Release the live bindings before the roster erases the C++ storage.
 // Linux XP2 RVA 0x2893ac0
-void ReleaseCity(Record& city) {
+void ReleaseCity(GameCore::City::Instance& city) {
     city.UnsubscribeFromSignals(true);
     UninitializeResources(city.EditResources());
     city.events.Uninitialize();
@@ -53,12 +53,12 @@ void ReleaseCity(Record& city) {
     city.archive.Close();
 }
 
-} // namespace c6::found_city
+} // namespace Simulation::FoundCity
 
-namespace c6 {
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x2863db0
-void CityBuildings::InitializePostLoad(relics::Buildings& slots, const relics::Culture* culture) {
+void Buildings::InitializePostLoad(Simulation::Relics::Buildings& slots, const Simulation::Relics::Culture* culture) {
     for (auto& building : slots.works) {
         for (auto& slot : building.slots) {
             if (slot.work == -1) continue;
@@ -68,12 +68,12 @@ void CityBuildings::InitializePostLoad(relics::Buildings& slots, const relics::C
     }
 }
 
-} // namespace c6
+} // namespace GameCore::City
 
-namespace c6::city_transfer {
+namespace Simulation::CityTransfer {
 
 // Linux XP2 RVA 0x28638e0
-BuildingEntry::BuildingEntry(Record& source, const relics::Buildings& slots) {
+BuildingEntry::BuildingEntry(GameCore::City::Instance& source, const Relics::Buildings& slots) {
     buildings.Initialize(source, source.buildings.entries.size());
     buildings.entries = source.buildings.entries;
     works = slots.GetGreatWorkBuildings();
@@ -81,14 +81,14 @@ BuildingEntry::BuildingEntry(Record& source, const relics::Buildings& slots) {
     buildings.names = source.buildings.names;
 }
 
-Record* World::Find(WorkerCityID key) const {
+GameCore::City::Instance* World::Find(WorkerCityID key) const {
     const auto p = cities.players.find(key.owner);
     if (p == cities.players.end()) return nullptr;
     auto it = p->second.cities.find(key.id);
     return it == p->second.cities.end() ? nullptr : &it->second;
 }
 
-State& World::state(const Record& city) {
+State& World::state(const GameCore::City::Instance& city) {
     auto [it, added] = states.at(city.key.owner).try_emplace(city.key.id);
     if (added) it->second.activation = {city.key.owner, city.identity.transfer_player};
     return it->second;
@@ -99,7 +99,7 @@ ActivationCity* World::FindCity(Int owner, Hash id) {
     return city ? &state(*city).activation : nullptr;
 }
 
-void World::Signal(Step step, Record& city, Int value) const {
+void World::Signal(Step step, GameCore::City::Instance& city, Int value) const {
     auto& signals = cities.grants.game.GetSignals();
     if (step == Step::destroying) signals.city_destroyed.Emit(&city);
     if (step == Step::kept) signals.disloyal_city_kept.Emit(value, &city);
@@ -116,8 +116,8 @@ void World::RefreshViews() {
     for (Int id : game.lists.ever_alive) {
         if (std::ranges::find(game.lists.alive, id) == game.lists.alive.end()) former.push_back(id);
     }
-    if (!std::ranges::equal(loyalty, game.lists.alive, {}, &identity::Player::id) ||
-        !std::ranges::equal(inactive, former, {}, &identity::Player::id)) {
+    if (!std::ranges::equal(loyalty, game.lists.alive, {}, &GameCore::Player::CulturalIdentity::id) ||
+        !std::ranges::equal(inactive, former, {}, &GameCore::Player::CulturalIdentity::id)) {
         if (eras) {
             for (const auto& p : loyalty) {
                 auto& binding = eras->players.at(p.id).loyalty;
@@ -126,19 +126,19 @@ void World::RefreshViews() {
         }
         const auto lookup = [&](Int id) {
             const auto* existing = pressure.find(id);
-            const auto it = std::ranges::find(pressure.inactive, id, &identity::Player::id);
-            identity::Player p = existing ? *existing :
-                it != pressure.inactive.end() ? *it : identity::Player{{}, id};
+            const auto it = std::ranges::find(pressure.inactive, id, &GameCore::Player::CulturalIdentity::id);
+            GameCore::Player::CulturalIdentity p = existing ? *existing :
+                it != pressure.inactive.end() ? *it : GameCore::Player::CulturalIdentity{{}, id};
             const auto& owner = game.players.at(id);
             if (!existing && it == pressure.inactive.end() && owner.GetID() == id) p.Initialize(owner);
             p.capital = nullptr;
             p.major = game.processor.players.at(id).major;
             const auto level = game.config.slots.at(id).level;
-            p.free_cities = level == initialization::free_cities;
-            p.minor = level == religion::minor_level;
+            p.free_cities = level == Initialization::free_cities;
+            p.minor = level == Simulation::Religion::minor_level;
             return p;
         };
-        std::vector<identity::Player> next, previous;
+        std::vector<GameCore::Player::CulturalIdentity> next, previous;
         for (Int id : game.lists.alive) next.push_back(lookup(id));
         for (Int id : former) previous.push_back(lookup(id));
         loyalty = std::move(next);
@@ -205,112 +205,128 @@ bool State::IsTransferring() const {
 }
 
 // Linux XP2 RVA 0x1fe5950
-Int GetTurnCityFounded(const Record& city) {
+Int GetTurnCityFounded(const GameCore::City::Instance& city) {
     return city.founded;
 }
 
 // Linux XP2 RVA 0x289bd90
-void SetTurnCityFounded(Record& city, Int turn) {
+void SetTurnCityFounded(GameCore::City::Instance& city, Int turn) {
     city.founded = turn;
 }
 
 // Linux XP2 RVA 0x206e2c0
-Int GetOriginalOwner(const Record& city) {
+Int GetOriginalOwner(const GameCore::City::Instance& city) {
     return city.identity.original_owner;
 }
 
 // Linux XP2 RVA 0x2002a40
-bool IsOriginalCapital(const Record& city) {
+bool IsOriginalCapital(const GameCore::City::Instance& city) {
     return city.original_capital;
 }
 
 // Linux XP2 RVA 0x2713030
-Int GetLiberator(const Record& city) {
+Int GetLiberator(const GameCore::City::Instance& city) {
     return city.identity.liberator;
 }
 
 // Linux XP2 RVA 0x2820620
-void SetLiberator(Record& city, Int player) {
+void SetLiberator(GameCore::City::Instance& city, Int player) {
     city.identity.liberator = player;
 }
 
 // Linux XP2 RVA 0x206e2e0
-Int GetOwnerBeforeOccupation(const Record& city) {
+Int GetOwnerBeforeOccupation(const GameCore::City::Instance& city) {
     return city.identity.owner_before_occupation;
 }
 
 // Linux XP2 RVA 0x281a2d0
-void SetOwnerBeforeOccupation(Record& city, Int player) {
+void SetOwnerBeforeOccupation(GameCore::City::Instance& city, Int player) {
     city.identity.owner_before_occupation = player;
 }
 
 // Linux XP2 RVA 0x2424f70
-Hash GetLastTransferType(const Record& city) {
+Hash GetLastTransferType(const GameCore::City::Instance& city) {
     return city.transfer;
 }
 
 // Linux XP2 RVA 0x289bd60
-void SetLastTransferType(Record& city, Hash type) {
+void SetLastTransferType(GameCore::City::Instance& city, Hash type) {
     city.transfer = type;
 }
 
+}
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x2421780
-void Diplomacy::SetNoOccupationPenalties(bool value) { no_penalties = value; }
+void Diplomatic::SetNoOccupationPenalties(bool value) { no_penalties = value; }
 
 // Linux XP2 RVA 0x289be70
-bool Diplomacy::IsNoOccupationPenalties() const {
+bool Diplomatic::IsNoOccupationPenalties() const {
     return no_penalties;
 }
 
+} // namespace GameCore::AI
+
+namespace Simulation::CityTransfer {
+
 // Linux XP2 RVA 0x2894a10
-bool World::IsOccupied(const Record& city, bool raw) const {
+bool World::IsOccupied(const GameCore::City::Instance& city, bool raw) const {
     if (!raw && diplomacy.at(city.key.owner).IsNoOccupationPenalties()) return false;
     return city.identity.occupied;
 }
 
 // Linux XP2 RVA 0x2894a50
-void World::SetOccupied(Record& city, bool occupied) {
+void World::SetOccupied(GameCore::City::Instance& city, bool occupied) {
     const bool before = IsOccupied(city, true);
     city.identity.occupied = occupied;
     if (before != occupied && effects.report) effects.report(0xde2d2813, city, -1);
 }
 
+}
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x2aa7410
-bool Diplomacy::IsOccupyingOriginalCity(Int other) const {
-    return static_cast<Hash>(other) < occupying.size() && occupying[other];
+bool Diplomatic::IsOccupyingOriginalCity(Simulation::CityTransfer::Int other) const {
+    return static_cast<Simulation::CityTransfer::Hash>(other) < occupying.size() && occupying[other];
 }
 
 // Linux XP2 RVA 0x2aac210
-void Diplomacy::SetOccupyingOriginalCity(Int other, bool value) {
-    if (Hash(other) < occupying.size()) occupying[other] = value;
+void Diplomatic::SetOccupyingOriginalCity(Simulation::CityTransfer::Int other, bool value) {
+    if (Simulation::CityTransfer::Hash(other) < occupying.size()) occupying[other] = value;
 }
 
 // Linux XP2 RVA 0x281a2f0
-void Diplomacy::ChangeNumCitiesLiberated(Int other, Int delta) {
+void Diplomatic::ChangeNumCitiesLiberated(Simulation::CityTransfer::Int other, Simulation::CityTransfer::Int delta) {
     auto& count = liberated.at(other);
-    count = Int(Hash(count) + Hash(delta));
+    count = Simulation::CityTransfer::Int(Simulation::CityTransfer::Hash(count) + Simulation::CityTransfer::Hash(delta));
 }
 
 // Linux XP2 RVA 0x2429b10
-Int Diplomacy::GetNumCitiesLiberated(Int other) const {
+Simulation::CityTransfer::Int Diplomatic::GetNumCitiesLiberated(Simulation::CityTransfer::Int other) const {
     return liberated.at(other);
 }
 
 // Linux XP2 RVA 0x281a3d0
-void Diplomacy::ChangeNumCitiesRazed(Int other, Int delta) {
+void Diplomatic::ChangeNumCitiesRazed(Simulation::CityTransfer::Int other, Simulation::CityTransfer::Int delta) {
     auto& count = razed.at(other);
-    count = Int(Hash(count) + Hash(delta));
+    count = Simulation::CityTransfer::Int(Simulation::CityTransfer::Hash(count) + Simulation::CityTransfer::Hash(delta));
 }
 
 // Linux XP2 RVA 0x2429bc0
-Int Diplomacy::GetNumCitiesRazed(Int other) const {
+Simulation::CityTransfer::Int Diplomatic::GetNumCitiesRazed(Simulation::CityTransfer::Int other) const {
     return razed.at(other);
 }
 
 // Linux XP2 RVA 0x2166c40
-bool Diplomacy::CanEnforceBorders() const {
+bool Diplomatic::CanEnforceBorders() const {
     return relations && relations->state ? relations->enforce_borders : enforce_borders;
 }
+
+} // namespace GameCore::AI
+
+namespace Simulation::CityTransfer {
 
 // Linux XP2 RVA 0x2aaa5e0
 bool World::ExpelForeignUnitsFromTerritory(Int player, Int reason) const {
@@ -325,7 +341,7 @@ bool World::ExpelForeignUnitsFromTerritory(Int player, Int reason) const {
             (relations && (relations->open_borders_from.at(player) || relations->allied.at(player)))) continue;
         // The native loop returns the last call's result, including false.
         if (effects.expel_territory)
-            result = effects.expel_territory(other, player, reason, initialization::invalid);
+            result = effects.expel_territory(other, player, reason, Initialization::invalid);
     }
     return result;
 }
@@ -338,12 +354,12 @@ bool World::CanLiberateCityTo(Int player, Int other, bool play_by_cloud) const {
     const auto& target = game.processor.players.at(other);
     const auto* relations = diplomacy.at(player).relations;
     if (target.valid && target.alive && relations && relations->at_war.at(other)) return false;
-    if (!target.major && game.config.slots.at(other).level != religion::minor_level) return false;
+    if (!target.major && game.config.slots.at(other).level != Simulation::Religion::minor_level) return false;
     return !play_by_cloud || !target.human || target.alive;
 }
 
 // Linux XP2 RVA 0x2bf1820
-bool World::CanRaze(const Record& city, Int player) const {
+bool World::CanRaze(const GameCore::City::Instance& city, Int player) const {
     if (rules.raze_any_city) return true;
     const Int original = GetOriginalOwner(city);
     const Int previous = GetOwnerBeforeOccupation(city);
@@ -359,7 +375,7 @@ void World::CheckIfOccupyingCities(Int player, Int other) {
     if (other == -1) return;
     const auto& game = cities.grants.game;
     const auto level = game.config.slots.at(other).level;
-    if (level == initialization::free_cities || level == initialization::barbarian) return;
+    if (level == Initialization::free_cities || level == Initialization::barbarian) return;
     diplomacy.at(player).SetOccupyingOriginalCity(other,
         std::ranges::any_of(game.players.at(player).city_order, [&](Int id) {
             const auto& city = cities.players.at(player).cities.at(id);
@@ -367,16 +383,16 @@ void World::CheckIfOccupyingCities(Int player, Int other) {
         }));
 }
 
-relics::Buildings& World::GreatWorks(Record& city) {
+Relics::Buildings& World::GreatWorks(GameCore::City::Instance& city) {
     const auto* production = city.queue.effects.buildings;
     if (production && production->great_works) return *production->great_works;
     auto& local = state(city).works;
-    if (!local) local.emplace(relics::Buildings{city.identity, city.buildings});
+    if (!local) local.emplace(Relics::Buildings{city.identity, city.buildings});
     return *local;
 }
 
 // Linux XP2 RVA 0x28bbff0
-void World::MoveCapital(Int player, Record* destination) {
+void World::MoveCapital(Int player, GameCore::City::Instance* destination) {
     auto owner = cities.players.find(player);
     if (!destination || owner == cities.players.end()) return;
     Int palace = -1;
@@ -416,7 +432,7 @@ void World::MoveCapital(Int player, Record* destination) {
         for (const auto& slot : row.slots) {
             if (slot.work == -1) continue;
             if (!culture) throw std::logic_error("missing Great Work definitions for palace move");
-            spy_operations::RemoveGreatWork(GreatWorks(source), slot.work, *culture);
+            SpyOperations::RemoveGreatWork(GreatWorks(source), slot.work, *culture);
             GreatWorks(*destination).AddGreatWork(slot.work, *culture);
             if (effects.moved_work)
                 effects.moved_work(0x9648f000, source.key, destination->key, slot.work, palace);
@@ -438,9 +454,9 @@ void World::MoveCapital(Int player, Record* destination) {
 }
 
 // Linux XP2 RVA 0x28bbdf0
-void World::FindandMovetoNewCapital(Int player, std::span<const relics::GreatWorkBuilding> saved,
+void World::FindandMovetoNewCapital(Int player, std::span<const GameCore::City::GreatWorkBuilding> saved,
                                      std::vector<Int>* removed) {
-    Record* best = nullptr;
+    GameCore::City::Instance* best = nullptr;
     Int population = 0;
     for (Int id : cities.grants.game.players.at(player).city_order) {
         auto& city = cities.players.at(player).cities.at(id);
@@ -477,14 +493,14 @@ void World::FindandMovetoNewCapital(Int player, std::span<const relics::GreatWor
 }
 
 // Linux XP2 RVA 0x28730f0
-void World::DoCityTransferred(Record& city, const std::vector<identity::Presence>& previous,
+void World::DoCityTransferred(GameCore::City::Instance& city, const std::vector<Identity::Presence>& previous,
                               Int from, Hash type, Int previous_loyalty_q8) {
     auto& local = city.identity;
     auto& status = state(city);
     auto& game = cities.grants.game;
     local.transfer_player = status.activation.transfer_player = -1;
     local.ResetAccumulatedIdentity();
-    const bool free = game.config.slots.at(city.key.owner).level == initialization::free_cities;
+    const bool free = game.config.slots.at(city.key.owner).level == Initialization::free_cities;
     const bool restore = type == rejected && !free;
     Int loyalty_whole = rules.start;
     if (type == cultural || (type == rejected && free)) {
@@ -540,7 +556,7 @@ void World::SetPurchasedPlots(WorkerCityID key, std::span<const Int> plots) {
 }
 
 // Linux XP2 RVA 0x2a424a0
-bool World::RemovePlotYields(found_city::Plot& plot) {
+bool World::RemovePlotYields(GameCore::Map::Plot::CityAttributes& plot) {
     if (!plot.yield_effect) return false;
     cities.RemovePlotYields(plot.yield_effect);
     plot.yield_effect = 0;
@@ -553,12 +569,12 @@ void World::Clear(WorkerCityID key) {
         auto& plot = cities.plots[i - 1];
         if (plot.purchased != key) continue;
         RemovePlotYields(plot);
-        cities.SetOwner(*cities.grants.game.map->GetPlot(Int(i - 1)), -1, initialization::none);
+        cities.SetOwner(*cities.grants.game.map->GetPlot(Int(i - 1)), -1, Initialization::none);
     }
 }
 
 // Linux XP2 RVA 0x2863880
-void World::RemoveAllBuildings(Record& city) {
+void World::RemoveAllBuildings(GameCore::City::Instance& city) {
     const auto count = std::ssize(city.buildings.entries);
     const auto* production = city.queue.effects.buildings;
     for (Int i = 0; i < count; ++i) {
@@ -570,7 +586,7 @@ void World::RemoveAllBuildings(Record& city) {
 }
 
 // Linux XP2 RVA 0x2884cf0
-void World::DestroyAll(Record& city) {
+void World::DestroyAll(GameCore::City::Instance& city) {
     city.center_complete = false;
     auto* work = city.queue.effects.districts;
     if (!work) return;
@@ -597,7 +613,7 @@ void World::DestroyAll(Record& city) {
         if (!district) continue;
         // External allocation without a placement manager.
         auto& roster = work->player;
-        auto row = std::ranges::find(roster.districts, district, &PlayerDistrictProduction::List::value_type::second);
+        auto row = std::ranges::find(roster.districts, district, &GameCore::Player::Districts::List::value_type::second);
         if (row != roster.districts.end()) (void)roster.Remove(row->first);
         district->MarkForDelete();
         auto& tile = cities.plots.at(district->plot);
@@ -614,7 +630,7 @@ void World::DestroyAll(Record& city) {
 
 namespace {
 
-builder::World* builder_for(World& world) {
+GameCore::Map::Improvement::Builder* builder_for(World& world) {
     if (world.improvements) return world.improvements;
     if (world.pillage) return &world.pillage->build;
     const auto* entry = world.cities.grants.entry;
@@ -630,7 +646,7 @@ void clear_improvement(World& world, Int index) {
     }
 }
 
-void remove_governors(World& world, Record& city) {
+void remove_governors(World& world, GameCore::City::Instance& city) {
     const auto majors = world.cities.grants.game.lists.majors;
     for (Int id : majors) {
         if (auto* manager = world.city_rules.at(id).governors)
@@ -639,18 +655,18 @@ void remove_governors(World& world, Record& city) {
     }
 }
 
-NotificationTarget district_id(const World& world, const DistrictProduction& work, const DistrictWork& district) {
-    if (district.GetID() != initialization::none) return district.GetComponentID(work.world);
+GameCore::Player::ComponentID district_id(const World& world, const GameCore::City::Districts& work, const DistrictWork& district) {
+    if (district.GetID() != Initialization::none) return district.GetComponentID(work.world);
     const auto owner = world.cities.plots.at(district.plot).owner;
-    return {static_cast<std::int16_t>(owner), 3, district.combat ? district.combat->id : initialization::none};
+    return {static_cast<std::int16_t>(owner), 3, district.combat ? district.combat->id : Initialization::none};
 }
 
 } // namespace
 
 // Linux XP2 RVA 0x28bd810
-void World::Remove(Record& city) {
+void World::Remove(GameCore::City::Instance& city) {
     const auto location = city.identity.location;
-    city.identity.location = city.view.location = initialization::invalid;
+    city.identity.location = city.view.location = Initialization::invalid;
     city.trade.plot = -1;
     const auto* map = cities.grants.game.map;
     if (!map) return;
@@ -676,7 +692,7 @@ void World::Remove(Record& city) {
 }
 
 // Linux XP2 RVA 0x2a5b750
-void World::CheckSeaDestination(const initialization::StartingUnit& unit, const Map::Plot& plot,
+void World::CheckSeaDestination(const GameCore::Unit::Instance& unit, const GameCore::Map::IInstance::Plot& plot,
                                 PlotCoord& destination) const {
     const auto units = cities.grants.occupants.GetUnits(plot.location, 0);
     if (destination.IsValid() || !cities.plots.at(plot.index).water) return;
@@ -687,7 +703,7 @@ void World::CheckSeaDestination(const initialization::StartingUnit& unit, const 
 }
 
 // Linux XP2 RVA 0x2a591e0
-void World::Destroy(Record* city, bool transferring) {
+void World::Destroy(GameCore::City::Instance* city, bool transferring) {
     if (!city) return;
     const auto key = city->key;
     const auto location = city->identity.location;
@@ -729,7 +745,7 @@ void World::Destroy(Record* city, bool transferring) {
         }
     }
     if (!transferring) {
-        auto* parks = game.components ? culture_operations::NationalParks::Edit(*game.components) : nullptr;
+        auto* parks = game.components ? GameCore::Game::NationalParks::Edit(*game.components) : nullptr;
         if (parks) parks->RemoveParks(*city);
         else Signal(Step::remove_parks, *city);
     }
@@ -743,14 +759,14 @@ void World::Destroy(Record* city, bool transferring) {
 
     // Placement or delayed death can mutate the layer while iterating.
     const auto occupants = grants.occupants.GetUnits(location, 0);
-    const std::vector<initialization::Occupant> units(occupants.begin(), occupants.end());
+    const std::vector<Initialization::Occupant> units(occupants.begin(), occupants.end());
     for (const auto id : units) {
         const auto owner = grants.players.find(id.owner);
         if (owner == grants.players.end()) continue;
         auto* unit = owner->second.FindByID(id.id);
         if (!unit || unit->operations.IsDelayedDeath() || grants.types.at(unit->type).domain != 0) continue;
-        auto destination = initialization::invalid;
-        game.map->IterateRing(location.x, location.y, 1, [&](const Map::Plot* p) {
+        auto destination = Initialization::invalid;
+        game.map->IterateRing(location.x, location.y, 1, [&](const GameCore::Map::IInstance::Plot* p) {
             CheckSeaDestination(*unit, *p, destination);
         });
         if (destination.IsValid()) grants.Set(*unit, destination, true);
@@ -761,12 +777,12 @@ void World::Destroy(Record* city, bool transferring) {
 
 // City manager dispatches through the owner's cities.
 // Linux XP2 RVA 0x28bc380
-void World::DestroyCity(Record* city, bool transferring) {
+void World::DestroyCity(GameCore::City::Instance* city, bool transferring) {
     if (city) Destroy(city, transferring);
 }
 
 // Linux XP2 RVA 0x28bc3c0
-void World::DestroyDistrict(district_placement::World& sites, DistrictWork* district, bool transferring) {
+void World::DestroyDistrict(DistrictConstruction::World& sites, DistrictWork* district, bool transferring) {
     if (!district) return;
     const auto owner = district->GetOwner(sites.terrain.builder.yields);
     auto* city = district->EditCity(sites);
@@ -776,7 +792,7 @@ void World::DestroyDistrict(district_placement::World& sites, DistrictWork* dist
 }
 
 // Linux XP2 RVA 0x28bc540
-bool World::DestroyCityAndMoveCapital(Record* city, bool transferring) {
+bool World::DestroyCityAndMoveCapital(GameCore::City::Instance* city, bool transferring) {
     if (!city) return false;
     const auto owner = city->GetOwner();
     const auto saved = GreatWorks(*city).works;
@@ -813,7 +829,7 @@ bool dominant_unit(const World& world, PlotCoord location) {
             const auto* list = layer.Get(plot->location);
             if (!list) continue;
             for (const auto& unit : *list) {
-                if (unit.owner == -1 || unit.id == initialization::none) continue;
+                if (unit.owner == -1 || unit.id == Initialization::none) continue;
                 if (world.effects.dominant) {
                     if (world.effects.dominant(unit)) return true;
                     continue;
@@ -828,13 +844,13 @@ bool dominant_unit(const World& world, PlotCoord location) {
     return false;
 }
 
-const BuildingDefinition* definition(const Record& city, Int type) {
+const BuildingDefinition* definition(const GameCore::City::Instance& city, Int type) {
     const auto* buildings = city.queue.effects.buildings;
     if (!buildings || Hash(type) >= buildings->definitions.size()) return nullptr;
     return &buildings->definitions[type];
 }
 
-bool wonder_at(const Record& city, Int plot) {
+bool wonder_at(const GameCore::City::Instance& city, Int plot) {
     for (Int i = 0; i < std::ssize(city.buildings.entries); ++i) {
         const auto* def = definition(city, i);
         if (def && def->rules.wonder && city.buildings.GetBuildingLocation(i) == plot) return true;
@@ -842,7 +858,7 @@ bool wonder_at(const Record& city, Int plot) {
     return false;
 }
 
-TurnDistrict* center_defense(Record& city) {
+TurnDistrict* center_defense(GameCore::City::Instance& city) {
     const auto* center = city.GetDistrict();
     return center ? center->combat : nullptr;
 }
@@ -857,7 +873,7 @@ void restore_damage(World& world, TurnDistrict& defense, Int garrison, std::opti
     }
 }
 
-void restore_district(World& world, Record& city, const DistrictEntry& saved, Hash transfer) {
+void restore_district(World& world, GameCore::City::Instance& city, const DistrictEntry& saved, Hash transfer) {
     auto* work = city.queue.effects.districts;
     if (!work) throw std::logic_error("missing recipient district manager");
     const auto& player = work->player;
@@ -890,13 +906,13 @@ void receive_work(World& world, Int owner, Int work) {
     for (Int id : grants.game.players.at(owner).city_order) {
         auto& city = world.cities.players.at(owner).cities.at(id);
         // Each binding owns a separate slot store. Visit them in player order.
-        relics::Player player{grants.State(owner).religion, *grants.game.map, *world.culture,
+        Relics::Player player{grants.State(owner).religion, *grants.game.map, *world.culture,
                               {&world.GreatWorks(city), 1}};
-        if (deals::ReceiveGreatWork(player, work)) return;
+        if (Deals::ReceiveGreatWork(player, work)) return;
     }
 }
 
-void replace_buildings(World& world, Record& city, const std::vector<relics::GreatWorkBuilding>& saved) {
+void replace_buildings(World& world, GameCore::City::Instance& city, const std::vector<GameCore::City::GreatWorkBuilding>& saved) {
     auto& buildings = city.buildings;
     const auto* production = city.queue.effects.buildings;
     auto* districts = city.queue.effects.districts;
@@ -937,14 +953,14 @@ void replace_buildings(World& world, Record& city, const std::vector<relics::Gre
             if (row.building != i) continue;
             for (const auto& slot : row.slots) {
                 if (slot.work == -1) continue;
-                spy_operations::RemoveGreatWork(world.GreatWorks(city), slot.work, *world.culture);
+                SpyOperations::RemoveGreatWork(world.GreatWorks(city), slot.work, *world.culture);
                 receive_work(world, city.key.owner, slot.work);
             }
         }
     }
 }
 
-void publish_buildings(World& world, Record& city) {
+void publish_buildings(World& world, GameCore::City::Instance& city) {
     const auto* production = city.queue.effects.buildings;
     auto& buildings = city.buildings;
     const auto& map = *world.cities.grants.game.map;
@@ -975,7 +991,7 @@ void publish_buildings(World& world, Record& city) {
 } // namespace
 
 // Linux XP2 RVA 0x26ac370
-void TransferCityProperties(const plot_yield::PropertyMap& saved, Record& city) {
+void TransferCityProperties(const PlotYield::PropertyMap& saved, GameCore::City::Instance& city) {
     constexpr Hash key = 0x64a77ab9;
     if (const auto* value = saved.FindVariant(key)) city.EditDynamicProperties()[key] = *value;
 }
@@ -1016,16 +1032,16 @@ ImprovementEntry* ImprovementEntry::UninitializedMove(ImprovementEntry* first, I
 }
 
 // Linux XP2 RVA 0x28ba390
-Record* World::Transfer(Record& old, Int target, Hash type) {
+GameCore::City::Instance* World::Transfer(GameCore::City::Instance& old, Int target, Hash type) {
     if (type != cultural && type != rejected && type != liberation && type != combat)
         throw std::invalid_argument("unsupported city transfer type");
     auto& game = cities.grants.game;
     if (!pressure.find(target) && (type != liberation || !game.processor.players.at(target).valid ||
-        std::ranges::find(inactive, target, &identity::Player::id) == inactive.end()))
+        std::ranges::find(inactive, target, &GameCore::Player::CulturalIdentity::id) == inactive.end()))
         throw std::logic_error("missing transfer recipient");
     game.GetSignals().city_transferred.Emit(&old, target, type);
     Signal(Step::transferring, old, target);
-    auto* free_cities = game.components ? FreeCitiesManager::Edit(*game.components) : this->free_cities;
+    auto* free_cities = game.components ? GameCore::FreeCities::Manager::Edit(*game.components) : this->free_cities;
     if (free_cities && free_cities->player) {
         FreeCityTransfer view{old.key.owner, old.identity.location};
         if (target == free_cities->player->id && target != old.key.owner) {
@@ -1105,7 +1121,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     }
 
     remove_governors(*this, old);
-    found_city::Parameters params{original_owner, game.players.at(target).city_order.empty(),
+    FoundCity::Parameters params{original_owner, game.players.at(target).city_order.empty(),
                                   original_capital, type, GetTurnCityFounded(old), old.name};
     cities.SetAsCapital(old, false);
     Destroy(&old);
@@ -1149,14 +1165,14 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     auto& slots = GreatWorks(*city);
     city->buildings.CopyBuildings(std::move(buildings), slots, city->yields ? &*city->yields : nullptr);
     if (culture) city->identity.great_works = slots.GetNumGreatWorks(*culture);
-    for (Int id : removed) spy_operations::RemoveGreatWork(slots, id, *culture);
+    for (Int id : removed) SpyOperations::RemoveGreatWork(slots, id, *culture);
     replace_buildings(*this, *city, saved_works);
     publish_buildings(*this, *city);
     PopulationEffects population_effects{city->EditCitizens(), cities.Workers(*city)};
     population_effects.faith = &city->faith;
     population_effects.religions = &cities.religions;
     population_effects.signal = [&](const City&, Int) {
-        if (cities.dispatch) cities.dispatch(found_city::Step::population, city, nullptr, -1);
+        if (cities.dispatch) cities.dispatch(FoundCity::Step::population, city, nullptr, -1);
     };
     const Int restored = type == combat ? recipient.CityPopulationAfterConquest(population, rules) : population;
     city->city.ChangePopulation(restored - city->city.population, &population_effects);
@@ -1186,7 +1202,7 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
         game.operation_worlds->spies->DisplaceSpiesOnCityCapture(city);
     Signal(Step::spies, *city);
     if (city->has_city_build_ai) Signal(Step::city_ai, *city);
-    auto* economy = game.components ? monopolies::Manager::Edit(*game.components) : nullptr;
+    auto* economy = game.components ? GameCore::Game::Economic::Manager::Edit(*game.components) : nullptr;
     if (!economy && build && build->economy) economy = &build->economy->manager;
     if (economy) economy->CalculateResourceMonopolies();
     Signal(Step::monopolies, *city);
@@ -1199,12 +1215,20 @@ Record* World::Transfer(Record& old, Int target, Hash type) {
     return city;
 }
 
+}
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x2063b50
-Int Diplomacy::DisposeOfRebelledCity(const ActivationCity& city) const {
-    const Int previous = city.GetJustRebelledFrom();
+Simulation::CityTransfer::Int Diplomatic::DisposeOfRebelledCity(const Simulation::ActivationCity& city) const {
+    const Simulation::CityTransfer::Int previous = city.GetJustRebelledFrom();
     if (previous == -1) return 0;
     return relations && relations->allied.at(previous) && !permanent.at(previous) ? 4 : 0;
 }
+
+} // namespace GameCore::AI
+
+namespace Simulation::CityTransfer {
 
 std::span<const Int> World::GetAliveFreeCityIDs() const {
     return cities.grants.game.GetAliveFreeCityIDs();
@@ -1240,7 +1264,7 @@ namespace {
 
 // Both dispatch tables accept indices and hashes. The expansion adds the
 // rebellion paths, the liberator field and the loyalty callback on Keep.
-void resolve_disposition(World& world, Record& city, const Destroy::Request& request, bool expansion) {
+void resolve_disposition(World& world, GameCore::City::Instance& city, const Destroy::Request& request, bool expansion) {
     const Int owner = city.key.owner;
     auto& diplomacy = world.diplomacy.at(owner);
     const auto& game = world.cities.grants.game;
@@ -1276,7 +1300,7 @@ void resolve_disposition(World& world, Record& city, const Destroy::Request& req
         } else if (type != rejected) {
             const Int previous = GetOwnerBeforeOccupation(city);
             const auto& former = game.processor.players.at(previous);
-            const bool free = expansion && game.config.slots.at(previous).level == initialization::free_cities;
+            const bool free = expansion && game.config.slots.at(previous).level == Initialization::free_cities;
             if ((former.alive && !free) || world.rules.occupied_forever) {
                 world.SetOccupied(city, former.valid && former.alive && diplomacy.relations &&
                     diplomacy.relations->at_war.at(previous));
@@ -1313,7 +1337,7 @@ void resolve_disposition(World& world, Record& city, const Destroy::Request& req
 bool Destroy::BaseCanStart(const ActivationCity*, const Request&) { return true; }
 
 // Linux XP2 RVA 0x2819cd0
-void Destroy::BaseStart(Record& city, const Request& request, const CityCommandContext* context) const {
+void Destroy::BaseStart(GameCore::City::Instance& city, const Request& request, const CityCommandContext* context) const {
     if (!request.directive) return;
     world.state(city).activation.SetJustConqueredFrom(-1);
     if (context) context->BaseStart(CityCommand::destroy);
@@ -1324,7 +1348,7 @@ void Destroy::BaseStart(Record& city, const Request& request, const CityCommandC
 // Both directive encodings enter the same branches. CanStart only checks
 // the numeric Reject. A present but unknown directive still runs the prefix.
 // Linux XP2 RVA 0x2820030
-void Destroy::Start(Record& city, const Request& request, const CityCommandContext* context) const {
+void Destroy::Start(GameCore::City::Instance& city, const Request& request, const CityCommandContext* context) const {
     if (!request.directive) return;
     auto& activation = world.state(city).activation;
     activation.SetJustConqueredFrom(-1);
@@ -1374,8 +1398,8 @@ void Player::TransferCityByCulturalIdentity(Hash id, Int target) {
     for (Int observer : game.lists.majors) {
         if (observer == from || observer == target) continue;
         if (!effects.revealed || !effects.revealed(observer, city->identity.location)) continue;
-        if (game.config.slots.at(target).level == initialization::free_cities ||
-            game.config.slots.at(from).level == initialization::free_cities) {
+        if (game.config.slots.at(target).level == Initialization::free_cities ||
+            game.config.slots.at(from).level == Initialization::free_cities) {
             if (effects.notify) effects.notify(observer, 0x01084acd, *city);
         }
     }
@@ -1383,7 +1407,7 @@ void Player::TransferCityByCulturalIdentity(Hash id, Int target) {
 
 Roster::Roster(Player& owner)
     : player(owner), grants(player.world.cities.grants.State(player.owner)),
-      manager(PlayerTurnManager::Initialize(grants.movement, *this)) {
+      manager(GameCore::Player::TurnManager::Initialize(grants.movement, *this)) {
     manager.city_transfers = &player;
     auto& game = player.world.cities.grants.game;
     manager.gameplay = &game.gameplay;
@@ -1442,17 +1466,17 @@ void Roster::ReportProcessedTurn(Id key) { if (processed) processed(key); }
 std::span<const Hash> Roster::FormationOrder() const {
     formations.clear();
     for (const auto& [id, group] : grants.movement.formations) formations.push_back(id);
-    std::ranges::sort(formations, initialization::SlotOrder{});
+    std::ranges::sort(formations, Initialization::SlotOrder{});
     return formations;
 }
 
-void Roster::Send(movement::Event event) { player.world.cities.grants.reports.Send(event); }
+void Roster::Send(Simulation::Movement::Event event) { player.world.cities.grants.reports.Send(event); }
 
 // Linux XP2 RVA 0x2a5c400
-void CityRules::Clear(found_city::Player& manager) {
+void CityRules::Clear(FoundCity::Player& manager) {
     while (!manager.cities.empty()) {
         auto it = manager.cities.begin();
-        found_city::ReleaseCity(it->second);
+        FoundCity::ReleaseCity(it->second);
         manager.cities.erase(it);
         manager.RefreshQueues();
     }
@@ -1465,7 +1489,7 @@ void CityRules::Clear(found_city::Player& manager) {
 }
 
 // Linux XP2 RVA 0x2a58a70
-void CityRules::Reset(found_city::Player& manager, std::span<const BuildingDefinition> definitions,
+void CityRules::Reset(FoundCity::Player& manager, std::span<const BuildingDefinition> definitions,
                       const BuildingTraits& traits) {
     if (!buildings || !manager.owner || !manager.owner->districts)
         throw std::logic_error("missing city production managers");
@@ -1487,13 +1511,13 @@ void CityRules::Reset(found_city::Player& manager, std::span<const BuildingDefin
 }
 
 // Linux XP2 RVA 0x2a58b80
-void CityRules::Initialize(initialization::Player& player, found_city::Player& manager,
+void CityRules::Initialize(GameCore::Player::Instance& player, FoundCity::Player& manager,
                            std::span<const BuildingDefinition> definitions, const BuildingTraits& traits,
                            const std::function<Disconnect(LockHandler)>& subscribe) {
     manager.owner = &player;
     archive_id = player.IsParticipant()
-        ? NotificationTarget{static_cast<std::int16_t>(manager.GetPlayer().GetID()), 0x15, 0}.GetBits()
-        : initialization::none;
+        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(manager.GetPlayer().GetID()), 0x15, 0}.GetBits()
+        : Initialization::none;
     Reset(manager, definitions, traits);
     auto next = subscribe([&manager](bool locked) { OnGameStateLocked(manager, locked); });
     if (unsubscribe) unsubscribe();
@@ -1502,16 +1526,16 @@ void CityRules::Initialize(initialization::Player& player, found_city::Player& m
 }
 
 // Linux XP2 RVA 0x2a58ca0
-void CityRules::OnGameStateLocked(found_city::Player& manager, bool locked) {
+void CityRules::OnGameStateLocked(FoundCity::Player& manager, bool locked) {
     for (auto it = manager.Begin(); it != manager.End(); ++it) {
         if (auto& yields = it->second.yields) yields->OnGameStateLocked(locked);
     }
 }
 
 // Linux XP2 RVA 0x2a58d30
-void CityRules::Uninitialize(found_city::Player& manager, std::span<const BuildingDefinition> definitions,
-                             const BuildingTraits& traits, const std::function<void(Record&)>& before_clear) {
-    archive_id = initialization::none;
+void CityRules::Uninitialize(FoundCity::Player& manager, std::span<const BuildingDefinition> definitions,
+                             const BuildingTraits& traits, const std::function<void(GameCore::City::Instance&)>& before_clear) {
+    archive_id = Initialization::none;
     if (before_clear) {
         for (auto it = manager.Begin(); it != manager.End(); ++it) before_clear(it->second);
     }
@@ -1522,7 +1546,7 @@ void CityRules::Uninitialize(found_city::Player& manager, std::span<const Buildi
 }
 
 // Linux XP2 RVA 0x2a5b460
-void CityRules::SetCityUrbanDefenses(const found_city::Player& manager, Int value) {
+void CityRules::SetCityUrbanDefenses(const FoundCity::Player& manager, Int value) {
     if (!buildings) throw std::logic_error("missing building production manager");
     buildings->urban_defenses = value;
     if (report) report(0x93556d2d, manager.GetPlayer().GetID(), value);
@@ -1538,12 +1562,12 @@ void unban(std::vector<Int>& entries, Int type) {
 } // namespace
 
 // Linux XP2 RVA 0x2a5a4f0
-void CityRules::SetProjectProductionBanned(found_city::Player& manager, Int project, bool ban) {
+void CityRules::SetProjectProductionBanned(FoundCity::Player& manager, Int project, bool ban) {
     if (project == -1) return;
     if (!ban) return unban(banned_projects, project);
     if (!manager.owner) throw std::logic_error("missing city manager owner");
     banned_projects.push_back(project);
-    player_effects::Grants grants{*manager.owner};
+    PlayerEffects::Grants grants{*manager.owner};
     grants.report_order = report_order;
     for (auto it = manager.Begin(); it != manager.End(); ++it) {
         auto& queue = it->second.queue;
@@ -1558,7 +1582,7 @@ bool CityRules::IsProjectProductionBanned(Int project) const {
 }
 
 // Linux XP2 RVA 0x2a5a390
-void CityRules::SetDistrictProductionBanned(found_city::Player& manager, Int district, bool ban) {
+void CityRules::SetDistrictProductionBanned(FoundCity::Player& manager, Int district, bool ban) {
     if (district == -1) return;
     if (!manager.owner || !manager.owner->districts) throw std::logic_error("missing district manager");
     auto& entries = manager.owner->districts->banned_districts;
@@ -1572,7 +1596,7 @@ void CityRules::SetDistrictProductionBanned(found_city::Player& manager, Int dis
 }
 
 // Linux XP2 RVA 0x285cc60
-void CityRules::RemoveDistrict(Record& city, DistrictWork* district) {
+void CityRules::RemoveDistrict(GameCore::City::Instance& city, DistrictWork* district) {
     if (!district || district->IsComplete()) return;
     const auto type = district->GetType();
     auto* work = city.queue.effects.districts;
@@ -1583,7 +1607,7 @@ void CityRules::RemoveDistrict(Record& city, DistrictWork* district) {
 }
 
 // Linux XP2 RVA 0x285ccc0
-void CityRules::OnDistrictRemoved(Record& city, DistrictWork* district) {
+void CityRules::OnDistrictRemoved(GameCore::City::Instance& city, DistrictWork* district) {
     if (!district) return;
     if (!district->IsComplete()) return RemoveDistrict(city, district);
     city.queue.RemoveDistrictBuildings(district);
@@ -1592,7 +1616,7 @@ void CityRules::OnDistrictRemoved(Record& city, DistrictWork* district) {
 }
 
 // Linux XP2 RVA 0x285ca20
-bool CityRules::JustRemoveDistrict(Record& city, Int district) {
+bool CityRules::JustRemoveDistrict(GameCore::City::Instance& city, Int district) {
     auto& queue = city.queue;
     auto* work = queue.effects.districts;
     if (work) district = work->player.GetDistrictIndex(district);
@@ -1627,32 +1651,32 @@ bool CityRules::JustRemoveDistrict(Record& city, Int district) {
 }
 
 // Linux XP2 RVA 0x285cc30
-bool CityRules::RemoveDistrict(Record& city, Int district) {
+bool CityRules::RemoveDistrict(GameCore::City::Instance& city, Int district) {
     const auto removed = JustRemoveDistrict(city, district);
     if (removed) city.queue.DoNewFrontCheck();
     return removed;
 }
 
-} // namespace c6::city_transfer
+} // namespace Simulation::CityTransfer
 
-namespace c6 {
+namespace Simulation {
 
 // Linux XP2 RVA 0x281a580
-city_command_requests::Destroy* city_transfer::Destroy::EditParameters(city_command_requests::Parameters* parameters) {
-    return static_cast<city_command_requests::Destroy*>(parameters);
+CityCommandRequests::Destroy* CityTransfer::Destroy::EditParameters(CityCommandRequests::Parameters* parameters) {
+    return static_cast<CityCommandRequests::Destroy*>(parameters);
 }
 
 // Linux XP2 RVA 0x281a590
-const city_command_requests::Destroy* city_transfer::Destroy::GetParameters(const city_command_requests::Parameters* parameters) {
-    return static_cast<const city_command_requests::Destroy*>(parameters);
+const CityCommandRequests::Destroy* CityTransfer::Destroy::GetParameters(const CityCommandRequests::Parameters* parameters) {
+    return static_cast<const CityCommandRequests::Destroy*>(parameters);
 }
 
-}  // namespace c6
+}  // namespace Simulation
 
-namespace c6::city_transfer {
+namespace GameCore::AI {
 
 // XP2 pending 0x1fe5120
-bool Diplomacy::HasAnalyzedDiplomaticRelations() const {
+bool Diplomatic::HasAnalyzedDiplomaticRelations() const {
     /* XP2 assembly
     0x1fe5120: mov    al,BYTE PTR [rdi+0x240]
     0x1fe5126: ret
@@ -1661,7 +1685,7 @@ bool Diplomacy::HasAnalyzedDiplomaticRelations() const {
 }
 
 // XP2 pending 0x205c360
-void Diplomacy::InitializeLists(const GameCore::Player::Instance * player) {
+void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x205c360: push   rbp
     0x205c361: push   r15
@@ -2610,7 +2634,7 @@ void Diplomacy::InitializeLists(const GameCore::Player::Instance * player) {
 }
 
 // XP2 pending 0x205d390
-void Diplomacy::InitArchive() {
+void Diplomatic::InitArchive() {
     /* XP2 assembly
     0x205d390: push   rbp
     0x205d391: push   r15
@@ -2731,7 +2755,7 @@ void Diplomacy::InitArchive() {
 }
 
 // XP2 pending 0x205d5a0
-void Diplomacy::Construct() {
+void Diplomatic::Construct() {
     /* XP2 assembly
     0x205d5a0: push   rbp
     0x205d5a1: push   r15
@@ -3415,7 +3439,7 @@ void Diplomacy::Construct() {
 
 // XP2 pending 0x205e370
 // XP2 pending 0x205e600
-void Diplomacy::Destruct() {
+void Diplomatic::Destruct() {
     /* XP2 assembly
     0x205e370: push   rbx
     0x205e371: mov    rbx,rdi
@@ -3543,7 +3567,7 @@ void Diplomacy::Destruct() {
 }
 
 // XP2 pending 0x205e620
-void Diplomacy::Initialize(GameCore::Player::Instance * pPlayer) {
+void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
     /* XP2 assembly
     0x205e620: push   rbp
     0x205e621: push   r15
@@ -3827,7 +3851,7 @@ void Diplomacy::Initialize(GameCore::Player::Instance * pPlayer) {
 }
 
 // XP2 pending 0x205eab0
-void Diplomacy::Uninitialize() {
+void Diplomatic::Uninitialize() {
     /* XP2 assembly
     0x205eab0: push   r15
     0x205eab2: push   r14
@@ -4070,7 +4094,7 @@ void Diplomacy::Uninitialize() {
 }
 
 // XP2 pending 0x205ef60
-void Diplomacy::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
+void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x205ef60: push   rbp
     0x205ef61: push   r15
@@ -4941,7 +4965,7 @@ void Diplomacy::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
 }
 
 // XP2 pending 0x205fd60
-void Diplomacy::AdjustAllianceCosts() {
+void Diplomatic::AdjustAllianceCosts() {
     /* XP2 assembly
     0x205fd60: push   rbp
     0x205fd61: push   r15
@@ -5224,7 +5248,7 @@ void Diplomacy::AdjustAllianceCosts() {
 }
 
 // XP2 pending 0x2060290
-GameCore::AI::DiplomaticPreference Diplomacy::GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+GameCore::AI::DiplomaticPreference Diplomatic::GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
     /* XP2 assembly
     0x2060290: push   rbx
     0x2060291: mov    ebx,edx
@@ -5254,7 +5278,7 @@ GameCore::AI::DiplomaticPreference Diplomacy::GetPartnerActionPreference(GameCor
 }
 
 // XP2 pending 0x20602e0
-void Diplomacy::LogDiplomaticScores() {
+void Diplomatic::LogDiplomaticScores() {
     /* XP2 assembly
     0x20602e0: push   rbp
     0x20602e1: push   r15
@@ -5441,7 +5465,7 @@ void Diplomacy::LogDiplomaticScores() {
 }
 
 // XP2 pending 0x20605d0
-void Diplomacy::LogActionScores() {
+void Diplomatic::LogActionScores() {
     /* XP2 assembly
     0x20605d0: push   rbp
     0x20605d1: push   r15
@@ -5622,7 +5646,7 @@ void Diplomacy::LogActionScores() {
 }
 
 // XP2 pending 0x2060870
-void Diplomacy::AnalyzeDiplomaticPartners() {
+void Diplomatic::AnalyzeDiplomaticPartners() {
     /* XP2 assembly
     0x2060870: push   rbp
     0x2060871: push   r15
@@ -5820,7 +5844,7 @@ void Diplomacy::AnalyzeDiplomaticPartners() {
 }
 
 // XP2 pending 0x2060b70
-GameCore::AI::OffTurnProcessingStatus Diplomacy::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
+GameCore::AI::OffTurnProcessingStatus Diplomatic::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
     /* XP2 assembly
     0x2060b70: push   rbp
     0x2060b71: push   r15
@@ -5989,7 +6013,7 @@ GameCore::AI::OffTurnProcessingStatus Diplomacy::DoOffTurn(GameCore::AI::ShouldC
 }
 
 // XP2 pending 0x2060e10
-void Diplomacy::CalculateThreatAndTrust() {
+void Diplomatic::CalculateThreatAndTrust() {
     /* XP2 assembly
     0x2060e10: push   rbp
     0x2060e11: push   r15
@@ -6287,7 +6311,7 @@ void Diplomacy::CalculateThreatAndTrust() {
 }
 
 // XP2 pending 0x20612d0
-bool Diplomacy::ReceiveContract(GameCore::AI::Control::Handle & contract) {
+bool Diplomatic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     /* XP2 assembly
     0x20612d0: push   r15
     0x20612d2: push   r14
@@ -6327,7 +6351,7 @@ bool Diplomacy::ReceiveContract(GameCore::AI::Control::Handle & contract) {
 }
 
 // XP2 pending 0x2061330
-void Diplomacy::OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2) {
+void Diplomatic::OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2) {
     /* XP2 assembly
     0x2061330: push   r15
     0x2061332: push   r14
@@ -6471,7 +6495,7 @@ void Diplomacy::OnHasMet(GameCore::Player::Instance * player1, GameCore::Player:
 }
 
 // XP2 pending 0x2061510
-void Diplomacy::ReinitializeStates(const GameCore::Player::Instance * revivedPlayer) {
+void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPlayer) {
     /* XP2 assembly
     0x2061510: push   rbp
     0x2061511: push   r15
@@ -6676,7 +6700,7 @@ void Diplomacy::ReinitializeStates(const GameCore::Player::Instance * revivedPla
 }
 
 // XP2 pending 0x20617f0
-std::vector<std::pair<c6::FixedPointT<8>, Localization::String>> Diplomacy::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
+std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x20617f0: push   rbp
     0x20617f1: push   r15
@@ -6971,7 +6995,7 @@ std::vector<std::pair<c6::FixedPointT<8>, Localization::String>> Diplomacy::GetD
 }
 
 // XP2 pending 0x2061e30
-void Diplomacy::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
+void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
     /* XP2 assembly
     0x2061e30: push   rbp
     0x2061e31: push   r15
@@ -7036,7 +7060,7 @@ void Diplomacy::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player
 }
 
 // XP2 pending 0x2061ef0
-void Diplomacy::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
+void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
     /* XP2 assembly
     0x2061ef0: push   r15
     0x2061ef2: push   r14
@@ -7096,7 +7120,7 @@ void Diplomacy::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Play
 }
 
 // XP2 pending 0x2061fb0
-void Diplomacy::OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance &) {
+void Diplomatic::OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance &) {
     /* XP2 assembly
     0x2061fb0: push   rbp
     0x2061fb1: push   r14
@@ -7135,7 +7159,7 @@ void Diplomacy::OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, 
 }
 
 // XP2 pending 0x2062020
-void Diplomacy::OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Item::Instance &) {
+void Diplomatic::OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Item::Instance &) {
     /* XP2 assembly
     0x2062020: push   rbp
     0x2062021: push   r14
@@ -7166,7 +7190,7 @@ void Diplomacy::OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, 
 }
 
 // XP2 pending 0x2062070
-void Diplomacy::OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+void Diplomatic::OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
     /* XP2 assembly
     0x2062070: push   r14
     0x2062072: push   rbx
@@ -7208,7 +7232,7 @@ void Diplomacy::OnDenounce(const GameCore::Player::Instance * first, const GameC
 }
 
 // XP2 pending 0x20620f0
-void Diplomacy::OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+void Diplomatic::OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
     /* XP2 assembly
     0x20620f0: push   r14
     0x20620f2: push   rbx
@@ -7250,7 +7274,7 @@ void Diplomacy::OnDenounceEnded(const GameCore::Player::Instance * first, const 
 }
 
 // XP2 pending 0x2062170
-void Diplomacy::OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+void Diplomatic::OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
     /* XP2 assembly
     0x2062170: push   r15
     0x2062172: push   r14
@@ -7310,7 +7334,7 @@ void Diplomacy::OnDeclaredFriend(const GameCore::Player::Instance * first, const
 }
 
 // XP2 pending 0x2062230
-void Diplomacy::OnDeclaredFriendEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+void Diplomatic::OnDeclaredFriendEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
     /* XP2 assembly
     0x2062230: push   r14
     0x2062232: push   rbx
@@ -7352,7 +7376,7 @@ void Diplomacy::OnDeclaredFriendEnded(const GameCore::Player::Instance * first, 
 }
 
 // XP2 pending 0x20622b0
-void Diplomacy::OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c) {
+void Diplomatic::OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c) {
     /* XP2 assembly
     0x20622b0: push   r14
     0x20622b2: push   rbx
@@ -7394,7 +7418,7 @@ void Diplomacy::OnAlliance(const GameCore::Player::Instance * first, const GameC
 }
 
 // XP2 pending 0x2062330
-void Diplomacy::OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c) {
+void Diplomatic::OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c) {
     /* XP2 assembly
     0x2062330: push   r15
     0x2062332: push   r14
@@ -7462,7 +7486,7 @@ void Diplomacy::OnAllianceEnded(const GameCore::Player::Instance * first, const 
 }
 
 // XP2 pending 0x20623f0
-void Diplomacy::OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int oldState, int newState) {
+void Diplomatic::OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int oldState, int newState) {
     /* XP2 assembly
     0x20623f0: push   rbp
     0x20623f1: push   r15
@@ -7540,7 +7564,7 @@ void Diplomacy::OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int old
 }
 
 // XP2 pending 0x2062500
-void Diplomacy::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason) {
+void Diplomatic::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason) {
     /* XP2 assembly
     0x2062500: ret
     */
@@ -7548,7 +7572,7 @@ void Diplomacy::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, 
 }
 
 // XP2 pending 0x2062510
-void Diplomacy::OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+void Diplomatic::OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
     /* XP2 assembly
     0x2062510: push   rbp
     0x2062511: push   r15
@@ -7649,7 +7673,7 @@ void Diplomacy::OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCor
 }
 
 // XP2 pending 0x2062670
-void Diplomacy::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
     /* XP2 assembly
     0x2062670: push   rbp
     0x2062671: push   r15
@@ -7812,7 +7836,7 @@ void Diplomacy::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCor
 }
 
 // XP2 pending 0x20628c0
-void Diplomacy::SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::AI::DiplomaticPreference preference) {
+void Diplomatic::SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::AI::DiplomaticPreference preference) {
     /* XP2 assembly
     0x20628c0: push   rbp
     0x20628c1: push   r15
@@ -7904,7 +7928,7 @@ void Diplomacy::SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameC
 }
 
 // XP2 pending 0x20629e0
-void Diplomacy::ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount) {
+void Diplomatic::ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::FixedPoint amount) {
     /* XP2 assembly
     0x20629e0: push   rbp
     0x20629e1: push   r14
@@ -7934,7 +7958,7 @@ void Diplomacy::ChangePartnerActionWorth(GameCore::PlayerTypes opponent, GameCor
 }
 
 // XP2 pending 0x2062a30
-void Diplomacy::OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+void Diplomatic::OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
     /* XP2 assembly
     0x2062a30: push   rbp
     0x2062a31: push   r15
@@ -8028,7 +8052,7 @@ void Diplomacy::OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore:
 }
 
 // XP2 pending 0x2062b50
-const char * Diplomacy::GetDiplomaticState(GameCore::PlayerTypes player) const {
+const char * Diplomatic::GetDiplomaticState(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x2062b50: push   rax
     0x2062b51: add    rdi,0x2d38
@@ -8041,7 +8065,7 @@ const char * Diplomacy::GetDiplomaticState(GameCore::PlayerTypes player) const {
 }
 
 // XP2 pending 0x2062b70
-int Diplomacy::GetDiplomaticStateIndex(GameCore::PlayerTypes player) const {
+int Diplomatic::GetDiplomaticStateIndex(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x2062b70: push   rax
     0x2062b71: add    rdi,0x2d38
@@ -8054,7 +8078,7 @@ int Diplomacy::GetDiplomaticStateIndex(GameCore::PlayerTypes player) const {
 }
 
 // XP2 pending 0x2062b90
-void Diplomacy::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
+void Diplomatic::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
     /* XP2 assembly
     0x2062b90: push   rbp
     0x2062b91: push   r15
@@ -8101,7 +8125,7 @@ void Diplomacy::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
 }
 
 // XP2 pending 0x2062c10
-void Diplomacy::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility) {
+void Diplomatic::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility) {
     /* XP2 assembly
     0x2062c10: push   rbp
     0x2062c11: push   r15
@@ -8152,7 +8176,7 @@ void Diplomacy::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore:
 }
 
 // XP2 pending 0x2062ca0
-GameCore::PlayerTypes Diplomacy::GetPlayerId() const {
+GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
     /* XP2 assembly
     0x2062ca0: mov    rdi,QWORD PTR [rdi+0xa0]
     0x2062ca7: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
@@ -8161,7 +8185,7 @@ GameCore::PlayerTypes Diplomacy::GetPlayerId() const {
 }
 
 // XP2 pending 0x2062cb0
-bool Diplomacy::WillUseNukesAgainst(GameCore::PlayerTypes player) const {
+bool Diplomatic::WillUseNukesAgainst(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x2062cb0: push   rbp
     0x2062cb1: push   r14
@@ -8230,7 +8254,7 @@ bool Diplomacy::WillUseNukesAgainst(GameCore::PlayerTypes player) const {
 }
 
 // XP2 pending 0x2062d80
-void Diplomacy::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTypes promise) {
+void Diplomatic::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTypes promise) {
     /* XP2 assembly
     0x2062d80: push   rbp
     0x2062d81: push   r15
@@ -8471,7 +8495,7 @@ void Diplomacy::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTyp
 }
 
 // XP2 pending 0x2063120
-GameCore::FixedPoint Diplomacy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const {
+GameCore::FixedPoint Diplomatic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x2063120: push   rbp
     0x2063121: push   r14
@@ -8512,7 +8536,7 @@ GameCore::FixedPoint Diplomacy::PseudoYieldBonus(GameCore::PseudoYieldTypes yiel
 }
 
 // XP2 pending 0x2063190
-GameCore::FixedPoint Diplomacy::DealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent) const {
+GameCore::FixedPoint Diplomatic::DealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x2063190: push   rbp
     0x2063191: push   r15
@@ -8569,7 +8593,7 @@ GameCore::FixedPoint Diplomacy::DealValue(GameCore::AI::DiplomaticActions action
 }
 
 // XP2 pending 0x2063230
-void Diplomacy::ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
+void Diplomatic::ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
     /* XP2 assembly
     0x2063230: push   rbp
     0x2063231: push   r15
@@ -8606,7 +8630,7 @@ void Diplomacy::ChangeDealValue(GameCore::AI::DiplomaticActions action, GameCore
 }
 
 // XP2 pending 0x2063290
-GameCore::FixedPoint Diplomacy::GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+GameCore::FixedPoint Diplomatic::GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
     /* XP2 assembly
     0x2063290: push   rbp
     0x2063291: push   rbx
@@ -8640,7 +8664,7 @@ GameCore::FixedPoint Diplomacy::GetPartnerActionWorth(GameCore::PlayerTypes oppo
 }
 
 // XP2 pending 0x20632e0
-bool Diplomacy::GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+bool Diplomatic::GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
     /* XP2 assembly
     0x20632e0: push   rbx
     0x20632e1: mov    ebx,edx
@@ -8663,7 +8687,7 @@ bool Diplomacy::GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore:
 }
 
 // XP2 pending 0x2063310
-void Diplomacy::ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, bool close) {
+void Diplomatic::ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, bool close) {
     /* XP2 assembly
     0x2063310: push   rbp
     0x2063311: push   r14
@@ -8691,7 +8715,7 @@ void Diplomacy::ChangePartnerActionClosed(GameCore::PlayerTypes opponent, GameCo
 }
 
 // XP2 pending 0x2063350
-GameCore::PlayerTypes Diplomacy::GetGreatestThreat() const {
+GameCore::PlayerTypes Diplomatic::GetGreatestThreat() const {
     /* XP2 assembly
     0x2063350: push   r15
     0x2063352: push   r14
@@ -8748,7 +8772,7 @@ GameCore::PlayerTypes Diplomacy::GetGreatestThreat() const {
 }
 
 // XP2 pending 0x20633f0
-int Diplomacy::GetThreatRanking(GameCore::PlayerTypes opponent) const {
+int Diplomatic::GetThreatRanking(GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x20633f0: push   r15
     0x20633f2: push   r14
@@ -8811,7 +8835,7 @@ int Diplomacy::GetThreatRanking(GameCore::PlayerTypes opponent) const {
 }
 
 // XP2 pending 0x20634c0
-GameCore::FixedPoint Diplomacy::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
+GameCore::FixedPoint Diplomatic::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x20634c0: push   rbp
     0x20634c1: push   r15
@@ -8879,7 +8903,7 @@ GameCore::FixedPoint Diplomacy::GetTradeDiscountValue(GameCore::PlayerTypes oppo
 }
 
 // XP2 pending 0x20635a0
-GameCore::AI::DiplomaticThreat Diplomacy::GetOpponentThreatRatingOfMe(GameCore::PlayerTypes opponent) const {
+GameCore::AI::DiplomaticThreat Diplomatic::GetOpponentThreatRatingOfMe(GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x20635a0: push   rbp
     0x20635a1: push   r14
@@ -8938,7 +8962,7 @@ GameCore::AI::DiplomaticThreat Diplomacy::GetOpponentThreatRatingOfMe(GameCore::
 }
 
 // XP2 pending 0x2063660
-GameCore::AI::DiplomaticTrust Diplomacy::GetOpponentTrustRatingOfMe(GameCore::PlayerTypes opponent) const {
+GameCore::AI::DiplomaticTrust Diplomatic::GetOpponentTrustRatingOfMe(GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x2063660: push   rbp
     0x2063661: push   r15
@@ -9002,7 +9026,7 @@ GameCore::AI::DiplomaticTrust Diplomacy::GetOpponentTrustRatingOfMe(GameCore::Pl
 }
 
 // XP2 pending 0x2063730
-bool Diplomacy::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const {
+bool Diplomatic::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const {
     /* XP2 assembly
     0x2063730: push   rbp
     0x2063731: push   r15
@@ -9054,7 +9078,7 @@ bool Diplomacy::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int i
 }
 
 // XP2 pending 0x20637c0
-void Diplomacy::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) {
+void Diplomatic::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) {
     /* XP2 assembly
     0x20637c0: push   rbp
     0x20637c1: push   r15
@@ -9109,7 +9133,7 @@ void Diplomacy::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned in
 }
 
 // Linux XP2 RVA 0x2063900
-void Diplomacy::SetExcludedItem(Int other, Hash type, Hash subtype) {
+void Diplomatic::SetExcludedItem(Simulation::CityTransfer::Int other, Simulation::CityTransfer::Hash type, Simulation::CityTransfer::Hash subtype) {
     GameCore::AI::TradeItem item;
     item.OtherPlayer = GameCore::PlayerTypes(other);
     item.ItemType = type;
@@ -9118,7 +9142,7 @@ void Diplomacy::SetExcludedItem(Int other, Hash type, Hash subtype) {
 }
 
 // XP2 pending 0x2063960
-GameCore::AI::CityDisposition Diplomacy::DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const {
+GameCore::AI::CityDisposition Diplomatic::DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const {
     /* XP2 assembly
     0x2063960: push   rbp
     0x2063961: push   r15
@@ -9262,7 +9286,7 @@ GameCore::AI::CityDisposition Diplomacy::DisposeOfCapturedCity(const GameCore::C
 }
 
 // XP2 pending 0x2063bc0
-void Diplomacy::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
+void Diplomatic::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
     /* XP2 assembly
     0x2063bc0: push   r14
     0x2063bc2: push   rbx
@@ -9280,7 +9304,7 @@ void Diplomacy::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
 }
 
 // XP2 pending 0x2063c40
-void Diplomacy::InitializePostLoad() {
+void Diplomatic::InitializePostLoad() {
     /* XP2 assembly
     0x2063c40: push   r14
     0x2063c42: push   rbx
@@ -9311,7 +9335,7 @@ void Diplomacy::InitializePostLoad() {
 }
 
 // XP2 pending 0x2063c90
-void Diplomacy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+void Diplomatic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     /* XP2 assembly
     0x2063c90: push   rbp
     0x2063c91: push   r15
@@ -9367,7 +9391,7 @@ void Diplomacy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
 }
 
 // XP2 pending 0x2063d50
-GameCore::AI::DiplomaticActions Diplomacy::ConvertDealActionToDiplomaticAction(GameCore::Diplomacy::Deal::Item::ActionTypes action) {
+GameCore::AI::DiplomaticActions Diplomatic::ConvertDealActionToDiplomaticAction(GameCore::Diplomacy::Deal::Item::ActionTypes action) {
     /* XP2 assembly
     0x2063d50: mov    eax,0xffffffff
     0x2063d55: cmp    edi,0x236dda89
@@ -9414,7 +9438,7 @@ GameCore::AI::DiplomaticActions Diplomacy::ConvertDealActionToDiplomaticAction(G
 }
 
 // XP2 pending 0x2063e00
-GameCore::AI::DiplomaticActions Diplomacy::GetBestAction(const std::vector<GameCore::AI::DiplomaticActions> & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const {
+GameCore::AI::DiplomaticActions Diplomatic::GetBestAction(const std::vector<GameCore::AI::DiplomaticActions> & choices, GameCore::PlayerTypes opponent, bool mustBeReady, bool mustBePrepped, GameCore::FixedPoint * bestScore) const {
     /* XP2 assembly
     0x2063e00: push   rbp
     0x2063e01: push   r15
@@ -9504,7 +9528,7 @@ GameCore::AI::DiplomaticActions Diplomacy::GetBestAction(const std::vector<GameC
 }
 
 // XP2 pending 0x2063f10
-GameCore::FixedPoint Diplomacy::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const {
+GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const {
     /* XP2 assembly
     0x2063f10: push   rbp
     0x2063f11: push   r15
@@ -9686,7 +9710,7 @@ GameCore::FixedPoint Diplomacy::EvaluateDeal(const GameCore::Diplomacy::Deal::In
 }
 
 // XP2 pending 0x20641a0
-GameCore::FixedPoint Diplomacy::EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const {
+GameCore::FixedPoint Diplomatic::EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const {
     /* XP2 assembly
     0x20641a0: push   rbp
     0x20641a1: push   r15
@@ -9768,7 +9792,7 @@ GameCore::FixedPoint Diplomacy::EvaluateDealItem(GameCore::Diplomacy::Deal::Item
 }
 
 // XP2 pending 0x20642b0
-GameCore::FixedPoint Diplomacy::EvaluateDealItemConst(const GameCore::Diplomacy::Deal::Item::Instance & item, int & dealValueItem, unsigned int & dealSecondParam, bool isEmergency) const {
+GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(const GameCore::Diplomacy::Deal::Item::Instance & item, int & dealValueItem, unsigned int & dealSecondParam, bool isEmergency) const {
     /* XP2 assembly
     0x20642b0: push   rbp
     0x20642b1: push   r15
@@ -10618,7 +10642,7 @@ GameCore::FixedPoint Diplomacy::EvaluateDealItemConst(const GameCore::Diplomacy:
 }
 
 // XP2 pending 0x2064fb0
-GameCore::AI::TradeItemDesirability Diplomacy::EvaluateDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & item) const {
+GameCore::AI::TradeItemDesirability Diplomatic::EvaluateDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & item) const {
     /* XP2 assembly
     0x2064fb0: push   rbp
     0x2064fb1: push   r15
@@ -10977,7 +11001,7 @@ GameCore::AI::TradeItemDesirability Diplomacy::EvaluateDealItemDesirability(cons
 }
 
 // XP2 pending 0x2065630
-GameCore::Diplomacy::Deal::ItemArray Diplomacy::GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const {
+GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const {
     /* XP2 assembly
     0x2065630: push   rbp
     0x2065631: push   r15
@@ -11551,7 +11575,7 @@ GameCore::Diplomacy::Deal::ItemArray Diplomacy::GetGoldToBalance(GameCore::Playe
 }
 
 // XP2 pending 0x2065eb0
-bool Diplomacy::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, std::vector<GameCore::AI::TradeItem> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
+bool Diplomatic::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, std::vector<GameCore::AI::TradeItem> & requestedItems, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
     /* XP2 assembly
     0x2065eb0: push   rbp
     0x2065eb1: push   r15
@@ -13139,7 +13163,7 @@ bool Diplomacy::CanBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCor
 }
 
 // XP2 pending 0x2067ec0
-bool Diplomacy::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) {
+bool Diplomatic::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCore::FixedPoint allowedDelta, GameCore::FixedPoint baseWorth, bool isEmergencyDeal, GameCore::PlayerTypes noChange, bool goldChangeOnly) {
     /* XP2 assembly
     0x2067ec0: push   rbp
     0x2067ec1: push   r15
@@ -13225,7 +13249,7 @@ bool Diplomacy::TryBuildDeal(GameCore::Diplomacy::Deal::Instance & deal, GameCor
 }
 
 // XP2 pending 0x2067fd0
-GameCore::Diplomacy::Deal::ProposalAction Diplomacy::ProcessDeal(GameCore::Diplomacy::Deal::ProposalAction eAction, const GameCore::Diplomacy::Deal::Instance & kDeal, bool bIsEvaluation) {
+GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(GameCore::Diplomacy::Deal::ProposalAction eAction, const GameCore::Diplomacy::Deal::Instance & kDeal, bool bIsEvaluation) {
     /* XP2 assembly
     0x2067fd0: push   rbp
     0x2067fd1: push   r15
@@ -14376,7 +14400,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomacy::ProcessDeal(GameCore::Diplo
 }
 
 // XP2 pending 0x20692e0
-GameCore::Diplomacy::Deal::ProposalAction Diplomacy::ProcessAction(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer) {
+GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer) {
     /* XP2 assembly
     0x20692e0: push   rbp
     0x20692e1: push   r15
@@ -14670,7 +14694,7 @@ GameCore::Diplomacy::Deal::ProposalAction Diplomacy::ProcessAction(const GameCor
 }
 
 // XP2 pending 0x2069740
-void Diplomacy::ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Deal::ProposalAction eResult) {
+void Diplomatic::ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::Deal::ProposalAction eResult) {
     /* XP2 assembly
     0x2069740: push   rbp
     0x2069741: push   r15
@@ -14764,7 +14788,7 @@ void Diplomacy::ProcessActionResult(const GameCore::Diplomacy::Action::Instance 
 }
 
 // XP2 pending 0x206d9b0
-GameCore::AI::DiplomaticPreference Diplomacy::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
+GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
     /* XP2 assembly
     0x206d9b0: push   r14
     0x206d9b2: push   rbx
@@ -14797,7 +14821,7 @@ GameCore::AI::DiplomaticPreference Diplomacy::GetActionDesirability(GameCore::AI
 }
 
 // XP2 pending 0x206dcd0
-void Diplomacy::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
+void Diplomatic::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
     /* XP2 assembly
     0x206dcd0: push   rbp
     0x206dcd1: push   rbx
@@ -14820,7 +14844,7 @@ void Diplomacy::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::Fixed
 }
 
 // XP2 pending 0x206de90
-const GameCore::AI::ActionEvalVector & Diplomacy::GetDiploActionEvaluators() const {
+const GameCore::AI::ActionEvalVector & Diplomatic::GetDiploActionEvaluators() const {
     /* XP2 assembly
     0x206de90: lea    rax,[rdi+0xad0]
     0x206de97: ret
@@ -14829,7 +14853,7 @@ const GameCore::AI::ActionEvalVector & Diplomacy::GetDiploActionEvaluators() con
 }
 
 // XP2 pending 0x206e1c0
-GameCore::FixedPoint Diplomacy::GetTrustValue(GameCore::PlayerTypes opponent) const {
+GameCore::FixedPoint Diplomatic::GetTrustValue(GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x206e1c0: push   rbx
     0x206e1c1: mov    rbx,rdi
@@ -14847,7 +14871,7 @@ GameCore::FixedPoint Diplomacy::GetTrustValue(GameCore::PlayerTypes opponent) co
 }
 
 // XP2 pending 0x206e300
-const GameCore::Player::Instance * Diplomacy::GetPlayer() const {
+const GameCore::Player::Instance * Diplomatic::GetPlayer() const {
     /* XP2 assembly
     0x206e300: mov    rax,QWORD PTR [rdi+0xa0]
     0x206e307: ret
@@ -14856,7 +14880,7 @@ const GameCore::Player::Instance * Diplomacy::GetPlayer() const {
 }
 
 // XP2 pending 0x206f310
-int Diplomacy::GetFavorTradedThisTurn() const {
+int Diplomatic::GetFavorTradedThisTurn() const {
     /* XP2 assembly
     0x206f310: mov    eax,DWORD PTR [rdi+0x6158]
     0x206f316: ret
@@ -14865,7 +14889,7 @@ int Diplomacy::GetFavorTradedThisTurn() const {
 }
 
 // XP2 pending 0x206f370
-bool Diplomacy::IsMajorThreat(GameCore::PlayerTypes opponent) const {
+bool Diplomatic::IsMajorThreat(GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x206f370: push   rax
     0x206f371: add    rdi,0x60b8
@@ -14879,7 +14903,7 @@ bool Diplomacy::IsMajorThreat(GameCore::PlayerTypes opponent) const {
 }
 
 // XP2 pending 0x206f9a0
-int Diplomacy::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
+int Diplomatic::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
     /* XP2 assembly
     0x206f9a0: push   rbx
     0x206f9a1: mov    ebx,esi
@@ -14897,7 +14921,7 @@ int Diplomacy::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::D
 }
 
 // XP2 pending 0x206f9d0
-bool Diplomacy::WantsToBefriend(GameCore::PlayerTypes player) const {
+bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x206f9d0: cmp    DWORD PTR [rdi+0x6198],esi
     0x206f9d6: sete   al
@@ -14907,7 +14931,7 @@ bool Diplomacy::WantsToBefriend(GameCore::PlayerTypes player) const {
 }
 
 // XP2 pending 0x206f9e0
-GameCore::FixedPoint Diplomacy::GetMinimalForceStrengthToWatch() const {
+GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWatch() const {
     /* XP2 assembly
     0x206f9e0: push   rbx
     0x206f9e1: mov    rbx,rdi
@@ -14921,7 +14945,7 @@ GameCore::FixedPoint Diplomacy::GetMinimalForceStrengthToWatch() const {
 }
 
 // XP2 pending 0x206fa00
-GameCore::FixedPoint Diplomacy::GetMinimalForceStrengthToWorry() const {
+GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWorry() const {
     /* XP2 assembly
     0x206fa00: push   rbx
     0x206fa01: mov    rbx,rdi
@@ -14935,7 +14959,7 @@ GameCore::FixedPoint Diplomacy::GetMinimalForceStrengthToWorry() const {
 }
 
 // XP2 pending 0x206fa20
-int Diplomacy::GetDiplomaticScore(GameCore::PlayerTypes player) const {
+int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x206fa20: push   rax
     0x206fa21: add    rdi,0x258
@@ -14949,7 +14973,7 @@ int Diplomacy::GetDiplomaticScore(GameCore::PlayerTypes player) const {
 }
 
 // XP2 pending 0x208c510
-GameCore::FixedPoint Diplomacy::GetThreatValue(GameCore::PlayerTypes opponent) const {
+GameCore::FixedPoint Diplomatic::GetThreatValue(GameCore::PlayerTypes opponent) const {
     /* XP2 assembly
     0x208c510: push   rbx
     0x208c511: mov    rbx,rdi
@@ -14967,7 +14991,7 @@ GameCore::FixedPoint Diplomacy::GetThreatValue(GameCore::PlayerTypes opponent) c
 }
 
 // XP2 pending 0x208c540
-int Diplomacy::GetNumMajorsMet() const {
+int Diplomatic::GetNumMajorsMet() const {
     /* XP2 assembly
     0x208c540: mov    eax,DWORD PTR [rdi+0x6078]
     0x208c546: ret
@@ -14976,7 +15000,7 @@ int Diplomacy::GetNumMajorsMet() const {
 }
 
 // XP2 pending 0x208ea70
-void Diplomacy::SetTradeWithHuman(bool trade) {
+void Diplomatic::SetTradeWithHuman(bool trade) {
     /* XP2 assembly
     0x208ea70: mov    BYTE PTR [rdi+0x61e8],sil
     0x208ea77: ret
@@ -14985,7 +15009,7 @@ void Diplomacy::SetTradeWithHuman(bool trade) {
 }
 
 // XP2 pending 0x208eb70
-GameCore::AI::DiplomaticPreference Diplomacy::GetAllianceDesirability(GameCore::AllianceTypes alliance) const {
+GameCore::AI::DiplomaticPreference Diplomatic::GetAllianceDesirability(GameCore::AllianceTypes alliance) const {
     /* XP2 assembly
     0x208eb70: push   rax
     0x208eb71: cmp    esi,0xffffffff
@@ -15003,7 +15027,7 @@ GameCore::AI::DiplomaticPreference Diplomacy::GetAllianceDesirability(GameCore::
 }
 
 // XP2 pending 0x208ebe0
-bool Diplomacy::GetTradeWithHuman() const {
+bool Diplomatic::GetTradeWithHuman() const {
     /* XP2 assembly
     0x208ebe0: mov    al,BYTE PTR [rdi+0x61e8]
     0x208ebe6: ret
@@ -15012,7 +15036,7 @@ bool Diplomacy::GetTradeWithHuman() const {
 }
 
 // XP2 pending 0x208ec00
-void Diplomacy::ClearRequestedItems() {
+void Diplomatic::ClearRequestedItems() {
     /* XP2 assembly
     0x208ec00: push   rax
     0x208ec01: add    rdi,0x60f8
@@ -15025,7 +15049,7 @@ void Diplomacy::ClearRequestedItems() {
 }
 
 // XP2 pending 0x208ec30
-const std::vector<GameCore::AI::ModifierAnalyzer> & Diplomacy::GetInfluenceModifiers() const {
+const std::vector<GameCore::AI::ModifierAnalyzer> & Diplomatic::GetInfluenceModifiers() const {
     /* XP2 assembly
     0x208ec30: lea    rax,[rdi+0x61f0]
     0x208ec37: ret
@@ -15034,7 +15058,7 @@ const std::vector<GameCore::AI::ModifierAnalyzer> & Diplomacy::GetInfluenceModif
 }
 
 // XP2 pending 0x20a09a0
-GameCore::AI::ActionEvalVector & Diplomacy::EditDiploActionEvaluators() {
+GameCore::AI::ActionEvalVector & Diplomatic::EditDiploActionEvaluators() {
     /* XP2 assembly
     0x20a09a0: add    rdi,0xac0
     0x20a09a7: jmp    1e989f0 <FAutoVariable<GameCore::AI::ActionEvalVector, GameCore::AI::Diplomatic>::edit()@plt>
@@ -15043,7 +15067,7 @@ GameCore::AI::ActionEvalVector & Diplomacy::EditDiploActionEvaluators() {
 }
 
 // XP2 pending 0x2112e60
-::xp2::Type<"GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference>"> & Diplomacy::EditAlliancePreferences() {
+::xp2::Type<"GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference>"> & Diplomatic::EditAlliancePreferences() {
     /* XP2 assembly
     0x2112e60: lea    rax,[rdi+0x6048]
     0x2112e67: ret
@@ -15052,7 +15076,7 @@ GameCore::AI::ActionEvalVector & Diplomacy::EditDiploActionEvaluators() {
 }
 
 // XP2 pending 0x2112ed0
-std::vector<int> & Diplomacy::EditDiplomaticPreferences() {
+std::vector<int> & Diplomatic::EditDiplomaticPreferences() {
     /* XP2 assembly
     0x2112ed0: add    rdi,0x5fa8
     0x2112ed7: jmp    1dff5e0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
@@ -15061,7 +15085,7 @@ std::vector<int> & Diplomacy::EditDiplomaticPreferences() {
 }
 
 // XP2 pending 0x2c70430
-void Diplomacy::TrackTradedFavor(int favorAmt) {
+void Diplomatic::TrackTradedFavor(int favorAmt) {
     /* XP2 assembly
     0x2c70430: push   rax
     0x2c70431: add    esi,DWORD PTR [rdi+0x6158]
@@ -15075,4 +15099,4 @@ void Diplomacy::TrackTradedFavor(int favorAmt) {
     ::xp2::unimplemented(0x2c70430);
 }
 
-} // namespace c6::city_transfer
+} // namespace GameCore::AI

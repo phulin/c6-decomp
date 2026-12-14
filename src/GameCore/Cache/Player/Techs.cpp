@@ -21,7 +21,7 @@ bool Techs::HasTech(GameCore::TechTypes eTech) const {
 }
 
 // Linux XP2 RVA 0x27a8be0
-c6::FixedPointT<8> Techs::GetScienceYield() const {
+FixedPointT<8> Techs::GetScienceYield() const {
     return m_kValues.m_ScienceYield.Value();
 }
 
@@ -31,7 +31,7 @@ GameCore::TechTypes Techs::GetResearchingTech() const {
 }
 
 // Linux XP2 RVA 0x27a8e50
-c6::FixedPointT<8> Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
+FixedPointT<8> Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
     const auto index = static_cast<unsigned>(eTech);
     if (index >= m_kValues.m_axResearchProgress.size()) return {-256};
     return m_kValues.m_axResearchProgress[index];

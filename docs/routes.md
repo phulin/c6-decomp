@@ -35,7 +35,7 @@ connectivity hook. Supply signal handlers for downstream effects.
 ## Portal state
 
 Bind the Route factory in `Game::resolve_map` to
-`Simulation::Routes::Manager::CreateComponent` with the active `GameCore::Map::Instance`. Map
+`GameCore::Map::Route::Manager::CreateComponent` with the active `GameCore::Map::Instance`. Map
 registration saves the assigned slot. Component initialization registers
 the Route property in the live variant manager and sizes the sparse table.
 The initializer and map registry resolve the same manager through `Get`

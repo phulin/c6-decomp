@@ -6,49 +6,49 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 
 namespace {
 // The native factory owns interface references. Keep the same shared gameplay
 // objects and definition behind those references for the lifetime of the call.
 struct CombatObjectRef final : GameEffects::IModifierObject {
-    explicit CombatObjectRef(c6::modifiers::Object value) : object(std::move(value)) {}
+    explicit CombatObjectRef(Simulation::Modifiers::Object value) : object(std::move(value)) {}
     int GetInstanceId() const override { return object ? object->GetInstanceId() : -1; }
-    c6::modifiers::Object object;
+    Simulation::Modifiers::Object object;
 };
 
 struct CombatDefinitionRef final : GameEffects::IModifierDefinition {
-    CombatDefinitionRef(const c6::combat::ProposalBindings& bindings, c6::modifiers::Definition value)
+    CombatDefinitionRef(const Simulation::Combat::ProposalBindings& bindings, Simulation::Modifiers::Definition value)
         : data(bindings), definition(std::move(value)) {}
     const GameEffects::ModifierId& GetId() const override { return definition->GetId(); }
-    const c6::combat::ProposalBindings& data;
-    c6::modifiers::Definition definition;
+    const Simulation::Combat::ProposalBindings& data;
+    Simulation::Modifiers::Definition definition;
 };
 } // namespace
 
-namespace c6::combat {
-modifiers::EffectFactory ProposalBindings::AdjacentUnitFactory(std::uint32_t type) const {
+namespace Simulation::Combat {
+Modifiers::EffectFactory ProposalBindings::AdjacentUnitFactory(std::uint32_t type) const {
     using namespace GameEffects;
     using Factory = Factories::EffectFactory<Effects::GrantStrengthPerAdjacentUnitType>;
-    return {type, [this](const modifiers::Definition& def, const modifiers::Object& owner)
-        -> std::optional<modifiers::Effect> {
+    return {type, [this](const Modifiers::Definition& def, const Modifiers::Object& owner)
+        -> std::optional<Modifiers::Effect> {
         if (!effects || !def) return {};
         auto effect = Factory{}.Create({*effects, std::make_shared<CombatDefinitionRef>(*this, def),
                                         std::make_shared<CombatObjectRef>(owner)});
         if (!effect) return {};
-        return modifiers::Effect{
+        return Modifiers::Effect{
             [effect](int id) { effect->AttachModifier(id); },
             [effect](int id) { effect->DetachModifier(id); },
             [effect](int id) { effect->BeforeUpdate(id); },
             [effect](int id) { effect->AfterUpdate(id); },
             [effect](const auto& subject, int id) { return effect->Apply(std::make_shared<CombatObjectRef>(subject), id); },
             [effect](const auto& subject, int id) { return effect->Remove(std::make_shared<CombatObjectRef>(subject), id); }};
-    }, [this](const modifiers::Definition& def) {
+    }, [this](const Modifiers::Definition& def) {
         return int(Factory{}.ValidateDefinition(def ? std::make_shared<CombatDefinitionRef>(*this, def) : nullptr));
     }};
 }
-} // namespace c6::combat
+} // namespace Simulation::Combat
 
 namespace GameEffects::Effects {
 
@@ -66,7 +66,7 @@ bool GrantStrengthPerAdjacentUnitType::Initialize(const EffectParameters& parame
     const auto* def = dynamic_cast<const CombatDefinitionRef*>(parameters.Definition.get());
     if (!def) return false;
     const auto* owner = dynamic_cast<const CombatObjectRef*>(m_Owner.get());
-    c6::modifiers::ArgumentProcessor args(def->definition, owner ? owner->object : nullptr);
+    GameEffects::ArgumentProcessor args(def->definition, owner ? owner->object : nullptr);
     args.functions = def->data.functions;
     m_pGameEffects = &parameters.GameEffects;
     m_ModifierId = parameters.Definition->GetId();
@@ -97,9 +97,9 @@ void GrantStrengthPerAdjacentUnitType::AfterUpdate(int) {}
 bool GrantStrengthPerAdjacentUnitType::Apply(const ModifierObjectReference& subject, int) {
     const auto* owner = dynamic_cast<const CombatObjectRef*>(m_Owner.get());
     const auto* object = dynamic_cast<const CombatObjectRef*>(subject.get());
-    const auto* interface = owner ? dynamic_cast<const c6::modifiers::events::PlayerInterface*>(
+    const auto* interface = owner ? dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(
         owner->object.get()) : nullptr;
-    auto* proposal = object ? dynamic_cast<c6::combat::ProposalObject*>(object->object.get()) : nullptr;
+    auto* proposal = object ? dynamic_cast<GameEffects::Objects::ProposedCombat*>(object->object.get()) : nullptr;
     const auto* player = interface ? interface->GetPlayer() : nullptr;
     if (!player || !proposal || !proposal->Objects()) return false;
     auto& combat = proposal->EditCombat();
@@ -107,10 +107,10 @@ bool GrantStrengthPerAdjacentUnitType::Apply(const ModifierObjectReference& subj
     const auto* participant = combat.PlayerIsAttacking(id) ? combat.attacker : combat.defender;
     if (!participant) return false;
     const auto& grants = proposal->Objects()->world.grants;
-    const auto find = [&grants](int owner, unsigned key) -> const c6::initialization::StartingUnit* {
+    const auto find = [&grants](int owner, unsigned key) -> const GameCore::Unit::Instance* {
         const auto it = grants.players.find(owner);
         return it == grants.players.end() ? nullptr :
-            c6::RecycledIDContainer<const c6::initialization::StartingUnit>::Find(it->second.units, key);
+            RecycledIDContainer<const GameCore::Unit::Instance>::Find(it->second.units, key);
     };
     const auto* center = find(participant->owner, participant->id);
     if (!center || !center->GetLocation().IsValid()) return false;
@@ -121,7 +121,7 @@ bool GrantStrengthPerAdjacentUnitType::Apply(const ModifierObjectReference& subj
         if (!plot) continue;
         for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
             for (auto key : units.GetUnitsByIndex(plot->GetLocation(), layer)) {
-                const c6::NotificationTarget component{std::int16_t(key.owner), 0, key.id};
+                const GameCore::Player::ComponentID component{std::int16_t(key.owner), 0, key.id};
                 if (!component.IsValid()) continue;
                 const auto* unit = find(component.owner, component.id);
                 if (unit && unit->GetOwner() == id && unit->GetType() == int(m_eUnitType)) ++count;

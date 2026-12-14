@@ -1007,7 +1007,7 @@ void CityKnowledge::Update(const GameCore::District::Instance & district) {
 }
 
 // XP2 pending 0x1ffe710
-void CityKnowledge::Update(GameCore::BuildingTypes wonder, const c6::PlotCoord & location) {
+void CityKnowledge::Update(GameCore::BuildingTypes wonder, const Simulation::PlotCoord & location) {
     /* XP2 assembly
     0x1ffe710: push   rbp
     0x1ffe711: push   r15
@@ -1231,7 +1231,7 @@ int CityKnowledge::GetDefense(bool fullValue) const {
     unsigned sum = 0;
     for (const auto& district : m_cityDefenses)
         sum += district.OuterDefense.raw > 0 ? unsigned(defense + 10) << 8 : unsigned(district.GarrisonDefense.raw);
-    return c6::FixedPointT<8>::AsInt(int(sum));
+    return FixedPointT<8>::AsInt(int(sum));
 }
 
 // XP2 pending 0x1ffeab0
@@ -1371,7 +1371,7 @@ GameCore::PlayerTypes CityKnowledge::GetOwner() const {
 }
 
 // Linux XP2 RVA 0x2004100
-const c6::PlotCoord & CityKnowledge::GetLocation() const {
+const Simulation::PlotCoord & CityKnowledge::GetLocation() const {
     return m_location;
 }
 

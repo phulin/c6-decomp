@@ -23,11 +23,10 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::ranged_operations;
-using c6::ranged_operations::RangeAttack;
-using Stage = ranged_operations::Step;
-using Orders = unit_operations::Definitions;
+using namespace Simulation;
+using namespace Simulation::RangedOperations;
+using Stage = RangedOperations::Step;
+using Orders = UnitOperations::Definitions;
 constexpr PlotCoord from{18, 12}, to{18, 13};
 constexpr Hash archer = 196610, warrior = 65536;
 constexpr Id barbarian = 63;
@@ -38,7 +37,7 @@ void check(bool ok, const char* why) {
 }
 
 Orders definitions() {
-    std::vector<unit_operations::Definition> rows;
+    std::vector<GameCore::Definition::UnitOperation> rows;
     for (Hash i = 0; i < 26; ++i) rows.push_back({0x10000000 + i});
     rows.push_back({0x09d0292a});
     rows.push_back({0x1f633b1e});
@@ -46,23 +45,23 @@ Orders definitions() {
 }
 
 struct Participant {
-    movement::Player& player;
-    initialization::StartingUnit& unit;
-    movement::Unit& move;
+    Simulation::Movement::Player& player;
+    GameCore::Unit::Instance& unit;
+    Simulation::Movement::Unit& move;
     ops::Context context;
-    ops::PathCache path;
+    GameCore::Pathfinder::ResultNodeArray path;
     ops::FormationState group;
-    ops::Manager manager;
+    GameCore::Unit::Operations::Manager manager;
     TurnUnit turn;
     UnitMaintenance maintenance;
     bool promote = false, notice = false;
-    UnitExperience xp;
+    GameCore::Unit::Experience xp;
     Actor actor;
 
-    Participant(initialization::GrantPlayer& owner, Id player_id, Hash id, PlotCoord location,
+    Participant(Initialization::GrantPlayer& owner, Id player_id, Hash id, PlotCoord location,
                 PlayerPromotions& promotions, ops::Effects& effects)
         : player(owner.movement), unit(owner.units.emplace(id,
-              initialization::StartingUnit{player_id, 0, id}).first->second),
+              GameCore::Unit::Instance{player_id, 0, id}).first->second),
           move(player.units[id]),
           context{player_id, id, 0, -1, 1, -1, -1, true, true, true, false, false, true, true, 1, 1},
           group{player.formations[id], location, {}},
@@ -88,28 +87,28 @@ struct Participant {
     }
 };
 
-struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects, CityEndEffects {
-    using Id = ranged_operations::Id;
-    Map grid{44, 26, true, false};
-    plot_yield::Rules tiles{grid, defs};
-    visibility::Manager vision{game};
-    unit_sight::Manager sight{grants, tiles, vision};
+struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects, CityEndEffects {
+    using Id = RangedOperations::Id;
+    GameCore::Map::IInstance grid{44, 26, true, false};
+    GameCore::Map::Improvement::Yields tiles{grid, defs};
+    GameCore::Map::Player::Visibility::Manager vision{game};
+    GameCore::Unit::Sight::Manager sight{grants, tiles, vision};
     PromotionUnitType promoted_types[1]{};
     PlayerPromotions promotions{gameplay, 5, promoted_types, {}};
     Participant a{grants.State(0), 0, archer, from, promotions, *this};
     Participant d{grants.State(barbarian), barbarian, warrior, to, promotions, *this};
-    movement::Placement placement{grid, a.group.formation, a.player.units, 0, 0};
-    movement::Plot empty{}, target{};
-    std::vector<const movement::Unit*> defenders{nullptr, &d.move};
+    GameCore::Rules::Players::Shared::Instance placement{grid, a.group.formation, a.player.units, 0, 0};
+    Simulation::Movement::Plot empty{}, target{};
+    std::vector<const Simulation::Movement::Unit*> defenders{nullptr, &d.move};
     Id hp = 0, wall = 0;
     TurnDistrict damage{8, hp, wall};
     Site site{barbarian, 20 * 256, true};
     District district{site, damage, *this};
-    ranged_operations::World combat_world{sight, gameplay, *this, *this,
+    GameCore::Combat::Manager combat_world{sight, gameplay, *this, *this,
         [&](const auto& unit) -> Actor& { return &unit == &a.move ? a.actor : d.actor; },
-        [&](const auto&) -> const movement::Placement& { return placement; },
+        [&](const auto&) -> const GameCore::Rules::Players::Shared::Instance& { return placement; },
         [&](const auto&) -> District& { return district; }};
-    RangeAttack handler{combat_world};
+    GameCore::Unit::Operations::RangeAttack handler{combat_world};
     Orders rows = definitions();
     Registry registry{rows};
     ops::Request request;
@@ -129,24 +128,24 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects,
             placement.players[owner] = {&grants.State(owner).movement, true, true, owner, true};
         }
         vision.Initialize(44, 26, true, false);
-        vision.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, grid.GetPlotIndex(to), 1);
+        vision.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, grid.GetPlotIndex(to), 1);
         a.unit.vision.plots.emplace_back(grid.GetPlotIndex(to), 1);
         placement.definitions[0] = {};
         placement.relations.player_count = 64;
         placement.relations.war_types.resize(64 * 63 / 2, 0);
-        placement.plot = [&](PlotCoord p) -> const movement::Plot& { return p == to ? target : empty; };
-        placement.location = [&](const movement::Unit& u) { return &u == &d.move ? to : from; };
-        placement.delayed_death = [&](const movement::Unit& u) {
+        placement.plot = [&](PlotCoord p) -> const Simulation::Movement::Plot& { return p == to ? target : empty; };
+        placement.location = [&](const Simulation::Movement::Unit& u) { return &u == &d.move ? to : from; };
+        placement.delayed_death = [&](const Simulation::Movement::Unit& u) {
             return combat_world.actor(u).orders.operations.IsDelayedDeath();
         };
-        placement.occupants = [&](PlotCoord p, Id layer) -> movement::Occupants {
+        placement.occupants = [&](PlotCoord p, Id layer) -> Simulation::Movement::Occupants {
             if (p == to && layer == d.move.layer) return defenders;
             return {};
         };
         placement.visible = [&](Id owner, PlotCoord p) { return vision.GetVisibility(owner).IsVisible(p); };
         placement.hidden_visible = [](Id, PlotCoord) { return false; };
         combat_world.can_declare = [](Id, Id) { return false; };
-        combat_world.effect = [&](Stage step, const Results&) { stages.push_back(step); };
+        combat_world.effect = [&](Stage step, const GameCore::Combat::Results&) { stages.push_back(step); };
         combat_world.joint_war_xp = [&](Id owner, Id, PlotCoord p, Id value) {
             check(p == to, "joint war location");
             awards.emplace_back(owner, value);
@@ -157,29 +156,29 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects,
         a.context.map = d.context.map = &grid;
         registry.Initialize();
         registry.RegisterAvailable({.ranged = &combat_world});
-        check(registry.GetHandlerFromHash(RangeAttack::GetOperationHash()), "register attack");
+        check(registry.GetHandlerFromHash(GameCore::Unit::Operations::RangeAttack::GetOperationHash()), "register attack");
         registry.Bind(a.context);
         registry.Bind(d.context);
-        check(RangeAttack::MakeRequest(registry, to, request), "make attack request");
+        check(GameCore::Unit::Operations::RangeAttack::MakeRequest(registry, to, request), "make attack request");
         gameplay.seed = 0xb3d48262;
         gameplay.calls = 601;
         gameplay.resets = 0;
         gameplay.SetSynchronous(true);
     }
 
-    Results units() { return {&a.actor, &d.actor, nullptr, to, Type::ranged}; }
-    Results buildings() { return {&a.actor, nullptr, &district, to, Type::ranged}; }
-    void Kill(combat::MeleeUnit& target, bool delay, Id killer) override {
+    GameCore::Combat::Results units() { return {&a.actor, &d.actor, nullptr, to, Type::ranged}; }
+    GameCore::Combat::Results buildings() { return {&a.actor, nullptr, &district, to, Type::ranged}; }
+    void Kill(Combat::MeleeUnit& target, bool delay, Id killer) override {
         check(&target == &d.unit.health && delay && killer == 0, "delayed death attribution");
         ++kills;
         target.delayed_death = d.unit.operations.delayed_death = true;
     }
-    void DamageChanged(const combat::MeleeUnit& victim, Id now, Id old, Id maximum) override {
+    void DamageChanged(const Combat::MeleeUnit& victim, Id now, Id old, Id maximum) override {
         check(&victim == &d.unit.health && now > old && maximum == victim.max_damage, "damage event");
     }
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override { throw std::runtime_error("heal queue"); }
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override { throw std::runtime_error("heal"); }
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override { throw std::runtime_error("heal queue"); }
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override { throw std::runtime_error("heal"); }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
     void Send(Id, Hash, ops::Event e) override { events.push_back(e); }
     void ProcessPending() override {}
@@ -208,26 +207,26 @@ void registration() {
     Fixture f;
     auto& h = f.handler;
     auto& w = f.combat_world;
-    check(RangeAttack::GetOperationHash() == 0x09d0292a && h.hash == 0x09d0292a &&
-          h.GetType() == -1 && RangeAttack::Create(w)->hash == h.hash, "constructor and factory");
-    check(RangeAttack::GetOperationType(f.a.context) == 26 && f.registry.GetHandler(26)->hash == h.hash,
+    check(GameCore::Unit::Operations::RangeAttack::GetOperationHash() == 0x09d0292a && h.hash == 0x09d0292a &&
+          h.GetType() == -1 && GameCore::Unit::Operations::RangeAttack::Create(w)->hash == h.hash, "constructor and factory");
+    check(GameCore::Unit::Operations::RangeAttack::GetOperationType(f.a.context) == 26 && f.registry.GetHandler(26)->hash == h.hash,
           "archived runtime index");
     auto p = h.MakeParameters();
-    check(dynamic_cast<unit_operations::SingleLocation*>(p.get()) && !p->target.IsValid(),
+    check(dynamic_cast<GameCore::SharedParameters::SingleLocation*>(p.get()) && !p->target.IsValid(),
           "SingleLocation allocation");
     Orders none{{}};
     Registry missing{none};
     auto request = f.request;
-    check(!RangeAttack::Register(missing, w) && !RangeAttack::MakeRequest(missing, from, request) &&
+    check(!GameCore::Unit::Operations::RangeAttack::Register(missing, w) && !GameCore::Unit::Operations::RangeAttack::MakeRequest(missing, from, request) &&
           request.parameters == f.request.parameters, "missing definition leaves output alone");
     request.flags = 7;
-    check(RangeAttack::MakeRequest(f.registry, from, request) && request.parameters->target == from &&
+    check(GameCore::Unit::Operations::RangeAttack::MakeRequest(f.registry, from, request) && request.parameters->target == from &&
           request.parameters != f.request.parameters && request.flags == 7, "replace parameters only");
-    unit_operations::Arguments args{{unit_operations::key::x, 18}, {unit_operations::key::y, 13}};
+    UnitOperations::Arguments args{{UnitOperations::Key::x, 18}, {UnitOperations::Key::y, 13}};
     check(f.registry.MakeRequest(h.hash, args, request) && request.parameters->target == to,
           "typed location request");
     std::ostringstream body;
-    unit_operations::Codec{f.registry}.PutInBufferBody(body, {0, archer, f.request, ops::InsertMode::use_request});
+    UnitOperations::Codec{f.registry}.PutInBufferBody(body, {0, archer, f.request, ops::InsertMode::use_request});
     check(body.str().size() == 40 && fingerprint(body.str()) == 0x8ffc82193f34d7a5ull,
           "archived command body");
 }
@@ -264,13 +263,13 @@ void priority_modifiers() {
     SetBypassCombatUnits(unit, true);
     SetFightWhileEmbarked(unit, true);
     check(CanBypassCombatUnits(unit) && CanFightWhileEmbarked(unit), "independent combat abilities");
-    AdjustUnitBypassCombatUnit bypass;
+    GameEffects::Effects::AdjustUnitBypassCombatUnit bypass;
     check(bypass.Initialize({}) && bypass.Apply(unit) && !CanBypassCombatUnits(unit) &&
           CanFightWhileEmbarked(unit) && bypass.Remove(unit) && CanBypassCombatUnits(unit),
           "missing Bypass defaults false, removal inverts it");
     check(bypass.Initialize(true) && bypass.Apply(unit) && CanBypassCombatUnits(unit) &&
           bypass.Remove(unit) && !CanBypassCombatUnits(unit), "bypass removal does not restore prior state");
-    AdjustUnitFightWhileEmbarked fight;
+    GameEffects::Effects::AdjustUnitFightWhileEmbarked fight;
     check(fight.Initialize({}) && fight.Apply(unit) && !CanFightWhileEmbarked(unit) &&
           fight.Remove(unit) && CanFightWhileEmbarked(unit), "missing CanFight and inverse removal");
     unit.domain = 2;
@@ -415,16 +414,16 @@ void targeting() {
     check(out.any && out.types == std::vector<Hash>{0x34fec04d}, "ring target marker");
     auto& view = f.vision.EditVisibility(0);
     const auto index = f.grid.GetPlotIndex(to);
-    view.SetGroupVisibilityCount(visibility::combined, index, 0);
-    view.SetGroupRevealed(visibility::combined, index, true);
+    view.SetGroupVisibilityCount(Visibility::combined, index, 0);
+    view.SetGroupRevealed(Visibility::combined, index, true);
     check(!allowed(), "revealed but not visible");
     ops::Request query;
     check(h.CanStart(a.manager, query, false, nullptr) &&
           !h.CanStart(a.manager, query, false, &out) && out.any, "no result writes on empty range");
-    view.SetGroupVisibilityCount(visibility::combined, index, 1);
+    view.SetGroupVisibilityCount(Visibility::combined, index, 1);
     check(h.CanStart(a.manager, query, false, &out) && out.plots == std::vector<Hash>{Hash(index)},
           "indirect ring enumeration");
-    unit_operations::Results results;
+    UnitOperations::Results results;
     query.runtime_id = order.runtime_id;
     check(a.manager.CanStart(query, {}, false, &results) && results.arrays.at(0x7341ab55) == out.plots &&
           results.arrays.at(0x257d8b5f) == out.types, "manager forwards both ranged arrays");
@@ -509,7 +508,7 @@ void generation() {
     f.a.unit.health.combat_adjacency = f.d.unit.health.combat_adjacency = true;
     f.d.unit.operations.fortify_turns = 1;
     w.modifiers = [](const auto&) {
-        combat::MeleeContext c;
+        Combat::MeleeContext c;
         c.river_crossing = true;
         c.adjacent_to_defender = {{0, 7, true, false, false}, {63, 8, true, false, false}};
         return c;
@@ -540,7 +539,7 @@ void generation() {
     w.GenerateBombardUnitVsUnitCombatResults(r, &f.gameplay);
     check(r.defense.damage_to == 65 && f.gameplay.calls == 601, "no draw for base zero");
     w.modifiers = [](const auto&) {
-        combat::MeleeContext c;
+        Combat::MeleeContext c;
         c.other_attack_q8 = 128;
         return c;
     };
@@ -553,11 +552,11 @@ void generation() {
 
 void member_bindings() {
     Fixture f;
-    Results r;
+    GameCore::Combat::Results r;
     for (Slot slot : {Slot::attacker, Slot::defender, Slot::interceptor, Slot::anti_air}) {
         r.SetUnit(slot, &f.a.actor);
         auto& m = *r.EditCombatMember(slot);
-        check(r.GetUnit(slot) == &f.a.actor && m.GetUnitID() == NotificationTarget{0, 1, archer} &&
+        check(r.GetUnit(slot) == &f.a.actor && m.GetUnitID() == GameCore::Player::ComponentID{0, 1, archer} &&
               r.GetLocation(slot) == from && !r.GetDistrict(slot), "unit binding copies component and location");
         f.a.unit.operations.location = to;
         check(r.GetLocation(slot) == from, "member location survives unit movement");
@@ -566,7 +565,7 @@ void member_bindings() {
         m.SetFlag(0, true);
         r.SetDistrict(slot, &f.district);
         check(r.GetUnit(slot) == &f.a.actor && r.GetDistrict(slot) == &f.district &&
-              m.GetDistrictID() == NotificationTarget{barbarian, 3, 8} && r.GetLocation(slot) == to &&
+              m.GetDistrictID() == GameCore::Player::ComponentID{barbarian, 3, 8} && r.GetLocation(slot) == to &&
               m.GetExperience() == 12 && m.GetFlag(0), "district binding updates only its pointer and identity");
         f.site.owner = 1;
         f.district.location = from;
@@ -577,7 +576,7 @@ void member_bindings() {
         check(!r.GetDistrict(slot) && r.GetUnit(slot) == &f.a.actor && !m.IsValid() &&
               m.GetLocation() == PlotCoord::Default(), "clearing a district resets shared identity");
         r.SetUnit(slot, &f.d.actor);
-        check(m.GetUnitID() == NotificationTarget{barbarian, 1, warrior}, "unit replacement");
+        check(m.GetUnitID() == GameCore::Player::ComponentID{barbarian, 1, warrior}, "unit replacement");
     }
     r.SetDamageTo(Slot::anti_air, 43);
     r.ClearSupportMembers();
@@ -595,7 +594,7 @@ void member_bindings() {
 
 void versus_type() {
     Fixture f;
-    Results r;
+    GameCore::Combat::Results r;
     check(r.GetVersusType() == 0xc6867715, "no attacking member");
     r.SetDistrict(Slot::attacker, &f.district);
     check(r.GetVersusType() == 0xad159255, "district versus plot");
@@ -614,7 +613,7 @@ void versus_type() {
 void dispatch() {
     Fixture f;
     auto& w = f.combat_world;
-    Results r;
+    GameCore::Combat::Results r;
     check(!w.GenerateRangedCombatResults(nullptr, nullptr) &&
           !w.GenerateBombardCombatResults(&r, nullptr) &&
           !w.GenerateCombatResults(Type::ranged, nullptr, &f.d.actor, r) &&
@@ -663,7 +662,7 @@ void resolution() {
           f.awards == std::vector<std::pair<Id, Id>>{{63, 3}, {0, 5}}, "damage, XP and cleanup");
     a.move.attacks_remaining = 2;
     a.actor.force_retreat = true;
-    d.move.activity = fortify::sentry;
+    d.move.activity = Fortify::sentry;
     w.ResolveCombat(r);
     check(a.move.attacks_remaining == 1 && a.move.remaining_q8 == 512 && d.move.activity == ops::awake &&
           f.stages == std::vector<Stage>{Stage::force_retreat, Stage::post_combat,
@@ -685,15 +684,15 @@ void district_modifiers() {
     Fixture f;
     auto& a = f.a.unit.health;
     auto& district = f.district;
-    combat::CombatProposals proposals;
-    combat::MeleeContext context;
-    context.type = combat::CombatType::ranged;
+    GameEffects::CombatProposals proposals;
+    Combat::MeleeContext context;
+    context.type = Combat::CombatType::ranged;
     context.proposals = &proposals;
     context.plot_defense = 4;
-    context.bonus = [](combat::Bonus kind, const auto&, const auto& other, auto type, bool attacking) {
-        check(attacking && other.owner == barbarian && kind != combat::Bonus::city &&
-              type == combat::CombatType::ranged, "district-specific query order");
-        return kind == combat::Bonus::territory ? -256 : 0;
+    context.bonus = [](Combat::Bonus kind, const auto&, const auto& other, auto type, bool attacking) {
+        check(attacking && other.owner == barbarian && kind != Combat::Bonus::city &&
+              type == Combat::CombatType::ranged, "district-specific query order");
+        return kind == Combat::Bonus::territory ? -256 : 0;
     };
     a.ChangeCombatBonusAgainstDistrict(5);
     a.ChangeVersusBarbarian(1);
@@ -702,31 +701,31 @@ void district_modifiers() {
     f.hp = 50;
     district.garrison_reduction_percent = 50;
     const auto* plot = f.grid.GetPlot(to);
-    std::vector<const Map::Plot*> seen;
+    std::vector<const GameCore::Map::IInstance::Plot*> seen;
     proposals.proposed = [&](auto, auto& info) {
         seen.push_back(info.plot);
         info.attack = 2;
         info.defense = -3;
     };
-    check(combat::GetAttackStrengthModifier(a, district, false, plot, context) == -15 * 256 &&
-          combat::GetDefenseStrengthModifier(district, a, context, proposals) == -64 &&
-          seen == std::vector<const Map::Plot*>{plot, nullptr} && proposals.GetCollection().empty(),
+    check(Combat::GetAttackStrengthModifier(a, district, false, plot, context) == -15 * 256 &&
+          Combat::GetDefenseStrengthModifier(district, a, context, proposals) == -64 &&
+          seen == std::vector<const GameCore::Map::IInstance::Plot*>{plot, nullptr} && proposals.GetCollection().empty(),
           "distinct target and null-plot district wrappers");
-    check(combat::GetAttackStrengthModifier(a, district, true, context) == 0 &&
-          combat::GetDefenseStrengthModifier(district, a, context) == 704,
+    check(Combat::GetAttackStrengthModifier(a, district, true, context) == 0 &&
+          Combat::GetDefenseStrengthModifier(district, a, context) == 704,
           "penalty exemption, fractional garrison wounds");
     a.domain = 0;
-    check(!combat::GetAttackStrengthModifier(a, district, false, context), "sea attacker exemption");
+    check(!Combat::GetAttackStrengthModifier(a, district, false, context), "sea attacker exemption");
     a.domain = 2;
     f.damage.garrison_max = 0;
-    check(!combat::GetDefenseStrengthModifier(district, a, context), "no maximum skips terrain");
+    check(!Combat::GetDefenseStrengthModifier(district, a, context), "no maximum skips terrain");
     f.damage.garrison_max = 200;
     f.game.players[0].era = f.game.players[barbarian].era = 2;
     f.grants.State(barbarian).max_melee = 35;
-    DistrictCombat state{200};
+    GameCore::District::Combat state{200};
     CityDefenses defenses;
-    city_range_attack::District strike{{barbarian, 8}, to, f.city, state, defenses, 2, true};
-    city_range_attack::DistrictStrength live{f.grants, f.placement};
+    CityRangeAttack::District strike{{barbarian, 8}, to, f.city, state, defenses, 2, true};
+    CityRangeAttack::DistrictStrength live{f.grants, f.placement};
     strike.strength = &live;
     f.city.EditCombat().ChangeInnerDefenseStrengthModifier(1);
     district.strike = &strike;
@@ -795,7 +794,7 @@ void update() {
     auto& a = f.a;
     auto& w = f.combat_world;
     ops::ProcessingData data;
-    ops::Node node{f.request};
+    GameCore::Unit::Operations::Node node{f.request};
     a.move.attacks_remaining = 0;
     check(!f.handler.Update(a.manager, node, data) && !data.done && !data.action &&
           f.gameplay.calls == 601 && !f.d.unit.health.damage, "out of attacks at update");
@@ -812,38 +811,38 @@ void update() {
           f.d.unit.health.damage == 29, "update repeats target test only");
 }
 
-namespace commands = unit_commands;
+namespace commands = UnitCommands;
 
 struct PriorityFixture : Fixture {
-    commands::Manager commands;
-    unit_commands::Actor actor{a.manager, a.unit};
-    unit_commands::Request order;
-    unit_commands::Values args{{{unit_operations::key::x, to.x}, {unit_operations::key::y, to.y},
+    GameCore::XP2::Unit::Commands::Manager commands;
+    UnitCommands::Actor actor{a.manager, a.unit};
+    GameCore::Unit::Commands::Request order;
+    UnitCommands::Values args{{{UnitOperations::Key::x, to.x}, {UnitOperations::Key::y, to.y},
                                 {0x97b20a17, 16}}};
     Id blocker_updates = 0;
 
     PriorityFixture() {
         commands.worlds.ranged = &combat_world;
         commands.Initialize();
-        check(commands.MakeRequest(unit_commands::priority_target, args, order), "priority location request");
-        AdjustUnitBypassCombatUnit ability;
+        check(commands.MakeRequest(UnitCommands::priority_target, args, order), "priority location request");
+        GameEffects::Effects::AdjustUnitBypassCombatUnit ability;
         ability.Initialize(true);
         ability.Apply(a.move);
         d.move.combat = d.unit.health.combat = 0;
         d.move.formation_class = 1;
     }
 
-    unit_commands::PriorityTarget& handler() {
-        return dynamic_cast<unit_commands::PriorityTarget&>(*commands.GetHandler(37));
+    GameCore::Unit::Commands::PriorityTarget& handler() {
+        return dynamic_cast<GameCore::Unit::Commands::PriorityTarget&>(*commands.GetHandler(37));
     }
     void Send(Id owner, Hash unit, ops::Event event) override {
-        if (event.type == unit_commands::command_started)
+        if (event.type == UnitCommands::command_started)
             check(!a.move.remaining_q8 && owner == 0 && unit == archer &&
-                  event.subtype == unit_commands::priority_target, "finish unit before local command event");
+                  event.subtype == UnitCommands::priority_target, "finish unit before local command event");
         events.push_back(event);
     }
     void UpdateEndTurnBlockingState(Id owner) override {
-        check(owner == 0 && !events.empty() && events.back().type == unit_commands::command_started,
+        check(owner == 0 && !events.empty() && events.back().type == UnitCommands::command_started,
               "message updates blockers after command");
         ++blocker_updates;
     }
@@ -881,7 +880,7 @@ void priority_eligibility() {
     a.move.bombard_combat = 30;
     check(allowed(), "bombard alone suffices");
     std::vector<const Unit*> stack{&a.move};
-    f.placement.occupants = [&](PlotCoord loc, Id layer) -> movement::Occupants {
+    f.placement.occupants = [&](PlotCoord loc, Id layer) -> Simulation::Movement::Occupants {
         check(layer == a.move.layer, "priority stack layer");
         if (loc == from) return stack;
         return f.defenders;
@@ -899,8 +898,8 @@ void priority_eligibility() {
     a.unit.range = 3;
     check(allowed(), "indirect priority at three");
     auto& visibility = f.vision.EditVisibility(0);
-    visibility.SetGroupVisibilityCount(visibility::combined, f.grid.GetPlotIndex(to), 0);
-    visibility.SetGroupRevealed(visibility::combined, f.grid.GetPlotIndex(to), true);
+    visibility.SetGroupVisibilityCount(Visibility::combined, f.grid.GetPlotIndex(to), 0);
+    visibility.SetGroupRevealed(Visibility::combined, f.grid.GetPlotIndex(to), true);
     check(!allowed() && allowed(true) && f.events.empty() && f.gameplay.calls == 601,
           "indirect still requires current visibility");
 }
@@ -909,8 +908,8 @@ void priority_targets() {
     PriorityFixture f;
     auto& h = f.handler();
     auto& a = f.a;
-    const auto query = commands::PriorityTarget::MakeRequest(f.commands);
-    commands::PriorityTarget::Targets targets;
+    const auto query = GameCore::Unit::Commands::PriorityTarget::MakeRequest(f.commands);
+    GameCore::Unit::Commands::PriorityTarget::Targets targets;
     const auto visit = [&](PlotCoord where, Id range) {
         h.VisitNeighbor(a.actor, from, range, *f.grid.GetPlot(where), targets);
     };
@@ -921,13 +920,13 @@ void priority_targets() {
           targets.any, "neighbor ignores unseen origin, marks legal support");
     auto& view = f.vision.EditVisibility(0);
     const auto origin = f.grid.GetPlotIndex(from);
-    view.SetGroupVisibilityCount(visibility::combined, origin, 1);
+    view.SetGroupVisibilityCount(Visibility::combined, origin, 1);
     visit(from, 2);
     check(targets.plots.size() == 1, "visible origin outside cached unit sight");
     visit(from, 3);
     check(targets.any && targets.types == std::vector<Id>{0x34fec04d, 0}, "retain previous legal flag");
     const PlotCoord distant{22, 12};
-    view.SetGroupVisibilityCount(visibility::combined, f.grid.GetPlotIndex(distant), 1);
+    view.SetGroupVisibilityCount(Visibility::combined, f.grid.GetPlotIndex(distant), 1);
     visit(distant, 3);
     check(targets.plots.size() == 2, "distance checked on indirect visitor");
     commands::Values out;
@@ -964,7 +963,7 @@ void priority_start() {
 
     PriorityFixture changed;
     Id selections = 0;
-    changed.placement.occupants = [&](PlotCoord loc, Id) -> movement::Occupants {
+    changed.placement.occupants = [&](PlotCoord loc, Id) -> Simulation::Movement::Occupants {
         if (loc == to && ++selections == 1) return changed.defenders;
         return {};
     };
@@ -978,8 +977,8 @@ void priority_start() {
     auto& sender = g.a;
     sender.move.attacks_remaining = 2;
     sender.move.move_after_attacking = 1;
-    commands::UnitCommand message;
-    commands::Cache cache{g.commands,
+    GameCore::Messages::UnitCommand message;
+    GameCore::Cache::Unit::Manager cache{g.commands,
         [&](Id owner, Hash unit) { return owner == 0 && unit == archer ? &g.actor : nullptr; },
         [](Id) { return true; }, [](Id) { return true; },
         [&](const auto& sent) {
@@ -1028,7 +1027,7 @@ void priority_resolution() {
         check(&unit == &d.move, "priority selected the support");
         return d.actor;
     };
-    w.effect = [&](Stage step, const Results& r) {
+    w.effect = [&](Stage step, const GameCore::Combat::Results& r) {
         if (step == Stage::propose) {
             generated = r.type;
             check(a.unit.operations.automation == 4 && d.unit.operations.automation == 4,
@@ -1044,7 +1043,7 @@ void priority_resolution() {
           !a.maintenance.hidden_visibility_forfeited, "priority preparation retains concealment");
     a.move.bombard_combat++;
     a.move.attacks_remaining = 1;
-    w.effect = [&](Stage step, const Results& r) {
+    w.effect = [&](Stage step, const GameCore::Combat::Results& r) {
         if (step == Stage::propose) generated = r.type;
     };
     check(w.PriorityTargetAttackInto(a.actor, to) && generated == Type::bombard &&
@@ -1054,7 +1053,7 @@ void priority_resolution() {
 
 void game_statistics() {
     Fixture f;
-    stats::GameStats stats;
+    GameCore::Game::Stats stats;
     auto result = f.units();
     f.a.unit.health.damage = 100;
     stats.OnCombatOccuredBeforeSignal(result);
@@ -1073,16 +1072,16 @@ void game_statistics() {
     check(stats.GetNumUnitsKilled() == INT32_MIN, "attacker alone and wrap");
 
     Fixture attack;
-    components::Context context;
-    components::Game owner(context, {});
-    owner.AddComponent(std::make_unique<stats::GameStats>(), "GameStats");
+    Components::Context context;
+    Components::Game owner(context, {});
+    owner.AddComponent(std::make_unique<GameCore::Game::Stats>(), "GameStats");
     owner.stats_index = 0;
     attack.game.components = &owner;
-    auto& live = *stats::GameStats::Get(owner);
+    auto& live = *GameCore::Game::Stats::Get(owner);
     attack.combat_world.game_stats = &stats;
     attack.d.unit.health.damage = 90;
     bool observed = false;
-    attack.combat_world.effect = [&](Stage step, const Results&) {
+    attack.combat_world.effect = [&](Stage step, const GameCore::Combat::Results&) {
         check(step != Stage::stats, "bound stats replace host step");
         if (step == Stage::weariness) check(!live.killed, "weariness precedes statistics");
         if (step == Stage::game_signal) observed = live.killed == 1;
@@ -1101,7 +1100,7 @@ void archive() {
         a.unit.operations.needs_movement_completion = true;
         a.maintenance.SetHiddenVisibility(true);
         Id rolled_damage = 0;
-        f.combat_world.effect = [&](Stage step, const Results& result) {
+        f.combat_world.effect = [&](Stage step, const GameCore::Combat::Results& result) {
             f.stages.push_back(step);
             if (step == Stage::stats) rolled_damage = result.defense.damage_to;
         };
@@ -1134,16 +1133,16 @@ void archive() {
 struct AirFixture : Fixture {
     Participant i{grants.State(barbarian), barbarian, 10, from, promotions, *this};
     Participant aa{grants.State(barbarian), barbarian, 11, from, promotions, *this};
-    std::vector<const movement::Unit*> nearby{};
-    diplomacy::DiplomaticRelations contacts;
-    builder::World build{cities, tiles};
-    unit_pillage::World pillage{build, *this};
-    congress::Player congress;
-    score::Player score;
-    stats::Stats stats{grants.State(0).treasury, congress};
-    const Map::Plot* dest = grid.GetPlot(to);
-    plot_yield::Plot& tile = tiles.plots.at(dest->index);
-    AirAttack air{combat_world};
+    std::vector<const Simulation::Movement::Unit*> nearby{};
+    GameCore::Game::DiplomaticRelations contacts;
+    GameCore::Map::Improvement::Builder build{cities, tiles};
+    UnitPillage::World pillage{build, *this};
+    GameCore::Player::Congress congress;
+    Score::Player score;
+    GameCore::Player::Stats stats{grants.State(0).treasury, congress};
+    const GameCore::Map::IInstance::Plot* dest = grid.GetPlot(to);
+    PlotYield::Plot& tile = tiles.plots.at(dest->index);
+    GameCore::Unit::Operations::AirAttack air{combat_world};
     std::vector<Hash> hits;
     std::vector<std::pair<Hash, Id>> deaths;
 
@@ -1165,25 +1164,25 @@ struct AirFixture : Fixture {
         cities.plots.resize(grid.GetPlotCount());
         stats.score = &score;
         pillage.players[0].stats = &stats;
-        placement.occupants = [&](PlotCoord location, Id layer) -> movement::Occupants {
+        placement.occupants = [&](PlotCoord location, Id layer) -> Simulation::Movement::Occupants {
             if (layer != d.move.layer) return {};
             if (location == to) return defenders;
             if (location == from) return nearby;
             return {};
         };
-        check(registry.GetHandlerFromHash(AirAttack::GetOperationHash()), "register air attack");
+        check(registry.GetHandlerFromHash(GameCore::Unit::Operations::AirAttack::GetOperationHash()), "register air attack");
         registry.Bind(a.context);
-        check(AirAttack::MakeRequest(registry, to, request), "air request");
+        check(GameCore::Unit::Operations::AirAttack::MakeRequest(registry, to, request), "air request");
     }
 
-    void Kill(combat::MeleeUnit& victim, bool delay, Id killer) override {
+    void Kill(Combat::MeleeUnit& victim, bool delay, Id killer) override {
         check(delay, "air death is delayed");
         deaths.emplace_back(victim.id, killer);
         victim.delayed_death = true;
         for (auto* member : {&a, &d, &i, &aa})
             if (&member->unit.health == &victim) member->unit.operations.delayed_death = true;
     }
-    void DamageChanged(const combat::MeleeUnit& victim, Id, Id, Id) override {
+    void DamageChanged(const Combat::MeleeUnit& victim, Id, Id, Id) override {
         hits.push_back(victim.id);
     }
 };
@@ -1191,7 +1190,7 @@ struct AirFixture : Fixture {
 void all_members() {
     AirFixture f;
     auto& w = f.combat_world;
-    Results r;
+    GameCore::Combat::Results r;
     w.SetCombatTypeFromMembers(nullptr);
     check(w.GetCombatTypeFromMembers(r) == Type::none, "no members");
     r.SetUnit(Slot::attacker, &f.a.actor);
@@ -1245,17 +1244,17 @@ void all_members() {
     r.SetUnit(Slot::interceptor, &f.i.actor);
     r.SetUnit(Slot::anti_air, &f.aa.actor);
     r.anti_air.hit.maximum = r.interceptor.hit.maximum = r.attack.maximum = r.defense.maximum = 100;
-    w.generate_icbm = [&](Results& out, Random* stream, bool execution) {
+    w.generate_icbm = [&](GameCore::Combat::Results& out, GameCore::Random* stream, bool execution) {
         return &out == &r && !execution && stream == &f.gameplay;
     };
     check(w.GenerateCombatResults(r, &f.gameplay, false) && r.type == Type::icbm, "generator binding");
     order.clear();
-    w.report_visibility = [&](const Results&, Id member) { order.push_back(member); };
-    w.report_combat = [&](const Results& out) {
+    w.report_visibility = [&](const GameCore::Combat::Results&, Id member) { order.push_back(member); };
+    w.report_combat = [&](const GameCore::Combat::Results& out) {
         check(out.individual_placement && order == std::vector<Hash>{0, 1, 2}, "visibility before report");
         order.push_back(3);
     };
-    w.resolve_icbm = [&](const Results&) { order.push_back(4); };
+    w.resolve_icbm = [&](const GameCore::Combat::Results&) { order.push_back(4); };
     w.ResolveCombat(r);
     check(order == std::vector<Hash>{0, 1, 2, 3, 4} && !f.a.move.attacks_remaining &&
           f.stages.back() == Stage::player_signal, "common accounting after supplied resolution");
@@ -1266,13 +1265,13 @@ void district_strike() {
     auto& w = f.combat_world;
     std::optional<Id> buildings[1]{100};
     Hash keys[1]{8};
-    DistrictCombat state{200};
+    GameCore::District::Combat state{200};
     CityDefenses defenses{false, {}, 0, 3, buildings, keys, [&](Hash) { return &state; }};
     f.city.buildings.SetBuildingLocation(0, f.grid.GetPlotIndex(from));
     f.city.turn.combat.Restore(defenses, f.city.buildings);
-    city_range_attack::District source{{0, 8}, from, f.city, state, defenses, 2, true};
-    city_range_attack::Manager strikes{f.sight, f.placement, f,
-        [&](WorkerCityID) { return &source; }, [&](auto&) -> ops::Manager& { return f.d.manager; },
+    CityRangeAttack::District source{{0, 8}, from, f.city, state, defenses, 2, true};
+    CityRangeAttack::Manager strikes{f.sight, f.placement, f,
+        [&](WorkerCityID) { return &source; }, [&](auto&) -> GameCore::Unit::Operations::Manager& { return f.d.manager; },
         [&](auto&) { return f.d.actor.xp; }};
     w.strikes = &strikes;
     auto& target = f.d.move;
@@ -1293,23 +1292,23 @@ void district_strike() {
     state.outer_damage = 0;
     f.site.owner = 0;
     f.district.strike = &source;
-    Results r{nullptr, &f.d.actor, nullptr, to};
+    GameCore::Combat::Results r{nullptr, &f.d.actor, nullptr, to};
     r.SetDistrict(Slot::attacker, &f.district);
     check(w.GenerateCombatResults(r, nullptr) && r.type == Type::ranged && r.defense.damage_to > 0 &&
           r.defense.xp == 2 && !r.attack.xp && r.attack.maximum == 200 && r.attack.outer_max == 100 &&
           r.defense.maximum == 100 && f.gameplay.calls == 601, "district result through shared dispatcher");
-    Random copy = f.gameplay;
+    GameCore::Random copy = f.gameplay;
     check(w.GenerateRangedCombatResults(&r, &copy) && copy.calls == 602 && f.gameplay.calls == 601,
           "district roll uses the requested stream");
     w.ResolveRangedCombat(r);
     check(f.d.unit.health.damage == r.defense.damage_to && !state.attacks_remaining, "district resolution");
     state.attacks_remaining = 1;
-    f.d.move.activity = fortify::sentry;
+    f.d.move.activity = Fortify::sentry;
     r.defense.SetFlag(0, true);
     bool retreat = false;
     w.find_retreat = [&](Actor& defender, bool test) {
         retreat = !test && &defender == &f.d.actor;
-        return initialization::invalid;
+        return Initialization::invalid;
     };
     w.ResolveCombat(r);
     check(retreat && !state.attacks_remaining && f.d.unit.health.damage == 2 * r.defense.damage_to &&
@@ -1321,11 +1320,11 @@ void war_targets() {
     Fixture f;
     auto& w = f.combat_world;
     f.a.unit.health.major = true;
-    f.config.slots[barbarian].level = initialization::major;
+    f.config.slots[barbarian].level = Initialization::major;
     f.target.owner = barbarian;
     f.placement.relations.alliance_types.assign(2016, -1);
-    diplomacy::PlayerDiplomacy attacker, defender;
-    melee_operations::War war{[&](Id p, Id) { return city_range_attack::Weariness{p ? defender : attacker, 0}; }};
+    GameCore::Player::Diplomacy attacker, defender;
+    MeleeOperations::War war{[&](Id p, Id) { return CityRangeAttack::Weariness{p ? defender : attacker, 0}; }};
     auto r = f.buildings();
     r.defense.SetID({0, 3, f.damage.id});
     war.ApplyWarWeariness(r, f.placement, &f.game);
@@ -1348,20 +1347,20 @@ void war_targets() {
 
 void era_anti_air() {
     Fixture f;
-    components::Context context;
-    components::Game registry{context, {}};
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    Components::Context context;
+    Components::Game registry{context, {}};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     people.current_era = 1;
-    f.config.eras = {{0, 0}, {initialization::MakeHash("ERA_ATOMIC"), 1}};
-    registry.AddComponent(std::make_unique<components::ErasComponent>(eras), "GameEras");
+    f.config.eras = {{0, 0}, {GameCore::Utilities::MakeHash("ERA_ATOMIC"), 1}};
+    registry.AddComponent(std::make_unique<Components::ErasComponent>(eras), "GameEras");
     registry.eras_index = 0;
     f.game.components = &registry;
-    initialization::MinorCivBonuses bonuses;
-    modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    Initialization::MinorCivBonuses bonuses;
+    Modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
     bindings.combat_world = &f.combat_world;
-    auto definition = std::make_shared<modifiers::SimpleModifierDefinition>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->arguments = {{"Type", "ANTIAIR"}, {"AtomicEraAmount", "64"}};
     GameEffects::Effects::AdjustUnitCombatStrengthForEra effect(bindings);
     check(effect.Initialize(definition) && effect.Apply(f.a.unit) && f.a.actor.anti_air_modifier == 64 &&
@@ -1374,16 +1373,16 @@ void air_orders() {
     auto& w = f.combat_world;
     auto& h = f.air;
     auto& order = f.request;
-    check(AirAttack::GetOperationHash() == 0x1f633b1e && h.hash == 0x1f633b1e &&
-          h.GetType() == -1 && AirAttack::Create(w)->hash == h.hash &&
-          AirAttack::GetOperationType(a.context) == 27 && order.runtime_id == 27 &&
+    check(GameCore::Unit::Operations::AirAttack::GetOperationHash() == 0x1f633b1e && h.hash == 0x1f633b1e &&
+          h.GetType() == -1 && GameCore::Unit::Operations::AirAttack::Create(w)->hash == h.hash &&
+          GameCore::Unit::Operations::AirAttack::GetOperationType(a.context) == 27 && order.runtime_id == 27 &&
           order.parameters->target == to, "air handler and synthetic runtime slot");
     auto p = h.MakeParameters();
-    check(dynamic_cast<unit_operations::SingleLocation*>(p.get()) && !p->target.IsValid(),
+    check(dynamic_cast<GameCore::SharedParameters::SingleLocation*>(p.get()) && !p->target.IsValid(),
           "air SingleLocation");
     Orders none{{}};
     Registry missing{none};
-    check(!AirAttack::Register(missing, w) && !AirAttack::MakeRequest(missing, from, order) &&
+    check(!GameCore::Unit::Operations::AirAttack::Register(missing, w) && !GameCore::Unit::Operations::AirAttack::MakeRequest(missing, from, order) &&
           order.parameters->target == to, "air missing definition");
     a.move.domain = 2;
     check(!h.CanStart(a.manager, order, from, true), "non-air domain");
@@ -1405,19 +1404,19 @@ void air_orders() {
     check(out.any && out.plots == std::vector<Hash>{Hash(f.dest->index)} &&
           out.types == std::vector<Hash>{0x34fec04d}, "neighbor target marker");
     auto& vis = f.vision.EditVisibility(0);
-    vis.SetGroupVisibilityCount(visibility::combined, f.dest->index, 0);
+    vis.SetGroupVisibilityCount(Visibility::combined, f.dest->index, 0);
     check(!h.CanStart(a.manager, order, from, false) && !h.CanStart(a.manager, {}, false, &out) &&
           out.any, "unseen target, empty scan leaves output alone");
-    vis.SetGroupVisibilityCount(visibility::combined, f.dest->index, 1);
+    vis.SetGroupVisibilityCount(Visibility::combined, f.dest->index, 1);
     a.move.attacks_remaining = 0;
     check(!h.CanStart(a.manager, {}, false, &out) && !out.any && out.types == std::vector<Hash>{0},
           "candidate without an attack");
-    unit_operations::Results results;
+    UnitOperations::Results results;
     check(!a.manager.CanStart(ops::Operation{order.runtime_id}, {}, false, &results) &&
           results.arrays.at(0x7341ab55) == out.plots && results.arrays.at(0x257d8b5f) == out.types,
           "rejected air query still publishes candidates");
     ops::ProcessingData data;
-    ops::Node node{order, 1, ops::intercept};
+    GameCore::Unit::Operations::Node node{order, 1, ops::intercept};
     check(!h.Update(a.manager, node, data) && data.done && !data.action &&
           a.move.activity == ops::intercept && f.gameplay.calls == 601, "failed update completes and restores patrol");
     check(a.manager.Execute(order) == ops::Result::rejected_removed && f.gameplay.calls == 601,
@@ -1492,12 +1491,12 @@ void air_support() {
     AirFixture f;
     auto& w = f.combat_world;
     auto& u = f.aa.unit.health;
-    u.formation = combat::MilitaryFormation::corps;
-    u.era = combat::Era{3, 0};
+    u.formation = Combat::MilitaryFormation::corps;
+    u.era = Combat::Era{3, 0};
     u.strength_per_era = 2;
     f.aa.actor.anti_air_modifier = -2;
     check(f.aa.actor.GetAntiAirCombat() == 33 && !f.d.actor.GetAntiAirCombat(), "anti-air corps and era");
-    u.formation = combat::MilitaryFormation::army;
+    u.formation = Combat::MilitaryFormation::army;
     f.aa.actor.anti_air_modifier = 3;
     check(f.aa.actor.GetAntiAirCombat() == 36, "army has same anti-air increment");
     f.d.unit.health.anti_air_combat = 36;
@@ -1517,7 +1516,7 @@ void air_support() {
     f.aa.move.fight_while_embarked = true;
     f.aa.move.remaining_q8 = 0;
     check(best(&f.d.move, -1, 0) && !best(&f.d.move, -1, 4), "optional movement gate");
-    Results r{&f.a.actor, &f.d.actor, nullptr, {-9999,-9999}, Type::air};
+    GameCore::Combat::Results r{&f.a.actor, &f.d.actor, nullptr, {-9999,-9999}, Type::air};
     f.i.unit.operations.automation = 2;
     w.AddSupportMembers(&r, 0);
     check(r.interceptor.actor == &f.i.actor && r.anti_air.actor == &f.aa.actor &&
@@ -1586,7 +1585,7 @@ void death_notification() {
 void interceptor_loss() {
     AirFixture f;
     auto& w = f.combat_world;
-    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    GameCore::Combat::Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
     r.SetUnit(Slot::interceptor, &f.i.actor);
     w.ResolveInterceptorKilledByAttacker(r);
     check(f.stages == std::vector{Stage::interceptor_defeated, Stage::interceptor_death_notice},
@@ -1595,7 +1594,7 @@ void interceptor_loss() {
     w.unit_defeated = [&](Hash event, const Actor& victim, const Actor& victor) {
         check(event == 0x754cbd1b && &victim == &f.i.actor && &victor == &f.a.actor,
               "interceptor defeat event identity");
-        f.i.unit.religion.SetRelicUponDeath(Id(relics::governor));
+        f.i.unit.religion.SetRelicUponDeath(Id(Relics::governor));
     };
     w.unit_killed = [&](const Actor& victim, const Actor* victor) {
         check(&victim == &f.i.actor && victor == &f.a.actor, "interceptor loss signal");
@@ -1609,35 +1608,35 @@ void interceptor_loss() {
 void attacker_interception_loss() {
     AirFixture f;
     auto& w = f.combat_world;
-    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    GameCore::Combat::Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
     r.SetUnit(Slot::interceptor, &f.i.actor);
-    f.a.unit.religion.SetRelicUponDeath(Id(relics::martyred_apostle));
+    f.a.unit.religion.SetRelicUponDeath(Id(Relics::martyred_apostle));
     w.ResolveAttackerKilledByInterceptor(r);
     check(f.stages == std::vector{Stage::attacker_defeated, Stage::attacker_death_notice},
           "martyr source does not qualify for an air loss");
     f.stages.clear();
 
-    unit_lifetime::Manager lifetime{f.cities};
-    unit_commands::Manager commands;
-    religious_actions::Rules actions{lifetime, f, commands};
-    melee_operations::ReligiousCombat religious{actions};
+    GameCore::Unit::Manager lifetime{f.cities};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    ReligiousActions::Rules actions{lifetime, f, commands};
+    MeleeOperations::ReligiousCombat religious{actions};
     w.religious = &religious;
-    identity::Player owner{{}, 0};
-    identity::Context context;
-    governors::Rules rules;
-    governors::Governors governors{owner, context, rules};
+    GameCore::Player::CulturalIdentity owner{{}, 0};
+    Identity::Context context;
+    Governors::Rules rules;
+    GameCore::Player::Governors governors{owner, context, rules};
     governors.instances[1].type = 7;
-    relics::Rules definitions{4, {0}, {{4, 7, "governor"}}, {{8, 4}}};
+    Relics::Rules definitions{4, {0}, {{4, 7, "governor"}}, {{8, 4}}};
     definitions.buildings.resize(1);
-    relics::Culture culture{f.gameplay, definitions};
-    CityBuildings buildings{{{13}}};
-    relics::Buildings sites[]{{f.city.identity, buildings, {{0, {{8}}}}, {}, &governors}};
-    relics::Player player{f.grants.State(0).religion, f.grid, culture, sites};
-    actions.relics = [&](Id id) -> const relics::Player& {
+    Relics::Culture culture{f.gameplay, definitions};
+    GameCore::City::Buildings buildings{{{13}}};
+    Relics::Buildings sites[]{{f.city.identity, buildings, {{0, {{8}}}}, {}, &governors}};
+    Relics::Player player{f.grants.State(0).religion, f.grid, culture, sites};
+    actions.relics = [&](Id id) -> const Relics::Player& {
         check(id == 0 && f.stages.empty(), "attacker relic first");
         return player;
     };
-    f.a.unit.religion.SetRelicUponDeath(Id(relics::governor));
+    f.a.unit.religion.SetRelicUponDeath(Id(Relics::governor));
     w.unit_defeated = [&](Hash event, const Actor& victim, const Actor& victor) {
         check(event == 0x754cbd1b && &victim == &f.a.actor && &victor == &f.i.actor &&
               culture.works.size() == 1 && sites[0].GetGreatWorkInSlot(0, 0) == 0,
@@ -1653,7 +1652,7 @@ void attacker_interception_loss() {
 void nonfatal_interception() {
     AirFixture f;
     auto& w = f.combat_world;
-    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    GameCore::Combat::Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
     r.SetUnit(Slot::interceptor, &f.i.actor);
     f.i.unit.operations.location = {1, 3};
     Id notices = 0;
@@ -1674,14 +1673,14 @@ void nonfatal_interception() {
 void attacker_anti_air_loss() {
     AirFixture f;
     auto& w = f.combat_world;
-    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    GameCore::Combat::Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
     r.SetUnit(Slot::anti_air, &f.aa.actor);
     f.config.game_mode = 0xe9685ee7;
     w.ResolveAttackerKilledByAntiAir(r);
     check(f.stages == std::vector{Stage::attacker_defeated, Stage::attacker_death_notice},
           "single-player attacker death only");
     f.stages.clear();
-    f.a.unit.religion.SetRelicUponDeath(Id(relics::governor));
+    f.a.unit.religion.SetRelicUponDeath(Id(Relics::governor));
     f.config.game_mode = 0x0c67cee3;
     std::vector<Hash> order;
     w.unit_notification = [&](Id owner, Hash type, PlotCoord p) {
@@ -1704,7 +1703,7 @@ void attacker_anti_air_loss() {
 void nonfatal_anti_air() {
     AirFixture f;
     auto& w = f.combat_world;
-    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    GameCore::Combat::Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
     r.SetUnit(Slot::anti_air, &f.aa.actor);
     f.config.game_mode = 0xe9685ee7;
     w.ResolveNonFatalAttackerAntiAir(r);
@@ -1726,7 +1725,7 @@ void nonfatal_anti_air() {
 void air_support_resolution() {
     // A subscriber changes the maximum after the resolver has attributed the loss.
     struct ChangedMaximum : AirFixture {
-        void DamageChanged(const combat::MeleeUnit& victim, Id now, Id old, Id maximum) override {
+        void DamageChanged(const Combat::MeleeUnit& victim, Id now, Id old, Id maximum) override {
             AirFixture::DamageChanged(victim, now, old, maximum);
             if (&victim == &d.unit.health) a.unit.health.max_damage = 95;
         }
@@ -1774,7 +1773,7 @@ void air_support_resolution() {
           && district.hp == 3, "interceptor loss credit skips anti-air and preserves district damage");
 
     AirFixture location;
-    r = Results{&location.a.actor, nullptr, nullptr, to, Type::air};
+    r = GameCore::Combat::Results{&location.a.actor, nullptr, nullptr, to, Type::air};
     r.SetUnit(Slot::interceptor, &location.i.actor);
     r.SetUnit(Slot::anti_air, &location.aa.actor);
     r.attack.damage_to = r.interceptor.hit.damage_from = r.interceptor.hit.damage_to = 100;
@@ -1787,8 +1786,8 @@ void air_support_resolution() {
 void air_units() {
     AirFixture f;
     auto& w = f.combat_world;
-    Results r{&f.a.actor, &f.d.actor, nullptr, to, Type::air};
-    Results none;
+    GameCore::Combat::Results r{&f.a.actor, &f.d.actor, nullptr, to, Type::air};
+    GameCore::Combat::Results none;
     check(!w.GenerateAirCombatResults(nullptr, nullptr) && !w.GenerateAirCombatResults(&none, nullptr),
           "reject absent air members");
     f.a.unit.health.damage = 50;
@@ -1820,8 +1819,8 @@ void air_units() {
     g.nearby = {&g.i.move, &g.aa.move};
     g.i.unit.operations.automation = 3;
     g.a.move.attacks_remaining = 2;
-    Results result;
-    g.combat_world.effect = [&](Stage step, const Results& current) {
+    GameCore::Combat::Results result;
+    g.combat_world.effect = [&](Stage step, const GameCore::Combat::Results& current) {
         if (step == Stage::stats) result = current;
     };
     check(g.combat_world.AirAttackInto(g.a.actor, 18, 13) && g.gameplay.calls == 605 &&
@@ -1833,7 +1832,7 @@ void air_units() {
     AirFixture lethal;
     lethal.d.unit.health.anti_air_combat = 25;
     lethal.a.unit.health.damage = 95;
-    ops::Node node{lethal.request, 1, ops::intercept};
+    GameCore::Unit::Operations::Node node{lethal.request, 1, ops::intercept};
     ops::ProcessingData data;
     check(!lethal.air.Update(lethal.a.manager, node, data) && data.done &&
           lethal.deaths == std::vector<std::pair<Hash, Id>>{{archer, barbarian}} &&
@@ -1867,7 +1866,7 @@ void air_payloads() {
     AirFixture f;
     auto& w = f.combat_world;
     auto& a = f.a.actor;
-    Results r{&a, &f.d.actor, nullptr, to, Type::air};
+    GameCore::Combat::Results r{&a, &f.d.actor, nullptr, to, Type::air};
     r.wmd = 7;
     check(r.wmd_status == WMDStatus::none && !w.CanDeployWMD(nullptr, 0, &r) &&
           r.wmd_status == WMDStatus::no_attacker, "absent deployment source");
@@ -1924,13 +1923,13 @@ void air_payloads() {
     AirFixture g;
     auto& world = g.combat_world;
     g.grants.types[0].wmd_capable = true;
-    Results strike{&g.a.actor, nullptr, &g.district, to, Type::air};
+    GameCore::Combat::Results strike{&g.a.actor, nullptr, &g.district, to, Type::air};
     strike.wmd = 8;
     strike.SetUnit(Slot::interceptor, &g.i.actor);
-    combat::CombatProposals proposals;
+    GameEffects::CombatProposals proposals;
     bool proposed = false, forgotten = false;
-    proposals.proposed = [&](Hash, combat::StrengthProposal& proposal) {
-        check(proposal.type == combat::CombatType::melee && proposal.attacker == &g.a.unit.health &&
+    proposals.proposed = [&](Hash, GameEffects::ProposedCombat& proposal) {
+        check(proposal.type == Combat::CombatType::melee && proposal.attacker == &g.a.unit.health &&
               proposal.defender == &g.i.unit.health && proposal.plot == g.dest, "live support proposal");
         proposed = true;
         proposal.attack = proposal.defense = 2;
@@ -1965,7 +1964,7 @@ void air_locations() {
     f.tile.improvement = 0;
     f.cities.plots.at(f.dest->index).improvement_owner = barbarian;
     f.a.move.bombard_combat = 30;
-    Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
+    GameCore::Combat::Results r{&f.a.actor, nullptr, nullptr, to, Type::air};
     r.SetUnit(Slot::interceptor, &f.i.actor);
     r.SetUnit(Slot::anti_air, &f.aa.actor);
     w.GenerateAirUnitVsLocationCombatResults(r, nullptr);
@@ -1990,12 +1989,12 @@ void air_locations() {
                    f.grants.State(barbarian).religion).first->second;
     f.target.district = Site{barbarian, 0, false, false, false, true};
     f.target.district_type = 0;
-    plot_yield::DistrictState state{0, true};
+    PlotYield::DistrictState state{0, true};
     f.tile.district = &state;
     ZoningDefinition def{};
-    PlayerDistrictProduction player{{&def, 1}, {20}};
+    GameCore::Player::Districts player{{&def, 1}, {20}};
     DistrictWork work{state, f.dest->index, 20};
-    DistrictProduction districts{player, f.tiles, {&work}};
+    GameCore::City::Districts districts{player, f.tiles, {&work}};
     city.queue.effects.districts = &districts;
     city.queue.buildings_q8.resize(1);
     city.queue.districts_q8.resize(1);
@@ -2006,7 +2005,7 @@ void air_locations() {
         return city.buildings.IsPillaged(0) ? -1 : 0;
     };
     f.pillage.production_cost = [](const auto&, Id) { return 20; };
-    Results location{&f.a.actor, nullptr, nullptr, to, Type::air};
+    GameCore::Combat::Results location{&f.a.actor, nullptr, nullptr, to, Type::air};
     check(w.GenerateAirCombatResults(&location, &f.gameplay) && location.location_pillaged,
           "district location generation");
     w.ResolveAirCombat(location);

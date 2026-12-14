@@ -15,7 +15,7 @@ namespace GameCore::Definition { class GameSpeed_Scaling; class GameSpeed_Turn; 
 #include <span>
 #include <utility>
 
-namespace c6::policies {
+namespace Simulation::Policies {
 
 using PolicyId = std::int32_t;
 using SlotType = std::int32_t;
@@ -24,8 +24,8 @@ inline constexpr std::int32_t none = -1;
 
 struct Policy {
     SlotType type = none;
-    civics::CivicId civic = none;
-    research::TechId tech = none;
+    Simulation::Civics::CivicId civic = none;
+    Research::TechId tech = none;
     bool explicit_unlock = false;
     bool requires_government_unlock = false;
     std::int32_t minimum_era = none;
@@ -49,7 +49,7 @@ struct SlotCount {
 
 struct Government {
     std::vector<SlotCount> slots{};
-    civics::CivicId civic = none;
+    Simulation::Civics::CivicId civic = none;
     PolicyId policy_to_unlock = none;
     std::int32_t tier = none;
     std::uint32_t hash = 0;
@@ -57,7 +57,11 @@ struct Government {
     [[nodiscard]] std::int32_t GetOtherGovernmentIntolerance() const;
 };
 
-struct UnlockSpeed {
+}
+
+namespace GameCore::Definition {
+
+struct GameSpeed {
     std::int32_t maximum = 100, minimum = 20, per_turn_drop = 10;
     std::uint32_t collection_index = 0, hash = 0;
     std::int32_t cost_multiplier = 100;
@@ -111,8 +115,12 @@ public:
     std::optional<std::string> name{};
 };
 
+} // namespace GameCore::Definition
+
+namespace Simulation::Policies {
+
 struct UnlockRules {
-    std::optional<UnlockSpeed> speed{UnlockSpeed{}};
+    std::optional<GameCore::Definition::GameSpeed> speed{GameCore::Definition::GameSpeed{}};
     std::int32_t escalation = 1000, gold_equivalent = 2, purchase_divisor = 5;
     bool with_faith = false;
 
@@ -146,10 +154,10 @@ struct Rules {
 
 struct Context {
     const Rules& rules;
-    const civics::GameCulture& culture;
-    civics::PlayerCulture& player;
-    const research::GameTechs& technologies;
-    const research::PlayerTechs& techs;
+    const GameCore::Game::Culture& culture;
+    GameCore::Player::Culture& player;
+    const GameCore::Game::Techs& technologies;
+    const GameCore::Player::Techs& techs;
     std::int32_t turn = 0;
     std::int32_t start_era = 0;
     std::int32_t player_game_era = 0;
@@ -166,7 +174,7 @@ struct Slot {
     bool operator==(const Slot&) const = default;
 };
 
-namespace detail {
+namespace Detail {
 
 // ASL sort specialized for government history. Tied cards can be restored
 // in different slots depending on their positions after partitioning.
@@ -223,7 +231,7 @@ public:
     void PushBack(const Fill& value);
 };
 
-}  // namespace detail
+}  // namespace Detail
 
 struct SlotReplacement {
     SlotType from;
@@ -259,15 +267,19 @@ struct SlotTarget {
     PlayerPolicies& policies;
     const Context& context;
     Observer observe{};
-    civics::Observer report{};
+    Simulation::Civics::Observer report{};
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2431dc0
 struct AdjustGovernmentSlotType {
-    SlotType type = none;
-    bool Initialize(const SlotArguments&);
-    bool Apply(const SlotTarget&) const;
-    bool Remove(const SlotTarget&) const;
+    Simulation::Policies::SlotType type = Simulation::Policies::none;
+    bool Initialize(const Simulation::Policies::SlotArguments&);
+    bool Apply(const Simulation::Policies::SlotTarget&) const;
+    bool Remove(const Simulation::Policies::SlotTarget&) const;
 
 public:
     static const char * GetTypeName();
@@ -278,10 +290,10 @@ public:
 
 // Linux XP2 RVA 0x2436e30
 struct ReplaceGovernmentSlotType {
-    SlotReplacement change{none, none, false};
-    bool Initialize(const SlotArguments&);
-    bool Apply(const SlotTarget&) const;
-    bool Remove(const SlotTarget&) const;
+    Simulation::Policies::SlotReplacement change{Simulation::Policies::none, Simulation::Policies::none, false};
+    bool Initialize(const Simulation::Policies::SlotArguments&);
+    bool Apply(const Simulation::Policies::SlotTarget&) const;
+    bool Remove(const Simulation::Policies::SlotTarget&) const;
 
 public:
     static const char * GetTypeName();
@@ -292,12 +304,12 @@ public:
 
 // Linux XP2 RVA 0x2437990 0x24379c0
 struct AdjustGovernmentSlots {
-    GovernmentId government = none;
-    std::vector<SlotType> types;
+    Simulation::Policies::GovernmentId government = Simulation::Policies::none;
+    std::vector<Simulation::Policies::SlotType> types;
     std::vector<std::int32_t> amounts;
-    bool Initialize(const SlotArguments&);
-    bool Apply(const SlotTarget&) const;
-    bool Remove(const SlotTarget&) const;
+    bool Initialize(const Simulation::Policies::SlotArguments&);
+    bool Apply(const Simulation::Policies::SlotTarget&) const;
+    bool Remove(const Simulation::Policies::SlotTarget&) const;
 
 public:
     static const char * GetTypeName();
@@ -305,6 +317,10 @@ public:
     // XP2 declaration 0x25f3b80
     static void Construct();
 };
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Policies {
 
 struct PlayerPolicies {
     explicit PlayerPolicies(const Rules& rules);
@@ -330,7 +346,7 @@ struct PlayerPolicies {
     [[nodiscard]] bool IsPolicyUnlocked(const Context&, PolicyId id) const;
     [[nodiscard]] bool CanPolicyBeSlotted(const Context&, PolicyId id, GovernmentId government = none) const;
     [[nodiscard]] bool IsPolicyObsolete(const Context&, PolicyId id) const;
-    void ObsoletePolicies(const Context&, const Observer& = {}, const civics::Observer& report = {});
+    void ObsoletePolicies(const Context&, const Observer& = {}, const Simulation::Civics::Observer& report = {});
 
     [[nodiscard]] bool IsPolicyActive(PolicyId id) const;
     void SetPolicyActive(PolicyId id, bool value);
@@ -356,9 +372,9 @@ struct PlayerPolicies {
     [[nodiscard]] SlotType GetSlotType(std::int32_t index) const;
     [[nodiscard]] bool CanSlotPolicy(const Context&, PolicyId id, std::int32_t index) const;
     bool SlotPolicy(const Context&, PolicyId id, std::int32_t index, const Observer& = {},
-                    const civics::Observer& report = {});
-    bool ClearPolicySlot(std::int32_t index, const Observer& = {}, const civics::Observer& report = {});
-    void ClearPolicies(SlotType type, const Observer& = {}, const civics::Observer& report = {});
+                    const Simulation::Civics::Observer& report = {});
+    bool ClearPolicySlot(std::int32_t index, const Observer& = {}, const Simulation::Civics::Observer& report = {});
+    void ClearPolicies(SlotType type, const Observer& = {}, const Simulation::Civics::Observer& report = {});
     void StorePreviousGovernmentPolicies(const Context&);
     Slot GetAppropriatePreviousGovernmentPolicy(SlotType type);
     void AddPolicySlot(SlotType type);
@@ -366,25 +382,25 @@ struct PlayerPolicies {
     void BuildSlots(const Context&, GovernmentId id, const Observer& = {});
 
     void SetModifiedPolicySlot(const Context&, SlotType, bool add, const Observer& = {},
-                               const civics::Observer& report = {});
+                               const Simulation::Civics::Observer& report = {});
     void RemoveModifiedPolicySlot(const Context&, SlotType, bool add, const Observer& = {},
-                                  const civics::Observer& report = {});
+                                  const Simulation::Civics::Observer& report = {});
     void SetReplacedPolicySlot(const Context&, SlotType from, SlotType to, bool all,
-                               const Observer& = {}, const civics::Observer& report = {});
+                               const Observer& = {}, const Simulation::Civics::Observer& report = {});
     void RemoveReplacedPolicySlot(const Context&, SlotType from, SlotType to,
-                                  const Observer& = {}, const civics::Observer& report = {});
+                                  const Observer& = {}, const Simulation::Civics::Observer& report = {});
     void SetGovernmentTypeSlotModifier(const Context&, GovernmentId, SlotType, bool add,
-                                       const Observer& = {}, const civics::Observer& report = {});
+                                       const Observer& = {}, const Simulation::Civics::Observer& report = {});
     void RemoveGovernmentTypeSlotModifier(const Context&, GovernmentId, SlotType, bool add,
-                                          const Observer& = {}, const civics::Observer& report = {});
+                                          const Observer& = {}, const Simulation::Civics::Observer& report = {});
     [[nodiscard]] PolicyId GetPolicyToUnlock(const Rules&, std::int32_t building) const;
     void OnPlayerBuildingDestroyed(const Context&, std::int32_t city_owner, std::int32_t building,
-                                   const Observer& = {}, const civics::Observer& report = {});
+                                   const Observer& = {}, const Simulation::Civics::Observer& report = {});
     void SetFavorPerTurnFromPolicy(PolicyId, std::int32_t amount);
     [[nodiscard]] std::int32_t GetFavorPerTurnFromPolicy(PolicyId) const;
     [[nodiscard]] std::int32_t CalcFavorPerTurnFromCurrentPolicies() const;
 
-    [[nodiscard]] bool CivicUnlocksGovernment(const Rules&, civics::CivicId) const;
+    [[nodiscard]] bool CivicUnlocksGovernment(const Rules&, Simulation::Civics::CivicId) const;
     [[nodiscard]] bool HasGovernment(GovernmentId id) const;
     void UnlockGovernment(const Context&, GovernmentId id);
     [[nodiscard]] bool IsGovernmentUnlocked(const Context&, GovernmentId id) const;
@@ -397,7 +413,7 @@ struct PlayerPolicies {
     void PlaceInAnarchy(std::int32_t turn, std::int32_t duration);
     // Direct setter. Command eligibility is checked separately.
     bool SetCurrentGovernment(const Context&, GovernmentId id, const Observer& = {},
-                              const civics::Observer& report = {});
+                              const Simulation::Civics::Observer& report = {});
 };
 
-}  // namespace c6::policies
+}  // namespace Simulation::Policies

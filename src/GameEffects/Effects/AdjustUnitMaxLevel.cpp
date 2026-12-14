@@ -18,20 +18,20 @@ AdjustUnitMaxLevel::AdjustUnitMaxLevel() = default;
 AdjustUnitMaxLevel::~AdjustUnitMaxLevel() = default;
 
 // Linux XP2 RVA 0x2359620
-bool AdjustUnitMaxLevel::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
-    m_Amount = c6::FixedPointT<8>::AsInt(arguments.GetNumericValue("Amount", 0));
+bool AdjustUnitMaxLevel::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
+    m_Amount = FixedPointT<8>::AsInt(arguments.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23596a0
-bool AdjustUnitMaxLevel::Apply(c6::found_city::Record& city) {
+bool AdjustUnitMaxLevel::Apply(GameCore::City::Instance& city) {
     city.ChangeMaxUnitLevel(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23596c0
-bool AdjustUnitMaxLevel::Remove(c6::found_city::Record& city) {
+bool AdjustUnitMaxLevel::Remove(GameCore::City::Instance& city) {
     city.ChangeMaxUnitLevel(-m_Amount);
     return true;
 }

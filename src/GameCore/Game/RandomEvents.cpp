@@ -15,7 +15,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::random_events {
+namespace Simulation::RandomEvents {
 namespace {
 
 Id add(Id a, Id b) {
@@ -37,9 +37,9 @@ Id index(const std::function<Id(Id)>& lookup, Id key) {
 
 } // namespace
 
-using namespace detail;
+using namespace Detail;
 
-const Definition* detail::find_event(const Manager& manager, Id type) {
+const Definition* Detail::find_event(const Manager& manager, Id type) {
     const auto row = std::ranges::find(manager.definitions, type, &Definition::type);
     return row == manager.definitions.end() ? nullptr : &*row;
 }
@@ -70,29 +70,29 @@ Id local_weight(const Manager& manager, const Definition& row, float frequency,
 } // namespace
 
 // Linux XP2 RVA 0x2a0ef80
-const Component* Component::Get(const components::Game& game) {
+const Component* Component::Get(const Components::Game& game) {
     return dynamic_cast<const Component*>(game.GetComponentByIndex(game.events_index));
 }
 
 // Linux XP2 RVA 0x2a0efa0
-Component* Component::Edit(components::Game& game) {
+Component* Component::Edit(Components::Game& game) {
     return dynamic_cast<Component*>(game.EditComponentByIndex(game.events_index));
 }
 
 // Linux XP2 RVA 0x2a0efc0
-void Component::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+void Component::RegisterComponent(Components::Game& game, const char* name, Components::Factory factory) {
     game.events_index = game.RegisterComponent(name, std::move(factory));
-    game.events_hash = initialization::MakeHash(name);
+    game.events_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x2a0f040
-std::unique_ptr<Component> Component::CreateComponent(world::RandomEvents& world, Manager& events) {
+std::unique_ptr<Component> Component::CreateComponent(World::RandomEvents& world, Manager& events) {
     return std::make_unique<Component>(world, events);
 }
 
 // Linux XP2 RVA 0x2a0f0b0
-Component::Component(world::RandomEvents& world, Manager& events)
-    : world(world), events(events), archive_id(NotificationTarget{-1, 0x50, 0}.GetBits()) {}
+Component::Component(World::RandomEvents& world, Manager& events)
+    : world(world), events(events), archive_id(GameCore::Player::ComponentID{-1, 0x50, 0}.GetBits()) {}
 
 // Linux XP2 RVA 0x2a0f300
 void Component::Initialize() {
@@ -112,7 +112,7 @@ void Component::Reset() { Initialize(); }
 
 // Linux XP2 RVA 0x2a12d20
 void Component::SetRealism(Id setting, std::span<const GameCore::Definition::RealismSetting* const> definitions,
-                           Id turn, Random& gameplay) {
+                           Id turn, GameCore::Random& gameplay) {
     for (const auto* row : definitions) {
         if (row->GetTypeHash() != Hash(setting) && row->GetCollectionIndex() != Hash(setting)) continue;
         world.realism = Id(row->GetCollectionIndex());
@@ -120,6 +120,10 @@ void Component::SetRealism(Id setting, std::span<const GameCore::Definition::Rea
         return;
     }
 }
+
+}
+
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a13760
 HistoricalEvent::HistoricalEvent() = default;
@@ -129,6 +133,10 @@ HistoricalEvent::HistoricalEvent(const HistoricalEvent&) = default;
 
 // Linux XP2 RVA 0x2a143a0
 HistoricalEvent::HistoricalEvent(HistoricalEvent&&) noexcept = default;
+
+} // namespace GameCore::Game
+
+namespace Simulation::RandomEvents {
 
 // Linux XP2 RVA 0x2cb7340
 FixedPointT<8> Manager::GetStormPercentChance() const {
@@ -233,7 +241,7 @@ Id Manager::PopulateRiverEvents(Id type, float frequency, EventChoices& out, Id&
 }
 
 // Linux XP2 RVA 0x2dd4990
-Id Manager::PopulateVolcanoEvents(const world::Volcanoes& sites, Id type, float frequency,
+Id Manager::PopulateVolcanoEvents(const World::Volcanoes& sites, Id type, float frequency,
                                   EventChoices& out, Id& increase) const {
     const auto* row = find_event(*this, type);
     if (!row || row->effect_operator != volcano || !(frequency > 0)) return 0;
@@ -248,7 +256,7 @@ Id Manager::PopulateVolcanoEvents(const world::Volcanoes& sites, Id type, float 
 }
 
 // Linux XP2 RVA 0x2dd6ea0
-Id Manager::PopulatePossibleEventsNaturalWonders(const world::Volcanoes& sites, Id type,
+Id Manager::PopulatePossibleEventsNaturalWonders(const World::Volcanoes& sites, Id type,
     float frequency, EventChoices& out, Id wonder, Id& increase) const {
     const auto* row = find_event(*this, type);
     if (!row) throw std::invalid_argument("missing natural wonder event definition");
@@ -263,7 +271,7 @@ Id Manager::PopulatePossibleEventsNaturalWonders(const world::Volcanoes& sites, 
 }
 
 // Linux XP2 RVA 0x2a0e190
-void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id turn, Random& gameplay) {
+void Manager::CompilePossibleEvents(World::RandomEvents& world, Id setting, Id turn, GameCore::Random& gameplay) {
     Chances* categories[] = {&eruptions, &floods, &storms, &droughts, &fires, &one_offs};
     for (auto* group : categories) *group = {};
     triggerable.clear();
@@ -323,7 +331,7 @@ void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id t
     // accumulated chance counters and the unit-triggerable events intact.
     bool forced = false;
     for (const auto& row : definitions) {
-        if (GetFrequency(setting, row.type) <= 0 || row.effect_operator != climate::sea_level ||
+        if (GetFrequency(setting, row.type) <= 0 || row.effect_operator != Climate::sea_level ||
             climate.GetClimateChangeForLastSeaLevelEvent() >= row.climate_points ||
             climate.GetClimateChangeLevel() < row.climate_points) continue;
         choices.events = {{row.type, row.severity}};
@@ -349,21 +357,21 @@ void Manager::CompilePossibleEvents(world::RandomEvents& world, Id setting, Id t
     }
 }
 
-void detail::accumulate(DamageTotals& out, const Damage& incoming) {
+void Detail::accumulate(DamageTotals& out, const Damage& incoming) {
     out.tiles = add(out.tiles, incoming.tiles);
     out.population = add(out.population, incoming.population);
     out.units = add(out.units, incoming.units);
 }
 
-void detail::finish_damage(const Manager& manager, Id type, const DamageByPlayer& damage, Damage& out) {
+void Detail::finish_damage(const Manager& manager, Id type, const GameCore::Game::PlayerRandomDamageArray& damage, Damage& out) {
     damage.SendSignal(manager, type);
     for (Id player : manager.alive_players) {
         if (auto it = damage.totals.find(player); it != damage.totals.end()) accumulate(out, it->second);
     }
 }
 
-void detail::roll_damage(const Manager& manager, Id rule, Id percent, Id plot,
-                         DamageByPlayer& damage, Random& gameplay) {
+void Detail::roll_damage(const Manager& manager, Id rule, Id percent, Id plot,
+                         GameCore::Game::PlayerRandomDamageArray& damage, GameCore::Random& gameplay) {
     if (percent <= gameplay.Get(100)) return;
     if (manager.damage_manager) {
         manager.damage_manager->DealEventDamage(rule, plot, damage, gameplay);
@@ -375,7 +383,7 @@ void detail::roll_damage(const Manager& manager, Id rule, Id percent, Id plot,
 
 namespace {
 
-void record_site(const Manager& manager, const PossibleEvent& event, HistoricalEvent& record,
+void record_site(const Manager& manager, const PossibleEvent& event, GameCore::Game::HistoricalEvent& record,
                  Id plot, const Damage& damage, Id fertility) {
     record.start_plot = record.current_plot = plot;
     record.direction = -1;
@@ -386,7 +394,7 @@ void record_site(const Manager& manager, const PossibleEvent& event, HistoricalE
 
 } // namespace
 
-plot_yield::Rules& detail::map_rules(const Manager& manager) {
+GameCore::Map::Improvement::Yields& Detail::map_rules(const Manager& manager) {
     if (!manager.climate.map) throw std::logic_error("event requires a map");
     return *manager.climate.map;
 }
@@ -394,7 +402,7 @@ plot_yield::Rules& detail::map_rules(const Manager& manager) {
 namespace {
 
 void erupt_adjacent(Manager& manager, const Definition& row, PlotCoord origin,
-                    DamageByPlayer& damage, Random& gameplay) {
+                    GameCore::Game::PlayerRandomDamageArray& damage, GameCore::Random& gameplay) {
     const auto& rules = map_rules(manager);
     for (const auto& rule : row.damage) {
         for (Id direction = 0; direction < 6; ++direction) {
@@ -412,7 +420,7 @@ void erupt_adjacent(Manager& manager, const Definition& row, PlotCoord origin,
 }
 
 void spread_adjacent(Manager& manager, PlotCoord origin, const Definition& row,
-                     Id& fertility, Random& gameplay) {
+                     Id& fertility, GameCore::Random& gameplay) {
     auto& rules = map_rules(manager);
     for (const auto& rule : row.yields) {
         if (rule.yield == -1 || rule.feature == -1) continue;
@@ -467,21 +475,21 @@ Id Manager::PopulatePossibleNuclearAccidents(Id setting, Id type, EventChoices& 
 }
 
 // Linux XP2 RVA 0x29aa690
-void Manager::RollAccidentDamage(const DamageRule& rule, const Map::Plot& plot,
-                                 DamageByPlayer& damage, Random& gameplay) const {
+void Manager::RollAccidentDamage(const DamageRule& rule, const GameCore::Map::IInstance::Plot& plot,
+                                 GameCore::Game::PlayerRandomDamageArray& damage, GameCore::Random& gameplay) const {
     if (map_rules(*this).plots.at(plot.index).impassable) return;
     roll_damage(*this, rule.index, rule.percentage, plot.index, damage, gameplay);
 }
 
 // Linux XP2 RVA 0x29a9690
-void Manager::TriggerNuclearAccident(const PossibleEvent& event, HistoricalEvent& record,
-                                     Id turn, Random& gameplay) {
+void Manager::TriggerNuclearAccident(const PossibleEvent& event, GameCore::Game::HistoricalEvent& record,
+                                     Id turn, GameCore::Random& gameplay) {
     const auto* center = fallout->map.GetPlot(event.plot);
     if (!center || !center->location.IsValid()) return;
     fallout->SetReactorAccidentTurn(event.plot, turn);
     const auto* row = find_event(*this, event.type);
     if (!row) return;
-    DamageByPlayer damage;
+    GameCore::Game::PlayerRandomDamageArray damage;
     for (const auto& rule : row->damage) {
         const auto building = fallout->reactor_building();
         if (building != -1 && fallout->district_type && fallout->district_type(event.plot) != -1 &&
@@ -495,7 +503,7 @@ void Manager::TriggerNuclearAccident(const PossibleEvent& event, HistoricalEvent
         roll_damage(*this, rule.index, rule.percentage, event.plot, damage, gameplay);
         const auto [x, y] = center->location;
         for (Id i = 0; i < row->hexes; ++i) {
-            fallout->map.IterateRing(x, y, static_cast<Hash>(i) + 1, [&](const Map::Plot* plot) {
+            fallout->map.IterateRing(x, y, static_cast<Hash>(i) + 1, [&](const GameCore::Map::IInstance::Plot* plot) {
                 RollAccidentDamage(rule, *plot, damage, gameplay);
             });
         }
@@ -540,7 +548,7 @@ void Manager::RemovePlotYield(Id plot, Id yield, Id amount) {
 }
 
 // Linux XP2 RVA 0x2dd3c90
-Id Manager::ComputePlotYieldDrop(Id plot, Id yield, Id chance, Random& gameplay) const {
+Id Manager::ComputePlotYieldDrop(Id plot, Id yield, Id chance, GameCore::Random& gameplay) const {
     const auto& rules = map_rules(*this);
     if (chance <= 0 || !rules.map.GetPlot(plot)) return 0;
     const auto amount = rules.features.GetPlotYield(plot, yield);
@@ -550,7 +558,7 @@ Id Manager::ComputePlotYieldDrop(Id plot, Id yield, Id chance, Random& gameplay)
 }
 
 // Linux XP2 RVA 0x2dd3d50
-Id Manager::DropAllYields(Id plot, Id chance, Random& gameplay) {
+Id Manager::DropAllYields(Id plot, Id chance, GameCore::Random& gameplay) {
     Id total = 0;
     const auto& yields = map_rules(*this).defs.yields;
     for (Id yield = 0; yield < std::ssize(yields); ++yield) {
@@ -564,7 +572,7 @@ Id Manager::DropAllYields(Id plot, Id chance, Random& gameplay) {
 }
 
 // Linux XP2 RVA 0x2de8410
-void Manager::SpreadRiverYields(Id river, Id type, bool prevented, Id& fertility, Random& gameplay) {
+void Manager::SpreadRiverYields(Id river, Id type, bool prevented, Id& fertility, GameCore::Random& gameplay) {
     if (!rivers) throw std::logic_error("missing river manager");
     const auto* row = find_event(*this, type);
     const auto* site = rivers->GetRiver(river);
@@ -586,16 +594,16 @@ void Manager::SpreadRiverYields(Id river, Id type, bool prevented, Id& fertility
 }
 
 // Linux XP2 RVA 0x2dd5260
-void Manager::SpreadVolcanoYields(const world::Volcanoes& sites, Id type, Id event, Id& fertility,
-                                  Random& gameplay) {
+void Manager::SpreadVolcanoYields(const World::Volcanoes& sites, Id type, Id event, Id& fertility,
+                                  GameCore::Random& gameplay) {
     const auto origin = sites.GetVolcanoLocation(type, map_rules(*this).map);
     if (const auto* row = find_event(*this, event))
         spread_adjacent(*this, origin, *row, fertility, gameplay);
 }
 
 // Linux XP2 RVA 0x2dd7620
-void Manager::SpreadNaturalWondersYields(const world::Volcanoes& sites, Id wonder, Id event,
-                                         Id& fertility, Random& gameplay) {
+void Manager::SpreadNaturalWondersYields(const World::Volcanoes& sites, Id wonder, Id event,
+                                         Id& fertility, GameCore::Random& gameplay) {
     for (Id plot : sites.GetNaturalWonderVolcanoLocation(wonder)) {
         const auto origin = map_rules(*this).map.GetPlotXY(plot);
         if (const auto* row = find_event(*this, event))
@@ -604,7 +612,7 @@ void Manager::SpreadNaturalWondersYields(const world::Volcanoes& sites, Id wonde
 }
 
 // Linux XP2 RVA 0x2de8010
-bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out, Random& gameplay) {
+bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out, GameCore::Random& gameplay) {
     const auto* row = find_event(*this, type);
     if (!rivers) throw std::logic_error("missing river manager");
     const auto* site = rivers->GetRiver(river);
@@ -632,7 +640,7 @@ bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out,
     }
     if (prevented) return true;
 
-    DamageByPlayer damage;
+    GameCore::Game::PlayerRandomDamageArray damage;
     bool notified = false;
     for (const auto& rule : row->damage) {
         for (Id plot : site->floodplains) {
@@ -655,7 +663,7 @@ bool Manager::FloodRiver(Id river, Id type, Id turn, Id& protector, Damage& out,
 }
 
 // Linux XP2 RVA 0x2de7e60
-void Manager::TriggerRiverEvent(const PossibleEvent& event, HistoricalEvent& record, Random& gameplay) {
+void Manager::TriggerRiverEvent(const PossibleEvent& event, GameCore::Game::HistoricalEvent& record, GameCore::Random& gameplay) {
     Id protector = -1;
     Damage damage;
     const bool prevented = FloodRiver(event.river, event.type, record.start_turn, protector, damage, gameplay);
@@ -684,8 +692,8 @@ void Manager::RemoveBonusResource(Id plot) {
 }
 
 // Linux XP2 RVA 0x2dd4d20
-void Manager::EruptVolcano(world::Volcanoes& sites, Id type, Id event, Id turn,
-                           Damage& out, Random& gameplay) {
+void Manager::EruptVolcano(World::Volcanoes& sites, Id type, Id event, Id turn,
+                           Damage& out, GameCore::Random& gameplay) {
     const auto* row = find_event(*this, event);
     if (!row) return;
     const auto& rules = map_rules(*this);
@@ -693,7 +701,7 @@ void Manager::EruptVolcano(world::Volcanoes& sites, Id type, Id event, Id turn,
     const auto origin = sites.GetVolcanoLocation(type, rules.map);
     const auto plot = rules.map.GetPlotIndex(origin);
     sites.MarkErupted(type, row->severity, turn, *features);
-    DamageByPlayer damage;
+    GameCore::Game::PlayerRandomDamageArray damage;
     erupt_adjacent(*this, *row, origin, damage, gameplay);
     if (extra_range) {
         // The outer ring visits every rule for a plot before advancing to the next plot.
@@ -714,11 +722,11 @@ void Manager::EruptVolcano(world::Volcanoes& sites, Id type, Id event, Id turn,
 }
 
 // Linux XP2 RVA 0x2dd71a0
-void Manager::EruptVolcanoNaturalWonders(world::Volcanoes& sites, Id wonder, Id event, Id turn,
-                                         Damage& out, Random& gameplay) {
+void Manager::EruptVolcanoNaturalWonders(World::Volcanoes& sites, Id wonder, Id event, Id turn,
+                                         Damage& out, GameCore::Random& gameplay) {
     const auto& plots = sites.GetNaturalWonderVolcanoLocation(wonder);
     const auto* row = find_event(*this, event);
-    DamageByPlayer damage;
+    GameCore::Game::PlayerRandomDamageArray damage;
     if (row) {
         if (!features) throw std::logic_error("missing feature manager");
         sites.MarkEruptedNaturalWonder(wonder, row->severity, turn, *features);
@@ -733,8 +741,8 @@ void Manager::EruptVolcanoNaturalWonders(world::Volcanoes& sites, Id wonder, Id 
 }
 
 // Linux XP2 RVA 0x2dd4bd0
-void Manager::TriggerVolcanoEvent(world::Volcanoes& sites, const PossibleEvent& event,
-                                 HistoricalEvent& record, Random& gameplay) {
+void Manager::TriggerVolcanoEvent(World::Volcanoes& sites, const PossibleEvent& event,
+                                 GameCore::Game::HistoricalEvent& record, GameCore::Random& gameplay) {
     Damage damage;
     EruptVolcano(sites, event.volcano, event.type, record.start_turn, damage, gameplay);
     Id fertility = 0;
@@ -746,7 +754,7 @@ void Manager::TriggerVolcanoEvent(world::Volcanoes& sites, const PossibleEvent& 
 }
 
 // Linux XP2 RVA 0x2dd78e0
-void Manager::SendNaturalWonderNotification(const world::Volcanoes& sites, Id wonder,
+void Manager::SendNaturalWonderNotification(const World::Volcanoes& sites, Id wonder,
                                              Id type, Damage damage, Id fertility) const {
     const auto* row = find_event(*this, type);
     constexpr Hash notices[] = {0xab83acad, 0xdc849c3b, 0x458dcd81};
@@ -770,8 +778,8 @@ void Manager::SendNaturalWonderNotification(const world::Volcanoes& sites, Id wo
 }
 
 // Linux XP2 RVA 0x2dd70a0
-void Manager::TriggerNaturalWonderEvent(world::Volcanoes& sites, const PossibleEvent& event,
-                                        HistoricalEvent& record, Random& gameplay) {
+void Manager::TriggerNaturalWonderEvent(World::Volcanoes& sites, const PossibleEvent& event,
+                                        GameCore::Game::HistoricalEvent& record, GameCore::Random& gameplay) {
     Damage damage;
     EruptVolcanoNaturalWonders(sites, event.feature, event.type, record.start_turn, damage, gameplay);
     Id fertility = 0;
@@ -783,8 +791,8 @@ void Manager::TriggerNaturalWonderEvent(world::Volcanoes& sites, const PossibleE
 }
 
 // Linux XP2 RVA 0x2a0fa00
-void Manager::ApplyEvent(world::RandomEvents& world, const PossibleEvent& selected,
-                         Id turn, Random& gameplay) {
+void Manager::ApplyEvent(World::RandomEvents& world, const PossibleEvent& selected,
+                         Id turn, GameCore::Random& gameplay) {
     auto event = selected;
     event.type = index(event_index, event.type);
     event.river = index(river_index, event.river);
@@ -793,7 +801,7 @@ void Manager::ApplyEvent(world::RandomEvents& world, const PossibleEvent& select
     const auto* row = find_event(*this, event.type);
     if (!row || !IsEventAllowed(*row)) return;
 
-    HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     record.type = event.type;
     record.river = event.river;
     record.volcano = event.volcano;
@@ -812,7 +820,7 @@ void Manager::ApplyEvent(world::RandomEvents& world, const PossibleEvent& select
     case floodplain:
         TriggerRiverEvent(event, record, gameplay);
         break;
-    case climate::sea_level:
+    case Climate::sea_level:
         if (weather) weather->TriggerEvent(event, record, gameplay);
         else if (!climate.TriggerEvent(event)) throw std::logic_error("missing sea level definition");
         break;
@@ -836,8 +844,8 @@ void Manager::ApplyEvent(world::RandomEvents& world, const PossibleEvent& select
 }
 
 // Linux XP2 RVA 0x2a121a0
-std::vector<HistoricalEvent*> Manager::GetEventsForTurn(Id turn) {
-    std::vector<HistoricalEvent*> result;
+std::vector<GameCore::Game::HistoricalEvent*> Manager::GetEventsForTurn(Id turn) {
+    std::vector<GameCore::Game::HistoricalEvent*> result;
     for (auto& event : history) {
         if (event.start_turn == turn) result.push_back(&event);
     }
@@ -845,7 +853,7 @@ std::vector<HistoricalEvent*> Manager::GetEventsForTurn(Id turn) {
 }
 
 // Linux XP2 RVA 0x2a12120
-HistoricalEvent* Manager::GetCurrentTurnEventAtPlot(Id turn, Id plot) {
+GameCore::Game::HistoricalEvent* Manager::GetCurrentTurnEventAtPlot(Id turn, Id plot) {
     for (auto* event : GetEventsForTurn(turn)) {
         if (event->start_plot == plot) return event;
     }
@@ -853,7 +861,7 @@ HistoricalEvent* Manager::GetCurrentTurnEventAtPlot(Id turn, Id plot) {
 }
 
 // Linux XP2 RVA 0x2a12240
-HistoricalEvent* Manager::GetCurrentTurnEvent(Id turn) {
+GameCore::Game::HistoricalEvent* Manager::GetCurrentTurnEvent(Id turn) {
     for (auto* event : GetEventsForTurn(turn)) {
         const auto* row = find_event(*this, event->type);
         if (row && !row->unit_triggered && !event->spread) return event;
@@ -862,7 +870,7 @@ HistoricalEvent* Manager::GetCurrentTurnEvent(Id turn) {
 }
 
 // Linux XP2 RVA 0x2a122f0
-std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const world::Volcanoes& sites) {
+std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const World::Volcanoes& sites) {
     std::vector<WorkerCityID> cities;
     const auto* event = GetCurrentTurnEvent(turn);
     if (!event) return cities;
@@ -891,9 +899,9 @@ std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const world
     case volcano: {
         if (!climate.effects.terrain) throw std::logic_error("missing volcano plot lookup");
         const auto site = climate.effects.terrain->GetVolcanoAt(event->current_plot);
-        if (const auto* normal = std::get_if<const world::Volcano*>(&site))
+        if (const auto* normal = std::get_if<const GameCore::Map::Feature::Volcano*>(&site))
             plots = (*normal)->GetAffectedPlots();
-        else if (std::holds_alternative<const world::NaturalWonderVolcano*>(site))
+        else if (std::holds_alternative<const GameCore::Map::Feature::NaturalWonderVolcano*>(site))
             plots = wonder_plots();
         break;
     }
@@ -903,16 +911,16 @@ std::vector<WorkerCityID> Manager::GetCurrentAffectedCities(Id turn, const world
     for (Id plot : plots) {
         const auto& tile = map_rules(*this).plots.at(plot);
         if (!tile.IsOwned()) continue;
-        const auto owner = teleport_operations::GetOwningCity(tile);
+        const auto owner = TeleportOperations::GetOwningCity(tile);
         const WorkerCityID city{owner.owner, owner.id};
         if (std::ranges::find(cities, city) == cities.end()) cities.push_back(city);
     }
     return cities;
 }
 
-} // namespace c6::random_events
+} // namespace Simulation::RandomEvents
 
-namespace c6::random_events {
+namespace GameCore::Game {
 
 // XP2 pending 0x2a137c0
 void HistoricalEvent::Destruct() {
@@ -983,12 +991,8 @@ GameCore::Game::HistoricalEvent & HistoricalEvent::Assign(GameCore::Game::Histor
     ::xp2::unimplemented(0x2a14520);
 }
 
-} // namespace c6::random_events
-
-namespace c6::random_events {
-
 // XP2 pending 0x2974b50
-void DamageByPlayer::Destruct() {
+void PlayerRandomDamageArray::Destruct() {
     /* XP2 assembly
     0x2974b50: add    rdi,0x1300
     0x2974b57: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
@@ -996,4 +1000,4 @@ void DamageByPlayer::Destruct() {
     ::xp2::unimplemented(0x2974b50);
 }
 
-} // namespace c6::random_events
+} // namespace GameCore::Game

@@ -1,11 +1,11 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/SecretSociety.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
 #include "GameCore/Definition/ReferenceIndices.hpp"
 #include "GameCore/Definition/References.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/Governors.hpp"
 
@@ -22,50 +22,54 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace c6::governors {
+namespace GameCore::Player {
 
-initialization::Initializer* Governors::game() const {
+Simulation::Initialization::Initializer* Governors::game() const {
     if (societies && societies->EditParent()) return societies->EditParent();
     if (game_eras) return &game_eras->game;
     return player.parent ? player.parent->game : nullptr;
 }
 
 // Linux XP2 RVA 0x2b094f0
-void Governors::Register(components::PlayerManager& manager, const char* name, components::Factory create) {
+void Governors::Register(Simulation::Components::PlayerManager& manager, const char* name, Simulation::Components::Factory create) {
     manager.governors_index = manager.RegisterComponent(name, std::move(create));
 }
 
 // Linux XP2 RVA 0x2b09410
-const Governors* Governors::Get(const components::PlayerManager& manager, Int id) {
+const Governors* Governors::Get(const Simulation::Components::PlayerManager& manager, Simulation::Governors::Int id) {
     return Get(manager, manager.roster.at(id));
 }
 
 // Linux XP2 RVA 0x2b09440
-const Governors* Governors::Get(const components::PlayerManager& manager, const components::PlayerComponents* owner) {
+const Governors* Governors::Get(const Simulation::Components::PlayerManager& manager, const IInstance* owner) {
     return Get(manager, *owner);
 }
 
 // Linux XP2 RVA 0x2b09460
-const Governors* Governors::Get(const components::PlayerManager& manager, const components::PlayerComponents& owner) {
-    const auto* slot = dynamic_cast<const GovernorComponent*>(owner.GetComponentByIndex(manager.governors_index));
+const Governors* Governors::Get(const Simulation::Components::PlayerManager& manager, const IInstance& owner) {
+    const auto* slot = dynamic_cast<const Simulation::Governors::GovernorComponent*>(owner.GetComponentByIndex(manager.governors_index));
     return slot ? &slot->state : nullptr;
 }
 
 // Linux XP2 RVA 0x2b09480
-Governors* Governors::Edit(components::PlayerManager& manager, Int id) {
+Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, Simulation::Governors::Int id) {
     return Edit(manager, manager.roster.at(id));
 }
 
 // Linux XP2 RVA 0x2b094b0
-Governors* Governors::Edit(components::PlayerManager& manager, components::PlayerComponents* owner) {
+Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, IInstance* owner) {
     return Edit(manager, *owner);
 }
 
 // Linux XP2 RVA 0x2b094d0
-Governors* Governors::Edit(components::PlayerManager& manager, components::PlayerComponents& owner) {
-    auto* slot = dynamic_cast<GovernorComponent*>(owner.EditComponentByIndex(manager.governors_index));
+Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, IInstance& owner) {
+    auto* slot = dynamic_cast<Simulation::Governors::GovernorComponent*>(owner.EditComponentByIndex(manager.governors_index));
     return slot ? &slot->state : nullptr;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Governors {
 
 namespace {
 
@@ -78,32 +82,32 @@ bool contains(const std::vector<T>& values, T value) {
     return std::ranges::find(values, value) != values.end();
 }
 
-initialization::GameSignals* game_signals(const Governors& roster) {
+GameCore::Game::Signals* game_signals(const GameCore::Player::Governors& roster) {
     auto* game = roster.game();
     return game ? &game->GetSignals() : nullptr;
 }
 
-void report(const Governors& m, Hash event, Int type, CityID city = unassigned, Int promotion = -1) {
+void report(const GameCore::Player::Governors& m, Hash event, Int type, CityID city = unassigned, Int promotion = -1) {
     if (m.events.report) m.events.report(event, m.player.id, type, promotion, city);
 }
 
-void notify(const Governors& m, Hash message, CityID city = unassigned) {
+void notify(const GameCore::Player::Governors& m, Hash message, CityID city = unassigned) {
     if (m.events.notify) m.events.notify(message, m.player.id, city);
 }
 
-void change(Governors& m, const Instance& g, Int& field, Int delta) {
+void change(GameCore::Player::Governors& m, const GameCore::Governor::Instance& g, Int& field, Int delta) {
     field = add(field, delta);
     m.sync();
     report(m, 0xcb6c9e05, g.type);
 }
 
-void grant_favor(Governors& m, const Instance& g) {
+void grant_favor(GameCore::Player::Governors& m, const GameCore::Governor::Instance& g) {
     if (m.GetTargetGovernor() != g.type || !m.GetDiplomaticFavor()) return;
     if (!m.events.change_favor) throw std::logic_error("governor needs Congress::ChangeDiplomaticFavor");
     m.events.change_favor(m.GetDiplomaticFavor(), true);
 }
 
-Int owned_cities(const Governors& m) {
+Int owned_cities(const GameCore::Player::Governors& m) {
     return static_cast<Int>(std::ranges::count_if(m.cities, [&](const Site& s) {
         return s.identity.owner == m.player.id;
     }));
@@ -118,7 +122,11 @@ bool CityOrder::operator()(CityID a, CityID b) const {
     return static_cast<std::uint16_t>(a.owner) < static_cast<std::uint16_t>(b.owner);
 }
 
-Site* Governors::find(CityID key) const {
+}
+
+namespace GameCore::Player {
+
+Simulation::Governors::Site* Governors::find(Simulation::Governors::CityID key) const {
     for (auto& city : cities)
         if (city.key() == key) return &city;
     return nullptr;
@@ -129,7 +137,7 @@ Site* Governors::find(CityID key) const {
 void Governors::sync() {
     player.governors.clear();
     for (const auto& [slot, g] : instances) {
-        const Site* s = g.GetAssignedCity(*this);
+        const Simulation::Governors::Site* s = g.GetAssignedCity(*this);
         player.governors.push_back({s ? &s->identity : nullptr, g.GetIgnoreIdentityPressure(),
             g.GetIdentityPressureDomestic(), g.GetIdentityPressureForeign(),
             g.GetIdentityPressureDomesticOncePerCity(), g.GetIdentityPressureForeignOncePerCity()});
@@ -154,36 +162,36 @@ void Governors::Initialize() {
 void Governors::Uninitialize() {}
 
 // Linux XP2 RVA 0x2428070
-const std::map<Hash, Instance>& Governors::GetGovernors() const { return instances; }
+const std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>& Governors::GetGovernors() const { return instances; }
 
 // Linux XP2 RVA 0x211e090
-std::map<Hash, Instance>::const_iterator Governors::begin() const { return instances.begin(); }
+std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>::const_iterator Governors::begin() const { return instances.begin(); }
 
 // Linux XP2 RVA 0x211e0a0
-std::map<Hash, Instance>::const_iterator Governors::end() const { return instances.end(); }
+std::map<Simulation::Governors::Hash, GameCore::Governor::Instance>::const_iterator Governors::end() const { return instances.end(); }
 
 // Linux XP2 RVA 0x29077a0
-Int Governors::GetNumGovernors() const { return static_cast<Int>(instances.size()); }
+Simulation::Governors::Int Governors::GetNumGovernors() const { return static_cast<Simulation::Governors::Int>(instances.size()); }
 
 // Linux XP2 RVA 0x27d80d0
-Int Governors::GetGovernorPoints() const { return points; }
+Simulation::Governors::Int Governors::GetGovernorPoints() const { return points; }
 
 // Linux XP2 RVA 0x27d8170
 bool Governors::HasTitleBeenConsidered() const { return considered; }
 
 // Linux XP2 RVA 0x2b0d860
-Int Governors::GetTargetGovernor() const { return target; }
+Simulation::Governors::Int Governors::GetTargetGovernor() const { return target; }
 
 // Linux XP2 RVA 0x2b0d870
-Int Governors::GetDiplomaticFavor() const { return favor; }
+Simulation::Governors::Int Governors::GetDiplomaticFavor() const { return favor; }
 
 // Linux XP2 RVA 0x2b0a7c0
-bool Governors::IsAwareOfSecretSociety(Int type) const {
-    return societies ? societies->IsAware(player.id, type) : contains(aware, type);
+bool Governors::IsAwareOfSecretSociety(Simulation::Governors::Int type) const {
+    return societies ? societies->IsAware(player.id, type) : Simulation::Governors::contains(aware, type);
 }
 
 // Linux XP2 RVA 0x2b0a800
-Int Governors::GetSecretSociety() const {
+Simulation::Governors::Int Governors::GetSecretSociety() const {
     return societies ? societies->GetSocietyMembership(player.id) : society;
 }
 
@@ -196,14 +204,14 @@ void Governors::Reset() {
     considered = false;
     target = -1;
     favor = 0;
-    maximum = static_cast<Int>(rules.promotions.size());
+    maximum = static_cast<Simulation::Governors::Int>(rules.promotions.size());
     sync();
 }
 
 // Linux XP2 RVA 0x2b0d3b0
 void Governors::ClearInstances() {
     instances.clear();
-    RecycledIDContainer<Instance>::ClearFreeSlots(free_slots, capacity);
+    RecycledIDContainer<GameCore::Governor::Instance>::ClearFreeSlots(free_slots, capacity);
     generation = 0;
 }
 
@@ -215,14 +223,14 @@ void Governors::DestroyInstances() {
 }
 
 // Linux XP2 RVA 0x2b0de80
-void Governors::Reserve(Hash count) {
+void Governors::Reserve(Simulation::Governors::Hash count) {
     if (count > 0x10000u) throw std::length_error("governor capacity exceeds 16 bits");
     while (capacity < count) AddBlock();
 }
 
 // Linux XP2 RVA 0x2b0dee0
-Instance* Governors::AddAt(Hash id) {
-    const Hash slot = id & 0xffffu;
+GameCore::Governor::Instance* Governors::AddAt(Simulation::Governors::Hash id) {
+    const Simulation::Governors::Hash slot = id & 0xffffu;
     Reserve(slot + 1);
     if (auto it = instances.find(slot); it != instances.end()) return &it->second;
     const auto vacant = std::ranges::find(free_slots, slot);
@@ -233,13 +241,17 @@ Instance* Governors::AddAt(Hash id) {
 
 // Linux XP2 RVA 0x2b0e190
 void Governors::AddBlock() {
-    RecycledIDContainer<Instance>::AddBlock(capacity, free_slots);
+    RecycledIDContainer<GameCore::Governor::Instance>::AddBlock(capacity, free_slots);
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Governor {
+
 // Linux XP2 RVA 0x2a36c30
-void Instance::Initialize(const Rules& rules) {
+void Instance::Initialize(const Simulation::Governors::Rules& rules) {
     promotions.assign(rules.promotions.size(), false);
-    promotion_count = static_cast<Hash>(promotions.size());
+    promotion_count = static_cast<Simulation::Governors::Hash>(promotions.size());
     grievances.clear();
 }
 
@@ -251,15 +263,19 @@ void Instance::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x2a36b30
-Instance::Instance(const Rules& rules) {
+Instance::Instance(const Simulation::Governors::Rules& rules) {
     Initialize(rules);
 }
 
+} // namespace GameCore::Governor
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b0d610
-Instance* Governors::Add() {
+GameCore::Governor::Instance* Governors::Add() {
     if (free_slots.empty()) AddBlock();
     if (free_slots.empty()) return nullptr;
-    const Hash slot = free_slots.front();
+    const Simulation::Governors::Hash slot = free_slots.front();
     free_slots.pop_front();
     auto& g = instances.try_emplace(slot, rules).first->second;
     generation += 0x10000;
@@ -269,77 +285,85 @@ Instance* Governors::Add() {
 }
 
 // Linux XP2 RVA 0x2b09e20
-bool Governors::HasGovernor(Int type) const {
+bool Governors::HasGovernor(Simulation::Governors::Int type) const {
     return GetGovernor(type) != nullptr;
 }
 
 // Linux XP2 RVA 0x2b09ec0
-const Instance* Governors::GetGovernor(Int type) const {
+const GameCore::Governor::Instance* Governors::GetGovernor(Simulation::Governors::Int type) const {
     for (const auto& [slot, g] : instances)
         if (g.type == type) return &g;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2b0a020
-Instance* Governors::EditGovernor(Int type) {
+GameCore::Governor::Instance* Governors::EditGovernor(Simulation::Governors::Int type) {
     for (auto& [slot, g] : instances)
         if (g.type == type) return &g;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2b0c360
-const Instance* Governors::GetAssignedGovernor(CityID city) const {
+const GameCore::Governor::Instance* Governors::GetAssignedGovernor(Simulation::Governors::CityID city) const {
     for (const auto& [slot, g] : instances)
         if (g.assigned == city) return &g;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2b0c290
-const Instance* Governors::GetAssignedGovernor(const Site& site) const {
+const GameCore::Governor::Instance* Governors::GetAssignedGovernor(const Simulation::Governors::Site& site) const {
     return GetAssignedGovernor(site.key());
 }
 
 // Linux XP2 RVA 0x2b0c430
-Instance* Governors::EditAssignedGovernor(const Site& site) {
+GameCore::Governor::Instance* Governors::EditAssignedGovernor(const Simulation::Governors::Site& site) {
     for (auto& [slot, g] : instances)
         if (g.GetAssignedCityID() == site.key()) return &g;
     return nullptr;
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x20e9f30
-std::uint32_t Definition::GetCollectionIndex() const { return collection_index; }
+std::uint32_t Governor::GetCollectionIndex() const { return collection_index; }
 
 // Linux XP2 RVA 0x20e9870
-Hash Definition::GetTypeHash() const { return hash; }
+Simulation::Governors::Hash Governor::GetTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x2118f20
-bool Definition::IsAssignCityState() const { return city_state; }
+bool Governor::IsAssignCityState() const { return city_state; }
 
 // Linux XP2 RVA 0x21d5ca0
-Int Definition::GetIdentityPressure() const { return pressure; }
+Simulation::Governors::Int Governor::GetIdentityPressure() const { return pressure; }
 
 // Linux XP2 RVA 0x29e1300
-const char* Definition::GetShortTitle() const { return short_title.c_str(); }
+const char* Governor::GetShortTitle() const { return short_title.c_str(); }
 
 // Linux XP2 RVA 0x2b0d540
-const char* Definition::GetTitle() const { return title.c_str(); }
+const char* Governor::GetTitle() const { return title.c_str(); }
 
 // Linux XP2 RVA 0x2b0d5d0
-const char* Definition::GetTraitType() const {
+const char* Governor::GetTraitType() const {
     return trait_type ? trait_type->c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b0d600
-Hash Definition::GetTraitTypeHash() const { return trait.value_or(0); }
+Simulation::Governors::Hash Governor::GetTraitTypeHash() const { return trait.value_or(0); }
 
 // Linux XP2 RVA 0x27d8130
-Int Definition::GetTransitionStrength() const { return transition_strength; }
+Simulation::Governors::Int Governor::GetTransitionStrength() const { return transition_strength; }
 
 // Linux XP2 RVA 0x21192f0
-const std::vector<Int>& Definition::GetPromotionCollection() const { return promotions; }
+const std::vector<Simulation::Governors::Int>& Governor::GetPromotionCollection() const { return promotions; }
 
 // Linux XP2 RVA 0x2104340
-const char* Definition::GetGovernorType() const { return governor_type.c_str(); }
+const char* Governor::GetGovernorType() const { return governor_type.c_str(); }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::Governors {
 
 // Linux XP2 RVA 0x20e98f0
 std::uint32_t Rules::size() const { return static_cast<std::uint32_t>(governors.size()); }
@@ -348,34 +372,42 @@ std::uint32_t Rules::size() const { return static_cast<std::uint32_t>(governors.
 std::uint32_t Rules::GetCount() const { return size(); }
 
 // Linux XP2 RVA 0x20e9850
-const Definition* Rules::At(std::uint32_t index) const {
+const GameCore::Definition::Governor* Rules::At(std::uint32_t index) const {
     return index < size() ? &governors[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x20e9880
-const Definition* Rules::FindGovernor(Hash type) const {
+const GameCore::Definition::Governor* Rules::FindGovernor(Hash type) const {
     if (type < size()) return &governors[type];
-    const auto it = std::ranges::find(governors, type, &Definition::GetTypeHash);
+    const auto it = std::ranges::find(governors, type, &GameCore::Definition::Governor::GetTypeHash);
     return it == governors.end() ? nullptr : &*it;
 }
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x21d5c80
-Hash Definition::GetGovernorTypeHash() const { return hash; }
+Simulation::Governors::Hash Governor::GetGovernorTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x242fac0
-Hash GovernorCannotAssign::GetGovernorTypeHash() const { return hash; }
+Simulation::Governors::Hash GovernorCannotAssign::GetGovernorTypeHash() const { return hash; }
 
 // Linux XP2 RVA 0x21d5c90
 bool GovernorCannotAssign::IsCannotAssign() const { return disabled; }
 
+} // namespace GameCore::Definition
+
+namespace GameCore::Governor {
+
 // Linux XP2 RVA 0x2b0d770
-void Instance::SetID(Hash value) { id = value; }
+void Instance::SetID(Simulation::Governors::Hash value) { id = value; }
 
 // Linux XP2 RVA 0x2b0d780
-void Instance::SetOwner(Int value) { owner = value; }
+void Instance::SetOwner(Simulation::Governors::Int value) { owner = value; }
 
 // Linux XP2 RVA 0x2b0d790
-void Instance::SetType(Int value) { type = value; }
+void Instance::SetType(Simulation::Governors::Int value) { type = value; }
 
 // Linux XP2 RVA 0x2b0d7a0
 void Instance::SetName(std::string value) { name = std::move(value); }
@@ -390,10 +422,10 @@ void Instance::SetGovernCityState(bool value) { city_state = value; }
 void Instance::SetAssignToMajorCiv(bool value) { foreign_major = value; }
 
 // Linux XP2 RVA 0x24294d0
-Int Instance::GetOwner() const { return owner; }
+Simulation::Governors::Int Instance::GetOwner() const { return owner; }
 
 // Linux XP2 RVA 0x2a37320
-const Definition* Instance::GetDefinition(const Rules& rules) const {
+const GameCore::Definition::Governor* Instance::GetDefinition(const Simulation::Governors::Rules& rules) const {
     return rules.At(static_cast<std::uint32_t>(GetType()));
 }
 
@@ -404,92 +436,92 @@ bool Instance::IsGovernCityState() const { return city_state; }
 bool Instance::CanAssignToMajorCiv() const { return foreign_major; }
 
 // Linux XP2 RVA 0x21d71f0
-CityID Instance::GetAssignedCityID() const { return assigned; }
+Simulation::Governors::CityID Instance::GetAssignedCityID() const { return assigned; }
 
 // Linux XP2 RVA 0x2b0da10
-void Instance::SetAssignedCityID(CityID city) { assigned = city; }
+void Instance::SetAssignedCityID(Simulation::Governors::CityID city) { assigned = city; }
 
 // Linux XP2 RVA 0x2b0da20
-void Instance::ClearAssignedCityID() { assigned = unassigned; }
+void Instance::ClearAssignedCityID() { assigned = Simulation::Governors::unassigned; }
 
 // Linux XP2 RVA 0x2a36d50
-Site* Instance::EditAssignedCity(Governors& m) {
+Simulation::Governors::Site* Instance::EditAssignedCity(GameCore::Player::Governors& m) {
     return assigned.owner == -1 ? nullptr : m.find(assigned);
 }
 
 // Linux XP2 RVA 0x2a36cf0
-Site* Instance::GetAssignedCity(const Governors& m) const {
+Simulation::Governors::Site* Instance::GetAssignedCity(const GameCore::Player::Governors& m) const {
     return assigned.owner == -1 ? nullptr : m.find(assigned);
 }
 
 // Linux XP2 RVA 0x2a373d0
-bool Instance::HasPromotion(Int promotion) const {
+bool Instance::HasPromotion(Simulation::Governors::Int promotion) const {
     return promotions.at(promotion) != 0;
 }
 
 // Linux XP2 RVA 0x2b0d960
-void Instance::SetPromotion(Int promotion) {
+void Instance::SetPromotion(Simulation::Governors::Int promotion) {
     promotions.at(promotion) = true;
 }
 
 // Linux XP2 RVA 0x2a36de0
-Int Instance::GetNumTitles() const {
-    return static_cast<Int>(std::ranges::count(promotions, 1));
+Simulation::Governors::Int Instance::GetNumTitles() const {
+    return static_cast<Simulation::Governors::Int>(std::ranges::count(promotions, 1));
 }
 
 // Linux XP2 RVA 0x2879470
-Int Instance::GetIdentityPressureDomesticOncePerCity() const { return domestic_once; }
+Simulation::Governors::Int Instance::GetIdentityPressureDomesticOncePerCity() const { return domestic_once; }
 
 // Linux XP2 RVA 0x2879480
-Int Instance::GetIdentityPressureForeignOncePerCity() const { return foreign_once; }
+Simulation::Governors::Int Instance::GetIdentityPressureForeignOncePerCity() const { return foreign_once; }
 
 // Linux XP2 RVA 0x2879490
-Int Instance::GetIdentityPressureDomestic() const { return domestic; }
+Simulation::Governors::Int Instance::GetIdentityPressureDomestic() const { return domestic; }
 
 // Linux XP2 RVA 0x28794a0
-Int Instance::GetIdentityPressureForeign() const { return foreign; }
+Simulation::Governors::Int Instance::GetIdentityPressureForeign() const { return foreign; }
 
 // Linux XP2 RVA 0x2a37ca0
-Int Instance::GetIdentityPerTitle() const { return per_title; }
+Simulation::Governors::Int Instance::GetIdentityPerTitle() const { return per_title; }
 
 // Linux XP2 RVA 0x2a36db0
-Int Instance::GetIdentityPressure() const {
-    return add(pressure, static_cast<Int>(static_cast<Hash>(GetIdentityPerTitle()) * GetNumTitles()));
+Simulation::Governors::Int Instance::GetIdentityPressure() const {
+    return Simulation::Governors::add(pressure, static_cast<Simulation::Governors::Int>(static_cast<Simulation::Governors::Hash>(GetIdentityPerTitle()) * GetNumTitles()));
 }
 
 // Linux XP2 RVA 0x2a37470
-void Instance::EditIdentityPressure(Governors& m, Int delta) {
-    change(m, *this, pressure, delta);
+void Instance::EditIdentityPressure(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    Simulation::Governors::change(m, *this, pressure, delta);
 }
 
 // Linux XP2 RVA 0x2a374b0
-void Instance::EditIdentityPressureDomestic(Governors& m, Int delta) {
-    change(m, *this, domestic, delta);
+void Instance::EditIdentityPressureDomestic(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    Simulation::Governors::change(m, *this, domestic, delta);
 }
 
 // Linux XP2 RVA 0x2a374f0
-void Instance::EditIdentityPressureForeign(Governors& m, Int delta) {
-    change(m, *this, foreign, delta);
+void Instance::EditIdentityPressureForeign(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    Simulation::Governors::change(m, *this, foreign, delta);
 }
 
 // Linux XP2 RVA 0x2a37530
-void Instance::EditIdentityPressureDomesticOncePerCity(Governors& m, Int delta) {
-    change(m, *this, domestic_once, delta);
+void Instance::EditIdentityPressureDomesticOncePerCity(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    Simulation::Governors::change(m, *this, domestic_once, delta);
 }
 
 // Linux XP2 RVA 0x2a37570
-void Instance::EditIdentityPressureForeignOncePerCity(Governors& m, Int delta) {
-    change(m, *this, foreign_once, delta);
+void Instance::EditIdentityPressureForeignOncePerCity(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    Simulation::Governors::change(m, *this, foreign_once, delta);
 }
 
 // Linux XP2 RVA 0x2a375b0
-void Instance::ChangeIdentityPerTitle(Governors& m, Int delta) {
-    change(m, *this, per_title, delta);
+void Instance::ChangeIdentityPerTitle(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    Simulation::Governors::change(m, *this, per_title, delta);
 }
 
 // Linux XP2 RVA 0x242bf00
-void Instance::ChangeIgnoreIdentityPressure(Governors& m, Int delta) {
-    ignore_pressure = add(ignore_pressure, delta);
+void Instance::ChangeIgnoreIdentityPressure(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    ignore_pressure = Simulation::Governors::add(ignore_pressure, delta);
     m.sync();
 }
 
@@ -499,43 +531,47 @@ bool Instance::GetIgnoreIdentityPressure() const {
 }
 
 // Linux XP2 RVA 0x242bbe0
-void Instance::ChangeAlliancePoints(Int delta) {
-    alliance_points = add(alliance_points, delta);
+void Instance::ChangeAlliancePoints(Simulation::Governors::Int delta) {
+    alliance_points = Simulation::Governors::add(alliance_points, delta);
 }
 
 // Linux XP2 RVA 0x29887d0
-Int Instance::GetAlliancePoints() const { return alliance_points; }
+Simulation::Governors::Int Instance::GetAlliancePoints() const { return alliance_points; }
 
 // Linux XP2 RVA 0x242cb10
-void Instance::ChangePreventStructuralDamage(Int delta) {
-    prevent_structural_damage = add(prevent_structural_damage, delta);
+void Instance::ChangePreventStructuralDamage(Simulation::Governors::Int delta) {
+    prevent_structural_damage = Simulation::Governors::add(prevent_structural_damage, delta);
 }
 
 // Linux XP2 RVA 0x2a137d0
 bool Instance::GetPreventStructuralDamage() const { return prevent_structural_damage > 0; }
 
 // Linux XP2 RVA 0x2a375f0
-void Instance::AddModifiedGrievancePoints(Int score, Int turns) {
+void Instance::AddModifiedGrievancePoints(Simulation::Governors::Int score, Simulation::Governors::Int turns) {
     grievances.emplace_back(score, turns);
 }
 
 // Linux XP2 RVA 0x2a37610
-void Instance::RemoveModifiedGrievancePoints(Int score, Int turns) {
+void Instance::RemoveModifiedGrievancePoints(Simulation::Governors::Int score, Simulation::Governors::Int turns) {
     // XP2 rebuilds the sequence, dropping every exact match.
     std::erase(grievances, std::pair{score, turns});
 }
 
 // Linux XP2 RVA 0x2a376b0
-Int Instance::GetModifiedGrievancePointsCalculated(Int turn) const {
-    Int total = 0;
+Simulation::Governors::Int Instance::GetModifiedGrievancePointsCalculated(Simulation::Governors::Int turn) const {
+    Simulation::Governors::Int total = 0;
     for (const auto& [score, turns] : grievances) {
         if (turns == 0) throw std::invalid_argument("zero governor grievance interval");
-        if (turns == -1 && turn == std::numeric_limits<Int>::min())
+        if (turns == -1 && turn == std::numeric_limits<Simulation::Governors::Int>::min())
             throw std::overflow_error("governor grievance division overflow");
-        if (turn % turns == 0) total = add(total, score);
+        if (turn % turns == 0) total = Simulation::Governors::add(total, score);
     }
     return total;
 }
+
+} // namespace GameCore::Governor
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2d2cee0
 bool Governors::AppointmentExpired(bool human) const {
@@ -543,20 +579,20 @@ bool Governors::AppointmentExpired(bool human) const {
 }
 
 // Linux XP2 RVA 0x2b0a240
-Int Governors::GetGovernorPointsSpent() const {
-    Int spent = 0;
-    for (const auto& [slot, g] : GetGovernors()) spent = add(spent, g.GetNumTitles());
+Simulation::Governors::Int Governors::GetGovernorPointsSpent() const {
+    Simulation::Governors::Int spent = 0;
+    for (const auto& [slot, g] : GetGovernors()) spent = Simulation::Governors::add(spent, g.GetNumTitles());
     return spent;
 }
 
 // Linux XP2 RVA 0x2b0c6e0
-void Governors::ChangeGovernorPoints(Int delta) {
+void Governors::ChangeGovernorPoints(Simulation::Governors::Int delta) {
     if (!player.major) return;
     if (delta > 0) {
-        points = std::min(maximum, add(points, delta));
+        points = std::min(maximum, Simulation::Governors::add(points, delta));
         HandleGovernorTitleMessaging();
     }
-    report(*this, 0xda3ef23d, delta);
+    Simulation::Governors::report(*this, 0xda3ef23d, delta);
 }
 
 // Linux XP2 RVA 0x2b0af40
@@ -571,59 +607,59 @@ void Governors::HandleGovernorTitleMessaging() {
     const bool appoint = CanAppoint();
     const bool promote = CanPromote();
     if (!appoint) {
-        if (promote) notify(*this, 0xe713cfb6);
+        if (promote) Simulation::Governors::notify(*this, 0xe713cfb6);
         return;
     }
-    if (!promote && GetNumGovernors() >= owned_cities(*this)) return;
-    notify(*this, promote ? 0x66b458a0 : 0x77af5297);
+    if (!promote && GetNumGovernors() >= Simulation::Governors::owned_cities(*this)) return;
+    Simulation::Governors::notify(*this, promote ? 0x66b458a0 : 0x77af5297);
     if (events.update_blocking) events.update_blocking();
 }
 
 // Linux XP2 RVA 0x2b0a180
 bool Governors::CanAppoint() const {
     if (GetGovernorPointsSpent() >= GetGovernorPoints()) return false;
-    Int owned = 0;
-    for (Int i = 0; i < static_cast<Int>(rules.GetCount()); ++i)
+    Simulation::Governors::Int owned = 0;
+    for (Simulation::Governors::Int i = 0; i < static_cast<Simulation::Governors::Int>(rules.GetCount()); ++i)
         if (HasGovernor(i)) ++owned;
-    return owned < static_cast<Int>(rules.GetCount()) && owned <= rules.max_appointments;
+    return owned < static_cast<Simulation::Governors::Int>(rules.GetCount()) && owned <= rules.max_appointments;
 }
 
 // Linux XP2 RVA 0x2b0a300
 bool Governors::CanPromote() const {
     if (GetGovernorPointsSpent() >= GetGovernorPoints() || GetGovernorPointsSpent() >= maximum) return false;
     for (const auto& [slot, g] : instances)
-        for (Int promotion : rules.governors.at(g.type).GetPromotionCollection())
+        for (Simulation::Governors::Int promotion : rules.governors.at(g.type).GetPromotionCollection())
             if (!g.HasPromotion(promotion)) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2b0a470
-bool Governors::CanEverAppointGovernor(Int type) const {
+bool Governors::CanEverAppointGovernor(Simulation::Governors::Int type) const {
     // The native missing-definition branch returns true. Appoint checks Find separately.
-    if (static_cast<Hash>(type) >= rules.GetCount()) return true;
+    if (static_cast<Simulation::Governors::Hash>(type) >= rules.GetCount()) return true;
     const auto& def = rules.governors[type];
-    for (Int s : def.societies)
+    for (Simulation::Governors::Int s : def.societies)
         if (!IsAwareOfSecretSociety(s) || (GetSecretSociety() != -1 && GetSecretSociety() != s)) return false;
-    Int replacement = -1;
+    Simulation::Governors::Int replacement = -1;
     for (auto [base, row] : rules.replacements)
         if (base == type) replacement = row;
     if (replacement != -1) {
         const auto trait = rules.governors.at(replacement).trait;
-        return !trait || !contains(traits, *trait);
+        return !trait || !Simulation::Governors::contains(traits, *trait);
     }
-    return !def.trait || contains(traits, *def.trait);
+    return !def.trait || Simulation::Governors::contains(traits, *def.trait);
 }
 
 // Linux XP2 RVA 0x2b0a430
-bool Governors::CanAppointGovernor(Int type) const {
+bool Governors::CanAppointGovernor(Simulation::Governors::Int type) const {
     return CanAppoint() && !HasGovernor(type) && CanEverAppointGovernor(type);
 }
 
 // Linux XP2 RVA 0x2b0a840
-bool Governors::AppointGovernor(Int type) {
-    if (!CanAppointGovernor(type) || static_cast<Hash>(type) >= rules.GetCount()) return false;
+bool Governors::AppointGovernor(Simulation::Governors::Int type) {
+    if (!CanAppointGovernor(type) || static_cast<Simulation::Governors::Hash>(type) >= rules.GetCount()) return false;
     const auto& def = rules.governors[type];
-    Instance* g = Add();
+    GameCore::Governor::Instance* g = Add();
     if (!g) throw std::overflow_error("governor slots exhausted");
     g->SetOwner(player.id);
     g->SetType(type);
@@ -631,54 +667,54 @@ bool Governors::AppointGovernor(Int type) {
     g->EditIdentityPressure(*this, def.GetIdentityPressure());
     g->SetGovernCityState(def.IsAssignCityState());
     g->SetAssignToMajorCiv(def.foreign_major);
-    for (Int promotion : def.GetPromotionCollection())
+    for (Simulation::Governors::Int promotion : def.GetPromotionCollection())
         if (rules.promotions.at(promotion).base) PromoteGovernor(type, promotion);
-    grant_favor(*this, *g);
-    report(*this, 0x69356374, type);
-    if (auto* signals = game_signals(*this)) signals->governor_appointed.Emit(g);
-    if (events.signal) events.signal(Signal::appointed, *g, nullptr, -1);
-    notify(*this, 0x22508f03);
+    Simulation::Governors::grant_favor(*this, *g);
+    Simulation::Governors::report(*this, 0x69356374, type);
+    if (auto* signals = Simulation::Governors::game_signals(*this)) signals->governor_appointed.Emit(g);
+    if (events.signal) events.signal(Simulation::Governors::Signal::appointed, *g, nullptr, -1);
+    Simulation::Governors::notify(*this, 0x22508f03);
     SetTitleConsidered(false);
     return true;
 }
 
 // Linux XP2 RVA 0x2b0af80
-bool Governors::CanPromoteGovernor(Int type) const {
-    if (!CanPromote() || static_cast<Hash>(type) >= rules.GetCount()) return false;
-    for (Int p : rules.governors[type].GetPromotionCollection())
+bool Governors::CanPromoteGovernor(Simulation::Governors::Int type) const {
+    if (!CanPromote() || static_cast<Simulation::Governors::Hash>(type) >= rules.GetCount()) return false;
+    for (Simulation::Governors::Int p : rules.governors[type].GetPromotionCollection())
         if (CanEarnPromotion(type, p)) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2b0b020
-bool Governors::CanEarnPromotion(Int type, Int promotion) const {
+bool Governors::CanEarnPromotion(Simulation::Governors::Int type, Simulation::Governors::Int promotion) const {
     return type != -1 && promotion != -1 && CanEarnPromotion(GetGovernor(type), promotion);
 }
 
 // Linux XP2 RVA 0x2b0b100
-bool Governors::CanEverEarnPromotion(Int type, Int promotion) const {
-    if (type == -1 || static_cast<Hash>(promotion) >= rules.promotions.size()) return false;
+bool Governors::CanEverEarnPromotion(Simulation::Governors::Int type, Simulation::Governors::Int promotion) const {
+    if (type == -1 || static_cast<Simulation::Governors::Hash>(promotion) >= rules.promotions.size()) return false;
     // Rules stores the governor-promotion relation on the governor side.
     for (const auto& governor : rules.governors)
-        if (governor.GetCollectionIndex() == static_cast<Hash>(type) &&
-            contains(governor.GetPromotionCollection(), promotion)) return true;
+        if (governor.GetCollectionIndex() == static_cast<Simulation::Governors::Hash>(type) &&
+            Simulation::Governors::contains(governor.GetPromotionCollection(), promotion)) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2b0b180
-bool Governors::CanEarnPromotion(const Instance* g, Int promotion) const {
+bool Governors::CanEarnPromotion(const GameCore::Governor::Instance* g, Simulation::Governors::Int promotion) const {
     if (!g || promotion == -1 || GetGovernorPointsSpent() >= GetGovernorPoints() ||
-        static_cast<Hash>(promotion) >= rules.promotions.size() || g->HasPromotion(promotion))
+        static_cast<Simulation::Governors::Hash>(promotion) >= rules.promotions.size() || g->HasPromotion(promotion))
         return false;
-    const auto* governor = rules.At(static_cast<Hash>(g->GetType()));
-    if (!governor || !contains(governor->GetPromotionCollection(), promotion)) return false;
+    const auto* governor = rules.At(static_cast<Simulation::Governors::Hash>(g->GetType()));
+    if (!governor || !Simulation::Governors::contains(governor->GetPromotionCollection(), promotion)) return false;
     const auto& def = rules.promotions[promotion];
     // The accumulator starts false, including for an empty prerequisite list.
-    bool allowed = std::ranges::any_of(def.prerequisites, [&](Int p) { return g->HasPromotion(p); });
-    for (Int earliest : def.earliest_eras) {
-        const Int current = game_eras ? game_eras->GetCurrentEra() : era;
+    bool allowed = std::ranges::any_of(def.prerequisites, [&](Simulation::Governors::Int p) { return g->HasPromotion(p); });
+    for (Simulation::Governors::Int earliest : def.earliest_eras) {
+        const Simulation::Governors::Int current = game_eras ? game_eras->GetCurrentEra() : era;
         if (earliest == current) continue;
-        const Int later = game_eras ? great_people::GetMaxEra(game_eras->people.eras, earliest, current)
+        const Simulation::Governors::Int later = game_eras ? Simulation::GreatPeople::GetMaxEra(game_eras->people.eras, earliest, current)
             : max_era ? max_era(earliest, current) : std::max(earliest, current);
         if (later == earliest) allowed = false;
     }
@@ -686,50 +722,58 @@ bool Governors::CanEarnPromotion(const Instance* g, Int promotion) const {
 }
 
 // Linux XP2 RVA 0x2b0ac10
-bool Governors::PromoteGovernor(Int type, Int promotion) {
+bool Governors::PromoteGovernor(Simulation::Governors::Int type, Simulation::Governors::Int promotion) {
     // The caller checks CanEarnPromotion for elective titles. Base abilities bypass it.
     if (type == -1 || promotion == -1) return false;
     for (auto& [slot, g] : instances) {
         if (g.type != type || g.HasPromotion(promotion)) continue;
         g.SetPromotion(promotion);
         sync();
-        grant_favor(*this, g);
-        if (auto* signals = game_signals(*this)) signals->governor_promoted.Emit(&g, promotion);
-        if (events.signal) events.signal(Signal::promoted, g, nullptr, promotion);
-        if (auto* signals = game_signals(*this); signals && !signals->governor_promoted_effect.Empty())
+        Simulation::Governors::grant_favor(*this, g);
+        if (auto* signals = Simulation::Governors::game_signals(*this)) signals->governor_promoted.Emit(&g, promotion);
+        if (events.signal) events.signal(Simulation::Governors::Signal::promoted, g, nullptr, promotion);
+        if (auto* signals = Simulation::Governors::game_signals(*this); signals && !signals->governor_promoted_effect.Empty())
             signals->governor_promoted_effect.Emit(*this, &g, promotion);
         else OnGovernorPromoted(g, promotion);
-        report(*this, 0x8c6b2399, type, unassigned, promotion);
+        Simulation::Governors::report(*this, 0x8c6b2399, type, Simulation::Governors::unassigned, promotion);
         return true;
     }
     return false;
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Governors {
+
 namespace {
 
-bool prevents_assignment(const GovernorCannotAssign& rule, const Definition& def) {
+bool prevents_assignment(const GameCore::Definition::GovernorCannotAssign& rule, const GameCore::Definition::Governor& def) {
     return def.GetGovernorTypeHash() == rule.GetGovernorTypeHash() && rule.IsCannotAssign();
 }
 
-bool met(const Governors& m, Int other) {
+bool met(const GameCore::Player::Governors& m, Int other) {
     if (!m.envoys) return contains(m.player.met, other);
     const auto& relations = m.envoys->relations;
     return relations.player(m.player.id).HasMet(other, relations);
 }
 
-bool can_give_tokens(const Governors& m, const Site& city) {
+bool can_give_tokens(const GameCore::Player::Governors& m, const Site& city) {
     if (!m.envoys) return city.can_give_tokens;
     const auto owner = city.identity.owner;
     const auto from = m.player.id;
-    return influence::CanGiveTokensToPlayer(m.envoys->Target(from, owner).player,
+    return Influence::CanGiveTokensToPlayer(m.envoys->Target(from, owner).player,
                                             m.envoys->Target(owner, from));
 }
 
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b0b3b0
-bool Governors::CanAssignGovernor(Int type, CityID id, AssignmentReasons* reasons) const {
-    if (type == -1 || !valid(id)) return false;
+bool Governors::CanAssignGovernor(Simulation::Governors::Int type, Simulation::Governors::CityID id, Simulation::Governors::AssignmentReasons* reasons) const {
+    if (type == -1 || !Simulation::Governors::valid(id)) return false;
     const auto* city = find(id);
     if (!city) return false;
     const auto* governor = GetGovernor(type);
@@ -737,25 +781,25 @@ bool Governors::CanAssignGovernor(Int type, CityID id, AssignmentReasons* reason
 }
 
 // Linux XP2 RVA 0x2b0b4a0
-bool Governors::CanAssignGovernor(const Instance* g, const Site* city, AssignmentReasons* reasons) const {
+bool Governors::CanAssignGovernor(const GameCore::Governor::Instance* g, const Simulation::Governors::Site* city, Simulation::Governors::AssignmentReasons* reasons) const {
     if (!g || !city) return false;
-    const auto* def = rules.FindGovernor(static_cast<Hash>(g->GetType()));
+    const auto* def = rules.FindGovernor(static_cast<Simulation::Governors::Hash>(g->GetType()));
     if (!def) return false;
     bool allowed = !def->cannot_assign;
     for (const auto& row : rules.assignment_rules)
-        if (row && prevents_assignment(*row, *def)) allowed = false;
+        if (row && Simulation::Governors::prevents_assignment(*row, *def)) allowed = false;
     if (!allowed || g->GetNeutralizedTurns(*this) > 0) return false;
     if (!(visibility ? visibility->IsRevealed(city->identity.location) : city->revealed)) {
         if (reasons) (*reasons)[0x87150719] = "LOC_GOVERNOR_CANNOT_ASSIGN_TO_UNREVEALED_CITY";
         return false;
     }
     if (g->GetAssignedCityID() == city->key()) return false;
-    const Int owner = city->identity.owner;
+    const Simulation::Governors::Int owner = city->identity.owner;
     auto at_war = [&] {
         return envoys ? envoys->relations.IsAtWar(player.id, owner) : city->at_war;
     };
-    if (g->IsGovernCityState() && city->identity.city_state && met(*this, owner) &&
-        can_give_tokens(*this, *city)) {
+    if (g->IsGovernCityState() && city->identity.city_state && Simulation::Governors::met(*this, owner) &&
+        Simulation::Governors::can_give_tokens(*this, *city)) {
         if (!at_war()) return true;
         if (reasons) (*reasons)[0x87150719] = "LOC_DIPLOMACY_AT_WAR_WITH_CS";
     }
@@ -767,18 +811,18 @@ bool Governors::CanAssignGovernor(const Instance* g, const Site* city, Assignmen
 }
 
 // Linux XP2 RVA 0x2b0b810
-void Governors::AssignGovernor(Int type, CityID id) {
-    if (type == -1 || !valid(id)) return;
+void Governors::AssignGovernor(Simulation::Governors::Int type, Simulation::Governors::CityID id) {
+    if (type == -1 || !Simulation::Governors::valid(id)) return;
     if (auto* site = find(id)) AssignGovernor(EditGovernor(type), site);
 }
 
 // Linux XP2 RVA 0x2b0b900
-void Governors::AssignGovernor(Instance* g, Site* city) {
+void Governors::AssignGovernor(GameCore::Governor::Instance* g, Simulation::Governors::Site* city) {
     if (!g || !city || !CanAssignGovernor(g, city)) return;
     for (auto& [slot, other] : instances)
         if (other.assigned == city->key()) UnassignGovernor(other, true, false);
-    if (valid(g->assigned) && g->assigned != city->key()) {
-        if (g->GetAssignedCity(*this)) notify(*this, 0xa29292b2, city->key());
+    if (Simulation::Governors::valid(g->assigned) && g->assigned != city->key()) {
+        if (g->GetAssignedCity(*this)) Simulation::Governors::notify(*this, 0xa29292b2, city->key());
         UnassignGovernor(*g, true, false);
     }
     g->SetAssignedCityID(city->key());
@@ -787,46 +831,46 @@ void Governors::AssignGovernor(Instance* g, Site* city) {
     if (g->GetTurnsOnSite(g->assigned) >= GetTurnsToEstablish(g->type))
         g->SetEstablished(*this, true);
     city->identity.DoGovernorChanged(world);
-    if (events.signal) events.signal(Signal::assigned, *g, city, -1);
-    report(*this, 0xcf9c73f1, g->type, city->key());
+    if (events.signal) events.signal(Simulation::Governors::Signal::assigned, *g, city, -1);
+    Simulation::Governors::report(*this, 0xcf9c73f1, g->type, city->key());
 }
 
 // Linux XP2 RVA 0x2b0bdc0
-void Governors::UnassignGovernor(Instance& g, bool silent, bool removed) {
+void Governors::UnassignGovernor(GameCore::Governor::Instance& g, bool silent, bool removed) {
     g.SetEstablished(*this, false);
     if (auto* city = g.GetAssignedCity(*this)) {
-        if (events.signal) events.signal(Signal::removed, g, city, -1);
-        if (auto* signals = game_signals(*this); signals && !signals->governor_removed_effect.Empty())
+        if (events.signal) events.signal(Simulation::Governors::Signal::removed, g, city, -1);
+        if (auto* signals = Simulation::Governors::game_signals(*this); signals && !signals->governor_removed_effect.Empty())
             signals->governor_removed_effect.Emit(*this, &g, city);
         else OnGovernorRemovedFromCity(g, *city);
         g.ClearAssignedCityID();
         sync();
         city->identity.DoGovernorChanged(world);
         if (!silent) {
-            if (removed) report(*this, 0xfcfe6900, g.type, city->key());
-            notify(*this, removed ? 0x8713648f : 0xef16ea65, city->key());
+            if (removed) Simulation::Governors::report(*this, 0xfcfe6900, g.type, city->key());
+            Simulation::Governors::notify(*this, removed ? 0x8713648f : 0xef16ea65, city->key());
         }
     }
-    notify(*this, 0x22508f03);
+    Simulation::Governors::notify(*this, 0x22508f03);
     SetTitleConsidered(false);
-    report(*this, 0xcb6c9e05, g.type);
+    Simulation::Governors::report(*this, 0xcb6c9e05, g.type);
 }
 
 // Linux XP2 RVA 0x2b0c510
-void Governors::RemoveGovernorFromCity(const Site& site) {
+void Governors::RemoveGovernorFromCity(const Simulation::Governors::Site& site) {
     for (auto& [slot, g] : instances)
         if (g.assigned == site.key()) UnassignGovernor(g, false, true);
 }
 
 // Linux XP2 RVA 0x2b0c910
-bool Governors::IsGovernorEstablished(Instance* governor) {
+bool Governors::IsGovernorEstablished(GameCore::Governor::Instance* governor) {
     return governor && governor->IsEstablished();
 }
 
 // Linux XP2 RVA 0x2b0c920
 bool Governors::HaveIdleGovernors() const {
-    Int assigned_here = 0;
-    Int envoy = -1;
+    Simulation::Governors::Int assigned_here = 0;
+    Simulation::Governors::Int envoy = -1;
     bool idle = false;
     for (const auto& [slot, g] : instances) {
         if (const auto* site = g.GetAssignedCity(*this)) {
@@ -836,14 +880,14 @@ bool Governors::HaveIdleGovernors() const {
             if (g.city_state) envoy = g.type;
         }
     }
-    if (idle && owned_cities(*this) > assigned_here) return true;
+    if (idle && Simulation::Governors::owned_cities(*this) > assigned_here) return true;
     if (envoy == -1) return false;
     for (const auto& minor : world.alive) {
-        if (!minor.minor || !met(*this, minor.id)) continue;
+        if (!minor.minor || !Simulation::Governors::met(*this, minor.id)) continue;
         for (const auto& city : cities) {
             if (city.identity.owner != minor.id) continue;
             const bool receives = envoys
-                ? influence::CanReceiveInfluence(envoys->Target(minor.id, player.id).player)
+                ? Simulation::Influence::CanReceiveInfluence(envoys->Target(minor.id, player.id).player)
                 : city.can_receive_influence;
             if (receives && CanAssignGovernor(envoy, city.key())) return true;
         }
@@ -852,46 +896,50 @@ bool Governors::HaveIdleGovernors() const {
 }
 
 // Linux XP2 RVA 0x2b0cbd0
-Int Governors::GetBaseTurnsUntilEstablished() const { return rules.base_turns; }
+Simulation::Governors::Int Governors::GetBaseTurnsUntilEstablished() const { return rules.base_turns; }
 
 // Linux XP2 RVA 0x2b0c240
-Int Governors::GetTurnsToEstablish(Hash type) const {
+Simulation::Governors::Int Governors::GetTurnsToEstablish(Simulation::Governors::Hash type) const {
     // Assignment passes an ordinal, EditTurnsOnSite the definition hash.
     const auto* def = rules.FindGovernor(type);
     if (!def) return -1;
-    const Int numerator = static_cast<Int>(100u * GetBaseTurnsUntilEstablished());
-    const Int strength = def->GetTransitionStrength();
-    if (!strength || (numerator == std::numeric_limits<Int>::min() && strength == -1))
+    const Simulation::Governors::Int numerator = static_cast<Simulation::Governors::Int>(100u * GetBaseTurnsUntilEstablished());
+    const Simulation::Governors::Int strength = def->GetTransitionStrength();
+    if (!strength || (numerator == std::numeric_limits<Simulation::Governors::Int>::min() && strength == -1))
         throw std::domain_error("invalid governor transition division");
     return numerator / strength;
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Governor {
+
 // Linux XP2 RVA 0x2a370f0
-Int Instance::GetTurnsOnSite(CityID city) const {
-    if (!valid(city)) return 0;
+Simulation::Governors::Int Instance::GetTurnsOnSite(Simulation::Governors::CityID city) const {
+    if (!Simulation::Governors::valid(city)) return 0;
     const auto it = turns.find(city);
     return it != turns.end() ? it->second : 0;
 }
 
 // Linux XP2 RVA 0x2a37340
-void Instance::ResetTurnsOnSite(CityID city) {
-    if (valid(city)) turns[city] = 0;
+void Instance::ResetTurnsOnSite(Simulation::Governors::CityID city) {
+    if (Simulation::Governors::valid(city)) turns[city] = 0;
 }
 
 // Linux XP2 RVA 0x2a37160
-void Instance::EditTurnsOnSite(Governors& m, CityID city, Int delta) {
+void Instance::EditTurnsOnSite(GameCore::Player::Governors& m, Simulation::Governors::CityID city, Simulation::Governors::Int delta) {
     bool matched = false;
     for (auto it = turns.begin(); it != turns.end();) {
         auto& [key, count] = *it;
-        if (key == city && valid(city)) {
+        if (key == city && Simulation::Governors::valid(city)) {
             matched = true;
             if (!established) {
-                count = add(count, delta);
+                count = Simulation::Governors::add(count, delta);
                 if (count >= m.GetTurnsToEstablish(m.rules.governors.at(type).GetTypeHash()))
                     SetEstablished(m, true);
             }
         } else if (count > 0) {
-            count = add(count, negate(delta));
+            count = Simulation::Governors::add(count, Simulation::Governors::negate(delta));
         } else {
             it = turns.erase(it);
             continue;
@@ -899,24 +947,28 @@ void Instance::EditTurnsOnSite(Governors& m, CityID city, Int delta) {
         ++it;
     }
     // First insertion and the invalid unassigned key both bypass the threshold.
-    if (!matched) turns[city] = add(turns[city], delta);
+    if (!matched) turns[city] = Simulation::Governors::add(turns[city], delta);
 }
 
 // Linux XP2 RVA 0x2a36e30
-void Instance::SetEstablished(Governors& m, bool value) {
+void Instance::SetEstablished(GameCore::Player::Governors& m, bool value) {
     if (established == value) return;
     established = value;
     m.sync();
     if (!value) return;
     auto* city = GetAssignedCity(m);
     if (!city) return;
-    if (m.events.signal) m.events.signal(Signal::established, *this, city, -1);
-    if (auto* signals = game_signals(m); signals && !signals->governor_established_effect.Empty())
+    if (m.events.signal) m.events.signal(Simulation::Governors::Signal::established, *this, city, -1);
+    if (auto* signals = Simulation::Governors::game_signals(m); signals && !signals->governor_established_effect.Empty())
         signals->governor_established_effect.Emit(m, this, city);
     else m.OnGovernorEstablished(*this, *city);
-    report(m, 0xdb0807b6, type, city->key());
-    notify(m, 0x348a9494, city->key());
+    Simulation::Governors::report(m, 0xdb0807b6, type, city->key());
+    Simulation::Governors::notify(m, 0x348a9494, city->key());
 }
+
+} // namespace GameCore::Governor
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a37f80
 bool Governors::GetNeutralizedIndefinitely() const {
@@ -924,25 +976,33 @@ bool Governors::GetNeutralizedIndefinitely() const {
 }
 
 // Linux XP2 RVA 0x2b0cbe0
-void Governors::ChangeNeutralizedIndefinitely(Int delta) {
-    indefinite = add(indefinite, delta);
-    for (const auto& [slot, g] : instances) report(*this, 0xcb6c9e05, g.type);
+void Governors::ChangeNeutralizedIndefinitely(Simulation::Governors::Int delta) {
+    indefinite = Simulation::Governors::add(indefinite, delta);
+    for (const auto& [slot, g] : instances) Simulation::Governors::report(*this, 0xcb6c9e05, g.type);
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Governor {
+
 // Linux XP2 RVA 0x2a37430
-Int Instance::GetNeutralizedTurns(const Governors& m) const {
+Simulation::Governors::Int Instance::GetNeutralizedTurns(const GameCore::Player::Governors& m) const {
     if (neutralized > 0) return neutralized;
     return m.GetNeutralizedIndefinitely() ? 99 : 0;
 }
 
 // Linux XP2 RVA 0x2a373f0
-void Instance::ChangeNeutralizedTurns(Governors& m, Int delta) {
-    neutralized = add(neutralized, delta);
-    report(m, 0xcb6c9e05, type);
+void Instance::ChangeNeutralizedTurns(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
+    neutralized = Simulation::Governors::add(neutralized, delta);
+    Simulation::Governors::report(m, 0xcb6c9e05, type);
 }
 
+} // namespace GameCore::Governor
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b0c5e0
-void Governors::NeutralizeGovernor(Instance* g, Int delta) {
+void Governors::NeutralizeGovernor(GameCore::Governor::Instance* g, Simulation::Governors::Int delta) {
     if (g) {
         if (!HasGovernor(g->type)) return;
         if (g->GetAssignedCity(*this)) UnassignGovernor(*g, false, true);
@@ -958,15 +1018,19 @@ void Governors::DoTurn() {
         g.EditTurnsOnSite(*this, g.assigned, 1);
         if (g.GetNeutralizedTurns(*this) > 0) {
             g.ChangeNeutralizedTurns(*this, -1);
-            if (g.GetNeutralizedTurns(*this) == 0) notify(*this, 0xfd35b59b);
+            if (g.GetNeutralizedTurns(*this) == 0) Simulation::Governors::notify(*this, 0xfd35b59b);
         }
-        report(*this, 0xcb6c9e05, g.type);
+        Simulation::Governors::report(*this, 0xcb6c9e05, g.type);
     }
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Governors {
+
 namespace {
 
-void pressure_change(const AdjustGovernorIdentityPressure& effect, Governors& m, Instance& g, Int amount) {
+void pressure_change(const GameEffects::Effects::AdjustGovernorIdentityPressure& effect, GameCore::Player::Governors& m, GameCore::Governor::Instance& g, Int amount) {
     if (effect.domestic) {
         if (effect.once_per_city) g.EditIdentityPressureDomesticOncePerCity(m, amount);
         else g.EditIdentityPressureDomestic(m, amount);
@@ -978,14 +1042,14 @@ void pressure_change(const AdjustGovernorIdentityPressure& effect, Governors& m,
 
 } // namespace
 
-bool ApplyGovernorRow(Governors& m, Instance& g, Site* city, std::size_t index, bool remove) {
+bool ApplyGovernorRow(GameCore::Player::Governors& m, GameCore::Governor::Instance& g, Site* city, std::size_t index, bool remove) {
     const auto& effect = m.rules.modifiers.at(index).effect;
     return std::visit([&](const auto& row) {
         using Effect = std::decay_t<decltype(row)>;
-        if constexpr (std::is_same_v<Effect, AdjustCityYieldModifier> ||
-                      std::is_same_v<Effect, AdjustCityYieldModifierPerGovernorTitle> ||
-                      std::is_same_v<Effect, AdjustCityAmenitiesFromGovernors> ||
-                      std::is_same_v<Effect, AdjustCityCanPurchaseDistricts>) {
+        if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifier> ||
+                      std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle> ||
+                      std::is_same_v<Effect, GameEffects::Effects::AdjustCityAmenitiesFromGovernors> ||
+                      std::is_same_v<Effect, GameEffects::Effects::AdjustCityCanPurchaseDistricts>) {
             if (!city) return false;
             return remove ? row.Remove(m, *city) : row.Apply(m, *city);
         } else {
@@ -995,7 +1059,7 @@ bool ApplyGovernorRow(Governors& m, Instance& g, Site* city, std::size_t index, 
 }
 
 namespace {
-void attach(Governors& m, Instance& g, Int promotion) {
+void attach(GameCore::Player::Governors& m, GameCore::Governor::Instance& g, Int promotion) {
     // Freeze the selection before any activation can change promotion or library state.
     std::vector<std::size_t> rows;
     rows.reserve(m.rules.modifiers.size());
@@ -1013,8 +1077,12 @@ void attach(Governors& m, Instance& g, Int promotion) {
 
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23a5250
-bool AdjustGovernorIdentityPressure::Initialize(std::optional<Int> amount_q8,
+bool AdjustGovernorIdentityPressure::Initialize(std::optional<Simulation::Governors::Int> amount_q8,
         std::optional<bool> domestic_cities, std::optional<bool> foreign_cities, std::optional<bool> once) {
     amount = amount_q8.value_or(0) >> 8;
     domestic = domestic_cities.value_or(false);
@@ -1024,32 +1092,32 @@ bool AdjustGovernorIdentityPressure::Initialize(std::optional<Int> amount_q8,
 }
 
 // Linux XP2 RVA 0x23a5350
-bool AdjustGovernorIdentityPressure::Apply(Governors& m, Instance& g) const {
-    pressure_change(*this, m, g, amount);
+bool AdjustGovernorIdentityPressure::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    Simulation::Governors::pressure_change(*this, m, g, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a53b0
-bool AdjustGovernorIdentityPressure::Remove(Governors& m, Instance& g) const {
-    pressure_change(*this, m, g, negate(amount));
+bool AdjustGovernorIdentityPressure::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    Simulation::Governors::pressure_change(*this, m, g, Simulation::Governors::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ade40
-bool GovernorAdjustIdentityPerTitle::Initialize(std::optional<Int> amount_q8) {
+bool GovernorAdjustIdentityPerTitle::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23adec0
-bool GovernorAdjustIdentityPerTitle::Apply(Governors& m, Instance& g) const {
+bool GovernorAdjustIdentityPerTitle::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
     g.ChangeIdentityPerTitle(m, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23adee0
-bool GovernorAdjustIdentityPerTitle::Remove(Governors& m, Instance& g) const {
-    g.ChangeIdentityPerTitle(m, negate(amount));
+bool GovernorAdjustIdentityPerTitle::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    g.ChangeIdentityPerTitle(m, Simulation::Governors::negate(amount));
     return true;
 }
 
@@ -1060,50 +1128,50 @@ bool AdjustIgnoreIdentityPressure::Initialize(std::optional<bool> ignore) {
 }
 
 // Linux XP2 RVA 0x23d1b70
-bool AdjustIgnoreIdentityPressure::Apply(Governors& m, Instance& g) const {
+bool AdjustIgnoreIdentityPressure::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
     g.ChangeIgnoreIdentityPressure(m, enabled ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1ba0
-bool AdjustIgnoreIdentityPressure::Remove(Governors& m, Instance& g) const {
+bool AdjustIgnoreIdentityPressure::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
     g.ChangeIgnoreIdentityPressure(m, enabled ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d0d90
-bool AdjustGovernorAlliancePoints::Initialize(std::optional<Int> amount_q8) {
+bool AdjustGovernorAlliancePoints::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d0e10
-bool AdjustGovernorAlliancePoints::Apply(Governors&, Instance& g) const {
+bool AdjustGovernorAlliancePoints::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
     g.ChangeAlliancePoints(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d0e30
-bool AdjustGovernorAlliancePoints::Remove(Governors&, Instance& g) const {
-    g.ChangeAlliancePoints(negate(amount));
+bool AdjustGovernorAlliancePoints::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
+    g.ChangeAlliancePoints(Simulation::Governors::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d0e70
-bool AdjustGovernorGrievenceScore::Initialize(std::optional<Int> score_q8, std::optional<Int> turns_q8) {
+bool AdjustGovernorGrievenceScore::Initialize(std::optional<Simulation::Governors::Int> score_q8, std::optional<Simulation::Governors::Int> turns_q8) {
     score = score_q8.value_or(0) >> 8;
     turns = turns_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d0f40
-bool AdjustGovernorGrievenceScore::Apply(Governors&, Instance& g) const {
+bool AdjustGovernorGrievenceScore::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
     g.AddModifiedGrievancePoints(score, turns);
     return true;
 }
 
 // Linux XP2 RVA 0x23d0f60
-bool AdjustGovernorGrievenceScore::Remove(Governors&, Instance& g) const {
+bool AdjustGovernorGrievenceScore::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
     g.RemoveModifiedGrievancePoints(score, turns);
     return true;
 }
@@ -1115,72 +1183,84 @@ bool AdjustPreventStructuralDamage::Initialize(std::optional<bool> value) {
 }
 
 // Linux XP2 RVA 0x23d6250
-bool AdjustPreventStructuralDamage::Apply(Governors&, Instance& g) const {
+bool AdjustPreventStructuralDamage::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
     g.ChangePreventStructuralDamage(prevent ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6280
-bool AdjustPreventStructuralDamage::Remove(Governors&, Instance& g) const {
+bool AdjustPreventStructuralDamage::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
     g.ChangePreventStructuralDamage(prevent ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23a76e0
-bool AdjustPlayerGovernorPoints::Initialize(std::optional<Int> delta_q8) {
+bool AdjustPlayerGovernorPoints::Initialize(std::optional<Simulation::Governors::Int> delta_q8) {
     amount = delta_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a7760
-bool AdjustPlayerGovernorPoints::Apply(Governors& m) const {
+bool AdjustPlayerGovernorPoints::Apply(GameCore::Player::Governors& m) const {
     m.ChangeGovernorPoints(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7780
-bool AdjustPlayerGovernorPoints::Remove(Governors& m) const {
-    m.ChangeGovernorPoints(negate(amount));
+bool AdjustPlayerGovernorPoints::Remove(GameCore::Player::Governors& m) const {
+    m.ChangeGovernorPoints(Simulation::Governors::negate(amount));
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Governors {
+
 // Linux XP2 RVA 0x28974c0
-void Site::ChangeYieldModifier(Governors& m, Int yield, Int delta) {
+void Site::ChangeYieldModifier(GameCore::Player::Governors& m, Int yield, Int delta) {
     if (!yields) throw std::logic_error("governor yield modifier needs CityYields");
     auto& percent = yields->effects.at(yield).modifier_percent;
     percent = add(percent, delta);
     if (m.events.report) m.events.report(0xef1e2348, identity.owner, yield, -1, key());
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23491f0
-bool AdjustCityYieldModifier::Initialize(std::span<const Int> yield_types, std::span<const Int> amounts_q8) {
+bool AdjustCityYieldModifier::Initialize(std::span<const Simulation::Governors::Int> yield_types, std::span<const Simulation::Governors::Int> amounts_q8) {
     yields.clear();
     amounts.clear();
     yields.reserve(32);
     amounts.reserve(32);
-    for (Int yield : yield_types.first(std::min<std::size_t>(32, yield_types.size())))
+    for (Simulation::Governors::Int yield : yield_types.first(std::min<std::size_t>(32, yield_types.size())))
         yields.push_back(yield);
-    for (Int value : amounts_q8.first(std::min<std::size_t>(32, amounts_q8.size())))
+    for (Simulation::Governors::Int value : amounts_q8.first(std::min<std::size_t>(32, amounts_q8.size())))
         amounts.push_back(value >> 8);
     return true;
 }
 
 // Linux XP2 RVA 0x2349350
-bool AdjustCityYieldModifier::Apply(Governors& m, Site& city) const {
+bool AdjustCityYieldModifier::Apply(GameCore::Player::Governors& m, Simulation::Governors::Site& city) const {
     for (std::size_t i = 0; i < yields.size() && i < amounts.size(); ++i)
         city.ChangeYieldModifier(m, yields[i], amounts[i]);
     return true;
 }
 
 // Linux XP2 RVA 0x23493e0
-bool AdjustCityYieldModifier::Remove(Governors& m, Site& city) const {
+bool AdjustCityYieldModifier::Remove(GameCore::Player::Governors& m, Simulation::Governors::Site& city) const {
     for (std::size_t i = 0; i < yields.size() && i < amounts.size(); ++i)
-        city.ChangeYieldModifier(m, yields[i], negate(amounts[i]));
+        city.ChangeYieldModifier(m, yields[i], Simulation::Governors::negate(amounts[i]));
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Governors {
+
 // Linux XP2 RVA 0x2897650
-void Site::ChangeYieldModifierPerGovernorTitle(Governors& m, Int yield, Int delta_q8) {
+void Site::ChangeYieldModifierPerGovernorTitle(GameCore::Player::Governors& m, Int yield, Int delta_q8) {
     if (!yields) throw std::logic_error("governor title modifier needs CityYields");
     auto& percent = yields->effects.at(yield).per_title_percent_q8;
     percent = add(percent, delta_q8);
@@ -1193,97 +1273,109 @@ Int Site::GetYieldModifierPerGovernorTitle(Int yield) const {
     return yields->effects.at(yield).per_title_percent_q8;
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23a3ee0
-bool AdjustCityYieldModifierPerGovernorTitle::Initialize(std::optional<Int> yield_type,
-                                                         std::optional<Int> amount) {
+bool AdjustCityYieldModifierPerGovernorTitle::Initialize(std::optional<Simulation::Governors::Int> yield_type,
+                                                         std::optional<Simulation::Governors::Int> amount) {
     yield = yield_type.value_or(-1);
-    amount_q8 = static_cast<Int>(static_cast<Hash>(amount.value_or(0) >> 8) << 8);
+    amount_q8 = static_cast<Simulation::Governors::Int>(static_cast<Simulation::Governors::Hash>(amount.value_or(0) >> 8) << 8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3fb0
-bool AdjustCityYieldModifierPerGovernorTitle::Apply(Governors& m, Site& site) const {
+bool AdjustCityYieldModifierPerGovernorTitle::Apply(GameCore::Player::Governors& m, Simulation::Governors::Site& site) const {
     site.ChangeYieldModifierPerGovernorTitle(m, yield, amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3ff0
-bool AdjustCityYieldModifierPerGovernorTitle::Remove(Governors& m, Site& site) const {
-    site.ChangeYieldModifierPerGovernorTitle(m, yield, negate(amount_q8));
+bool AdjustCityYieldModifierPerGovernorTitle::Remove(GameCore::Player::Governors& m, Simulation::Governors::Site& site) const {
+    site.ChangeYieldModifierPerGovernorTitle(m, yield, Simulation::Governors::negate(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x23a29c0
-bool AdjustCityAmenitiesFromGovernors::Initialize(std::optional<Int> amount_q8) {
+bool AdjustCityAmenitiesFromGovernors::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a2a40
-bool AdjustCityAmenitiesFromGovernors::Apply(Governors&, Site& site) const {
+bool AdjustCityAmenitiesFromGovernors::Apply(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
     if (!site.amenities) throw std::logic_error("governor amenities need AmenitySources");
     site.amenities->ChangeAmenitiesFromGovernors(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2a60
-bool AdjustCityAmenitiesFromGovernors::Remove(Governors&, Site& site) const {
+bool AdjustCityAmenitiesFromGovernors::Remove(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
     if (!site.amenities) throw std::logic_error("governor amenities need AmenitySources");
-    site.amenities->ChangeAmenitiesFromGovernors(negate(amount));
+    site.amenities->ChangeAmenitiesFromGovernors(Simulation::Governors::negate(amount));
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Governors {
+
 namespace {
 
-std::optional<Int> recipient(Governors& m, Instance& g) {
+std::optional<Int> recipient(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) {
     const auto* city = g.EditAssignedCity(m);
     if (!city) return {};
     if (!m.envoys) throw std::logic_error("governor influence effect needs EnvoyOrders");
     const auto owner = city->identity.owner;
-    if (!influence::CanReceiveInfluenceFrom(m.envoys->Target(owner, g.GetOwner()), g.GetOwner()))
+    if (!Influence::CanReceiveInfluenceFrom(m.envoys->Target(owner, g.GetOwner()), g.GetOwner()))
         return {};
     return owner;
 }
 
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23adb00
-bool GovernorAdjustCityTokensGranted::Initialize(std::optional<Int> amount_q8) {
+bool GovernorAdjustCityTokensGranted::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23adb80
-bool GovernorAdjustCityTokensGranted::Apply(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
+bool GovernorAdjustCityTokensGranted::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
         m.envoys->ChangeVirtualTokensReceived(*city, g.GetOwner(), amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23adc00
-bool GovernorAdjustCityTokensGranted::Remove(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
-        m.envoys->ChangeVirtualTokensReceived(*city, g.GetOwner(), negate(amount));
+bool GovernorAdjustCityTokensGranted::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
+        m.envoys->ChangeVirtualTokensReceived(*city, g.GetOwner(), Simulation::Governors::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23adca0
-bool GovernorAdjustCityTokensGrantedModifier::Initialize(std::optional<Int> percent_q8) {
+bool GovernorAdjustCityTokensGrantedModifier::Initialize(std::optional<Simulation::Governors::Int> percent_q8) {
     percent = percent_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23add20
-bool GovernorAdjustCityTokensGrantedModifier::Apply(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
+bool GovernorAdjustCityTokensGrantedModifier::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
         m.envoys->ChangeTokensReceivedModifier(*city, g.GetOwner(), percent);
     return true;
 }
 
 // Linux XP2 RVA 0x23adda0
-bool GovernorAdjustCityTokensGrantedModifier::Remove(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
-        m.envoys->ChangeTokensReceivedModifier(*city, g.GetOwner(), negate(percent));
+bool GovernorAdjustCityTokensGrantedModifier::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
+        m.envoys->ChangeTokensReceivedModifier(*city, g.GetOwner(), Simulation::Governors::negate(percent));
     return true;
 }
 
@@ -1291,15 +1383,15 @@ bool GovernorAdjustCityTokensGrantedModifier::Remove(Governors& m, Instance& g) 
 bool GovernorAdjustCityCopyLuxuriesForImport::Initialize() { return true; }
 
 // Linux XP2 RVA 0x23ada00
-bool GovernorAdjustCityCopyLuxuriesForImport::Apply(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
+bool GovernorAdjustCityCopyLuxuriesForImport::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
         m.envoys->IncrementCopyLuxuriesCount(*city, g.GetOwner());
     return true;
 }
 
 // Linux XP2 RVA 0x23ada70
-bool GovernorAdjustCityCopyLuxuriesForImport::Remove(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
+bool GovernorAdjustCityCopyLuxuriesForImport::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
         m.envoys->DecrementCopyLuxuriesCount(*city, g.GetOwner());
     return true;
 }
@@ -1308,55 +1400,59 @@ bool GovernorAdjustCityCopyLuxuriesForImport::Remove(Governors& m, Instance& g) 
 bool GovernorAdjustCityCopyStrategicsForImport::Initialize() { return true; }
 
 // Linux XP2 RVA 0x23dca70
-bool GovernorAdjustCityCopyStrategicsForImport::Apply(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
+bool GovernorAdjustCityCopyStrategicsForImport::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
         m.envoys->IncrementCopyStrategicsCount(*city, g.GetOwner());
     return true;
 }
 
 // Linux XP2 RVA 0x23dcae0
-bool GovernorAdjustCityCopyStrategicsForImport::Remove(Governors& m, Instance& g) const {
-    if (auto city = recipient(m, g))
+bool GovernorAdjustCityCopyStrategicsForImport::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
+    if (auto city = Simulation::Governors::recipient(m, g))
         m.envoys->DecrementCopyStrategicsCount(*city, g.GetOwner());
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x23e5ae0
-void Governors::OnGovernorEstablished(Instance* g, Site* city) {
+void Governors::OnGovernorEstablished(GameCore::Governor::Instance* g, Simulation::Governors::Site* city) {
     if (!g || !city || g->GetType() == -1 || !g->GetDefinition(rules)) return;
-    attach(*this, *g, -1);
+    Simulation::Governors::attach(*this, *g, -1);
 }
 
 // Linux XP2 RVA 0x23e60e0
-void Governors::OnGovernorPromoted(Instance* g, Int promotion) {
+void Governors::OnGovernorPromoted(GameCore::Governor::Instance* g, Simulation::Governors::Int promotion) {
     if (!g || promotion == -1 || g->GetType() == -1) return;
     const auto* def = g->GetDefinition(rules);
     if (!def) return;
     const bool established = g->IsEstablished();
     bool disabled = def->cannot_assign;
     for (const auto& row : rules.assignment_rules) {
-        if (row && prevents_assignment(*row, *def)) {
+        if (row && Simulation::Governors::prevents_assignment(*row, *def)) {
             disabled = true;
             break;
         }
     }
-    if (established || disabled) attach(*this, *g, promotion);
+    if (established || disabled) Simulation::Governors::attach(*this, *g, promotion);
 }
 
 // Linux XP2 RVA 0x23e5ee0
-void Governors::OnGovernorRemovedFromCity(Instance* g, Site* city) {
+void Governors::OnGovernorRemovedFromCity(GameCore::Governor::Instance* g, Simulation::Governors::Site* city) {
     if (!g || !city) return;
     if (game_effects) game_effects->Detach(*g);
     for (auto index : std::exchange(g->attached, {}))
-        ApplyGovernorRow(*this, *g, g->EditAssignedCity(*this), index, true);
+        Simulation::Governors::ApplyGovernorRow(*this, *g, g->EditAssignedCity(*this), index, true);
 }
 
-} // namespace c6::governors
+} // namespace GameCore::Player
 
-namespace c6::governors {
+namespace GameCore::Definition {
 
 // XP2 pending 0x2118eb0
-const GameCore::Definition::SecretSocietyReferenceCollection & Definition::GetSecretSocietyCollection() const {
+const GameCore::Definition::SecretSocietyReferenceCollection & Governor::GetSecretSocietyCollection() const {
     /* XP2 assembly
     0x2118eb0: lea    rax,[rdi+0x88]
     0x2118eb7: ret
@@ -1365,46 +1461,46 @@ const GameCore::Definition::SecretSocietyReferenceCollection & Definition::GetSe
 }
 
 // Linux XP2 RVA 0x21fb3e0
-void Definition::SetDescription(const char* value) {
+void Governor::SetDescription(const char* value) {
     description = value ? value : "";
 }
 
 // Linux XP2 RVA 0x21fb400
-void Definition::SetGovernorType(const char* value) {
+void Governor::SetGovernorType(const char* value) {
     governor_type = value ? value : "";
-    hash = value ? c6::initialization::MakeHash(governor_type.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(governor_type.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x21fb440
-void Definition::SetImage(const char* value) {
+void Governor::SetImage(const char* value) {
     image = value ? value : "";
 }
 
 // Linux XP2 RVA 0x21fb460
-void Definition::SetName(const char* value) {
+void Governor::SetName(const char* value) {
     name = value ? value : "";
 }
 
 // Linux XP2 RVA 0x21fb480
-void Definition::SetShortTitle(const char* value) {
+void Governor::SetShortTitle(const char* value) {
     short_title = value ? value : "";
 }
 
 // Linux XP2 RVA 0x21fb4a0
-void Definition::SetTitle(const char* value) {
+void Governor::SetTitle(const char* value) {
     title = value ? value : "";
 }
 
 // Linux XP2 RVA 0x21fb4c0
-void Definition::SetTraitType(const char* value) {
+void Governor::SetTraitType(const char* value) {
     if (value) trait_type = value;
     else trait_type.reset();
-    if (value) trait = c6::initialization::MakeHash(trait_type->c_str());
+    if (value) trait = GameCore::Utilities::MakeHash(trait_type->c_str());
     else trait.reset();
 }
 
 // XP2 pending 0x2236850
-void Definition::Construct() {
+void Governor::Construct() {
     /* XP2 assembly
     0x2236850: push   rbp
     0x2236851: push   r15
@@ -1486,28 +1582,28 @@ void Definition::Construct() {
 }
 
 // Linux XP2 RVA 0x2236960
-void Definition::SetDatabaseRowId(std::int32_t value) {
+void Governor::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x2236970
-void Definition::SetIsAssignCityState(bool value) {
+void Governor::SetIsAssignCityState(bool value) {
     city_state = value;
 }
 
 // Linux XP2 RVA 0x2236980
-void Definition::SetIdentityPressure(std::int32_t value) {
+void Governor::SetIdentityPressure(std::int32_t value) {
     pressure = value;
 }
 
 // Linux XP2 RVA 0x2236990
-void Definition::SetTransitionStrength(std::int32_t value) {
+void Governor::SetTransitionStrength(std::int32_t value) {
     transition_strength = value;
 }
 
 // XP2 pending 0x227c760
 // XP2 pending 0x227c7d0
-void Definition::Destruct() {
+void Governor::Destruct() {
     /* XP2 assembly
     0x227c760: push   rbx
     0x227c761: mov    rbx,rdi
@@ -1548,38 +1644,34 @@ void Definition::Destruct() {
 }
 
 // Linux XP2 RVA 0x2294f30
-std::int32_t Definition::GetDatabaseRowId() const {
+std::int32_t Governor::GetDatabaseRowId() const {
     return database_row_id;
 }
 
 // Linux XP2 RVA 0x2295210
-void Definition::SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection) {
+void Governor::SetPromotionCollection(GameCore::Definition::GovernorPromotionReferenceCollection && promotionCollection) {
     promotions = GameCore::Definition::reference_indices(promotionCollection);
 }
 
 // Linux XP2 RVA 0x2295590
-void Definition::SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection) {
+void Governor::SetSecretSocietyCollection(GameCore::Definition::SecretSocietyReferenceCollection && secretSocietyCollection) {
     societies = GameCore::Definition::reference_indices(secretSocietyCollection);
 }
 
 // Linux XP2 RVA 0x22d4070
-void Definition::SetCollectionIndex(std::uint32_t value) {
+void Governor::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231c4a0
-void Definition::ResolveProperties(Database::IDatabaseQuery1* query) {
+void Governor::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x295d3d0
-const char* Definition::GetName() const {
+const char* Governor::GetName() const {
     return name.c_str();
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x21d7130
 std::uint32_t GovernorCannotAssign::GetTypeHash() const {
@@ -1589,7 +1681,7 @@ std::uint32_t GovernorCannotAssign::GetTypeHash() const {
 // Linux XP2 RVA 0x21fb740
 void GovernorCannotAssign::SetGovernorType(const char* value) {
     m_GovernorType = value ? value : "";
-    hash = value ? c6::initialization::MakeHash(m_GovernorType.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(m_GovernorType.c_str()) : 0;
 }
 
 // XP2 pending 0x2236c00
@@ -1669,9 +1761,9 @@ const char* GovernorCannotAssign::GetTypeName() const {
     return m_GovernorType.c_str();
 }
 
-} // namespace c6::governors
+} // namespace GameCore::Definition
 
-namespace c6::governors {
+namespace GameCore::Governor {
 
 // XP2 pending 0x2a37710
 AutoVariableString Instance::toString() const {
@@ -1778,15 +1870,15 @@ AutoVariableString Instance::toString() const {
     ::xp2::unimplemented(0x2a37710);
 }
 
-} // namespace c6::governors
+} // namespace GameCore::Governor
 
-namespace c6::governors {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x242bd00
-void Governors::SetTargetGovernor(Int type) { target = type; }
+void Governors::SetTargetGovernor(Simulation::Governors::Int type) { target = type; }
 
 // Linux XP2 RVA 0x242bd30
-void Governors::ChangeDiplomaticFavor(Int delta) { favor = add(favor, delta); }
+void Governors::ChangeDiplomaticFavor(Simulation::Governors::Int delta) { favor = Simulation::Governors::add(favor, delta); }
 
 // XP2 pending 0x2b09560
 GameCore::Player::Governors * Governors::Create() {
@@ -2133,9 +2225,9 @@ AutoVariableString Governors::toString() const {
     ::xp2::unimplemented(0x2b0ccb0);
 }
 
-} // namespace c6::governors
+} // namespace GameCore::Player
 
-namespace c6::governors {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ce440
 const char* AdjustCanFaithPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUST_CAN_FAITH_PURCHASE_DISTRICTS"; }
@@ -2158,10 +2250,6 @@ void AdjustCanFaithPurchaseDistricts::Construct() {
     ::xp2::unimplemented(0x25e84a0);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23ce520
 const char* AdjustChangeResourcePowerProvidedGovernor::GetTypeName() { return "EFFECT_ADJUST_RESOURCE_POWER_PROVIDED_GOVERNOR"; }
 
@@ -2182,10 +2270,6 @@ void AdjustChangeResourcePowerProvidedGovernor::Construct() {
     */
     ::xp2::unimplemented(0x25e8a00);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23a29a0
 const char* AdjustCityAmenitiesFromGovernors::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS"; }
@@ -2208,10 +2292,6 @@ void AdjustCityAmenitiesFromGovernors::Construct() {
     ::xp2::unimplemented(0x2578210);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23a2ba0
 const char* AdjustCityCanPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUST_CITY_CAN_PURCHASE_DISTRICTS"; }
 
@@ -2232,10 +2312,6 @@ void AdjustCityCanPurchaseDistricts::Construct() {
     */
     ::xp2::unimplemented(0x2578cd0);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23491d0
 const char* AdjustCityYieldModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER"; }
@@ -2276,10 +2352,6 @@ void AdjustCityYieldModifier::Construct() {
     ::xp2::unimplemented(0x247dc90);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23a3ec0
 const char* AdjustCityYieldModifierPerGovernorTitle::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER_PER_GOVERNOR_TITLE"; }
 
@@ -2303,10 +2375,6 @@ void AdjustCityYieldModifierPerGovernorTitle::Construct() {
     ::xp2::unimplemented(0x257f360);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23d02e0
 const char* AdjustExtraHealGovernor::GetTypeName() { return "EFFECT_ADJUST_EXTRA_HEAL_GOVERNOR"; }
 
@@ -2327,10 +2395,6 @@ void AdjustExtraHealGovernor::Construct() {
     */
     ::xp2::unimplemented(0x25f2040);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23d03c0
 const char* AdjustFeatureNoImprovementAppealGovernor::GetTypeName() { return "EFFECT_ADJUST_FEATURE_NO_IMPROVEMENT_APPEAL_GOVERNOR"; }
@@ -2353,10 +2417,6 @@ void AdjustFeatureNoImprovementAppealGovernor::Construct() {
     ::xp2::unimplemented(0x25f25a0);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23d0d70
 const char* AdjustGovernorAlliancePoints::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_ALLIANCE_POINTS"; }
 
@@ -2378,10 +2438,6 @@ void AdjustGovernorAlliancePoints::Construct() {
     ::xp2::unimplemented(0x25f42f0);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23d0e50
 const char* AdjustGovernorGrievenceScore::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_GRIEVENCE_SCORE"; }
 
@@ -2402,10 +2458,6 @@ void AdjustGovernorGrievenceScore::Construct() {
     */
     ::xp2::unimplemented(0x25f4850);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23a5120
 const char* AdjustGovernorIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_IDENTITY_PRESSURE"; }
@@ -2448,10 +2500,6 @@ void AdjustGovernorIdentityPressure::Construct() {
     ::xp2::unimplemented(0x25834d0);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23d1af0
 const char* AdjustIgnoreIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_IGNORE_IDENTITY_PRESSURE"; }
 
@@ -2472,10 +2520,6 @@ void AdjustIgnoreIdentityPressure::Construct() {
     */
     ::xp2::unimplemented(0x25f73d0);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23a76c0
 const char* AdjustPlayerGovernorPoints::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"; }
@@ -2498,10 +2542,6 @@ void AdjustPlayerGovernorPoints::Construct() {
     ::xp2::unimplemented(0x258e110);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23d61d0
 const char* AdjustPreventStructuralDamage::GetTypeName() { return "EFFECT_ADJUST_PREVENT_STRUCTURAL_DAMAGE"; }
 
@@ -2522,10 +2562,6 @@ void AdjustPreventStructuralDamage::Construct() {
     */
     ::xp2::unimplemented(0x2609760);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23ad9d0
 const char* GovernorAdjustCityCopyLuxuriesForImport::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_COPY_LUXURIES_FOR_IMPORT"; }
@@ -2548,10 +2584,6 @@ void GovernorAdjustCityCopyLuxuriesForImport::Construct() {
     ::xp2::unimplemented(0x259f430);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23dca40
 const char* GovernorAdjustCityCopyStrategicsForImport::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_COPY_STRATEGICS_FOR_IMPORT"; }
 
@@ -2572,10 +2604,6 @@ void GovernorAdjustCityCopyStrategicsForImport::Construct() {
     */
     ::xp2::unimplemented(0x261e500);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23adae0
 const char* GovernorAdjustCityTokensGranted::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED"; }
@@ -2598,10 +2626,6 @@ void GovernorAdjustCityTokensGranted::Construct() {
     ::xp2::unimplemented(0x259f990);
 }
 
-} // namespace c6::governors
-
-namespace c6::governors {
-
 // Linux XP2 RVA 0x23adc80
 const char* GovernorAdjustCityTokensGrantedModifier::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED_MODIFIER"; }
 
@@ -2622,10 +2646,6 @@ void GovernorAdjustCityTokensGrantedModifier::Construct() {
     */
     ::xp2::unimplemented(0x259fef0);
 }
-
-} // namespace c6::governors
-
-namespace c6::governors {
 
 // Linux XP2 RVA 0x23ade20
 const char* GovernorAdjustIdentityPerTitle::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_IDENITITY_PER_TITLE"; }
@@ -2648,4 +2668,4 @@ void GovernorAdjustIdentityPerTitle::Construct() {
     ::xp2::unimplemented(0x25a0450);
 }
 
-} // namespace c6::governors
+} // namespace GameEffects::Effects

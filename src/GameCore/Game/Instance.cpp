@@ -14,7 +14,7 @@
 #include <string>
 #include <utility>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 constexpr char snapshot_version[] = "c6-game-v1";
@@ -47,7 +47,7 @@ void require_end(std::istream& input) {
     }
 }
 
-Random& named_stream(Game& game, const std::string& name) {
+GameCore::Random& named_stream(GameCore::Game::Instance& game, const std::string& name) {
     if (name == "gameplay") {
         return game.GetSyncRandom();
     }
@@ -75,18 +75,18 @@ std::pair<std::uint32_t, City> read_city(std::istream& input) {
     return {id, city};
 }
 
-void add_city(Game& game, const std::pair<std::uint32_t, City>& city) {
+void add_city(GameCore::Game::Instance& game, const std::pair<std::uint32_t, City>& city) {
     if (!game.cities.insert(city).second) {
         throw std::invalid_argument("duplicate city ID");
     }
 }
 
-void write_random(std::ostream& output, const Random& random) {
+void write_random(std::ostream& output, const GameCore::Random& random) {
     output << ' ' << random.seed << ' ' << random.calls << ' ' << random.resets
            << ' ' << random.locks << ' ' << static_cast<unsigned>(random.sync);
 }
 
-void read_random(std::istream& input, Random& random) {
+void read_random(std::istream& input, GameCore::Random& random) {
     random.seed = read_number<std::uint32_t>(input, "random seed");
     random.calls = read_number<std::uint32_t>(input, "random calls");
     random.resets = read_number<std::uint32_t>(input, "random resets");
@@ -94,7 +94,7 @@ void read_random(std::istream& input, Random& random) {
     random.sync = read_number<std::uint8_t>(input, "random sync");
 }
 
-void write_snapshot(std::ostream& output, const Game& game) {
+void write_snapshot(std::ostream& output, const GameCore::Game::Instance& game) {
     std::ostringstream snapshot;
     snapshot.imbue(std::locale::classic());
     snapshot << snapshot_version;
@@ -108,11 +108,11 @@ void write_snapshot(std::ostream& output, const Game& game) {
     output << snapshot.str() << '\n';
 }
 
-void restore_snapshot(std::istream& input, Game& game) {
+void restore_snapshot(std::istream& input, GameCore::Game::Instance& game) {
     if (read_token(input, "snapshot version") != snapshot_version) {
         throw std::invalid_argument("unsupported game snapshot version");
     }
-    Game restored;
+    GameCore::Game::Instance restored;
     read_random(input, restored.EditSyncRandom());
     read_random(input, restored.map);
     read_random(input, restored.policy);
@@ -125,11 +125,11 @@ void restore_snapshot(std::istream& input, Game& game) {
     game = std::move(restored);
 }
 
-void setup(std::istream& input, Game& game) {
+void setup(std::istream& input, GameCore::Game::Instance& game) {
     if (game.initialized) {
         throw std::invalid_argument("game setup has already completed");
     }
-    Game configured;
+    GameCore::Game::Instance configured;
     configured.gameplay.SetSynchronous(true);
     configured.gameplay.Initialize(read_number<std::uint32_t>(input, "gameplay seed"));
     configured.map.Initialize(read_number<std::uint32_t>(input, "map seed"));
@@ -139,7 +139,7 @@ void setup(std::istream& input, Game& game) {
     game = std::move(configured);
 }
 
-City apply_growth(std::istream& input, Game& game) {
+City apply_growth(std::istream& input, GameCore::Game::Instance& game) {
     const auto id = read_number<std::uint32_t>(input, "city ID");
     const auto delta = read_number<std::int32_t>(input, "delta_q8");
     require_end(input);
@@ -151,7 +151,7 @@ City apply_growth(std::istream& input, Game& game) {
     if (std::int64_t{next.growth.GetFood()} + delta > INT32_MAX) {
         throw std::invalid_argument("food exceeds the signed 32-bit Q8 range");
     }
-    CityGrowth::AddGrowth(next, delta, standard);
+    GameCore::City::Growth::AddGrowth(next, delta, standard);
     entry->second = next;
     return next;
 }
@@ -159,68 +159,76 @@ City apply_growth(std::istream& input, Game& game) {
 }  // namespace
 
 // Linux XP2 RVA 0x1fe7230
-Random& SyncRandomVariable::edit() noexcept {
-    return FAutoVariable<Random>::Edit(value, [this](Random&) noexcept {
+GameCore::Random& SyncRandomVariable::edit() noexcept {
+    return FAutoVariable<GameCore::Random>::Edit(value, [this](GameCore::Random&) noexcept {
         if (changed) *changed = true;
     });
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2662460
-Random& Game::EditSyncRandom() noexcept {
-    return SyncRandomVariable{gameplay, &gameplay_changed}.edit();
+GameCore::Random& Instance::EditSyncRandom() noexcept {
+    return Simulation::SyncRandomVariable{gameplay, &gameplay_changed}.edit();
 }
 
 // Linux XP2 RVA 0x28e8af0
-Random& Game::GetSyncRandom() noexcept {
-    return SyncRandomVariable{gameplay, &gameplay_changed}.edit();
+GameCore::Random& Instance::GetSyncRandom() noexcept {
+    return Simulation::SyncRandomVariable{gameplay, &gameplay_changed}.edit();
 }
 
 // Linux XP2 RVA 0x2d7b4d0
-const Random& Game::GetSyncRandom() const noexcept {
+const GameCore::Random& Instance::GetSyncRandom() const noexcept {
     return gameplay;
 }
 
 // Linux XP2 RVA 0x2661cb0
-bool Game::IsTurnProcessing(const Processor& processor) const noexcept {
+bool Instance::IsTurnProcessing(const GameCore::Phase::Processor& processor) const noexcept {
     return processor.IsTurnProcessing();
 }
 
 // Linux XP2 RVA 0x2661cc0
-bool Game::IsHumanFirstActivated(const Processor& processor) const noexcept {
+bool Instance::IsHumanFirstActivated(const GameCore::Phase::Processor& processor) const noexcept {
     return processor.IsHumanFirstActivated();
 }
 
 // Linux XP2 RVA 0x2661cd0
-std::int32_t Game::GetCurrentTurnPhase(const Processor& processor) noexcept {
+std::int32_t Instance::GetCurrentTurnPhase(const GameCore::Phase::Processor& processor) noexcept {
     return processor.GetCurrentPhase();
 }
 
 // Linux XP2 RVA 0x2661ce0
-bool Game::IsAllowStrategicCommands(const Processor& processor, std::int32_t player) {
+bool Instance::IsAllowStrategicCommands(const GameCore::Phase::Processor& processor, std::int32_t player) {
     return processor.IsAllowStrategicCommands(player);
 }
 
 // Linux XP2 RVA 0x2661cf0
-bool Game::IsAllowTacticalCommands(const Processor& processor, std::int32_t player) {
+bool Instance::IsAllowTacticalCommands(const GameCore::Phase::Processor& processor, std::int32_t player) {
     return processor.IsAllowTacticalCommands(player);
 }
 
 // Linux XP2 RVA 0x2661d10
-std::uint32_t Game::GetCurrentTurnSegment(const Processor& processor) {
+std::uint32_t Instance::GetCurrentTurnSegment(const GameCore::Phase::Processor& processor) {
     return processor.GetCurrentTurnSegment();
 }
 
 // Linux XP2 RVA 0x20de950
-const GameCore::Game::GlobalParameters& Game::GetParameters() {
+const GameCore::Game::GlobalParameters& Instance::GetParameters() {
     return parameters;
 }
 
-Game::Game(const Game& other) {
+Instance::Instance(const Instance& other) {
     // Random's copy constructor clears locks. Game copies preserve the full state.
     *this = other;
 }
 
-void game_command(std::istream& input, std::ostream& output, Game& game) {
+} // namespace GameCore::Game
+
+namespace Simulation {
+
+void game_command(std::istream& input, std::ostream& output, GameCore::Game::Instance& game) {
     std::string line;
     if (!std::getline(input, line)) {
         throw std::invalid_argument("missing game command");
@@ -262,7 +270,7 @@ void game_command(std::istream& input, std::ostream& output, Game& game) {
     } else if (command == "combat") {
         const auto parameters = read_combat_inputs(fields);
         require_end(fields);
-        Random gameplay;
+        GameCore::Random gameplay;
         gameplay = game.gameplay;
         const auto damage = CalculateDamage(parameters, &gameplay);
         game.EditSyncRandom() = gameplay;
@@ -273,12 +281,12 @@ void game_command(std::istream& input, std::ostream& output, Game& game) {
     }
 }
 
-}  // namespace c6
+}  // namespace Simulation
 
-namespace c6 {
+namespace GameCore::Game {
 
 // XP2 pending 0x1fcc330
-GameCore::AI::GlobalAi & Game::GetGlobalAi() {
+GameCore::AI::GlobalAi & Instance::GetGlobalAi() {
     /* XP2 assembly
     0x1fcc330: mov    rax,QWORD PTR [rdi+0x258]
     0x1fcc337: ret
@@ -287,7 +295,7 @@ GameCore::AI::GlobalAi & Game::GetGlobalAi() {
 }
 
 // XP2 pending 0x21043d0
-const GameCore::AI::GlobalAi & Game::GetGlobalAi() const {
+const GameCore::AI::GlobalAi & Instance::GetGlobalAi() const {
     /* XP2 assembly
     0x21043d0: mov    rax,QWORD PTR [rdi+0x258]
     0x21043d7: ret
@@ -296,7 +304,7 @@ const GameCore::AI::GlobalAi & Game::GetGlobalAi() const {
 }
 
 // XP2 pending 0x21043e0
-GameCore::AI::GlobalAi & Game::EditGlobalAi() {
+GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
     /* XP2 assembly
     0x21043e0: mov    rax,QWORD PTR [rdi+0x258]
     0x21043e7: ret
@@ -305,7 +313,7 @@ GameCore::AI::GlobalAi & Game::EditGlobalAi() {
 }
 
 // XP2 pending 0x21043f0
-bool Game::HasGlobalAi() const {
+bool Instance::HasGlobalAi() const {
     /* XP2 assembly
     0x21043f0: cmp    QWORD PTR [rdi+0x258],0x0
     0x21043f8: setne  al
@@ -315,7 +323,7 @@ bool Game::HasGlobalAi() const {
 }
 
 // XP2 pending 0x2660bf0
-void Game::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2660bf0: push   rbx
     0x2660bf1: mov    rbx,rdi
@@ -328,7 +336,7 @@ void Game::Destruct() {
 }
 
 // XP2 pending 0x2661690
-bool Game::RestoreVisualState() {
+bool Instance::RestoreVisualState() {
     /* XP2 assembly
     0x2661690: push   rbp
     0x2661691: push   r15
@@ -420,7 +428,7 @@ bool Game::RestoreVisualState() {
 }
 
 // XP2 pending 0x26617c0
-bool Game::InitializeVisualState() {
+bool Instance::InitializeVisualState() {
     /* XP2 assembly
     0x26617c0: push   rbp
     0x26617c1: push   r15
@@ -512,17 +520,17 @@ bool Game::InitializeVisualState() {
 }
 
 // Linux XP2 RVA 0x2661d00
-const char* Game::GetCurrentTurnPhaseName(const Processor& processor) {
+const char* Instance::GetCurrentTurnPhaseName(const GameCore::Phase::Processor& processor) {
     return processor.GetPhaseName();
 }
 
 // Linux XP2 RVA 0x2661d20
-const char* Game::GetCurrentTurnSegmentName(const Processor& processor) {
+const char* Instance::GetCurrentTurnSegmentName(const GameCore::Phase::Processor& processor) {
     return processor.GetCurrentTurnSegmentName();
 }
 
 // XP2 pending 0x2661dc0
-uint32_t Game::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) {
+uint32_t Instance::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) {
     /* XP2 assembly
     0x2661dc0: mov    edi,esi
     0x2661dc2: mov    esi,edx
@@ -532,7 +540,7 @@ uint32_t Game::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool s
 }
 
 // XP2 pending 0x2661dd0
-uint32_t Game::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) {
+uint32_t Instance::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID, bool onlyCountFinishedPlayers) {
     /* XP2 assembly
     0x2661dd0: mov    edi,esi
     0x2661dd2: mov    esi,edx
@@ -542,7 +550,7 @@ uint32_t Game::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerID,
 }
 
 // XP2 pending 0x2661de0
-uint32_t Game::GetBasePhaseTimeLimit() {
+uint32_t Instance::GetBasePhaseTimeLimit() {
     /* XP2 assembly
     0x2661de0: jmp    1e45aa0 <GameCore::Phase::Processor::GetPhaseTimeLimit()@plt>
     */
@@ -550,7 +558,7 @@ uint32_t Game::GetBasePhaseTimeLimit() {
 }
 
 // XP2 pending 0x2667800
-GameCore::GameSummary::Instance & Game::EditGameSummary() {
+GameCore::GameSummary::Instance & Instance::EditGameSummary() {
     /* XP2 assembly
     0x2667800: mov    rax,QWORD PTR [rdi+0x270]
     0x2667807: ret
@@ -559,7 +567,7 @@ GameCore::GameSummary::Instance & Game::EditGameSummary() {
 }
 
 // XP2 pending 0x2667a40
-bool Game::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2667a40: test   esi,esi
     0x2667a42: sete   al
@@ -569,7 +577,7 @@ bool Game::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2667a50
-bool Game::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2667a50: test   esi,esi
     0x2667a52: sete   al
@@ -579,7 +587,7 @@ bool Game::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x27a1060
-const GameCore::Analysis::Manager & Game::GetAnalysisManager() const {
+const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {
     /* XP2 assembly
     0x27a1060: mov    rax,QWORD PTR [rdi+0x290]
     0x27a1067: ret
@@ -588,7 +596,7 @@ const GameCore::Analysis::Manager & Game::GetAnalysisManager() const {
 }
 
 // XP2 pending 0x290d950
-GameCore::GameSummary::Instance & Game::GetGameSummary() {
+GameCore::GameSummary::Instance & Instance::GetGameSummary() {
     /* XP2 assembly
     0x290d950: mov    rax,QWORD PTR [rdi+0x270]
     0x290d957: ret
@@ -597,12 +605,12 @@ GameCore::GameSummary::Instance & Game::GetGameSummary() {
 }
 
 // Linux XP2 RVA 0x2cb3d90
-GameCore::Game::GameID Game::GetComponentID() {
+GameCore::Game::GameID Instance::GetComponentID() {
     return {-1, 4, 0};
 }
 
 // XP2 pending 0x2d7b500
-const GameCore::GameSummary::Instance & Game::GetGameSummary() const {
+const GameCore::GameSummary::Instance & Instance::GetGameSummary() const {
     /* XP2 assembly
     0x2d7b500: mov    rax,QWORD PTR [rdi+0x270]
     0x2d7b507: ret
@@ -611,7 +619,7 @@ const GameCore::GameSummary::Instance & Game::GetGameSummary() const {
 }
 
 // XP2 pending 0x2662420
-Game::ComponentEntry::ComponentEntry() {
+Instance::ComponentEntry::ComponentEntry() {
     /* XP2 assembly
     0x2662420: push   rbx
     0x2662421: mov    rbx,rdi
@@ -625,7 +633,7 @@ Game::ComponentEntry::ComponentEntry() {
 }
 
 // XP2 pending 0x2662440
-Game::ComponentEntry::~ComponentEntry() {
+Instance::ComponentEntry::~ComponentEntry() {
     /* XP2 assembly
     0x2662440: push   rbx
     0x2662441: mov    rbx,rdi
@@ -640,7 +648,7 @@ Game::ComponentEntry::~ComponentEntry() {
 }
 
 // XP2 pending 0x2694ec0
-Game::ComponentEntry::ComponentEntry(Game::ComponentEntry &&) {
+Instance::ComponentEntry::ComponentEntry(Instance::ComponentEntry &&) {
     /* XP2 assembly
     0x2694ec0: push   r14
     0x2694ec2: push   rbx
@@ -664,4 +672,4 @@ Game::ComponentEntry::ComponentEntry(Game::ComponentEntry &&) {
     ::xp2::unimplemented(0x2694ec0);
 }
 
-} // namespace c6
+} // namespace GameCore::Game

@@ -141,17 +141,17 @@ void Instance::Initialize(const GameCore::City::Instance * pkCity, bool bInitial
 }
 
 // Linux XP2 RVA 0x271a7c0
-void Instance::Fill(const GameCore::City::Instance* city, Values& values, const c6::city_transfer::World& transfers) {
+void Instance::Fill(const GameCore::City::Instance* city, Values& values, const Simulation::CityTransfer::World& transfers) {
     Fill(city, &values.m_kConstants);
     Fill(city, &values.m_kVariants, false, transfers);
     // GetCityYields requests steps. The simulator retains only the raw
     // components and their bounds, without localized history.
-    std::vector<c6::GameAttribute> yields;
+    std::vector<Simulation::GameAttribute> yields;
     city->GetCityYields(yields);
     values.m_axCityYields.clear();
     values.m_axCityYields.reserve(yields.size());
-    using Q8 = c6::FixedPointT<8>;
-    auto copyBounds = [](TrackedValue& target, const c6::TrackedValue& source) {
+    using Q8 = FixedPointT<8>;
+    auto copyBounds = [](TrackedValue& target, const Simulation::TrackedValue& source) {
         if (source.minimum_q8) target.SetMinValue(Q8{*source.minimum_q8});
         if (source.maximum_q8) target.SetMaxValue(Q8{*source.maximum_q8});
     };
@@ -316,7 +316,7 @@ void Instance::Update(const GameCore::City::Instance * pkCity, bool bUpdateChild
 }
 
 // Linux XP2 RVA 0x271aa30
-void Instance::Check(const GameCore::City::Instance* city, const Values&, const c6::city_transfer::World& transfers) {
+void Instance::Check(const GameCore::City::Instance* city, const Values&, const Simulation::CityTransfer::World& transfers) {
     Values scratch;
     Fill(city, scratch, transfers);
 }
@@ -375,7 +375,7 @@ void Instance::Fill(const GameCore::City::Instance* city, GameCore::City::Reflec
 }
 
 // Linux XP2 RVA 0x271abe0
-void Instance::Fill(const GameCore::City::Instance* city, GameCore::City::Reflection::Variants1* data, bool, const c6::city_transfer::World& transfers) {
+void Instance::Fill(const GameCore::City::Instance* city, GameCore::City::Reflection::Variants1* data, bool, const Simulation::CityTransfer::World& transfers) {
     data->m_iPopulation = city->city.population;
     data->m_eOwner = PlayerTypes(city->key.owner);
     data->m_eOwnerBeforeOccupation = PlayerTypes(city->identity.owner_before_occupation);
@@ -508,7 +508,7 @@ GameCore::FixedPoint Instance::GetBuildingYield(unsigned int uiBuildingType, uns
 }
 
 // XP2 pending 0x271ad90
-const c6::found_city::BuildingYieldRow * Instance::GetBuildingYields(unsigned int uiBuildingType) const {
+const Simulation::FoundCity::BuildingYieldRow * Instance::GetBuildingYields(unsigned int uiBuildingType) const {
     /* XP2 assembly
     0x271ad90: push   rbp
     0x271ad91: push   rbx
@@ -598,7 +598,7 @@ GameCore::FixedPoint Instance::GetBuildingPotentialYield(unsigned int uiBuilding
 }
 
 // XP2 pending 0x271ae80
-const c6::found_city::BuildingYieldRow * Instance::GetBuildingPotentialYields(unsigned int uiBuildingType, bool bWithCityPower) const {
+const Simulation::FoundCity::BuildingYieldRow * Instance::GetBuildingPotentialYields(unsigned int uiBuildingType, bool bWithCityPower) const {
     /* XP2 assembly
     0x271ae80: push   rbp
     0x271ae81: push   r14
@@ -919,7 +919,7 @@ GameCore::PlayerTypes Instance::GetJustConqueredFrom() const {
 }
 
 // Linux XP2 RVA 0x271b340
-c6::PlotCoord Instance::GetLocation() const {
+Simulation::PlotCoord Instance::GetLocation() const {
     return m_kValues.m_kConstants.m_kLocation;
 }
 

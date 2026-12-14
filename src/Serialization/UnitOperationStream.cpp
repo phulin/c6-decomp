@@ -8,8 +8,12 @@
 
 #include <stdexcept>
 
-namespace c6::skip_turn {
-namespace wire = message_stream;
+namespace Simulation::SkipTurn {
+namespace wire = MessageStream;
+
+}
+
+namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d28970
 UnitOperation::UnitOperation() : type(0x8c0f3f36), name(GetInstanceName()) {}
@@ -21,6 +25,10 @@ std::string_view UnitOperation::GetInstanceName() { return "UnitOperation"; }
 std::unique_ptr<UnitOperation> UnitOperation::CreateMessage() {
     return std::make_unique<UnitOperation>();
 }
+
+} // namespace GameCore::Messages
+
+namespace Simulation::SkipTurn {
 
 void Parameters::WriteStream(std::ostream&) const {
     throw std::invalid_argument("unsupported unit operation parameters");
@@ -70,40 +78,45 @@ std::int32_t ReadAutomation(std::istream& in) {
 
 } // namespace
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d965a0
 bool BaseHandler::Write(std::ostream& out, const Node& node) const {
-    wire::Write(out, std::int32_t{2});
-    WriteSavedDirective(out, node.directive);
-    wire::Write(out, node.flags);
-    wire::Write(out, node.push_turn);
-    WriteActivity(out, node.previous_activity);
-    WriteAutomation(out, node.previous_automation);
+    Simulation::MessageStream::Write(out, std::int32_t{2});
+    Simulation::SkipTurn::WriteSavedDirective(out, node.directive);
+    Simulation::MessageStream::Write(out, node.flags);
+    Simulation::MessageStream::Write(out, node.push_turn);
+    Simulation::SkipTurn::WriteActivity(out, node.previous_activity);
+    Simulation::SkipTurn::WriteAutomation(out, node.previous_automation);
     if (node.parameters) node.parameters->WriteStream(out);
-    else wire::Write(out, std::int32_t{0});
+    else Simulation::MessageStream::Write(out, std::int32_t{0});
     return true;
 }
 
 // Linux XP2 RVA 0x2d96630
 bool BaseHandler::Read(std::istream& in, Node& node) const {
     std::int32_t version;
-    wire::Read(in, version);
-    node.directive = ReadSavedDirective(in);
-    wire::Read(in, node.flags);
-    wire::Read(in, node.push_turn);
-    node.previous_activity = version >= 2 ? ReadActivity(in) : UINT32_MAX;
-    node.previous_automation = version >= 2 ? ReadAutomation(in) : -1;
+    Simulation::MessageStream::Read(in, version);
+    node.directive = Simulation::SkipTurn::ReadSavedDirective(in);
+    Simulation::MessageStream::Read(in, node.flags);
+    Simulation::MessageStream::Read(in, node.push_turn);
+    node.previous_activity = version >= 2 ? Simulation::SkipTurn::ReadActivity(in) : UINT32_MAX;
+    node.previous_automation = version >= 2 ? Simulation::SkipTurn::ReadAutomation(in) : -1;
     node.parameters = MakeParameters();
     if (node.parameters) node.parameters->ReadStream(in);
     else {
         std::int32_t unused;
-        wire::Read(in, unused);
+        Simulation::MessageStream::Read(in, unused);
     }
     return true;
 }
-} // namespace c6::skip_turn
 
-namespace c6::unit_operations {
-namespace wire = message_stream;
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::UnitOperations {
+namespace wire = MessageStream;
 
 // Linux XP2 RVA 0x2d28c40
 void Codec::WriteType(std::ostream& out, Id value) {
@@ -159,16 +172,16 @@ void Codec::ReadRequest(std::istream& in, ops::Request& order) const {
 }
 
 // Linux XP2 RVA 0x2d28ab0
-void Codec::PutInBufferBody(std::ostream& out, const ops::UnitOperation& message) const {
-    wire::Write(out, NotificationTarget{static_cast<std::int16_t>(message.owner),
+void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::UnitOperation& message) const {
+    wire::Write(out, GameCore::Player::ComponentID{static_cast<std::int16_t>(message.owner),
                                         message.component_type, message.unit});
     WriteRequest(out, message.request);
     WriteMode(out, message.mode);
 }
 
 // Linux XP2 RVA 0x2d28af0
-void Codec::SetFromBufferBody(std::istream& in, ops::UnitOperation& message) const {
-    NotificationTarget component;
+void Codec::SetFromBufferBody(std::istream& in, GameCore::Messages::UnitOperation& message) const {
+    GameCore::Player::ComponentID component;
     wire::Read(in, component);
     message.owner = component.owner;
     message.component_type = component.type;
@@ -178,7 +191,7 @@ void Codec::SetFromBufferBody(std::istream& in, ops::UnitOperation& message) con
 }
 
 // Linux XP2 RVA 0x2da66b0
-void Codec::WriteQueue(std::ostream& out, const std::vector<ops::Node>& queue) const {
+void Codec::WriteQueue(std::ostream& out, const std::vector<GameCore::Unit::Operations::Node>& queue) const {
     wire::Write(out, Id{1});
     wire::Write(out, Hash(queue.size()));
     for (const auto& node : queue) {
@@ -190,7 +203,7 @@ void Codec::WriteQueue(std::ostream& out, const std::vector<ops::Node>& queue) c
 }
 
 // Linux XP2 RVA 0x2da6780
-void Codec::ReadQueue(std::istream& in, std::vector<ops::Node>& queue) const {
+void Codec::ReadQueue(std::istream& in, std::vector<GameCore::Unit::Operations::Node>& queue) const {
     Id version;
     Hash count;
     wire::Read(in, version);
@@ -200,24 +213,29 @@ void Codec::ReadQueue(std::istream& in, std::vector<ops::Node>& queue) const {
         wire::Read(in, hash);
         const auto* handler = registry.GetHandlerFromHash(hash);
         if (!handler) continue;
-        ops::Node next;
+        GameCore::Unit::Operations::Node next;
         next.runtime_id = registry.GetHandlerIDFromHash(hash);
         if (handler->Read(in, next)) queue.push_back(std::move(next));
     }
 }
 
+}
+
+namespace GameCore::SharedParameters {
+
 void SingleLocation::WriteStream(std::ostream& out) const {
-    unit_commands::Codec::WriteLocation(out, target, modifiers);
+    Simulation::UnitCommands::Codec::WriteLocation(out, target, modifiers);
 }
 
 void SingleLocation::ReadStream(std::istream& in) {
-    unit_commands::Codec::ReadLocation(in, target, modifiers);
+    Simulation::UnitCommands::Codec::ReadLocation(in, target, modifiers);
 }
-} // namespace c6::unit_operations
 
-namespace c6 {
+} // namespace GameCore::SharedParameters
+
+namespace Simulation {
 namespace {
-namespace wire = message_stream;
+namespace wire = MessageStream;
 using Index = std::int32_t;
 using Key = std::uint32_t;
 
@@ -230,50 +248,50 @@ Key definition_hash(const Table& table, const Rows& rows, Index value) {
 } // namespace
 
 // Linux XP2 RVA 0x2d4ee10
-void WriteImprovement(std::ostream& out, const unit_operations::Improvements& table, Index index) {
+void WriteImprovement(std::ostream& out, const UnitOperations::Improvements& table, Index index) {
     wire::Write(out, definition_hash(table, table.world.yields.defs.improvements, index));
 }
 
 // Linux XP2 RVA 0x2d4ee40
-Index ReadImprovement(std::istream& in, const unit_operations::Improvements& table) {
+Index ReadImprovement(std::istream& in, const UnitOperations::Improvements& table) {
     Key hash;
     wire::Read(in, hash);
     return table.GetTypeIndex(hash);
 }
 
 // Linux XP2 RVA 0x2d4f5e0
-void WriteRoute(std::ostream& out, const builder::Routes& table, Index index) {
+void WriteRoute(std::ostream& out, const GameCore::Map::Route::Builder& table, Index index) {
     wire::Write(out, definition_hash(table, table.definitions, index));
 }
 
 // Linux XP2 RVA 0x2d4f610
-Index ReadRoute(std::istream& in, const builder::Routes& table) {
+Index ReadRoute(std::istream& in, const GameCore::Map::Route::Builder& table) {
     Key hash;
     wire::Read(in, hash);
     return table.GetTypeIndex(hash);
 }
 
 // Linux XP2 RVA 0x2d4ee80
-void WriteResource(std::ostream& out, const trade_operations::Resources& table, Index index) {
+void WriteResource(std::ostream& out, const TradeOperations::Resources& table, Index index) {
     wire::Write(out, definition_hash(table, table.definitions.resources, index));
 }
 
 // Linux XP2 RVA 0x2d4eeb0
-Index ReadResource(std::istream& in, const trade_operations::Resources& table) {
+Index ReadResource(std::istream& in, const TradeOperations::Resources& table) {
     Key hash;
     wire::Read(in, hash);
     return table.GetTypeIndex(hash);
 }
 
 // Linux XP2 RVA 0x2dc20c0
-void unit_operations::BuildParameters::WriteStream(std::ostream& out) const {
+void UnitOperations::BuildParameters::WriteStream(std::ostream& out) const {
     wire::Write(out, Index{1});
     wire::Write(out, modifiers);
     WriteImprovement(out, definitions, improvement);
 }
 
 // Linux XP2 RVA 0x2dc2100
-void unit_operations::BuildParameters::ReadStream(std::istream& in) {
+void UnitOperations::BuildParameters::ReadStream(std::istream& in) {
     Index version;
     wire::Read(in, version);
     wire::Read(in, modifiers);
@@ -281,14 +299,14 @@ void unit_operations::BuildParameters::ReadStream(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2da5280
-void unit_operations::PillageParameters::WriteStream(std::ostream& out) const {
+void UnitOperations::PillageParameters::WriteStream(std::ostream& out) const {
     wire::Write(out, Index{1});
     wire::Write(out, modifiers);
     WriteImprovement(out, definitions, improvement);
 }
 
 // Linux XP2 RVA 0x2da52c0
-void unit_operations::PillageParameters::ReadStream(std::istream& in) {
+void UnitOperations::PillageParameters::ReadStream(std::istream& in) {
     Index version;
     wire::Read(in, version);
     wire::Read(in, modifiers);
@@ -296,14 +314,14 @@ void unit_operations::PillageParameters::ReadStream(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2daa160
-void unit_operations::RepairParameters::WriteStream(std::ostream& out) const {
+void UnitOperations::RepairParameters::WriteStream(std::ostream& out) const {
     wire::Write(out, Index{1});
     wire::Write(out, modifiers);
     WriteImprovement(out, definitions, improvement);
 }
 
 // Linux XP2 RVA 0x2daa1a0
-void unit_operations::RepairParameters::ReadStream(std::istream& in) {
+void UnitOperations::RepairParameters::ReadStream(std::istream& in) {
     Index version;
     wire::Read(in, version);
     wire::Read(in, modifiers);
@@ -311,7 +329,7 @@ void unit_operations::RepairParameters::ReadStream(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2dc3b50
-void builder::AdjacentParameters::WriteStream(std::ostream& out) const {
+void Builder::AdjacentParameters::WriteStream(std::ostream& out) const {
     wire::Write(out, Index{1});
     wire::Write(out, modifiers);
     WriteImprovement(out, definitions, improvement);
@@ -319,7 +337,7 @@ void builder::AdjacentParameters::WriteStream(std::ostream& out) const {
 }
 
 // Linux XP2 RVA 0x2dc3ba0
-void builder::AdjacentParameters::ReadStream(std::istream& in) {
+void Builder::AdjacentParameters::ReadStream(std::istream& in) {
     Index version;
     wire::Read(in, version);
     wire::Read(in, modifiers);
@@ -328,36 +346,41 @@ void builder::AdjacentParameters::ReadStream(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d98d30
-void builder::RouteParameters::WriteStream(std::ostream& out) const {
+void Builder::RouteParameters::WriteStream(std::ostream& out) const {
     wire::Write(out, Index{1});
     wire::Write(out, modifiers);
     WriteRoute(out, routes, route);
 }
 
 // Linux XP2 RVA 0x2d98d70
-void builder::RouteParameters::ReadStream(std::istream& in) {
+void Builder::RouteParameters::ReadStream(std::istream& in) {
     Index version;
     wire::Read(in, version);
     wire::Read(in, modifiers);
     route = ReadRoute(in, routes);
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da04c0
-void trade_operations::MakeTradeRoute::ClassParameters::WriteStream(std::ostream& out) const {
-    wire::Write(out, Index{1});
-    wire::Write(out, modifiers);
-    wire::Write(out, target);
-    wire::Write(out, origin);
-    WriteResource(out, resources, attached);
+void MakeTradeRoute::ClassParameters::WriteStream(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, Simulation::Index{1});
+    Simulation::MessageStream::Write(out, modifiers);
+    Simulation::MessageStream::Write(out, target);
+    Simulation::MessageStream::Write(out, origin);
+    Simulation::WriteResource(out, resources, attached);
 }
 
 // Linux XP2 RVA 0x2da0520
-void trade_operations::MakeTradeRoute::ClassParameters::ReadStream(std::istream& in) {
-    Index version;
-    wire::Read(in, version);
-    wire::Read(in, modifiers);
-    wire::Read(in, target);
-    wire::Read(in, origin);
-    attached = ReadResource(in, resources);
+void MakeTradeRoute::ClassParameters::ReadStream(std::istream& in) {
+    Simulation::Index version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, modifiers);
+    Simulation::MessageStream::Read(in, target);
+    Simulation::MessageStream::Read(in, origin);
+    attached = Simulation::ReadResource(in, resources);
 }
-} // namespace c6
+
+} // namespace GameCore::Unit::Operations

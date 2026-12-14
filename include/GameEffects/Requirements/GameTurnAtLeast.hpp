@@ -4,26 +4,30 @@
 
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct GameConditions;
+
+}
+
+namespace GameEffects::Requirements {
 
 class GameTurnAtLeast : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x250fdd0
-    explicit GameTurnAtLeast(GameConditions& data) : data_(&data) {}
+    explicit GameTurnAtLeast(Simulation::Requirements::GameConditions& data) : data_(&data) {}
     // Linux XP2 RVA 0x237a680
     // Linux XP2 RVA 0x237a6e0
     ~GameTurnAtLeast() override { if (m_OnGameTurnIncrementedEventHandle) m_OnGameTurnIncrementedEventHandle(); }
     // Linux XP2 RVA 0x237a3c0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_GAME_TURN_ATLEAST"; }
-    bool OnInitialize(const Parameters& p) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters& p) override;
     bool IsTurnAtLeast() const;
-    State Test() override;
+    GameEffects::RequirementState Test() override;
     void OnGameTurnIncremented();
 private:
-    GameConditions* data_;
-    Unsubscribe m_OnGameTurnIncrementedEventHandle{};
+    Simulation::Requirements::GameConditions* data_;
+    Simulation::Requirements::Unsubscribe m_OnGameTurnIncrementedEventHandle{};
     std::int32_t m_MinGameTurn{};
     bool m_AdjustForGameSpeed{};
 
@@ -33,4 +37,4 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

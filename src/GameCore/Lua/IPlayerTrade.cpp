@@ -23,7 +23,7 @@ IPlayerTrade::IPlayerTrade() = default;
 int32_t IPlayerTrade::lCountOutgoingRoutes(lua_State* L) {
     const auto* player = GetInstance(L, 1);
     const auto* game = ScriptMapBindings::Get(L).map.world.game.components;
-    Args::pushValue(L, player->CountOutgoingRoutes(game ? c6::components::TradeComponent::Get(*game) : nullptr));
+    Args::pushValue(L, player->CountOutgoingRoutes(game ? Simulation::Components::TradeComponent::Get(*game) : nullptr));
     return 1;
 }
 

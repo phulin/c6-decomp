@@ -7,7 +7,8 @@
 #include <limits>
 #include <stdexcept>
 
-namespace c6::fractal {
+namespace GameCore::Fractal {
+using enum Simulation::Fractal::Flags;
 namespace {
 using UInt = std::uint32_t;
 struct Seed { Id q, r, bias, direction, strength; };
@@ -59,13 +60,13 @@ void Instance::Reset() {
 }
 
 // Linux XP2 RVA 0x2d32b30
-void Instance::Initialize(Id w, Id h, Id grain, Random& rng, Id options, const Instance* rift,
+void Instance::Initialize(Id w, Id h, Id grain, GameCore::Random& rng, Id options, const Instance* rift,
                           Id exp_x, Id exp_y) {
     InitializeInternal(w, h, grain, rng, {}, 0, options, rift, exp_x, exp_y);
 }
 
 // Linux XP2 RVA 0x2d32b70
-void Instance::InitializeInternal(Id w, Id h, Id grain, Random& rng,
+void Instance::InitializeInternal(Id w, Id h, Id grain, GameCore::Random& rng,
                                   std::span<const std::uint8_t> hints, Id, Id options,
                                   const Instance* rift, Id exp_x, Id exp_y) {
     Reset();
@@ -136,7 +137,7 @@ void Instance::InitializeInternal(Id w, Id h, Id grain, Random& rng,
 }
 
 // Linux XP2 RVA 0x2d33430
-void Instance::InitializeHinted(Id w, Id h, Id grain, Random& rng, std::span<const std::uint8_t> hints,
+void Instance::InitializeHinted(Id w, Id h, Id grain, GameCore::Random& rng, std::span<const std::uint8_t> hints,
                                 Id count, Id options, const Instance* rift, Id exp_x, Id exp_y) {
     InitializeInternal(w, h, grain, rng, hints, count, options & ~polar, rift, exp_x, exp_y);
 }
@@ -196,7 +197,7 @@ Id Instance::YieldX(Id x) const {
 }
 
 // Linux XP2 RVA 0x2d33830
-void Instance::RidgeBuilder(Random& rng, Id seed_count, Id ridge_flags, Id ridge_weight,
+void Instance::RidgeBuilder(GameCore::Random& rng, Id seed_count, Id ridge_flags, Id ridge_weight,
                             Id fractal_weight) {
     if (columns <= 0 || rows <= 0) throw std::logic_error("ridges require an initialized fractal");
     std::vector<Seed> seeds;
@@ -204,12 +205,12 @@ void Instance::RidgeBuilder(Random& rng, Id seed_count, Id ridge_flags, Id ridge
     seeds.reserve(seed_count);
     const auto crowded = [&](Id q, Id r) {
         return std::ranges::any_of(seeds, [&](const Seed& other) {
-            return Hexspace::Distance(q - other.q, r - other.r) <= 6;
+            return Simulation::Hexspace::Distance(q - other.q, r - other.r) <= 6;
         });
     };
     for (Id i = 0; i < seed_count; ++i) {
         const Id r = rng.Get(rows);
-        Seed seed{Hexspace::PlotXToX(rng.Get(columns), r), r, 0, 0, 0};
+        Seed seed{Simulation::Hexspace::PlotXToX(rng.Get(columns), r), r, 0, 0, 0};
         if (rng.Get(7) >= 3) seed.bias = rng.Get(7) - 3;
         seed.direction = rng.Get(6);
         if (rng.Get(8) >= 4) seed.strength = rng.Get(8) - 4;
@@ -234,10 +235,10 @@ void Instance::RidgeBuilder(Random& rng, Id seed_count, Id ridge_flags, Id ridge
     const Id weight = std::max(Id(UInt(ridge_weight) + UInt(fractal_weight)), 1);
     for (Id x = 0; x < columns; ++x) {
         for (Id y = 0; y < rows; ++y) {
-            const Id q = Hexspace::PlotXToX(x, y);
+            const Id q = Simulation::Hexspace::PlotXToX(x, y);
             Id nearest = std::numeric_limits<Id>::max(), second = nearest;
             for (const Seed& seed : seeds) {
-                Id distance = Hexspace::Distance(q - seed.q, y - seed.r);
+                Id distance = Simulation::Hexspace::Distance(q - seed.q, y - seed.r);
                 if (ridge_flags) {
                     distance += seed.bias + rng.Get(3);
                     const Id dir = EstimateDirection(seed.q - q, seed.r - y);
@@ -257,11 +258,14 @@ void Instance::RidgeBuilder(Random& rng, Id seed_count, Id ridge_flags, Id ridge
     }
 }
 
-void InitializeMap(Instance& fractal, terrain::Builder& terrain, Id grain, Id extra_flags,
-                   const Instance* rift, Id exp_x, Id exp_y) {
+} // namespace GameCore::Fractal
+
+namespace Simulation::Fractal {
+void InitializeMap(GameCore::Fractal::Instance& fractal, GameCore::Map::Terrain::Builder& terrain, Id grain, Id extra_flags,
+                   const GameCore::Fractal::Instance* rift, Id exp_x, Id exp_y) {
     const auto [width, height] = terrain.world.build.yields.map.GetGridDimensions();
     fractal.Initialize(width, height, grain, terrain.GetRandom(), terrain.GetFractalFlags() | extra_flags,
                        rift, exp_x, exp_y);
 }
 
-} // namespace c6::fractal
+} // namespace Simulation::Fractal

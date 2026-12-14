@@ -7,8 +7,8 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 
 namespace GameCore::Unit::Operations::XP3 {
-namespace sim = c6::skip_turn;
-namespace runtime = c6::unit_operations;
+namespace sim = Simulation::SkipTurn;
+namespace runtime = Simulation::UnitOperations;
 
 // Linux XP2 RVA 0x2dab700
 bool SacrificeUnit::Register(runtime::Registry& registry, Rules& rules) {
@@ -48,18 +48,18 @@ SacrificeUnit::SacrificeUnit(Rules& rules)
 
 namespace {
 
-bool can_sacrifice(const c6::initialization::StartingGrants& grants,
-                   const c6::initialization::StartingUnit& actor,
-                   const c6::initialization::StartingUnit* target) {
+bool can_sacrifice(const Simulation::Initialization::StartingGrants& grants,
+                   const GameCore::Unit::Instance& actor,
+                   const GameCore::Unit::Instance* target) {
     return target && target->GetOwner() == actor.GetOwner() && target->health.GetCombat(true) != 0 &&
-           c6::harvest::GetFormationClass(grants, *target) == 0;
+           Simulation::Harvest::GetFormationClass(grants, *target) == 0;
 }
 
 } // namespace
 
 // Linux XP2 RVA 0x2dab7d0
-bool SacrificeUnit::CanStart(const sim::Manager& actor, const sim::Operation& request,
-                             std::optional<c6::PlotCoord>, bool exclusion, runtime::Results* results) const {
+bool SacrificeUnit::CanStart(const GameCore::Unit::Operations::Manager& actor, const sim::Operation& request,
+                             std::optional<Simulation::PlotCoord>, bool exclusion, runtime::Results* results) const {
     if (!actor.unit.CanMove()) return false;
     const auto* unit = rules.Actor(actor);
     if (!unit || !unit->GetLocation().IsValid()) return false;
@@ -67,17 +67,17 @@ bool SacrificeUnit::CanStart(const sim::Manager& actor, const sim::Operation& re
     const auto origin = unit->GetLocation();
     if (exclusion) return true;
     const auto* parameters = GetParameters(request.parameters.get());
-    const auto target = parameters ? parameters->AsLocation() : c6::PlotCoord::Default();
+    const auto target = parameters ? parameters->AsLocation() : Simulation::PlotCoord::Default();
     if (target.IsValid())
         return map.GetPlotDistance(origin, target) <= 1 && IsValidTile(target, *unit);
     if (!results) return true;
     auto& plots = results->arrays[0x7341ab55];
     plots.clear();
-    const auto collect = [&](c6::PlotCoord tile) {
+    const auto collect = [&](Simulation::PlotCoord tile) {
         if (IsValidTile(tile, *unit)) plots.push_back(map.GetPlotIndex(tile));
     };
     collect(origin);
-    map.IterateRing(origin, 1, [&](const c6::Map::Plot* plot) { if (plot) collect(plot->location); });
+    map.IterateRing(origin, 1, [&](const GameCore::Map::IInstance::Plot* plot) { if (plot) collect(plot->location); });
     results->arrays[0x257d8b5f].assign(plots.size(), 0x34fec04d);
     if (plots.empty())
         results->reports[0x87150719].push_back({runtime::Results::Report::Reason::no_sacrifice});
@@ -85,7 +85,7 @@ bool SacrificeUnit::CanStart(const sim::Manager& actor, const sim::Operation& re
 }
 
 // Linux XP2 RVA 0x2dabb40
-bool SacrificeUnit::IsValidTile(c6::PlotCoord tile, const c6::initialization::StartingUnit& unit) const {
+bool SacrificeUnit::IsValidTile(Simulation::PlotCoord tile, const GameCore::Unit::Instance& unit) const {
     const auto& damage = rules.damage;
     const auto* plot = damage.builder.yields.map.GetPlot(tile);
     if (!plot || !rules.features.IsTileEruptionSusceptible(plot->index)) return false;
@@ -96,14 +96,14 @@ bool SacrificeUnit::IsValidTile(c6::PlotCoord tile, const c6::initialization::St
 }
 
 // Linux XP2 RVA 0x2dabc80
-void SacrificeUnit::Start(sim::Manager& actor, const sim::Node& node, sim::StartData& data) const {
+void SacrificeUnit::Start(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node& node, sim::StartData& data) const {
     data.remove = true;
     auto* unit = rules.Actor(actor);
     if (!unit) return;
     auto& damage = rules.damage;
     auto& grants = damage.builder.game.grants;
     const auto* parameters = GetParameters(node.parameters.get());
-    const auto tile = parameters ? parameters->AsLocation() : c6::PlotCoord::Default();
+    const auto tile = parameters ? parameters->AsLocation() : Simulation::PlotCoord::Default();
     if (!damage.builder.yields.map.GetPlot(tile)) return;
     const auto keys = grants.occupants.GetUnits(tile, unit->GetLocationLayer(grants.occupants));
     // DelayedDestroy removes the victim from the live container during traversal.
@@ -249,7 +249,7 @@ bool SacrificeUnit::MakeRequest(const GameCore::PlotCoord & kWhere, GameCore::Un
 
 // Linux XP2 RVA 0x2dac010
 std::shared_ptr<sim::Parameters> SacrificeUnit::MakeParameters() const {
-    return std::make_shared<runtime::SingleLocation>();
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2dac1d0
@@ -261,13 +261,13 @@ GameCore::Unit::Operations::Types::TypeHash SacrificeUnit::GetOperationHash() {
 SacrificeUnit::~SacrificeUnit() = default;
 
 // Linux XP2 RVA 0x2dac3a0
-runtime::SingleLocation* SacrificeUnit::EditParameters(sim::Parameters* parameters) const {
-    return static_cast<runtime::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* SacrificeUnit::EditParameters(sim::Parameters* parameters) const {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2dac3b0
-const runtime::SingleLocation* SacrificeUnit::GetParameters(const sim::Parameters* parameters) const {
-    return static_cast<const runtime::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* SacrificeUnit::GetParameters(const sim::Parameters* parameters) const {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 } // namespace GameCore::Unit::Operations::XP3

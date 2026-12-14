@@ -7,17 +7,17 @@
 #include <string_view>
 
 namespace {
-using namespace c6;
-using namespace c6::regions;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::Regions;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
 void records() {
-    Instance r;
+    GameCore::Map::Region::Instance r;
     check(r.GetPlotCount() == 0 && r.GetArea() == none && !r.chokepoint &&
           r.links.capacity() >= 4 && r.continent == -1, "new instance");
     r.ChangePlotCount(-3);
@@ -34,8 +34,8 @@ void records() {
     r.BreakLinkTo(42);
     check(r.links == std::vector<Id>{3, 4, 7}, "erase every matching link in order");
 
-    Map map(5, 3, false, false);
-    Container pool(map);
+    GameCore::Map::IInstance map(5, 3, false, false);
+    GameCore::Map::Region::Container pool(map);
     const auto& read = pool;
     pool.Initialize();
     check(&read.map == &map && pool.instances.entries.capacity() >= 16 &&
@@ -76,7 +76,7 @@ void lines() {
     check(v[0] == Cube{0, 1, -1} && v[1] == Cube{0, -1, 1} &&
           v[2] == Cube{0, 1, -1} && Round({.3f, .3f, -.6f}) == Cube{0, 0, 0},
           "round and correct first greatest error");
-    Chokepoint p;
+    GameCore::Map::Region::Chokepoint p;
     check(!p.initialized && p.id == none && p.points.empty(), "new chokepoint");
     p.SetID(5);
     check(p.GetID() == 5 && !p.initialized, "ID alone");
@@ -103,8 +103,8 @@ void lines() {
           p.endpoints.empty() && p.points.empty(), "reset releases the entire chokepoint");
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
-    void Send(movement::Event) override {}
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter {
+    void Send(Simulation::Movement::Event) override {}
     void Run(init::Step, Int, Int) override {}
     bool AIActive() const override { return false; }
     std::uint32_t ComponentCount() const override { return 0; }
@@ -117,39 +117,39 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     void ReportError(init::Error, Id) override { throw std::runtime_error("setup"); }
     bool CanTrain(Id, Int) override { return false; }
     bool CanConstruct(Id, Int) override { return false; }
-    Int PurchaseCost(Id, religion::FaithItem, Int, Int) override { return 0; }
-    void NotifyPurchase(Int, religion::FaithItem, Int) override {}
-    void Notify(Int, religion::FaithNotice) override {}
+    Int PurchaseCost(Id, Simulation::Religion::FaithItem, Int, Int) override { return 0; }
+    void NotifyPurchase(Int, Simulation::Religion::FaithItem, Int) override {}
+    void Notify(Int, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Int, Int, Int) override {}
     void BalanceSignal(Int, Int) override {}
-    void Report(Int, religion::FaithReport) override {}
+    void Report(Int, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Int, Int) override {}
-    void CityChangedReligion(religion::CityReligion&, Int, Int) override {}
-    void ReportReligion(const religion::CityReligion&, Int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
+    void ReportReligion(const GameCore::City::Religion&, Int) override {}
     void PlayerSignal(Int, Int, Int) override {}
-    void SetHasCityConvertedBy(Int, Int, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Int, Int) const override { return false; }
-    Int TradePressure(const religion::CityReligion&, const religion::CityReligion&, Int, bool) const override {
+    Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override {
         return 0;
     }
-    init::Configuration config;
-    Processor processor;
-    Random gameplay{true}, map_rng;
-    Map map;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay{true}, map_rng;
+    GameCore::Map::IInstance map;
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
-    builder::World build{cities, yields};
-    wonders::World land{build};
-    Builder b{land};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    Wonders::World land{build};
+    GameCore::Map::Region::Builder b{land};
     std::vector<std::pair<Int, Int>> writes{};
 
     Fixture(int width, int height, bool wrap = false) : map(width, height, wrap, false) {
@@ -158,7 +158,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         defs.terrains[1].water = true;
         for (auto& tile : build.tiles) tile.area = 33;
         for (auto& p : yields.plots) p.terrain = 0;
-        b.set_continent_type = [&](const Map::Plot& p, Int type) {
+        b.set_continent_type = [&](const GameCore::Map::IInstance::Plot& p, Int type) {
             writes.emplace_back(p.index, type);
             yields.plots.at(p.index).continent = type;
         };
@@ -166,7 +166,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
 };
 
 void cells() {
-    RegionCell cell;
+    GameCore::Map::RegionCell cell;
     check(!cell.Order() && !cell.IsRegion() && !cell.IsChokePoint() && !cell.HasBeenPruned() &&
           cell.Center() == Center{} && cell.Radius() == 0, "default graph cell");
     cell.Set({1, -5}, 256, 4);
@@ -196,7 +196,7 @@ void cells() {
     check(cell.links == std::vector<Int>{4, 1} && cell.pairs == decltype(cell.pairs){{4, 1}},
           "erase consecutive links and pairs and compact indices");
     const auto* faces = cell.faces.data();
-    RegionCell moved{std::move(cell)};
+    GameCore::Map::RegionCell moved{std::move(cell)};
     check(moved.faces.data() == faces && moved.links == std::vector<Int>{4, 1} &&
           moved.pairs == decltype(moved.pairs){{4, 1}} && moved.IsChokePoint() &&
           moved.HasBeenPruned() && moved.IsRegion() && moved.Center() == Center{257, 59} &&
@@ -209,8 +209,8 @@ void cells() {
     check(cell.pairs.empty() && cell.IsChokePoint(), "removal does not reset the flag");
 }
 
-Analysis path_graph(std::initializer_list<Int> radii) {
-    Analysis a;
+GameCore::Map::MapAnalysis path_graph(std::initializer_list<Int> radii) {
+    GameCore::Map::MapAnalysis a;
     for (auto radius : radii) {
         Int i = a.graph.size();
         a.graph.emplace_back().Set({i * 1024, 0}, radius, i);
@@ -325,28 +325,28 @@ void triangulation() {
     a.MakeRegions();
     check(a.regions.size() == 2 && a.regions[0].indices == std::vector<Int>{0, 1} &&
           a.regions[1].indices == std::vector<Int>{2, 3}, "remainder one uses two pairs");
-    MergeRegion left(a.verts, 0, 1, -1), right(a.verts, 2, 3, -1);
-    MergeRegion stage(a.verts, 0, -1, -1);
+    GameCore::Map::MergeRegion left(a.verts, 0, 1, -1), right(a.verts, 2, 3, -1);
+    GameCore::Map::MergeRegion stage(a.verts, 0, -1, -1);
     stage.bridges.push_back({0, 0});
-    check(stage.MakeTriangle(a.verts, left, right) && stage.bridges.back() == MergeRegion::Edge{1, 0} &&
+    check(stage.MakeTriangle(a.verts, left, right) && stage.bridges.back() == GameCore::Map::MergeRegion::Edge{1, 0} &&
           stage.MakeTriangle(a.verts, left, right) && !stage.MakeTriangle(a.verts, left, right),
           "left then right bridge and no remaining upper vertex");
-    MergeRegion merged(a.verts, left, right);
+    GameCore::Map::MergeRegion merged(a.verts, left, right);
     check(merged.triangles.size() == 2 && merged.edges.size() == 5 &&
           merged.triangles[1].edges == std::array<Int, 3>{4, 3, 2}, "adjust right and bridge indices");
     merged.bridges.push_back({7, 8});
     merged.joining.push_back({true, 9, 10, 11});
     const auto* edge_data = merged.edges.data();
-    MergeRegion moved(std::move(merged));
+    GameCore::Map::MergeRegion moved(std::move(merged));
     check(moved.vertices == &a.verts && moved.edges.data() == edge_data &&
           moved.indices.size() == 4 && moved.triangles.size() == 2 &&
-          moved.bridges.back() == MergeRegion::Edge{7, 8} && moved.joining.back().third == 11,
+          moved.bridges.back() == GameCore::Map::MergeRegion::Edge{7, 8} && moved.joining.back().third == 11,
           "merge move retains vertex source and all five buffers");
     merged = std::move(moved);
     auto& alias = merged;
     check(&(merged = std::move(alias)) == &merged && merged.edges.data() == edge_data &&
           merged.joining.back().second == 10, "merge move assignment and self-move");
-    std::vector<MergeRegion> work;
+    std::vector<GameCore::Map::MergeRegion> work;
     a.MergeRegionSinglePass(work);
     check(a.regions.size() == 1 && work.size() == 2 && a.regions[0].edges == merged.edges,
           "swap output into live regions");
@@ -359,7 +359,7 @@ void triangulation() {
     check(m.FindTriangleContainingPoint(a.verts, {256, 1}, x, y) == 0 &&
           x == PlotCoord{0, 0} && y == x &&
           m.FindTriangleContainingPoint(a.verts, {0, -300}, x, y) == none, "nearest third edge outputs");
-    std::vector<RegionCell> cells;
+    std::vector<GameCore::Map::RegionCell> cells;
     m.CreateDualGraph(a.verts, false, cells);
     check(cells.size() == 2 && cells[0].GetLink(0) == 1 && cells[1].GetLink(0) == 0 &&
           cells[1].center == Center{512, 512}, "dual graph across shared diagonal");
@@ -383,7 +383,7 @@ void triangulation() {
     check(a.ranged && a.regions.empty(), "ranged selection on empty wide map");
 
     a.verts = {{0, 0}, {0, 1}, {1, 0}, {2, 0}, {2, 1}, {3, 0}, {4, 0}, {4, 1}};
-    MergeRegion small(a.verts, 0, 1, 2);
+    GameCore::Map::MergeRegion small(a.verts, 0, 1, 2);
     check(small.triangles.size() == 1, "noncollinear triple creates one face");
     small.PruneUnitFaces(a.verts);
     check(small.triangles.empty(), "unit face removal");
@@ -398,11 +398,11 @@ void marking() {
     auto& a = f.b.analysis;
     f.build.tiles[0].area = 99;
     f.cities.plots[1].landmass = 17;
-    Analysis::Line line(f.b, *f.map.GetPlot(0), *f.map.GetPlot(4), 33, 17);
+    GameCore::Map::MapAnalysis::Line line(f.b, *f.map.GetPlot(0), *f.map.GetPlot(4), 33, 17);
     check(line.start_area == 99 && line.end_area == 33 && line.area == 33 && line.landmass == 17 &&
-          line.chain == -1 && !line.marked && line == Analysis::Line{{0, 0}, {4, 0}} &&
-          line != Analysis::Line{{4, 0}, {0, 0}}, "ordered line identity ignores metadata");
-    Analysis::Chain chain{{{}, {&line}}};
+          line.chain == -1 && !line.marked && line == GameCore::Map::MapAnalysis::Line{{0, 0}, {4, 0}} &&
+          line != GameCore::Map::MapAnalysis::Line{{4, 0}, {0, 0}}, "ordered line identity ignores metadata");
+    GameCore::Map::MapAnalysis::Chain chain{{{}, {&line}}};
     auto copy = line;
     check(chain.InChain(&line) && !chain.InChain(&copy), "chain tests pointer identity");
     Cube p{1, 2, 5};
@@ -429,7 +429,7 @@ void marking() {
 }
 
 void path() {
-    Analysis a;
+    GameCore::Map::MapAnalysis a;
     check(!a.initialized && a.verts.empty() && a.regions.empty() && a.graph.empty() &&
           a.points.empty() && a.lines.empty() && a.chains.empty(), "new analyzer");
     a.Initialize();
@@ -439,13 +439,13 @@ void path() {
           a.GetChokePointLines()[0].start == PlotCoord{1, 0}, "analysis access");
     a.Uninitialize();
     check(!a.initialized && a.points.empty() && a.lines.empty(), "clear analysis");
-    check(Analysis::orientation({0, 0}, {2, 0}, {1, 1}) == 2 &&
-          Analysis::orientation({0, 0}, {2, 0}, {1, -1}) == 1 &&
-          Analysis::orientation({0, 0}, {2, 0}, {3, 0}) == 0 &&
-          Analysis::onSegment({1, 0}, {0, 0}, {2, 0}) &&
-          !Analysis::onSegment({0, 0}, {0, 0}, {2, 0}) &&
-          Analysis::intersects({0, 0}, {2, 0}, {1, -1}, {1, 1}) &&
-          !Analysis::intersects({0, 0}, {2, 0}, {2, 0}, {2, 2}), "strict intersections");
+    check(GameCore::Map::MapAnalysis::orientation({0, 0}, {2, 0}, {1, 1}) == 2 &&
+          GameCore::Map::MapAnalysis::orientation({0, 0}, {2, 0}, {1, -1}) == 1 &&
+          GameCore::Map::MapAnalysis::orientation({0, 0}, {2, 0}, {3, 0}) == 0 &&
+          GameCore::Map::MapAnalysis::onSegment({1, 0}, {0, 0}, {2, 0}) &&
+          !GameCore::Map::MapAnalysis::onSegment({0, 0}, {0, 0}, {2, 0}) &&
+          GameCore::Map::MapAnalysis::intersects({0, 0}, {2, 0}, {1, -1}, {1, 1}) &&
+          !GameCore::Map::MapAnalysis::intersects({0, 0}, {2, 0}, {2, 0}, {2, 2}), "strict intersections");
     Fixture f(5, 3, true);
     auto& b = f.b;
     check(!b.finder && !b.initialized && b.owners.size() == 15, "new builder");
@@ -487,7 +487,7 @@ void calculate() {
     auto& b = f.b;
     b.Initialize();
     for (int i = 0; i < 15; ++i) f.yields.plots[i].terrain = (i < 5 || i >= 10);
-    b.analyze_whole_map = [](Analysis& a) {
+    b.analyze_whole_map = [](GameCore::Map::MapAnalysis& a) {
         a.lines = {{{2, 0}, {3, 2}}};
         a.points = {{2, 1}};
     };
@@ -503,7 +503,7 @@ void calculate() {
     check(!b.owners[8] && !b.owners[0] && b.container.GetCount() == 2 &&
           b.container.Get(0)->links.empty() && b.container.GetChokepoint(0)->NumRegions() == 1,
           "retain one-sided point but remove region links");
-    b.analyze_whole_map = [](Analysis& a) { a.points.clear(); a.lines.clear(); };
+    b.analyze_whole_map = [](GameCore::Map::MapAnalysis& a) { a.points.clear(); a.lines.clear(); };
     f.yields.plots[8].impassable = false;
     b.Recalculate();
     check(b.container.GetCount() == 1 && b.container.Get(0)->plots == 5, "land connected again");
@@ -512,7 +512,7 @@ void calculate() {
 void marks() {
     Fixture f(5, 3, true);
     auto& b = f.b;
-    using S = RegionSplitter;
+    using S = GameCore::Map::Region::RegionSplitter;
     S s(b);
     check(s.marks.size() == 15 && s.queue.size() == 15 && s.CountMark(s.scratch, S::blank) == 15 &&
           s.CountMark(s.work, S::blank) == 15 && s.ToHexFromGrid({0, 2}) == PlotCoord{-1, 2} &&
@@ -560,8 +560,8 @@ void marks() {
 void split() {
     Fixture f(9, 3);
     auto& b = f.b;
-    RegionSplitter s(b);
-    RegionSplitter::Markings output;
+    GameCore::Map::Region::RegionSplitter s(b);
+    GameCore::Map::Region::RegionSplitter::Markings output;
     std::array<Int, 4> types{71, 72, 73, 74};
     s.marks[0] = s.marks[10] = s.marks[11] = 4;
     s.BuildContinentFromMark(output, types, s.marks, 4);
@@ -609,8 +609,8 @@ void continents() {
     std::array order{a, b, c};
     check(Partition(order, order[1]) == 1 && order.front().area == 3 &&
           order.back().area == 1, "split records around copied pivot");
-    check(RegionSplitter::SmallerContinent({2, {}}, {3, {}}) &&
-          !RegionSplitter::SmallerContinent({4, {}}, {4, {}}), "strict size order");
+    check(GameCore::Map::Region::RegionSplitter::SmallerContinent({2, {}}, {3, {}}) &&
+          !GameCore::Map::Region::RegionSplitter::SmallerContinent({4, {}}, {4, {}}), "strict size order");
     Fixture equal(6, 1);
     equal.b.areas = {{7, 2, false}, {8, 2, false}, {9, 2, false}};
     for (Int i = 0; i < 6; ++i) equal.build.tiles[i].area = 7 + i / 2;
@@ -644,9 +644,9 @@ void continents() {
 
 void terrain_binding() {
     Fixture f(9, 5);
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.build, sight};
-    terrain::Builder terrain{harvest, f.land};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.build, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.land};
     auto& b = f.b;
     for (Int i = 0; i < 9; ++i) {
         f.build.tiles[i].area = 10;
@@ -690,7 +690,7 @@ void archive() {
         f.yields.plots[i].terrain = water;
     }
     b.Initialize();
-    std::vector<Chokepoint> saved(254);
+    std::vector<GameCore::Map::Region::Chokepoint> saved(254);
     for (Id i = 0; i < saved.size(); ++i) {
         auto& point = saved[i];
         auto& start = point.endpoints.emplace_back();
@@ -705,14 +705,14 @@ void archive() {
         for (auto& id : point.regions) std::cin >> id;
     }
     // Check a fresh analysis before introducing any archived endpoints.
-    Analysis fresh;
+    GameCore::Map::MapAnalysis fresh;
     fresh.Initialize();
     fresh.graph_log_available = true;
     fresh.AnalyzeWholeMap(&b);
     check(fresh.lines.size() == 192 && fresh.lines.front().start == saved[115].GetStart() &&
           fresh.lines.front().end == saved[115].GetEnd(), "fresh pass starts at slot 115");
     for (const auto& line : fresh.lines)
-        check(std::ranges::any_of(saved, [&](const Chokepoint& point) {
+        check(std::ranges::any_of(saved, [&](const GameCore::Map::Region::Chokepoint& point) {
             return point.GetStart() == line.start && point.GetEnd() == line.end;
         }), "fresh line absent from archive");
 

@@ -62,8 +62,8 @@ private:
     GameCore::FixedPoint m_warValue;  // 0x1c
     GameCore::FixedPoint m_warValuePenalties;  // 0x20
     eastl::vector<GameCore::AI::DiplomaticActionHandler::DesirabilityEvaluator> m_desirabilityEvaluators;  // 0x28
-    eastl::vector<c6::FixedPointT<8>> m_desirability;  // 0x48
-    eastl::vector<c6::FixedPointT<8>> m_cost;  // 0x68
+    eastl::vector<FixedPointT<8>> m_desirability;  // 0x48
+    eastl::vector<FixedPointT<8>> m_cost;  // 0x68
 };
 
 class DiplomaticActionHandler::DesirabilityEvaluator {

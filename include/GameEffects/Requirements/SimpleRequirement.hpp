@@ -18,9 +18,13 @@
 #include <utility>
 #include <vector>
 
-namespace c6::requirements {
+namespace GameEffects {
 
-enum State : std::int32_t { Met, NotMet, AlwaysMet, NeverMet, MetOnce };
+enum RequirementState : std::int32_t { Met, NotMet, AlwaysMet, NeverMet, MetOnce };
+
+} // namespace GameEffects
+
+namespace Simulation::Requirements {
 using Unsubscribe = std::function<void()>;
 
 // Synchronous local signal adapter. A subscriber may remove itself or another
@@ -78,7 +82,7 @@ private:
 };
 
 template<class Source>
-using StateChanged = Signal<const Source*, State, State>;
+using StateChanged = Signal<const Source*, GameEffects::RequirementState, GameEffects::RequirementState>;
 
 struct ModifierObject : GameEffects::IModifierObject {
     explicit ModifierObject(std::int32_t id = 0) : instance_id(id) {}
@@ -87,13 +91,17 @@ struct ModifierObject : GameEffects::IModifierObject {
 };
 using Object = GameEffects::IRequirement::Object;
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x2430c80
 // Linux XP2 RVA 0x2430cb0
-struct Definition : GameEffects::IRequirementDefinition {
-    Definition() = default;
-    Definition(std::int32_t weight, bool inverse = false, bool persistent = false, bool triggered = false)
+struct SimpleRequirementDefinition : GameEffects::IRequirementDefinition {
+    SimpleRequirementDefinition() = default;
+    SimpleRequirementDefinition(std::int32_t weight, bool inverse = false, bool persistent = false, bool triggered = false)
         : progress_weight(weight), inverse(inverse), persistent(persistent), triggered(triggered) {}
-    Definition(std::string name, std::uint32_t type) : id(std::move(name)), type(type) {}
+    SimpleRequirementDefinition(std::string name, std::uint32_t type) : id(std::move(name)), type(type) {}
 
     std::string id{};
     std::uint32_t type = 0;
@@ -105,9 +113,9 @@ struct Definition : GameEffects::IRequirementDefinition {
     bool reverse = false;
     bool triggered = false;
 
-    static Definition Create(std::string&&, std::uint32_t type, std::int32_t impact,
+    static SimpleRequirementDefinition Create(std::string&&, std::uint32_t type, std::int32_t impact,
                              std::int32_t likeliness, std::int32_t weight, bool inverse,
-                             bool persistent, bool reverse, bool triggered, modifiers::ModifierArguments&&);
+                             bool persistent, bool reverse, bool triggered, Simulation::Modifiers::ModifierArguments&&);
     // Linux XP2 RVA 0x233b690
     const GameEffects::ArgumentList& GetArguments() const override { return arguments; }
     // Linux XP2 RVA 0x233b6a0
@@ -129,6 +137,10 @@ struct Definition : GameEffects::IRequirementDefinition {
     [[nodiscard]] bool Matches(GameEffects::IRequirementDefinition* other) const override;
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Requirements {
+
 struct Parameters {
     GameEffects::IRequirement::DefinitionRef definition;
     Object context{};
@@ -146,6 +158,10 @@ public:
 
 using Leaf = GameEffects::RequirementReference;
 
+}
+
+namespace GameEffects::Requirements {
+
 class SimpleRequirement : public GameEffects::IRequirement {
 public:
     SimpleRequirement();
@@ -154,19 +170,19 @@ public:
     SimpleRequirement& operator=(const SimpleRequirement&) = delete;
 
     bool Initialize(const GameEffects::RequirementParameters&) override;
-    bool Initialize(const Parameters&) override;
-    virtual bool OnInitialize(const Parameters& parameters);
-    virtual State Test() = 0;
+    bool Initialize(const Simulation::Requirements::Parameters&) override;
+    virtual bool OnInitialize(const Simulation::Requirements::Parameters& parameters);
+    virtual GameEffects::RequirementState Test() = 0;
     void Activate() override;
     void Deactivate() override;
     [[nodiscard]] bool IsActive() const override;
     [[nodiscard]] bool IsEphemeral() const override;
     void Invalidate();
     void SetState(bool notify);
-    void SetState(State result, bool notify);
-    void ForceState(State state) override;
-    [[nodiscard]] static State Inverse(State state);
-    [[nodiscard]] State GetState() override;
+    void SetState(GameEffects::RequirementState result, bool notify);
+    void ForceState(GameEffects::RequirementState state) override;
+    [[nodiscard]] static GameEffects::RequirementState Inverse(GameEffects::RequirementState state);
+    [[nodiscard]] GameEffects::RequirementState GetState() override;
     [[nodiscard]] bool IsMet() const override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
     OnStateChangedEvent& GetOnStateChanged() override;
@@ -176,16 +192,16 @@ public:
     [[nodiscard]] const GameEffects::IRequirement::DefinitionRef& GetDefinition() const override;
     [[nodiscard]] const Object& GetContext() const override;
     [[nodiscard]] const Object& GetSubject() const override;
-    [[nodiscard]] std::vector<Leaf> GetInnerRequirements() const override;
-    [[nodiscard]] std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
+    [[nodiscard]] std::vector<Simulation::Requirements::Leaf> GetInnerRequirements() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> GetInnerRequirementSets() const override;
     [[nodiscard]] bool References(const Object& object) const override;
 
 private:
     std::int32_t id_ = -1;
     bool active_ = false;
-    Parameters parameters_;
+    Simulation::Requirements::Parameters parameters_;
     OnStateChangedEvent changed_;
-    State state_ = NotMet;
+    GameEffects::RequirementState state_ = GameEffects::RequirementState::NotMet;
     mutable std::string text_;
 
 public:
@@ -202,17 +218,17 @@ public:
     ConstRequirement(const ConstRequirement&) = delete;
     ConstRequirement& operator=(const ConstRequirement&) = delete;
     bool Initialize(const GameEffects::RequirementParameters&) override;
-    bool Initialize(const Parameters&) override;
-    virtual bool OnInitialize(const Parameters&);
+    bool Initialize(const Simulation::Requirements::Parameters&) override;
+    virtual bool OnInitialize(const Simulation::Requirements::Parameters&);
     void Activate() override;
     void Deactivate() override;
     [[nodiscard]] bool IsActive() const override;
     [[nodiscard]] bool IsEphemeral() const override;
-    State Test() { return GetState(); }
-    void SetState(State);
-    void ForceState(State) override;
-    [[nodiscard]] static State Inverse(State);
-    [[nodiscard]] State GetState() override;
+    GameEffects::RequirementState Test() { return GetState(); }
+    void SetState(GameEffects::RequirementState);
+    void ForceState(GameEffects::RequirementState) override;
+    [[nodiscard]] static GameEffects::RequirementState Inverse(GameEffects::RequirementState);
+    [[nodiscard]] GameEffects::RequirementState GetState() override;
     [[nodiscard]] bool IsMet() const override;
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
     OnStateChangedEvent& GetOnStateChanged() override;
@@ -221,8 +237,8 @@ public:
     [[nodiscard]] const GameEffects::IRequirement::DefinitionRef& GetDefinition() const override;
     [[nodiscard]] const Object& GetContext() const override;
     [[nodiscard]] const Object& GetSubject() const override;
-    [[nodiscard]] std::vector<Leaf> GetInnerRequirements() const override;
-    [[nodiscard]] std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
+    [[nodiscard]] std::vector<Simulation::Requirements::Leaf> GetInnerRequirements() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> GetInnerRequirementSets() const override;
     [[nodiscard]] bool References(const Object&) const override;
 
 public:
@@ -232,19 +248,23 @@ public:
 
 private:
     std::int32_t id_ = -1;
-    Parameters parameters_;
+    Simulation::Requirements::Parameters parameters_;
     OnStateChangedEvent changed_;
-    State state_ = NotMet;
+    GameEffects::RequirementState state_ = GameEffects::RequirementState::NotMet;
     mutable std::string text_;
 };
 
+} // namespace GameEffects::Requirements
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x2430cd0
 // Linux XP2 RVA 0x2430d00
-struct SetDefinition : GameEffects::IRequirementSetDefinition {
-    SetDefinition() = default;
-    SetDefinition(std::vector<std::string> members, std::string name = {}, std::uint32_t type = 0)
+struct SimpleRequirementSetDefinition : GameEffects::IRequirementSetDefinition {
+    SimpleRequirementSetDefinition() = default;
+    SimpleRequirementSetDefinition(std::vector<std::string> members, std::string name = {}, std::uint32_t type = 0)
         : id(std::move(name)), type(type), members(std::move(members)) {}
-    static SetDefinition Create(std::string&&, std::uint32_t type, std::vector<std::string>&&);
+    static SimpleRequirementSetDefinition Create(std::string&&, std::uint32_t type, std::vector<std::string>&&);
     std::string id{};
     std::uint32_t type = 0;
     std::vector<std::string> members;
@@ -254,16 +274,24 @@ struct SetDefinition : GameEffects::IRequirementSetDefinition {
     [[nodiscard]] const std::vector<std::string>& GetRequirements() const override;
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Requirements {
+
 // The host resolves a definition ID to an initialized, possibly shared leaf.
 using Resolve = std::function<Leaf(const Object&, const Object&, std::string_view)>;
 struct SetParameters {
-    std::shared_ptr<const SetDefinition> definition;
+    std::shared_ptr<const GameEffects::SimpleRequirementSetDefinition> definition;
     Object context{};
     Object subject{};
     Resolve resolve;
 };
 
-class SimpleRequirementSet : public RequirementSet,
+}
+
+namespace GameEffects::RequirementSets {
+
+class SimpleRequirementSet : public Simulation::Requirements::RequirementSet,
                              public std::enable_shared_from_this<SimpleRequirementSet> {
 public:
     SimpleRequirementSet();
@@ -271,40 +299,40 @@ public:
     SimpleRequirementSet(const SimpleRequirementSet&) = delete;
     SimpleRequirementSet& operator=(const SimpleRequirementSet&) = delete;
 
-    bool Initialize(const SetParameters& parameters);
+    bool Initialize(const Simulation::Requirements::SetParameters& parameters);
     void Attach();
     void Detach();
-    virtual State Test() = 0;
+    virtual GameEffects::RequirementState Test() = 0;
     void OnStateInvalid();
-    void RequirementChangedState(State result);
-    void SetState(State state, bool notify);
+    void RequirementChangedState(GameEffects::RequirementState result);
+    void SetState(GameEffects::RequirementState state, bool notify);
     [[nodiscard]] std::int32_t GetState() override;
     [[nodiscard]] bool IsMet() const override;
     [[nodiscard]] bool IsTriggered() const;
     void ResetTrigger();
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
-    StateChanged<SimpleRequirementSet>& GetOnStateChanged();
-    Unsubscribe Subscribe(std::function<void(const RequirementSet*)> changed) override;
+    Simulation::Requirements::StateChanged<SimpleRequirementSet>& GetOnStateChanged();
+    Simulation::Requirements::Unsubscribe Subscribe(std::function<void(const Simulation::Requirements::RequirementSet*)> changed) override;
 
     void SetInstanceId(std::int32_t id);
     [[nodiscard]] std::int32_t GetInstanceId() const;
-    [[nodiscard]] const std::shared_ptr<const SetDefinition>& GetDefinition() const;
-    [[nodiscard]] const Object& GetContext() const;
-    [[nodiscard]] const Object& GetSubject() const;
-    [[nodiscard]] const std::vector<Leaf>& GetRequirements() const;
-    [[nodiscard]] bool Has(const Leaf& member) const;
-    [[nodiscard]] bool References(const Object& object) const;
-    void RemoveRequirement(const Leaf& member);
+    [[nodiscard]] const std::shared_ptr<const GameEffects::SimpleRequirementSetDefinition>& GetDefinition() const;
+    [[nodiscard]] const Simulation::Requirements::Object& GetContext() const;
+    [[nodiscard]] const Simulation::Requirements::Object& GetSubject() const;
+    [[nodiscard]] const std::vector<Simulation::Requirements::Leaf>& GetRequirements() const;
+    [[nodiscard]] bool Has(const Simulation::Requirements::Leaf& member) const;
+    [[nodiscard]] bool References(const Simulation::Requirements::Object& object) const;
+    void RemoveRequirement(const Simulation::Requirements::Leaf& member);
     void RemoveAllRequirements();
 
 private:
     std::int32_t id_ = -1;
-    std::shared_ptr<const SetDefinition> definition_;
-    Object context_, subject_;
-    State state_ = NotMet;
-    StateChanged<SimpleRequirementSet> changed_;
-    std::vector<Leaf> members_;
-    std::vector<Unsubscribe> handles_;
+    std::shared_ptr<const GameEffects::SimpleRequirementSetDefinition> definition_;
+    Simulation::Requirements::Object context_, subject_;
+    GameEffects::RequirementState state_ = GameEffects::RequirementState::NotMet;
+    Simulation::Requirements::StateChanged<SimpleRequirementSet> changed_;
+    std::vector<Simulation::Requirements::Leaf> members_;
+    std::vector<Simulation::Requirements::Unsubscribe> handles_;
 
 public:
     // XP2 declaration 0x23372b0
@@ -318,7 +346,7 @@ class TestAll final : public SimpleRequirementSet {
 public:
     TestAll();
     ~TestAll() override;
-    State Test() override;
+    GameEffects::RequirementState Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -328,10 +356,10 @@ class TestAny final : public SimpleRequirementSet {
 public:
     TestAny();
     ~TestAny() override;
-    State Test() override;
+    GameEffects::RequirementState Test() override;
     bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::RequirementSets

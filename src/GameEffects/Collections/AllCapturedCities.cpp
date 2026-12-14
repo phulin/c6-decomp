@@ -6,7 +6,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x24588e0
-AllCapturedCities::AllCapturedCities(c6::modifiers::collections::Roster& roster)
+AllCapturedCities::AllCapturedCities(Simulation::Modifiers::Collections::Roster& roster)
     : RosterCollection(roster) {}
 
 // Linux XP2 RVA 0x233e560
@@ -27,7 +27,7 @@ bool AllCapturedCities::IsStreamingCollection() const {
 }
 
 // Linux XP2 RVA 0x233e610
-bool AllCapturedCities::GetItems(c6::modifiers::Objects&) {
+bool AllCapturedCities::GetItems(Simulation::Modifiers::Objects&) {
     return false;
 }
 
@@ -42,7 +42,7 @@ bool AllCapturedCities::OnInitialize() {
 }
 
 // Linux XP2 RVA 0x233e6e0
-void AllCapturedCities::OnCityConquered(c6::modifiers::Id, const c6::found_city::Record* city) {
+void AllCapturedCities::OnCityConquered(Simulation::Modifiers::Id, const GameCore::City::Instance* city) {
     AddItem(data_.team_objects->MakeObject(city));
 }
 

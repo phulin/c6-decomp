@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 using Int = std::int32_t;
 using Wide = std::int64_t;
@@ -34,7 +34,7 @@ bool Valid(const Rows& rows, Int index) {
     return static_cast<std::size_t>(index) < rows.size();
 }
 
-found_city::Record* PlotCity(const CityPurchase& purchase) {
+GameCore::City::Instance* PlotCity(const CityPurchase& purchase) {
     auto* world = purchase.territory;
     if (!world || !world->grants.game.map) return nullptr;
     const auto owner = world->players.find(purchase.owner.id);
@@ -52,7 +52,7 @@ bool HasCity(const CityPurchase& purchase, Int player, std::uint32_t id) {
     return it != roster.end() && it->second.cities.contains(id);
 }
 
-const BuildingCompletion* Completion(const CityBuildQueue& queue, Int index) {
+const BuildingCompletion* Completion(const GameCore::City::BuildQueue& queue, Int index) {
     const auto* buildings = queue.effects.buildings;
     if (!buildings || !Valid(buildings->definitions, index)) return nullptr;
     return buildings->definitions[index].completion;
@@ -69,15 +69,15 @@ Int Quote(const CityPurchase& purchase, Yield yield, ProductionItem item, Int fo
 
 // Use the player religion's existing city lookup and Q8 affordability
 // comparison. Its cost query must see the same live city as Start.
-struct CityFaithQuote final : religion::FaithEffects {
+struct CityFaithQuote final : Simulation::Religion::FaithEffects {
     const CityPurchase& purchase;
     explicit CityFaithQuote(const CityPurchase& p) : purchase(p) {}
-    Int PurchaseCost(std::uint32_t city, religion::FaithItem kind, Int type, Int formation) override {
+    Int PurchaseCost(std::uint32_t city, Simulation::Religion::FaithItem kind, Int type, Int formation) override {
         if (city != purchase.city) throw std::logic_error("wrong city for purchase quote");
         switch (kind) {
-        case religion::FaithItem::unit: return purchase.GetUnitPurchaseCost(Yield::faith, type, formation);
-        case religion::FaithItem::building: return purchase.GetBuildingPurchaseCost(Yield::faith, type);
-        case religion::FaithItem::district: return purchase.GetDistrictPurchaseCost(Yield::faith, type);
+        case Simulation::Religion::FaithItem::unit: return purchase.GetUnitPurchaseCost(Yield::faith, type, formation);
+        case Simulation::Religion::FaithItem::building: return purchase.GetBuildingPurchaseCost(Yield::faith, type);
+        case Simulation::Religion::FaithItem::district: return purchase.GetDistrictPurchaseCost(Yield::faith, type);
         }
         throw std::invalid_argument("unsupported faith item");
     }
@@ -87,10 +87,10 @@ struct CityFaithQuote final : religion::FaithEffects {
     bool CanConstruct(std::uint32_t city, Int building) override {
         return purchase.faith_effects.CanConstruct(city, building);
     }
-    void NotifyPurchase(Int player, religion::FaithItem kind, Int type) override {
+    void NotifyPurchase(Int player, Simulation::Religion::FaithItem kind, Int type) override {
         purchase.faith_effects.NotifyPurchase(player, kind, type);
     }
-    void Notify(Int player, religion::FaithNotice notice) override {
+    void Notify(Int player, Simulation::Religion::FaithNotice notice) override {
         purchase.faith_effects.Notify(player, notice);
     }
     void PurchaseSignal(Int player, Int projected, Int current) override {
@@ -99,7 +99,7 @@ struct CityFaithQuote final : religion::FaithEffects {
     void BalanceSignal(Int player, Int balance) override {
         purchase.faith_effects.BalanceSignal(player, balance);
     }
-    void Report(Int player, religion::FaithReport report) override {
+    void Report(Int player, Simulation::Religion::FaithReport report) override {
         purchase.faith_effects.Report(player, report);
     }
 };
@@ -127,7 +127,7 @@ bool Affordable(const CityPurchase& p, const PurchaseRequest& request) {
     }
 }
 
-void Charge(const CityPurchase& p, Yield yield, const BuildQueueNode& node) {
+void Charge(const CityPurchase& p, Yield yield, const GameCore::City::BuildQueueNode& node) {
     const auto delta = Whole(Subtract(0, Quote(p, yield, node.item, node.formation)));
     if (yield == Yield::gold) p.treasury.ChangeGoldBalance(delta);
     else p.owner.ChangeFaithBalance(delta, p.faith.world, p.faith_effects);
@@ -138,7 +138,7 @@ void CompleteCommand(const CityPurchase& p, const CityCommandContext* context) {
     else if (context) context->BaseStart(CityCommand::purchase);
 }
 
-bool PurchaseDistrict(const CityPurchase& p, const BuildQueueNode& node, Yield yield,
+bool PurchaseDistrict(const CityPurchase& p, const GameCore::City::BuildQueueNode& node, Yield yield,
     const CityCommandContext* context) {
     const auto* work = p.queue.effects.districts;
     if (!work) return false;
@@ -172,14 +172,14 @@ bool CityCommandManager::MakePlot(PlotCoord location, PurchaseRequest& request) 
 void PurchaseRequest::SetBuilding(Int index, Int plot, Yield currency) {
     const auto formation = parameters ? parameters->formation : 0;
     this->plot.reset();
-    parameters = BuildQueueNode{{Kind::building, index}, formation, plot};
+    parameters = GameCore::City::BuildQueueNode{{Kind::building, index}, formation, plot};
     yield = currency;
 }
 
 // Linux XP2 RVA 0x281d690
 void PurchaseRequest::SetUnit(Int index, Int formation, Int plot, Yield currency) {
     this->plot.reset();
-    parameters = BuildQueueNode{{Kind::unit, index}, formation, plot};
+    parameters = GameCore::City::BuildQueueNode{{Kind::unit, index}, formation, plot};
     yield = currency;
 }
 
@@ -207,22 +207,26 @@ Int CityPurchase::CalculatePurchaseCostFromProductionCost(Int cost, Yield yield)
 }
 
 // Local binding for the command and modifier views of the same city.
-CityGold* CityPurchase::QueueGold(CityBuildQueue& queue) noexcept {
+GameCore::City::Gold* CityPurchase::QueueGold(GameCore::City::BuildQueue& queue) noexcept {
     return queue.parent ? &queue.parent->EditGold() : nullptr;
 }
+
+}
+
+namespace GameCore::City {
 
 // XP2 constructs the null parent and six vectors. The simulator also gives
 // scalars safe defaults before Initialize supplies their native values.
 // Linux XP2 RVA 0x2887930
-CityGold CityGold::Construct() noexcept { return {}; }
+Gold Gold::Construct() noexcept { return {}; }
 
 // The vectors release storage in reverse declaration order. The parent is borrowed.
 // Linux XP2 RVA 0x2887a00
-CityGold::~CityGold() = default;
+Gold::~Gold() = default;
 
 // Copy the native state only. Treasury and yield inputs belong to the receiver.
 // Linux XP2 RVA 0x28acf60
-CityGold& CityGold::operator=(const CityGold& other) {
+Gold& Gold::operator=(const Gold& other) {
     record = other.record;
     unit_discount = other.unit_discount;
     building_discount = other.building_discount;
@@ -238,7 +242,7 @@ CityGold& CityGold::operator=(const CityGold& other) {
 }
 
 // Linux XP2 RVA 0x28acce0
-void CityGold::Reset(GoldResetScalars tail) {
+void Gold::Reset(Simulation::GoldResetScalars tail) {
     auto temporary = Construct();
     // XP2 copies all 16 bytes even though Gold() only constructs the parent
     // and vectors. Model the four values without reading uninitialized memory.
@@ -250,7 +254,7 @@ void CityGold::Reset(GoldResetScalars tail) {
 }
 
 // Linux XP2 RVA 0x2887a50
-void CityGold::Initialize(const found_city::Record& city, GoldDefinitions count) {
+void Gold::Initialize(const Instance& city, Simulation::GoldDefinitions count) {
     record = &city;
     gold_per_citizen = 0;
     purchase_districts = false;
@@ -264,83 +268,87 @@ void CityGold::Initialize(const found_city::Record& city, GoldDefinitions count)
 }
 
 // Linux XP2 RVA 0x2887bb0
-void CityGold::DoFoundCity() {}
+void Gold::DoFoundCity() {}
 
 // Linux XP2 RVA 0x2889700
-const found_city::Record& CityGold::GetCity() const {
+const Instance& Gold::GetCity() const {
     if (!record) throw std::logic_error("City gold requires a parent city");
     return *record;
 }
 
 // Linux XP2 RVA 0x2423020
-void CityGold::ChangeUnitCostModifier(Int index, Int delta) {
+void Gold::ChangeUnitCostModifier(Simulation::Int index, Simulation::Int delta) {
     auto& value = unit_discount.at(index);
-    value = Add(value, delta);
+    value = Simulation::Add(value, delta);
 }
 
 // Linux XP2 RVA 0x241feb0
-void CityGold::ChangeBuildingCostModifier(Int index, Int delta) {
+void Gold::ChangeBuildingCostModifier(Simulation::Int index, Simulation::Int delta) {
     auto& value = building_discount.at(index);
-    value = Add(value, delta);
+    value = Simulation::Add(value, delta);
 }
 
 // Linux XP2 RVA 0x242ae40
-void CityGold::ChangeDistrictCostModifier(Int index, Int delta) {
+void Gold::ChangeDistrictCostModifier(Simulation::Int index, Simulation::Int delta) {
     auto& value = district_discount.at(index);
-    value = Add(value, delta);
+    value = Simulation::Add(value, delta);
 }
 
 // Linux XP2 RVA 0x2428540
-void CityGold::ChangeGoldFromCitizens(Int delta) {
-    gold_per_citizen = Add(gold_per_citizen, delta);
+void Gold::ChangeGoldFromCitizens(Simulation::Int delta) {
+    gold_per_citizen = Simulation::Add(gold_per_citizen, delta);
 }
 
 // Linux XP2 RVA 0x2888100
-void CityGold::SetUnitFaithPurchaseByTag(const std::string& tag, bool enable,
-    std::span<const TrainingDefinition> definitions, const TagRepository& tags, bool heroes_active) {
+void Gold::SetUnitFaithPurchaseByTag(const std::string& tag, bool enable,
+    std::span<const Simulation::TrainingDefinition> definitions, const GameCore::Tag::Repository& tags, bool heroes_active) {
     for (std::size_t i = 0; i < definitions.size(); ++i) {
         const auto& unit = definitions[i];
         if (heroes_active && unit.hero_class != -1) continue;
         if (!tags.HasTag(unit.hash, tag)) continue;
         auto& grants = unit_faith.at(i);
-        grants = Add(grants, enable ? 1 : -1);
+        grants = Simulation::Add(grants, enable ? 1 : -1);
     }
 }
 
 // Linux XP2 RVA 0x2887fa0
-void CityGold::SetUnitFaithPurchaseEnabled(Int index, bool enable) {
+void Gold::SetUnitFaithPurchaseEnabled(Simulation::Int index, bool enable) {
     if (index == -1) return;
     auto& grants = unit_faith.at(index);
-    grants = Add(grants, enable ? 1 : -1);
+    grants = Simulation::Add(grants, enable ? 1 : -1);
 }
 
 // Linux XP2 RVA 0x28881d0
-void CityGold::SetBuildingFaithPurchaseEnabled(Int index, bool enable) {
+void Gold::SetBuildingFaithPurchaseEnabled(Simulation::Int index, bool enable) {
     if (index == -1) return;
     auto& grants = building_faith.at(index);
-    grants = Add(grants, enable ? 1 : -1);
+    grants = Simulation::Add(grants, enable ? 1 : -1);
 }
 
 // Linux XP2 RVA 0x2888220
-void CityGold::SetBuildingFaithPurchaseByDistrict(Int district, bool enable,
-    std::span<const BuildingDefinition> definitions) {
+void Gold::SetBuildingFaithPurchaseByDistrict(Simulation::Int district, bool enable,
+    std::span<const Simulation::BuildingDefinition> definitions) {
     for (std::size_t i = 0; i < definitions.size(); ++i) {
         const auto prerequisite = definitions[i].rules.prerequisite_district;
         if (prerequisite == -1 || prerequisite != district) continue;
         auto& grants = building_faith.at(i);
-        grants = Add(grants, enable ? 1 : -1);
+        grants = Simulation::Add(grants, enable ? 1 : -1);
     }
 }
 
 // Linux XP2 RVA 0x2888410
-bool CityGold::IsUnitFaithPurchaseEnabled(Int index) const {
+bool Gold::IsUnitFaithPurchaseEnabled(Simulation::Int index) const {
     return index != -1 && unit_faith.at(index) > 0;
 }
 
 // Linux XP2 RVA 0x2888460
-bool CityGold::IsBuildingFaithPurchaseEnabled(Int index) const {
+bool Gold::IsBuildingFaithPurchaseEnabled(Simulation::Int index) const {
     return index != -1 && building_faith.at(index) > 0;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2889710
 Int CityPurchase::GetUnitCostModifier(Int index) const {
@@ -472,13 +480,13 @@ Int CityPurchase::GetPlotPurchaseCost(PlotCoord location, bool ignore_adjacency)
 }
 
 // Linux XP2 RVA 0x2889330
-void CityPurchase::CheckOwningCity(const Map::Plot* tile, bool& found) const {
+void CityPurchase::CheckOwningCity(const GameCore::Map::IInstance::Plot* tile, bool& found) const {
     if (tile && territory->plots.at(tile->index).purchased == WorkerCityID{owner.id, city}) found = true;
 }
 
 // Linux XP2 RVA 0x2888930
 std::vector<std::uint32_t> CityPurchase::GetPurchasablePlots() const {
-    using found_city::CityHexspace;
+    using FoundCity::CityHexspace;
     std::vector<std::uint32_t> indices;
     const auto* record = PlotCity(*this);
     if (!record) return indices;
@@ -488,7 +496,7 @@ std::vector<std::uint32_t> CityPurchase::GetPurchasablePlots() const {
         if (!tile) continue;
         bool found = false;
         map.IterateRing(tile->location.x, tile->location.y, 1,
-            [&](const Map::Plot* neighbor) { CheckOwningCity(neighbor, found); });
+            [&](const GameCore::Map::IInstance::Plot* neighbor) { CheckOwningCity(neighbor, found); });
         if (found && GetPlotPurchaseCost(tile->location, false) > 0) indices.push_back(tile->index);
     }
     return indices;
@@ -505,27 +513,35 @@ bool CityPurchase::CanPurchasePlots(std::vector<std::uint32_t>* results) const {
     return true;
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b9b1f0
-bool Treasury::CanAffordUnit(std::uint32_t id, Int unit, Int formation, const CityPurchase& purchase) const {
-    return HasCity(purchase, player_id_, id) && CanAfford(purchase.GetUnitPurchaseCost(Yield::gold, unit, formation));
+bool Treasury::CanAffordUnit(std::uint32_t id, Simulation::Int unit, Simulation::Int formation, const Simulation::CityPurchase& purchase) const {
+    return Simulation::HasCity(purchase, player_id_, id) && CanAfford(purchase.GetUnitPurchaseCost(Simulation::Yield::gold, unit, formation));
 }
 
 // Linux XP2 RVA 0x2b9b270
-bool Treasury::CanAffordBuilding(std::uint32_t id, Int building, const CityPurchase& purchase) const {
-    return HasCity(purchase, player_id_, id) && CanAfford(purchase.GetBuildingPurchaseCost(Yield::gold, building));
+bool Treasury::CanAffordBuilding(std::uint32_t id, Simulation::Int building, const Simulation::CityPurchase& purchase) const {
+    return Simulation::HasCity(purchase, player_id_, id) && CanAfford(purchase.GetBuildingPurchaseCost(Simulation::Yield::gold, building));
 }
 
 // Linux XP2 RVA 0x2b9b380
-bool Treasury::CanAffordDistrict(std::uint32_t id, Int district, const CityPurchase& purchase) const {
-    return HasCity(purchase, player_id_, id) && CanAfford(purchase.GetDistrictPurchaseCost(Yield::gold, district));
+bool Treasury::CanAffordDistrict(std::uint32_t id, Simulation::Int district, const Simulation::CityPurchase& purchase) const {
+    return Simulation::HasCity(purchase, player_id_, id) && CanAfford(purchase.GetDistrictPurchaseCost(Simulation::Yield::gold, district));
 }
 
 // Linux XP2 RVA 0x2b9b2f0
-bool Treasury::CanAffordPlot(std::uint32_t id, PlotCoord location, const CityPurchase& purchase) const {
-    if (purchase.owner.id != player_id_ || purchase.city != id || !PlotCity(purchase)) return false;
+bool Treasury::CanAffordPlot(std::uint32_t id, Simulation::PlotCoord location, const Simulation::CityPurchase& purchase) const {
+    if (purchase.owner.id != player_id_ || purchase.city != id || !Simulation::PlotCity(purchase)) return false;
     // Affordability alone accepts even the invalid-plot quote of -1.
     return CanAfford(purchase.GetPlotPurchaseCost(location, false));
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2428500
 void CityPurchase::SetCanPurchaseDistricts(bool value) noexcept {
@@ -538,11 +554,13 @@ bool CityPurchase::CanPurchaseDistricts() const noexcept {
 }
 
 // A caller with an external governor effects manager can supply its own count.
-bool CityPurchase::GetCanFaithPurchaseDistricts(const governors::Instance& governor) const {
+bool CityPurchase::GetCanFaithPurchaseDistricts(const GameCore::Governor::Instance& governor) const {
     return faith_district_grants ? faith_district_grants(governor) > 0 : governor.GetCanFaithPurchaseDistricts();
 }
 
-namespace governors {
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a2bc0
 bool AdjustCityCanPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
@@ -551,28 +569,36 @@ bool AdjustCityCanPurchaseDistricts::Initialize(std::optional<bool> can_purchase
 }
 
 // Linux XP2 RVA 0x23a2c20
-bool AdjustCityCanPurchaseDistricts::Apply(Governors&, Site& site) const {
+bool AdjustCityCanPurchaseDistricts::Apply(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
     if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
     site.purchase->SetCanPurchaseDistricts(enabled);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2c40
-bool AdjustCityCanPurchaseDistricts::Remove(Governors&, Site& site) const {
+bool AdjustCityCanPurchaseDistricts::Remove(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
     if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
     site.purchase->SetCanPurchaseDistricts(!enabled);
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace GameCore::Governor {
+
 // Linux XP2 RVA 0x242b230
-void Instance::ChangeFaithPurchaseDistricts(Int delta) {
-    faith_purchase_districts = Add(faith_purchase_districts, delta);
+void Instance::ChangeFaithPurchaseDistricts(Simulation::Governors::Int delta) {
+    faith_purchase_districts = Simulation::Add(faith_purchase_districts, delta);
 }
 
 // Linux XP2 RVA 0x2705c60
 bool Instance::GetCanFaithPurchaseDistricts() const {
     return faith_purchase_districts > 0;
 }
+
+} // namespace GameCore::Governor
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ce460
 bool AdjustCanFaithPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
@@ -581,18 +607,20 @@ bool AdjustCanFaithPurchaseDistricts::Initialize(std::optional<bool> can_purchas
 }
 
 // Linux XP2 RVA 0x23ce4c0
-bool AdjustCanFaithPurchaseDistricts::Apply(Governors&, Instance& governor) const {
+bool AdjustCanFaithPurchaseDistricts::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
     governor.ChangeFaithPurchaseDistricts(enabled ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce4f0
-bool AdjustCanFaithPurchaseDistricts::Remove(Governors&, Instance& governor) const {
+bool AdjustCanFaithPurchaseDistricts::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
     governor.ChangeFaithPurchaseDistricts(enabled ? -1 : 1);
     return true;
 }
 
-} // namespace governors
+} // namespace GameEffects::Effects
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2888e90
 bool CityPurchase::CanPlaceAtLocation(Int unit, Int plot) const {
@@ -643,25 +671,33 @@ bool CityPurchase::CanPlaceUnit(Int unit) const {
         ? units->creation->grants.game.map->GetPlotIndex(units->creation->center) : center);
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2421670
-void PlayerResources::SetFullAccessOneStrategic(bool value) noexcept {
+void Resources::SetFullAccessOneStrategic(bool value) noexcept {
     full_access_one_strategic_ = value;
 }
 
 // Linux XP2 RVA 0x2bcd3c0
-bool PlayerResources::IsFullAccessOneStrategic() const noexcept {
+bool Resources::IsFullAccessOneStrategic() const noexcept {
     return full_access_one_strategic_;
 }
 
 // Linux XP2 RVA 0x2ae2a60
-Int PlayerDistrictProduction::GetMilitaryDomainDistrict(Int domain) const {
-    for (Int index = 0; Valid(definitions, index); ++index) {
+Simulation::Int Districts::GetMilitaryDomainDistrict(Simulation::Int domain) const {
+    for (Simulation::Int index = 0; Simulation::Valid(definitions, index); ++index) {
         if (!CanEverZone(index)) continue;
         const auto& name = definitions[index].military_domain;
-        if (NameToDomainType(initialization::MakeHash(name.c_str())) == domain) return index;
+        if (Simulation::NameToDomainType(GameCore::Utilities::MakeHash(name.c_str())) == domain) return index;
     }
     return -1;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2bcc450
 bool CityPurchase::CanAccessResourceForUnitPurchase(Int domain, Int resource,
@@ -695,7 +731,7 @@ bool BuildingAllowed(const CityPurchase& p, const PurchaseRequest& request, bool
     return preview || Affordable(p, request);
 }
 
-bool GoldDistrictAllowed(const CityPurchase& p, const BuildQueueNode& node, bool preview,
+bool GoldDistrictAllowed(const CityPurchase& p, const GameCore::City::BuildQueueNode& node, bool preview,
     ProductionDiagnostics* diagnostics) {
     const auto index = node.item.index;
     if (!p.CanPurchaseDistricts() || !p.queue.CanZone(index, node.plot, preview, diagnostics)) return false;
@@ -806,7 +842,7 @@ bool PurchasePlot(const CityPurchase& p, PlotCoord location, const CityCommandCo
     return bought;
 }
 
-bool PurchaseUnit(const CityPurchase& p, const BuildQueueNode& node, Yield yield,
+bool PurchaseUnit(const CityPurchase& p, const GameCore::City::BuildQueueNode& node, Yield yield,
     bool check_settler_flag, const CityCommandContext* context) {
     const auto index = node.item.index;
     const auto* training = p.queue.effects.units;
@@ -830,7 +866,7 @@ bool PurchaseUnit(const CityPurchase& p, const BuildQueueNode& node, Yield yield
     return id.has_value();
 }
 
-bool PurchaseBuilding(const CityPurchase& p, const BuildQueueNode& node, Yield yield,
+bool PurchaseBuilding(const CityPurchase& p, const GameCore::City::BuildQueueNode& node, Yield yield,
     bool recheck_front, const CityCommandContext* context) {
     auto& queue = p.queue;
     const auto index = node.item.index;
@@ -945,34 +981,30 @@ bool CityCommandManager::Start(const PurchaseRequest& request) const {
     return Start({handlers.GetHandlerIDFromHash(CityCommand::purchase), request});
 }
 
-} // namespace c6
-
-namespace c6 {
-
 // Linux XP2 RVA 0x281d600
-void CityPurchase::SetBuildingParameters(std::int32_t index, city_command_requests::Parameters* parameters) {
-    auto* out = static_cast<city_command_requests::PurchaseBase*>(parameters);
+void CityPurchase::SetBuildingParameters(std::int32_t index, CityCommandRequests::Parameters* parameters) {
+    auto* out = static_cast<CityCommandRequests::PurchaseBase*>(parameters);
     out->index = index;
     out->kind = 1;
 }
 
 // Linux XP2 RVA 0x281d660
-void CityPurchase::SetUnitParameters(std::int32_t index, std::int32_t formation, city_command_requests::Parameters* parameters) {
-    auto* out = static_cast<city_command_requests::PurchaseBase*>(parameters);
+void CityPurchase::SetUnitParameters(std::int32_t index, std::int32_t formation, CityCommandRequests::Parameters* parameters) {
+    auto* out = static_cast<CityCommandRequests::PurchaseBase*>(parameters);
     out->kind = 0;
     out->index = index;
     out->formation = formation;
 }
 
 // Linux XP2 RVA 0x28212b0
-void CityPurchase::SetDistrictParameters(std::int32_t index, city_command_requests::Parameters* parameters) {
+void CityPurchase::SetDistrictParameters(std::int32_t index, CityCommandRequests::Parameters* parameters) {
     auto* out = EditParameters(parameters);
     out->kind = 2;
     out->index = index;
 }
 
 // Linux XP2 RVA 0x28212d0
-void CityPurchase::SetDistrictParameters(std::int32_t index, const PlotCoord& location, city_command_requests::Parameters* parameters) {
+void CityPurchase::SetDistrictParameters(std::int32_t index, const PlotCoord& location, CityCommandRequests::Parameters* parameters) {
     auto* out = EditParameters(parameters);
     out->kind = 2;
     out->index = index;
@@ -980,13 +1012,13 @@ void CityPurchase::SetDistrictParameters(std::int32_t index, const PlotCoord& lo
 }
 
 // Linux XP2 RVA 0x2705d50
-city_command_requests::Purchase* CityPurchase::EditParameters(city_command_requests::Parameters* parameters) {
-    return static_cast<city_command_requests::Purchase*>(parameters);
+CityCommandRequests::Purchase* CityPurchase::EditParameters(CityCommandRequests::Parameters* parameters) {
+    return static_cast<CityCommandRequests::Purchase*>(parameters);
 }
 
 // Linux XP2 RVA 0x2705d60
-const city_command_requests::Purchase* CityPurchase::GetParameters(const city_command_requests::Parameters* parameters) {
-    return static_cast<const city_command_requests::Purchase*>(parameters);
+const CityCommandRequests::Purchase* CityPurchase::GetParameters(const CityCommandRequests::Parameters* parameters) {
+    return static_cast<const CityCommandRequests::Purchase*>(parameters);
 }
 
-}  // namespace c6
+}  // namespace Simulation

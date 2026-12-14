@@ -141,12 +141,12 @@ void GreatPeoplePoints::Update(const GameCore::Cache::PlayerGreatPeoplePoints::E
 }
 
 // Linux XP2 RVA 0x27daf40
-c6::FixedPointT<8> GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClassTypes eClass) const {
+FixedPointT<8> GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClassTypes eClass) const {
     return m_Variants.m_axPointsTotal[static_cast<int>(eClass)];
 }
 
 // Linux XP2 RVA 0x27daf60
-c6::FixedPointT<8> GreatPeoplePoints::GetPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const {
+FixedPointT<8> GreatPeoplePoints::GetPointsPerTurn(GameCore::GreatPersonClassTypes eClass) const {
     return m_Variants.m_axPointsPerTurn[static_cast<int>(eClass)];
 }
 

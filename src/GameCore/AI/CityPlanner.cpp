@@ -436,7 +436,7 @@ void CityPlanner::DoTurnActivate(int turnLimit, int settlementDecrement) {
 }
 
 // XP2 pending 0x211f060
-void CityPlanner::InitializeCityPriorities(const std::vector<c6::FixedPointT<8>> & yieldAdvantages, std::vector<c6::FixedPointT<8>> & yieldPreferences) const {
+void CityPlanner::InitializeCityPriorities(const std::vector<FixedPointT<8>> & yieldAdvantages, std::vector<FixedPointT<8>> & yieldPreferences) const {
     /* XP2 assembly
     0x211f060: push   rbp
     0x211f061: push   r15

@@ -56,7 +56,7 @@ void CityPlots::Uninitialize() {
 }
 
 // XP2 pending 0x27bb370
-const GameCore::Cache::City::Instance * CityPlots::GetWorkingCity(const c6::PlotCoord & kLocation) const {
+const GameCore::Cache::City::Instance * CityPlots::GetWorkingCity(const Simulation::PlotCoord & kLocation) const {
     /* XP2 assembly
     0x27bb370: push   r14
     0x27bb372: push   rbx
@@ -104,13 +104,13 @@ const GameCore::Cache::City::Instance * CityPlots::GetWorkingCity(const c6::Plot
 }
 
 // Linux XP2 RVA 0x27bb3f0
-GameCore::Player::CityID CityPlots::GetWorkingCityID(const c6::PlotCoord & kLocation) const {
+GameCore::Player::CityID CityPlots::GetWorkingCityID(const Simulation::PlotCoord & kLocation) const {
     const auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
     return plot ? city_id(plot->GetCityAttributes(), true) : m_kEmpty;
 }
 
 // XP2 pending 0x27bb440
-const GameCore::Cache::City::Instance * CityPlots::GetPurchasedByCity(const c6::PlotCoord & kLocation) const {
+const GameCore::Cache::City::Instance * CityPlots::GetPurchasedByCity(const Simulation::PlotCoord & kLocation) const {
     /* XP2 assembly
     0x27bb440: push   r14
     0x27bb442: push   rbx
@@ -158,7 +158,7 @@ const GameCore::Cache::City::Instance * CityPlots::GetPurchasedByCity(const c6::
 }
 
 // Linux XP2 RVA 0x27bb4c0
-GameCore::Player::CityID CityPlots::GetPurchasedByCityID(const c6::PlotCoord & kLocation) const {
+GameCore::Player::CityID CityPlots::GetPurchasedByCityID(const Simulation::PlotCoord & kLocation) const {
     const auto* plot = m_pkParent->GetPlot(kLocation.x, kLocation.y);
     return plot ? city_id(plot->GetCityAttributes(), false) : m_kEmpty;
 }

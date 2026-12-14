@@ -22,10 +22,10 @@
 #include <string_view>
 #include <vector>
 
-namespace c6 {
+namespace GameCore::Game::Capabilities { class Manager; }
+namespace GameCore::Unit { struct Manager; }
 
-namespace capabilities { class Manager; }
-namespace unit_lifetime { struct Manager; }
+namespace Simulation {
 
 struct PlayerTurn {
     bool valid = false;
@@ -94,7 +94,7 @@ struct ActivationCity {
     void SetJustRebelledFrom(std::int32_t from) noexcept;
 };
 
-struct ActivationEffects : movement::Reporter {
+struct ActivationEffects : Simulation::Movement::Reporter {
     using Id = std::uint32_t;
 
     virtual void Run(ActivationStep) = 0;
@@ -117,12 +117,16 @@ struct ActivationEffects : movement::Reporter {
 };
 
 struct PlayerUpkeep;
-struct CityBuildQueue;
+}
+
+namespace GameCore::City { struct BuildQueue; }
+
+namespace Simulation {
 
 struct PlayerCities {
     const PlayerTurn& owner;
     // Resolved queues in live city container order.
-    std::span<CityBuildQueue* const> queues;
+    std::span<GameCore::City::BuildQueue* const> queues;
     static void DoTurnActivate(std::int32_t player) noexcept;
     void RemoveUnassignedProductionOverflow();
     void DoSetTurnComplete(std::uint32_t reason);
@@ -185,10 +189,10 @@ struct UnitEndPlot {
 // Borrow the same movement, combat and operation records used during play.
 // The host refreshes the plot and resolved healing inputs when the unit moves.
 struct TurnUnit {
-    movement::Unit& movement;
-    combat::MeleeUnit& health;
-    skip_turn::Operations& operations;
-    combat::HealingContext healing{};
+    Simulation::Movement::Unit& movement;
+    Combat::MeleeUnit& health;
+    SkipTurn::Operations& operations;
+    Combat::HealingContext healing{};
     UnitEndPlot* plot = nullptr;
     PlotCoord location{-9999, -9999};
     std::int32_t type = -1, hero_class = -1;
@@ -209,13 +213,13 @@ struct TurnUnit {
     [[nodiscard]] std::int32_t GetWMDFalloutResistance() const noexcept;
     [[nodiscard]] std::int32_t GetWaterDamageResistance() const noexcept;
     void SetEligibleToHeal(bool eligible) noexcept;
-    void Heal(combat::HealthEffects& effects);
+    void Heal(Combat::HealthEffects& effects);
 };
 
 enum class UnitLoss { fallout, water, expired, hero_expired };
 
 struct UnitLossNotification {
-    movement::Id unit;
+    Simulation::Movement::Id unit;
     UnitLoss cause;
     std::uint32_t type;
     std::int32_t owner;
@@ -223,8 +227,8 @@ struct UnitLossNotification {
     std::optional<std::int32_t> hero_class{};
 };
 
-struct UnitEndEffects : combat::HealthEffects {
-    using Id = movement::Id;
+struct UnitEndEffects : Combat::HealthEffects {
+    using Id = Simulation::Movement::Id;
 
     virtual std::int32_t WaterDamage() const = 0;
     virtual std::int32_t FalloutDamage() const = 0;
@@ -245,60 +249,69 @@ struct PlayerHeroes {
     static void DoTurn() noexcept;
 };
 
-namespace city_transfer { struct Player; }
-namespace eras { struct PlayerEras; struct GameEras; }
-namespace quests { struct Manager; }
-struct AIControl;
+namespace CityTransfer { struct Player; }
+}
 
-namespace world { struct Fallout; }
-namespace heroes { struct Manager; }
-namespace improvement_entry { struct Rules; }
-namespace diplomacy { struct DiplomaticRelations; struct DiplomacyRules; }
-namespace gossip { struct Manager; }
+namespace GameCore::Player { struct Eras; }
+namespace GameCore::Game { struct Eras; }
+namespace GameCore::Quests { struct Manager; }
+namespace GameCore::AI::Control { struct Manager; }
+namespace GameCore::Game::Fallout { struct Manager; }
+namespace GameCore::Game { struct HeroesManager; }
+namespace Simulation::ImprovementEntry { struct Rules; }
+namespace GameCore::Game { struct DiplomaticRelations; }
+namespace GameCore::Rules::Diplomacy { struct Instance; }
+namespace GameCore::Game::Gossip { struct Manager; }
 
-struct PlayerTurnManager {
-    movement::Player& player;
-    ActivationEffects& effects;
+namespace GameCore::Player {
+
+struct TurnManager {
+    Simulation::Movement::Player& player;
+    Simulation::ActivationEffects& effects;
     // Without a binding all player-manager calls go to the external provider.
-    PlayerUpkeep* upkeep = nullptr;
-    CityEndEffects* city_end = nullptr;
-    UnitEndEffects* unit_end = nullptr;
-    UnitStart* unit_start = nullptr;
-    PlayerCities* completion_cities = nullptr;
-    ImprovementCapture* improvements = nullptr;
-    eras::PlayerEras* player_eras = nullptr;
-    AIControl* ai_control = nullptr;
-    Random* gameplay = nullptr; // Scheduler supplies the world stream when bound.
-    city_transfer::Player* city_transfers = nullptr;
-    const heroes::Manager* hero_manager = nullptr;
-    improvement_entry::Rules* entry = nullptr;
-    gossip::Manager* gossip = nullptr; // Uses upkeep->diplomacy on major deactivation.
-    Random& Gameplay() const;
-    PlayerTurnManager(movement::Player& owner, ActivationEffects& effects,
-                      PlayerUpkeep* upkeep = nullptr) noexcept;
-    static PlayerTurnManager Initialize(movement::Player& owner, ActivationEffects& effects);
+    Simulation::PlayerUpkeep* upkeep = nullptr;
+    Simulation::CityEndEffects* city_end = nullptr;
+    Simulation::UnitEndEffects* unit_end = nullptr;
+    Simulation::UnitStart* unit_start = nullptr;
+    Simulation::PlayerCities* completion_cities = nullptr;
+    Simulation::ImprovementCapture* improvements = nullptr;
+    Eras* player_eras = nullptr;
+    GameCore::AI::Control::Manager* ai_control = nullptr;
+    GameCore::Random* gameplay = nullptr; // Scheduler supplies the world stream when bound.
+    Simulation::CityTransfer::Player* city_transfers = nullptr;
+    const GameCore::Game::HeroesManager* hero_manager = nullptr;
+    Simulation::ImprovementEntry::Rules* entry = nullptr;
+    GameCore::Game::Gossip::Manager* gossip = nullptr; // Uses upkeep->diplomacy on major deactivation.
+    GameCore::Random& Gameplay() const;
+    TurnManager(Simulation::Movement::Player& owner, Simulation::ActivationEffects& effects,
+                      Simulation::PlayerUpkeep* upkeep = nullptr) noexcept;
+    static TurnManager Initialize(Simulation::Movement::Player& owner, Simulation::ActivationEffects& effects);
     void Uninitialize() noexcept;
     void Reset() noexcept;
 
     [[nodiscard]] bool IsBarbarian() const noexcept;
-    void SetAttacksRemaining(movement::Id unit, std::int32_t value);
-    void RestoreAttacksRemaining(movement::Id unit);
-    void SetProcessedTurn(movement::Id unit, bool processed);
+    void SetAttacksRemaining(Simulation::Movement::Id unit, std::int32_t value);
+    void RestoreAttacksRemaining(Simulation::Movement::Id unit);
+    void SetProcessedTurn(Simulation::Movement::Id unit, bool processed);
     void UpdateInfluenceMap();
     void DoTurnActivate(bool first, const std::function<void()>& on_activation = {});
     [[nodiscard]] bool IsMajor() const noexcept;
     void DoBeginTurn();
-    void DoTurn(const PlayerTurn& owner);
-    void DoTurnDeactivate(const PlayerTurn& owner);
-    void SetActivityType(TurnUnit& unit, std::uint32_t activity, UnitEndEffects& end);
-    void UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end, const world::Fallout* fallout = nullptr);
-    void DoEndTurn(std::int32_t turn, const world::Fallout* fallout = nullptr);
-    void DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason);
+    void DoTurn(const Simulation::PlayerTurn& owner);
+    void DoTurnDeactivate(const Simulation::PlayerTurn& owner);
+    void SetActivityType(Simulation::TurnUnit& unit, std::uint32_t activity, Simulation::UnitEndEffects& end);
+    void UnitsDoEndTurn(std::int32_t turn, Simulation::UnitEndEffects& end, const GameCore::Game::Fallout::Manager* fallout = nullptr);
+    void DoEndTurn(std::int32_t turn, const GameCore::Game::Fallout::Manager* fallout = nullptr);
+    void DoSetTurnComplete(Simulation::PlayerCities& cities, std::uint32_t reason);
 
 public:
     // XP2 declaration 0x2ba0b20
     void Destruct();
 };
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 struct TurnReport {
     enum class Type : std::uint32_t {
@@ -314,11 +327,15 @@ struct TurnReport {
     bool operator==(const TurnReport&) const = default;
 };
 
-namespace congress { struct Manager; }
-namespace climate { struct Manager; }
-namespace random_events { struct Manager; }
+}
 
-namespace world {
+namespace GameCore::Congress { struct Manager; }
+namespace GameCore::Game::Climate { struct Manager; }
+
+namespace Simulation {
+namespace RandomEvents { struct Manager; }
+
+namespace World {
 
 struct PlayerReligion {
     Id pantheon = -1;
@@ -378,8 +395,8 @@ struct EventChoices {
     std::vector<WeightedIndex> weights;
 
     [[nodiscard]] std::int32_t GetTotalWeight() const noexcept;
-    [[nodiscard]] Id ChooseByWeight(Random& gameplay) const noexcept;
-    [[nodiscard]] PossibleEvent ChooseEvent(Random& gameplay) const;
+    [[nodiscard]] Id ChooseByWeight(GameCore::Random& gameplay) const noexcept;
+    [[nodiscard]] PossibleEvent ChooseEvent(GameCore::Random& gameplay) const;
 };
 
 enum class Step {
@@ -420,13 +437,13 @@ struct RandomEvents {
     std::vector<std::optional<std::int32_t>> speed_turns;
     Volcanoes volcanoes;
     EventChoices choices;
-    random_events::Manager* manager = nullptr;
-    const capabilities::Manager* capabilities = nullptr;
+    Simulation::RandomEvents::Manager* manager = nullptr;
+    const GameCore::Game::Capabilities::Manager* capabilities = nullptr;
 
     [[nodiscard]] Id GetRealism() const noexcept;
     [[nodiscard]] std::int32_t GetExpectedGameTurns() const noexcept;
-    bool ChangeVolcanoStatus(Id setting, std::int32_t turn, Random& gameplay, Effects& effects);
-    void DoTurn(std::int32_t turn, Random& gameplay, Effects& effects);
+    bool ChangeVolcanoStatus(Id setting, std::int32_t turn, GameCore::Random& gameplay, Effects& effects);
+    void DoTurn(std::int32_t turn, GameCore::Random& gameplay, Effects& effects);
 };
 
 struct TurnSegments {
@@ -460,53 +477,56 @@ struct Congress {
     std::int32_t session_counter = 0;
     std::int32_t elapsed = 0;
     TurnSegments segments;
-    congress::Manager* manager = nullptr;
-    const capabilities::Manager* capabilities = nullptr;
+    GameCore::Congress::Manager* manager = nullptr;
+    const GameCore::Game::Capabilities::Manager* capabilities = nullptr;
 
-    const diplomacy::DiplomacyRules* diplomacy_rules = nullptr;
+    const GameCore::Rules::Diplomacy::Instance* diplomacy_rules = nullptr;
 
     [[nodiscard]] std::int32_t SessionInterval() const;
     void AwardFavor(Effects& effects);
     void DoTurn(Effects& effects);
 };
 
-} // namespace world
+} // namespace World
 
-namespace great_people { struct GreatPeople; }
-namespace trade { struct Manager; }
-namespace monopolies { struct Manager; }
+}
 
-namespace initialization { struct Initializer; }
+namespace GameCore::Game { struct GreatPeople; }
+namespace GameCore::Trade { struct Manager; }
+namespace GameCore::Game::Economic { struct Manager; }
+
+namespace Simulation {
+namespace Initialization { struct Initializer; }
 
 struct WorldTurnManager {
-    Random& gameplay;
-    world::Effects& effects;
+    GameCore::Random& gameplay;
+    World::Effects& effects;
     // Temporary routes are opaque handles in stock container order.
-    std::vector<world::Id> temp_routes{};
+    std::vector<World::Id> temp_routes{};
     bool timeline_initialized = false;
-    world::Religion religion{};
-    world::Quests quests{};
-    world::RandomEvents random_events{};
-    world::Congress congress{};
-    great_people::GreatPeople* great_people = nullptr;
-    trade::Manager* trade = nullptr;
-    eras::GameEras* game_eras = nullptr;
-    quests::Manager* quest_manager = nullptr;
-    climate::Manager* climate_manager = nullptr;
-    world::Fallout* fallout = nullptr;
-    diplomacy::DiplomaticRelations* relations = nullptr;
+    World::Religion religion{};
+    World::Quests quests{};
+    World::RandomEvents random_events{};
+    World::Congress congress{};
+    GameCore::Game::GreatPeople* great_people = nullptr;
+    GameCore::Trade::Manager* trade = nullptr;
+    GameCore::Game::Eras* game_eras = nullptr;
+    GameCore::Quests::Manager* quest_manager = nullptr;
+    GameCore::Game::Climate::Manager* climate_manager = nullptr;
+    GameCore::Game::Fallout::Manager* fallout = nullptr;
+    GameCore::Game::DiplomaticRelations* relations = nullptr;
 
     // Slots follow the host's live component collection.
     template<class T> struct MapSlot {
         std::uint32_t index = 0;
         T* manager = nullptr;
     };
-    MapSlot<map_turn::FeatureManager> features{};
-    MapSlot<map_turn::RiverManager> rivers{};
-    monopolies::Manager* economy = nullptr;
-    heroes::Manager* hero_manager = nullptr;
+    MapSlot<GameCore::Map::Feature::Manager> features{};
+    MapSlot<GameCore::Map::River::Manager> rivers{};
+    GameCore::Game::Economic::Manager* economy = nullptr;
+    GameCore::Game::HeroesManager* hero_manager = nullptr;
 
-    initialization::Initializer* game = nullptr; // Present for the owned XP2 registry.
+    Initialization::Initializer* game = nullptr; // Present for the owned XP2 registry.
 
     void MapDoTurn(std::int32_t turn);
     std::uint32_t ClearTempRoutes();
@@ -530,28 +550,45 @@ struct RoundReport {
     bool operator==(const RoundReport&) const = default;
 };
 
+}
+
+namespace GameCore::Messages {
+
 struct GameTurnComplete;
+
 struct PlayerTurnUnready;
 
-namespace diplomacy { struct Manager; }
+} // namespace GameCore::Messages
+
+namespace GameCore::Diplomacy { struct Manager; }
+
+namespace Simulation {
 
 struct TurnNotifications {
-    NotificationManager& manager;
+    GameCore::Reporting::Notification::Manager& manager;
     NotificationEffects& effects;
     PlayerDecisions decisions{};
     NotificationUpdate update{};
 };
 
-namespace initialization { struct Configuration; }
-class Processor;
+}
+
+namespace GameCore::Configuration::Game { struct Instance; }
+namespace GameCore::Phase { class Processor; }
+
+namespace Simulation {
 
 struct AutoplayEffects {
-    initialization::Configuration* config = nullptr;
+    GameCore::Configuration::Game::Instance* config = nullptr;
     std::function<void(std::int32_t)> control_changed{}, local_changed{}, swap_visibility{};
     std::function<void()> restore_visibility{};
     std::function<void(bool)> script{};
     bool visibility_messages_disabled = false;
 };
+
+}
+
+namespace GameCore::AI {
 
 // The caller supplies the outstanding work count. No decision jobs run here.
 struct GlobalAi {
@@ -684,11 +721,11 @@ public:
     // XP2 declaration 0x2127300
     ::GameCore::AI::Lists::Handler<int>& GetUnitPriorityHandler();
     // XP2 declaration 0x2127310
-    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetYieldBonusHandler();
+    ::GameCore::AI::Lists::Handler<FixedPointT<8>>& GetYieldBonusHandler();
     // XP2 declaration 0x2127320
-    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetYieldSensitivityHandler();
+    ::GameCore::AI::Lists::Handler<FixedPointT<8>>& GetYieldSensitivityHandler();
     // XP2 declaration 0x2127330
-    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetPseudoYieldBonusHandler();
+    ::GameCore::AI::Lists::Handler<FixedPointT<8>>& GetPseudoYieldBonusHandler();
     // XP2 declaration 0x2127340
     ::GameCore::AI::Lists::Handler<int>& GetProjectsHandler();
     // XP2 declaration 0x2127d20
@@ -701,9 +738,9 @@ public:
     // XP2 declaration 0x214f630
     ::GameCore::AI::Lists::Handler<int>& GetPerWarOperationsHandler();
     // XP2 declaration 0x214f640
-    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetUnitPreferenceHandler();
+    ::GameCore::AI::Lists::Handler<FixedPointT<8>>& GetUnitPreferenceHandler();
     // XP2 declaration 0x214f650
-    ::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GetScoutUseHandler();
+    ::GameCore::AI::Lists::Handler<FixedPointT<8>>& GetScoutUseHandler();
     // XP2 declaration 0x215a9f0
     ::GameCore::AI::Lists::Handler<int>& GetTacticsMoveHandler();
     // XP2 declaration 0x215aa00
@@ -749,22 +786,26 @@ public:
     GameCore::AI::MayhemTracker & GetMayhemTracker();
 };
 
+} // namespace GameCore::AI
+
+namespace Simulation {
+
 // Required dependencies for the sequential hotseat path. The caller owns the
 // world, policies and message queue. No default upkeep or NPC policy is assumed.
 class TurnEffects {
 public:
     // If bound, the processor runs XP2 upkeep before the BeginWorldTurn signal.
     WorldTurnManager* world = nullptr;
-    GlobalAi global_ai{};
+    GameCore::AI::GlobalAi global_ai{};
     AutoplayEffects autoplay_effects{};
     // Bind the initializer's scratch_turn separately from the 64 playable slots.
     const PlayerTurn* scratch_turn = nullptr;
-    diplomacy::Manager* diplomacy = nullptr;
+    GameCore::Diplomacy::Manager* diplomacy = nullptr;
     // For bound slots, use the manager instead of the five player turn hooks.
-    std::array<PlayerTurnManager*, 64> managers{};
+    std::array<GameCore::Player::TurnManager*, 64> managers{};
     std::array<TurnNotifications*, 64> notifications{};
     // A bound empty list still checks diplomacy and engine unready requests.
-    std::array<std::vector<skip_turn::Manager*>*, 64> automation{};
+    std::array<std::vector<GameCore::Unit::Operations::Manager*>*, 64> automation{};
     virtual bool EngineWantsUnready(std::int32_t) { return false; }
     std::uint64_t ai_turn_time = 0;
     std::uint32_t ai_turns = 0;
@@ -804,7 +845,7 @@ public:
     virtual void DoTurn(std::int32_t player) = 0;
     virtual void DoInactiveAITurn(std::int32_t player) = 0;
     virtual void ReportTurn(TurnReport report) = 0;
-    virtual void ReportLastTurnPhaseType(std::uint32_t, initialization::Configuration&) {}
+    virtual void ReportLastTurnPhaseType(std::uint32_t, GameCore::Configuration::Game::Instance&) {}
     virtual std::int32_t EndTurnBlockingState(std::int32_t player, bool refresh) = 0;
     virtual bool IsDoneTurn(std::int32_t npc) = 0;
     virtual void DoSetTurnComplete(std::int32_t player, std::uint32_t reason) = 0;
@@ -816,13 +857,17 @@ public:
     virtual void StartEndTurnTimer() = 0;
     virtual double EndTurnSeconds() const = 0;
     virtual void ReportRound(RoundReport report) = 0;
-    virtual void BroadcastGameTurnComplete(GameTurnComplete message) = 0;
+    virtual void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete message) = 0;
     virtual void EndWorldTurn(std::int32_t turn) = 0;
     virtual bool TestAutoPlayEndTurn() = 0;
     virtual void ProcessPendingDiplomacy() = 0;
 };
 
-struct Autoplay {
+}
+
+namespace GameCore::Game::Autoplay {
+
+struct Manager {
     bool active = false;
     bool pending_change = false;
     bool pending_state = false;
@@ -834,12 +879,12 @@ struct Autoplay {
     void SetTurns(std::int32_t value) noexcept;
     void SetReturnAsPlayer(std::int32_t id) noexcept;
     void SetObserveAsPlayer(std::int32_t id) noexcept;
-    void CheckStateChange(Processor&, const AutoplayEffects&);
-    void Update(Processor&, const AutoplayEffects&);
-    void OnPostGameInitialize(bool loaded, Processor&, const AutoplayEffects&);
+    void CheckStateChange(GameCore::Phase::Processor&, const Simulation::AutoplayEffects&);
+    void Update(GameCore::Phase::Processor&, const Simulation::AutoplayEffects&);
+    void OnPostGameInitialize(bool loaded, GameCore::Phase::Processor&, const Simulation::AutoplayEffects&);
     void SetActive(bool value) noexcept;
-    void EndTurn(TurnEffects& effects);
-    bool operator==(const Autoplay&) const = default;
+    void EndTurn(Simulation::TurnEffects& effects);
+    bool operator==(const Manager&) const = default;
 
 public:
     // XP2 declaration 0x28248f0
@@ -855,6 +900,10 @@ public:
     // XP2 declaration 0x2ca07e0
     static bool GetDisableAssertsForAutoplay();
 };
+
+} // namespace GameCore::Game::Autoplay
+
+namespace GameCore::Definition {
 
 struct TurnSegment {
     static constexpr std::uint32_t single_player = 0xf980657b;
@@ -953,6 +1002,10 @@ public:
     std::uint32_t collection_index{};
 };
 
+} // namespace GameCore::Definition
+
+namespace GameCore::Phase {
+
 class Processor {
 public:
     // Player manager order can differ from sequential activation order.
@@ -971,11 +1024,11 @@ public:
     std::int32_t last_ai_turn = -1, processing_automation = -1;
     bool auto_player_game = false;
     bool any_multiplayer = true;
-    std::array<PlayerTurn, 64> players{};
+    std::array<Simulation::PlayerTurn, 64> players{};
     std::int32_t turn = 1;
     std::int32_t phase = -1;
-    std::vector<TurnPhase> phases{TurnPhase{}};
-    world::TurnSegments segments{{{TurnSegment::single_player, 0}}, {false}};
+    std::vector<GameCore::Definition::TurnPhase> phases{GameCore::Definition::TurnPhase{}};
+    Simulation::World::TurnSegments segments{{{GameCore::Definition::TurnSegment::single_player, 0}}, {false}};
     std::uint32_t last_valid_phase = 0xffffffffu;
     std::int32_t phase_time_limit = 0;
     bool network_multiplayer = false;
@@ -987,26 +1040,26 @@ public:
     bool human_first_activated = false;
     std::uint32_t active_count = 0;
     bool hotseat = true;
-    Autoplay autoplay{};
+    GameCore::Game::Autoplay::Manager autoplay{};
 
     // XP2 processor records only. Supply the complete segment catalog in segments.indices.
     void WritePlayerProcessor(std::ostream&) const;
     void ReadPlayerProcessor(std::istream&);
-    void WritePhaseProcessor(std::ostream&, const WorldTurnManager* world = nullptr) const;
-    void ReadPhaseProcessor(std::istream&, const initialization::Configuration&,
-                            WorldTurnManager* world = nullptr);
-    void Write(std::ostream&, const WorldTurnManager* world = nullptr) const;
-    void Read(std::istream&, const initialization::Configuration&, WorldTurnManager* world = nullptr);
-    void InitializePostLoad(initialization::Configuration&, TurnEffects&);
-    void PostInitialize(bool loaded, const AutoplayEffects&);
+    void WritePhaseProcessor(std::ostream&, const Simulation::WorldTurnManager* world = nullptr) const;
+    void ReadPhaseProcessor(std::istream&, const GameCore::Configuration::Game::Instance&,
+                            Simulation::WorldTurnManager* world = nullptr);
+    void Write(std::ostream&, const Simulation::WorldTurnManager* world = nullptr) const;
+    void Read(std::istream&, const GameCore::Configuration::Game::Instance&, Simulation::WorldTurnManager* world = nullptr);
+    void InitializePostLoad(GameCore::Configuration::Game::Instance&, Simulation::TurnEffects&);
+    void PostInitialize(bool loaded, const Simulation::AutoplayEffects&);
     void PlayerTypeChanged(std::int32_t player);
-    void SetAsHuman(std::int32_t player, const AutoplayEffects&);
-    void SetAsAI(std::int32_t player, const AutoplayEffects&);
+    void SetAsHuman(std::int32_t player, const Simulation::AutoplayEffects&);
+    void SetAsAI(std::int32_t player, const Simulation::AutoplayEffects&);
     bool SetLocalPlayerAndObserver(std::int32_t player, std::int32_t observer, bool control,
-                                   const AutoplayEffects&);
-    bool SetLocalObserverTo(std::int32_t observer, const AutoplayEffects&);
-    bool SetLocalPlayerTo(std::int32_t player, const AutoplayEffects&);
-    bool SetLocalPlayerToObserver(const AutoplayEffects&);
+                                   const Simulation::AutoplayEffects&);
+    bool SetLocalObserverTo(std::int32_t observer, const Simulation::AutoplayEffects&);
+    bool SetLocalPlayerTo(std::int32_t player, const Simulation::AutoplayEffects&);
+    bool SetLocalPlayerToObserver(const Simulation::AutoplayEffects&);
 
     static bool IsNewTurn(bool new_game, bool turn_complete, bool advance_turn) noexcept;
     [[nodiscard]] bool IsNewTurn() const noexcept;
@@ -1014,7 +1067,7 @@ public:
     [[nodiscard]] bool PlayerDecisionReady(std::int32_t player, bool pending_messages,
                                            bool ai_processing) const noexcept;
 
-    [[nodiscard]] bool IsAiProcessing(TurnEffects&) const;
+    [[nodiscard]] bool IsAiProcessing(Simulation::TurnEffects&) const;
     [[nodiscard]] bool IsTurnProcessing() const noexcept;
     [[nodiscard]] bool IsHumanFirstActivated() const noexcept;
     [[nodiscard]] std::uint32_t GetActivePlayerCount() const noexcept;
@@ -1035,62 +1088,62 @@ public:
     [[nodiscard]] std::int32_t GetCurrentPhase() const noexcept;
     void BeginPhaseTurn() noexcept;
     void EndPhaseTurn() noexcept;
-    void InitializeTurnPhaseData(std::span<const TurnPhase> definitions, std::uint32_t type);
+    void InitializeTurnPhaseData(std::span<const GameCore::Definition::TurnPhase> definitions, std::uint32_t type);
     [[nodiscard]] const char* GetPhaseName() const;
     [[nodiscard]] bool IsCurrentTurnSegment(std::uint32_t type) const;
-    [[nodiscard]] const std::vector<TurnPhase>& GetTurnPhases() const noexcept;
-    [[nodiscard]] const TurnPhase* GetCurrentPhaseDefinition() const;
+    [[nodiscard]] const std::vector<GameCore::Definition::TurnPhase>& GetTurnPhases() const noexcept;
+    [[nodiscard]] const GameCore::Definition::TurnPhase* GetCurrentPhaseDefinition() const;
     [[nodiscard]] std::uint32_t GetCurrentTurnSegment() const;
     [[nodiscard]] std::uint32_t GetPhaseTurnMode() const;
     [[nodiscard]] bool HasDynamicTurnPhases() const;
     [[nodiscard]] bool IsAllowStrategicCommands(std::int32_t player) const;
     [[nodiscard]] bool IsAllowTacticalCommands(std::int32_t player) const;
     [[nodiscard]] bool IsAllowTurnUnready(std::int32_t player) const;
-    [[nodiscard]] std::int32_t CalcPhaseTimeLimit(TurnEffects& effects) const;
+    [[nodiscard]] std::int32_t CalcPhaseTimeLimit(Simulation::TurnEffects& effects) const;
     [[nodiscard]] std::int32_t GetPhaseTimeLimit() const noexcept;
-    bool ActivateNextTurnPhase(bool& changed, TurnEffects& effects);
-    void BeginPhase(std::uint32_t previous, TurnEffects& effects);
-    void DoAutomation(TurnEffects& effects);
-    void DoAutomation(std::int32_t id, TurnEffects& effects);
-    void SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& effects);
-    void ActivatePlayersAtTurnStart(TurnEffects& effects);
-    bool ActivateNextPlayer(TurnEffects& effects);
-    void BeginPlayerTurns(TurnEffects& effects);
-    void BeginTurn(TurnEffects& effects);
-    void BeginPlayerPhase(TurnEffects& effects);
-    void EndPlayerPhase(TurnEffects& effects);
-    void EndPhase(TurnEffects& effects);
-    void EndPlayerTurns(TurnEffects& effects);
-    void EndTurn(TurnEffects& effects);
-    void SetAIProcessed(TurnEffects& effects);
-    void SetInitialAIProcessed(std::int32_t player, TurnEffects& effects);
-    std::vector<std::int32_t> GetPlayersToProcess(TurnEffects& effects);
-    std::vector<std::int32_t> GetPlayersToDeactivate(TurnEffects& effects);
-    void Update(TurnEffects& effects);
-    void GameUpdate(TurnEffects& effects);
+    bool ActivateNextTurnPhase(bool& changed, Simulation::TurnEffects& effects);
+    void BeginPhase(std::uint32_t previous, Simulation::TurnEffects& effects);
+    void DoAutomation(Simulation::TurnEffects& effects);
+    void DoAutomation(std::int32_t id, Simulation::TurnEffects& effects);
+    void SetSimultaneousTurns(std::int32_t id, bool value, Simulation::TurnEffects& effects);
+    void ActivatePlayersAtTurnStart(Simulation::TurnEffects& effects);
+    bool ActivateNextPlayer(Simulation::TurnEffects& effects);
+    void BeginPlayerTurns(Simulation::TurnEffects& effects);
+    void BeginTurn(Simulation::TurnEffects& effects);
+    void BeginPlayerPhase(Simulation::TurnEffects& effects);
+    void EndPlayerPhase(Simulation::TurnEffects& effects);
+    void EndPhase(Simulation::TurnEffects& effects);
+    void EndPlayerTurns(Simulation::TurnEffects& effects);
+    void EndTurn(Simulation::TurnEffects& effects);
+    void SetAIProcessed(Simulation::TurnEffects& effects);
+    void SetInitialAIProcessed(std::int32_t player, Simulation::TurnEffects& effects);
+    std::vector<std::int32_t> GetPlayersToProcess(Simulation::TurnEffects& effects);
+    std::vector<std::int32_t> GetPlayersToDeactivate(Simulation::TurnEffects& effects);
+    void Update(Simulation::TurnEffects& effects);
+    void GameUpdate(Simulation::TurnEffects& effects);
     [[nodiscard]] bool NeedsTurnAdvance() const noexcept;
-    bool SetTurnComplete(std::int32_t id, bool complete, std::uint32_t reason, TurnEffects& effects);
-    void SetTurnActive(std::int32_t id, bool active, TurnEffects& effects);
-    void SetPlayerRevived(std::int32_t id, TurnEffects& effects);
-    void DoTurnActivate(std::int32_t id, TurnEffects& effects);
-    void DoOverstackedCheck(std::int32_t id, unit_lifetime::Manager&, const movement::Placement&) const;
-    void DoTurn(std::int32_t id, TurnEffects& effects);
-    void UpdatePlayer(std::int32_t id, TurnEffects& effects);
-    void UpdateEndTurnBlockingState(std::int32_t id, TurnEffects& effects);
-    void DeactivatePlayer(std::int32_t id, TurnEffects& effects);
-    bool RequestTurnUnready(const PlayerTurn& player, std::uint32_t reason, TurnEffects& effects) const;
-    bool RequestTurnUnready(std::int32_t player, std::uint32_t reason, TurnEffects& effects) const;
-    bool HandleSendTurnUnready(bool unreadies, TurnEffects& effects,
-                               const std::function<void(PlayerTurnUnready)>& send) const;
+    bool SetTurnComplete(std::int32_t id, bool complete, std::uint32_t reason, Simulation::TurnEffects& effects);
+    void SetTurnActive(std::int32_t id, bool active, Simulation::TurnEffects& effects);
+    void SetPlayerRevived(std::int32_t id, Simulation::TurnEffects& effects);
+    void DoTurnActivate(std::int32_t id, Simulation::TurnEffects& effects);
+    void DoOverstackedCheck(std::int32_t id, GameCore::Unit::Manager&, const GameCore::Rules::Players::Shared::Instance&) const;
+    void DoTurn(std::int32_t id, Simulation::TurnEffects& effects);
+    void UpdatePlayer(std::int32_t id, Simulation::TurnEffects& effects);
+    void UpdateEndTurnBlockingState(std::int32_t id, Simulation::TurnEffects& effects);
+    void DeactivatePlayer(std::int32_t id, Simulation::TurnEffects& effects);
+    bool RequestTurnUnready(const Simulation::PlayerTurn& player, std::uint32_t reason, Simulation::TurnEffects& effects) const;
+    bool RequestTurnUnready(std::int32_t player, std::uint32_t reason, Simulation::TurnEffects& effects) const;
+    bool HandleSendTurnUnready(bool unreadies, Simulation::TurnEffects& effects,
+                               const std::function<void(GameCore::Messages::PlayerTurnUnready)>& send) const;
     void ExecutePlayerTurnComplete(std::int32_t player, std::uint32_t reason, bool paused,
-                                   TurnEffects& effects);
+                                   Simulation::TurnEffects& effects);
 
     bool operator==(const Processor&) const = default;
 
 private:
-    friend struct Autoplay;
-    PlayerDecisions CurrentDecisions(std::int32_t id, const TurnNotifications& binding) const;
-    void SyncDiplomacy(TurnEffects& effects) const;
+    friend struct GameCore::Game::Autoplay::Manager;
+    Simulation::PlayerDecisions CurrentDecisions(std::int32_t id, const Simulation::TurnNotifications& binding) const;
+    void SyncDiplomacy(Simulation::TurnEffects& effects) const;
     void ValidateRoster() const;
 
     std::vector<std::int32_t> LivingPlayers() const;
@@ -1102,6 +1155,10 @@ public:
     static const char * GetPhaseSound();
     [[nodiscard]] const char* GetCurrentTurnSegmentName() const;
 };
+
+} // namespace GameCore::Phase
+
+namespace GameCore::Messages {
 
 // Delivery is distinct from the driver's active-player request checks.
 struct PlayerTurnUnready {
@@ -1115,7 +1172,7 @@ struct PlayerTurnUnready {
     explicit PlayerTurnUnready(std::int32_t player) noexcept;
     void Init(std::int32_t player) noexcept;
     [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
-    void Execute(Processor& processor, TurnEffects& effects) const;
+    void Execute(GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const;
 
 public:
     // XP2 declaration 0x2d28490
@@ -1137,7 +1194,7 @@ struct PlayerTurnComplete {
     void SetFromBufferBody(std::istream&);
     std::int32_t player;
     std::uint32_t reason;
-    void Execute(Processor& processor, bool paused, TurnEffects& effects) const;
+    void Execute(GameCore::Phase::Processor& processor, bool paused, Simulation::TurnEffects& effects) const;
 
 public:
     // XP2 declaration 0x2d28060
@@ -1158,7 +1215,7 @@ struct GameTurnComplete {
     std::int32_t player;
     explicit GameTurnComplete(std::int32_t player) noexcept;
     [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
-    void Execute(Processor& processor, TurnEffects& effects) const;
+    void Execute(GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const;
 
 public:
     // XP2 declaration 0x2d23330
@@ -1167,4 +1224,4 @@ public:
     void Destruct();
 };
 
-} // namespace c6
+} // namespace GameCore::Messages

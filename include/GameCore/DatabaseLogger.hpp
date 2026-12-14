@@ -5,7 +5,8 @@
 #include <cstdint>
 #include <functional>
 
-namespace c6 {
+namespace GameCore {
+
 struct DatabaseLogger {
     struct Logging {
         std::function<void(std::uint32_t, const wchar_t*, int, bool)> register_file;
@@ -26,4 +27,5 @@ public:
     // XP2 declaration 0x2d32990
     void Log(const char * szMessage, Database::LogTypes eType);
 };
-} // namespace c6
+
+} // namespace GameCore

@@ -16,28 +16,27 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
-using initialization::StartingUnit;
-using initialization::Occupant;
-using Health = combat::MeleeUnit;
-namespace op = skip_turn;
+using namespace Simulation;
+using Initialization::Occupant;
+using Health = Combat::MeleeUnit;
+namespace op = SkipTurn;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture, combat::HealthEffects {
-    movement::Relations relations{3, {0, 0, 0}};
-    improvement_entry::Rules entry{builder, relations, *this};
-    diplomacy::DiplomaticRelations diplomacy{3};
-    visibility::Manager sight{game};
+struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
+    Simulation::Movement::Relations relations{3, {0, 0, 0}};
+    ImprovementEntry::Rules entry{builder, relations, *this};
+    GameCore::Game::DiplomaticRelations diplomacy{3};
+    GameCore::Map::Player::Visibility::Manager sight{game};
     ClanReports reports{game, diplomacy};
-    Clans clans{100, 1, 0};
+    GameCore::Barbarian::ClansManager clans{100, 1, 0};
     std::vector<NpcUnitDefinition> definitions{{"first", {}, 10}, {"second", {}, 8}};
     NpcPlayer npc{2, yields, definitions};
-    BarbarianManager manager;
+    GameCore::Barbarian::Manager manager;
     ClanOperations rules{manager, builder};
-    unit_lifetime::Manager lifetime{cities};
+    GameCore::Unit::Manager lifetime{cities};
     TribeLifecycle lifecycle{rules, lifetime};
     std::vector<ClanNotice> notices;
     std::string trace;
@@ -48,11 +47,11 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
             auto& player = processor.players[id];
             player.valid = player.alive = true;
             player.human = id != 2;
-            config.slots[id].level = id == 2 ? initialization::barbarian : initialization::major;
+            config.slots[id].level = id == 2 ? Initialization::barbarian : Initialization::major;
             builder.players[id] = {};
         }
         grants.types = {{.hash=5000, .base_moves=2, .combat=10}, {.hash=5001, .layer=7, .base_moves=2}};
-        grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{.terrain=0, .revealed=true}; };
+        grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{.terrain=0, .revealed=true}; };
         defs.improvements = {{0x7000}, {0x7001}};
         builder.definitions.resize(2);
         builder.definitions[0].camp = true;
@@ -71,13 +70,13 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         tribe.bribes.resize(64);
         tribe.stats.resize(64);
         manager.num_camps = manager.total_camps_placed = 1;
-        manager.previous_camps = {CampLocation{p->index}};
+        manager.previous_camps = {GameCore::Barbarian::CampLocation{p->index}};
         plot.improvement = cities.plots[p->index].improvement = 0;
         clans.reports = &reports;
         reports.notify = [&](ClanNotice notice) { trace += 'N'; notices.push_back(notice); };
     }
 
-    StartingUnit& place(Id owner, Id type, PlotCoord at) {
+    GameCore::Unit::Instance& place(Id owner, Id type, PlotCoord at) {
         auto* unit = grants.Create(owner, grants.types.at(type).hash);
         check(unit && grants.Set(*unit, at, false), "place unit");
         return *unit;
@@ -86,7 +85,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
     void reveal() {
         game.visibility = &sight;
         sight.Initialize(16, 12, true, false);
-        for (auto id : game.lists.alive) sight.SetGroupRevealed(visibility::combined, id, p->index, true);
+        for (auto id : game.lists.alive) sight.SetGroupRevealed(Visibility::combined, id, p->index, true);
     }
 
     void Kill(Health& unit, bool delay, Id by) override { lifetime.Kill(unit, delay, by); }
@@ -100,7 +99,7 @@ void clan_sites() {
     namespace def = GameCore::Definition;
     namespace rows = GameCore::Definitions;
     auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
-    auto context = std::make_unique<test::DefinitionContext>();
+    auto context = std::make_unique<Test::DefinitionContext>();
     context->context.m_pkDefinitions = std::make_unique<def::Repository>();
     auto& tribes = const_cast<def::BarbarianTribeCollection&>(rows::GetBarbarianTribeDefinitions());
     auto& sets = const_cast<def::BarbarianTribe_MapConditionSetCollection&>(
@@ -162,9 +161,9 @@ void clan_sites() {
     };
     add_set("RICH", 7);
     auto* set = sets.At(0);
-    auto test = [&] { return Clans::TestBarbarianTribeMapCondition(set, f.p, f.yields); };
-    check(test() && !Clans::TestBarbarianTribeMapCondition(nullptr, f.p, f.yields) &&
-          !Clans::TestBarbarianTribeMapCondition(set, nullptr, f.yields), "empty and missing sets");
+    auto test = [&] { return GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(set, f.p, f.yields); };
+    check(test() && !GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(nullptr, f.p, f.yields) &&
+          !GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(set, nullptr, f.yields), "empty and missing sets");
     auto row = std::make_unique<def::BarbarianTribe_MapCondition>();
     row->SetMapConditionSetType("RICH");
     row->SetTerrainType("GRASS");
@@ -278,7 +277,7 @@ void live_camps() {
           f.lifetime.EditUnit({2,record->id}) == record && f.npc.occupied(key) &&
           !m.CreateTribeUnits(0, "spawn", 1, key, 0) && f.npc.units.size() == 1,
           "live roster and occupancy prevent second spawn");
-    FreeCity free;
+    GameCore::FreeCities::Instance free;
     free.index = 7;
     free.buildable_units = {true};
     const auto result = free.CreateUnits(f.npc, "spawn", f.neighbor(0)->location, 0, 1);
@@ -286,7 +285,7 @@ void live_camps() {
           result[0]->record->GetLocation() == f.neighbor(0)->location && f.gameplay.calls == 3,
           "direct Free Cities placement persists affiliation in the unit record");
     f.grants.plot = [](const auto&, const auto&) {
-        return initialization::PlacementPlot{.terrain=0, .impassable=true};
+        return Initialization::PlacementPlot{.terrain=0, .impassable=true};
     };
     check(!m.CreateTribeUnits(0, "spawn", 1, f.neighbor(2)->index, 0) &&
           f.npc.units.back()->record->operations.IsDelayedDeath() &&
@@ -341,7 +340,7 @@ void combat_events() {
     tribe.raid_score = INT32_MAX;
     manager.OnPillage(&scout, -1, -1, -1, 0);
     check(tribe.raid_score == INT32_MIN + 4, "pillage wraps signed score");
-    unit_pillage::World pillage{f.builder, f};
+    UnitPillage::World pillage{f.builder, f};
     pillage.on_pillage = [&](auto&, auto, auto, auto, auto) { tribe.ResetRaidScore(); };
     f.lifecycle.Bind(&pillage);
     pillage.on_pillage(scout, 0, -1, -1, 5);
@@ -365,7 +364,7 @@ void destruction() {
     f.clans.OnTribeDestroyed(&t);
     check(f.trace == "NNL" && f.notices == std::vector<ClanNotice>{
         {0x413b5499, 1, 7, t.camp}, {0x413b5499, 0, 7, t.camp}}, "revealed humans in order, then log");
-    f.sight.SetGroupRevealed(visibility::combined, 1, f.p->index, false);
+    f.sight.SetGroupRevealed(Visibility::combined, 1, f.p->index, false);
     f.trace.clear();
     f.notices.clear();
     m.OnImprovementDestroyed(f.lifetime, *f.p, 2, 1, false);
@@ -400,7 +399,7 @@ void destruction() {
     };
     m.OnImprovementDestroyed(f.lifetime, *f.p, 1, 0, true);
     check(events == std::vector{0,1} && m.num_camps == 1 && scout.ai_type == 2 &&
-          m.total_camps_placed == 1 && m.previous_camps == std::vector{CampLocation{f.p->index}}, "all matching slots");
+          m.total_camps_placed == 1 && m.previous_camps == std::vector{GameCore::Barbarian::CampLocation{f.p->index}}, "all matching slots");
 }
 
 void removal() {
@@ -432,14 +431,14 @@ void clear_camp() {
     auto& tribe = f.manager.tribes[0];
     auto& actor = f.place(0, 0, tribe.camp);
     auto& player = f.grants.players.at(0);
-    congress::Player delegate{};
-    stats::Stats stats{player.treasury, delegate};
+    GameCore::Player::Congress delegate{};
+    GameCore::Player::Stats stats{player.treasury, delegate};
     f.entry.stats[0] = &stats;
     tribe.clan_techs = {0};
     f.techs.definitions = {{40}};
     f.techs.nodes = {{0}};
     f.techs.boosts = {{0, 40}};
-    player.techs = research::PlayerTechs(f.techs);
+    player.techs = GameCore::Player::Techs(f.techs);
     f.builder.definitions[0].on_remove = 0x7001;
     f.manager.tribe_destroyed = [&](auto& t) {
         check(!t.alive && t.rampage_target == 0 && f.plot.improvement == -1 &&
@@ -476,9 +475,9 @@ void expel_camp() {
     const auto third = f.place(0, 1, t.camp).id;
     const auto to = f.neighbor(3)->location;
     const auto another = f.neighbor(4)->location;
-    f.grants.plot = [&](const StartingUnit& unit, const auto& plot) {
+    f.grants.plot = [&](const GameCore::Unit::Instance& unit, const auto& plot) {
         const auto candidate = unit.owner == 2 ? another : to;
-        return initialization::PlacementPlot{.terrain=0, .revealed=unit.type == 0 && plot.location == candidate};
+        return Initialization::PlacementPlot{.terrain=0, .revealed=unit.type == 0 && plot.location == candidate};
     };
     f.reports.notify = [&](ClanNotice notice) {
         if (notice.type == 0x3f11d594) {
@@ -515,7 +514,7 @@ void bribe() {
     f.definitions[1].clan_excluded = true;
     check(f.clans.IsClanExcludeUnitType(f.npc, -1) && f.clans.IsClanExcludeUnitType(f.npc, 1) &&
           !f.clans.IsClanExcludeUnitType(f.npc, 0), "unit definition exclusions");
-    movement::Plot territory;
+    Simulation::Movement::Plot territory;
     territory.owner = 0;
     check(BribedTerritory{0}(&territory, nullptr, nullptr) &&
           !BribedTerritory{1}(&territory, nullptr, nullptr), "owner equality rejects candidate");
@@ -534,13 +533,13 @@ void bribe() {
     ctx.unit_id = unit.id;
     ctx.map = &f.map;
     ctx.skip_id = 7;
-    op::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     Effects effects;
     op::MoveServices services{player, f};
     op::FormationState group{player.formations.at(*moving.formation), t.camp, {}};
-    op::Manager actor{moving, unit.operations, &cache, ctx, effects, &group, &services};
+    GameCore::Unit::Operations::Manager actor{moving, unit.operations, &cache, ctx, effects, &group, &services};
     group.find = [&](unsigned id) { return id == unit.id ? &actor : nullptr; };
-    f.lifecycle.operations = [&](StartingUnit& found) -> op::Manager& {
+    f.lifecycle.operations = [&](GameCore::Unit::Instance& found) -> GameCore::Unit::Operations::Manager& {
         check(&found == &unit, "only eligible unit reaches placement");
         return actor;
     };
@@ -566,8 +565,8 @@ void bribe() {
           unit.operations.queue.size() == 1, "no alternate leaves unit alone");
     status = 2;
     f.lifecycle.Bind();
-    player_operations::BribeClan command{f.rules};
-    player_operations::Request request;
+    GameCore::Player::Operations::BribeClan command{f.rules};
+    GameCore::Player::Operations::Request request;
     command.MakeRequest(0, {{command.plot_key, unsigned(f.p->index)}}, &request);
     command.Initialize(0, request);
     auto& gold = f.grants.State(0).treasury;
@@ -607,7 +606,7 @@ void archived(const std::string& directory) {
                           word(318), word(322), word(330), word(334), word(342)};
     };
     const auto [count, total, x, y, alive, target, boldness, scouts, timer, military] = read("before");
-    Map grid{44, 26, true, false};
+    GameCore::Map::IInstance grid{44, 26, true, false};
     Fixture f;
     auto& m = f.manager;
     m.clans = nullptr;
@@ -622,8 +621,8 @@ void archived(const std::string& directory) {
     t.scouts = scouts;
     t.turns_since_scout_death = timer;
     t.military = military;
-    auto& attacker = f.grants.State(0).units.emplace(131073, StartingUnit{0, 0, 131073}).first->second;
-    StartingUnit scout{63, 0, 65536};
+    auto& attacker = f.grants.State(0).units.emplace(131073, GameCore::Unit::Instance{0, 0, 131073}).first->second;
+    GameCore::Unit::Instance scout{63, 0, 65536};
     scout.health.damage = scout.health.max_damage;
     NpcUnit ai{.ai_type=2, .record=&scout};
     ai.SetBarbarianTribeIndex(0);

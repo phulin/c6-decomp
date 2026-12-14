@@ -4,29 +4,29 @@
 #include "GameCore/Player/Districts.hpp"
 #include "Serialization/PlayerStream.hpp"
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Read after the map ownership layer and the city's district ID lists.
 // Placement nodes remain stable as the temporary map joins the live one.
 struct DistrictStream {
     using Hashes = std::span<const Hash>;
     using Unlock = std::pair<Id, Id>;
-    using Storage = std::map<Id, district_placement::Placed>;
+    using Storage = std::map<Id, DistrictConstruction::Placed>;
     DistrictManager& manager;
-    district_placement::World& world;
-    city_operations::Types<ProductionKind::district> districts;
+    DistrictConstruction::World& world;
+    CityOperations::Types<ProductionKind::district> districts;
     Hashes yields, person_classes, features;
     Hashes improvements{}, abilities{}, promotion_classes{}, techs{}, civics{};
 
     std::ostream& WriteMirror(std::ostream&, const AdjacencyBonusMirror&) const;
     std::istream& ReadMirror(std::istream&, AdjacencyBonusMirror&) const;
-    std::ostream& WriteInstance(std::ostream&, const district_placement::Placed&) const;
+    std::ostream& WriteInstance(std::ostream&, const DistrictConstruction::Placed&) const;
     struct Position { Hash id; PlotCoord location; Id plot; };
     DistrictWork& ReadInstance(std::istream&, Storage&, DistrictWork* occupied = nullptr,
                                Position* pending = nullptr) const;
-    static void DestroyContainer(PlayerDistrictProduction&);
+    static void DestroyContainer(GameCore::Player::Districts&);
     std::ostream& WriteContainer(std::ostream&) const;
-    std::istream& ReadContainer(std::istream&, PlayerDistrictProduction&, Storage&) const;
+    std::istream& ReadContainer(std::istream&, GameCore::Player::Districts&, Storage&) const;
 
     std::ostream& WriteYield(std::ostream&, const DistrictCreateYield&) const;
     std::istream& ReadYield(std::istream&, DistrictCreateYield&) const;
@@ -42,4 +42,4 @@ struct DistrictStream {
     std::istream& ReadDistricts(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

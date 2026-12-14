@@ -7,7 +7,7 @@
 #include <cstring>
 #include <stdexcept>
 
-namespace c6::plot_yield {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2d0cbf0
 bool Resource::IsNoRiver() const { return no_river; }
@@ -25,22 +25,22 @@ bool Resource::IsAdjacentToLand() const { return adjacent_land; }
 bool Feature::IsNoResource() const { return no_resource; }
 
 // Linux XP2 RVA 0x2d0cc60
-const char* ResourceFeature::GetResourceType() const { return resource.c_str(); }
+const char* Resource_ValidFeature::GetResourceType() const { return resource.c_str(); }
 
 // Linux XP2 RVA 0x2d0cc70
-const char* ResourceFeature::GetFeatureType() const { return feature.c_str(); }
+const char* Resource_ValidFeature::GetFeatureType() const { return feature.c_str(); }
 
-} // namespace c6::plot_yield
+} // namespace GameCore::Definition
 
-namespace c6::resource_reveal {
+namespace GameCore::Map::Resource {
 
-Builder::Builder(initialization::Initializer& game, visibility::Manager& sight, plot_yield::Rules& rules)
+Builder::Builder(Simulation::Initialization::Initializer& game, GameCore::Map::Player::Visibility::Manager& sight, GameCore::Map::Improvement::Yields& rules)
     : game(game), sight(sight), rules(rules) {
     rules.visibility = &sight;
 }
 
 // Linux XP2 RVA 0x2d0c8b0
-bool Builder::RestoreVisibility(const Plot& plot) const {
+bool Builder::RestoreVisibility(const Simulation::ResourceReveal::Plot& plot) const {
     if (sight.AreVisibilityUpdateMessagesDisabled() || rules.plots.at(plot.index).resource == -1)
         return true;
     if (sight.GetRevealedResourceType(game.local_observer, plot.index) == -1) {
@@ -48,44 +48,44 @@ bool Builder::RestoreVisibility(const Plot& plot) const {
     } else if (report) {
         report(0x195088c7, plot.location, std::nullopt);
         const auto state = sight.GetVisibility(game.local_observer).GetRevealedState(plot.index);
-        report(0x9aea8529, plot.location, static_cast<Id>(state));
+        report(0x9aea8529, plot.location, static_cast<Simulation::ResourceReveal::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2d0c9c0
 bool Builder::RestoreVisibility() const {
-    for (Hash i = 0; i < rules.map.GetPlotCount(); ++i)
-        RestoreVisibility(*rules.map.GetPlotUnchecked(Id(i)));
+    for (Simulation::ResourceReveal::Hash i = 0; i < rules.map.GetPlotCount(); ++i)
+        RestoreVisibility(*rules.map.GetPlotUnchecked(Simulation::ResourceReveal::Id(i)));
     return true;
 }
 
 // Linux XP2 RVA 0x2d0ca10
-bool Builder::SwapVisibility(Id previous) const {
+bool Builder::SwapVisibility(Simulation::ResourceReveal::Id previous) const {
     if (previous == -1) return RestoreVisibility();
-    const Id observer = game.local_observer;
+    const Simulation::ResourceReveal::Id observer = game.local_observer;
     if (observer == previous) return true;
     const auto& current = sight.GetVisibility(observer);
     const auto& old = sight.GetVisibility(previous);
-    for (Hash i = 0; i < rules.map.GetPlotCount(); ++i) {
-        const Id type = sight.GetRevealedResourceType(observer, i);
-        const Id before = sight.GetRevealedResourceType(previous, i);
+    for (Simulation::ResourceReveal::Hash i = 0; i < rules.map.GetPlotCount(); ++i) {
+        const Simulation::ResourceReveal::Id type = sight.GetRevealedResourceType(observer, i);
+        const Simulation::ResourceReveal::Id before = sight.GetRevealedResourceType(previous, i);
         if (type == -1 && before == -1) continue;
         const auto old_state = old.GetRevealedState(i);
         const auto state = current.GetRevealedState(i);
         if ((type != before || old_state != state) && report)
-            report(0x9aea8529, rules.map.GetPlotXY(i), static_cast<Id>(state));
+            report(0x9aea8529, rules.map.GetPlotXY(i), static_cast<Simulation::ResourceReveal::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2d0c230
-bool Builder::UpdateRevealedAt(const Plot* plot, Id player) {
+bool Builder::UpdateRevealedAt(const Simulation::ResourceReveal::Plot* plot, Simulation::ResourceReveal::Id player) {
     const auto& players = game.processor.players;
-    if (player == -1 || (player != 1000 && (Hash(player) >= players.size() ||
+    if (player == -1 || (player != 1000 && (Simulation::ResourceReveal::Hash(player) >= players.size() ||
         !players[player].valid || !players[player].alive))) return false;
     const auto state = sight.GetVisibility(player).GetRevealedState(plot->index);
-    if (state == visibility::State::unknown) return false;
+    if (state == Simulation::Visibility::State::unknown) return false;
 
     const auto& tile = rules.plots.at(plot->index);
     const auto visible = rules.GetVisibleResource(player, tile.resource);
@@ -104,31 +104,31 @@ bool Builder::UpdateRevealedAt(const Plot* plot, Id player) {
             report(0x265857f7, plot->location, -1);
         } else {
             report(0x195088c7, plot->location, std::nullopt);
-            report(0x9aea8529, plot->location, static_cast<Id>(state));
+            report(0x9aea8529, plot->location, static_cast<Simulation::ResourceReveal::Id>(state));
         }
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2cc9eb0
-bool Builder::IsStartingPlot(const Plot& plot) const {
+bool Builder::IsStartingPlot(const Simulation::ResourceReveal::Plot& plot) const {
     return game.starts.starting_plots.contains(plot.index);
 }
 
 // Linux XP2 RVA 0x2d0c530
-bool Builder::CanHaveResource(const Plot* plot, Id resource, bool replace,
-                              const wonders::World& land) const {
+bool Builder::CanHaveResource(const Simulation::ResourceReveal::Plot* plot, Simulation::ResourceReveal::Id resource, bool replace,
+                              const Simulation::Wonders::World& land) const {
     if (resource == -1) return true;
     const auto& tile = rules.plots.at(plot->index);
     const auto& defs = rules.defs;
     if ((tile.resource != -1 && !replace) || tile.IsCity(defs) || IsStartingPlot(*plot) ||
-        Hash(resource) >= defs.resources.size()) return false;
+        Simulation::ResourceReveal::Hash(resource) >= defs.resources.size()) return false;
     const auto& type = defs.resources[resource];
     if ((type.IsNoRiver() && tile.river) || (!type.IsLakeEligible() && land.IsLake(*plot)) ||
         (type.IsRequiresRiver() && !tile.river)) return false;
     if (type.IsAdjacentToLand()) {
         bool adjacent = false;
-        for (Id dir = 0; dir < 6; ++dir) {
+        for (Simulation::ResourceReveal::Id dir = 0; dir < 6; ++dir) {
             const auto* other = rules.map.GetAdjacentPlot(plot->location, dir);
             if (other && !rules.plots.at(other->index).IsWater(defs)) {
                 adjacent = true;
@@ -137,10 +137,10 @@ bool Builder::CanHaveResource(const Plot* plot, Id resource, bool replace,
         }
         if (!adjacent) return false;
     }
-    for (Id dir = 0; dir < 6; ++dir) {
+    for (Simulation::ResourceReveal::Id dir = 0; dir < 6; ++dir) {
         const auto* other = rules.map.GetAdjacentPlot(plot->location, dir);
         if (!other) continue;
-        const Id feature = rules.plots.at(other->index).feature;
+        const Simulation::ResourceReveal::Id feature = rules.plots.at(other->index).feature;
         if (feature != -1 && defs.features.at(feature).IsNoResource()) return false;
     }
 
@@ -148,13 +148,17 @@ bool Builder::CanHaveResource(const Plot* plot, Id resource, bool replace,
         const auto hash = defs.features.at(tile.feature).hash;
         for (const auto& row : defs.resource_features) {
             if (!std::strcmp(row.GetResourceType(), type.GetResourceType()) &&
-                initialization::MakeHash(row.GetFeatureType()) == hash) return true;
+                GameCore::Utilities::MakeHash(row.GetFeatureType()) == hash) return true;
         }
         return false;
     }
-    return Hash(tile.terrain) < defs.terrains.size() &&
+    return Simulation::ResourceReveal::Hash(tile.terrain) < defs.terrains.size() &&
         std::ranges::find(type.GetValidTerrains(), tile.terrain) != type.GetValidTerrains().end();
 }
+
+} // namespace GameCore::Map::Resource
+
+namespace Simulation::ResourceReveal {
 
 // Linux XP2 RVA 0x2b6c980
 void Resources::RevealResourceOnVisibleTiles(Id resource) {
@@ -167,7 +171,7 @@ void Resources::RevealResourceOnVisibleTiles(Id resource) {
         if (tile.resource == -1 || tile.resource != resource) continue;
         reveal.UpdateRevealedAt(plot, player);
         const auto state = view.GetRevealedState(index);
-        if (state == visibility::State::unknown) continue;
+        if (state == Visibility::State::unknown) continue;
         reveal.sight.RefreshVisibility(player, index, state, 4);
         if (build.GetResourceExtractableAt(player, plot) == resource) {
             auto& account = build.players.at(player);
@@ -222,9 +226,9 @@ void Resources::OnPlayerCivicCulturevated(Id source, Id civic) {
     }
 }
 
-} // namespace c6::resource_reveal
+} // namespace Simulation::ResourceReveal
 
-namespace c6::resource_reveal {
+namespace GameCore::Map::Resource {
 
 // XP2 pending 0x2d0c760
 bool Builder::RestoreVisualState(const GameCore::Map::Plot::Instance * pkPlot) {
@@ -341,4 +345,4 @@ bool Builder::RestoreVisualState() {
     ::xp2::unimplemented(0x2d0c860);
 }
 
-} // namespace c6::resource_reveal
+} // namespace GameCore::Map::Resource

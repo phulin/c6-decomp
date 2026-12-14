@@ -17,29 +17,29 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::History;
+namespace init = Simulation::Initialization;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
-struct Fixture : test::ConstructionFixture {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{5};
-    diplomacy::PlayerDiplomacy players[5];
-    requirements::RelationQueries queries{relations, processor.turn, {},
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{5};
+    GameCore::Player::Diplomacy players[5];
+    Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
-    Manager history{ages, lookup, queries};
-    const std::vector<Moment>& list = history.GetMomentList();
-    init::GameSignals& signals = game.GetSignals();
-    plot_yield::DistrictState center{0, true};
+    GameCore::Game::History::Manager history{ages, lookup, queries};
+    const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
+    GameCore::Game::Signals& signals = game.GetSignals();
+    PlotYield::DistrictState center{0, true};
 
     Fixture() {
         config.eras = {{1001, 0}};
@@ -48,7 +48,7 @@ struct Fixture : test::ConstructionFixture {
         for (Id id : game.allocation) {
             game.players[id].id = id;
             game.players[id].ever_alive = true;
-            config.slots[id].level = id == 4 ? init::free_cities : id == 3 ? contact::minor : init::major;
+            config.slots[id].level = id == 4 ? init::free_cities : id == 3 ? Contact::minor : init::major;
             processor.players[id].valid = processor.players[id].alive = true;
             players[id].player = id;
             relations.players[id] = &players[id];
@@ -56,21 +56,21 @@ struct Fixture : test::ConstructionFixture {
         game.InitializeLists();
         ages.Reset();
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         gameplay.Initialize(1717);
         map_rng.Initialize(9191);
         city.name = "North";
         bind(city);
     }
-    void bind(found_city::Record& record) {
+    void bind(GameCore::City::Instance& record) {
         record.districts.Initialize(record, cities);
         auto& tile = yields.plots.at(map.GetPlotIndex(record.GetLocation()));
         tile.owner = record.GetOwner();
         tile.city_id = record.GetID();
         tile.district = &center;
     }
-    found_city::Record& add(Id owner, Hash id, PlotCoord location) {
+    GameCore::City::Instance& add(Id owner, Hash id, PlotCoord location) {
         auto& record = cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
             grants.State(owner).religion).first->second;
         record.identity.location = location;
@@ -89,7 +89,7 @@ struct Fixture : test::ConstructionFixture {
 
 void population() {
     Fixture f;
-    CityPopulationChangedMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::CityPopulationChangedMomentDispatcher dispatch{{f.history}};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.city_population_changed.Empty(), "detached population");
     f.game.game_attached = true;
@@ -131,32 +131,32 @@ void population() {
 }
 
 void transferred() {
-    using namespace city_transfer;
+    using namespace CityTransfer;
     Fixture f;
     f.define({0x7b80ed95, 0x3f73a78b, 0x0d747809});
-    CityTransferredMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::CityTransferredMomentDispatcher dispatch{{f.history}};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.city_transferred.Empty(), "detached transfer");
     f.game.game_attached = true;
     check(dispatch.Initialize() && !f.signals.city_transferred.Empty(), "transfer subscribed");
     f.city.original_capital = true;
     f.city.identity.original_owner = 0;
-    dispatch.OnSignal(nullptr, 1, city_transfer::combat);
-    dispatch.OnSignal(&f.city, -1, city_transfer::combat);
+    dispatch.OnSignal(nullptr, 1, CityTransfer::combat);
+    dispatch.OnSignal(&f.city, -1, CityTransfer::combat);
     dispatch.OnSignal(&f.city, 4, cultural);
     check(f.list.empty(), "missing recipient, null city or Free Cities recipient");
-    dispatch.OnSignal(&f.city, 1, city_transfer::combat);
+    dispatch.OnSignal(&f.city, 1, CityTransfer::combat);
     check(f.list.size() == 1 && f.list[0].type == 0x0d747809 && f.list[0].actor == 1 &&
           f.list[0].GetExtraData(other_player) == 0 && f.list[0].city_name == "North",
           "last city takes priority over original capital");
     auto& second = f.add(0, 43, {6, 3});
-    dispatch.OnSignal(&second, 1, city_transfer::combat);
+    dispatch.OnSignal(&second, 1, CityTransfer::combat);
     f.signals.city_transferred.Emit(&f.city, 2, cultural);
     check(f.list.size() == 2 && f.list[1].type == 0x3f73a78b && f.list[1].actor == 2 &&
           f.list[1].GetExtraData(other_player) == 0, "cultural transfer still checks original capital");
     f.city.identity.original_owner = 1;
     dispatch.OnSignal(&f.city, 1, cultural);
-    dispatch.OnSignal(&f.city, 2, city_transfer::combat);
+    dispatch.OnSignal(&f.city, 2, CityTransfer::combat);
     check(f.list.size() == 2, "foreign capital and cultural reclamation defer the award");
     f.cities.players[0].cities.erase(43);
     dispatch.OnSignal(&f.city, 1, liberation);
@@ -166,7 +166,7 @@ void transferred() {
           "reclamation once per actor and plot precedes last city");
     auto& free = f.add(4, 5, {9, 7});
     free.identity.original_owner = 1;
-    dispatch.OnSignal(&free, 1, city_transfer::combat);
+    dispatch.OnSignal(&free, 1, CityTransfer::combat);
     check(f.list.size() == 6 && f.list[5].type == 0x7b80ed95 &&
           f.list[5].location == free.GetLocation(), "Free Cities source only permits reclamation");
     f.history.UnsubscribeFromSignals();
@@ -177,7 +177,7 @@ void transferred() {
 void kept() {
     Fixture f;
     f.define({0x7b80ed95, 0x6c173686});
-    DisloyalCityKeptMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::DisloyalCityKeptMomentDispatcher dispatch{{f.history}};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.disloyal_city_kept.Empty(), "detached Keep");
     f.game.game_attached = true;
@@ -194,15 +194,15 @@ void kept() {
     check(f.list.size() == 3 && f.list[1].type == 0x7b80ed95 &&
           f.list[2].type == 0x6c173686 && f.list[2].location == f.city.GetLocation(),
           "reclamation precedes Keep");
-    city_transfer::World transfer{f.cities};
+    CityTransfer::World transfer{f.cities};
     transfer.RefreshViews();
-    city_transfer::SetLastTransferType(f.city, city_transfer::cultural);
-    city_transfer::Destroy{transfer}.Start(f.city, {0, 2});
+    CityTransfer::SetLastTransferType(f.city, CityTransfer::cultural);
+    CityTransfer::Destroy{transfer}.Start(f.city, {0, 2});
     check(f.list.size() == 4 && f.list[3].type == 0x6c173686 && f.list[3].city_name == "North",
           "Keep command for a previously reclaimed plot");
     auto& free = f.add(4, 7, {1, 3});
     free.identity.original_owner = 0;
-    CityTransferredMomentDispatcher{{f.history}}.OnSignal(&free, 0, city_transfer::combat);
+    GameCore::Game::History::CityTransferredMomentDispatcher{{f.history}}.OnSignal(&free, 0, CityTransfer::combat);
     dispatch.OnSignal(0, &free);
     check(f.list.size() == 6 && f.list[4].type == 0x7b80ed95 && f.list[5].type == 0x6c173686,
           "both dispatchers share reclamation history");
@@ -212,16 +212,16 @@ void kept() {
 }
 
 struct MapFixture : Fixture {
-    visibility::Manager sight{game};
-    harvest::World harvest{builder, sight};
-    terrain::Builder terrain{harvest, world};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world};
     ResourceClimate resources{};
-    climate::Manager climate{resources, &yields};
-    random_events::Manager events{climate};
-    world::RandomEvents disasters;
-    map_turn::RiverManager rivers{yields};
-    map_turn::VolcanoManager volcanoes{terrain, disasters, events, rivers};
-    CityBuiltMomentDispatcher dispatch{{history}};
+    GameCore::Game::Climate::Manager climate{resources, &yields};
+    Simulation::RandomEvents::Manager events{climate};
+    World::RandomEvents disasters;
+    GameCore::Map::River::Manager rivers{yields};
+    MapTurn::VolcanoManager volcanoes{terrain, disasters, events, rivers};
+    GameCore::Game::History::CityBuiltMomentDispatcher dispatch{{history}};
 
     MapFixture() {
         game.visibility = &sight;
@@ -230,8 +230,8 @@ struct MapFixture : Fixture {
         history.volcanoes = &volcanoes;
         history.rivers = &rivers;
     }
-    void reveal(const Map::Plot* point) {
-        sight.EditVisibility(0).SetGroupRevealed(visibility::own, point->index, true);
+    void reveal(const GameCore::Map::IInstance::Plot* point) {
+        sight.EditVisibility(0).SetGroupRevealed(Visibility::own, point->index, true);
     }
 };
 
@@ -253,7 +253,7 @@ void neighbors() {
     f.other(0).feature = 2;
     d.VisitWonder(f.neighbor(0), wonder);
     check(wonder == 2, "last natural wonder");
-    plot_yield::River first{7, {f.p->index}}, second{8, {f.neighbor(0)->index}};
+    GameCore::Map::River::Instance first{7, {f.p->index}}, second{8, {f.neighbor(0)->index}};
     f.rivers.rivers = {&first, &second};
     d.VisitRiver(f.p, river);
     check(river == 7, "first floodplain");
@@ -274,7 +274,7 @@ void neighbors() {
     const auto* two = b.GetPlot(f.map);
     f.reveal(free.GetPlot(f.map));
     f.relations.SetHasMet(4, 0, 5);
-    NotificationTarget nearby;
+    GameCore::Player::ComponentID nearby;
     d.VisitCity(nullptr, 0, nearby);
     d.VisitCity(f.p, 0, nearby);
     d.VisitCity(f.city.GetPlot(f.map), 0, nearby);
@@ -317,7 +317,7 @@ void built() {
     f.reveal(other.GetPlot(f.map));
     f.relations.SetHasMet(1, 0, 8);
     f.plot.feature = 1;
-    plot_yield::River river{18, {f.map.GetPlotIndex({7, 6})}};
+    GameCore::Map::River::Instance river{18, {f.map.GetPlotIndex({7, 6})}};
     f.rivers.rivers.push_back(&river);
     f.disasters.volcanoes.normal.push_back({22, f.p->index});
     f.terrain.volcano_by_plot[f.p->index] = {false, 0};
@@ -354,7 +354,7 @@ void built() {
     d.OnSignal(&f.city, false);
     check(f.list.size() == 9 && f.list[7].type == 0xf01373a2 && f.list[7].other_city_name.empty() &&
           f.list[8].type == 0xb28f2afd, "missing foreign record, duplicate awards and prior continent");
-    f.sight.EditVisibility(0).SetGroupRevealed(visibility::own, other.GetPlot(f.map)->index, false);
+    f.sight.EditVisibility(0).SetGroupRevealed(Visibility::own, other.GetPlot(f.map)->index, false);
     f.defs.features[2].natural_wonder = true;
     f.plot.feature = 2;
     center.terrain = 10;
@@ -380,7 +380,7 @@ void construction() {
     f.define({0xe9831509, 0xf24cd299});
     f.history.Initialize(keys);
     f.cities.center_district = 0;
-    f.cities.workers = [](found_city::Record& record) {
+    f.cities.workers = [](GameCore::City::Instance& record) {
         WorkerInputs inputs{record.key};
         inputs.food_surplus_q8 = [] { return 0; };
         return inputs;
@@ -395,17 +395,17 @@ void construction() {
     f.define({0x7b80ed95, 0x6c173686, 0x0d747809});
     std::vector<NpcUnitDefinition> units;
     NpcPlayer npc{4, f.yields, units};
-    FreeCitiesManager free{&npc};
-    city_transfer::World transfer{f.cities};
+    GameCore::FreeCities::Manager free{&npc};
+    CityTransfer::World transfer{f.cities};
     transfer.free_cities = &free;
     transfer.RefreshViews();
-    auto* rebel = transfer.Transfer(*city, 4, city_transfer::cultural);
+    auto* rebel = transfer.Transfer(*city, 4, CityTransfer::cultural);
     check(rebel && free.cities.size() == 1 && free.cities[0].alive && f.list.size() == 2,
           "transfer to Free Cities updates the roster without a major award");
-    auto* returned = transfer.Transfer(*rebel, 1, city_transfer::cultural);
+    auto* returned = transfer.Transfer(*rebel, 1, CityTransfer::cultural);
     check(returned && !free.cities[0].alive && f.list.size() == 2,
           "cultural return defers the reclamation until Keep");
-    city_transfer::Destroy{transfer}.Start(*returned, {0, 2});
+    CityTransfer::Destroy{transfer}.Start(*returned, {0, 2});
     check(f.list.size() == 4 && f.list[2].type == 0x7b80ed95 && f.list[3].type == 0x6c173686 &&
           f.list[2].actor == 1 && f.list[3].actor == 1 && f.list[3].location == site,
           "major keeps its original city after a round trip through Free Cities");

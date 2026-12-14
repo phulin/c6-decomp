@@ -14,11 +14,11 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-namespace wire = message_stream;
-using Unit = StartingUnit;
-using Moving = movement::Unit;
+namespace wire = MessageStream;
+using Unit = GameCore::Unit::Instance;
+using Moving = Simulation::Movement::Unit;
 using Rows = std::span<const Hash>;
 
 void put(std::ostream& out, const auto&... fields) {
@@ -195,17 +195,17 @@ void UnitStream::ReadRange(std::istream& in, Unit& u) {
 }
 
 // Linux XP2 RVA 0x2c458e0
-void UnitStream::WritePlot(std::ostream& out, const unit_sight::PlotEntry& plot) {
+void UnitStream::WritePlot(std::ostream& out, const GameCore::Unit::Sight::PlotEntry& plot) {
     put(out, plot.distance, plot.plot);
 }
 
 // Linux XP2 RVA 0x2c45910
-void UnitStream::ReadPlot(std::istream& in, unit_sight::PlotEntry& plot) {
+void UnitStream::ReadPlot(std::istream& in, GameCore::Unit::Sight::PlotEntry& plot) {
     get(in, plot.distance, plot.plot);
 }
 
 // Linux XP2 RVA 0x2c17db0
-void UnitStream::WriteExperience(std::ostream& out, const UnitExperience& xp) const {
+void UnitStream::WriteExperience(std::ostream& out, const GameCore::Unit::Experience& xp) const {
     const auto& u = xp.unit;
     put(out, Id{7}, xp.can_promote, xp.at_threshold, xp.points, xp.level,
         u.stored_promotions, xp.no_finish_moves, xp.general_q8);
@@ -217,7 +217,7 @@ void UnitStream::WriteExperience(std::ostream& out, const UnitExperience& xp) co
 }
 
 // Linux XP2 RVA 0x2c17e70
-void UnitStream::ReadExperience(std::istream& in, UnitExperience& xp) const {
+void UnitStream::ReadExperience(std::istream& in, GameCore::Unit::Experience& xp) const {
     auto& u = xp.unit;
     const auto version = take<Id>(in);
     get(in, xp.can_promote);
@@ -256,12 +256,12 @@ void UnitStream::ReadPerson(std::istream& in, Unit& u) const {
 }
 
 // Linux XP2 RVA 0x2c43db0
-void UnitStream::WritePopulation(std::ostream& out, const religious_units::InitiationYieldPopulation& entry) {
+void UnitStream::WritePopulation(std::ostream& out, const ReligiousUnits::InitiationYieldPopulation& entry) {
     put(out, Id{1}, entry.yield, entry.amount);
 }
 
 // Linux XP2 RVA 0x2c43df0
-void UnitStream::ReadPopulation(std::istream& in, religious_units::InitiationYieldPopulation& entry) {
+void UnitStream::ReadPopulation(std::istream& in, ReligiousUnits::InitiationYieldPopulation& entry) {
     (void)take<Id>(in);
     get(in, entry.yield, entry.amount);
 }
@@ -297,22 +297,22 @@ void UnitStream::ReadReligion(std::istream& in, Unit& u, Moving& m) const {
         for (auto count = take<Hash>(in); count; --count) ReadPopulation(in, r.population.emplace_back());
     }
     versioned(in, version, 8, r.relic_source, Id{-1});
-    r.parent = religious_units::UnitReligion::Parent{u.owner, u.id};
+    r.parent = GameCore::Unit::Religion::Parent{u.owner, u.id};
 }
 
 // Linux XP2 RVA 0x2c48500
-void UnitStream::WriteTrade(std::ostream& out, const trade::Unit& t) {
+void UnitStream::WriteTrade(std::ostream& out, const GameCore::Unit::Trade& t) {
     put(out, Id{2});
     for (auto city : {t.origin, t.destination})
-        put(out, NotificationTarget{std::int16_t(city.owner), 2, city.id});
+        put(out, GameCore::Player::ComponentID{std::int16_t(city.owner), 2, city.id});
     for (auto amount : t.plunder_immunity) put(out, amount);
 }
 
 // Linux XP2 RVA 0x2c48550
-void UnitStream::ReadTrade(std::istream& in, trade::Unit& t) {
+void UnitStream::ReadTrade(std::istream& in, GameCore::Unit::Trade& t) {
     const auto version = take<Id>(in);
     for (auto* city : {&t.origin, &t.destination}) {
-        const auto key = take<NotificationTarget>(in);
+        const auto key = take<GameCore::Player::ComponentID>(in);
         if (key.type != 2) throw std::invalid_argument("expected a city component");
         *city = {key.owner, key.id};
     }
@@ -323,7 +323,7 @@ void UnitStream::ReadTrade(std::istream& in, trade::Unit& t) {
 void UnitStream::WriteArchaeology(std::ostream& out, const Unit& u) const {
     const auto& a = u.archaeology;
     put(out, Id{4}, a.home_city);
-    city_operations::Types<ProductionKind::building>{types.buildings}.Write(out, a.home_building);
+    CityOperations::Types<ProductionKind::building>{types.buildings}.Write(out, a.home_building);
     put(out, a.artifact, a.work, a.can_extract_sea, a.choosing);
 }
 
@@ -332,7 +332,7 @@ void UnitStream::ReadArchaeology(std::istream& in, Unit& u) const {
     auto& a = u.archaeology;
     const auto version = take<Id>(in);
     get(in, a.home_city);
-    a.home_building = city_operations::Types<ProductionKind::building>{types.buildings}.Read(in);
+    a.home_building = CityOperations::Types<ProductionKind::building>{types.buildings}.Read(in);
     get(in, a.artifact);
     if (version == 3) (void)take<Id>(in);
     versioned(in, version, 2, a.work, Id{-1});
@@ -367,7 +367,7 @@ void UnitStream::InitializePostLoad(Unit& u, Moving& m) const {
 
 namespace {
 
-void write_disabled(std::ostream& out, const std::optional<unit_operations::Disabled>& blocked) {
+void write_disabled(std::ostream& out, const std::optional<UnitOperations::Disabled>& blocked) {
     if (!blocked) {
         put(out, Hash{0});
         return;
@@ -378,7 +378,7 @@ void write_disabled(std::ostream& out, const std::optional<unit_operations::Disa
         put(out, definitions.At(i)->GetTypeHash(), blocked->values.at(i));
 }
 
-void read_disabled(std::istream& in, std::optional<unit_operations::Disabled>& blocked) {
+void read_disabled(std::istream& in, std::optional<UnitOperations::Disabled>& blocked) {
     for (auto count = take<Hash>(in); count; --count) {
         const auto hash = take<Hash>(in);
         const auto disabled = take<bool>(in);
@@ -410,8 +410,8 @@ void refresh_views(StartingGrants& grants, Unit& u, Moving& m) {
     u.health.ignore_rivers = m.ignore_rivers;
     u.health.remaining_moves_q8 = m.remaining_q8;
     u.health.religious_strength = m.religious_strength;
-    u.health.formation = u.military_formation == 1 ? combat::MilitaryFormation::corps
-        : u.military_formation == 2 ? combat::MilitaryFormation::army : combat::MilitaryFormation::standard;
+    u.health.formation = u.military_formation == 1 ? Combat::MilitaryFormation::corps
+        : u.military_formation == 2 ? Combat::MilitaryFormation::army : Combat::MilitaryFormation::standard;
     player.RefreshFormationStrength(u);
     u.trade.formation = m.formation.has_value();
     u.trade.can_move = m.CanMove();
@@ -432,7 +432,7 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
     const auto& ops = u.operations;
     put(out, Id{28}, u.id);
     const auto hashes = unit_hashes(grants);
-    city_operations::Types<ProductionKind::unit>{hashes}.Write(out, u.type);
+    CityOperations::Types<ProductionKind::unit>{hashes}.Write(out, u.type);
     put(out, u.ai_type, u.controller, u.goal, ops.location, u.direction, u.owner, m.original_owner,
         u.levied, u.unresolved_formation.value_or(m.formation.value_or(none)), u.military_formation,
         ops.automation, m.activity, u.health.damage, ops.fortify_turns, u.veteran.discount,
@@ -472,7 +472,7 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
     WriteArchaeology(out, u);
     write_record(Record::espionage, out, u, m);
     write_record(Record::attributes, out, u, m);
-    unit_operations::Codec{registry}.WriteQueue(out, ops.queue);
+    UnitOperations::Codec{registry}.WriteQueue(out, ops.queue);
     write_disabled(out, u.disabled_operations);
     WriteHero(out, u);
     write_record(Record::properties, out, u, m);
@@ -491,7 +491,7 @@ std::istream& UnitStream::Read(std::istream& in, Unit& u, Moving& m) const {
 }
 
 void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot,
-                          const std::function<void(StartingUnit&, Hash)>& rekey) const {
+                          const std::function<void(GameCore::Unit::Instance&, Hash)>& rekey) const {
     auto& u = *owner.AddUnitSlotAt(slot);
     const auto version = take<Id>(in);
     grants.ResetUnit(u);
@@ -517,7 +517,7 @@ void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot,
 std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Moving& m) const {
     auto& ops = u.operations;
     const auto hashes = unit_hashes(grants);
-    u.type = city_operations::Types<ProductionKind::unit>{hashes}.Read(in);
+    u.type = CityOperations::Types<ProductionKind::unit>{hashes}.Read(in);
     const auto* def = u.GetDefinition(grants);
     get(in, u.ai_type, u.controller, u.goal, ops.location, u.direction);
     if (take<Id>(in) != u.owner) throw std::invalid_argument("unit owner differs from roster");
@@ -607,12 +607,12 @@ std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Movin
     if (version >= 4) ReadArchaeology(in, u);
     if (version >= 5) read_record(Record::espionage, in, u, m);
     read_record(Record::attributes, in, u, m);
-    unit_operations::Codec{registry}.ReadQueue(in, ops.queue);
+    UnitOperations::Codec{registry}.ReadQueue(in, ops.queue);
     if (version >= 20) read_disabled(in, u.disabled_operations);
     if (version >= 26) ReadHero(in, u);
     read_record(Record::properties, in, u, m);
     u.SetAiPlanner(nullptr);
-    u.GetAutoArchive() = unit_lifetime::GetComponentID(u).GetBits();
+    u.GetAutoArchive() = UnitLifetime::GetComponentID(u).GetBits();
     if (archive_changed) archive_changed(u);
     InitializePostLoad(u, m);
     refresh_views(grants, u, m);
@@ -803,4 +803,4 @@ std::istream& PlayerUnitStream::Read(std::istream& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

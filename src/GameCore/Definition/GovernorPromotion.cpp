@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernorPromotion.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ void GovernorPromotion::SetDescription(const char* description) {
 // Linux XP2 RVA 0x21fb960
 void GovernorPromotion::SetGovernorPromotionType(const char* governorPromotionType) {
     m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
-    m_GovernorPromotionTypeHash = governorPromotionType ? c6::initialization::MakeHash(governorPromotionType) : 0;
+    m_GovernorPromotionTypeHash = governorPromotionType ? GameCore::Utilities::MakeHash(governorPromotionType) : 0;
 }
 
 // Linux XP2 RVA 0x21fb9a0

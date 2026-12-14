@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace c6 {
+namespace Simulation {
 
 struct LuxuryCity {
     std::uint32_t id;
@@ -13,7 +13,7 @@ struct LuxuryCity {
     GrowthSources sources{};
 };
 
-namespace luxury {
+namespace Luxury {
 
 struct CityScore {
     std::uint32_t id;
@@ -32,5 +32,5 @@ struct Supply {
 void SortCities(std::span<CityScore> rows, std::size_t budget);
 void SortSupply(std::span<Supply> rows, std::size_t budget);
 
-}  // namespace luxury
-}  // namespace c6
+}  // namespace Luxury
+}  // namespace Simulation

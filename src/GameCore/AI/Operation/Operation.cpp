@@ -4,7 +4,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
@@ -19,14 +19,14 @@ namespace {
 // XP2 resolves these globals at 0x1fc924d and following, using the active target table.
 bool matchesTarget(const Operation& op, AiTargetType type, const char* name) {
     if (int(type) < 0) return false;
-    const auto key = AiTargetType(c6::initialization::MakeHash(name));
+    const auto key = AiTargetType(GameCore::Utilities::MakeHash(name));
     if (auto* targets = op.m_player->external_targets; targets && targets->targetTypes)
         return type == Types::GetTypeIndexT(*targets->targetTypes, key);
     if (Context::Globals::GetContext()) return type == Types::GetIndex(key);
     throw std::logic_error("operation requires target definitions");
 }
 
-void resolveDistrict(Operation& op, const c6::PlotCoord& location) {
+void resolveDistrict(Operation& op, const Simulation::PlotCoord& location) {
     if (!matchesTarget(op, op.m_target.TargetType, "TARGET_ENEMY_COMBAT_DISTRICT") &&
         !matchesTarget(op, op.m_target.TargetType, "TARGET_ENEMY_PASSIVE_DISTRICT")) return;
     const auto index = op.m_player->game->map->GetPlotIndex(location);
@@ -45,7 +45,7 @@ unsigned Operation::GetTreeManagerId() const {
 }
 
 // Linux XP2 RVA 0x206dfc0
-const c6::PlotCoord & Operation::GetTargetPoint() const {
+const Simulation::PlotCoord & Operation::GetTargetPoint() const {
     return m_target.Location;
 }
 
@@ -136,7 +136,7 @@ void Operation::ForceReadiness() {
 }
 
 // Linux XP2 RVA 0x214f610
-::c6::FAutoArchive & Operation::GetAutoArchive() {
+::FAutoArchive & Operation::GetAutoArchive() {
     return m_syncArchive;
 }
 
@@ -870,7 +870,7 @@ bool Operation::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & 
 }
 
 // XP2 pending 0x215de60
-void Operation::SyncTeamDefs(::c6::FAutoVariableBase * teams) {
+void Operation::SyncTeamDefs(::FAutoVariableBase * teams) {
     /* XP2 assembly
     0x215de60: push   rbp
     0x215de61: push   rbx
@@ -1435,7 +1435,7 @@ void Operation::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x2162370
-bool Operation::Initialize(GameCore::Player::Instance * player, unsigned id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const c6::PlotCoord & target, const c6::PlotCoord & rally) {
+bool Operation::Initialize(GameCore::Player::Instance * player, unsigned id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const Simulation::PlotCoord & target, const Simulation::PlotCoord & rally) {
     /* XP2 assembly
     0x2162370: push   rbp
     0x2162371: push   r15
@@ -1645,7 +1645,7 @@ bool Operation::Initialize(GameCore::Player::Instance * player, unsigned id, con
 }
 
 // Linux XP2 RVA 0x2162610
-void Operation::SetTargetAndRallyPoints(const c6::PlotCoord & target, const c6::PlotCoord & rally) {
+void Operation::SetTargetAndRallyPoints(const Simulation::PlotCoord & target, const Simulation::PlotCoord & rally) {
     m_syncArchive.variables[3].dirty = true;
     m_target.Location = target;
     m_syncArchive.variables[4].dirty = true;
@@ -1966,7 +1966,7 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
         if (auto* tree = m_player->GetBehaviorTreeManager().FindById(m_treeManagerId)) {
             const auto era = m_player->GetEra();
             if (era != -1) {
-                c6::FixedPointT<8> value;
+                FixedPointT<8> value;
                 value = int(unsigned(m_player->game->config.eras.at(era).chronology) * 100);
                 tree->SetPresentValue(value);
             }
@@ -1980,7 +1980,7 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
             return std::ranges::find(team.m_teamMembers, id) != team.m_teamMembers.end();
         })) continue;
         auto* units = m_player->EditUnits();
-        auto* unit = c6::RecycledIDContainer<Unit::Instance>::Find(units->units, id);
+        auto* unit = RecycledIDContainer<Unit::Instance>::Find(units->units, id);
         if (!unit || unit->operations.IsDelayedDeath()) continue;
         m_syncArchive.variables[2].dirty = true;
         m_teams.at(0).AssignToTeam(unit);
@@ -1989,7 +1989,7 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
     m_syncArchive.variables[2].dirty = true;
     for (auto& team : m_teams) {
         const auto* enemy = int(m_target.Enemy) == -1 ? nullptr : m_player->game->GetPlayer(int(m_target.Enemy));
-        c6::FixedPointT<8> strength;
+        FixedPointT<8> strength;
         strength = m_targetStrength;
         const int delta = team.UpdateUnits(m_treeControlId, strength, enemy, lockTeamUnits, clearNewUnits && !assigned);
         m_opStrength = int(unsigned(m_opStrength) + unsigned(delta));

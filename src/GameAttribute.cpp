@@ -5,7 +5,7 @@
 #include "Serialization/Tracked.hpp"
 
 // Linux XP2 RVA 0x1fe7290
-c6::FixedPointT<8> TrackedValue::Value() const {
+FixedPointT<8> TrackedValue::Value() const {
     auto result = m_Value;
     if (m_MaximumValue.IsValid()) result.raw = std::min(result.raw, m_MaximumValue.Get().raw);
     if (m_MinimumValue.IsValid()) result.raw = std::max(result.raw, m_MinimumValue.Get().raw);
@@ -13,8 +13,8 @@ c6::FixedPointT<8> TrackedValue::Value() const {
 }
 
 // Linux XP2 RVA 0x1fe53a0
-c6::FixedPointT<8> GameAttribute::Value() const {
-    return {c6::GameAttribute::ApplyModifier(m_Base.Value().raw, m_Modifier.Value().raw)};
+FixedPointT<8> GameAttribute::Value() const {
+    return {Simulation::GameAttribute::ApplyModifier(m_Base.Value().raw, m_Modifier.Value().raw)};
 }
 
 // Linux XP2 RVA 0x2128b40
@@ -58,24 +58,24 @@ std::istream& operator>>(std::istream& in, TrackedValue& value) {
 
 // Linux XP2 RVA 0x2d509b0
 void GameAttribute::save(std::ostream& out) const {
-    c6::message_stream::Write(out, 1u);
+    Simulation::MessageStream::Write(out, 1u);
     out << m_Base << m_Modifier;
 }
 
 // Linux XP2 RVA 0x2d509f0
 void GameAttribute::load(std::istream& in) {
     int version;
-    c6::message_stream::Read(in, version);
+    Simulation::MessageStream::Read(in, version);
     if (version >= 1) in >> m_Base >> m_Modifier;
 }
 
 // Linux XP2 RVA 0x2d50a60
 void TrackedValue::save(std::ostream& out) const {
-    c6::message_stream::WriteTracked(out, m_Value, m_IncludeSteps, m_MinimumValue, m_MaximumValue,
+    Simulation::MessageStream::WriteTracked(out, m_Value, m_IncludeSteps, m_MinimumValue, m_MaximumValue,
                                      m_Steps.size());
     for (const auto& [value, label, id, priority] : m_Steps) {
-        c6::message_stream::Write(out, priority);
-        c6::message_stream::Write(out, id);
+        Simulation::MessageStream::Write(out, priority);
+        Simulation::MessageStream::Write(out, id);
         Serialization::Write(out, Localization::String(label));
         out << TrackedValue(value);
     }
@@ -83,15 +83,15 @@ void TrackedValue::save(std::ostream& out) const {
 
 // Linux XP2 RVA 0x2d50c00
 void TrackedValue::load(std::istream& in) {
-    const int count = c6::message_stream::ReadTracked(in, m_Value, m_IncludeSteps, m_MinimumValue, m_MaximumValue);
+    const int count = Simulation::MessageStream::ReadTracked(in, m_Value, m_IncludeSteps, m_MinimumValue, m_MaximumValue);
     m_Steps.reserve(count);
     for (int i = 0; i < count; ++i) {
         Localization::String label;
         TrackedValue value(true, {});
         int priority;
         unsigned int id;
-        c6::message_stream::Read(in, priority);
-        c6::message_stream::Read(in, id);
+        Simulation::MessageStream::Read(in, priority);
+        Simulation::MessageStream::Read(in, id);
         Serialization::Read(in, label);
         in >> value;
         m_Steps.push_back({value, label, id, priority});

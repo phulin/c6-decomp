@@ -16,20 +16,20 @@ AdjustCityIgnoreStrategicResourceRequirements::AdjustCityIgnoreStrategicResource
 AdjustCityIgnoreStrategicResourceRequirements::~AdjustCityIgnoreStrategicResourceRequirements() = default;
 
 // Linux XP2 RVA 0x23a34b0
-bool AdjustCityIgnoreStrategicResourceRequirements::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustCityIgnoreStrategicResourceRequirements::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     m_Ignore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3510
-bool AdjustCityIgnoreStrategicResourceRequirements::Apply(c6::found_city::Record& object) {
+bool AdjustCityIgnoreStrategicResourceRequirements::Apply(GameCore::City::Instance& object) {
     object.EditBuildQueue().SetIgnoreStrategicResourceRequirements(m_Ignore);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3530
-bool AdjustCityIgnoreStrategicResourceRequirements::Remove(c6::found_city::Record& object) {
+bool AdjustCityIgnoreStrategicResourceRequirements::Remove(GameCore::City::Instance& object) {
     object.EditBuildQueue().SetIgnoreStrategicResourceRequirements(!m_Ignore);
     return true;
 }

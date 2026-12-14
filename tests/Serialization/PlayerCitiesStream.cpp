@@ -17,8 +17,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Id;
 using init::Hash;
 using init::none;
@@ -49,36 +49,36 @@ std::string words(std::initializer_list<Hash> values) {
     return bytes;
 }
 
-struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movement::Reporter {
-    init::Configuration config;
-    Processor turns;
-    Random gameplay, map_rng;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::Effects, Simulation::Religion::FaithEffects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor turns;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, turns, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    plot_yield::Definitions defs{{0,1,2,3,4,5}};
-    plot_yield::Rules plots{map, defs};
-    city_transfer::World transfer{cities};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0,1,2,3,4,5}};
+    GameCore::Map::Improvement::Yields plots{map, defs};
+    CityTransfer::World transfer{cities};
     PlayerBuildingProduction production;
-    PlayerDistrictProduction zoning{};
+    GameCore::Player::Districts zoning{};
     std::vector<BuildingDefinition> rows;
-    city_transfer::BuildingOverrides overrides;
-    tourism::Rules tourism{cities};
+    CityTransfer::BuildingOverrides overrides;
+    Tourism::Rules tourism{cities};
     CityStream city{{map, {buildings}, {units}, {districts}, {projects}, features}, yields, {}, {}};
     PlayerCitiesStream codec{city, overrides, continents, &tourism};
-    init::Player& player = game.players[0];
-    found_city::Player& roster = cities.players[0];
-    city_transfer::CityRules& rules = transfer.city_rules[0];
+    GameCore::Player::Instance& player = game.players[0];
+    FoundCity::Player& roster = cities.players[0];
+    CityTransfer::CityRules& rules = transfer.city_rules[0];
 
     explicit Fixture(std::size_t count = 3)
         : rows(count), overrides(transfer, 0, rows, {.leader = std::span<const Id>{}}) {
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
         player.id = 0;
         player.game = &game;
         player.districts = &zoning;
@@ -98,7 +98,7 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
               "city archive changed RNG");
     }
 
-    found_city::Record& add(Hash id) {
+    GameCore::City::Instance& add(Hash id) {
         auto& r = *roster.CreateAt(id, grants.State(0).religion);
         r.identity.location = {18 + Id(id & 7), 11};
         r.city.population = 3;
@@ -136,23 +136,23 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
     bool GenerateRandomMap() override { return false; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -160,7 +160,7 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
 void archive_city() {
     using GameCore::City::Manager;
     constexpr Hash id = 0x90003;
-    constexpr NotificationTarget target{0, 2, id};
+    constexpr GameCore::Player::ComponentID target{0, 2, id};
     FAutoArchiveHeader header{target.GetBits(), "City", 2};
     Fixture source;
     auto& city = source.add(id);
@@ -168,18 +168,18 @@ void archive_city() {
     city.city.growth.food_q8 = 3456;
     city.turn.culture.stored_q8 = 678;
     city.properties[0x81234567].Set(13);
-    relics::Buildings works{city.identity, city.buildings};
+    Relics::Buildings works{city.identity, city.buildings};
     CityStream::State state{city, source.transfer.state(city), works};
 
     // Full archive in registration order, with distinctive adjacent fields
     // and a stale inner archive ID that PostAutoArchiveCreate must replace.
     std::ostringstream out;
-    const auto put = [&](auto... values) { (message_stream::Write(out, values), ...); };
-    put(NotificationTarget{0, 2, 7}, std::uint8_t{2});
+    const auto put = [&](auto... values) { (MessageStream::Write(out, values), ...); };
+    put(GameCore::Player::ComponentID{0, 2, 7}, std::uint8_t{2});
     codec.Write(out, std::string("City"));
     put(id, city.GetLocation(), 0, 4);
-    message_stream::WriteAttributes(out, city.attributes, city.attribute_arrays);
-    message_stream::WriteProperties(out, city.properties, message_stream::PropertyKeys::hashes);
+    MessageStream::WriteAttributes(out, city.attributes, city.attribute_arrays);
+    MessageStream::WriteProperties(out, city.properties, MessageStream::PropertyKeys::hashes);
     put(false, 3, -1, none, 9, true, false, true, 0x61723064u, 3, -1, 27, true);
     for (Id i = 0; i != 64; ++i) put(-i);
     put(10, 11, 12, 13);
@@ -203,7 +203,7 @@ void archive_city() {
 
     Fixture f;
     std::istringstream in(out.str() + "!");
-    FAutoArchiveHeader wrong{NotificationTarget{1, 2, id}.GetBits(), "City", 2};
+    FAutoArchiveHeader wrong{GameCore::Player::ComponentID{1, 2, id}.GetBits(), "City", 2};
     check(!Manager::CreateCity(f.codec, wrong, in) && !f.roster.Size() && in.tellg() == 0,
           "another player's archive is not consumed");
     std::istringstream short_body(out.str().substr(0, 55));
@@ -229,7 +229,7 @@ void archive_city() {
     check(effect.change == 4 && live->per_unit[2] == 6 && effect.from_faith_percent == 9 &&
           effect.project_q8 == 13 && live->plot_state.per_flood[2] == 22 && effect.powered_row_bonus == 39 &&
           live->population_unit_created == Ids{-2} && live->prevent_melee == 2, "archive yield order and tail");
-    FAutoArchiveHeader stale{NotificationTarget{0, 2, 0x80003}.GetBits(), "City", 2};
+    FAutoArchiveHeader stale{GameCore::Player::ComponentID{0, 2, 0x80003}.GetBits(), "City", 2};
     std::istringstream again(out.str());
     check(!Manager::CreateCity(f.codec, stale, again) && again.tellg() == 0 &&
           Manager::CreateCity(f.codec, header, again) == archive && f.roster.Size() == 1 &&
@@ -240,7 +240,7 @@ void archive_city() {
 
 void citizen_lifetime() {
     Fixture f;
-    std::optional<CityCitizens> value{std::in_place};
+    std::optional<GameCore::City::Citizens> value{std::in_place};
     value->Construct(7);
     check(!value->parent && !value->assigned && !value->unassigned && !value->pending_post_load &&
           value->plots.size() == 37 && std::ranges::all_of(value->plots, [](const PlotWorkers& p) {
@@ -277,7 +277,7 @@ void citizen_assignment() {
     workers.assigned = 7;
     workers.pending_post_load = true;
     auto& other = f.add(0x40003);
-    CityCitizens copy;
+    GameCore::City::Citizens copy;
     copy.Initialize(other, 1);
     check(&(copy = workers) == &copy && &copy.GetCity() == &source &&
           copy.plots.size() == 37 && copy.plots[36].ordinary == -2 && copy.plots[36].forced == 5 &&
@@ -337,7 +337,7 @@ void citizen_load() {
     live.plots[36] = {2, 1};
     live.focus[4].favored = true;
     live.pending_post_load = true;
-    CityCitizens saved;
+    GameCore::City::Citizens saved;
     saved.Construct(6);
     saved.plots.resize(2);
     saved.plots[1] = {3, 4};
@@ -467,7 +467,7 @@ void container() {
     low.citizens.pending_post_load = true;
     low.name = "West";
     low.identity.capital = true;
-    low.loaded = std::make_shared<found_city::LoadedCity>();
+    low.loaded = std::make_shared<FoundCity::LoadedCity>();
     low.turn.culture.expended_person_tiles = 4;
     low.turn.culture.plots_from_culture = 7;
     low.city.growth.universal_fresh_water = true;
@@ -475,7 +475,7 @@ void container() {
     low.EditGold().SetUnitFaithPurchaseEnabled(0, true);
     low.EditGold().ChangeGoldFromCitizens(2);
     low.EditGold().ChangeSiphonedGold(19);
-    auto& tourism = low.loaded->tourism.emplace(c6::tourism::City{low, a.tourism});
+    auto& tourism = low.loaded->tourism.emplace(Simulation::Tourism::City{low, a.tourism});
     tourism.per_feature = 17;
     low.yields->great_work_source = &tourism;
     a.transfer.state(low).activation.just_rebelled_from = 7;
@@ -522,7 +522,7 @@ void container() {
           live.focus[1].favored && live.focus[3].disfavored && live.pending_post_load,
           "occupied slot reload restores workers and focus in place");
     auto& owner = b.grants.State(0);
-    religion::FaithInputs faith{b.faith};
+    Simulation::Religion::FaithInputs faith{b.faith};
     CityPurchase purchase{r.queue, r.GetID(), owner.treasury, owner.religion, faith, b};
     check(purchase.GetBuildingCostModifier(1) == 17 && purchase.gold->IsUnitFaithPurchaseEnabled(0) &&
           r.yields->GetGoldFromCitizens() == 6 * 256, "loaded queue and yields read city gold");
@@ -558,9 +558,9 @@ void release_city() {
     auto& city = *f.roster.CreateAt(0x40001, f.grants.State(0).religion,
                                    {.world = &f.cities, .production = {3, 1, 2, 1, 1}});
     city.resources.harvest_bonus = 15;
-    found_city::UninitializeResources(city.resources);
+    FoundCity::UninitializeResources(city.resources);
     check(city.resources.harvest_bonus == 15, "resource teardown retains the component state");
-    city.SetModifierObject(std::make_shared<modifiers::ModifierObject>(4));
+    city.SetModifierObject(std::make_shared<GameEffects::Objects::ModifierObject>(4));
     city.queue.entries.push_back({{ProductionKind::project, 0}});
     city.has_city_build_ai = true;
     city.city_build_ai_id = 53;
@@ -583,7 +583,7 @@ void release_city() {
     city.queue.effects.report = [&](QueueChange change) {
         if (change == QueueChange::cleared) trace += 'q';
     };
-    found_city::ReleaseCity(city);
+    FoundCity::ReleaseCity(city);
     check(trace == "svdq" && !city.GetModifierObject() && !city.has_city_build_ai && city.queue.IsEmpty(),
           "city destructor call order");
     f.no_draws();
@@ -648,13 +648,13 @@ void external_production() {
     auto& city = target.add(0x20001);
     auto& saved = source.add(0x60001);
     source.transfer.GreatWorks(saved).works.push_back({1, {{5, 8}}});
-    DistrictProduction zones{source.zoning, source.plots, {}};
+    GameCore::City::Districts zones{source.zoning, source.plots, {}};
     zones.extra_districts = 7;
     saved.queue.effects.districts = &zones;
     auto wire = source.save(true);
     BuildingProduction production{target.rows};
-    relics::Buildings works{city.identity, city.buildings};
-    DistrictProduction districts{target.zoning, target.plots, {}};
+    Relics::Buildings works{city.identity, city.buildings};
+    GameCore::City::Districts districts{target.zoning, target.plots, {}};
     districts.can_zone = [](Id, Id) { return false; };
     production.city = &city;
     production.game = &target.cities;
@@ -832,29 +832,29 @@ void player_body() {
     Fixture a, b;
     a.add(0x10001).city.growth.food_q8 = 111;
     a.roster.cities.at(0x10001).buildings.entries[0].location = 503;
-    relics::Rules slots;
+    Relics::Rules slots;
     slots.buildings.resize(3);
-    relics::Culture local{b.gameplay, slots};
+    Relics::Culture local{b.gameplay, slots};
     b.transfer.culture = &local;
     a.roster.peak = 5;
     using Part = init::PlayerPart;
     init::PlayerStream codec{a.config};
-    init::Player::Formations src(0), dst(0);
+    GameCore::Player::Instance::Formations src(0), dst(0);
     Ids goodies;
-    player_effects::Bonuses from{a.player}, to{b.player};
+    PlayerEffects::Bonuses from{a.player}, to{b.player};
     init::PlayerRecords source{src, goodies, from, &a.codec}, target{dst, goodies, to, &b.codec};
     std::stringstream archive;
     std::vector<Part> parts;
     codec.WritePlayer(archive, a.player, source, [&](Part part, auto& out, const auto&) {
         parts.push_back(part);
-        message_stream::Write(out, part);
+        MessageStream::Write(out, part);
         return true;
     });
     check(parts[0] == Part::congress && parts[1] == Part::diplomacy &&
           std::ranges::find(parts, Part::cities) == parts.end(), "player writer binds the city component");
     codec.ReadPlayer(archive, b.player, target, [&](Part part, auto& in, auto&) {
         Part marker;
-        message_stream::Read(in, marker);
+        MessageStream::Read(in, marker);
         if (part == Part::diplomacy) check(b.roster.peak == 5, "cities precede diplomacy");
         return part == marker && part != Part::cities;
     });
@@ -877,7 +877,7 @@ void archived(const std::filesystem::path& root) {
         std::string bytes(size, 0);
         if (!in.seekg(offset).read(bytes.data(), size)) throw std::runtime_error("cannot read " + name);
         Hash next;
-        message_stream::Read(in, next);
+        MessageStream::Read(in, next);
         check(next == 50, "expected next player component");
         return bytes;
     };
@@ -886,11 +886,11 @@ void archived(const std::filesystem::path& root) {
     const auto catalog = [&](int offset, Hash count) {
         sample.seekg(offset - 723);
         Hash n;
-        message_stream::Read(sample, n);
+        MessageStream::Read(sample, n);
         check(n == count, "archived definition count");
         std::vector<Hash> rows(n);
         for (auto& key : rows) {
-            message_stream::Read(sample, key);
+            MessageStream::Read(sample, key);
             sample.ignore(4);
         }
         return rows;
@@ -914,27 +914,27 @@ void archived(const std::filesystem::path& root) {
         check(rng.peek() == EOF && expected.read(random_bytes.data(), 18) && expected.peek() == EOF,
               "citizen order RNG boundaries");
         const WorkerPlot plots[]{{{18, 11}}, {{19, 12}}, {.present = false}, {{19, 10}}};
-        f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
-                         {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+        f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                         {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
         f.defs.terrains = {{0x90000001}, {0x90000002}};
         f.defs.terrain_changes = {
-            {0x90000001, {plot_yield::food, 2}}, {0x90000001, {plot_yield::production, 2}},
-            {0x90000002, {plot_yield::food, 2}}, {0x90000002, {plot_yield::production, 2}},
-            {0x90000002, {plot_yield::gold, 2}}};
-        plot_yield::Player plot_player;
+            {0x90000001, {PlotYield::food, 2}}, {0x90000001, {PlotYield::production, 2}},
+            {0x90000002, {PlotYield::food, 2}}, {0x90000002, {PlotYield::production, 2}},
+            {0x90000002, {PlotYield::gold, 2}}};
+        PlotYield::Player plot_player;
         f.plots.players.slots[0] = {0, &plot_player};
         for (auto& plot : f.plots.plots) plot.terrain = 0;
         for (int index : {1, 3}) {
             const auto* plot = f.map.GetPlot(plots[index].location);
             if (plot) f.plots.plots.at(plot->index).terrain = 1;
         }
-        f.cities.workers = [&](found_city::Record&) {
+        f.cities.workers = [&](GameCore::City::Instance&) {
             WorkerInputs inputs{.plots = plots};
             inputs.food_surplus_q8 = [] { return 0; };
             inputs.yield_rules = &f.plots;
             return inputs;
         };
-        const CityCitizens* first = nullptr;
+        const GameCore::City::Citizens* first = nullptr;
         for (int pass = 0; pass < 2; ++pass) {
             std::istringstream input(before);
             stream.Read(input);
@@ -947,7 +947,7 @@ void archived(const std::filesystem::path& root) {
             CityCommandContext context{f.transfer, capital};
             CityCommandManager commands{f.turns, nullptr, false, &context};
             CityCommand request;
-            check(ManageCitizen::MakeRequest(commands.handlers, {19, 12}, request) &&
+            check(GameCore::City::Commands::ManageCitizen::MakeRequest(commands.handlers, {19, 12}, request) &&
                   commands.CanStart(request, true) && commands.Start(request) &&
                   live.GetPlotForcedWorkers(1) == 1 && !live.GetPlotIndexWorkers(3) && !live.assigned,
                   "recorded citizen order replaces the ordinary worker with a lock");
@@ -967,7 +967,7 @@ void archived(const std::filesystem::path& root) {
         auto bytes = capture(name, start, size);
         // These version 47 player records also have a fixed 98-byte prefix.
         std::ifstream player(root / (name + "-player-0-0.bin"), std::ios::binary);
-        init::Player::Formations groups(0);
+        GameCore::Player::Instance::Formations groups(0);
         for (int pass = 0; pass < 2; ++pass) {
             player.seekg(98);
             init::PlayerStream::ReadFormations(player, groups);
@@ -997,7 +997,7 @@ void archived(const std::filesystem::path& root) {
                   capital.queue.IsEmpty() == middle &&
                   (first ? capital.queue.buildings_q8[3] == 16639 : capital.buildings.entries[3].location == 502),
                   "Granary city from complete roster");
-            auto snapshot = CityCulture::Construct();
+            auto snapshot = GameCore::City::Culture::Construct();
             snapshot = capital.GetCulture();
             check(&snapshot.GetCity() == &capital && snapshot.plots_acquired == 6 &&
                   !snapshot.plots_from_culture && snapshot.stored_q8 == (first ? 0 : middle ? 409 : 818) &&

@@ -1,12 +1,12 @@
 #include "GameCore/Definition/AiScoutUse.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8cf0
 void AiScoutUse::SetScoutUseType(const char* scoutUseType) {
     m_ScoutUseType = scoutUseType ? scoutUseType : "";
-    m_ScoutUseTypeHash = scoutUseType ? c6::initialization::MakeHash(scoutUseType) : 0;
+    m_ScoutUseTypeHash = scoutUseType ? GameCore::Utilities::MakeHash(scoutUseType) : 0;
 }
 
 // Linux XP2 RVA 0x2221810

@@ -477,7 +477,7 @@ int32_t ICity::lChangePopulation(lua_State* L) {
     const int delta = Args::toValue<int>(L, 2);
     auto& world = ScriptMapBindings::Get(L).map.world.build.game;
     if (!world.workers) return luaL_error(L, "Missing city worker inputs.");
-    c6::PopulationEffects effects{city->EditCitizens(), world.workers(*city),
+    Simulation::PopulationEffects effects{city->EditCitizens(), world.workers(*city),
                                   &city->EditReligion(), &world.religions};
     city->city.ChangePopulation(delta, &effects);
     return 0;

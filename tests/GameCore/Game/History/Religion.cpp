@@ -13,34 +13,34 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
+using namespace Simulation;
+using namespace Simulation::History;
 using owner_tests::check;
-namespace ops = skip_turn;
-namespace init = initialization;
+namespace ops = SkipTurn;
+namespace init = Initialization;
 
 constexpr Hash types[]{4100, 4101, 4102}, beliefs[]{4501, 4502, 4503};
 constexpr Hash religion_key = 0x971e8b56;
 
 struct Fixture : owner_tests::Fixture {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     VariantKeys keys;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules yields{map, defs};
-    builder::World build{cities, yields};
-    wonders::World terrain{build};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    Wonders::World terrain{build};
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{terrain, districts};
-    diplomacy::DiplomaticRelations relations{3};
-    diplomacy::PlayerDiplomacy diplomats[3];
-    requirements::RelationQueries queries{relations, processor.turn, {},
+    TeleportOperations::World lookup{terrain, districts};
+    GameCore::Game::DiplomaticRelations relations{3};
+    GameCore::Player::Diplomacy diplomats[3];
+    Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
-    history::Manager history{ages, lookup, queries};
-    ReligionDispatchers dispatch{{history}};
-    const std::vector<Moment>& list = history.GetMomentList();
+    GameCore::Game::History::Manager history{ages, lookup, queries};
+    GameCore::Game::History::BeliefAddedToReligionMomentDispatcher dispatch{{history}};
+    const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
 
     Fixture() {
         config.eras = {{1001, 0}};
@@ -57,7 +57,7 @@ struct Fixture : owner_tests::Fixture {
         processor.turn = 12;
         ages.Reset();
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         religions.beliefs = {beliefs, {}, 4};
         religions.religion_hashes = types;
@@ -137,9 +137,9 @@ void inquisition_launched() {
     auto& unit = *f.grants.InitUnit(0, owner_tests::apostle, owner_tests::center);
     ops::Context context{0, unit.id, 0, -1, 31, -1, -1, true, true, true, false, false, true, true, 1, 1};
     context.map = &f.map;
-    ops::Manager operation{f.moving(unit), unit.operations, nullptr, context, f};
+    GameCore::Unit::Operations::Manager operation{f.moving(unit), unit.operations, nullptr, context, f};
     ops::StartData data;
-    apostle_operations::Rules rules{f.cities, f, {}};
+    ApostleOperations::Rules rules{f.cities, f, {}};
     bool reported = false;
     rules.inquisition_launched = [&](Id player_id, Id religion) {
         reported = player_id == 0 && religion == 1 && player.HasLaunchedInquisition() &&
@@ -149,7 +149,7 @@ void inquisition_launched() {
         check(player.HasLaunchedInquisition() && unit.religion.GetSpreadCharges() == 3,
               "launch recorded after player flag and before charge expenditure");
     });
-    apostle_operations::LaunchInquisition{rules}.Start(operation, {}, data);
+    GameCore::Unit::Operations::LaunchInquisition{rules}.Start(operation, {}, data);
     stop();
     check(reported && unit.religion.GetSpreadCharges() == 2, "launch state before charge expenditure");
     f.expect(0, 0x2baa45f6, 0, {{religion_key, 1}});
@@ -248,18 +248,18 @@ void city_changes_religion() {
 }
 
 struct GovernorFixture : Fixture {
-    identity::Player owner{.id = 0};
-    identity::Context context{.map = &map};
-    governors::Rules rules;
-    governors::Governors roster{owner, context, rules};
-    init::GameSignals& signals = game.GetSignals();
+    GameCore::Player::CulturalIdentity owner{.id = 0};
+    Identity::Context context{.map = &map};
+    Governors::Rules rules;
+    GameCore::Player::Governors roster{owner, context, rules};
+    GameCore::Game::Signals& signals = game.GetSignals();
 
     GovernorFixture() {
         rules.governors = {{.hash = 501, .promotions = {0, 1}}, {.hash = 502, .promotions = {2, 3}},
                            {.hash = 503}, {.hash = 504, .trait = 1000}};
         rules.promotions = {{.base = true}, {.prerequisites = {0}}, {.base = true}, {.prerequisites = {2}}};
-        rules.assignment_rules = {std::nullopt, governors::GovernorCannotAssign{502, false},
-                                  governors::GovernorCannotAssign{503, true}};
+        rules.assignment_rules = {std::nullopt, GameCore::Definition::GovernorCannotAssign{502, false},
+                                  GameCore::Definition::GovernorCannotAssign{503, true}};
         roster.maximum = roster.points = 4;
         roster.game_eras = &ages;
         relations.sources[0].governors = &roster;
@@ -297,7 +297,7 @@ void governor_promoted() {
     f.game.game_attached = true;
     check(d.InitializeGovernorPromoted() && !f.signals.governor_promoted.Empty(), "promotion subscription");
     d.OnGovernorPromoted(nullptr, 0);
-    governors::Instance absent;
+    GameCore::Governor::Instance absent;
     absent.SetOwner(0);
     absent.SetType(2000);
     d.OnGovernorPromoted(&absent, 0);

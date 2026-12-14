@@ -3,7 +3,7 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::requirements { struct Scenario; }
+namespace Simulation::Requirements { struct Scenario; }
 
 namespace GameEffects::Requirements {
 
@@ -12,11 +12,11 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    c6::requirements::Scenario& data_;
-    bool OnInitialize(const c6::requirements::Parameters&) override;
+    Simulation::Requirements::Scenario& data_;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 public:
     ~CityIsOriginalCapital() override;
-    explicit CityIsOriginalCapital(c6::requirements::Scenario&);
+    explicit CityIsOriginalCapital(Simulation::Requirements::Scenario&);
 };
 
 } // namespace GameEffects::Requirements

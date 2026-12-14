@@ -4,24 +4,25 @@
 
 #include "GameEffects/Requirements/PlotUnit.hpp"
 
-namespace c6::harvest { struct World; }
-namespace c6::culture_operations {
-struct NationalParks;
-NationalParks* ResolveParks(harvest::World&);
+namespace Simulation::Harvest { struct World; }
+namespace GameCore::Game { struct NationalParks; }
+
+namespace Simulation::CultureOperations {
+GameCore::Game::NationalParks* ResolveParks(Harvest::World&);
 }
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
-class UnitPlotHasNationalPark final : public PlotPairRequirement {
+class UnitPlotHasNationalPark final : public Simulation::Requirements::PlotPairRequirement {
 public:
-    explicit UnitPlotHasNationalPark(PlotConditions&);
+    explicit UnitPlotHasNationalPark(Simulation::Requirements::PlotConditions&);
     ~UnitPlotHasNationalPark() override;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnNationalParkBuiltOrDestroyed(Int, PlotCoord);
-    void OnUnitMoved(const PlotUnit&, PlotCoord from, PlotCoord to);
-    void VisitParkPlot(const PlotUnit&, const Map::Plot& center, const Map::Plot&, bool& found) const;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnNationalParkBuiltOrDestroyed(Int, Simulation::PlotCoord);
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&, Simulation::PlotCoord from, Simulation::PlotCoord to);
+    void VisitParkPlot(const Simulation::Requirements::PlotUnit&, const GameCore::Map::IInstance::Plot& center, const GameCore::Map::IInstance::Plot&, bool& found) const;
 private:
     bool same_owner_ = false;
 
@@ -29,4 +30,4 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

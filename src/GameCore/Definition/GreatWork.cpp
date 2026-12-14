@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatWork.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -24,13 +24,13 @@ void GreatWork::SetGreatPersonIndividualType(const char* greatPersonIndividualTy
 // Linux XP2 RVA 0x21fd560
 void GreatWork::SetGreatWorkObjectType(const char* greatWorkObjectType) {
     m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
-    m_GreatWorkObjectTypeHash = greatWorkObjectType ? c6::initialization::MakeHash(greatWorkObjectType) : 0;
+    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
 }
 
 // Linux XP2 RVA 0x21fd5a0
 void GreatWork::SetGreatWorkType(const char* greatWorkType) {
     m_GreatWorkType = greatWorkType ? greatWorkType : "";
-    m_GreatWorkTypeHash = greatWorkType ? c6::initialization::MakeHash(greatWorkType) : 0;
+    m_GreatWorkTypeHash = greatWorkType ? GameCore::Utilities::MakeHash(greatWorkType) : 0;
 }
 
 // Linux XP2 RVA 0x21fd5e0

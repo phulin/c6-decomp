@@ -10,20 +10,20 @@ const char* UnitDeathSpecificUnitType::GetTypeName() { return "REQUIREMENT_UNITD
 void UnitDeathSpecificUnitType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2557460
-UnitDeathSpecificUnitType::UnitDeathSpecificUnitType(c6::modifiers::events::PlotEvents& data)
+UnitDeathSpecificUnitType::UnitDeathSpecificUnitType(Simulation::Modifiers::Events::PlotEvents& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x2435610
 UnitDeathSpecificUnitType::~UnitDeathSpecificUnitType() = default;
 
 // Linux XP2 RVA 0x2396460
-bool UnitDeathSpecificUnitType::OnInitialize(const c6::requirements::Parameters& parameters) {
+bool UnitDeathSpecificUnitType::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     const auto args = data_.Arguments(parameters);
     const auto type = data_.UnitType(args);
-    auto* death = dynamic_cast<c6::modifiers::events::UnitDeathInterface*>(data_.Resolve(GetSubject()).get());
+    auto* death = dynamic_cast<Simulation::Modifiers::Events::UnitDeathInterface*>(data_.Resolve(GetSubject()).get());
     if (!death) return false;
     SetState(type != -1 && death->GetVictimUnitType() == type
-        ? c6::requirements::AlwaysMet : c6::requirements::NeverMet);
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 

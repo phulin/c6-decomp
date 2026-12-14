@@ -2,24 +2,24 @@
 
 #include "GameEffects/Objects/Societies.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 class CityHasCounterspy final : public SimpleRequirement {
 public:
-    explicit CityHasCounterspy(c6::modifiers::events::SocietyBindings& data);
+    explicit CityHasCounterspy(Simulation::Modifiers::Events::SocietyBindings& data);
     ~CityHasCounterspy() override;
     // Linux XP2 RVA 0x2375810
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_CITY_HAS_COUNTERSPY"; }
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitDestroyed(const initialization::StartingUnit*);
-    void OnUnitMoved(const initialization::StartingUnit*, const PlotCoord&, const PlotCoord&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitDestroyed(const GameCore::Unit::Instance*);
+    void OnUnitMoved(const GameCore::Unit::Instance*, const Simulation::PlotCoord&, const Simulation::PlotCoord&);
 private:
     void Disconnect();
-    const found_city::Record* SpyCity(const initialization::StartingUnit*) const;
-    Unsubscribe m_OnUnitDestroyedHandle{}, m_OnUnitMovedHandle{};
-    c6::modifiers::events::SocietyBindings& data_;
+    const GameCore::City::Instance* SpyCity(const GameCore::Unit::Instance*) const;
+    Simulation::Requirements::Unsubscribe m_OnUnitDestroyedHandle{}, m_OnUnitMovedHandle{};
+    Simulation::Modifiers::Events::SocietyBindings& data_;
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

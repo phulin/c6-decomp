@@ -4,7 +4,7 @@
 
 #include <stdexcept>
 
-namespace c6::found_city {
+namespace GameCore::Rules::Placement {
 
 // Linux XP2 RVA 0x2bef010
 void ExpelOptions::Clear() {
@@ -20,29 +20,36 @@ void ExpelOptions::Clear() {
 // Linux XP2 RVA 0x2882f20
 ExpelOptions::ExpelOptions() { Clear(); }
 
+} // namespace GameCore::Rules::Placement
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2bf0ec0
-Id Record::GetLastBarbarianInvasionTurn() const { return last_barbarian_invasion; }
+Simulation::FoundCity::Id Instance::GetLastBarbarianInvasionTurn() const { return last_barbarian_invasion; }
 
 // Linux XP2 RVA 0x2bf0ed0
-void Record::SetLastBarbarianInvasionTurn(Id turn) { last_barbarian_invasion = turn; }
+void Instance::SetLastBarbarianInvasionTurn(Simulation::FoundCity::Id turn) { last_barbarian_invasion = turn; }
 
-} // namespace c6::found_city
+} // namespace GameCore::City
 
-namespace c6::components {
+namespace GameCore::Rules::Placement {
 
 // Linux XP2 RVA 0x2bef0e0
-PlacementRules* PlacementRules::Get(const RuleManager& rules) {
-    return dynamic_cast<PlacementRules*>(rules.GetRules(initialization::MakeHash("PLACEMENT")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("PLACEMENT")));
 }
+
+} // namespace GameCore::Rules::Placement
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2bece60
-MovementRules* MovementRules::Get(const components::RuleManager& rules) {
-    return dynamic_cast<MovementRules*>(rules.GetRules(initialization::MakeHash("MOVEMENT")));
+MovementRules* MovementRules::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<MovementRules*>(rules.GetRules(GameCore::Utilities::MakeHash("MOVEMENT")));
 }
 
-using initialization::StartingGrants;
-using initialization::Occupant;
-using initialization::StartingUnit;
+using Initialization::StartingGrants;
+using Initialization::Occupant;
 
 // Linux XP2 RVA 0x2becef0
 void MovementRules::Initialize() { last_read_version = 0; }
@@ -51,9 +58,9 @@ void MovementRules::Initialize() { last_read_version = 0; }
 void MovementRules::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2bedff0
-PlotCoord MovementRules::GetBestRetreatLocation(const found_city::World& cities,
-        const StartingUnit* unit, WorkerCityID excluded) {
-    auto best = initialization::invalid;
+PlotCoord MovementRules::GetBestRetreatLocation(const GameCore::City::Placement& cities,
+        const GameCore::Unit::Instance* unit, WorkerCityID excluded) {
+    auto best = Initialization::invalid;
     const auto& grants = cities.grants;
     const auto* map = grants.game.map;
     if (!unit || !map) return best;
@@ -79,25 +86,29 @@ PlotCoord MovementRules::GetBestRetreatLocation(const found_city::World& cities,
     return best;
 }
 
+}
+
+namespace GameCore::Rules::Placement {
+
 // Linux XP2 RVA 0x2bef1a0
-void PlacementRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
 
 // Linux XP2 RVA 0x2bef3a0
-Id PlacementRules::GetDefaultMapLayer(const StartingGrants& grants, Hash type) {
+Simulation::Components::Id Instance::GetDefaultMapLayer(const Simulation::Initialization::StartingGrants& grants, Simulation::Components::Hash type) {
     const auto* definition = grants.FindUnitDefinition(type);
-    const Hash hash = definition ? definition->hash : type;
+    const Simulation::Components::Hash hash = definition ? definition->hash : type;
     if (hash == 0xe2be9ece) return 1;
     if (hash == 0x2373daa6) return 2;
     return definition && definition->religious_all ? 3 : 0;
 }
 
 // Linux XP2 RVA 0x2bef360
-Id PlacementRules::GetDefaultMapLayer(const StartingGrants& grants, const Unit* unit) {
-    return unit ? GetDefaultMapLayer(grants, Hash(unit->GetType())) : 0;
+Simulation::Components::Id Instance::GetDefaultMapLayer(const Simulation::Initialization::StartingGrants& grants, const Unit* unit) {
+    return unit ? GetDefaultMapLayer(grants, Simulation::Components::Hash(unit->GetType())) : 0;
 }
 
 // Linux XP2 RVA 0x2a4eb20
-bool PlacementRules::ChangeUnitLayer(Occupant key, PlotCoord location, Id from, Id to) {
+bool Instance::ChangeUnitLayer(Simulation::Initialization::Occupant key, Simulation::PlotCoord location, Simulation::Components::Id from, Simulation::Components::Id to) {
     auto& grants = lifetime.world.grants;
     const auto index = plots.map.GetPlotIndex(location);
     if (grants.occupants.RemoveUnit(key, location, from) == 0) --grants.layer_zero_counts[index];
@@ -112,49 +123,49 @@ bool PlacementRules::ChangeUnitLayer(Occupant key, PlotCoord location, Id from, 
 }
 
 // Linux XP2 RVA 0x2bef1b0
-void PlacementRules::InitializePostLoad() {
+void Instance::InitializePostLoad() {
     if (last_read_version) return;
     auto& grants = lifetime.world.grants;
     const auto index = grants.occupants.GetLayerIDIndex(0);
     if (index < 0) return;
-    for (Hash i = 0; i < plots.map.GetPlotCount(); ++i) {
+    for (Simulation::Components::Hash i = 0; i < plots.map.GetPlotCount(); ++i) {
         const auto location = plots.map.GetPlotXY(i);
         const auto entries = grants.occupants.GetUnitsByIndex(location, index);
-        const std::vector<Occupant> snapshot(entries.begin(), entries.end());
+        const std::vector<Simulation::Initialization::Occupant> snapshot(entries.begin(), entries.end());
         for (auto key : snapshot) {
             const auto* unit = lifetime.EditUnit(key);
-            if (unit && GetDefaultMapLayer(grants, Hash(unit->GetType())) == 3)
+            if (unit && GetDefaultMapLayer(grants, Simulation::Components::Hash(unit->GetType())) == 3)
                 ChangeUnitLayer(key, location, 0, 3);
         }
     }
 }
 
 // Linux XP2 RVA 0x2bef410
-void PlacementRules::AwardPostMoveBonuses(Unit& unit, PlotCoord destination) const {
+void Instance::AwardPostMoveBonuses(Unit& unit, Simulation::PlotCoord destination) const {
     auto deferred = unit.GetReligion().GetNWDeferredCharges();
     if (deferred <= 0) return;
-    for (Id direction = 0; direction < 6; ++direction) {
+    for (Simulation::Components::Id direction = 0; direction < 6; ++direction) {
         const auto* p = plots.map.GetAdjacentPlot(destination, direction);
         if (!p || !plots.plots.at(p->index).IsNaturalWonder(plots.defs)) continue;
         unit.religion.ChangeSpreadCharges(deferred, reports);
-        unit.religion.ChangeNWDeferredCharges(Id(0u - Hash(deferred)));
+        unit.religion.ChangeNWDeferredCharges(Simulation::Components::Id(0u - Simulation::Components::Hash(deferred)));
         deferred = unit.GetReligion().GetNWDeferredCharges();
     }
 }
 
 // Linux XP2 RVA 0x2bef4b0
-void PlacementRules::NotifyBarbarianApproach(Unit& unit, PlotCoord destination) const {
+void Instance::NotifyBarbarianApproach(Unit& unit, Simulation::PlotCoord destination) const {
     auto& world = lifetime.world;
     const auto& game = world.grants.game;
     if (!unit.IsBarbarian(game)) return;
-    const Id turn = game.GetCurrentGameTurn();
-    for (Id player : game.GetAlive()) {
+    const Simulation::Components::Id turn = game.GetCurrentGameTurn();
+    for (Simulation::Components::Id player : game.GetAlive()) {
         auto owner = world.players.find(player);
         if (owner == world.players.end()) continue;
         for (auto& [id, city] : owner->second.cities) {
             if (plots.map.GetPlotDistance(destination, city.GetLocation()) > 2) continue;
             const auto previous = city.GetLastBarbarianInvasionTurn();
-            if (previous != -1 && turn < Id(Hash(previous) + 10u)) continue;
+            if (previous != -1 && turn < Simulation::Components::Id(Simulation::Components::Hash(previous) + 10u)) continue;
             city.SetLastBarbarianInvasionTurn(turn);
             if (notify) notify(0x2a43004b, city, destination);
         }
@@ -162,24 +173,24 @@ void PlacementRules::NotifyBarbarianApproach(Unit& unit, PlotCoord destination) 
 }
 
 // Linux XP2 RVA 0x2bef6d0
-void PlacementRules::EmbarkedStateChange(movement::Player& player, movement::Id id,
-        bool, bool, movement::Reporter& reports) {
+void Instance::EmbarkedStateChange(Simulation::Movement::Player& player, Simulation::Movement::Id id,
+        bool, bool, Simulation::Movement::Reporter& reports) {
     const auto& unit = player.units.at(id);
     const auto remaining = unit.GetMovesRemaining();
-    const auto excess = Id(Hash(remaining) - (Hash(unit.GetMaxMoves()) << 8));
+    const auto excess = Simulation::Components::Id(Simulation::Components::Hash(remaining) - (Simulation::Components::Hash(unit.GetMaxMoves()) << 8));
     if (excess > 0) player.ChangeUnitMovesRemaining(id, -excess, reports);
 }
 
-void PlacementRules::Bind() {
+void Instance::Bind() {
     auto& world = lifetime.world;
     if (&plots.map != world.grants.game.map) throw std::invalid_argument("placement map mismatch");
-    world.grants.placement.rule_60 = [this](Unit& unit, PlotCoord p) { AwardPostMoveBonuses(unit, p); };
-    world.grants.placement.rule_68 = [this](Unit& unit, PlotCoord p) { NotifyBarbarianApproach(unit, p); };
-    world.expel = [this](PlotCoord p, Options& options) { ExpelFromPlot(p, &options); };
+    world.grants.placement.rule_60 = [this](Unit& unit, Simulation::PlotCoord p) { AwardPostMoveBonuses(unit, p); };
+    world.grants.placement.rule_68 = [this](Unit& unit, Simulation::PlotCoord p) { NotifyBarbarianApproach(unit, p); };
+    world.expel = [this](Simulation::PlotCoord p, Options& options) { ExpelFromPlot(p, &options); };
 }
 
 // Linux XP2 RVA 0x2bf08e0
-Id PlacementRules::ExpelFailed(Unit* unit, PlotCoord p, Options* options) const {
+Simulation::Components::Id Instance::ExpelFailed(Unit* unit, Simulation::PlotCoord p, Options* options) const {
     auto& world = lifetime.world;
     if (unit && world.grants.players.at(unit->owner).movement.units.at(unit->id).GetDomain() == 1 &&
         world.notify) world.notify(0xf9daff70, *unit, p);
@@ -187,24 +198,24 @@ Id PlacementRules::ExpelFailed(Unit* unit, PlotCoord p, Options* options) const 
 }
 
 // Linux XP2 RVA 0x2befcd0
-PlacementRules::Options::Failure PlacementRules::GetExpelFailedFunction(Id) const {
+Instance::Options::Failure Instance::GetExpelFailedFunction(Simulation::Components::Id) const {
     return [this](auto* unit, auto p, auto* options) { return ExpelFailed(unit, p, options); };
 }
 
 // Linux XP2 RVA 0x2befcf0
-void PlacementRules::GetExpelFailedFunction(Options* options) const {
+void Instance::GetExpelFailedFunction(Options* options) const {
     if (options) options->failure = GetExpelFailedFunction(options->reason);
 }
 
 // Linux XP2 RVA 0x2befd40
-void PlacementRules::InitializeToDefault(Options* options, Id reason) const {
+void Instance::InitializeToDefault(Options* options, Simulation::Components::Id reason) const {
     if (!options) return;
     options->Clear();
     options->reason = reason;
     GetExpelFailedFunction(options);
 }
 
-bool PlacementRules::Reject(const Options& options, Id owner) const {
+bool Instance::Reject(const Options& options, Simulation::Components::Id owner) const {
     const auto expeller = options.expeller.GetPlayer();
     if (owner == expeller) return false;
     const auto expelled = options.expelled.GetPlayer();
@@ -213,18 +224,18 @@ bool PlacementRules::Reject(const Options& options, Id owner) const {
 }
 
 // Linux XP2 RVA 0x2bf0a90
-bool PlacementRules::CheckPlayer(Options* options, const c6::Map::Plot* p, const Unit* unit,
+bool Instance::CheckPlayer(Options* options, const GameCore::Map::IInstance::Plot* p, const Unit* unit,
                                  const Type* type) const {
     if (!type) return true;
     const auto& world = lifetime.world;
     if (type->spy || type->IsMakeTradeRoute() ||
         world.grants.players.at(unit->owner).movement.units.at(unit->id).IsEnterForeignLands()) return false;
-    const Id owner = world.plots.at(p->index).owner;
+    const Simulation::Components::Id owner = world.plots.at(p->index).owner;
     return owner != -1 && owner == options->expeller.GetPlayer() && Reject(*options, unit->GetOwner());
 }
 
 // Linux XP2 RVA 0x2bf0c20
-bool PlacementRules::CheckCity(Options* options, const c6::Map::Plot* p, const Unit* unit,
+bool Instance::CheckCity(Options* options, const GameCore::Map::IInstance::Plot* p, const Unit* unit,
                                const Type* type) const {
     if (!type) return true;
     const auto& world = lifetime.world;
@@ -233,48 +244,52 @@ bool PlacementRules::CheckCity(Options* options, const c6::Map::Plot* p, const U
     const auto city = options->expeller;
     if (city.GetPlayer() == -1) return false;
     const auto& purchased = world.plots.at(p->index).purchased;
-    return purchased && NotificationTarget{static_cast<std::int16_t>(purchased->owner), 2, purchased->id}
+    return purchased && GameCore::Player::ComponentID{static_cast<std::int16_t>(purchased->owner), 2, purchased->id}
         == city && Reject(*options, unit->GetOwner());
 }
 
 // Linux XP2 RVA 0x2befd80
-PlacementRules::Options::Check PlacementRules::GetExpelPlayerTerritoryCheckFunction(Id reason) const {
+Instance::Options::Check Instance::GetExpelPlayerTerritoryCheckFunction(Simulation::Components::Id reason) const {
     if (!reason || reason == 6) return {};
     return [this](auto* opt, auto* p, auto* unit, auto* type) { return CheckPlayer(opt, p, unit, type); };
 }
 
 // Linux XP2 RVA 0x2befdc0
-void PlacementRules::GetExpelPlayerTerritoryCheckFunction(Options* options) const {
+void Instance::GetExpelPlayerTerritoryCheckFunction(Options* options) const {
     if (options) options->check = GetExpelPlayerTerritoryCheckFunction(options->reason);
 }
 
 // Linux XP2 RVA 0x2befe10
-PlacementRules::Options::Check PlacementRules::GetExpelCityTerritoryCheckFunction(Id reason) const {
+Instance::Options::Check Instance::GetExpelCityTerritoryCheckFunction(Simulation::Components::Id reason) const {
     if (!reason || reason == 6) return {};
     return [this](auto* opt, auto* p, auto* unit, auto* type) { return CheckCity(opt, p, unit, type); };
 }
 
 // Linux XP2 RVA 0x2befe50
-void PlacementRules::GetExpelCityTerritoryCheckFunction(Options* options) const {
+void Instance::GetExpelCityTerritoryCheckFunction(Options* options) const {
     if (options) options->check = GetExpelCityTerritoryCheckFunction(options->reason);
 }
 
 // Linux XP2 RVA 0x2bf0e30
-bool PlacementRules::ExpelFilter::operator()(const c6::Map::Plot* plot, const Unit* unit,
+bool Instance::ExpelFilter::operator()(const GameCore::Map::IInstance::Plot* plot, const Unit* unit,
                                              const Type* type) const {
     return options->check(options, plot, unit, type);
 }
 
+} // namespace GameCore::Rules::Placement
+
+namespace Simulation::Components {
+
 namespace {
 // Adapt the formation's movement references to the corresponding roster entries.
-Id validate(const StartingGrants& grants, const StartingUnit& unit, Hash flags, PlotCoord* destination,
-            const initialization::LocationFilter& filter) {
+Id validate(const StartingGrants& grants, const GameCore::Unit::Instance& unit, Hash flags, PlotCoord* destination,
+            const Initialization::LocationFilter& filter) {
     const auto& player = grants.players.at(unit.owner);
     const auto* formation = player.movement.GetFormation(unit.id);
     if (!formation) return 0;
     return formation->IsValidLocation(player.movement.units, unit.GetLocation(), flags, destination,
-        INT32_MAX, {}, [&](const movement::Unit& member, PlotCoord p, Hash mask, PlotCoord* out,
-                           Id range, const movement::PlacementFilter&) {
+        INT32_MAX, {}, [&](const Simulation::Movement::Unit& member, PlotCoord p, Hash mask, PlotCoord* out,
+                           Id range, const Simulation::Movement::PlacementFilter&) {
             for (auto id : formation->members) {
                 auto it = player.movement.units.find(id);
                 if (it != player.movement.units.end() && &it->second == &member)
@@ -285,28 +300,32 @@ Id validate(const StartingGrants& grants, const StartingUnit& unit, Hash flags, 
 }
 } // namespace
 
+}
+
+namespace GameCore::Rules::Placement {
+
 // Linux XP2 RVA 0x2befea0
-void PlacementRules::ExpelFromPlot(PlotCoord p, Options* options) const {
+void Instance::ExpelFromPlot(Simulation::PlotCoord p, Options* options) const {
     if (!p.IsValid() || !plots.map.GetPlot(p)) return;
     const auto layer = options ? options->filter : -1;
-    initialization::LocationFilter filter;
+    Simulation::Initialization::LocationFilter filter;
     if (options && options->check) filter = ExpelFilter{options};
     auto& grants = lifetime.world.grants;
     const auto& container = grants.occupants;
     const auto failed = [&](Unit& unit) {
         if (!options) return;
-        const Id action = options->failure ? options->failure(&unit, p, options) : options->mode;
+        const Simulation::Components::Id action = options->failure ? options->failure(&unit, p, options) : options->mode;
         if (action == 1) lifetime.Kill(&unit, true, -1);
     };
-    const auto relocate = [&](Unit& unit, PlotCoord destination) {
+    const auto relocate = [&](Unit& unit, Simulation::PlotCoord destination) {
         auto& manager = operations(unit);
-        skip_turn::MoveExecution(manager).SetFormation(destination, 1, 0);
+        Simulation::SkipTurn::MoveExecution(manager).SetFormation(destination, 1, 0);
         manager.Clear();
-        manager.SetActivityType(skip_turn::awake);
+        manager.SetActivityType(Simulation::SkipTurn::awake);
     };
     const auto expel = [&](Unit& unit) {
-        auto destination = initialization::invalid;
-        const auto status = validate(grants, unit, 0x10, &destination, filter);
+        auto destination = Simulation::Initialization::invalid;
+        const auto status = Simulation::Components::validate(grants, unit, 0x10, &destination, filter);
         if (status == 2) relocate(unit, destination);
         else if (!status) failed(unit);
     };
@@ -314,14 +333,14 @@ void PlacementRules::ExpelFromPlot(PlotCoord p, Options* options) const {
         return grants.players.at(unit.owner).movement.units.at(unit.id).GetDomain() == 1;
     };
     const auto parent = [&](const Unit& unit) {
-        return lifetime.pairings.GetParent(unit_lifetime::GetComponentID(unit));
+        return lifetime.pairings.GetParent(Simulation::UnitLifetime::GetComponentID(unit));
     };
 
-    for (Id i = 0; i < container.GetLayerCount(); ++i) {
+    for (Simulation::Components::Id i = 0; i < container.GetLayerCount(); ++i) {
         if (layer != -1 && container.GetLayerIndexID(i) != layer) continue;
         const auto entries = container.GetUnitsByIndex(p, i);
-        const std::vector<Occupant> snapshot(entries.begin(), entries.end());
-        std::vector<Occupant> deferred;
+        const std::vector<Simulation::Initialization::Occupant> snapshot(entries.begin(), entries.end());
+        std::vector<Simulation::Initialization::Occupant> deferred;
         for (auto key : snapshot) {
             auto* unit = lifetime.EditUnit(key);
             if (!unit || unit->GetLocation() != p) continue;
@@ -335,7 +354,7 @@ void PlacementRules::ExpelFromPlot(PlotCoord p, Options* options) const {
                 expel(*unit);
                 continue;
             }
-            if (validate(grants, *unit, 0, nullptr, filter)) continue;
+            if (Simulation::Components::validate(grants, *unit, 0, nullptr, filter)) continue;
             const auto base = parent(*unit);
             auto* host = base.type == 1 ? lifetime.EditUnit({base.owner, base.id}) : nullptr;
             if (host && host->GetLocation().IsValid()) relocate(*unit, host->GetLocation());
@@ -345,24 +364,24 @@ void PlacementRules::ExpelFromPlot(PlotCoord p, Options* options) const {
 }
 
 // Linux XP2 RVA 0x2bf0620
-void PlacementRules::ExpelFromCity(Options* options) const {
+void Instance::ExpelFromCity(Options* options) const {
     if (!options || !options->expeller.IsValid()) return;
     if (!options->check) GetExpelCityTerritoryCheckFunction(options);
     auto& world = lifetime.world;
-    const WorkerCityID city{options->expeller.owner, options->expeller.id};
+    const Simulation::WorkerCityID city{options->expeller.owner, options->expeller.id};
     const auto owner = world.players.find(city.owner);
     if (owner == world.players.end() || !owner->second.cities.contains(city.id)) return;
-    std::vector<Id> purchased;
+    std::vector<Simulation::Components::Id> purchased;
     if (world.transfers) world.transfers->GetPurchasedPlots(city, purchased);
     else {
         for (auto i = world.plots.size(); i > 0; --i)
-            if (world.plots[i-1].purchased == city) purchased.push_back(Id(i-1));
+            if (world.plots[i-1].purchased == city) purchased.push_back(Simulation::Components::Id(i-1));
     }
     for (auto index : purchased) ExpelFromPlot(plots.map.GetPlotXY(index), options);
 }
 
 // Linux XP2 RVA 0x2bf0750
-void PlacementRules::ExpelFromCity(WorkerCityID city, Id reason) const {
+void Instance::ExpelFromCity(Simulation::WorkerCityID city, Simulation::Components::Id reason) const {
     Options options;
     InitializeToDefault(&options, reason);
     GetExpelCityTerritoryCheckFunction(&options);
@@ -371,12 +390,8 @@ void PlacementRules::ExpelFromCity(WorkerCityID city, Id reason) const {
     ExpelFromCity(&options);
 }
 
-} // namespace c6::components
-
-namespace c6::components {
-
 // XP2 pending 0x2bef0f0
-bool PlacementRules::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bef0f0: mov    al,0x1
     0x2bef0f2: cmp    esi,0xf3e6941e
@@ -391,7 +406,7 @@ bool PlacementRules::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bef110
-bool PlacementRules::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bef110: cmp    esi,0xf3e6941e
     0x2bef116: sete   al
@@ -401,7 +416,7 @@ bool PlacementRules::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bef120
-void PlacementRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2bef120: push   rbx
     0x2bef121: mov    rbx,rdi
@@ -419,7 +434,7 @@ void PlacementRules::Construct() {
 }
 
 // XP2 pending 0x2bef330
-void PlacementRules::Uninitialize(::xp2::NativeCall) {
+void Instance::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2bef330: mov    rdi,QWORD PTR [rip+0x1017479]        # 3c067b0 <GameCore::Rules::Placement::ms_pkInstance>
     0x2bef337: test   rdi,rdi
@@ -435,7 +450,7 @@ void PlacementRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x2bf10a0
-void PlacementRules::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2bf10a0: push   rbx
     0x2bf10a1: mov    rbx,rdi
@@ -447,4 +462,4 @@ void PlacementRules::Destruct() {
     ::xp2::unimplemented(0x2bf10a0);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Rules::Placement

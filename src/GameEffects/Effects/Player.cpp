@@ -11,52 +11,56 @@
 
 #include <algorithm>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
 void add(Id& value, Id amount) {
     value = static_cast<Id>(static_cast<Hash>(value) + amount);
 }
 
-Hash event_index(Id event, const Player::EventIndex& lookup) {
+Hash event_index(Id event, const GameCore::Player::Instance::EventIndex& lookup) {
     if (event == -1) return none;
     return static_cast<Hash>(lookup ? lookup(event) : event);
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b304c0
-Id Player::GetCivilizationType(const Configuration& config) const {
-    return static_cast<Id>(config.GetPlayerConfiguration(id).civilization);
+Simulation::Initialization::Id Instance::GetCivilizationType(const GameCore::Configuration::Game::Instance& config) const {
+    return static_cast<Simulation::Initialization::Id>(config.GetPlayerConfiguration(id).civilization);
 }
 
 // Linux XP2 RVA 0x2b30490
-bool Player::IsValid(const Configuration& config) const {
+bool Instance::IsValid(const GameCore::Configuration::Game::Instance& config) const {
     return IsInitialized() && GetCivilizationType(config) != -1;
 }
 
 // Linux XP2 RVA 0x242c960
-void Player::ChangeTerrainWorkImpassable(Id amount, Id terrain) {
-    add(terrain_work_impassable.at(terrain), amount);
+void Instance::ChangeTerrainWorkImpassable(Simulation::Initialization::Id amount, Simulation::Initialization::Id terrain) {
+    Simulation::Initialization::add(terrain_work_impassable.at(terrain), amount);
 }
 
 // Linux XP2 RVA 0x2b32e50
-void Player::ChangeCO2GenerationReduction(Id usage, Id amount) {
-    if (static_cast<Hash>(usage) < co2_reductions.size()) add(co2_reductions[usage], amount);
+void Instance::ChangeCO2GenerationReduction(Simulation::Initialization::Id usage, Simulation::Initialization::Id amount) {
+    if (static_cast<Simulation::Initialization::Hash>(usage) < co2_reductions.size()) Simulation::Initialization::add(co2_reductions[usage], amount);
 }
 
 // Linux XP2 RVA 0x2b32410
-bool Player::GetAvoidedRandomEvents(Id type) const {
+bool Instance::GetAvoidedRandomEvents(Simulation::Initialization::Id type) const {
     return std::ranges::find(avoided_events, type) != avoided_events.end();
 }
 
 // Linux XP2 RVA 0x2b324e0
-void Player::SetAvoidedRandomEvents(Id type) {
+void Instance::SetAvoidedRandomEvents(Simulation::Initialization::Id type) {
     if (type != -1) avoided_events.push_back(type);
 }
 
 // Linux XP2 RVA 0x2b32470
-void Player::RemoveAvoidedRandomEvents(Id type) {
+void Instance::RemoveAvoidedRandomEvents(Simulation::Initialization::Id type) {
     // The successful branch at 0x2b324d5 pops the tail even for a non-tail match.
-    for (Id entry : avoided_events) {
+    for (Simulation::Initialization::Id entry : avoided_events) {
         if (entry != type) continue;
         avoided_events.pop_back();
         return;
@@ -64,34 +68,35 @@ void Player::RemoveAvoidedRandomEvents(Id type) {
 }
 
 // Linux XP2 RVA 0x2b32510
-void Player::ChangeRandomEventNoUnitDamage(Id amount, Id event, const EventIndex& lookup) {
-    const auto index = event_index(event, lookup);
-    if (index < random_event_no_unit_damage.size()) add(random_event_no_unit_damage[index], amount);
+void Instance::ChangeRandomEventNoUnitDamage(Simulation::Initialization::Id amount, Simulation::Initialization::Id event, const EventIndex& lookup) {
+    const auto index = Simulation::Initialization::event_index(event, lookup);
+    if (index < random_event_no_unit_damage.size()) Simulation::Initialization::add(random_event_no_unit_damage[index], amount);
 }
 
 // Linux XP2 RVA 0x2b32560
-bool Player::GetRandomEventNoUnitDamage(Id event, const EventIndex& lookup) const {
-    const auto index = event_index(event, lookup);
+bool Instance::GetRandomEventNoUnitDamage(Simulation::Initialization::Id event, const EventIndex& lookup) const {
+    const auto index = Simulation::Initialization::event_index(event, lookup);
     return index < random_event_no_unit_damage.size() && random_event_no_unit_damage[index] > 0;
 }
 
 // Linux XP2 RVA 0x2b325b0
-void Player::ChangeRandomEventModifiedDamageOpposingPlayer(Id amount, Id event, const EventIndex& lookup) {
-    const auto index = event_index(event, lookup);
-    if (index < opposing_damage.size()) add(opposing_damage[index], amount);
+void Instance::ChangeRandomEventModifiedDamageOpposingPlayer(Simulation::Initialization::Id amount, Simulation::Initialization::Id event, const EventIndex& lookup) {
+    const auto index = Simulation::Initialization::event_index(event, lookup);
+    if (index < opposing_damage.size()) Simulation::Initialization::add(opposing_damage[index], amount);
 }
 
 // Linux XP2 RVA 0x2b32600
-Id Player::GetRandomEventModifiedDamageOpposingPlayer(Id event, const EventIndex& lookup) const {
-    const auto index = event_index(event, lookup);
+Simulation::Initialization::Id Instance::GetRandomEventModifiedDamageOpposingPlayer(Simulation::Initialization::Id event, const EventIndex& lookup) const {
+    const auto index = Simulation::Initialization::event_index(event, lookup);
     return index < opposing_damage.size() ? opposing_damage[index] : 0;
 }
-} // namespace c6::initialization
 
-namespace c6::player_effects {
+} // namespace GameCore::Player
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234c190
-bool AdjustFeaturePrereq::Initialize(const modifiers::ArgumentProcessor& args,
+bool AdjustFeaturePrereq::Initialize(const GameEffects::ArgumentProcessor& args,
                                      std::span<const std::string> features,
                                      std::span<const std::string> civics) {
     feature = args.GetFeatureIndex("FeatureType", features, -1);
@@ -100,7 +105,7 @@ bool AdjustFeaturePrereq::Initialize(const modifiers::ArgumentProcessor& args,
 }
 
 // Linux XP2 RVA 0x234c240
-bool AdjustFeaturePrereq::Apply(civics::PlayerCulture& culture) const {
+bool AdjustFeaturePrereq::Apply(GameCore::Player::Culture& culture) const {
     if (civic != -1) culture.SetFeatureModifiedUnlock(feature, civic);
     return true;
 }
@@ -113,27 +118,31 @@ bool AdjustFeaturePrereq::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236fee0
 bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize(
-        const modifiers::ArgumentProcessor& args, std::span<const std::string> features) {
+        const GameEffects::ArgumentProcessor& args, std::span<const std::string> features) {
     feature = args.GetFeatureIndex("FeatureType", features, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x236ff50
-bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply(PlayerDistrictProduction& districts) const {
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply(GameCore::Player::Districts& districts) const {
     districts.AddFeatureRequiredForSpecialtyDistricts(feature);
     return true;
 }
 
 // Linux XP2 RVA 0x236ff70
-bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Remove(PlayerDistrictProduction& districts) const {
+bool PlayerAdjustFeatureRequiredForSpecialtyDistricts::Remove(GameCore::Player::Districts& districts) const {
     districts.RemoveFeatureRequiredForSpecialtyDistricts(feature);
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::PlayerEffects {
+
 namespace {
 template<class Visit>
-void visit_specialty_districts(const PlayerDistrictProduction& districts, Visit visit) {
-    score::Player rules;
+void visit_specialty_districts(const GameCore::Player::Districts& districts, Visit visit) {
+    Score::Player rules;
     rules.zoning = &districts;
     for (Id i = 0; i < std::ssize(districts.definitions); ++i) {
         if (districts.definitions[i].present && rules.IsSpecialtyDistrict(i)) visit(i);
@@ -141,41 +150,49 @@ void visit_specialty_districts(const PlayerDistrictProduction& districts, Visit 
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2370100
-bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize(const modifiers::ArgumentProcessor&) {
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize(const GameEffects::ArgumentProcessor&) {
     return true;
 }
 
 // Linux XP2 RVA 0x2370120
-bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply(PlayerDistrictProduction& districts) const {
-    visit_specialty_districts(districts, [&](Id id) { districts.AddDistrictCannotBeBuiltAdjacentToCity(id); });
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply(GameCore::Player::Districts& districts) const {
+    Simulation::PlayerEffects::visit_specialty_districts(districts, [&](Simulation::PlayerEffects::Id id) { districts.AddDistrictCannotBeBuiltAdjacentToCity(id); });
     return true;
 }
 
 // Linux XP2 RVA 0x23701a0
-bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove(PlayerDistrictProduction& districts) const {
-    visit_specialty_districts(districts, [&](Id id) { districts.RemoveDistrictCannotBeBuiltAdjacentToCity(id); });
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove(GameCore::Player::Districts& districts) const {
+    Simulation::PlayerEffects::visit_specialty_districts(districts, [&](Simulation::PlayerEffects::Id id) { districts.RemoveDistrictCannotBeBuiltAdjacentToCity(id); });
     return true;
 }
 
 // Linux XP2 RVA 0x234e500
-bool AdjustPlayerEmbarkUnitPass::Initialize(const modifiers::ArgumentProcessor& args,
-                                             const movement::Placement& rules) {
+bool AdjustPlayerEmbarkUnitPass::Initialize(const GameEffects::ArgumentProcessor& args,
+                                             const GameCore::Rules::Players::Shared::Instance& rules) {
     unit = args.GetDefinitionIndex("UnitType", rules.definitions, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x234e570
-bool AdjustPlayerEmbarkUnitPass::Apply(movement::PlacementPlayer& player) const {
+bool AdjustPlayerEmbarkUnitPass::Apply(Simulation::Movement::PlacementPlayer& player) const {
     player.AddEmbarkUnitPass(unit);
     return true;
 }
 
 // Linux XP2 RVA 0x234e590
-bool AdjustPlayerEmbarkUnitPass::Remove(movement::PlacementPlayer& player) const {
+bool AdjustPlayerEmbarkUnitPass::Remove(Simulation::Movement::PlacementPlayer& player) const {
     player.RemoveEmbarkUnitPass(unit);
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::PlayerEffects {
 
 // Linux XP2 RVA 0x1fccdb0
 Id AsInt(Id amount_q8) { return FixedPointT<8>::AsInt(amount_q8); }
@@ -191,39 +208,43 @@ Id NameToResourceUsageType(Hash hash) {
     }
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x234a0e0
-bool AdjustDistrictAirSlots::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustDistrictAirSlots::Initialize(const Simulation::PlayerEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234a160
-bool AdjustDistrictAirSlots::Apply(DistrictWork& district) const {
+bool AdjustDistrictAirSlots::Apply(Simulation::DistrictWork& district) const {
     district.ChangeAirSlotsModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a180
-bool AdjustDistrictAirSlots::Remove(DistrictWork& district) const {
-    district.ChangeAirSlotsModifier(static_cast<Id>(0u - amount));
+bool AdjustDistrictAirSlots::Remove(Simulation::DistrictWork& district) const {
+    district.ChangeAirSlotsModifier(static_cast<Simulation::PlayerEffects::Id>(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2369a00
-bool GrantAirSlots::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool GrantAirSlots::Initialize(const Simulation::PlayerEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2369a80
-bool GrantAirSlots::Apply(RebaseMember& unit) const {
+bool GrantAirSlots::Apply(Simulation::RebaseMember& unit) const {
     unit.ChangeAirSlotModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2369aa0
-bool GrantAirSlots::Remove(RebaseMember& unit) const {
-    unit.ChangeAirSlotModifier(static_cast<Id>(0u - amount));
+bool GrantAirSlots::Remove(Simulation::RebaseMember& unit) const {
+    unit.ChangeAirSlotModifier(static_cast<Simulation::PlayerEffects::Id>(0u - amount));
     return true;
 }
 
@@ -231,11 +252,11 @@ bool GrantAirSlots::Remove(RebaseMember& unit) const {
 bool CityRecommissionReactor::Initialize() const { return true; }
 
 // Linux XP2 RVA 0x23d9910
-bool CityRecommissionReactor::Apply(const found_city::Record& city, world::Fallout& manager) const {
+bool CityRecommissionReactor::Apply(const GameCore::City::Instance& city, GameCore::Game::Fallout::Manager& manager) const {
     if (!city.GetLocation().IsValid()) return false;
     for (const auto& row : manager.buildings) {
         if (!row.reactor || !row.index) continue;
-        const Id plot = city.buildings.GetBuildingLocation(*row.index);
+        const Simulation::PlayerEffects::Id plot = city.buildings.GetBuildingLocation(*row.index);
         if (plot < 0) continue;
         manager.ResetReactorAge(plot);
         return true;
@@ -244,104 +265,101 @@ bool CityRecommissionReactor::Apply(const found_city::Record& city, world::Fallo
 }
 
 // Linux XP2 RVA 0x23d99f0
-bool CityRecommissionReactor::Remove(const found_city::Record&) const { return false; }
+bool CityRecommissionReactor::Remove(const GameCore::City::Instance&) const { return false; }
 
 // Linux XP2 RVA 0x23d4240
-bool AdjustPlayerRandomEventsAvoided::Initialize(const Arguments& args) {
+bool AdjustPlayerRandomEventsAvoided::Initialize(const Simulation::PlayerEffects::Arguments& args) {
     event = args.random_event_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d42b0
-bool AdjustPlayerRandomEventsAvoided::Apply(Player& player) const {
+bool AdjustPlayerRandomEventsAvoided::Apply(GameCore::Player::Instance& player) const {
     player.SetAvoidedRandomEvents(event);
     return true;
 }
 
 // Linux XP2 RVA 0x23d42d0
-bool AdjustPlayerRandomEventsAvoided::Remove(Player& player) const {
+bool AdjustPlayerRandomEventsAvoided::Remove(GameCore::Player::Instance& player) const {
     player.RemoveAvoidedRandomEvents(event);
     return true;
 }
 
 // Linux XP2 RVA 0x23d5410
-bool AdjustPlayerTerrainWorkImpassableModifier::Initialize(const Arguments& args) {
+bool AdjustPlayerTerrainWorkImpassableModifier::Initialize(const Simulation::PlayerEffects::Arguments& args) {
     ignore = args.ignore;
     terrain = args.terrain_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d54b0
-bool AdjustPlayerTerrainWorkImpassableModifier::Apply(Player& player) const {
+bool AdjustPlayerTerrainWorkImpassableModifier::Apply(GameCore::Player::Instance& player) const {
     player.ChangeTerrainWorkImpassable(ignore ? 1 : -1, terrain);
     return true;
 }
 
 // Linux XP2 RVA 0x23d54e0
-bool AdjustPlayerTerrainWorkImpassableModifier::Remove(Player& player) const {
+bool AdjustPlayerTerrainWorkImpassableModifier::Remove(GameCore::Player::Instance& player) const {
     player.ChangeTerrainWorkImpassable(ignore ? -1 : 1, terrain);
     return true;
 }
 
 // Linux XP2 RVA 0x23d63f0
-bool AdjustRandomEventNoUnitDamage::Initialize(const Arguments& args) {
+bool AdjustRandomEventNoUnitDamage::Initialize(const Simulation::PlayerEffects::Arguments& args) {
     enabled = args.no_damage;
     event = args.random_event_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6490
-bool AdjustRandomEventNoUnitDamage::Apply(Player& player, const Player::EventIndex& lookup) const {
+bool AdjustRandomEventNoUnitDamage::Apply(GameCore::Player::Instance& player, const GameCore::Player::Instance::EventIndex& lookup) const {
     player.ChangeRandomEventNoUnitDamage(enabled ? 1 : -1, event, lookup);
     return true;
 }
 
 // Linux XP2 RVA 0x23d64c0
-bool AdjustRandomEventNoUnitDamage::Remove(Player& player, const Player::EventIndex& lookup) const {
+bool AdjustRandomEventNoUnitDamage::Remove(GameCore::Player::Instance& player, const GameCore::Player::Instance::EventIndex& lookup) const {
     player.ChangeRandomEventNoUnitDamage(enabled ? -1 : 1, event, lookup);
     return true;
 }
 
 // Linux XP2 RVA 0x23d62d0
-bool AdjustRandomEventModifiedDamageOpposingPlayer::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustRandomEventModifiedDamageOpposingPlayer::Initialize(const Simulation::PlayerEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     event = args.random_event_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6390
-bool AdjustRandomEventModifiedDamageOpposingPlayer::Apply(Player& player, const Player::EventIndex& lookup) const {
+bool AdjustRandomEventModifiedDamageOpposingPlayer::Apply(GameCore::Player::Instance& player, const GameCore::Player::Instance::EventIndex& lookup) const {
     player.ChangeRandomEventModifiedDamageOpposingPlayer(amount, event, lookup);
     return true;
 }
 
 // Linux XP2 RVA 0x23d63b0
-bool AdjustRandomEventModifiedDamageOpposingPlayer::Remove(Player& player, const Player::EventIndex& lookup) const {
-    player.ChangeRandomEventModifiedDamageOpposingPlayer(static_cast<Id>(0u - amount), event, lookup);
+bool AdjustRandomEventModifiedDamageOpposingPlayer::Remove(GameCore::Player::Instance& player, const GameCore::Player::Instance::EventIndex& lookup) const {
+    player.ChangeRandomEventModifiedDamageOpposingPlayer(static_cast<Simulation::PlayerEffects::Id>(0u - amount), event, lookup);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce310
-bool AdjustCO2GenerationReduction::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
-    usage = NameToResourceUsageType(initialization::MakeHash(args.resource_usage_type.c_str()));
+bool AdjustCO2GenerationReduction::Initialize(const Simulation::PlayerEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+    usage = Simulation::PlayerEffects::NameToResourceUsageType(GameCore::Utilities::MakeHash(args.resource_usage_type.c_str()));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce400
-bool AdjustCO2GenerationReduction::Apply(Player& player) const {
+bool AdjustCO2GenerationReduction::Apply(GameCore::Player::Instance& player) const {
     player.ChangeCO2GenerationReduction(usage, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce420
-bool AdjustCO2GenerationReduction::Remove(Player& player) const {
-    player.ChangeCO2GenerationReduction(usage, static_cast<Id>(0u - amount));
+bool AdjustCO2GenerationReduction::Remove(GameCore::Player::Instance& player) const {
+    player.ChangeCO2GenerationReduction(usage, static_cast<Simulation::PlayerEffects::Id>(0u - amount));
     return true;
 }
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23ce2f0
 const char* AdjustCO2GenerationReduction::GetTypeName() { return "EFFECT_ADJUST_CO2_GENERATION_REDUCTION"; }
@@ -364,10 +382,6 @@ void AdjustCO2GenerationReduction::Construct() {
     ::xp2::unimplemented(0x25e7f40);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x234a0c0
 const char* AdjustDistrictAirSlots::GetTypeName() { return "EFFECT_ADJUST_PLAYER_DISTRICT_AIR_SLOTS"; }
 
@@ -388,10 +402,6 @@ void AdjustDistrictAirSlots::Construct() {
     */
     ::xp2::unimplemented(0x2480e30);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x234c170
 const char* AdjustFeaturePrereq::GetTypeName() { return "EFFECT_ADJUST_FEATURE_PREREQ"; }
@@ -414,10 +424,6 @@ void AdjustFeaturePrereq::Construct() {
     ::xp2::unimplemented(0x2489a40);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x234e4e0
 const char* AdjustPlayerEmbarkUnitPass::GetTypeName() { return "EFFECT_ADJUST_PLAYER_EMBARK_UNIT_PASS"; }
 
@@ -438,10 +444,6 @@ void AdjustPlayerEmbarkUnitPass::Construct() {
     */
     ::xp2::unimplemented(0x2494180);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23d4220
 const char* AdjustPlayerRandomEventsAvoided::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RANDOM_EVENT_AVOID"; }
@@ -464,10 +466,6 @@ void AdjustPlayerRandomEventsAvoided::Construct() {
     ::xp2::unimplemented(0x26025d0);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23d53f0
 const char* AdjustPlayerTerrainWorkImpassableModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TERRAIN_WORK_IMPASSABLE_MODIFIER"; }
 
@@ -488,10 +486,6 @@ void AdjustPlayerTerrainWorkImpassableModifier::Construct() {
     */
     ::xp2::unimplemented(0x2606700);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23d62b0
 const char* AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName() { return "EFFECT_ADJUST_RANDOM_EVENT_MODIFIED_DAMAGE_OPPOSING_PLAYER"; }
@@ -514,10 +508,6 @@ void AdjustRandomEventModifiedDamageOpposingPlayer::Construct() {
     ::xp2::unimplemented(0x2609cc0);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23d63d0
 const char* AdjustRandomEventNoUnitDamage::GetTypeName() { return "EFFECT_ADJUST_RANDOM_EVENT_NO_UNIT_DAMAGE"; }
 
@@ -538,10 +528,6 @@ void AdjustRandomEventNoUnitDamage::Construct() {
     */
     ::xp2::unimplemented(0x260a220);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x23d98e0
 const char* CityRecommissionReactor::GetTypeName() { return "EFFECT_CITY_RECOMMISSION_REACTOR"; }
@@ -564,10 +550,6 @@ void CityRecommissionReactor::Construct() {
     ::xp2::unimplemented(0x2618430);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23699e0
 const char* GrantAirSlots::GetTypeName() { return "EFFECT_GRANT_AIR_SLOTS"; }
 
@@ -588,10 +570,6 @@ void GrantAirSlots::Construct() {
     */
     ::xp2::unimplemented(0x24e1f00);
 }
-
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
 
 // Linux XP2 RVA 0x236fe90
 const char* PlayerAdjustFeatureRequiredForSpecialtyDistricts::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FEAUTE_REQUIRED_FOR_SPECIALTY_DISTRICTS"; }
@@ -619,10 +597,6 @@ void PlayerAdjustFeatureRequiredForSpecialtyDistricts::Construct() {
     ::xp2::unimplemented(0x24f5bd0);
 }
 
-} // namespace c6::player_effects
-
-namespace c6::player_effects {
-
 // Linux XP2 RVA 0x23700e0
 const char* PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SPECIALTY_DISTRICT_CANNOT_BE_BUILT_ADJACENT_TO_CITY"; }
 
@@ -644,4 +618,4 @@ void PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Construct() {
     ::xp2::unimplemented(0x24f6bd0);
 }
 
-} // namespace c6::player_effects
+} // namespace GameEffects::Effects

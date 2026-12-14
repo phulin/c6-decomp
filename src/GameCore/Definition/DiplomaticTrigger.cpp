@@ -1,12 +1,12 @@
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f3c00
 void DiplomaticTrigger::SetTriggerType(const char* triggerType) {
     m_TriggerType = triggerType ? triggerType : "";
-    m_TriggerTypeHash = triggerType ? c6::initialization::MakeHash(triggerType) : 0;
+    m_TriggerTypeHash = triggerType ? GameCore::Utilities::MakeHash(triggerType) : 0;
 }
 
 // Linux XP2 RVA 0x222d3f0

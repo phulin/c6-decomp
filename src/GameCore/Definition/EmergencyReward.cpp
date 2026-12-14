@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyReward.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,13 +12,13 @@ void EmergencyReward::SetDescription(const char* description) {
 // Linux XP2 RVA 0x21f6ca0
 void EmergencyReward::SetEmergencyType(const char* emergencyType) {
     m_EmergencyType = emergencyType ? emergencyType : "";
-    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
+    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
 }
 
 // Linux XP2 RVA 0x21f6ce0
 void EmergencyReward::SetModifierID(const char* modifierID) {
     m_ModifierID = modifierID ? modifierID : "";
-    m_ModifierIDHash = modifierID ? c6::initialization::MakeHash(modifierID) : 0;
+    m_ModifierIDHash = modifierID ? GameCore::Utilities::MakeHash(modifierID) : 0;
 }
 
 // Linux XP2 RVA 0x2231c20

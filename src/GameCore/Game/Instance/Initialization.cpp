@@ -7,10 +7,10 @@
 #include <algorithm>
 #include <utility>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x26614d0
-void GameState::OnMapInitialized(map::Instance*) {}
+void GameState::OnMapInitialized(GameCore::Map::Instance*) {}
 
 namespace {
 bool& RegisterGameFields(GameState& state) {
@@ -27,43 +27,51 @@ bool& RegisterGameFields(GameState& state) {
 }
 } // namespace
 
-GameState::GameState(components::Game& owner, Configuration& config, Random& map_random, Effects& host)
+GameState::GameState(Components::Game& owner, GameCore::Configuration::Game::Instance& config, GameCore::Random& map_random, Effects& host)
     : game{.config = config, .processor = processor, .gameplay = gameplay, .map_random = map_random,
-           .effects = host, .capability_manager = &capabilities::Manager::Edit(&owner.EditParent()),
+           .effects = host, .capability_manager = &GameCore::Game::Capabilities::Manager::Edit(&owner.EditParent()),
            .components = &owner, .signals = {}},
       archive(&owner, "Game::Instance", owner.EditParent().sync),
       gameplay_changed(RegisterGameFields(*this)) {}
 
 GameState* OwnedState(Initializer& game) {
-    auto* state = components::Game::IsInstanced(game) ? components::Game::Edit(game).state.get() : nullptr;
+    auto* state = Components::Game::IsInstanced(game) ? Components::Game::Edit(game).state.get() : nullptr;
     return state && &state->game == &game ? state : nullptr;
 }
 
-Random& EditGameplay(Initializer& game) noexcept {
+GameCore::Random& EditGameplay(Initializer& game) noexcept {
     auto* state = OwnedState(game);
     return SyncRandomVariable{game.gameplay, state ? &state->gameplay_changed : nullptr}.edit();
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization
 
-namespace c6::components {
+namespace Simulation::Components {
 
 Game::Game(Context& context, Resolve resolver) : parent(context), resolve(std::move(resolver)) {}
 
 // Linux XP2 RVA 0x2660670
-Game::Game(Context& context, Resolve resolver, initialization::Configuration& config,
-           Random& map_random, initialization::Effects& host)
+Game::Game(Context& context, Resolve resolver, GameCore::Configuration::Game::Instance& config,
+           GameCore::Random& map_random, Initialization::Effects& host)
     : parent(context), resolve(std::move(resolver)),
-      state(std::make_unique<initialization::GameState>(*this, config, map_random, host)) {
+      state(std::make_unique<Initialization::GameState>(*this, config, map_random, host)) {
     state->processor.auto_player_game = true;
-    initialization::EditGameplay(state->game).SetSynchronous(true);
-    state->archive.SetID(NotificationTarget{-1, 4, 0}.GetBits());
+    Initialization::EditGameplay(state->game).SetSynchronous(true);
+    state->archive.SetID(GameCore::Player::ComponentID{-1, 4, 0}.GetBits());
 }
 
+}
+
+namespace GameCore::XP2::Game {
+
 // Linux XP2 RVA 0x2d76b70
-XP2Game::XP2Game(Context& context, Resolve resolver, initialization::Configuration& config,
-                 Random& map_random, initialization::Effects& host)
-    : Game(context, std::move(resolver), config, map_random, host) {}
+Instance::Instance(Simulation::Components::Context& context, Simulation::Components::Resolve resolver, GameCore::Configuration::Game::Instance& config,
+                 GameCore::Random& map_random, Simulation::Initialization::Effects& host)
+    : Simulation::Components::Game(context, std::move(resolver), config, map_random, host) {}
+
+} // namespace GameCore::XP2::Game
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2660a70
 Game::~Game() {
@@ -93,4 +101,4 @@ Game::~Game() {
     }
 }
 
-} // namespace c6::components
+} // namespace Simulation::Components

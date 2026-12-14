@@ -12,31 +12,31 @@
 #include <vector>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using Int = std::int32_t;
 constexpr auto owned = ResourceOwnership::Owned;
 constexpr WorkerCityID home{0, 8}, nearby{0, 9}, edge{0, 10}, outside{0, 11};
 constexpr PlotCoord site{0, 0}, other{1, 0}, invalid{-9999, 0};
-const ResourceConsumption fuel{true, 0, 0, 50};
+const GameCore::Definition::Resource_Consumption fuel{true, 0, 0, 50};
 constexpr Int unit = 256;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-CityPower demand(Int amount) {
+GameCore::City::Power demand(Int amount) {
     return {.required_q8 = amount, .required_from_modifiers_q8 = amount};
 }
 
 struct Grid {
-    Map map{12, 4, true, false};
+    GameCore::Map::IInstance map{12, 4, true, false};
     ResourceClimate climate;
     RegionalDistrict district{1};
-    PlayerResources stock{Economic{100}, {fuel, fuel, std::nullopt, fuel, fuel}};
-    CityBuildings plant{{{0}, {0}}}, empty;
-    CityBuildQueue queue, neighbor_queue;
+    GameCore::Player::Resources stock{Economic{100}, {fuel, fuel, std::nullopt, fuel, fuel}};
+    GameCore::City::Buildings plant{{{0}, {0}}}, empty;
+    GameCore::City::BuildQueue queue, neighbor_queue;
     PowerRules rules;
-    CityPower local = demand(2 * unit), neighbor = demand(unit), distant = demand(3 * unit), last = demand(unit);
+    GameCore::City::Power local = demand(2 * unit), neighbor = demand(unit), distant = demand(3 * unit), last = demand(unit);
     PowerCity cities[4]{
         {nearby, 11, neighbor, {empty, neighbor_queue, rules}},
         {home, 2, local, {plant, queue, rules}},
@@ -60,13 +60,13 @@ struct Grid {
 void sources() {
     check(PowerCity::IsValidID({0, 0}) && !PowerCity::IsValidID({-1, 0}) &&
           !PowerCity::IsValidID({65535, 1}) && !PowerCity::IsValidID({1, UINT32_MAX}), "city ID sentinels");
-    FreePowerSource free{-2, 3, 7, site};
+    GameCore::City::FreePowerSource free{-2, 3, 7, site};
     check(free.amount_q8 == -2 && free.count == 7 && free.Matches(3, site) && !free.Matches(2, site)
           && !free.Matches(3, other), "free source identity");
-    TemporaryPowerSource temporary{-1, 2, home};
+    GameCore::City::TemporaryPowerSource temporary{-1, 2, home};
     check(temporary.amount_q8 == -1 && temporary.Matches(2, home) && !temporary.Matches(1, home)
           && !temporary.Matches(2, {1, home.id}), "temporary source identity");
-    GeneratedPowerSource generated{7, 1, -3, nearby, other};
+    GameCore::City::GeneratedPowerSource generated{7, 1, -3, nearby, other};
     check(generated.amount_q8 == 7 && generated.fuel_q8 == -3 && generated.Matches(1, nearby, other)
           && !generated.Matches(2, nearby, other) && !generated.Matches(1, home, other)
           && !generated.Matches(1, nearby, site), "generated source identity");
@@ -78,11 +78,11 @@ void sources() {
     grid.rules.signal = [&](bool) { ++signals; };
     power.ChangeFreePower(0, 3, site, context);
     power.ChangeFreePower(-2, 3, site, context);
-    check(power.free_sources == std::vector<FreePowerSource>{{0, 3, 1, site}}, "new negative entry has count one");
+    check(power.free_sources == std::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}}, "new negative entry has count one");
     power.ChangeFreePower(7, 3, site, context);
     power.ChangeFreePower(5, 3, other, context);
     power.ChangeFreePower(-8, 3, site, context);
-    check(power.free_q8 == 4 && power.free_sources == std::vector<FreePowerSource>{{0, 3, 1, site}, {5, 3, 1, other}},
+    check(power.free_q8 == 4 && power.free_sources == std::vector<GameCore::City::FreePowerSource>{{0, 3, 1, site}, {5, 3, 1, other}},
           "independent free power floors");
     power.ChangeFreePower(-1, 3, site, context);
     power.ChangeFreePower(-1, 3, site, context);
@@ -92,8 +92,8 @@ void sources() {
     power.temporary_sources.push_back(temporary);
     power.generated_sources.push_back(generated);
     power.ResetTemporaryPower();
-    check(!power.temporary_q8 && power.temporary_sources == std::vector<TemporaryPowerSource>{{0, 2, home}}
-          && power.generated_sources == std::vector<GeneratedPowerSource>{{0, 1, 0, nearby, other}}
+    check(!power.temporary_q8 && power.temporary_sources == std::vector<GameCore::City::TemporaryPowerSource>{{0, 2, home}}
+          && power.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{{0, 1, 0, nearby, other}}
           && power.free_q8 == 2 && power.required_q8 == 512 && signals == 6, "reset retains source keys");
     power.InitializeLists();
     check(power.free_sources.empty() && power.free_sources.capacity() >= 5 && power.temporary_sources.empty()
@@ -124,7 +124,7 @@ void power_snapshot() {
     Reflection::GeneratedPowerSource1 empty;
     check(!empty.m_xAmount.raw && !empty.m_xSourceConsumed.raw && empty.m_kLocation == PlotCoord::Default()
           && empty.m_kToCity.IsInvalid() && empty.m_kToCity.GetType() == 2, "generated source defaults");
-    check(RequiredPowerSource{} == RequiredPowerSource{0, -1, -1}, "required source defaults");
+    check(GameCore::City::RequiredPowerSource{} == GameCore::City::RequiredPowerSource{0, -1, -1}, "required source defaults");
     const GameCore::Player::CityID id(static_cast<GameCore::PlayerTypes>(0x10002), 0x80000003u);
     transfers(id, [](const auto& key) { return key.GetBits() == 0x8000000300020002ULL; });
 
@@ -220,18 +220,18 @@ void generation() {
     power.ChangeGeneratedPower(1, 2, unit, {1, UINT32_MAX}, site);
     check(power.generated_sources.empty(), "generation rejects zero and invalid components");
     power.ChangeGeneratedPower(-3, 2, -5, home, invalid);
-    check(power.generated_sources == std::vector<GeneratedPowerSource>{{0, 2, -5, home, invalid}},
+    check(power.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{{0, 2, -5, home, invalid}},
           "only temporary power checks coordinates, new fuel is signed");
     power.ChangeGeneratedPower(31, 2, 1, home, invalid);
     power.ChangeGeneratedPower(-1, 2, 3, home, invalid);
     power.ChangeGeneratedPower(1, 2, 4, home, site);
     power.ChangeGeneratedPower(2, 2, 6, nearby, site);
     power.ChangeGeneratedPower(3, 1, 9, nearby, site);
-    check(power.generated_sources == std::vector<GeneratedPowerSource>{
+    check(power.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{
               {30, 2, 3, home, invalid}, {1, 2, 4, home, site}, {2, 2, 6, nearby, site}, {3, 1, 9, nearby, site}},
           "generated power groups by resource, recipient and plant");
     power.ChangeGeneratedPower(std::numeric_limits<Int>::max(), 2, -5, home, site);
-    check(power.generated_sources[1] == GeneratedPowerSource{0, 2, 0, home, site}, "wrap before independent clamps");
+    check(power.generated_sources[1] == GameCore::City::GeneratedPowerSource{0, 2, 0, home, site}, "wrap before independent clamps");
 }
 
 void temporary() {
@@ -241,7 +241,7 @@ void temporary() {
     std::string order;
     grid.rules.signal = [&](bool first) {
         if (order.empty()) {
-            check(first && grid.local.generated_sources == std::vector<GeneratedPowerSource>{{3, 0, unit, nearby, site}},
+            check(first && grid.local.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{{3, 0, unit, nearby, site}},
                   "generator updated before recalculation");
         }
         order += 'R';
@@ -264,9 +264,9 @@ void temporary() {
     change(5, {0, 88}, site);
     change(-10, {0, 89}, site);
     check(order == "RSRSRSRSRS" && !power.temporary_q8 && power.temporary_sources ==
-          std::vector<TemporaryPowerSource>{{2, 0, home}, {5, 0, {0, 88}}, {0, 0, {0, 89}}},
+          std::vector<GameCore::City::TemporaryPowerSource>{{2, 0, home}, {5, 0, {0, 88}}, {0, 0, {0, 89}}},
           "temporary totals ignore plant plot and survive a missing generator");
-    check(grid.local.generated_sources == std::vector<GeneratedPowerSource>{
+    check(grid.local.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{
               {0, 0, 512, nearby, site}, {7, 0, 256, nearby, other}}, "generation records keep separate plants");
 }
 
@@ -363,7 +363,7 @@ void conversion() {
     r = convert(0, 123);
     check(r.consumed == 1 && r.generated_q8 == 1024 && !r.surplus_q8 && power.GetMissingPower() == 133
           && order == "PDCP" && stock.GetResourceAccumulationPerTurn(0) == 0
-          && grid.local.generated_sources[0] == GeneratedPowerSource{1147, 0, 256, nearby, site},
+          && grid.local.generated_sources[0] == GameCore::City::GeneratedPowerSource{1147, 0, 256, nearby, site},
           "partial stock, carry and paid supply accumulate in the same record");
     check(grid.climate.co2_by_usage[0] == 12 && grid.climate.co2_by_usage[3] == 0, "usage zero");
     grid.effects.amount_changed = [&](Int, auto, Int delta) {
@@ -414,15 +414,15 @@ void changed_demand() {
 
 void governor() {
     Grid grid;
-    identity::Player player{.id = 0};
-    identity::Context world;
-    governors::Rules rules;
-    governors::Governors manager{player, world, rules};
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context world;
+    Governors::Rules rules;
+    GameCore::Player::Governors manager{player, world, rules};
     auto& governor = manager.instances[0];
     governor.assigned = nearby;
     grid.network.governors = &manager;
 
-    governors::AdjustChangeResourcePowerProvidedGovernor effect;
+    GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor effect;
     check(effect.Initialize(-1) && effect.amount == -1 && effect.Initialize(std::nullopt)
           && !effect.amount && effect.Initialize(511) && effect.amount == 1, "resolved Amount with signed Q8 floor");
     governor.ChangeResourcePowerProvidedChange(-1);
@@ -431,8 +431,8 @@ void governor() {
           && governor.GetResourcePowerProvidedChange() == -1, "governor modifier applies and removes");
     governor.ChangeResourcePowerProvidedChange(1);
     City city{1, 0};
-    identity::CulturalIdentity local{city, 0, {11, 0}};
-    governors::Site assignment{nearby.id, local};
+    GameCore::City::CulturalIdentity local{city, 0, {11, 0}};
+    Governors::Site assignment{nearby.id, local};
     rules.governors.resize(1);
     rules.modifiers.push_back({0, effect});
     governor.type = 0;
@@ -495,7 +495,7 @@ void regional() {
     };
     grid.stock.SupplementCityPowerWithResources(network, grid.effects);
     check(trace == "[DHNEDER]F!", "generator first, carry, new debit, report, notification");
-    check(grid.local.generated_sources == std::vector<GeneratedPowerSource>{
+    check(grid.local.generated_sources == std::vector<GameCore::City::GeneratedPowerSource>{
               {512, 0, 256, home, site}, {256, 0, 0, nearby, site}, {768, 0, 256, edge, site}}
           && !grid.last.temporary_q8, "wrapped distance from plant includes extended boundary");
     trace.clear();

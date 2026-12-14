@@ -72,36 +72,36 @@ GameCore::UnitOperationTypes ExecuteScript::GetOperationType() {
 }
 
 // Linux XP2 RVA 0x2d9d210
-ExecuteScript::ExecuteScript(Lua::Host& host, const c6::initialization::Initializer& game)
-    : BaseHandler(GetOperationHash()), host(host), game(game) {}
+ExecuteScript::ExecuteScript(Lua::Host& host, const Simulation::Initialization::Initializer& game)
+    : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), host(host), game(game) {}
 
 // Linux XP2 RVA 0x2d9d240
-bool ExecuteScript::CanStart(const c6::skip_turn::Manager* actor, const c6::skip_turn::Operation&,
-                             std::optional<c6::PlotCoord>, bool) const {
+bool ExecuteScript::CanStart(const GameCore::Unit::Operations::Manager* actor, const Simulation::SkipTurn::Operation&,
+                             std::optional<Simulation::PlotCoord>, bool) const {
     if (!actor || !actor->formation) return false;
-    if (actor->context.unit_human && actor->unit.activity != c6::skip_turn::awake) return false;
+    if (actor->context.unit_human && actor->unit.activity != Simulation::SkipTurn::awake) return false;
     return actor->unit.CanMove();
 }
 
 // Linux XP2 RVA 0x2d9d280
-void ExecuteScript::Start(c6::skip_turn::Manager& actor, const Node& node,
-                          c6::skip_turn::StartData& data) const {
+void ExecuteScript::Start(GameCore::Unit::Operations::Manager& actor, const Node& node,
+                          Simulation::SkipTurn::StartData& data) const {
     m_iTurnDuration = m_iTurnsActive = -1;
     const auto copy = GetParameters(node.parameters.get())->kParameters;
-    const auto it = copy.values.find(c6::initialization::MakeHash("TurnDuration"));
+    const auto it = copy.values.find(GameCore::Utilities::MakeHash("TurnDuration"));
     if (it != copy.values.end()) {
         m_iTurnDuration = static_cast<int>(std::get<std::uint32_t>(it->second));
         m_iTurnsActive = 0;
     }
     TryScriptCallback(actor, node, "OnStart");
-    BaseHandler::Start(actor, node, data);
+    GameCore::Unit::Operations::BaseHandler::Start(actor, node, data);
 }
 
 // Linux XP2 RVA 0x2d9d360
-bool ExecuteScript::TryScriptCallback(c6::skip_turn::Manager& actor, const Node& node,
+bool ExecuteScript::TryScriptCallback(GameCore::Unit::Operations::Manager& actor, const Node& node,
                                       const char* key) const {
     const auto& parameters = GetParameters(node.parameters.get())->kParameters;
-    const auto name = Lua::FunctionName(parameters.values, c6::initialization::MakeHash(key));
+    const auto name = Lua::FunctionName(parameters.values, GameCore::Utilities::MakeHash(key));
     if (name.empty()) return false;
     auto& scripts = host.GetScriptSystem();
     auto* args = scripts.CreateArgs();
@@ -110,7 +110,7 @@ bool ExecuteScript::TryScriptCallback(c6::skip_turn::Manager& actor, const Node&
     args->Push(parameters);
     bool result = false;
     if (scripts.CallHook(name.c_str(), args, result) && game.ObserverCanSeePlayer(actor.context.owner)) {
-        actor.Send({static_cast<c6::skip_turn::EventType>(0xb6b48d9c), 0, {}, {},
+        actor.Send({static_cast<Simulation::SkipTurn::EventType>(0xb6b48d9c), 0, {}, {},
                     actor.operations.location});
     }
     scripts.DestroyArgs(args);
@@ -118,35 +118,35 @@ bool ExecuteScript::TryScriptCallback(c6::skip_turn::Manager& actor, const Node&
 }
 
 // Linux XP2 RVA 0x2d9d4f0
-bool ExecuteScript::Update(c6::skip_turn::Manager& actor, const Node& node,
-                           c6::skip_turn::ProcessingData& data) const {
+bool ExecuteScript::Update(GameCore::Unit::Operations::Manager& actor, const Node& node,
+                           Simulation::SkipTurn::ProcessingData& data) const {
     TryScriptCallback(actor, node, "OnUpdate");
-    return BaseHandler::Update(actor, node, data);
+    return GameCore::Unit::Operations::BaseHandler::Update(actor, node, data);
 }
 
 // Linux XP2 RVA 0x2d9d530
-bool ExecuteScript::CheckComplete(c6::skip_turn::Manager& actor, const Node& node,
-                                  c6::skip_turn::ProcessingData& data) const {
+bool ExecuteScript::CheckComplete(GameCore::Unit::Operations::Manager& actor, const Node& node,
+                                  Simulation::SkipTurn::ProcessingData& data) const {
     if (m_iTurnDuration <= 0 || m_iTurnsActive < m_iTurnDuration) {
         data.done = false;
         data.segment_done = true;
     } else {
         data.done = true;
         TryScriptCallback(actor, node, "OnTurnsComplete");
-        actor.SetActivityType(c6::skip_turn::awake);
+        actor.SetActivityType(Simulation::SkipTurn::awake);
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2d9d580
-bool ExecuteScript::TurnStartCheck(c6::skip_turn::Manager*) const {
+bool ExecuteScript::TurnStartCheck(GameCore::Unit::Operations::Manager*) const {
     if (m_iTurnDuration > 0)
         m_iTurnsActive = static_cast<int>(static_cast<std::uint32_t>(m_iTurnsActive) + 1);
     return false;
 }
 
 // Linux XP2 RVA 0x2d9d590
-std::shared_ptr<c6::skip_turn::Parameters> ExecuteScript::MakeParameters() const {
+std::shared_ptr<Simulation::SkipTurn::Parameters> ExecuteScript::MakeParameters() const {
     return std::make_shared<ClassParameters>();
 }
 
@@ -157,12 +157,12 @@ std::uint32_t ExecuteScript::GetOperationHash() { return 0xa590ba46; }
 ExecuteScript::~ExecuteScript() = default;
 
 // Linux XP2 RVA 0x2d9d760
-ExecuteScript::ClassParameters* ExecuteScript::EditParameters(c6::skip_turn::Parameters* input) const {
+ExecuteScript::ClassParameters* ExecuteScript::EditParameters(Simulation::SkipTurn::Parameters* input) const {
     return static_cast<ClassParameters*>(input);
 }
 
 // Linux XP2 RVA 0x2d9d770
-const ExecuteScript::ClassParameters* ExecuteScript::GetParameters(const c6::skip_turn::Parameters* input) const {
+const ExecuteScript::ClassParameters* ExecuteScript::GetParameters(const Simulation::SkipTurn::Parameters* input) const {
     return static_cast<const ClassParameters*>(input);
 }
 
@@ -235,7 +235,7 @@ ExecuteScript::ClassParameters::ClassParameters() = default;
 // Linux XP2 RVA 0x2d9d720
 ExecuteScript::ClassParameters::~ClassParameters() = default;
 
-bool ExecuteScript::ClassParameters::Read(const c6::unit_operations::Arguments& input) {
+bool ExecuteScript::ClassParameters::Read(const Simulation::UnitOperations::Arguments& input) {
     Lua::Parameters copy;
     for (const auto& [key, value] : input) copy.values[key] = value;
     return Read(copy);

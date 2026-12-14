@@ -1,12 +1,12 @@
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e9410
 void BarbarianAttackForce::SetAttackForceType(const char* attackForceType) {
     m_AttackForceType = attackForceType ? attackForceType : "";
-    m_AttackForceTypeHash = attackForceType ? c6::initialization::MakeHash(attackForceType) : 0;
+    m_AttackForceTypeHash = attackForceType ? GameCore::Utilities::MakeHash(attackForceType) : 0;
 }
 
 // Linux XP2 RVA 0x21e9450

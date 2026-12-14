@@ -44,7 +44,6 @@
 #include <concepts>
 #include <stdexcept>
 
-
 extern "C" {
 int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
 int sqlite3_close(sqlite3*);
@@ -228,8 +227,8 @@ void duplicate_hashes(Interfaces::IDefinitions1& api) {
 } // namespace
 
 int main(int argc, char** argv) {
-    c6::test::DefinitionContext fixture;
-    c6::messages::Manager manager;
+    Simulation::Test::DefinitionContext fixture;
+    Simulation::Messages::Manager manager;
     Exports::Context context{manager, fixture.processor, fixture};
     using namespace Interfaces;
     auto* calendar = context.GetCalendar();

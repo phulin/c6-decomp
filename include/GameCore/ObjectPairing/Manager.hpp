@@ -12,26 +12,30 @@
 #include <span>
 #include <vector>
 
-namespace c6::components { struct Game; }
-namespace c6::builder { struct Player; }
+namespace Simulation::Components { struct Game; }
+namespace GameCore::Player { struct Improvements; }
 
-namespace c6 {
+namespace Simulation {
 struct DistrictWork;
 
+}
+
+namespace GameCore::ObjectPairing {
+
 // The same player component key is also used for notification targets.
-struct ObjectPairing : public components::Component {
-    static const ObjectPairing* Get(const components::Game&);
-    static ObjectPairing* Edit(components::Game&);
-    ObjectPairing();
+struct Manager : public Simulation::Components::Component {
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    Manager();
     const std::uint64_t archive_id = Key{-1, 17, 0}.GetBits();
 
-    using Key = NotificationTarget;
+    using Key = GameCore::Player::ComponentID;
     static constexpr Key invalid{-1, 0, UINT32_MAX};
     enum Event : std::uint32_t { added = 0x9442ce92, removed = 0x67872549 };
     std::function<void(Event subtype, Key parent, Key child)> report{};
-    components::Game* game = nullptr;
-    using components::Component::Initialize;
-    void Initialize(components::Game*);
+    Simulation::Components::Game* game = nullptr;
+    using Simulation::Components::Component::Initialize;
+    void Initialize(Simulation::Components::Game*);
     void Reset();
     void DoTurn() noexcept;
     bool AddChild(Key parent, Key child);
@@ -53,7 +57,7 @@ public:
     // XP2 declaration 0x26966e0
     // XP2 declaration 0x2696720
     void Destruct();
-    using c6::components::Component::Uninitialize;
+    using Simulation::Components::Component::Uninitialize;
     // XP2 declaration 0x2696750
     void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x26967a0
@@ -63,8 +67,12 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::ObjectPairing
+
+namespace Simulation {
+
 struct CaptureDistrict {
-    NotificationTarget key;
+    GameCore::Player::ComponentID key;
     std::int32_t plot, air_slots;
     bool complete = true, has_city = true, pillaged = false;
     bool marked_for_delete = false, city_delayed_death = false;
@@ -87,7 +95,7 @@ struct CapturePlot {
     std::int32_t type = -1, improvement_owner = -1;
     // The caller resolves the owning city independently of improvement ownership.
     bool has_owning_city = false, pillaged = false;
-    [[nodiscard]] NotificationTarget GetImprovementID(std::int32_t index) const noexcept;
+    [[nodiscard]] GameCore::Player::ComponentID GetImprovementID(std::int32_t index) const noexcept;
     std::vector<TurnUnit*> layer_zero{};
 };
 
@@ -95,35 +103,35 @@ struct ImprovementCapture {
     using Id = std::int32_t;
     Id player;
     bool major;
-    const Map& map;
-    ObjectPairing& pairing;
+    const GameCore::Map::IInstance& map;
+    GameCore::ObjectPairing::Manager& pairing;
     std::vector<CaptureDistrict> districts{};
     std::vector<Id> improvement_plots{};
     std::map<Id, CaptureDefinition> definitions{};
     std::map<Id, CapturePlot> plots{};
     std::function<bool(Id other)> at_war{};
-    std::function<TurnUnit*(NotificationTarget)> find_unit{};
-    std::function<bool(TurnUnit&, const Map::Plot&, bool)> try_rebase{};
+    std::function<TurnUnit*(GameCore::Player::ComponentID)> find_unit{};
+    std::function<bool(TurnUnit&, const GameCore::Map::IInstance::Plot&, bool)> try_rebase{};
     std::function<void(Id owner, std::uint32_t type, PlotCoord)> notify{};
     std::function<void(TurnUnit&, bool delayed, Id killer)> kill{};
     // Subscribes to both builder writes. Keep the plot view live across them.
     std::function<void(PlotCoord, Id type, Id owner, Id city, bool)> set_improvement{};
 
     // Bound captures read layered occupancy and dispatch loss through the same manager.
-    unit_lifetime::Manager* units = nullptr;
-    void BindUnits(unit_lifetime::Manager&);
+    GameCore::Unit::Manager* units = nullptr;
+    void BindUnits(GameCore::Unit::Manager&);
     // Optional live builder list. Without it the host supplies improvement_plots.
-    builder::Player* improvements = nullptr;
+    GameCore::Player::Improvements* improvements = nullptr;
 
     [[nodiscard]] std::span<const Id> GetImprovementPlots() const noexcept;
     [[nodiscard]] bool IsOccupiedByEnemy(Id index, bool major_only) const;
     [[nodiscard]] bool IsOccupiedByEnemy(Id index) const;
     [[nodiscard]] Id GetOccupyingPlayer(Id index) const;
     static void HandleImprovementVisResets(Id player) noexcept;
-    void ExecuteForcedUnitRebase(std::span<const NotificationTarget> children, PlotCoord location);
-    void ExecuteForcedUnitRebase(NotificationTarget parent, PlotCoord location);
+    void ExecuteForcedUnitRebase(std::span<const GameCore::Player::ComponentID> children, PlotCoord location);
+    void ExecuteForcedUnitRebase(GameCore::Player::ComponentID parent, PlotCoord location);
     void ExecuteForcedUnitRebase();
     void ExecuteImprovementCaptures();
 };
 
-} // namespace c6
+} // namespace Simulation

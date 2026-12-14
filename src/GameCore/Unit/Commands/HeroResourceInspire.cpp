@@ -8,7 +8,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d88ac0
-void HeroResourceInspire::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroResourceInspire::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -71,7 +71,7 @@ void HeroResourceInspire::Start(Actor& actor, const Command& command) {
     if (culture > 0) grant(actor, types.culture, culture);
     report(actor, 0x81748a58, actor.unit, actor.unit.GetLocation());
     const auto at = plot->location;
-    actor.operations.Send({c6::skip_turn::EventType(0x1f1c4132), 0, at.x, at.y, at});
+    actor.operations.Send({Simulation::SkipTurn::EventType(0x1f1c4132), 0, at.x, at.y, at});
     if (m_iGrievances > 0 && tile.owner != -1 && tile.owner != owner)
         state.relations.player(tile.owner).ApplyGrievancesFromPlayer(owner, m_iGrievances, state.relations,
             units().game.GetCurrentGameTurn(), "LOC_DIPLO_GRIEVANCE_LOG_HERO_ACTION_TERRITORY");

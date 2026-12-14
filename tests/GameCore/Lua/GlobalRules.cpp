@@ -50,20 +50,20 @@ void run(lua_State* L, const char* source) {
     check(lua_gettop(L) == 0, "stack balance");
 }
 
-struct RulesFixture : MapFixture<religion::FoundingEffects> {
+struct RulesFixture : MapFixture<Simulation::Religion::FoundingEffects> {
     std::string trace;
     void BeliefAdded(Id, Id, Id) override { trace += 'B'; }
     void ReportBelief(Id, Id) override { trace += 'R'; }
     void FoundedReligionAIEvent(Id) override { trace += 'A'; }
-    void CityPantheonChanged(religion::CityReligion&, Id, Id) override {}
+    void CityPantheonChanged(GameCore::City::Religion&, Id, Id) override {}
     void ReportPantheon(Id, Id) override {}
     void PantheonFounded(Id, Id) override {}
-    void ReportHolyCity(const religion::CityReligion&) override {}
+    void ReportHolyCity(const GameCore::City::Religion&) override {}
     void ReportFounding(Id, Id) override {}
     void ReligionFounded(Id, Id) override {}
     void BeliefEarned(Id) override {}
     void ReportBeliefsEarned(Id) override {}
-    void FounderActivated(init::StartingUnit&, Id) override {}
+    void FounderActivated(GameCore::Unit::Instance&, Id) override {}
     void FounderChosen(Id) override {}
     void ReportOperation(Id, Hash) override {}
     void UpdateEndTurnBlockingState(Id) override {}
@@ -86,14 +86,14 @@ void game_state() {
         f.game.AllocateInstance(id);
         auto& slot = f.config.slots[id];
         slot.status = id == 0 ? 3 : 1;
-        slot.level = id == 1 ? religion::minor_level : init::major;
+        slot.level = id == 1 ? Simulation::Religion::minor_level : init::major;
         slot.team = id;
         f.processor.players[id].alive = id != 2;
     }
     f.game.lists.ever_alive = {2, 0, 1};
     f.processor.local_player = 2;
     f.game.local_observer = 1;
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
     auto* L = state.get();
@@ -104,7 +104,7 @@ void game_state() {
     lua::IGame::Register(L);
 
     lua::IMap::Register(L);
-    unit_lifetime::Manager units{f.cities};
+    GameCore::Unit::Manager units{f.cities};
     host.units = &units;
     auto& unit = f.grants.State(0).units.try_emplace(7, 0, 1, 7).first->second;
     lua::IUnit::Push(L, &unit);
@@ -169,24 +169,24 @@ void game_state() {
     segment.tactical = true;
     run(L, "assert(not Game.IsAllowStrategicCommands(2) and Game.IsAllowTacticalCommands(2))");
 
-    trade::Manager trade{f.map};
-    diplomacy::DiplomaticRelations relations{3};
-    influence::EnvoyOrders envoys{relations};
-    world::Quests records;
-    quests::Manager quests{records, f.gameplay, envoys};
-    identity::Context identity;
-    heroes::Manager heroes{identity};
-    components::Context parent;
-    components::Game registry{parent, {}};
+    GameCore::Trade::Manager trade{f.map};
+    GameCore::Game::DiplomaticRelations relations{3};
+    Influence::EnvoyOrders envoys{relations};
+    World::Quests records;
+    GameCore::Quests::Manager quests{records, f.gameplay, envoys};
+    Identity::Context identity;
+    GameCore::Game::HeroesManager heroes{identity};
+    Components::Context parent;
+    Components::Game registry{parent, {}};
     f.game.components = &registry;
     registry.trade_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<components::TradeComponent>(trade), "TradeManager");
+    registry.AddComponent(std::make_unique<Components::TradeComponent>(trade), "TradeManager");
     registry.quests_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<components::QuestsComponent>(quests), "GameQuests");
+    registry.AddComponent(std::make_unique<Components::QuestsComponent>(quests), "GameQuests");
     registry.heroes_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<components::HeroesComponent>(heroes), "GameHeroesManager");
+    registry.AddComponent(std::make_unique<Components::HeroesComponent>(heroes), "GameHeroesManager");
     registry.barbarian_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<BarbarianManager>(), "BarbarianManager");
+    registry.AddComponent(std::make_unique<GameCore::Barbarian::Manager>(), "BarbarianManager");
     run(L, R"(
         local function same(get, name)
             local object = get()
@@ -199,23 +199,23 @@ void game_state() {
     )");
     f.game.components = nullptr;
 
-    test::DefinitionContext context;
-    city_transfer::World transfers{f.cities};
-    elimination::World effects{transfers, context};
-    effects.victories = {{init::MakeHash("VICTORY_DIPLOMATIC"), true, false}};
-    effects.defeats = {{init::MakeHash("DEFEAT_TEST"), true, false}};
-    congress::Player member;
-    stats::Stats stats{f.grants.State(0).treasury, member};
-    city_transfer::Player player{transfers, 0};
-    city_transfer::Roster roster{player};
+    Test::DefinitionContext context;
+    CityTransfer::World transfers{f.cities};
+    Elimination::World effects{transfers, context};
+    effects.victories = {{GameCore::Utilities::MakeHash("VICTORY_DIPLOMATIC"), true, false}};
+    effects.defeats = {{GameCore::Utilities::MakeHash("DEFEAT_TEST"), true, false}};
+    GameCore::Player::Congress member;
+    GameCore::Player::Stats stats{f.grants.State(0).treasury, member};
+    CityTransfer::Player player{transfers, 0};
+    CityTransfer::Roster roster{player};
     roster.grants.statistics = &stats;
     stats.ChangeDiplomaticVictoryPoints() = 7 * 256;
     f.game.EditTeamPlayers(0) = {0};
-    victory::VictoryManager victory{effects};
+    GameCore::Game::VictoryManager victory{effects};
     f.game.victory = &victory;
     victory.Initialize();
     check(victory.InitializePlayer({0, 0}), "victory roster");
-    auto set = std::dynamic_pointer_cast<requirements::SimpleRequirementSet>(victory.GetVictoryRequirements(0, 0));
+    auto set = std::dynamic_pointer_cast<GameEffects::RequirementSets::SimpleRequirementSet>(victory.GetVictoryRequirements(0, 0));
     check(bool(set), "live victory requirements");
     set->SetInstanceId(71);
     run(L, R"(
@@ -245,10 +245,10 @@ void game_state() {
 void exercise() {
     RulesFixture f;
     f.world.Initialize();
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
-    components::Context parent;
-    components::Game registry{parent, {}};
+    Components::Context parent;
+    Components::Game registry{parent, {}};
     f.game.components = &registry;
     std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
     auto* L = state.get();
@@ -264,8 +264,8 @@ void exercise() {
     )");
 
     registry.fallout_index = registry.GetComponentCount();
-    registry.AddComponent(world::Fallout::CreateComponent(f.map, f.game), "GameFalloutManager");
-    auto& fallout = *world::Fallout::Edit(registry);
+    registry.AddComponent(GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game), "GameFalloutManager");
+    auto& fallout = *GameCore::Game::Fallout::Manager::Edit(registry);
     fallout.OnMapInitialized();
     fallout.AddNuclearReactor(6, 4);
     fallout.reactors[0].age = 17;
@@ -317,7 +317,7 @@ void exercise() {
     check(lua::Utility::GetPlotIndex(L, &plot, 1, 0, &next) && plot == 7 && next == 3, "coordinates");
     lua_settop(L, 0);
 
-    test::DefinitionContext context;
+    Test::DefinitionContext context;
     auto& repo = *(context.context.m_pkDefinitions = std::make_unique<def::Repository>());
     constexpr Hash hashes[]{0x4321, 0xffff1234};
     auto group = std::make_unique<def::BeliefClass>();
@@ -341,7 +341,7 @@ void exercise() {
     f.religions.ever_alive_players = players;
     f.faith.players[2].pantheon = 1;
     registry.religion_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<religion::GameReligionComponent>(f.religions, f.faith), "GameReligion");
+    registry.AddComponent(std::make_unique<Simulation::Religion::GameReligionComponent>(f.religions, f.faith), "GameReligion");
     f.religions.beliefs.hashes = hashes;
     f.religions.religions.Edit().push_back({.type=3, .founder=2});
     auto unsubscribe = f.religions.belief_added.Subscribe([&](int player, int type, int belief) {
@@ -405,17 +405,17 @@ void exercise() {
           "signed limit on absent religion and invalid belief");
 
     add(repo.GetGreatPersonIndividualDefinitions(), &def::GreatPersonIndividual::m_GreatPersonIndividualTypeHash,
-        init::MakeHash("PERSON"));
+        GameCore::Utilities::MakeHash("PERSON"));
     add(repo.GetGreatPersonClassDefinitions(), &def::GreatPersonClass::m_GreatPersonClassTypeHash,
-        init::MakeHash("CLASS"));
+        GameCore::Utilities::MakeHash("CLASS"));
     add(repo.GetEraDefinitions(), &def::Era::m_EraTypeHash, 0x1234);
-    great_people::GreatPeople people{.classes={{.unit=0, .district=0}}, .individuals={{0,0,3},{0,0,2}},
+    GameCore::Game::GreatPeople people{.classes={{.unit=0, .district=0}}, .individuals={{0,0,3},{0,0,2}},
                                     .eras={{0,50}}};
-    score::Eras scores;
-    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
-    great_people::GreatGrants grants{f.grants, eras, f.defs};
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
     registry.great_people_index = registry.GetComponentCount();
-    registry.AddComponent(components::GreatPeopleComponent::CreateComponent(f.game, people), "GameGreatPeople");
+    registry.AddComponent(Components::GreatPeopleComponent::CreateComponent(f.game, people), "GameGreatPeople");
     people.grants = &grants;
     people.turn = 17;
     people.start_era = people.current_era = 0;
@@ -424,7 +424,7 @@ void exercise() {
     f.gameplay.Initialize(3);
     f.defs.districts = {{0x3001}};
     f.grants.types = {{.hash=0x4000, .base_moves=3}};
-    f.grants.plot = [](const init::StartingUnit&, const Map::Plot&) { return init::PlacementPlot{}; };
+    f.grants.plot = [](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{}; };
     f.config.slots[0].level = init::major;
     auto& owner = f.grants.State(0);
     f.game.players[0].location = {1,1};

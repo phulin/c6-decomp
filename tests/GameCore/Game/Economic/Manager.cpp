@@ -13,34 +13,34 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::monopolies;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Monopolies;
+namespace init = Simulation::Initialization;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_rng;
-    Map map{16, 12, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{16, 12, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    city_transfer::World transfers{cities};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules yields{map, defs};
-    plot_yield::Player viewers[5]{};
-    builder::World world{cities, yields};
-    trade::Manager routes{map};
-    Manager manager;
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    CityTransfer::World transfers{cities};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    PlotYield::Player viewers[5]{};
+    GameCore::Map::Improvement::Builder world{cities, yields};
+    GameCore::Trade::Manager routes{map};
+    GameCore::Game::Economic::Manager manager;
     bool active = true;
     Int checks = 0;
     Int allowance = 1;
@@ -51,7 +51,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     Fixture() {
         game.allocation = {1, 0, 2, 3, 4};
         for (Int id : game.allocation) {
-            config.slots[id].level = id < 3 ? init::major : religion::minor_level;
+            config.slots[id].level = id < 3 ? init::major : Simulation::Religion::minor_level;
             config.slots[id].status = id == 0 ? 3 : 1;
             processor.players[id].valid = processor.players[id].alive = true;
             game.players[id].city_order = {0x10000};
@@ -86,12 +86,12 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     }
 
     void record(char signal, Int player, Int type) {
-        std::vector<ResourceMonopolySummary> snapshot;
+        std::vector<GameCore::Game::Economic::ResourceMonopolySummary> snapshot;
         manager.GetResourceMonopolies(snapshot);
         events.emplace_back(signal, player, type, snapshot.at(type).player, snapshot.at(type).count);
     }
 
-    plot_yield::Plot& deposit(Int index, Int player, Int resource, Hash city = 0x10000) {
+    PlotYield::Plot& deposit(Int index, Int player, Int resource, Hash city = 0x10000) {
         cities.plots.at(index).purchased = WorkerCityID{player, city};
         auto& plot = yields.plots.at(index);
         plot.owner = player;
@@ -110,23 +110,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Int) override { return false; }
     bool CanConstruct(Hash, Int) override { return false; }
-    Int PurchaseCost(Hash, religion::FaithItem, Int, Int) override { return 0; }
-    void NotifyPurchase(Int, religion::FaithItem, Int) override {}
-    void Notify(Int, religion::FaithNotice) override {}
+    Int PurchaseCost(Hash, Simulation::Religion::FaithItem, Int, Int) override { return 0; }
+    void NotifyPurchase(Int, Simulation::Religion::FaithItem, Int) override {}
+    void Notify(Int, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Int, Int, Int) override {}
     void BalanceSignal(Int, Int) override {}
-    void Report(Int, religion::FaithReport) override {}
+    void Report(Int, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Int, Int) override {}
-    void CityChangedReligion(religion::CityReligion&, Int, Int) override {}
-    void ReportReligion(const religion::CityReligion&, Int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
+    void ReportReligion(const GameCore::City::Religion&, Int) override {}
     void PlayerSignal(Int, Int, Int) override {}
-    void SetHasCityConvertedBy(Int, Int, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Int, Int) const override { return false; }
-    Int TradePressure(const religion::CityReligion&, const religion::CityReligion&, Int, bool) const override {
+    Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override {
         return 0;
     }
 };
@@ -135,15 +135,15 @@ void TestComponent() {
     Fixture f;
     auto& signals = f.game.GetSignals();
     {
-        components::Context context;
-        components::XP2Game game{context, [](auto, auto) -> components::Factory {
-            return [] { return std::make_unique<components::Component>(); };
+        Components::Context context;
+        GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+            return [] { return std::make_unique<Components::Component>(); };
         }};
         game.RegisterComponents();
-        check(game.economic_hash == init::MakeHash("GameEconomic") && game.economic_index == 31 &&
-              !Manager::Get(game) && !Manager::Edit(game), "economic registration before creation");
-        Manager::RegisterComponent(game, "GameEconomic", [&] {
-            auto result = Manager::CreateComponent();
+        check(game.economic_hash == GameCore::Utilities::MakeHash("GameEconomic") && game.economic_index == 31 &&
+              !GameCore::Game::Economic::Manager::Get(game) && !GameCore::Game::Economic::Manager::Edit(game), "economic registration before creation");
+        GameCore::Game::Economic::Manager::RegisterComponent(game, "GameEconomic", [&] {
+            auto result = GameCore::Game::Economic::Manager::CreateComponent();
             result->world = &f.world;
             result->cities = &f.transfers;
             result->capability = f.manager.capability;
@@ -151,15 +151,15 @@ void TestComponent() {
             return result;
         });
         game.CreateComponents();
-        auto* m = Manager::Edit(game);
-        check(m && m == Manager::Get(game) && m->archive_id == 0x56ffff &&
+        auto* m = GameCore::Game::Economic::Manager::Edit(game);
+        check(m && m == GameCore::Game::Economic::Manager::Get(game) && m->archive_id == 0x56ffff &&
               game.factories.size() == 34 && m->map_resources.empty(), "economic component identity");
         game.EditComponentByIndex(game.economic_index)->Initialize();
         f.deposit(1, 1, 0);
         signals.tile_resource_visibility_changed.Emit(&f.game.players[1], 0);
         check(m->GetNumControlledResources(1, 0) == 1, "resource revealed to live component");
         m->industries = {{0, 0}};
-        f.world.definitions[0].mode = builder::Mode::industry;
+        f.world.definitions[0].mode = Builder::Mode::industry;
         auto& city = f.cities.players[1].cities.try_emplace(
             0x10000, WorkerCityID{1, 0x10000}, f.grants.State(1).religion).first->second;
         city.identity.location = f.map.GetPlotXY(1);
@@ -171,9 +171,9 @@ void TestComponent() {
           "destruction releases default subscriptions without explicit uninitialization");
     std::vector<int> released;
     {
-        auto m = Manager::CreateComponent();
+        auto m = GameCore::Game::Economic::Manager::CreateComponent();
         m->capability = f.manager.capability;
-        m->subscribe = [&](Signal event, Manager&) {
+        m->subscribe = [&](Signal event, GameCore::Game::Economic::Manager&) {
             return [&, event] { released.push_back(static_cast<int>(event)); };
         };
         m->SubscribeToSignals();
@@ -188,7 +188,7 @@ void TestLifecycle() {
     const std::vector<Signal> order{Signal::constructed, Signal::pillaged, Signal::repaired,
         Signal::destroyed, Signal::destroyed_by_unit, Signal::technology_researched,
         Signal::city_transferred, Signal::tile_resource_visibility_changed};
-    m.subscribe = [&](Signal event, Manager& owner) {
+    m.subscribe = [&](Signal event, GameCore::Game::Economic::Manager& owner) {
         check(&owner == &m && m.industries.size() == 2, "subscribe before reset");
         added.push_back(event);
         return [&, event] {
@@ -198,7 +198,7 @@ void TestLifecycle() {
         };
     };
     m.industries = {{2, 3, true}, {1, 2}};
-    std::vector<Business> copy{{4, 3}};
+    std::vector<GameCore::Game::Economic::PlayerIndustry> copy{{4, 3}};
     m.GetPlayerIndustries(copy);
     check(copy.size() == 2 && copy.front().player == 2 && copy.front().deactivated &&
           copy.back().resource == 2 && !copy.back().deactivated, "replace industry snapshot in order");
@@ -220,11 +220,11 @@ void TestRestore() {
     check(!m.RestoreVisualState(1), "inactive restoration");
     f.active = true;
     check(m.RestoreVisualState(0) && !m.GetNumResourceType(0), "other sequence skips map");
-    wonders::World land{f.world};
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.world, sight};
-    terrain::Builder terrain{harvest, land};
-    map::Instance instance{f.map, terrain};
+    Wonders::World land{f.world};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.world, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance instance{f.map, terrain};
     f.game.map_instance = &instance;
     harvest.resource_count = {3, 0, 5, 2};
     check(m.InitializeVisualState(1) && m.map_resources == harvest.resource_count,
@@ -240,12 +240,12 @@ void TestCorporations() {
     auto& signals = f.game.GetSignals();
     signals.build = &f.world;
     m.Initialize();
-    const Business empty;
-    const PlayerCorporation corp;
+    const GameCore::Game::Economic::PlayerIndustry empty;
+    const GameCore::Game::Economic::PlayerCorporation corp;
     check(empty.player == -1 && empty.resource == -1 && !empty.deactivated &&
           corp.player == -1 && corp.resource == -1 && !corp.deactivated &&
           !corp.location.IsValid() && corp.name.empty(), "business defaults");
-    f.world.definitions[0].mode = builder::Mode::corporation;
+    f.world.definitions[0].mode = Builder::Mode::corporation;
     const auto* old = f.map.GetPlot(1);
     const auto* site = f.map.GetPlot(3);
     f.deposit(1, 1, 0).improvement = -1;
@@ -273,9 +273,9 @@ void TestCorporations() {
     check(m.GetCorporationName(1, 0).empty() && events.size() == 1, "unmatched rename");
     m.SetCorporationName(1, 0, "Blue");
     m.corporations.front().deactivated = true;
-    std::vector<PlayerCorporation> copy(2);
+    std::vector<GameCore::Game::Economic::PlayerCorporation> copy(2);
     m.GetPlayerCorporations(copy);
-    const PlayerCorporation saved(copy.at(0));
+    const GameCore::Game::Economic::PlayerCorporation saved(copy.at(0));
     copy.front().name.clear();
     check(copy.size() == 1 && saved.name == "Blue" && saved.deactivated &&
           saved.player == 1 && saved.resource == 0 && saved.location == old->location &&
@@ -304,16 +304,16 @@ void TestOpportunities() {
     m.Initialize();
     f.game.players[0].id = 0;
     f.techs.definitions = {{20}, {30}};
-    f.techs.definitions[0].hash = init::MakeHash("TECH_CURRENCY");
-    f.techs.definitions[1].hash = init::MakeHash("TECH_ECONOMICS");
+    f.techs.definitions[0].hash = GameCore::Utilities::MakeHash("TECH_CURRENCY");
+    f.techs.definitions[1].hash = GameCore::Utilities::MakeHash("TECH_ECONOMICS");
     f.techs.nodes = {{0}, {1}};
     f.grants.State(0).techs.acquired = {true, true};
     const auto& currency = f.techs.definitions[0];
     auto& economics = f.techs.definitions[1];
-    check(Manager::IndustryTechMatches(currency, currency.hash) &&
-          !Manager::IndustryTechMatches(economics, currency.hash) &&
-          Manager::CorporationTechMatches(economics, economics.hash) &&
-          !Manager::CorporationTechMatches(currency, economics.hash), "business technology keys");
+    check(GameCore::Game::Economic::Manager::IndustryTechMatches(currency, currency.hash) &&
+          !GameCore::Game::Economic::Manager::IndustryTechMatches(economics, currency.hash) &&
+          GameCore::Game::Economic::Manager::CorporationTechMatches(economics, economics.hash) &&
+          !GameCore::Game::Economic::Manager::CorporationTechMatches(currency, economics.hash), "business technology keys");
     economics.present = false;
     m.BindBusinessRules(1, 2);
     check(f.world.economy->currency == 0 && f.world.economy->economics == -1, "absent economics");
@@ -333,10 +333,10 @@ void TestOpportunities() {
     m.OnImprovementConstructed(rival, {-1, 0, -1, false});
     check(notices.empty() && m.GetNumControlledResources(0, 0) == 2, "recalculate before invalid type");
     m.OnImprovementConstructed(rival, {0, 0, -1, false});
-    f.world.definitions[0].mode = builder::Mode::industry;
+    f.world.definitions[0].mode = Builder::Mode::industry;
     signals.improvement_constructed.Emit(f.map.GetPlot(0), {0, 0, -1, false});
     check(m.HasIndustryOf(0, 0), "constructed industry uses parameter owner");
-    f.world.definitions[0].mode = builder::Mode::ordinary;
+    f.world.definitions[0].mode = Builder::Mode::ordinary;
     signals.improvement_constructed.Emit(rival, {0, 0, -1, false});
     m.corporations = {{1, 0}};
     signals.improvement_constructed.Emit(rival, {0, 0, -1, false});
@@ -361,7 +361,7 @@ void TestIndustryChanges() {
     auto& m = f.manager;
     auto& signals = f.game.GetSignals();
     m.Initialize();
-    f.world.definitions[0].mode = builder::Mode::industry;
+    f.world.definitions[0].mode = Builder::Mode::industry;
     auto& tile = f.deposit(1, 2, 0);
     auto& adjacent = f.deposit(2, 2, 0);
     auto& own = f.deposit(3, 1, 0);
@@ -391,13 +391,13 @@ void TestIndustryChanges() {
     check(adjacent.improvement == 0, "city transfer guards");
     m.OnCityTransferred(&city, 1);
     check(adjacent.improvement == -1 && own.improvement == 0, "city scan skips current owner");
-    initialization::StartingUnit unit{1, 0, 0};
+    GameCore::Unit::Instance unit{1, 0, 0};
     unit.operations.location = plot->location;
     m.OnImprovementDestroyedByUnit(0, nullptr);
     check(m.industries.size() == 1, "absent destroyer");
     m.OnImprovementDestroyedByUnit(0, &unit);
     check(m.industries.empty(), "industry removal uses unit owner and resource at its location");
-    f.world.definitions[0].mode = builder::Mode::corporation;
+    f.world.definitions[0].mode = Builder::Mode::corporation;
     m.corporations = {{1, 0}};
     signals.improvement_destroyed_by_unit.Emit(0, &unit);
     check(m.corporations.empty(), "live destruction signal");
@@ -410,14 +410,14 @@ void TestProducts() {
     Fixture f;
     auto& m = f.manager;
     auto& transfers = f.transfers;
-    relics::Rules rules;
+    Relics::Rules rules;
     rules.definitions = {{4}, {7}, {7}, {7}, {7}, {7}};
     rules.valid = {{9, 7}};
-    relics::Culture culture{f.gameplay, rules};
+    Relics::Culture culture{f.gameplay, rules};
     culture.objects.emplace().product = 7;
     culture.slots.emplace().product = 9;
     transfers.culture = &culture;
-    const relics::GreatWork empty;
+    const GameCore::Game::GreatWork empty;
     check(empty.type == -1 && empty.turn == -1 && empty.player == -1 && empty.name.empty(),
           "default work sentinels");
     culture.current_turn = 8;
@@ -427,7 +427,7 @@ void TestProducts() {
           culture.works[0].turn == 8, "existing work keeps turn");
     m.product_resources = {{0, 100}, {1, 100}, {2, 101}, {3, 100}, {4, 100}};
     m.corporation_improvement = 2;
-    auto create = [&](Hash id) -> found_city::Record& {
+    auto create = [&](Hash id) -> GameCore::City::Instance& {
         return f.cities.players[0].cities.try_emplace(id, WorkerCityID{0, id},
                                                      f.grants.State(0).religion).first->second;
     };
@@ -474,7 +474,7 @@ void TestProducts() {
         trace.push_back(-2);
     };
     const auto before = f.gameplay.calls;
-    Random expected;
+    GameCore::Random expected;
     expected = f.gameplay;
     const Int chosen = 3 + expected.Get(2);
     check(!m.GrantRandomProduct(0, nullptr, 0) && !m.GrantRandomProduct(0, &first, 2) &&
@@ -493,8 +493,8 @@ void TestProducts() {
           culture.works.back().type == 2 && !m.CanCreateNewProduct(0, 1) &&
           f.gameplay.calls == before + 3 && trace.size() == 6, "no slot leaves unplaced product registered");
 
-    CityGrantRandomResourceProduct effect{m};
-    auto defn = std::make_shared<modifiers::SimpleModifierDefinition>();
+    GameEffects::Effects::CityGrantRandomResourceProduct effect{m};
+    auto defn = std::make_shared<GameEffects::SimpleModifierDefinition>();
     f.defs.resources[0].name = "RESOURCE_A";
     f.defs.resources[1].name = "RESOURCE_A";
     defn->arguments = {{"ResourceType", "resource_a"}};
@@ -502,14 +502,14 @@ void TestProducts() {
           effect.Initialize(defn) && effect.resource == -1 && !effect.Apply(&first),
           "resource names are case sensitive");
     defn->arguments[0].value = "RESOURCE_A";
-    const modifiers::ArgumentProcessor args(defn, {});
+    const GameEffects::ArgumentProcessor args(defn, {});
     check(effect.GetDefinitionIndex(args, "missing", -7) == -7 &&
           effect.GetDefinitionIndex(args, "ResourceType", -7) == 0 &&
           effect.Initialize(defn) && effect.resource == 0 && !effect.Apply(nullptr) &&
           f.gameplay.calls == before + 3, "first matching resource and null city");
     m.product_resources[5] = 100;
     local.works.push_back({4, {{9}}});
-    modifiers::events::Objects objects{f.cities, f.yields, {}};
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
     auto subject = objects.MakeObject(&first);
     check(!effect.Apply(subject) && local.GetGreatWorkInSlot(4, 0) == 4 &&
           culture.works.back().type == 5 && !effect.SupportsRemove() && !effect.Remove(subject) &&
@@ -536,7 +536,7 @@ void TestGate() {
     f.active = false;
     f.permissions.clear();
     check(!m.IsActive() && !m.IsAllowedToUse(1) && f.permissions.empty(), "inactive gate");
-    Manager inactive;
+    GameCore::Game::Economic::Manager inactive;
     inactive.RecalculateValues();
     check(!inactive.IsActive(), "absent mode can run without initialized managers");
 }
@@ -548,7 +548,7 @@ void TestControl() {
     f.deposit(0, 0, 0);
     f.deposit(1, 0, 0).pillaged = true;
     f.deposit(2, 0, 0, 0x20001).improvement = -1;
-    plot_yield::DistrictState district{2, true, false};
+    PlotYield::DistrictState district{2, true, false};
     f.yields.plots[2].district = &district;
     f.deposit(3, 0, 0, 0x30001);
     f.deposit(4, 0, 2);
@@ -581,7 +581,7 @@ void TestControl() {
     m.CalculatePlayerControlledResources();
     check(m.GetNumControlledResources(0, 0) == 0 && m.GetNumControlledResources(0, 2) == 1 &&
           m.GetNumControlledResources(1, 0) == 0, "minor deposits alone cannot establish control");
-    f.defs.conditions.push_back(plot_yield::Condition{102, true});
+    f.defs.conditions.push_back(PlotYield::Condition{102, true});
     m.CalculatePlayerControlledResources();
     check(m.GetNumControlledResources(0, 2) == 0, "hidden resource");
     f.viewers[0].unlocked[2] = true;
@@ -633,7 +633,7 @@ void TestTurn() {
     f.deposit(3, 0, 0);
     m.CalculatePlayerControlledResources();
     m.CalculateResourceMonopolies();
-    std::vector<ResourceMonopolySummary> snapshot(1);
+    std::vector<GameCore::Game::Economic::ResourceMonopolySummary> snapshot(1);
     m.GetResourceMonopolies(snapshot);
     check(snapshot.size() == 5 && snapshot[0].player == -1 && snapshot[1].count == 3 && f.events.empty(),
           "same owner updates amount without signal, snapshot appends");
@@ -688,9 +688,9 @@ void TestImprovements() {
     const auto* plot = f.map.GetPlot(0);
     const auto location = plot->location;
     m.map_resources[0] = 1;
-    f.world.definitions[0].mode = builder::Mode::industry;
+    f.world.definitions[0].mode = Builder::Mode::industry;
     f.world.calculate_monopolies = [&] { m.RecalculateValues(); };
-    f.world.destroyed = [&](const Map::Plot& p, Int owner, Int type, bool pillaged) {
+    f.world.destroyed = [&](const GameCore::Map::IInstance::Plot& p, Int owner, Int type, bool pillaged) {
         m.OnImprovementDestroyed(&p, owner, type, pillaged);
     };
     f.world.SetImprovementType(plot, 0, 1, -1, false);
@@ -720,7 +720,7 @@ void TestImprovements() {
     check(m.industries.size() == 1 && !m.industries[0].deactivated, "only first matching industry removed");
     f.world.SetImprovementType(plot, -1, -1, -1, false);
     check(!m.IsResourceMonopoly(0) && !m.HasIndustry(1), "removal after builder cleared tile");
-    f.world.definitions[0].mode = builder::Mode::corporation;
+    f.world.definitions[0].mode = Builder::Mode::corporation;
     data.improvement = 0;
     m.OnImprovementRepaired(plot, 0);
     data.pillaged = true;
@@ -770,7 +770,7 @@ void TestBonuses() {
 void TestReset() {
     Fixture f;
     auto& m = f.manager;
-    ResourceMonopolySummary empty;
+    GameCore::Game::Economic::ResourceMonopolySummary empty;
     check(empty.player == -1 && empty.count == 0, "default summary");
     m.map_resources = {1, 0, 0, 0};
     f.deposit(0, 1, 0);

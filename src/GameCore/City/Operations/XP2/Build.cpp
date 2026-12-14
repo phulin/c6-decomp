@@ -9,18 +9,18 @@ std::unique_ptr<Build> Build::Create() {
 
 // Linux XP2 RVA 0x2821a10
 Build::Build() {
-    hash = c6::CityBuildOperation::hash;
+    hash = Simulation::CityBuildOperation::hash;
 }
 
 // Linux XP2 RVA 0x2822a90
 Build::~Build() = default;
 
-bool Build::CanStart(const c6::CityBuildOperation& operation, const c6::CityBuildQueue& queue,
-                     const c6::BuildRequest& request, bool preview, c6::ProductionDiagnostics* diagnostics) const {
+bool Build::CanStart(const Simulation::CityBuildOperation& operation, const GameCore::City::BuildQueue& queue,
+                     const Simulation::BuildRequest& request, bool preview, Simulation::ProductionDiagnostics* diagnostics) const {
     return operation.CanStartBase(queue, request, preview, diagnostics);
 }
 
-bool Build::Start(const c6::CityBuildOperation& operation, c6::CityBuildQueue& queue, const c6::BuildRequest& request) const {
+bool Build::Start(const Simulation::CityBuildOperation& operation, GameCore::City::BuildQueue& queue, const Simulation::BuildRequest& request) const {
     return operation.StartBase(queue, request);
 }
 
@@ -35,18 +35,18 @@ std::unique_ptr<Build> Build::Create() {
 
 // Linux XP2 RVA 0x28243a0
 Build::Build() {
-    hash = c6::CityBuildOperation::hash;
+    hash = Simulation::CityBuildOperation::hash;
 }
 
 // Linux XP2 RVA 0x2824720
 Build::~Build() = default;
 
-bool Build::CanStart(const c6::CityBuildOperation& operation, const c6::CityBuildQueue& queue,
-                     const c6::BuildRequest& request, bool preview, c6::ProductionDiagnostics* diagnostics) const {
+bool Build::CanStart(const Simulation::CityBuildOperation& operation, const GameCore::City::BuildQueue& queue,
+                     const Simulation::BuildRequest& request, bool preview, Simulation::ProductionDiagnostics* diagnostics) const {
     return operation.CanStart(queue, request, preview, diagnostics);
 }
 
-bool Build::Start(const c6::CityBuildOperation& operation, c6::CityBuildQueue& queue, const c6::BuildRequest& request) const {
+bool Build::Start(const Simulation::CityBuildOperation& operation, GameCore::City::BuildQueue& queue, const Simulation::BuildRequest& request) const {
     return operation.Start(queue, request);
 }
 

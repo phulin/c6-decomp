@@ -16,7 +16,7 @@ public:
     int KnownDamage;  // 0x4
     GameCore::MilitaryFormationTypes MilitaryFormation;  // 0x8
     unsigned int TurnsSinceObservation;  // 0xc
-    c6::PlotCoord Location = c6::PlotCoord::Default();  // 0x10
+    Simulation::PlotCoord Location = Simulation::PlotCoord::Default();  // 0x10
     unsigned AreaId;  // 0x18
     unsigned RegionId;  // 0x1c
 };

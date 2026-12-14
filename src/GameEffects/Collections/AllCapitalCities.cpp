@@ -6,7 +6,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2457d30
-AllCapitalCities::AllCapitalCities(c6::modifiers::collections::Roster& data)
+AllCapitalCities::AllCapitalCities(Simulation::Modifiers::Collections::Roster& data)
     : RosterCollection(data) {}
 
 // Linux XP2 RVA 0x233e120
@@ -22,7 +22,7 @@ const char* AllCapitalCities::GetTypeName() { return "COLLECTION_ALL_CAPITAL_CIT
 void AllCapitalCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x233e1d0
-bool AllCapitalCities::GetItems(c6::modifiers::Objects& items) {
+bool AllCapitalCities::GetItems(Simulation::Modifiers::Objects& items) {
     if (!data_.team_objects) return false;
     auto& objects = *data_.team_objects;
     auto& game = objects.world.grants.game;
@@ -49,7 +49,7 @@ bool AllCapitalCities::OnInitialize() {
         [this](const auto*) { OnPlayerCapitalCityChanged(); });
     handles_[1] = signals.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fa070
-        [this](c6::modifiers::Id) { OnPlayerRemovedFromGame(); });
+        [this](Simulation::Modifiers::Id) { OnPlayerRemovedFromGame(); });
     return true;
 }
 

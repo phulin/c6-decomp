@@ -3,10 +3,10 @@
 
 #include <cstring>
 
-namespace c6::message_stream {
+namespace Simulation::MessageStream {
 namespace {
 using Hash = std::uint32_t;
-using Properties = plot_yield::PropertyMap;
+using Properties = PlotYield::PropertyMap;
 
 template<class T>
 T read(std::istream& in) {
@@ -21,12 +21,12 @@ constexpr Hash owned = 0x01000000, typed_map = 0x05000000, array = 0x20000000, w
 constexpr Hash borrowed_map = 0x04000000, typed_list = 0x11000000;
 constexpr Hash max_buffer = 16 * 1024 * 1024;
 
-bool raw_buffer(const plot_yield::Property& value) {
+bool raw_buffer(const PlotYield::Property& value) {
     const auto kind = value.flags & 0xff000000;
     return kind == owned || kind == (owned | array);
 }
 
-std::size_t buffer_size(const plot_yield::Property& value, bool typed) {
+std::size_t buffer_size(const PlotYield::Property& value, bool typed) {
     const auto width = value.GetElementSize();
     const auto length = std::uint64_t(value.GetElementCount()) * width;
     if (!width || length > max_buffer || value.modifiers > 1)
@@ -43,12 +43,12 @@ std::size_t buffer_size(const plot_yield::Property& value, bool typed) {
 
 // Saved configuration strings can have no buffer and still carry a
 // character width or the array bit. Their inline word remains on the wire.
-bool empty_string(const plot_yield::Property& value) {
+bool empty_string(const PlotYield::Property& value) {
     return value.type == 5 && !value.modifiers && value.element_size <= 1 &&
            (value.flags == array || (!value.flags && value.element_size == 1));
 }
 
-void check_scalar(const plot_yield::Property& value) {
+void check_scalar(const PlotYield::Property& value) {
     if (value.modifiers || value.element_size || !value.bytes.empty() || value.entries ||
         (value.flags & ~wide) || value.type == 10)
         throw std::invalid_argument("unsupported property");
@@ -59,7 +59,7 @@ void read_properties(std::istream&, Properties&, const PropertyNames&, unsigned)
 
 // Both tables use ArrayVariant. Only typed entries carry the type and
 // modifier prefix, so untyped buffers have no declared element type.
-void write_value(std::ostream& out, const plot_yield::Property& value, PropertyKeys keys,
+void write_value(std::ostream& out, const PlotYield::Property& value, PropertyKeys keys,
                  const PropertyNames& names, unsigned depth, bool typed) {
     if (typed && value.type == 11 && value.flags == typed_list && value.entries) {
         if (depth >= 64 || value.modifiers || value.element_size || !value.bytes.empty() ||
@@ -102,7 +102,7 @@ void write_value(std::ostream& out, const plot_yield::Property& value, PropertyK
     }
 }
 
-void read_value(std::istream& in, plot_yield::Property& value, const PropertyNames& names,
+void read_value(std::istream& in, PlotYield::Property& value, const PropertyNames& names,
                 unsigned depth, bool typed) {
     Read(in, value.flags);
     Read(in, value.element_size);
@@ -218,4 +218,4 @@ void ReadAttributes(std::istream& in, Properties& entries, Properties& arrays) {
     }
 }
 
-} // namespace c6::message_stream
+} // namespace Simulation::MessageStream

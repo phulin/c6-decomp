@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::ranged_operations {
+namespace Simulation::RangedOperations {
 namespace {
 
 constexpr auto garrison = TurnDistrict::garrison, outer = TurnDistrict::outer;
@@ -51,7 +51,7 @@ Type preferred(const Unit& a) {
     return Type::none;
 }
 
-void append_target(const World& world, const Actor& a, const Map::Plot& plot, Targets& targets) {
+void append_target(const GameCore::Combat::Manager& world, const Actor& a, const GameCore::Map::IInstance::Plot& plot, Targets& targets) {
     targets.plots.push_back(plot.index);
     const bool legal = world.TestRangedAttackInto(a, plot.location);
     targets.types.push_back(legal ? 0x34fec04du : 0u);
@@ -108,7 +108,7 @@ bool Actor::HasEnableWallAttackPromotionClass(Hash type, const PromotionClasses&
 
 // Linux XP2 RVA 0x2be2160
 bool PlayerWalls::GetEnableWallAttackWholeGamePromotionClass(
-    Id index, const initialization::GrantPlayer* units) const {
+    Id index, const Initialization::GrantPlayer* units) const {
     return (units ? units->wall_attack_by_class : attack_by_class).at(index) > 0;
 }
 
@@ -141,7 +141,7 @@ Id Actor::GetRange() const {
 
 // Linux XP2 RVA 0x2c281e0
 Id Actor::GetFormationUnitCount() const {
-    return orders.formation ? Id(formation_commands::GetUnitCount(orders.formation->formation)) : -1;
+    return orders.formation ? Id(FormationCommands::GetUnitCount(orders.formation->formation)) : -1;
 }
 
 // Linux XP2 RVA 0x2c27f20
@@ -171,7 +171,7 @@ bool Actor::ChangeAttacksRemaining(Id delta) {
 }
 
 // Linux XP2 RVA 0x293d400
-void Actor::SyncMovesRemaining(movement::Player& player, movement::Reporter& reports) const {
+void Actor::SyncMovesRemaining(Simulation::Movement::Player& player, Simulation::Movement::Reporter& reports) const {
     player.UpdateAttributes(orders.unit.formation.value(), reports);
 }
 
@@ -207,6 +207,10 @@ void SetBypassCombatUnits(Unit& unit, bool value) {
     unit.bypass_combat = value;
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2355970
 bool AdjustUnitBypassCombatUnit::Initialize(std::optional<bool> bypass) {
     enabled = bypass.value_or(false);
@@ -214,16 +218,20 @@ bool AdjustUnitBypassCombatUnit::Initialize(std::optional<bool> bypass) {
 }
 
 // Linux XP2 RVA 0x23559e0
-bool AdjustUnitBypassCombatUnit::Apply(Unit& unit) const {
-    SetBypassCombatUnits(unit, enabled != 0);
+bool AdjustUnitBypassCombatUnit::Apply(Simulation::RangedOperations::Unit& unit) const {
+    Simulation::RangedOperations::SetBypassCombatUnits(unit, enabled != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2355a10
-bool AdjustUnitBypassCombatUnit::Remove(Unit& unit) const {
-    SetBypassCombatUnits(unit, enabled == 0);
+bool AdjustUnitBypassCombatUnit::Remove(Simulation::RangedOperations::Unit& unit) const {
+    Simulation::RangedOperations::SetBypassCombatUnits(unit, enabled == 0);
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::RangedOperations {
 
 // Linux XP2 RVA 0x28e0500
 bool CanFightWhileEmbarked(const Unit& unit) {
@@ -235,6 +243,10 @@ void SetFightWhileEmbarked(Unit& unit, bool value) {
     unit.fight_while_embarked = value;
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23d7e70
 bool AdjustUnitFightWhileEmbarked::Initialize(std::optional<bool> can_fight) {
     enabled = can_fight.value_or(false);
@@ -242,16 +254,20 @@ bool AdjustUnitFightWhileEmbarked::Initialize(std::optional<bool> can_fight) {
 }
 
 // Linux XP2 RVA 0x23d7ee0
-bool AdjustUnitFightWhileEmbarked::Apply(Unit& unit) const {
-    SetFightWhileEmbarked(unit, enabled != 0);
+bool AdjustUnitFightWhileEmbarked::Apply(Simulation::RangedOperations::Unit& unit) const {
+    Simulation::RangedOperations::SetFightWhileEmbarked(unit, enabled != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7f10
-bool AdjustUnitFightWhileEmbarked::Remove(Unit& unit) const {
-    SetFightWhileEmbarked(unit, enabled == 0);
+bool AdjustUnitFightWhileEmbarked::Remove(Simulation::RangedOperations::Unit& unit) const {
+    Simulation::RangedOperations::SetFightWhileEmbarked(unit, enabled == 0);
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::RangedOperations {
 
 // Linux XP2 RVA 0x2be11f0
 bool CanFightWhileEmbarked(const Unit& a, Type type) {
@@ -259,52 +275,56 @@ bool CanFightWhileEmbarked(const Unit& a, Type type) {
            !a.embarked || CanFightWhileEmbarked(a);
 }
 
+}
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x2be0290
-bool World::CanAttackPlayer(const Actor& a, Id player, Id target) const {
+bool Manager::CanAttackPlayer(const Simulation::RangedOperations::Actor& a, Simulation::RangedOperations::Id player, Simulation::RangedOperations::Id target) const {
     if (player == -1 || target == -1) return false;
     if (placement(a).IsAtWarWith(player, target)) return true;
     return can_declare(player, target) && !banned(player, 0x1b4d9d8f) && !banned(target, 0x1b4d9d8f);
 }
 
 // Linux XP2 RVA 0x2be0240
-bool World::CanAttackTarget(const Actor& a, Id player, const Site* d, Type type) const {
-    return player != -1 && d && type != Type::religious && d->defensible &&
+bool Manager::CanAttackTarget(const Simulation::RangedOperations::Actor& a, Simulation::RangedOperations::Id player, const Simulation::RangedOperations::Site* d, Simulation::RangedOperations::Type type) const {
+    return player != -1 && d && type != Simulation::RangedOperations::Type::religious && d->defensible &&
            CanAttackPlayer(a, player, d->owner);
 }
 
 // Linux XP2 RVA 0x2bd91a0
-bool World::CanAttackTarget(const Actor& a, const Site& d, Type type) const {
+bool Manager::CanAttackTarget(const Simulation::RangedOperations::Actor& a, const Simulation::RangedOperations::Site& d, Simulation::RangedOperations::Type type) const {
     const auto& unit = a.orders.unit;
-    if (!fortify::IsCombat(unit) || unit.owner == d.owner) return false;
-    if (unit.embarked && !unit.fight_while_embarked && type != Type::melee && unit.domain != 1)
+    if (!Simulation::Fortify::IsCombat(unit) || unit.owner == d.owner) return false;
+    if (unit.embarked && !unit.fight_while_embarked && type != Simulation::RangedOperations::Type::melee && unit.domain != 1)
         return false;
     if (!a.GetCanAttackAfterMoving() && unit.HasMoved()) return false;
     return CanAttackTarget(a, unit.owner, &d, type);
 }
 
 // Linux XP2 RVA 0x2be0340
-bool World::CanAttackTarget(const Actor& attacker, const Actor& defender, Type type) const {
+bool Manager::CanAttackTarget(const Simulation::RangedOperations::Actor& attacker, const Simulation::RangedOperations::Actor& defender, Simulation::RangedOperations::Type type) const {
     const auto& a = attacker.orders.unit;
     const auto& d = defender.orders.unit;
     if (!attacker.GetCanAttackAfterMoving() && a.HasMoved()) return false;
-    if (type == Type::religious && a.religious_strength > 0) return d.religious_strength > 0;
-    if (!fortify::IsCombat(a) || (!attacker.target_air && d.domain == 1)) return false;
+    if (type == Simulation::RangedOperations::Type::religious && a.religious_strength > 0) return d.religious_strength > 0;
+    if (!Simulation::Fortify::IsCombat(a) || (!attacker.target_air && d.domain == 1)) return false;
     switch (type) {
-    case Type::ranged:
-    case Type::bombard: {
+    case Simulation::RangedOperations::Type::ranged:
+    case Simulation::RangedOperations::Type::bombard: {
         if (a.ranged_combat <= 0 && a.bombard_combat <= 0) return false;
         bool valid = d.formation_class != 2 && d.formation_class != 1;
-        if ((d.formation_class == 1 || d.embarked) && CanBypassCombatUnits(a)) valid = true;
+        if ((d.formation_class == 1 || d.embarked) && Simulation::RangedOperations::CanBypassCombatUnits(a)) valid = true;
         if (d.formation_class == 1 && defender.maintenance.unit.health.GetCombat(true) != 0 &&
             defender.GetFormationUnitCount() == 1) valid = true;
         if (!valid) return false;
         break;
     }
-    case Type::melee:
+    case Simulation::RangedOperations::Type::melee:
         if (a.ranged_combat >= a.combat || a.bombard_combat >= a.combat ||
             (a.domain == 2 && d.embarked) || (a.domain != d.domain && !d.embarked)) return false;
         break;
-    case Type::air:
+    case Simulation::RangedOperations::Type::air:
         if (d.domain != 1 && (d.formation_class == 2 ||
             (a.bombard_combat <= 0 && a.ranged_combat <= 0))) return false;
         break;
@@ -313,40 +333,40 @@ bool World::CanAttackTarget(const Actor& attacker, const Actor& defender, Type t
     return CanAttackPlayer(attacker, a.owner, d.owner);
 }
 
-const Unit* World::best_defender(const Actor& a, PlotCoord location, Hash flags) const {
+const Simulation::RangedOperations::Unit* Manager::best_defender(const Simulation::RangedOperations::Actor& a, Simulation::PlotCoord location, Simulation::RangedOperations::Hash flags) const {
     const auto& unit = a.orders.unit;
-    if (!CanAttackDomain(unit, 1)) flags |= 0x10;
+    if (!Simulation::RangedOperations::CanAttackDomain(unit, 1)) flags |= 0x10;
     return placement(a).GetBestDefender(location, -1, unit.owner, &unit, flags);
 }
 
 // Linux XP2 RVA 0x28ccc20
-bool World::TestPriorityTargetAttackInto(const Actor& a, PlotCoord location) const {
+bool Manager::TestPriorityTargetAttackInto(const Simulation::RangedOperations::Actor& a, Simulation::PlotCoord location) const {
     if (a.GetAttacksRemaining() <= 0) return false;
     const auto& unit = a.orders.unit;
     const auto* site = placement(a).GetEnemyDistrict(location, unit.owner);
     if (site && site->defensible) return false;
     const auto* defender = best_defender(a, location, 0x29);
-    if (!defender || fortify::IsCombat(*defender)) return false;
-    return CanAttackTarget(a, actor(*defender), GetCombatType(&unit, defender));
+    if (!defender || Simulation::Fortify::IsCombat(*defender)) return false;
+    return CanAttackTarget(a, actor(*defender), Simulation::RangedOperations::GetCombatType(&unit, defender));
 }
 
 // Linux XP2 RVA 0x28cd070
-bool World::TestRangedAttackInto(const Actor& unit, int x, int y) const {
-    return TestRangedAttackInto(unit, PlotCoord{x, y});
+bool Manager::TestRangedAttackInto(const Simulation::RangedOperations::Actor& unit, int x, int y) const {
+    return TestRangedAttackInto(unit, Simulation::PlotCoord{x, y});
 }
 
 // Linux XP2 RVA 0x28cd0a0
-bool World::TestRangedAttackInto(const Actor& unit, const Map::Plot* plot) const {
+bool Manager::TestRangedAttackInto(const Simulation::RangedOperations::Actor& unit, const GameCore::Map::IInstance::Plot* plot) const {
     return plot && TestRangedAttackInto(unit, plot->location.x, plot->location.y);
 }
 
 // Linux XP2 RVA 0x2be0630
-bool World::CanAttackTarget(const Actor& context, Id player, const Unit* defender, Type) const {
+bool Manager::CanAttackTarget(const Simulation::RangedOperations::Actor& context, Simulation::RangedOperations::Id player, const Simulation::RangedOperations::Unit* defender, Simulation::RangedOperations::Type) const {
     return player != -1 && defender && CanAttackPlayer(context, player, defender->owner);
 }
 
 // Linux XP2 RVA 0x2be05b0
-bool World::CanAttackTarget(const Actor& context, const city_range_attack::District* source, const Unit* defender, Type) const {
+bool Manager::CanAttackTarget(const Simulation::RangedOperations::Actor& context, const Simulation::CityRangeAttack::District* source, const Simulation::RangedOperations::Unit* defender, Simulation::RangedOperations::Type) const {
     if (!source || !defender ||
         !source->combat.CanAttack(source->OuterHP(), source->defenses.max_ranged_strength_trained,
                                   source->city.turn.combat)) return false;
@@ -356,134 +376,146 @@ bool World::CanAttackTarget(const Actor& context, const city_range_attack::Distr
 }
 
 // Linux XP2 RVA 0x28ccde0
-bool World::TestRangedAttackInto(const Actor& a, PlotCoord location) const {
+bool Manager::TestRangedAttackInto(const Simulation::RangedOperations::Actor& a, Simulation::PlotCoord location) const {
     if (a.GetAttacksRemaining() <= 0) return false;
     const auto& unit = a.orders.unit;
-    auto type = preferred(unit);
+    auto type = Simulation::RangedOperations::preferred(unit);
     const auto* d = placement(a).GetEnemyDistrict(location, unit.owner);
     if (d && d->defensible) {
-        if (type == Type::none) type = GetCombatType(&unit, d);
+        if (type == Simulation::RangedOperations::Type::none) type = Simulation::RangedOperations::GetCombatType(&unit, d);
         return CanAttackTarget(a, *d, type);
     }
     const auto* defender = best_defender(a, location);
     if (!defender) return false;
-    if (type == Type::none) type = GetCombatType(&unit, defender);
+    if (type == Simulation::RangedOperations::Type::none) type = Simulation::RangedOperations::GetCombatType(&unit, defender);
     return CanAttackTarget(a, actor(*defender), type);
 }
 
+} // namespace GameCore::Combat
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da6cc0
-RangeAttack::RangeAttack(World& state) : BaseHandler(GetOperationHash()), world(state) {}
+RangeAttack::RangeAttack(GameCore::Combat::Manager& state) : BaseHandler(GetOperationHash()), world(state) {}
 
 // Linux XP2 RVA 0x2da7770
-Hash RangeAttack::GetOperationHash() {
+Simulation::RangedOperations::Hash RangeAttack::GetOperationHash() {
     return 0x09d0292a;
 }
 
 // Linux XP2 RVA 0x2da6c50
-std::unique_ptr<RangeAttack> RangeAttack::Create(World& state) {
+std::unique_ptr<RangeAttack> RangeAttack::Create(GameCore::Combat::Manager& state) {
     return std::make_unique<RangeAttack>(state);
 }
 
 // Linux XP2 RVA 0x2da6c20
-bool RangeAttack::Register(Registry& registry, World& state) {
+bool RangeAttack::Register(Simulation::RangedOperations::Registry& registry, GameCore::Combat::Manager& state) {
     return registry.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2da6c90
-Id RangeAttack::GetOperationType(const ops::Context& context) {
+Simulation::RangedOperations::Id RangeAttack::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2da7470
-bool RangeAttack::MakeRequest(const Registry& registry, PlotCoord target, ops::Request& request) {
+bool RangeAttack::MakeRequest(const Simulation::RangedOperations::Registry& registry, Simulation::PlotCoord target, Simulation::SkipTurn::Request& request) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     request.runtime_id = handler->GetType();
     request.parameters = handler->MakeParameters();
-    static_cast<unit_operations::SingleLocation&>(*request.parameters).SetAsLocation(target.x, target.y);
+    static_cast<GameCore::SharedParameters::SingleLocation&>(*request.parameters).SetAsLocation(target.x, target.y);
     return true;
 }
 
 // Linux XP2 RVA 0x2da7530
-std::shared_ptr<ops::Parameters> RangeAttack::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> RangeAttack::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2da6d80
-bool RangeAttack::HasNecessaryVisionOfPlot(const Actor& a, PlotCoord from, PlotCoord to,
-                                           Id range, bool indirect) const {
+bool RangeAttack::HasNecessaryVisionOfPlot(const Simulation::RangedOperations::Actor& a, Simulation::PlotCoord from, Simulation::PlotCoord to,
+                                           Simulation::RangedOperations::Id range, bool indirect) const {
     const auto owner = a.orders.unit.owner;
-    return world.sight.visibility.GetVisibility(owner).GetRevealedState(to) == visibility::State::visible &&
+    return world.sight.visibility.GetVisibility(owner).GetRevealedState(to) == Simulation::Visibility::State::visible &&
            (indirect || world.sight.CanSeePlot(&a.xp.state.unit, owner, range, from, to));
 }
 
 // Linux XP2 RVA 0x2da76b0
-void RangeAttack::VisitRing(const Actor& a, const Map::Plot* plot, Targets& targets) const {
+void RangeAttack::VisitRing(const Simulation::RangedOperations::Actor& a, const GameCore::Map::IInstance::Plot* plot, Simulation::RangedOperations::Targets& targets) const {
     if (plot && world.sight.visibility.GetVisibility(a.orders.unit.owner).GetRevealedState(plot->location)
-                == visibility::State::visible)
-        append_target(world, a, *plot, targets);
+                == Simulation::Visibility::State::visible)
+        Simulation::RangedOperations::append_target(world, a, *plot, targets);
 }
 
-void Targets::Publish(unit_operations::Results& out) && {
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::RangedOperations {
+
+void Targets::Publish(UnitOperations::Results& out) && {
     if (plots.empty()) return;
     out.arrays[0x7341ab55] = std::move(plots);
     out.arrays[0x257d8b5f] = std::move(types);
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da6de0
-bool RangeAttack::CanStart(const ops::Manager& manager, const ops::Operation& request,
-                           std::optional<PlotCoord>, bool visible_only,
-                           unit_operations::Results* results) const {
-    Targets targets;
+bool RangeAttack::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& request,
+                           std::optional<Simulation::PlotCoord>, bool visible_only,
+                           Simulation::UnitOperations::Results* results) const {
+    Simulation::RangedOperations::Targets targets;
     const bool allowed = CanStart(manager, request, visible_only, results ? &targets : nullptr);
     if (results) std::move(targets).Publish(*results);
     return allowed;
 }
 
 // Linux XP2 RVA 0x2da6de0
-bool RangeAttack::CanStart(const ops::Manager& manager, const ops::Operation& request,
-                           std::optional<PlotCoord>, bool visible_only) const {
+bool RangeAttack::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& request,
+                           std::optional<Simulation::PlotCoord>, bool visible_only) const {
     return CanStart(manager, request, visible_only, nullptr);
 }
 
 // Linux XP2 RVA 0x2da6de0
-bool RangeAttack::CanStart(const ops::Manager& manager, const ops::Operation& request,
-                           bool visible_only, Targets* out) const {
+bool RangeAttack::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& request,
+                           bool visible_only, Simulation::RangedOperations::Targets* out) const {
     const auto& unit = manager.unit;
     if (!unit.formation || !manager.formation) return false;
     const auto& a = world.actor(unit);
     if ((!a.GetCanAttackAfterMoving() && unit.HasMoved()) ||
-        !CanFightWhileEmbarked(unit, Type::ranged) || unit.domain == 1 ||
+        !Simulation::RangedOperations::CanFightWhileEmbarked(unit, Simulation::RangedOperations::Type::ranged) || unit.domain == 1 ||
         (unit.ranged_combat <= 0 && unit.bombard_combat <= 0)) return false;
     if (visible_only) return true;
     if (manager.FormationFriendlyCount() > manager.context.plot_unit_limit) return false;
     const auto from = manager.operations.location;
     const auto range = a.GetRange();
     const auto& map = world.placement(a).map;
-    const auto target = request.parameters ? request.parameters->target : PlotCoord{-9999, -9999};
+    const auto target = request.parameters ? request.parameters->target : Simulation::PlotCoord{-9999, -9999};
     if (target.IsValid()) {
         const auto modifiers = request.parameters->GetModifiers();
-        if (Map::GetPlotDistance(from, target, map.GetGridWidth(), map.GetGridHeight(),
+        if (GameCore::Map::IInstance::GetPlotDistance(from, target, map.GetGridWidth(), map.GetGridHeight(),
                                  map.IsWrapX(), map.IsWrapY()) > range ||
             !HasNecessaryVisionOfPlot(a, from, target, range, range > 2) ||
             !world.TestRangedAttackInto(a, target)) return false;
         if (modifiers != 16) return true;
         for (const auto* other : world.placement(a).occupants(target, unit.layer))
-            if (other && fortify::IsCombat(*other)) return true;
+            if (other && Simulation::Fortify::IsCombat(*other)) return true;
         return false;
     }
     if (!out) return true;
-    Targets targets;
+    Simulation::RangedOperations::Targets targets;
     if (range >= 3) {
-        for (Hash ring = 1; ring <= Hash(range); ++ring)
+        for (Simulation::RangedOperations::Hash ring = 1; ring <= Simulation::RangedOperations::Hash(range); ++ring)
             map.IterateRing(from.x, from.y, ring, [&](const auto* plot) { VisitRing(a, plot, targets); });
     } else {
         const auto& roster = a.xp.state.unit;
-        std::vector<unit_sight::PlotEntry> plots;
+        std::vector<GameCore::Unit::Sight::PlotEntry> plots;
         world.sight.GetSightPlots(unit.owner, range, from.x, from.y, roster.CanSeeThroughFeatures(),
                                   roster.CanSeeThroughTerrain(), plots);
         for (const auto& entry : plots)
-            if (entry.distance <= range) append_target(world, a, *map.GetPlot(entry.plot), targets);
+            if (entry.distance <= range) Simulation::RangedOperations::append_target(world, a, *map.GetPlot(entry.plot), targets);
     }
     const bool any = targets.any;
     // The result map's two array keys are written only for a nonempty list.
@@ -492,7 +524,7 @@ bool RangeAttack::CanStart(const ops::Manager& manager, const ops::Operation& re
 }
 
 // Linux XP2 RVA 0x2da6cf0
-bool RangeAttack::Update(ops::Manager& manager, const ops::Node& node, ops::ProcessingData& data) const {
+bool RangeAttack::Update(Manager& manager, const Node& node, Simulation::SkipTurn::ProcessingData& data) const {
     if (!node.parameters) throw std::invalid_argument("RangeAttack update requires SingleLocation");
     auto& a = world.actor(manager.unit);
     if (world.TestRangedAttackInto(a, node.parameters->target)) {
@@ -502,29 +534,33 @@ bool RangeAttack::Update(ops::Manager& manager, const ops::Node& node, ops::Proc
     return false;
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x2be1dc0
-bool World::BypassSupport(const Actor* other, Hash type) const {
+bool Manager::BypassSupport(const Simulation::RangedOperations::Actor* other, Simulation::RangedOperations::Hash type) const {
     return other && (other->IsBypassWalls() || other->HasBypassWallsPromotionClass(type, promotion_classes));
 }
 
 // Linux XP2 RVA 0x2be1ed0
-bool World::MeleeSupport(const Actor* other, Hash type) const {
+bool Manager::MeleeSupport(const Simulation::RangedOperations::Actor* other, Simulation::RangedOperations::Hash type) const {
     return other && (other->IsEnableWallAttack() ||
                      other->HasEnableWallAttackPromotionClass(type, promotion_classes));
 }
 
 // Linux XP2 RVA 0x2be18e0
-bool World::TestAdjacentEnemyUnits(const District& d, const Actor& a,
-                                   const std::function<bool(const Actor*)>& test) const {
+bool Manager::TestAdjacentEnemyUnits(const Simulation::RangedOperations::District& d, const Simulation::RangedOperations::Actor& a,
+                                   const std::function<bool(const Simulation::RangedOperations::Actor*)>& test) const {
     const auto& rules = placement(a);
-    const Id owner = a.orders.unit.owner;
+    const Simulation::RangedOperations::Id owner = a.orders.unit.owner;
     if (owner == -1 || !rules.IsAtWarWith(owner, d.site.owner)) return false;
     auto& grants = sight.units;
     const auto& occupants = grants.occupants;
-    for (Id dir = 0; dir < 6; ++dir) {
+    for (Simulation::RangedOperations::Id dir = 0; dir < 6; ++dir) {
         const auto* adjacent = rules.map.GetAdjacentPlot(d.location, dir);
         if (!adjacent) continue;
-        for (Id layer = 0; layer < occupants.GetLayerCount(); ++layer) {
+        for (Simulation::RangedOperations::Id layer = 0; layer < occupants.GetLayerCount(); ++layer) {
             for (const auto key : occupants.GetUnitsByIndex(adjacent->location, layer)) {
                 const auto player = grants.players.find(key.owner);
                 if (player == grants.players.end()) continue;
@@ -538,56 +574,60 @@ bool World::TestAdjacentEnemyUnits(const District& d, const Actor& a,
 }
 
 // Linux XP2 RVA 0x2bd9100
-bool World::CanBypassOuterDefenses(const District& d, const Actor& a) const {
-    const auto* ref = promotion_classes.Find(promotion_class(a));
-    const Hash type = ref ? *ref : UINT32_MAX;
-    return TestAdjacentEnemyUnits(d, a, [this, type](const Actor* u) { return BypassSupport(u, type); });
+bool Manager::CanBypassOuterDefenses(const Simulation::RangedOperations::District& d, const Simulation::RangedOperations::Actor& a) const {
+    const auto* ref = promotion_classes.Find(Simulation::RangedOperations::promotion_class(a));
+    const Simulation::RangedOperations::Hash type = ref ? *ref : UINT32_MAX;
+    return TestAdjacentEnemyUnits(d, a, [this, type](const Simulation::RangedOperations::Actor* u) { return BypassSupport(u, type); });
 }
 
 // Linux XP2 RVA 0x2bd9260
-bool World::CanMeleeAttackOuterDefenses(const District& d, const Actor& a) const {
-    const auto* ref = promotion_classes.Find(promotion_class(a));
-    const Hash type = ref ? *ref : UINT32_MAX;
-    return TestAdjacentEnemyUnits(d, a, [this, type](const Actor* u) { return MeleeSupport(u, type); });
+bool Manager::CanMeleeAttackOuterDefenses(const Simulation::RangedOperations::District& d, const Simulation::RangedOperations::Actor& a) const {
+    const auto* ref = promotion_classes.Find(Simulation::RangedOperations::promotion_class(a));
+    const Simulation::RangedOperations::Hash type = ref ? *ref : UINT32_MAX;
+    return TestAdjacentEnemyUnits(d, a, [this, type](const Simulation::RangedOperations::Actor* u) { return MeleeSupport(u, type); });
 }
 
 // Linux XP2 RVA 0x2be01e0
-Hash World::GetDefenseType(const District& d, const Actor& a) const {
-    if (d.damage.outer_damage == d.damage.outer_max || CanBypassOuterDefenses(d, a)) return garrison;
-    return outer;
+Simulation::RangedOperations::Hash Manager::GetDefenseType(const Simulation::RangedOperations::District& d, const Simulation::RangedOperations::Actor& a) const {
+    if (d.damage.outer_damage == d.damage.outer_max || CanBypassOuterDefenses(d, a)) return Simulation::RangedOperations::garrison;
+    return Simulation::RangedOperations::outer;
 }
 
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
+
 // Linux XP2 RVA 0x2bd93b0
-Id CalculateExperienceEarned(const Results& r, bool attacking, bool kill) {
-    const auto member = [](Actor* actor) -> std::optional<city_combat::ExperienceMember> {
+Id CalculateExperienceEarned(const GameCore::Combat::Results& r, bool attacking, bool kill) {
+    const auto member = [](Actor* actor) -> std::optional<CityCombat::ExperienceMember> {
         if (!actor) return {};
-        return city_combat::ExperienceMember{actor->xp, actor->orders.unit,
+        return CityCombat::ExperienceMember{actor->xp, actor->orders.unit,
             actor->maintenance.unit.health.barbarian, actor->free_cities};
     };
     const auto a = member(r.attacker), d = member(r.defender);
-    return city_combat::CalculateExperienceEarned(attacking, a ? &*a : nullptr, d ? &*d : nullptr,
+    return CityCombat::CalculateExperienceEarned(attacking, a ? &*a : nullptr, d ? &*d : nullptr,
         r.type, r.GetVersusType(), kill, r.district && r.district->site.owner != -1 && r.district->free_cities);
 }
 
-} // namespace c6::ranged_operations
+} // namespace Simulation::RangedOperations
 
-namespace c6::city_combat {
+namespace Simulation::CityCombat {
 
 // Unit opponents cap XP before the multiplier. District capture and ordinary
 // district attacks cap the base instead. A district strike has a fixed award.
 // Linux XP2 RVA 0x2bd93b0
 Id CalculateExperienceEarned(bool attacking, const ExperienceMember* a, const ExperienceMember* d,
                              Type type, Hash versus, bool kill, bool free_district) {
-    using ranged_operations::add;
-    using ranged_operations::q8;
-    using ranged_operations::ceil_q8;
+    using RangedOperations::add;
+    using RangedOperations::q8;
+    using RangedOperations::ceil_q8;
     const auto* member = attacking ? a : d;
-    if (!member || !member->xp.CanEarnExperience() || (!attacking && !fortify::IsCombat(d->movement))) return 0;
+    if (!member || !member->xp.CanEarnExperience() || (!attacking && !Fortify::IsCombat(d->movement))) return 0;
     if (a && d && d->movement.owner != -1) {
         const auto& opponent = attacking ? *d : *a;
         if ((opponent.barbarian || opponent.free_cities) && member->xp.state.GetLevel() >= 2) return 1;
     }
-    if (versus == city_range_attack::district_vs_unit) return 2;
+    if (versus == CityRangeAttack::district_vs_unit) return 2;
     const auto bonus = a ? a->xp.GetExperienceModifier(true) : 256;
     if (versus == 0xc2f3d823 && attacking) {
         const Id base = free_district && a->xp.state.GetLevel() >= 2 ? 1 : (kill ? 10 : 3);
@@ -607,26 +647,30 @@ Id CalculateExperienceEarned(bool attacking, const ExperienceMember* a, const Ex
     return std::min(10, ceil_q8(Id(Hash(base) * Hash(multiplier))));
 }
 
-} // namespace c6::city_combat
+} // namespace Simulation::CityCombat
 
-namespace c6::ranged_operations {
+namespace GameCore::Combat {
 
-void World::emit(Step step, const Results& r) const {
+void Manager::emit(Simulation::RangedOperations::Step step, const Results& r) const {
     if (effect) effect(step, r);
 }
+
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
 
 namespace {
 
 // The physical strength helpers share the wounded, fuel, terrain and
 // proposed-effect terms. Flanking, support, river and landing are melee only.
-combat::MeleeUnit snapshot(const Actor& actor) {
+Combat::MeleeUnit snapshot(const Actor& actor) {
     auto unit = actor.maintenance.unit.health;
     const auto& movement = actor.orders.unit;
     unit.domain = movement.domain;
     unit.remaining_moves_q8 = movement.GetMovesRemaining();
     unit.embarked = movement.embarked;
     unit.can_fight_embarked = movement.fight_while_embarked;
-    unit.fortify_turns = fortify::GetFortifyTurns(actor.orders.operations);
+    unit.fortify_turns = Fortify::GetFortifyTurns(actor.orders.operations);
     unit.combat_adjacency = false;
     unit.delayed_death = actor.orders.operations.IsDelayedDeath() || unit.delayed_death;
     return unit;
@@ -634,85 +678,89 @@ combat::MeleeUnit snapshot(const Actor& actor) {
 
 } // namespace
 
-void World::strengths(Results& r, combat::MeleeContext context) const {
+}
+
+namespace GameCore::Combat {
+
+void Manager::strengths(Results& r, Simulation::Combat::MeleeContext context) const {
     const auto& a = r.attacker->orders.unit;
     const bool ranged = r.GetAttackIsRanged();
     auto& attack = r.attack.strength;
     auto& defense = r.defense.strength;
-    const bool melee = r.type == Type::melee;
+    const bool melee = r.type == Simulation::RangedOperations::Type::melee;
     if (!melee) context.river_crossing = context.coastal_land = false;
-    context.type = combat::CombatType(r.type);
+    context.type = Simulation::Combat::CombatType(r.type);
     context.pass_results_to_modifiers = !r.execution;
-    auto attacker = snapshot(*r.attacker);
+    auto attacker = Simulation::RangedOperations::snapshot(*r.attacker);
     attacker.ignore_rivers = a.ignore_rivers;
     attacker.ignore_shores = a.ignore_shores;
-    attack.base_q8 = q8(melee ? attacker.GetCombat(attacker.embarked && context.coastal_land)
+    attack.base_q8 = Simulation::RangedOperations::q8(melee ? attacker.GetCombat(attacker.embarked && context.coastal_land)
                               : ranged ? a.ranged_combat : a.bombard_combat);
     if (r.defender) {
-        const auto defender = snapshot(*r.defender);
+        const auto defender = Simulation::RangedOperations::snapshot(*r.defender);
         const auto& d = r.defender->orders.unit;
-        defense.base_q8 = q8(d.combat);
-        attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, defender, context);
-        defense.modifier_q8 = combat::GetDefenseStrengthModifier(defender, attacker, context);
+        defense.base_q8 = Simulation::RangedOperations::q8(d.combat);
+        attack.modifier_q8 = Simulation::Combat::GetAttackStrengthModifier(attacker, defender, context);
+        defense.modifier_q8 = Simulation::Combat::GetDefenseStrengthModifier(defender, attacker, context);
     } else {
         const auto& district = *r.district;
         const auto* live = district.strike && district.strike->strength ? district.strike : nullptr;
         defense.base_q8 = live ? live->GetBaseDefenseStrength() : district.site.base_defense_q8;
-        const Id base_mods = live ? live->GetBaseDefenseStrengthModifiers(false) : district.defense_modifier_q8;
+        const Simulation::RangedOperations::Id base_mods = live ? live->GetBaseDefenseStrengthModifiers(false) : district.defense_modifier_q8;
         if (proposals) {
             context.proposals = proposals;
             const auto* plot = sight.tiles.map.GetPlot(r.location);
             context.proposal_id = proposals->ProposeCombat({attacker, district.site.owner, plot, context.type});
         }
-        attack.modifier_q8 = combat::GetAttackStrengthModifier(attacker, district,
+        attack.modifier_q8 = Simulation::Combat::GetAttackStrengthModifier(attacker, district,
             r.attacker->GetIgnoreRangedVsDistrictPenalty(), context);
-        defense.modifier_q8 = add(base_mods, combat::GetDefenseStrengthModifier(district, attacker, context));
+        defense.modifier_q8 = Simulation::RangedOperations::add(base_mods, Simulation::Combat::GetDefenseStrengthModifier(district, attacker, context));
         if (proposals) proposals->ForgetCombat(context.proposal_id);
     }
 }
 
-void World::generate_unit(Results& r, Type type, Random* random) const {
+void Manager::generate_unit(Results& r, Simulation::RangedOperations::Type type, GameCore::Random* random) const {
     r.type = type;
-    emit(Step::propose, r);
-    strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
-    if (type == Type::bombard) emit(Step::forget, r);
-    const auto damage = combat::CalculateUnitVsUnitDamage(r.defense.strength, r.attack.strength, random);
+    emit(Simulation::RangedOperations::Step::propose, r);
+    strengths(r, modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{});
+    if (type == Simulation::RangedOperations::Type::bombard) emit(Simulation::RangedOperations::Step::forget, r);
+    const auto damage = Simulation::Combat::CalculateUnitVsUnitDamage(r.defense.strength, r.attack.strength, random);
     const auto& defender = r.defender->maintenance.unit.health;
-    const auto final_damage = add(defender.damage, damage);
-    if (type == Type::ranged) emit(Step::forget, r);
+    const auto final_damage = Simulation::RangedOperations::add(defender.damage, damage);
+    if (type == Simulation::RangedOperations::Type::ranged) emit(Simulation::RangedOperations::Step::forget, r);
     const bool kill = final_damage >= 100;
     r.defense.StoreHit({r.defense.strength, damage, final_damage});
     r.attack.StoreHit({r.attack.strength});
-    r.SetMaxHitPoints(Slot::attacker, r.attacker->maintenance.unit.health.max_damage);
-    r.SetMaxHitPoints(Slot::defender, defender.max_damage);
-    r.SetExperience(Slot::defender, CalculateExperienceEarned(r, false, false));
-    r.SetExperience(Slot::attacker, CalculateExperienceEarned(r, true, kill));
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::attacker, r.attacker->maintenance.unit.health.max_damage);
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::defender, defender.max_damage);
+    r.SetExperience(Simulation::RangedOperations::Slot::defender, Simulation::RangedOperations::CalculateExperienceEarned(r, false, false));
+    r.SetExperience(Simulation::RangedOperations::Slot::attacker, Simulation::RangedOperations::CalculateExperienceEarned(r, true, kill));
     r.advances = r.retaliates = false;
 }
 
 // Linux XP2 RVA 0x28d08c0
-void World::GenerateRangedUnitVsUnitCombatResults(Results& r, Random* random) const {
-    generate_unit(r, Type::ranged, random);
+void Manager::GenerateRangedUnitVsUnitCombatResults(Results& r, GameCore::Random* random) const {
+    generate_unit(r, Simulation::RangedOperations::Type::ranged, random);
 }
 
 // Linux XP2 RVA 0x28d1750
-void World::GenerateBombardUnitVsUnitCombatResults(Results& r, Random* random) const {
-    generate_unit(r, Type::bombard, random);
+void Manager::GenerateBombardUnitVsUnitCombatResults(Results& r, GameCore::Random* random) const {
+    generate_unit(r, Simulation::RangedOperations::Type::bombard, random);
 }
 
 // Linux XP2 RVA 0x2bd8cc0
-Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const {
+Simulation::RangedOperations::Id Manager::CalculateDamage(const Results& r, Simulation::RangedOperations::Hash defense, GameCore::Random* random) const {
     const auto& d = *r.district;
     const auto& a = *r.attacker;
     const auto& attack = r.attack.strength;
     const auto& defend = r.defense.strength;
-    Id urban = 0;
+    Simulation::RangedOperations::Id urban = 0;
     bool prevent_bypass = false, prevent_melee = false;
     if (d.site.owner != -1) {
         if (d.free_cities) {
             if (d.site.defensible && d.walls) {
                 const auto* game = sight.units.game.components;
-                const auto* manager = game ? FreeCitiesManager::Get(*game) : free_cities;
+                const auto* manager = game ? GameCore::FreeCities::Manager::Get(*game) : free_cities;
                 const auto* city = manager ? manager->GetFreeCityAt(d.walls->city.identity.location) : nullptr;
                 if (city) urban = city->GetUrbanDefenses();
             }
@@ -726,23 +774,23 @@ Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const 
         }
     }
     const bool bypass = !urban && CanBypassOuterDefenses(d, a) && !prevent_bypass;
-    DamageParameters p{add(attack.base_q8, attack.modifier_q8), add(defend.base_q8, defend.modifier_q8),
+    Simulation::DamageParameters p{Simulation::RangedOperations::add(attack.base_q8, attack.modifier_q8), Simulation::RangedOperations::add(defend.base_q8, defend.modifier_q8),
                        d.damage.garrison_max, d.damage.outer_damage, d.damage.outer_max, defense,
                        10, 1, 24, 5, 12, bypass};
     if (!CanAttackTarget(a, d.site, r.type)) return 0;
-    const auto value = c6::CalculateDamage(p, random);
-    if (defense != outer || value <= 0) return value;
+    const auto value = Simulation::CalculateDamage(p, random);
+    if (defense != Simulation::RangedOperations::outer || value <= 0) return value;
 
     bool permanent = false, same_religion = false;
-    const Id owner = a.orders.unit.owner;
+    const Simulation::RangedOperations::Id owner = a.orders.unit.owner;
     const auto player = wall_effects.find(owner);
     if (owner != -1) {
-        const PlayerWalls empty{};
+        const Simulation::RangedOperations::PlayerWalls empty{};
         const auto& effects = player != wall_effects.end() ? player->second : empty;
-        const auto type = promotion_class(a);
+        const auto type = Simulation::RangedOperations::promotion_class(a);
         const auto* ref = promotion_classes.Find(type);
         if (ref) {
-            const Id index = Id(ref - promotion_classes.hashes.data());
+            const Simulation::RangedOperations::Id index = Simulation::RangedOperations::Id(ref - promotion_classes.hashes.data());
             const auto units = sight.units.players.find(owner);
             if (units != sight.units.players.end() && !units->second.wall_attack_by_class.empty())
                 permanent = effects.GetEnableWallAttackWholeGamePromotionClass(index, &units->second);
@@ -757,17 +805,21 @@ Id World::CalculateDamage(const Results& r, Hash defense, Random* random) const 
         }
     }
 
-    Hash percent = 0;
-    if (r.type == Type::melee) {
+    Simulation::RangedOperations::Hash percent = 0;
+    if (r.type == Simulation::RangedOperations::Type::melee) {
         const bool support = !urban && !prevent_melee && CanMeleeAttackOuterDefenses(d, a);
         percent = support || permanent || same_religion ? 100 : 15;
-    } else if (r.type == Type::ranged) {
+    } else if (r.type == Simulation::RangedOperations::Type::ranged) {
         percent = a.GetIgnoreRangedVsDistrictPenalty() ? 100 : 50;
-    } else if (r.type == Type::bombard) {
+    } else if (r.type == Simulation::RangedOperations::Type::bombard) {
         percent = 100;
     }
-    return Id(Hash(value) * percent) / 100;
+    return Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(value) * percent) / 100;
 }
+
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
 
 // Linux XP2 RVA 0x291f920
 bool District::HasMaxDamage() const {
@@ -781,89 +833,97 @@ bool CanCapture(const Actor& a, const District&) {
     return unit.ranged_combat <= melee && unit.bombard_combat <= melee;
 }
 
+}
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x28d0110
-void World::GenerateMeleeUnitVsDistrictCombatResults(Results& r, Random* random) const {
+void Manager::GenerateMeleeUnitVsDistrictCombatResults(Results& r, GameCore::Random* random) const {
     auto& a = *r.attacker;
     auto& d = *r.district;
     const auto& unit = a.maintenance.unit.health;
     const auto& site = d.damage;
-    r.type = Type::melee;
+    r.type = Simulation::RangedOperations::Type::melee;
     r.district_major = sight.units.game.processor.players.at(d.site.owner).major;
     r.defense_type = GetDefenseType(d, a);
-    emit(Step::propose, r);
-    strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
-    emit(Step::forget, r);
-    combat::MemberDamage attack{r.attack.strength}, defense{r.defense.strength};
-    attack.damage_to = city_range_attack::Manager::CalculateDamage(
-        add(defense.strength.base_q8, defense.strength.modifier_q8),
-        add(attack.strength.base_q8, attack.strength.modifier_q8), random);
-    defense.damage_to = CalculateDamage(r, garrison, random);
-    const auto outer_hit = CalculateDamage(r, outer, random);
-    attack.final_damage_to = add(unit.damage, attack.damage_to);
-    defense.final_damage_to = add(site.garrison_damage, defense.damage_to);
+    emit(Simulation::RangedOperations::Step::propose, r);
+    strengths(r, modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{});
+    emit(Simulation::RangedOperations::Step::forget, r);
+    Simulation::Combat::MemberDamage attack{r.attack.strength}, defense{r.defense.strength};
+    attack.damage_to = Simulation::CityRangeAttack::Manager::CalculateDamage(
+        Simulation::RangedOperations::add(defense.strength.base_q8, defense.strength.modifier_q8),
+        Simulation::RangedOperations::add(attack.strength.base_q8, attack.strength.modifier_q8), random);
+    defense.damage_to = CalculateDamage(r, Simulation::RangedOperations::garrison, random);
+    const auto outer_hit = CalculateDamage(r, Simulation::RangedOperations::outer, random);
+    attack.final_damage_to = Simulation::RangedOperations::add(unit.damage, attack.damage_to);
+    defense.final_damage_to = Simulation::RangedOperations::add(site.garrison_damage, defense.damage_to);
     if (attack.final_damage_to >= unit.max_damage && defense.final_damage_to >= site.garrison_max) {
-        const bool save_district = Id(Hash(attack.final_damage_to) - Hash(unit.max_damage)) >
-                                   Id(Hash(defense.final_damage_to) - Hash(site.garrison_max));
+        const bool save_district = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(attack.final_damage_to) - Simulation::RangedOperations::Hash(unit.max_damage)) >
+                                   Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(defense.final_damage_to) - Simulation::RangedOperations::Hash(site.garrison_max));
         auto& saved = save_district ? defense : attack;
-        saved.final_damage_to = add(save_district ? site.garrison_max : unit.max_damage, -1);
-        saved.damage_to = Id(Hash(saved.final_damage_to) - Hash(save_district ? site.garrison_damage : unit.damage));
+        saved.final_damage_to = Simulation::RangedOperations::add(save_district ? site.garrison_max : unit.max_damage, -1);
+        saved.damage_to = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(saved.final_damage_to) - Simulation::RangedOperations::Hash(save_district ? site.garrison_damage : unit.damage));
     }
     const bool lethal = defense.final_damage_to >= site.garrison_max;
-    r.SetDamageFrom(Slot::defender, attack.damage_to);
-    r.SetDefenseDamageTo(Slot::defender, outer_hit);
-    r.SetFinalDefenseDamageTo(Slot::defender, add(site.outer_damage, outer_hit));
+    r.SetDamageFrom(Simulation::RangedOperations::Slot::defender, attack.damage_to);
+    r.SetDefenseDamageTo(Simulation::RangedOperations::Slot::defender, outer_hit);
+    r.SetFinalDefenseDamageTo(Simulation::RangedOperations::Slot::defender, Simulation::RangedOperations::add(site.outer_damage, outer_hit));
     r.defense.StoreHit(defense);
     r.attack.StoreHit(attack);
-    r.SetMaxHitPoints(Slot::attacker, unit.max_damage);
-    r.SetMaxHitPoints(Slot::defender, site.garrison_max);
-    r.SetMaxDefenseHitPoints(Slot::defender, site.outer_max);
-    r.SetExperience(Slot::attacker, CalculateExperienceEarned(r, true, lethal && site.city_center));
-    r.SetExperience(Slot::defender, 0);
-    r.advances = lethal && CanCapture(a, d) && (a.orders.unit.domain != 0 || !site.city_center || unit.major);
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::attacker, unit.max_damage);
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::defender, site.garrison_max);
+    r.SetMaxDefenseHitPoints(Simulation::RangedOperations::Slot::defender, site.outer_max);
+    r.SetExperience(Simulation::RangedOperations::Slot::attacker, Simulation::RangedOperations::CalculateExperienceEarned(r, true, lethal && site.city_center));
+    r.SetExperience(Simulation::RangedOperations::Slot::defender, 0);
+    r.advances = lethal && Simulation::RangedOperations::CanCapture(a, d) && (a.orders.unit.domain != 0 || !site.city_center || unit.major);
     r.retaliates = true;
     r.attack.era = sight.units.game.players.at(a.orders.unit.owner).era;
     r.defense.era = sight.units.game.players.at(d.site.owner).era;
 }
 
-void World::generate_district(Results& r, Type type, Random* random) const {
+void Manager::generate_district(Results& r, Simulation::RangedOperations::Type type, GameCore::Random* random) const {
     r.type = type;
     r.defense_type = GetDefenseType(*r.district, *r.attacker);
-    emit(Step::propose, r);
-    strengths(r, modifiers ? modifiers(r) : combat::MeleeContext{});
-    emit(Step::forget, r);
+    emit(Simulation::RangedOperations::Step::propose, r);
+    strengths(r, modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{});
+    emit(Simulation::RangedOperations::Step::forget, r);
     const auto& district = r.district->damage;
-    const auto damage = CalculateDamage(r, garrison, random);
-    const auto final_damage = add(district.garrison_damage, damage);
-    const auto outer_hit = CalculateDamage(r, outer, random);
+    const auto damage = CalculateDamage(r, Simulation::RangedOperations::garrison, random);
+    const auto final_damage = Simulation::RangedOperations::add(district.garrison_damage, damage);
+    const auto outer_hit = CalculateDamage(r, Simulation::RangedOperations::outer, random);
     r.defense.StoreHit({r.defense.strength, damage, final_damage});
-    r.SetDefenseDamageTo(Slot::defender, outer_hit);
-    r.SetFinalDefenseDamageTo(Slot::defender, add(district.outer_damage, outer_hit));
+    r.SetDefenseDamageTo(Simulation::RangedOperations::Slot::defender, outer_hit);
+    r.SetFinalDefenseDamageTo(Simulation::RangedOperations::Slot::defender, Simulation::RangedOperations::add(district.outer_damage, outer_hit));
     r.attack.StoreHit({r.attack.strength});
-    r.SetMaxHitPoints(Slot::attacker, r.attacker->maintenance.unit.health.max_damage);
-    r.SetMaxHitPoints(Slot::defender, district.garrison_max);
-    r.SetMaxDefenseHitPoints(Slot::defender, district.outer_max);
-    r.SetExperience(Slot::attacker, district.garrison_damage < district.garrison_max
-        ? CalculateExperienceEarned(r, true, false) : 0);
-    r.SetExperience(Slot::defender, 0);
-    r.SetEra(Slot::attacker, sight.units.game.players.at(r.attacker->orders.unit.owner).era);
-    r.SetEra(Slot::defender, sight.units.game.players.at(r.district->site.owner).era);
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::attacker, r.attacker->maintenance.unit.health.max_damage);
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::defender, district.garrison_max);
+    r.SetMaxDefenseHitPoints(Simulation::RangedOperations::Slot::defender, district.outer_max);
+    r.SetExperience(Simulation::RangedOperations::Slot::attacker, district.garrison_damage < district.garrison_max
+        ? Simulation::RangedOperations::CalculateExperienceEarned(r, true, false) : 0);
+    r.SetExperience(Simulation::RangedOperations::Slot::defender, 0);
+    r.SetEra(Simulation::RangedOperations::Slot::attacker, sight.units.game.players.at(r.attacker->orders.unit.owner).era);
+    r.SetEra(Simulation::RangedOperations::Slot::defender, sight.units.game.players.at(r.district->site.owner).era);
     r.advances = r.retaliates = false;
 }
 
 // Linux XP2 RVA 0x28d0de0
-void World::GenerateRangedUnitVsDistrictCombatResults(Results& r, Random* random) const {
-    generate_district(r, Type::ranged, random);
+void Manager::GenerateRangedUnitVsDistrictCombatResults(Results& r, GameCore::Random* random) const {
+    generate_district(r, Simulation::RangedOperations::Type::ranged, random);
 }
 
 // Linux XP2 RVA 0x28d1b80
-void World::GenerateBombardUnitVsDistrictCombatResults(Results& r, Random* random) const {
-    generate_district(r, Type::bombard, random);
+void Manager::GenerateBombardUnitVsDistrictCombatResults(Results& r, GameCore::Random* random) const {
+    generate_district(r, Simulation::RangedOperations::Type::bombard, random);
 }
+
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
 
 namespace {
 
-city_range_attack::Results strike_view(const Results& r) {
-    city_range_attack::Results strike;
+CityRangeAttack::Results strike_view(const GameCore::Combat::Results& r) {
+    CityRangeAttack::Results strike;
     strike.district = r.attacking_district->strike;
     strike.unit = r.defender ? &r.defender->xp.state.unit : nullptr;
     strike.location = r.location;
@@ -887,19 +947,23 @@ city_range_attack::Results strike_view(const Results& r) {
 
 } // namespace
 
+}
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x28cf220
-bool World::GenerateRangedCombatResults(Results* r, Random* random, bool execution) const {
+bool Manager::GenerateRangedCombatResults(Results* r, GameCore::Random* random, bool execution) const {
     if (!r) return false;
     r->execution = execution;
     switch (r->GetVersusType()) {
     case 0x58e7998b: GenerateRangedUnitVsUnitCombatResults(*r, random); break;
     case 0xc2f3d823: GenerateRangedUnitVsDistrictCombatResults(*r, random); break;
-    case city_range_attack::district_vs_unit: {
+    case Simulation::CityRangeAttack::district_vs_unit: {
         if (!strikes || !r->attacking_district->strike) return false;
-        auto strike = strike_view(*r);
+        auto strike = Simulation::RangedOperations::strike_view(*r);
         strike.execution = execution;
         if (!strikes->GenerateRangedDistrictVsUnitCombatResults(strike, random)) return false;
-        r->type = Type::ranged;
+        r->type = Simulation::RangedOperations::Type::ranged;
         r->attack.StoreHit(strike.attacker);
         r->defense.StoreHit(strike.defender);
         r->attack.maximum = strike.garrison_hp;
@@ -918,7 +982,7 @@ bool World::GenerateRangedCombatResults(Results* r, Random* random, bool executi
 }
 
 // Linux XP2 RVA 0x28cf290
-bool World::GenerateBombardCombatResults(Results* r, Random* random) const {
+bool Manager::GenerateBombardCombatResults(Results* r, GameCore::Random* random) const {
     if (!r || !r->attacker) return false;
     if (r->defender) GenerateBombardUnitVsUnitCombatResults(*r, random);
     else if (r->district) GenerateBombardUnitVsDistrictCombatResults(*r, random);
@@ -927,82 +991,90 @@ bool World::GenerateBombardCombatResults(Results* r, Random* random) const {
 }
 
 // Linux XP2 RVA 0x28cd390
-Type World::GetCombatTypeFromMembers(const Results& r) {
+Simulation::RangedOperations::Type Manager::GetCombatTypeFromMembers(const Results& r) {
     if (r.attacker) {
         const auto& a = r.attacker->orders.unit;
-        if (a.domain == 1) return Type::air;
-        if (r.wmd != UINT32_MAX) return Type::icbm;
-        if (r.defender) return GetCombatType(&a, &r.defender->orders.unit);
-        return r.district ? GetCombatType(&a, &r.district->site) : Type::none;
+        if (a.domain == 1) return Simulation::RangedOperations::Type::air;
+        if (r.wmd != UINT32_MAX) return Simulation::RangedOperations::Type::icbm;
+        if (r.defender) return Simulation::RangedOperations::GetCombatType(&a, &r.defender->orders.unit);
+        return r.district ? Simulation::RangedOperations::GetCombatType(&a, &r.district->site) : Simulation::RangedOperations::Type::none;
     }
-    if (!r.attacking_district) return Type::none;
-    if (r.wmd != UINT32_MAX) return Type::icbm;
-    return Type(city_range_attack::Manager::GetCombatType(r.attacking_district->strike,
+    if (!r.attacking_district) return Simulation::RangedOperations::Type::none;
+    if (r.wmd != UINT32_MAX) return Simulation::RangedOperations::Type::icbm;
+    return Simulation::RangedOperations::Type(Simulation::CityRangeAttack::Manager::GetCombatType(r.attacking_district->strike,
         r.defender ? &r.defender->xp.state.unit : nullptr));
 }
 
 // Linux XP2 RVA 0x28cf1a0
-void World::SetCombatTypeFromMembers(Results* r) {
+void Manager::SetCombatTypeFromMembers(Results* r) {
     if (r) r->type = GetCombatTypeFromMembers(*r);
 }
 
 // Linux XP2 RVA 0x28cdef0
-bool World::GenerateCombatResults(Results& r, Random* random, bool execution) const {
-    if (r.type == Type::none) SetCombatTypeFromMembers(&r);
+bool Manager::GenerateCombatResults(Results& r, GameCore::Random* random, bool execution) const {
+    if (r.type == Simulation::RangedOperations::Type::none) SetCombatTypeFromMembers(&r);
     r.execution = execution;
     bool generated = false;
     switch (r.type) {
-    case Type::melee: generated = GenerateMeleeCombatResults(&r, random); break;
-    case Type::religious: generated = GenerateReligiousCombatResults(&r, random, execution); break;
-    case Type::air: generated = GenerateAirCombatResults(&r, random); break;
-    case Type::ranged: generated = GenerateRangedCombatResults(&r, random, execution); break;
-    case Type::bombard: generated = GenerateBombardCombatResults(&r, random); break;
-    case Type::icbm: generated = generate_icbm && generate_icbm(r, random, execution); break;
+    case Simulation::RangedOperations::Type::melee: generated = GenerateMeleeCombatResults(&r, random); break;
+    case Simulation::RangedOperations::Type::religious: generated = GenerateReligiousCombatResults(&r, random, execution); break;
+    case Simulation::RangedOperations::Type::air: generated = GenerateAirCombatResults(&r, random); break;
+    case Simulation::RangedOperations::Type::ranged: generated = GenerateRangedCombatResults(&r, random, execution); break;
+    case Simulation::RangedOperations::Type::bombard: generated = GenerateBombardCombatResults(&r, random); break;
+    case Simulation::RangedOperations::Type::icbm: generated = generate_icbm && generate_icbm(r, random, execution); break;
     default: break;
     }
-    city_combat::AdjustRetreats(*this, r);
+    Simulation::CityCombat::AdjustRetreats(*this, r);
     return generated;
 }
 
 // Explicit melee, ranged and bombard lack support members at 0x28cd150.
 // Linux XP2 RVA 0x28ca120
-bool World::GenerateCombatResults(Type type, Actor* attacker, Actor* defender, Results& r) const {
+bool Manager::GenerateCombatResults(Simulation::RangedOperations::Type type, Simulation::RangedOperations::Actor* attacker, Simulation::RangedOperations::Actor* defender, Results& r) const {
     if (!attacker || !defender) return false;
-    r.SetUnit(Slot::attacker, attacker);
-    r.SetDistrict(Slot::defender, nullptr);
-    r.SetUnit(Slot::defender, defender);
-    if (!r.GetLocation().IsValid()) r.SetLocation(r.GetLocation(Slot::defender));
+    r.SetUnit(Simulation::RangedOperations::Slot::attacker, attacker);
+    r.SetDistrict(Simulation::RangedOperations::Slot::defender, nullptr);
+    r.SetUnit(Simulation::RangedOperations::Slot::defender, defender);
+    if (!r.GetLocation().IsValid()) r.SetLocation(r.GetLocation(Simulation::RangedOperations::Slot::defender));
     r.SetType(type);
     AddSupportMembers(&r, 0);
     return GenerateCombatResults(r, &gameplay);
 }
 
 // Linux XP2 RVA 0x28c9dd0
-bool World::GenerateCombatResults(Type type, Actor* attacker, District* district, Results& r) const {
+bool Manager::GenerateCombatResults(Simulation::RangedOperations::Type type, Simulation::RangedOperations::Actor* attacker, Simulation::RangedOperations::District* district, Results& r) const {
     if (!attacker || !district) return false;
-    r.SetUnit(Slot::attacker, attacker);
-    r.SetUnit(Slot::defender, nullptr);
-    r.SetDistrict(Slot::defender, district);
-    r.SetLocation(r.GetLocation(Slot::defender));
+    r.SetUnit(Simulation::RangedOperations::Slot::attacker, attacker);
+    r.SetUnit(Simulation::RangedOperations::Slot::defender, nullptr);
+    r.SetDistrict(Simulation::RangedOperations::Slot::defender, district);
+    r.SetLocation(r.GetLocation(Simulation::RangedOperations::Slot::defender));
     r.SetType(type);
     AddSupportMembers(&r, 0);
     return GenerateCombatResults(r, &gameplay);
 }
+
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
 
 // Linux XP2 RVA 0x28b93e0
 void ChangeDamage(District* district, Id delta, Hash defense, Id owner, Id turn) {
     if (district) district->damage.ChangeDamage(defense, delta, owner, turn, district->effects);
 }
 
+}
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x28d89a0
-void World::ResolveRangedUnitVsUnitCombat(const Results& r) const {
+void Manager::ResolveRangedUnitVsUnitCombat(const Results& r) const {
     if (!r.attacker || !r.defender) return;
     auto& a = *r.attacker;
     auto& d = *r.defender;
     const auto& map = placement(a).map;
     if (!map.GetPlot(r.location) && !map.GetPlot(d.orders.operations.location)) return;
     auto& target = d.maintenance.unit.health;
-    combat::ChangeDamage(target, r.defense.damage_to, a.orders.unit.owner, health);
+    Simulation::Combat::ChangeDamage(target, r.defense.damage_to, a.orders.unit.owner, health);
     a.xp.state.ChangeExperience(r.attack.xp);
     d.xp.state.ChangeExperience(r.defense.xp);
     if (joint_war_xp) {
@@ -1010,17 +1082,17 @@ void World::ResolveRangedUnitVsUnitCombat(const Results& r) const {
         joint_war_xp(a.orders.unit.owner, d.orders.unit.owner, r.location, r.attack.xp);
     }
     if (target.IsDead()) {
-        emit(Step::propose_melee, r);
+        emit(Simulation::RangedOperations::Step::propose_melee, r);
         const bool captured = capture_allowed && capture_allowed(r) &&
             d.orders.unit.domain == a.orders.unit.domain && try_capture(r) == 1;
         if (!captured) {
-            if (Hash(d.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7) emit(Step::create_relic, r);
-            emit(Step::defeated, r);
-            emit(Step::death_notice, r);
+            if (Simulation::RangedOperations::Hash(d.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7) emit(Simulation::RangedOperations::Step::create_relic, r);
+            emit(Simulation::RangedOperations::Step::defeated, r);
+            emit(Simulation::RangedOperations::Step::death_notice, r);
         }
-        emit(Step::forget_melee, r);
+        emit(Simulation::RangedOperations::Step::forget_melee, r);
     } else if (sight.units.game.config.IsAnyMultiplayer()) {
-        emit(Step::multiplayer_notice, r);
+        emit(Simulation::RangedOperations::Step::multiplayer_notice, r);
     }
     a.orders.Clear();
     d.orders.Clear();
@@ -1028,16 +1100,16 @@ void World::ResolveRangedUnitVsUnitCombat(const Results& r) const {
 }
 
 // Linux XP2 RVA 0x28d9280
-void World::ResolveRangedUnitVsDistrictCombat(const Results& r) const {
+void Manager::ResolveRangedUnitVsDistrictCombat(const Results& r) const {
     if (!r.attacker || !r.district) return;
     auto& a = *r.attacker;
     const auto& map = placement(a).map;
     if (!map.GetPlot(r.location) && !map.GetPlot(r.district->location)) return;
-    const Id owner = a.orders.unit.owner;
-    const Id turn = a.orders.context.turn;
+    const Simulation::RangedOperations::Id owner = a.orders.unit.owner;
+    const Simulation::RangedOperations::Id turn = a.orders.context.turn;
     if (r.defense.outer > 0 && r.district->damage.outer_max > 0)
-        ChangeDamage(r.district, r.defense.outer, outer, owner, turn);
-    ChangeDamage(r.district, r.defense.damage_to, garrison, owner, turn);
+        Simulation::RangedOperations::ChangeDamage(r.district, r.defense.outer, Simulation::RangedOperations::outer, owner, turn);
+    Simulation::RangedOperations::ChangeDamage(r.district, r.defense.damage_to, Simulation::RangedOperations::garrison, owner, turn);
     a.xp.state.ChangeExperience(r.attack.xp);
     if (joint_war_xp) joint_war_xp(owner, r.district->site.owner, r.location, r.attack.xp);
     a.orders.Clear();
@@ -1045,44 +1117,44 @@ void World::ResolveRangedUnitVsDistrictCombat(const Results& r) const {
 }
 
 // Linux XP2 RVA 0x28d5590
-void World::ResolveRangedCombat(const Results& r) const {
+void Manager::ResolveRangedCombat(const Results& r) const {
     switch (r.GetVersusType()) {
     case 0x58e7998b: ResolveRangedUnitVsUnitCombat(r); break;
     case 0xc2f3d823: ResolveRangedUnitVsDistrictCombat(r); break;
-    case city_range_attack::district_vs_unit:
+    case Simulation::CityRangeAttack::district_vs_unit:
         if (strikes && r.attacking_district->strike)
-            strikes->ResolveRangedDistrictVsUnitCombat(strike_view(r));
+            strikes->ResolveRangedDistrictVsUnitCombat(Simulation::RangedOperations::strike_view(r));
         break;
     }
 }
 
 // Linux XP2 RVA 0x28c9750
-void World::Initialize(const std::function<void(Hash)>& register_log) {
+void Manager::Initialize(const std::function<void(Simulation::RangedOperations::Hash)>& register_log) {
     // Only the combat log registration is observable. The CSV header is presentation.
     if (register_log) register_log(0x13f5d8ac);
 }
 
 // Linux XP2 RVA 0x28ceb00
-bool World::IsEnemyOrZOC(Id player, PlotCoord location, const movement::Placement& rules) {
+bool Manager::IsEnemyOrZOC(Simulation::RangedOperations::Id player, Simulation::PlotCoord location, const GameCore::Rules::Players::Shared::Instance& rules) {
     if (rules.GetBestDefender(location, -1, player, nullptr, 1)) return true;
     const auto domain = rules.plot(location).water ? 0 : 2;
     return rules.IsInEnemyZOC(player, domain, -1, {location, 0}, nullptr, false);
 }
 
 // Linux XP2 RVA 0x28cf430
-PlotCoord World::FindRetreatWhenKilledPlot(const Actor* subject, bool first_valid) const {
+Simulation::PlotCoord Manager::FindRetreatWhenKilledPlot(const Simulation::RangedOperations::Actor* subject, bool first_valid) const {
     const auto* map = sight.units.game.map;
-    if (!subject || !map) return PlotCoord::Default();
+    if (!subject || !map) return Simulation::PlotCoord::Default();
     const auto& unit = subject->xp.state.unit;
     const auto* origin = unit.GetPlot(*map);
-    if (!origin || unit.owner == -1 || !sight.units.game.GetPlayer(unit.owner)) return PlotCoord::Default();
+    if (!origin || unit.owner == -1 || !sight.units.game.GetPlayer(unit.owner)) return Simulation::PlotCoord::Default();
     const auto* definition = unit.GetDefinition(sight.units);
     const auto sites = retreats.find(unit.owner);
-    if (!definition || sites == retreats.end()) return PlotCoord::Default();
+    if (!definition || sites == retreats.end()) return Simulation::PlotCoord::Default();
     const auto& locations = sites->second;
-    auto best = PlotCoord::Default();
-    Id nearest = INT32_MAX;
-    const auto consider = [&](const Map::Plot& tile) {
+    auto best = Simulation::PlotCoord::Default();
+    Simulation::RangedOperations::Id nearest = INT32_MAX;
+    const auto consider = [&](const GameCore::Map::IInstance::Plot& tile) {
         if (tile.location == origin->location ||
             placement(*subject).IsValidLocation(subject->orders.unit, tile.location, 8) != 1) return false;
         if (first_valid) {
@@ -1120,19 +1192,19 @@ PlotCoord World::FindRetreatWhenKilledPlot(const Actor* subject, bool first_vali
 }
 
 // Linux XP2 RVA 0x28d56d0
-bool World::TryForcedRetreat(Actor* attacker, Actor* defender, const Results& results, Hash /*report_id*/) const {
+bool Manager::TryForcedRetreat(Simulation::RangedOperations::Actor* attacker, Simulation::RangedOperations::Actor* defender, const Results& results, Simulation::RangedOperations::Hash /*report_id*/) const {
     const auto* map = sight.units.game.map;
-    if (!attacker || !defender || !map || !fortify::IsCombat(defender->orders.unit) ||
-        results.GetDamageTo(Slot::defender) <= results.GetDamageTo(Slot::attacker)) return false;
+    if (!attacker || !defender || !map || !Simulation::Fortify::IsCombat(defender->orders.unit) ||
+        results.GetDamageTo(Simulation::RangedOperations::Slot::defender) <= results.GetDamageTo(Simulation::RangedOperations::Slot::attacker)) return false;
     auto& a = attacker->orders;
     auto& d = defender->orders;
     const auto from = d.operations.location;
-    using Direction = Hexspace::Direction;
+    using Direction = Simulation::Hexspace::Direction;
     const auto away = Direction::TurnAround(map->GetDirectionToPlot(from, a.operations.location));
     const auto* target = map->GetAdjacentPlot(from, away);
     // No side search or additional damage if the initial neighbor is off the map.
     if (!target || !d.formation) return false;
-    ops::MoveExecution retreat(d);
+    Simulation::SkipTurn::MoveExecution retreat(d);
     if (retreat.TestMoveTo(target, 0) <= 0) {
         target = map->GetAdjacentPlot(from, Direction::TurnRight(away));
         if (!target || retreat.TestMoveTo(target, 0) <= 0) {
@@ -1141,18 +1213,18 @@ bool World::TryForcedRetreat(Actor* attacker, Actor* defender, const Results& re
         }
     }
     if (!target) {
-        const combat::Strength defense{q8(results.GetCombatStrength(Slot::defender)),
-                                       q8(results.GetStrengthModifier(Slot::defender))};
-        const combat::Strength attack{q8(results.GetCombatStrength(Slot::attacker)),
-                                      q8(add(10, results.GetStrengthModifier(Slot::attacker)))};
-        const auto damage = combat::CalculateUnitVsUnitDamage(defense, attack, nullptr);
-        combat::ChangeDamage(defender->maintenance.unit.health,
-            damage - results.GetDamageTo(Slot::defender), a.unit.owner, health);
+        const Simulation::Combat::Strength defense{Simulation::RangedOperations::q8(results.GetCombatStrength(Simulation::RangedOperations::Slot::defender)),
+                                       Simulation::RangedOperations::q8(results.GetStrengthModifier(Simulation::RangedOperations::Slot::defender))};
+        const Simulation::Combat::Strength attack{Simulation::RangedOperations::q8(results.GetCombatStrength(Simulation::RangedOperations::Slot::attacker)),
+                                      Simulation::RangedOperations::q8(Simulation::RangedOperations::add(10, results.GetStrengthModifier(Simulation::RangedOperations::Slot::attacker)))};
+        const auto damage = Simulation::Combat::CalculateUnitVsUnitDamage(defense, attack, nullptr);
+        Simulation::Combat::ChangeDamage(defender->maintenance.unit.health,
+            damage - results.GetDamageTo(Simulation::RangedOperations::Slot::defender), a.unit.owner, health);
         return false;
     }
     retreat.SetFormation(target->location, 1, 0);
     d.formation->CompleteMovement();
-    ops::MoveExecution(a).SetFormation(from, 1, 0);
+    Simulation::SkipTurn::MoveExecution(a).SetFormation(from, 1, 0);
     auto& group = *a.formation;
     if (group.formation.CanCapture()) {
         const auto& rules = placement(*attacker);
@@ -1161,7 +1233,7 @@ bool World::TryForcedRetreat(Actor* attacker, Actor* defender, const Results& re
             const auto occupants = rules.occupants(from, layer);
             if (i > occupants.size()) continue;
             const auto* other = occupants[i - 1];
-            if (!other || rules.delayed_death(*other) || fortify::IsCombat(*other)) continue;
+            if (!other || rules.delayed_death(*other) || Simulation::Fortify::IsCombat(*other)) continue;
             auto& victim = actor(*other);
             const auto* def = victim.xp.state.unit.GetDefinition(sight.units);
             if ((def && def->spy) || !rules.IsAtWarWith(a.unit.owner, other->owner)) continue;
@@ -1180,7 +1252,7 @@ bool World::TryForcedRetreat(Actor* attacker, Actor* defender, const Results& re
 }
 
 // Linux XP2 RVA 0x28cbbe0
-void World::ResolveCombat(Results& r) const {
+void Manager::ResolveCombat(Results& r) const {
     const auto& local = sight.visibility.GetVisibility(sight.units.game.local_observer);
     auto* a = r.attacker;
     auto* d = r.defender;
@@ -1193,15 +1265,15 @@ void World::ResolveCombat(Results& r) const {
     r.individual_placement = local.IsVisible(r.location) ||
         (a && local.IsVisible(a->orders.operations.location)) ||
         (d && local.IsVisible(d->orders.operations.location)) ||
-        (!a && r.type == Type::icbm && r.attacking_district && local.IsVisible(r.attacking_district->location));
+        (!a && r.type == Simulation::RangedOperations::Type::icbm && r.attacking_district && local.IsVisible(r.attacking_district->location));
     if (report_combat) report_combat(r);
     switch (r.type) {
-    case Type::melee: ResolveMeleeCombat(r); break;
-    case Type::religious: ResolveReligiousCombat(r); break;
-    case Type::air: ResolveAirCombat(r); break;
-    case Type::ranged:
-    case Type::bombard: ResolveRangedCombat(r); break;
-    case Type::icbm:
+    case Simulation::RangedOperations::Type::melee: ResolveMeleeCombat(r); break;
+    case Simulation::RangedOperations::Type::religious: ResolveReligiousCombat(r); break;
+    case Simulation::RangedOperations::Type::air: ResolveAirCombat(r); break;
+    case Simulation::RangedOperations::Type::ranged:
+    case Simulation::RangedOperations::Type::bombard: ResolveRangedCombat(r); break;
+    case Simulation::RangedOperations::Type::icbm:
         if (resolve_icbm) resolve_icbm(r);
         break;
     default: break;
@@ -1216,35 +1288,35 @@ void World::ResolveCombat(Results& r) const {
         }
         if (d && a->force_retreat) {
             if (a->orders.moves && d->orders.moves) TryForcedRetreat(a, d, r, 0);
-            else emit(Step::force_retreat, r);
+            else emit(Simulation::RangedOperations::Step::force_retreat, r);
         }
     }
     AwardPostCombatEffects(r);
     if (war && a) war->ApplyWarWeariness(r, placement(*a), &sight.units.game);
-    else if (strikes && r.attacking_district && !a) strikes->ApplyWarWeariness(strike_view(r));
-    else emit(Step::weariness, r);
-    if (d && d->orders.unit.activity == fortify::sentry) {
+    else if (strikes && r.attacking_district && !a) strikes->ApplyWarWeariness(Simulation::RangedOperations::strike_view(r));
+    else emit(Simulation::RangedOperations::Step::weariness, r);
+    if (d && d->orders.unit.activity == Simulation::Fortify::sentry) {
         d->orders.Clear();
-        d->orders.SetActivityType(ops::awake);
+        d->orders.SetActivityType(Simulation::SkipTurn::awake);
     }
     auto* registry = sight.units.game.components;
-    auto* records = registry ? stats::GameStats::Edit(*registry) : game_stats;
+    auto* records = registry ? GameCore::Game::Stats::Edit(*registry) : game_stats;
     if (records) records->OnCombatOccuredBeforeSignal(r);
-    else emit(Step::stats, r);
+    else emit(Simulation::RangedOperations::Step::stats, r);
     sight.units.game.GetSignals().combat_occurred.Emit(r);
-    emit(Step::game_signal, r);
-    if (a && d) emit(Step::player_signal, r);
+    emit(Simulation::RangedOperations::Step::game_signal, r);
+    if (a && d) emit(Simulation::RangedOperations::Step::player_signal, r);
 }
 
 // Linux XP2 RVA 0x28ccaf0
-bool World::PriorityTargetAttackInto(Actor& a, PlotCoord location) const {
+bool Manager::PriorityTargetAttackInto(Simulation::RangedOperations::Actor& a, Simulation::PlotCoord location) const {
     const auto& unit = a.orders.unit;
-    const auto type = unit.bombard_combat > unit.ranged_combat ? Type::bombard : Type::ranged;
+    const auto type = unit.bombard_combat > unit.ranged_combat ? Simulation::RangedOperations::Type::bombard : Simulation::RangedOperations::Type::ranged;
     const auto* defender = best_defender(a, location, 0x29);
     Results r;
     if (!defender || !GenerateCombatResults(type, &a, &actor(*defender), r)) return false;
     r.defender->orders.SetAutomateType(-1);
-    fortify::SetFortifyTurns(a.orders.operations, 0);
+    Simulation::Fortify::SetFortifyTurns(a.orders.operations, 0);
     a.maintenance.unit.health.fortify_turns = 0;
     a.orders.SetAutomateType(-1);
     a.orders.CompleteMovement();
@@ -1253,10 +1325,10 @@ bool World::PriorityTargetAttackInto(Actor& a, PlotCoord location) const {
 }
 
 // Linux XP2 RVA 0x28cc5a0
-bool World::RangedAttackInto(Actor& a, PlotCoord location) const {
+bool Manager::RangedAttackInto(Simulation::RangedOperations::Actor& a, Simulation::PlotCoord location) const {
     auto& manager = a.orders;
     const auto& unit = manager.unit;
-    const auto type = unit.bombard_combat > unit.ranged_combat ? Type::bombard : Type::ranged;
+    const auto type = unit.bombard_combat > unit.ranged_combat ? Simulation::RangedOperations::Type::bombard : Simulation::RangedOperations::Type::ranged;
     Results r;
     const auto* site = placement(a).GetEnemyDistrict(location, unit.owner);
     if (site && site->defensible) {
@@ -1266,7 +1338,7 @@ bool World::RangedAttackInto(Actor& a, PlotCoord location) const {
         if (!defender || !GenerateCombatResults(type, &a, &actor(*defender), r)) return false;
         r.defender->orders.SetAutomateType(-1);
     }
-    fortify::SetFortifyTurns(manager.operations, 0);
+    Simulation::Fortify::SetFortifyTurns(manager.operations, 0);
     a.maintenance.unit.health.fortify_turns = 0;
     a.maintenance.SetForfeitHiddenVisibility();
     manager.SetAutomateType(-1);
@@ -1276,45 +1348,45 @@ bool World::RangedAttackInto(Actor& a, PlotCoord location) const {
 }
 
 // Linux XP2 RVA 0x28cca30
-bool World::RangedAttackInto(Actor& a, Id x, Id y) const {
-    return RangedAttackInto(a, PlotCoord{x, y});
+bool Manager::RangedAttackInto(Simulation::RangedOperations::Actor& a, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y) const {
+    return RangedAttackInto(a, Simulation::PlotCoord{x, y});
 }
 
 // Linux XP2 RVA 0x28cca60
-bool World::RangedAttackInto(Actor& a, const Map::Plot* plot) const {
+bool Manager::RangedAttackInto(Simulation::RangedOperations::Actor& a, const GameCore::Map::IInstance::Plot* plot) const {
     return plot && RangedAttackInto(a, plot->location);
 }
 
-} // namespace c6::ranged_operations
+} // namespace GameCore::Combat
 
-namespace c6 {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d956e0
-unit_operations::SingleLocation* ranged_operations::AirAttack::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* AirAttack::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2d956f0
-const unit_operations::SingleLocation* ranged_operations::AirAttack::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* AirAttack::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2da7800
-unit_operations::SingleLocation* ranged_operations::RangeAttack::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* RangeAttack::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2da7810
-const unit_operations::SingleLocation* ranged_operations::RangeAttack::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* RangeAttack::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
-}  // namespace c6
+} // namespace GameCore::Unit::Operations
 
-namespace c6::ranged_operations {
+namespace GameCore::Combat {
 
 // XP2 pending 0x28c9780
-void World::Uninitialize() {
+void Manager::Uninitialize() {
     /* XP2 assembly
     0x28c9780: ret
     */
@@ -1322,7 +1394,7 @@ void World::Uninitialize() {
 }
 
 // XP2 pending 0x28ce400
-bool World::WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD) {
+bool Manager::WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD) {
     /* XP2 assembly
     0x28ce400: push   rbp
     0x28ce401: push   r15
@@ -1400,7 +1472,7 @@ bool World::WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore:
 }
 
 // XP2 pending 0x28ce4f0
-bool World::WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameCore::PlotCoord & kSourceLocation, const GameCore::PlotCoord & kTargetLocation, GameCore::WMDTypes eWMD) {
+bool Manager::WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameCore::PlotCoord & kSourceLocation, const GameCore::PlotCoord & kTargetLocation, GameCore::WMDTypes eWMD) {
     /* XP2 assembly
     0x28ce4f0: push   rbp
     0x28ce4f1: push   r15
@@ -1478,7 +1550,7 @@ bool World::WMDStrikeInto(GameCore::District::Instance * pkDistrict, const GameC
 }
 
 // XP2 pending 0x28ce5f0
-GameCore::Unit::Instance * World::GetBestAntiAir(const GameCore::PlotCoord & kLocation, const GameCore::Unit::Instance * pkDefender, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, const GameCore::District::Instance * pkAttacker, unsigned int uiOptions) {
+GameCore::Unit::Instance * Manager::GetBestAntiAir(const GameCore::PlotCoord & kLocation, const GameCore::Unit::Instance * pkDefender, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, const GameCore::District::Instance * pkAttacker, unsigned int uiOptions) {
     /* XP2 assembly
     0x28ce5f0: push   rbp
     0x28ce5f1: push   r15
@@ -1727,7 +1799,7 @@ GameCore::Unit::Instance * World::GetBestAntiAir(const GameCore::PlotCoord & kLo
 }
 
 // XP2 pending 0x28ce960
-bool World::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, GameCore::WMDTypes eWMD) {
+bool Manager::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, GameCore::WMDTypes eWMD) {
     /* XP2 assembly
     0x28ce960: push   rbp
     0x28ce961: push   r14
@@ -1752,7 +1824,7 @@ bool World::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, int iX, int iY, Gam
 }
 
 // XP2 pending 0x28ce990
-bool World::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::WMDTypes eWMD) {
+bool Manager::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot, GameCore::WMDTypes eWMD) {
     /* XP2 assembly
     0x28ce990: push   rbp
     0x28ce991: push   r14
@@ -1781,7 +1853,7 @@ bool World::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map
 }
 
 // XP2 pending 0x28cf370
-bool World::GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+bool Manager::GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
     /* XP2 assembly
     0x28cf370: push   rbp
     0x28cf371: push   r15
@@ -1832,7 +1904,7 @@ bool World::GenerateICBMCombatResults(GameCore::Combat::Results * pkCombatResult
 }
 
 // XP2 pending 0x28d4a40
-bool World::GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+bool Manager::GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
     /* XP2 assembly
     0x28d4a40: push   rbp
     0x28d4a41: push   r15
@@ -2056,7 +2128,7 @@ bool World::GenerateUnitICBMCombatResults(GameCore::Combat::Results * pkCombatRe
 }
 
 // XP2 pending 0x28d4d70
-bool World::GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
+bool Manager::GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatResults, bool bUseAverageDamage, bool bAbridgedResults) {
     /* XP2 assembly
     0x28d4d70: push   rbp
     0x28d4d71: push   r15
@@ -2231,7 +2303,7 @@ bool World::GenerateCityICBMCombatResults(GameCore::Combat::Results * pkCombatRe
 }
 
 // XP2 pending 0x28d5660
-void World::ResolveICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiParentEventID) {
+void Manager::ResolveICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiParentEventID) {
     /* XP2 assembly
     0x28d5660: push   rbx
     0x28d5661: mov    rbx,rdi
@@ -2257,7 +2329,7 @@ void World::ResolveICBMCombat(const GameCore::Combat::Results & kResults, unsign
 }
 
 // XP2 pending 0x28dc990
-bool World::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation) {
+bool Manager::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTypes eWMD, const GameCore::PlotCoord & kLocation) {
     /* XP2 assembly
     0x28dc990: push   rbp
     0x28dc991: push   r15
@@ -3207,7 +3279,7 @@ bool World::DetonateWMD(GameCore::PlayerTypes eAttackingPlayer, GameCore::WMDTyp
 }
 
 // XP2 pending 0x28dd7e0
-void World::ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID) {
+void Manager::ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID) {
     /* XP2 assembly
     0x28dd7e0: push   rbp
     0x28dd7e1: push   r15
@@ -3325,7 +3397,7 @@ void World::ResolveUnitICBMCombat(const GameCore::Combat::Results & kResults, un
 }
 
 // XP2 pending 0x28dd980
-void World::ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID) {
+void Manager::ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID) {
     /* XP2 assembly
     0x28dd980: push   rbp
     0x28dd981: push   r15
@@ -3418,23 +3490,19 @@ void World::ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults
     ::xp2::unimplemented(0x28dd980);
 }
 
-} // namespace c6::ranged_operations
+} // namespace GameCore::Combat
 
-namespace c6::ranged_operations {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d95630
 AirAttack::~AirAttack() = default;
 
-} // namespace c6::ranged_operations
-
-namespace c6::ranged_operations {
-
 // Linux XP2 RVA 0x2da77e0
 RangeAttack::~RangeAttack() = default;
 
-} // namespace c6::ranged_operations
+} // namespace GameCore::Unit::Operations
 
-namespace c6::ranged_operations {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2355950
 const char* AdjustUnitBypassCombatUnit::GetTypeName() { return "EFFECT_ADJUST_UNIT_BYPASS_COMBAT_UNIT"; }
@@ -3457,10 +3525,6 @@ void AdjustUnitBypassCombatUnit::Construct() {
     ::xp2::unimplemented(0x24b2160);
 }
 
-} // namespace c6::ranged_operations
-
-namespace c6::ranged_operations {
-
 // Linux XP2 RVA 0x23d7e50
 const char* AdjustUnitFightWhileEmbarked::GetTypeName() { return "EFFECT_ADJUST_UNIT_FIGHT_WHILE_EMBARKED"; }
 
@@ -3482,4 +3546,4 @@ void AdjustUnitFightWhileEmbarked::Construct() {
     ::xp2::unimplemented(0x2612de0);
 }
 
-} // namespace c6::ranged_operations
+} // namespace GameEffects::Effects

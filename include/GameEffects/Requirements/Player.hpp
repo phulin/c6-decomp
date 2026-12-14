@@ -7,33 +7,48 @@
 #include <array>
 #include <optional>
 
-namespace c6 {
+namespace Simulation {
 struct PlayerBuildingProduction;
 struct ProjectStats;
-namespace score { struct Player; }
-namespace congress { struct Emergency; }
-namespace district_placement { struct World; }
-struct WorkerCityID;
-namespace initialization { struct Player; struct Configuration; }
-namespace eras { struct GameEras; }
-namespace research { struct GameTechs; struct PlayerTechs; }
-namespace civics { struct GameCulture; struct PlayerCulture; }
-namespace policies { struct PlayerPolicies; }
+namespace Score { struct Player; }
 }
 
-namespace c6::requirements {
+namespace GameCore::Emergency { struct Instance; }
+
+namespace Simulation {
+namespace DistrictConstruction { struct World; }
+struct WorkerCityID;
+}
+
+namespace GameCore::Player { struct Instance; }
+namespace GameCore::Configuration::Game { struct Instance; }
+
+namespace GameCore::Game {
+
+struct Eras;
+
+struct Techs;
+
+} // namespace GameCore::Game
+
+namespace GameCore::Player { struct Techs; }
+namespace GameCore::Game { struct Culture; }
+namespace GameCore::Player { struct Culture; }
+namespace Simulation::Policies { struct PlayerPolicies; }
+
+namespace Simulation::Requirements {
 
 struct PlayerView {
-    const initialization::Player& player;
-    const research::PlayerTechs* techs = nullptr;
-    const civics::PlayerCulture* culture = nullptr;
+    const GameCore::Player::Instance& player;
+    const GameCore::Player::Techs* techs = nullptr;
+    const GameCore::Player::Culture* culture = nullptr;
     const ProjectStats* projects = nullptr;
-    const policies::PlayerPolicies* policies = nullptr;
-    const score::Player* stats = nullptr;
+    const Policies::PlayerPolicies* policies = nullptr;
+    const Score::Player* stats = nullptr;
     const PlayerBuildingProduction* buildings = nullptr;
-    const district_placement::World* districts = nullptr;
+    const DistrictConstruction::World* districts = nullptr;
 
-    [[nodiscard]] bool IsHuman(const initialization::Configuration&) const;
+    [[nodiscard]] bool IsHuman(const GameCore::Configuration::Game::Instance&) const;
     [[nodiscard]] std::int32_t GetHandicap() const;
 };
 
@@ -54,13 +69,13 @@ struct PlayerQueries {
     // The modifier interface can retain an ID after its live player goes away.
     std::function<std::optional<std::int32_t>(const Object&)> interface_id;
     std::function<const PlayerView*(std::int32_t)> player;
-    const research::GameTechs* technologies = nullptr;
-    const civics::GameCulture* civics = nullptr;
-    const initialization::Configuration* configuration = nullptr;
-    std::function<const eras::GameEras*(const Object&)> game{};
+    const GameCore::Game::Techs* technologies = nullptr;
+    const GameCore::Game::Culture* civics = nullptr;
+    const GameCore::Configuration::Game::Instance* configuration = nullptr;
+    std::function<const GameCore::Game::Eras*(const Object&)> game{};
 };
 
-class PlayerRequirement : public SimpleRequirement {
+class PlayerRequirement : public GameEffects::Requirements::SimpleRequirement {
 public:
     explicit PlayerRequirement(PlayerQueries queries) : queries_(std::move(queries)) {}
     ~PlayerRequirement() override;
@@ -72,17 +87,21 @@ protected:
     std::array<Unsubscribe, 8> handles_{};
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x237ec80
 // Linux XP2 RVA 0x237ed00
-class PlayerFinishedResearch final : public PlayerRequirement {
+class PlayerFinishedResearch final : public Simulation::Requirements::PlayerRequirement {
 public:
     // Linux XP2 RVA 0x251c610
-    PlayerFinishedResearch(PlayerQueries queries, std::int32_t differential_q8 = 0)
-        : PlayerRequirement(std::move(queries)), differential_(differential_q8 >> 8) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnTechnologyResearched(const PlayerView&, std::int32_t);
-    void OnCivicCulturevated(const PlayerView&, std::int32_t);
+    PlayerFinishedResearch(Simulation::Requirements::PlayerQueries queries, std::int32_t differential_q8 = 0)
+        : Simulation::Requirements::PlayerRequirement(std::move(queries)), differential_(differential_q8 >> 8) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnTechnologyResearched(const Simulation::Requirements::PlayerView&, std::int32_t);
+    void OnCivicCulturevated(const Simulation::Requirements::PlayerView&, std::int32_t);
 private:
     std::int32_t differential_;
 
@@ -90,6 +109,10 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
+
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
 
 class PlayerTargetRequirement : public PlayerRequirement {
 public:
@@ -99,16 +122,20 @@ protected:
     std::int32_t target_, owner_ = -1;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2380150
 // Linux XP2 RVA 0x23801b0
-class PlayerHasCivic final : public PlayerTargetRequirement {
+class PlayerHasCivic final : public Simulation::Requirements::PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x251fcd0
-    PlayerHasCivic(PlayerQueries queries, std::int32_t target)
-        : PlayerTargetRequirement(std::move(queries), target) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnCivicCompleted(const PlayerView&, std::int32_t);
+    PlayerHasCivic(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+        : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnCivicCompleted(const Simulation::Requirements::PlayerView&, std::int32_t);
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
 
 public:
@@ -120,14 +147,14 @@ public:
 
 // Linux XP2 RVA 0x2385850
 // Linux XP2 RVA 0x23858b0
-class PlayerHasTechnology final : public PlayerTargetRequirement {
+class PlayerHasTechnology final : public Simulation::Requirements::PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x252a910
-    PlayerHasTechnology(PlayerQueries queries, std::int32_t target)
-        : PlayerTargetRequirement(std::move(queries), target) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnTechnologyResearched(const PlayerView&, std::int32_t);
+    PlayerHasTechnology(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+        : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnTechnologyResearched(const Simulation::Requirements::PlayerView&, std::int32_t);
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
 
 public:
@@ -139,14 +166,14 @@ public:
 
 // Linux XP2 RVA 0x2381090
 // Linux XP2 RVA 0x23810f0
-class PlayerHasCompletedProject final : public PlayerTargetRequirement {
+class PlayerHasCompletedProject final : public Simulation::Requirements::PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x2522d50
-    PlayerHasCompletedProject(PlayerQueries queries, std::int32_t project,
+    PlayerHasCompletedProject(Simulation::Requirements::PlayerQueries queries, std::int32_t project,
                               std::int32_t minimum_q8 = 256)
-        : PlayerTargetRequirement(std::move(queries), project), minimum_q8_(minimum_q8) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+        : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), project), minimum_q8_(minimum_q8) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnProjectAdvanced(std::int32_t, std::int32_t);
 private:
     std::int32_t minimum_q8_;
@@ -157,11 +184,11 @@ public:
 };
 
 // Linux XP2 RVA 0x2435220
-class PlayerHandicapAtOrAbove final : public PlayerTargetRequirement {
+class PlayerHandicapAtOrAbove final : public Simulation::Requirements::PlayerTargetRequirement {
 public:
-    using PlayerTargetRequirement::PlayerTargetRequirement;
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    using Simulation::Requirements::PlayerTargetRequirement::PlayerTargetRequirement;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
 
 public:
     static const char * GetTypeName();
@@ -172,13 +199,13 @@ public:
 
 // Linux XP2 RVA 0x2386280
 // Linux XP2 RVA 0x2386300
-class PlayerIsHuman final : public PlayerRequirement {
+class PlayerIsHuman final : public Simulation::Requirements::PlayerRequirement {
 public:
     // Linux XP2 RVA 0x252dd20
-    explicit PlayerIsHuman(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
+    explicit PlayerIsHuman(Simulation::Requirements::PlayerQueries queries) : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
     bool IsEphemeral() const override;
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayerConnect(std::int32_t);
     void OnPlayerDisconnect(std::int32_t);
 
@@ -189,13 +216,13 @@ public:
 
 // Linux XP2 RVA 0x23851f0
 // Linux XP2 RVA 0x2385250
-class PlayerHasSameGovernment final : public PlayerRequirement {
+class PlayerHasSameGovernment final : public Simulation::Requirements::PlayerRequirement {
 public:
     // Linux XP2 RVA 0x2529ef0
-    explicit PlayerHasSameGovernment(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnGovernmentChanged(const PlayerView&, std::int32_t);
+    explicit PlayerHasSameGovernment(Simulation::Requirements::PlayerQueries queries) : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnGovernmentChanged(const Simulation::Requirements::PlayerView&, std::int32_t);
 
 public:
     static const char * GetTypeName();
@@ -204,12 +231,12 @@ public:
 
 // Linux XP2 RVA 0x23bcbc0
 // Linux XP2 RVA 0x23bcc20
-class PlayerHasDarkAge final : public PlayerRequirement {
+class PlayerHasDarkAge final : public Simulation::Requirements::PlayerRequirement {
 public:
     // Linux XP2 RVA 0x25c2fb0
-    explicit PlayerHasDarkAge(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    explicit PlayerHasDarkAge(Simulation::Requirements::PlayerQueries queries) : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayerDarkAgeChanged(std::int32_t, bool);
 
 public:
@@ -219,12 +246,12 @@ public:
 
 // Linux XP2 RVA 0x23bd610
 // Linux XP2 RVA 0x23bd670
-class PlayerHasGoldenAge final : public PlayerRequirement {
+class PlayerHasGoldenAge final : public Simulation::Requirements::PlayerRequirement {
 public:
     // Linux XP2 RVA 0x25c51f0
-    explicit PlayerHasGoldenAge(PlayerQueries queries) : PlayerRequirement(std::move(queries)) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    explicit PlayerHasGoldenAge(Simulation::Requirements::PlayerQueries queries) : Simulation::Requirements::PlayerRequirement(std::move(queries)) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayerGoldenAgeChanged(std::int32_t, bool);
 
 public:
@@ -234,16 +261,16 @@ public:
 
 // Linux XP2 RVA 0x23bc2e0
 // Linux XP2 RVA 0x23bc3b0
-class PlayerHasAtLeastNumCities final : public PlayerRequirement {
+class PlayerHasAtLeastNumCities final : public Simulation::Requirements::PlayerRequirement {
 public:
     // Linux XP2 RVA 0x25c1730
-    PlayerHasAtLeastNumCities(PlayerQueries queries, std::int32_t amount_q8 = 0)
-        : PlayerRequirement(std::move(queries)), amount_(amount_q8 >> 8) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnCityOccupied(std::int32_t, const WorkerCityID*);
-    void OnCityBuilt(const WorkerCityID*);
-    void OnCityDestroyed(const WorkerCityID*);
+    PlayerHasAtLeastNumCities(Simulation::Requirements::PlayerQueries queries, std::int32_t amount_q8 = 0)
+        : Simulation::Requirements::PlayerRequirement(std::move(queries)), amount_(amount_q8 >> 8) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnCityOccupied(std::int32_t, const Simulation::WorkerCityID*);
+    void OnCityBuilt(const Simulation::WorkerCityID*);
+    void OnCityDestroyed(const Simulation::WorkerCityID*);
 private:
     std::int32_t amount_;
 
@@ -254,14 +281,14 @@ public:
 
 // Linux XP2 RVA 0x23bc6c0
 // Linux XP2 RVA 0x23bc720
-class PlayerHasBuilding final : public PlayerTargetRequirement {
+class PlayerHasBuilding final : public Simulation::Requirements::PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x25c1f90
-    PlayerHasBuilding(PlayerQueries queries, std::int32_t target)
-        : PlayerTargetRequirement(std::move(queries), target) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnBuildingCompleted(const WorkerCityID&, std::int32_t, bool);
+    PlayerHasBuilding(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+        : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnBuildingCompleted(const Simulation::WorkerCityID&, std::int32_t, bool);
 
 public:
     static const char * GetTypeName();
@@ -270,13 +297,13 @@ public:
 
 // Linux XP2 RVA 0x23bce80
 // Linux XP2 RVA 0x23bcee0
-class PlayerHasDistrict final : public PlayerTargetRequirement {
+class PlayerHasDistrict final : public Simulation::Requirements::PlayerTargetRequirement {
 public:
     // Linux XP2 RVA 0x25c39c0
-    PlayerHasDistrict(PlayerQueries queries, std::int32_t target)
-        : PlayerTargetRequirement(std::move(queries), target) {}
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    PlayerHasDistrict(Simulation::Requirements::PlayerQueries queries, std::int32_t target)
+        : Simulation::Requirements::PlayerTargetRequirement(std::move(queries), target) {}
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnDistrictCompleted(std::int32_t owner, bool);
 
 public:
@@ -284,7 +311,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-class ConstantPlayerRequirement : public ConstRequirement {
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
+class ConstantPlayerRequirement : public GameEffects::Requirements::ConstRequirement {
 public:
     explicit ConstantPlayerRequirement(PlayerQueries queries) : queries_(std::move(queries)) {}
 protected:
@@ -292,12 +323,16 @@ protected:
     PlayerQueries queries_;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x24352a0
-class PlayerIsMinor final : public ConstantPlayerRequirement {
+class PlayerIsMinor final : public Simulation::Requirements::ConstantPlayerRequirement {
 public:
-    using ConstantPlayerRequirement::ConstantPlayerRequirement;
+    using Simulation::Requirements::ConstantPlayerRequirement::ConstantPlayerRequirement;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -306,13 +341,13 @@ public:
 };
 
 // Linux XP2 RVA 0x24352e0
-class PlayerIsTeamMember final : public ConstantPlayerRequirement {
+class PlayerIsTeamMember final : public Simulation::Requirements::ConstantPlayerRequirement {
 public:
     using Lookup = std::function<std::optional<Int>(const Object&)>;
-    PlayerIsTeamMember(PlayerQueries queries, Lookup lookup)
-        : ConstantPlayerRequirement(std::move(queries)), team_(std::move(lookup)) {}
+    PlayerIsTeamMember(Simulation::Requirements::PlayerQueries queries, Lookup lookup)
+        : Simulation::Requirements::ConstantPlayerRequirement(std::move(queries)), team_(std::move(lookup)) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 private:
     Lookup team_;
 
@@ -323,11 +358,11 @@ public:
 };
 
 // Linux XP2 RVA 0x2435340
-class PlayerOwnsObject final : public ConstantPlayerRequirement {
+class PlayerOwnsObject final : public Simulation::Requirements::ConstantPlayerRequirement {
 public:
-    using ConstantPlayerRequirement::ConstantPlayerRequirement;
+    using Simulation::Requirements::ConstantPlayerRequirement::ConstantPlayerRequirement;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -336,13 +371,13 @@ public:
 };
 
 // Linux XP2 RVA 0x2437150
-class PlayerIsEmergencyTarget final : public ConstantPlayerRequirement {
+class PlayerIsEmergencyTarget final : public Simulation::Requirements::ConstantPlayerRequirement {
 public:
-    using Lookup = std::function<const congress::Emergency*(const Object&)>;
-    PlayerIsEmergencyTarget(PlayerQueries queries, Lookup lookup)
-        : ConstantPlayerRequirement(std::move(queries)), emergency_(std::move(lookup)) {}
+    using Lookup = std::function<const GameCore::Emergency::Instance*(const Object&)>;
+    PlayerIsEmergencyTarget(Simulation::Requirements::PlayerQueries queries, Lookup lookup)
+        : Simulation::Requirements::ConstantPlayerRequirement(std::move(queries)), emergency_(std::move(lookup)) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 private:
     Lookup emergency_;
 
@@ -352,4 +387,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

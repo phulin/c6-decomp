@@ -4,25 +4,25 @@
 #include "EffectOwnerFixture.hpp"
 
 namespace {
-namespace ops = skip_turn;
+namespace ops = SkipTurn;
 
 struct Participant : ops::Effects {
     std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
-    void Send(int, movement::Id, ops::Event) override {}
+    void Send(int, Simulation::Movement::Id, ops::Event) override {}
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(int) override {}
 
-    movement::Unit mover{};
+    Simulation::Movement::Unit mover{};
     ops::Context context{};
-    ops::Manager orders;
+    GameCore::Unit::Operations::Manager orders;
     TurnUnit turn;
     UnitMaintenance maintenance{turn};
     bool promote = false, notice = false;
     PlayerPromotions promotions;
-    UnitExperience xp;
-    ranged_operations::Actor actor{orders, maintenance, {xp}};
+    GameCore::Unit::Experience xp;
+    RangedOperations::Actor actor{orders, maintenance, {xp}};
 
-    Participant(OwnerFixture& f, init::StartingUnit& unit)
+    Participant(OwnerFixture& f, GameCore::Unit::Instance& unit)
         : orders{mover, unit.operations, nullptr, context, *this},
           turn{mover, unit.health, unit.operations}, promotions{f.gameplay, 5, {}, {}},
           xp{unit, unit.health, promotions, promote, notice} {}

@@ -3,7 +3,7 @@
 #include "GameCore/Lua/API.hpp"
 #include "XP2/Types.hpp"
 
-namespace c6::fractal { struct Instance; }
+namespace GameCore::Fractal { struct Instance; }
 
 namespace GameCore::Lua {
 
@@ -15,11 +15,11 @@ protected:
     static int32_t lCreate(lua_State* L);
     static int32_t lCreateRifts(lua_State* L);
     static int32_t lBuildRidges(lua_State* L);
-    static c6::fractal::Instance* CreateFractal(lua_State* L);
+    static GameCore::Fractal::Instance* CreateFractal(lua_State* L);
     static int32_t lGetHeight(lua_State* L);
     static int32_t lDestroy(lua_State* L);
 private:
-    static c6::fractal::Instance* fractalAt(lua_State* L, int index);
+    static GameCore::Fractal::Instance* fractalAt(lua_State* L, int index);
     static int initializeFractal(lua_State* L, bool withRifts);
 };
 

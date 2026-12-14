@@ -5,14 +5,14 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::diplomacy;
+using namespace Simulation::Diplomacy;
 
 void Check(bool result, const char* name) {
     if (!result) throw std::runtime_error(name);
 }
 
 void Tracker() {
-    DiplomaticModifierTracker t;
+    GameCore::Player::DiplomaticModifierTracker t;
     Check(!t.IsActive() && !t.Value() && t.GetName() == "Unknown" && t.Visibility() == -1, "empty tracker");
     Check(t.Initialize(256, 640, -257, 2, 3, 384, "first", 3) && t.increment == 257 &&
           t.reduction == -384 && !t.IsActive() && t.Visibility() == 3 && t.GetName() == "first",
@@ -20,7 +20,7 @@ void Tracker() {
     t.Activate();
     t.Update();
     t.Activate();
-    DiplomaticModifierTracker copied(t);
+    GameCore::Player::DiplomaticModifierTracker copied(t);
     copied.name.clear();
     Check(t.name == "first" && copied.active && copied.value == 256 && copied.elapsed == 1 &&
           copied.visibility == 3 && copied.initial == 256 && copied.maximum == 640 && copied.increment == 257 &&
@@ -77,9 +77,9 @@ void Tracker() {
 }
 
 void Records() {
-    PlayerDiplomacy p;
-    DiplomacyBlackboard& b = p.EditBlackboard();
-    const PlayerDiplomacy& owner = p;
+    GameCore::Player::Diplomacy p;
+    GameCore::Player::DiplomacyBlackboard& b = p.EditBlackboard();
+    const GameCore::Player::Diplomacy& owner = p;
     const auto& read = owner.GetBlackboard();
     Check(&read == &b && b.trackers.empty(), "owner storage");
     Check(b.GetId(UINT32_MAX, 2) == -4294967294LL && b.GetId(1, UINT32_MAX) == 8589934591LL,
@@ -104,9 +104,9 @@ void Records() {
 }
 
 void Initialize() {
-    PlayerDiplomacy p;
+    GameCore::Player::Diplomacy p;
     p.player = 3;
-    c6::Random rng;
+    GameCore::Random rng;
     rng.Initialize(12345);
     auto& b = p.EditBlackboard();
     b.Initialize(p, rng, false, false);
@@ -149,10 +149,10 @@ void Initialize() {
 }
 
 void Deal() {
-    c6::deals::Context context;
-    c6::deals::Manager deals{context};
-    c6::deals::Instance proposal{context, 0, 1};
-    PlayerDiplomacy players[2];
+    Simulation::Deals::Context context;
+    GameCore::Diplomacy::Deal::Manager deals{context};
+    GameCore::Diplomacy::Deal::Instance proposal{context, 0, 1};
+    GameCore::Player::Diplomacy players[2];
     context.evaluate_q8 = [](Int id, const auto&) { return id == 0 ? 31 * 256 : 11 * 256 - 1; };
     context.change_one_sided_value = [&](Int player, Int other, Int amount) {
         players[player].EditBlackboard().ChangeOneSidedTradeValueTo(other, amount, 3);
@@ -163,9 +163,9 @@ void Deal() {
 }
 
 void Board() {
-    PlayerDiplomacy owner;
+    GameCore::Player::Diplomacy owner;
     auto& b = owner.EditBlackboard();
-    c6::Random rng;
+    GameCore::Random rng;
     b.Initialize(owner, rng, true, true);
     b.Deactivate(63, 99);
     Check(!b.GetAllDiplomaticModifiersFrom(63).at(99).IsActive(), "inactive row inserted");

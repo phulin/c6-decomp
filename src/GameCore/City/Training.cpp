@@ -11,19 +11,19 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 using Id = CityTraining::Id;
 using Hash = CityTraining::Hash;
 using Unit = CityTraining::Unit;
 
-stats::Unit View(const initialization::GrantPlayer& player, const Unit& unit) {
+Stats::Unit View(const Initialization::GrantPlayer& player, const Unit& unit) {
     const auto& moving = player.movement.units.at(unit.id);
     return {unit.health, unit.type, moving.domain, moving.ranged_combat, moving.bombard_combat,
             unit.hero_ranged_modifier, 0, unit.levied, unit.military_formation == -1};
 }
 
-bool BlockedOnLayer(initialization::StartingGrants& grants, Id type, PlotCoord location, Id layer,
+bool BlockedOnLayer(Initialization::StartingGrants& grants, Id type, PlotCoord location, Id layer,
                     bool stop_at_first) {
     bool conflict = false;
     for (const auto& key : grants.occupants.GetUnits(location, layer)) {
@@ -39,13 +39,13 @@ bool BlockedOnLayer(initialization::StartingGrants& grants, Id type, PlotCoord l
 } // namespace
 
 // Linux XP2 RVA 0x2a41710
-NotificationTarget TrainingDistricts::GetDistrict(Hash index) const {
+GameCore::Player::ComponentID TrainingDistricts::GetDistrict(Hash index) const {
     const auto* plot = map.GetPlot(static_cast<Id>(index));
-    return plot ? plots[plot->index] : ObjectPairing::invalid;
+    return plot ? plots[plot->index] : GameCore::ObjectPairing::Manager::invalid;
 }
 
 // Linux XP2 RVA 0x2c8a8b0
-NotificationTarget TrainingDistricts::GetDistrictXY(Id x, Id y) const {
+GameCore::Player::ComponentID TrainingDistricts::GetDistrictXY(Id x, Id y) const {
     return GetDistrict(PlotCoord::FromXY(x, y));
 }
 
@@ -56,9 +56,9 @@ const CaptureDistrict* TrainingDistricts::GetDistrictAt(Hash index) const {
 }
 
 // Linux XP2 RVA 0x2a41770
-NotificationTarget TrainingDistricts::GetDistrict(PlotCoord location) const {
+GameCore::Player::ComponentID TrainingDistricts::GetDistrict(PlotCoord location) const {
     const auto* plot = map.GetPlot(location);
-    return plot ? plots[plot->index] : ObjectPairing::invalid;
+    return plot ? plots[plot->index] : GameCore::ObjectPairing::Manager::invalid;
 }
 
 // Linux XP2 RVA 0x286e110
@@ -101,34 +101,42 @@ Id DistrictWork::GetMilitaryDomain(const ZoningDefinition* definition) const {
     return -1;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28861f0
-bool DistrictProduction::HasDistrictOfMilitaryDomain(Id domain) const {
+bool Districts::HasDistrictOfMilitaryDomain(Simulation::Id domain) const {
     for (const auto* district : districts) {
         if (!district || !district->state.complete) continue;
         const auto& name = player.definitions[district->state.type].military_domain;
         const auto resolved = name.empty() ? district->military_domain
-            : NameToDomainType(initialization::MakeHash(name.c_str()));
+            : Simulation::NameToDomainType(GameCore::Utilities::MakeHash(name.c_str()));
         if (resolved == domain) return true;
     }
     return false;
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2894ac0
-bool CityTraining::CanBuildUnitsOfDomain(const DistrictProduction* districts, Id domain,
+bool CityTraining::CanBuildUnitsOfDomain(const GameCore::City::Districts* districts, Id domain,
                                         bool sea_domain_valid) const {
     if (districts && districts->HasDistrictOfMilitaryDomain(domain)) return true;
     if (domain == 2) return true;
     if (domain != 0) return false;
     if (!territory) return sea_domain_valid;
     const auto& tile = territory->plots.at(grants.game.map->GetPlotIndex(center));
-    movement::Plot view{};
+    Simulation::Movement::Plot view{};
     view.city_domains = tile.valid_domains;
     return tile.city && view.IsDomainMaskValid(1);
 }
 
 // Local adapter shared by purchases, queue completion and district grants.
 std::optional<Hash> UnitTraining::CreateAtCity(Id type, Id formation,
-    const DistrictProduction* districts, bool use_replacement) const {
+    const GameCore::City::Districts* districts, bool use_replacement) const {
     if (!creation) return create_unit ? create_unit(type, formation) : std::nullopt;
     if (const auto* unit = creation->CreateUnit(this, districts, type, creation->center,
                                                 formation, use_replacement)) return unit->id;
@@ -144,8 +152,8 @@ void CityTraining::ChangeStoredPromotions(Unit& unit, Id delta) noexcept {
 void CityTraining::SetMilitaryFormation(Unit& unit, Id formation) const {
     if (unit.military_formation == formation) return;
     unit.military_formation = formation;
-    unit.health.formation = formation == 1 ? combat::MilitaryFormation::corps
-        : formation == 2 ? combat::MilitaryFormation::army : combat::MilitaryFormation::standard;
+    unit.health.formation = formation == 1 ? Combat::MilitaryFormation::corps
+        : formation == 2 ? Combat::MilitaryFormation::army : Combat::MilitaryFormation::standard;
     grants.players.at(unit.owner).RefreshFormationStrength(unit);
     if (formation != 1 && formation != 2) return;
     if (formation_report) formation_report(formation == 1 ? 0x577efb25 : 0x1c3f4eb5, unit);
@@ -163,7 +171,7 @@ void CityTraining::SetHomeCityID(Unit& unit, Hash id) noexcept {
 void CityTraining::SetHomeCityCallback(Unit& unit) const {
     if (!home_subscription) {
         if (auto* game = grants.game.components)
-            if (auto* manager = unit_lifetime::Manager::Edit(*game))
+            if (auto* manager = GameCore::Unit::Manager::Edit(*game))
                 unit.archaeology.SubscribeHome(*manager, unit);
         return;
     }
@@ -197,10 +205,10 @@ Id CityTraining::RecomputeCost(const UnitTraining& training, Id type) const {
         Id count;
         if (def.model == 6) {
             // Include the new unit even if the turn's borrowed stats view predates it.
-            std::vector<stats::Unit> units;
+            std::vector<Stats::Unit> units;
             units.reserve(player.units.size());
             for (const auto& [id, unit] : player.units) units.push_back(View(player, unit));
-            const stats::Stats live{stats.treasury, stats.congress, units};
+            const GameCore::Player::Stats live{stats.treasury, stats.congress, units};
             count = live.GetNumUnitsOfType(type, 0, false, false);
         } else if (def.model == 1) {
             count = std::max(scaling.tech_percent, scaling.civic_percent);
@@ -217,9 +225,9 @@ bool CityTraining::Blocked(Id type, PlotCoord location, bool stop_at_first) cons
 }
 
 // Linux XP2 RVA 0x28b9740
-CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const DistrictProduction* districts,
+CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const GameCore::City::Districts* districts,
     Id type, PlotCoord requested, Id formation, bool use_replacement) const {
-    if (!source || !source->city || static_cast<Hash>(owner) > initialization::Initializer::scratch_id)
+    if (!source || !source->city || static_cast<Hash>(owner) > Initialization::Initializer::scratch_id)
         return nullptr;
     auto& player = grants.State(owner);
     if (use_replacement) {
@@ -283,13 +291,13 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
     if (!location.IsValid()) return nullptr;
     if (grants.game.manager_initialized && !grants.game.GetPlayer(owner)) return nullptr;
     const auto hash = def.hash ? def.hash : unit_type.hash;
-    auto* unit = grants.InitUnit(owner, initialization::invalid, hash, city);
+    auto* unit = grants.InitUnit(owner, Initialization::invalid, hash, city);
     if (!unit) return nullptr;
     SetMilitaryFormation(*unit, formation);
     const auto* district = district_map ? district_map->GetDistrictAt(location) : nullptr;
     auto& moving = player.movement.units.at(unit->id);
     if (district && district->complete && moving.GetDomain() == 1 && district->GetAirSlots() > 0 && pairing) {
-        pairing->AddChild(district->key, unit_lifetime::GetComponentID(*unit));
+        pairing->AddChild(district->key, UnitLifetime::GetComponentID(*unit));
     }
     // The definition is read again after the initialization and pairing signals.
     if (def.tracks_religion) {
@@ -314,7 +322,7 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
         auto* heroes = grants.hero_manager;
         const auto* cities = territory && territory->players.contains(owner)
             ? &territory->players.at(owner) : grants.game.players.at(owner).GetCities();
-        const found_city::Record* origin = cities ? teleport_operations::FindCity(*cities, city) : nullptr;
+        const GameCore::City::Instance* origin = cities ? TeleportOperations::FindCity(*cities, city) : nullptr;
         if (!origin && heroes) origin = heroes->FindCity(owner, city);
         grants.game.GetSignals().unit_initialized.Emit(unit, origin);
         if (created) created(*unit, city);
@@ -324,4 +332,4 @@ CityTraining::Unit* CityTraining::CreateUnit(const UnitTraining* source, const D
     return unit;
 }
 
-} // namespace c6
+} // namespace Simulation

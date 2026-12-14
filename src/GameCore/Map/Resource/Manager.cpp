@@ -11,7 +11,7 @@
 namespace GameCore::Map::Resource {
 
 // Linux XP2 RVA 0x2bcb9e0
-bool Manager::IsResourceVisible(const c6::plot_yield::Rules& rules, int player, int resource) {
+bool Manager::IsResourceVisible(const GameCore::Map::Improvement::Yields& rules, int player, int resource) {
     if (player == -1) return resource != -1;
     const auto* viewer = rules.players.slots.at(player).player;
     if (!viewer) throw std::logic_error("missing resource viewer");
@@ -19,15 +19,15 @@ bool Manager::IsResourceVisible(const c6::plot_yield::Rules& rules, int player, 
 }
 
 // Linux XP2 RVA 0x2bcba00
-bool Manager::IsResourceVisible(const c6::plot_yield::Rules& rules,
-    const c6::plot_yield::Player& player, int resource) {
+bool Manager::IsResourceVisible(const GameCore::Map::Improvement::Yields& rules,
+    const Simulation::PlotYield::Player& player, int resource) {
     return rules.IsResourceVisible(player, resource);
 }
 
 // Linux XP2 RVA 0x2bcbed0
-bool Manager::MoveHiddenResource(c6::harvest::World& world, const c6::wonders::World& land,
-    const c6::Map::Plot& origin) {
-    using c6::found_city::CityHexspace;
+bool Manager::MoveHiddenResource(Simulation::Harvest::World& world, const Simulation::Wonders::World& land,
+    const GameCore::Map::IInstance::Plot& origin) {
+    using Simulation::FoundCity::CityHexspace;
     struct PotentialLocation {
         int plot, score;
         // Linux XP2 RVA 0x2bcd020
@@ -54,8 +54,8 @@ bool Manager::MoveHiddenResource(c6::harvest::World& world, const c6::wonders::W
 }
 
 // Linux XP2 RVA 0x2bcc040
-int Manager::ScorePlotForResourceMove(const c6::harvest::World& world, const c6::wonders::World& land,
-    const c6::Map::Plot& origin, const c6::Map::Plot& target, unsigned int index) {
+int Manager::ScorePlotForResourceMove(const Simulation::Harvest::World& world, const Simulation::Wonders::World& land,
+    const GameCore::Map::IInstance::Plot& origin, const GameCore::Map::IInstance::Plot& target, unsigned int index) {
     const auto& rules = world.build.yields;
     const auto& from = rules.plots.at(origin.index);
     if (!world.reveal.CanHaveResource(&target, from.resource, false, land)) return 0;
@@ -69,15 +69,15 @@ int Manager::ScorePlotForResourceMove(const c6::harvest::World& world, const c6:
 }
 
 // Linux XP2 RVA 0x2bcc1d0
-bool Manager::CanAccessResourceForUnitProduction(const c6::CityBuildQueue& city,
+bool Manager::CanAccessResourceForUnitProduction(const GameCore::City::BuildQueue& city,
     const Definition::CivilizationLevel* ownerLevel, const Game::GlobalParameters& parameters,
-    int domain, int resource, c6::ProductionDiagnostics* results) {
+    int domain, int resource, Simulation::ProductionDiagnostics* results) {
     if (ownerLevel && ownerLevel->IsIgnoresUnitStrategicResourceRequirements()) return true;
     const auto* training = city.effects.units;
     if (!training || !training->resources) throw std::logic_error("missing production resources");
     const auto& stock = *training->resources;
-    const auto owned = stock.GetResourceAmount(resource, c6::ResourceOwnership::Owned, true);
-    const auto imported = stock.GetResourceAmount(resource, c6::ResourceOwnership::Imported, true);
+    const auto owned = stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned, true);
+    const auto imported = stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Imported, true);
     const int amount = static_cast<int>(static_cast<unsigned int>(owned) + imported);
     const int anywhere = parameters.STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE();
     if (amount >= anywhere || (amount > 0 && stock.IsFullAccessOneStrategic())) return true;
@@ -87,18 +87,18 @@ bool Manager::CanAccessResourceForUnitProduction(const c6::CityBuildQueue& city,
     if (results && districts) {
         const auto district = districts->player.GetMilitaryDomainDistrict(domain);
         if (static_cast<unsigned int>(resource) < districts->world.defs.resources.size() && district != -1)
-            results->AddString(c6::ProductionDiagnostics::failure,
+            results->AddString(Simulation::ProductionDiagnostics::failure,
                 {"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_ACCESS", {resource, anywhere, local, district}});
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2bcc860
-bool Manager::HasResourceInTerritory(const c6::builder::World& world,
-    const c6::found_city::Player& player, int resource) {
+bool Manager::HasResourceInTerritory(const GameCore::Map::Improvement::Builder& world,
+    const Simulation::FoundCity::Player& player, int resource) {
     if (resource == -1) return false;
     for (const auto& [id, city] : player.cities) {
-        const c6::GrowthPlots area{city, world.yields, world.game.plots};
+        const Simulation::GrowthPlots area{city, world.yields, world.game.plots};
         if (area.CountLocalResourceTypes(resource, false) > 0) return true;
     }
     return false;

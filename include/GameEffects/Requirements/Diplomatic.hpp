@@ -5,12 +5,12 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 
-namespace c6::found_city { struct World; }
-namespace c6::plot_yield { struct Rules; }
-namespace c6::stats { struct Stats; }
-namespace c6::modifiers { class RequirementSystem; }
+namespace GameCore::City { struct Placement; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace GameCore::Player { struct Stats; }
+namespace GameEffects { class RequirementSystem; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct TreatySignals;
 struct CityEventSignals;
@@ -37,14 +37,14 @@ struct DiplomaticConditions {
     using Int = std::int32_t;
     CityEventSignals& cities;
     TreatySignals& treaties;
-    const found_city::World& settlements;
-    const plot_yield::Rules& plots;
-    std::function<const stats::Stats&(Int)> stats;
+    const GameCore::City::Placement& settlements;
+    const GameCore::Map::Improvement::Yields& plots;
+    std::function<const GameCore::Player::Stats&(Int)> stats;
     std::function<std::span<const PlotCoord>(Int observer)> camps;
     std::function<std::span<const KnownUnitType>(Int observer, Int player)> known_units;
     std::function<DiplomaticArguments(const Parameters&)> arguments{};
     RelationQueries::Pair friendship_ended{};
-    bool Register(modifiers::RequirementSystem&, std::uint32_t, std::string_view);
+    bool Register(GameEffects::RequirementSystem&, std::uint32_t, std::string_view);
 };
 
 class DiplomaticRequirement : public RelationRequirement {
@@ -55,16 +55,20 @@ protected:
     DiplomaticConditions& data_;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x237c980
 // Linux XP2 RVA 0x237c9e0
-class PlayerCivilized final : public DiplomaticRequirement {
+class PlayerCivilized final : public Simulation::Requirements::DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x2518530
-    explicit PlayerCivilized(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
+    explicit PlayerCivilized(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnTurnStarted(const PlayerView*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnTurnStarted(const Simulation::Requirements::PlayerView*);
 private:
     Int cleared_ = 1, ignored_ = 1, distance_ = 10, threshold_ = 0;
     bool below_ = false;
@@ -75,14 +79,14 @@ public:
 
 // Linux XP2 RVA 0x2386a10
 // Linux XP2 RVA 0x2386a70
-class PlayerIsNotWarmonger final : public DiplomaticRequirement {
+class PlayerIsNotWarmonger final : public Simulation::Requirements::DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x252fd00
-    explicit PlayerIsNotWarmonger(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
+    explicit PlayerIsNotWarmonger(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerTurnStart(const PlayerView*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerTurnStart(const Simulation::Requirements::PlayerView*);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -90,14 +94,14 @@ public:
 
 // Linux XP2 RVA 0x23b5ca0
 // Linux XP2 RVA 0x23b5d00
-class NearCultureBorder final : public DiplomaticRequirement {
+class NearCultureBorder final : public Simulation::Requirements::DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x25b4f50
-    explicit NearCultureBorder(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
+    explicit NearCultureBorder(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerTurnStart(const PlayerView*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerTurnStart(const Simulation::Requirements::PlayerView*);
 private:
     Int distance_ = 2, units_ = 3, lookback_ = 10;
 
@@ -107,13 +111,13 @@ public:
 
 // Linux XP2 RVA 0x23bf800
 // Linux XP2 RVA 0x23bf860
-class PlayerIsSameReligion final : public DiplomaticRequirement {
+class PlayerIsSameReligion final : public Simulation::Requirements::DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x25ca610
-    explicit PlayerIsSameReligion(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
+    explicit PlayerIsSameReligion(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     bool ArePlayersFollowingSameReligion(Int first, Int second) const;
     void OnCityConverted(View actor, View recipient);
 
@@ -123,13 +127,13 @@ public:
 
 // Linux XP2 RVA 0x23c0240
 // Linux XP2 RVA 0x23c03b0
-class PlayerIsSharingInfo final : public DiplomaticRequirement {
+class PlayerIsSharingInfo final : public Simulation::Requirements::DiplomaticRequirement {
 public:
     // Linux XP2 RVA 0x25cbe10
-    explicit PlayerIsSharingInfo(DiplomaticConditions& events) : DiplomaticRequirement(events) {}
+    explicit PlayerIsSharingInfo(Simulation::Requirements::DiplomaticConditions& events) : Simulation::Requirements::DiplomaticRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnUpdate(View first, View second);
 private:
     bool well_ = true;
@@ -138,4 +142,4 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

@@ -15,21 +15,21 @@
 #include <tuple>
 
 namespace {
-using namespace c6::emergency;
+using namespace Simulation::Emergency;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    c6::congress::Manager session;
-    c6::diplomacy::Manager diplomacy;
-    Manager m{session, diplomacy};
-    c6::religion::PlayerReligion religion{2};
-    c6::found_city::Record city{{2, 9}, religion};
-    c6::Treasury treasury{0};
-    c6::stats::Stats stats{treasury, session.players[0]};
-    std::array<c6::diplomacy::PlayerDiplomacy, 4> players{};
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
+    GameCore::Emergency::Manager m{session, diplomacy};
+    GameCore::Player::Religion religion{2};
+    GameCore::City::Instance city{{2, 9}, religion};
+    GameCore::Player::Treasury treasury{0};
+    GameCore::Player::Stats stats{treasury, session.players[0]};
+    std::array<GameCore::Player::Diplomacy, 4> players{};
     Definition& d = m.definitions[7];
 
     Fixture() {
@@ -68,10 +68,10 @@ struct Fixture {
 };
 
 void test_loyalty() {
-    c6::test::ConstructionFixture world;
-    c6::city_transfer::World transfers{world.cities};
-    c6::city_transfer::Player owner{transfers, 2};
-    c6::city_transfer::Roster roster{owner};
+    Simulation::Test::ConstructionFixture world;
+    Simulation::CityTransfer::World transfers{world.cities};
+    Simulation::CityTransfer::Player owner{transfers, 2};
+    Simulation::CityTransfer::Roster roster{owner};
     world.processor.players[2].valid = true;
     world.gameplay.Initialize(91);
     Events events;
@@ -129,7 +129,7 @@ void test_nuclear_start() {
     f.d.trigger = 0xf4a7407b;
     f.d.target_requirements = "target";
     f.session.current_turn = 17;
-    c6::initialization::Player target;
+    GameCore::Player::Instance target;
     target.id = 2;
     auto& entries = f.session.emergencies.entries;
     Instance data;
@@ -157,29 +157,29 @@ void test_nuclear_start() {
 }
 
 void test_manager_access() {
-    namespace cc = c6::components;
-    c6::congress::Manager session;
-    c6::diplomacy::Manager diplomacy;
+    namespace cc = Simulation::Components;
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
     Events events;
-    Manager manager(session, diplomacy);
+    GameCore::Emergency::Manager manager(session, diplomacy);
     check(session.emergency_manager == &manager && !manager.EditParent() &&
           manager.signals.empty() && manager.triggers.empty() && manager.score_handles.empty() &&
           !manager.destroyed && !manager.player_turn, "initial emergency state");
     cc::Context context;
     cc::Game game(context, {});
-    check(!Manager::Get(game), "missing emergency manager");
+    check(!GameCore::Emergency::Manager::Get(game), "missing emergency manager");
     game.AddComponent(std::make_unique<cc::EmergencyComponent>(manager), "EmergencyManager");
     game.emergency_index = 0;
-    check(Manager::Get(game) == &manager, "emergency manager is the live component");
+    check(GameCore::Emergency::Manager::Get(game) == &manager, "emergency manager is the live component");
     manager.Initialize(&events);
     check(manager.EditParent() == &events, "event parent bound by initialization");
     manager.Uninitialize();
 }
 
 void test_definition_access() {
-    c6::congress::Manager session;
-    c6::diplomacy::Manager diplomacy;
-    Manager manager(session, diplomacy);
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
+    GameCore::Emergency::Manager manager(session, diplomacy);
     check(!manager.size() && !manager.At(0) && !manager.Find(0), "empty emergency catalog");
     auto& first = manager.definitions[0];
     auto& last = manager.definitions[1];
@@ -345,7 +345,7 @@ void test_triggers() {
     m.CheckAidRequestStart(2, 4, 1, 1, 7);
     check(entries.back().data == data.data && data.GetData(1).front() == 2, "aid threshold equality");
     entries.clear();
-    c6::diplomacy::DiplomaticRelations relations(4);
+    GameCore::Game::DiplomaticRelations relations(4);
     f.players[2].player = 2;
     m.diplomatic_relations = &relations;
     m.military_aid_min = 8;
@@ -390,11 +390,11 @@ void test_score_events() {
     m.ScoreOnGreatPersonPoints(0, 7, 2, rule);
     check(reports == 2 && e.scores[0] == 8, "matching project and positive class points");
 
-    c6::combat::MeleeUnit a, b;
+    Simulation::Combat::MeleeUnit a, b;
     a.owner = 0;
     a.combat = 10;
     b.owner = 2;
-    c6::combat::ProposedCombat p{&a, {}, nullptr, 2};
+    Simulation::Combat::ProposedCombat p{&a, {}, nullptr, 2};
     m.ScoreOnAttackedEnemyCity({p, 0xc2f3d823, false}, s);
     m.ScoreOnAttackedEnemyCity({p, 0xc2f3d823, true}, s);
     m.ScoreOnReligionAttack({p, 0x58e7998b}, s);
@@ -413,10 +413,10 @@ void test_score_events() {
     m.ScoreOnAtWarPerTurn(s);
     check(e.scores[0] == 36, "war against target only");
 
-    c6::deals::Context ctx;
-    c6::deals::Instance deal(ctx, 0, 2);
-    deal.items.emplace_back(std::make_unique<c6::deals::Gold>(ctx, 0, 2, 0, 3));
-    deal.items.emplace_back(std::make_unique<c6::deals::Gold>(ctx, 0, 2, 5, 4));
+    Simulation::Deals::Context ctx;
+    GameCore::Diplomacy::Deal::Instance deal(ctx, 0, 2);
+    deal.items.emplace_back(std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(ctx, 0, 2, 0, 3));
+    deal.items.emplace_back(std::make_unique<GameCore::Diplomacy::Deal::Item::Gold>(ctx, 0, 2, 5, 4));
     m.ScoreOnGoldPerTurn(0, 2, deal, s);
     m.ScoreOnGoldFromDeal(0, 2, deal, s);
     check(e.scores[0] == 36, "nongift ignored");
@@ -432,13 +432,13 @@ void test_score_events() {
     m.ScoreOnGoldPerTurnReneged(0, 2, *deal.items.back(), s);
     check(e.scores[0] == 50, "subtract remaining turns at cancellation");
 
-    c6::movement::Unit unit{};
+    Simulation::Movement::Unit unit{};
     unit.religion = 1;
-    c6::skip_turn::Operations live, dead;
+    Simulation::SkipTurn::Operations live, dead;
     dead.delayed_death = true;
     m.units[0] = std::vector<UnitView>{{unit, live}, {unit, dead}, {unit, live}};
     m.units.try_emplace(2);
-    m.owning_city = [&](c6::PlotCoord) { return &f.city; };
+    m.owning_city = [&](Simulation::PlotCoord) { return &f.city; };
     m.ScoreOnReligionInEnemyTerritory(s);
     check(e.scores[0] == 54, "each live religious unit at goal city");
     Events events;
@@ -508,19 +508,19 @@ void test_listeners() {
     check(reports == 4, "one player listener after reset");
 
     f.session.alive_majors = {0, 2};
-    c6::score::Player empire, empty;
-    c6::CityBuildings buildings{{{}, {1}}};
-    c6::score::CityView views[]{{f.city.city, buildings}};
-    c6::score::District districts[]{{1, true, true}};
+    Simulation::Score::Player empire, empty;
+    GameCore::City::Buildings buildings{{{}, {1}}};
+    Simulation::Score::CityView views[]{{f.city.city, buildings}};
+    Simulation::Score::District districts[]{{1, true, true}};
     empire.cities = views;
     empire.districts = districts;
     m.scores = {{0, &empire}, {2, &empty}};
-    c6::movement::Unit unit{};
+    Simulation::Movement::Unit unit{};
     unit.combat = 1;
-    c6::skip_turn::Operations live;
+    Simulation::SkipTurn::Operations live;
     m.units[0] = std::vector<UnitView>{{unit, live}};
     m.units.try_emplace(2);
-    m.plot_owner = [](c6::PlotCoord) { return 2; };
+    m.plot_owner = [](Simulation::PlotCoord) { return 2; };
     m.OnMilitaryTurn(rule.score, 0);
     m.OnBuildingTurn(*buildings_rule.building, 0);
     m.OnDistrictTurn(*districts_rule.district, 0);
@@ -625,9 +625,9 @@ void test_start() {
     f.session.current_turn = 13;
     f.session.discussion_definitions = {{4, 104, 7}};
     f.session.discussions = {{2, 0, 4}};
-    f.session.segment = c6::world::Congress::special;
+    f.session.segment = Simulation::World::Congress::special;
     e->members.clear();
-    c6::Random rng;
+    GameCore::Random rng;
     f.session.OnNewPhaseStarted(-1, rng);
     check(e->GetNumMembers() == 2 && rng.calls == 0, "special session prepares invitees");
     auto& ballot = f.session.discussions.front();
@@ -832,7 +832,7 @@ void test_effects() {
             steps.push_back("end");
         }
     };
-    EmergencySignal signal{3, e, 7};
+    GameCore::Emergency::EmergencySignal signal{3, e, 7};
     check(signal.player == 3 && signal.target == 2 && signal.start == 10 &&
           signal.type == 7 && signal.event == 7, "signal snapshot");
     m.ApplyEmergency(&e);
@@ -1045,10 +1045,10 @@ void test_sources() {
     m.ScoreOnBadCO2PerTurn({7, -501});
     check(e.scores[0] == 17, "bad CO2 truncated toward zero");
 
-    c6::score::Player empire;
-    c6::CityBuildings buildings{{{}, {1}, {2}}};
-    c6::score::CityView views[]{{f.city.city, buildings}};
-    c6::score::District districts[]{{1, true, true}, {2, false, false}, {2, true, false}};
+    Simulation::Score::Player empire;
+    GameCore::City::Buildings buildings{{{}, {1}, {2}}};
+    Simulation::Score::CityView views[]{{f.city.city, buildings}};
+    Simulation::Score::District districts[]{{1, true, true}, {2, false, false}, {2, true, false}};
     empire.cities = views;
     empire.districts = districts;
     m.scores[0] = &empire;
@@ -1059,9 +1059,9 @@ void test_sources() {
     m.ScoreFromDistrict({7, 5, 0, {1, 2}});
     m.ScoreFromDistrict({7, 2, 1, {2}});
     check(e.scores[0] == 34, "complete districts include pillaged");
-    c6::movement::Unit soldier{}, civilian{};
+    Simulation::Movement::Unit soldier{}, civilian{};
     soldier.combat = 1;
-    c6::skip_turn::Operations active, dead;
+    Simulation::SkipTurn::Operations active, dead;
     dead.delayed_death = true;
     auto& other = f.active(3);
     f.session.alive_majors = {0, 2, 3};
@@ -1069,7 +1069,7 @@ void test_sources() {
         {0, {{civilian, active}, {soldier, dead}, {soldier, active}, {soldier, active}}},
         {2, {}}, {3, {}}};
     int lookups = 0;
-    m.ScoreOnMilitaryInEnemyTerritory({7, 6}, units, [&](c6::PlotCoord) {
+    m.ScoreOnMilitaryInEnemyTerritory({7, 6}, units, [&](Simulation::PlotCoord) {
         ++lookups;
         return 2;
     });

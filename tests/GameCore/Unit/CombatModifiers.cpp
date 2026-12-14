@@ -16,8 +16,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::combat;
+using namespace Simulation;
+using namespace Simulation::Combat;
 using Int = std::int32_t;
 constexpr Int high = std::numeric_limits<Int>::max();
 constexpr Int low = std::numeric_limits<Int>::min();
@@ -26,31 +26,31 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : skip_turn::Effects {
-    Random random;
-    initialization::StartingUnit unit{0, 0, 7};
+struct Fixture : SkipTurn::Effects {
+    GameCore::Random random;
+    GameCore::Unit::Instance unit{0, 0, 7};
     MeleeUnit& health = unit.health;
-    movement::Unit move;
-    skip_turn::Context context{};
-    skip_turn::Manager manager{move, unit.operations, nullptr, context, *this};
+    Simulation::Movement::Unit move;
+    SkipTurn::Context context{};
+    GameCore::Unit::Operations::Manager manager{move, unit.operations, nullptr, context, *this};
     TurnUnit turn{move, health, unit.operations};
     UnitMaintenance maintenance{turn};
     PlayerPromotions promotions{random, 5, {}, {}};
     bool promote = false, notice = false;
-    UnitExperience xp{unit, health, promotions, promote, notice};
-    ranged_operations::Actor actor{manager, maintenance, {xp}};
-    coastal_raid::Modifiers raid;
-    unit_pillage::Modifiers pillage;
-    CombatModifiers modifiers{actor, raid, pillage};
+    GameCore::Unit::Experience xp{unit, health, promotions, promote, notice};
+    RangedOperations::Actor actor{manager, maintenance, {xp}};
+    CoastalRaid::Modifiers raid;
+    UnitPillage::Modifiers pillage;
+    GameCore::Unit::CombatModifiers modifiers{actor, raid, pillage};
 
     std::optional<bool> CanStartOperation(Int, Int, Int) override { throw std::logic_error("operation"); }
-    void Send(Int, movement::Id, skip_turn::Event) override { throw std::logic_error("send"); }
+    void Send(Int, Simulation::Movement::Id, SkipTurn::Event) override { throw std::logic_error("send"); }
     void ProcessPending() override { throw std::logic_error("pending"); }
     void UpdateEndTurnBlockingState(Int) override { throw std::logic_error("blocking"); }
 };
 
 void movement_state() {
-    using namespace c6::movement;
+    using namespace Simulation::Movement;
     Unit unit;
     auto& m = unit.modifiers;
     unit.base_moves = 3;
@@ -59,7 +59,7 @@ void movement_state() {
     m.embarked_bonus = 5;
     m.diplomatic_bonus = 1;
     m.plot_cost = 1;
-    m.territory = movement::Territory::friendly;
+    m.territory = Simulation::Movement::Territory::friendly;
     m.ChangeExtraMoves(-2);
     m.ChangeClearTerrainStartMovement(-1);
     m.ChangeFriendlyTerritoryStartMovement(-2);
@@ -72,7 +72,7 @@ void movement_state() {
     m.ChangeEnemyTerritoryStartMovement(4);
     check(m.GetClearTerrainStartMovement() == 2 && m.GetFriendlyTerritoryStartMovement() == 3
         && m.GetEnemyTerritoryStartMovement() == 4 && unit.GetMaxMoves() == 7, "friendly and clear");
-    m.territory = movement::Territory::enemy;
+    m.territory = Simulation::Movement::Territory::enemy;
     check(unit.GetMaxMoves() == 8, "enemy and clear");
     m.ChangeClearTerrainStartMovement(high);
     m.ChangeFriendlyTerritoryStartMovement(high);
@@ -102,7 +102,7 @@ void movement_state() {
         && !m.GetEnemyTerritoryStartMovement() && !m.GetJumpRange(), "movement amounts reset");
     check(m.GetDirectLoyaltyDamage() == 7 && unit.GetBonusAttacks() == 9 && unit.remaining_q8 == 123
         && m.embarked_base == 4 && m.embarked_bonus == 5 && m.plot_cost == 1
-        && m.territory == movement::Territory::enemy && unit.GetMaxMoves() == 4, "unrelated inputs survive");
+        && m.territory == Simulation::Movement::Territory::enemy && unit.GetMaxMoves() == 4, "unrelated inputs survive");
 }
 
 void attack_state() {
@@ -120,7 +120,7 @@ void attack_state() {
     f.move.SetCanMoveAfterAttacking(high);
     f.move.SetCanMoveAfterAttacking(1);
     check(!f.move.move_after_attacking, "wrap before floor");
-    unit_state::AttackRangeModifiers modifiers{f.unit};
+    GameCore::Unit::AttackRangeModifiers modifiers{f.unit};
     f.unit.range = 3;
     modifiers.Reset();
     check(a.GetRange() == 0, "range reset");
@@ -147,8 +147,8 @@ void kill_bonuses() {
     a.ChangeBonusPointsPerKillStrength(2, 3);
     a.ChangeBonusPointsPerKillStrength(1, 1);
     check(a.points_per_strength == std::vector<Int>{1, low}, "bounded, wrapping kill strength change");
-    great_people::AdjustUnitGreatPeoplePointsPerKill flat;
-    great_people::AdjustUnitGreatPeoplePointsPerKillStrength strength;
+    GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKill flat;
+    GameEffects::Effects::AdjustUnitGreatPeoplePointsPerKillStrength strength;
     check(!flat.Initialize() && !strength.Initialize() && flat.Apply(nullptr) && flat.Remove(nullptr) &&
           strength.Apply(nullptr) && strength.Remove(nullptr), "missing class and null units");
     check(flat.Initialize(1, 511) && flat.Apply(&a) && a.GetBonusPointsPerKill(1) == 8 &&
@@ -161,15 +161,15 @@ void kill_bonuses() {
 void range_and_walls() {
     Fixture f;
     auto& a = f.actor;
-    AdjustUnitAttackRange range;
+    GameEffects::Effects::AdjustUnitAttackRange range;
     f.unit.range = low;
     check(range.Initialize(-257) && range.Apply(f.unit) && a.GetRange() == high - 1 &&
           range.Remove(f.unit) && a.GetRange() == low && range.Initialize() && !range.amount,
           "attack range floors the Q8 amount and wraps both writes");
 
-    const ranged_operations::PromotionClasses classes{{0xf0001234, 0x10002}};
-    AdjustUnitBypassWallsPromotionClass bypass;
-    AdjustUnitEnableWallAttackPromotionClass attack;
+    const RangedOperations::PromotionClasses classes{{0xf0001234, 0x10002}};
+    GameEffects::Effects::AdjustUnitBypassWallsPromotionClass bypass;
+    GameEffects::Effects::AdjustUnitEnableWallAttackPromotionClass attack;
     check(bypass.Initialize() && attack.Initialize() && bypass.Apply(a, classes) && attack.Apply(a, classes) &&
           !a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
           "missing promotion classes have no effect");
@@ -186,7 +186,7 @@ void range_and_walls() {
 void wall_classes() {
     Fixture f;
     auto& a = f.actor;
-    const ranged_operations::PromotionClasses classes{{0xf0001234, 0x10002}};
+    const RangedOperations::PromotionClasses classes{{0xf0001234, 0x10002}};
     a.AddBypassWallsPromotionClass(9, classes);
     a.AddEnableWallAttackPromotionClass(9, classes);
     check(!a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
@@ -359,24 +359,24 @@ void flag_effect(Unit& unit, Read read, const char* why, bool default_value = fa
 }
 
 void movement_effects() {
-    using namespace c6::movement;
+    using namespace Simulation::Movement;
     Unit u;
     auto& m = u.modifiers;
-    amount_effect<AdjustUnitMovement>(u, [&] { return m.GetExtraMoves(); }, "extra moves");
-    amount_effect<AdjustUnitClearTerrainStartMovement>(u, [&] { return m.GetClearTerrainStartMovement(); },
+    amount_effect<GameEffects::Effects::AdjustUnitMovement>(u, [&] { return m.GetExtraMoves(); }, "extra moves");
+    amount_effect<GameEffects::Effects::AdjustUnitClearTerrainStartMovement>(u, [&] { return m.GetClearTerrainStartMovement(); },
                                                        "clear terrain");
-    amount_effect<AdjustUnitFriendlyTerritoryStartMovement>(u, [&] { return m.GetFriendlyTerritoryStartMovement(); },
+    amount_effect<GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement>(u, [&] { return m.GetFriendlyTerritoryStartMovement(); },
                                                             "friendly territory");
-    amount_effect<AdjustUnitEnemyTerritoryStartMovement>(u, [&] { return m.GetEnemyTerritoryStartMovement(); },
+    amount_effect<GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement>(u, [&] { return m.GetEnemyTerritoryStartMovement(); },
                                                          "enemy territory");
-    flag_effect<AdjustUnitEnterForeignLands>(u, [&] { return u.IsEnterForeignLands(); }, "foreign lands");
-    flag_effect<AdjustUnitEscortMobility>(u, [&] { return u.HasEscortMobility(); }, "escort mobility");
-    flag_effect<AdjustUnitIgnoreRivers>(u, [&] { return u.CanIgnoreRivers(); }, "rivers");
-    flag_effect<AdjustUnitIgnoreShores>(u, [&] { return u.CanIgnoreShores(); }, "shores");
-    flag_effect<AdjustUnitIgnoreCliffWalls>(u, [&] { return u.CanIgnoreCliffs(); }, "cliffs");
+    flag_effect<GameEffects::Effects::AdjustUnitEnterForeignLands>(u, [&] { return u.IsEnterForeignLands(); }, "foreign lands");
+    flag_effect<GameEffects::Effects::AdjustUnitEscortMobility>(u, [&] { return u.HasEscortMobility(); }, "escort mobility");
+    flag_effect<GameEffects::Effects::AdjustUnitIgnoreRivers>(u, [&] { return u.CanIgnoreRivers(); }, "rivers");
+    flag_effect<GameEffects::Effects::AdjustUnitIgnoreShores>(u, [&] { return u.CanIgnoreShores(); }, "shores");
+    flag_effect<GameEffects::Effects::AdjustUnitIgnoreCliffWalls>(u, [&] { return u.CanIgnoreCliffs(); }, "cliffs");
 
-    AdjustUnitMovement extra;
-    AdjustUnitClearTerrainStartMovement clear;
+    GameEffects::Effects::AdjustUnitMovement extra;
+    GameEffects::Effects::AdjustUnitClearTerrainStartMovement clear;
     u.base_moves = 4;
     u.remaining_q8 = 500;
     m.plot_cost = 1;
@@ -391,45 +391,45 @@ void combat_effects() {
     auto& h = f.health;
     auto& a = f.actor;
     auto& u = f.move;
-    amount_effect<AdjustUnitNumAttacks>(u, [&] { return u.GetBonusAttacks(); }, "attacks");
-    amount_effect<AdjustUnitBarbarianCombat>(h, [&] { return h.GetVersusBarbarian(); }, "barbarians");
-    amount_effect<AdjustUnitFriendlyTerritoryCombat>(h, [&] { return h.GetFriendlyTerritoryCombatMod(); },
+    amount_effect<GameEffects::Effects::AdjustUnitNumAttacks>(u, [&] { return u.GetBonusAttacks(); }, "attacks");
+    amount_effect<GameEffects::Effects::AdjustUnitBarbarianCombat>(h, [&] { return h.GetVersusBarbarian(); }, "barbarians");
+    amount_effect<GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat>(h, [&] { return h.GetFriendlyTerritoryCombatMod(); },
                                                     "friendly combat");
-    amount_effect<AdjustUnitHolyCitiesCombatModifier>(h, [&] { return h.GetNumberHolyCitiesCombatModifier(); },
+    amount_effect<GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier>(h, [&] { return h.GetNumberHolyCitiesCombatModifier(); },
                                                       "holy cities");
-    amount_effect<AdjustUnitMilitaryPoliciesCombatModifier>(h,
+    amount_effect<GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier>(h,
         [&] { return h.GetNumberMilitaryPoliciesCombatModifier(); }, "military policies");
-    amount_effect<AdjustUnitNeighborCombatModifier>(h, [&] { return h.GetNumberNeighborCombatModifier(); },
+    amount_effect<GameEffects::Effects::AdjustUnitNeighborCombatModifier>(h, [&] { return h.GetNumberNeighborCombatModifier(); },
                                                    "neighbors");
-    amount_effect<AdjustUnitPerLuxuryAttackModifier>(h, [&] { return h.GetPerLuxuryAttackModifier(); }, "luxury");
-    amount_effect<AdjustUnitPlunderYields>(h, [&] { return h.GetPlunderYieldModifier(); }, "plunder");
-    amount_effect<AdjustUnitStrengthReductionForDamageModifier>(h,
+    amount_effect<GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier>(h, [&] { return h.GetPerLuxuryAttackModifier(); }, "luxury");
+    amount_effect<GameEffects::Effects::AdjustUnitPlunderYields>(h, [&] { return h.GetPlunderYieldModifier(); }, "plunder");
+    amount_effect<GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier>(h,
         [&] { return h.GetStrengthReductionForDamageModifier(); }, "damage reduction");
-    amount_effect<AdjustUnitWaterProtection>(f.turn, [&] { return f.turn.GetWaterDamageResistance(); }, "water");
-    amount_effect<AdjustAdjacentLevyCombatBonus>(h, [&] { return h.GetAdjacentLevyCombatModifier(); }, "levies");
-    amount_effect<AdjustNumberAlliesCombatBonus>(h, [&] { return h.GetNumberAlliesCombatModifier(); }, "allies");
-    amount_effect<AdjustUnitAgainstDistrictCombatBonus>(h, [&] { return h.GetCombatBonusAgainstDistrict(); },
+    amount_effect<GameEffects::Effects::AdjustUnitWaterProtection>(f.turn, [&] { return f.turn.GetWaterDamageResistance(); }, "water");
+    amount_effect<GameEffects::Effects::AdjustAdjacentLevyCombatBonus>(h, [&] { return h.GetAdjacentLevyCombatModifier(); }, "levies");
+    amount_effect<GameEffects::Effects::AdjustNumberAlliesCombatBonus>(h, [&] { return h.GetNumberAlliesCombatModifier(); }, "allies");
+    amount_effect<GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus>(h, [&] { return h.GetCombatBonusAgainstDistrict(); },
                                                         "district");
-    amount_effect<AdjustUnitAntiAirStrength>(a, [&] { return GetAntiAirStrengthModifier(a); }, "anti air");
-    amount_effect<AdjustUnitPerUnusedMovementCombatBonus>(h,
+    amount_effect<GameEffects::Effects::AdjustUnitAntiAirStrength>(a, [&] { return GetAntiAirStrengthModifier(a); }, "anti air");
+    amount_effect<GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus>(h,
         [&] { return h.GetPerUnusedMovementCombatModifier(); }, "unused moves");
-    flag_effect<AdjustUnitAdvancedPillaging>(f.pillage, [&] { return f.pillage.GetAdvancedPillaging(); },
+    flag_effect<GameEffects::Effects::AdjustUnitAdvancedPillaging>(f.pillage, [&] { return f.pillage.GetAdvancedPillaging(); },
                                             "advanced pillage");
-    flag_effect<AdjustUnitBypassWalls>(a, [&] { return a.IsBypassWalls(); }, "bypass");
-    flag_effect<AdjustUnitCannotAttack>(a, [&] { return a.IsCannotAttack(); }, "cannot attack");
-    flag_effect<AdjustUnitEnableWallAttack>(a, [&] { return a.IsEnableWallAttack(); }, "wall attack");
-    flag_effect<AdjustUnitForceRetreat>(a, [&] { return CanForceRetreat(a); }, "retreat");
-    flag_effect<AdjustUnitNoReductionForDamage>(h, [&] { return h.IsNoReductionForDamage(); }, "no reduction", true);
-    flag_effect<AdjustUnitIgnoreRangedVsDistrictPenalty>(a,
+    flag_effect<GameEffects::Effects::AdjustUnitBypassWalls>(a, [&] { return a.IsBypassWalls(); }, "bypass");
+    flag_effect<GameEffects::Effects::AdjustUnitCannotAttack>(a, [&] { return a.IsCannotAttack(); }, "cannot attack");
+    flag_effect<GameEffects::Effects::AdjustUnitEnableWallAttack>(a, [&] { return a.IsEnableWallAttack(); }, "wall attack");
+    flag_effect<GameEffects::Effects::AdjustUnitForceRetreat>(a, [&] { return CanForceRetreat(a); }, "retreat");
+    flag_effect<GameEffects::Effects::AdjustUnitNoReductionForDamage>(h, [&] { return h.IsNoReductionForDamage(); }, "no reduction", true);
+    flag_effect<GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty>(a,
         [&] { return a.GetIgnoreRangedVsDistrictPenalty(); }, "district penalty");
 
-    AdjustUnitWMDProtection protection;
+    GameEffects::Effects::AdjustUnitWMDProtection protection;
     check(protection.Initialize(-257, 513) && protection.Apply(f.turn) && h.GetWMDBlastResistance() == -2
         && f.turn.GetWMDFalloutResistance() == 2, "independent Q8 resistance amounts");
     check(protection.Remove(f.turn) && !h.GetWMDBlastResistance() && !f.turn.GetWMDFalloutResistance()
         && protection.Initialize() && !protection.blast && !protection.fallout, "resistance removal and defaults");
 
-    AdjustUnitDiploVizCombatModifier visibility;
+    GameEffects::Effects::AdjustUnitDiploVizCombatModifier visibility;
     check(visibility.Initialize(1025) && visibility.Apply(h) && h.GetEachDiploVizCombatModifier() == 4
         && !h.GetHigherDiploVizCombatModifier() && visibility.Remove(h) && !h.GetEachDiploVizCombatModifier(),
         "default visibility branch");
@@ -439,7 +439,7 @@ void combat_effects() {
         "opponent delta branch and non-invertible cap");
     check(visibility.Initialize() && !visibility.delta && !visibility.amount, "visibility defaults");
 
-    AdjustUnitCombatStrength strength;
+    GameEffects::Effects::AdjustUnitCombatStrength strength;
     auto values = [&] {
         return std::array{h.GetCombatStrengthModifier(), GetRangedStrengthModifier(f.turn),
                           h.GetBombardStrengthModifier(), GetAntiAirStrengthModifier(a)};
@@ -454,7 +454,7 @@ void combat_effects() {
         check(strength.Initialize(-257, name) && strength.Apply(a) && values() == expected
             && strength.Remove(a) && values() == zero, "combat strength selector");
     }
-    check(strength.Initialize() && !strength.amount && strength.type == AdjustUnitCombatStrength::Type::melee,
+    check(strength.Initialize() && !strength.amount && strength.type == GameEffects::Effects::AdjustUnitCombatStrength::Type::melee,
           "default melee");
     check(!f.random.GetCallCount(), "effects do not draw randomness");
 }
@@ -486,9 +486,9 @@ void shared_bonuses() {
         && !GetNumberHolyCitiesCombatBonus(&unit, -1, 5)
         && GetNumberHolyCitiesCombatBonus(&unit, 0, 5) == -15 * 256, "created religion and signed holy sites");
 
-    policies::Rules rules{};
+    Policies::Rules rules{};
     rules.policies = {{0}, {1}, {0}};
-    policies::PlayerPolicies player{rules};
+    Policies::PlayerPolicies player{rules};
     player.slots = {{0, 0}, {1, 1}, {4, 2}, {0, -1}};
     unit.ChangeNumberMilitaryPoliciesCombatModifier(4);
     missing.ChangeNumberMilitaryPoliciesCombatModifier(4);
@@ -516,11 +516,11 @@ void combat_integration() {
     h.owned_luxuries = 2;
     h.alliances = 3;
     h.remaining_moves_q8 = 384;
-    AdjustUnitBarbarianCombat barb;
-    AdjustUnitPerLuxuryAttackModifier luxury;
-    AdjustNumberAlliesCombatBonus allies;
-    AdjustUnitPerUnusedMovementCombatBonus moves;
-    AdjustUnitNoReductionForDamage wounded;
+    GameEffects::Effects::AdjustUnitBarbarianCombat barb;
+    GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier luxury;
+    GameEffects::Effects::AdjustNumberAlliesCombatBonus allies;
+    GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus moves;
+    GameEffects::Effects::AdjustUnitNoReductionForDamage wounded;
     check(barb.Initialize(-257) && barb.Apply(h) && luxury.Initialize(3 * 256) && luxury.Apply(h)
         && allies.Initialize(256) && allies.Apply(h) && moves.Initialize(2 * 256) && moves.Apply(h)
         && wounded.Initialize() && wounded.Apply(h), "apply combat effects");

@@ -10,7 +10,7 @@ int sqlite3_open(const char*, sqlite3**);
 int sqlite3_close(sqlite3*);
 }
 
-namespace c6::test {
+namespace Simulation::Test {
 
 template<class Row>
 void ResolveCostGroup(Row& row, const char* group) {
@@ -25,4 +25,4 @@ void ResolveCostGroup(Row& row, const char* group) {
     row.ResolveProperties(query.get());
 }
 
-} // namespace c6::test
+} // namespace Simulation::Test

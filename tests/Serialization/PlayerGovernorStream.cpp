@@ -11,14 +11,13 @@
 #include <sstream>
 
 namespace {
-using namespace c6;
-namespace init = c6::initialization;
+using namespace Simulation;
+namespace init = Simulation::Initialization;
 using init::Id;
 using init::Hash;
 using init::PlayerGovernorStream;
-using governors::Instance;
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
@@ -39,12 +38,12 @@ std::string fields(auto... values) {
 
 constexpr Hash governor = 0xf0020103u, title = 0x80101112u;
 struct Fixture {
-    identity::Player player{{}, 0};
-    identity::Context world{};
-    governors::Rules rules{};
-    governors::Governors state{player, world, rules};
+    GameCore::Player::CulturalIdentity player{{}, 0};
+    Identity::Context world{};
+    Governors::Rules rules{};
+    GameCore::Player::Governors state{player, world, rules};
     PlayerGovernorStream codec{state};
-    Random rng;
+    GameCore::Random rng;
     Fixture() {
         rules.governors.resize(2);
         rules.governors[0].hash = 100;
@@ -141,7 +140,7 @@ void definitions() {
     check(legacy.get() == '!', "skip both legacy arrays");
     check(c.PromotionIndex(title) == 0 && c.PromotionIndex(1) == 1 &&
           c.PromotionIndex(999) == -1, "promotion references");
-    Instance g(f.rules);
+    GameCore::Governor::Instance g(f.rules);
     g.SetPromotion(1);
     std::ostringstream out;
     check(c.WritePromotions(out, g) && out.str() == fields(2, title, false, 200, true), "promotion order");
@@ -193,7 +192,7 @@ void grievances() {
 
 std::string instance_bytes(Id version) {
     auto wire = fields(version, 0x30003u, governor, 3) + std::string("a\0b", 3) +
-                fields(NotificationTarget{0, 2, 42}, 0, 91, 8);
+                fields(GameCore::Player::ComponentID{0, 2, 42}, 0, 91, 8);
     if (version >= 5) wire += fields(-2, 3);
     if (version >= 16) wire += fields(-4, 5);
     if (version >= 2) wire += fields(true);
@@ -208,7 +207,7 @@ std::string instance_bytes(Id version) {
     if (version >= 13) wire += fields(13);
     if (version >= 14) wire += fields(14);
     if (version >= 3)
-        wire += fields(2, NotificationTarget{4, 2, 35}, -8, NotificationTarget{0, 2, 42}, 5);
+        wire += fields(2, GameCore::Player::ComponentID{4, 2, 35}, -8, GameCore::Player::ComponentID{0, 2, 42}, 5);
     if (version >= 4) wire += fields(2, title, true, 200, false, true);
     if (version >= 9) wire += fields(1, 1, -7, 12);
     return wire;
@@ -216,7 +215,7 @@ std::string instance_bytes(Id version) {
 
 void instances() {
     Fixture f;
-    Instance g(f.rules);
+    GameCore::Governor::Instance g(f.rules);
     for (Id v = 16; v >= 1; --v) {
         std::istringstream in(instance_bytes(v) + "!");
         f.codec.ReadInstance(in, g);
@@ -241,7 +240,7 @@ void instances() {
         }
     }
     auto repeated = instance_bytes(3);
-    repeated.replace(repeated.size() - 12, 12, fields(NotificationTarget{4, 2, 35}, 31));
+    repeated.replace(repeated.size() - 12, 12, fields(GameCore::Player::ComponentID{4, 2, 35}, 31));
     std::istringstream overlay(repeated);
     f.codec.ReadInstance(overlay, g);
     check(g.turns.at({4, 35}) == 31 && g.turns.at({0, 42}) == 5, "map assignment preserves absent keys");
@@ -390,30 +389,30 @@ void manager_versions() {
 }
 
 void player_body() {
-    test::ConstructionFixture game;
+    Test::ConstructionFixture game;
     game.game.InitializePlayerManager();
     auto& p = *game.game.AllocateInstance(0);
     p.game = &game.game;
     game.gameplay.Initialize(181);
     auto& owner = game.grants.State(0);
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{game.techs, owner.techs, owner.treasury, game.culture, owner.culture, influence, resources};
     Fixture f;
     f.player.Initialize(p);
-    governors::Site site{42, game.city.identity};
+    Governors::Site site{42, game.city.identity};
     f.state.cities = {&site, 1};
     upkeep.governors = &f.state;
-    city_transfer::World transfer{game.cities};
+    CityTransfer::World transfer{game.cities};
     transfer.pressure.alive = {&f.player, 1};
     transfer.city_rules[0].governors = &f.state;
-    city_transfer::Player active{transfer, 0};
-    city_transfer::Roster roster(active);
+    CityTransfer::Player active{transfer, 0};
+    CityTransfer::Roster roster(active);
     roster.manager.upkeep = &upkeep;
     game.city.identity.outgoing_destinations = {0, 1, 0};
     init::PlayerStream stream{game.config};
     auto& formations = owner.movement.formations;
-    player_effects::Bonuses bonuses{p};
+    PlayerEffects::Bonuses bonuses{p};
     std::vector<Id> goodies;
     init::PlayerRecords records{formations, goodies, bonuses};
     records.governor_stream = &f.codec;
@@ -473,7 +472,7 @@ void player_body() {
 }
 
 void archived() {
-    governors::Rules rules;
+    Governors::Rules rules;
     Hash n;
     Read(std::cin, n);
     rules.governors.resize(n);
@@ -481,11 +480,11 @@ void archived() {
     Read(std::cin, n);
     rules.promotions.resize(n);
     for (auto& p : rules.promotions) Read(std::cin, p.hash);
-    identity::Context world{};
+    Identity::Context world{};
     Id owner = 0;
     while (std::cin.peek() != EOF) {
-        identity::Player player{{}, owner++};
-        governors::Governors state{player, world, rules};
+        GameCore::Player::CulturalIdentity player{{}, owner++};
+        GameCore::Player::Governors state{player, world, rules};
         PlayerGovernorStream stream{state};
         stream.ReadGovernors(std::cin);
         stream.ReadIdentity(std::cin);

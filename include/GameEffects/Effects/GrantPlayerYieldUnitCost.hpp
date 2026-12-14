@@ -9,11 +9,11 @@ class GrantPlayerYieldUnitCost : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit GrantPlayerYieldUnitCost(c6::modifiers::AttachmentBindings&);
+    explicit GrantPlayerYieldUnitCost(Simulation::Modifiers::AttachmentBindings&);
     ~GrantPlayerYieldUnitCost() override;
-    using UnitEffect::Apply;
-    using UnitEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
+    using GameEffects::Effects::UnitEffect::Apply;
+    using GameEffects::Effects::UnitEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Unit&) override;
     bool Remove(const Unit&) override;
 private:

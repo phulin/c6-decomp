@@ -19,12 +19,12 @@
 #include <stdexcept>
 
 namespace {
-namespace ops = c6::skip_turn;
-namespace cmd = c6::unit_commands;
-namespace po = c6::player_operations;
+namespace ops = Simulation::SkipTurn;
+namespace cmd = Simulation::UnitCommands;
+namespace po = Simulation::PlayerOperations;
 namespace lua = GameCore::Lua;
 namespace api = GameCore::Interfaces;
-using c6::initialization::MakeHash;
+using GameCore::Utilities::MakeHash;
 
 void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -125,18 +125,18 @@ void player_order() {
         }
     } effects;
     Host host;
-    po::Registry registry;
+    GameCore::Player::Operations::Manager registry;
     po::Factories factories;
     factories.BindScript(host);
     registry.Initialize(factories);
     po::Manager manager{registry, effects, 5, true, true, true, false};
     const po::Parameters input{{0x7ab4c6ad, std::string("OnPlayerCommandSetObjectState"), "OnStart"},
                                {77, po::Array{1, 0xffffffff}, "values", true}};
-    po::Request request;
+    GameCore::Player::Operations::Request request;
     request.mode = 19;
     check(manager.MakeRequest(po::Operation::execute_script, input, request) &&
           request.mode == 19 && request.parameters == input, "registered player script");
-    auto received = c6::test::RoundTripPlayerOrder(manager, request);
+    auto received = Simulation::Test::RoundTripPlayerOrder(manager, request);
     request.parameters.clear();
     manager.player = 4;
     received->Execute(manager);
@@ -156,7 +156,7 @@ void player_order() {
 void player() {
     Host host;
     PlayerScript script(host);
-    po::Request request;
+    GameCore::Player::Operations::Request request;
     po::Parameters input{{0x7ab4c6ad, std::string{}, "OnStart"}, {77, po::Array{1, 2}}};
     check(script.CanStart(true, &input) && script.CanStart(false, nullptr) &&
           !script.MakeRequest(5, input, nullptr), "player preview and null request");
@@ -184,14 +184,14 @@ void player() {
 }
 
 struct Fixture : Host, ops::Effects {
-    c6::initialization::StartingUnit record{3, 2, 0xfffffffe};
-    c6::movement::Unit mover{};
-    c6::movement::Formation formation{};
+    GameCore::Unit::Instance record{3, 2, 0xfffffffe};
+    Simulation::Movement::Unit mover{};
+    GameCore::Formation::Instance formation{};
     ops::FormationState group{formation, {2, 3}, {}};
     ops::Context context{record.owner, record.id, 1, -1, 10, 5, 6, true, true, true,
                          false, false, true, true, 1, 1};
-    ops::PathCache cache;
-    ops::Manager manager{mover, record.operations, &cache, context, *this, &group};
+    GameCore::Pathfinder::ResultNodeArray cache;
+    GameCore::Unit::Operations::Manager manager{mover, record.operations, &cache, context, *this, &group};
     cmd::Actor actor{manager, record};
     std::vector<ops::Event> events;
     Fixture() {
@@ -200,7 +200,7 @@ struct Fixture : Host, ops::Effects {
         mover.activity = ops::awake;
         mover.formation = 2;
     }
-    void Send(int owner, c6::movement::Id id, ops::Event event) override {
+    void Send(int owner, Simulation::Movement::Id id, ops::Event event) override {
         check(owner == record.owner && id == record.id, "event component");
         trace += 'E';
         events.push_back(event);
@@ -214,7 +214,7 @@ void command() {
     using Script = GameCore::Unit::Commands::ExecuteScript;
     Fixture f;
     Script script(f);
-    cmd::Request request;
+    GameCore::Unit::Commands::Request request;
     check(!script.CanStart(nullptr, request, true, nullptr), "null command actor");
     script.Start(nullptr, request);
     f.manager.formation = nullptr;
@@ -266,16 +266,16 @@ void command() {
 
 void operation() {
     Fixture f;
-    c6::test::ConstructionFixture world;
+    Simulation::Test::ConstructionFixture world;
     world.game.local_observer = 3;
-    c6::unit_operations::Definitions definitions({{0xa590ba46}});
-    c6::unit_operations::Registry registry(definitions);
+    Simulation::UnitOperations::Definitions definitions({{0xa590ba46}});
+    Simulation::UnitOperations::Registry registry(definitions);
     auto handler = std::make_unique<OperationScript>(f, world.game);
     auto& script = *handler;
     check(script.GetOperationHash() == 0xa590ba46 && registry.Register(std::move(handler)),
           "register one handler with its native hash");
     f.context.registry = &registry;
-    ops::Node node;
+    GameCore::Unit::Operations::Node node;
     node.runtime_id = 0;
     check(!script.CanStart(nullptr, node, {}, false), "null operation actor");
     f.manager.formation = nullptr;
@@ -309,7 +309,7 @@ void operation() {
     f.during = [&] { f.record.operations.location = {4, 5}; };
     check(!script.TryScriptCallback(f.manager, node, "OnStart") && f.trace == "CIIUHED" &&
           f.unit_map == &p->kParameters && f.numbers == std::vector{3, -2} &&
-          f.events.front().location == c6::PlotCoord{4,5} &&
+          f.events.front().location == Simulation::PlotCoord{4,5} &&
           static_cast<unsigned>(f.events.front().type) == 0xb6b48d9c,
           "direct hook preserves false and reports current location before releasing arguments");
     f.returned = true;
@@ -332,9 +332,9 @@ void operation() {
           !script.TurnStartCheck(nullptr), "first segment and tick");
     check(!script.CheckComplete(f.manager, node, data) && !data.done, "one tick short");
     f.record.operations.queue.push_back(node);
-    c6::TurnUnit turn{f.mover, f.record.health, f.record.operations};
-    c6::UnitStart pass;
-    pass.actors.emplace(f.record.id, c6::UnitStartActor{turn, f.manager});
+    Simulation::TurnUnit turn{f.mover, f.record.health, f.record.operations};
+    Simulation::UnitStart pass;
+    pass.actors.emplace(f.record.id, Simulation::UnitStartActor{turn, f.manager});
     pass.TurnStartCheck(f.record.id);
     check(f.record.operations.queue.size() == 1, "registered handler tick retains front");
     f.mover.activity = ops::operation;
@@ -347,7 +347,7 @@ void operation() {
     f.during = {};
     const auto count = f.calls.size();
     for (auto duration : {0u, UINT32_MAX, 1u}) {
-        c6::unit_operations::Arguments args;
+        Simulation::UnitOperations::Arguments args;
         if (duration != 1) args.emplace(0x4834943e, duration);
         check(p->Read(args), "scalar operation input");
         script.Start(f.manager, node, start);

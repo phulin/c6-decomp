@@ -6,16 +6,16 @@
 
 #include <string>
 
-namespace c6::harvest { struct World; }
+namespace Simulation::Harvest { struct World; }
 
-namespace c6::found_city {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2431010
 struct AdjustBorderExpansion {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    Simulation::FoundCity::Id amount = 0;
+    bool Initialize(Simulation::FoundCity::Id amount_q8 = 0);
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -27,8 +27,8 @@ public:
 // Linux XP2 RVA 0x2438be0
 struct NoCultureBorderExpansion {
     bool Initialize();
-    bool Apply(Record&) const;
-    bool Remove(Record&) const;
+    bool Apply(GameCore::City::Instance&) const;
+    bool Remove(GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -41,8 +41,8 @@ public:
 struct AdjustDisableSettling {
     bool disabled = false;
     bool Initialize(bool value = false);
-    bool Apply(initialization::GrantPlayer&) const;
-    bool Remove(initialization::GrantPlayer&) const;
+    bool Apply(Simulation::Initialization::GrantPlayer&) const;
+    bool Remove(Simulation::Initialization::GrantPlayer&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -56,8 +56,8 @@ public:
 struct AdjustCityReligionOnCapture {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(StartingUnit&) const;
-    bool Remove(StartingUnit&) const;
+    bool Apply(GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Instance&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -69,8 +69,8 @@ public:
 
 // Linux XP2 RVA 0x2434750
 struct GrantPlot {
-    bool Apply(harvest::World&, const StartingUnit&) const;
-    bool Remove(const StartingUnit&) const;
+    bool Apply(Simulation::Harvest::World&, const GameCore::Unit::Instance&) const;
+    bool Remove(const GameCore::Unit::Instance&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -80,17 +80,25 @@ public:
     static void Construct();
 };
 
-// Run while the city's borrowed production and placement managers are still live.
-void ReleaseBuildQueue(CityBuildQueue&);
+} // namespace GameEffects::Effects
 
-struct PlotYieldBindings {
-    explicit PlotYieldBindings(modifiers::ModifierSystem*);
-    std::function<void(const modifiers::ModifierObject&, modifiers::ObjectTypeId)> unsupported_interface{};
-    const std::vector<PlotYieldEffect>& GetCollection(const World&) const;
-    requirements::Signal<const modifiers::Object&>& GetCollectionItemAddedEvent();
-    void RemoveAllPlotYields(World&);
-    modifiers::ModifierSystem* system = nullptr;
-    requirements::Signal<const modifiers::Object&> added{};
+namespace Simulation::FoundCity {
+
+// Run while the city's borrowed production and placement managers are still live.
+void ReleaseBuildQueue(GameCore::City::BuildQueue&);
+
+}
+
+namespace GameEffects {
+
+struct PlotYields {
+    explicit PlotYields(ModifierSystem*);
+    std::function<void(const GameEffects::Objects::ModifierObject&, Simulation::Modifiers::ObjectTypeId)> unsupported_interface{};
+    const std::vector<Simulation::FoundCity::PlotYieldEffect>& GetCollection(const GameCore::City::Placement&) const;
+    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>& GetCollectionItemAddedEvent();
+    void RemoveAllPlotYields(GameCore::City::Placement&);
+    ModifierSystem* system = nullptr;
+    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&> added{};
 
 public:
     // XP2 declaration 0x23f1810
@@ -100,48 +108,56 @@ public:
     GameEffects::ModifierReferenceList GetModifiers(::xp2::Type<"GameEffects::PlotYields::Handle"> handle);
 };
 
-struct PlotYieldInterface : modifiers::events::ObjectInterface {
-    virtual plot_yield::PlotYieldData& EditPlotYields() = 0;
-    virtual const plot_yield::PlotYieldData& GetPlotYields() const = 0;
+} // namespace GameEffects
+
+namespace Simulation::FoundCity {
+
+struct PlotYieldInterface : Modifiers::Events::ObjectInterface {
+    virtual GameEffects::PlotYieldData& EditPlotYields() = 0;
+    virtual const GameEffects::PlotYieldData& GetPlotYields() const = 0;
 };
 
+}
+
+namespace GameEffects::Objects {
+
 // The original city argument and the current owning city can differ.
-struct PlotYieldObject final : modifiers::ModifierObject, modifiers::events::GameInterface,
-        modifiers::events::PlayerInterface, modifiers::events::PlotInterface,
-        modifiers::events::CityInterface, PlotYieldInterface {
-    PlotYieldObject(World&, Id plot, WorkerCityID city, Id improvement);
+struct PlotYields final : ModifierObject, Simulation::Modifiers::Events::GameInterface,
+        Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface,
+        Simulation::Modifiers::Events::CityInterface, Simulation::FoundCity::PlotYieldInterface {
+    PlotYields(GameCore::City::Placement&, Simulation::FoundCity::Id plot, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement);
     [[nodiscard]] bool IsTemporary() const;
     [[nodiscard]] bool IsFixedLocation() const;
-    bool Equal(const modifiers::ModifierObject&) const override;
-    modifiers::events::ObjectInterface* QueryInterface(const modifiers::ObjectTypeId&, bool report);
-    initialization::Initializer* EditGame() override;
-    const initialization::Initializer* GetGame() const override;
-    initialization::Player* EditPlayer() override;
-    const initialization::Player* GetPlayer() const override;
-    [[nodiscard]] Id GetPlayerId() const override;
-    [[nodiscard]] Id GetTeam() const;
-    [[nodiscard]] const std::vector<Id>* GetTeamPlayers() const;
-    plot_yield::PlotYieldData& EditPlotYields() override;
-    const plot_yield::PlotYieldData& GetPlotYields() const override;
-    const Map::Plot* GetPlot() const override;
-    Id GetPlotIndex() const override;
-    PlotCoord GetPlotLocation() const override;
-    Record* EditCity() override;
-    Record* GetCity() const override;
+    bool Equal(const ModifierObject&) const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report);
+    Simulation::Initialization::Initializer* EditGame() override;
+    const Simulation::Initialization::Initializer* GetGame() const override;
+    GameCore::Player::Instance* EditPlayer() override;
+    const GameCore::Player::Instance* GetPlayer() const override;
+    [[nodiscard]] Simulation::FoundCity::Id GetPlayerId() const override;
+    [[nodiscard]] Simulation::FoundCity::Id GetTeam() const;
+    [[nodiscard]] const std::vector<Simulation::FoundCity::Id>* GetTeamPlayers() const;
+    GameEffects::PlotYieldData& EditPlotYields() override;
+    const GameEffects::PlotYieldData& GetPlotYields() const override;
+    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    Simulation::FoundCity::Id GetPlotIndex() const override;
+    Simulation::PlotCoord GetPlotLocation() const override;
+    GameCore::City::Instance* EditCity() override;
+    GameCore::City::Instance* GetCity() const override;
     // Linux XP2 RVA 0x238e3a0
-    [[nodiscard]] Id GetImprovementOverride() const { return improvement; }
-    [[nodiscard]] NotificationTarget GetCityComponentId() const override;
-    void ChangePlotYield(Id type, Id amount);
-    World& world;
-    Id plot;
-    WorkerCityID city;
-    Id improvement;
-    plot_yield::PlotYieldData data{};
+    [[nodiscard]] Simulation::FoundCity::Id GetImprovementOverride() const { return improvement; }
+    [[nodiscard]] GameCore::Player::ComponentID GetCityComponentId() const override;
+    void ChangePlotYield(Simulation::FoundCity::Id type, Simulation::FoundCity::Id amount);
+    GameCore::City::Placement& world;
+    Simulation::FoundCity::Id plot;
+    Simulation::WorkerCityID city;
+    Simulation::FoundCity::Id improvement;
+    GameEffects::PlotYieldData data{};
 
 public:
-    using modifiers::ModifierObject::GetTypeId;
+    using ModifierObject::GetTypeId;
     // XP2 declaration 0x23ede20
-    c6::modifiers::ObjectTypeId GetTypeId(::xp2::NativeCall) const;
+    Simulation::Modifiers::ObjectTypeId GetTypeId(::xp2::NativeCall) const;
     // XP2 declaration 0x23ede40
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;
@@ -158,15 +174,19 @@ public:
     void Destruct();
 };
 
+} // namespace GameEffects::Objects
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24327a0 0x24327d0
 struct AdjustPlotYield {
-    static Id WholeAmount(Id amount_q8);
-    static Id YieldIndex(Hash index);
-    std::vector<Id> amounts{}, yields{};
-    bool Initialize(std::span<const Id> amounts_q8, std::span<const Id> types);
-    bool Apply(const modifiers::Object&, Id modifier) const;
-    bool Remove(const modifiers::Object&, Id modifier) const;
-    [[nodiscard]] modifiers::Effect Bind() const;
+    static Simulation::FoundCity::Id WholeAmount(Simulation::FoundCity::Id amount_q8);
+    static Simulation::FoundCity::Id YieldIndex(Simulation::FoundCity::Hash index);
+    std::vector<Simulation::FoundCity::Id> amounts{}, yields{};
+    bool Initialize(std::span<const Simulation::FoundCity::Id> amounts_q8, std::span<const Simulation::FoundCity::Id> types);
+    bool Apply(const Simulation::Modifiers::Object&, Simulation::FoundCity::Id modifier) const;
+    bool Remove(const Simulation::Modifiers::Object&, Simulation::FoundCity::Id modifier) const;
+    [[nodiscard]] Simulation::Modifiers::Effect Bind() const;
 
 public:
     static const char * GetTypeName();
@@ -175,30 +195,38 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::FoundCity {
+
 // Resolve the owner's interface at initialization. A disengaged result
 // represents an object lacking the requested interface.
-struct PlotYieldCollection : modifiers::SimpleCollection {
-    explicit PlotYieldCollection(World& world) : world(world) {}
+struct PlotYieldCollection : GameEffects::Collections::SimpleCollection {
+    explicit PlotYieldCollection(GameCore::City::Placement& world) : world(world) {}
     ~PlotYieldCollection() override;
     PlotYieldCollection(const PlotYieldCollection&) = delete;
-    World& world;
-    virtual bool ObjectRelevant(const modifiers::Object&) const = 0;
-    virtual void ItemAdded(const modifiers::Object&) = 0;
+    GameCore::City::Placement& world;
+    virtual bool ObjectRelevant(const Modifiers::Object&) const = 0;
+    virtual void ItemAdded(const Modifiers::Object&) = 0;
 protected:
-    bool AppendItems(modifiers::Objects&);
+    bool AppendItems(Modifiers::Objects&);
     bool Listen(bool valid);
-    modifiers::Unsubscribe disconnect{};
+    Modifiers::Unsubscribe disconnect{};
 };
 
-struct CityPlotYields final : PlotYieldCollection {
-    using PlotYieldCollection::PlotYieldCollection;
-    std::function<std::optional<WorkerCityID>(const modifiers::Object&)> city{};
-    bool GetItems(modifiers::Objects&) override;
+}
+
+namespace GameEffects::Collections {
+
+struct CityPlotYields final : Simulation::FoundCity::PlotYieldCollection {
+    using Simulation::FoundCity::PlotYieldCollection::PlotYieldCollection;
+    std::function<std::optional<Simulation::WorkerCityID>(const Simulation::Modifiers::Object&)> city{};
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
-    bool ObjectRelevant(const modifiers::Object&) const override;
-    void ItemAdded(const modifiers::Object&) override;
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const override;
+    void ItemAdded(const Simulation::Modifiers::Object&) override;
 private:
-    std::optional<WorkerCityID> key{};
+    std::optional<Simulation::WorkerCityID> key{};
 
 public:
     // XP2 declaration 0x233f7b0
@@ -210,15 +238,15 @@ public:
     static void Construct();
 };
 
-struct PlayerPlotYields final : PlotYieldCollection {
-    using PlotYieldCollection::PlotYieldCollection;
-    std::function<Id(const modifiers::Object&)> player{};
-    bool GetItems(modifiers::Objects&) override;
+struct PlayerPlotYields final : Simulation::FoundCity::PlotYieldCollection {
+    using Simulation::FoundCity::PlotYieldCollection::PlotYieldCollection;
+    std::function<Simulation::FoundCity::Id(const Simulation::Modifiers::Object&)> player{};
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
-    bool ObjectRelevant(const modifiers::Object&) const override;
-    void ItemAdded(const modifiers::Object&) override;
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const override;
+    void ItemAdded(const Simulation::Modifiers::Object&) override;
 private:
-    Id owner = -1;
+    Simulation::FoundCity::Id owner = -1;
 
 public:
     // XP2 declaration 0x2341d50
@@ -230,15 +258,15 @@ public:
     static void Construct();
 };
 
-struct SinglePlotYields final : PlotYieldCollection {
-    using PlotYieldCollection::PlotYieldCollection;
-    std::function<std::optional<Id>(const modifiers::Object&)> plot{};
-    bool GetItems(modifiers::Objects&) override;
+struct SinglePlotYields final : Simulation::FoundCity::PlotYieldCollection {
+    using Simulation::FoundCity::PlotYieldCollection::PlotYieldCollection;
+    std::function<std::optional<Simulation::FoundCity::Id>(const Simulation::Modifiers::Object&)> plot{};
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
-    bool ObjectRelevant(const modifiers::Object&) const override;
-    void ItemAdded(const modifiers::Object&) override;
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const override;
+    void ItemAdded(const Simulation::Modifiers::Object&) override;
 private:
-    Id index = 0;
+    Simulation::FoundCity::Id index = 0;
 
 public:
     // XP2 declaration 0x2342310
@@ -250,4 +278,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::found_city
+} // namespace GameEffects::Collections

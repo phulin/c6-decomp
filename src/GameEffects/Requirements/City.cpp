@@ -11,7 +11,7 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 CityRequirement::~CityRequirement() { Unsubscribe(); }
 
@@ -51,7 +51,11 @@ bool BuildingView::HasGovernmentTierBuilding(std::uint32_t tier) const {
     return false;
 }
 
-const CityView* CityHasAnyWonder::Subject() const {
+}
+
+namespace GameEffects::Requirements {
+
+const Simulation::Requirements::CityView* CityHasAnyWonder::Subject() const {
     return queries_ ? queries_->city(GetSubject()).value_or(nullptr) : nullptr;
 }
 
@@ -64,52 +68,52 @@ void CityHasAnyWonder::Disconnect() {
 // Linux XP2 RVA 0x2375200
 CityHasAnyWonder::~CityHasAnyWonder() { Disconnect(); }
 
-void CityHasAnyWonder::Bind(CityQueries& queries, std::span<const BuildingDefinition> buildings) {
+void CityHasAnyWonder::Bind(Simulation::Requirements::CityQueries& queries, std::span<const Simulation::BuildingDefinition> buildings) {
     Disconnect();
     queries_ = &queries;
     buildings_ = buildings;
 }
 
 // Linux XP2 RVA 0x2375050
-bool CityHasAnyWonder::OnInitialize(const Parameters&) {
+bool CityHasAnyWonder::OnInitialize(const Simulation::Requirements::Parameters&) {
     if (!queries_) return false;
     Disconnect();
     m_OnBuildingConstructedHandle = queries_->signals.building_constructed.Subscribe(
         // Linux XP2 RVA 0x23fda00
-        [this](const CityView& city, std::int32_t type, std::int32_t, bool) {
+        [this](const Simulation::Requirements::CityView& city, std::int32_t type, std::int32_t, bool) {
             OnBuildingConstructed(city, type);
         });
     m_OnBuildingDestroyedHandle = queries_->signals.building_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fdae0
-        [this](const CityView& city, std::int32_t type, std::int32_t, bool) {
+        [this](const Simulation::Requirements::CityView& city, std::int32_t type, std::int32_t, bool) {
             OnBuildingDestroyed(city, type);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x2375220
-State CityHasAnyWonder::Test() {
+GameEffects::RequirementState CityHasAnyWonder::Test() {
     const auto* city = Subject();
-    if (!city || !city->buildings) return NotMet;
+    if (!city || !city->buildings) return GameEffects::RequirementState::NotMet;
     for (std::int32_t i = 0; i < std::ssize(buildings_); ++i) {
-        if (city->buildings->buildings.HasBuilding(i) && buildings_[i].rules.wonder) return Met;
+        if (city->buildings->buildings.HasBuilding(i) && buildings_[i].rules.wonder) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23752d0
-void CityHasAnyWonder::OnBuildingConstructed(const CityView& city, std::int32_t) {
+void CityHasAnyWonder::OnBuildingConstructed(const Simulation::Requirements::CityView& city, std::int32_t) {
     const auto* subject = Subject();
     if (subject && subject->key() == city.key()) Invalidate();
 }
 
 // Linux XP2 RVA 0x2375350
-void CityHasAnyWonder::OnBuildingDestroyed(const CityView& city, std::int32_t) {
+void CityHasAnyWonder::OnBuildingDestroyed(const Simulation::Requirements::CityView& city, std::int32_t) {
     const auto* subject = Subject();
     if (subject && subject->key() == city.key()) Invalidate();
 }
 
-const CityView* CityHasResourceTypeImproved::Subject() const {
+const Simulation::Requirements::CityView* CityHasResourceTypeImproved::Subject() const {
     return queries_ ? queries_->city(GetSubject()).value_or(nullptr) : nullptr;
 }
 
@@ -126,17 +130,17 @@ void CityHasResourceTypeImproved::Disconnect() {
 // Linux XP2 RVA 0x2376e30
 CityHasResourceTypeImproved::~CityHasResourceTypeImproved() { Disconnect(); }
 
-void CityHasResourceTypeImproved::Bind(CityQueries& queries, ResourceQueries& resources) {
+void CityHasResourceTypeImproved::Bind(Simulation::Requirements::CityQueries& queries, Simulation::Requirements::ResourceQueries& resources) {
     Disconnect();
     queries_ = &queries;
     resources_ = &resources;
 }
 
 // Linux XP2 RVA 0x23767f0
-bool CityHasResourceTypeImproved::OnInitialize(const Parameters& p) {
+bool CityHasResourceTypeImproved::OnInitialize(const Simulation::Requirements::Parameters& p) {
     if (!queries_ || !resources_) return false;
     Disconnect();
-    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
     std::string type;
     m_ResourceType = -1;
     if (args.TryGetValue("ResourceType", type)) {
@@ -150,56 +154,56 @@ bool CityHasResourceTypeImproved::OnInitialize(const Parameters& p) {
     }
     m_OnPlayerResourcesChangedHandle = resources_->resources.Subscribe(
         // Linux XP2 RVA 0x23fe5d0
-        [this](const PlayerView* player, std::int32_t resource, ResourceOwnership, std::int32_t) {
+        [this](const Simulation::Requirements::PlayerView* player, std::int32_t resource, Simulation::ResourceOwnership, std::int32_t) {
             OnPlayerResourcesChanged(player, resource);
         });
     auto& signals = queries_->signals;
     m_OnPlotAnnexedHandle = signals.plot_annexed.Subscribe(
         // Linux XP2 RVA 0x23fe6d0
-        [this](std::int32_t, const CityView*, const Map::Plot* plot, WorkerCityID) { OnPlotChanged(plot); });
+        [this](std::int32_t, const Simulation::Requirements::CityView*, const GameCore::Map::IInstance::Plot* plot, Simulation::WorkerCityID) { OnPlotChanged(plot); });
     m_OnCityBuiltHandle = signals.city_built.Subscribe(
         // Linux XP2 RVA 0x23fe7b0
-        [this](const CityView* city, bool) { OnCityChanged(city); });
+        [this](const Simulation::Requirements::CityView* city, bool) { OnCityChanged(city); });
     m_OnCityDestroyedHandle = signals.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fe890
-        [this](const CityView* city) { OnCityChanged(city); });
+        [this](const Simulation::Requirements::CityView* city) { OnCityChanged(city); });
     m_ImprovementConstructedEventHandle = resources_->constructed.Subscribe(
         // Linux XP2 RVA 0x23fe970
-        [this](const plot_yield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); });
+        [this](const Simulation::PlotYield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); });
     m_ImprovementDestroyedEventHandle = resources_->destroyed.Subscribe(
         // Linux XP2 RVA 0x23fea50
-        [this](const plot_yield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); });
+        [this](const Simulation::PlotYield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); });
     // Linux XP2 RVA 0x23feb30
-    auto changed = [this](const plot_yield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); };
+    auto changed = [this](const Simulation::PlotYield::Plot* plot) { OnImprovementConstructedOrDestroyed(plot); };
     m_ImprovementPillagedEventHandle = resources_->pillaged.Subscribe(changed);
     m_ImprovementRepairedEventHandle = resources_->repaired.Subscribe(changed);
     return true;
 }
 
 // Linux XP2 RVA 0x2376e50
-State CityHasResourceTypeImproved::Test() {
+GameEffects::RequirementState CityHasResourceTypeImproved::Test() {
     const auto* city = Subject();
-    if (!city || !queries_->world) return NotMet;
+    if (!city || !queries_->world) return GameEffects::RequirementState::NotMet;
     const auto* record = queries_->world->Find(city->key());
-    if (!record) return NotMet;
-    GrowthPlots area{*record, resources_->plots, queries_->world->cities.plots};
-    return area.CountLocalResourceTypes(m_ResourceType, true) > 0 ? Met : NotMet;
+    if (!record) return GameEffects::RequirementState::NotMet;
+    Simulation::GrowthPlots area{*record, resources_->plots, queries_->world->cities.plots};
+    return area.CountLocalResourceTypes(m_ResourceType, true) > 0 ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2376eb0
-void CityHasResourceTypeImproved::OnPlayerResourcesChanged(const PlayerView* player, std::int32_t type) {
+void CityHasResourceTypeImproved::OnPlayerResourcesChanged(const Simulation::Requirements::PlayerView* player, std::int32_t type) {
     const auto* city = Subject();
     if (city && player && city->identity.owner == player->player.id && m_ResourceType == type) Invalidate();
 }
 
 // Linux XP2 RVA 0x2376f20
-void CityHasResourceTypeImproved::OnCityChanged(const CityView* changed) {
+void CityHasResourceTypeImproved::OnCityChanged(const Simulation::Requirements::CityView* changed) {
     const auto* city = Subject();
     if (city && changed && city->id == changed->id) Invalidate();
 }
 
 // Linux XP2 RVA 0x2376f80
-void CityHasResourceTypeImproved::OnPlotChanged(const Map::Plot* plot) {
+void CityHasResourceTypeImproved::OnPlotChanged(const GameCore::Map::IInstance::Plot* plot) {
     const auto* city = Subject();
     if (!plot || !city || !queries_->world) return;
     std::vector<std::int32_t> purchased;
@@ -210,7 +214,7 @@ void CityHasResourceTypeImproved::OnPlotChanged(const Map::Plot* plot) {
 }
 
 // Linux XP2 RVA 0x23770a0
-void CityHasResourceTypeImproved::OnImprovementConstructedOrDestroyed(const plot_yield::Plot* plot) {
+void CityHasResourceTypeImproved::OnImprovementConstructedOrDestroyed(const Simulation::PlotYield::Plot* plot) {
     const auto* city = Subject();
     if (!plot || !city || !queries_->world) return;
     std::vector<std::int32_t> purchased;
@@ -221,78 +225,82 @@ void CityHasResourceTypeImproved::OnImprovementConstructedOrDestroyed(const plot
 }
 
 // Linux XP2 RVA 0x23753f0
-bool CityHasBuilding::OnInitialize(const Parameters&) {
+bool CityHasBuilding::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     subscriptions_[0] = queries_.signals.building_constructed.Subscribe(
         // Linux XP2 RVA 0x23fdbc0
-        [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingChanged(city,type); });
+        [this](const Simulation::Requirements::CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingChanged(city,type); });
     subscriptions_[1] = queries_.signals.building_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fdca0
-        [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingChanged(city,type); });
+        [this](const Simulation::Requirements::CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingChanged(city,type); });
     subscriptions_[2] = queries_.signals.building_pillaged.Subscribe(
         // Linux XP2 RVA 0x23fdd80
-        [this](const CityView& city, std::int32_t type, bool) { OnBuildingChanged(city,type); });
+        [this](const Simulation::Requirements::CityView& city, std::int32_t type, bool) { OnBuildingChanged(city,type); });
     return true;
 }
 
 // Linux XP2 RVA 0x23756f0
-State CityHasBuilding::Test() {
+GameEffects::RequirementState CityHasBuilding::Test() {
     const auto* city = Subject();
-    if (!city || !city->buildings) return NotMet;
+    if (!city || !city->buildings) return GameEffects::RequirementState::NotMet;
     const auto& view = *city->buildings;
     const auto index = view.player.GetBuildBuilding(building_);
-    return view.buildings.HasBuilding(index) && !view.buildings.IsPillaged(index) ? Met : NotMet;
+    return view.buildings.HasBuilding(index) && !view.buildings.IsPillaged(index) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2375790
-void CityHasBuilding::OnBuildingChanged(const CityView& city, std::int32_t) {
+void CityHasBuilding::OnBuildingChanged(const Simulation::Requirements::CityView& city, std::int32_t) {
     const auto* subject = Subject();
     if (subject && subject->key() == city.key()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23f1d20
-bool CityHasBuildingTier::OnInitialize(const Parameters&) {
+bool CityHasBuildingTier::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     subscriptions_[0] = queries_.signals.building_constructed.Subscribe(
         // Linux XP2 RVA 0x241a1a0
-        [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingConstructed(city,type); });
+        [this](const Simulation::Requirements::CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingConstructed(city,type); });
     subscriptions_[1] = queries_.signals.building_destroyed.Subscribe(
         // Linux XP2 RVA 0x241a280
-        [this](const CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingDestroyed(city,type); });
+        [this](const Simulation::Requirements::CityView& city, std::int32_t type, std::int32_t, bool) { OnBuildingDestroyed(city,type); });
     return true;
 }
 
 // Linux XP2 RVA 0x23f1f90
-State CityHasBuildingTier::Test() {
+GameEffects::RequirementState CityHasBuildingTier::Test() {
     const auto* city = Subject();
-    return city && city->buildings && city->buildings->HasGovernmentTierBuilding(tier_) ? Met : NotMet;
+    return city && city->buildings && city->buildings->HasGovernmentTierBuilding(tier_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f2000
-void CityHasBuildingTier::OnBuildingConstructed(const CityView& city, std::int32_t) {
+void CityHasBuildingTier::OnBuildingConstructed(const Simulation::Requirements::CityView& city, std::int32_t) {
     const auto* subject = Subject();
     if (subject && subject->key() == city.key()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23f2080
-void CityHasBuildingTier::OnBuildingDestroyed(const CityView& city, std::int32_t) {
+void CityHasBuildingTier::OnBuildingDestroyed(const Simulation::Requirements::CityView& city, std::int32_t) {
     const auto* subject = Subject();
     if (subject && subject->key() == city.key()) Invalidate();
 }
 
+} // namespace GameEffects::Requirements
+
+namespace GameCore::Rules::Districts::Shared {
+
 // Linux XP2 RVA 0x26ad750
-std::int32_t DistrictRules::GetGenericEquivalent(std::int32_t type) const {
+std::int32_t Instance::GetGenericEquivalent(std::int32_t type) const {
     const auto row = replaces.find(type);
     return row == replaces.end() || row->second.empty() ? type : row->second.front();
 }
 
 // Linux XP2 RVA 0x26ad7b0
-std::int32_t DistrictRules::GetGenericEquivalent(const DistrictWork* district) const {
+std::int32_t Instance::GetGenericEquivalent(const Simulation::DistrictWork* district) const {
     return district ? GetGenericEquivalent(district->GetType()) : -1;
 }
 
 // Linux XP2 RVA 0x26ad6e0
-bool DistrictRules::DistrictsMatch(std::int32_t a, std::int32_t b, bool exact) const {
+bool Instance::DistrictsMatch(std::int32_t a, std::int32_t b, bool exact) const {
     if (a == b) return true;
     if (exact) return false;
     const auto base = GetGenericEquivalent(a);
@@ -300,145 +308,149 @@ bool DistrictRules::DistrictsMatch(std::int32_t a, std::int32_t b, bool exact) c
 }
 
 // Linux XP2 RVA 0x26ad710
-bool DistrictRules::DistrictsMatch(const DistrictWork* district, std::int32_t type, bool exact) const {
+bool Instance::DistrictsMatch(const Simulation::DistrictWork* district, std::int32_t type, bool exact) const {
     return DistrictsMatch(district ? district->GetType() : -1, type, exact);
 }
 
 // Linux XP2 RVA 0x2be2cf0
-bool DistrictRules::IsActive(const DistrictWork* district) const {
+bool Instance::IsActive(const Simulation::DistrictWork* district) const {
     if (!district || !district->IsComplete() || district->IsMarkedForDelete()) return false;
     const auto slot = capture.find(district);
     return slot == capture.end() || !slot->second->IsMarkedForDelete();
 }
 
 // Linux XP2 RVA 0x2be2d20
-bool DistrictRules::IsFunctioning(const DistrictWork* district) const {
+bool Instance::IsFunctioning(const Simulation::DistrictWork* district) const {
     return IsActive(district) && !district->IsPillaged();
 }
 
-void CityHasDistrict::Changed(const WorkerCityID* id) {
+} // namespace GameCore::Rules::Districts::Shared
+
+namespace GameEffects::Requirements {
+
+void CityHasDistrict::Changed(const Simulation::WorkerCityID* id) {
     const auto* city = Subject();
     if (id && city && city->key() == *id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b0430
-bool CityHasDistrict::OnInitialize(const Parameters&) {
+bool CityHasDistrict::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     if (type_ == -1) return false;
     SubscribeDistricts(functioning_,
         // Linux XP2 RVA 0x240f410
-        [this](const WorkerCityID* id, bool) { Changed(id); },
+        [this](const Simulation::WorkerCityID* id, bool) { Changed(id); },
         // Linux XP2 RVA 0x240f560
-        [this](const WorkerCityID* id) { Changed(id); });
+        [this](const Simulation::WorkerCityID* id) { Changed(id); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b0810
-State CityHasDistrict::Test() {
+GameEffects::RequirementState CityHasDistrict::Test() {
     const auto* city = Subject();
-    if (!city || !city->zoning || !queries_.district_rules) return NotMet;
+    if (!city || !city->zoning || !queries_.district_rules) return GameEffects::RequirementState::NotMet;
     const auto& rules = *queries_.district_rules;
     const auto count = city->zoning->size();
     for (std::uint32_t i = 0; i < count; ++i) {
         const auto* district = city->zoning->GetDistrictByIndex(i);
         if (!rules.IsActive(district) || !rules.DistrictsMatch(district, type_, exact_)) continue;
-        if (!functioning_ || rules.IsFunctioning(district)) return Met;
+        if (!functioning_ || rules.IsFunctioning(district)) return GameEffects::RequirementState::Met;
     }
-    if (exact_ && !city->zoning->player.CanEverZone(type_)) return NeverMet;
-    return NotMet;
+    if (exact_ && !city->zoning->player.CanEverZone(type_)) return GameEffects::RequirementState::NeverMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b2b60
-bool CityHasXSpecialtyDistricts::OnInitialize(const Parameters&) {
+bool CityHasXSpecialtyDistricts::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     if (!SubjectOrContext()) return false;
     amount_ = amount_q8_ >> 8;
     SubscribeDistricts(true,
         // Linux XP2 RVA 0x24105e0
-        [this](const WorkerCityID* id, bool) { OnDistrictUpdated(id); },
+        [this](const Simulation::WorkerCityID* id, bool) { OnDistrictUpdated(id); },
         // Linux XP2 RVA 0x24106c0
-        [this](const WorkerCityID* id) { OnDistrictUpdated(id); });
+        [this](const Simulation::WorkerCityID* id) { OnDistrictUpdated(id); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b2f50
-State CityHasXSpecialtyDistricts::Test() {
+GameEffects::RequirementState CityHasXSpecialtyDistricts::Test() {
     const auto view = SubjectOrContext();
-    if (!view) return NeverMet;
-    if (!*view || !(*view)->zoning) return NotMet;
+    if (!view) return GameEffects::RequirementState::NeverMet;
+    if (!*view || !(*view)->zoning) return GameEffects::RequirementState::NotMet;
     const auto count = (*view)->zoning->GetNumDistricts(true, true, false, true, functioning_);
-    return count >= amount_ ? Met : NotMet;
+    return count >= amount_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b2fe0
-void CityHasXSpecialtyDistricts::OnDistrictUpdated(const WorkerCityID* id) {
+void CityHasXSpecialtyDistricts::OnDistrictUpdated(const Simulation::WorkerCityID* id) {
     if (!id) return;
     const auto view = SubjectOrContext();
     if (view && *view && (*view)->key() == *id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b2850
-bool CityHasXPopulation::OnInitialize(const Parameters&) {
+bool CityHasXPopulation::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     amount_ = amount_q8_ >> 8;
     subscriptions_[0] = queries_.signals.population.Subscribe(
         // Linux XP2 RVA 0x2410500
-        [this](const CityView* city, std::int32_t delta) { OnCityPopulationChanged(city,delta); });
+        [this](const Simulation::Requirements::CityView* city, std::int32_t delta) { OnCityPopulationChanged(city,delta); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b2a00
-State CityHasXPopulation::Test() {
+GameEffects::RequirementState CityHasXPopulation::Test() {
     const auto view = SubjectOrContext();
-    return view && *view && (*view)->identity.city.GetPopulation() >= amount_ ? Met : NotMet;
+    return view && *view && (*view)->identity.city.GetPopulation() >= amount_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b2a60
-void CityHasXPopulation::OnCityPopulationChanged(const CityView* city, std::int32_t) {
+void CityHasXPopulation::OnCityPopulationChanged(const Simulation::Requirements::CityView* city, std::int32_t) {
     if (!city) return;
     const auto* subject = Subject();
     if (subject && subject->id == city->id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b0970
-bool CityHasFullLoyalty::OnInitialize(const Parameters&) {
+bool CityHasFullLoyalty::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     subscriptions_[0] = queries_.signals.loyalty.Subscribe(
         // Linux XP2 RVA 0x240f730
-        [this](const CityView& city) { OnCityLoyaltyScoreChanged(city); });
+        [this](const Simulation::Requirements::CityView& city) { OnCityLoyaltyScoreChanged(city); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b0bc0
-State CityHasFullLoyalty::Test() {
+GameEffects::RequirementState CityHasFullLoyalty::Test() {
     const auto* city = Subject();
-    if (!city || !queries_.rules) return NotMet;
+    if (!city || !queries_.rules) return GameEffects::RequirementState::NotMet;
     const auto maximum = std::int32_t(std::uint32_t(queries_.rules->maximum) << 8);
-    return city->identity.GetLoyalty() >= maximum ? Met : NotMet;
+    return city->identity.GetLoyalty() >= maximum ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b0c50
-void CityHasFullLoyalty::OnCityLoyaltyScoreChanged(const CityView& city) {
+void CityHasFullLoyalty::OnCityLoyaltyScoreChanged(const Simulation::Requirements::CityView& city) {
     const auto* subject = Subject();
     if (subject && subject->key() == city.key()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b0cf0
-bool CityHasGarrisonUnit::OnInitialize(const Parameters&) {
+bool CityHasGarrisonUnit::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     moved_ = nullptr;
     if (queries_.city(GetSubject())) {
         subscriptions_[0] = queries_.signals.moved.Subscribe(
             // Linux XP2 RVA 0x240f850
-            [this](const GarrisonUnit& unit, PlotCoord from, PlotCoord to) { OnUnitMoved(unit,from,to); });
+            [this](const Simulation::Requirements::GarrisonUnit& unit, Simulation::PlotCoord from, Simulation::PlotCoord to) { OnUnitMoved(unit,from,to); });
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23b0ed0
-State CityHasGarrisonUnit::Test() {
+GameEffects::RequirementState CityHasGarrisonUnit::Test() {
     const auto* city = Subject();
-    if (!city) return NotMet;
+    if (!city) return GameEffects::RequirementState::NotMet;
     for (const auto* district : city->districts) {
         if (!district || !district->defensible) continue;
         const auto* unit = moved_;
@@ -448,13 +460,13 @@ State CityHasGarrisonUnit::Test() {
             if (!district->has_garrison || !district->garrison) continue;
             unit = district->garrison;
         }
-        if (formation_ == -1 || formation_ == unit->military_formation) return Met;
+        if (formation_ == -1 || formation_ == unit->military_formation) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b1050
-void CityHasGarrisonUnit::OnUnitMoved(const GarrisonUnit& unit, PlotCoord, PlotCoord to) {
+void CityHasGarrisonUnit::OnUnitMoved(const Simulation::Requirements::GarrisonUnit& unit, Simulation::PlotCoord, Simulation::PlotCoord to) {
     const auto* city = Subject();
     if (!city || unit.owner != city->identity.owner || !unit.can_attack) return;
     moved_ = city->identity.location == to ? &unit : nullptr;
@@ -462,54 +474,54 @@ void CityHasGarrisonUnit::OnUnitMoved(const GarrisonUnit& unit, PlotCoord, PlotC
 }
 
 // Linux XP2 RVA 0x2375e40
-bool CityHasFeature::OnInitialize(const Parameters&) {
+bool CityHasFeature::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     auto& signals = queries_.signals;
     subscriptions_[0] = signals.feature_placed.Subscribe(
         // Linux XP2 RVA 0x23fe020
-        [this](const Map::Plot* plot, std::int32_t type) { OnFeatureChanged(plot, type); });
+        [this](const GameCore::Map::IInstance::Plot* plot, std::int32_t type) { OnFeatureChanged(plot, type); });
     subscriptions_[1] = signals.feature_removed.Subscribe(
         // Linux XP2 RVA 0x23fe100
-        [this](const Map::Plot* plot, std::int32_t type) { OnFeatureChanged(plot, type); });
+        [this](const GameCore::Map::IInstance::Plot* plot, std::int32_t type) { OnFeatureChanged(plot, type); });
     subscriptions_[2] = signals.plot_annexed.Subscribe(
         // Linux XP2 RVA 0x23fe200
-        [this](std::int32_t, const CityView*, const Map::Plot* plot, WorkerCityID) { OnPlotChanged(plot); });
+        [this](std::int32_t, const Simulation::Requirements::CityView*, const GameCore::Map::IInstance::Plot* plot, Simulation::WorkerCityID) { OnPlotChanged(plot); });
     subscriptions_[3] = signals.city_built.Subscribe(
         // Linux XP2 RVA 0x23fe2e0
-        [this](const CityView* city, bool) { OnCityChanged(city); });
+        [this](const Simulation::Requirements::CityView* city, bool) { OnCityChanged(city); });
     subscriptions_[4] = signals.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fe3c0
-        [this](const CityView* city) { OnCityChanged(city); });
+        [this](const Simulation::Requirements::CityView* city) { OnCityChanged(city); });
     return true;
 }
 
 // Linux XP2 RVA 0x23762a0
-State CityHasFeature::Test() {
+GameEffects::RequirementState CityHasFeature::Test() {
     const auto* city = Subject();
-    if (!city || !queries_.world || !queries_.plots) return NotMet;
+    if (!city || !queries_.world || !queries_.plots) return GameEffects::RequirementState::NotMet;
     std::vector<std::int32_t> purchased;
     queries_.world->GetPurchasedPlots(city->key(), purchased);
     const auto& rules = *queries_.plots;
     for (const auto index : purchased) {
-        if (rules.map.GetPlot(index) && teleport_operations::GetFeatureType(rules.plots.at(index)) == feature_)
-            return Met;
+        if (rules.map.GetPlot(index) && Simulation::TeleportOperations::GetFeatureType(rules.plots.at(index)) == feature_)
+            return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23763d0
-void CityHasFeature::OnFeatureChanged(const Map::Plot* plot, std::int32_t type) {
+void CityHasFeature::OnFeatureChanged(const GameCore::Map::IInstance::Plot* plot, std::int32_t type) {
     if (queries_.city(GetSubject()) && plot && type == feature_) Invalidate();
 }
 
 // Linux XP2 RVA 0x2376410
-void CityHasFeature::OnCityChanged(const CityView* city) {
+void CityHasFeature::OnCityChanged(const Simulation::Requirements::CityView* city) {
     const auto* subject = Subject();
     if (subject && city && subject->id == city->id) Invalidate();
 }
 
 // Linux XP2 RVA 0x2376470
-void CityHasFeature::OnPlotChanged(const Map::Plot* plot) {
+void CityHasFeature::OnPlotChanged(const GameCore::Map::IInstance::Plot* plot) {
     const auto* city = Subject();
     if (!plot || !city || !queries_.world || !queries_.plots) return;
     std::vector<std::int32_t> purchased;
@@ -520,56 +532,56 @@ void CityHasFeature::OnPlotChanged(const Map::Plot* plot) {
 }
 
 // Linux XP2 RVA 0x23765b0
-bool CityHasNationalPark::OnInitialize(const Parameters&) {
+bool CityHasNationalPark::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     subscriptions_[0] = queries_.signals.park_constructed.Subscribe(
         // Linux XP2 RVA 0x23fe4d0
-        [this](std::int32_t player, PlotCoord location) { OnNationalParkBuilt(player, location); });
+        [this](std::int32_t player, Simulation::PlotCoord location) { OnNationalParkBuilt(player, location); });
     return true;
 }
 
 // Linux XP2 RVA 0x23766e0
-State CityHasNationalPark::Test() {
+GameEffects::RequirementState CityHasNationalPark::Test() {
     const auto* city = Subject();
-    if (!city || !queries_.world || !queries_.parks) return NotMet;
+    if (!city || !queries_.world || !queries_.parks) return GameEffects::RequirementState::NotMet;
     const auto* record = queries_.world->Find(city->key());
-    return record && queries_.parks->GetParkTourismForCity(*record) > 0 ? Met : NotMet;
+    return record && queries_.parks->GetParkTourismForCity(*record) > 0 ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2376730
-void CityHasNationalPark::OnNationalParkBuilt(std::int32_t, PlotCoord location) {
+void CityHasNationalPark::OnNationalParkBuilt(std::int32_t, Simulation::PlotCoord location) {
     const auto* city = Subject();
     if (!city || !queries_.parks) return;
     const auto& rules = queries_.parks->world.yields;
     const auto* plot = rules.map.GetPlot(location);
     if (!plot) return;
-    const auto owning = teleport_operations::GetOwningCity(rules.plots.at(plot->index));
-    if (city->key() == WorkerCityID{owning.owner, owning.id}) Invalidate();
+    const auto owning = Simulation::TeleportOperations::GetOwningCity(rules.plots.at(plot->index));
+    if (city->key() == Simulation::WorkerCityID{owning.owner, owning.id}) Invalidate();
 }
 
 // Linux XP2 RVA 0x2377290
-bool CityIsOwnerCapitalContinent::OnInitialize(const Parameters&) {
+bool CityIsOwnerCapitalContinent::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     subscriptions_[0] = queries_.signals.capital_changed.Subscribe(
         // Linux XP2 RVA 0x23fec10
-        [this](const CityView& city) { OnCapitalChanged(city.identity.owner); });
+        [this](const Simulation::Requirements::CityView& city) { OnCapitalChanged(city.identity.owner); });
     return true;
 }
 
 // Linux XP2 RVA 0x23773e0
-State CityIsOwnerCapitalContinent::Test() {
+GameEffects::RequirementState CityIsOwnerCapitalContinent::Test() {
     const auto* city = SubjectOrContext().value_or(nullptr);
-    if (!city || city->identity.owner == -1 || !queries_.world) return NotMet;
+    if (!city || city->identity.owner == -1 || !queries_.world) return GameEffects::RequirementState::NotMet;
     const auto& players = queries_.world->cities.players;
     const auto owner = players.find(city->identity.owner);
-    if (owner == players.end()) return NotMet;
+    if (owner == players.end()) return GameEffects::RequirementState::NotMet;
     const auto& player = owner->second;
     if (std::ranges::none_of(player.cities, [](const auto& row) { return row.second.identity.capital; }))
-        return Met;
-    if (!queries_.plots) return NotMet;
+        return GameEffects::RequirementState::Met;
+    if (!queries_.plots) return GameEffects::RequirementState::NotMet;
     const auto* center = queries_.plots->map.GetPlot(city->identity.location);
     return center && queries_.plots->plots.at(center->index).GetContinentType() == player.home_continent
-        ? Met : NotMet;
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2377490
@@ -578,110 +590,110 @@ void CityIsOwnerCapitalContinent::OnCapitalChanged(std::int32_t owner) {
 }
 
 // Linux XP2 RVA 0x23b1b80
-bool CityHasHighAdjacencyDistrict::OnInitialize(const Parameters&) {
+bool CityHasHighAdjacencyDistrict::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     amount_ = amount_q8_ >> 8;
     SubscribeDistricts(false,
         // Linux XP2 RVA 0x240fe70
-        [this](const WorkerCityID* id, bool) { OnDistrictConstructed(id); },
+        [this](const Simulation::WorkerCityID* id, bool) { OnDistrictConstructed(id); },
         // Linux XP2 RVA 0x240ff50
-        [this](const WorkerCityID* id) { OnDistrictDestroyed(id); });
+        [this](const Simulation::WorkerCityID* id) { OnDistrictDestroyed(id); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b1e50
-State CityHasHighAdjacencyDistrict::Test() {
+GameEffects::RequirementState CityHasHighAdjacencyDistrict::Test() {
     const auto* city = SubjectOrContext().value_or(nullptr);
-    if (!city || !city->zoning || !queries_.district_rules) return NotMet;
+    if (!city || !city->zoning || !queries_.district_rules) return GameEffects::RequirementState::NotMet;
     const auto* district = city->zoning->GetDistrict(district_, true);
-    if (!district) return NotMet;
+    if (!district) return GameEffects::RequirementState::NotMet;
     const auto& yields = queries_.district_rules->yields;
     const auto it = yields.find(district);
-    if (it == yields.end() || !it->second) return NotMet;
-    return it->second->GetAdjacencyYield(yield_, false) >= amount_ ? Met : NotMet;
+    if (it == yields.end() || !it->second) return GameEffects::RequirementState::NotMet;
+    return it->second->GetAdjacencyYield(yield_, false) >= amount_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b1ee0
-void CityHasHighAdjacencyDistrict::OnDistrictConstructed(const WorkerCityID* id) {
+void CityHasHighAdjacencyDistrict::OnDistrictConstructed(const Simulation::WorkerCityID* id) {
     if (!id) return;
     const auto* city = Subject();
     if (city && city->id == id->id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b1f40
-void CityHasHighAdjacencyDistrict::OnDistrictDestroyed(const WorkerCityID* id) {
+void CityHasHighAdjacencyDistrict::OnDistrictDestroyed(const Simulation::WorkerCityID* id) {
     if (!id) return;
     const auto* city = Subject();
     if (city && city->id == id->id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b2400
-bool CityHasXFeatureType::OnInitialize(const Parameters&) {
+bool CityHasXFeatureType::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     amount_ = amount_q8_ >> 8;
     subscriptions_[0] = queries_.signals.city_conquered.Subscribe(
         // Linux XP2 RVA 0x24101f0
-        [this](std::int32_t player, const CityView* city) { OnConstCityInstancePlayerTypes(city, player); });
+        [this](std::int32_t player, const Simulation::Requirements::CityView* city) { OnConstCityInstancePlayerTypes(city, player); });
     subscriptions_[1] = queries_.signals.plot_annexed.Subscribe(
         // Linux XP2 RVA 0x2410300
-        [this](std::int32_t player, const CityView* city, const Map::Plot*, WorkerCityID) {
+        [this](std::int32_t player, const Simulation::Requirements::CityView* city, const GameCore::Map::IInstance::Plot*, Simulation::WorkerCityID) {
             OnConstCityInstancePlayerTypes(city, player);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x23b26a0
-State CityHasXFeatureType::Test() {
+GameEffects::RequirementState CityHasXFeatureType::Test() {
     const auto* city = Subject();
-    if (!city || !queries_.plots) return NotMet;
+    if (!city || !queries_.plots) return GameEffects::RequirementState::NotMet;
     const auto& rules = *queries_.plots;
     const auto* center = rules.map.GetPlot(city->identity.location);
-    if (!center) return NotMet;
+    if (!center) return GameEffects::RequirementState::NotMet;
     std::int32_t count = 0;
     rules.map.IterateNeighbors(center, 3,
         // Linux XP2 RVA 0x24103e0
-        [&, feature = feature_](const Map::Plot* plot) {
+        [&, feature = feature_](const GameCore::Map::IInstance::Plot* plot) {
             if (!plot) return;
             const auto& tile = rules.plots.at(plot->index);
-            if (tile.owner == city->identity.owner && teleport_operations::GetFeatureType(tile) == feature)
+            if (tile.owner == city->identity.owner && Simulation::TeleportOperations::GetFeatureType(tile) == feature)
                 ++count;
         });
-    return count >= amount_ ? Met : NotMet;
+    return count >= amount_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b27d0
-void CityHasXFeatureType::OnConstCityInstancePlayerTypes(const CityView* city, std::int32_t player) {
+void CityHasXFeatureType::OnConstCityInstancePlayerTypes(const Simulation::Requirements::CityView* city, std::int32_t player) {
     if (!city) return;
     const auto* subject = Subject();
     if (subject && subject->identity.owner == player) Invalidate();
 }
 
 // Linux XP2 RVA 0x23b3090
-bool CityHasXTerrainType::OnInitialize(const Parameters&) {
+bool CityHasXTerrainType::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     amount_ = amount_q8_ >> 8;
     subscriptions_[0] = queries_.signals.city_conquered.Subscribe(
         // Linux XP2 RVA 0x24107a0
-        [this](std::int32_t player, const CityView* city) { OnConstCityInstancePlayerTypes(city, player); });
+        [this](std::int32_t player, const Simulation::Requirements::CityView* city) { OnConstCityInstancePlayerTypes(city, player); });
     subscriptions_[1] = queries_.signals.plot_annexed.Subscribe(
         // Linux XP2 RVA 0x24108b0
-        [this](std::int32_t player, const CityView* city, const Map::Plot*, WorkerCityID) {
+        [this](std::int32_t player, const Simulation::Requirements::CityView* city, const GameCore::Map::IInstance::Plot*, Simulation::WorkerCityID) {
             OnConstCityInstancePlayerTypes(city, player);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x23b3360
-State CityHasXTerrainType::Test() {
+GameEffects::RequirementState CityHasXTerrainType::Test() {
     const auto* city = Subject();
-    if (!city || !queries_.plots) return NotMet;
+    if (!city || !queries_.plots) return GameEffects::RequirementState::NotMet;
     const auto& rules = *queries_.plots;
     const auto* center = rules.map.GetPlot(city->identity.location);
-    if (!center) return NotMet;
+    if (!center) return GameEffects::RequirementState::NotMet;
     std::int32_t count = 1; // XP2 starts at one even before visiting the center.
     rules.map.IterateNeighbors(center, 3,
         // Linux XP2 RVA 0x2410990
-        [&, terrain = terrain_, hills = hills_](const Map::Plot* plot) {
+        [&, terrain = terrain_, hills = hills_](const GameCore::Map::IInstance::Plot* plot) {
             if (!plot) return;
             const auto& tile = rules.plots.at(plot->index);
             if (tile.owner != city->identity.owner) return;
@@ -693,44 +705,44 @@ State CityHasXTerrainType::Test() {
                 break;
             }
         });
-    return count >= amount_ ? Met : NotMet;
+    return count >= amount_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b34a0
-void CityHasXTerrainType::OnConstCityInstancePlayerTypes(const CityView* city, std::int32_t player) {
+void CityHasXTerrainType::OnConstCityInstancePlayerTypes(const Simulation::Requirements::CityView* city, std::int32_t player) {
     if (!city) return;
     const auto* subject = Subject();
     if (subject && subject->identity.owner == player) Invalidate();
 }
 
 // Linux XP2 RVA 0x23f2120
-bool CityIsPowered::OnInitialize(const Parameters&) {
+bool CityIsPowered::OnInitialize(const Simulation::Requirements::Parameters&) {
     Unsubscribe();
     subscriptions_[0] = queries_.signals.power_changed.Subscribe(
         // Linux XP2 RVA 0x241a360
-        [this](const CityView& city, bool) { OnCityPowerChanged(city, false); });
+        [this](const Simulation::Requirements::CityView& city, bool) { OnCityPowerChanged(city, false); });
     return true;
 }
 
 // Linux XP2 RVA 0x23f2250
-State CityIsPowered::Test() {
+GameEffects::RequirementState CityIsPowered::Test() {
     const auto* city = Subject();
-    if (!city || !city->power) return NotMet;
-    return city->power->power.IsFullyPowered(city->power->context) ? Met : NotMet;
+    if (!city || !city->power) return GameEffects::RequirementState::NotMet;
+    return city->power->power.IsFullyPowered(city->power->context) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f22a0
-void CityIsPowered::OnCityPowerChanged(const CityView& city, bool) {
+void CityIsPowered::OnCityPowerChanged(const Simulation::Requirements::CityView& city, bool) {
     const auto* subject = Subject();
     if (subject && subject->key() == city.key()) Invalidate();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements
 
-namespace c6::requirements {
+namespace GameCore::Rules::Districts::Shared {
 
 // XP2 pending 0x26ad550
-void DistrictRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x26ad550: ret
     */
@@ -738,16 +750,16 @@ void DistrictRules::Construct() {
 }
 
 // Linux XP2 RVA 0x26ad670
-bool DistrictRules::DistrictsMatch(const DistrictWork* first, const DistrictWork* second, bool exact) const {
+bool Instance::DistrictsMatch(const Simulation::DistrictWork* first, const Simulation::DistrictWork* second, bool exact) const {
     if (first == second) return true;
     const auto a = first ? first->GetType() : -1;
     const auto b = second ? second->GetType() : -1;
     return DistrictsMatch(a, b, exact);
 }
 
-} // namespace c6::requirements
+} // namespace GameCore::Rules::Districts::Shared
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23753d0
 const char* CityHasBuilding::GetTypeName() { return "REQUIREMENT_CITY_HAS_BUILDING"; }
@@ -755,19 +767,11 @@ const char* CityHasBuilding::GetTypeName() { return "REQUIREMENT_CITY_HAS_BUILDI
 // Linux XP2 RVA 0x23753e0
 void CityHasBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23f1d00
 const char* CityHasBuildingTier::GetTypeName() { return "REQUIREMENT_CITY_HAS_GOVERNMENT_BUILDING_TIER"; }
 
 // Linux XP2 RVA 0x23f1d10
 void CityHasBuildingTier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b0340
 const char* CityHasDistrict::GetTypeName() { return "REQUIREMENT_CITY_HAS_DISTRICT"; }
@@ -791,19 +795,11 @@ void CityHasDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("true");
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2375e20
 const char* CityHasFeature::GetTypeName() { return "REQUIREMENT_CITY_HAS_FEATURE"; }
 
 // Linux XP2 RVA 0x2375e30
 void CityHasFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b0950
 const char* CityHasFullLoyalty::GetTypeName() { return "REQUIREMENT_CITY_HAS_FULL_LOYALTY"; }
@@ -811,19 +807,11 @@ const char* CityHasFullLoyalty::GetTypeName() { return "REQUIREMENT_CITY_HAS_FUL
 // Linux XP2 RVA 0x23b0960
 void CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b0cd0
 const char* CityHasGarrisonUnit::GetTypeName() { return "REQUIREMENT_CITY_HAS_GARRISON_UNIT"; }
 
 // Linux XP2 RVA 0x23b0ce0
 void CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b1b60
 const char* CityHasHighAdjacencyDistrict::GetTypeName() { return "REQUIREMENT_CITY_HAS_HIGH_ADJACENCY_DISTRICT"; }
@@ -831,19 +819,11 @@ const char* CityHasHighAdjacencyDistrict::GetTypeName() { return "REQUIREMENT_CI
 // Linux XP2 RVA 0x23b1b70
 void CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2376590
 const char* CityHasNationalPark::GetTypeName() { return "REQUIREMENT_CITY_HAS_NATIONAL_PARK"; }
 
 // Linux XP2 RVA 0x23765a0
 void CityHasNationalPark::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b23e0
 const char* CityHasXFeatureType::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_FEATURE_TYPE"; }
@@ -851,19 +831,11 @@ const char* CityHasXFeatureType::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_
 // Linux XP2 RVA 0x23b23f0
 void CityHasXFeatureType::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b2830
 const char* CityHasXPopulation::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_POPULATION"; }
 
 // Linux XP2 RVA 0x23b2840
 void CityHasXPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b2ac0
 const char* CityHasXSpecialtyDistricts::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_SPECIALTY_DISTRICTS"; }
@@ -881,19 +853,11 @@ void CityHasXSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DefaultValue("true");
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b3070
 const char* CityHasXTerrainType::GetTypeName() { return "REQUIREMENT_CITY_HAS_X_TERRAIN_TYPE"; }
 
 // Linux XP2 RVA 0x23b3080
 void CityHasXTerrainType::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2377270
 const char* CityIsOwnerCapitalContinent::GetTypeName() { return "REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT"; }
@@ -901,14 +865,10 @@ const char* CityIsOwnerCapitalContinent::GetTypeName() { return "REQUIREMENT_CIT
 // Linux XP2 RVA 0x2377280
 void CityIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23f2100
 const char* CityIsPowered::GetTypeName() { return "REQUIREMENT_CITY_IS_POWERED"; }
 
 // Linux XP2 RVA 0x23f2110
 void CityIsPowered::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

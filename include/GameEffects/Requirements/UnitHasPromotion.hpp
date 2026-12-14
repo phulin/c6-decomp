@@ -5,14 +5,14 @@
 
 namespace GameEffects::Requirements {
 
-class UnitHasPromotion : public c6::requirements::UnitConstant {
+class UnitHasPromotion : public Simulation::Requirements::UnitConstant {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit UnitHasPromotion(c6::requirements::UnitConditions&);
+    explicit UnitHasPromotion(Simulation::Requirements::UnitConditions&);
     ~UnitHasPromotion() override;
 private:
-    bool OnInitialize(const c6::requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 };
 
 } // namespace GameEffects::Requirements

@@ -9,7 +9,7 @@ class Variants1 {
 public:
     Variants1();
     GameCore::PlayerCulture::Reflection::Variants1 & operator=(const GameCore::PlayerCulture::Reflection::Variants1 &);
-    c6::FixedPointT<8> m_xLifetimeCulture;  // 0x0
+    FixedPointT<8> m_xLifetimeCulture;  // 0x0
     int m_iStaycationers;  // 0x4
     int m_iTouristsTo;  // 0x8
     int m_iCurrentGovernment;  // 0xc

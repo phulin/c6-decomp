@@ -13,11 +13,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     AssignDistrictProperty();
     ~AssignDistrictProperty() override;
-    using DistrictEffect::Apply;
-    using DistrictEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::DistrictWork&) override;
-    bool Remove(c6::DistrictWork&) override;
+    using GameEffects::Effects::DistrictEffect::Apply;
+    using GameEffects::Effects::DistrictEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(Simulation::DistrictWork&) override;
+    bool Remove(Simulation::DistrictWork&) override;
 private:
     uint32_t m_Key;  // 0x8
     std::string m_Value;  // 0x10

@@ -2,41 +2,37 @@
 
 #include <bit>
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e99c0
-CongressObject::CongressObject(Objects& objects) : ModifierObject(0), objects(objects) {}
+Congress::Congress(Simulation::Modifiers::Events::Objects& objects) : ModifierObject(0), objects(objects) {}
 
 // Linux XP2 RVA 0x23e9a20
-ObjectTypeId CongressObject::GetTypeId() const {
-    return std::bit_cast<ObjectTypeId>(std::array{0x41ea25c94cc798deULL, 0xf7dc5fc25faaad8aULL});
+Simulation::Modifiers::ObjectTypeId Congress::GetTypeId() const {
+    return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(std::array{0x41ea25c94cc798deULL, 0xf7dc5fc25faaad8aULL});
 }
 
 // Linux XP2 RVA 0x23e9d10
-bool CongressObject::Equal(const ModifierObject& other) const { return other.GetTypeId() == GetTypeId(); }
+bool Congress::Equal(const ModifierObject& other) const { return other.GetTypeId() == GetTypeId(); }
 
 // Linux XP2 RVA 0x23e9c90
-bool CongressObject::IsTemporary() const { return false; }
+bool Congress::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23e9d40
-Game* CongressObject::EditGame() { return &objects.world.grants.game; }
+Simulation::Modifiers::Events::Game* Congress::EditGame() { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23e9d60
-const Game* CongressObject::GetGame() const { return &objects.world.grants.game; }
+const Simulation::Modifiers::Events::Game* Congress::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23e9ac0
-ObjectInterface* CongressObject::QueryInterface(const ObjectTypeId& type, bool report) {
-    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
+Simulation::Modifiers::Events::ObjectInterface* Congress::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
 
-} // namespace c6::modifiers::events
-
-namespace c6::modifiers::events {
-
 // XP2 pending 0x23e9a00
-void CongressObject::Destruct() {
+void Congress::Destruct() {
     /* XP2 assembly
     0x23e9a00: push   rbx
     0x23e9a01: mov    rbx,rdi
@@ -49,7 +45,7 @@ void CongressObject::Destruct() {
 }
 
 // XP2 pending 0x23e9a40
-std::string CongressObject::GetTypeName() const {
+std::string Congress::GetTypeName() const {
     /* XP2 assembly
     0x23e9a40: push   r14
     0x23e9a42: push   rbx
@@ -75,7 +71,7 @@ std::string CongressObject::GetTypeName() const {
 }
 
 // XP2 pending 0x23e9a80
-std::string CongressObject::GetName() const {
+std::string Congress::GetName() const {
     /* XP2 assembly
     0x23e9a80: push   r14
     0x23e9a82: push   rbx
@@ -101,7 +97,7 @@ std::string CongressObject::GetName() const {
 }
 
 // XP2 pending 0x23e9b50
-std::string CongressObject::ToString() const {
+std::string Congress::ToString() const {
     /* XP2 assembly
     0x23e9b50: push   r15
     0x23e9b52: push   r14
@@ -178,7 +174,7 @@ std::string CongressObject::ToString() const {
 }
 
 // XP2 pending 0x23e9ca0
-bool CongressObject::operator<(const GameEffects::IModifierObject & rhs) const {
+bool Congress::operator<(const GameEffects::IModifierObject & rhs) const {
     /* XP2 assembly
     0x23e9ca0: push   r15
     0x23e9ca2: push   r14
@@ -216,4 +212,4 @@ bool CongressObject::operator<(const GameEffects::IModifierObject & rhs) const {
     ::xp2::unimplemented(0x23e9ca0);
 }
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

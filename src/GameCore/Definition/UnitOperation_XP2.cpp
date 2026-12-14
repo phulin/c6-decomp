@@ -1,12 +1,12 @@
 #include "GameCore/Definition/UnitOperation_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221d820
 void UnitOperation_XP2::SetOperationType(const char* operationType) {
     m_OperationType = operationType ? operationType : "";
-    m_OperationTypeHash = operationType ? c6::initialization::MakeHash(operationType) : 0;
+    m_OperationTypeHash = operationType ? GameCore::Utilities::MakeHash(operationType) : 0;
 }
 
 // Linux XP2 RVA 0x2276150

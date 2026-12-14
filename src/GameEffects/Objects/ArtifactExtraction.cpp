@@ -2,84 +2,88 @@
 
 #include <bit>
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23723d0
-ArtifactExtractionObject::ArtifactExtractionObject(Objects& objects, PlotCoord location, Id turn)
+ArtifactExtraction::ArtifactExtraction(Simulation::Modifiers::Events::Objects& objects, Simulation::PlotCoord location, Simulation::Modifiers::Id turn)
     : ModifierObject(0), objects(objects), location(location), turn(turn),
       roll(objects.world.grants.game.GetRandNum(100)) {}
 
 // Linux XP2 RVA 0x23724c0
-ObjectTypeId ArtifactExtractionObject::GetTypeId() const {
-    return std::bit_cast<ObjectTypeId>(std::array{0x4be91ded3cdd3a5cULL, 0xbb221a995c3eb5bfULL});
+Simulation::Modifiers::ObjectTypeId ArtifactExtraction::GetTypeId() const {
+    return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(std::array{0x4be91ded3cdd3a5cULL, 0xbb221a995c3eb5bfULL});
 }
 
 // Linux XP2 RVA 0x2372560
-ObjectInterface* ArtifactExtractionObject::QueryInterface(const ObjectTypeId& type, bool report) {
-    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
-    if (type == IRandomInterface::GetInterfaceTypeId()) return static_cast<RandomInterface*>(this);
+Simulation::Modifiers::Events::ObjectInterface* ArtifactExtraction::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::RandomInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
 
 // Linux XP2 RVA 0x23728e0
-bool ArtifactExtractionObject::IsTemporary() const { return false; }
+bool ArtifactExtraction::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23727b0
-bool ArtifactExtractionObject::Less(const ModifierObject& other) const {
+bool ArtifactExtraction::Less(const ModifierObject& other) const {
     if (other.GetTypeId() != GetTypeId()) return other.GetTypeId() < GetTypeId();
-    const auto& rhs = static_cast<const ArtifactExtractionObject&>(other);
+    const auto& rhs = static_cast<const ArtifactExtraction&>(other);
     if (turn != rhs.turn) return turn < rhs.turn;
     // XP2 compares the addresses from the implicit coordinate pointer conversion.
-    return std::less<const Id*>{}(&location.x, &rhs.location.x);
+    return std::less<const Simulation::Modifiers::Id*>{}(&location.x, &rhs.location.x);
 }
 
 // Linux XP2 RVA 0x2372860
-bool ArtifactExtractionObject::Equal(const ModifierObject& other) const {
-    const auto* rhs = dynamic_cast<const ArtifactExtractionObject*>(&other);
+bool ArtifactExtraction::Equal(const ModifierObject& other) const {
+    const auto* rhs = dynamic_cast<const ArtifactExtraction*>(&other);
     return rhs && turn == rhs->turn && location == rhs->location;
 }
 
 // Linux XP2 RVA 0x23728f0
-Game* ArtifactExtractionObject::EditGame() { return &objects.world.grants.game; }
+Simulation::Modifiers::Events::Game* ArtifactExtraction::EditGame() { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x2372910
-const Game* ArtifactExtractionObject::GetGame() const { return &objects.world.grants.game; }
+const Simulation::Modifiers::Events::Game* ArtifactExtraction::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x2372930
-const Map::Plot* ArtifactExtractionObject::GetPlot() const {
+const GameCore::Map::IInstance::Plot* ArtifactExtraction::GetPlot() const {
     return objects.plots.map.GetPlot(location);
 }
 
 // Linux XP2 RVA 0x2372960
-Id ArtifactExtractionObject::GetPlotIndex() const {
+Simulation::Modifiers::Id ArtifactExtraction::GetPlotIndex() const {
     const auto* plot = GetPlot();
     return plot ? plot->GetIndex(objects.plots.map) : -1;
 }
 
 // Linux XP2 RVA 0x2372990
-PlotCoord ArtifactExtractionObject::GetPlotLocation() const { return location; }
+Simulation::PlotCoord ArtifactExtraction::GetPlotLocation() const { return location; }
 
 // Linux XP2 RVA 0x23729d0
-bool ArtifactExtractionObject::IsFixedLocation() const { return true; }
+bool ArtifactExtraction::IsFixedLocation() const { return true; }
 
 // Linux XP2 RVA 0x23729f0
-Id ArtifactExtractionObject::GetRandomValue(Id index) const {
+Simulation::Modifiers::Id ArtifactExtraction::GetRandomValue(Simulation::Modifiers::Id index) const {
     return index == 0 ? roll : 100;
 }
 
+} // namespace GameEffects::Objects
+
+namespace Simulation::Modifiers::Events {
+
 // Linux XP2 RVA 0x2372b60
 Object MakeObject(Objects& objects, PlotCoord location, Id turn) {
-    return objects.pool.Share(std::make_shared<ArtifactExtractionObject>(objects, location, turn));
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::ArtifactExtraction>(objects, location, turn));
 }
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
 // XP2 pending 0x23724a0
-void ArtifactExtractionObject::Destruct() {
+void ArtifactExtraction::Destruct() {
     /* XP2 assembly
     0x23724a0: push   rbx
     0x23724a1: mov    rbx,rdi
@@ -92,7 +96,7 @@ void ArtifactExtractionObject::Destruct() {
 }
 
 // XP2 pending 0x23724e0
-std::string ArtifactExtractionObject::GetTypeName() const {
+std::string ArtifactExtraction::GetTypeName() const {
     /* XP2 assembly
     0x23724e0: push   r14
     0x23724e2: push   rbx
@@ -118,7 +122,7 @@ std::string ArtifactExtractionObject::GetTypeName() const {
 }
 
 // XP2 pending 0x2372520
-std::string ArtifactExtractionObject::GetName() const {
+std::string ArtifactExtraction::GetName() const {
     /* XP2 assembly
     0x2372520: push   r14
     0x2372522: push   rbx
@@ -144,7 +148,7 @@ std::string ArtifactExtractionObject::GetName() const {
 }
 
 // XP2 pending 0x2372650
-std::string ArtifactExtractionObject::ToString() const {
+std::string ArtifactExtraction::ToString() const {
     /* XP2 assembly
     0x2372650: push   r15
     0x2372652: push   r14
@@ -229,4 +233,4 @@ std::string ArtifactExtractionObject::ToString() const {
     ::xp2::unimplemented(0x2372650);
 }
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

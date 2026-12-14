@@ -7,34 +7,38 @@
 #include <span>
 #include <string_view>
 
-namespace c6::initialization {
+namespace GameCore::Map {
 
 // Map script and initializer entry points share the explicit start tree.
-struct StartPositions {
-    struct Leader { Hash type; };
-    struct Civilization { Hash type; };
-    Initializer& game;
+struct StartPosInfo {
+    struct Leader { Simulation::Initialization::Hash type; };
+    struct Civilization { Simulation::Initialization::Hash type; };
+    Simulation::Initialization::Initializer& game;
 
-    [[nodiscard]] const std::map<Id, StartPosInfo>& GetStartPositions() const;
-    [[nodiscard]] static StartPosInfo Info(StartType type);
-    [[nodiscard]] static StartPosInfo RandomMajor();
-    [[nodiscard]] static StartPosInfo RandomMinor();
-    [[nodiscard]] static StartPosInfo PlayerInfo(Id player);
-    [[nodiscard]] StartPosInfo Info(Leader) const;
-    [[nodiscard]] StartPosInfo Info(Civilization) const;
-    [[nodiscard]] Id GetStartPositionCount(Leader) const;
-    [[nodiscard]] Id GetStartPositionCount(Civilization) const;
-    [[nodiscard]] Id GetStartPositionByIndex(Id index, Leader) const;
-    [[nodiscard]] Id GetStartPositionByIndex(Id index, Civilization) const;
-    void SetStartPosition(Id plot, Id player);
-    void SetStartPosition(Id plot, Leader);
-    void SetStartPosition(Id plot, Civilization);
+    [[nodiscard]] const std::map<Simulation::Initialization::Id, Simulation::Initialization::StartPosInfo>& GetStartPositions() const;
+    [[nodiscard]] static Simulation::Initialization::StartPosInfo Info(Simulation::Initialization::StartType type);
+    [[nodiscard]] static Simulation::Initialization::StartPosInfo RandomMajor();
+    [[nodiscard]] static Simulation::Initialization::StartPosInfo RandomMinor();
+    [[nodiscard]] static Simulation::Initialization::StartPosInfo PlayerInfo(Simulation::Initialization::Id player);
+    [[nodiscard]] Simulation::Initialization::StartPosInfo Info(Leader) const;
+    [[nodiscard]] Simulation::Initialization::StartPosInfo Info(Civilization) const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartPositionCount(Leader) const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartPositionCount(Civilization) const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartPositionByIndex(Simulation::Initialization::Id index, Leader) const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartPositionByIndex(Simulation::Initialization::Id index, Civilization) const;
+    void SetStartPosition(Simulation::Initialization::Id plot, Simulation::Initialization::Id player);
+    void SetStartPosition(Simulation::Initialization::Id plot, Leader);
+    void SetStartPosition(Simulation::Initialization::Id plot, Civilization);
 
 public:
-    static StartPosInfo None();
+    static Simulation::Initialization::StartPosInfo None();
     // XP2 declaration 0x2d14250
     static void Construct();
 };
+
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
 
 struct MapDefinition {
     Hash type;
@@ -95,7 +99,7 @@ struct Generator {
     Generator(const Generator&) = delete;
     Generator& operator=(const Generator&) = delete;
     [[nodiscard]] bool IsValid() const noexcept;
-    static Random& GetRandom(Initializer&) noexcept;
+    static GameCore::Random& GetRandom(Initializer&) noexcept;
     static std::optional<Id> GetRandomNumber(Initializer&, std::optional<Id> bound,
                                              std::optional<std::string_view> reason);
 
@@ -119,4 +123,4 @@ private:
 
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

@@ -12,7 +12,7 @@ class GovernorIdentityPressure {
 public:
     GameCore::Player::CityID kCityID;  // 0x0
     GameCore::PlayerTypes eGovernorOwner;  // 0x8
-    c6::FixedPointT<8> xIdentityPressureFromGovernor;  // 0xc
+    FixedPointT<8> xIdentityPressureFromGovernor;  // 0xc
 };
 
 } // namespace GameCore::CityCulturalIdentity::Reflection

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Project_MODE.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,20 +7,20 @@ namespace GameCore::Definition {
 void Project_MODE::SetPrereqImprovement(const char* prereqImprovement) {
     if (prereqImprovement) m_PrereqImprovement = prereqImprovement;
     else m_PrereqImprovement.reset();
-    m_PrereqImprovementHash = prereqImprovement ? c6::initialization::MakeHash(prereqImprovement) : 0;
+    m_PrereqImprovementHash = prereqImprovement ? GameCore::Utilities::MakeHash(prereqImprovement) : 0;
 }
 
 // Linux XP2 RVA 0x2206be0
 void Project_MODE::SetProjectType(const char* projectType) {
     m_ProjectType = projectType ? projectType : "";
-    m_ProjectTypeHash = projectType ? c6::initialization::MakeHash(projectType) : 0;
+    m_ProjectTypeHash = projectType ? GameCore::Utilities::MakeHash(projectType) : 0;
 }
 
 // Linux XP2 RVA 0x2206c20
 void Project_MODE::SetResourceType(const char* resourceType) {
     if (resourceType) m_ResourceType = resourceType;
     else m_ResourceType.reset();
-    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
+    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
 }
 
 // Linux XP2 RVA 0x2243500

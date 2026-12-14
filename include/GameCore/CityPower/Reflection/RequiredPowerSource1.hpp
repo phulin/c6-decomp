@@ -12,7 +12,7 @@ public:
     RequiredPowerSource1(const RequiredPowerSource1&);
     RequiredPowerSource1(RequiredPowerSource1&&);
     RequiredPowerSource1& operator=(RequiredPowerSource1&&);
-    c6::FixedPointT<8> m_xAmount;  // 0x0
+    FixedPointT<8> m_xAmount;  // 0x0
     GameCore::BuildingTypes m_eBuildingSource;  // 0x4
     GameCore::ProjectTypes m_eProjectSource;  // 0x8
 };

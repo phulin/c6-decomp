@@ -1,4 +1,4 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Definition/References.hpp"
@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::policies {
+namespace Simulation::Policies {
 namespace {
 
 template<class T>
@@ -122,7 +122,7 @@ bool PlayerPolicies::IsPolicyObsolete(const Context& c, PolicyId id) const {
 
 // Linux XP2 RVA 0x2a73140
 void PlayerPolicies::ObsoletePolicies(const Context& c, const Observer& observe,
-                                      const civics::Observer& report) {
+                                      const Simulation::Civics::Observer& report) {
     for (auto& slot : slots) {
         const auto id = slot.policy;
         if (id == none) continue;
@@ -130,7 +130,7 @@ void PlayerPolicies::ObsoletePolicies(const Context& c, const Observer& observe,
             SetPolicyActive(id, false);
             slot.policy = none;
             if (observe) observe(*this, Signal::PolicyObsoleted, id);
-            if (report) report(civics::Report::policy_obsoleted, id);
+            if (report) report(Simulation::Civics::Report::policy_obsoleted, id);
         };
         // Three independent checks on the original ID, even after removal.
         if (IsPolicyActive(id) && IsPolicyObsolete(c, id)) remove();
@@ -186,14 +186,22 @@ void PlayerPolicies::SetPolicyChangeMade(bool value, std::int32_t turn) {
 // Linux XP2 RVA 0x2a75f10
 std::int32_t PlayerPolicies::GetEnactPolicyCost(PolicyId) const { return 0; }
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x2a812f0
-std::int32_t UnlockSpeed::GetCivicUnlockMaxCost() const { return maximum; }
+std::int32_t GameSpeed::GetCivicUnlockMaxCost() const { return maximum; }
 
 // Linux XP2 RVA 0x2a81300
-std::int32_t UnlockSpeed::GetCivicUnlockMinCost() const { return minimum; }
+std::int32_t GameSpeed::GetCivicUnlockMinCost() const { return minimum; }
 
 // Linux XP2 RVA 0x2a81310
-std::int32_t UnlockSpeed::GetCivicUnlockPerTurnDrop() const { return per_turn_drop; }
+std::int32_t GameSpeed::GetCivicUnlockPerTurnDrop() const { return per_turn_drop; }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::Policies {
 
 // Linux XP2 RVA 0x2a81320
 bool UnlockRules::GovernmentUnlockWithFaith() const { return with_faith; }
@@ -263,7 +271,7 @@ std::int32_t PlayerPolicies::GetNumPoliciesUnlockedOfType(const Context& c, Slot
     return count;
 }
 
-namespace detail {
+namespace Detail {
 
 // The three jumps specialize the reverse move for this record. The sole
 // caller uses the writes only. No destination pointer survives in rax.
@@ -354,12 +362,12 @@ void SlotFillBuffer::PushBack(const Fill& value) {
     }
 }
 
-}  // namespace detail
+}  // namespace Detail
 
 // Linux XP2 RVA 0x2a754b0
 bool PlayerPolicies::CanFillAllPolicySlots(const Context& c) const {
-    using Pool = detail::SlotFillInfo;
-    detail::SlotFillBuffer pools;
+    using Pool = Detail::SlotFillInfo;
+    Detail::SlotFillBuffer pools;
     for (SlotType type = 0; Valid(c.rules.allows_any, type); ++type) {
         pools.PushBack({type, c.rules.allows_any[type], GetNumPolicySlotsSpecificType(type),
             GetNumPoliciesUnlockedOfType(c, type)});
@@ -404,7 +412,7 @@ bool PlayerPolicies::CanSlotPolicy(const Context& c, PolicyId id, std::int32_t i
 
 // Linux XP2 RVA 0x2a760c0
 bool PlayerPolicies::SlotPolicy(const Context& c, PolicyId id, std::int32_t index, const Observer& observe,
-                                const civics::Observer& report) {
+                                const Simulation::Civics::Observer& report) {
     id = c.rules.GetPolicyIndex(id);
     if (!CanSlotPolicy(c, id, index)) return false;
     SetPolicyEnacted(id);
@@ -416,40 +424,40 @@ bool PlayerPolicies::SlotPolicy(const Context& c, PolicyId id, std::int32_t inde
     }
     slots[index].policy = id;
     if (observe) observe(*this, Signal::PolicyAdded, id);
-    if (report) report(civics::Report::policy_changed, id);
+    if (report) report(Simulation::Civics::Report::policy_changed, id);
     return true;
 }
 
 // Linux XP2 RVA 0x2a76230
 bool PlayerPolicies::ClearPolicySlot(std::int32_t index, const Observer& observe,
-                                     const civics::Observer& report) {
+                                     const Simulation::Civics::Observer& report) {
     const auto old = GetSlotPolicy(index);
     if (old == none) return false;
     SetPolicyActive(old, false);
     slots[index].policy = none;
     if (observe) observe(*this, Signal::PolicyRemoved, old);
-    if (report) report(civics::Report::policy_changed, old);
+    if (report) report(Simulation::Civics::Report::policy_changed, old);
     return true;
 }
 
 // Linux XP2 RVA 0x2a746a0
-void PlayerPolicies::ClearPolicies(SlotType type, const Observer& observe, const civics::Observer& report) {
+void PlayerPolicies::ClearPolicies(SlotType type, const Observer& observe, const Simulation::Civics::Observer& report) {
     for (auto& slot : slots) {
         if (type == none ? slot.policy == none : slot.type != type) continue;
         SetPolicyActive(slot.policy, false);
         if (observe) observe(*this, Signal::PolicyRemoved, slot.policy);
-        if (report) report(civics::Report::policy_changed, slot.policy);
+        if (report) report(Simulation::Civics::Report::policy_changed, slot.policy);
         if (type != none) slot.policy = none;
     }
     if (type == none) slots.clear();
 }
 
-namespace detail {
+namespace Detail {
 
 // Linux XP2 RVA 0x2a9aed0
 bool PreviousGovernmentPolicySort::operator()(const Slot& left, const Slot& right) const {
     if (left.policy == none || right.policy == none) return left.policy > right.policy;
-    const auto prerequisite = [&](PolicyId id) -> const civics::Civic* {
+    const auto prerequisite = [&](PolicyId id) -> const GameCore::Definition::Civic* {
         const auto& policies = context.rules.policies;
         if (!Valid(policies, id)) return nullptr;
         const auto civic = policies[id].civic;
@@ -603,12 +611,12 @@ void PreviousGovernmentPolicySort::Sort(Rows rows) const {
     Sort(rows, std::ssize(rows));
 }
 
-}  // namespace detail
+}  // namespace Detail
 
 // Linux XP2 RVA 0x2a745e0
 void PlayerPolicies::StorePreviousGovernmentPolicies(const Context& c) {
     if (!slots.empty()) previous = slots;
-    detail::PreviousGovernmentPolicySort{c}.Sort(previous);
+    Detail::PreviousGovernmentPolicySort{c}.Sort(previous);
 }
 
 // Linux XP2 RVA 0x2a74500
@@ -666,7 +674,7 @@ void PlayerPolicies::BuildSlots(const Context& c, GovernmentId id, const Observe
 namespace {
 
 void RebuildForSlotChange(PlayerPolicies& p, const Context& c, const Observer& observe,
-                          const civics::Observer& report) {
+                          const Simulation::Civics::Observer& report) {
     p.StorePreviousGovernmentPolicies(c);
     p.ClearPolicies(none, observe, report);
     p.BuildSlots(c, p.current, observe);
@@ -684,14 +692,14 @@ auto FindModifier(PlayerPolicies& p, GovernmentId government, SlotType type) {
 
 // Linux XP2 RVA 0x2a751b0
 void PlayerPolicies::SetModifiedPolicySlot(const Context& c, SlotType type, bool add,
-                                            const Observer& observe, const civics::Observer& report) {
+                                            const Observer& observe, const Simulation::Civics::Observer& report) {
     (add ? additions : removals).push_back(type);
     RebuildForSlotChange(*this, c, observe, report);
 }
 
 // Linux XP2 RVA 0x2a75290
 void PlayerPolicies::RemoveModifiedPolicySlot(const Context& c, SlotType type, bool add,
-                                               const Observer& observe, const civics::Observer& report) {
+                                               const Observer& observe, const Simulation::Civics::Observer& report) {
     if (type == none) return;
     auto& changes = add ? additions : removals;
     const auto found = std::ranges::find(changes, type);
@@ -702,7 +710,7 @@ void PlayerPolicies::RemoveModifiedPolicySlot(const Context& c, SlotType type, b
 
 // Linux XP2 RVA 0x2a75370
 void PlayerPolicies::SetReplacedPolicySlot(const Context& c, SlotType from, SlotType to, bool all,
-                                            const Observer& observe, const civics::Observer& report) {
+                                            const Observer& observe, const Simulation::Civics::Observer& report) {
     replacements.push_back({from, to, all});
     ClearPolicies(none, observe, report);
     if (current != none) SetCurrentGovernment(c, current, observe, report);
@@ -710,7 +718,7 @@ void PlayerPolicies::SetReplacedPolicySlot(const Context& c, SlotType from, Slot
 
 // Linux XP2 RVA 0x2a753e0
 void PlayerPolicies::RemoveReplacedPolicySlot(const Context& c, SlotType from, SlotType to,
-                                               const Observer& observe, const civics::Observer& report) {
+                                               const Observer& observe, const Simulation::Civics::Observer& report) {
     if (from == none || to == none) return;
     ClearPolicies(none, observe, report);
     std::erase_if(replacements, [&](const SlotReplacement& row) {
@@ -721,7 +729,7 @@ void PlayerPolicies::RemoveReplacedPolicySlot(const Context& c, SlotType from, S
 
 // Linux XP2 RVA 0x2a757f0
 void PlayerPolicies::SetGovernmentTypeSlotModifier(const Context& c, GovernmentId government,
-    SlotType type, bool add, const Observer& observe, const civics::Observer& report) {
+    SlotType type, bool add, const Observer& observe, const Simulation::Civics::Observer& report) {
     const auto row = FindModifier(*this, government, type);
     const auto delta = add ? 1 : -1;
     if (row == modifiers.end()) modifiers.push_back({government, type, delta});
@@ -731,7 +739,7 @@ void PlayerPolicies::SetGovernmentTypeSlotModifier(const Context& c, GovernmentI
 
 // Linux XP2 RVA 0x2a758f0
 void PlayerPolicies::RemoveGovernmentTypeSlotModifier(const Context& c, GovernmentId government,
-    SlotType type, bool add, const Observer& observe, const civics::Observer& report) {
+    SlotType type, bool add, const Observer& observe, const Simulation::Civics::Observer& report) {
     const auto row = FindModifier(*this, government, type);
     if (row != modifiers.end()) {
         row->delta = static_cast<std::int32_t>(std::int64_t{row->delta} + (add ? -1 : 1));
@@ -739,44 +747,48 @@ void PlayerPolicies::RemoveGovernmentTypeSlotModifier(const Context& c, Governme
     if (current == government) RebuildForSlotChange(*this, c, observe, report);
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x234cec0
-bool AdjustGovernmentSlotType::Initialize(const SlotArguments& args) {
+bool AdjustGovernmentSlotType::Initialize(const Simulation::Policies::SlotArguments& args) {
     type = args.type;
     return true;
 }
 
 // Linux XP2 RVA 0x234cf30
-bool AdjustGovernmentSlotType::Apply(const SlotTarget& t) const {
+bool AdjustGovernmentSlotType::Apply(const Simulation::Policies::SlotTarget& t) const {
     t.policies.SetModifiedPolicySlot(t.context, type, true, t.observe, t.report);
     return true;
 }
 
 // Linux XP2 RVA 0x234cf50
-bool AdjustGovernmentSlotType::Remove(const SlotTarget& t) const {
+bool AdjustGovernmentSlotType::Remove(const Simulation::Policies::SlotTarget& t) const {
     t.policies.RemoveModifiedPolicySlot(t.context, type, true, t.observe, t.report);
     return true;
 }
 
 // Linux XP2 RVA 0x23aee10
-bool ReplaceGovernmentSlotType::Initialize(const SlotArguments& args) {
+bool ReplaceGovernmentSlotType::Initialize(const Simulation::Policies::SlotArguments& args) {
     change = {args.replaced, args.added, args.replaces_all};
     return true;
 }
 
 // Linux XP2 RVA 0x23aeef0
-bool ReplaceGovernmentSlotType::Apply(const SlotTarget& t) const {
+bool ReplaceGovernmentSlotType::Apply(const Simulation::Policies::SlotTarget& t) const {
     t.policies.SetReplacedPolicySlot(t.context, change.from, change.to, change.all, t.observe, t.report);
     return true;
 }
 
 // Linux XP2 RVA 0x23aef20
-bool ReplaceGovernmentSlotType::Remove(const SlotTarget& t) const {
+bool ReplaceGovernmentSlotType::Remove(const Simulation::Policies::SlotTarget& t) const {
     t.policies.RemoveReplacedPolicySlot(t.context, change.from, change.to, t.observe, t.report);
     return true;
 }
 
 // Linux XP2 RVA 0x23d0a50
-bool AdjustGovernmentSlots::Initialize(const SlotArguments& args) {
+bool AdjustGovernmentSlots::Initialize(const Simulation::Policies::SlotArguments& args) {
     government = args.government;
     types = args.types;
     amounts.clear();
@@ -784,10 +796,14 @@ bool AdjustGovernmentSlots::Initialize(const SlotArguments& args) {
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Policies {
+
 namespace {
 
 template<class Change>
-void ForEachSlotChange(const AdjustGovernmentSlots& effect, Change change) {
+void ForEachSlotChange(const GameEffects::Effects::AdjustGovernmentSlots& effect, Change change) {
     for (std::size_t i = 0; i < effect.types.size(); ++i) {
         const auto amount = effect.amounts.at(i);
         if (amount == std::numeric_limits<std::int32_t>::min()) continue;
@@ -799,21 +815,29 @@ void ForEachSlotChange(const AdjustGovernmentSlots& effect, Change change) {
 
 }  // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23d0bf0
-bool AdjustGovernmentSlots::Apply(const SlotTarget& t) const {
-    ForEachSlotChange(*this, [&](SlotType type, bool add) {
+bool AdjustGovernmentSlots::Apply(const Simulation::Policies::SlotTarget& t) const {
+    Simulation::Policies::ForEachSlotChange(*this, [&](Simulation::Policies::SlotType type, bool add) {
         t.policies.SetGovernmentTypeSlotModifier(t.context, government, type, add, t.observe, t.report);
     });
     return true;
 }
 
 // Linux XP2 RVA 0x23d0cb0
-bool AdjustGovernmentSlots::Remove(const SlotTarget& t) const {
-    ForEachSlotChange(*this, [&](SlotType type, bool add) {
+bool AdjustGovernmentSlots::Remove(const Simulation::Policies::SlotTarget& t) const {
+    Simulation::Policies::ForEachSlotChange(*this, [&](Simulation::Policies::SlotType type, bool add) {
         t.policies.RemoveGovernmentTypeSlotModifier(t.context, government, type, add, t.observe, t.report);
     });
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Policies {
 
 // Linux XP2 RVA 0x2a75cb0
 PolicyId PlayerPolicies::GetPolicyToUnlock(const Rules& rules, std::int32_t building) const {
@@ -829,7 +853,7 @@ PolicyId PlayerPolicies::GetPolicyToUnlock(const Rules& rules, std::int32_t buil
 
 // Linux XP2 RVA 0x2a79760
 void PlayerPolicies::OnPlayerBuildingDestroyed(const Context& c, std::int32_t city_owner,
-    std::int32_t building, const Observer& observe, const civics::Observer& report) {
+    std::int32_t building, const Observer& observe, const Simulation::Civics::Observer& report) {
     if (city_owner != c.player.owner || !Valid(c.rules.buildings, building)) return;
     const auto& row = c.rules.buildings[building];
     if (!row.unlocks_government_policy.value_or(false) || row.tier == none) return;
@@ -837,7 +861,7 @@ void PlayerPolicies::OnPlayerBuildingDestroyed(const Context& c, std::int32_t ci
         if (!Valid(c.rules.governments, government)) return;
         const auto policy = c.rules.governments[government].policy_to_unlock;
         if (!HasPolicy(policy)) return;
-        if (report) report(civics::Report::policy_locked, policy);
+        if (report) report(Simulation::Civics::Report::policy_locked, policy);
         LockPolicy(policy);
         if (!IsPolicyActive(policy)) return;
         const auto slot = std::ranges::find(slots, policy, &Slot::policy);
@@ -883,7 +907,7 @@ std::int32_t PlayerPolicies::CalcFavorPerTurnFromCurrentPolicies() const {
 }
 
 // Linux XP2 RVA 0x2a78460
-bool PlayerPolicies::CivicUnlocksGovernment(const Rules& rules, civics::CivicId id) const {
+bool PlayerPolicies::CivicUnlocksGovernment(const Rules& rules, Simulation::Civics::CivicId id) const {
     for (const auto& government : rules.governments) {
         if (government.civic != none && government.civic == id) return true;
     }
@@ -940,7 +964,7 @@ void PlayerPolicies::PlaceInAnarchy(std::int32_t turn, std::int32_t duration) {
 
 // Linux XP2 RVA 0x2a72100
 bool PlayerPolicies::SetCurrentGovernment(const Context& c, GovernmentId id, const Observer& observe,
-                                          const civics::Observer& report) {
+                                          const Simulation::Civics::Observer& report) {
     if (!Valid(c.rules.governments, id)) return false;
     const auto original = current;
     if (current != none && c.player.game_signals)
@@ -960,7 +984,7 @@ bool PlayerPolicies::SetCurrentGovernment(const Context& c, GovernmentId id, con
             PlaceInAnarchy(c.turn, duration);
             if (observe) observe(*this, Signal::Anarchy, id);
             if (c.anarchy_signal) c.anarchy_signal(id, original, duration);
-            if (report) report(civics::Report::anarchy_started, none);
+            if (report) report(Simulation::Civics::Report::anarchy_started, none);
         } else {
             current = id;
             usage[id] = 1;
@@ -972,40 +996,40 @@ bool PlayerPolicies::SetCurrentGovernment(const Context& c, GovernmentId id, con
         if (c.player.game_signals) c.player.game_signals->government_enacted.Emit(c.player.owner, current);
         if (observe) observe(*this, Signal::GovernmentAdded, current);
     }
-    if (report) report(civics::Report::government_changed, current);
+    if (report) report(Simulation::Civics::Report::government_changed, current);
     c.player.CheckGovernmentNotifications(report);
     return true;
 }
 
-}  // namespace c6::policies
+}  // namespace Simulation::Policies
 
-namespace c6::policies {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e3cd0
-const char* UnlockSpeed::GetGameSpeedType() const {
+const char* GameSpeed::GetGameSpeedType() const {
     return m_GameSpeedType.c_str();
 }
 
 // Linux XP2 RVA 0x21f9a50
-void UnlockSpeed::SetDescription(const char* value) {
+void GameSpeed::SetDescription(const char* value) {
     if (value) description = value;
     else description.reset();
 }
 
 // Linux XP2 RVA 0x21f9ab0
-void UnlockSpeed::SetGameSpeedType(const char* value) {
+void GameSpeed::SetGameSpeedType(const char* value) {
     m_GameSpeedType = value ? value : "";
-    hash = value ? c6::initialization::MakeHash(m_GameSpeedType.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(m_GameSpeedType.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x21f9af0
-void UnlockSpeed::SetName(const char* value) {
+void GameSpeed::SetName(const char* value) {
     if (value) name = value;
     else name.reset();
 }
 
 // XP2 pending 0x22350a0
-void UnlockSpeed::Construct() {
+void GameSpeed::Construct() {
     /* XP2 assembly
     0x22350a0: push   r15
     0x22350a2: push   r14
@@ -1053,33 +1077,33 @@ void UnlockSpeed::Construct() {
 }
 
 // Linux XP2 RVA 0x2235130
-void UnlockSpeed::SetDatabaseRowId(std::int32_t value) {
+void GameSpeed::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x2235140
-void UnlockSpeed::SetCivicUnlockMaxCost(std::int32_t value) {
+void GameSpeed::SetCivicUnlockMaxCost(std::int32_t value) {
     maximum = value;
 }
 
 // Linux XP2 RVA 0x2235150
-void UnlockSpeed::SetCivicUnlockMinCost(std::int32_t value) {
+void GameSpeed::SetCivicUnlockMinCost(std::int32_t value) {
     minimum = value;
 }
 
 // Linux XP2 RVA 0x2235160
-void UnlockSpeed::SetCivicUnlockPerTurnDrop(std::int32_t value) {
+void GameSpeed::SetCivicUnlockPerTurnDrop(std::int32_t value) {
     per_turn_drop = value;
 }
 
 // Linux XP2 RVA 0x2235170
-void UnlockSpeed::SetCostMultiplier(std::int32_t value) {
+void GameSpeed::SetCostMultiplier(std::int32_t value) {
     cost_multiplier = value;
 }
 
 // XP2 pending 0x227c100
 // XP2 pending 0x227c150
-void UnlockSpeed::Destruct() {
+void GameSpeed::Destruct() {
     /* XP2 assembly
     0x227c100: push   rbx
     0x227c101: mov    rbx,rdi
@@ -1112,43 +1136,43 @@ void UnlockSpeed::Destruct() {
 }
 
 // Linux XP2 RVA 0x2293a80
-std::int32_t UnlockSpeed::GetDatabaseRowId() const {
+std::int32_t GameSpeed::GetDatabaseRowId() const {
     return database_row_id;
 }
 
 // Linux XP2 RVA 0x2293d60
-void UnlockSpeed::SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection) {
+void GameSpeed::SetGameSpeedScalingCollection(GameCore::Definition::GameSpeed_ScalingReferenceCollection && gameSpeedScalingCollection) {
     scaling = std::move(gameSpeedScalingCollection);
 }
 
 // Linux XP2 RVA 0x22940e0
-void UnlockSpeed::SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection) {
+void GameSpeed::SetGameSpeedTurnCollection(GameCore::Definition::GameSpeed_TurnReferenceCollection && gameSpeedTurnCollection) {
     turns = std::move(gameSpeedTurnCollection);
 }
 
 // Linux XP2 RVA 0x22cddc0
-void UnlockSpeed::SetCollectionIndex(std::uint32_t value) {
+void GameSpeed::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231c0e0
-void UnlockSpeed::ResolveProperties(Database::IDatabaseQuery1* query) {
+void GameSpeed::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231c110
-const char* UnlockSpeed::GetTypeName() const {
+const char* GameSpeed::GetTypeName() const {
     return m_GameSpeedType.c_str();
 }
 
 // Linux XP2 RVA 0x295bd70
-const char* UnlockSpeed::GetName() const {
+const char* GameSpeed::GetName() const {
     return name ? name->c_str() : nullptr;
 }
 
-} // namespace c6::policies
+} // namespace GameCore::Definition
 
-namespace c6::policies {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234cea0
 const char* AdjustGovernmentSlotType::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE"; }
@@ -1170,10 +1194,6 @@ void AdjustGovernmentSlotType::Construct() {
     */
     ::xp2::unimplemented(0x248dae0);
 }
-
-} // namespace c6::policies
-
-namespace c6::policies {
 
 // Linux XP2 RVA 0x23d0a30
 const char* AdjustGovernmentSlots::GetTypeName() { return "EFFECT_ADJUST_GOVERNMENT_SLOTS"; }
@@ -1214,10 +1234,6 @@ void AdjustGovernmentSlots::Construct() {
     ::xp2::unimplemented(0x25f3b80);
 }
 
-} // namespace c6::policies
-
-namespace c6::policies {
-
 // Linux XP2 RVA 0x23aeda0
 const char* ReplaceGovernmentSlotType::GetTypeName() { return "EFFECT_REPLACE_PLAYER_GOVERNMENT_SLOT_TYPE"; }
 
@@ -1246,4 +1262,4 @@ void ReplaceGovernmentSlotType::Construct() {
     ::xp2::unimplemented(0x25a2a30);
 }
 
-} // namespace c6::policies
+} // namespace GameEffects::Effects

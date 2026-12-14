@@ -2,7 +2,7 @@
 
 #include "XP2/Types.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 struct Parameters;
 class RequirementSet;
 template<class...> class Signal;
@@ -14,7 +14,7 @@ class IRequirement : public std::enable_shared_from_this<IRequirement> {
 public:
     IRequirement();
     virtual ~IRequirement();
-    using OnStateChangedEvent = c6::requirements::Signal<const IRequirement*, RequirementState, RequirementState>;
+    using OnStateChangedEvent = Simulation::Requirements::Signal<const IRequirement*, RequirementState, RequirementState>;
     using DefinitionRef = std::shared_ptr<const IRequirementDefinition>;
     using Object = std::shared_ptr<const IModifierObject>;
 
@@ -34,13 +34,13 @@ public:
     virtual bool IsEphemeral() const = 0;
     virtual OnStateChangedEvent& GetOnStateChanged() = 0;
     virtual std::vector<RequirementReference> GetInnerRequirements() const = 0;
-    virtual std::vector<std::shared_ptr<c6::requirements::RequirementSet>> GetInnerRequirementSets() const = 0;
+    virtual std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> GetInnerRequirementSets() const = 0;
     virtual bool References(const Object&) const = 0;
     virtual const std::string& ToString() const = 0;
     virtual void PushTextArguments(LocalizedString&) const = 0;
 
     // Simulator registries supply the three bindings without an engine instance.
-    virtual bool Initialize(const c6::requirements::Parameters&) = 0;
+    virtual bool Initialize(const Simulation::Requirements::Parameters&) = 0;
 };
 
 } // namespace GameEffects

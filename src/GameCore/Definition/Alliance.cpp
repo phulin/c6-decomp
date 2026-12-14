@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Alliance.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 void Alliance::SetAllianceType(const char* allianceType) {
     if (allianceType) m_AllianceType = allianceType;
     else m_AllianceType.reset();
-    m_AllianceTypeHash = allianceType ? c6::initialization::MakeHash(allianceType) : 0;
+    m_AllianceTypeHash = allianceType ? GameCore::Utilities::MakeHash(allianceType) : 0;
 }
 
 // Linux XP2 RVA 0x21e8e50

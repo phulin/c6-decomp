@@ -5,16 +5,16 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
 struct Actor {
-    movement::Unit movement;
-    combat::MeleeUnit health;
-    skip_turn::Operations operations;
+    Simulation::Movement::Unit movement;
+    Combat::MeleeUnit health;
+    SkipTurn::Operations operations;
     TurnUnit unit{movement, health, operations};
     Actor(int owner, int strength) {
         health.owner = owner;
@@ -23,8 +23,8 @@ struct Actor {
 };
 
 void test_occupation() {
-    Map map{6, 4, false, false};
-    ObjectPairing pairing;
+    GameCore::Map::IInstance map{6, 4, false, false};
+    GameCore::ObjectPairing::Manager pairing;
     ImprovementCapture rules{0, false, map, pairing};
     Actor fighter{1, 10}, civilian{2, 0}, dead{3, 20};
     dead.health.delayed_death = true;
@@ -50,9 +50,9 @@ void test_occupation() {
 }
 
 void test_pairing() {
-    using Key = NotificationTarget;
-    ObjectPairing pairs;
-    constexpr auto invalid = ObjectPairing::invalid;
+    using Key = GameCore::Player::ComponentID;
+    GameCore::ObjectPairing::Manager pairs;
+    constexpr auto invalid = GameCore::ObjectPairing::Manager::invalid;
     const Key base{2, 70, 7}, other{2, 70, 8}, a{2, 1, 7}, b{1, 1, 7};
     check(base.GetBits() == 0x0000000700460002ULL && invalid.GetBits() == 0xffffffff0000ffffULL &&
           Key{2,-1,0}.GetType() == -1 && a.GetType() == 1, "component packing and sign extension");
@@ -70,8 +70,8 @@ void test_pairing() {
     check(pairs.AddChild(base, b) && pairs.AddChild(base, a) && !pairs.AddChild(base, b) &&
           pairs.GetNumChildren(base) == 2 && pairs.GetChildren(base) == std::vector{b,a},
           "insertion order and duplicates");
-    components::Context context;
-    components::Game game{context, {}};
+    Components::Context context;
+    Components::Game game{context, {}};
     pairs.Initialize(&game);
     check(pairs.game == &game && pairs.GetParent(a) == base, "attach without resetting pairs");
     pairs.Initialize(nullptr);
@@ -88,26 +88,26 @@ void test_pairing() {
 }
 
 void test_rebase() {
-    Map map{6, 4, false, false};
-    ObjectPairing pairs;
+    GameCore::Map::IInstance map{6, 4, false, false};
+    GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture rules{0, true, map, pairs};
     Actor enemy{1, 10}, plane{0, 10};
     rules.at_war = [](int other) { return other == 1; };
     std::vector<int> visits;
-    rules.find_unit = [&](NotificationTarget key) -> TurnUnit* {
+    rules.find_unit = [&](GameCore::Player::ComponentID key) -> TurnUnit* {
         visits.push_back(key.id);
         return key.id == 11 ? nullptr : &plane.unit;
     };
-    rules.try_rebase = [&](TurnUnit&, const Map::Plot& plot, bool forced) {
+    rules.try_rebase = [&](TurnUnit&, const GameCore::Map::IInstance::Plot& plot, bool forced) {
         check(forced, "forced placement flag");
         visits.push_back(-plot.index);
         return true;
     };
-    const NotificationTarget children[]{{0, 3, 10}, {0, 1, 11}, {0, 1, 12}};
+    const GameCore::Player::ComponentID children[]{{0, 3, 10}, {0, 1, 11}, {0, 1, 12}};
     rules.ExecuteForcedUnitRebase(children, map.GetPlotXY(8));
     check(visits == std::vector{11,12,-8}, "unit children only and missing unit");
     for (int i = 1; i <= 6; ++i) {
-        NotificationTarget id{0, 3, static_cast<unsigned>(i)};
+        GameCore::Player::ComponentID id{0, 3, static_cast<unsigned>(i)};
         rules.districts.push_back({id, i, i == 2 ? 0 : 1, i != 1, i != 3, i < 5});
         pairs.AddChild(id, {0, 1, 100u + id.id});
     }
@@ -134,8 +134,8 @@ void test_rebase() {
 }
 
 void test_air_slots() {
-    Map map{6, 4, false, false};
-    ObjectPairing pairing;
+    GameCore::Map::IInstance map{6, 4, false, false};
+    GameCore::ObjectPairing::Manager pairing;
     ImprovementCapture rules{0, true, map, pairing};
     Actor fighter{1, 10}, air{0, 20}, stranded{0, 10};
     rules.improvement_plots = {1, 2, 3, 4, 5, 7, 8};
@@ -150,8 +150,8 @@ void test_air_slots() {
     rules.plots[5].layer_zero.clear();
     auto& site = rules.plots[7];
     const auto base = site.GetImprovementID(7);
-    check(base == NotificationTarget{0, 0x46, 7}, "owner, component type and plot");
-    for (auto child : std::vector<NotificationTarget>{{0, 3, 1}, {0, 1, 2}, {0, 1, 3}, {0, 1, 4}}) {
+    check(base == GameCore::Player::ComponentID{0, 0x46, 7}, "owner, component type and plot");
+    for (auto child : std::vector<GameCore::Player::ComponentID>{{0, 3, 1}, {0, 1, 2}, {0, 1, 3}, {0, 1, 4}}) {
         pairing.AddChild(base, child);
     }
     const auto self = rules.plots[8].GetImprovementID(8);
@@ -159,7 +159,7 @@ void test_air_slots() {
     pairing.AddChild(self, {0, 1, 9});
     rules.at_war = [](int other) { return other == 1; };
     std::vector<int> order;
-    rules.find_unit = [&](NotificationTarget child) -> TurnUnit* {
+    rules.find_unit = [&](GameCore::Player::ComponentID child) -> TurnUnit* {
         order.push_back(child.id);
         if (child.id == 2) return nullptr;
         return child.id == 3 ? &air.unit : &stranded.unit;

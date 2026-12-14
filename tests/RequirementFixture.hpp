@@ -4,10 +4,10 @@
 
 #include <stdexcept>
 
-namespace c6::test {
+namespace Simulation::Test {
 inline void CheckFreshRequirement(const GameEffects::IRequirement& leaf) {
     if (leaf.GetInstanceId() != -1 || leaf.IsActive() || leaf.GetDefinition() ||
         leaf.GetContext() || leaf.GetSubject())
         throw std::runtime_error("requirement bound before initialization");
 }
-} // namespace c6::test
+} // namespace Simulation::Test

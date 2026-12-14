@@ -1,36 +1,32 @@
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 
-namespace c6::stats {
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a1b860
-GameStats::GameStats() = default;
+Stats::Stats() = default;
 
 // Linux XP2 RVA 0x2a1b730
-const GameStats* GameStats::Get(const components::Game& game) {
-    return dynamic_cast<const GameStats*>(game.GetComponentByIndex(game.stats_index));
+const Stats* Stats::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Stats*>(game.GetComponentByIndex(game.stats_index));
 }
 
 // Linux XP2 RVA 0x2a1b750
-GameStats* GameStats::Edit(components::Game& game) {
-    return dynamic_cast<GameStats*>(game.EditComponentByIndex(game.stats_index));
+Stats* Stats::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Stats*>(game.EditComponentByIndex(game.stats_index));
 }
 
 // Linux XP2 RVA 0x2a1c4d0
-components::Game* GameStats::EditParent() { return parent; }
+Simulation::Components::Game* Stats::EditParent() { return parent; }
 
-void GameStats::Initialize() {
+void Stats::Initialize() {
     auto* owner = EditParent();
     if (owner && owner->state && owner->state->game.signals)
         Initialize(owner->state->game.GetSignals(), unit_count, building_count);
 }
 
-} // namespace c6::stats
-
-namespace c6::stats {
-
 // XP2 pending 0x2a1b770
-void GameStats::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+void Stats::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     /* XP2 assembly
     0x2a1b770: push   r15
     0x2a1b772: push   r14
@@ -73,7 +69,7 @@ void GameStats::RegisterComponent(const char * pszComponentID, GameCore::Game::C
 }
 
 // XP2 pending 0x2a1b7f0
-GameCore::Game::Stats * GameStats::CreateComponent() {
+GameCore::Game::Stats * Stats::CreateComponent() {
     /* XP2 assembly
     0x2a1b7f0: push   rbp
     0x2a1b7f1: push   r14
@@ -111,7 +107,7 @@ GameCore::Game::Stats * GameStats::CreateComponent() {
 
 // XP2 pending 0x2a1bc40
 // XP2 pending 0x2a1bd80
-void GameStats::Destruct() {
+void Stats::Destruct() {
     /* XP2 assembly
     0x2a1bc40: push   r14
     0x2a1bc42: push   rbx
@@ -187,4 +183,4 @@ void GameStats::Destruct() {
     ::xp2::unimplemented(0x2a1bc40);
 }
 
-} // namespace c6::stats
+} // namespace GameCore::Game

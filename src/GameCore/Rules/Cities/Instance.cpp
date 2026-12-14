@@ -7,32 +7,32 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
-namespace c6::rules::cities {
+namespace GameCore::Rules::Cities {
 
 // Linux XP2 RVA 0x26ac210
-shared::Instance::Instance() = default;
+Shared::Instance::Instance() = default;
 
 // Linux XP2 RVA 0x26ac590
-const found_city::Record* shared::Instance::GetNearestPlayerCity(
-    const district_placement::World& sites, std::int32_t player, PlotCoord location, std::int32_t max_distance) {
+const GameCore::City::Instance* Shared::Instance::GetNearestPlayerCity(
+    const Simulation::DistrictConstruction::World& sites, std::int32_t player, Simulation::PlotCoord location, std::int32_t max_distance) {
     const auto& builder = sites.terrain.builder;
     if (!builder.yields.players.GetValidPlayer(player)) return nullptr;
     const auto it = builder.game.players.find(player);
     if (it == builder.game.players.end()) return nullptr;
     const auto& cities = it->second;
-    const found_city::Record* nearest = nullptr;
+    const GameCore::City::Instance* nearest = nullptr;
     auto best = std::int32_t(std::uint32_t(max_distance) + 1u);
     for (auto city = cities.Begin(); city != cities.End(); ++city) {
         const auto distance = builder.yields.map.GetPlotDistance(city->second.GetLocation(), location);
         if (distance >= best) continue;
-        nearest = teleport_operations::FindCity(cities, city->second.key.id);
+        nearest = Simulation::TeleportOperations::FindCity(cities, city->second.key.id);
         best = distance;
     }
     return nearest;
 }
 
 // Linux XP2 RVA 0x2bd40d0
-Instance* Get(const Owner& owner) { return owner.get(); }
+Instance* Get(const Simulation::Rules::Cities::Owner& owner) { return owner.get(); }
 
 // Linux XP2 RVA 0x2bd40e0
 bool Instance::IsKindOf(std::uint32_t type) const { return type == 0xd65a8912 || type == 0; }
@@ -44,7 +44,7 @@ bool Instance::IsFinalKindOf(std::uint32_t type) const { return type == 0xd65a89
 std::uint32_t Instance::GetID() const { return 0xd65a8912; }
 
 // Linux XP2 RVA 0x2bd4110
-Instance::Instance(const district_placement::World& world) : sites(world), last_read_version(0) {}
+Instance::Instance(const Simulation::DistrictConstruction::World& world) : sites(world), last_read_version(0) {}
 
 // Linux XP2 RVA 0x2bd7be0
 Instance::~Instance() {
@@ -53,11 +53,17 @@ Instance::~Instance() {
     for (auto& release : superseded) release();
 }
 
+} // namespace GameCore::Rules::Cities
+
+namespace Simulation::Rules::Cities {
 // Linux XP2 RVA 0x2bd7c10
-void DeleteInstance::operator()(Instance* instance) const { delete instance; }
+void DeleteInstance::operator()(GameCore::Rules::Cities::Instance* instance) const { delete instance; }
+} // namespace Simulation::Rules::Cities
+
+namespace GameCore::Rules::Cities {
 
 // Linux XP2 RVA 0x2bd4180
-void Instance::Read(std::istream& input) { message_stream::Read(input, last_read_version); }
+void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }
 
 // Linux XP2 RVA 0x2bd4190
 void Instance::Write(std::ostream&) {}
@@ -72,14 +78,14 @@ void Instance::Initialize() {
 void Instance::SubscribeToSignals() {
     auto& signals = sites.terrain.builder.game.grants.game.GetSignals();
     auto next_owner = signals.plot_city_ownership_changed.Subscribe(
-        [this](PlotCoord location, WorkerCityID current, WorkerCityID previous) {
+        [this](Simulation::PlotCoord location, Simulation::WorkerCityID current, Simulation::WorkerCityID previous) {
             if (auto* climate = sites.terrain.climate)
                 climate->OnPlotCityOwnershipChanged(location, current, previous);
         });
     if (ownership) superseded.push_back(std::move(ownership));
     ownership = std::move(next_owner);
     auto next_submerged = signals.plot_submerged_state_changed.Subscribe(
-        [this](PlotCoord location, bool state) { OnPlotSubmergedStateChanged(location, state); });
+        [this](Simulation::PlotCoord location, bool state) { OnPlotSubmergedStateChanged(location, state); });
     if (submerged) superseded.push_back(std::move(submerged));
     submerged = std::move(next_submerged);
 }
@@ -88,7 +94,7 @@ void Instance::SubscribeToSignals() {
 void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2bd4330
-void Instance::Uninitialize(Owner& owner) {
+void Instance::Uninitialize(Simulation::Rules::Cities::Owner& owner) {
     UnsubscribeFromSignals();
     owner.reset();
 }
@@ -100,14 +106,14 @@ void Instance::UnsubscribeFromSignals() {
 }
 
 // Linux XP2 RVA 0x2bd68e0
-void Instance::OnPlotSubmergedStateChanged(const PlotCoord& location, bool) {
+void Instance::OnPlotSubmergedStateChanged(const Simulation::PlotCoord& location, bool) {
     if (sites.terrain.shutting_down) return;
     const auto& builder = sites.terrain.builder;
     const auto& map = builder.yields.map;
     const auto* plot = map.GetPlot(location);
     if (!plot) return;
-    const auto key = teleport_operations::GetOwningCity(builder.yields.plots.at(plot->index));
-    const auto* city = growth_effects::EditCity(builder, key);
+    const auto key = Simulation::TeleportOperations::GetOwningCity(builder.yields.plots.at(plot->index));
+    const auto* city = Simulation::GrowthEffects::EditCity(builder, key);
     if (!city) return;
     const auto& queue = city->queue;
     auto definitions = builder.game.grants.game.GetSignals().buildings;
@@ -116,13 +122,13 @@ void Instance::OnPlotSubmergedStateChanged(const PlotCoord& location, bool) {
         const auto site = queue.GetConstructionPlot(i);
         if (site < 0 || !definitions[i].blocks_coastal_flooding) continue;
         if (auto* climate = sites.terrain.climate; climate && climate->effects.report_coastal)
-            climate->effects.report_coastal(BuildingEvent::coastal_removed, {key.owner, key.id},
+            climate->effects.report_coastal(Simulation::BuildingEvent::coastal_removed, {key.owner, key.id},
                                             i, map.GetPlotXY(site), location, 0);
     }
 }
 
 // Linux XP2 RVA 0x2bd5f10
-std::int32_t Instance::GetCanalWonderDirection(const Map::Plot& site) const {
+std::int32_t Instance::GetCanalWonderDirection(const GameCore::Map::IInstance::Plot& site) const {
     const auto& builder = sites.terrain.builder;
     const auto& rules = builder.yields;
     const auto& center = rules.plots.at(site.index);
@@ -137,16 +143,16 @@ std::int32_t Instance::GetCanalWonderDirection(const Map::Plot& site) const {
         const auto& tile = rules.plots.at(p->index);
         const auto type = tile.GetDistrictType();
         if (type == -1 || tile.owner == -1) continue;
-        const auto key = teleport_operations::GetOwningCity(tile);
+        const auto key = Simulation::TeleportOperations::GetOwningCity(tile);
         if (!key.IsValid() || !rules.players.GetValidPlayer(key.owner)) continue;
         const auto player = builder.game.players.find(key.owner);
         if (player == builder.game.players.end()) continue;
-        const auto* city = teleport_operations::FindCity(player->second, key.id);
+        const auto* city = Simulation::TeleportOperations::FindCity(player->second, key.id);
         const auto* districts = city ? city->queue.effects.districts : nullptr;
         if (districts && districts->GetDistrictAt(p->location) && type == canal) return -1;
     }
 
-    using Plot = Map::Plot;
+    using Plot = GameCore::Map::IInstance::Plot;
     const auto shallow = [&](const Plot& p) {
         const auto& tile = rules.plots.at(p.index);
         return tile.IsWater(rules.defs) && sites.terrain.shallow_terrains.contains(tile.terrain);
@@ -185,4 +191,4 @@ std::int32_t Instance::GetCanalWonderDirection(const Map::Plot& site) const {
     return -1;
 }
 
-} // namespace c6::rules::cities
+} // namespace GameCore::Rules::Cities

@@ -5,46 +5,50 @@
 
 #include <stdexcept>
 
-namespace c6 {
+namespace GameCore::Phase {
 
 // Linux XP2 RVA 0x2b5a6f0
 void Processor::WritePlayerProcessor(std::ostream& out) const {
-    using message_stream::Write;
-    Write(out, std::int32_t{2});
-    for (const auto& p : players) Write(out, p.needs_activation_event);
-    for (const auto& p : players) Write(out, p.first_activation);
-    for (const auto& p : players) Write(out, p.needs_activation);
-    for (const auto& p : players) Write(out, p.automation_processed);
-    for (const auto& p : players) Write(out, p.turn_complete);
-    for (const auto& p : players) Write(out, p.game_turn_complete);
-    for (const auto& p : players) Write(out, p.phase_updates);
-    for (const auto& p : players) Write(out, p.turn_updates);
-    for (const auto& p : players) Write(out, p.ai_updates);
-    Write(out, active_count);
-    Write(out, human_first_activated);
+    using Simulation::MessageStream::Write;
+    Simulation::MessageStream::Write(out, std::int32_t{2});
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.needs_activation_event);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.first_activation);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.needs_activation);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.automation_processed);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.turn_complete);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.game_turn_complete);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.phase_updates);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.turn_updates);
+    for (const auto& p : players) Simulation::MessageStream::Write(out, p.ai_updates);
+    Simulation::MessageStream::Write(out, active_count);
+    Simulation::MessageStream::Write(out, human_first_activated);
 }
 
 // Linux XP2 RVA 0x2b5a620
 void Processor::ReadPlayerProcessor(std::istream& in) {
-    using message_stream::Read;
+    using Simulation::MessageStream::Read;
     std::int32_t version;
-    Read(in, version);
-    for (auto& p : players) Read(in, p.needs_activation_event);
-    for (auto& p : players) Read(in, p.first_activation);
-    for (auto& p : players) Read(in, p.needs_activation);
-    for (auto& p : players) Read(in, p.automation_processed);
-    for (auto& p : players) Read(in, p.turn_complete);
+    Simulation::MessageStream::Read(in, version);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.needs_activation_event);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.first_activation);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.needs_activation);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.automation_processed);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.turn_complete);
     if (version >= 2) {
-        for (auto& p : players) Read(in, p.game_turn_complete);
+        for (auto& p : players) Simulation::MessageStream::Read(in, p.game_turn_complete);
     }
-    for (auto& p : players) Read(in, p.phase_updates);
-    for (auto& p : players) Read(in, p.turn_updates);
-    for (auto& p : players) Read(in, p.ai_updates);
-    Read(in, active_count);
-    Read(in, human_first_activated);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.phase_updates);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.turn_updates);
+    for (auto& p : players) Simulation::MessageStream::Read(in, p.ai_updates);
+    Simulation::MessageStream::Read(in, active_count);
+    Simulation::MessageStream::Read(in, human_first_activated);
 }
 
-namespace world {
+} // namespace GameCore::Phase
+
+namespace Simulation {
+
+namespace World {
 
 // Linux XP2 RVA 0x2a55eb0
 Id TurnSegments::HashToIndex(std::uint32_t hash) const {
@@ -65,7 +69,7 @@ std::uint32_t TurnSegments::IndexToHash(std::uint32_t index) const {
 
 // Linux XP2 RVA 0x2d51470
 void TurnSegments::WriteIndexToHash(std::ostream& out, std::uint32_t index) const {
-    message_stream::Write(out, IndexToHash(index));
+    MessageStream::Write(out, IndexToHash(index));
 }
 
 // Linux XP2 RVA 0x2d4f9d0
@@ -77,14 +81,14 @@ std::ostream& TurnSegments::WriteSegment(std::ostream& out, std::uint32_t index)
 // Linux XP2 RVA 0x2d4fa00
 std::istream& TurnSegments::ReadSegment(std::istream& in, std::uint32_t& index) const {
     std::uint32_t hash;
-    message_stream::Read(in, hash);
+    MessageStream::Read(in, hash);
     index = HashToIndex(hash);
     return in;
 }
 
 // Linux XP2 RVA 0x2a55ee0
 bool TurnSegments::WriteIndexHashArray(std::ostream& out) const {
-    using message_stream::Write;
+    using MessageStream::Write;
     const auto count = static_cast<std::uint32_t>(indices.size());
     Write(out, count);
     for (std::uint32_t i = 0; i < count; ++i) {
@@ -102,7 +106,7 @@ std::ostream& TurnSegments::Write(std::ostream& out) const {
 
 // Linux XP2 RVA 0x2a55dc0
 bool TurnSegments::ReadIndexHashArray(std::istream& in) {
-    using message_stream::Read;
+    using MessageStream::Read;
     std::uint32_t count;
     Read(in, count);
     for (std::uint32_t i = 0; i < count; ++i) {
@@ -123,12 +127,12 @@ std::istream& TurnSegments::Read(std::istream& in) {
     return in;
 }
 
-} // namespace world
+} // namespace World
 
 namespace {
 
 // The native list is shared. Here the world may own a subset of its live flags.
-void CopySegmentFlags(const world::TurnSegments& source, world::TurnSegments& destination) {
+void CopySegmentFlags(const World::TurnSegments& source, World::TurnSegments& destination) {
     for (const auto& [hash, index] : destination.indices) {
         const auto from = source.HashToIndex(hash);
         if (from >= 0) destination.disabled.at(index) = source.disabled.at(from);
@@ -137,15 +141,19 @@ void CopySegmentFlags(const world::TurnSegments& source, world::TurnSegments& de
 
 } // namespace
 
+}
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2a547c0
-void Processor::WritePhaseProcessor(std::ostream& out, const WorldTurnManager* world) const {
-    using message_stream::Write;
-    Write(out, std::int32_t{3});
-    Write(out, phase);
-    Write(out, static_cast<std::uint32_t>(phase_time_limit));
+void Processor::WritePhaseProcessor(std::ostream& out, const Simulation::WorldTurnManager* world) const {
+    using Simulation::MessageStream::Write;
+    Simulation::MessageStream::Write(out, std::int32_t{3});
+    Simulation::MessageStream::Write(out, phase);
+    Simulation::MessageStream::Write(out, static_cast<std::uint32_t>(phase_time_limit));
     if (world) {
         auto flags = segments;
-        CopySegmentFlags(world->congress.segments, flags);
+        Simulation::CopySegmentFlags(world->congress.segments, flags);
         flags.Write(out);
     } else {
         segments.Write(out);
@@ -154,16 +162,16 @@ void Processor::WritePhaseProcessor(std::ostream& out, const WorldTurnManager* w
 }
 
 // Linux XP2 RVA 0x2a54690
-void Processor::ReadPhaseProcessor(std::istream& in, const initialization::Configuration& config,
-                                   WorldTurnManager* world) {
-    using message_stream::Read;
+void Processor::ReadPhaseProcessor(std::istream& in, const GameCore::Configuration::Game::Instance& config,
+                                   Simulation::WorldTurnManager* world) {
+    using Simulation::MessageStream::Read;
     std::int32_t version;
-    Read(in, version);
-    Read(in, phase);
-    Read(in, phase_time_limit);
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, phase);
+    Simulation::MessageStream::Read(in, phase_time_limit);
     if (version >= 2) {
         segments.Read(in);
-        if (world) CopySegmentFlags(segments, world->congress.segments);
+        if (world) Simulation::CopySegmentFlags(segments, world->congress.segments);
         if (version >= 3) segments.ReadSegment(in, last_valid_phase);
     }
     if (config.phase_definitions)
@@ -171,48 +179,56 @@ void Processor::ReadPhaseProcessor(std::istream& in, const initialization::Confi
 }
 
 // Linux XP2 RVA 0x2a0b1c0
-void Processor::Write(std::ostream& out, const WorldTurnManager* world) const {
-    using message_stream::Write;
-    Write(out, std::int32_t{2});
-    for (auto value : last_initial_ai) Write(out, value);
-    for (auto id : turn_order) Write(out, id);
-    Write(out, last_ai_turn);
-    Write(out, turn_complete);
-    Write(out, advance_turn);
-    Write(out, new_game);
+void Processor::Write(std::ostream& out, const Simulation::WorldTurnManager* world) const {
+    using Simulation::MessageStream::Write;
+    Simulation::MessageStream::Write(out, std::int32_t{2});
+    for (auto value : last_initial_ai) Simulation::MessageStream::Write(out, value);
+    for (auto id : turn_order) Simulation::MessageStream::Write(out, id);
+    Simulation::MessageStream::Write(out, last_ai_turn);
+    Simulation::MessageStream::Write(out, turn_complete);
+    Simulation::MessageStream::Write(out, advance_turn);
+    Simulation::MessageStream::Write(out, new_game);
     WritePlayerProcessor(out);
     WritePhaseProcessor(out, world);
 }
 
 // Linux XP2 RVA 0x2a0b120
-void Processor::Read(std::istream& in, const initialization::Configuration& config,
-                     WorldTurnManager* world) {
-    using message_stream::Read;
+void Processor::Read(std::istream& in, const GameCore::Configuration::Game::Instance& config,
+                     Simulation::WorldTurnManager* world) {
+    using Simulation::MessageStream::Read;
     std::int32_t version;
-    Read(in, version);
-    for (auto& value : last_initial_ai) Read(in, value);
-    for (auto& id : turn_order) Read(in, id);
-    Read(in, last_ai_turn);
-    Read(in, turn_complete);
-    Read(in, advance_turn);
-    if (version >= 2) Read(in, new_game);
+    Simulation::MessageStream::Read(in, version);
+    for (auto& value : last_initial_ai) Simulation::MessageStream::Read(in, value);
+    for (auto& id : turn_order) Simulation::MessageStream::Read(in, id);
+    Simulation::MessageStream::Read(in, last_ai_turn);
+    Simulation::MessageStream::Read(in, turn_complete);
+    Simulation::MessageStream::Read(in, advance_turn);
+    if (version >= 2) Simulation::MessageStream::Read(in, new_game);
     else new_game = false;
     ReadPlayerProcessor(in);
     ReadPhaseProcessor(in, config, world);
 }
 
+} // namespace GameCore::Phase
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e4910
-initialization::Hash initialization::Configuration::GetLastTurnPhaseType() const noexcept {
-    return last_turn_phase_type.value_or(none);
+Simulation::Initialization::Hash Instance::GetLastTurnPhaseType() const noexcept {
+    return last_turn_phase_type.value_or(Simulation::Initialization::none);
 }
 
 // Linux XP2 RVA 0x28e4940
-void initialization::Configuration::SetLastTurnPhaseType(Hash type) noexcept {
+void Instance::SetLastTurnPhaseType(Simulation::Initialization::Hash type) noexcept {
     last_turn_phase_type = type;
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2a0b390
-void Processor::InitializePostLoad(initialization::Configuration& config, TurnEffects& effects) {
+void Processor::InitializePostLoad(GameCore::Configuration::Game::Instance& config, Simulation::TurnEffects& effects) {
     const auto type = config.GetTurnPhaseType();
     if (type == config.GetLastTurnPhaseType()) return;
 
@@ -245,4 +261,4 @@ void Processor::InitializePostLoad(initialization::Configuration& config, TurnEf
     effects.ReportLastTurnPhaseType(0x2e6f8494, config);
 }
 
-} // namespace c6
+} // namespace GameCore::Phase

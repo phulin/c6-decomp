@@ -1,6 +1,6 @@
 #include "GameCore/Game/Climate/ResourceConsumed.hpp"
 
-namespace c6 {
+namespace GameCore::Game::Climate {
 
 // XP2 pending 0x2730940
 GameCore::Game::Climate::ResourceConsumed & ResourceConsumed::Assign(const GameCore::Game::Climate::ResourceConsumed &) {
@@ -128,4 +128,4 @@ AutoVariableString ResourceConsumed::toString() const {
     ::xp2::unimplemented(0x2974fe0);
 }
 
-} // namespace c6
+} // namespace GameCore::Game::Climate

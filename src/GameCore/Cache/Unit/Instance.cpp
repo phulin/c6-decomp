@@ -20,8 +20,8 @@ GameCore::Player::UnitID Instance::GetComponentID() const {
 }
 
 // Linux XP2 RVA 0x278a480
-c6::PlotCoord Instance::GetLocation() const {
-    return c6::PlotCoord::Copy(m_kVariants.m_kLocation);
+Simulation::PlotCoord Instance::GetLocation() const {
+    return Simulation::PlotCoord::Copy(m_kVariants.m_kLocation);
 }
 
 // Linux XP2 RVA 0x278a580
@@ -180,17 +180,17 @@ int Instance::GetMaxMoves() const {
 }
 
 // Linux XP2 RVA 0x27af2d0
-c6::FixedPointT<8> Instance::GetMovesRemaining() const {
+FixedPointT<8> Instance::GetMovesRemaining() const {
     return m_kVariants.m_xMovesRemaining;
 }
 
 // Linux XP2 RVA 0x27af2f0
-c6::FixedPointT<8> Instance::GetMovementMovesRemaining() const {
+FixedPointT<8> Instance::GetMovementMovesRemaining() const {
     return m_kVariants.m_xMovementMovesRemaining;
 }
 
 // Linux XP2 RVA 0x27af310
-c6::FixedPointT<8> Instance::GetFormationMovesRemaining() const {
+FixedPointT<8> Instance::GetFormationMovesRemaining() const {
     return m_kVariants.m_xFormationMovesRemaining;
 }
 

@@ -8,10 +8,10 @@
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 
-namespace c6::deal_messages {
+namespace Simulation::DealMessages {
 
-using deals::Int;
-using deals::Id;
+using Deals::Int;
+using Deals::Id;
 
 enum class Action : Int {
     none, accepted, rejected, adjusted, proposed, demanded, equalize, inspect, closed,
@@ -22,26 +22,30 @@ void WriteAction(std::ostream&, Action);
 Action ReadAction(std::istream&);
 void WriteItemType(std::ostream&, Id);
 Id ReadItemType(std::istream&);
-Id GetResourceTypeHash(const plot_yield::Definitions&, Id);
-std::ostream& WriteDeal(std::ostream&, const deals::Instance&);
-std::istream& ReadDeal(std::istream&, deals::Instance&);
+Id GetResourceTypeHash(const GameCore::AI::ValueManager&, Id);
+std::ostream& WriteDeal(std::ostream&, const GameCore::Diplomacy::Deal::Instance&);
+std::istream& ReadDeal(std::istream&, GameCore::Diplomacy::Deal::Instance&);
+
+}
+
+namespace GameCore::Messages {
 
 struct DiplomacyDeal {
-    static constexpr Id type = 0xf06250e4;
+    static constexpr Simulation::DealMessages::Id type = 0xf06250e4;
     std::string_view name;
-    Action action = Action::none;
-    Int from = -1, to = -1;
-    deals::Instance proposal;
+    Simulation::DealMessages::Action action = Simulation::DealMessages::Action::none;
+    Simulation::DealMessages::Int from = -1, to = -1;
+    GameCore::Diplomacy::Deal::Instance proposal;
 
-    explicit DiplomacyDeal(deals::Context&);
-    DiplomacyDeal(Action, Int, Int, const deals::Instance&);
-    void Init(Action, Int, Int, const deals::Instance&);
+    explicit DiplomacyDeal(Simulation::Deals::Context&);
+    DiplomacyDeal(Simulation::DealMessages::Action, Simulation::DealMessages::Int, Simulation::DealMessages::Int, const GameCore::Diplomacy::Deal::Instance&);
+    void Init(Simulation::DealMessages::Action, Simulation::DealMessages::Int, Simulation::DealMessages::Int, const GameCore::Diplomacy::Deal::Instance&);
     static std::string_view GetInstanceName();
-    static std::unique_ptr<DiplomacyDeal> CreateMessage(deals::Context&);
+    static std::unique_ptr<DiplomacyDeal> CreateMessage(Simulation::Deals::Context&);
     [[nodiscard]] bool GetUnreadiesTurn() const;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    void Execute(diplomacy::Manager&, deals::Manager&, Processor&, TurnEffects&) const;
+    void Execute(GameCore::Diplomacy::Manager&, GameCore::Diplomacy::Deal::Manager&, GameCore::Phase::Processor&, Simulation::TurnEffects&) const;
 
 public:
     // XP2 declaration 0x2c76110
@@ -51,19 +55,27 @@ public:
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
-void Bind(messages::Context&, diplomacy::Manager&, deals::Manager&);
+} // namespace GameCore::Messages
+
+namespace Simulation::DealMessages {
+
+void Bind(GameCore::Exports::Context&, GameCore::Diplomacy::Manager&, GameCore::Diplomacy::Deal::Manager&);
 
 inline constexpr Id make_deal = 0x84e9dc8a, make_demand = 0x134ca13e;
 inline bool IsDeal(Id type) { return type == make_deal || type == make_demand; }
 
-struct MakeDeal : diplomacy::Statement {
-    explicit MakeDeal(Id);
-    static diplomacy::Statement Create(Id);
-    static diplomacy::Statement Create(Id, Int from, Int to);
-    static Id GetActionType();
+}
+
+namespace GameCore::Diplomacy::Statement {
+
+struct MakeDeal : Instance {
+    explicit MakeDeal(Simulation::DealMessages::Id);
+    static Instance Create(Simulation::DealMessages::Id);
+    static Instance Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
+    static Simulation::DealMessages::Id GetActionType();
     static bool IsValid();
-    static void SendNotification(const diplomacy::Statement&, const diplomacy::Session*, bool delivered,
-                                 diplomacy::Manager&);
+    static void SendNotification(const Instance&, const GameCore::Diplomacy::Session::Instance*, bool delivered,
+                                 GameCore::Diplomacy::Manager&);
 
 public:
     // XP2 declaration 0x291afc0
@@ -75,57 +87,65 @@ public:
 };
 
 struct MakeDemand : MakeDeal {
-    explicit MakeDemand(Id);
-    static diplomacy::Statement Create(Id);
-    static diplomacy::Statement Create(Id, Int from, Int to);
-    static void Register(diplomacy::StatementRegistry&);
+    explicit MakeDemand(Simulation::DealMessages::Id);
+    static Instance Create(Simulation::DealMessages::Id);
+    static Instance Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
+    static void Register(Simulation::Diplomacy::StatementRegistry&);
 
 public:
     // XP2 declaration 0x291b460
     void Destruct();
 };
 
-void ToVariants(const deals::Instance&, diplomacy::DealFields&);
-void FromVariants(deals::Instance&, const diplomacy::DealFields&);
-void PrepareDealFromStatement(diplomacy::Manager&, deals::Manager&, Int, Int, const diplomacy::DealFields&);
-void SetDeal(diplomacy::Statement&, const deals::Instance&);
-const diplomacy::DealFields& GetDealData(const diplomacy::Statement&);
-Action GetDealAction(const diplomacy::Statement&);
-void SetDealAction(diplomacy::Statement&, Action);
-void SetRespondingToDealAction(diplomacy::Statement&, Action);
-void SetResponse(diplomacy::Statement&, Action, Action, const deals::Instance&, const diplomacy::Manager&);
-diplomacy::Statement MakeResponse(const diplomacy::Statement&, Action, Action, const deals::Instance&,
-                                  const diplomacy::Manager&);
-diplomacy::Statement CreateDeal(Int, Int, const deals::Instance&, Action, Action);
-diplomacy::Statement CreateDemand(Int, Int, const deals::Instance&, Action, Action);
-void Process(const diplomacy::Statement&, const diplomacy::Session*, diplomacy::Manager&, deals::Manager&);
+} // namespace GameCore::Diplomacy::Statement
+
+namespace Simulation::DealMessages {
+
+void ToVariants(const GameCore::Diplomacy::Deal::Instance&, Diplomacy::DealFields&);
+void FromVariants(GameCore::Diplomacy::Deal::Instance&, const Diplomacy::DealFields&);
+void PrepareDealFromStatement(GameCore::Diplomacy::Manager&, GameCore::Diplomacy::Deal::Manager&, Int, Int, const Diplomacy::DealFields&);
+void SetDeal(GameCore::Diplomacy::Statement::Instance&, const GameCore::Diplomacy::Deal::Instance&);
+const Diplomacy::DealFields& GetDealData(const GameCore::Diplomacy::Statement::Instance&);
+Action GetDealAction(const GameCore::Diplomacy::Statement::Instance&);
+void SetDealAction(GameCore::Diplomacy::Statement::Instance&, Action);
+void SetRespondingToDealAction(GameCore::Diplomacy::Statement::Instance&, Action);
+void SetResponse(GameCore::Diplomacy::Statement::Instance&, Action, Action, const GameCore::Diplomacy::Deal::Instance&, const GameCore::Diplomacy::Manager&);
+GameCore::Diplomacy::Statement::Instance MakeResponse(const GameCore::Diplomacy::Statement::Instance&, Action, Action, const GameCore::Diplomacy::Deal::Instance&,
+                                  const GameCore::Diplomacy::Manager&);
+GameCore::Diplomacy::Statement::Instance CreateDeal(Int, Int, const GameCore::Diplomacy::Deal::Instance&, Action, Action);
+GameCore::Diplomacy::Statement::Instance CreateDemand(Int, Int, const GameCore::Diplomacy::Deal::Instance&, Action, Action);
+void Process(const GameCore::Diplomacy::Statement::Instance&, const GameCore::Diplomacy::Session::Instance*, GameCore::Diplomacy::Manager&, GameCore::Diplomacy::Deal::Manager&);
 
 // Optional overrides for external statement construction.
 // These calls borrow the working deal for the duration of the call only.
 struct Statements {
-    using Statement = diplomacy::Statement;
-    std::function<std::optional<Statement>(Id type, Int from, Int to, const deals::Instance&,
+    using Statement = GameCore::Diplomacy::Statement::Instance;
+    std::function<std::optional<Statement>(Id type, Int from, Int to, const GameCore::Diplomacy::Deal::Instance&,
                                            Action, Action)> create;
     std::function<std::optional<Statement>(const Statement&, Action, Action,
-                                           const deals::Instance&)> make_response;
-    std::function<void(Statement&, Action, Action, const deals::Instance&)> set_response;
+                                           const GameCore::Diplomacy::Deal::Instance&)> make_response;
+    std::function<void(Statement&, Action, Action, const GameCore::Diplomacy::Deal::Instance&)> set_response;
 };
 
 struct Requests {
-    messages::Context& messages;
-    diplomacy::Manager& diplomacy;
-    deals::Manager& deals;
+    GameCore::Exports::Context& messages;
+    GameCore::Diplomacy::Manager& diplomacy;
+    GameCore::Diplomacy::Deal::Manager& deals;
     Statements statements{};
 
     Int SendWorkingDeal(Action, Int from, Int to, Action responding_to = Action::none) const;
 };
 
-struct Cache {
-    const Requests& requests;
-    deals::Instance* GetWorkingDeal(deals::Direction, Int first, Int second) const;
-    void CopyIncomingToOutgoingWorkingDeal(Int first, Int second) const;
-    Int SendWorkingDeal(Action, Int from, Int to, Action responding_to = Action::none) const;
-    void ClearWorkingDeal(deals::Direction, Int first, Int second) const;
+}
+
+namespace GameCore::Cache::Diplomacy::Deal {
+
+struct Manager {
+    const Simulation::DealMessages::Requests& requests;
+    GameCore::Diplomacy::Deal::Instance* GetWorkingDeal(Simulation::Deals::Direction, Simulation::DealMessages::Int first, Simulation::DealMessages::Int second) const;
+    void CopyIncomingToOutgoingWorkingDeal(Simulation::DealMessages::Int first, Simulation::DealMessages::Int second) const;
+    Simulation::DealMessages::Int SendWorkingDeal(Simulation::DealMessages::Action, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to, Simulation::DealMessages::Action responding_to = Simulation::DealMessages::Action::none) const;
+    void ClearWorkingDeal(Simulation::Deals::Direction, Simulation::DealMessages::Int first, Simulation::DealMessages::Int second) const;
 
 public:
     // XP2 declaration 0x27228f0
@@ -144,4 +164,4 @@ public:
     static bool ViewPendingDeal(GameCore::PlayerTypes eThisPlayer, GameCore::PlayerTypes eOtherPlayer);
 };
 
-} // namespace c6::deal_messages
+} // namespace GameCore::Cache::Diplomacy::Deal

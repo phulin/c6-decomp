@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Type.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Type::SetKind(const char* kind) {
 // Linux XP2 RVA 0x221ae20
 void Type::SetType(const char* type) {
     m_Type = type ? type : "";
-    m_TypeHash = type ? c6::initialization::MakeHash(type) : 0;
+    m_TypeHash = type ? GameCore::Utilities::MakeHash(type) : 0;
 }
 
 // Linux XP2 RVA 0x22732b0

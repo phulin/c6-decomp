@@ -2,34 +2,37 @@
 
 #include "GameEffects/Objects/EffectOwners.hpp"
 
-namespace c6::quests { struct CommemorationEffects; }
-namespace c6::great_people { struct GreatPeople; }
-namespace c6::requirements { struct PlotConditions; }
+namespace Simulation::Quests { struct CommemorationEffects; }
+namespace GameCore::Game { struct GreatPeople; }
+namespace Simulation::Requirements { struct PlotConditions; }
 
-namespace c6::modifiers::events {
+namespace GameEffects {
 
 struct GreatPersonIndividualReference {
-    Unit* unit;
-    Id person;
+    GameCore::Unit::Instance* unit;
+    Simulation::Modifiers::Id person;
     GreatPersonIndividualReference();
-    GreatPersonIndividualReference(Unit*, Id);
-    static GreatPersonIndividualReference Create(Unit*, Id);
+    GreatPersonIndividualReference(GameCore::Unit::Instance*, Simulation::Modifiers::Id);
+    static GreatPersonIndividualReference Create(GameCore::Unit::Instance*, Simulation::Modifiers::Id);
     bool operator==(const GreatPersonIndividualReference&) const;
     bool operator<(const GreatPersonIndividualReference&) const;
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers::Events {
 bool UnitComponentLess(const Unit*, const Unit*);
 
 struct GameplayEvents : GameEventHandler {
-    GameplayEvents(Objects& objects, ModifierSystem& system) : objects(objects), system(system) {}
+    GameplayEvents(Objects& objects, GameEffects::ModifierSystem& system) : objects(objects), system(system) {}
     // All event sources and rule tables must outlive this handler.
-    GameplayEvents(EventRules&, Movement&, collections::Roster&, requirements::CitySignals&,
-                   const great_people::GreatActivation&, AllianceEffects&, quests::CommemorationEffects&);
+    GameplayEvents(EventRules&, Movement&, Collections::Roster&, Requirements::CitySignals&,
+                   const GreatPeople::GreatActivation&, AllianceEffects&, Quests::CommemorationEffects&);
     Objects& objects;
-    ModifierSystem& system;
-    void BindGreatPeople(const great_people::GreatPeople&);
-    void OnGreatPersonCreated_AttachGameEffects(const great_people::GreatPeople&, Unit*, Id type, Id yield, Id percent);
-    void BindPlots(requirements::PlotConditions&);
+    GameEffects::ModifierSystem& system;
+    void BindGreatPeople(const GameCore::Game::GreatPeople&);
+    void OnGreatPersonCreated_AttachGameEffects(const GameCore::Game::GreatPeople&, Unit*, Id type, Id yield, Id percent);
+    void BindPlots(Requirements::PlotConditions&);
     void OnCivicCulturevated_AttachGameEffects(const Player* subject, Id type);
     void OnPolicyEnacted_AttachGameEffects(const Player* subject, Id type);
     void OnGovernmentEnacted_AttachGameEffects(const Player* subject, Id type);
@@ -49,13 +52,13 @@ struct GameplayEvents : GameEventHandler {
     void OnDistrictConstructed_AttachGameEffects(const District& district, bool);
     void OnDistrictRepaired_AttachGameEffects(const District& district);
     void OnDistrictPillaged_DetachGameEffects(const District* district);
-    void OnImprovementConstructed_AttachGameEffects(const ImprovementReference& ref);
-    void OnImprovementRepaired_AttachGameEffects(const Map::Plot* plot, Id type);
-    void OnImprovementDestroyed_DetachGameEffects(const Map::Plot* plot, Id owner, Id type);
-    void OnImprovementPillaged_DetatchGameEffects(const Map::Plot* plot, Id type);
+    void OnImprovementConstructed_AttachGameEffects(const GameEffects::ImprovementReference& ref);
+    void OnImprovementRepaired_AttachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type);
+    void OnImprovementDestroyed_DetachGameEffects(const GameCore::Map::IInstance::Plot* plot, Id owner, Id type);
+    void OnImprovementPillaged_DetatchGameEffects(const GameCore::Map::IInstance::Plot* plot, Id type);
     void OnCityDestroyed_DetachGameEffects(const City* city);
     void OnDistrictDestroyed_DetachGameEffects(const District* district);
     void OnUnitDestroyed_DetachGameEffects(const Unit* unit);
 };
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -22,7 +22,7 @@ const char* DiplomaticStateTransition::GetOnTransitionAction() const {
 void DiplomaticStateTransition::SetAllowTransitionCheck(const char* allowTransitionCheck) {
     if (allowTransitionCheck) m_AllowTransitionCheck = allowTransitionCheck;
     else m_AllowTransitionCheck.reset();
-    m_AllowTransitionCheckHash = allowTransitionCheck ? c6::initialization::MakeHash(allowTransitionCheck) : 0;
+    m_AllowTransitionCheckHash = allowTransitionCheck ? GameCore::Utilities::MakeHash(allowTransitionCheck) : 0;
 }
 
 // Linux XP2 RVA 0x21f3830
@@ -34,7 +34,7 @@ void DiplomaticStateTransition::SetBaseState(const char* baseState) {
 void DiplomaticStateTransition::SetOnTransitionAction(const char* onTransitionAction) {
     if (onTransitionAction) m_OnTransitionAction = onTransitionAction;
     else m_OnTransitionAction.reset();
-    m_OnTransitionActionHash = onTransitionAction ? c6::initialization::MakeHash(onTransitionAction) : 0;
+    m_OnTransitionActionHash = onTransitionAction ? GameCore::Utilities::MakeHash(onTransitionAction) : 0;
 }
 
 // Linux XP2 RVA 0x21f38d0

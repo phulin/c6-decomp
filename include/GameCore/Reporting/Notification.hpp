@@ -5,12 +5,16 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 
-namespace c6::reporting {
+namespace Simulation::Reporting {
 
 struct Type {
     DecisionType kind;
     std::uint32_t subtype = 0;
 };
+
+}
+
+namespace GameCore::Reporting {
 
 struct Value {
     std::uint32_t key;
@@ -34,32 +38,36 @@ struct Value {
     Value(unsigned int key, const int64_t * piValue, unsigned int uiElementCount);
     Value(unsigned int key, const uint64_t * puiValue, unsigned int uiElementCount);
     Value(unsigned int key, const float * pfValue, unsigned int uiElementCount);
-    Value(unsigned int key, const NotificationTarget& target);
-    Value(unsigned int key, const PlotCoord& plot);
+    Value(unsigned int key, const GameCore::Player::ComponentID& target);
+    Value(unsigned int key, const Simulation::PlotCoord& plot);
     Value(unsigned int key, const ::Data::TypedVariant & kVariant);
     Value(unsigned int key, ::Data::TypedVariant * pkVariant);
 };
 
+} // namespace GameCore::Reporting
+
+namespace Simulation::Reporting {
+
 struct Recipient {
-    NotificationManager& manager;
+    GameCore::Reporting::Notification::Manager& manager;
     const PlayerDecisions& player;
     const NotificationUpdate& update;
     NotificationEffects& effects;
     std::span<const AutoDecision> definitions;
-    const Map* map = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
 };
 
-void RegisterDuplicateChecks(NotificationManager&);
-NotificationTarget Send(const Recipient&, Type);
-NotificationTarget Send(const Recipient&, Type, NotificationTarget);
-NotificationTarget Send(const Recipient&, Type, NotificationTarget, const std::string&, const std::string&);
-NotificationTarget Send(const Recipient&, Type, NotificationTarget, PlotCoord, const std::string&, const std::string&);
-NotificationTarget Send(const Recipient&, Type, PlotCoord);
-NotificationTarget Send(const Recipient&, Type, PlotCoord, const std::string&, const std::string&);
-NotificationTarget Send(const Recipient&, Type, const std::string&, const std::string&, Value);
-NotificationTarget Send(const Recipient&, Type, const std::string&, const std::string&, Value, Value);
-NotificationTarget Send(const Recipient&, Type, const std::string&, const std::string&, Value, Value, Value, Value);
-NotificationTarget Send(const Recipient&, Type, const NotificationParameters&);
-NotificationTarget Send(const Recipient&, Type, const std::string&, const std::string&, const NotificationParameters&);
+void RegisterDuplicateChecks(GameCore::Reporting::Notification::Manager&);
+GameCore::Player::ComponentID Send(const Recipient&, Type);
+GameCore::Player::ComponentID Send(const Recipient&, Type, GameCore::Player::ComponentID);
+GameCore::Player::ComponentID Send(const Recipient&, Type, GameCore::Player::ComponentID, const std::string&, const std::string&);
+GameCore::Player::ComponentID Send(const Recipient&, Type, GameCore::Player::ComponentID, PlotCoord, const std::string&, const std::string&);
+GameCore::Player::ComponentID Send(const Recipient&, Type, PlotCoord);
+GameCore::Player::ComponentID Send(const Recipient&, Type, PlotCoord, const std::string&, const std::string&);
+GameCore::Player::ComponentID Send(const Recipient&, Type, const std::string&, const std::string&, GameCore::Reporting::Value);
+GameCore::Player::ComponentID Send(const Recipient&, Type, const std::string&, const std::string&, GameCore::Reporting::Value, GameCore::Reporting::Value);
+GameCore::Player::ComponentID Send(const Recipient&, Type, const std::string&, const std::string&, GameCore::Reporting::Value, GameCore::Reporting::Value, GameCore::Reporting::Value, GameCore::Reporting::Value);
+GameCore::Player::ComponentID Send(const Recipient&, Type, const NotificationParameters&);
+GameCore::Player::ComponentID Send(const Recipient&, Type, const std::string&, const std::string&, const NotificationParameters&);
 
-} // namespace c6::reporting
+} // namespace Simulation::Reporting

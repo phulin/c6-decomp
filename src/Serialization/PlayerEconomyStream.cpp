@@ -8,10 +8,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 using In = std::istream;
 using Out = std::ostream;
 
@@ -119,7 +119,7 @@ In& ResourcesStream::ReadCityResource(In& in, CityResource& row) const {
 }
 
 namespace {
-using Rules = plot_yield::Definitions;
+using Rules = GameCore::AI::ValueManager;
 
 void check_count(const Rules& rules, std::size_t n) {
     if (rules.resources.size() != n) throw std::invalid_argument("resource definition count mismatch");
@@ -135,7 +135,7 @@ void write_array(Out& out, const Rules& rules, auto emit) {
 
 void read_array(In& in, const Rules& rules, auto consume) {
     for (auto n = take<Hash>(in); n; --n)
-        consume(lookup(rules.resources, take<Hash>(in), &plot_yield::Resource::hash));
+        consume(lookup(rules.resources, take<Hash>(in), &GameCore::Definition::Resource::hash));
 }
 
 void write_values(Out& out, const Rules& rules, const auto& rows, auto member) {
@@ -154,7 +154,7 @@ void read_values(In& in, const Rules& rules, auto& rows, auto member) {
 // Linux XP2 RVA 0x2b78e70
 Out& ResourcesStream::WriteRates(Out& out) const {
     check_count(definitions, resources.accounts_.size());
-    write_values(out, definitions, resources.accounts_, &PlayerResources::Account::accumulated_q8);
+    write_values(out, definitions, resources.accounts_, &GameCore::Player::Resources::Account::accumulated_q8);
     return out;
 }
 
@@ -162,13 +162,13 @@ Out& ResourcesStream::WriteRates(Out& out) const {
 In& ResourcesStream::ReadRates(In& in) const {
     check_count(definitions, resources.accounts_.size());
     for (auto& account : resources.accounts_) account.accumulated_q8 = 0;
-    read_values(in, definitions, resources.accounts_, &PlayerResources::Account::accumulated_q8);
+    read_values(in, definitions, resources.accounts_, &GameCore::Player::Resources::Account::accumulated_q8);
     return in;
 }
 
 // Linux XP2 RVA 0x2b6b0f0
 Out& ResourcesStream::WriteResources(Out& out) const {
-    using Account = PlayerResources::Account;
+    using Account = GameCore::Player::Resources::Account;
     const auto& r = resources;
     check_count(definitions, r.accounts_.size());
     if (!r.viewer_) throw std::invalid_argument("unbound resource visibility");
@@ -203,7 +203,7 @@ Out& ResourcesStream::WriteResources(Out& out) const {
 
 // Linux XP2 RVA 0x2b6b310
 In& ResourcesStream::ReadResources(In& in) const {
-    using Account = PlayerResources::Account;
+    using Account = GameCore::Player::Resources::Account;
     auto& r = resources;
     check_count(definitions, r.accounts_.size());
     if (!r.viewer_) throw std::invalid_argument("unbound resource visibility");
@@ -255,4 +255,4 @@ In& ResourcesStream::ReadResources(In& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

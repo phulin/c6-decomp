@@ -7,18 +7,18 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::city_operations;
+using namespace Simulation;
+using namespace Simulation::CityOperations;
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
 void messages() {
-    auto message = Message::CreateMessage();
-    check(message->name == "CityOperation" && message->name == Message::GetInstanceName() &&
+    auto message = GameCore::Messages::CityOperation::CreateMessage();
+    check(message->name == "CityOperation" && message->name == GameCore::Messages::CityOperation::GetInstanceName() &&
           message->type == 0x7ce9adc2 && message->GetUnreadiesTurn() && message->owner == -1 &&
           message->city == UINT32_MAX && !message->request.from_user, "city message defaults");
-    BuildOperation empty;
+    GameCore::City::Operations::Operation empty;
     check(empty.operation == -1 && !empty.parameters && !empty.flags, "base operation defaults");
     BuildRequest request;
     request.operation = 3;
@@ -29,7 +29,7 @@ void messages() {
     request.source = 2;
     request.from_user = true;
     empty = request;
-    Message copied{1, 65537, request};
+    GameCore::Messages::CityOperation copied{1, 65537, request};
     message->Init(1, 65537, request);
     request.parameters->modifiers = 4;
     request.flags = 5;
@@ -51,9 +51,9 @@ std::string words(std::initializer_list<Hash> values) {
 
 void streams() {
     using Kind = ProductionKind;
-    Processor turns;
-    CityOperationManager manager{turns, 0};
-    Map map{44, 26, true, false};
+    GameCore::Phase::Processor turns;
+    GameCore::City::Operations::Manager manager{turns, 0};
+    GameCore::Map::IInstance map{44, 26, true, false};
     constexpr Hash b = 0xd26a83b4, u = 0xe9b57b30, d = 0x82000052, p = 0x10008425;
     const Hash buildings[]{b, b + 1}, units[]{u, u + 1}, districts[]{d, d + 1}, projects[]{p, p + 1};
     const Hash rb[]{b + 1, b}, ru[]{u + 1, u}, rd[]{d + 1, d}, rp[]{p + 1, p};
@@ -98,13 +98,13 @@ void streams() {
     reverse.ReadParameters(payload, decoded);
     for (auto k : {Kind::unit, Kind::building, Kind::district, Kind::project})
         check(decoded.Type(k) == 1, "read by hash after row reordering");
-    Message sent{3, 65537, request};
+    GameCore::Messages::CityOperation sent{3, 65537, request};
     sent.component_type = 5;
     std::stringstream stream;
     codec.PutInBufferBody(stream, sent);
     const auto body = words({0x50003, 65537, 0, 0}) + fields + words({4, 6, UINT32_MAX});
     check(stream.str() == body, "request omits transport flag and operation flags");
-    Message received;
+    GameCore::Messages::CityOperation received;
     reverse.SetFromBufferBody(stream, received);
     check(received.city == 65537 && received.owner == 3 && received.component_type == 5 &&
           received.request.parameters->item == ProductionItem{Kind::unit, 1} &&
@@ -125,7 +125,7 @@ void streams() {
         if (k == Kind::project) expected += words({p});
         expected += words({19, 19, 11});
         check(encoded.str() == expected, "version two encodes selected type and flags");
-        BuildOperation stored;
+        GameCore::City::Operations::Operation stored;
         reverse.ReadBuild(encoded, stored);
         check(stored.operation == 0 && stored.flags == request.flags &&
               stored.parameters->item == ProductionItem{k, k == static_cast<Kind>(7) ? -1 : 1} &&
@@ -145,23 +145,23 @@ void streams() {
 }
 
 void dispatch() {
-    Processor turns;
+    GameCore::Phase::Processor turns;
     turns.phase = 0;
-    turns.phases[0].mode = TurnPhase::simultaneous;
+    turns.phases[0].mode = GameCore::Definition::TurnPhase::simultaneous;
     auto& player = turns.players[0];
     player.human = true;
-    CityOperationManager manager{turns, 0};
-    Map map{44, 26, true, false};
-    CityBuildQueue queue;
+    GameCore::City::Operations::Manager manager{turns, 0};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::City::BuildQueue queue;
     queue.entries.push_back({{ProductionKind::building, 0}});
     queue.buildings_q8.resize(1);
     queue.construction_plots.resize(1, -1);
     Cache cache{manager, map, queue};
-    CityOperations api{cache};
+    GameCore::Exports::CityOperations api{cache};
     constexpr Hash city = 65536, build = CityBuildOperation::hash;
     const BuildFields edit{{0xac2fdc09, 0xa7792282}};
     std::string calls;
-    std::vector<Message> messages;
+    std::vector<GameCore::Messages::CityOperation> messages;
     cache.find = [&](Hash id) {
         calls += 'f';
         return id == city ? &queue : nullptr;
@@ -176,7 +176,7 @@ void dispatch() {
         calls += 'b';
     };
     check(!cache.player.IsTurnActive() && !cache.player.CanUnreadyTurn() &&
-          !CachedTurn{turns, -1}.CanUnreadyTurn(), "invalid player slots");
+          !GameCore::Cache::Player::Instance{turns, -1}.CanUnreadyTurn(), "invalid player slots");
     player.valid = player.alive = true;
     check(cache.player.CanUnreadyTurn(), "simultaneous human allowed");
     player.needs_activation = true;
@@ -199,7 +199,7 @@ void dispatch() {
     api.Request(0, city, build, edit);
     check(calls == "sss", "decode without looking up destination");
     calls.clear();
-    Message{}.Execute(cache);
+    GameCore::Messages::CityOperation{}.Execute(cache);
     messages[1].Execute(cache);
     check(calls == "f" && queue.GetSize() == 1, "invalid owner and missing city skip blockers");
     calls.clear();
@@ -213,15 +213,15 @@ void dispatch() {
           !api.CanStart(0, city, build, edit, false) && api.CanStart(0, city, build, edit, true) &&
           calls == "f+-f+-ff", "only cache validation locks, previews ignore pause");
     calls.clear();
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     delivery.Initialize();
     Codec codec{manager, map};
     delivery.BindCityOperations(codec, cache);
-    delivery.QueueMessage(0, c6::messages::Encode(messages[0], codec));
+    delivery.QueueMessage(0, Simulation::Messages::Encode(messages[0], codec));
     delivery.ProcessMessages();
     check(calls == "fb" && queue.GetSize() == 1, "resolved city refreshes blocking after rejected Add");
     manager.paused = false;
-    delivery.QueueMessage(0, c6::messages::Encode(messages[2], codec));
+    delivery.QueueMessage(0, Simulation::Messages::Encode(messages[2], codec));
     delivery.ProcessMessages();
     check(calls == "fbfb" && !queue.Front(), "remove front at delivery");
 }

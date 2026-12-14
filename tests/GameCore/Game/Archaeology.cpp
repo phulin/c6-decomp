@@ -17,11 +17,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::archaeology;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
-namespace po = c6::player_operations;
+using namespace Simulation;
+using namespace Simulation::Archaeology;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
+namespace po = Simulation::PlayerOperations;
 
 constexpr Hash actor = 0x20001, capital = 0x10000, operation = 0x5c533acc;
 constexpr PlotCoord site{4, 4}, adjacent{4, 5};
@@ -31,37 +31,37 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, ops::Effects, po::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_rng;
-    Map map{10, 9, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, ops::Effects, po::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{10, 9, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture civics;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture civics;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, civics, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
     py::Player viewer;
-    builder::World build{cities, yields};
-    visibility::Manager sight{game};
-    harvest::World harvest{build, sight};
-    relics::Rules rules;
-    relics::Culture culture{gameplay, rules};
-    World w{harvest, culture, artifact};
-    ExtractArtifact extract{w};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{build, sight};
+    Relics::Rules rules;
+    Relics::Culture culture{gameplay, rules};
+    GameCore::Game::Archaeology w{harvest, culture, artifact};
+    GameCore::Unit::Operations::ExtractArtifact extract{w};
     Unit& state() { return unit().archaeology; }
     const Plot& p = *map.GetPlot(site);
     py::Plot& tile = yields.plots.at(p.index);
-    unit_operations::Definitions rows{{{0x80001}, {operation}}};
+    UnitOperations::Definitions rows{{{0x80001}, {operation}}};
     Registry registry{rows};
     ops::Context context{0, actor, 0, -1, 17, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     std::vector<ops::Event> events;
     std::string trace;
 
@@ -76,15 +76,15 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         game.local_observer = 0;
         sight.Initialize(10, 9, true, false);
         sight.effects.team_visibility = [](const TurnUnit&) { return false; };
-        sight.SetGroupRevealed(visibility::own, 0, p.index, true);
+        sight.SetGroupRevealed(Visibility::own, 0, p.index, true);
         grants.types.resize(1);
         auto& type = grants.types[0];
-        type.hash = init::MakeHash("UNIT_ARCHAEOLOGIST");
+        type.hash = GameCore::Utilities::MakeHash("UNIT_ARCHAEOLOGIST");
         type.archaeologist = true;
-        type.formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+        type.formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
         type.base_moves = 2;
         auto& player = grants.State(0);
-        player.units.emplace(actor, StartingUnit{0, 0, actor});
+        player.units.emplace(actor, GameCore::Unit::Instance{0, 0, actor});
         player.movement.units.try_emplace(actor);
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
@@ -96,8 +96,8 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         grants.layer_zero_counts[p.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         defs.terrains = {{100}};
-        defs.resources = {{init::MakeHash("RESOURCE_SHIPWRECK"), py::artifact_class, "artifact"},
-                          {init::MakeHash("RESOURCE_ANTIQUITY_SITE"), py::artifact_class, "artifact"},
+        defs.resources = {{GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK"), py::artifact_class, "artifact"},
+                          {GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"), py::artifact_class, "artifact"},
                           {123, py::artifact_class, "artifact"}};
         viewer.unlocked = std::vector<bool>(3);
         yields.players.slots[0] = {0, &viewer};
@@ -111,7 +111,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         rules.definitions[3].era = 2;
         w.WriteRecord(9, adjacent, 1, 0, 2, 1);
         w.WriteRecord(5, site, 3, 0, 4, 1);
-        w.unit_name = [](const StartingUnit& u) { return u.id == actor ? "Name" : ""; };
+        w.unit_name = [](const GameCore::Unit::Instance& u) { return u.id == actor ? "Name" : ""; };
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return true; };
         registry.RegisterAvailable({.archaeology = &w});
@@ -120,9 +120,9 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     }
 
     init::GrantPlayer& roster() { return grants.players.at(0); }
-    StartingUnit& unit() { return roster().units.at(actor); }
-    movement::Unit& moving() { return roster().movement.units.at(actor); }
-    ops::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
+    GameCore::Unit::Instance& unit() { return roster().units.at(actor); }
+    Simulation::Movement::Unit& moving() { return roster().movement.units.at(actor); }
+    GameCore::Unit::Operations::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
     ops::Result execute() {
         auto m = manager();
         ops::FormationState group{roster().movement.formations.at(*moving().formation), site,
@@ -141,7 +141,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         if (event.type == ops::EventType(0xc1300ee7)) trace += "removed ";
     }
     void ReportOperation(Id, Hash) override { trace += "report "; }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     void Run(init::Step, Id, Id) override {}
     bool AIActive() const override { return false; }
     std::uint32_t ComponentCount() const override { return 0; }
@@ -154,20 +154,20 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -177,25 +177,25 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
 
 void registration() {
     Fixture f;
-    const auto handler = ExtractArtifact::Create(f.w);
-    check(ExtractArtifact::GetOperationHash() == operation && handler->GetHash() == operation &&
+    const auto handler = GameCore::Unit::Operations::ExtractArtifact::Create(f.w);
+    check(GameCore::Unit::Operations::ExtractArtifact::GetOperationHash() == operation && handler->GetHash() == operation &&
           f.extract.GetHash() == operation && &handler->world == &f.w, "constructor and factory");
-    unit_operations::Definitions empty{{}};
+    UnitOperations::Definitions empty{{}};
     Registry unavailable{empty};
     ops::Request request;
-    check(!Register(unavailable, f.w) && ExtractArtifact::GetOperationType(unavailable) == -1 &&
+    check(!Register(unavailable, f.w) && GameCore::Unit::Operations::ExtractArtifact::GetOperationType(unavailable) == -1 &&
           !unavailable.MakeRequest(operation, {}, request), "missing definition");
     Registry registry{f.rows};
-    check(Register(registry, f.w) && ExtractArtifact::GetOperationType(registry) == 1,
+    check(Register(registry, f.w) && GameCore::Unit::Operations::ExtractArtifact::GetOperationType(registry) == 1,
           "definition collection ID");
-    namespace key = unit_operations::key;
+    namespace key = UnitOperations::Key;
     check(registry.MakeRequest(operation, {{key::directive, 8}, {key::flags, 42}, {key::x, 7}}, request)
           && request.runtime_id == 1 && request.directive == 8 && request.flags == 42 && !request.parameters,
           "base request ignores target and has no parameters");
 }
 
 void unit_state() {
-    StartingUnit unit{0, 0, actor};
+    GameCore::Unit::Instance unit{0, 0, actor};
     auto& live = unit.archaeology;
     const auto& view = unit.GetArchaeology();
     live = {7, capital, 12, 9, 18, true, true};
@@ -221,7 +221,7 @@ void unit_state() {
     state.SetCanExtractSeaArtifacts(true);
     check(state.GetArtifactIndex() == 12 && state.GetGreatWorkIndex() == 101 &&
           state.IsChoosingArtifact() && state.IsCanExtractSeaArtifacts(), "independent unit fields");
-    AdjustUnitExtractSeaArtifacts effect;
+    GameEffects::Effects::AdjustUnitExtractSeaArtifacts effect;
     check(effect.Initialize(true) && effect.Apply(state) && state.IsCanExtractSeaArtifacts() &&
           effect.Remove(state) && !state.IsCanExtractSeaArtifacts(), "remove writes inverse");
     check(effect.Initialize({}) && effect.Apply(state) && !state.IsCanExtractSeaArtifacts() &&
@@ -250,11 +250,11 @@ void home_lifecycle() {
 
 void home_destroyed() {
     Fixture f;
-    unit_lifetime::Manager manager{f.cities};
-    found_city::Record city{{0, capital}, f.roster().religion};
+    GameCore::Unit::Manager manager{f.cities};
+    GameCore::City::Instance city{{0, capital}, f.roster().religion};
     auto& state = f.state();
-    const unit_lifetime::Component host{0, 2, 0x10003};
-    manager.pairings.AddChild(host, unit_lifetime::GetComponentID(f.unit()));
+    const UnitLifetime::Component host{0, 2, 0x10003};
+    manager.pairings.AddChild(host, UnitLifetime::GetComponentID(f.unit()));
     state.OnHomeCityDestroyed(manager, &f.unit(), nullptr, 0, 5, false);
     state.OnHomeCityDestroyed(manager, nullptr, &city, 0, 5, false);
     city.key.owner = 1;
@@ -276,17 +276,17 @@ void home_destroyed() {
 
 void home_subscription() {
     Fixture f;
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
-    game.AddComponent(unit_lifetime::Manager::CreateComponent(f.cities), "Units");
+    game.AddComponent(GameCore::Unit::Manager::CreateComponent(f.cities), "Units");
     game.unit_manager_index = 0;
     f.game.components = &game;
-    congress::Player congress;
-    stats::Stats stats{f.roster().treasury, congress, {}, {}, {}};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{f.roster().treasury, congress, {}, {}, {}};
     CityTraining training{f.grants, stats, 0, capital, site};
-    found_city::Record city{{0, capital}, f.roster().religion};
+    GameCore::City::Instance city{{0, capital}, f.roster().religion};
     auto& signal = f.game.GetSignals().building_destroyed;
     training.SetHomeBuilding(f.unit(), 1);
     training.SetHomeBuilding(f.unit(), 2);
@@ -309,13 +309,13 @@ void home_subscription() {
 }
 
 void activation() {
-    using culture_operations::ActivationPlot;
+    using CultureOperations::ActivationPlot;
     Fixture f;
     auto& state = f.state();
     auto& unit = f.unit();
     bool blocked = false;
     std::vector<Id> visits;
-    f.grants.plot = [&](const StartingUnit&, const Plot& plot) {
+    f.grants.plot = [&](const GameCore::Unit::Instance&, const Plot& plot) {
         visits.push_back(plot.index);
         return init::PlacementPlot{.impassable = blocked};
     };
@@ -341,7 +341,7 @@ void activation() {
     check(allowed(), "sea extraction enabled");
     for (Id index : {22, 43, 54}) {
         f.yields.plots.at(index).resource = 1;
-        f.sight.SetGroupRevealed(visibility::own, 0, index, true);
+        f.sight.SetGroupRevealed(Visibility::own, 0, index, true);
     }
     f.yields.plots.at(45).resource = 1;
     std::vector<ActivationPlot> plots{ActivationPlot{999}};
@@ -390,32 +390,32 @@ void eligibility() {
 
 void components_setup() {
     Fixture f;
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     f.game.components = &game;
     game.RegisterComponents();
-    great_people::GreatPeople people;
+    GameCore::Game::GreatPeople people;
     people.classes.resize(2);
     f.culture.works.emplace_back(0, 1, "", 1);
     game.RegisterComponent("Culture", [&] {
-        auto c = std::make_unique<civics::GameCulture>();
+        auto c = std::make_unique<GameCore::Game::Culture>();
         c->works = &f.culture;
         c->slot_index = [](Hash) { return -1; };
-        c->object_index = [](Hash key) { return key == init::MakeHash("GREATWORKOBJECT_ARTIFACT") ? 4 : -1; };
+        c->object_index = [](Hash key) { return key == GameCore::Utilities::MakeHash("GREATWORKOBJECT_ARTIFACT") ? 4 : -1; };
         return c;
     });
-    using Sites = components::GameArchaeologyComponent;
+    using Sites = Components::GameArchaeologyComponent;
     const auto sites = game.archaeology_index;
     check(sites < game.factories.size() && game.factories[sites].name == "GameArchaeology" &&
-          game.archaeology_hash == init::MakeHash("GameArchaeology") &&
+          game.archaeology_hash == GameCore::Utilities::MakeHash("GameArchaeology") &&
           !Sites::Get(game) && !Sites::Edit(game), "archaeology slot before creation");
     Sites::RegisterComponent(game, "GameArchaeology", [&] { return Sites::CreateComponent(f.w); });
-    using People = components::GreatPeopleComponent;
+    using People = Components::GreatPeopleComponent;
     const auto slot = game.great_people_index;
     check(slot < game.factories.size() && game.factories[slot].name == "GreatPeople" &&
-          game.great_people_hash == init::MakeHash("GreatPeople") &&
+          game.great_people_hash == GameCore::Utilities::MakeHash("GreatPeople") &&
           !People::Get(game) && !People::Edit(game), "registered slot before creation");
     People::RegisterComponent(game, "GreatPeople", [&] {
         return People::CreateComponent(f.game, people);
@@ -434,14 +434,14 @@ void components_setup() {
           "artifact selection uses the initialized object index");
     Registry operations{f.rows};
     operations.RegisterAvailable({.harvest = &f.harvest});
-    const auto* handler = dynamic_cast<const ExtractArtifact*>(operations.GetHandlerFromHash(operation));
+    const auto* handler = dynamic_cast<const GameCore::Unit::Operations::ExtractArtifact*>(operations.GetHandlerFromHash(operation));
     check(handler && &handler->world == &f.w, "operation registration resolves archaeology from the game");
     auto manager = f.manager();
     ops::StartData data;
-    World unrelated(f.harvest, f.culture, 4);
+    GameCore::Game::Archaeology unrelated(f.harvest, f.culture, 4);
     bool rejected = false;
     try {
-        ExtractArtifact(unrelated).Start(manager, {}, data);
+        GameCore::Unit::Operations::ExtractArtifact(unrelated).Start(manager, {}, data);
     } catch (const std::logic_error&) {
         rejected = true;
     }
@@ -457,7 +457,7 @@ void components_setup() {
 
 void lifecycle() {
     Fixture f;
-    World fresh(f.harvest, f.culture, artifact);
+    GameCore::Game::Archaeology fresh(f.harvest, f.culture, artifact);
     check(fresh.records.empty() && !fresh.land_generated && !fresh.sea_generated && fresh.candidates.empty() &&
           fresh.usage.empty() && !f.gameplay.calls, "construction leaves usage unallocated");
     fresh.TrackPlayerUsage({}, 0);
@@ -481,12 +481,12 @@ void lifecycle() {
 
 void records() {
     Fixture f;
-    Record empty;
+    GameCore::Game::ArchaeologicalRecord empty;
     check(!empty.type && empty.location == PlotCoord::Default() && empty.first_player == -1 &&
           empty.first_era == -1 && empty.second_player == -1 && empty.second_era == -1, "record sentinels");
-    Record sample{11, site, 19, 3, 23, 5};
-    Record copy(sample);
-    Record moved(std::move(copy));
+    GameCore::Game::ArchaeologicalRecord sample{11, site, 19, 3, 23, 5};
+    GameCore::Game::ArchaeologicalRecord copy(sample);
+    GameCore::Game::ArchaeologicalRecord moved(std::move(copy));
     for (const auto* record : {&copy, &moved})
         check(record->type == 11 && record->location == site && record->first_player == 19 &&
               record->first_era == 3 && record->second_player == 23 && record->second_era == 5,
@@ -573,7 +573,7 @@ void site_rules() {
     Fixture f;
     auto& w = f.w;
     auto& tile = f.tile;
-    wonders::World lakes{f.build};
+    Wonders::World lakes{f.build};
     w.landmasses = &lakes;
     check(!w.CanHaveAntiquitySite(44, true, false), "existing resource");
     tile.resource = -1;
@@ -603,7 +603,7 @@ void site_rules() {
     w.feature_priority = {-1};
     check(w.GetAntiquitySitePriority(44) == 60 && !w.GetAntiquitySitePriority(43),
           "terrain, feature, index remainder, no route, neutral, occupied");
-    std::vector<unit_pillage::Route> routes(f.map.GetPlotCount());
+    std::vector<UnitPillage::Route> routes(f.map.GetPlotCount());
     routes[44].type = 2;
     w.routes = routes;
     tile.owner = 0;
@@ -618,31 +618,31 @@ void site_rules() {
 
 void registered_history() {
     Fixture f;
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras eras{f.game, people, f.techs, f.civics, scores};
-    capabilities::Manager caps;
-    caps.Initialize(capabilities::Rules{{history::capability}});
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.civics, scores};
+    GameCore::Game::Capabilities::Manager caps;
+    caps.Initialize(Capabilities::Rules{{History::capability}});
     f.game.capability_manager = &caps;
     TrainingDistricts districts{f.map, {}};
-    wonders::World terrain{f.build};
-    teleport_operations::World lookup{terrain, districts};
-    diplomacy::DiplomaticRelations relations{1};
-    requirements::RelationQueries queries{relations, f.processor.turn, {}, [](Id) { return true; }};
+    Wonders::World terrain{f.build};
+    TeleportOperations::World lookup{terrain, districts};
+    GameCore::Game::DiplomaticRelations relations{1};
+    Requirements::RelationQueries queries{relations, f.processor.turn, {}, [](Id) { return true; }};
     VariantKeys keys;
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     f.game.components = &game;
-    history::Manager::RegisterComponent(game, "HistoryManager", [&] {
-        return history::Manager::CreateComponent(eras, lookup, queries, keys);
+    GameCore::Game::History::Manager::RegisterComponent(game, "HistoryManager", [&] {
+        return GameCore::Game::History::Manager::CreateComponent(eras, lookup, queries, keys);
     });
     game.CreateComponents();
-    auto* manager = history::Manager::Edit(game);
+    auto* manager = GameCore::Game::History::Manager::Edit(game);
     check(manager, "registered history owner");
     manager->Initialize();
-    Moment moment{0xcc33031a, 0, site, {{0x4de4292b, 2}}};
+    GameCore::Game::History::Moment moment{0xcc33031a, 0, site, {{0x4de4292b, 2}}};
     manager->definitions[moment.GetType()] = {};
     manager->HandleMoment(moment);
     f.w.Reset();
@@ -658,7 +658,7 @@ void site_history() {
     Fixture f;
     auto& w = f.w;
     w.Reset();
-    const Moment moments[]{{0x9c51164c, 2, site, {{0x4de4292b, 3}, {0xa6fe45c4, 1},
+    const GameCore::Game::History::Moment moments[]{{0x9c51164c, 2, site, {{0x4de4292b, 3}, {0xa6fe45c4, 1},
                                                    {0x569de29b, 1}, {0x569de29b, 7}}},
                            {0xcc33031a, 1, adjacent}};
     w.history = moments;
@@ -708,13 +708,13 @@ void generate_sites() {
     }
     f.defs.terrains.push_back({102, true});
     f.yields.plots[78].terrain = 1;
-    wonders::World lakes{f.build};
+    Wonders::World lakes{f.build};
     w.landmasses = &lakes;
     w.terrain_priority = {5, 2};
     w.land_per_civ = 2;
     w.sea_per_civ = 1;
     f.game.lists.ever_majors = {0};
-    const Moment moments[]{{0x4f0a785e, 4, {8, 7}}, {0xba979044, 1, site, {{0x4de4292b, 0}}},
+    const GameCore::Game::History::Moment moments[]{{0x4f0a785e, 4, {8, 7}}, {0xba979044, 1, site, {{0x4de4292b, 0}}},
                            {0xe1a9060b, 2, {7, 3}}, {0x9c51164c, 3, init::invalid}, {0, 5, {2, 1}}};
     w.history = moments;
     w.GenerateLandSites();
@@ -808,7 +808,7 @@ void start() {
     Fixture f;
     auto m = f.manager();
     f.tile.owner = 6;
-    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, 44, 1);
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, 44, 1);
     f.harvest.resource_removed = [&](const Plot& p, Id resource) {
         check(&p == &f.p && resource == 1 && f.tile.resource == -1 && !f.state().choosing, "remove first");
         check(f.events.size() == 3, "both observer reports before resource removal");
@@ -834,12 +834,12 @@ void start() {
         f.trace += "promise ";
     };
     auto release = f.game.GetSignals().artifact_extracted.Subscribe(
-        [&](const StartingUnit* unit, const Plot* plot, Id type) {
+        [&](const GameCore::Unit::Instance* unit, const Plot* plot, Id type) {
             check(unit == &f.unit() && plot == &f.p && type == 2 && f.moving().CanMove(),
                   "live artifact event before movement finishes");
             f.trace += "artifact ";
         });
-    f.w.extracted = [&](StartingUnit& unit, const Plot& p, Id type) {
+    f.w.extracted = [&](GameCore::Unit::Instance& unit, const Plot& p, Id type) {
         check(&unit == &f.unit() && &p == &f.p && type == 2 && f.moving().CanMove(), "signal before finish");
         f.trace += "signal ";
     };
@@ -863,7 +863,7 @@ void missing_work() {
     f.processor.local_player = 0;
     f.w.records.clear();
     f.w.at_war = [&](Id, Id) { f.trace += "war "; return true; };
-    f.w.extracted = [&](StartingUnit&, const Plot&, Id) { f.trace += "unexpected "; };
+    f.w.extracted = [&](GameCore::Unit::Instance&, const Plot&, Id) { f.trace += "unexpected "; };
     f.w.notify = [&](Id, Hash) { f.trace += "notice "; };
     auto m = f.manager();
     ops::StartData data;
@@ -894,18 +894,18 @@ void shipwreck() {
 void museum() {
     Fixture f;
     City city{1, 0};
-    CityBuildings buildings;
-    identity::CulturalIdentity identity{city, 0, {2, 3}};
-    relics::Buildings museum{identity, buildings};
+    GameCore::City::Buildings buildings;
+    GameCore::City::CulturalIdentity identity{city, 0, {2, 3}};
+    Relics::Buildings museum{identity, buildings};
     museum.works.push_back({0, {{5}, {5}}});
-    f.w.buildings = [&](Id owner, Hash id) -> relics::Buildings& {
+    f.w.buildings = [&](Id owner, Hash id) -> Relics::Buildings& {
         check(owner == 0 && id == capital, "home lookup");
         return museum;
     };
     f.w.AddArtifactToBuilding(f.unit());
     check(museum.GetFreeSlot(0) == 0, "invalid work");
     f.w.AddArtifactToArchaeologist(f.unit(), true, 2);
-    f.culture.report = [&](relics::Report r) {
+    f.culture.report = [&](Relics::Report r) {
         check(r.unit == actor && r.player == 0 && r.city == identity.location && r.building == 0 &&
               r.work == 0 && museum.GetGreatWorkInSlot(0, 0) == 0, "report after insertion");
         f.trace += "placed ";
@@ -920,7 +920,7 @@ void museum() {
 void queue_and_choice() {
     Fixture f;
     const auto earlier = 0x30000u;
-    auto& first = f.roster().units.emplace(earlier, StartingUnit{0, 0, earlier}).first->second;
+    auto& first = f.roster().units.emplace(earlier, GameCore::Unit::Instance{0, 0, earlier}).first->second;
     first.archaeology.choosing = f.state().choosing = true;
     check(f.w.GetNextExtractingArchaeologistID(0) == 0x30000, "first choosing in recycled slot order");
     f.roster().units.erase(earlier);
@@ -935,17 +935,17 @@ void queue_and_choice() {
           f.w.GetNextExtractingArchaeologistID(0) == actor && f.gameplay.calls == 1, "queue to player choice");
 
     City city{1, 0};
-    CityBuildings buildings;
-    identity::CulturalIdentity identity{city, 0, {2, 3}};
-    relics::Buildings museum{identity, buildings};
+    GameCore::City::Buildings buildings;
+    GameCore::City::CulturalIdentity identity{city, 0, {2, 3}};
+    Relics::Buildings museum{identity, buildings};
     museum.works.push_back({0, {{5}}});
-    f.w.buildings = [&](Id, Hash) -> relics::Buildings& { return museum; };
+    f.w.buildings = [&](Id, Hash) -> Relics::Buildings& { return museum; };
     auto choices = f.w.Choices(0, f);
-    po::Registry registry;
+    GameCore::Player::Operations::Manager registry;
     po::Manager manager{registry, f, 0, true, true, true, false};
     manager.artifacts = &choices;
-    po::Request request;
-    check(manager.MakeRequest(po::Operation::choose_artifact_player, {{po::key::player_one, 4u}}, request),
+    GameCore::Player::Operations::Request request;
+    check(manager.MakeRequest(po::Operation::choose_artifact_player, {{po::Key::player_one, 4u}}, request),
           "player choice request");
     f.trace.clear();
     manager.Process(request);

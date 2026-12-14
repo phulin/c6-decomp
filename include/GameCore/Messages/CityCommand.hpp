@@ -9,15 +9,15 @@
 
 #include <iosfwd>
 
-namespace c6::initialization { struct StartingGrants; }
+namespace Simulation::Initialization { struct StartingGrants; }
 
-namespace c6::city_command_requests {
+namespace Simulation::CityCommandRequests {
 using Hash = CityCommand::Hash;
 using Id = std::int32_t;
-using Target = NotificationTarget;
+using Target = GameCore::Player::ComponentID;
 using Arguments = std::map<Hash, Hash>;
 
-namespace key {
+namespace Key {
 inline constexpr Hash flags = 0xc65a8ea6, modifiers = 0x97b20a17, directive = 0x7d835547,
     x = 0x53777b05, y = 0x4a6c4a44, yield = 0x2b8aba02, enabled = 0xd6fcf3e4,
     citizen = 0x3e129982, plot = 0xd17440ae, swap = 0xe40e23e4, building = 0xb5361112,
@@ -26,7 +26,7 @@ inline constexpr Hash flags = 0xc65a8ea6, modifiers = 0x97b20a17, directive = 0x
 
 // Ordered type hashes and the live unit collection. Find accepts indices too.
 struct Definitions {
-    const initialization::StartingGrants& grants;
+    const Initialization::StartingGrants& grants;
     std::span<const Hash> buildings{}, districts{};
     [[nodiscard]] const Hash* BuildingAt(Hash index) const;
     [[nodiscard]] Id FindBuildingByName(const char* name) const;
@@ -55,7 +55,7 @@ struct Parameters : GameCore::SharedParameters::Instance {
     virtual bool Read(const Inputs&) = 0;
     virtual bool Write(std::ostream&) const = 0;
     virtual bool Read(std::istream&) = 0;
-    [[nodiscard]] virtual CityCommand::Payload Decode(const Map*) const = 0;
+    [[nodiscard]] virtual CityCommand::Payload Decode(const GameCore::Map::IInstance*) const = 0;
 };
 
 struct RangeAttack final : Parameters {
@@ -68,7 +68,7 @@ struct RangeAttack final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const Map*) const override { return location; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return location; }
 
 };
 
@@ -82,7 +82,7 @@ struct SetFocus final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const Map*) const override { return focus; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return focus; }
 
 };
 
@@ -96,7 +96,7 @@ struct ManageCitizen final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const Map*) const override { return location; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return location; }
 
 };
 
@@ -110,7 +110,7 @@ struct SwapTileOwner final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const Map*) const override { return location; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return location; }
 
 };
 
@@ -124,7 +124,7 @@ struct Destroy final : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const Map*) const override { return directive; }
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override { return directive; }
 
 };
 
@@ -138,7 +138,7 @@ struct PurchaseBase : Parameters {
     bool Read(const Inputs&) override;
     bool Write(std::ostream&) const override;
     bool Read(std::istream&) override;
-    CityCommand::Payload Decode(const Map*) const override;
+    CityCommand::Payload Decode(const GameCore::Map::IInstance*) const override;
     // XP2 declaration 0x281cbd0
     std::string toString() const override;
 protected:
@@ -158,55 +158,67 @@ struct Purchase final : PurchaseBase {
     bool Read(std::istream&) override;
 };
 
+}
+
+namespace GameCore::City::Commands {
+
 struct Command {
-    Id type;
-    std::shared_ptr<Parameters> parameters;
-    Id flags;
+    Simulation::CityCommandRequests::Id type;
+    std::shared_ptr<Simulation::CityCommandRequests::Parameters> parameters;
+    Simulation::CityCommandRequests::Id flags;
     Command();
     Command(const Command&) = default;
     // Linux XP2 RVA 0x2d21460
     Command& operator=(const Command&) = default;
-    [[nodiscard]] CityCommand Decode(const Map*) const;
+    [[nodiscard]] Simulation::CityCommand Decode(const GameCore::Map::IInstance*) const;
 
     // Linux XP2 RVA 0x1fe4bf0
     ~Command() = default;
 };
 
-struct Request : Command {
+} // namespace GameCore::City::Commands
+
+namespace Simulation::CityCommandRequests {
+
+struct Request : GameCore::City::Commands::Command {
     bool from_user;
     Request();
     Request(const Request&) = default;
     // Linux XP2 RVA 0x2d21380
     Request& operator=(const Request&) = default;
     void Write(std::ostream&) const;
-    void Read(std::istream&, const CityCommandRegistry&);
+    void Read(std::istream&, const GameCore::City::Commands::Manager&);
 
 };
 
 struct World {
-    city_transfer::World& transfers;
-    const CityCommandRegistry& handlers = CityCommandRegistry::XP2();
+    CityTransfer::World& transfers;
+    const GameCore::City::Commands::Manager& handlers = GameCore::City::Commands::Manager::XP2();
     std::function<std::optional<Hash>(WorkerCityID district)> district_city{};
-    std::function<CityCommandContext(found_city::Record&)> context{};
-    std::function<const CityPurchase*(found_city::Record&)> purchase{};
+    std::function<CityCommandContext(GameCore::City::Instance&)> context{};
+    std::function<const CityPurchase*(GameCore::City::Instance&)> purchase{};
 
     [[nodiscard]] std::optional<CityCommandContext> Resolve(Target) const;
     [[nodiscard]] CityCommandManager Manager(const CityCommandContext&) const;
 };
 
-struct Message {
-    static constexpr Hash type = 0x346b0a13;
-    Target target;
-    Request request;
-    Message();
-    Message(Target, const Request&);
-    static std::unique_ptr<Message> CreateMessage();
+}
+
+namespace GameCore::Messages {
+
+struct CityCommand {
+    static constexpr Simulation::CityCommandRequests::Hash type = 0x346b0a13;
+    Simulation::CityCommandRequests::Target target;
+    Simulation::CityCommandRequests::Request request;
+    CityCommand();
+    CityCommand(Simulation::CityCommandRequests::Target, const Simulation::CityCommandRequests::Request&);
+    static std::unique_ptr<CityCommand> CreateMessage();
     // Linux XP2 RVA 0x2d21440
     bool GetUnreadiesTurn() const { return true; }
-    void Init(Target, const Request&);
+    void Init(Simulation::CityCommandRequests::Target, const Simulation::CityCommandRequests::Request&);
     void PutInBufferBody(std::ostream&) const;
-    void SetFromBufferBody(std::istream&, const CityCommandRegistry&);
-    void Execute(const World&) const;
+    void SetFromBufferBody(std::istream&, const GameCore::City::Commands::Manager&);
+    void Execute(const Simulation::CityCommandRequests::World&) const;
 
 public:
     // XP2 declaration 0x271c9a0
@@ -218,21 +230,29 @@ public:
     static const char * GetInstanceName();
 };
 
+} // namespace GameCore::Messages
+
+namespace Simulation::CityCommandRequests {
+
 struct Cache {
     const World& world;
     Definitions definitions;
     std::function<bool(Id)> turn_active;
-    std::function<void(const Message&)> broadcast;
+    std::function<void(const GameCore::Messages::CityCommand&)> broadcast;
     [[nodiscard]] bool CanStartCommand(Target, Hash, const Arguments&, bool preview = false,
         CityCommandResults* = nullptr) const;
     void RequestCommand(Target, Hash, const Arguments&) const;
 };
 
+}
+
+namespace GameCore::Exports {
+
 struct CityCommands {
-    const Cache& cache;
-    [[nodiscard]] bool CanStart(Target, Hash, const Arguments&, bool preview = false,
-        CityCommandResults* = nullptr) const;
-    void Request(Target, Hash, const Arguments&) const;
+    const Simulation::CityCommandRequests::Cache& cache;
+    [[nodiscard]] bool CanStart(Simulation::CityCommandRequests::Target, Simulation::CityCommandRequests::Hash, const Simulation::CityCommandRequests::Arguments&, bool preview = false,
+        Simulation::CityCommandResults* = nullptr) const;
+    void Request(Simulation::CityCommandRequests::Target, Simulation::CityCommandRequests::Hash, const Simulation::CityCommandRequests::Arguments&) const;
 
 public:
     // XP2 declaration 0x2c7b250
@@ -253,4 +273,4 @@ public:
     unsigned int DecrementReference();
 };
 
-} // namespace c6::city_command_requests
+} // namespace GameCore::Exports

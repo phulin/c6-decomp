@@ -6,7 +6,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x24663e0
-TeamCapturedCities::TeamCapturedCities(c6::modifiers::collections::Roster& roster)
+TeamCapturedCities::TeamCapturedCities(Simulation::Modifiers::Collections::Roster& roster)
     : RosterCollection(roster) {}
 
 // Linux XP2 RVA 0x2342990
@@ -27,7 +27,7 @@ bool TeamCapturedCities::IsStreamingCollection() const {
 }
 
 // Linux XP2 RVA 0x2342b80
-bool TeamCapturedCities::GetItems(c6::modifiers::Objects&) {
+bool TeamCapturedCities::GetItems(Simulation::Modifiers::Objects&) {
     return false;
 }
 
@@ -42,7 +42,7 @@ bool TeamCapturedCities::OnInitialize() {
 }
 
 // Linux XP2 RVA 0x2342b00
-void TeamCapturedCities::OnCityConquered(c6::modifiers::Id, const c6::found_city::Record* city) {
+void TeamCapturedCities::OnCityConquered(Simulation::Modifiers::Id, const GameCore::City::Instance* city) {
     auto& game = data_.team_objects->world.grants.game;
     // allocate_shared zeroes m_TeamId and neither native initialization path overwrites it.
     const auto owner = city->GetOwner();

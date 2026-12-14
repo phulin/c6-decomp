@@ -11,16 +11,24 @@
 #include <span>
 #include <vector>
 
-namespace c6::plot_yield { struct YieldTypes; }
-namespace c6::found_city { struct World; struct Record; }
-namespace c6::initialization { struct StartingUnit; struct UnitType; struct UnitStream; }
+namespace Simulation::PlotYield { struct YieldTypes; }
+namespace GameCore::City {
 
-namespace c6::religious_units {
+struct Placement;
 
-using religion::Id;
-using religion::Q8;
+struct Instance;
+
+} // namespace GameCore::City
+
+namespace GameCore::Unit { struct Instance; }
+namespace Simulation::Initialization { struct UnitType; struct UnitStream; }
+
+namespace Simulation::ReligiousUnits {
+
+using Simulation::Religion::Id;
+using Simulation::Religion::Q8;
 using Hash = std::uint32_t;
-namespace ops = skip_turn;
+namespace ops = SkipTurn;
 
 struct ReligionDefinitions {
     std::span<const Hash> hashes;
@@ -33,62 +41,66 @@ struct InitiationYieldPopulation {
     Id amount;
 };
 
+}
+
+namespace GameCore::Unit {
+
 // Strength and religion type live on the same movement unit used by placement.
 // The remaining component state belongs to its corresponding roster entry.
-struct UnitReligion {
-    struct Parent { Id owner; movement::Id unit; };
+struct Religion {
+    struct Parent { Simulation::ReligiousUnits::Id owner; Simulation::Movement::Id unit; };
     [[nodiscard]] const std::optional<Parent>& ParentUnit() const { return parent; }
 
-    void Initialize(const initialization::StartingUnit&, movement::Unit&, const initialization::UnitType&);
-    void Reset(movement::Unit&, const initialization::UnitType&);
-    static void SetReligionType(movement::Unit&, Hash index_or_hash, std::span<const Hash> hashes);
-    [[nodiscard]] static Id GetReligionType(const movement::Unit&);
-    [[nodiscard]] static Id GetReligiousStrength(const movement::Unit&);
-    static void ChangeReligiousStrength(movement::Unit&, Id delta);
-    [[nodiscard]] Id GetSpreadCharges() const;
-    void ChangeSpreadCharges(Id delta, ops::Effects&);
-    [[nodiscard]] Id GetReligiousHealCharges() const;
-    void ChangeReligiousHealCharges(Id delta, ops::Effects&);
-    [[nodiscard]] Id GetNWDeferredCharges() const;
-    void ChangeNWDeferredCharges(Id delta);
-    [[nodiscard]] Id GetEvictPercent() const;
-    void SetEvictPercent(Id value);
-    void ChangeEvictPercent(Id delta);
-    [[nodiscard]] Id GetForeignSpreadModifier() const;
-    void SetForeignSpreadModifier(Id value);
-    void ChangeForeignSpreadModifier(Id delta);
+    void Initialize(const Instance&, Simulation::Movement::Unit&, const Simulation::Initialization::UnitType&);
+    void Reset(Simulation::Movement::Unit&, const Simulation::Initialization::UnitType&);
+    static void SetReligionType(Simulation::Movement::Unit&, Simulation::ReligiousUnits::Hash index_or_hash, std::span<const Simulation::ReligiousUnits::Hash> hashes);
+    [[nodiscard]] static Simulation::ReligiousUnits::Id GetReligionType(const Simulation::Movement::Unit&);
+    [[nodiscard]] static Simulation::ReligiousUnits::Id GetReligiousStrength(const Simulation::Movement::Unit&);
+    static void ChangeReligiousStrength(Simulation::Movement::Unit&, Simulation::ReligiousUnits::Id delta);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetSpreadCharges() const;
+    void ChangeSpreadCharges(Simulation::ReligiousUnits::Id delta, Simulation::SkipTurn::Effects&);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetReligiousHealCharges() const;
+    void ChangeReligiousHealCharges(Simulation::ReligiousUnits::Id delta, Simulation::SkipTurn::Effects&);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetNWDeferredCharges() const;
+    void ChangeNWDeferredCharges(Simulation::ReligiousUnits::Id delta);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetEvictPercent() const;
+    void SetEvictPercent(Simulation::ReligiousUnits::Id value);
+    void ChangeEvictPercent(Simulation::ReligiousUnits::Id delta);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetForeignSpreadModifier() const;
+    void SetForeignSpreadModifier(Simulation::ReligiousUnits::Id value);
+    void ChangeForeignSpreadModifier(Simulation::ReligiousUnits::Id delta);
     [[nodiscard]] bool IsNoForeignSpread() const;
     void SetNoForeignSpread(bool value);
-    [[nodiscard]] Id GetInitiationYield() const;
-    void SetInitiationYield(Id yield);
-    [[nodiscard]] Id GetInitiationAmount() const;
-    void SetInitiationAmount(Id amount);
-    [[nodiscard]] Id GetInitiationYieldPopulation(Id yield) const;
-    void ChangeInitiationYieldPopulation(Id yield, Id delta);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetInitiationYield() const;
+    void SetInitiationYield(Simulation::ReligiousUnits::Id yield);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetInitiationAmount() const;
+    void SetInitiationAmount(Simulation::ReligiousUnits::Id amount);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetInitiationYieldPopulation(Simulation::ReligiousUnits::Id yield) const;
+    void ChangeInitiationYieldPopulation(Simulation::ReligiousUnits::Id yield, Simulation::ReligiousUnits::Id delta);
 
     [[nodiscard]] bool IsConvertsBarbarians() const;
     void SetConvertsBarbarians(bool value);
     [[nodiscard]] bool IsLandVictorySpread() const;
     void AddLandVictorySpread();
     void RemoveLandVictorySpread();
-    [[nodiscard]] Id GetDistrictFaithOnPlunder() const;
-    void ChangeDistrictFaithOnPlunder(Id delta);
-    [[nodiscard]] Id GetImprovementFaithOnPlunder() const;
-    void ChangeImprovementFaithOnPlunder(Id delta);
-    [[nodiscard]] Id IsRelicUponDeath() const;
-    void SetRelicUponDeath(Id source);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetDistrictFaithOnPlunder() const;
+    void ChangeDistrictFaithOnPlunder(Simulation::ReligiousUnits::Id delta);
+    [[nodiscard]] Simulation::ReligiousUnits::Id GetImprovementFaithOnPlunder() const;
+    void ChangeImprovementFaithOnPlunder(Simulation::ReligiousUnits::Id delta);
+    [[nodiscard]] Simulation::ReligiousUnits::Id IsRelicUponDeath() const;
+    void SetRelicUponDeath(Simulation::ReligiousUnits::Id source);
 
 private:
-    friend struct initialization::UnitStream;
+    friend struct Simulation::Initialization::UnitStream;
     // These historical flags still have their own slots in the current record.
     bool relic_flag = false, land_victory_flag = false;
     std::optional<Parent> parent{};
-    Id spread = 0, heal = 0, deferred = 0, initiation_yield = -1, initiation_amount = 0;
-    Id evict_percent = 0, foreign_modifier = 0;
+    Simulation::ReligiousUnits::Id spread = 0, heal = 0, deferred = 0, initiation_yield = -1, initiation_amount = 0;
+    Simulation::ReligiousUnits::Id evict_percent = 0, foreign_modifier = 0;
     bool converts_barbarians = false, no_foreign = false;
-    Id land_victory = 0, improvement_faith = 0, district_faith = 0, relic_source = -1;
-    std::vector<InitiationYieldPopulation> population{};
-    void ChangeCharges(Id& charges, Id delta, ops::Effects&);
+    Simulation::ReligiousUnits::Id land_victory = 0, improvement_faith = 0, district_faith = 0, relic_source = -1;
+    std::vector<Simulation::ReligiousUnits::InitiationYieldPopulation> population{};
+    void ChangeCharges(Simulation::ReligiousUnits::Id& charges, Simulation::ReligiousUnits::Id delta, Simulation::SkipTurn::Effects&);
 
 public:
     // XP2 declaration 0x2c43e30
@@ -100,82 +112,93 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::Unit
+
+namespace Simulation::ReligiousUnits {
+
 // A city report uses the city component ID. Preserve the localization
 // arguments without rendering text. A missing definition gets an empty
 // name argument in XP2 and no name argument in the base operation.
 enum class NameArgument { omitted, empty, religion };
 
 struct SpreadRules {
-    found_city::World& world;
+    GameCore::City::Placement& world;
     // Definition indices in collection iteration order.
     std::span<const Id> yields;
     // CLASS_INQUISITOR on the unit's cached definition. Nullopt means no definition.
-    std::function<std::optional<bool>(const initialization::StartingUnit&)> inquisitor;
-    const plot_yield::YieldTypes& indices;
+    std::function<std::optional<bool>(const GameCore::Unit::Instance&)> inquisitor;
+    const PlotYield::YieldTypes& indices;
     Id strength_multiplier = 200;
     std::function<bool(Id)> observer_can_see{};
     std::function<bool(PlotCoord)> local_visibility{};
-    std::function<void(const found_city::Record&, ops::Event, NameArgument)> city_report{};
+    std::function<void(const GameCore::City::Instance&, ops::Event, NameArgument)> city_report{};
 };
 
 struct Preview {
-    Id majority = religion::none;
+    Id majority = Simulation::Religion::none;
     Id followers = 0;
 };
 
-struct SpreadReligion : ops::BaseHandler {
-    static skip_turn::Parameters* EditParameters(skip_turn::Parameters*);
-    static const skip_turn::Parameters* GetParameters(const skip_turn::Parameters*);
-    static std::unique_ptr<SpreadReligion> Create(SpreadRules& rules);
-    static bool Register(unit_operations::Registry&, SpreadRules& rules);
-    explicit SpreadReligion(SpreadRules&, Preview* = nullptr);
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetOperationType(const ops::Context&);
-    [[nodiscard]] static ops::Request MakeRequest(const ops::Context&);
-    [[nodiscard]] found_city::Record* GetEligibleTargetCity(
-        const ops::Manager&, const Map::Plot*) const;
-    [[nodiscard]] Q8 ComputePressure(const ops::Manager&, bool foreign) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
+}
+
+namespace GameCore::Unit::Operations {
+
+struct SpreadReligion : BaseHandler {
+    static Simulation::SkipTurn::Parameters* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const Simulation::SkipTurn::Parameters* GetParameters(const Simulation::SkipTurn::Parameters*);
+    static std::unique_ptr<SpreadReligion> Create(Simulation::ReligiousUnits::SpreadRules& rules);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::ReligiousUnits::SpreadRules& rules);
+    explicit SpreadReligion(Simulation::ReligiousUnits::SpreadRules&, Simulation::ReligiousUnits::Preview* = nullptr);
+    [[nodiscard]] static Simulation::ReligiousUnits::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::ReligiousUnits::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    [[nodiscard]] static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
+    [[nodiscard]] GameCore::City::Instance* GetEligibleTargetCity(
+        const Manager&, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] Simulation::ReligiousUnits::Q8 ComputePressure(const Manager&, bool foreign) const;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>,
                   bool visible_only) const override;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 protected:
-    SpreadReligion(SpreadRules&, Preview*, Hash);
-    SpreadRules& rules;
-    Preview* preview;
-    initialization::StartingUnit& Actor(const ops::Manager&) const;
-    bool CheckTarget(const ops::Manager&, std::optional<PlotCoord>, bool visible_only) const;
-    void ApplySpread(ops::Manager&, ops::StartData&, bool per_population) const;
+    SpreadReligion(Simulation::ReligiousUnits::SpreadRules&, Simulation::ReligiousUnits::Preview*, Simulation::ReligiousUnits::Hash);
+    Simulation::ReligiousUnits::SpreadRules& rules;
+    Simulation::ReligiousUnits::Preview* preview;
+    GameCore::Unit::Instance& Actor(const Manager&) const;
+    bool CheckTarget(const Manager&, std::optional<Simulation::PlotCoord>, bool visible_only) const;
+    void ApplySpread(Manager&, Simulation::SkipTurn::StartData&, bool per_population) const;
 
 public:
     ~SpreadReligion() override;
 };
 
 struct RemoveHeresy : SpreadReligion {
-    static std::unique_ptr<RemoveHeresy> Create(SpreadRules& rules);
-    static bool Register(unit_operations::Registry&, SpreadRules& rules);
-    explicit RemoveHeresy(SpreadRules&, Preview* = nullptr);
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetOperationType(const ops::Context&);
-    [[nodiscard]] static ops::Request MakeRequest(const ops::Context&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
+    static std::unique_ptr<RemoveHeresy> Create(Simulation::ReligiousUnits::SpreadRules& rules);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::ReligiousUnits::SpreadRules& rules);
+    explicit RemoveHeresy(Simulation::ReligiousUnits::SpreadRules&, Simulation::ReligiousUnits::Preview* = nullptr);
+    [[nodiscard]] static Simulation::ReligiousUnits::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::ReligiousUnits::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    [[nodiscard]] static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>,
                   bool visible_only) const override;
 
 public:
     ~RemoveHeresy() override;
 };
 
-namespace xp2 {
-struct SpreadReligion : religious_units::SpreadReligion {
-    static std::unique_ptr<SpreadReligion> Create(SpreadRules& rules);
-    static bool Register(unit_operations::Registry&, SpreadRules& rules);
-    explicit SpreadReligion(SpreadRules&, Preview* = nullptr);
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetOperationType(const ops::Context&);
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
+struct SpreadReligion : GameCore::Unit::Operations::SpreadReligion {
+    static std::unique_ptr<SpreadReligion> Create(Simulation::ReligiousUnits::SpreadRules& rules);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::ReligiousUnits::SpreadRules& rules);
+    explicit SpreadReligion(Simulation::ReligiousUnits::SpreadRules&, Simulation::ReligiousUnits::Preview* = nullptr);
+    [[nodiscard]] static Simulation::ReligiousUnits::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::ReligiousUnits::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~SpreadReligion() override;
 };
-} // namespace xp2
-} // namespace c6::religious_units
+
+} // namespace GameCore::Unit::Operations::XP2

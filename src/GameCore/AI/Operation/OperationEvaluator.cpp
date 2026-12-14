@@ -15,16 +15,16 @@ const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp() const 
 bool OperationEvaluator::IsValid() const { return m_isValid; }
 
 // Linux XP2 RVA 0x214ed30
-const c6::PlotCoord & OperationEvaluator::GetTarget() const { return m_target; }
+const Simulation::PlotCoord & OperationEvaluator::GetTarget() const { return m_target; }
 
 // Linux XP2 RVA 0x214ed40
-const c6::PlotCoord & OperationEvaluator::GetRally() const { return m_rally; }
+const Simulation::PlotCoord & OperationEvaluator::GetRally() const { return m_rally; }
 
 // Linux XP2 RVA 0x214f0e0
 float OperationEvaluator::GetOdds() const { return m_successRate; }
 
 // Linux XP2 RVA 0x214f0f0
-c6::FixedPointT<8> OperationEvaluator::Value() const { return m_presentValue; }
+FixedPointT<8> OperationEvaluator::Value() const { return m_presentValue; }
 
 // Linux XP2 RVA 0x2159710
 OperationEvaluator::OperationEvaluator(const GameCore::AI::Operation::OperationEvaluator &) = default;
@@ -48,9 +48,9 @@ void OperationEvaluator::ShutdownGame() {
 
 // Linux XP2 RVA 0x216fe00
 OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player)
-    : m_operation(nullptr), m_owner(player), m_enemy(nullptr), m_searchPoint(c6::PlotCoord::Default()),
+    : m_operation(nullptr), m_owner(player), m_enemy(nullptr), m_searchPoint(Simulation::PlotCoord::Default()),
       m_combatStrength(-1), m_operationBackupId(UINT32_MAX), m_isValid(false), m_successRate(0),
-      m_presentValue{}, m_rally(c6::PlotCoord::Default()), m_target(c6::PlotCoord::Default()) {}
+      m_presentValue{}, m_rally(Simulation::PlotCoord::Default()), m_target(Simulation::PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x216fe90
 // Linux XP2 RVA 0x216fea0
@@ -72,7 +72,7 @@ void OperationEvaluator::Initialize(const GameCore::AI::Operation::OperationDef 
 }
 
 // Linux XP2 RVA 0x216ff20
-void OperationEvaluator::SetBackupTargetSearch(const c6::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op) {
+void OperationEvaluator::SetBackupTargetSearch(const Simulation::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op) {
     m_searchPoint = searchFrom;
     m_combatStrength = searchStrength;
     m_operationBackupId = op->GetControlId();
@@ -459,7 +459,7 @@ void OperationEvaluator::Execute(const uint32_t threadId) {
 }
 
 // XP2 pending 0x2170530
-bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & location, int & strength, c6::FixedPointT<8> & targetValue) const {
+bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & location, int & strength, FixedPointT<8> & targetValue) const {
     /* XP2 assembly
     0x2170530: push   rbp
     0x2170531: push   r15

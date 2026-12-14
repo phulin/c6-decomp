@@ -16,11 +16,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::unit_pillage;
-namespace init = c6::initialization;
-namespace ops = c6::skip_turn;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::UnitPillage;
+namespace init = Simulation::Initialization;
+namespace ops = Simulation::SkipTurn;
+namespace py = Simulation::PlotYield;
 
 constexpr Hash actor = 196610, capital = 65536, farm_hash = 168372657;
 constexpr Id farm = 1, pillage_id = 44, repair_id = 45, cut_id = 46, mend_id = 47;
@@ -30,43 +30,43 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, combat::HealthEffects,
-                 movement::Reporter, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay{true}, map_rng;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Combat::HealthEffects,
+                 Simulation::Movement::Reporter, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay{true}, map_rng;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
     py::Player owner{};
-    builder::World build{cities, yields};
-    World w{build, *this};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    UnitPillage::World w{build, *this};
     GameCore::Unit::Operations::XP2::Pillage pillage{w};
     GameCore::Unit::Operations::XP2::Repair repair{w};
-    PillageRoute cut{w};
-    RepairRoute mend{w};
+    GameCore::Unit::Operations::PillageRoute cut{w};
+    GameCore::Unit::Operations::RepairRoute mend{w};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     std::vector<ops::Event> events;
     std::vector<Id> faith_changes;
     std::vector<std::pair<Id, Id>> heals;
-    congress::Player congress;
-    score::Player score;
-    std::optional<stats::Stats> stats{};
+    GameCore::Player::Congress congress;
+    Score::Player score;
+    std::optional<GameCore::Player::Stats> stats{};
     const Plot& p;
     py::Plot& plot;
 
     explicit Fixture(bool builder = false)
         : p(*map.GetPlot(builder ? home : raid)), plot(yields.plots.at(p.index)) {
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
         game.grants = &grants;
         processor.players[0].valid = true;
         techs.definitions.resize(2);
@@ -76,12 +76,12 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         grants.types.resize(22);
         const Id type = builder ? 1 : 21;
         auto& def = grants.types[type];
-        def.hash = init::MakeHash(builder ? "UNIT_BUILDER" : "UNIT_WARRIOR");
+        def.hash = GameCore::Utilities::MakeHash(builder ? "UNIT_BUILDER" : "UNIT_WARRIOR");
         def.base_moves = 2;
         def.combat = builder ? 0 : 20;
         def.build_charges = builder ? 1 : 0;
         auto& state = grants.State(0);
-        state.units.emplace(actor, StartingUnit{0, type, actor});
+        state.units.emplace(actor, GameCore::Unit::Instance{0, type, actor});
         state.movement.units.try_emplace(actor);
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
@@ -111,16 +111,16 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         gameplay.calls = 601;
     }
 
-    Record& city() { return cities.players.at(plot.owner).cities.at(capital); }
-    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override { throw std::runtime_error("unexpected clear"); }
-    void UnitHealed(const combat::MeleeUnit&, Id request, Id actual) override { heals.emplace_back(request, actual); }
+    GameCore::City::Instance& city() { return cities.players.at(plot.owner).cities.at(capital); }
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override { throw std::runtime_error("unexpected clear"); }
+    void UnitHealed(const Combat::MeleeUnit&, Id request, Id actual) override { heals.emplace_back(request, actual); }
     init::GrantPlayer& roster() { return grants.players.at(0); }
-    StartingUnit& unit() { return roster().units.at(actor); }
-    movement::Unit& moving() { return roster().movement.units.at(actor); }
-    ops::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
+    GameCore::Unit::Instance& unit() { return roster().units.at(actor); }
+    Simulation::Movement::Unit& moving() { return roster().movement.units.at(actor); }
+    GameCore::Unit::Operations::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
     ops::Result execute(Id id) {
         auto m = manager();
         ops::FormationState group{roster().movement.formations.at(*moving().formation), p.location,
@@ -128,7 +128,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         m.formation = &group;
         return m.Execute(ops::Request{{id}});
     }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     void Run(init::Step, Id, Id) override {}
     bool AIActive() const override { return false; }
     std::uint32_t ComponentCount() const override { return 0; }
@@ -141,20 +141,20 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id amount) override { faith_changes.push_back(amount); }
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -164,7 +164,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
 };
 
 template<class Handler, class... Args>
-void registration(unit_operations::Registry& registry, Args&... args) {
+void registration(UnitOperations::Registry& registry, Args&... args) {
     const auto standalone = Handler::Create(args...);
     check(standalone->GetHash() == Handler::GetOperationHash() && standalone->GetType() == -1,
           "factory returns an unregistered handler");
@@ -175,45 +175,45 @@ void registration(unit_operations::Registry& registry, Args&... args) {
 }
 
 void operation_requests() {
-    namespace uo = c6::unit_operations;
+    namespace uo = Simulation::UnitOperations;
     Fixture f;
     const uo::Improvements types{f.build};
     check(types.GetTypeIndex(farm) == farm && types.GetTypeIndex(farm_hash) == farm &&
           types.GetTypeIndex(11) == -1 && types.GetIndex(UINT32_MAX) == -1 &&
           types.GetIndex(farm_hash) == farm, "improvement hash and collection ID");
-    const Hash build_hash = builder::BuildImprovement::GetOperationHash();
-    visibility::Manager sight{f.game};
-    harvest::World harvest_world{f.build, sight};
-    religious_units::SpreadRules spread{f.cities, {}, {}, f.defs.types};
+    const Hash build_hash = GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash();
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest_world{f.build, sight};
+    ReligiousUnits::SpreadRules spread{f.cities, {}, {}, f.defs.types};
     UnitStart activation{};
-    rest_repair::Rules rest{activation, {}};
+    RestRepair::Rules rest{activation, {}};
     const uo::Definitions definitions({
         {f.repair.hash}, {build_hash}, {f.pillage.hash}, {f.cut.hash}, {f.mend.hash},
-        {found_city::FoundCity::GetOperationHash()}, {religious_units::SpreadReligion::GetOperationHash()},
-        {religious_units::RemoveHeresy::GetOperationHash()}, {harvest::HarvestResource::GetOperationHash()},
-        {harvest::RemoveFeature::GetOperationHash()}, {rest_repair::Heal::GetOperationHash()},
-        {rest_repair::Fortify::GetOperationHash()}, {rest_repair::Alert::GetOperationHash()},
-        {rest_repair::RestRepair::GetOperationHash()}, {rest_repair::Sleep::GetOperationHash()}});
+        {GameCore::Unit::Operations::FoundCity::GetOperationHash()}, {GameCore::Unit::Operations::SpreadReligion::GetOperationHash()},
+        {GameCore::Unit::Operations::RemoveHeresy::GetOperationHash()}, {GameCore::Unit::Operations::HarvestResource::GetOperationHash()},
+        {GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationHash()}, {GameCore::Unit::Operations::Heal::GetOperationHash()},
+        {GameCore::Unit::Operations::Fortify::GetOperationHash()}, {GameCore::Unit::Operations::Alert::GetOperationHash()},
+        {GameCore::Unit::Operations::RestRepair::GetOperationHash()}, {GameCore::Unit::Operations::Sleep::GetOperationHash()}});
 
     uo::Registry registry(definitions);
     registry.Initialize();
-    registration<found_city::FoundCity>(registry, f.cities);
-    registration<religious_units::RemoveHeresy>(registry, spread);
-    registration<religious_units::SpreadReligion>(registry, spread);
-    registration<builder::BuildImprovement>(registry, f.build);
-    registration<harvest::HarvestResource>(registry, harvest_world);
-    registration<rest_repair::Sleep>(registry);
-    registration<rest_repair::Fortify>(registry, rest);
-    registration<rest_repair::RestRepair>(registry, rest);
-    registration<rest_repair::Heal>(registry, rest);
-    registration<unit_pillage::PillageRoute>(registry, f.w);
-    registration<harvest::RemoveFeature>(registry, harvest_world);
-    registration<unit_pillage::Repair>(registry, f.w);
+    registration<GameCore::Unit::Operations::FoundCity>(registry, f.cities);
+    registration<GameCore::Unit::Operations::RemoveHeresy>(registry, spread);
+    registration<GameCore::Unit::Operations::SpreadReligion>(registry, spread);
+    registration<GameCore::Unit::Operations::XP2::BuildImprovement>(registry, f.build);
+    registration<GameCore::Unit::Operations::HarvestResource>(registry, harvest_world);
+    registration<GameCore::Unit::Operations::Sleep>(registry);
+    registration<GameCore::Unit::Operations::Fortify>(registry, rest);
+    registration<GameCore::Unit::Operations::RestRepair>(registry, rest);
+    registration<GameCore::Unit::Operations::Heal>(registry, rest);
+    registration<GameCore::Unit::Operations::PillageRoute>(registry, f.w);
+    registration<GameCore::Unit::Operations::XP2::RemoveFeature>(registry, harvest_world);
+    registration<GameCore::Unit::Operations::Repair>(registry, f.w);
     registration<GameCore::Unit::Operations::XP2::Repair>(registry, f.w);
-    registration<unit_pillage::RepairRoute>(registry, f.w);
-    registration<rest_repair::Alert>(registry, rest);
-    registration<unit_pillage::Pillage>(registry, f.w);
-    registration<religious_units::xp2::SpreadReligion>(registry, spread);
+    registration<GameCore::Unit::Operations::RepairRoute>(registry, f.w);
+    registration<GameCore::Unit::Operations::Alert>(registry, rest);
+    registration<GameCore::Unit::Operations::Pillage>(registry, f.w);
+    registration<GameCore::Unit::Operations::XP2::SpreadReligion>(registry, spread);
     registry.Uninitialize();
     registry.Initialize();
     const uo::Worlds worlds{.cities = &f.cities, .spread = &spread, .build = &f.build,
@@ -223,18 +223,18 @@ void operation_requests() {
     f.game.InitializeComponents();
     registry.Bind(f.context);
     check(f.context.handlers.size() == definitions.size() && f.context.skip_id == -1 &&
-          f.context.move_to_id == -1 && rest_repair::Alert::GetOperationType(f.context) == 12 &&
-          religious_units::SpreadReligion::GetOperationType(f.context) == 6 &&
-          dynamic_cast<religious_units::xp2::SpreadReligion*>(registry.GetHandler(6)),
+          f.context.move_to_id == -1 && GameCore::Unit::Operations::Alert::GetOperationType(f.context) == 12 &&
+          GameCore::Unit::Operations::SpreadReligion::GetOperationType(f.context) == 6 &&
+          dynamic_cast<GameCore::Unit::Operations::XP2::SpreadReligion*>(registry.GetHandler(6)),
           "available handlers use loaded IDs and later XP2 override");
-    const builder::BuildImprovement build(f.build);
+    const GameCore::Unit::Operations::XP2::BuildImprovement build(f.build);
     const auto b = build.MakeParameters();
     const auto p = f.pillage.MakeParameters();
     const auto r = f.repair.MakeParameters();
     check(b->improvement == 0 && p->improvement == 0 && r->improvement == -1,
           "individual factory defaults");
     for (const auto& params : {b, p, r}) {
-        check(params->Read({{uo::key::improvement, farm_hash}}) && params->improvement == farm &&
+        check(params->Read({{uo::Key::improvement, farm_hash}}) && params->improvement == farm &&
               params->Read({}) && params->improvement == -1, "typed improvement read and reset");
     }
     for (const auto& params : {b, p, r}) {
@@ -251,17 +251,17 @@ void operation_requests() {
             check(static_cast<unsigned char>(saved.str()[8 + i]) == ((farm_hash >> (8 * i)) & 255),
                   "improvement hash byte");
     }
-    const uo::Arguments args{{uo::key::improvement, farm_hash}, {uo::key::modifiers, 23}};
+    const uo::Arguments args{{uo::Key::improvement, farm_hash}, {uo::Key::modifiers, 23}};
     ops::Request request;
     check(registry.MakeRequest(build_hash, args, request) && request.runtime_id == 1 &&
           build.GetRequestImprovementType(request) == farm && request.parameters->modifiers == 23,
           "independent improvement and modifier fields");
     Data::TypedVariantMap encoded;
-    encoded.SetVariant(uo::key::modifiers, 100);
+    encoded.SetVariant(uo::Key::modifiers, 100);
     const auto& build_params = dynamic_cast<const uo::BuildParameters&>(*request.parameters);
     check(build_params.Write(encoded) && encoded.GetSize() == 2 &&
           encoded.at(0xcbcb6fb5).type == 3 && encoded.at(0xcbcb6fb5).AsUnsigned() == farm &&
-          encoded.at(uo::key::modifiers).AsInt() == 100, "write resolved improvement, preserve modifiers");
+          encoded.at(uo::Key::modifiers).AsInt() == 100, "write resolved improvement, preserve modifiers");
     build.SetAsRequestImprovementType(&request, -1);
     check(build_params.Write(encoded) && encoded.at(0xcbcb6fb5).AsUnsigned() == UINT32_MAX,
           "overwrite with unsigned no-improvement sentinel");
@@ -283,16 +283,16 @@ void registered_pillage() {
     using XP2Pillage = GameCore::Unit::Operations::XP2::Pillage;
     Fixture f;
     auto m = f.manager();
-    unit_operations::Definitions rows{{{f.cut.hash}, {f.pillage.hash}}};
-    unit_operations::Registry registry{rows};
+    UnitOperations::Definitions rows{{{f.cut.hash}, {f.pillage.hash}}};
+    UnitOperations::Registry registry{rows};
     registry.Initialize();
-    registration<Pillage>(registry, f.w);
+    registration<GameCore::Unit::Operations::Pillage>(registry, f.w);
     registry.Bind(f.context);
-    auto order = Pillage::MakeRequest(f.context);
+    auto order = GameCore::Unit::Operations::Pillage::MakeRequest(f.context);
     check(order.runtime_id == 1 && order.directive == -1 && !order.parameters &&
           !order.flags && !order.from_user && !order.append, "unparameterized pillage order");
-    Pillage::SetAsRequestImprovementType(order.parameters, farm);
-    check(!order.parameters && Pillage::GetRequestImprovementType(order.parameters) == -1,
+    GameCore::Unit::Operations::Pillage::SetAsRequestImprovementType(order.parameters, farm);
+    check(!order.parameters && GameCore::Unit::Operations::Pillage::GetRequestImprovementType(order.parameters) == -1,
           "empty shared parameter reference stays empty");
     f.plot.impassable = true;
     check(registry.GetHandler(1)->CanStart(m, order, raid, false), "base allows impassable plot");
@@ -310,13 +310,13 @@ void registered_pillage() {
     auto params = registry.GetHandler(1)->MakeParameters();
     params->modifiers = -1;
     std::weak_ptr<ops::Parameters> weak = params;
-    Pillage::SetAsRequestImprovementType(params, farm);
-    check(params.use_count() == 1 && Pillage::GetRequestImprovementType(params) == farm &&
-          Pillage::GetParameters(params.get())->toString() ==
+    GameCore::Unit::Operations::Pillage::SetAsRequestImprovementType(params, farm);
+    check(params.use_count() == 1 && GameCore::Unit::Operations::Pillage::GetRequestImprovementType(params) == farm &&
+          GameCore::Unit::Operations::Pillage::GetParameters(params.get())->toString() ==
           "improvement type: 1 (IMPROVEMENT_FARM), uiModifiers: 4294967295",
           "shared improvement edits retain modifiers");
     order.parameters = std::move(params);
-    Pillage::SetAsRequestImprovementType(order.parameters, 0);
+    GameCore::Unit::Operations::Pillage::SetAsRequestImprovementType(order.parameters, 0);
     f.unit().build_charges = 3;
     f.w.improvements[farm] = {0x3df735fb, 7};
     check(m.Execute(order) == ops::Result::started && f.plot.pillaged &&
@@ -409,19 +409,19 @@ void pillage_checks() {
 
 void registered_repair() {
     using XP2Repair = GameCore::Unit::Operations::XP2::Repair;
-    static_assert(std::is_base_of_v<Repair, XP2Repair>);
+    static_assert(std::is_base_of_v<GameCore::Unit::Operations::Repair, XP2Repair>);
     Fixture f(true);
-    const unit_operations::Definitions rows({{f.cut.hash}, {f.mend.hash}, {f.repair.hash}});
-    unit_operations::Registry registry(rows);
+    const UnitOperations::Definitions rows({{f.cut.hash}, {f.mend.hash}, {f.repair.hash}});
+    UnitOperations::Registry registry(rows);
     registry.Initialize();
     ops::Request order;
     order.parameters = f.repair.MakeParameters();
     order.runtime_id = 17;
     order.append = true;
     std::weak_ptr<ops::Parameters> old = order.parameters;
-    check(!Repair::MakeRequest(registry, farm, order) && !old.expired() && order.runtime_id == 17,
+    check(!GameCore::Unit::Operations::Repair::MakeRequest(registry, farm, order) && !old.expired() && order.runtime_id == 17,
           "missing repair handler leaves request alone");
-    check(Repair::Register(registry, f.w), "base repair registration");
+    check(GameCore::Unit::Operations::Repair::Register(registry, f.w), "base repair registration");
     auto manager = f.manager();
     f.build.tiles[f.p.index].flooded = true;
     check(registry.GetHandler(2)->CanStart(manager, order, home, false), "base repair permits flood");
@@ -429,22 +429,22 @@ void registered_repair() {
     registry.Bind(f.context);
     auto* repair = dynamic_cast<XP2Repair*>(registry.GetHandler(2));
     check(repair && !repair->CanStart(manager, order, home, false) &&
-          Repair::GetOperationType(f.context) == 2 && XP2Repair::GetOperationType(f.context) == 2 &&
-          PillageRoute::GetOperationType(f.context) == 0 && RepairRoute::GetOperationType(f.context) == 1,
+          GameCore::Unit::Operations::Repair::GetOperationType(f.context) == 2 && XP2Repair::GetOperationType(f.context) == 2 &&
+          GameCore::Unit::Operations::PillageRoute::GetOperationType(f.context) == 0 && GameCore::Unit::Operations::RepairRoute::GetOperationType(f.context) == 1,
           "registered XP2 repair vetoes flood and shares base ID");
     f.build.tiles[f.p.index].flooded = false;
     f.build.definitions[farm].m_ImprovementType = "IMPROVEMENT_FARM";
-    check(Repair::MakeRequest(registry, farm, order) && old.expired() && order.append &&
-          order.runtime_id == 2 && Repair::GetParameters(order.parameters.get())->toString() ==
+    check(GameCore::Unit::Operations::Repair::MakeRequest(registry, farm, order) && old.expired() && order.append &&
+          order.runtime_id == 2 && GameCore::Unit::Operations::Repair::GetParameters(order.parameters.get())->toString() ==
           "improvement type: 1 (IMPROVEMENT_FARM), uiModifiers: 0", "replace request parameters");
     f.game.local_observer = 0;
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.allocation = {0};
     f.game.lists.ever_alive = {0};
     sight.Initialize(44, 26, true, false);
     f.game.visibility = &sight;
     f.processor.local_player = 0;
-    sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.p.index, 1);
+    sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, f.p.index, 1);
     ops::StartData data;
     repair->Start(manager, order, data);
     check(data.action && data.remove && !f.plot.pillaged && !manager.unit.CanMove() &&
@@ -473,9 +473,9 @@ void repair_checks() {
     def.units = {{21}, {0}};
     f.w.repair_only[farm] = {0, 1};
     check(!can() && !h.BaseCanStart(m, home), "all repair-only rows mismatch");
-    def.mode = builder::Mode::industry;
+    def.mode = Builder::Mode::industry;
     check(can(), "industry ignores restrictions");
-    def.mode = builder::Mode::ordinary;
+    def.mode = Builder::Mode::ordinary;
     f.grants.types[0].hash = f.grants.types[1].hash;
     check(can(), "unit type hash match");
     def.units = {{21}};
@@ -520,7 +520,7 @@ void resources() {
     f.plot.resource = 0;
     f.build.tiles[p.index].resource_count = 2;
     f.build.definitions[farm].resources = {{0}};
-    PlayerResources stock{Economic{100}, {std::nullopt}};
+    GameCore::Player::Resources stock{Economic{100}, {std::nullopt}};
     f.build.players[1].stock = &stock;
     const auto amount = [&] { return stock.GetResourceAmount(0, ResourceOwnership::Owned); };
     w.OnImprovementRepaired(1, &p, farm);
@@ -536,7 +536,7 @@ void resources() {
         order += flag ? 'p' : 'r';
     };
     f.build.boosts = {{0x15, farm, 1}};
-    f.build.trigger_boost = [&](Id player, const builder::Boost&) {
+    f.build.trigger_boost = [&](Id player, const Builder::Boost&) {
         check(player == 1 && amount() == 0, "boost before deposit");
         order += 'b';
     };
@@ -581,11 +581,11 @@ void route_pillage() {
     road.type = 3;
     road.movement.cost = 0.5f;
     auto route_limit = [&] {
-        movement::Step step{{1, 2, 2, 2}, {44, 26, true, false}, {}, {}, {}, true, false, false,
+        GameCore::Rules::Movement::Instance step{{1, 2, 2, 2}, {44, 26, true, false}, {}, {}, {}, true, false, false,
                             {2, 512, 512}};
-        step.from.route = movement::Route{false, false, 0.5f};
+        step.from.route = Simulation::Movement::Route{false, false, 0.5f};
         step.to.route = road.movement;
-        movement::Values values;
+        Simulation::Movement::Values values;
         step.AlongRoute(values);
         return values.soft_maximum_q8;
     };
@@ -653,9 +653,9 @@ void structures() {
     py::DistrictState state{0, true};
     f.plot.district = &state;
     ZoningDefinition definition{};
-    PlayerDistrictProduction player{{&definition, 1}, {20}};
+    GameCore::Player::Districts player{{&definition, 1}, {20}};
     DistrictWork work{state, plot, 20};
-    DistrictProduction districts{player, f.yields, {&work}};
+    GameCore::City::Districts districts{player, f.yields, {&work}};
     queue.effects.districts = &districts;
     queue.buildings_q8.resize(2);
     queue.districts_q8.resize(1);
@@ -663,19 +663,19 @@ void structures() {
     city.buildings.entries.resize(2);
     for (Id i : {0, 1}) city.buildings.SetBuildingLocation(i, plot);
     ResourceClimate resources{};
-    climate::Manager climate{resources, &f.yields};
-    random_events::Manager events{climate};
-    world::RandomEvents world{};
-    unit_lifetime::Manager lifetime{f.cities};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    Simulation::RandomEvents::Manager events{climate};
+    World::RandomEvents world{};
+    GameCore::Unit::Manager lifetime{f.cities};
     EndEffects end;
-    disaster_damage::Manager damage{events, world, f.build, lifetime, f, end};
+    GameCore::Game::RandomEvents damage{events, world, f.build, lifetime, f, end};
     damage.buildings = {{10}, {20}};
-    w.first_pillagable_building = [&](const Record& owner, const DistrictWork& target) {
+    w.first_pillagable_building = [&](const GameCore::City::Instance& owner, const DistrictWork& target) {
         return damage.GetFirstPillagableBuilding(owner, target);
     };
-    w.production_cost = [](const Record&, Id building) { return building == 1 ? 40 : 20; };
+    w.production_cost = [](const GameCore::City::Instance&, Id building) { return building == 1 ? 40 : 20; };
     std::vector<std::pair<Id, Id>> targets;
-    w.on_pillage = [&](StartingUnit&, Id improvement, Id building, Id district, Id index) {
+    w.on_pillage = [&](GameCore::Unit::Instance&, Id improvement, Id building, Id district, Id index) {
         check(improvement == -1 && index == plot && m.unit.remaining_q8 == 512, "district signal before cost");
         targets.emplace_back(building, district);
     };
@@ -723,7 +723,7 @@ void plunder() {
           w.CalculateImprovementPlunder(nullptr, farm) == 10 &&
           w.CalculateAdditionalPlunder(&unit, farm, 1) == 5 &&
           w.CalculateAdditionalPlunder(&unit, -1, 6) == 0, "50 percent progress on model 1");
-    initialization::Player live;
+    GameCore::Player::Instance live;
     live.modifiers.pillage_improvement = 100;
     player.live = &live;
     check(w.GetPlunderAmount(unit, f.p, false) == 20, "live improvement percentage");
@@ -757,8 +757,8 @@ void plunder() {
     check(w.GetAdditionalPlunderAmounts(&unit, f.p, true, Plunder::gold) == 0 &&
           w.GetAdditionalPlunderAmounts(&unit, f.p, false, Plunder::gold) == 3,
           "district extra uses improvement scale and modifier");
-    religion_effects::AdjustUnitFaithOnDistrictPlunder district_faith;
-    religion_effects::AdjustUnitFaithOnImprovementPlunder improvement_faith;
+    GameEffects::Effects::AdjustUnitFaithOnDistrictPlunder district_faith;
+    GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder improvement_faith;
     check(district_faith.Initialize() && !district_faith.amount &&
           district_faith.Initialize(3 * 256 + 255) && district_faith.Apply(unit.religion) &&
           improvement_faith.Initialize(-1) && improvement_faith.Apply(unit.religion) &&
@@ -810,20 +810,20 @@ void post_effects() {
     check(f.heals.empty() && unit.health.damage == 15, "missing city skips property");
     f.plot.city_id = capital;
     player.foreign_loyalty = -4;
-    identity::Context identity;
+    Identity::Context identity;
     f.cities.identities = &identity;
     f.city().identity.always_loyal = 1;
     w.ExecutePostPillageEffects(&unit, raid);
     check(f.city().identity.loyalty_q8 == 96 * 256 && unit.health.damage == 0 &&
           f.heals == std::vector<std::pair<Id, Id>>{{20, 15}}, "post-pillage loyalty and clamped heal signal");
-    identity::Player raider{{}, 0};
-    identity::AdjustPlayerPostPillageLoyalty effect_loyalty;
+    GameCore::Player::CulturalIdentity raider{{}, 0};
+    GameEffects::Effects::AdjustPlayerPostPillageLoyalty effect_loyalty;
     effect_loyalty.Initialize(-5 * 256, false);
     effect_loyalty.Apply(raider);
     identity.alive = {&raider, 1};
     auto m = f.manager();
     unit.health.damage = 85;
-    w.on_pillage = [&](StartingUnit& actor_unit, Id improvement, Id building, Id district, Id index) {
+    w.on_pillage = [&](GameCore::Unit::Instance& actor_unit, Id improvement, Id building, Id district, Id index) {
         check(&actor_unit == &unit && improvement == farm && building == -1 && district == -1 &&
               index == f.p.index && f.plot.pillaged && f.score.tiles_pillaged == 1 &&
               unit.health.damage == 85 && m.unit.remaining_q8 == 512, "map and stats before signal");
@@ -843,8 +843,8 @@ void post_effects() {
 } // namespace
 
 int main() {
-    check(c6::unit_pillage::base::Pillage::GetOperationHash() == 0x4885d724 &&
-          c6::unit_pillage::base::Repair::GetOperationHash() == 0x08ca367f, "base operation hashes");
+    check(Simulation::UnitPillage::Base::Pillage::GetOperationHash() == 0x4885d724 &&
+          Simulation::UnitPillage::Base::Repair::GetOperationHash() == 0x08ca367f, "base operation hashes");
     try {
         operation_requests();
         registered_pillage();

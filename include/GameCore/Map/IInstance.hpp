@@ -9,10 +9,10 @@
 #include <type_traits>
 #include <vector>
 
-namespace c6 {
+namespace GameCore::Map { struct Instance; }
 
-namespace map { struct Instance; }
-namespace components { struct Map; }
+namespace Simulation {
+namespace Components { struct Map; }
 
 template<class Scalar>
 // Linux XP2 template TPlotCoord2.TPlotCoord2
@@ -108,20 +108,24 @@ struct Hexspace {
     [[nodiscard]] static std::int32_t Distance(std::int32_t dq, std::int32_t dr);
 };
 
-struct Map {
+}
+
+namespace GameCore::Map {
+
+struct IInstance {
     // Only plot identity and location are needed for geometry.
     struct Plot {
         std::int32_t index;
-        PlotCoord location;
+        Simulation::PlotCoord location;
 
         [[nodiscard]] std::int32_t GetX() const;
         [[nodiscard]] std::int32_t GetY() const;
-        [[nodiscard]] PlotCoord GetLocation() const;
-        [[nodiscard]] std::int32_t GetIndex(const Map& map) const;
+        [[nodiscard]] Simulation::PlotCoord GetLocation() const;
+        [[nodiscard]] std::int32_t GetIndex(const IInstance& map) const;
     };
     using Visitor = std::function<void(const Plot*)>;
 
-    Map(std::int32_t width, std::int32_t height, bool wrap_x, bool wrap_y);
+    IInstance(std::int32_t width, std::int32_t height, bool wrap_x, bool wrap_y);
 
     [[nodiscard]] bool IsWrapX() const;
     [[nodiscard]] bool IsWrapY() const;
@@ -132,47 +136,47 @@ struct Map {
     [[nodiscard]] std::uint32_t GetPlotCount() const;
     [[nodiscard]] bool IsPlot(std::uint32_t index) const;
     [[nodiscard]] bool IsPlot(std::int32_t x, std::int32_t y) const;
-    [[nodiscard]] bool IsPlot(PlotCoord coord) const;
+    [[nodiscard]] bool IsPlot(Simulation::PlotCoord coord) const;
     // These conversions do not check bounds or normalize coordinates.
     [[nodiscard]] std::int32_t GetPlotIndex(std::int32_t x, std::int32_t y) const;
-    [[nodiscard]] std::int32_t GetPlotIndex(PlotCoord coord) const;
-    [[nodiscard]] PlotCoord GetPlotXY(std::int32_t index) const;
+    [[nodiscard]] std::int32_t GetPlotIndex(Simulation::PlotCoord coord) const;
+    [[nodiscard]] Simulation::PlotCoord GetPlotXY(std::int32_t index) const;
 
     [[nodiscard]] const Plot* GetPlot(std::int32_t index) const;
     [[nodiscard]] const Plot* GetPlot(std::int32_t x, std::int32_t y) const;
-    [[nodiscard]] const Plot* GetPlot(PlotCoord coord) const;
+    [[nodiscard]] const Plot* GetPlot(Simulation::PlotCoord coord) const;
     // Raw addressing accepts a valid dense index even across a row boundary.
     [[nodiscard]] const Plot* GetPlotUnchecked(std::int32_t index) const;
     [[nodiscard]] const Plot* GetPlotUnchecked(std::int32_t x, std::int32_t y) const;
-    [[nodiscard]] const Plot* GetPlotUnchecked(PlotCoord coord) const;
+    [[nodiscard]] const Plot* GetPlotUnchecked(Simulation::PlotCoord coord) const;
     [[nodiscard]] const Plot* GetPlotCheckInvalid(std::int32_t x, std::int32_t y) const;
-    [[nodiscard]] const Plot* GetPlotCheckInvalid(PlotCoord coord) const;
+    [[nodiscard]] const Plot* GetPlotCheckInvalid(Simulation::PlotCoord coord) const;
     [[nodiscard]] std::int32_t GetTopLatitude() const;
     [[nodiscard]] std::int32_t GetBottomLatitude() const;
     [[nodiscard]] std::uint32_t GetMapSize() const;
 
     [[nodiscard]] const Plot* GetPlotAtHex(std::int32_t q, std::int32_t r) const;
     [[nodiscard]] const Plot* GetPlotFromDelta(
-        PlotCoord origin, std::int32_t dq, std::int32_t dr) const;
+        Simulation::PlotCoord origin, std::int32_t dq, std::int32_t dr) const;
     [[nodiscard]] const Plot* GetPlotFromDeltaWithRangeCheck(
-        PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range) const;
-    [[nodiscard]] Plot* EditPlotFromDelta(PlotCoord origin, std::int32_t dq, std::int32_t dr);
+        Simulation::PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range) const;
+    [[nodiscard]] Plot* EditPlotFromDelta(Simulation::PlotCoord origin, std::int32_t dq, std::int32_t dr);
     [[nodiscard]] Plot* EditPlotFromDeltaWithRangeCheck(
-        PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range);
+        Simulation::PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range);
     [[nodiscard]] Plot* EditAdjacentPlot(std::int32_t x, std::int32_t y, std::int32_t direction);
-    [[nodiscard]] Plot* EditAdjacentPlot(PlotCoord origin, std::int32_t direction);
+    [[nodiscard]] Plot* EditAdjacentPlot(Simulation::PlotCoord origin, std::int32_t direction);
     // Delta-to-index queries reject seam crossings even on a wrapping map.
     [[nodiscard]] std::int32_t GetPlotIndexFromDelta(
-        PlotCoord origin, std::int32_t dq, std::int32_t dr) const;
+        Simulation::PlotCoord origin, std::int32_t dq, std::int32_t dr) const;
     [[nodiscard]] std::int32_t GetPlotIndexFromDeltaWithRangeCheck(
-        PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range) const;
+        Simulation::PlotCoord origin, std::int32_t dq, std::int32_t dr, std::int32_t range) const;
 
     [[nodiscard]] const Plot* GetAdjacentPlot(
         std::int32_t x, std::int32_t y, std::int32_t direction) const;
-    [[nodiscard]] const Plot* GetAdjacentPlot(PlotCoord origin, std::int32_t direction) const;
-    [[nodiscard]] PlotCoord GetAdjacentPlotLocation(PlotCoord origin, std::int32_t direction) const;
+    [[nodiscard]] const Plot* GetAdjacentPlot(Simulation::PlotCoord origin, std::int32_t direction) const;
+    [[nodiscard]] Simulation::PlotCoord GetAdjacentPlotLocation(Simulation::PlotCoord origin, std::int32_t direction) const;
     [[nodiscard]] std::int32_t GetAdjacentPlotIndex(std::int32_t index, std::int32_t direction) const;
-    [[nodiscard]] std::int32_t GetDirectionToPlot(PlotCoord first, PlotCoord second) const;
+    [[nodiscard]] std::int32_t GetDirectionToPlot(Simulation::PlotCoord first, Simulation::PlotCoord second) const;
     [[nodiscard]] std::int32_t GetDirectionToPlot(std::int32_t first, std::int32_t second) const;
     [[nodiscard]] std::int32_t GetDirectionToPlot(
         std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2) const;
@@ -180,57 +184,57 @@ struct Map {
 
     [[nodiscard]] std::int32_t GetPlotDistance(
         std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2) const;
-    [[nodiscard]] std::int32_t GetPlotDistance(const PlotCoord& first, const PlotCoord& second) const;
+    [[nodiscard]] std::int32_t GetPlotDistance(const Simulation::PlotCoord& first, const Simulation::PlotCoord& second) const;
 
     // Each native closure receives one axial coordinate from its enumerator.
-    void VisitNeighbor(PlotCoord axial, const Visitor& visit) const;
-    void VisitRing(PlotCoord axial, const Visitor& visit) const;
-    void VisitRingClockwise(PlotCoord axial, const Visitor& visit) const;
+    void VisitNeighbor(Simulation::PlotCoord axial, const Visitor& visit) const;
+    void VisitRing(Simulation::PlotCoord axial, const Visitor& visit) const;
+    void VisitRingClockwise(Simulation::PlotCoord axial, const Visitor& visit) const;
 
     // With UINT32_MAX the neighborhood radius counter rolls over and repeats.
     void IterateNeighbors(std::int32_t x, std::int32_t y, std::uint32_t radius, Visitor visit) const;
-    void IterateNeighbors(const PlotCoord& center, std::uint32_t radius, Visitor visit) const;
+    void IterateNeighbors(const Simulation::PlotCoord& center, std::uint32_t radius, Visitor visit) const;
     void IterateNeighbors(const Plot* center, std::uint32_t radius, Visitor visit) const;
     void IterateRing(std::int32_t x, std::int32_t y, std::uint32_t radius, Visitor visit) const;
-    void IterateRing(const PlotCoord& center, std::uint32_t radius, Visitor visit) const;
+    void IterateRing(const Simulation::PlotCoord& center, std::uint32_t radius, Visitor visit) const;
     void IterateRing(const Plot* center, std::uint32_t radius, Visitor visit) const;
     void IterateRingClockwise(
         std::int32_t x, std::int32_t y, std::uint32_t radius, Visitor visit) const;
-    void IterateRingClockwise(const PlotCoord& center, std::uint32_t radius, Visitor visit) const;
+    void IterateRingClockwise(const Simulation::PlotCoord& center, std::uint32_t radius, Visitor visit) const;
     void IterateRingClockwise(const Plot* center, std::uint32_t radius, Visitor visit) const;
 
     using EdgeVisitor = std::function<void(const Plot*, std::int32_t, std::int32_t)>;
     using EndpointVisitor = std::function<void(const Plot*, std::int32_t)>;
-    void IterateEdgeNeighbors(const PlotCoord&, std::int32_t direction, EdgeVisitor) const;
+    void IterateEdgeNeighbors(const Simulation::PlotCoord&, std::int32_t direction, EdgeVisitor) const;
     void IterateEdgeNeighbors(const Plot*, std::int32_t direction, EdgeVisitor) const;
-    void IterateEdgeEndpoints(const PlotCoord&, std::int32_t direction, EndpointVisitor) const;
+    void IterateEdgeEndpoints(const Simulation::PlotCoord&, std::int32_t direction, EndpointVisitor) const;
     void IterateEdgeEndpoints(const Plot*, std::int32_t direction, EndpointVisitor) const;
 
     [[nodiscard]] static std::int32_t CoordRange(std::int32_t value, std::int32_t size, bool wrap);
     [[nodiscard]] static std::int32_t WrapCoordDifference(
         std::int32_t delta, std::uint32_t size, bool wrap);
-    [[nodiscard]] static PlotCoord GetPlotDelta(
-        PlotCoord first, PlotCoord second, std::int32_t width, std::int32_t height,
+    [[nodiscard]] static Simulation::PlotCoord GetPlotDelta(
+        Simulation::PlotCoord first, Simulation::PlotCoord second, std::int32_t width, std::int32_t height,
         bool wrap_x, bool wrap_y);
     [[nodiscard]] static std::int32_t GetPlotDistance(
         std::int32_t x1, std::int32_t y1, std::int32_t x2, std::int32_t y2,
         std::int32_t width, std::int32_t height, bool wrap_x, bool wrap_y);
     [[nodiscard]] static std::int32_t GetPlotDistance(
-        PlotCoord first, PlotCoord second, std::int32_t width, std::int32_t height,
+        Simulation::PlotCoord first, Simulation::PlotCoord second, std::int32_t width, std::int32_t height,
         bool wrap_x, bool wrap_y);
 
-    [[nodiscard]] static PlotCoord GetAdjacentPlotCoord(
+    [[nodiscard]] static Simulation::PlotCoord GetAdjacentPlotCoord(
         std::int32_t x, std::int32_t y, std::int32_t direction,
         std::int32_t width, std::int32_t height, bool wrap_x, bool wrap_y);
-    [[nodiscard]] static PlotCoord GetAdjacentPlotCoord(
-        PlotCoord origin, std::int32_t direction, std::int32_t width,
+    [[nodiscard]] static Simulation::PlotCoord GetAdjacentPlotCoord(
+        Simulation::PlotCoord origin, std::int32_t direction, std::int32_t width,
         std::int32_t height, bool wrap_x, bool wrap_y);
 private:
-    friend struct map::Instance;
+    friend struct Instance;
     friend class GameCore::Cache::Map::Instance;
-    friend struct components::Map;
+    friend struct Simulation::Components::Map;
     // Only the map interface exists before the first grid is allocated.
-    Map() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}
+    IInstance() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}
     std::int32_t top_latitude_ = 90, bottom_latitude_ = -90;
     std::uint32_t map_size_ = UINT32_MAX;
     std::int32_t width_;
@@ -245,25 +249,28 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Map
+
+namespace Simulation {
+
 void geometry_command(std::istream& input, std::ostream& output);
 
-}  // namespace c6
+}  // namespace Simulation
 
+namespace GameCore::Map {
 
-namespace c6 {
-
-class Map::ComponentEntry {
+class IInstance::ComponentEntry {
 public:
     // XP2 declaration 0x2a45bd0
     ComponentEntry();
     // XP2 declaration 0x2a45bf0
     ~ComponentEntry();
     // XP2 declaration 0x2a46620
-    ComponentEntry(Map::ComponentEntry &&);
+    ComponentEntry(IInstance::ComponentEntry &&);
 private:
     unsigned int m_uiID;  // 0x0
     String::BasicA m_szID;  // 0x8
     GameCore::Map::CreateComponentFunc m_kCreator;  // 0x10
 };
 
-} // namespace c6
+} // namespace GameCore::Map

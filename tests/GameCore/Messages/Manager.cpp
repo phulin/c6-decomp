@@ -10,8 +10,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::messages;
+using namespace Simulation;
+using namespace Simulation::Messages;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
@@ -25,37 +25,37 @@ std::string words(std::initializer_list<Hash> fields) {
 }
 
 void turn_bodies() {
-    auto done = PlayerTurnComplete::CreateMessage();
+    auto done = GameCore::Messages::PlayerTurnComplete::CreateMessage();
     check(done->player == -1 && done->reason == 0xb6fa1284 && !done->GetUnreadiesTurn() &&
-          PlayerTurnComplete::GetInstanceName() == "PlayerTurnComplete", "player completion defaults");
-    PlayerTurnComplete plain{8};
+          GameCore::Messages::PlayerTurnComplete::GetInstanceName() == "PlayerTurnComplete", "player completion defaults");
+    GameCore::Messages::PlayerTurnComplete plain{8};
     check(plain.player == 8 && plain.reason == done->reason, "standard subtype");
     plain.Init(4, 0x720b6468);
-    const PlayerTurnComplete forced{4, 0x720b6468};
+    const GameCore::Messages::PlayerTurnComplete forced{4, 0x720b6468};
     check(Encode(plain) == Encode(forced) && Encode(plain) == words({0xd7c02786, 4, 0x720b6468}),
           "player and reason order");
     std::istringstream wire(Encode(plain));
-    message_stream::SetFromBuffer(wire, Codec{}, *done);
+    MessageStream::SetFromBuffer(wire, Codec{}, *done);
     check(done->player == 4 && done->reason == plain.reason, "forced request round trip");
-    auto round = GameTurnComplete::CreateMessage();
+    auto round = GameCore::Messages::GameTurnComplete::CreateMessage();
     check(round->player == -1 && round->GetInstanceName() == "GameTurnComplete", "game completion defaults");
     round->Init(2);
     check(Encode(*round) == words({0x1bdb4f5c, 2}), "game completion body");
     std::istringstream game(words({56}));
     round->SetFromBufferBody(game);
     check(round->player == 56, "read sender");
-    auto unready = PlayerTurnUnready::CreateMessage();
+    auto unready = GameCore::Messages::PlayerTurnUnready::CreateMessage();
     check(unready->GetInstanceName() == "PlayerTurnUnready" && Encode(*unready) == words({0xe8a26b84, UINT32_MAX}),
           "unready defaults");
     std::istringstream player(words({5}));
     unready->SetFromBufferBody(player);
     check(unready->player == 5, "unready body");
-    auto update = GameUpdate::CreateMessage();
+    auto update = GameCore::Messages::GameUpdate::CreateMessage();
     update->Init(7, true, 0);
     check(update->GetInstanceName() == "GameUpdate" && !update->GetUnreadiesTurn() &&
           Encode(*update) == words({0x5851cc3b, 7, 1}) + char(1), "zero count raised by Init");
-    std::istringstream data(Encode(GameUpdate{3, false, 8}));
-    message_stream::SetFromBuffer(data, Codec{}, *update);
+    std::istringstream data(Encode(GameCore::Messages::GameUpdate{3, false, 8}));
+    MessageStream::SetFromBuffer(data, Codec{}, *update);
     check(update->count == 8 && !update->force && update->player == 3, "game update round trip");
     std::istringstream zero(words({0, 0}) + char(0));
     update->SetFromBufferBody(zero);
@@ -68,14 +68,14 @@ void session_messages() {
         check(message.GetInstanceName() == name && !message.GetUnreadiesTurn() &&
               Encode(*decoded) == defaults && Encode(message) == bytes, "session packet fields");
         std::istringstream input(bytes);
-        message_stream::SetFromBuffer(input, Codec{}, *decoded);
+        MessageStream::SetFromBuffer(input, Codec{}, *decoded);
         check(Encode(*decoded) == bytes, "session packet round trip");
     };
-    verify(PlayerConnectionChange{3, true, false}, "PlayerConnectionChange",
+    verify(GameCore::Messages::PlayerConnectionChange{3, true, false}, "PlayerConnectionChange",
            words({0xcf97acd9, UINT32_MAX}) + char(0) + char(0), words({0xcf97acd9, 3}) + char(1) + char(0));
-    verify(PlayerSwap{4, 2}, "PlayerSwap", words({0x05498ea9, UINT32_MAX, UINT32_MAX}),
+    verify(GameCore::Messages::PlayerSwap{4, 2}, "PlayerSwap", words({0x05498ea9, UINT32_MAX, UINT32_MAX}),
            words({0x05498ea9, 4, 2}));
-    verify(PlayerSnapshotStatus{0, false, 3, true}, "PlayerSnapshotStatus",
+    verify(GameCore::Messages::PlayerSnapshotStatus{0, false, 3, true}, "PlayerSnapshotStatus",
            words({0xe7bf0d7f, UINT32_MAX, UINT32_MAX}) + char(0) + char(0),
            words({0xe7bf0d7f, 0, 3}) + char(0) + char(1));
 }
@@ -90,14 +90,14 @@ void pause_messages() {
         check(type == 0x562fd140 && value == state.IsPaused(), "pause signal follows assignment");
         changes.push_back(value);
     };
-    auto unpause = GamePaused::CreateMessage();
+    auto unpause = GameCore::Messages::GamePaused::CreateMessage();
     check(!unpause->paused && !unpause->GetUnreadiesTurn() && unpause->GetInstanceName() == "GamePaused",
           "pause defaults");
-    const auto bytes = Encode(GamePaused{true});
+    const auto bytes = Encode(GameCore::Messages::GamePaused{true});
     check(bytes == words({0x49b42291}) + char(1), "one pause byte");
-    GamePaused decoded;
+    GameCore::Messages::GamePaused decoded;
     std::istringstream in(bytes);
-    message_stream::SetFromBuffer(in, Codec{}, decoded);
+    MessageStream::SetFromBuffer(in, Codec{}, decoded);
     decoded.Execute(state);
     manager.QueueMessage(0, bytes);
     manager.QueueMessage(0, Encode(*unpause));
@@ -115,7 +115,7 @@ void registration() {
             return std::make_unique<Prototype>(type + 1, &log);
         }
     };
-    deals::Context deals;
+    Deals::Context deals;
     std::vector<Hash> released;
     Manager manager;
     int calls = 0;
@@ -125,7 +125,7 @@ void registration() {
     check(calls == 1 && first.type == 43 && &first == &manager.GetMessage<Prototype>(43) &&
           manager.Registered() == 1, "duplicate check uses prototype, insertion uses created hash");
 
-    auto city = city_command_requests::Message::CreateMessage();
+    auto city = GameCore::Messages::CityCommand::CreateMessage();
     check(city->type == 0x346b0a13 && city->target.owner == -1 && city->target.id == UINT32_MAX,
           "city command factory creates a fresh target");
 
@@ -134,31 +134,31 @@ void registration() {
     manager.Initialize();
     check(released == std::vector<Hash>{1, 43, UINT32_MAX}, "release instances in unsigned hash order");
     check(manager.Registered() == 19 &&
-          manager.GetMessage<PlayerRetire>(0xf0580a78).player == -1 &&
-          manager.GetMessage<PlayerTurnComplete>(0xd7c02786).reason == 0xb6fa1284 &&
-          manager.GetMessage<GameTurnComplete>(0x1bdb4f5c).player == -1 &&
-          manager.GetMessage<PlayerTurnUnready>(0xe8a26b84).player == -1 &&
-          manager.GetMessage<skip_turn::UnitOperation>(0x8c0f3f36).owner == -1 &&
-          manager.GetMessage<unit_commands::UnitCommand>(0x493830af).owner == -1 &&
-          manager.GetMessage<city_operations::Message>(0x7ce9adc2).owner == -1 &&
-          manager.GetMessage<city_command_requests::Message>(0x346b0a13).target == city->target &&
-          manager.GetMessage<player_operations::Message>(0xc45de12f).owner == -1 &&
-          manager.GetMessage<civics_commands::Message>(0xe57882af).player == -1 &&
-          manager.GetMessage<DiplomacyStatement>(0xa4172391).from == -1 &&
-          manager.GetMessage<DiplomacySession>(0x08a6cf5f).actor == -1 &&
-          manager.GetMessage<DiplomacyAction>(0xa797ad1c).from == -1 &&
-          manager.GetMessage<deal_messages::DiplomacyDeal>(0xf06250e4).from == -1 &&
-          manager.GetMessage<PlayerConnectionChange>(0xcf97acd9).player == -1 &&
-          manager.GetMessage<PlayerSwap>(0x05498ea9).other == -1 &&
-          manager.GetMessage<PlayerSnapshotStatus>(0xe7bf0d7f).snapshot == -1 &&
-          manager.GetMessage<GameUpdate>(0x5851cc3b).player == -1 &&
-          !manager.GetMessage<GamePaused>(0x49b42291).paused, "all XP2 factories run during initialization");
+          manager.GetMessage<GameCore::Messages::PlayerRetire>(0xf0580a78).player == -1 &&
+          manager.GetMessage<GameCore::Messages::PlayerTurnComplete>(0xd7c02786).reason == 0xb6fa1284 &&
+          manager.GetMessage<GameCore::Messages::GameTurnComplete>(0x1bdb4f5c).player == -1 &&
+          manager.GetMessage<GameCore::Messages::PlayerTurnUnready>(0xe8a26b84).player == -1 &&
+          manager.GetMessage<GameCore::Messages::UnitOperation>(0x8c0f3f36).owner == -1 &&
+          manager.GetMessage<GameCore::Messages::UnitCommand>(0x493830af).owner == -1 &&
+          manager.GetMessage<GameCore::Messages::CityOperation>(0x7ce9adc2).owner == -1 &&
+          manager.GetMessage<GameCore::Messages::CityCommand>(0x346b0a13).target == city->target &&
+          manager.GetMessage<GameCore::Messages::PlayerOperation>(0xc45de12f).owner == -1 &&
+          manager.GetMessage<GameCore::Messages::CivicsCommand>(0xe57882af).player == -1 &&
+          manager.GetMessage<GameCore::Messages::DiplomacyStatement>(0xa4172391).from == -1 &&
+          manager.GetMessage<GameCore::Messages::DiplomacySession>(0x08a6cf5f).actor == -1 &&
+          manager.GetMessage<GameCore::Messages::DiplomacyAction>(0xa797ad1c).from == -1 &&
+          manager.GetMessage<GameCore::Messages::DiplomacyDeal>(0xf06250e4).from == -1 &&
+          manager.GetMessage<GameCore::Messages::PlayerConnectionChange>(0xcf97acd9).player == -1 &&
+          manager.GetMessage<GameCore::Messages::PlayerSwap>(0x05498ea9).other == -1 &&
+          manager.GetMessage<GameCore::Messages::PlayerSnapshotStatus>(0xe7bf0d7f).snapshot == -1 &&
+          manager.GetMessage<GameCore::Messages::GameUpdate>(0x5851cc3b).player == -1 &&
+          !manager.GetMessage<GameCore::Messages::GamePaused>(0x49b42291).paused, "all XP2 factories run during initialization");
     auto& deal = manager.DealMessage(deals);
     check(&deal.proposal.context == &deals && &manager.DealMessage(deals) == &deal,
           "bind the deal world once");
 
-    auto& pause = manager.GetMessage<GamePaused>(GamePaused::type);
-    manager.QueueMessage(1, Encode(GamePaused{true}));
+    auto& pause = manager.GetMessage<GameCore::Messages::GamePaused>(GameCore::Messages::GamePaused::type);
+    manager.QueueMessage(1, Encode(GameCore::Messages::GamePaused{true}));
     bool unbound = false;
     try { manager.ProcessMessages(); } catch (const std::logic_error&) { unbound = true; }
     check(unbound && manager.HasPendingMessages() && !pause.paused, "unbound receiver retains packet");
@@ -167,14 +167,14 @@ void registration() {
     manager.ProcessMessages();
     check(first_state.paused && pause.paused, "delivery updates registered object");
     manager.BindPause(second_state);
-    manager.QueueMessage(1, Encode(GamePaused{false}));
+    manager.QueueMessage(1, Encode(GameCore::Messages::GamePaused{false}));
     manager.ProcessMessages();
-    check(&manager.GetMessage<GamePaused>(GamePaused::type) == &pause && !pause.paused && first_state.paused,
+    check(&manager.GetMessage<GameCore::Messages::GamePaused>(GameCore::Messages::GamePaused::type) == &pause && !pause.paused && first_state.paused,
           "rebinding replaces only the receiver");
 
     pause.paused = true;
     manager.Initialize();
-    check(!manager.GetMessage<GamePaused>(GamePaused::type).paused, "reinitialize replaces instances");
+    check(!manager.GetMessage<GameCore::Messages::GamePaused>(GameCore::Messages::GamePaused::type).paused, "reinitialize replaces instances");
 }
 
 void delivery() {
@@ -182,7 +182,7 @@ void delivery() {
     manager.Initialize();
     check(manager.Registered() == 19 && !manager.HasPendingMessages() && !manager.IsExecutingMessage(),
           "stock XP2 registrations");
-    const BaseMessage prototype{123, "test"};
+    const GameCore::Messages::BaseMessage prototype{123, "test"};
     manager.RegisterMessage(prototype);
     check(manager.Registered() == 20 && prototype.GetHash() == 123 && prototype.name == "test",
           "custom registration");
@@ -190,8 +190,8 @@ void delivery() {
     std::vector<Hash> events;
     manager.Bind(123, {[&](std::istream& in) {
         Hash type;
-        message_stream::Read(in, type);
-        message_stream::Read(in, value);
+        MessageStream::Read(in, type);
+        MessageStream::Read(in, value);
         check(type == 123 && !manager.IsExecutingMessage(), "rewind before deserialization");
     }, [&] {
         check(manager.IsExecutingMessage() && manager.HasPendingMessages(), "execution bracket");
@@ -242,7 +242,7 @@ struct Effects final : TurnEffects {
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
     void ReportRound(RoundReport) override {}
-    void BroadcastGameTurnComplete(GameTurnComplete) override {}
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete) override {}
     void EndWorldTurn(Id) override {}
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override {}
@@ -250,42 +250,42 @@ struct Effects final : TurnEffects {
 
 void action_requests() {
     Manager manager;
-    Processor turns;
+    GameCore::Phase::Processor turns;
     turns.local_player = 5;
     Effects effects;
-    Context context{manager, turns, effects};
-    std::vector<action::Notice> notices;
-    context.notify = [&](const action::Notice& notice) {
+    GameCore::Exports::Context context{manager, turns, effects};
+    std::vector<Action::Notice> notices;
+    context.notify = [&](const Action::Notice& notice) {
         check(notice.recipient == 5, "local notification recipient");
         notices.push_back(notice);
     };
     context.world_builder = true;
-    context.RequestAction(action::host_changed, 3);
+    context.RequestAction(Action::host_changed, 3);
     context.world_builder = false;
-    context.RequestAction(action::host_changed, -1);
+    context.RequestAction(Action::host_changed, -1);
     check(notices.empty(), "host change requires explicit player outside World Builder");
-    context.RequestAction(action::host_changed, 3);
-    context.RequestAction(action::host_migration, -1);
-    context.RequestAction(action::mod_status, 1, {{0xd04fb732, 3u}, {0x9789ca06, 9u}});
-    context.RequestAction(action::mod_status, 4);
+    context.RequestAction(Action::host_changed, 3);
+    context.RequestAction(Action::host_migration, -1);
+    context.RequestAction(Action::mod_status, 1, {{0xd04fb732, 3u}, {0x9789ca06, 9u}});
+    context.RequestAction(Action::mod_status, 4);
     check(notices.size() == 4 && notices[0].type == 0x48f3b58c && notices[0].player == 3 &&
           notices[1].type == 0xb6299d35 && notices[1].parameters.empty() &&
           notices[2].type == 0x22b21ce1 && notices[2].player == 1 && notices[2].downloaded == 3 &&
           notices[2].total == 9 && notices[2].parameters.empty() &&
           !notices[3].downloaded && !notices[3].total, "host and mod notifications");
 
-    using Cloud = action::Notice::Cloud;
+    using Cloud = Action::Notice::Cloud;
     using Bytes = std::vector<std::uint8_t>;
     notices.clear();
-    context.RequestAction(action::cloud_status, 0,
+    context.RequestAction(Action::cloud_status, 0,
                           {{0xcfcadc3e, std::string{"A"}}, {0xf4eda5cb, 42u}, {0x6065b5cf, 1u}});
-    context.RequestAction(action::cloud_status, 3, {{action::cloud_kind, 2u}});
-    context.RequestAction(action::cloud_status, 2, {{action::cloud_kind, 9u}, {action::cloud_name, 7u}});
-    context.RequestAction(action::cloud_status, -1);
-    context.RequestAction(action::cloud_unseen_complete, 4,
-                          {{action::cloud_name, Bytes{'A', 0, 'B'}}, {action::cloud_id, 42u}});
-    const player_operations::Parameters supplied{{0xb7e81d78, 42u, {}, true}, {0xca3a1440, std::string{"A"}}};
-    const player_operations::Parameters defaults{{0xb7e81d78, UINT32_MAX, {}, true}, {0xca3a1440, std::string{}}};
+    context.RequestAction(Action::cloud_status, 3, {{Action::cloud_kind, 2u}});
+    context.RequestAction(Action::cloud_status, 2, {{Action::cloud_kind, 9u}, {Action::cloud_name, 7u}});
+    context.RequestAction(Action::cloud_status, -1);
+    context.RequestAction(Action::cloud_unseen_complete, 4,
+                          {{Action::cloud_name, Bytes{'A', 0, 'B'}}, {Action::cloud_id, 42u}});
+    const PlayerOperations::Parameters supplied{{0xb7e81d78, 42u, {}, true}, {0xca3a1440, std::string{"A"}}};
+    const PlayerOperations::Parameters defaults{{0xb7e81d78, UINT32_MAX, {}, true}, {0xca3a1440, std::string{}}};
     check(notices.size() == 5 && notices[0].type == 0xd3e96b9d && notices[0].cloud == Cloud::your_turn &&
           notices[0].parameters == supplied && notices[1].cloud == Cloud::game_ready &&
           notices[1].parameters == defaults && notices[2].cloud == Cloud::none &&
@@ -294,17 +294,17 @@ void action_requests() {
           notices[4].player == 4 && notices[4].parameters == supplied &&
           !manager.HasPendingMessages(), "cloud notices preserve signed ID, name and key order");
 
-    player_operations::Value reason = Bytes{'N', 'O', 'N', 'E', 0, 'x'};
+    PlayerOperations::Value reason = Bytes{'N', 'O', 'N', 'E', 0, 'x'};
     check(GetNumberOrHash(&reason) == 0xb6fa1284, "character bytes stop at first NUL");
-    reason = player_operations::Array{7};
+    reason = PlayerOperations::Array{7};
     check(!GetNumberOrHash(&reason), "integer array converts to zero");
     std::vector<std::string> sent;
     context.broadcast = [&](std::string_view bytes) { sent.emplace_back(bytes); };
-    context.RequestAction(action::swap, -1, {{action::other_player, reason}});
-    context.RequestAction(action::pause, 2, {{action::paused, std::string{"true"}}});
-    context.RequestAction(action::end_turn, -1, {{action::subtype, reason}});
-    check(sent == std::vector{Encode(PlayerSwap{5, 0}), Encode(GamePaused{false}),
-                              Encode(PlayerTurnComplete{5, 0})}, "present array vs absent scalar");
+    context.RequestAction(Action::swap, -1, {{Action::other_player, reason}});
+    context.RequestAction(Action::pause, 2, {{Action::paused, std::string{"true"}}});
+    context.RequestAction(Action::end_turn, -1, {{Action::subtype, reason}});
+    check(sent == std::vector{Encode(GameCore::Messages::PlayerSwap{5, 0}), Encode(GameCore::Messages::GamePaused{false}),
+                              Encode(GameCore::Messages::PlayerTurnComplete{5, 0})}, "present array vs absent scalar");
 }
 
 void records() {
@@ -326,11 +326,11 @@ void records() {
     check(sender.WriteLastRecordQueueEntry(last) && last.str() == second &&
           sender.WriteRecordQueue(counted) && counted.str() == words({1, 2}) + first + second,
           "counted and incremental streams");
-    MessageEntry entry;
+    GameCore::Messages::MessageEntry entry;
     entry.sender = 1;
     entry.extra = 58;
     entry.bytes = "abc";
-    MessageEntry copy(entry);
+    GameCore::Messages::MessageEntry copy(entry);
     entry.bytes.clear();
     std::ostringstream standalone;
     WriteRecordQueueEntry(standalone, copy);

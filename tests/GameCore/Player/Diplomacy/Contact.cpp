@@ -10,43 +10,43 @@
 #include <tuple>
 
 namespace {
-using namespace c6;
-using contact::Int;
-using contact::Id;
-namespace init = c6::initialization;
-namespace vis = c6::visibility;
+using namespace Simulation;
+using Contact::Int;
+using Contact::Id;
+namespace init = Simulation::Initialization;
+namespace vis = Simulation::Visibility;
 
 void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
-constexpr NotificationTarget scout{0, 1, 196610};
+constexpr GameCore::Player::ComponentID scout{0, 1, 196610};
 
-struct Fixture : init::Effects, skip_turn::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, SkipTurn::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    vis::Manager visibility{game};
-    diplomacy::Manager sessions;
-    diplomacy::DiplomaticRelations relations{6};
-    diplomacy::PlayerDiplomacy p[6];
-    contact::Manager contacts{game, relations, sessions, 6, &visibility};
-    movement::Unit movement, actor;
-    combat::MeleeUnit health;
-    skip_turn::Operations operations, seen_operations;
+    GameCore::Map::Player::Visibility::Manager visibility{game};
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{6};
+    GameCore::Player::Diplomacy p[6];
+    Contact::Manager contacts{game, relations, sessions, 6, &visibility};
+    Simulation::Movement::Unit movement, actor;
+    Combat::MeleeUnit health;
+    SkipTurn::Operations operations, seen_operations;
     TurnUnit unit{movement, health, seen_operations};
-    skip_turn::Context context{};
-    skip_turn::Manager mover{actor, operations, nullptr, context, *this};
-    religion::PlayerReligion faith{0};
-    found_city::Player cities[2];
+    SkipTurn::Context context{};
+    GameCore::Unit::Operations::Manager mover{actor, operations, nullptr, context, *this};
+    GameCore::Player::Religion faith{0};
+    FoundCity::Player cities[2];
     std::vector<Id> events;
-    std::vector<NotificationTarget> sources;
+    std::vector<GameCore::Player::ComponentID> sources;
     std::vector<std::pair<Int, Int>> signals;
     std::vector<std::tuple<Int, Int, PlotCoord>> notices;
     int lookups = 0, completed = 0;
-    const Map::Plot* plot = map.GetPlot(18, 4);
+    const GameCore::Map::IInstance::Plot* plot = map.GetPlot(18, 4);
 
     Fixture() {
         config.game_mode = 0xe9685ee7;
@@ -55,7 +55,7 @@ struct Fixture : init::Effects, skip_turn::Effects {
             auto& slot = config.slots[i];
             if (!i) slot.SetAsHuman();
             else slot.SetAsAI();
-            slot.level = i == 3 ? contact::minor : i == 4 ? init::barbarian :
+            slot.level = i == 3 ? Contact::minor : i == 4 ? init::barbarian :
                          i == 5 ? init::free_cities : init::major;
             game.players[i].ever_alive = true;
             game.players[i].era = i + 2;
@@ -74,7 +74,7 @@ struct Fixture : init::Effects, skip_turn::Effects {
             check(type == 0x8953b839, "notification type");
             notices.emplace_back(to, other, where);
         };
-        contacts.report = [&](Id type, NotificationTarget source, Int a, Int b) {
+        contacts.report = [&](Id type, GameCore::Player::ComponentID source, Int a, Int b) {
             check(p[a].met[b] && p[b].met[a], "both flags precede event");
             events.push_back(type);
             sources.push_back(source);
@@ -82,7 +82,7 @@ struct Fixture : init::Effects, skip_turn::Effects {
         contacts.players_met = [&](Int a, Int b) { signals.emplace_back(a, b); };
         actor.owner = context.owner = scout.owner;
         context.unit_id = scout.id;
-        contacts.edit_unit = [&](NotificationTarget key) {
+        contacts.edit_unit = [&](GameCore::Player::ComponentID key) {
             ++lookups;
             return key == scout ? &mover : nullptr;
         };
@@ -105,8 +105,8 @@ struct Fixture : init::Effects, skip_turn::Effects {
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Id) override { throw std::logic_error("unexpected setup"); }
     std::optional<bool> CanStartOperation(Int, Int, Int) override { return {}; }
-    void Send(Int owner, Id id, skip_turn::Event event) override {
-        check(owner == 0 && id == scout.id && event.type == skip_turn::EventType::movement_completed &&
+    void Send(Int owner, Id id, SkipTurn::Event event) override {
+        check(owner == 0 && id == scout.id && event.type == SkipTurn::EventType::movement_completed &&
               !operations.needs_movement_completion && events.empty(), "movement before meeting reports");
         ++completed;
     }
@@ -115,7 +115,7 @@ struct Fixture : init::Effects, skip_turn::Effects {
 };
 
 void visibility_row() {
-    gossip::TurnVisibility row;
+    GameCore::Game::Gossip::TurnVisibility row;
     check(row.GetTurn() == 0 && row.GetViewedPlayer() == -1 && row.GetViewingPlayer() == -1 &&
           row.GetVisibility() == -1 && row.GetSource() == -1 && row.GetSourceNameIndex() == -1,
           "default gossip visibility fields");
@@ -125,7 +125,7 @@ void visibility_row() {
     row.SetVisibility(130);
     row.SetSource(254);
     row.SetSourceNameIndex(INT32_MIN);
-    const gossip::TurnVisibility copy(row);
+    const GameCore::Game::Gossip::TurnVisibility copy(row);
     row.SetTurn(9);
     check(copy.GetTurn() == 65535 && copy.GetViewingPlayer() == -127 && copy.GetViewedPlayer() == 0 &&
           copy.GetVisibility() == -126 && copy.GetSource() == -2 && copy.GetSourceNameIndex() == INT32_MIN,
@@ -134,10 +134,10 @@ void visibility_row() {
 
 void visibility_history() {
     Fixture f;
-    gossip::Manager manager{f.contacts};
+    GameCore::Game::Gossip::Manager manager{f.contacts};
     manager.fallback.SetVisibility(4);
     check(&manager.GetMostRecent(0, 2) == &manager.fallback, "empty history uses current fallback");
-    gossip::TurnVisibility row;
+    GameCore::Game::Gossip::TurnVisibility row;
     row.SetViewingPlayer(0);
     row.SetViewedPlayer(2);
     row.SetTurn(40);
@@ -155,18 +155,18 @@ void visibility_history() {
 }
 
 void visibility_names() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.game.grants = &f.grants;
     f.gameplay.Initialize(591941);
-    diplomacy::Manager sessions;
-    diplomacy::DiplomaticRelations relations{2};
-    diplomacy::PlayerDiplomacy owner;
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy owner;
     owner.player = 0;
     relations.players[0] = &owner;
-    contact::Manager contacts{f.game, relations, sessions, 0};
+    Contact::Manager contacts{f.game, relations, sessions, 0};
     contacts.sources = {{.index = 7, .tech = true}, {.index = 8, .trait = true},
                         {.index = 9, .great_person = true}};
-    gossip::Manager manager{contacts};
+    GameCore::Game::Gossip::Manager manager{contacts};
     auto& names = f.grants.State(0);
     check(manager.ChooseNewSource(0, 0) == -1 && !f.gameplay.calls, "empty name manager");
     names.names = {{false, false}, {true, false}, {false, true}, {true, true}};
@@ -177,7 +177,7 @@ void visibility_names() {
     owner.AddDynamicVisibility(1, 8, 6);
     owner.AddDynamicVisibility(2, 7, 3);
     owner.AddDynamicVisibility(1, 9, 3);
-    gossip::TurnVisibility row;
+    GameCore::Game::Gossip::TurnVisibility row;
     row.SetViewingPlayer(0);
     row.SetViewedPlayer(1);
     row.SetVisibility(1);
@@ -215,7 +215,7 @@ void visibility_names() {
 
 void record_visibility() {
     Fixture f;
-    gossip::Manager manager{f.contacts};
+    GameCore::Game::Gossip::Manager manager{f.contacts};
     auto& owner = f.p[0];
     owner.RecordVisibilityLevels(manager);
     check(manager.history.empty(), "self and unmet majors skipped");
@@ -279,7 +279,7 @@ void visibility_levels() {
     a.AddDynamicVisibility(2, 8, 90);
     a.AddDynamicVisibility(3, 7, 91);
     a.AddDynamicVisibility(1, 8, 92);
-    check(a.GetDynamicVisibility(8) == std::vector<diplomacy::VisibilityAddition>{{2,8,90},{1,8,92}},
+    check(a.GetDynamicVisibility(8) == std::vector<Diplomacy::VisibilityAddition>{{2,8,90},{1,8,92}},
           "ordered additions");
     c.sources = {{.index = 8, .tech = true}, {.index = 1, .delegate = true},
                  {.index = 2, .ally = true}};
@@ -288,7 +288,7 @@ void visibility_levels() {
     check(changes.back() == std::pair{3, 23} && a.GetVisibilitySource(1) == 1,
           "first addition per source, stamp last contributor after report");
     a.RemoveDynamicVisibility(8);
-    check(a.additions == std::vector<diplomacy::VisibilityAddition>{{3,7,91}}, "remove all matches");
+    check(a.additions == std::vector<Diplomacy::VisibilityAddition>{{3,7,91}}, "remove all matches");
     f.relations.effects.report = {};
     c.sources = {{.index = 7, .trait = true}};
     a.SetVisibilityOn(3, 2, f.relations);
@@ -305,7 +305,7 @@ void visibility_levels() {
 void source_activity() {
     Fixture f;
     auto& a = f.p[0];
-    auto active = [&](contact::VisibilitySource source) {
+    auto active = [&](Contact::VisibilitySource source) {
         return a.IsVisibilitySourceActive(1, source, f.contacts);
     };
     a.embassy[1] = true;
@@ -319,21 +319,21 @@ void source_activity() {
     f.contacts.spying_level = [](Int from, Int to) { return to - from; };
     check(active({.index=4, .spy=true}) && active({.index=4, .spy=true, .level_required=1}) &&
           !active({.index=4, .spy=true, .level_required=2}), "spy thresholds");
-    trade::Manager routes{f.map};
+    GameCore::Trade::Manager routes{f.map};
     routes.players[1].war.insert(0);
     routes.cities = {{{0, 1}}, {{1, 2}}};
     routes.cities[1].posts = {true};
     f.relations.trade = &routes;
-    check(!contact::HasTradingPostInOpponentCity(routes, 0, 1, true) &&
-          contact::HasTradingPostInOpponentCity(routes, 0, 1, false), "inactive trading post");
+    check(!Contact::HasTradingPostInOpponentCity(routes, 0, 1, true) &&
+          Contact::HasTradingPostInOpponentCity(routes, 0, 1, false), "inactive trading post");
     a.AddDynamicVisibility(2, 4, 7);
     check(active({.index=4, .great_person=true}) && active({.index=4, .trade_post_trait=true}) &&
           !active({.index=3, .trade_post_trait=true}), "dynamic and XP1 sources");
     routes.players[1].war.clear();
-    check(contact::HasTradingPostInOpponentCity(routes, 0, 1, true) &&
+    check(Contact::HasTradingPostInOpponentCity(routes, 0, 1, true) &&
           !active({.index=4, .trader=true}), "active post without route");
     routes.graph.AddPath({0,1}, {1,2}, {1,2});
-    trade::Route activeRoute;
+    GameCore::Trade::Route activeRoute;
     activeRoute.origin = {0,1};
     activeRoute.destination = {1,2};
     routes.graph.AddRoute({0,1}, {1,2}, activeRoute);
@@ -343,8 +343,8 @@ void source_activity() {
 void complete_movement() {
     Fixture f;
     f.operations.needs_movement_completion = true;
-    for (auto source : {NotificationTarget{-1,1,3}, NotificationTarget{0,1,UINT32_MAX},
-                        NotificationTarget{0,2,3}, NotificationTarget{0,1,3}})
+    for (auto source : {GameCore::Player::ComponentID{-1,1,3}, GameCore::Player::ComponentID{0,1,UINT32_MAX},
+                        GameCore::Player::ComponentID{0,2,3}, GameCore::Player::ComponentID{0,1,3}})
         f.contacts.CompleteMovement(source);
     check(f.lookups == 1 && f.operations.needs_movement_completion, "component validation then lookup");
     f.contacts.CompleteMovement(scout);
@@ -434,10 +434,10 @@ void meeting_branches() {
 }
 
 void hospitality() {
-    auto s = contact::FirstMeeting::Create(37, 1, 0);
+    auto s = Contact::FirstMeeting::Create(37, 1, 0);
     check(s.type == 37 && s.from == 1 && s.to == 0 && s.session == UINT32_MAX &&
           s.hospitality_city == init::invalid && s.ai_state == -1, "unbound typed statement");
-    contact::FirstMeeting::SetHospitalityCityLocation(s, {4, 6});
+    Contact::FirstMeeting::SetHospitalityCityLocation(s, {4, 6});
     check(s.hospitality_city == PlotCoord{4, 6}, "hospitality location copied");
     Fixture f;
     f.city(0, 11, {12, 4});
@@ -452,19 +452,19 @@ void hospitality() {
     c.owning_city = [](const auto&) { return 9u; };
     check(c.FindClosest(0, *f.plot, true, 0)->key.id == 11, "unresolved owning city falls back");
     c.Meet(0, 1, f.plot, vis::no_source);
-    check(f.sessions.HasPendingSessionStatements(0, 1, diplomacy::incoming), "pending invitation");
+    check(f.sessions.HasPendingSessionStatements(0, 1, Diplomacy::incoming), "pending invitation");
     const auto& first = f.sessions.open.front().pending.front();
     check(first.type == 0x411e77e0 && first.hospitality_city == PlotCoord{12,4}, "inclusive threshold");
     Fixture far;
     far.city(1, 2, {25,4});
     far.contacts.Meet(0, 1, far.plot, vis::no_source);
-    check(far.sessions.HasPendingSessionStatements(0, 1, diplomacy::incoming) &&
+    check(far.sessions.HasPendingSessionStatements(0, 1, Diplomacy::incoming) &&
           far.sessions.open.front().pending.front().type == 0xd69a0de2, "city beyond threshold");
     Fixture tie;
     tie.city(0, 2, {17,4});
     tie.city(1, 3, {19,4});
     tie.contacts.Meet(1, 0, tie.plot, vis::no_source);
-    check(tie.sessions.HasPendingSessionStatements(0, 1, diplomacy::incoming), "pending tied invitation");
+    check(tie.sessions.HasPendingSessionStatements(0, 1, Diplomacy::incoming), "pending tied invitation");
     const auto& second = tie.sessions.open.front().pending.front();
     check(second.type == 0x6c01793e && second.hospitality_city == PlotCoord{17,4} &&
           second.from == 1 && second.to == 0, "second player wins equal distance even as human");

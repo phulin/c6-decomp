@@ -5,16 +5,20 @@
 
 #include "GameCore/Game/StartingGrants.hpp"
 
-namespace c6::unit_state {
+namespace Simulation::UnitState {
 
 // These are the unit's own readiness predicates. Manager::IsReadyToSelect
 // implements the separate operation-handler check against the local player.
-[[nodiscard]] bool IsReadyToSelect(const skip_turn::Manager&);
-[[nodiscard]] bool IsReadyToAutomate(const skip_turn::Manager&);
+[[nodiscard]] bool IsReadyToSelect(const GameCore::Unit::Operations::Manager&);
+[[nodiscard]] bool IsReadyToAutomate(const GameCore::Unit::Operations::Manager&);
+
+}
+
+namespace GameCore::Unit {
 
 // Borrow the range read by the ranged actor.
 struct AttackRangeModifiers {
-    initialization::StartingUnit& unit;
+    Instance& unit;
     void Reset();
     void ChangeAttackRange(std::int32_t delta);
 
@@ -24,4 +28,4 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace c6::unit_state
+} // namespace GameCore::Unit

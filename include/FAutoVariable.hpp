@@ -1,7 +1,6 @@
 #pragma once
 
-namespace c6 {
-struct AutoArchive;
+struct FAutoArchive;
 
 // The XP2 base is polymorphic. Its delta, streaming and desync methods are
 // still external. Pending owners have no binding until archive initialization.
@@ -11,7 +10,7 @@ struct FAutoVariableBase {
 
 template<class T, class Owner = void>
 class FAutoVariable : public FAutoVariableBase {
-    AutoArchive* m_owner = nullptr;
+    FAutoArchive* m_owner = nullptr;
     T m_value{};
 };
 
@@ -34,4 +33,3 @@ struct FAutoVariable<T, void> {
         read(discard);
     }
 };
-} // namespace c6

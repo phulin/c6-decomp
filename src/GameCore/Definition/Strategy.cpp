@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Strategy.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ const char* Strategy::GetStrategyType() const {
 // Linux XP2 RVA 0x2218bc0
 void Strategy::SetStrategyType(const char* strategyType) {
     m_StrategyType = strategyType ? strategyType : "";
-    m_StrategyTypeHash = strategyType ? c6::initialization::MakeHash(strategyType) : 0;
+    m_StrategyTypeHash = strategyType ? GameCore::Utilities::MakeHash(strategyType) : 0;
 }
 
 // Linux XP2 RVA 0x2218c00

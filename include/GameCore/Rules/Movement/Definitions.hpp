@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
-namespace c6::initialization { struct UnitType; }
+namespace Simulation::Initialization { struct UnitType; }
 
-namespace c6::movement {
+namespace Simulation::Movement {
 
 // The movement column uses the same terrain index as the plot yield rows.
 struct TerrainDefinition {
@@ -12,7 +12,7 @@ struct TerrainDefinition {
     [[nodiscard]] std::int32_t GetMovementCost() const;
 };
 
-[[nodiscard]] std::int32_t GetBaseMoves(const initialization::UnitType&);
-[[nodiscard]] std::int32_t GetBuildCharges(const initialization::UnitType&);
+[[nodiscard]] std::int32_t GetBaseMoves(const Initialization::UnitType&);
+[[nodiscard]] std::int32_t GetBuildCharges(const Initialization::UnitType&);
 
-} // namespace c6::movement
+} // namespace Simulation::Movement

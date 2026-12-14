@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Era_XP1.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f7f40
 void Era_XP1::SetEraType(const char* eraType) {
     m_EraType = eraType ? eraType : "";
-    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
+    m_EraTypeHash = eraType ? GameCore::Utilities::MakeHash(eraType) : 0;
 }
 
 // Linux XP2 RVA 0x2232e80

@@ -16,14 +16,14 @@
 #include <string>
 
 namespace {
-using namespace c6::quests;
-using c6::influence::CivilizationLevel;
+using namespace Simulation::Quests;
+using Simulation::Influence::CivilizationLevel;
 
 void Check(bool condition, const char* why) {
     if (!condition) throw std::runtime_error(why);
 }
 
-struct Envoys : c6::influence::EnvoyEffects {
+struct Envoys : Simulation::Influence::EnvoyEffects {
     Id received = 0;
     std::string order;
     Id GetSuzerain(Id) const override { return none; }
@@ -40,12 +40,12 @@ struct Envoys : c6::influence::EnvoyEffects {
 };
 
 struct Game {
-    c6::world::Quests records;
-    c6::Random rng;
+    Simulation::World::Quests records;
+    GameCore::Random rng;
     Envoys envoys;
-    Manager m{records, rng, envoys};
-    c6::influence::Player owners[4]{};
-    c6::influence::PlayerInfluence influence{};
+    GameCore::Quests::Manager m{records, rng, envoys};
+    Simulation::Influence::Player owners[4]{};
+    GameCore::Player::Influence influence{};
     Player& actor = m.players[0];
     Player& client = m.players[1];
 
@@ -65,9 +65,9 @@ struct Game {
 };
 
 void TestPlayer() {
-    PlayerQuests q;
+    GameCore::Player::Quests q;
     Check(!q.parent && q.archive_id == 0xffffffffu, "player quests start detached");
-    c6::influence::Player p{7, true, CivilizationLevel{true, false}};
+    Simulation::Influence::Player p{7, true, CivilizationLevel{true, false}};
     q.Initialize(p, true);
     Check(&q.GetPlayer() == &p && q.archive_id == 0x1e0007, "participant archive");
     Check(!q.CanProposeQuests() && q.CanCompleteQuests(), "major role");
@@ -98,10 +98,10 @@ void TestConstructors() {
           empty(tech, 4) && tech.kind == Kind::tech_boost && empty(civic, 4) &&
           civic.kind == Kind::civic_boost, "base and specific handles start disconnected");
 
-    c6::world::Quests records{{NewQuest()}, {NewQuest()}};
+    Simulation::World::Quests records{{NewQuest()}, {NewQuest()}};
     Envoys envoys;
-    c6::Random rng;
-    Manager manager{records, rng, envoys};
+    GameCore::Random rng;
+    GameCore::Quests::Manager manager{records, rng, envoys};
     Check(empty(manager.manager_listeners, 3) && !manager.assigned &&
           manager.archive_id == 0x8ffffu && !manager.EditParent() && manager.logic.empty() &&
           !manager.fallback && !manager.size() && !manager.GetCount() && records.current.empty() &&
@@ -113,21 +113,21 @@ void TestConstructors() {
 }
 
 void TestRegisteredGame() {
-    namespace cc = c6::components;
-    using c6::initialization::MakeHash;
-    c6::test::ConstructionFixture fixture;
+    namespace cc = Simulation::Components;
+    using GameCore::Utilities::MakeHash;
+    Simulation::Test::ConstructionFixture fixture;
     cc::Context context;
     cc::Game owner{context, {}, fixture.config, fixture.map_rng, fixture};
     auto& state = *owner.state;
-    state.game.signals = c6::initialization::make_signals();
+    state.game.signals = Simulation::Initialization::make_signals();
     auto& live = state.game.GetSignals();
     live.build = &fixture.builder;
     Envoys envoys;
-    Manager m{state.world.quests, state.gameplay, envoys};
+    GameCore::Quests::Manager m{state.world.quests, state.gameplay, envoys};
     state.gameplay.Initialize(7);
-    c6::influence::Player actor{0, true, CivilizationLevel{true, false}};
-    c6::influence::Player client{1, true, CivilizationLevel{false, true}};
-    c6::influence::PlayerInfluence influence;
+    Simulation::Influence::Player actor{0, true, CivilizationLevel{true, false}};
+    Simulation::Influence::Player client{1, true, CivilizationLevel{false, true}};
+    GameCore::Player::Influence influence;
     m.players[0].quests.Initialize(actor, true);
     m.players[0].influence = &influence;
     m.players[1].quests.Initialize(client, true);
@@ -138,10 +138,10 @@ void TestRegisteredGame() {
                      MakeHash("QUEST_ZONE_DISTRICT_TYPE"), MakeHash("QUEST_CLEAR_BARBARIAN_CAMP")};
     cc::QuestsComponent::RegisterComponent(owner, "GameQuests",
         [&] { return std::make_unique<cc::QuestsComponent>(m); });
-    Check(!Manager::Get(owner), "factory alone is not a component");
+    Check(!GameCore::Quests::Manager::Get(owner), "factory alone is not a component");
     owner.AddComponent(owner.factories.at(owner.quests_index).create(), "GameQuests");
     state.game.InitializeBaseComponents();
-    Check(Manager::Get(owner) == &m && m.EditParent() == &owner &&
+    Check(GameCore::Quests::Manager::Get(owner) == &m && m.EditParent() == &owner &&
           m.era_signal == EraSignal::player && !live.player_era_changed.Empty() &&
           live.game_era_changed.Empty(), "registered manager subscribes to player eras");
     Check(dynamic_cast<TrainUnitType*>(m.logic[1].get()) &&
@@ -159,7 +159,7 @@ void TestRegisteredGame() {
     state.world.quests.DoTurn();
     Check(list.empty() && state.world.quests.completed.size() == 1, "world archives the live result");
     for (Id type : {1, 2, 3}) list.push_back({1,1,0,type,type,4,-1,5,-1});
-    c6::initialization::StartingUnit unit{0, 5, 9};
+    GameCore::Unit::Instance unit{0, 5, 9};
     live.unit_created.Emit(&unit, nullptr);
     live.tech_researched.Emit(0, 5);
     live.civic_culturevated.Emit(0, 5);
@@ -172,8 +172,8 @@ void TestRegisteredGame() {
     live.player_destroyed.Emit(1);
     Check(list[2].state == 3, "live destruction cancels");
     list.push_back({1,1,0,4,4,4,-1,2,-1});
-    c6::plot_yield::DistrictState district_state{2};
-    c6::DistrictWork district{district_state, fixture.p->index};
+    Simulation::PlotYield::DistrictState district_state{2};
+    Simulation::DistrictWork district{district_state, fixture.p->index};
     live.district_constructed.Emit(&district, false);
     Check(list.back().state == 2 && envoys.received == 3, "live district uses plot ownership");
     list.push_back({1,1,0,5,5,4,-1,-1,-1});
@@ -201,12 +201,12 @@ void TestRegisteredGame() {
     Check(list.size() == 1 && list.front().actor == 0 && state.gameplay.calls == 3,
           "world era event reads the current roster");
     owner.quests_index = 1;
-    Check(!Manager::Get(owner), "unrelated component rejected");
+    Check(!GameCore::Quests::Manager::Get(owner), "unrelated component rejected");
     owner.UninitializeComponents();
 }
 
 void TestRegistration() {
-    using c6::initialization::MakeHash;
+    using GameCore::Utilities::MakeHash;
     Game g;
     auto& m = g.m;
     auto& list = g.records.current;
@@ -313,11 +313,11 @@ void TestQuestListeners() {
     m.SubscribeTechBoost(*m.logic[5]);
     m.SubscribeCivicBoost(*m.logic[6]);
     m.SubscribeGreatPerson(*m.logic[7]);
-    c6::Map map{16, 12, true, false};
+    GameCore::Map::IInstance map{16, 12, true, false};
     m.map = &map;
     g.client.capital = Capital{{2,2}, 1};
     m.camp = 4;
-    c6::great_people::GreatPeople people;
+    GameCore::Game::GreatPeople people;
     m.people = &people;
     std::vector<Id> reports;
     m.report = [&](const Quest& q) { reports.push_back(q.type); };
@@ -340,10 +340,10 @@ void TestQuestListeners() {
     Check(list[3].state == 2, "base registration also restores unit listener");
 }
 
-struct EraGame : c6::test::ConstructionFixture {
-    c6::great_people::GreatPeople people;
-    c6::score::Eras scores;
-    c6::eras::GameEras eras{game, people, techs, culture, scores};
+struct EraGame : Simulation::Test::ConstructionFixture {
+    GameCore::Game::GreatPeople people;
+    Simulation::Score::Eras scores;
+    GameCore::Game::Eras eras{game, people, techs, culture, scores};
 
     EraGame() {
         eras.Reset();
@@ -354,26 +354,26 @@ struct EraGame : c6::test::ConstructionFixture {
 };
 
 void TestCommemorationRequirement() {
-    using namespace c6::requirements;
+    using namespace Simulation::Requirements;
     EraGame f;
     auto& world = f.eras;
     auto& turns = f.processor;
-    CommemorationAvailable notice{2};
-    c6::DecisionSources sources{.eras = &world};
-    c6::PlayerDecisions owner{.player = 2, .sources = &sources};
-    c6::NotificationManager notifications;
-    const c6::AutoDecision definition{c6::DecisionType::CommemorationAvailable, 1, false};
+    GameCore::Reporting::Notification::CommemorationAvailable notice{2};
+    Simulation::DecisionSources sources{.eras = &world};
+    Simulation::PlayerDecisions owner{.player = 2, .sources = &sources};
+    GameCore::Reporting::Notification::Manager notifications;
+    const Simulation::AutoDecision definition{Simulation::DecisionType::CommemorationAvailable, 1, false};
     auto first = notifications.Create(definition, owner, {});
     auto active = notifications.Create(definition, owner, {});
     auto pool = first->pool;
     first->Release();
     Check(pool->available.size() == 1 && active->pool == pool, "released commemoration in pool");
-    CommemorationAvailable::Unregister(*pool);
-    CommemorationAvailable::Unregister(*pool);
+    GameCore::Reporting::Notification::CommemorationAvailable::Unregister(*pool);
+    GameCore::Reporting::Notification::CommemorationAvailable::Unregister(*pool);
     Check(pool->available.empty() && active->pool == pool && active->GetEndTurnBlocking(owner) == 0x31782ea7,
           "unregister clears only unused records");
-    c6::Notification record;
-    record.InitializeDecision(c6::DecisionType::CommemorationAvailable, owner);
+    GameCore::Reporting::Notification::Instance record;
+    record.InitializeDecision(Simulation::DecisionType::CommemorationAvailable, owner);
     Check(record.GetEndTurnBlocking(owner) == 0x31782ea7, "remaining commemoration blocker");
     Check(!notice.IsExpired(world) && notice.IsValidForPhase(turns), "one choice, no phase");
     turns.phase = 0;
@@ -384,9 +384,9 @@ void TestCommemorationRequirement() {
     Check(notice.IsValidForPhase(turns), "strategic commands irrelevant");
 
     PlayerSignals signals;
-    PlayerAlwaysAllowedCommemorationQuest::Begun begun;
+    GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest::Begun begun;
     PlayerView context{f.game.players[2]};
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(100),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(100),
                       std::make_shared<ModifierObject>(101)};
     bool player_present = true, game_interface = true;
     Id tests = 0;
@@ -398,7 +398,7 @@ void TestCommemorationRequirement() {
             ++tests;
             return game_interface && o == params.context ? &world : nullptr;
         }};
-    AdjustPlayerAlwaysAllowCommemorationQuestCount effect;
+    GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount effect;
     Check(effect.Initialize(-257) && effect.amount == -2 && effect.Initialize() && !effect.amount &&
           effect.Initialize(511) && effect.amount == 1, "signed Q8 count and zero default");
     f.game.game_attached = false;
@@ -406,21 +406,21 @@ void TestCommemorationRequirement() {
           notice.IsExpired(world), "missing game guard");
     f.game.game_attached = true;
     {
-        PlayerAlwaysAllowedCommemorationQuest requirement(queries, begun);
+        GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest requirement(queries, begun);
         Check(begun.Empty() && !requirement.IsActive() && !requirement.GetDefinition(),
               "requirement constructor leaves the signal detached");
         Check(requirement.Initialize(params) && requirement.OnInitialize(params) &&
-              requirement.Test() == NotMet, "zero count and replacement subscription");
-        Check(effect.Apply(world, 2) && requirement.Test() == Met && !requirement.IsMet(),
+              requirement.Test() == GameEffects::RequirementState::NotMet, "zero count and replacement subscription");
+        Check(effect.Apply(world, 2) && requirement.Test() == GameEffects::RequirementState::Met && !requirement.IsMet(),
               "permission change awaits signal");
         game_interface = false;
-        Check(requirement.Test() == NotMet, "missing game interface");
+        Check(requirement.Test() == GameEffects::RequirementState::NotMet, "missing game interface");
         game_interface = true;
         f.game.game_attached = false;
-        Check(requirement.Test() == NotMet, "detached game");
+        Check(requirement.Test() == GameEffects::RequirementState::NotMet, "detached game");
         f.game.game_attached = true;
         player_present = false;
-        Check(requirement.Test() == NotMet, "unresolved context player");
+        Check(requirement.Test() == GameEffects::RequirementState::NotMet, "unresolved context player");
         tests = 0;
         requirement.OnCommemorationBegun(0, 2);
         player_present = true;
@@ -440,10 +440,10 @@ void TestCommemorationRequirement() {
 }
 
 void TestCommemorationEffects() {
-    namespace mods = c6::modifiers;
+    namespace mods = Simulation::Modifiers;
     EraGame f;
-    mods::ModifierSystem system;
-    auto owner = std::make_shared<mods::ModifierObject>(100);
+    GameEffects::ModifierSystem system;
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(100);
     Id requests = 0;
     constexpr Hash hash = 0x98123456u;
     const CommemorationDefinition rows[] = {{hash, {"second", "missing", "", "first"}},
@@ -468,7 +468,7 @@ void TestCommemorationEffects() {
     Check(requests == 1, "rejected or empty joins skip object creation");
 
     auto factory = std::make_shared<mods::EffectFactory>();
-    AdjustPlayerAlwaysAllowCommemorationQuestCount adjustment;
+    GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount adjustment;
     adjustment.Initialize(256);
     std::vector<std::string> attached;
     factory->create = [&](const mods::Definition& definition, const mods::Object& object) {
@@ -483,9 +483,9 @@ void TestCommemorationEffects() {
         return effect;
     };
     system.GetLibrary().factories.emplace(0,
-        std::make_shared<mods::DynamicModifierFactory>(mods::Resolve{}, nullptr, factory));
+        std::make_shared<GameEffects::Factories::DynamicModifierFactory>(mods::Resolve{}, nullptr, factory));
     for (const auto* name : {"second", "first"}) {
-        auto definition = std::make_shared<mods::SimpleModifierDefinition>();
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
         definition->id = name;
         system.AddModifierDefinition(definition);
     }
@@ -515,7 +515,7 @@ void TestSelection() {
     auto& history = g.records.completed;
     Check(NewQuest() == Quest{0,-1,-1,-1,-1,-1,-1,-1,-1}, "blank record");
     std::vector<Id> choices{2, 3, 4};
-    c6::Random r;
+    GameCore::Random r;
     r.Initialize(17);
     Check(RemoveAtRandom(choices, r) == 3 && choices == std::vector<Id>{2, 4} &&
           r.seed == 0x5e2b6576 && r.calls == 1, "uniform removal");
@@ -698,12 +698,12 @@ void TestConversionAndCamp() {
     Check(list.front().state == 2 && g.envoys.received == 1, "capital conversion");
 
     m.Initialize({Kind::clear_camp});
-    const c6::Map map{20, 16, true, false};
+    const GameCore::Map::IInstance map{20, 16, true, false};
     m.map = &map;
     std::vector<Id> plots(map.GetPlotCount(), none);
     m.improvements = plots;
-    const c6::PlotCoord near{16, 7}, far{15, 7};
-    Check(m.GetMaximumCampDistance() == 5 && m.GetClientLocation(1) == c6::PlotCoord{1, 7} &&
+    const Simulation::PlotCoord near{16, 7}, far{15, 7};
+    Check(m.GetMaximumCampDistance() == 5 && m.GetClientLocation(1) == Simulation::PlotCoord{1, 7} &&
           !m.IsCampNearClient(1, near), "no camp type");
     m.camp = 9;
     plots[map.GetPlotIndex(far)] = 9;
@@ -731,8 +731,8 @@ void TestBoosts() {
     auto& m = g.m;
     auto& list = g.records.current;
     m.Initialize({Kind::tech_boost, Kind::civic_boost});
-    c6::research::GameTechs techs;
-    c6::civics::GameCulture civics;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture civics;
     for (Id i = 0; i < 7; ++i) {
         const Id era = i == 5 ? 0 : i == 6 ? none : 1;
         techs.definitions.push_back({50, era});
@@ -745,8 +745,8 @@ void TestBoosts() {
         }
     }
     techs.iteration = civics.iteration = {3, 0};
-    c6::research::PlayerTechs research{techs};
-    c6::civics::PlayerCulture culture{civics};
+    GameCore::Player::Techs research{techs};
+    GameCore::Player::Culture culture{civics};
     m.techs = &techs;
     m.culture = &civics;
     g.actor.techs = &research;
@@ -777,9 +777,9 @@ void TestBoosts() {
     m.report = [&](const Quest& row) {
         if (row.id == 0 && row.state == 2) list[0].primary = 3;
     };
-    c6::research::ResearchEffects effects;
-    effects.dispatch = [&](c6::research::ResearchStep step, Id id) {
-        if (step == c6::research::ResearchStep::game_boosted) m.signals.tech_boost.Emit(0, id);
+    Simulation::Research::ResearchEffects effects;
+    effects.dispatch = [&](Simulation::Research::ResearchStep step, Id id) {
+        if (step == Simulation::Research::ResearchStep::game_boosted) m.signals.tech_boost.Emit(0, id);
     };
     research.TriggerBoost(techs, 3, 0, effects);
     Check(list.front().state == 2 && list.back().state == 2 && g.envoys.received == 2 &&
@@ -815,14 +815,14 @@ void TestUnits() {
     auto& m = g.m;
     auto& list = g.records.current;
     m.Initialize({Kind::train_unit});
-    c6::research::GameTechs techs;
-    c6::civics::GameCulture civics;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture civics;
     techs.definitions = {{25}};
     techs.nodes = {{0}};
     civics.definitions = {{25}};
     civics.nodes = {{0}};
-    c6::research::PlayerTechs research{techs};
-    c6::civics::PlayerCulture culture{civics};
+    GameCore::Player::Techs research{techs};
+    GameCore::Player::Culture culture{civics};
     m.techs = &techs;
     m.culture = &civics;
     g.actor.techs = &research;
@@ -864,15 +864,15 @@ void TestLiveGreatPerson() {
     f.people.classes = {{.unit = 0}};
     f.people.individuals = {{0, 0}};
     f.people.Initialize(&f.game, true);
-    c6::great_people::GreatGrants grants{f.grants, f.eras, f.defs};
+    Simulation::GreatPeople::GreatGrants grants{f.grants, f.eras, f.defs};
     f.people.grants = &grants;
     f.grants.types = {{.hash = 0x3000}};
-    f.grants.plot = [](const auto&, const auto&) { return c6::initialization::PlacementPlot{}; };
+    f.grants.plot = [](const auto&, const auto&) { return Simulation::Initialization::PlacementPlot{}; };
     g.m.people = &f.people;
     g.m.Initialize({Kind::great_person});
     auto& signal = f.game.GetSignals().great_person_created;
     g.records.current.push_back({1, 1, 0, 0, 1, 4, -1, 0, -1});
-    c6::initialization::StartingUnit ordinary{0, 0, 11};
+    GameCore::Unit::Instance ordinary{0, 0, 11};
     signal.Emit(nullptr, 0, -1, 0);
     signal.Emit(&ordinary, 0, -1, 0);
     Check(g.records.current.front().state == 1, "only a live Great Person completes the quest");
@@ -887,7 +887,7 @@ void TestDistrictsAndPeople() {
     auto& m = g.m;
     auto& list = g.records.current;
     m.Initialize({Kind::district});
-    c6::great_people::GreatPeople people;
+    GameCore::Game::GreatPeople people;
     people.eras = {{3, 0}, {1, 0}, {0, 0}, {2, 0}};
     m.eras = people.eras;
     const District districts[] = {{true,2,1.5f}, {true,1,-1}, {false,1,2}, {true,0,3},
@@ -909,12 +909,12 @@ void TestDistrictsAndPeople() {
     m.Initialize({Kind::great_person});
     people.classes.resize(4);
     people.present = {{0,none,0,2,20}, {1,none,1,3,20}, {2,none,2,0,20}, {3,none,3,1,20}};
-    c6::great_people::Player player;
+    Simulation::GreatPeople::Player player;
     player.id = 0;
     player.alive = true;
     player.can_earn_great_people = true;
     player.has_spawn_location = [](Id type) { return type != 3; };
-    c6::great_people::GreatPeoplePoints points{people, &player};
+    GameCore::Player::GreatPeoplePoints points{people, &player};
     g.actor.points = &points;
     m.people = &people;
     Check(m.IsClassValid(0, 1) && !m.IsClassValid(0, 2) && m.IsAnyClassValid(0) &&

@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Building_YieldChange.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee650
 void Building_YieldChange::SetBuildingType(const char* buildingType) {
     m_BuildingType = buildingType ? buildingType : "";
-    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
+    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
 }
 
 // Linux XP2 RVA 0x21ee690

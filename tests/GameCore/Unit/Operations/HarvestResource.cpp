@@ -15,11 +15,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::harvest;
-namespace init = c6::initialization;
-namespace ops = c6::skip_turn;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::Harvest;
+namespace init = Simulation::Initialization;
+namespace ops = Simulation::SkipTurn;
+namespace py = Simulation::PlotYield;
 
 constexpr Hash actor = 196610, capital = 65536;
 constexpr Id forest = 0, mining = 0, copper = 0;
@@ -31,38 +31,38 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, ops::Effects, combat::HealthEffects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay{true}, map_rng;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, ops::Effects, Combat::HealthEffects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay{true}, map_rng;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{types};
-    py::Rules yields{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{types};
+    GameCore::Map::Improvement::Yields yields{map, defs};
     py::Player viewer;
-    builder::World build{cities, yields};
-    visibility::Manager sight{game};
-    World w{build, sight};
-    unit_lifetime::Manager lifetime{cities};
-    HarvestResource harvest{w};
-    RemoveFeature remove{w};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World w{build, sight};
+    GameCore::Unit::Manager lifetime{cities};
+    GameCore::Unit::Operations::HarvestResource harvest{w};
+    GameCore::Unit::Operations::XP2::RemoveFeature remove{w};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     std::vector<ops::Event> events;
     std::vector<Id> faith_changes;
     const Plot& p = *map.GetPlot(site);
     py::Plot& plot = yields.plots.at(p.index);
 
     Fixture() {
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
         game.grants = &grants;
         w.lifetime = &lifetime;
         game.allocation = {0};
@@ -70,7 +70,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         game.lists.alive = game.lists.ever_alive = {0};
         game.local_observer = 0;
         sight.Initialize(44, 26, true, false);
-        sight.SetGroupRevealed(visibility::own, 0, p.index, true);
+        sight.SetGroupRevealed(Visibility::own, 0, p.index, true);
         techs.definitions.resize(77);
         techs.nodes = {{mining}};
         techs.iteration = {mining};
@@ -79,13 +79,13 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         culture.iteration = {0, 1};
         grants.types.resize(1);
         auto& def = grants.types.front();
-        def.hash = init::MakeHash("UNIT_BUILDER");
-        def.formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+        def.hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
+        def.formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
         def.base_moves = 2;
         def.build_charges = 3;
         auto& state = grants.State(0);
         state.techs.acquired[mining] = true;
-        state.units.emplace(actor, StartingUnit{0, 0, actor});
+        state.units.emplace(actor, GameCore::Unit::Instance{0, 0, actor});
         state.movement.units.try_emplace(actor);
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
@@ -120,17 +120,17 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         events.clear();
     }
 
-    Record& add_city(Hash id, PlotCoord location) {
+    GameCore::City::Instance& add_city(Hash id, PlotCoord location) {
         auto& result = cities.players[0].cities.try_emplace(id, WorkerCityID{0, id}, roster().religion).first->second;
         result.identity.location = location;
         result.city.ChangePopulation(1);
         return result;
     }
-    Record& city() { return cities.players.at(0).cities.at(capital); }
+    GameCore::City::Instance& city() { return cities.players.at(0).cities.at(capital); }
     init::GrantPlayer& roster() { return grants.players.at(0); }
-    StartingUnit& unit() { return roster().units.at(actor); }
-    movement::Unit& moving() { return roster().movement.units.at(actor); }
-    ops::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
+    GameCore::Unit::Instance& unit() { return roster().units.at(actor); }
+    Simulation::Movement::Unit& moving() { return roster().movement.units.at(actor); }
+    GameCore::Unit::Operations::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
     ops::Result execute(Id id) { return execute(ops::Request{{id}}); }
     ops::Result execute(const ops::Request& request) {
         auto m = manager();
@@ -139,12 +139,12 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         m.formation = &group;
         return m.Execute(request);
     }
-    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected combat"); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
-    void Send(movement::Event) override {}
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected combat"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
+    void Send(Simulation::Movement::Event) override {}
     void Run(init::Step, Id, Id) override {}
     bool AIActive() const override { return false; }
     std::uint32_t ComponentCount() const override { return 0; }
@@ -157,20 +157,20 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id amount) override { faith_changes.push_back(amount); }
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -180,22 +180,22 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
 };
 
 void requests() {
-    const unit_operations::Definitions definitions({{RemoveFeature::GetOperationHash()},
-                                                   {HarvestResource::GetOperationHash()}});
+    const UnitOperations::Definitions definitions({{GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationHash()},
+                                                   {GameCore::Unit::Operations::HarvestResource::GetOperationHash()}});
     Fixture base;
-    unit_operations::Registry registry(definitions);
+    UnitOperations::Registry registry(definitions);
     registry.Initialize();
     registry.Bind(base.context);
     check(BaseRemoveFeature::MakeRequest(base.context).runtime_id == -1 &&
-          HarvestResource::MakeRequest(base.context).runtime_id == -1 &&
-          RemoveFeature::GetOperationType(base.context) == -1, "unregistered operation IDs");
+          GameCore::Unit::Operations::HarvestResource::MakeRequest(base.context).runtime_id == -1 &&
+          GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationType(base.context) == -1, "unregistered operation IDs");
     check(BaseRemoveFeature::Register(registry, base.w), "base feature handler registration");
     registry.Bind(base.context);
     const auto request = BaseRemoveFeature::MakeRequest(base.context);
     check(request == ops::Operation{0} && !request.append && !request.from_user &&
           BaseRemoveFeature::GetOperationType(base.context) == 0 &&
           dynamic_cast<BaseRemoveFeature*>(registry.GetHandler(0)) &&
-          !dynamic_cast<RemoveFeature*>(registry.GetHandler(0)), "base handler and request defaults");
+          !dynamic_cast<GameCore::Unit::Operations::XP2::RemoveFeature*>(registry.GetHandler(0)), "base handler and request defaults");
     base.w.players[0].behavior = {{forest, false, types.gold, 7}};
     base.roster().religion.ChangeFaithHarvestModifier(33);
     check(base.execute(request) == ops::Result::continued && base.plot.feature == -1 &&
@@ -208,18 +208,18 @@ void requests() {
     check(!stale.action && base.unit().build_charges == 2, "stale base chop");
 
     Fixture expansion;
-    unit_operations::Worlds worlds;
+    UnitOperations::Worlds worlds;
     worlds.harvest = &expansion.w;
-    unit_operations::Registry xp2(definitions);
+    UnitOperations::Registry xp2(definitions);
     xp2.Initialize();
     xp2.RegisterAvailable(worlds);
     xp2.Bind(expansion.context);
-    const auto chop_request = RemoveFeature::MakeRequest(expansion.context);
-    const auto harvest_request = HarvestResource::MakeRequest(expansion.context);
+    const auto chop_request = GameCore::Unit::Operations::XP2::RemoveFeature::MakeRequest(expansion.context);
+    const auto harvest_request = GameCore::Unit::Operations::HarvestResource::MakeRequest(expansion.context);
     ops::Request from_hash;
-    check(dynamic_cast<RemoveFeature*>(xp2.GetHandler(0)) && RemoveFeature::GetOperationType(expansion.context) == 0 &&
+    check(dynamic_cast<GameCore::Unit::Operations::XP2::RemoveFeature*>(xp2.GetHandler(0)) && GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationType(expansion.context) == 0 &&
           chop_request == request && xp2.MakeRequest(BaseRemoveFeature::GetOperationHash(), {}, from_hash) &&
-          from_hash == chop_request && HarvestResource::GetOperationType(expansion.context) == 1 &&
+          from_hash == chop_request && GameCore::Unit::Operations::HarvestResource::GetOperationType(expansion.context) == 1 &&
           harvest_request == ops::Operation{1} && !harvest_request.append && !harvest_request.from_user,
           "XP2 replacement preserves base request and resolves resource index");
     expansion.w.players[0].behavior = {{forest, true, types.gold, 7}};
@@ -252,11 +252,11 @@ void eligibility() {
     check(BaseRemoveFeature::GetOperationHash() == 0xd1fde2e6, "base RemoveFeature hash");
     check(f.harvest.hash == 0xf4027acc && f.harvest.GetOperationHash() == f.harvest.hash &&
           f.remove.hash == 0xd1fde2e6 && f.remove.GetOperationHash() == f.remove.hash, "registered hashes");
-    check(NameToFormationClassType(init::MakeHash("FORMATION_CLASS_LAND_COMBAT")) == 0 &&
-          NameToFormationClassType(init::MakeHash("FORMATION_CLASS_SUPPORT")) == 1 &&
-          NameToFormationClassType(init::MakeHash("FORMATION_CLASS_CIVILIAN")) == 2 &&
-          NameToFormationClassType(init::MakeHash("FORMATION_CLASS_NAVAL")) == 3 &&
-          NameToFormationClassType(init::MakeHash("FORMATION_CLASS_AIR")) == 4 &&
+    check(NameToFormationClassType(GameCore::Utilities::MakeHash("FORMATION_CLASS_LAND_COMBAT")) == 0 &&
+          NameToFormationClassType(GameCore::Utilities::MakeHash("FORMATION_CLASS_SUPPORT")) == 1 &&
+          NameToFormationClassType(GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN")) == 2 &&
+          NameToFormationClassType(GameCore::Utilities::MakeHash("FORMATION_CLASS_NAVAL")) == 3 &&
+          NameToFormationClassType(GameCore::Utilities::MakeHash("FORMATION_CLASS_AIR")) == 4 &&
           NameToFormationClassType(1) == -1 && GetFormationClass(f.grants, unit) == 2, "formation classes");
     unit.type = -1;
     check(GetFormationClass(f.grants, unit) == -1, "missing unit row");
@@ -277,9 +277,9 @@ void eligibility() {
               "charges, movement, great person and plot owner");
     }
     f.plot.owner = 0;
-    f.grants.types[0].formation_class = init::MakeHash("FORMATION_CLASS_SUPPORT");
+    f.grants.types[0].formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_SUPPORT");
     check(!m.CanStart(ops::Operation{harvest_id}) && m.CanStart(ops::Operation{chop}), "only harvest checks formation class");
-    f.grants.types[0].formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+    f.grants.types[0].formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
     const py::DistrictState center{0};
     f.plot.district = &center;
     check(!w.CanUnitRemoveFeature(p, &unit, true) && f.remove.CanStart(m, {}, site, true) &&
@@ -298,9 +298,9 @@ void eligibility() {
     check(!w.CanPlayerHarvestResource(p, 0, true, false) && !w.CanPlayerRemoveFeature(p, 0, false),
           "national park");
     tile.national_park = false;
-    world::Fallout fallout{f.map};
-    visibility::Instance local_visibility;
-    cleanup_orders::World cleanup{f.build, fallout, local_visibility};
+    GameCore::Game::Fallout::Manager fallout{f.map};
+    GameCore::Map::Player::Visibility::Instance local_visibility;
+    CleanupOrders::World cleanup{f.build, fallout, local_visibility};
     fallout.OnMapInitialized();
     cleanup.BindBuilder();
     check(fallout.AddFallout(p->index, 1), "contaminate plot");
@@ -358,9 +358,9 @@ void capture() {
 
 void grant_plot() {
     Fixture f;
-    found_city::GrantPlot effect;
+    GameEffects::Effects::GrantPlot effect;
     auto& unit = f.unit();
-    f.cities.workers = [](Record& city) {
+    f.cities.workers = [](GameCore::City::Instance& city) {
         WorkerInputs inputs{city.key};
         inputs.food_surplus_q8 = [] { return 0; };
         return inputs;
@@ -438,10 +438,10 @@ void submerge_units() {
     f.defs.terrains[15].water = true;
     f.defs.resources[copper].valid_terrains = {15};
     f.w.SetResourceType(f.p, copper, 4);
-    wonders::World land{f.build};
-    terrain::Builder terrain{f.w, land};
+    Wonders::World land{f.build};
+    GameCore::Map::Terrain::Builder terrain{f.w, land};
     ResourceClimate carbon;
-    climate::Manager climate{carbon, &f.yields};
+    GameCore::Game::Climate::Manager climate{carbon, &f.yields};
     climate.effects.terrain = &terrain;
     climate.lowlands = {{0, plot}};
     climate.sea_resources = {copper};
@@ -451,17 +451,17 @@ void submerge_units() {
     py::DistrictState state{1};
     f.plot.district = &state;
     DistrictWork district{state, plot};
-    PlayerDistrictProduction player{{}, {}};
-    DistrictProduction districts{player, f.yields, {&district}};
+    GameCore::Player::Districts player{{}, {}};
+    GameCore::City::Districts districts{player, f.yields, {&district}};
     f.city().queue.effects.districts = &districts;
-    f.w.remove_district = [&](Record& city, DistrictWork& d) {
+    f.w.remove_district = [&](GameCore::City::Instance& city, DistrictWork& d) {
         check(&city == &f.city() && &d == &district && climate.IsSubmerged(plot), "resolved submerged district");
         f.plot.district = nullptr;
         log += 'D';
     };
-    unit_pillage::World map{f.build, f};
+    UnitPillage::World map{f.build, f};
     map.routes[plot].type = 0;
-    builder::Routes routes{map, carbon};
+    GameCore::Map::Route::Builder routes{map, carbon};
     f.w.routes = &routes;
     routes.route_changed = [&](PlotCoord, Id type, Id owner) {
         check(type == -1 && owner == -1, "submerged route removal");
@@ -482,7 +482,7 @@ void submerge_units() {
         *out = alternate;
         return 2;
     };
-    moves.placement = [&](ops::Manager& m, PlotCoord to, Hash options, Hash validate) {
+    moves.placement = [&](GameCore::Unit::Operations::Manager& m, PlotCoord to, Hash options, Hash validate) {
         check(&m == &movement && options == 1 && validate == 0 && to == alternate, "alternate placement");
         occupants.RemoveUnit({0, actor}, site, 0);
         occupants.AddUnit({0, actor}, to, 0, f.map);
@@ -494,8 +494,8 @@ void submerge_units() {
     f.grants.types.resize(3);
     f.grants.types[1].spy = true;
     f.grants.types[2].trader = true;
-    const auto add = [&](Hash id, Id type, Id layer) -> StartingUnit& {
-        auto& u = roster.units.emplace(id, StartingUnit{0, type, id, layer}).first->second;
+    const auto add = [&](Hash id, Id type, Id layer) -> GameCore::Unit::Instance& {
+        auto& u = roster.units.emplace(id, GameCore::Unit::Instance{0, type, id, layer}).first->second;
         u.operations.location = site;
         occupants.AddUnit({0, id}, site, layer, f.map);
         return u;
@@ -505,36 +505,36 @@ void submerge_units() {
     spy.operations.queue.emplace_back(ops::Request{{chop}});
     ops::Context spy_context = f.context;
     spy_context.unit_id = spy.id;
-    ops::Manager spy_manager{roster.movement.units[spy.id], spy.operations, nullptr, spy_context, f};
+    GameCore::Unit::Operations::Manager spy_manager{roster.movement.units[spy.id], spy.operations, nullptr, spy_context, f};
     add(actor + 2, 1, 1); // An idle spy is left alone.
     occupants.AddUnit({0, actor + 99}, site, 1, f.map);
-    climate.effects.operations = [&](StartingUnit& unit) -> ops::Manager& {
+    climate.effects.operations = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Operations::Manager& {
         if (&unit == &spy) return spy_manager;
         check(&unit == &f.unit(), "only ordinary unit and active spy use operations");
         return movement;
     };
-    climate.effects.abort_mission = [&](Id mission, ops::Manager& m) {
+    climate.effects.abort_mission = [&](Id mission, GameCore::Unit::Operations::Manager& m) {
         check(&m == &spy_manager && mission == 42 && m.operations.queue.empty(), "clear before abort");
         log += 'S';
     };
     auto& active = add(actor + 3, 2, 2);
     auto& idle = add(actor + 4, 2, 3);
     add(actor + 5, 0, 4);
-    trade::Manager trade{f.map};
+    GameCore::Trade::Manager trade{f.map};
     climate.effects.trade = &trade;
     const WorkerCityID from{0, capital}, to{1, capital};
     trade.cities = {{from, plot - 1}, {to, plot + 1}};
     trade.players[0].units = {{{0, active.id}, plot, from, to}, {{0, idle.id}, plot}};
     trade.graph.AddPath(from, to, {plot - 1, plot, plot + 1});
-    trade::Route route;
+    GameCore::Trade::Route route;
     route.Initialize(0, 1, {0, active.id}, from, to, 6);
     trade.graph.AddRoute(from, to, route);
-    trade.effects.placement = [&](trade::Unit& u, Id dest, Id) {
+    trade.effects.placement = [&](GameCore::Unit::Trade& u, Id dest, Id) {
         check(dest == plot - 1, "trader returns to own city");
         u.plot = dest;
         log += u.key.id == active.id ? 'A' : 'I';
     };
-    trade.effects.ended = [&](const trade::Route&, bool expired) {
+    trade.effects.ended = [&](const GameCore::Trade::Route&, bool expired) {
         check(!expired, "cancel active route");
         log += 'C';
     };
@@ -585,29 +585,29 @@ void impassable_city() {
           w.GetDistrictZonedAtLocation(q, index + 1) == -1, "append in definition order, first zone");
     py::DistrictState state{1};
     DistrictWork district{state, index};
-    PlayerDistrictProduction player{{}, {}};
-    DistrictProduction districts{player, f.yields, {&district}};
+    GameCore::Player::Districts player{{}, {}};
+    GameCore::City::Districts districts{player, f.yields, {&district}};
     q.effects.districts = &districts;
     f.plot.district = &state;
     check(!IsCityCenter(nullptr, district, f.map) && !IsCityCenter(&city, district, f.map),
           "parent location decides city center");
     std::string order;
-    w.remove_district = [&](Record& parent, DistrictWork& work) {
+    w.remove_district = [&](GameCore::City::Instance& parent, DistrictWork& work) {
         check(&parent == &city && &work == &district, "district resolution");
         f.plot.district = nullptr;
         order += 'D';
     };
-    w.dequeue_district = [&](Record&, Id type) {
+    w.dequeue_district = [&](GameCore::City::Instance&, Id type) {
         q.SetZoningPlot(type, -1);
         order += char('0' + type);
     };
     city.buildings.entries.resize(3);
     city.buildings.entries[1].location = index;
-    w.wonder_at = [&](const CityBuildings& b, Id plot) {
+    w.wonder_at = [&](const GameCore::City::Buildings& b, Id plot) {
         check(&b == &city.buildings && plot == index, "wonder at plot");
         return 1;
     };
-    w.remove_building = [&](Record&, Id type) {
+    w.remove_building = [&](GameCore::City::Instance&, Id type) {
         check(type == 1, "wonder removed");
         order += 'W';
     };
@@ -640,7 +640,7 @@ void impassable_city() {
     f.plot.district = &state;
     q.zoning_plots[0] = index;
     city.buildings.entries[1].location = index;
-    w.destroy_city_and_move_capital = [&](Record& c, bool flag) {
+    w.destroy_city_and_move_capital = [&](GameCore::City::Instance& c, bool flag) {
         check(&c == &city && !flag, "city center destruction");
         q.effects.delayed_death = true;
         order += 'X';
@@ -656,14 +656,14 @@ void impassable_units() {
     auto& w = f.w;
     std::string order;
     const Id index = f.p.index;
-    culture_operations::NationalParks parks{f.build};
+    GameCore::Game::NationalParks parks{f.build};
     parks.parks.emplace_back().plots = {index, index + 1};
     f.build.tiles[index].national_park = true;
     parks.removed = [&](Id, PlotCoord) { order += 'P'; };
     w.parks = &parks;
-    unit_pillage::World map{f.build, f};
+    UnitPillage::World map{f.build, f};
     ResourceClimate account;
-    builder::Routes routes{map, account};
+    GameCore::Map::Route::Builder routes{map, account};
     map.routes[index].type = 1;
     w.routes = &routes;
     routes.route_changed = [&](PlotCoord loc, Id type, Id owner) {
@@ -677,14 +677,14 @@ void impassable_units() {
     f.build.definitions.resize(1);
     f.plot.improvement = 0;
     f.build.destroyed = [&](const Plot&, Id, Id, bool) { order += 'I'; };
-    f.cities.dispatch = [&](found_city::Step step, Record*, StartingUnit* unit, Id) {
-        if (step == found_city::Step::delayed_death) order += char('0' + unit->layer);
+    f.cities.dispatch = [&](FoundCity::Step step, GameCore::City::Instance*, GameCore::Unit::Instance* unit, Id) {
+        if (step == FoundCity::Step::delayed_death) order += char('0' + unit->layer);
     };
     auto& units = f.roster().units;
     auto& occupants = f.grants.occupants;
     for (Id layer : {0, 1, 2, 3, 4}) {
         const Hash id = actor + 1 + layer;
-        auto& u = units.emplace(id, StartingUnit{0, 0, id, layer}).first->second;
+        auto& u = units.emplace(id, GameCore::Unit::Instance{0, 0, id, layer}).first->second;
         f.roster().movement.units.try_emplace(id);
         u.operations.location = site;
         occupants.AddUnit({0, id}, site, layer, f.map);
@@ -717,7 +717,7 @@ void map_changes() {
         check(owner == 0 && raw == f.sight.GetRevealedResourceType(owner, f.p.index), "reveal signal");
         signals.push_back(raw);
     };
-    f.sight.effects.propagate = [&](Id, Id, visibility::State, Hash mask, bool, Id, Id, auto) {
+    f.sight.effects.propagate = [&](Id, Id, Visibility::State, Hash mask, bool, Id, Id, auto) {
         check(mask == 4, "resource refresh mask");
         signals.push_back(8);
     };

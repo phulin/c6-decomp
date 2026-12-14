@@ -1,7 +1,7 @@
 #include "GameCore/Rules/Governments/Instance.hpp"
 #include "Serialization/MessageStream.hpp"
 
-namespace c6::rules::governments {
+namespace GameCore::Rules::Governments {
 
 // Linux XP2 RVA 0x2bea760
 Instance::Instance() : last_read_version(0) {}
@@ -28,9 +28,9 @@ void Instance::InitializePostLoad() {}
 void Instance::Uninitialize(std::unique_ptr<Instance>& owner) { owner.reset(); }
 
 // Linux XP2 RVA 0x2bea790
-void Instance::Read(std::istream& input) { message_stream::Read(input, last_read_version); }
+void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }
 
 // Linux XP2 RVA 0x2bea7a0
 void Instance::Write(std::ostream&) {}
 
-} // namespace c6::rules::governments
+} // namespace GameCore::Rules::Governments

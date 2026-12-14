@@ -13,11 +13,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     AssignCityProperty();
     ~AssignCityProperty() override;
-    using CityEffect::Apply;
-    using CityEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::found_city::Record&) override;
-    bool Remove(c6::found_city::Record&) override;
+    using GameEffects::Effects::CityEffect::Apply;
+    using GameEffects::Effects::CityEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::City::Instance&) override;
+    bool Remove(GameCore::City::Instance&) override;
 private:
     uint32_t m_Key;  // 0x8
     std::string m_Value;  // 0x10

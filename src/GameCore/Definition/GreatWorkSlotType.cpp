@@ -1,12 +1,12 @@
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fdc40
 void GreatWorkSlotType::SetGreatWorkSlotType(const char* greatWorkSlotType) {
     m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
-    m_GreatWorkSlotTypeHash = greatWorkSlotType ? c6::initialization::MakeHash(greatWorkSlotType) : 0;
+    m_GreatWorkSlotTypeHash = greatWorkSlotType ? GameCore::Utilities::MakeHash(greatWorkSlotType) : 0;
 }
 
 // Linux XP2 RVA 0x2239280

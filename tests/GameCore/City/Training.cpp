@@ -15,8 +15,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Initialization;
+using GameCore::Utilities::MakeHash;
 
 constexpr PlotCoord center{18, 11}, east{19, 11}, west{17, 11};
 constexpr Id scout = 20;
@@ -27,41 +28,41 @@ void Check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : Effects, religion::FaithEffects, movement::Reporter, religion::Effects {
-    Configuration config;
-    Processor turns;
-    Random gameplay, map_random;
-    Map map{44, 26, true, false};
+struct Fixture : Effects, Simulation::Religion::FaithEffects, Simulation::Movement::Reporter, Simulation::Religion::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor turns;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{44, 26, true, false};
     Initializer game{config, turns, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
     GrantPlayer& player = Init();
-    congress::Player congress;
-    std::array<stats::UnitDefinition, count> stats_defs{};
-    stats::Stats stats{player.treasury, congress, {}, {}, stats_defs};
+    GameCore::Player::Congress congress;
+    std::array<Stats::UnitDefinition, count> stats_defs{};
+    GameCore::Player::Stats stats{player.treasury, congress, {}, {}, stats_defs};
     City city{3, 0};
-    CityBuildQueue queue;
+    GameCore::City::BuildQueue queue;
     PlayerUnitProduction costs;
     std::array<TrainingDefinition, count> defs{};
     UnitTraining training{defs, costs, &city};
     CityTraining live{grants, stats, 0, 65536, center};
-    religion::CityReligion city_religion;
-    religion::GameReligion religions{map, *this};
-    religion::FaithInputs faith_inputs{faith};
+    GameCore::City::Religion city_religion;
+    GameCore::Game::Religion religions{map, *this};
+    Simulation::Religion::FaithInputs faith_inputs{faith};
     CityPurchase purchase{queue, 65536, player.treasury, player.religion, faith_inputs, *this};
-    plot_yield::Definitions plot_defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules plots{map, plot_defs};
+    GameCore::AI::ValueManager plot_defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields plots{map, plot_defs};
     ZoningDefinition zones[2]{};
-    PlayerDistrictProduction district_costs{zones, {10, 10}};
-    plot_yield::DistrictState a{0, true}, b{1, true};
+    GameCore::Player::Districts district_costs{zones, {10, 10}};
+    PlotYield::DistrictState a{0, true}, b{1, true};
     DistrictWork first{a, 503, 10, nullptr, 2}, second{b, 501, 10, nullptr, 2};
-    DistrictProduction districts{district_costs, plots, {}, 502};
+    GameCore::City::Districts districts{district_costs, plots, {}, 502};
 
     GrantPlayer& Init() {
-        config.slots[0] = Slot{3, 0x1234, 0xabcd, major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 0x1234, 0xabcd, major};
         grants.types.resize(count);
         return grants.State(0);
     }
@@ -71,7 +72,7 @@ struct Fixture : Effects, religion::FaithEffects, movement::Reporter, religion::
         gameplay.Initialize(3017048674u);
         gameplay.calls = 601;
         gameplay.SetSynchronous(true);
-        grants.plot = [](const StartingUnit&, const Map::Plot&) { return PlacementPlot{}; };
+        grants.plot = [](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&) { return PlacementPlot{}; };
         for (Hash i = 0; i < count; ++i) {
             auto& type = grants.types[i];
             type.hash = i == scout ? scout_hash : 0x10000 + i;
@@ -93,7 +94,7 @@ struct Fixture : Effects, religion::FaithEffects, movement::Reporter, religion::
         live.religions = &religions;
     }
 
-    StartingUnit* Create(Id type = scout, Id formation = 0) {
+    GameCore::Unit::Instance* Create(Id type = scout, Id formation = 0) {
         return live.CreateUnit(&training, &districts, type, center, formation, false);
     }
 
@@ -107,23 +108,23 @@ struct Fixture : Effects, religion::FaithEffects, movement::Reporter, religion::
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(Error, Hash) override { throw std::runtime_error("setup failed"); }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -136,7 +137,7 @@ void CheckScout() {
         f.grants.InitUnit(0, 0, center);
         f.grants.InitUnit(0, 21, east);
         std::string trace;
-        f.grants.dispatch = [&](GrantStep step, Id owner, StartingUnit* unit, Id value) {
+        f.grants.dispatch = [&](GrantStep step, Id owner, GameCore::Unit::Instance* unit, Id value) {
             if (step == GrantStep::game_unit) {
                 Check(owner == 0 && value == 65536 && !unit->operations.location.IsValid(),
                       "originating city reaches the pre-placement signal");
@@ -145,7 +146,7 @@ void CheckScout() {
             if (step == GrantStep::player_unit) trace += 'P';
             if (step == GrantStep::entry_effects) trace += 'E';
         };
-        f.live.created = [&](StartingUnit& u, Hash city) {
+        f.live.created = [&](GameCore::Unit::Instance& u, Hash city) {
             Check(city == 65536 && u.operations.location == center && !f.stats.GetNumUnitsConstructed(scout),
                   "city signal between placement and stats");
             trace += 'C';
@@ -190,19 +191,19 @@ void CheckScout() {
 }
 
 void CheckCopyTraining() {
-    using namespace c6::production_modifiers;
+    using namespace Simulation::ProductionModifiers;
     Fixture f;
     auto& q = f.queue;
-    TagRepository tags{{"UNIT_SCOUT"}, {"TEST_TAG"}, {{scout_hash, 0}}, {{0, 0}}};
+    GameCore::Tag::Repository tags{{"UNIT_SCOUT"}, {"TEST_TAG"}, {{scout_hash, 0}}, {{0, 0}}};
     f.training.tags = &tags;
     f.defs[scout].type = "UNIT_SCOUT";
     f.defs[scout].hash = scout_hash;
     f.defs[scout].formation_class = 1;
     CompletionYields rates{{0, 0}};
     f.training.completion_yields = &rates;
-    GrantCityYieldUnitCreated yield;
-    AdjustExtraUnitCopy copy;
-    AdjustExtraUnitCopyTag tagged;
+    GameEffects::Effects::GrantCityYieldUnitCreated yield;
+    GameEffects::Effects::AdjustExtraUnitCopy copy;
+    GameEffects::Effects::AdjustExtraUnitCopyTag tagged;
     Check(yield.Initialize({.yield = 1, .unit_production_percent_q8 = 10 * 256 + 1}) && yield.Apply(rates) &&
         copy.Initialize({.amount_q8 = 256, .unit = scout}) && copy.Apply(f.training) &&
         tagged.Initialize({.amount_q8 = 256, .tag = "TEST_TAG"}) && tagged.Apply(q) &&
@@ -296,7 +297,7 @@ void CheckPlacement() {
     Check(f.Create()->operations.location == center, "enemy occupied district");
     f.districts.district_occupied = {};
     Check(f.Create()->operations.location == east, "stackable bypass");
-    f.grants.plot = [](const StartingUnit&, const Map::Plot&) {
+    f.grants.plot = [](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&) {
         return PlacementPlot{.impassable = true};
     };
     const auto before = f.stats.GetNumUnitsConstructed(scout);
@@ -306,7 +307,7 @@ void CheckPlacement() {
           f.grants.occupants.GetUnits(east, 2).size() == 2, "rejected placement keeps roster and stats");
 
     Fixture sea;
-    sea.grants.plot = [](const StartingUnit&, const Map::Plot&) {
+    sea.grants.plot = [](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&) {
         return PlacementPlot{.city_domain_valid = true};
     };
     sea.first.military_domain = sea.defs[scout].domain = sea.grants.types[scout].domain = 0;
@@ -348,7 +349,7 @@ void CheckCreationBindings() {
     auto& def = f.defs[scout];
     def.tracks_religion = true;
     def.stackable = true;
-    found_city::World world{f.grants, f.religions};
+    GameCore::City::Placement world{f.grants, f.religions};
     auto& city = *world.Create(0, {});
     f.training.city = &city.city;
     live.territory = &world;
@@ -388,12 +389,12 @@ void CheckCreationExits() {
     Check(!f.Create() && f.player.units.empty() && f.player.unit_slots.serial == 0,
           "unresolved initialization hash skips allocation");
     def.hash = scout_hash;
-    f.grants.dispatch = [&](GrantStep step, Id, StartingUnit*, Id) {
+    f.grants.dispatch = [&](GrantStep step, Id, GameCore::Unit::Instance*, Id) {
         if (step == GrantStep::player_unit) def.tracks_religion = true;
     };
     f.costs.entries[scout].cost = 11;
     bool created = false;
-    live.created = [&](StartingUnit&, Hash) { created = true; };
+    live.created = [&](GameCore::Unit::Instance&, Hash) { created = true; };
     Check(!f.Create(scout, 1) && f.player.units.size() == 1 && !created &&
           f.player.units.at(65536).military_formation == 1 &&
           !f.player.units.at(65536).operations.location.IsValid() &&
@@ -405,7 +406,7 @@ void CheckCreationExits() {
     scratch.game.scratch_player.scratch = true;
     auto& owner = scratch.grants.State(Initializer::scratch_id);
     scratch.stats.player = &owner;
-    scratch.live.created = [&](StartingUnit&, Hash) { created = true; };
+    scratch.live.created = [&](GameCore::Unit::Instance&, Hash) { created = true; };
     Check(scratch.Create() && !created && owner.units.size() == 1 &&
           scratch.stats.GetNumUnitsConstructed(scout) == 1 && scratch.gameplay.calls == 601,
           "scratch owner skips only the city creation signal");
@@ -442,7 +443,7 @@ void CheckDomains() {
     Check(f.queue.IsValidDomainForUnit(scout) && f.purchase.CanPlaceAtLocation(scout, 502),
           "training and purchases share coastal permission without a territory binding");
     f.training.sea_domain_valid = false;
-    found_city::World world{f.grants, f.religions};
+    GameCore::City::Placement world{f.grants, f.religions};
     world.plots.resize(f.map.GetPlotCount());
     world.plots[502].city = true;
     world.plots[503].water = true;
@@ -453,7 +454,7 @@ void CheckDomains() {
     Check(f.purchase.CanPlaceUnit(scout), "small lake enables sea domain at center");
     f.a.complete = true;
     f.a.pillaged = false;
-    f.grants.plot = [](const StartingUnit&, const Map::Plot&) {
+    f.grants.plot = [](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&) {
         return PlacementPlot{.city_domain_valid = true};
     };
     f.grants.InitUnit(0, scout, east);
@@ -471,14 +472,14 @@ void CheckReligion() {
     f.defs[scout].tracks_religion = true;
     f.districts.districts = {&f.first, &f.second};
     f.zones[0].allows_holy_city = true;
-    religion_effects::AdjustCityReligionExtraPromotions extra;
+    GameEffects::Effects::AdjustCityReligionExtraPromotions extra;
     Check(extra.Initialize() && !extra.amount && extra.Initialize(767) && extra.Apply(f.city_religion),
           "extra promotion amount uses whole units");
     Check(!f.Create() && f.player.units.empty() && !f.stats.GetNumUnitsConstructed(scout),
           "religion required before allocation");
-    religion::CityView view{f.city, f.player.religion, west};
-    religion::CityReligion other{.parent = &view, .majority = 3};
-    religion::CityReligion* cities[]{&other};
+    Simulation::Religion::CityView view{f.city, f.player.religion, west};
+    GameCore::City::Religion other{.parent = &view, .majority = 3};
+    GameCore::City::Religion* cities[]{&other};
     f.religions.ever_alive_cities = cities;
     auto* unit = f.Create();
     Check(unit->operations.location == east && f.player.movement.units.at(unit->id).religion == 3 &&
@@ -490,7 +491,7 @@ void CheckReligion() {
           "training retains the initialized unit's religion, strength and charges");
     CityTraining::ChangeStoredPromotions(*unit, INT32_MAX);
     Check(unit->stored_promotions == INT32_MIN + 1, "stored promotion addition wraps");
-    const religion::ReligionData religions[]{{4, 0, east}};
+    const GameCore::Game::ReligionData religions[]{{4, 0, east}};
     f.religions.religions = religions;
     Check(extra.Remove(f.city_religion) && !f.city_religion.GetNumExtraPromotions() &&
           extra.Initialize(-1) && extra.Apply(f.city_religion) && f.city_religion.GetNumExtraPromotions() == -1,
@@ -543,16 +544,16 @@ void CheckUnitManager() {
           f.costs.entries[1].cost == 15 && f.costs.entries.back().cost == 7 &&
           !f.costs.entries.back().resource_cost, "full production and resource cost refresh");
 
-    struct Reports final : movement::Reporter {
-        std::vector<movement::Event> events;
-        void Send(movement::Event event) override { events.push_back(event); }
+    struct Reports final : Simulation::Movement::Reporter {
+        std::vector<Simulation::Movement::Event> events;
+        void Send(Simulation::Movement::Event event) override { events.push_back(event); }
     } reports;
     manager.DoTechUpdates(reports);
     Check(reports.events.empty(), "no technology work on empty roster");
     auto& moving = f.player.movement;
     constexpr Hash active = 0x30000, delayed = 0x10001, detached = 0x20002;
     for (auto key : {active, delayed, detached}) {
-        f.player.units.emplace(key, StartingUnit{0, 0, key});
+        f.player.units.emplace(key, GameCore::Unit::Instance{0, 0, key});
         moving.units[key].remaining_q8 = 256;
         moving.units[key].can_embark = true;
         if (key != detached) {
@@ -563,7 +564,7 @@ void CheckUnitManager() {
     f.player.units.at(delayed).operations.delayed_death = true;
     manager.DoTechUpdates(reports);
     Check(moving.formations.at(active).can_embark && !moving.formations.at(delayed).can_embark &&
-          reports.events == std::vector<movement::Event>{{movement::EventType::unit_moves, active, 256}},
+          reports.events == std::vector<Simulation::Movement::Event>{{Simulation::Movement::EventType::unit_moves, active, 256}},
           "technology updates skip delayed death and absent formations");
     manager.UpdateTechUnlocks(delayed, reports);
     Check(moving.formations.at(delayed).can_embark && reports.events.size() == 2 &&
@@ -573,11 +574,11 @@ void CheckUnitManager() {
 void CheckFormationAndCost() {
     Fixture f;
     std::vector<Hash> trace;
-    f.live.formation_report = [&](Hash event, const StartingUnit& unit) {
+    f.live.formation_report = [&](Hash event, const GameCore::Unit::Instance& unit) {
         Check(unit.military_formation == static_cast<Id>(unit.health.formation), "combat rank before report");
         trace.push_back(event);
     };
-    f.live.formation_signal = [&](const StartingUnit& unit) { trace.push_back(unit.military_formation); };
+    f.live.formation_signal = [&](const GameCore::Unit::Instance& unit) { trace.push_back(unit.military_formation); };
     auto& def = f.defs[scout];
     def.model = 0;
     def.parameter = 7;
@@ -632,7 +633,7 @@ void CheckAcquisitionCosts() {
     f.culture.iteration = {0, 1};
     auto& state = f.player;
     state.techs.Reset(f.techs);
-    state.culture = civics::PlayerCulture{f.culture, &owner};
+    state.culture = GameCore::Player::Culture{f.culture, &owner};
     std::array<PromotionUnitType, count> types{};
     PlayerPromotions promotions{f.gameplay, 5, types, {}};
     UnitManager units{state, f.training, promotions};
@@ -645,7 +646,7 @@ void CheckAcquisitionCosts() {
     f.zones[0].parameter = 200;
     f.zones[0].cost = 100;
     constexpr Hash key = 0x10000;
-    state.units.emplace(key, StartingUnit{0, 0, key});
+    state.units.emplace(key, GameCore::Unit::Instance{0, 0, key});
     auto& unit = state.movement.units[key];
     unit.can_embark = true;
     unit.formation = key;
@@ -654,14 +655,14 @@ void CheckAcquisitionCosts() {
     const auto costs = [&](Id unit_cost, Id district_cost) {
         return f.costs.GetCost(scout) == unit_cost && f.district_costs.GetCost(0) == district_cost;
     };
-    constexpr plot_yield::YieldTypes yields{0, 1, 2, 3, 4, 5};
+    constexpr PlotYield::YieldTypes yields{0, 1, 2, 3, 4, 5};
     state.techs.queue = {0};
     state.culture.queue = {1};
     f.grants.GrantYield(0, yields.science, 20 * 256 - 1, yields);
     state.techs.SetTech(f.techs, 2, true);
     Check(costs(30, 10) && !formation.can_embark, "partial research and inactive node leave costs alone");
-    using enum research::ResearchStep;
-    state.research_effects.dispatch = [&](research::ResearchStep step, Id) {
+    using enum Simulation::Research::ResearchStep;
+    state.research_effects.dispatch = [&](Research::ResearchStep step, Id) {
         if (step == unit_costs) Check(costs(49, 10) && !formation.can_embark, "unit costs first");
         if (step == unit_tech_updates) Check(costs(49, 10) && formation.can_embark, "formation before districts");
         if (step == district_costs) Check(costs(49, 133), "district cost before global signal");
@@ -692,7 +693,7 @@ void CheckLiveEligibility() {
     f.culture.nodes = {{0}};
     auto& player = f.player;
     player.techs.Reset(f.techs);
-    player.culture = civics::PlayerCulture{f.culture};
+    player.culture = GameCore::Player::Culture{f.culture};
     auto& q = f.queue;
     auto& def = f.defs[scout];
     def.technology = 0;
@@ -721,7 +722,7 @@ void CheckLiveEligibility() {
     f.training.SetCanEverTrain({major, true, {}, {{7}}});
     Check(player.GetBuildUnit(1) == 2 && !f.training.CanEverTrain(1) && f.training.GetNextUpgrade(def) == 2 &&
           q.CanTrain(scout, 0, false), "grant roster, upgrades and admission share replacement table");
-    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 0, 50}}};
+    GameCore::Player::Resources stock{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 0, 50}}};
     f.training.resources = &stock;
     stock.Stock()[0].amounts[0] = 6;
     stock.Stock()[0].reserved = 3;
@@ -830,15 +831,15 @@ void CheckTrainingRestrictions() {
     f.costs.launched_inquisition = true;
     Check(eligible(), "inquisition launched");
 
-    CityCitizens citizens;
-    plot_yield::CityState state{{0, 65536}, 502};
-    CityBuildQueue other;
+    GameCore::City::Citizens citizens;
+    PlotYield::CityState state{{0, 65536}, 502};
+    GameCore::City::BuildQueue other;
     CityYields local{f.city, citizens, q, f.plots, state}, remote{f.city, citizens, other, f.plots, state};
     const CityYields* cities[]{&local, &remote};
     f.stats.cities = cities;
     q.entries = {{{ProductionKind::unit, scout}}};
     def.trader = true;
-    trade::Player trade;
+    GameCore::Player::Trade trade;
     f.costs.trade = &trade;
     Check(!eligible() && preview(), "trader capacity only in execution");
     trade.capacity = 1;
@@ -849,7 +850,7 @@ void CheckTrainingRestrictions() {
     f.costs.free_cities = true;
     Check(!eligible(), "Free Cities cannot train traders");
     def.trader = false;
-    PlayerEspionage spies{0};
+    GameCore::Player::Espionage spies{0};
     f.costs.espionage = &spies;
     spies.ChangeSpyCapacity(1);
     def.spy = true;
@@ -865,27 +866,27 @@ void CheckTrainingRestrictions() {
 
 void CheckSpecialUnits() {
     Fixture f;
-    ObjectPairing pairing;
+    GameCore::ObjectPairing::Manager pairing;
     CaptureDistrict airport{{0, 3, 65536}, 502, 1};
     f.live.pairing = &pairing;
-    std::vector<NotificationTarget> keys(f.map.GetPlotCount(), ObjectPairing::invalid);
+    std::vector<GameCore::Player::ComponentID> keys(f.map.GetPlotCount(), GameCore::ObjectPairing::Manager::invalid);
     keys[502] = airport.key;
     TrainingDistricts districts{f.map, keys};
     districts.players[0] = {&airport, 1};
     f.live.district_map = &districts;
-    Check(districts.GetDistrict(center) == airport.key && districts.GetDistrict(invalid) == ObjectPairing::invalid &&
+    Check(districts.GetDistrict(center) == airport.key && districts.GetDistrict(invalid) == GameCore::ObjectPairing::Manager::invalid &&
           districts.GetDistrict(0, 65536) == &airport && !districts.GetDistrict(0, 42) &&
           !districts.GetDistrict(1, 65536), "district keys and player managers");
     Check(districts.GetDistrict(502u) == airport.key &&
           districts.GetDistrictXY(center.x, center.y) == airport.key &&
-          districts.GetDistrict(UINT32_MAX) == ObjectPairing::invalid &&
-          districts.GetDistrictXY(invalid.x, invalid.y) == ObjectPairing::invalid &&
+          districts.GetDistrict(UINT32_MAX) == GameCore::ObjectPairing::Manager::invalid &&
+          districts.GetDistrictXY(invalid.x, invalid.y) == GameCore::ObjectPairing::Manager::invalid &&
           !districts.GetDistrictAt(UINT32_MAX) && !districts.GetDistrictAt(503u) &&
           districts.GetDistrictAt(502u) == &airport, "indexed district and coordinate overloads");
     Check(!districts.GetDistrictAt(invalid) && !districts.GetDistrictAt(east) &&
           districts.GetDistrictAt(center) == &airport, "district resolution");
     f.defs[1].domain = f.grants.types[1].domain = f.stats_defs[1].domain = 1;
-    pairing.report = [&](Hash, NotificationTarget, NotificationTarget unit) {
+    pairing.report = [&](Hash, GameCore::Player::ComponentID, GameCore::Player::ComponentID unit) {
         Check(!f.player.units.at(unit.id).operations.location.IsValid(), "pair before placement");
     };
     f.first.plot = 502;
@@ -908,13 +909,13 @@ void CheckSpecialUnits() {
     f.grants.types[2].archaeologist = true;
     f.defs[2].prerequisite_buildings = buildings;
     std::vector<Id> events;
-    f.live.home_subscription = [&](StartingUnit& unit, bool subscribe) {
+    f.live.home_subscription = [&](GameCore::Unit::Instance& unit, bool subscribe) {
         events.push_back(subscribe ? unit.archaeology.home_building : -unit.archaeology.home_building);
     };
-    CityBuildings owned;
+    GameCore::City::Buildings owned;
     owned.entries.resize(9);
-    identity::CulturalIdentity identity{f.city, 0, center};
-    relics::Buildings works{identity, owned};
+    GameCore::City::CulturalIdentity identity{f.city, 0, center};
+    Relics::Buildings works{identity, owned};
     works.works.push_back({7, {{1, 2}}});
     f.training.great_works = &works;
     Check(!f.queue.CanTrain(2, 0, false, false, true), "building required even for preview");

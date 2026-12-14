@@ -89,7 +89,7 @@ void player_signal_lifetime() {
         });
     };
     {
-        c6::initialization::PlayerSignals player;
+        GameCore::Player::Signals player;
         player.civic_completed.Subscribe([t = token(1)](int) {});
         player.needs_unit_efficiency.Subscribe([t = token(2)](auto) { return false; }).clear();
         player.start_new_turn.Subscribe([t = token(3)](auto) { return true; }).clear();

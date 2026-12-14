@@ -6,9 +6,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::trade;
-namespace req = c6::requirements;
-namespace mods = c6::modifiers;
+using namespace Simulation::Trade;
+namespace req = Simulation::Requirements;
+namespace mods = Simulation::Modifiers;
 constexpr CityID home{0, 4}, other{1, 4}, third{2, 5};
 
 void check(bool value, const char* msg) {
@@ -16,15 +16,15 @@ void check(bool value, const char* msg) {
 }
 
 struct Fixture {
-    c6::Map map{5, 1, false, false};
-    Manager game{map};
+    GameCore::Map::IInstance map{5, 1, false, false};
+    GameCore::Trade::Manager game{map};
     RouteSignals signals;
-    Route route{};
-    c6::congress::Emergency emergency{};
+    GameCore::Trade::Route route{};
+    GameCore::Emergency::Instance emergency{};
     std::optional<RouteQueries::Alliance> pair{{1, 0}};
-    mods::Object context = std::make_shared<mods::ModifierObject>(1);
-    mods::Object subject = std::make_shared<mods::ModifierObject>(2);
-    req::Parameters args{std::make_shared<req::Definition>(), context, subject};
+    mods::Object context = std::make_shared<GameEffects::Objects::ModifierObject>(1);
+    mods::Object subject = std::make_shared<GameEffects::Objects::ModifierObject>(2);
+    req::Parameters args{std::make_shared<GameEffects::SimpleRequirementDefinition>(), context, subject};
     RouteQueries query{game, signals,
         [&](auto obj) { return obj == context ? pair : std::nullopt; },
         [&](auto obj) { return obj == context ? &emergency : nullptr; },
@@ -39,8 +39,8 @@ struct Fixture {
         game.players[1].city_state = true;
         game.players[1].major = false;
         game.players[0].units.push_back({{0, 8}, 0});
-        game.effects.started = [&](const Route& r) { signals.started.Emit(r.origin, r.destination); };
-        game.effects.ended = [&](const Route& r, bool) { signals.ended.Emit(r.destination.owner, r.origin); };
+        game.effects.started = [&](const GameCore::Trade::Route& r) { signals.started.Emit(r.origin, r.destination); };
+        game.effects.ended = [&](const GameCore::Trade::Route& r, bool) { signals.ended.Emit(r.destination.owner, r.origin); };
         game.base_range = 4;
         route.origin = home;
         route.destination = other;
@@ -51,60 +51,60 @@ struct Fixture {
 
 void constants() {
     Fixture f;
-    TradeRouteBetweenAllianceMembers alliance{f.query};
-    TradeRouteBetweenEmergencyMemberAndTarget target{f.query};
-    TradeRouteBetweenEmergencyMembers members{f.query};
-    TradeRouteDestinationIsCityState minor{f.query};
-    check(alliance.OnInitialize(f.args) && alliance.Test() == req::AlwaysMet &&
-          target.OnInitialize(f.args) && target.Test() == req::AlwaysMet &&
-          members.OnInitialize(f.args) && members.Test() == req::NeverMet &&
-          minor.OnInitialize(f.args) && minor.Test() == req::AlwaysMet, "member and target");
-    auto inverse = std::make_shared<req::Definition>();
+    GameEffects::Requirements::TradeRouteBetweenAllianceMembers alliance{f.query};
+    GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget target{f.query};
+    GameEffects::Requirements::TradeRouteBetweenEmergencyMembers members{f.query};
+    GameEffects::Requirements::TradeRouteDestinationIsCityState minor{f.query};
+    check(alliance.OnInitialize(f.args) && alliance.Test() == GameEffects::RequirementState::AlwaysMet &&
+          target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::AlwaysMet &&
+          members.OnInitialize(f.args) && members.Test() == GameEffects::RequirementState::NeverMet &&
+          minor.OnInitialize(f.args) && minor.Test() == GameEffects::RequirementState::AlwaysMet, "member and target");
+    auto inverse = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     inverse->inverse = true;
-    req::Leaf captured = std::make_shared<TradeRouteDestinationIsCityState>(f.query);
+    req::Leaf captured = std::make_shared<GameEffects::Requirements::TradeRouteDestinationIsCityState>(f.query);
     check(captured->Initialize({inverse, f.context, f.subject}) && !captured->IsActive() &&
-          captured->GetState() == req::NeverMet, "constant route evaluated with inversion");
+          captured->GetState() == GameEffects::RequirementState::NeverMet, "constant route evaluated with inversion");
     std::swap(f.route.origin, f.route.destination);
-    check(captured->GetState() == req::NeverMet && captured->Initialize({inverse, f.context, f.subject}) &&
-          captured->GetState() == req::AlwaysMet, "registry holds result until reinitialized");
-    check(minor.Test() == req::AlwaysMet && minor.OnInitialize(f.args) && minor.Test() == req::NeverMet,
+    check(captured->GetState() == GameEffects::RequirementState::NeverMet && captured->Initialize({inverse, f.context, f.subject}) &&
+          captured->GetState() == GameEffects::RequirementState::AlwaysMet, "registry holds result until reinitialized");
+    check(minor.Test() == GameEffects::RequirementState::AlwaysMet && minor.OnInitialize(f.args) && minor.Test() == GameEffects::RequirementState::NeverMet,
           "destination snapshot only taken on initialization");
-    check(alliance.OnInitialize(f.args) && alliance.Test() == req::AlwaysMet &&
-          target.OnInitialize(f.args) && target.Test() == req::AlwaysMet, "reverse direction");
+    check(alliance.OnInitialize(f.args) && alliance.Test() == GameEffects::RequirementState::AlwaysMet &&
+          target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::AlwaysMet, "reverse direction");
     f.route.origin = third;
-    check(members.OnInitialize(f.args) && members.Test() == req::AlwaysMet &&
-          target.OnInitialize(f.args) && target.Test() == req::NeverMet &&
-          alliance.OnInitialize(f.args) && alliance.Test() == req::NeverMet, "members excluding target");
+    check(members.OnInitialize(f.args) && members.Test() == GameEffects::RequirementState::AlwaysMet &&
+          target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::NeverMet &&
+          alliance.OnInitialize(f.args) && alliance.Test() == GameEffects::RequirementState::NeverMet, "members excluding target");
     f.route.destination = {2, 6};
-    check(members.OnInitialize(f.args) && members.Test() == req::NeverMet &&
-          minor.OnInitialize(f.args) && minor.Test() == req::NeverMet, "domestic and missing player");
+    check(members.OnInitialize(f.args) && members.Test() == GameEffects::RequirementState::NeverMet &&
+          minor.OnInitialize(f.args) && minor.Test() == GameEffects::RequirementState::NeverMet, "domestic and missing player");
     f.route.origin = {3, 7};
     f.route.destination = other;
-    check(target.OnInitialize(f.args) && target.Test() == req::NeverMet, "nonparticipant");
-    check(alliance.OnInitialize({}) && alliance.Test() == req::NeverMet &&
-          members.OnInitialize({}) && members.Test() == req::NeverMet &&
-          target.OnInitialize({}) && target.Test() == req::NeverMet &&
-          minor.OnInitialize({}) && minor.Test() == req::NeverMet, "missing interfaces");
+    check(target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::NeverMet, "nonparticipant");
+    check(alliance.OnInitialize({}) && alliance.Test() == GameEffects::RequirementState::NeverMet &&
+          members.OnInitialize({}) && members.Test() == GameEffects::RequirementState::NeverMet &&
+          target.OnInitialize({}) && target.Test() == GameEffects::RequirementState::NeverMet &&
+          minor.OnInitialize({}) && minor.Test() == GameEffects::RequirementState::NeverMet, "missing interfaces");
 }
 
 void alliance_city() {
     Fixture f;
     auto& g = f.game;
-    AllianceCityHasRouteBetweenAllies leaf{f.query};
+    GameEffects::Requirements::AllianceCityHasRouteBetweenAllies leaf{f.query};
     check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && f.signals.started.Empty() && f.signals.ended.Empty(),
           "fresh requirement has no route subscriptions");
     check(leaf.OnInitialize(f.args) && leaf.Initialize(f.args) && !leaf.IsMet(), "empty city");
-    auto result = req::NotMet;
+    auto result = GameEffects::RequirementState::NotMet;
     leaf.CheckDestination(f.route, 0, result);
-    check(result == req::NotMet, "wrong partner");
+    check(result == GameEffects::RequirementState::NotMet, "wrong partner");
     leaf.CheckDestination(f.route, 1, result);
-    check(result == req::Met, "matching destination");
+    check(result == GameEffects::RequirementState::Met, "matching destination");
     f.route.destination = {1, 999};
-    result = req::NotMet;
+    result = GameEffects::RequirementState::NotMet;
     leaf.CheckDestination(f.route, 1, result);
-    check(result == req::NotMet, "lost city");
+    check(result == GameEffects::RequirementState::NotMet, "lost city");
     check(g.StartRoute(g.players[0].units.front(), home, other, -1) && leaf.IsMet() &&
-          leaf.Test() == req::Met, "start signal reads active outgoing edge");
+          leaf.Test() == GameEffects::RequirementState::Met, "start signal reads active outgoing edge");
     f.pair = {{0, 1}};
     g.graph.EditEdge(home, other)->active = false;
     leaf.OnRouteChanged(third, 1);
@@ -118,20 +118,20 @@ void alliance_city() {
     g.CancelRoute(home, other);
     check(!leaf.IsMet(), "cancellation signal reads inactive edge");
     f.pair.reset();
-    check(leaf.Test() == req::NotMet, "missing alliance");
+    check(leaf.Test() == GameEffects::RequirementState::NotMet, "missing alliance");
 }
 
 void registration() {
     Fixture f;
-    mods::RequirementSystem registry;
+    GameEffects::RequirementSystem registry;
     std::uint32_t type = 1;
-    for (const auto name : {AllianceCityHasRouteBetweenAllies::GetTypeName(),
-                            TradeRouteBetweenAllianceMembers::GetTypeName(),
-                            TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName(),
-                            TradeRouteBetweenEmergencyMembers::GetTypeName(),
-                            TradeRouteDestinationIsCityState::GetTypeName()}) {
+    for (const auto name : {GameEffects::Requirements::AllianceCityHasRouteBetweenAllies::GetTypeName(),
+                            GameEffects::Requirements::TradeRouteBetweenAllianceMembers::GetTypeName(),
+                            GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName(),
+                            GameEffects::Requirements::TradeRouteBetweenEmergencyMembers::GetTypeName(),
+                            GameEffects::Requirements::TradeRouteDestinationIsCityState::GetTypeName()}) {
         check(f.query.Register(registry, type, name), "register stock type");
-        auto definition = std::make_shared<req::Definition>();
+        auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>();
         definition->type = type;
         definition->id = name;
         registry.AddRequirementDefinition(definition);

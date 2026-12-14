@@ -9,7 +9,7 @@
 
 namespace {
 
-using namespace c6::research;
+using namespace Simulation::Research;
 
 void Check(bool condition, const char* message) {
     if (!condition) {
@@ -27,8 +27,8 @@ void CheckInvalid(Action action, const char* message) {
     throw std::runtime_error(message);
 }
 
-GameTechs Example() {
-    GameTechs game;
+GameCore::Game::Techs Example() {
+    GameCore::Game::Techs game;
     game.definitions = {{25}, {50}, {50, -1, false, true}, {100, -1, true}, {30}};
     game.nodes = {{0}, {1}, {2, true, -256, {0, 1}}, {3}, {4, false}};
     game.iteration = {0, 1, 2, 3};
@@ -37,7 +37,7 @@ GameTechs Example() {
 }
 
 void CheckTechnologyConstruction() {
-    auto row = Technology::Create();
+    auto row = GameCore::Definition::Technology::Create();
     Check(row.GetDatabaseRowId() == 0 && row.GetCost() == 0 && row.GetCollectionIndex() == 0
         && row.name.empty() && row.type_name.empty() && row.era_type.empty() && !row.advisor_type
         && !row.description && !row.embark_unit_type && !row.ui_tree_row, "initial fields");
@@ -59,7 +59,7 @@ void CheckTechnologyConstruction() {
 }
 
 void CheckTechnologyDefinition() {
-    Technology tech{25};
+    GameCore::Definition::Technology tech{25};
     tech.SetIsBarbarianFree(true);
     tech.SetIsCritical(true);
     tech.SetIsEmbarkAll(true);
@@ -117,7 +117,7 @@ void CheckTechnologyDefinition() {
 }
 
 void CheckTechnologyCollection() {
-    GameTechs game;
+    GameCore::Game::Techs game;
     const TechnologyCollection empty{game.definitions};
     Check(empty.size() == 0 && empty.GetCount() == 0 && !empty.At(0), "empty collection");
     game.definitions = {{11}, {22}, {33}};
@@ -127,18 +127,18 @@ void CheckTechnologyCollection() {
     Check(rows.size() == 3 && rows.GetCount() == 3 && rows.At(0) == &game.definitions[0]
         && !rows.At(1) && rows.At(2) == &game.definitions[2] && !rows.At(3) && !rows.At(UINT32_MAX)
         && game.FindTechnology(3) == rows.At(2), "count holes and restrict hash lookup to Find");
-    PlayerTechs player(game);
+    GameCore::Player::Techs player(game);
     Check(player.GetFreeTechBoostWonderEra() == 0, "initial wonder era");
     player.ChangeFreeTechBoostWonderEra(-7);
     Check(player.GetFreeTechBoostWonderEra() == -7, "signed wonder era");
 }
 
 void CheckBoostDefinition() {
-    Boost units{0, 50};
+    GameCore::Definition::Boost units{0, 50};
     Check(units.GetUnit2Reference() == -1, "missing second unit");
     units.unit2 = 0;
     Check(units.GetUnit2Reference() == 0 && units.GetUnit1Reference() == -1, "independent unit references");
-    Boost row{no_tech, -150};
+    GameCore::Definition::Boost row{no_tech, -150};
     Check(!row.GetCivicType() && !row.GetRequirementSetId() && !row.IsRequiresResource(),
         "absent boost strings and resource flag");
     row.civic_name = "";
@@ -175,7 +175,7 @@ void CheckBoostDefinition() {
 }
 
 void CheckGraphAndCosts() {
-    GameTechs game{67};
+    GameCore::Game::Techs game{67};
     game.definitions = {{25, 1}, {50, 0}, {40, 2}, {1, 1}, {80, 3}, {90}};
     game.nodes = {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}};
     game.nodes[1].prerequisites = {3, 4};
@@ -200,29 +200,29 @@ void CheckGraphAndCosts() {
     Check(game.GetTechCost(5) == -1 && game.GetTechCost(-1) == -1, "absent cost sentinel");
     game.current_era = -1;
     Check(game.GetTechCost(1) == 34, "no game era skips era adjustment");
-    CheckInvalid([] { GameTechs bad{75}; }, "reject unsupported speed");
+    CheckInvalid([] { GameCore::Game::Techs bad{75}; }, "reject unsupported speed");
 }
 
 void CheckObjectPrerequisites() {
     auto game = Example();
-    PlayerTechs player{game};
-    const auto hash = c6::initialization::MakeHash("TECH_TEST");
+    GameCore::Player::Techs player{game};
+    const auto hash = GameCore::Utilities::MakeHash("TECH_TEST");
     game.definitions[0].hash = game.definitions[1].hash = hash;
-    game.definitions[4].hash = c6::initialization::MakeHash("TECH_INACTIVE");
+    game.definitions[4].hash = GameCore::Utilities::MakeHash("TECH_INACTIVE");
     game.unit_techs = game.building_techs = game.improvement_techs = game.district_techs =
         {std::nullopt, "TECH_UNKNOWN", "TECH_TEST", "TECH_INACTIVE"};
     Check(game.definitions[0].GetTechnologyTypeHash() == hash && game.definitions[0].GetTypeHash() == hash &&
           game.definitions[0].GetCost() == 25 && game.TechCostPercentChangeAfterGameEra() == 20 &&
           game.TechCostPercentChangeBeforeGameEra() == -20, "type hashes, definition cost and global defaults");
-    for (auto match : {detail::UnitTechMatches, detail::BuildingTechMatches,
-                       detail::ImprovementTechMatches, detail::DistrictTechMatches}) {
+    for (auto match : {Detail::UnitTechMatches, Detail::BuildingTechMatches,
+                       Detail::ImprovementTechMatches, Detail::DistrictTechMatches}) {
         Check(match(game.definitions[0], hash) && !match(game.definitions[0], hash + 1),
               "prerequisite compares the full technology hash");
     }
     player.acquired[1] = player.acquired[4] = true;
     auto all = [&](bool expected) {
-        for (auto check : {&PlayerTechs::HasTechForUnit, &PlayerTechs::HasTechForBuilding,
-                           &PlayerTechs::HasTechForImprovement, &PlayerTechs::HasTechForDistrict}) {
+        for (auto check : {&GameCore::Player::Techs::HasTechForUnit, &GameCore::Player::Techs::HasTechForBuilding,
+                           &GameCore::Player::Techs::HasTechForImprovement, &GameCore::Player::Techs::HasTechForDistrict}) {
             Check(!(player.*check)(game, -1) && !(player.*check)(game, 4),
                   "missing object rejects");
             Check((player.*check)(game, 0) && (player.*check)(game, 1),
@@ -247,11 +247,11 @@ void CheckObjectPrerequisites() {
 
 void CheckCanTriggerBoost() {
     auto game = Example();
-    PlayerTechs player{game};
-    c6::civics::GameCulture civics;
+    GameCore::Player::Techs player{game};
+    GameCore::Game::Culture civics;
     civics.definitions = {{20}};
     civics.nodes = {{0}};
-    c6::civics::PlayerCulture culture{civics};
+    GameCore::Player::Culture culture{civics};
     auto can = [&](TechId id, int available = 0) {
         return player.CanTriggerBoost(game, id, civics, culture, available);
     };
@@ -284,7 +284,7 @@ void CheckCanTriggerBoost() {
 
 void CheckEligibilityAndCounts() {
     auto game = Example();
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     Check(!player.IsRemainingTech(game, no_tech) && player.IsRemainingTech(game, 0),
         "missing definition and unowned choice");
     game.definitions[3].present = false;
@@ -324,19 +324,19 @@ void CheckEligibilityAndCounts() {
     game.nodes[0].active = false;
     Check(!player.HasTech(game, 0) && player.GetNumTechsResearched(false) == 3,
         "raw count includes acquired inactive nodes");
-    const GameTechs empty;
-    Check(PlayerTechs{empty}.GetPercentCompleteAllTechs(empty) == 100, "empty tree");
+    const GameCore::Game::Techs empty;
+    Check(GameCore::Player::Techs{empty}.GetPercentCompleteAllTechs(empty) == 100, "empty tree");
 }
 
 void CheckQueueReports() {
     auto game = Example();
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     std::vector<TechId> items{0, 1, 1, 2, 1, 3};
-    detail::RemoveByValue(items, 1);
-    detail::RemoveByValue(items, 9);
+    Detail::RemoveByValue(items, 1);
+    Detail::RemoveByValue(items, 9);
     Check(items == std::vector<TechId>{0, 1, 2, 1, 3}, "first match only");
-    detail::Remove(items, std::array{1, 1, 0});
-    detail::Remove(items, {});
+    Detail::Remove(items, std::array{1, 1, 0});
+    Detail::Remove(items, {});
     Check(items == std::vector<TechId>{2, 3}, "all overlaps removed in place");
 
     using Events = std::vector<std::pair<Report, TechId>>;
@@ -388,30 +388,30 @@ void CheckQueueReports() {
 }
 
 void CheckRemoval() {
-    detail::Pool pool{{4, -8}, {9, -1}, {7, 1}, {3, 5}};
-    Check(detail::Erase(pool, 4) == pool.end() && pool.size() == 4, "out of range erase");
-    const auto next = detail::Erase(pool, 1);
-    Check(next == pool.begin() + 1 && *next == detail::WeightedElement{7, 1}
+    Detail::Pool pool{{4, -8}, {9, -1}, {7, 1}, {3, 5}};
+    Check(Detail::Erase(pool, 4) == pool.end() && pool.size() == 4, "out of range erase");
+    const auto next = Detail::Erase(pool, 1);
+    Check(next == pool.begin() + 1 && *next == Detail::WeightedElement{7, 1}
         && pool.back().weight == 5, "erase returns successor and moves whole entries");
-    const auto last = detail::Erase(pool, 2);
+    const auto last = Detail::Erase(pool, 2);
     Check(last == pool.end(), "erase last returns new end");
-    c6::Random gameplay;
+    GameCore::Random gameplay;
     gameplay.Initialize(1);
-    Check(detail::RemoveAtRandom(pool, gameplay) == 4 && pool.size() == 1
+    Check(Detail::RemoveAtRandom(pool, gameplay) == 4 && pool.size() == 1
         && pool.front().weight == 1 && gameplay.calls == 1, "uniform draw ignores weights");
-    Check(detail::RemoveAtRandom(pool, gameplay) == 7 && pool.empty() && gameplay.calls == 2
+    Check(Detail::RemoveAtRandom(pool, gameplay) == 7 && pool.empty() && gameplay.calls == 2
         && gameplay.seed == 2524885223u, "singleton still draws");
-    CheckInvalid([&] { detail::RemoveAtRandom(pool, gameplay); }, "empty draw rejected locally");
+    CheckInvalid([&] { Detail::RemoveAtRandom(pool, gameplay); }, "empty draw rejected locally");
     Check(gameplay.calls == 2, "rejected draw preserves RNG");
     pool.resize(65537, {10, 1});
     pool.front().id = 11;
-    Check(detail::RemoveAtRandom(pool, gameplay) == 11 && gameplay.seed == 662824084
+    Check(Detail::RemoveAtRandom(pool, gameplay) == 11 && gameplay.seed == 662824084
         && gameplay.calls == 3 && pool.size() == 65536, "bound narrows to sixteen bits");
 }
 
 void CheckQueue() {
     const auto game = Example();
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     Check(player.GetResearchingTech() == no_tech && !player.IsResearchingTech(no_tech), "empty");
     player.SetResearchingTech(game, 0, InsertMode::Replace);
     player.SetResearchingTech(game, 2, InsertMode::Back);
@@ -440,12 +440,12 @@ void CheckQueue() {
 
 void CheckScienceYield() {
     const auto game = Example();
-    PlayerTechs p{game};
-    c6::TrackedValue value{10, 20, 4};
+    GameCore::Player::Techs p{game};
+    Simulation::TrackedValue value{10, 20, 4};
     Check(value.Value() == 20, "maximum applied before minimum");
     value.minimum_q8.reset();
     Check(value.Value() == 4, "tracked maximum");
-    c6::GameAttribute attribute{{-513}, {50 * 256}};
+    Simulation::GameAttribute attribute{{-513}, {50 * 256}};
     Check(attribute.Value() == -769, "negative percentage truncates toward zero");
     attribute.base.total_q8 = std::numeric_limits<std::int32_t>::max();
     attribute.modifier.total_q8 = 100 * 256;
@@ -475,7 +475,7 @@ void CheckScienceYield() {
 
 void CheckReports() {
     const auto game = Example();
-    PlayerTechs p{game};
+    GameCore::Player::Techs p{game};
     using enum Report;
     std::vector<Report> events;
     Observer observe = [&](Report event, TechId id) {
@@ -513,7 +513,7 @@ void CheckReports() {
 void CheckTeamResearch() {
     using enum ResearchStep;
     const auto game = Example();
-    PlayerTechs owner{game}, ally{game}, rival{game};
+    GameCore::Player::Techs owner{game}, ally{game}, rival{game};
     ResearchEffects source{.player = 0, .team = 3};
     ResearchEffects partner{.player = 1, .team = 3};
     ResearchEffects other{.player = 2, .team = 4};
@@ -568,7 +568,7 @@ void CheckTeamResearch() {
 
 void CheckProgress() {
     const auto game = Example();
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     player.DoResearch(game, 321);
     Check(player.overflow_q8 == 321 && player.queue.empty(), "no automatic selection");
     Check(!player.ChangeCurrentResearchProgress(game, -22) && player.overflow_q8 == 299,
@@ -606,7 +606,7 @@ void CheckProgress() {
 
 void CheckBoosts() {
     const auto game = Example();
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     Check(game.GetBoostValue(game.boosts[0]) == 20, "whole initial boost value");
     player.TriggerBoost(game, 1);
     Check(player.HasBoostBeenTriggered(game, 1) && player.GetResearchProgress(game, 1) == 19 * 256,
@@ -646,7 +646,7 @@ void CheckTurnsLeft() {
     Check(ComputeTurnsLeft(25, 0, 2133) == 4, "one tick remainder");
     Check(ComputeTurnsLeft(65537, 255, 256) == 65536, "single precision remainder comparison");
     const auto game = Example();
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     Check(player.GetResearchCost(game, 0) == 25, "player cost");
     player.SetResearchProgress(game, 0, 5 * 256);
     const std::array cities{3 * 256, 5 * 256};
@@ -672,17 +672,17 @@ void CheckTurnsLeft() {
 
 void CheckCapturedPottery() {
     // Selected field values read from both cases of the original XP2 batch 8258.
-    GameTechs game;
+    GameCore::Game::Techs game;
     game.definitions.resize(77);
     game.definitions[0] = {25, 0};
     game.nodes = {{0, true, 6400}};
     game.current_era = 0;
-    std::array majors{PlayerTechs{game}, PlayerTechs{game}};
+    std::array majors{GameCore::Player::Techs{game}, GameCore::Player::Techs{game}};
     auto& player = majors[0];
     player.SetScienceRateChange(2560);
     player.SetResearchingTech(game, 0, InsertMode::Replace);
     player.DoResearch(game, ScienceInputs{});
-    PlayerTechs expected{game};
+    GameCore::Player::Techs expected{game};
     expected.science_rate_change_q8 = 2560;
     expected.queue = {0};
     expected.progress_q8[0] = 2560;
@@ -694,9 +694,9 @@ void CheckCapturedPottery() {
     expected.acquired[0] = true;
     expected.overflow_q8 = 1280;
     Check(player == expected, "Pottery completion case");
-    PlayerTechs free_cities{game};
+    GameCore::Player::Techs free_cities{game};
     free_cities.OnPlayerTechResearched(game, 0, PlayerKind::Major, PlayerKind::Other, majors);
-    expected = PlayerTechs{game};
+    expected = GameCore::Player::Techs{game};
     expected.progress_q8[0] = 6144;
     Check(free_cities == expected, "Free Cities catch-up after completion");
 }
@@ -706,18 +706,18 @@ void CheckGrantEffects() {
     game.eras = {{1, {1, 4}}, {0, {0, 2, 3}}};
     game.definitions[1].era = 0;
     game.definitions[2].era = game.definitions[3].era = 1;
-    c6::civics::GameCulture culture;
+    GameCore::Game::Culture culture;
     culture.definitions = {{75}};
     culture.nodes = {{0}};
     game.culture = &culture;
     Check(game.GetBoostValue({no_tech, 40}) == 0 && game.GetBoostValue({1, 40, 0}) == 30
         && game.GetBoostValue({no_tech, 40, 0}) == 30, "civic cost overrides technology reference");
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     player.ChangeModifiedBoost(std::numeric_limits<int>::max());
     player.ChangeModifiedBoost(1);
     Check(player.GetModifiedBoost() == std::numeric_limits<int>::min(), "modifier wraps");
     player.ChangeModifiedBoost(std::numeric_limits<int>::min());
-    c6::Random gameplay;
+    GameCore::Random gameplay;
     gameplay.Initialize(1);
     std::vector<int> sources;
     ResearchEffects effects;
@@ -750,13 +750,13 @@ void CheckEraGrants() {
     game.eras = {{1, {1, 4}}, {0, {0, 2, 3}}};
     game.definitions[1].era = 0;
     game.definitions[2].era = game.definitions[3].era = 1;
-    PlayerTechs player{game};
-    c6::Random gameplay;
+    GameCore::Player::Techs player{game};
+    GameCore::Random gameplay;
     gameplay.Initialize(1);
     player.GrantRandomBoostsByEra(game, 0, 1, 0, gameplay);
     player.GrantRandomBoostsByEra(game, 1, 0, 1, gameplay);
     player.GrantRandomBoostsByEra(game, 1, -1, 1, gameplay);
-    Check(gameplay.calls == 0 && player == PlayerTechs{game}, "no draw for empty pool or zero count");
+    Check(gameplay.calls == 0 && player == GameCore::Player::Techs{game}, "no draw for empty pool or zero count");
     player.GrantRandomBoostsByEra(game, 2, 1, 0, gameplay);
     Check(gameplay.calls == 2 && gameplay.seed == 2524885223u, "one draw per grant");
     Check(player.boost_triggered[1] && player.boost_triggered[3] && !player.boost_triggered[2],
@@ -764,12 +764,12 @@ void CheckEraGrants() {
     player.GrantRandomBoostsByEra(game, 5, 1, 0, gameplay);
     Check(gameplay.calls == 3 && gameplay.seed == 662824084 && player.boost_triggered[2],
         "last candidate consumes one draw and exhaustion stops the loop");
-    player = PlayerTechs{game};
+    player = GameCore::Player::Techs{game};
     player.SetTech(game, 3, true);
     player.GrantAllBoostsByEra(game, 1, 1);
     Check(player.boost_triggered == std::vector<bool>{false, false, true, false, false},
         "all boosts filters by era, ownership, and definition");
-    player = PlayerTechs{game};
+    player = GameCore::Player::Techs{game};
     player.GrantRandomBoostGoodyHut(game, 3, gameplay);
     Check(gameplay.calls == 5 && !player.boost_triggered[1]
         && player.boost_triggered[2] && player.boost_triggered[3],
@@ -778,7 +778,7 @@ void CheckEraGrants() {
 
 void CheckCapturedBoosts() {
     // Two stages from linux-village-research-boost/native-2.
-    GameTechs game;
+    GameCore::Game::Techs game;
     game.definitions.resize(77);
     game.eras = {{0, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}}};
     game.current_era = 0;
@@ -790,10 +790,10 @@ void CheckCapturedBoosts() {
             game.boosts.push_back({id, 40});
         }
     }
-    PlayerTechs player{game};
+    GameCore::Player::Techs player{game};
     player.SetResearchingTech(game, 0, InsertMode::Replace);
     player.TriggerBoost(game, 4);
-    PlayerTechs expected{game};
+    GameCore::Player::Techs expected{game};
     expected.queue = {0};
     expected.boost_triggered[4] = true;
     expected.progress_q8[4] = 4864;
@@ -806,7 +806,7 @@ void CheckCapturedBoosts() {
     Check(direct == expected, "archived Bronze Working boost from village entry");
 
     // Conditional replay of the last draw in a three-draw window.
-    c6::Random gameplay;
+    GameCore::Random gameplay;
     gameplay.Initialize(18982955);
     gameplay.calls = 614;
     player.GrantRandomBoostGoodyHut(game, 1, gameplay);
@@ -816,9 +816,9 @@ void CheckCapturedBoosts() {
 
 void CheckCatchUp() {
     const auto game = Example();
-    std::array majors{PlayerTechs{game}, PlayerTechs{game}, PlayerTechs{game}};
+    std::array majors{GameCore::Player::Techs{game}, GameCore::Player::Techs{game}, GameCore::Player::Techs{game}};
     majors[0].SetTech(game, 0, true);
-    PlayerTechs city_state{game};
+    GameCore::Player::Techs city_state{game};
     const auto initial = city_state;
     city_state.OnPlayerTechResearched(game, 0, PlayerKind::Major, PlayerKind::Other, majors);
     Check(city_state == initial, "odd major count rounds required count up");

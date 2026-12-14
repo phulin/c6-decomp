@@ -5,35 +5,35 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
-namespace col = c6::modifiers::collections;
-using c6::WorkerCityID;
+using namespace Simulation::Modifiers;
+namespace col = Simulation::Modifiers::Collections;
+using Simulation::WorkerCityID;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
-Object object(Id id) { return std::make_shared<ModifierObject>(id); }
+Object object(Id id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 
-struct PlayerSubject final : ModifierObject, c6::modifiers::events::PlayerInterface {
-    PlayerSubject(Id instance, Id player) : ModifierObject{instance}, player{player} {}
-    c6::modifiers::events::Player* EditPlayer() override { return nullptr; }
-    const c6::modifiers::events::Player* GetPlayer() const override { return nullptr; }
+struct PlayerSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::PlayerInterface {
+    PlayerSubject(Id instance, Id player) : GameEffects::Objects::ModifierObject{instance}, player{player} {}
+    Simulation::Modifiers::Events::Player* EditPlayer() override { return nullptr; }
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override { return nullptr; }
     Id GetPlayerId() const override { return player; }
     Id player;
 };
 
-struct CitySubject final : ModifierObject, c6::modifiers::events::CityInterface {
-    CitySubject(Id instance, c6::modifiers::events::Component component)
-        : ModifierObject{instance}, component{component} {}
-    c6::modifiers::events::Component GetCityComponentId() const override { return component; }
-    c6::modifiers::events::City* EditCity() override { return nullptr; }
-    c6::modifiers::events::City* GetCity() const override { return nullptr; }
-    c6::modifiers::events::Component component;
+struct CitySubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::CityInterface {
+    CitySubject(Id instance, Simulation::Modifiers::Events::Component component)
+        : GameEffects::Objects::ModifierObject{instance}, component{component} {}
+    Simulation::Modifiers::Events::Component GetCityComponentId() const override { return component; }
+    Simulation::Modifiers::Events::City* EditCity() override { return nullptr; }
+    Simulation::Modifiers::Events::City* GetCity() const override { return nullptr; }
+    Simulation::Modifiers::Events::Component component;
 };
 
 Object player_object(Id instance, Id player) { return std::make_shared<PlayerSubject>(instance, player); }
-Object city_object(Id instance, c6::modifiers::events::Component component) {
+Object city_object(Id instance, Simulation::Modifiers::Events::Component component) {
     return std::make_shared<CitySubject>(instance, component);
 }
 
@@ -77,7 +77,7 @@ struct Fixture {
 struct Events {
     std::vector<Id> ids;
     int changes = 0;
-    explicit Events(SimpleCollection& c) {
+    explicit Events(GameEffects::Collections::SimpleCollection& c) {
         c.GetOnChanged().Subscribe([this] { ++changes; });
         c.GetOnItemsAddedOrRemoved().Subscribe([this](const Object& o, bool add) {
             ids.push_back((add ? 1 : -1) * o->GetInstanceId());
@@ -85,7 +85,7 @@ struct Events {
     }
 };
 
-void items(SimpleCollection& c, const Objects& expected) {
+void items(GameEffects::Collections::SimpleCollection& c, const Objects& expected) {
     Objects out{object(-1)};
     check(c.Items(out) && out == expected, "ordered collection snapshot");
 }
@@ -94,10 +94,10 @@ void lifetimes() {
     Fixture f;
     auto& r = f.data;
     {
-        col::AllCities cities{r};
-        col::AllDistricts districts{r};
-        col::AllPlayers players{r};
-        col::AllUnits units{r};
+        GameEffects::Collections::AllCities cities{r};
+        GameEffects::Collections::AllDistricts districts{r};
+        GameEffects::Collections::AllPlayers players{r};
+        GameEffects::Collections::AllUnits units{r};
         check(!cities.GetOwner() && !districts.GetOwner() && !players.GetOwner() && !units.GetOwner() &&
               r.built.Empty() && r.constructed.Empty() && r.unit_created.Empty() &&
               r.player_initialized.Empty(), "construction does not subscribe");
@@ -108,7 +108,7 @@ void lifetimes() {
               !r.player_initialized.Empty() && !r.revived.Empty() && !r.unit_created.Empty() &&
               !r.unit_destroyed.Empty(), "all roster connections live");
         Events events(cities);
-        std::unique_ptr<SimpleCollection> other = std::make_unique<col::AllCities>(r);
+        std::unique_ptr<GameEffects::Collections::SimpleCollection> other = std::make_unique<GameEffects::Collections::AllCities>(r);
         check(other->Initialize(f.p.object), "second city observer");
         other.reset();
         r.built.Emit(f.a, false);
@@ -124,22 +124,22 @@ void factories() {
     Fixture f;
     const auto& p = f.p.object;
     const auto& a = f.a.object;
-    f.factory<col::AllPlayers>("COLLECTION_ALL_PLAYERS", p);
-    f.factory<col::AllUnits>("COLLECTION_ALL_UNITS", p);
-    f.factory<col::AllCities>("COLLECTION_ALL_CITIES", p);
-    f.factory<col::AllDistricts>("COLLECTION_ALL_DISTRICTS", p);
-    f.factory<col::MajorPlayers>("COLLECTION_MAJOR_PLAYERS", p);
-    f.factory<col::PlayerUnits>("COLLECTION_PLAYER_UNITS", p);
-    f.factory<col::PlayerCities>("COLLECTION_PLAYER_CITIES", p);
-    f.factory<col::PlayerDistricts>("COLLECTION_PLAYER_DISTRICTS", p);
-    f.factory<col::PlayerGovernors>("COLLECTION_PLAYER_GOVERNORS", p);
-    f.factory<col::PlayerCapitalCity>("COLLECTION_PLAYER_CAPITAL_CITY", p);
-    f.factory<col::PlayerCityStateUnits>("COLLECTION_PLAYER_CITY_STATE_UNITS", p);
-    f.factory<col::OwnerCity>("COLLECTION_OWNER_CITY", a);
-    f.factory<col::CityDistricts>("COLLECTION_CITY_DISTRICTS", a);
-    f.factory<col::CityTrainedUnits>("COLLECTION_CITY_TRAINED_UNITS", a);
-    f.factory<col::PlayerTrainedUnits>("COLLECTION_PLAYER_TRAINED_UNITS", p);
-    f.factory<col::PlayerBuiltCities>("COLLECTION_PLAYER_BUILT_CITIES", p);
+    f.factory<GameEffects::Collections::AllPlayers>("COLLECTION_ALL_PLAYERS", p);
+    f.factory<GameEffects::Collections::AllUnits>("COLLECTION_ALL_UNITS", p);
+    f.factory<GameEffects::Collections::AllCities>("COLLECTION_ALL_CITIES", p);
+    f.factory<GameEffects::Collections::AllDistricts>("COLLECTION_ALL_DISTRICTS", p);
+    f.factory<GameEffects::Collections::MajorPlayers>("COLLECTION_MAJOR_PLAYERS", p);
+    f.factory<GameEffects::Collections::PlayerUnits>("COLLECTION_PLAYER_UNITS", p);
+    f.factory<GameEffects::Collections::PlayerCities>("COLLECTION_PLAYER_CITIES", p);
+    f.factory<GameEffects::Collections::PlayerDistricts>("COLLECTION_PLAYER_DISTRICTS", p);
+    f.factory<GameEffects::Collections::PlayerGovernors>("COLLECTION_PLAYER_GOVERNORS", p);
+    f.factory<GameEffects::Collections::PlayerCapitalCity>("COLLECTION_PLAYER_CAPITAL_CITY", p);
+    f.factory<GameEffects::Collections::PlayerCityStateUnits>("COLLECTION_PLAYER_CITY_STATE_UNITS", p);
+    f.factory<GameEffects::Collections::OwnerCity>("COLLECTION_OWNER_CITY", a);
+    f.factory<GameEffects::Collections::CityDistricts>("COLLECTION_CITY_DISTRICTS", a);
+    f.factory<GameEffects::Collections::CityTrainedUnits>("COLLECTION_CITY_TRAINED_UNITS", a);
+    f.factory<GameEffects::Collections::PlayerTrainedUnits>("COLLECTION_PLAYER_TRAINED_UNITS", p);
+    f.factory<GameEffects::Collections::PlayerBuiltCities>("COLLECTION_PLAYER_BUILT_CITIES", p);
     check(!f.data.Factory(1, "MISSING"), "unknown name");
     check(!f.data.Factory(1, "COLLECTION_CITY_DISTRICTS")->create(p), "no city interface");
     f.data.built.Emit(f.a, false);
@@ -148,9 +148,9 @@ void factories() {
 
 void players() {
     Fixture f;
-    col::AllPlayers all{f.data};
-    col::MajorPlayers majors{f.data};
-    col::PlayerGovernors governors{f.data};
+    GameEffects::Collections::AllPlayers all{f.data};
+    GameEffects::Collections::MajorPlayers majors{f.data};
+    GameEffects::Collections::PlayerGovernors governors{f.data};
     check(all.Initialize({}) && majors.Initialize({}) && !governors.Initialize(f.a.object) &&
           governors.Initialize(f.p.object), "player registrations");
     f.data.alive.push_back(&f.dead);
@@ -171,10 +171,10 @@ void players() {
 
 void cities() {
     Fixture f;
-    col::AllCities all{f.data};
-    col::PlayerCities own{f.data};
-    col::PlayerCapitalCity capital{f.data};
-    col::OwnerCity cached{f.data};
+    GameEffects::Collections::AllCities all{f.data};
+    GameEffects::Collections::PlayerCities own{f.data};
+    GameEffects::Collections::PlayerCapitalCity capital{f.data};
+    GameEffects::Collections::OwnerCity cached{f.data};
     Objects out;
     check(!cached.GetItems(out) && !cached.Initialize(f.p.object) && cached.Initialize(f.a.object) &&
           all.Initialize({}) && !own.Initialize(f.a.object) && own.Initialize(f.p.object) &&
@@ -207,9 +207,9 @@ void cities() {
 
 void districts() {
     Fixture f;
-    col::AllDistricts all{f.data};
-    col::PlayerDistricts own{f.data};
-    col::CityDistricts city{f.data};
+    GameEffects::Collections::AllDistricts all{f.data};
+    GameEffects::Collections::PlayerDistricts own{f.data};
+    GameEffects::Collections::CityDistricts city{f.data};
     check(all.Initialize({}) && !own.Initialize({}) && own.Initialize(f.p.object) &&
           !city.Initialize(f.p.object) && city.Initialize(f.a.object), "district initializers");
     items(all, {f.other.object, f.two.object, f.one.object});
@@ -229,9 +229,9 @@ void districts() {
 
 void units() {
     Fixture f;
-    col::AllUnits all{f.data};
-    col::PlayerUnits own{f.data};
-    col::PlayerCityStateUnits states{f.data};
+    GameEffects::Collections::AllUnits all{f.data};
+    GameEffects::Collections::PlayerUnits own{f.data};
+    GameEffects::Collections::PlayerCityStateUnits states{f.data};
     check(all.Initialize({}) && !own.Initialize({}) && own.Initialize(f.p.object) &&
           !states.Initialize({}) && states.Initialize(f.p.object), "unit initializers");
     items(all, {f.first.object, f.last.object, f.unit.object});
@@ -262,12 +262,12 @@ void units() {
 
 void streams() {
     Fixture f;
-    col::CityTrainedUnits city{f.data};
-    col::PlayerTrainedUnits player{f.data};
-    col::PlayerBuiltCities built{f.data};
+    GameEffects::Collections::CityTrainedUnits city{f.data};
+    GameEffects::Collections::PlayerTrainedUnits player{f.data};
+    GameEffects::Collections::PlayerBuiltCities built{f.data};
     check(!city.Initialize({}) && city.Initialize(f.a.object) && !player.Initialize({}) &&
           player.Initialize(f.p.object) && built.Initialize(f.p.object), "stream initializers");
-    for (SimpleCollection* c : std::array<SimpleCollection*,3>{&city, &player, &built}) {
+    for (GameEffects::Collections::SimpleCollection* c : std::array<GameEffects::Collections::SimpleCollection*,3>{&city, &player, &built}) {
         Objects out{f.p.object};
         check(c->IsStreamingCollection() && !c->GetItems(out) && out.size() == 1 &&
               !c->Items(out) && out.empty(), "no snapshot");

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/VotingBlocker.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void VotingBlocker::SetDescription(const char* description) {
 // Linux XP2 RVA 0x221f230
 void VotingBlocker::SetVotingBlockerType(const char* votingBlockerType) {
     m_VotingBlockerType = votingBlockerType ? votingBlockerType : "";
-    m_VotingBlockerTypeHash = votingBlockerType ? c6::initialization::MakeHash(votingBlockerType) : 0;
+    m_VotingBlockerTypeHash = votingBlockerType ? GameCore::Utilities::MakeHash(votingBlockerType) : 0;
 }
 
 // Linux XP2 RVA 0x2277840

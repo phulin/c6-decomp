@@ -7,36 +7,40 @@
 
 #include <string>
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
 struct TradeRouteInterface : ObjectInterface {
-    virtual trade::Route* EditRoute() = 0;
-    virtual const trade::Route* GetRoute() const = 0;
-    virtual trade::CityID GetOriginCity() const = 0;
-    virtual trade::CityID GetDestinationCity() const = 0;
+    virtual GameCore::Trade::Route* EditRoute() = 0;
+    virtual const GameCore::Trade::Route* GetRoute() const = 0;
+    virtual Trade::CityID GetOriginCity() const = 0;
+    virtual Trade::CityID GetDestinationCity() const = 0;
 };
 
-struct TradeRouteObject final : ModifierObject, TradeRouteInterface, GameInterface, PlayerInterface {
-    TradeRouteObject(Objects& objects, trade::Manager& routes, const trade::Route& route);
-    TradeRouteObject(Objects& objects, trade::Manager& routes,
-                     trade::CityID origin, trade::CityID destination);
-    ObjectTypeId GetTypeId() const override;
+}
+
+namespace GameEffects::Objects {
+
+struct TradeRoute final : ModifierObject, Simulation::Modifiers::Events::TradeRouteInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface {
+    TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes, const GameCore::Trade::Route& route);
+    TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes,
+                     Simulation::Trade::CityID origin, Simulation::Trade::CityID destination);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    trade::Route* EditRoute() override;
-    const trade::Route* GetRoute() const override;
-    trade::CityID GetOriginCity() const override;
-    trade::CityID GetDestinationCity() const override;
-    Player* EditPlayer() override;
-    const Player* GetPlayer() const override;
-    Id GetPlayerId() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    GameCore::Trade::Route* EditRoute() override;
+    const GameCore::Trade::Route* GetRoute() const override;
+    Simulation::Trade::CityID GetOriginCity() const override;
+    Simulation::Trade::CityID GetDestinationCity() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
 private:
-    Objects& objects;
-    trade::Manager& routes;
-    trade::CityID origin, destination;
+    Simulation::Modifiers::Events::Objects& objects;
+    GameCore::Trade::Manager& routes;
+    Simulation::Trade::CityID origin, destination;
 
 public:
     // XP2 declaration 0x23f0150
@@ -54,4 +58,4 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

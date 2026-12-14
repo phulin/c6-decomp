@@ -1,12 +1,12 @@
 #include "GameCore/Definition/GovernmentTier.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb070
 void GovernmentTier::SetTierType(const char* tierType) {
     m_TierType = tierType ? tierType : "";
-    m_TierTypeHash = tierType ? c6::initialization::MakeHash(tierType) : 0;
+    m_TierTypeHash = tierType ? GameCore::Utilities::MakeHash(tierType) : 0;
 }
 
 // Linux XP2 RVA 0x22363d0

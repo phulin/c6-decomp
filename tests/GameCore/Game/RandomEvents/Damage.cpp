@@ -16,55 +16,55 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::disaster_damage;
-namespace init = c6::initialization;
-namespace ops = c6::skip_turn;
-namespace re = c6::random_events;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::DisasterDamage;
+namespace init = Simulation::Initialization;
+namespace ops = Simulation::SkipTurn;
+namespace re = Simulation::RandomEvents;
+namespace py = Simulation::PlotYield;
 using List = std::vector<Id>;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter,
-                 ops::Effects, combat::HealthEffects, CityEndEffects {
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter,
+                 ops::Effects, Combat::HealthEffects, CityEndEffects {
     using Id = re::Id;
-    Map map{5, 5, false, false};
-    py::Definitions defs{};
-    py::Rules yields{map, defs};
+    GameCore::Map::IInstance map{5, 5, false, false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields yields{map, defs};
     ResourceClimate resources{};
-    climate::Manager climate{resources, &yields};
+    GameCore::Game::Climate::Manager climate{resources, &yields};
     re::Manager events{climate};
-    world::RandomEvents world{};
-    weather::Manager weather{events};
-    world::Fallout fallout{map};
-    init::Configuration config;
-    Processor processor;
-    Random rng, map_rng;
+    World::RandomEvents world{};
+    GameCore::Game::Climate::ClimateData weather{events};
+    GameCore::Game::Fallout::Manager fallout{map};
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random rng, map_rng;
     init::Initializer game{config, processor, rng, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    builder::World builder{cities, yields};
-    unit_lifetime::Manager lifetime{cities};
-    Manager damage{events, world, builder, lifetime, *this, *this};
-    governors::Instance governor{};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::Map::Improvement::Builder builder{cities, yields};
+    GameCore::Unit::Manager lifetime{cities};
+    GameCore::Game::RandomEvents damage{events, world, builder, lifetime, *this, *this};
+    GameCore::Governor::Instance governor{};
     py::DistrictState center{0, true}, campus{1, true};
     Id garrison = 0, outer = 0;
     TurnDistrict defense{8, garrison, outer};
     DistrictWork work{campus, 11, 0, &defense};
     std::map<Hash, ops::Context> contexts{};
-    std::map<Hash, ops::Manager> operations{};
+    std::map<Hash, GameCore::Unit::Operations::Manager> operations{};
     List hits{}, kills{}, reports{};
-    DamageByPlayer counts{};
+    GameCore::Game::PlayerRandomDamageArray counts{};
 
-    init::Player& initialize_player(Id id) {
+    GameCore::Player::Instance& initialize_player(Id id) {
         if (!game.manager_initialized) {
             game.InitializePlayerManager();
             game.player_lifecycle.definitions.random_events = 2;
@@ -101,20 +101,20 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         damage.districts[11] = &work;
         damage.assigned = [&](WorkerCityID) { return &governor; };
         governor.ChangePreventStructuralDamage(1);
-        damage.operations = [&](StartingUnit& unit) -> ops::Manager& { return operations.at(unit.id); };
+        damage.operations = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Operations::Manager& { return operations.at(unit.id); };
         damage.Bind();
         check(events.damage_manager == &damage, "event manager binds live disaster dispatch");
     }
-    Record& city() { return cities.players.at(2).cities.at(4); }
+    GameCore::City::Instance& city() { return cities.players.at(2).cities.at(4); }
     void improve(Id type) {
         yields.plots[10].improvement = cities.plots[10].improvement = type;
         yields.plots[10].pillaged = false;
     }
-    StartingUnit& unit(Id owner, Hash id, Id type, Id domain, bool civilian = false) {
+    GameCore::Unit::Instance& unit(Id owner, Hash id, Id type, Id domain, bool civilian = false) {
         auto& player = grants.State(owner);
-        auto& u = player.units.emplace(id, StartingUnit{owner, type, id}).first->second;
+        auto& u = player.units.emplace(id, GameCore::Unit::Instance{owner, type, id}).first->second;
         u.layer = 0;
-        if (civilian) u.health.formation_class = combat::FormationClass::civilian;
+        if (civilian) u.health.formation_class = Combat::FormationClass::civilian;
         u.operations.location = map.GetPlotXY(10);
         u.operations.queue.emplace_back(3, 1, 0, -1);
         grants.occupants.AddUnit({owner, id}, u.operations.location, 0, map);
@@ -126,7 +126,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         context.unit_id = id;
         context.skip_id = 3;
         context.move_to_id = 4;
-        operations.emplace(id, ops::Manager{moving, u.operations, nullptr, context, *this});
+        operations.emplace(id, GameCore::Unit::Operations::Manager{moving, u.operations, nullptr, context, *this});
         return u;
     }
     void dispatch(Hash type, Id plot, Id low = 0, Id high = 0, Id duration = 0) {
@@ -143,23 +143,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -167,11 +167,11 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     void Send(Id, Hash unit, ops::Event event) override { operation_events.emplace_back(unit, event); }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
-    void DamageChanged(const combat::MeleeUnit& u, Id, Id, Id) override { hits.push_back(u.id); }
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
-    void Kill(combat::MeleeUnit& unit, bool delay, Id player) override {
+    void DamageChanged(const Combat::MeleeUnit& u, Id, Id, Id) override { hits.push_back(u.id); }
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
+    void Kill(Combat::MeleeUnit& unit, bool delay, Id player) override {
         check(delay && player == -1, "combat death request");
         kills.push_back(unit.id);
         lifetime.Kill(unit, delay, player);
@@ -199,9 +199,9 @@ void player_effects_in_game() {
     auto& visitor = *f.game.ManagerInitializePlayer(4, 0);
     auto& unit = f.unit(4, 2, 11, 2);
     f.lifetime.at_war = [](Id a, Id b) { return a == 4 && b == 2; };
-    player_effects::AdjustRandomEventModifiedDamageOpposingPlayer increase;
-    player_effects::AdjustRandomEventNoUnitDamage immunity;
-    player_effects::AdjustPlayerRandomEventsAvoided avoid;
+    GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer increase;
+    GameEffects::Effects::AdjustRandomEventNoUnitDamage immunity;
+    GameEffects::Effects::AdjustPlayerRandomEventsAvoided avoid;
     check(increase.Initialize({.random_event_type = 10001, .amount_q8 = 50 * 256}) &&
           immunity.Initialize({.random_event_type = 10001, .no_damage = true}) &&
           increase.Apply(owner, f.events.event_index) && immunity.Apply(visitor, f.events.event_index),
@@ -219,10 +219,10 @@ void player_effects_in_game() {
     check(avoid.Initialize({.random_event_type = 1}) && avoid.Apply(owner) &&
           f.damage.AvoidsRandomEvent(10, 1) && !f.damage.AvoidsRandomEvent(9, 1) &&
           !f.damage.AvoidsRandomEvent(10, 2), "territory reads event list");
-    visibility::Manager sight(f.game);
+    GameCore::Map::Player::Visibility::Manager sight(f.game);
     f.game.visibility = &sight;
     sight.Initialize(5, 5, false, false);
-    visibility::Builder reveal{sight};
+    Visibility::Builder reveal{sight};
     reveal.SetRevealed(4, 10, true);
     List recipients;
     f.damage.report_avoidance = [&](Id recipient, Hash notice, PlotCoord coord, Id event, Id player) {
@@ -251,7 +251,7 @@ void player_effects_in_game() {
     f.game.InitializeLists();
     f.resources.roster = &f.game;
     f.resources.definitions[3] = {2, 10};
-    player_effects::AdjustCO2GenerationReduction reduction;
+    GameEffects::Effects::AdjustCO2GenerationReduction reduction;
     reduction.Initialize({.amount_q8 = 25 * 256, .resource_usage_type = "RESOURCE_USAGE_BUILDING"});
     reduction.Apply(owner);
     f.resources.ConsumeResource(2, 3, 4, 0, true);
@@ -288,7 +288,7 @@ void counters() {
     }
     f.dispatch(0x5c2e7a7d, 10);
     List trace;
-    f.events.effects.damage_signal = [&](Id type, const DamageByPlayer& raw) {
+    f.events.effects.damage_signal = [&](Id type, const GameCore::Game::PlayerRandomDamageArray& raw) {
         check(type == 1 && &raw == &a, "raw array first");
         trace.push_back(-1);
     };
@@ -356,8 +356,8 @@ void repair_progress() {
     queue.zoning_plots.resize(2, -1);
     ZoningDefinition types[2]{};
     types[1].canal = true;
-    PlayerDistrictProduction costs{types, {10, 52}};
-    DistrictProduction districts{costs, f.yields, {&f.work}};
+    GameCore::Player::Districts costs{types, {10, 52}};
+    GameCore::City::Districts districts{costs, f.yields, {&f.work}};
     f.work.cost = 33;
     PillageEffects effects{f.map};
     effects.plots = f.cities.plots;
@@ -376,7 +376,7 @@ void repair_progress() {
     effects.notify = [](auto, auto, auto) { throw std::runtime_error("no named pillager"); };
     queue.effects.pillage = &effects;
     queue.effects.districts = &districts;
-    f.damage.building_cost = [](const Record&, Id) { return 21; };
+    f.damage.building_cost = [](const GameCore::City::Instance&, Id) { return 21; };
     check(f.damage.PillageDistrict(11) && f.damage.PillageDistrict(11) &&
           order == List{0, 1, 2, 9, 9} && f.defense.pillaged && !f.rng.calls,
           "same district hit twice, changed buildings signal once");
@@ -416,8 +416,8 @@ void structures() {
     d.buildings[0].pillage = false;
     buildings.entries[1].pillaged = buildings.entries[2].pillaged = false;
     List trace;
-    d.building_pillaged = [&](Record&, Id index) { trace.push_back(index); };
-    d.district_pillaged = [&](Record&, DistrictWork&) { trace.push_back(9); };
+    d.building_pillaged = [&](GameCore::City::Instance&, Id index) { trace.push_back(index); };
+    d.district_pillaged = [&](GameCore::City::Instance&, DistrictWork&) { trace.push_back(9); };
     check(d.PillageDistrict(11) && f.defense.pillaged && f.campus.pillaged &&
           !buildings.IsPillaged(0) && trace == List{1, 2, 9}, "building order and district state");
     f.dispatch(0x17548057, 11);
@@ -432,7 +432,7 @@ void structures() {
     check(f.counts.at(2).tiles == 3, "district and building totals");
     d.targets[1].buildings = {-1, 2, 1, 2, 3};
     trace.clear();
-    d.remove_building = [&](Record&, Id index) { trace.push_back(index); };
+    d.remove_building = [&](GameCore::City::Instance&, Id index) { trace.push_back(index); };
     check(!d.DestroySpecifiedBuilding(11, 10001, owner) &&
           !d.DestroySpecifiedBuilding(12, 9, owner), "requires center and definition");
     f.dispatch(0xb8eaa363, 12);
@@ -455,11 +455,11 @@ void cities() {
           f.counts.at(2).population == 1, "last citizen protected");
     check(!d.DestroyCity(10, owner) && !d.DestroyCity(8, owner), "center required");
     List trace;
-    d.city_signal = [&](Id id, Record& target) {
+    d.city_signal = [&](Id id, GameCore::City::Instance& target) {
         check(id == 2 && &target == &city, "destruction signal payload");
         trace.push_back(1);
     };
-    d.destroy_and_move_capital = [&](Record& target, bool flag) {
+    d.destroy_and_move_capital = [&](GameCore::City::Instance& target, bool flag) {
         check(!flag && &target == &city, "destruction request");
         trace.push_back(2);
     };
@@ -506,8 +506,8 @@ void civilians() {
     auto& immune = f.initialize_player(5);
     immune.random_event_no_unit_damage = {0, 1};
     List trace;
-    f.cities.dispatch = [&](found_city::Step step, Record*, StartingUnit* victim, Id) {
-        if (step == found_city::Step::delayed_death) trace.push_back(-victim->owner);
+    f.cities.dispatch = [&](FoundCity::Step step, GameCore::City::Instance*, GameCore::Unit::Instance* victim, Id) {
+        if (step == FoundCity::Step::delayed_death) trace.push_back(-victim->owner);
     };
     check(d.KillCivilian(10, 10001, owner) == 2 && owner == 6 &&
           trace == List{-3, -6}, "collect first, kill in map order, credit last owner");
@@ -571,11 +571,11 @@ void disaster_charges() {
     Fixture f;
     auto& unit = f.unit(2, 1, 0, 2, true);
     init::MinorCivBonuses bonuses;
-    modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    Modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
     bindings.lifetime = &f.lifetime;
     bindings.unit_reports = &f;
     GameEffects::Effects::AdjustUnitDisasterCharges effect(bindings);
-    auto definition = std::make_shared<modifiers::SimpleModifierDefinition>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->arguments = {{"Amount", "2.75"}};
     check(bindings.Factory(1, effect.GetTypeName()) && effect.Initialize(definition) && effect.Apply(unit) &&
           effect.Remove(unit) && !unit.GetDisasterCharges() && !unit.operations.IsDelayedDeath(),
@@ -594,21 +594,21 @@ void disaster_charges() {
 }
 
 void apocalypse_operations() {
-    namespace uo = c6::unit_operations;
+    namespace uo = Simulation::UnitOperations;
     Fixture f;
     f.config.slots[2].civilization = 200;
     f.initialize_player(2);
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.visibility = &sight;
     sight.Initialize(5, 5, false, false);
-    visibility::Builder reveal{sight};
-    harvest::World harvest{f.builder, sight};
-    wonders::World land{f.builder};
-    terrain::Builder terrain{harvest, land};
-    py::River river{2, {10}};
-    map_turn::RiverManager rivers{f.yields, {&river}};
+    Visibility::Builder reveal{sight};
+    Harvest::World harvest{f.builder, sight};
+    Wonders::World land{f.builder};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::River::Instance river{2, {10}};
+    GameCore::Map::River::Manager rivers{f.yields, {&river}};
     f.events.rivers = &rivers;
-    map_turn::VolcanoManager features{terrain, f.world, f.events, rivers};
+    MapTurn::VolcanoManager features{terrain, f.world, f.events, rivers};
     f.events.definitions[0].effect_operator = re::floodplain;
     f.events.triggerable = {{1, 4, 2}, {1, 8, 2}};
     auto& unit = f.unit(2, 1, 0, 2, true);
@@ -619,7 +619,7 @@ void apocalypse_operations() {
     context.tactical_commands = context.turn_active = context.has_plot = true;
     context.map = &f.map;
     f.grants.types.resize(2);
-    f.grants.types[0].hash = init::MakeHash("UNIT_SOOTHSAYER");
+    f.grants.types[0].hash = GameCore::Utilities::MakeHash("UNIT_SOOTHSAYER");
     f.grants.types[1].formation_class = 0x9ad485f8;
     GameCore::Definition::Unit_XP2 units[1];
     units[0].m_UnitTypeHash = f.grants.types[0].hash;
@@ -655,7 +655,7 @@ void apocalypse_operations() {
           "territory and event failure both reported");
     f.yields.plots[10].owner = 2;
     check(actor.CanStart(request) && f.rng.GetCallCount() == initial, "legal flood takes no preview draw");
-    Random expected = f.rng;
+    GameCore::Random expected = f.rng;
     const Id severity = f.events.triggerable[expected.Get(2)].severity;
     f.events.effects.notify = [&](const auto& event, bool, auto, Id) {
         check(event.plot == 10 && event.severity == severity && unit.GetDisasterCharges() == 2,
@@ -666,7 +666,7 @@ void apocalypse_operations() {
               f.events.history.size() == 1 && actor.unit.CanMove(), "event, charge, carbon, finish order");
     };
     ops::StartData data;
-    disaster->Start(actor, ops::Node(request), data);
+    disaster->Start(actor, GameCore::Unit::Operations::Node(request), data);
     f.events.effects.notify = {};
     f.climate.report_sequestered = {};
     check(f.rng.GetSeed() == expected.GetSeed() && f.rng.GetCallCount() == initial + 1 &&
@@ -692,7 +692,7 @@ void apocalypse_operations() {
     auto* location = handler.EditParameters(sacrifice_order.parameters.get());
     check(location && handler.GetParameters(location) == location && !handler.GetParameters(nullptr),
           "shared single location parameters");
-    check(sacrifice_order.parameters->Read({{uo::key::x, 4}, {uo::key::y, 4}}) &&
+    check(sacrifice_order.parameters->Read({{uo::Key::x, 4}, {uo::Key::y, 4}}) &&
           !actor.CanStart(sacrifice_order), "distant tile rejected");
     location->SetAsLocation(unit.GetLocation().x, unit.GetLocation().y);
     victim.health.combat = 0;
@@ -709,7 +709,7 @@ void apocalypse_operations() {
         signaled = target == &victim && source == &unit && !target->operations.IsDelayedDeath() &&
                    actor.unit.CanMove();
     });
-    offering->Start(actor, ops::Node(sacrifice_order), data);
+    offering->Start(actor, GameCore::Unit::Operations::Node(sacrifice_order), data);
     check(data.remove && signaled && victim.operations.IsDelayedDeath() && !foreign.operations.IsDelayedDeath() &&
           !actor.unit.CanMove() &&
           f.rng.GetCallCount() == initial + 1 && unit.GetDisasterCharges() == 1 &&
@@ -724,7 +724,7 @@ void apocalypse_operations() {
     check(actor.CanStart(request), "last charge can trigger a storm");
     expected.Get(2);
     expected.Get(10);
-    disaster->Start(actor, ops::Node(request), data);
+    disaster->Start(actor, GameCore::Unit::Operations::Node(request), data);
     check(unit.operations.IsDelayedDeath() && !unit.GetDisasterCharges() && f.events.history.size() == 2 &&
           f.climate.GetValues().GetPlayerCarbonSequestered(2) == -130000 &&
           f.climate.GetPlayerCO2Footprint(2, false) == 130 &&
@@ -741,16 +741,16 @@ void triggerable() {
     f.game.ManagerInitializePlayer(2, 0);
     f.game.ManagerInitializePlayer(3, 0);
     f.processor.players[3].alive = true;
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.visibility = &sight;
     sight.Initialize(5, 5, false, false);
-    visibility::Builder reveal{sight};
-    movement::Relations relations{4, List(6, -1)};
+    Visibility::Builder reveal{sight};
+    Simulation::Movement::Relations relations{4, List(6, -1)};
     d.relations = &relations;
     f.events.definitions[0].effect_operator = re::floodplain;
     f.events.river_index = [](Id id) { return id == 22 ? 2 : id; };
-    py::River river{2, {7, 9, 11, 12, 14}};
-    map_turn::RiverManager rivers{f.yields, {&river}};
+    GameCore::Map::River::Instance river{2, {7, 9, 11, 12, 14}};
+    GameCore::Map::River::Manager rivers{f.yields, {&river}};
     f.events.rivers = &rivers;
     f.events.triggerable = {{10001, 5, 22}, {99}, {10001, 6, 22}};
     f.yields.plots[9].owner = 3;
@@ -803,8 +803,8 @@ void spread() {
     check(d.IsPossibleEventOkayForTile(e, 12) && !d.IsPossibleEventOkayForTile(e, 24),
           "wonder footprint");
     row.effect_operator = re::floodplain;
-    py::River river{2, {2, 12}};
-    map_turn::RiverManager rivers{f.yields, {&river}};
+    GameCore::Map::River::Instance river{2, {2, 12}};
+    GameCore::Map::River::Manager rivers{f.yields, {&river}};
     f.events.rivers = &rivers;
     check(d.IsPossibleEventOkayForTile(e, 12) && !d.IsPossibleEventOkayForTile(e, 11),
           "floodplain membership");
@@ -831,7 +831,7 @@ void spread() {
     check(found == std::vector{PossibleEvent{1, -2, -1, -1, -1, 12}}, "spread marker");
     Id owner = 71;
     f.governor.established = true;
-    f.events.effects.damage_signal = [&](Id, const DamageByPlayer&) {
+    f.events.effects.damage_signal = [&](Id, const GameCore::Game::PlayerRandomDamageArray&) {
         f.yields.plots[16].impassable = true;
     };
     check(!d.SpreadEvent(12, 0, owner, f.rng) && d.SpreadEvent(12, 10001, owner, f.rng) == 6 &&
@@ -861,7 +861,7 @@ void event() {
     f.events.definitions[0].damage = {{0, 100}, {1, 100}, {2, 100}, {3, 100}, {4, 58}};
     List trace;
     f.weather.alive_majors = {2};
-    f.events.effects.damage_signal = [&](Id, const DamageByPlayer& raw) {
+    f.events.effects.damage_signal = [&](Id, const GameCore::Game::PlayerRandomDamageArray& raw) {
         check(f.events.history.empty() && raw.counts[2][0] == 1 && raw.counts[2][1] == 0 &&
               raw.counts[2][6] == 1 && raw.counts[2][8] == 1, "raw signal before history");
         trace.push_back(1);

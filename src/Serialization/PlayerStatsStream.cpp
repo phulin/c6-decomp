@@ -8,10 +8,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 
 template<class T>
 T take(std::istream& in) {
@@ -56,7 +56,7 @@ bool read_pairs(std::istream& in, std::size_t count, std::span<Id> values, auto 
     return true;
 }
 
-PlayerStatsStream::Tracked child(stats::DiplomaticStep& step) {
+PlayerStatsStream::Tracked child(Stats::DiplomaticStep& step) {
     auto& p = step.points;
     return {p.total_q8, p.minimum_q8, p.maximum_q8, step.include_steps, step.steps};
 }
@@ -70,7 +70,7 @@ PlayerStatsStream::Tracked PlayerStatsStream::VictoryPoints() const {
 
 void PlayerStatsStream::SaveTracked(std::ostream& out, Tracked value, unsigned depth) const {
     if (depth > 64) throw std::length_error("excessive statistics history");
-    message_stream::WriteTracked(out, {value.total_q8}, value.include_steps,
+    MessageStream::WriteTracked(out, {value.total_q8}, value.include_steps,
                                  value.minimum_q8, value.maximum_q8, value.steps.size());
     for (auto& step : value.steps) {
         Write(out, step.priority);
@@ -83,7 +83,7 @@ void PlayerStatsStream::SaveTracked(std::ostream& out, Tracked value, unsigned d
 
 void PlayerStatsStream::LoadTracked(std::istream& in, Tracked value, unsigned depth) const {
     if (depth > 64) throw std::length_error("excessive statistics history");
-    const Id count = message_stream::ReadTracked(in, value.total_q8, value.include_steps,
+    const Id count = MessageStream::ReadTracked(in, value.total_q8, value.include_steps,
                                                   value.minimum_q8, value.maximum_q8);
     for (Id i = 0; i < count; ++i) {
         Step step{};
@@ -159,7 +159,7 @@ std::ostream& PlayerStatsStream::WriteStats(std::ostream& out) const {
 
     const auto& o = h.observations;
     for (auto slots : {&o.removed, &o.parks, &o.forests, &o.known_wmd, &o.camps, &o.wars, &o.revived})
-        message_stream::WriteArray(out, *slots);
+        MessageStream::WriteArray(out, *slots);
     for (auto d : {&h.drought, &h.flood, &h.storm, &h.volcano}) {
         Write(out, d->fertility);
         Write(out, d->tiles);
@@ -221,7 +221,7 @@ std::istream& PlayerStatsStream::ReadStats(std::istream& in) const {
     }
     ReadVersionedYields(in, version, 7, 0);
 
-    auto slots = [&](stats::Observations::Slots& values, Id since) {
+    auto slots = [&](Stats::Observations::Slots& values, Id since) {
         if (version < since) return;
         if (take<Hash>(in) != values.size())
             throw std::invalid_argument("unexpected statistics player count");
@@ -244,4 +244,4 @@ std::istream& PlayerStatsStream::ReadStats(std::istream& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

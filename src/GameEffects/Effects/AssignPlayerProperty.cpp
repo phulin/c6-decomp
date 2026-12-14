@@ -13,18 +13,18 @@ const char* AssignPlayerProperty::GetTypeName() { return "EFFECT_ASSIGN_PLAYER_P
 void AssignPlayerProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24d01d0
-AssignPlayerProperty::AssignPlayerProperty(c6::modifiers::WorldBindings& bindings) : PlayerEffect(bindings) {}
+AssignPlayerProperty::AssignPlayerProperty(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x2433a50
 // Linux XP2 RVA 0x2433a80
 AssignPlayerProperty::~AssignPlayerProperty() = default;
 
 // Linux XP2 RVA 0x235db90
-bool AssignPlayerProperty::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
+bool AssignPlayerProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
-    m_Key = c6::initialization::MakeHash(arguments.GetStringValue("Key", "").c_str());
+    m_Key = GameCore::Utilities::MakeHash(arguments.GetStringValue("Key", "").c_str());
     return true;
 }
 
@@ -33,8 +33,8 @@ bool AssignPlayerProperty::Apply(const Player& object) {
     auto* player = data_.terrain.world.build.game.grants.game.GetPlayer(object.GetID());
     if (player != &object) return false;
     auto& properties = player->EditDynamicProperties();
-    return c6::modifiers::property::write(properties, m_Key, m_Value, m_Value,
-                                          c6::modifiers::property::Storage::player_buffer);
+    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value,
+                                          Simulation::Modifiers::Property::Storage::player_buffer);
 }
 
 // Linux XP2 RVA 0x235de80
@@ -46,8 +46,8 @@ bool AssignPlayerProperty::Remove(const Player& object) {
         properties.RemoveVariant(m_Key);
         return true;
     }
-    return c6::modifiers::property::write(properties, m_Key, m_Value, m_RemoveValue,
-                                          c6::modifiers::property::Storage::player_buffer);
+    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_RemoveValue,
+                                          Simulation::Modifiers::Property::Storage::player_buffer);
 }
 
 } // namespace GameEffects::Effects

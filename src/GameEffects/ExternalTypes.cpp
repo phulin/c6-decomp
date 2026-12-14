@@ -10,51 +10,51 @@
 
 #include <stdexcept>
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
 // Linux XP2 RVA 0x23ddae0
 Object MakeGameObject(Objects& objects, Id subtype, Id value) {
-    return objects.pool.Share(std::make_shared<GameObject>(objects, subtype, value));
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Game>(objects, subtype, value));
 }
 
 // Linux XP2 RVA 0x23ddea0
 Object MakeCongressObject(Objects& objects) {
-    return objects.pool.Share(std::make_shared<CongressObject>(objects));
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Congress>(objects));
 }
 
 // Linux XP2 RVA 0x233ef40
 Object MakeObject(Objects& objects, Id team) {
-    return objects.pool.Share(std::make_shared<TeamObject>(objects, team));
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Team>(objects, team));
 }
 
 // Linux XP2 RVA 0x2341a20
-Object MakeObject(Objects& objects, const ImprovementReference& key) {
-    return objects.pool.Share(std::make_shared<ImprovementObject>(objects, key));
+Object MakeObject(Objects& objects, const GameEffects::ImprovementReference& key) {
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(objects, key));
 }
 
 // Linux XP2 RVA 0x239e330
-Object MakeObject(Objects& objects, const collections::AllianceReference& key) {
-    return objects.pool.Share(std::make_shared<AllianceObject>(objects, key));
+Object MakeObject(Objects& objects, const Collections::AllianceReference& key) {
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Alliance>(objects, key));
 }
 
 // Linux XP2 RVA 0x239f940
-Object MakeObject(Objects& objects, governors::Governors& manager, const governors::Instance* governor,
+Object MakeObject(Objects& objects, GameCore::Player::Governors& manager, const GameCore::Governor::Instance* governor,
                   Id subtype, Id value) {
-    return objects.pool.Share(std::make_shared<governors::GovernorObject>(manager, governor, subtype, value));
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Governor>(manager, governor, subtype, value));
 }
 
 // Linux XP2 RVA 0x23dde90
-Object MakeObject(Objects& objects, const congress::EmergencyStore& store, map::CityManager cities,
-                  congress::EmergencyStore::Key key) {
-    return objects.pool.Share(std::make_shared<EmergencyObject>(objects, store, cities, key));
+Object MakeObject(Objects& objects, const Congress::EmergencyStore& store, GameCore::City::CManager cities,
+                  Congress::EmergencyStore::Key key) {
+    return objects.pool.Share(std::make_shared<GameEffects::Objects::Emergency>(objects, store, cities, key));
 }
 
 // Linux XP2 RVA 0x2938ea0
-congress::EmergencyStore::Key MakeEmergencyReference(Id target, Id type, Id start) {
+Congress::EmergencyStore::Key MakeEmergencyReference(Id target, Id type, Id start) {
     return {target, type, start};
 }
 
-void BindCongressObjects(EventRules& rules, congress::Manager& manager) {
+void BindCongressObjects(EventRules& rules, GameCore::Congress::Manager& manager) {
     auto& objects = rules.objects;
     auto& system = rules.system;
     manager.attach_modifier = [&objects, &system](const std::string& name, const char* key,
@@ -67,20 +67,20 @@ void BindCongressObjects(EventRules& rules, congress::Manager& manager) {
     };
 }
 
-void BindRouteObjects(Objects& objects, collections::TradeRoster& routes, trade::Manager& manager) {
+void BindRouteObjects(Objects& objects, Collections::TradeRoster& routes, GameCore::Trade::Manager& manager) {
     if (&routes.game != &manager) throw std::invalid_argument("inconsistent trade managers");
-    routes.groups.alliance_object = [&objects](collections::AllianceReference key) {
+    routes.groups.alliance_object = [&objects](Collections::AllianceReference key) {
         return MakeObject(objects, key);
     };
-    routes.active = [&objects, &manager](const trade::Route& route) {
-        return objects.pool.Share(std::make_shared<TradeRouteObject>(objects, manager, route));
+    routes.active = [&objects, &manager](const GameCore::Trade::Route& route) {
+        return objects.pool.Share(std::make_shared<GameEffects::Objects::TradeRoute>(objects, manager, route));
     };
-    routes.by_city = [&objects, &manager](trade::CityID from, trade::CityID to) {
-        return objects.pool.Share(std::make_shared<TradeRouteObject>(objects, manager, from, to));
+    routes.by_city = [&objects, &manager](Trade::CityID from, Trade::CityID to) {
+        return objects.pool.Share(std::make_shared<GameEffects::Objects::TradeRoute>(objects, manager, from, to));
     };
-    routes.potential = [&objects, &manager](trade::CityID from, trade::CityID to) {
-        return objects.pool.Share(std::make_shared<PotentialTradeRouteObject>(objects, manager, from, to));
+    routes.potential = [&objects, &manager](Trade::CityID from, Trade::CityID to) {
+        return objects.pool.Share(std::make_shared<GameEffects::Objects::PotentialTradeRoute>(objects, manager, from, to));
     };
 }
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

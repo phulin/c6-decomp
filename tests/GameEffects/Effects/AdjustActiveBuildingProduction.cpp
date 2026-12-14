@@ -6,11 +6,11 @@ void CheckAdjustActiveBuildingProduction() {
     OwnerFixture f;
     f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
     ResourceClimate fuel;
-    climate::Manager climate{fuel, &f.yields};
-    modifiers::WorldBindings bindings{f.b, climate};
-    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    GameCore::Game::Climate::Manager climate{fuel, &f.yields};
+    Simulation::Modifiers::WorldBindings bindings{f.b, climate};
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     GameEffects::Effects::AdjustActiveBuildingProduction effect(bindings);
-    GrowthBuilding monument;
+    GameCore::Definition::Building_XP2 monument;
     monument.SetBuildingType("BUILDING_MONUMENT");
     monument.SetCollectionIndex(1);
     bindings.buildings = {&monument, 1};

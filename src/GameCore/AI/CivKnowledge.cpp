@@ -1725,7 +1725,7 @@ int CivKnowledge::GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitT
 }
 
 // Linux XP2 RVA 0x2001540
-int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const c6::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const {
+int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const {
     info.clear();
     if (!game || !game->grants || !game->map) throw std::logic_error("missing army knowledge services");
     const auto& definitions = game->grants->types;

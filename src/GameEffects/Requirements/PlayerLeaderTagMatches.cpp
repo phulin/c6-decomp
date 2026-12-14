@@ -16,16 +16,16 @@ void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
 
-namespace scenario_events = c6::modifiers::events;
+namespace scenario_events = Simulation::Modifiers::Events;
 
 // Linux XP2 RVA 0x2531f40
-PlayerLeaderTagMatches::PlayerLeaderTagMatches(c6::requirements::Scenario& data) : data_(data) {}
+PlayerLeaderTagMatches::PlayerLeaderTagMatches(Simulation::Requirements::Scenario& data) : data_(data) {}
 
 // Linux XP2 RVA 0x2435300
 PlayerLeaderTagMatches::~PlayerLeaderTagMatches() = default;
 
 // Linux XP2 RVA 0x2387110
-bool PlayerLeaderTagMatches::OnInitialize(const c6::requirements::Parameters& parameters) {
+bool PlayerLeaderTagMatches::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     const auto args = data_.Arguments(parameters);
     const auto value = args.GetStringValue("Tag", "");
     bool matches = false;
@@ -36,7 +36,7 @@ bool PlayerLeaderTagMatches::OnInitialize(const c6::requirements::Parameters& pa
             matches = leader && data_.tags.HasTag(leader->GetLeaderTypeHash(), value.c_str());
         }
     }
-    SetState(matches ? c6::requirements::AlwaysMet : c6::requirements::NeverMet);
+    SetState(matches ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 

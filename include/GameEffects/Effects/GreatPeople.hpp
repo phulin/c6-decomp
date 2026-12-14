@@ -4,18 +4,18 @@
 
 #include "GameCore/Game/GreatPeople.hpp"
 
-namespace c6::initialization { struct StartingUnit; }
-namespace c6::ranged_operations { struct Actor; }
+namespace GameCore::Unit { struct Instance; }
+namespace Simulation::RangedOperations { struct Actor; }
 
-namespace c6::great_people {
+namespace GameEffects::Effects {
 
 // Initialize receives definition collection indexes and signed Q8 Amounts.
 // Linux XP2 RVA 0x2432740
 struct AdjustPlayerYieldModifierPerEarnedGreatPerson {
-    Int yield = 0, amount = 0;
-    bool Initialize(Int yield_type = 0, Q8 amount_q8 = 0);
-    bool Apply(GreatPeoplePoints&) const;
-    bool Remove(GreatPeoplePoints&) const;
+    Simulation::GreatPeople::Int yield = 0, amount = 0;
+    bool Initialize(Simulation::GreatPeople::Int yield_type = 0, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -26,10 +26,10 @@ public:
 
 // Linux XP2 RVA 0x2431e00
 struct AdjustGreatPersonPatronageDiscountPercent {
-    Int yield = none, amount = 0;
-    bool Initialize(Int yield_type = none, Q8 amount_q8 = 0);
-    bool Apply(GreatPeoplePoints&) const;
-    bool Remove(GreatPeoplePoints&) const;
+    Simulation::GreatPeople::Int yield = Simulation::GreatPeople::none, amount = 0;
+    bool Initialize(Simulation::GreatPeople::Int yield_type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -40,10 +40,10 @@ public:
 
 // Linux XP2 RVA 0x2431e20
 struct AdjustGreatPersonPointPercent {
-    Int person_class = none, amount = 0;
-    bool Initialize(Int type = none, Q8 amount_q8 = 0);
-    bool Apply(GreatPeoplePoints&) const;
-    bool Remove(GreatPeoplePoints&) const;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -54,11 +54,11 @@ public:
 
 // Linux XP2 RVA 0x2431e40
 struct AdjustGreatPersonPoints {
-    Int person_class = none;
-    Q8 amount = 0;
-    bool Initialize(Int type = none, Q8 amount_q8 = 0);
-    bool Apply(GreatPeoplePoints&) const;
-    bool Remove(GreatPeoplePoints&) const;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none;
+    Simulation::GreatPeople::Q8 amount = 0;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -69,10 +69,10 @@ public:
 
 // Linux XP2 RVA 0x2431e60
 struct AdjustGreatPersonPointsRefundPercent {
-    Int amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(GreatPeoplePoints&) const;
-    bool Remove(GreatPeoplePoints&) const;
+    Simulation::GreatPeople::Int amount = 0;
+    bool Initialize(Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -83,10 +83,10 @@ public:
 
 // Linux XP2 RVA 0x2432080
 struct AdjustPlayerFreeGreatPersonPoints {
-    Int amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(GreatPeoplePoints&) const;
-    bool Remove(GreatPeoplePoints&) const;
+    Simulation::GreatPeople::Int amount = 0;
+    bool Initialize(Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -97,10 +97,10 @@ public:
 
 // Linux XP2 RVA 0x2437bc0
 struct AdjustNoGreatPersonPoints {
-    Int person_class = none;
-    bool Initialize(Int type = none);
-    bool Apply(GreatPeoplePoints&) const;
-    bool Remove(GreatPeoplePoints&) const;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -111,9 +111,9 @@ public:
 
 // Linux XP2 RVA 0x2431de0
 struct AdjustGreatPersonGuarantee {
-    Int person_class = none, era = none;
-    bool Initialize(Int type = none, Int era_type = none);
-    bool Apply(GreatPeople&, const Player&) const;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, era = Simulation::GreatPeople::none;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Int era_type = Simulation::GreatPeople::none);
+    bool Apply(GameCore::Game::GreatPeople&, const Simulation::GreatPeople::Player&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -126,9 +126,9 @@ public:
 
 // Linux XP2 RVA 0x24344d0
 struct GrantFreeGreatPersonClassInCity {
-    Int person_class = none, amount = 0;
-    bool Initialize(Int type = none, Q8 amount_q8 = 0);
-    bool Apply(GreatPeople&, const found_city::Record&) const;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Game::GreatPeople&, const GameCore::City::Instance&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -141,10 +141,10 @@ public:
 
 // Linux XP2 RVA 0x2435ab0
 struct AdjustCityGreatPersonPointsModifier {
-    Int amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(CityView&) const;
-    bool Remove(CityView&) const;
+    Simulation::GreatPeople::Int amount = 0;
+    bool Initialize(Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(Simulation::GreatPeople::CityView&) const;
+    bool Remove(Simulation::GreatPeople::CityView&) const;
 
 public:
     static const char * GetTypeName();
@@ -155,11 +155,11 @@ public:
 
 // Linux XP2 RVA 0x24312e0
 struct AdjustCityHappinessGreatPerson {
-    Happiness level = Happiness::None;
-    Int person_class = none, amount = 0;
-    bool Initialize(Happiness state = Happiness::None, Int type = none, Q8 amount_q8 = 0);
-    bool Apply(CityYields&) const;
-    bool Remove(CityYields&) const;
+    Simulation::Happiness level = Simulation::Happiness::None;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
+    bool Initialize(Simulation::Happiness state = Simulation::Happiness::None, Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(Simulation::CityYields&) const;
+    bool Remove(Simulation::CityYields&) const;
 
 public:
     static const char * GetTypeName();
@@ -170,12 +170,12 @@ public:
 
 // Linux XP2 RVA 0x2435de0
 struct AdjustDistrictGreatPersonPoints {
-    Int person_class = none;
-    Q8 amount = 0;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none;
+    Simulation::GreatPeople::Q8 amount = 0;
     bool multiplicative = false;
-    bool Initialize(Int type = none, Q8 amount_q8 = 0, bool multiply = false);
-    bool Apply(District&) const;
-    bool Remove(District&) const;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0, bool multiply = false);
+    bool Apply(Simulation::GreatPeople::District&) const;
+    bool Remove(Simulation::GreatPeople::District&) const;
 
 public:
     static const char * GetTypeName();
@@ -186,10 +186,10 @@ public:
 
 // Linux XP2 RVA 0x24330c0
 struct AdjustUnitGreatPersonCharges {
-    Int amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(const GreatGrants&, initialization::StartingUnit&) const;
-    bool Remove(const GreatGrants&, initialization::StartingUnit&) const;
+    Simulation::GreatPeople::Int amount = 0;
+    bool Initialize(Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(const Simulation::GreatPeople::GreatGrants&, GameCore::Unit::Instance&) const;
+    bool Remove(const Simulation::GreatPeople::GreatGrants&, GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -200,10 +200,10 @@ public:
 
 // Linux XP2 RVA 0x2433080
 struct AdjustUnitGreatPeoplePointsPerKill {
-    Int person_class = none, amount = 0;
-    bool Initialize(Int type = none, Q8 amount_q8 = 0);
-    bool Apply(ranged_operations::Actor*) const;
-    bool Remove(ranged_operations::Actor*) const;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(Simulation::RangedOperations::Actor*) const;
+    bool Remove(Simulation::RangedOperations::Actor*) const;
 
 public:
     static const char * GetTypeName();
@@ -214,10 +214,10 @@ public:
 
 // Linux XP2 RVA 0x24330a0
 struct AdjustUnitGreatPeoplePointsPerKillStrength {
-    Int person_class = none, amount = 0;
-    bool Initialize(Int type = none, Q8 amount_q8 = 0);
-    bool Apply(ranged_operations::Actor*) const;
-    bool Remove(ranged_operations::Actor*) const;
+    Simulation::GreatPeople::Int person_class = Simulation::GreatPeople::none, amount = 0;
+    bool Initialize(Simulation::GreatPeople::Int type = Simulation::GreatPeople::none, Simulation::GreatPeople::Q8 amount_q8 = 0);
+    bool Apply(Simulation::RangedOperations::Actor*) const;
+    bool Remove(Simulation::RangedOperations::Actor*) const;
 
 public:
     static const char * GetTypeName();
@@ -226,4 +226,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::great_people
+} // namespace GameEffects::Effects

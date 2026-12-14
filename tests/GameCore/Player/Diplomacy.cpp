@@ -18,29 +18,29 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::diplomacy;
+using namespace Simulation;
+using namespace Simulation::Diplomacy;
 
 void check(bool result, const char* message) {
     if (!result) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture, skip_turn::Effects {
-    PlayerDiplomacy players[5];
-    diplomacy::Manager sessions;
-    DiplomaticRelations relations{5};
-    contact::Manager contacts{game, relations, sessions, 4};
-    Treasury money{0};
+struct Fixture : Test::ConstructionFixture, SkipTurn::Effects {
+    GameCore::Player::Diplomacy players[5];
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{5};
+    Contact::Manager contacts{game, relations, sessions, 4};
+    GameCore::Player::Treasury money{0};
     TreasuryInputs gold;
-    PlayerResources stock{Economic{100}, {}};
-    congress::Player congress[5];
-    stats::Stats observations{money, congress[0]};
-    deals::Treaties terms{relations};
-    deals::Context context;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    GameCore::Player::Congress congress[5];
+    GameCore::Player::Stats observations{money, congress[0]};
+    Deals::Treaties terms{relations};
+    Deals::Context context;
     WarContext wars{context};
     ProposalEffects proposals{wars};
     DiplomacyState state{contacts, proposals};
-    PlayerDiplomacy& owner = players[0];
+    GameCore::Player::Diplomacy& owner = players[0];
 
     Fixture() {
         game.lists.majors = {2, 0, 1};
@@ -52,14 +52,14 @@ struct Fixture : test::ConstructionFixture, skip_turn::Effects {
             game.players[i].id = i;
             game.players[i].game = &game;
             game.players[i].ever_alive = true;
-            config.slots[i].level = i < 3 ? initialization::major :
-                i == 3 ? contact::minor : initialization::barbarian;
+            config.slots[i].level = i < 3 ? Initialization::major :
+                i == 3 ? Contact::minor : Initialization::barbarian;
             if (!i) config.slots[i].SetAsHuman();
             else config.slots[i].SetAsAI();
             processor.players[i].valid = processor.players[i].alive = true;
             players[i].player = i;
             relations.players[i] = &players[i];
-            context.players.emplace(i, deals::Player{money, gold, stock});
+            context.players.emplace(i, Deals::Player{money, gold, stock});
             context.players.at(i).major = i < 3;
             proposals.congress[i] = &congress[i];
             state.cities[i] = &cities.players[i];
@@ -75,7 +75,7 @@ struct Fixture : test::ConstructionFixture, skip_turn::Effects {
 
     ~Fixture() override { for (auto& p : players) p.Uninitialize(); }
     std::optional<bool> CanStartOperation(Int, Int, Int) override { return {}; }
-    void Send(Int, movement::Id, skip_turn::Event) override {}
+    void Send(Int, Simulation::Movement::Id, SkipTurn::Event) override {}
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Int) override {}
 };
@@ -85,13 +85,13 @@ void city_scores() {
     f.sessions.players[0].ai = true;
     f.sessions.players[1].alive = true;
     f.relations.SetHasMet(0, 1, 1);
-    using modifiers::Object;
-    Object owner = std::make_shared<modifiers::ModifierObject>(5);
-    Object subject = std::make_shared<modifiers::ModifierObject>(8);
+    using Modifiers::Object;
+    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(5);
+    Object subject = std::make_shared<GameEffects::Objects::ModifierObject>(8);
     DiplomacyEffectContext context{f.relations, [&](const Object& object) {
         return object == owner ? &f.owner : object == subject ? &f.players[1] : nullptr;
     }};
-    modifiers::SimpleModifierDefinition definition;
+    GameEffects::SimpleModifierDefinition definition;
     definition.id = "AGENDA_SPIRIT_OF_TUCAPEL";
     GameEffects::Effects::DiplomacyCulturalId culture;
     check(culture.Initialize(context, owner, definition, {}) && !culture.SupportsRemove(), "city defaults");
@@ -122,16 +122,16 @@ void city_scores() {
           pulse.remove(subject, 11), "tension applies symmetric score then immediately deactivates");
 
     GameEffects::Effects::DiplomacyConvertCity conversion;
-    trade::Manager trade(f.map);
+    GameCore::Trade::Manager trade(f.map);
     f.relations.trade = &trade;
-    const trade::CityID a{0, 1}, b{1, 2};
+    const Trade::CityID a{0, 1}, b{1, 2};
     trade.cities.push_back({a});
     trade.cities.push_back({b});
     check(conversion.Initialize(context, owner, definition, {}) && !conversion.SupportsRemove(), "conversion");
     auto penalty = conversion.Bind();
     penalty.before_update(12);
     check(penalty.apply(subject, 12) && !conversion.GetCurrentValue(1), "no route has zero penalty");
-    trade::Route route;
+    GameCore::Trade::Route route;
     route.Initialize(1, 1, {1, 1}, b, a, 1);
     trade.graph.AddPath(b, a, {0, 1});
     trade.graph.AddRoute(b, a, route);
@@ -163,12 +163,12 @@ void lifecycle() {
         ++reports;
     };
     p.Initialize(0, f.state, init);
-    Random reference;
+    GameCore::Random reference;
     for (int i = 0; i < 64; ++i) reference.Get(100);
     for (int i = 0; i < 64; ++i)
         check(p.blackboard.GetFirstImpression(i) == reference.Get(100), "second pass retained");
     check(f.gameplay.calls == 128 && f.gameplay.seed == reference.seed && reports == 1 &&
-          p.archive_id == NotificationTarget{0, 0x18, 0}.GetBits(), "startup RNG and archive ID");
+          p.archive_id == GameCore::Player::ComponentID{0, 0x18, 0}.GetBits(), "startup RNG and archive ID");
     check(&GetPlayer(p) == &f.game.players[0] && &EditPlayer(p) == &f.game.players[0] &&
           f.game.players[0].EditDiplomacy() == &p, "parent and live lookup");
     p.SetWarmongerScalingMultiplier(91);
@@ -178,7 +178,7 @@ void lifecycle() {
     p.delegation[2] = p.blocked_entry[1] = true;
     p.AddDiplomaticCombatModifier(2, 3, 4, false);
     f.wars.rules[0].index = 0;
-    tourism::Player visitor{0};
+    Tourism::Player visitor{0};
     visitor.SetAllianceTourismMultiplier(21);
     CityWarWeariness losses;
     losses.entries.push_back({7, 5});
@@ -214,7 +214,7 @@ void lifecycle() {
           &GetPlayer(f.state.scratch) == &f.game.scratch_player, "scratch skips registration and draws");
     f.state.scratch.Uninitialize();
     p.Uninitialize();
-    initialization::PlayerParameters params;
+    Initialization::PlayerParameters params;
     params.id = 0;
     params.serialization = true;
     check(f.game.InitializePlayerInstance(params) && p.state == &f.state && !p.subscriptions.empty() &&
@@ -234,7 +234,7 @@ void conflict_events() {
     check(p.subscriptions.size() == 16, "reinitialization replaces all diplomacy subscriptions");
     p.OnNukeUsed(1, {2, 3}, 9);
     check(!p.NukesUsedAgainstMe(1), "peace ignores event");
-    f.terms.SetAtWar(f.context, 0, 1, Int(war::surprise));
+    f.terms.SetAtWar(f.context, 0, 1, Int(War::surprise));
     p.OnNukeUsed(1, {2, 3}, 9);
     signals.nuke_used.Emit(1, {7, 8}, 0);
     check(p.NukesUsedAgainstMe(1) == 2 && !f.players[2].NukesUsedAgainstMe(1),
@@ -262,7 +262,7 @@ void player_reset() {
     auto& player = game.players[0];
     f.gameplay.Initialize(91);
     f.map_rng.Initialize(13);
-    Random reference;
+    GameCore::Random reference;
     reference.Initialize(91);
     auto& diplomacy = f.owner;
     diplomacy.delegation[1] = true;
@@ -276,8 +276,8 @@ void player_reset() {
     check(f.gameplay.seed == reference.seed, "diplomacy reset final state");
 
     auto& scratch = game.scratch_player;
-    initialization::PlayerParameters params;
-    params.id = initialization::Initializer::scratch_id;
+    Initialization::PlayerParameters params;
+    params.id = Initialization::Initializer::scratch_id;
     params.scratch = true;
     params.serialization = true;
     check(game.InitializePlayerInstance(params) && scratch.IsScratch() && f.gameplay.calls == 64,
@@ -320,7 +320,7 @@ void contacts() {
     check(!p.visibility[1], "foreign technology ignored");
     p.TechResearched(0, 7);
     check(p.visibility[1] == 1, "recheck all other majors");
-    AddDiploVisibility visibility;
+    GameEffects::Effects::AddDiploVisibility visibility;
     check(visibility.Initialize(2 * 256 + 1, 1) && visibility.Apply(p, f.contacts) &&
           !visibility.Remove(p) && !visibility.SupportsRemove() && p.visibility[1] == 3 && p.visibility[2] == 2,
           "dynamic visibility recalculated");
@@ -341,7 +341,7 @@ void contacts() {
     p.promises[1][42] = {};
     p.last_promises[1][42] = {};
     p.AddIncursionData(1, 42, 1);
-    f.terms.SetAtWar(f.context, 0, 1, Int(war::surprise));
+    f.terms.SetAtWar(f.context, 0, 1, Int(War::surprise));
     p.OnPlayerDestroyed(0);
     check(f.relations.IsAtWar(0, 1), "own destruction ignored");
     f.context.players.at(1).alive = false;
@@ -352,22 +352,22 @@ void contacts() {
 
 void diplomatic_quarter() {
     Fixture f;
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.builder, sight};
-    terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
     ResourceClimate fuel;
-    climate::Manager climate{fuel, &f.yields};
-    modifiers::events::Objects object_pool{f.cities, f.yields};
+    GameCore::Game::Climate::Manager climate{fuel, &f.yields};
+    Modifiers::Events::Objects object_pool{f.cities, f.yields};
     auto& player = f.game.players[0];
     f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
     auto subject = object_pool.MakeObject(&player);
-    modifiers::WorldBindings bindings{terrain, climate};
+    Modifiers::WorldBindings bindings{terrain, climate};
     const std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE"};
     bindings.yield_types = yields;
-    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->arguments = {{"YieldType", "YIELD_SCIENCE"}, {"Amount", "2.75"}};
-    modifiers::PlayerAdjustYieldFromDelegations delegation(bindings);
-    modifiers::PlayerAdjustYieldFromEmbassies embassy(bindings);
+    GameEffects::Effects::PlayerAdjustYieldFromDelegations delegation(bindings);
+    GameEffects::Effects::PlayerAdjustYieldFromEmbassies embassy(bindings);
     auto& p = f.owner;
     f.players[1].delegation[0] = f.players[2].delegation[0] = f.players[1].embassy[0] = true;
     p.ChangeYieldPerDelegation(7, 3);
@@ -424,32 +424,32 @@ void yields_and_effects() {
           "inclusive expiry and greatest nonstacking value");
     p.RemoveDiplomaticYieldModifier(2, 2, 0, 4, false);
     check(p.GetCurrentDiplomaticYieldModifier(0, 12) == 2, "next best row");
-    AddDiploYieldModifier yields;
+    GameEffects::Effects::AddDiploYieldModifier yields;
     check(yields.Initialize("CITY_CAPTURED", 0, 513, 7 * 256, true) && yields.SupportsRemove() &&
           yields.Apply(p) && yields.Apply(p) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 16 &&
           yields.Remove(p) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 2, "remove every identical row");
-    AddDiploMovementModifier moves;
+    GameEffects::Effects::AddDiploMovementModifier moves;
     check(moves.Initialize("WAR_DECLARATION_INITIATED", 512, 257) && moves.Apply(p) &&
           !moves.Remove(p) && !moves.SupportsRemove(), "movement remains attached");
     p.AddDiplomaticMovementModifier(7, 2, 90);
     check(p.GetCurrentDiplomaticMovementModifier(12) == 2 && !p.GetCurrentDiplomaticMovementModifier(13),
           "movement skips captured source");
-    movement::Unit unit;
+    Simulation::Movement::Unit unit;
     unit.base_moves = 2;
     unit.modifiers.diplomacy = &p;
     check(unit.GetMaxMoves() == 4, "live movement bonus");
-    AddDiploCombatModifier combat;
+    GameEffects::Effects::AddDiploCombatModifier combat;
     check(combat.Initialize("WAR_DECLARATION_INITIATED", 512, -257, true) && combat.Apply(p) &&
           !combat.SupportsRemove() && !combat.Remove(p), "religious modifier");
     p.AddDiplomaticCombatModifier(7, 2, 90, true);
     check(p.GetCurrentDiplomaticCombatModifier(true, 12) == -2 &&
           p.GetCurrentDiplomaticCombatModifier(false, 12) == -1, "religious split and signed rounding");
-    c6::combat::MeleeUnit soldier;
-    c6::combat::MeleeContext melee;
+    Simulation::Combat::MeleeUnit soldier;
+    Simulation::Combat::MeleeContext melee;
     f.state.BindCombat(melee);
-    check(!f.state.GetDiplomaticCombatBonus(nullptr, c6::combat::CombatType::melee) &&
-          f.state.GetDiplomaticCombatBonus(&soldier, c6::combat::CombatType::religious) == -512 &&
-          melee.bonus(c6::combat::Bonus::diplomatic, soldier, soldier, c6::combat::CombatType::melee, true) == -256,
+    check(!f.state.GetDiplomaticCombatBonus(nullptr, Simulation::Combat::CombatType::melee) &&
+          f.state.GetDiplomaticCombatBonus(&soldier, Simulation::Combat::CombatType::religious) == -512 &&
+          melee.bonus(Simulation::Combat::Bonus::diplomatic, soldier, soldier, Simulation::Combat::CombatType::melee, true) == -256,
           "combat Q8 binding");
     CityYields income{f.city.city, f.city.citizens, f.city.queue, f.yields, f.city.plot_state};
     income.diplomacy = &p;
@@ -489,17 +489,17 @@ void city_events() {
     f.wars.rules[0x1379da9e] = {.capture_percent = 52, .raze_percent = 60};
     check(owner.AdjustCityWarmongerBySize(41, city) == 21 &&
           owner.AdjustCityWarmongerBySize(41, second) == 41, "truncate reduction before subtraction");
-    check(owner.ComputeCityWarmongerPoints(city, 1, war::peace, false) == 21 &&
-          owner.ComputeCityWarmongerPoints(city, 1, war::reconquest, false) == 13 &&
-          owner.ComputeCityWarmongerPoints(city, 3, war::peace, true) == 45, "capture rules and minor rate");
+    check(owner.ComputeCityWarmongerPoints(city, 1, War::peace, false) == 21 &&
+          owner.ComputeCityWarmongerPoints(city, 1, War::reconquest, false) == 13 &&
+          owner.ComputeCityWarmongerPoints(city, 3, War::peace, true) == 45, "capture rules and minor rate");
     f.wars.players[4].free_cities = true;
-    check(!owner.ComputeCityWarmongerPoints(city, 4, war::formal, false), "free city exemption");
-    congress::EmergencyStore emergencies;
+    check(!owner.ComputeCityWarmongerPoints(city, 4, War::formal, false), "free city exemption");
+    Congress::EmergencyStore emergencies;
     emergencies.entries.emplace_back(1, -1, 10, 16).members = {0};
     f.state.emergencies = &emergencies;
     city.identity.original_owner = 0;
-    check(!owner.ComputeCityWarmongerPoints(city, 1, war::emergency, false) &&
-          owner.ComputeCityWarmongerPoints(city, 1, war::emergency, true) == 15, "emergency recapture");
+    check(!owner.ComputeCityWarmongerPoints(city, 1, War::emergency, false) &&
+          owner.ComputeCityWarmongerPoints(city, 1, War::emergency, true) == 15, "emergency recapture");
     city.identity.original_owner = 1;
     observer.OnCityOccupied(1, city);
     check(observer.source_turn[7] == 12 && f.relations.grievance_log.empty(), "stamp before contact gate");
@@ -543,26 +543,26 @@ void declarations() {
     f.state.friend_share = 50;
     f.state.defensive = 100;
     auto& p = f.owner;
-    p.OnWarDeclared(0, 1, war::surprise, false);
+    p.OnWarDeclared(0, 1, War::surprise, false);
     check(p.GetNumWarsDeclared() == 1 && p.GetNumSurpriseWarsDeclared() == 1 && p.GetTurnLastWarInitiated() == 12 &&
           p.GetTurnLastSurpriseWarInitiated() == 12, "declarer timestamps");
     auto& target = f.players[1];
-    target.OnWarDeclared(0, 1, war::surprise, true);
+    target.OnWarDeclared(0, 1, War::surprise, true);
     check(target.GetTurnLastWarReceived() == 12 && f.relations.GetGrievanceScore(1, 0) == 47, "target grievance");
     int warnings = 0;
     f.state.grievance_notice = [&](Int observer, Int actor, Int victim, Int amount) {
         check(observer == 2 && actor == 0 && victim == 1 && amount == 23, "grievance message");
         ++warnings;
     };
-    f.players[2].OnWarDeclared(0, 1, war::surprise, false);
+    f.players[2].OnWarDeclared(0, 1, War::surprise, false);
     check(warnings == 1 && f.relations.GetGrievanceScore(2, 0) == 23, "third party shares");
-    for (auto type : {war::territorial, war::liberation, war::protectorate})
+    for (auto type : {War::territorial, War::liberation, War::protectorate})
         f.game.GetSignals().diplomacy_war(f.game.players[0], 0, 1, type, false);
     check(p.wars_declared == 4 && p.source_turn[5] && p.source_turn[6] && p.source_turn[8], "typed war stamps");
     f.state.grievance_notice = {};
     f.state.envoy_grievances = 9;
     f.state.tokens = [](Int, Int) { return 1; };
-    f.players[2].OnWarDeclared(0, 3, war::formal, false);
+    f.players[2].OnWarDeclared(0, 3, War::formal, false);
     check(f.observations.GetMetCityStateWarCounts(0) == -1 && f.relations.GetGrievanceScore(2, 0) == 32,
           "minor war with envoys");
 }
@@ -571,13 +571,13 @@ void expulsion() {
     Fixture f;
     auto& player = f.owner;
     auto& host = f.players[1];
-    AdjustPlayerEnforceBorders borders;
+    GameEffects::Effects::AdjustPlayerEnforceBorders borders;
     check(borders.Initialize(false) && borders.Remove(host) && host.enforce_borders &&
           borders.Apply(host) && !host.enforce_borders, "remove writes the inverse, apply writes the setting");
-    movement::Player owner;
-    movement::Plot tile;
+    Simulation::Movement::Player owner;
+    Simulation::Movement::Plot tile;
     tile.owner = 1;
-    movement::UnitDefinition def;
+    Simulation::Movement::UnitDefinition def;
     auto& unit = owner.units[4];
     unit.type = 2;
     unit.owner = 0;
@@ -598,22 +598,22 @@ void expulsion() {
     owner.units[7] = unit;
     owner.units[7].formation = 6;
     owner.formations[6].members = {7};
-    movement::Placement placement{f.map, owner.formations[3], owner.units, 0, 0};
+    GameCore::Rules::Players::Shared::Instance placement{f.map, owner.formations[3], owner.units, 0, 0};
     placement.players[1] = {};
     f.state.BindPlacement(placement);
-    skip_turn::Context context{};
-    skip_turn::Operations operations;
-    operations.queue.emplace_back(skip_turn::Operation{context.skip_id});
-    skip_turn::Manager first{unit, operations, nullptr, context, f};
-    skip_turn::Manager second{owner.units[7], operations, nullptr, context, f};
-    roster.operations = [&](Id id) -> skip_turn::Manager& { return id == 4 ? first : second; };
+    SkipTurn::Context context{};
+    SkipTurn::Operations operations;
+    operations.queue.emplace_back(SkipTurn::Operation{context.skip_id});
+    GameCore::Unit::Operations::Manager first{unit, operations, nullptr, context, f};
+    GameCore::Unit::Operations::Manager second{owner.units[7], operations, nullptr, context, f};
+    roster.operations = [&](Id id) -> GameCore::Unit::Operations::Manager& { return id == 4 ? first : second; };
     roster.location = [](Id) { return PlotCoord{4, 4}; };
     roster.plot = [&](PlotCoord) { return &tile; };
     bool territory = true;
     int moved = 0;
     roster.validator = [&](Id id) {
         return [&, id](const auto& u, auto pos, Id options, PlotCoord* result, Int range,
-                        movement::PlacementFilter reject) {
+                        Simulation::Movement::PlacementFilter reject) {
             check(options == 16 && range == INT32_MAX && pos == PlotCoord{4, 4} &&
                   bool(reject) == territory, "placement arguments");
             if (reject && !reject(&tile, &u, &def) && !placement.players[1].IsBlockedEntry(u.type)) return 1;
@@ -629,7 +629,7 @@ void expulsion() {
     player.open_borders_from[1] = 1;
     check(!player.ExpelFromTerritory(1, 1, &result) && !moved, "open borders avoid scan");
     check(player.ExpelFromTerritory(1, 3, &result) && result == PlotCoord{7, 5} &&
-          operations.queue.empty() && first.unit.activity == skip_turn::awake && second.unit.activity == skip_turn::awake,
+          operations.queue.empty() && first.unit.activity == SkipTurn::awake && second.unit.activity == SkipTurn::awake,
           "war overrides, last result and wake");
     player.open_borders_from[1] = 0;
     int notices = 0, reports = 0;
@@ -646,7 +646,7 @@ void expulsion() {
     host.SetCanEnforceBorders(true);
     check(reports == 1 && player.IsEnforcingBorders(1) && placement.players[1].enforces(),
           "changed borders and live placement");
-    AdjustBlockEntryUnitType block_type;
+    GameEffects::Effects::AdjustBlockEntryUnitType block_type;
     check(block_type.Initialize() && block_type.unit_type == -1 && block_type.Initialize(2) &&
           block_type.SupportsRemove() && block_type.Apply(host), "resolved unit type expels visitors");
     host.SetBlockedEntry(2, true);

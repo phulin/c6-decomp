@@ -4,13 +4,13 @@
 
 #include "GameCore/Game/History/Manager.hpp"
 
-namespace c6::builder { struct Parameters; }
+namespace GameCore { struct ImprovementInitializationParameters; }
 
-namespace c6::history {
+namespace GameCore::Game::History {
 
-struct ResourceMonopolyGained : Dispatcher {
+struct ResourceMonopolyGained : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(Id player, Id resource) const;
+    void OnSignal(Simulation::History::Id player, Simulation::History::Id resource) const;
 
 public:
     // XP2 declaration 0x29ed550
@@ -19,9 +19,9 @@ public:
     static void Construct();
 };
 
-struct NationalParkCreatedDispatcher : Dispatcher {
+struct NationalParkCreatedDispatcher : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(Id player, PlotCoord) const;
+    void OnSignal(Simulation::History::Id player, Simulation::PlotCoord) const;
 
 public:
     // XP2 declaration 0x29ed830
@@ -30,10 +30,10 @@ public:
     static void Construct();
 };
 
-struct ProjectCompletedMomentDispatcher : Dispatcher {
-    std::array<Id, 6> projects{};
+struct ProjectCompletedMomentDispatcher : IHistoricMomentDispatcher {
+    std::array<Simulation::History::Id, 6> projects{};
     bool Initialize();
-    void OnProjectCompleted(const found_city::Record*, Id project) const;
+    void OnProjectCompleted(const GameCore::City::Instance*, Simulation::History::Id project) const;
 
 public:
     // XP2 declaration 0x29ed850
@@ -42,10 +42,10 @@ public:
     static void Construct();
 };
 
-struct DistrictConstructedMomentDispatcher : Dispatcher {
-    std::array<Id, 8> districts{};
+struct DistrictConstructedMomentDispatcher : IHistoricMomentDispatcher {
+    std::array<Simulation::History::Id, 8> districts{};
     bool Initialize();
-    void OnDistrictConstructed(const DistrictWork*, bool constructed) const;
+    void OnDistrictConstructed(const Simulation::DistrictWork*, bool constructed) const;
 
 public:
     // XP2 declaration 0x29ed710
@@ -54,10 +54,10 @@ public:
     static void Construct();
 };
 
-struct ImprovementConstructedMomentDispatcher : Dispatcher {
-    std::array<Id, 8> improvements{};
+struct ImprovementConstructedMomentDispatcher : IHistoricMomentDispatcher {
+    std::array<Simulation::History::Id, 8> improvements{};
     bool Initialize();
-    void OnImprovementConstructed(const Map::Plot*, const builder::Parameters&) const;
+    void OnImprovementConstructed(const GameCore::Map::IInstance::Plot*, const GameCore::ImprovementInitializationParameters&) const;
 
 public:
     // XP2 declaration 0x29ed7f0
@@ -66,4 +66,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

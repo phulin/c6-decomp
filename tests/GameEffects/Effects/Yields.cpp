@@ -7,9 +7,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::yield_effects;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::YieldEffects;
+namespace py = Simulation::PlotYield;
 constexpr py::YieldTypes types{0, 1, 2, 3, 4, 5};
 constexpr auto food = types.food, production = types.production, gold = types.gold;
 constexpr auto science = types.science, faith = types.faith;
@@ -19,12 +19,12 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    Map map{10, 8, true, false};
-    py::Definitions defs{types};
-    py::Rules rules{map, defs};
+    GameCore::Map::IInstance map{10, 8, true, false};
+    GameCore::AI::ValueManager defs{types};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player player;
-    religion::PlayerReligion owner{0};
-    Record city{{0, 9}, owner};
+    GameCore::Player::Religion owner{0};
+    GameCore::City::Instance city{{0, 9}, owner};
 
     Fixture() {
         defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
@@ -47,7 +47,7 @@ void changes() {
         events.push_back(type);
         values.push_back(type == -1 ? c.fallback.change : y.effects.at(type).change);
     };
-    AdjustCityYieldChange selected;
+    GameEffects::Effects::AdjustCityYieldChange selected;
     check(selected.Initialize(std::array{food, food, -1, gold}, std::array{767, -1, 256})
           && selected.amounts == std::vector<Id>{2, -1, 1}, "city amounts floor independently");
     check(selected.Apply(c) && y.GetYield(food) == 256 && y.GetYield(gold) == 0
@@ -62,7 +62,7 @@ void changes() {
           && selected.Apply(c) && selected.Remove(c) && events.size() == 8,
           "reinitialization clears both ranges and accepts empty arguments");
 
-    AdjustCityAllYieldsChange all;
+    GameEffects::Effects::AdjustCityAllYieldsChange all;
     events.clear();
     check(all.Initialize({.amount_q8 = -257}) && all.amount == -2 && all.Apply(c)
           && events == std::vector<Id>{0, 1, 2, 3, 4, 5} && y.GetYield(food) == -512,
@@ -79,9 +79,8 @@ void changes() {
     events.clear();
     check(all.Apply(c) && all.Remove(c) && events.empty(), "empty definition collection");
 
-    using found_city::AdjustPlotYield;
-    check(AdjustPlotYield::WholeAmount(-257) == -2 && AdjustPlotYield::WholeAmount(511) == 1
-          && AdjustPlotYield::YieldIndex(0xffffffffu) == -1 && AdjustPlotYield::YieldIndex(4) == 4,
+    check(GameEffects::Effects::AdjustPlotYield::WholeAmount(-257) == -2 && GameEffects::Effects::AdjustPlotYield::WholeAmount(511) == 1
+          && GameEffects::Effects::AdjustPlotYield::YieldIndex(0xffffffffu) == -1 && GameEffects::Effects::AdjustPlotYield::YieldIndex(4) == 4,
           "plot transforms preserve the yield bits and floor signed amounts");
 }
 
@@ -89,7 +88,7 @@ void city_bonuses() {
     Fixture f;
     auto& c = f.city;
     auto& y = *c.yields;
-    AdjustCityYieldPerDistrict districts;
+    GameEffects::Effects::AdjustCityYieldPerDistrict districts;
     y.district_count = 3;
     check(districts.Initialize({production, 767}) && districts.Apply(c)
           && y.GetYield(production) == 6 * 256, "whole amount per district");
@@ -97,7 +96,7 @@ void city_bonuses() {
           && districts.Apply(c) && c.fallback.per_district == 1 && districts.Remove(c)
           && !c.fallback.per_district, "district yield and fallback reversed");
 
-    AdjustCityYieldPerPopulation population;
+    GameEffects::Effects::AdjustCityYieldPerPopulation population;
     check(population.Initialize({production, -65}) && population.Apply(c)
           && y.GetYield(production) == -195 && population.Remove(c)
           && !c.GetExtraYieldPerPopulation(production), "fractional population bonus");
@@ -108,14 +107,14 @@ void city_bonuses() {
           && c.GetExtraYieldPerPopulation(food) == std::numeric_limits<Id>::min()
           && population.Remove(c) && !c.GetExtraYieldPerPopulation(food), "signed Q8 wraps");
 
-    AdjustCityYieldModifierFromFaith offset;
+    GameEffects::Effects::AdjustCityYieldModifierFromFaith offset;
     c.ChangeYieldModifierFromFaithCity(-1, -7);
     check(c.GetYieldModifierFromFaithCity(9) == -7, "faith percentage fallback");
     y.effects[faith].change = 4;
     check(offset.Initialize({food, 25 * 256 + 1}) && offset.Apply(c) && y.GetYield(food) == 256
           && offset.Remove(c) && !y.GetYield(food), "city income from final faith");
 
-    AdjustFollowerYieldModifier followers;
+    GameEffects::Effects::AdjustFollowerYieldModifier followers;
     c.faith.majority = 1;
     c.faith.entries = {{1, 2}, {2, 1}};
     y.religion = &c.faith;
@@ -134,7 +133,7 @@ void terrain_bonuses() {
     c.plot_state.plots = {22, 23};
     y.working_cities = {{22, 9}, {23, 9}};
     f.rules.plots[22].terrain = f.rules.plots[23].terrain = 5;
-    AdjustCityYieldPerTerrainType bonus;
+    GameEffects::Effects::AdjustCityYieldPerTerrainType bonus;
     check(bonus.Initialize({.yield = food, .amount_q8 = 128, .terrain = 5})
           && bonus.Apply(c) && bonus.Apply(c) && y.CalculateYieldPerTerrainType(food) == 2,
           "fractional terrain rows stack");
@@ -150,7 +149,7 @@ void terrain_bonuses() {
     y.RemoveYieldPerTerrainType(5, gold, 128);
     check(y.terrain_yields.size() == 2 && y.terrain_yields[1].terrain == 4, "direct terrain removal");
 
-    AdjustCityYieldPerTerrainClassCities classes;
+    GameEffects::Effects::AdjustCityYieldPerTerrainClassCities classes;
     c.ChangeYieldPerTerrainClassCities(6, 7);
     check(classes.Initialize({food, -1}) && classes.Apply(c) && c.per_terrain_class[food] == -1
           && c.per_terrain_class_fallback == 7 && classes.Remove(c) && !c.per_terrain_class[food],
@@ -169,8 +168,8 @@ void resources() {
     c.resources.ChangeYieldByNumberOfResources(8, 5);
     check(c.resources.GetResourceYieldByCount(7) == 3 && c.resources.GetYieldByNumberOfResources(-1) == 5,
           "resource lists have separate fallback slots");
-    AdjustResourceYieldByCount count;
-    AdjustYieldByNumberOfResources kinds;
+    GameEffects::Effects::AdjustResourceYieldByCount count;
+    GameEffects::Effects::AdjustYieldByNumberOfResources kinds;
     check(count.Initialize({gold, 511}) && count.Apply(c) && y.GetYield(gold) == 5 * 256,
           "count bonus weights repeated resources");
     check(kinds.Initialize({gold, 512}) && kinds.Apply(c) && y.GetYield(gold) == 9 * 256,
@@ -195,14 +194,14 @@ void buildings() {
     y.buildings[1].changes = {{production, 2}};
     y.buildings[1].replaces = {0};
 
-    AdjustBuildingYieldModifier percent;
+    GameEffects::Effects::AdjustBuildingYieldModifier percent;
     check(!percent.Initialize({.building = 1}) && !percent.Initialize({.yield = production})
           && percent.Initialize({production, 50 * 256 + 12, 0}) && percent.Apply(c)
           && y.GetYield(production) == 3 * 256, "require both indices and use generic building");
-    AdjustBuildingYieldChange flat;
+    GameEffects::Effects::AdjustBuildingYieldChange flat;
     check(flat.Initialize({production, 767, 0}) && flat.Apply(c) && flat.building == 1
           && y.GetYield(production) == 6 * 256, "owner replacement before local adjustment");
-    AdjustBuildingYieldChange envoy;
+    GameEffects::Effects::AdjustBuildingYieldChange envoy;
     check(envoy.Initialize({.yield = production, .amount_q8 = 2 * 256, .building = 0,
                             .city_states_only = true}) && envoy.Apply(c) && envoy.building == 1
           && y.GetYield(production) == 8 * 256, "city-state component after percentage");
@@ -216,7 +215,7 @@ void buildings() {
     check(flat.Remove(c) && flat.building == 3 && y.GetYieldChange(1, production) == 1
           && y.GetYieldChange(3, production) == -1, "remove resolves the retained type again");
 
-    AdjustBuildingYieldModifiersForDistrict group;
+    GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict group;
     check(!group.Initialize({.district = 3}) && !group.Initialize({.yield = food})
           && group.Initialize({.yield = food, .amount_q8 = -257, .district = 3}) && group.Apply(c)
           && y.modifiers.size() == 2 && y.modifiers[0].building == 0 && y.modifiers[1].building == 2
@@ -234,19 +233,19 @@ void building_bonuses() {
     c.buildings.entries[0] = {22, 0, false};
     y.buildings[0].wonder = true;
     y.buildings[0].powered = {{gold, 1}, {gold, 2}};
-    AdjustWonderYieldChange wonder;
+    GameEffects::Effects::AdjustWonderYieldChange wonder;
     check(wonder.Initialize({gold, 511}) && wonder.Apply(c) && y.GetYield(gold) == 256
           && wonder.Remove(c) && !y.GetYield(gold) && y.wonder_changes.size() == 1,
           "wonder amount returns to zero and keeps its row");
 
-    AdjustCityYieldFromPoweredBuilding powered;
+    GameEffects::Effects::AdjustCityYieldFromPoweredBuilding powered;
     check(powered.Initialize({gold, 512}) && powered.Apply(c) && !y.GetYield(gold),
           "unpowered rows contribute nothing");
     y.fully_powered = true;
     check(y.GetYield(gold) == 7 * 256 && powered.Remove(c) && y.GetYield(gold) == 3 * 256,
           "powered bonus paid for each row");
 
-    CityAdjustBuildingFeatureYieldChange feature;
+    GameEffects::Effects::CityAdjustBuildingFeatureYieldChange feature;
     f.rules.plots[22].feature = 1;
     y.ChangeYieldChangeFromFeature(-1, food, 4);
     y.ChangeYieldChangeFromFeature(1, -1, 4);
@@ -271,10 +270,10 @@ void districts() {
     state.instance = &work;
     work.yields = &rates;
     c.plot_state.districts.push_back(&state);
-    AdjustDistrictBaseYieldChange base;
-    AdjustDistrictYieldChange flat;
-    AdjustDistrictYieldModifier percent;
-    AdjustDistrictYieldBasedOnAdjacencyBonus mirror;
+    GameEffects::Effects::AdjustDistrictBaseYieldChange base;
+    GameEffects::Effects::AdjustDistrictYieldChange flat;
+    GameEffects::Effects::AdjustDistrictYieldModifier percent;
+    GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus mirror;
     check(base.Initialize({production, 4 * 256 + 1}) && base.Apply(rates)
           && flat.Initialize({production, -1}) && flat.Apply(rates)
           && percent.Initialize({production, 50 * 256}) && percent.Apply(rates)
@@ -300,7 +299,7 @@ void regional() {
     c.buildings.entries[0] = {22, 0, false};
     y.buildings[0].regional_range = 2;
     y.buildings[0].changes = {{production, 2}};
-    CityBuildings other{{{23, 0, false}}};
+    GameCore::City::Buildings other{{{23, 0, false}}};
     f.rules.cities = {{{0, 10}, 23, &other}};
     y.other_power[10] = false;
     py::DistrictState state{0, true};
@@ -308,8 +307,8 @@ void regional() {
     source.regional_yields.resize(6);
     state.instance = &source;
     f.rules.plots[23].district = &state;
-    AdjustDistrictExtraRegionalYield extra;
-    AdjustCityAllowedIncomingRegionalStacking stack;
+    GameEffects::Effects::AdjustDistrictExtraRegionalYield extra;
+    GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking stack;
     check(extra.Initialize({production, 511}) && extra.Apply(source)
           && y.GetYield(production) == 3 * 256, "incoming regional bonus uses source district");
     check(stack.Initialize({production, 0}) && stack.Apply(c) && stack.Apply(c)
@@ -331,7 +330,7 @@ void appeal_bonus() {
     plot.owner = 0;
     plot.city_id = city.key.id;
     plot.SetAppeal(3);
-    AdjustDistrictYieldBasedOnAppeal bonus;
+    GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal bonus;
     check(bonus.Initialize({.yield = science, .district = 0, .required_appeal_q8 = 3 * 256 + 1,
                             .tiles_required_q8 = 513, .yield_change_q8 = 5 * 256, .description = "LOC_APPEAL_DESCRIPTION"})
           && bonus.description == "LOC_APPEAL_DESCRIPTION"

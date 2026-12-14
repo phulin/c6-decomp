@@ -2,34 +2,34 @@
 
 #include "GameCore/Messages/CityOperation.hpp"
 
-namespace c6 {
+namespace Simulation {
 
 // Type hashes in current collection order. All bindings are borrowed.
 struct ProductionStream {
-    const Map& map;
-    city_operations::Types<ProductionKind::building> buildings{};
-    city_operations::Types<ProductionKind::unit> units{};
-    city_operations::Types<ProductionKind::district> districts{};
-    city_operations::Types<ProductionKind::project> projects{};
+    const GameCore::Map::IInstance& map;
+    CityOperations::Types<ProductionKind::building> buildings{};
+    CityOperations::Types<ProductionKind::unit> units{};
+    CityOperations::Types<ProductionKind::district> districts{};
+    CityOperations::Types<ProductionKind::project> projects{};
     std::span<const std::uint32_t> features{};
 
-    std::ostream& Write(std::ostream&, const CityBuildQueue::FeatureOverride&) const;
-    std::istream& Read(std::istream&, CityBuildQueue::FeatureOverride&) const;
+    std::ostream& Write(std::ostream&, const GameCore::City::BuildQueue::FeatureOverride&) const;
+    std::istream& Read(std::istream&, GameCore::City::BuildQueue::FeatureOverride&) const;
     std::ostream& Write(std::ostream&, const DistrictBuildingModifier&) const;
     std::istream& Read(std::istream&, DistrictBuildingModifier&) const;
-    std::ostream& Write(std::ostream&, const CityBuildQueue&) const;
-    std::istream& Read(std::istream&, CityBuildQueue&) const;
+    std::ostream& Write(std::ostream&, const GameCore::City::BuildQueue&) const;
+    std::istream& Read(std::istream&, GameCore::City::BuildQueue&) const;
 };
 
-namespace build_queue {
+namespace BuildQueue {
 
-void PushFront(CityBuildQueue&, const BuildOperation&);
-void DoTurnDeactivate(CityBuildQueue&);
-CityBuildQueue& MoveAssign(CityBuildQueue& destination, CityBuildQueue&& source);
+void PushFront(GameCore::City::BuildQueue&, const GameCore::City::Operations::Operation&);
+void DoTurnDeactivate(GameCore::City::BuildQueue&);
+GameCore::City::BuildQueue& MoveAssign(GameCore::City::BuildQueue& destination, GameCore::City::BuildQueue&& source);
 
-[[nodiscard]] std::uint32_t GetCurrentProductionTypeHash(const CityBuildQueue&, const ProductionStream&);
-[[nodiscard]] bool HasBeenPlaced(const CityBuildQueue&, std::uint32_t key, const ProductionStream&);
-[[nodiscard]] std::int32_t GetConstructionPlot(const CityBuildQueue&, std::uint32_t key, const ProductionStream&);
+[[nodiscard]] std::uint32_t GetCurrentProductionTypeHash(const GameCore::City::BuildQueue&, const ProductionStream&);
+[[nodiscard]] bool HasBeenPlaced(const GameCore::City::BuildQueue&, std::uint32_t key, const ProductionStream&);
+[[nodiscard]] std::int32_t GetConstructionPlot(const GameCore::City::BuildQueue&, std::uint32_t key, const ProductionStream&);
 
-} // namespace build_queue
-} // namespace c6
+} // namespace BuildQueue
+} // namespace Simulation

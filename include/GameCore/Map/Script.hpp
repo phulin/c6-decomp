@@ -6,13 +6,13 @@
 #include <initializer_list>
 #include <variant>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Synchronous, host-converted script calls on the map being generated.
 // Scoped plot arguments borrow the current grid until its next initialization.
 struct ScriptMap {
-    map::Instance& world;
-    using Plot = Map::Plot;
+    GameCore::Map::Instance& world;
+    using Plot = GameCore::Map::IInstance::Plot;
     using Argument = std::variant<Id, const Plot*>;
     using Arguments = std::initializer_list<Argument>;
 
@@ -39,8 +39,8 @@ struct ScriptMap {
         std::optional<Id> direction{}, feature{};
     };
     using FeatureArgument = std::variant<std::monostate, bool, FeatureTable>;
-    static bool GetFeatureParameters(const FeatureArgument&, terrain::FeatureParam&,
-                                     terrain::FeatureCheckOptions&);
+    static bool GetFeatureParameters(const FeatureArgument&, Terrain::FeatureParam&,
+                                     Terrain::FeatureCheckOptions&);
     [[nodiscard]] bool CanHaveFeature(const Plot&, Id feature, const FeatureArgument& = {}) const;
     [[nodiscard]] std::optional<std::vector<Id>> GetFeaturePlacementPlotList(
         const Plot&, Id feature, const FeatureArgument& = {}) const;
@@ -56,10 +56,10 @@ struct ScriptMap {
     void ChangeResourceCount(const Plot&, Id delta);
     [[nodiscard]] Id GetAdjacentResourceCount(Arguments) const;
 
-    [[nodiscard]] Player* GetPlayerInstance(std::optional<Id> reference) const;
+    [[nodiscard]] GameCore::Player::Instance* GetPlayerInstance(std::optional<Id> reference) const;
     // An absent result indicates a missing player. A null plot indicates an unset start.
     [[nodiscard]] std::optional<const Plot*> GetStartingPlot(std::optional<Id> player) const;
     void SetStartingPlot(std::optional<Id> player, const Plot&);
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

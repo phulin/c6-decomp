@@ -24,14 +24,14 @@ template<class Collection>
 // Linux XP2 template Serialization.WriteIndexToHash
 template<class Collection>
 void WriteIndexToHash(std::ostream& out, std::uint32_t index, const Collection& definitions) {
-    c6::message_stream::Write(out, IndexToHash(index, definitions));
+    Simulation::MessageStream::Write(out, IndexToHash(index, definitions));
 }
 
 // Linux XP2 template Serialization.ReadHashToIndex
 template<class Collection>
 [[nodiscard]] std::int32_t ReadHashToIndex(std::istream& in, const Collection& definitions) {
     std::uint32_t hash;
-    c6::message_stream::Read(in, hash);
+    Simulation::MessageStream::Read(in, hash);
     return HashToIndex(hash, definitions);
 }
 
@@ -42,7 +42,7 @@ template<class Collection>
                                                     std::int32_t&& fallback) {
     if (version < required) return fallback;
     std::uint32_t hash;
-    c6::message_stream::Read(in, hash);
+    Simulation::MessageStream::Read(in, hash);
     return HashToIndex(hash, definitions);
 }
 

@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::player_operations {
+namespace Simulation::PlayerOperations {
 
 Parameters::Parameters(std::initializer_list<Entry> input) {
     for (const auto& entry : input) set(entry);
@@ -41,8 +41,12 @@ void Parameters::erase(Hash key) {
     if (it != end()) entries.erase(it);
 }
 
+}
+
+namespace GameCore::Player::Operations {
+
 // Linux XP2 RVA 0x203b5d0
-Request::Request() : type(Operation(0xffffffff)), mode(2) {}
+Request::Request() : type(Simulation::PlayerOperations::Operation(0xffffffff)), mode(2) {}
 
 // Linux XP2 RVA 0x203b620
 Request::~Request() = default;
@@ -57,34 +61,34 @@ Request::Request(Request&&) noexcept = default;
 Request& Request::operator=(const Request&) = default;
 
 // Linux XP2 RVA 0x26a4d60
-Parameters& Request::EditParameters() { return parameters; }
+Simulation::PlayerOperations::Parameters& Request::EditParameters() { return parameters; }
 
 // Linux XP2 RVA 0x2b56060
-const Parameters& Request::GetParameters() const { return parameters; }
+const Simulation::PlayerOperations::Parameters& Request::GetParameters() const { return parameters; }
 
 // Linux XP2 RVA 0x2b55fc0
-BaseHandler::BaseHandler() : type(Operation(0xffffffff)) {}
+BaseHandler::BaseHandler() : type(Simulation::PlayerOperations::Operation(0xffffffff)) {}
 
 // Linux XP2 RVA 0x26a4d70
 BaseHandler::~BaseHandler() = default;
 
 // Linux XP2 RVA 0x2b56070
-Operation BaseHandler::GetType() const { return type; }
+Simulation::PlayerOperations::Operation BaseHandler::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2b55fe0
-void BaseHandler::Initialize(Id id, const Parameters& input) {
+void BaseHandler::Initialize(Simulation::PlayerOperations::Id id, const Simulation::PlayerOperations::Parameters& input) {
     player = id;
     parameters = input;
 }
 
 // Linux XP2 RVA 0x2b55ff0
-void BaseHandler::Initialize(Id id, const Request& request) {
+void BaseHandler::Initialize(Simulation::PlayerOperations::Id id, const Request& request) {
     player = id;
     parameters = request.GetParameters();
 }
 
 // Linux XP2 RVA 0x2b56020
-bool BaseHandler::MakeRequest(Id, const Parameters&, Request* out) const {
+bool BaseHandler::MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request* out) const {
     if (!out) return false;
     out->type = GetType();
     return true;
@@ -101,18 +105,18 @@ bool BaseHandler::Write(std::ostream&) const { return true; }
 bool BaseHandler::Read(std::istream&) { return true; }
 
 // Linux XP2 RVA 0x2b56860
-void Registry::RegisterName(const char* name) {
-    if (name) names.try_emplace(initialization::MakeHash(name), name);
+void Manager::RegisterName(const char* name) {
+    if (name) names.try_emplace(GameCore::Utilities::MakeHash(name), name);
 }
 
 // Linux XP2 RVA 0x2b568f0
-const char* Registry::GetKeyName(Hash key) const {
+const char* Manager::GetKeyName(Simulation::PlayerOperations::Hash key) const {
     const auto it = names.find(key);
     return it == names.end() ? nullptr : it->second.c_str();
 }
 
 // Linux XP2 RVA 0x2b59510
-void Registry::RegisterHandler(Operation type, const Factory& factory) {
+void Manager::RegisterHandler(Simulation::PlayerOperations::Operation type, const Simulation::PlayerOperations::Factory& factory) {
     if (auto existing = handlers.find(type); existing != handlers.end()) {
         existing->second.factory = factory;
         return;
@@ -124,10 +128,10 @@ void Registry::RegisterHandler(Operation type, const Factory& factory) {
 }
 
 // Linux XP2 RVA 0x2b56c40
-void Registry::RegisterHandler(const char* name, const Factory& factory) {
+void Manager::RegisterHandler(const char* name, const Simulation::PlayerOperations::Factory& factory) {
     if (!name || !*name) return;
     RegisterName(name);
-    const auto type = Operation(initialization::MakeHash(name));
+    const auto type = Simulation::PlayerOperations::Operation(GameCore::Utilities::MakeHash(name));
     if (auto existing = handlers.find(type); existing != handlers.end()) {
         existing->second.factory = factory;
         return;
@@ -140,7 +144,7 @@ void Registry::RegisterHandler(const char* name, const Factory& factory) {
 }
 
 // Linux XP2 RVA 0x2b56990
-void Registry::Initialize(const Factories& factories) {
+void Manager::Initialize(const Simulation::PlayerOperations::Factories& factories) {
     for (const auto* name : {
         "RESEARCH", "DECLARE_WAR", "MAKE_PEACE", "PROGRESS_CIVIC", "FOUND_PANTHEON",
         "FOUND_RELIGION", "ADD_BELIEF", "GIVE_INFLUENCE_TOKEN", "RECRUIT_GREAT_PERSON",
@@ -158,7 +162,7 @@ void Registry::Initialize(const Factories& factories) {
 }
 
 // Linux XP2 RVA 0x2b577c0
-Handler Registry::CreateHandler(Operation type) const {
+Simulation::PlayerOperations::Handler Manager::CreateHandler(Simulation::PlayerOperations::Operation type) const {
     const auto it = handlers.find(type);
     if (it == handlers.end()) return nullptr;
     if (!it->second.factory) throw std::logic_error("Unbound player operation factory");
@@ -166,19 +170,23 @@ Handler Registry::CreateHandler(Operation type) const {
 }
 
 // Linux XP2 RVA 0x2b57540
-Handler Registry::CreateHandler(Id player, const Request& request) const {
+Simulation::PlayerOperations::Handler Manager::CreateHandler(Simulation::PlayerOperations::Id player, const Request& request) const {
     auto handler = CreateHandler(request.type);
     if (handler) handler->Initialize(player, request);
     return handler;
 }
 
+} // namespace GameCore::Player::Operations
+
+namespace Simulation::PlayerOperations {
+
 // Linux XP2 RVA 0x2b577a0
-bool Manager::CanStart(const BaseHandler* handler, bool visible_only, Parameters* results) {
+bool Manager::CanStart(const GameCore::Player::Operations::BaseHandler* handler, bool visible_only, Parameters* results) {
     return handler && handler->CanStart(visible_only, results);
 }
 
 // Linux XP2 RVA 0x2b57570
-bool Manager::CanStart(const Request& request, bool visible_only) const {
+bool Manager::CanStart(const GameCore::Player::Operations::Request& request, bool visible_only) const {
     if (visible_only) return true;
     if (!turn_active) return false;
     if (!strategic_commands) {
@@ -222,9 +230,9 @@ bool valid_choice(const Parameters& params, Hash key, std::size_t count, std::sp
 } // namespace
 
 // Linux XP2 RVA 0x2b57830
-bool Manager::GetInsertMode(const Parameters& params, Request& out) {
-    if (!params.contains(key::insert_mode)) return true;
-    const auto* mode = find<Hash>(params, key::insert_mode);
+bool Manager::GetInsertMode(const Parameters& params, GameCore::Player::Operations::Request& out) {
+    if (!params.contains(Key::insert_mode)) return true;
+    const auto* mode = find<Hash>(params, Key::insert_mode);
     if (!mode) return false;
     switch (*mode) {
     case 0x97fea5c6: out.mode = 0; break;
@@ -236,7 +244,7 @@ bool Manager::GetInsertMode(const Parameters& params, Request& out) {
 }
 
 // Linux XP2 RVA 0x2b56e20
-bool Manager::MakeRequest(Operation type, const Parameters& params, Request& out) const {
+bool Manager::MakeRequest(Operation type, const Parameters& params, GameCore::Player::Operations::Request& out) const {
     if (auto handler = registry.CreateHandler(type))
         return handler->MakeRequest(player, params, &out);
 
@@ -250,36 +258,36 @@ bool Manager::MakeRequest(Operation type, const Parameters& params, Request& out
     switch (type) {
     case research:
         out.type = type;
-        if (!technologies || !valid_choice(params, key::tech, technologies->game.definitions.size(),
+        if (!technologies || !valid_choice(params, Key::tech, technologies->game.definitions.size(),
                                            technologies->hashes)) return false;
         break;
     case progress_civic:
         out.type = type;
-        if (!culture || !valid_choice(params, key::civic, culture->game.definitions.size(),
+        if (!culture || !valid_choice(params, Key::civic, culture->game.definitions.size(),
                                       culture->hashes)) return false;
         break;
     case found_religion: {
         out.type = type;
-        const auto* value = find<Hash>(params, key::religion);
+        const auto* value = find<Hash>(params, Key::religion);
         if (!value || !faith ||
-            religious_units::ReligionDefinitions{faith->game.religion_hashes}.GetIndex(*value) == -1)
+            ReligiousUnits::ReligionDefinitions{faith->game.religion_hashes}.GetIndex(*value) == -1)
             return false;
         break;
     }
     case found_pantheon: case add_belief: {
         out.type = type;
-        const auto* value = find<Hash>(params, key::belief);
+        const auto* value = find<Hash>(params, Key::belief);
         if (!value || !faith || faith->game.beliefs.GetIndex(*value) == -1) return false;
         break;
     }
     case set_escape_route: {
         out.type = type;
-        const auto* value = find<Hash>(params, key::district);
+        const auto* value = find<Hash>(params, Key::district);
         if (!value || index(*value, districts.size(), districts) == -1) return false;
         break;
     }
     case declare_war: case make_peace:
-        if (!require({key::player_one, key::player_two})) return false;
+        if (!require({Key::player_one, Key::player_two})) return false;
         parse_mode = false;
         break;
     case unlock_policies:
@@ -287,47 +295,47 @@ bool Manager::MakeRequest(Operation type, const Parameters& params, Request& out
         parse_mode = false;
         break;
     case choose_artifact_player: case levy_military: case return_levied_military: case give_influence_token:
-        if (!require({key::player_one})) return false;
+        if (!require({Key::player_one})) return false;
         break;
     case recruit_great_person: case reject_great_person:
-        if (!require({key::individual})) return false;
+        if (!require({Key::individual})) return false;
         break;
     case patronize_great_person:
-        if (!require({key::individual, key::yield})) return false;
+        if (!require({Key::individual, Key::yield})) return false;
         break;
     case appoint_governor: case assign_governor: case promote_governor:
-        if (!require({key::governor})) return false;
+        if (!require({Key::governor})) return false;
         break;
     case move_great_work:
-        if (!require({key::player_one, key::city_src, key::city_dest, key::great_work,
-                      key::building_dest, key::slot})) return false;
+        if (!require({Key::player_one, Key::city_src, Key::city_dest, Key::great_work,
+                      Key::building_dest, Key::slot})) return false;
         break;
     case name_corporation:
-        if (!require({key::player_one, key::resource, key::corporation_name})) return false;
+        if (!require({Key::player_one, Key::resource, Key::corporation_name})) return false;
         break;
     case commemorate:
-        if (!require({key::commemoration})) return false;
+        if (!require({Key::commemoration})) return false;
         break;
     case compliment_pride_moment:
-        if (!require({key::moment})) return false;
+        if (!require({Key::moment})) return false;
         break;
     case accept_emergency: case reject_emergency:
-        if (!require({key::emergency, key::other_player})) return false;
+        if (!require({Key::emergency, Key::other_player})) return false;
         break;
     case resolution_vote:
-        if (!require({key::votes})) return false;
+        if (!require({Key::votes})) return false;
         [[fallthrough]];
     case resolution_selection:
-        if (!require({key::resolution, key::selection, key::option})) return false;
+        if (!require({Key::resolution, Key::selection, Key::option})) return false;
         break;
     case discussion_vote:
-        if (!require({key::player_one, key::player_two, key::votes})) return false;
+        if (!require({Key::player_one, Key::player_two, Key::votes})) return false;
         break;
     case discussion_selection:
-        if (!require({key::other_player, key::discussion})) return false;
+        if (!require({Key::other_player, Key::discussion})) return false;
         break;
     case indicate_desire:
-        if (!require({key::flags})) return false;
+        if (!require({Key::flags})) return false;
         break;
     case looked_at_available: case submit_turn:
         out.type = type;
@@ -341,7 +349,7 @@ bool Manager::MakeRequest(Operation type, const Parameters& params, Request& out
 
 // Linux XP2 RVA 0x2b56d60
 bool Manager::CanStart(Operation type, const Parameters& params, bool visible_only, Parameters* results) const {
-    Request request;
+    GameCore::Player::Operations::Request request;
     if (!MakeRequest(type, params, request)) return false;
     if (auto handler = registry.CreateHandler(player, request))
         return handler->CanStart(visible_only, results);
@@ -390,7 +398,7 @@ void decide_resolution(const Congress& state, Id player, Id resolution, Id selec
     case 0xb1ee7844: case 0xd8a30267: case 0x3fb57bdb: case 0x5f149060:
         if (state.decide) state.decide(player, resolution, kind, selection, option);
         else bound(state.world.manager).SubmitResolutionDecisionFromUi(
-            player, resolution, static_cast<congress::TargetKind>(kind), selection, option);
+            player, resolution, static_cast<Simulation::Congress::TargetKind>(kind), selection, option);
         break;
     }
 }
@@ -407,7 +415,7 @@ void choose_artifact(Artifacts& a, Id owner) {
     const auto building = unit->home_building;
     const auto city = unit->home_city;
     if (a.free_slot(city, building) != -1) return;
-    a.for_each_unit([&](const Archaeology& candidate) {
+    a.for_each_unit([&](const GameCore::Unit::Archaeology& candidate) {
         // XP2 re-reads the extracting unit's building, even for another unit.
         if (unit->home_building == building && candidate.home_city == city && building != -1) {
             a.report_removal(candidate.unit, 0);
@@ -442,7 +450,7 @@ void move_work(Works& works, Id owner, Hash from, Hash to, Id work, Id src, Id d
 } // namespace
 
 // Linux XP2 RVA 0x2b57890
-void Manager::Process(const Request& request) const {
+void Manager::Process(const GameCore::Player::Operations::Request& request) const {
     if (Hash(player) >= 64) return;
     auto handler = registry.CreateHandler(player, request);
     if (handler) {
@@ -462,48 +470,48 @@ void Manager::Process(const Request& request) const {
         using enum Operation;
         switch (request.type) {
         case research: {
-            const auto mode = c6::research::InsertMode(request.mode);
-            choose(params, key::tech, technologies,
+            const auto mode = Simulation::Research::InsertMode(request.mode);
+            choose(params, Key::tech, technologies,
                    [mode](const Technologies& s, Id id) { s.player.SetResearchingTech(s.game, id, mode, s.report); },
                    [mode](const Technologies& s, auto ids) { s.player.SetResearchingTech(std::move(ids), mode, s.report); });
             break;
         }
         case progress_civic: {
-            const auto mode = civics::InsertMode(request.mode);
-            choose(params, key::civic, culture,
+            const auto mode = Simulation::Civics::InsertMode(request.mode);
+            choose(params, Key::civic, culture,
                    [mode](const Civics& s, Id id) { s.player.SetProgressingCivic(s.game, id, mode, s.report); },
                    [mode](const Civics& s, auto ids) { s.player.SetProgressingCivic(std::move(ids), mode, s.report); });
             break;
         }
         case found_pantheon: {
             const auto& f = faith.value();
-            f.game.FoundPantheon(f.player, value(key::belief), f.world, f.effects);
+            f.game.FoundPantheon(f.player, value(Key::belief), f.world, f.effects);
             break;
         }
         case found_religion: {
             const auto& f = faith.value();
-            auto type = religious_units::ReligionDefinitions{f.game.religion_hashes}.GetIndex(value(key::religion));
-            f.game.FoundReligion(f.player, type, name(key::religion_name), f.turn, f.effects);
+            auto type = ReligiousUnits::ReligionDefinitions{f.game.religion_hashes}.GetIndex(value(Key::religion));
+            f.game.FoundReligion(f.player, type, name(Key::religion_name), f.turn, f.effects);
             break;
         }
         case add_belief: {
             const auto& f = faith.value();
-            f.game.AddBelief(player, value(key::belief), f.effects);
+            f.game.AddBelief(player, value(Key::belief), f.effects);
             break;
         }
         case appoint_governor: {
-            const auto type = value(key::governor);
+            const auto type = value(Key::governor);
             if (type != -1 && bound(governors).CanAppointGovernor(type)) governors->AppointGovernor(type);
             break;
         }
         case assign_governor: {
-            const auto type = value(key::governor), owner = value(key::player_one);
+            const auto type = value(Key::governor), owner = value(Key::player_one);
             if (type != -1 && owner != -1)
-                bound(governors).AssignGovernor(type, {owner, Hash(value(key::city_dest))});
+                bound(governors).AssignGovernor(type, {owner, Hash(value(Key::city_dest))});
             break;
         }
         case promote_governor: {
-            const auto type = value(key::governor), promotion = value(key::promotion);
+            const auto type = value(Key::governor), promotion = value(Key::promotion);
             if (type == -1 || promotion == -1) break;
             auto* governor = bound(governors).EditGovernor(type);
             if (governor && governors->CanEarnPromotion(governor, promotion))
@@ -511,29 +519,29 @@ void Manager::Process(const Request& request) const {
             break;
         }
         case recruit_great_person:
-            bound(people).RecruitPerson(bound(points), value(key::individual));
+            bound(people).RecruitPerson(bound(points), value(Key::individual));
             break;
         case reject_great_person:
-            bound(people).RejectPerson(bound(points), value(key::individual));
+            bound(people).RejectPerson(bound(points), value(Key::individual));
             break;
         case patronize_great_person:
-            bound(people).PatronizePerson(bound(points), value(key::individual), value(key::yield));
+            bound(people).PatronizePerson(bound(points), value(Key::individual), value(Key::yield));
             break;
         case commemorate:
-            bound(eras).Commemorate(player, value(key::commemoration));
+            bound(eras).Commemorate(player, value(Key::commemoration));
             break;
         case compliment_pride_moment:
-            bound(eras).ComplimentPrideMoment(player, value(key::moment));
+            bound(eras).ComplimentPrideMoment(player, value(Key::moment));
             break;
         case declare_war: case make_peace: {
-            const auto a = value(key::player_one), b = value(key::player_two);
+            const auto a = value(Key::player_one), b = value(Key::player_two);
             if (!calls.valid_player(a) || !calls.valid_player(b) || a == b) break;
             if (request.type == declare_war) calls.declare_war(a, b, 0x4396d725, false, false, false);
             else calls.make_peace(a, b, false);
             break;
         }
         case give_influence_token: case levy_military: case return_levied_military: {
-            const auto target = value(key::player_one);
+            const auto target = value(Key::player_one);
             if (!calls.valid_player(target)) break;
             if (request.type == levy_military) calls.levy(target);
             else if (request.type == return_levied_military) calls.return_levied(target);
@@ -541,10 +549,10 @@ void Manager::Process(const Request& request) const {
             break;
         }
         case set_escape_route: {
-            const auto unit = value(key::unit, -1);
+            const auto unit = value(Key::unit, -1);
             auto* route = unit == -1 ? calls.next_escape_route() : calls.find_escape_route(Hash(unit));
             if (route) {
-                *route = value(key::district);
+                *route = value(Key::district);
                 calls.resolve_escape(*route);
             }
             break;
@@ -559,33 +567,33 @@ void Manager::Process(const Request& request) const {
             } else {
                 bound(rules.treasury).ChangeGoldBalance(cost_q8);
             }
-            state.SetCivicCompletedThisTurn(true, [&](civics::Report, Id) {
+            state.SetCivicCompletedThisTurn(true, [&](Simulation::Civics::Report, Id) {
                 rules.report_civic_completed(player);
             });
             break;
         }
         case resolution_vote:
-            bound(bound(congress).world.manager).SubmitResolutionVotes(player, value(key::resolution),
-                                                                      value(key::votes));
+            bound(bound(congress).world.manager).SubmitResolutionVotes(player, value(Key::resolution),
+                                                                      value(Key::votes));
             [[fallthrough]];
         case resolution_selection:
-            decide_resolution(bound(congress), player, value(key::resolution),
-                              value(key::selection), value(key::option));
+            decide_resolution(bound(congress), player, value(Key::resolution),
+                              value(Key::selection), value(Key::option));
             break;
         case discussion_vote: {
             auto& game = bound(bound(congress).world.manager);
-            if (auto* d = game.FindDiscussion(value(key::player_one), value(key::player_two)))
-                game.SubmitVotes(player, *d, value(key::votes));
+            if (auto* d = game.FindDiscussion(value(Key::player_one), value(Key::player_two)))
+                game.SubmitVotes(player, *d, value(Key::votes));
             break;
         }
         case discussion_selection: {
             const auto& world = bound(congress).world;
-            bound(world.manager).SubmitDiscussionDecision(player, value(key::other_player),
-                                                         value(key::discussion), world);
+            bound(world.manager).SubmitDiscussionDecision(player, value(Key::other_player),
+                                                         value(Key::discussion), world);
             break;
         }
         case indicate_desire:
-            bound(congress).change_desire(value(key::flags) != 0);
+            bound(congress).change_desire(value(Key::flags) != 0);
             break;
         case looked_at_available: case submit_turn: {
             auto& state = bound(congress);
@@ -594,15 +602,15 @@ void Manager::Process(const Request& request) const {
             break;
         }
         case move_great_work:
-            move_work(bound(works), value(key::player_one), value(key::city_src), value(key::city_dest),
-                      value(key::great_work), value(key::building_src, -1), value(key::building_dest),
-                      value(key::slot));
+            move_work(bound(works), value(Key::player_one), value(Key::city_src), value(Key::city_dest),
+                      value(Key::great_work), value(Key::building_src, -1), value(Key::building_dest),
+                      value(Key::slot));
             break;
         case choose_artifact_player:
-            choose_artifact(bound(artifacts), value(key::player_one));
+            choose_artifact(bound(artifacts), value(Key::player_one));
             break;
         case name_corporation:
-            calls.name_corporation(player, value(key::resource), name(key::corporation_name));
+            calls.name_corporation(player, value(Key::resource), name(Key::corporation_name));
             break;
         case accept_emergency: case reject_emergency:
             // XP2 reads the emergency and player scalars then joins the report path.
@@ -614,34 +622,34 @@ void Manager::Process(const Request& request) const {
     effects.UpdateEndTurnBlockingState(player);
 }
 
+}
+
+namespace GameCore::Player::Operations {
+
 // Linux XP2 RVA 0x2b5a450
-StartObserverMode::StartObserverMode(const Map& map, visibility::Manager& sight,
-                                     std::function<void(Id)> set_observer)
-    : BaseHandler(Operation::start_observer_mode), map(map), sight(sight),
+StartObserverMode::StartObserverMode(const GameCore::Map::IInstance& map, GameCore::Map::Player::Visibility::Manager& sight,
+                                     std::function<void(Simulation::PlayerOperations::Id)> set_observer)
+    : BaseHandler(Simulation::PlayerOperations::Operation::start_observer_mode), map(map), sight(sight),
       set_observer(std::move(set_observer)) {}
 
 // Linux XP2 RVA 0x2b5a470
-bool StartObserverMode::CanStart(bool, Parameters*) const {
+bool StartObserverMode::CanStart(bool, Simulation::PlayerOperations::Parameters*) const {
     return true;
 }
 
 // Linux XP2 RVA 0x2b5a480
 void StartObserverMode::Start() {
-    const Id count = Id(map.GetPlotCount());
-    for (Id plot = 0; plot < count; ++plot) sight.ChangeVisibilityCount(player, plot, 2);
+    const Simulation::PlayerOperations::Id count = Simulation::PlayerOperations::Id(map.GetPlotCount());
+    for (Simulation::PlayerOperations::Id plot = 0; plot < count; ++plot) sight.ChangeVisibilityCount(player, plot, 2);
     set_observer(player);
 }
 
 // Linux XP2 RVA 0x2b5a520
-bool StartObserverMode::MakeRequest(Id id, const Parameters& params, Request* out) const {
+bool StartObserverMode::MakeRequest(Simulation::PlayerOperations::Id id, const Simulation::PlayerOperations::Parameters& params, Request* out) const {
     if (!out || !BaseHandler::MakeRequest(id, params, out)) return false;
     out->parameters = params;
     return true;
 }
-
-} // namespace c6::player_operations
-
-namespace c6::player_operations {
 
 // XP2 pending 0x2b56080
 void BaseHandler::Destruct() {
@@ -652,7 +660,7 @@ void BaseHandler::Destruct() {
 }
 
 // XP2 pending 0x2b562f0
-AutoVariableString Registry::toString(const GameCore::Player::Operations::Request & kRequest) {
+AutoVariableString Manager::toString(const GameCore::Player::Operations::Request & kRequest) {
     /* XP2 assembly
     0x2b562f0: push   rbp
     0x2b562f1: push   r15
@@ -991,7 +999,7 @@ AutoVariableString Registry::toString(const GameCore::Player::Operations::Reques
 }
 
 // XP2 pending 0x2b567e0
-const char * Registry::GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize) {
+const char * Manager::GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, unsigned int uiBufferSize) {
     /* XP2 assembly
     0x2b567e0: push   rbp
     0x2b567e1: push   r15
@@ -1040,7 +1048,7 @@ const char * Registry::GetKeyNameOrNumber(unsigned int uiKey, char * pszBuffer, 
 }
 
 // XP2 pending 0x2b56970
-const char * Registry::GetSafeKeyName(unsigned int uiKey) {
+const char * Manager::GetSafeKeyName(unsigned int uiKey) {
     /* XP2 assembly
     0x2b56970: push   rax
     0x2b56971: call   1e0b210 <GameCore::Player::Operations::Manager::GetKeyName(unsigned int)@plt>
@@ -1054,7 +1062,7 @@ const char * Registry::GetSafeKeyName(unsigned int uiKey) {
 }
 
 // Linux XP2 RVA 0x2b56d50
-void Registry::Uninitialize() {}
+void Manager::Uninitialize() {}
 
 // XP2 pending 0x2b5a570
 bool StartObserverMode::Write(Serialization::OStream & saveTo) const {
@@ -1124,9 +1132,9 @@ void StartObserverMode::Destruct() {
     ::xp2::unimplemented(0x2b5a600);
 }
 
-} // namespace c6::player_operations
+} // namespace GameCore::Player::Operations
 
-namespace c6::player_operations {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c12520
 AutoVariableString Archaeology::toString() const {
@@ -1167,4 +1175,4 @@ AutoVariableString Archaeology::toString() const {
     ::xp2::unimplemented(0x2c12520);
 }
 
-} // namespace c6::player_operations
+} // namespace GameCore::Unit

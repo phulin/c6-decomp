@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Victory.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -33,7 +33,7 @@ void Victory::SetRequirementSetId(const char* requirementSetId) {
 // Linux XP2 RVA 0x221ed30
 void Victory::SetVictoryType(const char* victoryType) {
     m_VictoryType = victoryType ? victoryType : "";
-    m_VictoryTypeHash = victoryType ? c6::initialization::MakeHash(victoryType) : 0;
+    m_VictoryTypeHash = victoryType ? GameCore::Utilities::MakeHash(victoryType) : 0;
 }
 
 // Linux XP2 RVA 0x2277620

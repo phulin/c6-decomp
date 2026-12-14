@@ -7,16 +7,16 @@ namespace GameEffects::Effects {
 
 class GrantFreeUnitOnPlot : public GameEffects::Effects::BaseEffect {
 public:
-    explicit GrantFreeUnitOnPlot(c6::modifiers::events::PlotEvents&);
+    explicit GrantFreeUnitOnPlot(Simulation::Modifiers::Events::PlotEvents&);
     ~GrantFreeUnitOnPlot() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(const c6::modifiers::Object&) override;
-    bool Remove(const c6::modifiers::Object&) override;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(const Simulation::Modifiers::Object&) override;
+    bool Remove(const Simulation::Modifiers::Object&) override;
     bool SupportsRemove() const override;
 private:
-    c6::modifiers::events::PlotEvents& data_;
+    Simulation::Modifiers::Events::PlotEvents& data_;
     std::int32_t m_UnitType = -1;
     bool m_AllowUniqueOverride{}, m_AllowAlternative{};
 };

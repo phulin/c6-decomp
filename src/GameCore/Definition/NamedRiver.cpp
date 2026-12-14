@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedRiver.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void NamedRiver::SetName(const char* name) {
 // Linux XP2 RVA 0x22040a0
 void NamedRiver::SetNamedRiverType(const char* namedRiverType) {
     m_NamedRiverType = namedRiverType ? namedRiverType : "";
-    m_NamedRiverTypeHash = namedRiverType ? c6::initialization::MakeHash(namedRiverType) : 0;
+    m_NamedRiverTypeHash = namedRiverType ? GameCore::Utilities::MakeHash(namedRiverType) : 0;
 }
 
 // Linux XP2 RVA 0x2240650

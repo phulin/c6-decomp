@@ -6,13 +6,13 @@ namespace GameEffects::Effects {
 
 class AdjustUnitEnableWallAttackWholeGame : public GameEffects::Effects::PlayerEffect {
 public:
-    explicit AdjustUnitEnableWallAttackWholeGame(c6::modifiers::WorldBindings&);
+    explicit AdjustUnitEnableWallAttackWholeGame(Simulation::Modifiers::WorldBindings&);
     ~AdjustUnitEnableWallAttackWholeGame() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
+    using GameEffects::Effects::PlayerEffect::Apply;
+    using GameEffects::Effects::PlayerEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;
 private:

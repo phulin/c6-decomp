@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Gossip.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,14 +12,14 @@ void Gossip::SetDescription(const char* description) {
 // Linux XP2 RVA 0x21fa6e0
 void Gossip::SetGossipType(const char* gossipType) {
     m_GossipType = gossipType ? gossipType : "";
-    m_GossipTypeHash = gossipType ? c6::initialization::MakeHash(gossipType) : 0;
+    m_GossipTypeHash = gossipType ? GameCore::Utilities::MakeHash(gossipType) : 0;
 }
 
 // Linux XP2 RVA 0x21fa720
 void Gossip::SetGroupType(const char* groupType) {
     if (groupType) m_GroupType = groupType;
     else m_GroupType.reset();
-    m_GroupTypeHash = groupType ? c6::initialization::MakeHash(groupType) : 0;
+    m_GroupTypeHash = groupType ? GameCore::Utilities::MakeHash(groupType) : 0;
 }
 
 // Linux XP2 RVA 0x21fa7a0

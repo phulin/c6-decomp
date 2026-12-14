@@ -23,11 +23,11 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::builder;
-namespace init = c6::initialization;
-namespace ops = c6::skip_turn;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::Builder;
+namespace init = Simulation::Initialization;
+namespace ops = Simulation::SkipTurn;
+namespace py = Simulation::PlotYield;
 
 constexpr Id mine = 0, plantation = 1, farm = 2, tobacco = 30, iron = 43;
 constexpr Id mining = 0, irrigation = 1, bronze = 2, wheel = 3, iron_working = 4;
@@ -39,29 +39,29 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_rng;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
     py::Player viewer;
-    World w{cities, yields};
-    BuildImprovement handler{w};
+    GameCore::Map::Improvement::Builder w{cities, yields};
+    GameCore::Unit::Operations::XP2::BuildImprovement handler{w};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     std::vector<ops::Event> events;
-    std::vector<movement::Event> moves;
+    std::vector<Simulation::Movement::Event> moves;
     std::array<WorkerPlot, 2> worker_plots{};
     std::array<WorkerYield, 3> worker_yields{{{0}, {1}, {2}}};
     Id reallocations = 0;
@@ -71,7 +71,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
 
     explicit Fixture(PlotCoord location = tobacco_site)
         : p(*map.GetPlot(location)), plot(yields.plots.at(p.index)), tile(w.tiles.at(p.index)) {
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
         game.grants = &grants;
         techs.definitions = {{25}, {50}, {80}, {80, 0}, {120, 1}};
         techs.eras = {{0}, {1}};
@@ -81,12 +81,12 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         culture.definitions.resize(1);
         culture.nodes = {{0}};
         grants.types.resize(2);
-        grants.types[0].hash = init::MakeHash("UNIT_BUILDER");
+        grants.types[0].hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
         grants.types[0].base_moves = 2;
         grants.types[0].build_charges = 3;
         grants.types[1].hash = 0x10002;
         auto& state = grants.State(0);
-        state.units.emplace(actor, StartingUnit{0, 0, actor});
+        state.units.emplace(actor, GameCore::Unit::Instance{0, 0, actor});
         state.movement.units.try_emplace(actor);
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
@@ -100,7 +100,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         city.citizens.plots.resize(2);
         worker_plots[0].location = {18, 8};
         worker_plots[1].location = location;
-        cities.workers = [&](found_city::Record& record) {
+        cities.workers = [&](GameCore::City::Instance& record) {
             ++reallocations;
             worker_plots[1].improvement = plot.improvement;
             worker_plots[1].improvement_owner = cities.plots[p.index].improvement_owner;
@@ -116,9 +116,9 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         defs.features = {{200}, {201, true}};
         defs.districts = {{py::city_center}, {301}};
         defs.yields = {{py::food}, {py::production}, {py::gold}};
-        defs.improvements = {{init::MakeHash("IMPROVEMENT_MINE"), {{1, 1}}},
-            {init::MakeHash("IMPROVEMENT_PLANTATION"), {{0, 0}, {2, 2}}},
-            {init::MakeHash("IMPROVEMENT_FARM"), {{0, 1}}}};
+        defs.improvements = {{GameCore::Utilities::MakeHash("IMPROVEMENT_MINE"), {{1, 1}}},
+            {GameCore::Utilities::MakeHash("IMPROVEMENT_PLANTATION"), {{0, 0}, {2, 2}}},
+            {GameCore::Utilities::MakeHash("IMPROVEMENT_FARM"), {{0, 1}}}};
         defs.resources.resize(52);
         defs.resources[iron] = {0x4001, 0x5001, "strategic", bronze};
         defs.resources[tobacco] = {0x4002, 0xa9f06a65, "luxury"};
@@ -147,7 +147,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         w.definitions[plantation].resources = {{tobacco}};
         w.definitions[farm].terrains = {{0}};
         w.consumption.resize(52);
-        w.consumption[iron] = ResourceConsumption{true, 0, 2, 50};
+        w.consumption[iron] = GameCore::Definition::Resource_Consumption{true, 0, 2, 50};
         w.players[0] = {};
         gameplay.Initialize(3017048674u);
         gameplay.calls = 601;
@@ -157,8 +157,8 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     }
 
     init::GrantPlayer& roster() { return grants.players.at(0); }
-    StartingUnit& unit() { return roster().units.at(actor); }
-    ops::Manager manager() {
+    GameCore::Unit::Instance& unit() { return roster().units.at(actor); }
+    GameCore::Unit::Operations::Manager manager() {
         return {roster().movement.units.at(actor), unit().operations, &cache, context, *this};
     }
     ops::Request request(Id type) {
@@ -179,23 +179,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event event) override { moves.push_back(event); }
+    void Send(Simulation::Movement::Event event) override { moves.push_back(event); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -206,7 +206,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
 
 void base_improvement() {
     using Base = GameCore::Unit::Operations::BuildImprovement;
-    namespace uo = unit_operations;
+    namespace uo = UnitOperations;
     Fixture f;
     auto manager = f.manager();
     const Hash hash = f.handler.hash;
@@ -234,12 +234,12 @@ void base_improvement() {
     check(Base::GetRequestImprovementType(shared) == mine && Base::MakeRequest(f.context, Id(key), req) &&
           req.parameters != shared.parameters && req.flags == 27 && req.runtime_id == 1 &&
           Base::GetRequestImprovementType(req) == Id(key), "base setter shares and factory replaces");
-    check(registry.MakeRequest(hash, {{uo::key::modifiers, UINT32_MAX}, {uo::key::improvement, key}}, req),
+    check(registry.MakeRequest(hash, {{uo::Key::modifiers, UINT32_MAX}, {uo::Key::improvement, key}}, req),
           "base improvement typed request");
     auto* params = Base::EditParameters(req.parameters.get());
     ::Data::TypedVariantMap args;
     check(params == Base::GetParameters(req.parameters.get()) && params->improvement == plantation &&
-          params->Write(args) && args.at(uo::key::improvement).AsUnsigned() == plantation &&
+          params->Write(args) && args.at(uo::Key::improvement).AsUnsigned() == plantation &&
           params->toString() == "improvement type: 1 (IMPROVEMENT_PLANTATION), uiModifiers: 4294967295",
           "improvement arguments and raw views");
     std::stringstream buffer;
@@ -273,28 +273,28 @@ void base_improvement() {
     ops::StartData invalid;
     ops::Request bad;
     base->SetAsRequestImprovementType(&bad, 88);
-    base->Start(manager, ops::Node{bad}, invalid);
+    base->Start(manager, GameCore::Unit::Operations::Node{bad}, invalid);
     check(invalid.remove && !invalid.action && f.events.size() == 1 &&
           Hash(f.events.front().type) == 0xb6b48d9c && GetBuildCharges(f.unit()) == 3,
           "invalid improvement still reports observer before removal");
     ops::StartData data;
-    base->Start(manager, ops::Node{req}, data);
+    base->Start(manager, GameCore::Unit::Operations::Node{req}, data);
     check(data.action && data.remove && f.plot.improvement == plantation && GetBuildCharges(f.unit()) == 2 &&
           !manager.unit.CanMove() && f.reallocations == 1 && f.gameplay.calls == 601,
           "base placement, citizen reallocation and movement without gameplay draws");
 
     registry.RegisterXP2({.build = &f.w});
     registry.Bind(f.context);
-    check(BuildImprovement::GetOperationType(f.context) == 1 && Base::MakeRequest(f.context, plantation, req) &&
-          dynamic_cast<unit_operations::BuildParameters*>(req.parameters.get()) &&
-          BuildImprovement::GetParameters(req.parameters.get())->toString() ==
+    check(GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationType(f.context) == 1 && Base::MakeRequest(f.context, plantation, req) &&
+          dynamic_cast<UnitOperations::BuildParameters*>(req.parameters.get()) &&
+          GameCore::Unit::Operations::XP2::BuildImprovement::GetParameters(req.parameters.get())->toString() ==
               "improvement type: 1 (IMPROVEMENT_PLANTATION), uiModifiers: 0",
           "base AI request dispatches the XP2 parameter factory and setter");
 }
 
 void district_operation() {
     using Handler = GameCore::Unit::Operations::BuildDistrict;
-    namespace uo = unit_operations;
+    namespace uo = UnitOperations;
     Fixture f;
     f.plot.resource = -1;
     (*f.viewer.revealed)[f.p.index] = 0xffff;
@@ -303,11 +303,11 @@ void district_operation() {
     std::array<ZoningDefinition, 2> rows{};
     rows[0].internal = true;
     rows[1] = {.type = "CAMPUS", .hash = 0x71d9cd60, .technology = irrigation, .civic = 0};
-    PlayerDistrictProduction player{rows, {1, 1}};
-    DistrictProduction districts{player, f.yields, {}, f.yields.cities.front().center};
-    wonders::World terrain{f.w};
-    district_placement::World sites{terrain, rows};
-    district_placement::Construction{sites, city}.Bind(districts);
+    GameCore::Player::Districts player{rows, {1, 1}};
+    GameCore::City::Districts districts{player, f.yields, {}, f.yields.cities.front().center};
+    Wonders::World terrain{f.w};
+    DistrictConstruction::World sites{terrain, rows};
+    DistrictConstruction::Construction{sites, city}.Bind(districts);
     city.queue.zoning_plots.assign(2, -1);
     city.queue.districts_q8.assign(2, 0);
     city.queue.district_multipliers_q8.assign(2, 256);
@@ -322,7 +322,7 @@ void district_operation() {
     const auto* h = dynamic_cast<const Handler*>(registry.GetHandler(0));
     ops::Request req;
     check(h && Handler::GetOperationType(f.context) == 0 &&
-          registry.MakeRequest(0, {{0x72206d37, rows[1].hash}, {uo::key::modifiers, 17}}, req) &&
+          registry.MakeRequest(0, {{0x72206d37, rows[1].hash}, {uo::Key::modifiers, 17}}, req) &&
           Handler::GetRequestDistrictType(req.parameters) == 1, "district hash resolves on input");
     auto* params = Handler::EditParameters(req.parameters.get());
     check(params == Handler::GetParameters(req.parameters.get()) && params->Read({}) &&
@@ -333,7 +333,7 @@ void district_operation() {
     Handler::SetAsRequestDistrictType(req.parameters, -1);
     auto manager = f.manager();
     ops::StartData data;
-    h->Start(manager, ops::Node{req}, data);
+    h->Start(manager, GameCore::Unit::Operations::Node{req}, data);
     check(!manager.CanStart(req) && !data.action && !data.remove && f.events.empty(),
           "invalid district leaves caller and unit untouched");
     params->ReadStream(buffer);
@@ -363,11 +363,11 @@ void district_operation() {
     f.game.local_observer = 1000;
     f.game.processor.local_player = 0;
     f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive = {0};
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.visibility = &sight;
     sight.Initialize(44, 26, true, false);
     sight.ChangeVisibilityCount(0, f.p.index, 2); // Improvement and independent sight.
-    h->Start(manager, ops::Node{req}, data);
+    h->Start(manager, GameCore::Unit::Operations::Node{req}, data);
     const auto* district = sites.EditDistrictAt(f.p.location);
     check(data.action && !data.remove && district && district->IsComplete() && district->GetType() == 1 &&
           !manager.unit.CanMove() && GetBuildCharges(f.unit()) == 2 && f.gameplay.calls == 601,
@@ -383,11 +383,11 @@ void district_operation() {
     Fixture lost;
     lost.plot.owner = 1;
     SetBuildCharges(lost.unit(), 1);
-    wonders::World other_terrain{lost.w};
-    district_placement::World other_sites{other_terrain, rows};
+    Wonders::World other_terrain{lost.w};
+    DistrictConstruction::World other_sites{other_terrain, rows};
     auto other = Handler::Create(other_sites);
     auto other_manager = lost.manager();
-    ops::Node order;
+    GameCore::Unit::Operations::Node order;
     order.parameters = other->MakeParameters();
     Handler::SetAsRequestDistrictType(order.parameters, 1);
     ops::StartData failed;
@@ -429,7 +429,7 @@ void requests() {
           h.CanStart(m, {}, f.p.location, false, &preview) && preview.candidates == std::vector<Id>{farm} &&
           preview.best == plantation, "unit list and best plot choice use different filters");
     check(h.GetBestValidImprovement(f.p, f.unit(), 0) == plantation, "first buildable placement");
-    f.w.city_build_ai = [](const Plot&, const StartingUnit&, bool test) { return test ? farm : -1; };
+    f.w.city_build_ai = [](const Plot&, const GameCore::Unit::Instance&, bool test) { return test ? farm : -1; };
     check(h.GetBestValidImprovement(f.p, f.unit(), 0) == farm, "AI preference");
     f.plot.improvement = farm;
     check(h.GetBestValidImprovement(f.p, f.unit(), 0) == -1, "occupied before AI");
@@ -448,9 +448,9 @@ void requests() {
     f.tile.fallout = false;
     f.w.drought_improvements[3] = {plantation};
     ResourceClimate fuel{};
-    climate::Manager climate{fuel, &f.yields};
-    random_events::Manager events{climate};
-    weather::Manager weather{events};
+    GameCore::Game::Climate::Manager climate{fuel, &f.yields};
+    Simulation::RandomEvents::Manager events{climate};
+    GameCore::Game::Climate::ClimateData weather{events};
     climate.Initialize(&weather);
     const auto drought = climate.GetDroughtModel();
     check(drought.IsDroughtRelatedImprovement(3, plantation, f.w) &&
@@ -468,7 +468,7 @@ void requests() {
     row.units = {{1}};
     check(!m.CanStart(request), "wrong builder");
     row.units.push_back({0});
-    f.w.used_great_person_charges = [](const StartingUnit&) { return true; };
+    f.w.used_great_person_charges = [](const GameCore::Unit::Instance&) { return true; };
     check(m.CanStart(request), "ordinary builder skips Great Person action check");
     f.w.used_great_person_charges = {};
     m.unit.remaining_q8 = 0;
@@ -514,11 +514,11 @@ void previews() {
           std::get<Id>(out.housing) == 3 && !out.defense && out.fortification == -1 && !out.air_slots,
           "whole housing and nonpositive defense in fortification description");
     f.roster().culture.acquired[0] = true;
-    great_people::GreatPeople people{.individuals = {{0, 0, 2}}};
-    score::Eras scores;
-    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
-    great_people::GreatGrants grants{f.grants, eras, f.defs};
-    f.w.used_great_person_charges = [&](const StartingUnit& u) { return grants.HasUsedActionCharges(u); };
+    GameCore::Game::GreatPeople people{.individuals = {{0, 0, 2}}};
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
+    f.w.used_great_person_charges = [&](const GameCore::Unit::Instance& u) { return grants.HasUsedActionCharges(u); };
     grants.Set(f.unit(), 0, 0, 2);
     check(preview() && out.will_retire && !out.used_action, "fresh Great Person warning");
     grants.ChangeActionCharges(f.unit(), -1);
@@ -539,8 +539,8 @@ void business() {
     corporation.resources = {{tobacco}};
     w.resource_effects[{Mode::industry, tobacco}] = "industry effect";
     w.resource_effects[{Mode::corporation, tobacco}] = "corporation effect";
-    city_transfer::World cities{f.cities};
-    monopolies::Manager manager;
+    CityTransfer::World cities{f.cities};
+    GameCore::Game::Economic::Manager manager;
     manager.world = &w;
     manager.cities = &cities;
     manager.capability = [](Hash) { return true; };
@@ -639,7 +639,7 @@ void eligibility() {
     f.viewer.civilization_traits->clear();
     check(!legal() && !w.CanBuildImprovement(plantation, 0, 0, false), "trait denial");
     auto* player = f.game.AllocateInstance(0);
-    player_effects::Grants grants{*player};
+    PlayerEffects::Grants grants{*player};
     grants.AddSpecialAllowedImprovement(plantation);
     check(legal() && w.CanBuildImprovement(plantation, 0, 0, false), "live grant overrides trait");
     grants.RemoveSpecialAllowedImprovement(plantation);
@@ -728,28 +728,28 @@ void placement_rows() {
     Fixture f;
     auto& w = f.w;
     auto& defs = f.defs;
-    const Hash civic = init::MakeHash("CIVIC_CODE_OF_LAWS");
+    const Hash civic = GameCore::Utilities::MakeHash("CIVIC_CODE_OF_LAWS");
     f.culture.definitions.front().hash = civic;
-    const Hash technology = init::MakeHash("TECH_IRRIGATION");
+    const Hash technology = GameCore::Utilities::MakeHash("TECH_IRRIGATION");
     const Hash techs[]{101, technology, 103, 104, 105};
     const Hash key = defs.improvements[farm].hash;
     const auto& culture = f.culture.definitions.front();
-    check(valid_terrain::MatchesTerrain(defs.terrains[1], 101) &&
-          !valid_terrain::MatchesTerrain(defs.terrains[0], 101), "terrain hash");
-    check(valid_terrain::MatchesImprovement(defs.improvements[farm], key) &&
-          !valid_terrain::MatchesImprovement(defs.improvements[mine], key), "terrain improvement hash");
-    check(valid_terrain::MatchesCivic(culture, civic) && !valid_terrain::MatchesCivic(culture, 0),
+    check(ValidTerrain::MatchesTerrain(defs.terrains[1], 101) &&
+          !ValidTerrain::MatchesTerrain(defs.terrains[0], 101), "terrain hash");
+    check(ValidTerrain::MatchesImprovement(defs.improvements[farm], key) &&
+          !ValidTerrain::MatchesImprovement(defs.improvements[mine], key), "terrain improvement hash");
+    check(ValidTerrain::MatchesCivic(culture, civic) && !ValidTerrain::MatchesCivic(culture, 0),
           "terrain prerequisite civic hash");
-    check(valid_terrain::MatchesTechnology(technology, technology) &&
-          !valid_terrain::MatchesTechnology(technology, 0), "terrain prerequisite technology hash");
-    check(valid_feature::MatchesFeature(defs.features[0], 200) &&
-          !valid_feature::MatchesFeature(defs.features[1], 200), "feature hash");
-    check(valid_feature::MatchesImprovement(defs.improvements[farm], key) &&
-          !valid_feature::MatchesImprovement(defs.improvements[mine], key), "feature improvement hash");
-    check(valid_feature::MatchesCivic(culture, civic) && !valid_feature::MatchesCivic(culture, 0),
+    check(ValidTerrain::MatchesTechnology(technology, technology) &&
+          !ValidTerrain::MatchesTechnology(technology, 0), "terrain prerequisite technology hash");
+    check(ValidFeature::MatchesFeature(defs.features[0], 200) &&
+          !ValidFeature::MatchesFeature(defs.features[1], 200), "feature hash");
+    check(ValidFeature::MatchesImprovement(defs.improvements[farm], key) &&
+          !ValidFeature::MatchesImprovement(defs.improvements[mine], key), "feature improvement hash");
+    check(ValidFeature::MatchesCivic(culture, civic) && !ValidFeature::MatchesCivic(culture, 0),
           "feature prerequisite civic hash");
-    check(valid_feature::MatchesTechnology(technology, technology) &&
-          !valid_feature::MatchesTechnology(technology, 0), "feature prerequisite technology hash");
+    check(ValidFeature::MatchesTechnology(technology, technology) &&
+          !ValidFeature::MatchesTechnology(technology, 0), "feature prerequisite technology hash");
 
     defs.terrains.push_back({100});
     const PlacementRow terrains[]{{key, 999}, {key, 100, civic, technology}, {key, 100}};
@@ -841,7 +841,7 @@ void visibility_changes() {
     Fixture f;
     auto& game = f.game;
     game.allocation = game.lists.ever_alive = {0, 1};
-    visibility::Manager sight{game};
+    GameCore::Map::Player::Visibility::Manager sight{game};
     game.visibility = &sight;
     sight.Initialize(44, 26, true, false);
     game.local_observer = 1;
@@ -857,7 +857,7 @@ void visibility_changes() {
     sight.SetRevealedImprovementType(1, i, mine);
     check(w.RestoreVisibility(f.p) && reports.empty(), "stale observer memory");
     sight.SetRevealedImprovementType(1, i, farm);
-    sight.SetGroupRevealed(visibility::combined, 1, i, true);
+    sight.SetGroupRevealed(Visibility::combined, 1, i, true);
     sight.SetRevealedImprovementType(0, i, farm);
     game.visibility_disabled = true;
     check(w.RestoreVisibility(f.p) && reports.empty(), "disabled observer messages");
@@ -868,7 +868,7 @@ void visibility_changes() {
     sight.SetRevealedImprovementType(1, i - 1, mine);
     sight.SetRevealedImprovementType(0, i - 1, plantation);
     sight.SetRevealedImprovementType(0, i + 1, farm);
-    sight.SetGroupRevealed(visibility::combined, 1, i + 2, true);
+    sight.SetGroupRevealed(Visibility::combined, 1, i + 2, true);
     sight.SetRevealedImprovementType(0, i + 3, mine);
     sight.SetRevealedImprovementType(1, i + 3, mine);
     check(w.RestoreVisibility() && reports == Reports{{i - 1, 0}, {i, 1}}, "dense restore order");
@@ -948,15 +948,15 @@ void placement() {
     Fixture f;
     auto& w = f.w;
     auto& state = w.players[0];
-    init::Player parent;
+    GameCore::Player::Instance parent;
     parent.id = 7;
-    builder::Player fresh(&parent);
+    GameCore::Player::Improvements fresh(&parent);
     check(!fresh.parent && !fresh.improvement_array_size && fresh.improved.empty() &&
           fresh.archive_id == init::none, "improvement owner binding waits for initialization");
     state.improvement_array_size = 20;
     state.AddImprovement(33);
     state.Initialize(parent);
-    const auto key = NotificationTarget{7, 0x2a, 0}.GetBits();
+    const auto key = GameCore::Player::ComponentID{7, 0x2a, 0}.GetBits();
     check(&state.GetPlayer() == &parent && state.improved.empty() && state.archive_id == key &&
           !state.improvement_array_size, "initialize resets plots and binds even an inactive player");
     state.improvement_array_size = 10;
@@ -1010,7 +1010,7 @@ void placement() {
     check(changes.size() == 14 && changes[7] == -f.p.index && state.improved.empty() &&
           f.cities.plots[f.p.index].improvement_owner == -1, "invalid replacement clears sight and owner");
     std::vector<Id> order;
-    w.constructed = [&](const Plot& p, const Parameters& params) {
+    w.constructed = [&](const Plot& p, const GameCore::ImprovementInitializationParameters& params) {
         check(f.plot.improvement == params.type && state.improved == std::vector<Id>{p.index} &&
               area.counts[params.type] == 1, "constructed state visible");
         order.push_back(params.type);
@@ -1022,7 +1022,7 @@ void placement() {
         order.push_back(-1);
     };
     w.calculate_monopolies = [&] { order.push_back(8); };
-    Parameters params{farm, 0, 3, true};
+    GameCore::ImprovementInitializationParameters params{farm, 0, 3, true};
     check(params.flag && params.type == farm && params.owner == 0 && params.direction == 3, "params");
     w.SetImprovementType(nullptr, params);
     w.SetImprovementType(&f.p, params);
@@ -1041,19 +1041,19 @@ void revealed_improvements() {
     auto& game = f.game;
     game.allocation = game.lists.ever_alive = {0, 1, 2, 3};
     game.lists.alive = {2, 0, 1};
-    visibility::Manager sight{game};
+    GameCore::Map::Player::Visibility::Manager sight{game};
     game.visibility = &sight;
     sight.Initialize(44, 26, true, false);
     const Id index = f.p.index;
     game.local_observer = 1;
-    for (Id player : {1, 3}) sight.SetGroupRevealed(visibility::combined, player, index, true);
+    for (Id player : {1, 3}) sight.SetGroupRevealed(Visibility::combined, player, index, true);
     std::vector<std::pair<Hash, Id>> reports;
     w.plot_report = [&](Hash event, PlotCoord location, Id value) {
         check(location == f.p.location, "report location");
         reports.emplace_back(event, value);
     };
     check(w.RestoreVisualState(f.p) && reports.empty(), "bare tile skips updates");
-    w.constructed = [&](const Plot&, const Parameters& params) {
+    w.constructed = [&](const Plot&, const GameCore::ImprovementInitializationParameters& params) {
         reports.emplace_back(1, params.type);
     };
     w.destroyed = [&](const Plot&, Id, Id type, bool) { reports.emplace_back(2, type); };
@@ -1091,7 +1091,7 @@ void resources() {
     Fixture f;
     auto& w = f.w;
     auto* p = &f.p;
-    PlayerResources stock{standard, w.consumption};
+    GameCore::Player::Resources stock{standard, w.consumption};
     w.players[0].stock = &stock;
     check(w.GetResourceExtractableAt(0, nullptr) == -1 && w.GetResourceExtractableAt(0, p) == -1 &&
           w.GetResourceExtractableAt(1, p, plantation) == -1 &&
@@ -1115,7 +1115,7 @@ void resources() {
     w.HandleResourceChangeOnTile(0, p, -1, -1);
     check(!stock.HasResource(iron, ResourceOwnership::Owned) &&
           stock.GetResourceAmount(tobacco, ResourceOwnership::Owned) == 0, "only non-accumulating edges");
-    w.OnImprovementConstructed(0, p, Parameters{plantation, 0, -1, false});
+    w.OnImprovementConstructed(0, p, GameCore::ImprovementInitializationParameters{plantation, 0, -1, false});
     w.OnImprovementDestroyed(0, p, 1, plantation, true);
     check(stock.GetResourceAmount(tobacco, ResourceOwnership::Owned) == 3, "deposit count, pillaged skip");
     w.OnImprovementDestroyed(0, p, 1, plantation, false);
@@ -1137,7 +1137,7 @@ void charges() {
     check(GetBuildCharges(u) == 0 && f.events.back().second == INT32_MAX, "overflow before clamp");
     auto m = f.manager();
     ops::StartData invalid;
-    f.handler.Start(m, ops::Node{f.request(99)}, invalid);
+    f.handler.Start(m, GameCore::Unit::Operations::Node{f.request(99)}, invalid);
     check(invalid.remove && !invalid.action && f.plot.improvement == -1, "unresolved start");
     for (Id kind = 0; kind < 4; ++kind) {
         Fixture g;
@@ -1147,7 +1147,7 @@ void charges() {
         SetBuildCharges(g.unit(), 1);
         g.w.definitions[plantation].units = {{0, kind != 3}, {0, true}};
         ops::StartData data;
-        g.handler.Start(manager, ops::Node{g.request(plantation)}, data);
+        g.handler.Start(manager, GameCore::Unit::Operations::Node{g.request(plantation)}, data);
         const bool consumed = kind == 0 || kind == 2;
         check(data.action && data.remove && (GetBuildCharges(g.unit()) == (kind == 3 ? 1 : 0)) &&
               manager.operations.delayed_death == consumed && manager.operations.location.IsValid() != consumed &&
@@ -1160,7 +1160,7 @@ void build_reports() {
     auto m = f.manager();
     auto& game = f.game;
     game.allocation = game.lists.ever_alive = game.lists.alive = {0, 1};
-    visibility::Manager sight{game};
+    GameCore::Map::Player::Visibility::Manager sight{game};
     check(!f.w.GetLocalPlayerVisibility(), "unbound sight");
     game.visibility = &sight;
     sight.Initialize(44, 26, true, false);
@@ -1175,7 +1175,7 @@ void build_reports() {
     };
     ops::StartData data;
     const ops::Event observer{ops::EventType(0xb6b48d9c), 0, f.p.location.x, f.p.location.y};
-    f.handler.Start(m, ops::Node{f.request(99)}, data);
+    f.handler.Start(m, GameCore::Unit::Operations::Node{f.request(99)}, data);
     check(data.remove && !data.action && f.events == std::vector<ops::Event>{observer},
           "report before resolution");
     f.events.clear();
@@ -1185,7 +1185,7 @@ void build_reports() {
               f.unit().build_charges == 3, "city report after workers before charges");
         f.events.push_back({ops::EventType(event)});
     };
-    f.handler.Start(m, ops::Node{f.request(plantation)}, data);
+    f.handler.Start(m, GameCore::Unit::Operations::Node{f.request(plantation)}, data);
     check(f.events == std::vector<ops::Event>{observer,
           {ops::EventType::started, f.handler.hash, plantation},
           {ops::EventType(0x981a9186), 0xe74dc69d}, {ops::EventType(0xe808a01e)},
@@ -1198,10 +1198,10 @@ void build_reports() {
 
 void plantation_capture() {
     Fixture f;
-    std::array<plot_yield::Resource, 52> defs{};
+    std::array<GameCore::Definition::Resource, 52> defs{};
     defs[tobacco] = defs[50] = {.class_name = "RESOURCECLASS_LUXURY", .happiness = 4};
-    PlayerResources stock{standard, f.w.consumption, defs};
-    const GrowthBuilding palace[]{{.entertainment = 2, .present = true}};
+    GameCore::Player::Resources stock{standard, f.w.consumption, defs};
+    const GameCore::Definition::Building_XP2 palace[]{{.entertainment = 2, .present = true}};
     LuxuryCity cities[]{{capital, 1, {palace}}, {second, 1}};
     stock.Stock()[50].amounts[0] = 1;
     auto& state = f.w.players[0];
@@ -1213,7 +1213,7 @@ void plantation_capture() {
         for (auto& city : cities) {
             const auto n = stock.GetLuxuries(city.id);
             city.sources.amenities.assigned_luxuries = n;
-            check(n == 1 + amount && CityGrowth::GetAmenities(city.sources, standard) ==
+            check(n == 1 + amount && GameCore::City::Growth::GetAmenities(city.sources, standard) ==
                   n + (city.id == capital ? 2 : 0), "Plantation city amenities");
         }
     };
@@ -1240,7 +1240,7 @@ void plantation_capture() {
 void mine_capture() {
     Fixture f{hills};
     auto& w = f.w;
-    PlayerResources stock{standard, w.consumption};
+    GameCore::Player::Resources stock{standard, w.consumption};
     w.players[0].stock = &stock;
     auto& player = f.roster().techs;
     auto m = f.manager();
@@ -1347,7 +1347,7 @@ void culture_bombs() {
     prior.faith.Initialize(prior.view);
     prior.faith.entries = {{-1, 1, 256}};
     f.religions.religions.Edit().push_back({1, 0, f.p.location});
-    religion::CityReligion* cities[] = {&city.faith, &prior.faith};
+    GameCore::City::Religion* cities[] = {&city.faith, &prior.faith};
     f.religions.ever_alive_cities = cities;
     const auto target = [&](Id d) { return f.map.GetAdjacentPlot(f.p.location, d); };
     for (Id d : {1, 2, 3, 4, 5}) {
@@ -1386,7 +1386,7 @@ void culture_bombs() {
               "culture bomb notification");
         notified.push_back(previous);
     };
-    bomb.remove_wonder = [&](found_city::Record& old, Id building) {
+    bomb.remove_wonder = [&](GameCore::City::Instance& old, Id building) {
         check(&old == &prior && building == 3 && f.adjacent(5).owner == 1, "cancel unfinished wonder");
         f.adjacent(5).wonder = -1;
         f.adjacent(5).district = nullptr;
@@ -1402,11 +1402,11 @@ void culture_bombs() {
     check(notified == std::vector<Id>{-1} && acquired.empty() && f.adjacent(0).owner == 0,
           "unowned annexation skips diplomacy but requests notification");
     bomb.BindImprovements();
-    civics::AddCultureBombTrigger trigger;
+    GameEffects::Effects::AddCultureBombTrigger trigger;
     check(trigger.Initialize({-1,-1,plantation}) && trigger.Apply(f.roster().culture), "builder effect");
     auto m = f.manager();
     ops::StartData data;
-    f.handler.Start(m, ops::Node{f.request(plantation)}, data);
+    f.handler.Start(m, GameCore::Unit::Operations::Node{f.request(plantation)}, data);
     check(data.action && acquired == std::vector<Id>{target(1)->index, target(2)->index, target(5)->index} &&
           notified == std::vector<Id>{-1, 1} && f.adjacent(2).improvement == farm &&
           f.cities.plots[target(2)->index].improvement_owner == 0 && f.adjacent(3).owner == 1 &&
@@ -1414,12 +1414,12 @@ void culture_bombs() {
     check(!bomb.AcquireCultureBombTile(city, target(4)->location, f.p.location), "complete district");
     district.complete = false;
     bool removed = false;
-    bomb.remove_district = [&](found_city::Record& old, Id type) {
+    bomb.remove_district = [&](GameCore::City::Instance& old, Id type) {
         check(&old == &prior && type == 1, "unfinished district");
         f.adjacent(4).district = nullptr;
         removed = true;
     };
-    bomb.dequeue_district = [&](found_city::Record& old, Id type) {
+    bomb.dequeue_district = [&](GameCore::City::Instance& old, Id type) {
         check(removed && &old == &prior && type == 1, "district removed before dequeue");
     };
     check(bomb.AcquireCultureBombTile(city, target(4)->location, f.p.location) && count == 4 &&
@@ -1453,11 +1453,11 @@ void construction_bombs() {
     std::array<ZoningDefinition,3> rows{};
     rows[0].city_center = true;
     rows[2].internal = true;
-    PlayerDistrictProduction attacker{rows, {1,1,1}}, rival{rows, {1,1,1}};
-    DistrictProduction fresh{attacker, f.yields, {}}, old{rival, f.yields, {}};
-    wonders::World terrain{f.w};
-    district_placement::World sites{terrain, rows};
-    district_placement::Construction first{sites, city}, other{sites, prior};
+    GameCore::Player::Districts attacker{rows, {1,1,1}}, rival{rows, {1,1,1}};
+    GameCore::City::Districts fresh{attacker, f.yields, {}}, old{rival, f.yields, {}};
+    Wonders::World terrain{f.w};
+    DistrictConstruction::World sites{terrain, rows};
+    DistrictConstruction::Construction first{sites, city}, other{sites, prior};
     first.Bind(fresh);
     other.Bind(old);
     for (auto* q : {&prior.queue, &city.queue}) {
@@ -1477,26 +1477,26 @@ void construction_bombs() {
     BuildingWork work;
     BuildingCompletion complete{.buildings = prior.buildings, .game_era = 1, .work = &work};
     BuildingDefinition wonder{.completion = &complete};
-    wonders::Construction wonders{terrain, prior};
+    Wonders::Construction wonders{terrain, prior};
     BuildingProduction previous{{&wonder, 1}};
     previous.wonders = &wonders;
     q.effects.buildings = &previous;
 
-    diplomacy::DiplomaticRelations table{2};
-    diplomacy::PlayerDiplomacy state;
+    GameCore::Game::DiplomaticRelations table{2};
+    GameCore::Player::Diplomacy state;
     state.player = 0;
     table.players[0] = &state;
     Id turn = 9;
-    requirements::RelationQueries relations{table, turn, {}, {}};
+    Requirements::RelationQueries relations{table, turn, {}, {}};
     f.game.players[0].id = 0;
     f.game.players[1].id = 1;
-    requirements::PlayerView views[]{{f.game.players[0]}, {f.game.players[1]}};
-    requirements::PlayerSignals signals;
-    requirements::CultureBombed requirement({signals,
-        [](const requirements::Object& object) { return object->GetInstanceId(); },
+    Requirements::PlayerView views[]{{f.game.players[0]}, {f.game.players[1]}};
+    Requirements::PlayerSignals signals;
+    GameEffects::Requirements::CultureBombed requirement({signals,
+        [](const Requirements::Object& object) { return object->GetInstanceId(); },
         [&](Id player) { return &views[player]; }}, relations);
-    check(requirement.Initialize({std::make_shared<requirements::Definition>(),
-          std::make_shared<requirements::ModifierObject>(1), std::make_shared<requirements::ModifierObject>(0)}) &&
+    check(requirement.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(),
+          std::make_shared<Requirements::ModifierObject>(1), std::make_shared<Requirements::ModifierObject>(0)}) &&
           !requirement.IsMet(), "live requirement starts false");
     CultureBomb bomb{f.w, 1, nullptr, &relations};
     std::vector<Id> history;
@@ -1523,7 +1523,7 @@ void construction_bombs() {
     buildings.OnConstructionComplete(city.queue, 0, f.p.index, false);
     check(notified == std::vector<Id>{-1} && history.empty() && f.adjacent(2).owner == 0 &&
           !state.GetNumTilesCultureBombed(1), "building acquires unowned plot without rival events");
-    civics::AllDistrictsCultureBomb effect;
+    GameEffects::Effects::AllDistrictsCultureBomb effect;
     prior.buildings.SetBuildingLocation(0, target(1)->index);
     check(!bomb.AcquireCultureBombTile(city, target(1)->location, f.p.location) &&
           f.adjacent(1).owner == 1 && history.empty() && q.GetSize() == 2, "completed wonder is protected");
@@ -1552,7 +1552,7 @@ void effects() {
     player.AddImprovementCultureBombTrigger(plantation, false);
     check(player.IsImprovementCultureBombTrigger(plantation, &capture) && capture, "any capture trigger wins");
     std::vector<Id> trace;
-    f.w.constructed = [&](const Plot&, const Parameters&) { trace.push_back(1); };
+    f.w.constructed = [&](const Plot&, const GameCore::ImprovementInitializationParameters&) { trace.push_back(1); };
     f.w.calculate_monopolies = [&] { trace.push_back(2); };
     f.w.culture_bomb = [&](PlotCoord p, bool flag) {
         check(flag && p == f.p.location && f.events.empty(), "bomb before started");
@@ -1560,7 +1560,7 @@ void effects() {
     };
     f.w.definitions[plantation].fortification = 2;
     ops::StartData data;
-    f.handler.Start(m, ops::Node{f.request(plantation)}, data);
+    f.handler.Start(m, GameCore::Unit::Operations::Node{f.request(plantation)}, data);
     check(trace == std::vector<Id>{1, 2, 3} && m.operations.fortify_turns == 2 &&
           f.events.size() == 3 && f.events[0] == ops::Event{ops::EventType::started, f.handler.hash, plantation}
           && static_cast<Hash>(f.events[1].type) == 0xf90fc0eb &&

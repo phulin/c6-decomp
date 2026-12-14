@@ -814,7 +814,7 @@ void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, Gam
     d.ContractOwner = PlayerTypes(player.GetID());
     player.GetAiControlManager().SubmitContract(handle);
     d.UnitContract = handle->GetId();
-    if (handle->GetProgress() != c6::ai_cities::Progress::accepted) return;
+    if (handle->GetProgress() != Simulation::AICities::Progress::accepted) return;
     currentTree.ManageContract(handle);
     if (auto* output = d.ContractId.Get()) *output = static_cast<int>(handle->GetId());
 }

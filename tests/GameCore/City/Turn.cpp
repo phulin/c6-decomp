@@ -21,7 +21,7 @@
 
 namespace {
 
-using namespace c6;
+using namespace Simulation;
 
 void check(bool condition, const char* message) {
     if (!condition) {
@@ -30,11 +30,11 @@ void check(bool condition, const char* message) {
 }
 
 void test_buyable_plots() {
-    const Map map(12, 9, false, false);
+    const GameCore::Map::IInstance map(12, 9, false, false);
     const auto center = map.GetPlotIndex(5, 4);
     std::vector<CulturePlot> plots(map.GetPlotCount());
     PlotInfluence rules{plots, center, 2, 7, {1, 10, 12, 6, -3, -5, -7, -1}, 45};
-    CityCulture culture;
+    GameCore::City::Culture culture;
     const auto choices = [&] {
         std::vector<std::int32_t> result;
         culture.GetBuyablePlotList(map, rules, result);
@@ -82,7 +82,7 @@ void test_buyable_plots() {
     plots[center + 4].yields = yields;
     check(choices() == std::vector<int>{center + 4}, "distant resource carries no resource bonus");
 
-    const Map cylinder(2, 3, true, false);
+    const GameCore::Map::IInstance cylinder(2, 3, true, false);
     plots.assign(cylinder.GetPlotCount(), CulturePlot{.owner = 3});
     plots[2] = {2, 7};
     plots[3] = {};
@@ -95,14 +95,14 @@ void test_buyable_plots() {
 }
 
 void test_border_queries() {
-    Map map(8, 6, true, false);
-    Random rng;
+    GameCore::Map::IInstance map(8, 6, true, false);
+    GameCore::Random rng;
     rng.Initialize(1);
     BorderExpansion border{map, rng};
     border.first_cost = 7;
     border.later_multiplier = 3;
     border.later_exponent = 1.5f;
-    CityCulture culture;
+    GameCore::City::Culture culture;
     check(culture.GetCultureCostNextPlot(border, Economic{100}) == 7, "first plot");
     bool rejected = false;
     try { (void)culture.GetTurnsLeft(border, Economic{100}); }
@@ -147,11 +147,11 @@ void test_border_queries() {
 }
 
 void test_borders() {
-    Map map(8, 6, true, false);
-    Random rng;
+    GameCore::Map::IInstance map(8, 6, true, false);
+    GameCore::Random rng;
     rng.Initialize(1);
     BorderExpansion border{map, rng};
-    CityCulture culture{.stored_q8 = 1000, .next_plot = 5};
+    GameCore::City::Culture culture{.stored_q8 = 1000, .next_plot = 5};
     constexpr Economic speed{100};
     const auto expand = [&] { culture.DoBorderExpansion(border, speed); };
     expand();
@@ -219,11 +219,11 @@ void test_borders() {
 }
 
 void test_defenses() {
-    CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries = {{1}, {2, 0, true}, {-1}, {0}};
     const std::optional<std::int32_t> hp[] = {90, 70, 55, std::nullopt};
     CityDefenses defenses{.building_hit_points = hp};
-    CityCombat city;
+    GameCore::City::Combat city;
     city.ChangeHitPointsModifier(-10);
     city.ChangeRangedStrikeStrengthModifier(3);
     city.ChangeAttacksPerTurn(2);
@@ -240,7 +240,7 @@ void test_defenses() {
     defenses.free_city_defenses = 300;
     check(outer() == 290, "free city override");
 
-    DistrictCombat district{200, 23, 150, 4};
+    GameCore::District::Combat district{200, 23, 150, 4};
     const auto unknown = static_cast<Defense>(0);
     check(district.GetDamage(Defense::garrison) == 23 && district.GetDamage(Defense::outer) == 150 &&
           district.GetDamage(unknown) == 0, "defense damage routing");
@@ -261,7 +261,7 @@ void test_defenses() {
     district.has_city = true;
     district.Restore(151, 15, city);
     check(district.attacks_remaining == 3, "attack count replaced");
-    DistrictCombat other;
+    GameCore::District::Combat other;
     check(other.GetMaxDamage(Defense::outer, 400) == 0 && !other.HasWalls(400), "no garrison HP");
     other.hit_points = 0;
     check(other.GetMaxDamage(Defense::outer, 400) == 0, "zero garrison HP");
@@ -269,7 +269,7 @@ void test_defenses() {
     defenses.districts = ids;
     district.attacks_remaining = 0;
     std::vector<std::uint32_t> order;
-    defenses.find_district = [&](auto id) -> DistrictCombat* {
+    defenses.find_district = [&](auto id) -> GameCore::District::Combat* {
         order.push_back(id);
         if (id == 9) {
             check(district.attacks_remaining == 3, "restore before next lookup");
@@ -284,20 +284,20 @@ void test_defenses() {
 
 void test_power_construction() {
     const WorkerCityID invalid{-1, UINT32_MAX};
-    check(FreePowerSource{} == FreePowerSource{0, -1, 0, PlotCoord::Default()}, "empty free source");
-    check(TemporaryPowerSource{} == TemporaryPowerSource{0, -1, invalid}, "empty temporary source");
-    check(GeneratedPowerSource{} == GeneratedPowerSource{0, -1, 0, invalid, PlotCoord::Default()},
+    check(GameCore::City::FreePowerSource{} == GameCore::City::FreePowerSource{0, -1, 0, PlotCoord::Default()}, "empty free source");
+    check(GameCore::City::TemporaryPowerSource{} == GameCore::City::TemporaryPowerSource{0, -1, invalid}, "empty temporary source");
+    check(GameCore::City::GeneratedPowerSource{} == GameCore::City::GeneratedPowerSource{0, -1, 0, invalid, PlotCoord::Default()},
           "empty generated source");
-    const GeneratedPowerSource original{-129, 3, 511, {2, 0x80000003u}, {7, 9}};
-    GeneratedPowerSource copy(original);
+    const GameCore::City::GeneratedPowerSource original{-129, 3, 511, {2, 0x80000003u}, {7, 9}};
+    GameCore::City::GeneratedPowerSource copy(original);
     check(copy == original, "generated source copy retains fractional fuel and recipient");
-    GeneratedPowerSource moved(std::move(copy));
+    GameCore::City::GeneratedPowerSource moved(std::move(copy));
     check(moved == original && copy == original, "move preserves value fields on both sides");
-    GeneratedPowerSource assigned, transferred;
+    GameCore::City::GeneratedPowerSource assigned, transferred;
     check(&(assigned = original) == &assigned && assigned == original, "generated source copy assignment");
     check(&(transferred = std::move(assigned)) == &transferred && transferred == original &&
           assigned == original, "generated source move assignment retains source values");
-    const auto power = CityPower::Construct();
+    const auto power = GameCore::City::Power::Construct();
     check(!power.parent && !power.free_q8 && !power.temporary_q8 && !power.required_q8 &&
           !power.required_from_modifiers_q8 && !power.ever_powered && !power.free_percent &&
           !power.last_notification_turn && power.free_sources.empty() && power.temporary_sources.empty() &&
@@ -305,10 +305,10 @@ void test_power_construction() {
 }
 
 void test_power_sources() {
-    RequiredPowerSource row{-1, 2, -1};
+    GameCore::City::RequiredPowerSource row{-1, 2, -1};
     check(row.amount_q8 == -1 && row.Matches(2, -1) && !row.Matches(2, 5) && !row.Matches(-1, 2),
           "source identity");
-    CityPower power;
+    GameCore::City::Power power;
     power.ChangeRequiredPower(100, 3, 2);
     power.ChangeRequiredPower(0, -1, -1);
     check(power.sources.empty() && power.GetRequiredPower() == 0, "invalid and zero demand");
@@ -316,7 +316,7 @@ void test_power_sources() {
     power.ChangeRequiredPower(150, -1, 3);
     power.ChangeRequiredPower(-300, 3, -1);
     power.ChangeRequiredPower(-1, -1, -1);
-    check(power.sources == std::vector<RequiredPowerSource>{{0, 3, -1}, {150, -1, 3}, {0, -1, -1}} &&
+    check(power.sources == std::vector<GameCore::City::RequiredPowerSource>{{0, 3, -1}, {150, -1, 3}, {0, -1, -1}} &&
           power.GetRequiredPower() == 99, "independent demand and source clamps");
     power.ChangeRequiredPower(-200, -1, 3);
     check(!power.GetRequiredPower() && power.sources.size() == 3, "retain zero source");
@@ -337,15 +337,15 @@ void test_power_sources() {
 }
 
 void test_power_activation() {
-    CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries = {{1}, {1, 0, true}, {-1}, {1}};
-    CityBuildQueue queue;
+    GameCore::City::BuildQueue queue;
     queue.entries.push_back({{ProductionKind::project, 3}});
     const BuildingPower rows[] = {{3, 3}, {0, 2}, {1, 2}, {2, 4}, {-1, 5}, {0, -2}, {3, 1}};
     ProjectPower projects[] = {{3, 2, std::nullopt}};
     PowerRules rules{.buildings = rows, .projects = projects};
     PowerContext context{buildings, queue, rules};
-    CityPower power{.free_q8 = 256, .required_q8 = 900, .required_from_modifiers_q8 = 1};
+    GameCore::City::Power power{.free_q8 = 256, .required_q8 = 900, .required_from_modifiers_q8 = 1};
     check(!power.IsFullyPoweredByActiveProject(context) && !power.IsFullyPowered(context),
           "missing override");
     projects[0].fully_powered = false;
@@ -370,7 +370,7 @@ void test_power_activation() {
         ++reports;
     };
     power.DoTurnActivate(context);
-    check(power.sources == std::vector<RequiredPowerSource>{
+    check(power.sources == std::vector<GameCore::City::RequiredPowerSource>{
               {1024, 3, -1}, {512, 0, -1}, {512, -1, 3}, {1, -1, -1}},
           "definition order, duplicates, project and modifiers");
     power.RecalculatePower(context);
@@ -410,7 +410,7 @@ void test_power_activation() {
 struct Owner final : ActivationEffects {
     Owner(CityTurnState& state, const CityTurnInputs& inputs) : manager{&state}, inputs(inputs) {}
 
-    CityTurnManager manager;
+    GameCore::City::TurnManager manager;
     const CityTurnInputs& inputs;
     ActivationCity record{0, -1};
     const Id id = 9;
@@ -438,49 +438,49 @@ struct Owner final : ActivationEffects {
     void ReportAttacksRemaining(Id, std::int32_t) override {}
     void ReportProcessedTurn(Id) override {}
     std::span<const Id> FormationOrder() const override { return {}; }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
 };
 
-struct ReligionEvents final : religion::Effects, religion::FaithEffects {
+struct ReligionEvents final : Simulation::Religion::Effects, Simulation::Religion::FaithEffects {
     std::vector<int> balances;
     bool CanTrain(unsigned, int) override { return false; }
     bool CanConstruct(unsigned, int) override { return false; }
-    int PurchaseCost(unsigned, religion::FaithItem, int, int) override { return 0; }
-    void NotifyPurchase(int, religion::FaithItem, int) override { throw std::runtime_error("purchase"); }
-    void Notify(int, religion::FaithNotice) override {}
+    int PurchaseCost(unsigned, Simulation::Religion::FaithItem, int, int) override { return 0; }
+    void NotifyPurchase(int, Simulation::Religion::FaithItem, int) override { throw std::runtime_error("purchase"); }
+    void Notify(int, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(int, int, int) override {}
     void BalanceSignal(int id, int value) override {
         check(id == 0, "wrong player faith signal");
         balances.push_back(value);
     }
-    void Report(int, religion::FaithReport) override {}
+    void Report(int, Simulation::Religion::FaithReport) override {}
     int reports = 0;
     void GiveFreeTokenToPlayer(int, int) override { throw std::runtime_error("unexpected envoy"); }
-    void CityChangedReligion(religion::CityReligion&, int previous, int current) override {
+    void CityChangedReligion(GameCore::City::Religion&, int previous, int current) override {
         check(previous == -1 && current == -1, "unexpected Granary conversion");
     }
-    void ReportReligion(const religion::CityReligion&, int) override {}
+    void ReportReligion(const GameCore::City::Religion&, int) override {}
     void PlayerSignal(int, int, int) override {}
-    void SetHasCityConvertedBy(int, int, const religion::CityReligion&) override {
+    void SetHasCityConvertedBy(int, int, const GameCore::City::Religion&) override {
         throw std::runtime_error("unexpected conversion");
     }
-    void ReportFollowers(const religion::CityReligion& city) override {
+    void ReportFollowers(const GameCore::City::Religion& city) override {
         check(city.GetNumFollowers(-1) == 2, "follower report must follow recomputation");
         ++reports;
     }
     bool ReligiousAlliance(int, int) const override { return false; }
-    int TradePressure(const religion::CityReligion&, const religion::CityReligion&, int,
+    int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, int,
                       bool) const override { return 0; }
 };
 
 // A single human city. All player hooks must go through the bound manager.
 struct CityGame final : TurnEffects {
-    Processor turns;
-    messages::Manager queue;
-    messages::Context context{queue, turns, *this};
+    GameCore::Phase::Processor turns;
+    Messages::Manager queue;
+    GameCore::Exports::Context context{queue, turns, *this};
     int completions = 0;
 
-    explicit CityGame(PlayerTurnManager& player) {
+    explicit CityGame(GameCore::Player::TurnManager& player) {
         turns.players[0] = {.valid = true, .alive = true, .human = true, .major = true};
         managers[0] = &player;
         queue.Initialize();
@@ -505,7 +505,7 @@ struct CityGame final : TurnEffects {
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
     void ReportRound(RoundReport) override {}
-    void BroadcastGameTurnComplete(GameTurnComplete packet) override {
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete packet) override {
         ++completions;
         context.BroadcastMessage(packet);
     }
@@ -524,14 +524,14 @@ struct CityGame final : TurnEffects {
 
 void test_granary() {
     constexpr int monument = 0, palace = 1, granary = 3, center = 502;
-    Map map(44, 26, true, false);
-    Random rng;
+    GameCore::Map::IInstance map(44, 26, true, false);
+    GameCore::Random rng;
     rng.Initialize(1);
     BorderExpansion border{map, rng, true, true, true, 10, 3, 1.5f};
     City city{1, 3839};
-    CityBuildQueue queue;
-    CityCitizens citizens;
-    CityBuildings buildings;
+    GameCore::City::BuildQueue queue;
+    GameCore::City::Citizens citizens;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(4);
     buildings.SetBuildingLocation(palace, center);
     buildings.SetEraCreatedToGameEra(palace, 0);
@@ -544,7 +544,7 @@ void test_granary() {
     completion.work = &work;
     const std::uint32_t hashes[]{0x874bf3a0u, 0x9010, 0x9011, inputs.production.type_hash};
     const ProductionStream stream{map, {hashes}};
-    CityBuildQueue previous;
+    GameCore::City::BuildQueue previous;
     previous.Reset({4, 0, 0, 0, 0});
     previous.entries.push_back({{ProductionKind::building, granary}});
     check(!previous.AddProgress(inputs.production, 16639, &completion), "preload Granary");
@@ -554,7 +554,7 @@ void test_granary() {
     check(queue.GetCurrentBuildProgress() == 16639 && queue.GetConstructionPlot(granary) == center &&
           !queue.pending_front && rng.calls == 0, "restore Granary progress and construction without starting again");
 
-    GrowthBuilding rows[4]{};
+    GameCore::Definition::Building_XP2 rows[4]{};
     rows[palace] = {.housing = 1, .entertainment = 2};
     rows[granary] = {.housing = 2};
     inputs.growth.buildings = rows;
@@ -563,45 +563,45 @@ void test_granary() {
 
     CityTurnState state{city, queue, citizens};
     Owner owner{state, inputs};
-    movement::Player player;
-    research::GameTechs technology;
-    research::PlayerTechs techs{technology};
-    civics::GameCulture culture;
-    civics::PlayerCulture civics{culture};
-    Treasury treasury{0};
+    Simulation::Movement::Player player;
+    GameCore::Game::Techs technology;
+    GameCore::Player::Techs techs{technology};
+    GameCore::Game::Culture culture;
+    GameCore::Player::Culture civics{culture};
+    GameCore::Player::Treasury treasury{0};
     treasury.SetGoldBalance(2560);
-    CityGold yields[1]{};
-    influence::PlayerInfluence envoys;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::City::Gold yields[1]{};
+    GameCore::Player::Influence envoys;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{technology, techs, treasury, culture, civics, envoys, resources};
     upkeep.gold.cities = yields;
-    const score::CityView owned[]{{city, buildings}};
-    const score::BuildingDefinition definitions[4]{};
-    const score::Player empire{.id = 0, .cities = owned, .building_definitions = definitions,
+    const Score::CityView owned[]{{city, buildings}};
+    const Score::BuildingDefinition definitions[4]{};
+    const Score::Player empire{.id = 0, .cities = owned, .building_definitions = definitions,
                                .game_culture = &culture, .culture = &civics, .techs = &techs};
-    score::Scoring scoring{empire};
+    GameCore::Player::Scoring scoring{empire};
     upkeep.scoring = &scoring;
     upkeep.turn = 1;
-    PlayerTurnManager turn{player, owner, &upkeep};
+    GameCore::Player::TurnManager turn{player, owner, &upkeep};
 
     ReligionEvents events;
-    religion::PlayerReligion founder{0};
-    religion::CityView view{city, founder, map.GetPlotXY(center)};
-    religion::CityReligion belief{&view};
+    GameCore::Player::Religion founder{0};
+    Simulation::Religion::CityView view{city, founder, map.GetPlotXY(center)};
+    GameCore::City::Religion belief{&view};
     belief.entries = {{-1, 1, 12800, 0, true}};
-    religion::CityReligion* live[] = {&belief};
-    religion::GameReligion religions{map, events, {}, {}, live, live};
-    world::Religion world_faith;
-    religion::FaithCity faith_cities[]{{owner.id}};
+    GameCore::City::Religion* live[] = {&belief};
+    GameCore::Game::Religion religions{map, events, {}, {}, live, live};
+    World::Religion world_faith;
+    Simulation::Religion::FaithCity faith_cities[]{{owner.id}};
     upkeep.faith.emplace(founder, religions,
-                        religion::FaithInputs{world_faith, true, false, false, faith_cities}, events);
-    namespace py = plot_yield;
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+                        Simulation::Religion::FaithInputs{world_faith, true, false, false, faith_cities}, events);
+    namespace py = PlotYield;
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
     defs.terrains = {{111}, {112}};
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}}};
     defs.districts = {{py::city_center}};
-    py::Rules rules{map, defs};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player ruler;
     rules.players.slots[0] = {0, &ruler};
     py::DistrictState capital{0, true};
@@ -630,12 +630,12 @@ void test_granary() {
     yields[0].rates = &rates;
     faith_cities[0].rates = &rates;
     const CityYields* current_cities[]{&rates};
-    great_people::GreatPeople people;
+    GameCore::Game::GreatPeople people;
     people.classes.resize(1);
     people.present = {{0}};
     people.faith_per_unused_point = 0.5f;
-    great_people::Player patron{.id = 0, .alive = true, .can_earn_great_people = true};
-    great_people::GreatPeoplePoints points{people, &patron};
+    GreatPeople::Player patron{.id = 0, .alive = true, .can_earn_great_people = true};
+    GameCore::Player::GreatPeoplePoints points{people, &patron};
     points.SetBonusPointsPerTurn(0, 256);
     upkeep.great_people.emplace(points, types);
     upkeep.science.cities = current_cities;
@@ -649,7 +649,7 @@ void test_granary() {
         if (!owner.trace.empty() && owner.trace.back() == "identity") {
             owner.trace.push_back("citizens");
         }
-        return CityGrowth::GetFoodSurplus(city, state.ResolveGrowth(inputs).food_yield_q8,
+        return GameCore::City::Growth::GetFoodSurplus(city, state.ResolveGrowth(inputs).food_yield_q8,
                                           completion.economic);
     };
     population.faith = &belief;
@@ -686,21 +686,21 @@ void test_granary() {
         state.culture.GetBuyablePlotList(map, influence, result);
         return result;
     };
-    identity::CulturalIdentity loyalty{city, 0, map.GetPlotXY(center), 0};
-    identity::Player players[]{{.id = 0}, {.id = 2, .major = false, .free_cities = true}};
-    const identity::CulturalIdentity* sources[]{&loyalty};
-    identity::Context context{.map = &map, .alive = players, .cities = sources};
-    requirements::CitySignals signals;
-    requirements::CityView requirement_city{owner.id, loyalty};
-    requirements::Parameters params{std::make_shared<requirements::Definition>(), {},
-                                    std::make_shared<requirements::ModifierObject>()};
-    requirements::CityQueries queries{signals,
-        [&](const requirements::Object& object) -> std::optional<const requirements::CityView*> {
+    GameCore::City::CulturalIdentity loyalty{city, 0, map.GetPlotXY(center), 0};
+    GameCore::Player::CulturalIdentity players[]{{.id = 0}, {.id = 2, .major = false, .free_cities = true}};
+    const GameCore::City::CulturalIdentity* sources[]{&loyalty};
+    Identity::Context context{.map = &map, .alive = players, .cities = sources};
+    Requirements::CitySignals signals;
+    Requirements::CityView requirement_city{owner.id, loyalty};
+    Requirements::Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), {},
+                                    std::make_shared<Requirements::ModifierObject>()};
+    Requirements::CityQueries queries{signals,
+        [&](const Requirements::Object& object) -> std::optional<const Requirements::CityView*> {
             if (object == params.subject) return &requirement_city;
             return {};
         }, &context.rules};
-    requirements::CityHasXPopulation two_citizens(queries, 2 * 256);
-    requirements::CityHasFullLoyalty full_loyalty(queries);
+    GameEffects::Requirements::CityHasXPopulation two_citizens(queries, 2 * 256);
+    GameEffects::Requirements::CityHasFullLoyalty full_loyalty(queries);
     check(two_citizens.Initialize(params) && !two_citizens.IsMet() &&
           full_loyalty.Initialize(params) && full_loyalty.IsMet(), "starting city requirements");
     population.signal = [&](const City& changed, int delta) {
@@ -708,19 +708,19 @@ void test_granary() {
               "religious pressure and workers before population signal");
         signals.population.Emit(&requirement_city, delta);
     };
-    governors::Site site{owner.id, loyalty, &rates};
-    governors::Rules appointments;
+    Governors::Site site{owner.id, loyalty, &rates};
+    Governors::Rules appointments;
     appointments.base_turns = 2;
     appointments.governors = {{.hash = 3212767829u, .name = "Pingala", .promotions = {0}}};
     appointments.promotions = {{.base = true}};
-    appointments.modifiers = {{0, governors::AdjustCityYieldModifier{{types.science}, {15}}},
-                              {0, governors::AdjustCityYieldModifier{{types.culture}, {15}}}};
-    governors::Governors governors{players[0], context, appointments, {&site, 1}};
-    auto science_bonus = std::make_shared<modifiers::SimpleModifierDefinition>();
-    auto culture_bonus = std::make_shared<modifiers::SimpleModifierDefinition>();
+    appointments.modifiers = {{0, GameEffects::Effects::AdjustCityYieldModifier{{types.science}, {15}}},
+                              {0, GameEffects::Effects::AdjustCityYieldModifier{{types.culture}, {15}}}};
+    GameCore::Player::Governors governors{players[0], context, appointments, {&site, 1}};
+    auto science_bonus = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    auto culture_bonus = std::make_shared<GameEffects::SimpleModifierDefinition>();
     science_bonus->id = "LIBRARIAN_SCIENCE_YIELD_BONUS";
     culture_bonus->id = "LIBRARIAN_CULTURE_YIELD_BONUS";
-    governors::GovernorEffects bonuses(governors, {science_bonus, culture_bonus});
+    Governors::GovernorEffects bonuses(governors, {science_bonus, culture_bonus});
     upkeep.governors = &governors;
     governors.ChangeGovernorPoints(1);
     check(governors.AppointGovernor(0), "appoint educator");
@@ -736,7 +736,7 @@ void test_granary() {
     };
     inputs.identity.emplace(loyalty, context, owner.record);
     constexpr std::uint32_t ids[] = {5};
-    DistrictCombat district{200};
+    GameCore::District::Combat district{200};
     inputs.defenses = {.urban_defenses = 400, .max_ranged_strength_trained = 10, .districts = ids};
     inputs.defenses.find_district = [&](auto id) {
         check(id == 5 && state.GetProjectProduction() && state.ResolveGrowth(inputs).food_yield_q8 == 1792,
@@ -754,7 +754,7 @@ void test_granary() {
     check(scoring.cached_turn == -1 && owner.trace.empty() && queue.GetCurrentBuildProgress() == 16639 && city.population == 1,
           "repeat player activation leaves city unchanged");
     CityGame game{turn};
-    CityBuildQueue* queues[]{&queue};
+    GameCore::City::BuildQueue* queues[]{&queue};
     PlayerCities owned_queues{game.turns.players[0], queues};
     turn.completion_cities = &owned_queues;
     game.activate(1);
@@ -770,7 +770,7 @@ void test_granary() {
     check(points.GetPointsEarnedThisTurn(0) == 256 && events.balances == std::vector<int>{128} &&
           world_faith.players[0].faith_q8 == 128,
           "faith credited once before first population change");
-    check(events.reports == 1 && belief.entries == religion::List{{-1, 2, 25600, 0, true}} &&
+    check(events.reports == 1 && belief.entries == Simulation::Religion::List{{-1, 2, 25600, 0, true}} &&
           belief.turns == -1 && treasury.GetGoldBalance() == 4352,
           "first activation pressure, followers and tax");
     check(queue.entries.empty() && queue.GetConstructionPlot(granary) == -1 &&
@@ -794,9 +794,9 @@ void test_granary() {
     catalogue[monument] = {.rules = inputs.production, .completion = &completion};
     BuildingProduction construction{catalogue};
     queue.effects.buildings = &construction;
-    CityOperationManager operations{game.turns, 0};
-    city_operations::Codec codec{operations, map, {hashes}};
-    city_operations::Cache cache{operations, map, queue};
+    GameCore::City::Operations::Manager operations{game.turns, 0};
+    CityOperations::Codec codec{operations, map, {hashes}};
+    CityOperations::Cache cache{operations, map, queue};
     cache.player.SetTurnActive(game.turns.players[0].IsTurnActive());
     cache.find = [&](auto id) { return id == owner.id ? &queue : nullptr; };
     cache.broadcast = [&](const auto& packet) { game.context.BroadcastMessage(packet, codec); };
@@ -806,9 +806,9 @@ void test_granary() {
         game.turns.UpdateEndTurnBlockingState(id, game);
     };
     game.queue.BindCityOperations(codec, cache);
-    city_operations::RequestCityOperation(cache, 0, owner.id, CityBuildOperation::hash,
+    CityOperations::RequestCityOperation(cache, 0, owner.id, CityBuildOperation::hash,
                                           {{0xb5361112, inputs.production.type_hash}});
-    game.context.RequestAction(messages::action::end_turn, -1);
+    game.context.RequestAction(Messages::Action::end_turn, -1);
     check(queue.entries.empty() && game.context.HasPendingMessages() && !refreshes,
           "construction and completion requests are deferred");
     game.context.ProcessMessages();
@@ -863,23 +863,23 @@ void test_granary() {
 }
 
 void test_growth_activation() {
-    Map map(8, 6, false, false);
-    Random rng;
+    GameCore::Map::IInstance map(8, 6, false, false);
+    GameCore::Random rng;
     BorderExpansion border{map, rng};
     City city{1, 0};
-    CityCitizens citizens;
-    CityBuildQueue queue;
-    CityBuildings buildings;
+    GameCore::City::Citizens citizens;
+    GameCore::City::BuildQueue queue;
+    GameCore::City::Buildings buildings;
     BuildingCompletion completion{buildings, 0};
     CityTurnState state{city, queue, citizens};
-    CityTurnManager manager{&state};
-    initialization::Configuration config;
+    GameCore::City::TurnManager manager{&state};
+    GameCore::Configuration::Game::Instance config;
     config.eras = {{0x3000, 0}};
     config.start_eras = {{0x3000, -4000}};
     config.start_era = 0x3000;
     const int rates[] = {50};
     GrowthRates growth_rates{config, rates};
-    const ProjectAmenities projects[] = {{.while_active = 3}};
+    const GameCore::Definition::Project projects[] = {{.while_active = 3}};
     CityTurnInputs inputs{completion, border, [] {}, [] {}};
     inputs.growth.amenities.projects = projects;
     queue.entries.push_back({{ProductionKind::project, 0}});
@@ -902,20 +902,20 @@ void test_growth_activation() {
 }
 
 void test_activation_guards() {
-    Map map(8, 6, false, false);
-    Random rng;
+    GameCore::Map::IInstance map(8, 6, false, false);
+    GameCore::Random rng;
     BorderExpansion border{map, rng};
     City city{1, 15};
-    CityCitizens citizens;
-    CityBuildQueue queue;
+    GameCore::City::Citizens citizens;
+    GameCore::City::BuildQueue queue;
     queue.salvage_q8 = 17;
     queue.entries.push_back({{ProductionKind::building, 0}});
     queue.buildings_q8.resize(1);
-    CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(1);
     BuildingCompletion completion{buildings, 3};
     CityTurnInputs inputs{completion, border, {}, {}};
-    CityTurnManager manager;
+    GameCore::City::TurnManager manager;
     manager.DoTurnActivate(inputs);
     manager.DoTurn();
     manager.DoTurnDeactivate();
@@ -932,24 +932,24 @@ void test_activation_guards() {
     };
     reject();
     constexpr std::int32_t powered[] = {2};
-    GrowthBuilding row{.food = {.powered_changes = powered, .per_era = 1}};
+    GameCore::Definition::Building_XP2 row{.food = {.powered_changes = powered, .per_era = 1}};
     inputs.growth.buildings = {&row, 1};
-    CityCitizens other_citizens;
+    GameCore::City::Citizens other_citizens;
     PopulationEffects other{other_citizens};
     inputs.population = &other;
     reject();
     inputs.population = nullptr;
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules rules{map, defs};
-    plot_yield::CityState plots{{0, 3}, 0, &buildings};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    PlotYield::CityState plots{{0, 3}, 0, &buildings};
     CityYields mismatched{city, other_citizens, queue, rules, plots};
     mismatched.buildings.resize(1);
     inputs.yields = &mismatched;
     reject();
     inputs.yields = nullptr;
-    identity::CulturalIdentity local_identity{city, 0, map.GetPlotXY(0)};
-    const identity::Player players[]{{.id = 0}};
-    const identity::Context world{.map = &map, .alive = players};
+    GameCore::City::CulturalIdentity local_identity{city, 0, map.GetPlotXY(0)};
+    const GameCore::Player::CulturalIdentity players[]{{.id = 0}};
+    const Identity::Context world{.map = &map, .alive = players};
     ActivationCity wrong{1, -1};
     inputs.identity.emplace(local_identity, world, wrong);
     reject();

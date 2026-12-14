@@ -12,8 +12,8 @@ const char* AdjustPlayerScienceVP::GetTypeName() { return "EFFECT_ADJUST_PLAYER_
 void AdjustPlayerScienceVP::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23d4b50
-bool AdjustPlayerScienceVP::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustPlayerScienceVP::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     amount_q8 = args.GetNumericValue("Amount", 0);
     return true;
@@ -41,7 +41,7 @@ bool AdjustPlayerScienceVP::Remove(const Player& subject) {
 AdjustPlayerScienceVP::~AdjustPlayerScienceVP() = default;
 
 // Linux XP2 RVA 0x2603bb0
-AdjustPlayerScienceVP::AdjustPlayerScienceVP(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustPlayerScienceVP::AdjustPlayerScienceVP(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

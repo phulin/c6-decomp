@@ -8,8 +8,8 @@
 #include <string_view>
 
 namespace {
-using namespace c6;
-using namespace c6::monopolies;
+using namespace Simulation;
+using namespace Simulation::Monopolies;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
@@ -24,7 +24,7 @@ std::string words(std::initializer_list<Hash> values) {
 }
 
 void strings() {
-    using namespace message_stream;
+    using namespace MessageStream;
     for (const auto& text : {std::string{}, std::string("a\0b", 3), std::string(2048, 'x'), std::string(2049, 'y')}) {
         std::ostringstream out;
         WriteString(out, text);
@@ -52,9 +52,9 @@ const auto corporation = words({2, 1, second}) + '\0' + words({15, 8, 4}) + "Blu
 
 void records(const Archive& archive) {
     std::istringstream in(summary + industry + corporation + "!");
-    ResourceMonopolySummary s;
-    Business b;
-    PlayerCorporation c;
+    GameCore::Game::Economic::ResourceMonopolySummary s;
+    GameCore::Game::Economic::PlayerIndustry b;
+    GameCore::Game::Economic::PlayerCorporation c;
     archive.ReadSummary(in, s);
     archive.ReadIndustry(in, b);
     archive.ReadCorporation(in, c);
@@ -85,9 +85,9 @@ void sequences(const Archive& archive) {
     const auto corporations = words({1}) + corporation;
     const auto body = counts + summaries + industries + corporations;
     Archive::Counts matrix{{42}};
-    std::vector<ResourceMonopolySummary> s(2);
-    std::vector<Business> b(2);
-    std::vector<PlayerCorporation> c(2);
+    std::vector<GameCore::Game::Economic::ResourceMonopolySummary> s(2);
+    std::vector<GameCore::Game::Economic::PlayerIndustry> b(2);
+    std::vector<GameCore::Game::Economic::PlayerCorporation> c(2);
     std::istringstream in(body + "!");
     archive.ReadCounts(in, matrix);
     archive.ReadSummaries(in, s);
@@ -105,7 +105,7 @@ void sequences(const Archive& archive) {
 }
 
 void manager(const Archive& archive) {
-    Manager manager;
+    GameCore::Game::Economic::Manager manager;
     manager.map_resources = {8, 9};
     manager.industries.emplace_back(2, 1);
     const auto body = words({2, 2, 2, 1, 0, 2, 0, 7, 2, 2, UINT32_MAX, 0}) + summary +
@@ -128,12 +128,12 @@ void manager(const Archive& archive) {
 }
 
 void captured(const Archive& archive) {
-    Manager live;
+    GameCore::Game::Economic::Manager live;
     archive.ReadManager(std::cin, live);
     check(std::cin.peek() == std::char_traits<char>::eof(), "wrong captured record length");
     Archive::Counts matrix;
     live.GetPlayerControlledResources(matrix);
-    std::vector<ResourceMonopolySummary> summaries;
+    std::vector<GameCore::Game::Economic::ResourceMonopolySummary> summaries;
     live.GetResourceMonopolies(summaries);
     check(matrix == Archive::Counts(64, std::vector<Int>(52)) && summaries.size() == 52 &&
           live.industries.empty() && live.corporations.empty(), "inactive XP2 component dimensions");
@@ -145,10 +145,10 @@ void captured(const Archive& archive) {
 
 int main(int argc, char** argv) {
     try {
-        c6::plot_yield::Definitions definitions{{0, 1, 2, 3, 4, 5}};
+        GameCore::AI::ValueManager definitions{{0, 1, 2, 3, 4, 5}};
         definitions.resources = {{first, 0, "A"}, {second, 0, "B"}};
-        const c6::trade_operations::Resources table{definitions};
-        const c6::monopolies::Archive archive{table};
+        const Simulation::TradeOperations::Resources table{definitions};
+        const Simulation::Monopolies::Archive archive{table};
         if (argc == 2 && std::string_view(argv[1]) == "--captured") {
             captured(archive);
             return 0;

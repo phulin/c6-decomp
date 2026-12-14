@@ -8,21 +8,22 @@
 
 #include <variant>
 
-namespace c6::unit_operations { struct BuildParameters; }
+namespace Simulation::Builder { struct ImprovementOperation; }
+namespace Simulation::Builder { struct CultureBomb; }
+namespace Simulation::UnitOperations { struct BuildParameters; }
+namespace GameCore::Game::Fallout { struct Manager; }
+namespace GameCore::Game::Economic { struct Manager; }
+namespace Simulation::UnitPillage { struct World; }
+namespace Simulation::CleanupOrders { struct World; }
+namespace GameCore::Map::Player::Visibility { struct Instance; }
+namespace Simulation::Requirements { struct RelationQueries; }
 
-namespace c6::world { struct Fallout; }
-namespace c6::monopolies { struct Manager; }
-namespace c6::unit_pillage { struct World; }
-namespace c6::cleanup_orders { struct World; }
-namespace c6::visibility { struct Instance; }
-namespace c6::requirements { struct RelationQueries; }
+namespace Simulation::Builder {
 
-namespace c6::builder {
+using Initialization::Hash;
+using Initialization::Id;
 
-using initialization::Hash;
-using initialization::Id;
-using initialization::StartingUnit;
-using Plot = Map::Plot;
+using Plot = GameCore::Map::IInstance::Plot;
 
 struct BuildUnit {
     Id unit;
@@ -42,32 +43,36 @@ struct Resource {
 enum class Domain { land, sea, any };
 enum class Mode { ordinary, industry, corporation };
 
+}
+
+namespace GameCore::Definition {
+
 // Resolved rows in definition order. Indices are shared with plot_yield and StartingGrants.
-struct Improvement {
-    Id tech = -1, civic = -1, trait = -1, fortification = 0;
-    Domain domain = Domain::land;
-    Mode mode = Mode::ordinary;
+struct Improvement_XP2 {
+    Simulation::Builder::Id tech = -1, civic = -1, trait = -1, fortification = 0;
+    Simulation::Builder::Domain domain = Simulation::Builder::Domain::land;
+    Simulation::Builder::Mode mode = Simulation::Builder::Mode::ordinary;
     bool buildable = true, adjacent_plot = false, same_adjacent = true;
     bool outside = false, only_open_borders = false, frontier = false, in_line = false;
     bool river = false, coast = false, no_specialty = false, adjacent_land = false;
     bool one_per_city = false, enforce_terrain = false;
-    std::optional<Id> minimum_appeal{};
-    std::vector<BuildUnit> units{};
-    std::vector<Resource> resources{};
-    std::vector<Prerequisite> terrains{}, features{};
-    std::vector<Id> adjacent_terrains{}, invalid_adjacent_features{};
-    Id terrain_amount = 0;
-    std::vector<Id> adjacent_resource_rows{}; // Row indices, not ResourceType references.
+    std::optional<Simulation::Builder::Id> minimum_appeal{};
+    std::vector<Simulation::Builder::BuildUnit> units{};
+    std::vector<Simulation::Builder::Resource> resources{};
+    std::vector<Simulation::Builder::Prerequisite> terrains{}, features{};
+    std::vector<Simulation::Builder::Id> adjacent_terrains{}, invalid_adjacent_features{};
+    Simulation::Builder::Id terrain_amount = 0;
+    std::vector<Simulation::Builder::Id> adjacent_resource_rows{}; // Row indices, not ResourceType references.
     bool sea_resource = false, bonus_or_luxury = false, luxury = false;
     // Resolved values of properties 0x7d27db83, 0x8634aa0f and 0x1f3a39fa.
-    Id damage = 0, adjacent_damage = 0, track_visibility = 0;
+    Simulation::Builder::Id damage = 0, adjacent_damage = 0, track_visibility = 0;
     bool camp = false, remove_on_entry = false;
-    Id dispersal_gold = 0;
-    Hash on_remove = 0;
+    Simulation::Builder::Id dispersal_gold = 0;
+    Simulation::Builder::Hash on_remove = 0;
     bool removable = false, allow_impassable_movement = false;
-    ImprovementHousingRule housing{};
-    Id defense_modifier = 0, air_slots = 0;
-    Hash improvement_type_hash = 0;
+    Simulation::ImprovementHousingRule housing{};
+    Simulation::Builder::Id defense_modifier = 0, air_slots = 0;
+    Simulation::Builder::Hash improvement_type_hash = 0;
     bool disaster_resistant = false, prevents_drought = false;
 
     // Linux XP2 RVA 0x22e1140
@@ -84,8 +89,8 @@ struct Improvement {
     [[nodiscard]] bool IsAllowImpassableMovement() const;
     [[nodiscard]] bool IsBarbarianCamp() const;
     [[nodiscard]] bool IsRemoveOnEntry() const;
-    [[nodiscard]] Id GetDispersalGold() const;
-    [[nodiscard]] Hash GetImprovementOnRemoveHash() const;
+    [[nodiscard]] Simulation::Builder::Id GetDispersalGold() const;
+    [[nodiscard]] Simulation::Builder::Hash GetImprovementOnRemoveHash() const;
 
 public:
     void SetImprovementType(const char * improvementType);
@@ -109,16 +114,24 @@ public:
     std::uint32_t collection_index{};
 };
 
-struct Parameters {
-    Id type, owner, direction;
+} // namespace GameCore::Definition
+
+namespace GameCore {
+
+struct ImprovementInitializationParameters {
+    Simulation::Builder::Id type, owner, direction;
     bool flag;
-    explicit Parameters(Id type);
-    Parameters(Id type, Id owner, Id direction, bool flag);
+    explicit ImprovementInitializationParameters(Simulation::Builder::Id type);
+    ImprovementInitializationParameters(Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag);
 
 public:
     // XP2 declaration 0x28bcf70
     static void Construct();
 };
+
+} // namespace GameCore
+
+namespace Simulation::Builder {
 
 struct Tile {
     Id area = -1;
@@ -138,34 +151,42 @@ struct Area {
     void ChangeImprovementCount(Id type, Id delta);
 };
 
-struct Player {
-    Player(const initialization::Player* = nullptr);
-    std::vector<Id> improved{};
-    std::set<Id> allowed{}, open_borders_from{}, trainable{};
-    std::map<Hash, std::set<Id>> city_allowed{};
-    std::map<Hash, std::set<std::pair<Id, Id>>> city_terrains{}; // Improvement, terrain
+}
+
+namespace GameCore::Player {
+
+struct Improvements {
+    Improvements(const Instance* = nullptr);
+    std::vector<Simulation::Builder::Id> improved{};
+    std::set<Simulation::Builder::Id> allowed{}, open_borders_from{}, trainable{};
+    std::map<Simulation::Builder::Hash, std::set<Simulation::Builder::Id>> city_allowed{};
+    std::map<Simulation::Builder::Hash, std::set<std::pair<Simulation::Builder::Id, Simulation::Builder::Id>>> city_terrains{}; // Improvement, terrain
     bool economic_mode = false;
-    PlayerResources* stock = nullptr;
-    ResourceEffects effects{};
+    Resources* stock = nullptr;
+    Simulation::ResourceEffects effects{};
 
-    const initialization::Player* parent = nullptr;
-    std::uint64_t archive_id = initialization::none;
-    Hash improvement_array_size = 0;
+    const Instance* parent = nullptr;
+    std::uint64_t archive_id = Simulation::Initialization::none;
+    Simulation::Builder::Hash improvement_array_size = 0;
 
-    void Initialize(const initialization::Player&);
+    void Initialize(const Instance&);
     void Reset();
-    [[nodiscard]] const initialization::Player& GetPlayer() const;
+    [[nodiscard]] const Instance& GetPlayer() const;
     void Uninitialize();
-    [[nodiscard]] Hash GetImprovementPlotListSize() const;
-    [[nodiscard]] bool OwnsImprovementAtPlot(Id index) const;
-    void GetImprovementPlots(Id* plots, Hash capacity) const;
-    void AddImprovement(Id index);
-    void RemoveImprovement(Id index);
+    [[nodiscard]] Simulation::Builder::Hash GetImprovementPlotListSize() const;
+    [[nodiscard]] bool OwnsImprovementAtPlot(Simulation::Builder::Id index) const;
+    void GetImprovementPlots(Simulation::Builder::Id* plots, Simulation::Builder::Hash capacity) const;
+    void AddImprovement(Simulation::Builder::Id index);
+    void RemoveImprovement(Simulation::Builder::Id index);
 
 public:
     // XP2 declaration 0x2b1cf00
     void Destruct();
 };
+
+} // namespace GameCore::Player
+
+namespace Simulation::Builder {
 
 struct Boost {
     Id kind, improvement, count;
@@ -176,7 +197,7 @@ struct Boost {
 
 // Values sent to the preview description and rejection entries before localization.
 struct Description {
-    std::vector<plot_yield::Change> yields{};
+    std::vector<PlotYield::Change> yields{};
     bool last_yield_from_appeal = false;
     std::variant<std::monostate, Id, float> housing{};
     std::optional<Id> defense{}, fortification{}, air_slots{};
@@ -189,7 +210,7 @@ enum class BusinessFailure {
 };
 
 struct BusinessRules {
-    monopolies::Manager& manager;
+    GameCore::Game::Economic::Manager& manager;
     Id currency, economics; // Resolved technology indices
     Id industry_required, corporation_required;
 };
@@ -206,89 +227,93 @@ struct Preview : Description {
     Id required = 0, controlled = 0;
 };
 
-struct World {
-    found_city::World& game;
-    plot_yield::Rules& yields;
-    std::vector<Improvement> definitions{};
-    std::vector<Tile> tiles;
-    std::map<Id, Area> areas{};
-    std::map<Id, Player> players{};
-    std::set<Id> specialty_districts{}, harvestable{};
-    std::map<Id, std::vector<Id>> drought_improvements{};
-    std::vector<std::optional<ResourceConsumption>> consumption{};
-    std::vector<Boost> boosts{};
+}
+
+namespace GameCore::Map::Improvement {
+
+struct Builder {
+    GameCore::City::Placement& game;
+    Yields& yields;
+    std::vector<GameCore::Definition::Improvement_XP2> definitions{};
+    std::vector<Simulation::Builder::Tile> tiles;
+    std::map<Simulation::Builder::Id, Simulation::Builder::Area> areas{};
+    std::map<Simulation::Builder::Id, GameCore::Player::Improvements> players{};
+    std::set<Simulation::Builder::Id> specialty_districts{}, harvestable{};
+    std::map<Simulation::Builder::Id, std::vector<Simulation::Builder::Id>> drought_improvements{};
+    std::vector<std::optional<GameCore::Definition::Resource_Consumption>> consumption{};
+    std::vector<Simulation::Builder::Boost> boosts{};
     // The host resolves external manager queries and signal subscribers in the same world.
     // A bound manager takes precedence over the supplied tile snapshot.
-    const world::Fallout* fallout = nullptr;
-    [[nodiscard]] bool HasFallout(Id plot) const;
-    [[nodiscard]] bool CanWorkFallout(Id player, Id plot) const;
-    const cleanup_orders::World* cleanup = nullptr;
-    std::map<std::pair<Mode, Id>, std::string> resource_effects{}; // Mode and raw resource to localization key
-    std::optional<BusinessRules> economy{};
-    std::function<bool(Id, Id, const Plot&, Mode)> economic_allowed{}; // Fallback without live rules
-    std::function<Id(const Plot&, const StartingUnit&, bool)> city_build_ai{};
-    std::function<bool(const StartingUnit&)> used_great_person_charges{};
-    std::function<void(Id, Id, Id)> visibility{}; // Player, index, delta
-    std::function<void(const Plot&, Id, Id, bool)> destroyed{};
-    std::function<void(const Plot&, const Parameters&)> constructed{};
-    std::function<void(Hash, PlotCoord, Id)> plot_report{};
-    std::function<void(Hash, WorkerCityID)> city_report{};
+    const GameCore::Game::Fallout::Manager* fallout = nullptr;
+    [[nodiscard]] bool HasFallout(Simulation::Builder::Id plot) const;
+    [[nodiscard]] bool CanWorkFallout(Simulation::Builder::Id player, Simulation::Builder::Id plot) const;
+    const Simulation::CleanupOrders::World* cleanup = nullptr;
+    std::map<std::pair<Simulation::Builder::Mode, Simulation::Builder::Id>, std::string> resource_effects{}; // Mode and raw resource to localization key
+    std::optional<Simulation::Builder::BusinessRules> economy{};
+    std::function<bool(Simulation::Builder::Id, Simulation::Builder::Id, const Simulation::Builder::Plot&, Simulation::Builder::Mode)> economic_allowed{}; // Fallback without live rules
+    std::function<Simulation::Builder::Id(const Simulation::Builder::Plot&, const GameCore::Unit::Instance&, bool)> city_build_ai{};
+    std::function<bool(const GameCore::Unit::Instance&)> used_great_person_charges{};
+    std::function<void(Simulation::Builder::Id, Simulation::Builder::Id, Simulation::Builder::Id)> visibility{}; // Player, index, delta
+    std::function<void(const Simulation::Builder::Plot&, Simulation::Builder::Id, Simulation::Builder::Id, bool)> destroyed{};
+    std::function<void(const Simulation::Builder::Plot&, const GameCore::ImprovementInitializationParameters&)> constructed{};
+    std::function<void(Simulation::Builder::Hash, Simulation::PlotCoord, Simulation::Builder::Id)> plot_report{};
+    std::function<void(Simulation::Builder::Hash, Simulation::WorkerCityID)> city_report{};
     std::function<void()> calculate_monopolies{};
-    std::function<void(Id, const Boost&)> trigger_boost{};
-    std::function<void(PlotCoord, bool)> culture_bomb{};
+    std::function<void(Simulation::Builder::Id, const Simulation::Builder::Boost&)> trigger_boost{};
+    std::function<void(Simulation::PlotCoord, bool)> culture_bomb{};
 
-    World(found_city::World&, plot_yield::Rules&);
-    [[nodiscard]] Id GetBarbarianCampImprovement() const;
-    [[nodiscard]] Id GetImprovementReference(Id key) const;
-    [[nodiscard]] bool IsDroughtRelatedImprovement(Id event, Id type) const;
-    [[nodiscard]] bool CanHaveIndustry(Id player, Id resource, Preview*) const;
-    [[nodiscard]] bool CanHaveCorporation(Id player, Id resource, Preview*) const;
-    [[nodiscard]] bool CanCreateIndustryAt(Id player, Id type, const Plot*, Preview*) const;
-    [[nodiscard]] bool CanFoundCorporationAt(Id player, Id type, const Plot*, Preview*) const;
-    [[nodiscard]] bool CanEverHave(Id type, Id player) const;
-    [[nodiscard]] bool CanBuildImprovement(Id type, Id player, Id unit, bool check_unit) const;
-    [[nodiscard]] Id GetCountImprovementsAdjacent(const Plot&, Id type) const;
-    [[nodiscard]] bool IsAdjacentNotOwnedByPlayer(const Plot&, Id player) const;
-    [[nodiscard]] bool ValidAdjacentTerrain(const Plot&, Id type) const;
-    [[nodiscard]] bool InvalidAdjacentFeature(const Plot&, Id type) const;
-    [[nodiscard]] bool ValidAdjacentResource(const Plot&, Id type, Id player) const;
-    [[nodiscard]] bool ValidFeature(Id player, Id type, Id feature) const;
-    [[nodiscard]] bool CanHaveImprovement(const Plot&, Id type, Id player, bool potential) const;
+    Builder(GameCore::City::Placement&, Yields&);
+    [[nodiscard]] Simulation::Builder::Id GetBarbarianCampImprovement() const;
+    [[nodiscard]] Simulation::Builder::Id GetImprovementReference(Simulation::Builder::Id key) const;
+    [[nodiscard]] bool IsDroughtRelatedImprovement(Simulation::Builder::Id event, Simulation::Builder::Id type) const;
+    [[nodiscard]] bool CanHaveIndustry(Simulation::Builder::Id player, Simulation::Builder::Id resource, Simulation::Builder::Preview*) const;
+    [[nodiscard]] bool CanHaveCorporation(Simulation::Builder::Id player, Simulation::Builder::Id resource, Simulation::Builder::Preview*) const;
+    [[nodiscard]] bool CanCreateIndustryAt(Simulation::Builder::Id player, Simulation::Builder::Id type, const Simulation::Builder::Plot*, Simulation::Builder::Preview*) const;
+    [[nodiscard]] bool CanFoundCorporationAt(Simulation::Builder::Id player, Simulation::Builder::Id type, const Simulation::Builder::Plot*, Simulation::Builder::Preview*) const;
+    [[nodiscard]] bool CanEverHave(Simulation::Builder::Id type, Simulation::Builder::Id player) const;
+    [[nodiscard]] bool CanBuildImprovement(Simulation::Builder::Id type, Simulation::Builder::Id player, Simulation::Builder::Id unit, bool check_unit) const;
+    [[nodiscard]] Simulation::Builder::Id GetCountImprovementsAdjacent(const Simulation::Builder::Plot&, Simulation::Builder::Id type) const;
+    [[nodiscard]] bool IsAdjacentNotOwnedByPlayer(const Simulation::Builder::Plot&, Simulation::Builder::Id player) const;
+    [[nodiscard]] bool ValidAdjacentTerrain(const Simulation::Builder::Plot&, Simulation::Builder::Id type) const;
+    [[nodiscard]] bool InvalidAdjacentFeature(const Simulation::Builder::Plot&, Simulation::Builder::Id type) const;
+    [[nodiscard]] bool ValidAdjacentResource(const Simulation::Builder::Plot&, Simulation::Builder::Id type, Simulation::Builder::Id player) const;
+    [[nodiscard]] bool ValidFeature(Simulation::Builder::Id player, Simulation::Builder::Id type, Simulation::Builder::Id feature) const;
+    [[nodiscard]] bool CanHaveImprovement(const Simulation::Builder::Plot&, Simulation::Builder::Id type, Simulation::Builder::Id player, bool potential) const;
 
-    [[nodiscard]] Id GetResourceExtractableAt(Id player, const Plot*) const;
-    [[nodiscard]] Id GetResourceExtractableAt(Id player, const Plot*, Id improvement) const;
-    [[nodiscard]] Id GetResourceExtractableAt(Id player, const Plot*, Id improvement, Id district) const;
-    [[nodiscard]] ResourcePlot StockpilePlot(Id player, const Plot&) const;
-    void HandleResourceChangeOnTile(Id player, const Plot*, Id before, Id after);
-    void OnImprovementConstructed(Id player, const Plot*, const Parameters&);
-    void OnImprovementDestroyed(Id player, const Plot*, Id old_owner, Id old_type, bool pillaged);
-    [[nodiscard]] Id GetNumImprovementsOfType(Id player, Id type) const;
-    void OnImprovementConstructed(const Plot&, Id type, const Boost&);
+    [[nodiscard]] Simulation::Builder::Id GetResourceExtractableAt(Simulation::Builder::Id player, const Simulation::Builder::Plot*) const;
+    [[nodiscard]] Simulation::Builder::Id GetResourceExtractableAt(Simulation::Builder::Id player, const Simulation::Builder::Plot*, Simulation::Builder::Id improvement) const;
+    [[nodiscard]] Simulation::Builder::Id GetResourceExtractableAt(Simulation::Builder::Id player, const Simulation::Builder::Plot*, Simulation::Builder::Id improvement, Simulation::Builder::Id district) const;
+    [[nodiscard]] Simulation::ResourcePlot StockpilePlot(Simulation::Builder::Id player, const Simulation::Builder::Plot&) const;
+    void HandleResourceChangeOnTile(Simulation::Builder::Id player, const Simulation::Builder::Plot*, Simulation::Builder::Id before, Simulation::Builder::Id after);
+    void OnImprovementConstructed(Simulation::Builder::Id player, const Simulation::Builder::Plot*, const GameCore::ImprovementInitializationParameters&);
+    void OnImprovementDestroyed(Simulation::Builder::Id player, const Simulation::Builder::Plot*, Simulation::Builder::Id old_owner, Simulation::Builder::Id old_type, bool pillaged);
+    [[nodiscard]] Simulation::Builder::Id GetNumImprovementsOfType(Simulation::Builder::Id player, Simulation::Builder::Id type) const;
+    void OnImprovementConstructed(const Simulation::Builder::Plot&, Simulation::Builder::Id type, const Simulation::Builder::Boost&);
 
-    void SetImprovementOwner(const Plot&, Id owner);
-    bool RestoreVisibility(const Plot&) const;
+    void SetImprovementOwner(const Simulation::Builder::Plot&, Simulation::Builder::Id owner);
+    bool RestoreVisibility(const Simulation::Builder::Plot&) const;
     bool RestoreVisibility() const;
-    bool SwapVisibility(Id previous) const;
-    bool RestoreVisualState(const Plot&);
-    [[nodiscard]] const visibility::Instance* GetLocalPlayerVisibility() const;
-    void ReportObserver(skip_turn::Manager&, const StartingUnit&) const;
-    void ReportBuild(skip_turn::Manager&, StartingUnit&) const;
-    void SetImprovementType(const Plot*, const Parameters&);
-    void SetImprovementType(const Plot*, Id type, Id owner, Id direction, bool flag);
-    void SetImprovementType(Id x, Id y, Id type, Id owner, Id direction, bool flag);
+    bool SwapVisibility(Simulation::Builder::Id previous) const;
+    bool RestoreVisualState(const Simulation::Builder::Plot&);
+    [[nodiscard]] const GameCore::Map::Player::Visibility::Instance* GetLocalPlayerVisibility() const;
+    void ReportObserver(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Instance&) const;
+    void ReportBuild(GameCore::Unit::Operations::Manager&, GameCore::Unit::Instance&) const;
+    void SetImprovementType(const Simulation::Builder::Plot*, const GameCore::ImprovementInitializationParameters&);
+    void SetImprovementType(const Simulation::Builder::Plot*, Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag);
+    void SetImprovementType(Simulation::Builder::Id x, Simulation::Builder::Id y, Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag);
 
 private:
-    friend struct CultureBomb;
-    friend struct ImprovementOperation;
-    friend struct BuildImprovement;
-    friend struct BuildImprovementAdjacent;
-    [[nodiscard]] bool EconomicMode(Id player) const;
-    void Describe(const Plot&, Id type, Description&) const;
-    [[nodiscard]] bool Prerequisites(Id player, Id tech, Id civic) const;
-    [[nodiscard]] bool MatchesUnit(const BuildUnit&, Id unit) const;
-    [[nodiscard]] bool Compatible(Id type, Id resource) const;
-    [[nodiscard]] found_city::Record* CityAt(const Plot&) const;
-    [[nodiscard]] const Player& State(Id player) const;
+    friend Simulation::Builder::CultureBomb;
+    friend Simulation::Builder::ImprovementOperation;
+    friend struct GameCore::Unit::Operations::XP2::BuildImprovement;
+    friend struct GameCore::Unit::Operations::XP2::BuildImprovementAdjacent;
+    [[nodiscard]] bool EconomicMode(Simulation::Builder::Id player) const;
+    void Describe(const Simulation::Builder::Plot&, Simulation::Builder::Id type, Simulation::Builder::Description&) const;
+    [[nodiscard]] bool Prerequisites(Simulation::Builder::Id player, Simulation::Builder::Id tech, Simulation::Builder::Id civic) const;
+    [[nodiscard]] bool MatchesUnit(const Simulation::Builder::BuildUnit&, Simulation::Builder::Id unit) const;
+    [[nodiscard]] bool Compatible(Simulation::Builder::Id type, Simulation::Builder::Id resource) const;
+    [[nodiscard]] GameCore::City::Instance* CityAt(const Simulation::Builder::Plot&) const;
+    [[nodiscard]] const GameCore::Player::Improvements& State(Simulation::Builder::Id player) const;
 
 public:
     void SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer);
@@ -298,9 +323,13 @@ public:
     bool RestoreVisualState();
 };
 
-[[nodiscard]] Id GetBuildCharges(const StartingUnit&);
-void SetBuildCharges(StartingUnit&, Id value);
-void ChangeBuildCharges(StartingUnit&, Id delta, skip_turn::Effects&);
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::Builder {
+
+[[nodiscard]] Id GetBuildCharges(const GameCore::Unit::Instance&);
+void SetBuildCharges(GameCore::Unit::Instance&, Id value);
+void ChangeBuildCharges(GameCore::Unit::Instance&, Id delta, SkipTurn::Effects&);
 
 struct CultureBombRecord {
     Id previous = -1;
@@ -318,46 +347,50 @@ struct CultureBombRecord {
 };
 
 struct CultureBomb {
-    World& world;
+    GameCore::Map::Improvement::Builder& world;
     Id max_buy_range;
-    unit_pillage::World* pillage = nullptr;
-    requirements::RelationQueries* relations = nullptr;
-    std::function<void(found_city::Record&, Id)> remove_wonder{}, remove_district{}, dequeue_district{};
+    UnitPillage::World* pillage = nullptr;
+    Requirements::RelationQueries* relations = nullptr;
+    std::function<void(GameCore::City::Instance&, Id)> remove_wonder{}, remove_district{}, dequeue_district{};
     std::function<void(Id, Id, Id)> change_tiles_bombed{}; // Acquirer, previous owner, delta
     std::function<void(Id, PlotCoord, PlotCoord, Id, Id, Id)> acquired{};
     std::function<void(Hash, Id, PlotCoord, Id)> notify{}; // Type, previous owner, center, acquirer
     // The manager and city must outlive their construction callbacks.
     void BindImprovements();
-    void BindConstruction(found_city::Record&, BuildingProduction&);
-    void BindConstruction(found_city::Record&, DistrictProduction&);
+    void BindConstruction(GameCore::City::Instance&, BuildingProduction&);
+    void BindConstruction(GameCore::City::Instance&, GameCore::City::Districts&);
     void DoCultureBombAt(PlotCoord center, bool capture_owned);
-    bool AcquireCultureBombTile(found_city::Record&, PlotCoord target, PlotCoord center);
+    bool AcquireCultureBombTile(GameCore::City::Instance&, PlotCoord target, PlotCoord center);
 };
 
-struct BuildImprovement : skip_turn::BaseHandler {
-    static unit_operations::BuildParameters* EditParameters(skip_turn::Parameters*);
-    static const unit_operations::BuildParameters* GetParameters(const skip_turn::Parameters*);
-    static std::unique_ptr<BuildImprovement> Create(World& world);
-    static bool Register(unit_operations::Registry&, World& world);
-    World& world;
-    explicit BuildImprovement(World&);
-    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetRequestImprovementType(const skip_turn::Request&);
-    void SetAsRequestImprovementType(skip_turn::Request*, Id type) const;
-    static bool MakeRequest(const skip_turn::Context&, Id type, skip_turn::Request&);
-    [[nodiscard]] Id GetBestValidImprovement(const Plot&, const StartingUnit&, Id player) const;
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only) const override;
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only, Preview*) const;
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+}
 
-    using ClassParameters = unit_operations::BuildParameters;
-    static Id GetOperationType(const skip_turn::Context&);
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool, unit_operations::Results*) const override;
+namespace GameCore::Unit::Operations::XP2 {
+
+struct BuildImprovement : GameCore::Unit::Operations::BaseHandler {
+    static Simulation::UnitOperations::BuildParameters* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const Simulation::UnitOperations::BuildParameters* GetParameters(const Simulation::SkipTurn::Parameters*);
+    static std::unique_ptr<BuildImprovement> Create(GameCore::Map::Improvement::Builder& world);
+    static bool Register(Simulation::UnitOperations::Registry&, GameCore::Map::Improvement::Builder& world);
+    GameCore::Map::Improvement::Builder& world;
+    explicit BuildImprovement(GameCore::Map::Improvement::Builder&);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    [[nodiscard]] static Simulation::Builder::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::Builder::Id GetRequestImprovementType(const Simulation::SkipTurn::Request&);
+    void SetAsRequestImprovementType(Simulation::SkipTurn::Request*, Simulation::Builder::Id type) const;
+    static bool MakeRequest(const Simulation::SkipTurn::Context&, Simulation::Builder::Id type, Simulation::SkipTurn::Request&);
+    [[nodiscard]] Simulation::Builder::Id GetBestValidImprovement(const Simulation::Builder::Plot&, const GameCore::Unit::Instance&, Simulation::Builder::Id player) const;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only) const override;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only, Simulation::Builder::Preview*) const;
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
+
+    using ClassParameters = Simulation::UnitOperations::BuildParameters;
+    static Simulation::Builder::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool, Simulation::UnitOperations::Results*) const override;
     ~BuildImprovement() override;
 };
 
-} // namespace c6::builder
+} // namespace GameCore::Unit::Operations::XP2

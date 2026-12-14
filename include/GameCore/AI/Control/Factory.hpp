@@ -18,10 +18,10 @@ private:
 public:
     // XP2 declaration 0x201cc00
     // DWARF: static FAutoArchive * CreateContract(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateContract(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    static ::FAutoArchive * CreateContract(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x201ccb0
     // DWARF: static bool DestroyContract(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyContract(::c6::FAutoArchiveHeader & destroyArchive);
+    static bool DestroyContract(::FAutoArchiveHeader & destroyArchive);
 private:
     unsigned m_currentContractId;  // 0x0
 };

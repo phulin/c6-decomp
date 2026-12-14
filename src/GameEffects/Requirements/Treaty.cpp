@@ -7,7 +7,7 @@
 
 #include <bit>
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 bool TreatyRequirement::Matches(const Object& object, const PlayerView* candidate) const {
     const auto* view = ResolvePlayer(object);
@@ -18,29 +18,33 @@ bool TreatyRequirement::Ordered(View context, View subject) const {
     return Matches(GetContext(), &context) && Matches(GetSubject(), &subject);
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2373f90
 std::string_view Ally::GetTypeName() { return "REQUIREMENT_ALLY"; }
 
 // Linux XP2 RVA 0x2373fb0
-bool Ally::OnInitialize(const Parameters&) {
+bool Ally::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x23fd300
-        [this](const PlayerView* player) { OnPlayerTurnStart(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnPlayerTurnStart(player); });
     return true;
 }
 
 // Linux XP2 RVA 0x2374060
-State Ally::Test() {
+GameEffects::RequirementState Ally::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
-    return game.player(subject->player.id).HasAllied(context->player.id, game) ? Met : NotMet;
+    return game.player(subject->player.id).HasAllied(context->player.id, game) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23740f0
-void Ally::OnPlayerTurnStart(const PlayerView* player) {
+void Ally::OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player) {
     if (Matches(GetSubject(), player)) Invalidate();
 }
 
@@ -48,11 +52,11 @@ void Ally::OnPlayerTurnStart(const PlayerView* player) {
 std::string_view DeclaredFriend::GetTypeName() { return "REQUIREMENT_DECLARED_FRIEND"; }
 
 // Linux XP2 RVA 0x23783e0
-bool DeclaredFriend::OnInitialize(const Parameters&) {
+bool DeclaredFriend::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x23feed0
-        [this](const PlayerView* player) { OnPlayerTurnStart(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnPlayerTurnStart(player); });
     handles_[1] = events_.friendship.Subscribe(
         // Linux XP2 RVA 0x23fefb0
         [this](View first, View second) { OnDeclareFriendship(first, second); });
@@ -60,16 +64,16 @@ bool DeclaredFriend::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23785c0
-State DeclaredFriend::Test() {
+GameEffects::RequirementState DeclaredFriend::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
-    return game.player(subject->player.id).HasDeclaredFriendship(context->player.id, game) ? Met : NotMet;
+    return game.player(subject->player.id).HasDeclaredFriendship(context->player.id, game) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2378650
-void DeclaredFriend::OnPlayerTurnStart(const PlayerView* player) {
+void DeclaredFriend::OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player) {
     if (Matches(GetSubject(), player)) Invalidate();
 }
 
@@ -84,7 +88,7 @@ void DeclaredFriend::OnDeclareFriendship(View first, View second) {
 std::string_view DefensivePact::GetTypeName() { return "REQUIREMENT_DEFENSIVE_PACT"; }
 
 // Linux XP2 RVA 0x2378750
-bool DefensivePact::OnInitialize(const Parameters&) {
+bool DefensivePact::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     // Linux XP2 RVA 0x23ff090
     auto changed = [this](View first, View second) { OnDefensivePactEstablished(first, second); };
@@ -94,12 +98,12 @@ bool DefensivePact::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2378900
-State DefensivePact::Test() {
+GameEffects::RequirementState DefensivePact::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
-    return game.player(subject->player.id).HasDefensivePact(context->player.id, game) ? Met : NotMet;
+    return game.player(subject->player.id).HasDefensivePact(context->player.id, game) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2378990
@@ -111,7 +115,7 @@ void DefensivePact::OnDefensivePactEstablished(View first, View second) {
 std::string_view Delegation::GetTypeName() { return "REQUIREMENT_DELEGATION"; }
 
 // Linux XP2 RVA 0x2378a50
-bool Delegation::OnInitialize(const Parameters&) {
+bool Delegation::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = events_.delegation.Subscribe(
         // Linux XP2 RVA 0x23ff190
@@ -123,12 +127,12 @@ bool Delegation::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2378c20
-State Delegation::Test() {
+GameEffects::RequirementState Delegation::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
-    return game.player(subject->player.id).HasDelegationAt(context->player.id) ? Met : NotMet;
+    return game.player(subject->player.id).HasDelegationAt(context->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2378cb0
@@ -140,7 +144,7 @@ void Delegation::OnDelegationEstablished(View first, View second) {
 std::string_view DemandReceived::GetTypeName() { return "REQUIREMENT_DEMAND_RECEIVED"; }
 
 // Linux XP2 RVA 0x2378d70
-bool DemandReceived::OnInitialize(const Parameters&) {
+bool DemandReceived::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = events_.demand.Subscribe(
         // Linux XP2 RVA 0x23ff390
@@ -149,12 +153,12 @@ bool DemandReceived::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2378ea0
-State DemandReceived::Test() {
+GameEffects::RequirementState DemandReceived::Test() {
     const auto context = queries_.interface_id(GetContext()), subject = queries_.interface_id(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     for (const auto* deal : events_.deals.GetPlayerDeals(*context))
-        if (deal->GetOtherPlayer(*context) == *subject && deal->IsDemand()) return Met;
-    return NotMet;
+        if (deal->GetOtherPlayer(*context) == *subject && deal->IsDemand()) return GameEffects::RequirementState::Met;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2378f70
@@ -166,7 +170,7 @@ void DemandReceived::OnDemandReceived(View first, View second) {
 std::string_view Denounced::GetTypeName() { return "REQUIREMENT_DENOUNCED"; }
 
 // Linux XP2 RVA 0x2379030
-bool Denounced::OnInitialize(const Parameters&) {
+bool Denounced::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = events_.denounced.Subscribe(
         // Linux XP2 RVA 0x23ff490
@@ -178,12 +182,12 @@ bool Denounced::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2379200
-State Denounced::Test() {
+GameEffects::RequirementState Denounced::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
-    return game.player(subject->player.id).HasDenounced(context->player.id) ? Met : NotMet;
+    return game.player(subject->player.id).HasDenounced(context->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2379290
@@ -200,29 +204,29 @@ void Denounced::OnPlayerDenounceEnded(View, View second) {
 std::string_view DenouncedFriend::GetTypeName() { return "REQUIREMENT_DENOUNCED_FRIEND"; }
 
 // Linux XP2 RVA 0x2379350
-bool DenouncedFriend::OnInitialize(const Parameters&) {
+bool DenouncedFriend::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x23ff670
-        [this](const PlayerView* player) { OnPlayerTurnStart(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnPlayerTurnStart(player); });
     return true;
 }
 
 // Linux XP2 RVA 0x2379480
-State DenouncedFriend::Test() {
+GameEffects::RequirementState DenouncedFriend::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
     for (Int other : world_.majors) {
         if (world_.alive(other) && game.player(context->player.id).HasDeclaredFriendship(other, game) &&
-            game.player(subject->player.id).HasDenounced(other)) return Met;
+            game.player(subject->player.id).HasDenounced(other)) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23795a0
-void DenouncedFriend::OnPlayerTurnStart(const PlayerView* player) {
+void DenouncedFriend::OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player) {
     if (Matches(GetSubject(), player)) Invalidate();
 }
 
@@ -230,7 +234,7 @@ void DenouncedFriend::OnPlayerTurnStart(const PlayerView* player) {
 std::string_view EspionageIntrusionDetected::GetTypeName() { return "REQUIREMENT_ESPIONAGE_DETECTED"; }
 
 // Linux XP2 RVA 0x23799f0
-bool EspionageIntrusionDetected::OnInitialize(const Parameters&) {
+bool EspionageIntrusionDetected::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = events_.spy_detected.Subscribe(
         // Linux XP2 RVA 0x23ff830
@@ -239,8 +243,8 @@ bool EspionageIntrusionDetected::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2379b20
-State EspionageIntrusionDetected::Test() {
-    return Met;
+GameEffects::RequirementState EspionageIntrusionDetected::Test() {
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x2379b30
@@ -254,7 +258,7 @@ void EspionageIntrusionDetected::OnEspionageDetected(View first, View second) {
 std::string_view HadFriendlyMeeting::GetTypeName() { return "REQUIREMENT_HAD_FRIENDLY_MEETING"; }
 
 // Linux XP2 RVA 0x237aae0
-bool HadFriendlyMeeting::OnInitialize(const Parameters&) {
+bool HadFriendlyMeeting::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.met.Subscribe(
         // Linux XP2 RVA 0x23ffd70
@@ -263,12 +267,12 @@ bool HadFriendlyMeeting::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x237ac10
-State HadFriendlyMeeting::Test() {
+GameEffects::RequirementState HadFriendlyMeeting::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
-    return game.player(context->player.id).HadFriendlyMeeting(subject->player.id) ? Met : NotMet;
+    return game.player(context->player.id).HadFriendlyMeeting(subject->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237aca0
@@ -280,7 +284,7 @@ void HadFriendlyMeeting::OnPlayersMet(View first, View second) {
 std::string_view OpenBorders::GetTypeName() { return "REQUIREMENT_OPEN_BORDERS"; }
 
 // Linux XP2 RVA 0x237ae80
-bool OpenBorders::OnInitialize(const Parameters& p) {
+bool OpenBorders::OnInitialize(const Simulation::Requirements::Parameters& p) {
     Disconnect();
     grace_ = events_.grace_period_q8 ? events_.grace_period_q8(p) >> 8 : 0;
     const auto player = queries_.interface_id(GetContext()).value_or(-1);
@@ -291,7 +295,7 @@ bool OpenBorders::OnInitialize(const Parameters& p) {
     if (grace_ > 0) {
         handles_[2] = world_.started.Subscribe(
             // Linux XP2 RVA 0x23fff70
-            [this, player](const PlayerView* current) {
+            [this, player](const Simulation::Requirements::PlayerView* current) {
                 if (current && current->player.id == player) OnPlayerTurnStarted(current);
             });
     }
@@ -308,18 +312,18 @@ std::int32_t OpenBorders::GetTurnsSinceOpenBordersEnded(Int context, Int subject
 }
 
 // Linux XP2 RVA 0x237b1d0
-State OpenBorders::Test() {
+GameEffects::RequirementState OpenBorders::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
     const auto& player = game.player(context->player.id);
     const auto other = subject->player.id;
     if (player.open_borders_from.at(other) || player.HasAllied(other, game) ||
-        player.HasPermanentAlliance(other, game)) return Met;
-    if (grace_ <= 0) return NotMet;
+        player.HasPermanentAlliance(other, game)) return GameEffects::RequirementState::Met;
+    if (grace_ <= 0) return GameEffects::RequirementState::NotMet;
     const auto elapsed = GetTurnsSinceOpenBordersEnded(context->player.id, other);
-    return elapsed >= 0 && elapsed < grace_ ? Met : NotMet;
+    return elapsed >= 0 && elapsed < grace_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237b2c0
@@ -328,7 +332,7 @@ void OpenBorders::OnOpenBordersEstablished(View first, View second) {
 }
 
 // Linux XP2 RVA 0x237b360
-void OpenBorders::OnPlayerTurnStarted(const PlayerView*) {
+void OpenBorders::OnPlayerTurnStarted(const Simulation::Requirements::PlayerView*) {
     Invalidate();
 }
 
@@ -336,7 +340,7 @@ void OpenBorders::OnPlayerTurnStarted(const PlayerView*) {
 std::string_view ResidentEmbassy::GetTypeName() { return "REQUIREMENT_RESIDENT_EMBASSY"; }
 
 // Linux XP2 RVA 0x23914d0
-bool ResidentEmbassy::OnInitialize(const Parameters&) {
+bool ResidentEmbassy::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     // Linux XP2 RVA 0x2407d80
     auto changed = [this](View first, View second) { OnResidentEmbassyEstablished(first, second); };
@@ -346,12 +350,12 @@ bool ResidentEmbassy::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2391680
-State ResidentEmbassy::Test() {
+GameEffects::RequirementState ResidentEmbassy::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
-    return game.player(subject->player.id).HasEmbassyAt(context->player.id) ? Met : NotMet;
+    return game.player(subject->player.id).HasEmbassyAt(context->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2391710
@@ -359,110 +363,74 @@ void ResidentEmbassy::OnResidentEmbassyEstablished(View first, View second) {
     if (Ordered(second, first)) Invalidate();
 }
 
-bool TreatySignals::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
-    modifiers::RequirementSystem::Factory factory;
-    if (name == Ally::GetTypeName())
-        factory.create = [this] { return std::make_shared<Ally>(*this); };
-    else if (name == DeclaredFriend::GetTypeName())
-        factory.create = [this] { return std::make_shared<DeclaredFriend>(*this); };
-    else if (name == DefensivePact::GetTypeName())
-        factory.create = [this] { return std::make_shared<DefensivePact>(*this); };
-    else if (name == Delegation::GetTypeName())
-        factory.create = [this] { return std::make_shared<Delegation>(*this); };
-    else if (name == DemandReceived::GetTypeName())
-        factory.create = [this] { return std::make_shared<DemandReceived>(*this); };
-    else if (name == Denounced::GetTypeName())
-        factory.create = [this] { return std::make_shared<Denounced>(*this); };
-    else if (name == DenouncedFriend::GetTypeName())
-        factory.create = [this] { return std::make_shared<DenouncedFriend>(*this); };
-    else if (name == EspionageIntrusionDetected::GetTypeName())
-        factory.create = [this] { return std::make_shared<EspionageIntrusionDetected>(*this); };
-    else if (name == HadFriendlyMeeting::GetTypeName())
-        factory.create = [this] { return std::make_shared<HadFriendlyMeeting>(*this); };
-    else if (name == OpenBorders::GetTypeName())
-        factory.create = [this] { return std::make_shared<OpenBorders>(*this); };
-    else if (name == ResidentEmbassy::GetTypeName())
-        factory.create = [this] { return std::make_shared<ResidentEmbassy>(*this); };
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
+bool TreatySignals::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
+    GameEffects::RequirementSystem::Factory factory;
+    if (name == GameEffects::Requirements::Ally::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::Ally>(*this); };
+    else if (name == GameEffects::Requirements::DeclaredFriend::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::DeclaredFriend>(*this); };
+    else if (name == GameEffects::Requirements::DefensivePact::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::DefensivePact>(*this); };
+    else if (name == GameEffects::Requirements::Delegation::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::Delegation>(*this); };
+    else if (name == GameEffects::Requirements::DemandReceived::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::DemandReceived>(*this); };
+    else if (name == GameEffects::Requirements::Denounced::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::Denounced>(*this); };
+    else if (name == GameEffects::Requirements::DenouncedFriend::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::DenouncedFriend>(*this); };
+    else if (name == GameEffects::Requirements::EspionageIntrusionDetected::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::EspionageIntrusionDetected>(*this); };
+    else if (name == GameEffects::Requirements::HadFriendlyMeeting::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::HadFriendlyMeeting>(*this); };
+    else if (name == GameEffects::Requirements::OpenBorders::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::OpenBorders>(*this); };
+    else if (name == GameEffects::Requirements::ResidentEmbassy::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::ResidentEmbassy>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;
 }
 
-} // namespace c6::requirements
+} // namespace Simulation::Requirements
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2373fa0
 void Ally::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23783d0
 void DeclaredFriend::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2378740
 void DefensivePact::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2378a40
 void Delegation::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2378d60
 void DemandReceived::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2379020
 void Denounced::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2379340
 void DenouncedFriend::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23799e0
 void EspionageIntrusionDetected::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x237aad0
 void HadFriendlyMeeting::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x237ae70
 void OpenBorders::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23914c0
 void ResidentEmbassy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

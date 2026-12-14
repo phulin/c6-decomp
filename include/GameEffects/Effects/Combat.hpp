@@ -6,20 +6,20 @@
 
 #include <string>
 
-namespace c6::city_transfer { struct World; }
-namespace c6::found_city { struct Record; }
-namespace c6::initialization { struct GrantPlayer; struct Initializer; }
-namespace c6::ranged_operations { struct Actor; struct PromotionClasses; }
+namespace Simulation::CityTransfer { struct World; }
+namespace GameCore::City { struct Instance; }
+namespace Simulation::Initialization { struct GrantPlayer; struct Initializer; }
+namespace Simulation::RangedOperations { struct Actor; struct PromotionClasses; }
 
-namespace c6::combat {
+namespace GameEffects::Effects {
 
 // The host supplies definition indices and signed Q8 numeric arguments.
 // Linux XP2 RVA 0x2431f60
 struct AdjustNumUnitsSupported {
     std::int32_t building = -1, amount = 0;
     bool Initialize(std::int32_t building_type = -1, std::int32_t amount_q8 = 0);
-    bool Apply(found_city::Record&, const city_transfer::World&);
-    bool Remove(found_city::Record&, const city_transfer::World&);
+    bool Apply(GameCore::City::Instance&, const Simulation::CityTransfer::World&);
+    bool Remove(GameCore::City::Instance&, const Simulation::CityTransfer::World&);
 
 public:
     static const char * GetTypeName();
@@ -32,8 +32,8 @@ public:
 struct AdjustUnitAttackRange {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(initialization::StartingUnit&) const;
-    bool Remove(initialization::StartingUnit&) const;
+    bool Apply(GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -46,8 +46,8 @@ public:
 struct AdjustUnitBypassWallsPromotionClass {
     std::int32_t index = -1;
     bool Initialize(std::int32_t promotion_class = -1);
-    bool Apply(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
-    bool Remove(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
+    bool Apply(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
+    bool Remove(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
 
 public:
     static const char * GetTypeName();
@@ -60,8 +60,8 @@ public:
 struct AdjustUnitEnableWallAttackPromotionClass {
     std::int32_t index = -1;
     bool Initialize(std::int32_t promotion_class = -1);
-    bool Apply(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
-    bool Remove(ranged_operations::Actor&, const ranged_operations::PromotionClasses&) const;
+    bool Apply(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
+    bool Remove(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
 
 public:
     static const char * GetTypeName();
@@ -74,8 +74,8 @@ public:
 struct AdjustUnitEnableWallAttackWholeGamePromotionClass {
     std::int32_t index = -1;
     bool Initialize(std::int32_t promotion_class = -1);
-    bool Apply(initialization::GrantPlayer&) const;
-    bool Remove(initialization::GrantPlayer&) const;
+    bool Apply(Simulation::Initialization::GrantPlayer&) const;
+    bool Remove(Simulation::Initialization::GrantPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -84,39 +84,47 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Combat {
+
 // Resolve the owner interfaces on each call. The global game provides the
 // calendar and player counts. Property fallback requires the owner's game.
 struct ProposalBindings {
-    const initialization::Initializer& game;
-    std::function<const initialization::Player*(const modifiers::Object&)> player{};
-    std::function<const initialization::StartingUnit*(const modifiers::Object&)> unit{};
-    std::function<const initialization::Initializer*(const modifiers::Object&)> owner_game{};
-    std::function<std::optional<modifiers::collections::AllianceReference>(const modifiers::Object&)> alliance{};
+    const Initialization::Initializer& game;
+    std::function<const GameCore::Player::Instance*(const Modifiers::Object&)> player{};
+    std::function<const GameCore::Unit::Instance*(const Modifiers::Object&)> unit{};
+    std::function<const Initialization::Initializer*(const Modifiers::Object&)> owner_game{};
+    std::function<std::optional<Modifiers::Collections::AllianceReference>(const Modifiers::Object&)> alliance{};
     std::function<std::int32_t(std::string_view)> unit_type{}, yield_type{};
-    std::span<const modifiers::ArgumentFunction> functions{};
+    std::span<const GameEffects::ArgumentFunction> functions{};
     // Required by effects registered through the native IModifierEffectFactory.
     GameEffects::Instance* effects = nullptr;
-    [[nodiscard]] modifiers::EffectFactory AdjacentUnitFactory(std::uint32_t type) const;
-    [[nodiscard]] std::optional<modifiers::EffectFactory> Factory(std::uint32_t type, std::string_view name) const;
+    [[nodiscard]] Modifiers::EffectFactory AdjacentUnitFactory(std::uint32_t type) const;
+    [[nodiscard]] std::optional<Modifiers::EffectFactory> Factory(std::uint32_t type, std::string_view name) const;
 };
 
-class ProposalEffect : public modifiers::BaseEffect {
+class ProposalEffect : public GameEffects::Effects::BaseEffect {
 public:
-    explicit ProposalEffect(const ProposalBindings& bindings, const modifiers::Object& owner = {}) : data_(bindings) {
+    explicit ProposalEffect(const ProposalBindings& bindings, const Modifiers::Object& owner = {}) : data_(bindings) {
         context = owner;
     }
 protected:
-    using Object = modifiers::Object;
-    using Definition = modifiers::Definition;
-    using Id = modifiers::Id;
+    using Object = Modifiers::Object;
+    using Definition = Modifiers::Definition;
+    using Id = Modifiers::Id;
     const ProposalBindings& data_;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24323a0 0x24323d0
-class AdjustPlayerStrengthModifier final : public ProposalEffect {
+class AdjustPlayerStrengthModifier final : public Simulation::Combat::ProposalEffect {
 public:
-    explicit AdjustPlayerStrengthModifier(const ProposalBindings& bindings, const Object& owner = {})
-        : ProposalEffect(bindings), owner_(owner) {}
+    explicit AdjustPlayerStrengthModifier(const Simulation::Combat::ProposalBindings& bindings, const Object& owner = {})
+        : Simulation::Combat::ProposalEffect(bindings), owner_(owner) {}
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     void AttachModifier(Id) override;
@@ -146,9 +154,9 @@ public:
 };
 
 // Linux XP2 RVA 0x2435870 0x24358a0
-class AdjustAlliancePlayerStrengthModifier final : public ProposalEffect {
+class AdjustAlliancePlayerStrengthModifier final : public Simulation::Combat::ProposalEffect {
 public:
-    using ProposalEffect::ProposalEffect;
+    using Simulation::Combat::ProposalEffect::ProposalEffect;
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     bool Apply(const Object&) override;
@@ -163,9 +171,9 @@ public:
 };
 
 // Linux XP2 RVA 0x24358c0 0x24358f0
-class AdjustAttackerStrengthModifier final : public ProposalEffect {
+class AdjustAttackerStrengthModifier final : public Simulation::Combat::ProposalEffect {
 public:
-    using ProposalEffect::ProposalEffect;
+    using Simulation::Combat::ProposalEffect::ProposalEffect;
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     bool Apply(const Object&) override;
@@ -181,9 +189,9 @@ public:
 };
 
 // Linux XP2 RVA 0x2435d10 0x2435d40
-class AdjustDefenderStrengthModifier final : public ProposalEffect {
+class AdjustDefenderStrengthModifier final : public Simulation::Combat::ProposalEffect {
 public:
-    using ProposalEffect::ProposalEffect;
+    using Simulation::Combat::ProposalEffect::ProposalEffect;
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     bool Apply(const Object&) override;
@@ -199,10 +207,10 @@ public:
 };
 
 // Linux XP2 RVA 0x24364b0 0x24364e0
-class AdjustUnitCombatUnitCapture final : public ProposalEffect {
+class AdjustUnitCombatUnitCapture final : public Simulation::Combat::ProposalEffect {
 public:
-    explicit AdjustUnitCombatUnitCapture(const ProposalBindings& bindings, const Object& owner = {})
-        : ProposalEffect(bindings), owner_(owner) {}
+    explicit AdjustUnitCombatUnitCapture(const Simulation::Combat::ProposalBindings& bindings, const Object& owner = {})
+        : Simulation::Combat::ProposalEffect(bindings), owner_(owner) {}
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     bool Apply(const Object&) override;
@@ -220,9 +228,9 @@ public:
 };
 
 // Linux XP2 RVA 0x2438660 0x2438680
-class AdjustUnitPostCombatYield final : public ProposalEffect {
+class AdjustUnitPostCombatYield final : public Simulation::Combat::ProposalEffect {
 public:
-    using ProposalEffect::ProposalEffect;
+    using Simulation::Combat::ProposalEffect::ProposalEffect;
     static std::string_view GetTypeName();
     bool Initialize(const Definition&) override;
     bool Apply(const Object&) override;
@@ -246,4 +254,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::combat
+} // namespace GameEffects::Effects

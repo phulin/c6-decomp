@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Map_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22025b0
 void Map_XP2::SetMapSizeType(const char* mapSizeType) {
     m_MapSizeType = mapSizeType ? mapSizeType : "";
-    m_MapSizeTypeHash = mapSizeType ? c6::initialization::MakeHash(mapSizeType) : 0;
+    m_MapSizeTypeHash = mapSizeType ? GameCore::Utilities::MakeHash(mapSizeType) : 0;
 }
 
 // Linux XP2 RVA 0x223ec10

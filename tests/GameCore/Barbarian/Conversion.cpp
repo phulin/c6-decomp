@@ -11,13 +11,13 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using owner_tests::check;
 using owner_tests::barbarians;
 using owner_tests::warrior;
-using initialization::Id;
-using initialization::Hash;
-namespace init = initialization;
+using Initialization::Id;
+using Initialization::Hash;
+namespace init = Initialization;
 constexpr PlotCoord camp{4, 4};
 constexpr Id minor = 3;
 
@@ -39,7 +39,7 @@ struct Turns : TurnEffects {
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
     void ReportRound(RoundReport) override {}
-    void BroadcastGameTurnComplete(GameTurnComplete) override {}
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete) override {}
     void EndWorldTurn(Id) override {}
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override {}
@@ -47,34 +47,34 @@ struct Turns : TurnEffects {
 
 struct Fixture : owner_tests::Fixture {
     Turns turns;
-    great_people::GreatPeople people;
-    score::Eras score_eras;
-    eras::GameEras world_eras{game, people, techs, culture, score_eras};
-    city_transfer::World transfers{cities, &world_eras};
-    elimination::World players{transfers, turns};
-    visibility::Manager sight{game};
-    diplomacy::Manager sessions;
-    diplomacy::DiplomaticRelations relations{5};
-    diplomacy::PlayerDiplomacy diplo[5];
-    contact::Manager contacts{game, relations, sessions, 6, &sight};
+    GameCore::Game::GreatPeople people;
+    Score::Eras score_eras;
+    GameCore::Game::Eras world_eras{game, people, techs, culture, score_eras};
+    CityTransfer::World transfers{cities, &world_eras};
+    Elimination::World players{transfers, turns};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{5};
+    GameCore::Player::Diplomacy diplo[5];
+    Contact::Manager contacts{game, relations, sessions, 6, &sight};
     ClanReports reports{game, relations};
-    plot_yield::Definitions defs{{0,1,2,3,4,5}};
-    plot_yield::Rules yields{map, defs};
-    plot_yield::Player worker_player;
-    builder::World builder{cities, yields};
-    movement::Relations movement_relations{5, {0, 0, 0, 0, 0}};
-    improvement_entry::Rules entry{builder, movement_relations, *this};
+    GameCore::AI::ValueManager defs{{0,1,2,3,4,5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    PlotYield::Player worker_player;
+    GameCore::Map::Improvement::Builder builder{cities, yields};
+    Simulation::Movement::Relations movement_relations{5, {0, 0, 0, 0, 0}};
+    ImprovementEntry::Rules entry{builder, movement_relations, *this};
     std::vector<NpcUnitDefinition> units{{"scout", {"scout"}, 9}, {"warrior", {"melee"}, 20},
                                          {"archer", {"ranged"}, 8}, {"catapult", {"siege"}, 11}};
     NpcPlayer npc{barbarians, yields, units};
-    Clans clans{100, 1, 0};
-    BarbarianManager manager;
+    GameCore::Barbarian::ClansManager clans{100, 1, 0};
+    GameCore::Barbarian::Manager manager;
     ClanOperations rules{manager, builder};
     TribeLifecycle lifecycle{rules, lifetime};
     TribeConversion conversion{lifecycle, players, world_eras, contacts, 100, 10, 10};
     NpcGame services;
     std::vector<NpcGame::Signal> host_signals;
-    std::optional<stats::Stats> minor_stats;
+    std::optional<GameCore::Player::Stats> minor_stats;
     std::vector<ClanNotice> notices;
     std::vector<WorkerPlot> plots;
     std::array<WorkerYield, 1> food{{{0}}};
@@ -86,7 +86,7 @@ struct Fixture : owner_tests::Fixture {
         config.eras = {{0x4000, 1}, {0x3000, 0}, {0x5000, 2}};
         people.eras = {{1, 0}, {0, 0}, {2, 0}};
         people.current_era = 2;
-        config.slots[minor] = {5, 0x10002, 0x20002, religion::minor_level, 3, 7};
+        config.slots[minor] = {5, 0x10002, 0x20002, Simulation::Religion::minor_level, 3, 7};
         config.slots[barbarians].SetAsAI();
         config.slots[1].SetAsAI();
         game.InitializePlayerManager();
@@ -101,8 +101,8 @@ struct Fixture : owner_tests::Fixture {
             sessions.players[i].major = config.slots[i].IsMajor();
         }
         defs.terrains = {{100}};
-        defs.yields = {{plot_yield::food}};
-        defs.terrain_changes = {{100, {plot_yield::food, 1}}};
+        defs.yields = {{PlotYield::food}};
+        defs.terrain_changes = {{100, {PlotYield::food, 1}}};
         cities.yield_rules = &yields;
         yields.players.slots[minor] = {minor, &worker_player};
         defs.improvements = {{200}};
@@ -112,10 +112,10 @@ struct Fixture : owner_tests::Fixture {
         yields.plots.at(tile).improvement = cities.plots.at(tile).improvement = 0;
         cities.center_district = 0;
         cities.capital_buildings = {true};
-        cities.workers = [&](found_city::Record& city) {
+        cities.workers = [&](GameCore::City::Instance& city) {
             plots.clear();
             const auto at = city.identity.location;
-            map.IterateNeighbors(at.x, at.y, 1, [&](const Map::Plot* p) {
+            map.IterateNeighbors(at.x, at.y, 1, [&](const GameCore::Map::IInstance::Plot* p) {
                 plots.push_back(WorkerPlot{p->location});
                 plots.back().working_city_matches = cities.plots[p->index].working == city.key;
             });
@@ -143,11 +143,11 @@ struct Fixture : owner_tests::Fixture {
         clans.reports = &reports;
         reports.notify = [&](ClanNotice n) { notices.push_back(n); order += 'N'; };
         lifecycle.Bind();
-        conversion.stats_for = [&](Id owner) -> stats::Stats& {
+        conversion.stats_for = [&](Id owner) -> GameCore::Player::Stats& {
             check(owner == minor, "first status-5 slot");
             if (!minor_stats) {
                 auto& state = grants.State(owner);
-                state.statistics = &minor_stats.emplace(stats::Stats::Construct(state, congress));
+                state.statistics = &minor_stats.emplace(GameCore::Player::Stats::Construct(state, congress));
             }
             return *minor_stats;
         };
@@ -159,7 +159,7 @@ struct Fixture : owner_tests::Fixture {
     void initialize_clans() {
         services.conversion = &conversion;
         services.subscribe = [&](NpcGame::Signal signal, NpcGame::Receiver receiver) {
-            check(std::get<Clans*>(receiver) == &clans, "clan listener");
+            check(std::get<GameCore::Barbarian::ClansManager*>(receiver) == &clans, "clan listener");
             host_signals.push_back(signal);
             return [this, signal] { std::erase(host_signals, signal); };
         };
@@ -239,7 +239,7 @@ void validity() {
     auto* city = f.cities.Create(0, {});
     t.bribes[0] = 3;
     Id expelled = 0;
-    f.rules.expel = [&](BarbarianTribe& affected, Id owner) {
+    f.rules.expel = [&](GameCore::Barbarian::Instance& affected, Id owner) {
         check(&affected == &t && owner == 0 && affected.IsConversionEnabled(), "refresh before bribe expulsion");
         ++expelled;
     };
@@ -283,7 +283,7 @@ void manager_lifecycle() {
     check(signals.turn_ended.Empty() && signals.barbarian_tribe_stole_tech.Empty() &&
           signals.barbarian_tribe_claimed_unique_unit.Empty() && signals.barbarian_tribe_converted_to_civ.Empty(),
           "release live listeners");
-    capabilities::Manager caps;
+    GameCore::Game::Capabilities::Manager caps;
     f.game.capability_manager = &caps;
     f.conversion.turns_since_claim = 7;
     f.manager.Initialize(game);
@@ -400,7 +400,7 @@ void percent_and_era() {
     check(t.GetConversionPercent(c) == -20, "signed percent");
     t.conversion = INT32_MAX;
     check(t.GetConversionPercent(c) == -20, "signed product wrap");
-    capabilities::Manager caps;
+    GameCore::Game::Capabilities::Manager caps;
     f.game.capability_manager = &caps;
     check(!t.GetConversionPercent(c), "inactive percent");
     c.InitializePostLoad();
@@ -462,10 +462,10 @@ void claims() {
     f.processor.players[0].alive = false;
     f.game.InitializeLists();
     c.civilization_traits = {{0xa001,10}, {0xa002,10}, {0xa003,10}, {0xa001,11},
-                             {0xa002,init::MakeHash("TRAIT_BARBARIAN")}};
+                             {0xa002,GameCore::Utilities::MakeHash("TRAIT_BARBARIAN")}};
     f.units[0].trait_hash = 10;
     f.units[1].trait_hash = 11;
-    f.units[2].trait_hash = init::MakeHash("TRAIT_BARBARIAN");
+    f.units[2].trait_hash = GameCore::Utilities::MakeHash("TRAIT_BARBARIAN");
     c.RebuildUniqueUnitClaimList();
     check(rows.size() == 2 && rows[0].unit == 0 && rows[1].unit == 0 && rows[1].turn == -1 &&
           c.CountTribeUniqueUnitClaims(-1) == 2, "ordered joins, duplicates, excluded and dead majors");
@@ -475,7 +475,7 @@ void claims() {
     f.clans.game_started();
     f.processor.turn = 36;
     Id signals = 0;
-    auto unsubscribe = f.game.GetSignals().barbarian_tribe_claimed_unique_unit.Subscribe([&](BarbarianTribe* target, Id unit) {
+    auto unsubscribe = f.game.GetSignals().barbarian_tribe_claimed_unique_unit.Subscribe([&](GameCore::Barbarian::Instance* target, Id unit) {
         check(target == &t && !unit && rows[1].turn == 36 && rows[1].tribe == 0,
               "claim written before signal");
         ++signals;
@@ -552,9 +552,9 @@ void convert() {
     auto& c = f.conversion;
     auto& t = f.manager.tribes[0];
     f.config.slots[4].status = 5;
-    f.sight.SetGroupRevealed(visibility::combined, 0, f.tile, true);
-    f.sight.SetGroupRevealed(visibility::combined, barbarians, f.tile, true);
-    auto tribe_unit = [&](Id type, Id x) -> init::StartingUnit& {
+    f.sight.SetGroupRevealed(Visibility::combined, 0, f.tile, true);
+    f.sight.SetGroupRevealed(Visibility::combined, barbarians, f.tile, true);
+    auto tribe_unit = [&](Id type, Id x) -> GameCore::Unit::Instance& {
         auto* u = f.grants.InitUnit(barbarians, type, {x, 4});
         u->barbarian_tribe = 0;
         return *u;
@@ -574,14 +574,14 @@ void convert() {
         check(id == minor && f.config.slots[id].status == 1 && !f.game.players[id].initialized, "slot report");
         f.order += 'B';
     };
-    components::Context context;
-    components::Game registry(context, {});
+    Components::Context context;
+    Components::Game registry(context, {});
     registry.rules->Register("PLAYERS", {});
     registry.rules->Initialize();
     f.game.components = &registry;
-    auto* rules = elimination::PlayerRules::Get(*registry.rules);
+    auto* rules = GameCore::Rules::Players::Instance::Get(*registry.rules);
     check(rules, "registered rules for player introduction");
-    rules->introduced = [&](initialization::Player& player, Hash reason) {
+    rules->introduced = [&](GameCore::Player::Instance& player, Hash reason) {
         check(&player == &f.game.players[minor] && reason == 0xc6b5c993 && t.alive,
               "introduction before removal");
         f.order += 'I';
@@ -601,8 +601,8 @@ void convert() {
         check(!tribe->alive && id == minor && f.grants.State(id).units.size() == 2, "post-load conversion signal");
         f.order += 'T';
     });
-    f.contacts.report = [&](Hash, NotificationTarget source, Id, Id second) {
-        check(second == minor && source == unit_lifetime::empty, "contact without moving unit");
+    f.contacts.report = [&](Hash, GameCore::Player::ComponentID source, Id, Id second) {
+        check(second == minor && source == UnitLifetime::empty, "contact without moving unit");
         f.order += 'M';
     };
     f.grants.entry = &f.entry;

@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/CulturalIdentity.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-namespace c6::identity {
+namespace Simulation::Identity {
 namespace {
 
 Int negate(Int value) {
@@ -15,68 +15,72 @@ Int q8(Int whole) {
 }  // namespace
 
 // Linux XP2 RVA 0x2877ea0
-void ChangeCountAlwaysLoyalFlags(CulturalIdentity& city, const Context& w, Int delta) {
+void ChangeCountAlwaysLoyalFlags(GameCore::City::CulturalIdentity& city, const Context& w, Int delta) {
     city.always_loyal = static_cast<Int>(static_cast<std::uint32_t>(city.always_loyal) +
                                          static_cast<std::uint32_t>(delta));
     city.RecalculateConversionTrends(w);
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23a5bc0
-bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize(Int value_q8) {
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize(Simulation::Identity::Int value_q8) {
     amount = value_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a5c40
-bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply(Player& player) const {
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply(GameCore::Player::CulturalIdentity& player) const {
     player.ChangeExtraCapitalPressureRadius(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5c60
-bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove(Player& player) const {
-    player.ChangeExtraCapitalPressureRadius(negate(amount));
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove(GameCore::Player::CulturalIdentity& player) const {
+    player.ChangeExtraCapitalPressureRadius(Simulation::Identity::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a77c0
-bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize(Int value_q8) {
+bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize(Simulation::Identity::Int value_q8) {
     amount_q8 = value_q8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a7850
-bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply(Player& player) const {
+bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply(GameCore::Player::CulturalIdentity& player) const {
     player.ChangeIdentityPerTurnForTradeRouteOrigin(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7890
-bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove(Player& player) const {
-    player.ChangeIdentityPerTurnForTradeRouteOrigin(negate(amount_q8));
+bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove(GameCore::Player::CulturalIdentity& player) const {
+    player.ChangeIdentityPerTurnForTradeRouteOrigin(Simulation::Identity::negate(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x23a79d0
-bool AdjustPlayerLoyaltyMartialLawModifier::Initialize(Int value_q8) {
+bool AdjustPlayerLoyaltyMartialLawModifier::Initialize(Simulation::Identity::Int value_q8) {
     amount = value_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a7a50
-bool AdjustPlayerLoyaltyMartialLawModifier::Apply(Player& player) const {
+bool AdjustPlayerLoyaltyMartialLawModifier::Apply(GameCore::Player::CulturalIdentity& player) const {
     player.ChangeMartialLawModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7a70
-bool AdjustPlayerLoyaltyMartialLawModifier::Remove(Player& player) const {
-    player.ChangeMartialLawModifier(negate(amount));
+bool AdjustPlayerLoyaltyMartialLawModifier::Remove(GameCore::Player::CulturalIdentity& player) const {
+    player.ChangeMartialLawModifier(Simulation::Identity::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7b80
-bool AdjustPlayerPostCombatLoyalty::Initialize(Int value_q8, bool local, Int golden_q8) {
+bool AdjustPlayerPostCombatLoyalty::Initialize(Simulation::Identity::Int value_q8, bool local, Simulation::Identity::Int golden_q8) {
     amount = value_q8 >> 8;
     affect_local = local;
     additional_golden_age = golden_q8 >> 8;
@@ -84,7 +88,7 @@ bool AdjustPlayerPostCombatLoyalty::Initialize(Int value_q8, bool local, Int gol
 }
 
 // Linux XP2 RVA 0x23a7c80
-bool AdjustPlayerPostCombatLoyalty::Apply(Player& player) const {
+bool AdjustPlayerPostCombatLoyalty::Apply(GameCore::Player::CulturalIdentity& player) const {
     if (affect_local) player.ChangePostCombatLocalLoyalty(amount);
     else player.ChangePostCombatForeignLoyalty(amount);
     player.ChangeAdditionalGoldenAgePostCombatLoyalty(additional_golden_age);
@@ -92,31 +96,31 @@ bool AdjustPlayerPostCombatLoyalty::Apply(Player& player) const {
 }
 
 // Linux XP2 RVA 0x23a7cd0
-bool AdjustPlayerPostCombatLoyalty::Remove(Player& player) const {
-    if (affect_local) player.ChangePostCombatLocalLoyalty(negate(amount));
-    else player.ChangePostCombatForeignLoyalty(negate(amount));
-    player.ChangeAdditionalGoldenAgePostCombatLoyalty(negate(additional_golden_age));
+bool AdjustPlayerPostCombatLoyalty::Remove(GameCore::Player::CulturalIdentity& player) const {
+    if (affect_local) player.ChangePostCombatLocalLoyalty(Simulation::Identity::negate(amount));
+    else player.ChangePostCombatForeignLoyalty(Simulation::Identity::negate(amount));
+    player.ChangeAdditionalGoldenAgePostCombatLoyalty(Simulation::Identity::negate(additional_golden_age));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7dd0
-bool AdjustPlayerPostPillageLoyalty::Initialize(Int value_q8, bool local) {
+bool AdjustPlayerPostPillageLoyalty::Initialize(Simulation::Identity::Int value_q8, bool local) {
     amount = value_q8 >> 8;
     affect_local = local;
     return true;
 }
 
 // Linux XP2 RVA 0x23a7e80
-bool AdjustPlayerPostPillageLoyalty::Apply(Player& player) const {
+bool AdjustPlayerPostPillageLoyalty::Apply(GameCore::Player::CulturalIdentity& player) const {
     if (affect_local) player.ChangePostPillageLocalLoyalty(amount);
     else player.ChangePostPillageForeignLoyalty(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7ec0
-bool AdjustPlayerPostPillageLoyalty::Remove(Player& player) const {
-    if (affect_local) player.ChangePostPillageLocalLoyalty(negate(amount));
-    else player.ChangePostPillageForeignLoyalty(negate(amount));
+bool AdjustPlayerPostPillageLoyalty::Remove(GameCore::Player::CulturalIdentity& player) const {
+    if (affect_local) player.ChangePostPillageLocalLoyalty(Simulation::Identity::negate(amount));
+    else player.ChangePostPillageForeignLoyalty(Simulation::Identity::negate(amount));
     return true;
 }
 
@@ -127,13 +131,13 @@ bool AdjustPlayerSkipFreeCityStepModifier::Initialize(bool value) {
 }
 
 // Linux XP2 RVA 0x23d50b0
-bool AdjustPlayerSkipFreeCityStepModifier::Apply(Player& player) const {
+bool AdjustPlayerSkipFreeCityStepModifier::Apply(GameCore::Player::CulturalIdentity& player) const {
     player.ChangeGetSkipFreeCityStep(skip ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d50e0
-bool AdjustPlayerSkipFreeCityStepModifier::Remove(Player& player) const {
+bool AdjustPlayerSkipFreeCityStepModifier::Remove(GameCore::Player::CulturalIdentity& player) const {
     player.ChangeGetSkipFreeCityStep(skip ? -1 : 1);
     return true;
 }
@@ -144,20 +148,20 @@ bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Initialize() {
 }
 
 // Linux XP2 RVA 0x23d26e0
-bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Apply(Player& player) const {
+bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Apply(GameCore::Player::CulturalIdentity& player) const {
     player.ChangeAlwaysLoyalCoastalHomeContinentCount(1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2700
-bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Remove(Player& player) const {
+bool AdjustPlayerAlwaysLoyalCoastalHomeContinent::Remove(GameCore::Player::CulturalIdentity& player) const {
     player.ChangeAlwaysLoyalCoastalHomeContinentCount(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1710
 bool AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize(
-    Int value_q8, bool domestic_cities, bool foreign_cities) {
+    Simulation::Identity::Int value_q8, bool domestic_cities, bool foreign_cities) {
     amount_q8 = value_q8;
     domestic = domestic_cities;
     foreign = foreign_cities;
@@ -165,22 +169,22 @@ bool AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize(
 }
 
 // Linux XP2 RVA 0x23d17f0
-bool AdjustIdentityPerTurnFromNearbyGreatWorks::Apply(Player& player) const {
+bool AdjustIdentityPerTurnFromNearbyGreatWorks::Apply(GameCore::Player::CulturalIdentity& player) const {
     if (domestic) player.ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(amount_q8);
     if (foreign) player.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(amount_q8);
     return false;
 }
 
 // Linux XP2 RVA 0x23d1870
-bool AdjustIdentityPerTurnFromNearbyGreatWorks::Remove(Player& player) const {
-    if (domestic) player.ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(negate(amount_q8));
-    if (foreign) player.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(negate(amount_q8));
+bool AdjustIdentityPerTurnFromNearbyGreatWorks::Remove(GameCore::Player::CulturalIdentity& player) const {
+    if (domestic) player.ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::negate(amount_q8));
+    if (foreign) player.ChangeForeignIdentityPerTurnFromNearbyGreatWorks(Simulation::Identity::negate(amount_q8));
     return false;
 }
 
 // Linux XP2 RVA 0x23d1910
 bool AdjustIdentityPerTurnFromNearbyWonders::Initialize(
-    Int value_q8, bool domestic_cities, bool foreign_cities) {
+    Simulation::Identity::Int value_q8, bool domestic_cities, bool foreign_cities) {
     amount_q8 = value_q8;
     domestic = domestic_cities;
     foreign = foreign_cities;
@@ -188,16 +192,16 @@ bool AdjustIdentityPerTurnFromNearbyWonders::Initialize(
 }
 
 // Linux XP2 RVA 0x23d19f0
-bool AdjustIdentityPerTurnFromNearbyWonders::Apply(Player& player) const {
+bool AdjustIdentityPerTurnFromNearbyWonders::Apply(GameCore::Player::CulturalIdentity& player) const {
     if (domestic) player.ChangeDomesticIdentityPerTurnFromNearbyWonders(amount_q8);
     if (foreign) player.ChangeForeignIdentityPerTurnFromNearbyWonders(amount_q8);
     return false;
 }
 
 // Linux XP2 RVA 0x23d1a70
-bool AdjustIdentityPerTurnFromNearbyWonders::Remove(Player& player) const {
-    if (domestic) player.ChangeDomesticIdentityPerTurnFromNearbyWonders(negate(amount_q8));
-    if (foreign) player.ChangeForeignIdentityPerTurnFromNearbyWonders(negate(amount_q8));
+bool AdjustIdentityPerTurnFromNearbyWonders::Remove(GameCore::Player::CulturalIdentity& player) const {
+    if (domestic) player.ChangeDomesticIdentityPerTurnFromNearbyWonders(Simulation::Identity::negate(amount_q8));
+    if (foreign) player.ChangeForeignIdentityPerTurnFromNearbyWonders(Simulation::Identity::negate(amount_q8));
     return false;
 }
 
@@ -208,50 +212,50 @@ bool AdjustCityAlwaysLoyal::Initialize(bool value) {
 }
 
 // Linux XP2 RVA 0x23a2960
-bool AdjustCityAlwaysLoyal::Apply(CulturalIdentity& city, const Context& w) const {
-    ChangeCountAlwaysLoyalFlags(city, w, always_loyal);
+bool AdjustCityAlwaysLoyal::Apply(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
+    Simulation::Identity::ChangeCountAlwaysLoyalFlags(city, w, always_loyal);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2980
-bool AdjustCityAlwaysLoyal::Remove(CulturalIdentity& city, const Context& w) const {
-    ChangeCountAlwaysLoyalFlags(city, w, -always_loyal);
+bool AdjustCityAlwaysLoyal::Remove(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
+    Simulation::Identity::ChangeCountAlwaysLoyalFlags(city, w, -always_loyal);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3010
-bool AdjustCityIdentityPerCitizen::Initialize(Int value_q8) {
+bool AdjustCityIdentityPerCitizen::Initialize(Simulation::Identity::Int value_q8) {
     amount_q8 = value_q8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a30a0
-bool AdjustCityIdentityPerCitizen::Apply(CulturalIdentity& city) const {
+bool AdjustCityIdentityPerCitizen::Apply(GameCore::City::CulturalIdentity& city) const {
     city.ChangeExtraIdentityPerTurnPerCitizen(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a30e0
-bool AdjustCityIdentityPerCitizen::Remove(CulturalIdentity& city) const {
-    city.ChangeExtraIdentityPerTurnPerCitizen(negate(amount_q8));
+bool AdjustCityIdentityPerCitizen::Remove(GameCore::City::CulturalIdentity& city) const {
+    city.ChangeExtraIdentityPerTurnPerCitizen(Simulation::Identity::negate(amount_q8));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3140
-bool AdjustCityIdentityPerTurn::Initialize(Int value_q8) {
+bool AdjustCityIdentityPerTurn::Initialize(Simulation::Identity::Int value_q8) {
     amount = value_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a31c0
-bool AdjustCityIdentityPerTurn::Apply(CulturalIdentity& city, const Context& w) const {
-    city.ChangeIdentityPerTurnFromModifiers(w, q8(amount));
+bool AdjustCityIdentityPerTurn::Apply(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
+    city.ChangeIdentityPerTurnFromModifiers(w, Simulation::Identity::q8(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3200
-bool AdjustCityIdentityPerTurn::Remove(CulturalIdentity& city, const Context& w) const {
-    city.ChangeIdentityPerTurnFromModifiers(w, q8(negate(amount)));
+bool AdjustCityIdentityPerTurn::Remove(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
+    city.ChangeIdentityPerTurnFromModifiers(w, Simulation::Identity::q8(Simulation::Identity::negate(amount)));
     return true;
 }
 
@@ -261,73 +265,73 @@ bool AdjustCityIdentityPerTurn::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23a3270
-bool AdjustCityIdentityPressure::Initialize(Int value_q8) {
+bool AdjustCityIdentityPressure::Initialize(Simulation::Identity::Int value_q8) {
     amount = value_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a32f0
-bool AdjustCityIdentityPressure::Apply(CulturalIdentity& city) const {
-    city.ChangeIdentityPressureFromModifiers(q8(amount));
+bool AdjustCityIdentityPressure::Apply(GameCore::City::CulturalIdentity& city) const {
+    city.ChangeIdentityPressureFromModifiers(Simulation::Identity::q8(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3330
-bool AdjustCityIdentityPressure::Remove(CulturalIdentity& city) const {
-    city.ChangeIdentityPressureFromModifiers(q8(negate(amount)));
+bool AdjustCityIdentityPressure::Remove(GameCore::City::CulturalIdentity& city) const {
+    city.ChangeIdentityPressureFromModifiers(Simulation::Identity::q8(Simulation::Identity::negate(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3390
-bool AdjustCityIdentityPressureFromAges::Initialize(Int value_q8) {
+bool AdjustCityIdentityPressureFromAges::Initialize(Simulation::Identity::Int value_q8) {
     amount = value_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a3410
-bool AdjustCityIdentityPressureFromAges::Apply(CulturalIdentity& city) const {
-    city.ChangeIdentityPressureFromAges(q8(amount));
+bool AdjustCityIdentityPressureFromAges::Apply(GameCore::City::CulturalIdentity& city) const {
+    city.ChangeIdentityPressureFromAges(Simulation::Identity::q8(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3450
-bool AdjustCityIdentityPressureFromAges::Remove(CulturalIdentity& city) const {
-    city.ChangeIdentityPressureFromAges(q8(negate(amount)));
+bool AdjustCityIdentityPressureFromAges::Remove(GameCore::City::CulturalIdentity& city) const {
+    city.ChangeIdentityPressureFromAges(Simulation::Identity::q8(Simulation::Identity::negate(amount)));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1d00
-bool AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize(Int value_q8) {
+bool AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize(Simulation::Identity::Int value_q8) {
     amount = value_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d1d80
-bool AdjustLoyaltyFromGreatWorksCitizenModifier::Apply(CulturalIdentity& city) const {
+bool AdjustLoyaltyFromGreatWorksCitizenModifier::Apply(GameCore::City::CulturalIdentity& city) const {
     city.ChangeLoyaltyFromGreatWorksCitizen(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1da0
-bool AdjustLoyaltyFromGreatWorksCitizenModifier::Remove(CulturalIdentity& city) const {
-    city.ChangeLoyaltyFromGreatWorksCitizen(negate(amount));
+bool AdjustLoyaltyFromGreatWorksCitizenModifier::Remove(GameCore::City::CulturalIdentity& city) const {
+    city.ChangeLoyaltyFromGreatWorksCitizen(Simulation::Identity::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ae100
-bool GrantCityLoyalty::Initialize(Int value_q8) {
+bool GrantCityLoyalty::Initialize(Simulation::Identity::Int value_q8) {
     amount_q8 = value_q8;
     return true;
 }
 
 // Linux XP2 RVA 0x23ae190
-bool GrantCityLoyalty::Apply(CulturalIdentity& city, const Context& w) const {
+bool GrantCityLoyalty::Apply(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
     city.ChangeLoyalty(w, amount_q8);
     return false;
 }
 
 // Linux XP2 RVA 0x23ae1d0
-bool GrantCityLoyalty::Remove(CulturalIdentity&) const {
+bool GrantCityLoyalty::Remove(GameCore::City::CulturalIdentity&) const {
     return false;
 }
 
@@ -335,10 +339,6 @@ bool GrantCityLoyalty::Remove(CulturalIdentity&) const {
 bool GrantCityLoyalty::SupportsRemove() const {
     return false;
 }
-
-}  // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23a28e0
 const char* AdjustCityAlwaysLoyal::GetTypeName() { return "EFFECT_ADJUST_CITY_ALWAYS_LOYAL"; }
@@ -360,10 +360,6 @@ void AdjustCityAlwaysLoyal::Construct() {
     */
     ::xp2::unimplemented(0x2577cb0);
 }
-
-} // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23a2ff0
 const char* AdjustCityIdentityPerCitizen::GetTypeName() { return "EFFECT_ADJUST_CITY_IDENTITY_PER_CITIZEN"; }
@@ -388,10 +384,6 @@ void AdjustCityIdentityPerCitizen::Construct() {
     ::xp2::unimplemented(0x257a7e0);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23a3120
 const char* AdjustCityIdentityPerTurn::GetTypeName() { return "EFFECT_ADJUST_CITY_IDENTITY_PER_TURN"; }
 
@@ -412,10 +404,6 @@ void AdjustCityIdentityPerTurn::Construct() {
     */
     ::xp2::unimplemented(0x257ad50);
 }
-
-} // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23a3250
 const char* AdjustCityIdentityPressure::GetTypeName() { return "EFFECT_ADJUST_CITY_IDENTITY_PRESSURE"; }
@@ -438,10 +426,6 @@ void AdjustCityIdentityPressure::Construct() {
     ::xp2::unimplemented(0x257b2b0);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23a3370
 const char* AdjustCityIdentityPressureFromAges::GetTypeName() { return "EFFECT_ADJUST_CITY_IDENTITY_PRESSURE_FROM_AGES"; }
 
@@ -462,10 +446,6 @@ void AdjustCityIdentityPressureFromAges::Construct() {
     */
     ::xp2::unimplemented(0x257b810);
 }
-
-} // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23d16f0
 const char* AdjustIdentityPerTurnFromNearbyGreatWorks::GetTypeName() { return "EFFECT_ADJUST_IDENTITY_PER_TURN_FROM_NEARBY_GREAT_WORKS"; }
@@ -490,10 +470,6 @@ void AdjustIdentityPerTurnFromNearbyGreatWorks::Construct() {
     ::xp2::unimplemented(0x25f68c0);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23d18f0
 const char* AdjustIdentityPerTurnFromNearbyWonders::GetTypeName() { return "EFFECT_ADJUST_IDENTITY_PER_TURN_FROM_NEARBY_WONDERS"; }
 
@@ -517,10 +493,6 @@ void AdjustIdentityPerTurnFromNearbyWonders::Construct() {
     ::xp2::unimplemented(0x25f6e60);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23d1ce0
 const char* AdjustLoyaltyFromGreatWorksCitizenModifier::GetTypeName() { return "EFFECT_ADJUST_LOYALTY_FROM_GREAT_WORKS_CITIZENS"; }
 
@@ -541,10 +513,6 @@ void AdjustLoyaltyFromGreatWorksCitizenModifier::Construct() {
     */
     ::xp2::unimplemented(0x25f7e90);
 }
-
-} // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23d26b0
 const char* AdjustPlayerAlwaysLoyalCoastalHomeContinent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALWAYS_LOYAL_COASTAL_HOME_CONTINENT"; }
@@ -567,10 +535,6 @@ void AdjustPlayerAlwaysLoyalCoastalHomeContinent::Construct() {
     ::xp2::unimplemented(0x25fa970);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23a5ba0
 const char* AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeName() { return "EFFECT_ADJUST_PLAYER_CULTURAL_IDENTITY_PRESSURE_RADIUS_FROM_CAPITAL"; }
 
@@ -591,10 +555,6 @@ void AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Construct() {
     */
     ::xp2::unimplemented(0x2586570);
 }
-
-} // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23a77a0
 const char* AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeName() { return "EFFECT_ADJUST_PLAYER_IDENTITY_PER_TURN_FOR_DOMESTIC_TRADE_ROUTE_ORIGIN"; }
@@ -619,10 +579,6 @@ void AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Construct() {
     ::xp2::unimplemented(0x258e6a0);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23a79b0
 const char* AdjustPlayerLoyaltyMartialLawModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_LOYALTY_MARTIAL_LAW_MODIFIER"; }
 
@@ -643,10 +599,6 @@ void AdjustPlayerLoyaltyMartialLawModifier::Construct() {
     */
     ::xp2::unimplemented(0x258f170);
 }
-
-} // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23a7a90
 const char* AdjustPlayerPostCombatLoyalty::GetTypeName() { return "EFFECT_ADJUST_PLAYER_POST_COMBAT_LOYALTY"; }
@@ -685,10 +637,6 @@ void AdjustPlayerPostCombatLoyalty::Construct() {
     ::xp2::unimplemented(0x258f6d0);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23a7d20
 const char* AdjustPlayerPostPillageLoyalty::GetTypeName() { return "EFFECT_ADJUST_PLAYER_POST_PILLAGE_LOYALTY"; }
 
@@ -722,10 +670,6 @@ void AdjustPlayerPostPillageLoyalty::Construct() {
     ::xp2::unimplemented(0x258fc30);
 }
 
-} // namespace c6::identity
-
-namespace c6::identity {
-
 // Linux XP2 RVA 0x23d5030
 const char* AdjustPlayerSkipFreeCityStepModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SKIP_FREE_CITY_STEP"; }
 
@@ -746,10 +690,6 @@ void AdjustPlayerSkipFreeCityStepModifier::Construct() {
     */
     ::xp2::unimplemented(0x26051a0);
 }
-
-} // namespace c6::identity
-
-namespace c6::identity {
 
 // Linux XP2 RVA 0x23ae0e0
 const char* GrantCityLoyalty::GetTypeName() { return "EFFECT_GRANT_CITY_LOYALTY"; }
@@ -774,4 +714,4 @@ void GrantCityLoyalty::Construct() {
     ::xp2::unimplemented(0x25a0f40);
 }
 
-} // namespace c6::identity
+} // namespace GameEffects::Effects

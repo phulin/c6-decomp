@@ -5,14 +5,14 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
-namespace c6::deploy_operations {
+namespace Simulation::DeployOperations {
 
-namespace ops = skip_turn;
-using unit_operations::Hash;
-using unit_operations::Id;
-using unit_operations::Registry;
-using unit_operations::SingleLocation;
-using Movement = movement::PathFeature::Movement;
+namespace ops = SkipTurn;
+using UnitOperations::Hash;
+using UnitOperations::Id;
+using UnitOperations::Registry;
+
+using Movement = Simulation::Movement::PathFeature::Movement;
 
 struct UnitMovements {
     std::vector<Movement> rows{};
@@ -28,37 +28,41 @@ struct Feature {
 
 [[nodiscard]] bool IsAllowPassthrough(const Movement&);
 [[nodiscard]] bool IsAllowDestination(const Movement&);
-[[nodiscard]] const char* GetPromotionClass(const initialization::UnitType&);
+[[nodiscard]] const char* GetPromotionClass(const Initialization::UnitType&);
 [[nodiscard]] const CaptureDistrict* FindSlot(std::span<const CaptureDistrict>, Hash);
 [[nodiscard]] const CaptureDistrict* FindDistrict(const ImprovementCapture&, Hash);
 
 // Share the live map, rosters, and parent links with ReBase.
 struct World {
-    const teleport_operations::World& transport;
-    const diplomacy::DiplomaticRelations& relations;
+    const TeleportOperations::World& transport;
+    const GameCore::Game::DiplomaticRelations& relations;
     std::map<Id, Feature> features{};
 
-    [[nodiscard]] const initialization::StartingUnit* GetUnit(initialization::Occupant) const;
+    [[nodiscard]] const GameCore::Unit::Instance* GetUnit(Initialization::Occupant) const;
 };
 
-struct Deploy final : unit_operations::PreviewHandler {
-    const World& world;
-    explicit Deploy(const World&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const ops::Context&);
-    static std::unique_ptr<Deploy> Create(const World&);
-    static bool Register(Registry&, const World&);
-    static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
-    std::shared_ptr<ops::Parameters> MakeParameters() const override;
-    [[nodiscard]] SingleLocation* EditParameters(ops::Parameters*) const;
-    [[nodiscard]] const SingleLocation* GetParameters(const ops::Parameters*) const;
-    [[nodiscard]] bool CanDeployInPlot(const ops::Manager&, const Map::Plot*) const;
-    void Inspect(const ops::Manager&, PlotCoord origin, Id range, const Map::Plot&, Rebase::Locations&) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
-                  unit_operations::Results* = nullptr) const override;
-    void Start(ops::Manager*, const ops::Node&, ops::StartData&) const;
+}
+
+namespace GameCore::Unit::Operations {
+
+struct Deploy final : Simulation::UnitOperations::PreviewHandler {
+    const Simulation::DeployOperations::World& world;
+    explicit Deploy(const Simulation::DeployOperations::World&);
+    static Simulation::DeployOperations::Hash GetOperationHash();
+    static Simulation::DeployOperations::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static std::unique_ptr<Deploy> Create(const Simulation::DeployOperations::World&);
+    static bool Register(Simulation::UnitOperations::Registry&, const Simulation::DeployOperations::World&);
+    static bool MakeRequest(const Simulation::UnitOperations::Registry&, Simulation::PlotCoord, Simulation::SkipTurn::Request&);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    [[nodiscard]] GameCore::SharedParameters::SingleLocation* EditParameters(Simulation::SkipTurn::Parameters*) const;
+    [[nodiscard]] const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*) const;
+    [[nodiscard]] bool CanDeployInPlot(const Manager&, const GameCore::Map::IInstance::Plot*) const;
+    void Inspect(const Manager&, Simulation::PlotCoord origin, Simulation::DeployOperations::Id range, const GameCore::Map::IInstance::Plot&, Simulation::Rebase::Locations&) const;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool,
+                  Simulation::UnitOperations::Results* = nullptr) const override;
+    void Start(Manager*, const Node&, Simulation::SkipTurn::StartData&) const;
     // Adapter for the queue's non-null interface.
-    void Start(ops::Manager& actor, const ops::Node& node, ops::StartData& data) const override {
+    void Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const override {
         Start(&actor, node, data);
     }
 
@@ -66,9 +70,13 @@ public:
     ~Deploy() override;
 };
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::DeployOperations {
+
 struct Patrol {
-    using Unit = movement::Unit;
-    const movement::Placement& placement;
+    using Unit = Simulation::Movement::Unit;
+    const GameCore::Rules::Players::Shared::Instance& placement;
     // Air defense against the supplied attacker. The unit holds resolved GetCombat(false).
     std::function<Id(const Unit& defender, const Unit& attacker)> defense_modifier_q8;
 
@@ -78,4 +86,4 @@ struct Patrol {
                                                 Id attacker_owner, const Unit* attacker, Hash flags) const;
 };
 
-} // namespace c6::deploy_operations
+} // namespace Simulation::DeployOperations

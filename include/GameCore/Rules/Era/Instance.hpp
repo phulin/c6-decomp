@@ -12,9 +12,9 @@ class District;
 class Policy;
 }
 
-namespace c6::rules::era {
+namespace GameCore::Rules::Era {
 
-namespace shared {
+namespace Shared {
 struct Instance {
     Instance();
     using Eras = GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Era>;
@@ -25,9 +25,9 @@ struct Instance {
         const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>&,
         const Eras&, std::uint32_t index);
 };
-} // namespace shared
+} // namespace Shared
 
-struct Instance final : shared::Instance {
+struct Instance final : Shared::Instance {
     Instance();
     ~Instance();
     std::uint32_t last_read_version;
@@ -43,4 +43,4 @@ struct Instance final : shared::Instance {
 
 [[nodiscard]] Instance* Get(const std::unique_ptr<Instance>&);
 
-} // namespace c6::rules::era
+} // namespace GameCore::Rules::Era

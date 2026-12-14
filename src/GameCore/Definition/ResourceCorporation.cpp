@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ResourceCorporation.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -18,7 +18,7 @@ void ResourceCorporation::SetResourceEffectTExt(const char* resourceEffectTExt) 
 // Linux XP2 RVA 0x2215600
 void ResourceCorporation::SetResourceType(const char* resourceType) {
     m_ResourceType = resourceType ? resourceType : "";
-    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
+    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
 }
 
 // Linux XP2 RVA 0x226c390

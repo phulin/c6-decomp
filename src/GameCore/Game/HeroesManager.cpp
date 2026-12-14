@@ -19,7 +19,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 
 static std::int32_t add_strength(std::int32_t old, std::int32_t delta) {
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(old) + delta);
@@ -35,15 +35,17 @@ void TurnUnit::ChangeRangedStrengthModifier(std::int32_t amount) {
     ranged_modifier = add_strength(ranged_modifier, amount);
 }
 
-namespace heroes {
+}
+
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2655200
-bool Manager::IsActive() const {
+bool HeroesManager::IsActive() const {
     return enabled; // Capability 0x82ef2304.
 }
 
 // Linux XP2 RVA 0x26560b0
-bool Manager::IsAllowedToUse(Int player) const {
+bool HeroesManager::IsAllowedToUse(Simulation::Heroes::Int player) const {
     if (!IsActive()) return false;
     if (multiplayer ? !human.contains(player) : local == -1) return true;
     const auto it = allowances.find(player);
@@ -52,17 +54,21 @@ bool Manager::IsAllowedToUse(Int player) const {
 }
 
 // Linux XP2 RVA 0x2659b00
-Int Manager::CalculateLoyaltyChangePerTurn(const identity::CulturalIdentity& city,
-                                           TurnUnit* unit) const {
+Simulation::Heroes::Int HeroesManager::CalculateLoyaltyChangePerTurn(const GameCore::City::CulturalIdentity& city,
+                                           Simulation::TurnUnit* unit) const {
     const auto* map = context.map;
     if (!unit || !map || !IsAllowedToUse(unit->health.owner) || !unit->health.hero) return 0;
-    const auto* def = Hero{unit, *this}.GetClassDefinition();
+    const auto* def = Simulation::Heroes::Hero{unit, *this}.GetClassDefinition();
     if (!def || def->radius <= 0 || !def->loyalty) return 0;
-    const Int distance = map->GetPlotDistance(map->GetPlotIndex(unit->location),
+    const Simulation::Heroes::Int distance = map->GetPlotDistance(map->GetPlotIndex(unit->location),
                                               map->GetPlotIndex(city.location));
     if (distance > def->radius) return 0;
-    return static_cast<Int>(static_cast<std::uint32_t>(def->loyalty) << 8);
+    return static_cast<Simulation::Heroes::Int>(static_cast<std::uint32_t>(def->loyalty) << 8);
 }
+
+} // namespace GameCore::Game
+
+namespace Simulation::Heroes {
 
 // Linux XP2 RVA 0x265afc0
 Int Hero::GetClass() const {
@@ -96,13 +102,13 @@ void Hero::DoEndTurn() {
         unit->ChangeCombatStrengthModifier(delta);
         if (unit->movement.ranged_combat > 0) unit->ChangeRangedStrengthModifier(delta);
     }
-    if (unit->hero_fortify) fortify::SetFortifyTurns(unit->operations, manager.fortify_max);
+    if (unit->hero_fortify) Fortify::SetFortifyTurns(unit->operations, manager.fortify_max);
 }
 
 namespace {
 constexpr std::uint32_t city_hero = 0x64a77ab9, lifespan = 0xb16c65f9;
 
-Int property(const plot_yield::PropertyMap& map, std::uint32_t key, Int fallback = 0) {
+Int property(const PlotYield::PropertyMap& map, std::uint32_t key, Int fallback = 0) {
     const auto pos = map.find(key);
     return pos == map.end() ? fallback : pos->second.AsInt();
 }
@@ -115,7 +121,7 @@ bool contains(const auto& rows, Int index) {
     return static_cast<std::size_t>(index) < rows.size();
 }
 
-auto& game(const Manager& manager) {
+auto& game(const GameCore::Game::HeroesManager& manager) {
     return manager.world->cities.grants.game;
 }
 
@@ -128,40 +134,48 @@ bool can_build(const CityRecord& city, Int domain) {
            (domain == 0 && queue.units && queue.units->sea_domain_valid);
 }
 
-bool attempt_discovery(const Player& player) {
+bool attempt_discovery(const GameCore::Player::Heroes& player) {
     return player.CanDiscoverHeroes() &&
         (!player.manager.attempt || player.manager.attempt(player.id));
 }
 
-Int chance(const Player& player, Int percent) {
+Int chance(const GameCore::Player::Heroes& player, Int percent) {
     return player.manager.world->cities.religions.rules.AdjustForGameSpeedInverted(
         whole(std::max(0, percent)));
 }
 
-Int discover_next(Player& player, Source source) {
+Int discover_next(GameCore::Player::Heroes& player, Source source) {
     const auto hero = player.GetNextHeroClassDiscovery();
     if (hero != -1) player.SetHeroDiscovered(hero, true, source);
     return hero;
 }
 } // namespace
 
-CityRecord* Manager::FindCity(Int owner, std::uint32_t city) const {
+} // namespace Simulation::Heroes
+
+namespace GameCore::Game {
+
+Simulation::Heroes::CityRecord* HeroesManager::FindCity(Simulation::Heroes::Int owner, std::uint32_t city) const {
     return world && city != UINT32_MAX ? world->Find({owner, city}) : nullptr;
 }
 
 // Linux XP2 RVA 0x2655280
-void Manager::Reset(Int threshold) {
+void HeroesManager::Reset(Simulation::Heroes::Int threshold) {
     claimants.assign(classes.size(), -1);
     valid.assign(classes.size(), true);
     const auto& grants = world->cities.grants;
     threshold = std::max(0, threshold);
     low_lifespan_threshold = grants.duration_speed
         ? grants.duration_speed->AdjustForGameSpeed(threshold, 0x50b150fa)
-        : eras::ScaleByPercentageClamped(threshold, grants.AdjustForGameSpeed(100));
+        : Simulation::Eras::ScaleByPercentageClamped(threshold, grants.AdjustForGameSpeed(100));
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269ba50
-void Player::Reset() {
+void Heroes::Reset() {
     hut_chance = 0;
     discovered.assign(manager.classes.size(), false);
     influence_chance.assign(64, 0);
@@ -171,90 +185,110 @@ void Player::Reset() {
 }
 
 // Linux XP2 RVA 0x269bb60
-bool Player::IsAllowedToUse() const {
+bool Heroes::IsAllowedToUse() const {
     return manager.IsAllowedToUse(id);
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2655ee0
-void Manager::RebuildValidHeroClasses() {
-    const auto& state = game(*this);
+void HeroesManager::RebuildValidHeroClasses() {
+    const auto& state = Simulation::Heroes::game(*this);
     const float ratio = static_cast<float>(state.GetAliveMinorsCount()) / state.GetAliveMajorsCount();
     for (const auto& [hero, def] : classes)
         valid.at(hero) = !def.min_minor_ratio || !(*def.min_minor_ratio > ratio);
 }
 
 // Linux XP2 RVA 0x2655ed0
-void Manager::InitializePostLoad() {
+void HeroesManager::InitializePostLoad() {
     RebuildValidHeroClasses();
     ValidatePlayerHeroDiscoveryOrders(false);
 }
 
 // Linux XP2 RVA 0x26567b0
-void Manager::OnGameStarted() {
+void HeroesManager::OnGameStarted() {
     RebuildValidHeroClasses();
 }
 
 // Linux XP2 RVA 0x269edc0
-bool Manager::IsHeroClassValid(Int hero) const {
-    return contains(valid, hero) && valid[hero];
+bool HeroesManager::IsHeroClassValid(Simulation::Heroes::Int hero) const {
+    return Simulation::Heroes::contains(valid, hero) && valid[hero];
 }
 
 // Linux XP2 RVA 0x2656770
-Int Manager::GetHeroClaimPlayer(Int hero) const {
-    return contains(claimants, hero) ? claimants[hero] : -1;
+Simulation::Heroes::Int HeroesManager::GetHeroClaimPlayer(Simulation::Heroes::Int hero) const {
+    return Simulation::Heroes::contains(claimants, hero) ? claimants[hero] : -1;
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269c8d0
-Int Player::GetCurrentEra() const {
+Simulation::Heroes::Int Heroes::GetCurrentEra() const {
     if (const auto* eras = manager.world->eras) {
-        const Int current = eras->GetCurrentEra();
+        const Simulation::Heroes::Int current = eras->GetCurrentEra();
         return current == -1 || current == 0 ? eras->GetFirstEra() : current;
     }
     const auto current = manager.world->cities.game_era;
     if (current != -1 && current != 0) return current;
-    const auto& eras = game(manager).config.eras;
-    return eras.empty() ? -1 : static_cast<Int>(
-        std::ranges::min_element(eras, {}, &initialization::Era::chronology) - eras.begin());
+    const auto& eras = Simulation::Heroes::game(manager).config.eras;
+    return eras.empty() ? -1 : static_cast<Simulation::Heroes::Int>(
+        std::ranges::min_element(eras, {}, &Simulation::Initialization::Era::chronology) - eras.begin());
 }
 
 // Linux XP2 RVA 0x269d790
-void Player::RegisterClaimData(Int hero) {
-    const auto turn = game(manager).GetCurrentGameTurn();
+void Heroes::RegisterClaimData(Simulation::Heroes::Int hero) {
+    const auto turn = Simulation::Heroes::game(manager).GetCurrentGameTurn();
     const auto era = GetCurrentEra();
     claims.push_back({hero, era, turn, era});
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2658d70
-void Manager::SetHeroClaimPlayer(Int hero, Int player) {
-    if (!contains(claimants, hero)) return;
+void HeroesManager::SetHeroClaimPlayer(Simulation::Heroes::Int hero, Simulation::Heroes::Int player) {
+    if (!Simulation::Heroes::contains(claimants, hero)) return;
     claimants[hero] = player;
     players.at(player).RegisterClaimData(hero);
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269d940
-Int Player::GetHeroLastAppearanceEra(Int hero) const {
-    const auto match = std::ranges::find(claims, hero, &Claim::hero);
+Simulation::Heroes::Int Heroes::GetHeroLastAppearanceEra(Simulation::Heroes::Int hero) const {
+    const auto match = std::ranges::find(claims, hero, &HeroClaimData::hero);
     return match == claims.end() ? -1 : match->last_era;
 }
 
 // Linux XP2 RVA 0x269d8e0
-void Player::SetHeroLastAppearanceEra(Int hero, Int era) {
-    const auto match = std::ranges::find(claims, hero, &Claim::hero);
+void Heroes::SetHeroLastAppearanceEra(Simulation::Heroes::Int hero, Simulation::Heroes::Int era) {
+    const auto match = std::ranges::find(claims, hero, &HeroClaimData::hero);
     if (match != claims.end()) match->last_era = era;
 }
 
 // Linux XP2 RVA 0x269be80
-bool Player::IsHeroDiscovered(Int hero) const {
-    return contains(discovered, hero) && discovered[hero];
+bool Heroes::IsHeroDiscovered(Simulation::Heroes::Int hero) const {
+    return Simulation::Heroes::contains(discovered, hero) && discovered[hero];
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2656140
-void Manager::DoTurn(Int turn, std::span<const Int> alive_majors) const {
-    std::vector<PlayerTotals> totals;
-    std::vector<HeroTotals> heroes;
-    for (Int id : alive_majors) totals.push_back({id});
+void HeroesManager::DoTurn(Simulation::Heroes::Int turn, std::span<const Simulation::Heroes::Int> alive_majors) const {
+    std::vector<Simulation::Heroes::PlayerTotals> totals;
+    std::vector<Simulation::Heroes::HeroTotals> heroes;
+    for (Simulation::Heroes::Int id : alive_majors) totals.push_back({id});
     for (const auto& [hero, def] : classes) {
-        auto& row = heroes.emplace_back(HeroTotals{hero});
+        auto& row = heroes.emplace_back(Simulation::Heroes::HeroTotals{hero});
         for (auto& player : totals) {
             const auto it = players.find(player.id);
             if (it == players.end() || !it->second.IsHeroDiscovered(hero)) continue;
@@ -264,19 +298,23 @@ void Manager::DoTurn(Int turn, std::span<const Int> alive_majors) const {
             row.claimant = player.id;
             row.appearances = it->second.stats.GetNumUnitsConstructed(def.unit);
             ++player.claimed;
-            player.recalls = add_strength(player.recalls, add_strength(row.appearances, -1));
+            player.recalls = Simulation::add_strength(player.recalls, Simulation::add_strength(row.appearances, -1));
         }
     }
     if (track) track(turn, totals, heroes);
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269c320
-bool Player::CanDiscoverHeroes() const {
+bool Heroes::CanDiscoverHeroes() const {
     return IsAllowedToUse() && !order.empty();
 }
 
 // Linux XP2 RVA 0x269c350
-Int Player::GetNextHeroClassDiscovery() const {
+Simulation::Heroes::Int Heroes::GetNextHeroClassDiscovery() const {
     if (IsAllowedToUse())
         for (const auto& next : order)
             if (next.hero != -1) return next.hero;
@@ -284,7 +322,7 @@ Int Player::GetNextHeroClassDiscovery() const {
 }
 
 // Linux XP2 RVA 0x269c290
-void Player::RefreshHeroDiscoveryProject() {
+void Heroes::RefreshHeroDiscoveryProject() {
     if (discovery_project == -1) return;
     if (!CanDiscoverHeroes()) grants.RemoveSpecialAllowedProject(discovery_project);
     else if (!grants.GetSpecialAllowedProject(discovery_project))
@@ -292,13 +330,13 @@ void Player::RefreshHeroDiscoveryProject() {
 }
 
 // Linux XP2 RVA 0x269beb0
-void Player::SetHeroDiscovered(Int hero, bool value, Source source) {
-    if (!contains(discovered, hero) || !game(manager).IsMajor(id)) return;
+void Heroes::SetHeroDiscovered(Simulation::Heroes::Int hero, bool value, Simulation::Heroes::Source source) {
+    if (!Simulation::Heroes::contains(discovered, hero) || !Simulation::Heroes::game(manager).IsMajor(id)) return;
     const auto row = manager.classes.find(hero);
     if (row == manager.classes.end()) return;
-    const auto entry = std::ranges::find(order, hero, &Weight::hero);
+    const auto entry = std::ranges::find(order, hero, &Simulation::Heroes::Weight::hero);
     if (entry != order.end()) order.erase(entry);
-    const Int project = row->second.project;
+    const Simulation::Heroes::Int project = row->second.project;
     if (discovered[hero] == value || project == -1) return;
     discovered[hero] = value;
     if (!value) {
@@ -307,21 +345,21 @@ void Player::SetHeroDiscovered(Int hero, bool value, Source source) {
     }
     grants.AddSpecialAllowedProject(project);
     RefreshHeroDiscoveryProject();
-    game(manager).GetSignals().player_discovered_hero.Emit(&grants.player, hero);
+    Simulation::Heroes::game(manager).GetSignals().player_discovered_hero.Emit(&grants.player, hero);
     if (manager.discovered_signal) manager.discovered_signal(id, hero);
     if (manager.discovered_report) manager.discovered_report(id, hero, source);
     if (manager.discovered_notice) manager.discovered_notice(id, hero, source);
 }
 
 // Linux XP2 RVA 0x269c900
-bool Player::CouldClaimHeroNow(Int hero) const {
+bool Heroes::CouldClaimHeroNow(Simulation::Heroes::Int hero) const {
     if (!manager.IsHeroClassValid(hero) || manager.GetHeroClaimPlayer(hero) != -1) return false;
     const auto row = manager.classes.find(hero);
     if (row == manager.classes.end() || row->second.project == -1) return false;
     const auto& def = row->second;
     const auto& world = manager.world->cities;
-    if (!contains(world.grants.types, def.unit)) return false;
-    const Int domain = world.grants.types[def.unit].domain;
+    if (!Simulation::Heroes::contains(world.grants.types, def.unit)) return false;
+    const Simulation::Heroes::Int domain = world.grants.types[def.unit].domain;
     bool train = domain == 2, district = def.district == -1;
     const auto player = world.players.find(id);
     if (player != world.players.end()) {
@@ -330,34 +368,38 @@ bool Player::CouldClaimHeroNow(Int hero) const {
             const auto* districts = city.queue.effects.districts;
             if (def.district != -1 && districts && districts->HasPrereqDistrict(def.district))
                 district = true;
-            if (domain != 2 && can_build(city, domain)) train = true;
+            if (domain != 2 && Simulation::Heroes::can_build(city, domain)) train = true;
         }
     }
     return train && district;
 }
 
 // Linux XP2 RVA 0x269c6f0
-void Player::RebuildHeroDiscoveryOrder() {
+void Heroes::RebuildHeroDiscoveryOrder() {
     order.clear();
-    auto& state = game(manager);
+    auto& state = Simulation::Heroes::game(manager);
     if (!state.IsMajor(id) || !IsAllowedToUse()) return;
     const auto era = GetCurrentEra();
-    if (!contains(state.config.eras, era)) return;
+    if (!Simulation::Heroes::contains(state.config.eras, era)) return;
     const auto chronology = state.config.eras[era].chronology;
     for (const auto& [hero, def] : manager.classes) {
         if (IsHeroDiscovered(hero)) continue;
-        Int weight = 0;
+        Simulation::Heroes::Int weight = 0;
         if (CouldClaimHeroNow(hero) && (!def.min_chronology || *def.min_chronology <= chronology))
             weight = 90 + state.gameplay.Get(20);
         order.push_back({hero, weight});
     }
     // The native insertion-sort range covers up to 28 entries, including stock classes.
-    std::ranges::stable_sort(order, std::greater{}, &Weight::weight);
+    std::ranges::stable_sort(order, std::greater{}, &Simulation::Heroes::Weight::weight);
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2655fc0
-void Manager::ValidatePlayerHeroDiscoveryOrders(bool force) {
-    for (Int id : game(*this).GetAliveMajorIDs()) {
+void HeroesManager::ValidatePlayerHeroDiscoveryOrders(bool force) {
+    for (Simulation::Heroes::Int id : Simulation::Heroes::game(*this).GetAliveMajorIDs()) {
         const auto it = players.find(id);
         if (it != players.end() && (force || it->second.order.empty()))
             it->second.RebuildHeroDiscoveryOrder();
@@ -365,74 +407,82 @@ void Manager::ValidatePlayerHeroDiscoveryOrders(bool force) {
 }
 
 // Linux XP2 RVA 0x26572d0
-void Manager::OnPlayerChangedEra(Int player) {
+void HeroesManager::OnPlayerChangedEra(Simulation::Heroes::Int player) {
     const auto it = players.find(player);
     if (it != players.end()) it->second.RebuildHeroDiscoveryOrder();
 }
 
 // Linux XP2 RVA 0x2657300
-void Manager::OnTechnologyResearched(Player* player) {
+void HeroesManager::OnTechnologyResearched(GameCore::Player::Heroes* player) {
     if (player) player->RebuildHeroDiscoveryOrder();
 }
 
 // Linux XP2 RVA 0x2657320
-void Manager::OnDistrictConstructed(Int owner) {
+void HeroesManager::OnDistrictConstructed(Simulation::Heroes::Int owner) {
     const auto it = players.find(owner);
     if (it != players.end()) it->second.RebuildHeroDiscoveryOrder();
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269cc40
-void Player::DiscoverHeroOnEncounter(Int hero) {
-    if (game(manager).IsMajor(id) && !IsHeroDiscovered(hero))
+void Heroes::DiscoverHeroOnEncounter(Simulation::Heroes::Int hero) {
+    if (Simulation::Heroes::game(manager).IsMajor(id) && !IsHeroDiscovered(hero))
         SetHeroDiscovered(hero, true, {7});
 }
 
 // Linux XP2 RVA 0x269cd40
-Int Player::GoodyHutAttemptDiscoverHero(bool force) {
-    if (!attempt_discovery(*this)) return -1;
+Simulation::Heroes::Int Heroes::GoodyHutAttemptDiscoverHero(bool force) {
+    if (!Simulation::Heroes::attempt_discovery(*this)) return -1;
     if (!force) {
-        hut_chance = add_strength(whole(hut_chance), chance(*this, manager.hut_percent)) >> 8;
-        if (hut_chance < 100 && hut_chance < game(manager).gameplay.Get(100)) return -1;
+        hut_chance = Simulation::add_strength(Simulation::Heroes::whole(hut_chance), Simulation::Heroes::chance(*this, manager.hut_percent)) >> 8;
+        if (hut_chance < 100 && hut_chance < Simulation::Heroes::game(manager).gameplay.Get(100)) return -1;
     }
-    const Int hero = discover_next(*this, {2});
+    const Simulation::Heroes::Int hero = Simulation::Heroes::discover_next(*this, {2});
     if (hero != -1 && !force) hut_chance = 0;
     return hero;
 }
 
 // Linux XP2 RVA 0x269d390
-Int Player::NewContinentAttemptDiscoverHero(Int continent, bool force) {
-    if (!attempt_discovery(*this) || game(manager).GetCurrentGameTurn() < 2) return -1;
+Simulation::Heroes::Int Heroes::NewContinentAttemptDiscoverHero(Simulation::Heroes::Int continent, bool force) {
+    if (!Simulation::Heroes::attempt_discovery(*this) || Simulation::Heroes::game(manager).GetCurrentGameTurn() < 2) return -1;
     if (!force) {
-        const Int roll = chance(*this, manager.continent_percent);
-        if (roll < whole(100) && (roll >> 8) < game(manager).gameplay.Get(100)) return -1;
+        const Simulation::Heroes::Int roll = Simulation::Heroes::chance(*this, manager.continent_percent);
+        if (roll < Simulation::Heroes::whole(100) && (roll >> 8) < Simulation::Heroes::game(manager).gameplay.Get(100)) return -1;
     }
-    return discover_next(*this, {5, continent});
+    return Simulation::Heroes::discover_next(*this, {5, continent});
 }
 
 // Linux XP2 RVA 0x269d590
-Int Player::NaturalWonderAttemptDiscoverHero(Int feature, bool force) {
-    if (!attempt_discovery(*this)) return -1;
+Simulation::Heroes::Int Heroes::NaturalWonderAttemptDiscoverHero(Simulation::Heroes::Int feature, bool force) {
+    if (!Simulation::Heroes::attempt_discovery(*this)) return -1;
     if (!force) {
-        const Int roll = chance(*this, manager.wonder_percent);
-        if (roll < whole(100) && (roll >> 8) < game(manager).gameplay.Get(100)) return -1;
+        const Simulation::Heroes::Int roll = Simulation::Heroes::chance(*this, manager.wonder_percent);
+        if (roll < Simulation::Heroes::whole(100) && (roll >> 8) < Simulation::Heroes::game(manager).gameplay.Get(100)) return -1;
     }
-    return discover_next(*this, {6, feature});
+    return Simulation::Heroes::discover_next(*this, {6, feature});
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2657560
-void Manager::OnFindWonder(Int player, Int feature) {
-    if (player != -1 && feature != -1 && players.contains(player) && game(*this).IsMajor(player))
+void HeroesManager::OnFindWonder(Simulation::Heroes::Int player, Simulation::Heroes::Int feature) {
+    if (player != -1 && feature != -1 && players.contains(player) && Simulation::Heroes::game(*this).IsMajor(player))
         players.at(player).NaturalWonderAttemptDiscoverHero(feature, false);
 }
 
 // Linux XP2 RVA 0x26575b0
-void Manager::OnFindNewContinent(Int player, Int continent) {
-    if (player != -1 && continent != -1 && players.contains(player) && game(*this).IsMajor(player))
+void HeroesManager::OnFindNewContinent(Simulation::Heroes::Int player, Simulation::Heroes::Int continent) {
+    if (player != -1 && continent != -1 && players.contains(player) && Simulation::Heroes::game(*this).IsMajor(player))
         players.at(player).NewContinentAttemptDiscoverHero(continent, false);
 }
 
 // Linux XP2 RVA 0x2658540
-Int Manager::GetUnitHeroClassType(Int unit) const {
+Simulation::Heroes::Int HeroesManager::GetUnitHeroClassType(Simulation::Heroes::Int unit) const {
     if (unit != -1)
         for (const auto& [id, def] : classes)
             if (def.unit == unit) return id;
@@ -440,20 +490,24 @@ Int Manager::GetUnitHeroClassType(Int unit) const {
 }
 
 // Linux XP2 RVA 0x2658620
-Int Manager::GetHeroClassUnitType(Int hero) const {
+Simulation::Heroes::Int HeroesManager::GetHeroClassUnitType(Simulation::Heroes::Int hero) const {
     const auto it = classes.find(hero);
     return it == classes.end() ? -1 : it->second.unit;
 }
 
 // Linux XP2 RVA 0x2659bf0
-Int Manager::GetHeroClassBaseCharges(Int hero) const {
+Simulation::Heroes::Int HeroesManager::GetHeroClassBaseCharges(Simulation::Heroes::Int hero) const {
     const auto unit = GetHeroClassUnitType(hero);
     const auto& types = world->cities.grants.types;
-    return contains(types, unit) ? types[unit].action_charges : 0;
+    return Simulation::Heroes::contains(types, unit) ? types[unit].action_charges : 0;
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2c1bc30
-void RosterHero::Reset() {
+void Hero::Reset() {
     if (value) {
         *value = {-1, {-1, 2, UINT32_MAX}};
         return;
@@ -464,23 +518,23 @@ void RosterHero::Reset() {
 }
 
 // Linux XP2 RVA 0x2c1bc60
-void RosterHero::Initialize(Unit& parent) {
+void Hero::Initialize(Simulation::Heroes::Unit& parent) {
     unit = &parent;
     value.reset();
     Reset();
 }
 
 // Linux XP2 RVA 0x265ae40
-bool RosterHero::IsHero() const {
+bool Hero::IsHero() const {
     return GetClass() != -1;
 }
 
-Int RosterHero::GetClass() const {
+Simulation::Heroes::Int Hero::GetClass() const {
     return value ? value->hero : unit->hero_class;
 }
 
 // Linux XP2 RVA 0x2c1bca0
-void RosterHero::Set(Int hero, const Manager& manager) {
+void Hero::Set(Simulation::Heroes::Int hero, const GameCore::Game::HeroesManager& manager) {
     if (!unit) return;
     if (value) value->hero = hero;
     else {
@@ -493,39 +547,43 @@ void RosterHero::Set(Int hero, const Manager& manager) {
 }
 
 // Linux XP2 RVA 0x265af90
-NotificationTarget RosterHero::GetOriginCityID() const {
+GameCore::Player::ComponentID Hero::GetOriginCityID() const {
     return value ? value->origin : unit->hero_origin;
 }
 
 // Linux XP2 RVA 0x2c1bd90
-void RosterHero::SetOriginCityID(NotificationTarget city) {
+void Hero::SetOriginCityID(GameCore::Player::ComponentID city) {
     if (!city.IsValid()) return;
     if (value) value->origin = city;
     else unit->hero_origin = city;
 }
 
+} // namespace GameCore::Unit
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2656cf0
-void Manager::OnUnitTriggerGoodyHut(const Unit* unit, Int hut, const plot_yield::Rules& tiles) {
-    if (!unit || hut == -1 || !game(*this).IsMajor(unit->owner)) return;
+void HeroesManager::OnUnitTriggerGoodyHut(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int hut, const GameCore::Map::Improvement::Yields& tiles) {
+    if (!unit || hut == -1 || !Simulation::Heroes::game(*this).IsMajor(unit->owner)) return;
     const auto* plot = tiles.map.GetPlot(unit->operations.location);
     if (!plot) return;
     const auto type = tiles.plots.at(plot->index).GetImprovementType();
-    if (contains(tiles.defs.improvements, type) &&
+    if (Simulation::Heroes::contains(tiles.defs.improvements, type) &&
         tiles.defs.improvements[type].hash == goody_hut)
         players.at(unit->owner).GoodyHutAttemptDiscoverHero(false);
 }
 
 // Linux XP2 RVA 0x2656f70
-void Manager::OnEncounterUnit(Int player, Int unit) {
+void HeroesManager::OnEncounterUnit(Simulation::Heroes::Int player, Simulation::Heroes::Int unit) {
     const auto hero = GetUnitHeroClassType(unit);
-    if (hero == -1 || !game(*this).IsMajor(player)) return;
+    if (hero == -1 || !Simulation::Heroes::game(*this).IsMajor(player)) return;
     const auto it = players.find(player);
     if (it != players.end() && !it->second.IsHeroDiscovered(hero))
         it->second.DiscoverHeroOnEncounter(hero);
 }
 
 // Linux XP2 RVA 0x2659990
-Int Manager::GetProjectHeroClass(Int project) const {
+Simulation::Heroes::Int HeroesManager::GetProjectHeroClass(Simulation::Heroes::Int project) const {
     if (project != -1)
         for (const auto& [id, def] : classes)
             if (def.project == project) return id;
@@ -533,61 +591,65 @@ Int Manager::GetProjectHeroClass(Int project) const {
 }
 
 // Linux XP2 RVA 0x2659980
-bool Manager::IsHeroProject(Int project) const {
+bool HeroesManager::IsHeroProject(Simulation::Heroes::Int project) const {
     return GetProjectHeroClass(project) != -1;
 }
 
 // Linux XP2 RVA 0x2659a30
-bool Manager::CanAdvanceProject(const CityRecord& city, Int project) const {
+bool HeroesManager::CanAdvanceProject(const Simulation::Heroes::CityRecord& city, Simulation::Heroes::Int project) const {
     const auto hero = GetProjectHeroClass(project);
     if (hero == -1) return true;
     const auto owner = city.GetOwner();
-    if (!IsAllowedToUse(owner) || city.properties.contains(city_hero)) return false;
+    if (!IsAllowedToUse(owner) || city.properties.contains(Simulation::Heroes::city_hero)) return false;
     const auto unit = GetHeroClassUnitType(hero);
     const auto& types = world->cities.grants.types;
-    if (!contains(types, unit) || !can_build(city, types[unit].domain)) return false;
+    if (!Simulation::Heroes::contains(types, unit) || !Simulation::Heroes::can_build(city, types[unit].domain)) return false;
     return !claim_allowed || claim_allowed(owner, hero);
 }
 
 // Linux XP2 RVA 0x2658c10
-bool Manager::CanTrain(const CityRecord& city, Int unit, bool preview,
-                       ProductionDiagnostics* diagnostics) const {
+bool HeroesManager::CanTrain(const Simulation::Heroes::CityRecord& city, Simulation::Heroes::Int unit, bool preview,
+                       Simulation::ProductionDiagnostics* diagnostics) const {
     const auto hero = GetUnitHeroClassType(unit);
     if (hero == -1) return true;
     const auto owner = GetHeroClaimPlayer(hero);
-    if (owner == -1 || property(city.properties, city_hero, -1) != hero ||
+    if (owner == -1 || Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1) != hero ||
         city.GetOwner() != owner || !city.gold.IsUnitFaithPurchaseEnabled(unit)) return false;
     const auto& player = players.at(owner);
     const auto era = player.GetCurrentEra();
     if (era == -1 || era != player.GetHeroLastAppearanceEra(hero)) return true;
     if (!preview && diagnostics)
-        diagnostics->AddString(ProductionDiagnostics::failure, {"LOC_CAN_TRAIN_FAILURE_SAME_ERA"});
+        diagnostics->AddString(Simulation::ProductionDiagnostics::failure, {"LOC_CAN_TRAIN_FAILURE_SAME_ERA"});
     return preview;
 }
 
 // Linux XP2 RVA 0x2658dd0
-NotificationTarget Manager::GetHeroOriginCityID(Int hero) const {
+GameCore::Player::ComponentID HeroesManager::GetHeroOriginCityID(Simulation::Heroes::Int hero) const {
     const auto owner = GetHeroClaimPlayer(hero);
     if (owner == -1 || !players.contains(owner)) return {};
     const auto roster = world->cities.players.find(owner);
     if (roster != world->cities.players.end())
         for (const auto& [id, city] : roster->second.cities)
-            if (property(city.properties, city_hero, -1) == hero) return city.GetComponentID();
+            if (Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1) == hero) return city.GetComponentID();
     return {};
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269c620
-Int Player::GetHeroTotalLifespanMod(Int hero) const {
-    Int amount = property(grants.player.properties, 0x625f6199);
+Simulation::Heroes::Int Heroes::GetHeroTotalLifespanMod(Simulation::Heroes::Int hero) const {
+    Simulation::Heroes::Int amount = Simulation::Heroes::property(grants.player.properties, 0x625f6199);
     const auto origin = manager.GetHeroOriginCityID(hero);
     if (origin.IsValid() && origin.owner == id)
         if (const auto* city = manager.FindCity(id, origin.id))
-            amount = add_strength(amount, property(city->properties, 0xabe36d13));
+            amount = Simulation::add_strength(amount, Simulation::Heroes::property(city->properties, 0xabe36d13));
     return amount;
 }
 
 // Linux XP2 RVA 0x269d990
-bool Player::IsHeroUnitAlive(Int hero) const {
+bool Heroes::IsHeroUnitAlive(Simulation::Heroes::Int hero) const {
     const auto& roster = manager.world->cities.grants.players;
     if (hero == -1 || !roster.contains(id)) return false;
     for (const auto& [key, unit] : roster.at(id).units)
@@ -595,26 +657,30 @@ bool Player::IsHeroUnitAlive(Int hero) const {
     return false;
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2659d70
-void Manager::OnCityBuildingOverrideAdded(CityRecord& city, Int old_type, Int new_type) const {
+void HeroesManager::OnCityBuildingOverrideAdded(Simulation::Heroes::CityRecord& city, Simulation::Heroes::Int old_type, Simulation::Heroes::Int new_type) const {
     std::string old_name;
-    if (!city_transfer::GetBuildingNameOverride(city.buildings, old_type, old_name)) return;
-    const Int hero = property(city.properties, city_hero, -1);
+    if (!Simulation::CityTransfer::GetBuildingNameOverride(city.buildings, old_type, old_name)) return;
+    const Simulation::Heroes::Int hero = Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1);
     if (hero != -1 && name_override) name_override(city, new_type, hero);
 }
 
 // Linux XP2 RVA 0x2657010
-void Manager::OnCityConquered(CityRecord* city) {
+void HeroesManager::OnCityConquered(Simulation::Heroes::CityRecord* city) {
     if (!city) return;
     RebuildValidHeroClasses();
-    const auto hero = property(city->properties, city_hero, -1);
+    const auto hero = Simulation::Heroes::property(city->properties, Simulation::Heroes::city_hero, -1);
     const auto owner = city->GetOwner();
     if (hero == -1 || GetHeroClaimPlayer(hero) != owner || players.at(owner).IsHeroUnitAlive(hero)) return;
     const auto type = GetHeroClassUnitType(hero);
     if (!city->gold.IsUnitFaithPurchaseEnabled(type)) city->gold.SetUnitFaithPurchaseEnabled(type, true);
 }
 
-Unit* Manager::LoadTurnUnit(TurnUnit& view) const {
+Simulation::Heroes::Unit* HeroesManager::LoadTurnUnit(Simulation::TurnUnit& view) const {
     if (!world || !view.health.hero) return nullptr;
     auto& roster = world->cities.grants.players;
     const auto owner = roster.find(view.health.owner);
@@ -624,25 +690,25 @@ Unit* Manager::LoadTurnUnit(TurnUnit& view) const {
     view.hero_class = unit->hero_class;
     view.ranged_modifier = unit->hero_ranged_modifier;
     view.lifespan = unit->lifespan;
-    if (unit->properties.contains(lifespan)) view.lifespan = property(unit->properties, lifespan);
-    view.hero_strength_per_turn = property(unit->properties, 0xa5429035);
-    view.hero_fortify = property(unit->properties, 0xe222b493) != 0;
+    if (unit->properties.contains(Simulation::Heroes::lifespan)) view.lifespan = Simulation::Heroes::property(unit->properties, Simulation::Heroes::lifespan);
+    view.hero_strength_per_turn = Simulation::Heroes::property(unit->properties, 0xa5429035);
+    view.hero_fortify = Simulation::Heroes::property(unit->properties, 0xe222b493) != 0;
     return unit;
 }
 
 // Linux XP2 RVA 0x2657b50
-void Manager::ApplyHeroClassProgression(Unit* unit, const Progression& row) const {
+void HeroesManager::ApplyHeroClassProgression(Simulation::Heroes::Unit* unit, const Simulation::Heroes::Progression& row) const {
     if (!unit) return;
     auto& moving = world->cities.grants.players.at(unit->owner).movement.units.at(unit->id);
-    TurnUnit view{moving, unit->health, unit->operations};
+    Simulation::TurnUnit view{moving, unit->health, unit->operations};
     if (row.melee)
-        view.ChangeCombatStrengthModifier(static_cast<Int>(
+        view.ChangeCombatStrengthModifier(static_cast<Simulation::Heroes::Int>(
             static_cast<std::uint32_t>(*row.melee) - unit->health.GetCombat(false)));
     if (row.ranged) {
         view.ranged_modifier = unit->hero_ranged_modifier;
-        const stats::Unit stats{unit->health, unit->type, moving.domain,
+        const Simulation::Stats::Unit stats{unit->health, unit->type, moving.domain,
                                 moving.ranged_combat, moving.bombard_combat, view.ranged_modifier};
-        view.ChangeRangedStrengthModifier(static_cast<Int>(
+        view.ChangeRangedStrengthModifier(static_cast<Simulation::Heroes::Int>(
             static_cast<std::uint32_t>(*row.ranged) - stats.GetRangedCombat()));
         unit->hero_ranged_modifier = view.ranged_modifier;
     }
@@ -650,43 +716,47 @@ void Manager::ApplyHeroClassProgression(Unit* unit, const Progression& row) cons
 }
 
 // Linux XP2 RVA 0x26567c0
-void Manager::OnUnitInitialized(Unit* unit, CityRecord* city) {
-    if (!unit || !RosterHero{unit}.IsHero() || !classes.contains(unit->hero_class)) return;
+void HeroesManager::OnUnitInitialized(Simulation::Heroes::Unit* unit, Simulation::Heroes::CityRecord* city) {
+    if (!unit || !GameCore::Unit::Hero{unit}.IsHero() || !classes.contains(unit->hero_class)) return;
     const auto hero = unit->hero_class;
-    if (!city || !game(*this).IsMajor(unit->owner) || unit->type == -1) return;
-    RosterHero{unit}.SetOriginCityID(city->GetComponentID());
+    if (!city || !Simulation::Heroes::game(*this).IsMajor(unit->owner) || unit->type == -1) return;
+    GameCore::Unit::Hero{unit}.SetOriginCityID(city->GetComponentID());
     if (city->gold.IsUnitFaithPurchaseEnabled(unit->type))
         city->gold.SetUnitFaithPurchaseEnabled(unit->type, false);
 
     auto& player = players.at(unit->owner);
     const auto era = player.GetCurrentEra();
-    const auto& eras = game(*this).config.eras;
-    if (contains(eras, era)) {
+    const auto& eras = Simulation::Heroes::game(*this).config.eras;
+    if (Simulation::Heroes::contains(eras, era)) {
         for (const auto& row : progression) {
-            if (row.hero != hero || !contains(eras, row.era) ||
+            if (row.hero != hero || !Simulation::Heroes::contains(eras, row.era) ||
                 eras[row.era].chronology != eras[era].chronology) continue;
             ApplyHeroClassProgression(unit, row);
             break;
         }
     }
-    const Int turns = property(unit->properties, lifespan);
+    const Simulation::Heroes::Int turns = Simulation::Heroes::property(unit->properties, Simulation::Heroes::lifespan);
     if (turns > 0) {
         const auto modifier = player.GetHeroTotalLifespanMod(hero);
         if (modifier > 0) {
-            const auto scaled = static_cast<Int>(
-                std::int64_t{whole(turns)} * whole(add_strength(100, modifier)) / whole(100));
+            const auto scaled = static_cast<Simulation::Heroes::Int>(
+                std::int64_t{Simulation::Heroes::whole(turns)} * Simulation::Heroes::whole(Simulation::add_strength(100, modifier)) / Simulation::Heroes::whole(100));
             unit->lifespan = (scaled >> 8) + ((scaled >> 7) & 1);
-            unit->EditDynamicProperties()[lifespan].Set(*unit->lifespan);
+            unit->EditDynamicProperties()[Simulation::Heroes::lifespan].Set(*unit->lifespan);
         }
     }
     if (player.stats.GetNumUnitsConstructed(unit->type) > 0) player.SetHeroLastAppearanceEra(hero, era);
     if (claimed_notice) claimed_notice(*unit, hero);
-    game(*this).GetSignals().hero_created.Emit(unit, hero);
+    Simulation::Heroes::game(*this).GetSignals().hero_created.Emit(unit, hero);
     if (initialized_signal) initialized_signal(*unit, hero);
     if (initialized_report) initialized_report(*unit, hero);
 }
 
-static bool place_work(Manager& manager, const Unit* unit, Int work, std::uint32_t home, std::uint32_t actor) {
+} // namespace GameCore::Game
+
+namespace Simulation::Heroes {
+
+static bool place_work(GameCore::Game::HeroesManager& manager, const Unit* unit, Int work, std::uint32_t home, std::uint32_t actor) {
     auto* world = manager.world;
     if (!world || !world->culture) return false;
     auto& culture = *world->culture;
@@ -718,21 +788,25 @@ static bool place_work(Manager& manager, const Unit* unit, Int work, std::uint32
     return true;
 }
 
+} // namespace Simulation::Heroes
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x26594f0
-bool Manager::TryPlaceHeroEpic(const RosterHero& hero, Int work) {
+bool HeroesManager::TryPlaceHeroEpic(const GameCore::Unit::Hero& hero, Simulation::Heroes::Int work) {
     const auto* unit = hero.GetUnit();
-    return unit && place_work(*this, unit, work, hero.GetOriginCityID().id, UINT32_MAX);
+    return unit && Simulation::Heroes::place_work(*this, unit, work, hero.GetOriginCityID().id, UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2659750
-bool Manager::TryAddHeroArtifactToBuilding(const Unit* unit) {
+bool HeroesManager::TryAddHeroArtifactToBuilding(const Simulation::Heroes::Unit* unit) {
     if (!unit) return false;
     const auto& data = unit->GetArchaeology();
-    return place_work(*this, unit, data.GetGreatWorkIndex(), data.GetHomeCityID(), unit->id);
+    return Simulation::Heroes::place_work(*this, unit, data.GetGreatWorkIndex(), data.GetHomeCityID(), unit->id);
 }
 
 // Linux XP2 RVA 0x2657f80
-void Manager::CreateHeroEpicGreatWork(const RosterHero& hero) {
+void HeroesManager::CreateHeroEpicGreatWork(const GameCore::Unit::Hero& hero) {
     const auto* unit = hero.GetUnit();
     if (!unit) return;
     const auto row = classes.find(hero.GetClass());
@@ -744,28 +818,28 @@ void Manager::CreateHeroEpicGreatWork(const RosterHero& hero) {
 }
 
 // Linux XP2 RVA 0x265a0a0
-void Manager::ConsiderAntiquitySite(c6::world::EventChoices& choices, PlotCoord center,
-                                    const Map::Plot& plot) const {
+void HeroesManager::ConsiderAntiquitySite(Simulation::World::EventChoices& choices, Simulation::PlotCoord center,
+                                    const GameCore::Map::IInstance::Plot& plot) const {
     const auto& rules = archaeology->harvest.build.yields;
     const auto& tile = rules.plots.at(plot.index);
-    if (tile.impassable || stats::IsMountain(tile) || tile.IsWater(rules.defs) ||
+    if (tile.impassable || Simulation::Stats::IsMountain(tile) || tile.IsWater(rules.defs) ||
         tile.IsCity(rules.defs) || tile.resource != -1) return;
     const auto distance = rules.map.GetPlotDistance(center, plot.location);
     choices.weights.push_back({plot.index, std::max(0, 10 - distance)});
 }
 
 // Linux XP2 RVA 0x2658020
-void Manager::CreateHeroAntiquitySite(Int player, Int hero, PlotCoord center) {
+void HeroesManager::CreateHeroAntiquitySite(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::PlotCoord center) {
     const auto row = classes.find(hero);
     if (row == classes.end() || !row->second.artifact_hash || !archaeology) return;
     const auto& map = archaeology->harvest.build.yields.map;
     auto location = center;
-    c6::world::EventChoices choices;
-    map.IterateNeighbors(center, 10, [&](const Map::Plot* plot) {
+    Simulation::World::EventChoices choices;
+    map.IterateNeighbors(center, 10, [&](const GameCore::Map::IInstance::Plot* plot) {
         ConsiderAntiquitySite(choices, center, *plot);
     });
     if (!choices.weights.empty()) {
-        const auto selected = choices.ChooseByWeight(game(*this).gameplay);
+        const auto selected = choices.ChooseByWeight(Simulation::Heroes::game(*this).gameplay);
         if (const auto* plot = map.GetPlot(selected)) location = plot->location;
     }
     if (archaeology->CreateCustomAntiquitySite(5, player, location))
@@ -775,31 +849,31 @@ void Manager::CreateHeroAntiquitySite(Int player, Int hero, PlotCoord center) {
 
 // Low-lifespan notices and logging are presentation only.
 // Linux XP2 RVA 0x2656d80
-void Manager::OnUnitPropertyChanged(Unit* unit, std::uint32_t key) const {
-    if (!unit || !RosterHero{unit}.IsHero() || key != lifespan) return;
+void HeroesManager::OnUnitPropertyChanged(Simulation::Heroes::Unit* unit, std::uint32_t key) const {
+    if (!unit || !GameCore::Unit::Hero{unit}.IsHero() || key != Simulation::Heroes::lifespan) return;
     const auto& properties = unit->GetDynamicProperties();
-    const auto it = properties.find(lifespan);
+    const auto it = properties.find(Simulation::Heroes::lifespan);
     if (it != properties.end() && it->second.AsInt() == 0)
-        game(*this).GetSignals().hero_expired.Emit(unit, unit->hero_class);
+        Simulation::Heroes::game(*this).GetSignals().hero_expired.Emit(unit, unit->hero_class);
 }
 
 // If both units are heroes, XP2 considers only the attacker.
 // Linux XP2 RVA 0x2657100
-void Manager::OnCombatOcurred(const ranged_operations::Results& result) const {
-    using ranged_operations::Slot;
-    const auto* source = result.GetUnit(Slot::attacker);
-    const auto* target = result.GetUnit(Slot::defender);
+void HeroesManager::OnCombatOcurred(const GameCore::Combat::Results& result) const {
+    using Simulation::RangedOperations::Slot;
+    const auto* source = result.GetUnit(Simulation::RangedOperations::Slot::attacker);
+    const auto* target = result.GetUnit(Simulation::RangedOperations::Slot::defender);
     if (!source || !target) return;
     auto* hero = &source->xp.state.unit;
     auto* other = &target->xp.state.unit;
-    auto slot = Slot::defender;
-    if (!RosterHero{hero}.IsHero()) {
-        if (!RosterHero{other}.IsHero()) return;
+    auto slot = Simulation::RangedOperations::Slot::defender;
+    if (!GameCore::Unit::Hero{hero}.IsHero()) {
+        if (!GameCore::Unit::Hero{other}.IsHero()) return;
         std::swap(hero, other);
-        slot = Slot::attacker;
+        slot = Simulation::RangedOperations::Slot::attacker;
     }
-    const Int final_damage = result.GetFinalDamageTo(slot);
-    const Int damage = result.GetDamageTo(slot);
+    const Simulation::Heroes::Int final_damage = result.GetFinalDamageTo(slot);
+    const Simulation::Heroes::Int damage = result.GetDamageTo(slot);
     if (!hero->health.IsDead() && other->health.IsDead()) {
         const auto& properties = hero->GetDynamicProperties();
         const auto ability = properties.find(0xf989c41b);
@@ -809,18 +883,18 @@ void Manager::OnCombatOcurred(const ranged_operations::Results& result) const {
         if (CanResurrectKill(hero, other))
             ResurrectKill(hero, other, result.GetLocation(), final_damage - damage);
     } else if (hero->health.IsDead()) {
-        game(*this).GetSignals().hero_expired.Emit(hero, hero->hero_class);
+        Simulation::Heroes::game(*this).GetSignals().hero_expired.Emit(hero, hero->hero_class);
     }
 }
 
 // Linux XP2 RVA 0x2656bb0
-void Manager::OnUnitDestroyed(Unit* unit) {
+void HeroesManager::OnUnitDestroyed(Simulation::Heroes::Unit* unit) {
     if (!unit) return;
-    const RosterHero live{unit};
+    const GameCore::Unit::Hero live{unit};
     if (!live.IsHero() || unit->type == -1) return;
     const auto type = unit->type, owner = unit->owner;
     const auto location = unit->operations.location;
-    const RosterHero snapshot(live);
+    const GameCore::Unit::Hero snapshot(live);
     if (players.at(owner).stats.GetNumUnitsConstructed(type) == 1) {
         CreateHeroEpicGreatWork(snapshot);
         CreateHeroAntiquitySite(owner, snapshot.GetClass(), location);
@@ -833,11 +907,11 @@ void Manager::OnUnitDestroyed(Unit* unit) {
 }
 
 // Linux XP2 RVA 0x2658ed0
-bool Manager::CreateHero(Int player, Int hero, PlotCoord location, Int building) {
+bool HeroesManager::CreateHero(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::PlotCoord location, Simulation::Heroes::Int building) {
     if (!IsAllowedToUse(player) || player == -1 || !world || !players.contains(player)) return false;
     const auto type = GetHeroClassUnitType(hero);
-    if (!contains(world->cities.grants.types, type)) return false;
-    auto& state = game(*this);
+    if (!Simulation::Heroes::contains(world->cities.grants.types, type)) return false;
+    auto& state = Simulation::Heroes::game(*this);
     const auto* plot = state.map ? state.map->GetPlot(location) : nullptr;
     if (!plot) return false;
     const auto key = world->cities.plots.at(plot->index).purchased;
@@ -846,17 +920,17 @@ bool Manager::CreateHero(Int player, Int hero, PlotCoord location, Int building)
     SetHeroClaimPlayer(hero, player);
     // The claim and building changes survive a failed unit allocation.
     if (!city) return false;
-    city->properties[city_hero].Set(hero);
+    city->properties[Simulation::Heroes::city_hero].Set(hero);
     const auto& effects = city->queue.effects;
     if (const auto* buildings = effects.buildings) {
-        const Int replacement = buildings->player ? buildings->player->GetBuildBuilding(building)
+        const Simulation::Heroes::Int replacement = buildings->player ? buildings->player->GetBuildBuilding(building)
             : buildings->build_building ? buildings->build_building(building) : building;
         if (replacement != -1) {
             const auto* rules = buildings->slot_rules;
             if (!rules && world->culture) rules = &world->culture->rules;
             if (!rules) throw std::logic_error("hero building needs Great Work rules");
             world->GreatWorks(*city).ChangeExtraGreatWorkSlots(replacement, hero_slot, 2, *rules);
-            if (contains(buildings->definitions, replacement) && name_override)
+            if (Simulation::Heroes::contains(buildings->definitions, replacement) && name_override)
                 name_override(*city, replacement, hero);
         }
     }
@@ -870,22 +944,22 @@ bool Manager::CreateHero(Int player, Int hero, PlotCoord location, Int building)
         auto& owner = players.at(id);
         owner.RebuildHeroDiscoveryOrder();
         if (project == -1) continue;
-        const ProductionItem item{ProductionKind::project, project};
+        const Simulation::ProductionItem item{Simulation::ProductionKind::project, project};
         const auto roster = world->cities.players.find(id);
         if (roster != world->cities.players.end()) {
             for (auto& [city_id, record] : roster->second.cities) {
                 auto& queue = record.queue;
                 if (!queue.HasProductionProgress(item)) continue;
-                const auto product = static_cast<Int>(
-                    (std::int64_t{whole(queue.GetProgress(item))} * whole(lost_claim_percent)) >> 8);
-                const auto salvage = static_cast<Int>(std::int64_t{product} * 256 / whole(100));
+                const auto product = static_cast<Simulation::Heroes::Int>(
+                    (std::int64_t{Simulation::Heroes::whole(queue.GetProgress(item))} * Simulation::Heroes::whole(lost_claim_percent)) >> 8);
+                const auto salvage = static_cast<Simulation::Heroes::Int>(std::int64_t{product} * 256 / Simulation::Heroes::whole(100));
                 owner.grants.RemoveProject(queue, project);
                 if (id == player || salvage <= 0) continue;
                 const auto active = state.turn_state(id).IsTurnActive();
                 const auto rules = active && queue.Front() && queue.effects.rules_for
-                    ? queue.effects.rules_for(*queue.Front()) : ProductionRules{};
-                queue.AddSalvageProgress(rules, salvage, active ? ProductionOwnerTurn::active
-                                                               : ProductionOwnerTurn::inactive);
+                    ? queue.effects.rules_for(*queue.Front()) : Simulation::ProductionRules{};
+                queue.AddSalvageProgress(rules, salvage, active ? Simulation::ProductionOwnerTurn::active
+                                                               : Simulation::ProductionOwnerTurn::inactive);
                 if (salvage_notice) salvage_notice(record, hero, salvage >> 8);
             }
         }
@@ -894,25 +968,20 @@ bool Manager::CreateHero(Int player, Int hero, PlotCoord location, Int building)
     return true;
 }
 
-} // namespace heroes
-} // namespace c6
-
-namespace c6::heroes {
-
 // Linux XP2 RVA 0x2655220
-void Manager::Initialize(city_transfer::World& parent) {
+void HeroesManager::Initialize(Simulation::CityTransfer::World& parent) {
     auto& roster = parent.cities.grants;
     if (roster.hero_manager && roster.hero_manager != this)
         throw std::logic_error("another hero manager owns the roster");
     world = &parent;
     roster.hero_manager = this;
-    archive_id = NotificationTarget{-1, 0x5a, 0}.GetBits();
+    archive_id = GameCore::Player::ComponentID{-1, 0x5a, 0}.GetBits();
     Reset(threshold);
     SubscribeToSignals();
 }
 
 // Linux XP2 RVA 0x2655da0
-void Manager::Uninitialize() {
+void HeroesManager::Uninitialize() {
     archive_id = UINT32_MAX;
     claimants.clear();
     valid.clear();
@@ -922,88 +991,92 @@ void Manager::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x2655360
-void Manager::SubscribeToSignals() {
+void HeroesManager::SubscribeToSignals() {
     if (!world || !IsActive()) return;
-    auto& s = game(*this).GetSignals();
+    auto& s = Simulation::Heroes::game(*this).GetSignals();
     UnsubscribeFromSignals();
     auto listen = [this](auto& signal, auto fn) { handles.emplace_back(signal.Subscribe(fn)); };
     listen(s.game_started, [this] { OnGameStarted(); });
-    listen(s.unit_initialized, [this](Unit* unit, const CityRecord* city) {
+    listen(s.unit_initialized, [this](Simulation::Heroes::Unit* unit, const Simulation::Heroes::CityRecord* city) {
         OnUnitInitialized(unit, city ? FindCity(city->GetOwner(), city->key.id) : nullptr);
     });
-    listen(s.unit_destroyed, [this](const Unit* unit) {
+    listen(s.unit_destroyed, [this](const Simulation::Heroes::Unit* unit) {
         if (unit) OnUnitDestroyed(world->cities.grants.players.at(unit->owner).FindByID(unit->id));
     });
-    listen(s.unit_trigger_goody_hut, [this](const Unit* unit, Int hut) {
+    listen(s.unit_trigger_goody_hut, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int hut) {
         if (const auto* rules = world->cities.yield_rules) OnUnitTriggerGoodyHut(unit, hut, *rules);
     });
-    listen(s.unit_property_changed, [this](Unit* unit, auto key) { OnUnitPropertyChanged(unit, key); });
-    listen(s.encounter_unit, [this](Int player, Int type) { OnEncounterUnit(player, type); });
-    listen(s.gave_influence_token, [this](Int from, Int to, Int count, Int, bool) {
-        auto& state = game(*this);
-        if (contains(state.players, from) && contains(state.players, to))
+    listen(s.unit_property_changed, [this](Simulation::Heroes::Unit* unit, auto key) { OnUnitPropertyChanged(unit, key); });
+    listen(s.encounter_unit, [this](Simulation::Heroes::Int player, Simulation::Heroes::Int type) { OnEncounterUnit(player, type); });
+    listen(s.gave_influence_token, [this](Simulation::Heroes::Int from, Simulation::Heroes::Int to, Simulation::Heroes::Int count, Simulation::Heroes::Int, bool) {
+        auto& state = Simulation::Heroes::game(*this);
+        if (Simulation::Heroes::contains(state.players, from) && Simulation::Heroes::contains(state.players, to))
             OnPlayerGaveInfluenceToken(state.GetPlayer(from), state.GetPlayer(to), count);
     });
-    listen(s.city_conquered, [this](Int, const CityRecord* city) {
+    listen(s.city_conquered, [this](Simulation::Heroes::Int, const Simulation::Heroes::CityRecord* city) {
         if (city) OnCityConquered(FindCity(city->GetOwner(), city->key.id));
     });
     listen(s.combat_occurred, [this](const auto& results) { OnCombatOcurred(results); });
-    listen(s.player_era_changed, [this](Int id, Int, Int) { OnPlayerChangedEra(id); });
-    listen(s.tech_researched, [this](Int id, Int) {
+    listen(s.player_era_changed, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int, Simulation::Heroes::Int) { OnPlayerChangedEra(id); });
+    listen(s.tech_researched, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int) {
         if (players.contains(id)) OnTechnologyResearched(&players.at(id));
     });
-    listen(s.district_constructed, [this](const DistrictWork* district, bool) {
+    listen(s.district_constructed, [this](const Simulation::DistrictWork* district, bool) {
         if (!district) return;
         if (district->state.owner) OnDistrictConstructed(*district->state.owner);
         else if (const auto* rules = world->cities.yield_rules) OnDistrictConstructed(district->GetOwner(*rules));
     });
-    listen(s.artifact_extracted, [this](const Unit* unit, const Map::Plot* plot, Int work) {
+    listen(s.artifact_extracted, [this](const Simulation::Heroes::Unit* unit, const GameCore::Map::IInstance::Plot* plot, Simulation::Heroes::Int work) {
         OnArtifactExtracted(unit, plot, work);
     });
-    listen(s.check_new_faith_purchases, [this](Int id, Int current, Int previous) {
+    listen(s.check_new_faith_purchases, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int current, Simulation::Heroes::Int previous) {
         OnCheckNewFaithPurchases(id, current, previous);
     });
-    listen(s.find_wonder, [this](Int id, Int feature, PlotCoord) { OnFindWonder(id, feature); });
-    listen(s.find_new_continent, [this](Int id, Int continent) { OnFindNewContinent(id, continent); });
-    listen(s.unit_find_wonder, [this](const Unit* unit, Int feature, PlotCoord p) { OnUnitFindWonder(unit, feature, p); });
-    listen(s.unit_find_new_continent, [this](const Unit* unit, Int continent) { OnUnitFindNewContinent(unit, continent); });
+    listen(s.find_wonder, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int feature, Simulation::PlotCoord) { OnFindWonder(id, feature); });
+    listen(s.find_new_continent, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int continent) { OnFindNewContinent(id, continent); });
+    listen(s.unit_find_wonder, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int feature, Simulation::PlotCoord p) { OnUnitFindWonder(unit, feature, p); });
+    listen(s.unit_find_new_continent, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int continent) { OnUnitFindNewContinent(unit, continent); });
 }
 
 // Linux XP2 RVA 0x2655df0
-void Manager::UnsubscribeFromSignals() {
+void HeroesManager::UnsubscribeFromSignals() {
     for (auto& release : handles) release();
     handles.clear();
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269b9a0
-void Player::Initialize(initialization::Player& parent) {
-    if (&parent != &grants.player || &game(manager).players.at(id) != &parent)
+void Heroes::Initialize(Instance& parent) {
+    if (&parent != &grants.player || &Simulation::Heroes::game(manager).players.at(id) != &parent)
         throw std::invalid_argument("heroes require their owning player");
     archive_id = parent.IsParticipant()
-        ? NotificationTarget{static_cast<std::int16_t>(id), 0x5b, 0}.GetBits() : UINT32_MAX;
+        ? ComponentID{static_cast<std::int16_t>(id), 0x5b, 0}.GetBits() : UINT32_MAX;
     Reset();
     if (!IsAllowedToUse()) return;
     SubscribeToSignals();
-    const Int index = ProjectDefinitions{manager.projects}.FindIndex("PROJECT_DISCOVER_NEXT_HERO");
+    const Simulation::Heroes::Int index = Simulation::ProjectDefinitions{manager.projects}.FindIndex("PROJECT_DISCOVER_NEXT_HERO");
     if (index != -1) discovery_project = index;
 }
 
 // Linux XP2 RVA 0x269bb90
-void Player::SubscribeToSignals() {
+void Heroes::SubscribeToSignals() {
     if (!manager.world || !IsAllowedToUse()) return;
-    auto& s = game(manager).GetSignals();
+    auto& s = Simulation::Heroes::game(manager).GetSignals();
     UnsubscribeFromSignals();
     handles.emplace_back(s.player_initialized.Subscribe([this](auto* player) { OnPlayerInitialized(player); }));
     handles.emplace_back(s.player_property_changed.Subscribe(
-        [this](auto* player, auto key, Int delta) { OnPlayerPropertyChanged(player, key, delta); }));
+        [this](auto* player, auto key, Simulation::Heroes::Int delta) { OnPlayerPropertyChanged(player, key, delta); }));
     handles.emplace_back(s.city_property_changed.Subscribe(
-        [this](auto* city, auto key, Int delta) { OnCityPropertyChanged(city, key, delta); }));
+        [this](auto* city, auto key, Simulation::Heroes::Int delta) { OnCityPropertyChanged(city, key, delta); }));
     handles.emplace_back(s.building_constructed.Subscribe(
-        [this](auto* city, Int type, Int plot, bool original) { OnBuildingConstructed(city, type, plot, original); }));
+        [this](auto* city, Simulation::Heroes::Int type, Simulation::Heroes::Int plot, bool original) { OnBuildingConstructed(city, type, plot, original); }));
 }
 
 // Linux XP2 RVA 0x269bdb0
-void Player::Uninitialize() {
+void Heroes::Uninitialize() {
     archive_id = UINT32_MAX;
     discovered.clear();
     influence_chance.clear();
@@ -1014,29 +1087,33 @@ void Player::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x269be30
-void Player::UnsubscribeFromSignals() {
+void Heroes::UnsubscribeFromSignals() {
     for (auto& release : handles) release();
     handles.clear();
 }
 
 // Linux XP2 RVA 0x269da30
-void Player::OnPlayerInitialized(initialization::Player* player) {
+void Heroes::OnPlayerInitialized(Instance* player) {
     if (player == &grants.player && IsAllowedToUse() && order.empty()) RebuildHeroDiscoveryOrder();
 }
 
 // Linux XP2 RVA 0x269de80
-void Player::OnBuildingConstructed(CityRecord* city, Int building, Int, bool) {
+void Heroes::OnBuildingConstructed(Simulation::Heroes::CityRecord* city, Simulation::Heroes::Int building, Simulation::Heroes::Int, bool) {
     if (!city || city->GetOwner() != id || building == -1 || discovery_project == -1) return;
-    const auto* def = ProjectDefinitions::At(manager.projects, discovery_project);
+    const auto* def = Simulation::ProjectDefinitions::At(manager.projects, discovery_project);
     if (def && def->required_building == building) RefreshHeroDiscoveryProject();
 }
 
-static void change_lifespan(Player& player, Int delta, const CityRecord* city) {
+} // namespace GameCore::Player
+
+namespace Simulation::Heroes {
+
+static void change_lifespan(GameCore::Player::Heroes& player, Int delta, const CityRecord* city) {
     auto& manager = player.manager;
     auto& roster = manager.world->cities.grants;
     if (!roster.players.contains(player.id)) return;
     for (auto& [key, unit] : roster.players.at(player.id).units) {
-        if (!RosterHero{&unit}.IsHero()) continue;
+        if (!GameCore::Unit::Hero{&unit}.IsHero()) continue;
         if (city) {
             const auto hero = manager.GetUnitHeroClassType(unit.type);
             if (hero == -1 || manager.GetHeroOriginCityID(hero) != city->GetComponentID()) continue;
@@ -1051,53 +1128,69 @@ static void change_lifespan(Player& player, Int delta, const CityRecord* city) {
     }
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269da70
-void Player::OnPlayerPropertyChanged(const initialization::Player* player, std::uint32_t key, Int delta) {
-    if (player && player->GetID() == id && key == 0x625f6199) change_lifespan(*this, delta, nullptr);
+void Heroes::OnPlayerPropertyChanged(const Instance* player, std::uint32_t key, Simulation::Heroes::Int delta) {
+    if (player && player->GetID() == id && key == 0x625f6199) Simulation::Heroes::change_lifespan(*this, delta, nullptr);
 }
 
 // Linux XP2 RVA 0x269dc40
-void Player::OnCityPropertyChanged(const CityRecord* city, std::uint32_t key, Int delta) {
-    if (city && city->GetOwner() == id && key == 0xabe36d13) change_lifespan(*this, delta, city);
+void Heroes::OnCityPropertyChanged(const Simulation::Heroes::CityRecord* city, std::uint32_t key, Simulation::Heroes::Int delta) {
+    if (city && city->GetOwner() == id && key == 0xabe36d13) Simulation::Heroes::change_lifespan(*this, delta, city);
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x26585d0
-void Manager::OnPlayerGaveInfluenceToken(const initialization::Player* from,
-                                         const initialization::Player* to, Int count) {
-    if (!from || !to || count <= 0 || !game(*this).IsMajor(from->GetID())) return;
+void HeroesManager::OnPlayerGaveInfluenceToken(const GameCore::Player::Instance* from,
+                                         const GameCore::Player::Instance* to, Simulation::Heroes::Int count) {
+    if (!from || !to || count <= 0 || !Simulation::Heroes::game(*this).IsMajor(from->GetID())) return;
     if (auto it = players.find(from->GetID()); it != players.end())
         it->second.InfluenceCityStateAttemptDiscoverHero(to, false);
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x269cf90
-Int Player::InfluenceCityStateAttemptDiscoverHero(const initialization::Player* to, bool force) {
+Simulation::Heroes::Int Heroes::InfluenceCityStateAttemptDiscoverHero(const Instance* to, bool force) {
     if (!to || std::uint32_t(to->GetID()) >= 64 || !CanDiscoverHeroes()) return -1;
-    auto& state = game(manager);
+    auto& state = Simulation::Heroes::game(manager);
     if (grants.player.IsAI(state.config) && (!manager.attempt || !manager.attempt(id))) return -1;
     const auto target = to->GetID();
     const auto* orders = state.GetSignals().envoys;
     if (!orders) throw std::logic_error("hero discovery requires live influence");
     bool first = false;
-    if (orders->GetSuzerain(target) == id && contains(suzerain_count, target)) {
+    if (orders->GetSuzerain(target) == id && Simulation::Heroes::contains(suzerain_count, target)) {
         auto& count = suzerain_count[target];
-        count = add_strength(count, 1);
+        count = Simulation::add_strength(count, 1);
         first = count == 1;
     }
     if (!force) {
-        Int roll = chance(*this, first ? manager.suzerain_percent : manager.influence_percent);
+        Simulation::Heroes::Int roll = Simulation::Heroes::chance(*this, first ? manager.suzerain_percent : manager.influence_percent);
         if (!first) {
             auto& progress = influence_chance.at(target);
-            roll = add_strength(whole(progress), roll);
+            roll = Simulation::add_strength(Simulation::Heroes::whole(progress), roll);
             progress = roll >> 8;
         }
-        if (roll < whole(100) && (roll >> 8) < state.gameplay.Get(100)) return -1;
+        if (roll < Simulation::Heroes::whole(100) && (roll >> 8) < state.gameplay.Get(100)) return -1;
     }
-    const auto hero = discover_next(*this, {first ? 4 : 3, target});
+    const auto hero = Simulation::Heroes::discover_next(*this, {first ? 4 : 3, target});
     if (hero != -1 && !first && !force) influence_chance.at(target) = 0;
     return hero;
 }
 
-static void discovery_gold(Manager& manager, const Unit* unit, std::uint32_t key) {
+} // namespace GameCore::Player
+
+namespace Simulation::Heroes {
+
+static void discovery_gold(GameCore::Game::HeroesManager& manager, const Unit* unit, std::uint32_t key) {
     if (!unit || unit->hero_class == -1) return;
     const auto amount = property(unit->GetDynamicProperties(), key);
     if (amount <= 0) return;
@@ -1108,18 +1201,22 @@ static void discovery_gold(Manager& manager, const Unit* unit, std::uint32_t key
     cities.grants.GrantYield(unit->owner, types.gold, whole(amount), types);
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2657600
-void Manager::OnUnitFindWonder(const Unit* unit, Int, PlotCoord) {
-    discovery_gold(*this, unit, 0x78610348);
+void HeroesManager::OnUnitFindWonder(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int, Simulation::PlotCoord) {
+    Simulation::Heroes::discovery_gold(*this, unit, 0x78610348);
 }
 
 // Linux XP2 RVA 0x2657720
-void Manager::OnUnitFindNewContinent(const Unit* unit, Int) {
-    discovery_gold(*this, unit, 0x3f3a5b90);
+void HeroesManager::OnUnitFindNewContinent(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int) {
+    Simulation::Heroes::discovery_gold(*this, unit, 0x3f3a5b90);
 }
 
 // Linux XP2 RVA 0x2658660
-bool Manager::CanResurrectKill(const Unit* hero, const Unit* victim) const {
+bool HeroesManager::CanResurrectKill(const Simulation::Heroes::Unit* hero, const Simulation::Heroes::Unit* victim) const {
     if (!hero || !victim) return false;
     const auto& grants = world->cities.grants;
     if (grants.players.at(hero->owner).movement.units.at(hero->id).GetDomain() !=
@@ -1127,19 +1224,19 @@ bool Manager::CanResurrectKill(const Unit* hero, const Unit* victim) const {
         victim->hero_class != -1 || victim->IsGreatPerson()) return false;
     const auto* def = victim->GetDefinition(grants);
     if (!def || def->promotion_class.empty()) return true;
-    const auto hash = initialization::MakeHash(def->promotion_class.c_str());
+    const auto hash = GameCore::Utilities::MakeHash(def->promotion_class.c_str());
     return hash != 0xf3d8b4e2 && hash != 0x0d3ca786;
 }
 
 // Linux XP2 RVA 0x26586f0
-void Manager::ResurrectKill(const Unit* hero, const Unit* victim, PlotCoord location, Int damage) const {
+void HeroesManager::ResurrectKill(const Simulation::Heroes::Unit* hero, const Simulation::Heroes::Unit* victim, Simulation::PlotCoord location, Simulation::Heroes::Int damage) const {
     if (!hero || !victim || hero->hero_class == -1) return;
     const auto& props = hero->GetDynamicProperties();
     const auto found = props.find(0xf989c41b);
     if (found == props.end() || !found->second) return;
     const auto owner = hero->owner, type = victim->type;
     auto& grants = world->cities.grants;
-    auto* unit = grants.InitUnit(owner, type, initialization::invalid);
+    auto* unit = grants.InitUnit(owner, type, Simulation::Initialization::invalid);
     const auto zombie = grants.FindIndex("UNIT_MODE_ZOMBIE");
     if (!unit) return;
     grants.Set(*unit, location, 0, 0);
@@ -1156,7 +1253,7 @@ void Manager::ResurrectKill(const Unit* hero, const Unit* victim, PlotCoord loca
 }
 
 // XP2 pending 0x2654b60
-const GameCore::Game::HeroesManager & Manager::Get() {
+const GameCore::Game::HeroesManager & HeroesManager::Get() {
     /* XP2 assembly
     0x2654b60: push   rax
     0x2654b61: call   1dfea70 <GameCore::Game::GetInstance()@plt>
@@ -1171,23 +1268,23 @@ const GameCore::Game::HeroesManager & Manager::Get() {
 }
 
 // Linux XP2 RVA 0x2654c20
-std::unique_ptr<Manager> Manager::CreateComponent(const identity::Context& context) {
-    return std::make_unique<Manager>(context);
+std::unique_ptr<HeroesManager> HeroesManager::CreateComponent(const Simulation::Identity::Context& context) {
+    return std::make_unique<HeroesManager>(context);
 }
 
 // Linux XP2 RVA 0x2654c90
-Manager::Manager(const identity::Context& context)
+HeroesManager::HeroesManager(const Simulation::Identity::Context& context)
     : context(context), low_lifespan_threshold(10),
-      goody_hut(initialization::MakeHash("IMPROVEMENT_GOODY_HUT")) {}
+      goody_hut(GameCore::Utilities::MakeHash("IMPROVEMENT_GOODY_HUT")) {}
 
 // Linux XP2 RVA 0x26550c0
 // Linux XP2 RVA 0x26551e0
-Manager::~Manager() {
+HeroesManager::~HeroesManager() {
     UnsubscribeFromSignals();
 }
 
 // XP2 pending 0x2655c50
-void Manager::InitializeLogging() {
+void HeroesManager::InitializeLogging() {
     /* XP2 assembly
     0x2655c50: push   r15
     0x2655c52: push   r14
@@ -1281,7 +1378,7 @@ void Manager::InitializeLogging() {
 }
 
 // XP2 pending 0x2656090
-const GameCore::Game::Instance * Manager::GetParent() const {
+const GameCore::Game::Instance * HeroesManager::GetParent() const {
     /* XP2 assembly
     0x2656090: mov    rax,QWORD PTR [rdi+0x8]
     0x2656094: ret
@@ -1290,7 +1387,7 @@ const GameCore::Game::Instance * Manager::GetParent() const {
 }
 
 // XP2 pending 0x26560a0
-GameCore::Game::Instance * Manager::EditParent() {
+GameCore::Game::Instance * HeroesManager::EditParent() {
     /* XP2 assembly
     0x26560a0: mov    rax,QWORD PTR [rdi+0x8]
     0x26560a4: ret
@@ -1299,13 +1396,13 @@ GameCore::Game::Instance * Manager::EditParent() {
 }
 
 // Linux XP2 RVA 0x2657370
-void Manager::OnArtifactExtracted(const Unit* unit, const Map::Plot*, Int work) {
+void HeroesManager::OnArtifactExtracted(const Simulation::Heroes::Unit* unit, const GameCore::Map::IInstance::Plot*, Simulation::Heroes::Int work) {
     if (!archaeology || !archaeology->work_definitions || !archaeology->culture.objects) return;
     const auto* row = archaeology->work_definitions->At(work);
     if (!row || !row->GetGreatWorkObjectReference()) return;
     const auto object = row->GetGreatWorkObjectReference()->GetCollectionIndex();
-    if (static_cast<Int>(object) != archaeology->culture.objects->hero) return;
-    Int hero = -1;
+    if (static_cast<Simulation::Heroes::Int>(object) != archaeology->culture.objects->hero) return;
+    Simulation::Heroes::Int hero = -1;
     for (const auto& [index, def] : classes) {
         if (def.artifact_hash == row->GetTypeHash()) {
             hero = index;
@@ -1316,24 +1413,24 @@ void Manager::OnArtifactExtracted(const Unit* unit, const Map::Plot*, Int work) 
 }
 
 // Linux XP2 RVA 0x2657840
-void Manager::OnCheckNewFaithPurchases(Int player, Int new_q8, Int old_q8) {
+void HeroesManager::OnCheckNewFaithPurchases(Simulation::Heroes::Int player, Simulation::Heroes::Int new_q8, Simulation::Heroes::Int old_q8) {
     if (player == -1 || !IsAllowedToUse(player) || !world) return;
     const auto owner = world->cities.players.find(player);
     if (owner == world->cities.players.end()) return;
     for (const auto& [id, city] : owner->second.cities) {
-        const Int hero = property(city.properties, city_hero, -1);
+        const Simulation::Heroes::Int hero = Simulation::Heroes::property(city.properties, Simulation::Heroes::city_hero, -1);
         if (hero == -1) continue;
-        const Int type = GetHeroClassUnitType(hero);
+        const Simulation::Heroes::Int type = GetHeroClassUnitType(hero);
         if (type == -1 || !city.queue.CanTrain(type, 0, false)) continue;
         const auto it = purchases.find({player, id});
         if (it == purchases.end() || !it->second || &it->second->queue != &city.queue) continue;
-        const Int cost = whole(it->second->GetUnitPurchaseCost(PurchaseYield::faith, type, 0));
+        const Simulation::Heroes::Int cost = Simulation::Heroes::whole(it->second->GetUnitPurchaseCost(Simulation::PurchaseYield::faith, type, 0));
         if (cost > old_q8 && cost <= new_q8 && faith_notice) faith_notice(city, hero);
     }
 }
 
 // XP2 pending 0x2657a00
-void Manager::LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerTypes ePlayer, String::Basic sEvent) const {
+void HeroesManager::LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerTypes ePlayer, String::Basic sEvent) const {
     /* XP2 assembly
     0x2657a00: push   rbp
     0x2657a01: push   r15
@@ -1435,7 +1532,7 @@ void Manager::LogEvent(GameCore::HeroClassTypes eHeroClass, GameCore::PlayerType
 }
 
 // XP2 pending 0x2657c60
-void Manager::SendHeroClaimedByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
+void HeroesManager::SendHeroClaimedByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
     /* XP2 assembly
     0x2657c60: push   rbp
     0x2657c61: push   r15
@@ -1631,7 +1728,7 @@ void Manager::SendHeroClaimedByPlayerNotifications(const GameCore::Player::Insta
 }
 
 // XP2 pending 0x2658210
-void Manager::SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const {
+void HeroesManager::SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHeroUnit, const GameCore::PlotCoord & kLocation, const bool bKilled) const {
     /* XP2 assembly
     0x2658210: push   rbp
     0x2658211: push   r15
@@ -1822,7 +1919,7 @@ void Manager::SendHeroExpiredNotifications(const GameCore::Unit::Instance & pkHe
 }
 
 // XP2 pending 0x2658530
-void Manager::OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::Player::Instance * pkSecondPlayer) {
+void HeroesManager::OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::Player::Instance * pkSecondPlayer) {
     /* XP2 assembly
     0x2658530: ret
     */
@@ -1830,7 +1927,7 @@ void Manager::OnMetPlayer(GameCore::Player::Instance * pkFirstPlayer, GameCore::
 }
 
 // XP2 pending 0x2658840
-void Manager::SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const {
+void HeroesManager::SendCanFaithPurchaseHeroNotification(const GameCore::City::Instance & kCity, const GameCore::Definition::HeroClass & kHeroInfo) const {
     /* XP2 assembly
     0x2658840: push   rbp
     0x2658841: push   rbx
@@ -1891,7 +1988,7 @@ void Manager::SendCanFaithPurchaseHeroNotification(const GameCore::City::Instanc
 }
 
 // XP2 pending 0x2658930
-void Manager::SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
+void HeroesManager::SendHeroRecalledByPlayerNotifications(const GameCore::Player::Instance & kClaimingPlayer, const GameCore::Definition::HeroClass & kHeroInfo, const GameCore::PlotCoord & kLocation) const {
     /* XP2 assembly
     0x2658930: push   rbp
     0x2658931: push   r15
@@ -2070,7 +2167,7 @@ void Manager::SendHeroRecalledByPlayerNotifications(const GameCore::Player::Inst
 }
 
 // XP2 pending 0x2658c00
-bool Manager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const {
+bool HeroesManager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const {
     /* XP2 assembly
     0x2658c00: xor    eax,eax
     0x2658c02: ret
@@ -2079,9 +2176,9 @@ bool Manager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const {
 }
 
 // Linux XP2 RVA 0x2659c60
-bool Manager::CanStartCommand(std::uint32_t hash, const Unit* unit, std::uint32_t activity) const {
+bool HeroesManager::CanStartCommand(std::uint32_t hash, const Simulation::Heroes::Unit* unit, std::uint32_t activity) const {
     if (!unit || unit->operations.IsDelayedDeath() ||
-        (human.contains(unit->owner) && activity != skip_turn::awake) ||
+        (human.contains(unit->owner) && activity != Simulation::SkipTurn::awake) ||
         unit->hero_class == -1 || !classes.contains(unit->hero_class)) return false;
     for (const auto& row : commands)
         if (row.hash == hash && row.hero == unit->hero_class) return !row.passive.value_or(false);
@@ -2089,7 +2186,7 @@ bool Manager::CanStartCommand(std::uint32_t hash, const Unit* unit, std::uint32_
 }
 
 // XP2 pending 0x265a680
-Manager::HeroTrackingData::HeroTrackingData() {
+HeroesManager::HeroTrackingData::HeroTrackingData() {
     /* XP2 assembly
     0x265a680: movaps xmm0,XMMWORD PTR [rip+0x8969b9]        # 2ef1040 <typeinfo name for GameCore::Message::Slot<GameCore::Game::Economic::Manager, void, GameCore::Player::Instance*, GameCore::ResourceTypes>(GameCore::Game::Economic::Manager*, void (GameCore::Game::Economic::Manager::*)(GameCore::Player::Instance*, GameCore::ResourceTypes))::{lambda(GameCore::Player::Instance*, GameCore::ResourceTypes)#1}+0xa0>
     0x265a687: movups XMMWORD PTR [rdi],xmm0
@@ -2099,7 +2196,7 @@ Manager::HeroTrackingData::HeroTrackingData() {
 }
 
 // XP2 pending 0x265a700
-Manager::HeroTrackingData::~HeroTrackingData() {
+HeroesManager::HeroTrackingData::~HeroTrackingData() {
     /* XP2 assembly
     0x265a700: ret
     */
@@ -2107,7 +2204,7 @@ Manager::HeroTrackingData::~HeroTrackingData() {
 }
 
 // XP2 pending 0x265a630
-Manager::PlayerHeroesTrackingData::PlayerHeroesTrackingData() {
+HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData() {
     /* XP2 assembly
     0x265a630: mov    eax,0xffffffff
     0x265a635: movd   xmm0,eax
@@ -2118,19 +2215,19 @@ Manager::PlayerHeroesTrackingData::PlayerHeroesTrackingData() {
 }
 
 // XP2 pending 0x265a670
-Manager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() {
+HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() {
     /* XP2 assembly
     0x265a670: ret
     */
     ::xp2::unimplemented(0x265a670);
 }
 
-} // namespace c6::heroes
+} // namespace GameCore::Game
 
-namespace c6::heroes {
+namespace GameCore::Player {
 
 // XP2 pending 0x269df60
-AutoVariableString Claim::toString() const {
+AutoVariableString HeroClaimData::toString() const {
     /* XP2 assembly
     0x269df60: push   r14
     0x269df62: push   rbx
@@ -2162,12 +2259,8 @@ AutoVariableString Claim::toString() const {
     ::xp2::unimplemented(0x269df60);
 }
 
-} // namespace c6::heroes
-
-namespace c6::heroes {
-
 // XP2 pending 0x265b010
-GameCore::Player::HeroDiscoveryWeightArray Player::GetDiscoveryOrder() const {
+GameCore::Player::HeroDiscoveryWeightArray Heroes::GetDiscoveryOrder() const {
     /* XP2 assembly
     0x265b010: push   rbx
     0x265b011: mov    rbx,rdi
@@ -2181,16 +2274,16 @@ GameCore::Player::HeroDiscoveryWeightArray Player::GetDiscoveryOrder() const {
 }
 
 // Linux XP2 RVA 0x269b610
-Player::Player(Manager& manager, Int owner, player_effects::Grants& grants, stats::Stats& stats)
+Heroes::Heroes(GameCore::Game::HeroesManager& manager, Simulation::Heroes::Int owner, Simulation::PlayerEffects::Grants& grants, Stats& stats)
     : manager(manager), id(owner), grants(grants), stats(stats), discovery_project(-1), hut_chance(0) {}
 
 // Linux XP2 RVA 0x269b910
-Player::~Player() {
+Heroes::~Heroes() {
     UnsubscribeFromSignals();
 }
 
 // XP2 pending 0x269c3c0
-String::Basic Player::DiscoveryOrderToString() const {
+String::Basic Heroes::DiscoveryOrderToString() const {
     /* XP2 assembly
     0x269c3c0: push   rbp
     0x269c3c1: push   r15
@@ -2358,7 +2451,7 @@ String::Basic Player::DiscoveryOrderToString() const {
 }
 
 // XP2 pending 0x269cad0
-bool Player::AIAttemptDiscoverHero() {
+bool Heroes::AIAttemptDiscoverHero() {
     /* XP2 assembly
     0x269cad0: push   rbp
     0x269cad1: push   r15
@@ -2469,7 +2562,7 @@ bool Player::AIAttemptDiscoverHero() {
 }
 
 // XP2 pending 0x269d7f0
-bool Player::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
+bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     /* XP2 assembly
     0x269d7f0: push   rbp
     0x269d7f1: push   r15
@@ -2546,29 +2639,29 @@ bool Player::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     ::xp2::unimplemented(0x269d7f0);
 }
 
-} // namespace c6::heroes
+} // namespace GameCore::Player
 
-namespace c6::heroes {
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x265af40
-RosterHero::RosterHero(const RosterHero& source)
+Hero::Hero(const Hero& source)
     : unit(source.unit), value(Value{source.GetClass(), source.GetOriginCityID()}) {}
 
 // Linux XP2 RVA 0x265afb0
-RosterHero::~RosterHero() = default;
+Hero::~Hero() = default;
 
 // Linux XP2 RVA 0x265b2c0
-const Unit* RosterHero::GetUnit() const {
+const Simulation::Heroes::Unit* Hero::GetUnit() const {
     return unit;
 }
 
 // Linux XP2 RVA 0x2c1bbe0
-RosterHero::RosterHero() : unit(nullptr), value(Value{}) {
+Hero::Hero() : unit(nullptr), value(Value{}) {
     Reset();
 }
 
 // XP2 pending 0x2c1bd40
-AutoVariableString RosterHero::toString() const {
+AutoVariableString Hero::toString() const {
     /* XP2 assembly
     0x2c1bd40: push   r14
     0x2c1bd42: push   rbx
@@ -2599,7 +2692,7 @@ AutoVariableString RosterHero::toString() const {
 }
 
 // XP2 pending 0x2c2d5d0
-GameCore::Unit::Hero & RosterHero::Assign(const GameCore::Unit::Hero &) {
+GameCore::Unit::Hero & Hero::Assign(const GameCore::Unit::Hero &) {
     /* XP2 assembly
     0x2c2d5d0: push   r14
     0x2c2d5d2: push   rbx
@@ -2623,7 +2716,7 @@ GameCore::Unit::Hero & RosterHero::Assign(const GameCore::Unit::Hero &) {
 }
 
 // XP2 pending 0x2c40820
-GameCore::Unit::Hero & RosterHero::Assign(GameCore::Unit::Hero &&) {
+GameCore::Unit::Hero & Hero::Assign(GameCore::Unit::Hero &&) {
     /* XP2 assembly
     0x2c40820: push   r14
     0x2c40822: push   rbx
@@ -2646,4 +2739,4 @@ GameCore::Unit::Hero & RosterHero::Assign(GameCore::Unit::Hero &&) {
     ::xp2::unimplemented(0x2c40820);
 }
 
-} // namespace c6::heroes
+} // namespace GameCore::Unit

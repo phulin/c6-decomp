@@ -12,7 +12,7 @@ struct Variants1 {
 };
 }
 
-namespace c6::initialization { struct Initializer; }
+namespace Simulation::Initialization { struct Initializer; }
 
 namespace GameCore::Cache::City {
 
@@ -33,14 +33,14 @@ public:
     };
 
     Trade(GameCore::Cache::City::Instance * pkParent);
-    void Initialize(const GameCore::City::Trade* city, bool, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    void Initialize(const GameCore::City::Trade* city, bool, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players);
     // DWARF: static void Fill(const GameCore::City::Trade * pkCityTrade, GameCore::Cache::City::Trade::Values & kValues);
-    static void Fill(const GameCore::City::Trade* city, Values& values, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
-    void Update(const GameCore::City::Trade* city, bool, bool syncCheck, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    static void Fill(const GameCore::City::Trade* city, Values& values, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players);
+    void Update(const GameCore::City::Trade* city, bool, bool syncCheck, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players);
     // DWARF: static void Check(const GameCore::City::Trade * pkCityTrade, const GameCore::Cache::City::Trade::Values & kValues);
-    static void Check(const GameCore::City::Trade* city, const Values&, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    static void Check(const GameCore::City::Trade* city, const Values&, GameCore::Trade::Manager& trade, const Simulation::Initialization::Initializer& players);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
-    static void Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Reflection::CityRouteInfo1& values, c6::trade::Manager& trade);
+    static void Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Reflection::CityRouteInfo1& values, GameCore::Trade::Manager& trade);
     GameCore::Cache::City::Instance * GetCity() const;
     bool HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const;
     bool HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const;

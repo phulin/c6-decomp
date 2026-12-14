@@ -14,7 +14,7 @@
 #include "GameCore/Player/Stats.hpp"
 
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include <algorithm>
 
 namespace GameCore::AI::Operation {
@@ -501,7 +501,7 @@ bool OperationTeam::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDTyp
 OperationTeam::OperationTeam()
     : m_player(nullptr), m_teamDef(nullptr), m_isAtMinimums(false), m_isReady(false),
       m_isFullStrength(false), m_neededUnit{-1}, m_hasEnemiesNear(false) {
-    m_opPositions.fill(c6::PlotCoord::Default());
+    m_opPositions.fill(Simulation::PlotCoord::Default());
 }
 
 // Linux XP2 RVA 0x215e2f0
@@ -510,11 +510,11 @@ OperationTeam::~OperationTeam() = default;
 // Linux XP2 RVA 0x215e350
 bool OperationTeam::IsReady(const GameCore::Player::Instance * player, bool isEmergency) const {
     if (!isEmergency || m_isReady) return m_isReady;
-    const auto target = c6::PlotCoord::Copy(m_opPositions[1]);
+    const auto target = Simulation::PlotCoord::Copy(m_opPositions[1]);
     const auto* units = player->GetUnits();
     const auto& map = *player->game->map;
     for (auto id : m_teamMembers) {
-        const auto* unit = c6::RecycledIDContainer<const Unit::Instance>::Find(units->units, id);
+        const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(units->units, id);
         if (unit && map.GetPlotDistance(target, unit->GetLocation()) < 4) return true;
     }
     return m_isReady;
@@ -526,7 +526,7 @@ bool OperationTeam::IsFullStrengfth(const Player::Instance*, bool) const {
 }
 
 // Linux XP2 RVA 0x215e420
-int OperationTeam::UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits) {
+int OperationTeam::UpdateUnits(unsigned controllingTree, FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits) {
     if (!m_player) return 0;
     auto find = [&](unsigned id) { return m_player->EditUnits()->FindByID(id); };
     if (controllingTree != UINT32_MAX) {
@@ -554,7 +554,7 @@ int OperationTeam::UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enem
         auto* unit = find(id);
         if (!unit) continue;
         const auto& type = m_player->game->grants->types.at(unit->GetType());
-        const c6::stats::Unit stats{unit->health, unit->GetType(), type.domain, type.ranged,
+        const Simulation::Stats::Unit stats{unit->health, unit->GetType(), type.domain, type.ranged,
                                     type.bombard, unit->hero_ranged_modifier};
         strength += unsigned(std::max(unit->health.GetCombat(false), stats.GetRangedCombat()));
         strength -= unsigned(int(float(stats.GetDamage()) * .1f));
@@ -562,7 +562,7 @@ int OperationTeam::UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enem
             const auto& req = requirements[i];
             if (hasTag(*unit, req.UnitTagHash)) {
                 if (req.ReconsiderUntilReady && !lockTeams &&
-                    c6::formation_commands::GetUnitCount(*m_player->GetUnits()->movement.GetFormation(id)) == 1) {
+                    Simulation::FormationCommands::GetUnitCount(*m_player->GetUnits()->movement.GetFormation(id)) == 1) {
                     unit->controller = UINT32_MAX;
                     if (m_player->ai_control) {
                         auto* view = m_player->GetAiControlManager().findUnit(id);
@@ -601,10 +601,10 @@ int OperationTeam::UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enem
     }
     auto enough = [&](float multiplier) {
         if (multiplier == 0) return true;
-        c6::FixedPointT<8> factor;
+        FixedPointT<8> factor;
         factor = multiplier;
         const auto extra = m_player->GetMilitaryAI().GetOperationAdvantage(factor, enemy, enemyStrength);
-        return int(strength) >= c6::FixedPointT<8>::AsInt(int(unsigned(extra.raw) + unsigned(enemyStrength.raw)));
+        return int(strength) >= FixedPointT<8>::AsInt(int(unsigned(extra.raw) + unsigned(enemyStrength.raw)));
     };
     m_isReady = m_isAtMinimums && enough(m_teamDef->StrengthAdvantage);
     m_isFullStrength = m_isReady && enough(m_teamDef->OngoingStrengthAdvantage);
@@ -2776,14 +2776,14 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
     for (unsigned id : m_teamMembers) {
         const auto* unit = m_player->EditUnits()->FindByID(id);
         if (!unit || unit->operations.IsDelayedDeath()) continue;
-        x += c6::Hexspace::PlotXToX(unit->GetLocation());
+        x += Simulation::Hexspace::PlotXToX(unit->GetLocation());
         y += unit->GetLocation().y;
         ++count;
         if (m_player->GetTargets().GetTargetList().size())
             throw std::logic_error("operation target reachability and combat scan pending");
     }
     if (!count) return 0;
-    m_opPositions[3] = {c6::Hexspace::XToPlotX(x / count, y / count), y / count};
+    m_opPositions[3] = {Simulation::Hexspace::XToPlotX(x / count, y / count), y / count};
     if (int(enemyPlayer) != -1 &&
         !m_player->GetTargets().relations->IsAtWar(m_player->GetID(), int(enemyPlayer)))
         throw std::logic_error("operation peacetime border projection pending");
@@ -2929,15 +2929,15 @@ void OperationTeam::UpdateMovePoints() {
     const auto& map = *m_player->game->map;
     const auto width = map.GetGridWidth(), height = map.GetGridHeight();
     const bool wrapX = map.IsWrapX(), wrapY = map.IsWrapY();
-    auto delta = [&](c6::PlotCoord a, c6::PlotCoord b) {
-        return c6::Map::GetPlotDelta(a, b, width, height, wrapX, wrapY);
+    auto delta = [&](Simulation::PlotCoord a, Simulation::PlotCoord b) {
+        return GameCore::Map::IInstance::GetPlotDelta(a, b, width, height, wrapX, wrapY);
     };
     auto& rally = m_opPositions[0];
     const auto& target = m_opPositions[1];
     if (!rally.IsValid()) rally = target;
     const auto axis = delta(target, rally);
-    const double magnitude = c6::regions::HexMagnitudeSq(axis);
-    const c6::PlotCoord origin{c6::Hexspace::PlotXToX(rally), rally.y};
+    const double magnitude = Simulation::Regions::HexMagnitudeSq(axis);
+    const Simulation::PlotCoord origin{Simulation::Hexspace::PlotXToX(rally), rally.y};
     auto candidate = origin;
     double best = 0;
     bool naval = false;
@@ -2945,16 +2945,16 @@ void OperationTeam::UpdateMovePoints() {
         const auto* unit = m_player->EditUnits()->FindByID(id);
         if (!unit || unit->operations.IsDelayedDeath()) continue;
         naval |= m_player->game->grants->types.at(unit->GetType()).domain == 0;
-        const double along = c6::regions::HexDotProduct(delta(rally, unit->GetLocation()), axis);
+        const double along = Simulation::Regions::HexDotProduct(delta(rally, unit->GetLocation()), axis);
         if (along > 0) continue;
-        const double remaining = c6::regions::HexDotProduct(delta(target, unit->GetLocation()), axis);
+        const double remaining = Simulation::Regions::HexDotProduct(delta(target, unit->GetLocation()), axis);
         if (best > along && remaining * along <= 0) {
             candidate.x = origin.x - int(axis.x * along / magnitude);
             candidate.y = origin.y - int(axis.y * along / magnitude);
             best = along;
         }
     }
-    candidate.x = c6::Hexspace::XToPlotX(candidate);
+    candidate.x = Simulation::Hexspace::XToPlotX(candidate);
     const auto* plot = map.GetPlot(candidate);
     if (plot && candidate.IsValid()) {
         const auto& rules = *m_player->roster->player.world.cities.YieldRules();
@@ -2963,7 +2963,7 @@ void OperationTeam::UpdateMovePoints() {
             (tile.GetOwner() == -1 && !m_teamDef->SafeRallyPoint))) rally = candidate;
         if (naval && !tile.IsWater(rules.defs)) {
             candidate.SetInvalid();
-            map.IterateNeighbors(map.GetPlot(target), 3, [&](const c6::Map::Plot* neighbor) {
+            map.IterateNeighbors(map.GetPlot(target), 3, [&](const GameCore::Map::IInstance::Plot* neighbor) {
                 if (!candidate.IsValid() && rules.plots.at(neighbor->index).IsWater(rules.defs))
                     candidate = neighbor->GetLocation();
             });
@@ -2975,12 +2975,12 @@ void OperationTeam::UpdateMovePoints() {
 }
 
 // Linux XP2 RVA 0x21674e0
-void OperationTeam::SetRallyPoint(const c6::PlotCoord & rally) {
+void OperationTeam::SetRallyPoint(const Simulation::PlotCoord & rally) {
     m_opPositions[0] = rally;
 }
 
 // Linux XP2 RVA 0x21674f0
-void OperationTeam::SetTargetPoint(const c6::PlotCoord& target) {
+void OperationTeam::SetTargetPoint(const Simulation::PlotCoord& target) {
     m_opPositions[1] = target;
 }
 

@@ -6,13 +6,13 @@
 namespace GameCore::Lua {
 
 namespace {
-c6::CityCommandContext citizenContext(lua_State* L, c6::CityCitizens& citizens, int yield) {
+Simulation::CityCommandContext citizenContext(lua_State* L, GameCore::City::Citizens& citizens, int yield) {
     auto& world = ScriptMapBindings::Get(L).map.world.build.game;
     if (!world.transfers || !world.workers || !citizens.parent)
         luaL_error(L, "Missing citizen context.");
     if (unsigned(yield) >= citizens.focus.size()) luaL_error(L, "Invalid yield index.");
-    auto& city = const_cast<c6::found_city::Record&>(citizens.GetCity());
-    c6::CityCommandContext context{*world.transfers, city};
+    auto& city = const_cast<GameCore::City::Instance&>(citizens.GetCity());
+    Simulation::CityCommandContext context{*world.transfers, city};
     if (world.city_report) {
         context.report_focus = [&world, &city](auto hash, auto) {
             world.city_report(hash, city.GetComponentID());

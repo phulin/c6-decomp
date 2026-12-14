@@ -14,9 +14,8 @@
 #include <string>
 
 namespace {
-using namespace c6::trade;
-using c6::Map;
-using c6::PlotCoord;
+using namespace Simulation::Trade;
+using Simulation::PlotCoord;
 constexpr CityID home{0, 7}, local{0, 9}, foreign{1, 7}, abroad{1, 9};
 constexpr UnitID trader{0, 262147};
 constexpr Int production = 1, gold = 2;
@@ -26,10 +25,10 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    Map map{44, 26, true, false};
-    Manager game{map};
-    Player& p = game.players[0];
-    Player& q = game.players[1];
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::Trade::Manager game{map};
+    GameCore::Player::Trade& p = game.players[0];
+    GameCore::Player::Trade& q = game.players[1];
 
     Fixture() {
         p.Initialize(0, true, {game.yield_count, 10, 9});
@@ -51,7 +50,7 @@ struct Fixture {
 };
 
 void route_records() {
-    Route r(3);
+    GameCore::Trade::Route r(3);
     check(r.id == -1 && r.turn == -1 && r.trader == UnitID{} && r.origin == no_city &&
           r.destination == no_city && r.resource == -1 && !r.resource_amount && !r.finalizing &&
           r.origin_bonus == Amounts(3) && r.destination_bonus == Amounts(3), "route definition count");
@@ -60,20 +59,20 @@ void route_records() {
     r.SetFinalizing();
     r.origin_bonus[2] = -257;
     r.destination_bonus[0] = 513;
-    Route copy(r);
+    GameCore::Trade::Route copy(r);
     r.origin_bonus[2] = r.destination_bonus[0] = 0;
     check(copy.id == 2 && copy.turn == 4 && copy.trader == trader && copy.origin == home &&
           copy.destination == foreign && copy.resource == 7 && copy.resource_amount == 12 &&
           copy.finalizing && copy.origin_bonus[2] == -257 && copy.destination_bonus[0] == 513,
           "route copy owns both yield arrays");
-    CityRouteInfo row;
+    GameCore::Trade::CityRouteInfo row;
     check(row.origin == no_city && row.destination == no_city && row.route.id == -1 &&
           row.route.origin_bonus == Amounts(6), "default city record");
     check(&(row.route = copy) == &row.route, "route assignment returns destination");
     row.origin = local;
     row.destination = abroad;
-    CityRouteInfo other(row);
-    CityRouteInfo moved(std::move(row));
+    GameCore::Trade::CityRouteInfo other(row);
+    GameCore::Trade::CityRouteInfo moved(std::move(row));
     check(other.origin == local && other.destination == abroad && other.route.origin == home &&
           other.route.destination == foreign && moved.origin == local && moved.destination == abroad &&
           moved.route.destination_bonus[0] == 513 && row.route.origin_bonus[2] == -257,
@@ -87,18 +86,18 @@ void route_records() {
     auto& graph = f.game.graph;
     graph.AddPath(local, abroad, {2, 6});
     graph.AddRoute(local, abroad, copy);
-    CityRouteInfo removed;
+    GameCore::Trade::CityRouteInfo removed;
     check(graph.RemoveRouteByCityPair(local, abroad, removed) && removed.origin == local &&
           removed.destination == abroad && removed.route.origin == home && removed.route.destination == foreign,
           "graph removal retains the original route");
     bool ended = false;
-    f.game.effects.ended = [&](const Route& route, bool) { ended = route.origin == home && route.destination == foreign; };
+    f.game.effects.ended = [&](const GameCore::Trade::Route& route, bool) { ended = route.origin == home && route.destination == foreign; };
     f.game.CleanupRemovedRoute(removed, false, 1);
     check(ended, "route end receives the stored payload");
 }
 
 void trader_state() {
-    Unit unit;
+    GameCore::Unit::Trade unit;
     check(unit.key == UnitID{} && unit.GetLastOriginTradeCity() == no_city &&
           unit.GetLastDestinationTradeCity() == no_city && unit.plunder_immunity == std::array<Int, 5>{},
           "unbound trade state");
@@ -114,7 +113,7 @@ void trader_state() {
     unit.SetActiveRoute(home, foreign, {});
     unit.IncrementPlunderImmunity(4);
     check(unit.GetLastOriginTradeCity() == home && unit.IsImmuneToPlunder(4), "fifth domain");
-    Unit copy;
+    GameCore::Unit::Trade copy;
     check(&(copy = std::move(unit)) == &copy && copy.key == trader && copy.GetLastOriginTradeCity() == home &&
           copy.GetLastDestinationTradeCity() == foreign && copy.IsImmuneToPlunder(4) &&
           unit.GetLastOriginTradeCity() == home && unit.IsImmuneToPlunder(4), "move preserves source values");
@@ -130,24 +129,24 @@ void trader_state() {
 void vertices() {
     Fixture f;
     auto& game = f.game;
-    const Vertex missing, empty(Vertex::Kind::city), a(home), b(UnitID{0, 7}), tile(PlotCoord{3, 5});
+    const GameCore::Trade::Vertex missing, empty(GameCore::Trade::Vertex::Kind::city), a(home), b(UnitID{0, 7}), tile(PlotCoord{3, 5});
     check(!missing.IsValid() && missing.GetPlayer() == -1 && empty.IsValid() && empty.AsCityID() == no_city,
           "validity checks only the tag");
-    check(a == Vertex(home) && a != b && a != Vertex(foreign) && a != Vertex(local) &&
+    check(a == GameCore::Trade::Vertex(home) && a != b && a != GameCore::Trade::Vertex(foreign) && a != GameCore::Trade::Vertex(local) &&
           a.GetPlayer() == 0 && b.GetPlayer() == 0 && b.AsUnitID() == UnitID{0, 7} &&
           a.AsUnitID() == b.AsUnitID() && b.AsCityID() == home, "tagged equality and raw conversions");
-    check(tile.AsPlotCoord() == PlotCoord{3, 5} && tile == Vertex(Vertex::Kind::plot, 3, 5) &&
-          Vertex(Vertex::Kind::unit, 0x10002, -2).AsCityID() == CityID{2, UINT32_MAX - 1},
+    check(tile.AsPlotCoord() == PlotCoord{3, 5} && tile == GameCore::Trade::Vertex(GameCore::Trade::Vertex::Kind::plot, 3, 5) &&
+          GameCore::Trade::Vertex(GameCore::Trade::Vertex::Kind::unit, 0x10002, -2).AsCityID() == CityID{2, UINT32_MAX - 1},
           "coordinate and component word widths");
     check(a.GetHash() == 0x83bd5402 && b.GetHash() == 0xa9bfce6b && tile.GetHash() == 0x6d7a5e21 &&
-          Vertex(UnitID{5, 0x80000001}).GetHash() == 0x2ad47c60 &&
-          Vertex(UnitID{9, 0x80000001}).GetHash() == 0x2ad47c60,
+          GameCore::Trade::Vertex(UnitID{5, 0x80000001}).GetHash() == 0x2ad47c60 &&
+          GameCore::Trade::Vertex(UnitID{9, 0x80000001}).GetHash() == 0x2ad47c60,
           "FNV byte order and sign extension consume high bits of both other fields");
-    check(tile.GetPlayer(&game) == -1 && Vertex(PlotCoord{3, -1}).GetPlayer(&game) == -1,
+    check(tile.GetPlayer(&game) == -1 && GameCore::Trade::Vertex(PlotCoord{3, -1}).GetPlayer(&game) == -1,
           "missing owner and off-map plot");
     game.plots[f.map.GetPlotIndex({3, 5})].owner = 2;
     game.plots[f.map.GetPlotIndex({5, 5})].owner = 1;
-    check(tile.GetPlayer(&game) == 1 && Vertex(PlotCoord{1, 5}).GetPlayer(&game) == 2,
+    check(tile.GetPlayer(&game) == 1 && GameCore::Trade::Vertex(PlotCoord{1, 5}).GetPlayer(&game) == 2,
           "plot ownership converts the stored axial coordinate to the target row");
     game.cities.front().posts[1] = true;
     check(a.HasActiveTradingPost(1, game) && !b.HasActiveTradingPost(1, game) &&
@@ -162,16 +161,16 @@ void vertices() {
 }
 
 void edge_state() {
-    Edge edge;
-    const Vertex from(home), to(foreign);
+    GameCore::Trade::Edge edge;
+    const GameCore::Trade::Vertex from(home), to(foreign);
     check(edge.GetID() == -1 && !edge.IsValid() && !edge.origin.IsValid() && !edge.destination.IsValid() &&
           !edge.active && !edge.cursor && !edge.forward && !edge.starts && !edge.ends &&
           edge.path.empty() && !edge.GetAutoArchive(), "fresh edge");
     edge.Initialize(-1, from, to);
     check(!edge.IsValid(), "invalid edge ID");
-    edge.Initialize(7, Vertex{}, to);
+    edge.Initialize(7, GameCore::Trade::Vertex{}, to);
     check(!edge.IsValid(), "missing origin");
-    edge.Initialize(7, from, Vertex{});
+    edge.Initialize(7, from, GameCore::Trade::Vertex{});
     edge.AddNewPath({3, 5});
     edge.AddNewRoute({});
     check(!edge.IsValid() && edge.AdvancePathToNextPlot() == -1 && !edge.cursor,
@@ -182,7 +181,7 @@ void edge_state() {
           "initialization replaces only ID, endpoints and archive identity");
     edge.route.origin_bonus = {17};
     edge.AddNewPath({10, 11, 12});
-    Edge copy(edge);
+    GameCore::Trade::Edge copy(edge);
     edge.AddNewPath(edge.path);
     edge.route.origin_bonus[0] = 55;
     check(edge.path.empty() && copy.path == Path{10, 11, 12} && copy.cursor == 1 && copy.forward &&
@@ -199,7 +198,7 @@ void edge_state() {
 }
 
 void player_state() {
-    Player unbound;
+    GameCore::Player::Trade unbound;
     check(unbound.GetPlayer() == -1 && unbound.archive_id == UINT32_MAX &&
           !unbound.capacity && !unbound.granted_civic[0] && unbound.GetOriginYieldModifier(gold) == 256,
           "unbound trade component starts reset");
@@ -257,8 +256,8 @@ void player_state() {
     check(p.GetPlayer() == 2 && p.archive_id == UINT32_MAX && !p.capacity, "nonparticipant reset");
 }
 
-void link(Manager& game, CityID from, CityID to, Int id) {
-    Route route;
+void link(GameCore::Trade::Manager& game, CityID from, CityID to, Int id) {
+    GameCore::Trade::Route route;
     route.Initialize(id, game.turn, {from.owner, 262147}, from, to, game.yield_count);
     game.graph.AddPath(from, to, {1, 3});
     game.graph.AddRoute(from, to, route);
@@ -269,7 +268,7 @@ void city_routes() {
     auto& g = f.game;
     const auto& c = g.cities[0];
     std::vector<Int> order;
-    auto visit = [&](const Route& route) { order.push_back(route.id); };
+    auto visit = [&](const GameCore::Trade::Route& route) { order.push_back(route.id); };
     c.IterateIncomingRoutes(nullptr, visit);
     g.graph.IterateIncomingRoutes(no_city, visit);
     check(order.empty() && !c.CountOutgoingRoutes(nullptr) && !c.CountIncomingRoutes(nullptr),
@@ -288,7 +287,7 @@ void city_routes() {
 }
 
 void city_rates() {
-    CityTrade c;
+    GameCore::City::Trade c;
     check(c.GetCity() == no_city && c.posts == std::vector<bool>(64) &&
           c.rates.empty() && !c.GetNumForeignRoutesPassingThrough(), "empty city trade component");
     c.ChangeFlatYieldBonusForDomestic(0, 83);
@@ -307,32 +306,32 @@ void city_rates() {
         check((c.*get)(2) == std::numeric_limits<Int>::min() + 1 && c.rates[2].*field == (c.*get)(2) &&
               !(c.*get)(1) && !(c.*get)(3) && c.rates.size() == 3, "independent wrapping city rate");
     };
-    verify(&CityTrade::GetFlatYieldBonusToOthersForDomestic,
-           &CityTrade::ChangeFlatYieldBonusToOthersForDomestic, &CityRates::give_domestic);
-    verify(&CityTrade::GetFlatYieldBonusToOthers,
-           &CityTrade::ChangeFlatYieldBonusToOthers, &CityRates::give_foreign);
-    verify(&CityTrade::GetFlatYieldBonusFromOthers,
-           &CityTrade::ChangeFlatYieldBonusFromOthers, &CityRates::receive_foreign);
-    verify(&CityTrade::GetFlatYieldBonusForDomestic,
-           &CityTrade::ChangeFlatYieldBonusForDomestic, &CityRates::domestic);
-    verify(&CityTrade::GetFlatYieldBonusForInternational,
-           &CityTrade::ChangeFlatYieldBonusForInternational, &CityRates::international);
-    verify(&CityTrade::GetYieldPerLocalBonusResourceForDomestic,
-           &CityTrade::ChangeYieldPerLocalBonusResourceForDomestic, &CityRates::domestic_bonus);
-    verify(&CityTrade::GetYieldPerLocalBonusResourceForInternational,
-           &CityTrade::ChangeYieldPerLocalBonusResourceForInternational, &CityRates::foreign_bonus);
-    verify(&CityTrade::GetYieldPerDestinationLuxuryResourceForInternational,
-           &CityTrade::ChangeYieldPerDestinationLuxuryResourceForInternational, &CityRates::foreign_destination_luxury);
-    verify(&CityTrade::GetYieldPerLocalLuxuryResourceForInternational,
-           &CityTrade::ChangeYieldPerLocalLuxuryResourceForInternational, &CityRates::foreign_luxury);
-    verify(&CityTrade::GetYieldPerDestinationStrategicResourceForDomestic,
-           &CityTrade::ChangeYieldPerDestinationStrategicResourceForDomestic, &CityRates::domestic_destination_strategic);
-    verify(&CityTrade::GetYieldPerDestinationStrategicResourceForInternational,
-           &CityTrade::ChangeYieldPerDestinationStrategicResourceForInternational, &CityRates::foreign_destination_strategic);
-    verify(&CityTrade::GetYieldPerLocalStrategicResourceForInternational,
-           &CityTrade::ChangeYieldPerLocalStrategicResourceForInternational, &CityRates::foreign_strategic);
-    verify(&CityTrade::GetYieldPerMajorTradePartner,
-           &CityTrade::ChangeYieldPerMajorTradePartner, &CityRates::per_major_partner);
+    verify(&GameCore::City::Trade::GetFlatYieldBonusToOthersForDomestic,
+           &GameCore::City::Trade::ChangeFlatYieldBonusToOthersForDomestic, &CityRates::give_domestic);
+    verify(&GameCore::City::Trade::GetFlatYieldBonusToOthers,
+           &GameCore::City::Trade::ChangeFlatYieldBonusToOthers, &CityRates::give_foreign);
+    verify(&GameCore::City::Trade::GetFlatYieldBonusFromOthers,
+           &GameCore::City::Trade::ChangeFlatYieldBonusFromOthers, &CityRates::receive_foreign);
+    verify(&GameCore::City::Trade::GetFlatYieldBonusForDomestic,
+           &GameCore::City::Trade::ChangeFlatYieldBonusForDomestic, &CityRates::domestic);
+    verify(&GameCore::City::Trade::GetFlatYieldBonusForInternational,
+           &GameCore::City::Trade::ChangeFlatYieldBonusForInternational, &CityRates::international);
+    verify(&GameCore::City::Trade::GetYieldPerLocalBonusResourceForDomestic,
+           &GameCore::City::Trade::ChangeYieldPerLocalBonusResourceForDomestic, &CityRates::domestic_bonus);
+    verify(&GameCore::City::Trade::GetYieldPerLocalBonusResourceForInternational,
+           &GameCore::City::Trade::ChangeYieldPerLocalBonusResourceForInternational, &CityRates::foreign_bonus);
+    verify(&GameCore::City::Trade::GetYieldPerDestinationLuxuryResourceForInternational,
+           &GameCore::City::Trade::ChangeYieldPerDestinationLuxuryResourceForInternational, &CityRates::foreign_destination_luxury);
+    verify(&GameCore::City::Trade::GetYieldPerLocalLuxuryResourceForInternational,
+           &GameCore::City::Trade::ChangeYieldPerLocalLuxuryResourceForInternational, &CityRates::foreign_luxury);
+    verify(&GameCore::City::Trade::GetYieldPerDestinationStrategicResourceForDomestic,
+           &GameCore::City::Trade::ChangeYieldPerDestinationStrategicResourceForDomestic, &CityRates::domestic_destination_strategic);
+    verify(&GameCore::City::Trade::GetYieldPerDestinationStrategicResourceForInternational,
+           &GameCore::City::Trade::ChangeYieldPerDestinationStrategicResourceForInternational, &CityRates::foreign_destination_strategic);
+    verify(&GameCore::City::Trade::GetYieldPerLocalStrategicResourceForInternational,
+           &GameCore::City::Trade::ChangeYieldPerLocalStrategicResourceForInternational, &CityRates::foreign_strategic);
+    verify(&GameCore::City::Trade::GetYieldPerMajorTradePartner,
+           &GameCore::City::Trade::ChangeYieldPerMajorTradePartner, &CityRates::per_major_partner);
     c.ChangeYieldFromForeignRoutesPassingThrough(-1, 3);
     c.ChangeYieldFromForeignRoutesPassingThrough(3, 9);
     c.ChangeYieldFromForeignRoutesPassingThrough(1, 17);
@@ -365,7 +364,7 @@ void restrictions() {
     g.DisableInternationalMinorsRoutesForPlayer(-1);
     g.DisableDomesticRoutesForPlayer(-1);
     std::vector<Int> ends;
-    g.effects.ended = [&](const Route& r, bool complete) {
+    g.effects.ended = [&](const GameCore::Trade::Route& r, bool complete) {
         check(!complete && !g.HasOutgoingRoute(r.origin, r.destination), "inactive before cleanup");
         if (ends.empty())
             check(!g.HasOutgoingRoute(home, foreign) && !g.HasOutgoingRoute(foreign, home) &&
@@ -404,7 +403,7 @@ void restrictions() {
     check(ends.back() == 7, "other player domestic cancellation");
     link(g, local, foreign, 10);
     link(g, home, abroad, 11);
-    std::vector<CityRouteInfo> removed(1);
+    std::vector<GameCore::Trade::CityRouteInfo> removed(1);
     g.graph.RemoveRoutesByPlayerPair(0, 1, removed);
     g.graph.RemoveRoutesByPlayerPair(0, 1, removed);
     check(removed.size() == 3 && removed[1].route.id == 10 && removed[2].route.id == 11 &&
@@ -431,7 +430,7 @@ void partners() {
           f.p.CalcFavorPerTurnFromTradePartners(g, 0) == 0 &&
           f.p.CalcFavorPerTurnFromTradePartners(g, std::numeric_limits<Int>::max()) == -2,
           "distinct partners and wrapping favor");
-    c6::congress::Manager congress;
+    GameCore::Congress::Manager congress;
     auto& player = congress.players[0];
     player.id = 0;
     player.trade = -99;
@@ -617,26 +616,26 @@ void player_rates() {
 }
 
 void follower_yield() {
-    namespace rel = c6::religion;
+    namespace rel = Simulation::Religion;
     struct NoEffects final : rel::Effects {
         void GiveFreeTokenToPlayer(Int, Int) override {}
-        void CityChangedReligion(rel::CityReligion&, Int, Int) override {}
-        void ReportReligion(const rel::CityReligion&, Int) override {}
+        void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
+        void ReportReligion(const GameCore::City::Religion&, Int) override {}
         void PlayerSignal(Int, Int, Int) override {}
-        void SetHasCityConvertedBy(Int, Int, const rel::CityReligion&) override {}
-        void ReportFollowers(const rel::CityReligion&) override {}
+        void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
+        void ReportFollowers(const GameCore::City::Religion&) override {}
         bool ReligiousAlliance(Int, Int) const override { return false; }
-        Int TradePressure(const rel::CityReligion&, const rel::CityReligion&, Int, bool) const override {
+        Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override {
             return 0;
         }
     } effects;
     Fixture f;
-    rel::GameReligion religion{f.map, effects};
-    rel::PlayerReligion owner{0};
+    GameCore::Game::Religion religion{f.map, effects};
+    GameCore::Player::Religion owner{0};
     rel::ReligionStats stats{owner, religion};
-    c6::City city{3, 0};
+    Simulation::City city{3, 0};
     rel::CityView origin{city, owner, {0, 0}};
-    rel::CityReligion faith{&origin};
+    GameCore::City::Religion faith{&origin};
     std::array cities{&faith};
     religion.ever_alive_cities = cities;
     f.p.religion = &stats;
@@ -709,47 +708,47 @@ void post_boosts() {
     Fixture f;
     auto& g = f.game;
     auto& p = f.p;
-    c6::research::GameTechs techs;
+    GameCore::Game::Techs techs;
     techs.definitions = {{50, 0}};
     techs.nodes = {{0}};
     techs.iteration = {0};
     techs.eras = {{0, {0}}};
     techs.boosts = {{0, 50}};
-    c6::civics::GameCulture culture;
+    GameCore::Game::Culture culture;
     culture.definitions = {{30, 0}};
     culture.nodes = {{0}};
     culture.iteration = {0};
     culture.eras = {{0, {0}}};
     culture.boosts = {{0, 50}};
-    c6::research::PlayerTechs technology{techs};
-    c6::civics::PlayerCulture civics{culture};
-    c6::research::ResearchEffects science;
-    c6::civics::CivicEffects civic;
+    GameCore::Player::Techs technology{techs};
+    GameCore::Player::Culture civics{culture};
+    Simulation::Research::ResearchEffects science;
+    Simulation::Civics::CivicEffects civic;
     civics.effects = &civic;
-    c6::research::BoostWorld world{techs, culture};
+    Simulation::Research::BoostWorld world{techs, culture};
     world.player = [&](Int id) {
         check(id == 0, "trading post grant recipient");
-        return c6::research::BoostPlayer{technology, civics, science};
+        return Simulation::Research::BoostPlayer{technology, civics, science};
     };
-    c6::Random random;
+    GameCore::Random random;
     random.Initialize(1);
     g.gameplay = &random;
     g.boosts = &world;
     std::string order;
-    science.boost = [&](c6::research::BoostReport event, Int, Int, Int source) {
-        if (event != c6::research::BoostReport::triggered) return;
+    science.boost = [&](Simulation::Research::BoostReport event, Int, Int, Int source) {
+        if (event != Simulation::Research::BoostReport::triggered) return;
         check(source == 8 && !p.granted_tech[1] && !p.granted_civic[1], "tech grant before flags");
         order += 'T';
     };
-    civic.boost = [&](c6::civics::BoostReport event, Int, Int, Int source) {
-        if (event != c6::civics::BoostReport::triggered) return;
+    civic.boost = [&](Simulation::Civics::BoostReport event, Int, Int, Int source) {
+        if (event != Simulation::Civics::BoostReport::triggered) return;
         check(source == 8 && p.granted_tech[1] && !p.granted_civic[1], "civic after tech flag");
         order += 'C';
     };
-    c6::trade_effects::AdjustFreeTechBoostFirstTradingPostEachCiv tech_bonus;
-    c6::trade_effects::AdjustFreeCivicBoostFirstTradingPostEachCiv civic_bonus;
-    c6::modifiers::ModifierArguments values;
-    c6::modifiers::ArgumentProcessor args(values, {});
+    GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv tech_bonus;
+    GameEffects::Effects::AdjustFreeCivicBoostFirstTradingPostEachCiv civic_bonus;
+    Simulation::Modifiers::ModifierArguments values;
+    GameEffects::ArgumentProcessor args(values, {});
     check(tech_bonus.Initialize(args) && civic_bonus.Initialize(args) && tech_bonus.Apply(p) &&
           civic_bonus.Apply(p) && !p.GetFreeTechBoostFirstTradingPostEachCiv() &&
           !p.GetFreeCivicBoostFirstTradingPostEachCiv(), "absent Amount defaults to zero");
@@ -769,7 +768,7 @@ void post_boosts() {
           civic_bonus.Apply(p) && civic_bonus.Apply(p) && civic_bonus.Remove(p), "stacked first-post grants");
     check(p.GetFreeTechBoostFirstTradingPostEachCiv() == 1 &&
           p.GetFreeCivicBoostFirstTradingPostEachCiv() == 1, "independent boost counts");
-    CityTrade invalid{{64, 4}};
+    GameCore::City::Trade invalid{{64, 4}};
     p.OnTradePostToBeCreated(g, nullptr, 0);
     p.OnTradePostToBeCreated(g, &invalid, 0);
     p.OnTradePostToBeCreated(g, &g.cities[0], 0);
@@ -791,7 +790,7 @@ void post_boosts() {
     check(random.calls == 2 && !technology.boost_triggered[0] && !civics.boost_triggered[0],
           "another city of the same player cannot grant again");
     g.players[63].Initialize(63, true, {});
-    CityTrade another{{63, 3}};
+    GameCore::City::Trade another{{63, 3}};
     check(tech_bonus.Remove(p) && p.granted_tech[1], "removing a bonus preserves grant history");
     culture.iteration.clear();
     p.OnTradePostToBeCreated(g, &another, 0);
@@ -812,7 +811,7 @@ void graph() {
     check(!g.EditRoute(home, foreign), "no route without a path");
     g.AddPath(foreign, home, {4, 3, 0});
     check(*g.GetPath(foreign, home) == Path{4, 3, 0}, "add path creates edge");
-    Route r;
+    GameCore::Trade::Route r;
     r.Initialize(42, 10, trader, home, foreign, 3);
     check(r.id == 42 && r.turn == 10 && r.trader == trader && r.destination == foreign &&
           r.origin == home && r.origin_bonus == Amounts(3), "initialize directed route");
@@ -844,7 +843,7 @@ void graph() {
     check(e.AdvancePathToNextPlot() == 3 && e.AdvancePathToNextPlot() == 4 && e.forward &&
           e.AdvancePathToNextPlot() == 3 && !e.forward && e.AdvancePathToNextPlot() == 0 &&
           e.AdvancePathToNextPlot() == 3 && e.forward, "reverse only on departure from endpoint");
-    CityRouteInfo removed;
+    GameCore::Trade::CityRouteInfo removed;
     check(!g.RemoveRouteByCityPair(foreign, home, removed) && removed.route.id == -1, "absent direction");
     check(g.RemoveRouteByCityPair(home, foreign, removed) && removed.route.id == 1 && !e.active &&
           e.path.size() == 3 && e.ends == 1 && e.cursor == 1, "removal leaves cached path");
@@ -860,7 +859,7 @@ void graph_indexes() {
     Fixture f;
     auto& game = f.game;
     auto& g = game.graph;
-    const Vertex a(home), b(foreign);
+    const GameCore::Trade::Vertex a(home), b(foreign);
     check(a.city == home && b.city == foreign && g.Validate() && !g.jobs && !g.next_id,
           "city vertex owner and local id survive conversion");
     auto* edge = g.AddEdge(home, foreign);
@@ -870,7 +869,7 @@ void graph_indexes() {
     g.AddPath(home, foreign, {0, 1, 4});
     g.AddPath(local, abroad, {2, 3, 6});
     check(g.HasPath(home, foreign) && !g.HasPath(foreign, home), "directed path");
-    Route route;
+    GameCore::Trade::Route route;
     route.Initialize(19, 1, trader, home, foreign, 6);
     route.AdjustOriginYieldAmount(gold, 131);
     g.AddRouteToCity(home, foreign, route);
@@ -885,7 +884,7 @@ void graph_indexes() {
     check(game.GetTempRoute(home, local) == &preview && !game.GetTempRoute(local, home),
           "preview lookup is directed");
     std::vector<Int> seen;
-    auto visit = [&](const Route& r) { seen.push_back(r.id); };
+    auto visit = [&](const GameCore::Trade::Route& r) { seen.push_back(r.id); };
     g.IterateRoutes(visit);
     game.IterateRoutes(visit);
     check(seen == std::vector<Int>{19, 23, 19, 23}, "all active directions without previews or cache");
@@ -939,13 +938,13 @@ void graph_removals() {
     link(game, local, abroad, 12);
     link(game, foreign, home, 13);
     link(game, abroad, foreign, 14);
-    CityRouteInfo removed;
+    GameCore::Trade::CityRouteInfo removed;
     g.RemoveRouteByUnit({2, trader.id}, removed);
     check(removed.route.id == -1, "absent trader leaves output untouched");
     g.RemoveRouteByUnit(trader, removed);
     check(removed.route.id == 11 && !g.HasRoute(home, foreign) && g.HasRoute(local, abroad),
           "unit removes first active match only");
-    std::vector<CityRouteInfo> batch{removed};
+    std::vector<GameCore::Trade::CityRouteInfo> batch{removed};
     g.RemoveRoutesByCity(home, batch);
     check(batch.size() == 2 && batch[1].route.id == 13 && !g.HasRoute(foreign, home), "remove incoming city match");
     g.RemoveRoutesByPlayer(0, batch);
@@ -983,7 +982,7 @@ void lifecycle() {
         link(g, home, foreign, 2);
         link(g, local, home, 4);
         std::vector<Int> ended;
-        g.effects.ended = [&](const Route& r, bool complete) {
+        g.effects.ended = [&](const GameCore::Trade::Route& r, bool complete) {
             check(!complete && !g.HasOutgoingRoute(foreign, home) && !g.HasOutgoingRoute(home, foreign),
                   "war deactivates both directions before cleanup");
             ended.push_back(r.id);
@@ -1022,7 +1021,7 @@ void destruction() {
     check(g.StartRoute(u, home, foreign, -1), "start for unit destruction");
     u.plot = 1;
     Int ended = 0;
-    g.effects.ended = [&](const Route&, bool complete) {
+    g.effects.ended = [&](const GameCore::Trade::Route&, bool complete) {
         check(!complete, "destruction cancels");
         ++ended;
     };
@@ -1080,7 +1079,7 @@ void destruction() {
 }
 
 void recorded_interruption() {
-    namespace dip = c6::diplomacy;
+    namespace dip = Simulation::Diplomacy;
     Fixture f;
     auto& game = f.game;
     Signals events;
@@ -1101,25 +1100,25 @@ void recorded_interruption() {
     check(game.map.GetPlotXY(u.plot) == PlotCoord{18, 10} && u.IsOnActiveRoute(&game),
           "archived pre-war position");
 
-    c6::Random random;
+    GameCore::Random random;
     random.Initialize(846759088);
     random.calls = 603;
     random.SetSynchronous(true);
     game.gameplay = &random;
-    c6::Treasury money{0};
-    c6::TreasuryInputs income;
-    c6::PlayerResources stock{c6::Economic{100}, {}};
-    dip::PlayerDiplomacy players[2];
-    dip::DiplomaticRelations relations{2};
+    GameCore::Player::Treasury money{0};
+    Simulation::TreasuryInputs income;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    GameCore::Player::Diplomacy players[2];
+    GameCore::Game::DiplomaticRelations relations{2};
     const std::array<Int, 2> alive{0, 1};
-    c6::deals::Treaties treaties{relations, {}, {}, alive};
-    c6::deals::Context context;
+    Simulation::Deals::Treaties treaties{relations, {}, {}, alive};
+    Simulation::Deals::Context context;
     context.treaties = &treaties;
     context.turn = game.turn;
     for (auto id : alive) {
         players[id].player = id;
         relations.players[id] = &players[id];
-        context.players.emplace(id, c6::deals::Player{money, income, stock});
+        context.players.emplace(id, Simulation::Deals::Player{money, income, stock});
     }
     dip::WarContext world{context};
     world.declared = [&](Int first, Int second, dip::Id type, bool joint) {
@@ -1128,9 +1127,9 @@ void recorded_interruption() {
         game.players.at(second).war.insert(first);
         events.war_declared.Emit(&game.players.at(first), &game.players.at(second), Int(type), joint);
     };
-    players[0].DeclareWarOn(1, dip::war::formal, false, false, false, world);
+    players[0].DeclareWarOn(1, dip::War::formal, false, false, false, world);
     check(u.IsOnActiveRoute(&game), "rejected declaration leaves route active");
-    players[0].DeclareWarOn(1, dip::war::surprise, false, true, false, world);
+    players[0].DeclareWarOn(1, dip::War::surprise, false, true, false, world);
     check(game.map.GetPlotXY(u.plot) == PlotCoord{18, 11} && !u.IsOnActiveRoute(&game) &&
           game.graph.HasPath(home, foreign) && game.cities[1].foreign_routes == 0,
           "archived post-war position, retained path and passing count cleanup");
@@ -1158,7 +1157,7 @@ void road_queries() {
     g.plots[0].road = 6;
     check(g.BestPathConnectingValue(home, local) == -5, "signed minimum includes start");
     check(!graph.HasActiveRoute(1) && !g.GetPlotRouteConnectivity({1, 0}), "untraveled cache");
-    Route route;
+    GameCore::Trade::Route route;
     route.Initialize(4, 1, trader, home, local, 6);
     graph.AddRouteToCity(home, local, route);
     auto* e = graph.EditEdge(home, local);
@@ -1235,7 +1234,7 @@ void batch_yields() {
     p.international_multiplier = 384;
     q.international_multiplier = 257;
     q.destination_multiplier = 384;
-    g.effects.preview = [&](Route& r) { r.AdjustOriginYieldAmount(production, 257); };
+    g.effects.preview = [&](GameCore::Trade::Route& r) { r.AdjustOriginYieldAmount(production, 257); };
     check(g.CalculateTradeRouteOriginYields(home, foreign, -1, true) == zero &&
           g.CalculateTradeRouteDestinationYields(home, foreign, -1, true) == zero &&
           g.temporary.empty(), "skip suppresses preview");
@@ -1267,7 +1266,7 @@ void batch_yields() {
 void pressure() {
     Fixture f;
     auto& g = f.game;
-    c6::religion::CityReligion a, b;
+    GameCore::City::Religion a, b;
     a.SetMajorityReligion(3);
     b.SetMajorityReligion(5);
     g.cities[0].religion = &a;
@@ -1325,7 +1324,7 @@ void activation() {
     f.q.alive = true;
     f.p.revealed.clear();
     for (unsigned i = 0; i < g.map.GetPlotCount(); ++i) f.p.revealed.insert(i);
-    Unit idle{{0, 4}, 0};
+    GameCore::Unit::Trade idle{{0, 4}, 0};
     g.UpdatePathsForIdleTrader(idle);
     f.p.units.push_back(idle);
     f.p.units.push_back(idle);
@@ -1398,7 +1397,7 @@ void eligibility() {
           g.next_id == 0 && u.origin == no_city, "invalid resource rejected before route creation");
     check(g.StartRoute(u, home, foreign, -1) && !g.StartRoute(u, home, foreign, -1) &&
           g.HasAnyPath(home, foreign), "cached path and duplicate rejection");
-    Unit other{{0, 12}, 0};
+    GameCore::Unit::Trade other{{0, 12}, 0};
     check(g.StartRoute(other, home, abroad, -1) && g.CountOutgoingRoutes(0) == 2 &&
           g.CountOutgoingRoutesTo(home, 1) == 2 && g.CountOutgoingMajorTradingPartners(home) == 1 &&
           g.CountOutgoingMajorTradingPartners(no_city) == 0, "distinct partner count");
@@ -1412,7 +1411,7 @@ void eligibility() {
     missing.base_range = 0;
     missing.land_refuel = missing.water_refuel = 0;
     bool signalled = false;
-    missing.effects.started = [&](const Route&) { signalled = true; };
+    missing.effects.started = [&](const GameCore::Trade::Route&) { signalled = true; };
     auto& idle = cold.p.units.front();
     check(!missing.StartRoute(idle, home, local, -1) && !signalled && !missing.next_id &&
           idle.origin == no_city && idle.destination == no_city && !missing.graph.GetPath(home, local),
@@ -1425,7 +1424,7 @@ void expiration() {
     auto& u = f.p.units.front();
     auto& a = g.cities[0];
     auto& b = g.cities[2];
-    g.economic = c6::Economic(50);
+    g.economic = Simulation::Economic(50);
     g.base_duration = 5;
     g.era_change = 3;
     check(g.GetEarliestEndTurnForRoute(10) == 13, "scale and floor separately");
@@ -1440,7 +1439,7 @@ void expiration() {
         check(u.IsOnActiveRoute(&g) == (from == home) && b.foreign_routes == 0, "resource timing");
         order += from == home ? 'S' : 'E';
     };
-    g.effects.started = [&](const Route&) { check(b.foreign_routes == 1, "start after count"); order += 'A'; };
+    g.effects.started = [&](const GameCore::Trade::Route&) { check(b.foreign_routes == 1, "start after count"); order += 'A'; };
     g.effects.creating_post = [&](CityID id, Int owner) {
         check(owner == 0 && !u.IsOnActiveRoute(&g) && b.foreign_routes == 1, "posts before path decrement");
         order += id == home ? 'H' : 'D';
@@ -1450,7 +1449,7 @@ void expiration() {
         order += 'P';
     };
     g.effects.notify_post = [&](CityID, Int) { order += 'N'; };
-    g.effects.ended = [&](const Route&, bool success) {
+    g.effects.ended = [&](const GameCore::Trade::Route&, bool success) {
         check(u.plot == 0 && !b.foreign_routes, "end follows relocation");
         order += success ? 'Y' : 'X';
     };
@@ -1479,14 +1478,14 @@ void expiration() {
     g.CancelRoute(home, foreign);
     g.CancelRoute(home, foreign);
     check(order == "USAEXR", "cancellation bypasses posts");
-    CityRouteInfo bad;
+    GameCore::Trade::CityRouteInfo bad;
     g.CleanupRemovedRoute(bad, true, 0);
     check(order == "USAEXR", "invalid cleanup refused");
     g.UpdateCitiesAlongPath({0, 2, 4, 4, -1, 7}, 0, 8);
     check(a.foreign_routes == 0 && b.foreign_routes == 2, "clamp per plot, preserve repeats");
     b.ChangeNumForeignRoutesPassingThrough(-9);
     check(b.foreign_routes == 0, "foreign count lower bound");
-    CityRouteInfo cancelled;
+    GameCore::Trade::CityRouteInfo cancelled;
     cancelled.origin = home;
     cancelled.destination = foreign;
     cancelled.route.Initialize(77, 1, trader, home, foreign, 6);
@@ -1509,7 +1508,7 @@ void movement() {
     plot.buildable_road = plot.road = 7;
     plot.pillaged = true;
     std::string order;
-    g.effects.placement = [&](Unit& actor, Int dest, Int mode) {
+    g.effects.placement = [&](GameCore::Unit::Trade& actor, Int dest, Int mode) {
         order += mode == 2 ? 'M' : 'R';
         actor.plot = dest;
     };
@@ -1539,7 +1538,7 @@ void movement() {
     u.formation = true;
     op.Update(g, u);
     check(u.plot == 0 && g.graph.edges.front().cursor == 1, "cursor advances before CanMove");
-    Unit wrong{{0, 88}, 4};
+    GameCore::Unit::Trade wrong{{0, 88}, 4};
     check(op.CheckComplete(g, wrong, done) == 0 && done && u.IsOnActiveRoute(&g), "stale operation");
     done = false;
     MakeTradeRoute{-1, 4, 1}.CheckComplete(g, u, done);
@@ -1602,7 +1601,7 @@ void path_yields() {
     g.plots[4].road = 5;
     g.plots[4].pillaged = true;
     g.efficiency = {15, 15, 2, 2, 256};
-    Features counts;
+    GameCore::Trade::PathTransportationFeatures counts;
     g.CountTransportationFeaturesAlongPath({0, 1, 2, 4, -1}, 0, counts, false);
     check(counts.own_posts == 1 && counts.foreign_posts == 1 && counts.domains == 1 &&
           counts.portals == 1 && counts.best_route == 1 && counts.water == 1, "path feature classification");
@@ -1738,7 +1737,7 @@ void preview() {
     check(g.temporary.size() == 1 && g.temporary.front().destination == foreign, "first matching ID removed");
     g.DestroyTempRoute(g.temporary.front());
     int previews = 0;
-    g.effects.preview = [&](Route& route) {
+    g.effects.preview = [&](GameCore::Trade::Route& route) {
         ++previews;
         route.AdjustOriginYieldAmount(production, 257);
         route.AdjustDestinationYieldAmount(production, 512);
@@ -1758,7 +1757,7 @@ void preview() {
     check(!g.CalculateTradeRouteOriginYield(no_city, foreign, production, -1, false) &&
           !g.CalculateTradeRouteDestinationYield(home, no_city, production, -1, false), "invalid owner");
     bool finalized = false;
-    g.effects.finalizing = [&](Route& r) {
+    g.effects.finalizing = [&](GameCore::Trade::Route& r) {
         finalized = r.finalizing && g.HasOutgoingRoute(home, foreign);
     };
     f.p.immediate_post = true;
@@ -1775,7 +1774,7 @@ void city_yields() {
     auto& g = f.game;
     g.StartRoute(f.p.units.front(), home, foreign, -1);
     g.StartRoute(f.q.units.front(), foreign, home, -1);
-    Unit additional{{0, 11}, 0};
+    GameCore::Unit::Trade additional{{0, 11}, 0};
     g.StartRoute(additional, home, abroad, -1);
     g.graph.edges[0].route.AdjustOriginYieldAmount(production, 31);
     g.graph.edges[1].route.AdjustOriginYieldAmount(production, 11);
@@ -1788,18 +1787,18 @@ void city_yields() {
           g.graph.CountIncomingRoutesYield(g, home, production) == 31 &&
           g.CalculateYieldFromOutgoingRoutes(home, production) == 130 &&
           g.CalculateYieldFromIncomingRoutes(home, production) == 31, "two outbound and one inbound");
-    namespace py = c6::plot_yield;
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    namespace py = Simulation::PlotYield;
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
-    py::Rules rules{f.map, defs};
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
     py::Player player;
     rules.players.slots[0] = {0, &player};
-    c6::City city{1, 0};
-    c6::CityCitizens citizens;
-    c6::CityBuildings buildings;
-    c6::CityBuildQueue queue;
+    Simulation::City city{1, 0};
+    GameCore::City::Citizens citizens;
+    GameCore::City::Buildings buildings;
+    GameCore::City::BuildQueue queue;
     py::CityState state{home, 0, &buildings};
-    c6::CityYields yields{city, citizens, queue, rules, state};
+    Simulation::CityYields yields{city, citizens, queue, rules, state};
     g.cities[0].ChangeYieldPerMajorTradePartner(production, 5);
     g.cities[0].ChangeYieldFromForeignRoutesPassingThrough(production, 7);
     g.Bind(yields);

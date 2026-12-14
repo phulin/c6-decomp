@@ -6,27 +6,28 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::builder { struct World; }
-namespace c6::diplomacy { struct DiplomaticRelations; }
-namespace c6::initialization { struct GrantPlayer; struct Initializer; struct StartingUnit; }
-namespace c6::visibility { struct Manager; }
-namespace c6::religion { struct GameReligion; }
-namespace c6::policies { struct Rules; }
-namespace c6::found_city { struct Record; }
-namespace c6::stats { struct Stats; }
-namespace c6::trade { struct Manager; }
-namespace c6::plot_yield { struct Plot; }
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace GameCore::Game { struct DiplomaticRelations; }
+namespace Simulation::Initialization { struct GrantPlayer; struct Initializer; }
+namespace GameCore::Unit { struct Instance; }
+namespace GameCore::Map::Player::Visibility { struct Manager; }
+namespace GameCore::Game { struct Religion; }
+namespace Simulation::Policies { struct Rules; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Player { struct Stats; }
+namespace GameCore::Trade { struct Manager; }
+namespace Simulation::PlotYield { struct Plot; }
 
-namespace c6::research {
+namespace Simulation::Research {
 
 struct WeightedPrereq {
     std::int32_t type;
     std::int32_t weight;
 };
 
-[[nodiscard]] std::int32_t ChooseRandomCost(std::span<const std::int32_t> costs_q8, Random&);
-[[nodiscard]] TechId ChooseTechByWeight(std::span<const WeightedPrereq>, Random&);
-[[nodiscard]] civics::CivicId ChooseCivicByWeight(std::span<const WeightedPrereq>, Random&);
+[[nodiscard]] std::int32_t ChooseRandomCost(std::span<const std::int32_t> costs_q8, GameCore::Random&);
+[[nodiscard]] TechId ChooseTechByWeight(std::span<const WeightedPrereq>, GameCore::Random&);
+[[nodiscard]] Simulation::Civics::CivicId ChooseCivicByWeight(std::span<const WeightedPrereq>, GameCore::Random&);
 
 // Signal fields from a resolved Boosts row. Award amounts still come from
 // the first matching definition in the corresponding game manager.
@@ -35,9 +36,9 @@ struct BoostRule {
     static constexpr int culturvate_civic = 39;
     std::int32_t kind = -1;
     TechId boosting_tech = no_tech;
-    civics::CivicId boosting_civic = civics::no_civic;
+    Simulation::Civics::CivicId boosting_civic = Simulation::Civics::no_civic;
     TechId technology = no_tech;
-    civics::CivicId civic = civics::no_civic;
+    Simulation::Civics::CivicId civic = Simulation::Civics::no_civic;
     std::int32_t num_items = 0;
     std::int32_t unit = -1, unit2 = -1, district = -1, resource = -1, improvement = -1;
     std::vector<std::int32_t> valid_improvements{}; // Resource definition order.
@@ -68,19 +69,19 @@ struct BoostCombat {
 };
 
 struct BoostPlayer {
-    PlayerTechs& techs;
-    civics::PlayerCulture& culture;
+    GameCore::Player::Techs& techs;
+    GameCore::Player::Culture& culture;
     const ResearchEffects& effects;
     bool scratch = false;
     bool barbarian = false;
     bool major = true;
-    stats::Stats* stats = nullptr;
+    GameCore::Player::Stats* stats = nullptr;
     std::function<std::int32_t()> majors_met{}, minors_met{};
     std::function<std::int32_t(std::int32_t)> districts{};
 
-    const initialization::Player* roster = nullptr;
+    const GameCore::Player::Instance* roster = nullptr;
     // Live unit ownership and build replacements belong to this player manager.
-    const initialization::GrantPlayer* unit_roster = nullptr;
+    const Initialization::GrantPlayer* unit_roster = nullptr;
 
     [[nodiscard]] std::int32_t GetNumUniqueDistrictsCompleted(bool specialty) const;
 };
@@ -92,12 +93,12 @@ enum class BoostSignal {
     research_agreement
 };
 
-using BoostSet = std::shared_ptr<requirements::SimpleRequirementSet>;
-using BoostHandle = requirements::Unsubscribe;
+using BoostSet = std::shared_ptr<GameEffects::RequirementSets::SimpleRequirementSet>;
+using BoostHandle = Requirements::Unsubscribe;
 
 struct BoostWorld {
-    const GameTechs& techs;
-    const civics::GameCulture& culture;
+    const GameCore::Game::Techs& techs;
+    const GameCore::Game::Culture& culture;
     std::vector<BoostRule> definitions{};
     std::function<std::optional<BoostPlayer>(std::int32_t)> player{};
     bool game_present = true;
@@ -109,128 +110,132 @@ struct BoostWorld {
     // matching local signal where available, or to the external producer.
     std::function<BoostHandle(BoostSignal, const BoostRule&)> subscribe{};
     std::function<bool(std::int32_t, std::int32_t)> same_or_replacement{};
-    const trade::Manager* trade = nullptr;
+    const GameCore::Trade::Manager* trade = nullptr;
     std::int32_t barbarian_camp = -1;
     // Bind construction directly to the game when available.
-    initialization::GameSignals* game_signals = nullptr;
+    GameCore::Game::Signals* game_signals = nullptr;
     // Adapter for builder::World::OnImprovementConstructed.
-    std::function<void(const plot_yield::Plot&, std::int32_t, const BoostRule&)> improvement{};
-    const builder::World* build = nullptr;
+    std::function<void(const PlotYield::Plot&, std::int32_t, const BoostRule&)> improvement{};
+    const GameCore::Map::Improvement::Builder* build = nullptr;
     std::span<const std::int32_t> district_air_slots{};
-    religion::GameReligion* religions = nullptr;
-    const diplomacy::DiplomaticRelations* relations = nullptr;
-    const policies::Rules* policies = nullptr;
+    GameCore::Game::Religion* religions = nullptr;
+    const GameCore::Game::DiplomaticRelations* relations = nullptr;
+    const Policies::Rules* policies = nullptr;
     std::span<const std::uint32_t> government_tier_hashes{};
-    const initialization::Initializer* game = nullptr;
-    const visibility::Manager* visibility = nullptr;
+    const Initialization::Initializer* game = nullptr;
+    const GameCore::Map::Player::Visibility::Manager* visibility = nullptr;
     std::span<const std::int32_t> alive_suzerains{};
 };
 
 // Local game signals retain only the arguments read by these listeners.
 struct BoostSignals {
     using Id = std::int32_t;
-    requirements::Signal<Id, Id> technology, civic, unit_encountered;
-    requirements::Signal<found_city::Record*, Id, Id, bool> building_constructed;
-    requirements::Signal<const found_city::Record&, Id> building_themed;
-    requirements::Signal<const BoostCombat&> combat;
-    requirements::Signal<const BoostUnit&> unit_created, army_formed, corps_formed,
+    Requirements::Signal<Id, Id> technology, civic, unit_encountered;
+    Requirements::Signal<GameCore::City::Instance*, Id, Id, bool> building_constructed;
+    Requirements::Signal<const GameCore::City::Instance&, Id> building_themed;
+    Requirements::Signal<const BoostCombat&> combat;
+    Requirements::Signal<const BoostUnit&> unit_created, army_formed, corps_formed,
         artifact_extracted, pillaged;
-    requirements::Signal<Id, const BoostUnit&> camp_destroyed;
-    requirements::Signal<const BoostDistrict&> district_constructed;
-    requirements::Signal<const BoostPlayer&, const BoostPlayer&> players_met;
-    requirements::Signal<Id, const City&, Id> population_changed;
-    requirements::Signal<WorkerCityID, WorkerCityID> trade_route;
-    requirements::Signal<const BoostPlayer&, Id, const plot_yield::Plot&> resource_revealed;
-    requirements::Signal<const plot_yield::Plot&, Id> improvement_constructed, repaired;
-    requirements::Signal<const plot_yield::Plot&> plot_acquired;
-    requirements::Signal<found_city::Record*, bool> city_built;
-    requirements::Signal<Id, Id> continent_discovered, alliance_declared, alliance_level_changed,
+    Requirements::Signal<Id, const BoostUnit&> camp_destroyed;
+    Requirements::Signal<const BoostDistrict&> district_constructed;
+    Requirements::Signal<const BoostPlayer&, const BoostPlayer&> players_met;
+    Requirements::Signal<Id, const City&, Id> population_changed;
+    Requirements::Signal<WorkerCityID, WorkerCityID> trade_route;
+    Requirements::Signal<const BoostPlayer&, Id, const PlotYield::Plot&> resource_revealed;
+    Requirements::Signal<const PlotYield::Plot&, Id> improvement_constructed, repaired;
+    Requirements::Signal<const PlotYield::Plot&> plot_acquired;
+    Requirements::Signal<GameCore::City::Instance*, bool> city_built;
+    Requirements::Signal<Id, Id> continent_discovered, alliance_declared, alliance_level_changed,
         government_enacted;
-    requirements::Signal<Id, Id, std::uint32_t, bool> war_declared;
-    requirements::Signal<const BoostUnit&> great_person_created;
-    requirements::Signal<Id> city_changed_religion;
-    requirements::Signal<Id, Id> player_treasury_changed, policy_enacted;
-    requirements::Signal<Id> player_turn_start;
-    requirements::Signal<Id, Id, Id, Id, bool> gave_influence_token;
-    requirements::Signal<Id> natural_wonder, pantheon, religion, national_park, conquered_city;
+    Requirements::Signal<Id, Id, std::uint32_t, bool> war_declared;
+    Requirements::Signal<const BoostUnit&> great_person_created;
+    Requirements::Signal<Id> city_changed_religion;
+    Requirements::Signal<Id, Id> player_treasury_changed, policy_enacted;
+    Requirements::Signal<Id> player_turn_start;
+    Requirements::Signal<Id, Id, Id, Id, bool> gave_influence_token;
+    Requirements::Signal<Id> natural_wonder, pantheon, religion, national_park, conquered_city;
 };
+
+}
+
+namespace GameCore::Boost {
 
 // The game, players and effect bindings are borrowed. Uninitialize before
 // destroying the manager or replacing the world.
-struct BoostManager final : components::Component {
-    static void RegisterComponent(components::Game&, const char* name, components::Factory);
-    static const BoostManager* Get(const components::Game&);
-    static BoostManager* Edit(components::Game&);
+struct Manager final : Simulation::Components::Component {
+    static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
 
-    BoostManager();
-    [[nodiscard]] const BoostWorld* GetParent() const;
-    [[nodiscard]] BoostWorld* EditParent();
-    BoostWorld* parent = nullptr;
-    BoostSignals signals{};
+    Manager();
+    [[nodiscard]] const Simulation::Research::BoostWorld* GetParent() const;
+    [[nodiscard]] Simulation::Research::BoostWorld* EditParent();
+    Simulation::Research::BoostWorld* parent = nullptr;
+    Simulation::Research::BoostSignals signals{};
     struct RequirementListener {
-        BoostSet set;
-        BoostHandle unsubscribe;
+        Simulation::Research::BoostSet set;
+        Simulation::Research::BoostHandle unsubscribe;
     };
     std::vector<RequirementListener> requirements{};
-    std::vector<BoostHandle> handles{};
+    std::vector<Simulation::Research::BoostHandle> handles{};
 
     void Initialize() override { Initialize(parent); }
-    void Initialize(BoostWorld*);
+    void Initialize(Simulation::Research::BoostWorld*);
     void Uninitialize() override;
     void Reset();
-    void RemoveRequirement(const requirements::SimpleRequirementSet*);
-    void TriggerBoost(const BoostRule&, const BoostPlayer*) const;
-    void CheckAirbaseForeignContinent(std::int32_t plot, const BoostRule&) const;
-    void CheckCoastalCity(const found_city::Record&, bool copied, const BoostRule&) const;
-    void CheckGreatPersonCount(const BoostUnit&, const BoostRule&) const;
-    void CheckDistrictMinAppeal(const BoostDistrict&, const BoostRule&) const;
-    void CheckNumImprovements(const plot_yield::Plot&, std::int32_t type, const BoostRule&) const;
-    void CheckNumCitiesFollowingYourReligion(std::int32_t religion, const BoostRule&) const;
-    void CheckUnitAndImprovement(std::int32_t owner, const BoostRule&) const;
-    void OnAllianceDeclared(std::int32_t first, std::int32_t second, const BoostRule&) const;
-    void OnDOW(std::int32_t initiator, std::int32_t target, std::uint32_t war, const BoostRule&) const;
-    void OnContinentDiscovered(std::int32_t owner, std::int32_t continent, const BoostRule&) const;
-    void HaveAllianceLevelNum(std::int32_t first, std::int32_t second, const BoostRule&) const;
-    void CheckGovernmentTier(const BoostPlayer*, std::int32_t government, const BoostRule&) const;
-    void CheckForTwoUnitTypes(const BoostUnit&, const BoostRule&) const;
-    void CheckKillSpecificUnit(const BoostCombat&, const BoostRule&) const;
-    void CheckKillWith(const BoostCombat&, const BoostRule&) const;
-    void CheckNumBarbKills(const BoostCombat&, const BoostRule&) const;
-    void CheckNumBuildings(const found_city::Record&, std::int32_t building, const BoostRule&) const;
-    void CheckBuildingMountain(const found_city::Record&, std::int32_t building, const BoostRule&) const;
-    void CheckNumThemedBuildings(const found_city::Record&, std::int32_t building, const BoostRule&) const;
-    void CheckNumWonders(const found_city::Record&, std::int32_t building, const BoostRule&) const;
-    void CheckWonderPastEra(const found_city::Record&, std::int32_t building, const BoostRule&) const;
-    void OnBuildingConstructed(const found_city::Record&, std::int32_t building, const BoostRule&) const;
-    void CheckNumCities(const BoostDistrict&, const BoostRule&) const;
-    void CheckNumDistricts(const BoostDistrict&, const BoostRule&) const;
-    void CheckNumLandUnits(const BoostUnit&, const BoostRule&) const;
-    void CheckNumArmies(const BoostUnit&, const BoostRule&) const;
-    void CheckNumCorps(const BoostUnit&, const BoostRule&) const;
-    void CheckNumTradeRoutes(WorkerCityID, WorkerCityID, const BoostRule&) const;
-    void CheckPercentCivsMetAndDistrict(const BoostPlayer&, const BoostPlayer*, const BoostRule&) const;
-    void CheckNumCityStatesMet(const BoostPlayer&, const BoostPlayer*, const BoostRule&) const;
-    void CheckUniqueSpecialtyDistricts(std::int32_t owner, const BoostRule&) const;
-    void OnCampDestroyed(std::int32_t type, const BoostUnit&, const BoostRule&) const;
-    void OnCityPopulationChanged(std::int32_t owner, const City&, std::int32_t delta,
-                                 const BoostRule&) const;
-    void OnCivsMet(const BoostPlayer&, const BoostPlayer&, const BoostRule&) const;
-    void OnEncounterUnit(std::int32_t owner, std::int32_t type, const BoostRule&) const;
-    void PlayerResourceCheck(const BoostPlayer&, std::int32_t resource,
-                             const plot_yield::Plot&, const BoostRule&) const;
-    void OnResearchedTech(std::int32_t owner, TechId id, const BoostRule&) const;
-    void OnCulturvatedCivic(std::int32_t owner, civics::CivicId id, const BoostRule&) const;
-    void TriggerFromPlayer(std::int32_t owner, const BoostRule&) const;
-    void TriggerFromPlot(const plot_yield::Plot&, const BoostRule&) const;
-    void TriggerFromUnit(const BoostUnit&, const BoostRule&) const;
-    void OnUnitCreated(const BoostUnit&, const BoostRule&) const;
-    void OnArtifactExtracted(const BoostUnit&, const BoostRule&) const;
+    void RemoveRequirement(const GameEffects::RequirementSets::SimpleRequirementSet*);
+    void TriggerBoost(const Simulation::Research::BoostRule&, const Simulation::Research::BoostPlayer*) const;
+    void CheckAirbaseForeignContinent(std::int32_t plot, const Simulation::Research::BoostRule&) const;
+    void CheckCoastalCity(const GameCore::City::Instance&, bool copied, const Simulation::Research::BoostRule&) const;
+    void CheckGreatPersonCount(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void CheckDistrictMinAppeal(const Simulation::Research::BoostDistrict&, const Simulation::Research::BoostRule&) const;
+    void CheckNumImprovements(const Simulation::PlotYield::Plot&, std::int32_t type, const Simulation::Research::BoostRule&) const;
+    void CheckNumCitiesFollowingYourReligion(std::int32_t religion, const Simulation::Research::BoostRule&) const;
+    void CheckUnitAndImprovement(std::int32_t owner, const Simulation::Research::BoostRule&) const;
+    void OnAllianceDeclared(std::int32_t first, std::int32_t second, const Simulation::Research::BoostRule&) const;
+    void OnDOW(std::int32_t initiator, std::int32_t target, std::uint32_t war, const Simulation::Research::BoostRule&) const;
+    void OnContinentDiscovered(std::int32_t owner, std::int32_t continent, const Simulation::Research::BoostRule&) const;
+    void HaveAllianceLevelNum(std::int32_t first, std::int32_t second, const Simulation::Research::BoostRule&) const;
+    void CheckGovernmentTier(const Simulation::Research::BoostPlayer*, std::int32_t government, const Simulation::Research::BoostRule&) const;
+    void CheckForTwoUnitTypes(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void CheckKillSpecificUnit(const Simulation::Research::BoostCombat&, const Simulation::Research::BoostRule&) const;
+    void CheckKillWith(const Simulation::Research::BoostCombat&, const Simulation::Research::BoostRule&) const;
+    void CheckNumBarbKills(const Simulation::Research::BoostCombat&, const Simulation::Research::BoostRule&) const;
+    void CheckNumBuildings(const GameCore::City::Instance&, std::int32_t building, const Simulation::Research::BoostRule&) const;
+    void CheckBuildingMountain(const GameCore::City::Instance&, std::int32_t building, const Simulation::Research::BoostRule&) const;
+    void CheckNumThemedBuildings(const GameCore::City::Instance&, std::int32_t building, const Simulation::Research::BoostRule&) const;
+    void CheckNumWonders(const GameCore::City::Instance&, std::int32_t building, const Simulation::Research::BoostRule&) const;
+    void CheckWonderPastEra(const GameCore::City::Instance&, std::int32_t building, const Simulation::Research::BoostRule&) const;
+    void OnBuildingConstructed(const GameCore::City::Instance&, std::int32_t building, const Simulation::Research::BoostRule&) const;
+    void CheckNumCities(const Simulation::Research::BoostDistrict&, const Simulation::Research::BoostRule&) const;
+    void CheckNumDistricts(const Simulation::Research::BoostDistrict&, const Simulation::Research::BoostRule&) const;
+    void CheckNumLandUnits(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void CheckNumArmies(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void CheckNumCorps(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void CheckNumTradeRoutes(Simulation::WorkerCityID, Simulation::WorkerCityID, const Simulation::Research::BoostRule&) const;
+    void CheckPercentCivsMetAndDistrict(const Simulation::Research::BoostPlayer&, const Simulation::Research::BoostPlayer*, const Simulation::Research::BoostRule&) const;
+    void CheckNumCityStatesMet(const Simulation::Research::BoostPlayer&, const Simulation::Research::BoostPlayer*, const Simulation::Research::BoostRule&) const;
+    void CheckUniqueSpecialtyDistricts(std::int32_t owner, const Simulation::Research::BoostRule&) const;
+    void OnCampDestroyed(std::int32_t type, const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void OnCityPopulationChanged(std::int32_t owner, const Simulation::City&, std::int32_t delta,
+                                 const Simulation::Research::BoostRule&) const;
+    void OnCivsMet(const Simulation::Research::BoostPlayer&, const Simulation::Research::BoostPlayer&, const Simulation::Research::BoostRule&) const;
+    void OnEncounterUnit(std::int32_t owner, std::int32_t type, const Simulation::Research::BoostRule&) const;
+    void PlayerResourceCheck(const Simulation::Research::BoostPlayer&, std::int32_t resource,
+                             const Simulation::PlotYield::Plot&, const Simulation::Research::BoostRule&) const;
+    void OnResearchedTech(std::int32_t owner, Simulation::Research::TechId id, const Simulation::Research::BoostRule&) const;
+    void OnCulturvatedCivic(std::int32_t owner, Simulation::Civics::CivicId id, const Simulation::Research::BoostRule&) const;
+    void TriggerFromPlayer(std::int32_t owner, const Simulation::Research::BoostRule&) const;
+    void TriggerFromPlot(const Simulation::PlotYield::Plot&, const Simulation::Research::BoostRule&) const;
+    void TriggerFromUnit(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void OnUnitCreated(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
+    void OnArtifactExtracted(const Simulation::Research::BoostUnit&, const Simulation::Research::BoostRule&) const;
 
-    void TechAcquired(std::int32_t owner, TechId id) const;
-    void CivicAcquired(std::int32_t owner, civics::CivicId id) const;
+    void TechAcquired(std::int32_t owner, Simulation::Research::TechId id) const;
+    void CivicAcquired(std::int32_t owner, Simulation::Civics::CivicId id) const;
 
 private:
-    [[nodiscard]] std::optional<BoostPlayer> FindPlayer(std::int32_t owner) const;
+    [[nodiscard]] std::optional<Simulation::Research::BoostPlayer> FindPlayer(std::int32_t owner) const;
     [[nodiscard]] bool SameUnit(std::int32_t first, std::int32_t second) const;
 
 public:
@@ -238,21 +243,21 @@ public:
     static GameCore::Boost::Manager * CreateComponent();
     // XP2 declaration 0x2842390
     void PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted);
-    void CheckGoldAndUnit(std::int32_t owner, const BoostRule& row) const;
-    void CheckGoldProfit(std::int32_t owner, const BoostRule&) const;
-    void CheckNumPolicies(const BoostPlayer* player, const BoostRule&) const;
-    void CheckUnitLevel(const initialization::StartingUnit* unit, std::int32_t promotion, const BoostRule& row) const;
-    void CheckNumCityStatesSuzerain(const BoostPlayer* player, const BoostRule&) const;
-    void CheckNationalPark(std::int32_t owner, PlotCoord, const BoostRule& row) const;
-    void CheckTurnNumber(std::int32_t owner, const BoostRule&) const;
-    void CheckResourceRevealed(std::int32_t owner, const BoostRule&) const;
-    void OnResearchAgreement(const initialization::Player* first, const initialization::Player* second,
-                             const BoostRule& row) const;
-    void OnPolicyEnacted(const BoostPlayer* player, std::int32_t policy, const BoostRule& row) const;
-    void OnHaveMajorityReligion(std::int32_t owner, const BoostRule&) const;
+    void CheckGoldAndUnit(std::int32_t owner, const Simulation::Research::BoostRule& row) const;
+    void CheckGoldProfit(std::int32_t owner, const Simulation::Research::BoostRule&) const;
+    void CheckNumPolicies(const Simulation::Research::BoostPlayer* player, const Simulation::Research::BoostRule&) const;
+    void CheckUnitLevel(const GameCore::Unit::Instance* unit, std::int32_t promotion, const Simulation::Research::BoostRule& row) const;
+    void CheckNumCityStatesSuzerain(const Simulation::Research::BoostPlayer* player, const Simulation::Research::BoostRule&) const;
+    void CheckNationalPark(std::int32_t owner, Simulation::PlotCoord, const Simulation::Research::BoostRule& row) const;
+    void CheckTurnNumber(std::int32_t owner, const Simulation::Research::BoostRule&) const;
+    void CheckResourceRevealed(std::int32_t owner, const Simulation::Research::BoostRule&) const;
+    void OnResearchAgreement(const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
+                             const Simulation::Research::BoostRule& row) const;
+    void OnPolicyEnacted(const Simulation::Research::BoostPlayer* player, std::int32_t policy, const Simulation::Research::BoostRule& row) const;
+    void OnHaveMajorityReligion(std::int32_t owner, const Simulation::Research::BoostRule&) const;
     // XP2 declaration 0x2849d10
     // XP2 declaration 0x2849d40
     void Destruct();
 };
 
-} // namespace c6::research
+} // namespace GameCore::Boost

@@ -8,16 +8,16 @@
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
-namespace c6::great_people {
+namespace Simulation::GreatPeople {
 
-using Unit = initialization::StartingUnit;
-using Hash = initialization::Hash;
+using Unit = GameCore::Unit::Instance;
+using Hash = Initialization::Hash;
 inline constexpr Hash activate_great_person = 0x165502d8;
 
 // Additional GreatPersonIndividuals columns, indexed like GreatPeople::individuals.
 // References are resolved collection indices, including null (-1) Great Works.
 struct Action {
-    Hash type = initialization::none;
+    Hash type = Initialization::none;
     std::vector<Int> works{};
     std::optional<Int> gold{};
     bool owned = false, unowned = false, enemy = false, non_hostile = false;
@@ -49,19 +49,23 @@ struct ActivationResults {
 };
 
 struct ActivationCity {
-    found_city::Record& city;
+    GameCore::City::Instance& city;
     [[nodiscard]] Int GetExpendedGreatPersonTiles() const;
     void ChangeExpendedGreatPersonTiles(Int delta);
-    void OnGreatPersonExpended(found_city::World&, const Unit&, Int person);
-    void OnActivation(found_city::World&, const Unit*, Int person);
+    void OnGreatPersonExpended(GameCore::City::Placement&, const Unit&, Int person);
+    void OnActivation(GameCore::City::Placement&, const Unit*, Int person);
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2430e90
 struct AddExpendedGreatPersonTiles {
-    Int amount = 0;
-    bool Initialize(std::optional<Q8> amount_q8);
-    bool Apply(ActivationCity&) const;
-    bool Remove(ActivationCity&) const;
+    Simulation::GreatPeople::Int amount = 0;
+    bool Initialize(std::optional<Simulation::GreatPeople::Q8> amount_q8);
+    bool Apply(Simulation::GreatPeople::ActivationCity&) const;
+    bool Remove(Simulation::GreatPeople::ActivationCity&) const;
 
 public:
     static const char * GetTypeName();
@@ -69,6 +73,10 @@ public:
     // XP2 declaration 0x2469ab0
     static void Construct();
 };
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::GreatPeople {
 
 struct ActivationSite {
     const DistrictWork* district = nullptr;
@@ -84,16 +92,16 @@ struct ActivationUnitType {
 // Bind live managers and the same roster as people.grants. Supply the extra
 // definition columns before dispatch. Cities listen through the game signals.
 struct GreatActivation {
-    GreatPeople& people;
-    found_city::World& world;
-    relics::Culture& culture;
+    GameCore::Game::GreatPeople& people;
+    GameCore::City::Placement& world;
+    Relics::Culture& culture;
     std::vector<Action> actions{};
     std::vector<ActivationUnitType> types{};
     std::map<Int, ActivationSite> sites{}; // Plot index
-    std::map<Int, const PlayerDistrictProduction*> districts{};
-    std::map<Int, const relics::Player*> relic_players{};
+    std::map<Int, const GameCore::Player::Districts*> districts{};
+    std::map<Int, const Relics::Player*> relic_players{};
     Int wonder_district = none, holy_site = none;
-    const religious_units::FoundReligion* founding = nullptr;
+    const GameCore::Unit::Operations::FoundReligion* founding = nullptr;
     std::set<Int> space_projects{};
     std::function<bool(Int player, Int other)> at_war{};
     std::function<Int(Int minor)> suzerain{};
@@ -111,32 +119,36 @@ struct GreatActivation {
 
     [[nodiscard]] bool CanAddGreatWork(Int person) const;
     [[nodiscard]] Int GetFreeGreatWorkForSlot(Int person, Int slot, Int object = none) const;
-    [[nodiscard]] bool HasGreatWorkInTile(const relics::Buildings&, Int person, PlotCoord) const;
-    [[nodiscard]] bool CanAddGreatWorkToBuilding(const relics::Buildings&, Int person, PlotCoord) const;
-    Int AddGreatWorkToBuilding(relics::Buildings&, Int person, PlotCoord, Int& building);
+    [[nodiscard]] bool HasGreatWorkInTile(const Relics::Buildings&, Int person, PlotCoord) const;
+    [[nodiscard]] bool CanAddGreatWorkToBuilding(const Relics::Buildings&, Int person, PlotCoord) const;
+    Int AddGreatWorkToBuilding(Relics::Buildings&, Int person, PlotCoord, Int& building);
     [[nodiscard]] bool CanAddGreatWorkToTile(Int player, Int person, PlotCoord) const;
     void AddGreatWorkToTile(const Unit&, Int person, PlotCoord);
 
-    void InspectOwner(const Map::Plot*, Int player, bool& found) const;
-    void InspectTagA(const Map::Plot&, Int player, Hash tag, bool& found) const;
-    void InspectTagB(const Map::Plot&, Int player, Hash tag, bool& found) const;
-    void InspectLandUnit(const Map::Plot&, Int player, bool& found) const;
-    void InspectEnemy(const Map::Plot&, Int player, bool& found) const;
+    void InspectOwner(const GameCore::Map::IInstance::Plot*, Int player, bool& found) const;
+    void InspectTagA(const GameCore::Map::IInstance::Plot&, Int player, Hash tag, bool& found) const;
+    void InspectTagB(const GameCore::Map::IInstance::Plot&, Int player, Hash tag, bool& found) const;
+    void InspectLandUnit(const GameCore::Map::IInstance::Plot&, Int player, bool& found) const;
+    void InspectEnemy(const GameCore::Map::IInstance::Plot&, Int player, bool& found) const;
     [[nodiscard]] bool CanActivate(Int person, Int player, bool founder, PlotCoord, ActivationResults&) const;
     [[nodiscard]] bool CanActivate(const Unit&, PlotCoord, ActivationResults&) const;
-    void InspectActivationPlot(const Map::Plot*, Int person, Int player, bool founder,
+    void InspectActivationPlot(const GameCore::Map::IInstance::Plot*, Int person, Int player, bool founder,
                                ActivationResults&, std::vector<Hash>& out) const;
     void GetActivationPlots(Int person, Int player, std::vector<Hash>& out) const;
 };
 
-struct ActivateGreatPerson final : unit_commands::BaseHandler {
-    GreatActivation& game;
-    explicit ActivateGreatPerson(GreatActivation&);
-    static std::unique_ptr<ActivateGreatPerson> Create(GreatActivation&);
-    static void Register(unit_commands::Manager&, GreatActivation&);
-    bool CanStart(const unit_commands::Actor&, const unit_commands::Command&, bool preview,
-                  unit_commands::Values*) override;
-    void Start(unit_commands::Actor&, const unit_commands::Command&) override;
+}
+
+namespace GameCore::Unit::Commands {
+
+struct ActivateGreatPerson final : BaseHandler {
+    Simulation::GreatPeople::GreatActivation& game;
+    explicit ActivateGreatPerson(Simulation::GreatPeople::GreatActivation&);
+    static std::unique_ptr<ActivateGreatPerson> Create(Simulation::GreatPeople::GreatActivation&);
+    static void Register(GameCore::XP2::Unit::Commands::Manager&, Simulation::GreatPeople::GreatActivation&);
+    bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool preview,
+                  Simulation::UnitCommands::Values*) override;
+    void Start(Simulation::UnitCommands::Actor&, const Command&) override;
 
 public:
     // XP2 declaration 0x2d7d070
@@ -144,4 +156,4 @@ public:
     ~ActivateGreatPerson() override;
 };
 
-} // namespace c6::great_people
+} // namespace GameCore::Unit::Commands

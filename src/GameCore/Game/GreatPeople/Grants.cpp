@@ -10,48 +10,56 @@
 #include <limits>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c19570
-void StartingUnit::ResetGreatPerson() {
+void Instance::ResetGreatPerson() {
     great_person_individual = great_person_class = -1;
     great_person_charges = 0;
 }
 
 // The embedded fields and GetGreatPerson view bind the parent by construction.
 // Linux XP2 RVA 0x2c19580
-void StartingUnit::InitializeGreatPerson() {
+void Instance::InitializeGreatPerson() {
     ResetGreatPerson();
 }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x203b890
 bool GreatPerson::IsGreatPerson() const {
     return individual != -1 && person_class != -1;
 }
 
+}
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x203b880
-GreatPerson StartingUnit::GetGreatPerson() const {
+Simulation::Initialization::GreatPerson Instance::GetGreatPerson() const {
     return {great_person_individual, great_person_class, great_person_charges};
 }
 
 // Linux XP2 RVA 0x213ccb0
-bool StartingUnit::IsGreatPerson() const {
+bool Instance::IsGreatPerson() const {
     return GetGreatPerson().IsGreatPerson();
 }
 
 // Linux XP2 RVA 0x213ccd0
-Id StartingUnit::GetActionCharges() const {
+Simulation::Initialization::Id Instance::GetActionCharges() const {
     return action_charges;
 }
 
 // Linux XP2 RVA 0x2803530
-Id StartingUnit::GetGreatPersonActionCharges() const {
+Simulation::Initialization::Id Instance::GetGreatPersonActionCharges() const {
     return GetGreatPerson().charges;
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Unit
 
-namespace c6::great_people {
+namespace Simulation::GreatPeople {
 namespace {
 
 bool valid(const auto& rows, Int id) {
@@ -67,7 +75,7 @@ void dispatch_created(GreatGrants& grants, GreatGrants::Unit& unit) {
     if (grants.created) grants.created(unit);
 }
 
-void dispatch_person(GreatGrants& grants, GreatGrants::Unit& unit, Int player, movement::Id id,
+void dispatch_person(GreatGrants& grants, GreatGrants::Unit& unit, Int player, Simulation::Movement::Id id,
                      Int person, Int type, Int yield, Int percent) {
     grants.units.game.GetSignals().great_person_created.Emit(&unit, person, yield, percent);
     if (grants.granted) grants.granted(unit, person, yield, percent);
@@ -92,18 +100,22 @@ GuaranteeEntry::GuaranteeEntry() : person_class(none), player(none), era(none) {
 GuaranteeEntry::GuaranteeEntry(Int type, Int recipient, Int required_era)
     : person_class(type), player(recipient), era(required_era) {}
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x29d0a00
-PlotCoord GreatPeople::GetBestSpawnLocation(Int type, Int player) const {
-    using initialization::invalid;
-    if (!grants || !valid(classes, type)) return invalid;
+Simulation::PlotCoord GreatPeople::GetBestSpawnLocation(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int player) const {
+    using Simulation::Initialization::invalid;
+    if (!grants || !Simulation::GreatPeople::valid(classes, type)) return Simulation::Initialization::invalid;
     const auto& rule = classes[type];
     const auto& units = grants->units;
-    if (!rule.has_unit || !valid(units.types, rule.unit) ||
-        !valid(grants->defs.districts, rule.district)) return invalid;
+    if (!rule.has_unit || !Simulation::GreatPeople::valid(units.types, rule.unit) ||
+        !Simulation::GreatPeople::valid(grants->defs.districts, rule.district)) return Simulation::Initialization::invalid;
     const auto domain = units.types[rule.unit].domain;
     const auto& locations = grants->locations.at(player);
-    Int population = std::numeric_limits<Int>::min();
-    PlotCoord best = invalid;
+    Simulation::GreatPeople::Int population = std::numeric_limits<Simulation::GreatPeople::Int>::min();
+    Simulation::PlotCoord best = Simulation::Initialization::invalid;
     if (domain == 2) {
         for (const auto& row : locations.cities) {
             if (!row.plots.HasDistrict(grants->defs, rule.district, true, false) ||
@@ -111,30 +123,30 @@ PlotCoord GreatPeople::GetBestSpawnLocation(Int type, Int player) const {
             population = row.city.GetPopulation();
             if (!units.game.map) throw std::logic_error("missing Great Person spawn map");
             const auto* center = units.game.map->GetPlot(row.plots.center);
-            best = center ? center->location : invalid;
+            best = center ? center->location : Simulation::Initialization::invalid;
         }
         if (best.IsValid()) return best;
         const auto& owner = units.game.players.at(player);
         return owner.capital.value_or(owner.location);
     }
-    if (domain != 0) return invalid;
-    PlotCoord fallback = invalid;
+    if (domain != 0) return Simulation::Initialization::invalid;
+    Simulation::PlotCoord fallback = Simulation::Initialization::invalid;
     const auto* roster = units.game.players.at(player).GetDistricts();
-    if (!roster || !units.game.map) return invalid;
+    if (!roster || !units.game.map) return Simulation::Initialization::invalid;
     for (const auto& [id, district] : *roster) {
         if (!district) continue;
         const auto* plot = district->GetPlot(*units.game.map);
         const auto* definition = district->GetDefinition(grants->zoning);
-        if (!plot || !definition || definition->internal || !valid(locations.plots, plot->index)) continue;
+        if (!plot || !definition || definition->internal || !Simulation::GreatPeople::valid(locations.plots, plot->index)) continue;
         const auto* attributes = locations.plots[plot->index];
         if (!attributes || !attributes->IsDomainMaskValid(1)) continue;
-        const City* city = nullptr;
+        const Simulation::City* city = nullptr;
         if (roster->sites) {
             if (const auto* record = district->GetCity(*roster->sites)) city = &record->city;
         } else {
-            const WorkerCityID key{player, district->GetCityID()};
+            const Simulation::WorkerCityID key{player, district->GetCityID()};
             const auto row = std::ranges::find_if(locations.cities,
-                [&](const SpawnCity& entry) { return entry.plots.key == key; });
+                [&](const Simulation::GreatPeople::SpawnCity& entry) { return entry.plots.key == key; });
             if (row != locations.cities.end()) city = &row->city;
         }
         if (!city) continue;
@@ -146,8 +158,12 @@ PlotCoord GreatPeople::GetBestSpawnLocation(Int type, Int player) const {
         }
     }
     if (best.IsValid()) return best;
-    return fallback.IsValid() ? fallback : invalid;
+    return fallback.IsValid() ? fallback : Simulation::Initialization::invalid;
 }
+
+} // namespace GameCore::Game
+
+namespace Simulation::GreatPeople {
 
 // Linux XP2 RVA 0x2c19790
 void GreatGrants::Set(Unit& unit, Int person, Int type, Int charges) const {
@@ -172,10 +188,18 @@ bool GreatGrants::HasUsedActionCharges(const Unit& unit) const {
     return valid(people, person) && unit.GetGreatPersonActionCharges() < people[person].action_charges;
 }
 
-// Linux XP2 RVA 0x29d2040
-bool GreatPeople::HasPassiveEffect(Int person) const {
-    return has_game && valid(individuals, person) && has_game_effects && individuals[person].birth_modifiers;
 }
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29d2040
+bool GreatPeople::HasPassiveEffect(Simulation::GreatPeople::Int person) const {
+    return has_game && Simulation::GreatPeople::valid(individuals, person) && has_game_effects && individuals[person].birth_modifiers;
+}
+
+} // namespace GameCore::Game
+
+namespace Simulation::GreatPeople {
 
 // Linux XP2 RVA 0x2c196b0
 bool GreatGrants::HasPassiveEffect(const Unit& unit) const {
@@ -205,98 +229,102 @@ Int GreatGrants::GetGreatPersonEraChronologyIndex(const Unit& unit) const {
     return people.eras.at(era).chronology;
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x29cfb30
-bool GreatPeople::GrantPerson(Entry& entry, Int player, NewPersonInitializationParameters parameters) {
+bool GreatPeople::GrantPerson(Simulation::GreatPeople::Entry& entry, Simulation::GreatPeople::Int player, Simulation::GreatPeople::NewPersonInitializationParameters parameters) {
     if (!entry.IsValid() || !has_game) return false;
     if (!grants) throw std::logic_error("missing Great Person roster");
     entry.player = player;
     entry.turn = turn;
-    if (!valid(individuals, entry.individual)) return false;
+    if (!Simulation::GreatPeople::valid(individuals, entry.individual)) return false;
     const auto& definition = individuals[entry.individual];
-    if (!valid(classes, definition.person_class)) return false;
+    if (!Simulation::GreatPeople::valid(classes, definition.person_class)) return false;
     const auto& rule = classes[definition.person_class];
     auto& units = grants->units;
-    if (!rule.has_unit || !valid(units.types, rule.unit)) return false;
+    if (!rule.has_unit || !Simulation::GreatPeople::valid(units.types, rule.unit)) return false;
     const auto location = GetBestSpawnLocation(entry.person_class, player);
     if (!location.IsValid()) return false;
-    auto* unit = units.InitUnit(player, rule.unit, initialization::invalid);
+    auto* unit = units.InitUnit(player, rule.unit, Simulation::Initialization::invalid);
     if (!unit) return false;
     const auto person = entry.individual, type = entry.person_class;
     grants->Set(*unit, person, type, definition.action_charges);
     // Placement's return code is ignored. Even a blocked unit gets the signals.
     units.Set(*unit, location, true);
     if (parameters.finish_moves) units.State(player).movement.FinishUnitMoves(unit->id, units.reports);
-    dispatch_created(*grants, *unit);
+    Simulation::GreatPeople::dispatch_created(*grants, *unit);
     const auto id = unit->GetID();
     if (parameters.outside_timeline) past.timeline.push_back(entry);
     else RemoveAndReplacePerson(entry);
-    dispatch_person(*grants, *unit, player, id, person, type, parameters.yield, parameters.percent);
+    Simulation::GreatPeople::dispatch_person(*grants, *unit, player, id, person, type, parameters.yield, parameters.percent);
     if (report_timeline) report_timeline();
-    CheckGuarantees(none, none);
+    CheckGuarantees(Simulation::GreatPeople::none, Simulation::GreatPeople::none);
     return true;
 }
 
 // Linux XP2 RVA 0x29d3060
-bool GreatPeople::CreatePerson(Int player, std::uint32_t key, const PlotCoord& location) {
+bool GreatPeople::CreatePerson(Simulation::GreatPeople::Int player, std::uint32_t key, const Simulation::PlotCoord& location) {
     const auto person = GetIndividualIndex(key);
-    if (person == none) return false;
+    if (person == Simulation::GreatPeople::none) return false;
     const auto* definition = IndividualAt(person);
-    if (!definition || !valid(classes, definition->person_class)) return false;
+    if (!definition || !Simulation::GreatPeople::valid(classes, definition->person_class)) return false;
     const auto type = definition->person_class;
     const auto& rule = classes[type];
-    if (!rule.has_unit || rule.unit == none) return false;
+    if (!rule.has_unit || rule.unit == Simulation::GreatPeople::none) return false;
     if (!grants) throw std::logic_error("missing Great Person roster");
     auto& units = grants->units;
-    if (!valid(units.types, rule.unit)) return false;
-    auto* unit = units.InitUnit(player, rule.unit, initialization::invalid);
+    if (!Simulation::GreatPeople::valid(units.types, rule.unit)) return false;
+    auto* unit = units.InitUnit(player, rule.unit, Simulation::Initialization::invalid);
     if (!unit) return false;
     grants->Set(*unit, person, type, definition->action_charges);
     if (!units.Set(*unit, location, 1, 0)) {
         auto* manager = grants->lifetime;
         if (!manager && units.game.components)
-            manager = unit_lifetime::Manager::Edit(*units.game.components);
+            manager = GameCore::Unit::Manager::Edit(*units.game.components);
         if (!manager || &manager->world.grants != &units)
             throw std::logic_error("failed Great Person placement requires the roster's unit manager");
         manager->DestroyUnit(unit, false);
         return false;
     }
     const auto id = unit->GetID();
-    dispatch_created(*grants, *unit);
-    dispatch_person(*grants, *unit, player, id, person, type, none, 0);
+    Simulation::GreatPeople::dispatch_created(*grants, *unit);
+    Simulation::GreatPeople::dispatch_person(*grants, *unit, player, id, person, type, Simulation::GreatPeople::none, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x29d04c0
-bool GreatPeople::AwardFreePersonByClass(Int player, Int type) {
+bool GreatPeople::AwardFreePersonByClass(Simulation::GreatPeople::Int player, Simulation::GreatPeople::Int type) {
     auto* entry = EditAvailablePersonForClass(type);
     return entry && entry->IsValid() && GrantPerson(*entry, player);
 }
 
 // Linux XP2 RVA 0x29d0570
-void GreatPeople::AddGuarantee(Int player, Int type, Int era) {
-    if (player != none && type != none) guarantees.emplace_back(type, player, era);
+void GreatPeople::AddGuarantee(Simulation::GreatPeople::Int player, Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int era) {
+    if (player != Simulation::GreatPeople::none && type != Simulation::GreatPeople::none) guarantees.emplace_back(type, player, era);
 }
 
 // Linux XP2 RVA 0x29cf630
-void GreatPeople::CheckGuarantees(Int era, Int player) {
+void GreatPeople::CheckGuarantees(Simulation::GreatPeople::Int era, Simulation::GreatPeople::Int player) {
     // A successful grant checks guarantees recursively. It can see only the
     // records already restored to the live list during this pass.
     const auto pending = guarantees;
     guarantees.clear();
     for (const auto& row : pending) {
         const auto type = row.person_class;
-        if (row.era == era && (player == none || row.player == player)) {
-            if (era == none && past.CountPeopleReceivedByPlayer(type, row.player) > 0) continue;
+        if (row.era == era && (player == Simulation::GreatPeople::none || row.player == player)) {
+            if (era == Simulation::GreatPeople::none && past.CountPeopleReceivedByPlayer(type, row.player) > 0) continue;
             if (IsClassAvailable(type)) {
                 if (GetMaximumPeopleAllowedInTimeline(type, false) == CountPeopleAnywhereInTimeline(type)
                     && AwardFreePersonByClass(row.player, type)) continue;
             } else {
                 if (!grants) throw std::logic_error("missing Great Person guarantee rules");
-                if (grants->obsolete_religion && valid(classes, type) && classes[type].found_religion)
+                if (grants->obsolete_religion && Simulation::GreatPeople::valid(classes, type) && classes[type].found_religion)
                     continue;
                 auto entry = RollNewPerson(type, grants->eras.GetFirstEra(), true, row.player);
                 if (entry.IsValid()) {
-                    NewPersonInitializationParameters parameters;
+                    Simulation::GreatPeople::NewPersonInitializationParameters parameters;
                     parameters.outside_timeline = true;
                     if (GrantPerson(entry, row.player, parameters)) continue;
                 }
@@ -306,21 +334,21 @@ void GreatPeople::CheckGuarantees(Int era, Int player) {
     }
 }
 
-} // namespace c6::great_people
+} // namespace GameCore::Game
 
-namespace c6::history {
+namespace Simulation::History {
 
 // Linux XP2 RVA 0x29e1950
 std::function<void()> OnGreatPersonCreated::SubscribeToSignal() const {
     auto& events = grants.units.game.GetSignals();
     return events.great_person_created.Subscribe(
-        [listener = *this](const initialization::StartingUnit* unit, Id person, Id yield, Id percent) {
+        [listener = *this](const GameCore::Unit::Instance* unit, Id person, Id yield, Id percent) {
             listener.HandleSignal(unit, person, yield, percent);
         });
 }
 
 // Linux XP2 RVA 0x29e19c0
-void OnGreatPersonCreated::HandleSignal(const initialization::StartingUnit* unit, Id, Id yield, Id percent) const {
+void OnGreatPersonCreated::HandleSignal(const GameCore::Unit::Instance* unit, Id, Id yield, Id percent) const {
     if (!grants.units.game.game_attached || !unit) return;
     const auto& people = grants.eras.people;
     const auto person = unit->GetGreatPerson().individual;
@@ -330,7 +358,7 @@ void OnGreatPersonCreated::HandleSignal(const initialization::StartingUnit* unit
     Hash type;
     if (percent >= 50 && yield == grants.defs.types.faith) type = 0x3434e197;
     else if (percent >= 50 && yield == grants.defs.types.gold) type = 0x26d374e9;
-    else if (great_people::GetMaxEra(people.eras, grants.eras.GetCurrentEra(), row->era) == row->era)
+    else if (GreatPeople::GetMaxEra(people.eras, grants.eras.GetCurrentEra(), row->era) == row->era)
         type = 0xa5b11314;
     else type = 0xb793f6ff;
     handle_moment(type, unit->GetOwner(), unit->GetLocation(), 0xe6d72764, person);
@@ -342,4 +370,4 @@ void OnGreatPersonCreated::UnsubscribeFromSignal(std::function<void()>& handle) 
     handle = {};
 }
 
-} // namespace c6::history
+} // namespace Simulation::History

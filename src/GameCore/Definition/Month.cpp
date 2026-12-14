@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Month.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Month::SetDescription(const char* description) {
 // Linux XP2 RVA 0x2203400
 void Month::SetMonthType(const char* monthType) {
     m_MonthType = monthType ? monthType : "";
-    m_MonthTypeHash = monthType ? c6::initialization::MakeHash(monthType) : 0;
+    m_MonthTypeHash = monthType ? GameCore::Utilities::MakeHash(monthType) : 0;
 }
 
 // Linux XP2 RVA 0x223f480

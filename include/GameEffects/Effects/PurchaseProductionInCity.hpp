@@ -4,18 +4,18 @@
 
 #include "GameEffects/Effects/CityRewards.hpp"
 
-namespace c6::modifiers {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434d30
 struct PurchaseProductionInCity final : CityEffect {
-    explicit PurchaseProductionInCity(CityRewardBindings& data) : data(data) {}
+    explicit PurchaseProductionInCity(Simulation::Modifiers::CityRewardBindings& data) : data(data) {}
     using CityEffect::Apply;
     using CityEffect::Remove;
-    CityRewardBindings& data;
+    Simulation::Modifiers::CityRewardBindings& data;
 
-    bool Initialize(const Definition&) override;
-    bool Apply(found_city::Record&) override;
-    bool Remove(found_city::Record&) override;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::City::Instance&) override;
+    bool Remove(GameCore::City::Instance&) override;
     bool SupportsRemove() const override;
 
 public:
@@ -25,4 +25,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::modifiers
+} // namespace GameEffects::Effects

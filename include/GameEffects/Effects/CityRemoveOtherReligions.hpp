@@ -9,15 +9,15 @@ class CityRemoveOtherReligions : public GameEffects::Effects::CityEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit CityRemoveOtherReligions(c6::modifiers::WorldBindings& bindings);
+    explicit CityRemoveOtherReligions(Simulation::Modifiers::WorldBindings& bindings);
     ~CityRemoveOtherReligions() override;
-    using CityEffect::Apply;
-    using CityEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::found_city::Record& city) override;
-    bool Remove(c6::found_city::Record& city) override;
+    using GameEffects::Effects::CityEffect::Apply;
+    using GameEffects::Effects::CityEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::City::Instance& city) override;
+    bool Remove(GameCore::City::Instance& city) override;
 private:
-    c6::modifiers::WorldBindings& data_;
+    Simulation::Modifiers::WorldBindings& data_;
     int m_Amount;  // 0x8
 };
 

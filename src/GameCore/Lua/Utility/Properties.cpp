@@ -1,6 +1,6 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include <cmath>
 #include <cstring>
@@ -29,7 +29,6 @@ int DecodeS32(double n) {
 unsigned DecodeU32(double n) {
     return n < 0 ? static_cast<unsigned>(truncate32(n)) : lowWord64(n);
 }
-
 
 // Linux XP2 RVA 0x2775380, 0x2779360, 0x277e6e0, 0x2785d70, 0x278b710, 0x278e750, 0x2791f80, 0x2795f10, 0x2796d00, 0x27b39f0, 0x27ba6b0, 0x27bb1f0, 0x28121a0, 0x2812610, 0x2812f30, 0x2cb72d0, 0x2cbead0, 0x2cc69a0, 0x2ccc380, 0x2cd6e60, 0x2ce7750, 0x2ceb070, 0x2ceb6a0, 0x2d408e0
 void Push(lua_State* L, const char* value) {
@@ -73,7 +72,7 @@ void Push(lua_State* L, const GameCore::Player::ComponentID& key) {
 }
 
 // Linux XP2 RVA 0x2ce75d0
-void Push(lua_State* L, const c6::PlotCoord& location) {
+void Push(lua_State* L, const Simulation::PlotCoord& location) {
     lua_createtable(L, 0, 2);
     Push(L, location.x);
     lua_setfield(L, -2, "x");
@@ -157,7 +156,7 @@ void pushArray(lua_State* L, const Data::TypedVariant& value) {
         if (point) {
             std::int32_t xy[2];
             std::memcpy(xy, data, sizeof xy);
-            Push(L, c6::PlotCoord::FromXY(xy[0], xy[1]));
+            Push(L, Simulation::PlotCoord::FromXY(xy[0], xy[1]));
         } else if (type == dvt_Bool) {
             Push(L, *data != 0);
         } else if (type == dvt_Float) {
@@ -247,7 +246,7 @@ int GetProperty(lua_State* L, int idx, const PropertyMap& properties) {
     } else if (lua_isstring(L, idx)) {
         const char* name = ::Lua::Details::Get<const char*>(L, idx);
         if (!*name) return 0;
-        key = c6::initialization::MakeHash(name);
+        key = GameCore::Utilities::MakeHash(name);
     }
     return PushProperty(L, properties.FindVariant(key));
 }
@@ -278,7 +277,7 @@ int GetNumberOrHash(lua_State* L, int iParamIndex) {
     if (lua_isnumber(L, iParamIndex)) return propertyInteger(L, iParamIndex);
     if (!lua_isstring(L, iParamIndex)) return -1;
     const char* name = lua_tolstring(L, iParamIndex, nullptr);
-    return *name ? int(c6::initialization::MakeHash(name)) : -1;
+    return *name ? int(GameCore::Utilities::MakeHash(name)) : -1;
 }
 
 // Linux XP2 RVA 0x2ce83b0
@@ -291,7 +290,7 @@ bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
             out.push_back(propertyInteger(L, -1));
         } else if (type == 4) {
             if (const auto* name = lua_tolstring(L, -1, nullptr))
-                out.push_back(int(c6::initialization::MakeHash(name)));
+                out.push_back(int(GameCore::Utilities::MakeHash(name)));
         }
         lua_settop(L, -2);
         if (type == detail::nil) return true;

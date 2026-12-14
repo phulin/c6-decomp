@@ -6,7 +6,7 @@
 namespace GameCore::AI::Lists {
 
 // XP2 pending 0x2102a20
-template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::PseudoYield>>(const char* itemTable, const char* itemColumn, const c6::FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::PseudoYield>& repository, LISTFUNC&& list) {
+template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::PseudoYield>>(const char* itemTable, const char* itemColumn, const FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::PseudoYield>& repository, LISTFUNC&& list) {
     /* XP2 assembly
     0x2102a20: push   rbp
     0x2102a21: push   r15
@@ -125,7 +125,7 @@ template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::D
 }
 
 // XP2 pending 0x2102bf0
-template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::AiScoutUse>>(const char* itemTable, const char* itemColumn, const c6::FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::AiScoutUse>& repository, LISTFUNC&& list) {
+template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::AiScoutUse>>(const char* itemTable, const char* itemColumn, const FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::AiScoutUse>& repository, LISTFUNC&& list) {
     /* XP2 assembly
     0x2102bf0: push   rbp
     0x2102bf1: push   r15
@@ -244,7 +244,7 @@ template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::D
 }
 
 // XP2 pending 0x2102da0
-template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>>(const char* itemTable, const char* itemColumn, const c6::FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>& repository, LISTFUNC&& list) {
+template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>>(const char* itemTable, const char* itemColumn, const FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>& repository, LISTFUNC&& list) {
     /* XP2 assembly
     0x2102da0: push   rbp
     0x2102da1: push   r15
@@ -363,7 +363,7 @@ template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::D
 }
 
 // XP2 pending 0x2102f50
-template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::UnitPromotionClass>>(const char* itemTable, const char* itemColumn, const c6::FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::UnitPromotionClass>& repository, LISTFUNC&& list) {
+template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::UnitPromotionClass>>(const char* itemTable, const char* itemColumn, const FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::UnitPromotionClass>& repository, LISTFUNC&& list) {
     /* XP2 assembly
     0x2102f50: push   rbp
     0x2102f51: push   r15
@@ -482,7 +482,7 @@ template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::D
 }
 
 // XP2 pending 0x2103100
-template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>>(const char* itemTable, const char* itemColumn, const char* systemName, const c6::FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>& repository, LISTFUNC&& list) {
+template<> template<> void Handler<FixedPointT<8>>::Initialize<Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>>(const char* itemTable, const char* itemColumn, const char* systemName, const FixedPointT<8>&& defaultVal, const Definition::DefinitionCollectionWithTypeIndex<Definition::Yield>& repository, LISTFUNC&& list) {
     /* XP2 assembly
     0x2103100: push   rbp
     0x2103101: push   r15
@@ -601,7 +601,7 @@ template<> template<> void Handler<c6::FixedPointT<8>>::Initialize<Definition::D
 }
 
 // XP2 pending 0x2127350
-template<> void Handler<c6::FixedPointT<8>>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
+template<> void Handler<FixedPointT<8>>::ExecuteAgendaQuery(LIST& list, GameCore::AgendaTypes agenda, GameCore::HandicapTypes handicap) {
     /* XP2 assembly
     0x2127350: push   rbp
     0x2127351: push   r15
@@ -711,7 +711,7 @@ template<> void Handler<c6::FixedPointT<8>>::ExecuteAgendaQuery(LIST& list, Game
 }
 
 // XP2 pending 0x21274d0
-template<> void Handler<c6::FixedPointT<8>>::ExecuteLeaderQuery(LIST& list, const char * leaderName, GameCore::CivilizationTypes civ, GameCore::HandicapTypes handicap) {
+template<> void Handler<FixedPointT<8>>::ExecuteLeaderQuery(LIST& list, const char * leaderName, GameCore::CivilizationTypes civ, GameCore::HandicapTypes handicap) {
     /* XP2 assembly
     0x21274d0: push   rbp
     0x21274d1: push   r15
@@ -909,7 +909,7 @@ template<> void Handler<c6::FixedPointT<8>>::ExecuteLeaderQuery(LIST& list, cons
 }
 
 // XP2 pending 0x21dd620
-template<> void Handler<c6::FixedPointT<8>>::AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue) {
+template<> void Handler<FixedPointT<8>>::AddListDirectly(const char * listName, GameCore::Player::Instance & player, GameCore::HandicapTypes handicap, bool removeValue) {
     /* XP2 assembly
     0x21dd620: push   rbp
     0x21dd621: push   r15

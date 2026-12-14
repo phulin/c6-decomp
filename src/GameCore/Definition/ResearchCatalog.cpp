@@ -22,23 +22,23 @@
 #include <set>
 #include <stdexcept>
 
-namespace c6::civics {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ef1a0
 void Civic::SetCivicType(const char* name) {
     type_name = name ? name : "";
-    hash = name ? initialization::MakeHash(type_name.c_str()) : 0;
+    hash = name ? GameCore::Utilities::MakeHash(type_name.c_str()) : 0;
 }
-
-} // namespace c6::civics
-
-namespace c6::research {
 
 // Linux XP2 RVA 0x2219620
 void Technology::SetTechnologyType(const char* name) {
     type_name = name ? name : "";
-    hash = name ? initialization::MakeHash(type_name.c_str()) : 0;
+    hash = name ? GameCore::Utilities::MakeHash(type_name.c_str()) : 0;
 }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::Research {
 
 namespace {
 
@@ -53,8 +53,8 @@ std::int32_t resolve(const Index& index, const std::string& type) {
 }
 
 template<class Builder, class Fn>
-void read_rows(const rules::Catalog& db, Fn consume) {
-    rules::Query query(db, Builder::GetBuilderSql());
+void read_rows(const Rules::Catalog& db, Fn consume) {
+    Rules::Query query(db, Builder::GetBuilderSql());
     while (query.Next()) {
         using Row = std::remove_pointer_t<decltype(Builder::BuildDefinition(&query))>;
         std::unique_ptr<Row> row(Builder::BuildDefinition(&query));
@@ -63,7 +63,7 @@ void read_rows(const rules::Catalog& db, Fn consume) {
 }
 
 template<class Base, class Extension, class Prerequisite, class Cost, class Definition, class Era>
-void load(const rules::Catalog& db, const Index& eras, std::vector<Definition>& rows,
+void load(const Rules::Catalog& db, const Index& eras, std::vector<Definition>& rows,
           auto& links, std::vector<Era>& groups, std::vector<std::int32_t> Era::* members,
           auto type, auto prerequisite, auto required, auto cost_type) {
     Index by_name;
@@ -96,7 +96,7 @@ void load(const rules::Catalog& db, const Index& eras, std::vector<Definition>& 
         auto& owner = rows[resolve(by_name, (*link).*prerequisite)];
         const auto& target = rows[resolve(by_name, (*link).*required)];
         link->SetCollectionIndex(static_cast<std::uint32_t>(links.size()));
-        if constexpr (std::is_same_v<Definition, Technology>) {
+        if constexpr (std::is_same_v<Definition, GameCore::Definition::Technology>) {
             link->SetTechnologyReference(&owner);
             link->SetPrereqTechReference(&target);
         } else {
@@ -112,8 +112,8 @@ void load(const rules::Catalog& db, const Index& eras, std::vector<Definition>& 
     });
 }
 
-Index parameters(const rules::Catalog& db) {
-    rules::Query rows(db, "SELECT Name, Value FROM GlobalParameters WHERE Name IN ("
+Index parameters(const Rules::Catalog& db) {
+    Rules::Query rows(db, "SELECT Name, Value FROM GlobalParameters WHERE Name IN ("
                           "'TECH_COST_PERCENT_CHANGE_BEFORE_GAME_ERA','TECH_COST_PERCENT_CHANGE_AFTER_GAME_ERA',"
                           "'CIVIC_COST_PERCENT_CHANGE_BEFORE_GAME_ERA','CIVIC_COST_PERCENT_CHANGE_AFTER_GAME_ERA')");
     Index result;
@@ -132,15 +132,15 @@ Index parameters(const rules::Catalog& db) {
 
 } // namespace
 
-void LoadResearchCatalog(const std::filesystem::path& file, GameTechs& techs, civics::GameCulture& culture) {
+void LoadResearchCatalog(const std::filesystem::path& file, GameCore::Game::Techs& techs, GameCore::Game::Culture& culture) {
     if (!techs.nodes.empty() || !techs.iteration.empty() || !culture.nodes.empty() || !culture.iteration.empty())
         throw std::logic_error("load research definitions before building graphs");
 
-    rules::Catalog db(file);
+    Rules::Catalog db(file);
     Index eras;
     std::vector<Era> tech_eras;
-    std::vector<civics::Era> civic_eras;
-    rules::Query era(db, "SELECT EraType, ChronologyIndex FROM Eras ORDER BY rowid");
+    std::vector<Simulation::Civics::Era> civic_eras;
+    Rules::Query era(db, "SELECT EraType, ChronologyIndex FROM Eras ORDER BY rowid");
     while (era.Next()) {
         const auto type = era.Text(0);
         if (type.empty() || !eras.emplace(type, eras.size()).second)
@@ -150,17 +150,17 @@ void LoadResearchCatalog(const std::filesystem::path& file, GameTechs& techs, ci
     }
 
     using namespace GameCore::Definition;
-    std::vector<Technology> technologies;
+    std::vector<GameCore::Definition::Technology> technologies;
     decltype(techs.prerequisite_rows) tech_links;
     load<TechnologyCollectionBuilder, Technology_XP2CollectionBuilder,
          TechnologyPrereqCollectionBuilder, TechnologyRandomCostCollectionBuilder>(
-        db, eras, technologies, tech_links, tech_eras, &c6::research::Era::technologies, &Technology_XP2::m_TechnologyType,
+        db, eras, technologies, tech_links, tech_eras, &Simulation::Research::Era::technologies, &Technology_XP2::m_TechnologyType,
         &TechnologyPrereq::m_Technology, &TechnologyPrereq::m_PrereqTech, &TechnologyRandomCost::m_TechnologyType);
 
-    std::vector<civics::Civic> civic_rows;
+    std::vector<GameCore::Definition::Civic> civic_rows;
     decltype(culture.prerequisite_rows) civic_links;
     load<CivicCollectionBuilder, Civic_XP2CollectionBuilder, CivicPrereqCollectionBuilder, CivicRandomCostCollectionBuilder>(
-        db, eras, civic_rows, civic_links, civic_eras, &civics::Era::civics, &Civic_XP2::m_CivicType,
+        db, eras, civic_rows, civic_links, civic_eras, &Simulation::Civics::Era::civics, &Civic_XP2::m_CivicType,
         &CivicPrereq::m_Civic, &CivicPrereq::m_PrereqCivic, &CivicRandomCost::m_CivicType);
 
     const auto costs = parameters(db);
@@ -181,4 +181,4 @@ void LoadResearchCatalog(const std::filesystem::path& file, GameTechs& techs, ci
     culture.eras = std::move(civic_eras);
 }
 
-} // namespace c6::research
+} // namespace Simulation::Research

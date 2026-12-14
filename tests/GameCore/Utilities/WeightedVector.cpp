@@ -5,7 +5,8 @@
 #include <type_traits>
 
 namespace {
-using namespace c6::weighted;
+using namespace Simulation::Weighted;
+using GameCore::Utilities::WeightedVector;
 
 template<class V>
 auto value(int n) {

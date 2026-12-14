@@ -5,22 +5,22 @@
 
 #include "GameCore/Map/IInstance.hpp"
 
-namespace c6::movement { struct PathNode; }
+namespace GameCore::Pathfinder {
 
-namespace c6::skip_turn {
+struct WorkingNode;
 
-struct PathNode {
+struct ResultNode {
     std::int32_t data1_q8, data2, flags;
     std::int16_t x, y;
 
-    PathNode();
+    ResultNode();
     // Local constructor for supplying an already populated cache.
-    PathNode(std::int32_t moves, std::int32_t turns, std::int32_t mask,
+    ResultNode(std::int32_t moves, std::int32_t turns, std::int32_t mask,
              std::int16_t column, std::int16_t row)
         : data1_q8(moves), data2(turns), flags(mask), x(column), y(row) {}
     void Clear();
-    PathNode& operator=(const movement::PathNode&);
-    [[nodiscard]] PlotCoord GetLocation() const;
+    ResultNode& operator=(const WorkingNode&);
+    [[nodiscard]] Simulation::PlotCoord GetLocation() const;
     [[nodiscard]] std::int32_t GetTurn() const;
     [[nodiscard]] std::int32_t GetTurns() const;
     [[nodiscard]] bool GetFlag(std::int32_t mask) const;
@@ -38,18 +38,18 @@ public:
     static void Construct(const GameCore::Pathfinder::ResultNode &);
 };
 
-struct PathCache {
-    std::vector<PathNode> path;
-    PlotCoord location{-9999, -9999};
+struct ResultNodeArray {
+    std::vector<ResultNode> path;
+    Simulation::PlotCoord location{-9999, -9999};
 
     void ClearPathCache();
-    void CopyPath(const movement::PathNode* last);
-    [[nodiscard]] const PathNode* GetPathFirstNode() const;
-    [[nodiscard]] const std::vector<PathNode>& GetPathNodeArray() const;
-    [[nodiscard]] const PathNode* GetPathLastNode() const;
-    [[nodiscard]] const Map::Plot* GetPathLastPlot(const Map&) const;
-    [[nodiscard]] const Map::Plot* GetPathFirstPlot(const Map&) const;
-    [[nodiscard]] const PathNode* GetTurnDest(std::int32_t turn) const;
+    void CopyPath(const WorkingNode* last);
+    [[nodiscard]] const ResultNode* GetPathFirstNode() const;
+    [[nodiscard]] const std::vector<ResultNode>& GetPathNodeArray() const;
+    [[nodiscard]] const ResultNode* GetPathLastNode() const;
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetPathLastPlot(const GameCore::Map::IInstance&) const;
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetPathFirstPlot(const GameCore::Map::IInstance&) const;
+    [[nodiscard]] const ResultNode* GetTurnDest(std::int32_t turn) const;
 
 public:
     // XP2 declaration 0x26b0da0
@@ -63,4 +63,4 @@ public:
     static void Construct(const GameCore::Pathfinder::ResultNodeArray &);
 };
 
-} // namespace c6::skip_turn
+} // namespace GameCore::Pathfinder

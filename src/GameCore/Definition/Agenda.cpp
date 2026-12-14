@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Agenda.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ const char* Agenda::GetOperationList() const {
 // Linux XP2 RVA 0x21e7f80
 void Agenda::SetAgendaType(const char* agendaType) {
     m_AgendaType = agendaType ? agendaType : "";
-    m_AgendaTypeHash = agendaType ? c6::initialization::MakeHash(agendaType) : 0;
+    m_AgendaTypeHash = agendaType ? GameCore::Utilities::MakeHash(agendaType) : 0;
 }
 
 // Linux XP2 RVA 0x21e7fc0

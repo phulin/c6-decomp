@@ -46,7 +46,7 @@ void prereqs() {
     rows.m_Definitions.emplace_back(std::make_unique<Row>());
     auto& row = *rows.m_Definitions.front();
     const auto query = [&](std::uint32_t i) {
-        return c6::rules::era::shared::Instance::GetEraOfPrereqs(rows, eras, i);
+        return GameCore::Rules::Era::Shared::Instance::GetEraOfPrereqs(rows, eras, i);
     };
     if (query(0) != -1 || query(UINT32_MAX) != -1) throw std::runtime_error("missing prerequisite");
     Technology tech{};
@@ -72,8 +72,8 @@ void prereqs() {
 }
 
 int main() {
-    using namespace c6::rules;
-    c6::components::RuleManager manager;
+    using namespace GameCore::Rules;
+    GameCore::Rules::Manager manager;
     for (auto name : {"BUILDINGS", "CIVICS", "CIVILIZATIONS", "ERA", "GOVERNMENTS", "RELIGIONS", "TECHS"})
         manager.Register(name, {});
     manager.Initialize();
@@ -84,23 +84,23 @@ int main() {
     if (!manager.entries.empty()) throw std::runtime_error("registered rule release");
     prereqs<GameCore::Definition::District>();
     prereqs<GameCore::Definition::Policy>();
-    lifecycle<buildings::Instance>(0x216c57b7);
+    lifecycle<Buildings::Instance>(0x216c57b7);
     {
-        auto owner = std::make_unique<buildings::Instance>();
-        if (buildings::Get(owner) != owner.get()) throw std::runtime_error("bound buildings");
+        auto owner = std::make_unique<Buildings::Instance>();
+        if (Buildings::Get(owner) != owner.get()) throw std::runtime_error("bound buildings");
         owner.reset();
-        if (buildings::Get(owner)) throw std::runtime_error("unbound buildings");
+        if (Buildings::Get(owner)) throw std::runtime_error("unbound buildings");
     }
-    lifecycle<civics::Instance>(0x2a09e61f);
-    lifecycle<civilizations::Instance>(0x2ea66215);
-    lifecycle<era::Instance>(0xffb92716);
+    lifecycle<Civics::Instance>(0x2a09e61f);
+    lifecycle<Civilizations::Instance>(0x2ea66215);
+    lifecycle<Era::Instance>(0xffb92716);
     {
-        auto owner = std::make_unique<era::Instance>();
-        if (era::Get(owner) != owner.get()) throw std::runtime_error("bound era");
+        auto owner = std::make_unique<Era::Instance>();
+        if (Era::Get(owner) != owner.get()) throw std::runtime_error("bound era");
         owner.reset();
-        if (era::Get(owner)) throw std::runtime_error("unbound era");
+        if (Era::Get(owner)) throw std::runtime_error("unbound era");
     }
-    lifecycle<governments::Instance>(0xbf8f7586);
-    lifecycle<religions::Instance>(0x64423157);
-    lifecycle<techs::Instance>(0xe09a3f3c);
+    lifecycle<Governments::Instance>(0xbf8f7586);
+    lifecycle<Religions::Instance>(0x64423157);
+    lifecycle<Techs::Instance>(0xe09a3f3c);
 }

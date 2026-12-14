@@ -44,46 +44,46 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
+using namespace Simulation::Modifiers;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 void registered_functions() {
-    auto def = std::make_shared<c6::requirements::Definition>();
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->arguments.emplace_back("X", "2", "Scale", "", "");
-    auto owner = std::make_shared<ModifierObject>(9);
-    c6::requirements::Parameters params{def, owner, {}};
-    ArgumentProcessor p(params, [&](const auto& context) {
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(9);
+    Simulation::Requirements::Parameters params{def, owner, {}};
+    GameEffects::ArgumentProcessor p(params, [&](const auto& context) {
         check(context == owner, "resolve context, not subject");
         return owner;
     });
-    ArgumentFunction fn{"Scale", true, [&](Id value, const auto&, const auto&, Id& result, const Object& obj) {
+    GameEffects::ArgumentFunction fn{"Scale", true, [&](Id value, const auto&, const auto&, Id& result, const Object& obj) {
         check(obj == owner, "requirement owner retained");
         result = 3 * value;
         return true;
     }};
-    auto& registered = ArgumentFunction::GetFunctions();
+    auto& registered = GameEffects::ArgumentFunction::GetFunctions();
     check(registered.empty() && p.FindArgument("X") == &def->arguments.front(), "borrow definition arguments");
-    ArgumentFunction::Add(&fn);
-    ArgumentFunction::Add(&fn);
+    GameEffects::ArgumentFunction::Add(&fn);
+    GameEffects::ArgumentFunction::Add(&fn);
     bool dependent = false;
     check(registered.size() == 2 && p.GetArgumentDependencies("X", dependent) && dependent &&
           p.GetNumericValue("X", -1) == 1536, "late registration visible");
-    ArgumentFunction::Remove(&fn);
+    GameEffects::ArgumentFunction::Remove(&fn);
     check(registered.empty() && p.GetNumericValue("X", -1) == 512, "remove all registrations");
 }
 
 void definitions() {
-    ArgumentDefinition blank;
-    check(blank == ArgumentDefinition{"", ""} && blank.type.empty() && blank.second_extra.empty(),
+    GameEffects::ArgumentDefinition blank;
+    check(blank == GameEffects::ArgumentDefinition{"", ""} && blank.type.empty() && blank.second_extra.empty(),
           "empty argument");
-    const ArgumentDefinition row{"N", "V", "T", "E", "S"};
+    const GameEffects::ArgumentDefinition row{"N", "V", "T", "E", "S"};
     check(row.name == "N" && row.value == "V" && row.type == "T" && row.extra == "E" &&
           row.second_extra == "S", "argument construction");
-    for (auto member : {&ArgumentDefinition::name, &ArgumentDefinition::value, &ArgumentDefinition::type,
-                        &ArgumentDefinition::extra, &ArgumentDefinition::second_extra}) {
+    for (auto member : {&GameEffects::ArgumentDefinition::name, &GameEffects::ArgumentDefinition::value, &GameEffects::ArgumentDefinition::type,
+                        &GameEffects::ArgumentDefinition::extra, &GameEffects::ArgumentDefinition::second_extra}) {
         auto copy = row;
         (copy.*member) += "2";
         check(!(row == copy), "all five fields compared");
@@ -91,10 +91,10 @@ void definitions() {
     ModifierFlags flags;
     check(!flags.permanent && !flags.repeatable && !flags.run_once && !flags.new_only, "clear flags");
     flags.permanent = flags.repeatable = flags.run_once = flags.new_only = true;
-    auto d = SimpleModifierDefinition::Create("A", 17, flags, {row, {"N", "2"}, {"n", "3"}},
+    auto d = GameEffects::SimpleModifierDefinition::Create("A", 17, flags, {row, {"N", "2"}, {"n", "3"}},
                                                "owner", "subject", 4, 5);
     d.EditArguments().emplace_back("Z", "7");
-    auto override = SimpleModifierDefinition::WithArguments(d, {{"N", "X"}, {"N", "Y"}, {"A", "B"}});
+    auto override = GameEffects::SimpleModifierDefinition::WithArguments(d, {{"N", "X"}, {"N", "Y"}, {"A", "B"}});
     check(d.GetArguments().size() == 4 && d.GetArguments()[0] == row && d.IsRepeatable(), "base preserved");
     check(override.GetId() == "A" && override.GetTypeId() == 17 && override.IsRunOnce() &&
           override.IsPermanent() && override.IsNewOnly() && !override.IsRepeatable() &&
@@ -106,9 +106,9 @@ void definitions() {
 }
 
 void unit_index() {
-    const std::map<Id, c6::movement::UnitDefinition> units{{3, {"UNIT_TRADER"}}, {9, {"UNIT_TRADER"}}};
+    const std::map<Id, Simulation::Movement::UnitDefinition> units{{3, {"UNIT_TRADER"}}, {9, {"UNIT_TRADER"}}};
     ModifierArguments values{{"UnitType", "unit_trader"}};
-    ArgumentProcessor args(values, {});
+    GameEffects::ArgumentProcessor args(values, {});
     check(args.GetDefinitionIndex("Missing", units, 12) == 12 &&
           args.GetDefinitionIndex("UnitType", units, -1) == -1, "missing and case-sensitive unit type");
     values.front().value = "UNIT_TRADER";
@@ -122,7 +122,7 @@ template<class T, class Index>
 void index_lookup(std::string T::*name, Index T::*index) {
     DefinitionCollectionWithTypeIndex<T> rows;
     ModifierArguments values{{"Key", "TYPE"}, {"Key", "OTHER"}};
-    ArgumentProcessor args(values, {});
+    GameEffects::ArgumentProcessor args(values, {});
     constexpr std::uint32_t fallback = 0xf1234567u;
     check(args.GetDefinitionIndex("Key", rows, fallback) == fallback, "empty definitions");
     for (auto id : {13, 8, 2}) {
@@ -145,7 +145,7 @@ template<class T>
 void hash_lookup(std::string T::*name, std::uint32_t T::*hash) {
     DefinitionCollectionWithTypeIndex<T> rows;
     ModifierArguments values{{"Key", "TYPE"}};
-    ArgumentProcessor args(values, {});
+    GameEffects::ArgumentProcessor args(values, {});
     constexpr std::uint64_t fallback = 0xabcdef0112345678ull;
     check(args.GetDefinitionHash("Key", rows, fallback) == fallback, "64-bit empty fallback");
     for (auto id : {3u, 0xf1234567u, 7u}) {
@@ -164,8 +164,8 @@ template<class T>
 void index_list(std::string T::*name, std::uint32_t T::*index) {
     DefinitionCollectionWithTypeIndex<T> rows;
     ModifierArguments values{{"Key", " Y ,,,X,missing,y, Y,X "}};
-    ArgumentProcessor args(values, {});
-    ArgumentProcessor::ArgumentIndexList result;
+    GameEffects::ArgumentProcessor args(values, {});
+    GameEffects::ArgumentProcessor::ArgumentIndexList result;
     result.fill(77);
     check(args.GetDefinitionIndices("Key", rows, result) == result.begin(), "no rows");
     for (auto id : {5u, 0xffffffffu, 2u}) {
@@ -267,21 +267,21 @@ void lexical() {
     check(L::Convert("-.5", value) && value == -0.5f && L::ToQ8(value) == -128 &&
           L::ToQ8(-1.0001f) == -257 && L::ToQ8(1.0001f) == 256, "floor with unsigned low byte");
     Id q8 = 8;
-    check(!ArgumentProcessor::Parse("3.", q8) && q8 == 8 &&
-          ArgumentProcessor::Parse("-0.1", q8) && q8 == -26, "Q8 parsing");
+    check(!GameEffects::ArgumentProcessor::Parse("3.", q8) && q8 == 8 &&
+          GameEffects::ArgumentProcessor::Parse("-0.1", q8) && q8 == -26, "Q8 parsing");
     bool flag = true;
     for (const auto* text : {"0.5", "F", "foo"})
-        check(ArgumentProcessor::Parse(text, flag) && !flag, "false first byte");
+        check(GameEffects::ArgumentProcessor::Parse(text, flag) && !flag, "false first byte");
     for (const auto* text : {"17", "T", "two"})
-        check(ArgumentProcessor::Parse(text, flag) && flag, "true first byte");
-    check(!ArgumentProcessor::Parse("", flag) && !ArgumentProcessor::Parse("yes", flag) && flag,
+        check(GameEffects::ArgumentProcessor::Parse(text, flag) && flag, "true first byte");
+    check(!GameEffects::ArgumentProcessor::Parse("", flag) && !GameEffects::ArgumentProcessor::Parse("yes", flag) && flag,
           "invalid boolean leaves output");
 }
 
 void scalars() {
     const std::string names[]{"abc", "ABC", "ABC"};
     ModifierArguments lookup{{"Name", "ABC"}, {"Other", "Abc"}};
-    ArgumentProcessor indices(lookup, {});
+    GameEffects::ArgumentProcessor indices(lookup, {});
     check(indices.GetFeatureIndex("Name", names, -1) == 1 && indices.GetFeatureIndex("Other", names, 9) == 9 &&
           indices.GetFeatureIndex("Missing", names, 7) == 7, "feature first exact match and fallback");
     check(indices.GetCivicIndex("Name", names, -1) == 1 && indices.GetCivicIndex("Other", names, 9) == 9 &&
@@ -291,12 +291,12 @@ void scalars() {
     check(indices.GetImprovementIndex("Name", names, -1) == 1 &&
           indices.GetImprovementIndex("Other", names, 3) == 3 &&
           indices.GetImprovementIndex("Missing", names, 5) == 5, "improvement exact match and fallback");
-    const auto owner = std::make_shared<ModifierObject>(81);
+    const auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
     ModifierArguments args{{"Amount", "1.25", "Scale", "A", "B"}, {"Amount", "4"},
                            {"Text", "Test"}, {"Bad", "not numeric"}, {"Unknown", "-1", "Missing", "", ""}};
-    ArgumentProcessor p(args, owner);
+    GameEffects::ArgumentProcessor p(args, owner);
     int calls = 0;
-    ArgumentFunction functions[]{{"Scale", true,
+    GameEffects::ArgumentFunction functions[]{{"Scale", true,
         [&](Id input, auto& a, auto& b, Id& out, const Object& context) {
             check(input == 320 && out == 0 && a == "A" && b == "B" && context == owner, "function context");
             ++calls;
@@ -329,19 +329,19 @@ void scalars() {
 
 void arrays() {
     std::string text = " \ta b \r\n";
-    ArgumentProcessor::Trim(text);
+    GameEffects::ArgumentProcessor::Trim(text);
     check(text == "a b", "trim ends");
     std::vector<std::string> tokens{"start"};
-    ArgumentProcessor::Tokenize(", ,1,, 2,\t,", tokens);
+    GameEffects::ArgumentProcessor::Tokenize(", ,1,, 2,\t,", tokens);
     check(tokens == std::vector<std::string>{"start", "", "1", "2", ""}, "trim after skipping commas");
-    auto def = std::make_shared<SimpleModifierDefinition>();
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->arguments = {{"List", ",1,foo,,.5, T ,  ,0", "double", "", ""}, {"Long", std::string(20, ',')}};
     for (int i = 0; i < 34; ++i) def->arguments.back().value += std::to_string(i) + ",";
-    ArgumentFunction fn{"double", false, [](Id n, auto&, auto&, Id& result, const Object&) {
+    GameEffects::ArgumentFunction fn{"double", false, [](Id n, auto&, auto&, Id& result, const Object&) {
         result = n * 2;
         return true;
     }};
-    ArgumentProcessor p(def, {});
+    GameEffects::ArgumentProcessor p(def, {});
     p.functions = {&fn, 1};
     std::array<bool, 32> flags{};
     std::array<Id, 32> numbers{};

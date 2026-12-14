@@ -6,8 +6,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::fractal;
-using c6::Random;
+using namespace Simulation::Fractal;
+using GameCore::Fractal::Instance;
+using GameCore::Fractal::EstimateDirection;
 
 void check(bool condition, const char* why) {
     if (!condition) throw std::runtime_error(why);
@@ -22,7 +23,7 @@ std::int64_t checksum(const Instance& f, bool borders = true) {
 }
 
 void lifecycle() {
-    Random rng;
+    GameCore::Random rng;
     auto f = std::make_unique<Instance>();
     check(f->width == -1 && f->height == -1 && !f->flags && f->columns == -1 && f->rows == -1 &&
           f->x_exp == -1 && f->y_exp == -1 && f->GetHeight(0, 0) == 0, "fractal defaults");
@@ -40,7 +41,7 @@ void lifecycle() {
 
 void lattice() {
     Instance f;
-    Random rng;
+    GameCore::Random rng;
     rng.Initialize(1);
     f.Initialize(8, 8, 0, rng, wrap_x, nullptr, 2, 2);
     check(f.samples == std::vector<std::vector<Id>>{
@@ -63,7 +64,7 @@ void lattice() {
 
 void hints() {
     Instance f;
-    Random rng;
+    GameCore::Random rng;
     constexpr std::array<std::uint8_t, 6> hints{0,100,200,50,150,250};
     rng.Initialize(7);
     f.InitializeHinted(4, 2, -5, rng, hints, 0, polar, nullptr, 2, 1);
@@ -98,7 +99,7 @@ void hints() {
 }
 
 void tectonics() {
-    Random rng;
+    GameCore::Random rng;
     Instance f, rift;
     std::vector<std::uint8_t> flat(33 * 3, 160);
     f.InitializeHinted(32, 2, 1, rng, flat, 99, 0, nullptr, 5, 1);
@@ -121,7 +122,7 @@ void ridges() {
           EstimateDirection(-1, -1) == 3 && EstimateDirection(-1, 1) == 4,
           "strict score, first tie and repeated last vector");
     Instance f;
-    Random rng;
+    GameCore::Random rng;
     std::vector<std::uint8_t> flat(17 * 17, 80);
     f.InitializeHinted(16, 16, 4, rng, flat, 289, 0, nullptr, 4, 4);
     const auto original = f.samples;

@@ -7,7 +7,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d83940
-void HeroAreaDamageHeal::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroAreaDamageHeal::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -70,7 +70,7 @@ void HeroAreaDamageHeal::Start(Actor& actor, const Command& command) {
                 if (friendly ? id.id == hero.id : !state.relations.IsAtWar(hero.owner, id.owner)) continue;
                 auto* unit = find(id);
                 if (!unit) continue;
-                c6::combat::ChangeDamage(unit->health, friendly ? -m_iStrength : m_iStrength, -1, *state.health);
+                Simulation::Combat::ChangeDamage(unit->health, friendly ? -m_iStrength : m_iStrength, -1, *state.health);
                 report(actor, friendly ? 0xef523425 : 0xb085ed8d, *unit, unit->GetLocation());
             }
         }

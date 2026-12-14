@@ -19,28 +19,28 @@ AssignCityProperty::AssignCityProperty() = default;
 AssignCityProperty::~AssignCityProperty() = default;
 
 // Linux XP2 RVA 0x235cfc0
-bool AssignCityProperty::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
+bool AssignCityProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
-    m_Key = c6::initialization::MakeHash(arguments.GetStringValue("Key", "").c_str());
+    m_Key = GameCore::Utilities::MakeHash(arguments.GetStringValue("Key", "").c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x235d1d0
-bool AssignCityProperty::Apply(c6::found_city::Record& object) {
+bool AssignCityProperty::Apply(GameCore::City::Instance& object) {
     auto& properties = object.EditDynamicProperties();
-    return c6::modifiers::property::write(properties, m_Key, m_Value, m_Value);
+    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value);
 }
 
 // Linux XP2 RVA 0x235d2a0
-bool AssignCityProperty::Remove(c6::found_city::Record& object) {
+bool AssignCityProperty::Remove(GameCore::City::Instance& object) {
     auto& properties = object.EditDynamicProperties();
     if (m_RemoveValue.empty()) {
         properties.RemoveVariant(m_Key);
         return true;
     }
-    return c6::modifiers::property::write(properties, m_Key, m_Value, m_RemoveValue);
+    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_RemoveValue);
 }
 
 } // namespace GameEffects::Effects

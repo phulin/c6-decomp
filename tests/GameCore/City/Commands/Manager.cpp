@@ -13,13 +13,13 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 using Int = std::int32_t;
 using Hash = std::uint32_t;
-using Hex = found_city::CityHexspace;
-using Record = found_city::Record;
+using Hex = FoundCity::CityHexspace;
+using Record = GameCore::City::Instance;
 constexpr PlotCoord center{18, 11}, target{19, 12};
 constexpr WorkerCityID key{0, 65536}, donor{0, 131073};
 
@@ -27,22 +27,22 @@ void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
-    init::Configuration config;
-    Processor turns;
-    Random gameplay, map_rng;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor turns;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, turns, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    city_transfer::World transfers{cities};
-    py::Definitions worker_defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules worker_rules{map, worker_defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    CityTransfer::World transfers{cities};
+    GameCore::AI::ValueManager worker_defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields worker_rules{map, worker_defs};
     py::Player worker_player{};
     std::map<Hash, std::vector<WorkerPlot>> plots{};
     WorkerYield focus[6]{{0}, {1}, {2}, {3}, {4}, {5}};
@@ -61,7 +61,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         city.citizens.plots[0].ordinary = 1;
         return city;
     }
-    found_city::Plot& tile(PlotCoord location) { return cities.plots.at(map.GetPlotIndex(location)); }
+    GameCore::Map::Plot::CityAttributes& tile(PlotCoord location) { return cities.plots.at(map.GetPlotIndex(location)); }
     PlotCoord at(Int i) { return Hex::GetPlotFromCityIndex(map, city, i)->location; }
     void assign(PlotCoord location, WorkerCityID id) {
         auto& plot = tile(location);
@@ -113,23 +113,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Int) override { return false; }
     bool CanConstruct(Hash, Int) override { return false; }
-    Int PurchaseCost(Hash, religion::FaithItem, Int, Int) override { return 0; }
-    void NotifyPurchase(Int, religion::FaithItem, Int) override {}
-    void Notify(Int, religion::FaithNotice) override {}
+    Int PurchaseCost(Hash, Simulation::Religion::FaithItem, Int, Int) override { return 0; }
+    void NotifyPurchase(Int, Simulation::Religion::FaithItem, Int) override {}
+    void Notify(Int, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Int, Int, Int) override {}
     void BalanceSignal(Int, Int) override {}
-    void Report(Int, religion::FaithReport) override {}
+    void Report(Int, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Int, Int) override {}
-    void CityChangedReligion(religion::CityReligion&, Int, Int) override {}
-    void ReportReligion(const religion::CityReligion&, Int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
+    void ReportReligion(const GameCore::City::Religion&, Int) override {}
     void PlayerSignal(Int, Int, Int) override {}
-    void SetHasCityConvertedBy(Int, Int, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Int, Int) const override { return false; }
-    Int TradePressure(const religion::CityReligion&, const religion::CityReligion&, Int, bool) const override {
+    Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override {
         return 0;
     }
 };
@@ -138,16 +138,16 @@ template<class Handler>
 void check_handler(Hash hash, Int id) {
     auto handler = Handler::Create();
     check(handler->GetHash() == hash && handler->GetType() == -1, "factory identity before registration");
-    const auto* installed = CityCommandRegistry::XP2().GetHandler(id);
+    const auto* installed = GameCore::City::Commands::Manager::XP2().GetHandler(id);
     check(dynamic_cast<const Handler*>(installed) && installed->GetType() == id &&
         installed->GetHash() == hash, "XP2 installed concrete handler");
-    CityCommandRegistry registry;
+    GameCore::City::Commands::Manager registry;
     registry.Register(std::move(handler));
-    city_command_requests::Request request;
+    CityCommandRequests::Request request;
     request.type = 0;
     check(registry.MakeParameters(0, request) &&
         dynamic_cast<typename Handler::ClassParameters*>(request.parameters.get()), "typed payload");
-    std::weak_ptr<city_command_requests::Parameters> weak = request.parameters;
+    std::weak_ptr<CityCommandRequests::Parameters> weak = request.parameters;
     auto copy = request;
     request.parameters.reset();
     registry.UnregisterCommands();
@@ -158,14 +158,14 @@ void check_handler(Hash hash, Int id) {
 
 void handler_lifetimes() {
     namespace commands = GameCore::City::Commands;
-    check_handler<RangeAttack>(CityCommand::range_attack, 1);
-    check_handler<SetFocus>(CityCommand::set_focus, 2);
-    check_handler<ManageCitizen>(CityCommand::manage_citizen, 3);
+    check_handler<GameCore::City::Commands::RangeAttack>(CityCommand::range_attack, 1);
+    check_handler<GameCore::City::Commands::SetFocus>(CityCommand::set_focus, 2);
+    check_handler<GameCore::City::Commands::ManageCitizen>(CityCommand::manage_citizen, 3);
     check_handler<commands::XP1::Destroy>(CityCommand::destroy, 4);
-    check_handler<SwapTileOwner>(CityCommand::swap_tile_owner, 6);
+    check_handler<GameCore::City::Commands::SwapTileOwner>(CityCommand::swap_tile_owner, 6);
 
     Fixture f;
-    CityCommandRegistry registry;
+    GameCore::City::Commands::Manager registry;
     registry.RegisterSetFocus();
     commands::Destroy::Register(registry);
     CityCommandManager manager{f.turns, nullptr, false, &f.context, registry};
@@ -187,19 +187,19 @@ void handler_lifetimes() {
 }
 
 void registration() {
-    components::Context parent;
-    components::Game game(parent, {});
-    check(!CityCommandRegistry::Get(game) && !CityCommandRegistry::Edit(game), "unbound commands");
-    CityCommandRegistry::RegisterComponent(game, "CityCommands", CityCommandRegistry::CreateComponent);
+    Components::Context parent;
+    Components::Game game(parent, {});
+    check(!GameCore::City::Commands::Manager::Get(game) && !GameCore::City::Commands::Manager::Edit(game), "unbound commands");
+    GameCore::City::Commands::Manager::RegisterComponent(game, "CityCommands", GameCore::City::Commands::Manager::CreateComponent);
     game.AddComponent(game.factories.front().create(), "CityCommands");
-    auto* live = CityCommandRegistry::Edit(game);
-    check(live && live == CityCommandRegistry::Get(game) &&
-        game.city_commands_hash == initialization::MakeHash("CityCommands"), "live command factory");
+    auto* live = GameCore::City::Commands::Manager::Edit(game);
+    check(live && live == GameCore::City::Commands::Manager::Get(game) &&
+        game.city_commands_hash == GameCore::Utilities::MakeHash("CityCommands"), "live command factory");
     live->RegisterCommands();
     check(!live->GetHandler(0), "base registration empty");
     live->RegisterXP2();
     live->Reset();
-    check(live->GetHandler(0) && CityCommandRegistry::Get(game)->GetHandlerFromHash(CityCommand::purchase)
+    check(live->GetHandler(0) && GameCore::City::Commands::Manager::Get(game)->GetHandlerFromHash(CityCommand::purchase)
         == live->GetHandler(0), "reset preserves handlers");
     live->Initialize();
     check(!live->GetHandlerFromHash(CityCommand::purchase), "initialize clears registrations");
@@ -207,32 +207,32 @@ void registration() {
     live->Uninitialize();
     check(!live->GetHandler(0), "uninitialize clears handlers");
     {
-        city_command_requests::SetFocus parameters;
-        check(SetFocus::EditParameters(&parameters) == &parameters &&
-            SetFocus::GetParameters(&parameters) == &parameters &&
-            !SetFocus::GetParameters(nullptr) && !SetFocus::EditParameters(nullptr), "SetFocus parameter view");
+        CityCommandRequests::SetFocus parameters;
+        check(GameCore::City::Commands::SetFocus::EditParameters(&parameters) == &parameters &&
+            GameCore::City::Commands::SetFocus::GetParameters(&parameters) == &parameters &&
+            !GameCore::City::Commands::SetFocus::GetParameters(nullptr) && !GameCore::City::Commands::SetFocus::EditParameters(nullptr), "SetFocus parameter view");
     }
     {
-        city_command_requests::ManageCitizen parameters;
-        check(ManageCitizen::EditParameters(&parameters) == &parameters &&
-            ManageCitizen::GetParameters(&parameters) == &parameters &&
-            !ManageCitizen::GetParameters(nullptr) && !ManageCitizen::EditParameters(nullptr), "ManageCitizen parameter view");
+        CityCommandRequests::ManageCitizen parameters;
+        check(GameCore::City::Commands::ManageCitizen::EditParameters(&parameters) == &parameters &&
+            GameCore::City::Commands::ManageCitizen::GetParameters(&parameters) == &parameters &&
+            !GameCore::City::Commands::ManageCitizen::GetParameters(nullptr) && !GameCore::City::Commands::ManageCitizen::EditParameters(nullptr), "ManageCitizen parameter view");
     }
     {
-        city_command_requests::SwapTileOwner parameters;
-        check(SwapTileOwner::EditParameters(&parameters) == &parameters &&
-            SwapTileOwner::GetParameters(&parameters) == &parameters &&
-            !SwapTileOwner::GetParameters(nullptr) && !SwapTileOwner::EditParameters(nullptr), "SwapTileOwner parameter view");
+        CityCommandRequests::SwapTileOwner parameters;
+        check(GameCore::City::Commands::SwapTileOwner::EditParameters(&parameters) == &parameters &&
+            GameCore::City::Commands::SwapTileOwner::GetParameters(&parameters) == &parameters &&
+            !GameCore::City::Commands::SwapTileOwner::GetParameters(nullptr) && !GameCore::City::Commands::SwapTileOwner::EditParameters(nullptr), "SwapTileOwner parameter view");
     }
     Fixture f;
-    CityCommandRegistry registry;
-    CityCommandRegistry::Handler handler{CityCommand::purchase};
+    GameCore::City::Commands::Manager registry;
+    GameCore::City::Commands::Manager::Handler handler{CityCommand::purchase};
     handler.Register(8);
     check(handler.GetType() == 8 && handler.GetHash() == CityCommand::purchase, "handler fields");
     CityCommand request{7, 42};
-    check(!SetFocus::MakeRequest(registry, 0, true, request) &&
-        !ManageCitizen::MakeRequest(registry, target, request) &&
-        !SwapTileOwner::MakeRequest(registry, target, request) &&
+    check(!GameCore::City::Commands::SetFocus::MakeRequest(registry, 0, true, request) &&
+        !GameCore::City::Commands::ManageCitizen::MakeRequest(registry, target, request) &&
+        !GameCore::City::Commands::SwapTileOwner::MakeRequest(registry, target, request) &&
         request.type == 7 && std::get<Int>(request.parameters) == 42, "failed lookups preserve request");
     registry.RegisterSetFocus();
     registry.RegisterManageCitizen();
@@ -255,7 +255,7 @@ void registration() {
     f.transfers.effects.update_blocking = [&](Int owner) { check(owner == 0, "blocker owner"); order += 'u'; };
     CityCommandManager manager{f.turns, nullptr, false, &f.context, registry};
     CityCommandResults result;
-    check(ManageCitizen::MakeRequest(registry, target, request) && request.type == 1 &&
+    check(GameCore::City::Commands::ManageCitizen::MakeRequest(registry, target, request) && request.type == 1 &&
         registry.GetHash(2) == CityCommand::swap_tile_owner, "replacement keeps original ID");
     f.turns.players[0].active = false;
     check(!manager.CanStart(request) && order.empty() && manager.CanStart(request, true, &result) &&
@@ -276,7 +276,7 @@ void registration() {
     registry.RegisterDestroy();
     check(registry.GetHandler(0)->GetHash() == CityCommand::purchase &&
         registry.GetHandler(1)->GetHash() == CityCommand::destroy, "XP2 purchase and XP1 destroy");
-    const auto& stock = CityCommandRegistry::XP2();
+    const auto& stock = GameCore::City::Commands::Manager::XP2();
     constexpr Hash hashes[]{CityCommand::purchase, 0x8abcccc1, CityCommand::set_focus, CityCommand::manage_citizen,
         CityCommand::destroy, 0x28a1a8d9, CityCommand::swap_tile_owner, 0xd79111d4};
     for (Int i = 0; i < 8; ++i) check(stock.GetHash(i) == hashes[i], "stock register order");
@@ -296,7 +296,7 @@ void indexing() {
         }
     }
     f.city.identity.location = {0, 0};
-    Map torus{44, 26, true, true};
+    GameCore::Map::IInstance torus{44, 26, true, true};
     check(Hex::GetCityIndexFromPlot(torus, f.city, PlotCoord{0, 25}) == 3 &&
           Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{0, 25}) == -1 &&
           Hex::GetCityIndexFromPlot(f.map, f.city, PlotCoord{0, -1}) == 3,
@@ -354,7 +354,7 @@ void plot_workers() {
 
 void wrapped_preview() {
     Fixture f;
-    f.map = Map{4, 8, true, false};
+    f.map = GameCore::Map::IInstance{4, 8, true, false};
     f.city.identity.location = {0, 3};
     f.assign({2, 3}, key);
     auto& slots = f.city.citizens.plots;
@@ -391,17 +391,17 @@ void focus() {
         order += 'f';
     };
     CityCommand request{2};
-    check(SetFocus{}.CanStart(f.commands, request, false, nullptr) && !SetFocus{}.Start(f.commands, request),
+    check(GameCore::City::Commands::SetFocus{}.CanStart(f.commands, request, false, nullptr) && !GameCore::City::Commands::SetFocus{}.Start(f.commands, request),
         "missing parameters pass preview and skip execution");
-    SetFocus::SetParameters(request, 1, false);
+    GameCore::City::Commands::SetFocus::SetParameters(request, 1, false);
     const auto p = std::get<CityCommand::Focus>(request.parameters);
-    check(!p.mode && p.yield == 1 && !p.enabled && !SetFocus::UpdatesEndTurnBlockingState(), "focus fields");
-    check(SetFocus::MakeRequest(f.commands.handlers, 0, true, request) && request.type == 2 &&
+    check(!p.mode && p.yield == 1 && !p.enabled && !GameCore::City::Commands::SetFocus::UpdatesEndTurnBlockingState(), "focus fields");
+    check(GameCore::City::Commands::SetFocus::MakeRequest(f.commands.handlers, 0, true, request) && request.type == 2 &&
         f.commands.CanStart(request) && f.commands.Start(request), "registered focus");
     check(ctx.IsYieldFavored(0) && !ctx.IsYieldDisfavored(0) && citizens.GetPlotIndexWorkers(1) == 1 &&
         order == "cfc", "favored food");
     request.parameters = CityCommand::Focus{8, 0, true};
-    check(SetFocus{}.Start(f.commands, request) && ctx.IsYieldFavored(0) && ctx.IsYieldDisfavored(0) &&
+    check(GameCore::City::Commands::SetFocus{}.Start(f.commands, request) && ctx.IsYieldFavored(0) && ctx.IsYieldDisfavored(0) &&
         citizens.GetPlotIndexWorkers(3) == 1 && order == "cfcfc", "nonzero mode changes independent flag");
     ctx.SetDisfavoredYield(0, false);
     ctx.SetFavoredYield(0, true);
@@ -439,12 +439,12 @@ void recorded_citizen() {
     Fixture f;
     auto& ctx = f.context;
     auto& citizens = f.city.citizens;
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
     defs.terrains = {{111}, {112}};
     defs.terrain_changes = {{111, {py::food, 2}}, {111, {py::production, 2}},
         {112, {py::food, 2}}, {112, {py::production, 2}}, {112, {py::gold, 2}}};
-    py::Rules rules{f.map, defs};
+    GameCore::Map::Improvement::Yields rules{f.map, defs};
     py::Player player{};
     rules.players.slots[0] = {0, &player};
     py::CityState state{key, f.map.GetPlotIndex(center), &f.city.buildings};
@@ -471,11 +471,11 @@ void recorded_citizen() {
     f.gameplay.calls = 601;
     f.gameplay.SetSynchronous(true);
     CityCommand request;
-    ManageCitizen::SetParameters(request, target);
+    GameCore::City::Commands::ManageCitizen::SetParameters(request, target);
     const auto params = std::get<CityCommand::Location>(request.parameters);
-    check(params.kind == 5 && params.plot == target && !ManageCitizen::UpdatesEndTurnBlockingState(),
+    check(params.kind == 5 && params.plot == target && !GameCore::City::Commands::ManageCitizen::UpdatesEndTurnBlockingState(),
         "citizen fields");
-    check(ManageCitizen::MakeRequest(f.commands.handlers, target, request) && request.type == 3 &&
+    check(GameCore::City::Commands::ManageCitizen::MakeRequest(f.commands.handlers, target, request) && request.type == 3 &&
         f.at(1) == target && yields() == std::array{1024, 1024, 1792, 640, 332, 0}, "archived before");
     const auto* requested = f.map.GetPlot(target);
     const auto* previous = f.map.GetPlot(f.at(3));
@@ -507,14 +507,14 @@ void recorded_citizen() {
         "immediate forced change, then ordinary snapshot comparison");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.gameplay.resets &&
         !f.gameplay.locks && f.gameplay.sync == 1, "recorded gameplay stream");
-    check(ManageCitizen{}.CanStart(f.commands, request, true, &results) &&
+    check(GameCore::City::Commands::ManageCitizen{}.CanStart(f.commands, request, true, &results) &&
         results.forced == std::vector<Int>{0, 1, 0}, "preview reports updated locks");
-    ManageCitizen::SetParameters(request, {30, 11});
-    check(ManageCitizen{}.CanStart(f.commands, request, false, nullptr) && ManageCitizen{}.Start(f.commands, request) &&
+    GameCore::City::Commands::ManageCitizen::SetParameters(request, {30, 11});
+    check(GameCore::City::Commands::ManageCitizen{}.CanStart(f.commands, request, false, nullptr) && GameCore::City::Commands::ManageCitizen{}.Start(f.commands, request) &&
         order == "mcmc" && f.allocations.size() == 1, "outside hexspace still reports completion");
-    SwapTileOwner::SetParameters(request, target);
-    check(!ManageCitizen{}.CanStart(f.commands, request, false, &results) &&
-        !ManageCitizen{}.Start(f.commands, request) && !ManageCitizen{}.Start(f.commands, {}) &&
+    GameCore::City::Commands::SwapTileOwner::SetParameters(request, target);
+    check(!GameCore::City::Commands::ManageCitizen{}.CanStart(f.commands, request, false, &results) &&
+        !GameCore::City::Commands::ManageCitizen{}.Start(f.commands, request) && !GameCore::City::Commands::ManageCitizen{}.Start(f.commands, {}) &&
         order == "mcmc", "wrong kind or missing parameters");
 }
 
@@ -557,9 +557,9 @@ void swap_rules() {
     f.assign({18, 15}, donor);
     f.assign({18, 14}, key);
     check(!ctx.CanSwapPlotFromCity({18, 15}), "outside three rings");
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{f.map, defs};
-    builder::World builder{f.cities, yields};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{f.map, defs};
+    GameCore::Map::Improvement::Builder builder{f.cities, yields};
     builder.definitions.resize(1);
     ctx.improvements = builder.definitions;
     tile.improvement = 0;
@@ -567,17 +567,17 @@ void swap_rules() {
     improvement.one_per_city = true;
     check(!ctx.CanSwapPlotFromCity(target), "one per city");
     improvement.one_per_city = false;
-    improvement.mode = builder::Mode::industry;
-    monopolies::Manager economic;
+    improvement.mode = Builder::Mode::industry;
+    GameCore::Game::Economic::Manager economic;
     ctx.economic = &economic;
     economic.world = &builder;
     check(ctx.CanSwapPlotFromCity(target), "inactive economic mode");
     economic.capability = [](Hash) { return true; };
     economic.allowance = [](Int, Hash) { return 1; };
     check(!ctx.CanSwapPlotFromCity(target), "industry");
-    improvement.mode = builder::Mode::corporation;
+    improvement.mode = Builder::Mode::corporation;
     check(!ctx.CanSwapPlotFromCity(target), "corporation");
-    improvement.mode = builder::Mode::ordinary;
+    improvement.mode = Builder::Mode::ordinary;
     check(ctx.CanSwapPlotFromCity(target), "ordinary improvement");
 }
 
@@ -587,12 +587,12 @@ void swaps() {
     auto& old = f.add(donor, {21, 11});
     CityCommand request;
     CityCommandResults results{{99}, {7}};
-    SwapTileOwner::SetParameters(request, target);
+    GameCore::City::Commands::SwapTileOwner::SetParameters(request, target);
     const auto p = std::get<CityCommand::Location>(request.parameters);
-    check(p.kind == 6 && p.plot == target && !SwapTileOwner::UpdatesEndTurnBlockingState(),
+    check(p.kind == 6 && p.plot == target && !GameCore::City::Commands::SwapTileOwner::UpdatesEndTurnBlockingState(),
         "swap parameters");
-    check(SwapTileOwner::MakeRequest(f.commands.handlers, center, request) && request.type == 6 &&
-        !SwapTileOwner{}.CanStart(f.commands, request, false, &results) && results.plots.front() == 99,
+    check(GameCore::City::Commands::SwapTileOwner::MakeRequest(f.commands.handlers, center, request) && request.type == 6 &&
+        !GameCore::City::Commands::SwapTileOwner{}.CanStart(f.commands, request, false, &results) && results.plots.front() == 99,
         "empty result untouched");
     f.assign(target, donor);
     const auto second = f.at(2);
@@ -603,7 +603,7 @@ void swaps() {
     const auto index = Hex::GetCityIndexFromPlot(f.map, old, *f.map.GetPlot(target));
     check(index > 0 && index < 37, "shared tile within both cities");
     old.citizens.plots[index].forced = 1;
-    check(SwapTileOwner{}.CanStart(f.commands, request, true, &results) &&
+    check(GameCore::City::Commands::SwapTileOwner{}.CanStart(f.commands, request, true, &results) &&
         results.plots == std::vector<Hash>{99}, "preview does not write result");
     check(f.commands.CanStart(request, false, &results) && results.plots == std::vector<Hash>{547, 503} &&
         results.workers == std::vector<Int>{7} && !f.commands.Start(request), "query any, execute selected");
@@ -615,16 +615,16 @@ void swaps() {
             "swap completion follows both cities");
         ++reports;
     };
-    SwapTileOwner::SetParameters(request, target);
+    GameCore::City::Commands::SwapTileOwner::SetParameters(request, target);
     check(f.commands.Start(request) && tile.purchased == key && tile.working == key &&
         old.turn.culture.plots_acquired == 3 && f.city.turn.culture.plots_acquired == 1 &&
         !old.citizens.GetPlotForcedWorkers(index) && f.allocations == std::vector<Hash>{key.id, donor.id} &&
         reports == 1, "live annex and reallocation order");
-    check(!SwapTileOwner{}.Start(f.commands, request) && !SwapTileOwner{}.Start(f.commands, {}) &&
+    check(!GameCore::City::Commands::SwapTileOwner{}.Start(f.commands, request) && !GameCore::City::Commands::SwapTileOwner{}.Start(f.commands, {}) &&
         reports == 1, "stale request and absent parameters");
     ctx.report_command = {};
-    ManageCitizen::SetParameters(request, second);
-    check(!SwapTileOwner{}.CanStart(f.commands, request, false, nullptr) && SwapTileOwner{}.Start(f.commands, request) &&
+    GameCore::City::Commands::ManageCitizen::SetParameters(request, second);
+    check(!GameCore::City::Commands::SwapTileOwner{}.CanStart(f.commands, request, false, nullptr) && GameCore::City::Commands::SwapTileOwner{}.Start(f.commands, request) &&
         f.tile(second).purchased == key, "only swap validation tests the kind");
 }
 } // namespace

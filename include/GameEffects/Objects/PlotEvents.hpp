@@ -3,38 +3,44 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
-namespace c6::combat { struct CombatProposals; }
-namespace c6::modifiers { class RequirementSystem; }
-namespace c6::stats { struct GameStats; }
+namespace GameEffects {
 
-namespace c6::modifiers::events {
+struct CombatProposals;
+
+class RequirementSystem;
+
+} // namespace GameEffects
+
+namespace GameCore::Game { struct Stats; }
+
+namespace Simulation::Modifiers::Events {
 
 // Borrow the same world, global stats and tag repository as combat. Bindings
 // outlive the registered factories, collections, effects and requirements.
 struct PlotEvents {
     Objects& objects;
-    unit_lifetime::Manager& units;
-    const TagRepository& tags;
-    const stats::GameStats* standalone_stats = nullptr;
-    const combat::CombatProposals* proposals = nullptr;
+    GameCore::Unit::Manager& units;
+    const GameCore::Tag::Repository& tags;
+    const GameCore::Game::Stats* standalone_stats = nullptr;
+    const GameEffects::CombatProposals* proposals = nullptr;
     std::function<const PopulationEffects*(City&)> population{};
-    std::span<const ArgumentFunction> functions{};
+    std::span<const GameEffects::ArgumentFunction> functions{};
 
     const GameCore::Definition::UnitCollection* unit_definitions = nullptr;
 
     std::optional<CollectionFactory> Collection(Hash, std::string_view);
     std::optional<EffectFactory> Effect(Hash, std::string_view);
-    bool Register(RequirementSystem&, Hash, std::string_view);
+    bool Register(GameEffects::RequirementSystem&, Hash, std::string_view);
 
-    initialization::StartingGrants& Grants() const { return objects.world.grants; }
-    const stats::GameStats* Stats() const;
-    Object Resolve(const requirements::Object&) const;
-    ArgumentProcessor Arguments(const requirements::Parameters&) const;
-    Id UnitType(const ArgumentProcessor&) const;
+    Initialization::StartingGrants& Grants() const { return objects.world.grants; }
+    const GameCore::Game::Stats* Stats() const;
+    Object Resolve(const Requirements::Object&) const;
+    GameEffects::ArgumentProcessor Arguments(const Requirements::Parameters&) const;
+    Id UnitType(const GameEffects::ArgumentProcessor&) const;
     City* OwningCity(const PlotInterface&) const;
     Id Scale(Id, Hash) const;
     bool Spawn(const Object& context, const Object& subject, Id type, bool unique,
                bool alternative, std::optional<Id> population_cost) const;
 };
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

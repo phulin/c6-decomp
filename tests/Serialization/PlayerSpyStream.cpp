@@ -14,12 +14,12 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Id;
 using init::Hash;
-using message_stream::Write;
-using message_stream::Read;
+using MessageStream::Write;
+using MessageStream::Read;
 using Ids = std::vector<Id>;
 constexpr Hash promotions[]{0xe0123456, 0x87654321};
 constexpr Hash operation = 0xfedcab01, type = 0xdead0001, controller = 0xf000002a, previous = 0xfe040005;
@@ -43,12 +43,12 @@ std::string fields(T... values) {
 }
 
 struct Fixture {
-    Random gameplay;
-    unit_commands::Manager manager;
-    unit_commands::Codec commands{manager, promotions};
-    unit_operations::Definitions definitions{{{0x12345678}, {operation}}};
-    PlayerEspionage state{0};
-    elimination::Captivity captivity;
+    GameCore::Random gameplay;
+    GameCore::XP2::Unit::Commands::Manager manager;
+    UnitCommands::Codec commands{manager, promotions};
+    UnitOperations::Definitions definitions{{{0x12345678}, {operation}}};
+    GameCore::Player::Espionage state{0};
+    Elimination::Captivity captivity;
     init::PlayerSpyStream codec{state, captivity, commands, definitions};
 
     Fixture() {
@@ -111,8 +111,8 @@ void references() {
     f.unchanged();
 }
 
-const elimination::CapturedSpy prisoner{2, type, 10, 3, {1, 1}, 0};
-const OffMapSpy traveler{type, 6, 2, 35, 15, controller, {14, 20}, 1, {1, 0}, previous};
+const Elimination::CapturedSpy prisoner{2, type, 10, 3, {1, 1}, 0};
+const GameCore::Player::OffMapSpy traveler{type, 6, 2, 35, 15, controller, {14, 20}, 1, {1, 0}, previous};
 constexpr CityWithSources source{{1, 8}, 15};
 
 void prisoners() {
@@ -122,7 +122,7 @@ void prisoners() {
     c.WriteCaptured(wire, prisoner);
     check(wire.str() == fields(17, 2, type, 10, 3, promotions[0], 2, promotions[1], promotions[1]),
           "captured single promotion and vector independent");
-    elimination::CapturedSpy spy{};
+    Elimination::CapturedSpy spy{};
     c.ReadCaptured(wire, spy);
     check(spy.owner == 2 && spy.type == type && spy.name == 10 && spy.level == 3 &&
           spy.legacy_promotion == 0 && spy.promotions == Ids{1, 1}, "captured current state");
@@ -149,7 +149,7 @@ void travelers() {
     c.WriteOffMap(wire, traveler);
     check(wire.str() == fields(17, type, 6, 2, 35, 15, 14, 20, 1, controller, 2,
                                promotions[1], promotions[0], previous), "off-map field order");
-    OffMapSpy spy;
+    GameCore::Player::OffMapSpy spy;
     c.ReadOffMap(wire, spy);
     check(spy == traveler && wire.peek() == EOF, "off-map current state");
     for (Id v = 3; v <= 17; ++v) {
@@ -182,8 +182,8 @@ void travelers() {
     f.unchanged();
 }
 
-MissionHistoryRecord mission() {
-    MissionHistoryRecord row;
+GameCore::Player::MissionHistoryRecord mission() {
+    GameCore::Player::MissionHistoryRecord row;
     row.name = 6;
     row.operation = 1;
     row.city = 8;
@@ -203,7 +203,7 @@ void missions() {
     std::stringstream wire;
     c.WriteMission(wire, mission());
     check(wire.str() == fields(17, 6, operation, 8, 1, 34, 12, 2, -1, 3, 54), "history field order");
-    MissionHistoryRecord row;
+    GameCore::Player::MissionHistoryRecord row;
     c.ReadMission(wire, row);
     check(row == mission(), "history with collection index");
     for (Id v : {8, 9, 10, 11, 14, 15}) {
@@ -238,8 +238,8 @@ void sources_and_yields() {
     check(wire.str() == fields(17, -1, previous, -35, 17, 2, -5, 3, 17, -1, 44),
           "signed yield ordinals and unsigned city");
     CityWithSources city;
-    PlayerEspionage::CounterYield counter;
-    PlayerEspionage::TargetYield target;
+    GameCore::Player::Espionage::CounterYield counter;
+    GameCore::Player::Espionage::TargetYield target;
     c.ReadSource(wire, city);
     c.ReadCounterYield(wire, counter);
     c.ReadTargetYield(wire, target);
@@ -333,13 +333,13 @@ void versions() {
 
 void player_body() {
     Fixture f;
-    test::ConstructionFixture world;
+    Test::ConstructionFixture world;
     world.game.InitializePlayerManager();
     auto& player = *world.game.AllocateInstance(0);
     player.game = &world.game;
     auto& owner = world.grants.State(0);
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{world.techs, owner.techs, owner.treasury, world.culture, owner.culture,
                         influence, resources};
     auto& s = f.state;
@@ -347,8 +347,8 @@ void player_body() {
     upkeep.espionage = &s;
     s.parent = &player;
     init::PlayerStream stream{world.config};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses bonuses{player};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses bonuses{player};
     Ids goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.spy_stream = &f.codec;
@@ -380,7 +380,7 @@ void player_body() {
     PlayerPromotions choices{f.gameplay, 3, types, defs, {}, {{0, 0}, {1, 0}}, {{1, previous}}};
     auto& unit = owner.units.try_emplace(27u, 0, 0, 27u).first->second;
     bool ready = false, notify = false;
-    UnitExperience xp{unit, unit.health, choices, ready, notify};
+    GameCore::Unit::Experience xp{unit, unit.health, choices, ready, notify};
     SpyUnit spy{xp};
     auto* placed = &spy;
     s.city_at = [](PlotCoord p) {
@@ -402,11 +402,11 @@ void player_body() {
     s.owner = 1;
     reject<std::invalid_argument>([&] { stream.WritePlayer(untouched, player, records, writer); });
     s.owner = 0;
-    init::Player other{};
+    GameCore::Player::Instance other{};
     s.parent = &other;
     reject<std::invalid_argument>([&] { stream.ReadPlayer(untouched, player, records, {}); });
     s.parent = &player;
-    PlayerEspionage wrong{0};
+    GameCore::Player::Espionage wrong{0};
     upkeep.espionage = &wrong;
     reject<std::invalid_argument>([&] { stream.ReadPlayer(untouched, player, records, {}); });
     check(untouched.str() == "!" && untouched.tellg() == 0, "reject wrong owner, parent or upkeep before prefix");
@@ -414,12 +414,12 @@ void player_body() {
 
     // Version 13 lacks the previous unit ID, so a fresh unit draws choices.
     std::istringstream old(fields(13, type, 6, 2, 35, 15, 14, 20, 1, controller, 0));
-    OffMapSpy earlier;
+    GameCore::Player::OffMapSpy earlier;
     f.codec.ReadOffMap(old, earlier);
     f.unchanged();
     auto& next = owner.units.try_emplace(28u, 0, 0, 28u).first->second;
     bool next_ready = false, next_notify = false;
-    UnitExperience next_xp{next, next.health, choices, next_ready, next_notify};
+    GameCore::Unit::Experience next_xp{next, next.health, choices, next_ready, next_notify};
     SpyUnit next_spy{next_xp};
     placed = &next_spy;
     check(s.AddReturningSpy(earlier) == &next_spy && choices.IsProposedPromotion(28, 0) &&
@@ -435,11 +435,11 @@ void archive() {
     };
     std::vector<Hash> keys(take());
     for (auto& key : keys) key = take();
-    std::vector<unit_operations::Definition> rows(take());
+    std::vector<GameCore::Definition::UnitOperation> rows(take());
     for (auto& row : rows) row.hash = take();
     Fixture f;
-    unit_commands::Codec commands{f.manager, keys};
-    unit_operations::Definitions definitions(std::move(rows));
+    UnitCommands::Codec commands{f.manager, keys};
+    UnitOperations::Definitions definitions(std::move(rows));
     init::PlayerSpyStream codec{f.state, f.captivity, commands, definitions};
     while (std::cin.peek() != EOF) {
         f.state.Reset(f.captivity);

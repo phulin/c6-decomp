@@ -6,24 +6,24 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::relics;
+using namespace Simulation;
+using namespace Simulation::Relics;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
 struct Fixture {
-    Map map{12, 8, true, false};
-    Random rng;
-    Rules rules{4, {-1, 2, 1}, {{5}, {4}, {4, 7, "name7"}, {4}}, {{8, 4}, {9, 5}}};
+    GameCore::Map::IInstance map{12, 8, true, false};
+    GameCore::Random rng;
+    Relics::Rules rules{4, {-1, 2, 1}, {{5}, {4}, {4, 7, "name7"}, {4}}, {{8, 4}, {9, 5}}};
     Culture game{rng, rules, 23};
     City a{3, 0}, b{4, 0};
-    identity::CulturalIdentity first{a, 6, {0, 1}}, second{b, 6, {9, 4}};
-    CityBuildings one{{{}, {13}, {16}}}, two{{{}, {}, {23, -1, true}}};
+    GameCore::City::CulturalIdentity first{a, 6, {0, 1}}, second{b, 6, {9, 4}};
+    GameCore::City::Buildings one{{{}, {13}, {16}}}, two{{{}, {}, {23, -1, true}}};
     Buildings cities[2]{{first, one, {{1, {{9}}}, {2, {{8}}}}},
                         {second, two, {{2, {{9, 0}, {9}}}}}};
-    religion::PlayerReligion owner{6};
+    GameCore::Player::Religion owner{6};
     Player player{owner, map, game, cities};
 
     Fixture() {
@@ -38,7 +38,7 @@ void slots() {
     Fixture f;
     auto& c = f.cities[0];
     c.works = {{1, {{7, 0}, {7}, {8}}}, {2, {{8}, {7}}}};
-    const GreatWorkBuilding saved(c.GetGreatWorkBuildings().front());
+    const GameCore::City::GreatWorkBuilding saved(c.GetGreatWorkBuildings().front());
     check(c.GetNumGreatWorkSlots(1) == 3 && c.GetNumGreatWorkSlots(5) == 0, "slot count");
     check(c.GetGreatWorkInSlot(1, 0) == 0 && c.GetGreatWorkInSlot(1, -1) == -1
           && c.GetGreatWorkInSlot(1, 3) == -1 && c.GetGreatWorkInSlot(5, 0) == -1, "work lookup");
@@ -202,15 +202,15 @@ void selection() {
           && g.works[0].turn == 8, "great work constructor");
     check(g.HasGreatWorkBeenCreated(0) && !g.HasGreatWorkBeenCreated(1), "global type scan");
     const Int ids[]{8, 10, 24};
-    Random rng;
+    GameCore::Random rng;
     rng.Initialize(3);
     check(ChooseAtRandom(ids, rng) == 24 && rng.calls == 1 && rng.seed == 0xc5531b80, "draw");
     check(ChooseAtRandom({ids, 1}, rng) == 8 && rng.calls == 2 && rng.seed == 0x1bc3e5b9,
           "single candidate consumes draw");
-    identity::Player owner{.id = 6};
-    identity::Context world;
-    governors::Rules rules;
-    governors::Governors governors{owner, world, rules};
+    GameCore::Player::CulturalIdentity owner{.id = 6};
+    Identity::Context world;
+    Governors::Rules rules;
+    GameCore::Player::Governors governors{owner, world, rules};
     c.governors = &governors;
     check(g.AddRelic(c, 1, 0, governor) == -1 && g.works.size() == 1 && f.rng.calls == 0,
           "no required governor");

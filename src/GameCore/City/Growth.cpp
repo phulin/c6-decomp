@@ -1,4 +1,4 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -30,7 +30,7 @@
 #include <string_view>
 #include <system_error>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 constexpr std::uint32_t luxury_class = 0xa9f06a65u;
@@ -41,12 +41,12 @@ constexpr auto maximum_int = std::numeric_limits<std::int32_t>::max();
 std::int32_t worker_yield(const WorkerInputs& inputs, std::int32_t plot,
                           std::int32_t yield, std::int32_t player) {
     if (!inputs.yield_rules) throw std::bad_function_call();
-    return plot_yield::WorkerQuery{*inputs.yield_rules, inputs.plots}(plot, yield, player);
+    return PlotYield::WorkerQuery{*inputs.yield_rules, inputs.plots}(plot, yield, player);
 }
 
 // A live city can have a persistent listener and a scoped observer for the
 // same report. Both see the payload captured after the population signal.
-void SendPopulationReport(const found_city::Record& record, NotificationTarget target,
+void SendPopulationReport(const GameCore::City::Instance& record, GameCore::Player::ComponentID target,
                           std::int32_t count, const PopulationEffects* effects = nullptr) {
     if (record.population_report) record.population_report(0x10419f1f, target, count);
     if (effects && effects->report_population) effects->report_population({target.owner, target.id}, count);
@@ -91,11 +91,11 @@ std::int32_t MultiplyQ8(std::int32_t left, std::int32_t right) noexcept {
 }
 
 std::int32_t FoodChange(const City& city, const GrowthInputs& inputs, const Economic& economic) {
-    const auto surplus = CityGrowth::GetFoodSurplus(city, inputs.food_yield_q8, economic);
+    const auto surplus = GameCore::City::Growth::GetFoodSurplus(city, inputs.food_yield_q8, economic);
     if (surplus <= 0) {
         return surplus;
     }
-    return MultiplyQ8(surplus, CityGrowth::GetOverallGrowthModifier(city, inputs, economic));
+    return MultiplyQ8(surplus, GameCore::City::Growth::GetOverallGrowthModifier(city, inputs, economic));
 }
 
 // The forecast takes the ceiling after division has discarded sub-Q8 fractions.
@@ -202,10 +202,18 @@ std::int32_t Economic::GetHappinessGrowthModifier(Happiness happiness) const noe
     return 0;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x271a320
-std::int32_t CityGrowth::GetFood() const noexcept {
+std::int32_t Growth::GetFood() const noexcept {
     return food_q8;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x1fe4bc0
 std::int32_t City::GetPopulation() const noexcept {
@@ -319,8 +327,12 @@ std::size_t SelectWorkers(std::span<SimpleScoring> candidates,
     return selected.size();
 }
 
+}
+
+namespace GameCore::City {
+
 // Local lookup for callers that already hold a city index.
-std::int32_t CityCitizens::GetPlotForcedWorkers(std::int32_t index) const noexcept {
+std::int32_t Citizens::GetPlotForcedWorkers(std::int32_t index) const noexcept {
     if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
         return 0;
     }
@@ -328,18 +340,18 @@ std::int32_t CityCitizens::GetPlotForcedWorkers(std::int32_t index) const noexce
 }
 
 // Linux XP2 RVA 0x286f4d0
-bool CityCitizens::IsPlotForceWorked(const Map& map, const Map::Plot* plot) const {
+bool Citizens::IsPlotForceWorked(const GameCore::Map::IInstance& map, const GameCore::Map::IInstance::Plot* plot) const {
     return GetPlotForcedWorkers(map, plot) > 0;
 }
 
 // Linux XP2 RVA 0x286f4e0
-std::int32_t CityCitizens::GetPlotForcedWorkers(const Map& map, const Map::Plot* plot) const {
+std::int32_t Citizens::GetPlotForcedWorkers(const GameCore::Map::IInstance& map, const GameCore::Map::IInstance::Plot* plot) const {
     if (!plot) return 0; // Native callers supply a resolved plot.
-    return GetPlotForcedWorkers(found_city::CityHexspace::GetCityIndexFromPlot(map, GetCity(), *plot));
+    return GetPlotForcedWorkers(Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot(map, GetCity(), *plot));
 }
 
 // Linux XP2 RVA 0x286f530
-void CityCitizens::ForceWorkerToPlot(std::int32_t index, const City& city, const WorkerInputs& inputs) {
+void Citizens::ForceWorkerToPlot(std::int32_t index, const Simulation::City& city, const Simulation::WorkerInputs& inputs) {
     auto available = city.GetPopulation();
     for (std::size_t i = 0; available > 0 && i < inputs.plots.size(); ++i) {
         if (!inputs.plots[i].present || static_cast<std::int32_t>(i) == index) continue;
@@ -356,7 +368,7 @@ void CityCitizens::ForceWorkerToPlot(std::int32_t index, const City& city, const
 }
 
 // Linux XP2 RVA 0x286f660
-std::int32_t CityCitizens::GetPlotWorkerCapacity(std::int32_t index, const WorkerInputs& inputs) {
+std::int32_t Citizens::GetPlotWorkerCapacity(std::int32_t index, const Simulation::WorkerInputs& inputs) {
     if (index < 0 || static_cast<std::size_t>(index) >= inputs.plots.size()) {
         return 0;
     }
@@ -373,7 +385,7 @@ std::int32_t CityCitizens::GetPlotWorkerCapacity(std::int32_t index, const Worke
     }
     bool positive = false;
     for (std::size_t i = 0; i < inputs.yields.size(); ++i) {
-        if (worker_yield(inputs, index, static_cast<std::int32_t>(i), inputs.city.owner) > 0) {
+        if (Simulation::worker_yield(inputs, index, static_cast<std::int32_t>(i), inputs.city.owner) > 0) {
             positive = true;
             break;
         }
@@ -397,14 +409,14 @@ std::int32_t CityCitizens::GetPlotWorkerCapacity(std::int32_t index, const Worke
 }
 
 // Linux XP2 RVA 0x286fb50
-bool CityCitizens::CanWork(std::int32_t index, const WorkerInputs& inputs) {
+bool Citizens::CanWork(std::int32_t index, const Simulation::WorkerInputs& inputs) {
     return index >= 0 && static_cast<std::size_t>(index) < inputs.plots.size()
         && inputs.plots[index].present && GetPlotWorkerCapacity(index, inputs) != 0;
 }
 
 // Linux XP2 RVA 0x286f2b0
-void CityCitizens::SendPlotIndexWorkerChange(std::int32_t index, std::int32_t before,
-    const WorkerInputs& inputs) const {
+void Citizens::SendPlotIndexWorkerChange(std::int32_t index, std::int32_t before,
+    const Simulation::WorkerInputs& inputs) const {
     const auto count = GetPlotIndexWorkers(index);
     if (count == before || index < 0 || static_cast<std::size_t>(index) >= inputs.plots.size()
         || !inputs.plots[index].present) {
@@ -419,22 +431,22 @@ void CityCitizens::SendPlotIndexWorkerChange(std::int32_t index, std::int32_t be
         return;
     }
     if (count == 0) {
-        inputs.report_improvement(plot.location, ImprovementWork::Stopped);
+        inputs.report_improvement(plot.location, Simulation::ImprovementWork::Stopped);
     } else if (before == 0) {
-        inputs.report_improvement(plot.location, ImprovementWork::Started);
+        inputs.report_improvement(plot.location, Simulation::ImprovementWork::Started);
     }
 }
 
 // Linux XP2 RVA 0x286e990
-void CityCitizens::Construct(std::size_t yield_count) {
+void Citizens::Construct(std::size_t yield_count) {
     focus.clear();
     Initialize(nullptr, yield_count);
 }
 
 // Linux XP2 RVA 0x286ea40
-void CityCitizens::Initialize(const found_city::Record* city, std::size_t yield_count) {
+void Citizens::Initialize(const Instance* city, std::size_t yield_count) {
     parent = city;
-    plots.assign(found_city::CityHexspace::GetNumPlots(), {});
+    plots.assign(Simulation::FoundCity::CityHexspace::GetNumPlots(), {});
     pending_post_load = false;
     unassigned = assigned = 0;
     // XP2 resizes both focus lists without clearing their existing prefix.
@@ -443,7 +455,7 @@ void CityCitizens::Initialize(const found_city::Record* city, std::size_t yield_
 }
 
 // Linux XP2 RVA 0x28b1760
-CityCitizens& CityCitizens::operator=(const CityCitizens& other) {
+Citizens& Citizens::operator=(const Citizens& other) {
     parent = other.parent;
     plots = other.plots;
     focus = other.focus;
@@ -455,44 +467,44 @@ CityCitizens& CityCitizens::operator=(const CityCitizens& other) {
 
 // FAutoVariable<Citizens, Instance>::reset assigns an unbound temporary.
 // Linux XP2 RVA 0x28b14e0
-void CityCitizens::ResetVariable(std::size_t yield_count) {
-    FAutoVariable<CityCitizens>::Reset(*this, [yield_count](auto& fresh) { fresh.Construct(yield_count); });
+void Citizens::ResetVariable(std::size_t yield_count) {
+    FAutoVariable<Citizens>::Reset(*this, [yield_count](auto& fresh) { fresh.Construct(yield_count); });
 }
 
 // Linux XP2 RVA 0x2870f60
-const found_city::Record& CityCitizens::GetCity() const {
+const Instance& Citizens::GetCity() const {
     if (!parent) throw std::logic_error("City citizens require a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x289c470
-std::int32_t CityCitizens::GetNumUnassignedCitizens() const noexcept {
+std::int32_t Citizens::GetNumUnassignedCitizens() const noexcept {
     return unassigned;
 }
 
 // Linux XP2 RVA 0x286f3e0
-bool CityCitizens::IsPlotWorked(const Map& map, const PlotCoord& location) const {
+bool Citizens::IsPlotWorked(const GameCore::Map::IInstance& map, const Simulation::PlotCoord& location) const {
     return GetPlotWorkers(map, location) > 0;
 }
 
 // Linux XP2 RVA 0x286f3f0
-std::int32_t CityCitizens::GetPlotWorkers(const Map& map, const PlotCoord& location) const {
-    return GetPlotIndexWorkers(found_city::CityHexspace::GetCityIndexFromPlot(map, GetCity(), location));
+std::int32_t Citizens::GetPlotWorkers(const GameCore::Map::IInstance& map, const Simulation::PlotCoord& location) const {
+    return GetPlotIndexWorkers(Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot(map, GetCity(), location));
 }
 
 // Linux XP2 RVA 0x286f440
-bool CityCitizens::IsPlotWorked(const Map& map, const Map::Plot* plot) const {
+bool Citizens::IsPlotWorked(const GameCore::Map::IInstance& map, const GameCore::Map::IInstance::Plot* plot) const {
     return GetPlotWorkers(map, plot) > 0;
 }
 
 // Linux XP2 RVA 0x286f450
-std::int32_t CityCitizens::GetPlotWorkers(const Map& map, const Map::Plot* plot) const {
+std::int32_t Citizens::GetPlotWorkers(const GameCore::Map::IInstance& map, const GameCore::Map::IInstance::Plot* plot) const {
     if (!plot) return 0; // Native callers supply a resolved plot.
-    return GetPlotIndexWorkers(found_city::CityHexspace::GetCityIndexFromPlot(map, GetCity(), *plot));
+    return GetPlotIndexWorkers(Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot(map, GetCity(), *plot));
 }
 
 // Linux XP2 RVA 0x286f480
-std::int32_t CityCitizens::GetPlotIndexWorkers(std::int32_t index) const noexcept {
+std::int32_t Citizens::GetPlotIndexWorkers(std::int32_t index) const noexcept {
     if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
         return 0;
     }
@@ -501,8 +513,8 @@ std::int32_t CityCitizens::GetPlotIndexWorkers(std::int32_t index) const noexcep
 }
 
 // Linux XP2 RVA 0x286ec00
-void CityCitizens::AssignCitizenToWorkPlot(
-    std::int32_t index, std::int32_t capacity, bool use_unassigned, const WorkerInputs* notify) {
+void Citizens::AssignCitizenToWorkPlot(
+    std::int32_t index, std::int32_t capacity, bool use_unassigned, const Simulation::WorkerInputs* notify) {
     if (index < 0 || static_cast<std::size_t>(index) >= plots.size()) {
         return;
     }
@@ -524,8 +536,8 @@ void CityCitizens::AssignCitizenToWorkPlot(
 }
 
 // Linux XP2 RVA 0x286ed80
-void CityCitizens::RemoveAllCitizenWorkers(
-    const City& city, bool notify, const WorkerInputs& inputs) {
+void Citizens::RemoveAllCitizenWorkers(
+    const Simulation::City& city, bool notify, const Simulation::WorkerInputs& inputs) {
     unassigned = city.GetPopulation();
     for (const auto& plot : plots) {
         if (plot.forced > 0) {
@@ -585,14 +597,14 @@ void CityCitizens::RemoveAllCitizenWorkers(
 }
 
 // Linux XP2 RVA 0x286f050
-bool CityCitizens::TryAssignAllWorkers(bool notify, const WorkerInputs& inputs) {
+bool Citizens::TryAssignAllWorkers(bool notify, const Simulation::WorkerInputs& inputs) {
     const auto deficit = std::max(0, -(inputs.food_surplus_q8() >> 8));
-    std::vector<SimpleScoring> candidates;
-    const OtherOwningCity other{inputs.city};
+    std::vector<Simulation::SimpleScoring> candidates;
+    const Simulation::OtherOwningCity other{inputs.city};
     for (std::int32_t i = 0; i < static_cast<std::int32_t>(plots.size()); ++i) {
         if (inputs.appeal && static_cast<std::size_t>(i) < inputs.plots.size() && inputs.plots[i].present) {
             const auto* plot = inputs.appeal->EditPlot(inputs.plots[i].location);
-            inputs.appeal->UpdateAndTestAdjacent(plot, [&](const appeal::Plot& adjacent) {
+            inputs.appeal->UpdateAndTestAdjacent(plot, [&](const Simulation::Appeal::Plot& adjacent) {
                 const auto& tile = inputs.appeal->Yields().plots.at(adjacent.index);
                 return other({tile.owner, tile.city_id});
             });
@@ -600,7 +612,7 @@ bool CityCitizens::TryAssignAllWorkers(bool notify, const WorkerInputs& inputs) 
         if (!CanWork(i, inputs)) {
             continue;
         }
-        SimpleScoring score;
+        Simulation::SimpleScoring score;
         score.Initialize(i, inputs);
         // GetPlotIndexWorkers already includes forced workers. XP2 subtracts
         // them a second time when counting copies of a candidate.
@@ -612,7 +624,7 @@ bool CityCitizens::TryAssignAllWorkers(bool notify, const WorkerInputs& inputs) 
         }
     }
     if (!candidates.empty()) {
-        const auto selected = SelectWorkerCandidates(candidates, static_cast<std::uint32_t>(unassigned), deficit);
+        const auto selected = Simulation::SelectWorkerCandidates(candidates, static_cast<std::uint32_t>(unassigned), deficit);
         for (std::size_t i = 0; i < selected; ++i) {
             const auto index = candidates[i].plot;
             AssignCitizenToWorkPlot(index, GetPlotWorkerCapacity(index, inputs), true,
@@ -623,7 +635,7 @@ bool CityCitizens::TryAssignAllWorkers(bool notify, const WorkerInputs& inputs) 
 }
 
 // Linux XP2 RVA 0x286ecc0
-void CityCitizens::ReallocateCitizens(const City& city, const WorkerInputs& inputs) {
+void Citizens::ReallocateCitizens(const Simulation::City& city, const Simulation::WorkerInputs& inputs) {
     std::vector<std::int32_t> before;
     before.reserve(plots.size());
     for (const auto& plot : plots) {
@@ -637,12 +649,12 @@ void CityCitizens::ReallocateCitizens(const City& city, const WorkerInputs& inpu
 }
 
 // Linux XP2 RVA 0x286ed70
-void CityCitizens::AssignCitizens(const City& city, const WorkerInputs& inputs) {
+void Citizens::AssignCitizens(const Simulation::City& city, const Simulation::WorkerInputs& inputs) {
     ReallocateCitizens(city, inputs);
 }
 
 // Linux XP2 RVA 0x286ebc0
-void CityCitizens::DoFoundCity(const City& city, const WorkerInputs& inputs) {
+void Citizens::DoFoundCity(const Simulation::City& city, const Simulation::WorkerInputs& inputs) {
     if (!inputs.plots.empty() && inputs.plots[0].present) {
         AssignCitizenToWorkPlot(0, 0, false, &inputs);
         ReallocateCitizens(city, inputs);
@@ -650,8 +662,8 @@ void CityCitizens::DoFoundCity(const City& city, const WorkerInputs& inputs) {
 }
 
 // Linux XP2 RVA 0x286fb30
-void CityCitizens::ChangeNumCitizens(
-    const City& city, std::int32_t delta, const WorkerInputs& inputs) {
+void Citizens::ChangeNumCitizens(
+    const Simulation::City& city, std::int32_t delta, const Simulation::WorkerInputs& inputs) {
     unassigned = static_cast<std::int32_t>(std::int64_t{unassigned} + delta);
     if (unassigned < 0) {
         ReallocateCitizens(city, inputs);
@@ -660,10 +672,14 @@ void CityCitizens::ChangeNumCitizens(
     }
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Partial. Supplied plot food only. Omits outside-territory improvements.
 // Linux XP2 RVA 0x2895950
 std::int32_t City::GetFoodFromTiles(
-    const FoodSources& food, const CityCitizens& citizens) noexcept {
+    const FoodSources& food, const GameCore::City::Citizens& citizens) noexcept {
     std::int64_t total = 0;
     for (std::size_t index = 0; index < food.plot_food.size(); ++index) {
         const auto workers = citizens.GetPlotIndexWorkers(static_cast<std::int32_t>(index));
@@ -705,7 +721,7 @@ std::int32_t City::ApplyBuildingFoodModifiers(
 // Partial. Valid local buildings only. Omits regional district bonuses.
 // Linux XP2 RVA 0x2897020
 std::int32_t City::CalculateFoodFromOwnedBuilding(
-    const GrowthBuilding& building, const GrowthSources& sources) {
+    const GameCore::Definition::Building_XP2& building, const GrowthSources& sources) {
     if (!building.present || building.pillaged) {
         return 0;
     }
@@ -744,7 +760,7 @@ std::int32_t City::GetFoodFromPopulation(const FoodSources& food) const noexcept
 // Partial. Uncached food only. Other base and modifier steps are aggregated inputs.
 // Linux XP2 RVA 0x2894ee0
 std::int32_t City::GetFoodYield(
-    const GrowthSources& sources, const CityCitizens& citizens) const {
+    const GrowthSources& sources, const GameCore::City::Citizens& citizens) const {
     const auto& food = sources.food;
     std::int64_t total = GetFoodFromTiles(food, citizens);
     total += CalculateFoodFromBuildings(sources);
@@ -756,18 +772,26 @@ std::int32_t City::GetFoodYield(
     return static_cast<std::int32_t>(base + change);
 }
 
-GrowthInputs CityGrowth::ResolveInputs(
-    const City& city, const GrowthSources& sources, const CityCitizens& citizens,
-    const Economic& economic) {
+}
+
+namespace GameCore::City {
+
+Simulation::GrowthInputs Growth::ResolveInputs(
+    const Simulation::City& city, const Simulation::GrowthSources& sources, const Citizens& citizens,
+    const Simulation::Economic& economic) {
     return {city.GetFoodYield(sources, citizens), GetHousing(sources), GetAmenities(sources, economic)};
 }
 
 // Linux XP2 RVA 0x288a790
-std::int32_t CityGrowth::GetFoodSurplus(
-    const City& city, std::int32_t yield_q8, const Economic& economic) {
-    const auto consumption_q8 = WholeToQ8(economic.GetFoodConsumption(city.GetPopulation()));
+std::int32_t Growth::GetFoodSurplus(
+    const Simulation::City& city, std::int32_t yield_q8, const Simulation::Economic& economic) {
+    const auto consumption_q8 = Simulation::WholeToQ8(economic.GetFoodConsumption(city.GetPopulation()));
     return static_cast<std::int32_t>(std::int64_t{yield_q8} - consumption_q8);
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x271a210
 std::int32_t HousingSources::GetHousingFromCivics() const noexcept { return civics; }
@@ -825,15 +849,19 @@ void HousingSources::ChangeNoFreshWaterHousing(std::int32_t) noexcept {
     no_fresh_water_housing = AddPoints(no_fresh_water_housing, 1);
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x288b6c0
-bool CityGrowth::HasAqueduct(const HousingSources& sources) noexcept {
+bool Growth::HasAqueduct(const Simulation::HousingSources& sources) noexcept {
     return std::any_of(sources.adjacent.begin(), sources.adjacent.end(), [](const auto& district) {
         return district.complete && !district.pillaged && district.aqueduct;
     });
 }
 
 // Linux XP2 RVA 0x288b250
-std::int32_t CityGrowth::GetHousingFromWater(const HousingSources& sources) noexcept {
+std::int32_t Growth::GetHousingFromWater(const Simulation::HousingSources& sources) noexcept {
     if (!sources.has_plot) {
         return 0;
     }
@@ -853,7 +881,7 @@ std::int32_t CityGrowth::GetHousingFromWater(const HousingSources& sources) noex
 }
 
 // Linux XP2 RVA 0x288b340
-std::int32_t CityGrowth::GetHousingFromBuildings(const GrowthSources& sources) noexcept {
+std::int32_t Growth::GetHousingFromBuildings(const Simulation::GrowthSources& sources) noexcept {
     std::int64_t total = 0;
     for (const auto& building : sources.buildings) {
         if (building.present && !building.pillaged) {
@@ -865,17 +893,17 @@ std::int32_t CityGrowth::GetHousingFromBuildings(const GrowthSources& sources) n
 
 // The feature modifiers own their storage. The parent pointer is non-owning.
 // Linux XP2 RVA 0x288a250
-CityGrowth::~CityGrowth() noexcept = default;
+Growth::~Growth() noexcept = default;
 
 // Local City value copies start with no borrowed queries.
-CityGrowth::CityGrowth(const CityGrowth& other) : CityGrowth() { *this = other; }
+Growth::Growth(const Growth& other) : Growth() { *this = other; }
 
 // Linux XP2 RVA 0x28ada90
-CityGrowth& CityGrowth::operator=(const CityGrowth& other) {
+Growth& Growth::operator=(const Growth& other) {
     parent = other.parent;
     feature_appeal = other.feature_appeal;
-    static_cast<HousingModifiers&>(sources.housing) = other.sources.housing;
-    static_cast<AmenityModifiers&>(sources.amenities) = other.sources.amenities;
+    static_cast<Simulation::HousingModifiers&>(sources.housing) = other.sources.housing;
+    static_cast<Simulation::AmenityModifiers&>(sources.amenities) = other.sources.amenities;
     extra_appeal = other.extra_appeal;
     universal_fresh_water = other.universal_fresh_water;
     food_q8 = other.food_q8;
@@ -888,39 +916,43 @@ CityGrowth& CityGrowth::operator=(const CityGrowth& other) {
 }
 
 // Linux XP2 RVA 0x288a270
-void CityGrowth::Initialize(found_city::Record& city) { parent = &city; }
+void Growth::Initialize(Instance& city) { parent = &city; }
 
 // Linux XP2 RVA 0x271a250
-const found_city::Record& CityGrowth::GetCity() const {
+const Instance& Growth::GetCity() const {
     if (!parent) throw std::logic_error("City growth requires a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x288c5d0
-found_city::Record& CityGrowth::EditCity() {
+Instance& Growth::EditCity() {
     if (!parent) throw std::logic_error("City growth requires a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x288c1c0
-void CityGrowth::BroadcastPopulationChange() const {
+void Growth::BroadcastPopulationChange() const {
     const auto& record = GetCity();
     const auto target = record.GetComponentID();
-    SendPopulationReport(record, target, GetCity().city.GetPopulation());
+    Simulation::SendPopulationReport(record, target, GetCity().city.GetPopulation());
 }
 
 // Linux XP2 RVA 0x288a2a0
-void CityGrowth::DoFoundCity() {}
+void Growth::DoFoundCity() {}
 
-const found_city::Record& GrowthPlots::GetCity() const noexcept { return city.GetGrowth().GetCity(); }
+} // namespace GameCore::City
+
+namespace Simulation {
+
+const GameCore::City::Instance& GrowthPlots::GetCity() const noexcept { return city.GetGrowth().GetCity(); }
 
 // Linux XP2 RVA 0x2143460
-WorkerCityID GrowthPlots::GetWorkingCity(const found_city::Plot& plot) noexcept {
+WorkerCityID GrowthPlots::GetWorkingCity(const GameCore::Map::Plot::CityAttributes& plot) noexcept {
     return {static_cast<std::int8_t>(plot.owner), plot.working ? plot.working->id : UINT32_MAX};
 }
 
 // Linux XP2 RVA 0x2a41d20
-const plot_yield::CityState* GrowthPlots::GetWorkingCity(PlotCoord location) const {
+const PlotYield::CityState* GrowthPlots::GetWorkingCity(PlotCoord location) const {
     const auto* plot = rules.map.GetPlot(location);
     if (!plot) return nullptr;
     if (static_cast<std::size_t>(plot->index) >= plots.size()) {
@@ -936,8 +968,12 @@ std::int32_t ImprovementHousingRule::GetHousing() const noexcept { return housin
 // Linux XP2 RVA 0x21d5ef0
 std::int32_t ImprovementHousingRule::GetTilesRequired() const noexcept { return tiles_required; }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x288b3f0
-std::int32_t CityGrowth::GetHousingFromImprovements(const HousingSources& sources) {
+std::int32_t Growth::GetHousingFromImprovements(const Simulation::HousingSources& sources) {
     std::int64_t total = 0;
     std::int32_t divisor = 1;
     // The last qualifying plot supplies the divisor for the entire sum.
@@ -946,10 +982,10 @@ std::int32_t CityGrowth::GetHousingFromImprovements(const HousingSources& source
         divisor = std::max(1, tiles);
     };
     if (const auto* area = sources.area) {
-        using found_city::CityHexspace;
+        using Simulation::FoundCity::CityHexspace;
         const auto& city = area->GetCity();
-        for (std::uint32_t i = 0; i < CityHexspace::GetNumPlots(); ++i) {
-            const auto* plot = CityHexspace::GetPlotFromCityIndex(area->rules.map, city, i);
+        for (std::uint32_t i = 0; i < Simulation::FoundCity::CityHexspace::GetNumPlots(); ++i) {
+            const auto* plot = Simulation::FoundCity::CityHexspace::GetPlotFromCityIndex(area->rules.map, city, i);
             if (!plot) continue;
             const auto* working = area->GetWorkingCity(plot->location);
             if (!working || working->key.id != city.key.id || working->key.owner != city.key.owner)
@@ -974,7 +1010,7 @@ std::int32_t CityGrowth::GetHousingFromImprovements(const HousingSources& source
 }
 
 // Linux XP2 RVA 0x288b7a0
-std::int32_t CityGrowth::AdjustHousingForAppeal(const DistrictHousing& district) noexcept {
+std::int32_t Growth::AdjustHousingForAppeal(const Simulation::DistrictHousing& district) noexcept {
     for (const auto& band : district.changes) {
         if (district.appeal >= band.minimum) {
             return static_cast<std::int32_t>(std::int64_t{district.housing} + band.change);
@@ -984,7 +1020,7 @@ std::int32_t CityGrowth::AdjustHousingForAppeal(const DistrictHousing& district)
 }
 
 // Linux XP2 RVA 0x288b560
-std::int32_t CityGrowth::GetHousingFromDistricts(const HousingSources& sources) noexcept {
+std::int32_t Growth::GetHousingFromDistricts(const Simulation::HousingSources& sources) noexcept {
     auto total = std::int64_t{sources.housing_per_district} * sources.district_count;
     for (const auto& district : sources.districts) {
         if (district.complete && !district.pillaged && district.housing != 0) {
@@ -995,7 +1031,7 @@ std::int32_t CityGrowth::GetHousingFromDistricts(const HousingSources& sources) 
 }
 
 // Linux XP2 RVA 0x288af70
-std::int32_t CityGrowth::GetHousing(const GrowthSources& sources) {
+std::int32_t Growth::GetHousing(const Simulation::GrowthSources& sources) {
     const auto& housing = sources.housing;
     std::int64_t total = GetHousingFromWater(housing);
     total += GetHousingFromBuildings(sources);
@@ -1007,6 +1043,10 @@ std::int32_t CityGrowth::GetHousing(const GrowthSources& sources) {
     total += housing.GetHousingFromGreatWorks();
     return std::max(0, static_cast<std::int32_t>(total));
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x271a260
 std::int32_t AmenitySources::GetAmenitiesFromEntertainmentModified() const noexcept {
@@ -1137,12 +1177,12 @@ void AmenitySources::ChangeAmenitiesFromReligionMinimumFollowers(std::int32_t de
 }
 
 // Linux XP2 RVA 0x1fcd1a0
-std::int32_t GrowthPlots::GetResourceType(const plot_yield::Plot& plot) noexcept {
+std::int32_t GrowthPlots::GetResourceType(const PlotYield::Plot& plot) noexcept {
     return plot.resource;
 }
 
 // Linux XP2 RVA 0x20a0de0
-std::uint32_t GrowthPlots::GetResourceClassTypeHash(const plot_yield::Resource& row) noexcept {
+std::uint32_t GrowthPlots::GetResourceClassTypeHash(const GameCore::Definition::Resource& row) noexcept {
     return row.class_hash;
 }
 
@@ -1168,7 +1208,7 @@ std::uint32_t GrowthPlots::GetCount() const noexcept {
 }
 
 // Linux XP2 RVA 0x1fe7d80
-const plot_yield::Resource* GrowthPlots::FindResource(std::uint32_t key) const noexcept {
+const GameCore::Definition::Resource* GrowthPlots::FindResource(std::uint32_t key) const noexcept {
     const auto& resources = rules.defs.resources;
     if (const auto* row = At(key)) return row;
     // Keep the same hash tie order as plot yields.
@@ -1179,7 +1219,7 @@ const plot_yield::Resource* GrowthPlots::FindResource(std::uint32_t key) const n
 }
 
 // Linux XP2 RVA 0x288c450
-void AdjacentLuxuryVisitor::operator()(const Map::Plot* plot) const {
+void AdjacentLuxuryVisitor::operator()(const GameCore::Map::IInstance::Plot* plot) const {
     if (!plot) return;
     const auto& tile = area.rules.plots.at(plot->index);
     if (area.GetResourceType(tile) == -1) return;
@@ -1190,7 +1230,7 @@ void AdjacentLuxuryVisitor::operator()(const Map::Plot* plot) const {
 
 // Linux XP2 RVA 0x28c68f0
 std::int32_t GrowthPlots::CountLocalResourceTypes(std::int32_t type, bool improved) const {
-    using found_city::CityHexspace;
+    using FoundCity::CityHexspace;
     std::int32_t count = 0;
     for (std::uint32_t i = 0; i < CityHexspace::GetNumPlots(); ++i) {
         const auto* plot = CityHexspace::GetPlotFromCityIndex(rules.map, city, i);
@@ -1207,8 +1247,12 @@ std::int32_t GrowthPlots::CountLocalResourceTypes(std::int32_t type, bool improv
     return count;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x288b850
-std::int32_t CityGrowth::GetAmenitiesFromLuxuries(const AmenitySources& sources) {
+std::int32_t Growth::GetAmenitiesFromLuxuries(const Simulation::AmenitySources& sources) {
     auto total = sources.resources ? sources.resources->GetLuxuries(sources.city_id)
                                    : sources.assigned_luxuries;
     const auto* area = sources.area;
@@ -1216,92 +1260,100 @@ std::int32_t CityGrowth::GetAmenitiesFromLuxuries(const AmenitySources& sources)
         if (area) {
             const auto center = area->GetCity().identity.location;
             std::int32_t count = 0;
-            area->rules.map.IterateRing(center.x, center.y, 1, AdjacentLuxuryVisitor{count, *area});
-            total = AddPoints(total, count);
+            area->rules.map.IterateRing(center.x, center.y, 1, Simulation::AdjacentLuxuryVisitor{count, *area});
+            total = Simulation::AddPoints(total, count);
         } else {
-            total = AddPoints(total, sources.adjacent_luxury_plots);
+            total = Simulation::AddPoints(total, sources.adjacent_luxury_plots);
         }
     }
     if (sources.GetExtraAmenityModifier() <= 0) return total;
     if (area) {
         const auto& rows = area->rules.defs.resources;
         for (std::size_t i = 0; i < rows.size(); ++i) {
-            if (area->GetResourceClassTypeHash(rows[i]) != luxury_class) continue;
+            if (area->GetResourceClassTypeHash(rows[i]) != Simulation::luxury_class) continue;
             if (area->CountLocalResourceTypes(static_cast<std::int32_t>(i), true) > 0)
-                total = AddPoints(total, sources.GetExtraAmenityModifier());
+                total = Simulation::AddPoints(total, sources.GetExtraAmenityModifier());
         }
     } else {
         for (const auto count : sources.local_luxury_counts) {
-            if (count > 0) total = AddPoints(total, sources.GetExtraAmenityModifier());
+            if (count > 0) total = Simulation::AddPoints(total, sources.GetExtraAmenityModifier());
         }
     }
     return total;
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x20a3030
-std::uint32_t GrowthBuilding::GetTypeHash() const noexcept {
+std::uint32_t Building_XP2::GetTypeHash() const noexcept {
     return building_type_hash;
 }
 
 // Linux XP2 RVA 0x21d5410
-bool GrowthBuilding::IsBlocksCoastalFlooding() const noexcept {
+bool Building_XP2::IsBlocksCoastalFlooding() const noexcept {
     return blocks_coastal_flooding;
 }
 
 // Linux XP2 RVA 0x28696c0
-bool GrowthBuilding::IsBridge() const noexcept {
+bool Building_XP2::IsBridge() const noexcept {
     return bridge;
 }
 
 // Linux XP2 RVA 0x277ebc0
-std::uint32_t GrowthBuilding::GetBuildingTypeHash() const noexcept {
+std::uint32_t Building_XP2::GetBuildingTypeHash() const noexcept {
     return building_type_hash;
 }
 
 // Linux XP2 RVA 0x2a3e3f0
-bool GrowthBuilding::IsCanalWonder() const noexcept {
+bool Building_XP2::IsCanalWonder() const noexcept {
     return canal_wonder;
 }
 
 // Linux XP2 RVA 0x285f830
-std::int32_t GrowthBuilding::GetCostMultiplierPerSeaLevel() const noexcept {
+std::int32_t Building_XP2::GetCostMultiplierPerSeaLevel() const noexcept {
     return cost_per_sea_level;
 }
 
 // Linux XP2 RVA 0x285f820
-std::int32_t GrowthBuilding::GetCostMultiplierPerTile() const noexcept {
+std::int32_t Building_XP2::GetCostMultiplierPerTile() const noexcept {
     return cost_per_tile;
 }
 
 // Linux XP2 RVA 0x242d240
-bool GrowthBuilding::IsNuclearReactor() const noexcept {
+bool Building_XP2::IsNuclearReactor() const noexcept {
     return nuclear_reactor;
 }
 
 // Linux XP2 RVA 0x28e1190
-bool GrowthBuilding::IsPillage() const noexcept {
+bool Building_XP2::IsPillage() const noexcept {
     return pillage;
 }
 
 // Linux XP2 RVA 0x2dea3d0
-bool GrowthBuilding::IsPreventsFloods() const noexcept {
+bool Building_XP2::IsPreventsFloods() const noexcept {
     return prevents_floods;
 }
 
 // Linux XP2 RVA 0x21d5400
-std::int32_t GrowthBuilding::GetRequiredPower() const noexcept {
+std::int32_t Building_XP2::GetRequiredPower() const noexcept {
     return required_power;
 }
 
 // Linux XP2 RVA 0x20a1270
-const GameCore::Definition::Resource* GrowthBuilding::GetResourceTypeConvertedToPowerReference() const noexcept {
+const GameCore::Definition::Resource* Building_XP2::GetResourceTypeConvertedToPowerReference() const noexcept {
     return resource_converted_to_power;
 }
 
 // Linux XP2 RVA 0x288c740
-std::int32_t GrowthBuilding::GetEntertainmentBonusWithPower() const noexcept {
+std::int32_t Building_XP2::GetEntertainmentBonusWithPower() const noexcept {
     return power_bonus;
 }
+
+} // namespace GameCore::Definition
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x288c750
 std::int32_t RegionalBuilding::GetExtraRegionalRange() const noexcept {
@@ -1318,118 +1370,126 @@ std::int32_t DistrictEntertainment::GetExtraEntertainment() const noexcept {
     return instance ? instance->GetExtraEntertainment() : extra;
 }
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x1fe2770
-std::uint32_t ProjectAmenities::GetCollectionIndex() const noexcept {
+std::uint32_t Project::GetCollectionIndex() const noexcept {
     return collection_index;
 }
 
 // Linux XP2 RVA 0x1fe2840
-std::uint32_t ProjectAmenities::GetTypeHash() const noexcept {
+std::uint32_t Project::GetTypeHash() const noexcept {
     return hash;
 }
 
 // Linux XP2 RVA 0x20e2c50
-const char* ProjectAmenities::GetTypeName() const noexcept {
+const char* Project::GetTypeName() const noexcept {
     return type.c_str();
 }
 
 // Linux XP2 RVA 0x20a0f90
-std::int32_t ProjectAmenities::GetCost() const noexcept {
+std::int32_t Project::GetCost() const noexcept {
     return cost;
 }
 
 // Linux XP2 RVA 0x285f860
-std::uint32_t ProjectAmenities::GetCostProgressionModelHash() const noexcept {
+std::uint32_t Project::GetCostProgressionModelHash() const noexcept {
     return cost_progression_model_hash;
 }
 
 // Linux XP2 RVA 0x285f870
-std::int32_t ProjectAmenities::GetCostProgressionParam1() const noexcept {
+std::int32_t Project::GetCostProgressionParam1() const noexcept {
     return parameter;
 }
 
 // Linux XP2 RVA 0x1fe2780
-std::optional<std::int32_t> ProjectAmenities::GetMaxPlayerInstances() const noexcept {
+std::optional<std::int32_t> Project::GetMaxPlayerInstances() const noexcept {
     return player_limit;
 }
 
 // Linux XP2 RVA 0x21d60e0
-bool ProjectAmenities::IsOuterDefenseRepair() const noexcept {
+bool Project::IsOuterDefenseRepair() const noexcept {
     return outer_repair;
 }
 
 // Linux XP2 RVA 0x1fe4b30
-const char* ProjectAmenities::GetProjectType() const noexcept {
+const char* Project::GetProjectType() const noexcept {
     return type.c_str();
 }
 
 // Linux XP2 RVA 0x21d5fc0
-std::uint32_t ProjectAmenities::GetProjectTypeHash() const noexcept {
+std::uint32_t Project::GetProjectTypeHash() const noexcept {
     return hash;
 }
 
 // Linux XP2 RVA 0x29e1310
-const char* ProjectAmenities::GetShortName() const noexcept {
+const char* Project::GetShortName() const noexcept {
     return short_name.c_str();
 }
 
 // Linux XP2 RVA 0x20a0f80
-bool ProjectAmenities::IsSpaceRace() const noexcept {
+bool Project::IsSpaceRace() const noexcept {
     return space_race;
 }
 
 // Linux XP2 RVA 0x1fe2850
-bool ProjectAmenities::IsUnlocksFromEffect() const noexcept {
+bool Project::IsUnlocksFromEffect() const noexcept {
     return unlocks_from_effect;
 }
 
 // Linux XP2 RVA 0x21d6080
-const ProjectAmenities::Points& ProjectAmenities::GetGreatPersonPointsReference() const noexcept {
+const Project::Points& Project::GetGreatPersonPointsReference() const noexcept {
     return great_person_points;
 }
 
 // Linux XP2 RVA 0x1fe28a0
-const GameCore::Definition::Civic* ProjectAmenities::GetPrereqCivicReference() const noexcept {
+const GameCore::Definition::Civic* Project::GetPrereqCivicReference() const noexcept {
     return prereq_civic;
 }
 
 // Linux XP2 RVA 0x1fe28d0
-const GameCore::Definition::District* ProjectAmenities::GetPrereqDistrictReference() const noexcept {
+const GameCore::Definition::District* Project::GetPrereqDistrictReference() const noexcept {
     return prereq_district;
 }
 
 // Linux XP2 RVA 0x1fe28f0
-const ProjectAmenities::Prereqs& ProjectAmenities::GetPrereqProjectCollectionReference() const noexcept {
+const Project::Prereqs& Project::GetPrereqProjectCollectionReference() const noexcept {
     return prereq_projects;
 }
 
 // Linux XP2 RVA 0x21d5ff0
-const GameCore::Definition::Resource* ProjectAmenities::GetPrereqResourceReference() const noexcept {
+const GameCore::Definition::Resource* Project::GetPrereqResourceReference() const noexcept {
     return prereq_resource;
 }
 
 // Linux XP2 RVA 0x1fe28c0
-const GameCore::Definition::Technology* ProjectAmenities::GetPrereqTechReference() const noexcept {
+const GameCore::Definition::Technology* Project::GetPrereqTechReference() const noexcept {
     return prereq_tech;
 }
 
 // Linux XP2 RVA 0x1fe28e0
-const GameCore::Definition::Building* ProjectAmenities::GetRequiredBuildingReference() const noexcept {
+const GameCore::Definition::Building* Project::GetRequiredBuildingReference() const noexcept {
     return required_building_reference;
 }
 
 // Linux XP2 RVA 0x285f750
-const ProjectAmenities::Conversions& ProjectAmenities::GetYieldConversionsCollectionReference() const noexcept {
+const Project::Conversions& Project::GetYieldConversionsCollectionReference() const noexcept {
     return yield_conversions;
 }
 
 // Linux XP2 RVA 0x288c780
-std::optional<std::int32_t> ProjectAmenities::GetAmenitiesWhileActive() const noexcept {
+std::optional<std::int32_t> Project::GetAmenitiesWhileActive() const noexcept {
     return while_active;
 }
 
+} // namespace GameCore::Definition
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x288b9e0
-std::int32_t CityGrowth::GetAmenitiesFromEntertainment(const GrowthSources& sources) noexcept {
+std::int32_t Growth::GetAmenitiesFromEntertainment(const Simulation::GrowthSources& sources) noexcept {
     const auto& amenities = sources.amenities;
     std::int32_t total = 0;
     for (const auto& building : sources.buildings) {
@@ -1437,8 +1497,8 @@ std::int32_t CityGrowth::GetAmenitiesFromEntertainment(const GrowthSources& sour
         if (building.entertainment <= 0 && bonus <= 0) continue;
         if (building.regional_range <= 0) {
             if (building.present && !building.pillaged) {
-                total = AddPoints(total, building.entertainment);
-                if (amenities.fully_powered) total = AddPoints(total, bonus);
+                total = Simulation::AddPoints(total, building.entertainment);
+                if (amenities.fully_powered) total = Simulation::AddPoints(total, bonus);
             }
             continue;
         }
@@ -1447,31 +1507,31 @@ std::int32_t CityGrowth::GetAmenitiesFromEntertainment(const GrowthSources& sour
         for (const auto& copy : building.regional_copies) {
             if (!copy.present || copy.pillaged) continue;
             const auto extra = copy.has_district ? copy.GetExtraRegionalRange() : 0;
-            if (copy.distance > AddPoints(building.regional_range, extra)) continue;
-            auto value = AddPoints(building.entertainment, copy.fully_powered ? bonus : 0);
-            if (copy.has_district) value = AddPoints(value, copy.GetExtraRegionalEntertainment());
+            if (copy.distance > Simulation::AddPoints(building.regional_range, extra)) continue;
+            auto value = Simulation::AddPoints(building.entertainment, copy.fully_powered ? bonus : 0);
+            if (copy.has_district) value = Simulation::AddPoints(value, copy.GetExtraRegionalEntertainment());
             best = std::max(best, value);
         }
-        total = AddPoints(total, best);
+        total = Simulation::AddPoints(total, best);
     }
     for (const auto& district : amenities.district_entertainment) {
         if (district.present && !district.all_pillaged) {
-            total = AddPoints(total, district.GetExtraEntertainment());
-            total = AddPoints(total, std::max(0, district.entertainment));
+            total = Simulation::AddPoints(total, district.GetExtraEntertainment());
+            total = Simulation::AddPoints(total, std::max(0, district.entertainment));
         }
     }
     if (amenities.queue) {
-        const auto project = amenities.queue->GetCurrentProduction(ProductionKind::project);
+        const auto project = amenities.queue->GetCurrentProduction(Simulation::ProductionKind::project);
         if (project != -1 && static_cast<std::size_t>(project) < amenities.projects.size()) {
             const auto value = amenities.projects[project].GetAmenitiesWhileActive();
-            if (value) total = AddPoints(total, *value);
+            if (value) total = Simulation::AddPoints(total, *value);
         }
     }
     return total;
 }
 
 // Linux XP2 RVA 0x288beb0
-std::int32_t CityGrowth::GetAmenitiesFromReligion(const AmenitySources& sources) noexcept {
+std::int32_t Growth::GetAmenitiesFromReligion(const Simulation::AmenitySources& sources) noexcept {
     const auto base = sources.religion;
     if (sources.GetAmenitiesFromReligionAmenitiesFollowers() <= 0 ||
         sources.GetAmenitiesFromReligionMinimumFollowers() <= 0)
@@ -1479,7 +1539,7 @@ std::int32_t CityGrowth::GetAmenitiesFromReligion(const AmenitySources& sources)
     std::int32_t qualifying = 0;
     const auto inspect = [&](std::int32_t count) {
         if (count >= sources.GetAmenitiesFromReligionMinimumFollowers())
-            qualifying = AddPoints(qualifying, 1);
+            qualifying = Simulation::AddPoints(qualifying, 1);
     };
     if (sources.faith) {
         for (const auto type : sources.religion_types) inspect(sources.faith->GetNumFollowers(type));
@@ -1490,6 +1550,10 @@ std::int32_t CityGrowth::GetAmenitiesFromReligion(const AmenitySources& sources)
     return static_cast<std::int32_t>(base + bonus);
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2aaebc0
 std::int32_t CityWarWeariness::GetCityWarWeariness(std::uint32_t city) const noexcept {
     std::int32_t total = 0;
@@ -1499,15 +1563,19 @@ std::int32_t CityWarWeariness::GetCityWarWeariness(std::uint32_t city) const noe
     return total;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x288bf80
-std::int32_t CityGrowth::GetAmenitiesLostFromWarWeariness(const AmenitySources& sources) noexcept {
+std::int32_t Growth::GetAmenitiesLostFromWarWeariness(const Simulation::AmenitySources& sources) noexcept {
     return sources.diplomacy ? sources.diplomacy->GetCityWarWeariness(sources.city_id)
                              : sources.war_weariness;
 }
 
 // Linux XP2 RVA 0x288ab70
-std::int32_t CityGrowth::GetAmenities(
-    const GrowthSources& sources, const Economic& economic) {
+std::int32_t Growth::GetAmenities(
+    const Simulation::GrowthSources& sources, const Simulation::Economic& economic) {
     if (!economic.AmenitiesEnabled()) {
         return 0;
     }
@@ -1532,13 +1600,13 @@ std::int32_t CityGrowth::GetAmenities(
 }
 
 // Linux XP2 RVA 0x288bfe0
-std::int32_t CityGrowth::GetAmenitiesNeeded(const City& city, const Economic& economic) {
+std::int32_t Growth::GetAmenitiesNeeded(const Simulation::City& city, const Simulation::Economic& economic) {
     return economic.GetAmenitiesNeeded(city.GetPopulation());
 }
 
 // Linux XP2 RVA 0x288aff0
-Happiness CityGrowth::GetHappiness(
-    const City& city, std::int32_t amenities, const Economic& economic) {
+Simulation::Happiness Growth::GetHappiness(
+    const Simulation::City& city, std::int32_t amenities, const Simulation::Economic& economic) {
     const auto needed = economic.GetAmenitiesNeeded(city.GetPopulation());
     const auto available = economic.AmenitiesEnabled() ? amenities : 0;
     const auto surplus = static_cast<std::int64_t>(available) - needed;
@@ -1546,20 +1614,20 @@ Happiness CityGrowth::GetHappiness(
 }
 
 // Linux XP2 RVA 0x288ae70
-std::int32_t CityGrowth::GetHappinessGrowthModifier(
-    const City& city, std::int32_t amenities, const Economic& economic) {
+std::int32_t Growth::GetHappinessGrowthModifier(
+    const Simulation::City& city, std::int32_t amenities, const Simulation::Economic& economic) {
     return economic.GetHappinessGrowthModifier(GetHappiness(city, amenities, economic));
 }
 
 // Linux XP2 RVA 0x288ab20
-std::int32_t CityGrowth::GetHousingGrowthModifier(
-    const City& city, std::int32_t housing, const Economic& economic) {
+std::int32_t Growth::GetHousingGrowthModifier(
+    const Simulation::City& city, std::int32_t housing, const Simulation::Economic& economic) {
     const auto surplus = std::int64_t{std::max(housing, 0)} - city.GetPopulation();
     return economic.GetHousingSurplusReduction(static_cast<std::int32_t>(surplus));
 }
 
 // Linux XP2 RVA 0x2874ab0
-std::int32_t CityGrowth::GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept {
+std::int32_t Growth::GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept {
     const auto loyalty = loyalty_q8 >> 8;
     constexpr std::array minimum{0, 26, 51, 76};
     constexpr std::array maximum{25, 50, 75, 100};
@@ -1572,14 +1640,18 @@ std::int32_t CityGrowth::GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept {
 }
 
 // Linux XP2 RVA 0x288af10
-std::int32_t CityGrowth::GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexcept {
-    constexpr std::array factors{0, q8_scale / 4, 3 * q8_scale / 4, q8_scale};
+std::int32_t Growth::GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexcept {
+    constexpr std::array factors{0, Simulation::q8_scale / 4, 3 * Simulation::q8_scale / 4, Simulation::q8_scale};
     const auto level = GetLoyaltyLevel(loyalty_q8);
-    return level == -1 ? q8_scale : factors[level];
+    return level == -1 ? Simulation::q8_scale : factors[level];
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x29d4460
-const initialization::StartEra* GrowthRates::At(std::uint32_t index) const noexcept {
+const GameCore::Definition::StartEra* GrowthRates::At(std::uint32_t index) const noexcept {
     return index < configuration.start_eras.size() ? &configuration.start_eras[index] : nullptr;
 }
 
@@ -1598,7 +1670,7 @@ const std::int32_t* GrowthRates::FindStartEra(std::uint32_t key) const {
     const auto& rows = configuration.start_eras;
     std::size_t index = key;
     if (!At(key)) {
-        const auto match = std::ranges::find(rows, key, &initialization::StartEra::type);
+        const auto match = std::ranges::find(rows, key, &GameCore::Definition::StartEra::type);
         if (match == rows.end()) return nullptr;
         index = static_cast<std::size_t>(match - rows.begin());
     }
@@ -1613,98 +1685,102 @@ std::int32_t GrowthRates::GetGrowthRate() const {
     return rate ? *rate : 1;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2420100
-void CityGrowth::ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept {
-    other_growth_q8 = AddPoints(other_growth_q8, delta_q8);
+void Growth::ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept {
+    other_growth_q8 = Simulation::AddPoints(other_growth_q8, delta_q8);
 }
 
 // Linux XP2 RVA 0x288b040
-std::int32_t CityGrowth::GetOccupationGrowthModifier(float multiplier) noexcept {
-    return FloatToQ8(multiplier);
+std::int32_t Growth::GetOccupationGrowthModifier(float multiplier) noexcept {
+    return Simulation::FloatToQ8(multiplier);
 }
 
 // Linux XP2 RVA 0x288aeb0
-std::int32_t CityGrowth::GetOtherGrowthModifier(const GrowthInputs& inputs, std::int32_t stored_q8) {
+std::int32_t Growth::GetOtherGrowthModifier(const Simulation::GrowthInputs& inputs, std::int32_t stored_q8) {
     const auto percent = inputs.start_era_rates ? inputs.start_era_rates->GetGrowthRate()
                                                 : inputs.start_era_growth_percent;
-    const auto era_q8 = FloatToQ8(static_cast<float>(percent) * 0.01f);
-    return AddPoints(AddPoints(stored_q8, inputs.city_modifier_q8), era_q8);
+    const auto era_q8 = Simulation::FloatToQ8(static_cast<float>(percent) * 0.01f);
+    return Simulation::AddPoints(Simulation::AddPoints(stored_q8, inputs.city_modifier_q8), era_q8);
 }
 
 // Linux XP2 RVA 0x288a810
-std::int32_t CityGrowth::GetOverallGrowthModifier(
-    const City& city, const GrowthInputs& inputs, const Economic& economic) {
+std::int32_t Growth::GetOverallGrowthModifier(
+    const Simulation::City& city, const Simulation::GrowthInputs& inputs, const Simulation::Economic& economic) {
     const auto happiness_percent_q8 = GetHappinessGrowthModifier(city, inputs.amenities, economic);
-    const auto base = q8_scale + happiness_percent_q8 / 100;
-    const auto additive = AddPoints(base, GetOtherGrowthModifier(inputs, city.growth.other_growth_q8));
+    const auto base = Simulation::q8_scale + happiness_percent_q8 / 100;
+    const auto additive = Simulation::AddPoints(base, GetOtherGrowthModifier(inputs, city.growth.other_growth_q8));
     if (additive < 0) {
         return 0;
     }
-    const auto housed = MultiplyQ8(additive, GetHousingGrowthModifier(city, inputs.housing, economic));
-    return MultiplyQ8(housed, GetLoyaltyGrowthModifier(inputs.loyalty_q8));
+    const auto housed = Simulation::MultiplyQ8(additive, GetHousingGrowthModifier(city, inputs.housing, economic));
+    return Simulation::MultiplyQ8(housed, GetLoyaltyGrowthModifier(inputs.loyalty_q8));
 }
 
 // Linux XP2 RVA 0x288ac90
-std::int32_t CityGrowth::GetTurnsUntilGrowth(
-    const City& city, const GrowthInputs& inputs, const Economic& economic) {
-    const auto change = FoodChange(city, inputs, economic);
+std::int32_t Growth::GetTurnsUntilGrowth(
+    const Simulation::City& city, const Simulation::GrowthInputs& inputs, const Simulation::Economic& economic) {
+    const auto change = Simulation::FoodChange(city, inputs, economic);
     if (change <= 0) {
         return -1;
     }
-    const auto threshold_q8 = economic.GetGrowthThreshold(city.population) * q8_scale;
+    const auto threshold_q8 = economic.GetGrowthThreshold(city.population) * Simulation::q8_scale;
     const auto remaining = static_cast<std::int32_t>(std::int64_t{threshold_q8} - city.growth.GetFood());
-    return Turns(remaining, change);
+    return Simulation::Turns(remaining, change);
 }
 
 // Linux XP2 RVA 0x288ada0
-std::int32_t CityGrowth::GetTurnsUntilStarvation(
-    const City& city, std::int32_t yield_q8, const Economic& economic) {
+std::int32_t Growth::GetTurnsUntilStarvation(
+    const Simulation::City& city, std::int32_t yield_q8, const Simulation::Economic& economic) {
     const auto surplus = GetFoodSurplus(city, yield_q8, economic);
     if (surplus >= 0 || city.population < 2) {
         return -1;
     }
     const auto food_q8 = city.growth.GetFood();
     const auto deficit = static_cast<std::int32_t>(-static_cast<std::int64_t>(surplus));
-    return food_q8 == 0 ? 1 : Turns(food_q8, deficit);
+    return food_q8 == 0 ? 1 : Simulation::Turns(food_q8, deficit);
 }
 
 // Linux XP2 RVA 0x288a2b0
-void CityGrowth::DoCityGrowth(City& city, const GrowthInputs& inputs, const Economic& economic,
-    const PopulationEffects* effects, const GrowthTurn& turn) {
-    const auto change = FoodChange(city, inputs, economic);
+void Growth::DoCityGrowth(Simulation::City& city, const Simulation::GrowthInputs& inputs, const Simulation::Economic& economic,
+    const Simulation::PopulationEffects* effects, const Simulation::GrowthTurn& turn) {
+    const auto change = Simulation::FoodChange(city, inputs, economic);
     AddGrowth(city, change, economic, effects);
 
     const auto now = turn.turn;
-    const auto send = [&](std::int32_t& last, GrowthNotification type) {
-        if (now < AddPoints(last, 10)) return;
+    const auto send = [&](std::int32_t& last, Simulation::GrowthNotification type) {
+        if (now < Simulation::AddPoints(last, 10)) return;
         last = now;
         if (turn.notify) turn.notify(turn.city, type);
     };
     auto& growth = city.growth;
     if (change < 0) {
-        send(growth.last_starving, GrowthNotification::starving);
+        send(growth.last_starving, Simulation::GrowthNotification::starving);
     } else if (change == 0) {
         bool favored = turn.food_favored;
         if (effects) {
             const auto& workers = effects->workers;
-            const auto food = std::ranges::find(workers.yields, workers.food_index, &WorkerYield::index);
+            const auto food = std::ranges::find(workers.yields, workers.food_index, &Simulation::WorkerYield::index);
             if (food != workers.yields.end()) favored = food->favored;
         }
-        if (!favored) send(growth.last_food_focus, GrowthNotification::food_focus);
+        if (!favored) send(growth.last_food_focus, Simulation::GrowthNotification::food_focus);
     }
     const auto housing = turn.housing ? turn.housing() : inputs.housing;
-    if (GetHousingGrowthModifier(city, housing, economic) < q8_scale)
-        send(growth.last_housing, GrowthNotification::housing);
+    if (GetHousingGrowthModifier(city, housing, economic) < Simulation::q8_scale)
+        send(growth.last_housing, Simulation::GrowthNotification::housing);
 
     const auto amenities = turn.amenities ? turn.amenities() : inputs.amenities;
     const auto available = economic.AmenitiesEnabled() ? amenities : 0;
     if (available < economic.GetAmenitiesNeeded(city.GetPopulation()))
-        send(growth.last_low_amenities, GrowthNotification::low_amenities);
+        send(growth.last_low_amenities, Simulation::GrowthNotification::low_amenities);
 }
 
 // Linux XP2 RVA 0x288a900
-void CityGrowth::AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic,
-    const PopulationEffects* effects) {
+void Growth::AddGrowth(Simulation::City& city, std::int32_t delta_q8, const Simulation::Economic& economic,
+    const Simulation::PopulationEffects* effects) {
     // Standalone calculations have no Record. A bound Growth always reads
     // its parent's population and keeps food in the component itself.
     auto& growth = city.growth;
@@ -1714,26 +1790,30 @@ void CityGrowth::AddGrowth(City& city, std::int32_t delta_q8, const Economic& ec
     const auto change = [&](std::int32_t delta) {
         (growth.parent ? growth.EditCity().city : city).ChangePopulation(delta, effects);
     };
-    const auto old_threshold_q8 = economic.GetGrowthThreshold(population()) * q8_scale;
+    const auto old_threshold_q8 = economic.GetGrowthThreshold(population()) * Simulation::q8_scale;
     auto& food = growth.food_q8;
-    food = AddPoints(food, delta_q8);
+    food = Simulation::AddPoints(food, delta_q8);
     if (food >= old_threshold_q8) {
         food = static_cast<std::int32_t>(std::int64_t{food} - old_threshold_q8);
         change(1);
-        const auto limit = economic.GetGrowthThreshold(population()) * q8_scale;
+        const auto limit = economic.GetGrowthThreshold(population()) * Simulation::q8_scale;
         if (food > limit) {
-            food = AddPoints(limit, -q8_scale);
+            food = Simulation::AddPoints(limit, -Simulation::q8_scale);
         }
     } else if (food < 0) {
         if (population() >= 2) {
             change(-1);
-            const auto limit = economic.GetGrowthThreshold(population()) * q8_scale;
-            food = std::max(0, AddPoints(limit, delta_q8));
+            const auto limit = economic.GetGrowthThreshold(population()) * Simulation::q8_scale;
+            food = std::max(0, Simulation::AddPoints(limit, delta_q8));
         } else {
             food = 0;
         }
     }
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 void growth_command(std::istream& input, std::ostream& output) {
     std::string line;
@@ -1755,16 +1835,16 @@ void growth_command(std::istream& input, std::ostream& output) {
     if (std::int64_t{city.growth.GetFood()} + delta_q8 > maximum_int)
         throw std::overflow_error("food exceeds the signed 32-bit Q8 range");
     const Economic economic{speed_percent};
-    CityGrowth::AddGrowth(city, delta_q8, economic);
+    GameCore::City::Growth::AddGrowth(city, delta_q8, economic);
     output << city.population << ' ' << city.growth.GetFood() << '\n';
 }
 
-}  // namespace c6
+}  // namespace Simulation
 
-namespace c6 {
+namespace GameCore::City {
 
 // XP2 pending 0x286fd20
-AutoVariableString CityCitizens::toString() const {
+AutoVariableString Citizens::toString() const {
     /* XP2 assembly
     0x286fd20: push   r14
     0x286fd22: push   rbx
@@ -1808,12 +1888,8 @@ AutoVariableString CityCitizens::toString() const {
     ::xp2::unimplemented(0x286fd20);
 }
 
-} // namespace c6
-
-namespace c6 {
-
 // XP2 pending 0x288c220
-void CityGrowth::RestoreVisualState() {
+void Growth::RestoreVisualState() {
     /* XP2 assembly
     0x288c220: jmp    1ebcf60 <GameCore::City::Growth::BroadcastPopulationChange()@plt>
     */
@@ -1821,7 +1897,7 @@ void CityGrowth::RestoreVisualState() {
 }
 
 // XP2 pending 0x288c230
-AutoVariableString CityGrowth::toString() const {
+AutoVariableString Growth::toString() const {
     /* XP2 assembly
     0x288c230: push   rbp
     0x288c231: push   r14
@@ -1875,12 +1951,12 @@ AutoVariableString CityGrowth::toString() const {
     ::xp2::unimplemented(0x288c230);
 }
 
-} // namespace c6
+} // namespace GameCore::City
 
-namespace c6 {
+namespace GameCore::Definition {
 
 // XP2 pending 0x20a12b0
-const GameCore::Definition::Building * GrowthBuilding::GetBuildingReference() const {
+const GameCore::Definition::Building * Building_XP2::GetBuildingReference() const {
     /* XP2 assembly
     0x20a12b0: mov    rax,QWORD PTR [rdi+0x50]
     0x20a12b4: ret
@@ -1889,19 +1965,19 @@ const GameCore::Definition::Building * GrowthBuilding::GetBuildingReference() co
 }
 
 // Linux XP2 RVA 0x21ee370
-void GrowthBuilding::SetBuildingType(const char* value) {
+void Building_XP2::SetBuildingType(const char* value) {
     m_BuildingType = value ? value : "";
-    building_type_hash = value ? c6::initialization::MakeHash(m_BuildingType.c_str()) : 0;
+    building_type_hash = value ? GameCore::Utilities::MakeHash(m_BuildingType.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x21ee3b0
-void GrowthBuilding::SetResourceTypeConvertedToPower(const char* value) {
+void Building_XP2::SetResourceTypeConvertedToPower(const char* value) {
     if (value) resource_type_converted_to_power = value;
     else resource_type_converted_to_power.reset();
 }
 
 // XP2 pending 0x2227980
-void GrowthBuilding::Construct() {
+void Building_XP2::Construct() {
     /* XP2 assembly
     0x2227980: push   r15
     0x2227982: push   r14
@@ -1934,68 +2010,68 @@ void GrowthBuilding::Construct() {
 }
 
 // Linux XP2 RVA 0x22279e0
-void GrowthBuilding::SetDatabaseRowId(std::int32_t value) {
+void Building_XP2::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x22279f0
-void GrowthBuilding::SetIsBlocksCoastalFlooding(bool value) {
+void Building_XP2::SetIsBlocksCoastalFlooding(bool value) {
     blocks_coastal_flooding = value;
 }
 
 // Linux XP2 RVA 0x2227a00
-void GrowthBuilding::SetIsBridge(bool value) {
+void Building_XP2::SetIsBridge(bool value) {
     bridge = value;
 }
 
 // Linux XP2 RVA 0x2227a10
-void GrowthBuilding::SetIsCanalWonder(bool value) {
+void Building_XP2::SetIsCanalWonder(bool value) {
     canal_wonder = value;
 }
 
 // Linux XP2 RVA 0x2227a20
-void GrowthBuilding::SetCostMultiplierPerSeaLevel(std::int32_t value) {
+void Building_XP2::SetCostMultiplierPerSeaLevel(std::int32_t value) {
     cost_per_sea_level = value;
 }
 
 // Linux XP2 RVA 0x2227a30
-void GrowthBuilding::SetCostMultiplierPerTile(std::int32_t value) {
+void Building_XP2::SetCostMultiplierPerTile(std::int32_t value) {
     cost_per_tile = value;
 }
 
 // Linux XP2 RVA 0x2227a40
-void GrowthBuilding::SetEntertainmentBonusWithPower(std::int32_t value) {
+void Building_XP2::SetEntertainmentBonusWithPower(std::int32_t value) {
     power_bonus = value;
 }
 
 // Linux XP2 RVA 0x2227a50
-void GrowthBuilding::SetIsNuclearReactor(bool value) {
+void Building_XP2::SetIsNuclearReactor(bool value) {
     nuclear_reactor = value;
 }
 
 // Linux XP2 RVA 0x2227a60
-void GrowthBuilding::SetIsPillage(bool value) {
+void Building_XP2::SetIsPillage(bool value) {
     pillage = value;
 }
 
 // Linux XP2 RVA 0x2227a70
-void GrowthBuilding::SetIsPreventsDrought(bool value) {
+void Building_XP2::SetIsPreventsDrought(bool value) {
     prevents_drought = value;
 }
 
 // Linux XP2 RVA 0x2227a80
-void GrowthBuilding::SetIsPreventsFloods(bool value) {
+void Building_XP2::SetIsPreventsFloods(bool value) {
     prevents_floods = value;
 }
 
 // Linux XP2 RVA 0x2227a90
-void GrowthBuilding::SetRequiredPower(std::int32_t value) {
+void Building_XP2::SetRequiredPower(std::int32_t value) {
     required_power = value;
 }
 
 // XP2 pending 0x22796d0
 // XP2 pending 0x2279700
-void GrowthBuilding::Destruct() {
+void Building_XP2::Destruct() {
     /* XP2 assembly
     0x22796d0: push   rbx
     0x22796d1: mov    rbx,rdi
@@ -2022,51 +2098,47 @@ void GrowthBuilding::Destruct() {
 }
 
 // Linux XP2 RVA 0x2287b70
-std::int32_t GrowthBuilding::GetDatabaseRowId() const {
+std::int32_t Building_XP2::GetDatabaseRowId() const {
     return database_row_id;
 }
 
 // Linux XP2 RVA 0x2287b90
-void GrowthBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
+void Building_XP2::SetBuildingReference(const GameCore::Definition::Building * buildingReference) {
     building_reference = buildingReference;
 }
 
 // Linux XP2 RVA 0x2287bc0
-void GrowthBuilding::SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference) {
+void Building_XP2::SetResourceTypeConvertedToPowerReference(const GameCore::Definition::Resource * resourceTypeConvertedToPowerReference) {
     resource_converted_to_power = resourceTypeConvertedToPowerReference;
 }
 
 // Linux XP2 RVA 0x22b2920
-void GrowthBuilding::SetCollectionIndex(std::uint32_t value) {
+void Building_XP2::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231b080
-void GrowthBuilding::ResolveProperties(Database::IDatabaseQuery1* query) {
+void Building_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231b0b0
-const char* GrowthBuilding::GetTypeName() const {
+const char* Building_XP2::GetTypeName() const {
     return m_BuildingType.c_str();
 }
 
-} // namespace c6
-
-namespace c6 {
-
 // Linux XP2 RVA 0x20a0fa0
-bool ProjectAmenities::IsWMD() const {
+bool Project::IsWMD() const {
     return wmd;
 }
 
 // Linux XP2 RVA 0x210e3b0
-std::int32_t ProjectAmenities::GetDatabaseRowId() const {
+std::int32_t Project::GetDatabaseRowId() const {
     return database_row_id;
 }
 
 // XP2 pending 0x21d5fd0
-const GameCore::Definition::ProjectPrereqReferenceCollection & ProjectAmenities::GetAntecedantProjectCollectionReference() const {
+const GameCore::Definition::ProjectPrereqReferenceCollection & Project::GetAntecedantProjectCollectionReference() const {
     /* XP2 assembly
     0x21d5fd0: lea    rax,[rdi+0xf0]
     0x21d5fd7: ret
@@ -2075,83 +2147,83 @@ const GameCore::Definition::ProjectPrereqReferenceCollection & ProjectAmenities:
 }
 
 // Linux XP2 RVA 0x2205d80
-void ProjectAmenities::SetAdvisorType(const char* value) {
+void Project::SetAdvisorType(const char* value) {
     if (value) advisor_type = value;
     else advisor_type.reset();
 }
 
 // Linux XP2 RVA 0x2205de0
-void ProjectAmenities::SetCostProgressionModel(const char* value) {
+void Project::SetCostProgressionModel(const char* value) {
     cost_progression_model = value ? value : "";
-    cost_progression_model_hash = value ? c6::initialization::MakeHash(cost_progression_model.c_str()) : 0;
+    cost_progression_model_hash = value ? GameCore::Utilities::MakeHash(cost_progression_model.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x2205e20
-void ProjectAmenities::SetDescription(const char* value) {
+void Project::SetDescription(const char* value) {
     if (value) description = value;
     else description.reset();
 }
 
 // Linux XP2 RVA 0x2205e80
-void ProjectAmenities::SetName(const char* value) {
+void Project::SetName(const char* value) {
     name = value ? value : "";
 }
 
 // Linux XP2 RVA 0x2205ea0
-void ProjectAmenities::SetPopupText(const char* value) {
+void Project::SetPopupText(const char* value) {
     if (value) popup_text = value;
     else popup_text.reset();
 }
 
 // Linux XP2 RVA 0x2205f00
-void ProjectAmenities::SetPrereqCivic(const char* value) {
+void Project::SetPrereqCivic(const char* value) {
     if (value) prereq_civic_name = value;
     else prereq_civic_name.reset();
 }
 
 // Linux XP2 RVA 0x2205f70
-void ProjectAmenities::SetPrereqDistrict(const char* value) {
+void Project::SetPrereqDistrict(const char* value) {
     if (value) prereq_district_name = value;
     else prereq_district_name.reset();
 }
 
 // Linux XP2 RVA 0x2205fe0
-void ProjectAmenities::SetPrereqResource(const char* value) {
+void Project::SetPrereqResource(const char* value) {
     if (value) prereq_resource_name = value;
     else prereq_resource_name.reset();
 }
 
 // Linux XP2 RVA 0x2206050
-void ProjectAmenities::SetPrereqTech(const char* value) {
+void Project::SetPrereqTech(const char* value) {
     if (value) prereq_tech_name = value;
     else prereq_tech_name.reset();
 }
 
 // Linux XP2 RVA 0x22060c0
-void ProjectAmenities::SetProjectType(const char* value) {
+void Project::SetProjectType(const char* value) {
     type = value ? value : "";
-    hash = value ? c6::initialization::MakeHash(type.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(type.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x2206100
-void ProjectAmenities::SetRequiredBuilding(const char* value) {
+void Project::SetRequiredBuilding(const char* value) {
     if (value) required_building_name = value;
     else required_building_name.reset();
 }
 
 // Linux XP2 RVA 0x2206170
-void ProjectAmenities::SetShortName(const char* value) {
+void Project::SetShortName(const char* value) {
     short_name = value ? value : "";
 }
 
 // Linux XP2 RVA 0x2206190
-void ProjectAmenities::SetVisualBuildingType(const char* value) {
+void Project::SetVisualBuildingType(const char* value) {
     if (value) visual_building_type = value;
     else visual_building_type.reset();
 }
 
 // XP2 pending 0x2241fc0
-void ProjectAmenities::Construct() {
+void Project::Construct() {
     /* XP2 assembly
     0x2241fc0: push   rbp
     0x2241fc1: push   r15
@@ -2287,53 +2359,53 @@ void ProjectAmenities::Construct() {
 }
 
 // Linux XP2 RVA 0x22421d0
-void ProjectAmenities::SetDatabaseRowId(std::int32_t value) {
+void Project::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x22421e0
-void ProjectAmenities::SetAmenitiesWhileActive(const std::optional<int>& value) {
+void Project::SetAmenitiesWhileActive(const std::optional<int>& value) {
     while_active = value;
 }
 
 // Linux XP2 RVA 0x22421f0
-void ProjectAmenities::SetCost(std::int32_t value) {
+void Project::SetCost(std::int32_t value) {
     cost = value;
 }
 
 // Linux XP2 RVA 0x2242200
-void ProjectAmenities::SetCostProgressionParam1(std::int32_t value) {
+void Project::SetCostProgressionParam1(std::int32_t value) {
     parameter = value;
 }
 
 // Linux XP2 RVA 0x2242210
-void ProjectAmenities::SetMaxPlayerInstances(const std::optional<int>& value) {
+void Project::SetMaxPlayerInstances(const std::optional<int>& value) {
     player_limit = value;
 }
 
 // Linux XP2 RVA 0x2242220
-void ProjectAmenities::SetIsOuterDefenseRepair(bool value) {
+void Project::SetIsOuterDefenseRepair(bool value) {
     outer_repair = value;
 }
 
 // Linux XP2 RVA 0x2242240
-void ProjectAmenities::SetIsSpaceRace(bool value) {
+void Project::SetIsSpaceRace(bool value) {
     space_race = value;
 }
 
 // Linux XP2 RVA 0x2242260
-void ProjectAmenities::SetIsUnlocksFromEffect(bool value) {
+void Project::SetIsUnlocksFromEffect(bool value) {
     unlocks_from_effect = value;
 }
 
 // Linux XP2 RVA 0x2242280
-void ProjectAmenities::SetIsWMD(bool value) {
+void Project::SetIsWMD(bool value) {
     wmd = value;
 }
 
 // XP2 pending 0x227eac0
 // XP2 pending 0x227eba0
-void ProjectAmenities::Destruct() {
+void Project::Destruct() {
     /* XP2 assembly
     0x227eac0: push   rbx
     0x227eac1: mov    rbx,rdi
@@ -2390,72 +2462,72 @@ void ProjectAmenities::Destruct() {
 }
 
 // Linux XP2 RVA 0x229aee0
-void ProjectAmenities::SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference) {
+void Project::SetAntecedantProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && antecedantProjectCollectionReference) {
     antecedant_project_collection_reference = std::move(antecedantProjectCollectionReference);
 }
 
 // Linux XP2 RVA 0x229b260
-void ProjectAmenities::SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
+void Project::SetGreatPersonPointsReference(GameCore::Definition::Project_GreatPersonPointReferenceCollection && greatPersonPointsReference) {
     great_person_points = std::move(greatPersonPointsReference);
 }
 
 // Linux XP2 RVA 0x229b320
-void ProjectAmenities::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
+void Project::SetPrereqCivicReference(const GameCore::Definition::Civic * prereqCivicReference) {
     prereq_civic = prereqCivicReference;
 }
 
 // Linux XP2 RVA 0x229b350
-void ProjectAmenities::SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference) {
+void Project::SetPrereqDistrictReference(const GameCore::Definition::District * prereqDistrictReference) {
     prereq_district = prereqDistrictReference;
 }
 
 // Linux XP2 RVA 0x229b380
-void ProjectAmenities::SetPrereqProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference) {
+void Project::SetPrereqProjectCollectionReference(GameCore::Definition::ProjectPrereqReferenceCollection && prereqProjectCollectionReference) {
     prereq_projects = std::move(prereqProjectCollectionReference);
 }
 
 // Linux XP2 RVA 0x229b3b0
-void ProjectAmenities::SetPrereqResourceReference(const GameCore::Definition::Resource * prereqResourceReference) {
+void Project::SetPrereqResourceReference(const GameCore::Definition::Resource * prereqResourceReference) {
     prereq_resource = prereqResourceReference;
 }
 
 // Linux XP2 RVA 0x229b3e0
-void ProjectAmenities::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
+void Project::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     prereq_tech = prereqTechReference;
 }
 
 // Linux XP2 RVA 0x229b410
-void ProjectAmenities::SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference) {
+void Project::SetRequiredBuildingReference(const GameCore::Definition::Building * requiredBuildingReference) {
     required_building_reference = requiredBuildingReference;
 }
 
 // Linux XP2 RVA 0x229b440
-void ProjectAmenities::SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference) {
+void Project::SetVisualBuildingReference(const GameCore::Definition::Building * visualBuildingReference) {
     visual_building = GameCore::Definition::reference_index(visualBuildingReference);
 }
 
 // Linux XP2 RVA 0x229b730
-void ProjectAmenities::SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference) {
+void Project::SetYieldConversionsCollectionReference(GameCore::Definition::Project_YieldConversionReferenceCollection && yieldConversionsCollectionReference) {
     yield_conversions = std::move(yieldConversionsCollectionReference);
 }
 
 // Linux XP2 RVA 0x22f1150
-void ProjectAmenities::SetCollectionIndex(std::uint32_t value) {
+void Project::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231d560
-void ProjectAmenities::ResolveProperties(Database::IDatabaseQuery1* query) {
+void Project::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x277ea20
-const char* ProjectAmenities::GetName() const {
+const char* Project::GetName() const {
     return name.c_str();
 }
 
 // XP2 pending 0x285f7a0
-const GameCore::Definition::Building * ProjectAmenities::GetVisualBuildingReference() const {
+const GameCore::Definition::Building * Project::GetVisualBuildingReference() const {
     /* XP2 assembly
     0x285f7a0: mov    rax,QWORD PTR [rdi+0x160]
     0x285f7a7: ret
@@ -2463,4 +2535,4 @@ const GameCore::Definition::Building * ProjectAmenities::GetVisualBuildingRefere
     ::xp2::unimplemented(0x285f7a0);
 }
 
-} // namespace c6
+} // namespace GameCore::Definition

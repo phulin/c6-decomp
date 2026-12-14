@@ -12,7 +12,7 @@ struct sqlite3_stmt;
 
 namespace GameCore::Game { class GlobalParameters; }
 
-namespace c6::rules {
+namespace Simulation::Rules {
 
 // Local adapter for immutable gameplay.sqlite exports. Only use constant,
 // application-owned queries. Keep the catalog alive until its queries finish.
@@ -59,17 +59,17 @@ private:
     bool done_ = false;
 };
 
-} // namespace c6::rules
+} // namespace Simulation::Rules
 
 namespace GameCore::Game {
 class GlobalParameters {
 public:
-    explicit GlobalParameters(const c6::rules::Catalog* db = nullptr);
-    void Initialize(const c6::rules::Catalog* db);
-    bool Get(c6::rules::Query*, const char* name, std::uint32_t* out, std::uint32_t fallback) const;
-    bool Get(c6::rules::Query*, const char* name, std::int32_t* out, std::int32_t fallback) const;
-    bool Get(c6::rules::Query*, const char* name, float* out, float fallback) const;
-    bool Get(c6::rules::Query*, const char* name, bool* out, bool fallback) const;
+    explicit GlobalParameters(const Simulation::Rules::Catalog* db = nullptr);
+    void Initialize(const Simulation::Rules::Catalog* db);
+    bool Get(Simulation::Rules::Query*, const char* name, std::uint32_t* out, std::uint32_t fallback) const;
+    bool Get(Simulation::Rules::Query*, const char* name, std::int32_t* out, std::int32_t fallback) const;
+    bool Get(Simulation::Rules::Query*, const char* name, float* out, float fallback) const;
+    bool Get(Simulation::Rules::Query*, const char* name, bool* out, bool fallback) const;
 
     // Linux XP2 RVA 0x2b34c90
     [[nodiscard]] std::int32_t AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS() const { return m_AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS; }

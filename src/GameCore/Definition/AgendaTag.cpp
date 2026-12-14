@@ -1,12 +1,12 @@
 #include "GameCore/Definition/AgendaTag.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8320
 void AgendaTag::SetAgendaTagType(const char* agendaTagType) {
     m_AgendaTagType = agendaTagType ? agendaTagType : "";
-    m_AgendaTagTypeHash = agendaTagType ? c6::initialization::MakeHash(agendaTagType) : 0;
+    m_AgendaTagTypeHash = agendaTagType ? GameCore::Utilities::MakeHash(agendaTagType) : 0;
 }
 
 // Linux XP2 RVA 0x2220fa0

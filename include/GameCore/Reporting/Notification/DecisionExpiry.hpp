@@ -2,17 +2,20 @@
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
-namespace c6 {
+namespace GameCore::Congress { struct Manager; }
+namespace GameCore::Game { struct Eras; }
+namespace GameCore::Player { struct Governors; }
+namespace GameCore::Game { struct GreatPeople; }
+namespace Simulation::Influence { struct Player; }
+namespace GameCore::Player { struct Influence; }
+namespace Simulation::Influence { struct Recipient; }
+namespace GameCore::Unit { struct Archaeology; }
+namespace GameCore::Player { struct Religion; }
+namespace GameCore::Game { struct Religion; }
+namespace Simulation::World { struct Religion; struct Congress; }
+namespace GameCore::Player { struct Espionage; }
 
-namespace congress { struct Manager; }
-namespace eras { struct GameEras; }
-namespace governors { struct Governors; }
-namespace great_people { struct GreatPeople; }
-namespace influence { struct Player; struct PlayerInfluence; struct Recipient; }
-namespace player_operations { struct Archaeology; }
-namespace religion { struct PlayerReligion; struct GameReligion; }
-namespace world { struct Religion; struct Congress; }
-struct PlayerEspionage;
+namespace Simulation {
 struct SpyDecisionUnit;
 
 struct TargetCity {
@@ -23,24 +26,24 @@ struct TargetCity {
 // Borrow the components of the owner whose notifications are being refreshed.
 // The spans follow native iteration order and may be empty.
 struct DecisionSources {
-    std::span<const player_operations::Archaeology> archaeology{};
-    const religion::GameReligion* religions = nullptr;
-    const religion::PlayerReligion* religion = nullptr;
-    const world::Religion* faith = nullptr;
-    const PlayerEspionage* espionage = nullptr;
+    std::span<const GameCore::Unit::Archaeology> archaeology{};
+    const GameCore::Game::Religion* religions = nullptr;
+    const GameCore::Player::Religion* religion = nullptr;
+    const World::Religion* faith = nullptr;
+    const GameCore::Player::Espionage* espionage = nullptr;
     std::span<const SpyDecisionUnit> own_units{}, major_units{};
-    const great_people::GreatPeople* people = nullptr;
-    const eras::GameEras* eras = nullptr;
-    const congress::Manager* congress = nullptr;
-    const world::Congress* sessions = nullptr;
-    const influence::PlayerInfluence* influence = nullptr;
-    const influence::Player* sender = nullptr;
-    std::span<const influence::Recipient> recipients{};
-    const governors::Governors* governors = nullptr;
-    std::function<std::optional<TargetCity>(NotificationTarget)> city{};
+    const GameCore::Game::GreatPeople* people = nullptr;
+    const GameCore::Game::Eras* eras = nullptr;
+    const GameCore::Congress::Manager* congress = nullptr;
+    const World::Congress* sessions = nullptr;
+    const GameCore::Player::Influence* influence = nullptr;
+    const Influence::Player* sender = nullptr;
+    std::span<const Influence::Recipient> recipients{};
+    const GameCore::Player::Governors* governors = nullptr;
+    std::function<std::optional<TargetCity>(GameCore::Player::ComponentID)> city{};
 };
 
-namespace decisions {
+namespace Decisions {
 
 bool AcknowledgeEmergencyExpired(const PlayerDecisions&);
 bool ChooseArtifactPlayerExpired(const PlayerDecisions&);
@@ -54,13 +57,13 @@ bool CongressInSessionExpired(const PlayerDecisions&);
 bool CongressResultsExpired();
 bool ConsiderCongressExpired(const PlayerDecisions&);
 bool ConsiderDisloyalCityExpired(const PlayerDecisions&);
-bool ForeignCityBecameFreeCityExpired(const Notification&, const PlayerDecisions&);
+bool ForeignCityBecameFreeCityExpired(const GameCore::Reporting::Notification::Instance&, const PlayerDecisions&);
 bool GiveInfluenceTokenExpired(const PlayerDecisions&);
 bool GovernorIdleExpired(const PlayerDecisions&);
 bool GovernorOpportunityExpired(const PlayerDecisions&);
 bool GovernorPromotionExpired(const PlayerDecisions&);
-bool PlayerDefeatedExpired(const Notification&);
-bool PromoteUnitExpired(const PromoteUnit&);
+bool PlayerDefeatedExpired(const GameCore::Reporting::Notification::Instance&);
+bool PromoteUnitExpired(const GameCore::Reporting::Notification::PromoteUnit&);
 
-} // namespace decisions
-} // namespace c6
+} // namespace Decisions
+} // namespace Simulation

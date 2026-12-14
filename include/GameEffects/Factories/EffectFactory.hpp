@@ -9,7 +9,7 @@ template<class EffectType>
 class EffectFactory : public IModifierEffectFactory {
 public:
     // Linux XP2 template EffectFactory.EffectFactory
-    EffectFactory() : m_TypeId(c6::initialization::MakeHash(EffectType::GetTypeName())) {}
+    EffectFactory() : m_TypeId(GameCore::Utilities::MakeHash(EffectType::GetTypeName())) {}
 
     // Linux XP2 template EffectFactory.Destroy
     ~EffectFactory() override = default;

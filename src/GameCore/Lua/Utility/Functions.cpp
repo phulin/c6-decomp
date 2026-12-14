@@ -845,7 +845,7 @@ bool PushObject(lua_State* L, const GameCore::Player::ComponentID& key) {
         return true;
     }
     case 2: {
-        auto* city = c6::growth_effects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
+        auto* city = Simulation::GrowthEffects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
         if (!city) return false;
         ICity::Push(L, city);
         return true;

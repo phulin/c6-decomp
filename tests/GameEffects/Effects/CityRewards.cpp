@@ -9,24 +9,24 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::modifiers;
+using namespace Simulation;
+using namespace Simulation::Modifiers;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
-    plot_yield::Resource luxury[1]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}};
-    PlayerResources resources{luxury};
-    influence::PlayerInfluence influence;
-    initialization::GrantPlayer& owner = grants.State(0);
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Definition::Resource luxury[1]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}};
+    GameCore::Player::Resources resources{luxury};
+    GameCore::Player::Influence influence;
+    Initialization::GrantPlayer& owner = grants.State(0);
     PlayerUpkeep upkeep{techs, owner.techs, owner.treasury, culture, owner.culture, influence, resources};
     const std::string yield_names[6]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD",
                                      "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"};
     const std::string feature_names[2]{"FEATURE_FOREST", "FEATURE_MARSH"};
     CityRewardBindings bindings{builder, yield_names, feature_names};
-    std::shared_ptr<SimpleModifierDefinition> def = std::make_shared<SimpleModifierDefinition>();
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> def = std::make_shared<GameEffects::SimpleModifierDefinition>();
 
     Fixture() {
         game.players[0].id = 0;
@@ -41,7 +41,7 @@ struct Fixture : test::ConstructionFixture {
 
 void festival_yield() {
     Fixture f;
-    GrantYieldPerExcessLuxuries grant(f.bindings);
+    GameEffects::Effects::GrantYieldPerExcessLuxuries grant(f.bindings);
     f.def->arguments = {{"YieldType", "YIELD_CULTURE"}, {"Amount", "50"}};
     check(grant.Initialize(f.def) && grant.yield == 4 && grant.amount == 50, "festival arguments");
     check(grant.Apply(f.city) && f.owner.culture.overflow_q8 == 225 * 256, "speed after luxury count");
@@ -57,11 +57,11 @@ void festival_yield() {
 
 void festival_tourism() {
     Fixture f;
-    GrantTourismPerExcessLuxuries grant(f.bindings);
-    civics::PlayerCulture first(f.culture), last(f.culture);
-    civics::Major majors[]{{3, 0, first}, {0, 0, f.owner.culture}, {1, 1, last}};
-    civics::TourismWorld world{majors[1], majors, 3};
-    f.bindings.tourism = [&](int owner) -> const civics::TourismWorld& {
+    GameEffects::Effects::GrantTourismPerExcessLuxuries grant(f.bindings);
+    GameCore::Player::Culture first(f.culture), last(f.culture);
+    Simulation::Civics::Major majors[]{{3, 0, first}, {0, 0, f.owner.culture}, {1, 1, last}};
+    Simulation::Civics::TourismWorld world{majors[1], majors, 3};
+    f.bindings.tourism = [&](int owner) -> const Simulation::Civics::TourismWorld& {
         check(owner == 0, "tourism owner");
         return world;
     };
@@ -85,7 +85,7 @@ void festival_tourism() {
 
 void feature_yield() {
     Fixture f;
-    GrantYieldPerFeatureTypeInCity grant(f.bindings);
+    GameEffects::Effects::GrantYieldPerFeatureTypeInCity grant(f.bindings);
     f.def->arguments = {{"FeatureType", "FEATURE_MARSH"}, {"YieldType", "YIELD_SCIENCE"}, {"Amount", "100"}};
     check(grant.Initialize(f.def) && grant.feature == 1 && grant.yield == 3 && grant.amount == 100,
           "Biosphere arguments");
@@ -93,8 +93,8 @@ void feature_yield() {
     f.yields.cities.push_back({{1, 42}});
     f.yields.cities.push_back({{0, 43}});
     int present = 0;
-    for (int i = 0; i < int(found_city::CityHexspace::GetNumPlots()); ++i) {
-        const auto* p = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, i);
+    for (int i = 0; i < int(FoundCity::CityHexspace::GetNumPlots()); ++i) {
+        const auto* p = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.city, i);
         if (!p) continue;
         auto& plot = f.cities.plots.at(p->index);
         f.yields.plots.at(p->index).feature = present == 3 ? 0 : 1;
@@ -104,7 +104,7 @@ void feature_yield() {
         }
         ++present;
     }
-    check(present >= 5 && present < int(found_city::CityHexspace::GetNumPlots()), "edge hexspace");
+    check(present >= 5 && present < int(FoundCity::CityHexspace::GetNumPlots()), "edge hexspace");
     int reports = 0;
     f.owner.research_effects.report = [&](auto, int) { ++reports; };
     check(grant.Apply(f.city) && f.owner.techs.overflow_q8 == 200 * 256 && reports == 1,
@@ -120,7 +120,7 @@ void feature_yield() {
 
 void purchase_production() {
     Fixture f;
-    PurchaseProductionInCity purchase(f.bindings);
+    GameEffects::Effects::PurchaseProductionInCity purchase(f.bindings);
     f.def->arguments = {{"Amount", "9999"}};
     check(purchase.Initialize(f.def), "no arguments required");
     BuildingWork work;
@@ -133,7 +133,7 @@ void purchase_production() {
     row.completion = &completion;
     row.requires_placement = true;
     BuildingProduction production{std::span{&row, 1}};
-    wonders::Construction site{f.world, f.city};
+    Wonders::Construction site{f.world, f.city};
     site.free_tiles = 0;
     production.wonders = &site;
     f.world.definitions[0] = {};

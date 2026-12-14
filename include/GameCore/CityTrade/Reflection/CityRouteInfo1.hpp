@@ -16,8 +16,8 @@ public:
     GameCore::Player::CityID m_kOriginCity;  // 0x0
     GameCore::Player::CityID m_kDestinationCity;  // 0x8
     GameCore::Player::UnitID m_kTraderUnit;  // 0x10
-    eastl::vector<c6::FixedPointT<8>> m_axOriginYields;  // 0x18
-    eastl::vector<c6::FixedPointT<8>> m_axDestinationYields;  // 0x38
+    eastl::vector<FixedPointT<8>> m_axOriginYields;  // 0x18
+    eastl::vector<FixedPointT<8>> m_axDestinationYields;  // 0x38
 };
 
 } // namespace GameCore::CityTrade::Reflection

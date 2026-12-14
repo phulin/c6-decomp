@@ -19,19 +19,19 @@ unsigned current_hash(const GameCore::City::BuildQueue& queue) {
     const auto* front = queue.Front();
     if (!front) return 0;
     switch (front->item.kind) {
-    case c6::ProductionKind::building:
+    case Simulation::ProductionKind::building:
         if (const auto* row = Definitions::GetBuildingDefinitions().At(front->GetBuildingType()))
             return row->GetTypeHash();
         break;
-    case c6::ProductionKind::unit:
+    case Simulation::ProductionKind::unit:
         if (const auto* row = Definitions::GetUnitDefinitions().At(front->GetUnitType()))
             return row->GetTypeHash();
         break;
-    case c6::ProductionKind::district:
+    case Simulation::ProductionKind::district:
         if (const auto* row = Definitions::GetDistrictDefinitions().At(front->GetDistrictType()))
             return row->GetTypeHash();
         break;
-    case c6::ProductionKind::project:
+    case Simulation::ProductionKind::project:
         if (const auto* row = Definitions::GetProjectDefinitions().At(front->GetProjectType()))
             return row->GetTypeHash();
         break;
@@ -39,21 +39,21 @@ unsigned current_hash(const GameCore::City::BuildQueue& queue) {
     return 0;
 }
 
-int current_turns(const GameCore::City::BuildQueue& queue, const c6::CityYields& yields) {
+int current_turns(const GameCore::City::BuildQueue& queue, const Simulation::CityYields& yields) {
     const auto* front = queue.Front();
     if (!front) return -1;
     const auto index = front->item.index;
     switch (front->item.kind) {
-    case c6::ProductionKind::unit:
+    case Simulation::ProductionKind::unit:
         // The current-order query passes formation zero even for a corps or army.
         return queue.GetTurnsLeft({.cost = queue.GetUnitProductionCost(index, 0)},
                                   yields.GetProductionYield(0x15d11e18u));
-    case c6::ProductionKind::building:
+    case Simulation::ProductionKind::building:
         return queue.GetTurnsLeft(queue.effects.buildings->definitions[index].rules,
                                   yields.GetProductionYield(0xd8a30267u));
-    case c6::ProductionKind::district:
+    case Simulation::ProductionKind::district:
         return queue.GetTurnsLeft({}, yields.GetProductionYield(0x080d3734u));
-    case c6::ProductionKind::project:
+    case Simulation::ProductionKind::project:
         return queue.GetTurnsLeft({}, yields.GetProductionYield());
     }
     return -1;
@@ -128,14 +128,14 @@ void BuildQueue::Check(const GameCore::City::BuildQueue * pkCityBuildQueue, cons
 // Linux XP2 RVA 0x2709a90
 void BuildQueue::Fill(const GameCore::City::BuildQueue * pkCityBuildQueue, GameCore::Cache::City::BuildQueue::Values & kValues) {
     const auto& yields = pkCityBuildQueue->GetCity().yields.value();
-    kValues.m_iProductionYield = c6::FixedPointT<8>::AsInt(yields.GetProductionYield());
+    kValues.m_iProductionYield = FixedPointT<8>::AsInt(yields.GetProductionYield());
     kValues.m_uiCurrentProductionTypeHash = current_hash(*pkCityBuildQueue);
     kValues.m_uiPreviousProductionTypeHash = pkCityBuildQueue->GetPreviousProductionTypeHash();
     kValues.m_uiCurrentProductionTypeModifier = pkCityBuildQueue->GetCurrentProductionTypeModifier();
     kValues.m_eCurrentProductionBuilding = BuildingTypes(pkCityBuildQueue->GetCurrentProductionBuilding());
-    kValues.m_eCurrentProductionDistrict = DistrictTypes(pkCityBuildQueue->GetCurrentProduction(c6::ProductionKind::district));
-    kValues.m_eCurrentProductionUnit = UnitTypes(pkCityBuildQueue->GetCurrentProduction(c6::ProductionKind::unit));
-    kValues.m_eCurrentProductionProject = ProjectTypes(pkCityBuildQueue->GetCurrentProduction(c6::ProductionKind::project));
+    kValues.m_eCurrentProductionDistrict = DistrictTypes(pkCityBuildQueue->GetCurrentProduction(Simulation::ProductionKind::district));
+    kValues.m_eCurrentProductionUnit = UnitTypes(pkCityBuildQueue->GetCurrentProduction(Simulation::ProductionKind::unit));
+    kValues.m_eCurrentProductionProject = ProjectTypes(pkCityBuildQueue->GetCurrentProduction(Simulation::ProductionKind::project));
     kValues.m_iCurrentProductionTurnsLeft = current_turns(*pkCityBuildQueue, yields);
     kValues.m_iCurrentProductionPercentComplete = kValues.m_iCurrentProductionTurnsLeft < 0
         ? 100 : pkCityBuildQueue->GetPercentComplete(HashID(current_hash(*pkCityBuildQueue)));
@@ -1266,7 +1266,7 @@ int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
     int count = 0;
     for (unsigned i = 0; i < GetSize(); ++i) {
         const auto* node = GetAt(i);
-        if (node->item.kind == c6::ProductionKind::unit && node->GetUnitType() == index) ++count;
+        if (node->item.kind == Simulation::ProductionKind::unit && node->GetUnitType() == index) ++count;
     }
     return count;
 }
@@ -1277,7 +1277,7 @@ int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
     int count = 0;
     for (unsigned i = 0; i < GetSize(); ++i) {
         const auto* node = GetAt(i);
-        if (node->item.kind == c6::ProductionKind::building && node->GetBuildingType() == index) ++count;
+        if (node->item.kind == Simulation::ProductionKind::building && node->GetBuildingType() == index) ++count;
     }
     return count;
 }
@@ -1288,7 +1288,7 @@ int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
     int count = 0;
     for (unsigned i = 0; i < GetSize(); ++i) {
         const auto* node = GetAt(i);
-        if (node->item.kind == c6::ProductionKind::district && node->GetDistrictType() == index) ++count;
+        if (node->item.kind == Simulation::ProductionKind::district && node->GetDistrictType() == index) ++count;
     }
     return count;
 }
@@ -1299,14 +1299,14 @@ int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
     int count = 0;
     for (unsigned i = 0; i < GetSize(); ++i) {
         const auto* node = GetAt(i);
-        if (node->item.kind == c6::ProductionKind::project && node->GetProjectType() == index) ++count;
+        if (node->item.kind == Simulation::ProductionKind::project && node->GetProjectType() == index) ++count;
     }
     return count;
 }
 
 // Linux XP2 RVA 0x270ad90
 int BuildQueue::NumEntries(GameCore::HashID eProductionHash) const {
-    if (!c6::IsHash(eProductionHash)) return 0;
+    if (!Simulation::IsHash(eProductionHash)) return 0;
     if (const auto* row = Definitions::GetBuildingDefinitions().Find(eProductionHash))
         return NumEntries(BuildingTypes(row->GetCollectionIndex()));
     if (const auto* row = Definitions::GetUnitDefinitions().Find(eProductionHash))

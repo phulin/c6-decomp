@@ -21,22 +21,23 @@
 #include <variant>
 #include <vector>
 
-namespace c6 { struct PlayerEspionage; struct WorkerCityID; }
-namespace c6::diplomacy { struct Manager; }
-namespace c6::congress { struct Player; }
-namespace c6::elimination { struct Captivity; }
-namespace c6::relics { struct Player; struct Culture; }
-namespace c6::plot_yield { struct Definitions; }
+namespace GameCore::Player { struct Espionage; }
+namespace Simulation { struct WorkerCityID; }
+namespace GameCore::Diplomacy { struct Manager; }
+namespace GameCore::Player { struct Congress; }
+namespace Simulation::Elimination { struct Captivity; }
+namespace Simulation::Relics { struct Player; struct Culture; }
+namespace GameCore::AI { struct ValueManager; }
 
-namespace c6::deals {
+namespace Simulation::Deals {
 
 using Int = std::int32_t;
 using Id = std::uint32_t;
 
 struct Player {
-    Treasury& treasury;
+    GameCore::Player::Treasury& treasury;
     TreasuryInputs& gold;
-    PlayerResources& resources;
+    GameCore::Player::Resources& resources;
     ResourceEffects effects{};
     std::function<void(Int, Int)> import_started{};
     bool valid = true;
@@ -44,11 +45,11 @@ struct Player {
     bool major = true;
     Int team = -1, suzerain = -1;
 
-    congress::Player* congress = nullptr;
+    GameCore::Player::Congress* congress = nullptr;
     Int traded_favor = 0;
-    elimination::Captivity* captivity = nullptr;
-    PlayerEspionage* espionage = nullptr;
-    relics::Player* culture = nullptr;
+    Elimination::Captivity* captivity = nullptr;
+    GameCore::Player::Espionage* espionage = nullptr;
+    Relics::Player* culture = nullptr;
 
     void BeginExportResource(Int resource, Int amount);
     void EndExportResource(Int resource, Int amount);
@@ -58,10 +59,20 @@ struct Player {
 
 struct Treaties;
 struct CityTrade;
-struct Item;
+}
+
+namespace GameCore::Diplomacy::Deal::Item { struct Instance; }
+
+namespace GameCore::Diplomacy::Deal {
+
 struct Instance;
+
 class Manager;
-using Items = std::vector<std::unique_ptr<Item>>;
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace Simulation::Deals {
+using Items = std::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>>;
 enum class Reason {
     players, gold, gold_per_turn, resources, favor, captive, city, duplicate_city, great_work, slots
 };
@@ -72,17 +83,17 @@ struct Context {
     Int turn = 0;
     bool initialized = true;
     std::map<Int, Player> players;
-    std::span<const std::optional<ResourceConsumption>> consumption{};
+    std::span<const std::optional<GameCore::Definition::Resource_Consumption>> consumption{};
     std::function<void(Reason)> reject{};
-    std::function<void(Int, Int, const Item&)> war_expiration{};
-    std::function<void(Int, Int, const Instance&)> enacted{};
+    std::function<void(Int, Int, const GameCore::Diplomacy::Deal::Item::Instance&)> war_expiration{};
+    std::function<void(Int, Int, const GameCore::Diplomacy::Deal::Instance&)> enacted{};
     std::function<void(Int, Int)> demand{};
     std::function<void(Int, Int, Id)> report_expired{};
     std::function<void(Int, Int)> report_enacted{};
     std::function<void(Int, Int)> recheck_visibility{};
 
     Int lopsided_threshold = 10;
-    std::function<Int(Int, const Instance&)> evaluate_q8{};
+    std::function<Int(Int, const GameCore::Diplomacy::Deal::Instance&)> evaluate_q8{};
     std::function<void(Int, Int, Int)> change_one_sided_value{};
 
     // Borrow the game-level treaty bindings through destruction of all deals.
@@ -91,14 +102,14 @@ struct Context {
     [[nodiscard]] bool AtWar(Int first, Int second) const;
 
     // Supply loaded resource rows for the proposal stream.
-    const plot_yield::Definitions* definitions = nullptr;
+    const GameCore::AI::ValueManager* definitions = nullptr;
 
     // IsAllowDurationTrade. A missing definition is equivalent to false.
     bool gold_duration = false, resource_duration = false;
-    diplomacy::Manager* sessions = nullptr;
+    GameCore::Diplomacy::Manager* sessions = nullptr;
     bool registered = true; // Standalone proposal streams use the initialized factories.
     std::function<void(Id event, Int from, Int to, Int action)> report_session{};
-    std::function<Int(Int viewer, const Item&)> desirability{};
+    std::function<Int(Int viewer, const GameCore::Diplomacy::Deal::Item::Instance&)> desirability{};
 
     // Standalone proposals also share the game context's parameter names.
     GameCore::Definition::PropertyManager parameter_manager{};
@@ -136,10 +147,10 @@ struct PossibleTable {
     std::function<void(std::string_view, Field)> set_field{};
     std::function<std::string(std::string_view, std::span<const std::string_view>)> localize{};
     std::function<Text(Id action)> action_name{};
-    std::function<const char*(const Item&, std::span<char>)> value_id{}, value_name_id{};
+    std::function<const char*(const GameCore::Diplomacy::Deal::Item::Instance&, std::span<char>)> value_id{}, value_name_id{};
     std::function<Text(Int owner, Int name)> citizen_name{};
     std::function<std::string(Int player)> leader_name{};
-    const relics::Culture* culture = nullptr;
+    const Relics::Culture* culture = nullptr;
     std::function<Text(Int definition)> work_name{};
 
     void Write(std::string_view key, Field value) const {
@@ -154,86 +165,90 @@ struct PossibleTable {
     }
 };
 
-struct Item {
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+struct Instance {
     [[nodiscard]] bool IsChild() const;
-    void SetParent(const Item*);
-    [[nodiscard]] Item* EditParent();
-    void SetPlayers(Int sender, Int recipient);
-    [[nodiscard]] const Parameters& GetParameters() const;
-    [[nodiscard]] Parameters& EditParameters();
+    void SetParent(const Instance*);
+    [[nodiscard]] Instance* EditParent();
+    void SetPlayers(Simulation::Deals::Int sender, Simulation::Deals::Int recipient);
+    [[nodiscard]] const Simulation::Deals::Parameters& GetParameters() const;
+    [[nodiscard]] Simulation::Deals::Parameters& EditParameters();
     [[nodiscard]] virtual bool HasPossibleValues() const { return false; }
     [[nodiscard]] virtual bool HasPossibleDurations() const { return false; }
     [[nodiscard]] virtual bool HasPossibleAmounts() const { return false; }
-    virtual void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const;
+    virtual void SetPossibleTableItems(Simulation::Deals::PossibleTable&, Simulation::Deals::Int viewer = -1) const;
 
-    [[nodiscard]] Id GetID() const;
-    void SetID(Id value);
-    [[nodiscard]] Id GetParentID() const;
-    void SetParentID(Id value);
-    [[nodiscard]] Instance* GetDeal() const;
-    void SetDeal(Instance* value);
-    [[nodiscard]] Int GetFromPlayer() const;
-    void SetFromPlayer(Int value);
-    [[nodiscard]] Int GetToPlayer() const;
-    void SetToPlayer(Int value);
-    [[nodiscard]] Int GetDuration() const;
-    void SetDuration(Int value);
-    [[nodiscard]] Int GetEnactedTurn() const;
-    [[nodiscard]] Id GetSubType() const;
-    void SetSubType(Id value);
+    [[nodiscard]] Simulation::Deals::Id GetID() const;
+    void SetID(Simulation::Deals::Id value);
+    [[nodiscard]] Simulation::Deals::Id GetParentID() const;
+    void SetParentID(Simulation::Deals::Id value);
+    [[nodiscard]] GameCore::Diplomacy::Deal::Instance* GetDeal() const;
+    void SetDeal(GameCore::Diplomacy::Deal::Instance* value);
+    [[nodiscard]] Simulation::Deals::Int GetFromPlayer() const;
+    void SetFromPlayer(Simulation::Deals::Int value);
+    [[nodiscard]] Simulation::Deals::Int GetToPlayer() const;
+    void SetToPlayer(Simulation::Deals::Int value);
+    [[nodiscard]] Simulation::Deals::Int GetDuration() const;
+    void SetDuration(Simulation::Deals::Int value);
+    [[nodiscard]] Simulation::Deals::Int GetEnactedTurn() const;
+    [[nodiscard]] Simulation::Deals::Id GetSubType() const;
+    void SetSubType(Simulation::Deals::Id value);
     [[nodiscard]] bool IsLocked() const;
     void SetLocked(bool value);
     [[nodiscard]] bool IsUnacceptable() const;
     void SetUnacceptable(bool value);
-    [[nodiscard]] virtual Int GetAmount() const;
-    [[nodiscard]] virtual Int GetMaxAmount() const;
-    [[nodiscard]] virtual Int GetMinAmount() const;
-    virtual void SetAmount(Int);
-    virtual void SetValueType(const Parameter& value);
-    [[nodiscard]] virtual Id GetValueCategory() const;
-    [[nodiscard]] virtual bool IsMutuallyExclusiveWith(const Item&) const;
-    virtual void MakeAssociated(std::vector<std::unique_ptr<Item>>& out) const;
-    [[nodiscard]] virtual bool ValidateAssociated(Item&) const;
-    [[nodiscard]] bool ValidateAssociated(std::span<Item* const> associated) const;
+    [[nodiscard]] virtual Simulation::Deals::Int GetAmount() const;
+    [[nodiscard]] virtual Simulation::Deals::Int GetMaxAmount() const;
+    [[nodiscard]] virtual Simulation::Deals::Int GetMinAmount() const;
+    virtual void SetAmount(Simulation::Deals::Int);
+    virtual void SetValueType(const Simulation::Deals::Parameter& value);
+    [[nodiscard]] virtual Simulation::Deals::Id GetValueCategory() const;
+    [[nodiscard]] virtual bool IsMutuallyExclusiveWith(const Instance&) const;
+    virtual void MakeAssociated(std::vector<std::unique_ptr<Instance>>& out) const;
+    [[nodiscard]] virtual bool ValidateAssociated(Instance&) const;
+    [[nodiscard]] bool ValidateAssociated(std::span<Instance* const> associated) const;
 
-    Context& context;
-    Id id = 0;
-    Id parent_id = 0;
-    Instance* deal = nullptr;
-    Id stored_type = 0, subtype = 0;
-    Int enacted_turn = -1;
+    Simulation::Deals::Context& context;
+    Simulation::Deals::Id id = 0;
+    Simulation::Deals::Id parent_id = 0;
+    GameCore::Diplomacy::Deal::Instance* deal = nullptr;
+    Simulation::Deals::Id stored_type = 0, subtype = 0;
+    Simulation::Deals::Int enacted_turn = -1;
     bool from_renewed = false, to_renewed = false, locked = false, unacceptable = false;
-    Parameters parameters{};
-    static constexpr Id value_key = 0x234988cf;
-    Int from, to, duration, amount;
+    Simulation::Deals::Parameters parameters{};
+    static constexpr Simulation::Deals::Id value_key = 0x234988cf;
+    Simulation::Deals::Int from, to, duration, amount;
 
-    explicit Item(Context& context);
-    Item(Context& context, Int from, Int to, Int duration, Int amount)
+    explicit Instance(Simulation::Deals::Context& context);
+    Instance(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount)
         : context(context), from(from), to(to), duration(duration), amount(amount) {}
-    Item(const Item&) = delete;
-    virtual ~Item() = default;
+    Instance(const Instance&) = delete;
+    virtual ~Instance() = default;
 
-    [[nodiscard]] virtual Id GetType() const { return 0; } // Local custom items.
+    [[nodiscard]] virtual Simulation::Deals::Id GetType() const { return 0; } // Local custom items.
     [[nodiscard]] virtual bool IsBidirectional() const;
-    [[nodiscard]] Int GetOtherPlayer(Int player) const;
-    [[nodiscard]] virtual bool IsEquivalent(const Item&) const;
-    [[nodiscard]] virtual bool IsAssociatedWith(const Item&) const;
-    virtual Item& Assign(const Item&);
+    [[nodiscard]] Simulation::Deals::Int GetOtherPlayer(Simulation::Deals::Int player) const;
+    [[nodiscard]] virtual bool IsEquivalent(const Instance&) const;
+    [[nodiscard]] virtual bool IsAssociatedWith(const Instance&) const;
+    virtual Instance& Assign(const Instance&);
     virtual void Read(std::istream&);
     virtual void Write(std::ostream&) const;
     virtual void ReadParameters(std::istream&);
     virtual void WriteParameters(std::ostream&) const;
-    [[nodiscard]] Parameter GetValueType() const;
-    [[nodiscard]] const Item* GetParent() const;
-    [[nodiscard]] Id GetParentType() const;
-    [[nodiscard]] Int GetEndTurn() const;
+    [[nodiscard]] Simulation::Deals::Parameter GetValueType() const;
+    [[nodiscard]] const Instance* GetParent() const;
+    [[nodiscard]] Simulation::Deals::Id GetParentType() const;
+    [[nodiscard]] Simulation::Deals::Int GetEndTurn() const;
     [[nodiscard]] bool IsEnacted() const;
     [[nodiscard]] virtual bool IsExpired() const;
-    [[nodiscard]] virtual Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const;
-    virtual void Enact(Id deal_id);
-    virtual void PostEnact(Id deal_id);
-    virtual void OnRemoveFromDeal(Instance& old_deal);
-    virtual void DoTurn(Id deal_id) = 0;
+    [[nodiscard]] virtual Simulation::Deals::Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results = nullptr) const;
+    virtual void Enact(Simulation::Deals::Id deal_id);
+    virtual void PostEnact(Simulation::Deals::Id deal_id);
+    virtual void OnRemoveFromDeal(GameCore::Diplomacy::Deal::Instance& old_deal);
+    virtual void DoTurn(Simulation::Deals::Id deal_id) = 0;
 
 public:
     // XP2 declaration 0x2c71d80
@@ -247,38 +262,38 @@ public:
     void MakeLoggingDescription(char * pszBuffer, unsigned int uiBufferSize);
 };
 
-struct Gold final : Item {
-    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+struct Gold final : Instance {
+    static void CreatePossible(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id subtype, Simulation::Deals::Items&);
     [[nodiscard]] bool HasPossibleValues() const override;
     [[nodiscard]] bool HasPossibleDurations() const override;
     [[nodiscard]] bool HasPossibleAmounts() const override;
-    [[nodiscard]] static Id TranslateValueType(Id subtype, Id value);
-    [[nodiscard]] Int GetAmount() const override;
-    void SetAmount(Int value) override;
-    [[nodiscard]] Id GetValueCategory() const override;
-    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+    [[nodiscard]] static Simulation::Deals::Id TranslateValueType(Simulation::Deals::Id subtype, Simulation::Deals::Id value);
+    [[nodiscard]] Simulation::Deals::Int GetAmount() const override;
+    void SetAmount(Simulation::Deals::Int value) override;
+    [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    using Item::Item;
-    static constexpr Id type = 0x05eb0df7;
-    explicit Gold(Context&);
-    static std::unique_ptr<Gold> Create(Context&);
+    using Instance::Instance;
+    static constexpr Simulation::Deals::Id type = 0x05eb0df7;
+    explicit Gold(Simulation::Deals::Context&);
+    static std::unique_ptr<Gold> Create(Simulation::Deals::Context&);
     ~Gold() override;
-    [[nodiscard]] Id GetType() const override;
-    [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    Gold& Assign(const Item&) override;
+    [[nodiscard]] Simulation::Deals::Id GetType() const override;
+    [[nodiscard]] bool IsEquivalent(const Instance&) const override;
+    Gold& Assign(const Instance&) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
-    [[nodiscard]] Int GetMaxAmount() const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
-    void Enact(Id deal_id) override;
+    [[nodiscard]] Simulation::Deals::Int GetMaxAmount() const override;
+    [[nodiscard]] Simulation::Deals::Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
+    void Enact(Simulation::Deals::Id deal_id) override;
     void DoTransfer();
-    void DoTurn(Id deal_id) override;
+    void DoTurn(Simulation::Deals::Id deal_id) override;
 
 private:
-    friend class Manager;
-    void BindLookup(Id deal_id);
+    friend class GameCore::Diplomacy::Deal::Manager;
+    void BindLookup(Simulation::Deals::Id deal_id);
     // Mirrors the manager lookup in each participant's TreasuryInputs.
-    std::optional<GoldDealKey> lookup_;
+    std::optional<Simulation::GoldDealKey> lookup_;
 
 public:
     // XP2 declaration 0x2c70bf0
@@ -291,42 +306,42 @@ public:
     void Destruct();
 };
 
-struct Resources final : Item {
-    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+struct Resources final : Instance {
+    static void CreatePossible(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id subtype, Simulation::Deals::Items&);
     [[nodiscard]] bool HasPossibleValues() const override;
     [[nodiscard]] bool HasPossibleDurations() const override;
     [[nodiscard]] bool HasPossibleAmounts() const override;
-    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
-    [[nodiscard]] Int GetResource() const;
-    void SetResource(Int index);
-    [[nodiscard]] Int GetAmount() const override;
-    void SetAmount(Int value) override;
-    [[nodiscard]] Id GetValueCategory() const override;
-    [[nodiscard]] static Int TranslateValueType(const plot_yield::Definitions& defs, Id, Id value);
-    void SetValueType(const Parameter& value) override;
-    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+    void SetPossibleTableItems(Simulation::Deals::PossibleTable&, Simulation::Deals::Int viewer = -1) const override;
+    [[nodiscard]] Simulation::Deals::Int GetResource() const;
+    void SetResource(Simulation::Deals::Int index);
+    [[nodiscard]] Simulation::Deals::Int GetAmount() const override;
+    void SetAmount(Simulation::Deals::Int value) override;
+    [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
+    [[nodiscard]] static Simulation::Deals::Int TranslateValueType(const GameCore::AI::ValueManager& defs, Simulation::Deals::Id, Simulation::Deals::Id value);
+    void SetValueType(const Simulation::Deals::Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    static constexpr Id type = 0xc03f9783;
-    Int resource; // Live index, the value_key parameter of a resource item.
-    explicit Resources(Context&);
-    static std::unique_ptr<Resources> Create(Context&);
-    static bool CanTrade(const plot_yield::Definitions&, Id resource);
-    [[nodiscard]] Id GetType() const override;
-    [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    Resources& Assign(const Item&) override;
+    static constexpr Simulation::Deals::Id type = 0xc03f9783;
+    Simulation::Deals::Int resource; // Live index, the value_key parameter of a resource item.
+    explicit Resources(Simulation::Deals::Context&);
+    static std::unique_ptr<Resources> Create(Simulation::Deals::Context&);
+    static bool CanTrade(const GameCore::AI::ValueManager&, Simulation::Deals::Id resource);
+    [[nodiscard]] Simulation::Deals::Id GetType() const override;
+    [[nodiscard]] bool IsEquivalent(const Instance&) const override;
+    Resources& Assign(const Instance&) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
     void ReadParameters(std::istream&) override;
     void WriteParameters(std::ostream&) const override;
-    Resources(Context& context, Int from, Int to, Int duration, Int amount, Int resource)
-        : Item(context, from, to, duration, amount), resource(resource) {}
+    Resources(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Int amount, Simulation::Deals::Int resource)
+        : Instance(context, from, to, duration, amount), resource(resource) {}
     ~Resources() override;
-    [[nodiscard]] static Int GetRemainingResourceAmount(const Context& context, Int player,
-                                                        Int resource, const Instance* proposal);
-    [[nodiscard]] Int GetMaxAmount() const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
-    void Enact(Id deal_id) override;
-    void DoTurn(Id deal_id) override;
+    [[nodiscard]] static Simulation::Deals::Int GetRemainingResourceAmount(const Simulation::Deals::Context& context, Simulation::Deals::Int player,
+                                                        Simulation::Deals::Int resource, const GameCore::Diplomacy::Deal::Instance* proposal);
+    [[nodiscard]] Simulation::Deals::Int GetMaxAmount() const override;
+    [[nodiscard]] Simulation::Deals::Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
+    void Enact(Simulation::Deals::Id deal_id) override;
+    void DoTurn(Simulation::Deals::Id deal_id) override;
     void Revoke();
 
 public:
@@ -340,65 +355,69 @@ public:
     const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
 };
 
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace GameCore::Diplomacy::Deal {
+
 struct Instance {
     ~Instance();
-    [[nodiscard]] Items& EditItems();
-    [[nodiscard]] Int GetItemIDs(std::vector<Id>& out) const;
-    [[nodiscard]] Item* EditItemByID(Id id);
-    [[nodiscard]] Item* EditItemParent(Item* item);
-    [[nodiscard]] const Item* GetItemParent(const Item* item) const;
-    [[nodiscard]] Item* EditItemByType(Int from, Int to, Id type, Id subtype);
-    [[nodiscard]] Item* EditItemByValue(Int from, Int to, Id type, Id subtype, Id value);
-    [[nodiscard]] const Item* FindItemByValue(Int from, Int to, Id type, Id subtype, Id value) const;
-    [[nodiscard]] const Item* FindEnactedItemByValue(Int from, Int to, Id type, Id subtype, Id value) const;
-    void ClearItemsByValue(Int from, Int to, Id type, Id subtype, Id value);
-    void AddItems(Items& terms);
-    bool RemoveMutuallyExclusiveItems(const Item& keep);
-    bool RemoveItemIndex(Id index);
-    bool RemoveInvalidItems(std::span<Item* const> exclude = {});
-    Int Validate();
-    void SetUnacceptableItem(Int index);
-    void SetUnacceptableItemByID(Id id);
+    [[nodiscard]] Simulation::Deals::Items& EditItems();
+    [[nodiscard]] Simulation::Deals::Int GetItemIDs(std::vector<Simulation::Deals::Id>& out) const;
+    [[nodiscard]] GameCore::Diplomacy::Deal::Item::Instance* EditItemByID(Simulation::Deals::Id id);
+    [[nodiscard]] GameCore::Diplomacy::Deal::Item::Instance* EditItemParent(GameCore::Diplomacy::Deal::Item::Instance* item);
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* GetItemParent(const GameCore::Diplomacy::Deal::Item::Instance* item) const;
+    [[nodiscard]] GameCore::Diplomacy::Deal::Item::Instance* EditItemByType(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype);
+    [[nodiscard]] GameCore::Diplomacy::Deal::Item::Instance* EditItemByValue(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value);
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* FindItemByValue(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value) const;
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* FindEnactedItemByValue(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value) const;
+    void ClearItemsByValue(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value);
+    void AddItems(Simulation::Deals::Items& terms);
+    bool RemoveMutuallyExclusiveItems(const GameCore::Diplomacy::Deal::Item::Instance& keep);
+    bool RemoveItemIndex(Simulation::Deals::Id index);
+    bool RemoveInvalidItems(std::span<GameCore::Diplomacy::Deal::Item::Instance* const> exclude = {});
+    Simulation::Deals::Int Validate();
+    void SetUnacceptableItem(Simulation::Deals::Int index);
+    void SetUnacceptableItemByID(Simulation::Deals::Id id);
     [[nodiscard]] bool HasUnacceptableItems() const;
 
-    [[nodiscard]] Id GetID() const;
-    void SetID(Id value);
-    [[nodiscard]] Int GetPlayer1() const;
-    [[nodiscard]] Int GetPlayer2() const;
+    [[nodiscard]] Simulation::Deals::Id GetID() const;
+    void SetID(Simulation::Deals::Id value);
+    [[nodiscard]] Simulation::Deals::Int GetPlayer1() const;
+    [[nodiscard]] Simulation::Deals::Int GetPlayer2() const;
     [[nodiscard]] bool IsDemand() const;
     void SetIsDemand(bool value);
     [[nodiscard]] bool IsGift() const;
     void SetIsGift(bool value);
-    [[nodiscard]] Int GetItemCount() const;
-    [[nodiscard]] auto GetItems() const -> const std::vector<std::unique_ptr<Item>>&;
-    void SetUnacceptableItems(std::span<const Int> indices);
-    void ClearItemsByType(Int from, Int to, Id type, Id subtype);
+    [[nodiscard]] Simulation::Deals::Int GetItemCount() const;
+    [[nodiscard]] auto GetItems() const -> const std::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>>&;
+    void SetUnacceptableItems(std::span<const Simulation::Deals::Int> indices);
+    void ClearItemsByType(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype);
 
-    Context& context;
-    Id id = 0;
-    Int first, second;
+    Simulation::Deals::Context& context;
+    Simulation::Deals::Id id = 0;
+    Simulation::Deals::Int first, second;
     bool enacted = false;
     bool demand = false;
     bool gift = false;
-    std::vector<std::unique_ptr<Item>> items;
+    std::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>> items;
 
-    explicit Instance(Context& context);
-    Instance(Context& context, Int first, Int second)
+    explicit Instance(Simulation::Deals::Context& context);
+    Instance(Simulation::Deals::Context& context, Simulation::Deals::Int first, Simulation::Deals::Int second)
         : context(context), first(first), second(second) {}
     Instance(const Instance&);
     Instance& Assign(const Instance&);
     [[nodiscard]] bool IsEquivalent(const Instance&) const;
-    static constexpr Id any_type = 0xc4facbf2;
-    [[nodiscard]] Int GetItemCount(Int from, Int to, Id type, Id value) const;
-    [[nodiscard]] const Item* FindItemByType(Int from, Int to, Id type, Id subtype = 0) const;
-    [[nodiscard]] const Item* FindEnactedItemByType(Int from, Int to, Id type, Id subtype = 0) const;
-    [[nodiscard]] const Item* FindEquivalent(const Item&, std::span<const Item* const> exclude = {}) const;
-    bool FindAssociatedItems(const Item&, std::vector<Item*>&) const;
-    bool RemoveItemByID(Id);
-    bool RemoveItemByPointer(Item*);
-    Item* AddItem(Id type);
-    Item* AddItem(std::unique_ptr<Item>&);
-    Item* AddItem(std::unique_ptr<Item>&&);
+    static constexpr Simulation::Deals::Id any_type = 0xc4facbf2;
+    [[nodiscard]] Simulation::Deals::Int GetItemCount(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id value) const;
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* FindItemByType(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype = 0) const;
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* FindEnactedItemByType(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype = 0) const;
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* FindEquivalent(const GameCore::Diplomacy::Deal::Item::Instance&, std::span<const GameCore::Diplomacy::Deal::Item::Instance* const> exclude = {}) const;
+    bool FindAssociatedItems(const GameCore::Diplomacy::Deal::Item::Instance&, std::vector<GameCore::Diplomacy::Deal::Item::Instance*>&) const;
+    bool RemoveItemByID(Simulation::Deals::Id);
+    bool RemoveItemByPointer(GameCore::Diplomacy::Deal::Item::Instance*);
+    GameCore::Diplomacy::Deal::Item::Instance* AddItem(Simulation::Deals::Id type);
+    GameCore::Diplomacy::Deal::Item::Instance* AddItem(std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>&);
+    GameCore::Diplomacy::Deal::Item::Instance* AddItem(std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>&&);
 
     // Local setup for already selected, non-equivalent proposal terms.
     template<class T, class... Args>
@@ -411,23 +430,27 @@ struct Instance {
         return result;
     }
 
-    [[nodiscard]] Id GetNextItemID() const;
-    [[nodiscard]] const Item* GetItemByID(Id item_id) const;
-    [[nodiscard]] Int GetOtherPlayer(Int player) const;
-    [[nodiscard]] Int IsValid(Data::TypedVariantMap* results = nullptr) const;
+    [[nodiscard]] Simulation::Deals::Id GetNextItemID() const;
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* GetItemByID(Simulation::Deals::Id item_id) const;
+    [[nodiscard]] Simulation::Deals::Int GetOtherPlayer(Simulation::Deals::Int player) const;
+    [[nodiscard]] Simulation::Deals::Int IsValid(Data::TypedVariantMap* results = nullptr) const;
     [[nodiscard]] bool IsExpired() const;
     void ClearItems();
     std::size_t RemoveItem(std::size_t index);
     void RemoveExpiredItems();
     void Enact();
-    void DoTurn(Int player);
+    void DoTurn(Simulation::Deals::Int player);
 };
+
+} // namespace GameCore::Diplomacy::Deal
+
+namespace Simulation::Deals {
 
 enum class Direction { outgoing, incoming };
 
 struct ItemCreator {
-    using Create = std::unique_ptr<Item> (*)(Context&);
-    using Generate = void (*)(const Manager&, const Instance*, Int, Int, Id, Items&);
+    using Create = std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance> (*)(Context&);
+    using Generate = void (*)(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Int, Int, Id, Items&);
     using Translate = Id (*)(const Context&, Id, Id);
     Create create;
     Generate generate;
@@ -438,7 +461,7 @@ struct ItemCreator {
 
 struct PlayerDeals {
     Int player = -1;
-    std::vector<Instance*> active{};
+    std::vector<GameCore::Diplomacy::Deal::Instance*> active{};
     PlayerDeals();
     ~PlayerDeals();
     PlayerDeals(PlayerDeals&&) noexcept;
@@ -451,7 +474,7 @@ struct WorkingDeal {
     WorkingDeal(WorkingDeal&&) noexcept;
     WorkingDeal& operator=(WorkingDeal&&) noexcept;
     Int other;
-    std::unique_ptr<Instance> outgoing{}, incoming{};
+    std::unique_ptr<GameCore::Diplomacy::Deal::Instance> outgoing{}, incoming{};
 
 };
 
@@ -464,42 +487,46 @@ struct PlayerWorkingDeals {
     PlayerWorkingDeals& operator=(PlayerWorkingDeals&&) noexcept;
 };
 
+}
+
+namespace GameCore::Diplomacy::Deal {
+
 class Manager {
 public:
-    explicit Manager(Context& context) : context_(context) { Initialize(); }
+    explicit Manager(Simulation::Deals::Context& context) : context_(context) { Initialize(); }
     void Initialize();
     void Uninitialize();
     using ParameterManager = GameCore::Definition::PropertyManager;
     [[nodiscard]] const ParameterManager& GetParameterManager() const;
-    [[nodiscard]] static Id GetItemValueType(const Context&, Id type, Id subtype, Id value);
-    [[nodiscard]] Id GetItemValueType(Id type, Id subtype, Id value) const {
+    [[nodiscard]] static Simulation::Deals::Id GetItemValueType(const Simulation::Deals::Context&, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value);
+    [[nodiscard]] Simulation::Deals::Id GetItemValueType(Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value) const {
         return GetItemValueType(context_, type, subtype, value);
     }
-    void CreatePossibleDealItems(const Instance*, Int from, Int to, Id type, Id subtype, Items&) const;
-    void GetPossibleDealItems(const Instance*, Int from, Int to, Id type, Id subtype, Items&) const;
-    void GetPossibleDealItems(const Instance*, Int from, Int to, Id type, Items&) const;
-    Int CreateDiplomacySession(Int action, const Instance&, Int from, Int to, diplomacy::Manager&) const;
-    Id next_id = 1000;
+    void CreatePossibleDealItems(const Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Items&) const;
+    void GetPossibleDealItems(const Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Items&) const;
+    void GetPossibleDealItems(const Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Items&) const;
+    Simulation::Deals::Int CreateDiplomacySession(Simulation::Deals::Int action, const Instance&, Simulation::Deals::Int from, Simulation::Deals::Int to, GameCore::Diplomacy::Manager&) const;
+    Simulation::Deals::Id next_id = 1000;
 
-    [[nodiscard]] Context& GetContext() const { return context_; }
-    [[nodiscard]] static std::unique_ptr<Item> CreateDealItem(Context&, Id type);
-    [[nodiscard]] bool AreWorkingDealsEqual(Int first, Int second);
-    void CopyIncomingToOutgoingWorkingDeal(Int first, Int second);
-    [[nodiscard]] std::unique_ptr<Instance> CreateDeal(Int first, Int second) const;
-    [[nodiscard]] std::vector<WorkingDeal>* EditPlayerWorkingDeals(Int player);
-    [[nodiscard]] WorkingDeal* EditPlayerWorkingDeals(Int first, Int second);
-    [[nodiscard]] Instance* GetWorkingDeal(Direction direction, Int first, Int second);
-    std::unique_ptr<Instance> RemoveWorkingDeal(Direction direction, Int first, Int second);
-    void ClearWorkingDeal(Direction direction, Int first, Int second);
-    Int EnactWorkingDeal(Int first, Int second);
-    void UpdateDiploModifiers(const Instance& deal, Int first, Int second);
+    [[nodiscard]] Simulation::Deals::Context& GetContext() const { return context_; }
+    [[nodiscard]] static std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance> CreateDealItem(Simulation::Deals::Context&, Simulation::Deals::Id type);
+    [[nodiscard]] bool AreWorkingDealsEqual(Simulation::Deals::Int first, Simulation::Deals::Int second);
+    void CopyIncomingToOutgoingWorkingDeal(Simulation::Deals::Int first, Simulation::Deals::Int second);
+    [[nodiscard]] std::unique_ptr<Instance> CreateDeal(Simulation::Deals::Int first, Simulation::Deals::Int second) const;
+    [[nodiscard]] std::vector<Simulation::Deals::WorkingDeal>* EditPlayerWorkingDeals(Simulation::Deals::Int player);
+    [[nodiscard]] Simulation::Deals::WorkingDeal* EditPlayerWorkingDeals(Simulation::Deals::Int first, Simulation::Deals::Int second);
+    [[nodiscard]] Instance* GetWorkingDeal(Simulation::Deals::Direction direction, Simulation::Deals::Int first, Simulation::Deals::Int second);
+    std::unique_ptr<Instance> RemoveWorkingDeal(Simulation::Deals::Direction direction, Simulation::Deals::Int first, Simulation::Deals::Int second);
+    void ClearWorkingDeal(Simulation::Deals::Direction direction, Simulation::Deals::Int first, Simulation::Deals::Int second);
+    Simulation::Deals::Int EnactWorkingDeal(Simulation::Deals::Int first, Simulation::Deals::Int second);
+    void UpdateDiploModifiers(const Instance& deal, Simulation::Deals::Int first, Simulation::Deals::Int second);
 
-    [[nodiscard]] const Item* FindDealItemByType(Int from, Int to, Id type, Id subtype = 0) const;
-    [[nodiscard]] Instance* GetDealByID(Id deal_id) const;
-    [[nodiscard]] const Item* GetDealItemByID(Id deal_id, Id item_id) const;
-    [[nodiscard]] const std::vector<Instance*>& GetPlayerDeals(Int player) const;
-    [[nodiscard]] std::vector<Instance*>* EditPlayerDeals(Int player);
-    [[nodiscard]] bool PlayersHaveDeal(Int first, Int second) const;
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* FindDealItemByType(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype = 0) const;
+    [[nodiscard]] Instance* GetDealByID(Simulation::Deals::Id deal_id) const;
+    [[nodiscard]] const GameCore::Diplomacy::Deal::Item::Instance* GetDealItemByID(Simulation::Deals::Id deal_id, Simulation::Deals::Id item_id) const;
+    [[nodiscard]] const std::vector<Instance*>& GetPlayerDeals(Simulation::Deals::Int player) const;
+    [[nodiscard]] std::vector<Instance*>* EditPlayerDeals(Simulation::Deals::Int player);
+    [[nodiscard]] bool PlayersHaveDeal(Simulation::Deals::Int first, Simulation::Deals::Int second) const;
     void AddDeal(std::unique_ptr<Instance> deal);
     void RemoveDealFromPlayers(const Instance* deal);
     std::size_t RemoveDeal(std::size_t index);
@@ -509,14 +536,14 @@ public:
     void RemoveExpiredDeals();
     bool Read(std::istream&);
     bool Write(std::ostream&) const;
-    void DoTurn(Int player);
+    void DoTurn(Simulation::Deals::Int player);
 
 private:
-    Context& context_;
+    Simulation::Deals::Context& context_;
     std::vector<std::unique_ptr<Instance>> deals_;
-    std::vector<PlayerDeals> players_;
-    std::vector<PlayerWorkingDeals> working_;
-    std::vector<Id> candidate_order_;
+    std::vector<Simulation::Deals::PlayerDeals> players_;
+    std::vector<Simulation::Deals::PlayerWorkingDeals> working_;
+    std::vector<Simulation::Deals::Id> candidate_order_;
 
 public:
     // XP2 declaration 0x2c75ae0
@@ -528,4 +555,4 @@ public:
     static ::xp2::Type<"GameCore::Diplomacy::Deal::Manager::ILogFile"> * GetLogFile();
 };
 
-}  // namespace c6::deals
+} // namespace GameCore::Diplomacy::Deal

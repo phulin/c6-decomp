@@ -3,31 +3,31 @@
 #include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
-namespace c6::initialization {
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c29b40
-std::shared_ptr<modifiers::ModifierObject> StartingUnit::GetModifierObject() const {
+std::shared_ptr<GameEffects::Objects::ModifierObject> Instance::GetModifierObject() const {
     return modifier;
 }
 
 // Linux XP2 RVA 0x2c26a20
-void StartingUnit::SetModifierObject(std::shared_ptr<modifiers::ModifierObject> object) const {
+void Instance::SetModifierObject(std::shared_ptr<GameEffects::Objects::ModifierObject> object) const {
     modifier = std::move(object);
 }
 
 // Linux XP2 RVA 0x2421a00
-const plot_yield::PropertyMap& StartingUnit::GetDynamicProperties() const { return properties; }
+const Simulation::PlotYield::PropertyMap& Instance::GetDynamicProperties() const { return properties; }
 
 // Linux XP2 RVA 0x2423000
-plot_yield::PropertyMap& StartingUnit::EditDynamicProperties() { return properties; }
+Simulation::PlotYield::PropertyMap& Instance::EditDynamicProperties() { return properties; }
 
 // Linux XP2 RVA 0x20037c0
-const UnitType* StartingUnit::GetDefinition(const StartingGrants& grants) const {
+const Simulation::Initialization::UnitType* Instance::GetDefinition(const Simulation::Initialization::StartingGrants& grants) const {
     return grants.Definition(type);
 }
 
 // Linux XP2 RVA 0x2c1c640
-bool StartingUnit::InitializeInstance(const StartingGrants& grants, Hash key) {
+bool Instance::InitializeInstance(const Simulation::Initialization::StartingGrants& grants, Simulation::Initialization::Hash key) {
     operations.location.SetInvalid();
     direction = ai_type = -1;
     processed_turn = false;
@@ -40,12 +40,12 @@ bool StartingUnit::InitializeInstance(const StartingGrants& grants, Hash key) {
 }
 
 // Linux XP2 RVA 0x2c12bc0
-void StartingUnit::InitializeDomain(const StartingGrants& grants, movement::Unit& moving) const {
+void Instance::InitializeDomain(const Simulation::Initialization::StartingGrants& grants, Simulation::Movement::Unit& moving) const {
     // The roster normally holds the decoded index. Preserve the native hash
     // mapping for callers resolving a definition with a raw Domain value.
     const auto* row = GetDefinition(grants);
-    const Id domain = row ? row->domain : -1;
-    switch (static_cast<Hash>(domain)) {
+    const Simulation::Initialization::Id domain = row ? row->domain : -1;
+    switch (static_cast<Simulation::Initialization::Hash>(domain)) {
     case 0x643eada3: moving.domain = 0; break;
     case 0x5397d46f: moving.domain = 1; break;
     case 0xb6e1baac: moving.domain = 2; break;
@@ -56,162 +56,182 @@ void StartingUnit::InitializeDomain(const StartingGrants& grants, movement::Unit
 }
 
 // Linux XP2 RVA 0x2c12b50
-bool StartingUnit::InitializeCommon(const StartingGrants& grants, Hash key, movement::Unit& moving) {
+bool Instance::InitializeCommon(const Simulation::Initialization::StartingGrants& grants, Simulation::Initialization::Hash key, Simulation::Movement::Unit& moving) {
     const bool valid = InitializeInstance(grants, key);
     moving.embarked = false;
     operations.delayed_death = health.delayed_death = false;
     moving.immobile = false;
     operations.automation = -1;
-    moving.activity = skip_turn::awake;
+    moving.activity = Simulation::SkipTurn::awake;
     InitializeDomain(grants, moving);
     return valid;
 }
 
 // Linux XP2 RVA 0x21b9e20
-void StartingUnit::SetAiPlanner(const void* planner) { ai_planner = planner; }
+void Instance::SetAiPlanner(const void* planner) { ai_planner = planner; }
 
 // Linux XP2 RVA 0x213cea0
-const combat::MeleeUnit& StartingUnit::GetCombatModifiers() const { return health; }
+const Simulation::Combat::MeleeUnit& Instance::GetCombatModifiers() const { return health; }
 
 // Linux XP2 RVA 0x2c2c540
-const unit_sight::State& StartingUnit::GetSightModifiers() const { return vision; }
+const Simulation::UnitSight::State& Instance::GetSightModifiers() const { return vision; }
 
 // Linux XP2 RVA 0x2c1c6e0
-void StartingUnit::InitializeDefinition(const StartingGrants& grants, Hash key) {
+void Instance::InitializeDefinition(const Simulation::Initialization::StartingGrants& grants, Simulation::Initialization::Hash key) {
     const auto* row = grants.FindUnitDefinition(key);
-    type = row ? static_cast<Id>(row - grants.types.data()) : -1;
+    type = row ? static_cast<Simulation::Initialization::Id>(row - grants.types.data()) : -1;
     trade.definition = row != nullptr;
     trade.trader = row && row->IsMakeTradeRoute();
-    trade.type_hash = row ? row->hash : none;
+    trade.type_hash = row ? row->hash : Simulation::Initialization::none;
 }
 
 // Linux XP2 RVA 0x2c1c850
-void StartingUnit::InitializePostLoad(const StartingGrants& grants) {
-    InitializeDefinition(grants, static_cast<Hash>(type));
+void Instance::InitializePostLoad(const Simulation::Initialization::StartingGrants& grants) {
+    InitializeDefinition(grants, static_cast<Simulation::Initialization::Hash>(type));
 }
 
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
+
 // Linux XP2 RVA 0x20037e0
-UnitExperience& StartingGrants::GetExperience(StartingUnit& unit) const {
+GameCore::Unit::Experience& StartingGrants::GetExperience(GameCore::Unit::Instance& unit) const {
     return experience(unit);
 }
 
+}
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2004620
-const PlotCoord& StartingUnit::GetLocation() const {
+const Simulation::PlotCoord& Instance::GetLocation() const {
     return operations.location;
 }
 
 // Linux XP2 RVA 0x2004670
-Id StartingUnit::GetOwner() const {
+Simulation::Initialization::Id Instance::GetOwner() const {
     return owner;
 }
 
 // Linux XP2 RVA 0x2021490
-Hash StartingUnit::GetID() const {
+Simulation::Initialization::Hash Instance::GetID() const {
     return id;
 }
 
 // Linux XP2 RVA 0x20214c0
-bool StartingUnit::HasProcessedTurn() const {
+bool Instance::HasProcessedTurn() const {
     return processed_turn;
 }
 
 // Linux XP2 RVA 0x20e0710
-const std::vector<skip_turn::Node>& StartingUnit::GetOperationQueue() const {
+const std::vector<GameCore::Unit::Operations::Node>& Instance::GetOperationQueue() const {
     return operations.queue;
 }
 
 // Linux XP2 RVA 0x20e0900
-const religious_units::UnitReligion& StartingUnit::GetReligion() const {
+const Religion& Instance::GetReligion() const {
     return religion;
 }
 
 // Linux XP2 RVA 0x213cd10
-Id StartingUnit::GetX() const {
+Simulation::Initialization::Id Instance::GetX() const {
     return operations.location.x;
 }
 
 // Linux XP2 RVA 0x213cd20
-Id StartingUnit::GetY() const {
+Simulation::Initialization::Id Instance::GetY() const {
     return operations.location.y;
 }
 
 // Linux XP2 RVA 0x2c1c820
-const Map::Plot* StartingUnit::GetPlot(const Map& map) const {
+const GameCore::Map::IInstance::Plot* Instance::GetPlot(const GameCore::Map::IInstance& map) const {
     return map.GetPlot(GetX(), GetY());
 }
 
 // The Unit::Instance vtable slot at 0x3ae5f90 calls IsKindOf(0) (0x2c26a90).
 // For this concrete type it always selects the live map's container.
 // Linux XP2 RVA 0x2c1c790
-Id StartingUnit::GetLocationLayer(const UnitContainer& occupants) const {
-    const auto position = PlotCoord::Copy(GetLocation());
+Simulation::Initialization::Id Instance::GetLocationLayer(const GameCore::Map::UnitContainer& occupants) const {
+    const auto position = Simulation::PlotCoord::Copy(GetLocation());
     if (!position.IsValid()) return -1;
-    const auto key = unit_lifetime::GetComponentID(*this);
+    const auto key = Simulation::UnitLifetime::GetComponentID(*this);
     return occupants.GetUnitLayerID({key.owner, key.id}, position.x, position.y);
 }
 
+} // namespace GameCore::Unit
+
+namespace GameCore {
+
 // Linux XP2 RVA 0x21a3f90
-LayeredPlotCoord::LayeredPlotCoord(const PlotCoord& source, Hash value)
-    : location(PlotCoord::Copy(source)), layer(value) {}
+LayeredPlotCoord::LayeredPlotCoord(const Simulation::PlotCoord& source, Simulation::Initialization::Hash value)
+    : location(Simulation::PlotCoord::Copy(source)), layer(value) {}
+
+} // namespace GameCore
+
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x21a3c40
-LayeredPlotCoord StartingUnit::GetLayeredLocation(const UnitContainer& occupants) const {
-    return {GetLocation(), static_cast<Hash>(GetLocationLayer(occupants))};
+GameCore::LayeredPlotCoord Instance::GetLayeredLocation(const GameCore::Map::UnitContainer& occupants) const {
+    return {GetLocation(), static_cast<Simulation::Initialization::Hash>(GetLocationLayer(occupants))};
 }
 
 // Linux XP2 RVA 0x2420460
-void StartingUnit::SetDominantOnConquer(bool value) {
+void Instance::SetDominantOnConquer(bool value) {
     dominant_on_conquer = value;
 }
 
 // Linux XP2 RVA 0x28bcef0
-bool StartingUnit::IsDominantOnConquer() const {
+bool Instance::IsDominantOnConquer() const {
     return dominant_on_conquer;
 }
 
 // Linux XP2 RVA 0x2422860
-void StartingUnit::SetExertsZOC(bool value) {
+void Instance::SetExertsZOC(bool value) {
     zoc = value;
 }
 
 // Linux XP2 RVA 0x2422c90
-void StartingUnit::SetCanAttackAfterMoving(bool value) {
+void Instance::SetCanAttackAfterMoving(bool value) {
     attack_after_moving = value;
 }
 
 // Linux XP2 RVA 0x242ce30
-Id StartingUnit::GetDisasterCharges() const {
+Simulation::Initialization::Id Instance::GetDisasterCharges() const {
     return disaster_charges;
 }
 
 // Linux XP2 RVA 0x265b1c0
-void StartingUnit::SetActionCharges(Id count) {
+void Instance::SetActionCharges(Simulation::Initialization::Id count) {
     action_charges = count;
 }
 
 // Linux XP2 RVA 0x28296f0
-void StartingUnit::SetBarbarianTargetPlayer(Id player) {
+void Instance::SetBarbarianTargetPlayer(Simulation::Initialization::Id player) {
     barbarian_target = player;
 }
 
 // Linux XP2 RVA 0x2c28a00
-void StartingUnit::ChangeAttackRange(Id delta) {
-    unit_state::AttackRangeModifiers{*this}.ChangeAttackRange(delta);
+void Instance::ChangeAttackRange(Simulation::Initialization::Id delta) {
+    AttackRangeModifiers{*this}.ChangeAttackRange(delta);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Unit
 
-namespace c6::unit_state {
+namespace Simulation::UnitState {
 
 // Linux XP2 RVA 0x2c27ff0
-bool IsReadyToSelect(const skip_turn::Manager& actor) {
+bool IsReadyToSelect(const GameCore::Unit::Operations::Manager& actor) {
     return actor.IsReadyToMove() && !actor.operations.IsAutomated() && !actor.CanCyclePast();
 }
 
 // Linux XP2 RVA 0x2c28320
-bool IsReadyToAutomate(const skip_turn::Manager& actor) {
+bool IsReadyToAutomate(const GameCore::Unit::Operations::Manager& actor) {
     return actor.unit.CanMove() && !actor.operations.HasPendingOperations();
 }
+
+}
+
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c2c0f0
 void AttackRangeModifiers::Reset() {
@@ -223,18 +243,18 @@ void AttackRangeModifiers::ChangeAttackRange(std::int32_t delta) {
     unit.range = static_cast<std::int32_t>(static_cast<std::uint32_t>(unit.range) + delta);
 }
 
-} // namespace c6::unit_state
+} // namespace GameCore::Unit
 
-namespace c6 {
+namespace Simulation {
 
 // Linux XP2 RVA 0x2423ac0
 void RebaseMember::ChangeAirSlotModifier(std::int32_t delta) {
     extra_air_slots = static_cast<std::int32_t>(static_cast<std::uint32_t>(extra_air_slots) + delta);
 }
 
-} // namespace c6
+} // namespace Simulation
 
-namespace c6::unit_state {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c2cbc0
 AutoVariableString AttackRangeModifiers::toString() const {
@@ -267,4 +287,4 @@ AutoVariableString AttackRangeModifiers::toString() const {
     ::xp2::unimplemented(0x2c2cbc0);
 }
 
-} // namespace c6::unit_state
+} // namespace GameCore::Unit

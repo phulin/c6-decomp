@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Quest.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -39,7 +39,7 @@ void Quest::SetName(const char* name) {
 // Linux XP2 RVA 0x2207b40
 void Quest::SetQuestType(const char* questType) {
     m_QuestType = questType ? questType : "";
-    m_QuestTypeHash = questType ? c6::initialization::MakeHash(questType) : 0;
+    m_QuestTypeHash = questType ? GameCore::Utilities::MakeHash(questType) : 0;
 }
 
 // Linux XP2 RVA 0x2207b80

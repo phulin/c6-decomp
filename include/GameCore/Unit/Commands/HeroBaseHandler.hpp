@@ -3,27 +3,35 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 
-namespace c6 {
-struct PlayerTurnManager;
-namespace heroes { struct Manager; }
-namespace diplomacy { struct DiplomaticRelations; }
-namespace influence { struct EnvoyOrders; }
-namespace harvest { struct World; }
-namespace wonders { struct World; }
-namespace initialization { struct StartingGrants; struct Occupant; }
-namespace found_city { struct Record; }
+namespace GameCore::Player { struct TurnManager; }
 
-namespace unit_commands {
+namespace GameCore::Game {
+
+struct HeroesManager;
+
+struct DiplomaticRelations;
+
+} // namespace GameCore::Game
+
+namespace Simulation::Influence { struct EnvoyOrders; }
+namespace Simulation::Harvest { struct World; }
+namespace Simulation::Wonders { struct World; }
+namespace Simulation::Initialization { struct StartingGrants; struct Occupant; }
+namespace GameCore::City { struct Instance; }
+
+namespace Simulation {
+
+namespace UnitCommands {
 // The hero manager's world owns the live units, plots, cities and gameplay RNG.
 // Bind the other managers used by enabled class commands before registration.
 struct HeroCommands {
-    heroes::Manager& manager;
-    diplomacy::DiplomaticRelations& relations;
-    influence::EnvoyOrders* envoys = nullptr;
-    harvest::World* resources = nullptr;
-    const wonders::World* land = nullptr;
-    combat::HealthEffects* health = nullptr;
-    std::map<Int, PlayerTurnManager*> turns{};
+    GameCore::Game::HeroesManager& manager;
+    GameCore::Game::DiplomaticRelations& relations;
+    Influence::EnvoyOrders* envoys = nullptr;
+    Harvest::World* resources = nullptr;
+    const Wonders::World* land = nullptr;
+    Combat::HealthEffects* health = nullptr;
+    std::map<Int, GameCore::Player::TurnManager*> turns{};
     ClanDispersal* clans = nullptr;
 
     // Resolved Babylon TypeProperties in collection index space.
@@ -35,16 +43,15 @@ struct HeroCommands {
     std::map<Hash, Scaling> properties{
         {0xbd267d77, {7, 25}}, {0x9b988476, {7, 100}}, {0x5ea3895f, {7, 30}}};
 };
-} // namespace unit_commands
-} // namespace c6
+} // namespace UnitCommands
+} // namespace Simulation
 
 namespace GameCore::Unit::Commands {
-using c6::unit_commands::HeroCommands;
-using c6::unit_commands::Actor;
-using c6::unit_commands::Values;
-using HeroUnit = c6::initialization::StartingUnit;
-using HeroPlot = c6::Map::Plot;
-
+using Simulation::UnitCommands::HeroCommands;
+using Simulation::UnitCommands::Actor;
+using Simulation::UnitCommands::Values;
+using HeroUnit = GameCore::Unit::Instance;
+using HeroPlot = GameCore::Map::IInstance::Plot;
 
 class HeroBaseHandler : public GameCore::Unit::Commands::BaseHandler {
 public:
@@ -56,17 +63,17 @@ public:
     ~HeroBaseHandler() override;
 protected:
     HeroCommands& state;
-    c6::initialization::StartingGrants& units() const;
-    HeroUnit* find(c6::initialization::Occupant) const;
-    c6::movement::Player& movement(const HeroUnit&) const;
-    c6::found_city::Record* city(const HeroPlot&) const;
+    Simulation::Initialization::StartingGrants& units() const;
+    HeroUnit* find(Simulation::Initialization::Occupant) const;
+    Simulation::Movement::Player& movement(const HeroUnit&) const;
+    GameCore::City::Instance* city(const HeroPlot&) const;
     bool visible(const Actor&, const HeroPlot&) const;
     static bool failure(Values*, std::string_view);
-    static c6::PlotCoord target(const Command&);
+    static Simulation::PlotCoord target(const Command&);
     template<class Handler>
     bool targets(const Handler&, const Actor&, const Command&, bool, Values*, int range) const;
     void restore(HeroUnit&) const;
-    static void report(const Actor&, std::uint32_t, const HeroUnit&, c6::PlotCoord);
+    static void report(const Actor&, std::uint32_t, const HeroUnit&, Simulation::PlotCoord);
     void finish(Actor&, const Command&, std::uint32_t event = 0x81748a58);
     void grant(const Actor&, int yield, int amount) const;
     const HeroPlot* current(const Actor&) const;

@@ -5,15 +5,15 @@
 #include <string>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 struct Fixture {
-    Processor game;
-    initialization::Configuration config;
+    GameCore::Phase::Processor game;
+    GameCore::Configuration::Game::Instance config;
     AutoplayEffects hooks{&config};
     std::string log;
     Fixture() {

@@ -7,16 +7,16 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::random_events {
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a12d70
-DamageByPlayer::DamageByPlayer() : counts{} {}
+PlayerRandomDamageArray::PlayerRandomDamageArray() : counts{} {}
 
 // Maintain the aggregate view used by event history and external damage handlers.
-void DamageByPlayer::add_count(Id player, Id slot, Id amount) {
-    if (static_cast<Hash>(player) >= counts.size()) return;
+void PlayerRandomDamageArray::add_count(Simulation::RandomEvents::Id player, Simulation::RandomEvents::Id slot, Simulation::RandomEvents::Id amount) {
+    if (static_cast<Simulation::RandomEvents::Hash>(player) >= counts.size()) return;
     auto& value = counts[player].at(slot);
-    value = static_cast<Id>(static_cast<Hash>(value) + amount);
+    value = static_cast<Simulation::RandomEvents::Id>(static_cast<Simulation::RandomEvents::Hash>(value) + amount);
     auto& summary = totals[player];
     summary.tiles = GetAffectedTilesCount(player);
     summary.population = GetKilledPopCount(player);
@@ -24,100 +24,104 @@ void DamageByPlayer::add_count(Id player, Id slot, Id amount) {
 }
 
 // Linux XP2 RVA 0x2a12ee0
-Id DamageByPlayer::GetAffectedTilesCount(Id player) const {
-    if (static_cast<Hash>(player) >= counts.size()) return 0;
-    Hash sum = 0;
+Simulation::RandomEvents::Id PlayerRandomDamageArray::GetAffectedTilesCount(Simulation::RandomEvents::Id player) const {
+    if (static_cast<Simulation::RandomEvents::Hash>(player) >= counts.size()) return 0;
+    Simulation::RandomEvents::Hash sum = 0;
     // Both 0x2a12f66 and 0x2a12fb4 read slot two.
-    for (Id slot : {0, 1, 4, 5, 2, 11, 15, 2, 17}) sum += counts[player][slot];
-    return static_cast<Id>(sum);
+    for (Simulation::RandomEvents::Id slot : {0, 1, 4, 5, 2, 11, 15, 2, 17}) sum += counts[player][slot];
+    return static_cast<Simulation::RandomEvents::Id>(sum);
 }
 
 // Linux XP2 RVA 0x2a12ff0
-Id DamageByPlayer::GetKilledPopCount(Id player) const {
-    return static_cast<Hash>(player) < counts.size() ? counts[player][6] : 0;
+Simulation::RandomEvents::Id PlayerRandomDamageArray::GetKilledPopCount(Simulation::RandomEvents::Id player) const {
+    return static_cast<Simulation::RandomEvents::Hash>(player) < counts.size() ? counts[player][6] : 0;
 }
 
 // Linux XP2 RVA 0x2a13020
-Id DamageByPlayer::GetKilledUnitsCount(Id player) const {
-    if (static_cast<Hash>(player) >= counts.size()) return 0;
+Simulation::RandomEvents::Id PlayerRandomDamageArray::GetKilledUnitsCount(Simulation::RandomEvents::Id player) const {
+    if (static_cast<Simulation::RandomEvents::Hash>(player) >= counts.size()) return 0;
     const auto& row = counts[player];
-    return static_cast<Id>(static_cast<Hash>(row[8]) + row[9] + row[7] + row[16]);
+    return static_cast<Simulation::RandomEvents::Id>(static_cast<Simulation::RandomEvents::Hash>(row[8]) + row[9] + row[7] + row[16]);
 }
 
 // Linux XP2 RVA 0x2a130b0
-void DamageByPlayer::AdjustFertility(Id player, Id amount) {
-    if (static_cast<Hash>(player) >= counts.size()) return;
+void PlayerRandomDamageArray::AdjustFertility(Simulation::RandomEvents::Id player, Simulation::RandomEvents::Id amount) {
+    if (static_cast<Simulation::RandomEvents::Hash>(player) >= counts.size()) return;
     auto& value = counts[player][13];
-    value = static_cast<Id>(static_cast<Hash>(value) + amount);
+    value = static_cast<Simulation::RandomEvents::Id>(static_cast<Simulation::RandomEvents::Hash>(value) + amount);
     totals[player].fertility = value;
 }
 
 // Linux XP2 RVA 0x2a130e0
-Id DamageByPlayer::GetFertilityAdded(Id player) const {
-    return static_cast<Hash>(player) < counts.size() ? counts[player][13] : 0;
+Simulation::RandomEvents::Id PlayerRandomDamageArray::GetFertilityAdded(Simulation::RandomEvents::Id player) const {
+    return static_cast<Simulation::RandomEvents::Hash>(player) < counts.size() ? counts[player][13] : 0;
 }
 
 // Linux XP2 RVA 0x2a13110
-const std::vector<Id>& DamageByPlayer::GetDistrictsPillaged() const {
+const std::vector<Simulation::RandomEvents::Id>& PlayerRandomDamageArray::GetDistrictsPillaged() const {
     return districts;
 }
 
 // Linux XP2 RVA 0x2a12df0
-void DamageByPlayer::SendSignal(const Manager& manager, Id event) const {
+void PlayerRandomDamageArray::SendSignal(const Simulation::RandomEvents::Manager& manager, Simulation::RandomEvents::Id event) const {
     const auto& effects = manager.effects;
     if (effects.damage_signal) effects.damage_signal(event, *this);
     if (!effects.player_damage) return;
     const auto& majors = manager.weather ? manager.weather->alive_majors : manager.alive_majors;
-    for (Id player : majors) {
+    for (Simulation::RandomEvents::Id player : majors) {
         const auto it = totals.find(player);
-        const auto damage = it == totals.end() ? Damage{} : it->second;
+        const auto damage = it == totals.end() ? Simulation::RandomEvents::Damage{} : it->second;
         effects.player_damage(event, player, damage.tiles, damage.population, damage.units);
     }
 }
 
-} // namespace c6::random_events
+} // namespace GameCore::Game
 
-namespace c6::disaster_damage {
+namespace Simulation::DisasterDamage {
 namespace {
 
 Id resolve(const std::function<Id(Id)>& index, Id key) {
     return index ? index(key) : key;
 }
 
-Id roll(Id low, Id high, Random& random) {
+Id roll(Id low, Id high, GameCore::Random& random) {
     const auto bound = static_cast<std::uint16_t>(static_cast<Hash>(high) - low);
     return static_cast<Id>(static_cast<Hash>(low) + random.Get(bound));
 }
 
-const initialization::Player* player(const Manager& manager, Id id) {
-    if (static_cast<Hash>(id) > initialization::Initializer::scratch_id) return nullptr;
+const GameCore::Player::Instance* player(const GameCore::Game::RandomEvents& manager, Id id) {
+    if (static_cast<Hash>(id) > Initialization::Initializer::scratch_id) return nullptr;
     return manager.builder.game.grants.game.GetPlayer(id);
 }
 
-bool immune_to_damage(const Manager& manager, Id owner, Id event) {
+bool immune_to_damage(const GameCore::Game::RandomEvents& manager, Id owner, Id event) {
     const auto* state = player(manager, owner);
     return state && state->GetRandomEventNoUnitDamage(event, manager.events.event_index);
 }
 
-Id opposing_damage(const Manager& manager, Id owner, Id event) {
+Id opposing_damage(const GameCore::Game::RandomEvents& manager, Id owner, Id event) {
     const auto* state = player(manager, owner);
     return state ? state->GetRandomEventModifiedDamageOpposingPlayer(event, manager.events.event_index) : 0;
 }
 
 } // namespace
 
-void Manager::Bind() {
+}
+
+namespace GameCore::Game {
+
+void RandomEvents::Bind() {
     if (events.climate.map != &builder.yields || &builder.game != &lifetime.world)
         throw std::logic_error("disaster damage managers must share the map and roster");
     events.damage_manager = this;
 }
 
 // Linux XP2 RVA 0x2de5ee0
-bool Manager::AvoidsRandomEvent(Id plot, Id event) const {
-    if (!random_events::detail::find_event(events, resolve(events.event_index, event))) return false;
+bool RandomEvents::AvoidsRandomEvent(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event) const {
+    if (!Simulation::RandomEvents::Detail::find_event(events, Simulation::DisasterDamage::resolve(events.event_index, event))) return false;
     if (!builder.yields.map.GetPlot(plot)) return false;
     const auto& game = builder.game.grants.game;
-    for (Id id : game.GetAliveMajors()) {
+    for (Simulation::DisasterDamage::Id id : game.GetAliveMajors()) {
         if (id == builder.yields.plots.at(plot).owner)
             return game.players.at(id).GetAvoidedRandomEvents(event);
     }
@@ -125,16 +129,16 @@ bool Manager::AvoidsRandomEvent(Id plot, Id event) const {
 }
 
 // Linux XP2 RVA 0x2de9340
-void Manager::AvoidsRandomEventNotification(Id plot, Id event) const {
-    if (!random_events::detail::find_event(events, resolve(events.event_index, event))) return;
+void RandomEvents::AvoidsRandomEventNotification(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event) const {
+    if (!Simulation::RandomEvents::Detail::find_event(events, Simulation::DisasterDamage::resolve(events.event_index, event))) return;
     const auto& game = builder.game.grants.game;
     (void)game.GetCurrentGameTurn();
     const auto* tile = builder.yields.map.GetPlot(plot);
     if (!tile) return;
-    for (Id owner : game.GetAliveMajors()) {
+    for (Simulation::DisasterDamage::Id owner : game.GetAliveMajors()) {
         if (owner != builder.yields.plots.at(plot).owner ||
             !game.players.at(owner).GetAvoidedRandomEvents(event)) continue;
-        for (Id recipient : game.GetAliveMajors()) {
+        for (Simulation::DisasterDamage::Id recipient : game.GetAliveMajors()) {
             if (game.visibility && game.visibility->GetVisibility(recipient).IsRevealed(tile->location)
                 && report_avoidance)
                 report_avoidance(recipient, 0x2dbbe750, tile->location, event, owner);
@@ -142,7 +146,7 @@ void Manager::AvoidsRandomEventNotification(Id plot, Id event) const {
     }
 }
 
-Record* Manager::city_at(Id plot) const {
+GameCore::City::Instance* RandomEvents::city_at(Simulation::DisasterDamage::Id plot) const {
     const auto& tile = builder.yields.plots.at(plot);
     auto& players = builder.game.players;
     const auto player = players.find(tile.owner);
@@ -152,26 +156,26 @@ Record* Manager::city_at(Id plot) const {
     return city == cities.end() ? nullptr : &city->second;
 }
 
-bool Manager::protected_city(const Record& city) const {
+bool RandomEvents::protected_city(const GameCore::City::Instance& city) const {
     const auto* governor = assigned ? assigned(city.key) : nullptr;
     return governor && governor->IsEstablished() && governor->GetPreventStructuralDamage();
 }
 
-DistrictWork* Manager::district_at(Id plot) const {
+Simulation::DistrictWork* RandomEvents::district_at(Simulation::DisasterDamage::Id plot) const {
     const auto it = districts.find(plot);
     return it == districts.end() ? nullptr : it->second;
 }
 
-Id Manager::change_improvement(Id plot, Id& owner, bool destroy, std::optional<Id> event) {
+Simulation::DisasterDamage::Id RandomEvents::change_improvement(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner, bool destroy, std::optional<Simulation::DisasterDamage::Id> event) {
     auto& tile = builder.yields.plots.at(plot);
     if (tile.owner == -1 || tile.improvement == -1) return 0;
-    if (event && !builder.IsDroughtRelatedImprovement(resolve(events.event_index, *event),
+    if (event && !builder.IsDroughtRelatedImprovement(Simulation::DisasterDamage::resolve(events.event_index, *event),
                                                       tile.improvement)) return 0;
     const auto* city = city_at(plot);
     if (!city || protected_city(*city)) return 0;
     if (destroy) {
         if (!event) {
-            const Id type = builder.GetImprovementReference(tile.improvement);
+            const Simulation::DisasterDamage::Id type = builder.GetImprovementReference(tile.improvement);
             if (type == -1) return 0;
             // The one-argument overload discards the owner even on success.
             if (resistant.contains(type)) return PillageImprovement(plot);
@@ -186,40 +190,40 @@ Id Manager::change_improvement(Id plot, Id& owner, bool destroy, std::optional<I
 }
 
 // Linux XP2 RVA 0x2a102b0
-Id Manager::PillageImprovement(Id plot, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::PillageImprovement(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner) {
     return change_improvement(plot, owner, false, {});
 }
 
 // Linux XP2 RVA 0x2a103a0
-Id Manager::DestroyImprovement(Id plot, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::DestroyImprovement(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner) {
     return change_improvement(plot, owner, true, {});
 }
 
 // Linux XP2 RVA 0x2a10500
-Id Manager::PillageSpecifiedImprovement(Id plot, Id event, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::PillageSpecifiedImprovement(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner) {
     return change_improvement(plot, owner, false, event);
 }
 
 // Linux XP2 RVA 0x2a10e40
-Id Manager::DestroySpecifiedImprovement(Id plot, Id event, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::DestroySpecifiedImprovement(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner) {
     return change_improvement(plot, owner, true, event);
 }
 
 // Linux XP2 RVA 0x2a125c0
-Id Manager::PillageImprovement(Id plot) {
-    Id owner = -1;
+Simulation::DisasterDamage::Id RandomEvents::PillageImprovement(Simulation::DisasterDamage::Id plot) {
+    Simulation::DisasterDamage::Id owner = -1;
     return PillageImprovement(plot, owner);
 }
 
 // Linux XP2 RVA 0x2a125d0
-Id Manager::DestroyImprovement(Id plot) {
-    Id owner = -1;
+Simulation::DisasterDamage::Id RandomEvents::DestroyImprovement(Simulation::DisasterDamage::Id plot) {
+    Simulation::DisasterDamage::Id owner = -1;
     return DestroyImprovement(plot, owner);
 }
 
 // Linux XP2 RVA 0x28647f0
-Id Manager::GetWonderAtLocation(const CityBuildings& city, Id plot) const {
-    for (Id i = 0; i < std::ssize(buildings); ++i) {
+Simulation::DisasterDamage::Id RandomEvents::GetWonderAtLocation(const GameCore::City::Buildings& city, Simulation::DisasterDamage::Id plot) const {
+    for (Simulation::DisasterDamage::Id i = 0; i < std::ssize(buildings); ++i) {
         if (buildings[i].wonder && city.HasBuilding(i) && city.GetBuildingLocation(i) == plot)
             return i;
     }
@@ -227,15 +231,15 @@ Id Manager::GetWonderAtLocation(const CityBuildings& city, Id plot) const {
 }
 
 // Linux XP2 RVA 0x2920650
-Id Manager::GetFirstPillagableBuilding(const Record& city, const DistrictWork& district) const {
+Simulation::DisasterDamage::Id RandomEvents::GetFirstPillagableBuilding(const GameCore::City::Instance& city, const Simulation::DistrictWork& district) const {
     if (district.combat && district.combat->garrison_max > 0) return -1;
     if (builder.yields.defs.districts.at(district.state.type).internal_only) return -1;
-    std::vector<Id> local;
+    std::vector<Simulation::DisasterDamage::Id> local;
     (void)city.buildings.GetBuildingsAtLocation(district.plot, local);
-    Id best = -1, cost = -1;
-    for (Id type : local) {
+    Simulation::DisasterDamage::Id best = -1, cost = -1;
+    for (Simulation::DisasterDamage::Id type : local) {
         if (city.buildings.IsPillaged(type)) continue;
-        const Id candidate = buildings.at(type).cost;
+        const Simulation::DisasterDamage::Id candidate = buildings.at(type).cost;
         if (candidate > cost) {
             best = type;
             cost = candidate;
@@ -244,21 +248,21 @@ Id Manager::GetFirstPillagableBuilding(const Record& city, const DistrictWork& d
     return best;
 }
 
-void Manager::pillage(Record& city, Id building) {
-    const Id cost = building_cost ? building_cost(city, building) : buildings.at(building).cost;
+void RandomEvents::pillage(GameCore::City::Instance& city, Simulation::DisasterDamage::Id building) {
+    const Simulation::DisasterDamage::Id cost = building_cost ? building_cost(city, building) : buildings.at(building).cost;
     city.buildings.SetPillaged(building, true, false, -1, city.queue, cost);
     if (building_pillaged) building_pillaged(city, building);
 }
 
 // Linux XP2 RVA 0x2a10f70
-Id Manager::PillageBuilding(Id plot, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::PillageBuilding(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner) {
     const auto& tile = builder.yields.plots.at(plot);
     if (tile.owner == -1 || tile.GetDistrictType() == -1 || tile.IsCity(builder.yields.defs))
         return 0;
     auto* city = city_at(plot);
     auto* district = district_at(plot);
     if (!city || !district) return 0;
-    const Id type = GetFirstPillagableBuilding(*city, *district);
+    const Simulation::DisasterDamage::Id type = GetFirstPillagableBuilding(*city, *district);
     if (type == -1 || !buildings.at(type).pillage || protected_city(*city)) return 0;
     pillage(*city, type);
     owner = city->key.owner;
@@ -266,17 +270,17 @@ Id Manager::PillageBuilding(Id plot, Id& owner) {
 }
 
 // Linux XP2 RVA 0x2a10620
-Id Manager::DestroySpecifiedBuilding(Id plot, Id event, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::DestroySpecifiedBuilding(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner) {
     const auto& tile = builder.yields.plots.at(plot);
     if (tile.owner == -1 || !tile.IsCity(builder.yields.defs)) return 0;
     auto* city = city_at(plot);
     if (!city || protected_city(*city)) return 0;
-    const Id type = resolve(events.event_index, event);
-    if (!random_events::detail::find_event(events, type)) return 0;
+    const Simulation::DisasterDamage::Id type = Simulation::DisasterDamage::resolve(events.event_index, event);
+    if (!Simulation::RandomEvents::Detail::find_event(events, type)) return 0;
     if (const auto it = targets.find(type); it != targets.end()) {
-        for (Id building : it->second.buildings) {
+        for (Simulation::DisasterDamage::Id building : it->second.buildings) {
             if (building == -1 || !city->buildings.HasBuilding(building)) continue;
-            city->buildings.RemoveBuilding(building, [&](Id index) {
+            city->buildings.RemoveBuilding(building, [&](Simulation::DisasterDamage::Id index) {
                 if (remove_building) remove_building(*city, index);
             }, &city->queue);
         }
@@ -285,14 +289,14 @@ Id Manager::DestroySpecifiedBuilding(Id plot, Id event, Id& owner) {
     return 1;
 }
 
-Id Manager::pillage_district(Id plot, Id& owner, bool specified) {
+Simulation::DisasterDamage::Id RandomEvents::pillage_district(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner, bool specified) {
     auto* city = city_at(plot);
     if (!city || GetWonderAtLocation(city->buildings, plot) != -1 || protected_city(*city))
         return 0;
     auto* district = district_at(plot);
     if (!district || !district->state.complete ||
         builder.yields.defs.districts.at(district->state.type).hash == 0x62f1b509) return 0;
-    for (Id i = 0; i < std::ssize(buildings); ++i) {
+    for (Simulation::DisasterDamage::Id i = 0; i < std::ssize(buildings); ++i) {
         if (city->buildings.HasBuilding(i) && city->buildings.GetBuildingLocation(i) == plot &&
             (specified || buildings[i].pillage)) pillage(*city, i);
     }
@@ -305,7 +309,7 @@ Id Manager::pillage_district(Id plot, Id& owner, bool specified) {
 }
 
 // Linux XP2 RVA 0x2a110f0
-Id Manager::PillageDistrict(Id plot, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::PillageDistrict(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner) {
     const auto& tile = builder.yields.plots.at(plot);
     if (tile.owner == -1 || tile.GetDistrictType() == -1 || tile.IsCity(builder.yields.defs))
         return 0;
@@ -313,27 +317,27 @@ Id Manager::PillageDistrict(Id plot, Id& owner) {
 }
 
 // Linux XP2 RVA 0x2a125e0
-Id Manager::PillageDistrict(Id plot) {
-    Id owner = -1;
+Simulation::DisasterDamage::Id RandomEvents::PillageDistrict(Simulation::DisasterDamage::Id plot) {
+    Simulation::DisasterDamage::Id owner = -1;
     return PillageDistrict(plot, owner);
 }
 
 // Linux XP2 RVA 0x2a107f0
-Id Manager::PillageSpecifiedDistrict(Id plot, Id event, Id& owner) {
-    const Id district = builder.yields.plots.at(plot).GetDistrictType();
-    const Id type = resolve(events.event_index, event);
-    if (!random_events::detail::find_event(events, type) ||
-        static_cast<Hash>(district) >= builder.yields.defs.districts.size()) return 0;
+Simulation::DisasterDamage::Id RandomEvents::PillageSpecifiedDistrict(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner) {
+    const Simulation::DisasterDamage::Id district = builder.yields.plots.at(plot).GetDistrictType();
+    const Simulation::DisasterDamage::Id type = Simulation::DisasterDamage::resolve(events.event_index, event);
+    if (!Simulation::RandomEvents::Detail::find_event(events, type) ||
+        static_cast<Simulation::DisasterDamage::Hash>(district) >= builder.yields.defs.districts.size()) return 0;
     const auto it = targets.find(type);
     if (it == targets.end()) return 0;
-    for (Id target : it->second.districts) {
+    for (Simulation::DisasterDamage::Id target : it->second.districts) {
         if (target == district && pillage_district(plot, owner, true)) return 1;
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x2a11380
-Id Manager::DestroyCity(Id plot, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::DestroyCity(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner) {
     if (builder.yields.plots.at(plot).owner == -1) return 0;
     auto* city = city_at(plot);
     if (!city || builder.yields.map.GetPlotIndex(city->identity.location) != plot) return 0;
@@ -345,7 +349,7 @@ Id Manager::DestroyCity(Id plot, Id& owner) {
 }
 
 // Linux XP2 RVA 0x2a11440
-Id Manager::LosePopulation(Id plot, Id& owner) {
+Simulation::DisasterDamage::Id RandomEvents::LosePopulation(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id& owner) {
     if (builder.yields.plots.at(plot).owner == -1) return 0;
     auto* city = city_at(plot);
     if (!city || city->city.GetPopulation() < 2) return 0;
@@ -354,7 +358,7 @@ Id Manager::LosePopulation(Id plot, Id& owner) {
     return 1;
 }
 
-TurnDistrict* Manager::defense_at(Id plot) const {
+Simulation::TurnDistrict* RandomEvents::defense_at(Simulation::DisasterDamage::Id plot) const {
     if (builder.yields.plots.at(plot).GetDistrictType() == -1) return nullptr;
     const auto* city = city_at(plot);
     if (!city || protected_city(*city)) return nullptr;
@@ -363,119 +367,119 @@ TurnDistrict* Manager::defense_at(Id plot) const {
 }
 
 // Linux XP2 RVA 0x2a11a50
-Id Manager::DamageGarrison(Id plot, Id low, Id high, Id, Id&, Random& random) {
+Simulation::DisasterDamage::Id RandomEvents::DamageGarrison(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id low, Simulation::DisasterDamage::Id high, Simulation::DisasterDamage::Id, Simulation::DisasterDamage::Id&, GameCore::Random& random) {
     auto* district = defense_at(plot);
     if (!district || district->garrison_max <= 0) return 0;
-    district->ChangeDamage(TurnDistrict::garrison, roll(low, high, random), -1,
+    district->ChangeDamage(Simulation::TurnDistrict::garrison, Simulation::DisasterDamage::roll(low, high, random), -1,
                            builder.game.grants.game.GetCurrentGameTurn(), defenses);
     return 1;
 }
 
 // Linux XP2 RVA 0x2a11bb0
-Id Manager::DamageOuterDefenses(Id plot, Id low, Id high, Id, Id&, Random& random) {
+Simulation::DisasterDamage::Id RandomEvents::DamageOuterDefenses(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id low, Simulation::DisasterDamage::Id high, Simulation::DisasterDamage::Id, Simulation::DisasterDamage::Id&, GameCore::Random& random) {
     auto* district = defense_at(plot);
     if (!district || district->outer_max <= 0 ||
-        district->outer_max <= district->GetDamage(TurnDistrict::outer)) return 0;
-    district->ChangeDamage(TurnDistrict::outer, roll(low, high, random), -1,
+        district->outer_max <= district->GetDamage(Simulation::TurnDistrict::outer)) return 0;
+    district->ChangeDamage(Simulation::TurnDistrict::outer, Simulation::DisasterDamage::roll(low, high, random), -1,
                            builder.game.grants.game.GetCurrentGameTurn(), defenses);
     return 1;
 }
 
-std::span<const initialization::Occupant> Manager::occupants(Id plot) const {
+std::span<const Simulation::Initialization::Occupant> RandomEvents::occupants(Simulation::DisasterDamage::Id plot) const {
     const auto location = builder.yields.map.GetPlotXY(plot);
     return builder.game.grants.occupants.GetUnits(location, 0);
 }
 
 // Linux XP2 RVA 0x2a114d0
-Id Manager::KillCivilian(Id plot, Id event, Id& owner) {
-    std::vector<initialization::Occupant> victims;
+Simulation::DisasterDamage::Id RandomEvents::KillCivilian(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner) {
+    std::vector<Simulation::Initialization::Occupant> victims;
     for (auto key : occupants(plot)) {
         const auto* unit = lifetime.EditUnit(key);
         if (!unit || unit->health.delayed_death ||
-            unit->health.formation_class != combat::FormationClass::civilian ||
+            unit->health.formation_class != Simulation::Combat::FormationClass::civilian ||
             retreat_on_capture.contains(unit->type)) continue;
-        const Id type = resolve(events.event_index, event);
-        if (!random_events::detail::find_event(events, type) ||
-            immune_to_damage(*this, unit->owner, type)) continue;
+        const Simulation::DisasterDamage::Id type = Simulation::DisasterDamage::resolve(events.event_index, event);
+        if (!Simulation::RandomEvents::Detail::find_event(events, type) ||
+            Simulation::DisasterDamage::immune_to_damage(*this, unit->owner, type)) continue;
         victims.push_back(key);
         owner = unit->owner;
     }
     for (auto key : victims) lifetime.Kill(lifetime.EditUnit(key), true, -1);
-    return static_cast<Id>(victims.size());
+    return static_cast<Simulation::DisasterDamage::Id>(victims.size());
 }
 
-bool Manager::damage_unit(StartingUnit& unit, Id plot, Id event, Id& owner, Id amount,
+bool RandomEvents::damage_unit(GameCore::Unit::Instance& unit, Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner, Simulation::DisasterDamage::Id amount,
                           bool specified) {
     if (unit.owner != -1) {
-        const Id defender = builder.yields.plots.at(plot).owner;
+        const Simulation::DisasterDamage::Id defender = builder.yields.plots.at(plot).owner;
         if (defender != -1 && lifetime.at_war && lifetime.at_war(unit.owner, defender)) {
-            const Id adjustment = opposing_damage(*this, defender, event);
-            amount = static_cast<Id>((100u + adjustment) * amount) / 100;
+            const Simulation::DisasterDamage::Id adjustment = Simulation::DisasterDamage::opposing_damage(*this, defender, event);
+            amount = static_cast<Simulation::DisasterDamage::Id>((100u + adjustment) * amount) / 100;
         }
-        if (immune_to_damage(*this, unit.owner, event)) amount = 0;
+        if (Simulation::DisasterDamage::immune_to_damage(*this, unit.owner, event)) amount = 0;
         if (!specified && (unit.disaster_charges > 0 || retreat_xp1.contains(unit.type)))
             amount = 0;
         owner = unit.owner;
     }
-    combat::ChangeDamage(unit.health, amount, -1, health);
+    Simulation::Combat::ChangeDamage(unit.health, amount, -1, health);
     if (unit.health.IsDead()) return true;
     if (!specified) {
         if (!operations) throw std::logic_error("missing unit operations manager");
         auto& manager = operations(unit);
         manager.Clear();
-        manager.SetActivityType(skip_turn::awake);
+        manager.SetActivityType(Simulation::SkipTurn::awake);
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2a116e0
-Id Manager::DamageUnit(Id plot, Id domain, Id low, Id high, Id event, Id& owner, Random& random) {
+Simulation::DisasterDamage::Id RandomEvents::DamageUnit(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id domain, Simulation::DisasterDamage::Id low, Simulation::DisasterDamage::Id high, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner, GameCore::Random& random) {
     const auto layer = occupants(plot);
-    const std::vector<initialization::Occupant> order(layer.begin(), layer.end());
-    Id killed = 0;
+    const std::vector<Simulation::Initialization::Occupant> order(layer.begin(), layer.end());
+    Simulation::DisasterDamage::Id killed = 0;
     for (auto key : order) {
         auto* unit = lifetime.EditUnit(key);
         if (!unit || unit->health.delayed_death ||
-            unit->health.formation_class == combat::FormationClass::civilian) continue;
+            unit->health.formation_class == Simulation::Combat::FormationClass::civilian) continue;
         const auto& units = builder.game.grants.players.at(key.owner).movement.units;
         if (units.at(unit->id).domain != domain) continue;
-        killed += damage_unit(*unit, plot, event, owner, roll(low, high, random), false);
+        killed += damage_unit(*unit, plot, event, owner, Simulation::DisasterDamage::roll(low, high, random), false);
     }
     return killed;
 }
 
 // Linux XP2 RVA 0x2a10af0
-Id Manager::DamageSpecifiedUnit(Id plot, Id event, Id& owner, Id low, Id high, Random& random) {
-    const Id type = resolve(events.event_index, event);
-    if (!random_events::detail::find_event(events, type)) return 0;
+Simulation::DisasterDamage::Id RandomEvents::DamageSpecifiedUnit(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id& owner, Simulation::DisasterDamage::Id low, Simulation::DisasterDamage::Id high, GameCore::Random& random) {
+    const Simulation::DisasterDamage::Id type = Simulation::DisasterDamage::resolve(events.event_index, event);
+    if (!Simulation::RandomEvents::Detail::find_event(events, type)) return 0;
     const auto it = targets.find(type);
     if (it == targets.end()) return 0;
     const auto layer = occupants(plot);
-    const std::vector<initialization::Occupant> order(layer.begin(), layer.end());
-    Id killed = 0;
+    const std::vector<Simulation::Initialization::Occupant> order(layer.begin(), layer.end());
+    Simulation::DisasterDamage::Id killed = 0;
     for (auto key : order) {
         auto* unit = lifetime.EditUnit(key);
         if (!unit || unit->health.delayed_death) continue;
-        for (Id target : it->second.units) {
+        for (Simulation::DisasterDamage::Id target : it->second.units) {
             if (target == -1 || target != unit->type) continue;
-            killed += damage_unit(*unit, plot, event, owner, roll(low, high, random), true);
+            killed += damage_unit(*unit, plot, event, owner, Simulation::DisasterDamage::roll(low, high, random), true);
         }
     }
     return killed;
 }
 
 // Linux XP2 RVA 0x2bc9930
-bool Manager::IsAdjacent(const Map::Plot& plot, const Map::Plot* other) const {
+bool RandomEvents::IsAdjacent(const GameCore::Map::IInstance::Plot& plot, const GameCore::Map::IInstance::Plot* other) const {
     if (!other) return false;
-    for (Id direction = 0; direction < 6; ++direction) {
+    for (Simulation::DisasterDamage::Id direction = 0; direction < 6; ++direction) {
         if (builder.yields.map.GetAdjacentPlot(plot.location, direction) == other) return true;
     }
     return false;
 }
 
-bool Manager::at_war(Id player, Id other) const {
+bool RandomEvents::at_war(Simulation::DisasterDamage::Id player, Simulation::DisasterDamage::Id other) const {
     const auto& game = builder.game.grants.game;
-    if (static_cast<Hash>(other) >= game.players.size() || !game.GetPlayer(other) ||
+    if (static_cast<Simulation::DisasterDamage::Hash>(other) >= game.players.size() || !game.GetPlayer(other) ||
         !game.turn_state(other).IsAlive()) return false;
     auto* table = relations;
     if (!table && game.player_lifecycle.diplomacy)
@@ -484,11 +488,11 @@ bool Manager::at_war(Id player, Id other) const {
 }
 
 // Linux XP2 RVA 0x2a12a00
-void Manager::GetLocationsForPossibleTriggerableEvents(Id player, std::vector<Id>& plots, Id owner) const {
+void RandomEvents::GetLocationsForPossibleTriggerableEvents(Simulation::DisasterDamage::Id player, std::vector<Simulation::DisasterDamage::Id>& plots, Simulation::DisasterDamage::Id owner) const {
     if (player == -1) return;
     plots.clear();
     const auto& map = builder.yields.map;
-    for (Id plot = 0; plot < static_cast<Id>(map.GetPlotCount()); ++plot) {
+    for (Simulation::DisasterDamage::Id plot = 0; plot < static_cast<Simulation::DisasterDamage::Id>(map.GetPlotCount()); ++plot) {
         if (!IsPossibleToTriggerEventForTile(player, plot)) continue;
         if (owner != -1 && (!map.GetPlot(plot) || builder.yields.plots.at(plot).owner != owner)) continue;
         plots.push_back(plot);
@@ -496,14 +500,14 @@ void Manager::GetLocationsForPossibleTriggerableEvents(Id player, std::vector<Id
 }
 
 // Linux XP2 RVA 0x2a12ac0
-bool Manager::IsPossibleToTriggerEventForTile(Id player, Id plot) const {
+bool RandomEvents::IsPossibleToTriggerEventForTile(Simulation::DisasterDamage::Id player, Simulation::DisasterDamage::Id plot) const {
     const auto& game = builder.game.grants.game;
-    if (static_cast<Hash>(player) >= game.players.size()) return false;
+    if (static_cast<Simulation::DisasterDamage::Hash>(player) >= game.players.size()) return false;
     const auto* instance = game.GetPlayer(player);
     if (!builder.yields.map.GetPlot(plot)) return false;
     const auto& tile = builder.yields.plots.at(plot);
     if (tile.impassable || !instance || !instance->IsValid(game.config) || !game.visibility ||
-        instance->GetVisibility(*game.visibility).GetRevealedState(plot) == visibility::State::unknown)
+        instance->GetVisibility(*game.visibility).GetRevealedState(plot) == Simulation::Visibility::State::unknown)
         return false;
     if (!at_war(player, tile.owner) && tile.owner != player && tile.owner != -1) return false;
     for (auto event : events.triggerable)
@@ -512,8 +516,8 @@ bool Manager::IsPossibleToTriggerEventForTile(Id player, Id plot) const {
 }
 
 // Linux XP2 RVA 0x2a12c00
-std::vector<PossibleEvent> Manager::GetPossibleTriggerableEventsForTile(Id player, Id plot) const {
-    std::vector<PossibleEvent> result;
+std::vector<Simulation::World::PossibleEvent> RandomEvents::GetPossibleTriggerableEventsForTile(Simulation::DisasterDamage::Id player, Simulation::DisasterDamage::Id plot) const {
+    std::vector<Simulation::World::PossibleEvent> result;
     if (player == -1 || !builder.yields.map.GetPlot(plot)) return result;
     const auto owner = builder.yields.plots.at(plot).owner;
     if (owner != player && owner != -1 && !at_war(player, owner)) return result;
@@ -523,13 +527,13 @@ std::vector<PossibleEvent> Manager::GetPossibleTriggerableEventsForTile(Id playe
 }
 
 // Linux XP2 RVA 0x2a12620
-bool Manager::IsPossibleEventOkayForTile(PossibleEvent& event, Id plot) const {
-    namespace re = random_events;
-    event.type = resolve(events.event_index, event.type);
-    event.river = resolve(events.river_index, event.river);
-    event.volcano = resolve(events.volcano_index, event.volcano);
-    event.feature = resolve(events.feature_index, event.feature);
-    const auto* row = re::detail::find_event(events, event.type);
+bool RandomEvents::IsPossibleEventOkayForTile(Simulation::World::PossibleEvent& event, Simulation::DisasterDamage::Id plot) const {
+    namespace re = Simulation::RandomEvents;
+    event.type = Simulation::DisasterDamage::resolve(events.event_index, event.type);
+    event.river = Simulation::DisasterDamage::resolve(events.river_index, event.river);
+    event.volcano = Simulation::DisasterDamage::resolve(events.volcano_index, event.volcano);
+    event.feature = Simulation::DisasterDamage::resolve(events.feature_index, event.feature);
+    const auto* row = re::Detail::find_event(events, event.type);
     if (!row) return false;
     const auto& map = builder.yields.map;
     const auto* tile = map.GetPlot(plot);
@@ -540,7 +544,7 @@ bool Manager::IsPossibleEventOkayForTile(PossibleEvent& event, Id plot) const {
             map.GetPlot(world.volcanoes.GetVolcanoLocation(event.volcano, map)));
     case re::feature:
         if (event.feature == -1 || !tile) return false;
-        for (Id site : world.volcanoes.GetNaturalWonderVolcanoLocation(event.feature)) {
+        for (Simulation::DisasterDamage::Id site : world.volcanoes.GetNaturalWonderVolcanoLocation(event.feature)) {
             if (IsAdjacent(*tile, map.GetPlot(site))) return true;
         }
         return false;
@@ -569,8 +573,8 @@ bool Manager::IsPossibleEventOkayForTile(PossibleEvent& event, Id plot) const {
 }
 
 // Linux XP2 RVA 0x2a131f0
-void Manager::CollectSpread(std::vector<PossibleEvent>& out, Id event, const Map::Plot& plot) const {
-    PossibleEvent candidate{event, -2};
+void RandomEvents::CollectSpread(std::vector<Simulation::World::PossibleEvent>& out, Simulation::DisasterDamage::Id event, const GameCore::Map::IInstance::Plot& plot) const {
+    Simulation::World::PossibleEvent candidate{event, -2};
     if (IsPossibleEventOkayForTile(candidate, plot.index)) {
         candidate.plot = plot.index;
         out.push_back(candidate);
@@ -578,12 +582,12 @@ void Manager::CollectSpread(std::vector<PossibleEvent>& out, Id event, const Map
 }
 
 // Linux XP2 RVA 0x2a11d30
-Id Manager::SpreadEvent(Id plot, Id event, Id&, Random& random) {
+Simulation::DisasterDamage::Id RandomEvents::SpreadEvent(Simulation::DisasterDamage::Id plot, Simulation::DisasterDamage::Id event, Simulation::DisasterDamage::Id&, GameCore::Random& random) {
     if (event == 0) return 0;
     const auto& map = builder.yields.map;
     const auto center = map.GetPlotXY(plot);
-    std::vector<PossibleEvent> candidates;
-    map.IterateRing(center.x, center.y, 1, [&](const Map::Plot* tile) {
+    std::vector<Simulation::World::PossibleEvent> candidates;
+    map.IterateRing(center.x, center.y, 1, [&](const GameCore::Map::IInstance::Plot* tile) {
         CollectSpread(candidates, event, *tile);
     });
     for (auto candidate : candidates) {
@@ -592,16 +596,16 @@ Id Manager::SpreadEvent(Id plot, Id event, Id&, Random& random) {
         if (IsPossibleEventOkayForTile(candidate, candidate.plot))
             events.ApplyEvent(world, candidate, builder.game.grants.game.GetCurrentGameTurn(), random);
     }
-    return static_cast<Id>(candidates.size());
+    return static_cast<Simulation::DisasterDamage::Id>(candidates.size());
 }
 
 // Linux XP2 RVA 0x2a0fcb0
-void Manager::DealEventDamage(Hash index, Id plot, DamageByPlayer& damage, Random& random) {
+void RandomEvents::DealEventDamage(Simulation::DisasterDamage::Hash index, Simulation::DisasterDamage::Id plot, PlayerRandomDamageArray& damage, GameCore::Random& random) {
     if (index >= rules.size()) return;
     const auto& rule = rules[index];
-    const Id event = rule.event;
-    Id owner = -1;
-    const auto record = [&](Id slot, Id count) { damage.add_count(owner, slot, count); };
+    const Simulation::DisasterDamage::Id event = rule.event;
+    Simulation::DisasterDamage::Id owner = -1;
+    const auto record = [&](Simulation::DisasterDamage::Id slot, Simulation::DisasterDamage::Id count) { damage.add_count(owner, slot, count); };
     switch (rule.type) {
     case 0x8400a083: record(0, PillageImprovement(plot, owner)); break;
     case 0x33c793b8: record(1, DestroyImprovement(plot, owner)); break;
@@ -617,7 +621,7 @@ void Manager::DealEventDamage(Hash index, Id plot, DamageByPlayer& damage, Rando
     case 0xe8571d69: case 0x5e6ed6b7: {
         const bool land = rule.type == 0xe8571d69;
         record(land ? 8 : 9, DamageUnit(plot, land ? 2 : 0, rule.min_hp, rule.max_hp,
-                                        resolve(events.event_index, event), owner, random));
+                                        Simulation::DisasterDamage::resolve(events.event_index, event), owner, random));
         break;
     }
     case 0xef4e980b:
@@ -642,13 +646,9 @@ void Manager::DealEventDamage(Hash index, Id plot, DamageByPlayer& damage, Rando
     }
 }
 
-} // namespace c6::disaster_damage
-
-namespace c6::disaster_damage {
-
 // XP2 pending 0x2a0f280
 // XP2 pending 0x2a0f2e0
-void Manager::Destruct() {
+void RandomEvents::Destruct() {
     /* XP2 assembly
     0x2a0f280: push   rbx
     0x2a0f281: mov    rbx,rdi
@@ -681,7 +681,7 @@ void Manager::Destruct() {
 }
 
 // XP2 pending 0x2a0f720
-void Manager::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
+void RandomEvents::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
     /* XP2 assembly
     0x2a0f720: push   rbp
     0x2a0f721: push   r15
@@ -855,4 +855,4 @@ void Manager::LogPossibleEvents(GameCore::RealismSettingTypes eRealism) {
     ::xp2::unimplemented(0x2a0f720);
 }
 
-} // namespace c6::disaster_damage
+} // namespace GameCore::Game

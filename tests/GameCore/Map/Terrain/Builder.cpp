@@ -10,42 +10,42 @@
 namespace {
 void manager_access() {
     Fixture f;
-    map::Instance world{f.map, f.b};
+    GameCore::Map::Instance world{f.map, f.b};
     f.game.map_instance = &world;
-    check(&Territories::Get(f.game) == &world.EditTerritories(), "current map territory container");
+    check(&GameCore::Map::Territory::Container::Get(f.game) == &world.EditTerritories(), "current map territory container");
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
-    terrain::Manager manager{climate};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    GameCore::Map::Terrain::Manager manager{climate};
     check(manager.GetParent() == &f.map && &manager.EditCoastalLowlands() == &climate &&
           manager.deserts.empty() && manager.mountains.empty() && manager.lakes.empty() &&
           manager.oceans.empty() && manager.seas.empty(), "construct empty terrain on live map");
     world.terrain_manager = &manager;
-    check(&terrain::Manager::Get(world) == &manager && &terrain::Manager::Edit(&world) == &manager &&
-          &terrain::Manager::Get(&world) == &manager && &terrain::Manager::Edit(world) == &manager,
+    check(&GameCore::Map::Terrain::Manager::Get(world) == &manager && &GameCore::Map::Terrain::Manager::Edit(&world) == &manager &&
+          &GameCore::Map::Terrain::Manager::Get(&world) == &manager && &GameCore::Map::Terrain::Manager::Edit(world) == &manager,
           "terrain access resolves the manager bound to this map");
-    terrain::Manager::Edit(f.game).Initialize(&f.map);
-    check(&terrain::Manager::Get(f.game) == &manager &&
-          terrain::Manager::Get(f.game).GetParent() == &f.map, "live terrain component");
+    GameCore::Map::Terrain::Manager::Edit(f.game).Initialize(&f.map);
+    check(&GameCore::Map::Terrain::Manager::Get(f.game) == &manager &&
+          GameCore::Map::Terrain::Manager::Get(f.game).GetParent() == &f.map, "live terrain component");
 }
 
 void flood_protection() {
     Fixture f;
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
     climate.effects.terrain = &f.b;
     const WorkerCityID id{0, 65539};
     Id type = 17, progress = 18;
     check(!climate.HasFloodProtection(id, &type, &progress) && type == 17 && progress == 18,
           "missing city leaves outputs untouched");
-    religion::PlayerReligion religion{0};
+    GameCore::Player::Religion religion{0};
     auto& city = f.cities.players[0].cities.try_emplace(id.id, id, religion).first->second;
     f.yields.cities.push_back(city.plot_state);
     check(!climate.HasFloodProtection(id, &type, &progress) && type == -1 && progress == 0,
           "empty protection list clears both outputs");
     std::array<BuildingDefinition, 4> definitions{};
     definitions[0].blocks_coastal_flooding = definitions[2].blocks_coastal_flooding = true;
-    climate::CoastalLowlandDataHandler handler(&f.yields, definitions);
-    const climate::CoastalLowlandDataModel& model = handler;
+    Climate::CoastalLowlandDataHandler handler(&f.yields, definitions);
+    const Climate::CoastalLowlandDataModel& model = handler;
     check(handler.GetParent() == &f.yields && handler.EditParent() == &f.yields &&
           model.GetParent() == &f.yields && model.GetList().empty() &&
           handler.flood_protection_buildings == std::vector{0, 2}, "initialize lowland ownership");
@@ -74,7 +74,7 @@ void flood_protection() {
     f.tile.city_id = id.id;
     climate.FloodCoast(0);
     check(climate.IsFlooded(f.p.index), "unfinished barriers do not prevent flooding");
-    terrain::Manager owner{climate, &f.map};
+    GameCore::Map::Terrain::Manager owner{climate, &f.map};
     owner.ClearCoastalFlooding(nullptr);
     check(climate.IsFlooded(f.p.index), "missing city leaves flood intact");
     owner.ClearCoastalFlooding(&city);
@@ -127,7 +127,7 @@ void flood_protection() {
 void ownership_protection() {
     Fixture f;
     ResourceClimate fuel;
-    climate::Manager lowlands{fuel, &f.yields};
+    GameCore::Game::Climate::Manager lowlands{fuel, &f.yields};
     lowlands.effects.terrain = &f.b;
     lowlands.lowlands = {{0, f.p.index}};
     lowlands.flood_protection_buildings = {1};
@@ -142,8 +142,8 @@ void ownership_protection() {
     f.cities.BindPlotYields(f.yields);
     f.cities.SetOwner(f.p, old.owner, old.id);
     f.land.climate = &lowlands;
-    district_placement::World sites{f.land, {}};
-    rules::cities::Instance listener{sites};
+    DistrictConstruction::World sites{f.land, {}};
+    GameCore::Rules::Cities::Instance listener{sites};
     listener.Initialize();
     std::string order;
     WorkerCityID expected = old;
@@ -197,7 +197,7 @@ void ownership_protection() {
 void lowland_rivers() {
     Fixture f;
     ResourceClimate resources;
-    climate::Manager c{resources, &f.yields};
+    GameCore::Game::Climate::Manager c{resources, &f.yields};
     c.effects.terrain = &f.b;
     c.coastal_types = {{0, 42, 43}, {1, 44, 45}};
     f.terrain_at(f.p.index, 1);
@@ -221,8 +221,8 @@ void lowland_rivers() {
           r.edges == std::array{true, true, false, true, true, true} &&
           r.flow == std::array<std::int8_t, 6>{3, 4, -1, 1, 2, 3},
           "snapshot preserves local rivers and adds reverse edges including repeated crossing bits");
-    const terrain::Manager terrain{c};
-    climate::Lowland cached{-1, -1};
+    const GameCore::Map::Terrain::Manager terrain{c};
+    Climate::Lowland cached{-1, -1};
     c.lowlands.front().flooded = true;
     c.lowlands.front().protected_from_flooding = true;
     check(!terrain.FillCache(f.p.index, nullptr) && terrain.FillCache(f.p.index, &cached) &&
@@ -243,12 +243,12 @@ void lowland_rivers() {
 void flood_notices() {
     Fixture f;
     ResourceClimate resources;
-    climate::Manager c{resources, &f.yields};
+    GameCore::Game::Climate::Manager c{resources, &f.yields};
     c.effects.terrain = &f.b;
     f.game.lists.majors = {0};
     c.lowlands = {{0, 1}, {0, 2}, {0, 3}};
     auto& sight = f.sight.EditVisibility(0);
-    sight.SetGroupVisibilityCount(visibility::combined, 2, 1);
+    sight.SetGroupVisibilityCount(Visibility::combined, 2, 1);
     std::string events;
     PlotCoord received{};
     c.effects.flood_notification = [&](Id owner, PlotCoord location, Id type, Id event) {
@@ -259,11 +259,11 @@ void flood_notices() {
     c.effects.report_flood = [&](Id owner) { check(owner == 0, "flood report player"); events += 'r'; };
     c.FloodCoast(0, 41);
     check(events.empty(), "visible foreign and unknown plots do not qualify");
-    sight.SetGroupRevealed(visibility::combined, 1, true);
+    sight.SetGroupRevealed(Visibility::combined, 1, true);
     c.FloodCoast(0, 41);
     check(events == "nr" && !received.IsValid(), "revealed-only notice hides coordinates");
     f.yields.plots[2].owner = f.yields.plots[3].owner = 0;
-    sight.SetGroupVisibilityCount(visibility::combined, 3, 1);
+    sight.SetGroupVisibilityCount(Visibility::combined, 3, 1);
     c.FloodCoast(0, 41);
     check(!f.gameplay.calls && !f.map_rng.calls, "flood notices use no random draws");
     check(events == "nrnr" && received == f.map.GetPlotXY(2), "first visible owned plot wins");
@@ -315,9 +315,9 @@ void feature_lists() {
 }
 
 void territory_stream() {
-    Map map(4, 4, false, false);
+    GameCore::Map::IInstance map(4, 4, false, false);
     const CityStream text{{map}, {}, {}, {}};
-    py::Definitions defs{};
+    GameCore::AI::ValueManager defs{};
     defs.features = {{0xabcdu}, {0xdeadbeefu}};
     const std::array<Hash, 4> classes{100, 200, 300, 0x74d79f02};
     const TerritoryStream stream{defs, classes, text};
@@ -415,7 +415,7 @@ void territory_stream() {
 }
 
 void territory_lifecycle() {
-    py::Definitions defs{};
+    GameCore::AI::ValueManager defs{};
     defs.features.resize(3);
     std::optional<Territory> storage(std::in_place);
     auto& t = *storage;
@@ -475,7 +475,7 @@ void territory_lifecycle() {
 }
 
 void territory_counts() {
-    py::Definitions defs{};
+    GameCore::AI::ValueManager defs{};
     defs.features.resize(2);
     Territory t;
     t.Initialize(2, TerrainClass::mountain, defs);
@@ -533,27 +533,27 @@ void territory_latitudes() {
     box.north = 1;
     check(edges.north == 5 && edges.south == 0 && edges.east == 9 && edges.west == 3,
           "boundaries are copied and returned by reference");
-    Map horizontal(12, 6, true, false);
+    GameCore::Map::IInstance horizontal(12, 6, true, false);
     Id top, bottom;
     t.GetTopAndBottomLatitudes(horizontal, &top, &bottom);
     check(top == 59 && bottom == 90 && t.GetMaxLatitude(horizontal) == 90 &&
           t.GetMinLatitude(horizontal) == 59, "truncate percentage before converting to absolute latitude");
-    Map vertical(12, 6, false, true);
+    GameCore::Map::IInstance vertical(12, 6, false, true);
     t.GetTopAndBottomLatitudes(vertical, &top, nullptr);
     t.GetTopAndBottomLatitudes(vertical, nullptr, &bottom);
     check(top == 180 && !bottom && t.GetMaxLatitude(vertical) == 180 && !t.GetMinLatitude(vertical),
           "vertical wrapping uses east and west divided by height, with optional outputs");
-    Map both(12, 6, true, true);
+    GameCore::Map::IInstance both(12, 6, true, true);
     t.GetTopAndBottomLatitudes(both, &top, &top);
     check(top == 90, "horizontal wrapping takes precedence and bottom output is written last");
-    Map flat(12, 6, false, false);
+    GameCore::Map::IInstance flat(12, 6, false, false);
     t.GetTopAndBottomLatitudes(flat, nullptr, nullptr);
     check(t.GetMinLatitude(flat) == 59, "unwrapped map uses north and south");
 }
 
 void territories() {
     Fixture f;
-    Territories sites{f.map};
+    GameCore::Map::Territory::Container sites{f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
     auto& t = sites.entries.try_emplace(19).first->second;
     t.Initialize(19, TerrainClass::water, f.defs);
@@ -579,8 +579,8 @@ void territories() {
 void territory_names() {
     Fixture f;
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
-    terrain::Manager m{climate};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    GameCore::Map::Terrain::Manager m{climate};
     auto& rng = f.gameplay;
     climate.lowlands = {{0, 1}};
     m.deserts.push_back({0, 15, 1});
@@ -656,46 +656,46 @@ void territory_names() {
 void discovery() {
     Fixture f;
     f.processor.players[0].valid = f.processor.players[1].valid = true;
-    f.config.slots[1] = init::Slot{3, 2, 2, init::barbarian};
+    f.config.slots[1] = GameCore::Configuration::Player::Instance{3, 2, 2, init::barbarian};
     f.grants.types = {{.hash = 0x3000}};
     f.grants.State(0);
     auto& scout = *f.grants.Create(0, 0x3000);
-    const NotificationTarget source{0, 1, scout.id};
+    const GameCore::Player::ComponentID source{0, 1, scout.id};
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
-    terrain::Manager m{climate};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    GameCore::Map::Terrain::Manager m{climate};
     m.Initialize(&f.map);
     m.thresholds = LabelThresholds{1, 1, 1, 1, 1};
     m.ever_alive_major_civs = {1, 2};
     m.mountain_names.definitions = {{8, "Peak"}, {9, "Range"}};
-    Territories sites{f.map};
+    GameCore::Map::Territory::Container sites{f.map};
     sites.by_plot.resize(f.map.GetPlotCount(), -1);
     auto& site = sites.entries.try_emplace(17).first->second;
     site.Initialize(17, TerrainClass::mountain, f.defs);
     site.ChangePlotCount(4);
     sites.SetAtPlot(f.p.index, site);
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     rivers.names.definitions = {{2, {}, "Brook"}, {3, {}, "Creek"}};
     RiverEdits{f.b, rivers}.SetWOfRiver(f.p, true, 4, 3);
     auto* river = rivers.EditRiverByID(3);
     Discovery listener{f.b, m, rivers, sites};
-    world::Volcanoes volcanoes;
+    World::Volcanoes volcanoes;
     f.b.volcanoes = &volcanoes;
     f.b.store_volcano_data = [](auto&) {};
     f.b.AddVolcano(f.p.index);
     f.b.AddNaturalWonderVolcano({4, 5}, 1);
-    check(std::get<const world::Volcano*>(f.b.GetVolcanoAt(f.p.index)) == &volcanoes.normal.front() &&
-          std::get<const world::NaturalWonderVolcano*>(f.b.GetVolcanoAt(5)) == &volcanoes.wonders.front() &&
+    check(std::get<const GameCore::Map::Feature::Volcano*>(f.b.GetVolcanoAt(f.p.index)) == &volcanoes.normal.front() &&
+          std::get<const GameCore::Map::Feature::NaturalWonderVolcano*>(f.b.GetVolcanoAt(5)) == &volcanoes.wonders.front() &&
           f.b.IsVolcano(4) && !f.b.IsVolcano(6), "volcano lookup by list and index");
     listener.volcano_names.definitions = {{0, "Reserved", {2}}, {1, "Cone", {1}}};
     check(listener.ChooseVolcanoName(1) == 1 && f.gameplay.calls == 1, "volcano fallback");
     listener.volcano_names.links = {{1, 0}};
     f.gameplay.Initialize(0);
     auto& volcano = volcanoes.normal.front();
-    f.defs.features[0].hash = init::MakeHash("FEATURE_FLOODPLAINS_PLAINS");
+    f.defs.features[0].hash = GameCore::Utilities::MakeHash("FEATURE_FLOODPLAINS_PLAINS");
     f.tile.feature = 0;
     std::vector<Hash> order;
-    listener.unit_volcano = [&](init::StartingUnit& unit, Id plot) {
+    listener.unit_volcano = [&](GameCore::Unit::Instance& unit, Id plot) {
         check(&unit == &scout && plot == f.p.index && f.b.IsVolcanoInGame(0) && !river->discovering_civ,
               "volcano assigned before unit signal and river");
         order.push_back(1);
@@ -713,7 +713,7 @@ void discovery() {
           site.GetName() == "Range" && f.gameplay.calls == 3 && f.gameplay.seed == 0xa70427df &&
           !f.map_rng.calls, "ordered discoveries");
     listener.DiscoverVolcano(f.p.index, 2);
-    f.defs.features[0].hash = init::MakeHash("FEATURE_GEOTHERMAL_FISSURE");
+    f.defs.features[0].hash = GameCore::Utilities::MakeHash("FEATURE_GEOTHERMAL_FISSURE");
     listener.OnPlotVisibilityChanged(f.p, 0, {0, 0, scout.id}, 0, true);
     check(volcano.discovering_civ == 1 && order.size() == 5 && order.back() == 0x8bed8ec4 &&
           f.gameplay.calls == 3 && m.mountains.size() == 1, "repeat reports without renaming");
@@ -776,7 +776,7 @@ void continents() {
           "empty bounds");
     check(!b.AddContinentInUse(-1) && !b.GetContinentInUse(-1) && !b.GetContinentInUse(7),
           "missing continent");
-    Continent local;
+    GameCore::Map::Continent::Instance local;
     local.SetContinentType(7);
     local.ChangePlotCount(INT32_MAX);
     local.ChangePlotCount(0);
@@ -1186,10 +1186,10 @@ void river_changes() {
 
 void river_membership() {
     Fixture f;
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     RiverEdits edit{f.b, rivers};
     const auto& p = f.p;
-    using D = map_turn::RiverDirection;
+    using D = MapTurn::RiverDirection;
     edit.SetNEOfRiver(p, true, 0);
     check(f.tile.river && !rivers.GetNumRivers(), "edge without ID");
     edit.SetNEOfRiver(p, true, 0, 6);
@@ -1340,7 +1340,7 @@ void layouts() {
     const std::vector<Id> both{p.index, east};
     b.features[2].tiles = 2;
     b.features[2].volcano = true;
-    world::Volcanoes volcanoes;
+    World::Volcanoes volcanoes;
     b.volcanoes = &volcanoes;
     f.build.tiles[p.index].area = 7;
     f.build.tiles[east].area = 8;
@@ -1369,17 +1369,17 @@ void layouts() {
 void eruption_cities() {
     Fixture f;
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
     climate.effects.terrain = &f.b;
-    map_turn::FeatureManager features{f.yields};
-    random_events::Manager events{climate};
+    GameCore::Map::Feature::Manager features{f.yields};
+    Simulation::RandomEvents::Manager events{climate};
     events.features = &features;
-    events.definitions = {{0, random_events::volcano}};
+    events.definitions = {{0, Simulation::RandomEvents::volcano}};
     auto& event = events.history.emplace_back();
     event.type = 0;
     event.start_turn = 15;
     event.current_plot = f.p.index;
-    world::Volcanoes sites;
+    World::Volcanoes sites;
     f.b.volcanoes = &sites;
     check(events.GetCurrentAffectedCities(15, sites).empty(), "missing volcano has no affected cities");
     f.b.store_volcano_data = [&](auto& site) { site.affected_plots = {f.neighbor(1), f.neighbor(1)}; };
@@ -1402,7 +1402,7 @@ void eruption_cities() {
 void volcano_sites() {
     Fixture f;
     auto& b = f.b;
-    world::Volcanoes sites;
+    World::Volcanoes sites;
     b.volcanoes = &sites;
     b.store_volcano_data = [&](auto& site) {
         check(site.type == -1 && site.active_since == -1 && site.discovering_civ == 0 &&

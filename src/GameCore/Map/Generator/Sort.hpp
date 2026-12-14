@@ -5,7 +5,7 @@
 #include <span>
 #include <vector>
 
-namespace c6::map_generation {
+namespace Simulation::MapGeneration {
 
 // XP2 partitions ranges larger than 28 before the final insertion pass.
 // Swaps across equal keys affect both starting regions and water territory IDs.
@@ -40,4 +40,4 @@ void sort_map_rows(std::vector<T>& rows, Compare before) {
     std::stable_sort(rows.begin(), rows.end(), before);
 }
 
-} // namespace c6::map_generation
+} // namespace Simulation::MapGeneration

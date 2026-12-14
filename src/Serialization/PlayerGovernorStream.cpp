@@ -8,12 +8,12 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using Id = governors::Int;
-using Hash = governors::Hash;
-using message_stream::Read;
-using message_stream::Write;
+using Id = Governors::Int;
+using Hash = Governors::Hash;
+using MessageStream::Read;
+using MessageStream::Write;
 
 template<class T>
 T take(std::istream& in) {
@@ -28,16 +28,16 @@ void count(std::ostream& out, std::size_t n) {
 }
 
 void write_city(std::ostream& out, WorkerCityID key) {
-    Write(out, NotificationTarget{std::int16_t(key.owner), 2, key.id});
+    Write(out, GameCore::Player::ComponentID{std::int16_t(key.owner), 2, key.id});
 }
 
 WorkerCityID read_city(std::istream& in) {
-    const auto key = take<NotificationTarget>(in);
+    const auto key = take<GameCore::Player::ComponentID>(in);
     if (key.type != 2) throw std::invalid_argument("expected governor city ID");
     return {key.owner, key.id};
 }
 
-void check_promotions(const governors::Governors& state, const governors::Instance& g) {
+void check_promotions(const GameCore::Player::Governors& state, const GameCore::Governor::Instance& g) {
     if (g.promotions.size() != state.rules.promotions.size())
         throw std::invalid_argument("governor promotion definitions differ from storage");
 }
@@ -124,7 +124,7 @@ void PlayerGovernorStream::SkipTypes(std::istream& in) const {
 Id PlayerGovernorStream::PromotionIndex(Hash key) const {
     const auto& defs = state.rules.promotions;
     if (key < defs.size()) return Id(key);
-    const auto it = std::ranges::find(defs, key, &governors::Promotion::hash);
+    const auto it = std::ranges::find(defs, key, &Governors::Promotion::hash);
     return it == defs.end() ? -1 : Id(it - defs.begin());
 }
 
@@ -191,7 +191,7 @@ std::ostream& PlayerGovernorStream::WriteInstance(std::ostream& out, const Insta
     Write(out, Id{16});
     Write(out, g.id);
     WriteType(out, g.type);
-    message_stream::WriteString(out, g.name);
+    MessageStream::WriteString(out, g.name);
     write_city(out, g.assigned);
     for (Id value : {g.owner, g.turns_on_site, g.pressure, g.domestic, g.foreign, g.domestic_once, g.foreign_once})
         Write(out, value);
@@ -219,7 +219,7 @@ std::istream& PlayerGovernorStream::ReadInstance(std::istream& in, Instance& g) 
     const auto field = [&](Id since) { return version >= since ? take<Id>(in) : 0; };
     Read(in, g.id);
     ReadType(in, g.type);
-    message_stream::ReadString(in, g.name);
+    MessageStream::ReadString(in, g.name);
     g.assigned = read_city(in);
     Read(in, g.owner);
     Read(in, g.turns_on_site);
@@ -301,9 +301,9 @@ std::istream& PlayerGovernorStream::ReadContainer(std::istream& in) const {
         if ((governor.id & 0xffff) != slot)
             throw std::invalid_argument("governor ID differs from slot");
     }
-    if (tag >= max_slots) state.generation = recycled_stream::generation(in);
+    if (tag >= max_slots) state.generation = RecycledStream::generation(in);
     if (tag == container_version) {
-        const auto links = recycled_stream::links(in, used, active, state.instances.size());
+        const auto links = RecycledStream::links(in, used, active, state.instances.size());
         state.free_slots.assign(links.begin(), links.end());
     }
     state.sync();
@@ -341,4 +341,4 @@ std::istream& PlayerGovernorStream::ReadGovernors(std::istream& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

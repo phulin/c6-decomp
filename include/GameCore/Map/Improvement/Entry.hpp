@@ -2,16 +2,21 @@
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 
-namespace c6 { struct ClanEntry; }
-namespace c6::village { struct GoodyHut; }
-namespace c6::stats { struct Stats; }
+namespace Simulation { struct ClanEntry; }
+namespace GameCore::Player {
 
-namespace c6::improvement_entry {
+struct Goody_Hut;
 
-using initialization::Id;
-using initialization::Hash;
-using initialization::StartingUnit;
-using Plot = Map::Plot;
+struct Stats;
+
+} // namespace GameCore::Player
+
+namespace Simulation::ImprovementEntry {
+
+using Initialization::Id;
+using Initialization::Hash;
+
+using Plot = GameCore::Map::IInstance::Plot;
 
 // The first pass charges health and signals per living owner. The second pass
 // adjusts visibility counters and the property used by end-of-turn healing.
@@ -21,27 +26,27 @@ struct Damage {
 };
 
 struct Rules {
-    builder::World& build;
-    const movement::Relations& relations;
-    combat::HealthEffects& health;
-    std::array<stats::Stats*, 64> stats{};
+    GameCore::Map::Improvement::Builder& build;
+    const Simulation::Movement::Relations& relations;
+    Combat::HealthEffects& health;
+    std::array<GameCore::Player::Stats*, 64> stats{};
     bool clans_active = false;
     ClanEntry* clans = nullptr;
-    std::array<village::GoodyHut*, 64> villages{};
+    std::array<GameCore::Player::Goody_Hut*, 64> villages{};
     std::function<void(const Plot&, Hash)> visibility_report{};
     std::function<void(const TurnUnit&, Id owner, Id damage)> damage_signal{};
-    std::function<void(StartingUnit&, const Plot&)> enter_camp{};
-    std::function<void(StartingUnit*, const Plot&, Id improvement)> village{};
-    std::function<void(StartingUnit*, const Plot&, Id improvement)> activated{};
-    std::function<void(StartingUnit*, const Plot&, Id improvement, Id owner, Id gold)> removed{};
-    std::function<void(Id improvement, StartingUnit&)> cleared{};
+    std::function<void(GameCore::Unit::Instance&, const Plot&)> enter_camp{};
+    std::function<void(GameCore::Unit::Instance*, const Plot&, Id improvement)> village{};
+    std::function<void(GameCore::Unit::Instance*, const Plot&, Id improvement)> activated{};
+    std::function<void(GameCore::Unit::Instance*, const Plot&, Id improvement, Id owner, Id gold)> removed{};
+    std::function<void(Id improvement, GameCore::Unit::Instance&)> cleared{};
 
     void HandleImprovementVisUpdates(const Plot*, Id change);
     void ApplyDamageAt(Damage&, const Plot* other, const Plot& center, Id player, Id change);
     Id UnitTakeMovementDamage(TurnUnit*, PlotCoord previous);
-    bool UnitActivateImprovement(StartingUnit*, const Plot*);
-    void UnitMoved(StartingUnit&, PlotCoord previous);
-    void placed(Id owner, movement::Id unit, PlotCoord previous);
+    bool UnitActivateImprovement(GameCore::Unit::Instance*, const Plot*);
+    void UnitMoved(GameCore::Unit::Instance&, PlotCoord previous);
+    void placed(Id owner, Simulation::Movement::Id unit, PlotCoord previous);
 };
 
-} // namespace c6::improvement_entry
+} // namespace Simulation::ImprovementEntry

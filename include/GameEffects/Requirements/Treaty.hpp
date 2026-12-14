@@ -4,22 +4,22 @@
 
 #include "GameEffects/Requirements/Relation.hpp"
 
-namespace c6::deals { class Manager; }
-namespace c6::diplomacy { struct ProposalEffects; }
-namespace c6::modifiers { class RequirementSystem; }
+namespace GameCore::Diplomacy::Deal { class Manager; }
+namespace Simulation::Diplomacy { struct ProposalEffects; }
+namespace GameEffects { class RequirementSystem; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct TreatySignals {
     PlayerQueries players;
     RelationQueries& world;
-    const deals::Manager& deals;
-    const diplomacy::ProposalEffects& promises;
+    const GameCore::Diplomacy::Deal::Manager& deals;
+    const Diplomacy::ProposalEffects& promises;
     RelationQueries::Pair friendship{}, pact{}, pact_ended{}, delegation{}, delegation_ended{};
     RelationQueries::Pair demand{}, denounced{}, denounce_ended{}, spy_detected{};
     RelationQueries::Pair borders{}, borders_ended{}, embassy{}, embassy_ended{};
     std::function<std::int32_t(const Parameters&)> grace_period_q8{};
-    bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name);
+    bool Register(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name);
 };
 
 struct TreatyRequirement : RelationRequirement {
@@ -31,15 +31,19 @@ protected:
     bool Matches(const Object&, const PlayerView*) const;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2373f10
 // Linux XP2 RVA 0x2373f70
-struct Ally final : TreatyRequirement {
+struct Ally final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x24fc750
-    explicit Ally(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit Ally(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerTurnStart(const PlayerView* player);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -47,13 +51,13 @@ public:
 
 // Linux XP2 RVA 0x2378520
 // Linux XP2 RVA 0x23785a0
-struct DeclaredFriend final : TreatyRequirement {
+struct DeclaredFriend final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x25092d0
-    explicit DeclaredFriend(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit DeclaredFriend(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerTurnStart(const PlayerView* player);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
     void OnDeclareFriendship(View first, View second);
 
 public:
@@ -62,12 +66,12 @@ public:
 
 // Linux XP2 RVA 0x2378860
 // Linux XP2 RVA 0x23788e0
-struct DefensivePact final : TreatyRequirement {
+struct DefensivePact final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x2509b00
-    explicit DefensivePact(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit DefensivePact(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnDefensivePactEstablished(View first, View second);
 
 public:
@@ -76,12 +80,12 @@ public:
 
 // Linux XP2 RVA 0x2378b80
 // Linux XP2 RVA 0x2378c00
-struct Delegation final : TreatyRequirement {
+struct Delegation final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x250a330
-    explicit Delegation(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit Delegation(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnDelegationEstablished(View first, View second);
 
 public:
@@ -90,12 +94,12 @@ public:
 
 // Linux XP2 RVA 0x2378e20
 // Linux XP2 RVA 0x2378e80
-struct DemandReceived final : TreatyRequirement {
+struct DemandReceived final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x250ab50
-    explicit DemandReceived(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit DemandReceived(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnDemandReceived(View first, View second);
 
 public:
@@ -104,12 +108,12 @@ public:
 
 // Linux XP2 RVA 0x2379160
 // Linux XP2 RVA 0x23791e0
-struct Denounced final : TreatyRequirement {
+struct Denounced final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x250b370
-    explicit Denounced(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit Denounced(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayerDenounced(View first, View second);
     void OnPlayerDenounceEnded(View first, View second);
 
@@ -119,13 +123,13 @@ public:
 
 // Linux XP2 RVA 0x2379400
 // Linux XP2 RVA 0x2379460
-struct DenouncedFriend final : TreatyRequirement {
+struct DenouncedFriend final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x250bb90
-    explicit DenouncedFriend(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit DenouncedFriend(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnPlayerTurnStart(const PlayerView* player);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -133,12 +137,12 @@ public:
 
 // Linux XP2 RVA 0x2379aa0
 // Linux XP2 RVA 0x2379b00
-struct EspionageIntrusionDetected final : TreatyRequirement {
+struct EspionageIntrusionDetected final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x250d3a0
-    explicit EspionageIntrusionDetected(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit EspionageIntrusionDetected(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnEspionageDetected(View first, View second);
 
 public:
@@ -147,12 +151,12 @@ public:
 
 // Linux XP2 RVA 0x237ab90
 // Linux XP2 RVA 0x237abf0
-struct HadFriendlyMeeting final : TreatyRequirement {
+struct HadFriendlyMeeting final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x25115d0
-    explicit HadFriendlyMeeting(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit HadFriendlyMeeting(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnPlayersMet(View first, View second);
 
 public:
@@ -161,15 +165,15 @@ public:
 
 // Linux XP2 RVA 0x237b100
 // Linux XP2 RVA 0x237b1b0
-struct OpenBorders final : TreatyRequirement {
+struct OpenBorders final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x25125d0
-    explicit OpenBorders(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit OpenBorders(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     Int GetTurnsSinceOpenBordersEnded(Int context, Int subject) const;
     void OnOpenBordersEstablished(View first, View second);
-    void OnPlayerTurnStarted(const PlayerView* player);
+    void OnPlayerTurnStarted(const Simulation::Requirements::PlayerView* player);
 private:
     Int grace_ = 0;
 
@@ -179,16 +183,16 @@ public:
 
 // Linux XP2 RVA 0x23915e0
 // Linux XP2 RVA 0x2391660
-struct ResidentEmbassy final : TreatyRequirement {
+struct ResidentEmbassy final : Simulation::Requirements::TreatyRequirement {
     // Linux XP2 RVA 0x254f6d0
-    explicit ResidentEmbassy(TreatySignals& events) : TreatyRequirement(events) {}
+    explicit ResidentEmbassy(Simulation::Requirements::TreatySignals& events) : Simulation::Requirements::TreatyRequirement(events) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     void OnResidentEmbassyEstablished(View first, View second);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

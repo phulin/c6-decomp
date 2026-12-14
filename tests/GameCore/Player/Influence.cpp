@@ -7,9 +7,9 @@
 
 namespace {
 
-using namespace c6::influence;
+using namespace Simulation::Influence;
 
-const Government governments[] = {{1, 100, 1}, {3, 100, 1}, {5, 150, 2}};
+const GameCore::Definition::Government governments[] = {{1, 100, 1}, {3, 100, 1}, {5, 150, 2}};
 constexpr Player owner{0, true, CivilizationLevel{true, false}};
 
 Context Inputs() {
@@ -21,7 +21,7 @@ void Check(bool value, const char* message) {
 }
 
 void ConstructionAndNotification() {
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     Check(!p.initialized && p.GetPlayer() == none && p.IsGivingTokensConsidered() &&
           !p.points_earned_q8 && !p.base_points_per_turn_q8 && !p.not_earning_points &&
           !p.points_threshold && !p.tokens_per_threshold && !p.tokens_to_give &&
@@ -33,7 +33,7 @@ void ConstructionAndNotification() {
     Check(unbound, "unbound influence has no player");
     p.owner = 12;
     int calls = 0;
-    p.CheckSendTokenNotification([&](const PlayerInfluence& state, Signal signal) {
+    p.CheckSendTokenNotification([&](const GameCore::Player::Influence& state, Signal signal) {
         Check(&state == &p && state.GetPlayer() == 12 && std::uint32_t(signal) == 0x579b28d1,
               "send to the owner even with no available token");
         ++calls;
@@ -45,7 +45,7 @@ void ConstructionAndNotification() {
 
 void ArchivedRoundsAndGovernment() {
     const auto c = Inputs();
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     p.OnGovernmentEnacted(c, 0, 0);
     for (int round = 0; round <= 24; ++round) {
         if (round) p.AccrueTurn(c);
@@ -66,7 +66,7 @@ void ArchivedRoundsAndGovernment() {
 
 void Eligibility() {
     auto c = Inputs();
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     p.OnGovernmentEnacted(c, 0, 0);
     p.SetPointsEarned(c, 100 * 256);
     Check(CanGiveInfluence(owner) && !CanReceiveInfluence(owner), "major level");
@@ -154,7 +154,7 @@ struct Envoys final : EnvoyEffects {
 };
 
 void FreeToken() {
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     p.duplicate_first_tokens = 2;
     p.duplicate_tokens_when_rival_government = 3;
     p.duplicate_tokens_when_trade_route_to = 4;
@@ -205,11 +205,11 @@ void FreeToken() {
 }
 
 void PaidToken() {
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     Recipient target{{Envoys::city_state, true, CivilizationLevel{false, true}}, {}, true};
     Envoys effects;
     std::vector<Signal> signals;
-    Observer observe = [&](const PlayerInfluence& state, Signal signal) {
+    Observer observe = [&](const GameCore::Player::Influence& state, Signal signal) {
         Check(effects.logged == false && state.tokens_to_give == 1, "debit after delivery and log");
         signals.push_back(signal);
     };
@@ -233,7 +233,7 @@ void PaidToken() {
 }
 
 void TokenModifiers() {
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     p.points_earned_q8 = 257;
     p.points_threshold = 200;
     p.tokens_per_threshold = 4;
@@ -288,7 +288,7 @@ void TokenModifiers() {
 
 void Rates() {
     auto c = Inputs();
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     p.SetBasePointsPerTurn(257);
     constexpr Id suzerains[] = {3, none, 0, 3, 2};
     c.alive_suzerains = suzerains;
@@ -322,7 +322,7 @@ struct Step {
 
 void Awards() {
     auto c = Inputs();
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     p.SetPointsThreshold(10);
     p.SetTokensPerThreshold(2);
     p.SetBasePointsPerTurn(1);
@@ -330,7 +330,7 @@ void Awards() {
     p.CheckForTokensEarned(c);
     Check(!p.tokens_to_give && p.points_earned_q8 == 2559, "one Q8 unit short");
     std::vector<Step> steps;
-    Observer observe = [&](const PlayerInfluence& state, Signal signal) {
+    Observer observe = [&](const GameCore::Player::Influence& state, Signal signal) {
         steps.push_back({signal, state.points_earned_q8, state.tokens_to_give,
                          state.giving_tokens_considered});
     };
@@ -391,11 +391,11 @@ void Awards() {
 void GovernmentChanges() {
     auto c = Inputs();
     c.speed_cost_percent = 67;
-    PlayerInfluence p;
+    GameCore::Player::Influence p;
     p.SetBasePointsPerTurn(128);
     p.SetPointsEarned(c, 201 * 256);
     std::vector<int> order;
-    Observer observe = [&](const PlayerInfluence& s, Signal signal) {
+    Observer observe = [&](const GameCore::Player::Influence& s, Signal signal) {
         if (signal == Signal::InfluenceChanged)
             order.push_back(s.base_points_per_turn_q8 + s.points_threshold + s.tokens_per_threshold);
         if (signal == Signal::SendTokenNotification) order.push_back(-1);

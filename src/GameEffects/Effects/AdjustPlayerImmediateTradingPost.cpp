@@ -13,16 +13,16 @@ const char* AdjustPlayerImmediateTradingPost::GetTypeName() { return "EFFECT_ADJ
 void AdjustPlayerImmediateTradingPost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x258ec10
-AdjustPlayerImmediateTradingPost::AdjustPlayerImmediateTradingPost(c6::modifiers::WorldBindings& bindings) : PlayerEffect(bindings) {}
+AdjustPlayerImmediateTradingPost::AdjustPlayerImmediateTradingPost(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x24362d0
 AdjustPlayerImmediateTradingPost::~AdjustPlayerImmediateTradingPost() = default;
 
 // Linux XP2 RVA 0x23a78f0
-bool AdjustPlayerImmediateTradingPost::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
+bool AdjustPlayerImmediateTradingPost::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
     arguments.functions = data_.functions;
-    m_iImmediateTradingPost = c6::FixedPointT<8>::AsInt(arguments.GetNumericValue("ImmediateTradingPost", 0));
+    m_iImmediateTradingPost = FixedPointT<8>::AsInt(arguments.GetNumericValue("ImmediateTradingPost", 0));
     return true;
 }
 

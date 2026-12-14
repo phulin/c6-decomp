@@ -13,9 +13,9 @@ void storm_ids();
 namespace {
 using StormIDs = std::vector<GameCore::StormID>;
 
-using namespace c6;
-using namespace c6::weather;
-namespace re = c6::random_events;
+using namespace Simulation;
+using namespace Simulation::Weather;
+namespace re = Simulation::RandomEvents;
 using Plots = std::vector<Id>;
 
 void check(bool ok, const char* message) {
@@ -23,15 +23,15 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    Map grid{5, 5, false, false};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules map{grid, defs};
+    GameCore::Map::IInstance grid{5, 5, false, false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields map{grid, defs};
     ResourceClimate resources{};
-    climate::Manager atmosphere{resources, &map};
+    GameCore::Game::Climate::Manager atmosphere{resources, &map};
     re::Manager events{atmosphere};
-    Manager w{events};
-    world::RandomEvents world{};
-    Random rng{};
+    GameCore::Game::Climate::ClimateData w{events};
+    World::RandomEvents world{};
+    GameCore::Random rng{};
     std::vector<std::pair<Id, Notice>> sent{};
     std::vector<Hash> reported{};
 
@@ -53,44 +53,44 @@ struct Fixture {
 };
 
 void weather_records() {
-    Storm storm;
+    GameCore::Game::Climate::Storm storm;
     check(storm.type == -1 && storm.start_turn == 0 && storm.severity == -1 && storm.active &&
           storm.endpoints.empty() && storm.affected.empty() && storm.name.empty(), "storm defaults");
     storm = {2, 4, 6, 8, 5, 1, {6, 8}, {5, 6}, "Gale", false};
-    Storm second{storm};
+    GameCore::Game::Climate::Storm second{storm};
     second.endpoints[1] = 9;
     second.affected[0] = 4;
     second.name[0] = 'D';
     check(storm.endpoints[1] == 8 && storm.affected[0] == 5 && storm.name == "Gale",
           "storm copy retains separate path, hits and name");
-    Storm moved{std::move(second)};
+    GameCore::Game::Climate::Storm moved{std::move(second)};
     check(moved.type == 2 && moved.start_turn == 4 && moved.start_plot == 6 &&
           moved.current_plot == 8 && moved.direction == 5 && !moved.active && moved.severity == 1 &&
           moved.endpoints == Plots{6, 9} && moved.affected == Plots{4, 6} && moved.name == "Dale",
           "storm move retains direction and history");
 
-    Drought drought;
+    GameCore::Game::Climate::Drought drought;
     check(drought.type == -1 && drought.start_turn == 0 && drought.severity == -1 &&
           drought.active && drought.plots.empty() && drought.name.empty(), "drought defaults");
     drought = {3, 2, 7, 12, 8, 4, {7, 8}, "Delta", false, 5};
-    Drought dry{drought};
+    GameCore::Game::Climate::Drought dry{drought};
     dry.plots[1] = 9;
     dry.name.clear();
     check(drought.plots[1] == 8 && drought.name == "Delta", "independent drought copy");
-    Drought last{std::move(dry)};
+    GameCore::Game::Climate::Drought last{std::move(dry)};
     check(last.type == 3 && last.start_turn == 2 && last.start_plot == 7 && last.end_turn == 12 &&
           last.current_plot == 8 && last.severity == 4 && !last.active && last.plots == Plots{7, 9} &&
           last.name.empty() && last.yield_index == 5, "drought move retains duration and projection");
 
-    OneOff event;
+    GameCore::Game::Climate::OneOff event;
     check(event.type == -1 && event.start_turn == 0 && event.severity == -1 &&
           event.plots.empty() && event.name.empty(), "one-off defaults");
     event = {9, 5, 6, 3, {6, 6, 4}, "Fire"};
-    OneOff copy{event};
+    GameCore::Game::Climate::OneOff copy{event};
     copy.plots.pop_back();
     copy.name[0] = 'W';
     check(event.plots.size() == 3 && event.name == "Fire", "independent one-off copy");
-    OneOff final_event{std::move(copy)};
+    GameCore::Game::Climate::OneOff final_event{std::move(copy)};
     check(final_event.type == 9 && final_event.start_turn == 5 && final_event.start_plot == 6 &&
           final_event.severity == 3 && final_event.plots == Plots{6, 6} && final_event.name == "Wire",
           "one-off move preserves duplicates");
@@ -315,8 +315,8 @@ void tile_visitors() {
     const StormCandidate storm{w, 0};
     const DroughtCandidate drought{w, 1};
     const OneOffCandidate one_off{w, 2};
-    const Drought dry{1, 0, 1, 3, 1, 0};
-    const OneOff fire{2, 0, 1, 1};
+    const GameCore::Game::Climate::Drought dry{1, 0, 1, 3, 1, 0};
+    const GameCore::Game::Climate::OneOff fire{2, 0, 1, 1};
     const DroughtFootprint dry_tiles{w, dry};
     const OneOffFootprint fire_tiles{w, fire};
     check(storm(1) && drought(1) && one_off(1) && dry_tiles(1) && fire_tiles(1),
@@ -365,7 +365,7 @@ void footprints() {
     check(w.FindRequiredTilesAroundPlot(12, 5, [](Id p) { return p != 11 && p != 6; }, plots)
           && plots == Plots{12, 7, 13, 17}, "wrap appends only first prefix tile");
 
-    Storm site{0, 1, 12, 12, 2, 1};
+    GameCore::Game::Climate::Storm site{0, 1, 12, 12, 2, 1};
     check(site.GetTurnEndPlot() == -1 && w.GetStormPlots(site) == Plots{12, 17, 16},
           "three-hex footprint independent of wind");
     f.events.definitions[0].hexes = 7;
@@ -395,15 +395,15 @@ void selection() {
     rows[2].avoid_territory = false;
     rows[2].target_cities = true;
     check(!w.IsValidOneOffTile(2, 12), "target city required");
-    f.defs.districts = {{plot_yield::city_center}};
-    plot_yield::DistrictState district{0};
+    f.defs.districts = {{PlotYield::city_center}};
+    PlotYield::DistrictState district{0};
     tile.district = &district;
     check(w.IsValidOneOffTile(2, 12) && w.ScoreOneOffPlot(2, 12, 1) == 1 &&
           w.ChooseOneOffStartPlot(2, f.rng) == 12 && f.rng.calls == 1, "single city draw");
     tile.impassable = true;
     check(w.ChooseOneOffStartPlot(2, f.rng) == -1 && f.rng.calls == 1, "no target");
     rows[2].global = true;
-    const OneOff site{2, 1, -1, 1};
+    const GameCore::Game::Climate::OneOff site{2, 1, -1, 1};
     check(w.ChooseOneOffStartPlot(2, f.rng) == 0 && f.rng.calls == 1 &&
           w.ComputeOneOffPlots(site, -1).size() == 25, "global skips selection");
     tile.feature = -1;
@@ -460,7 +460,7 @@ void winds_and_names() {
     check(w.GetStormNearestPlayer(12) == 4 && w.GetDroughtName(12) == "North" &&
           w.GetOneOffName(12) == "North", "major vs all player tie");
     f.map.plots[12].owner = 2;
-    w.effects.citizen_name = [&](Id player, Random& rng) {
+    w.effects.citizen_name = [&](Id player, GameCore::Random& rng) {
         check(&rng == &f.rng && player == 2, "owner and shared gameplay");
         rng.Get(1);
         return "Storm";
@@ -503,16 +503,16 @@ void storm_effects() {
     f.map.plots[17].terrain = 15;
     f.map.plots[16].impassable = true;
     f.atmosphere.lowlands = {{1, 12}};
-    Storm site{0, 1, 12, 12, 0, 1};
+    GameCore::Game::Climate::Storm site{0, 1, 12, 12, 0, 1};
     Id fertility = 2;
     Damage damage{1, 2, 3};
-    f.events.effects.deal_damage = [&](Id id, Id plot, re::DamageByPlayer& players, Random& rng) {
+    f.events.effects.deal_damage = [&](Id id, Id plot, GameCore::Game::PlayerRandomDamageArray& players, GameCore::Random& rng) {
         check(id == 1 && plot == 12 && rng.calls == 1, "lowland override");
         players[2] = {1, 2, 3};
         players[19].tiles = 300;
     };
     Id signals = 0;
-    f.events.effects.damage_signal = [&](Id type, const re::DamageByPlayer& players) {
+    f.events.effects.damage_signal = [&](Id type, const GameCore::Game::PlayerRandomDamageArray& players) {
         if (!signals++) check(type == 0 && players.at(2).fertility == 1, "owner fertility signal");
     };
     w.ApplyStormEffects(site, 50, 2, damage, fertility, f.rng);
@@ -617,7 +617,7 @@ void droughts() {
     auto& w = f.w;
     f.events.economic = Economic{150};
     f.events.definitions[1].damage = {{4, 100, 0, 0, 0, 0}};
-    f.events.effects.deal_damage = [&](Id, Id, re::DamageByPlayer& players, Random&) {
+    f.events.effects.deal_damage = [&](Id, Id, GameCore::Game::PlayerRandomDamageArray& players, GameCore::Random&) {
         ++players[4].tiles;
     };
     f.atmosphere.lowlands = {{1, 12}};
@@ -625,7 +625,7 @@ void droughts() {
     f.atmosphere.fertility_removal_chance = 100;
     w.alive_majors = {2, 4};
     w.effects.revealed = [](Id p, Id plot) { return p == 2 && plot == 17; };
-    Drought example{1, 7, 12, 11, 12, 1};
+    GameCore::Game::Climate::Drought example{1, 7, 12, 11, 12, 1};
     check(example.GetTurnEndPlot() == -1 &&
           w.ComputeDroughtPlots(example) == Plots{12, 17, 16}, "computed drought");
     example.plots = {12};
@@ -663,11 +663,11 @@ void one_offs() {
     row.damage = {{1, 0, 0, 0, {}, 100}};
     row.improvements = {-1, 3, 4};
     f.atmosphere.lowlands = {{2, 12}};
-    f.events.effects.deal_damage = [&](Id, Id plot, re::DamageByPlayer& players, Random&) {
+    f.events.effects.deal_damage = [&](Id, Id plot, GameCore::Game::PlayerRandomDamageArray& players, GameCore::Random&) {
         check(f.map.plots[plot].feature == 1, "feature before damage");
         ++players[4].units;
     };
-    OneOff site{2, 3, 12, 0, {12}};
+    GameCore::Game::Climate::OneOff site{2, 3, 12, 0, {12}};
     check(w.ComputeOneOffPlots(site, 12) == Plots{12}, "one-off footprint");
     Damage damage;
     Id fertility = 0;
@@ -701,11 +701,11 @@ void notifications() {
     f.events.definitions.push_back({.type=3, .effect_operator=re::solar_flare, .global=true});
     w.alive_majors = {4, 2};
     w.effects.revealed = [](Id player, Id plot) { return player == 2 && plot == 13; };
-    w.SendNotification(OneOff{2, 3, 11, 0, {11}}, 3, {}, 5);
+    w.SendNotification(GameCore::Game::Climate::OneOff{2, 3, 11, 0, {11}}, 3, {}, 5);
     check(w.pending.empty(), "minimum turn");
-    for (Id plot : {11, 13, 12}) w.SendNotification(OneOff{2, 3, plot, 0, {plot}}, 4, {1, 2, 3}, 4);
-    w.SendNotification(OneOff{2, 3, 13, 0, {13}}, 5, {}, 9);
-    w.SendNotification(OneOff{3, 3, 11, 0, {0, 1}}, 3, {}, 9);
+    for (Id plot : {11, 13, 12}) w.SendNotification(GameCore::Game::Climate::OneOff{2, 3, plot, 0, {plot}}, 4, {1, 2, 3}, 4);
+    w.SendNotification(GameCore::Game::Climate::OneOff{2, 3, 13, 0, {13}}, 5, {}, 9);
+    w.SendNotification(GameCore::Game::Climate::OneOff{3, 3, 11, 0, {0, 1}}, 3, {}, 9);
     check(w.pending.size() == 3 && w.pending[1].damage.tiles == 2 &&
           w.pending[1].damage.units == 6 && w.pending[2].plot == 0, "last matching group");
     w.pending.push_back({12, 99});
@@ -722,10 +722,10 @@ void notifications() {
 void continuation() {
     Fixture f;
     auto& w = f.w;
-    HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     record.start_turn = 5;
     f.atmosphere.events.push_back({3, 420, 13, 0});
-    f.events.definitions.push_back({3, climate::sea_level});
+    f.events.definitions.push_back({3, Climate::sea_level});
     w.TriggerEvent({3}, record, f.rng);
     check(f.atmosphere.last_sea_level_points == 13 && f.rng.calls == 0, "shared sea dispatch");
     f.events.ApplyEvent(f.world, {3}, 5, f.rng);
@@ -744,7 +744,7 @@ void continuation() {
         if (hash == 0xa5168c8e) order.push_back(1);
         if (hash == 0x21e62149 && path.empty()) order.push_back(2);
     };
-    f.events.effects.damage_signal = [&](Id type, const re::DamageByPlayer&) { order.push_back(type+1); };
+    f.events.effects.damage_signal = [&](Id type, const GameCore::Game::PlayerRandomDamageArray&) { order.push_back(type+1); };
     w.ContinueEvents(6, f.rng);
     check(order == Plots{1, 2, 3, 3, 3, 3, 3} && f.rng.calls == 0, "ordered continuation");
     w.ContinueEvents(7, f.rng);
@@ -778,7 +778,6 @@ int main() {
         return 1;
     }
 }
-
 
 // XP2 test 0x2730720 Drought::operator=
 // XP2 test 0x2730790 Drought::operator=

@@ -1,12 +1,12 @@
 #include "GameCore/Definition/AiEvent.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8770
 void AiEvent::SetEventType(const char* eventType) {
     m_EventType = eventType ? eventType : "";
-    m_EventTypeHash = eventType ? c6::initialization::MakeHash(eventType) : 0;
+    m_EventTypeHash = eventType ? GameCore::Utilities::MakeHash(eventType) : 0;
 }
 
 // Linux XP2 RVA 0x2221480

@@ -4,19 +4,19 @@
 
 namespace GameEffects::Collections {
 
-class OwnerPlayer final : public c6::modifiers::collections::RosterCollection {
+class OwnerPlayer final : public Simulation::Modifiers::Collections::RosterCollection {
 public:
-    explicit OwnerPlayer(c6::modifiers::collections::Roster&);
+    explicit OwnerPlayer(Simulation::Modifiers::Collections::Roster&);
     OwnerPlayer(const OwnerPlayer&) = delete;
     OwnerPlayer& operator=(const OwnerPlayer&) = delete;
     ~OwnerPlayer() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
 
 private:
-    c6::modifiers::Object m_Object;
+    Simulation::Modifiers::Object m_Object;
 };
 
 } // namespace GameEffects::Collections

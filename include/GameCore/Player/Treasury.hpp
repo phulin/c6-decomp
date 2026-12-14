@@ -15,9 +15,9 @@
 #include <utility>
 #include <vector>
 
-namespace c6 {
+namespace Simulation {
 
-namespace initialization { struct TreasuryStream; }
+namespace Initialization { struct TreasuryStream; }
 
 struct DistrictUpkeep {
     std::int32_t cost;
@@ -27,12 +27,22 @@ struct DistrictUpkeep {
 
 struct CityYields;
 struct CityPurchase;
-struct DistrictProduction;
-namespace found_city { struct Record; }
-namespace climate { struct Manager; }
-namespace unit_lifetime { struct Manager; }
-namespace stats { struct Stats; }
-namespace score { struct Player; }
+}
+
+namespace GameCore::City {
+
+struct Districts;
+
+struct Instance;
+
+} // namespace GameCore::City
+
+namespace GameCore::Game::Climate { struct Manager; }
+namespace GameCore::Unit { struct Manager; }
+namespace GameCore::Player { struct Stats; }
+
+namespace Simulation {
+namespace Score { struct Player; }
 
 struct BuildingUpkeep {
     std::int32_t cost;
@@ -41,7 +51,11 @@ struct BuildingUpkeep {
 
 struct TrainingDefinition;
 struct BuildingDefinition;
-struct TagRepository;
+}
+
+namespace GameCore::Tag { struct Repository; }
+
+namespace Simulation {
 
 struct GoldDefinitions {
     std::size_t units, buildings, districts, terrains;
@@ -54,43 +68,47 @@ struct GoldResetScalars {
     std::int32_t gold_per_citizen = 0;
 };
 
-struct CityGold {
+}
+
+namespace GameCore::City {
+
+struct Gold {
     std::int32_t yield_q8 = 0;
     std::int32_t siphoned_gold = 0;  // Outstanding loss, in whole gold.
     std::span<const std::int32_t> building_costs{};
-    std::span<const DistrictUpkeep> districts{};
-    const CityYields* rates = nullptr;
+    std::span<const Simulation::DistrictUpkeep> districts{};
+    const Simulation::CityYields* rates = nullptr;
     std::int32_t park_tourism = 0;
 
     // A bound record replaces building_costs. The district binding replaces
     // the presence and pillage flags but still uses the supplied costs.
-    const found_city::Record* record = nullptr;
-    std::span<const BuildingUpkeep> buildings{};
-    const climate::Manager* climate = nullptr;
-    const DistrictProduction* district_state = nullptr;
+    const Instance* record = nullptr;
+    std::span<const Simulation::BuildingUpkeep> buildings{};
+    const GameCore::Game::Climate::Manager* climate = nullptr;
+    const Districts* district_state = nullptr;
     std::vector<std::int32_t> unit_discount{}, building_discount{};
     std::vector<std::int32_t> unit_faith{}, building_faith{};
     std::vector<std::int32_t> district_discount{}, terrain_modifiers{};
     std::int32_t plot_cost_modifier = 0, gold_per_citizen = 0;
     bool purchase_districts = false;
 
-    [[nodiscard]] static CityGold Construct() noexcept;
-    ~CityGold();
-    CityGold& operator=(const CityGold&);
-    void Reset(GoldResetScalars = {});
-    void Initialize(const found_city::Record&, GoldDefinitions);
+    [[nodiscard]] static Gold Construct() noexcept;
+    ~Gold();
+    Gold& operator=(const Gold&);
+    void Reset(Simulation::GoldResetScalars = {});
+    void Initialize(const Instance&, Simulation::GoldDefinitions);
     void DoFoundCity();
-    [[nodiscard]] const found_city::Record& GetCity() const;
+    [[nodiscard]] const Instance& GetCity() const;
     void ChangeUnitCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeBuildingCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeDistrictCostModifier(std::int32_t index, std::int32_t delta);
     void ChangeGoldFromCitizens(std::int32_t delta);
     void SetUnitFaithPurchaseByTag(const std::string&, bool enable,
-        std::span<const TrainingDefinition>, const TagRepository&, bool heroes_active);
+        std::span<const Simulation::TrainingDefinition>, const GameCore::Tag::Repository&, bool heroes_active);
     void SetUnitFaithPurchaseEnabled(std::int32_t index, bool enable);
     void SetBuildingFaithPurchaseEnabled(std::int32_t index, bool enable);
     void SetBuildingFaithPurchaseByDistrict(std::int32_t district, bool enable,
-        std::span<const BuildingDefinition>);
+        std::span<const Simulation::BuildingDefinition>);
     [[nodiscard]] bool IsUnitFaithPurchaseEnabled(std::int32_t index) const;
     [[nodiscard]] bool IsBuildingFaithPurchaseEnabled(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetBuildingMaintenance(std::int32_t type) const;
@@ -110,6 +128,10 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 struct UnitUpkeep {
     std::int32_t cost;
@@ -170,7 +192,7 @@ struct BankruptcyRules {
 struct TreasuryInputs {
     bool gold_enabled = true;
     bool in_anarchy = false;
-    std::span<CityGold> cities{};
+    std::span<GameCore::City::Gold> cities{};
     std::span<const UnitUpkeep> units{};
     std::span<const WmdUpkeep> wmds{};
     std::map<GoldDealKey, GoldDeal> deal_items{};
@@ -184,9 +206,13 @@ struct TreasuryInputs {
     std::int32_t great_people_percent_q8 = 0;
     std::int32_t park_gold_per_tourism = 0;
     std::int32_t current_turn = 0;
-    const stats::Stats* stats = nullptr; // replaces unit counts
-    unit_lifetime::Manager* unit_manager = nullptr; // disband using units indexed by type
+    const GameCore::Player::Stats* stats = nullptr; // replaces unit counts
+    GameCore::Unit::Manager* unit_manager = nullptr; // disband using units indexed by type
 };
+
+}
+
+namespace GameCore::Player {
 
 class Treasury {
 public:
@@ -203,13 +229,13 @@ public:
     void MultiplyGoldBalance(std::int32_t percent_q8);
     std::function<void(std::int32_t player)> gold_report{}; // Event 0x20f2116e.
     std::function<void(std::int32_t player, std::int32_t whole)> gold_signal{}; // Game +0x9f0.
-    std::function<void(TreasuryNotice)> notify{};
-    BankruptcyRules bankruptcy_rules{};
+    std::function<void(Simulation::TreasuryNotice)> notify{};
+    Simulation::BankruptcyRules bankruptcy_rules{};
     [[nodiscard]] bool CanAffordUnit(std::uint32_t city, std::int32_t unit,
-        std::int32_t formation, const CityPurchase&) const;
-    [[nodiscard]] bool CanAffordBuilding(std::uint32_t city, std::int32_t building, const CityPurchase&) const;
-    [[nodiscard]] bool CanAffordDistrict(std::uint32_t city, std::int32_t district, const CityPurchase&) const;
-    [[nodiscard]] bool CanAffordPlot(std::uint32_t city, PlotCoord, const CityPurchase&) const;
+        std::int32_t formation, const Simulation::CityPurchase&) const;
+    [[nodiscard]] bool CanAffordBuilding(std::uint32_t city, std::int32_t building, const Simulation::CityPurchase&) const;
+    [[nodiscard]] bool CanAffordDistrict(std::uint32_t city, std::int32_t district, const Simulation::CityPurchase&) const;
+    [[nodiscard]] bool CanAffordPlot(std::uint32_t city, Simulation::PlotCoord, const Simulation::CityPurchase&) const;
     // An absent quote represents an unavailable city.
     [[nodiscard]] bool CanAfford(std::optional<std::int32_t> city_quote) const noexcept;
     [[nodiscard]] std::int32_t GetGoldRateChange() const noexcept;
@@ -239,43 +265,43 @@ public:
     void SetLeviedUnitUpgradeDiscountPercent(std::int32_t value) noexcept;
     void ChangeLeviedUnitUpgradeDiscountPercent(std::int32_t delta) noexcept;
 
-    void ChangeGoldDiplomaticDeal(GoldDealKey key, bool add, const TreasuryInputs& inputs);
-    [[nodiscard]] GameAttribute CalculateGoldYield(const TreasuryInputs& inputs) const;
-    [[nodiscard]] std::int32_t GetGoldYield(const TreasuryInputs& inputs) const;
-    std::int32_t CalculateGoldYieldExcludingTrade(const TreasuryInputs& inputs);
+    void ChangeGoldDiplomaticDeal(Simulation::GoldDealKey key, bool add, const Simulation::TreasuryInputs& inputs);
+    [[nodiscard]] Simulation::GameAttribute CalculateGoldYield(const Simulation::TreasuryInputs& inputs) const;
+    [[nodiscard]] std::int32_t GetGoldYield(const Simulation::TreasuryInputs& inputs) const;
+    std::int32_t CalculateGoldYieldExcludingTrade(const Simulation::TreasuryInputs& inputs);
     // Calculate* returns Q8. Individual Get*Maintenance queries return whole gold.
-    [[nodiscard]] static std::int32_t CalculateMaintenanceFromCities(std::span<const CityGold> cities,
-        MaintenanceSteps* steps = nullptr);
-    [[nodiscard]] std::int32_t CalculateUnitMaintenance(std::span<const UnitUpkeep> units,
-        MaintenanceSteps* steps = nullptr, const stats::Stats* stats = nullptr) const;
-    [[nodiscard]] std::int32_t CalculateWMDMaintenance(std::span<const WmdUpkeep> wmds,
-        MaintenanceSteps* steps = nullptr) const;
-    [[nodiscard]] std::int32_t CalculateBuildingMaintenance(std::span<const BuildingUpkeep> buildings,
-        const stats::Stats&, std::span<const CityGold> cities, MaintenanceSteps* steps = nullptr) const;
+    [[nodiscard]] static std::int32_t CalculateMaintenanceFromCities(std::span<const GameCore::City::Gold> cities,
+        Simulation::MaintenanceSteps* steps = nullptr);
+    [[nodiscard]] std::int32_t CalculateUnitMaintenance(std::span<const Simulation::UnitUpkeep> units,
+        Simulation::MaintenanceSteps* steps = nullptr, const Stats* stats = nullptr) const;
+    [[nodiscard]] std::int32_t CalculateWMDMaintenance(std::span<const Simulation::WmdUpkeep> wmds,
+        Simulation::MaintenanceSteps* steps = nullptr) const;
+    [[nodiscard]] std::int32_t CalculateBuildingMaintenance(std::span<const Simulation::BuildingUpkeep> buildings,
+        const Stats&, std::span<const GameCore::City::Gold> cities, Simulation::MaintenanceSteps* steps = nullptr) const;
     [[nodiscard]] std::int32_t CalculateDistrictMaintenance(std::span<const std::int32_t> costs,
-        const score::Player&, MaintenanceSteps* steps = nullptr) const;
-    [[nodiscard]] std::int32_t GetBuildingMaintenance(std::span<const BuildingUpkeep> buildings,
-        const stats::Stats&, std::span<const CityGold> cities) const;
+        const Simulation::Score::Player&, Simulation::MaintenanceSteps* steps = nullptr) const;
+    [[nodiscard]] std::int32_t GetBuildingMaintenance(std::span<const Simulation::BuildingUpkeep> buildings,
+        const Stats&, std::span<const GameCore::City::Gold> cities) const;
     [[nodiscard]] std::int32_t GetDistrictMaintenance(std::span<const std::int32_t> costs,
-        const score::Player&) const;
-    [[nodiscard]] std::int32_t GetUnitMaintenance(std::span<const UnitUpkeep> units,
-        const stats::Stats* stats = nullptr) const;
-    [[nodiscard]] std::int32_t GetWMDMaintenance(std::span<const WmdUpkeep> wmds) const;
-    [[nodiscard]] GameAttribute CalculateTotalMaintenance(const TreasuryInputs& inputs,
-        MaintenanceSteps* steps = nullptr) const;
-    [[nodiscard]] std::int32_t GetTotalMaintenance(const TreasuryInputs& inputs) const;
-    [[nodiscard]] static std::int32_t ApplySiphonLosses(std::span<CityGold> cities);
+        const Simulation::Score::Player&) const;
+    [[nodiscard]] std::int32_t GetUnitMaintenance(std::span<const Simulation::UnitUpkeep> units,
+        const Stats* stats = nullptr) const;
+    [[nodiscard]] std::int32_t GetWMDMaintenance(std::span<const Simulation::WmdUpkeep> wmds) const;
+    [[nodiscard]] Simulation::GameAttribute CalculateTotalMaintenance(const Simulation::TreasuryInputs& inputs,
+        Simulation::MaintenanceSteps* steps = nullptr) const;
+    [[nodiscard]] std::int32_t GetTotalMaintenance(const Simulation::TreasuryInputs& inputs) const;
+    [[nodiscard]] static std::int32_t ApplySiphonLosses(std::span<GameCore::City::Gold> cities);
 
     // Candidates must follow player unit iteration order. Zero means no selection.
-    [[nodiscard]] std::uint32_t SelectUnitToDisband(std::span<const DisbandCandidate> units) const;
-    void DisbandUnit(unit_lifetime::Manager&, std::span<const UnitUpkeep> definitions) const;
+    [[nodiscard]] std::uint32_t SelectUnitToDisband(std::span<const Simulation::DisbandCandidate> units) const;
+    void DisbandUnit(GameCore::Unit::Manager&, std::span<const Simulation::UnitUpkeep> definitions) const;
     // An explicit handler overrides the live manager for each disband attempt.
     [[nodiscard]] std::int32_t ApplyBankruptcyPenalties(const std::function<void()>& disband = {});
     [[nodiscard]] std::int32_t DoTaxForGold(
-        const TreasuryInputs& inputs, const std::function<void()>& disband = {});
+        const Simulation::TreasuryInputs& inputs, const std::function<void()>& disband = {});
 
 private:
-    friend struct initialization::TreasuryStream;
+    friend struct Simulation::Initialization::TreasuryStream;
     std::int32_t player_id_;
     std::int32_t balance_q8_ = 0;
     std::int32_t rate_q8_ = 0;
@@ -284,19 +310,23 @@ private:
     std::int32_t excluding_trade_q8_ = 0;
     std::int32_t bankruptcy_amenities_ = 0;
     std::int32_t upgrade_discount_ = 0, levied_upgrade_discount_ = 0;
-    std::vector<GoldDealKey> deals_;
+    std::vector<Simulation::GoldDealKey> deals_;
 
 public:
     // XP2 declaration 0x2b99a40
     void Destruct();
 };
 
+} // namespace GameCore::Player
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2431f20
 struct AdjustMultiplyTreasury {
     std::int32_t percent_q8 = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Treasury&) const;
-    bool Remove(Treasury&) const;
+    bool Apply(GameCore::Player::Treasury&) const;
+    bool Remove(GameCore::Player::Treasury&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -310,8 +340,8 @@ public:
 struct AdjustPlayerGoldInterestPercent {
     std::int32_t percent_q8 = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Treasury&) const;
-    bool Remove(Treasury&) const;
+    bool Apply(GameCore::Player::Treasury&) const;
+    bool Remove(GameCore::Player::Treasury&) const;
 
 public:
     static const char * GetTypeName();
@@ -324,8 +354,8 @@ public:
 struct AdjustGoldDispersal {
     std::int32_t improvement = -1, amount = 0;
     bool Initialize(std::int32_t type, std::optional<std::int32_t> amount_q8);
-    bool Apply(Treasury&) const;
-    bool Remove(Treasury&) const;
+    bool Apply(GameCore::Player::Treasury&) const;
+    bool Remove(GameCore::Player::Treasury&) const;
 
 public:
     static const char * GetTypeName();
@@ -338,8 +368,8 @@ public:
 struct AdjustUnitMaintenanceDiscount {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Treasury&) const;
-    bool Remove(Treasury&) const;
+    bool Apply(GameCore::Player::Treasury&) const;
+    bool Remove(GameCore::Player::Treasury&) const;
 
 public:
     static const char * GetTypeName();
@@ -352,8 +382,8 @@ public:
 struct AdjustWMDMaintenanceModifier {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Treasury&) const;
-    bool Remove(Treasury&) const;
+    bool Apply(GameCore::Player::Treasury&) const;
+    bool Remove(GameCore::Player::Treasury&) const;
 
 public:
     static const char * GetTypeName();
@@ -366,8 +396,8 @@ public:
 struct AdjustPlayerUnitUpgradeDiscountPercent {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Treasury&) const;
-    bool Remove(Treasury&) const;
+    bool Apply(GameCore::Player::Treasury&) const;
+    bool Remove(GameCore::Player::Treasury&) const;
 
 public:
     static const char * GetTypeName();
@@ -380,8 +410,8 @@ public:
 struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
     std::int32_t amount = 0;
     bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Treasury&) const;
-    bool Remove(Treasury&) const;
+    bool Apply(GameCore::Player::Treasury&) const;
+    bool Remove(GameCore::Player::Treasury&) const;
 
 public:
     static const char * GetTypeName();
@@ -390,4 +420,4 @@ public:
     static void Construct();
 };
 
-}  // namespace c6
+} // namespace GameEffects::Effects

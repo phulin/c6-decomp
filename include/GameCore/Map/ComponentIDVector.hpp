@@ -2,7 +2,7 @@
 
 #include <vector>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 struct Occupant;
 void AddOccupant(std::vector<Occupant>&, Occupant);
 }

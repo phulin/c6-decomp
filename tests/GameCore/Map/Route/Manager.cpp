@@ -7,8 +7,12 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::routes;
+using namespace Simulation;
+using namespace Simulation::Routes;
+using GameCore::Map::Route::Connections;
+using GameCore::Map::Route::Manager;
+namespace Portal = GameCore::Map::Route::Portal;
+using PortalTable = GameCore::Map::SparseAttributeTable<Portal::AreaInstance>;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
@@ -35,8 +39,8 @@ void connections() {
 }
 
 void portal() {
-    Map map{10, 6, true, false};
-    Portal p(map);
+    GameCore::Map::IInstance map{10, 6, true, false};
+    Portal::Instance p(map);
     check(p.GetEntrancePlotIndex() == 0 && p.GetSourcePlots().empty() && !p.GetExitCount(),
           "empty portal");
     p.Initialize(21);
@@ -69,11 +73,11 @@ void portal() {
 }
 
 struct World {
-    Map map{10, 6, true, false};
+    GameCore::Map::IInstance map{10, 6, true, false};
     Area first, second, plain;
     World() { first.mountains = second.mountains = true; }
     Layers layers{
-        [&](const Map::Plot& p) {
+        [&](const GameCore::Map::IInstance::Plot& p) {
             if (p.index == 12) return &second;
             return p.index == 13 ? &plain : &first;
         },
@@ -81,13 +85,13 @@ struct World {
             check(hash == 0xb94f099c, "legacy improvement hash");
             return 7;
         },
-        [](const Map::Plot& p) { return p.index == 21 || p.index == 22 ? 7 : -1; }
+        [](const GameCore::Map::IInstance::Plot& p) { return p.index == 21 || p.index == 22 ? 7 : -1; }
     };
 };
 
 void areas() {
     World w;
-    AreaPortal p(w.map, w.layers);
+    Portal::AreaInstance p(w.map, w.layers);
     check(p.GetAreas().empty() && !p.LinksAnyArea({&w.first}), "initially disconnected");
     check(p.AddSourceAt(11) && p.AddSourceAt(13) && p.AddSourceAt(14) &&
           p.AddSourceAt(12) && p.AddSourceAt(66) && !p.AddSourceAt(12), "unique source indices");
@@ -103,14 +107,14 @@ void areas() {
 
 void special_members() {
     World w;
-    auto original = std::make_unique<Portal>(w.map);
+    auto original = std::make_unique<Portal::Instance>(w.map);
     original->Initialize(18);
     for (Id i = 0; i < 10; ++i) {
         original->AddSourceAt(i);
         original->AddExitAt(20 + i);
     }
-    Portal copy(*original);
-    Portal assigned(w.map);
+    Portal::Instance copy(*original);
+    Portal::Instance assigned(w.map);
     assigned.AddExitAt(2);
     check(&(assigned = copy) == &assigned, "assignment returns receiver");
     original.reset();
@@ -121,18 +125,18 @@ void special_members() {
           assigned.HasSourceAt(0) && !assigned.HasExitAt(2) && copy.GetExitCount() == 9 &&
           !copy.HasSourceAt(0), "copies own independent source and exit lists");
 
-    AreaPortal source(w.map, w.layers);
+    Portal::AreaInstance source(w.map, w.layers);
     source.Initialize(21);
     source.AddSourceAt(11);
     source.AddExitAt(33);
     source.AddArea(&w.second);
     source.AddArea(&w.plain);
     source.AddArea(&w.first);
-    AreaPortal moved(std::move(source));
+    Portal::AreaInstance moved(std::move(source));
     check(source.HasExitAt(33) && source.HasSourceAt(11) && moved.GetEntrancePlotIndex() == 21 &&
           source.GetAreas().size() == 4 && moved.GetAreas() == source.GetAreas(),
           "fixed-vector move preserves the source, including overflow entries");
-    AreaPortal target(w.map, w.layers);
+    Portal::AreaInstance target(w.map, w.layers);
     target.AddSourceAt(12);
     target.AddExitAt(42);
     check(&(target = std::move(moved)) == &target && moved.GetAreas() == target.GetAreas() &&
@@ -144,10 +148,10 @@ void special_members() {
 
     auto held = std::make_shared<int>(0);
     std::weak_ptr<int> observer = held;
-    Layers layers{[held](const Map::Plot&) -> const Area* { return nullptr; }};
+    Layers layers{[held](const GameCore::Map::IInstance::Plot&) -> const Area* { return nullptr; }};
     held.reset();
-    std::unique_ptr<Portal> base = std::make_unique<AreaPortal>(w.map, layers);
-    std::unique_ptr<components::Component> component = std::make_unique<Manager>(w.map, layers);
+    std::unique_ptr<Portal::Instance> base = std::make_unique<Portal::AreaInstance>(w.map, layers);
+    std::unique_ptr<Components::Component> component = std::make_unique<Manager>(w.map, layers);
     {
         PortalTable table;
         table.Initialize(10, 6);
@@ -218,11 +222,11 @@ void links() {
     check(m.GetSharedArea(b, d) == &w.second && m.GetPortalAtPlot(d)->HasExitAt(b) &&
           m.GetSourcePlotInArea(&w.second, {-1, 11, 12, 13}) == 12 &&
           m.GetSourcePlotInArea(&w.plain, {11, 12}) == -1, "two areas and first source match");
-    movement::PathQueries queries;
+    Simulation::Movement::PathQueries queries;
     m.BindExits(queries);
-    movement::PathSearch search{};
+    Simulation::Movement::PathSearch search{};
     search.queries = queries;
-    movement::PathNode origin{b.x, b.y};
+    GameCore::Pathfinder::WorkingNode origin{b.x, b.y};
     PlotCoord exit{};
     const auto* linked = m.GetPortalAtPlot(b);
     check(search.PathNodeExtraChildrenCount(origin) == 3 &&
@@ -257,7 +261,7 @@ std::string words(std::initializer_list<Id> fields) {
 
 void streams() {
     World w;
-    AreaPortal p(w.map, w.layers);
+    Portal::AreaInstance p(w.map, w.layers);
     std::stringstream legacy(words({21, 1, 43, 987}));
     p.AddSourceAt(50);
     check(!p.Read(legacy, 3) && legacy.tellg() == 0 && p.Read(legacy, 1) &&

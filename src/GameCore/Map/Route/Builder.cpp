@@ -1,4 +1,4 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/References.hpp"
@@ -15,16 +15,16 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::builder {
+namespace Simulation::Builder {
 namespace {
-namespace ops = skip_turn;
-using unit_operations::Registry;
+namespace ops = SkipTurn;
+using UnitOperations::Registry;
 
 bool valid(const auto& rows, Id index) {
     return static_cast<Hash>(index) < rows.size();
 }
 
-StartingUnit& actor(World& world, const ops::Manager& manager) {
+GameCore::Unit::Instance& actor(GameCore::Map::Improvement::Builder& world, const GameCore::Unit::Operations::Manager& manager) {
     auto& player = world.game.grants.players.at(manager.context.owner);
     auto& unit = player.units.at(manager.context.unit_id);
     if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
@@ -32,24 +32,24 @@ StartingUnit& actor(World& world, const ops::Manager& manager) {
     return unit;
 }
 
-void finish_moves(World& world, const StartingUnit& unit) {
+void finish_moves(GameCore::Map::Improvement::Builder& world, const GameCore::Unit::Instance& unit) {
     auto& grants = world.game.grants;
     grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
 }
 
-void exhaust(World& world, ops::Manager& manager, StartingUnit& unit) {
+void exhaust(GameCore::Map::Improvement::Builder& world, GameCore::Unit::Operations::Manager& manager, GameCore::Unit::Instance& unit) {
     manager.Send({static_cast<ops::EventType>(0xc1300ee7), 0, 0});
     world.game.DelayedDestroy(&unit);
 }
 
-Id forest(const World& world) {
+Id forest(const GameCore::Map::Improvement::Builder& world) {
     const auto& rows = world.yields.defs.features;
-    const auto it = std::ranges::find(rows, initialization::MakeHash("FEATURE_FOREST"),
-                                      &plot_yield::Feature::hash);
+    const auto it = std::ranges::find(rows, GameCore::Utilities::MakeHash("FEATURE_FOREST"),
+                                      &GameCore::Definition::Feature::hash);
     return it == rows.end() ? -1 : Id(it - rows.begin());
 }
 
-PlayerResources& account(World& world, Id player) {
+GameCore::Player::Resources& account(GameCore::Map::Improvement::Builder& world, Id player) {
     auto* stock = world.players.at(player).stock;
     if (!stock) throw std::logic_error("route cost requires the builder's resource account");
     return *stock;
@@ -57,14 +57,22 @@ PlayerResources& account(World& world, Id player) {
 
 } // namespace
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x2a3e290
-bool Improvement::IsRemovable() const { return removable; }
+bool Improvement_XP2::IsRemovable() const { return removable; }
 
 // Linux XP2 RVA 0x2a3e000
-bool Improvement::IsBuildOnAdjacentPlot() const { return adjacent_plot; }
+bool Improvement_XP2::IsBuildOnAdjacentPlot() const { return adjacent_plot; }
 
 // Linux XP2 RVA 0x2dc5190
-bool Improvement::IsAllowImpassableMovement() const { return allow_impassable_movement; }
+bool Improvement_XP2::IsAllowImpassableMovement() const { return allow_impassable_movement; }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::Builder {
 
 // Linux XP2 RVA 0x2a78350
 bool Planting::HasFeaturesModifiedUnlock(Id player, Id feature) const {
@@ -95,7 +103,7 @@ bool Planting::CanPlayerAddFeature(Id type, const Plot* p, Id player, bool, Id* 
 }
 
 // Linux XP2 RVA 0x2d18950
-bool Planting::CanUnitAddFeature(Id type, const Plot* p, const StartingUnit* unit, bool,
+bool Planting::CanUnitAddFeature(Id type, const Plot* p, const GameCore::Unit::Instance* unit, bool,
                                  Id* missing) const {
     const auto& world = terrain.world.build;
     if (!p || !unit || unit->owner != world.yields.plots.at(p->index).owner ||
@@ -108,108 +116,116 @@ void Planting::SetFeatureHasBeenAdded(const Plot& p, bool value) {
     terrain.world.feature_plots[p.index].added = value;
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da62c0
-PlantForest::PlantForest(Planting& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
+PlantForest::PlantForest(Simulation::Builder::Planting& rules) : BaseHandler(GetOperationHash()), rules(rules) {}
 
 // Linux XP2 RVA 0x2da6250
-std::unique_ptr<PlantForest> PlantForest::Create(Planting& rules) {
+std::unique_ptr<PlantForest> PlantForest::Create(Simulation::Builder::Planting& rules) {
     return std::make_unique<PlantForest>(rules);
 }
 
 // Linux XP2 RVA 0x2da6220
-bool PlantForest::Register(Registry& registry, Planting& rules) {
+bool PlantForest::Register(Simulation::UnitOperations::Registry& registry, Simulation::Builder::Planting& rules) {
     return registry.Register(Create(rules));
 }
 
 // Linux XP2 RVA 0x2da6670
-Hash PlantForest::GetOperationHash() { return 0x2c5b585e; }
+Simulation::Builder::Hash PlantForest::GetOperationHash() { return 0x2c5b585e; }
 
 // Linux XP2 RVA 0x2da6290
-Id PlantForest::GetOperationType(const ops::Context& context) {
+Simulation::Builder::Id PlantForest::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2da6650
-ops::Request PlantForest::MakeRequest(const ops::Context& context) {
-    return ops::Request{ops::Operation{GetOperationType(context)}};
+Simulation::SkipTurn::Request PlantForest::MakeRequest(const Simulation::SkipTurn::Context& context) {
+    return Simulation::SkipTurn::Request{Simulation::SkipTurn::Operation{GetOperationType(context)}};
 }
 
 // Linux XP2 RVA 0x2da62f0
-bool PlantForest::CanStart(const ops::Manager& manager, const ops::Operation&,
-                           std::optional<PlotCoord> location, bool visible_only) const {
+bool PlantForest::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&,
+                           std::optional<Simulation::PlotCoord> location, bool visible_only) const {
     auto& world = rules.terrain.world.build;
-    const auto& unit = actor(world, manager);
-    if (GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove()) return false;
+    const auto& unit = Simulation::Builder::actor(world, manager);
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove()) return false;
     const auto* p = location ? world.yields.map.GetPlot(*location) : nullptr;
     if (!p) return false;
     const auto& plot = world.yields.plots.at(p->index);
     if (plot.GetDistrictType() != -1 ||
         (unit.owner != -1 && world.yields.GetVisibleResource(unit.owner, plot.resource) != -1) ||
         plot.improvement != -1 || plot.feature != -1 ||
-        harvest::GetFormationClass(world.game.grants, unit) != 2) return false;
-    const Id type = forest(world);
+        Simulation::Harvest::GetFormationClass(world.game.grants, unit) != 2) return false;
+    const Simulation::Builder::Id type = Simulation::Builder::forest(world);
     return type != -1 && rules.CanUnitAddFeature(type, p, &unit, visible_only);
 }
 
 // Linux XP2 RVA 0x2da6420
-void PlantForest::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+void PlantForest::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& harvest = rules.terrain.world;
     auto& world = harvest.build;
-    auto& unit = actor(world, manager);
+    auto& unit = Simulation::Builder::actor(world, manager);
     world.ReportObserver(manager, unit);
     const auto* local = world.GetLocalPlayerVisibility();
     const bool visible = local && local->IsVisible(unit.operations.location);
-    manager.Send({ops::EventType::started, hash, 0});
-    if (visible) manager.Send({ops::EventType(0x981a9186), 0xeebd0d4c});
+    manager.Send({Simulation::SkipTurn::EventType::started, hash, 0});
+    if (visible) manager.Send({Simulation::SkipTurn::EventType(0x981a9186), 0xeebd0d4c});
     const auto* p = world.yields.map.GetPlot(unit.operations.location);
     if (!p) throw std::invalid_argument("Plant Forest requires a placed unit");
     rules.SetFeatureHasBeenAdded(*p, true);
     if (harvest.terrain_report) harvest.terrain_report(0x878cd252, unit.operations.location, 0);
-    const Id type = forest(world);
+    const Simulation::Builder::Id type = Simulation::Builder::forest(world);
     if (type == -1) throw std::logic_error("missing FEATURE_FOREST");
     const auto* current = world.yields.map.GetPlot(unit.operations.location);
     if (!current) throw std::invalid_argument("Plant Forest requires a placed unit");
     rules.terrain.SetFeatureType(*current, type, -1);
-    ChangeBuildCharges(unit, -1, manager.effects);
-    if (GetBuildCharges(unit) > 0) finish_moves(world, unit);
-    else exhaust(world, manager, unit);
+    Simulation::Builder::ChangeBuildCharges(unit, -1, manager.effects);
+    if (Simulation::Builder::GetBuildCharges(unit) > 0) Simulation::Builder::finish_moves(world, unit);
+    else Simulation::Builder::exhaust(world, manager, unit);
     data.action = true;
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc79b0
-RemoveImprovement::RemoveImprovement(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+RemoveImprovement::RemoveImprovement(GameCore::Map::Improvement::Builder& world) : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2dc7910
-std::unique_ptr<RemoveImprovement> RemoveImprovement::Create(World& world) {
+std::unique_ptr<RemoveImprovement> RemoveImprovement::Create(GameCore::Map::Improvement::Builder& world) {
     return std::make_unique<RemoveImprovement>(world);
 }
 
 // Linux XP2 RVA 0x2dc78e0
-bool RemoveImprovement::Register(Registry& registry, World& world) {
+bool RemoveImprovement::Register(Simulation::UnitOperations::Registry& registry, GameCore::Map::Improvement::Builder& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc7b30
-Hash RemoveImprovement::GetOperationHash() { return 0xb1a33524; }
+Simulation::Builder::Hash RemoveImprovement::GetOperationHash() { return 0xb1a33524; }
 
 // Linux XP2 RVA 0x2dc7980
-Id RemoveImprovement::GetOperationType(const ops::Context& context) {
+Simulation::Builder::Id RemoveImprovement::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Inherited request uses the same operation hash.
 // Linux XP2 RVA 0x2daa070
-ops::Request RemoveImprovement::MakeRequest(const ops::Context& context) {
-    return ops::Request{ops::Operation{GetOperationType(context)}};
+Simulation::SkipTurn::Request RemoveImprovement::MakeRequest(const Simulation::SkipTurn::Context& context) {
+    return Simulation::SkipTurn::Request{Simulation::SkipTurn::Operation{GetOperationType(context)}};
 }
 
 // Linux XP2 RVA 0x2dc79e0
-bool RemoveImprovement::CanStart(const ops::Manager& manager, const ops::Operation&,
-                                 std::optional<PlotCoord> location, bool) const {
+bool RemoveImprovement::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation&,
+                                 std::optional<Simulation::PlotCoord> location, bool) const {
     const auto* p = location ? world.yields.map.GetPlot(*location) : nullptr;
     if (!p) return false;
-    const auto& unit = actor(world, manager);
-    if (GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove()) return false;
+    const auto& unit = Simulation::Builder::actor(world, manager);
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove()) return false;
     const auto& plot = world.yields.plots.at(p->index);
     const auto& tile = world.tiles.at(p->index);
     if (plot.improvement == -1 || !world.definitions.at(plot.improvement).IsRemovable() ||
@@ -221,23 +237,27 @@ bool RemoveImprovement::CanStart(const ops::Manager& manager, const ops::Operati
 }
 
 // Linux XP2 RVA 0x2da9f50
-void RemoveImprovement::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
-    auto& unit = actor(world, manager);
+void RemoveImprovement::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
+    auto& unit = Simulation::Builder::actor(world, manager);
     world.ReportObserver(manager, unit);
     const auto* p = world.yields.map.GetPlot(unit.operations.location);
     if (!p) throw std::invalid_argument("Remove Improvement requires a placed unit");
-    const Id old = world.yields.plots.at(p->index).improvement;
+    const Simulation::Builder::Id old = world.yields.plots.at(p->index).improvement;
     if (old != -1) {
-        manager.Send({ops::EventType::started, hash, old});
+        manager.Send({Simulation::SkipTurn::EventType::started, hash, old});
         world.SetImprovementType(world.yields.map.GetPlot(unit.operations.location), -1, unit.owner, -1, false);
-        finish_moves(world, unit);
+        Simulation::Builder::finish_moves(world, unit);
         data.action = true;
     }
     data.remove = true;
 }
 
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x242d630
-Id Route::GetPlacementValue() const { return placement; }
+Simulation::Builder::Id Route::GetPlacementValue() const { return placement; }
 
 // Linux XP2 RVA 0x2bcea40
 bool Route::IsPlacementRequiresRoutePresent() const { return requires_route; }
@@ -246,65 +266,69 @@ bool Route::IsPlacementRequiresRoutePresent() const { return requires_route; }
 bool Route::IsPlacementRequiresOwnedTile() const { return owned; }
 
 // Linux XP2 RVA 0x2bceae0
-bool RouteXP2::IsBuildOnlyWithUnit() const { return unit_only; }
+bool Route_XP2::IsBuildOnlyWithUnit() const { return unit_only; }
 
 // Linux XP2 RVA 0x2bce960
 bool Route::IsSupportsBridges() const { return bridges; }
 
 // Linux XP2 RVA 0x2dc5d40
-Id RouteXP2::GetBuildWithUnitChargeCost() const { return charges; }
+Simulation::Builder::Id Route_XP2::GetBuildWithUnitChargeCost() const { return charges; }
 
 // Linux XP2 RVA 0x2dc5d90
-Id RouteCost::GetBuildWithUnitCost() const { return cost; }
+Simulation::Builder::Id Route_ResourceCost::GetBuildWithUnitCost() const { return cost; }
+
+} // namespace GameCore::Definition
+
+namespace GameCore::Map::Route {
 
 // Linux XP2 RVA 0x2955df0
-Id Routes::GetTypeIndex(Hash value) const {
-    if (value < definitions.size()) return Id(value);
-    if (!IsHash(value)) return -1;
-    const auto it = std::ranges::find(definitions, value, &Route::hash);
-    return it == definitions.end() ? -1 : Id(it - definitions.begin());
+Simulation::Builder::Id Builder::GetTypeIndex(Simulation::Builder::Hash value) const {
+    if (value < definitions.size()) return Simulation::Builder::Id(value);
+    if (!Simulation::IsHash(value)) return -1;
+    const auto it = std::ranges::find(definitions, value, &GameCore::Definition::Route::hash);
+    return it == definitions.end() ? -1 : Simulation::Builder::Id(it - definitions.begin());
 }
 
-Id Routes::GetIndex(Hash value) const { return GetTypeIndex(value); }
+Simulation::Builder::Id Builder::GetIndex(Simulation::Builder::Hash value) const { return GetTypeIndex(value); }
 
 // Linux XP2 RVA 0x2bcdb40
-bool Routes::CanHaveRoute(PlotCoord location, Id type) const {
+bool Builder::CanHaveRoute(Simulation::PlotCoord location, Simulation::Builder::Id type) const {
     return CanHaveRoute(map.build.yields.map.GetPlot(location), type);
 }
 
 // Linux XP2 RVA 0x2bcdb70
-bool Routes::CanHaveRoute(const Plot* p, Id type) const {
+bool Builder::CanHaveRoute(const Simulation::Builder::Plot* p, Simulation::Builder::Id type) const {
     if (!p) return false;
     if (type == -1) return true;
     const auto& yields = map.build.yields;
-    if (yields.plots.at(p->index).IsWater(yields.defs) || !valid(definitions, type)) return false;
+    if (yields.plots.at(p->index).IsWater(yields.defs) || !Simulation::Builder::valid(definitions, type)) return false;
     const auto& row = definitions[type];
     const auto& route = map.routes.at(p->index);
     if (row.IsPlacementRequiresRoutePresent() && !route.IsRoute()) return false;
-    const Id old = route.GetRouteType();
-    return !valid(definitions, old) || definitions[old].GetPlacementValue() <= row.GetPlacementValue();
+    const Simulation::Builder::Id old = route.GetRouteType();
+    return !Simulation::Builder::valid(definitions, old) || definitions[old].GetPlacementValue() <= row.GetPlacementValue();
 }
 
 // Linux XP2 RVA 0x2bcdc10
-Id Routes::GetBestRouteToBuild(PlotCoord location, Id owner, Id unit) const {
+Simulation::Builder::Id Builder::GetBestRouteToBuild(Simulation::PlotCoord location, Simulation::Builder::Id owner, Simulation::Builder::Id unit) const {
     return GetBestRouteToBuild(map.build.yields.map.GetPlot(location), owner, unit);
 }
 
 // Linux XP2 RVA 0x2bcdc40
-Id Routes::GetBestRouteToBuild(const Plot* p, Id owner, Id unit) const {
+Simulation::Builder::Id Builder::GetBestRouteToBuild(const Simulation::Builder::Plot* p, Simulation::Builder::Id owner, Simulation::Builder::Id unit) const {
     if (!p || owner == -1) return -1;
     const auto& grants = map.build.game.grants;
     const auto& game = grants.game;
-    const Id plot_owner = map.build.yields.plots.at(p->index).owner;
-    Id best = -1, value = -1;
-    for (Id i = 0; valid(definitions, i); ++i) {
+    const Simulation::Builder::Id plot_owner = map.build.yields.plots.at(p->index).owner;
+    Simulation::Builder::Id best = -1, value = -1;
+    for (Simulation::Builder::Id i = 0; Simulation::Builder::valid(definitions, i); ++i) {
         const auto& row = definitions[i];
         if (row.GetPlacementValue() <= value || !CanHaveRoute(p, i) ||
             (row.IsPlacementRequiresOwnedTile() && plot_owner != owner)) continue;
         if (row.era != -1) {
-            const Id current = game.players.at(owner).era;
+            const Simulation::Builder::Id current = game.players.at(owner).era;
             if (current != row.era &&
-                great_people::GetMaxEra(game.config.eras, current, row.era) == row.era) continue;
+                Simulation::GreatPeople::GetMaxEra(game.config.eras, current, row.era) == row.era) continue;
         }
         if ((unit == -1 && row.expansion && row.expansion->IsBuildOnlyWithUnit()) ||
             (row.tech != -1 && !grants.players.at(owner).techs.HasTech(grants.techs, row.tech))) continue;
@@ -314,11 +338,11 @@ Id Routes::GetBestRouteToBuild(const Plot* p, Id owner, Id unit) const {
     if (plot_owner == -1) return best;
     const auto* player = game.GetPlayer(plot_owner);
     const auto* trade = player ? player->GetTrade() : nullptr;
-    const Id level = trade ? trade->GetImprovedRouteLevel() : 0;
+    const Simulation::Builder::Id level = trade ? trade->GetImprovedRouteLevel() : 0;
     if (value < 0 || level <= 0) return best;
     // The second scan uses exact placement equality and the last non-unit-only match.
-    const Id wanted = Id(Hash(value) + Hash(level));
-    for (Id i = 0; valid(definitions, i); ++i) {
+    const Simulation::Builder::Id wanted = Simulation::Builder::Id(Simulation::Builder::Hash(value) + Simulation::Builder::Hash(level));
+    for (Simulation::Builder::Id i = 0; Simulation::Builder::valid(definitions, i); ++i) {
         const auto& row = definitions[i];
         if ((!row.expansion || !row.expansion->IsBuildOnlyWithUnit()) && row.GetPlacementValue() == wanted) best = i;
     }
@@ -326,20 +350,20 @@ Id Routes::GetBestRouteToBuild(const Plot* p, Id owner, Id unit) const {
 }
 
 // Linux XP2 RVA 0x2bcd420
-void Routes::SetRouteType(Id x, Id y, Id type, Id player) {
+void Builder::SetRouteType(Simulation::Builder::Id x, Simulation::Builder::Id y, Simulation::Builder::Id type, Simulation::Builder::Id player) {
     SetRouteType(map.build.yields.map.GetPlot(x, y), type, player);
 }
 
 // Linux XP2 RVA 0x2bcd5c0
-void Routes::SetRouteType(PlotCoord location, Id type, Id player) {
+void Builder::SetRouteType(Simulation::PlotCoord location, Simulation::Builder::Id type, Simulation::Builder::Id player) {
     SetRouteType(map.build.yields.map.GetPlot(location), type, player);
 }
 
 // Linux XP2 RVA 0x2bcd460
-void Routes::SetRouteType(const Plot* p, Id type, Id player) {
+void Builder::SetRouteType(const Simulation::Builder::Plot* p, Simulation::Builder::Id type, Simulation::Builder::Id player) {
     if (!p) throw std::invalid_argument("route placement requires a plot");
     auto& route = map.routes.at(p->index);
-    const Id old = route.GetRouteType();
+    const Simulation::Builder::Id old = route.GetRouteType();
     if (old == type) return;
     map.SetRoutePillaged(*p, false);
     if (old != -1 && !map.build.game.grants.game.visibility_disabled && map.build.plot_report)
@@ -350,13 +374,13 @@ void Routes::SetRouteType(const Plot* p, Id type, Id player) {
         route.movement.bridged = false;
         route.movement.cost.reset();
     } else {
-        if (!valid(definitions, type)) return;
+        if (!Simulation::Builder::valid(definitions, type)) return;
         const auto& row = definitions[type];
-        Id era = row.era;
+        Simulation::Builder::Id era = row.era;
         if (era == -1) {
             const auto& eras = map.build.game.grants.game.config.eras;
-            const auto first = std::ranges::min_element(eras, {}, &initialization::Era::chronology);
-            if (first != eras.end()) era = Id(first - eras.begin());
+            const auto first = std::ranges::min_element(eras, {}, &Simulation::Initialization::Era::chronology);
+            if (first != eras.end()) era = Simulation::Builder::Id(first - eras.begin());
         }
         route_era[p->index] = std::int8_t(era);
         route.movement.bridged = row.IsSupportsBridges();
@@ -371,56 +395,56 @@ void Routes::SetRouteType(const Plot* p, Id type, Id player) {
 }
 
 // Linux XP2 RVA 0x2bce280
-bool Routes::RestoreVisibility(const Plot& plot) const {
-    const Id type = map.routes.at(plot.index).GetRouteType();
+bool Builder::RestoreVisibility(const Simulation::Builder::Plot& plot) const {
+    const Simulation::Builder::Id type = map.routes.at(plot.index).GetRouteType();
     if (type == -1) return true;
     const auto& game = map.build.game.grants.game;
     const auto* sight = game.visibility;
     if (!sight || sight->AreVisibilityUpdateMessagesDisabled()) return true;
     if (sight->GetRevealedRouteType(game.local_observer, plot.index) == type && map.build.plot_report) {
         const auto state = sight->GetVisibility(game.local_observer).GetRevealedState(plot.index);
-        map.build.plot_report(0x33d8725a, plot.location, static_cast<Id>(state));
+        map.build.plot_report(0x33d8725a, plot.location, static_cast<Simulation::Builder::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2bce340
-bool Routes::RestoreVisibility() const {
+bool Builder::RestoreVisibility() const {
     const auto& grid = map.build.yields.map;
-    for (Hash i = 0; i < grid.GetPlotCount(); ++i)
-        RestoreVisibility(*grid.GetPlotUnchecked(Id(i)));
+    for (Simulation::Builder::Hash i = 0; i < grid.GetPlotCount(); ++i)
+        RestoreVisibility(*grid.GetPlotUnchecked(Simulation::Builder::Id(i)));
     return true;
 }
 
 // Linux XP2 RVA 0x2bce390
-bool Routes::SwapVisibility(Id previous) const {
+bool Builder::SwapVisibility(Simulation::Builder::Id previous) const {
     if (previous == -1) return RestoreVisibility();
     const auto& game = map.build.game.grants.game;
-    const Id observer = game.local_observer;
+    const Simulation::Builder::Id observer = game.local_observer;
     const auto* sight = game.visibility;
     if (observer == previous || !sight) return true;
     const auto& current = sight->GetVisibility(observer);
     const auto& old = sight->GetVisibility(previous);
     const auto& grid = map.build.yields.map;
-    for (Hash i = 0; i < grid.GetPlotCount(); ++i) {
-        const Id type = map.routes.at(i).GetRouteType();
+    for (Simulation::Builder::Hash i = 0; i < grid.GetPlotCount(); ++i) {
+        const Simulation::Builder::Id type = map.routes.at(i).GetRouteType();
         if (type == -1) continue;
         const bool before = sight->GetRevealedRouteType(previous, i) == type;
         const auto old_state = old.GetRevealedState(i);
         const bool now = sight->GetRevealedRouteType(observer, i) == type;
         const auto state = current.GetRevealedState(i);
         if ((old_state != state || before != now) && map.build.plot_report)
-            map.build.plot_report(0x33d8725a, grid.GetPlotXY(i), static_cast<Id>(state));
+            map.build.plot_report(0x33d8725a, grid.GetPlotXY(i), static_cast<Simulation::Builder::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2bcd6c0
-bool Routes::RestoreVisualState(const Plot& p, bool all_directions) {
-    const Id type = map.routes.at(p.index).GetRouteType();
+bool Builder::RestoreVisualState(const Simulation::Builder::Plot& p, bool all_directions) {
+    const Simulation::Builder::Id type = map.routes.at(p.index).GetRouteType();
     if (type == -1) return true;
     auto& game = map.build.game.grants.game;
-    const Hash mask = all_directions ? 0x3f : 0x1c;
+    const Simulation::Builder::Hash mask = all_directions ? 0x3f : 0x1c;
     if (calculate_connectivity) {
         const auto [high, low] = calculate_connectivity(p, mask);
         if (!game.visibility_disabled && connection_report)
@@ -433,37 +457,37 @@ bool Routes::RestoreVisualState(const Plot& p, bool all_directions) {
     }
     auto* sight = game.visibility;
     if (!sight) return true;
-    for (Id player : game.lists.alive) {
+    for (Simulation::Builder::Id player : game.lists.alive) {
         if (sight->GetVisibility(player).IsVisible(p.location))
             sight->SetRevealedRouteType(player, p.index, type);
     }
     sight->SetRevealedRouteType(1000, p.index, type);
-    const Id local = game.local_observer;
+    const Simulation::Builder::Id local = game.local_observer;
     if (!sight->AreVisibilityUpdateMessagesDisabled() &&
         sight->GetRevealedRouteType(local, p.index) == type && map.build.plot_report) {
         const auto state = sight->GetVisibility(local).GetRevealedState(p.index);
-        map.build.plot_report(0x33d8725a, p.location, static_cast<Id>(state));
+        map.build.plot_report(0x33d8725a, p.location, static_cast<Simulation::Builder::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2bcd940
-routes::Connections Routes::CalculateRouteConnectivity(const Plot* p, Hash mask) const {
-    routes::Connections bits;
+GameCore::Map::Route::Connections Builder::CalculateRouteConnectivity(const Simulation::Builder::Plot* p, Simulation::Builder::Hash mask) const {
+    GameCore::Map::Route::Connections bits;
     const auto& game = map.build.game.grants.game;
     const auto* geometry = game.map;
     if (!p || !geometry) return bits;
 
     // Snapshot all six directions before a neighbor report can change the map.
-    std::array<Id, 6> types{};
-    for (Id i = 0; i < 6; ++i) {
+    std::array<Simulation::Builder::Id, 6> types{};
+    for (Simulation::Builder::Id i = 0; i < 6; ++i) {
         const auto* q = geometry->GetAdjacentPlot(p->location, i);
         types[i] = q ? map.routes.at(q->index).GetRouteType() : -1;
     }
-    for (Id i = 0; i < 6; ++i) {
+    for (Simulation::Builder::Id i = 0; i < 6; ++i) {
         if (types[i] == -1) continue;
         bool paired = false;
-        for (Id j = 0; j < 6; ++j) {
+        for (Simulation::Builder::Id j = 0; j < 6; ++j) {
             if (j == i || types[j] == -1) continue;
             bits.SetConnection(i, j);
             paired = true;
@@ -483,10 +507,10 @@ routes::Connections Routes::CalculateRouteConnectivity(const Plot* p, Hash mask)
 }
 
 // Linux XP2 RVA 0x2bcdf00
-Id Routes::GetBestRoutePossibleInGame() const {
-    Id best = -1, value = -1;
-    for (Id i = 0; valid(definitions, i); ++i) {
-        const Id placement = definitions[i].GetPlacementValue();
+Simulation::Builder::Id Builder::GetBestRoutePossibleInGame() const {
+    Simulation::Builder::Id best = -1, value = -1;
+    for (Simulation::Builder::Id i = 0; Simulation::Builder::valid(definitions, i); ++i) {
+        const Simulation::Builder::Id placement = definitions[i].GetPlacementValue();
         if (placement > value) {
             best = i;
             value = placement;
@@ -496,13 +520,13 @@ Id Routes::GetBestRoutePossibleInGame() const {
 }
 
 // Linux XP2 RVA 0x2c066c0
-void Routes::PlaceRoadAlongPath(const std::vector<Id>& path, Id player) {
+void Builder::PlaceRoadAlongPath(const std::vector<Simulation::Builder::Id>& path, Simulation::Builder::Id player) {
     const auto* geometry = map.build.game.grants.game.map;
     if (path.empty() || !geometry) return;
-    for (Id index : path) {
+    for (Simulation::Builder::Id index : path) {
         const auto* p = geometry->GetPlot(index);
         if (!p) continue;
-        const Id type = GetBestRouteToBuild(p, player, -1);
+        const Simulation::Builder::Id type = GetBestRouteToBuild(p, player, -1);
         if (type == -1 || !CanHaveRoute(p, type)) continue;
         const auto& road = map.routes.at(index);
         if (road.GetRouteType() != type || road.IsRoutePillaged())
@@ -514,8 +538,8 @@ void Routes::PlaceRoadAlongPath(const std::vector<Id>& path, Id player) {
 }
 
 // Linux XP2 RVA 0x2bcdf80
-void Routes::PlaceRouteForPlayer(trade::Manager& trade, const trade::CityTrade* from,
-                                 const trade::CityTrade* to, Id player) {
+void Builder::PlaceRouteForPlayer(GameCore::Trade::Manager& trade, const GameCore::City::Trade* from,
+                                 const GameCore::City::Trade* to, Simulation::Builder::Id player) {
     if (!from || !to || player == -1 || from->plot == to->plot ||
         !map.build.game.grants.game.game_attached) return;
     if (trade.HasExistingPath(from->key, to->key)) {
@@ -523,7 +547,7 @@ void Routes::PlaceRouteForPlayer(trade::Manager& trade, const trade::CityTrade* 
             PlaceRoadAlongPath(*path, player);
         return;
     }
-    trade::Path path;
+    Simulation::Trade::Path path;
     if (trade.FindNewPath(from->key, to->key, path)) {
         trade.graph.AddPathToCity(from->key, to->key, path);
         PlaceRoadAlongPath(path, player);
@@ -531,16 +555,16 @@ void Routes::PlaceRouteForPlayer(trade::Manager& trade, const trade::CityTrade* 
 }
 
 // Linux XP2 RVA 0x2bce120
-void Routes::UpgradePlayerRoutes(Id player) {
+void Builder::UpgradePlayerRoutes(Simulation::Builder::Id player) {
     const auto* geometry = map.build.game.grants.game.map;
     if (!geometry) return;
-    const Id count = Id(geometry->GetPlotCount());
-    for (Id index = 0; index < count; ++index) {
+    const Simulation::Builder::Id count = Simulation::Builder::Id(geometry->GetPlotCount());
+    for (Simulation::Builder::Id index = 0; index < count; ++index) {
         const auto* p = geometry->GetPlot(index);
         if (!p || map.build.yields.plots.at(index).owner != player) continue;
         const auto& route = map.routes.at(index);
         if (!route.IsRoute()) continue;
-        const Id type = GetBestRouteToBuild(p, player, -1);
+        const Simulation::Builder::Id type = GetBestRouteToBuild(p, player, -1);
         if (type == -1 || !CanHaveRoute(p, type)) continue;
         const bool pillaged = route.IsRoutePillaged();
         if (route.GetRouteType() == type) continue;
@@ -550,19 +574,19 @@ void Routes::UpgradePlayerRoutes(Id player) {
 }
 
 // Linux XP2 RVA 0x2bce500
-bool Routes::HasTwoCitiesConnectedByRoute(PlotCoord start, Id type, Id player, CityPair& cities) const {
+bool Builder::HasTwoCitiesConnectedByRoute(Simulation::PlotCoord start, Simulation::Builder::Id type, Simulation::Builder::Id player, CityPair& cities) const {
     cities.first.SetInvalid();
     cities.second.SetInvalid();
     const auto* geometry = map.build.game.grants.game.map;
     if (!geometry) return false;
-    std::set<Id> visited;
+    std::set<Simulation::Builder::Id> visited;
     FindTwoCitiesConnectedByRoute(start, type, player, cities, visited, geometry);
     return cities.first.IsValid() && cities.second.IsValid();
 }
 
 // Linux XP2 RVA 0x2bce5f0
-bool Routes::FindTwoCitiesConnectedByRoute(PlotCoord start, Id type, Id player, CityPair& cities,
-                                           std::set<Id>& visited, const Map* geometry) const {
+bool Builder::FindTwoCitiesConnectedByRoute(Simulation::PlotCoord start, Simulation::Builder::Id type, Simulation::Builder::Id player, CityPair& cities,
+                                           std::set<Simulation::Builder::Id>& visited, const GameCore::Map::IInstance* geometry) const {
     if (cities.first.IsValid() && cities.second.IsValid()) return true;
     if (!geometry) return false;
     const auto* p = geometry->GetPlot(start);
@@ -581,31 +605,39 @@ bool Routes::FindTwoCitiesConnectedByRoute(PlotCoord start, Id type, Id player, 
         return false;
     }
     bool found = false;
-    geometry->IterateNeighbors(p, 1, [&](const Plot* neighbor) {
+    geometry->IterateNeighbors(p, 1, [&](const Simulation::Builder::Plot* neighbor) {
         VisitRouteNeighbor(neighbor, found, type, player, cities, visited, geometry);
     });
     return found;
 }
 
 // Linux XP2 RVA 0x2bce900
-void Routes::VisitRouteNeighbor(const Plot* p, bool& found, Id type, Id player, CityPair& cities,
-                                std::set<Id>& visited, const Map* geometry) const {
+void Builder::VisitRouteNeighbor(const Simulation::Builder::Plot* p, bool& found, Simulation::Builder::Id type, Simulation::Builder::Id player, CityPair& cities,
+                                std::set<Simulation::Builder::Id>& visited, const GameCore::Map::IInstance* geometry) const {
     if (p && !found)
         found = FindTwoCitiesConnectedByRoute(p->location, type, player, cities, visited, geometry);
 }
 
+} // namespace GameCore::Map::Route
+
+namespace Simulation::Builder {
+
 // Linux XP2 RVA 0x2d992d0
-RouteParameters::RouteParameters(const Routes& routes) : routes(routes) {}
+RouteParameters::RouteParameters(const GameCore::Map::Route::Builder& routes) : routes(routes) {}
 
 // Linux XP2 RVA 0x2d98db0
-bool RouteParameters::Read(const unit_operations::Arguments& args) {
+bool RouteParameters::Read(const UnitOperations::Arguments& args) {
     const auto it = args.find(0x27394309);
     if (it != args.end()) route = routes.GetIndex(it->second);
     return true;
 }
 
+}
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc5420
-BuildRoute::BuildRoute(Routes& routes) : base::BuildRoute(routes) {}
+BuildRoute::BuildRoute(Routes& routes) : Simulation::Builder::Base::BuildRoute(routes) {}
 
 // Linux XP2 RVA 0x2dc5380
 std::unique_ptr<BuildRoute> BuildRoute::Create(Routes& routes) {
@@ -613,20 +645,20 @@ std::unique_ptr<BuildRoute> BuildRoute::Create(Routes& routes) {
 }
 
 // Linux XP2 RVA 0x2dc5350
-bool BuildRoute::Register(Registry& registry, Routes& routes) {
+bool BuildRoute::Register(Simulation::UnitOperations::Registry& registry, Routes& routes) {
     return registry.Register(Create(routes));
 }
 
 // Linux XP2 RVA 0x2dc5d30
-Hash BuildRoute::GetOperationHash() { return 0x06e68aef; }
+Simulation::Builder::Hash BuildRoute::GetOperationHash() { return 0x06e68aef; }
 
 // Linux XP2 RVA 0x2dc53f0
-Id BuildRoute::GetOperationType(const ops::Context& context) {
+Simulation::Builder::Id BuildRoute::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc5c90
-bool BuildRoute::MakeRequest(const Registry& registry, ops::Request& out) {
+bool BuildRoute::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::SkipTurn::Request& out) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     out.runtime_id = handler->GetType();
@@ -635,29 +667,29 @@ bool BuildRoute::MakeRequest(const Registry& registry, ops::Request& out) {
 }
 
 // Linux XP2 RVA 0x2dc5450
-bool BuildRoute::CanStart(const ops::Manager& manager, const ops::Operation&,
-                          std::optional<PlotCoord> location, bool visible_only) const {
+bool BuildRoute::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation&,
+                          std::optional<Simulation::PlotCoord> location, bool visible_only) const {
     auto& world = routes.map.build;
-    const auto& unit = actor(world, manager);
+    const auto& unit = Simulation::Builder::actor(world, manager);
     if (!unit.operations.location.IsValid()) return false;
-    const Id type = routes.GetBestRouteToBuild(unit.operations.location, unit.owner, unit.type);
+    const Simulation::Builder::Id type = routes.GetBestRouteToBuild(unit.operations.location, unit.owner, unit.type);
     if (!visible_only) {
         const auto* p = location ? world.yields.map.GetPlot(*location) : nullptr;
         if (type == -1 || !p || routes.map.routes.at(p->index).GetRouteType() == type ||
             !routes.CanHaveRoute(p, type)) return false;
     }
     for (auto [builder, route] : routes.builders) {
-        if (!valid(world.game.grants.types, builder) || !valid(routes.definitions, route) ||
+        if (!Simulation::Builder::valid(world.game.grants.types, builder) || !Simulation::Builder::valid(routes.definitions, route) ||
             builder != unit.type) continue;
         if (visible_only) return true;
         if (route != type) continue;
-        const Id charges = GetBuildCharges(unit);
+        const Simulation::Builder::Id charges = Simulation::Builder::GetBuildCharges(unit);
         const auto* expansion = routes.definitions[type].expansion;
-        const Id cost = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
+        const Simulation::Builder::Id cost = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
         bool affordable = true;
         for (const auto& row : routes.costs) {
-            if (row.route != type || !valid(world.yields.defs.resources, row.resource)) continue;
-            const auto amount = account(world, unit.owner).GetResourceAmount(row.resource, ResourceOwnership::Owned);
+            if (row.route != type || !Simulation::Builder::valid(world.yields.defs.resources, row.resource)) continue;
+            const auto amount = Simulation::Builder::account(world, unit.owner).GetResourceAmount(row.resource, Simulation::ResourceOwnership::Owned);
             if (amount < row.GetBuildWithUnitCost()) affordable = false;
         }
         return charges >= cost && affordable;
@@ -666,76 +698,84 @@ bool BuildRoute::CanStart(const ops::Manager& manager, const ops::Operation&,
 }
 
 // Linux XP2 RVA 0x2dc58f0
-void BuildRoute::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+void BuildRoute::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
     auto& world = routes.map.build;
-    auto& unit = actor(world, manager);
-    const Id type = PlaceRoute(manager, unit, true);
+    auto& unit = Simulation::Builder::actor(world, manager);
+    const Simulation::Builder::Id type = PlaceRoute(manager, unit, true);
     if (type != -1) {
         for (const auto& row : routes.costs) {
-            if (row.route != type || !valid(world.yields.defs.resources, row.resource)) continue;
-            const Id cost = row.GetBuildWithUnitCost();
-            auto& stock = account(world, unit.owner);
-            if (stock.GetResourceAmount(row.resource, ResourceOwnership::Owned) < cost) continue;
-            stock.ChangeResourceAmount(row.resource, ResourceOwnership::Owned, Id(0u - Hash(cost)),
+            if (row.route != type || !Simulation::Builder::valid(world.yields.defs.resources, row.resource)) continue;
+            const Simulation::Builder::Id cost = row.GetBuildWithUnitCost();
+            auto& stock = Simulation::Builder::account(world, unit.owner);
+            if (stock.GetResourceAmount(row.resource, Simulation::ResourceOwnership::Owned) < cost) continue;
+            stock.ChangeResourceAmount(row.resource, Simulation::ResourceOwnership::Owned, Simulation::Builder::Id(0u - Simulation::Builder::Hash(cost)),
                                        world.players.at(unit.owner).effects);
             routes.climate.ConsumeResource(unit.owner, row.resource, cost, 2,
                                           world.game.grants.game.IsMajor(unit.owner));
         }
         const auto* expansion = routes.definitions[type].expansion;
-        const Id charges = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
+        const Simulation::Builder::Id charges = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
         SpendCharges(manager, unit, charges);
         data.action = true;
     }
     data.remove = true;
 }
 
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
+
 // Linux XP2 RVA 0x2dc51a0
-AdjacentParameters::AdjacentParameters(const World& world) : definitions{world} {
+AdjacentParameters::AdjacentParameters(const GameCore::Map::Improvement::Builder& world) : definitions{world} {
     improvement = 0; // A subsequent Read with no improvement sets -1.
 }
 
 // Linux XP2 RVA 0x2dc3bf0
-bool AdjacentParameters::Read(const unit_operations::Arguments& args) {
-    using namespace unit_operations;
-    const auto it = args.find(key::improvement);
+bool AdjacentParameters::Read(const UnitOperations::Arguments& args) {
+    using namespace UnitOperations;
+    const auto it = args.find(Key::improvement);
     improvement = it == args.end() ? -1 : definitions.GetIndex(it->second);
-    SingleLocation::Read(args, key::x, key::y, target);
+    GameCore::SharedParameters::SingleLocation::Read(args, Key::x, Key::y, target);
     return true;
 }
 
+}
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc3cc0
-BuildImprovementAdjacent::BuildImprovementAdjacent(World& world, Routes* routes)
-    : BaseHandler(GetOperationHash()), world(world), routes(routes) {
+BuildImprovementAdjacent::BuildImprovementAdjacent(GameCore::Map::Improvement::Builder& world, GameCore::Map::Route::Builder* routes)
+    : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), world(world), routes(routes) {
     if (routes && &routes->map.build != &world)
         throw std::invalid_argument("adjacent construction and routes must share the map");
 }
 
 // Linux XP2 RVA 0x2dc3ae0
-std::unique_ptr<BuildImprovementAdjacent> BuildImprovementAdjacent::Create(World& world, Routes* routes) {
+std::unique_ptr<BuildImprovementAdjacent> BuildImprovementAdjacent::Create(GameCore::Map::Improvement::Builder& world, GameCore::Map::Route::Builder* routes) {
     return std::make_unique<BuildImprovementAdjacent>(world, routes);
 }
 
 // Linux XP2 RVA 0x2dc3ab0
-bool BuildImprovementAdjacent::Register(Registry& registry, World& world, Routes* routes) {
+bool BuildImprovementAdjacent::Register(Simulation::UnitOperations::Registry& registry, GameCore::Map::Improvement::Builder& world, GameCore::Map::Route::Builder* routes) {
     return registry.Register(Create(world, routes));
 }
 
 // Linux XP2 RVA 0x2dc5180
-Hash BuildImprovementAdjacent::GetOperationHash() { return 0x38541ac6; }
+Simulation::Builder::Hash BuildImprovementAdjacent::GetOperationHash() { return 0x38541ac6; }
 
 // Linux XP2 RVA 0x2dc3b20
-Id BuildImprovementAdjacent::GetOperationType(const ops::Context& context) {
+Simulation::Builder::Id BuildImprovementAdjacent::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc4c60
-std::shared_ptr<ops::Parameters> BuildImprovementAdjacent::MakeParameters() const {
-    return std::make_shared<AdjacentParameters>(world);
+std::shared_ptr<Simulation::SkipTurn::Parameters> BuildImprovementAdjacent::MakeParameters() const {
+    return std::make_shared<Simulation::Builder::AdjacentParameters>(world);
 }
 
 // Linux XP2 RVA 0x2dc4b70
-bool BuildImprovementAdjacent::MakeRequest(const Registry& registry, Id type, PlotCoord target,
-                                            ops::Request& out) {
+bool BuildImprovementAdjacent::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::Builder::Id type, Simulation::PlotCoord target,
+                                            Simulation::SkipTurn::Request& out) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     out.runtime_id = handler->GetType();
@@ -746,26 +786,26 @@ bool BuildImprovementAdjacent::MakeRequest(const Registry& registry, Id type, Pl
 }
 
 // Linux XP2 RVA 0x2dc4690
-Id BuildImprovementAdjacent::GetImprovementReference(Id value) const {
+Simulation::Builder::Id BuildImprovementAdjacent::GetImprovementReference(Simulation::Builder::Id value) const {
     return world.GetImprovementReference(value);
 }
 
 // Linux XP2 RVA 0x2dc4e50
-void BuildImprovementAdjacent::CollectAdjacent(const StartingUnit& unit, const Plot& source,
-                                               const Plot& target, Id type, PlotCoord filter,
-                                               AdjacentPreview& result) const {
+void BuildImprovementAdjacent::CollectAdjacent(const GameCore::Unit::Instance& unit, const Simulation::Builder::Plot& source,
+                                               const Simulation::Builder::Plot& target, Simulation::Builder::Id type, Simulation::PlotCoord filter,
+                                               Simulation::Builder::AdjacentPreview& result) const {
     if (filter.IsValid() && filter != target.location) return;
     const auto& rules = world.yields;
-    const auto append = [](std::vector<Id>& rows, Id id) {
+    const auto append = [](std::vector<Simulation::Builder::Id>& rows, Simulation::Builder::Id id) {
         if (std::ranges::find(rows, id) == rows.end()) rows.push_back(id);
     };
-    for (Id i = 0; valid(world.definitions, i); ++i) {
+    for (Simulation::Builder::Id i = 0; Simulation::Builder::valid(world.definitions, i); ++i) {
         if (type != -1 && type != i) continue;
         if (rules.plots.at(source.index).IsWater(rules.defs) !=
             rules.plots.at(target.index).IsWater(rules.defs)) continue;
         const auto& row = world.definitions[i];
         if (!world.Prerequisites(unit.owner, row.tech, row.civic) ||
-            !std::ranges::any_of(row.units, [&](const BuildUnit& b) { return world.MatchesUnit(b, unit.type); }) ||
+            !std::ranges::any_of(row.units, [&](const Simulation::Builder::BuildUnit& b) { return world.MatchesUnit(b, unit.type); }) ||
             !row.IsBuildOnAdjacentPlot() || !world.CanBuildImprovement(i, unit.owner, unit.type, false) ||
             !world.CanHaveImprovement(target, i, unit.owner, false)) continue;
         append(result.improvements, i);
@@ -773,32 +813,32 @@ void BuildImprovementAdjacent::CollectAdjacent(const StartingUnit& unit, const P
     }
 }
 
-bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                         std::optional<PlotCoord> location, bool visible_only) const {
+bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& op,
+                                         std::optional<Simulation::PlotCoord> location, bool visible_only) const {
     return CanStart(manager, op, location, visible_only, nullptr);
 }
 
 // Linux XP2 RVA 0x2dc3cf0
-bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                         std::optional<PlotCoord> location, bool visible_only,
-                                         AdjacentPreview* result) const {
-    const auto& unit = actor(world, manager);
-    if (GetBuildCharges(unit) <= 0 || !manager.unit.CanMove()) return false;
+bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& op,
+                                         std::optional<Simulation::PlotCoord> location, bool visible_only,
+                                         Simulation::Builder::AdjacentPreview* result) const {
+    const auto& unit = Simulation::Builder::actor(world, manager);
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove()) return false;
     const auto& rules = world.yields;
     const auto& map = rules.map;
     const auto* source = location ? map.GetPlot(*location) : nullptr;
     if (!source) return false;
     if (world.HasFallout(source->index) &&
         !world.CanWorkFallout(rules.plots.at(source->index).owner, source->index)) return false;
-    const Id key = op.parameters ? op.parameters->improvement : -1;
-    const Id type = GetImprovementReference(key);
-    const auto target = op.parameters ? op.parameters->target : PlotCoord{-9999, -9999};
+    const Simulation::Builder::Id key = op.parameters ? op.parameters->improvement : -1;
+    const Simulation::Builder::Id type = GetImprovementReference(key);
+    const auto target = op.parameters ? op.parameters->target : Simulation::PlotCoord{-9999, -9999};
     if (visible_only && type != -1) return world.definitions.at(type).IsBuildOnAdjacentPlot();
     if (type == -1 || !target.IsValid()) {
         if (!result) return false;
         result->improvements.clear();
         result->plots.clear();
-        map.IterateRing(source->location.x, source->location.y, 1, [&](const Plot* p) {
+        map.IterateRing(source->location.x, source->location.y, 1, [&](const Simulation::Builder::Plot* p) {
             if (p) CollectAdjacent(unit, *source, *p, type, target, *result);
         });
         return !result->improvements.empty() && !result->plots.empty();
@@ -809,7 +849,7 @@ bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::
     if (result) {
         const auto& def = rules.defs.improvements.at(type);
         for (const auto& change : def.changes) {
-            const Id amount = rules.GetYieldFrom(key, change.yield, p, nullptr);
+            const Simulation::Builder::Id amount = rules.GetYieldFrom(key, change.yield, p, nullptr);
             if (amount > 0) result->yields.push_back({change.yield, amount});
         }
         world.Describe(*p, type, *result);
@@ -822,39 +862,39 @@ bool BuildImprovementAdjacent::CanStart(const ops::Manager& manager, const ops::
         if (result) result->missing_civic = row.civic;
         return false;
     }
-    const movement::Grid grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()};
+    const Simulation::Movement::Grid grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()};
     if (!grid.IsAdjacentPlotCoord(target, unit.operations.location)) return false;
     if (const auto* current = map.GetPlot(unit.operations.location)) {
         if (rules.plots.at(current->index).IsWater(rules.defs) != rules.plots.at(p->index).IsWater(rules.defs))
             return false;
     }
     // A fully specified target bypasses the XP2 adjacency flag used in the two preview paths.
-    return std::ranges::any_of(row.units, [&](const BuildUnit& b) { return world.MatchesUnit(b, unit.type); }) &&
+    return std::ranges::any_of(row.units, [&](const Simulation::Builder::BuildUnit& b) { return world.MatchesUnit(b, unit.type); }) &&
            world.CanHaveImprovement(*p, type, unit.owner, false);
 }
 
 // Linux XP2 RVA 0x2dc4730
-void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& node,
-                                     ops::StartData& data) const {
-    auto& unit = actor(world, manager);
+void BuildImprovementAdjacent::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node& node,
+                                     Simulation::SkipTurn::StartData& data) const {
+    auto& unit = Simulation::Builder::actor(world, manager);
     world.ReportObserver(manager, unit);
-    const Id type = GetImprovementReference(node.parameters ? node.parameters->improvement : -1);
+    const Simulation::Builder::Id type = GetImprovementReference(node.parameters ? node.parameters->improvement : -1);
     if (type != -1) {
         const auto& row = world.definitions.at(type);
         if (row.IsAllowImpassableMovement() && !routes)
             throw std::logic_error("impassable improvement requires a route builder");
         const auto& map = world.yields.map;
-        const PlotCoord target = node.parameters->target;
-        const Id direction = map.GetDirectionToPlot(target, unit.operations.location);
+        const Simulation::PlotCoord target = node.parameters->target;
+        const Simulation::Builder::Id direction = map.GetDirectionToPlot(target, unit.operations.location);
         world.SetImprovementType(map.GetPlot(target), type, unit.owner, direction, false);
         if (row.IsAllowImpassableMovement()) {
-            const Id route = routes->GetBestRouteToBuild(target, unit.owner, unit.type);
+            const Simulation::Builder::Id route = routes->GetBestRouteToBuild(target, unit.owner, unit.type);
             routes->SetRouteType(target, route, -1);
         }
         bool capture_owned;
         if (world.game.grants.players.at(unit.owner).culture.IsImprovementCultureBombTrigger(type, &capture_owned))
             world.culture_bomb(unit.operations.location, capture_owned);
-        manager.Send({ops::EventType::started, hash, type});
+        manager.Send({Simulation::SkipTurn::EventType::started, hash, type});
         world.ReportBuild(manager, unit);
         const auto* current = map.GetPlot(unit.operations.location);
         if (!current) throw std::invalid_argument("adjacent construction requires a placed unit");
@@ -863,8 +903,8 @@ void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& nod
             auto& grants = world.game.grants;
             for (auto occupant : grants.occupants.GetUnits(target, 0)) {
                 auto& other = grants.players.at(occupant.owner).units.at(occupant.id);
-                fortify::SetFortifyTurns(other.operations, row.fortification);
-                manager.effects.Send(other.owner, other.id, {static_cast<ops::EventType>(0xf90fc0eb)});
+                Simulation::Fortify::SetFortifyTurns(other.operations, row.fortification);
+                manager.effects.Send(other.owner, other.id, {static_cast<Simulation::SkipTurn::EventType>(0xf90fc0eb)});
             }
         }
         if (const auto* p = map.GetPlot(target)) {
@@ -875,31 +915,27 @@ void BuildImprovementAdjacent::Start(ops::Manager& manager, const ops::Node& nod
                 if (world.city_report) world.city_report(0xe808a01e, city->key);
             }
         }
-        ChangeBuildCharges(unit, -1, manager.effects);
-        if (GetBuildCharges(unit) > 0) finish_moves(world, unit);
-        else if (manager.unit.embarked || !fortify::IsCombat(manager.unit)) exhaust(world, manager, unit);
+        Simulation::Builder::ChangeBuildCharges(unit, -1, manager.effects);
+        if (Simulation::Builder::GetBuildCharges(unit) > 0) Simulation::Builder::finish_moves(world, unit);
+        else if (manager.unit.embarked || !Simulation::Fortify::IsCombat(manager.unit)) Simulation::Builder::exhaust(world, manager, unit);
         data.action = true;
     }
     data.remove = true;
 }
 
-} // namespace c6::builder
-
-namespace c6 {
-
 // Linux XP2 RVA 0x2dc5280
-builder::AdjacentParameters* builder::BuildImprovementAdjacent::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<builder::AdjacentParameters*>(parameters);
+Simulation::Builder::AdjacentParameters* BuildImprovementAdjacent::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<Simulation::Builder::AdjacentParameters*>(parameters);
 }
 
 // Linux XP2 RVA 0x2dc5290
-const builder::AdjacentParameters* builder::BuildImprovementAdjacent::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const builder::AdjacentParameters*>(parameters);
+const Simulation::Builder::AdjacentParameters* BuildImprovementAdjacent::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const Simulation::Builder::AdjacentParameters*>(parameters);
 }
 
-}  // namespace c6
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::builder {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216840
 void Route::SetDescription(const char* value) {
@@ -920,7 +956,7 @@ void Route::SetPrereqEra(const char* value) {
 // Linux XP2 RVA 0x22168e0
 void Route::SetRouteType(const char* value) {
     type = value ? value : "";
-    hash = value ? c6::initialization::MakeHash(type.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(type.c_str()) : 0;
 }
 
 // XP2 pending 0x226d110
@@ -1070,22 +1106,18 @@ const char* Route::GetName() const {
     return name.c_str();
 }
 
-} // namespace c6::builder
-
-namespace c6::builder {
-
 // Linux XP2 RVA 0x2216ae0
-void RouteCost::SetResourceType(const char* value) {
+void Route_ResourceCost::SetResourceType(const char* value) {
     resource_type = value ? value : "";
 }
 
 // Linux XP2 RVA 0x2216b00
-void RouteCost::SetRouteType(const char* value) {
+void Route_ResourceCost::SetRouteType(const char* value) {
     route_type = value ? value : "";
 }
 
 // XP2 pending 0x226d440
-void RouteCost::Construct() {
+void Route_ResourceCost::Construct() {
     /* XP2 assembly
     0x226d440: push   r15
     0x226d442: push   r14
@@ -1118,18 +1150,18 @@ void RouteCost::Construct() {
 }
 
 // Linux XP2 RVA 0x226d4a0
-void RouteCost::SetDatabaseRowId(std::int32_t value) {
+void Route_ResourceCost::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x226d4b0
-void RouteCost::SetBuildWithUnitCost(std::int32_t value) {
+void Route_ResourceCost::SetBuildWithUnitCost(std::int32_t value) {
     cost = value;
 }
 
 // XP2 pending 0x2280080
 // XP2 pending 0x22800b0
-void RouteCost::Destruct() {
+void Route_ResourceCost::Destruct() {
     /* XP2 assembly
     0x2280080: push   rbx
     0x2280081: mov    rbx,rdi
@@ -1156,51 +1188,47 @@ void RouteCost::Destruct() {
 }
 
 // Linux XP2 RVA 0x2301280
-void RouteCost::SetCollectionIndex(std::uint32_t value) {
+void Route_ResourceCost::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231e100
-void RouteCost::ResolveProperties(Database::IDatabaseQuery1*) {}
+void Route_ResourceCost::ResolveProperties(Database::IDatabaseQuery1*) {}
 
 // Linux XP2 RVA 0x23209b0
-std::int32_t RouteCost::GetDatabaseRowId() const {
+std::int32_t Route_ResourceCost::GetDatabaseRowId() const {
     return database_row_id;
 }
 
 // Linux XP2 RVA 0x23209d0
-void RouteCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
+void Route_ResourceCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) {
     resource_reference = resourceReference;
 }
 
 // Linux XP2 RVA 0x2320a50
-void RouteCost::SetRouteReference(const GameCore::Definition::Route * routeReference) {
+void Route_ResourceCost::SetRouteReference(const GameCore::Definition::Route * routeReference) {
     route_reference = routeReference;
 }
 
-} // namespace c6::builder
-
-namespace c6::builder {
-
 // Linux XP2 RVA 0x2189e60
-std::uint32_t RouteXP2::GetCollectionIndex() const {
+std::uint32_t Route_XP2::GetCollectionIndex() const {
     return collection_index;
 }
 
 // Linux XP2 RVA 0x2216d00
-void RouteXP2::SetPrereqTech(const char* value) {
+void Route_XP2::SetPrereqTech(const char* value) {
     if (value) prereq_tech = value;
     else prereq_tech.reset();
 }
 
 // Linux XP2 RVA 0x2216d60
-void RouteXP2::SetRouteType(const char* value) {
+void Route_XP2::SetRouteType(const char* value) {
     m_RouteType = value ? value : "";
-    hash = value ? c6::initialization::MakeHash(m_RouteType.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(m_RouteType.c_str()) : 0;
 }
 
 // XP2 pending 0x226d930
-void RouteXP2::Construct() {
+void Route_XP2::Construct() {
     /* XP2 assembly
     0x226d930: push   r15
     0x226d932: push   r14
@@ -1233,23 +1261,23 @@ void RouteXP2::Construct() {
 }
 
 // Linux XP2 RVA 0x226d990
-void RouteXP2::SetDatabaseRowId(std::int32_t value) {
+void Route_XP2::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x226d9a0
-void RouteXP2::SetIsBuildOnlyWithUnit(bool value) {
+void Route_XP2::SetIsBuildOnlyWithUnit(bool value) {
     unit_only = value;
 }
 
 // Linux XP2 RVA 0x226d9b0
-void RouteXP2::SetBuildWithUnitChargeCost(std::int32_t value) {
+void Route_XP2::SetBuildWithUnitChargeCost(std::int32_t value) {
     charges = value;
 }
 
 // XP2 pending 0x2280120
 // XP2 pending 0x2280150
-void RouteXP2::Destruct() {
+void Route_XP2::Destruct() {
     /* XP2 assembly
     0x2280120: push   rbx
     0x2280121: mov    rbx,rdi
@@ -1276,46 +1304,46 @@ void RouteXP2::Destruct() {
 }
 
 // Linux XP2 RVA 0x23018a0
-void RouteXP2::SetCollectionIndex(std::uint32_t value) {
+void Route_XP2::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231e160
-void RouteXP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+void Route_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e190
-const char* RouteXP2::GetTypeName() const {
+const char* Route_XP2::GetTypeName() const {
     return m_RouteType.c_str();
 }
 
 // Linux XP2 RVA 0x2320ad0
-std::int32_t RouteXP2::GetDatabaseRowId() const {
+std::int32_t Route_XP2::GetDatabaseRowId() const {
     return database_row_id;
 }
 
 // Linux XP2 RVA 0x2320af0
-void RouteXP2::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
+void Route_XP2::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) {
     prerequisite_tech = prereqTechReference;
 }
 
 // Linux XP2 RVA 0x2320b20
-void RouteXP2::SetRouteReference(const GameCore::Definition::Route * routeReference) {
+void Route_XP2::SetRouteReference(const GameCore::Definition::Route * routeReference) {
     route_reference = routeReference;
 }
 
-} // namespace c6::builder
+} // namespace GameCore::Definition
 
-namespace c6::builder {
+namespace GameCore::Map::Route {
 
 // Linux XP2 RVA 0x2bcd8d0
-void Routes::SetRoutePillaged(int x, int y, bool pillaged) {
+void Builder::SetRoutePillaged(int x, int y, bool pillaged) {
     if (const auto* plot = map.build.yields.map.GetPlot(x, y)) map.SetRoutePillaged(*plot, pillaged);
 }
 
 // XP2 pending 0x2bce230
-bool Routes::RestoreVisualState() {
+bool Builder::RestoreVisualState() {
     /* XP2 assembly
     0x2bce230: push   rbp
     0x2bce231: push   r14
@@ -1351,19 +1379,23 @@ bool Routes::RestoreVisualState() {
     ::xp2::unimplemented(0x2bce230);
 }
 
-} // namespace c6::builder
+} // namespace GameCore::Map::Route
 
-namespace c6::builder {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da6690
 PlantForest::~PlantForest() = default;
 
-} // namespace c6::builder
+} // namespace GameCore::Unit::Operations
 
-namespace c6::builder {
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc5260
 BuildImprovementAdjacent::~BuildImprovementAdjacent() = default;
+
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
 
 // XP2 pending 0x2dc3c50
 std::string AdjacentParameters::toString() const {
@@ -1419,18 +1451,14 @@ void AdjacentParameters::Destruct() {
     ::xp2::unimplemented(0x2dc5240);
 }
 
-} // namespace c6::builder
+} // namespace Simulation::Builder
 
-namespace c6::builder {
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc5da0
 BuildRoute::~BuildRoute() = default;
 
-} // namespace c6::builder
-
-namespace c6::builder {
-
 // Linux XP2 RVA 0x2dc7b40
 RemoveImprovement::~RemoveImprovement() = default;
 
-} // namespace c6::builder
+} // namespace GameCore::Unit::Operations::XP2

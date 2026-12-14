@@ -11,8 +11,8 @@ public:
     Variants1();
     Variants1& operator=(const Variants1&);
 
-    c6::FixedPointT<8> m_xFaithYield;  // 0x0
-    c6::FixedPointT<8> m_xFaithBalance;  // 0x4
+    FixedPointT<8> m_xFaithYield;  // 0x0
+    FixedPointT<8> m_xFaithBalance;  // 0x4
     GameCore::ReligionTypes m_eReligion;  // 0x8
     GameCore::BeliefTypes m_ePantheonBelief;  // 0xc
     bool m_bHasReligiousFoundingUnit;  // 0x10

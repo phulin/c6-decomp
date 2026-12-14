@@ -11,10 +11,10 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::unit_upgrade;
-namespace init = c6::initialization;
-namespace ops = c6::skip_turn;
+using namespace Simulation;
+using namespace Simulation::UnitUpgrade;
+namespace init = Simulation::Initialization;
+namespace ops = Simulation::SkipTurn;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
@@ -25,47 +25,47 @@ constexpr Id warrior = 21, sword = 33;
 constexpr std::size_t count = 35;
 constexpr Hash first = 65536, old_id = 131073, new_id = 196610;
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, combat::HealthEffects, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, Combat::HealthEffects, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    unit_lifetime::Manager lifetime{cities};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::Unit::Manager lifetime{cities};
     init::GrantPlayer& player = Init();
-    congress::Player congress;
-    std::array<stats::UnitDefinition, count> stats_defs{};
-    stats::Stats stats{player.treasury, congress, {}, {}, stats_defs};
+    GameCore::Player::Congress congress;
+    std::array<Stats::UnitDefinition, count> stats_defs{};
+    GameCore::Player::Stats stats{player.treasury, congress, {}, {}, stats_defs};
     PlayerUnitProduction costs;
     std::array<TrainingDefinition, count> defs{};
     UnitTraining training{defs, costs, nullptr};
     CityTraining live{grants, stats, 0, first, center};
-    PlayerResources resources{Economic{100}, {ResourceConsumption{true, 0, 0, 100}}};
+    GameCore::Player::Resources resources{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 0, 100}}};
     ResourceClimate climate;
     std::array<PromotionUnitType, count> classes{};
     std::array<PromotionType, 10> promotions{};
     PlayerPromotions pool{gameplay, 5, classes, promotions};
     struct Flags { bool ready = false, notify = false; };
     std::map<Hash, Flags> flags;
-    std::map<Hash, UnitExperience> experience;
-    Manager manager{lifetime, training, live, climate, *this, *this,
-                    [this](Unit& u) -> UnitExperience& { return xp(u); }};
+    std::map<Hash, GameCore::Unit::Experience> experience;
+    GameCore::Unit::Upgrade::Manager manager{lifetime, training, live, climate, *this, *this,
+                    [this](Unit& u) -> GameCore::Unit::Experience& { return xp(u); }};
 
-    UnitExperience& xp(Unit& unit) {
+    GameCore::Unit::Experience& xp(Unit& unit) {
         auto& state = flags[unit.id];
         return experience.try_emplace(unit.id, unit, unit.health, pool, state.ready, state.notify).first->second;
     }
 
     init::GrantPlayer& Init() {
-        config.slots[0] = init::Slot{3, 0x1234, 0xabcd, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 0x1234, 0xabcd, init::major};
         processor.players[0].valid = true;
         grants.types.resize(count);
         return grants.State(0);
@@ -110,16 +110,16 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     }
 
     Unit& old() { return player.units.at(old_id); }
-    void Send(movement::Event) override {}
-    void Kill(combat::MeleeUnit& u, bool delay, Id player) override { lifetime.Kill(u, delay, player); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Send(Simulation::Movement::Event) override {}
+    void Kill(Combat::MeleeUnit& u, bool delay, Id player) override { lifetime.Kill(u, delay, player); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
     std::vector<Hash> command_events{};
     void Send(Id owner, Hash id, ops::Event event) override {
-        if (event.type == unit_commands::command_started) {
+        if (event.type == UnitCommands::command_started) {
             check(owner == 0 && id == old_id, "completion identifies the old unit");
             command_events.push_back(event.subtype);
         }
@@ -138,27 +138,27 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
 
 void prices() {
     Fixture f;
-    Rules rules;
+    UnitUpgrade::Rules rules;
     auto quote = [&](Id discount = 0, Id formation = 0) {
         return rules.GetUpgradeCost(f.grants, f.costs, 0, warrior, sword, discount, formation, &f.old());
     };
@@ -184,27 +184,27 @@ void prices() {
 
 void registered_managers() {
     Fixture f;
-    components::Context context;
-    unit_operations::Definitions rows{{{ops::skip_hash}}};
-    using Commands = unit_commands::Manager;
-    using Operations = unit_operations::Registry;
-    components::XP2Game game{context, [&](components::Group, std::string_view name) -> components::Factory {
-        if (name == "ObjectPairing") return [] { return std::make_unique<ObjectPairing>(); };
+    Components::Context context;
+    UnitOperations::Definitions rows{{{ops::skip_hash}}};
+    using Commands = GameCore::XP2::Unit::Commands::Manager;
+    using Operations = UnitOperations::Registry;
+    GameCore::XP2::Game::Instance game{context, [&](Components::Group, std::string_view name) -> Components::Factory {
+        if (name == "ObjectPairing") return [] { return std::make_unique<GameCore::ObjectPairing::Manager>(); };
         if (name == "UnitCommands") return [] { return std::make_unique<Commands>(); };
         if (name == "UnitOperations") return [&] { return std::make_unique<Operations>(rows); };
-        if (name == "UnitUpgrade") return [&] { return std::make_unique<Manager>(f.manager); };
-        return [] { return std::make_unique<components::Component>(); };
+        if (name == "UnitUpgrade") return [&] { return std::make_unique<GameCore::Unit::Upgrade::Manager>(f.manager); };
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     game.RegisterComponents();
-    check(!ObjectPairing::Get(game) && !Commands::Edit(game) && !Operations::Get(game) &&
-          !Manager::Edit(game), "registration alone creates no live managers");
+    check(!GameCore::ObjectPairing::Manager::Get(game) && !Commands::Edit(game) && !Operations::Get(game) &&
+          !GameCore::Unit::Upgrade::Manager::Edit(game), "registration alone creates no live managers");
     game.CreateComponents();
-    auto* pairs = ObjectPairing::Edit(game);
+    auto* pairs = GameCore::ObjectPairing::Manager::Edit(game);
     auto* commands = Commands::Edit(game);
     auto* operations = Operations::Edit(game);
-    auto* upgrades = Manager::Edit(game);
-    check(pairs && pairs == ObjectPairing::Get(game) && commands && commands == Commands::Get(game) &&
-          operations && operations == Operations::Get(game) && upgrades && upgrades == Manager::Get(game),
+    auto* upgrades = GameCore::Unit::Upgrade::Manager::Edit(game);
+    check(pairs && pairs == GameCore::ObjectPairing::Manager::Get(game) && commands && commands == Commands::Get(game) &&
+          operations && operations == Operations::Get(game) && upgrades && upgrades == GameCore::Unit::Upgrade::Manager::Get(game),
           "read and write access share the four registered components");
     check(pairs->archive_id == 0x11ffff && !pairs->game && !pairs->GetNumChildren({0, 1, 1}) &&
           !commands->GetHandler(0) && !operations->SlotCount() &&
@@ -212,7 +212,7 @@ void registered_managers() {
     f.game.components = &game;
     upgrades->Initialize();
     operations->Initialize();
-    check(Manager::Get(game)->game == &game && &upgrades->live == &f.live &&
+    check(GameCore::Unit::Upgrade::Manager::Get(game)->game == &game && &upgrades->live == &f.live &&
           Operations::Get(game)->SlotCount() == 1, "live ownership and definition count");
 }
 
@@ -220,8 +220,8 @@ void lifecycle_and_discounts() {
     Fixture f;
     auto& manager = f.manager;
     auto& unit = f.old();
-    components::Context context;
-    components::Game game{context, {}};
+    Components::Context context;
+    Components::Game game{context, {}};
     manager.Reset();
     check(!manager.game, "reset before attachment");
     manager.Initialize(&game);
@@ -233,7 +233,7 @@ void lifecycle_and_discounts() {
     check(manager.game == &game && unit.veteran.discount == 2, "reset preserves live owner");
     unit.veteran.discount = 0;
 
-    AdjustPlayerUnitUpgradeResourceCostDiscount resource;
+    GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount resource;
     check(resource.Initialize() && !resource.amount && resource.Initialize(-1) && resource.amount == -1,
           "numeric default and signed fractional amount");
     check(resource.Initialize(25 * 256 + 255) && resource.Apply(f.player) &&
@@ -242,7 +242,7 @@ void lifecycle_and_discounts() {
     check(resource.Remove(f.player) && manager.GetUpgradeResourceCost(unit) == 20, "resource discount removed");
     check(resource.Initialize(256) && resource.Apply(f.player) && resource.Remove(f.player) &&
           f.player.GetUpgradeCostModifier() == -1, "fractional percent loss on opposite signed deltas");
-    AdjustPlayerUnitUpgradeDiscountPercent gold;
+    GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent gold;
     check(gold.Initialize(50 * 256) && gold.Apply(f.player.treasury) && manager.GetUpgradeCost(&unit) == 55 &&
           gold.Remove(f.player.treasury) && manager.GetUpgradeCost(&unit) == 110, "treasury feeds live gold quote");
 }
@@ -326,8 +326,8 @@ void legality() {
     m.ignore_strategic = true;
     check(m.CanStart(&unit, false), "civilization level exemption");
     m.ignore_strategic = false;
-    player_effects::Bonuses bonuses{f.game.players[0]};
-    player_effects::AdjustUnitIgnoreStrategicResourceLevied exemption;
+    PlayerEffects::Bonuses bonuses{f.game.players[0]};
+    GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied exemption;
     check(exemption.Initialize({.ignore = true}) && exemption.Apply(bonuses), "apply levy exemption");
     check(!m.CanStart(&unit, false), "non-levied");
     unit.levied = true;
@@ -441,8 +441,8 @@ void base_command() {
     old.promotions = {7, 9};
     movement.units.at(old_id).activity = ops::sleep;
     movement.units.at(old_id).original_owner = 2;
-    const auto parent = unit_lifetime::GetComponentID(f.player.units.at(first));
-    f.lifetime.pairings.AddChild(parent, unit_lifetime::GetComponentID(old));
+    const auto parent = UnitLifetime::GetComponentID(f.player.units.at(first));
+    f.lifetime.pairings.AddChild(parent, UnitLifetime::GetComponentID(old));
     m.abilities = {{true, true}, {false, true}, {true, true}, {true, false}};
     auto& state = old.veteran;
     f.xp(old).general_q8 = 257;
@@ -490,8 +490,8 @@ void base_command() {
     const auto& mover = movement.units.at(new_id);
     check(mover.embarked && mover.activity == ops::sleep && mover.original_owner == 2,
           "late embarkation, original owner and saved activity");
-    check(f.lifetime.pairings.GetParent(unit_lifetime::GetComponentID(*next)) == parent &&
-          f.lifetime.pairings.GetParent(unit_lifetime::GetComponentID(old)) == unit_lifetime::empty,
+    check(f.lifetime.pairings.GetParent(UnitLifetime::GetComponentID(*next)) == parent &&
+          f.lifetime.pairings.GetParent(UnitLifetime::GetComponentID(old)) == UnitLifetime::empty,
           "parent transferred");
     check(events == std::vector{Event::command, Event::embarked, Event::levied, Event::processed,
                                 Event::unit_signal, Event::upgraded}, "base order");
@@ -516,29 +516,29 @@ void archived_command() {
           f.player.movement.units.at(old_id).formation == old_id, "Warrior identity");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 &&
           f.gameplay.resets == 0 && f.gameplay.sync == 1, "gameplay RNG before");
-    namespace cmd = unit_commands;
-    cmd::Manager commands;
+    namespace cmd = UnitCommands;
+    GameCore::XP2::Unit::Commands::Manager commands;
     commands.Initialize();
     commands.RegisterUpgrade();
-    const auto slot = cmd::Upgrade::GetCommandType(commands);
-    check(slot == 15 && dynamic_cast<cmd::Upgrade*>(commands.GetHandler(slot)) &&
-          !dynamic_cast<cmd::XP2Upgrade*>(commands.GetHandler(slot)), "base upgrade registered");
-    CityCommandRegistry city_commands;
-    CityOperationManager city_operations(f.processor, 0);
+    const auto slot = GameCore::Unit::Commands::Upgrade::GetCommandType(commands);
+    check(slot == 15 && dynamic_cast<GameCore::Unit::Commands::Upgrade*>(commands.GetHandler(slot)) &&
+          !dynamic_cast<GameCore::Unit::Commands::XP2::Upgrade*>(commands.GetHandler(slot)), "base upgrade registered");
+    GameCore::City::Commands::Manager city_commands;
+    GameCore::City::Operations::Manager city_operations(f.processor, 0);
     city_operations.Uninitialize();
     city_operations.Initialize();
-    const unit_operations::Definitions rows({{ops::skip_hash}, {ops::move_to_hash}});
-    unit_operations::Registry registry(rows);
+    const UnitOperations::Definitions rows({{ops::skip_hash}, {ops::move_to_hash}});
+    UnitOperations::Registry registry(rows);
     registry.Initialize();
     bool checked = false;
-    commands.factory = [&](Hash key, bool xp2) -> std::unique_ptr<cmd::BaseHandler> {
+    commands.factory = [&](Hash key, bool xp2) -> std::unique_ptr<GameCore::Unit::Commands::BaseHandler> {
         const auto* build = city_operations.GetHandler(0);
         check(key == cmd::upgrade && xp2 && city_commands.GetHandlerIDFromHash(CityCommand::purchase) == 0 &&
               city_commands.GetHash(7) == 0xd79111d4 && !city_commands.GetHandler(8) &&
               dynamic_cast<const GameCore::City::Operations::XP2::Build*>(build) &&
               build->hash == CityBuildOperation::hash && !city_operations.GetHandler(1) &&
-              dynamic_cast<ops::SkipTurn*>(registry.GetHandler(0)) &&
-              dynamic_cast<ops::MoveTo*>(registry.GetHandler(1)), "registries populated before XP2 upgrade");
+              dynamic_cast<GameCore::Unit::Operations::SkipTurn*>(registry.GetHandler(0)) &&
+              dynamic_cast<GameCore::Unit::Operations::MoveTo*>(registry.GetHandler(1)), "registries populated before XP2 upgrade");
         checked = true;
         return nullptr;
     };
@@ -547,18 +547,18 @@ void archived_command() {
     f.game.city_operations = &city_operations;
     f.game.operations = &registry;
     f.game.InitializeComponents();
-    check(checked && dynamic_cast<cmd::XP2Upgrade*>(commands.GetHandler(slot)), "XP2 replaces original slot");
+    check(checked && dynamic_cast<GameCore::Unit::Commands::XP2::Upgrade*>(commands.GetHandler(slot)), "XP2 replaces original slot");
     ops::Context context{};
     context.unit_id = old_id;
     context.tactical_commands = true;
-    ops::Manager operations{f.player.movement.units.at(old_id), unit.operations, nullptr, context, f};
+    GameCore::Unit::Operations::Manager operations{f.player.movement.units.at(old_id), unit.operations, nullptr, context, f};
     cmd::Actor actor{operations, unit};
     actor.upgrades = &m;
-    cmd::Request request;
+    GameCore::Unit::Commands::Request request;
     check(commands.MakeRequest(cmd::upgrade, {{{0x53777b05, 7}, {0x4a6c4a44, 4}}}, request) &&
-          cmd::Upgrade::EditParameters(request.parameters).target == PlotCoord{7, 4}, "shared location reader");
-    check(cmd::Upgrade::MakeRequests(commands, center, request) && request.runtime_id == 15 &&
-          cmd::Upgrade::EditParameters(request.parameters).target == center, "upgrade location");
+          GameCore::Unit::Commands::Upgrade::EditParameters(request.parameters).target == PlotCoord{7, 4}, "shared location reader");
+    check(GameCore::Unit::Commands::Upgrade::MakeRequests(commands, center, request) && request.runtime_id == 15 &&
+          GameCore::Unit::Commands::Upgrade::EditParameters(request.parameters).target == center, "upgrade location");
     commands.Execute(actor, request);
     check(f.command_events.empty() && !unit.operations.IsDelayedDeath(), "inactive command suppressed");
     cmd::Values results;
@@ -636,13 +636,13 @@ void xp2_payment() {
         auto& old = other.old();
         auto& queue = other.cities.players.at(0).cities.at(first).queue;
         other.player.treasury.SetGoldBalance(256000);
-        if (i == 0) other.config.slots[0].level = religion::minor_level;
+        if (i == 0) other.config.slots[0].level = Simulation::Religion::minor_level;
         if (i == 1) queue.SetIgnoreStrategicResourceRequirements(true);
         if (i == 2) {
             old.levied = true;
             other.manager.notify = [&](Event event, Unit&) {
                 if (event == Event::processed)
-                    player_effects::Bonuses{other.game.players[0]}.ChangeIgnoreStrategicResourceLevied(1);
+                    PlayerEffects::Bonuses{other.game.players[0]}.ChangeIgnoreStrategicResourceLevied(1);
             };
         }
         if (i == 3) other.cities.plots.at(other.map.GetPlotIndex(center)).purchased.reset();
@@ -657,22 +657,22 @@ void operation() {
     auto& old = f.old();
     auto& m = f.manager;
     int lookups = 0;
-    const Operation::Resolver resolve = [&](Id owner) -> Manager& {
+    const GameCore::Unit::Operations::Upgrade::Resolver resolve = [&](Id owner) -> GameCore::Unit::Upgrade::Manager& {
         check(owner == 0, "upgrade owner");
         ++lookups;
         return m;
     };
-    const auto prototype = Operation::Create(resolve);
-    check(Operation::GetOperationHash() == 0xd25fe9ae && prototype->GetHash() == 0xd25fe9ae &&
+    const auto prototype = GameCore::Unit::Operations::Upgrade::Create(resolve);
+    check(GameCore::Unit::Operations::Upgrade::GetOperationHash() == 0xd25fe9ae && prototype->GetHash() == 0xd25fe9ae &&
           prototype->GetType() == -1, "operation factory");
-    const unit_operations::Definitions rows({{ops::skip_hash}, {0xd25fe9ae}});
-    unit_operations::Registry registry(rows);
+    const UnitOperations::Definitions rows({{ops::skip_hash}, {0xd25fe9ae}});
+    UnitOperations::Registry registry(rows);
     registry.Initialize();
-    check(Operation::Register(registry, resolve) && registry.GetHandler(1) != prototype.get(),
+    check(GameCore::Unit::Operations::Upgrade::Register(registry, resolve) && registry.GetHandler(1) != prototype.get(),
           "direct operation registration");
     registry.Uninitialize();
     registry.Initialize();
-    const unit_operations::Worlds worlds{.upgrades = resolve};
+    const UnitOperations::Worlds worlds{.upgrades = resolve};
     f.game.operations = &registry;
     f.game.operation_worlds = &worlds;
     f.game.InitializeComponents();
@@ -680,15 +680,15 @@ void operation() {
     context.owner = 0;
     context.unit_id = old_id;
     registry.Bind(context);
-    check(Operation::GetOperationType(context) == 1 && context.skip_id == 0 && !lookups,
+    check(GameCore::Unit::Operations::Upgrade::GetOperationType(context) == 1 && context.skip_id == 0 && !lookups,
           "definition order and deferred manager lookup");
-    auto& handler = dynamic_cast<Operation&>(*registry.GetHandler(1));
-    ops::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
-    const auto request = Operation::MakeRequest(context);
+    auto& handler = dynamic_cast<GameCore::Unit::Operations::Upgrade&>(*registry.GetHandler(1));
+    GameCore::Unit::Operations::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
+    const auto request = GameCore::Unit::Operations::Upgrade::MakeRequest(context);
     check(request.runtime_id == 1 && request.directive == -1 && !request.flags && !request.parameters &&
           !request.append && !request.from_user && !lookups, "upgrade request defaults");
-    check(Operation::MakeRequest({}).runtime_id == -1, "unregistered upgrade request");
-    ops::Node node{request, 1, ops::awake, -1};
+    check(GameCore::Unit::Operations::Upgrade::MakeRequest({}).runtime_id == -1, "unregistered upgrade request");
+    GameCore::Unit::Operations::Node node{request, 1, ops::awake, -1};
     check(!handler.CanStart(actor, node, {}, false) && !handler.CanStart(actor, node, center, true),
           "disabled operation");
     f.player.treasury.SetGoldBalance(256000);
@@ -730,9 +730,9 @@ void promotion_draws() {
     check(next && f.xp(*next).can_promote && f.xp(*next).at_threshold &&
           f.xp(*next).notify_needed && f.pool.proposed == std::vector<ProposedPromotion>{{2, new_id}} &&
           f.gameplay.calls == 603 && f.gameplay.seed == 846759088, "random promotion choices");
-    PromoteUnit notice;
-    notice.AddPromotableUnit(unit_lifetime::GetComponentID(f.old()));
-    notice.AddPromotableUnit(unit_lifetime::GetComponentID(*next));
+    GameCore::Reporting::Notification::PromoteUnit notice;
+    notice.AddPromotableUnit(UnitLifetime::GetComponentID(f.old()));
+    notice.AddPromotableUnit(UnitLifetime::GetComponentID(*next));
     f.cities.find_promotion = [&](Id) { return &notice; };
     f.experience.erase(old_id);
     check(f.lifetime.DoDelayedDeath(f.old()) && !f.player.units.contains(old_id) &&
@@ -751,9 +751,9 @@ void failed_creation() {
         if (handler == 2) {
             ops::Context context{};
             context.unit_id = old_id;
-            ops::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
+            GameCore::Unit::Operations::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
             ops::StartData data;
-            Operation{f.manager}.Start(actor, {}, data);
+            GameCore::Unit::Operations::Upgrade{f.manager}.Start(actor, {}, data);
             check(data.action && data.remove, "operation completion on failure");
         }
         check(f.player.units.size() == 2 && old.health.delayed_death &&

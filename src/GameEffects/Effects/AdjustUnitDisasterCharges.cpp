@@ -5,11 +5,11 @@
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d7960
-bool AdjustUnitDisasterCharges::Initialize(const c6::modifiers::Definition& definition) {
+bool AdjustUnitDisasterCharges::Initialize(const Simulation::Modifiers::Definition& definition) {
     m_Owner = context;
-    c6::modifiers::ArgumentProcessor args(definition, context);
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
-    m_Amount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 0));
+    m_Amount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
@@ -43,6 +43,6 @@ bool AdjustUnitDisasterCharges::Remove(const Unit& subject) {
 AdjustUnitDisasterCharges::~AdjustUnitDisasterCharges() = default;
 
 // Linux XP2 RVA 0x2611300
-AdjustUnitDisasterCharges::AdjustUnitDisasterCharges(c6::modifiers::AttachmentBindings& bindings) : UnitEffect(bindings) {}
+AdjustUnitDisasterCharges::AdjustUnitDisasterCharges(Simulation::Modifiers::AttachmentBindings& bindings) : GameEffects::Effects::UnitEffect(bindings) {}
 
 } // namespace GameEffects::Effects

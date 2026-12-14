@@ -1,12 +1,12 @@
 #include "GameCore/Definition/RandomAgenda.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207d80
 void RandomAgenda::SetAgendaType(const char* agendaType) {
     m_AgendaType = agendaType ? agendaType : "";
-    m_AgendaTypeHash = agendaType ? c6::initialization::MakeHash(agendaType) : 0;
+    m_AgendaTypeHash = agendaType ? GameCore::Utilities::MakeHash(agendaType) : 0;
 }
 
 // Linux XP2 RVA 0x2244340

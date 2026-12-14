@@ -16,11 +16,11 @@
 #include <sstream>
 
 namespace {
-using namespace c6;
-using namespace c6::diplomacy;
-using Stream = initialization::PlayerDiplomacyStream;
-using message_stream::Write;
-namespace init = initialization;
+using namespace Simulation;
+using namespace Simulation::Diplomacy;
+using Stream = Initialization::PlayerDiplomacyStream;
+using MessageStream::Write;
+namespace init = Initialization;
 
 void check(bool test, const char* message) {
     if (!test) throw std::runtime_error(message);
@@ -56,19 +56,19 @@ void record(const std::string& expected, auto write, auto read) {
 constexpr Id yield_keys[]{101, 102}, unit_keys[]{201, 202}, action_keys[]{301, 302}, source_keys[]{401, 402};
 constexpr Id civic_keys[]{501}, tech_keys[]{601}, civilization_keys[]{701};
 
-struct Fixture : test::ConstructionFixture {
-    PlayerDiplomacy player;
-    diplomacy::Manager sessions;
-    DiplomaticRelations relations{2};
-    contact::Manager contacts{game, relations, sessions, 5};
-    deals::Treaties terms{relations};
-    deals::Context context;
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Diplomacy player;
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{2};
+    Contact::Manager contacts{game, relations, sessions, 5};
+    Deals::Treaties terms{relations};
+    Deals::Context context;
     WarContext wars{context};
     ProposalEffects proposals{wars};
     DiplomacyState state{contacts, proposals};
-    city_transfer::World transfers{cities};
+    CityTransfer::World transfers{cities};
     WearinessDistribution distribution;
-    tourism::Player visitor{0};
+    Tourism::Player visitor{0};
     Stream stream{player, transfers.diplomacy[0], distribution.losses, visitor, yield_keys, unit_keys,
                   action_keys, source_keys, civic_keys, tech_keys, civilization_keys};
 
@@ -110,7 +110,7 @@ void entries() {
     record(bytes(46, true, false), [&](auto& out) { s.WriteOldPromise(out, {46, true, false}); },
            [&](auto& in) { s.ReadOldPromise(in, old); });
     check(old.turn == 46 && old.refused && !old.broken, "old promise");
-    PromiseData data, promise;
+    GameCore::Player::PromiseData data, promise;
     data.turn = 52;
     data.broken = data.reported = true;
     data.broken_turn = 79;
@@ -125,7 +125,7 @@ void entries() {
         check(promise.reported == (v >= 43) && promise.repeated == (v >= 44) &&
               promise.broken_turn == -1 && in.peek() == EOF, "promise flag versions");
     }
-    IncursionData item, seen;
+    GameCore::Player::IncursionData item, seen;
     item.turn = -12;
     record(bytes(-12), [&](auto& out) { s.WriteIncursion(out, item); },
            [&](auto& in) { s.ReadIncursion(in, seen); });
@@ -209,7 +209,7 @@ void maps() {
     Stream::Promises promises, decoded;
     promises[4].refused = true;
     const auto wire = bytes(4, 50, 0, true, false, false, false, -1);
-    std::pair<Id, PromiseData> promise;
+    std::pair<Id, GameCore::Player::PromiseData> promise;
     record(wire, [&](auto& out) { Stream::WritePromisePair(out, *promises.begin()); },
            [&](auto& in) { Stream::ReadPromisePair(in, promise); });
     check(promise.first == 4 && promise.second.refused, "promise pair");
@@ -220,7 +220,7 @@ void maps() {
     incidents[3].emplace_back().turn = 77;
     incidents[3].emplace_back().turn = 5;
     const auto turns = bytes(3, 2, 77, 5);
-    std::pair<Id, std::vector<IncursionData>> group;
+    std::pair<Id, std::vector<GameCore::Player::IncursionData>> group;
     record(turns, [&](auto& out) { Stream::WriteIncursionPair(out, *incidents.begin()); },
            [&](auto& in) { Stream::ReadIncursionPair(in, group); });
     check(group.first == 3 && group.second.size() == 2 && group.second[0].turn == 77, "incursion pair");
@@ -232,7 +232,7 @@ void maps() {
 
 void blackboard() {
     Fixture f;
-    DiplomaticModifierTracker tracker, t;
+    GameCore::Player::DiplomaticModifierTracker tracker, t;
     tracker.Initialize(-4, -10, -3, 2, 7, 5, "town", -1);
     tracker.active = true;
     tracker.value = -6;
@@ -248,7 +248,7 @@ void blackboard() {
     Stream::ReadTracker(legacy, t);
     check(t.name == "Unknown" && t.visibility == 8, "legacy tracker name");
 
-    DiplomacyBlackboard board, decoded;
+    GameCore::Player::DiplomacyBlackboard board, decoded;
     board.fixed[-8][0] = -7;
     board.numbers[0x123456789LL][0] = 91;
     board.flags[6][0] = true;
@@ -276,7 +276,7 @@ void blackboard() {
           "blackboard records");
     f.no_draws();
 
-    Random expected_rng;
+    GameCore::Random expected_rng;
     expected_rng.Initialize(479);
     for (int v = 1; v <= 12; ++v) {
         std::string data = bytes(v, 0, 0, 0, 0);
@@ -289,7 +289,7 @@ void blackboard() {
         if (v == 11) data += std::string(64, 1);
         if (v == 12) data += bytes(13) + std::string(252, 0);
         if (v >= 10) data += std::string(768, 0);
-        DiplomacyBlackboard old;
+        GameCore::Player::DiplomacyBlackboard old;
         std::istringstream input(data);
         Stream::ReadBlackboard(input, old, f.gameplay);
         for (auto value : old.first_impressions)
@@ -493,8 +493,8 @@ void player_body() {
     Fixture f;
     auto& p = *f.game.GetPlayer(0);
     init::PlayerStream stream{f.config};
-    init::Player::Formations formations(0);
-    player_effects::Bonuses bonuses{p};
+    GameCore::Player::Instance::Formations formations(0);
+    PlayerEffects::Bonuses bonuses{p};
     std::vector<Int> goodies;
     init::PlayerRecords records{formations, goodies, bonuses};
     records.diplomacy_stream = &f.stream;
@@ -510,7 +510,7 @@ void player_body() {
     f.player.delegation[4] = false;
     stream.ReadPlayer(wire, p, records, [](Part part, std::istream& in, auto&) {
         Part actual;
-        message_stream::Read(in, actual);
+        MessageStream::Read(in, actual);
         return part == actual && part != Part::diplomacy;
     });
     check(f.player.HasDelegationAt(4) && wire.peek() == EOF, "embedded diplomacy record");
@@ -545,7 +545,7 @@ void archived(const char* save, const char* trace, const std::filesystem::path& 
     auto word = [&](int i, std::size_t offset) {
         Id value;
         std::istringstream in(rows.at(i).substr(offset, 4));
-        message_stream::Read(in, value);
+        MessageStream::Read(in, value);
         return value;
     };
     auto catalog = [&](std::size_t offset, Id count, unsigned stride) {

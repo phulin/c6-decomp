@@ -23,7 +23,7 @@
 #include <utility>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 
 template<class Handler, class Payload, class... Args>
 void check_raw(Args&... args) {
@@ -36,7 +36,7 @@ void check_raw(Args&... args) {
 
 template<class Handler, class Payload>
 void check_shared() {
-    std::shared_ptr<unit_commands::Parameters> p = std::make_shared<Payload>();
+    std::shared_ptr<UnitCommands::Parameters> p = std::make_shared<Payload>();
     if (Handler::EditParameters(p) != p.get() || Handler::GetParameters(p) != p.get() ||
         p.use_count() != 1 || Handler::EditParameters({}) || Handler::GetParameters({}))
         throw std::runtime_error("shared command parameter identity");
@@ -44,9 +44,9 @@ void check_shared() {
 }
 
 int main() {
-    c6::test::ConstructionFixture fixture;
-    check_raw<CityPurchase, city_command_requests::Purchase>();
-    city_command_requests::Purchase order;
+    Simulation::Test::ConstructionFixture fixture;
+    check_raw<CityPurchase, CityCommandRequests::Purchase>();
+    CityCommandRequests::Purchase order;
     order.location = {2, 3};
     CityPurchase::SetUnitParameters(15, 4, &order);
     if (order.kind || order.index != 15 || order.formation != 4) throw std::runtime_error("unit purchase");
@@ -58,31 +58,31 @@ int main() {
     CityPurchase::SetDistrictParameters(7, {5, 6}, &order);
     if (order.kind != 2 || order.index != 7 || order.location != PlotCoord{5, 6})
         throw std::runtime_error("district location");
-    check_raw<city_transfer::Destroy, city_command_requests::Destroy>();
-    check_raw<RangeAttack, city_command_requests::RangeAttack>();
+    check_raw<CityTransfer::Destroy, CityCommandRequests::Destroy>();
+    check_raw<GameCore::City::Commands::RangeAttack, CityCommandRequests::RangeAttack>();
     check_raw<CityBuildOperation, BuildParameters>();
-    check_shared<relocation_commands::Airlift, relocation_commands::Location>();
-    check_shared<formation_commands::FormArmy, formation_commands::SingleUnit>();
-    check_shared<formation_commands::FormCorps, formation_commands::SingleUnit>();
-    check_shared<formation_commands::EnterFormation, formation_commands::SingleUnit>();
-    check_shared<relocation_commands::Jump, relocation_commands::Location>();
-    check_shared<relocation_commands::Paradrop, relocation_commands::Location>();
-    check_shared<unit_commands::Promote, unit_commands::Promote::ClassParameters>();
-    check_raw<ranged_operations::AirAttack, unit_operations::SingleLocation>();
-    check_raw<skip_turn::BaseHandler, unit_operations::SingleLocation>();
-    check_raw<coastal_raid::CoastalRaid, unit_operations::SingleLocation>();
-    check_raw<culture_operations::DesignatePark, unit_operations::SingleLocation>();
-    check_raw<skip_turn::MoveTo, unit_operations::SingleLocation>();
-    check_raw<movement_operations::MoveToUnit, movement_operations::UnitTarget>();
-    check_raw<unit_pillage::Pillage, unit_operations::PillageParameters>(fixture.builder);
-    check_raw<ranged_operations::RangeAttack, unit_operations::SingleLocation>();
-    check_raw<teleport_operations::ReBase, unit_operations::SingleLocation>();
-    check_raw<religious_units::SpreadReligion, unit_operations::SingleLocation>();
-    check_raw<unit_pillage::Repair, unit_operations::RepairParameters>(fixture.builder);
-    check_raw<movement_operations::SwapUnits, unit_operations::SingleLocation>();
-    check_raw<teleport_operations::TeleportTo, unit_operations::SingleLocation>();
-    check_raw<teleport_operations::TeleportToCity, unit_operations::SingleLocation>();
-    check_raw<builder::BuildImprovement, unit_operations::BuildParameters>(fixture.builder);
-    check_raw<builder::BuildImprovementAdjacent, builder::AdjacentParameters>(fixture.builder);
-    check_raw<culture_operations::TourismBomb, unit_operations::SingleLocation>();
+    check_shared<GameCore::Unit::Commands::Airlift, RelocationCommands::Location>();
+    check_shared<GameCore::Unit::Commands::FormArmy, GameCore::SharedParameters::SingleUnit>();
+    check_shared<GameCore::Unit::Commands::FormCorps, GameCore::SharedParameters::SingleUnit>();
+    check_shared<GameCore::Unit::Commands::EnterFormation, GameCore::SharedParameters::SingleUnit>();
+    check_shared<GameCore::Unit::Commands::Jump, RelocationCommands::Location>();
+    check_shared<GameCore::Unit::Commands::Paradrop, RelocationCommands::Location>();
+    check_shared<GameCore::Unit::Commands::Promote, GameCore::Unit::Commands::Promote::ClassParameters>();
+    check_raw<GameCore::Unit::Operations::AirAttack, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::BaseHandler, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::CoastalRaid, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::DesignatePark, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::MoveTo, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::MoveToUnit, MovementOperations::UnitTarget>();
+    check_raw<GameCore::Unit::Operations::Pillage, UnitOperations::PillageParameters>(fixture.builder);
+    check_raw<GameCore::Unit::Operations::RangeAttack, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::ReBase, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::SpreadReligion, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::Repair, UnitOperations::RepairParameters>(fixture.builder);
+    check_raw<GameCore::Unit::Operations::SwapUnits, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::TeleportTo, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::TeleportToCity, GameCore::SharedParameters::SingleLocation>();
+    check_raw<GameCore::Unit::Operations::XP2::BuildImprovement, UnitOperations::BuildParameters>(fixture.builder);
+    check_raw<GameCore::Unit::Operations::XP2::BuildImprovementAdjacent, Builder::AdjacentParameters>(fixture.builder);
+    check_raw<GameCore::Unit::Operations::XP2::TourismBomb, GameCore::SharedParameters::SingleLocation>();
 }

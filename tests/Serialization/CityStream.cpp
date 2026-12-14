@@ -12,7 +12,7 @@
 #include <string_view>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using Id = std::int32_t;
 using Hash = std::uint32_t;
 
@@ -32,25 +32,25 @@ constexpr Hash districts[]{0x71d9cd60}, projects[]{0x81654321}, features[]{0xb12
 constexpr Hash yields[]{0x24f057ec, 0xbb19ce0a, 0xb761634a, 0x3a81f8ab, 0xeb3f55e8, 0x7f0f8e76};
 constexpr Hash terrain[]{0x81234567}, resources[]{0x83456789}, improvements[]{0x84567890};
 constexpr Hash religions[]{0x85678901}, eras[]{0x86789012}, persons[]{0x87890123}, happy[]{0x88901234};
-const Map map(44, 26, true, false);
+const GameCore::Map::IInstance map(44, 26, true, false);
 constexpr Hash levels[]{0xaabbccdd, 0xaabbccde, 0xaabbccdf, 0x97585242};
 const CityStream codec{{map, {buildings}, {units}, {districts}, {projects}, features},
                        yields, terrain, resources, improvements, religions, eras, persons, happy, levels};
 
 struct Fixture {
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules rules{map, defs};
-    religion::PlayerReligion owner{0};
-    found_city::Record r{{0, 65536}, owner};
-    city_transfer::State transfer{};
-    relics::Buildings works{r.identity, r.buildings};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    GameCore::Player::Religion owner{0};
+    GameCore::City::Instance r{{0, 65536}, owner};
+    CityTransfer::State transfer{};
+    Relics::Buildings works{r.identity, r.buildings};
     CityStream::State state{r, transfer, works};
 
     Fixture() {
         defs.yields = {{0x24f057ec}, {0xbb19ce0a}, {0xb761634a},
                        {0x3a81f8ab}, {0xeb3f55e8}, {0x7f0f8e76}};
         defs.terrains = {{0x81234567}};
-        defs.terrain_changes = {{0x81234567, {plot_yield::food, 2}}};
+        defs.terrain_changes = {{0x81234567, {PlotYield::food, 2}}};
         for (auto& plot : rules.plots) plot.terrain = 0;
         transfer.activation.owner = 0;
         r.yields.emplace(CityYields{r.city, r.citizens, r.queue, rules, r.plot_state});
@@ -157,9 +157,9 @@ void building_names() {
     const auto full = save(a.state);
     load(full, b.state);
     std::string key;
-    check(save(b.state) == full && city_transfer::GetBuildingNameOverride(b.r.buildings, 0, key) &&
+    check(save(b.state) == full && CityTransfer::GetBuildingNameOverride(b.r.buildings, 0, key) &&
           key == "Hall", "restored override visible to building replacement");
-    city_transfer::SetBuildingNameOverride(b.r.buildings, 0, "updated");
+    CityTransfer::SetBuildingNameOverride(b.r.buildings, 0, "updated");
     check(b.r.buildings.names.back().text.arguments.empty() && save(b.r.buildings.names.front()) == row,
           "replacing last duplicate clears only its arguments");
 
@@ -201,7 +201,7 @@ void building_names() {
 }
 
 void modifier_rows() {
-    plot_yield::DynamicAdjacencyBonus dynamic{0, 0, 0, 0, true, false, -1, 5, 2, 3}, copy{};
+    PlotYield::DynamicAdjacencyBonus dynamic{0, 0, 0, 0, true, false, -1, 5, 2, 3}, copy{};
     const auto bytes = save(dynamic);
     check(bytes == words({51, districts[0], features[0], terrain[0], improvements[0]}) +
           std::string("\1\0", 2) + words({UINT32_MAX, yields[5], 2, 3, 0}), "adjacency field order");
@@ -235,22 +235,22 @@ void modifier_rows() {
     load(words({happy[0], UINT32_MAX, 3, 5, 7}), h);
     check(h.happiness == Happiness::Revolt && h.person_class == -1 && h.yield == 3 && h.points == 7,
           "happiness reader also accepts hash");
-    plot_yield::TerrainModifier a{0, 0, {3, 11}};
+    PlotYield::TerrainModifier a{0, 0, {3, 11}};
     check(save(a) == words({terrain[0], improvements[0], 3, 11}), "terrain modifier");
     load(words({terrain[0], UINT32_MAX, 4, 9}), a);
     check(a.improvement == -1 && a.change.amount == 9, "terrain null improvement");
-    plot_yield::CityState::ValidTerrain valid{0, 0};
+    PlotYield::CityState::ValidTerrain valid{0, 0};
     check(save(valid) == words({terrain[0], improvements[0]}), "valid terrain");
     load(words({UINT32_MAX, improvements[0]}), valid);
     check(valid.terrain == -1 && valid.improvement == 0, "valid improvement");
-    plot_yield::TerrainClassModifier m{0, {2, 15}};
+    PlotYield::TerrainClassModifier m{0, {2, 15}};
     check(save(m) == words({improvements[0], 2, 15}), "class modifier");
     load(words({improvements[0], 3, 9}), m);
     check(m.change.yield == 3 && m.change.amount == 9, "class change");
 }
 
 void array_fields() {
-    using namespace message_stream;
+    using namespace MessageStream;
     auto verify = []<class T>(T a, T b, const std::string& payload) {
         const T values[]{a, b};
         std::ostringstream out;
@@ -339,13 +339,13 @@ void economy() {
 }
 
 void culture() {
-    tourism::Modifier m{0, 3, true, false, 5, -17};
+    Tourism::Modifier m{0, 3, true, false, 5, -17};
     const auto bytes = save(m);
     check(bytes == words({17, improvements[0], 3}) + std::string("\1\0", 2) + words({5, Hash(-17)}),
           "tourism flags");
     load(words({10, improvements[0], 2}) + '\1' + words({9}), m);
     check(m.wonder && !m.religious && m.source == 0 && m.percent == 9, "legacy tourism");
-    CityCulture::GreatWorkYield w{1, 4, 20, 9};
+    GameCore::City::Culture::GreatWorkYield w{1, 4, 20, 9};
     check(save(w) == words({17, 1, 4, 20, 9}), "work yield fields");
     load(words({6, 2, 23}), w);
     check(w.object == 2 && w.yield == 0 && !w.change && w.percent == 23, "old work uses food");
@@ -372,7 +372,7 @@ void culture() {
     codec.WriteCulture(out, a.state);
     check(out.str().starts_with(words({17, 0, 11, 0, eras[0]})), "minimum era hash");
     codec.ReadCulture(out, b.state);
-    Random rng;
+    GameCore::Random rng;
     BorderExpansion border{map, rng, true, true, true, 10, 4, 1.0f};
     check(b.r.turn.culture.plots_acquired == 11 &&
           b.r.turn.culture.GetCultureCostNextPlot(border, Economic{100}) == 22,
@@ -418,7 +418,7 @@ void growth() {
 }
 
 void religion_and_identity() {
-    religion::ReligionInCity row{0, 2, 251, 7, true};
+    Simulation::Religion::ReligionInCity row{0, 2, 251, 7, true};
     check(save(row) == words({5, religions[0], 2, 251}) + '\1', "religion excludes remainder");
     load(words({3, UINT32_MAX, 1, 256}), row);
     check(row.type == -1 && !row.initiated && row.remainder == 7, "old religion row");
@@ -432,7 +432,7 @@ void religion_and_identity() {
     load(save(r), b.r.faith);
     check(b.r.faith.entries == r.entries && b.r.faith.ignore_pressure && b.r.faith.turns == -1 &&
           b.r.faith.extra_promotions == 2 && b.r.faith.previous_majority == 0, "religion forecast");
-    identity::Presence p{2, -17, true};
+    Identity::Presence p{2, -17, true};
     check(save(p) == words({14, 2, Hash(-17)}) + '\1', "presence rejection flag");
     load(words({5, 3, 4, 78}), p);
     check(p.amount_q8 == 4 * 20 * 256 && !p.rejected, "old presence conversion");
@@ -443,17 +443,17 @@ void religion_and_identity() {
     c.governor_domestic_q8 = 101;
     c.governor_foreign_q8 = 102;
     c.transfer_player = 9;
-    c.trend = identity::Trend::falling;
+    c.trend = Identity::Trend::falling;
     auto bytes = save(c);
     check(bytes.ends_with(words({levels[2], 0})), "cached level uses a hash");
     load(bytes, b.r.identity);
     check(b.r.identity.cached_level == 2 && b.r.identity.transfer_player == 9 &&
           b.r.identity.governor_foreign_q8 == 102 && b.r.identity.accumulated[0].player == 3 &&
-          b.r.identity.trend == identity::Trend::falling, "loyalty and transfer");
+          b.r.identity.trend == Identity::Trend::falling, "loyalty and transfer");
 }
 
 void buildings_test() {
-    relics::Slot slot{3, 72};
+    Relics::Slot slot{3, 72};
     check(save(slot) == words({10, 3, 72}), "slot and work indices");
     load(words({4, 9, 22, 8}), slot);
     check(slot.type == 9 && slot.work == -1, "old slots discard obsolete object and work");
@@ -508,10 +508,10 @@ void trade_and_combat() {
 }
 
 void power() {
-    const FreePowerSource free{256, 12, 2, {7, 3}};
-    const TemporaryPowerSource temporary{22, 0, {5, 33}};
-    const RequiredPowerSource required{19, 1, -1};
-    const GeneratedPowerSource generated{5, 0, 6, {7, 65}, {8, 9}};
+    const GameCore::City::FreePowerSource free{256, 12, 2, {7, 3}};
+    const GameCore::City::TemporaryPowerSource temporary{22, 0, {5, 33}};
+    const GameCore::City::RequiredPowerSource required{19, 1, -1};
+    const GameCore::City::GeneratedPowerSource generated{5, 0, 6, {7, 65}, {8, 9}};
     check(save(free) == words({10, 256, 12, 2, 7, 3}) &&
           save(temporary) == words({10, 22, resources[0], 0x20005, 33}) &&
           save(required) == words({10, 19, buildings[1], UINT32_MAX}) &&
@@ -527,7 +527,7 @@ void power() {
     check(f.plot == PlotCoord::Default() && !f.count && t.generator == temporary.generator &&
           t.resource == -1 && r.project == 0 && r.building == -1 && g.plot == PlotCoord::Default() &&
           !g.fuel_q8 && g.recipient == generated.recipient, "source version gates");
-    CityPower p, copy;
+    GameCore::City::Power p, copy;
     p.free_sources = {free};
     p.temporary_sources = {temporary};
     p.sources = {required};
@@ -543,22 +543,22 @@ void power() {
           copy.free_q8 == 5 && copy.temporary_q8 == 7, "reset before old power");
 }
 
-struct Events final : religion::Effects {
+struct Events final : Simulation::Religion::Effects {
     void GiveFreeTokenToPlayer(int, int) override { throw std::runtime_error("unexpected envoy"); }
-    void CityChangedReligion(religion::CityReligion&, int, int) override {}
-    void ReportReligion(const religion::CityReligion&, int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, int, int) override {}
+    void ReportReligion(const GameCore::City::Religion&, int) override {}
     void PlayerSignal(int, int, int) override {}
-    void SetHasCityConvertedBy(int, int, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(int, int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(int, int) const override { return false; }
-    int TradePressure(const religion::CityReligion&, const religion::CityReligion&, int, bool) const override {
+    int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, int, bool) const override {
         return 0;
     }
 };
 
 // The host supplies production rates, culture, eligible plots and a Monument
 // order between activations. Growth reads the actual city workers and buildings.
-void activate(Fixture& city, Id granary, bool first, Random& rng) {
+void activate(Fixture& city, Id granary, bool first, GameCore::Random& rng) {
     auto& r = city.r;
     BuildingWork work{.center = 502};
     BuildingCompletion completion{r.buildings, 0};
@@ -569,7 +569,7 @@ void activate(Fixture& city, Id granary, bool first, Random& rng) {
     CityTurnInputs inputs{completion, border, {}, {}};
     inputs.production = first ? ProductionRules{65, buildings[1]} : ProductionRules{60, buildings[0]};
     inputs.yield_q8 = inputs.base_q8 = first ? 1024 : 1280;
-    std::vector<GrowthBuilding> rows(r.buildings.entries.size());
+    std::vector<GameCore::Definition::Building_XP2> rows(r.buildings.entries.size());
     if (granary == 3) rows[1] = {.housing = 1, .entertainment = 2};
     rows[granary] = {.housing = 2, .food = {.base = 1}};
     inputs.growth = r.growth;
@@ -580,20 +580,20 @@ void activate(Fixture& city, Id granary, bool first, Random& rng) {
     for (int i : {0, 1, 3}) plots[i] = {.location = {i, 0}, .owner = 0};
     PopulationEffects pop{r.citizens, {.city = r.key, .plots = plots, .yields = r.citizens.focus}};
     pop.workers.yield_rules = &city.rules;
-    plot_yield::Player worker_player;
+    PlotYield::Player worker_player;
     city.rules.players.slots[r.key.owner] = {r.key.owner, &worker_player};
     pop.workers.food_surplus_q8 = [&] {
-        return CityGrowth::GetFoodSurplus(r.city, r.turn.ResolveGrowth(inputs).food_yield_q8, completion.economic);
+        return GameCore::City::Growth::GetFoodSurplus(r.city, r.turn.ResolveGrowth(inputs).food_yield_q8, completion.economic);
     };
     Events events;
-    religion::CityReligion* live[]{&r.faith};
-    religion::GameReligion faith{map, events, {}, {}, live, live};
+    GameCore::City::Religion* live[]{&r.faith};
+    GameCore::Game::Religion faith{map, events, {}, {}, live, live};
     pop.faith = &r.faith;
     pop.religions = &faith;
     inputs.population = &pop;
-    identity::Player owner{.id = 0, .capital = &r.identity};
-    const identity::CulturalIdentity* sources[]{&r.identity};
-    identity::Context context{.map = &map, .alive = {&owner, 1}, .cities = sources};
+    GameCore::Player::CulturalIdentity owner{.id = 0, .capital = &r.identity};
+    const GameCore::City::CulturalIdentity* sources[]{&r.identity};
+    Identity::Context context{.map = &map, .alive = {&owner, 1}, .cities = sources};
     inputs.identity.emplace(r.identity, context, city.transfer.activation);
     if (!first) {
         faith.UpdateNextReligionForCities();
@@ -628,7 +628,7 @@ void instance() {
     r.name = "Delta";
     r.plot_state.dynamic_adjacency = {{0, 0, 0, 0, true, false, -1, 5, 2, 3, "river"}};
     r.buildings.names = {{1, {"Granary", {{Id(12), "id"}}}}};
-    Random one, two;
+    GameCore::Random one, two;
     one.Initialize(412);
     two.Initialize(412);
     r.queue.effects.new_front[1] = [&] { one.Get(5); return true; };
@@ -687,7 +687,7 @@ void instance() {
 }
 
 void property_payloads() {
-    using namespace message_stream;
+    using namespace MessageStream;
     Fixture a, b;
     b.r.name = "old";
     load(save(a.state), b.state);
@@ -697,7 +697,7 @@ void property_payloads() {
     a.r.attributes[12].Set(7);
     arrays[12].SetValue(2, 2, std::string("A\0\0\0", 4), 0x01000000);
     arrays[14].SetValue(std::uint64_t(0x8123456789abcdefULL));
-    arrays[15].entries = std::make_shared<plot_yield::PropertyMap>();
+    arrays[15].entries = std::make_shared<PlotYield::PropertyMap>();
     (*arrays[15].entries)[7].Set(-4);
     std::ostringstream attributes;
     WriteAttributes(attributes, a.r.attributes, arrays);
@@ -760,14 +760,14 @@ void boundaries() {
     a.r.attributes[12].Set(19);
     auto stream = codec;
     std::ostringstream attributes, properties;
-    message_stream::WriteAttributes(attributes, a.r.attributes, a.r.attribute_arrays);
-    message_stream::WriteProperties(properties, a.r.properties, message_stream::PropertyKeys::names);
+    MessageStream::WriteAttributes(attributes, a.r.attributes, a.r.attribute_arrays);
+    MessageStream::WriteProperties(properties, a.r.properties, MessageStream::PropertyKeys::names);
     check(attributes.str() == words({1, 12, 19, 0}) &&
           properties.str() == words({0x80000001, 1, 12, 0x20000, 0, 0}) + std::string(2, '\0') + words({90}),
           "untagged attributes and option-one typed properties");
     auto& group = a.r.properties[13];
     group.type = 10;
-    group.entries = std::make_shared<plot_yield::PropertyMap>();
+    group.entries = std::make_shared<PlotYield::PropertyMap>();
     (*group.entries)[8].Set(-1);
     (*group.entries)[9] = {20, 0x98765432abcdef01ULL, 0x80000000};
     const auto bytes = save(a.state);
@@ -786,7 +786,7 @@ void boundaries() {
     stream.write_map = [&](std::ostream& out, Kind kind, const auto& record) {
         const auto& map = kind == Kind::attributes ? record.attributes : record.properties;
         visits.push_back(kind);
-        message_stream::Write(out, map.at(12).AsInt());
+        MessageStream::Write(out, map.at(12).AsInt());
     };
     b.r.citizens.assigned = -17;
     a.r.turn.power.free_percent = 17;
@@ -798,7 +798,7 @@ void boundaries() {
             check(b.r.citizens.assigned == -17 && b.r.max_unit_level == 2, "attributes before workers");
         else check(b.r.turn.power.free_percent == 17 && b.r.founded == -1, "properties after power");
         Id value;
-        message_stream::Read(in, value);
+        MessageStream::Read(in, value);
         map[12].Set(value);
     };
     load(save(a.state, stream), b.state, stream);
@@ -902,11 +902,11 @@ void archived(const std::filesystem::path& root) {
     const auto catalog = [&](Id offset, Hash count) {
         sample.seekg(offset - 747);
         Hash n;
-        message_stream::Read(sample, n);
+        MessageStream::Read(sample, n);
         check(n == count, "archived catalog size");
         std::vector<Hash> rows(n);
         for (auto& key : rows) {
-            message_stream::Read(sample, key);
+            MessageStream::Read(sample, key);
             sample.ignore(4);
         }
         return rows;
@@ -936,10 +936,10 @@ void archived(const std::filesystem::path& root) {
           "Granary first activation");
     check(third.r.city.population == 2 && third.r.city.growth.food_q8 == 1535 &&
           third.r.queue.GetSize() == 1, "Granary second activation");
-    Random rng;
+    GameCore::Random rng;
     rng.Initialize(1);
     int reports = 0;
-    first.r.population_report = [&](Hash event, NotificationTarget target, int count) {
+    first.r.population_report = [&](Hash event, GameCore::Player::ComponentID target, int count) {
         check(event == 0x10419f1f && target == second.r.GetComponentID() &&
               count == second.r.city.GetPopulation(), "Granary report reflects the recorded city");
         ++reports;
@@ -979,7 +979,7 @@ void archived(const std::filesystem::path& root) {
     const auto before = capture(action + "before", 747, 19065, "-player-1-0.bin");
     const auto after = capture(action + "after", 747, 19065, "-player-1-0.bin");
     std::istringstream initial(capture(action + "before", 0, 18, "-random.bin"));
-    Random gameplay;
+    GameCore::Random gameplay;
     gameplay.Read(initial);
     Fixture city;
     city.owner.id = 1;
@@ -994,14 +994,14 @@ void archived(const std::filesystem::path& root) {
     std::istringstream rows(before.substr(1784 - 747, 433));
     std::ostringstream serialized;
     for (const auto& saved : bonuses) {
-        plot_yield::DynamicAdjacencyBonus bonus{};
+        PlotYield::DynamicAdjacencyBonus bonus{};
         stream.Read(rows, bonus);
         check(bonus.description == saved.description, "archived description alignment");
         stream.Write(serialized, bonus);
     }
     check(rows.peek() == EOF && serialized.str() == before.substr(1784 - 747, 433),
           "archived adjacency rows byte for byte");
-    plot_yield::Player owner;
+    PlotYield::Player owner;
     city.defs.districts.resize(d.size());
     city.rules.players.slots[1] = {0, &owner};
     city.rules.cities.push_back(city.r.plot_state);
@@ -1009,7 +1009,7 @@ void archived(const std::filesystem::path& root) {
     auto& tile = city.rules.plots.at(campus_plot->index);
     tile.owner = 1;
     tile.city_id = city.r.key.id;
-    plot_yield::DistrictState center{0, true};
+    PlotYield::DistrictState center{0, true};
     auto& neighbor = city.rules.plots.at(city.r.plot_state.center);
     neighbor.owner = 1;
     neighbor.district = &center;
@@ -1028,7 +1028,7 @@ void archived(const std::filesystem::path& root) {
 void checkpoint() {
     const auto count = [] {
         Hash size;
-        message_stream::Read(std::cin, size);
+        MessageStream::Read(std::cin, size);
         return size;
     };
     const auto catalog = [&] {
@@ -1055,7 +1055,7 @@ void checkpoint() {
     }
     for (auto n = count(); n; --n) {
         const auto bytes = record();
-        plot_yield::DynamicAdjacencyBonus row{};
+        PlotYield::DynamicAdjacencyBonus row{};
         load(bytes, row, stream);
         check(!row.description.empty(), "checkpoint bonus description");
         same(bytes, save(row, stream));

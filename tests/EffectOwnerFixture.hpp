@@ -4,16 +4,16 @@
 #include "TerrainFixture.hpp"
 
 namespace {
-namespace ev = modifiers::events;
+namespace ev = Modifiers::Events;
 
 struct OwnerFixture : Fixture {
-    religion::PlayerReligion religion{0};
+    GameCore::Player::Religion religion{0};
     const WorkerCityID key{0, 0x10000};
-    found_city::Record& city = cities.players[0].cities.try_emplace(key.id, key, religion).first->second;
+    GameCore::City::Instance& city = cities.players[0].cities.try_emplace(key.id, key, religion).first->second;
     py::DistrictState state{5};
     DistrictWork district{state, p.index};
-    init::StartingUnit& unit = grants.State(0).units.try_emplace(42, 0, 3, 42).first->second;
-    ev::Objects objects{cities, yields, [this](NotificationTarget target) {
+    GameCore::Unit::Instance& unit = grants.State(0).units.try_emplace(42, 0, 3, 42).first->second;
+    ev::Objects objects{cities, yields, [this](GameCore::Player::ComponentID target) {
         return target == district.GetComponentID(yields) ? &district : nullptr;
     }};
 

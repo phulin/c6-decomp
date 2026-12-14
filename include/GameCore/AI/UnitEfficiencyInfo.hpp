@@ -30,10 +30,10 @@ public:
     int NumInUse;  // 0x20
     GameCore::ResourceTypes MaintenainceResource;  // 0x24
     int NumResourceNeeded;  // 0x28
-    c6::FixedPointT<8> EfficiencyAgainstAllEnemies;  // 0x2c
-    c6::FixedPointT<8> EfficiencyAgainstEveryone;  // 0x30
-    std::vector<c6::FixedPointT<8>> EfficiencyAgainstPlayer;  // 0x38
-    c6::FixedPointT<8> RawEfficiency;  // 0x160
+    FixedPointT<8> EfficiencyAgainstAllEnemies;  // 0x2c
+    FixedPointT<8> EfficiencyAgainstEveryone;  // 0x30
+    std::vector<FixedPointT<8>> EfficiencyAgainstPlayer;  // 0x38
+    FixedPointT<8> RawEfficiency;  // 0x160
 };
 
 } // namespace GameCore::AI

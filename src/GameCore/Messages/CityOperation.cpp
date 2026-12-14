@@ -7,67 +7,73 @@
 
 #include <algorithm>
 
-namespace c6 {
+namespace GameCore::Cache::Player {
 
-CachedTurn::CachedTurn(const Processor& processor, std::int32_t owner, bool active)
-    : CachedTurn(GameCore::PlayerTypes{owner}) {
+Instance::Instance(const GameCore::Phase::Processor& processor, std::int32_t owner, bool active)
+    : Instance(GameCore::PlayerTypes{owner}) {
     turns = &processor;
     SetTurnActive(active);
 }
 
 // Linux XP2 RVA 0x271c960
-bool CachedTurn::IsTurnActive() const {
+bool Instance::IsTurnActive() const {
     return m_kVariant.m_bIsTurnActive;
 }
 
 // Linux XP2 RVA 0x27e3260
-bool CachedTurn::CanUnreadyTurn() const {
+bool Instance::CanUnreadyTurn() const {
     const auto owner = Owner();
     if (!turns || static_cast<std::uint32_t>(owner) >= turns->players.size()) return false;
     const auto& player = turns->players[owner];
     return player.valid && player.CanUnreadyTurn(turns->GetPhaseTurnMode(), turns->IsTurnProcessing());
 }
 
-namespace city_operations {
+} // namespace GameCore::Cache::Player
+
+namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d21840
-std::string_view Message::GetInstanceName() {
+std::string_view CityOperation::GetInstanceName() {
     return "CityOperation";
 }
 
 // Linux XP2 RVA 0x2d215b0
-Message::Message() : type(0x7ce9adc2), name(GetInstanceName()) {}
+CityOperation::CityOperation() : type(0x7ce9adc2), name(GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d21610
-Message::Message(Id player, Hash id, const BuildRequest& order) : Message() {
+CityOperation::CityOperation(Simulation::CityOperations::Id player, Simulation::CityOperations::Hash id, const Simulation::BuildRequest& order) : CityOperation() {
     Init(player, id, order);
 }
 
 // Linux XP2 RVA 0x2d218a0
-std::unique_ptr<Message> Message::CreateMessage() {
-    return std::make_unique<Message>();
+std::unique_ptr<CityOperation> CityOperation::CreateMessage() {
+    return std::make_unique<CityOperation>();
 }
 
 // Linux XP2 RVA 0x2d21680
-void Message::Init(Id player, Hash id, const BuildRequest& order) {
+void CityOperation::Init(Simulation::CityOperations::Id player, Simulation::CityOperations::Hash id, const Simulation::BuildRequest& order) {
     owner = player;
     city = id;
     request = order;
 }
 
 // Linux XP2 RVA 0x2d21910
-bool Message::GetUnreadiesTurn() const {
+bool CityOperation::GetUnreadiesTurn() const {
     return true;
 }
 
 // Linux XP2 RVA 0x2d216b0
-void Message::Execute(const Cache& cache) const {
+void CityOperation::Execute(const Simulation::CityOperations::Cache& cache) const {
     if (!cache.bound(owner)) return;
     auto* queue = cache.find(city);
     if (!queue) return;
-    cache.manager.Add(*queue, request, static_cast<BuildInsertMode>(0));
+    cache.manager.Add(*queue, request, static_cast<Simulation::BuildInsertMode>(0));
     cache.update_blocking(owner);
 }
+
+} // namespace GameCore::Messages
+
+namespace Simulation::CityOperations {
 
 bool Cache::bound(Id id) const {
     return Hash(id) < 64 && id == manager.owner;
@@ -92,7 +98,7 @@ bool Cache::CanStartOperation(Id owner, Hash city, Hash operation, const BuildFi
 void Cache::send(Hash city, Hash operation, const BuildFields& fields) const {
     BuildRequest request;
     if (!manager.MakeRequest(operation, definitions, map, fields, request)) return;
-    Message message;
+    GameCore::Messages::CityOperation message;
     message.Init(manager.owner, city, request);
     broadcast(message);
 }
@@ -103,21 +109,31 @@ void Cache::RequestOperation(Id owner, Hash city, Hash operation, const BuildFie
     send(city, operation, fields);
 }
 
+} // namespace Simulation::CityOperations
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c7bf20
-bool CityOperations::CanStart(Id owner, Hash city, Hash operation, const BuildFields& fields,
-                              bool preview, ProductionDiagnostics* results) const {
+bool CityOperations::CanStart(Simulation::CityOperations::Id owner, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields& fields,
+                              bool preview, Simulation::ProductionDiagnostics* results) const {
     if (!cache.bound(owner)) return false;
     auto* queue = cache.find(city);
     if (!queue) return false;
-    BuildRequest request;
+    Simulation::BuildRequest request;
     return cache.manager.MakeRequest(operation, *queue, cache.map, fields, request) &&
            cache.manager.CanStart(*queue, request, preview, results);
 }
 
 // Linux XP2 RVA 0x2c7c010
-void CityOperations::Request(Id owner, Hash city, Hash operation, const BuildFields& fields) const {
+void CityOperations::Request(Simulation::CityOperations::Id owner, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields& fields) const {
     if (cache.bound(owner) && cache.player.IsTurnActive()) cache.send(city, operation, fields);
 }
+
+} // namespace GameCore::Exports
+
+namespace Simulation {
+
+namespace CityOperations {
 
 // Linux XP2 RVA 0x2c7e2d0
 void RequestCityOperation(const Cache& cache, Id owner, Hash city, Hash operation, const BuildFields& fields) {
@@ -126,7 +142,7 @@ void RequestCityOperation(const Cache& cache, Id owner, Hash city, Hash operatio
 
 namespace {
 using Kind = ProductionKind;
-namespace wire = message_stream;
+namespace wire = MessageStream;
 
 Id lookup(std::span<const Hash> rows, Hash key) {
     if (key < rows.size()) return static_cast<Id>(key);
@@ -147,7 +163,7 @@ T read(std::istream& input) {
     return value;
 }
 
-PlotCoord location(const BuildParameters& params, const Map& map) {
+PlotCoord location(const BuildParameters& params, const GameCore::Map::IInstance& map) {
     if (params.raw_location) return *params.raw_location;
     const auto* plot = map.GetPlot(params.plot);
     return plot ? plot->location : PlotCoord{-9999, -9999};
@@ -333,15 +349,15 @@ void Codec::ReadRequest(std::istream& in, BuildRequest& order) const {
 }
 
 // Linux XP2 RVA 0x2d21750
-void Codec::PutInBufferBody(std::ostream& out, const Message& message) const {
-    wire::Write(out, NotificationTarget{static_cast<std::int16_t>(message.owner),
+void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::CityOperation& message) const {
+    wire::Write(out, GameCore::Player::ComponentID{static_cast<std::int16_t>(message.owner),
                                         message.component_type, message.city});
     WriteRequest(out, message.request);
 }
 
 // Linux XP2 RVA 0x2d21780
-void Codec::SetFromBufferBody(std::istream& in, Message& message) const {
-    const auto target = read<NotificationTarget>(in);
+void Codec::SetFromBufferBody(std::istream& in, GameCore::Messages::CityOperation& message) const {
+    const auto target = read<GameCore::Player::ComponentID>(in);
     message.owner = target.owner;
     message.component_type = target.type;
     message.city = target.id;
@@ -350,7 +366,7 @@ void Codec::SetFromBufferBody(std::istream& in, Message& message) const {
 
 // Version 2 Build operations contain only the type selected by the subtype.
 // Linux XP2 RVA 0x2822620
-void Codec::WriteBuild(std::ostream& out, const BuildOperation& order) const {
+void Codec::WriteBuild(std::ostream& out, const GameCore::City::Operations::Operation& order) const {
     if (!order.parameters) throw std::invalid_argument("missing build parameters");
     const auto& params = *order.parameters;
     wire::Write(out, Id{2});
@@ -372,7 +388,7 @@ void Codec::WriteBuild(std::ostream& out, const BuildOperation& order) const {
 }
 
 // Linux XP2 RVA 0x2822740
-void Codec::ReadBuild(std::istream& in, BuildOperation& order) const {
+void Codec::ReadBuild(std::istream& in, GameCore::City::Operations::Operation& order) const {
     read<Id>(in);
     order.operation = ReadOperation(in);
     const auto kind = read<Kind>(in);
@@ -394,78 +410,78 @@ void Codec::ReadBuild(std::istream& in, BuildOperation& order) const {
     params.SetLocation(read<PlotCoord>(in), map);
 }
 
-} // namespace city_operations
-} // namespace c6
+} // namespace CityOperations
+} // namespace Simulation
 
-namespace c6 {
+namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x2706370
-bool CachedTurn::WasEverAlive() const {
+bool Instance::WasEverAlive() const {
     return m_kConstant.m_bWasEverAlive;
 }
 
 // Linux XP2 RVA 0x27063a0
-GameCore::PlayerTypes CachedTurn::GetID() const {
+GameCore::PlayerTypes Instance::GetID() const {
     return m_kConstant.m_id;
 }
 
 // Linux XP2 RVA 0x27796d0
-bool CachedTurn::IsAlive() const {
+bool Instance::IsAlive() const {
     return m_kVariant.m_bIsAlive;
 }
 
 // Linux XP2 RVA 0x278a400
-bool CachedTurn::IsMajor() const {
+bool Instance::IsMajor() const {
     return m_kVariant.m_bIsMajor;
 }
 
 // Linux XP2 RVA 0x278a410
-bool CachedTurn::IsHuman() const {
+bool Instance::IsHuman() const {
     return m_kVariant.m_bIsHuman;
 }
 
 // Linux XP2 RVA 0x279b5a0
-GameCore::TeamTypes CachedTurn::GetTeam() const {
+GameCore::TeamTypes Instance::GetTeam() const {
     return m_kConstant.m_team;
 }
 
 // Linux XP2 RVA 0x279b930
-GameCore::Cache::Player::PlayerID CachedTurn::GetComponentID() const {
+GameCore::Cache::Player::PlayerID Instance::GetComponentID() const {
     return {static_cast<std::int16_t>(m_kConstant.m_id), 18, 0};
 }
 
 // Linux XP2 RVA 0x279b950
-int CachedTurn::GetScore() const {
+int Instance::GetScore() const {
     return m_kVariant.m_iScore;
 }
 
 // Linux XP2 RVA 0x279b960
-GameCore::EraTypes CachedTurn::GetEra() const {
+GameCore::EraTypes Instance::GetEra() const {
     return m_kVariant.m_eEra;
 }
 
 // Linux XP2 RVA 0x279b970
-bool CachedTurn::IsMinor() const {
+bool Instance::IsMinor() const {
     return m_kVariant.m_bIsMinor;
 }
 
 // Linux XP2 RVA 0x279b980
-bool CachedTurn::IsAI() const {
+bool Instance::IsAI() const {
     return WasEverAlive() && !IsHuman();
 }
 
 // Linux XP2 RVA 0x279e580
-const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0>>& CachedTurn::GetAgendas() const {
+const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0>>& Instance::GetAgendas() const {
     return m_kVariant.m_aeAgendas;
 }
 
 // Linux XP2 RVA 0x279e630
-const ::Data::TypedVariantMap& CachedTurn::GetProperties() const {
+const ::Data::TypedVariantMap& Instance::GetProperties() const {
     return m_kProperties;
 }
 
 // Linux XP2 RVA 0x27e2300
-CachedTurn::CachedTurn(GameCore::PlayerTypes id) : m_pkValues(nullptr) {
+Instance::Instance(GameCore::PlayerTypes id) : m_pkValues(nullptr) {
     m_pkValues = new GameCore::Cache::Player::InstanceValues(this);
     m_kVariant.m_bIsAlive = false;
     m_kVariant.m_bIsHuman = false;
@@ -475,12 +491,12 @@ CachedTurn::CachedTurn(GameCore::PlayerTypes id) : m_pkValues(nullptr) {
 }
 
 // Linux XP2 RVA 0x27e23f0
-CachedTurn::~CachedTurn() {
+Instance::~Instance() {
     delete m_pkValues;
 }
 
 // XP2 pending 0x27e2430
-void CachedTurn::Initialize(const GameCore::Player::Instance * pkPlayer, bool bInitializeChildObjects) {
+void Instance::Initialize(const GameCore::Player::Instance * pkPlayer, bool bInitializeChildObjects) {
     /* XP2 assembly
     0x27e2430: push   rbp
     0x27e2431: push   r15
@@ -710,7 +726,7 @@ void CachedTurn::Initialize(const GameCore::Player::Instance * pkPlayer, bool bI
 }
 
 // XP2 pending 0x27e2750
-void CachedTurn::Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Player::Reflection::Constants1 * pkData) {
+void Instance::Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Player::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x27e2750: push   r14
     0x27e2752: push   rbx
@@ -736,7 +752,7 @@ void CachedTurn::Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Pla
 }
 
 // XP2 pending 0x27e2790
-void CachedTurn::Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Player::Reflection::Variants1 * pkData, bool bOnlyChanged) {
+void Instance::Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Player::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x27e2790: push   rbp
     0x27e2791: push   r15
@@ -828,102 +844,102 @@ void CachedTurn::Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Pla
 }
 
 // Linux XP2 RVA 0x27e28d0
-GameCore::Cache::Player::Cities& CachedTurn::EditCities() {
+GameCore::Cache::Player::Cities& Instance::EditCities() {
     return m_pkValues->m_kCities;
 }
 
 // Linux XP2 RVA 0x27e28e0
-GameCore::Cache::Player::Districts& CachedTurn::EditDistricts() {
+GameCore::Cache::Player::Districts& Instance::EditDistricts() {
     return m_pkValues->m_kDistricts;
 }
 
 // Linux XP2 RVA 0x27e28f0
-GameCore::Cache::Player::Units& CachedTurn::EditUnits() {
+GameCore::Cache::Player::Units& Instance::EditUnits() {
     return m_pkValues->m_kUnits;
 }
 
 // Linux XP2 RVA 0x27e2900
-GameCore::Cache::Player::Techs& CachedTurn::EditTechs() {
+GameCore::Cache::Player::Techs& Instance::EditTechs() {
     return m_pkValues->m_kTechs;
 }
 
 // Linux XP2 RVA 0x27e2910
-GameCore::Cache::Player::Culture& CachedTurn::EditCulture() {
+GameCore::Cache::Player::Culture& Instance::EditCulture() {
     return m_pkValues->m_kCulture;
 }
 
 // Linux XP2 RVA 0x27e2920
-GameCore::Cache::Player::Diplomacy& CachedTurn::EditDiplomacy() {
+GameCore::Cache::Player::Diplomacy& Instance::EditDiplomacy() {
     return m_pkValues->m_kDiplomacy;
 }
 
 // Linux XP2 RVA 0x27e2930
-GameCore::Cache::AI::Diplomatic& CachedTurn::EditDiplomaticAI() {
+GameCore::Cache::AI::Diplomatic& Instance::EditDiplomaticAI() {
     return m_pkValues->m_kDiplomaticAI;
 }
 
 // Linux XP2 RVA 0x27e2940
-GameCore::Cache::AI::GrandStrategic& CachedTurn::EditGrandStrategicAI() {
+GameCore::Cache::AI::GrandStrategic& Instance::EditGrandStrategicAI() {
     return m_pkValues->m_kGrandStrategicAI;
 }
 
 // Linux XP2 RVA 0x27e2950
-GameCore::Cache::Player::Religion& CachedTurn::EditReligion() {
+GameCore::Cache::Player::Religion& Instance::EditReligion() {
     return m_pkValues->m_kReligion;
 }
 
 // Linux XP2 RVA 0x27e2960
-GameCore::Cache::Player::Resources& CachedTurn::EditResources() {
+GameCore::Cache::Player::Resources& Instance::EditResources() {
     return m_pkValues->m_kResources;
 }
 
 // Linux XP2 RVA 0x27e2970
-GameCore::Cache::Player::Trade& CachedTurn::EditTrade() {
+GameCore::Cache::Player::Trade& Instance::EditTrade() {
     return m_pkValues->m_kTrade;
 }
 
 // Linux XP2 RVA 0x27e2980
-GameCore::Cache::Player::Treasury& CachedTurn::EditTreasury() {
+GameCore::Cache::Player::Treasury& Instance::EditTreasury() {
     return m_pkValues->m_kTreasury;
 }
 
 // Linux XP2 RVA 0x27e2990
-GameCore::Cache::Player::WMDs& CachedTurn::EditWMDs() {
+GameCore::Cache::Player::WMDs& Instance::EditWMDs() {
     return m_pkValues->m_kWMDs;
 }
 
 // Linux XP2 RVA 0x27e29a0
-GameCore::Cache::Player::Improvements& CachedTurn::EditImprovements() {
+GameCore::Cache::Player::Improvements& Instance::EditImprovements() {
     return m_pkValues->m_kImprovements;
 }
 
 // Linux XP2 RVA 0x27e29b0
-GameCore::Cache::Player::Stats& CachedTurn::EditStats() {
+GameCore::Cache::Player::Stats& Instance::EditStats() {
     return m_pkValues->m_kStats;
 }
 
 // Linux XP2 RVA 0x27e29c0
-GameCore::Cache::Player::GreatPeoplePoints& CachedTurn::EditGreatPeoplePoints() {
+GameCore::Cache::Player::GreatPeoplePoints& Instance::EditGreatPeoplePoints() {
     return m_pkValues->m_kGreatPeoplePoints;
 }
 
 // Linux XP2 RVA 0x27e29d0
-GameCore::Cache::Player::Influence& CachedTurn::EditInfluence() {
+GameCore::Cache::Player::Influence& Instance::EditInfluence() {
     return m_pkValues->m_kInfluence;
 }
 
 // Linux XP2 RVA 0x27e29e0
-GameCore::Cache::AI::InfluenceMap& CachedTurn::EditInfluenceMap() {
+GameCore::Cache::AI::InfluenceMap& Instance::EditInfluenceMap() {
     return m_pkValues->m_kInfluenceMap;
 }
 
 // Linux XP2 RVA 0x27e29f0
-GameCore::Cache::Player::Governors& CachedTurn::EditGovernors() {
+GameCore::Cache::Player::Governors& Instance::EditGovernors() {
     return m_pkValues->m_kGovernors;
 }
 
 // Linux XP2 RVA 0x27e2a00
-void CachedTurn::Uninitialize() {
+void Instance::Uninitialize() {
     EditCities().Uninitialize();
     EditDistricts().Uninitialize();
     EditUnits().Uninitialize();
@@ -946,12 +962,12 @@ void CachedTurn::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x27e2b40
-bool CachedTurn::IsInitialized() const {
+bool Instance::IsInitialized() const {
     return static_cast<int>(m_kConstant.m_id) >= 0;
 }
 
 // XP2 pending 0x27e2b50
-void CachedTurn::Update(const GameCore::Player::Instance * pkPlayer, bool bUpdateChildObjects, bool bSyncCheck) {
+void Instance::Update(const GameCore::Player::Instance * pkPlayer, bool bUpdateChildObjects, bool bSyncCheck) {
     /* XP2 assembly
     0x27e2b50: push   rbp
     0x27e2b51: push   r15
@@ -1211,13 +1227,13 @@ void CachedTurn::Update(const GameCore::Player::Instance * pkPlayer, bool bUpdat
 }
 
 // Linux XP2 RVA 0x27e2f00
-void CachedTurn::Update(const GameCore::Cache::Player::EventStream::PlayerEntry& event, bool) {
+void Instance::Update(const GameCore::Cache::Player::EventStream::PlayerEntry& event, bool) {
     m_kVariant = event.m_kVariants;
     m_kProperties.Copy(event.m_kProperties);
 }
 
 // XP2 pending 0x27e2f40
-bool CachedTurn::IsBarbarian() const {
+bool Instance::IsBarbarian() const {
     /* XP2 assembly
     0x27e2f40: push   rbx
     0x27e2f41: mov    rbx,rdi
@@ -1242,7 +1258,7 @@ bool CachedTurn::IsBarbarian() const {
 }
 
 // XP2 pending 0x27e2f80
-GameCore::FixedPoint CachedTurn::GetYieldRate(GameCore::YieldTypes eYield) const {
+GameCore::FixedPoint Instance::GetYieldRate(GameCore::YieldTypes eYield) const {
     /* XP2 assembly
     0x27e2f80: push   rbp
     0x27e2f81: push   r14
@@ -1278,7 +1294,7 @@ GameCore::FixedPoint CachedTurn::GetYieldRate(GameCore::YieldTypes eYield) const
 }
 
 // XP2 pending 0x27e2fe0
-int CachedTurn::GetCategoryScore(int eCategory) const {
+int Instance::GetCategoryScore(int eCategory) const {
     /* XP2 assembly
     0x27e2fe0: push   rbp
     0x27e2fe1: push   rbx
@@ -1316,7 +1332,7 @@ int CachedTurn::GetCategoryScore(int eCategory) const {
 }
 
 // XP2 pending 0x27e3040
-GameCore::FixedPoint CachedTurn::GetCivilianLoyalty() const {
+GameCore::FixedPoint Instance::GetCivilianLoyalty() const {
     /* XP2 assembly
     0x27e3040: push   r14
     0x27e3042: push   rbx
@@ -1352,7 +1368,7 @@ GameCore::FixedPoint CachedTurn::GetCivilianLoyalty() const {
 }
 
 // XP2 pending 0x27e30a0
-int CachedTurn::GetFavor() const {
+int Instance::GetFavor() const {
     /* XP2 assembly
     0x27e30a0: push   rbx
     0x27e30a1: mov    rbx,rdi
@@ -1375,7 +1391,7 @@ int CachedTurn::GetFavor() const {
 }
 
 // XP2 pending 0x27e30d0
-GameCore::FixedPoint CachedTurn::GetFavorPerTurn() const {
+GameCore::FixedPoint Instance::GetFavorPerTurn() const {
     /* XP2 assembly
     0x27e30d0: push   r14
     0x27e30d2: push   rbx
@@ -1419,7 +1435,7 @@ GameCore::FixedPoint CachedTurn::GetFavorPerTurn() const {
 }
 
 // XP2 pending 0x27e3150
-std::string CachedTurn::GetFavorPerTurnToolTip() const {
+std::string Instance::GetFavorPerTurnToolTip() const {
     /* XP2 assembly
     0x27e3150: push   r14
     0x27e3152: push   rbx
@@ -1470,7 +1486,7 @@ std::string CachedTurn::GetFavorPerTurnToolTip() const {
 }
 
 // XP2 pending 0x27e31f0
-int CachedTurn::GetFavorEnteringCongress() const {
+int Instance::GetFavorEnteringCongress() const {
     /* XP2 assembly
     0x27e31f0: push   rbx
     0x27e31f1: mov    rbx,rdi
@@ -1493,7 +1509,7 @@ int CachedTurn::GetFavorEnteringCongress() const {
 }
 
 // XP2 pending 0x27e3220
-bool CachedTurn::IsTurnActiveComplete() const {
+bool Instance::IsTurnActiveComplete() const {
     /* XP2 assembly
     0x27e3220: push   rbx
     0x27e3221: mov    rbx,rdi
@@ -1521,128 +1537,128 @@ bool CachedTurn::IsTurnActiveComplete() const {
 }
 
 // Linux XP2 RVA 0x27e32a0
-const GameCore::Cache::Player::Cities& CachedTurn::GetCities() const {
+const GameCore::Cache::Player::Cities& Instance::GetCities() const {
     return m_pkValues->m_kCities;
 }
 
 // Linux XP2 RVA 0x27e32b0
-const GameCore::Cache::Player::Districts& CachedTurn::GetDistricts() const {
+const GameCore::Cache::Player::Districts& Instance::GetDistricts() const {
     return m_pkValues->m_kDistricts;
 }
 
 // Linux XP2 RVA 0x27e32c0
-const GameCore::Cache::Player::Techs& CachedTurn::GetTechs() const {
+const GameCore::Cache::Player::Techs& Instance::GetTechs() const {
     return m_pkValues->m_kTechs;
 }
 
 // Linux XP2 RVA 0x27e32d0
-const GameCore::Cache::Player::Resources& CachedTurn::GetResources() const {
+const GameCore::Cache::Player::Resources& Instance::GetResources() const {
     return m_pkValues->m_kResources;
 }
 
 // Linux XP2 RVA 0x27e32e0
-const GameCore::Cache::Player::Culture& CachedTurn::GetCulture() const {
+const GameCore::Cache::Player::Culture& Instance::GetCulture() const {
     return m_pkValues->m_kCulture;
 }
 
 // Linux XP2 RVA 0x27e32f0
-const GameCore::Cache::Player::Diplomacy& CachedTurn::GetDiplomacy() const {
+const GameCore::Cache::Player::Diplomacy& Instance::GetDiplomacy() const {
     return m_pkValues->m_kDiplomacy;
 }
 
 // Linux XP2 RVA 0x27e3300
-const GameCore::Cache::AI::Diplomatic& CachedTurn::GetDiplomaticAI() const {
+const GameCore::Cache::AI::Diplomatic& Instance::GetDiplomaticAI() const {
     return m_pkValues->m_kDiplomaticAI;
 }
 
 // Linux XP2 RVA 0x27e3310
-const GameCore::Cache::AI::GrandStrategic& CachedTurn::GetGrandStrategicAI() const {
+const GameCore::Cache::AI::GrandStrategic& Instance::GetGrandStrategicAI() const {
     return m_pkValues->m_kGrandStrategicAI;
 }
 
 // Linux XP2 RVA 0x27e3320
-const GameCore::Cache::Player::Religion& CachedTurn::GetReligion() const {
+const GameCore::Cache::Player::Religion& Instance::GetReligion() const {
     return m_pkValues->m_kReligion;
 }
 
 // Linux XP2 RVA 0x27e3330
-const GameCore::Cache::Player::Trade& CachedTurn::GetTrade() const {
+const GameCore::Cache::Player::Trade& Instance::GetTrade() const {
     return m_pkValues->m_kTrade;
 }
 
 // Linux XP2 RVA 0x27e3340
-const GameCore::Cache::Player::Treasury& CachedTurn::GetTreasury() const {
+const GameCore::Cache::Player::Treasury& Instance::GetTreasury() const {
     return m_pkValues->m_kTreasury;
 }
 
 // Linux XP2 RVA 0x27e3350
-const GameCore::Cache::Player::Units& CachedTurn::GetUnits() const {
+const GameCore::Cache::Player::Units& Instance::GetUnits() const {
     return m_pkValues->m_kUnits;
 }
 
 // Linux XP2 RVA 0x27e3360
-const GameCore::Cache::Player::WMDs& CachedTurn::GetWMDs() const {
+const GameCore::Cache::Player::WMDs& Instance::GetWMDs() const {
     return m_pkValues->m_kWMDs;
 }
 
 // Linux XP2 RVA 0x27e3370
-const GameCore::Cache::Player::Improvements& CachedTurn::GetImprovements() const {
+const GameCore::Cache::Player::Improvements& Instance::GetImprovements() const {
     return m_pkValues->m_kImprovements;
 }
 
 // Linux XP2 RVA 0x27e3380
-const GameCore::Cache::Player::Stats& CachedTurn::GetStats() const {
+const GameCore::Cache::Player::Stats& Instance::GetStats() const {
     return m_pkValues->m_kStats;
 }
 
 // Linux XP2 RVA 0x27e3390
-const GameCore::Cache::Player::GreatPeoplePoints& CachedTurn::GetGreatPeoplePoints() const {
+const GameCore::Cache::Player::GreatPeoplePoints& Instance::GetGreatPeoplePoints() const {
     return m_pkValues->m_kGreatPeoplePoints;
 }
 
 // Linux XP2 RVA 0x27e33a0
-const GameCore::Cache::Player::Influence& CachedTurn::GetInfluence() const {
+const GameCore::Cache::Player::Influence& Instance::GetInfluence() const {
     return m_pkValues->m_kInfluence;
 }
 
 // Linux XP2 RVA 0x27e33b0
-const GameCore::Cache::AI::InfluenceMap& CachedTurn::GetInfluenceMap() const {
+const GameCore::Cache::AI::InfluenceMap& Instance::GetInfluenceMap() const {
     return m_pkValues->m_kInfluenceMap;
 }
 
 // Linux XP2 RVA 0x27e33c0
-const GameCore::Cache::Player::Governors& CachedTurn::GetGovernors() const {
+const GameCore::Cache::Player::Governors& Instance::GetGovernors() const {
     return m_pkValues->m_kGovernors;
 }
 
 // Linux XP2 RVA 0x280edf0
-bool CachedTurn::IsFreeCities() const {
+bool Instance::IsFreeCities() const {
     return m_kVariant.m_bIsFreeCities;
 }
 
 // Linux XP2 RVA 0x28134a0
-const ::Types::Vector<GameCore::DiplomaticVisibilityTypes, ::Types::LinearAlloc::Default<1, 0>>& CachedTurn::GetAgendaVisibilities() const {
+const ::Types::Vector<GameCore::DiplomaticVisibilityTypes, ::Types::LinearAlloc::Default<1, 0>>& Instance::GetAgendaVisibilities() const {
     return m_kVariant.m_aeAgendaVisibilities;
 }
 
 // Linux XP2 RVA 0x2c8d230
-GameCore::CivilizationTypes CachedTurn::GetCivilization() const {
+GameCore::CivilizationTypes Instance::GetCivilization() const {
     return m_kConstant.m_eCivilization;
 }
 
 // Linux XP2 RVA 0x2c8d240
-bool CachedTurn::IsSimultaneousTurns() const {
+bool Instance::IsSimultaneousTurns() const {
     return m_kVariant.m_bIsSimultaneousTurns;
 }
 
 // Linux XP2 RVA 0x2c8d250
-bool CachedTurn::NeedsTurnActiveUpdate() const {
+bool Instance::NeedsTurnActiveUpdate() const {
     return m_kVariant.m_bNeedsTurnActiveUpdate;
 }
 
-} // namespace c6
+} // namespace GameCore::Cache::Player
 
-namespace c6::city_operations {
+namespace GameCore::Exports {
 
 // XP2 pending 0x2c7be60
 void CityOperations::Deallocate(void * p) {
@@ -1764,13 +1780,13 @@ unsigned int CityOperations::DecrementReference() {
     ::xp2::unimplemented(0x2c7c150);
 }
 
-} // namespace c6::city_operations
+} // namespace GameCore::Exports
 
-namespace c6::city_operations {
+namespace GameCore::Messages {
 
 // XP2 pending 0x271c970
 // XP2 pending 0x2d21880
-void Message::Destruct() {
+void CityOperation::Destruct() {
     /* XP2 assembly
     0x271c970: push   rbx
     0x271c971: mov    rbx,rdi
@@ -1795,7 +1811,7 @@ void Message::Destruct() {
 }
 
 // XP2 pending 0x2d217b0
-void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+void CityOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
     0x2d217b0: push   rbp
     0x2d217b1: push   r15
@@ -1829,4 +1845,4 @@ void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d217b0);
 }
 
-} // namespace c6::city_operations
+} // namespace GameCore::Messages

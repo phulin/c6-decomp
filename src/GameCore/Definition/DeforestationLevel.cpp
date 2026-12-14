@@ -1,12 +1,12 @@
 #include "GameCore/Definition/DeforestationLevel.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f20e0
 void DeforestationLevel::SetDeforestationType(const char* deforestationType) {
     m_DeforestationType = deforestationType ? deforestationType : "";
-    m_DeforestationTypeHash = deforestationType ? c6::initialization::MakeHash(deforestationType) : 0;
+    m_DeforestationTypeHash = deforestationType ? GameCore::Utilities::MakeHash(deforestationType) : 0;
 }
 
 // Linux XP2 RVA 0x21f2120

@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Governor_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fc100
 void Governor_XP2::SetGovernorType(const char* governorType) {
     m_GovernorType = governorType ? governorType : "";
-    m_GovernorTypeHash = governorType ? c6::initialization::MakeHash(governorType) : 0;
+    m_GovernorTypeHash = governorType ? GameCore::Utilities::MakeHash(governorType) : 0;
 }
 
 // Linux XP2 RVA 0x2237640

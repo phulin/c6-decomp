@@ -12,7 +12,7 @@ namespace GameCore::AI {
 class SettleScoreInformation {
 public:
     int PlotIndex;  // 0x0
-    c6::FixedPointT<8> Score;  // 0x4
+    FixedPointT<8> Score;  // 0x4
     ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> IsGoodReason;  // 0x8
     ::Types::Vector<std::string, ::Types::LinearAlloc::Default<1, 0>> Title;  // 0x20
     ::Types::Vector<std::string, ::Types::LinearAlloc::Default<1, 0>> Explanation;  // 0x38

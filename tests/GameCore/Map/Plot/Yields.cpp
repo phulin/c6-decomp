@@ -15,7 +15,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::plot_yield;
+using namespace Simulation::PlotYield;
 constexpr auto limit = std::numeric_limits<Index>::max();
 constexpr auto low = std::numeric_limits<Index>::min();
 constexpr YieldTypes types{0, 1, 2, 3, 4, 5};
@@ -27,20 +27,20 @@ void Check(bool value, const char* label) {
 }
 
 struct Fixture {
-    c6::Map map{5, 5, true, false};
-    Definitions defs{types};
-    Rules rules{map, defs};
-    const c6::Map::Plot& center = *map.GetPlot(0, 2);
+    GameCore::Map::IInstance map{5, 5, true, false};
+    GameCore::AI::ValueManager defs{types};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    const GameCore::Map::IInstance::Plot& center = *map.GetPlot(0, 2);
     Plot& plot = rules.plots[center.index];
-    c6::research::GameTechs techs;
-    c6::civics::GameCulture culture;
-    c6::research::PlayerTechs tech_state{techs};
-    c6::civics::PlayerCulture civic_state{culture};
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    GameCore::Player::Techs tech_state{techs};
+    GameCore::Player::Culture civic_state{culture};
     Player owner;
-    c6::CityBuildings buildings;
+    GameCore::City::Buildings buildings;
 
     Fixture() {
-        defs.yields = {{food}, {production}, {gold, 0.5f}, {science}, {c6::plot_yield::culture}, {faith}};
+        defs.yields = {{food}, {production}, {gold, 0.5f}, {science}, {Simulation::PlotYield::culture}, {faith}};
         defs.terrains = {{111}, {112, true}};
         defs.features = {{222}, {223, true}, {224, false, true}};
         defs.districts = {{city_center}, {0x1001}, {0x1002}};
@@ -51,8 +51,8 @@ struct Fixture {
         techs.nodes = {{0}, {1}};
         culture.definitions.resize(2);
         culture.nodes = {{0}, {1}};
-        tech_state = c6::research::PlayerTechs(techs);
-        civic_state = c6::civics::PlayerCulture(culture);
+        tech_state = GameCore::Player::Techs(techs);
+        civic_state = GameCore::Player::Culture(culture);
         rules.techs = &techs;
         rules.culture = &culture;
         owner.techs = &tech_state;
@@ -71,13 +71,13 @@ struct Fixture {
 };
 
 void CheckResourceIndex() {
-    Resource resource{123, 456, "bonus"};
+    GameCore::Definition::Resource resource{123, 456, "bonus"};
     resource.collection_index = 0x80000007u;
     Check(resource.GetCollectionIndex() == 0x80000007u, "resource index preserves high bit");
 }
 
 void CheckResourceDefinition() {
-    Resource resource{0x81234567u, 456, "bonus"};
+    GameCore::Definition::Resource resource{0x81234567u, 456, "bonus"};
     Check(resource.GetTypeHash() == 0x81234567u && resource.GetResourceTypeHash() == 0x81234567u,
           "shared unsigned resource hash");
     resource.SetResourceType("RESOURCE_TEST");
@@ -85,7 +85,7 @@ void CheckResourceDefinition() {
     resource.SetPeakEra("ERA_TEST");
     Check(resource.GetTypeName() == resource.GetResourceType()
         && resource.GetResourceType() == resource.name.c_str() && resource.name == "RESOURCE_TEST"
-        && resource.GetTypeHash() == c6::initialization::MakeHash("RESOURCE_TEST")
+        && resource.GetTypeHash() == GameCore::Utilities::MakeHash("RESOURCE_TEST")
         && resource.GetResourceClassType() == resource.class_name.c_str()
         && resource.class_hash == artifact_class && resource.GetPeakEra() == resource.peak_era.c_str()
         && resource.peak_era == "ERA_TEST", "resource strings and hashes");
@@ -115,8 +115,8 @@ void CheckResourceDefinition() {
     Check(resource.GetPrereqCivic() == resource.prereq_civic->c_str()
         && *resource.prereq_civic == "CIVIC_TEST" && resource.GetPrereqTech()
         && !*resource.GetPrereqTech(), "empty technology remains present");
-    const c6::research::Technology tech{11};
-    const c6::civics::Civic civic{12};
+    const GameCore::Definition::Technology tech{11};
+    const GameCore::Definition::Civic civic{12};
     resource.SetPrereqTechReference(&tech);
     resource.SetPrereqCivicReference(&civic);
     resource.SetPrereqTech(nullptr);
@@ -145,9 +145,9 @@ void CheckResourceDefinition() {
 
 void CheckPlotYieldData() {
     Fixture f;
-    PlotYieldData data;
+    GameEffects::PlotYieldData data;
     Check(!data.GetPlot() && data.GetPlotIndex(f.map) == -1
-        && data.GetPlotLocation() == c6::PlotCoord::Default() && data.GetPlotYields().empty(),
+        && data.GetPlotLocation() == Simulation::PlotCoord::Default() && data.GetPlotYields().empty(),
           "unbound plot sentinels");
     auto plot = f.center;
     plot.index = 999;
@@ -210,7 +210,7 @@ void CheckBoundDefinitions() {
 }
 
 void CheckTerrainDefinition() {
-    Terrain terrain{0xf1234567u};
+    GameCore::Definition::Terrain terrain{0xf1234567u};
     terrain.collection_index = 0x80000002u;
     terrain.name = "TERRAIN_TEST";
     Check(terrain.GetCollectionIndex() == 0x80000002u && terrain.GetTypeHash() == 0xf1234567u
@@ -218,7 +218,7 @@ void CheckTerrainDefinition() {
     Check(terrain.GetTypeName() == terrain.name.c_str()
         && terrain.GetTypeName() == terrain.GetTerrainType(), "terrain type string storage");
     terrain.SetTerrainType("TERRAIN_NEW");
-    Check(terrain.name == "TERRAIN_NEW" && terrain.hash == c6::initialization::MakeHash("TERRAIN_NEW"),
+    Check(terrain.name == "TERRAIN_NEW" && terrain.hash == GameCore::Utilities::MakeHash("TERRAIN_NEW"),
           "terrain type updates hash");
     terrain.SetTerrainType(nullptr);
     Check(terrain.name.empty() && !terrain.hash, "null clears terrain type");
@@ -246,7 +246,7 @@ void CheckTerrainDefinition() {
 }
 
 void CheckFeatureDefinition() {
-    Feature feature{0x80000003u};
+    GameCore::Definition::Feature feature{0x80000003u};
     feature.collection_index = 0xffffffffu;
     feature.name = "FEATURE_TEST";
     Check(feature.GetCollectionIndex() == 0xffffffffu && feature.GetTypeHash() == 0x80000003u
@@ -254,7 +254,7 @@ void CheckFeatureDefinition() {
     Check(feature.GetTypeName() == feature.name.c_str()
         && feature.GetTypeName() == feature.GetFeatureType(), "feature type string storage");
     feature.SetFeatureType("FEATURE_NEW");
-    Check(feature.name == "FEATURE_NEW" && feature.hash == c6::initialization::MakeHash("FEATURE_NEW"),
+    Check(feature.name == "FEATURE_NEW" && feature.hash == GameCore::Utilities::MakeHash("FEATURE_NEW"),
           "feature type updates hash");
     feature.SetFeatureType(nullptr);
     Check(feature.name.empty() && !feature.hash, "null clears feature type");
@@ -318,7 +318,7 @@ void CheckFeatureDefinition() {
         && &feature.GetFeatureRemoveCollection() == &feature.removal_yields,
           "feature yield collections");
     Check(!feature.GetRemoveTechReference(), "absent removal technology");
-    const c6::research::Technology technology{17};
+    const GameCore::Definition::Technology technology{17};
     feature.remove_tech = &technology;
     Check(feature.GetRemoveTechReference() == &technology, "resolved removal technology");
 }
@@ -348,11 +348,11 @@ void CheckNamesAndPlayers() {
 void CheckCachedPlot() {
     Fixture f;
     Check(Plot::IsFinalKindOf(0) && !Plot::IsFinalKindOf(0x49ec56a8)
-        && !CachedPlot::IsFinalKindOf(0) && CachedPlot::IsFinalKindOf(0x49ec56a8),
+        && !GameCore::Cache::Map::Plot::Instance::IsFinalKindOf(0) && GameCore::Cache::Map::Plot::Instance::IsFinalKindOf(0x49ec56a8),
         "live and cached final kinds");
     // A cached plot's index has no bearing on the live map. Resolve its location
     // through the horizontal seam, including for the owner and the appeal callback.
-    CachedPlot cached{{f.index(0), {5, 2}}};
+    GameCore::Cache::Map::Plot::Instance cached{{f.index(0), {5, 2}}};
     f.neighbor(0).wonder = 0;
     f.plot.improvement = 0;
     f.defs.improvements[0].appeal_yield = food;
@@ -362,7 +362,7 @@ void CheckCachedPlot() {
     Check(f.rules.GetYield(cached, 0, 63) == 10 && f.rules.GetYield(cached, 0, -1, true) == 7,
         "cached query resolves owner and feature storage at live coordinates");
     f.plot.owner = -1;
-    f.rules.unowned_appeal = [&](const c6::Map::Plot& plot) {
+    f.rules.unowned_appeal = [&](const GameCore::Map::IInstance::Plot& plot) {
         Check(&plot == &f.center, "canonical map plot passed to appeal");
         return 4;
     };
@@ -389,7 +389,7 @@ void CheckProperties() {
     }
     auto& plot = f.plot;
     const auto instance = plot.GetImprovement();
-    Check(!ImprovementInstance(nullptr).IsValid() && instance.IsValid() && instance.plot == &plot
+    Check(!GameCore::Map::Improvement::Instance(nullptr).IsValid() && instance.IsValid() && instance.plot == &plot
         && instance.GetType() == -1, "improvement validity only needs an owner plot");
     plot.improvement = 1;
     Check(instance.GetType() == 1 && !instance.IsPillaged() && !instance.HasDirection(0)
@@ -482,10 +482,10 @@ void CheckBase() {
     p.impassable = true;
     f.defs.terrain_changes = {{111, {food, 2}}, {111, {food, 9}}, {111, {faith, limit}}};
     Check(r.GetYield(f.center, 0, -1) == 0, "owner cannot work impassable");
-    c6::initialization::Player live;
+    GameCore::Player::Instance live;
     live.terrain_work_impassable.resize(2);
     f.owner.terrain_work_source = &live.terrain_work_impassable;
-    c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier grant;
+    GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier grant;
     grant.Initialize({.terrain_type = 0, .ignore = true});
     grant.Apply(live);
     Check(r.GetYield(f.center, 0, -1) == 2, "live modifier grants access");
@@ -520,7 +520,7 @@ void CheckBase() {
     Check(r.GetYield(f.center, 0, -1) == 10, "stored change without a current feature");
     DistrictState center{0};
     p.district = &center;
-    PlotYieldData effects{{{0, -3}, {0, 6}, {1, 5}}};
+    GameEffects::PlotYieldData effects{{{0, -3}, {0, 6}, {1, 5}}};
     Check(effects.GetPlotYield(0) == -3 && effects.GetPlotYield(4) == 0, "first effect entry");
     p.effects = &effects;
     r.features.changes[f.center.index] = {-8};
@@ -639,7 +639,7 @@ void CheckLateBonuses() {
     r.great_people = &people;
     Check(r.CalculateYieldChangePerEarnedGreatPersonClassOnResource(0, 3, 0) == 4
         && r.GetYield(f.center, 3, -1) == 4, "positive classes on raw, hidden resource");
-    River river{2, {}, {{1, 1, 1}, {4, 1, 0}, {9, 1, 1}}};
+    GameCore::Map::River::Instance river{2, {}, {{1, 1, 1}, {4, 1, 0}, {9, 1, 1}}};
     f.plot.floodplain_river = &river;
     Check(river.GetFloods(-2) == 3 && river.GetFloods(1) == 2 && river.GetFloods(8) == 0,
           "negative severity selects all floods");
@@ -704,7 +704,7 @@ void CheckBonuses() {
     Check(r.GetYieldFrom(1, 0, &f.center) == 11 && r.GetYieldFrom(-1, 0, &f.center) == 0
         && r.GetYieldFrom(1, 0, nullptr) == 0, "political owner wrapper");
     Check(r.GetYieldFrom(1, 0, 0, 2) == 11 && r.GetYieldFrom(1, 0, f.center.location) == 11
-        && r.GetYieldFrom(1, 0, 0, -1) == 0 && r.GetYieldFrom(1, 0, c6::PlotCoord{0, -1}) == 0,
+        && r.GetYieldFrom(1, 0, 0, -1) == 0 && r.GetYieldFrom(1, 0, Simulation::PlotCoord{0, -1}) == 0,
         "improvement coordinate overloads use the political owner and reject off-map plots");
     f.plot.improvement = 1;
     Check(r.GetYield(f.center, 1, 0) == 0, "no improvement bonus without declared yield");
@@ -733,7 +733,7 @@ void CheckBonuses() {
     Check(missing_appeal && r.GetYield(f.center, 4, 0, true) == 0,
           "missing appeal is required only on the reached path");
     int calls = 0;
-    r.unowned_appeal = [&](const c6::Map::Plot& plot) {
+    r.unowned_appeal = [&](const GameCore::Map::IInstance::Plot& plot) {
         Check(&plot == &f.center, "appeal input");
         ++calls;
         return -5;
@@ -835,14 +835,14 @@ void CheckAdjacency() {
     f.plot.improvement = 1;
     Check(r.GetPlayerBonusYieldFromModifiers(1, f.center, 2) == 0, "no game effects");
     std::string order;
-    PlotYieldData data{{{2, -2}}};
+    GameEffects::PlotYieldData data{{{2, -2}}};
     PlotEffects effects{
-        [&](const c6::Map::Plot& plot, const CityState* city, Index type) {
+        [&](const GameCore::Map::IInstance::Plot& plot, const CityState* city, Index type) {
             Check(plot.index == f.center.index && city == &r.cities[0] && type == 1, "effect arguments");
             order += 'a';
             return 9;
         },
-        [&](Hash handle) -> const PlotYieldData& {
+        [&](Hash handle) -> const GameEffects::PlotYieldData& {
             Check(handle == 9, "effect lookup");
             order += 'g';
             return data;
@@ -862,17 +862,17 @@ void CheckAdjacency() {
 }
 
 void CheckGranary() {
-    const c6::Map map{44, 26, true, false};
-    Definitions defs{types};
+    const GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::AI::ValueManager defs{types};
     defs.terrains = {{111}, {112}};
     defs.terrain_changes = {{111, {food, 1}}, {112, {food, 2}}, {112, {production, 1}}};
     defs.districts = {{city_center}};
-    Rules rules{map, defs};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     Player owner;
     rules.players.slots[0] = {0, &owner};
     DistrictState center{0, true};
     const Index indices[]{502, 503, 501};
-    c6::WorkerPlot plots[3]{};
+    Simulation::WorkerPlot plots[3]{};
     for (Index i = 0; i < 3; ++i) {
         auto& plot = rules.plots[indices[i]];
         plot.terrain = i == 0 ? 0 : 1;
@@ -883,14 +883,14 @@ void CheckGranary() {
     }
     rules.plots[502].district = &center;
     const WorkerQuery query{rules, plots};
-    const c6::WorkerYield yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
-    c6::City city{1, 3839};
-    c6::CityCitizens citizens;
+    const Simulation::WorkerYield yields[]{{0}, {1}, {2}, {3}, {4}, {5}};
+    Simulation::City city{1, 3839};
+    GameCore::City::Citizens citizens;
     citizens.plots.resize(3);
-    constexpr c6::Economic standard{100};
-    c6::GrowthBuilding buildings[]{{.housing = 1, .entertainment = 2, .present = true},
+    constexpr Simulation::Economic standard{100};
+    GameCore::Definition::Building_XP2 buildings[]{{.housing = 1, .entertainment = 2, .present = true},
         {.housing = 2, .food = {.base = 1}}};
-    c6::GrowthSources sources{buildings};
+    Simulation::GrowthSources sources{buildings};
     sources.housing.fresh_water = true;
     std::array<Index, 3> plot_food{};
     sources.food.plot_food = plot_food;
@@ -898,11 +898,11 @@ void CheckGranary() {
         for (Index i = 0; i < 3; ++i) {
             plot_food[i] = query(i, types.food, 0);
         }
-        return c6::CityGrowth::ResolveInputs(city, sources, citizens, standard);
+        return GameCore::City::Growth::ResolveInputs(city, sources, citizens, standard);
     };
-    const c6::WorkerInputs inputs{.city = {0, 9}, .plots = plots, .yields = yields,
+    const Simulation::WorkerInputs inputs{.city = {0, 9}, .plots = plots, .yields = yields,
         .food_surplus_q8 = [&] {
-            return c6::CityGrowth::GetFoodSurplus(city, resolve().food_yield_q8, standard);
+            return GameCore::City::Growth::GetFoodSurplus(city, resolve().food_yield_q8, standard);
         }, .yield_rules = &rules};
     citizens.DoFoundCity(city, inputs);
     Check(query(-1, 0, 0) == 0 && query(0, 1, -1) == 1 && query(2, 0, 0) == 2
@@ -910,13 +910,13 @@ void CheckGranary() {
           "first city index wins tie even though its map index is higher");
     Check(resolve().food_yield_q8 == 1024 && resolve().housing == 6, "initial Granary fixture");
     buildings[1].present = true;
-    const c6::PopulationEffects effects{citizens, inputs};
+    const Simulation::PopulationEffects effects{citizens, inputs};
     const auto first = resolve();
     Check(first.food_yield_q8 == 1280 && first.housing == 8, "completed Granary");
-    c6::CityGrowth::DoCityGrowth(city, first, standard, &effects);
+    GameCore::City::Growth::DoCityGrowth(city, first, standard, &effects);
     Check(city.population == 2 && city.growth.GetFood() == 767 && citizens.GetPlotIndexWorkers(2) == 1
         && resolve().food_yield_q8 == 1792, "callback resolves second plot from live yields");
-    c6::CityGrowth::DoCityGrowth(city, resolve(), standard, &effects);
+    GameCore::City::Growth::DoCityGrowth(city, resolve(), standard, &effects);
     Check(city.growth.GetFood() == 1535, "Granary second activation");
 }
 

@@ -13,18 +13,18 @@
 #include "EffectOwnerFixture.hpp"
 
 namespace {
-namespace col = c6::modifiers::collections;
+namespace col = Simulation::Modifiers::Collections;
 
 struct VictoryRoster : OwnerFixture {
     col::Roster roster;
-    modifiers::Object home = ev::MakeObject(objects, 5), away = ev::MakeObject(objects, 2);
-    col::Player first{std::make_shared<modifiers::ModifierObject>(10), 0};
-    col::Player second{std::make_shared<modifiers::ModifierObject>(11), 1};
-    col::Player rival{std::make_shared<modifiers::ModifierObject>(12), 2};
-    col::Player minor{std::make_shared<modifiers::ModifierObject>(13), 3, false, true};
-    col::Player dead{std::make_shared<modifiers::ModifierObject>(14), 4, true, false, false};
+    Modifiers::Object home = ev::MakeObject(objects, 5), away = ev::MakeObject(objects, 2);
+    col::Player first{std::make_shared<GameEffects::Objects::ModifierObject>(10), 0};
+    col::Player second{std::make_shared<GameEffects::Objects::ModifierObject>(11), 1};
+    col::Player rival{std::make_shared<GameEffects::Objects::ModifierObject>(12), 2};
+    col::Player minor{std::make_shared<GameEffects::Objects::ModifierObject>(13), 3, false, true};
+    col::Player dead{std::make_shared<GameEffects::Objects::ModifierObject>(14), 4, true, false, false};
 
-    modifiers::Object player_owner = objects.MakeObject(&game.players[0]);
+    Modifiers::Object player_owner = objects.MakeObject(&game.players[0]);
 
     VictoryRoster() {
         config.slots[0].team = 5;
@@ -48,16 +48,16 @@ void inferred_owners() {
     auto player = players.create(subtype);
     auto unit = units.create(subtype);
     auto primary = f.objects.MakeObject(&f.unit);
-    modifiers::Objects out{f.home};
+    Modifiers::Objects out{f.home};
     check(player && unit && player->GetOwner() == subtype && player->GetItems(out) &&
-          out == modifiers::Objects{f.home, f.player_owner}, "infer primary player from promotion");
-    check(unit->GetItems(out) && out == modifiers::Objects{f.home, f.player_owner, primary},
+          out == Modifiers::Objects{f.home, f.player_owner}, "infer primary player from promotion");
+    check(unit->GetItems(out) && out == Modifiers::Objects{f.home, f.player_owner, primary},
           "infer primary unit and append");
-    check(!unit->Initialize(f.player_owner) && unit->Items(out) && out == modifiers::Objects{primary},
+    check(!unit->Initialize(f.player_owner) && unit->Items(out) && out == Modifiers::Objects{primary},
           "failed interface query preserves the cached object");
     f.grants.State(0).units.erase(42);
-    check(unit->Items(out) && out == modifiers::Objects{primary} && !unit->Initialize(subtype) &&
-          !unit->GetItems(out) && out == modifiers::Objects{primary}, "stale unit clears cache on lookup");
+    check(unit->Items(out) && out == Modifiers::Objects{primary} && !unit->Initialize(subtype) &&
+          !unit->GetItems(out) && out == Modifiers::Objects{primary}, "stale unit clears cache on lookup");
     f.processor.players[0].valid = false;
     check(!player->Initialize(subtype) && !player->GetItems(out), "stale player lookup");
 }
@@ -74,7 +74,7 @@ void live_subjects() {
         f.processor.players[id].alive = id != 3;
         f.config.slots[id].team = id == 2 ? 2 : 5;
     }
-    city_transfer::World transfers{f.cities};
+    CityTransfer::World transfers{f.cities};
     f.cities.transfers = &transfers;
     f.city.identity.capital = true;
     auto add = [&](int id, std::uint32_t serial, bool capital) -> auto& {
@@ -91,7 +91,7 @@ void live_subjects() {
     auto& first = army.try_emplace(0x20001, 1, 3, 0x20001).first->second;
     army.try_emplace(0x10002, 1, 3, 0x10002).first->second.operations.delayed_death = true;
     auto& last = army.try_emplace(0x10003, 1, 3, 0x10003).first->second;
-    PlayerDistrictProduction manager;
+    GameCore::Player::Districts manager;
     f.game.players[0].districts = &manager;
     manager.districts.emplace(f.district.id, &f.district);
     auto& signals = f.game.GetSignals();
@@ -101,10 +101,10 @@ void live_subjects() {
         auto make = [&](const char* name) {
             auto factory = roster.Factory(10, name).value();
             auto view = factory.create(f.first.object);
-            modifiers::Objects out{f.home};
+            Modifiers::Objects out{f.home};
             check(view && factory.type == 10 && !view->IsStreamingCollection(), "bound snapshot");
             if (name != std::string_view("COLLECTION_ALL_CAPITAL_CITIES"))
-                check(view->GetItems(out) && out == modifiers::Objects{f.home}, "no team leaves output intact");
+                check(view->GetItems(out) && out == Modifiers::Objects{f.home}, "no team leaves output intact");
             check(view->Initialize(f.player_owner), "reinitialize snapshot");
             return view;
         };
@@ -113,23 +113,23 @@ void live_subjects() {
         auto cities = make("COLLECTION_TEAM_CITIES");
         auto districts = make("COLLECTION_TEAM_DISTRICTS");
         auto units = make("COLLECTION_TEAM_UNITS");
-        modifiers::Objects out{f.home};
-        check(all->GetItems(out) && out == modifiers::Objects{f.home, object(foreign), object(minor),
+        Modifiers::Objects out{f.home};
+        check(all->GetItems(out) && out == Modifiers::Objects{f.home, object(foreign), object(minor),
               object(dead), object(f.city)}, "all capitals trusts GetAlive, skips delayed death");
-        check(capitals->Items(out) && out == modifiers::Objects{object(minor), object(f.city)},
+        check(capitals->Items(out) && out == Modifiers::Objects{object(minor), object(f.city)},
               "team capitals recheck life");
-        check(cities->Items(out) && out == modifiers::Objects{object(town), object(minor), object(f.city)},
+        check(cities->Items(out) && out == Modifiers::Objects{object(town), object(minor), object(f.city)},
               "player order then slot order");
-        check(units->Items(out) && out == modifiers::Objects{object(first), object(last), object(f.unit)},
+        check(units->Items(out) && out == Modifiers::Objects{object(first), object(last), object(f.unit)},
               "unit order and delayed death");
         check(districts->Items(out) && out.empty(), "incomplete district");
         f.state.complete = true;
-        check(districts->Items(out) && out == modifiers::Objects{object(f.district)}, "completed district");
+        check(districts->Items(out) && out == Modifiers::Objects{object(f.district)}, "completed district");
         f.district.marked_for_delete = true;
         check(districts->Items(out) && out.empty(), "district marked for deletion");
         f.config.slots[0].team = 2;
-        check(cities->Items(out) && out == modifiers::Objects{object(foreign), object(f.city)} &&
-              units->Items(out) && out == modifiers::Objects{object(f.unit)}, "read current owner team");
+        check(cities->Items(out) && out == Modifiers::Objects{object(foreign), object(f.city)} &&
+              units->Items(out) && out == Modifiers::Objects{object(f.unit)}, "read current owner team");
         std::string events;
         all->GetOnChanged().Subscribe([&] {
             events += 'a';
@@ -187,13 +187,13 @@ void live_teams() {
         check(!factory.create({}) && !factory.create(f.first.object), "reject missing team interface");
         auto opponents = factory.create(f.player_owner);
         check(all && opponents && all->OnInitialize() && opponents->OnInitialize(), "rebind team signals");
-        modifiers::Objects out{f.away, f.away};
-        check(all->GetItems(out) && out == modifiers::Objects{f.away, f.home, f.away, f.home},
+        Modifiers::Objects out{f.away, f.away};
+        check(all->GetItems(out) && out == Modifiers::Objects{f.away, f.home, f.away, f.home},
               "append and remove adjacent duplicates only, including earlier output");
         f.config.slots[0].team = 2;
-        check(opponents->Items(out) && out == modifiers::Objects{f.away}, "cached owner and live major teams");
+        check(opponents->Items(out) && out == Modifiers::Objects{f.away}, "cached owner and live major teams");
         out = {f.away, f.home, f.away};
-        modifiers::Objects expected{f.home, f.away};
+        Modifiers::Objects expected{f.home, f.away};
         std::sort(expected.begin(), expected.end());
         check(opponents->GetItems(out) && out == expected, "sort and deduplicate entire output");
         int changes = 0, opposing = 0;
@@ -234,11 +234,11 @@ void capture_streams() {
         auto player = player_factory.create(new_owner);
         auto fallback = player_factory.create(f.first.object);
         for (const auto& collection : {all, team, player, fallback}) {
-            modifiers::Objects out{f.home};
+            Modifiers::Objects out{f.home};
             check(collection && collection->OnInitialize() && collection->IsStreamingCollection() &&
-                  !collection->GetItems(out) && out == modifiers::Objects{f.home}, "stream has no snapshot");
+                  !collection->GetItems(out) && out == Modifiers::Objects{f.home}, "stream has no snapshot");
         }
-        modifiers::Objects captures, team_captures, fallback_captures;
+        Modifiers::Objects captures, team_captures, fallback_captures;
         auto listen = [](auto& stream, auto& log) {
             stream->GetOnItemsAddedOrRemoved().Subscribe([&log](const auto& object, bool added) {
                 check(added, "capture stream add");
@@ -252,7 +252,7 @@ void capture_streams() {
             fallback_captures.push_back(add ? item : nullptr);
         });
         std::vector<bool> applications;
-        modifiers::Effect effect;
+        Modifiers::Effect effect;
         effect.apply = [&](const auto& subject, auto) {
             applications.push_back(true);
             check(subject == second, "current city receives effect");
@@ -263,17 +263,17 @@ void capture_streams() {
             check(subject == second, "same city loses effect");
             return true;
         };
-        modifiers::DynamicModifier modifier(new_owner, std::make_shared<modifiers::SimpleModifierDefinition>(),
+        GameEffects::Modifiers::DynamicModifier modifier(new_owner, std::make_shared<GameEffects::SimpleModifierDefinition>(),
                                             effect, {}, {}, player);
         modifier.Activate();
         signals.city_conquered.Emit(1, &f.city);
         signals.city_conquered.Emit(2, &transferred);
-        check(modifier.GetSubjects().empty() && fallback_captures == modifiers::Objects{first},
+        check(modifier.GetSubjects().empty() && fallback_captures == Modifiers::Objects{first},
               "missing interface defaults to player zero, Free Cities origin skipped");
         signals.city_conquered.Emit(0, &transferred);
         signals.city_occupied.Emit(2, &transferred);
         signals.last_occupied.Emit(0, &f.city);
-        check(modifier.GetSubjects() == modifiers::Objects{second}, "ignore other owners and Free Cities removals");
+        check(modifier.GetSubjects() == Modifiers::Objects{second}, "ignore other owners and Free Cities removals");
         signals.city_occupied.Emit(0, &transferred);
         check(modifier.GetSubjects().empty(), "occupation removes modifier subject");
         f.game.player_to_index[1] = -1;
@@ -283,10 +283,10 @@ void capture_streams() {
         f.game.player_to_index[1] = 1;
         f.config.slots[1].team = 5;
         signals.city_conquered.Emit(0, &transferred);
-        check(fallback_captures == modifiers::Objects{first, nullptr}, "fallback occupation removal");
+        check(fallback_captures == Modifiers::Objects{first, nullptr}, "fallback occupation removal");
         check(applications == std::vector<bool>{true, false, true, false, true}, "ordered modifier changes");
-        check(captures == modifiers::Objects{first, second, second, second, second} &&
-              team_captures == modifiers::Objects{second, second},
+        check(captures == Modifiers::Objects{first, second, second, second, second} &&
+              team_captures == Modifiers::Objects{second, second},
               "factory team remains zero for nonzero owner, current team and valid slot required");
     }
     check(signals.city_conquered.Empty() && signals.city_occupied.Empty() && signals.last_occupied.Empty() &&
@@ -296,17 +296,17 @@ void capture_streams() {
 void team_players() {
     VictoryRoster f;
     auto& roster = f.roster;
-    check(col::TeamPlayers::GetTypeName() == "COLLECTION_TEAM_PLAYERS" &&
+    check(GameEffects::Collections::TeamPlayers::GetTypeName() == "COLLECTION_TEAM_PLAYERS" &&
           roster.Factory(1, "COLLECTION_TEAM_PLAYERS")->create(f.home), "team player factory");
-    col::TeamPlayers players(roster);
-    modifiers::Objects out{f.away};
-    check(players.Initialize(f.first.object) && players.GetItems(out) && out == modifiers::Objects{f.away},
+    GameEffects::Collections::TeamPlayers players(roster);
+    Modifiers::Objects out{f.away};
+    check(players.Initialize(f.first.object) && players.GetItems(out) && out == Modifiers::Objects{f.away},
           "missing team interface leaves existing output alone");
     check(players.Initialize(f.player_owner) && players.OnInitialize() && players.GetItems(out) &&
-          out == modifiers::Objects{f.away, f.second.object, f.minor.object, f.first.object},
+          out == Modifiers::Objects{f.away, f.second.object, f.minor.object, f.first.object},
           "living team members include minors in roster order");
     f.config.slots[0].team = 2;
-    check(players.Items(out) && out == modifiers::Objects{f.rival.object}, "read team each time");
+    check(players.Items(out) && out == Modifiers::Objects{f.rival.object}, "read team each time");
     f.config.slots[0].team = 5;
     int changes = 0;
     players.GetOnChanged().Subscribe([&] { ++changes; });
@@ -320,21 +320,21 @@ void team_players() {
 void opposing_players() {
     VictoryRoster f;
     auto& roster = f.roster;
-    check(col::MajorOpposingPlayers::GetTypeName() == "COLLECTION_MAJOR_OPPOSING_PLAYERS" &&
+    check(GameEffects::Collections::MajorOpposingPlayers::GetTypeName() == "COLLECTION_MAJOR_OPPOSING_PLAYERS" &&
           roster.Factory(1, "COLLECTION_MAJOR_OPPOSING_PLAYERS")->create(f.home), "opposing factory");
-    col::MajorOpposingPlayers players(roster);
+    GameEffects::Collections::MajorOpposingPlayers players(roster);
     check(!players.OnInitialize() && !players.Initialize(f.first.object) &&
           roster.player_initialized.Empty() && roster.player_destroyed.Empty() && roster.revived.Empty(),
           "missing owner or team interface rejects subscriptions");
     check(players.Initialize(f.player_owner) && players.OnInitialize(), "cache team");
     f.config.slots[0].team = 2;
     f.minor.team = 3;
-    modifiers::Objects out{f.away};
-    check(players.GetItems(out) && out == modifiers::Objects{f.away, f.rival.object},
+    Modifiers::Objects out{f.away};
+    check(players.GetItems(out) && out == Modifiers::Objects{f.away, f.rival.object},
           "append living opponents of the cached team");
     f.config.slots[0].team = 5;
     std::vector<int> events;
-    players.GetOnItemsAddedOrRemoved().Subscribe([&](const modifiers::Object& item, bool added) {
+    players.GetOnItemsAddedOrRemoved().Subscribe([&](const Modifiers::Object& item, bool added) {
         events.push_back((added ? 1 : -1) * item->GetInstanceId());
     });
     for (auto* row : roster.alive) {
@@ -349,16 +349,16 @@ void opposing_players() {
 void major_teams() {
     VictoryRoster f;
     auto& roster = f.roster;
-    check(col::MajorTeams::GetTypeName() == "COLLECTION_MAJOR_TEAMS" &&
+    check(GameEffects::Collections::MajorTeams::GetTypeName() == "COLLECTION_MAJOR_TEAMS" &&
           !roster.Factory(1, "COLLECTION_MAJOR_TEAMS"), "team factory needs object pool");
     const auto calls = f.gameplay.GetCallCount();
     const auto seed = f.gameplay.GetSeed();
-    col::MajorTeams teams(roster);
-    modifiers::Objects out{f.home, f.away, f.home};
+    GameEffects::Collections::MajorTeams teams(roster);
+    Modifiers::Objects out{f.home, f.away, f.home};
     check(!teams.GetItems(out) && out.size() == 3, "unbound pool rejects direct query");
     roster.team_objects = &f.objects;
     check(teams.OnInitialize(), "no owner required");
-    modifiers::Objects expected{f.home, f.away};
+    Modifiers::Objects expected{f.home, f.away};
     std::sort(expected.begin(), expected.end());
     check(teams.GetItems(out) && out == expected, "sort and deduplicate the full output by pointer");
     check(teams.Items(out) && out == expected, "one pooled wrapper per living major team");
@@ -371,16 +371,16 @@ void major_teams() {
     roster.player_destroyed.Emit(f.minor);
     check(changes == 1, "only major events invalidate teams");
 
-    modifiers::RequirementSystem system;
-    requirements::CollectionRules rules{system};
-    const auto type = init::MakeHash("COLLECTION_MAJOR_TEAMS");
+    GameEffects::RequirementSystem system;
+    Requirements::CollectionRules rules{system};
+    const auto type = GameCore::Utilities::MakeHash("COLLECTION_MAJOR_TEAMS");
     rules.factories.push_back(roster.Factory(type, "COLLECTION_MAJOR_TEAMS").value());
     rules.arguments = [](const auto&) {
-        return requirements::CollectionArguments{"COLLECTION_MAJOR_TEAMS", {}, 0, 256};
+        return Requirements::CollectionArguments{"COLLECTION_MAJOR_TEAMS", {}, 0, 256};
     };
     rules.object = [&](const auto&) { return f.home; };
-    requirements::CollectionCountEquals last_team(rules);
-    check(last_team.Initialize({std::make_shared<requirements::Definition>(), f.home, f.home}) &&
+    GameEffects::Requirements::CollectionCountEquals last_team(rules);
+    check(last_team.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), f.home, f.home}) &&
           !last_team.IsMet(), "two major teams");
     f.first.alive = false;
     roster.player_destroyed.Emit(f.first);
@@ -401,30 +401,30 @@ void nested_victory_collections() {
     f.roster.alive = {&f.first, &f.rival};
     f.roster.majors = f.roster.alive;
 
-    modifiers::RequirementSystem system;
-    requirements::CollectionRules rules{system};
+    GameEffects::RequirementSystem system;
+    Requirements::CollectionRules rules{system};
     for (const auto* name : {"COLLECTION_TEAM_PLAYERS", "COLLECTION_MAJOR_OPPOSING_PLAYERS"})
-        rules.factories.push_back(f.roster.Factory(init::MakeHash(name), name).value());
+        rules.factories.push_back(f.roster.Factory(GameCore::Utilities::MakeHash(name), name).value());
     rules.object = [&](const auto& object) { return object == f.home ? f.home : f.player_owner; };
-    rules.arguments = [](const requirements::Parameters& p) {
+    rules.arguments = [](const Requirements::Parameters& p) {
         return p.subject == p.context
-            ? requirements::CollectionArguments{"COLLECTION_TEAM_PLAYERS", "MEMBER"}
-            : requirements::CollectionArguments{"COLLECTION_MAJOR_OPPOSING_PLAYERS", "OPPONENT"};
+            ? Requirements::CollectionArguments{"COLLECTION_TEAM_PLAYERS", "MEMBER"}
+            : Requirements::CollectionArguments{"COLLECTION_MAJOR_OPPOSING_PLAYERS", "OPPONENT"};
     };
-    system.set_types[1] = [] { return std::make_shared<requirements::TestAll>(); };
+    system.set_types[1] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
     auto add_set = [&](const char* name, unsigned type, const char* requirement) {
         check(rules.Register(type, requirement), "register nested requirement");
-        auto leaf = std::make_shared<requirements::Definition>();
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>();
         leaf->id = requirement;
         leaf->type = type;
         system.AddRequirementDefinition(leaf);
-        system.AddRequirementSetDefinition(std::make_shared<requirements::SetDefinition>(
-            requirements::SetDefinition{{requirement}, name, 1}));
+        system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            GameEffects::SimpleRequirementSetDefinition{{requirement}, name, 1}));
     };
     add_set("MEMBER", 2, "REQUIREMENT_COLLECTION_ALL_MET");
     add_set("OPPONENT", 3, "REQUIREMENT_NEVER_MET");
-    auto team = std::make_shared<requirements::CollectionAnyMet>(rules);
-    check(team->Initialize({std::make_shared<requirements::Definition>(), f.home, f.home}) &&
+    auto team = std::make_shared<GameEffects::Requirements::CollectionAnyMet>(rules);
+    check(team->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), f.home, f.home}) &&
           team->GetRequirements().size() == 1 && !team->IsMet(), "unmet opposing player requirement");
     f.rival.alive = false;
     f.roster.player_destroyed.Emit(f.rival);
@@ -438,7 +438,7 @@ void nested_victory_collections() {
 }
 
 void resolution_prices() {
-    using namespace c6::modifiers;
+    using namespace Simulation::Modifiers;
     OwnerFixture f;
     PlayerUnitProduction units;
     units.entries.resize(1);
@@ -447,18 +447,18 @@ void resolution_prices() {
     UnitTraining training{defs, units, &f.city.city};
     auto& queue = f.city.queue;
     queue.effects.units = &training;
-    Treasury treasury{0};
-    religion::FaithInputs inputs{.world = f.faith, .cities = {}};
+    GameCore::Player::Treasury treasury{0};
+    Simulation::Religion::FaithInputs inputs{.world = f.faith, .cities = {}};
     CityPurchase purchase{queue, 0, treasury, f.religion, inputs, f};
-    ModifierSystem system;
+    GameEffects::ModifierSystem system;
     EventRules rules{f.objects, system};
-    congress::Manager manager;
+    GameCore::Congress::Manager manager;
     ev::BindCongressObjects(rules, manager);
     const auto owner = ev::MakeCongressObject(f.objects);
     auto collection = std::make_shared<CollectionFactory>();
     collection->type = 1;
     collection->create = [](const Object& object) {
-        auto result = std::make_shared<Owner>();
+        auto result = std::make_shared<GameEffects::Collections::Owner>();
         result->Initialize(object);
         return result;
     };
@@ -469,7 +469,7 @@ void resolution_prices() {
         const auto& args = def->GetArguments();
         check(args.size() == 2 && args[0].name == "Amount" && args[1].name == "YieldType",
               "Congress supplies the selected yield alongside the base amount");
-        production_modifiers::AdjustPlayerBuffUnitProductionYield buff;
+        GameEffects::Effects::AdjustPlayerBuffUnitProductionYield buff;
         const auto yield = args[1].value == "YIELD_PRODUCTION" ? 1 : 2;
         check(buff.Initialize({.amount_q8 = std::stoi(args[0].value) * 256, .yield = yield}),
               "initialize resolution price effect");
@@ -478,19 +478,19 @@ void resolution_prices() {
         effect.remove = [&, buff](const Object&, int) { return buff.Remove(units); };
         return effect;
     };
-    system.GetLibrary().factories[3] = std::make_shared<DynamicModifierFactory>(Resolve{}, collection, factory);
+    system.GetLibrary().factories[3] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(Resolve{}, collection, factory);
     for (const auto& [name, amount] : {std::pair{"discount", "50"}, {"premium", "-100"}}) {
-        auto def = std::make_shared<SimpleModifierDefinition>();
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = name;
         def->type = 3;
         def->arguments.emplace_back("Amount", amount);
         system.AddModifierDefinition(def);
     }
-    const auto kind = congress::TargetKind::yield;
+    const auto kind = Congress::TargetKind::yield;
     manager.target_definitions[kind] = {{71, "YIELD_PRODUCTION"}, {72, "YIELD_GOLD"}};
     manager.definitions = {{8, 108}};
     manager.definitions.front().effects = {{1, "discount"}, {2, "premium"}};
-    congress::Resolution r(8, kind);
+    GameCore::Congress::Resolution r(8, kind);
     r.winner = 0;
     r.options[0] = 1;
     r.target->final_target = 71;
@@ -523,8 +523,8 @@ int main() {
     resolution_prices();
     OwnerFixture f;
     auto& objects = f.objects;
-    modifiers::ModifierSystem system;
-    modifiers::EventRules rules{objects, system};
+    GameEffects::ModifierSystem system;
+    Modifiers::EventRules rules{objects, system};
     auto game = ev::MakeGameObject(objects, 0, 0);
     auto congress_owner = ev::MakeCongressObject(objects);
     check(game == ev::MakeGameObject(rules.objects, 0, 0) && game != ev::MakeGameObject(rules.objects, 0, 1) &&
@@ -532,45 +532,45 @@ int main() {
           "game and congress share only identical owners");
     auto team = ev::MakeObject(objects, 1);
     check(team == ev::MakeObject(objects, 1) && team != ev::MakeObject(objects, 2), "team by ID");
-    ev::ImprovementReference key(f.cities, &f.p, 3);
+    GameEffects::ImprovementReference key(f.cities, &f.p, 3);
     auto improvement = ev::MakeObject(objects, key);
     check(improvement == ev::MakeObject(objects, key), "shared improvement");
     ++key.owner;
     check(improvement != ev::MakeObject(objects, key), "snapshot distinguishes previous owner");
 
-    identity::Player player{.id = 0};
-    identity::Context context{.map = &f.map};
-    governors::Rules governor_rules;
-    governors::Governors governors{player, context, governor_rules};
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context context{.map = &f.map};
+    Governors::Rules governor_rules;
+    GameCore::Player::Governors governors{player, context, governor_rules};
     auto* governor = governors.Add();
     governor->owner = 0;
     auto owner = ev::MakeObject(objects, governors, governor, 1, -5);
     check(owner == ev::MakeObject(objects, governors, governor, 1, -5) &&
           owner != ev::MakeObject(objects, governors, governor, 1, 5) &&
-          dynamic_cast<governors::GovernorObject&>(*owner).GetGovernor() == governor,
+          dynamic_cast<GameEffects::Objects::Governor&>(*owner).GetGovernor() == governor,
           "live governor with signed subtype value");
 
-    namespace col = modifiers::collections;
-    diplomacy::DiplomaticRelations diplomacy{4};
-    congress::EmergencyStore store;
+    namespace col = Modifiers::Collections;
+    GameCore::Game::DiplomaticRelations diplomacy{4};
+    Congress::EmergencyStore store;
     col::Roster roster;
     col::DiplomaticRoster groups{roster, store, diplomacy};
-    trade::Manager manager(f.map);
+    GameCore::Trade::Manager manager(f.map);
     col::TradeRoster routes{groups, manager};
-    modifiers::AllianceEffects effects{system, diplomacy, objects};
+    Modifiers::AllianceEffects effects{system, diplomacy, objects};
     ev::BindRouteObjects(objects, routes, manager);
     const col::AllianceReference pair{1, 2, 6};
     auto alliance = ev::MakeObject(objects, pair);
     check(ev::MakeObject(objects, {2, 1, 6}) == alliance && groups.alliance_object(pair) == alliance &&
           groups.AllianceFor(alliance) == pair && !groups.AllianceFor(game), "canonical alliance owner");
-    map::Instance world(f.map, f.b);
+    GameCore::Map::Instance world(f.map, f.b);
     auto reference = ev::MakeEmergencyReference(1, 7, -1);
     auto event = ev::MakeObject(objects, store, {world}, reference);
-    check(reference == congress::EmergencyStore::Key{1, 7, -1} && groups.EmergencyFor(event) == reference &&
+    check(reference == Congress::EmergencyStore::Key{1, 7, -1} && groups.EmergencyFor(event) == reference &&
           !groups.EmergencyFor(alliance) && event == ev::MakeObject(objects, store, {world}, reference),
           "emergency preserves wildcard start");
-    const trade::CityID a{1, 1}, b{2, 3};
-    trade::Route route;
+    const Trade::CityID a{1, 1}, b{2, 3};
+    GameCore::Trade::Route route;
     route.Initialize(4, 1, {}, a, b, 6);
     auto active = routes.MakeObject(route);
     auto preview = routes.MakePotentialTradeRouteObject(a, b);

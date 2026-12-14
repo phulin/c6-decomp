@@ -10,32 +10,32 @@
 #include <memory>
 #include <span>
 
-namespace c6::terrain { struct Builder; }
+namespace GameCore::Map::Terrain { struct Builder; }
 
-namespace c6::regions {
+namespace GameCore::Map::Region {
 
 struct Container;
 
 struct Instance {
-    Id id = none;
-    Int plots = 0;
+    Simulation::Regions::Id id = Simulation::Regions::none;
+    Simulation::Regions::Int plots = 0;
     bool chokepoint = false;
-    Id area = none;
-    std::vector<Id> links{};
-    Int continent = -1;
+    Simulation::Regions::Id area = Simulation::Regions::none;
+    std::vector<Simulation::Regions::Id> links{};
+    Simulation::Regions::Int continent = -1;
 
     Instance();
-    void Initialize(Id);
+    void Initialize(Simulation::Regions::Id);
     void Uninitialize();
-    [[nodiscard]] Id GetID() const;
-    [[nodiscard]] Id GetArea() const;
-    [[nodiscard]] Int GetPlotCount() const;
-    void ChangePlotCount(Int);
-    void SetArea(Id);
-    [[nodiscard]] bool IsChokepoint(const Container&, PlotCoord) const;
-    void JoinTo(Id);
-    void BreakLinkTo(Id);
-    [[nodiscard]] Id GetLink(Id index) const;
+    [[nodiscard]] Simulation::Regions::Id GetID() const;
+    [[nodiscard]] Simulation::Regions::Id GetArea() const;
+    [[nodiscard]] Simulation::Regions::Int GetPlotCount() const;
+    void ChangePlotCount(Simulation::Regions::Int);
+    void SetArea(Simulation::Regions::Id);
+    [[nodiscard]] bool IsChokepoint(const Container&, Simulation::PlotCoord) const;
+    void JoinTo(Simulation::Regions::Id);
+    void BreakLinkTo(Simulation::Regions::Id);
+    [[nodiscard]] Simulation::Regions::Id GetLink(Simulation::Regions::Id index) const;
 
 public:
     // XP2 declaration 0x2127e90
@@ -51,33 +51,45 @@ public:
     static void Construct(const GameCore::Map::Region::Instance &);
 };
 
+} // namespace GameCore::Map::Region
+
+namespace Simulation::Regions {
+
 void RoundArray(std::span<Cube> output, std::span<const Cube> input);
 Cube Round(const Cube&);
 
+}
+
+namespace GameCore::Map::Region {
+
 struct Chokepoint {
     bool initialized = false;
-    Id id = none;
-    std::vector<PlotCoord> endpoints{}, points{};
-    std::vector<Id> regions{};
+    Simulation::Regions::Id id = Simulation::Regions::none;
+    std::vector<Simulation::PlotCoord> endpoints{}, points{};
+    std::vector<Simulation::Regions::Id> regions{};
 
     Chokepoint();
-    void Initialize(Id, PlotCoord start, PlotCoord end);
+    void Initialize(Simulation::Regions::Id, Simulation::PlotCoord start, Simulation::PlotCoord end);
     void Uninitialize();
     void Reset();
-    void SetID(Id);
-    [[nodiscard]] Id GetID() const;
-    [[nodiscard]] const PlotCoord& GetStart() const;
-    [[nodiscard]] const PlotCoord& GetEnd() const;
-    [[nodiscard]] Id GetFront() const;
-    [[nodiscard]] Id GetBack() const;
-    [[nodiscard]] Id NumRegions() const;
-    [[nodiscard]] bool Contains(PlotCoord) const;
-    bool JoinRegion(Id);
+    void SetID(Simulation::Regions::Id);
+    [[nodiscard]] Simulation::Regions::Id GetID() const;
+    [[nodiscard]] const Simulation::PlotCoord& GetStart() const;
+    [[nodiscard]] const Simulation::PlotCoord& GetEnd() const;
+    [[nodiscard]] Simulation::Regions::Id GetFront() const;
+    [[nodiscard]] Simulation::Regions::Id GetBack() const;
+    [[nodiscard]] Simulation::Regions::Id NumRegions() const;
+    [[nodiscard]] bool Contains(Simulation::PlotCoord) const;
+    bool JoinRegion(Simulation::Regions::Id);
 
 public:
     // XP2 declaration 0x2d02bd0
     void Destruct();
 };
+
+} // namespace GameCore::Map::Region
+
+namespace Simulation::Regions {
 
 // Each pool has its own high-word counter. Pointers stay stable during growth.
 template<class T>
@@ -111,27 +123,31 @@ struct Slots {
     }
 };
 
-struct Container {
-    const Map& map;
-    Slots<Instance> instances{};
-    Slots<Chokepoint> chokepoints{};
+}
 
-    explicit Container(const Map&);
+namespace GameCore::Map::Region {
+
+struct Container {
+    const GameCore::Map::IInstance& map;
+    Simulation::Regions::Slots<Instance> instances{};
+    Simulation::Regions::Slots<Chokepoint> chokepoints{};
+
+    explicit Container(const GameCore::Map::IInstance&);
     void Initialize();
     void Uninitialize();
     void Clear();
-    [[nodiscard]] Id GetCount() const;
-    [[nodiscard]] Int GetCountOfSize(Int minimum, bool) const;
-    [[nodiscard]] const Instance* Get(Int) const;
-    [[nodiscard]] Instance* Get(Int);
+    [[nodiscard]] Simulation::Regions::Id GetCount() const;
+    [[nodiscard]] Simulation::Regions::Int GetCountOfSize(Simulation::Regions::Int minimum, bool) const;
+    [[nodiscard]] const Instance* Get(Simulation::Regions::Int) const;
+    [[nodiscard]] Instance* Get(Simulation::Regions::Int);
     Instance* Add();
-    void Remove(Int);
-    [[nodiscard]] const Chokepoint* GetChokepoint(Int) const;
-    [[nodiscard]] Chokepoint* GetChokepoint(Int);
+    void Remove(Simulation::Regions::Int);
+    [[nodiscard]] const Chokepoint* GetChokepoint(Simulation::Regions::Int) const;
+    [[nodiscard]] Chokepoint* GetChokepoint(Simulation::Regions::Int);
     Chokepoint* AddChokepoint();
-    void RemoveChokepoint(Int);
-    [[nodiscard]] const Slots<Chokepoint>& GetChokepoints() const;
-    Slots<Chokepoint>& EditChokepoints();
+    void RemoveChokepoint(Simulation::Regions::Int);
+    [[nodiscard]] const Simulation::Regions::Slots<Chokepoint>& GetChokepoints() const;
+    Simulation::Regions::Slots<Chokepoint>& EditChokepoints();
 
 public:
     // XP2 declaration 0x2127a30
@@ -150,54 +166,66 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Map::Region
+
+namespace Simulation::Regions {
+
 struct Area {
     Id id;
     Int plots;
     bool water, mountains = false, canyons = false;
 };
 
-struct Builder : movement::PathCallbacks {
-    explicit Builder(const wonders::World&);
+}
+
+namespace GameCore::Map::Region {
+
+struct Builder : Simulation::Movement::PathCallbacks {
+    explicit Builder(const Simulation::Wonders::World&);
     // Install synchronous hooks and copy the current area sizes to terrain.
-    void Bind(terrain::Builder&);
+    void Bind(GameCore::Map::Terrain::Builder&);
     Builder(const Builder&) = delete;
     Builder& operator=(const Builder&) = delete;
 
-    const wonders::World& land;
-    const Map& map;
+    const Simulation::Wonders::World& land;
+    const GameCore::Map::IInstance& map;
     Container container;
     std::vector<Instance*> owners;
-    std::vector<Area> areas{}; // Area container order, including water
+    std::vector<Simulation::Regions::Area> areas{}; // Area container order, including water
     Instance* current = nullptr;
     bool initialized = false;
-    std::unique_ptr<movement::TwoLayer> finder{};
-    Analysis analysis{};
-    std::function<void(Analysis&)> analyze_whole_map{}; // Optional fixture override
-    std::function<void(const Map::Plot&, Int)> set_continent_type{};
+    std::unique_ptr<GameCore::Pathfinder::TwoLayer> finder{};
+    GameCore::Map::MapAnalysis analysis{};
+    std::function<void(GameCore::Map::MapAnalysis&)> analyze_whole_map{}; // Optional fixture override
+    std::function<void(const GameCore::Map::IInstance::Plot&, Simulation::Regions::Int)> set_continent_type{};
 
     void Initialize();
     void Uninitialize();
-    bool PathDest(PlotCoord) const override;
-    bool RegionValid(movement::PathNode* parent, movement::PathNode& child);
-    bool JoinRegion(movement::PathNode& node, Int event);
-    bool PathValid(movement::PathNode* p, movement::PathNode& c) override { return RegionValid(p, c); }
-    bool PathNodeAdd(movement::PathNode& n, Int event) override { return JoinRegion(n, event); }
+    bool PathDest(Simulation::PlotCoord) const override;
+    bool RegionValid(GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child);
+    bool JoinRegion(GameCore::Pathfinder::WorkingNode& node, Simulation::Regions::Int event);
+    bool PathValid(GameCore::Pathfinder::WorkingNode* p, GameCore::Pathfinder::WorkingNode& c) override { return RegionValid(p, c); }
+    bool PathNodeAdd(GameCore::Pathfinder::WorkingNode& n, Simulation::Regions::Int event) override { return JoinRegion(n, event); }
     void Recalculate();
     void Calculate();
-    Int BuildContinents(Int count, Int minimum, std::span<const Int> types);
+    Simulation::Regions::Int BuildContinents(Simulation::Regions::Int count, Simulation::Regions::Int minimum, std::span<const Simulation::Regions::Int> types);
 
-    [[nodiscard]] Id area(Int i) const { return land.builder.tiles.at(i).area; }
-    [[nodiscard]] bool water(Int i) const {
+    [[nodiscard]] Simulation::Regions::Id area(Simulation::Regions::Int i) const { return land.builder.tiles.at(i).area; }
+    [[nodiscard]] bool water(Simulation::Regions::Int i) const {
         const auto& y = land.builder.yields;
         return y.plots.at(i).IsWater(y.defs);
     }
-    [[nodiscard]] bool impassable(Int i) const { return land.builder.yields.plots.at(i).impassable; }
-    [[nodiscard]] Int continent(Int i) const { return land.builder.yields.plots.at(i).continent; }
+    [[nodiscard]] bool impassable(Simulation::Regions::Int i) const { return land.builder.yields.plots.at(i).impassable; }
+    [[nodiscard]] Simulation::Regions::Int continent(Simulation::Regions::Int i) const { return land.builder.yields.plots.at(i).continent; }
 
 public:
     // XP2 declaration 0x2d04570
     void Destruct();
 };
+
+} // namespace GameCore::Map::Region
+
+namespace Simulation::Regions {
 
 struct AreaSplits {
     Id area;
@@ -221,6 +249,10 @@ struct AreaContinentPair {
     Int count = 0;
 };
 
+}
+
+namespace GameCore::Map::Region {
+
 struct RegionSplitter {
     using Mark = std::uint8_t;
     struct MarkData {
@@ -229,11 +261,11 @@ struct RegionSplitter {
         Mark mMark;
     };
     using Grid = Hex::DynamicHexGrid<Hex::HexGridData<MarkData>>;
-    using Markings = std::vector<ContinentMarking>;
-    using Types = std::span<const Int>;
+    using Markings = std::vector<Simulation::Regions::ContinentMarking>;
+    using Types = std::span<const Simulation::Regions::Int>;
     struct ContinentData {
-        Id count;
-        PlotCoord seed;
+        Simulation::Regions::Id count;
+        Simulation::PlotCoord seed;
 
     public:
         // XP2 declaration 0x2d07cd0
@@ -246,33 +278,33 @@ struct RegionSplitter {
     static bool SmallerContinent(const ContinentData&, const ContinentData&);
     static constexpr Mark blank = 254, ground = 255;
     Builder& builder;
-    const Map& map;
+    const GameCore::Map::IInstance& map;
     Grid marks, work, scratch;
-    std::vector<PlotCoord> queue;
+    std::vector<Simulation::PlotCoord> queue;
 
     explicit RegionSplitter(Builder&);
     ~RegionSplitter();
-    PlotCoord ToHexFromGrid(PlotCoord) const;
-    Id MarkPassableAreaTiles(Id area, Grid&, Mark);
-    Id MarkPassableAreaTiles_Padded(Id area, Grid&, Mark);
-    Id MarkContinentTiles(Int type, Grid&, Mark);
-    Id MarkContinentListTiles(Grid&, Types);
-    bool FindMark(PlotCoord& hex, const Grid&, Mark) const;
-    static Id CountMark(const Grid&, Id);
+    Simulation::PlotCoord ToHexFromGrid(Simulation::PlotCoord) const;
+    Simulation::Regions::Id MarkPassableAreaTiles(Simulation::Regions::Id area, Grid&, Mark);
+    Simulation::Regions::Id MarkPassableAreaTiles_Padded(Simulation::Regions::Id area, Grid&, Mark);
+    Simulation::Regions::Id MarkContinentTiles(Simulation::Regions::Int type, Grid&, Mark);
+    Simulation::Regions::Id MarkContinentListTiles(Grid&, Types);
+    bool FindMark(Simulation::PlotCoord& hex, const Grid&, Mark) const;
+    static Simulation::Regions::Id CountMark(const Grid&, Simulation::Regions::Id);
     static void CopyMarkGrid(Grid& dst, const Grid& src);
-    void SetFloodfillSeedLocation(Id index, PlotCoord hex, Grid&, Mark);
-    Id AppendFloodfillSeedLocationsFromMarkBoundary(Id first, Mark source, Mark border, Grid&, Mark);
-    Id ExecuteFloodfill(Grid&, Id seeds, Mark target);
+    void SetFloodfillSeedLocation(Simulation::Regions::Id index, Simulation::PlotCoord hex, Grid&, Mark);
+    Simulation::Regions::Id AppendFloodfillSeedLocationsFromMarkBoundary(Simulation::Regions::Id first, Mark source, Mark border, Grid&, Mark);
+    Simulation::Regions::Id ExecuteFloodfill(Grid&, Simulation::Regions::Id seeds, Mark target);
     void FloodfillFromSingularPoints(Grid&, std::span<ContinentData>);
     void BuildContinentFromMark(Markings&, Types, const Grid&, Mark);
-    void BuildContinentFromArea(Markings&, Id area, Types);
-    void SplitAreaIntoContinents(Markings&, Id area, Id splits, Id minimum, Types);
-    void AssignAreasToContinents(std::span<AreaContinentPair>, const Markings&);
+    void BuildContinentFromArea(Markings&, Simulation::Regions::Id area, Types);
+    void SplitAreaIntoContinents(Markings&, Simulation::Regions::Id area, Simulation::Regions::Id splits, Simulation::Regions::Id minimum, Types);
+    void AssignAreasToContinents(std::span<Simulation::Regions::AreaContinentPair>, const Markings&);
     void FillRemainingLandTiles(Types);
 
 private:
-    Int index(PlotCoord hex) const;
-    bool borders(PlotCoord hex, const Grid&, Mark) const;
+    Simulation::Regions::Int index(Simulation::PlotCoord hex) const;
+    bool borders(Simulation::PlotCoord hex, const Grid&, Mark) const;
 };
 
-} // namespace c6::regions
+} // namespace GameCore::Map::Region

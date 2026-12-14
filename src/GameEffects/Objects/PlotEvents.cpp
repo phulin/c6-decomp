@@ -21,14 +21,14 @@
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
-const stats::GameStats* PlotEvents::Stats() const {
+const GameCore::Game::Stats* PlotEvents::Stats() const {
     const auto* registry = Grants().game.components;
-    return registry ? stats::GameStats::Get(*registry) : standalone_stats;
+    return registry ? GameCore::Game::Stats::Get(*registry) : standalone_stats;
 }
 
-Object PlotEvents::Resolve(const requirements::Object& ref) const {
+Object PlotEvents::Resolve(const Requirements::Object& ref) const {
     if (!ref) return {};
     auto object = objects.pool.FindObject(ref->GetInstanceId());
     if (object.get() == ref.get()) return object;
@@ -39,13 +39,13 @@ Object PlotEvents::Resolve(const requirements::Object& ref) const {
     return {};
 }
 
-ArgumentProcessor PlotEvents::Arguments(const requirements::Parameters& p) const {
-    ArgumentProcessor args(p, [this](const auto& ref) { return Resolve(ref); });
+GameEffects::ArgumentProcessor PlotEvents::Arguments(const Requirements::Parameters& p) const {
+    GameEffects::ArgumentProcessor args(p, [this](const auto& ref) { return Resolve(ref); });
     args.functions = functions;
     return args;
 }
 
-Id PlotEvents::UnitType(const ArgumentProcessor& args) const {
+Id PlotEvents::UnitType(const GameEffects::ArgumentProcessor& args) const {
     std::string type;
     return args.TryGetValue("UnitType", type) ? Grants().FindIndex(type.c_str()) : -1;
 }
@@ -53,7 +53,7 @@ Id PlotEvents::UnitType(const ArgumentProcessor& args) const {
 City* PlotEvents::OwningCity(const PlotInterface& view) const {
     const auto* plot = view.GetPlot();
     if (!plot) return nullptr;
-    return objects.FindCity(teleport_operations::GetOwningCity(objects.plots.plots.at(plot->index)));
+    return objects.FindCity(TeleportOperations::GetOwningCity(objects.plots.plots.at(plot->index)));
 }
 
 Id PlotEvents::Scale(Id value, Hash type) const {
@@ -89,7 +89,7 @@ bool PlotEvents::Spawn(const Object& context, const Object& subject, Id type, bo
         } else {
             const auto layer = unit->GetLocationLayer(grants.occupants);
             const auto occupants = grants.occupants.GetUnits(unit->GetLocation(), layer);
-            if (std::ranges::count(occupants, unit->GetOwner(), &initialization::Occupant::owner) > 1)
+            if (std::ranges::count(occupants, unit->GetOwner(), &Initialization::Occupant::owner) > 1)
                 if (const auto* other = grants.FindAlternateLocation(*unit, plot->GetPlotLocation(), 3, true))
                     grants.Set(*unit, other->location, 1, 0);
         }
@@ -122,7 +122,7 @@ std::optional<EffectFactory> PlotEvents::Effect(Hash type, std::string_view name
     return {};
 }
 
-bool PlotEvents::Register(RequirementSystem& system, Hash type, std::string_view name) {
+bool PlotEvents::Register(GameEffects::RequirementSystem& system, Hash type, std::string_view name) {
     using namespace GameEffects::Requirements;
     auto bind = [&]<class T>() {
         if (name != T::GetTypeName()) return false;
@@ -134,7 +134,7 @@ bool PlotEvents::Register(RequirementSystem& system, Hash type, std::string_view
            bind.operator()<UnitFormationClassMatches>() ||
            bind.operator()<RandomValueLessThan>() || bind.operator()<UnitDeathSpecificUnitType>() ||
            bind.operator()<UnitDeathKilledByUnit>() || bind.operator()<UnitDeathKilledBySpecificUnitType>() ||
-           bind.operator()<requirements::UnitDeathXTurnsAgo>();
+           bind.operator()<GameEffects::Requirements::UnitDeathXTurnsAgo>();
 }
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

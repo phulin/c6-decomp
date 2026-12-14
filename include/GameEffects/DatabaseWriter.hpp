@@ -6,7 +6,8 @@
 #include <functional>
 #include <memory>
 
-namespace c6::modifiers {
+namespace GameEffects {
+
 struct DatabaseWriter {
     struct Statement { virtual ~Statement() = default; };
     using Query = std::unique_ptr<Statement>;
@@ -46,4 +47,5 @@ public:
     // XP2 declaration 0x290d8f0
     void Destruct();
 };
-} // namespace c6::modifiers
+
+} // namespace GameEffects

@@ -18,21 +18,32 @@
 #include <variant>
 #include <vector>
 
-namespace c6 {
+namespace GameCore::Game::Capabilities { class Manager; }
+namespace GameCore::Game { struct DiplomaticRelations; }
+namespace Simulation::Initialization { struct StartingGrants; struct GrantPlayer; }
+namespace GameCore::Unit { struct Instance; }
 
-namespace capabilities { class Manager; }
-namespace diplomacy { struct DiplomaticRelations; }
-namespace initialization { struct StartingGrants; struct GrantPlayer; struct StartingUnit; }
+namespace Simulation {
+
 struct TurnUnit;
-struct BarbarianManager;
+}
+
+namespace GameCore::Barbarian { struct Manager; }
+
+namespace Simulation {
 struct ClanReports;
 struct TribeLifecycle;
 struct TribeConversion;
-namespace builder { struct World; }
-namespace unit_lifetime { struct Manager; }
-struct FreeCitiesManager;
-namespace initialization { struct Slot; struct UnitContainer; }
-struct Clans;
+}
+
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace GameCore::Unit { struct Manager; }
+namespace GameCore::FreeCities { struct Manager; }
+namespace GameCore::Configuration::Player { struct Instance; }
+namespace GameCore::Map { struct UnitContainer; }
+namespace GameCore::Barbarian { struct ClansManager; }
+
+namespace Simulation {
 
 // Borrowed game services. Subscribe binds the indicated receiver method and
 // returns its disconnect operation. Keep receivers stable while subscribed.
@@ -44,10 +55,10 @@ struct NpcGame {
         tribe_created, tribe_destroyed, tech_stolen, unique_unit_claimed, converted,
         raided, hired, bribed, bribe_expired, ransomed, incited, turn_ended, city_built
     };
-    using Receiver = std::variant<BarbarianManager*, FreeCitiesManager*, Clans*>;
+    using Receiver = std::variant<GameCore::Barbarian::Manager*, GameCore::FreeCities::Manager*, GameCore::Barbarian::ClansManager*>;
     using Handle = std::function<void()>;
     std::function<Handle(Signal, Receiver)> subscribe{};
-    const initialization::UnitContainer* occupants = nullptr;
+    const GameCore::Map::UnitContainer* occupants = nullptr;
     TribeConversion* conversion = nullptr;
     bool signals_available = true;
 };
@@ -57,13 +68,17 @@ struct NpcUnit {
     std::int32_t tribe = -1, build_charges = 0, ai_type = -1;
     PlotCoord location{-9999, -9999};
     // Optional live record, owned by the player's unit roster.
-    initialization::StartingUnit* record = nullptr;
+    GameCore::Unit::Instance* record = nullptr;
     [[nodiscard]] std::int32_t GetAIType() const;
     void SetAIType(std::int32_t);
     void SetBarbarianTribeIndex(std::int32_t);
 };
 
-struct AIController {
+}
+
+namespace GameCore::AI::Control {
+
+struct Instance {
     std::uint32_t id;
     bool has_callbacks = true, destroy = false;
     GameCore::AI::Control::Callbacks* callbacks = nullptr;
@@ -88,19 +103,27 @@ public:
     void SetRunPriority(GameCore::AI::Control::ControlPriority priority);
 };
 
+} // namespace GameCore::AI::Control
+
+namespace Simulation {
+
 class TurnEffects;
 
 enum class OffTurnStatus : std::int32_t { idle, more, stop };
 
-struct AIControl {
-    using CheckTime = std::function<OffTurnStatus()>;
-    using OffTurnListener = std::function<OffTurnStatus(CheckTime)>;
-    using Listener = std::function<void(std::int32_t, bool, Random&)>;
+}
+
+namespace GameCore::AI::Control {
+
+struct Manager {
+    using CheckTime = std::function<Simulation::OffTurnStatus()>;
+    using OffTurnListener = std::function<Simulation::OffTurnStatus(CheckTime)>;
+    using Listener = std::function<void(std::int32_t, bool, GameCore::Random&)>;
     enum class Step { start_timer, lock, process_ai, wait, unlock, report, end_processing };
     std::int32_t player = -1, priority = 4;
     bool human = false, running_as_human = false, has_out_of_turn_processing = false;
-    std::vector<NpcUnit*> units{};
-    std::vector<AIController> controllers{};
+    std::vector<Simulation::NpcUnit*> units{};
+    std::vector<Instance> controllers{};
     std::uint32_t removing = 0xffffffff;
     bool suppress_off_turn = false;
     bool initialized = false;
@@ -108,9 +131,9 @@ struct AIControl {
     std::function<bool(std::int32_t)> begin_signal{};
     std::vector<std::function<bool(std::int32_t)>> update{};
     std::vector<std::function<void(std::int32_t)>> finish{};
-    TurnEffects* timing = nullptr;
+    Simulation::TurnEffects* timing = nullptr;
     std::function<double()> elapsed_seconds{};
-    std::vector<std::variant<BarbarianManager*, FreeCitiesManager*, Listener>> listeners{};
+    std::vector<std::variant<GameCore::Barbarian::Manager*, GameCore::FreeCities::Manager*, Listener>> listeners{};
     std::function<void(Step)> run{};
     std::function<bool()> off_turn_signal{};
     std::vector<std::function<bool(std::int32_t)>> begin{};
@@ -125,13 +148,13 @@ struct AIControl {
     [[nodiscard]] bool HasOutOfTurnProcessing() const noexcept;
     [[nodiscard]] bool IsDoneTurn() const noexcept;
     void DestroyController(std::uint32_t id);
-    void DestroyController(AIController& controller);
+    void DestroyController(Instance& controller);
     void FreeUnits(std::uint32_t id);
     void GetMyUnits(std::uint32_t controller, std::vector<std::uint32_t>& result) const;
     void BeginTurn();
-    void DoTurn(bool active, Random& gameplay);
+    void DoTurn(bool active, GameCore::Random& gameplay);
     void DoTurnDeactivate(bool final);
-    void DoTurnActivate(bool first, Random& gameplay);
+    void DoTurnActivate(bool first, GameCore::Random& gameplay);
 
 public:
     GameCore::Player::Instance* owner{};
@@ -169,13 +192,17 @@ public:
     bool CheckContract(unsigned id) const;
 
     void GetMyCities(unsigned id, GameCore::IdList & cityList) const;
-    void RecruitUnits(const GameCore::Player::Instance& owner, initialization::StartingGrants& grants,
+    void RecruitUnits(const GameCore::Player::Instance& owner, Simulation::Initialization::StartingGrants& grants,
                       GameCore::AI::Control::ControlPriority priority, std::uint32_t id,
                       GameCore::AI::Control::UnitEvaluator* evaluator, int value, bool overrideLocks) const;
-    NpcUnit* findUnit(std::uint32_t id) const;
+    Simulation::NpcUnit* findUnit(std::uint32_t id) const;
     // XP2 declaration 0x201f930
     void AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const;
 };
+
+} // namespace GameCore::AI::Control
+
+namespace Simulation {
 
 struct NpcUnitDefinition {
     std::string name;
@@ -202,7 +229,7 @@ struct TreeTarget {
 // creation, placement and destruction. Both NPCs read the ordinary yield map.
 struct NpcPlayer {
     std::int32_t id;
-    plot_yield::Rules& world;
+    GameCore::Map::Improvement::Yields& world;
     const std::vector<NpcUnitDefinition>& definitions;
     std::vector<NpcUnit*> units{};
     std::function<bool(std::uint32_t)> tree_exists{};
@@ -217,23 +244,23 @@ struct NpcPlayer {
     std::function<void(std::uint32_t)> remove_tree{};
     bool initialized = true;
     // Keep one stable view per allocated unit until the host completes delayed cleanup.
-    void BindUnits(unit_lifetime::Manager&, std::map<std::uint32_t, NpcUnit>& views);
+    void BindUnits(GameCore::Unit::Manager&, std::map<std::uint32_t, NpcUnit>& views);
 };
 
 struct NpcKnowledge {
-    const research::GameTechs& technologies;
-    const civics::GameCulture& civics;
-    research::PlayerTechs& techs;
-    civics::PlayerCulture& culture;
-    research::ResearchEffects effects{};
+    const GameCore::Game::Techs& technologies;
+    const GameCore::Game::Culture& civics;
+    GameCore::Player::Techs& techs;
+    GameCore::Player::Culture& culture;
+    Research::ResearchEffects effects{};
     std::vector<bool> free_techs{}, free_civics{};
     std::int32_t tech_percent = 0;
 };
 
 struct NpcMajor {
     std::int32_t id;
-    const research::PlayerTechs& techs;
-    const civics::PlayerCulture& culture;
+    const GameCore::Player::Techs& techs;
+    const GameCore::Player::Culture& culture;
     bool human = false;
     std::int32_t handicap = -1;
     std::function<bool(PlotCoord)> revealed{};
@@ -244,6 +271,10 @@ struct CampPlot {
     bool visible = false, visible_to_major = false, can_have_camp = false;
     bool coastal_land = false, lake = false;
 };
+
+}
+
+namespace GameCore::Barbarian {
 
 struct CampLocation {
     CampLocation();
@@ -264,12 +295,12 @@ public:
     GameCore::Barbarian::CampLocation & Assign(GameCore::Barbarian::CampLocation && rhs);
 };
 
-struct CampSite {
-    CampSite();
-    CampSite(std::int32_t plot, std::int32_t score) : index(plot), score_q8(score) {}
-    static bool LowerScore(const CampSite&, const CampSite&);
+struct CampLocationEvaluation {
+    CampLocationEvaluation();
+    CampLocationEvaluation(std::int32_t plot, std::int32_t score) : index(plot), score_q8(score) {}
+    static bool LowerScore(const CampLocationEvaluation&, const CampLocationEvaluation&);
     std::int32_t index = -1, score_q8 = -256;
-    [[nodiscard]] bool operator<(const CampSite& other) const;
+    [[nodiscard]] bool operator<(const CampLocationEvaluation& other) const;
 
 public:
     // XP2 declaration 0x2831f50
@@ -283,11 +314,15 @@ public:
     GameCore::Barbarian::CampLocationEvaluation & Assign(GameCore::Barbarian::CampLocationEvaluation &&);
 };
 
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
 struct CampRegion {
     std::int32_t id;
-    std::vector<CampSite> sites;
+    std::vector<GameCore::Barbarian::CampLocationEvaluation> sites;
     bool has_location = false, complete = false;
-    void Execute(const BarbarianManager& manager);
+    void Execute(const GameCore::Barbarian::Manager& manager);
 
 };
 
@@ -338,7 +373,6 @@ struct ClanPlayerStats {
     ClanPlayerStats();
     void AddHiredUnit(std::int32_t type);
 
-
     public:
         // XP2 declaration 0x2829cf0
         // DWARF: AutoVariableString toString() const;
@@ -365,154 +399,166 @@ struct ClanProperties {
     std::optional<std::int32_t> inciter{}, incited_against{}; // 0x7597d9a4, 0x0b1365e2
 };
 
-struct BarbarianTribe : ClanProperties {
-    BarbarianTribe(const BarbarianTribe&) = default;
-    BarbarianTribe& operator=(const BarbarianTribe&) = default;
-    BarbarianTribe(BarbarianTribe&&);
-    BarbarianTribe& operator=(BarbarianTribe&&) = default;
-    BarbarianTribe();
+}
+
+namespace GameCore::Barbarian {
+
+struct Instance : Simulation::ClanProperties {
+    Instance(const Instance&) = default;
+    Instance& operator=(const Instance&) = default;
+    Instance(Instance&&);
+    Instance& operator=(Instance&&) = default;
+    Instance();
     std::int32_t index = -1, name = -1;
-    PlotCoord camp{-9999, -9999};
+    Simulation::PlotCoord camp{-9999, -9999};
     bool alive = false;
     std::int32_t rampage_target = -1, turns_in_enemy_territory = 0;
     std::int32_t boldness = 0, max_scouts = 1, scouts = 0, turns_since_scout_death = 0;
     std::int32_t max_military = 5, military = 0;
     std::uint32_t scouting_tree = 0xffffffff, raiding_tree = 0xffffffff, attack_tree = 0xffffffff;
-    std::vector<TribeCity> scouted{}, raided{};
+    std::vector<Simulation::TribeCity> scouted{}, raided{};
     std::int32_t raid_score = 0, turns_since_spawn = 0, percent_ranged = 25, interval = 15;
     std::vector<std::string> needed{};
     std::int32_t melee = 0, ranged = 0, siege = 0, support = 0;
     std::vector<std::int32_t> clan_techs{}, bribes{};
-    std::vector<ClanPlayerStats> stats{};
-    InciteTargets incite_targets{};
+    std::vector<Simulation::ClanPlayerStats> stats{};
+    Simulation::InciteTargets incite_targets{};
     std::int32_t steal_cooldown = -1, conversion = 0, local_food = 0;
-    [[nodiscard]] const ClanProperties& GetDynamicProperties() const;
-    ClanProperties& EditDynamicProperties();
+    [[nodiscard]] const Simulation::ClanProperties& GetDynamicProperties() const;
+    Simulation::ClanProperties& EditDynamicProperties();
     [[nodiscard]] std::int32_t GetLocalFoodYield() const;
     [[nodiscard]] std::int32_t GetRaidScore() const;
     [[nodiscard]] std::int32_t GetRampageTarget() const;
-    [[nodiscard]] bool HasUnit(const BarbarianManager&, std::string_view tag) const;
+    [[nodiscard]] bool HasUnit(const Manager&, std::string_view tag) const;
     void SetRequiredSpawn(const std::vector<std::string>&);
     void InitializeSignals();
-    void OnCitySpotted(BarbarianManager&, const NpcUnit&, const plot_yield::CityState*);
-    void OnBehaviorTreeNotice(BarbarianManager&, std::uint32_t);
-    void VisitUnitSite(NpcPlayer&, const Map::Plot&, std::int32_t type, std::int32_t count,
-                       std::vector<NpcUnit*>& created);
-    void VisitFoodPlot(const plot_yield::Rules&, const Map::Plot*);
+    void OnCitySpotted(Manager&, const Simulation::NpcUnit&, const Simulation::PlotYield::CityState*);
+    void OnBehaviorTreeNotice(Manager&, std::uint32_t);
+    void VisitUnitSite(Simulation::NpcPlayer&, const GameCore::Map::IInstance::Plot&, std::int32_t type, std::int32_t count,
+                       std::vector<Simulation::NpcUnit*>& created);
+    void VisitFoodPlot(const GameCore::Map::Improvement::Yields&, const GameCore::Map::IInstance::Plot*);
     [[nodiscard]] bool IsAlive() const;
     void SetAlive(bool);
     [[nodiscard]] std::int32_t GetTribeNameType() const;
-    void OnUnitDied(const BarbarianManager&, const initialization::StartingUnit&);
-    void ExpelForeignUnitsFromCamp(TribeLifecycle&);
-    void ExpelTribeUnitsFromPlayerTerritory(TribeLifecycle&, std::int32_t player);
+    void OnUnitDied(const Manager&, const GameCore::Unit::Instance&);
+    void ExpelForeignUnitsFromCamp(Simulation::TribeLifecycle&);
+    void ExpelTribeUnitsFromPlayerTerritory(Simulation::TribeLifecycle&, std::int32_t player);
     void SetRampageTarget(std::int32_t player);
-    [[nodiscard]] initialization::StartingUnit* FindFirstRansomUnit(
-        initialization::GrantPlayer& barbarians, std::int32_t player) const;
-    void Reset(NpcPlayer&);
-    void Uninitialize(NpcPlayer&);
-    void Initialize(BarbarianManager&, std::int32_t id, std::int32_t tribe_name, PlotCoord location);
-    void SetWarriorSpawnRate(const BarbarianManager&, std::int32_t turns);
-    void RecalculateLocalFoodYield(const plot_yield::Rules& world);
+    [[nodiscard]] GameCore::Unit::Instance* FindFirstRansomUnit(
+        Simulation::Initialization::GrantPlayer& barbarians, std::int32_t player) const;
+    void Reset(Simulation::NpcPlayer&);
+    void Uninitialize(Simulation::NpcPlayer&);
+    void Initialize(Manager&, std::int32_t id, std::int32_t tribe_name, Simulation::PlotCoord location);
+    void SetWarriorSpawnRate(const Manager&, std::int32_t turns);
+    void RecalculateLocalFoodYield(const GameCore::Map::Improvement::Yields& world);
     [[nodiscard]] bool IsConversionEnabled() const;
     [[nodiscard]] bool HasClanTech(std::int32_t tech) const;
     void SetHasClanTech(std::int32_t tech, bool value);
-    void StealTech(BarbarianManager&, std::int32_t tech);
-    [[nodiscard]] std::int32_t FindBestAvailableUnit(const BarbarianManager&, std::string_view tag) const;
-    std::vector<NpcUnit*> CreateUnits(BarbarianManager&, std::string_view tag, PlotCoord center,
+    void StealTech(Manager&, std::int32_t tech);
+    [[nodiscard]] std::int32_t FindBestAvailableUnit(const Manager&, std::string_view tag) const;
+    std::vector<Simulation::NpcUnit*> CreateUnits(Manager&, std::string_view tag, Simulation::PlotCoord center,
                                       std::int32_t radius, std::int32_t count, bool exact = false);
-    bool CreateDefender(BarbarianManager&, PlotCoord);
-    bool CreateScouts(BarbarianManager&, PlotCoord, std::int32_t radius, std::int32_t count);
-    bool CreateBonusUnits(BarbarianManager&, PlotCoord, std::int32_t radius);
-    bool CreateMeleeUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
-    bool CreateRangedUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
-    bool CreateSiegeUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
-    bool CreateSupportUnit(BarbarianManager&, PlotCoord, std::int32_t radius);
-    [[nodiscard]] std::int32_t GetTribeType(const BarbarianManager&) const;
+    bool CreateDefender(Manager&, Simulation::PlotCoord);
+    bool CreateScouts(Manager&, Simulation::PlotCoord, std::int32_t radius, std::int32_t count);
+    bool CreateBonusUnits(Manager&, Simulation::PlotCoord, std::int32_t radius);
+    bool CreateMeleeUnit(Manager&, Simulation::PlotCoord, std::int32_t radius);
+    bool CreateRangedUnit(Manager&, Simulation::PlotCoord, std::int32_t radius);
+    bool CreateSiegeUnit(Manager&, Simulation::PlotCoord, std::int32_t radius);
+    bool CreateSupportUnit(Manager&, Simulation::PlotCoord, std::int32_t radius);
+    [[nodiscard]] std::int32_t GetTribeType(const Manager&) const;
     [[nodiscard]] std::int32_t GetTribeIndex() const;
-    [[nodiscard]] const ClanPlayerStats& GetStats(std::int32_t player) const;
-    ClanPlayerStats& EditStats(std::int32_t player);
-    [[nodiscard]] const TribeName* GetTribeNameReference(const BarbarianManager&) const;
+    [[nodiscard]] const Simulation::ClanPlayerStats& GetStats(std::int32_t player) const;
+    Simulation::ClanPlayerStats& EditStats(std::int32_t player);
+    [[nodiscard]] const Simulation::TribeName* GetTribeNameReference(const Manager&) const;
     [[nodiscard]] std::int32_t GetConversionPoints() const;
-    [[nodiscard]] std::int32_t GetConversionPercent(const TribeConversion&) const;
-    void SetConversionEnabled(TribeConversion&, bool);
-    void SetConversionPoints(BarbarianManager&, std::int32_t value);
-    void ChangeConversionPoints(BarbarianManager&, std::int32_t delta);
-    [[nodiscard]] std::int32_t GetRaidingTarget(const NpcPlayer&) const;
-    [[nodiscard]] std::int32_t GetAttackTarget(const NpcPlayer&) const;
-    void SetPlayerBribeTurnsRemaining(NpcPlayer&, std::int32_t player, std::int32_t turns);
-    void ChangePlayerBribeTurnsRemaining(NpcPlayer&, std::int32_t player, std::int32_t delta);
+    [[nodiscard]] std::int32_t GetConversionPercent(const Simulation::TribeConversion&) const;
+    void SetConversionEnabled(Simulation::TribeConversion&, bool);
+    void SetConversionPoints(Manager&, std::int32_t value);
+    void ChangeConversionPoints(Manager&, std::int32_t delta);
+    [[nodiscard]] std::int32_t GetRaidingTarget(const Simulation::NpcPlayer&) const;
+    [[nodiscard]] std::int32_t GetAttackTarget(const Simulation::NpcPlayer&) const;
+    void SetPlayerBribeTurnsRemaining(Simulation::NpcPlayer&, std::int32_t player, std::int32_t turns);
+    void ChangePlayerBribeTurnsRemaining(Simulation::NpcPlayer&, std::int32_t player, std::int32_t delta);
     [[nodiscard]] std::int32_t GetPlayerBribeTurnsRemaining(std::int32_t player) const;
-    [[nodiscard]] PlotCoord GetCampLocation() const;
-    [[nodiscard]] InciteTargets GetInciteTargets() const;
+    [[nodiscard]] Simulation::PlotCoord GetCampLocation() const;
+    [[nodiscard]] Simulation::InciteTargets GetInciteTargets() const;
     void AddInciteTarget(std::int32_t player);
-    [[nodiscard]] InciteTargets GetAvailableInciteTargetsForPlayer(
-        std::int32_t player, const diplomacy::DiplomaticRelations&) const;
-    [[nodiscard]] std::int32_t SelectInciteTarget(std::int32_t player, const diplomacy::DiplomaticRelations&) const;
+    [[nodiscard]] Simulation::InciteTargets GetAvailableInciteTargetsForPlayer(
+        std::int32_t player, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] std::int32_t SelectInciteTarget(std::int32_t player, const GameCore::Game::DiplomaticRelations&) const;
     void ResetRaidScore();
-    bool StartRaidingBehaviorTree(BarbarianManager&, const TribeTarget&);
-    bool StartCityAttackBehaviorTree(BarbarianManager&, const TribeTarget&);
-    void OnTurnActivate(BarbarianManager&, Random&);
+    bool StartRaidingBehaviorTree(Manager&, const Simulation::TribeTarget&);
+    bool StartCityAttackBehaviorTree(Manager&, const Simulation::TribeTarget&);
+    void OnTurnActivate(Manager&, GameCore::Random&);
 
 public:
     // XP2 declaration 0x2825470
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    void AdjustForceNeeded(const BarbarianManager& manager, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
-    const GameCore::Definition::BarbarianAttackForce * GetAttackForceForTribe(const BarbarianManager& manager, GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
+    void AdjustForceNeeded(const Manager& manager, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
+    const GameCore::Definition::BarbarianAttackForce * GetAttackForceForTribe(const Manager& manager, GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
     // XP2 declaration 0x2827970
     const GameCore::City::Instance * GetNearestPlayerCity(int iMaxDistance, GameCore::PlayerTypes eOwner) const;
     // XP2 declaration 0x2838390
     void Destruct();
 };
 
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
 struct UniqueUnitClaim {
     std::int32_t unit = -1, tribe = -1, turn = -1;
 };
 
-struct Clans {
-    static bool IsActive(const capabilities::Manager&);
-    static void OnViewForeignUnit(BarbarianManager&, bool active, const TurnUnit*, const Map::Plot*,
-                                  const initialization::StartingGrants&);
-    static void OnForeignUnitMovedNearCamp(BarbarianManager&, bool active, const TurnUnit*, const Map::Plot*);
-    Clans();
-    Clans(std::int32_t chance, std::int32_t turns, std::int32_t spread);
-    ~Clans();
+}
+
+namespace GameCore::Barbarian {
+
+struct ClansManager {
+    static bool IsActive(const GameCore::Game::Capabilities::Manager&);
+    static void OnViewForeignUnit(Manager&, bool active, const Simulation::TurnUnit*, const GameCore::Map::IInstance::Plot*,
+                                  const Simulation::Initialization::StartingGrants&);
+    static void OnForeignUnitMovedNearCamp(Manager&, bool active, const Simulation::TurnUnit*, const GameCore::Map::IInstance::Plot*);
+    ClansManager();
+    ClansManager(std::int32_t chance, std::int32_t turns, std::int32_t spread);
+    ~ClansManager();
     std::int32_t increment_chance = 0, interval = 0, variance = 0;
-    std::function<bool(const BarbarianTribe&, std::int32_t unit)> can_train{};
-    std::function<void(BarbarianTribe&, std::int32_t)> expired{};
+    std::function<bool(const Instance&, std::int32_t unit)> can_train{};
+    std::function<void(Instance&, std::int32_t)> expired{};
     std::function<void(bool)> activate{};
     std::function<void()> game_started{};
-    std::function<void(BarbarianTribe&, std::int32_t)> conversion_changed{}, raided{}, bribed{};
-    ClanReports* reports = nullptr;
+    std::function<void(Instance&, std::int32_t)> conversion_changed{}, raided{}, bribed{};
+    Simulation::ClanReports* reports = nullptr;
     [[nodiscard]] std::int32_t GetUniqueUnitClaimTribe(std::int32_t type) const;
-    [[nodiscard]] std::int32_t SelectBestTribeHireUnit(const BarbarianManager&, const BarbarianTribe&) const;
-    std::function<void(BarbarianTribe&, std::int32_t, std::int32_t)> hired{}, incited{};
-    std::function<void(BarbarianTribe&, initialization::StartingUnit&, std::int32_t)> ransomed{};
+    [[nodiscard]] std::int32_t SelectBestTribeHireUnit(const Manager&, const Instance&) const;
+    std::function<void(Instance&, std::int32_t, std::int32_t)> hired{}, incited{};
+    std::function<void(Instance&, GameCore::Unit::Instance&, std::int32_t)> ransomed{};
     std::function<void(std::int32_t tribe)> destroyed_log{};
-    std::array<NpcGame::Handle, 13> handles{};
-    BarbarianManager* manager = nullptr;
-    std::vector<UniqueUnitClaim> unique_claims{};
-    TribeLifecycle* lifecycle = nullptr;
-    void Initialize(BarbarianManager&);
+    std::array<Simulation::NpcGame::Handle, 13> handles{};
+    Manager* manager = nullptr;
+    std::vector<Simulation::UniqueUnitClaim> unique_claims{};
+    Simulation::TribeLifecycle* lifecycle = nullptr;
+    void Initialize(Manager&);
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
     void Uninitialize();
-    void OnTribeDestroyed(const BarbarianTribe*);
-    [[nodiscard]] bool IsClanExcludeUnitType(const NpcPlayer&, std::int32_t type) const;
+    void OnTribeDestroyed(const Instance*);
+    [[nodiscard]] bool IsClanExcludeUnitType(const Simulation::NpcPlayer&, std::int32_t type) const;
 
 public:
     // XP2 declaration 0x26376a0
     void InitializeLogging();
     // XP2 declaration 0x2638560
     void LogStats();
-    [[nodiscard]] std::int32_t SelectTribeTypeForPlot(const Map::Plot*, Random&) const;
-    [[nodiscard]] std::int32_t GetTribePriorityForPlot(std::int32_t type, const Map::Plot*) const;
+    [[nodiscard]] std::int32_t SelectTribeTypeForPlot(const GameCore::Map::IInstance::Plot*, GameCore::Random&) const;
+    [[nodiscard]] std::int32_t GetTribePriorityForPlot(std::int32_t type, const GameCore::Map::IInstance::Plot*) const;
     static bool TestBarbarianTribeMapCondition(const GameCore::Definition::BarbarianTribe_MapConditionSet*,
-                                               const Map::Plot*, const plot_yield::Rules&);
-    [[nodiscard]] std::int32_t GetBestTechStealForTribe(BarbarianTribe*, Random&) const;
-    void OnTribeStoleTech(BarbarianTribe*, std::int32_t tech);
-    void OnTribeClaimedUniqueUnit(BarbarianTribe*, std::int32_t unit);
-    void OnTribeConvertedToCiv(BarbarianTribe*, std::int32_t player);
+                                               const GameCore::Map::IInstance::Plot*, const GameCore::Map::Improvement::Yields&);
+    [[nodiscard]] std::int32_t GetBestTechStealForTribe(Instance*, GameCore::Random&) const;
+    void OnTribeStoleTech(Instance*, std::int32_t tech);
+    void OnTribeClaimedUniqueUnit(Instance*, std::int32_t unit);
+    void OnTribeConvertedToCiv(Instance*, std::int32_t player);
     void OnGameTurnEnded(std::uint32_t turn);
     // XP2 declaration 0x263c5c0
     void LogEvent(int iTribeIndex, String::Basic sEvent);
@@ -523,18 +569,18 @@ public:
     GameCore::Barbarian::ClansManager & Assign(GameCore::Barbarian::ClansManager &&);
 };
 
-struct BarbarianManager : components::Component {
-    using components::Component::InitializePlayer;
-    BarbarianManager();
-    static const BarbarianManager* Get(const components::Game&);
-    static BarbarianManager* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    static std::unique_ptr<BarbarianManager> CreateComponent();
+struct Manager : Simulation::Components::Component {
+    using Simulation::Components::Component::InitializePlayer;
+    Manager();
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
     void InitializePostLoad() override;
-    [[nodiscard]] const std::vector<BarbarianTribe>& GetTribes() const;
-    std::vector<BarbarianTribe>& EditTribes();
-    [[nodiscard]] const Clans* GetClansManager() const;
-    Clans* EditClansManager();
+    [[nodiscard]] const std::vector<Instance>& GetTribes() const;
+    std::vector<Instance>& EditTribes();
+    [[nodiscard]] const ClansManager* GetClansManager() const;
+    ClansManager* EditClansManager();
     [[nodiscard]] std::int32_t GetTribeType(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetRaidScoreForTribe(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetRampageTarget(std::int32_t index) const;
@@ -543,27 +589,27 @@ struct BarbarianManager : components::Component {
     void IncrementTurnsInTerritory(std::int32_t index, bool reset);
     void ChangeSpawnRate(std::int32_t index, std::int32_t turns);
     void SetNeededSpawns(std::int32_t index, const std::vector<std::string>& tags);
-    std::int32_t CreateTribeOfType(std::int32_t type, std::int32_t plot, Random&);
+    std::int32_t CreateTribeOfType(std::int32_t type, std::int32_t plot, GameCore::Random&);
     std::int32_t CreateSpecificTribe(std::int32_t name, std::int32_t plot);
     bool CreateTribeUnits(std::int32_t index, std::string_view tag, std::int32_t count,
                           std::int32_t plot, std::int32_t radius);
     bool StartOperationWithCityTarget(std::int32_t index, const char* operation,
                                       std::int32_t owner, std::uint32_t city_id);
-    GlobalAi* global_ai = nullptr;
-    builder::World* build = nullptr;
-    void BindCamps(builder::World&);
-    void UnitSawPlot(const initialization::StartingUnit&, const Map::Plot&);
-    NpcPlayer* player = nullptr;
-    NpcKnowledge* knowledge = nullptr;
+    GameCore::AI::GlobalAi* global_ai = nullptr;
+    GameCore::Map::Improvement::Builder* build = nullptr;
+    void BindCamps(GameCore::Map::Improvement::Builder&);
+    void UnitSawPlot(const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&);
+    Simulation::NpcPlayer* player = nullptr;
+    Simulation::NpcKnowledge* knowledge = nullptr;
     std::int32_t control_priority = 4, current_turn = 0, boldness_per_turn = 0;
-    Economic economic{100};
-    Clans* clans = nullptr;
-    std::vector<NpcMajor> alive_majors{};
-    std::vector<TribeType> types{};
-    std::vector<TribeName> names{};
-    std::vector<BarbarianTribe> tribes{};
-    std::vector<CampPlot> plots{};
-    std::vector<CampRegion> regions{};
+    Simulation::Economic economic{100};
+    ClansManager* clans = nullptr;
+    std::vector<Simulation::NpcMajor> alive_majors{};
+    std::vector<Simulation::TribeType> types{};
+    std::vector<Simulation::TribeName> names{};
+    std::vector<Instance> tribes{};
+    std::vector<Simulation::CampPlot> plots{};
+    std::vector<Simulation::CampRegion> regions{};
     std::vector<CampLocation> previous_camps{};
     std::uint32_t desired_camps = 0, num_camps = 0, total_camps_placed = 0;
     std::int32_t improvement = -1, first_percent = 0, min_city = 0, min_camp = 0, extra_distance = 0;
@@ -571,55 +617,55 @@ struct BarbarianManager : components::Component {
 
     // Set the improvement and return whether the creation signal fires.
     std::function<bool(std::int32_t plot, std::int32_t improvement, std::int32_t owner)> set_improvement{};
-    std::function<void(std::int32_t player, PlotCoord)> notify{};
-    std::function<void(BarbarianTribe&)> tribe_created{};
-    std::function<std::optional<TribeTarget>(TribeCity)> city{};
-    std::function<TribeOperation*(std::uint32_t operation, PlotCoord, bool)> start{};
-    std::function<std::uint32_t(std::uint32_t tree, const BarbarianTribe&, const TribeTarget&)> assign{};
-    std::function<void(bool attack, std::int32_t name, const TribeTarget&)> operation_started{};
+    std::function<void(std::int32_t player, Simulation::PlotCoord)> notify{};
+    std::function<void(Instance&)> tribe_created{};
+    std::function<std::optional<Simulation::TribeTarget>(Simulation::TribeCity)> city{};
+    std::function<Simulation::TribeOperation*(std::uint32_t operation, Simulation::PlotCoord, bool)> start{};
+    std::function<std::uint32_t(std::uint32_t tree, const Instance&, const Simulation::TribeTarget&)> assign{};
+    std::function<void(bool attack, std::int32_t name, const Simulation::TribeTarget&)> operation_started{};
 
     std::vector<std::int32_t> allowed_raid_turn{};
-    std::function<void(BarbarianTribe&)> tribe_destroyed{};
+    std::function<void(Instance&)> tribe_destroyed{};
     std::int32_t boldness_per_scout_lost = 0, boldness_per_unit_lost = 0, boldness_per_kill = 0;
-    NpcGame* game = nullptr;
+    Simulation::NpcGame* game = nullptr;
     std::uint64_t archive_id = 0xffffffff;
     std::vector<std::int32_t> defender_types{};
-    std::array<NpcGame::Handle, 9> handles{};
-    void Initialize(NpcGame&);
+    std::array<Simulation::NpcGame::Handle, 9> handles{};
+    void Initialize(Simulation::NpcGame&);
     void InitializeSignals();
     void Reset();
     void Uninitialize() override;
     // Optional whole-listener overrides for hosts with existing signal wiring.
-    std::function<void(BarbarianTribe&, std::uint32_t)> tree_notice{};
-    AIControl* control = nullptr;
-    std::function<const plot_yield::CityState*(std::uint32_t)> notice_city{};
+    std::function<void(Instance&, std::uint32_t)> tree_notice{};
+    GameCore::AI::Control::Manager* control = nullptr;
+    std::function<const Simulation::PlotYield::CityState*(std::uint32_t)> notice_city{};
     // Stable views of the camp plots used by live scouting triggers.
-    std::span<const plot_views::Instance> campPlots{};
-    std::function<void(std::int32_t name, const plot_yield::CityState&)> spotted_signal{};
-    std::function<void(std::uint32_t, WorkerCityID, const initialization::StartingUnit&)> spotted_report{};
+    std::span<const GameCore::Map::Plot::Instance> campPlots{};
+    std::function<void(std::int32_t name, const Simulation::PlotYield::CityState&)> spotted_signal{};
+    std::function<void(std::uint32_t, Simulation::WorkerCityID, const GameCore::Unit::Instance&)> spotted_report{};
     std::int32_t max_throttle_per_raid = 0, lower_throttle_per_difficulty = 0;
     std::function<std::int32_t(std::int32_t owner)> handicap{};
-    std::function<void(BarbarianTribe&, const NpcUnit&, const plot_yield::CityState*)> city_spotted{};
-    void OnCitySpotted(const NpcUnit&, const Map::Plot&);
+    std::function<void(Instance&, const Simulation::NpcUnit&, const Simulation::PlotYield::CityState*)> city_spotted{};
+    void OnCitySpotted(const Simulation::NpcUnit&, const GameCore::Map::IInstance::Plot&);
     void OnBehaviorTreeNotice(std::uint32_t tree, std::int32_t index);
-    [[nodiscard]] const BarbarianTribe* GetRaidingTribe(std::int32_t target) const;
-    [[nodiscard]] const BarbarianTribe* GetAttackingTribe(std::int32_t target) const;
-    [[nodiscard]] PlotCoord GetCampForTribe(std::int32_t owner, std::int32_t index) const;
-    void OnCombatOccurred(const initialization::StartingUnit* attacker, const initialization::StartingUnit* defender);
-    void OnPillage(const initialization::StartingUnit*, std::int32_t improvement, std::int32_t building,
+    [[nodiscard]] const Instance* GetRaidingTribe(std::int32_t target) const;
+    [[nodiscard]] const Instance* GetAttackingTribe(std::int32_t target) const;
+    [[nodiscard]] Simulation::PlotCoord GetCampForTribe(std::int32_t owner, std::int32_t index) const;
+    void OnCombatOccurred(const GameCore::Unit::Instance* attacker, const GameCore::Unit::Instance* defender);
+    void OnPillage(const GameCore::Unit::Instance*, std::int32_t improvement, std::int32_t building,
                    std::int32_t district, std::int32_t plot);
-    void OnImprovementDestroyed(const unit_lifetime::Manager&, const Map::Plot&, std::int32_t owner,
+    void OnImprovementDestroyed(const GameCore::Unit::Manager&, const GameCore::Map::IInstance::Plot&, std::int32_t owner,
                                 std::int32_t type, bool pillaged);
-    void RemoveTribe(builder::World&, std::int32_t index);
-    [[nodiscard]] NpcPlayer* GetPlayer() const;
-    [[nodiscard]] bool IsPlotBarbarianCamp(const Map::Plot*) const;
-    [[nodiscard]] const BarbarianTribe* GetTribe(std::int32_t index) const;
-    BarbarianTribe* EditTribe(std::int32_t index);
-    BarbarianTribe* GetTribe(std::int32_t index);
-    [[nodiscard]] const BarbarianTribe* GetTribeByCampLocation(PlotCoord) const;
-    BarbarianTribe* EditTribeByCampLocation(PlotCoord);
-    BarbarianTribe* GetTribeByCampLocation(PlotCoord);
-    void InitializePlayer(NpcPlayer&, const initialization::Slot&, std::uint32_t agenda,
+    void RemoveTribe(GameCore::Map::Improvement::Builder&, std::int32_t index);
+    [[nodiscard]] Simulation::NpcPlayer* GetPlayer() const;
+    [[nodiscard]] bool IsPlotBarbarianCamp(const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] const Instance* GetTribe(std::int32_t index) const;
+    Instance* EditTribe(std::int32_t index);
+    Instance* GetTribe(std::int32_t index);
+    [[nodiscard]] const Instance* GetTribeByCampLocation(Simulation::PlotCoord) const;
+    Instance* EditTribeByCampLocation(Simulation::PlotCoord);
+    Instance* GetTribeByCampLocation(Simulation::PlotCoord);
+    void InitializePlayer(Simulation::NpcPlayer&, const GameCore::Configuration::Player::Instance&, std::uint32_t agenda,
         std::span<const std::int32_t> camp_improvements, std::int32_t max_per_major,
         const std::function<void()>& initialize_signals = {});
     void OnGameStarted(std::span<const std::int32_t> region_order);
@@ -627,17 +673,17 @@ struct BarbarianManager : components::Component {
     [[nodiscard]] bool CanTribeTrainUnitNow(std::int32_t tribe, std::int32_t unit) const;
     void InitializeCampEvaluators(std::span<const std::int32_t> region_order);
     [[nodiscard]] std::int32_t GetPreviousCampDistanceFromPlot(std::int32_t plot) const;
-    bool EvaluateCampLocation(std::int32_t plot, CampSite& result) const;
-    bool EvaluateRegionPlot(const Map::Plot&, CampSite&, std::int32_t&) const;
-    void VisitCampNeighbor(std::int32_t center, const Map::Plot&, std::int32_t human_limit,
+    bool EvaluateCampLocation(std::int32_t plot, CampLocationEvaluation& result) const;
+    bool EvaluateRegionPlot(const GameCore::Map::IInstance::Plot&, CampLocationEvaluation&, std::int32_t&) const;
+    void VisitCampNeighbor(std::int32_t center, const GameCore::Map::IInstance::Plot&, std::int32_t human_limit,
                            std::int32_t& farthest, bool& blocked) const;
-    void VisitCoast(const Map::Plot&, std::int32_t& count, bool& sea) const;
-    void VisitResource(const Map::Plot&, std::int32_t resource, bool& found, const Map::Plot*& last) const;
+    void VisitCoast(const GameCore::Map::IInstance::Plot&, std::int32_t& count, bool& sea) const;
+    void VisitResource(const GameCore::Map::IInstance::Plot&, std::int32_t resource, bool& found, const GameCore::Map::IInstance::Plot*& last) const;
     [[nodiscard]] bool IsCoastalPlot(std::int32_t plot) const;
-    std::int32_t FindTribeOfType(std::int32_t type, bool allow_reuse, Random&) const;
-    void OnImprovementCreated(std::int32_t plot, std::int32_t type, Random&);
-    void CreateCamps(Random&);
-    void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
+    std::int32_t FindTribeOfType(std::int32_t type, bool allow_reuse, GameCore::Random&) const;
+    void OnImprovementCreated(std::int32_t plot, std::int32_t type, GameCore::Random&);
+    void CreateCamps(GameCore::Random&);
+    void DoTurnActivate(std::int32_t priority, bool first, GameCore::Random& gameplay);
 
 public:
     void AdjustForceNeeded(int tribe, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
@@ -647,9 +693,13 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
 struct FreeCitySite {
-    CityBuildQueue& queue;
-    const CityBuildings& buildings;
+    GameCore::City::BuildQueue& queue;
+    const GameCore::City::Buildings& buildings;
     std::vector<std::int32_t> city_plots{}; // CityHexspace order, -1 for absent.
     std::vector<std::optional<PlotCoord>> all_pillaged{}; // By district definition.
     std::function<bool(ProductionItem)> can_build{};
@@ -671,30 +721,34 @@ struct FreeCityTransfer {
     std::function<bool(std::int32_t)> can_train{}, can_construct{};
 };
 
-struct FreeCity {
-    FreeCity();
-    FreeCity(const FreeCity&) = default;
-    FreeCity(FreeCity&&) noexcept;
-    FreeCity& operator=(const FreeCity&) = default;
-    FreeCity& operator=(FreeCity&&) = default;
-    NpcPlayer* parent = nullptr;
+}
+
+namespace GameCore::FreeCities {
+
+struct Instance {
+    Instance();
+    Instance(const Instance&) = default;
+    Instance(Instance&&) noexcept;
+    Instance& operator=(const Instance&) = default;
+    Instance& operator=(Instance&&) = default;
+    Simulation::NpcPlayer* parent = nullptr;
     std::int32_t index = -1;
-    PlotCoord location{-9999, -9999};
+    Simulation::PlotCoord location{-9999, -9999};
     bool alive = false;
     std::int32_t turns_since_unit = 0, urban_defenses = 0, retaliation_target = -1;
     std::uint32_t retaliation_tree = 0xffffffff;
     std::vector<bool> buildable_units{}, buildable_walls{};
-    void Reset(NpcPlayer&);
-    void Uninitialize(NpcPlayer&);
+    void Reset(Simulation::NpcPlayer&);
+    void Uninitialize(Simulation::NpcPlayer&);
     [[nodiscard]] std::int32_t GetUrbanDefenses() const;
-    void Initialize(NpcPlayer&, const FreeCityTransfer&, std::int32_t id);
-    void SetAlive(NpcPlayer&, bool value);
-    [[nodiscard]] bool NearbyTarget(const Map&, FreeCityTarget target) const;
-    std::vector<NpcUnit*> CreateUnits(NpcPlayer&, std::string_view tag, PlotCoord center,
+    void Initialize(Simulation::NpcPlayer&, const Simulation::FreeCityTransfer&, std::int32_t id);
+    void SetAlive(Simulation::NpcPlayer&, bool value);
+    [[nodiscard]] bool NearbyTarget(const GameCore::Map::IInstance&, Simulation::FreeCityTarget target) const;
+    std::vector<Simulation::NpcUnit*> CreateUnits(Simulation::NpcPlayer&, std::string_view tag, Simulation::PlotCoord center,
                                       std::int32_t radius, std::int32_t count);
-    void VisitUnitSite(NpcPlayer&, const Map::Plot&, std::int32_t type, std::int32_t count,
-                       std::vector<NpcUnit*>& created);
-    void OnTurnActivate(FreeCitiesManager&, Random&);
+    void VisitUnitSite(Simulation::NpcPlayer&, const GameCore::Map::IInstance::Plot&, std::int32_t type, std::int32_t count,
+                       std::vector<Simulation::NpcUnit*>& created);
+    void OnTurnActivate(Manager&, GameCore::Random&);
 
 public:
     void InitializeSignals();
@@ -705,45 +759,45 @@ public:
     bool StartRetaliationBehaviorTree(GameCore::PlayerTypes target);
     // XP2 declaration 0x29507b0
     void Destruct();
-    const PlotCoord& GetLocation() const;
+    const Simulation::PlotCoord& GetLocation() const;
     int GetIndex() const;
     int GetX() const;
     int GetY() const;
 };
 
-struct FreeCitiesManager final : components::Component {
-    using components::Component::Initialize;
-    using components::Component::InitializePlayer;
-    FreeCitiesManager();
-    explicit FreeCitiesManager(NpcPlayer* owner) : FreeCitiesManager() { player = owner; }
-    static const FreeCitiesManager* Get(const components::Game&);
-    static FreeCitiesManager* Edit(components::Game&);
-    NpcPlayer* player = nullptr;
+struct Manager final : Simulation::Components::Component {
+    using Simulation::Components::Component::Initialize;
+    using Simulation::Components::Component::InitializePlayer;
+    Manager();
+    explicit Manager(Simulation::NpcPlayer* owner) : Manager() { player = owner; }
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    Simulation::NpcPlayer* player = nullptr;
     std::int32_t control_priority = 4;
-    std::vector<FreeCity> cities{};
-    std::vector<FreeCityTarget> targets{};
-    std::function<FreeCitySite*(PlotCoord)> city_at{};
-    NpcGame* game = nullptr;
+    std::vector<Instance> cities{};
+    std::vector<Simulation::FreeCityTarget> targets{};
+    std::function<Simulation::FreeCitySite*(Simulation::PlotCoord)> city_at{};
+    Simulation::NpcGame* game = nullptr;
     std::uint64_t archive_id = 0xffffffff;
-    std::array<NpcGame::Handle, 6> handles{};
-    std::function<void(FreeCity&, std::int32_t)> start_retaliation{};
-    void Initialize(NpcGame&);
+    std::array<Simulation::NpcGame::Handle, 6> handles{};
+    std::function<void(Instance&, std::int32_t)> start_retaliation{};
+    void Initialize(Simulation::NpcGame&);
     void InitializeSignals();
     void UninitializeSignals();
     void Reset();
     void Uninitialize() override;
-    [[nodiscard]] PlotCoord GetFreeCityLocation(std::int32_t owner, std::int32_t index) const;
-    [[nodiscard]] const FreeCity* GetFreeCityAt(PlotCoord) const;
-    void RetaliateForCityAt(PlotCoord, std::int32_t target);
-    void OnImprovementPillaged(const Map::Plot&);
-    void OnBuildingPillaged(const plot_yield::CityState*, bool pillaged);
-    void OnDistrictPillaged(const Map::Plot* district);
+    [[nodiscard]] Simulation::PlotCoord GetFreeCityLocation(std::int32_t owner, std::int32_t index) const;
+    [[nodiscard]] const Instance* GetFreeCityAt(Simulation::PlotCoord) const;
+    void RetaliateForCityAt(Simulation::PlotCoord, std::int32_t target);
+    void OnImprovementPillaged(const GameCore::Map::IInstance::Plot&);
+    void OnBuildingPillaged(const Simulation::PlotYield::CityState*, bool pillaged);
+    void OnDistrictPillaged(const GameCore::Map::IInstance::Plot* district);
     void OnCombatOccurred(std::int32_t attacker, std::int32_t defender,
-                          const Map::Plot* defending_district);
-    void InitializePlayer(NpcPlayer&, const initialization::Slot&,
+                          const GameCore::Map::IInstance::Plot* defending_district);
+    void InitializePlayer(Simulation::NpcPlayer&, const GameCore::Configuration::Player::Instance&,
         const std::function<void(std::int32_t)>& reveal_all, const std::function<void()>& initialize_signals = {});
-    void OnCityTransferred(const FreeCityTransfer&, std::int32_t new_owner);
-    void DoTurnActivate(std::int32_t priority, bool first, Random& gameplay);
+    void OnCityTransferred(const Simulation::FreeCityTransfer&, std::int32_t new_owner);
+    void DoTurnActivate(std::int32_t priority, bool first, GameCore::Random& gameplay);
 
 public:
     // XP2 declaration 0x294dd90
@@ -753,7 +807,7 @@ public:
     // XP2 declaration 0x294ede0
     // XP2 declaration 0x294ee70
     void Destruct();
-    [[nodiscard]] const NpcPlayer& GetPlayer() const;
+    [[nodiscard]] const Simulation::NpcPlayer& GetPlayer() const;
 };
 
-} // namespace c6
+} // namespace GameCore::FreeCities

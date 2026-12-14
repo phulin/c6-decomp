@@ -24,7 +24,7 @@ struct Workers : Cache::Citizens {
 };
 
 void live_fills() {
-    auto fixture = std::make_unique<c6::test::ConstructionFixture>();
+    auto fixture = std::make_unique<Simulation::Test::ConstructionFixture>();
     auto& f = *fixture;
     auto& r = f.city;
     const auto calls = f.gameplay.GetCallCount();
@@ -65,17 +65,17 @@ void live_fills() {
     r.growth.amenities.bankruptcy = 1;
     r.identity.loyalty_q8 = 55 * 256;
     f.defs.yields.resize(6);
-    r.yields.emplace(c6::CityYields{r.city, r.citizens, r.queue, f.yields, r.plot_state});
+    r.yields.emplace(Simulation::CityYields{r.city, r.citizens, r.queue, f.yields, r.plot_state});
     r.yields->effects[0].change = 10;
     r.yields->effects[4].change = 4;
-    const c6::Economic economy{100};
+    const Simulation::Economic economy{100};
     Cache::Growth growth(&cached);
     growth.Initialize(&r.city.growth, true, economy);
     check(growth.GetHousingFromCivics() == 7 && growth.GetAmenitiesFromEntertainment() == 4
           && growth.GetAmenitiesLostFromBankruptcy() == 1 && growth.GetFood().raw == 257
           && growth.GetLoyaltyGrowthModifier().raw == 192 && growth.GetFoodSurplus().raw == 4 * 256,
           "live growth sources and Q8 surplus");
-    const auto happiness = static_cast<c6::Happiness>(growth.GetHappiness());
+    const auto happiness = static_cast<Simulation::Happiness>(growth.GetHappiness());
     r.yields->happiness_modifiers = {{happiness, 4, -11}, {happiness, 5, 7}};
     growth.Update(&r.city.growth, false, true, economy);
     check(growth.GetHappinessNonFoodYieldModifier().raw == r.yields->GetHappinessNonFoodYieldModifier(happiness, 5)
@@ -92,14 +92,14 @@ void live_fills() {
     check(g.m_kVariants.m_xHappinessNonFoodYieldModifier.raw == 123, "food-only retains previous slot");
     f.defs.yields.resize(6);
 
-    c6::BorderExpansion border{f.map, f.gameplay};
+    Simulation::BorderExpansion border{f.map, f.gameplay};
     border.first_cost = 15;
     border.later_exponent = 1;
     auto& culture = r.turn.culture;
     culture.stored_q8 = 259;
     culture.next_plot = 17;
-    c6::tourism::Rules tourismRules{f.cities};
-    c6::tourism::City tourism{r, tourismRules};
+    Simulation::Tourism::Rules tourismRules{f.cities};
+    Simulation::Tourism::City tourism{r, tourismRules};
     r.yields->great_work_source = &tourism;
     Cache::Culture expansion(&cached);
     expansion.Initialize(&culture, false, border, economy);
@@ -111,23 +111,23 @@ void live_fills() {
     expansion.Update(&culture, true, true, border, economy);
     check(expansion.GetNextPlot() == -1, "culture updates clear previous plot");
 
-    c6::religion::PlayerReligion other{1};
-    c6::found_city::Record source{{1, 0x10007}, other};
+    GameCore::Player::Religion other{1};
+    GameCore::City::Instance source{{1, 0x10007}, other};
     source.city.population = 4;
     source.identity.location = source.view.location = {7, 6};
     r.view.location = r.identity.location;
-    c6::identity::Player players[2]{{{}, 0}, {{}, 1}};
+    GameCore::Player::CulturalIdentity players[2]{{{}, 0}, {{}, 1}};
     players[0].met = {1};
     players[1].met = {0};
     players[0].governors.push_back({&r.identity, false, 2});
     players[1].governors.push_back({&source.identity, false, 0, -3});
     players[1].foreign_work_q8 = -33;
     source.identity.great_works = 2;
-    const c6::identity::CulturalIdentity* locals[]{&r.identity, &source.identity};
-    const c6::identity::Context context{&f.map, players, locals};
+    const GameCore::City::CulturalIdentity* locals[]{&r.identity, &source.identity};
+    const Simulation::Identity::Context context{&f.map, players, locals};
     auto& id = r.identity;
     id.accumulated = {{1, 257, false}};
-    id.trend = c6::identity::Trend::falling;
+    id.trend = Simulation::Identity::Trend::falling;
     id.turns = 12;
     id.per_turn_q8 = -19;
     Cache::CulturalIdentity loyalty(&cached);
@@ -144,7 +144,7 @@ void live_fills() {
           && !loyalty.GetIdentityPerTurnFromNearbyForeignCities().raw
           && loyalty.GetGreatWorkIdentityPressures().front().kCityID.GetID() == 0x10007
           && !loyalty.GetCityIdentityPressures().empty(), "identity pressure order and ownership");
-    const c6::identity::PressureQuery query{context, 0, id.location};
+    const Simulation::Identity::PressureQuery query{context, 0, id.location};
     check(loyalty.GetLoyaltyPerTurnFromIdentityPressureRatio().raw == query.GetLoyaltyPerTurnFromIdentityPressureRatio()
           && loyalty.GetLoyaltyPerTurn().raw == id.CalculateLoyaltyPerTurn(context)
           && loyalty.GetIdentityPerTurnFromOwnership().raw == id.GetIdentityPerTurnFromOwnership(context)
@@ -175,7 +175,7 @@ void live_fills() {
     r.faith.turns = 5;
     source.faith.majority = 1;
     f.religions.religions.Edit() = {{1, 1, source.view.location}, {2, 0, {1, 2}}};
-    c6::religion::CityReligion* all[]{&r.faith, &source.faith};
+    GameCore::City::Religion* all[]{&r.faith, &source.faith};
     f.religions.ever_alive_cities = all;
     Cache::Religion religion(&cached);
     religion.Initialize(&r.faith, true, f.faith, f.religions);

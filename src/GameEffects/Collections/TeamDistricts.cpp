@@ -6,7 +6,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2570d90
-TeamDistricts::TeamDistricts(c6::modifiers::collections::Roster& data)
+TeamDistricts::TeamDistricts(Simulation::Modifiers::Collections::Roster& data)
     : RosterCollection(data) {}
 
 // Linux XP2 RVA 0x23a0230
@@ -22,12 +22,12 @@ const char* TeamDistricts::GetTypeName() { return "COLLECTION_TEAM_DISTRICTS"; }
 void TeamDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23a02e0
-bool TeamDistricts::GetItems(c6::modifiers::Objects& items) {
+bool TeamDistricts::GetItems(Simulation::Modifiers::Objects& items) {
     if (!data_.team_objects) return false;
     auto& objects = *data_.team_objects;
     auto& game = objects.world.grants.game;
     const auto& players = game.GetAlive();
-    const auto* owner = dynamic_cast<const c6::modifiers::events::TeamInterface*>(GetOwner().get());
+    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(GetOwner().get());
     if (!owner) return true;
     const auto team = owner->GetTeam();
     std::size_t count = 0;

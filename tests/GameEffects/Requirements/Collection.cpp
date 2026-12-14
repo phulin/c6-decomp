@@ -7,14 +7,14 @@
 #include <stdexcept>
 
 namespace {
-namespace mod = c6::modifiers;
-using namespace c6::requirements;
+namespace mod = Simulation::Modifiers;
+using namespace Simulation::Requirements;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct List : mod::SimpleCollection {
+struct List : GameEffects::Collections::SimpleCollection {
     mod::Objects objects{};
     bool available = true;
     bool GetItems(mod::Objects& out) override {
@@ -23,10 +23,10 @@ struct List : mod::SimpleCollection {
     }
 };
 
-struct Child : SimpleRequirementSet {
+struct Child : GameEffects::RequirementSets::SimpleRequirementSet {
     int value = 0, maximum = 1;
     bool reports = true;
-    State Test() override { return NotMet; }
+    GameEffects::RequirementState Test() override { return GameEffects::RequirementState::NotMet; }
     bool GetProgress(int& v, int& m) const override {
         if (!reports) return false;
         v = value;
@@ -35,22 +35,22 @@ struct Child : SimpleRequirementSet {
     }
 };
 
-mod::Object object(int id) { return std::make_shared<mod::ModifierObject>(id); }
+mod::Object object(int id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 
 struct Fixture {
-    mod::RequirementSystem system;
+    GameEffects::RequirementSystem system;
     CollectionRules rules{system};
     CollectionArguments args{"TEST_LIST", "CHILD"};
     std::shared_ptr<List> list = std::make_shared<List>();
     mod::Object context = object(1), subject = object(2), a = object(3), b = object(4), c = object(5);
-    Parameters p{std::make_shared<Definition>(), context, subject};
+    Parameters p{std::make_shared<GameEffects::SimpleRequirementDefinition>(), context, subject};
     Fixture() {
         system.set_types[1] = [] { return std::make_shared<Child>(); };
-        system.AddRequirementSetDefinition(std::make_shared<SetDefinition>(SetDefinition{{}, "CHILD", 1}));
+        system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(GameEffects::SimpleRequirementSetDefinition{{}, "CHILD", 1}));
         rules.arguments = [&](const Parameters&) { return args; };
         rules.object = [&](const Object& o) { return o == subject ? subject : o == context ? context : nullptr; };
         rules.factories.push_back({0, {}});
-        rules.factories.push_back({c6::initialization::MakeHash("TEST_LIST"), [&](const auto& owner) {
+        rules.factories.push_back({GameCore::Utilities::MakeHash("TEST_LIST"), [&](const auto& owner) {
             check(owner == subject && list->Initialize(owner), "collection is owned by subject");
             return list;
         }});
@@ -72,55 +72,55 @@ struct Fixture {
 
 void registration() {
     Fixture f;
-    f.registration<AlwaysMetRequirement>("REQUIREMENT_ALWAYS_MET");
-    f.registration<NeverMetRequirement>("REQUIREMENT_NEVER_MET");
-    f.registration<RequirementSetIsMet>("REQUIREMENT_REQUIREMENTSET_IS_MET");
-    f.registration<CollectionAllMet>("REQUIREMENT_COLLECTION_ALL_MET");
-    f.registration<CollectionAnyMet>("REQUIREMENT_COLLECTION_ANY_MET");
-    f.registration<CollectionCountAtLeast>("REQUIREMENT_COLLECTION_COUNT_ATLEAST");
-    f.registration<CollectionCountEquals>("REQUIREMENT_COLLECTION_COUNT_EQUALS");
-    f.registration<CollectionCountGreaterThan>("REQUIREMENT_COLLECTION_COUNT_GREATERTHAN");
+    f.registration<GameEffects::Requirements::AlwaysMet>("REQUIREMENT_ALWAYS_MET");
+    f.registration<GameEffects::Requirements::NeverMet>("REQUIREMENT_NEVER_MET");
+    f.registration<GameEffects::Requirements::RequirementSetIsMet>("REQUIREMENT_REQUIREMENTSET_IS_MET");
+    f.registration<GameEffects::Requirements::CollectionAllMet>("REQUIREMENT_COLLECTION_ALL_MET");
+    f.registration<GameEffects::Requirements::CollectionAnyMet>("REQUIREMENT_COLLECTION_ANY_MET");
+    f.registration<GameEffects::Requirements::CollectionCountAtLeast>("REQUIREMENT_COLLECTION_COUNT_ATLEAST");
+    f.registration<GameEffects::Requirements::CollectionCountEquals>("REQUIREMENT_COLLECTION_COUNT_EQUALS");
+    f.registration<GameEffects::Requirements::CollectionCountGreaterThan>("REQUIREMENT_COLLECTION_COUNT_GREATERTHAN");
     check(!f.rules.Register(3, "UNKNOWN"), "unknown name");
-    AlwaysMetRequirement yes;
-    NeverMetRequirement no;
-    check(yes.Initialize(f.p) && yes.GetState() == AlwaysMet &&
-          no.Initialize(f.p) && no.GetState() == NeverMet, "constant leaves");
-    auto inverse = std::make_shared<Definition>();
+    GameEffects::Requirements::AlwaysMet yes;
+    GameEffects::Requirements::NeverMet no;
+    check(yes.Initialize(f.p) && yes.GetState() == GameEffects::RequirementState::AlwaysMet &&
+          no.Initialize(f.p) && no.GetState() == GameEffects::RequirementState::NeverMet, "constant leaves");
+    auto inverse = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     inverse->inverse = true;
     f.p.definition = inverse;
-    check(yes.Initialize(f.p) && yes.GetState() == NeverMet &&
-          no.Initialize(f.p) && no.GetState() == AlwaysMet, "inversion");
+    check(yes.Initialize(f.p) && yes.GetState() == GameEffects::RequirementState::NeverMet &&
+          no.Initialize(f.p) && no.GetState() == GameEffects::RequirementState::AlwaysMet, "inversion");
 }
 
 void nested() {
     Fixture f;
-    RequirementSetIsMet leaf(f.rules);
-    check(CollectionCountEquals(f.rules).GetRequirements().empty(), "empty collection before initialization");
-    c6::test::CheckFreshRequirement(leaf);
+    GameEffects::Requirements::RequirementSetIsMet leaf(f.rules);
+    check(GameEffects::Requirements::CollectionCountEquals(f.rules).GetRequirements().empty(), "empty collection before initialization");
+    Simulation::Test::CheckFreshRequirement(leaf);
     f.args.requirement_set.clear();
-    check(!leaf.Initialize(f.p) && leaf.Test() == NeverMet, "unresolved set");
+    check(!leaf.Initialize(f.p) && leaf.Test() == GameEffects::RequirementState::NeverMet, "unresolved set");
     f.args.requirement_set = "CHILD";
-    check(leaf.Initialize(f.p) && leaf.Test() == NotMet, "nested set initialized");
+    check(leaf.Initialize(f.p) && leaf.Test() == GameEffects::RequirementState::NotMet, "nested set initialized");
     auto set = f.system.GetRequirementSet(f.context, f.subject, "CHILD");
     check(leaf.References(f.subject) && !leaf.References(f.a), "nested reference");
-    set->SetState(AlwaysMet, true);
-    check(leaf.GetState() == AlwaysMet, "nested state preserves permanent result");
+    set->SetState(GameEffects::RequirementState::AlwaysMet, true);
+    check(leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "nested state preserves permanent result");
     int pulses = 0;
-    leaf.GetOnStateChanged().Subscribe([&](auto*, State, State next) { pulses += next == MetOnce; });
-    set->SetState(MetOnce, true);
-    set->GetOnStateChanged().Emit(set.get(), MetOnce, MetOnce);
+    leaf.GetOnStateChanged().Subscribe([&](auto*, GameEffects::RequirementState, GameEffects::RequirementState next) { pulses += next == GameEffects::RequirementState::MetOnce; });
+    set->SetState(GameEffects::RequirementState::MetOnce, true);
+    set->GetOnStateChanged().Emit(set.get(), GameEffects::RequirementState::MetOnce, GameEffects::RequirementState::MetOnce);
     check(pulses == 2, "repeat nested trigger");
-    set->SetState(NotMet, false);
-    set->GetOnStateChanged().Emit(set.get(), NotMet, MetOnce);
-    check(leaf.GetState() == NotMet, "trigger reads live state");
-    set->SetState(Met, false);
-    set->GetOnStateChanged().Emit(set.get(), Met, NotMet);
+    set->SetState(GameEffects::RequirementState::NotMet, false);
+    set->GetOnStateChanged().Emit(set.get(), GameEffects::RequirementState::NotMet, GameEffects::RequirementState::MetOnce);
+    check(leaf.GetState() == GameEffects::RequirementState::NotMet, "trigger reads live state");
+    set->SetState(GameEffects::RequirementState::Met, false);
+    set->GetOnStateChanged().Emit(set.get(), GameEffects::RequirementState::Met, GameEffects::RequirementState::NotMet);
     check(!leaf.IsMet(), "unchanged ordinary signal skipped");
     f.args.requirement_set.clear();
     check(!leaf.Initialize(f.p) && set->GetOnStateChanged().Empty(), "disconnect on failed rebind");
     f.args.requirement_set = "CHILD";
     {
-        RequirementSetIsMet listener(f.rules);
+        GameEffects::Requirements::RequirementSetIsMet listener(f.rules);
         check(listener.Initialize(f.p) && !set->GetOnStateChanged().Empty(), "child bound");
     }
     check(set->GetOnStateChanged().Empty(), "released listener disconnects from surviving set");
@@ -128,7 +128,7 @@ void nested() {
 
 void subscriptions() {
     Fixture f;
-    auto leaf = std::make_shared<CollectionAnyMet>(f.rules);
+    auto leaf = std::make_shared<GameEffects::Requirements::CollectionAnyMet>(f.rules);
     f.args.collection_type = "OTHER";
     check(!leaf->Initialize(f.p), "unresolved type");
     f.args.collection_type = "TEST_LIST";
@@ -143,7 +143,7 @@ void subscriptions() {
           a->GetSubject() == f.a && leaf->GetInnerRequirementSets().size() == 2, "set binding and sharing");
     check(leaf->References(f.context) && leaf->References(object(3)) && !leaf->References(f.c),
           "context and child instance ids");
-    a->SetState(Met, true);
+    a->SetState(GameEffects::RequirementState::Met, true);
     check(leaf->IsMet(), "child signal invalidates leaf");
     f.list->objects = {f.b, f.c, f.a, f.b};
     f.list->AddItem(f.c);
@@ -157,7 +157,7 @@ void subscriptions() {
     f.list->RemoveItem(f.a);
     check(rows.size() == 1 && rows[0].object == f.b && !leaf->IsMet() && a->GetOnStateChanged().Empty(),
           "removed children disconnected");
-    b->SetState(Met, false);
+    b->SetState(GameEffects::RequirementState::Met, false);
     leaf->OnRequirementStateChanged();
     check(leaf->IsMet(), "explicit child invalidation");
     f.list->objects = {object(4)};
@@ -177,19 +177,19 @@ void release_collection() {
     f.list->objects = {f.a, f.b};
     auto child = f.child(f.a);
     // Drop the last owner before the collection's own callback in the snapshot.
-    std::shared_ptr<SimpleRequirement> leaf;
+    std::shared_ptr<GameEffects::Requirements::SimpleRequirement> leaf;
     auto detach = f.list->GetOnChanged().Subscribe([&] { leaf.reset(); });
     leaf = f.make<T>();
     const auto& items = static_cast<T&>(*leaf).GetRequirements();
     check(items.size() == 2 && items[0].handle.get() && items[1].handle.get() &&
           !child->GetOnStateChanged().Empty(), "child handles attached");
-    std::weak_ptr<SimpleRequirement> observed = leaf;
+    std::weak_ptr<GameEffects::Requirements::SimpleRequirement> observed = leaf;
     f.list->Invalidate();
     detach();
     check(observed.expired() && child->GetOnStateChanged().Empty() &&
           f.list->GetOnChanged().Empty() && f.list->GetOnItemsAddedOrRemoved().Empty(),
           "release during dispatch cancels pending and child callbacks");
-    child->SetState(Met, true);
+    child->SetState(GameEffects::RequirementState::Met, true);
     f.list->Invalidate();
 }
 
@@ -203,12 +203,12 @@ void release_constant() {
             delete object;
         });
     };
-    check(leaf->Initialize({tracked(new Definition("LONG_CONSTANT_REQUIREMENT_NAME", 1), 4),
-                            tracked(new mod::ModifierObject(41), 3),
-                            tracked(new mod::ModifierObject(42), 2)}), "constant setup");
+    check(leaf->Initialize({tracked(new GameEffects::SimpleRequirementDefinition("LONG_CONSTANT_REQUIREMENT_NAME", 1), 4),
+                            tracked(new GameEffects::Objects::ModifierObject(41), 3),
+                            tracked(new GameEffects::Objects::ModifierObject(42), 2)}), "constant setup");
     check(leaf->ToString() == "-1:LONG_CONSTANT_REQUIREMENT_NAME", "populate heap-backed cache");
     auto detach = leaf->GetOnStateChanged().Subscribe(
-        [sentinel = tracked(new int, 1)](auto*, State, State) {});
+        [sentinel = tracked(new int, 1)](auto*, GameEffects::RequirementState, GameEffects::RequirementState) {});
     leaf.reset();
     check(order == std::vector<int>{1, 2, 3, 4}, "release signal, subject, context, then definition");
     detach();
@@ -218,11 +218,11 @@ void counts() {
     Fixture f;
     f.args.count_q8 = 2 * 256 + 1;
     f.args.minimum_count_q8 = 2 * 256;
-    auto all = f.make<CollectionAllMet>();
-    auto any = f.make<CollectionAnyMet>();
-    auto least = f.make<CollectionCountAtLeast>();
-    auto equal = f.make<CollectionCountEquals>();
-    auto greater = f.make<CollectionCountGreaterThan>();
+    auto all = f.make<GameEffects::Requirements::CollectionAllMet>();
+    auto any = f.make<GameEffects::Requirements::CollectionAnyMet>();
+    auto least = f.make<GameEffects::Requirements::CollectionCountAtLeast>();
+    auto equal = f.make<GameEffects::Requirements::CollectionCountEquals>();
+    auto greater = f.make<GameEffects::Requirements::CollectionCountGreaterThan>();
     int value = 4, total = 5;
     check(!all->IsMet() && !any->IsMet() && all->GetProgress(value, total) && value == 1 && total == 1,
           "empty all minimum and progress");
@@ -232,36 +232,36 @@ void counts() {
     f.list->objects = {f.a, f.b, f.c};
     f.list->Invalidate();
     auto a = f.child(f.a), b = f.child(f.b), c = f.child(f.c);
-    a->SetState(AlwaysMet, true);
-    b->SetState(Met, true);
-    check(any->Test() == Met && least->Test() == Met && equal->Test() == Met &&
-          greater->Test() == NotMet && all->Test() == NotMet, "two of three");
-    c->SetState(MetOnce, true);
-    check(all->Test() == Met && equal->IsMet(), "all accepts met-once, count requires IsMet");
-    c->SetState(Met, true);
+    a->SetState(GameEffects::RequirementState::AlwaysMet, true);
+    b->SetState(GameEffects::RequirementState::Met, true);
+    check(any->Test() == GameEffects::RequirementState::Met && least->Test() == GameEffects::RequirementState::Met && equal->Test() == GameEffects::RequirementState::Met &&
+          greater->Test() == GameEffects::RequirementState::NotMet && all->Test() == GameEffects::RequirementState::NotMet, "two of three");
+    c->SetState(GameEffects::RequirementState::MetOnce, true);
+    check(all->Test() == GameEffects::RequirementState::Met && equal->IsMet(), "all accepts met-once, count requires IsMet");
+    c->SetState(GameEffects::RequirementState::Met, true);
     check(all->IsMet() && greater->IsMet() && !equal->IsMet(), "three of three");
-    a->SetState(NeverMet, true);
+    a->SetState(GameEffects::RequirementState::NeverMet, true);
     check(!all->IsMet(), "never-met blocks all");
     f.args.minimum_count_q8 = f.args.count_q8 = -1;
     f.list->objects.clear();
     f.list->Invalidate();
-    check(f.make<CollectionAllMet>()->Test() == NotMet && f.make<CollectionCountAtLeast>()->Test() == Met,
+    check(f.make<GameEffects::Requirements::CollectionAllMet>()->Test() == GameEffects::RequirementState::NotMet && f.make<GameEffects::Requirements::CollectionCountAtLeast>()->Test() == GameEffects::RequirementState::Met,
           "unsigned minimum and signed count");
     f.args.requirement_set.clear();
     f.args.minimum_count_q8 = 256;
     f.args.count_q8 = 512;
     f.list->objects = {f.a, f.b};
-    auto direct = f.make<CollectionCountEquals>();
+    auto direct = f.make<GameEffects::Requirements::CollectionCountEquals>();
     check(direct->IsMet() && direct->GetInnerRequirementSets().empty() && direct->References(f.b) &&
-          f.make<CollectionAllMet>()->Test() == NotMet && f.make<CollectionAnyMet>()->Test() == Met,
+          f.make<GameEffects::Requirements::CollectionAllMet>()->Test() == GameEffects::RequirementState::NotMet && f.make<GameEffects::Requirements::CollectionAnyMet>()->Test() == GameEffects::RequirementState::Met,
           "setless items count in any and equals but do not contribute to all minimum");
 }
 
 void progress() {
     Fixture f;
     f.list->objects = {f.a, f.b, f.c};
-    auto all = f.make<CollectionAllMet>();
-    auto any = f.make<CollectionAnyMet>();
+    auto all = f.make<GameEffects::Requirements::CollectionAllMet>();
+    auto any = f.make<GameEffects::Requirements::CollectionAnyMet>();
     auto a = f.child(f.a), b = f.child(f.b), c = f.child(f.c);
     a->value = 2;
     a->maximum = 3;
@@ -271,7 +271,7 @@ void progress() {
     int value = 10, total = 8;
     check(all->GetProgress(value, total) && value == 6 && total == 18, "all preserves incoming total and adds fallback");
     check(any->GetProgress(value, total) && value == 2 && total == 3, "first ratio wins tie");
-    c->SetState(Met, true);
+    c->SetState(GameEffects::RequirementState::Met, true);
     check(any->GetProgress(value, total) && value == 1 && total == 1, "fallback when progress unavailable");
     a->maximum = b->maximum = 0;
     c->reports = true;
@@ -284,13 +284,13 @@ int main() try {
     registration();
     nested();
     subscriptions();
-    release_constant<AlwaysMetRequirement>();
-    release_constant<NeverMetRequirement>();
-    release_collection<CollectionAllMet>();
-    release_collection<CollectionAnyMet>();
-    release_collection<CollectionCountAtLeast>();
-    release_collection<CollectionCountEquals>();
-    release_collection<CollectionCountGreaterThan>();
+    release_constant<GameEffects::Requirements::AlwaysMet>();
+    release_constant<GameEffects::Requirements::NeverMet>();
+    release_collection<GameEffects::Requirements::CollectionAllMet>();
+    release_collection<GameEffects::Requirements::CollectionAnyMet>();
+    release_collection<GameEffects::Requirements::CollectionCountAtLeast>();
+    release_collection<GameEffects::Requirements::CollectionCountEquals>();
+    release_collection<GameEffects::Requirements::CollectionCountGreaterThan>();
     counts();
     progress();
 } catch (const std::exception& e) {

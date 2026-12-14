@@ -9,14 +9,14 @@ namespace Serialization {
 template<class Word, class Enum>
 std::istream& ReadEnum(std::istream& in, Enum& value) {
     Word word;
-    c6::message_stream::Read(in, word);
+    Simulation::MessageStream::Read(in, word);
     value = static_cast<Enum>(word);
     return in;
 }
 
 // Linux XP2 RVA 0x2bf6d20
 inline std::ostream& operator<<(std::ostream& out, const GameCore::IdentityConversionOutcome& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2bf6d50
@@ -26,7 +26,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::IdentityConversionOu
 
 // Linux XP2 RVA 0x2bf6d80
 inline std::ostream& operator<<(std::ostream& out, const GameCore::MomentTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::uint32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::uint32_t>(value));
 }
 
 // Linux XP2 RVA 0x2bf6db0
@@ -36,7 +36,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::MomentTypes& value) 
 
 // Linux XP2 RVA 0x2bf6de0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::MomentDataTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::uint32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::uint32_t>(value));
 }
 
 // Linux XP2 RVA 0x2bf6e10
@@ -46,7 +46,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::MomentDataTypes& val
 
 // Linux XP2 RVA 0x2c9ac00
 inline std::ostream& operator<<(std::ostream& out, const GameCore::GovernmentSlotTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2c9ac30
@@ -56,7 +56,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::GovernmentSlotTypes&
 
 // Linux XP2 RVA 0x2c9b040
 inline std::ostream& operator<<(std::ostream& out, const GameCore::DiplomaticVisibilityTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2c9b070
@@ -66,7 +66,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::DiplomaticVisibility
 
 // Linux XP2 RVA 0x2c9b0a0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::DiplomaticSourceTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2c9b0d0
@@ -76,7 +76,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::DiplomaticSourceType
 
 // Linux XP2 RVA 0x2d2d580
 inline std::ostream& operator<<(std::ostream& out, const GameCore::Notifications::Types& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d2d5b0
@@ -86,7 +86,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::Notifications::Types
 
 // Linux XP2 RVA 0x2d2d5e0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::Notifications::Severity::Types& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d2d610
@@ -96,7 +96,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::Notifications::Sever
 
 // Linux XP2 RVA 0x2d4f270
 inline std::ostream& operator<<(std::ostream& out, const GameCore::DomainTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4f2a0
@@ -106,7 +106,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::DomainTypes& value) 
 
 // Linux XP2 RVA 0x2d4fab0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::PlunderTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4fae0
@@ -116,7 +116,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::PlunderTypes& value)
 
 // Linux XP2 RVA 0x2d4fc30
 inline std::ostream& operator<<(std::ostream& out, const GameCore::UnitAITypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4fc60
@@ -126,7 +126,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::UnitAITypes& value) 
 
 // Linux XP2 RVA 0x2d4fcf0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::DirectionTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4fd20
@@ -136,7 +136,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::DirectionTypes& valu
 
 // Linux XP2 RVA 0x2d4fd50
 inline std::ostream& operator<<(std::ostream& out, const GameCore::CityTransferTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4fd80
@@ -146,7 +146,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::CityTransferTypes& v
 
 // Linux XP2 RVA 0x2d4fe70
 inline std::ostream& operator<<(std::ostream& out, const GameCore::HiddenVisibilityTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4fea0
@@ -156,7 +156,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::HiddenVisibilityType
 
 // Linux XP2 RVA 0x2d4ff30
 inline std::ostream& operator<<(std::ostream& out, const GameCore::GreatWorkSlotTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4ff60
@@ -166,7 +166,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::GreatWorkSlotTypes& 
 
 // Linux XP2 RVA 0x2d4ff90
 inline std::ostream& operator<<(std::ostream& out, const GameCore::GreatWorkObjectTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d4ffc0
@@ -176,7 +176,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::GreatWorkObjectTypes
 
 // Linux XP2 RVA 0x2d4fff0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::GreatWorkListIndex& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d50020
@@ -186,7 +186,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::GreatWorkListIndex& 
 
 // Linux XP2 RVA 0x2d500b0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::OrderTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d500e0
@@ -196,7 +196,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::OrderTypes& value) {
 
 // Linux XP2 RVA 0x2d50110
 inline std::ostream& operator<<(std::ostream& out, const GameCore::GossipTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::uint32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::uint32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d50140
@@ -206,7 +206,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::GossipTypes& value) 
 
 // Linux XP2 RVA 0x2d50170
 inline std::ostream& operator<<(std::ostream& out, const GameCore::PromiseTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::uint32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::uint32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d501a0
@@ -216,7 +216,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::PromiseTypes& value)
 
 // Linux XP2 RVA 0x2d501d0
 inline std::ostream& operator<<(std::ostream& out, const GameCore::DiplomaticYieldSources& value) {
-    return c6::message_stream::Write(out, static_cast<std::uint32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::uint32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d50200
@@ -226,7 +226,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::DiplomaticYieldSourc
 
 // Linux XP2 RVA 0x2d50230
 inline std::ostream& operator<<(std::ostream& out, const GameCore::FreePowerSourceTypes& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d50260
@@ -236,7 +236,7 @@ inline std::istream& operator>>(std::istream& in, GameCore::FreePowerSourceTypes
 
 // Linux XP2 RVA 0x2d50290
 inline std::ostream& operator<<(std::ostream& out, const GameCore::RelicSource& value) {
-    return c6::message_stream::Write(out, static_cast<std::int32_t>(value));
+    return Simulation::MessageStream::Write(out, static_cast<std::int32_t>(value));
 }
 
 // Linux XP2 RVA 0x2d502c0

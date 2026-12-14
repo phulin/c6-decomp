@@ -4,13 +4,13 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Rules::Economic::Shared {
 
 unsigned int CostGroup(const Definition::IProperties& row) {
     const auto* group = row.FindProperty(0x49a686f6); // COST_PROGRESSION_GROUP
-    return group ? c6::initialization::MakeHash(group->AsString()) : 0;
+    return group ? GameCore::Utilities::MakeHash(group->AsString()) : 0;
 }
 
 // Linux XP2 RVA 0x26ad940

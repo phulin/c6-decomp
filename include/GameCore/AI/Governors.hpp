@@ -56,13 +56,13 @@ private:
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     unsigned int ms_uiComponentIndex;
     static const unsigned int AI_GOVERNOR_LOGGING = 3225979038U;
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::Governors> m_syncArchive{*this, "AI::Governors"};  // 0x8
+    ::FAutoArchiveClassContainer<GameCore::AI::Governors> m_syncArchive{*this, "AI::Governors"};  // 0x8
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0xa0
     GameCore::Message::Handle m_offTurnSignal;  // 0xa8
     GameCore::Message::Handle m_receivedContractSignal;  // 0xb8
     GameCore::Message::Handle m_startTurnSignal;  // 0xc8
     xp2::Type<"GameCore::AI::GovernorAnalyzer"> m_governorAnalyzer;  // 0xd8
-    ::c6::FAutoVariable<bool, GameCore::AI::Governors> m_doneOffTurn;  // 0x118
+    ::FAutoVariable<bool, GameCore::AI::Governors> m_doneOffTurn;  // 0x118
     xp2::Type<"FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>"> m_governorAnalyzers;  // 0x130
     xp2::Type<"FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>"> m_governorPromotionAnalyzers;  // 0x198
 };

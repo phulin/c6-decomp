@@ -5,42 +5,43 @@
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
-namespace c6::initialization { struct GameSignals; struct StartingUnit; }
-namespace c6::ranged_operations { struct Results; }
+namespace GameCore::Game { struct Signals; }
+namespace GameCore::Unit { struct Instance; }
+namespace GameCore::Combat { struct Results; }
 
-namespace c6::stats {
+namespace GameCore::Game {
 
 // One game-wide record. Production can query buildings directly, while the
 // shared building signal delivers construction events from every player.
-struct GameStats final : components::Component {
+struct Stats final : Simulation::Components::Component {
     using Int = std::int32_t;
     std::uint32_t archive_id = UINT32_MAX;
     std::size_t unit_count = 0, building_count = 0;
     std::vector<Int> constructed{};
-    BuildingStats buildings{};
+    Simulation::BuildingStats buildings{};
     Int alliances = 0, emergency_alliances = 0, free_cities = 0;
     Int smallest = 0, largest = 0;
     float average = 0;
     Int killed = 0;
 
-    GameStats();
-    static const GameStats* Get(const components::Game&);
-    static GameStats* Edit(components::Game&);
-    components::Game* EditParent();
+    Stats();
+    static const Stats* Get(const Simulation::Components::Game&);
+    static Stats* Edit(Simulation::Components::Game&);
+    Simulation::Components::Game* EditParent();
     void Initialize() override;
 
-    GameStats(const GameStats&) = delete;
-    GameStats& operator=(const GameStats&) = delete;
-    ~GameStats() { Uninitialize(); }
+    Stats(const Stats&) = delete;
+    Stats& operator=(const Stats&) = delete;
+    ~Stats() { Uninitialize(); }
 
-    void Initialize(initialization::GameSignals&, std::size_t units, std::size_t buildings);
+    void Initialize(Signals&, std::size_t units, std::size_t buildings);
     void Uninitialize() override;
     void Reset();
     void DoTurn();
-    void UnitConstructed(const initialization::StartingUnit*);
+    void UnitConstructed(const GameCore::Unit::Instance*);
     void IncrementNumUnitsConstructed(Int type);
     [[nodiscard]] Int GetNumUnitsConstructed(Int type) const;
-    void OnCombatOccuredBeforeSignal(const ranged_operations::Results&);
+    void OnCombatOccuredBeforeSignal(const GameCore::Combat::Results&);
     [[nodiscard]] Int GetNumUnitsKilled() const;
     [[nodiscard]] Int GetTotalAlliancesFormed() const;
     [[nodiscard]] Int GetTotalEmergencyAlliances() const;
@@ -50,8 +51,8 @@ struct GameStats final : components::Component {
     [[nodiscard]] float GetAverageEmergencyAllianceSize() const;
 
 private:
-    friend struct components::XP2Game;
-    components::Game* parent = nullptr;
+    friend struct GameCore::XP2::Game::Instance;
+    Simulation::Components::Game* parent = nullptr;
     std::function<void()> unsubscribe;
 
 public:
@@ -64,4 +65,4 @@ public:
     void Destruct();
 };
 
-} // namespace c6::stats
+} // namespace GameCore::Game

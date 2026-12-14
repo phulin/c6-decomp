@@ -29,21 +29,21 @@ int main(int argc, char** argv) {
 
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
-    std::array<c6::Random, 4> streams;
-    c6::GameSession game;
+    std::array<GameCore::Random, 4> streams;
+    Simulation::GameSession game;
     std::string line;
     std::size_t row = 0;
     try {
         while (std::getline(std::cin, line)) {
             ++row;
             std::istringstream input(line);
-            if (mode == "random") c6::random_command(input, std::cout, streams);
-            else if (mode == "geometry") c6::geometry_command(input, std::cout);
-            else if (mode == "calendar") c6::calendar_command(input, std::cout);
-            else if (mode == "growth") c6::growth_command(input, std::cout);
-            else if (mode == "combat") c6::combat_command(input, std::cout);
+            if (mode == "random") Simulation::random_command(input, std::cout, streams);
+            else if (mode == "geometry") Simulation::geometry_command(input, std::cout);
+            else if (mode == "calendar") Simulation::calendar_command(input, std::cout);
+            else if (mode == "growth") Simulation::growth_command(input, std::cout);
+            else if (mode == "combat") Simulation::combat_command(input, std::cout);
             else {
-                c6::game_command(input, std::cout, game);
+                Simulation::game_command(input, std::cout, game);
                 std::cout.flush();
             }
             if (!std::cout) throw std::runtime_error("output stream failed");

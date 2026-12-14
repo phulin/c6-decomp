@@ -14,21 +14,21 @@
 #include "TerrainFixture.hpp"
 
 namespace {
-using namespace c6::modifiers;
-namespace ev = c6::modifiers::events;
+using namespace Simulation::Modifiers;
+namespace ev = Simulation::Modifiers::Events;
 
 struct Society : Fixture {
     ev::Objects objects{cities, yields};
     ev::SocietyBindings data{objects, build};
     ResourceClimate fuel;
-    climate::Manager climate{fuel, &yields};
+    GameCore::Game::Climate::Manager climate{fuel, &yields};
     WorldBindings world{b, climate};
     init::GrantPlayer& roster = grants.State(0);
     WorkerCityID key{0, 42};
-    found_city::Record& city = cities.players[0].cities.try_emplace(key.id, key, roster.religion).first->second;
+    GameCore::City::Instance& city = cities.players[0].cities.try_emplace(key.id, key, roster.religion).first->second;
     Object player, subject;
-    init::GameSignals& signals = game.GetSignals();
-    RequirementSystem requirements;
+    GameCore::Game::Signals& signals = game.GetSignals();
+    GameEffects::RequirementSystem requirements;
     Society() {
         game.players[0].id = 0;
         game.players[0].game = &game;
@@ -41,8 +41,8 @@ struct Society : Fixture {
         grants.types.resize(2);
         grants.types[1].spy = true;
     }
-    c6::requirements::Leaf Leaf(unsigned type, std::string_view name, const Object& target) {
-        auto definition = std::make_shared<c6::requirements::Definition>();
+    Simulation::Requirements::Leaf Leaf(unsigned type, std::string_view name, const Object& target) {
+        auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>();
         definition->type = type;
         definition->id = name;
         check(data.Register(requirements, type, name), "register native leaf");
@@ -55,11 +55,11 @@ struct Society : Fixture {
 
 void conditions() {
     Society f;
-    using namespace c6::requirements;
+    using namespace Simulation::Requirements;
     auto project = f.Leaf(1, "REQUIREMENT_CITY_IS_PRODUCING_PROJECT", f.subject);
     check(!project->IsMet(), "empty queue");
     f.city.queue.entries = {{{ProductionKind::building, 0}}, {{ProductionKind::project, 0}}};
-    check(static_cast<CityIsProducingProject&>(*project).Test() == NotMet, "only front order counts");
+    check(static_cast<GameEffects::Requirements::CityIsProducingProject&>(*project).Test() == GameEffects::RequirementState::NotMet, "only front order counts");
     f.city.queue.entries.erase(f.city.queue.entries.begin());
     f.signals.player_turn_start.Emit(1);
     check(!project->IsMet(), "other player turn");
@@ -67,13 +67,13 @@ void conditions() {
     check(project->IsMet(), "front project at subject turn");
 
     auto major = f.Leaf(2, "REQUIREMENT_PLAYER_IS_MAJOR", f.subject);
-    check(major->GetState() == AlwaysMet, "city exposes major player");
-    auto plain = f.objects.pool.Share(std::make_shared<c6::modifiers::ModifierObject>(0));
+    check(major->GetState() == GameEffects::RequirementState::AlwaysMet, "city exposes major player");
+    auto plain = f.objects.pool.Share(std::make_shared<GameEffects::Objects::ModifierObject>(0));
     auto fallback = f.Leaf(3, "REQUIREMENT_PLAYER_IS_MAJOR", plain);
-    check(fallback->GetState() == AlwaysMet, "context fallback");
+    check(fallback->GetState() == GameEffects::RequirementState::AlwaysMet, "context fallback");
     f.config.slots[0].level = init::barbarian;
     auto minor = f.Leaf(4, "REQUIREMENT_PLAYER_IS_MAJOR", f.player);
-    check(minor->GetState() == NeverMet && major->GetState() == AlwaysMet, "constant requirement");
+    check(minor->GetState() == GameEffects::RequirementState::NeverMet && major->GetState() == GameEffects::RequirementState::AlwaysMet, "constant requirement");
 
     auto& spy = *f.roster.CreateAt(2);
     spy.type = 1;
@@ -86,11 +86,11 @@ void conditions() {
     f.cities.plots[other->index].purchased = WorkerCityID{1, f.key.id};
     check(f.grants.Set(spy, other->location, 0, 0) && !counter->IsMet(), "full city key on exit");
     spy.operations.SetLocation(f.p.location);
-    init::StartingUnit foreign{1, 1, 2}, ordinary{0, 0, 3};
+    GameCore::Unit::Instance foreign{1, 1, 2}, ordinary{0, 0, 3};
     f.signals.unit_destroyed.Emit(&foreign);
     f.signals.unit_destroyed.Emit(&ordinary);
     f.signals.unit_moved.Emit(&spy, f.p.location, f.p.location);
-    check(!counter->IsMet() && static_cast<CityHasCounterspy&>(*counter).Test() == Met, "owner, spy and boundary filters");
+    check(!counter->IsMet() && static_cast<GameEffects::Requirements::CityHasCounterspy&>(*counter).Test() == GameEffects::RequirementState::Met, "owner, spy and boundary filters");
     f.signals.unit_moved.Emit(&spy, init::invalid, f.p.location);
     check(counter->IsMet(), "missing endpoint refreshes");
     spy.operations.delayed_death = true;
@@ -118,15 +118,15 @@ void improvements() {
     f.yields.plots.at(other->index).pillaged = true;
     Objects items;
     check(collection->GetItems(items) && items.size() == 1 && items[0] ==
-          ev::MakeObject(f.objects, ev::ImprovementReference(f.cities, &f.p, 3)), "builder order and pillage");
+          ev::MakeObject(f.objects, GameEffects::ImprovementReference(f.cities, &f.p, 3)), "builder order and pillage");
     std::vector<bool> changes;
     collection->GetOnItemsAddedOrRemoved().Subscribe([&](const Object& item, bool add) {
-        const auto reference = ev::ImprovementReference(f.cities, &f.p, 3);
+        const auto reference = GameEffects::ImprovementReference(f.cities, &f.p, 3);
         check(item == ev::MakeObject(f.objects, reference), "canonical improvement owner");
         changes.push_back(add);
     });
-    f.signals.improvement_constructed.Emit(&f.p, builder::Parameters(3, 1, -1, false));
-    f.signals.improvement_constructed.Emit(&f.p, builder::Parameters(3, 0, -1, false));
+    f.signals.improvement_constructed.Emit(&f.p, GameCore::ImprovementInitializationParameters(3, 1, -1, false));
+    f.signals.improvement_constructed.Emit(&f.p, GameCore::ImprovementInitializationParameters(3, 0, -1, false));
     f.signals.improvement_pillaged.Emit(&f.p, 3);
     f.signals.improvement_repaired.Emit(&f.p, 3);
     f.signals.improvement_destroyed.Emit(&f.p, 0, 3, true);
@@ -148,19 +148,19 @@ void improvements() {
 
 void plot_units() {
     Society f;
-    ModifierSystem system;
+    GameEffects::ModifierSystem system;
     init::MinorCivBonuses bonuses;
     AttachmentBindings bindings{&system, f.grants, bonuses, {},
-        [&](const init::StartingUnit& unit) { return f.objects.MakeObject(&unit); }};
-    auto child = std::make_shared<SimpleModifierDefinition>();
+        [&](const GameCore::Unit::Instance& unit) { return f.objects.MakeObject(&unit); }};
+    auto child = std::make_shared<GameEffects::SimpleModifierDefinition>();
     child->type = 1;
     child->id = "child";
     child->arguments = {{"Amount", "1"}};
-    system.GetLibrary().factories[1] = std::make_shared<DynamicModifierFactory>(
+    system.GetLibrary().factories[1] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
         Resolve{}, nullptr, std::make_shared<EffectFactory>(*bindings.Factory(1, "EFFECT_DO_NOTHING")));
     system.AddModifierDefinition(child);
-    auto parent = std::make_shared<SimpleModifierDefinition>();
-    const auto plot = ev::MakeObject(f.objects, ev::ImprovementReference(f.cities, &f.p, 3));
+    auto parent = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    const auto plot = ev::MakeObject(f.objects, GameEffects::ImprovementReference(f.cities, &f.p, 3));
     const auto same = bindings.Factory(2, "EFFECT_ATTACH_PERMANENT_MODIFIER_TO_PLOT_UNITS");
     const auto adjacent = bindings.Factory(3, "EFFECT_ATTACH_PERMANENT_MODIFIER_TO_ADJACENT_PLOT_UNITS");
     check(same && adjacent && !same->create(parent, plot) && !adjacent->create(parent, plot), "missing child ID");
@@ -193,7 +193,7 @@ void plot_units() {
 
 void city_and_governors() {
     Society f;
-    auto definition = std::make_shared<SimpleModifierDefinition>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     const std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"};
     f.world.yield_types = yields;
     f.defs.resources = {{.name="RESOURCE_LEY_LINE"}};
@@ -219,12 +219,12 @@ void city_and_governors() {
     f.tile.pillaged = true;
     check(reward->apply(f.subject, 1) && f.roster.treasury.GetGoldBalance() == 6 * 256, "live pillage state");
 
-    identity::Player owner{.id=0};
-    identity::Context context{.map=&f.map};
-    governors::Rules rules;
-    governors::Governors governors{owner, context, rules};
-    influence::PlayerInfluence influence;
-    PlayerResources resources{f.defs.resources};
+    GameCore::Player::CulturalIdentity owner{.id=0};
+    Identity::Context context{.map=&f.map};
+    Governors::Rules rules;
+    GameCore::Player::Governors governors{owner, context, rules};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{f.defs.resources};
     PlayerUpkeep upkeep{f.techs, f.roster.techs, f.roster.treasury, f.culture, f.roster.culture, influence, resources};
     upkeep.governors = &governors;
     f.game.players[0].upkeep = &upkeep;

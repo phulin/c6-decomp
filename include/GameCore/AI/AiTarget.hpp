@@ -13,7 +13,7 @@ class AiTarget {
 public:
     AiTarget();
     GameCore::AI::AiTargetType TargetType;  // 0x0
-    c6::PlotCoord Location;  // 0x4
+    Simulation::PlotCoord Location;  // 0x4
     GameCore::Player::ComponentID TargetId;  // 0x10
     int TargetRange;  // 0x18
     int TargetPriority;  // 0x1c

@@ -27,8 +27,9 @@ namespace GameCore::AI { class Targets {}; }
 
 namespace {
 
-using namespace c6;
-using namespace c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Initialization;
+using GameCore::Utilities::MakeHash;
 using enum Step;
 constexpr Hash ancient = 0x10000, classical = 0x20000, medieval = 0x30000;
 using Ids = std::vector<Id>;
@@ -45,10 +46,10 @@ struct Call {
 using Calls = std::vector<Call>;
 
 struct Fixture : Effects {
-    Configuration config;
-    Processor turn;
-    Random gameplay, map_random;
-    Map map{10, 6, true, false};
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor turn;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{10, 6, true, false};
     Initializer game{config, turn, gameplay, map_random, *this, &map};
     Calls calls;
     std::vector<Error> errors;
@@ -71,7 +72,7 @@ struct Fixture : Effects {
     }
 
     void slot(Id id, Hash level = major, Id status = 3) {
-        config.slots.at(id) = Slot{status, 0x2222, 0x1111, level};
+        config.slots.at(id) = GameCore::Configuration::Player::Instance{status, 0x2222, 0x1111, level};
     }
 
     void Run(Step step, Id a, Id b) override {
@@ -148,7 +149,7 @@ void test_start_era_values() {
     row.tiles = 2;
     expect(row.GetTiles() == row.tiles, "GetTiles");
     expect(row.GetYear() == row.year, "GetYear");
-    Player player;
+    GameCore::Player::Instance player;
     player.id = 5;
     f.config.slots[5].status = 3;
     expect(!player.IsAI(f.config), "human slot");
@@ -166,7 +167,7 @@ void test_configuration_root() {
     for (Id i = 0; i < 64; ++i)
         expect(c.GetPlayers()[i].GetID() == i, "all player keys initialized in order");
     expect(c.fallback.GetID() == -1 && c.GetParticipantsIDs().empty(), "separate fallback");
-    c.EditPlayers()[7] = Slot{3};
+    c.EditPlayers()[7] = GameCore::Configuration::Player::Instance{3};
     root.players[2].status = 1;
     c.fallback.status = 3;
     c.EditMapConfiguration().SetSeedInput(0xf23456ab);
@@ -178,7 +179,7 @@ void test_configuration_root() {
     c.Initialize();
     expect(c.GetParticipantsIDs() == Ids{2, 7} && c.fallback.GetSlotStatus() == 3,
            "reinitialization keeps values and rebuilds participants");
-    Configuration copy = c;
+    GameCore::Configuration::Game::Instance copy = c;
     copy.EditRootValues().game->sync_seed = 8;
     copy.EditMapConfiguration().SetSeedInput(99);
     copy.EditPlayers()[7].SetAlive(true);
@@ -194,7 +195,7 @@ void test_configuration_root() {
 
     std::weak_ptr<int> token;
     {
-        Configuration owner;
+        GameCore::Configuration::Game::Instance owner;
         auto lifetime = std::make_shared<int>(1);
         token = lifetime;
         owner.turn_from_date = [lifetime](Hash, Id, Id, Hash, Hash) { return *lifetime; };
@@ -217,13 +218,13 @@ void test_configuration_load() {
     const auto& live = config.GetParticipants();
     expect(live.size() == 1 && live.front() == &config.slots[3], "participant slot view");
     config.slots[3].status = 2;
-    Configuration copy = config;
+    GameCore::Configuration::Game::Instance copy = config;
     expect(live.front()->status == 2 && copy.GetParticipants().at(0) == &copy.slots[3],
            "cached membership points into each copy even after a status edit");
     copy = config;
     expect(copy.GetParticipants().at(0) == &copy.slots[3], "assigned participants rebound");
 
-    using Properties = plot_yield::PropertyMap;
+    using Properties = PlotYield::PropertyMap;
     Properties root;
     auto child = [&](const char* key) -> Properties& {
         auto& value = root[MakeHash(key)];
@@ -254,7 +255,7 @@ void test_configuration_load() {
            config.GetSyncRandomSeed() == 0xf1234567 && config.EditRootValues().values.at(713).AsInt() == 17 &&
            config.start_eras.size() == 3, "owned nested configuration and retained definition rows");
 
-    using namespace message_stream;
+    using namespace MessageStream;
     std::stringstream bytes;
     Properties player;
     player[MakeHash("SLOT_STATUS")].Set(3);
@@ -312,11 +313,11 @@ void benchmark_configuration(const char* filename) {
     std::ifstream save(filename, std::ios::binary);
     save.seekg(8914);
     Id version;
-    message_stream::Read(save, version);
-    plot_yield::PropertyMap values;
-    message_stream::ReadProperties(save, values);
+    MessageStream::Read(save, version);
+    PlotYield::PropertyMap values;
+    MessageStream::ReadProperties(save, values);
     expect(version == 1 && save.tellg() == 65937 && values.size() == 67, "benchmark root extent");
-    Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config = values;
     values.clear();
     expect(config.GetStoredStartYear() == -4000 && config.GetStartEra() == 2443559767u &&
@@ -328,7 +329,7 @@ void benchmark_configuration(const char* filename) {
            "benchmark active configuration");
     for (Id id = 0; id < 64; ++id) {
         const auto& slot = config.GetPlayers()[id];
-        const auto level = id < 17 ? major : id < 41 ? religion::minor_level :
+        const auto level = id < 17 ? major : id < 41 ? Simulation::Religion::minor_level :
                            id < 62 ? 0u : id == 62 ? free_cities : barbarian;
         const Id team = id < 41 ? id : id < 62 ? -1 : id - 21;
         expect(slot.GetID() == id && slot.GetCivilizationLevelTypeID() == level &&
@@ -346,7 +347,7 @@ void benchmark_configuration(const char* filename) {
 }
 
 void test_target_binding() {
-    Player player;
+    GameCore::Player::Instance player;
     expect(!player.EditTargets(), "unbound target manager");
     GameCore::AI::Targets supplied;
     player.external_targets = &supplied;
@@ -354,7 +355,7 @@ void test_target_binding() {
 }
 
 void test_configuration_options() {
-    Configuration c;
+    GameCore::Configuration::Game::Instance c;
     expect(!c.HasStartYear() && c.GetStoredStartYear() == 0 && c.GetStoredStartTurn() == 0 &&
            c.GetStartYear() == -4000 && !c.IsQuickMovement() && c.GetRealism() == 2,
            "absent options and computed year");
@@ -386,19 +387,19 @@ void test_configuration_options() {
 }
 
 void test_slot_values() {
-    Slot detached;
+    GameCore::Configuration::Player::Instance detached;
     expect(detached.GetID() == -1, "detached player has no key");
-    Configuration parent;
-    auto& s = Slot::Initialize(parent, 42);
+    GameCore::Configuration::Game::Instance parent;
+    auto& s = GameCore::Configuration::Player::Instance::Initialize(parent, 42);
     expect(&s == &parent.slots[42] && s.GetSlotStatus() == 2 && !s.IsHumanRequired() &&
            s.GetStartingPosition() == invalid, "uninitialized slot");
     expect(!s.GetCivilizationTypeID() && !s.GetCivilizationLevelTypeID() && !s.GetLeaderTypeID() &&
            !s.GetLeaderRandomPoolID() && !s.GetStartingEraTypeID() && !s.GetAgendaTypeID() &&
            s.GetHandicapTypeID() == none, "missing slot keys have distinct defaults");
-    auto& fallback = Slot::Initialize(parent, 64);
+    auto& fallback = GameCore::Configuration::Player::Instance::Initialize(parent, 64);
     fallback.SetColor(27);
     expect(&fallback == &parent.fallback && fallback.GetID() == 64 &&
-           Slot::Initialize(parent, -1).GetValues().color == 27 && fallback.GetID() == -1,
+           GameCore::Configuration::Player::Instance::Initialize(parent, -1).GetValues().color == 27 && fallback.GetID() == -1,
            "all out of range keys share fallback values");
     auto& values = s.EditValues();
     values.status = 3;
@@ -408,7 +409,7 @@ void test_slot_values() {
     s.SetAlive(true);
     s.SetStartingPosition({-4, 88});
     s.SetColor(0xfffeabcd);
-    expect(&Slot::Initialize(parent, 42).GetValues() == &values &&
+    expect(&GameCore::Configuration::Player::Instance::Initialize(parent, 42).GetValues() == &values &&
            &values == &s.GetValues() && s.GetID() == 42 && s.GetSlotStatus() == 3 &&
            s.GetHandicapTypeID() == 0x97865432 && s.IsHumanRequired() && s.IsHidden() &&
            values.alive && values.color == 0xfffeabcd && s.GetStartingPosition() == PlotCoord{-4, 88},
@@ -428,8 +429,8 @@ void test_slot_values() {
 }
 
 void test_slot_names() {
-    Configuration c;
-    Slot s;
+    GameCore::Configuration::Game::Instance c;
+    GameCore::Configuration::Player::Instance s;
     using namespace std::string_view_literals;
     expect(!s.GetLeaderTypeName(false) && !s.GetCivilizationTypeName(false) &&
            s.GetLeaderTypeName(true) == "UNDEFINED"sv && s.GetCivilizationTypeName(true) == "UNDEFINED"sv,
@@ -481,8 +482,8 @@ void test_slot_names() {
 }
 
 void test_slot_defaults() {
-    Slot s;
-    Configuration c;
+    GameCore::Configuration::Player::Instance s;
+    GameCore::Configuration::Game::Instance c;
     s.SetAgendaTypeName("AGENDA_X");
     expect(s.agenda_name == "AGENDA_X" && s.GetAgendaTypeID() == MakeHash("AGENDA_X"), "agenda hash");
     s.SetAgendaTypeName("uNdEfInEd");
@@ -620,12 +621,12 @@ void test_phase_setup() {
     Fixture f;
     auto& config = f.config;
     config.network_phase_type = 11;
-    config.phase_definitions = std::vector<TurnPhase>{{}, {TurnPhase::dynamic, 7, TurnSegment{7}, 11, 3}};
+    config.phase_definitions = std::vector<GameCore::Definition::TurnPhase>{{}, {GameCore::Definition::TurnPhase::dynamic, 7, GameCore::Definition::TurnSegment{7}, 11, 3}};
     for (Hash mode : {0x0c67cee3u, 0xe9685ee7u, 0xffffffffu}) {
         config.game_mode = mode;
         f.game.InitializePhaseProcessor();
         expect(!config.IsNetworkMultiplayer() && config.GetTurnPhaseType() == 0x2a45183d &&
-               f.turn.phases == std::vector<TurnPhase>{{}}, "local phases ignore network option");
+               f.turn.phases == std::vector<GameCore::Definition::TurnPhase>{{}}, "local phases ignore network option");
     }
     for (Hash mode : {0xe75806e8u, 0x0138409au, 0x07cd5e0au, 0x453f23e2u}) {
         config.game_mode = mode;
@@ -662,7 +663,7 @@ void test_processor() {
     t.autoplay = {true, true, true, true, 8};
     g.autoplay_resume_as = 2;
     g.InitializeAutoplay();
-    expect(t.autoplay == Autoplay{false, false, false, false, -1} && g.autoplay_resume_as == -1,
+    expect(t.autoplay == GameCore::Game::Autoplay::Manager{false, false, false, false, -1} && g.autoplay_resume_as == -1,
            "autoplay sentinels");
     t.new_game = false;
     t.advance_turn = t.turn_complete = t.needs_update = true;
@@ -680,7 +681,7 @@ void test_player_lifecycle() {
     using S = PlayerSignal;
     std::vector<K> started, ended;
     std::vector<S> connected, disconnected;
-    struct Listener final : components::Component {
+    struct Listener final : Components::Component {
         K kind;
         std::vector<K>& start;
         std::vector<K>& end;
@@ -692,8 +693,8 @@ void test_player_lifecycle() {
         }
         void Uninitialize() override { end.push_back(kind); }
     };
-    components::XP2Context parent;
-    components::XP2Game game(parent, [&](components::Group, std::string_view name) {
+    GameCore::XP2::Context::Instance parent;
+    GameCore::XP2::Game::Instance game(parent, [&](Components::Group, std::string_view name) {
         auto kind = name == "Bonuses" ? K::bonuses : name == "Governors" ? K::governors :
                     name == "Congress" ? K::congress : K::ai_governors;
         return [&, kind] { return std::make_unique<Listener>(kind, started, ended); };
@@ -809,7 +810,7 @@ void test_player_lifetime() {
         K::formations, K::goody_hut, K::eras, K::great_people_points, K::influence, K::quests,
         K::improvements, K::heroes, K::cultural_identity, K::treasury, K::turns};
     auto& lifecycle = game.player_lifecycle;
-    lifecycle.construct = [&](K kind, Player& p) {
+    lifecycle.construct = [&](K kind, GameCore::Player::Instance& p) {
         expect(!game.GetPlayer(2) && !game.PlayerCount() && p.id == 2 && p.game == &game &&
                !p.EditEvents() && !p.in_use && !p.player_signals && !p.initialized && turn.simultaneous &&
                !turn.active && !turn.alive && !turn.blocking_state && !p.score &&
@@ -817,9 +818,9 @@ void test_player_lifetime() {
                p.location == invalid && p.properties.empty() && !p.modifier, "unpublished constructor state");
         created.push_back(kind);
     };
-    std::weak_ptr<modifiers::ModifierObject> handle;
+    std::weak_ptr<GameEffects::Objects::ModifierObject> handle;
     std::weak_ptr<EventManager> events;
-    lifecycle.destroy = [&](K kind, Player& p) {
+    lifecycle.destroy = [&](K kind, GameCore::Player::Instance& p) {
         expect(game.GetPlayer(2) == &p && game.PlayerCount() == 1 && game.allocation == Ids{-1} &&
                handle.expired() && p.properties.contains(10) && !events.expired() &&
                !game.GetSignals().players_met.Empty(), "manager release precedes member disposal");
@@ -831,7 +832,7 @@ void test_player_lifetime() {
            turn.turn_updates == 9 && turn.needs_activation && turn.valid,
            "event manager exists at publication and processor state survives");
     p->EditDynamicProperties()[10].Set(3);
-    p->SetModifierObject(std::make_shared<modifiers::ModifierObject>(11));
+    p->SetModifierObject(std::make_shared<GameEffects::Objects::ModifierObject>(11));
     handle = p->GetModifierObject();
     p->InitializeListeners(f);
     expect(game.AllocateInstance(2) == p && created == order, "duplicate allocation");
@@ -846,7 +847,7 @@ void test_player_lifetime() {
            !f.gameplay.calls && f.gameplay.seed == 31 && !f.map_random.calls && f.map_random.seed == 93,
            "clean slot reuse without draws");
     auto retained = p->events;
-    p->player_signals = std::make_unique<PlayerSignals>();
+    p->player_signals = std::make_unique<GameCore::Player::Signals>();
     auto token = std::make_shared<int>();
     std::weak_ptr<int> retained_signals = token;
     p->player_signals->tech_added.Subscribe([keep = std::move(token)](Id) {});
@@ -859,7 +860,7 @@ void test_player_lifetime() {
     // Exercise the two native lifetime operations without the allocation wrapper.
     created.clear();
     released.clear();
-    lifecycle.destroy = [&](K kind, Player& slot) {
+    lifecycle.destroy = [&](K kind, GameCore::Player::Instance& slot) {
         expect(slot.id == 2 && slot.game == &game && !slot.modifier && !events.expired(),
                "direct release still owns events after dropping the modifier");
         released.push_back(kind);
@@ -868,7 +869,7 @@ void test_player_lifetime() {
     events = p->events;
     expect(created == order && p->events && p->events->owner == p && !game.GetPlayer(2),
            "direct construction does not publish the slot");
-    p->SetModifierObject(std::make_shared<modifiers::ModifierObject>(12));
+    p->SetModifierObject(std::make_shared<GameEffects::Objects::ModifierObject>(12));
     handle = p->GetModifierObject();
     p->Destroy();
     expect(released == order && events.expired() && handle.expired() && !p->game && !p->events &&
@@ -910,10 +911,10 @@ void test_player_reset() {
     p.chop_behaviors.push_back({2, true, 0, 4});
     p.additional_pillage.push_back({5, 4, 3, 9});
     p.EditDynamicProperties()[13].Set(5);
-    p.SetModifierObject(std::make_shared<modifiers::ModifierObject>(27));
+    p.SetModifierObject(std::make_shared<GameEffects::Objects::ModifierObject>(27));
     lifecycle.definitions = {2, 1, 4, 3, 0, 0, 0, 3, 4};
     std::vector<K> reset;
-    lifecycle.reset = [&](K kind, Player& current) {
+    lifecycle.reset = [&](K kind, GameCore::Player::Instance& current) {
         expect(&current == &p && !p.IsParticipant() && !turn.alive && !turn.active &&
                !p.score && !p.modifiers.golden_age_routes && p.encountered_units == std::vector<bool>(2) &&
                p.revealed_features == std::vector<bool>(1) && p.found_continents == std::vector<bool>(4) &&
@@ -993,16 +994,16 @@ void test_player_parameters() {
 }
 
 void test_bonus_components() {
-    using B = player_effects::BonusComponent;
+    using B = GameCore::Player::Bonuses;
     Fixture f;
     const Hash keys[]{0x8001, 0x9002};
     B unbound(f.game, keys);
     expect(!unbound.parent && unbound.active && !unbound.state && unbound.initial_flat.size() == 2 &&
            unbound.initial_flat[1].hash == keys[1] && !unbound.initial_flat[1].amount,
            "bonus constructor resets flat entries before binding a player");
-    components::XP2Context parent;
-    components::XP2Game components(parent, [](auto, auto) {
-        return [] { return std::make_unique<c6::components::Component>(); };
+    GameCore::XP2::Context::Instance parent;
+    GameCore::XP2::Game::Instance components(parent, [](auto, auto) {
+        return [] { return std::make_unique<Simulation::Components::Component>(); };
     });
     auto& manager = components.CreatePlayerManager();
     B::Register(manager, "Bonuses", [&] { return B::Create(f.game, keys); });
@@ -1030,11 +1031,11 @@ void test_bonus_components() {
 void test_player_components() {
     Fixture f;
     std::vector<std::string> created;
-    components::XP2Context parent;
-    components::XP2Game game(parent, [&](components::Group, std::string_view name) {
+    GameCore::XP2::Context::Instance parent;
+    GameCore::XP2::Game::Instance game(parent, [&](Components::Group, std::string_view name) {
         return [&, text = std::string(name)] {
             created.push_back(text);
-            return std::make_unique<components::Component>();
+            return std::make_unique<Components::Component>();
         };
     });
     auto& manager = game.CreatePlayerManager();
@@ -1056,7 +1057,7 @@ void test_player_components() {
            "player component bounds");
     created.clear();
     expect(g.AllocateInstance(3) == first && created.empty(), "duplicate allocation returns immediately");
-    roster[64].AddComponent(std::make_unique<components::Component>());
+    roster[64].AddComponent(std::make_unique<Components::Component>());
     g.AllocateInstance(64);
     expect(manager.allocated == 1 && roster[64].GetComponentCount() == 1 &&
            created == std::vector<std::string>{"AIGovernors"}, "scratch skips ordinary count");
@@ -1076,7 +1077,7 @@ void test_player_components() {
 }
 
 void test_component_startup() {
-    struct Listener final : components::Component {
+    struct Listener final : Components::Component {
         std::vector<std::string>& events;
         std::string name;
         Listener(std::vector<std::string>& events, std::string name) : events(events), name(name) {}
@@ -1086,8 +1087,8 @@ void test_component_startup() {
     };
     Fixture f;
     std::vector<std::string> events;
-    components::XP2Context parent;
-    components::XP2Game game(parent, [&](components::Group, std::string_view name) {
+    GameCore::XP2::Context::Instance parent;
+    GameCore::XP2::Game::Instance game(parent, [&](Components::Group, std::string_view name) {
         return [&, text = std::string(name)] {
             return std::make_unique<Listener>(events,text);
         };
@@ -1113,11 +1114,11 @@ void test_component_startup() {
 void test_operation_registration() {
     Fixture f;
     f.components = 1;
-    using namespace unit_operations;
+    using namespace UnitOperations;
     // These seven operations have no world dependency.
-    const std::set<Hash> builtins{skip_turn::move_to_hash, 0x411ac6df, 0x1124b3d3, 0x324e52e7,
-                                  0x41df0e9f, skip_turn::skip_hash, 0xfd89387a};
-    std::vector<Definition> definitions;
+    const std::set<Hash> builtins{SkipTurn::move_to_hash, 0x411ac6df, 0x1124b3d3, 0x324e52e7,
+                                  0x41df0e9f, SkipTurn::skip_hash, 0xfd89387a};
+    std::vector<GameCore::Definition::UnitOperation> definitions;
     for (auto hash : builtins) definitions.push_back({hash});
     for (Hash hash : {0x4885d724u, 0xd1fde2e6u, 0x5eea3a1au, 0xcfb9b561u, 0x8c676517u})
         definitions.push_back({hash});
@@ -1134,17 +1135,17 @@ void test_operation_registration() {
                    "registration follows the base manager pass");
     };
     worlds.factory = [&](Hash hash, bool replacement) {
-        expect(f.saw(register_xp2_commands) && registry.GetHandlerFromHash(skip_turn::move_to_hash),
+        expect(f.saw(register_xp2_commands) && registry.GetHandlerFromHash(SkipTurn::move_to_hash),
                "first factory follows Move To");
         if (replacement) {
             expect(registry.GetHandlerFromHash(hash), "earlier handler still visible during creation");
             replacements.push_back(hash);
         }
         if (hash == 0xd1fde2e6)
-            expect(bool(registry.GetHandlerFromHash(skip_turn::skip_hash)) == replacement,
+            expect(bool(registry.GetHandlerFromHash(SkipTurn::skip_hash)) == replacement,
                    "Skip Turn falls between both Remove Feature registrations");
         external.push_back(hash);
-        return std::make_unique<skip_turn::BaseHandler>(hash);
+        return std::make_unique<GameCore::Unit::Operations::BaseHandler>(hash);
     };
     f.game.InitializeComponents();
     auto hashes = builtins;
@@ -1215,7 +1216,7 @@ void test_game_setup() {
             fresh.components = 2;
         }
     };
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     fresh.game.messages = &delivery;
     fresh.game.InitializeGameInstance();
     expect(delivery.Registered() == 19 && !fresh.saw(Step::messages), "live message manager");
@@ -1230,21 +1231,21 @@ void test_bound_game_components() {
     f.slot(1);
     f.config.sync_seed = 2;
     f.components = 3;
-    c6::capabilities::Manager rules;
-    rules.Initialize(c6::capabilities::Rules{{0x7237dec9}});
+    GameCore::Game::Capabilities::Manager rules;
+    rules.Initialize(Simulation::Capabilities::Rules{{0x7237dec9}});
     rules.engine = [&](Id id, Hash hash) {
         expect(id == 1 && hash == 0x7237dec9 && f.game.initializing, "participant allowance");
         return 4;
     };
-    research::GameTechs techs;
-    civics::GameCulture culture;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
     techs.definitions = {{25}};
     culture.definitions = {{20}};
     techs.definitions[0].random_costs = {60, 70};
     culture.definitions[0].random_costs = {90, 100};
     ResearchComponents graphs{culture, techs, 0, 2};
-    research::BoostWorld world{techs, culture};
-    research::BoostManager boosts;
+    Research::BoostWorld world{techs, culture};
+    GameCore::Boost::Manager boosts;
     boosts.Initialize(&world);
     bool reset = false;
     boosts.handles = {[&] {
@@ -1339,12 +1340,12 @@ void test_player_identity() {
     p.agenda_visibility = {0, 2, 4, 3};
     expect(p.GetVisibilityForAgenda(-1) == 2 && p.GetVisibilityForAgenda(9) == 4 &&
            p.GetVisibilityForAgenda(10) == -1, "first match including the sentinel, and missing ID");
-    visibility::Manager sight(g);
+    GameCore::Map::Player::Visibility::Manager sight(g);
     sight.Initialize(10, 6, true, false);
     auto& writable = p.EditVisibility(sight);
-    writable.SetGroupRevealed(visibility::own, 3, true);
+    writable.SetGroupRevealed(Visibility::own, 3, true);
     expect(&p.GetVisibility(sight) == &writable && writable.GetPlayerID() == 7 &&
-           p.GetVisibility(sight).IsRevealedToGroup(visibility::own, 3), "same player sight layers");
+           p.GetVisibility(sight).IsRevealedToGroup(Visibility::own, 3), "same player sight layers");
     auto& scratch = *g.GetScratchPlayer(false);
     expect(scratch.GetID() == 64 && &scratch.GetVisibility(sight) == &sight.GetVisibility(-1),
            "scratch reads the unmatched-player cache");
@@ -1362,20 +1363,20 @@ void test_player_ownership() {
     properties[7].Set(-5);
     expect(&read.GetDynamicProperties() == &properties && read.GetDynamicProperties().at(7).AsInt() == -5,
            "read current properties");
-    auto object = std::make_shared<modifiers::ModifierObject>(8);
-    std::weak_ptr<modifiers::ModifierObject> first = object;
+    auto object = std::make_shared<GameEffects::Objects::ModifierObject>(8);
+    std::weak_ptr<GameEffects::Objects::ModifierObject> first = object;
     read.SetModifierObject(std::move(object));
     auto held = read.GetModifierObject();
     expect(!object && held->GetInstanceId() == 8 && held.use_count() == 2,
            "setter takes ownership and getter copies the shared handle");
-    read.SetModifierObject(std::make_shared<modifiers::ModifierObject>(9));
+    read.SetModifierObject(std::make_shared<GameEffects::Objects::ModifierObject>(9));
     expect(held.use_count() == 1 && read.GetModifierObject()->GetInstanceId() == 9,
            "old handle remains valid across replacement");
     held.reset();
     expect(first.expired(), "replaced object released");
     read.SetModifierObject(nullptr);
     expect(!read.GetModifierObject(), "explicit clear");
-    read.SetModifierObject(std::make_shared<modifiers::ModifierObject>(10));
+    read.SetModifierObject(std::make_shared<GameEffects::Objects::ModifierObject>(10));
     first = read.GetModifierObject();
     g.DeallocateInstance(3, &p);
     expect(first.expired() && g.AllocateInstance(3)->GetDynamicProperties().empty(),
@@ -1384,14 +1385,14 @@ void test_player_ownership() {
 
 void test_component_ownership() {
     Ids order;
-    struct Owned final : components::Component {
+    struct Owned final : Components::Component {
         Ids& order;
         Id index;
         Owned(Ids& order, Id index) : order(order), index(index) {}
         ~Owned() override { order.push_back(index); }
     };
     {
-        components::PlayerComponents components;
+        GameCore::Player::IInstance components;
         expect(!components.GetComponentCount() && !components.GetAIComponentCount(),
                "both owned vectors start empty");
         components.AddComponent(std::make_unique<Owned>(order, 1));
@@ -1513,7 +1514,7 @@ void test_player_prefix() {
     turn.active = turn.simultaneous = true;
     turn.blocking_state = -2;
     std::stringstream stream;
-    game.WritePlayerManager(stream, [&](std::ostream& out, const Player& player) {
+    game.WritePlayerManager(stream, [&](std::ostream& out, const GameCore::Player::Instance& player) {
         codec.WritePrefix(out, player);
         out.put('F'); // Synthetic stand-in for the remainder, starting with formations.
     });
@@ -1527,13 +1528,13 @@ void test_player_prefix() {
     game.InitializePlayerManager();
     Ids initialized;
     std::streampos prefix_start;
-    codec.initialize_influence_map = [&](Player& player) {
+    codec.initialize_influence_map = [&](GameCore::Player::Instance& player) {
         expect(stream.tellg() == prefix_start && !game.turn_state(player.id).alive,
                "influence map initialized before reading the player header");
         initialized.push_back(player.id);
     };
     f.calls.clear();
-    game.ReadPlayerManager(stream, [&](std::istream& in, Player& player) {
+    game.ReadPlayerManager(stream, [&](std::istream& in, GameCore::Player::Instance& player) {
         prefix_start = in.tellg();
         expect(codec.ReadPrefix(in, player) == 47 && in.get() == 'F' &&
                game.GetAliveIDs() == Ids{9} && game.GetWasEverAliveIDs() == initialized &&
@@ -1567,12 +1568,12 @@ void test_rejected_player_prefix() {
     f.game.ClearLists();
     PlayerStream codec{f.config};
     bool initialized = false;
-    codec.initialize_influence_map = [&](Player&) { initialized = true; };
+    codec.initialize_influence_map = [&](GameCore::Player::Instance&) { initialized = true; };
     for (Id version : {3, 34, 46, 47, 48}) {
         initialized = false;
         std::stringstream in;
-        message_stream::Write(in, version);
-        message_stream::Write(in, version == 47 ? 1 : 2);
+        MessageStream::Write(in, version);
+        MessageStream::Write(in, version == 47 ? 1 : 2);
         bool rejected = false;
         try { codec.ReadPrefix(in, player); }
         catch (const std::invalid_argument&) { rejected = true; }
@@ -1587,21 +1588,21 @@ void test_rejected_player_prefix() {
 
 void test_formation_stream() {
     using S = PlayerStream;
-    skip_turn::PathNode node{-77, 2, 0x300, -6, 0x1234}, restored;
+    GameCore::Pathfinder::ResultNode node{-77, 2, 0x300, -6, 0x1234}, restored;
     std::stringstream item;
     S::WriteNode(item, node);
     S::ReadNode(item, restored);
     expect(item.str().size() == 20 && item.str()[0] == 1 && item.str().substr(18) == "\x34\x12" &&
            restored.data1_q8 == -77 && restored.data2 == 2 && restored.flags == 0x300 &&
            restored.x == -6 && restored.y == 0x1234, "result node version, widths and signed fields");
-    std::vector<skip_turn::PathNode> path;
+    std::vector<GameCore::Pathfinder::ResultNode> path;
     std::stringstream nodes;
     S::WritePath(nodes, {node, {512, 4, 8, 20, 21}});
     S::ReadPath(nodes, path);
     expect(path.size() == 2 && path.front().x == -6 && path.back().data1_q8 == 512 &&
            nodes.str().size() == 44, "counted path preserves order");
 
-    movement::Formation group({0x50000, 0x20001}), copy;
+    GameCore::Formation::Instance group({0x50000, 0x20001}), copy;
     group.id = 0x50000;
     group.owner = 3;
     group.location = {10, 2};
@@ -1621,7 +1622,7 @@ void test_formation_stream() {
            copy.cache.path.size() == 2 && copy.cache.location == PlotCoord{20, 21} &&
            copy.members == group.members, "live formation, path cache and archive identity");
 
-    Player::Formations groups(3), loaded(3);
+    GameCore::Player::Instance::Formations groups(3), loaded(3);
     groups.try_emplace(group.id, group);
     group.id = 0x20001;
     group.cache.ClearPathCache();
@@ -1657,8 +1658,8 @@ void test_formation_stream() {
     const auto released = loaded.slots.released;
     for (Hash tag : {0u, 1u, 0x10000u, 0x10001u, 0x10002u}) {
         std::stringstream input;
-        message_stream::Write(input, tag);
-        message_stream::Write(input, 32);
+        MessageStream::Write(input, tag);
+        MessageStream::Write(input, 32);
         bool rejected = false;
         try { S::ReadContainer(input, loaded); }
         catch (const std::invalid_argument&) { rejected = true; }
@@ -1672,7 +1673,7 @@ void test_formation_reload() {
     Fixture f;
     f.gameplay.Initialize(71);
     f.map_random.Initialize(82);
-    Player::Formations groups(4), saved(4);
+    GameCore::Player::Instance::Formations groups(4), saved(4);
     groups.Reserve(10);
     groups.Reserve(5);
     auto* existing = groups.AddAt(0x10002);
@@ -1762,8 +1763,8 @@ void test_player_fields() {
     codec.features = features;
     codec.improvements = improvements;
     std::stringstream fields;
-    Player::Chop chop{};
-    Player::Pillage pillage{};
+    GameCore::Player::Instance::Chop chop{};
+    GameCore::Player::Instance::Pillage pillage{};
     codec.WriteChop(fields, {0, true, -1, 5});
     codec.WritePillage(fields, {4, 1, 0, -20});
     codec.ReadChop(fields, chop);
@@ -1775,9 +1776,9 @@ void test_player_fields() {
            "raw feature, plunder and yield, hashed improvement and district");
     std::stringstream input;
     codec.WriteGoodies(input, {9, -2});
-    Player player;
+    GameCore::Player::Instance player;
     player.game = &f.game;
-    player_effects::Bonuses bonuses{player};
+    PlayerEffects::Bonuses bonuses{player};
     bonuses.Reset(huts);
     bonuses.flat[0].amount = 42;
     codec.WriteBonuses(input, bonuses);
@@ -1799,7 +1800,7 @@ void test_player_fields() {
            player.era == 1 && player.game_era == 2, "unknown hashes consumed and component defaults retained");
     for (Id version : {1, 2, 3, 5}) {
         std::stringstream bad;
-        message_stream::Write(bad, version);
+        MessageStream::Write(bad, version);
         bool rejected = false;
         try { codec.ReadBonuses(bad, bonuses); }
         catch (const std::invalid_argument&) { rejected = true; }
@@ -1808,7 +1809,7 @@ void test_player_fields() {
     }
     for (Id version : {1, 3}) {
         std::stringstream bad;
-        message_stream::Write(bad, version);
+        MessageStream::Write(bad, version);
         bool rejected = false;
         try { codec.ReadEras(bad, player); }
         catch (const std::invalid_argument&) { rejected = true; }
@@ -1840,9 +1841,9 @@ void test_player_body() {
     PlayerStream codec{f.config, {rows}, {rows}};
     codec.goodies = codec.units = codec.features = codec.continents = rows;
     codec.agendas = codec.promotion_classes = codec.improvements = codec.random_events = rows;
-    Player::Formations groups(5);
+    GameCore::Player::Instance::Formations groups(5);
     Ids goodies;
-    player_effects::Bonuses bonuses{p};
+    PlayerEffects::Bonuses bonuses{p};
     bonuses.Reset(rows);
     PlayerRecords records{groups, goodies, bonuses};
     for (bool historical : {true, false}) {
@@ -1882,11 +1883,11 @@ void test_player_body() {
         expected.push_back(Part::properties);
         std::vector<Part> calls;
         std::size_t agenda_offset = 0;
-        auto write = [&](Part part, std::ostream& out, const Player& player) {
+        auto write = [&](Part part, std::ostream& out, const GameCore::Player::Instance& player) {
             calls.push_back(part);
-            message_stream::Write(out, part);
+            MessageStream::Write(out, part);
             if (part == Part::behavior_trees) agenda_offset = std::size_t(out.tellp());
-            if (part == Part::properties) message_stream::Write(out, player.properties.at(123).AsInt());
+            if (part == Part::properties) MessageStream::Write(out, player.properties.at(123).AsInt());
             return true;
         };
         std::stringstream archive;
@@ -1920,25 +1921,25 @@ void test_player_body() {
         f.calls.clear();
         calls.clear();
         Ids initialized;
-        codec.initialize_agenda = [&](Player& owner, Id agenda) {
+        codec.initialize_agenda = [&](GameCore::Player::Instance& owner, Id agenda) {
             expect(&owner == &p && owner.agendas.size() == 3 && calls.back() == Part::behavior_trees,
                    "agenda callbacks see the full resized list after the last participant component");
             initialized.push_back(agenda);
         };
-        auto consume = [&](Part part, std::istream& in, Player& player) {
+        auto consume = [&](Part part, std::istream& in, GameCore::Player::Instance& player) {
             calls.push_back(part);
             Part marker;
-            message_stream::Read(in, marker);
+            MessageStream::Read(in, marker);
             expect(marker == part, "reader calls the right record");
             if (part == Part::properties) {
                 Id value;
-                message_stream::Read(in, value);
+                MessageStream::Read(in, value);
                 player.EditDynamicProperties()[123].Set(value);
             }
             return true;
         };
         bool influence = false;
-        codec.initialize_influence_map = [&](Player& owner) {
+        codec.initialize_influence_map = [&](GameCore::Player::Instance& owner) {
             expect(&owner == &p && archive.tellg() == 0 && calls.empty() && !influence,
                    "influence map setup is the first call even for nonparticipants");
             influence = true;
@@ -1978,7 +1979,7 @@ void test_player_body() {
         if (historical) {
             for (Id invalid : {-1, INT32_MAX}) {
                 std::ostringstream count;
-                message_stream::Write(count, invalid);
+                MessageStream::Write(count, invalid);
                 std::istringstream corrupt(bytes.substr(0, agenda_offset) + count.str());
                 f.calls.clear();
                 initialized.clear();
@@ -1992,7 +1993,7 @@ void test_player_body() {
         AgendaRules agenda_rules;
         f.game.agenda_rules = &agenda_rules;
         agenda_rules.ai_instanced = agenda_rules.ai_initialized = true;
-        agenda_rules.notify = [&](Part part, Player& owner, Id agenda) {
+        agenda_rules.notify = [&](Part part, GameCore::Player::Instance& owner, Id agenda) {
             if (part == Part::city_manager && &owner == &p) initialized.push_back(agenda);
         };
         initialized.clear();
@@ -2015,7 +2016,7 @@ void test_player_body() {
         std::ostringstream unhandled;
         try {
             codec.WritePlayer(unhandled, p, records,
-                [](Part, std::ostream&, const Player&) { return false; });
+                [](Part, std::ostream&, const GameCore::Player::Instance&) { return false; });
         } catch (const std::logic_error&) { rejected = true; }
         expect(rejected, "unhandled writer cannot silently omit a component");
         auto unsupported = bytes;
@@ -2048,7 +2049,7 @@ void test_player_stream() {
     from.GetScratchPlayer(false);
     std::stringstream archive;
     Ids order;
-    const auto write = [&](std::ostream& out, const Player& player) {
+    const auto write = [&](std::ostream& out, const GameCore::Player::Instance& player) {
         order.push_back(player.GetID());
         out.put(from.turn_state(player.GetID()).IsAlive() ? 'A' : 'D');
     };
@@ -2059,8 +2060,8 @@ void test_player_stream() {
            "ordinary count includes eliminated players and excludes trailing scratch");
     archive.put('!');
     Fixture target;
-    components::Context parent;
-    components::Game components(parent, {});
+    Components::Context parent;
+    Components::Game components(parent, {});
     auto& manager = components.CreatePlayerManager();
     auto& game = target.game;
     game.components = &components;
@@ -2075,7 +2076,7 @@ void test_player_stream() {
                !params.scratch && params.difficulty == -1, "load starts from default parameters");
         if (kind == PlayerManagerKind::resources) started.push_back(params.id);
     };
-    auto body = [&](std::istream& in, Player& player) {
+    auto body = [&](std::istream& in, GameCore::Player::Instance& player) {
         read.push_back(player.GetID());
         expect(player.IsInitialized() && player.game == &game && game.EditValidPlayer(player.id) == &player &&
                game.GetWasEverAlive() == read && started == read && manager.allocated == read.size() &&
@@ -2117,7 +2118,7 @@ void test_player_stream_boundaries() {
     expect(game.allocation.empty(), "empty manager has no bodies");
     std::stringstream repeated(std::string("\7\0\0\0\2\0\0\0\7\0\0\0\7\0\0\0", 16));
     Ids owners;
-    game.ReadPlayerManager(repeated, [&](std::istream&, Player& p) { owners.push_back(p.id); });
+    game.ReadPlayerManager(repeated, [&](std::istream&, GameCore::Player::Instance& p) { owners.push_back(p.id); });
     expect(game.PlayerCount() == 1 && owners == Ids{7, 7} && game.allocation == Ids{7},
            "version ignored and a repeated player reuses the same allocation");
     std::stringstream short_input(std::string("\1\0\0\0\1\0\0\0\5", 9));
@@ -2218,7 +2219,7 @@ void test_archived_roster() {
 
 void test_player_startup() {
     Fixture f;
-    Player p;
+    GameCore::Player::Instance p;
     p.id = 11;
     p.initialized = true;
     p.difficulty = 9;
@@ -2321,7 +2322,7 @@ void test_slots() {
     auto& g = f.game;
     auto& c = f.config;
     for (Id status = -1; status <= 6; ++status) {
-        const Slot slot{status};
+        const GameCore::Configuration::Player::Instance slot{status};
         expect(slot.IsParticipant() == (status == 1 || status == 3) &&
                slot.IsHuman() == (status == 3) && !slot.IsMajor(), "slot status");
     }
@@ -2465,7 +2466,7 @@ void test_agenda_insertion() {
     auto& rules = f.rules;
     using enum PlayerPart;
     std::vector<PlayerPart> parts;
-    rules.notify = [&](PlayerPart part, Player& owner, Id agenda) {
+    rules.notify = [&](PlayerPart part, GameCore::Player::Instance& owner, Id agenda) {
         expect(&owner == &p && agenda == 7, "forward agenda to each manager for the same player");
         parts.push_back(part);
     };
@@ -2485,7 +2486,7 @@ void test_agenda_insertion() {
                "player report follows manager notifications");
         effects.push_back(agenda);
     };
-    f.game.GetSignals().player_agenda_added.Subscribe([&](const Player* owner, Id agenda, Id visibility) {
+    f.game.GetSignals().player_agenda_added.Subscribe([&](const GameCore::Player::Instance* owner, Id agenda, Id visibility) {
         expect(owner == &p && effects.back() == agenda && p.GetVisibilityForAgenda(agenda) == visibility,
                "signal follows the report and sees the committed pair");
         effects.push_back(visibility);
@@ -2586,7 +2587,7 @@ void test_agenda_draws() {
         f.rules.tags[0] = {0, 1, 2, 3, 4, 5, 6};
         f.rules.preferred_by_leader[0] = {{0, 60}};
         Ids seen;
-        f.rules.preference = [&](const Player& p, Id agenda) {
+        f.rules.preference = [&](const GameCore::Player::Instance& p, Id agenda) {
             expect(p.GetID() == 4, "preferences for selected player only");
             seen.push_back(agenda);
             return agenda == 0 ? 2 : -1;
@@ -2624,7 +2625,7 @@ void test_agenda_draws() {
     {
         AgendaFixture f;
         f.rules.preferred_by_leader[0] = {{1, 80}};
-        f.rules.preference = [](const Player&, Id agenda) { return agenda == 2 ? 20 : 0; };
+        f.rules.preference = [](const GameCore::Player::Instance&, Id agenda) { return agenda == 2 ? 20 : 0; };
         f.rules.random_rows[1].game_limit = 1;
         f.game.InitializePlayerRandomAgendas(2, {0}, 5, -1);
         expect(f.game.players[4].agendas == Ids{1, 2} && f.game.players[5].agendas.empty() &&
@@ -2858,7 +2859,7 @@ void test_start_selection() {
 void test_visibility_setup() {
     Fixture f;
     auto& g = f.game;
-    visibility::Manager sight{g};
+    GameCore::Map::Player::Visibility::Manager sight{g};
     g.visibility = &sight;
     f.slot(5);
     f.config.slots[5].position = {3, 0};
@@ -2879,9 +2880,9 @@ void test_visibility_setup() {
 }
 
 void test_config_participants() {
-    Configuration config;
+    GameCore::Configuration::Game::Instance config;
     for (Id status = -1; status <= 6; ++status) {
-        Slot slot;
+        GameCore::Configuration::Player::Instance slot;
         slot.status = status;
         const bool possible = status == 0 || status == 1 || status == 3 || status == 5;
         expect(slot.IsPossibleParticipant() == possible &&
@@ -2893,10 +2894,10 @@ void test_config_participants() {
     slots[0].status = 4;
     slots[2].status = 5;
     slots[3].status = 0;
-    slots[8] = Slot{1, 100, 200, major};
-    slots[9] = Slot{3, 101, 200, religion::minor_level};
-    slots[10] = Slot{1, 100, 201, religion::minor_level};
-    slots[11] = Slot{1, 100, 200, religion::minor_level};
+    slots[8] = GameCore::Configuration::Player::Instance{1, 100, 200, major};
+    slots[9] = GameCore::Configuration::Player::Instance{3, 101, 200, Simulation::Religion::minor_level};
+    slots[10] = GameCore::Configuration::Player::Instance{1, 100, 201, Simulation::Religion::minor_level};
+    slots[11] = GameCore::Configuration::Player::Instance{1, 100, 200, Simulation::Religion::minor_level};
     slots[12] = slots[11];
     expect(!slots[8].IsMinor() && slots[11].IsMinor() && !slots[0].IsMinor(),
            "only the exact minor level matches");
@@ -2906,7 +2907,7 @@ void test_config_participants() {
            config.FindMatchingPlayer(slots[12]) == 11 &&
            config.GetFirstAvailablePlayer() == 2 && config.GetFirstNotInUsePlayer() == 1,
            "match level, civilization and leader in cached order");
-    slots.fill(Slot{1});
+    slots.fill(GameCore::Configuration::Player::Instance{1});
     expect(config.GetFirstAvailablePlayer() == -1 && config.GetFirstNotInUsePlayer() == -1,
            "all slots occupied");
 }
@@ -2939,20 +2940,20 @@ void test_scripted_values() {
     expect(g.ResolveScriptedValues() && opens == 1, "database unavailable after open");
     database = true;
     expect(g.OpenWorldBuilderMap() && opens == 1, "reuse open serialization database");
-    f.slot(2, religion::minor_level, 1);
+    f.slot(2, Simulation::Religion::minor_level, 1);
     c.slots[4].status = 0;
     c.UpdatePlayerLists();
-    files.read_players = [&](Configuration& source) {
-        source.slots[0] = Slot{1, 100, 100, major};
+    files.read_players = [&](GameCore::Configuration::Game::Instance& source) {
+        source.slots[0] = GameCore::Configuration::Player::Instance{1, 100, 100, major};
         source.slots[1] = c.slots[2];
         source.slots[1].team = 11;
-        source.slots[3] = Slot{1, 102, 201, religion::minor_level};
-        source.slots[5] = Slot{1, 103, 202, religion::minor_level};
+        source.slots[3] = GameCore::Configuration::Player::Instance{1, 102, 201, Simulation::Religion::minor_level};
+        source.slots[5] = GameCore::Configuration::Player::Instance{1, 103, 202, Simulation::Religion::minor_level};
         source.slots[6] = source.slots[5];
         source.UpdatePlayerLists();
     };
     Ids copied;
-    files.copy_values = [&](Slot& destination, const Slot& source) {
+    files.copy_values = [&](GameCore::Configuration::Player::Instance& destination, const GameCore::Configuration::Player::Instance& source) {
         copied.push_back(static_cast<Id>(&destination - c.slots.data()));
         destination = source;
     };
@@ -2966,7 +2967,7 @@ void test_scripted_values() {
     c.city_state_count = -1;
     expect(g.ResolveScriptedValues() && copied == Ids{2, 4, 0, 1} && c.participants == Ids{0, 1, 2, 4},
            "unbounded copies refresh participants only after the loop");
-    c.slots.fill(Slot{3, 64, 64, major});
+    c.slots.fill(GameCore::Configuration::Player::Instance{3, 64, 64, major});
     c.UpdatePlayerLists();
     copied.clear();
     expect(g.ResolveScriptedValues() && copied.empty() && c.participants.size() == 64,
@@ -2980,7 +2981,7 @@ void test_random_resolution() {
     auto& g = f.game;
     auto& c = f.config;
     f.slot(2);
-    f.slot(3, religion::minor_level, 1);
+    f.slot(3, Simulation::Religion::minor_level, 1);
     c.UpdatePlayerLists();
     Ids calls;
     bool leaders = false, states = true;
@@ -2989,13 +2990,13 @@ void test_random_resolution() {
         calls.push_back(-1);
         return RandomResolution::Pool{{"leader", "civilization"}};
     };
-    resolution.resolve_leader = [&](Id id, Configuration& config, const auto& pool) {
+    resolution.resolve_leader = [&](Id id, GameCore::Configuration::Game::Instance& config, const auto& pool) {
         expect(&config == &c && pool.size() == 1 && pool[0].first == "leader", "shared leader pool");
         calls.push_back(id);
         config.slots[id].team = id;
         return id != 2 || leaders;
     };
-    resolution.city_states = [&](Configuration& config) {
+    resolution.city_states = [&](GameCore::Configuration::Game::Instance& config) {
         expect(config.slots[3].team == 3, "all leader effects applied");
         calls.push_back(-2);
         return states;

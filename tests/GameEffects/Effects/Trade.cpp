@@ -6,8 +6,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::trade_effects;
-using namespace c6::trade;
+using namespace Simulation::TradeEffects;
+using namespace Simulation::Trade;
 constexpr CityID home{0, 7}, local{0, 9}, foreign{1, 8};
 constexpr Int gold = 2;
 
@@ -33,16 +33,16 @@ void verify(Effect effect, Target& target, Int Row::*field, Int expected, bool r
 }
 
 void meeting_capacity() {
-    c6::Map map{8, 1, false, false};
-    Manager game{map};
+    GameCore::Map::IInstance map{8, 1, false, false};
+    GameCore::Trade::Manager game{map};
     auto& player = game.players[0];
     auto& other = game.players[1];
     player.Initialize(0, true, {});
     other.Initialize(1, true, {});
     player.major = other.major = true;
-    c6::modifiers::ModifierArguments values{{"Amount", "1"}};
-    c6::modifiers::ArgumentProcessor args(values, {});
-    AdjustTradeRouteCapacityOnMeeting effect;
+    Simulation::Modifiers::ModifierArguments values{{"Amount", "1"}};
+    GameEffects::ArgumentProcessor args(values, {});
+    GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting effect;
     check(effect.Initialize(args) && effect.SupportsRemove() && effect.Apply(player) && effect.Apply(player) &&
           player.GetTradeRouteCapacityIncreaseOnMeeting() == 2 && player.capacity == 0, "stack future meeting bonuses");
     player.OnPlayersMet(game, &other, &player);
@@ -59,14 +59,14 @@ void meeting_capacity() {
 }
 
 void route_limits() {
-    c6::Map map{8, 1, false, false};
-    Manager game{map};
+    GameCore::Map::IInstance map{8, 1, false, false};
+    GameCore::Trade::Manager game{map};
     game.plots[0].owner = 0;
     game.plots[1].owner = 1;
     auto& player = game.players[0];
-    c6::modifiers::ModifierArguments values;
-    c6::modifiers::ArgumentProcessor args(values, {});
-    AdjustForbidLandRoute international, domestic;
+    Simulation::Modifiers::ModifierArguments values;
+    GameEffects::ArgumentProcessor args(values, {});
+    GameEffects::Effects::AdjustForbidLandRoute international, domestic;
     check(international.Initialize(args) && international.SupportsRemove() && international.Apply(player) &&
           game.IsLandRouteAllowed(0, {0, 0}) && !game.IsLandRouteAllowed(0, {1, 0}),
           "missing Domestic restricts only foreign destinations");
@@ -79,7 +79,7 @@ void route_limits() {
     game.water_refuel = 6;
     std::vector<Int> reports;
     player.range_changed = [&] { reports.push_back(game.GetWaterTileRange(0)); };
-    AdjustTradeRouteWaterRange water;
+    GameEffects::Effects::AdjustTradeRouteWaterRange water;
     check(water.Initialize(args) && water.Apply(player) && reports.empty(), "missing Amount has no signal");
     values.emplace_back("Amount", "49.75");
     check(water.Initialize(args) && water.Apply(player) && !water.SupportsRemove() && !water.Remove() &&
@@ -90,8 +90,8 @@ void route_limits() {
 }
 
 void restrictions() {
-    c6::Map map{12, 8, true, false};
-    Manager game{map};
+    GameCore::Map::IInstance map{12, 8, true, false};
+    GameCore::Trade::Manager game{map};
     auto& player = game.players[0];
     player.Initialize(0, true, {});
     game.players[1].Initialize(1, true, {});
@@ -102,7 +102,7 @@ void restrictions() {
         check(id == 0, "capacity report owner");
         capacities.push_back(player.capacity);
     };
-    AdjustTradeRouteCapacity capacity;
+    GameEffects::Effects::AdjustTradeRouteCapacity capacity;
     check(capacity.Initialize({}) && capacity.Apply(player, game) && capacities.empty() &&
           capacity.Initialize({.amount_q8 = -257}) && capacity.Apply(player, game) &&
           capacity.Remove(player, game) && capacities == std::vector<Int>{-2, 0},
@@ -110,7 +110,7 @@ void restrictions() {
 
     const CityID minor{2, 5};
     for (const auto to : {local, minor, foreign}) {
-        Route active;
+        GameCore::Trade::Route active;
         active.Initialize(to.owner, 10, {0, 15}, home, to, 6);
         active.SetResourceAttached(to.owner + 10, 4);
         game.graph.AddPath(home, to, {1, 2});
@@ -121,7 +121,7 @@ void restrictions() {
         check(to == home && type == from.owner + 10, "cleanup reverses the resource endpoints");
         ended.push_back(from.owner);
     };
-    TradeRouteDisable effect;
+    GameEffects::Effects::TradeRouteDisable effect;
     check(effect.Initialize({}) && effect.Apply(player, game) && ended.empty() &&
           effect.Initialize({.domestic = true, .international_majors = true, .international_minors = true}) &&
           effect.Apply(player, game) && ended == std::vector<Int>{1, 2, 0} &&
@@ -139,7 +139,7 @@ void restrictions() {
 }
 
 void route_state() {
-    Route route;
+    GameCore::Trade::Route route;
     check(route.GetID() == -1 && route.GetResourceTypeAttached() == -1 &&
           !route.GetResourceAmountAttached() && route.GetTraderUnit() == UnitID{}, "empty route");
     route.SetResourceAttached(8, -3);
@@ -155,61 +155,61 @@ void route_state() {
 }
 
 void city_bonuses() {
-    CityTrade c{home};
-    verify(AdjustCityTradeRouteYieldForDomestic{}, c, &CityRates::domestic, -512, true);
-    verify(AdjustCityTradeRouteYieldForInternational{}, c, &CityRates::international, -512, true);
-    verify(AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational{},
+    GameCore::City::Trade c{home};
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldForDomestic{}, c, &CityRates::domestic, -512, true);
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldForInternational{}, c, &CityRates::international, -512, true);
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational{},
            c, &CityRates::foreign_destination_luxury, -257, true);
-    verify(AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic{},
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic{},
            c, &CityRates::domestic_destination_strategic, -512, true);
-    verify(AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational{},
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational{},
            c, &CityRates::foreign_destination_strategic, -512, true);
-    verify(AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic{}, c, &CityRates::domestic_bonus, -512, true);
-    verify(AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational{},
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic{}, c, &CityRates::domestic_bonus, -512, true);
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational{},
            c, &CityRates::foreign_bonus, -257, true);
-    verify(AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational{},
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational{},
            c, &CityRates::foreign_luxury, -257, true);
-    verify(AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational{},
+    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational{},
            c, &CityRates::foreign_strategic, -257, true);
-    verify(AdjustCityYieldFromForeignTradeRoutesPassingThrough{}, c, &CityRates::per_foreign_route, -512, true);
-    verify(AdjustCityYieldPerMajorTradePartner{}, c, &CityRates::per_major_partner, -257, true);
-    verify(AdjustTradeRouteYieldFromOthers{}, c, &CityRates::receive_foreign, -257, false);
-    verify(AdjustTradeRouteYieldToOthers{}, c, &CityRates::give_domestic, -257, false, {.domestic = true});
-    verify(AdjustTradeRouteYieldToOthers{}, c, &CityRates::give_foreign, -257, false);
+    verify(GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough{}, c, &CityRates::per_foreign_route, -512, true);
+    verify(GameEffects::Effects::AdjustCityYieldPerMajorTradePartner{}, c, &CityRates::per_major_partner, -257, true);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldFromOthers{}, c, &CityRates::receive_foreign, -257, false);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &CityRates::give_domestic, -257, false, {.domestic = true});
+    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &CityRates::give_foreign, -257, false);
 
-    AdjustTradeRouteYieldFromOthers receive;
+    GameEffects::Effects::AdjustTradeRouteYieldFromOthers receive;
     constexpr Int low = std::numeric_limits<Int>::min();
     check(receive.Initialize({gold, low}) && !receive.Apply(c) && c.GetFlatYieldBonusFromOthers(gold) == low &&
           !receive.Remove(c) && !c.GetFlatYieldBonusFromOthers(gold), "Q8 minimum negation wraps");
 }
 
 void player_bonuses() {
-    c6::Map map{44, 26, true, false};
-    Manager g{map};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::Trade::Manager g{map};
     auto& p = g.players[0];
-    verify(AdjustCityStateTradeRouteDistrictYield{}, p, &PlayerRates::city_state_district, -512, true);
-    verify(AdjustCityStateTradeRouteFlatYield{}, p, &PlayerRates::city_state, -512, true);
-    verify(AdjustTradeRouteYield{}, p, &PlayerRates::flat, -512, false);
-    verify(AdjustTradeRouteYieldForDomestic{}, p, &PlayerRates::domestic, -512, false);
-    verify(AdjustTradeRouteYieldForDomestic{}, p, &PlayerRates::domestic_overseas,
+    verify(GameEffects::Effects::AdjustCityStateTradeRouteDistrictYield{}, p, &PlayerRates::city_state_district, -512, true);
+    verify(GameEffects::Effects::AdjustCityStateTradeRouteFlatYield{}, p, &PlayerRates::city_state, -512, true);
+    verify(GameEffects::Effects::AdjustTradeRouteYield{}, p, &PlayerRates::flat, -512, false);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldForDomestic{}, p, &PlayerRates::domestic, -512, false);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldForDomestic{}, p, &PlayerRates::domestic_overseas,
            -512, false, {.intercontinental = true});
-    verify(AdjustTradeRouteYieldForInternational{}, p, &PlayerRates::international, -512, false);
-    verify(AdjustTradeRouteYieldForInternational{}, p, &PlayerRates::international_overseas,
+    verify(GameEffects::Effects::AdjustTradeRouteYieldForInternational{}, p, &PlayerRates::international, -512, false);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldForInternational{}, p, &PlayerRates::international_overseas,
            -512, false, {.intercontinental = true});
-    verify(AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic{}, p, &PlayerRates::domestic_specialty, -257, false);
-    verify(AdjustTradeRouteYieldPerSpecialtyDistrictForInternational{},
+    verify(GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic{}, p, &PlayerRates::domestic_specialty, -257, false);
+    verify(GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational{},
            p, &PlayerRates::international_specialty, -257, true);
-    verify(AdjustPlayerTradeRouteDestinationYieldForAllyRoute{}, p, &PlayerRates::ally_destination, -257, false);
-    verify(AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute{},
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute{}, p, &PlayerRates::ally_destination, -257, false);
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForSuzerainRoute{},
            p, &PlayerRates::suzerain_destination, -257, false);
-    verify(AdjustPlayerTradeRouteOriginYieldForAllyRoute{}, p, &PlayerRates::ally_origin, -257, false);
-    verify(AdjustPlayerTradeRouteOriginYieldForSuzerainRoute{}, p, &PlayerRates::suzerain_origin, -257, false);
-    verify(AdjustPlayerTradeRouteYieldPerFollower{}, p, &PlayerRates::per_follower, -257, true);
-    verify(AdjustPlayerTradeRouteYieldPerPathTile{}, p, &PlayerRates::path_tile, -257, true);
-    verify(AdjustPlayerTradeRouteYieldPerPostInForeignCity{}, p, &PlayerRates::foreign_post, -512, true);
-    verify(AdjustPlayerTradeRouteYieldPerPostInOwnCity{}, p, &PlayerRates::own_post, -512, true);
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute{}, p, &PlayerRates::ally_origin, -257, false);
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute{}, p, &PlayerRates::suzerain_origin, -257, false);
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower{}, p, &PlayerRates::per_follower, -257, true);
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile{}, p, &PlayerRates::path_tile, -257, true);
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity{}, p, &PlayerRates::foreign_post, -512, true);
+    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity{}, p, &PlayerRates::own_post, -512, true);
 
-    AdjustPlayerProgressDiffTradeBonus progress;
+    GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus progress;
     g.players[1].technologies = 8;
     g.science = 3;
     p.progress_divisor = 10;
@@ -220,9 +220,9 @@ void player_bonuses() {
 }
 
 void route_endpoints() {
-    Route route;
+    GameCore::Trade::Route route;
     route.Initialize(1, 3, {0, 10}, home, foreign, 6);
-    AdjustTradeRouteYieldChange effect;
+    GameEffects::Effects::AdjustTradeRouteYieldChange effect;
     check(!effect.Initialize({.yield = gold, .amount_q8 = 512, .origin = true, .destination = true}) &&
           effect.amount == 2 && !effect.Initialize({.affect_origin = true}) && effect.yield == -1,
           "route effect rejects absent endpoint or yield after storing arguments");
@@ -241,9 +241,9 @@ void route_endpoints() {
 }
 
 void plot_bonuses() {
-    Player p;
+    GameCore::Player::Trade p;
     p.Initialize(0, true, {6, 4, 6});
-    AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity local_improvement;
+    GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity local_improvement;
     check(local_improvement.Initialize({.yield = gold, .amount_q8 = 511, .improvement = 3}) &&
           local_improvement.Apply(p) && p.GetInternationalYieldPerImprovementAtOrigin(gold, 3) == 256 &&
           local_improvement.Remove(p) && !p.GetInternationalYieldPerImprovementAtOrigin(gold, 3),
@@ -261,19 +261,19 @@ void plot_bonuses() {
                   !(p.*from)(gold, type) && !(p.*to)(gold, type), "plot effect endpoint selection");
         }
     };
-    verify_ends(AdjustPlayerTradeRouteYieldPerImprovementInTargetCity{},
-                &Player::GetOriginYieldPerImprovementAtDestination,
-                &Player::GetDestinationYieldPerImprovementAtDestination, 3);
-    verify_ends(AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic{},
-                &Player::GetOriginYieldPerTerrainForDomestic, &Player::GetDestinationYieldPerTerrainForDomestic, 5);
-    verify_ends(AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational{},
-                &Player::GetOriginYieldPerTerrainForInternational,
-                &Player::GetDestinationYieldPerTerrainForInternational, 5);
+    verify_ends(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity{},
+                &GameCore::Player::Trade::GetOriginYieldPerImprovementAtDestination,
+                &GameCore::Player::Trade::GetDestinationYieldPerImprovementAtDestination, 3);
+    verify_ends(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic{},
+                &GameCore::Player::Trade::GetOriginYieldPerTerrainForDomestic, &GameCore::Player::Trade::GetDestinationYieldPerTerrainForDomestic, 5);
+    verify_ends(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational{},
+                &GameCore::Player::Trade::GetOriginYieldPerTerrainForInternational,
+                &GameCore::Player::Trade::GetDestinationYieldPerTerrainForInternational, 5);
 }
 
 void percentages() {
-    Player p;
-    AdjustPlayerTradeRouteYieldModifier ends;
+    GameCore::Player::Trade p;
+    GameEffects::Effects::AdjustPlayerTradeRouteYieldModifier ends;
     for (int mask : {0, 1, 2, 3}) {
         const bool origin = mask & 1, destination = mask & 2;
         check(ends.Initialize({.yield = gold, .amount_q8 = -3 * 256 + 51,
@@ -284,7 +284,7 @@ void percentages() {
               p.GetDestinationYieldModifier(gold) == 256, "floor percentage before signed division");
     }
 
-    AdjustPlayerInternationalTradeRouteYieldModifier international;
+    GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier international;
     check(international.Initialize({gold, -1, gold, 0, 1}, {199, 3000, 199, -399}) &&
           international.Apply(p) && p.GetInternationalYieldModifier(gold) == 258 &&
           p.GetInternationalYieldModifier(0) == 253 && p.GetInternationalYieldModifier(1) == 256 &&
@@ -298,8 +298,8 @@ void percentages() {
 }
 
 void live_yields() {
-    c6::Map map{44, 26, true, false};
-    Manager g{map};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::Trade::Manager g{map};
     g.cities = {{home, 0}, {local, 2}, {foreign, 4}};
     auto& a = g.cities[0];
     auto& b = g.cities[1];
@@ -308,18 +308,18 @@ void live_yields() {
     c.luxury = 2;
     auto& p = g.players[0];
     g.players[1].major = true;
-    Route route;
+    GameCore::Trade::Route route;
     route.Initialize(1, 0, {0, 10}, home, foreign, 6);
     g.graph.AddPath(home, foreign, {0, 1, 2, 3, 4});
     g.graph.AddRoute(home, foreign, route);
     auto& active = *g.graph.EditRoute(home, foreign);
 
-    AdjustTradeRouteYield flat;
-    AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational bonus;
-    AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational luxury;
-    AdjustTradeRouteYieldToOthers gift;
-    AdjustTradeRouteYieldFromOthers receive;
-    AdjustTradeRouteYieldChange ends;
+    GameEffects::Effects::AdjustTradeRouteYield flat;
+    GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational bonus;
+    GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational luxury;
+    GameEffects::Effects::AdjustTradeRouteYieldToOthers gift;
+    GameEffects::Effects::AdjustTradeRouteYieldFromOthers receive;
+    GameEffects::Effects::AdjustTradeRouteYieldChange ends;
     check(flat.Initialize({gold, 511}) && !flat.Apply(p) &&
           bonus.Initialize({gold, 35}) && bonus.Apply(a) && luxury.Initialize({gold, 19}) && luxury.Apply(a) &&
           gift.Initialize({gold, 7}) && !gift.Apply(c) && receive.Initialize({gold, 51}) && !receive.Apply(c) &&

@@ -9,18 +9,18 @@
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include <vector>
 
-namespace c6::deals { struct Instance; struct Item; }
-namespace c6::combat { struct ProposedCombat; struct MeleeUnit; }
+namespace GameCore::Diplomacy::Deal { struct Instance; }
+namespace GameCore::Diplomacy::Deal::Item { struct Instance; }
+namespace Simulation::Combat { struct ProposedCombat; struct MeleeUnit; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Player { struct Stats; }
 
-namespace c6::found_city { struct Record; }
-namespace c6::stats { struct Stats; }
+namespace Simulation::Emergency {
 
-namespace c6::emergency {
-
-using congress::Int;
-using congress::Hash;
-using Instance = congress::Emergency;
-using City = found_city::Record;
+using Congress::Int;
+using Congress::Hash;
+using Instance = GameCore::Emergency::Instance;
+using City = GameCore::City::Instance;
 
 struct Reward {
     bool success;
@@ -45,15 +45,23 @@ enum class Signal { started, ended, rejected, member_lost };
 inline constexpr Hash start_event = 0x5a1081ff, member_end = 0x697de853,
                       target_end = 0xe0e14d36, update_event = 0x219c09b6;
 
+}
+
+namespace GameCore::Emergency {
+
 struct EmergencySignal {
-    Int target, type, start, player;
-    Hash event;
-    EmergencySignal(Int player, const Instance&, Hash event);
+    Simulation::Emergency::Int target, type, start, player;
+    Simulation::Emergency::Hash event;
+    EmergencySignal(Simulation::Emergency::Int player, const Simulation::Emergency::Instance&, Simulation::Emergency::Hash event);
 
 public:
     // XP2 declaration 0x293a520
     static void Construct();
 };
+
+} // namespace GameCore::Emergency
+
+namespace Simulation::Emergency {
 
 struct Modifier {
     Hash id;
@@ -74,8 +82,8 @@ struct Effects {
 };
 
 struct UnitView {
-    const movement::Unit& unit;
-    const skip_turn::Operations& operations;
+    const Simulation::Movement::Unit& unit;
+    const SkipTurn::Operations& operations;
 };
 
 struct ScoreSource {
@@ -95,166 +103,170 @@ struct ScoreRule {
 };
 
 struct CombatResult {
-    const combat::ProposedCombat& participants;
+    const Combat::ProposedCombat& participants;
     Hash versus;
     bool city_center = false;
 };
 
 struct Events {
-    requirements::Signal<Int, const City*> occupied, liberated, captured;
-    requirements::Signal<const City*, bool> built;
-    requirements::Signal<const City*, Int, Int> converted;
-    requirements::Signal<Int, Int> spying;
-    requirements::Signal<const initialization::Player*, const PlotCoord&, GameCore::WMDTypes> nuclear;
-    requirements::Signal<Int> destroyed, player_turn;
-    requirements::Signal<Int, Int, Hash, bool> declaration;
-    requirements::Signal<Hash, Int, Hash, Hash, Hash> damage;
-    requirements::Signal<> congress;
-    requirements::Signal<Hash> turn;
-    requirements::Signal<const City&, std::optional<Hash>> project;
-    requirements::Signal<Int, Int, const deals::Instance&> gift;
-    requirements::Signal<Int, Int, const deals::Item&> reneged;
-    requirements::Signal<const CombatResult&> combat;
-    requirements::Signal<Int, std::optional<Hash>, Int, Int> points;
-    requirements::Signal<const combat::MeleeUnit&> sacrificed;
-    requirements::Signal<Int, Int, Int> started, ended;
-    const initialization::Initializer* game = nullptr; // Live roster and map for city selection.
+    Requirements::Signal<Int, const City*> occupied, liberated, captured;
+    Requirements::Signal<const City*, bool> built;
+    Requirements::Signal<const City*, Int, Int> converted;
+    Requirements::Signal<Int, Int> spying;
+    Requirements::Signal<const GameCore::Player::Instance*, const PlotCoord&, GameCore::WMDTypes> nuclear;
+    Requirements::Signal<Int> destroyed, player_turn;
+    Requirements::Signal<Int, Int, Hash, bool> declaration;
+    Requirements::Signal<Hash, Int, Hash, Hash, Hash> damage;
+    Requirements::Signal<> congress;
+    Requirements::Signal<Hash> turn;
+    Requirements::Signal<const City&, std::optional<Hash>> project;
+    Requirements::Signal<Int, Int, const GameCore::Diplomacy::Deal::Instance&> gift;
+    Requirements::Signal<Int, Int, const GameCore::Diplomacy::Deal::Item::Instance&> reneged;
+    Requirements::Signal<const CombatResult&> combat;
+    Requirements::Signal<Int, std::optional<Hash>, Int, Int> points;
+    Requirements::Signal<const Combat::MeleeUnit&> sacrificed;
+    Requirements::Signal<Int, Int, Int> started, ended;
+    const Initialization::Initializer* game = nullptr; // Live roster and map for city selection.
 };
 
+}
+
+namespace GameCore::Emergency {
+
 struct Manager {
-    congress::Manager& congress;
-    diplomacy::Manager& diplomacy;
+    GameCore::Congress::Manager& congress;
+    GameCore::Diplomacy::Manager& diplomacy;
     bool enabled = true;
-    eras::Speed speed{};
-    std::map<Int, Definition> definitions{};
-    std::map<Int, diplomacy::PlayerDiplomacy*> relations{};
-    std::set<std::pair<Int, Int>> friendships{};
-    std::map<Int, stats::Stats*> stats{};
-    std::map<Int, const score::Player*> scores{};
-    std::map<Int, Int> teams{};
-    std::function<const found_city::Record*(Hash plot)> city_at{};
-    std::function<std::optional<Hash>(Int player)> capital_plot{};
-    std::function<Int(Int player)> religion_created{};
-    std::set<Int> minors{};
-    std::function<const City*(Int player)> holy_city{};
-    std::function<std::string(Int player)> player_name{}, religion_name{};
-    const diplomacy::DiplomaticRelations* diplomatic_relations = nullptr;
-    Int aid_damage_min = 4;
-    std::optional<Int> military_aid_min{};
+    Simulation::Eras::Speed speed{};
+    std::map<Simulation::Emergency::Int, Simulation::Emergency::Definition> definitions{};
+    std::map<Simulation::Emergency::Int, GameCore::Player::Diplomacy*> relations{};
+    std::set<std::pair<Simulation::Emergency::Int, Simulation::Emergency::Int>> friendships{};
+    std::map<Simulation::Emergency::Int, GameCore::Player::Stats*> stats{};
+    std::map<Simulation::Emergency::Int, const Simulation::Score::Player*> scores{};
+    std::map<Simulation::Emergency::Int, Simulation::Emergency::Int> teams{};
+    std::function<const GameCore::City::Instance*(Simulation::Emergency::Hash plot)> city_at{};
+    std::function<std::optional<Simulation::Emergency::Hash>(Simulation::Emergency::Int player)> capital_plot{};
+    std::function<Simulation::Emergency::Int(Simulation::Emergency::Int player)> religion_created{};
+    std::set<Simulation::Emergency::Int> minors{};
+    std::function<const Simulation::Emergency::City*(Simulation::Emergency::Int player)> holy_city{};
+    std::function<std::string(Simulation::Emergency::Int player)> player_name{}, religion_name{};
+    const GameCore::Game::DiplomaticRelations* diplomatic_relations = nullptr;
+    Simulation::Emergency::Int aid_damage_min = 4;
+    std::optional<Simulation::Emergency::Int> military_aid_min{};
     std::list<EmergencySignal> signals{};
-    Effects effects{};
-    Events* events = nullptr;
+    Simulation::Emergency::Effects effects{};
+    Simulation::Emergency::Events* events = nullptr;
     // Subscriptions borrow the loaded rules and the event source until disconnected.
-    std::list<ScoreRule> score_rules{};
-    std::map<Int, std::vector<UnitView>> units{};
-    std::function<std::optional<Int>(PlotCoord)> plot_owner{};
-    std::function<const City*(PlotCoord)> owning_city{};
-    std::function<Int()> worst_last_turn{};
-    std::function<void(Hash, Int, Int)> project_report{};
-    std::vector<requirements::Unsubscribe> triggers{}, score_handles{};
-    requirements::Unsubscribe destroyed{}, player_turn{};
+    std::list<Simulation::Emergency::ScoreRule> score_rules{};
+    std::map<Simulation::Emergency::Int, std::vector<Simulation::Emergency::UnitView>> units{};
+    std::function<std::optional<Simulation::Emergency::Int>(Simulation::PlotCoord)> plot_owner{};
+    std::function<const Simulation::Emergency::City*(Simulation::PlotCoord)> owning_city{};
+    std::function<Simulation::Emergency::Int()> worst_last_turn{};
+    std::function<void(Simulation::Emergency::Hash, Simulation::Emergency::Int, Simulation::Emergency::Int)> project_report{};
+    std::vector<Simulation::Requirements::Unsubscribe> triggers{}, score_handles{};
+    Simulation::Requirements::Unsubscribe destroyed{}, player_turn{};
 
     // Keep both referenced managers at stable addresses throughout the binding.
-    Manager(congress::Manager&, diplomacy::Manager&);
+    Manager(GameCore::Congress::Manager&, GameCore::Diplomacy::Manager&);
     ~Manager();
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
 
     // Initialize a supplied emergency in insertion order, including duration
     // and hostility for the existing Congress ballot implementation.
-    static const Manager* Get(const components::Game&);
-    [[nodiscard]] Events* EditParent();
-    [[nodiscard]] const Definition* At(Hash index) const;
-    [[nodiscard]] const Definition* Find(Hash hash_or_index) const;
-    [[nodiscard]] Hash size() const;
-    [[nodiscard]] Hash GetCount() const;
-    [[nodiscard]] Int FindEmergencyIndex(Hash value) const;
-    Instance& add(Int target, Int type);
-    void StartEmergency(Int target, Int type, Int turn, const std::function<void(Instance&)>& setup);
-    void ExpandEmergencyInvitees(Instance*);
-    void PrepareEmergencyForCongress(Int target, Int type);
-    void RejectEmergency(Int player, Int target, Int type);
-    void PlayerGlancedAtEmergency(Int player, Instance*);
-    [[nodiscard]] bool GetNextEmergencyThatNeedsPlayerAttention(Int player, Int& target, Int& type) const;
-    void DoTurn(Int turn);
-    [[nodiscard]] Int ConfirmEmergency(const Instance*, bool check_goal) const;
-    void FillEmergency(Instance*);
-    void ApplyEmergency(Instance*);
-    void RemoveEmergency(Instance*, bool success, Int turn);
-    void ApplyBuffs(Instance*);
-    void RemoveBuffs(Instance*);
-    void ApplyRewards(Instance*, bool success);
-    void ApplyPeace(Instance*);
-    void ApplyWar(Instance*);
-    void ApplyNotDeclaredFriends(Instance*);
-    void ApplyOpenBorders(Instance*);
-    void RemoveOpenBorders(Instance*);
-    void ApplySharedVis(Instance*);
-    void RemoveSharedVis(Instance*);
-    void TargetNeedsToLookAtEmergency(Instance*);
-    void MembersNeedToLookAtEmergency(Instance*);
-    void OnPlayerTurnStarted(Int player);
-    void OnPlayerDestroyed(Int player);
-    void ApplyFunctionToMatchingEmergencies(Int type, const std::function<void(Instance&)>&);
-    void CheckMilitaryAllianceStart(Int previous, Int owner, const City* city, Int type);
-    void SetMilitaryData(Instance& e, const City& city);
-    void CheckSettlementAllianceStart(const City* city, bool, Int type);
-    void SetSettlementData(Instance& e, const City& city);
-    void CheckCityStateStart(Int previous, const City* city, Int type);
-    void SetCityStateData(Instance& e, const City& city);
-    void CheckReligiousStart(const City* city, Int, Int next, Int type);
-    void SetReligiousData(Instance& e, const City& city);
-    void CheckSpyingStart(Int spy, Int victim, Int type);
-    void SetSpyingData(Instance& e);
-    void CheckBackstabStart(Int attacker, Int victim, Int type, Hash war);
-    void SetBackstabData(Instance& e, Int victim);
-    void CheckAidRequestStart(Int player, Hash first, Hash second, Hash third, Int type);
-    void SetAidData(Instance& e, Int player);
-    void CheckMilitaryAidStart(Int attacker, Int victim, Int type, Hash);
-    void SetMilitaryAidData(Instance& e, Int victim);
-    void CheckInjectionStart(Int type);
-    void SetInjectionData(Instance& e);
-    void CheckMilitaryAllianceGoal(Int previous, const City* city, Int type);
-    void MarkMilitaryGoal(Instance& e, Int previous, const City& city);
-    void CheckCityStateGoal(const City* city, Int type);
-    void MarkCityStateGoal(Instance& e, const City& city);
-    void CheckReligiousGoal(const City* city, Int previous, Int next, Int type);
-    void MarkReligiousGoal(Instance& e, const City& city, Int previous, Int next);
-    void Initialize(Events* parent);
-    void OnOccupation(Int previous, const City& city, Int type);
-    void OnDamage(Int player, Hash a, Hash b, Hash c, Int type);
-    void OnOccupationGoal(Int previous, const City* city, Int type);
-    void OnTurnStarted(Int player);
+    static const Manager* Get(const Simulation::Components::Game&);
+    [[nodiscard]] Simulation::Emergency::Events* EditParent();
+    [[nodiscard]] const Simulation::Emergency::Definition* At(Simulation::Emergency::Hash index) const;
+    [[nodiscard]] const Simulation::Emergency::Definition* Find(Simulation::Emergency::Hash hash_or_index) const;
+    [[nodiscard]] Simulation::Emergency::Hash size() const;
+    [[nodiscard]] Simulation::Emergency::Hash GetCount() const;
+    [[nodiscard]] Simulation::Emergency::Int FindEmergencyIndex(Simulation::Emergency::Hash value) const;
+    Simulation::Emergency::Instance& add(Simulation::Emergency::Int target, Simulation::Emergency::Int type);
+    void StartEmergency(Simulation::Emergency::Int target, Simulation::Emergency::Int type, Simulation::Emergency::Int turn, const std::function<void(Simulation::Emergency::Instance&)>& setup);
+    void ExpandEmergencyInvitees(Simulation::Emergency::Instance*);
+    void PrepareEmergencyForCongress(Simulation::Emergency::Int target, Simulation::Emergency::Int type);
+    void RejectEmergency(Simulation::Emergency::Int player, Simulation::Emergency::Int target, Simulation::Emergency::Int type);
+    void PlayerGlancedAtEmergency(Simulation::Emergency::Int player, Simulation::Emergency::Instance*);
+    [[nodiscard]] bool GetNextEmergencyThatNeedsPlayerAttention(Simulation::Emergency::Int player, Simulation::Emergency::Int& target, Simulation::Emergency::Int& type) const;
+    void DoTurn(Simulation::Emergency::Int turn);
+    [[nodiscard]] Simulation::Emergency::Int ConfirmEmergency(const Simulation::Emergency::Instance*, bool check_goal) const;
+    void FillEmergency(Simulation::Emergency::Instance*);
+    void ApplyEmergency(Simulation::Emergency::Instance*);
+    void RemoveEmergency(Simulation::Emergency::Instance*, bool success, Simulation::Emergency::Int turn);
+    void ApplyBuffs(Simulation::Emergency::Instance*);
+    void RemoveBuffs(Simulation::Emergency::Instance*);
+    void ApplyRewards(Simulation::Emergency::Instance*, bool success);
+    void ApplyPeace(Simulation::Emergency::Instance*);
+    void ApplyWar(Simulation::Emergency::Instance*);
+    void ApplyNotDeclaredFriends(Simulation::Emergency::Instance*);
+    void ApplyOpenBorders(Simulation::Emergency::Instance*);
+    void RemoveOpenBorders(Simulation::Emergency::Instance*);
+    void ApplySharedVis(Simulation::Emergency::Instance*);
+    void RemoveSharedVis(Simulation::Emergency::Instance*);
+    void TargetNeedsToLookAtEmergency(Simulation::Emergency::Instance*);
+    void MembersNeedToLookAtEmergency(Simulation::Emergency::Instance*);
+    void OnPlayerTurnStarted(Simulation::Emergency::Int player);
+    void OnPlayerDestroyed(Simulation::Emergency::Int player);
+    void ApplyFunctionToMatchingEmergencies(Simulation::Emergency::Int type, const std::function<void(Simulation::Emergency::Instance&)>&);
+    void CheckMilitaryAllianceStart(Simulation::Emergency::Int previous, Simulation::Emergency::Int owner, const Simulation::Emergency::City* city, Simulation::Emergency::Int type);
+    void SetMilitaryData(Simulation::Emergency::Instance& e, const Simulation::Emergency::City& city);
+    void CheckSettlementAllianceStart(const Simulation::Emergency::City* city, bool, Simulation::Emergency::Int type);
+    void SetSettlementData(Simulation::Emergency::Instance& e, const Simulation::Emergency::City& city);
+    void CheckCityStateStart(Simulation::Emergency::Int previous, const Simulation::Emergency::City* city, Simulation::Emergency::Int type);
+    void SetCityStateData(Simulation::Emergency::Instance& e, const Simulation::Emergency::City& city);
+    void CheckReligiousStart(const Simulation::Emergency::City* city, Simulation::Emergency::Int, Simulation::Emergency::Int next, Simulation::Emergency::Int type);
+    void SetReligiousData(Simulation::Emergency::Instance& e, const Simulation::Emergency::City& city);
+    void CheckSpyingStart(Simulation::Emergency::Int spy, Simulation::Emergency::Int victim, Simulation::Emergency::Int type);
+    void SetSpyingData(Simulation::Emergency::Instance& e);
+    void CheckBackstabStart(Simulation::Emergency::Int attacker, Simulation::Emergency::Int victim, Simulation::Emergency::Int type, Simulation::Emergency::Hash war);
+    void SetBackstabData(Simulation::Emergency::Instance& e, Simulation::Emergency::Int victim);
+    void CheckAidRequestStart(Simulation::Emergency::Int player, Simulation::Emergency::Hash first, Simulation::Emergency::Hash second, Simulation::Emergency::Hash third, Simulation::Emergency::Int type);
+    void SetAidData(Simulation::Emergency::Instance& e, Simulation::Emergency::Int player);
+    void CheckMilitaryAidStart(Simulation::Emergency::Int attacker, Simulation::Emergency::Int victim, Simulation::Emergency::Int type, Simulation::Emergency::Hash);
+    void SetMilitaryAidData(Simulation::Emergency::Instance& e, Simulation::Emergency::Int victim);
+    void CheckInjectionStart(Simulation::Emergency::Int type);
+    void SetInjectionData(Simulation::Emergency::Instance& e);
+    void CheckMilitaryAllianceGoal(Simulation::Emergency::Int previous, const Simulation::Emergency::City* city, Simulation::Emergency::Int type);
+    void MarkMilitaryGoal(Simulation::Emergency::Instance& e, Simulation::Emergency::Int previous, const Simulation::Emergency::City& city);
+    void CheckCityStateGoal(const Simulation::Emergency::City* city, Simulation::Emergency::Int type);
+    void MarkCityStateGoal(Simulation::Emergency::Instance& e, const Simulation::Emergency::City& city);
+    void CheckReligiousGoal(const Simulation::Emergency::City* city, Simulation::Emergency::Int previous, Simulation::Emergency::Int next, Simulation::Emergency::Int type);
+    void MarkReligiousGoal(Simulation::Emergency::Instance& e, const Simulation::Emergency::City& city, Simulation::Emergency::Int previous, Simulation::Emergency::Int next);
+    void Initialize(Simulation::Emergency::Events* parent);
+    void OnOccupation(Simulation::Emergency::Int previous, const Simulation::Emergency::City& city, Simulation::Emergency::Int type);
+    void OnDamage(Simulation::Emergency::Int player, Simulation::Emergency::Hash a, Simulation::Emergency::Hash b, Simulation::Emergency::Hash c, Simulation::Emergency::Int type);
+    void OnOccupationGoal(Simulation::Emergency::Int previous, const Simulation::Emergency::City* city, Simulation::Emergency::Int type);
+    void OnTurnStarted(Simulation::Emergency::Int player);
     void Uninitialize();
     void Reset();
     void DetachScoreListeners();
-    void ScoreOnProjectComplete(const City& city, std::optional<Hash> project, const ScoreRule& rule);
-    void ScoreOnAttackedEnemyCity(const CombatResult& result, const ScoreSource& source);
-    void ScoreOnKilledEnemy(const CombatResult& result, const ScoreSource& source);
-    void ScoreOnReligionAttack(const CombatResult& result, const ScoreSource& source);
-    void ScoreOnReligionInEnemyTerritory(const ScoreSource& source);
-    void ScoreOnGoldPerTurn(Int from, Int to, const deals::Instance& deal, const ScoreSource& source);
-    void ScoreOnGoldPerTurnReneged(Int from, Int to, const deals::Item& item, const ScoreSource& source);
-    void ScoreOnGoldFromDeal(Int, Int, const deals::Instance& deal, const ScoreSource& source);
-    void ScoreOnAtWarPerTurn(const ScoreSource& source);
-    void ScoreOnSacrificedUnit(const combat::MeleeUnit& unit, const ScoreSource& source);
-    void ScoreOnGreatPersonPoints(Int player, std::optional<Hash> kind, Int amount, const ScoreRule& rule);
+    void ScoreOnProjectComplete(const Simulation::Emergency::City& city, std::optional<Simulation::Emergency::Hash> project, const Simulation::Emergency::ScoreRule& rule);
+    void ScoreOnAttackedEnemyCity(const Simulation::Emergency::CombatResult& result, const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnKilledEnemy(const Simulation::Emergency::CombatResult& result, const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnReligionAttack(const Simulation::Emergency::CombatResult& result, const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnReligionInEnemyTerritory(const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnGoldPerTurn(Simulation::Emergency::Int from, Simulation::Emergency::Int to, const GameCore::Diplomacy::Deal::Instance& deal, const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnGoldPerTurnReneged(Simulation::Emergency::Int from, Simulation::Emergency::Int to, const GameCore::Diplomacy::Deal::Item::Instance& item, const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnGoldFromDeal(Simulation::Emergency::Int, Simulation::Emergency::Int, const GameCore::Diplomacy::Deal::Instance& deal, const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnAtWarPerTurn(const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnSacrificedUnit(const Simulation::Combat::MeleeUnit& unit, const Simulation::Emergency::ScoreSource& source);
+    void ScoreOnGreatPersonPoints(Simulation::Emergency::Int player, std::optional<Simulation::Emergency::Hash> kind, Simulation::Emergency::Int amount, const Simulation::Emergency::ScoreRule& rule);
     void AttachScoreListeners();
-    void OnMilitaryTurn(const ScoreSource& source, Hash);
-    void OnBuildingTurn(const ScoreSource& source, Hash);
-    void OnDistrictTurn(const ScoreSource& source, Hash);
-    void CheckNewReligiousGoal(Int type, Hash event_turn, Int current_turn);
-    void CheckReligiousProgress(Instance&, Hash event_turn, Int current_turn);
-    void ChangePlayerScore(Int player, Int target, Int type, Int amount);
-    void ChangePlayerScore(Int player, Int type, Int amount);
-    void ScoreOnMilitaryInEnemyTerritory(const ScoreSource&,
-        const std::map<Int, std::vector<UnitView>>& units,
-        const std::function<std::optional<Int>(PlotCoord)>& plot_owner);
-    void ScoreOnFavorPerTurn(const ScoreSource&);
-    void ScoreOnCO2PerTurn(const ScoreSource&, Int worst_last_turn);
-    void ScoreOnBadCO2PerTurn(const ScoreSource&);
-    void ScoreFromBuilding(const ScoreSource&);
-    void ScoreFromDistrict(const ScoreSource&);
+    void OnMilitaryTurn(const Simulation::Emergency::ScoreSource& source, Simulation::Emergency::Hash);
+    void OnBuildingTurn(const Simulation::Emergency::ScoreSource& source, Simulation::Emergency::Hash);
+    void OnDistrictTurn(const Simulation::Emergency::ScoreSource& source, Simulation::Emergency::Hash);
+    void CheckNewReligiousGoal(Simulation::Emergency::Int type, Simulation::Emergency::Hash event_turn, Simulation::Emergency::Int current_turn);
+    void CheckReligiousProgress(Simulation::Emergency::Instance&, Simulation::Emergency::Hash event_turn, Simulation::Emergency::Int current_turn);
+    void ChangePlayerScore(Simulation::Emergency::Int player, Simulation::Emergency::Int target, Simulation::Emergency::Int type, Simulation::Emergency::Int amount);
+    void ChangePlayerScore(Simulation::Emergency::Int player, Simulation::Emergency::Int type, Simulation::Emergency::Int amount);
+    void ScoreOnMilitaryInEnemyTerritory(const Simulation::Emergency::ScoreSource&,
+        const std::map<Simulation::Emergency::Int, std::vector<Simulation::Emergency::UnitView>>& units,
+        const std::function<std::optional<Simulation::Emergency::Int>(Simulation::PlotCoord)>& plot_owner);
+    void ScoreOnFavorPerTurn(const Simulation::Emergency::ScoreSource&);
+    void ScoreOnCO2PerTurn(const Simulation::Emergency::ScoreSource&, Simulation::Emergency::Int worst_last_turn);
+    void ScoreOnBadCO2PerTurn(const Simulation::Emergency::ScoreSource&);
+    void ScoreFromBuilding(const Simulation::Emergency::ScoreSource&);
+    void ScoreFromDistrict(const Simulation::Emergency::ScoreSource&);
 
 public:
     // XP2 declaration 0x292a450
@@ -262,11 +274,11 @@ public:
     // XP2 declaration 0x292a620
     // XP2 declaration 0x292a680
     void Destruct();
-    [[nodiscard]] const Events* GetParent() const;
-    void CheckNuclearStart(const initialization::Player*, const PlotCoord&, Int type);
-    static void SetNuclearData(Instance&);
-    static bool LowerLoyalty(const City*, const City*);
-    void GetLowestLoyaltyCities(std::vector<Hash>& sortedCities, Hash numCities, GameCore::PlayerTypes player) const;
+    [[nodiscard]] const Simulation::Emergency::Events* GetParent() const;
+    void CheckNuclearStart(const GameCore::Player::Instance*, const Simulation::PlotCoord&, Simulation::Emergency::Int type);
+    static void SetNuclearData(Simulation::Emergency::Instance&);
+    static bool LowerLoyalty(const Simulation::Emergency::City*, const Simulation::Emergency::City*);
+    void GetLowestLoyaltyCities(std::vector<Simulation::Emergency::Hash>& sortedCities, Simulation::Emergency::Hash numCities, GameCore::PlayerTypes player) const;
 };
 
-} // namespace c6::emergency
+} // namespace GameCore::Emergency

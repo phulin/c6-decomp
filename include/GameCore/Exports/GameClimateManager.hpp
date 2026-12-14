@@ -11,8 +11,8 @@ public:
     static void operator delete(void * p);
     // XP2 declaration 0x2c86ef0
     static void* operator new(size_t bytes);
-    explicit GameClimateManager(const c6::climate::Manager* live);
-    explicit GameClimateManager(const c6::climate::Manager& snapshot);
+    explicit GameClimateManager(const GameCore::Game::Climate::Manager* live);
+    explicit GameClimateManager(const GameCore::Game::Climate::Manager& snapshot);
     ~GameClimateManager();
     // XP2 declaration 0x2c86f90
     virtual void * QueryInterface(::Types::GUID guidInterface);
@@ -107,7 +107,7 @@ protected:
     unsigned int DecrementReference();
 private:
     const GameCore::Game::Climate::Manager * m_pkInstance;  // 0x8
-    const c6::climate::Manager* m_pkCacheInstance;  // 0x10
+    const GameCore::Game::Climate::Manager* m_pkCacheInstance;  // 0x10
     unsigned int m_uiRefCount = 0;  // 0x18
 };
 

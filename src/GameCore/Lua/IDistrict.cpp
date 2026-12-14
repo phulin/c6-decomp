@@ -105,7 +105,7 @@ int32_t IDistrict::lGetCity(lua_State* L) {
     if (!district) return 0;
     auto* world = ScriptMapBindings::Get(L).districts;
     if (!world) return luaL_error(L, "Missing district manager.");
-    ICity::Push(L, const_cast<c6::found_city::Record*>(district->GetCity(*world)));
+    ICity::Push(L, const_cast<GameCore::City::Instance*>(district->GetCity(*world)));
     return 1;
 }
 
@@ -170,17 +170,17 @@ int32_t IDistrict::lGetY(lua_State* L) {
 
 // Linux XP2 RVA 0x2cabf60
 int32_t IDistrict::lGetID(lua_State* L) {
-    return BasicLuaMethod(L, &c6::DistrictWork::GetID);
+    return BasicLuaMethod(L, &Simulation::DistrictWork::GetID);
 }
 
 // Linux XP2 RVA 0x2cabf70
 int32_t IDistrict::lIsComplete(lua_State* L) {
-    return BasicLuaMethod(L, &c6::DistrictWork::IsComplete);
+    return BasicLuaMethod(L, &Simulation::DistrictWork::IsComplete);
 }
 
 // Linux XP2 RVA 0x2cabf80
 int32_t IDistrict::lIsPillaged(lua_State* L) {
-    return BasicLuaMethod(L, &c6::DistrictWork::IsPillaged);
+    return BasicLuaMethod(L, &Simulation::DistrictWork::IsPillaged);
 }
 
 // Linux XP2 RVA 0x2cabf90
@@ -192,7 +192,7 @@ int32_t IDistrict::lGetOwner(lua_State* L) {
 
 // Linux XP2 RVA 0x2cabfa0
 int32_t IDistrict::lGetType(lua_State* L) {
-    return BasicLuaMethod(L, &c6::DistrictWork::GetType);
+    return BasicLuaMethod(L, &Simulation::DistrictWork::GetType);
 }
 
 // Linux XP2 RVA 0x2cabfb0

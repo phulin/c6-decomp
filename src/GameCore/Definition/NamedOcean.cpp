@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedOcean.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void NamedOcean::SetName(const char* name) {
 // Linux XP2 RVA 0x2203e50
 void NamedOcean::SetNamedOceanType(const char* namedOceanType) {
     m_NamedOceanType = namedOceanType ? namedOceanType : "";
-    m_NamedOceanTypeHash = namedOceanType ? c6::initialization::MakeHash(namedOceanType) : 0;
+    m_NamedOceanTypeHash = namedOceanType ? GameCore::Utilities::MakeHash(namedOceanType) : 0;
 }
 
 // Linux XP2 RVA 0x2240330

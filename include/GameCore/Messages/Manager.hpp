@@ -10,15 +10,16 @@
 #include <deque>
 #include <sstream>
 
-namespace c6::deals { struct Context; }
-namespace c6::deal_messages { struct DiplomacyDeal; }
-namespace c6::victory { class VictoryManager; }
-namespace c6::unit_operations { struct Cache; }
-namespace c6::unit_commands { struct Cache; struct Codec; }
-namespace c6::city_operations { struct Cache; struct Codec; }
-namespace c6::city_command_requests { struct World; }
+namespace Simulation::Deals { struct Context; }
+namespace GameCore::Messages { struct DiplomacyDeal; }
+namespace GameCore::Game { class VictoryManager; }
+namespace Simulation::UnitOperations { struct Cache; }
+namespace GameCore::Cache::Unit { struct Manager; }
+namespace Simulation::UnitCommands { struct Codec; }
+namespace Simulation::CityOperations { struct Cache; struct Codec; }
+namespace Simulation::CityCommandRequests { struct World; }
 
-namespace c6::messages {
+namespace Simulation::Messages {
 
 using Id = std::int32_t;
 using Hash = std::uint32_t;
@@ -30,8 +31,12 @@ struct PauseState {
     void SetPaused(bool);
 };
 
+}
+
+namespace GameCore::Messages {
+
 struct GamePaused {
-    static constexpr Hash type = 0x49b42291;
+    static constexpr Simulation::Messages::Hash type = 0x49b42291;
     bool paused;
 
     GamePaused();
@@ -41,7 +46,7 @@ struct GamePaused {
     bool GetUnreadiesTurn() const;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    void Execute(PauseState&) const;
+    void Execute(Simulation::Messages::PauseState&) const;
 
 public:
     // XP2 declaration 0x2d23190
@@ -51,18 +56,18 @@ public:
 };
 
 struct PlayerRetire {
-    static constexpr Hash type = 0xf0580a78;
-    Id player;
+    static constexpr Simulation::Messages::Hash type = 0xf0580a78;
+    Simulation::Messages::Id player;
 
     PlayerRetire();
-    explicit PlayerRetire(Id);
-    void Init(Id);
+    explicit PlayerRetire(Simulation::Messages::Id);
+    void Init(Simulation::Messages::Id);
     static std::string_view GetInstanceName();
     static std::unique_ptr<PlayerRetire> CreateMessage();
     bool GetUnreadiesTurn() const;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    void Execute(victory::VictoryManager&) const;
+    void Execute(GameCore::Game::VictoryManager&) const;
 
 public:
     // XP2 declaration 0x2d27080
@@ -72,20 +77,20 @@ public:
 };
 
 struct GameUpdate {
-    static constexpr Hash type = 0x5851cc3b;
-    Id player = -1;
-    Hash count = 0;
+    static constexpr Simulation::Messages::Hash type = 0x5851cc3b;
+    Simulation::Messages::Id player = -1;
+    Simulation::Messages::Hash count = 0;
     bool force = false;
 
     GameUpdate();
-    GameUpdate(Id, bool, Hash);
-    void Init(Id, bool, Hash);
+    GameUpdate(Simulation::Messages::Id, bool, Simulation::Messages::Hash);
+    void Init(Simulation::Messages::Id, bool, Simulation::Messages::Hash);
     static std::string_view GetInstanceName();
     static std::unique_ptr<GameUpdate> CreateMessage();
     [[nodiscard]] bool GetUnreadiesTurn() const;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    void Execute(Processor&, TurnEffects&, const std::function<void(Hash)>& notify) const;
+    void Execute(GameCore::Phase::Processor&, Simulation::TurnEffects&, const std::function<void(Simulation::Messages::Hash)>& notify) const;
 
 public:
     // XP2 declaration 0x2d23730
@@ -94,22 +99,30 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Messages
+
+namespace Simulation::Messages {
+
 struct Session {
-    Processor& turns;
+    GameCore::Phase::Processor& turns;
     TurnEffects& effects;
     std::function<void(Id)> slot_changed{};
     std::function<void(Hash, Id)> notify{}, event{};
     std::function<void(Id, bool)> connection{};
 };
 
-struct PlayerSwap {
-    static constexpr Hash type = 0x05498ea9;
-    Id player = -1;
-    Id other = -1;
+}
 
-    void Execute(Session&) const;
+namespace GameCore::Messages {
+
+struct PlayerSwap {
+    static constexpr Simulation::Messages::Hash type = 0x05498ea9;
+    Simulation::Messages::Id player = -1;
+    Simulation::Messages::Id other = -1;
+
+    void Execute(Simulation::Messages::Session&) const;
     PlayerSwap();
-    PlayerSwap(Id, Id);
+    PlayerSwap(Simulation::Messages::Id, Simulation::Messages::Id);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     static std::string_view GetInstanceName();
@@ -124,15 +137,15 @@ public:
 };
 
 struct PlayerSnapshotStatus {
-    static constexpr Hash type = 0xe7bf0d7f;
-    Id player = -1;
+    static constexpr Simulation::Messages::Hash type = 0xe7bf0d7f;
+    Simulation::Messages::Id player = -1;
     bool active = false;
-    Id snapshot = -1;
+    Simulation::Messages::Id snapshot = -1;
     bool flag = false;
 
-    void Execute(Session&) const;
+    void Execute(Simulation::Messages::Session&) const;
     PlayerSnapshotStatus();
-    PlayerSnapshotStatus(Id, bool, Id, bool);
+    PlayerSnapshotStatus(Simulation::Messages::Id, bool, Simulation::Messages::Id, bool);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     static std::string_view GetInstanceName();
@@ -147,15 +160,15 @@ public:
 };
 
 struct PlayerConnectionChange {
-    static constexpr Hash type = 0xcf97acd9;
-    Id player = -1;
+    static constexpr Simulation::Messages::Hash type = 0xcf97acd9;
+    Simulation::Messages::Id player = -1;
     bool connected = false;
     bool flag = false;
 
-    void Execute(Session&) const;
-    void TriggerAIUpdate(Session&) const;
+    void Execute(Simulation::Messages::Session&) const;
+    void TriggerAIUpdate(Simulation::Messages::Session&) const;
     PlayerConnectionChange();
-    PlayerConnectionChange(Id, bool, bool);
+    PlayerConnectionChange(Simulation::Messages::Id, bool, bool);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     static std::string_view GetInstanceName();
@@ -170,10 +183,10 @@ public:
 };
 
 struct BaseMessage {
-    Hash hash;
+    Simulation::Messages::Hash hash;
     std::string_view name;
-    BaseMessage(Hash, std::string_view);
-    Hash GetHash() const;
+    BaseMessage(Simulation::Messages::Hash, std::string_view);
+    Simulation::Messages::Hash GetHash() const;
     // Allow the host to register an opaque type and supply its own receiver.
     auto CreateMessage() const { return std::make_unique<BaseMessage>(*this); }
 
@@ -186,8 +199,8 @@ public:
 };
 
 struct MessageEntry {
-    Id sender = -1;
-    Hash extra = 0;
+    Simulation::Messages::Id sender = -1;
+    Simulation::Messages::Hash extra = 0;
     std::string bytes;
     MessageEntry();
     MessageEntry(const MessageEntry&);
@@ -198,7 +211,11 @@ public:
     void Destruct();
 };
 
-void WriteRecordQueueEntry(std::ostream&, const MessageEntry&);
+} // namespace GameCore::Messages
+
+namespace Simulation::Messages {
+
+void WriteRecordQueueEntry(std::ostream&, const GameCore::Messages::MessageEntry&);
 
 struct Codec {
     template<class Message>
@@ -215,7 +232,7 @@ struct Codec {
 template<class Message, class Stream = Codec>
 std::string Encode(const Message& message, const Stream& stream = {}) {
     std::ostringstream out;
-    message_stream::PutInBuffer(out, stream, message);
+    MessageStream::PutInBuffer(out, stream, message);
     return out.str();
 }
 
@@ -252,13 +269,13 @@ public:
     T& GetMessage(Hash type) {
         return *std::any_cast<const std::shared_ptr<T>&>(handlers.at(type).instance);
     }
-    deal_messages::DiplomacyDeal& DealMessage(deals::Context&);
+    GameCore::Messages::DiplomacyDeal& DealMessage(Deals::Context&);
 
     template<class T, class Stream, class Action>
     void BindMessage(Hash type, Stream codec, Action execute) {
         auto& message = GetMessage<T>(type);
         Bind(type, {
-            [&message, codec](std::istream& in) { message_stream::SetFromBuffer(in, codec, message); },
+            [&message, codec](std::istream& in) { MessageStream::SetFromBuffer(in, codec, message); },
             [&message, execute] { execute(message); }
         });
     }
@@ -281,20 +298,20 @@ public:
     bool ReadRecordQueue(std::istream&);
     void OnSaveComplete(bool success);
 
-    void BindTurns(Processor&, TurnEffects&, std::function<bool()> paused = {});
-    void BindUnitOperations(const unit_operations::Cache&, std::function<bool(Id)> valid_owner);
-    void BindUnitCommands(const unit_commands::Codec&, const unit_commands::Cache&);
-    void BindCityOperations(const city_operations::Codec&, const city_operations::Cache&);
-    void BindCityCommands(const city_command_requests::World&);
-    void BindPlayerOperations(std::function<const player_operations::Manager*(Id)>);
+    void BindTurns(GameCore::Phase::Processor&, TurnEffects&, std::function<bool()> paused = {});
+    void BindUnitOperations(const UnitOperations::Cache&, std::function<bool(Id)> valid_owner);
+    void BindUnitCommands(const UnitCommands::Codec&, const GameCore::Cache::Unit::Manager&);
+    void BindCityOperations(const CityOperations::Codec&, const CityOperations::Cache&);
+    void BindCityCommands(const CityCommandRequests::World&);
+    void BindPlayerOperations(std::function<const PlayerOperations::Manager*(Id)>);
     void BindSession(Session&);
     void BindPause(PauseState&);
-    void BindRetirement(victory::VictoryManager&);
+    void BindRetirement(GameCore::Game::VictoryManager&);
     void Bind(Hash, Receiver);
     std::size_t Registered() const { return handlers.size(); }
 
 private:
-    static Hash MessageHash(const BaseMessage& message) { return message.GetHash(); }
+    static Hash MessageHash(const GameCore::Messages::BaseMessage& message) { return message.GetHash(); }
     template<class T>
     static Hash MessageHash(const T& message) { return message.type; }
 
@@ -302,14 +319,14 @@ private:
         std::any instance;
         Receiver receiver;
     };
-    std::shared_ptr<deals::Context> empty_deals;
+    std::shared_ptr<Deals::Context> empty_deals;
     std::map<Hash, Slot> handlers;
-    std::deque<MessageEntry> pending, recorded;
+    std::deque<GameCore::Messages::MessageEntry> pending, recorded;
     bool executing = false, recording = false, playback = false;
     bool header_written = false, can_play = false;
 };
 
-namespace action {
+namespace Action {
 inline constexpr Hash end_turn = 0x2cc9a6b5, unready = 0xbdab643d, retire = 0xf14e497e,
     pause = 0x6f12c218, update = 0xb186b9fb, swap = 0xdd63e281,
     connect = 0x23cabda3, disconnect = 0x41e7a9a4,
@@ -329,32 +346,36 @@ struct Notice {
     Id player = -1;
     Id downloaded = 0, total = 0;
     enum class Cloud { none, your_turn, game_ready } cloud = Cloud::none;
-    player_operations::Parameters parameters{};
+    PlayerOperations::Parameters parameters{};
 };
 }
 
-Hash GetNumberOrHash(const player_operations::Value*);
+Hash GetNumberOrHash(const PlayerOperations::Value*);
 
-[[nodiscard]] bool IsWorldBuilderActive(const initialization::Configuration*) noexcept;
+[[nodiscard]] bool IsWorldBuilderActive(const GameCore::Configuration::Game::Instance*) noexcept;
+
+}
+
+namespace GameCore::Exports {
 
 // Host entry points. Network transport and local notifications are supplied.
 struct Context {
-    Manager& manager;
-    Processor& turns;
-    TurnEffects& effects;
+    Simulation::Messages::Manager& manager;
+    GameCore::Phase::Processor& turns;
+    Simulation::TurnEffects& effects;
     std::function<void(std::string_view)> broadcast{}, local{};
     bool world_builder = false;
-    std::function<void(const action::Notice&)> notify{};
+    std::function<void(const Simulation::Messages::Action::Notice&)> notify{};
 
     // Local capture-driver checks. The native request and queue remain independent.
-    [[nodiscard]] bool PlayerDecisionReady(Id player) const;
-    bool RequestEndTurnIfReady(Id player);
+    [[nodiscard]] bool PlayerDecisionReady(Simulation::Messages::Id player) const;
+    bool RequestEndTurnIfReady(Simulation::Messages::Id player);
     [[nodiscard]] bool IsWorldBuilderActive() const noexcept;
-    void RequestAction(Hash action, Id player);
-    void RequestAction(Hash action, Id player, const player_operations::Parameters&);
+    void RequestAction(Simulation::Messages::Hash action, Simulation::Messages::Id player);
+    void RequestAction(Simulation::Messages::Hash action, Simulation::Messages::Id player, const Simulation::PlayerOperations::Parameters&);
 
-    void ReceiveMessage(Id sender, std::istream&);
-    void QueueMessage(Id sender, std::string_view);
+    void ReceiveMessage(Simulation::Messages::Id sender, std::istream&);
+    void QueueMessage(Simulation::Messages::Id sender, std::string_view);
     void ProcessMessages();
     bool HasPendingMessages() const;
     bool SetMessageRecording(bool);
@@ -365,20 +386,20 @@ struct Context {
     bool LoadMessageRecorderState(std::istream&);
     bool Update(bool skip);
 
-    template<class Message, class Stream = Codec>
+    template<class Message, class Stream = Simulation::Messages::Codec>
     // Linux XP2 RVA 0x2d23df0
     void BroadcastMessage(const Message& message, const Stream& stream = {}) {
         turns.HandleSendTurnUnready(message.GetUnreadiesTurn(), effects,
-            [this](PlayerTurnUnready m) { BroadcastMessage(m); });
-        broadcast(Encode(message, stream));
+            [this](GameCore::Messages::PlayerTurnUnready m) { BroadcastMessage(m); });
+        broadcast(Simulation::Messages::Encode(message, stream));
     }
 
-    template<class Message, class Stream = Codec>
+    template<class Message, class Stream = Simulation::Messages::Codec>
     // Linux XP2 RVA 0x2d24120
     void SendMessageToLocal(const Message& message, const Stream& stream = {}) {
         turns.HandleSendTurnUnready(message.GetUnreadiesTurn(), effects,
-            [this](PlayerTurnUnready m) { SendMessageToLocal(m); });
-        local(Encode(message, stream));
+            [this](GameCore::Messages::PlayerTurnUnready m) { SendMessageToLocal(m); });
+        local(Simulation::Messages::Encode(message, stream));
     }
 
 public:
@@ -528,4 +549,4 @@ public:
     void SetProfileParameters(unsigned int uiParameter, const GameCore::Interfaces::VariantParameters & kParameters);
 };
 
-} // namespace c6::messages
+} // namespace GameCore::Exports

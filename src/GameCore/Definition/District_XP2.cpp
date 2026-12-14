@@ -1,12 +1,12 @@
 #include "GameCore/Definition/District_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5be0
 void District_XP2::SetDistrictType(const char* districtType) {
     m_DistrictType = districtType ? districtType : "";
-    m_DistrictTypeHash = districtType ? c6::initialization::MakeHash(districtType) : 0;
+    m_DistrictTypeHash = districtType ? GameCore::Utilities::MakeHash(districtType) : 0;
 }
 
 // Linux XP2 RVA 0x2230e30

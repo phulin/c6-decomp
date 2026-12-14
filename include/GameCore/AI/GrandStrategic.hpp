@@ -36,13 +36,13 @@ public:
     std::vector<int> & EditFavoredProjects();
     // XP2 declaration 0x210f2a0
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetPseudoyieldPriorityBoosts();
-    std::vector<c6::FixedPointT<8>> & GetPseudoyieldPriorityBoosts();
+    std::vector<FixedPointT<8>> & GetPseudoyieldPriorityBoosts();
     // XP2 declaration 0x2110130
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetYieldPriorityBoosts();
-    std::vector<c6::FixedPointT<8>> & GetYieldPriorityBoosts();
+    std::vector<FixedPointT<8>> & GetYieldPriorityBoosts();
     // XP2 declaration 0x2110eb0
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetYieldSensitivities();
-    std::vector<c6::FixedPointT<8>> & GetYieldSensitivities();
+    std::vector<FixedPointT<8>> & GetYieldSensitivities();
     // XP2 declaration 0x2112870
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditFavoredCommemorations();
     std::vector<int> & EditFavoredCommemorations();
@@ -133,22 +133,22 @@ public:
     // XP2 declaration 0x29fbcc0
     int GetAgendaPreference(GameCore::AgendaTypes agenda) const;
 private:
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::GrandStrategic> m_syncArchive{*this, "AI::GrandStrategic"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::GrandStrategic> m_syncArchive{*this, "AI::GrandStrategic"};  // 0x0
     GameCore::Player::Instance * m_pPlayer;  // 0x98
-    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::GrandStrategic> m_priority;  // 0xa0
+    ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::GrandStrategic> m_priority;  // 0xa0
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xb8
     GameCore::Message::Handle m_startTurnSignal;  // 0xc8
     GameCore::Message::Handle m_offTurnSignal;  // 0xd8
     using SettleEvaluator = RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation, GameCore::Map::Plot::Instance>;
-    c6::FAutoVariable<std::vector<SettleEvaluator>, GrandStrategic> m_settleCities;  // 0xe8
+    FAutoVariable<std::vector<SettleEvaluator>, GrandStrategic> m_settleCities;  // 0xe8
     xp2::Type<"FAutoVariable<GameCore::AI::CityPlanner, GameCore::AI::GrandStrategic>"> m_cityPlanner;  // 0x110
     UnitProduction m_unitProduction;  // 0x190
-    c6::FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_primaryRegions;  // 0x1c0
-    c6::FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_expansionRegions;  // 0x1e8
-    c6::FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_tertiaryRegions;  // 0x210
-    ::c6::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_doneIslandCheck;  // 0x238
-    ::c6::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_isOnIsland;  // 0x250
-    ::c6::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_commemorateEra;  // 0x268
+    FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_primaryRegions;  // 0x1c0
+    FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_expansionRegions;  // 0x1e8
+    FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_tertiaryRegions;  // 0x210
+    ::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_doneIslandCheck;  // 0x238
+    ::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_isOnIsland;  // 0x250
+    ::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_commemorateEra;  // 0x268
     xp2::Type<"FAutoVariable<GameCore::AI::VictoryStrategy, GameCore::AI::GrandStrategic>"> m_victoryManager;  // 0x280
     xp2::Type<"FAutoVariable<GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::GrandStrategic>"> m_yieldSensitivityBoost;  // 0x388
     std::vector<int> m_favoredAgendas;  // 0x3b8
@@ -159,7 +159,7 @@ private:
     xp2::Type<"GameCore::PseudoYieldIndexList<GameCore::FixedPoint>"> m_pseudoYieldPriorityBoost;  // 0x430
     xp2::Type<"GameCore::PseudoYieldIndexList<GameCore::FixedPoint>"> m_pseudoYieldAdjustments;  // 0x450
     xp2::Type<"GameCore::YieldIndexList<GameCore::FixedPoint>"> m_yieldSensitivity;  // 0x470
-    std::vector<c6::FixedPointT<8>> m_yieldPriorityBoost;  // 0x490
+    std::vector<FixedPointT<8>> m_yieldPriorityBoost;  // 0x490
     std::vector<std::pair<std::string, std::string>> m_scenarioSpecificCommands;  // 0x4a8
     GameCore::Message::Handle m_cityConverted;  // 0x4c0
     GameCore::Message::Handle m_eraChanged;  // 0x4d0

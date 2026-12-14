@@ -5,25 +5,26 @@
 #include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::requirements { struct EmergencyQueries; }
-namespace c6::unit_lifetime { struct Manager; }
+namespace Simulation::Requirements { struct EmergencyQueries; }
+namespace GameCore::Unit { struct Manager; }
 
-namespace c6::religion_effects {
+namespace Simulation::ReligionEffects {
 
-using religion::CityReligion;
-using religion::GameReligion;
-using religion::PlayerReligion;
-using religion::Id;
-using religion::Q8;
-using religious_units::UnitReligion;
-namespace ops = skip_turn;
+using Simulation::Religion::Id;
+using Simulation::Religion::Q8;
+
+namespace ops = SkipTurn;
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2436540
 struct AdjustUnitFaithOnDistrictPlunder {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -34,10 +35,10 @@ public:
 
 // Linux XP2 RVA 0x2436560
 struct AdjustUnitFaithOnImprovementPlunder {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -48,11 +49,11 @@ public:
 
 // Linux XP2 RVA 0x2432ec0 0x2432ef0
 struct AdjustUnitEvictPercent {
-    Id amount = 0;
+    Simulation::ReligionEffects::Id amount = 0;
     const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -63,11 +64,11 @@ public:
 
 // Linux XP2 RVA 0x2432fd0 0x2433000
 struct AdjustUnitForeignSpread {
-    Id amount = 0;
+    Simulation::ReligionEffects::Id amount = 0;
     const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -81,8 +82,8 @@ struct AdjustUnitNoForeignSpread {
     bool enable = false;
     const GameEffects::ModifierObjectReference owner{};
     bool Initialize(bool value = false);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -95,8 +96,8 @@ public:
 struct AdjustUnitLandVictorySpread {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -107,11 +108,11 @@ public:
 
 // Linux XP2 RVA 0x2433240 0x2433270
 struct AdjustUnitInitiationYield {
-    Id yield = -1, amount = 0;
+    Simulation::ReligionEffects::Id yield = -1, amount = 0;
     const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Q8 amount_q8 = 0, Id yield_index = -1);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Id yield_index = -1);
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -122,10 +123,10 @@ public:
 
 // Linux XP2 RVA 0x24385f0
 struct AdjustUnitInitiationYieldPopulation {
-    Id yield = -1, amount = 0;
-    bool Initialize(Q8 amount_q8 = 0, Id yield_index = -1);
-    bool Apply(UnitReligion& subject) const;
-    bool Remove(UnitReligion& subject) const;
+    Simulation::ReligionEffects::Id yield = -1, amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Id yield_index = -1);
+    bool Apply(GameCore::Unit::Religion& subject) const;
+    bool Remove(GameCore::Unit::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -136,10 +137,10 @@ public:
 
 // Linux XP2 RVA 0x24310c0
 struct AdjustBuildingSpreadCharges {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(UnitReligion& subject, ops::Effects& reports) const;
-    bool Remove(UnitReligion& subject, ops::Effects& reports) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Unit::Religion& subject, Simulation::SkipTurn::Effects& reports) const;
+    bool Remove(GameCore::Unit::Religion& subject, Simulation::SkipTurn::Effects& reports) const;
 
 public:
     static const char * GetTypeName();
@@ -148,22 +149,30 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::ReligionEffects {
+
 // Bind the player's existing unit manager to its per-player charge counter.
 struct PlayerUnits {
     Id extra_spread_charges = 0;
     void ChangeExtraSpreadCharges(Id delta);
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24336e0 0x2433710
 struct AdjustUnitSpreadCharges {
-    using Resolve = std::function<PlayerUnits*(const requirements::Object&)>;
-    requirements::Object owner{};
-    Id amount = 0;
-    bool Initialize(requirements::Object context, Q8 amount_q8 = 0);
-    void AttachModifier(Id modifier, const Resolve&) const;
-    void DetachModifier(Id modifier, const Resolve&) const;
-    bool Apply(UnitReligion&, ops::Effects&) const;
-    bool Remove(initialization::StartingUnit&, ops::Effects&, unit_lifetime::Manager&) const;
+    using Resolve = std::function<Simulation::ReligionEffects::PlayerUnits*(const Simulation::Requirements::Object&)>;
+    Simulation::Requirements::Object owner{};
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::Requirements::Object context, Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    void AttachModifier(Simulation::ReligionEffects::Id modifier, const Resolve&) const;
+    void DetachModifier(Simulation::ReligionEffects::Id modifier, const Resolve&) const;
+    bool Apply(GameCore::Unit::Religion&, Simulation::SkipTurn::Effects&) const;
+    bool Remove(GameCore::Unit::Instance&, Simulation::SkipTurn::Effects&, GameCore::Unit::Manager&) const;
 
 public:
     static const char * GetTypeName();
@@ -174,10 +183,10 @@ public:
 
 // Linux XP2 RVA 0x2431460
 struct AdjustCityReligionExtraPromotions {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(CityReligion& subject) const;
-    bool Remove(CityReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::City::Religion& subject) const;
+    bool Remove(GameCore::City::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -188,10 +197,10 @@ public:
 
 // Linux XP2 RVA 0x2435bd0
 struct AdjustCityReligionPressure {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(CityReligion& subject) const;
-    bool Remove(CityReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::City::Religion& subject) const;
+    bool Remove(GameCore::City::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -204,8 +213,8 @@ public:
 struct AdjustCityReligionIgnorePressure {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(CityReligion& subject) const;
-    bool Remove(CityReligion& subject) const;
+    bool Apply(GameCore::City::Religion& subject) const;
+    bool Remove(GameCore::City::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -216,10 +225,10 @@ public:
 
 // Linux XP2 RVA 0x2431bf0
 struct AdjustFaithPeacefulReligionFounders {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -232,8 +241,8 @@ public:
 struct AdjustGainsAllFollowerBeliefs {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -246,8 +255,8 @@ public:
 struct AdjustGainsFounderBeliefMajorityReligion {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -260,8 +269,8 @@ public:
 struct AdoptAllyFoundedReligions {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -272,10 +281,10 @@ public:
 
 // Linux XP2 RVA 0x2432900
 struct AdjustReligiousSpreadDistance {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -287,10 +296,10 @@ public:
 
 // Linux XP2 RVA 0x2432920
 struct AdjustReligiousSpreadStrength {
-    Id amount = 0, technology = -1, extra = 0;
-    bool Initialize(Q8 amount_q8 = 0, Id tech_index = -1, Q8 extra_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0, technology = -1, extra = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Id tech_index = -1, Simulation::ReligionEffects::Q8 extra_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -303,8 +312,8 @@ public:
 struct AdjustReligionAwardsEnvoy {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(GameReligion& game, Id type) const;
-    bool Remove(GameReligion& game, Id type) const;
+    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
 
 public:
     static const char * GetTypeName();
@@ -315,10 +324,10 @@ public:
 
 // Linux XP2 RVA 0x24363f0
 struct AdjustReligionAwardsEnvoyReligiousPressure {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(GameReligion& game, Id type) const;
-    bool Remove(GameReligion& game, Id type) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
 
 public:
     static const char * GetTypeName();
@@ -329,11 +338,11 @@ public:
 
 // Linux XP2 RVA 0x2436d70 0x2436da0
 struct GrantReligiousPressureVersusEmergencyMembers {
-    requirements::Object owner{};
-    Id amount = 0, range = 0;
-    bool Initialize(requirements::Object context, Q8 amount_q8 = 0, Q8 range_q8 = 0);
-    bool Apply(const CityReligion& subject, const GameReligion&, const requirements::EmergencyQueries&) const;
-    bool Remove(const CityReligion& subject) const;
+    Simulation::Requirements::Object owner{};
+    Simulation::ReligionEffects::Id amount = 0, range = 0;
+    bool Initialize(Simulation::Requirements::Object context, Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Q8 range_q8 = 0);
+    bool Apply(const GameCore::City::Religion& subject, const GameCore::Game::Religion&, const Simulation::Requirements::EmergencyQueries&) const;
+    bool Remove(const GameCore::City::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -347,8 +356,8 @@ public:
 struct AdjustReligionEnableAutoSpread {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(GameReligion& game, Id type) const;
-    bool Remove(GameReligion& game, Id type) const;
+    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
 
 public:
     static const char * GetTypeName();
@@ -357,15 +366,23 @@ public:
     static void Construct();
 };
 
-[[nodiscard]] religion::BeliefYieldType NameToBeliefYieldType(std::uint32_t name);
+} // namespace GameEffects::Effects
+
+namespace Simulation::ReligionEffects {
+
+[[nodiscard]] Simulation::Religion::BeliefYieldType NameToBeliefYieldType(std::uint32_t name);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2430eb0
 struct AddPlayerBeliefYield {
-    religion::BeliefYield row{religion::BeliefYieldType(-1), -1, 0, 0};
-    bool Initialize(Q8 amount_q8 = 0, const char* kind = "", Id district = -1,
-                    Q8 per_q8 = 0, Id yield = -1);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::Religion::BeliefYield row{Simulation::Religion::BeliefYieldType(-1), -1, 0, 0};
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, const char* kind = "", Simulation::ReligionEffects::Id district = -1,
+                    Simulation::ReligionEffects::Q8 per_q8 = 0, Simulation::ReligionEffects::Id yield = -1);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -377,11 +394,11 @@ public:
 
 // Linux XP2 RVA 0x2430ef0
 struct AddReligiousBeliefYield {
-    religion::BeliefYield row{religion::BeliefYieldType(-1), -1, 0, 0};
-    bool Initialize(Q8 amount_q8 = 0, const char* kind = "", Id district = -1,
-                    Q8 per_q8 = 0, Id yield = -1);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::Religion::BeliefYield row{Simulation::Religion::BeliefYieldType(-1), -1, 0, 0};
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, const char* kind = "", Simulation::ReligionEffects::Id district = -1,
+                    Simulation::ReligionEffects::Q8 per_q8 = 0, Simulation::ReligionEffects::Id yield = -1);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -393,10 +410,10 @@ public:
 
 // Linux XP2 RVA 0x2430f10
 struct AddReligiousBuilding {
-    Id building = -1;
-    bool Initialize(Id index = -1);
-    bool Apply(GameReligion& game, Id type) const;
-    bool Remove(GameReligion& game, Id type) const;
+    Simulation::ReligionEffects::Id building = -1;
+    bool Initialize(Simulation::ReligionEffects::Id index = -1);
+    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -408,10 +425,10 @@ public:
 
 // Linux XP2 RVA 0x2430f50
 struct AddReligiousUnit {
-    Id unit = -1;
-    bool Initialize(Id index = -1);
-    bool Apply(GameReligion& game, Id type) const;
-    bool Remove(GameReligion& game, Id type) const;
+    Simulation::ReligionEffects::Id unit = -1;
+    bool Initialize(Simulation::ReligionEffects::Id index = -1);
+    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -423,11 +440,11 @@ public:
 
 // Linux XP2 RVA 0x2430f30
 struct AddReligiousBuildingMultiplier {
-    Id yield = -1, percent = 0;
+    Simulation::ReligionEffects::Id yield = -1, percent = 0;
     bool founder_only = false;
-    bool Initialize(Q8 multiplier_q8 = 0, Id index = -1, bool founder = false);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    bool Initialize(Simulation::ReligionEffects::Q8 multiplier_q8 = 0, Simulation::ReligionEffects::Id index = -1, bool founder = false);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -439,10 +456,10 @@ public:
 
 // Linux XP2 RVA 0x2432060
 struct AdjustPlayerFaithFromDispersal {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -453,10 +470,10 @@ public:
 
 // Linux XP2 RVA 0x24328a0
 struct AdjustReligionBuildingDiscount {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -467,10 +484,10 @@ public:
 
 // Linux XP2 RVA 0x2434670
 struct GrantPlayerFaithFromHarvest {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -482,10 +499,10 @@ public:
 
 // Linux XP2 RVA 0x2434690
 struct GrantPlayerFaithFromRemoveFeature {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -497,10 +514,10 @@ public:
 
 // Linux XP2 RVA 0x24346f0
 struct GrantPlayerReligiousPressureGreatPersonActivated {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -511,10 +528,10 @@ public:
 
 // Linux XP2 RVA 0x2434b60
 struct NaturalWonderRelic {
-    Id amount = 0;
-    bool Initialize(Q8 amount_q8 = 0);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    Simulation::ReligionEffects::Id amount = 0;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -528,8 +545,8 @@ public:
 struct TreatCapitalAsHolyCity {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -542,8 +559,8 @@ public:
 struct TreatHolySiteAsHolyCity {
     bool enable = false;
     bool Initialize(bool value = false);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -554,11 +571,11 @@ public:
 
 // Linux XP2 RVA 0x2438120
 struct AdjustPlayerTradeRouteReligiousPressure {
-    Id amount = 0;
+    Simulation::ReligionEffects::Id amount = 0;
     bool origin = false, destination = false;
-    bool Initialize(Q8 amount_q8 = 0, bool from = false, bool to = false);
-    bool Apply(PlayerReligion& subject) const;
-    bool Remove(PlayerReligion& subject) const;
+    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, bool from = false, bool to = false);
+    bool Apply(GameCore::Player::Religion& subject) const;
+    bool Remove(GameCore::Player::Religion& subject) const;
 
 public:
     static const char * GetTypeName();
@@ -567,16 +584,24 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::ReligionEffects {
+
 // The combat manager already owns both counters used by the matching getters.
-using ranged_operations::PlayerWalls;
+using RangedOperations::PlayerWalls;
 void ChangeEnableWallAttackWholeGameSameReligion(PlayerWalls&, Id delta);
 void ChangeEnableWallAttackWholeGameSameReligionPromotionClass(PlayerWalls&, Id delta, Id index);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2432e20
 struct AdjustUnitEnableWallAttackWholeGameSameReligion {
     bool Initialize();
-    bool Apply(PlayerWalls&) const;
-    bool Remove(PlayerWalls&) const;
+    bool Apply(Simulation::RangedOperations::PlayerWalls&) const;
+    bool Remove(Simulation::RangedOperations::PlayerWalls&) const;
 
 public:
     static const char * GetTypeName();
@@ -587,10 +612,10 @@ public:
 
 // Linux XP2 RVA 0x2432e40
 struct AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass {
-    Id index = -1;
-    bool Initialize(Id promotion_class = -1);
-    bool Apply(PlayerWalls&) const;
-    bool Remove(PlayerWalls&) const;
+    Simulation::ReligionEffects::Id index = -1;
+    bool Initialize(Simulation::ReligionEffects::Id promotion_class = -1);
+    bool Apply(Simulation::RangedOperations::PlayerWalls&) const;
+    bool Remove(Simulation::RangedOperations::PlayerWalls&) const;
 
 public:
     static const char * GetTypeName();
@@ -599,4 +624,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::religion_effects
+} // namespace GameEffects::Effects

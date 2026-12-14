@@ -21,7 +21,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2af5120
 MissionHistoryRecord::MissionHistoryRecord()
@@ -29,13 +29,13 @@ MissionHistoryRecord::MissionHistoryRecord()
       escape_result(-1), level(1), extra(-1) {}
 
 // Linux XP2 RVA 0x27cf250
-const std::vector<MissionHistoryRecord>& PlayerEspionage::GetMissionHistories() const {
+const std::vector<MissionHistoryRecord>& Espionage::GetMissionHistories() const {
     return history;
 }
 
 // Linux XP2 RVA 0x2af39e0
-void PlayerEspionage::AddSpyMission(const spy_operations::Types& types, std::int32_t turn,
-        std::int32_t name, std::uint32_t operation, WorkerCityID city, std::int32_t plot,
+void Espionage::AddSpyMission(const Simulation::SpyOperations::Types& types, std::int32_t turn,
+        std::int32_t name, std::uint32_t operation, Simulation::WorkerCityID city, std::int32_t plot,
         std::int32_t result, std::int32_t level, std::int32_t extra) {
     MissionHistoryRecord row;
     row.name = name;
@@ -53,8 +53,8 @@ void PlayerEspionage::AddSpyMission(const spy_operations::Types& types, std::int
 }
 
 // Linux XP2 RVA 0x2af3ae0
-void PlayerEspionage::UpdateWithEscapeResult(std::int32_t name, std::int32_t operation,
-        WorkerCityID city, std::int32_t result, std::int32_t level) {
+void Espionage::UpdateWithEscapeResult(std::int32_t name, std::int32_t operation,
+        Simulation::WorkerCityID city, std::int32_t result, std::int32_t level) {
     for (auto index = history.size(); index > 0; --index) {
         auto& row = history[index - 1];
         if (row.name != name || row.operation != operation ||
@@ -68,7 +68,7 @@ void PlayerEspionage::UpdateWithEscapeResult(std::int32_t name, std::int32_t ope
 }
 
 // Linux XP2 RVA 0x2af3190
-std::int32_t PlayerEspionage::GetCounterSpyYieldAwardPerLevel(std::int32_t yield) const {
+std::int32_t Espionage::GetCounterSpyYieldAwardPerLevel(std::int32_t yield) const {
     std::uint32_t total = 0;
     for (const auto& award : counter_yields) {
         if (award.yield != yield || award.divisor <= 0) continue;
@@ -81,13 +81,15 @@ std::int32_t PlayerEspionage::GetCounterSpyYieldAwardPerLevel(std::int32_t yield
 }
 
 // Linux XP2 RVA 0x2db58c0
-std::int32_t PlayerEspionage::GetExtraStealTechBoosts() const { return extra_boosts; }
+std::int32_t Espionage::GetExtraStealTechBoosts() const { return extra_boosts; }
 
-namespace spy_operations {
+} // namespace GameCore::Player
+
+namespace Simulation::SpyOperations {
 
 // Linux XP2 RVA 0x2be6270
-EspionageRules* EspionageRules::Get(const components::RuleManager& rules) {
-    return dynamic_cast<EspionageRules*>(rules.GetRules(initialization::MakeHash("ESPIONAGE")));
+EspionageRules* EspionageRules::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<EspionageRules*>(rules.GetRules(GameCore::Utilities::MakeHash("ESPIONAGE")));
 }
 
 // Linux XP2 RVA 0x2be6300
@@ -117,18 +119,22 @@ Id Types::GetTurns(Hash index) const {
     return row->turns;
 }
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2c15f80
-UnitEspionage::UnitEspionage(SpyUnit& owner, const Types& rows)
-    : spy(owner), types(rows), destination(PlotCoord::Default()) {}
+Espionage::Espionage(Simulation::SpyUnit& owner, const Simulation::SpyOperations::Types& rows)
+    : spy(owner), types(rows), destination(Simulation::PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x2c16000
-void UnitEspionage::Initialize() {
+void Espionage::Initialize() {
     // The parent is bound at construction.
     Reset();
 }
 
 // Linux XP2 RVA 0x2c16040
-void UnitEspionage::Reset() {
+void Espionage::Reset() {
     bonuses.clear();
     reductions.clear();
     spy.experience.unit.operations.espionage_operation = -1;
@@ -141,24 +147,24 @@ void UnitEspionage::Reset() {
 }
 
 // Linux XP2 RVA 0x2c160c0
-void UnitEspionage::AddEspionageBonus(Hash value, bool offensive, Id amount) {
+void Espionage::AddEspionageBonus(Simulation::SpyOperations::Hash value, bool offensive, Simulation::SpyOperations::Id amount) {
     const auto operation = types.GetIndex(value);
     for (auto& row : bonuses) {
         if (row.operation != operation || row.offensive != offensive) continue;
-        row.amount = Id(Hash(row.amount) + amount);
+        row.amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.amount) + amount);
         return;
     }
     bonuses.push_back({operation, offensive, amount});
 }
 
 // Linux XP2 RVA 0x2c16140
-void UnitEspionage::RemoveEspionageBonus(Hash value, bool offensive, Id amount) {
+void Espionage::RemoveEspionageBonus(Simulation::SpyOperations::Hash value, bool offensive, Simulation::SpyOperations::Id amount) {
     const auto operation = types.GetIndex(value);
     auto old = std::move(bonuses);
     bonuses.clear();
     for (auto row : old) {
         if (row.operation == operation && row.offensive == offensive) {
-            row.amount = Id(Hash(row.amount) - amount);
+            row.amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.amount) - amount);
             if (!row.amount) continue;
         }
         bonuses.push_back(row);
@@ -166,44 +172,44 @@ void UnitEspionage::RemoveEspionageBonus(Hash value, bool offensive, Id amount) 
 }
 
 // Linux XP2 RVA 0x2421040
-void UnitEspionage::ChangeEscapeBoost(Id delta) { escape_boost = Id(Hash(escape_boost) + delta); }
+void Espionage::ChangeEscapeBoost(Simulation::SpyOperations::Id delta) { escape_boost = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(escape_boost) + delta); }
 
 // Linux XP2 RVA 0x2bea410
-Id UnitEspionage::GetEscapeBoost() const { return escape_boost; }
+Simulation::SpyOperations::Id Espionage::GetEscapeBoost() const { return escape_boost; }
 
 // Linux XP2 RVA 0x242b1f0
-void UnitEspionage::ChangeBoostAllSpies(Id delta) { boost_all = Id(Hash(boost_all) + delta); }
+void Espionage::ChangeBoostAllSpies(Simulation::SpyOperations::Id delta) { boost_all = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(boost_all) + delta); }
 
 // Linux XP2 RVA 0x2af4a30
-Id UnitEspionage::GetBoostAllSpies() const { return boost_all; }
+Simulation::SpyOperations::Id Espionage::GetBoostAllSpies() const { return boost_all; }
 
 // Linux XP2 RVA 0x242b200
-void UnitEspionage::ChangeNerfAllEnemySpies(Id delta) { nerf_all_enemies = Id(Hash(nerf_all_enemies) + delta); }
+void Espionage::ChangeNerfAllEnemySpies(Simulation::SpyOperations::Id delta) { nerf_all_enemies = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(nerf_all_enemies) + delta); }
 
 // Linux XP2 RVA 0x2af4a40
-Id UnitEspionage::GetNerfAllEnemySpies() const { return nerf_all_enemies; }
+Simulation::SpyOperations::Id Espionage::GetNerfAllEnemySpies() const { return nerf_all_enemies; }
 
 // Linux XP2 RVA 0x2c160b0
-void UnitEspionage::SetOperation(Hash value) {
+void Espionage::SetOperation(Simulation::SpyOperations::Hash value) {
     spy.experience.unit.operations.espionage_operation = types.GetIndex(value);
 }
 
 // Linux XP2 RVA 0x2c162c0
-void UnitEspionage::AddEspionageTimeReduction(Hash value, Id amount) {
+void Espionage::AddEspionageTimeReduction(Simulation::SpyOperations::Hash value, Simulation::SpyOperations::Id amount) {
     const auto operation = types.GetIndex(value);
-    auto it = std::ranges::find(reductions, operation, &Reduction::operation);
+    auto it = std::ranges::find(reductions, operation, &Simulation::SpyOperations::Reduction::operation);
     if (it == reductions.end()) reductions.push_back({operation, amount});
-    else it->amount = Id(Hash(it->amount) + amount);
+    else it->amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(it->amount) + amount);
 }
 
 // Linux XP2 RVA 0x2c16340
-void UnitEspionage::RemoveEspionageTimeReduction(Hash value, Id amount) {
+void Espionage::RemoveEspionageTimeReduction(Simulation::SpyOperations::Hash value, Simulation::SpyOperations::Id amount) {
     const auto operation = types.GetIndex(value);
     auto old = std::move(reductions);
     reductions.clear();
     for (auto row : old) {
         if (row.operation == operation) {
-            row.amount = Id(Hash(row.amount) - amount);
+            row.amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.amount) - amount);
             if (!row.amount) continue;
         }
         reductions.push_back(row);
@@ -211,7 +217,7 @@ void UnitEspionage::RemoveEspionageTimeReduction(Hash value, Id amount) {
 }
 
 // Linux XP2 RVA 0x2c16420
-Id UnitEspionage::GetEspionageTimeReduction(Hash value) const {
+Simulation::SpyOperations::Id Espionage::GetEspionageTimeReduction(Simulation::SpyOperations::Hash value) const {
     const auto operation = types.GetIndex(value);
     // The equality branch at 0x2c16475 advances the iterator.
     for (auto row : reductions) if (row.operation != operation) return row.amount;
@@ -219,73 +225,77 @@ Id UnitEspionage::GetEspionageTimeReduction(Hash value) const {
 }
 
 // Linux XP2 RVA 0x2bea320
-void UnitEspionage::SetOperationEndTurn(Id value) { end_turn = value; }
+void Espionage::SetOperationEndTurn(Simulation::SpyOperations::Id value) { end_turn = value; }
 
 // Linux XP2 RVA 0x27048f0
-Id UnitEspionage::GetOperationEndTurn() const { return end_turn; }
+Simulation::SpyOperations::Id Espionage::GetOperationEndTurn() const { return end_turn; }
 
 // Linux XP2 RVA 0x2bea330
-void UnitEspionage::SetOperationEndDestination(PlotCoord value) { destination = value; }
+void Espionage::SetOperationEndDestination(Simulation::PlotCoord value) { destination = value; }
 
 // Linux XP2 RVA 0x27048d0
-PlotCoord UnitEspionage::GetOperationEndDestination() const { return destination; }
+Simulation::PlotCoord Espionage::GetOperationEndDestination() const { return destination; }
 
 // Linux XP2 RVA 0x2bea2a0
-void UnitEspionage::SetIsEscaping(bool value) { escaping = value; }
+void Espionage::SetIsEscaping(bool value) { escaping = value; }
 
 // Linux XP2 RVA 0x2704940
-bool UnitEspionage::IsEscapingSpy() const { return escaping; }
+bool Espionage::IsEscapingSpy() const { return escaping; }
 
 // Linux XP2 RVA 0x2b59760
-void UnitEspionage::SetEscapeRoute(Id value) { escape_route = value; }
+void Espionage::SetEscapeRoute(Simulation::SpyOperations::Id value) { escape_route = value; }
 
 // Linux XP2 RVA 0x2bea2b0
-Id UnitEspionage::GetEscapeRoute() const { return escape_route; }
+Simulation::SpyOperations::Id Espionage::GetEscapeRoute() const { return escape_route; }
 
 // Linux XP2 RVA 0x2bea2f0
-void UnitEspionage::ChangeSiphonedGold(Id amount) { gold = Id(Hash(gold) + amount); }
+void Espionage::ChangeSiphonedGold(Simulation::SpyOperations::Id amount) { gold = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(gold) + amount); }
 
 // Linux XP2 RVA 0x2bea2c0
-Id UnitEspionage::GetSiphonedGold() const { return gold; }
+Simulation::SpyOperations::Id Espionage::GetSiphonedGold() const { return gold; }
 
 // Linux XP2 RVA 0x2bea300
-void UnitEspionage::SetStolenBoost(Id value) { stolen_boost = value; }
+void Espionage::SetStolenBoost(Simulation::SpyOperations::Id value) { stolen_boost = value; }
 
 // Linux XP2 RVA 0x2bea2d0
-Id UnitEspionage::GetStolenBoost() const { return stolen_boost; }
+Simulation::SpyOperations::Id Espionage::GetStolenBoost() const { return stolen_boost; }
 
 // Linux XP2 RVA 0x2bea310
-void UnitEspionage::SetStolenGreatWork(Id value) { great_work = value; }
+void Espionage::SetStolenGreatWork(Simulation::SpyOperations::Id value) { great_work = value; }
 
 // Linux XP2 RVA 0x2bea2e0
-Id UnitEspionage::GetStolenGreatWork() const { return great_work; }
+Simulation::SpyOperations::Id Espionage::GetStolenGreatWork() const { return great_work; }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::SpyOperations {
 
 namespace {
-using teleport_operations::GetOperation;
-using teleport_operations::IsSpy;
+using TeleportOperations::GetOperation;
+using TeleportOperations::IsSpy;
 
-auto& grants(const World& world) { return world.placement.terrain.builder.game.grants; }
-const auto& plots(const World& world) { return world.placement.terrain.builder.yields; }
+auto& grants(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement.terrain.builder.game.grants; }
+const auto& plots(const GameCore::Rules::Espionage::Shared::Instance& world) { return world.placement.terrain.builder.yields; }
 
-const plot_yield::Plot* tile(const World& world, PlotCoord p) {
+const PlotYield::Plot* tile(const GameCore::Rules::Espionage::Shared::Instance& world, PlotCoord p) {
     const auto& rules = plots(world);
     const auto* plot = rules.map.GetPlot(p);
     return plot ? &rules.plots.at(plot->index) : nullptr;
 }
 
-Id plot_owner(const World& world, const ops::Manager& actor) {
+Id plot_owner(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor) {
     const auto* plot = tile(world, actor.operations.location);
     if (!plot) throw std::invalid_argument("mission requires a deployed spy");
     return plot->owner;
 }
 
-const found_city::Record* owning_city(const World& world, const plot_yield::Plot* plot) {
+const GameCore::City::Instance* owning_city(const GameCore::Rules::Espionage::Shared::Instance& world, const PlotYield::Plot* plot) {
     if (!plot) return nullptr;
-    const auto id = teleport_operations::GetOwningCity(*plot);
+    const auto id = TeleportOperations::GetOwningCity(*plot);
     return world.placement.GetCity(id.owner, id.id);
 }
 
-const initialization::StartingUnit* listening(const World& world, Id player, Id other, bool level) {
+const GameCore::Unit::Instance* listening(const GameCore::Rules::Espionage::Shared::Instance& world, Id player, Id other, bool level) {
     const auto& state = grants(world);
     for (const auto& [id, unit] : state.players.at(player).units) {
         const auto& queue = unit.operations;
@@ -293,113 +303,125 @@ const initialization::StartingUnit* listening(const World& world, Id player, Id 
             !IsSpy(state.types.at(unit.type)) || (level && !queue.location.IsValid())) continue;
         const auto* plot = tile(world, queue.location);
         if (!plot || plot->owner != other || !queue.HasPendingOperations()) continue;
-        if (queue.queue.front().runtime_id == SpyListeningPost::GetOperationType(world.registry))
+        if (queue.queue.front().runtime_id == GameCore::Unit::Operations::SpyListeningPost::GetOperationType(world.registry))
             return &unit;
     }
     return nullptr;
 }
 
-void visibility(World& world, const ops::Manager& actor, Id target) {
+void visibility(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor, Id target) {
     world.contacts.relations.player(actor.context.owner).RecheckVisibilityOn(target, world.contacts);
 }
 
-void notify(World& world, const ops::Manager& actor, Hash type, bool by_location) {
+void notify(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor, Hash type, bool by_location) {
     const auto& context = actor.context;
     const auto& player = world.players.at(context.owner);
     if (!player.notify) return;
-    Notification note{.type = type};
+    GameCore::Reporting::Notification::Instance note{.type = type};
     if (by_location) note.location = actor.operations.location;
     else note.target = {static_cast<std::int16_t>(context.owner), 1, context.unit_id};
     player.notify(context.owner, note);
 }
 } // namespace
 
-void World::BindVisibility() const {
-    contacts.spying_level = [this](Id owner, Id target) { return GetSpyingOnLevel(owner, target); };
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Rules::Espionage::Shared {
+
+void Instance::BindVisibility() const {
+    contacts.spying_level = [this](Simulation::SpyOperations::Id owner, Simulation::SpyOperations::Id target) { return GetSpyingOnLevel(owner, target); };
 }
 
-UnitEspionage& World::unit(const ops::Manager& actor) {
+GameCore::Unit::Espionage& Instance::unit(const GameCore::Unit::Operations::Manager& actor) {
     auto& state = units.at(actor.context.owner).at(actor.context.unit_id);
     if (&state.spy.experience.unit.operations != &actor.operations)
         throw std::invalid_argument("spy and manager must share the operation queue");
     return state;
 }
 
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace Simulation::SpyOperations {
+
 void BindTurnStart(UnitStart& start) {
     start.other_handler = [previous = std::move(start.other_handler)](UnitStartActor& actor, Hash hash) {
         auto& manager = actor.operations;
         const auto index = manager.operations.queue.front().runtime_id;
-        const auto* handler = dynamic_cast<const SpyBaseHandler*>(manager.context.handlers.at(index));
+        const auto* handler = dynamic_cast<const GameCore::Unit::Operations::SpyBaseHandler*>(manager.context.handlers.at(index));
         if (handler) return handler->TurnStartCheck(&manager);
         if (previous) return previous(actor, hash);
         throw std::invalid_argument("unsupported turn start handler");
     };
 }
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2af1f90
-Id World::GetSpyingOnLevel(Id player, Id target) const {
-    const auto* spy = listening(*this, player, target, true);
+Simulation::SpyOperations::Id Instance::GetSpyingOnLevel(Simulation::SpyOperations::Id player, Simulation::SpyOperations::Id target) const {
+    const auto* spy = Simulation::SpyOperations::listening(*this, player, target, true);
     return spy ? units.at(player).at(spy->id).spy.experience.GetLevel() : 0;
 }
 
 // Linux XP2 RVA 0x2af2440
-Id World::GetSpyNameIndex(Id player, Id target) const {
-    const auto* spy = listening(*this, player, target, false);
+Simulation::SpyOperations::Id Instance::GetSpyNameIndex(Simulation::SpyOperations::Id player, Simulation::SpyOperations::Id target) const {
+    const auto* spy = Simulation::SpyOperations::listening(*this, player, target, false);
     return spy ? spy->citizen_name : -1;
 }
 
 // Linux XP2 RVA 0x2be9ff0
-bool World::DoesPlayerHaveMissionUnderwayAt(Id player, Id operation, PlotCoord where) const {
-    const auto& state = grants(*this);
+bool Instance::DoesPlayerHaveMissionUnderwayAt(Simulation::SpyOperations::Id player, Simulation::SpyOperations::Id operation, Simulation::PlotCoord where) const {
+    const auto& state = Simulation::SpyOperations::grants(*this);
     for (const auto& [id, spy] : state.players.at(player).units) {
         const auto& queue = spy.operations;
-        if (queue.IsDelayedDeath() || !IsSpy(state.types.at(spy.type))) continue;
-        const auto* plot = plots(*this).map.GetPlot(queue.location);
-        if (plot && plot->location == where && GetOperation(spy.GetEspionage()) == operation) return true;
+        if (queue.IsDelayedDeath() || !Simulation::TeleportOperations::IsSpy(state.types.at(spy.type))) continue;
+        const auto* plot = Simulation::SpyOperations::plots(*this).map.GetPlot(queue.location);
+        if (plot && plot->location == where && Simulation::TeleportOperations::GetOperation(spy.GetEspionage()) == operation) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2be7bd0
-bool World::IsCityCenterContaminated(const found_city::Record* city) const {
+bool Instance::IsCityCenterContaminated(const GameCore::City::Instance* city) const {
     if (!city) return false;
-    const auto& rows = plots(*this).defs.districts;
-    const auto it = std::ranges::find(rows, plot_yield::city_center, &plot_yield::District::hash);
+    const auto& rows = Simulation::SpyOperations::plots(*this).defs.districts;
+    const auto it = std::ranges::find(rows, Simulation::PlotYield::city_center, &Simulation::PlotYield::District::hash);
     if (it == rows.end()) return false;
     const auto* districts = city->queue.effects.districts;
     if (!districts) throw std::invalid_argument("missing city district manager");
-    return districts->IsContaminated(Id(it - rows.begin()));
+    return districts->IsContaminated(Simulation::SpyOperations::Id(it - rows.begin()));
 }
 
 // Linux XP2 RVA 0x2be6760
-Id World::GetTimeToComplete(Hash value, const ops::Manager& actor) const {
+Simulation::SpyOperations::Id Instance::GetTimeToComplete(Simulation::SpyOperations::Hash value, const GameCore::Unit::Operations::Manager& actor) const {
     const auto* def = types.definitions.Find(value);
     if (!def) return 0;
     auto turns = types.GetTurns(def->GetCollectionIndex());
     const auto owner = actor.context.owner;
     auto reduction = units.at(owner).at(actor.context.unit_id).GetEspionageTimeReduction(value);
-    const auto& state = grants(*this);
-    const auto target = plot_owner(*this, actor);
+    const auto& state = Simulation::SpyOperations::grants(*this);
+    const auto target = Simulation::SpyOperations::plot_owner(*this, actor);
     if (state.players.at(owner).culture.IsDominantOver(target))
-        reduction = Id(Hash(reduction) + dominance_reduction);
-    if (reduction > 0) turns = Id((100u - reduction) * Hash(turns)) / 100;
-    return AdjustWholeForGameSpeed(state.economic, turns);
+        reduction = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(reduction) + dominance_reduction);
+    if (reduction > 0) turns = Simulation::SpyOperations::Id((100u - reduction) * Simulation::SpyOperations::Hash(turns)) / 100;
+    return Simulation::AdjustWholeForGameSpeed(state.economic, turns);
 }
 
 // Linux XP2 RVA 0x2be75c0
-void World::JumpToCityCenter(ops::Manager& actor, Hash operation) {
-    const auto* plot = tile(*this, actor.operations.location);
+void Instance::JumpToCityCenter(GameCore::Unit::Operations::Manager& actor, Simulation::SpyOperations::Hash operation) {
+    const auto* plot = Simulation::SpyOperations::tile(*this, actor.operations.location);
     if (!plot) return;
-    if (const auto* city = owning_city(*this, plot))
+    if (const auto* city = Simulation::SpyOperations::owning_city(*this, plot))
         placement.SetUnit(actor, city->identity.location, 0, 0);
     else if (kill) kill(operation, actor);
     else KillSpy(operation, actor, nullptr);
 }
 
 // Linux XP2 RVA 0x2be7f20
-void World::ResetSpyData(ops::Manager& actor) {
+void Instance::ResetSpyData(GameCore::Unit::Operations::Manager& actor) {
     auto& state = unit(actor);
-    state.ChangeSiphonedGold(Id(0u - state.GetSiphonedGold()));
+    state.ChangeSiphonedGold(Simulation::SpyOperations::Id(0u - state.GetSiphonedGold()));
     state.SetStolenBoost(-1);
     state.SetStolenGreatWork(-1);
     state.SetOperation(UINT32_MAX);
@@ -409,38 +431,38 @@ void World::ResetSpyData(ops::Manager& actor) {
     state.SetEscapeRoute(-1);
 }
 
-void World::BindAllianceDisplacement() {
-    contacts.relations.effects.displace_spies = [this](WorkerCityID city, Id visitor) {
+void Instance::BindAllianceDisplacement() {
+    contacts.relations.effects.displace_spies = [this](Simulation::WorkerCityID city, Simulation::SpyOperations::Id visitor) {
         const auto& source = contacts.relations.sources.at(city.owner);
         DisplaceSpiesOnAlliance(&source.cities->cities.at(city.id), visitor);
     };
 }
 
 // Linux XP2 RVA 0x2be9b90
-void World::DisplaceSpiesOnAlliance(const found_city::Record* city, Id player) {
+void Instance::DisplaceSpiesOnAlliance(const GameCore::City::Instance* city, Simulation::SpyOperations::Id player) {
     if (city && player != -1)
-        DisplacePlayerSpiesFromCity(city, player, DisplacementReason::alliance);
+        DisplacePlayerSpiesFromCity(city, player, Simulation::SpyOperations::DisplacementReason::alliance);
 }
 
 // Linux XP2 RVA 0x2be9bb0
-void World::DisplacePlayerSpiesFromCity(const found_city::Record* city, Id player,
-                                        DisplacementReason /*only selects localized text*/) {
+void Instance::DisplacePlayerSpiesFromCity(const GameCore::City::Instance* city, Simulation::SpyOperations::Id player,
+                                        Simulation::SpyOperations::DisplacementReason /*only selects localized text*/) {
     if (!city || player == -1) return;
-    auto& roster = grants(*this);
+    auto& roster = Simulation::SpyOperations::grants(*this);
     for (auto& [id, spy] : roster.players.at(player).units) {
-        if (spy.operations.IsDelayedDeath() || Hash(spy.type) >= roster.types.size() ||
-            !IsSpy(roster.types[spy.type])) continue;
-        const auto* plot = tile(*this, spy.operations.location);
-        if (!plot || teleport_operations::GetOwningCity(*plot) != city->GetComponentID()) continue;
+        if (spy.operations.IsDelayedDeath() || Simulation::SpyOperations::Hash(spy.type) >= roster.types.size() ||
+            !Simulation::TeleportOperations::IsSpy(roster.types[spy.type])) continue;
+        const auto* plot = Simulation::SpyOperations::tile(*this, spy.operations.location);
+        if (!plot || Simulation::TeleportOperations::GetOwningCity(*plot) != city->GetComponentID()) continue;
 
         auto& actor = manager(player, id);
         actor.Clear();
-        actor.SetActivityType(ops::awake);
+        actor.SetActivityType(Simulation::SkipTurn::awake);
         ResetSpyData(actor);
         auto& owner = players.at(player);
         if (const auto home = owner.capital()) {
             placement.SetUnit(actor, *home, 0, 0);
-            notify(*this, actor, 0xb89fc9cc, true);
+            Simulation::SpyOperations::notify(*this, actor, 0xb89fc9cc, true);
         } else {
             owner.destroy(unit(actor).spy, true, -1);
         }
@@ -448,63 +470,75 @@ void World::DisplacePlayerSpiesFromCity(const found_city::Record* city, Id playe
 }
 
 // Linux XP2 RVA 0x2be9f80
-void World::DisplaceSpiesOnCityCapture(const found_city::Record* city) {
-    for (const Id player : grants(*this).game.GetAliveMajorIDs())
-        DisplacePlayerSpiesFromCity(city, player, DisplacementReason::city_captured);
+void Instance::DisplaceSpiesOnCityCapture(const GameCore::City::Instance* city) {
+    for (const Simulation::SpyOperations::Id player : Simulation::SpyOperations::grants(*this).game.GetAliveMajorIDs())
+        DisplacePlayerSpiesFromCity(city, player, Simulation::SpyOperations::DisplacementReason::city_captured);
 }
 
 // Linux XP2 RVA 0x2be9fe0
-void World::DisplaceSpiesOnCityDestroy(const found_city::Record* city) {
+void Instance::DisplaceSpiesOnCityDestroy(const GameCore::City::Instance* city) {
     DisplaceSpiesOnCityCapture(city);
 }
 
 // Linux XP2 RVA 0x2be7c90
-void World::AbortMission(Hash /*operation*/, ops::Manager& actor) {
-    if (!tile(*this, actor.operations.location)) return;
+void Instance::AbortMission(Simulation::SpyOperations::Hash /*operation*/, GameCore::Unit::Operations::Manager& actor) {
+    if (!Simulation::SpyOperations::tile(*this, actor.operations.location)) return;
     JumpToCityCenter(actor, UINT32_MAX);
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     ResetSpyData(actor);
-    actor.Send({ops::EventType(0xfa75d2aa)});
-    actor.Send({ops::EventType(0x3b38bbc1), 0xeed2453f});
-    notify(*this, actor, PlayerEspionage::mission_aborted, false);
+    actor.Send({Simulation::SkipTurn::EventType(0xfa75d2aa)});
+    actor.Send({Simulation::SkipTurn::EventType(0x3b38bbc1), 0xeed2453f});
+    Simulation::SpyOperations::notify(*this, actor, GameCore::Player::Espionage::mission_aborted, false);
 }
+
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace Simulation::SpyOperations {
 
 // Linux XP2 RVA 0x2bea220
-void PopFront(std::vector<ops::Node>& queue) {
-    GameCore::Utilities::Queue<ops::Node>::PopFront(queue);
+void PopFront(std::vector<GameCore::Unit::Operations::Node>& queue) {
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::PopFront(queue);
 }
 
-// Linux XP2 RVA 0x2dadb00
-SpyBaseHandler::SpyBaseHandler(World& state, Hash value) : BaseHandler(value), world(state) {}
+} // namespace Simulation::SpyOperations
 
-bool SpyBaseHandler::CanStart(const ops::Manager* actor, const ops::Operation& request,
-        std::optional<PlotCoord> plot, bool visible) const {
+namespace GameCore::Unit::Operations {
+
+// Linux XP2 RVA 0x2dadb00
+SpyBaseHandler::SpyBaseHandler(GameCore::Rules::Espionage::Shared::Instance& state, Simulation::SpyOperations::Hash value) : BaseHandler(value), world(state) {}
+
+bool SpyBaseHandler::CanStart(const Manager* actor, const Simulation::SkipTurn::Operation& request,
+        std::optional<Simulation::PlotCoord> plot, bool visible) const {
     if (!actor) return hash == SpyGainSources::GetOperationHash() || hash == SpyListeningPost::GetOperationHash();
     return CanStart(*actor, request, plot, visible);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SpyOperations {
+
 namespace {
-const plot_yield::Plot* eligible_plot(const World& world, const ops::Manager& actor,
+const PlotYield::Plot* eligible_plot(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor,
                                       std::optional<PlotCoord> target) {
     const auto& types = grants(world).types;
     const auto type = Hash(actor.unit.type);
     if (type < types.size() && !IsSpy(types[type])) return nullptr;
     if (!actor.operations.location.IsValid() || !target || !target->IsValid()) return nullptr;
     const auto* plot = tile(world, *target);
-    return plot && teleport_operations::IsCity(*plot, plots(world).defs) ? plot : nullptr;
+    return plot && TeleportOperations::IsCity(*plot, plots(world).defs) ? plot : nullptr;
 }
 
-bool allied(const World& world, Id player, Id other) {
+bool allied(const GameCore::Rules::Espionage::Shared::Instance& world, Id player, Id other) {
     const auto& relations = world.contacts.relations;
     return relations.player(player).HasAllied(other, relations);
 }
 
-bool has_sources(const World& world, const ops::Manager& actor, const found_city::Record* city) {
+bool has_sources(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor, const GameCore::City::Instance* city) {
     const auto& player = world.players.at(actor.context.owner);
     return player.GetSourceTurnsRemaining(city ? &city->key : nullptr, actor.context.turn) > 0;
 }
 
-void begin_mission(World& world, Hash hash, ops::Manager& actor, ops::StartData& start) {
+void begin_mission(GameCore::Rules::Espionage::Shared::Instance& world, Hash hash, GameCore::Unit::Operations::Manager& actor, ops::StartData& start) {
     const auto turns = world.GetTimeToComplete(hash, actor);
     auto& state = world.unit(actor);
     state.SetOperation(hash);
@@ -514,149 +548,169 @@ void begin_mission(World& world, Hash hash, ops::Manager& actor, ops::StartData&
     actor.Send({ops::EventType::started, hash});
 }
 
-void finish_moves(ops::Manager& actor) {
+void finish_moves(GameCore::Unit::Operations::Manager& actor) {
     if (!actor.moves) throw std::invalid_argument("spy mission requires movement services");
     actor.moves->player.FinishUnitMoves(actor.context.unit_id, actor.moves->reports);
 }
 
-void end_mission(UnitEspionage& state) {
+void end_mission(GameCore::Unit::Espionage& state) {
     state.SetOperation(UINT32_MAX);
     state.SetOperationEndTurn(0);
 }
 } // namespace
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2daf710
-bool SpyGainSources::Register(Registry& registry, World& world) {
+bool SpyGainSources::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2daf740
-std::unique_ptr<SpyGainSources> SpyGainSources::Create(World& world) {
+std::unique_ptr<SpyGainSources> SpyGainSources::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyGainSources>(world);
 }
 
 // Linux XP2 RVA 0x2daf7b0
-Id SpyGainSources::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyGainSources::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2daf7e0
-SpyGainSources::SpyGainSources(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyGainSources::SpyGainSources(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2db0090
-Hash SpyGainSources::GetOperationHash() { return 0xed72b77d; }
+Simulation::SpyOperations::Hash SpyGainSources::GetOperationHash() { return 0xed72b77d; }
 
 // Linux XP2 RVA 0x2db1380
-bool SpyListeningPost::Register(Registry& registry, World& world) {
+bool SpyListeningPost::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db13b0
-std::unique_ptr<SpyListeningPost> SpyListeningPost::Create(World& world) {
+std::unique_ptr<SpyListeningPost> SpyListeningPost::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyListeningPost>(world);
 }
 
 // Linux XP2 RVA 0x2db1420
-Id SpyListeningPost::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyListeningPost::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db1450
-SpyListeningPost::SpyListeningPost(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyListeningPost::SpyListeningPost(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2db1c10
-Hash SpyListeningPost::GetOperationHash() { return 0xc70c4768; }
+Simulation::SpyOperations::Hash SpyListeningPost::GetOperationHash() { return 0xc70c4768; }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dbde90
-bool xp1::SpyGainSources::Register(Registry& registry, World& world) {
+bool SpyGainSources::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbdec0
-std::unique_ptr<xp1::SpyGainSources> xp1::SpyGainSources::Create(World& world) {
+std::unique_ptr<SpyGainSources> SpyGainSources::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyGainSources>(world);
 }
 
 // Linux XP2 RVA 0x2dbdf30
-Id xp1::SpyGainSources::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyGainSources::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbdf60
-xp1::SpyGainSources::SpyGainSources(World& state) : spy_operations::SpyGainSources(state) {}
+SpyGainSources::SpyGainSources(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyGainSources(state) {}
 
 // Linux XP2 RVA 0x2dbe160
-Hash xp1::SpyGainSources::GetOperationHash() { return 0xed72b77d; }
+Simulation::SpyOperations::Hash SpyGainSources::GetOperationHash() { return 0xed72b77d; }
 
 // Linux XP2 RVA 0x2dbe600
-bool xp1::SpyListeningPost::Register(Registry& registry, World& world) {
+bool SpyListeningPost::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbe630
-std::unique_ptr<xp1::SpyListeningPost> xp1::SpyListeningPost::Create(World& world) {
+std::unique_ptr<SpyListeningPost> SpyListeningPost::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyListeningPost>(world);
 }
 
 // Linux XP2 RVA 0x2dbe6a0
-Id xp1::SpyListeningPost::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyListeningPost::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbe6d0
-xp1::SpyListeningPost::SpyListeningPost(World& state) : spy_operations::SpyListeningPost(state) {}
+SpyListeningPost::SpyListeningPost(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyListeningPost(state) {}
 
 // Linux XP2 RVA 0x2dbe8a0
-Hash xp1::SpyListeningPost::GetOperationHash() { return 0xc70c4768; }
+Simulation::SpyOperations::Hash SpyListeningPost::GetOperationHash() { return 0xc70c4768; }
+
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2daf810
-bool SpyGainSources::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* plot = eligible_plot(world, actor, target);
+bool SpyGainSources::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
     const auto owner = actor.context.owner;
-    if (!plot || plot->owner == owner || allied(world, plot->owner, owner)) return false;
-    const auto* city = owning_city(world, plot);
-    return !has_sources(world, actor, city) && !world.IsCityCenterContaminated(city);
+    if (!plot || plot->owner == owner || Simulation::SpyOperations::allied(world, plot->owner, owner)) return false;
+    const auto* city = Simulation::SpyOperations::owning_city(world, plot);
+    return !Simulation::SpyOperations::has_sources(world, actor, city) && !world.IsCityCenterContaminated(city);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dbdf90
-bool xp1::SpyGainSources::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* plot = eligible_plot(world, actor, target);
+bool SpyGainSources::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
     const auto owner = actor.context.owner;
-    if (!plot || GetOperation(actor.operations) != -1 || plot->owner == owner ||
-        allied(world, plot->owner, owner) ||
-        world.contacts.game.config.slots.at(plot->owner).level == contact::minor) return false;
-    const auto* city = owning_city(world, plot);
-    if (!city || has_sources(world, actor, city) || world.IsCityCenterContaminated(city)) return false;
+    if (!plot || Simulation::TeleportOperations::GetOperation(actor.operations) != -1 || plot->owner == owner ||
+        Simulation::SpyOperations::allied(world, plot->owner, owner) ||
+        world.contacts.game.config.slots.at(plot->owner).level == Simulation::Contact::minor) return false;
+    const auto* city = Simulation::SpyOperations::owning_city(world, plot);
+    if (!city || Simulation::SpyOperations::has_sources(world, actor, city) || world.IsCityCenterContaminated(city)) return false;
     return !world.DoesPlayerHaveMissionUnderwayAt(owner, GetOperationType(world.registry),
                                                    city->identity.location);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2daf960
-void SpyGainSources::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_mission(world, GetHash(), actor, data);
+void SpyGainSources::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_mission(world, GetHash(), actor, data);
 }
 
 // Linux XP2 RVA 0x2dafa50
-bool SpyGainSources::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyGainSources::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2dafa70
-bool SpyGainSources::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyGainSources::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2dafa80
-bool SpyGainSources::TurnStartCheck(ops::Manager* actor) const {
+bool SpyGainSources::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = owning_city(world, tile(world, actor->operations.location));
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::tile(world, actor->operations.location));
     if (!city) return false;
-    if (allied(world, actor->context.owner, city->key.owner)) {
+    if (Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner)) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -666,399 +720,415 @@ bool SpyGainSources::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2dafb60
-Id SpyGainSources::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyGainSources::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2dafd50
-void SpyGainSources::ResolveOperation(ops::Manager& actor) const {
-    const auto* city = owning_city(world, tile(world, actor.operations.location));
+void SpyGainSources::ResolveOperation(Manager& actor) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::tile(world, actor.operations.location));
     const auto* def = world.types.definitions.Find(GetHash());
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     if (city && def) {
         auto& player = world.players.at(actor.context.owner);
         player.AddCityWithSources(city->key, actor.context.turn, world.types.GetTurns(def->index),
-                                  world.duration_multiplier, grants(world).economic);
-        notify(world, actor, 0xb0314391, true);
+                                  world.duration_multiplier, Simulation::SpyOperations::grants(world).economic);
+        Simulation::SpyOperations::notify(world, actor, 0xb0314391, true);
     }
-    end_mission(world.unit(actor));
+    Simulation::SpyOperations::end_mission(world.unit(actor));
 }
 
 // Linux XP2 RVA 0x2db0020
-bool SpyGainSources::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+bool SpyGainSources::Deactivate(Manager& actor, const Node& node) const {
     world.JumpToCityCenter(actor, GetHash());
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     world.ResetSpyData(actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x2db1480
-bool SpyListeningPost::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* plot = eligible_plot(world, actor, target);
+bool SpyListeningPost::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
     const auto owner = actor.context.owner;
-    if (!plot || plot->owner == owner || allied(world, plot->owner, owner)) return false;
+    if (!plot || plot->owner == owner || Simulation::SpyOperations::allied(world, plot->owner, owner)) return false;
     return !world.IsCityCenterContaminated(world.placement.GetCityAt(*target));
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dbe700
-bool xp1::SpyListeningPost::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* plot = eligible_plot(world, actor, target);
+bool SpyListeningPost::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
     const auto owner = actor.context.owner;
-    if (!plot || GetOperation(actor.operations) != -1 || plot->owner == owner ||
-        world.contacts.game.config.slots.at(plot->owner).level == contact::minor ||
-        allied(world, plot->owner, owner)) return false;
+    if (!plot || Simulation::TeleportOperations::GetOperation(actor.operations) != -1 || plot->owner == owner ||
+        world.contacts.game.config.slots.at(plot->owner).level == Simulation::Contact::minor ||
+        Simulation::SpyOperations::allied(world, plot->owner, owner)) return false;
     const auto* city = world.placement.GetCityAt(*target);
     if (!city || world.IsCityCenterContaminated(city)) return false;
     return !world.DoesPlayerHaveMissionUnderwayAt(owner, GetOperationType(world.registry),
                                                    city->identity.location);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db1590
-void SpyListeningPost::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_mission(world, GetHash(), actor, data);
+void SpyListeningPost::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_mission(world, GetHash(), actor, data);
 }
 
 // Linux XP2 RVA 0x2db1680
-bool SpyListeningPost::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyListeningPost::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2db16a0
-bool SpyListeningPost::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyListeningPost::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2db16b0
-bool SpyListeningPost::TurnStartCheck(ops::Manager* actor) const {
+bool SpyListeningPost::TurnStartCheck(Manager* actor) const {
     if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
     ResolveOperation(*actor);
     return true;
 }
 
 // Linux XP2 RVA 0x2db1700
-void SpyListeningPost::ResolveOperation(ops::Manager& actor) const {
-    const auto* city = owning_city(world, tile(world, actor.operations.location));
+void SpyListeningPost::ResolveOperation(Manager& actor) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::tile(world, actor.operations.location));
     if (!city) {
-        actor.SetActivityType(ops::awake);
-        end_mission(world.unit(actor));
+        actor.SetActivityType(Simulation::SkipTurn::awake);
+        Simulation::SpyOperations::end_mission(world.unit(actor));
         return;
     }
-    const auto index = plots(world).map.GetPlotIndex(city->identity.location);
-    notify(world, actor, 0xb391ca56, false);
-    end_mission(world.unit(actor));
-    PopFront(actor.GetQueue());
+    const auto index = Simulation::SpyOperations::plots(world).map.GetPlotIndex(city->identity.location);
+    Simulation::SpyOperations::notify(world, actor, 0xb391ca56, false);
+    Simulation::SpyOperations::end_mission(world.unit(actor));
+    Simulation::SpyOperations::PopFront(actor.GetQueue());
     world.ResetSpyData(actor);
-    actor.SetActivityType(ops::awake);
-    visibility(world, actor, plot_owner(world, actor));
+    actor.SetActivityType(Simulation::SkipTurn::awake);
+    Simulation::SpyOperations::visibility(world, actor, Simulation::SpyOperations::plot_owner(world, actor));
     const auto& xp = world.unit(actor).spy.experience;
     world.players.at(actor.context.owner).AddSpyMission(world.types, actor.context.turn,
         xp.unit.citizen_name, GetHash(), city->key, index, 5, xp.GetLevel(), -1);
 }
 
 // Linux XP2 RVA 0x2db1a60
-Id SpyListeningPost::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyListeningPost::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2db1b10
-bool SpyListeningPost::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+bool SpyListeningPost::Deactivate(Manager& actor, const Node& node) const {
     const auto saved = node;
     world.JumpToCityCenter(actor, UINT32_MAX);
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     world.ResetSpyData(actor);
-    PopFront(actor.GetQueue());
-    const auto* plot = tile(world, actor.operations.location);
-    const auto& players = plots(world).players;
+    Simulation::SpyOperations::PopFront(actor.GetQueue());
+    const auto* plot = Simulation::SpyOperations::tile(world, actor.operations.location);
+    const auto& players = Simulation::SpyOperations::plots(world).players;
     if (plot && players.IsValid(actor.context.owner) && players.IsValid(plot->owner))
-        visibility(world, actor, plot->owner);
+        Simulation::SpyOperations::visibility(world, actor, plot->owner);
     return BaseHandler::Deactivate(actor, saved);
 }
 
 // Linux XP2 RVA 0x2db24b0
-bool SpySabotageProduction::Register(Registry& registry, World& world) {
+bool SpySabotageProduction::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db24e0
-std::unique_ptr<SpySabotageProduction> SpySabotageProduction::Create(World& world) {
+std::unique_ptr<SpySabotageProduction> SpySabotageProduction::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpySabotageProduction>(world);
 }
 
 // Linux XP2 RVA 0x2db2550
-Id SpySabotageProduction::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpySabotageProduction::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db2580
-SpySabotageProduction::SpySabotageProduction(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpySabotageProduction::SpySabotageProduction(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x20b3de0
-Hash SpySabotageProduction::GetOperationHash() { return 0x09c1ecc1; }
+Simulation::SpyOperations::Hash SpySabotageProduction::GetOperationHash() { return 0x09c1ecc1; }
 
 // Linux XP2 RVA 0x2dae5e0
-bool SpyDisruptRocketry::Register(Registry& registry, World& world) {
+bool SpyDisruptRocketry::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dae610
-std::unique_ptr<SpyDisruptRocketry> SpyDisruptRocketry::Create(World& world) {
+std::unique_ptr<SpyDisruptRocketry> SpyDisruptRocketry::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyDisruptRocketry>(world);
 }
 
 // Linux XP2 RVA 0x2dae680
-Id SpyDisruptRocketry::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyDisruptRocketry::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dae6b0
-SpyDisruptRocketry::SpyDisruptRocketry(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyDisruptRocketry::SpyDisruptRocketry(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x20b3e20
-Hash SpyDisruptRocketry::GetOperationHash() { return 0xc31647e8; }
+Simulation::SpyOperations::Hash SpyDisruptRocketry::GetOperationHash() { return 0xc31647e8; }
 
 // Linux XP2 RVA 0x2db00c0
-bool SpyGreatWorkHeist::Register(Registry& registry, World& world) {
+bool SpyGreatWorkHeist::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db00f0
-std::unique_ptr<SpyGreatWorkHeist> SpyGreatWorkHeist::Create(World& world) {
+std::unique_ptr<SpyGreatWorkHeist> SpyGreatWorkHeist::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyGreatWorkHeist>(world);
 }
 
 // Linux XP2 RVA 0x2db0160
-Id SpyGreatWorkHeist::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyGreatWorkHeist::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db0190
-SpyGreatWorkHeist::SpyGreatWorkHeist(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyGreatWorkHeist::SpyGreatWorkHeist(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2db1350
-Hash SpyGreatWorkHeist::GetOperationHash() { return 0x1cf0d742; }
+Simulation::SpyOperations::Hash SpyGreatWorkHeist::GetOperationHash() { return 0x1cf0d742; }
 
 // Linux XP2 RVA 0x2db1c40
-bool SpyRecruitPartisans::Register(Registry& registry, World& world) {
+bool SpyRecruitPartisans::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db1c70
-std::unique_ptr<SpyRecruitPartisans> SpyRecruitPartisans::Create(World& world) {
+std::unique_ptr<SpyRecruitPartisans> SpyRecruitPartisans::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyRecruitPartisans>(world);
 }
 
 // Linux XP2 RVA 0x2db1ce0
-Id SpyRecruitPartisans::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyRecruitPartisans::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db1d10
-SpyRecruitPartisans::SpyRecruitPartisans(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyRecruitPartisans::SpyRecruitPartisans(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x20b3e10
-Hash SpyRecruitPartisans::GetOperationHash() { return 0xd575985b; }
+Simulation::SpyOperations::Hash SpyRecruitPartisans::GetOperationHash() { return 0xd575985b; }
 
 // Linux XP2 RVA 0x2db35c0
-bool SpySiphonFunds::Register(Registry& registry, World& world) {
+bool SpySiphonFunds::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db35f0
-std::unique_ptr<SpySiphonFunds> SpySiphonFunds::Create(World& world) {
+std::unique_ptr<SpySiphonFunds> SpySiphonFunds::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpySiphonFunds>(world);
 }
 
 // Linux XP2 RVA 0x2db3660
-Id SpySiphonFunds::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpySiphonFunds::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db3690
-SpySiphonFunds::SpySiphonFunds(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpySiphonFunds::SpySiphonFunds(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x20b3df0
-Hash SpySiphonFunds::GetOperationHash() { return 0x223eea54; }
+Simulation::SpyOperations::Hash SpySiphonFunds::GetOperationHash() { return 0x223eea54; }
 
 // Linux XP2 RVA 0x2db45b0
-bool SpyStealTechBoost::Register(Registry& registry, World& world) {
+bool SpyStealTechBoost::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db45e0
-std::unique_ptr<SpyStealTechBoost> SpyStealTechBoost::Create(World& world) {
+std::unique_ptr<SpyStealTechBoost> SpyStealTechBoost::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyStealTechBoost>(world);
 }
 
 // Linux XP2 RVA 0x2db4650
-Id SpyStealTechBoost::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyStealTechBoost::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db4680
-SpyStealTechBoost::SpyStealTechBoost(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyStealTechBoost::SpyStealTechBoost(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x20b3dc0
-Hash SpyStealTechBoost::GetOperationHash() { return 0xd8687469; }
+Simulation::SpyOperations::Hash SpyStealTechBoost::GetOperationHash() { return 0xd8687469; }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dc08d0
-bool xp1::SpySabotageProduction::Register(Registry& registry, World& world) {
+bool SpySabotageProduction::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc0900
-std::unique_ptr<xp1::SpySabotageProduction> xp1::SpySabotageProduction::Create(World& world) {
+std::unique_ptr<SpySabotageProduction> SpySabotageProduction::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpySabotageProduction>(world);
 }
 
 // Linux XP2 RVA 0x2dc0970
-Id xp1::SpySabotageProduction::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpySabotageProduction::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc09a0
-xp1::SpySabotageProduction::SpySabotageProduction(World& state) : spy_operations::SpySabotageProduction(state) {}
+SpySabotageProduction::SpySabotageProduction(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpySabotageProduction(state) {}
 
 // Linux XP2 RVA 0x2dc0cb0
-Hash xp1::SpySabotageProduction::GetOperationHash() { return 0x09c1ecc1; }
+Simulation::SpyOperations::Hash SpySabotageProduction::GetOperationHash() { return 0x09c1ecc1; }
 
 // Linux XP2 RVA 0x2dbaa50
-bool xp1::SpyDisruptRocketry::Register(Registry& registry, World& world) {
+bool SpyDisruptRocketry::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbaa80
-std::unique_ptr<xp1::SpyDisruptRocketry> xp1::SpyDisruptRocketry::Create(World& world) {
+std::unique_ptr<SpyDisruptRocketry> SpyDisruptRocketry::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyDisruptRocketry>(world);
 }
 
 // Linux XP2 RVA 0x2dbaaf0
-Id xp1::SpyDisruptRocketry::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyDisruptRocketry::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbab20
-xp1::SpyDisruptRocketry::SpyDisruptRocketry(World& state) : spy_operations::SpyDisruptRocketry(state) {}
+SpyDisruptRocketry::SpyDisruptRocketry(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyDisruptRocketry(state) {}
 
 // Linux XP2 RVA 0x2dbae40
-Hash xp1::SpyDisruptRocketry::GetOperationHash() { return 0xc31647e8; }
+Simulation::SpyOperations::Hash SpyDisruptRocketry::GetOperationHash() { return 0xc31647e8; }
 
 // Linux XP2 RVA 0x2dbe190
-bool xp1::SpyGreatWorkHeist::Register(Registry& registry, World& world) {
+bool SpyGreatWorkHeist::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbe1c0
-std::unique_ptr<xp1::SpyGreatWorkHeist> xp1::SpyGreatWorkHeist::Create(World& world) {
+std::unique_ptr<SpyGreatWorkHeist> SpyGreatWorkHeist::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyGreatWorkHeist>(world);
 }
 
 // Linux XP2 RVA 0x2dbe230
-Id xp1::SpyGreatWorkHeist::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyGreatWorkHeist::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbe260
-xp1::SpyGreatWorkHeist::SpyGreatWorkHeist(World& state) : spy_operations::SpyGreatWorkHeist(state) {}
+SpyGreatWorkHeist::SpyGreatWorkHeist(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyGreatWorkHeist(state) {}
 
 // Linux XP2 RVA 0x2dbe5d0
-Hash xp1::SpyGreatWorkHeist::GetOperationHash() { return 0x1cf0d742; }
+Simulation::SpyOperations::Hash SpyGreatWorkHeist::GetOperationHash() { return 0x1cf0d742; }
 
 // Linux XP2 RVA 0x2dbf9e0
-bool xp1::SpyRecruitPartisans::Register(Registry& registry, World& world) {
+bool SpyRecruitPartisans::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbfa10
-std::unique_ptr<xp1::SpyRecruitPartisans> xp1::SpyRecruitPartisans::Create(World& world) {
+std::unique_ptr<SpyRecruitPartisans> SpyRecruitPartisans::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyRecruitPartisans>(world);
 }
 
 // Linux XP2 RVA 0x2dbfa80
-Id xp1::SpyRecruitPartisans::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyRecruitPartisans::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbfab0
-xp1::SpyRecruitPartisans::SpyRecruitPartisans(World& state) : spy_operations::SpyRecruitPartisans(state) {}
+SpyRecruitPartisans::SpyRecruitPartisans(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyRecruitPartisans(state) {}
 
 // Linux XP2 RVA 0x2dc08a0
-Hash xp1::SpyRecruitPartisans::GetOperationHash() { return 0xd575985b; }
+Simulation::SpyOperations::Hash SpyRecruitPartisans::GetOperationHash() { return 0xd575985b; }
 
 // Linux XP2 RVA 0x2dc0ce0
-bool xp1::SpySiphonFunds::Register(Registry& registry, World& world) {
+bool SpySiphonFunds::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc0d10
-std::unique_ptr<xp1::SpySiphonFunds> xp1::SpySiphonFunds::Create(World& world) {
+std::unique_ptr<SpySiphonFunds> SpySiphonFunds::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpySiphonFunds>(world);
 }
 
 // Linux XP2 RVA 0x2dc0d80
-Id xp1::SpySiphonFunds::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpySiphonFunds::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc0db0
-xp1::SpySiphonFunds::SpySiphonFunds(World& state) : spy_operations::SpySiphonFunds(state) {}
+SpySiphonFunds::SpySiphonFunds(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpySiphonFunds(state) {}
 
 // Linux XP2 RVA 0x2dc10c0
-Hash xp1::SpySiphonFunds::GetOperationHash() { return 0x223eea54; }
+Simulation::SpyOperations::Hash SpySiphonFunds::GetOperationHash() { return 0x223eea54; }
 
 // Linux XP2 RVA 0x2dc10f0
-bool xp1::SpyStealTechBoost::Register(Registry& registry, World& world) {
+bool SpyStealTechBoost::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc1120
-std::unique_ptr<xp1::SpyStealTechBoost> xp1::SpyStealTechBoost::Create(World& world) {
+std::unique_ptr<SpyStealTechBoost> SpyStealTechBoost::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyStealTechBoost>(world);
 }
 
 // Linux XP2 RVA 0x2dc1190
-Id xp1::SpyStealTechBoost::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyStealTechBoost::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc11c0
-xp1::SpyStealTechBoost::SpyStealTechBoost(World& state) : spy_operations::SpyStealTechBoost(state) {}
+SpyStealTechBoost::SpyStealTechBoost(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyStealTechBoost(state) {}
 
 // Linux XP2 RVA 0x2dc15b0
-Hash xp1::SpyStealTechBoost::GetOperationHash() { return 0xd8687469; }
+Simulation::SpyOperations::Hash SpyStealTechBoost::GetOperationHash() { return 0xd8687469; }
+
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace Simulation::SpyOperations {
 
 namespace {
-const DistrictProduction& district_manager(const found_city::Record& city) {
+const GameCore::City::Districts& district_manager(const GameCore::City::Instance& city) {
     if (const auto* districts = city.queue.effects.districts) return *districts;
     throw std::invalid_argument("missing spy target districts");
 }
 
-plot_yield::CityState district_view(const found_city::Record& city, const DistrictProduction& manager) {
-    plot_yield::CityState view{city.key};
+PlotYield::CityState district_view(const GameCore::City::Instance& city, const GameCore::City::Districts& manager) {
+    PlotYield::CityState view{city.key};
     for (const auto* district : manager.districts)
         view.districts.push_back(district ? &district->state : nullptr);
     return view;
 }
 
-bool has_district(const found_city::Record& city, Id type) {
+bool has_district(const GameCore::City::Instance& city, Id type) {
     const auto& manager = district_manager(city);
     return district_view(city, manager).HasDistrict(manager.world.defs, type, true, true);
 }
 
-const found_city::Record* current_city(const World& world, const ops::Manager& actor) {
+const GameCore::City::Instance* current_city(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor) {
     return owning_city(world, tile(world, actor.operations.location));
 }
 
-Id distance(const World& world, PlotCoord a, PlotCoord b) {
+Id distance(const GameCore::Rules::Espionage::Shared::Instance& world, PlotCoord a, PlotCoord b) {
     const auto& map = plots(world).map;
-    return Map::GetPlotDistance(a, b, map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
+    return GameCore::Map::IInstance::GetPlotDistance(a, b, map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
 }
 
-Id home_bonus(const World& world, Id owner, bool offense) {
+Id home_bonus(const GameCore::Rules::Espionage::Shared::Instance& world, Id owner, bool offense) {
     const auto& roster = grants(world);
     Hash total = 0;
     for (const auto& [id, unit] : roster.players.at(owner).units) {
@@ -1071,92 +1141,104 @@ Id home_bonus(const World& world, Id owner, bool offense) {
     return Id(total);
 }
 
-void notify_at(World& world, Id player, Hash type, PlotCoord where) {
+void notify_at(GameCore::Rules::Espionage::Shared::Instance& world, Id player, Hash type, PlotCoord where) {
     const auto& send = world.players.at(player).notify;
-    if (send) send(player, Notification{.type = type, .location = where});
+    if (send) send(player, GameCore::Reporting::Notification::Instance{.type = type, .location = where});
 }
 } // namespace
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2be7b20
-void World::JumpToDistrict(ops::Manager& actor, Id type) {
-    const auto* plot = tile(*this, actor.operations.location);
+void Instance::JumpToDistrict(GameCore::Unit::Operations::Manager& actor, Simulation::SpyOperations::Id type) {
+    const auto* plot = Simulation::SpyOperations::tile(*this, actor.operations.location);
     if (!plot) return;
-    const auto* city = owning_city(*this, plot);
-    const auto* district = city ? district_manager(*city).GetDistrict(type, true) : nullptr;
-    if (district) placement.SetUnit(actor, district->GetLocation(plots(*this).map), 0, 0);
+    const auto* city = Simulation::SpyOperations::owning_city(*this, plot);
+    const auto* district = city ? Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true) : nullptr;
+    if (district) placement.SetUnit(actor, district->GetLocation(Simulation::SpyOperations::plots(*this).map), 0, 0);
     else if (kill) kill(UINT32_MAX, actor);
     else KillSpy(UINT32_MAX, actor, nullptr);
 }
 
 // Linux XP2 RVA 0x2be7c30
-bool World::IsRequiredDistrictContaminated(const found_city::Record* city, Id type) const {
+bool Instance::IsRequiredDistrictContaminated(const GameCore::City::Instance* city, Simulation::SpyOperations::Id type) const {
     if (!city) return false;
-    const auto& districts = district_manager(*city);
+    const auto& districts = Simulation::SpyOperations::district_manager(*city);
     return districts.IsContaminated(districts.player.GetBuildDistrict(type));
 }
 
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x2c16240
-Id UnitEspionage::GetEspionageBonus(Hash value, bool offensive) const {
+Simulation::SpyOperations::Id Espionage::GetEspionageBonus(Simulation::SpyOperations::Hash value, bool offensive) const {
     const auto operation = types.GetIndex(value);
     for (const auto& bonus : bonuses)
         if (bonus.operation == operation && bonus.offensive == offensive) return bonus.amount;
     return 0;
 }
 
+} // namespace GameCore::Unit
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2be6850
-UnitEspionage* World::GetCounterSpy(PlotCoord where) {
-    const auto* plot = tile(*this, where);
+GameCore::Unit::Espionage* Instance::GetCounterSpy(Simulation::PlotCoord where) {
+    const auto* plot = Simulation::SpyOperations::tile(*this, where);
     if (!plot || plot->owner == -1) return nullptr;
-    const auto& roster = grants(*this);
+    const auto& roster = Simulation::SpyOperations::grants(*this);
     for (const auto& [id, unit] : roster.players.at(plot->owner).units) {
         const auto& queue = unit.operations;
-        if (queue.IsDelayedDeath() || !IsSpy(roster.types.at(unit.type))) continue;
-        const auto* origin = tile(*this, queue.location);
+        if (queue.IsDelayedDeath() || !Simulation::TeleportOperations::IsSpy(roster.types.at(unit.type))) continue;
+        const auto* origin = Simulation::SpyOperations::tile(*this, queue.location);
         if (!origin || !queue.HasPendingOperations() ||
-            queue.queue.front().runtime_id != SpyCounterspy::GetOperationType(registry)) continue;
+            queue.queue.front().runtime_id != GameCore::Unit::Operations::SpyCounterspy::GetOperationType(registry)) continue;
         auto& state = units.at(plot->owner).at(id);
-        if (distance(*this, where, queue.location) < 2 ||
-            (state.IsCounterspyEntireCity() && teleport_operations::GetOwningCity(*origin) ==
-                                             teleport_operations::GetOwningCity(*plot))) return &state;
+        if (Simulation::SpyOperations::distance(*this, where, queue.location) < 2 ||
+            (state.IsCounterspyEntireCity() && Simulation::TeleportOperations::GetOwningCity(*origin) ==
+                                             Simulation::TeleportOperations::GetOwningCity(*plot))) return &state;
     }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2af2160
-Id World::GetPromotionGlobalOffenseBonus(Id player) const { return home_bonus(*this, player, true); }
+Simulation::SpyOperations::Id Instance::GetPromotionGlobalOffenseBonus(Simulation::SpyOperations::Id player) const { return Simulation::SpyOperations::home_bonus(*this, player, true); }
 
 // Linux XP2 RVA 0x2af22d0
-Id World::GetPromotionGlobalDefenseBonus(Id player) const { return home_bonus(*this, player, false); }
+Simulation::SpyOperations::Id Instance::GetPromotionGlobalDefenseBonus(Simulation::SpyOperations::Id player) const { return Simulation::SpyOperations::home_bonus(*this, player, false); }
 
 // Linux XP2 RVA 0x2be9530
-Id World::ComputeNeededDieRoll(Hash operation, const ops::Manager& actor,
-        const UnitEspionage* counter, PlotCoord where) const {
-    const auto* origin = tile(*this, actor.operations.location);
+Simulation::SpyOperations::Id Instance::ComputeNeededDieRoll(Simulation::SpyOperations::Hash operation, const GameCore::Unit::Operations::Manager& actor,
+        const GameCore::Unit::Espionage* counter, Simulation::PlotCoord where) const {
+    const auto* origin = Simulation::SpyOperations::tile(*this, actor.operations.location);
     const auto* row = types.definitions.Find(operation);
     if (!origin || !row) return 0;
     const auto mission = types.missions.find(operation);
     const auto def = mission != types.missions.end() ? mission->second :
-        DistrictMission{-1, row->GetBaseProbability(), row->GetLevelProbChange(),
+        Simulation::SpyOperations::DistrictMission{-1, row->GetBaseProbability(), row->GetLevelProbChange(),
                         row->GetEnemyProbChange(), row->GetEnemyLevelProbChange()};
     const auto player = actor.context.owner;
     const auto& spy = units.at(player).at(actor.context.unit_id);
-    Hash bonus = (Hash(spy.spy.experience.GetLevel()) - 1) * def.level_change;
+    Simulation::SpyOperations::Hash bonus = (Simulation::SpyOperations::Hash(spy.spy.experience.GetLevel()) - 1) * def.level_change;
     bonus += spy.GetEspionageBonus(operation, true);
-    const auto* plot = tile(*this, where);
+    const auto* plot = Simulation::SpyOperations::tile(*this, where);
     if (plot && players.at(player).IsCityWithSources({plot->owner, plot->city_id}))
         bonus += source_bonus;
     bonus += players.at(player).GetGlobalOffenseBonus();
     bonus += GetPromotionGlobalOffenseBonus(player);
     if (counter) {
         const auto& xp = counter->spy.experience;
-        Hash level = xp.GetLevel();
+        Simulation::SpyOperations::Hash level = xp.GetLevel();
         const auto boost = counter->GetCounterSpyAdjacentLevelBoost();
-        if (boost > 0 && distance(*this, where, xp.unit.operations.location) < 2) level += boost;
+        if (boost > 0 && Simulation::SpyOperations::distance(*this, where, xp.unit.operations.location) < 2) level += boost;
         bonus -= def.enemy_change;
         bonus -= counter->GetEspionageBonus(operation, false);
         bonus -= (level - 1) * def.enemy_level_change;
     }
-    if (!plots(*this).players.GetValidPlayer(origin->owner)) return 0;
+    if (!Simulation::SpyOperations::plots(*this).players.GetValidPlayer(origin->owner)) return 0;
     bonus -= GetPromotionGlobalDefenseBonus(origin->owner);
     if (plot) {
         if (plot->owner != -1) {
@@ -1166,45 +1248,45 @@ Id World::ComputeNeededDieRoll(Hash operation, const ops::Manager& actor,
                 for (const auto* district : it->second) {
                     const auto amount = district->GetWithinOneHexEspionageDefenseBonus();
                     if (district->state.complete && !district->IsPillaged() && amount > 0 &&
-                        distance(*this, where, district->GetLocation(plots(*this).map)) <= 1)
+                        Simulation::SpyOperations::distance(*this, where, district->GetLocation(Simulation::SpyOperations::plots(*this).map)) <= 1)
                         bonus -= amount;
                 }
             }
         }
-        if (const auto* city = owning_city(*this, plot)) bonus -= city->GetEspionageDefenseBonus();
+        if (const auto* city = Simulation::SpyOperations::owning_city(*this, plot)) bonus -= city->GetEspionageDefenseBonus();
     }
-    return Id(Hash(def.base_probability) - bonus);
+    return Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(def.base_probability) - bonus);
 }
 
 // Linux XP2 RVA 0x2be98f0
-Id World::GetNumRollsForResult(Id low, Id high) {
+Simulation::SpyOperations::Id Instance::GetNumRollsForResult(Simulation::SpyOperations::Id low, Simulation::SpyOperations::Id high) {
     static constexpr auto counts = [] {
-        std::array<Id, 19> rolls{};
-        for (Id a = 1; a <= 6; ++a)
-            for (Id b = 1; b <= 6; ++b)
-                for (Id c = 1; c <= 6; ++c) ++rolls[a + b + c];
+        std::array<Simulation::SpyOperations::Id, 19> rolls{};
+        for (Simulation::SpyOperations::Id a = 1; a <= 6; ++a)
+            for (Simulation::SpyOperations::Id b = 1; b <= 6; ++b)
+                for (Simulation::SpyOperations::Id c = 1; c <= 6; ++c) ++rolls[a + b + c];
         return rolls;
     }();
-    Id count = 0;
-    for (Id i = low; i <= high; ++i) count += counts.at(i);
+    Simulation::SpyOperations::Id count = 0;
+    for (Simulation::SpyOperations::Id i = low; i <= high; ++i) count += counts.at(i);
     return count;
 }
 
 // Linux XP2 RVA 0x2be6470
-std::array<Id, 6> World::GetResultsArray(Hash operation, const ops::Manager& actor,
-        const UnitEspionage* counter, PlotCoord where) const {
-    const Hash roll = ComputeNeededDieRoll(operation, actor, counter, where);
-    const Id first[] = {3, std::clamp(Id(roll - 7), 4, 14), std::clamp(Id(roll - 5), 5, 15),
-        std::clamp(Id(roll - 3), 6, 16), std::clamp(Id(roll - 2), 7, 17), std::clamp(Id(roll), 8, 18), 19};
-    std::array<Id, 6> weights{};
-    for (Id i = 5; i >= 0; --i) weights[i] = GetNumRollsForResult(first[i], first[i + 1] - 1);
+std::array<Simulation::SpyOperations::Id, 6> Instance::GetResultsArray(Simulation::SpyOperations::Hash operation, const GameCore::Unit::Operations::Manager& actor,
+        const GameCore::Unit::Espionage* counter, Simulation::PlotCoord where) const {
+    const Simulation::SpyOperations::Hash roll = ComputeNeededDieRoll(operation, actor, counter, where);
+    const Simulation::SpyOperations::Id first[] = {3, std::clamp(Simulation::SpyOperations::Id(roll - 7), 4, 14), std::clamp(Simulation::SpyOperations::Id(roll - 5), 5, 15),
+        std::clamp(Simulation::SpyOperations::Id(roll - 3), 6, 16), std::clamp(Simulation::SpyOperations::Id(roll - 2), 7, 17), std::clamp(Simulation::SpyOperations::Id(roll), 8, 18), 19};
+    std::array<Simulation::SpyOperations::Id, 6> weights{};
+    for (Simulation::SpyOperations::Id i = 5; i >= 0; --i) weights[i] = GetNumRollsForResult(first[i], first[i + 1] - 1);
     return weights;
 }
 
 // Linux XP2 RVA 0x2be6620
-Id World::GetResultProbability(Id result, Hash operation, const ops::Manager& actor,
-        const UnitEspionage* counter, PlotCoord where) const {
-    const auto hash = registry.GetHandlerHash(Id(operation));
+Simulation::SpyOperations::Id Instance::GetResultProbability(Simulation::SpyOperations::Id result, Simulation::SpyOperations::Hash operation, const GameCore::Unit::Operations::Manager& actor,
+        const GameCore::Unit::Espionage* counter, Simulation::PlotCoord where) const {
+    const auto hash = registry.GetHandlerHash(Simulation::SpyOperations::Id(operation));
     switch (hash) {
     case 0xed72b77d: // Gain Sources
     case 0xc70c4768: // Listening Post
@@ -1221,7 +1303,7 @@ Id World::GetResultProbability(Id result, Hash operation, const ops::Manager& ac
     case 0x1cf0d742: // Great Work Heist
     case 0x223eea54: { // Siphon Funds
         const auto count = GetResultsArray(hash, actor, counter, where).at(result);
-        return Id((float(count) / 216.0f) * 256.0f);
+        return Simulation::SpyOperations::Id((float(count) / 216.0f) * 256.0f);
     }
     default:
         return 256;
@@ -1229,12 +1311,16 @@ Id World::GetResultProbability(Id result, Hash operation, const ops::Manager& ac
 }
 
 // Linux XP2 RVA 0x2be6350
-Id World::GetEspionageResult(Hash operation, const ops::Manager& actor, const UnitEspionage* counter) const {
+Simulation::SpyOperations::Id Instance::GetEspionageResult(Simulation::SpyOperations::Hash operation, const GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Espionage* counter) const {
     const auto weights = GetResultsArray(operation, actor, counter, actor.operations.location);
-    world::EventChoices choices;
-    for (Id i = 0; i < 6; ++i) choices.weights.push_back({i, weights[i]});
-    return choices.ChooseByWeight(grants(*this).game.gameplay);
+    Simulation::World::EventChoices choices;
+    for (Simulation::SpyOperations::Id i = 0; i < 6; ++i) choices.weights.push_back({i, weights[i]});
+    return choices.ChooseByWeight(Simulation::SpyOperations::grants(*this).game.gameplay);
 }
+
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace Simulation::SpyOperations {
 
 // Linux XP2 RVA 0x2bea3f0
 Id EscapeRules::BaseChance() const { return base_chance; }
@@ -1248,138 +1334,146 @@ Id EscapeRules::CounterspyLevelModifier() const { return counterspy_modifier; }
 // Linux XP2 RVA 0x2bea430
 Id EscapeRules::PoliceCorrectModifier() const { return police_modifier; }
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2be9920
-Id World::ComputeEscapeNeededDieRoll(const UnitEspionage& spy, const UnitEspionage* counter,
+Simulation::SpyOperations::Id Instance::ComputeEscapeNeededDieRoll(const GameCore::Unit::Espionage& spy, const GameCore::Unit::Espionage* counter,
                                      bool police) const {
-    Hash bonus = (Hash(spy.spy.experience.GetLevel()) - 1) * escape_rules.LevelBoost();
+    Simulation::SpyOperations::Hash bonus = (Simulation::SpyOperations::Hash(spy.spy.experience.GetLevel()) - 1) * escape_rules.LevelBoost();
     bonus += spy.GetEscapeBoost();
     if (counter)
-        bonus += (Hash(counter->spy.experience.GetLevel()) - 1) * escape_rules.CounterspyLevelModifier();
+        bonus += (Simulation::SpyOperations::Hash(counter->spy.experience.GetLevel()) - 1) * escape_rules.CounterspyLevelModifier();
     if (police) bonus += escape_rules.PoliceCorrectModifier();
-    return Id(Hash(escape_rules.BaseChance()) - bonus);
+    return Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(escape_rules.BaseChance()) - bonus);
 }
 
 // Linux XP2 RVA 0x2be74c0
-std::array<Id, 6> World::GetEscapeResultsArray(const UnitEspionage& spy,
-                                              const UnitEspionage* counter, bool police) const {
-    const Hash roll = ComputeEscapeNeededDieRoll(spy, counter, police);
-    std::array<Id, 6> weights{};
-    weights[2] = GetNumRollsForResult(Id(roll), 18);
-    weights[1] = GetNumRollsForResult(Id(roll - 2), Id(roll - 1));
-    weights[0] = GetNumRollsForResult(3, Id(roll - 3));
+std::array<Simulation::SpyOperations::Id, 6> Instance::GetEscapeResultsArray(const GameCore::Unit::Espionage& spy,
+                                              const GameCore::Unit::Espionage* counter, bool police) const {
+    const Simulation::SpyOperations::Hash roll = ComputeEscapeNeededDieRoll(spy, counter, police);
+    std::array<Simulation::SpyOperations::Id, 6> weights{};
+    weights[2] = GetNumRollsForResult(Simulation::SpyOperations::Id(roll), 18);
+    weights[1] = GetNumRollsForResult(Simulation::SpyOperations::Id(roll - 2), Simulation::SpyOperations::Id(roll - 1));
+    weights[0] = GetNumRollsForResult(3, Simulation::SpyOperations::Id(roll - 3));
     return weights;
 }
 
 // Linux XP2 RVA 0x2be73c0
-Id World::GetEscapeResult(const UnitEspionage& spy, const UnitEspionage* counter, bool police) const {
+Simulation::SpyOperations::Id Instance::GetEscapeResult(const GameCore::Unit::Espionage& spy, const GameCore::Unit::Espionage* counter, bool police) const {
     const auto weights = GetEscapeResultsArray(spy, counter, police);
-    world::EventChoices choices;
-    for (Id i = 0; i < 6; ++i) choices.weights.push_back({i, weights[i]});
-    return choices.ChooseByWeight(grants(*this).game.gameplay);
+    Simulation::World::EventChoices choices;
+    for (Simulation::SpyOperations::Id i = 0; i < 6; ++i) choices.weights.push_back({i, weights[i]});
+    return choices.ChooseByWeight(Simulation::SpyOperations::grants(*this).game.gameplay);
 }
 
 // Linux XP2 RVA 0x2be8b40
-void World::LevelUpSpy(ops::Manager& actor) {
+void Instance::LevelUpSpy(GameCore::Unit::Operations::Manager& actor) {
     auto& xp = unit(actor).spy.experience;
     if (xp.GetLevel() < max_level) xp.ChangeExperience(xp.GetExperienceForNextLevel());
 }
 
 // Linux XP2 RVA 0x2be8070
-void World::ResetFailedSpy(Hash /*operation*/, ops::Manager& actor) {
-    if (!tile(*this, actor.operations.location)) return;
+void Instance::ResetFailedSpy(Simulation::SpyOperations::Hash /*operation*/, GameCore::Unit::Operations::Manager& actor) {
+    if (!Simulation::SpyOperations::tile(*this, actor.operations.location)) return;
     JumpToCityCenter(actor, UINT32_MAX);
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     ResetSpyData(actor);
-    actor.Send({ops::EventType(0xfa75d2aa)});
-    notify(*this, actor, 0xfb7aadb4, false);
+    actor.Send({Simulation::SkipTurn::EventType(0xfa75d2aa)});
+    Simulation::SpyOperations::notify(*this, actor, 0xfb7aadb4, false);
 }
 
 // Linux XP2 RVA 0x26ae240
-void World::AwardCounterYield(const UnitEspionage* spy, Id target) const {
+void Instance::AwardCounterYield(const GameCore::Unit::Espionage* spy, Simulation::SpyOperations::Id target) const {
     if (!spy || target == -1) return;
     const auto level = spy->spy.experience.GetLevel();
-    auto& state = grants(*this);
+    auto& state = Simulation::SpyOperations::grants(*this);
     const auto& defender = players.at(target);
-    for (Id yield = 0; yield < std::ssize(plots(*this).defs.yields); ++yield) {
+    for (Simulation::SpyOperations::Id yield = 0; yield < std::ssize(Simulation::SpyOperations::plots(*this).defs.yields); ++yield) {
         const auto amount = state.economic.AdjustForGameSpeed(defender.GetCounterSpyYieldAwardPerLevel(yield));
-        if (amount > 0) state.GrantYield(target, yield, Id(Hash(amount) * level), plots(*this).defs.types);
+        if (amount > 0) state.GrantYield(target, yield, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(amount) * level), Simulation::SpyOperations::plots(*this).defs.types);
     }
 }
 
 // Linux XP2 RVA 0x2aaf220
-void World::AddEspionageIncursion(Id target, Id player, Id turn) {
+void Instance::AddEspionageIncursion(Simulation::SpyOperations::Id target, Simulation::SpyOperations::Id player, Simulation::SpyOperations::Id turn) {
     if (contacts.relations.IsAtWar(target, player)) return;
     contacts.relations.player(target).AddIncursionData(player, 0xc298a89c, turn);
     if (incursion_signal) incursion_signal(target, player);
 }
 
 // Linux XP2 RVA 0x2be7650
-void World::KillSpy(Hash /*operation*/, ops::Manager& actor, const UnitEspionage* counter) {
-    const auto* plot = tile(*this, actor.operations.location);
+void Instance::KillSpy(Simulation::SpyOperations::Hash /*operation*/, GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Espionage* counter) {
+    const auto* plot = Simulation::SpyOperations::tile(*this, actor.operations.location);
     if (!plot) return;
-    const auto* city = owning_city(*this, plot);
+    const auto* city = Simulation::SpyOperations::owning_city(*this, plot);
     const auto owner = actor.context.owner;
     const auto target = city ? city->key.owner : owner;
-    actor.Send({ops::EventType(0xc1300ee7)});
+    actor.Send({Simulation::SkipTurn::EventType(0xc1300ee7)});
     const auto where = actor.operations.location;
     placement.terrain.builder.game.DelayedDestroy(&unit(actor).spy.experience.unit);
     if (casualty_report) casualty_report(0x8282be20, 0x2abc3323, owner,
                                          counter ? counter->spy.experience.unit.owner : -1, -1);
-    notify_at(*this, owner, 0x97fde83a, where);
-    notify_at(*this, target, 0x303db0e1, where);
-    if (city && plots(*this).players.IsValid(city->key.owner))
+    Simulation::SpyOperations::notify_at(*this, owner, 0x97fde83a, where);
+    Simulation::SpyOperations::notify_at(*this, target, 0x303db0e1, where);
+    if (city && Simulation::SpyOperations::plots(*this).players.IsValid(city->key.owner))
         AddEspionageIncursion(city->key.owner, owner, actor.context.turn);
 }
 
 // Linux XP2 RVA 0x2be82d0
-void World::CaptureSpy(Hash /*operation*/, ops::Manager& actor, const UnitEspionage* /*counter*/) {
-    const auto* city = current_city(*this, actor);
+void Instance::CaptureSpy(Simulation::SpyOperations::Hash /*operation*/, GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Espionage* /*counter*/) {
+    const auto* city = Simulation::SpyOperations::current_city(*this, actor);
     if (!city) return;
     const auto where = actor.operations.location;
     const auto owner = actor.context.owner;
     auto& spy = unit(actor).spy;
     auto& player = players.at(owner);
-    const auto& state = grants(*this);
+    const auto& state = Simulation::SpyOperations::grants(*this);
     captivity.at(city->key.owner).AddCapturedSpy(spy.experience, state);
     player.MoveSpyOffMap(spy, state.types.at(spy.experience.unit.type).hash, -1, {-9999, -9999});
     if (casualty_report) casualty_report(0x8282be20, 0x71fac12e, owner, city->key.owner,
-                                         Id(player.GetNumSpiesOffMap() - 1));
-    notify_at(*this, owner, 0xfbfbde2b, where);
-    notify_at(*this, city->key.owner, 0xfc87bcf9, where);
+                                         Simulation::SpyOperations::Id(player.GetNumSpiesOffMap() - 1));
+    Simulation::SpyOperations::notify_at(*this, owner, 0xfbfbde2b, where);
+    Simulation::SpyOperations::notify_at(*this, city->key.owner, 0xfc87bcf9, where);
     if (capture_signal) capture_signal(owner, city->key, true);
     AddEspionageIncursion(city->key.owner, owner, actor.context.turn);
 }
 
 // Linux XP2 RVA 0x2be8800
-void World::RewardCounterSpy(Hash /*operation*/, Id /*result*/, ops::Manager& actor) {
-    const auto* plot = plots(*this).map.GetPlot(actor.operations.location);
+void Instance::RewardCounterSpy(Simulation::SpyOperations::Hash /*operation*/, Simulation::SpyOperations::Id /*result*/, GameCore::Unit::Operations::Manager& actor) {
+    const auto* plot = Simulation::SpyOperations::plots(*this).map.GetPlot(actor.operations.location);
     if (!plot) return;
-    const auto* city = current_city(*this, actor);
+    const auto* city = Simulation::SpyOperations::current_city(*this, actor);
     if (!city) throw std::invalid_argument("counterspy requires a city");
     JumpToCityCenter(actor, UINT32_MAX);
     LevelUpSpy(actor);
-    PopFront(actor.GetQueue());
+    Simulation::SpyOperations::PopFront(actor.GetQueue());
     ResetSpyData(actor);
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     const auto& xp = unit(actor).spy.experience;
     players.at(actor.context.owner).AddSpyMission(types, actor.context.turn, xp.unit.citizen_name,
-        SpyCounterspy::GetOperationType(registry), city->key, plot->index, 5, xp.GetLevel(), -1);
-    actor.Send({ops::EventType(0xfa75d2aa)});
-    notify(*this, actor, 0xdd8850e6, true);
+        GameCore::Unit::Operations::SpyCounterspy::GetOperationType(registry), city->key, plot->index, 5, xp.GetLevel(), -1);
+    actor.Send({Simulation::SkipTurn::EventType(0xfa75d2aa)});
+    Simulation::SpyOperations::notify(*this, actor, 0xdd8850e6, true);
 }
 
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace Simulation::SpyOperations {
+
 namespace {
-const plot_yield::Plot* foreign_city(const World& world, const ops::Manager& actor,
+const PlotYield::Plot* foreign_city(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor,
         std::optional<PlotCoord> target, bool xp1) {
     const auto* plot = eligible_plot(world, actor, target);
     const auto owner = actor.context.owner;
     if (!plot || plot->owner == owner || allied(world, plot->owner, owner)) return nullptr;
     if (xp1 && (GetOperation(actor.operations) != -1 ||
-                world.contacts.game.config.slots.at(plot->owner).level == contact::minor)) return nullptr;
+                world.contacts.game.config.slots.at(plot->owner).level == Contact::minor)) return nullptr;
     return plot;
 }
 
-Id target_type(const SpyBaseHandler& handler) {
+Id target_type(const GameCore::Unit::Operations::SpyBaseHandler& handler) {
     const auto& types = handler.world.types;
     const auto mission = types.missions.find(handler.GetHash());
     const auto* row = types.definitions.Find(handler.GetHash());
@@ -1389,7 +1483,7 @@ Id target_type(const SpyBaseHandler& handler) {
     return district ? Id(district->GetCollectionIndex()) : -1;
 }
 
-bool list_target(const SpyBaseHandler& handler, const ops::Manager& actor,
+bool list_target(const GameCore::Unit::Operations::SpyBaseHandler& handler, const GameCore::Unit::Operations::Manager& actor,
         const DistrictWork* district, bool check_duplicate) {
     const auto& world = handler.world;
     if (!district) return false;
@@ -1400,8 +1494,8 @@ bool list_target(const SpyBaseHandler& handler, const ops::Manager& actor,
     return true;
 }
 
-bool district_target(const SpyBaseHandler& handler, const ops::Manager& actor,
-        const found_city::Record* city, bool complete, bool check_duplicate) {
+bool district_target(const GameCore::Unit::Operations::SpyBaseHandler& handler, const GameCore::Unit::Operations::Manager& actor,
+        const GameCore::City::Instance* city, bool complete, bool check_duplicate) {
     const auto& world = handler.world;
     const auto type = target_type(handler);
     if (!city || type == -1 || (complete && !has_district(*city, type))) return false;
@@ -1410,7 +1504,7 @@ bool district_target(const SpyBaseHandler& handler, const ops::Manager& actor,
     return list_target(handler, actor, district, check_duplicate);
 }
 
-bool tech_target(const SpyStealTechBoost& handler, const ops::Manager& actor,
+bool tech_target(const GameCore::Unit::Operations::SpyStealTechBoost& handler, const GameCore::Unit::Operations::Manager& actor,
                  std::optional<PlotCoord> target, bool visible, bool xp1) {
     auto& world = handler.world;
     const auto* plot = foreign_city(world, actor, target, xp1);
@@ -1421,11 +1515,11 @@ bool tech_target(const SpyStealTechBoost& handler, const ops::Manager& actor,
     if (techs.GetNumTechsResearched(false) == techs.NumTechs(state.techs)) return false;
     if (visible) return true;
     if (!district_target(handler, actor, owning_city(world, plot), !xp1, xp1)) return false;
-    return (xp1 ? SpyStealTechBoost::FindBestBoostToSteal(world.registry, owner, plot->owner)
+    return (xp1 ? GameCore::Unit::Operations::SpyStealTechBoost::FindBestBoostToSteal(world.registry, owner, plot->owner)
                 : handler.BestBoostToSteal(owner, plot->owner)) != -1;
 }
 
-void begin_district_mission(const SpyBaseHandler& handler, ops::Manager& actor, ops::StartData& data) {
+void begin_district_mission(const GameCore::Unit::Operations::SpyBaseHandler& handler, GameCore::Unit::Operations::Manager& actor, ops::StartData& data) {
     auto& world = handler.world;
     const auto hash = handler.GetHash();
     const auto district = target_type(handler);
@@ -1444,22 +1538,22 @@ void begin_district_mission(const SpyBaseHandler& handler, ops::Manager& actor, 
     actor.Send({ops::EventType::started, hash});
 }
 
-void deactivate_mission(World& world, ops::Manager& actor) {
+void deactivate_mission(GameCore::Rules::Espionage::Shared::Instance& world, GameCore::Unit::Operations::Manager& actor) {
     if (world.unit(actor).IsEscapingSpy()) return;
     world.JumpToCityCenter(actor, UINT32_MAX);
     actor.SetActivityType(ops::awake);
     world.ResetSpyData(actor);
 }
 
-void escape(World& world, ops::Manager& actor) {
+void escape(GameCore::Rules::Espionage::Shared::Instance& world, GameCore::Unit::Operations::Manager& actor) {
     world.unit(actor).SetIsEscaping(true);
     actor.SetActivityType(ops::sleep);
     world.players.at(actor.context.owner).CheckNotifications();
 }
 
 template<class Success>
-void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Success success,
-             const std::function<void(const found_city::Record&)>& before_roll = {}) {
+void resolve(const GameCore::Unit::Operations::SpyBaseHandler& handler, GameCore::Unit::Operations::Manager& actor, Id extra, Success success,
+             const std::function<void(const GameCore::City::Instance&)>& before_roll = {}) {
     auto& world = handler.world;
     const auto operation = handler.GetHash();
     const auto where = actor.operations.location;
@@ -1474,10 +1568,10 @@ void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Succe
     const auto index = plots(world).map.GetPlotIndex(where);
     if (before_roll) before_roll(*city);
     auto result = world.GetEspionageResult(operation, actor, counter);
-    if (result == 1 && (operation == xp1::SpyFabricateScandal::GetOperationHash() ||
+    if (result == 1 && (operation == GameCore::Unit::Operations::XP1::SpyFabricateScandal::GetOperationHash() ||
                         operation == Hash(GameCore::Unit::Operations::SpyZombify::GetOperationHash()))) {
         const auto* plot = tile(world, actor.operations.location);
-        if (plot && teleport_operations::IsCity(*plot, plots(world).defs) && world.IsMinor(plot->owner))
+        if (plot && TeleportOperations::IsCity(*plot, plots(world).defs) && world.IsMinor(plot->owner))
             result = 0;
     }
     switch (result) {
@@ -1509,14 +1603,14 @@ void resolve(const SpyBaseHandler& handler, ops::Manager& actor, Id extra, Succe
         xp.unit.citizen_name, operation, city->key, index, result, Id(Hash(xp.GetLevel()) + xp.can_promote), extra);
 }
 
-void return_with_loot(World& world, ops::Manager& actor) {
+void return_with_loot(GameCore::Rules::Espionage::Shared::Instance& world, GameCore::Unit::Operations::Manager& actor) {
     world.JumpToCityCenter(actor, UINT32_MAX);
     world.LevelUpSpy(actor);
     actor.SetActivityType(ops::awake);
     world.ResetSpyData(actor);
 }
 
-const disaster_damage::Manager& damage_rules(const World& world) {
+const GameCore::Game::RandomEvents& damage_rules(const GameCore::Rules::Espionage::Shared::Instance& world) {
     if (!world.damage) throw std::invalid_argument("missing building damage rules");
     return *world.damage;
 }
@@ -1543,63 +1637,71 @@ Id CityMissionRules::UnrestLevelIdentityChange() const { return level_identity; 
 // Linux XP2 RVA 0x242bd20
 Id CityMissionRules::NeutralizeGovernorBaseTurns() const { return base_turns; }
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2b315d0
-bool World::IsMinor(Id player) const {
-    return contacts.game.config.slots.at(player).level == contact::minor;
+bool Instance::IsMinor(Simulation::SpyOperations::Id player) const {
+    return contacts.game.config.slots.at(player).level == Simulation::Contact::minor;
 }
 
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x20b3d90
-Hash xp1::SpyFabricateScandal::GetOperationHash() { return 0x96b7df5a; }
+Simulation::SpyOperations::Hash SpyFabricateScandal::GetOperationHash() { return 0x96b7df5a; }
 
 // Linux XP2 RVA 0x2dbae70
-bool xp1::SpyFabricateScandal::Register(Registry& registry, World& world) {
+bool SpyFabricateScandal::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbaea0
-std::unique_ptr<xp1::SpyFabricateScandal> xp1::SpyFabricateScandal::Create(World& world) {
+std::unique_ptr<SpyFabricateScandal> SpyFabricateScandal::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyFabricateScandal>(world);
 }
 
 // Linux XP2 RVA 0x2dbaf10
-Id xp1::SpyFabricateScandal::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyFabricateScandal::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbaf40
-xp1::SpyFabricateScandal::SpyFabricateScandal(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyFabricateScandal::SpyFabricateScandal(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2dbaf70
-bool xp1::SpyFabricateScandal::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* plot = eligible_plot(world, actor, target);
-    if (!plot || GetOperation(actor.operations) != -1 || plot->owner == actor.context.owner ||
-        !world.IsMinor(plot->owner) || !HasEnvoysToRemove(actor, owning_city(world, plot))) return false;
+bool SpyFabricateScandal::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* plot = Simulation::SpyOperations::eligible_plot(world, actor, target);
+    if (!plot || Simulation::TeleportOperations::GetOperation(actor.operations) != -1 || plot->owner == actor.context.owner ||
+        !world.IsMinor(plot->owner) || !HasEnvoysToRemove(actor, Simulation::SpyOperations::owning_city(world, plot))) return false;
     return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
 }
 
 // Linux XP2 RVA 0x2dbb0e0
-void xp1::SpyFabricateScandal::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_mission(world, GetHash(), actor, data);
+void SpyFabricateScandal::Start(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_mission(world, GetHash(), actor, data);
 }
 
 // Linux XP2 RVA 0x2dbb1d0
-bool xp1::SpyFabricateScandal::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyFabricateScandal::Update(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2dbb1f0
-bool xp1::SpyFabricateScandal::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyFabricateScandal::CheckComplete(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2dbb200
-bool xp1::SpyFabricateScandal::TurnStartCheck(ops::Manager* actor) const {
+bool SpyFabricateScandal::TurnStartCheck(GameCore::Unit::Operations::Manager* actor) const {
     if (!actor) return false;
-    if (!HasEnvoysToRemove(*actor, current_city(world, *actor))) {
+    if (!HasEnvoysToRemove(*actor, Simulation::SpyOperations::current_city(world, *actor))) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -1609,64 +1711,64 @@ bool xp1::SpyFabricateScandal::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2dbb2b0
-Id xp1::SpyFabricateScandal::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyFabricateScandal::GetTimeToComplete(const GameCore::Unit::Operations::Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2dbc800
-bool xp1::SpyFabricateScandal::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
-    return BaseHandler::Deactivate(actor, node);
+bool SpyFabricateScandal::Deactivate(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
+    return GameCore::Unit::Operations::BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x20b3e30
-Hash xp1::SpyFomentUnrest::GetOperationHash() { return 0xa5d4e1a9; }
+Simulation::SpyOperations::Hash SpyFomentUnrest::GetOperationHash() { return 0xa5d4e1a9; }
 
 // Linux XP2 RVA 0x2dbcea0
-bool xp1::SpyFomentUnrest::Register(Registry& registry, World& world) {
+bool SpyFomentUnrest::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbced0
-std::unique_ptr<xp1::SpyFomentUnrest> xp1::SpyFomentUnrest::Create(World& world) {
+std::unique_ptr<SpyFomentUnrest> SpyFomentUnrest::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyFomentUnrest>(world);
 }
 
 // Linux XP2 RVA 0x2dbcf40
-Id xp1::SpyFomentUnrest::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyFomentUnrest::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbcf70
-xp1::SpyFomentUnrest::SpyFomentUnrest(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyFomentUnrest::SpyFomentUnrest(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2dbcfa0
-bool xp1::SpyFomentUnrest::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    if (!foreign_city(world, actor, target, true)) return false;
+bool SpyFomentUnrest::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    if (!Simulation::SpyOperations::foreign_city(world, actor, target, true)) return false;
     return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
 }
 
 // Linux XP2 RVA 0x2dbd0f0
-void xp1::SpyFomentUnrest::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_mission(world, GetHash(), actor, data);
+void SpyFomentUnrest::Start(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_mission(world, GetHash(), actor, data);
 }
 
 // Linux XP2 RVA 0x2dbd1e0
-bool xp1::SpyFomentUnrest::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyFomentUnrest::Update(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2dbd200
-bool xp1::SpyFomentUnrest::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyFomentUnrest::CheckComplete(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2dbd210
-bool xp1::SpyFomentUnrest::TurnStartCheck(ops::Manager* actor) const {
+bool SpyFomentUnrest::TurnStartCheck(GameCore::Unit::Operations::Manager* actor) const {
     if (!actor) return false;
     if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
     ResolveOperation(*actor);
@@ -1674,67 +1776,67 @@ bool xp1::SpyFomentUnrest::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2dbd290
-Id xp1::SpyFomentUnrest::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyFomentUnrest::GetTimeToComplete(const GameCore::Unit::Operations::Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2dbddb0
-bool xp1::SpyFomentUnrest::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
-    return BaseHandler::Deactivate(actor, node);
+bool SpyFomentUnrest::Deactivate(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
+    return GameCore::Unit::Operations::BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x20b3e90
-Hash xp1::SpyNeutralizeGovernor::GetOperationHash() { return 0xc08a9ad9; }
+Simulation::SpyOperations::Hash SpyNeutralizeGovernor::GetOperationHash() { return 0xc08a9ad9; }
 
 // Linux XP2 RVA 0x2dbe8d0
-bool xp1::SpyNeutralizeGovernor::Register(Registry& registry, World& world) {
+bool SpyNeutralizeGovernor::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dbe900
-std::unique_ptr<xp1::SpyNeutralizeGovernor> xp1::SpyNeutralizeGovernor::Create(World& world) {
+std::unique_ptr<SpyNeutralizeGovernor> SpyNeutralizeGovernor::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyNeutralizeGovernor>(world);
 }
 
 // Linux XP2 RVA 0x2dbe970
-Id xp1::SpyNeutralizeGovernor::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyNeutralizeGovernor::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dbe9a0
-xp1::SpyNeutralizeGovernor::SpyNeutralizeGovernor(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyNeutralizeGovernor::SpyNeutralizeGovernor(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2dbe9d0
-bool xp1::SpyNeutralizeGovernor::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, true));
+bool SpyNeutralizeGovernor::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, true));
     if (!GetEnemyGovernor(city) || world.IsCityCenterContaminated(city)) return false;
     return !world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry), *target);
 }
 
 // Linux XP2 RVA 0x2dbeb80
-void xp1::SpyNeutralizeGovernor::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_mission(world, GetHash(), actor, data);
+void SpyNeutralizeGovernor::Start(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_mission(world, GetHash(), actor, data);
 }
 
 // Linux XP2 RVA 0x2dbec70
-bool xp1::SpyNeutralizeGovernor::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyNeutralizeGovernor::Update(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2dbec90
-bool xp1::SpyNeutralizeGovernor::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyNeutralizeGovernor::CheckComplete(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2dbeca0
-bool xp1::SpyNeutralizeGovernor::TurnStartCheck(ops::Manager* actor) const {
+bool SpyNeutralizeGovernor::TurnStartCheck(GameCore::Unit::Operations::Manager* actor) const {
     if (!actor) return false;
-    if (!GetEnemyGovernor(current_city(world, *actor))) {
+    if (!GetEnemyGovernor(Simulation::SpyOperations::current_city(world, *actor))) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -1744,34 +1846,38 @@ bool xp1::SpyNeutralizeGovernor::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2dbed50
-Id xp1::SpyNeutralizeGovernor::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyNeutralizeGovernor::GetTimeToComplete(const GameCore::Unit::Operations::Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2dbf940
-bool xp1::SpyNeutralizeGovernor::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
-    return BaseHandler::Deactivate(actor, node);
+bool SpyNeutralizeGovernor::Deactivate(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
+    return GameCore::Unit::Operations::BaseHandler::Deactivate(actor, node);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace Simulation::SpyOperations {
+
 namespace {
-influence::EnvoyOrders& envoy_orders(World& world) {
+Influence::EnvoyOrders& envoy_orders(GameCore::Rules::Espionage::Shared::Instance& world) {
     if (!world.envoys) throw std::invalid_argument("missing envoy orders for Fabricate Scandal");
     return *world.envoys;
 }
 
-void signal_success(World& world, Hash operation, Id owner, const found_city::Record& city, bool detected) {
+void signal_success(GameCore::Rules::Espionage::Shared::Instance& world, Hash operation, Id owner, const GameCore::City::Instance& city, bool detected) {
     if (world.eras) world.eras->OnSpySuccessfulMission(owner, &city.city, detected);
     if (auto it = world.mission_success.find(operation); it != world.mission_success.end())
         it->second.Emit(owner, &city, detected);
     if (world.signal) world.signal(operation, owner, city.key, detected);
 }
 
-void signal_success(const SpyBaseHandler& handler, Id owner, const found_city::Record& city, bool detected) {
+void signal_success(const GameCore::Unit::Operations::SpyBaseHandler& handler, Id owner, const GameCore::City::Instance& city, bool detected) {
     signal_success(handler.world, handler.GetHash(), owner, city, detected);
 }
 
-void city_success(const SpyBaseHandler& handler, ops::Manager& actor, const found_city::Record& city,
+void city_success(const GameCore::Unit::Operations::SpyBaseHandler& handler, GameCore::Unit::Operations::Manager& actor, const GameCore::City::Instance& city,
                   bool detected, Hash owner_notice, Hash target_notice, std::span<const Id> recipients) {
     auto& world = handler.world;
     signal_success(handler, actor.context.owner, city, detected);
@@ -1787,17 +1893,21 @@ void city_success(const SpyBaseHandler& handler, ops::Manager& actor, const foun
 }
 } // namespace
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dbbe70
-bool xp1::SpyFabricateScandal::HasEnvoysToRemove(const ops::Manager& actor,
-        const found_city::Record* city) const {
-    return city && envoy_orders(world).GetEnemyNonVirtualTokensReceived(city->key.owner, actor.context.owner) > 0;
+bool SpyFabricateScandal::HasEnvoysToRemove(const GameCore::Unit::Operations::Manager& actor,
+        const GameCore::City::Instance* city) const {
+    return city && Simulation::SpyOperations::envoy_orders(world).GetEnemyNonVirtualTokensReceived(city->key.owner, actor.context.owner) > 0;
 }
 
 // Linux XP2 RVA 0x2dbbec0
-std::vector<Id> xp1::SpyFabricateScandal::RemoveGovernors(const ops::Manager& actor,
-        const found_city::Record& city) const {
-    std::vector<Id> removed;
-    for (auto owner : grants(world).game.lists.majors) {
+std::vector<Simulation::SpyOperations::Id> SpyFabricateScandal::RemoveGovernors(const GameCore::Unit::Operations::Manager& actor,
+        const GameCore::City::Instance& city) const {
+    std::vector<Simulation::SpyOperations::Id> removed;
+    for (auto owner : Simulation::SpyOperations::grants(world).game.lists.majors) {
         if (owner == actor.context.owner) continue;
         auto& manager = world.governors.at(owner);
         const auto* governor = manager.GetAssignedGovernor(city.key);
@@ -1811,20 +1921,20 @@ std::vector<Id> xp1::SpyFabricateScandal::RemoveGovernors(const ops::Manager& ac
 }
 
 // Linux XP2 RVA 0x2dbbfc0
-std::vector<Id> xp1::SpyFabricateScandal::RemoveEnvoys(const ops::Manager& actor,
-        const found_city::Record& city) const {
+std::vector<Simulation::SpyOperations::Id> SpyFabricateScandal::RemoveEnvoys(const GameCore::Unit::Operations::Manager& actor,
+        const GameCore::City::Instance& city) const {
     const auto& rules = world.city_rules;
     const auto level = world.unit(actor).spy.experience.GetLevel();
-    const Id amount = Id(Hash(rules.ScandalBaseEnvoysRemoved()) + Hash(level) * rules.ScandalLevelEnvoysRemoved());
+    const Simulation::SpyOperations::Id amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(rules.ScandalBaseEnvoysRemoved()) + Simulation::SpyOperations::Hash(level) * rules.ScandalLevelEnvoysRemoved());
     const auto target = city.key.owner;
     const auto owner = actor.context.owner;
-    auto& orders = envoy_orders(world);
+    auto& orders = Simulation::SpyOperations::envoy_orders(world);
     const auto total = orders.GetTotalTokensReceived(target);
-    if (Id(Hash(total) - orders.GetTokensReceived(target, owner)) > amount)
+    if (Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(total) - orders.GetTokensReceived(target, owner)) > amount)
         return DistributeEnvoyRemoval(target, owner, amount);
 
-    std::vector<Id> removed;
-    for (auto player : grants(world).game.lists.majors) {
+    std::vector<Simulation::SpyOperations::Id> removed;
+    for (auto player : Simulation::SpyOperations::grants(world).game.lists.majors) {
         if (player == owner) continue;
         const auto count = orders.GetTokensReceived(target, player);
         if (count <= 0) continue;
@@ -1835,24 +1945,24 @@ std::vector<Id> xp1::SpyFabricateScandal::RemoveEnvoys(const ops::Manager& actor
 }
 
 // Linux XP2 RVA 0x2dbc6f0
-Id xp1::SpyFabricateScandal::PlayerEnvoyRecord::GetEnvoys() const {
-    return Id(Hash(received) - removed);
+Simulation::SpyOperations::Id SpyFabricateScandal::PlayerEnvoyRecord::GetEnvoys() const {
+    return Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(received) - removed);
 }
 
 // Linux XP2 RVA 0x2dbc1b0
-std::vector<Id> xp1::SpyFabricateScandal::DistributeEnvoyRemoval(Id target, Id spy_owner, Id amount) const {
-    auto& orders = envoy_orders(world);
-    auto& game = grants(world).game;
+std::vector<Simulation::SpyOperations::Id> SpyFabricateScandal::DistributeEnvoyRemoval(Simulation::SpyOperations::Id target, Simulation::SpyOperations::Id spy_owner, Simulation::SpyOperations::Id amount) const {
+    auto& orders = Simulation::SpyOperations::envoy_orders(world);
+    auto& game = Simulation::SpyOperations::grants(world).game;
     std::vector<PlayerEnvoyRecord> records;
     for (auto player : game.lists.majors) {
         if (player != spy_owner) records.push_back({orders.GetTokensReceived(target, player), 0, player});
     }
 
-    Id removed = 0;
+    Simulation::SpyOperations::Id removed = 0;
     while (removed < amount) {
         PlayerEnvoyRecord* leader = nullptr;
         std::vector<PlayerEnvoyRecord*> ties;
-        Id highest = 0;
+        Simulation::SpyOperations::Id highest = 0;
         for (auto& row : records) {
             const auto count = row.GetEnvoys();
             if (count > highest) {
@@ -1865,7 +1975,7 @@ std::vector<Id> xp1::SpyFabricateScandal::DistributeEnvoyRemoval(Id target, Id s
         }
         if (!leader) throw std::invalid_argument("envoy budget exceeds active rival holdings");
         if (ties.empty()) {
-            Id second = 0;
+            Simulation::SpyOperations::Id second = 0;
             for (const auto& row : records)
                 if (row.player != leader->player) second = std::max(second, row.GetEnvoys());
             const auto count = std::min(highest - second, amount);
@@ -1875,12 +1985,12 @@ std::vector<Id> xp1::SpyFabricateScandal::DistributeEnvoyRemoval(Id target, Id s
         }
         // The first maximum follows all later equal entries in the draw pool.
         ties.push_back(leader);
-        const Id remaining = amount - removed;
+        const Simulation::SpyOperations::Id remaining = amount - removed;
         if (remaining >= std::ssize(ties)) {
             for (auto* row : ties) ++row->removed;
-            removed += Id(ties.size());
+            removed += Simulation::SpyOperations::Id(ties.size());
         } else {
-            for (Id i = 0; i < remaining; ++i) {
+            for (Simulation::SpyOperations::Id i = 0; i < remaining; ++i) {
                 const auto index = game.gameplay.Get(static_cast<std::uint16_t>(ties.size()));
                 ++ties[index]->removed;
                 ties.erase(ties.begin() + index);
@@ -1889,7 +1999,7 @@ std::vector<Id> xp1::SpyFabricateScandal::DistributeEnvoyRemoval(Id target, Id s
         }
     }
 
-    std::vector<Id> affected;
+    std::vector<Simulation::SpyOperations::Id> affected;
     for (const auto& row : records) {
         if (row.removed <= 0) continue;
         orders.ChangeTokensReceived(target, row.player, -row.removed);
@@ -1899,54 +2009,54 @@ std::vector<Id> xp1::SpyFabricateScandal::DistributeEnvoyRemoval(Id target, Id s
 }
 
 // Linux XP2 RVA 0x2dbb420
-void xp1::SpyFabricateScandal::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+void SpyFabricateScandal::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         RemoveGovernors(actor, city);
         const auto affected = RemoveEnvoys(actor, city);
-        city_success(*this, actor, city, detected, 0xb8d11e4b, 0x26235ad5, affected);
+        Simulation::SpyOperations::city_success(*this, actor, city, detected, 0xb8d11e4b, 0x26235ad5, affected);
         return -1;
     });
 }
 
 // Linux XP2 RVA 0x2dbdca0
-void xp1::SpyFomentUnrest::ResolveFomentUnrest(const ops::Manager& actor, found_city::Record* city) const {
+void SpyFomentUnrest::ResolveFomentUnrest(const GameCore::Unit::Operations::Manager& actor, GameCore::City::Instance* city) const {
     if (!city) return;
     const auto* context = world.placement.terrain.builder.game.identities;
     if (!context) throw std::invalid_argument("missing identity context for Foment Unrest");
     const auto& rules = world.city_rules;
-    const auto level = Hash(world.unit(actor).spy.experience.GetLevel());
+    const auto level = Simulation::SpyOperations::Hash(world.unit(actor).spy.experience.GetLevel());
     const auto loyalty = rules.UnrestBaseLoyaltyChange() + level * rules.UnrestLevelLoyaltyChange();
     const auto identity = rules.UnrestBaseIdentityChange() + level * rules.UnrestLevelIdentityChange();
-    city->identity.ChangeLoyalty(*context, Id(loyalty << 8));
-    city->identity.ChangeAccumulatedIdentity(*context, actor.context.owner, Id(identity << 8));
+    city->identity.ChangeLoyalty(*context, Simulation::SpyOperations::Id(loyalty << 8));
+    city->identity.ChangeAccumulatedIdentity(*context, actor.context.owner, Simulation::SpyOperations::Id(identity << 8));
 }
 
 // Linux XP2 RVA 0x2dbd410
-void xp1::SpyFomentUnrest::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+void SpyFomentUnrest::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         auto& owner = world.placement.terrain.builder.game.players.at(city.key.owner);
         ResolveFomentUnrest(actor, &owner.cities.at(city.key.id));
-        city_success(*this, actor, city, detected, 0x898b452a, 0xf93b5168, {&city.key.owner, 1});
+        Simulation::SpyOperations::city_success(*this, actor, city, detected, 0x898b452a, 0xf93b5168, {&city.key.owner, 1});
         return -1;
     });
 }
 
 // Linux XP2 RVA 0x2dbf8c0
-const governors::Instance* xp1::SpyNeutralizeGovernor::GetEnemyGovernor(const found_city::Record* city) const {
+const GameCore::Governor::Instance* SpyNeutralizeGovernor::GetEnemyGovernor(const GameCore::City::Instance* city) const {
     if (!city) return nullptr;
     return world.governors.at(city->key.owner).GetAssignedGovernor(city->key);
 }
 
 // Linux XP2 RVA 0x2dbf8f0
-Id xp1::SpyNeutralizeGovernor::GetNeutralizationDuration(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyNeutralizeGovernor::GetNeutralizationDuration(const GameCore::Unit::Operations::Manager& actor) const {
     const auto base = world.city_rules.NeutralizeGovernorBaseTurns();
     const auto level = world.unit(actor).spy.experience.GetLevel();
-    return AdjustWholeForGameSpeed(grants(world).economic, Id(Hash(base) + level));
+    return Simulation::AdjustWholeForGameSpeed(Simulation::SpyOperations::grants(world).economic, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(base) + level));
 }
 
 // Linux XP2 RVA 0x2dbf830
-const governors::Instance* xp1::SpyNeutralizeGovernor::NeutralizeGovernor(const found_city::Record* city,
-        const ops::Manager&, Id turns) const {
+const GameCore::Governor::Instance* SpyNeutralizeGovernor::NeutralizeGovernor(const GameCore::City::Instance* city,
+        const GameCore::Unit::Operations::Manager&, Simulation::SpyOperations::Id turns) const {
     if (!city) return nullptr;
     auto& manager = world.governors.at(city->key.owner);
     const auto* governor = manager.GetAssignedGovernor(city->key);
@@ -1960,40 +2070,56 @@ const governors::Instance* xp1::SpyNeutralizeGovernor::NeutralizeGovernor(const 
 }
 
 // Linux XP2 RVA 0x2dbee90
-void xp1::SpyNeutralizeGovernor::ResolveOperation(ops::Manager& actor) const {
+void SpyNeutralizeGovernor::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
     const auto duration = GetNeutralizationDuration(actor);
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         NeutralizeGovernor(&city, actor, duration);
-        city_success(*this, actor, city, detected, 0x7f306589, 0xe143d966, {&city.key.owner, 1});
+        Simulation::SpyOperations::city_success(*this, actor, city, detected, 0x7f306589, 0xe143d966, {&city.key.owner, 1});
         return -1;
     });
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db25b0
-bool SpySabotageProduction::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, false));
-    return HasBuildingToPillage(city) && district_target(*this, actor, city, false, false);
+bool SpySabotageProduction::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, false));
+    return HasBuildingToPillage(city) && Simulation::SpyOperations::district_target(*this, actor, city, false, false);
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dc09d0
-bool xp1::SpySabotageProduction::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, true));
-    return HasBuildingToPillage(city) && district_target(*this, actor, city, false, true);
+bool SpySabotageProduction::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, true));
+    return HasBuildingToPillage(city) && Simulation::SpyOperations::district_target(*this, actor, city, false, true);
 }
+
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2db3420
-bool SpySabotageProduction::HasBuildingToPillage(const found_city::Record* city) const {
+bool SpySabotageProduction::HasBuildingToPillage(const GameCore::City::Instance* city) const {
     if (!city) return false;
-    const auto type = target_type(*this);
-    if (type == -1 || !has_district(*city, type)) return false;
-    const auto* district = district_manager(*city).GetDistrict(type, true);
-    return district && damage_rules(world).GetFirstPillagableBuilding(*city, *district) != -1;
+    const auto type = Simulation::SpyOperations::target_type(*this);
+    if (type == -1 || !Simulation::SpyOperations::has_district(*city, type)) return false;
+    const auto* district = Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true);
+    return district && Simulation::SpyOperations::damage_rules(world).GetFirstPillagableBuilding(*city, *district) != -1;
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SpyOperations {
+
 namespace {
-void pillage_buildings(World& world, ops::Manager& actor) {
+void pillage_buildings(GameCore::Rules::Espionage::Shared::Instance& world, GameCore::Unit::Operations::Manager& actor) {
     const auto* target = current_city(world, actor);
     if (!target) return;
     auto& city = world.placement.terrain.builder.game.players.at(target->key.owner).cities.at(target->key.id);
@@ -2011,17 +2137,21 @@ void pillage_buildings(World& world, ops::Manager& actor) {
 }
 } // namespace
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db34b0
-void SpySabotageProduction::PillageAllBuildingsInTile(ops::Manager& actor) const {
-    pillage_buildings(world, actor);
+void SpySabotageProduction::PillageAllBuildingsInTile(Manager& actor) const {
+    Simulation::SpyOperations::pillage_buildings(world, actor);
 }
 
 // Linux XP2 RVA 0x2db2990
-bool SpySabotageProduction::TurnStartCheck(ops::Manager* actor) const {
+bool SpySabotageProduction::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = current_city(world, *actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
     if (!city) return false;
-    if (allied(world, actor->context.owner, city->key.owner) || !HasBuildingToPillage(city)) {
+    if (Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner) || !HasBuildingToPillage(city)) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -2031,25 +2161,29 @@ bool SpySabotageProduction::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2db2ba0
-void SpySabotageProduction::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+void SpySabotageProduction::ResolveOperation(Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         PillageAllBuildingsInTile(actor);
-        signal_success(*this, actor.context.owner, city, detected);
+        Simulation::SpyOperations::signal_success(*this, actor.context.owner, city, detected);
         if (!detected) world.JumpToCityCenter(actor, UINT32_MAX);
         world.LevelUpSpy(actor);
         if (!detected) {
             world.ResetSpyData(actor);
-            actor.SetActivityType(ops::awake);
+            actor.SetActivityType(Simulation::SkipTurn::awake);
         }
-        notify(world, actor, 0x85bb9ff0, false);
-        notify_at(world, city.key.owner, 0xb59013a5, actor.operations.location);
-        if (detected) escape(world, actor);
+        Simulation::SpyOperations::notify(world, actor, 0x85bb9ff0, false);
+        Simulation::SpyOperations::notify_at(world, city.key.owner, 0xb59013a5, actor.operations.location);
+        if (detected) Simulation::SpyOperations::escape(world, actor);
         return -1;
     });
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SpyOperations {
+
 namespace {
-bool rocketry_target(const SpyDisruptRocketry& handler, const ops::Manager& actor,
+bool rocketry_target(const GameCore::Unit::Operations::SpyDisruptRocketry& handler, const GameCore::Unit::Operations::Manager& actor,
                      std::optional<PlotCoord> target, bool expansion) {
     auto& world = handler.world;
     const auto* city = owning_city(world, foreign_city(world, actor, target, expansion));
@@ -2061,7 +2195,7 @@ bool rocketry_target(const SpyDisruptRocketry& handler, const ops::Manager& acto
            list_target(handler, actor, district_manager(*city).GetDistrict(type, true), expansion);
 }
 
-void pillage_district(World& world, const found_city::Record& target, Id type, PlotCoord where) {
+void pillage_district(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::City::Instance& target, Id type, PlotCoord where) {
     auto& game = world.placement.terrain.builder.game;
     auto& city = game.players.at(target.key.owner).cities.at(target.key.id);
     if (district_manager(city).EditDistrictAt(where))
@@ -2069,25 +2203,37 @@ void pillage_district(World& world, const found_city::Record& target, Id type, P
 }
 } // namespace
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2dae6e0
-bool SpyDisruptRocketry::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    return rocketry_target(*this, actor, target, false);
+bool SpyDisruptRocketry::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    return Simulation::SpyOperations::rocketry_target(*this, actor, target, false);
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dbab50
-bool xp1::SpyDisruptRocketry::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    return rocketry_target(*this, actor, target, true);
+bool SpyDisruptRocketry::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    return Simulation::SpyOperations::rocketry_target(*this, actor, target, true);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2daeab0
-bool SpyDisruptRocketry::TurnStartCheck(ops::Manager* actor) const {
+bool SpyDisruptRocketry::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = current_city(world, *actor);
-    const auto type = target_type(*this);
-    if (!city || type == -1 || district_manager(*city).AreAllPillaged(type) ||
-        allied(world, actor->context.owner, city->key.owner)) {
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
+    const auto type = Simulation::SpyOperations::target_type(*this);
+    if (!city || type == -1 || Simulation::SpyOperations::district_manager(*city).AreAllPillaged(type) ||
+        Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner)) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -2097,32 +2243,36 @@ bool SpyDisruptRocketry::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2daecf0
-void SpyDisruptRocketry::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
-        pillage_district(world, city, target_type(*this), actor.operations.location);
-        signal_success(*this, actor.context.owner, city, detected);
+void SpyDisruptRocketry::ResolveOperation(Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
+        Simulation::SpyOperations::pillage_district(world, city, Simulation::SpyOperations::target_type(*this), actor.operations.location);
+        Simulation::SpyOperations::signal_success(*this, actor.context.owner, city, detected);
         if (!detected) world.JumpToCityCenter(actor, UINT32_MAX);
         world.LevelUpSpy(actor);
         if (!detected) {
             world.ResetSpyData(actor);
-            actor.SetActivityType(ops::awake);
+            actor.SetActivityType(Simulation::SkipTurn::awake);
         }
-        notify(world, actor, 0xf133db78, false);
-        notify_at(world, city.key.owner, 0xe61a977f, actor.operations.location);
-        if (detected) escape(world, actor);
+        Simulation::SpyOperations::notify(world, actor, 0xf133db78, false);
+        Simulation::SpyOperations::notify_at(world, city.key.owner, 0xe61a977f, actor.operations.location);
+        if (detected) Simulation::SpyOperations::escape(world, actor);
         return -1;
     });
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SpyOperations {
+
 // Linux XP2 RVA 0x2a5a830
-bool HasSlotForGreatWork(const relics::Player& player, Id work) {
+bool HasSlotForGreatWork(const Relics::Player& player, Id work) {
     for (const auto& city : player.cities)
         if (city.CanAddGreatWork(work, player.culture)) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2866a50
-Id RemoveGreatWork(relics::Buildings& city, Id work, const relics::Culture& game) {
+Id RemoveGreatWork(Relics::Buildings& city, Id work, const Relics::Culture& game) {
     for (auto& row : city.works) {
         for (Id index = 0; index < std::ssize(row.slots); ++index) {
             if (row.slots[index].work != work) continue;
@@ -2135,30 +2285,34 @@ Id RemoveGreatWork(relics::Buildings& city, Id work, const relics::Culture& game
 }
 
 namespace {
-relics::Buildings& great_works(World& world, const found_city::Record& city) {
+Relics::Buildings& great_works(GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::City::Instance& city) {
     for (auto& view : world.culture.at(city.key.owner).cities)
         if (&view.city == &city.identity) return view;
     throw std::invalid_argument("missing spy target Great Work slots");
 }
 } // namespace
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db1070
-Id SpyGreatWorkHeist::FindBestGreatWorkToSteal(Id owner, const DistrictWork* district) const {
+Simulation::SpyOperations::Id SpyGreatWorkHeist::FindBestGreatWorkToSteal(Simulation::SpyOperations::Id owner, const Simulation::DistrictWork* district) const {
     if (!district) return -1;
-    const auto& rules = plots(world);
+    const auto& rules = Simulation::SpyOperations::plots(world);
     const auto* plot = rules.map.GetPlot(district->plot);
     if (!plot) return -1;
-    const auto* city = owning_city(world, &rules.plots.at(plot->index));
+    const auto* city = Simulation::SpyOperations::owning_city(world, &rules.plots.at(plot->index));
     if (!city || !city->identity.location.IsValid()) return -1;
-    const auto& source = great_works(world, *city);
-    std::vector<Id> buildings;
+    const auto& source = Simulation::SpyOperations::great_works(world, *city);
+    std::vector<Simulation::SpyOperations::Id> buildings;
     (void)rules.GetBuildingsAtLocation(city->buildings, plot->index, buildings);
-    Id first = -1;
-    for (Id building : buildings) {
+    Simulation::SpyOperations::Id first = -1;
+    for (Simulation::SpyOperations::Id building : buildings) {
         const auto slots = source.GetNumGreatWorkSlots(building);
-        for (Id slot = 0; slot < slots; ++slot) {
+        for (Simulation::SpyOperations::Id slot = 0; slot < slots; ++slot) {
             const auto work = source.GetGreatWorkInSlot(building, slot);
-            if (work != -1 && HasSlotForGreatWork(world.culture.at(owner), work) && first == -1)
+            if (work != -1 && Simulation::SpyOperations::HasSlotForGreatWork(world.culture.at(owner), work) && first == -1)
                 first = work;
         }
     }
@@ -2166,45 +2320,53 @@ Id SpyGreatWorkHeist::FindBestGreatWorkToSteal(Id owner, const DistrictWork* dis
 }
 
 // Linux XP2 RVA 0x2db1210
-Id SpyGreatWorkHeist::HasGreatWorkToSteal(const ops::Manager& actor, const found_city::Record* city) const {
-    const auto type = target_type(*this);
-    if (!city || type == -1 || !has_district(*city, type)) return -1;
-    return FindBestGreatWorkToSteal(actor.context.owner, district_manager(*city).GetDistrict(type, true));
+Simulation::SpyOperations::Id SpyGreatWorkHeist::HasGreatWorkToSteal(const Manager& actor, const GameCore::City::Instance* city) const {
+    const auto type = Simulation::SpyOperations::target_type(*this);
+    if (!city || type == -1 || !Simulation::SpyOperations::has_district(*city, type)) return -1;
+    return FindBestGreatWorkToSteal(actor.context.owner, Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true));
 }
 
 // Linux XP2 RVA 0x2db01c0
-bool SpyGreatWorkHeist::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool visible) const {
-    const auto* plot = foreign_city(world, actor, target, false);
+bool SpyGreatWorkHeist::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool visible) const {
+    const auto* plot = Simulation::SpyOperations::foreign_city(world, actor, target, false);
     if (!plot || visible) return plot != nullptr;
-    const auto* city = owning_city(world, plot);
-    return district_target(*this, actor, city, false, false) && HasGreatWorkToSteal(actor, city) != -1;
+    const auto* city = Simulation::SpyOperations::owning_city(world, plot);
+    return Simulation::SpyOperations::district_target(*this, actor, city, false, false) && HasGreatWorkToSteal(actor, city) != -1;
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dbe290
-bool xp1::SpyGreatWorkHeist::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool visible) const {
-    const auto* plot = foreign_city(world, actor, target, false);
-    if (!plot || GetOperation(actor.operations) != -1) return false;
-    const auto* city = owning_city(world, plot);
-    const auto type = target_type(*this);
+bool SpyGreatWorkHeist::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool visible) const {
+    const auto* plot = Simulation::SpyOperations::foreign_city(world, actor, target, false);
+    if (!plot || Simulation::TeleportOperations::GetOperation(actor.operations) != -1) return false;
+    const auto* city = Simulation::SpyOperations::owning_city(world, plot);
+    const auto type = Simulation::SpyOperations::target_type(*this);
     if (!city || type == -1) return false;
-    const auto* district = district_manager(*city).GetDistrict(type, true);
+    const auto* district = Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true);
     if (!district || world.IsRequiredDistrictContaminated(city, type) ||
         world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner, GetOperationType(world.registry),
-                                             district->GetLocation(plots(world).map)) ||
-        world.contacts.game.config.slots.at(plot->owner).level == contact::minor) return false;
+                                             district->GetLocation(Simulation::SpyOperations::plots(world).map)) ||
+        world.contacts.game.config.slots.at(plot->owner).level == Simulation::Contact::minor) return false;
     if (visible) return true;
-    if (world.target_plots) *world.target_plots = {Hash(district->plot)};
+    if (world.target_plots) *world.target_plots = {Simulation::SpyOperations::Hash(district->plot)};
     return HasGreatWorkToSteal(actor, city) != -1;
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db0600
-bool SpyGreatWorkHeist::TurnStartCheck(ops::Manager* actor) const {
+bool SpyGreatWorkHeist::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = current_city(world, *actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
     if (!city) return false;
-    if (allied(world, actor->context.owner, city->key.owner) || HasGreatWorkToSteal(*actor, city) == -1) {
+    if (Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner) || HasGreatWorkToSteal(*actor, city) == -1) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -2214,33 +2376,37 @@ bool SpyGreatWorkHeist::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2db08b0
-void SpyGreatWorkHeist::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+void SpyGreatWorkHeist::ResolveOperation(Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         const auto owner = actor.context.owner;
-        const auto* district = district_manager(city).EditDistrictAt(actor.operations.location);
+        const auto* district = Simulation::SpyOperations::district_manager(city).EditDistrictAt(actor.operations.location);
         const auto work = FindBestGreatWorkToSteal(owner, district);
         if (detected) {
             if (work != -1) world.unit(actor).SetStolenGreatWork(work);
-            escape(world, actor);
+            Simulation::SpyOperations::escape(world, actor);
             return work;
         }
         if (work != -1) {
             const auto& recipient = world.culture.at(owner);
-            RemoveGreatWork(great_works(world, city), work, recipient.culture);
+            Simulation::SpyOperations::RemoveGreatWork(Simulation::SpyOperations::great_works(world, city), work, recipient.culture);
             recipient.AddGreatWork(work);
-            signal_success(*this, owner, city, false);
+            Simulation::SpyOperations::signal_success(*this, owner, city, false);
         }
-        return_with_loot(world, actor);
+        Simulation::SpyOperations::return_with_loot(world, actor);
         if (work != -1) {
-            notify(world, actor, 0x1bbd151d, false);
-            notify_at(world, city.key.owner, 0x8d6c281a, actor.operations.location);
+            Simulation::SpyOperations::notify(world, actor, 0x1bbd151d, false);
+            Simulation::SpyOperations::notify_at(world, city.key.owner, 0x8d6c281a, actor.operations.location);
         }
         return work;
     });
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SpyOperations {
+
 // Linux XP2 RVA 0x2885a70
-bool AreAnyPillaged(const found_city::Record& city, Id type) {
+bool AreAnyPillaged(const GameCore::City::Instance& city, Id type) {
     const auto& manager = district_manager(city);
     for (const auto* district : manager.districts) {
         if (!district || manager.world.plots.at(district->plot).city_id != city.key.id) continue;
@@ -2249,72 +2415,88 @@ bool AreAnyPillaged(const found_city::Record& city, Id type) {
     return false;
 }
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2877900
-Id World::SpawnRebelPartisans(const found_city::Record& city, Id level, const Map::Plot* plot) {
-    auto& state = grants(*this);
+Simulation::SpyOperations::Id Instance::SpawnRebelPartisans(const GameCore::City::Instance& city, Simulation::SpyOperations::Id level, const GameCore::Map::IInstance::Plot* plot) {
+    auto& state = Simulation::SpyOperations::grants(*this);
     const auto& barbarians = state.game.lists.barbarians;
     if (barbarians.empty()) return 0;
     const auto center = plot ? plot->location : city.identity.location;
-    Hash count = 0;
+    Simulation::SpyOperations::Hash count = 0;
     for (const auto& row : rebellion_tags) {
         if (row.level != level) continue;
-        for (Id i = 0; i < row.num_created; ++i) {
-            std::vector<Hash> excluded;
+        for (Simulation::SpyOperations::Id i = 0; i < row.num_created; ++i) {
+            std::vector<Simulation::SpyOperations::Hash> excluded;
             if (row.forbidden) excluded.push_back(*row.forbidden);
-            excluded.push_back(initialization::MakeHash("UNITTYPE_MAJOR_CIV_ONLY"));
+            excluded.push_back(GameCore::Utilities::MakeHash("UNITTYPE_MAJOR_CIV_ONLY"));
             if (!partisan_type) throw std::invalid_argument("missing external partisan unit choice");
             const auto type = partisan_type(city.key.owner, row.tag, excluded);
             if (type == -1) continue;
             auto* unit = state.InitUnit(barbarians.front(), type, center);
             if (!unit) throw std::invalid_argument("invalid partisan unit type");
-            PlotCoord destination = initialization::invalid;
+            Simulation::PlotCoord destination = Simulation::Initialization::invalid;
             if (state.IsValidLocation(*unit, center, 0x20, &destination, 4) == 2) {
                 state.Set(*unit, destination, false);
                 state.players.at(unit->owner).movement.FinishUnitMoves(unit->id, state.reports);
                 if (partisan_created) partisan_created(*unit, false);
                 ++count;
             } else {
-                damage_rules(*this).lifetime.Kill(unit, false, -1);
+                Simulation::SpyOperations::damage_rules(*this).lifetime.Kill(unit, false, -1);
             }
         }
     }
-    return Id(count);
+    return Simulation::SpyOperations::Id(count);
 }
 
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db2370
-bool SpyRecruitPartisans::HasDistrictsToRecruit(const found_city::Record* city) const {
-    const auto type = target_type(*this);
+bool SpyRecruitPartisans::HasDistrictsToRecruit(const GameCore::City::Instance* city) const {
+    const auto type = Simulation::SpyOperations::target_type(*this);
     return city && type != -1 && !world.IsRequiredDistrictContaminated(city, type) &&
-           !AreAnyPillaged(*city, type) && has_district(*city, type);
+           !Simulation::SpyOperations::AreAnyPillaged(*city, type) && Simulation::SpyOperations::has_district(*city, type);
 }
 
 // Linux XP2 RVA 0x2db1d40
-bool SpyRecruitPartisans::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, false));
-    const auto type = target_type(*this);
+bool SpyRecruitPartisans::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, false));
+    const auto type = Simulation::SpyOperations::target_type(*this);
     if (type == -1 || !HasDistrictsToRecruit(city)) return false;
     return !world.target_plots ||
-           list_target(*this, actor, district_manager(*city).GetDistrict(type, true), false);
+           Simulation::SpyOperations::list_target(*this, actor, Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true), false);
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dbfae0
-bool xp1::SpyRecruitPartisans::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, true));
-    const auto type = target_type(*this);
+bool SpyRecruitPartisans::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, true));
+    const auto type = Simulation::SpyOperations::target_type(*this);
     if (type == -1 || !HasDistrictsToRecruit(city)) return false;
     return !world.target_plots ||
-           list_target(*this, actor, district_manager(*city).GetDistrict(type, true), true);
+           Simulation::SpyOperations::list_target(*this, actor, Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true), true);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db20d0
-bool SpyRecruitPartisans::TurnStartCheck(ops::Manager* actor) const {
+bool SpyRecruitPartisans::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = current_city(world, *actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
     if (!city) return false;
     // Both calls fall through to the deadline check, even after a reset to turn zero.
-    if (allied(world, actor->context.owner, city->key.owner)) world.AbortMission(GetHash(), *actor);
+    if (Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner)) world.AbortMission(GetHash(), *actor);
     if (!HasDistrictsToRecruit(city)) world.AbortMission(GetHash(), *actor);
     if (world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
     ResolveOperation(*actor);
@@ -2322,63 +2504,79 @@ bool SpyRecruitPartisans::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2db22f0
-void SpyRecruitPartisans::ResolveOperation(ops::Manager&) const {}
+void SpyRecruitPartisans::ResolveOperation(Manager&) const {}
 
 // Linux XP2 RVA 0x2db2300
-void SpyRecruitPartisans::PillageAllBuildingsInTile(ops::Manager& actor) const {
-    pillage_buildings(world, actor);
+void SpyRecruitPartisans::PillageAllBuildingsInTile(Manager& actor) const {
+    Simulation::SpyOperations::pillage_buildings(world, actor);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dc0830
-void xp1::SpyRecruitPartisans::PillageAllBuildingsInTile(ops::Manager& actor) const {
-    pillage_buildings(world, actor);
+void SpyRecruitPartisans::PillageAllBuildingsInTile(GameCore::Unit::Operations::Manager& actor) const {
+    Simulation::SpyOperations::pillage_buildings(world, actor);
 }
 
 // Linux XP2 RVA 0x2dbfda0
-void xp1::SpyRecruitPartisans::ResolveOperation(ops::Manager& actor) const {
-    Id level = 0;
-    const auto check_loyalty = [&](const found_city::Record& city) {
+void SpyRecruitPartisans::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
+    Simulation::SpyOperations::Id level = 0;
+    const auto check_loyalty = [&](const GameCore::City::Instance& city) {
         const auto* identities = world.placement.terrain.builder.game.identities;
-        const auto maximum = identities ? identities->rules.maximum : identity::Rules{}.maximum;
-        const auto threshold = Id(Hash(maximum / 2) * 256);
+        const auto maximum = identities ? identities->rules.maximum : Simulation::Identity::Rules{}.maximum;
+        const auto threshold = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(maximum / 2) * 256);
         level = 2 - (city.key.owner == city.identity.original_owner) + (city.identity.GetLoyalty() < threshold);
     };
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
-        world.SpawnRebelPartisans(city, level, plots(world).map.GetPlot(actor.operations.location));
-        const auto type = target_type(*this);
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
+        world.SpawnRebelPartisans(city, level, Simulation::SpyOperations::plots(world).map.GetPlot(actor.operations.location));
+        const auto type = Simulation::SpyOperations::target_type(*this);
         PillageAllBuildingsInTile(actor);
-        pillage_district(world, city, type, actor.operations.location);
-        signal_success(*this, actor.context.owner, city, detected);
+        Simulation::SpyOperations::pillage_district(world, city, type, actor.operations.location);
+        Simulation::SpyOperations::signal_success(*this, actor.context.owner, city, detected);
         if (detected) world.LevelUpSpy(actor);
-        else return_with_loot(world, actor);
-        notify(world, actor, 0xfb13594a, false);
-        notify_at(world, city.key.owner, 0x65e11dd4, actor.operations.location);
-        if (detected) escape(world, actor);
+        else Simulation::SpyOperations::return_with_loot(world, actor);
+        Simulation::SpyOperations::notify(world, actor, 0xfb13594a, false);
+        Simulation::SpyOperations::notify_at(world, city.key.owner, 0x65e11dd4, actor.operations.location);
+        if (detected) Simulation::SpyOperations::escape(world, actor);
         return -1;
     }, check_loyalty);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db36c0
-bool SpySiphonFunds::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, false));
-    return district_target(*this, actor, city, true, false);
+bool SpySiphonFunds::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, false));
+    return Simulation::SpyOperations::district_target(*this, actor, city, true, false);
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dc0de0
-bool xp1::SpySiphonFunds::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, true));
+bool SpySiphonFunds::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, true));
     // XP2 places the duplicate check inside the non-null result-map branch.
-    return district_target(*this, actor, city, true, world.target_plots != nullptr);
+    return Simulation::SpyOperations::district_target(*this, actor, city, true, world.target_plots != nullptr);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db3a90
-bool SpySiphonFunds::TurnStartCheck(ops::Manager* actor) const {
+bool SpySiphonFunds::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = current_city(world, *actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
     if (!city) return false;
-    if (allied(world, actor->context.owner, city->key.owner)) {
+    if (Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner)) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -2391,59 +2589,67 @@ bool SpySiphonFunds::TurnStartCheck(ops::Manager* actor) const {
     auto& account = world.city_gold.at(city);
     const auto* rates = account.rates;
     const auto yield = rates ? rates->GetYield(rates->rules.defs.types.gold) : account.yield_q8;
-    const auto total = Id(Hash(state.GetSiphonedGold()) + (Hash(yield >> 8) + 1) * GetTimeToComplete(*actor));
-    if (total >= 2) state.ChangeSiphonedGold(Id(0u - total));
+    const auto total = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(state.GetSiphonedGold()) + (Simulation::SpyOperations::Hash(yield >> 8) + 1) * GetTimeToComplete(*actor));
+    if (total >= 2) state.ChangeSiphonedGold(Simulation::SpyOperations::Id(0u - total));
     return false;
 }
 
 // Linux XP2 RVA 0x2db3e20
-void SpySiphonFunds::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, 0, [&](const found_city::Record& city, bool detected) {
+void SpySiphonFunds::ResolveOperation(Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, 0, [&](const GameCore::City::Instance& city, bool detected) {
         auto& state = world.unit(actor);
-        const auto amount = Id(0u - state.GetSiphonedGold());
+        const auto amount = Simulation::SpyOperations::Id(0u - state.GetSiphonedGold());
         if (detected) {
-            state.ChangeSiphonedGold(Id(Hash(amount) * 2));
-            escape(world, actor);
+            state.ChangeSiphonedGold(Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(amount) * 2));
+            Simulation::SpyOperations::escape(world, actor);
         } else {
             const auto owner = actor.context.owner;
-            grants(world).players.at(owner).treasury.ChangeGoldBalance(Id(Hash(amount) << 8));
+            Simulation::SpyOperations::grants(world).players.at(owner).treasury.ChangeGoldBalance(Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(amount) << 8));
             world.city_gold.at(&city).ChangeSiphonedGold(amount);
-            signal_success(*this, owner, city, false);
-            return_with_loot(world, actor);
-            notify(world, actor, 0x9bb6e2cd, false);
-            notify_at(world, city.key.owner, 0x03147265, actor.operations.location);
+            Simulation::SpyOperations::signal_success(*this, owner, city, false);
+            Simulation::SpyOperations::return_with_loot(world, actor);
+            Simulation::SpyOperations::notify(world, actor, 0x9bb6e2cd, false);
+            Simulation::SpyOperations::notify_at(world, city.key.owner, 0x03147265, actor.operations.location);
         }
         return amount;
     });
 }
 
 // Linux XP2 RVA 0x2db46b0
-bool SpyStealTechBoost::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool visible) const {
-    return tech_target(*this, actor, target, visible, false);
+bool SpyStealTechBoost::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool visible) const {
+    return Simulation::SpyOperations::tech_target(*this, actor, target, visible, false);
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dc11f0
-bool xp1::SpyStealTechBoost::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool visible) const {
-    return tech_target(*this, actor, target, visible, true);
+bool SpyStealTechBoost::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool visible) const {
+    return Simulation::SpyOperations::tech_target(*this, actor, target, visible, true);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db52e0
-Id SpyStealTechBoost::FindBestBoostToSteal(const Registry& registry, Id owner, Id target) {
+Simulation::SpyOperations::Id SpyStealTechBoost::FindBestBoostToSteal(const Simulation::UnitOperations::Registry& registry, Simulation::SpyOperations::Id owner, Simulation::SpyOperations::Id target) {
     const auto* handler = dynamic_cast<const SpyStealTechBoost*>(registry.GetHandlerFromHash(GetOperationHash()));
     return handler ? handler->BestBoostToSteal(owner, target) : -1;
 }
 
 // Linux XP2 RVA 0x2db5340
-Id SpyStealTechBoost::BestBoostToSteal(Id owner, Id target) const {
+Simulation::SpyOperations::Id SpyStealTechBoost::BestBoostToSteal(Simulation::SpyOperations::Id owner, Simulation::SpyOperations::Id target) const {
     if (owner == -1 || target == -1) return -1;
-    const auto& state = grants(world);
+    const auto& state = Simulation::SpyOperations::grants(world);
     const auto& game = state.techs;
     const auto& other = state.players.at(target).techs;
     const auto& self = state.players.at(owner).techs;
-    Id critical = -1, ordinary = -1;
-    for (Id id = 0; id < game.GetNumTechs(); ++id) {
+    Simulation::SpyOperations::Id critical = -1, ordinary = -1;
+    for (Simulation::SpyOperations::Id id = 0; id < game.GetNumTechs(); ++id) {
         if (!other.HasTech(game, id) && !other.HasBoostBeenTriggered(game, id)) continue;
         if (self.HasTech(game, id) || self.HasBoostBeenTriggered(game, id) || game.definitions[id].repeatable)
             continue;
@@ -2453,39 +2659,47 @@ Id SpyStealTechBoost::BestBoostToSteal(Id owner, Id target) const {
     return critical == -1 ? ordinary : critical;
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dc1580
-Id xp1::SpyStealTechBoost::BestBoostToSteal(Id owner, Id target) const {
+Simulation::SpyOperations::Id SpyStealTechBoost::BestBoostToSteal(Simulation::SpyOperations::Id owner, Simulation::SpyOperations::Id target) const {
     if (owner == -1 || target == -1) return -1;
     return world.contacts.relations.FindBestTechtoStealFromPlayer(owner, target);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db5500
-Id SpyStealTechBoost::StealBoosts(ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyStealTechBoost::StealBoosts(Manager& actor) const {
     const auto owner = actor.context.owner;
-    const auto* city = current_city(world, actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, actor);
     if (!city) return -1;
     const auto extra = world.players.at(owner).GetExtraStealTechBoosts();
-    auto& state = grants(world);
+    auto& state = Simulation::SpyOperations::grants(world);
     auto& self = state.players.at(owner);
-    Id first = -1;
-    for (Id i = -1; i < extra; ++i) {
+    Simulation::SpyOperations::Id first = -1;
+    for (Simulation::SpyOperations::Id i = -1; i < extra; ++i) {
         const auto tech = FindBestBoostToSteal(world.registry, owner, city->key.owner);
         if (tech == -1) continue;
         if (i == -1) first = tech;
         self.techs.TriggerBoost(state.techs, tech, 4, self.research_effects);
-        notify(world, actor, 0x02166460, false);
-        notify_at(world, city->key.owner, 0x94c75967, actor.operations.location);
+        Simulation::SpyOperations::notify(world, actor, 0x02166460, false);
+        Simulation::SpyOperations::notify_at(world, city->key.owner, 0x94c75967, actor.operations.location);
     }
     return first;
 }
 
 // Linux XP2 RVA 0x2db4b40
-bool SpyStealTechBoost::TurnStartCheck(ops::Manager* actor) const {
+bool SpyStealTechBoost::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = current_city(world, *actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
     if (!city) return false;
-    if (allied(world, actor->context.owner, city->key.owner) ||
-        BestBoostToSteal(actor->context.owner, plot_owner(world, *actor)) == -1) {
+    if (Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner) ||
+        BestBoostToSteal(actor->context.owner, Simulation::SpyOperations::plot_owner(world, *actor)) == -1) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -2495,305 +2709,313 @@ bool SpyStealTechBoost::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2db4ea0
-void SpyStealTechBoost::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+void SpyStealTechBoost::ResolveOperation(Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         if (detected) {
             const auto tech = BestBoostToSteal(actor.context.owner, city.key.owner);
             world.unit(actor).SetStolenBoost(tech);
-            escape(world, actor);
+            Simulation::SpyOperations::escape(world, actor);
             return tech;
         }
         const auto tech = StealBoosts(actor);
-        signal_success(*this, actor.context.owner, city, false);
-        return_with_loot(world, actor);
+        Simulation::SpyOperations::signal_success(*this, actor.context.owner, city, false);
+        Simulation::SpyOperations::return_with_loot(world, actor);
         return tech;
     });
 }
 
 // Linux XP2 RVA 0x2db2800
-void SpySabotageProduction::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_district_mission(*this, actor, data);
+void SpySabotageProduction::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2db2960
-bool SpySabotageProduction::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpySabotageProduction::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2db2980
-bool SpySabotageProduction::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpySabotageProduction::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2db2a90
-Id SpySabotageProduction::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpySabotageProduction::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2db3520
-bool SpySabotageProduction::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
+bool SpySabotageProduction::Deactivate(Manager& actor, const Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x2dae930
-void SpyDisruptRocketry::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_district_mission(*this, actor, data);
+void SpyDisruptRocketry::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2daea80
-bool SpyDisruptRocketry::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyDisruptRocketry::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2daeaa0
-bool SpyDisruptRocketry::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyDisruptRocketry::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2daebe0
-Id SpyDisruptRocketry::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyDisruptRocketry::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2daf670
-bool SpyDisruptRocketry::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
+bool SpyDisruptRocketry::Deactivate(Manager& actor, const Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x2db0490
-void SpyGreatWorkHeist::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_district_mission(*this, actor, data);
+void SpyGreatWorkHeist::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2db05d0
-bool SpyGreatWorkHeist::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyGreatWorkHeist::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2db05f0
-bool SpyGreatWorkHeist::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyGreatWorkHeist::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2db0700
-Id SpyGreatWorkHeist::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyGreatWorkHeist::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2db12d0
-bool SpyGreatWorkHeist::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
+bool SpyGreatWorkHeist::Deactivate(Manager& actor, const Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x2db1f60
-void SpyRecruitPartisans::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_district_mission(*this, actor, data);
+void SpyRecruitPartisans::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2db20a0
-bool SpyRecruitPartisans::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyRecruitPartisans::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2db20c0
-bool SpyRecruitPartisans::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyRecruitPartisans::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2db21e0
-Id SpyRecruitPartisans::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyRecruitPartisans::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2db2410
-bool SpyRecruitPartisans::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
+bool SpyRecruitPartisans::Deactivate(Manager& actor, const Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x2db3900
-void SpySiphonFunds::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_district_mission(*this, actor, data);
+void SpySiphonFunds::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2db3a60
-bool SpySiphonFunds::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpySiphonFunds::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2db3a80
-bool SpySiphonFunds::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpySiphonFunds::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2db3c30
-Id SpySiphonFunds::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpySiphonFunds::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2db4510
-bool SpySiphonFunds::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
+bool SpySiphonFunds::Deactivate(Manager& actor, const Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
 // Linux XP2 RVA 0x2db49b0
-void SpyStealTechBoost::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_district_mission(*this, actor, data);
+void SpyStealTechBoost::Start(Manager& actor, const Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2db4b10
-bool SpyStealTechBoost::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyStealTechBoost::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2db4b30
-bool SpyStealTechBoost::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyStealTechBoost::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2db4c50
-Id SpyStealTechBoost::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyStealTechBoost::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2db5840
-bool SpyStealTechBoost::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
+bool SpyStealTechBoost::Deactivate(Manager& actor, const Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2be90e0
-bool World::ArePoliceInPosition(const ops::Manager& actor) const {
-    const auto* city = current_city(*this, actor);
+bool Instance::ArePoliceInPosition(const GameCore::Unit::Operations::Manager& actor) const {
+    const auto* city = Simulation::SpyOperations::current_city(*this, actor);
     if (!city) return false;
     const auto route = units.at(actor.context.owner).at(actor.context.unit_id).GetEscapeRoute();
-    const auto& defs = plots(*this).defs;
-    Id longest = 0;
-    for (Id i = 0; i < std::ssize(defs.districts); ++i)
+    const auto& defs = Simulation::SpyOperations::plots(*this).defs;
+    Simulation::SpyOperations::Id longest = 0;
+    for (Simulation::SpyOperations::Id i = 0; i < std::ssize(defs.districts); ++i)
         longest = std::max(longest, types.GetTravelTime(i));
     if (!longest) return false;
-    const auto view = district_view(*city, district_manager(*city));
-    world::EventChoices choices;
-    for (Id i = 0; i < std::ssize(defs.districts); ++i) {
+    const auto view = Simulation::SpyOperations::district_view(*city, Simulation::SpyOperations::district_manager(*city));
+    Simulation::World::EventChoices choices;
+    for (Simulation::SpyOperations::Id i = 0; i < std::ssize(defs.districts); ++i) {
         if (!view.HasDistrict(defs, i, true, true)) continue;
         const auto time = types.GetTravelTime(i);
-        if (time > 0) choices.weights.push_back({i, Id(Hash(longest) + 1 - time)});
+        if (time > 0) choices.weights.push_back({i, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(longest) + 1 - time)});
     }
     // The district specialization at 0x2bea460 also draws with an empty list and returns zero.
-    return route == choices.ChooseByWeight(grants(*this).game.gameplay);
+    return route == choices.ChooseByWeight(Simulation::SpyOperations::grants(*this).game.gameplay);
 }
 
 // Linux XP2 RVA 0x2be92d0
-void World::AwardLoot(ops::Manager& actor) {
-    const auto* city = current_city(*this, actor);
+void Instance::AwardLoot(GameCore::Unit::Operations::Manager& actor) {
+    const auto* city = Simulation::SpyOperations::current_city(*this, actor);
     if (!city) return;
     const auto& spy = unit(actor);
     const auto owner = actor.context.owner;
-    auto& roster = grants(*this);
-    Hash operation;
+    auto& roster = Simulation::SpyOperations::grants(*this);
+    Simulation::SpyOperations::Hash operation;
     if (spy.GetSiphonedGold() > 0) {
-        roster.players.at(owner).treasury.ChangeGoldBalance(Id(Hash(spy.GetSiphonedGold()) << 8));
+        roster.players.at(owner).treasury.ChangeGoldBalance(Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(spy.GetSiphonedGold()) << 8));
         city_gold.at(city).ChangeSiphonedGold(spy.GetSiphonedGold());
-        operation = SpySiphonFunds::GetOperationHash();
+        operation = GameCore::Unit::Operations::SpySiphonFunds::GetOperationHash();
     } else if (spy.GetStolenBoost() != -1) {
         auto& player = roster.players.at(owner);
         player.techs.TriggerBoost(roster.techs, spy.GetStolenBoost(), 4, player.research_effects);
-        operation = SpyStealTechBoost::GetOperationHash();
+        operation = GameCore::Unit::Operations::SpyStealTechBoost::GetOperationHash();
     } else if (spy.GetStolenGreatWork() != -1) {
         const auto& recipient = culture.at(owner);
-        RemoveGreatWork(great_works(*this, *city), spy.GetStolenGreatWork(), recipient.culture);
+        Simulation::SpyOperations::RemoveGreatWork(Simulation::SpyOperations::great_works(*this, *city), spy.GetStolenGreatWork(), recipient.culture);
         recipient.AddGreatWork(spy.GetStolenGreatWork());
-        operation = SpyGreatWorkHeist::GetOperationHash();
+        operation = GameCore::Unit::Operations::SpyGreatWorkHeist::GetOperationHash();
     } else return;
-    signal_success(*this, operation, owner, *city, true);
+    Simulation::SpyOperations::signal_success(*this, operation, owner, *city, true);
     LevelUpSpy(actor);
 }
 
 // Linux XP2 RVA 0x2be8ba0
-void World::ResolveEscape(ops::Manager& actor) {
-    const auto* plot = tile(*this, actor.operations.location);
+void Instance::ResolveEscape(GameCore::Unit::Operations::Manager& actor) {
+    const auto* plot = Simulation::SpyOperations::tile(*this, actor.operations.location);
     if (!plot) return;
-    const auto* city = owning_city(*this, plot);
+    const auto* city = Simulation::SpyOperations::owning_city(*this, plot);
     auto& spy = unit(actor);
     auto& xp = spy.spy.experience;
     const auto owner = actor.context.owner;
     auto& player = players.at(owner);
     spy.SetIsEscaping(false);
     auto result = GetEscapeResult(spy, nullptr, ArePoliceInPosition(actor));
-    if (teleport_operations::IsCity(*plot, plots(*this).defs) && IsMinor(plot->owner) && result == 1)
+    if (Simulation::TeleportOperations::IsCity(*plot, Simulation::SpyOperations::plots(*this).defs) && IsMinor(plot->owner) && result == 1)
         result = 0;
     if (result == 0 || result == 1) {
         if (!city) throw std::invalid_argument("spy escape requires an owning city");
         AwardCounterYield(&spy, city->key.owner);
-        const auto operation = GetOperation(actor.operations);
+        const auto operation = Simulation::TeleportOperations::GetOperation(actor.operations);
         if (result == 0) KillSpy(operation, actor, nullptr);
         else CaptureSpy(operation, actor, nullptr);
     } else if (result == 2) {
         AwardLoot(actor);
         const auto travel = types.GetTravelTime(spy.GetEscapeRoute());
-        notify_at(*this, owner, 0x18051474, actor.operations.location);
+        Simulation::SpyOperations::notify_at(*this, owner, 0x18051474, actor.operations.location);
         if (!city) throw std::invalid_argument("spy escape requires an owning city");
-        notify_at(*this, city->key.owner, 0x18051474, city->identity.location);
+        Simulation::SpyOperations::notify_at(*this, city->key.owner, 0x18051474, city->identity.location);
         const auto turn = actor.context.turn;
         if (auto home = player.capital()) {
-            const auto type = grants(*this).types.at(xp.unit.type).hash;
-            player.MoveSpyOffMap(spy.spy, type, Id(Hash(turn) + travel), *home);
+            const auto type = Simulation::SpyOperations::grants(*this).types.at(xp.unit.type).hash;
+            player.MoveSpyOffMap(spy.spy, type, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(turn) + travel), *home);
         } else {
             player.destroy(spy.spy, true, -1);
         }
     } else {
         JumpToCityCenter(actor, UINT32_MAX);
     }
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     if (city) {
-        const auto level = Id(Hash(xp.GetLevel()) + xp.can_promote);
-        player.UpdateWithEscapeResult(xp.GetVeteranName(), GetOperation(actor.operations),
+        const auto level = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(xp.GetLevel()) + xp.can_promote);
+        player.UpdateWithEscapeResult(xp.GetVeteranName(), Simulation::TeleportOperations::GetOperation(actor.operations),
                                       city->key, result, level);
     }
     spy.SetOperation(UINT32_MAX);
 }
 
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23aea60
-bool KillEmergencyTargetSpyInCity::Initialize(modifiers::Object source) {
+bool KillEmergencyTargetSpyInCity::Initialize(Simulation::Modifiers::Object source) {
     owner = std::move(source);
     return true;
 }
 
 // Linux XP2 RVA 0x23aeac0
-bool KillEmergencyTargetSpyInCity::Apply(World& world, modifiers::collections::DiplomaticRoster& groups,
-                                         const found_city::Record& city) const {
+bool KillEmergencyTargetSpyInCity::Apply(GameCore::Rules::Espionage::Shared::Instance& world, Simulation::Modifiers::Collections::DiplomaticRoster& groups,
+                                         const GameCore::City::Instance& city) const {
     const auto key = groups.EmergencyFor(owner);
     if (!key) return false;
     auto* event = groups.emergencies.EditEmergency(*key);
     if (!event) return true;
-    auto& roster = grants(world);
+    auto& roster = Simulation::SpyOperations::grants(world);
     for (auto entry : roster.occupants.GetUnits(city.identity.location, 2)) {
         if (entry.owner == -1 || entry.id == UINT32_MAX) continue;
         const auto* unit = roster.players.at(entry.owner).FindByID(entry.id);
         if (unit && unit->owner == event->target)
-            world.CaptureSpy(GetOperation(unit->GetEspionage()), world.manager(unit->owner, unit->id), nullptr);
+            world.CaptureSpy(Simulation::TeleportOperations::GetOperation(unit->GetEspionage()), world.manager(unit->owner, unit->id), nullptr);
     }
     return true;
 }
@@ -2804,165 +3026,177 @@ bool KillEmergencyTargetSpyInCity::Remove() const { return false; }
 // Linux XP2 RVA 0x23aec70
 bool KillEmergencyTargetSpyInCity::SupportsRemove() const { return false; }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::SpyOperations {
+
 // Linux XP2 RVA 0x2704970
 Id Types::GetTravelTime(Id district) const { return district_travel.at(district); }
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x24223c0
-void UnitEspionage::ChangeEstablishInCityTimeReduction(Id delta) {
-    establish_reduction = Id(Hash(establish_reduction) + delta);
+void Espionage::ChangeEstablishInCityTimeReduction(Simulation::SpyOperations::Id delta) {
+    establish_reduction = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(establish_reduction) + delta);
 }
 
 // Linux XP2 RVA 0x2bea440
-Id UnitEspionage::GetEstablishInCityTimeReduction() const { return establish_reduction; }
+Simulation::SpyOperations::Id Espionage::GetEstablishInCityTimeReduction() const { return establish_reduction; }
 
 // Linux XP2 RVA 0x242cc80
-void UnitEspionage::ChangeCounterSpyAdjacentLevelBoost(Id delta) {
-    adjacent_level_boost = Id(Hash(adjacent_level_boost) + delta);
+void Espionage::ChangeCounterSpyAdjacentLevelBoost(Simulation::SpyOperations::Id delta) {
+    adjacent_level_boost = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(adjacent_level_boost) + delta);
 }
 
 // Linux XP2 RVA 0x2bea390
-Id UnitEspionage::GetCounterSpyAdjacentLevelBoost() const { return adjacent_level_boost; }
+Simulation::SpyOperations::Id Espionage::GetCounterSpyAdjacentLevelBoost() const { return adjacent_level_boost; }
 
 // Linux XP2 RVA 0x242cca0
-void UnitEspionage::SetCounterSpyEntireCity(bool value) { counterspy_entire_city = value; }
+void Espionage::SetCounterSpyEntireCity(bool value) { counterspy_entire_city = value; }
 
 // Linux XP2 RVA 0x2bea160
-bool UnitEspionage::IsCounterspyEntireCity() const { return counterspy_entire_city; }
+bool Espionage::IsCounterspyEntireCity() const { return counterspy_entire_city; }
+
+} // namespace GameCore::Unit
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2347b50
-bool AdjustCitySpyBonus::Initialize(Id amount_q8) {
+bool AdjustCitySpyBonus::Initialize(Simulation::SpyOperations::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2347bd0
-bool AdjustCitySpyBonus::Apply(found_city::Record& city) const {
+bool AdjustCitySpyBonus::Apply(GameCore::City::Instance& city) const {
     city.ChangeEspionageDefenseBonus(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347bf0
-bool AdjustCitySpyBonus::Remove(found_city::Record& city) const {
-    city.ChangeEspionageDefenseBonus(Id(0u - amount));
+bool AdjustCitySpyBonus::Remove(GameCore::City::Instance& city) const {
+    city.ChangeEspionageDefenseBonus(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234adf0
-bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize(Id amount_q8) {
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize(Simulation::SpyOperations::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234ae70
-bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply(DistrictWork& district) const {
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply(Simulation::DistrictWork& district) const {
     district.ChangeWithinOneHexEspionageDefenseBonus(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234ae90
-bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove(DistrictWork& district) const {
-    district.ChangeWithinOneHexEspionageDefenseBonus(Id(0u - amount));
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove(Simulation::DistrictWork& district) const {
+    district.ChangeWithinOneHexEspionageDefenseBonus(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x236d1b0
-bool GrantSpy::Initialize(Id amount_q8) {
+bool GrantSpy::Initialize(Simulation::SpyOperations::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x236d230
-bool GrantSpy::Apply(PlayerEspionage& player) const {
+bool GrantSpy::Apply(GameCore::Player::Espionage& player) const {
     if (player.major) player.ChangeSpyCapacity(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x236d270
-bool GrantSpy::Remove(PlayerEspionage& player) const {
-    player.ChangeSpyCapacity(Id(0u - amount));
+bool GrantSpy::Remove(GameCore::Player::Espionage& player) const {
+    player.ChangeSpyCapacity(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2350070
-bool AdjustPlayerSpyBonus::Initialize(Id amount_q8, bool offensive) {
+bool AdjustPlayerSpyBonus::Initialize(Simulation::SpyOperations::Id amount_q8, bool offensive) {
     amount = amount_q8 >> 8;
     offense = offensive;
     return true;
 }
 
 // Linux XP2 RVA 0x2350120
-bool AdjustPlayerSpyBonus::Apply(PlayerEspionage& player) const {
+bool AdjustPlayerSpyBonus::Apply(GameCore::Player::Espionage& player) const {
     if (offense) player.ChangeGlobalOffenseBonus(amount);
     else player.ChangeGlobalDefenseBonus(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350160
-bool AdjustPlayerSpyBonus::Remove(PlayerEspionage& player) const {
-    if (offense) player.ChangeGlobalOffenseBonus(Id(0u - amount));
-    else player.ChangeGlobalDefenseBonus(Id(0u - amount));
+bool AdjustPlayerSpyBonus::Remove(GameCore::Player::Espionage& player) const {
+    if (offense) player.ChangeGlobalOffenseBonus(Simulation::SpyOperations::Id(0u - amount));
+    else player.ChangeGlobalDefenseBonus(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23501c0
-bool AdjustPlayerStealTechBoosts::Initialize(Id amount_q8) {
+bool AdjustPlayerStealTechBoosts::Initialize(Simulation::SpyOperations::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2350240
-bool AdjustPlayerStealTechBoosts::Apply(PlayerEspionage& player) const {
+bool AdjustPlayerStealTechBoosts::Apply(GameCore::Player::Espionage& player) const {
     player.ChangeExtraStealTechBoosts(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350260
-bool AdjustPlayerStealTechBoosts::Remove(PlayerEspionage& player) const {
-    player.ChangeExtraStealTechBoosts(Id(0u - amount));
+bool AdjustPlayerStealTechBoosts::Remove(GameCore::Player::Espionage& player) const {
+    player.ChangeExtraStealTechBoosts(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234b5e0
-bool AdjustEscapeBoost::Initialize(Id amount_q8) {
+bool AdjustEscapeBoost::Initialize(Simulation::SpyOperations::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234b680
-bool AdjustEscapeBoost::Apply(UnitEspionage& unit) const {
+bool AdjustEscapeBoost::Apply(GameCore::Unit::Espionage& unit) const {
     unit.ChangeEscapeBoost(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b6a0
-bool AdjustEscapeBoost::Remove(UnitEspionage& unit) const {
-    unit.ChangeEscapeBoost(Id(0u - amount));
+bool AdjustEscapeBoost::Remove(GameCore::Unit::Espionage& unit) const {
+    unit.ChangeEscapeBoost(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce1b0
-bool AdjustBoostAllSpies::Initialize(Id amount_q8, bool defensive) {
+bool AdjustBoostAllSpies::Initialize(Simulation::SpyOperations::Id amount_q8, bool defensive) {
     amount = amount_q8 >> 8;
     defense = defensive;
     return true;
 }
 
 // Linux XP2 RVA 0x23ce270
-bool AdjustBoostAllSpies::Apply(UnitEspionage& unit) const {
+bool AdjustBoostAllSpies::Apply(GameCore::Unit::Espionage& unit) const {
     if (defense) unit.ChangeNerfAllEnemySpies(amount);
     else unit.ChangeBoostAllSpies(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce2b0
-bool AdjustBoostAllSpies::Remove(UnitEspionage& unit) const {
-    if (defense) unit.ChangeNerfAllEnemySpies(Id(0u - amount));
-    else unit.ChangeBoostAllSpies(Id(0u - amount));
+bool AdjustBoostAllSpies::Remove(GameCore::Unit::Espionage& unit) const {
+    if (defense) unit.ChangeNerfAllEnemySpies(Simulation::SpyOperations::Id(0u - amount));
+    else unit.ChangeBoostAllSpies(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234e380
-bool AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize(Id yield_index, Id amount_q8, Id per_levels_q8) {
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize(Simulation::SpyOperations::Id yield_index, Simulation::SpyOperations::Id amount_q8, Simulation::SpyOperations::Id per_levels_q8) {
     amount = amount_q8 >> 8;
     per_levels = per_levels_q8 >> 8;
     yield = yield_index;
@@ -2970,38 +3204,38 @@ bool AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize(Id yield_index, Id amo
 }
 
 // Linux XP2 RVA 0x234e480
-bool AdjustPlayerCounterSpyYieldAwardPerLevel::Apply(PlayerEspionage& player) const {
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Apply(GameCore::Player::Espionage& player) const {
     player.AddCounterSpyYieldAwardPerLevel(yield, amount, per_levels);
     return true;
 }
 
 // Linux XP2 RVA 0x234e4b0
-bool AdjustPlayerCounterSpyYieldAwardPerLevel::Remove(PlayerEspionage& player) const {
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Remove(GameCore::Player::Espionage& player) const {
     player.RemoveCounterSpyYieldAwardPerLevel(yield, amount, per_levels);
     return true;
 }
 
 // Linux XP2 RVA 0x23509b0
-bool AdjustPlayerTargetCitySpyYieldPercent::Initialize(Id yield_index, Id percent_q8) {
+bool AdjustPlayerTargetCitySpyYieldPercent::Initialize(Simulation::SpyOperations::Id yield_index, Simulation::SpyOperations::Id percent_q8) {
     percent = percent_q8 >> 8;
     yield = yield_index;
     return true;
 }
 
 // Linux XP2 RVA 0x2350a70
-bool AdjustPlayerTargetCitySpyYieldPercent::Apply(PlayerEspionage& player) const {
+bool AdjustPlayerTargetCitySpyYieldPercent::Apply(GameCore::Player::Espionage& player) const {
     player.ChangeTargetCitySpyYieldPercent(yield, percent);
     return true;
 }
 
 // Linux XP2 RVA 0x2350a90
-bool AdjustPlayerTargetCitySpyYieldPercent::Remove(PlayerEspionage& player) const {
-    player.ChangeTargetCitySpyYieldPercent(yield, Id(0u - percent));
+bool AdjustPlayerTargetCitySpyYieldPercent::Remove(GameCore::Player::Espionage& player) const {
+    player.ChangeTargetCitySpyYieldPercent(yield, Simulation::SpyOperations::Id(0u - percent));
     return true;
 }
 
 // Linux XP2 RVA 0x2354370
-bool AdjustSpyOperationChance::Initialize(Hash type, Id amount_q8, bool offense) {
+bool AdjustSpyOperationChance::Initialize(Simulation::SpyOperations::Hash type, Simulation::SpyOperations::Id amount_q8, bool offense) {
     operation = type;
     offensive = offense;
     amount = amount_q8 >> 8;
@@ -3009,46 +3243,46 @@ bool AdjustSpyOperationChance::Initialize(Hash type, Id amount_q8, bool offense)
 }
 
 // Linux XP2 RVA 0x2354460
-bool AdjustSpyOperationChance::Apply(UnitEspionage& unit) const {
+bool AdjustSpyOperationChance::Apply(GameCore::Unit::Espionage& unit) const {
     unit.AddEspionageBonus(operation, offensive, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2354490
-bool AdjustSpyOperationChance::Remove(UnitEspionage& unit) const {
+bool AdjustSpyOperationChance::Remove(GameCore::Unit::Espionage& unit) const {
     unit.RemoveEspionageBonus(operation, offensive, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23544e0
-bool AdjustSpyOperationTime::Initialize(Hash type, Id reduction_percent_q8) {
+bool AdjustSpyOperationTime::Initialize(Simulation::SpyOperations::Hash type, Simulation::SpyOperations::Id reduction_percent_q8) {
     operation = type;
     reduction = reduction_percent_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23545a0
-bool AdjustSpyOperationTime::Apply(UnitEspionage& unit) const {
+bool AdjustSpyOperationTime::Apply(GameCore::Unit::Espionage& unit) const {
     unit.AddEspionageTimeReduction(operation, reduction);
     return true;
 }
 
 // Linux XP2 RVA 0x23545c0
-bool AdjustSpyOperationTime::Remove(UnitEspionage& unit) const {
+bool AdjustSpyOperationTime::Remove(GameCore::Unit::Espionage& unit) const {
     unit.RemoveEspionageTimeReduction(operation, reduction);
     return true;
 }
 
 // Linux XP2 RVA 0x23a8740
-bool AdjustSpyOffensiveOperationTime::Initialize(Id reduction_percent_q8) {
+bool AdjustSpyOffensiveOperationTime::Initialize(Simulation::SpyOperations::Id reduction_percent_q8) {
     reduction = reduction_percent_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a87c0
-bool AdjustSpyOffensiveOperationTime::Apply(UnitEspionage& unit) const {
+bool AdjustSpyOffensiveOperationTime::Apply(GameCore::Unit::Espionage& unit) const {
     const auto& definitions = unit.types.definitions;
-    for (Hash i = 0; i < definitions.size(); ++i) {
+    for (Simulation::SpyOperations::Hash i = 0; i < definitions.size(); ++i) {
         const auto& row = *definitions.At(i);
         if (row.IsOffensive()) unit.AddEspionageTimeReduction(row.GetCollectionIndex(), reduction);
     }
@@ -3056,9 +3290,9 @@ bool AdjustSpyOffensiveOperationTime::Apply(UnitEspionage& unit) const {
 }
 
 // Linux XP2 RVA 0x23a8850
-bool AdjustSpyOffensiveOperationTime::Remove(UnitEspionage& unit) const {
+bool AdjustSpyOffensiveOperationTime::Remove(GameCore::Unit::Espionage& unit) const {
     const auto& definitions = unit.types.definitions;
-    for (Hash i = 0; i < definitions.size(); ++i) {
+    for (Simulation::SpyOperations::Hash i = 0; i < definitions.size(); ++i) {
         const auto& row = *definitions.At(i);
         if (row.IsOffensive()) unit.RemoveEspionageTimeReduction(row.GetCollectionIndex(), reduction);
     }
@@ -3066,38 +3300,38 @@ bool AdjustSpyOffensiveOperationTime::Remove(UnitEspionage& unit) const {
 }
 
 // Linux XP2 RVA 0x2354270
-bool AdjustSpyEstablishTime::Initialize(Id reduction_percent_q8) {
+bool AdjustSpyEstablishTime::Initialize(Simulation::SpyOperations::Id reduction_percent_q8) {
     reduction = reduction_percent_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2354310
-bool AdjustSpyEstablishTime::Apply(UnitEspionage& unit) const {
+bool AdjustSpyEstablishTime::Apply(GameCore::Unit::Espionage& unit) const {
     unit.ChangeEstablishInCityTimeReduction(reduction);
     return true;
 }
 
 // Linux XP2 RVA 0x2354330
-bool AdjustSpyEstablishTime::Remove(UnitEspionage& unit) const {
-    unit.ChangeEstablishInCityTimeReduction(Id(0u - reduction));
+bool AdjustSpyEstablishTime::Remove(GameCore::Unit::Espionage& unit) const {
+    unit.ChangeEstablishInCityTimeReduction(Simulation::SpyOperations::Id(0u - reduction));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6c40
-bool AdjustSpyCounterspyAdjacentLevelBoost::Initialize(Id amount_q8) {
+bool AdjustSpyCounterspyAdjacentLevelBoost::Initialize(Simulation::SpyOperations::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6ce0
-bool AdjustSpyCounterspyAdjacentLevelBoost::Apply(UnitEspionage& unit) const {
+bool AdjustSpyCounterspyAdjacentLevelBoost::Apply(GameCore::Unit::Espionage& unit) const {
     unit.ChangeCounterSpyAdjacentLevelBoost(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6d00
-bool AdjustSpyCounterspyAdjacentLevelBoost::Remove(UnitEspionage& unit) const {
-    unit.ChangeCounterSpyAdjacentLevelBoost(Id(0u - amount));
+bool AdjustSpyCounterspyAdjacentLevelBoost::Remove(GameCore::Unit::Espionage& unit) const {
+    unit.ChangeCounterSpyAdjacentLevelBoost(Simulation::SpyOperations::Id(0u - amount));
     return true;
 }
 
@@ -3108,161 +3342,189 @@ bool AdjustSpyCounterspyEntireCity::Initialize(bool entire_city) {
 }
 
 // Linux XP2 RVA 0x23d6dc0
-bool AdjustSpyCounterspyEntireCity::Apply(UnitEspionage& unit) const {
+bool AdjustSpyCounterspyEntireCity::Apply(GameCore::Unit::Espionage& unit) const {
     unit.SetCounterSpyEntireCity(enabled);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6de0
-bool AdjustSpyCounterspyEntireCity::Remove(UnitEspionage& unit) const {
+bool AdjustSpyCounterspyEntireCity::Remove(GameCore::Unit::Espionage& unit) const {
     unit.SetCounterSpyEntireCity(!enabled);
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace GameCore::Rules::Espionage::Shared {
+
 // Linux XP2 RVA 0x2be99f0
-Id World::GetTravelTime(const ops::Manager*, const found_city::Record* city) const {
-    Id turns = 100;
+Simulation::SpyOperations::Id Instance::GetTravelTime(const GameCore::Unit::Operations::Manager*, const GameCore::City::Instance* city) const {
+    Simulation::SpyOperations::Id turns = 100;
     if (city) {
-        const auto& manager = district_manager(*city);
-        const auto view = district_view(*city, manager);
+        const auto& manager = Simulation::SpyOperations::district_manager(*city);
+        const auto view = Simulation::SpyOperations::district_view(*city, manager);
         const auto& defs = manager.world.defs;
-        for (Hash i = 0; i < defs.districts.size(); ++i) {
+        for (Simulation::SpyOperations::Hash i = 0; i < defs.districts.size(); ++i) {
             if (!view.HasDistrict(defs, i, true, true)) continue;
             const auto time = types.GetTravelTime(i);
             if (time >= 0) turns = std::min(turns, time);
         }
     }
-    return AdjustWholeForGameSpeed(grants(*this).economic, turns);
+    return Simulation::AdjustWholeForGameSpeed(Simulation::SpyOperations::grants(*this).economic, turns);
 }
 
 // Linux XP2 RVA 0x2be9ab0
-Id World::GetEstablishInCityTime(const ops::Manager* actor, const found_city::Record* city) const {
+Simulation::SpyOperations::Id Instance::GetEstablishInCityTime(const GameCore::Unit::Operations::Manager* actor, const GameCore::City::Instance* city) const {
     if (!actor || !city || actor->context.owner == city->key.owner) return 0;
-    const auto* def = types.definitions.Find(SpyTravelNewCity::GetOperationHash());
+    const auto* def = types.definitions.Find(GameCore::Unit::Operations::SpyTravelNewCity::GetOperationHash());
     if (!def) return 0;
     auto turns = types.GetTurns(def->GetCollectionIndex());
     const auto& state = units.at(actor->context.owner).at(actor->context.unit_id);
     const auto reduction = std::min(100, state.GetEstablishInCityTimeReduction());
-    if (reduction > 0) turns = Id((100u - reduction) * Hash(turns)) / 100;
-    return AdjustWholeForGameSpeed(grants(*this).economic, turns);
+    if (reduction > 0) turns = Simulation::SpyOperations::Id((100u - reduction) * Simulation::SpyOperations::Hash(turns)) / 100;
+    return Simulation::AdjustWholeForGameSpeed(Simulation::SpyOperations::grants(*this).economic, turns);
 }
 
+} // namespace GameCore::Rules::Espionage::Shared
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db58f0
-bool SpyTravelNewCity::Register(Registry& registry, World& world) {
+bool SpyTravelNewCity::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db5920
-std::unique_ptr<SpyTravelNewCity> SpyTravelNewCity::Create(World& world) {
+std::unique_ptr<SpyTravelNewCity> SpyTravelNewCity::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyTravelNewCity>(world);
 }
 
 // Linux XP2 RVA 0x2db5990
-Id SpyTravelNewCity::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyTravelNewCity::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db59c0
-SpyTravelNewCity::SpyTravelNewCity(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyTravelNewCity::SpyTravelNewCity(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2db6360
-Hash SpyTravelNewCity::GetOperationHash() { return 0xb2cca377; }
+Simulation::SpyOperations::Hash SpyTravelNewCity::GetOperationHash() { return 0xb2cca377; }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dc15e0
-bool xp1::SpyTravelNewCity::Register(Registry& registry, World& world) {
+bool SpyTravelNewCity::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc1610
-std::unique_ptr<xp1::SpyTravelNewCity> xp1::SpyTravelNewCity::Create(World& world) {
+std::unique_ptr<SpyTravelNewCity> SpyTravelNewCity::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyTravelNewCity>(world);
 }
 
 // Linux XP2 RVA 0x2dc1680
-Id xp1::SpyTravelNewCity::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyTravelNewCity::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc16b0
-xp1::SpyTravelNewCity::SpyTravelNewCity(World& state) : spy_operations::SpyTravelNewCity(state) {}
+SpyTravelNewCity::SpyTravelNewCity(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyTravelNewCity(state) {}
 
 // Linux XP2 RVA 0x2dc1be0
-Hash xp1::SpyTravelNewCity::GetOperationHash() { return 0xb2cca377; }
+Simulation::SpyOperations::Hash SpyTravelNewCity::GetOperationHash() { return 0xb2cca377; }
+
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2db5ff0
-std::shared_ptr<ops::Parameters> SpyTravelNewCity::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> SpyTravelNewCity::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2db6390
-unit_operations::SingleLocation* SpyTravelNewCity::EditParameters(ops::Parameters* params) const {
-    return dynamic_cast<unit_operations::SingleLocation*>(params);
+GameCore::SharedParameters::SingleLocation* SpyTravelNewCity::EditParameters(Simulation::SkipTurn::Parameters* params) const {
+    return dynamic_cast<GameCore::SharedParameters::SingleLocation*>(params);
 }
 
 // Linux XP2 RVA 0x2db63a0
-const unit_operations::SingleLocation* SpyTravelNewCity::GetParameters(const ops::Parameters* params) const {
-    return dynamic_cast<const unit_operations::SingleLocation*>(params);
+const GameCore::SharedParameters::SingleLocation* SpyTravelNewCity::GetParameters(const Simulation::SkipTurn::Parameters* params) const {
+    return dynamic_cast<const GameCore::SharedParameters::SingleLocation*>(params);
 }
 
 // Linux XP2 RVA 0x2dadb30
-bool SpyCounterspy::Register(Registry& registry, World& world) {
+bool SpyCounterspy::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dadb60
-std::unique_ptr<SpyCounterspy> SpyCounterspy::Create(World& world) {
+std::unique_ptr<SpyCounterspy> SpyCounterspy::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyCounterspy>(world);
 }
 
 // Linux XP2 RVA 0x2dadbd0
-Id SpyCounterspy::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyCounterspy::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dadc00
-SpyCounterspy::SpyCounterspy(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyCounterspy::SpyCounterspy(GameCore::Rules::Espionage::Shared::Instance& state) : SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2dae570
-Hash SpyCounterspy::GetOperationHash() { return 0x886ffcd1; }
+Simulation::SpyOperations::Hash SpyCounterspy::GetOperationHash() { return 0x886ffcd1; }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dba570
-bool xp1::SpyCounterspy::Register(Registry& registry, World& world) {
+bool SpyCounterspy::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dba5a0
-std::unique_ptr<xp1::SpyCounterspy> xp1::SpyCounterspy::Create(World& world) {
+std::unique_ptr<SpyCounterspy> SpyCounterspy::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyCounterspy>(world);
 }
 
 // Linux XP2 RVA 0x2dba610
-Id xp1::SpyCounterspy::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyCounterspy::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dba640
-xp1::SpyCounterspy::SpyCounterspy(World& state) : spy_operations::SpyCounterspy(state) {}
+SpyCounterspy::SpyCounterspy(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyCounterspy(state) {}
 
 // Linux XP2 RVA 0x2dbaa20
-Hash xp1::SpyCounterspy::GetOperationHash() { return 0x886ffcd1; }
+Simulation::SpyOperations::Hash SpyCounterspy::GetOperationHash() { return 0x886ffcd1; }
+
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2dae0e0
-std::shared_ptr<ops::Parameters> SpyCounterspy::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> SpyCounterspy::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2dae5c0
-unit_operations::SingleLocation* SpyCounterspy::EditParameters(ops::Parameters* params) const {
-    return dynamic_cast<unit_operations::SingleLocation*>(params);
+GameCore::SharedParameters::SingleLocation* SpyCounterspy::EditParameters(Simulation::SkipTurn::Parameters* params) const {
+    return dynamic_cast<GameCore::SharedParameters::SingleLocation*>(params);
 }
 
 // Linux XP2 RVA 0x2dae5d0
-const unit_operations::SingleLocation* SpyCounterspy::GetParameters(const ops::Parameters* params) const {
-    return dynamic_cast<const unit_operations::SingleLocation*>(params);
+const GameCore::SharedParameters::SingleLocation* SpyCounterspy::GetParameters(const Simulation::SkipTurn::Parameters* params) const {
+    return dynamic_cast<const GameCore::SharedParameters::SingleLocation*>(params);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SpyOperations {
+
 namespace {
-bool valid_placement(const World& world, const ops::Manager& actor, PlotCoord target) {
+bool valid_placement(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor, PlotCoord target) {
     if (actor.moves && actor.moves->placement_rules)
         return actor.moves->placement_rules->IsValidLocation(actor.unit, target, 1) == 1;
     if (actor.moves && actor.moves->validate)
@@ -3270,7 +3532,7 @@ bool valid_placement(const World& world, const ops::Manager& actor, PlotCoord ta
     return world.placement.placement(actor).IsValidLocation(actor.unit, target, 1) == 1;
 }
 
-bool travel_destination(const SpyTravelNewCity& handler, const ops::Manager* actor,
+bool travel_destination(const GameCore::Unit::Operations::SpyTravelNewCity& handler, const GameCore::Unit::Operations::Manager* actor,
                         PlotCoord target, bool allow_minor) {
     if (!actor || !target.IsValid() || !handler.CanUnitEverTeleport(actor)) return false;
     const auto& world = handler.world;
@@ -3278,7 +3540,7 @@ bool travel_destination(const SpyTravelNewCity& handler, const ops::Manager* act
     if (!city) return false;
     const auto& slots = world.contacts.game.config.slots;
     const auto& other = slots.at(city->key.owner);
-    const bool eligible = other.IsMajor() || (allow_minor && other.level == contact::minor);
+    const bool eligible = other.IsMajor() || (allow_minor && other.level == Contact::minor);
     // These branches return immediately, before comparing locations or validating placement.
     if (city->key.owner == actor->context.owner || other.team == -1) return true;
     const auto team = slots.at(actor->context.owner).team;
@@ -3287,240 +3549,268 @@ bool travel_destination(const SpyTravelNewCity& handler, const ops::Manager* act
            valid_placement(world, *actor, target);
 }
 
-bool travel_origin(const World& world, const ops::Manager& actor, std::optional<PlotCoord> origin) {
+bool travel_origin(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor, std::optional<PlotCoord> origin) {
     if (!actor.unit.CanMove() || !origin) return false;
     const auto* plot = tile(world, *origin);
-    return plot && teleport_operations::IsCity(*plot, plots(world).defs);
+    return plot && TeleportOperations::IsCity(*plot, plots(world).defs);
 }
 
-bool counter_origin(const World& world, const ops::Manager& actor,
+bool counter_origin(const GameCore::Rules::Espionage::Shared::Instance& world, const GameCore::Unit::Operations::Manager& actor,
                     std::optional<PlotCoord> origin, bool expansion) {
     const auto& types = grants(world).types;
     if (Hash(actor.unit.type) < types.size() && !IsSpy(types[actor.unit.type])) return false;
     if (!origin || !origin->IsValid()) return false;
     const auto* plot = tile(world, *origin);
-    if (!plot || !teleport_operations::IsCity(*plot, plots(world).defs) ||
+    if (!plot || !TeleportOperations::IsCity(*plot, plots(world).defs) ||
         (expansion && GetOperation(actor.operations) != -1) || plot->owner != actor.context.owner)
         return false;
     const auto* current = tile(world, actor.operations.location);
-    return current && teleport_operations::IsCity(*current, plots(world).defs);
+    return current && TeleportOperations::IsCity(*current, plots(world).defs);
 }
 
-bool publish_targets(World& world, std::vector<Hash> targets) {
+bool publish_targets(GameCore::Rules::Espionage::Shared::Instance& world, std::vector<Hash> targets) {
     if (targets.empty()) return false;
     *world.target_plots = std::move(targets);
     return true;
 }
 } // namespace
 
+} // namespace Simulation::SpyOperations
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db62a0
-bool SpyTravelNewCity::MakeRequest(const Registry& registry, PlotCoord location, ops::Request& out) {
+bool SpyTravelNewCity::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::PlotCoord location, Simulation::SkipTurn::Request& out) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     out.runtime_id = handler->GetType();
     out.parameters = handler->MakeParameters();
-    dynamic_cast<unit_operations::SingleLocation&>(*out.parameters).SetAsLocation(location.x, location.y);
+    dynamic_cast<GameCore::SharedParameters::SingleLocation&>(*out.parameters).SetAsLocation(location.x, location.y);
     return true;
 }
 
 // Linux XP2 RVA 0x2db6080
-bool SpyTravelNewCity::CanUnitEverTeleport(const ops::Manager* actor) const {
-    const auto& types = grants(world).types;
-    return actor && Hash(actor->unit.type) < types.size() && IsSpy(types[actor->unit.type]);
+bool SpyTravelNewCity::CanUnitEverTeleport(const Manager* actor) const {
+    const auto& types = Simulation::SpyOperations::grants(world).types;
+    return actor && Simulation::SpyOperations::Hash(actor->unit.type) < types.size() && Simulation::TeleportOperations::IsSpy(types[actor->unit.type]);
 }
 
 // Linux XP2 RVA 0x2db60d0
-bool SpyTravelNewCity::IsValidTeleportDestination(const ops::Manager* actor, PlotCoord target) const {
-    return travel_destination(*this, actor, target, false);
+bool SpyTravelNewCity::IsValidTeleportDestination(const Manager* actor, Simulation::PlotCoord target) const {
+    return Simulation::SpyOperations::travel_destination(*this, actor, target, false);
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dc1a00
-bool xp1::SpyTravelNewCity::IsValidTeleportDestination(const ops::Manager* actor, PlotCoord target) const {
-    return travel_destination(*this, actor, target, true);
+bool SpyTravelNewCity::IsValidTeleportDestination(const GameCore::Unit::Operations::Manager* actor, Simulation::PlotCoord target) const {
+    return Simulation::SpyOperations::travel_destination(*this, actor, target, true);
 }
 
-bool SpyTravelNewCity::CheckTargets(const ops::Manager& actor, const ops::Operation& order) const {
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
+bool SpyTravelNewCity::CheckTargets(const Manager& actor, const Simulation::SkipTurn::Operation& order) const {
     const auto* params = GetParameters(order.parameters.get());
-    const auto dest = params ? params->AsLocation() : initialization::invalid;
+    const auto dest = params ? params->AsLocation() : Simulation::Initialization::invalid;
     if (dest.IsValid()) {
-        const auto* plot = tile(world, dest);
-        return plot && plot->owner != -1 && !allied(world, plot->owner, actor.context.owner) &&
+        const auto* plot = Simulation::SpyOperations::tile(world, dest);
+        return plot && plot->owner != -1 && !Simulation::SpyOperations::allied(world, plot->owner, actor.context.owner) &&
                IsValidTeleportDestination(&actor, dest);
     }
     if (!world.target_plots) return false;
-    const auto& game = grants(world).game;
-    std::vector<Hash> targets;
+    const auto& game = Simulation::SpyOperations::grants(world).game;
+    std::vector<Simulation::SpyOperations::Hash> targets;
     for (const auto owner : game.lists.alive) {
         for (const auto id : game.players.at(owner).city_order) {
             const auto* city = world.placement.GetCity(owner, id);
             if (!city) continue;
-            const auto* plot = plots(world).map.GetPlot(city->identity.location);
+            const auto* plot = Simulation::SpyOperations::plots(world).map.GetPlot(city->identity.location);
             if (plot && IsValidTeleportDestination(&actor, plot->location)) targets.push_back(plot->index);
         }
     }
-    return publish_targets(world, std::move(targets));
+    return Simulation::SpyOperations::publish_targets(world, std::move(targets));
 }
 
 // Linux XP2 RVA 0x2db59f0
-bool SpyTravelNewCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
-        std::optional<PlotCoord> origin, bool visible_only) const {
+bool SpyTravelNewCity::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order,
+        std::optional<Simulation::PlotCoord> origin, bool visible_only) const {
     if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
-    return visible_only || (travel_origin(world, actor, origin) && CheckTargets(actor, order));
+    return visible_only || (Simulation::SpyOperations::travel_origin(world, actor, origin) && CheckTargets(actor, order));
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dc16e0
-bool xp1::SpyTravelNewCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
-        std::optional<PlotCoord> origin, bool visible_only) const {
+bool SpyTravelNewCity::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,
+        std::optional<Simulation::PlotCoord> origin, bool visible_only) const {
     if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
-    return visible_only || (travel_origin(world, actor, origin) && GetOperation(actor.operations) == -1 &&
+    return visible_only || (Simulation::SpyOperations::travel_origin(world, actor, origin) && Simulation::TeleportOperations::GetOperation(actor.operations) == -1 &&
                             CheckTargets(actor, order));
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db5d00
-void SpyTravelNewCity::Start(ops::Manager& actor, const ops::Node& node, ops::StartData&) const {
+void SpyTravelNewCity::Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData&) const {
     const auto* params = GetParameters(node.parameters.get());
     if (!params) return;
     const auto dest = params->AsLocation();
     if (!dest.IsValid()) return;
     const auto* city = world.placement.GetCityAt(dest);
     if (!city) return;
-    const auto previous = plot_owner(world, actor);
+    const auto previous = Simulation::SpyOperations::plot_owner(world, actor);
     const auto travel = world.GetTravelTime(&actor, city);
     const auto establish = world.GetEstablishInCityTime(&actor, city);
     auto& spy = world.unit(actor).spy;
-    const auto type = grants(world).types.at(spy.experience.unit.type).hash;
-    const auto arrival = Id(Hash(actor.context.turn) + travel + establish);
+    const auto type = Simulation::SpyOperations::grants(world).types.at(spy.experience.unit.type).hash;
+    const auto arrival = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(actor.context.turn) + travel + establish);
     world.players.at(actor.context.owner).MoveSpyOffMap(spy, type, arrival, dest);
-    visibility(world, actor, previous);
-    actor.Send({ops::EventType::started, GetHash()});
+    Simulation::SpyOperations::visibility(world, actor, previous);
+    actor.Send({Simulation::SkipTurn::EventType::started, GetHash()});
 }
 
 // Linux XP2 RVA 0x2db5e50
-bool SpyTravelNewCity::TurnStartCheck(ops::Manager* actor) const {
+bool SpyTravelNewCity::TurnStartCheck(Manager* actor) const {
     if (!actor) return false;
-    const auto* city = current_city(world, *actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
     if (!city) return false;
-    if (allied(world, actor->context.owner, city->key.owner)) {
+    if (Simulation::SpyOperations::allied(world, actor->context.owner, city->key.owner)) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
     auto& state = world.unit(*actor);
     if (state.GetOperationEndTurn() > actor->context.turn) return false;
     world.placement.SetUnit(*actor, state.GetOperationEndDestination(), 0, 0);
-    end_mission(state);
-    state.SetOperationEndDestination(initialization::invalid);
-    finish_moves(*actor);
+    Simulation::SpyOperations::end_mission(state);
+    state.SetOperationEndDestination(Simulation::Initialization::invalid);
+    Simulation::SpyOperations::finish_moves(*actor);
     return true;
 }
 
 // Linux XP2 RVA 0x2db5fc0
-Id SpyTravelNewCity::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyTravelNewCity::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2dae3f0
-bool SpyCounterspy::IsValidTeleportDestination(const ops::Manager* actor, PlotCoord target) const {
+bool SpyCounterspy::IsValidTeleportDestination(const Manager* actor, Simulation::PlotCoord target) const {
     if (!actor || !target.IsValid()) return false;
     const auto& districts = world.placement.districts;
     const auto* location = districts.map.GetPlot(target);
-    if (!location || Hash(location->index) >= districts.plots.size()) return false;
+    if (!location || Simulation::SpyOperations::Hash(location->index) >= districts.plots.size()) return false;
     const auto* district = districts.GetDistrictAt(target);
     if (!district) return false;
-    const auto* origin = tile(world, actor->operations.location);
-    const auto& rules = plots(world);
+    const auto* origin = Simulation::SpyOperations::tile(world, actor->operations.location);
+    const auto& rules = Simulation::SpyOperations::plots(world);
     const auto& site = rules.plots.at(district->plot);
     // The district's owning city ID is mirrored by its plot in the placement view.
-    if (!origin || site.city_id != teleport_operations::GetOwningCity(*origin).id ||
+    if (!origin || site.city_id != Simulation::TeleportOperations::GetOwningCity(*origin).id ||
         site.wonder != -1 || !site.district || rules.defs.districts.at(site.GetDistrictType()).internal_only)
         return false;
-    return valid_placement(world, *actor, target);
+    return Simulation::SpyOperations::valid_placement(world, *actor, target);
 }
 
-bool SpyCounterspy::CheckTargets(const ops::Manager& actor, const ops::Operation& order,
-                                 PlotCoord origin, bool expansion) const {
+bool SpyCounterspy::CheckTargets(const Manager& actor, const Simulation::SkipTurn::Operation& order,
+                                 Simulation::PlotCoord origin, bool expansion) const {
     const auto* params = GetParameters(order.parameters.get());
-    const auto dest = params ? params->AsLocation() : initialization::invalid;
+    const auto dest = params ? params->AsLocation() : Simulation::Initialization::invalid;
     if (dest.IsValid()) return IsValidTeleportDestination(&actor, dest);
     if (!world.target_plots) return false;
     const auto* city = world.placement.GetCityAt(origin);
     if (!city) return false;
-    const auto& manager = district_manager(*city);
+    const auto& manager = Simulation::SpyOperations::district_manager(*city);
     const auto& rules = manager.world;
-    std::vector<Hash> targets;
+    std::vector<Simulation::SpyOperations::Hash> targets;
     for (const auto* district : manager.districts) {
         if (!district || rules.plots.at(district->plot).wonder != -1 || !district->state.complete ||
             manager.IsContaminated(district->GetType())) continue;
         if (expansion && world.DoesPlayerHaveMissionUnderwayAt(actor.context.owner,
-                xp1::SpyCounterspy::GetOperationType(world.registry), district->GetLocation(rules.map)))
+                GameCore::Unit::Operations::XP1::SpyCounterspy::GetOperationType(world.registry), district->GetLocation(rules.map)))
             continue;
         if (!rules.defs.districts.at(district->GetType()).internal_only) targets.push_back(district->plot);
     }
-    return publish_targets(world, std::move(targets));
+    return Simulation::SpyOperations::publish_targets(world, std::move(targets));
 }
 
 // Linux XP2 RVA 0x2dadc30
-bool SpyCounterspy::CanStart(const ops::Manager& actor, const ops::Operation& order,
-        std::optional<PlotCoord> origin, bool visible_only) const {
-    if (!counter_origin(world, actor, origin, false)) return false;
+bool SpyCounterspy::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order,
+        std::optional<Simulation::PlotCoord> origin, bool visible_only) const {
+    if (!Simulation::SpyOperations::counter_origin(world, actor, origin, false)) return false;
     return visible_only || CheckTargets(actor, order, *origin, false);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dba670
-bool xp1::SpyCounterspy::CanStart(const ops::Manager& actor, const ops::Operation& order,
-        std::optional<PlotCoord> origin, bool visible_only) const {
-    if (!counter_origin(world, actor, origin, true) ||
-        world.contacts.game.config.slots.at(actor.context.owner).level == contact::minor) return false;
+bool SpyCounterspy::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,
+        std::optional<Simulation::PlotCoord> origin, bool visible_only) const {
+    if (!Simulation::SpyOperations::counter_origin(world, actor, origin, true) ||
+        world.contacts.game.config.slots.at(actor.context.owner).level == Simulation::Contact::minor) return false;
     return visible_only || CheckTargets(actor, order, *origin, true);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2dadf30
-void SpyCounterspy::Start(ops::Manager& actor, const ops::Node& node, ops::StartData& data) const {
+void SpyCounterspy::Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData& data) const {
     const auto* params = GetParameters(node.parameters.get());
     if (!params) return;
     const auto dest = params->AsLocation();
     if (!dest.IsValid()) return;
-    actor.Send({ops::EventType::started, GetHash()});
+    actor.Send({Simulation::SkipTurn::EventType::started, GetHash()});
     world.placement.SetUnit(actor, dest, 0, 0);
-    finish_moves(actor);
+    Simulation::SpyOperations::finish_moves(actor);
     const auto* def = world.types.definitions.Find(GetHash());
     if (!def) {
         data.remove = true;
         return;
     }
-    const auto turns = AdjustWholeForGameSpeed(grants(world).economic,
+    const auto turns = Simulation::AdjustWholeForGameSpeed(Simulation::SpyOperations::grants(world).economic,
                                                 world.types.GetTurns(def->GetCollectionIndex()));
     auto& state = world.unit(actor);
     state.SetOperation(GetHash());
-    state.SetOperationEndTurn(Id(Hash(actor.context.turn) + turns));
-    visibility(world, actor, plot_owner(world, actor));
+    state.SetOperationEndTurn(Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(actor.context.turn) + turns));
+    Simulation::SpyOperations::visibility(world, actor, Simulation::SpyOperations::plot_owner(world, actor));
     data.action = true;
-    actor.Send({ops::EventType::started, GetHash()});
+    actor.Send({Simulation::SkipTurn::EventType::started, GetHash()});
 }
 
 // Linux XP2 RVA 0x2dae170
-bool SpyCounterspy::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyCounterspy::Update(Manager& actor, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2dae190
-bool SpyCounterspy::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyCounterspy::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2dae1a0
-void SpyCounterspy::ResolveOperation(ops::Manager* actor) const {
+void SpyCounterspy::ResolveOperation(Manager* actor) const {
     if (!actor) return;
-    const auto* plot = plots(world).map.GetPlot(actor->operations.location);
+    const auto* plot = Simulation::SpyOperations::plots(world).map.GetPlot(actor->operations.location);
     if (!plot) return;
-    const auto* city = current_city(world, *actor);
+    const auto* city = Simulation::SpyOperations::current_city(world, *actor);
     if (city) world.JumpToCityCenter(*actor, UINT32_MAX);
-    actor->SetActivityType(ops::awake);
+    actor->SetActivityType(Simulation::SkipTurn::awake);
     if (city) world.ResetSpyData(*actor);
     auto& state = world.unit(*actor);
-    end_mission(state);
+    Simulation::SpyOperations::end_mission(state);
     if (city) {
         const auto& xp = state.spy.experience;
         world.players.at(actor->context.owner).AddSpyMission(world.types, actor->context.turn,
@@ -3529,53 +3819,55 @@ void SpyCounterspy::ResolveOperation(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2dae370
-bool SpyCounterspy::TurnStartCheck(ops::Manager* actor) const {
+bool SpyCounterspy::TurnStartCheck(Manager* actor) const {
     if (!actor || world.unit(*actor).GetOperationEndTurn() > actor->context.turn) return false;
     ResolveOperation(actor);
     return true;
 }
 
 // Linux XP2 RVA 0x2dae3c0
-Id SpyCounterspy::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyCounterspy::GetTimeToComplete(const Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2dae510
-bool SpyCounterspy::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+bool SpyCounterspy::Deactivate(Manager& actor, const Node& node) const {
     world.JumpToCityCenter(actor, UINT32_MAX);
-    actor.SetActivityType(ops::awake);
+    actor.SetActivityType(Simulation::SkipTurn::awake);
     world.ResetSpyData(actor);
     return BaseHandler::Deactivate(actor, node);
 }
 
-namespace xp2 {
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc9ee0
-Hash SpyBreachDam::GetOperationHash() { return 0xf4921fdc; }
+Simulation::SpyOperations::Hash SpyBreachDam::GetOperationHash() { return 0xf4921fdc; }
 
 // Linux XP2 RVA 0x2dc8dc0
-SpyBreachDam::SpyBreachDam(World& state) : SpyBaseHandler(state, GetOperationHash()) {}
+SpyBreachDam::SpyBreachDam(GameCore::Rules::Espionage::Shared::Instance& state) : GameCore::Unit::Operations::SpyBaseHandler(state, GetOperationHash()) {}
 
 // Linux XP2 RVA 0x2dc8d20
-std::unique_ptr<SpyBreachDam> SpyBreachDam::Create(World& world) {
+std::unique_ptr<SpyBreachDam> SpyBreachDam::Create(GameCore::Rules::Espionage::Shared::Instance& world) {
     return std::make_unique<SpyBreachDam>(world);
 }
 
 // Linux XP2 RVA 0x2dc8cf0
-bool SpyBreachDam::Register(Registry& registry, World& world) {
+bool SpyBreachDam::Register(Simulation::UnitOperations::Registry& registry, GameCore::Rules::Espionage::Shared::Instance& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc8d90
-Id SpyBreachDam::GetOperationType(const Registry& registry) {
+Simulation::SpyOperations::Id SpyBreachDam::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc9dc0
-bool SpyBreachDam::HasDamToBreach(const ops::Manager&, const found_city::Record* city) const {
-    const auto type = target_type(*this);
+bool SpyBreachDam::HasDamToBreach(const GameCore::Unit::Operations::Manager&, const GameCore::City::Instance* city) const {
+    const auto type = Simulation::SpyOperations::target_type(*this);
     if (!city || type == -1) return false;
-    const auto& districts = district_manager(*city);
+    const auto& districts = Simulation::SpyOperations::district_manager(*city);
     const auto* district = districts.GetDistrict(type, true);
     if (!district || world.IsRequiredDistrictContaminated(city, type)) return false;
     const auto location = district->GetLocation(districts.world.map);
@@ -3583,37 +3875,37 @@ bool SpyBreachDam::HasDamToBreach(const ops::Manager&, const found_city::Record*
 }
 
 // Linux XP2 RVA 0x2dc8df0
-bool SpyBreachDam::CanStart(const ops::Manager& actor, const ops::Operation&,
-        std::optional<PlotCoord> target, bool) const {
-    const auto* city = owning_city(world, foreign_city(world, actor, target, false));
-    const auto type = target_type(*this);
+bool SpyBreachDam::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation&,
+        std::optional<Simulation::PlotCoord> target, bool) const {
+    const auto* city = Simulation::SpyOperations::owning_city(world, Simulation::SpyOperations::foreign_city(world, actor, target, false));
+    const auto type = Simulation::SpyOperations::target_type(*this);
     if (!city || type == -1) return false;
-    const auto* district = district_manager(*city).GetDistrict(type, true);
-    return district && HasDamToBreach(actor, city) && list_target(*this, actor, district, false);
+    const auto* district = Simulation::SpyOperations::district_manager(*city).GetDistrict(type, true);
+    return district && HasDamToBreach(actor, city) && Simulation::SpyOperations::list_target(*this, actor, district, false);
 }
 
 // Linux XP2 RVA 0x2dc9020
-void SpyBreachDam::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
-    begin_district_mission(*this, actor, data);
+void SpyBreachDam::Start(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
+    Simulation::SpyOperations::begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2dc9180
-bool SpyBreachDam::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
-    finish_moves(actor);
+bool SpyBreachDam::Update(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SpyOperations::finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2dc91a0
-bool SpyBreachDam::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyBreachDam::CheckComplete(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2dc91b0
-bool SpyBreachDam::TurnStartCheck(ops::Manager* actor) const {
+bool SpyBreachDam::TurnStartCheck(GameCore::Unit::Operations::Manager* actor) const {
     if (!actor) return false;
-    if (!HasDamToBreach(*actor, current_city(world, *actor))) {
+    if (!HasDamToBreach(*actor, Simulation::SpyOperations::current_city(world, *actor))) {
         world.AbortMission(GetHash(), *actor);
         return true;
     }
@@ -3623,58 +3915,56 @@ bool SpyBreachDam::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2dc9260
-Id SpyBreachDam::GetTimeToComplete(const ops::Manager& actor) const {
+Simulation::SpyOperations::Id SpyBreachDam::GetTimeToComplete(const GameCore::Unit::Operations::Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2dc9370
-void SpyBreachDam::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const found_city::Record& city, bool detected) {
+void SpyBreachDam::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
+    Simulation::SpyOperations::resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         ResolveBreachDam(actor, &city);
-        const Id recipient = city.key.owner;
-        city_success(*this, actor, city, detected, 0x4d5dfada, 0x5def5a4f, {&recipient, 1});
+        const Simulation::SpyOperations::Id recipient = city.key.owner;
+        Simulation::SpyOperations::city_success(*this, actor, city, detected, 0x4d5dfada, 0x5def5a4f, {&recipient, 1});
         return -1;
     });
 }
 
 // Linux XP2 RVA 0x2dc9c00
-void SpyBreachDam::ResolveBreachDam(ops::Manager& actor, const found_city::Record* city) const {
+void SpyBreachDam::ResolveBreachDam(GameCore::Unit::Operations::Manager& actor, const GameCore::City::Instance* city) const {
     if (!city) return;
     if (!world.damage || !world.damage->events.rivers)
         throw std::invalid_argument("missing Breach Dam river damage services");
-    pillage_district(world, *city, target_type(*this), actor.operations.location);
-    const auto plot = plots(world).map.GetPlotIndex(actor.operations.location);
+    Simulation::SpyOperations::pillage_district(world, *city, Simulation::SpyOperations::target_type(*this), actor.operations.location);
+    const auto plot = Simulation::SpyOperations::plots(world).map.GetPlotIndex(actor.operations.location);
     const auto& rivers = *world.damage->events.rivers;
     for (const auto type : rivers.GetRiverTypes(plot))
         rivers.DamageAllStructures(type, *world.damage);
 }
 
 // Linux XP2 RVA 0x2dc9d40
-bool SpyBreachDam::Deactivate(ops::Manager& actor, const ops::Node& node) const {
-    deactivate_mission(world, actor);
-    return BaseHandler::Deactivate(actor, node);
+bool SpyBreachDam::Deactivate(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node& node) const {
+    Simulation::SpyOperations::deactivate_mission(world, actor);
+    return GameCore::Unit::Operations::BaseHandler::Deactivate(actor, node);
 }
 
-} // namespace xp2
-} // namespace spy_operations
-} // namespace c6
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::spy_operations {
+namespace GameCore::Rules::Espionage::Shared {
 
 // XP2 pending 0x26ae230
-void World::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x26ae230: ret
     */
     ::xp2::unimplemented(0x26ae230);
 }
 
-} // namespace c6::spy_operations
+} // namespace GameCore::Rules::Espionage::Shared
 
-namespace c6::spy_operations {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c15fe0
-void UnitEspionage::Destruct() {
+void Espionage::Destruct() {
     /* XP2 assembly
     0x2c15fe0: push   rbx
     0x2c15fe1: mov    rbx,rdi
@@ -3690,7 +3980,7 @@ void UnitEspionage::Destruct() {
 }
 
 // XP2 pending 0x2c16490
-Localization::String UnitEspionage::GetLootName() const {
+Localization::String Espionage::GetLootName() const {
     /* XP2 assembly
     0x2c16490: push   r15
     0x2c16492: push   r14
@@ -3796,7 +4086,7 @@ Localization::String UnitEspionage::GetLootName() const {
 }
 
 // XP2 pending 0x2c16600
-Localization::String UnitEspionage::GetPursuingSpyName() const {
+Localization::String Espionage::GetPursuingSpyName() const {
     /* XP2 assembly
     0x2c16600: push   r15
     0x2c16602: push   r14
@@ -3839,7 +4129,7 @@ Localization::String UnitEspionage::GetPursuingSpyName() const {
 }
 
 // XP2 pending 0x2c16680
-AutoVariableString UnitEspionage::toString() const {
+AutoVariableString Espionage::toString() const {
     /* XP2 assembly
     0x2c16680: push   rbp
     0x2c16681: push   r15
@@ -3905,7 +4195,7 @@ AutoVariableString UnitEspionage::toString() const {
 }
 
 // XP2 pending 0x2c2d440
-GameCore::Unit::Espionage & UnitEspionage::Assign(const GameCore::Unit::Espionage &) {
+GameCore::Unit::Espionage & Espionage::Assign(const GameCore::Unit::Espionage &) {
     /* XP2 assembly
     0x2c2d440: push   r14
     0x2c2d442: push   rbx
@@ -3936,9 +4226,9 @@ GameCore::Unit::Espionage & UnitEspionage::Assign(const GameCore::Unit::Espionag
     ::xp2::unimplemented(0x2c2d440);
 }
 
-} // namespace c6::spy_operations
+} // namespace GameCore::Unit
 
-namespace c6::spy_operations {
+namespace GameCore::Unit::Operations {
 
 // XP2 pending 0x2dadb20
 void SpyBaseHandler::Destruct() {
@@ -3948,16 +4238,8 @@ void SpyBaseHandler::Destruct() {
     ::xp2::unimplemented(0x2dadb20);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x2dae5a0
 SpyCounterspy::~SpyCounterspy() = default;
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // XP2 pending 0x2daec10
 Localization::String SpyDisruptRocketry::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -4028,10 +4310,6 @@ Localization::String SpyDisruptRocketry::GetOperationDetailText(GameCore::Unit::
 
 // Linux XP2 RVA 0x2daf6f0
 SpyDisruptRocketry::~SpyDisruptRocketry() = default;
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // XP2 pending 0x2dafb90
 Localization::String SpyGainSources::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -4181,10 +4459,6 @@ Localization::String SpyGainSources::GetOperationDetailText(GameCore::Unit::Inst
 // Linux XP2 RVA 0x2db00a0
 SpyGainSources::~SpyGainSources() = default;
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // XP2 pending 0x2db0730
 Localization::String SpyGreatWorkHeist::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
@@ -4306,10 +4580,6 @@ Localization::String SpyGreatWorkHeist::GetOperationDetailText(GameCore::Unit::I
 // Linux XP2 RVA 0x2db1360
 SpyGreatWorkHeist::~SpyGreatWorkHeist() = default;
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // XP2 pending 0x2db1a90
 Localization::String SpyListeningPost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
@@ -4364,10 +4634,6 @@ Localization::String SpyListeningPost::GetOperationDetailText(GameCore::Unit::In
 
 // Linux XP2 RVA 0x2db1c20
 SpyListeningPost::~SpyListeningPost() = default;
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // XP2 pending 0x2db2210
 Localization::String SpyRecruitPartisans::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -4439,10 +4705,6 @@ Localization::String SpyRecruitPartisans::GetOperationDetailText(GameCore::Unit:
 // Linux XP2 RVA 0x2db2490
 SpyRecruitPartisans::~SpyRecruitPartisans() = default;
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // XP2 pending 0x2db2ac0
 Localization::String SpySabotageProduction::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
@@ -4512,10 +4774,6 @@ Localization::String SpySabotageProduction::GetOperationDetailText(GameCore::Uni
 
 // Linux XP2 RVA 0x2db35a0
 SpySabotageProduction::~SpySabotageProduction() = default;
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // XP2 pending 0x2db3c60
 Localization::String SpySiphonFunds::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -4657,10 +4915,6 @@ Localization::String SpySiphonFunds::GetOperationDetailText(GameCore::Unit::Inst
 
 // Linux XP2 RVA 0x2db4590
 SpySiphonFunds::~SpySiphonFunds() = default;
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // XP2 pending 0x2db4c80
 Localization::String SpyStealTechBoost::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -4821,30 +5075,18 @@ Localization::String SpyStealTechBoost::GetOperationDetailText(GameCore::Unit::I
 // Linux XP2 RVA 0x2db58d0
 SpyStealTechBoost::~SpyStealTechBoost() = default;
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x2db6370
 SpyTravelNewCity::~SpyTravelNewCity() = default;
 
-} // namespace c6::spy_operations
+} // namespace GameCore::Unit::Operations
 
-namespace c6::spy_operations::xp1 {
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dbaa30
 SpyCounterspy::~SpyCounterspy() = default;
 
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
-
 // Linux XP2 RVA 0x2dbae50
 SpyDisruptRocketry::~SpyDisruptRocketry() = default;
-
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
 
 // XP2 pending 0x2dbb2e0
 Localization::String SpyFabricateScandal::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -4943,10 +5185,6 @@ Localization::String SpyFabricateScandal::GetOperationDetailText(GameCore::Unit:
 
 // Linux XP2 RVA 0x2dbce40
 SpyFabricateScandal::~SpyFabricateScandal() = default;
-
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
 
 // XP2 pending 0x2dbd2c0
 Localization::String SpyFomentUnrest::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -5055,30 +5293,14 @@ Localization::String SpyFomentUnrest::GetOperationDetailText(GameCore::Unit::Ins
 // Linux XP2 RVA 0x2dbde70
 SpyFomentUnrest::~SpyFomentUnrest() = default;
 
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
-
 // Linux XP2 RVA 0x2dbe170
 SpyGainSources::~SpyGainSources() = default;
-
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
 
 // Linux XP2 RVA 0x2dbe5e0
 SpyGreatWorkHeist::~SpyGreatWorkHeist() = default;
 
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
-
 // Linux XP2 RVA 0x2dbe8b0
 SpyListeningPost::~SpyListeningPost() = default;
-
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
 
 // XP2 pending 0x2dbed80
 Localization::String SpyNeutralizeGovernor::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -5168,44 +5390,24 @@ Localization::String SpyNeutralizeGovernor::GetOperationDetailText(GameCore::Uni
 // Linux XP2 RVA 0x2dbf9c0
 SpyNeutralizeGovernor::~SpyNeutralizeGovernor() = default;
 
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
-
 // Linux XP2 RVA 0x2dc08b0
 SpyRecruitPartisans::~SpyRecruitPartisans() = default;
-
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
 
 // Linux XP2 RVA 0x2dc0cc0
 SpySabotageProduction::~SpySabotageProduction() = default;
 
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
-
 // Linux XP2 RVA 0x2dc10d0
 SpySiphonFunds::~SpySiphonFunds() = default;
-
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
 
 // Linux XP2 RVA 0x2dc15c0
 SpyStealTechBoost::~SpyStealTechBoost() = default;
 
-} // namespace c6::spy_operations::xp1
-
-namespace c6::spy_operations::xp1 {
-
 // Linux XP2 RVA 0x2dc1bf0
 SpyTravelNewCity::~SpyTravelNewCity() = default;
 
-} // namespace c6::spy_operations::xp1
+} // namespace GameCore::Unit::Operations::XP1
 
-namespace c6::spy_operations::xp2 {
+namespace GameCore::Unit::Operations::XP2 {
 
 // XP2 pending 0x2dc9290
 Localization::String SpyBreachDam::GetOperationConfirmationText(GameCore::Unit::Instance * pkUnit) const {
@@ -5277,9 +5479,9 @@ Localization::String SpyBreachDam::GetOperationDetailText(GameCore::Unit::Instan
 // Linux XP2 RVA 0x2dc9ef0
 SpyBreachDam::~SpyBreachDam() = default;
 
-} // namespace c6::spy_operations::xp2
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::spy_operations {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ce190
 const char* AdjustBoostAllSpies::GetTypeName() { return "EFFECT_ADJUST_UNIT_BOOST_ALL_SPIES"; }
@@ -5302,10 +5504,6 @@ void AdjustBoostAllSpies::Construct() {
     ::xp2::unimplemented(0x25e79e0);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x2347b30
 const char* AdjustCitySpyBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_SPY_BONUS"; }
 
@@ -5326,10 +5524,6 @@ void AdjustCitySpyBonus::Construct() {
     */
     ::xp2::unimplemented(0x24789f0);
 }
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // Linux XP2 RVA 0x234add0
 const char* AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_WITHIN_ONE_HEX_ESPIONAGE_DEFENSE_BONUS"; }
@@ -5352,10 +5546,6 @@ void AdjustDistrictWithinOneHexEspionageDefenseBonus::Construct() {
     ::xp2::unimplemented(0x2484ed0);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x234b5c0
 const char* AdjustEscapeBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCAPE_BOOST"; }
 
@@ -5376,10 +5566,6 @@ void AdjustEscapeBoost::Construct() {
     */
     ::xp2::unimplemented(0x24879d0);
 }
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // Linux XP2 RVA 0x234e360
 const char* AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeName() { return "EFFECT_ADJUST_PLAYER_COUNTER_SPY_YIELD_AWARD_PER_LEVEL"; }
@@ -5402,10 +5588,6 @@ void AdjustPlayerCounterSpyYieldAwardPerLevel::Construct() {
     ::xp2::unimplemented(0x2493c20);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x2350050
 const char* AdjustPlayerSpyBonus::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SPY_BONUS"; }
 
@@ -5426,10 +5608,6 @@ void AdjustPlayerSpyBonus::Construct() {
     */
     ::xp2::unimplemented(0x249c4d0);
 }
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // Linux XP2 RVA 0x23501a0
 const char* AdjustPlayerStealTechBoosts::GetTypeName() { return "EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS"; }
@@ -5452,10 +5630,6 @@ void AdjustPlayerStealTechBoosts::Construct() {
     ::xp2::unimplemented(0x249ca30);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x2350990
 const char* AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT"; }
 
@@ -5476,10 +5650,6 @@ void AdjustPlayerTargetCitySpyYieldPercent::Construct() {
     */
     ::xp2::unimplemented(0x249d560);
 }
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // Linux XP2 RVA 0x23d6c20
 const char* AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_COUNTERSPY_ADJACENT_LEVEL_BOOST"; }
@@ -5502,10 +5672,6 @@ void AdjustSpyCounterspyAdjacentLevelBoost::Construct() {
     ::xp2::unimplemented(0x260cd20);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x23d6d20
 const char* AdjustSpyCounterspyEntireCity::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_COUNTERSPY_ENTIRE_CITY"; }
 
@@ -5526,10 +5692,6 @@ void AdjustSpyCounterspyEntireCity::Construct() {
     */
     ::xp2::unimplemented(0x260d280);
 }
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // Linux XP2 RVA 0x2354250
 const char* AdjustSpyEstablishTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_ESTABLISH_TIME"; }
@@ -5552,10 +5714,6 @@ void AdjustSpyEstablishTime::Construct() {
     ::xp2::unimplemented(0x24abf40);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x23a8720
 const char* AdjustSpyOffensiveOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OFFENSIVE_OPERATION_TIME"; }
 
@@ -5576,10 +5734,6 @@ void AdjustSpyOffensiveOperationTime::Construct() {
     */
     ::xp2::unimplemented(0x2592210);
 }
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // Linux XP2 RVA 0x2354350
 const char* AdjustSpyOperationChance::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OPERATION_CHANCE"; }
@@ -5602,10 +5756,6 @@ void AdjustSpyOperationChance::Construct() {
     ::xp2::unimplemented(0x24ac4a0);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x23544c0
 const char* AdjustSpyOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME"; }
 
@@ -5626,10 +5776,6 @@ void AdjustSpyOperationTime::Construct() {
     */
     ::xp2::unimplemented(0x24aca00);
 }
-
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
 
 // Linux XP2 RVA 0x236d170
 const char* GrantSpy::GetTypeName() { return "EFFECT_GRANT_SPY"; }
@@ -5656,10 +5802,6 @@ void GrantSpy::Construct() {
     ::xp2::unimplemented(0x24eef40);
 }
 
-} // namespace c6::spy_operations
-
-namespace c6::spy_operations {
-
 // Linux XP2 RVA 0x23aea40
 const char* KillEmergencyTargetSpyInCity::GetTypeName() { return "EFFECT_KILL_EMERGENCY_TARGET_SPIES_IN_CITY"; }
 
@@ -5683,14 +5825,14 @@ void KillEmergencyTargetSpyInCity::Construct() {
     ::xp2::unimplemented(0x25a1f70);
 }
 
-} // namespace c6::spy_operations
+} // namespace GameEffects::Effects
 
 namespace GameCore::Unit::Operations {
-using namespace c6::spy_operations;
+using namespace Simulation::SpyOperations;
 
 // Linux XP2 RVA 0x2db64b0
-bool SpyZombify::CanStart(const ops::Manager& actor, const ops::Operation&,
-                          std::optional<c6::PlotCoord> target, bool) const {
+bool SpyZombify::CanStart(const GameCore::Unit::Operations::Manager& actor, const ops::Operation&,
+                          std::optional<Simulation::PlotCoord> target, bool) const {
     const auto* plot = foreign_city(world, actor, target, false);
     if (!plot) return false;
     const auto* city = owning_city(world, plot);
@@ -5701,25 +5843,25 @@ bool SpyZombify::CanStart(const ops::Manager& actor, const ops::Operation&,
 }
 
 // Linux XP2 RVA 0x2db66c0
-void SpyZombify::Start(ops::Manager& actor, const ops::Node&, ops::StartData& data) const {
+void SpyZombify::Start(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, ops::StartData& data) const {
     begin_district_mission(*this, actor, data);
 }
 
 // Linux XP2 RVA 0x2db6800
-bool SpyZombify::Update(ops::Manager& actor, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyZombify::Update(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, ops::ProcessingData& data) const {
     finish_moves(actor);
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2db6820
-bool SpyZombify::CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData& data) const {
+bool SpyZombify::CheckComplete(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, ops::ProcessingData& data) const {
     data.done = false;
     return true;
 }
 
 // Linux XP2 RVA 0x2db6830
-bool SpyZombify::TurnStartCheck(ops::Manager* actor) const {
+bool SpyZombify::TurnStartCheck(GameCore::Unit::Operations::Manager* actor) const {
     if (!actor) return false;
     const auto* city = current_city(world, *actor);
     if (!city) return false;
@@ -5731,13 +5873,13 @@ bool SpyZombify::TurnStartCheck(ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2db6910
-int SpyZombify::GetTimeToComplete(const ops::Manager& actor) const {
+int SpyZombify::GetTimeToComplete(const GameCore::Unit::Operations::Manager& actor) const {
     return world.GetTimeToComplete(GetHash(), actor);
 }
 
 // Linux XP2 RVA 0x2db6aa0
-void SpyZombify::ResolveOperation(ops::Manager& actor) const {
-    resolve(*this, actor, -1, [&](const c6::found_city::Record& city, bool detected) {
+void SpyZombify::ResolveOperation(GameCore::Unit::Operations::Manager& actor) const {
+    resolve(*this, actor, -1, [&](const GameCore::City::Instance& city, bool detected) {
         SpawnSomeZombies(&actor);
         if (detected) world.LevelUpSpy(actor);
         else return_with_loot(world, actor);
@@ -5749,7 +5891,7 @@ void SpyZombify::ResolveOperation(ops::Manager& actor) const {
 }
 
 // Linux XP2 RVA 0x2db7340
-void SpyZombify::SpawnSomeZombies(ops::Manager* actor) const {
+void SpyZombify::SpawnSomeZombies(GameCore::Unit::Operations::Manager* actor) const {
     if (!actor) return;
     const auto* city = current_city(world, *actor);
     if (!city) return;
@@ -5763,9 +5905,9 @@ void SpyZombify::SpawnSomeZombies(ops::Manager* actor) const {
     const auto& barbarians = state.game.GetAliveBarbarians();
     if (barbarians.empty()) return;
     const auto owner = barbarians.front();
-    using c6::found_city::CityHexspace;
+    using Simulation::FoundCity::CityHexspace;
     const auto& map = plots(world).map;
-    std::vector<c6::PlotCoord> worked;
+    std::vector<Simulation::PlotCoord> worked;
     const auto count = CityHexspace::GetNumPlots();
     for (Hash i = 0; i < count; ++i) {
         const auto* plot = CityHexspace::GetPlotFromCityIndex(map, *city, i);
@@ -5775,16 +5917,16 @@ void SpyZombify::SpawnSomeZombies(ops::Manager* actor) const {
         if (state.game.GetRandNum(100) >= chance) continue;
         auto* unit = state.InitUnit(owner, type, location);
         if (!unit) continue;
-        auto destination = c6::PlotCoord::Default();
+        auto destination = Simulation::PlotCoord::Default();
         if (state.IsValidLocation(*unit, location, 0x10, &destination, INT32_MAX) == 2)
             state.Set(*unit, destination, 1, 0);
     }
 }
 
 // Linux XP2 RVA 0x2db7620
-bool SpyZombify::Deactivate(ops::Manager& actor, const ops::Node& node) const {
+bool SpyZombify::Deactivate(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node& node) const {
     deactivate_mission(world, actor);
-    return BaseHandler::Deactivate(actor, node);
+    return GameCore::Unit::Operations::BaseHandler::Deactivate(actor, node);
 }
 
 } // namespace GameCore::Unit::Operations

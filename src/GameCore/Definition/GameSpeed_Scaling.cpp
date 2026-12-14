@@ -1,12 +1,12 @@
 #include "GameCore/Definition/GameSpeed_Scaling.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9e20
 void GameSpeed_Scaling::SetGameSpeedScalingType(const char* gameSpeedScalingType) {
     m_GameSpeedScalingType = gameSpeedScalingType ? gameSpeedScalingType : "";
-    m_GameSpeedScalingTypeHash = gameSpeedScalingType ? c6::initialization::MakeHash(gameSpeedScalingType) : 0;
+    m_GameSpeedScalingTypeHash = gameSpeedScalingType ? GameCore::Utilities::MakeHash(gameSpeedScalingType) : 0;
 }
 
 // Linux XP2 RVA 0x21f9e60
@@ -17,7 +17,7 @@ void GameSpeed_Scaling::SetGameSpeedType(const char* gameSpeedType) {
 // Linux XP2 RVA 0x21f9e80
 void GameSpeed_Scaling::SetScalingType(const char* scalingType) {
     m_ScalingType = scalingType ? scalingType : "";
-    m_ScalingTypeHash = scalingType ? c6::initialization::MakeHash(scalingType) : 0;
+    m_ScalingTypeHash = scalingType ? GameCore::Utilities::MakeHash(scalingType) : 0;
 }
 
 // Linux XP2 RVA 0x2235450

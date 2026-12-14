@@ -31,7 +31,7 @@ Player::Stats* playerStats(lua_State* L, Player::Instance& player) {
     return it == players.end() ? nullptr : it->second.statistics;
 }
 
-c6::score::Player* scenarioScore(lua_State* L, Player::Instance* player) {
+Simulation::Score::Player* scenarioScore(lua_State* L, Player::Instance* player) {
     if (!player) return nullptr;
     auto* stats = playerStats(L, *player);
     if (!stats || !stats->score) luaL_error(L, "Missing player score.");

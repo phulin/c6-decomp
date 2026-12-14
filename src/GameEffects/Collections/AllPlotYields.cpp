@@ -16,7 +16,7 @@ void AllPlotYields::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x2459b80
-AllPlotYields::AllPlotYields(c6::found_city::World& world) : world_(world) {}
+AllPlotYields::AllPlotYields(GameCore::City::Placement& world) : world_(world) {}
 
 // Linux XP2 RVA 0x233eba0
 // Linux XP2 RVA 0x233ec00
@@ -25,7 +25,7 @@ AllPlotYields::~AllPlotYields() {
 }
 
 // Linux XP2 RVA 0x233ec60
-bool AllPlotYields::GetItems(c6::modifiers::Objects& items) {
+bool AllPlotYields::GetItems(Simulation::Modifiers::Objects& items) {
     if (m_PlotYields) {
         const auto& collection = m_PlotYields->GetCollection(world_);
         items.clear();
@@ -40,7 +40,7 @@ bool AllPlotYields::OnInitialize() {
     m_PlotYields = &world_.PlotModifiers();
     auto handle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
         // Linux XP2 RVA 0x23fa460
-        [this](const c6::modifiers::Object& item) { AddItem(item); });
+        [this](const Simulation::Modifiers::Object& item) { AddItem(item); });
     if (m_OnPlotYieldsCollectionItemAddedEventHandle) m_OnPlotYieldsCollectionItemAddedEventHandle();
     m_OnPlotYieldsCollectionItemAddedEventHandle = std::move(handle);
     return true;

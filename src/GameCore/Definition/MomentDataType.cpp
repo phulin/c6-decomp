@@ -1,12 +1,12 @@
 #include "GameCore/Definition/MomentDataType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203030
 void MomentDataType::SetMomentDataType(const char* momentDataType) {
     m_MomentDataType = momentDataType ? momentDataType : "";
-    m_MomentDataTypeHash = momentDataType ? c6::initialization::MakeHash(momentDataType) : 0;
+    m_MomentDataTypeHash = momentDataType ? GameCore::Utilities::MakeHash(momentDataType) : 0;
 }
 
 // Linux XP2 RVA 0x223f320

@@ -5,20 +5,20 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::rock_band_effects;
+using namespace Simulation;
+using namespace Simulation::RockBandEffects;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
 void player_sales() {
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    GrantPlayer owner{Treasury{1}, religion::PlayerReligion{1}, research::PlayerTechs{techs},
-                      civics::PlayerCulture{culture}, policies::PlayerPolicies{policies}};
-    AdjustPlayerRockBandUnitAlbumSales sales;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    GrantPlayer owner{GameCore::Player::Treasury{1}, GameCore::Player::Religion{1}, GameCore::Player::Techs{techs},
+                      GameCore::Player::Culture{culture}, Policies::PlayerPolicies{policies}};
+    GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales sales;
     owner.ChangeRockBandAlbumSalesModifier(8);
     check(sales.Initialize({.amount_q8 = -257}) && sales.amount == -2 && sales.Apply(owner)
           && owner.GetRockBandAlbumSalesModifier() == 6, "negative sales round down");
@@ -27,11 +27,11 @@ void player_sales() {
 }
 
 void levels() {
-    RockBand band;
-    AdjustRockBandLevelDistrict district;
-    AdjustRockBandLevelImprovement improvement;
-    AdjustRockBandLevelNationalPark park;
-    AdjustRockBandLevelNaturalWonder wonder;
+    GameCore::Unit::RockBand band;
+    GameEffects::Effects::AdjustRockBandLevelDistrict district;
+    GameEffects::Effects::AdjustRockBandLevelImprovement improvement;
+    GameEffects::Effects::AdjustRockBandLevelNationalPark park;
+    GameEffects::Effects::AdjustRockBandLevelNaturalWonder wonder;
     check(district.Initialize({.amount_q8 = 513, .district = 4, .improvement = 5})
           && district.district == 4 && district.amount == 2 && district.Apply(band)
           && district.Apply(band) && band.GetModifiedRockbandLevelDistrict(4) == 4,
@@ -53,12 +53,12 @@ void levels() {
 }
 
 void venues() {
-    RockBand band;
-    AdjustTourismBombDistrict district;
-    AdjustTourismBombValueImprovement improvement;
-    AdjustTourismBombNationalPark park;
-    AdjustTourismBombNaturalWonder wonder;
-    AdjustRockBandTourismBombValueTargetPeace peace;
+    GameCore::Unit::RockBand band;
+    GameEffects::Effects::AdjustTourismBombDistrict district;
+    GameEffects::Effects::AdjustTourismBombValueImprovement improvement;
+    GameEffects::Effects::AdjustTourismBombNationalPark park;
+    GameEffects::Effects::AdjustTourismBombNaturalWonder wonder;
+    GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace peace;
     check(district.Initialize({.amount_q8 = 2561, .district = 3, .improvement = 2})
           && district.district == 3 && district.amount == 10 && district.Apply(band)
           && band.GetModifiedTourismBombValueDistrict(3) == 10, "district tourism");
@@ -81,8 +81,8 @@ void venues() {
 }
 
 void conversion() {
-    RockBand band;
-    AdjustTourismBombConvertCity enable, disable;
+    GameCore::Unit::RockBand band;
+    GameEffects::Effects::AdjustTourismBombConvertCity enable, disable;
     check(enable.Initialize({.convert = true}) && enable.convert && disable.Initialize({}) && !disable.convert,
           "conversion defaults to false");
     check(disable.Apply(band) && band.convert == -1 && enable.Apply(band) && !band.IsTourismBombConvertCity()
@@ -92,10 +92,10 @@ void conversion() {
 }
 
 void rewards() {
-    RockBand band;
-    AdjustTourismBombRange range;
-    AdjustUnitPostTourismBombLoyalty loyalty;
-    AdjustYieldPerTourismBomb yield;
+    GameCore::Unit::RockBand band;
+    GameEffects::Effects::AdjustTourismBombRange range;
+    GameEffects::Effects::AdjustUnitPostTourismBombLoyalty loyalty;
+    GameEffects::Effects::AdjustYieldPerTourismBomb yield;
     check(range.Initialize({.amount_q8 = 500, .modifier_q8 = -12799, .range_q8 = 767})
           && range.modifier == -50 && range.range == 2 && range.Apply(band)
           && band.GetModifiedTourismBombPlayerRange() == 2 && band.GetModifiedTourismBombValueAtRange() == -50,

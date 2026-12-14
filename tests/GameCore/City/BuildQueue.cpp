@@ -34,11 +34,10 @@
 
 namespace {
 
-using c6::CityBuildQueue;
-using c6::ProductionItem;
-using c6::ProductionKind;
-using c6::ProductionOwnerTurn;
-using c6::ProductionRules;
+using Simulation::ProductionItem;
+using Simulation::ProductionKind;
+using Simulation::ProductionOwnerTurn;
+using Simulation::ProductionRules;
 
 constexpr ProductionItem unit{ProductionKind::unit, 0};
 constexpr ProductionItem building{ProductionKind::building, 0};
@@ -61,8 +60,8 @@ void CheckThrows(Action action, const char* message) {
     throw std::runtime_error(message);
 }
 
-CityBuildQueue Queue() {
-    CityBuildQueue queue;
+GameCore::City::BuildQueue Queue() {
+    GameCore::City::BuildQueue queue;
     queue.units_q8.resize(22);
     queue.buildings_q8.resize(1);
     queue.districts_q8.resize(3);
@@ -71,7 +70,7 @@ CityBuildQueue Queue() {
 }
 
 void CheckTurns() {
-    using c6::Utilities::ComputeTurnsLeft;
+    using GameCore::Utilities::ComputeTurnsLeft;
     Check(ComputeTurnsLeft(5, 1280, 0) == -1, "no rate takes priority over completion");
     Check(ComputeTurnsLeft(5, 0, -1) == -1, "negative rate");
     Check(ComputeTurnsLeft(5, 1280, 1) == 1, "exact completion");
@@ -85,7 +84,7 @@ void CheckTurns() {
 }
 
 void CheckPercent() {
-    using c6::Utilities::ComputePercentComplete;
+    using GameCore::Utilities::ComputePercentComplete;
     Check(ComputePercentComplete(0, 0) == -1, "zero cost");
     Check(ComputePercentComplete(-1, 100) == -1, "negative cost");
     Check(ComputePercentComplete(3, 256) == 33, "integer percentage");
@@ -251,7 +250,7 @@ void CheckOverflow() {
 void CheckQueueFront() {
     auto q = Queue();
     std::vector<ProductionItem> releases;
-    std::vector<c6::QueueChange> reports;
+    std::vector<Simulation::QueueChange> reports;
     q.effects.release_reservation = [&](const auto& node) {
         Check(&node == q.Front(), "release must precede removal");
         releases.push_back(node.item);
@@ -280,7 +279,7 @@ void CheckQueueFront() {
     };
     q.effects.new_front[2] = [&] { calls.push_back(2); return true; };
     Check(q.DoNewFrontCheck() && !q.pending_front && calls == std::vector{1, 2} &&
-          releases == std::vector{unit, building} && reports == std::vector(2, c6::QueueChange::new_front),
+          releases == std::vector{unit, building} && reports == std::vector(2, Simulation::QueueChange::new_front),
           "rejected building starts district and reports at both levels");
     q.effects.new_front[3] = [&] { calls.push_back(3); return false; };
     q.PopFront();
@@ -291,7 +290,7 @@ void CheckQueueFront() {
     Check(releases.size() == 2, "fractional progress protects reservation");
     q.projects_q8[0] = 0;
     q.Clear();
-    Check(!q.Front() && releases.back() == project && reports.back() == c6::QueueChange::cleared,
+    Check(!q.Front() && releases.back() == project && reports.back() == Simulation::QueueChange::cleared,
           "clear releases untouched project");
     q.Clear();
     Check(reports.size() == 3, "empty clear has no report");
@@ -305,14 +304,14 @@ void CheckQueueFront() {
 
 void CheckProductionDecision() {
     auto q = Queue();
-    c6::CityDecision city{9, false, true};
-    c6::PlayerDecisions player{.player = 0, .human = true, .cities = {&city, 1}};
-    c6::Notification decision;
+    Simulation::CityDecision city{9, false, true};
+    Simulation::PlayerDecisions player{.player = 0, .human = true, .cities = {&city, 1}};
+    GameCore::Reporting::Notification::Instance decision;
     int count = 0;
     q.effects.choose_production = [&] {
         ++count;
         decision.target.id = city.id;
-        decision.InitializeDecision(c6::DecisionType::ChooseCityProduction, player);
+        decision.InitializeDecision(Simulation::DecisionType::ChooseCityProduction, player);
     };
     q.effects.delayed_death = true;
     q.CheckProduction();
@@ -337,11 +336,11 @@ void CheckBuilds() {
     queue.buildings_q8[0] = 128;
     std::vector<std::uint32_t> kinds;
     int clears = 0;
-    c6::BuildYields yields{[&](std::uint32_t kind) {
+    Simulation::BuildYields yields{[&](std::uint32_t kind) {
         Check(clears == 0 && queue.buildings_q8[0] == 128, "both queries precede reset");
         kinds.push_back(kind);
-        return kind ? c6::GameAttribute{{512}, {50 * 256}}
-                    : c6::GameAttribute{{256}, {100 * 256}};
+        return kind ? Simulation::GameAttribute{{512}, {50 * 256}}
+                    : Simulation::GameAttribute{{256}, {100 * 256}};
     }, [&] {
         Check(kinds == std::vector<std::uint32_t>{0xd8a30267u, 0} &&
               queue.buildings_q8[0] == 128, "reset order");
@@ -354,7 +353,7 @@ void CheckBuilds() {
     yields.calculate = [&](std::uint32_t kind) {
         Check(queue.salvage_q8 == 0 && queue.overflow_q8 == 132, "salvage precedes calculation");
         kinds.push_back(kind);
-        return c6::GameAttribute{{kind ? 111 : 222}};
+        return Simulation::GameAttribute{{kind ? 111 : 222}};
     };
     yields.clear_project = [&] { ++clears; };
     Check(!queue.DoTurnActivate({}, yields) && clears == 2 && queue.overflow_q8 == 354 &&
@@ -402,7 +401,7 @@ void CheckBuildingRecords() {
     Check(queue.GetConstructionPlot(0) == 2 && queue.GetConstructionPlot(1) == -32768
         && queue.GetConstructionPlot(-1) == -1 && queue.GetConstructionPlot(2) == -1,
         "construction plot bounds and signed storage");
-    c6::CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(3);
     buildings.SetBuildingLocation(0, 65538);
     buildings.SetBuildingLocation(1, 2);
@@ -415,13 +414,13 @@ void CheckBuildingRecords() {
     Check(buildings.IsPillaged(1) && !buildings.IsPillaged(-1) && !buildings.IsPillaged(3)
         && buildings.GetNumBuildingsAtLocation(2) == 2 && buildings.GetNumBuildingsAtLocation(-32768) == 0,
         "location count includes pillaged buildings and excludes absent ones");
-    std::vector<c6::BuildingDefinition> catalog(3);
+    std::vector<Simulation::BuildingDefinition> catalog(3);
     catalog[0].rules.wonder = true;
     Check(buildings.GetNumBuildings({}) == 0 && buildings.GetNumBuildings(catalog) == 1 &&
           buildings.GetNumWonders(catalog) == 1, "ordinary count includes pillaged buildings but excludes wonders");
     catalog[0].rules.wonder = false;
     Check(buildings.GetNumBuildings(catalog) == 2, "two buildings can share a plot");
-    c6::Map map{44, 26, true, false};
+    GameCore::Map::IInstance map{44, 26, true, false};
     buildings.SetBuildingLocation(0, {-10000, 1}, map);
     buildings.SetBuildingLocation(0, {9, 26}, map);
     Check(buildings.GetBuildingLocation(0) == 2, "invalid and off-map coordinates preserve prior placement");
@@ -431,7 +430,7 @@ void CheckBuildingRecords() {
     buildings.SetEraCreatedToGameEra(1, 65534);
     Check(buildings.GetEraCreated(1) == -2, "signed era storage");
 
-    c6::BuildingStats stats{{std::numeric_limits<std::int32_t>::max()}};
+    Simulation::BuildingStats stats{{std::numeric_limits<std::int32_t>::max()}};
     stats.OnBuildingConstructed(-1, 3, true);
     stats.OnBuildingConstructed(0, -2, true);
     stats.OnBuildingConstructed(0, 0, false);
@@ -447,15 +446,15 @@ void CheckBuildingRecords() {
 }
 
 void CheckBuildingProgress() {
-    using enum c6::BuildingEvent;
-    using enum c6::ResourceOwnership;
+    using enum Simulation::BuildingEvent;
+    using enum Simulation::ResourceOwnership;
     auto q = Queue();
     q.construction_plots = {-1};
-    c6::CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(1);
-    c6::BuildingWork work;
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .work = &work};
-    c6::ProgressUpdateParameters update;
+    Simulation::BuildingWork work;
+    Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .work = &work};
+    Simulation::ProgressUpdateParameters update;
     Check(update.type.empty() && !update.amount_q8 && !update.progress_q8 && update.multiplier_q8 == 256,
           "initial progress parameters");
     const ProductionRules rules{.cost = 8, .multiplier_q8 = 128};
@@ -468,10 +467,10 @@ void CheckBuildingProgress() {
     q.UpdateBuildingProgress(*q.Front(), rules, update, &completion);
     Check(q.GetSize() == 1 && q.Front()->GetBuildingType() == 0 && q.GetCurrentProductionBuilding() == 0,
           "missing building type removes front");
-    c6::PlayerResources stock{c6::Economic{100}, {c6::ResourceConsumption{true, 0, 1, 50}}};
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 1, 50}}};
     stock.ChangeResourceAmount(0, Owned, 10);
     stock.ChangeReservedResourceAmount(0, 5);
-    c6::BuildingStartCost costs[]{{1, 0, 5}, {0, -1, 7}, {0, 0, 2}, {0, 0, 3}};
+    Simulation::BuildingStartCost costs[]{{1, 0, 5}, {0, -1, 7}, {0, 0, 2}, {0, 0, 3}};
     work.costs = costs;
     q.salvage_q8 = 32;
     CheckThrows<std::invalid_argument>([&] { q.DoTurnActivate(rules, 1, 1, &completion); },
@@ -520,15 +519,15 @@ void CheckBuildingProgress() {
 }
 
 void CheckBuildingPlacement() {
-    using enum c6::BuildingEvent;
+    using enum Simulation::BuildingEvent;
     auto q = Queue();
     q.buildings_q8 = {0, 22, 33};
     q.construction_plots = {-1, 10, 10};
     q.entries = {{building}, {{ProductionKind::building, 2}}, {{ProductionKind::building, 2}}};
-    c6::CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(3);
-    c6::BuildingWork work;
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .work = &work};
+    Simulation::BuildingWork work;
+    Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .work = &work};
     ProductionRules rules{.prerequisite_district = 4};
     Check(!q.PreCreateBuilding(0, -1, rules, completion), "missing prerequisite");
     const int districts[]{10, 11}, conflicts[]{1}, religious[]{0, 2};
@@ -538,7 +537,7 @@ void CheckBuildingPlacement() {
     work.religious = true;
     Check(!q.PreCreateBuilding(0, 12, rules, completion) && !q.HasBuildingBeenPlaced(0) &&
           !q.HasBuildingBeenPlaced(-1) && !q.HasBuildingBeenPlaced(3), "wrong district plot");
-    std::vector<c6::BuildingEvent> events;
+    std::vector<Simulation::BuildingEvent> events;
     std::vector<int> removed_indices;
     q.effects.report_removed = [&](int i) { removed_indices.push_back(i); };
     work.report = [&](auto event, int, int, int) { events.push_back(event); };
@@ -561,12 +560,12 @@ void CheckBuildingPlacement() {
     events.clear();
     Check(q.PreCreateBuilding(0, 11, rules, completion) && q.GetConstructionPlot(0) == 11 &&
           events == std::vector{plot_progress}, "existing building emits zero progress");
-    c6::BuildingWork prior{.religious = true};
-    c6::BuildingCompletion previous{.buildings = buildings, .game_era = 0, .work = &prior};
-    std::array<c6::BuildingDefinition, 3> rows{};
+    Simulation::BuildingWork prior{.religious = true};
+    Simulation::BuildingCompletion previous{.buildings = buildings, .game_era = 0, .work = &prior};
+    std::array<Simulation::BuildingDefinition, 3> rows{};
     rows[0].completion = &completion;
     rows[2].completion = &previous;
-    c6::BuildingProduction catalog{rows};
+    Simulation::BuildingProduction catalog{rows};
     q.effects.buildings = &catalog;
     q.SetConstructionPlot(2, 10);
     work.religious_buildings = {};
@@ -582,14 +581,14 @@ void CheckBuildingPlacement() {
 void CheckBuildingCompletion() {
     auto queue = Queue();
     queue.construction_plots.resize(1, -1);
-    c6::CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(1);
-    c6::BuildingStats stats{{0}};
+    Simulation::BuildingStats stats{{0}};
     const ProductionRules rules{.cost = 5, .type_hash = 123};
     const std::array percents{0, 7, -4, 100};
     std::vector<std::pair<int, int>> grants;
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 3, .stats = &stats,
-        .definition_cost = 65, .economic = c6::Economic{67}, .yield_percent = percents,
+    Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 3, .stats = &stats,
+        .definition_cost = 65, .economic = Simulation::Economic{67}, .yield_percent = percents,
         .grant_yield = [&](int yield, int amount) {
             Check(!buildings.HasBuilding(0) && stats.GetNumBuildingsBuilt(0) == 0
                 && queue.GetConstructionPlot(0) == 9, "grant precedes location, era and statistics");
@@ -599,7 +598,7 @@ void CheckBuildingCompletion() {
     Check(completion.GetYieldPerBuildingComplete(1) == 7 && completion.GetYieldPerBuildingComplete(2) == -4 &&
           completion.GetYieldPerBuildingComplete(-1) == -20 && completion.GetYieldPerBuildingComplete(4) == -20,
           "building completion reads the signed city percentage or the shared fallback");
-    c6::BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     Check(!status.cost && !status.progress_q8 && !status.finished, "initial progress status");
     status.cost = 11;
     status.progress_q8 = 23;
@@ -647,12 +646,12 @@ void CheckBuildingCompletion() {
 }
 
 struct TrainingFixture {
-    CityBuildQueue queue = Queue();
-    std::array<c6::TrainingDefinition, 4> definitions{};
-    c6::PlayerUnitProduction player;
-    c6::City city{3, 17};
-    c6::PlayerResources resources{c6::Economic{100}, {c6::ResourceConsumption{true, 0, 0, 50}}};
-    c6::UnitTraining training{definitions, player, &city};
+    GameCore::City::BuildQueue queue = Queue();
+    std::array<Simulation::TrainingDefinition, 4> definitions{};
+    Simulation::PlayerUnitProduction player;
+    Simulation::City city{3, 17};
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 0, 50}}};
+    Simulation::UnitTraining training{definitions, player, &city};
 
     TrainingFixture() {
         player.entries.resize(definitions.size());
@@ -678,7 +677,7 @@ void CheckUnitModifiers() {
     Check(player.GetUnitProductionMultiplier(0) == 266 && queue.GetUnitProductionMultiplier(0) == 316,
           "city modifiers truncate separately before adding player multiplier");
     Check(queue.GetTurnsLeft(unit, {6}, 256) == 5, "unit estimate uses city and owner modifiers");
-    const c6::Economic speed{50};
+    const Simulation::Economic speed{50};
     auto& def = definitions[0];
     def.resource_cost = 1;
     Check(!player.RecomputeResourceCost(0, def, speed) && !queue.GetUnitResourceCost(0, 1) &&
@@ -710,7 +709,7 @@ void CheckTrainableUnits() {
     defs[1].properties[0x029fc499] = false;
     defs[2].can_train = false;
     defs[3].properties[0x029fc499] = false;
-    c6::TrainingTraits traits{c6::initialization::major, false};
+    Simulation::TrainingTraits traits{Simulation::Initialization::major, false};
     training.SetCanEverTrain(traits);
     Check(player.build_units == std::vector<int>({-1, -1, -1, -1}) &&
           !training.CanEverTrain(-1) && !training.CanEverTrain(1), "founding, trait, can-train and level");
@@ -723,11 +722,11 @@ void CheckTrainableUnits() {
     training.SetCanEverTrain(traits);
     Check(player.build_units == std::vector<int>({1, 1, 2, 3}), "free pass supersedes earlier replacement");
     traits.leaders.clear();
-    traits.level = c6::initialization::barbarian;
+    traits.level = Simulation::Initialization::barbarian;
     defs[1].allow_barbarians = true;
     training.SetCanEverTrain(traits);
     Check(training.CanEverTrain(1), "barbarian trait exception");
-    traits.level = c6::initialization::major;
+    traits.level = Simulation::Initialization::major;
     const int civilization[]{12};
     traits.civilization = civilization;
     player.free_passes = {1};
@@ -811,7 +810,7 @@ void CheckFormationRules() {
     Check(training.CanFormMilitaryFormation(0, 2), "armada tech and civic");
     p.unlock_civics.fill(-1);
     p.unlock_techs.fill(-1);
-    c6::FormationUnit unit{0, 2, 1, true, 0, true, false};
+    Simulation::FormationUnit unit{0, 2, 1, true, 0, true, false};
     const auto eligible = [&](int formation = 2) { return training.CanFormMilitaryFormation(2, formation, &unit); };
     Check(!eligible(1) && eligible(), "corps can join an army");
     unit.formation = 2;
@@ -909,7 +908,7 @@ void CheckTrainingEligibility() {
 }
 
 void CheckUnitProgress() {
-    using Event = c6::UnitProductionEvent;
+    using Event = Simulation::UnitProductionEvent;
     TrainingFixture fixture;
     auto& [q, definitions, player, city, resources, training] = fixture;
     definitions[0] = {.type = "A", .strategic_resource = 0, .domain = 2, .combat = 1};
@@ -951,7 +950,7 @@ void CheckUnitProgress() {
     stock.amounts[0] = 4;
     std::vector<int> order;
     training.resource_effects.amount_changed = [&](int id, auto ownership, int delta) {
-        Check(id == 0 && ownership == c6::ResourceOwnership::Owned && delta == -6 &&
+        Check(id == 0 && ownership == Simulation::ResourceOwnership::Owned && delta == -6 &&
               stock.reserved == 3 && stock.amounts[0] == 0, "reservation then actual clamped charge");
         order.push_back(1);
     };
@@ -959,7 +958,7 @@ void CheckUnitProgress() {
         Check(id == 0 && amount == 6 && q.units_q8[0] == 0, "climate uses full cost before progress");
         order.push_back(2);
     };
-    c6::ProgressUpdateParameters update;
+    Simulation::ProgressUpdateParameters update;
     update.amount_q8 = 257;
     update.multiplier_q8 = 128;
     q.ChangeProductionModifier(0, 25);
@@ -985,7 +984,7 @@ void CheckUnitProgress() {
 }
 
 void CheckUnitUpgrade() {
-    using Event = c6::UnitProductionEvent;
+    using Event = Simulation::UnitProductionEvent;
     TrainingFixture fixture;
     auto& [q, definitions, player, city, resources, training] = fixture;
     const std::array upgrades{1};
@@ -1004,7 +1003,7 @@ void CheckUnitUpgrade() {
         checks.push_back({index, formation, queued});
         return index == 1 && eligible;
     };
-    c6::ProgressUpdateParameters update;
+    Simulation::ProgressUpdateParameters update;
     update.amount_q8 = 8;
     q.UpdateUnitProgress(*q.Front(), {}, update);
     Check(update.amount_q8 == 12 && update.multiplier_q8 == 384 && !update.progress_q8 &&
@@ -1046,10 +1045,10 @@ void CheckUnitUpgrade() {
 }
 
 void CheckUnitCompletion() {
-    using Event = c6::UnitProductionEvent;
+    using Event = Simulation::UnitProductionEvent;
     TrainingFixture fixture;
     auto& [q, definitions, player, city, resources, training] = fixture;
-    c6::BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     status.cost = 13;
     status.progress_q8 = 29;
     status.finished = true;
@@ -1073,7 +1072,7 @@ void CheckUnitCompletion() {
     player.entries[0].extra_copies = 2;
     const std::array yields{3, 0, -2};
     const std::array population{1};
-    training.economic = c6::Economic{67};
+    training.economic = Simulation::Economic{67};
     training.yield_percent = yields;
     training.population_unit_created = population;
     std::vector<int> order;
@@ -1098,8 +1097,8 @@ void CheckUnitCompletion() {
         Check(id == 19, "player signal uses created unit");
         order.push_back(4);
     };
-    c6::CityCitizens citizens{.unassigned = 3};
-    c6::PopulationEffects effects{.citizens = citizens};
+    GameCore::City::Citizens citizens{.unassigned = 3};
+    Simulation::PopulationEffects effects{.citizens = citizens};
     effects.workers.food_surplus_q8 = [] { return 0; };
     effects.signal = [&](const auto&, int delta) {
         Check(q.Front()->item == unit, "population change precedes removal");
@@ -1135,55 +1134,55 @@ void CheckUnitCompletion() {
 }
 
 void CheckRecordedGranary() {
-    c6::religion::PlayerReligion religion{0};
-    c6::found_city::Record city{{0, 65536}, religion};
+    GameCore::Player::Religion religion{0};
+    GameCore::City::Instance city{{0, 65536}, religion};
     auto& queue = city.turn.queue;
     auto& buildings = city.buildings;
     queue.buildings_q8.resize(4);
     queue.construction_plots.resize(4, -1);
     buildings.entries.resize(4);
     buildings.SetBuildingLocation(1, 502);  // Palace
-    c6::BuildingStats stats{{0, 1, 0, 0}};
+    Simulation::BuildingStats stats{{0, 1, 0, 0}};
     const int centers[]{502};
-    c6::BuildingWork work{.center = 502, .district_plots = centers};
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .stats = &stats, .work = &work};
+    Simulation::BuildingWork work{.center = 502, .district_plots = centers};
+    Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 0, .stats = &stats, .work = &work};
     completion.definition_cost = 65;
     const ProductionRules granary{.type_hash = 0xd26a83b4u, .prerequisite_district = 0};
-    std::array<c6::BuildingDefinition, 4> definitions{};
+    std::array<Simulation::BuildingDefinition, 4> definitions{};
     definitions[3] = {.rules = granary, .completion = &completion, .technology = 0};
-    c6::BuildingProduction production{definitions};
-    c6::initialization::Configuration config;
+    Simulation::BuildingProduction production{definitions};
+    GameCore::Configuration::Game::Instance config;
     config.eras = {{0x1234, 0}};
     config.start_eras = {{0x1234, -4000}};
     config.start_era = 0x1234;
     const int rates[]{0};
-    const c6::BuildingCosts costs{config, rates};
+    const Simulation::BuildingCosts costs{config, rates};
     production.costs = &costs;
     bool pottery = false;
     production.has_tech = [&](int id) { return id == 0 && pottery; };
     queue.effects.buildings = &production;
-    c6::ConstructionResults result;
+    Simulation::ConstructionResults result;
     Check(!queue.CanConstruct(3, result) && result.technology == 0 && queue.CanConstruct(3, 502) &&
           !queue.CanConstruct(3, 502, true), "Granary wrapper passes before Pottery despite inner failure");
-    c6::CityBuildOperation build;
-    c6::BuildRequest request;
+    Simulation::CityBuildOperation build;
+    Simulation::BuildRequest request;
     build.MakeBuilding(3, request);
-    c6::Processor turns;
-    c6::CityOperationManager manager{turns, city.key.owner};
+    GameCore::Phase::Processor turns;
+    GameCore::City::Operations::Manager manager{turns, city.key.owner};
     Check(queue.CanProduce(manager, granary.type_hash, false, 502) &&
           !queue.CanProduce(manager, request, true), "Granary public admission through the operation manager");
     Check(build.CanStart(queue, request) && !build.Start(queue, request) && !queue.Front() &&
           queue.GetConstructionPlot(3) == -1, "synthetic pre-Pottery front rejection");
     pottery = true;
-    c6::Map map{44, 26, true, false};
-    c6::city_operations::Cache cache{manager, map, queue};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::CityOperations::Cache cache{manager, map, queue};
     cache.player.SetTurnActive(true);
     cache.find = [&](auto id) { return id == city.key.id ? &queue : nullptr; };
     int updates = 0;
     cache.update_blocking = [&](int owner) { Check(owner == 0, "Granary owner"); ++updates; };
     cache.broadcast = [&](const auto& message) { message.Execute(cache); };
-    c6::city_operations::RequestCityOperation(cache, city.key.owner, city.key.id,
-        c6::CityBuildOperation::hash, {{0xb5361112, granary.type_hash}});
+    Simulation::CityOperations::RequestCityOperation(cache, city.key.owner, city.key.id,
+        Simulation::CityBuildOperation::hash, {{0xb5361112, granary.type_hash}});
     Check(queue.CanConstruct(3, result) && result.technology == -1 && queue.CanConstruct(3, 502) &&
           updates == 1 && city.queue.GetSize() == 1 && !queue.GetCurrentBuildProgress() &&
           queue.GetConstructionPlot(3) == 502, "Granary selection after Pottery");
@@ -1201,18 +1200,18 @@ void CheckRecordedGranary() {
         && stats.GetNumBuildingsBuilt(3) == 1, "Granary building and global count");
 }
 
-namespace py = c6::plot_yield;
+namespace py = Simulation::PlotYield;
 
 struct DistrictFixture {
-    CityBuildQueue q = Queue();
-    c6::Map map{44, 26, true, false};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules world{map, defs};
-    std::array<c6::ZoningDefinition, 3> types{};
-    c6::PlayerDistrictProduction player{types, {10, 12, 63}};
+    GameCore::City::BuildQueue q = Queue();
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields world{map, defs};
+    std::array<Simulation::ZoningDefinition, 3> types{};
+    GameCore::Player::Districts player{types, {10, 12, 63}};
     py::DistrictState state{0};
-    c6::DistrictWork instance{state, 503};
-    c6::DistrictProduction work{player, world, {&instance}, 502, 25};
+    Simulation::DistrictWork instance{state, 503};
+    GameCore::City::Districts work{player, world, {&instance}, 502, 25};
 
     DistrictFixture() {
         types[0] = {.type = "fixture", .hash = 123, .cost = 10};
@@ -1226,24 +1225,24 @@ struct DistrictFixture {
 void CheckComponentConstruction() {
     DistrictFixture city;
     py::DistrictState second{0}, other{1};
-    c6::DistrictWork harbor{second, 504}, different{other, 505};
+    Simulation::DistrictWork harbor{second, 504}, different{other, 505};
     city.work.districts = {nullptr, &different, &city.instance, nullptr, &harbor};
     Check(city.work.GetNext(0, 0) == &city.instance && city.work.GetNext(0, 1) == &harbor &&
           !city.work.GetNext(0, 2) && !city.work.GetNext(1, UINT32_MAX),
           "exact district type and zero-based ordinal in resolved city order");
 
-    const auto buildings = c6::CityBuildings::Construct();
+    const auto buildings = GameCore::City::Buildings::Construct();
     Check(!buildings.parent && buildings.entries.empty() && buildings.names.empty(),
           "empty buildings before definition initialization");
-    c6::initialization::Player owner{};
-    auto roster = c6::PlayerDistrictProduction::Construct(&owner);
+    GameCore::Player::Instance owner{};
+    auto roster = GameCore::Player::Districts::Construct(&owner);
     Check(&roster.EditPlayer() == &owner && !roster.GetCount() && !roster.slot_capacity &&
           roster.free_slots.empty() && !roster.free_buildings && !roster.non_specialty_envoys &&
           roster.costs.empty() && roster.creation_units.empty() && roster.creation_yields.empty() &&
           roster.ability_grants.empty() && roster.unlock_techs.empty() && roster.unlock_civics.empty(),
           "district owner and empty modifier lists");
-    const c6::ProjectDefinition rows[]{{.present = false}, {}};
-    const c6::ProjectDefinitions projects(rows), empty({});
+    const Simulation::ProjectDefinition rows[]{{.present = false}, {}};
+    const Simulation::ProjectDefinitions projects(rows), empty({});
     Check(projects.GetCount() == 2 && projects.size() == 2 && !empty.GetCount() && !empty.size(),
           "project counts include missing rows");
 }
@@ -1251,10 +1250,10 @@ void CheckComponentConstruction() {
 void CheckDistrictIteration() {
     DistrictFixture f;
     py::DistrictState other{1}, last{0}, skipped{0};
-    c6::DistrictWork a{other, 504}, b{last, 505}, c{skipped, 506};
+    Simulation::DistrictWork a{other, 504}, b{last, 505}, c{skipped, 506};
     f.work.districts = {nullptr, &a, &c, &f.instance, &b};
-    std::vector<const c6::DistrictWork*> seen;
-    const auto accept = [&](const c6::DistrictWork* d) {
+    std::vector<const Simulation::DistrictWork*> seen;
+    const auto accept = [&](const Simulation::DistrictWork* d) {
         seen.push_back(d);
         return d != &c;
     };
@@ -1298,7 +1297,7 @@ void CheckDistrictIteration() {
 }
 
 void CheckTagConstruction() {
-    using Tags = c6::TagRepository;
+    using Tags = GameCore::Tag::Repository;
     const Tags::TypeRow types[]{{"A", 100, "X"}, {"B", 2, "Y"}, {"C", 100, "Z"}};
     const std::string vocabularies[]{"ONE", "TWO"};
     const Tags::TagRow tags[]{{nullptr, "ONE"}, {"ALPHA", "TWO"}, {"BAD", "NONE"},
@@ -1318,7 +1317,7 @@ void CheckTagConstruction() {
 }
 
 void CheckTagQueries() {
-    using Tags = c6::TagRepository;
+    using Tags = GameCore::Tag::Repository;
     using Ids = std::vector<Tags::Id>;
     const Tags::TypeRow types[]{{"A", UINT32_MAX, "UNIT"}, {"B", 7, "UNIT_AIR"},
                                 {"C", 3, "UNIT"}, {"D", 7, "OTHER"}};
@@ -1355,7 +1354,7 @@ void CheckTagQueries() {
 }
 
 void CheckQueueText() {
-    c6::BuildParameters parameters;
+    Simulation::BuildParameters parameters;
     parameters.item = {ProductionKind::district, 2};
     parameters.other_types = {-1, 3, 9, 4};
     parameters.flags = -8;
@@ -1370,37 +1369,37 @@ void CheckQueueText() {
     Check(parameters.toString(name) == details && calls == std::vector<ProductionKind>{
               ProductionKind::unit, ProductionKind::district, ProductionKind::building, ProductionKind::project},
           "build parameter names in native order");
-    const c6::BuildQueueNode& node = parameters;
+    const GameCore::City::BuildQueueNode& node = parameters;
     Check(node.toString(name) == "production type: 2, flags: -8" + details,
           "queue prefix is adjacent to the parameter text");
 }
 
 void CheckBuildingDefense() {
-    using enum c6::BuildingEvent;
+    using enum Simulation::BuildingEvent;
     DistrictFixture f;
     auto& q = f.q;
-    c6::CityBuildings buildings{{{}, {}}};
-    c6::BuildingStats stats{{0, 0}};
-    c6::BuildingWork work{.center = 503};
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .stats = &stats, .work = &work};
-    std::array<c6::BuildingDefinition, 2> rows{};
+    GameCore::City::Buildings buildings{{{}, {}}};
+    Simulation::BuildingStats stats{{0, 0}};
+    Simulation::BuildingWork work{.center = 503};
+    Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .stats = &stats, .work = &work};
+    std::array<Simulation::BuildingDefinition, 2> rows{};
     for (auto& row : rows) {
         row.rules = {5, 57};
         row.completion = &completion;
         row.outer_defense_strength = 2;
         row.outer_defense_hp = 100;
     }
-    c6::BuildingProduction catalog{rows};
+    Simulation::BuildingProduction catalog{rows};
     q.effects.buildings = &catalog;
     q.buildings_q8 = {1281, 0};
     q.construction_plots = {503, -1};
     q.entries = {{building}};
-    c6::DistrictCombat attacks{.hit_points = 100};
-    c6::TurnDistrict live{42, attacks.damage, attacks.outer_damage};
+    GameCore::District::Combat attacks{.hit_points = 100};
+    Simulation::TurnDistrict live{42, attacks.damage, attacks.outer_damage};
     f.instance.combat = &live;
     const std::optional<int> hp[]{100, 100};
-    c6::CityCombat combat{.attacks_per_turn = 2};
-    c6::CityDefenses defense{.max_ranged_strength_trained = 15, .building_hit_points = hp};
+    GameCore::City::Combat combat{.attacks_per_turn = 2};
+    Simulation::CityDefenses defense{.max_ranged_strength_trained = 15, .building_hit_points = hp};
     defense.find_district = [&](std::uint32_t id) { return id == 42 ? &attacks : nullptr; };
     catalog.defenses = &defense;
     catalog.combat = &combat;
@@ -1436,7 +1435,7 @@ void CheckBuildingDefense() {
         Check(!index && city == 101, "player signal includes city");
         log.push_back(8);
     };
-    c6::BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     Check(q.CheckIfBuildingFinished(q.Front(), rows[0].rules, status) && status.finished &&
           status.progress_q8 == 1281 && !q.buildings_q8[0] && log == std::vector{1,2,3,4,5,6,7,8},
           "wall completion order and bound catalog lookup");
@@ -1467,7 +1466,7 @@ void CheckBuildingDefense() {
     completion.yield_percent = yields;
     completion.game_era = 4;
     q.SetConstructionPlot(1, 502);
-    c6::PillageEffects damage{f.map};
+    Simulation::PillageEffects damage{f.map};
     q.effects.pillage = &damage;
     int repaired = 0;
     damage.building_changed = [&](int index, bool value) {
@@ -1481,21 +1480,21 @@ void CheckBuildingDefense() {
           !buildings.IsPillaged(1) && q.GetConstructionPlot(1) == -1 && stats.GetNumBuildings(1) == 3,
           "repair without a creation yield sink preserves location and statistics");
     q.buildings_q8.resize(3);
-    c6::BuildQueueNode unknown{{ProductionKind::building, 2}};
+    GameCore::City::BuildQueueNode unknown{{ProductionKind::building, 2}};
     status.progress_q8 = 72;
     Check(!q.CheckIfBuildingFinished(&unknown, rows[1].rules, status) && status.progress_q8 == 72 &&
           status.cost == 99 && !status.finished, "catalog bounds checked before progress vector");
 }
 
 struct QueryFixture : DistrictFixture {
-    c6::BuildingDefinition building_row;
-    c6::BuildingProduction buildings{{&building_row, 1}};
-    c6::TrainingDefinition unit_row;
-    c6::PlayerUnitProduction owner;
-    c6::UnitTraining units{{&unit_row, 1}, owner, nullptr};
-    c6::ProjectDefinition project_row;
-    c6::ProjectStats stats{{0}};
-    c6::ProjectProduction projects{{&project_row, 1}, stats};
+    Simulation::BuildingDefinition building_row;
+    Simulation::BuildingProduction buildings{{&building_row, 1}};
+    Simulation::TrainingDefinition unit_row;
+    Simulation::PlayerUnitProduction owner;
+    Simulation::UnitTraining units{{&unit_row, 1}, owner, nullptr};
+    Simulation::ProjectDefinition project_row;
+    Simulation::ProjectStats stats{{0}};
+    Simulation::ProjectProduction projects{{&project_row, 1}, stats};
 
     QueryFixture() {
         building_row.rules = {.cost = 20, .type_hash = 0x800};
@@ -1545,33 +1544,33 @@ void CheckProductionLists() {
         (q.*query)(result.data(), capacity);
         Check(result == expected, "bounded production list values and untouched tail");
     };
-    check(&CityBuildQueue::GetUnitsProgress, {-8388608, 8388607, 99, 99, 99});
-    check(&CityBuildQueue::GetBuildingsProgress, {1, -2, 99, 99, 99}, 2);
-    check(&CityBuildQueue::GetDistrictsProgress, {-1, 0, 0, 99, 99});
-    check(&CityBuildQueue::GetProjectsProgress, {-1, 0, 0, 2, 99});
-    f.owner.SetFavoredProductionYield(c6::PurchaseYield::production);
+    check(&GameCore::City::BuildQueue::GetUnitsProgress, {-8388608, 8388607, 99, 99, 99});
+    check(&GameCore::City::BuildQueue::GetBuildingsProgress, {1, -2, 99, 99, 99}, 2);
+    check(&GameCore::City::BuildQueue::GetDistrictsProgress, {-1, 0, 0, 99, 99});
+    check(&GameCore::City::BuildQueue::GetProjectsProgress, {-1, 0, 0, 2, 99});
+    f.owner.SetFavoredProductionYield(Simulation::PurchaseYield::production);
     f.owner.ChangeFavoredProductionYieldModifier(50);
     q.ChangeCorpsArmiesProductionDiscount(0, 25);
-    check(&CityBuildQueue::GetUnitsCost, {6, 0, 99, 99, 99});
-    check(&CityBuildQueue::GetUnitsCorpsCost, {18, -1, 99, 99, 99});
-    check(&CityBuildQueue::GetUnitsArmyCost, {27, -1, 99, 99, 99});
+    check(&GameCore::City::BuildQueue::GetUnitsCost, {6, 0, 99, 99, 99});
+    check(&GameCore::City::BuildQueue::GetUnitsCorpsCost, {18, -1, 99, 99, 99});
+    check(&GameCore::City::BuildQueue::GetUnitsArmyCost, {27, -1, 99, 99, 99});
     q.ChangeCorpsArmiesProductionDiscount(0, -25);
     f.owner.entries[0].cost = INT32_MAX;
-    check(&CityBuildQueue::GetUnitsCorpsCost, {-2, -1, 99, 99, 99});
-    check(&CityBuildQueue::GetUnitsArmyCost, {INT32_MAX - 2, -1, 99, 99, 99});
+    check(&GameCore::City::BuildQueue::GetUnitsCorpsCost, {-2, -1, 99, 99, 99});
+    check(&GameCore::City::BuildQueue::GetUnitsArmyCost, {INT32_MAX - 2, -1, 99, 99, 99});
     f.instance.SetCost(37);
-    check(&CityBuildQueue::GetDistrictsCost, {37, 12, 63, 99, 99});
-    check(&CityBuildQueue::GetProjectsCost, {18, -1, -1, -1, 99});
+    check(&GameCore::City::BuildQueue::GetDistrictsCost, {37, 12, 63, 99, 99});
+    check(&GameCore::City::BuildQueue::GetProjectsCost, {18, -1, -1, -1, 99});
     Check(q.overflow_q8 == INT32_MAX && q.salvage_q8 == 256 && q.entries == orders,
           "list queries leave progress carry and orders intact");
 
-    CityBuildQueue detached;
+    GameCore::City::BuildQueue detached;
     detached.Reset({1, 1, 1, 1, 0});
-    for (auto query : {&CityBuildQueue::GetUnitsProgress, &CityBuildQueue::GetUnitsCost,
-            &CityBuildQueue::GetUnitsCorpsCost, &CityBuildQueue::GetUnitsArmyCost,
-            &CityBuildQueue::GetBuildingsProgress, &CityBuildQueue::GetBuildingsCost,
-            &CityBuildQueue::GetDistrictsProgress, &CityBuildQueue::GetDistrictsCost,
-            &CityBuildQueue::GetProjectsProgress, &CityBuildQueue::GetProjectsCost}) {
+    for (auto query : {&GameCore::City::BuildQueue::GetUnitsProgress, &GameCore::City::BuildQueue::GetUnitsCost,
+            &GameCore::City::BuildQueue::GetUnitsCorpsCost, &GameCore::City::BuildQueue::GetUnitsArmyCost,
+            &GameCore::City::BuildQueue::GetBuildingsProgress, &GameCore::City::BuildQueue::GetBuildingsCost,
+            &GameCore::City::BuildQueue::GetDistrictsProgress, &GameCore::City::BuildQueue::GetDistrictsCost,
+            &GameCore::City::BuildQueue::GetProjectsProgress, &GameCore::City::BuildQueue::GetProjectsCost}) {
         int untouched = 17;
         (detached.*query)(nullptr, 1);
         (detached.*query)(&untouched, 0);
@@ -1587,7 +1586,7 @@ void CheckCacheQueue() {
     using CacheQueue = Cache::City::BuildQueue;
     using Formation = MilitaryFormationTypes;
     auto* previous = Context::Globals::ms_pkCurrentContext;
-    auto context = std::make_unique<c6::test::DefinitionContext>();
+    auto context = std::make_unique<Simulation::Test::DefinitionContext>();
     context->context.m_pkDefinitions = std::make_unique<Definition::Repository>();
     auto add = []<class T>(const Definition::DefinitionCollectionWithTypeIndex<T>& rows,
                            std::uint32_t T::*field, unsigned hash) {
@@ -1600,14 +1599,14 @@ void CheckCacheQueue() {
     add(Definitions::GetDistrictDefinitions(), &Definition::District::m_DistrictTypeHash, 0x802);
     add(Definitions::GetProjectDefinitions(), &Definition::Project::hash, 0x803);
     QueryFixture rules;
-    c6::test::ConstructionFixture live;
-    c6::city_transfer::World transfers{live.cities};
-    c6::city_transfer::Player owner{transfers, 0};
-    c6::city_transfer::Roster roster{owner};
+    Simulation::Test::ConstructionFixture live;
+    Simulation::CityTransfer::World transfers{live.cities};
+    Simulation::CityTransfer::Player owner{transfers, 0};
+    Simulation::CityTransfer::Roster roster{owner};
     live.city.districts.world = &live.cities;
     live.processor.players[0].valid = true;
     auto& queue = live.queue;
-    queue.Initialize(live.city, c6::PurchaseYield::production, {1, 1, 3, 1, 0});
+    queue.Initialize(live.city, Simulation::PurchaseYield::production, {1, 1, 3, 1, 0});
     auto& yields = live.city.yields.emplace(live.city.city, live.city.GetCitizens(), queue, live.yields,
                                            live.city.plot_state);
     yields.effects[1].change = 2;
@@ -1621,7 +1620,7 @@ void CheckCacheQueue() {
     queue.construction_plots = {9, -1, 9, INT16_MIN};
     rules.unit_row.strategic_resource = 0;
     rules.unit_row.resource_cost = 6;
-    rules.owner.RecomputeResourceCost(0, rules.unit_row, c6::Economic{100});
+    rules.owner.RecomputeResourceCost(0, rules.unit_row, Simulation::Economic{100});
     rules.instance.SetCost(37);
     CacheQueue snapshot(nullptr);
     snapshot.Initialize(&queue, true);
@@ -1718,28 +1717,28 @@ void CheckCacheQueue() {
 }
 
 void CheckResourceLists() {
-    c6::test::ConstructionFixture live;
-    c6::city_transfer::World transfers{live.cities};
-    c6::city_transfer::Player owner{transfers, 0};
-    c6::city_transfer::Roster roster{owner};
+    Simulation::Test::ConstructionFixture live;
+    Simulation::CityTransfer::World transfers{live.cities};
+    Simulation::CityTransfer::Player owner{transfers, 0};
+    Simulation::CityTransfer::Roster roster{owner};
     live.city.districts.world = &live.cities;
     auto& queue = live.queue;
-    queue.Initialize(live.city, c6::PurchaseYield::production, {0, 2, 0, 0, 0});
-    std::array<c6::TrainingDefinition, 2> definitions{};
+    queue.Initialize(live.city, Simulation::PurchaseYield::production, {0, 2, 0, 0, 0});
+    std::array<Simulation::TrainingDefinition, 2> definitions{};
     definitions[1].strategic_resource = 0;
     definitions[1].resource_cost = 15;
-    c6::PlayerUnitProduction player;
+    Simulation::PlayerUnitProduction player;
     player.entries.resize(2);
-    c6::UnitTraining training{definitions, player, &live.city.city};
+    Simulation::UnitTraining training{definitions, player, &live.city.city};
     queue.effects.units = &training;
-    player.RecomputeResourceCost(1, definitions[1], c6::Economic{50});
+    player.RecomputeResourceCost(1, definitions[1], Simulation::Economic{50});
     queue.ChangeCorpsArmiesProductionDiscount(1, 25);
     queue.ChangeStrategicResourceRequirementModifier(50);
 
     std::array<int, 3> costs{7, 7, 7};
     live.processor.players[0].valid = false;
-    for (auto query : {&CityBuildQueue::GetUnitsResourceCost, &CityBuildQueue::GetUnitsCorpsResourceCost,
-                       &CityBuildQueue::GetUnitsArmyResourceCost}) {
+    for (auto query : {&GameCore::City::BuildQueue::GetUnitsResourceCost, &GameCore::City::BuildQueue::GetUnitsCorpsResourceCost,
+                       &GameCore::City::BuildQueue::GetUnitsArmyResourceCost}) {
         (queue.*query)(nullptr, 2);
         CheckThrows<std::logic_error>([&] { (queue.*query)(costs.data(), 0); },
             "non-null resource queries resolve owner before testing capacity");
@@ -1756,7 +1755,7 @@ void CheckResourceLists() {
     queue.GetUnitsArmyResourceCost(costs.data(), 3);
     Check(costs == std::array{0, 8, 7}, "army discount before city reduction");
     definitions[1].resource_cost = 1;
-    player.RecomputeResourceCost(1, definitions[1], c6::Economic{50});
+    player.RecomputeResourceCost(1, definitions[1], Simulation::Economic{50});
     queue.GetUnitsArmyResourceCost(costs.data(), 3);
     Check(costs == std::array{0, 1, 7} && !live.gameplay.calls && !live.map_rng.calls,
           "changed owner resource cost, minimum charge and no RNG");
@@ -1831,10 +1830,10 @@ void CheckProductionEstimates() {
           "percent includes carry for each type and uses default unit formation");
     Check(q.GetPercentComplete(0) == 0 && q.GetPercentComplete(0x804) == 0,
           "percent rejects direct index and unknown hash");
-    c6::City city{1, 0};
-    c6::CityCitizens citizens;
+    Simulation::City city{1, 0};
+    GameCore::City::Citizens citizens;
     py::CityState state{{0, 7}, 502};
-    c6::CityYields yields{city, citizens, q, f.world, state};
+    Simulation::CityYields yields{city, citizens, q, f.world, state};
     yields.effects[1].change = 1;
     yields.building.bonus = 1;
     yields.unit.bonus = 2;
@@ -1859,20 +1858,20 @@ void CheckProductionEstimates() {
 void CheckBuildingCosts() {
     QueryFixture f;
     auto& q = f.q;
-    c6::initialization::Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config.eras = {{0x900, 0}, {0x901, 1}, {0x902, 2}};
     config.start_eras = {{0x901, -4000}, {0x900, 100}};
     int rates[]{0, 33};
     const unsigned removal[]{1, 0};
-    c6::BuildingCosts costs{config, rates, removal};
+    Simulation::BuildingCosts costs{config, rates, removal};
     Check(costs.EraIndex(1) == 1 && costs.EraIndex(0x901) == 1 &&
           costs.EraIndex(3) == -1 && costs.EraIndex(0x903) == -1, "era hash and direct index lookup");
     config.start_era = 0x902;
     Check(costs.GetProductionRate() == 1, "missing start era returns one");
     config.start_era = 0x901;
     Check(costs.GetProductionRate() == 33, "start era lookup uses the era index before hash");
-    c6::CityBuildings owned;
-    c6::BuildingCompletion completion{owned, 0, nullptr, 65, c6::Economic{67}};
+    GameCore::City::Buildings owned;
+    Simulation::BuildingCompletion completion{owned, 0, nullptr, 65, Simulation::Economic{67}};
     f.building_row.completion = &completion;
     f.buildings.costs = &costs;
     Check(q.GetBuildingProductionCost(-1) == -1 && q.GetBuildingProductionCost(1) == -1 &&
@@ -1882,7 +1881,7 @@ void CheckBuildingCosts() {
     std::array<int, 3> values{0, 0, 17};
     q.GetBuildingsCost(values.data(), values.size());
     Check(values == std::array{28, -1, 17}, "building list uses era and speed with no feature");
-    f.unit_row.hash = c6::initialization::MakeHash("UNIT_BUILDER");
+    f.unit_row.hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
     f.owner.entries[0].cost = 51;
     Check(q.GetBuildingProductionCost(0, 0, 3) == 28 && q.GetBuildingProductionCost(0, 1, 3) == 53 &&
           q.GetBuildingProductionCost(0, 1, -1) == 53, "half Builder added after scaling only without removal rows");
@@ -1896,10 +1895,10 @@ void CheckBuildingCosts() {
     rates[1] = 101;
     Check(q.GetBuildingProductionCost(0) == -1, "negative fixed-point factor shifts down");
     rates[1] = 1;
-    completion.economic = c6::Economic{100};
+    completion.economic = Simulation::Economic{100};
     completion.definition_cost = 100;
     Check(q.GetBuildingProductionCost(0) == 98, "Q8 division rounds before multiplication");
-    c6::GrowthBuilding xp2{.blocks_coastal_flooding = true, .nuclear_reactor = true, .cost_per_tile = 1};
+    GameCore::Definition::Building_XP2 xp2{.blocks_coastal_flooding = true, .nuclear_reactor = true, .cost_per_tile = 1};
     f.building_row.BindXP2(xp2);
     Check(f.building_row.blocks_coastal_flooding && f.building_row.nuclear_reactor &&
           f.building_row.cost_per_tile == 1, "bind expansion building columns");
@@ -1911,7 +1910,7 @@ void CheckBuildingCosts() {
 }
 
 void CheckProductionCosts() {
-    c6::ProductionCosts costs{.tech_percent = 50, .civic_percent = 25,
+    Simulation::ProductionCosts costs{.tech_percent = 50, .civic_percent = 25,
                               .game_escalation = 200, .era_chronology = 3};
     Check(costs.ComputeCostEscalation(-1, 5, 7, 3) == 5 &&
           costs.ComputeCostEscalation(0, 5, 7, 3) == 26 &&
@@ -1943,7 +1942,7 @@ void CheckProductionCosts() {
     Check(player.RecomputeCost(0) == 40, "above-average exponential model");
     def.model = 1;
     def.parameter = 200;
-    player.scaling.economic = c6::Economic{150};
+    player.scaling.economic = Simulation::Economic{150};
     player.era_rate = 10;
     Check(player.RecomputeCost(0) == 19, "whole speed adjustment before Q8 era rate");
     player.era_rate = 120;
@@ -1997,14 +1996,14 @@ void CheckDistrictProgress() {
           q.GetAdjacentCityRiverDistrictProductionMultiplierCalculated(1, 504) == 256,
           "city crossing uses fallback only for missing zoned plot");
     Check(q.GetTurnsLeft({}, 256) == 2, "bound estimate uses cost, plot and district multiplier");
-    c6::ProgressUpdateParameters update;
+    Simulation::ProgressUpdateParameters update;
     update.amount_q8 = 256;
     update.multiplier_q8 = 128;
     std::vector<int> log;
     work.occupied_by_enemy = [](int plot, bool check) { return plot == 503 && check; };
-    work.report = [&](c6::DistrictEvent event, int index, int plot, int percent) {
+    work.report = [&](Simulation::DistrictEvent event, int index, int plot, int percent) {
         Check(!q.Front() && index == 0, "occupied order popped before credit");
-        if (event == c6::DistrictEvent::plot_progress) Check(plot == 503, "original location retained");
+        if (event == Simulation::DistrictEvent::plot_progress) Check(plot == 503, "original location retained");
         log.push_back(percent);
     };
     q.overflow_q8 = 256;
@@ -2030,7 +2029,7 @@ void CheckDistrictPlacement() {
     work.set_district_type = [](int, int) { return false; };
     Check(!q.PreCreateDistrict(0, 503) && q.GetZoningPlot(0) == -1, "placement failure clears zoning");
     work.set_district_type = {};
-    work.placement = [](int, int) { return c6::DistrictPlacement{true, false, false, false}; };
+    work.placement = [](int, int) { return Simulation::DistrictPlacement{true, false, false, false}; };
     work.has_feature_removal = [](int) { return false; };
     work.builder_cost = [] { return 11; };
     tile.feature = 1;
@@ -2043,7 +2042,7 @@ void CheckDistrictPlacement() {
           tile.improvement == -1 && tile.district == &f.state && f.instance.cost == 15 &&
           f.player.GetCost(0) == 10 && log == std::vector<int>{1, 2}, "lock cost, then recalculate");
     q.entries = {{district}};
-    q.Front()->raw_location = c6::PlotCoord::Default();
+    q.Front()->raw_location = Simulation::PlotCoord::Default();
     Check(q.OnNewFrontDistrict() && q.Front()->plot == 503 &&
           q.Front()->raw_location == f.world.map.GetPlotXY(503), "front restores zoning and saved coordinates");
     Check(!q.PostCreateDistrict(0, -1, true) && !f.state.complete, "absent plot stops creation");
@@ -2063,8 +2062,8 @@ void CheckDistrictPlacement() {
     work.move_capital = [&] { log.push_back(4); };
     work.update_appeal = [&](int) { log.push_back(5); };
     work.starting_buildings = [&](int, int) { log.push_back(6); };
-    work.report = [&](c6::DistrictEvent event, int, int, int) {
-        if (event == c6::DistrictEvent::finished) log.push_back(q.Front() ? 7 : 8);
+    work.report = [&](Simulation::DistrictEvent event, int, int, int) {
+        if (event == Simulation::DistrictEvent::finished) log.push_back(q.Front() ? 7 : 8);
     };
     f.player.creation_units = {{0, 3}};
     work.religious_strength = [](int) { return 1; };
@@ -2073,7 +2072,7 @@ void CheckDistrictPlacement() {
         Check(plot == 503 && q.previous_type_hash == 123, "river check keeps original plot");
         log.push_back(10);
     };
-    c6::BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     Check(!q.CheckIfDistrictFinished({}, status) && status.cost == 15, "unfinished district");
     q.districts_q8[0] = 3841;
     Check(q.CheckIfDistrictFinished({}, status) && status.progress_q8 == 3841 && !q.Front() &&
@@ -2093,7 +2092,7 @@ void CheckDistrictRepair() {
     f.instance.cost = 11;
     f.state = {0, true, true};
     py::DistrictState state{0, true, true};
-    c6::DistrictWork other{state, 504, 30};
+    Simulation::DistrictWork other{state, 504, 30};
     f.work.districts = {&f.instance, &other};
     Check(q.OnDistrictPillagedStateChanged(nullptr) == 0 &&
           q.OnDistrictPillagedStateChanged(&f.instance) == 75 &&
@@ -2105,7 +2104,7 @@ void CheckDistrictRepair() {
     f.work.remove_fallout = [&](int plot) { log.push_back(plot); };
     f.work.repaired = [&](auto& district) { Check(!district.state.pillaged, "repair before signal"); };
     q.districts_q8[0] = 11 * 256;
-    c6::BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     Check(q.CheckIfDistrictFinished({}, status) && !f.state.pillaged && state.pillaged &&
           q.GetZoningPlot(0) == 504 && q.districts_q8[0] == 2048 && log == std::vector<int>{503},
           "first pillaged district repaired, next inherits percentage using first instance cost");
@@ -2130,10 +2129,10 @@ void CheckRecordedCampus() {
     auto& q = f.q;
     q.entries.clear();
     const auto plot = f.map.GetPlotIndex(19, 11);
-    c6::BuildRequest request;
-    c6::CityBuildOperation build;
-    c6::Processor turns;
-    c6::CityOperationManager manager{turns, 0};
+    Simulation::BuildRequest request;
+    Simulation::CityBuildOperation build;
+    GameCore::Phase::Processor turns;
+    GameCore::City::Operations::Manager manager{turns, 0};
     Check(q.CanProduce(manager, f.types[2].hash, false, plot) &&
           manager.MakeRequest(build.hash, q, f.map, {{0x5fae19ef, f.types[2].hash}, {0x53777b05, 19},
               {0x4a6c4a44, 11}}, request) && q.CanProduce(manager, request, false),
@@ -2147,14 +2146,14 @@ void CheckRecordedCampus() {
 }
 
 struct ProjectFixture {
-    CityBuildQueue q = Queue();
-    std::array<c6::ProjectDefinition, 2> types{};
-    c6::ProjectStats stats{{0, 0}};
-    c6::ProjectProduction work{types, stats};
-    c6::CityBuildings buildings;
-    c6::BuildingWork building_work;
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .work = &building_work};
-    c6::PlayerResources resources{c6::Economic{100}, {std::nullopt, std::nullopt}};
+    GameCore::City::BuildQueue q = Queue();
+    std::array<Simulation::ProjectDefinition, 2> types{};
+    Simulation::ProjectStats stats{{0, 0}};
+    Simulation::ProjectProduction work{types, stats};
+    GameCore::City::Buildings buildings;
+    Simulation::BuildingWork building_work;
+    Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 2, .work = &building_work};
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {std::nullopt, std::nullopt}};
     ProjectFixture() {
         buildings.entries.resize(3);
         building_work.center = 502;
@@ -2183,7 +2182,7 @@ void CheckProjectCosts() {
     def.parameter = 176;
     f.work.scaling.civic_percent = 50;
     f.work.scaling.tech_percent = 25;
-    f.work.scaling.economic = c6::Economic{150};
+    f.work.scaling.economic = Simulation::Economic{150};
     Check(q.GetProjectProductionCost(-1) == -1 && q.GetCurrentBuildProgressRequired() == 19,
           "project cost uses higher progress and discards fractions before speed adjustment");
     def.SetCostProgressionModel("COST_PROGRESSION_PREVIOUS_GROUP_COPIES");
@@ -2194,19 +2193,19 @@ void CheckProjectCosts() {
     hero.SetCost(20);
     hero.SetCostProgressionParam1(120);
     hero.SetCostProgressionModel("COST_PROGRESSION_PREVIOUS_GROUP_COPIES");
-    c6::test::ResolveCostGroup(hero, "COST_GROUP_HERO_CLAIM_PROJECTS");
+    Simulation::Test::ResolveCostGroup(hero, "COST_GROUP_HERO_CLAIM_PROJECTS");
     Check(f.work.GetProjectCostGroup(1) == 0xe044c835 && q.GetProjectProductionCost(1) == 30,
           "stock hero claim group and base price at 150 percent speed");
     stats.groups[0xe044c835] = 2;
     Check(q.GetProjectProductionCost(1) == 390 && q.GetProjectProductionCost(0) == 15,
           "stock hero price increases before speed adjustment and leaves ungrouped projects alone");
     stats.groups.clear();
-    c6::test::ResolveCostGroup(def, "Alpha");
+    Simulation::Test::ResolveCostGroup(def, "Alpha");
     auto& group_property = const_cast<Data::TypedVariant&>(def.definition_properties->GetProperty(0x49a686f6));
     group_property.SetValue(1, 1, std::string(1, '\0'), 0);
     Check(f.work.GetProjectCostGroup(0) == UINT32_MAX, "present empty group is hashed");
     group_property.SetValue(1, 11, std::string("Alpha\0Beta", 11), 0);
-    const auto group = c6::initialization::MakeHash("Alpha");
+    const auto group = GameCore::Utilities::MakeHash("Alpha");
     Check(f.work.GetProjectCostGroup(0) == group, "project group uses NUL-terminated text");
     Check(q.GetProjectProductionCost(0) == 15 && stats.groups.empty(), "absent group preserves base cost");
     stats.groups[group] = 2;
@@ -2222,9 +2221,9 @@ void CheckProjectCosts() {
 void CheckProjectGrants() {
     ProjectFixture f;
     auto& row = f.types[0];
-    c6::player_effects::Player player;
+    GameCore::Player::Instance player;
     player.allowed_projects = {1, 0};
-    c6::player_effects::Grants grants{player};
+    Simulation::PlayerEffects::Grants grants{player};
     grants.Bind(f.work);
     int lookups = 0, deny = 0;
     grants.project_index = [&](int index) {
@@ -2261,8 +2260,8 @@ void CheckProjectGrants() {
     const int table[]{0, -1, 2};
     district.player.build_districts = table;
     Check(f.q.CanAdvance(0), "ordinary project uses live district table and skips the hero manager");
-    c6::PlayerBuildingProduction buildings;
-    c6::BuildingProduction catalog{{}};
+    Simulation::PlayerBuildingProduction buildings;
+    Simulation::BuildingProduction catalog{{}};
     catalog.player = &buildings;
     f.q.effects.buildings = &catalog;
     row.create_building = 1;
@@ -2281,8 +2280,8 @@ void CheckProjectReferences() {
     Check(!f.q.CanAdvance(0), "referenced project has no completions");
     f.stats.ProjectAdvanced(1);
     Check(f.q.CanAdvance(0), "referenced project completed");
-    c6::research::Technology tech{20};
-    c6::civics::Civic civic{30};
+    GameCore::Definition::Technology tech{20};
+    GameCore::Definition::Civic civic{30};
     tech.collection_index = 3;
     civic.collection_index = 4;
     def.prereq_tech = &tech;
@@ -2296,7 +2295,7 @@ void CheckProjectReferences() {
     def.prereq_district = &district;
     Check(!f.q.CanAdvance(0), "referenced district unavailable");
     def.prereq_district = nullptr;
-    py::Resource resource{13, 12, "bonus"};
+    GameCore::Definition::Resource resource{13, 12, "bonus"};
     resource.collection_index = 5;
     def.prereq_resource = &resource;
     Check(!f.q.CanAdvance(0, false) && f.q.CanAdvance(0), "resource is required when starting a project");
@@ -2326,7 +2325,7 @@ void CheckProjectEligibility() {
     work.allowed = [](int) { return true; };
     auto other = Queue();
     other.entries = {{project}, {project}};
-    CityBuildQueue* cities[]{&q, &other};
+    GameCore::City::BuildQueue* cities[]{&q, &other};
     work.cities = cities;
     def.simultaneous_limit = 1;
     Check(!q.CanAdvance(0), "other city already advancing");
@@ -2336,7 +2335,7 @@ void CheckProjectEligibility() {
     f.stats.ProjectAdvanced(0);
     Check(!q.CanAdvance(0), "completed plus other active reach player limit");
     def.player_limit = 3;
-    const c6::ProjectRequirement prerequisites[]{{-1, 3}, {1, 1}};
+    const Simulation::ProjectRequirement prerequisites[]{{-1, 3}, {1, 1}};
     def.prerequisites = prerequisites;
     Check(!q.CanAdvance(0), "missing prior project");
     f.stats.ProjectAdvanced(1);
@@ -2395,14 +2394,14 @@ void CheckProjectProgress() {
     auto& work = f.work;
     auto& stock = f.resources.Stock()[0];
     stock.amounts[0] = 12;
-    work.scaling.economic = c6::Economic{150};
-    const c6::ProjectStartCost costs[]{{1, 0, 100}, {0, -1, 300}, {0, 0, 3}};
+    work.scaling.economic = Simulation::Economic{150};
+    const Simulation::ProjectStartCost costs[]{{1, 0, 100}, {0, -1, 300}, {0, 0, 3}};
     work.costs = costs;
     f.types[0].visual_building = 1;
     std::vector<int> log;
     work.report = [&](auto event, int, int) {
-        if (event == c6::ProjectEvent::front) log.push_back(1);
-        if (event == c6::ProjectEvent::progress) log.push_back(5);
+        if (event == Simulation::ProjectEvent::front) log.push_back(1);
+        if (event == Simulation::ProjectEvent::progress) log.push_back(5);
     };
     Check(q.OnNewFrontProject() && stock.reserved == 4 && q.GetConstructionPlot(1) == 502,
           "front reserves speed-adjusted amount and places project visual building");
@@ -2424,7 +2423,7 @@ void CheckProjectProgress() {
     };
     q.overflow_q8 = 256;
     q.project_multipliers_q8[0] = 301;
-    c6::ProgressUpdateParameters update;
+    Simulation::ProgressUpdateParameters update;
     update.amount_q8 = 512;
     update.multiplier_q8 = 180;
     q.UpdateProjectProgress(*q.Front(), {.government_percent = 10}, update);
@@ -2447,16 +2446,16 @@ void CheckProjectProgress() {
 void CheckProjectYields() {
     ProjectFixture f;
     auto& q = f.q;
-    c6::Map map{44, 26, true, false};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules rules{map, defs};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     py::CityState state{{0, 9}, 502, &f.buildings};
-    c6::City city{3, 0};
-    c6::CityCitizens citizens;
-    c6::CityYields yields{city, citizens, q, rules, state};
+    Simulation::City city{3, 0};
+    GameCore::City::Citizens citizens;
+    Simulation::CityYields yields{city, citizens, q, rules, state};
     f.work.yields = &yields;
     f.work.conversion_bonus_percent = 10;
-    const c6::ProjectConversion conversions[]{{1, 100}, {-1, 1}, {2, 33}, {2, 50}, {3, -20}};
+    const Simulation::ProjectConversion conversions[]{{1, 100}, {-1, 1}, {2, 33}, {2, 50}, {3, -20}};
     f.types[0].conversions = conversions;
     q.project_multipliers_q8[0] = 512;
     q.projects_q8[0] = 2559;
@@ -2467,7 +2466,7 @@ void CheckProjectYields() {
     q.entries = {{project}};
     q.ClearOverflow();
     f.types[0].conversions = std::span{conversions}.first(2);
-    c6::BuildYields query{[](auto) { return c6::GameAttribute{10}; }, [&] { yields.ClearProjectYields(); }};
+    Simulation::BuildYields query{[](auto) { return Simulation::GameAttribute{10}; }, [&] { yields.ClearProjectYields(); }};
     Check(!q.DoBuilds({}, query) && yields.project == 0xffffffffu && !yields.effects[2].project_q8,
           "production and unresolved references do not set a new project hash");
     GameCore::Definition::Yield yield{};
@@ -2489,7 +2488,7 @@ void CheckProjectCompletion() {
     def.consumed_buildings = consumed;
     def.visual_building = 0;
     def.create_building = 2;
-    c6::test::ResolveCostGroup(def, "shared");
+    Simulation::Test::ResolveCostGroup(def, "shared");
     work.move_capital_project = 0;
     q.SetConstructionPlot(0, 502);
     f.buildings.entries[1] = {503, 2, true};
@@ -2512,15 +2511,15 @@ void CheckProjectCompletion() {
     work.player_signal = [&](int) { log.push_back(4); };
     work.game_signal = [&](int) { log.push_back(5); };
     work.report = [&](auto event, int, int visual) {
-        Check(event == c6::ProjectEvent::finished && visual == 0 && f.buildings.HasBuilding(0),
+        Check(event == Simulation::ProjectEvent::finished && visual == 0 && f.buildings.HasBuilding(0),
               "report before visual removal");
         log.push_back(6);
     };
-    c6::BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     Check(!q.CheckIfProjectFinished({}, status) && status.cost == 10, "unfinished project");
     q.projects_q8[0] = 2561;
     Check(q.CheckIfProjectFinished({}, status) && status.progress_q8 == 2561 && !q.projects_q8[0] &&
-          f.stats.groups.at(c6::initialization::MakeHash("shared")) == 1 && f.stats.GetNumProjectsAdvanced(0) == 1 &&
+          f.stats.groups.at(GameCore::Utilities::MakeHash("shared")) == 1 && f.stats.GetNumProjectsAdvanced(0) == 1 &&
           !f.buildings.HasBuilding(0) && f.buildings.HasBuilding(2) &&
           log == std::vector<int>{1, 2, 3, 4, 5, 6, 7}, "project completion order");
     work.report = {};
@@ -2530,18 +2529,18 @@ void CheckProjectCompletion() {
     Check(f.buildings.GetBuildingLocation(2) == -1, "remove ordinary building locally");
 }
 
-struct RepairEffects final : c6::CityEndEffects {
+struct RepairEffects final : Simulation::CityEndEffects {
     std::vector<Id> changed;
     void StartDestroy(Id, int) override {}
     std::span<const Id> DistrictOrder(Id) const override { return {}; }
-    c6::TurnDistrict* FindDistrict(int, Id) override { return nullptr; }
+    Simulation::TurnDistrict* FindDistrict(int, Id) override { return nullptr; }
     void SignalBesieged(Id) override {}
     void NotifyBesieged(int, Id, Id) override {}
     int GarrisonHeal() const override { return 0; }
     bool IsMajor(int) const override { return true; }
     bool CanRaze(Id, int) const override { return true; }
     void ReportDamage(Id id, Id defense, int, int) override {
-        Check(defense == c6::TurnDistrict::outer, "only outer damage changed");
+        Check(defense == Simulation::TurnDistrict::outer, "only outer damage changed");
         changed.push_back(id);
     }
 };
@@ -2551,12 +2550,12 @@ void CheckProjectRepair() {
     auto& q = f.q;
     RepairEffects effects;
     int garrison = 2, a = 9, b = 4, c = 18;
-    c6::TurnDistrict first{1, garrison, a}, second{2, garrison, b}, incomplete{3, garrison, c};
+    Simulation::TurnDistrict first{1, garrison, a}, second{2, garrison, b}, incomplete{3, garrison, c};
     first.outer_max = second.outer_max = incomplete.outer_max = 20;
     py::DistrictState complete{0, true}, partial{1};
-    c6::DistrictWork d1{complete, 1, 0, &first}, d2{complete, 2, 0, &second}, d3{partial, 3, 0, &incomplete};
-    c6::DistrictWork* districts[]{&d1, nullptr, &d2, &d3};
-    c6::OuterDefenseRepair repair{districts, effects, 2, 20, 10, 3};
+    Simulation::DistrictWork d1{complete, 1, 0, &first}, d2{complete, 2, 0, &second}, d3{partial, 3, 0, &incomplete};
+    Simulation::DistrictWork* districts[]{&d1, nullptr, &d2, &d3};
+    Simulation::OuterDefenseRepair repair{districts, effects, 2, 20, 10, 3};
     first.SetLastTurnDamaged(7);
     second.SetLastTurnDamaged(8);
     incomplete.SetLastTurnDamaged(12);
@@ -2569,7 +2568,7 @@ void CheckProjectRepair() {
     repair.turn = 11;
     Check(q.CanAdvance(0) && !repair.ApplyOuterDefenseHealing(511) && a == 8 && b == 3 &&
           effects.changed == std::vector<unsigned>{1, 2}, "all complete districts receive whole healing");
-    c6::BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     q.projects_q8[0] = 3 * 256 + 128;
     Check(!q.CheckIfProjectFinished({}, status) && status.progress_q8 == 896 && q.Front() &&
           !q.projects_q8[0] && a == 1 && b == 0 && c == 18 && garrison == 2,
@@ -2616,10 +2615,10 @@ void CheckRecordedProduction() {
     }) {
         auto queue = Queue();
         const ProductionRules rules{cost, hash};
-        std::array<c6::TrainingDefinition, 22> catalog{};
-        c6::PlayerUnitProduction costs;
-        c6::City starting_city{1, 0};
-        c6::UnitTraining units{catalog, costs, &starting_city};
+        std::array<Simulation::TrainingDefinition, 22> catalog{};
+        Simulation::PlayerUnitProduction costs;
+        Simulation::City starting_city{1, 0};
+        Simulation::UnitTraining units{catalog, costs, &starting_city};
         if (item.kind == ProductionKind::unit) {
             queue.effects.units = &units;
             queue.unit_modifiers.resize(catalog.size());
@@ -2666,60 +2665,60 @@ void CheckRecordedProduction() {
 }
 
 void CheckOperationRegistry() {
-    using Manager = c6::CityOperationManager;
+    using Manager = GameCore::City::Operations::Manager;
     using Base = GameCore::City::Operations::Build;
     using Expansion = GameCore::City::Operations::XP2::Build;
     auto base = Base::Create();
     auto expansion = Expansion::Create();
     GameCore::SharedParameters::Instance shared;
-    Check(base->GetHash() == c6::CityBuildOperation::hash && expansion->GetHash() == base->GetHash() &&
+    Check(base->GetHash() == Simulation::CityBuildOperation::hash && expansion->GetHash() == base->GetHash() &&
           base->EditParameters(&shared) == &shared && base->GetParameters(&shared) == &shared &&
           !expansion->GetParameters(nullptr) && !expansion->EditParameters(nullptr), "Build factory and parameter views");
-    c6::BuildParameters original;
-    original.item = {c6::ProductionKind::unit, 22};
+    Simulation::BuildParameters original;
+    original.item = {Simulation::ProductionKind::unit, 22};
     original.SetBuildingType(4);
     original.SetDistrictType(5);
     original.SetProjectType(6);
     original.SetMilitaryFormationType(2);
     original.SetModifiers(0x80000005);
-    original.raw_location = c6::PlotCoord{8, 9};
-    c6::BuildParameters copied(original), moved(std::move(copied)), assigned, moved_again;
+    original.raw_location = Simulation::PlotCoord{8, 9};
+    Simulation::BuildParameters copied(original), moved(std::move(copied)), assigned, moved_again;
     assigned = original;
     moved_again = std::move(assigned);
     Check(original == moved && original == moved_again && copied == original && assigned == original,
           "Build copies all slots, coordinates and modifiers, including on move");
-    std::weak_ptr<c6::BuildParameters> observer;
+    std::weak_ptr<Simulation::BuildParameters> observer;
     {
-        c6::BuildRequest request;
-        request.parameters = c6::CityBuildOperation::MakeParameters();
+        Simulation::BuildRequest request;
+        request.parameters = Simulation::CityBuildOperation::MakeParameters();
         observer = request.parameters;
-        c6::BuildRequest copy = request;
+        Simulation::BuildRequest copy = request;
         request.parameters.reset();
         Check(observer.use_count() == 1, "request copy retains operation parameters");
     }
     Check(observer.expired(), "last request destroys operation parameters");
-    c6::components::Context parent;
-    c6::components::Game game(parent, {});
+    Simulation::Components::Context parent;
+    Simulation::Components::Game game(parent, {});
     Check(!Manager::Get(game) && !Manager::Edit(game), "operation registry initially absent");
     Manager::RegisterComponent(game, "CityOperations", Manager::CreateComponent);
     game.AddComponent(game.factories.front().create(), "CityOperations");
     auto* service = Manager::Edit(game);
     Check(service && Manager::Get(game) == service && game.city_operations_index == 0 &&
-          game.city_operations_hash == c6::initialization::MakeHash("CityOperations"), "operation component identity");
+          game.city_operations_hash == GameCore::Utilities::MakeHash("CityOperations"), "operation component identity");
     Check(!service->GetHandler(0), "operation component constructed empty");
     service->Initialize();
     service->RegisterOperations();
     Check(!service->GetHandler(0), "base registration empty");
-    c6::CityBuildOperation::RegisterXP2(*service);
+    Simulation::CityBuildOperation::RegisterXP2(*service);
     service->Reset();
     service->UnregisterOperations();
     Check(dynamic_cast<Expansion*>(service->GetHandler(0)), "no-op hooks retain registry");
     service->Uninitialize();
     Check(!service->GetHandler(0), "component uninitialize clears registrations");
 
-    constexpr auto hash = c6::CityBuildOperation::hash;
-    c6::Processor turns;
-    c6::CityOperationManager manager{turns, 0};
+    constexpr auto hash = Simulation::CityBuildOperation::hash;
+    GameCore::Phase::Processor turns;
+    GameCore::City::Operations::Manager manager{turns, 0};
     const auto& view = manager;
     Check(manager.build.GetOperationType() == 0 && dynamic_cast<Expansion*>(manager.GetHandler(0)) &&
           !manager.GetHandler(1), "stock registration replaces base at zero");
@@ -2727,11 +2726,11 @@ void CheckOperationRegistry() {
     Check(!manager.GetHandlerFromHash(hash) && !view.GetHandlerFromHash(hash) &&
           view.GetHandlerIDFromHash(hash) == -1 && manager.build.GetOperationType() == -1 &&
           view.GetHash(0) == UINT32_MAX, "uninitialization clears vector and hash map");
-    c6::CityOperationHandler other{0x90000000};
+    GameCore::City::Operations::BaseHandler other{0x90000000};
     other.Register(55);
     Check(other.GetHash() == 0x90000000 && other.GetType() == 55, "handler type stored separately from hash");
-    manager.Register(std::make_unique<c6::CityOperationHandler>(other));
-    c6::CityBuildOperation::RegisterBase(manager);
+    manager.Register(std::make_unique<GameCore::City::Operations::BaseHandler>(other));
+    Simulation::CityBuildOperation::RegisterBase(manager);
     Check(manager.GetHandler(0)->GetType() == 0 && manager.GetHandlerFromHash(hash) == view.GetHandler(1) &&
           !dynamic_cast<const Expansion*>(view.GetHandler(1)) && !view.GetHandler(-1) && view.GetHandlerIDFromHash(hash) == 1 &&
           view.GetHash(1) == hash && view.GetHash(hash) == hash &&
@@ -2739,15 +2738,15 @@ void CheckOperationRegistry() {
           "index lookup precedes fallback to registered hash");
     TrainingFixture f;
     f.definitions[0].domain = 2;
-    f.player.banned = c6::PurchaseYield::production;
-    c6::BuildRequest request;
+    f.player.banned = Simulation::PurchaseYield::production;
+    Simulation::BuildRequest request;
     Check(manager.build.MakeUnit(0, 2, request) && request.operation == 1 &&
           manager.build.CanStartBase(f.queue, request) && manager.CanStart(f.queue, request) &&
           !manager.build.CanStart(f.queue, request), "base check ignores formation and production ban");
     manager.build.MakeUnit(0, request);
     Check(manager.build.StartBase(f.queue, request) && f.queue.GetSize() == 1 &&
           manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2, "base insertion dispatch");
-    c6::CityBuildOperation::RegisterXP2(manager);
+    Simulation::CityBuildOperation::RegisterXP2(manager);
     Check(dynamic_cast<const Expansion*>(view.GetHandlerFromHash(hash)) && manager.build.GetOperationType() == 1 &&
           !manager.GetHandler(2) && !manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2,
           "old request resolves through replacement");
@@ -2757,19 +2756,19 @@ void CheckOperationRegistry() {
     Check(!manager.CanStart(f.queue, request) && !manager.MakeParameters(request), "absent runtime handler");
     manager.Initialize();
     Check(!manager.GetHandler(0) && !manager.GetHandlerFromHash(hash), "component initialization precedes registration");
-    c6::CityBuildOperation::RegisterXP2(manager);
+    Simulation::CityBuildOperation::RegisterXP2(manager);
     manager.build.MakeUnit(0, request);
-    f.player.banned = c6::PurchaseYield::none;
+    f.player.banned = Simulation::PurchaseYield::none;
     f.training.requirements = [&](int, int, bool) { manager.Uninitialize(); return true; };
     Check(!manager.Add(f.queue, request, request.mode) && f.queue.GetSize() == 2,
           "handler lookup repeated after validation");
 }
 
 void CheckOperationFields() {
-    using Mode = c6::BuildInsertMode;
-    constexpr auto hash = c6::CityBuildOperation::hash;
-    c6::Processor turns;
-    c6::CityOperationManager manager{turns, 0};
+    using Mode = Simulation::BuildInsertMode;
+    constexpr auto hash = Simulation::CityBuildOperation::hash;
+    GameCore::Phase::Processor turns;
+    GameCore::City::Operations::Manager manager{turns, 0};
     TrainingFixture units;
     ProjectFixture projects;
     DistrictFixture districts;
@@ -2777,14 +2776,14 @@ void CheckOperationFields() {
     q.effects.districts = &districts.work;
     q.effects.projects = &projects.work;
     units.definitions[1].hash = 0x90012345;
-    c6::BuildingDefinition def{.rules = {5, 120}};
-    c6::BuildingProduction buildings{{&def, 1}};
+    Simulation::BuildingDefinition def{.rules = {5, 120}};
+    Simulation::BuildingProduction buildings{{&def, 1}};
     q.effects.buildings = &buildings;
     const auto& map = districts.map;
-    c6::BuildRequest request;
+    Simulation::BuildRequest request;
     Check(request.operation == -1 && !request.flags && !manager.MakeParameters(request) &&
           !manager.MakeParameters(0, nullptr), "empty operation");
-    c6::BuildParameters empty;
+    Simulation::BuildParameters empty;
     Check(empty.item.index == -1 && empty.GetMilitaryFormationType() == -1 && !empty.modifiers &&
           empty.GetLocation() == -1, "fresh shared parameter values");
     Check(!manager.build.GetParameters(request) && !manager.build.EditParameters(request) &&
@@ -2802,7 +2801,7 @@ void CheckOperationFields() {
           copy.parameters->modifiers == 8 && request.parameters->item.kind == ProductionKind::building &&
           request.parameters->plot == -1 && !request.parameters->modifiers, "reset parameters preserves subtype");
     manager.RegisterParameters();
-    const c6::BuildFields coords{{0x7323e97c, 10}, {0xea9d0af0, 19}, {0x3f4af922, 11}};
+    const Simulation::BuildFields coords{{0x7323e97c, 10}, {0xea9d0af0, 19}, {0x3f4af922, 11}};
     Check(manager.FindVariant(coords, 0x53777b05) == 19 && !manager.FindVariant(coords, 0x8ec26d13) &&
           manager.FindVariant({{0x53777b05, 0}, {0xea9d0af0, 5}}, 0x53777b05) == 0,
           "direct field wins even when zero, then aliases in registration order");
@@ -2812,8 +2811,8 @@ void CheckOperationFields() {
     fields[0x7293d51a] = 0x90012345;
     fields[0x7ec3eadf] = 2;
     fields[0x97b20a17] = 12;
-    c6::BuildQueueNode expected{{ProductionKind::unit, 1}, 2, 503};
-    expected.raw_location = c6::PlotCoord{19, 11};
+    GameCore::City::BuildQueueNode expected{{ProductionKind::unit, 1}, 2, 503};
+    expected.raw_location = Simulation::PlotCoord{19, 11};
     expected.modifiers = 12;
     Check(manager.build.MakeRequest(q, map, fields, request) &&
           *request.parameters == expected &&
@@ -2827,10 +2826,10 @@ void CheckOperationFields() {
     const auto before = request.parameters;
     Check(!manager.MakeRequest(42, q, map, {}, request) && request.operation == -1 &&
           request.parameters == before, "unknown operation only overwrites type");
-    const auto make = [&](c6::BuildFields values) { return manager.MakeRequest(hash, q, map, values, request); };
-    Check(make({{0x5fae19ef, 123}, {0x53777b05, 4}}) && *request.parameters == c6::BuildQueueNode{district} &&
+    const auto make = [&](Simulation::BuildFields values) { return manager.MakeRequest(hash, q, map, values, request); };
+    Check(make({{0x5fae19ef, 123}, {0x53777b05, 4}}) && *request.parameters == GameCore::City::BuildQueueNode{district} &&
           !request.parameters->modifiers, "district by hash, missing y leaves location unset");
-    Check(make({{0xa803a54b, 125}}) && *request.parameters == c6::BuildQueueNode{project} &&
+    Check(make({{0xa803a54b, 125}}) && *request.parameters == GameCore::City::BuildQueueNode{project} &&
           make({{0xf89ea4e0, 120}}) && request.parameters->item == building &&
           make({{0x053af4ae, 0x90012345}}) && request.parameters->item.index == 1 &&
           !request.parameters->formation && !make({{0x053af4ae, 123}}) && !make({{0x053af4ae, 125}}),
@@ -2857,9 +2856,9 @@ void CheckOperationFields() {
 }
 
 void CheckCanProduce() {
-    using D = c6::ProductionDiagnostics;
-    c6::Processor turns;
-    c6::CityOperationManager manager{turns, 0};
+    using D = Simulation::ProductionDiagnostics;
+    GameCore::Phase::Processor turns;
+    GameCore::City::Operations::Manager manager{turns, 0};
     TrainingFixture units;
     DistrictFixture districts;
     ProjectFixture projects;
@@ -2869,10 +2868,10 @@ void CheckCanProduce() {
     q.construction_plots = {-1};
     units.definitions[0].hash = 121;
     units.definitions[0].domain = 2;
-    c6::BuildingDefinition def{.rules = {5, 120}, .completion = &projects.completion};
-    c6::BuildingProduction buildings{{&def, 1}};
+    Simulation::BuildingDefinition def{.rules = {5, 120}, .completion = &projects.completion};
+    Simulation::BuildingProduction buildings{{&def, 1}};
     q.effects.buildings = &buildings;
-    c6::BuildRequest request;
+    Simulation::BuildRequest request;
     D out;
     out.AddString(13, {"prior", {1}});
     Check(!q.CanProduce(manager, request, false, &out) && !q.CanProduce(manager, 111, false, 503, &out) &&
@@ -2896,7 +2895,7 @@ void CheckCanProduce() {
     auto& messages = std::get<D::Messages>(out.values[D::failure]);
     manager.build.MakeUnit(0, request);
     Check(q.CanProduce(manager, 121, true, -1, &out) && !q.CanProduce(manager, request, false, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_POPULATION", {8}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_POPULATION", {8}},
           "population only blocks execution");
     q.effects.delayed_death = true;
     Check(!q.CanProduce(manager, 121, true, -1, &out) && !q.CanProduce(manager, request, true, &out) &&
@@ -2905,28 +2904,28 @@ void CheckCanProduce() {
     def.capital = false;
     def.rules.prerequisite_district = 2;
     Check(!q.CanProduce(manager, 120, false, -1, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {2}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {2}},
           "building admission receives the map");
-    c6::initialization::Player district_owner{};
+    GameCore::Player::Instance district_owner{};
     districts.player.owner = &district_owner;
     districts.types[0].technology = 4;
     districts.types[0].civic = 7;
     Check(!q.CanProduce(manager, 123, true, 503, &out) && messages.size() == 4 &&
-          messages[2] == c6::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}} &&
-          messages[3] == c6::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {7}},
+          messages[2] == Simulation::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}} &&
+          messages[3] == Simulation::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {7}},
           "both zoning prerequisite failures append in order");
     projects.types[0].technology = 3;
     Check(!q.CanProduce(manager, 125, true, -1, &out) && messages.size() == 4, "project preview enforces technology");
     projects.types[0].technology = -1;
     projects.types[0].prerequisite_resource = 7;
     Check(q.CanProduce(manager, 125, true, -1, &out) && !q.CanProduce(manager, 125, false, -1, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {7}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {7}},
           "project preview skips late resource access");
     Check(q.entries.empty() && !q.overflow_q8, "eligibility probes do not enqueue");
 }
 
 void CheckTrainingSiteDiagnostics() {
-    using D = c6::ProductionDiagnostics;
+    using D = Simulation::ProductionDiagnostics;
     TrainingFixture units;
     DistrictFixture districts;
     auto& def = units.definitions[0];
@@ -2972,7 +2971,7 @@ void CheckTrainingSiteDiagnostics() {
     def.combat = 5;
     py::DistrictState state{1};
     state.complete = state.pillaged = true;
-    c6::DistrictWork site{state, 503};
+    Simulation::DistrictWork site{state, 503};
     site.military_domain = 2;
     work.districts.push_back(&site);
     Check(!train() && messages == D::Messages{{"LOC_UNIT_TRAIN_REQUIRED_DISTRICTS_DESTROYED"},
@@ -2985,16 +2984,16 @@ void CheckTrainingSiteDiagnostics() {
 }
 
 void CheckDiagnosticStrings() {
-    using D = c6::ProductionDiagnostics;
+    using D = Simulation::ProductionDiagnostics;
     D out;
     int conversions = 0;
-    out.to_utf8 = [&](const c6::ProductionDiagnostic& value) {
+    out.to_utf8 = [&](const Simulation::ProductionDiagnostic& value) {
         Check(std::get<D::Messages>(out.values.at(D::warning)).size() == std::size_t(conversions),
               "lookup and vector creation precede UTF-8 conversion");
         ++conversions;
         return value.key + " " + std::to_string(value.arguments.at(0));
     };
-    c6::ProductionDiagnostic message{"é", {3}};
+    Simulation::ProductionDiagnostic message{"é", {3}};
     out.AddString(D::warning, message);
     message.arguments[0] = 4;
     out.AddString(D::warning, message);
@@ -3007,7 +3006,7 @@ void CheckDiagnosticStrings() {
 }
 
 void CheckProductionDiagnostics() {
-    c6::requirements::Results r;
+    GameCore::Requirements::Results r;
     Check(!r.meets_requirements && !r.blocked && !r.resumed &&
           r.prerequisites == std::array<std::int32_t, 3>{-1, -1, -1} &&
           r.missing_building_type == -1 && r.civic == -1 && r.district == -1 &&
@@ -3025,7 +3024,7 @@ void CheckProductionDiagnostics() {
           r.military_unit_range == -1 && !r.needs_nearby_valid_unit && !r.needs_enemy_territory &&
           !r.needs_city_state_territory && !r.needs_non_hostile_territory &&
           !r.needs_suzerain_territory && !r.needs_experience_eligible_unit, "placement and unit defaults");
-    using D = c6::ProductionDiagnostics;
+    using D = Simulation::ProductionDiagnostics;
     D out;
     out.values[D::corps] = true;
     out.AddString(D::corps, {"ignored"});
@@ -3039,19 +3038,19 @@ void CheckProductionDiagnostics() {
     stock.amounts[0] = 3;
     stock.reserved = 1;
     Check(!unit.queue.CanTrain(0, 0, false, false, false, false, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL", {2, 0}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL", {2, 0}},
           "unreserved unit stock supplies the shortage");
     DistrictFixture district;
     unit.queue.effects.districts = &district.work;
     unit.definitions[0].prerequisite_district = 0;
     Check(!unit.queue.CanTrain(0, 0, false, false, false, false, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {0}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_UNIT_TRAIN_REQUIRES_DISTRICT", {0}},
           "training rejects incomplete district before checking resources");
     district.state.complete = true;
     district.state.pillaged = true;
     district.work.fallout_turns = [](int) { return 7; };
     Check(!district.q.CanZone(0, 503, false, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {7}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {7}},
           "repair diagnostics read remaining fallout turns");
     district.work.flooded = [](int) { return true; };
     Check(!district.q.CanZone(0, 503, false, &out) &&
@@ -3068,16 +3067,16 @@ void CheckProductionDiagnostics() {
     Check(!q.CanAdvance(0, false, false, &out) && messages.back().key == "LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED",
           "project fallout check follows damage");
     district.work.fallout_turns = {};
-    c6::ProjectStartCost costs[]{{0, 0, 4}, {0, 1, 8}};
+    Simulation::ProjectStartCost costs[]{{0, 0, 4}, {0, 1, 8}};
     work.costs = costs;
     messages.clear();
     Check(!q.CanAdvance(0, false, false, &out) && messages.size() == 1 &&
-          messages.front() == c6::ProductionDiagnostic{"LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", {4, 0}},
+          messages.front() == Simulation::ProductionDiagnostic{"LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", {4, 0}},
           "project stops at first shortage");
     work.costs = {};
     def.required_building = 0;
     def.prerequisite_building = 0;
-    c6::BuildingProduction catalog{{}};
+    Simulation::BuildingProduction catalog{{}};
     q.effects.buildings = &catalog;
     catalog.build_building = [](int) { return -1; };
     Check(q.CanAdvance(0, false), "missing replacement skips both project building references");
@@ -3085,7 +3084,7 @@ void CheckProductionDiagnostics() {
     projects.buildings.SetBuildingLocation(1, 502);
     projects.buildings.entries[1].pillaged = true;
     Check(q.CanAdvance(0, false, true) && !q.CanAdvance(0, false, false, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_PROJECT_FAILED_PREREQ_PILLAGED", {1}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_PROJECT_FAILED_PREREQ_PILLAGED", {1}},
           "base project building repair check uses replacement");
     projects.buildings.entries[1].pillaged = false;
     def.hero = true;
@@ -3118,45 +3117,45 @@ void CheckProductionDiagnostics() {
 }
 
 void CheckBuildRequests() {
-    c6::CityBuildOperation build;
-    c6::BuildRequest request;
-    Check(!request.parameters && request.mode == c6::BuildInsertMode::back &&
+    Simulation::CityBuildOperation build;
+    Simulation::BuildRequest request;
+    Check(!request.parameters && request.mode == Simulation::BuildInsertMode::back &&
           request.index == -1 && request.source == -1, "fresh request appends");
     request.index = 2;
     request.source = 5;
-    request.mode = c6::BuildInsertMode::replace_at;
-    Check(build.MakeUnit(4, 2, request) && *request.parameters == c6::BuildQueueNode{{ProductionKind::unit, 4}, 2},
+    request.mode = Simulation::BuildInsertMode::replace_at;
+    Check(build.MakeUnit(4, 2, request) && *request.parameters == GameCore::City::BuildQueueNode{{ProductionKind::unit, 4}, 2},
           "unit request with army");
-    Check(build.MakeUnit(0, request) && *request.parameters == c6::BuildQueueNode{unit}, "default formation");
-    Check(build.MakeBuilding(0, 521, request) && *request.parameters == c6::BuildQueueNode{building, 0, 521},
+    Check(build.MakeUnit(0, request) && *request.parameters == GameCore::City::BuildQueueNode{unit}, "default formation");
+    Check(build.MakeBuilding(0, 521, request) && *request.parameters == GameCore::City::BuildQueueNode{building, 0, 521},
           "building location");
-    Check(build.MakeBuilding(0, request) && *request.parameters == c6::BuildQueueNode{building},
+    Check(build.MakeBuilding(0, request) && *request.parameters == GameCore::City::BuildQueueNode{building},
           "unplaced building resets old plot");
-    Check(build.MakeDistrict(0, 503, request) && *request.parameters == c6::BuildQueueNode{district, 0, 503},
+    Check(build.MakeDistrict(0, 503, request) && *request.parameters == GameCore::City::BuildQueueNode{district, 0, 503},
           "district retains location");
-    Check(build.MakeProject(0, request) && *request.parameters == c6::BuildQueueNode{project} &&
-          request.index == 2 && request.source == 5 && request.mode == c6::BuildInsertMode::replace_at,
+    Check(build.MakeProject(0, request) && *request.parameters == GameCore::City::BuildQueueNode{project} &&
+          request.index == 2 && request.source == 5 && request.mode == Simulation::BuildInsertMode::replace_at,
           "new parameters leave insert fields alone");
-    c6::Processor turns;
-    c6::CityOperationManager manager{turns, 0};
+    GameCore::Phase::Processor turns;
+    GameCore::City::Operations::Manager manager{turns, 0};
     manager.Uninitialize();
     build = manager.build;
     Check(!build.MakeUnit(1, request) && !build.MakeUnit(1, 2, request) &&
           !build.MakeBuilding(0, request) && !build.MakeBuilding(0, 502, request) &&
           !build.MakeProject(1, request) && !build.MakeDistrict(1, 501, request) &&
-          *request.parameters == c6::BuildQueueNode{project}, "missing handler leaves request intact");
+          *request.parameters == GameCore::City::BuildQueueNode{project}, "missing handler leaves request intact");
 }
 
 void CheckBuildDispatch() {
-    using Mode = c6::BuildInsertMode;
+    using Mode = Simulation::BuildInsertMode;
     TrainingFixture f;
     auto& queue = f.queue;
-    c6::Processor turns;
+    GameCore::Phase::Processor turns;
     turns.phase = 0;
     auto& player = turns.players[0];
     player.active = player.human = true;
-    c6::CityOperationManager manager{turns, 0};
-    c6::BuildRequest request;
+    GameCore::City::Operations::Manager manager{turns, 0};
+    Simulation::BuildRequest request;
     auto& build = manager.build;
     Check(!build.CanStart(queue, request) && !build.Start(queue, request), "null build parameters");
     build.MakeUnit(0, 2, request);
@@ -3180,10 +3179,10 @@ void CheckBuildDispatch() {
     f.definitions[0].technology = -1;
     Check(manager.CanStart(queue, request, true) && checks.empty(), "preview bypasses phase and pause");
     player.human = false;
-    f.player.banned = c6::PurchaseYield::production;
-    c6::ProductionDiagnostics out;
+    f.player.banned = Simulation::PurchaseYield::production;
+    Simulation::ProductionDiagnostics out;
     Check(!build.CanStart(queue, request, false, &out) && checks == std::vector{2} &&
-          std::get<c6::ProductionDiagnostics::Messages>(out.values.at(0x87150719)).front().key ==
+          std::get<Simulation::ProductionDiagnostics::Messages>(out.values.at(0x87150719)).front().key ==
               "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_PRODUCTION" &&
           std::get<bool>(out.values.at(0x3652555a)) && std::get<bool>(out.values.at(0x5b6ee26b)),
           "production ban follows training");
@@ -3211,7 +3210,7 @@ void CheckBuildDispatch() {
 }
 
 void CheckBuildEdits() {
-    using Mode = c6::BuildInsertMode;
+    using Mode = Simulation::BuildInsertMode;
     auto q = Queue();
     std::vector<int> log;
     for (auto& front : q.effects.new_front) front = [&] { log.push_back(10); return true; };
@@ -3219,7 +3218,7 @@ void CheckBuildEdits() {
     q.effects.report_removed = [&](int index) { log.push_back(index + 20); };
     q.effects.release_reservation = [&](const auto&) { log.push_back(30); };
     q.effects.choose_production = [&] { log.push_back(40); };
-    q.effects.report = [&](auto change) { log.push_back(change == c6::QueueChange::cleared ? 50 : 60); };
+    q.effects.report = [&](auto change) { log.push_back(change == Simulation::QueueChange::cleared ? 50 : 60); };
     q.previous_type_hash = 55;
     Check(!q.AddOrder({unit}, Mode::swap, 0, 0) && !q.previous_type_hash, "empty edit clears previous hash");
     Check(q.AddOrder({unit}, Mode::back) && log == std::vector{10, 60}, "first append runs front");
@@ -3269,29 +3268,29 @@ void CheckBuildEdits() {
 }
 
 void CheckConstruction() {
-    using Mode = c6::BuildInsertMode;
+    using Mode = Simulation::BuildInsertMode;
     auto q = Queue();
     q.construction_plots = {-1};
-    c6::CityBuildings buildings;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(3);
-    c6::PlayerResources resources{c6::Economic{100}, {std::nullopt}};
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {std::nullopt}};
     auto& stock = resources.Stock()[0];
-    const c6::BuildingStartCost costs[]{{1, 0, 22}, {0, -1, 10}, {0, 0, 3}};
-    c6::BuildingWork work{.costs = costs, .resources = &resources, .center = 502};
-    c6::BuildingCompletion completion{.buildings = buildings, .game_era = 1, .work = &work};
-    c6::BuildingDefinition definition{.rules = {5, 123}, .completion = &completion};
-    c6::BuildingProduction production{{&definition, 1}};
+    const Simulation::BuildingStartCost costs[]{{1, 0, 22}, {0, -1, 10}, {0, 0, 3}};
+    Simulation::BuildingWork work{.costs = costs, .resources = &resources, .center = 502};
+    Simulation::BuildingCompletion completion{.buildings = buildings, .game_era = 1, .work = &work};
+    Simulation::BuildingDefinition definition{.rules = {5, 123}, .completion = &completion};
+    Simulation::BuildingProduction production{{&definition, 1}};
     q.effects.buildings = &production;
-    c6::ConstructionResults result;
+    Simulation::ConstructionResults result;
     stock.amounts[0] = 4;
     stock.reserved = 2;
     Check(!q.CanConstruct(0, result) && result.shortage && !q.CanConstruct(0, -1) &&
           q.CanConstruct(0, result, true) && q.CanConstruct(0, -1, false, {}, true),
           "queued eligibility bypasses unreserved stock");
-    c6::ProductionDiagnostics out;
-    auto& messages = std::get<c6::ProductionDiagnostics::Messages>(out.values[c6::ProductionDiagnostics::failure]);
+    Simulation::ProductionDiagnostics out;
+    auto& messages = std::get<Simulation::ProductionDiagnostics::Messages>(out.values[Simulation::ProductionDiagnostics::failure]);
     Check(!q.CanConstruct(0, -1, false, {}, false, &out) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL", {1, 0}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL", {1, 0}},
           "building diagnostics use unscaled unreserved stock");
     stock.reserved = 0;
     definition.capital = true;
@@ -3300,7 +3299,7 @@ void CheckConstruction() {
     const int prerequisites[]{1, 2};
     definition.prerequisites = prerequisites;
     Check(!q.CanConstruct(0, -1, false, {}, false, &out) && q.CanConstruct(0, -1, true) &&
-          messages.back() == c6::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS", {1, 2}},
+          messages.back() == Simulation::ProductionDiagnostic{"LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS", {1, 2}},
           "preview bypasses missing buildings");
     buildings.SetBuildingLocation(2, 502);
     Check(q.CanConstruct(0, -1), "one intact prerequisite suffices");
@@ -3308,7 +3307,7 @@ void CheckConstruction() {
     Check(!q.CanConstruct(0, result) && result.missing_building, "pillaged prerequisite");
     buildings.entries[2].pillaged = false;
     auto other = Queue();
-    CityBuildQueue* cities[]{&q, &other};
+    GameCore::City::BuildQueue* cities[]{&q, &other};
     production.cities = cities;
     other.construction_plots = {503};
     definition.max_world = 1;
@@ -3325,8 +3324,8 @@ void CheckConstruction() {
     q.RemoveReservedResources(q.Front());
     Check(!stock.reserved, "direct release");
     q.Clear();
-    c6::CityBuildOperation build;
-    c6::BuildRequest request;
+    Simulation::CityBuildOperation build;
+    Simulation::BuildRequest request;
     build.MakeBuilding(0, request);
     Check(build.CanStart(q, request) && build.Start(q, request) && stock.reserved == 3,
           "building dispatch reserves");
@@ -3360,7 +3359,7 @@ void CheckConstruction() {
 }
 
 void CheckPlayerBuildings() {
-    std::array<c6::BuildingDefinition, 8> defs{};
+    std::array<Simulation::BuildingDefinition, 8> defs{};
     const int civilization[]{10}, leader[]{11}, bases[]{1, 3, -1}, later[]{6};
     const std::pair<int, int> overrides[]{{1, 5}};
     defs[0].trait = 10;
@@ -3371,8 +3370,8 @@ void CheckPlayerBuildings() {
     defs[4].obsolete_chronology = 2;
     defs[5].trait = 12;
     defs[7].obsolete_chronology = 3;
-    c6::BuildingTraits traits{civilization, leader, 2};
-    c6::PlayerBuildingProduction player;
+    Simulation::BuildingTraits traits{civilization, leader, 2};
+    Simulation::PlayerBuildingProduction player;
     player.SetCanEverConstruct(defs, {});
     Check(player.build_buildings == std::vector<int>(defs.size(), -1) &&
           !player.CanEverConstruct(-1) && player.GetBuildBuilding(-2) == -1, "missing player definitions");
@@ -3389,27 +3388,27 @@ void CheckPlayerBuildings() {
           "explicit replacement overrides unique building and enables destination");
 
     auto q = Queue(), other = Queue();
-    c6::CityBuildings own, theirs;
+    GameCore::City::Buildings own, theirs;
     own.entries.resize(defs.size());
     theirs.entries.resize(defs.size());
-    c6::BuildingWork work{.center = 502};
-    c6::BuildingStats stats{{0}};
-    c6::BuildingCompletion completion{.buildings = own, .game_era = 1, .stats = &stats, .work = &work};
+    Simulation::BuildingWork work{.center = 502};
+    Simulation::BuildingStats stats{{0}};
+    Simulation::BuildingCompletion completion{.buildings = own, .game_era = 1, .stats = &stats, .work = &work};
     for (auto& def : defs) def.completion = &completion;
-    c6::BuildingProduction catalog{defs};
+    Simulation::BuildingProduction catalog{defs};
     catalog.player = &player;
     q.effects.buildings = &catalog;
     q.buildings_q8.resize(defs.size());
     q.construction_plots.assign(defs.size(), -1);
-    c6::BuildingCompletion second{.buildings = theirs, .game_era = 1, .stats = &stats, .work = &work};
+    Simulation::BuildingCompletion second{.buildings = theirs, .game_era = 1, .stats = &stats, .work = &work};
     auto other_defs = defs;
     for (auto& def : other_defs) def.completion = &second;
-    c6::BuildingProduction other_catalog{other_defs};
+    Simulation::BuildingProduction other_catalog{other_defs};
     other_catalog.player = &player;
     other.effects.buildings = &other_catalog;
-    CityBuildQueue* cities[]{&q, &other};
+    GameCore::City::BuildQueue* cities[]{&q, &other};
     player.cities = cities;
-    c6::ConstructionResults result;
+    Simulation::ConstructionResults result;
     Check(!q.CanConstruct(1, result) && result.blocked && q.CanConstruct(1, result, false, {.use_replacement = true}) &&
           q.CanConstruct(1, -1, false, {.use_replacement = true}), "replacement opt-in in both overloads");
     Check(q.CreateBuilding(1, 502, 100, true, false) && own.HasBuilding(5) && !own.HasBuilding(1),
@@ -3466,19 +3465,19 @@ void CheckBuildingDistricts() {
     auto& q = f.q;
     q.entries.clear();
     q.construction_plots = {-1};
-    c6::CityBuildings owned;
+    GameCore::City::Buildings owned;
     owned.entries.resize(5);
-    c6::BuildingWork work{.center = 502};
-    c6::BuildingCompletion completion{.buildings = owned, .game_era = 1, .work = &work};
-    std::array<c6::BuildingDefinition, 5> defs{};
+    Simulation::BuildingWork work{.center = 502};
+    Simulation::BuildingCompletion completion{.buildings = owned, .game_era = 1, .work = &work};
+    std::array<Simulation::BuildingDefinition, 5> defs{};
     for (auto& def : defs) def.completion = &completion;
-    c6::BuildingProduction catalog{defs};
-    c6::PlayerBuildingProduction player;
+    Simulation::BuildingProduction catalog{defs};
+    Simulation::PlayerBuildingProduction player;
     player.build_buildings = {0, 1, 2, 3, 4};
     catalog.player = &player;
     q.effects.buildings = &catalog;
     auto& def = defs[0];
-    c6::ConstructionResults result;
+    Simulation::ConstructionResults result;
     const int needed[]{1, 2, 3, 4};
     def.prerequisites = needed;
     Check(!q.CanConstruct(0, result) && result.prerequisites == std::array{1, 2, 3} &&
@@ -3492,15 +3491,15 @@ void CheckBuildingDistricts() {
     owned.SetBuildingLocation(1, 502);
     RepairEffects effects;
     int garrison = 0, damage = 3;
-    c6::TurnDistrict combat{3, garrison, damage};
+    Simulation::TurnDistrict combat{3, garrison, damage};
     f.instance.combat = &combat;
     f.state.complete = true;
-    c6::OuterDefenseRepair defense{f.work.districts, effects, 2, 100, 20, 3};
+    Simulation::OuterDefenseRepair defense{f.work.districts, effects, 2, 100, 20, 3};
     catalog.defense = &defense;
     Check(!q.CanConstruct(0, result) && result.prerequisites[0] == 1 && !result.blocked &&
           !q.CanConstruct(0, -1) && q.CanConstruct(0, -1, true) &&
           q.CanConstruct(0, result, false, {.ignore_buildings = true}), "damaged wall blocks upgrade");
-    using D = c6::ProductionDiagnostics;
+    using D = Simulation::ProductionDiagnostics;
     D out;
     auto& messages = std::get<D::Messages>(out.values[D::failure]);
     combat.SetLastTurnDamaged(19);
@@ -3586,7 +3585,7 @@ void CheckBuildingDistricts() {
 
 void CheckZoningAdmission() {
     DistrictFixture f;
-    c6::test::ConstructionFixture live;
+    Simulation::Test::ConstructionFixture live;
     auto& player = f.player;
     auto& q = f.q;
     auto& def = f.types[0];
@@ -3607,17 +3606,17 @@ void CheckZoningAdmission() {
     Check(!player.HaveTechToZone(0, &missing) && missing == 4 &&
           !player.HaveCivicToZone(0, &missing) && missing == 8 &&
           player.HaveTechToZone(-1) && player.HaveCivicToZone(-1), "missing references");
-    c6::ProductionDiagnostics diagnostics;
+    Simulation::ProductionDiagnostics diagnostics;
     Check(!player.HaveTechAndCivicToZone(0, &diagnostics) &&
-          std::get<c6::ProductionDiagnostics::Messages>(diagnostics.values.at(c6::ProductionDiagnostics::failure)) ==
-              c6::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}},
+          std::get<Simulation::ProductionDiagnostics::Messages>(diagnostics.values.at(Simulation::ProductionDiagnostics::failure)) ==
+              Simulation::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}},
                   {"LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {8}}},
           "check both missing prerequisites");
     grants.culture.acquired[8] = true;
     diagnostics = {};
     Check(!player.HaveTechAndCivicToZone(0, &diagnostics) &&
-          std::get<c6::ProductionDiagnostics::Messages>(diagnostics.values.at(c6::ProductionDiagnostics::failure)) ==
-              c6::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}}},
+          std::get<Simulation::ProductionDiagnostics::Messages>(diagnostics.values.at(Simulation::ProductionDiagnostics::failure)) ==
+              Simulation::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}}},
           "owned civic still leaves missing technology");
     Check(player.FindDistrictUnlockModifiedTech(0) == -1 && player.FindDistrictUnlockModifiedCivic(0) == -1,
           "no district overrides");
@@ -3642,7 +3641,7 @@ void CheckZoningAdmission() {
     f.state.complete = true;
     Check(!q.CanZone(0, 503) && !q.CanZoneFront(0, 503), "finished one-per-city district");
     f.state.pillaged = true;
-    f.work.placement = [](int, int) { return c6::DistrictPlacement{false}; };
+    f.work.placement = [](int, int) { return Simulation::DistrictPlacement{false}; };
     Check(q.CanZone(0, 503) && !q.CanZone(0, 504), "same-plot repair skips placement");
     f.work.fallout_turns = [](int) { return 1; };
     Check(!q.CanZone(0, 503) && q.CanZoneFront(0, 503), "repair front marks fallout but still accepts");
@@ -3661,8 +3660,8 @@ void CheckZoningAdmission() {
     Check(q.CanZoneFront(0, 503), "queued population threshold exception");
     f.work.population_allows_district = [] { return true; };
     q.entries.clear();
-    c6::BuildRequest request;
-    c6::CityBuildOperation build;
+    Simulation::BuildRequest request;
+    Simulation::CityBuildOperation build;
     build.MakeDistrict(0, 503, request);
     f.work.set_district_type = [&](int, int) {
         f.state = {0};
@@ -3676,11 +3675,11 @@ void CheckZoningAdmission() {
 void CheckProjectAdmission() {
     ProjectFixture f;
     f.q.entries.clear();
-    c6::BuildRequest request;
-    c6::CityBuildOperation build;
+    Simulation::BuildRequest request;
+    Simulation::CityBuildOperation build;
     build.MakeProject(0, request);
-    const c6::ProjectStartCost costs[]{{0, 0, 3}};
-    f.work.scaling.economic = c6::Economic{150};
+    const Simulation::ProjectStartCost costs[]{{0, 0, 3}};
+    f.work.scaling.economic = Simulation::Economic{150};
     f.work.costs = costs;
     auto& stock = f.resources.Stock()[0];
     stock.amounts[0] = 5;
@@ -3796,8 +3795,6 @@ int main() {
 
 // XP2 test 0x28215f0 BaseHandler::Start
 // XP2 test 0x28216a0 BaseHandler::~BaseHandler
-
-
 
 // XP2 test 0x2824260 Operation::toString
 

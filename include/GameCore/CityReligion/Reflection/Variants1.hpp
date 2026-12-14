@@ -11,7 +11,7 @@ class Variants1 {
 public:
     GameCore::ReligionTypes m_eMajorityReligion;  // 0x0
     GameCore::BeliefTypes m_eActivePantheon;  // 0x4
-    c6::FixedPointT<8> m_xPressureFromCity;  // 0x8
+    FixedPointT<8> m_xPressureFromCity;  // 0x8
     GameCore::ReligionTypes m_eNextReligion;  // 0xc
     int m_iTurnsToNextReligion;  // 0x10
 };

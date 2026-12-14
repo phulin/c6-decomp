@@ -9,15 +9,15 @@ class AdjustCityProperty : public GameEffects::Effects::CityEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit AdjustCityProperty(c6::modifiers::WorldBindings& bindings);
+    explicit AdjustCityProperty(Simulation::Modifiers::WorldBindings& bindings);
     ~AdjustCityProperty() override;
-    using CityEffect::Apply;
-    using CityEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::found_city::Record& city) override;
-    bool Remove(c6::found_city::Record& city) override;
+    using GameEffects::Effects::CityEffect::Apply;
+    using GameEffects::Effects::CityEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::City::Instance& city) override;
+    bool Remove(GameCore::City::Instance& city) override;
 private:
-    c6::modifiers::WorldBindings& data_;
+    Simulation::Modifiers::WorldBindings& data_;
     uint32_t m_Key;  // 0x8
     int32_t m_Amount;  // 0xc
 };

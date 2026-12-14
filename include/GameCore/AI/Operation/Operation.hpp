@@ -17,7 +17,7 @@ class Operation {
 public:
     unsigned GetTreeControlId() const;
     unsigned GetTreeManagerId() const;
-    const c6::PlotCoord & GetTargetPoint() const;
+    const Simulation::PlotCoord & GetTargetPoint() const;
     const GameCore::PlayerTypes GetEnemyPlayer() const;
     const GameCore::AI::AiTargetType GetTargetType() const;
     int GetCombatStrength() const;
@@ -37,7 +37,7 @@ public:
     // XP2 declaration 0x214f3c0
     void ForceReadiness();
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::c6::FAutoArchive & GetAutoArchive();
+    ::FAutoArchive & GetAutoArchive();
 private:
     void InitArchive();
 public:
@@ -61,14 +61,14 @@ public:
 private:
     // XP2 declaration 0x215de60
     // DWARF: static void SyncTeamDefs(FAutoVariableBase * teams);
-    static void SyncTeamDefs(::c6::FAutoVariableBase * teams);
+    static void SyncTeamDefs(::FAutoVariableBase * teams);
 public:
     void InitializeTeamDefs();
     Operation();
     ~Operation();
     void Uninitialize();
-    bool Initialize(GameCore::Player::Instance * player, unsigned id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const c6::PlotCoord & target, const c6::PlotCoord & rally);
-    void SetTargetAndRallyPoints(const c6::PlotCoord & target, const c6::PlotCoord & rally);
+    bool Initialize(GameCore::Player::Instance * player, unsigned id, const GameCore::AI::Operation::OperationDef & def, GameCore::PlayerTypes enemy, const Simulation::PlotCoord & target, const Simulation::PlotCoord & rally);
+    void SetTargetAndRallyPoints(const Simulation::PlotCoord & target, const Simulation::PlotCoord & rally);
     void UpdateEnemyInfo();
     void UpdateUnits(bool lockTeamUnits, bool clearNewUnits);
     // XP2 declaration 0x2162f10
@@ -112,13 +112,13 @@ public:
     void SetWarReady(bool ready);
 
     static const int AI_OPERATION_LOGGING = 1377008191;
-    c6::FAutoArchiveClassContainer<Operation> m_syncArchive{*this, "AI::Operation"};
+    FAutoArchiveClassContainer<Operation> m_syncArchive{*this, "AI::Operation"};
     Player::Instance* m_player{};
     OperationDef m_opDefinition;
     unsigned m_controlId{UINT32_MAX};
     std::vector<OperationTeam> m_teams;
     OperationTarget m_target;
-    c6::PlotCoord m_rallyPoint = c6::PlotCoord::Default();
+    Simulation::PlotCoord m_rallyPoint = Simulation::PlotCoord::Default();
     int m_blockedTurns{};
     OperationTarget m_backupTarget;
     bool m_forceTargetSwitch{};

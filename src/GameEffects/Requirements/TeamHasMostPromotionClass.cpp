@@ -5,7 +5,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2393b80
 void TeamHasMostPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -157,7 +157,7 @@ bool TeamHasMostPromotionClass::CheckUnitCount(int& count, std::vector<const std
 }
 
 // Linux XP2 RVA 0x2393ec0
-bool TeamHasMostPromotionClass::OnInitialize(const Parameters& parameters) {
+bool TeamHasMostPromotionClass::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     Disconnect(handles_);
     const auto args = data_.Arguments(parameters);
     m_promotionClass = args.GetStringValue("PromotionClass", "");
@@ -180,22 +180,22 @@ bool TeamHasMostPromotionClass::OnInitialize(const Parameters& parameters) {
 TeamHasMostPromotionClass::~TeamHasMostPromotionClass() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x23942b0
-State TeamHasMostPromotionClass::Test() {
+GameEffects::RequirementState TeamHasMostPromotionClass::Test() {
     int count;
     std::vector<const std::vector<int>*> tied;
-    if (!CheckUnitCount(count, tied)) return NotMet;
-    if (tied.empty()) return Met;
+    if (!CheckUnitCount(count, tied)) return GameEffects::RequirementState::NotMet;
+    if (tied.empty()) return GameEffects::RequirementState::Met;
     const auto subject = data_.TeamPlayers(GetSubject());
     const int score = static_cast<int>(CountTeamScore(subject));
     for (auto it = tied.begin(); it != tied.end();) {
         const int other = static_cast<int>(CountTeamScore(*it));
-        if (other > score) return NotMet;
+        if (other > score) return GameEffects::RequirementState::NotMet;
         if (other < score) it = tied.erase(it);
         else ++it;
     }
     const int lowest = FindLowestPlayerID(subject);
-    for (auto* team : tied) if (FindLowestPlayerID(team) < lowest) return NotMet;
-    return Met;
+    for (auto* team : tied) if (FindLowestPlayerID(team) < lowest) return GameEffects::RequirementState::NotMet;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x2394480
@@ -229,9 +229,9 @@ unsigned TeamHasMostPromotionClass::CountPromotionClass(const std::vector<int>* 
 void TeamHasMostPromotionClass::OnGameTurnStarted() { Invalidate(); }
 
 // Linux XP2 RVA 0x2394610
-void TeamHasMostPromotionClass::OnUnitCreatedOrDestroyed(const initialization::StartingUnit* unit) {
+void TeamHasMostPromotionClass::OnUnitCreatedOrDestroyed(const GameCore::Unit::Instance* unit) {
     const auto* promotion = data_.PromotionClass(unit);
     if (promotion && m_promotionClass == promotion) Invalidate();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

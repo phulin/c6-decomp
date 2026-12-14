@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Resource_Harvest.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -17,7 +17,7 @@ void Resource_Harvest::SetResourceType(const char* resourceType) {
 // Linux XP2 RVA 0x2215e40
 void Resource_Harvest::SetYieldType(const char* yieldType) {
     m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
+    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
 }
 
 // Linux XP2 RVA 0x226c960

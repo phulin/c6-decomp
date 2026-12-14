@@ -11,15 +11,15 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::growth_effects;
+using namespace Simulation;
+using namespace Simulation::GrowthEffects;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
 template<class Effect>
-void counter(Record& city, Id& field, const char* reason) {
+void counter(GameCore::City::Instance& city, Id& field, const char* reason) {
     Effect effect;
     field = 7;
     check(effect.Initialize(-257) && effect.amount == -2 && effect.Apply(city) && field == 5, reason);
@@ -29,88 +29,88 @@ void counter(Record& city, Id& field, const char* reason) {
 }
 
 void housing() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
     auto& h = city.growth.housing;
-    counter<AdjustBuildingHousing>(city, h.building_adjustment, "building housing");
-    counter<AdjustImprovementHousing>(city, h.improvement_adjustment, "improvement housing");
-    counter<AdjustCityHousingFromGreatPeople>(city, h.great_people, "Great Person housing");
-    counter<AdjustCityHousingFromGreatWorks>(city, h.great_works, "Great Work housing");
-    counter<AdjustPolicyHousing>(city, h.civics, "policy housing");
-    counter<AdjustWaterHousing>(city, h.water_adjustment, "water housing");
-    counter<AdjustCityHousingPerDistrict>(city, h.housing_per_district, "housing per district");
+    counter<GameEffects::Effects::AdjustBuildingHousing>(city, h.building_adjustment, "building housing");
+    counter<GameEffects::Effects::AdjustImprovementHousing>(city, h.improvement_adjustment, "improvement housing");
+    counter<GameEffects::Effects::AdjustCityHousingFromGreatPeople>(city, h.great_people, "Great Person housing");
+    counter<GameEffects::Effects::AdjustCityHousingFromGreatWorks>(city, h.great_works, "Great Work housing");
+    counter<GameEffects::Effects::AdjustPolicyHousing>(city, h.civics, "policy housing");
+    counter<GameEffects::Effects::AdjustWaterHousing>(city, h.water_adjustment, "water housing");
+    counter<GameEffects::Effects::AdjustCityHousingPerDistrict>(city, h.housing_per_district, "housing per district");
     city.ChangeHousingPerDistrict(INT32_MAX);
     city.ChangeHousingPerDistrict(1);
     check(city.GetHousingPerDistrict() == INT32_MIN, "per district wraps");
     city.ChangeHousingPerDistrict(INT32_MIN);
     h.district_count = 3;
-    AdjustCityHousingPerDistrict districts;
-    AdjustCityHousingFromGreatPeople grant;
+    GameEffects::Effects::AdjustCityHousingPerDistrict districts;
+    GameEffects::Effects::AdjustCityHousingFromGreatPeople grant;
     check(districts.Initialize(511) && districts.Apply(city) && grant.Initialize(512) && grant.Apply(city) &&
-          CityGrowth::GetHousing(city.growth) == 7, "dry city with three districts and a Great Person");
-    check(districts.Remove(city) && grant.Remove(city) && CityGrowth::GetHousing(city.growth) == 2,
+          GameCore::City::Growth::GetHousing(city.growth) == 7, "dry city with three districts and a Great Person");
+    check(districts.Remove(city) && grant.Remove(city) && GameCore::City::Growth::GetHousing(city.growth) == 2,
           "remove contributions");
 }
 
 void amenities() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
     auto& a = city.growth.amenities;
-    counter<AdjustCityAmenitiesFromCityStates>(city, a.city_states, "city-state amenities");
-    counter<AdjustCityAmenitiesFromGreatPeople>(city, a.great_people, "Great Person amenities");
-    counter<AdjustCityAmenitiesFromReligion>(city, a.religion, "religious amenities");
-    counter<AdjustPolicyAmenity>(city, a.civics, "policy amenity");
-    counter<AdjustImprovementAmenity>(city, a.improvements, "improvement amenity");
-    counter<AdjustTraitAmenity>(city, a.traits, "trait amenity");
-    counter<AdjustNaturalWonderAmenity>(city, a.natural_wonders, "natural wonder amenity");
-    check(AdjustNaturalWonderAmenity{}.SupportsRemove(), "natural wonder removal");
-    AdjustReligionAmenitiesForMinimumFollowers religion;
+    counter<GameEffects::Effects::AdjustCityAmenitiesFromCityStates>(city, a.city_states, "city-state amenities");
+    counter<GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople>(city, a.great_people, "Great Person amenities");
+    counter<GameEffects::Effects::AdjustCityAmenitiesFromReligion>(city, a.religion, "religious amenities");
+    counter<GameEffects::Effects::AdjustPolicyAmenity>(city, a.civics, "policy amenity");
+    counter<GameEffects::Effects::AdjustImprovementAmenity>(city, a.improvements, "improvement amenity");
+    counter<GameEffects::Effects::AdjustTraitAmenity>(city, a.traits, "trait amenity");
+    counter<GameEffects::Effects::AdjustNaturalWonderAmenity>(city, a.natural_wonders, "natural wonder amenity");
+    check(GameEffects::Effects::AdjustNaturalWonderAmenity{}.SupportsRemove(), "natural wonder removal");
+    GameEffects::Effects::AdjustReligionAmenitiesForMinimumFollowers religion;
     const std::array followers{3, 2, 8};
     a.followers = followers;
     check(religion.Initialize(513, 800) && religion.Apply(city) && a.per_qualifying_religion == 2 &&
-          a.minimum_followers == 3 && CityGrowth::GetAmenitiesFromReligion(a) == 4,
+          a.minimum_followers == 3 && GameCore::City::Growth::GetAmenitiesFromReligion(a) == 4,
           "two qualifying religions, including exact minimum");
-    AdjustCityEntertainment show;
+    GameEffects::Effects::AdjustCityEntertainment show;
     check(show.Initialize(511) && !show.SupportsRemove() && !show.Apply(city) &&
-          CityGrowth::GetAmenities(city.growth, Economic{100}) == 5, "false result after entertainment change");
+          GameCore::City::Growth::GetAmenities(city.growth, Economic{100}) == 5, "false result after entertainment change");
     check(!show.Remove(city) && !a.entertainment_adjustment && religion.Remove(city) &&
           !a.minimum_followers && !a.per_qualifying_religion, "both removal mutations");
 }
 
 void flags() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
     auto& player = f.cities.players.at(0);
     auto& h = city.growth.housing;
     auto& a = city.growth.amenities;
-    AdjustCitiesFreshWaterBonus water;
+    GameEffects::Effects::AdjustCitiesFreshWaterBonus water;
     check(water.Initialize() && water.Apply(player) && !player.HasCitiesFreshWaterHousingBonus() &&
           water.Remove(player) && player.HasCitiesFreshWaterHousingBonus(), "inverse of default false");
     check(water.Initialize(true) && water.Apply(player) && player.HasCitiesFreshWaterHousingBonus() &&
           water.Remove(player) && !player.HasCitiesFreshWaterHousingBonus(), "setter ignores previous value");
-    AdjustNoFreshWaterHousing dry;
+    GameEffects::Effects::AdjustNoFreshWaterHousing dry;
     h.fresh_water = true;
-    check(CityGrowth::GetHousingFromWater(h) == 5 && dry.Initialize(true) && dry.Apply(city) &&
-          CityGrowth::GetHousingFromWater(h) == 2 && dry.Remove(city) && h.no_fresh_water_housing == 2,
+    check(GameCore::City::Growth::GetHousingFromWater(h) == 5 && dry.Initialize(true) && dry.Apply(city) &&
+          GameCore::City::Growth::GetHousingFromWater(h) == 2 && dry.Remove(city) && h.no_fresh_water_housing == 2,
           "fresh water suppression increments even on removal");
     check(dry.Initialize() && dry.Apply(city) && dry.Remove(city) && h.no_fresh_water_housing == 4,
           "underlying no-housing change ignores sign");
-    AdjustAddAmenityPerAdjacentLuxury luxury;
+    GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury luxury;
     a.adjacent_luxury_plots = 3;
     check(luxury.Initialize() && luxury.Apply(city) && a.add_per_adjacent_luxury == -1 &&
           luxury.Remove(city) && !a.add_per_adjacent_luxury, "false subtracts one stack");
-    check(luxury.Initialize(true) && luxury.Apply(city) && CityGrowth::GetAmenitiesFromLuxuries(a) == 3 &&
-          luxury.Remove(city) && !CityGrowth::GetAmenitiesFromLuxuries(a), "adjacent luxury activation");
+    check(luxury.Initialize(true) && luxury.Apply(city) && GameCore::City::Growth::GetAmenitiesFromLuxuries(a) == 3 &&
+          luxury.Remove(city) && !GameCore::City::Growth::GetAmenitiesFromLuxuries(a), "adjacent luxury activation");
 }
 
 void districts() {
-    test::ConstructionFixture f;
-    district_placement::World world{f.world, {}};
-    plot_yield::DistrictState state{};
+    Test::ConstructionFixture f;
+    DistrictConstruction::World world{f.world, {}};
+    PlotYield::DistrictState state{};
     DistrictWork work{state, f.p->index};
     work.SetCity(f.city);
-    AdjustDistrictAmenity amenity;
-    AdjustDistrictHousing housing;
+    GameEffects::Effects::AdjustDistrictAmenity amenity;
+    GameEffects::Effects::AdjustDistrictHousing housing;
     check(amenity.Initialize(511) && amenity.Apply(work, world) && f.city.growth.amenities.districts == 1 &&
           housing.Initialize(-1) && housing.Apply(work, world) && f.city.growth.housing.district_adjustment == -1,
           "district resolves current owning city");
@@ -118,31 +118,31 @@ void districts() {
           housing.Remove(work, world) && !f.city.growth.housing.district_adjustment, "district removal");
 
     const std::array copies{RegionalBuilding{.distance = 5, .instance = &work}};
-    const std::array buildings{GrowthBuilding{.entertainment = 1, .regional_range = 3, .regional_copies = copies}};
+    const std::array buildings{GameCore::Definition::Building_XP2{.entertainment = 1, .regional_range = 3, .regional_copies = copies}};
     const std::array districts{DistrictEntertainment{0, 0, true, false, &work}};
     auto& sources = f.city.growth;
     sources.amenities.district_entertainment = districts;
     sources.buildings = buildings;
-    AdjustDistrictExtraEntertainment local;
-    AdjustDistrictExtraRegionalEntertainment extra;
-    AdjustDistrictExtraRegionalRange range;
+    GameEffects::Effects::AdjustDistrictExtraEntertainment local;
+    GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment extra;
+    GameEffects::Effects::AdjustDistrictExtraRegionalRange range;
     check(local.Initialize(257) && local.Apply(work) && work.GetExtraEntertainment() == 1 &&
           extra.Initialize(768) && extra.Apply(work) && work.GetExtraRegionalEntertainment() == 3 &&
-          CityGrowth::GetAmenitiesFromEntertainment(sources) == 1, "only local bonus before extending range");
+          GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 1, "only local bonus before extending range");
     check(range.Initialize(520) && range.Apply(work) && work.GetExtraRegionalRange() == 2 &&
-          CityGrowth::GetAmenitiesFromEntertainment(sources) == 5, "regional boost reaches bound city");
-    check(extra.Remove(work) && CityGrowth::GetAmenitiesFromEntertainment(sources) == 2 &&
-          range.Remove(work) && local.Remove(work) && CityGrowth::GetAmenitiesFromEntertainment(sources) == 0,
+          GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 5, "regional boost reaches bound city");
+    check(extra.Remove(work) && GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 2 &&
+          range.Remove(work) && local.Remove(work) && GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 0,
           "range and both entertainment counters revert");
 }
 
 void lake() {
-    test::ConstructionFixture f;
-    AdjustCityEntertainmentFromWonderAdjacentNextToLake effect;
+    Test::ConstructionFixture f;
+    GameEffects::Effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake effect;
     check(!effect.Initialize() && effect.Initialize(0) && !effect.Apply(f.city, f.world), "no building site");
     f.city.buildings.SetBuildingLocation(0, f.p->index, nullptr);
     f.cities.landmass_sizes = {{7, 9}, {8, 10}};
-    auto water = [&](const Map::Plot* plot, int mass) {
+    auto water = [&](const GameCore::Map::IInstance::Plot* plot, int mass) {
         f.cities.plots[plot->index].landmass = mass;
         f.yields.plots[plot->index].terrain = 1;
     };
@@ -160,14 +160,14 @@ void lake() {
 }
 
 void growth() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
     city.city.population = 1;
-    AdjustCityGrowth bonus;
+    GameEffects::Effects::AdjustCityGrowth bonus;
     const GrowthInputs inputs{3 * 256, 5, 1};
     check(bonus.Initialize(10 * 256 + 255) && bonus.amount == 10 && bonus.Apply(city) &&
           city.GetGrowth().other_growth_q8 == 25 &&
-          CityGrowth::GetOverallGrowthModifier(city.city, inputs, Economic{100}) == 281,
+          GameCore::City::Growth::GetOverallGrowthModifier(city.city, inputs, Economic{100}) == 281,
           "percent converted through float after arithmetic shift");
     check(bonus.Remove(city) && city.GetGrowth().other_growth_q8 == -1, "negative percent rounds down");
     check(bonus.Initialize(-1) && bonus.Apply(city) && city.GetGrowth().other_growth_q8 == -4 &&
@@ -175,11 +175,11 @@ void growth() {
 }
 
 void happiness() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.cities.BindPlotYields(f.yields);
     f.cities.Initialize(f.city, {});
     auto& rates = f.city.yields.value();
-    AdjustCityHappinessYield effect;
+    GameEffects::Effects::AdjustCityHappinessYield effect;
     check(effect.Initialize() && effect.happiness == Happiness::None && effect.yield == -1 &&
           !effect.amount, "missing definition defaults");
     check(effect.Initialize(Happiness::Happy, 2, 513) && effect.Apply(f.city) &&
@@ -194,7 +194,7 @@ void happiness() {
 }
 
 void population() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
     city.city.population = city.citizens.unassigned = 3;
     PopulationEffects effects{city.citizens};
@@ -205,11 +205,11 @@ void population() {
               "citizen update before signal");
         deltas.push_back(delta);
     };
-    auto bind = [&](Record& record) {
+    auto bind = [&](GameCore::City::Instance& record) {
         check(&record == &city, "callback resolved owning city");
         return &effects;
     };
-    AdjustCityPopulation direct;
+    GameEffects::Effects::AdjustCityPopulation direct;
     direct.effects = bind;
     check(direct.Initialize(511) && direct(city) && city.city.population == 4 &&
           direct.Remove(city) && city.city.population == 3 && deltas == std::vector{1, -1},
@@ -219,9 +219,9 @@ void population() {
           "player validity and occupied city slot independent of serial");
     check(EditCity(f.builder, city.GetComponentID()) == &city && !EditCity(f.builder, {}) &&
           !EditCity(f.builder, {0, 2, UINT32_MAX}), "component validity");
-    AdjustPopulationFromPlot plot;
-    auto owner = std::make_shared<modifiers::ModifierObject>(7);
-    const std::weak_ptr<modifiers::ModifierObject> retained = owner;
+    GameEffects::Effects::AdjustPopulationFromPlot plot;
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(7);
+    const std::weak_ptr<GameEffects::Objects::ModifierObject> retained = owner;
     check(plot.Initialize(-257, owner) && plot.amount == -2, "resolved plot delta");
     owner.reset();
     check(!retained.expired() && !plot.Apply(f.builder, std::nullopt, bind) &&
@@ -235,18 +235,18 @@ void population() {
           "no undo and replacement drops retained modifier reference");
 
     auto& player = f.cities.players.at(0);
-    AdjustExtraStartingPopulationOffHomeContinent start;
+    GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent start;
     check(start.Initialize(769) && start.Apply(player) && player.GetExtraStartingPopulationOffHomeContinent() == 3 &&
           start.Remove(player) && !player.GetExtraStartingPopulationOffHomeContinent(), "new city adjustment");
-    city_transfer::CityRules rules;
-    AdjustPopulationAfterConquest capture;
+    CityTransfer::CityRules rules;
+    GameEffects::Effects::AdjustPopulationAfterConquest capture;
     check(capture.Initialize(60 * 256 + 1) && capture.Apply(rules) &&
           rules.CityPopulationAfterConquest(8, {}) == 4 && capture.Remove(rules) &&
           rules.population_after_conquest == 60, "conquest removal calls setter with ignored zero");
 }
 
 void training() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& record = f.city;
     auto& queue = record.queue;
     record.city.population = 3;
@@ -265,8 +265,8 @@ void training() {
         BuildProgressStatus status;
         check(queue.CheckIfUnitFinished({1}, status) && status.finished, "unit completion");
     };
-    AdjustCitySettlerConsumePop settler;
-    AdjustCityPopulationCreateUnit grant;
+    GameEffects::Effects::AdjustCitySettlerConsumePop settler;
+    GameEffects::Effects::AdjustCityPopulationCreateUnit grant;
     check(grant.Initialize() && grant.unit == -1 && !grant.amount &&
           grant.Initialize(513, 1) && grant.Apply(record) && units.GetPopulationUnitCreated(1) == 2 &&
           units.GetPopulationUnitCreated(0) == 0, "per-unit adjustment and default definition");
@@ -280,13 +280,13 @@ void training() {
     check(settler.Initialize(true) && settler.Apply(record) && settler.Remove(record) &&
           !record.GetSettlerConsumePop(), "removal stores inverse");
 
-    Treasury treasury{0};
+    GameCore::Player::Treasury treasury{0};
     treasury.SetGoldBalance(500 * 256);
-    religion::FaithInputs faith{f.faith};
+    Simulation::Religion::FaithInputs faith{f.faith};
     CityPurchase purchase{queue, record.GetID(), treasury, f.grants.State(0).religion, faith, f};
     player.entries[1].cost = 41;
     units.create_unit = [](Id, Id) { return 12u; };
-    const PurchaseRequest request{BuildQueueNode{{ProductionKind::unit, 1}}, PurchaseYield::gold};
+    const PurchaseRequest request{GameCore::City::BuildQueueNode{{ProductionKind::unit, 1}}, PurchaseYield::gold};
     check(grant.Apply(record) && purchase.Start(request) && record.city.population == 6,
           "purchase sees the live per-unit change and waived settler cost");
     check(grant.Remove(record) && settler.Apply(record) && purchase.Start(request) &&
@@ -294,31 +294,31 @@ void training() {
 }
 
 void power() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& city = f.city;
     auto& state = city.turn.power;
     const std::array names{"GEOTHERMAL", "SOLAR", "WATER", "WIND", "MISC"};
     for (Id i = 0; i < 5; ++i) {
         const auto name = std::string("FREE_POWER_SOURCE_") + names[i];
-        check(NameToFreePowerSourceType(initialization::MakeHash(name.c_str())) == i, "source hash");
+        check(NameToFreePowerSourceType(GameCore::Utilities::MakeHash(name.c_str())) == i, "source hash");
     }
     check(NameToFreePowerSourceType(0) == -1, "unknown source");
     std::vector<bool> signals;
     PowerRules rules;
     rules.signal = [&](bool first) { signals.push_back(first); };
     const PowerTarget wind{&city, f.p->location};
-    AdjustCityFreePower supply;
+    GameEffects::Effects::AdjustCityFreePower supply;
     check(supply.Initialize() && supply.source == -1 && !supply.amount &&
           supply.Initialize(513, "FREE_POWER_SOURCE_WIND") && supply.amount == 2 && supply.source == 3 &&
           !supply.Apply({}, rules) && !supply.Remove({}, rules) && signals.empty(),
           "missing interface or city has no effect");
     check(supply.Apply(wind, rules) && state.GetFreePower() == 512 &&
-          state.free_sources == std::vector{FreePowerSource{512, 3, 1, f.p->location}},
+          state.free_sources == std::vector{GameCore::City::FreePowerSource{512, 3, 1, f.p->location}},
           "free power source carries target plot");
-    AdjustCityRequiredPower demand;
+    GameEffects::Effects::AdjustCityRequiredPower demand;
     check(demand.Initialize(3 * 256 + 1) && demand.Apply(city, rules) &&
           state.GetRequiredPower() == 768 && state.GetMissingPower() == 256, "whole demand becomes Q8");
-    AdjustModifiedFreePowerInCity multiplier;
+    GameEffects::Effects::AdjustModifiedFreePowerInCity multiplier;
     check(multiplier.Initialize(50 * 256 + 255) && multiplier.SupportsRemove() &&
           multiplier.Apply(city, rules) && state.GetModifiedFreePower() == 50 &&
           state.IsFullyPowered({city.buildings, city.queue, rules}), "percentage closes shortage");
@@ -327,7 +327,7 @@ void power() {
           !state.GetFreePower() && !state.free_sources.front().count, "demand and supply removal");
     check(signals == std::vector{true, false, false, false, false, false}, "each edit recalculates live power");
     check(supply.Initialize(256, "unknown") && supply.Apply({&city}, rules) &&
-          state.free_sources.back() == FreePowerSource{256, -1, 1, PlotCoord::Default()} &&
+          state.free_sources.back() == GameCore::City::FreePowerSource{256, -1, 1, PlotCoord::Default()} &&
           supply.Remove({&city}, rules) && !state.GetFreePower(), "missing plot uses invalid coordinate");
 }
 } // namespace

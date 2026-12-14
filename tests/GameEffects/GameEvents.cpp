@@ -13,19 +13,19 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::modifiers;
+using namespace Simulation;
+using namespace Simulation::Modifiers;
 
-struct Token : ModifierObject {
-    Token(Id key, bool temp = false) : ModifierObject(0), key(key) { temporary = temp; }
-    bool Equal(const ModifierObject& other) const override {
+struct Token : GameEffects::Objects::ModifierObject {
+    Token(Id key, bool temp = false) : GameEffects::Objects::ModifierObject(0), key(key) { temporary = temp; }
+    bool Equal(const GameEffects::Objects::ModifierObject& other) const override {
         return key == static_cast<const Token&>(other).key;
     }
     Id key;
 };
 
 void pool() {
-    ObjectPool pool;
+    GameEffects::ObjectPool pool;
     check(pool.GetNextInstanceId() == 1 && pool.GetObjects().empty(), "empty pool");
     auto first = pool.Share(std::make_shared<Token>(1));
     auto second = pool.Share(std::make_shared<Token>(2));
@@ -52,14 +52,14 @@ void pool() {
 
 void movement_signals() {
     GameEventHandler::Movement moved;
-    initialization::StartingUnit a{4, 1, 27}, b{4, 1, 28}, c{1, 1, 27};
+    GameCore::Unit::Instance a{4, 1, 27}, b{4, 1, 28}, c{1, 1, 27};
     std::string trace;
     {
         GameEventHandler events;
         events.BindMovement(moved);
         events.Listen([&] { trace += moved.Empty() ? 'X' : '!'; });
         events.Listen([&] { trace += 'Y'; });
-        auto off = events.WhenUnitMoves(unit_lifetime::GetComponentID(a),
+        auto off = events.WhenUnitMoves(UnitLifetime::GetComponentID(a),
             [&](const auto& unit, PlotCoord from, PlotCoord to) {
                 check(&unit == &a && from == PlotCoord{2, 3} && to == PlotCoord{4, 5}, "movement data");
                 trace += 'U';
@@ -79,16 +79,16 @@ void movement_signals() {
 
 struct HookFixture : OwnerFixture {
     std::string trace;
-    ModifierSystem system;
+    GameEffects::ModifierSystem system;
     EventRules rules{objects, system};
-    collections::Roster roster{};
-    requirements::CitySignals signals;
+    Collections::Roster roster{};
+    Requirements::CitySignals signals;
     GameEventHandler events;
 
     HookFixture() {
         auto collection = std::make_shared<CollectionFactory>();
         collection->create = [](const Object& target) {
-            auto owner = std::make_shared<Owner>();
+            auto owner = std::make_shared<GameEffects::Collections::Owner>();
             owner->Initialize(target);
             return owner;
         };
@@ -103,9 +103,9 @@ struct HookFixture : OwnerFixture {
             return e;
         };
         system.GetLibrary().factories[12] =
-            std::make_shared<DynamicModifierFactory>(Resolve{}, collection, effect);
+            std::make_shared<GameEffects::Factories::DynamicModifierFactory>(Resolve{}, collection, effect);
         for (auto name : {"A", "B", "C", "D", "E", "F", "G"}) {
-            auto def = std::make_shared<SimpleModifierDefinition>();
+            auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
             def->id = name;
             def->type = name[0] == 'B' ? 99 : 12;
             system.AddModifierDefinition(def);
@@ -117,15 +117,15 @@ struct HookFixture : OwnerFixture {
 
 void alliances() {
     HookFixture f;
-    diplomacy::DiplomaticRelations relations{2};
-    diplomacy::PlayerDiplomacy players[2];
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy players[2];
     for (Id i = 0; i < 2; ++i) {
         players[i].player = i;
         relations.players[i] = &players[i];
     }
     relations.level_two = 10;
     relations.level_three = 20;
-    const collections::AllianceReference ref{0, 1, 4};
+    const Collections::AllianceReference ref{0, 1, 4};
     auto owner = ev::MakeObject(f.objects, ref);
     AllianceEffects effects{f.system, relations, f.objects,
         {{4, 2, "C"}, {3, 1, "D"}, {4, 1, "B"}, {4, 1, "A"}, {4, 3, "G"}}};
@@ -134,7 +134,7 @@ void alliances() {
         f.trace += '-';
     });
     auto& e = f.events;
-    for (auto key : {collections::AllianceReference{-1, 1, 4}, {0, -1, 4}, {0, 1, -1}}) {
+    for (auto key : {Collections::AllianceReference{-1, 1, 4}, {0, -1, 4}, {0, 1, -1}}) {
         e.OnAllianceStarted_AttachGameEffects(effects, key);
         e.OnAllianceEnded_DetachGameEffects(effects, key);
     }
@@ -201,8 +201,8 @@ void annexation() {
     check(f.objects.pool.GetNextInstanceId() == 1, "bare plot ignored");
     f.tile.improvement = 0;
     f.objects.rules[{ev::Source::improvement, 0}] = {42, {"C", "A"}};
-    auto old = f.objects.pool.Share(std::make_shared<ev::ImprovementObject>(f.objects,
-        ev::ImprovementReference{f.cities, &f.p, 0}));
+    auto old = f.objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(f.objects,
+        GameEffects::ImprovementReference{f.cities, &f.p, 0}));
     old->GetOnDestroyed().Subscribe([&](const Object&) { f.trace += '-'; });
     f.cities.plots.at(f.p.index).purchased = WorkerCityID{1, 25};
     e.OnPlotAnnexed_ReapplyGameEffects(rules, f.p, f.key);
@@ -210,8 +210,8 @@ void annexation() {
     f.defs.improvements.push_back({42});
     e.BindAnnexation(rules, f.signals);
     f.signals.plot_annexed.Emit(1, nullptr, &f.p, f.key);
-    const auto current = f.objects.pool.Share(std::make_shared<ev::ImprovementObject>(f.objects,
-        ev::ImprovementReference{f.cities, &f.p, 0}));
+    const auto current = f.objects.pool.Share(std::make_shared<GameEffects::Objects::Improvement>(f.objects,
+        GameEffects::ImprovementReference{f.cities, &f.p, 0}));
     check(f.trace == "--AC" && f.count(current) == 2 && !f.count(old), "old city then live improvement");
     f.objects.rules.clear();
     f.cities.plots.at(f.p.index).purchased = f.key;
@@ -221,14 +221,14 @@ void annexation() {
 
 void activation() {
     HookFixture f;
-    great_people::GreatPeople people{.individuals = {{0, 0}}};
-    relics::Rules rules;
-    relics::Culture culture{f.gameplay, rules, 31};
-    great_people::GreatActivation state{people, f.cities, culture};
+    GameCore::Game::GreatPeople people{.individuals = {{0, 0}}};
+    Relics::Rules rules;
+    Relics::Culture culture{f.gameplay, rules, 31};
+    GreatPeople::GreatActivation state{people, f.cities, culture};
     state.actions.resize(1);
     const ZoningDefinition definitions[1]{};
     const Id replacements[] = {f.state.type};
-    PlayerDistrictProduction districts{definitions, {}};
+    GameCore::Player::Districts districts{definitions, {}};
     districts.build_districts = replacements;
     state.districts[0] = &districts;
     state.actions[0].district = 0;
@@ -361,22 +361,22 @@ void registration() {
     auto& player = f.game.players[0];
     player.ever_alive = true;
     GameEventHandler::Movement moved;
-    great_people::GreatPeople people{.individuals = {{0, 0}}};
-    relics::Rules rules;
-    relics::Culture culture{f.gameplay, rules, 31};
-    great_people::GreatActivation activation{people, f.cities, culture};
-    diplomacy::DiplomaticRelations relations{2};
-    diplomacy::PlayerDiplomacy players[2];
+    GameCore::Game::GreatPeople people{.individuals = {{0, 0}}};
+    Relics::Rules rules;
+    Relics::Culture culture{f.gameplay, rules, 31};
+    GreatPeople::GreatActivation activation{people, f.cities, culture};
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy players[2];
     for (Id i = 0; i < 2; ++i) {
         players[i].player = i;
         relations.players[i] = &players[i];
     }
     auto game = ev::MakeGameObject(f.objects, 0, 0);
     auto commemoration = f.objects.MakeObject(&player, 5, 42);
-    auto alliance = ev::MakeObject(f.objects, collections::AllianceReference{0, 1, 4});
+    auto alliance = ev::MakeObject(f.objects, Collections::AllianceReference{0, 1, 4});
     AllianceEffects effects{f.system, relations, f.objects, {{4, 1, "A"}}};
-    const quests::CommemorationDefinition rows[]{{42, {"G"}}};
-    quests::CommemorationEffects commemorations{f.system, rows, [&](Id id, Id subtype, Id hash) {
+    const Quests::CommemorationDefinition rows[]{{42, {"G"}}};
+    Quests::CommemorationEffects commemorations{f.system, rows, [&](Id id, Id subtype, Id hash) {
         return f.objects.MakeObject(f.game.EditValidPlayer(id), subtype, hash);
     }};
     auto subscriptions = [&](bool active) {
@@ -438,8 +438,8 @@ void registration() {
         check(!f.count(alliance) && f.count(game) == 1 && f.count(commemoration) == 1,
               "live relation end and commemoration");
         s.commemoration_ended.Emit(42, 0);
-        village::GoodyHut hut{f.grants};
-        village::SubType row{1, 2};
+        GameCore::Player::Goody_Hut hut{f.grants};
+        Village::SubType row{1, 2};
         row.modifiers.push_back([&](auto&, const auto& target) {
             check(target.unit == &f.unit, "goody hut receives live unit");
             f.trace += 'H';

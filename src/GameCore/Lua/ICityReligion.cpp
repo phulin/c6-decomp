@@ -75,7 +75,7 @@ int32_t ICityReligion::lRemovePressureOneReligion(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca6340
 int32_t ICityReligion::lGetMajorityReligion(lua_State* L) {
-    return BasicLuaMethod(L, &c6::religion::CityReligion::GetMajorityReligion);
+    return BasicLuaMethod(L, &GameCore::City::Religion::GetMajorityReligion);
 }
 
 // XP2 pending 0x2ca6350

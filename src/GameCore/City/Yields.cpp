@@ -11,7 +11,7 @@
 #include <array>
 #include <tuple>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 using Index = CityYields::Index;
 using Hash = CityYields::Hash;
@@ -32,7 +32,7 @@ Index multiply(Index a, Index b) {
     return static_cast<Index>((std::int64_t{a} * b) >> 8);
 }
 
-Index sum_rows(const std::vector<plot_yield::Change>& rows, Index yield) {
+Index sum_rows(const std::vector<PlotYield::Change>& rows, Index yield) {
     Index total = 0;
     for (const auto& row : rows) {
         if (row.yield != -1 && row.yield == yield) total = add(total, row.amount);
@@ -58,13 +58,13 @@ void remove_adjustment(std::vector<BuildingAdjustment>& rows, BuildingAdjustment
     rows.pop_back();
 }
 
-const DistrictWork* placed(const plot_yield::Rules& rules, Index plot) {
+const DistrictWork* placed(const GameCore::Map::Improvement::Yields& rules, Index plot) {
     if (!rules.map.GetPlot(plot)) return nullptr;
     const auto* state = rules.plots.at(plot).district;
     return state ? state->instance : nullptr;
 }
 
-Index district_value(const CityYields& city, const plot_yield::DistrictState& state, Index yield) {
+Index district_value(const CityYields& city, const PlotYield::DistrictState& state, Index yield) {
     if (state.instance && state.instance->yields) return state.instance->yields->GetYield(yield);
     return city.district_yield(state, yield);
 }
@@ -77,7 +77,7 @@ GameAttribute zero_yield() {
 
 } // namespace
 
-Index CityYields::GetPlotWorkers(const Map::Plot& plot) const {
+Index CityYields::GetPlotWorkers(const GameCore::Map::IInstance::Plot& plot) const {
     if (citizens.parent) return citizens.GetPlotWorkers(rules.map, &plot);
     // Standalone yield inputs can supply an index list without a parent city.
     const auto found = std::ranges::find(state.plots, plot.index);
@@ -340,7 +340,7 @@ Index CityYields::CalculateRegionalYield(Index type, Index yield, Index& sum_q8)
     Index best = 0;
     sum_q8 = 0;
     const auto& def = buildings.at(type);
-    const auto visit = [&](const plot_yield::CityState& source) {
+    const auto visit = [&](const PlotYield::CityState& source) {
         const auto* owned = source.buildings;
         if (!owned || !owned->HasBuilding(type) || owned->IsPillaged(type) || !def.valid) return;
         const auto plot = owned->GetBuildingLocation(type);
@@ -820,7 +820,7 @@ GameAttribute CityYields::CalculateYield(Index yield, Hash kind) const {
     modifier = add(modifier, GetPowerYieldModifier(yield));
     if (yield != rules.defs.types.food) {
         modifier = add(modifier, GetHappinessNonFoodYieldModifier(happiness, yield));
-        const auto level = CityGrowth::GetLoyaltyLevel(loyalty_q8);
+        const auto level = GameCore::City::Growth::GetLoyaltyLevel(loyalty_q8);
         constexpr std::array loyalty_percent{-100, -50, -25, 0};
         if (level != -1) modifier = add(modifier, q8(loyalty_percent[level]));
     }
@@ -838,7 +838,7 @@ Index CityYields::GetYield(Index yield) const {
     if (index >= effects.size()) {
         if (index <= 0x7ff) return 0;
         const auto& defs = rules.defs.yields;
-        const auto found = std::ranges::find(defs.rbegin(), defs.rend(), index, &plot_yield::Yield::hash);
+        const auto found = std::ranges::find(defs.rbegin(), defs.rend(), index, &PlotYield::Yield::hash);
         if (found == defs.rend()) return 0;
         index = static_cast<Hash>(found.base() - defs.begin() - 1);
     }
@@ -875,4 +875,4 @@ void CityYields::ClearProjectYields() {
     project = 0xffffffffu;
 }
 
-} // namespace c6
+} // namespace Simulation

@@ -13,10 +13,10 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::great_people;
-namespace init = c6::initialization;
-using Unit = init::StartingUnit;
+using namespace Simulation;
+using namespace Simulation::GreatPeople;
+namespace init = Simulation::Initialization;
+using Unit = GameCore::Unit::Instance;
 constexpr PlotCoord start{2, 3}, capital{5, 2}, east{6, 2}, west{4, 2};
 constexpr Int gold = 4, faith = 3; // Deliberately use different collection order.
 
@@ -24,33 +24,33 @@ void check(bool condition, const char* reason) {
     if (!condition) throw std::runtime_error(reason);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{12, 10, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{12, 10, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion religion;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion religion;
     init::StartingGrants units{game, techs, culture, policies, religion, *this, *this};
-    GreatPeople people{.classes = {{.unit = 0, .district = 1}, {.unit = 1, .district = 0}},
+    GameCore::Game::GreatPeople people{.classes = {{.unit = 0, .district = 1}, {.unit = 1, .district = 0}},
                        .individuals = {{0, 1, 3}, {0, 1, 1}, {1, 1, 2, true}},
                        .eras = {{1, 50}, {0, 40}, {2, 60}}};
-    score::Eras scores;
-    eras::GameEras eras{game, people, techs, culture, scores};
-    plot_yield::Definitions defs{{0, 1, gold, 2, 5, faith}};
+    Score::Eras scores;
+    GameCore::Game::Eras eras{game, people, techs, culture, scores};
+    GameCore::AI::ValueManager defs{{0, 1, gold, 2, 5, faith}};
     ZoningDefinition zoning[3]{};
     GreatGrants grants{units, eras, defs, zoning};
-    great_people::Player owner{.id = 0, .alive = true, .can_earn_great_people = true};
-    GreatPeoplePoints points{people, &owner};
+    GreatPeople::Player owner{.id = 0, .alive = true, .can_earn_great_people = true};
+    GameCore::Player::GreatPeoplePoints points{people, &owner};
     std::string trace;
 
     Fixture() {
         gameplay.Initialize(3);
         units.types = {{.hash = 0x3000, .base_moves = 3}, {.hash = 0x4000, .domain = 0, .base_moves = 4}};
-        units.plot = [](const Unit&, const Map::Plot&) {
+        units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) {
             return init::PlacementPlot{.city_domain_valid = true};
         };
         config.slots[0].level = init::major;
@@ -79,21 +79,21 @@ struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, std::uint32_t) override {}
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(std::uint32_t, Int) override { return false; }
     bool CanConstruct(std::uint32_t, Int) override { return false; }
-    Int PurchaseCost(std::uint32_t, religion::FaithItem, Int, Int) override { return 0; }
-    void NotifyPurchase(Int, religion::FaithItem, Int) override {}
-    void Notify(Int, religion::FaithNotice) override {}
+    Int PurchaseCost(std::uint32_t, Simulation::Religion::FaithItem, Int, Int) override { return 0; }
+    void NotifyPurchase(Int, Simulation::Religion::FaithItem, Int) override {}
+    void Notify(Int, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Int, Int, Int) override {}
     void BalanceSignal(Int, Int) override { trace += 'F'; }
-    void Report(Int, religion::FaithReport) override { trace += 'R'; }
+    void Report(Int, Simulation::Religion::FaithReport) override { trace += 'R'; }
 };
 
 void records() {
     Fixture f;
     auto& game = f.people;
-    GreatPeoplePoints unattached{game};
+    GameCore::Player::GreatPeoplePoints unattached{game};
     unattached.SetBonusPointsPerTurn(0, 27);
     check(!unattached.GetPlayer() && !unattached.CanEarnPoints() && unattached.archive_id == UINT32_MAX &&
           !unattached.GetBonusPointsPerTurn(0) && unattached.earned_boosts.empty(), "unattached component");
@@ -127,24 +127,24 @@ void records() {
 }
 
 void creation() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& units = f.grants;
-    GreatPeople game{.classes = {{.unit = 0}}, .individuals = {{0, 0, 3}, {0, 0, 2}, {0, 0}},
+    GameCore::Game::GreatPeople game{.classes = {{.unit = 0}}, .individuals = {{0, 0, 3}, {0, 0, 2}, {0, 0}},
                      .eras = {{0, 10}}};
-    score::Eras scores;
-    eras::GameEras eras{f.game, game, f.techs, f.culture, scores};
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, game, f.techs, f.culture, scores};
     GreatGrants grants{units, eras, f.defs};
-    unit_lifetime::Manager life{f.cities};
+    GameCore::Unit::Manager life{f.cities};
     grants.lifetime = &life;
     game.grants = &grants;
     game.Initialize(&f.game, true);
-    eras::EraSignals events;
+    Eras::EraSignals events;
     eras.Reset();
     eras.SubscribeToSignals(events);
     eras.ChangePlayerEraScorePerGreatPersonEarned(0, 5);
     f.gameplay.Initialize(3);
     units.types = {{.hash = 0x3000, .base_moves = 2, .action_charges = 8}};
-    units.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{.impassable = true}; };
+    units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{.impassable = true}; };
     game.present[0] = {0, 1, 1, 0, 17};
     game.AddGuarantee(0, 0, none);
     game.rejections.emplace_back(1, 0);
@@ -172,8 +172,8 @@ void creation() {
               unit.GetGreatPersonActionCharges() == 2 && !unit.great_person_class, "assigned before placement");
         trace += 'S';
     };
-    f.cities.dispatch = [&](found_city::Step step, auto*, Unit* unit, Int) {
-        if (step == found_city::Step::delayed_death) {
+    f.cities.dispatch = [&](FoundCity::Step step, auto*, Unit* unit, Int) {
+        if (step == FoundCity::Step::delayed_death) {
             check(unit->IsGreatPerson() && !unit->GetLocation().IsValid(), "failed placement death");
             trace += 'D';
         }
@@ -187,7 +187,7 @@ void creation() {
         check(id == 1 && yield == none && percent == 0 && unit->IsGreatPerson(), "resolved creation payload");
         trace += 'G';
     });
-    grants.manage_person = [&](Int owner, movement::Id id) {
+    grants.manage_person = [&](Int owner, Simulation::Movement::Id id) {
         check(!owner && player.units.contains(id), "manage signal carries new ID");
         trace += 'A';
     };
@@ -204,7 +204,7 @@ void creation() {
     check(!game.CreatePerson(0, key, east) && trace == "ISD" && !f.gameplay.calls &&
           player.units.empty() && player.movement.units.empty() && player.movement.formations.empty() &&
           player.GetPeakUnits() == 1 && !scores.current[0].points[17], "rejected tile immediately destroys unit");
-    units.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{}; };
+    units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{}; };
     check(game.CreatePerson(0, key, east) && trace == "ISDISUGAR" && scores.current[0].points[17] == 5 &&
           units.occupants.GetUnits(east, 0).size() == 1 && game.past.timeline.empty() &&
           game.present[0].player == 1 && game.present[0].turn == none && game.guarantees.size() == 1 &&
@@ -221,7 +221,7 @@ void history_events() {
     Unit unit{0, 0, 16};
     unit.operations.SetLocation(west);
     std::vector<std::uint32_t> types;
-    history::OnGreatPersonCreated listener{f.grants,
+    History::OnGreatPersonCreated listener{f.grants,
         [&](std::uint32_t type, Int actor, PlotCoord plot, std::uint32_t key, Int person) {
             check(actor == 0 && plot == west && key == 0xe6d72764 && !person, "record uses live individual");
             types.push_back(type);
@@ -283,9 +283,9 @@ void spawn() {
     check(!game.GetBestSpawnLocation(0, 0).IsValid(), "air has no spawn rule");
     f.units.types[0].domain = 2;
     City a{7, 0}, b{7, 0};
-    plot_yield::DistrictState first{1, true, true}, second{1, true};
-    plot_yield::CityState left{{0, 4}, f.map.GetPlotIndex(west), nullptr, {&first}};
-    plot_yield::CityState right{{0, 3}, f.map.GetPlotIndex(east), nullptr, {&second}};
+    PlotYield::DistrictState first{1, true, true}, second{1, true};
+    PlotYield::CityState left{{0, 4}, f.map.GetPlotIndex(west), nullptr, {&first}};
+    PlotYield::CityState right{{0, 3}, f.map.GetPlotIndex(east), nullptr, {&second}};
     sites.cities.push_back({a, left});
     sites.cities.push_back({b, right});
     check(game.GetBestSpawnLocation(0, 0) == west, "first population tie, pillage ignored");
@@ -297,11 +297,11 @@ void spawn() {
     check(game.GetBestSpawnLocation(0, 0) == capital, "no replacements or incomplete districts on land");
 
     DistrictWork one{first, left.center}, two{second, right.center};
-    movement::Plot p{}, q{};
+    Simulation::Movement::Plot p{}, q{};
     p.location = west;
     q.location = east;
     p.city_domains = q.city_domains = 1;
-    PlayerDistrictProduction roster{f.zoning, {}};
+    GameCore::Player::Districts roster{f.zoning, {}};
     player.districts = &roster;
     one.SetCityID(left.key.id);
     two.SetCityID(right.key.id);
@@ -383,8 +383,8 @@ void component() {
 void lifecycle() {
     Fixture f;
     auto& p = f.points;
-    plot_yield::Player plots;
-    great_people::Player other{.id = 9, .alive = true, .can_earn_great_people = true, .plot_player = &plots};
+    PlotYield::Player plots;
+    GreatPeople::Player other{.id = 9, .alive = true, .can_earn_great_people = true, .plot_player = &plots};
     plots.resource_modifiers.push_back({0, 1, 1, 1});
     p.Initialize(other);
     check(&p.EditPlayer() == &other && p.archive_id == 0x1c0009 && plots.resource_modifiers.empty(),
@@ -420,8 +420,8 @@ void lifecycle() {
 
 void city_grant() {
     Fixture f;
-    found_city::Record city{{0, 4}, f.units.State(0).religion};
-    GrantFreeGreatPersonClassInCity effect;
+    GameCore::City::Instance city{{0, 4}, f.units.State(0).religion};
+    GameEffects::Effects::GrantFreeGreatPersonClassInCity effect;
     check(effect.Initialize(0, -1) && effect.Apply(f.people, city) && f.people.past.timeline.empty(),
           "nonpositive count");
     f.game.players[1].location = west;
@@ -431,7 +431,7 @@ void city_grant() {
           f.people.past.timeline[1].player == 1 && f.gameplay.calls == 1,
           "reread city owner per award and ignore exhausted class");
     auto& unit = f.units.State(0).units.begin()->second;
-    AdjustUnitGreatPersonCharges charges;
+    GameEffects::Effects::AdjustUnitGreatPersonCharges charges;
     check(charges.Initialize(511) && charges.Apply(f.grants, unit) && unit.GetGreatPersonActionCharges() == 4 &&
           charges.Remove(f.grants, unit) && unit.GetGreatPersonActionCharges() == 3 &&
           charges.Initialize(4 * 256) && charges.Remove(f.grants, unit) && unit.GetGreatPersonActionCharges() == 3,
@@ -451,15 +451,15 @@ void earned_boosts() {
     f.culture.iteration = {0};
     f.culture.boosts = {{0, 40}};
     auto& first = f.units.State(0);
-    first.techs = research::PlayerTechs{f.techs};
-    first.culture = civics::PlayerCulture{f.culture};
+    first.techs = GameCore::Player::Techs{f.techs};
+    first.culture = GameCore::Player::Culture{f.culture};
     auto& second = f.units.State(1);
-    PlayerResources stock{Economic{100}, {}};
-    influence::PlayerInfluence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    GameCore::Player::Influence influence;
     PlayerUpkeep local{f.techs, first.techs, first.treasury, f.culture, first.culture, influence, stock};
     PlayerUpkeep foreign{f.techs, second.techs, second.treasury, f.culture, second.culture, influence, stock};
-    great_people::Player observer{.id = 1};
-    GreatPeoplePoints others{f.people, &observer};
+    GreatPeople::Player observer{.id = 1};
+    GameCore::Player::GreatPeoplePoints others{f.people, &observer};
     local.great_people.emplace(f.points, f.defs.types);
     foreign.great_people.emplace(others, f.defs.types);
     init::EventManager a, b;
@@ -470,7 +470,7 @@ void earned_boosts() {
     a.InitializeListeners(&f.game);
     b.InitializeListeners(&f.game);
 
-    research_effects::GrantBoostWithGreatPerson tech, civic, outsider;
+    GameEffects::Effects::GrantBoostWithGreatPerson tech, civic, outsider;
     check(tech.Initialize(0, true, false) && tech.Apply(f.points) && tech.Apply(f.points) &&
           civic.Initialize(1, false, false) && civic.Apply(f.points) &&
           outsider.Initialize(0, false, true) && outsider.Apply(f.points) && outsider.Apply(others),
@@ -483,16 +483,16 @@ void earned_boosts() {
     f.points.OnGreatPersonCreated(wrong, 0, 3, 100, local, f.gameplay);
     check(!f.gameplay.calls, "class comes from the unit and foreign acquisition skips domestic boost");
 
-    local.research_effects.boost = [&](research::BoostReport event, Int id, Int, Int source) {
-        if (event != research::BoostReport::triggered) return;
+    local.research_effects.boost = [&](Research::BoostReport event, Int id, Int, Int source) {
+        if (event != Research::BoostReport::triggered) return;
         check(source == 2 && f.people.past.timeline.size() == 1, "research source and advanced timeline");
         f.trace += char('0' + id);
         if (!id) tech.Remove(f.points);
     };
-    civics::CivicEffects events;
+    Simulation::Civics::CivicEffects events;
     second.culture.effects = &events;
-    events.boost = [&](civics::BoostReport event, Int id, Int, Int source) {
-        if (event != civics::BoostReport::triggered) return;
+    events.boost = [&](Simulation::Civics::BoostReport event, Int id, Int, Int source) {
+        if (event != Simulation::Civics::BoostReport::triggered) return;
         check(!id && source == 2, "foreign civic source");
         f.trace += 'C';
     };
@@ -544,7 +544,7 @@ void recruitment() {
               f.points.GetPointsTotal(0) == 13 * 256 + 9, "timeline advances before granted signal and debit");
         f.trace += 'G';
     };
-    f.grants.manage_person = [&](Int owner, movement::Id id) {
+    f.grants.manage_person = [&](Int owner, Simulation::Movement::Id id) {
         check(!owner && player.units.contains(id), "AI event includes new unit");
         f.trace += 'A';
     };
@@ -581,9 +581,9 @@ void grant() {
     Entry missing{0, none, 9, 1};
     check(!game.GrantPerson(missing, 0) && missing.turn == 17, "stamp precedes individual lookup");
 
-    f.units.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{.impassable = true}; };
+    f.units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{.impassable = true}; };
     game.individuals[0].birth_modifiers = true;
-    f.grants.manage_person = [&](Int, movement::Id) { f.trace += 'A'; };
+    f.grants.manage_person = [&](Int, Simulation::Movement::Id) { f.trace += 'A'; };
     check(game.GrantPerson(game.present[0], 0) && f.trace.empty() &&
           !f.units.State(0).units.begin()->second.operations.location.IsValid() &&
           game.past.timeline.size() == 1, "failed placement still grants, current passive skips AI");
@@ -671,8 +671,8 @@ void patronage() {
 }
 
 void world_guarantee() {
-    struct Effects : world::Effects {
-        void Run(world::Step) override { throw std::runtime_error("unexpected fallback"); }
+    struct Effects : World::Effects {
+        void Run(World::Step) override { throw std::runtime_error("unexpected fallback"); }
         std::uint32_t MapComponentCount() const override { return 0; }
         void MapComponentTurn(std::uint32_t) override {}
         void CheckGuarantees(Int, Int) override { throw std::runtime_error("unbound guarantees"); }
@@ -681,9 +681,9 @@ void world_guarantee() {
         void ReportVolcano(Int, bool) override {}
         bool IsRevealed(Int, Int) const override { return false; }
         void NotifyVolcano(Int, Int, std::uint32_t) override {}
-        void CompilePossibleEvents(Int, world::EventChoices&) override {}
+        void CompilePossibleEvents(Int, World::EventChoices&) override {}
         void LogPossibleEvents(Int) override {}
-        void ApplyEvent(const world::PossibleEvent&) override {}
+        void ApplyEvent(const World::PossibleEvent&) override {}
         Int DiplomaticFavorPerTurnQ8(Int, bool) const override { return 0; }
         void ChangeDiplomaticFavor(Int, Int, Int) override {}
         bool HasDiscussions() const override { return false; }

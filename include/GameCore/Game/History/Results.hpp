@@ -4,18 +4,18 @@
 
 #include "GameCore/Game/History/Manager.hpp"
 
-namespace c6::ranged_operations { struct Results; }
+namespace GameCore::Combat { struct Results; }
 
-namespace c6::history {
+namespace GameCore::Game::History {
 
-struct CombatOccurredMomentDispatcher : Dispatcher {
+struct CombatOccurredMomentDispatcher : IHistoricMomentDispatcher {
     struct Support {
-        Id unit = -1, ability = -1;
+        Simulation::History::Id unit = -1, ability = -1;
     };
     Support general{}, admiral{}, comandante{};
 
     bool Initialize();
-    void OnSignal(const ranged_operations::Results&) const;
+    void OnSignal(const GameCore::Combat::Results&) const;
 
 public:
     // XP2 declaration 0x29ed6b0
@@ -24,4 +24,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

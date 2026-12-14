@@ -60,15 +60,15 @@ void climate_queries() {
     f.game.ManagerInitializePlayer(2, 0);
     f.game.SetCurrentGameTurn(19);
     f.sight.Initialize(5, 4, false, false);
-    visibility::Builder reveal{f.sight};
+    Visibility::Builder reveal{f.sight};
     for (int plot : {6, 7, 12}) reveal.SetRevealed(2, plot, true);
 
     ResourceClimate resources;
     resources.speed_percent = 100;
     resources.definitions = {{4, {1, 1000}}};
     resources.consumed.emplace_back(2, 4, 3 * 256 + 19, 256, 7 * 256, 2 * 256);
-    climate::Manager climate{resources, &f.yields};
-    terrain::Manager terrain{climate};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
+    GameCore::Map::Terrain::Manager terrain{climate};
     f.world.terrain_manager = &terrain;
     climate.effects.terrain = &f.terrain;
     climate.ever_alive_majors = {2};
@@ -84,14 +84,14 @@ void climate_queries() {
     climate.tiles_flooded = 1;
     climate.tiles_submerged = 2;
     const WorkerCityID key{0, 99};
-    religion::PlayerReligion faith{0};
+    GameCore::Player::Religion faith{0};
     auto& city = f.cities.players[0].cities.try_emplace(key.id, key, faith).first->second;
     f.yields.cities.push_back(city.plot_state);
     f.yields.plots[6].owner = key.owner;
     f.yields.plots[6].city_id = key.id;
 
-    random_events::Manager events{climate};
-    weather::Manager weather{events};
+    Simulation::RandomEvents::Manager events{climate};
+    GameCore::Game::Climate::ClimateData weather{events};
     climate.weather = events.weather = &weather;
     weather.storms = {{31, 7, 4, 5, 3, 8, {6}, {}, {}, false},
                       {41, 8, 2, 6, 1, 4, {6}}, {51, 9, 5, 7, 0, 3}};
@@ -124,17 +124,17 @@ void climate_queries() {
     climate.starting_temperature_average = 11.125f;
     check(climate.GetStormModel().GetActiveStormByIndex(0) == &weather.storms[1] &&
           climate.GetDroughtModel().GetActiveDroughtByIndex(0) == &weather.droughts[1] &&
-          climate::OneOffModel{weather}.GetOneOffByID(-1) == nullptr, "active and history IDs");
+          Climate::OneOffModel{weather}.GetOneOffByID(-1) == nullptr, "active and history IDs");
 
-    py::River river{2, {12, 7, 6}};
-    map_turn::RiverManager rivers{f.yields, {&river}};
+    GameCore::Map::River::Instance river{2, {12, 7, 6}};
+    GameCore::Map::River::Manager rivers{f.yields, {&river}};
     events.rivers = &rivers;
-    events.definitions = {{.type=1, .effect_operator=random_events::floodplain}};
+    events.definitions = {{.type=1, .effect_operator=Simulation::RandomEvents::floodplain}};
     events.triggerable = {{1, 5, 2}};
-    world::RandomEvents world{};
+    World::RandomEvents world{};
     ClimateDefense defenses;
-    unit_lifetime::Manager lifetime{f.cities};
-    disaster_damage::Manager damage{events, world, f.build, lifetime, f, defenses};
+    GameCore::Unit::Manager lifetime{f.cities};
+    GameCore::Game::RandomEvents damage{events, world, f.build, lifetime, f, defenses};
     events.damage_manager = &damage;
 
     lua::ScriptMapBindings host{{f.world}, rivers};
@@ -150,7 +150,7 @@ void climate_queries() {
         assert(not pcall(C.GetDeforestationType) and not T.ClearCoastalFlooding)
     )");
     ResourceClimate cachedResources;
-    climate::Manager cache{cachedResources, &f.yields};
+    GameCore::Game::Climate::Manager cache{cachedResources, &f.yields};
     cache.lowlands = {{1, 6}};
     host.cachedClimate = &cache;
     f.gameplay.Reset(137);
@@ -231,9 +231,9 @@ void generation() {
     f.sight.Initialize(5, 4, false, false);
     f.grants.State(0);
     f.map_rng.Reset(789);
-    Random expected;
+    GameCore::Random expected;
     expected.Reset(789);
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
     auto* L = state.get();
@@ -302,7 +302,7 @@ void generation() {
         h = r:GetHeight('2', 1)
         percentile = r:GetHeight(60)
     )");
-    auto compare = [&](const fractal::Instance& value) {
+    auto compare = [&](const GameCore::Fractal::Instance& value) {
         lua_getfield(L, lua::detail::globals, "h");
         lua_getfield(L, lua::detail::globals, "percentile");
         check(lua_tointeger(L, -2) == value.GetHeight(2, 1) &&
@@ -311,14 +311,14 @@ void generation() {
         check(f.map_rng.seed == expected.seed && f.map_rng.calls == expected.calls && !f.gameplay.calls,
               "fractal map RNG draw order");
     };
-    fractal::Instance rift, result;
+    GameCore::Fractal::Instance rift, result;
     rift.Initialize(5, 4, 2, expected, 63, nullptr, 5, 4);
     compare(rift);
     run(L, R"(
         m = Fractal.CreateRifts(5, 4, 1, {FRAC_WRAP_X=0}, r, '5', 4)
         h, percentile = r.GetHeight(m, 2, 1), m:GetHeight(60)
     )");
-    result.Initialize(5, 4, 1, expected, fractal::wrap_x, &rift, 5, 4);
+    result.Initialize(5, 4, 1, expected, Simulation::Fractal::wrap_x, &rift, 5, 4);
     compare(result);
     run(L, R"(
         assert(select('#', m:BuildRidges('4', {FRAC_POLAR=false}, 2, 3)) == 0)
@@ -327,7 +327,7 @@ void generation() {
         collectgarbage()
         collectgarbage()
     )");
-    result.RidgeBuilder(expected, 4, fractal::polar, 2, 3);
+    result.RidgeBuilder(expected, 4, Simulation::Fractal::polar, 2, 3);
     compare(result);
     run(L, R"(
         local m = Fractal.Create(5, 4, 1, {}, nil, nil)
@@ -359,22 +359,22 @@ void builders() {
     py::Player viewer;
     f.yields.players.slots[0] = {0, &viewer};
     f.build.tiles.at(6).directions = 4;
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     rivers.Reset();
     rivers.floodplain_features = {72};
     auto* river = rivers.AddRiver(4);
     river->plots = {1, 2, 3, 4};
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
     climate.coastal_types = {{0, 10, 20, 0x800u}, {1, 30, 40}};
     climate.effects.terrain = &f.terrain;
-    terrain::Manager terrain{climate, &f.map};
-    random_events::Manager events{climate};
+    GameCore::Map::Terrain::Manager terrain{climate, &f.map};
+    Simulation::RandomEvents::Manager events{climate};
     events.rivers = &rivers;
-    events.definitions = {{.type=1, .effect_operator=random_events::floodplain, .frequencies={{2, 5}}}};
-    world::RandomEvents world{};
+    events.definitions = {{.type=1, .effect_operator=Simulation::RandomEvents::floodplain, .frequencies={{2, 5}}}};
+    World::RandomEvents world{};
     world.game_end = 101;
-    map_turn::FloodSettings settings{world, events, 2};
+    MapTurn::FloodSettings settings{world, events, 2};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
     auto* L = state.get();
@@ -457,13 +457,13 @@ void builders() {
 
 void exercise() {
     Fixture f(5, 4, true);
-    f.defs.resources[1].hash = init::MakeHash("RESOURCE_TEST");
+    f.defs.resources[1].hash = GameCore::Utilities::MakeHash("RESOURCE_TEST");
     f.defs.resources[1].valid_terrains = {0};
     f.terrain.features.resize(2);
     f.terrain.features[0].tiles = 2;
     for (auto& row : f.terrain.features) row.valid_terrains = {0};
     f.world.Initialize();
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> state(luaL_newstate(), lua_close);
     auto* L = state.get();
@@ -506,8 +506,8 @@ void exercise() {
         AreaBuilder.Calculate()
     )");
     check(f.world.areas.GetCount() == 1 && f.cities.plots[6].landmass == -1, "area only");
-    const plot_views::Instance* read = nullptr;
-    plot_views::Instance* edit = nullptr;
+    const GameCore::Map::Plot::Instance* read = nullptr;
+    GameCore::Map::Plot::Instance* edit = nullptr;
     int next = -1;
     lua_pushinteger(L, 6);
     check(lua::IMapPlot::GetPlotInstance(L, &read, 1, 0, &next) && next == 2 &&
@@ -608,7 +608,7 @@ void exercise() {
         T.SetNWOfRiver(r,true,3,6)
         T.SetWOfRiver(r,true,4,7)
     )");
-    using D = map_turn::RiverDirection;
+    using D = MapTurn::RiverDirection;
     check(rivers.GetRiverIDAtEdge(11, D::southwest) == 6 &&
           rivers.GetRiverIDAtEdge(11, D::southeast) == 6 &&
           rivers.GetRiverIDAtEdge(11, D::east) == 7, "three river directions");
@@ -628,10 +628,10 @@ void exercise() {
         assert(not pcall(T.GetRandomNumber,9) and not pcall(T.GetRandomNumber,{},'reason'))
     )");
     check(!f.yields.plots.at(11).river && rivers.GetRiverIDs(11).empty(), "removed river edges");
-    components::Context context;
-    components::Game components{context, {}};
+    Components::Context context;
+    Components::Game components{context, {}};
     f.game.components = &components;
-    auto& manager = components::RuleManager::Get(components);
+    auto& manager = GameCore::Rules::Manager::Get(components);
     manager.Register("YIELDS", {});
     manager.CreateRules();
     f.defs.districts.resize(2);
@@ -643,21 +643,21 @@ void exercise() {
     f.yields.players.slots[2] = {0, &viewer};
     f.defs.resources[1].changes = {py::ResourceYield{1, 4}};
     f.defs.conditions = {py::Condition{f.defs.resources[1].hash, true}};
-    py::PlotYieldData effects{{{1, 5}}};
+    GameEffects::PlotYieldData effects{{{1, 5}}};
     auto& data = f.yields.plots[11];
     data.effects = &effects;
     data.resource = 1;
     f.yields.plots[7].owner = 2;
     f.yields.plots[7].appeal = -3;
     f.grants.layer_zero_counts[7] = 2;
-    unit_pillage::World pillage{f.build, f};
+    UnitPillage::World pillage{f.build, f};
     ResourceClimate climate;
-    builder::Routes routes{pillage, climate};
+    GameCore::Map::Route::Builder routes{pillage, climate};
     f.harvest.routes = &routes;
     pillage.routes[7].type = 2;
     pillage.routes[7].movement.pillaged = true;
-    builder::Planting planting{f.terrain};
-    appeal::Instance appeal{planting};
+    Builder::Planting planting{f.terrain};
+    GameCore::Rules::Appeal::Instance appeal{planting};
     f.cities.appeal = &appeal;
     planting.SetFeatureHasBeenAdded(*f.map.GetPlot(6), true);
     run(L, R"(

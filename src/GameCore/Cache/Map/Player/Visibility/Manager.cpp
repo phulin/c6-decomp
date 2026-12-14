@@ -392,7 +392,7 @@ bool Manager::IsValid(int iX, int iY) const {
 }
 
 // Linux XP2 RVA 0x2c91ee0
-bool Manager::IsValid(c6::PlotCoord kLocation) const {
+bool Manager::IsValid(Simulation::PlotCoord kLocation) const {
     return unsigned(kLocation.x) < m_uiGridWidth && unsigned(kLocation.y) < m_uiGridHeight;
 }
 

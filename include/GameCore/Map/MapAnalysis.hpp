@@ -7,13 +7,17 @@
 #include <array>
 #include <vector>
 
-namespace c6::regions {
+namespace Simulation::Regions {
 
 using Id = std::uint32_t;
 using Int = std::int32_t;
 constexpr Id none = 0xffffffffu;
 using Cube = std::array<float, 3>;
-struct Builder;
+}
+
+namespace GameCore::Map::Region { struct Builder; }
+
+namespace Simulation::Regions {
 
 // Signed Q8 axial coordinates and distances. PlotCoord holds whole tiles.
 struct Center {
@@ -21,11 +25,15 @@ struct Center {
     bool operator==(const Center&) const = default;
 };
 
+}
+
+namespace GameCore::Map {
+
 struct RegionCell {
-    regions::Center center{};
-    Int radius = 0;
-    std::vector<Int> faces{}, links{};
-    std::vector<std::array<Int, 2>> pairs{};
+    Simulation::Regions::Center center{};
+    Simulation::Regions::Int radius = 0;
+    std::vector<Simulation::Regions::Int> faces{}, links{};
+    std::vector<std::array<Simulation::Regions::Int, 2>> pairs{};
     bool region = false, choke = false, pruned = false;
 
     RegionCell();
@@ -33,19 +41,19 @@ struct RegionCell {
     RegionCell& operator=(const RegionCell&) = default;
     RegionCell(RegionCell&&) noexcept;
     RegionCell& operator=(RegionCell&&) noexcept;
-    void Set(regions::Center, Int radius, Id face);
-    void AddFace(Id);
-    void LinkTo(Id);
-    void ChangeChokePoint(Int from, Int to);
-    void RemoveLink(Int);
-    [[nodiscard]] const regions::Center& Center() const;
-    [[nodiscard]] Int Radius() const;
-    void ChangeRadius(Int);
-    [[nodiscard]] Id Order() const;
-    [[nodiscard]] Int GetLink(Id) const;
+    void Set(Simulation::Regions::Center, Simulation::Regions::Int radius, Simulation::Regions::Id face);
+    void AddFace(Simulation::Regions::Id);
+    void LinkTo(Simulation::Regions::Id);
+    void ChangeChokePoint(Simulation::Regions::Int from, Simulation::Regions::Int to);
+    void RemoveLink(Simulation::Regions::Int);
+    [[nodiscard]] const Simulation::Regions::Center& Center() const;
+    [[nodiscard]] Simulation::Regions::Int Radius() const;
+    void ChangeRadius(Simulation::Regions::Int);
+    [[nodiscard]] Simulation::Regions::Id Order() const;
+    [[nodiscard]] Simulation::Regions::Int GetLink(Simulation::Regions::Id) const;
     void MakeRegionNode();
     [[nodiscard]] bool IsRegion() const;
-    void MakeChokePoint(Int a, Int b);
+    void MakeChokePoint(Simulation::Regions::Int a, Simulation::Regions::Int b);
     [[nodiscard]] bool IsChokePoint() const;
     void MarkPruned();
     [[nodiscard]] bool HasBeenPruned() const;
@@ -56,6 +64,10 @@ public:
     // XP2 declaration 0x2cf4ec0
     void Log(GameCore::Interfaces::ILogFile1 * log);
 };
+
+} // namespace GameCore::Map
+
+namespace Simulation::Regions {
 
 bool VertOrderLeft(PlotCoord, PlotCoord);
 float HexMagnitudeSq(PlotCoord);
@@ -76,29 +88,33 @@ bool onSegment(PlotCoord, Center, Center);
 bool intersects(Center, Center, PlotCoord, PlotCoord);
 PlotCoord HexVecIterate(Cube&, const Cube&);
 
+}
+
+namespace GameCore::Map {
+
 struct MergeRegion {
     struct Edge {
-        Int a, b;
+        Simulation::Regions::Int a, b;
         bool operator==(const Edge&) const = default;
     };
     struct Triangle {
-        std::array<Int, 3> edges;
-        Id cell = none;
+        std::array<Simulation::Regions::Int, 3> edges;
+        Simulation::Regions::Id cell = Simulation::Regions::none;
     };
     struct BridgeFace {
         bool left;
-        Int edge, second, third;
+        Simulation::Regions::Int edge, second, third;
     };
 
-    const std::vector<PlotCoord>* vertices;
-    std::vector<Int> indices{};
+    const std::vector<Simulation::PlotCoord>* vertices;
+    std::vector<Simulation::Regions::Int> indices{};
     std::vector<Edge> edges{};
     std::vector<Triangle> triangles{};
     std::vector<Edge> bridges{};
     std::vector<BridgeFace> joining{};
 
-    using Verts = const std::vector<PlotCoord>&;
-    MergeRegion(Verts, Int a, Int b, Int c);
+    using Verts = const std::vector<Simulation::PlotCoord>&;
+    MergeRegion(Verts, Simulation::Regions::Int a, Simulation::Regions::Int b, Simulation::Regions::Int c);
     MergeRegion(const MergeRegion&) = default;
     MergeRegion& operator=(const MergeRegion&) = default;
     MergeRegion(MergeRegion&&) noexcept;
@@ -106,8 +122,8 @@ struct MergeRegion {
     MergeRegion(Verts, MergeRegion& left, MergeRegion& right);
     bool MakeTriangle(Verts, MergeRegion& left, MergeRegion& right);
     void PruneUnitFaces(Verts);
-    bool GetVerts(Verts, Id face, PlotCoord&, PlotCoord&, PlotCoord&) const;
-    Id FindTriangleContainingPoint(Verts, Center, PlotCoord&, PlotCoord&) const;
+    bool GetVerts(Verts, Simulation::Regions::Id face, Simulation::PlotCoord&, Simulation::PlotCoord&, Simulation::PlotCoord&) const;
+    Simulation::Regions::Id FindTriangleContainingPoint(Verts, Simulation::Regions::Center, Simulation::PlotCoord&, Simulation::PlotCoord&) const;
     void CreateDualGraph(Verts, bool ranged, std::vector<RegionCell>&);
 
 public:
@@ -117,28 +133,26 @@ public:
     void Destruct();
 };
 
-struct Analysis {
+struct MapAnalysis {
     struct Line {
-        PlotCoord start{}, end{};
-        Id area = none, landmass = none, start_area = none, end_area = none;
-        Int chain = -1;
+        Simulation::PlotCoord start{}, end{};
+        Simulation::Regions::Id area = Simulation::Regions::none, landmass = Simulation::Regions::none, start_area = Simulation::Regions::none, end_area = Simulation::Regions::none;
+        Simulation::Regions::Int chain = -1;
         bool marked = false;
         Line() = default;
-        Line(PlotCoord a, PlotCoord b) : start(a), end(b) {}
-        Line(const Builder&, const Map::Plot&, const Map::Plot&, Id, Id);
+        Line(Simulation::PlotCoord a, Simulation::PlotCoord b) : start(a), end(b) {}
+        Line(const GameCore::Map::Region::Builder&, const IInstance::Plot&, const IInstance::Plot&, Simulation::Regions::Id, Simulation::Regions::Id);
         bool operator==(const Line&) const;
-
 
     public:
         // XP2 declaration 0x2d006d0
-        static void Construct(const Analysis::Line &);
+        static void Construct(const MapAnalysis::Line &);
         // XP2 declaration 0x2d00840
-        static void Construct(Analysis::Line &&);
+        static void Construct(MapAnalysis::Line &&);
     };
     struct Chain {
         std::vector<std::vector<const Line*>> branches{};
         bool InChain(const Line*) const;
-
 
     public:
         // XP2 declaration 0x2cfebe0
@@ -146,9 +160,9 @@ struct Analysis {
     };
 
     bool initialized = false;
-    std::vector<PlotCoord> verts{};
+    std::vector<Simulation::PlotCoord> verts{};
     std::vector<MergeRegion> regions{};
-    std::vector<PlotCoord> points{};
+    std::vector<Simulation::PlotCoord> points{};
     std::vector<Line> lines{};
     std::vector<Chain> chains{};
     std::vector<RegionCell> graph{};
@@ -156,33 +170,33 @@ struct Analysis {
     // The native logging interface changes graph processing when a file exists.
     bool graph_log_available = false;
 
-    Analysis();
+    MapAnalysis();
     void Initialize();
     void Uninitialize();
-    [[nodiscard]] const std::vector<PlotCoord>& GetChokePoints() const;
+    [[nodiscard]] const std::vector<Simulation::PlotCoord>& GetChokePoints() const;
     [[nodiscard]] const std::vector<Line>& GetChokePointLines() const;
-    static Int orientation(PlotCoord a, PlotCoord b, PlotCoord c);
-    static bool onSegment(PlotCoord p, PlotCoord a, PlotCoord b);
-    static bool intersects(PlotCoord a, PlotCoord b, PlotCoord c, PlotCoord d);
-    void AnalyzeWholeMap(const Builder*);
-    void MakeAndSortVerts(const Builder&);
+    static Simulation::Regions::Int orientation(Simulation::PlotCoord a, Simulation::PlotCoord b, Simulation::PlotCoord c);
+    static bool onSegment(Simulation::PlotCoord p, Simulation::PlotCoord a, Simulation::PlotCoord b);
+    static bool intersects(Simulation::PlotCoord a, Simulation::PlotCoord b, Simulation::PlotCoord c, Simulation::PlotCoord d);
+    void AnalyzeWholeMap(const GameCore::Map::Region::Builder*);
+    void MakeAndSortVerts(const GameCore::Map::Region::Builder&);
     void MakeRegions();
     void MergeRegionSinglePass(std::vector<MergeRegion>& work);
     void MergeRegions();
     void PruneInterior();
-    void MakeDualGraph(const Builder&);
-    void SetRadii(const Builder&);
-    void RemoveGraphCell(Int index);
+    void MakeDualGraph(const GameCore::Map::Region::Builder&);
+    void SetRadii(const GameCore::Map::Region::Builder&);
+    void RemoveGraphCell(Simulation::Regions::Int index);
     void PruneOrphans();
     bool PruneLeaves();
     bool PruneSmallRegions();
     void MarkRegions();
     void FindChokePoints();
     void CleanGraph();
-    bool MergeCells(Int from, Int to, Int choke);
+    bool MergeCells(Simulation::Regions::Int from, Simulation::Regions::Int to, Simulation::Regions::Int choke);
     bool MergeGraphRegions();
-    void IdentifyChokePoints(const Builder&);
-    void MarkMapCells(const Builder&, PlotCoord a, PlotCoord b);
+    void IdentifyChokePoints(const GameCore::Map::Region::Builder&);
+    void MarkMapCells(const GameCore::Map::Region::Builder&, Simulation::PlotCoord a, Simulation::PlotCoord b);
 
 public:
     // XP2 declaration 0x2cf5560
@@ -191,4 +205,4 @@ public:
     void LogRegions();
 };
 
-} // namespace c6::regions
+} // namespace GameCore::Map

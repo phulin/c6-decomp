@@ -29,7 +29,7 @@ public:
     // XP2 declaration 0x1ffef80
     int At(unsigned int index, const GameCore::PlotCoord & loc, unsigned int range, unsigned int numTurns) const;
     // DWARF: int UnitsAt(uint index, const GameCore::PlotCoord & loc, uint range, GameCore::AI::ArmyKnowledge::UnitInfoList & info, uint numTurns) const;
-    int UnitsAt(unsigned index, const c6::PlotCoord& loc, unsigned range, std::vector<UnitInfo>& info, unsigned numTurns, const c6::Map& map) const;
+    int UnitsAt(unsigned index, const Simulation::PlotCoord& loc, unsigned range, std::vector<UnitInfo>& info, unsigned numTurns, const GameCore::Map::IInstance& map) const;
     // XP2 declaration 0x1fff100
     // DWARF: int UnitsIn(uint index, GameCore::IDType area, GameCore::IDType region, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const;
     int UnitsIn(unsigned int index, GameCore::IDType area, GameCore::IDType region, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info) const;

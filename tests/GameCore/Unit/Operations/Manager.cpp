@@ -11,9 +11,9 @@
 
 namespace {
 
-using namespace c6::unit_operations;
-using namespace c6::skip_turn;
-using c6::PlotCoord;
+using namespace Simulation::UnitOperations;
+using namespace Simulation::SkipTurn;
+using Simulation::PlotCoord;
 
 constexpr Hash sleep_hash = 0xfd89387a;
 constexpr Hash custom = 0x80543210;
@@ -24,7 +24,7 @@ void check(bool condition, const char* what) {
 
 void definitions() {
     GameCore::Definition::District district;
-    Definition item{0xa5500042};
+    GameCore::Definition::UnitOperation item{0xa5500042};
     item.operation_type = "UNITOPERATION_SPY";
     item.target_district = &district;
     item.base_probability = 81;
@@ -60,11 +60,11 @@ void definitions() {
     check(!disabled.IsOperationDisabled(Id(sleep_hash)), "reenabled by index");
 }
 
-struct Tracked : BaseHandler {
+struct Tracked : GameCore::Unit::Operations::BaseHandler {
     std::vector<int>& deaths;
     int marker;
     Tracked(Hash hash, std::vector<int>& deaths, int marker)
-        : BaseHandler(hash), deaths(deaths), marker(marker) {}
+        : GameCore::Unit::Operations::BaseHandler(hash), deaths(deaths), marker(marker) {}
     ~Tracked() override { deaths.push_back(marker); }
 };
 
@@ -99,7 +99,7 @@ void registration() {
     try { (void)view.GetHandlerHash(0); } catch (const std::invalid_argument&) { rejected = true; }
     check(rejected, "null slot cannot supply a hash");
     check(registry.Register(std::make_unique<Tracked>(custom, deaths, 4)) &&
-          SkipTurn::Register(registry) && !MoveTo::Register(registry), "registration by class");
+          GameCore::Unit::Operations::SkipTurn::Register(registry) && !GameCore::Unit::Operations::MoveTo::Register(registry), "registration by class");
     registry.Uninitialize();
     check(deaths == std::vector{1, 2, 4, 3} && registry.SlotCount() == 0 &&
           !registry.GetHandlerFromHash(custom) && !view.GetHandlerFromHash(skip_hash),
@@ -118,7 +118,7 @@ void xp2_registration() {
     check(!registry.GetHandler(0) && !registry.GetHandler(1) && !registry.GetHandler(2),
           "standalone registration omits handlers without worlds");
     Worlds worlds{};
-    worlds.factory = [&](Hash hash, bool replacement) -> std::unique_ptr<BaseHandler> {
+    worlds.factory = [&](Hash hash, bool replacement) -> std::unique_ptr<GameCore::Unit::Operations::BaseHandler> {
         if (hash == remove) return std::make_unique<Tracked>(hash, deaths, replacement ? 3 : 1);
         if (hash == pillage && !replacement) return std::make_unique<Tracked>(hash, deaths, 2);
         return nullptr;
@@ -136,19 +136,19 @@ void xp2_registration() {
     check(rejected, "unavailable operation has no parameter reader");
     registry.Uninitialize();
     check(deaths == std::vector{1, 2, 3}, "ordered replacement destruction");
-    worlds.factory = [](Hash, bool) { return std::make_unique<BaseHandler>(custom); };
+    worlds.factory = [](Hash, bool) { return std::make_unique<GameCore::Unit::Operations::BaseHandler>(custom); };
     rejected = false;
     try { registry.RegisterXP2(worlds); } catch (const std::invalid_argument&) { rejected = true; }
     check(rejected && !registry.GetHandlerFromHash(custom), "mismatched external handler rejected");
 }
 
-struct Veto : BaseHandler {
-    Veto() : BaseHandler(custom) {}
+struct Veto : GameCore::Unit::Operations::BaseHandler {
+    Veto() : GameCore::Unit::Operations::BaseHandler(custom) {}
     bool MakeRequestFromArguments(const Arguments&, Request& out) const override {
         out.flags = -8;
         return false;
     }
-    Id GetTimeToComplete(const Manager& m) const override { return m.context.turn; }
+    Id GetTimeToComplete(const GameCore::Unit::Operations::Manager& m) const override { return m.context.turn; }
 };
 
 struct Fixture : Effects {
@@ -156,21 +156,21 @@ struct Fixture : Effects {
     Registry registry{rows};
     Disabled disabled{rows, std::vector<bool>(rows.size())};
     Context context{0, 15794187, 0, -1, 591, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    c6::Map map{12, 10, true, false};
-    c6::movement::Unit unit{};
+    GameCore::Map::IInstance map{12, 10, true, false};
+    Simulation::Movement::Unit unit{};
     Operations orders{};
-    PathCache path{};
-    c6::movement::Formation group{};
+    GameCore::Pathfinder::ResultNodeArray path{};
+    GameCore::Formation::Instance group{};
     FormationState formation{group, {1, 2}, [&](auto) { return &manager; }};
-    Manager manager{unit, orders, &path, context, *this, &formation};
+    GameCore::Unit::Operations::Manager manager{unit, orders, &path, context, *this, &formation};
     std::vector<Id> scripts;
     std::vector<Event> events;
-    std::vector<UnitOperation> messages;
+    std::vector<GameCore::Messages::UnitOperation> messages;
     int active_queries = 0, lookups = 0, pending = 0, blocking = 0;
     bool active = true;
     Cache cache{registry,
         [&](Id) { ++active_queries; return active; },
-        [&](const UnitOperation& m) { messages.push_back(m); },
+        [&](const GameCore::Messages::UnitOperation& m) { messages.push_back(m); },
         [&](Id owner, Hash id) {
             ++lookups;
             return owner == context.owner && id == context.unit_id ? &manager : nullptr;
@@ -210,23 +210,23 @@ struct Fixture : Effects {
 void requests() {
     Fixture f;
     auto& r = f.registry;
-    check(MoveTo::Create()->GetHash() == move_to_hash && SkipTurn::Create()->GetHash() == skip_hash &&
-          MoveTo::GetOperationType(f.context) == 1 && SkipTurn::GetOperationType(f.context) == 2 &&
-          c6::rest_repair::Sleep::GetOperationType(f.context) == 3, "created and bound handlers");
-    const auto skip = SkipTurn::MakeRequest(f.context);
+    check(GameCore::Unit::Operations::MoveTo::Create()->GetHash() == move_to_hash && GameCore::Unit::Operations::SkipTurn::Create()->GetHash() == skip_hash &&
+          GameCore::Unit::Operations::MoveTo::GetOperationType(f.context) == 1 && GameCore::Unit::Operations::SkipTurn::GetOperationType(f.context) == 2 &&
+          GameCore::Unit::Operations::Sleep::GetOperationType(f.context) == 3, "created and bound handlers");
+    const auto skip = GameCore::Unit::Operations::SkipTurn::MakeRequest(f.context);
     check(skip == Operation{2} && !skip.append && !skip.from_user, "Skip Turn defaults");
-    BaseHandler base(custom);
+    GameCore::Unit::Operations::BaseHandler base(custom);
     check(!base.MakeParameters() && !base.CanStart(f.manager, {}, {}, true) &&
           !base.GetTargetPlot(f.manager, {}) && base.GetTimeToComplete(f.manager) == 0 &&
           r.GetTimeToComplete(0, f.manager) == 591, "default handler and time override");
-    SingleLocation location;
-    check(location.Read({{key::x, 9}, {key::y, UINT32_MAX}}) &&
+    GameCore::SharedParameters::SingleLocation location;
+    check(location.Read({{Key::x, 9}, {Key::y, UINT32_MAX}}) &&
           location.target == PlotCoord{9, -1}, "signed coordinate bits");
-    check(SingleLocation::Read({{7, 8}}, 7, 8, location.target) &&
+    check(GameCore::SharedParameters::SingleLocation::Read({{7, 8}}, 7, 8, location.target) &&
           location.target == PlotCoord{-9999, -9999} &&
-          SingleLocation::Read({{7, 8}, {8, 4}}, 7, 8, location.target) &&
+          GameCore::SharedParameters::SingleLocation::Read({{7, 8}, {8, 4}}, 7, 8, location.target) &&
           location.target == PlotCoord{8, 4}, "pair lookup with custom keys");
-    const auto p = MoveTo{}.MakeParameters();
+    const auto p = GameCore::Unit::Operations::MoveTo{}.MakeParameters();
     check(p->target == PlotCoord{-9999, -9999} && !p->modifiers &&
           r.MakeParameters(move_to_hash) && !r.MakeParameters(2) && !r.MakeParameters(9),
           "parameter allocation, default and missing handler");
@@ -237,19 +237,19 @@ void requests() {
           "handler failure retained");
     check(base.MakeRequestFromArguments({}, out) && !out.parameters && out.runtime_id == 0 &&
           out.directive == 6 && out.flags == -8 && out.append && out.from_user, "absent optional keys");
-    check(r.MakeRequest(move_to_hash, {{key::modifiers, 0x80000000}, {key::flags, UINT32_MAX},
-          {key::directive, 7}, {key::x, 3}, {key::y, 6}}, out) && out.runtime_id == 1 &&
+    check(r.MakeRequest(move_to_hash, {{Key::modifiers, 0x80000000}, {Key::flags, UINT32_MAX},
+          {Key::directive, 7}, {Key::x, 3}, {Key::y, 6}}, out) && out.runtime_id == 1 &&
           out.flags == -1 && out.directive == 7 && out.parameters->target == PlotCoord{3, 6} &&
           out.parameters->modifiers == INT32_MIN && out.append && out.from_user, "typed move request");
     const auto old = out.parameters;
-    check(MoveTo::MakeRequest(r, {8, 9}, out) && out.parameters != old &&
+    check(GameCore::Unit::Operations::MoveTo::MakeRequest(r, {8, 9}, out) && out.parameters != old &&
           out.parameters->target == PlotCoord{8, 9} && out.parameters->modifiers == 0 &&
           out.flags == -1 && out.directive == 7, "coordinate overload");
     const Definitions empty({});
     Registry absent(empty);
     const auto saved = out;
-    check(!MoveTo::MakeRequest(absent, {}, out) && out == saved, "missing coordinate handler");
-    UnitOperation message{};
+    check(!GameCore::Unit::Operations::MoveTo::MakeRequest(absent, {}, out) && out == saved, "missing coordinate handler");
+    GameCore::Messages::UnitOperation message{};
     message.Init(3, 9, out, InsertMode::prepend);
     out.flags = 8;
     check(message.owner == 3 && message.unit == 9 && message.request.flags == -1 &&
@@ -268,21 +268,21 @@ std::string words(std::initializer_list<Hash> fields) {
 void streams() {
     Fixture f;
     Codec codec{f.registry};
-    auto message = UnitOperation::CreateMessage();
-    check(message->type == 0x8c0f3f36 && message->name == UnitOperation::GetInstanceName() &&
+    auto message = GameCore::Messages::UnitOperation::CreateMessage();
+    check(message->type == 0x8c0f3f36 && message->name == GameCore::Messages::UnitOperation::GetInstanceName() &&
           message->name == "UnitOperation" && message->owner == -1 && !message->component_type &&
           message->unit == UINT32_MAX && message->request.runtime_id == -1, "operation constructor");
-    auto move = MoveTo::MakeRequest(f.context, 85, 58, 4104);
+    auto move = GameCore::Unit::Operations::MoveTo::MakeRequest(f.context, 85, 58, 4104);
     move.append = move.from_user = true;
     move.directive = 3;
     move.parameters->modifiers = -5;
     message->Init(4, 15794187, move, InsertMode::prepend);
     std::stringstream bytes;
-    c6::message_stream::PutInBuffer(bytes, codec, *message);
+    Simulation::MessageStream::PutInBuffer(bytes, codec, *message);
     check(bytes.str() == words({0x8c0f3f36, 0x10004, 15794187, 1, 3, 4104,
                                 1, 85, 58, 0xfffffffb, 3}), "Move To packet");
-    UnitOperation decoded;
-    c6::message_stream::SetFromBuffer(bytes, codec, decoded);
+    GameCore::Messages::UnitOperation decoded;
+    Simulation::MessageStream::SetFromBuffer(bytes, codec, decoded);
     const auto& order = decoded.request;
     check(decoded.owner == 4 && decoded.component_type == 1 && decoded.unit == 15794187 &&
           decoded.mode == InsertMode::prepend && order.runtime_id == 1 && order.directive == 3 &&
@@ -296,12 +296,12 @@ void streams() {
     check(Codec::ReadType(scalar) == -2 && Codec::ReadDirective(scalar) == -3 &&
           Codec::ReadMode(scalar) == InsertMode::clear, "raw request enums");
     std::stringstream bare;
-    Codec::WriteRequest(bare, SkipTurn::MakeRequest(f.context));
+    Codec::WriteRequest(bare, GameCore::Unit::Operations::SkipTurn::MakeRequest(f.context));
     codec.ReadRequest(bare, decoded.request);
     check(!order.parameters && order.runtime_id == 2 && order.directive == -1 &&
           bare.str() == words({2, UINT32_MAX, 0}), "bare request without sentinel");
 
-    std::vector<Node> queue{{move, 591, awake, -1}, {2, 592, operation, 4}};
+    std::vector<GameCore::Unit::Operations::Node> queue{{move, 591, awake, -1}, {2, 592, operation, 4}};
     std::stringstream archive;
     codec.WriteQueue(archive, queue);
     check(archive.str() == words({1, 2, move_to_hash, 2, 3, 4104, 591, awake, UINT32_MAX,
@@ -312,15 +312,15 @@ void streams() {
     other.Initialize();
     other.RegisterAvailable();
     Codec receiver{other};
-    std::vector<Node> loaded{{9, 1, 2, 3}};
+    std::vector<GameCore::Unit::Operations::Node> loaded{{9, 1, 2, 3}};
     receiver.ReadQueue(archive, loaded);
     check(loaded.size() == 3 && loaded.front().runtime_id == 9 && loaded[1].runtime_id == 1 &&
           loaded[1].directive == 3 && loaded[1].push_turn == 591 && loaded[1].previous_activity == awake &&
           loaded[1].parameters->modifiers == -5 && loaded[1].parameters->target == PlotCoord{85, 58} &&
-          loaded[2] == Node{0, 592, operation, 4}, "append in order and rebind the Skip Turn slot");
+          loaded[2] == GameCore::Unit::Operations::Node{0, 592, operation, 4}, "append in order and rebind the Skip Turn slot");
     std::stringstream body;
     const auto& skip = *other.GetHandler(0);
-    Node restored;
+    GameCore::Unit::Operations::Node restored;
     check(skip.Write(body, loaded[2]) && skip.Read(body, restored) &&
           restored.previous_activity == operation && restored.previous_automation == 4 &&
           restored.push_turn == 592 && !restored.parameters, "current node");
@@ -348,9 +348,9 @@ void queue() {
     check(&std::as_const(m).GetQueue() == &f.orders.queue && &q == &f.orders.queue &&
           !m.GetNodeData(-1) && !f.orders.GetAt(0) && m.GetTargetPlot() == f.map.GetPlot(1, 2),
           "empty queue fallback");
-    q.emplace_back(MoveTo::MakeRequest(f.context, 2, 3, 1));
-    q.emplace_back(MoveTo::MakeRequest(f.context, 4, 5, 2));
-    q.emplace_back(SkipTurn::MakeRequest(f.context));
+    q.emplace_back(GameCore::Unit::Operations::MoveTo::MakeRequest(f.context, 2, 3, 1));
+    q.emplace_back(GameCore::Unit::Operations::MoveTo::MakeRequest(f.context, 4, 5, 2));
+    q.emplace_back(GameCore::Unit::Operations::SkipTurn::MakeRequest(f.context));
     check(f.orders.GetAt(1) == &q[1] && m.GetNodeData(2) == &q[2] && !m.GetNodeData(3) &&
           m.GetTargetPlot() == f.map.GetPlot(4, 5), "last valid target");
     q[1].parameters->target.y = -1;
@@ -369,11 +369,11 @@ struct Probe : PreviewHandler {
     mutable std::weak_ptr<Parameters> last;
     std::function<bool(const Operation&, PlotCoord, bool, Results*)> inspect;
     std::shared_ptr<Parameters> MakeParameters() const override {
-        auto params = std::make_shared<SingleLocation>();
+        auto params = std::make_shared<GameCore::SharedParameters::SingleLocation>();
         last = params;
         return params;
     }
-    bool CanStart(const Manager&, const Operation& op, std::optional<PlotCoord> plot,
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Operation& op, std::optional<PlotCoord> plot,
                   bool visible, Results* out) const override {
         return inspect(op, plot.value(), visible, out);
     }
@@ -382,7 +382,7 @@ struct Probe : PreviewHandler {
 void cache_preview() {
     Fixture f;
     const auto id = f.context.unit_id;
-    const Arguments args{{key::flags, 5}, {key::x, 8}, {key::y, 9}};
+    const Arguments args{{Key::flags, 5}, {Key::x, 8}, {Key::y, 9}};
     Results results;
     results.scalars[10] = -1;
     auto& cache = f.cache;
@@ -394,7 +394,7 @@ void cache_preview() {
         held = acquire;
         if (held) ++locks;
     };
-    cache.find = [&](Id owner, Hash key) -> Manager* {
+    cache.find = [&](Id owner, Hash key) -> GameCore::Unit::Operations::Manager* {
         check(held && owner == 0, "lookup after lock");
         return key == id ? &f.manager : nullptr;
     };
@@ -438,7 +438,7 @@ void cache_preview() {
 void public_preview() {
     Fixture f;
     Results results;
-    const UnitOperations api{f.cache};
+    const GameCore::Exports::UnitOperations api{f.cache};
     auto probe = std::make_unique<Probe>(custom);
     probe->inspect = [&](const Operation& op, PlotCoord plot, bool visible, Results* out) {
         check(plot == f.orders.location && op.directive == 17 && visible, "current plot and arguments");
@@ -450,7 +450,7 @@ void public_preview() {
     };
     f.registry.Register(std::move(probe));
     f.registry.Bind(f.context);
-    const Arguments args{{key::directive, 17}};
+    const Arguments args{{Key::directive, 17}};
     f.context.turn_active = false;
     check(api.CanStart(0, f.context.unit_id, custom, args, true, &results) &&
           results.scalars.at(42) == 9 && !api.CanStart(0, f.context.unit_id, custom, args, true) &&
@@ -499,12 +499,12 @@ void admission() {
           !cache.CanStartOperation(63, 99, skip_hash, {}, {}, false) && f.lookups == 1 &&
           !cache.CanStartOperation(0, id, custom, {}, {}, false) && f.scripts.empty(),
           "preview rejects before operation predicate");
-    const Arguments args{{key::x, 1}, {key::y, 2}};
+    const Arguments args{{Key::x, 1}, {Key::y, 2}};
     check(!cache.CanStartOperation(0, id, move_to_hash, {}, args, false) &&
           cache.CanStartOperation(0, id, move_to_hash, PlotCoord{3, 4}, args, false) &&
           !cache.CanStartOperation(0, id, move_to_hash, PlotCoord{3, -1}, args, false) &&
           cache.CanStartOperation(0, id, move_to_hash, {}, args, true), "cached plot and visibility");
-    const UnitOperations api{cache};
+    const GameCore::Exports::UnitOperations api{cache};
     check(!api.CanStart(0, id, move_to_hash, args, false) &&
           api.CanStart(0, id, move_to_hash, args, true), "public preview uses the current plot");
     cache.RequestOperation(-1, id, skip_hash, {});
@@ -526,27 +526,27 @@ void admission() {
           f.unit.activity == awake && f.unit.remaining_q8 == 256, "predicate rejection at delivery");
     api.Request(0, id, sleep_hash, {});
     check(f.messages.back().Execute([](Id) { return true; }, cache.find) == Result::started &&
-          f.unit.activity == c6::skip_turn::sleep && f.blocking == 2, "real Sleep dispatch");
+          f.unit.activity == Simulation::SkipTurn::sleep && f.blocking == 2, "real Sleep dispatch");
 }
 
 // Selected actor in the archived Linux Skip Turn capture. Other definition
 // hashes, placement facts and path contents are synthetic.
 void archived_skip() {
     Fixture f;
-    std::vector<Definition> rows;
+    std::vector<GameCore::Definition::UnitOperation> rows;
     for (Hash i = 0; i < 63; ++i) rows.push_back({custom + i});
     rows[19].hash = move_to_hash;
     rows[36].hash = skip_hash;
     const Definitions defs(std::move(rows));
     Registry registry(defs);
     registry.Initialize();
-    check(SkipTurn::Register(registry) && MoveTo::Register(registry), "reversed registration order");
+    check(GameCore::Unit::Operations::SkipTurn::Register(registry) && GameCore::Unit::Operations::MoveTo::Register(registry), "reversed registration order");
     registry.Bind(f.context);
     f.context.disabled_operations = nullptr;
     f.unit.activity = operation;
     f.path.location = {85, 58};
     f.path.path.resize(5);
-    const auto old = MoveTo::MakeRequest(f.context, 85, 58, 4104);
+    const auto old = GameCore::Unit::Operations::MoveTo::MakeRequest(f.context, 85, 58, 4104);
     check(old.runtime_id == 19 && old.flags == 4104 && old.parameters->modifiers == 4104,
           "loaded Move To identity");
     std::stringstream saved;
@@ -563,10 +563,10 @@ void archived_skip() {
     // core-component-execute-3.json, matching SHA-256 for Queue and Receive.
     Codec codec{registry};
     std::stringstream packet;
-    c6::message_stream::PutInBuffer(packet, codec, message);
+    Simulation::MessageStream::PutInBuffer(packet, codec, message);
     check(packet.str() == words({0x8c0f3f36, 65536, 15794187, 36, UINT32_MAX, 0, 0}),
           "archived Skip Turn packet");
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     delivery.Initialize();
     delivery.BindUnitOperations(cache, [&](Id owner) {
         check(delivery.IsExecutingMessage(), "owner check inside receive");

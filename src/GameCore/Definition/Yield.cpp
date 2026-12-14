@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ void Yield::SetName(const char* name) {
 // Linux XP2 RVA 0x221f810
 void Yield::SetYieldType(const char* yieldType) {
     m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
+    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
 }
 
 // Linux XP2 RVA 0x2277a70

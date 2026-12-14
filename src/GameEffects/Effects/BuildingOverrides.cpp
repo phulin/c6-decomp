@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::city_transfer {
+namespace Simulation::CityTransfer {
 
 BuildingOverrides::BuildingOverrides(World& world, Int owner, std::span<const BuildingDefinition> definitions,
                                      const BuildingTraits& source)
@@ -78,7 +78,7 @@ void BuildingOverrides::refresh(Int base, bool adding) {
 }
 
 // Linux XP2 RVA 0x2864920
-void BuildingOverrides::ReplaceBuilding(Record& city, Int old_type, Int new_type) {
+void BuildingOverrides::ReplaceBuilding(GameCore::City::Instance& city, Int old_type, Int new_type) {
     const auto* player = world.city_rules.at(city.GetOwner()).buildings;
     if (!player) throw std::logic_error("missing player building rules");
     if (player->GetBuildBuilding(old_type) != new_type || !city.buildings.HasBuilding(old_type) ||
@@ -87,7 +87,7 @@ void BuildingOverrides::ReplaceBuilding(Record& city, Int old_type, Int new_type
     const auto* production = city.queue.effects.buildings;
     if (!production || production->player != player || production->great_works != &slots ||
         !production->slot_rules) throw std::logic_error("missing live building replacement bindings");
-    std::vector<relics::Extra> extra;
+    std::vector<Relics::Extra> extra;
     for (const auto& row : slots.extra)
         if (row.building == old_type) extra.push_back(row);
     city.buildings.RemoveBuilding(old_type, {}, &city.queue);
@@ -97,7 +97,7 @@ void BuildingOverrides::ReplaceBuilding(Record& city, Int old_type, Int new_type
 }
 
 // Linux XP2 RVA 0x28685f0
-bool GetBuildingNameOverride(const CityBuildings& buildings, Int type, std::string& result) {
+bool GetBuildingNameOverride(const GameCore::City::Buildings& buildings, Int type, std::string& result) {
     if (type == -1) return false;
     for (const auto& [building, name] : buildings.names) {
         if (building != type) continue;
@@ -108,7 +108,7 @@ bool GetBuildingNameOverride(const CityBuildings& buildings, Int type, std::stri
 }
 
 // Linux XP2 RVA 0x28686b0
-void SetBuildingNameOverride(CityBuildings& buildings, Int type, const std::string& name) {
+void SetBuildingNameOverride(GameCore::City::Buildings& buildings, Int type, const std::string& name) {
     if (type == -1) return;
     auto& names = buildings.names;
     for (auto it = names.rbegin(); it != names.rend(); ++it) {
@@ -121,16 +121,16 @@ void SetBuildingNameOverride(CityBuildings& buildings, Int type, const std::stri
 }
 
 // Linux XP2 RVA 0x26ac3c0
-void BuildingOverrides::OnCityBuildingOverrideAdded(Record& city, Int old_type, Int new_type) const {
+void BuildingOverrides::OnCityBuildingOverrideAdded(GameCore::City::Instance& city, Int old_type, Int new_type) const {
     const auto* manager = heroes ? heroes : world.cities.grants.hero_manager;
     if (manager && manager->IsActive()) manager->OnCityBuildingOverrideAdded(city, old_type, new_type);
 }
 
 // Linux XP2 RVA 0x26ac410
-void BuildingOverrides::OnCityBuildingOverrideRemoved(Record&, Int, Int) const {}
+void BuildingOverrides::OnCityBuildingOverrideRemoved(GameCore::City::Instance&, Int, Int) const {}
 
 // Linux XP2 RVA 0x26ac420
-void BuildingOverrides::RelocateBuildingGreatWorks(Record& city, std::span<const Int> works) const {
+void BuildingOverrides::RelocateBuildingGreatWorks(GameCore::City::Instance& city, std::span<const Int> works) const {
     if (works.empty()) return;
     if (!world.culture) throw std::logic_error("missing Great Work culture for replacement");
     auto& local = world.GreatWorks(city);
@@ -150,6 +150,10 @@ void BuildingOverrides::RelocateBuildingGreatWorks(Record& city, std::span<const
     }
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24a3240
 AdjustPlayerValidBuilding::AdjustPlayerValidBuilding(std::span<const std::string> types, Lookup lookup)
     : types(types), lookup(std::move(lookup)) {}
@@ -160,50 +164,46 @@ std::string_view AdjustPlayerValidBuilding::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x20dd430
-Int AdjustPlayerValidBuilding::GetDefinitionIndex(const modifiers::ArgumentProcessor& args,
-                                                   std::string_view key, Int fallback) const {
+Simulation::CityTransfer::Int AdjustPlayerValidBuilding::GetDefinitionIndex(const GameEffects::ArgumentProcessor& args,
+                                                   std::string_view key, Simulation::CityTransfer::Int fallback) const {
     std::string type;
     if (!args.TryGetValue(key, type)) return fallback;
-    for (Int i = 0; i < std::ssize(types); ++i)
+    for (Simulation::CityTransfer::Int i = 0; i < std::ssize(types); ++i)
         if (types[i] == type) return i;
     return fallback;
 }
 
 // Linux XP2 RVA 0x2352060
-bool AdjustPlayerValidBuilding::Initialize(const modifiers::Definition& definition) {
-    const modifiers::ArgumentProcessor args(definition, context);
+bool AdjustPlayerValidBuilding::Initialize(const Simulation::Modifiers::Definition& definition) {
+    const GameEffects::ArgumentProcessor args(definition, context);
     building = GetDefinitionIndex(args, "BuildingType", -1);
     base = GetDefinitionIndex(args, "BuildingTypeToReplace", -1);
     return true;
 }
 
-bool AdjustPlayerValidBuilding::Apply(const modifiers::Object& object) {
-    const auto* subject = dynamic_cast<const modifiers::events::PlayerObject*>(object.get());
+bool AdjustPlayerValidBuilding::Apply(const Simulation::Modifiers::Object& object) {
+    const auto* subject = dynamic_cast<const GameEffects::Objects::Player*>(object.get());
     return subject && subject->GetPlayer() && Apply(lookup(subject->GetPlayerId()));
 }
 
-bool AdjustPlayerValidBuilding::Remove(const modifiers::Object& object) {
-    const auto* subject = dynamic_cast<const modifiers::events::PlayerObject*>(object.get());
+bool AdjustPlayerValidBuilding::Remove(const Simulation::Modifiers::Object& object) {
+    const auto* subject = dynamic_cast<const GameEffects::Objects::Player*>(object.get());
     return subject && subject->GetPlayer() && Remove(lookup(subject->GetPlayerId()));
 }
 
 // Linux XP2 RVA 0x2352110
-bool AdjustPlayerValidBuilding::Apply(BuildingOverrides& player) const {
+bool AdjustPlayerValidBuilding::Apply(Simulation::CityTransfer::BuildingOverrides& player) const {
     player.AddBuildingReplacementOverride(base, building);
     return true;
 }
 
 // Linux XP2 RVA 0x2352130
-bool AdjustPlayerValidBuilding::Remove(BuildingOverrides& player) const {
+bool AdjustPlayerValidBuilding::Remove(Simulation::CityTransfer::BuildingOverrides& player) const {
     player.RemoveBuildingReplacementOverride(base, building);
     return true;
 }
 
-} // namespace c6::city_transfer
-
-namespace c6::city_transfer {
-
 // Linux XP2 RVA 0x2352050
 void AdjustPlayerValidBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::city_transfer
+} // namespace GameEffects::Effects

@@ -7,9 +7,9 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::rest_repair;
-using combat::Territory;
+using namespace Simulation;
+using namespace Simulation::RestRepair;
+using Combat::Territory;
 using ops::Event;
 using ops::EventType;
 
@@ -17,38 +17,38 @@ void check(bool ok, const char* what) {
     if (!ok) throw std::runtime_error(what);
 }
 
-struct Fixture : ops::Effects, movement::Reporter {
-    movement::Player player{};
-    movement::Unit& unit = player.units[7];
-    movement::Formation& group = player.formations[8];
+struct Fixture : ops::Effects, Simulation::Movement::Reporter {
+    Simulation::Movement::Player player{};
+    Simulation::Movement::Unit& unit = player.units[7];
+    GameCore::Formation::Instance& group = player.formations[8];
     ops::Operations orders{};
-    ops::PathCache cache{};
+    GameCore::Pathfinder::ResultNodeArray cache{};
     ops::Context context{};
     ops::MoveServices moves{player, *this};
     ops::FormationState formation{group, {2, 2}, [this](auto id) {
         return id == 7 ? &manager : nullptr;
     }};
-    ops::Manager manager{unit, orders, &cache, context, *this, &formation, &moves};
-    combat::MeleeUnit health{.owner = 1, .id = 7, .damage = 6};
+    GameCore::Unit::Operations::Manager manager{unit, orders, &cache, context, *this, &formation, &moves};
+    Combat::MeleeUnit health{.owner = 1, .id = 7, .damage = 6};
     UnitEndPlot plot{18};
     TurnUnit turn{unit, health, orders, {}, &plot};
-    combat::HealingContext& healing = turn.healing;
+    Combat::HealingContext& healing = turn.healing;
     UnitStart activation{};
     bool great = false;
-    Rules rules{activation, [&](const auto& target) {
+    RestRepair::Rules rules{activation, [&](const auto& target) {
         check(&target == &turn, "wrong Great Person query");
         return great;
     }};
-    RestRepair repair{rules};
-    Heal heal{rules};
-    Alert alert{rules};
-    Fortify fortify_order{rules};
-    Sleep sleep_order{};
-    ops::Node node{};
+    GameCore::Unit::Operations::RestRepair repair{rules};
+    GameCore::Unit::Operations::Heal heal{rules};
+    GameCore::Unit::Operations::Alert alert{rules};
+    GameCore::Unit::Operations::Fortify fortify_order{rules};
+    GameCore::Unit::Operations::Sleep sleep_order{};
+    GameCore::Unit::Operations::Node node{};
     ops::ProcessingData data{};
     ops::StartData start{};
     std::vector<Event> events{};
-    std::vector<movement::Event> movement_events{};
+    std::vector<Simulation::Movement::Event> movement_events{};
     std::function<void(Event)> on_event{};
     std::function<void()> on_movement{};
 
@@ -73,19 +73,19 @@ struct Fixture : ops::Effects, movement::Reporter {
         activation.actors.emplace(7, UnitStartActor{turn, manager});
     }
 
-    bool can(const ops::BaseHandler& handler, bool visible = false) {
+    bool can(const GameCore::Unit::Operations::BaseHandler& handler, bool visible = false) {
         return handler.CanStart(manager, node, orders.location, visible);
     }
 
     std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(int) override {}
-    void Send(int owner, movement::Id id, Event event) override {
+    void Send(int owner, Simulation::Movement::Id id, Event event) override {
         check(owner == 1 && id == 7, "wrong event component");
         events.push_back(event);
         if (on_event) on_event(event);
     }
-    void Send(movement::Event event) override {
+    void Send(Simulation::Movement::Event event) override {
         movement_events.push_back(event);
         if (on_movement) on_movement();
     }
@@ -94,25 +94,25 @@ struct Fixture : ops::Effects, movement::Reporter {
 void registration() {
     Fixture f;
     const auto& c = f.context;
-    check(RestRepair::GetOperationHash() == 0x7d63187b && f.repair.GetHash() == 0x7d63187b &&
-          RestRepair::GetOperationType(c) == 6, "Rest/Repair registration");
-    check(Heal::GetOperationHash() == 0x7eb896fb && f.heal.GetHash() == 0x7eb896fb &&
-          Heal::GetOperationType(c) == 7, "Heal registration");
-    check(Sleep::GetOperationHash() == 0xfd89387a && f.sleep_order.GetHash() == 0xfd89387a &&
-          Sleep::GetOperationType(c) == 8, "Sleep registration");
-    check(Alert::GetOperationHash() == 0xe547bc17 && f.alert.GetHash() == 0xe547bc17 &&
-          Alert::GetOperationType(c) == 9, "Alert registration");
-    check(Fortify::GetOperationHash() == 0xd3a6f7e8 && f.fortify_order.GetHash() == 0xd3a6f7e8 &&
-          Fortify::GetOperationType(c) == 10, "Fortify registration");
+    check(GameCore::Unit::Operations::RestRepair::GetOperationHash() == 0x7d63187b && f.repair.GetHash() == 0x7d63187b &&
+          GameCore::Unit::Operations::RestRepair::GetOperationType(c) == 6, "Rest/Repair registration");
+    check(GameCore::Unit::Operations::Heal::GetOperationHash() == 0x7eb896fb && f.heal.GetHash() == 0x7eb896fb &&
+          GameCore::Unit::Operations::Heal::GetOperationType(c) == 7, "Heal registration");
+    check(GameCore::Unit::Operations::Sleep::GetOperationHash() == 0xfd89387a && f.sleep_order.GetHash() == 0xfd89387a &&
+          GameCore::Unit::Operations::Sleep::GetOperationType(c) == 8, "Sleep registration");
+    check(GameCore::Unit::Operations::Alert::GetOperationHash() == 0xe547bc17 && f.alert.GetHash() == 0xe547bc17 &&
+          GameCore::Unit::Operations::Alert::GetOperationType(c) == 9, "Alert registration");
+    check(GameCore::Unit::Operations::Fortify::GetOperationHash() == 0xd3a6f7e8 && f.fortify_order.GetHash() == 0xd3a6f7e8 &&
+          GameCore::Unit::Operations::Fortify::GetOperationType(c) == 10, "Fortify registration");
     check(c.GetHandlerIDFromHash(ops::skip_hash) == 0 && c.GetHandlerIDFromHash(ops::move_to_hash) == 1 &&
           c.GetHandlerIDFromHash(1234) == -1, "registry built-ins and absent hash");
     const auto plain = [](ops::Request request, int id) {
         return request == ops::Operation{id} && !request.append && !request.from_user;
     };
-    check(plain(RestRepair::MakeRequest(c), 6) && plain(Alert::MakeRequest(c), 9) &&
-          plain(Fortify::MakeRequest(c), 10), "parameter-free requests");
+    check(plain(GameCore::Unit::Operations::RestRepair::MakeRequest(c), 6) && plain(GameCore::Unit::Operations::Alert::MakeRequest(c), 9) &&
+          plain(GameCore::Unit::Operations::Fortify::MakeRequest(c), 10), "parameter-free requests");
     f.context.handlers.clear();
-    check(plain(RestRepair::MakeRequest(c), -1) && Heal::GetOperationType(c) == -1,
+    check(plain(GameCore::Unit::Operations::RestRepair::MakeRequest(c), -1) && GameCore::Unit::Operations::Heal::GetOperationType(c) == -1,
           "live unregistration and missing type");
 }
 
@@ -140,13 +140,13 @@ void repair_eligibility() {
     unit.embarked = false;
     unit.domain = 3;
     check(f.can(f.repair), "immobile combat allowed");
-    unit.activity = fortify::sentry;
+    unit.activity = Fortify::sentry;
     check(!f.can(f.repair, true), "waiting even in preview");
     unit.activity = ops::awake;
-    healing.strategic_resource = combat::HealingResource{false, 2, -2};
+    healing.strategic_resource = Combat::HealingResource{false, 2, -2};
     check(!f.can(f.repair) && f.can(f.repair, true), "access needed even with positive owned stock");
     healing.strategic_resource->ignores_requirement = true;
-    combat::PlayerHealing player;
+    Combat::PlayerHealing player;
     healing.player = &player;
     player.SetNoForeignHeal(true);
     check(!f.can(f.repair) && f.can(f.repair, true), "only full check sees territory veto");
@@ -175,12 +175,12 @@ void repair_eligibility() {
 
 void religious_rate() {
     Fixture f;
-    Map map{8, 6, true, false};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::IInstance map{8, 6, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.districts.resize(1);
     const auto faith = defs.types.faith;
-    plot_yield::Rules world{map, defs};
-    plot_yield::DistrictState complete{0, true}, incomplete{0, false};
+    GameCore::Map::Improvement::Yields world{map, defs};
+    PlotYield::DistrictState complete{0, true}, incomplete{0, false};
     DistrictYields across{world, complete, *map.GetPlot(7, 2)};
     DistrictYields distant{world, complete, *map.GetPlot(2, 2)};
     DistrictYields unbuilt{world, incomplete, *map.GetPlot(0, 1)};
@@ -191,10 +191,10 @@ void religious_rate() {
     here.ChangeYieldChange(faith, 2);
 
     City city{3, 0};
-    CityCitizens citizens{};
-    CityBuildQueue queue{};
-    CityBuildings buildings{{{23}, {23, -1, true}, {16}, {-1}}};
-    plot_yield::CityState state{{1, 3}, 0, &buildings};
+    GameCore::City::Citizens citizens{};
+    GameCore::City::BuildQueue queue{};
+    GameCore::City::Buildings buildings{{{23}, {23, -1, true}, {16}, {-1}}};
+    PlotYield::CityState state{{1, 3}, 0, &buildings};
     CityYields city_yields{city, citizens, queue, world, state};
     city_yields.buildings.resize(4);
     for (auto& row : city_yields.buildings) {
@@ -222,11 +222,11 @@ void religious_rate() {
     f.unit.domain = 0;
     f.healing.territory = Territory::enemy;
     f.health.religious_healing = {-10, -100, -100};
-    combat::HealingContext other{};
+    Combat::HealingContext other{};
     other.territory = Territory::friendly;
-    test::ConstructionFixture live;
+    Test::ConstructionFixture live;
     const int rates[]{10};
-    combat::HealingWorld healing_world{world, live.cities, {}, districts, rates};
+    Combat::HealingWorld healing_world{world, live.cities, {}, districts, rates};
     auto& tile = world.plots.at(map.GetPlotIndex(target));
     tile.owner = f.health.owner = 0;
     tile.city_id = live.city.key.id;
@@ -274,13 +274,13 @@ void repair_progress() {
     check(!f.repair.Update(f.manager, f.node, f.data) && f.data == expected &&
           !f.unit.needs_attention && !f.group.remaining_q8 && !f.unit.remaining_q8,
           "finish actor movement and refresh formation");
-    using M = movement::EventType;
-    check(f.movement_events == std::vector<movement::Event>{
+    using M = Simulation::Movement::EventType;
+    check(f.movement_events == std::vector<Simulation::Movement::Event>{
         {M::unit_moves, 7, 0}, {M::unit_exhausted, 7, {}}, {M::unit_moves, 7, 0}},
         "ordered movement events");
     f.data.segment_done = false;
     f.unit.activity = ops::operation;
-    f.healing.strategic_resource = combat::HealingResource{};
+    f.healing.strategic_resource = Combat::HealingResource{};
     check(f.repair.CheckComplete(f.manager, f.node, f.data) && !f.data.done &&
           !f.data.segment_done, "no segment write or resource retest");
     f.healing.territory = Territory::neutral;
@@ -299,7 +299,7 @@ void heal() {
     check(!f.can(f.heal, true), "Heal requires formation");
     unit.formation = 8;
     int counts = 0;
-    f.moves.formation_friendly_count = [&](const ops::Manager& m) {
+    f.moves.formation_friendly_count = [&](const GameCore::Unit::Operations::Manager& m) {
         check(&m == &f.manager, "live formation");
         ++counts;
         return UINT32_MAX;
@@ -310,7 +310,7 @@ void heal() {
     check(!f.can(f.heal) && !f.can(f.alert) && !f.can(f.fortify_order) && counts == 3,
           "live unsigned count across combat orders");
     orders.fortify_turns = -1;
-    f.healing.strategic_resource = combat::HealingResource{};
+    f.healing.strategic_resource = Combat::HealingResource{};
     check(f.can(f.heal) && counts == 3, "nonzero counter skips count, no resource gate");
     f.healing.territory = Territory::neutral;
     f.healing.no_neutral_heal = true;
@@ -337,7 +337,7 @@ void heal() {
     unit.combat = 12;
     f.rules.fortify_max = 1;
     check(!f.heal.Update(f.manager, f.node, f.data) && orders.fortify_turns == 1 &&
-          combat::GetFortificationBonus(f.health) == 768, "combat sees fortification");
+          Combat::GetFortificationBonus(f.health) == 768, "combat sees fortification");
     check(!f.heal.Update(f.manager, f.node, f.data) && orders.fortify_turns == 1 &&
           unit.remaining_q8 == 512, "cap without spending moves");
     f.healing.no_neutral_heal = false;
@@ -395,11 +395,11 @@ void sleep_order() {
 
 void alert() {
     Fixture f;
-    Map map{8, 6, true, false};
+    GameCore::Map::IInstance map{8, 6, true, false};
     f.unit.combat = 20;
     f.activation.actors.at(7).sight_plots = {1};
-    combat::MeleeUnit enemy_health{.owner = 5};
-    movement::Unit enemy_unit{};
+    Combat::MeleeUnit enemy_health{.owner = 5};
+    Simulation::Movement::Unit enemy_unit{};
     ops::Operations enemy_orders{};
     TurnUnit enemy{enemy_unit, enemy_health, enemy_orders};
     TurnUnit* occupants[] = {&enemy};
@@ -430,7 +430,7 @@ void alert() {
           f.health.fortify_turns == 1 && f.unit.activity == ops::operation,
           "Alert can increment after moving, no immediate sentry");
     check(!f.alert.Update(f.manager, f.node, f.data) && f.orders.fortify_turns == 1 &&
-          f.unit.activity == fortify::sentry, "sentry on next update");
+          f.unit.activity == Fortify::sentry, "sentry on next update");
     check(!f.alert.CheckComplete(f.manager, f.node, f.data) && !f.data.done && f.data.segment_done,
           "no enemy ends segment and returns false");
     f.events.clear();
@@ -438,12 +438,12 @@ void alert() {
         {EventType::activity, 0, static_cast<int>(ops::awake)},
         {EventType::deactivated, 0, static_cast<int>(0xe547bc17), 1}}, "wake before readiness report");
     visible = true;
-    f.unit.activity = fortify::sentry;
+    f.unit.activity = Fortify::sentry;
     check(!f.alert.CheckComplete(f.manager, f.node, f.data) && f.data.done &&
           f.data.segment_done && f.unit.activity == ops::awake, "enemy wakes sentry");
     visible = false;
-    check(f.manager.Execute(Alert::MakeRequest(f.context)) == ops::Result::continued &&
-          f.unit.activity == fortify::sentry && f.orders.queue.size() == 1, "active Alert");
+    check(f.manager.Execute(GameCore::Unit::Operations::Alert::MakeRequest(f.context)) == ops::Result::continued &&
+          f.unit.activity == Fortify::sentry && f.orders.queue.size() == 1, "active Alert");
     visible = true;
     f.activation.TurnStartCheck(7);
     check(f.unit.activity == ops::awake && f.orders.queue.empty(), "visible enemy on activation");
@@ -459,16 +459,16 @@ void fortification() {
     auto& handler = f.fortify_order;
     check(f.can(handler), "fortify eligible");
     handler.Start(f.manager, f.node, f.start);
-    check(f.events == std::vector{Event{EventType::started, fortify::fortify_hash}}, "fortify start");
+    check(f.events == std::vector{Event{EventType::started, Fortify::fortify_hash}}, "fortify start");
     check(!handler.Update(f.manager, f.node, f.data) && f.health.fortify_turns == 1 &&
           handler.CheckComplete(f.manager, f.node, f.data) && f.data.segment_done, "first segment");
     f.on_event = [&](Event e) {
-        if (e.type == EventType::activity && f.unit.activity == fortify::sentry)
+        if (e.type == EventType::activity && f.unit.activity == Fortify::sentry)
             check(f.health.fortify_turns == 2, "combat sees cap before activity report");
     };
-    check(f.manager.Execute(Fortify::MakeRequest(f.context)) == ops::Result::continued &&
-          f.unit.activity == fortify::sentry && f.orders.queue.empty() &&
-          combat::GetFortificationBonus(f.health) == 1536, "Fortify to Sentry through queue");
+    check(f.manager.Execute(GameCore::Unit::Operations::Fortify::MakeRequest(f.context)) == ops::Result::continued &&
+          f.unit.activity == Fortify::sentry && f.orders.queue.empty() &&
+          Combat::GetFortificationBonus(f.health) == 1536, "Fortify to Sentry through queue");
 }
 
 struct EndEffects : QueueHealth {
@@ -476,11 +476,11 @@ struct EndEffects : QueueHealth {
     std::vector<std::size_t> sizes;
     std::function<void()> changed{};
     int requested = 0, actual = 0;
-    void DamageChanged(const combat::MeleeUnit& unit, int, int, int) override {
+    void DamageChanged(const Combat::MeleeUnit& unit, int, int, int) override {
         sizes.push_back(FindUnit(unit.id).operations.queue.size());
         if (changed) changed();
     }
-    void UnitHealed(const combat::MeleeUnit& unit, int amount, int healed) override {
+    void UnitHealed(const Combat::MeleeUnit& unit, int amount, int healed) override {
         sizes.push_back(FindUnit(unit.id).operations.queue.size());
         requested = amount;
         actual = healed;
@@ -488,7 +488,7 @@ struct EndEffects : QueueHealth {
     TurnUnit& FindUnit(Id id) override { return start.actors.at(id).unit; }
     int WaterDamage() const override { return 0; }
     int FalloutDamage() const override { return 0; }
-    void Kill(combat::MeleeUnit&, bool, int) override { check(false, "unexpected death"); }
+    void Kill(Combat::MeleeUnit&, bool, int) override { check(false, "unexpected death"); }
     void ReportUnit(Id, std::uint32_t, std::optional<int>) override {}
     void NotifyLoss(UnitLossNotification) override {}
     void SignalProperty(Id, std::uint32_t) override {}
@@ -502,11 +502,11 @@ void healing_queue() {
     Fixture f;
     EndEffects effects{f.activation};
     auto& queue = f.orders.queue;
-    f.healing.strategic_resource = combat::HealingResource{};
-    check(f.manager.Execute(RestRepair::MakeRequest(f.context)) == ops::Result::rejected_removed &&
+    f.healing.strategic_resource = Combat::HealingResource{};
+    check(f.manager.Execute(GameCore::Unit::Operations::RestRepair::MakeRequest(f.context)) == ops::Result::rejected_removed &&
           queue.empty() && f.unit.remaining_q8 == 512 && f.health.damage == 6, "rejected repair queue");
     f.healing.strategic_resource.reset();
-    check(f.manager.Execute(RestRepair::MakeRequest(f.context)) == ops::Result::continued &&
+    check(f.manager.Execute(GameCore::Unit::Operations::RestRepair::MakeRequest(f.context)) == ops::Result::continued &&
           queue.size() == 1 && f.unit.activity == ops::operation && !f.unit.remaining_q8 &&
           f.health.damage == 6 && f.unit.eligible_to_heal, "repair spends movement, healing deferred");
     f.turn.Heal(effects);

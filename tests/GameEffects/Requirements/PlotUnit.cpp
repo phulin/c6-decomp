@@ -13,29 +13,29 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::requirements;
-using Plot = c6::Map::Plot;
-using c6::PlotCoord;
+using namespace Simulation::Requirements;
+using Plot = GameCore::Map::IInstance::Plot;
+using Simulation::PlotCoord;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : c6::test::ConstructionFixture {
-    c6::visibility::Manager sight{game};
-    c6::harvest::World harvest{builder, sight};
-    c6::terrain::Builder terrain{harvest, world};
+struct Fixture : Simulation::Test::ConstructionFixture {
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Simulation::Harvest::World harvest{builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world};
     PlotArguments args{};
-    c6::TagRepository tags{{"UNIT_ONE"}, {"FIRST"}, {{101, 0}}, {{0, 0}}};
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    GameCore::Tag::Repository tags{{"UNIT_ONE"}, {"FIRST"}, {{101, 0}}, {{0, 0}}};
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     const Plot* context = neighbor(0);
     const Plot* subject = p;
     PlotUnit a{0,1,0x30004}, b{1,1,0x30004}, another{1,1,0x40004};
     Signal<> a_moves, b_moves;
     bool fixed = false;
-    c6::diplomacy::DiplomaticRelations diplomacy{3};
-    c6::diplomacy::PlayerDiplomacy players[3];
+    GameCore::Game::DiplomaticRelations diplomacy{3};
+    GameCore::Player::Diplomacy players[3];
     int turn = 2;
     RelationQueries relations{diplomacy, turn, {}, [](int) { return true; }};
     PlotConditions data{terrain, {
@@ -67,7 +67,7 @@ struct Fixture : c6::test::ConstructionFixture {
             grants.State(i).build_units = {0, 1, 2};
         }
     }
-    template<class T> void factory(c6::modifiers::RequirementSystem& system, std::string_view name) {
+    template<class T> void factory(GameEffects::RequirementSystem& system, std::string_view name) {
         check(T::GetTypeName() == name && data.Register(system, 33, name), "registered name");
         auto leaf = system.leaf_types.at(33).create();
         check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "typed leaf");
@@ -87,27 +87,27 @@ struct Fixture : c6::test::ConstructionFixture {
 
 void registration() {
     Fixture f;
-    c6::modifiers::RequirementSystem s;
-    f.factory<PlotAdjacentToOwner>(s, "REQUIREMENT_PLOT_ADJACENT_TO_OWNER");
-    f.factory<PlotAdjacentToOwnerAtWar>(s, "REQUIREMENT_PLOT_ADJACENT_TO_OWNER_AT_WAR");
-    f.factory<PlotAdjacentFriendlyTerritory>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_TERRITORY");
-    f.factory<PlotUnitCityHasAnyDistrict>(s, "REQUIREMENT_PLOT_UNIT_CITY_HAS_ANY_DISTRICT");
-    f.factory<PlotUnitCityHasDistrictSameOwner>(s, "REQUIREMENT_PLOT_UNIT_CITY_HAS_DISTRICT_SAME_OWNER");
-    f.factory<PlotUnitEmbarked>(s, "REQUIREMENT_PLOT_UNIT_EMBARKED");
-    f.factory<PlotAdjacentFriendlyUnitTagMatches>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_UNIT_TAG_MATCHES");
-    f.factory<PlotAdjacentFriendlyUnitTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_UNIT_TYPE_MATCHES");
-    f.factory<PlotAdjacentUnitTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_UNIT_TYPE_MATCHES");
-    f.factory<PlotUnitTypeMatches>(s, "REQUIREMENT_PLOT_UNIT_TYPE_MATCHES");
-    f.factory<PlotNearbyFriendlyUnitTagMatches>(s, "REQUIREMENT_PLOT_NEARBY_UNIT_TAG_MATCHES");
-    f.factory<PlotUnitFlanked>(s, "REQUIREMENT_PLOT_UNIT_FLANKED");
+    GameEffects::RequirementSystem s;
+    f.factory<GameEffects::Requirements::PlotAdjacentToOwner>(s, "REQUIREMENT_PLOT_ADJACENT_TO_OWNER");
+    f.factory<GameEffects::Requirements::PlotAdjacentToOwnerAtWar>(s, "REQUIREMENT_PLOT_ADJACENT_TO_OWNER_AT_WAR");
+    f.factory<GameEffects::Requirements::PlotAdjacentFriendlyTerritory>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_TERRITORY");
+    f.factory<GameEffects::Requirements::PlotUnitCityHasAnyDistrict>(s, "REQUIREMENT_PLOT_UNIT_CITY_HAS_ANY_DISTRICT");
+    f.factory<GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner>(s, "REQUIREMENT_PLOT_UNIT_CITY_HAS_DISTRICT_SAME_OWNER");
+    f.factory<GameEffects::Requirements::PlotUnitEmbarked>(s, "REQUIREMENT_PLOT_UNIT_EMBARKED");
+    f.factory<GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_UNIT_TAG_MATCHES");
+    f.factory<GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_FRIENDLY_UNIT_TYPE_MATCHES");
+    f.factory<GameEffects::Requirements::PlotAdjacentUnitTypeMatches>(s, "REQUIREMENT_PLOT_ADJACENT_UNIT_TYPE_MATCHES");
+    f.factory<GameEffects::Requirements::PlotUnitTypeMatches>(s, "REQUIREMENT_PLOT_UNIT_TYPE_MATCHES");
+    f.factory<GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches>(s, "REQUIREMENT_PLOT_NEARBY_UNIT_TAG_MATCHES");
+    f.factory<GameEffects::Requirements::PlotUnitFlanked>(s, "REQUIREMENT_PLOT_UNIT_FLANKED");
     check(f.data.unit_moved.Empty() && f.a_moves.Empty() && f.b_moves.Empty() &&
           f.relations.war.Empty() && f.relations.peace.Empty(), "released handlers");
 }
 
 void distance() {
     Fixture f;
-    PlotAdjacentToOwner adjacent(f.data);
-    check(adjacent.Initialize(f.params) && adjacent.Test() == Met, "adjacent mobile actors");
+    GameEffects::Requirements::PlotAdjacentToOwner adjacent(f.data);
+    check(adjacent.Initialize(f.params) && adjacent.Test() == GameEffects::RequirementState::Met, "adjacent mobile actors");
     f.context = f.p;
     f.a_moves.Emit();
     check(!adjacent.IsMet(), "zero distance below default minimum");
@@ -115,25 +115,25 @@ void distance() {
     f.b_moves.Emit();
     check(adjacent.IsMet(), "subject move");
     f.context = nullptr;
-    check(adjacent.Test() == NotMet, "unplaced mobile actor");
+    check(adjacent.Test() == GameEffects::RequirementState::NotMet, "unplaced mobile actor");
     f.fixed = true;
-    check(adjacent.Test() == NeverMet, "unplaced fixed actor");
+    check(adjacent.Test() == GameEffects::RequirementState::NeverMet, "unplaced fixed actor");
     f.context = f.p;
-    check(adjacent.Test() == AlwaysMet, "fixed success");
+    check(adjacent.Test() == GameEffects::RequirementState::AlwaysMet, "fixed success");
     f.args.min_range_q8 = 258 * 256;
     f.args.max_range_q8 = 260 * 256;
-    check(adjacent.OnInitialize(f.params) && adjacent.Test() == NeverMet && f.a_moves.Empty(),
+    check(adjacent.OnInitialize(f.params) && adjacent.Test() == GameEffects::RequirementState::NeverMet && f.a_moves.Empty(),
           "full signed range and detachment");
     f.data.has_plot = [&](const Object& obj) { return obj == f.params.context; };
-    check(adjacent.Initialize(f.params) && adjacent.Test() == NeverMet, "missing plot interface");
+    check(adjacent.Initialize(f.params) && adjacent.Test() == GameEffects::RequirementState::NeverMet, "missing plot interface");
 }
 
 void war_distance() {
     Fixture f;
-    PlotAdjacentToOwnerAtWar leaf(f.data);
+    GameEffects::Requirements::PlotAdjacentToOwnerAtWar leaf(f.data);
     PlayerView a{f.game.players[0]}, b{f.game.players[1]}, c{f.game.players[2]};
     auto& war = f.diplomacy.war_types[f.diplomacy.index(0,1)];
-    check(leaf.Initialize(f.params) && leaf.Test() == NotMet, "adjacent and peaceful");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet, "adjacent and peaceful");
     war = 1;
     f.relations.war.Emit(b, c, 1, false);
     check(!leaf.IsMet(), "war signal ignores subject alone");
@@ -145,10 +145,10 @@ void war_distance() {
     f.moved(f.a);
     check(!leaf.IsMet(), "context movement invalidates");
     f.fixed = true;
-    check(leaf.Test() == NeverMet, "fixed pair outside range");
+    check(leaf.Test() == GameEffects::RequirementState::NeverMet, "fixed pair outside range");
     f.subject = f.neighbor(0);
     f.moved(f.b);
-    check(leaf.GetState() == Met, "in-range war remains mutable");
+    check(leaf.GetState() == GameEffects::RequirementState::Met, "in-range war remains mutable");
     war = -1;
     f.relations.peace.Emit(a, b);
     check(!leaf.IsMet(), "peace signal");
@@ -160,21 +160,21 @@ void war_distance() {
     leaf.OnUnitMoved(f.a);
     check(!leaf.IsMet(), "direct peace and movement");
     f.data.player = [](const Object&) { return 0; };
-    check(leaf.Test() == NeverMet, "same player");
+    check(leaf.Test() == GameEffects::RequirementState::NeverMet, "same player");
     f.data.player = {};
-    check(!leaf.OnInitialize(f.params) && leaf.Test() == NeverMet, "no player interface");
+    check(!leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::NeverMet, "no player interface");
 }
 
 void territory() {
     Fixture f;
-    PlotAdjacentFriendlyTerritory leaf(f.data);
-    c6::unit_upgrade::Territory territory;
+    GameEffects::Requirements::PlotAdjacentFriendlyTerritory leaf(f.data);
+    Simulation::UnitUpgrade::Territory territory;
     f.data.territory = &territory;
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "unowned neighborhood");
     f.cities.plots.at(f.neighbor(0)->index).owner = 2;
     territory.suzerain = [](int) { return 0; };
     leaf.OnPlotAnnexed(nullptr);
-    check(!leaf.IsMet() && leaf.TestAdjacentPlot(f.p, f.neighbor(0)) == Met, "suzerain and null event");
+    check(!leaf.IsMet() && leaf.TestAdjacentPlot(f.p, f.neighbor(0)) == GameEffects::RequirementState::Met, "suzerain and null event");
     f.data.annexed.Emit(f.p);
     check(leaf.IsMet(), "any annexation refreshes neighbors");
     f.data.unit = {};
@@ -187,7 +187,7 @@ void unit_districts() {
     auto& tile = f.other(0);
     tile.owner = 0;
     tile.city_id = 42;
-    c6::district_placement::Placed placed(f.yields, *f.context, 0);
+    Simulation::DistrictConstruction::Placed placed(f.yields, *f.context, 0);
     auto& d = placed.work;
     d.SetType(2);
     d.SetLocation(f.map, f.context->location.x, f.context->location.y);
@@ -195,13 +195,13 @@ void unit_districts() {
     tile.district = &placed.state;
     f.yields.cities[0].districts.push_back(&placed.state);
     f.defs.districts[1].replaced_by = {2};
-    PlotUnitCityHasAnyDistrict any(f.data);
-    PlotUnitCityHasDistrictSameOwner same(f.data);
+    GameEffects::Requirements::PlotUnitCityHasAnyDistrict any(f.data);
+    GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner same(f.data);
     check(any.Initialize(f.params) && same.Initialize(f.params) && !any.IsMet() &&
           !same.IsMet(), "incomplete and foreign");
     placed.state.complete = true;
     f.data.district_constructed.Emit(d);
-    check(!any.IsMet() && any.Test() == Met && !same.IsMet(),
+    check(!any.IsMet() && any.Test() == GameEffects::RequirementState::Met && !same.IsMet(),
           "context tested, subject location used for district changes");
     f.moved(f.a);
     check(!any.IsMet(), "wrong unit owner");
@@ -211,7 +211,7 @@ void unit_districts() {
     same.OnDistrictUpdated(&d);
     check(same.IsMet(), "subject stands elsewhere in same city with replacement");
     f.args.exact_match = true;
-    check(same.Initialize(f.params) && same.TestPlot(f.p) == NotMet, "exact match");
+    check(same.Initialize(f.params) && same.TestPlot(f.p) == GameEffects::RequirementState::NotMet, "exact match");
     f.args.exact_match = false;
     f.subject = f.context;
     check(same.Initialize(f.params) && same.IsMet(), "matching owner and city");
@@ -236,35 +236,35 @@ void unit_districts() {
     any.OnDistrictUpdated(nullptr);
     same.OnDistrictUpdated(nullptr);
     any.OnUnitMoved(f.b);
-    check(any.Initialize(f.params) && same.TestPlot(f.p) == NeverMet, "nonunit subject");
+    check(any.Initialize(f.params) && same.TestPlot(f.p) == GameEffects::RequirementState::NeverMet, "nonunit subject");
     f.data.has_plot = [](const Object&) { return false; };
-    check(!any.OnInitialize(f.params) && any.Test() == NotMet, "no plot interfaces");
+    check(!any.OnInitialize(f.params) && any.Test() == GameEffects::RequirementState::NotMet, "no plot interfaces");
 }
 
 void embarked() {
     Fixture f;
-    PlotUnitEmbarked leaf(f.data);
+    GameEffects::Requirements::PlotUnitEmbarked leaf(f.data);
     f.fixed = true;
-    check(leaf.Initialize(f.params) && leaf.TestPlot(nullptr) == NeverMet &&
-          leaf.GetState() == NeverMet, "no unit count");
+    check(leaf.Initialize(f.params) && leaf.TestPlot(nullptr) == GameEffects::RequirementState::NeverMet &&
+          leaf.GetState() == GameEffects::RequirementState::NeverMet, "no unit count");
     f.grants.layer_zero_counts[f.p->index] = 1;
     f.grants.occupants.AddUnit({0, 9}, f.p->location, 0, f.map);
     f.grants.State(0).movement.units[9].embarked = true;
     f.moved(f.a);
-    check(leaf.GetState() == NeverMet && leaf.TestPlot(f.p) == NotMet,
+    check(leaf.GetState() == GameEffects::RequirementState::NeverMet && leaf.TestPlot(f.p) == GameEffects::RequirementState::NotMet,
           "land movement ignored and sentinel-layer lookup differs from layer zero");
     f.plot.terrain = 1;
     f.moved(f.another);
-    check(leaf.GetState() == NotMet, "occupied water refresh even on unrelated movement");
+    check(leaf.GetState() == GameEffects::RequirementState::NotMet, "occupied water refresh even on unrelated movement");
     f.grants.layer_zero_counts[f.p->index] = 255;
     leaf.OnUnitMoved();
-    check(leaf.GetState() == NotMet && leaf.TestPlot(f.p) == NeverMet,
+    check(leaf.GetState() == GameEffects::RequirementState::NotMet && leaf.TestPlot(f.p) == GameEffects::RequirementState::NeverMet,
           "signed count gates both update and test");
 }
 
 void friendly_tag() {
     Fixture f;
-    PlotAdjacentFriendlyUnitTagMatches leaf(f.data);
+    GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches leaf(f.data);
     f.args.tag = "UNKNOWN";
     check(!leaf.Initialize(f.params), "unknown unit tag");
     f.args.tag = "FIRST";
@@ -272,14 +272,14 @@ void friendly_tag() {
     f.place(0, 9, 1, f.context, 41);
     check(leaf.Initialize(f.params) && leaf.IsMet(), "tag includes context center and higher layers by default");
     f.args.include_center = false;
-    check(leaf.Initialize(f.params) && leaf.Test() == NotMet, "exclude center");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet, "exclude center");
     auto& candidate = f.place(2, 7, 1, f.p, 41);
-    c6::unit_upgrade::Territory territory;
+    Simulation::UnitUpgrade::Territory territory;
     f.data.territory = &territory;
-    check(!leaf.IsFriendlyUnit(0, 2) && leaf.Test() == NotMet, "foreign unit");
+    check(!leaf.IsFriendlyUnit(0, 2) && leaf.Test() == GameEffects::RequirementState::NotMet, "foreign unit");
     territory.suzerain = [](int owner) { return owner == 2 ? 0 : -1; };
     f.tags.type_tags.clear();
-    check(leaf.IsFriendlyUnit(0, 2) && leaf.Test() == Met, "cached definition mask and suzerain");
+    check(leaf.IsFriendlyUnit(0, 2) && leaf.Test() == GameEffects::RequirementState::Met, "cached definition mask and suzerain");
     f.moved(f.b);
     check(leaf.IsMet(), "bound subject invalidates to rescan context");
     territory.suzerain = {};
@@ -292,7 +292,7 @@ void friendly_tag() {
     check(!leaf.IsMet(), "untagged arrival");
     candidate.type = 1;
     f.data.unit_moved.Emit(candidate, far, f.neighbor(2)->location);
-    check(leaf.IsMet() && leaf.Test() == NotMet, "arrival uses subject alliance and subject neighborhood");
+    check(leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::NotMet, "arrival uses subject alliance and subject neighborhood");
     leaf.OnUnitMoved(candidate, f.neighbor(2)->location, f.subject->location);
     check(!leaf.IsMet(), "excluded center triggers rescan");
     leaf.OnUnitMoved(candidate, far, f.neighbor(1)->location);
@@ -310,21 +310,21 @@ void friendly_type() {
         using PlotPairRequirement::PlotPairRequirement;
         using PlotPairRequirement::CascadePlayer;
         using PlotPairRequirement::CascadeUnit;
-        State Test() override { return NotMet; }
+        GameEffects::RequirementState Test() override { return GameEffects::RequirementState::NotMet; }
     } binding(f.data);
     check(binding.Initialize(f.params) && binding.CascadeUnit() == &f.b && binding.CascadePlayer() == 1,
           "interfaces prefer subject");
-    PlotAdjacentFriendlyUnitTypeMatches leaf(f.data);
+    GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches leaf(f.data);
     f.args.unit_type = -1;
     check(!leaf.Initialize(f.params), "unknown unit type");
     f.args.unit_type = 1;
     auto& candidate = f.place(1, 5, 2, f.p, 7);
     f.grants.State(1).build_units[1] = 2;
-    check(leaf.Initialize(f.params) && leaf.Test() == NotMet && leaf.TestUnit(1, candidate),
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet && leaf.TestUnit(1, candidate),
           "default excludes center even with replacement");
     const PlotCoord far{1, 1};
     f.data.unit_moved.Emit(candidate, far, f.p->location);
-    check(leaf.IsMet() && leaf.Test() == NotMet, "type callback accepts arrival at excluded center");
+    check(leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::NotMet, "type callback accepts arrival at excluded center");
     leaf.OnUnitMoved(candidate, f.p->location, far);
     check(!leaf.IsMet(), "leaving center");
     f.args.include_center = true;
@@ -337,18 +337,18 @@ void friendly_type() {
     check(binding.CascadeUnit() == &f.a && binding.CascadePlayer() == 0, "context fallback");
     f.moved(f.a);
     check(!leaf.IsMet() && !leaf.IsFriendlyUnit(0, 1), "fallback movement rescan");
-    c6::unit_upgrade::Territory territory;
+    Simulation::UnitUpgrade::Territory territory;
     f.data.territory = &territory;
     territory.allied = [](int owner, int observer) { return owner == 1 && observer == 0; };
-    check(leaf.IsFriendlyUnit(0, 1) && leaf.Test() == Met, "candidate owner's alliance");
+    check(leaf.IsFriendlyUnit(0, 1) && leaf.Test() == GameEffects::RequirementState::Met, "candidate owner's alliance");
     f.fixed = true;
     check(leaf.Initialize(f.params) && f.data.unit_moved.Empty(), "fixed subject");
 }
 
 void unit_types() {
     Fixture f;
-    PlotAdjacentUnitTypeMatches adj(f.data);
-    PlotUnitTypeMatches same(f.data);
+    GameEffects::Requirements::PlotAdjacentUnitTypeMatches adj(f.data);
+    GameEffects::Requirements::PlotUnitTypeMatches same(f.data);
     f.a.operations.location = f.p->location;
     f.args.layer_q8 = 7 * 256 + 1;
     f.grants.State(2).build_units[1] = 2;
@@ -360,7 +360,7 @@ void unit_types() {
     center.type = 2;
     f.place(2, 7, 2, f.neighbor(3));
     f.moved(f.b);
-    check(!adj.IsMet() && !same.IsMet() && adj.Test() == Met && same.Test() == Met,
+    check(!adj.IsMet() && !same.IsMet() && adj.Test() == GameEffects::RequirementState::Met && same.Test() == GameEffects::RequirementState::Met,
           "subject movement ignored, context unit location and explicit layer id used");
     f.moved(f.a);
     check(adj.IsMet() && same.IsMet(), "context movement");
@@ -375,45 +375,45 @@ void unit_types() {
 
 void nearby() {
     Fixture f;
-    PlotNearbyFriendlyUnitTagMatches leaf(f.data);
+    GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches leaf(f.data);
     check(leaf.Initialize(f.params) && leaf.IsMet(), "foreign subject with tag at range one");
     f.b.type = 2;
-    check(leaf.Test() == Met, "successful tag cached");
+    check(leaf.Test() == GameEffects::RequirementState::Met, "successful tag cached");
     f.subject = f.context;
     f.moved(f.another);
     check(leaf.IsMet(), "different generation");
     f.moved(f.b);
-    check(leaf.GetState() == NotMet, "zero range");
+    check(leaf.GetState() == GameEffects::RequirementState::NotMet, "zero range");
     f.context = f.p;
     f.moved(f.a);
     check(leaf.IsMet(), "context motion");
-    check(leaf.Initialize(f.params) && leaf.Test() == NeverMet, "new initialization resets tag cache");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NeverMet, "new initialization resets tag cache");
     f.b.type = -1;
     leaf.OnUnitMoved(f.b);
     check(leaf.IsMet(), "missing definition still allows distance");
     f.b.type = 1;
     f.args.max_range_q8 = 0;
-    check(leaf.Initialize(f.params) && leaf.Test() == NotMet, "inverted bounds");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet, "inverted bounds");
     f.data.unit = {};
-    check(leaf.Initialize(f.params) && leaf.Test() == NeverMet && f.data.unit_moved.Empty(), "missing subject unit");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NeverMet && f.data.unit_moved.Empty(), "missing subject unit");
 }
 
 void flanked() {
     Fixture f;
     f.fixed = true;
-    PlotUnitFlanked leaf(f.data);
+    GameEffects::Requirements::PlotUnitFlanked leaf(f.data);
     f.place(0, 2, 1, f.context);
     f.place(1, 3, 1, f.p);
     f.place(0, 4, 1, f.p);
     f.place(2, 5, 1, f.p, 7);
     auto& second = f.place(2, 6, 1, f.p);
     second.operations.delayed_death = true;
-    check(leaf.Initialize(f.params) && leaf.GetState() == NeverMet, "friendly, upper layer and dying units excluded");
+    check(leaf.Initialize(f.params) && leaf.GetState() == GameEffects::RequirementState::NeverMet, "friendly, upper layer and dying units excluded");
     second.operations.delayed_death = false;
     f.grants.State(2).movement.units[6].combat = 0;
-    check(leaf.TestPlot(f.p) == NeverMet, "noncombat neighbor");
+    check(leaf.TestPlot(f.p) == GameEffects::RequirementState::NeverMet, "noncombat neighbor");
     f.grants.State(2).movement.units[6].ranged_combat = 1;
-    check(leaf.TestPlot(nullptr) == Met, "two different foreign owners on one neighbor of context");
+    check(leaf.TestPlot(nullptr) == GameEffects::RequirementState::Met, "two different foreign owners on one neighbor of context");
     f.grants.layer_zero_counts[f.p->index] = 3;
     f.moved(f.a);
     check(!leaf.IsMet(), "land subject does not refresh");
@@ -422,24 +422,24 @@ void flanked() {
     check(leaf.IsMet(), "occupied water subject refreshes on any movement");
     f.data.player = {};
     leaf.OnUnitMoved();
-    check(leaf.GetState() == NeverMet, "missing context player");
+    check(leaf.GetState() == GameEffects::RequirementState::NeverMet, "missing context player");
 }
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlotNearbyFriendlyUnitTagMatches(f.data));
-    CheckFreshRequirement(PlotAdjacentFriendlyUnitTagMatches(f.data));
-    CheckFreshRequirement(PlotAdjacentFriendlyUnitTypeMatches(f.data));
-    CheckFreshRequirement(PlotAdjacentToOwner(f.data));
-    CheckFreshRequirement(PlotAdjacentUnitTypeMatches(f.data));
-    CheckFreshRequirement(PlotUnitFlanked(f.data));
-    CheckFreshRequirement(PlotUnitTypeMatches(f.data));
-    CheckFreshRequirement(PlotAdjacentFriendlyTerritory(f.data));
-    CheckFreshRequirement(PlotAdjacentToOwnerAtWar(f.data));
-    CheckFreshRequirement(PlotUnitCityHasAnyDistrict(f.data));
-    CheckFreshRequirement(PlotUnitCityHasDistrictSameOwner(f.data));
-    CheckFreshRequirement(PlotUnitEmbarked(f.data));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotAdjacentToOwner(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotAdjacentUnitTypeMatches(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotUnitFlanked(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotUnitTypeMatches(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotAdjacentFriendlyTerritory(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotAdjacentToOwnerAtWar(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotUnitCityHasAnyDistrict(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner(f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlotUnitEmbarked(f.data));
 }
 
 } // namespace

@@ -57,7 +57,7 @@ private:
     // One active order, shared with the city threat evaluator.
     unsigned m_requiredCity = UINT32_MAX;
     bool m_keepControl = false;
-    c6::requirements::Unsubscribe m_unitCreatedHandle;
+    Simulation::Requirements::Unsubscribe m_unitCreatedHandle;
 };
 
 } // namespace GameCore::AI::Control

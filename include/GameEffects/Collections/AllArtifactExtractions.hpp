@@ -6,15 +6,15 @@ namespace GameEffects::Collections {
 
 class AllArtifactExtractions : public GameEffects::Collections::SimpleCollection {
 public:
-    explicit AllArtifactExtractions(c6::modifiers::events::PlotEvents&);
+    explicit AllArtifactExtractions(Simulation::Modifiers::Events::PlotEvents&);
     ~AllArtifactExtractions() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
 private:
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
-    c6::modifiers::events::PlotEvents& data_;
-    c6::requirements::Unsubscribe m_OnExtraction{};
+    Simulation::Modifiers::Events::PlotEvents& data_;
+    Simulation::Requirements::Unsubscribe m_OnExtraction{};
 };
 
 } // namespace GameEffects::Collections

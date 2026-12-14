@@ -13,8 +13,8 @@ public:
     int m_iTurnsUntilExpansion;  // 0x0
     int m_iNextPlotToAcquire;  // 0x4
     int m_iNextPlotCultureCost;  // 0x8
-    c6::FixedPointT<8> m_xCurrentCulture;  // 0xc
-    c6::FixedPointT<8> m_xCultureYield;  // 0x10
+    FixedPointT<8> m_xCurrentCulture;  // 0xc
+    FixedPointT<8> m_xCultureYield;  // 0x10
     int m_iTourism;  // 0x14
 };
 

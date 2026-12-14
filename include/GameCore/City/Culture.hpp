@@ -9,12 +9,19 @@
 #include <span>
 #include <vector>
 
-namespace c6::culture_operations { struct NationalParks; }
-namespace c6::deals { struct Treaties; }
-namespace c6::found_city { struct Record; struct World; }
-namespace c6::relics { struct Buildings; struct Culture; }
+namespace GameCore::Game { struct NationalParks; }
+namespace Simulation::Deals { struct Treaties; }
+namespace GameCore::City {
 
-namespace c6::tourism {
+struct Instance;
+
+struct Placement;
+
+} // namespace GameCore::City
+
+namespace Simulation::Relics { struct Buildings; struct Culture; }
+
+namespace Simulation::Tourism {
 
 using Int = std::int32_t;
 using Hash = std::uint32_t;
@@ -34,17 +41,17 @@ struct Building {
 struct Work {
     Int tourism;
     bool religious = false; // Property 0xb9bfa949.
-    std::vector<plot_yield::Change> yields{};
+    std::vector<PlotYield::Change> yields{};
 };
 
 struct Rules {
-    const found_city::World& world;
+    const GameCore::City::Placement& world;
     Int holy_city = 8, wonder_base = 2;
     bool advanced_era_wonder = true;
-    const culture_operations::NationalParks* parks = nullptr;
+    const GameCore::Game::NationalParks* parks = nullptr;
     std::map<Hash, Improvement> improvements{}; // By improvement type hash.
     std::vector<Building> buildings{};
-    const relics::Culture* great_works = nullptr;
+    const Relics::Culture* great_works = nullptr;
     std::vector<Work> works{}; // Parallel to relics::Rules::definitions.
     Int artifact = -1, writing = -1, music = -1, hero = -1, product = -1;
 
@@ -52,9 +59,9 @@ struct Rules {
 };
 
 [[nodiscard]] Int NameToTourismSourceType(Hash name);
-[[nodiscard]] Int GetGreatWorkObjectTourismModifier(const civics::PlayerCulture&, Int object);
-[[nodiscard]] bool GetGreatWorkObjectNoTourism(const civics::PlayerCulture&, Int object);
-[[nodiscard]] Int GetAllGreatWorksTourismReplacement(const civics::PlayerCulture&);
+[[nodiscard]] Int GetGreatWorkObjectTourismModifier(const GameCore::Player::Culture&, Int object);
+[[nodiscard]] bool GetGreatWorkObjectNoTourism(const GameCore::Player::Culture&, Int object);
+[[nodiscard]] Int GetAllGreatWorksTourismReplacement(const GameCore::Player::Culture&);
 
 struct District {
     const DistrictYields& yields;
@@ -71,15 +78,15 @@ struct District {
 
 // Bind to a live city and its ordered district lookups. City tourism is in whole units.
 struct City {
-    const found_city::Record& record;
+    const GameCore::City::Instance& record;
     const Rules& rules;
-    const relics::Buildings* buildings = nullptr;
+    const Relics::Buildings* buildings = nullptr;
     std::span<const District* const> districts{};
     // Views of one city's culture share the same modifier lists and rates.
     std::vector<Modifier>& modifiers;
     Int &improvement_percent, &park_percent, &per_feature;
 
-    City(found_city::Record&, const Rules&, const relics::Buildings* = nullptr,
+    City(GameCore::City::Instance&, const Rules&, const Relics::Buildings* = nullptr,
          std::span<const District* const> = {});
 
     void ChangeTourism(Int improvement, Int object, bool wonder, bool religious, Int percent, Int source);
@@ -94,9 +101,9 @@ struct City {
     [[nodiscard]] Int GetNationalParkTourismModifier() const;
     [[nodiscard]] Int GetTourismPerFeature() const;
 
-    [[nodiscard]] static Int GetTourismFromImprovementOnPlot(Int source, const plot_yield::Rules&,
-        const Map::Plot&, Int modifier, const City* owning_city);
-    [[nodiscard]] Int GetTourismFromFeatureOnPlot(const plot_yield::Plot&) const;
+    [[nodiscard]] static Int GetTourismFromImprovementOnPlot(Int source, const GameCore::Map::Improvement::Yields&,
+        const GameCore::Map::IInstance::Plot&, Int modifier, const City* owning_city);
+    [[nodiscard]] Int GetTourismFromFeatureOnPlot(const PlotYield::Plot&) const;
     [[nodiscard]] Int GetTourismFromImprovements() const;
     [[nodiscard]] Int GetTourismFromFeatures() const;
     [[nodiscard]] Int GetTourismFromDistricts() const;
@@ -121,7 +128,7 @@ struct City {
 struct Player {
     Int id;
     std::span<const City> cities{};
-    const deals::Treaties* treaties = nullptr;
+    const Deals::Treaties* treaties = nullptr;
     std::function<const Player*(Int)> valid_player{};
     Int alliance_percent = 0;
 
@@ -134,4 +141,4 @@ struct Player {
     [[nodiscard]] Int GetTourism() const;
 };
 
-} // namespace c6::tourism
+} // namespace Simulation::Tourism

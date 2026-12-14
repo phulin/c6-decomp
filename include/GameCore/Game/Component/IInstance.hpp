@@ -5,7 +5,7 @@
 namespace GameCore::Game::Component {
 
 // Native base: public CoreComponent<GameCore::Game::IInstance>
-class IInstance : public c6::components::CoreComponent<GameCore::Game::IInstance> {
+class IInstance : public Simulation::Components::CoreComponent<GameCore::Game::IInstance> {
 public:
     IInstance();
     ~IInstance() override = 0;

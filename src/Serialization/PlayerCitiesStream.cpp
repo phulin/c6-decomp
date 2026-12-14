@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::found_city {
+namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x2a5d340
 Hash Player::Capacity() const { return slot_capacity; }
@@ -23,33 +23,33 @@ Hash Player::FreeSize() const { return Capacity() - Size(); }
 
 // Linux XP2 RVA 0x2a5d3e0
 Hash Player::BeginFreeEntryIndex() const {
-    return free_slots.empty() ? initialization::none : Hash(free_slots.back());
+    return free_slots.empty() ? Initialization::none : Hash(free_slots.back());
 }
 
 // Linux XP2 RVA 0x2a5d3f0
 Hash Player::NextFreeEntryIndex(Hash index) const {
-    if (index == initialization::none) return index;
+    if (index == Initialization::none) return index;
     const auto current = std::ranges::find(free_slots, index);
     if (current == free_slots.end()) throw std::invalid_argument("not a free city slot");
-    return current == free_slots.begin() ? initialization::none : Hash(*std::prev(current));
+    return current == free_slots.begin() ? Initialization::none : Hash(*std::prev(current));
 }
 
 // Linux XP2 RVA 0x20bcfd0
 Id Player::GetLastIndex() const { return Id(peak_slot); }
 
 // Linux XP2 RVA 0x20bcfe0
-const Record* Player::GetAtIndex(Id index) const {
-    return Hash(index) < Capacity() ? teleport_operations::FindSlot(cities, Hash(index)) : nullptr;
+const GameCore::City::Instance* Player::GetAtIndex(Id index) const {
+    return Hash(index) < Capacity() ? TeleportOperations::FindSlot(cities, Hash(index)) : nullptr;
 }
 
 // Linux XP2 RVA 0x2a5d350
-const Record* Player::BeginIndex(Id& cursor) const {
+const GameCore::City::Instance* Player::BeginIndex(Id& cursor) const {
     cursor = 0;
     return NextIndex(cursor);
 }
 
 // Linux XP2 RVA 0x2a5d360
-const Record* Player::NextIndex(Id& cursor) const {
+const GameCore::City::Instance* Player::NextIndex(Id& cursor) const {
     while (cursor <= GetLastIndex()) {
         if (const auto* city = GetAtIndex(cursor++)) return city;
     }
@@ -58,7 +58,7 @@ const Record* Player::NextIndex(Id& cursor) const {
 
 // Linux XP2 RVA 0x2a5d420
 void Player::Destroy() {
-    city_transfer::CityRules::Clear(*this);
+    CityTransfer::CityRules::Clear(*this);
     free_slots.clear();
     slot_capacity = 0;
 }
@@ -79,7 +79,7 @@ void Player::RefreshQueues() {
 // Only the slot participates in the lookup. Unlike Add, this does not advance
 // the serial. The body reader supplies the full ID after construction.
 // Linux XP2 RVA 0x2a5c950
-Record* Player::AddAt(Hash id, const religion::PlayerReligion& faith, const CityConstruction& context) {
+GameCore::City::Instance* Player::AddAt(Hash id, const GameCore::Player::Religion& faith, const CityConstruction& context) {
     const Hash slot = id & 0xffff;
     Reserve(slot + 1);
     auto it = cities.lower_bound(slot);
@@ -94,18 +94,18 @@ Record* Player::AddAt(Hash id, const religion::PlayerReligion& faith, const City
 }
 
 // Linux XP2 RVA 0x2a59790
-Record* Player::CreateAt(Hash id, const religion::PlayerReligion& faith, const CityConstruction& context) {
+GameCore::City::Instance* Player::CreateAt(Hash id, const GameCore::Player::Religion& faith, const CityConstruction& context) {
     return AddAt(id, faith, context);
 }
 
-} // namespace c6::found_city
+} // namespace Simulation::FoundCity
 
-namespace c6 {
+namespace Simulation {
 namespace {
-using initialization::Id;
-using initialization::Hash;
-using initialization::none;
-namespace wire = message_stream;
+using Initialization::Id;
+using Initialization::Hash;
+using Initialization::none;
+namespace wire = MessageStream;
 constexpr Hash max_slots = 0x10000, container_version = 0x10001;
 
 template<class T>
@@ -126,13 +126,13 @@ void check_capacity(Hash capacity, Hash count) {
 }
 
 struct Bindings {
-    city_transfer::BuildingOverrides& overrides;
-    found_city::World& world = overrides.world.cities;
-    initialization::Player& player = world.grants.game.players.at(overrides.owner);
-    found_city::Player& roster = world.players.at(overrides.owner);
-    city_transfer::CityRules& rules = overrides.world.city_rules.at(overrides.owner);
+    CityTransfer::BuildingOverrides& overrides;
+    GameCore::City::Placement& world = overrides.world.cities;
+    GameCore::Player::Instance& player = world.grants.game.players.at(overrides.owner);
+    FoundCity::Player& roster = world.players.at(overrides.owner);
+    CityTransfer::CityRules& rules = overrides.world.city_rules.at(overrides.owner);
 
-    explicit Bindings(city_transfer::BuildingOverrides& source) : overrides(source) {
+    explicit Bindings(CityTransfer::BuildingOverrides& source) : overrides(source) {
         if (player.id != overrides.owner || roster.owner != &player || !rules.buildings || !player.districts)
             throw std::logic_error("missing city roster or production bindings");
     }
@@ -197,9 +197,9 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
         // Saving an untouched city must not create a live transfer or slot record.
         auto& states = overrides.world.states.at(overrides.owner);
         auto it = states.find(r.key.id);
-        city_transfer::State empty;
+        CityTransfer::State empty;
         auto& transfer = it == states.end() ? empty : it->second;
-        relics::Buildings local{r.identity, r.buildings};
+        Relics::Buildings local{r.identity, r.buildings};
         const auto* production = r.queue.effects.buildings;
         auto& works = production && production->great_works ? *production->great_works :
                       transfer.works ? *transfer.works : local;
@@ -222,7 +222,7 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
 }
 
 namespace {
-found_city::CityConstruction construction(const Bindings& b, const CityStream& city) {
+FoundCity::CityConstruction construction(const Bindings& b, const CityStream& city) {
     const auto& catalog = city.production;
     return {&b.world, b.world.yield_rules,
         {catalog.buildings.rows.size(), catalog.units.rows.size(), catalog.districts.rows.size(),
@@ -241,7 +241,7 @@ void publish_cities(const Bindings& b) {
         if (r.IsCapital()) b.player.capital = r.GetLocation();
         if (auto* rules = b.world.yield_rules) {
             auto& views = rules->cities;
-            auto view = std::ranges::find(views, r.key, &plot_yield::CityState::key);
+            auto view = std::ranges::find(views, r.key, &PlotYield::CityState::key);
             if (view == views.end()) views.push_back(r.plot_state);
             else *view = r.plot_state;
         }
@@ -250,11 +250,11 @@ void publish_cities(const Bindings& b) {
 }
 
 void load_city(std::istream& in, const PlayerCitiesStream& stream, const Bindings& b,
-               found_city::Record& record, city_transfer::State& transfer, bool archive = false) {
+               GameCore::City::Instance& record, CityTransfer::State& transfer, bool archive = false) {
     auto* plots = b.world.yield_rules;
     if (!plots || &plots->map != &stream.city.production.map)
         throw std::logic_error("city load requires the live map and plot yield rules");
-    if (!record.loaded) record.loaded = std::make_shared<found_city::LoadedCity>();
+    if (!record.loaded) record.loaded = std::make_shared<FoundCity::LoadedCity>();
     auto& saved = *record.loaded;
     auto& effects = record.queue.effects;
     const auto* external = effects.buildings == &saved.production ? nullptr : effects.buildings;
@@ -275,9 +275,9 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     rates.gold = &record.gold;
     rates.religion = &record.faith;
     record.gold.rates = &rates;
-    found_city::BindResourcePlots(record, b.world.plots);
+    FoundCity::BindResourcePlots(record, b.world.plots);
     if (!slots && !transfer.works)
-        transfer.works.emplace(relics::Buildings{record.identity, record.buildings});
+        transfer.works.emplace(Relics::Buildings{record.identity, record.buildings});
     auto& works = slots ? *slots : *transfer.works;
     if (!external) {
         auto& production = saved.production;
@@ -300,7 +300,7 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
         record.queue.effects.buildings = &production;
     }
     if (!effects.districts) {
-        if (!saved.districts) saved.districts.emplace(DistrictProduction{*b.player.districts, *plots, {}});
+        if (!saved.districts) saved.districts.emplace(GameCore::City::Districts{*b.player.districts, *plots, {}});
         effects.districts = &*saved.districts;
     }
     auto& districts = *effects.districts;
@@ -314,7 +314,7 @@ void load_city(std::istream& in, const PlayerCitiesStream& stream, const Binding
     CityStream::State state{record, transfer, works};
     if (stream.tourism) {
         if (!saved.tourism || &saved.tourism->rules != stream.tourism || saved.tourism->buildings != &works)
-            saved.tourism.emplace(tourism::City{record, *stream.tourism, &works});
+            saved.tourism.emplace(Tourism::City{record, *stream.tourism, &works});
     }
     rates.great_work_source = stream.tourism ? &*saved.tourism : nullptr;
     if (archive) stream.city.LoadArchive(in, state);
@@ -356,7 +356,7 @@ void release_city_views(const Bindings& b) {
 
 // CreateAt addresses a slot without consuming a generation. Never overwrite a
 // different live generation through a stale archive notification.
-found_city::Record* PlayerCitiesStream::LoadArchive(Hash id, std::istream& in) const {
+GameCore::City::Instance* PlayerCitiesStream::LoadArchive(Hash id, std::istream& in) const {
     const Bindings b(overrides);
     auto& roster = b.roster;
     const auto* previous = roster.GetAtIndex(Id(id & 0xffff));
@@ -403,8 +403,8 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
     if (version == container_version && count < roster.Size())
         throw std::invalid_argument("saved free list overlaps live cities");
     const bool reuse = roster.Size() != 0;
-    found_city::Player staged;
-    std::map<Hash, city_transfer::State> staged_states;
+    FoundCity::Player staged;
+    std::map<Hash, CityTransfer::State> staged_states;
     auto& next = reuse ? roster : staged;
     auto& states = reuse ? live_states : staged_states;
     if (!reuse) {
@@ -438,9 +438,9 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
                 if (view.key == WorkerCityID{overrides.owner, previous}) view.key = r.key;
         }
     }
-    if (version >= max_slots) next.serial = recycled_stream::generation(in) >> 16;
+    if (version >= max_slots) next.serial = RecycledStream::generation(in) >> 16;
     if (version == container_version) {
-        const auto links = recycled_stream::links(in, used, count, next.Size());
+        const auto links = RecycledStream::links(in, used, count, next.Size());
         next.free_slots.assign(links.rbegin(), links.rend());
     }
     if (!reuse) {
@@ -532,4 +532,4 @@ std::istream& PlayerCitiesStream::Read(std::istream& in) const {
     return in;
 }
 
-} // namespace c6
+} // namespace Simulation

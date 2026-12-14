@@ -23,7 +23,7 @@ public:
     bool IsDelayedDeath() const;
     GameCore::DomainTypes GetDomain() const;
     GameCore::Player::UnitID GetComponentID() const;
-    c6::PlotCoord GetLocation() const;
+    Simulation::PlotCoord GetLocation() const;
     unsigned int GetID() const;
     GameCore::PlayerTypes GetOwner() const;
     const GameCore::Cache::Unit::Archaeology & GetArchaeology() const;
@@ -56,9 +56,9 @@ public:
     int GetAntiAirCombat() const;
     int GetRange() const;
     int GetMaxMoves() const;
-    c6::FixedPointT<8> GetMovesRemaining() const;
-    c6::FixedPointT<8> GetMovementMovesRemaining() const;
-    c6::FixedPointT<8> GetFormationMovesRemaining() const;
+    FixedPointT<8> GetMovesRemaining() const;
+    FixedPointT<8> GetMovementMovesRemaining() const;
+    FixedPointT<8> GetFormationMovesRemaining() const;
     int GetAttacksRemaining() const;
     int GetFormationMaxMoves() const;
     int GetBuildCharges() const;

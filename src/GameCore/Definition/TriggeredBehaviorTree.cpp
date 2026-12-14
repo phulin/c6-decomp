@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TriggeredBehaviorTree.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ const char* TriggeredBehaviorTree::GetOperationName() const {
 // Linux XP2 RVA 0x221a4a0
 void TriggeredBehaviorTree::SetAIEvent(const char* aIEvent) {
     m_AIEvent = aIEvent ? aIEvent : "";
-    m_AIEventHash = aIEvent ? c6::initialization::MakeHash(aIEvent) : 0;
+    m_AIEventHash = aIEvent ? GameCore::Utilities::MakeHash(aIEvent) : 0;
 }
 
 // Linux XP2 RVA 0x221a4e0
@@ -33,7 +33,7 @@ void TriggeredBehaviorTree::SetTreeName(const char* treeName) {
 // Linux XP2 RVA 0x221a560
 void TriggeredBehaviorTree::SetTriggerType(const char* triggerType) {
     m_TriggerType = triggerType ? triggerType : "";
-    m_TriggerTypeHash = triggerType ? c6::initialization::MakeHash(triggerType) : 0;
+    m_TriggerTypeHash = triggerType ? GameCore::Utilities::MakeHash(triggerType) : 0;
 }
 
 // Linux XP2 RVA 0x2272bb0

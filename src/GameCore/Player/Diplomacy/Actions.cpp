@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 namespace {
 constexpr Id pledge = 0x9c55a0d8, espionage = 0xc298a89c;
 
@@ -22,6 +22,10 @@ auto FindRecord(Records& records, Int other, Id type) -> decltype(&records.at(ot
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ab4b70
 PromiseData::PromiseData()
     : turn(0), refused(false), broken(false), reported(false), repeated(false), broken_turn(-1) {}
@@ -30,8 +34,8 @@ PromiseData::PromiseData()
 IncursionData::IncursionData() : turn(0) {}
 
 // Linux XP2 RVA 0x2aa88e0
-bool PlayerDiplomacy::IsPromiseMade(Int other, Id type, Int* turn, bool* broken, bool* refused) const {
-    const auto* data = FindRecord(promises, other, type);
+bool Diplomacy::IsPromiseMade(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int* turn, bool* broken, bool* refused) const {
+    const auto* data = Simulation::Diplomacy::FindRecord(promises, other, type);
     if (!data) return false;
     if (turn) *turn = data->turn;
     if (broken) *broken = data->broken;
@@ -40,8 +44,8 @@ bool PlayerDiplomacy::IsPromiseMade(Int other, Id type, Int* turn, bool* broken,
 }
 
 // Linux XP2 RVA 0x2aa8aa0
-bool PlayerDiplomacy::GetLastPromiseMade(Int other, Id type, Int* turn, bool* broken) const {
-    const auto* data = FindRecord(last_promises, other, type);
+bool Diplomacy::GetLastPromiseMade(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int* turn, bool* broken) const {
+    const auto* data = Simulation::Diplomacy::FindRecord(last_promises, other, type);
     if (!data || data->refused) return false;
     if (turn) *turn = data->turn;
     if (broken) *broken = data->broken;
@@ -49,65 +53,77 @@ bool PlayerDiplomacy::GetLastPromiseMade(Int other, Id type, Int* turn, bool* br
 }
 
 // Linux XP2 RVA 0x2aabf20
-void PlayerDiplomacy::AddIncursionData(Int other, Id type, Int turn) {
+void Diplomacy::AddIncursionData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn) {
     incursions[other][type].emplace_back().turn = turn;
 }
 
 // Linux XP2 RVA 0x2aa89a0
-Int PlayerDiplomacy::GetIncursionsSince(Int other, Id type, Int turn, std::vector<IncursionData>* out) const {
-    const auto* entries = FindRecord(incursions, other, type);
+Simulation::Diplomacy::Int Diplomacy::GetIncursionsSince(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn, std::vector<IncursionData>* out) const {
+    const auto* entries = Simulation::Diplomacy::FindRecord(incursions, other, type);
     if (!entries) return 0;
-    Id count = 0;
+    Simulation::Diplomacy::Id count = 0;
     for (const auto& entry : *entries) {
         if (entry.turn <= turn) continue;
         ++count;
         if (out) out->push_back(entry);
     }
-    return Int(count);
+    return Simulation::Diplomacy::Int(count);
 }
 
 // Linux XP2 RVA 0x2aad9d0
-void PlayerDiplomacy::ClearPromiseData(Int other) {
+void Diplomacy::ClearPromiseData(Simulation::Diplomacy::Int other) {
     if (promises.contains(other)) promises.at(other).clear();
 }
 
 // Linux XP2 RVA 0x2aaf080
-void PlayerDiplomacy::ClearPromiseData(Int other, Id type) {
+void Diplomacy::ClearPromiseData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type) {
     if (promises.contains(other)) promises.at(other).erase(type);
 }
 
 // Linux XP2 RVA 0x2aada50
-void PlayerDiplomacy::ClearLastPromiseData(Int other) {
+void Diplomacy::ClearLastPromiseData(Simulation::Diplomacy::Int other) {
     if (last_promises.contains(other)) last_promises.at(other).clear();
 }
 
 // Linux XP2 RVA 0x2aadad0
-void PlayerDiplomacy::ClearIncursionData(Int other) {
+void Diplomacy::ClearIncursionData(Simulation::Diplomacy::Int other) {
     if (incursions.contains(other)) incursions.at(other).clear();
 }
 
 // Linux XP2 RVA 0x2aaf140
-void PlayerDiplomacy::ClearIncursionData(Int other, Id type) {
+void Diplomacy::ClearIncursionData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type) {
     if (incursions.contains(other)) incursions.at(other).erase(type);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x2aaf200
 Int GetNumberOfTurnsIncurionIsRemembered(Id type) {
     return type == 0x84c5abf2 ? -1 : 50;
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aadd90
-void PlayerDiplomacy::UpdateIncursionData(Int turn) {
+void Diplomacy::UpdateIncursionData(Simulation::Diplomacy::Int turn) {
     for (auto& [other, records] : incursions) {
         for (auto& [type, entries] : records) {
-            const auto limit = GetNumberOfTurnsIncurionIsRemembered(type);
+            const auto limit = Simulation::Diplomacy::GetNumberOfTurnsIncurionIsRemembered(type);
             if (limit < 0) continue;
             for (auto i = entries.size(); i > 0; --i)
-                if (Int(Id(turn) - Id(entries[i - 1].turn)) > limit)
+                if (Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(turn) - Simulation::Diplomacy::Id(entries[i - 1].turn)) > limit)
                     entries.erase(entries.begin() + (i - 1));
         }
     }
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x2aaf9a0
 Int GetPromiseComplianceAllowanceTurns(Id type) { return type == pledge ? 5 : 0; }
@@ -120,11 +136,15 @@ Int GetPromiseCompletionTurns(Id type) {
     }
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aae730
-void PlayerDiplomacy::BreakPromise(Int other, Id type, const ProposalEffects& effects) {
-    auto* data = FindRecord(promises, other, type);
+void Diplomacy::BreakPromise(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ProposalEffects& effects) {
+    auto* data = Simulation::Diplomacy::FindRecord(promises, other, type);
     if (!data) return;
-    Int incursion = 0, refusal = 0;
+    Simulation::Diplomacy::Int incursion = 0, refusal = 0;
     for (const auto& rule : effects.promise_rules) {
         if (rule.type != type) continue;
         incursion = rule.grievances_per_incursion;
@@ -139,9 +159,9 @@ void PlayerDiplomacy::BreakPromise(Int other, Id type, const ProposalEffects& ef
             data->repeated = true;
         }
     } else {
-        auto scale = [&](Int value) { return Int(Id(value) * Id(effects.broken_promise_multiplier)) / 100; };
-        const Int first = data->broken ? 0 : scale(refusal);
-        const Int amount = Int(Id(first) + Id(scale(incursion)));
+        auto scale = [&](Simulation::Diplomacy::Int value) { return Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(value) * Simulation::Diplomacy::Id(effects.broken_promise_multiplier)) / 100; };
+        const Simulation::Diplomacy::Int first = data->broken ? 0 : scale(refusal);
+        const Simulation::Diplomacy::Int amount = Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(first) + Simulation::Diplomacy::Id(scale(incursion)));
         if (amount) ApplyGrievancesFromPlayer(other, amount, world.treaties().relations, world.game.turn,
             "LOC_DIPLO_GRIEVANCE_LOG_PROMISE_BROKEN");
     }
@@ -150,12 +170,16 @@ void PlayerDiplomacy::BreakPromise(Int other, Id type, const ProposalEffects& ef
 }
 
 // Linux XP2 RVA 0x2aac130
-void PlayerDiplomacy::UpdatePromise(Int other, Id type, const ProposalEffects& effects) {
-    Int turn = -1;
+void Diplomacy::UpdatePromise(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ProposalEffects& effects) {
+    Simulation::Diplomacy::Int turn = -1;
     if (IsPromiseMade(other, type, &turn) &&
-        Int(Id(effects.world.game.turn) - Id(turn)) > GetPromiseComplianceAllowanceTurns(type))
+        Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(effects.world.game.turn) - Simulation::Diplomacy::Id(turn)) > Simulation::Diplomacy::GetPromiseComplianceAllowanceTurns(type))
         BreakPromise(other, type, effects);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
 
 namespace {
 void NotifyPair(const WarContext& world, Int owner, Int other, Id type, Id first, Id second) {
@@ -165,47 +189,51 @@ void NotifyPair(const WarContext& world, Int owner, Int other, Id type, Id first
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aafd10
-void PlayerDiplomacy::OnPromiseBroken(Int other, Id type, Int turn, WarContext& world) {
+void Diplomacy::OnPromiseBroken(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn, Simulation::Diplomacy::WarContext& world) {
     auto& counts = EditBlackboard();
-    if (type == pledge) {
+    if (type == Simulation::Diplomacy::pledge) {
         counts.ChangeBrokenPledgesOn(other, 1);
-        NotifyPair(world, player, other, type, 0xea548bec, 0x1c2e5926);
+        Simulation::Diplomacy::NotifyPair(world, player, other, type, 0xea548bec, 0x1c2e5926);
         return;
     }
     counts.ChangeBrokenPromisesOn(other, 1, turn);
-    NotifyPair(world, player, other, type, 0x333ddd8f, 0xd0f64cea);
+    Simulation::Diplomacy::NotifyPair(world, player, other, type, 0x333ddd8f, 0xd0f64cea);
     if (world.promise_broken) world.promise_broken(player, other, type);
     if (world.log_broken) world.log_broken(player, other, type, true);
 }
 
 // Linux XP2 RVA 0x2ab03b0
-void PlayerDiplomacy::OnPromiseBehaviorRepeated(Int other, Id type, const WarContext& world) {
-    NotifyPair(world, player, other, type, 0x333ddd8f, 0xd0f64cea);
+void Diplomacy::OnPromiseBehaviorRepeated(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::WarContext& world) {
+    Simulation::Diplomacy::NotifyPair(world, player, other, type, 0x333ddd8f, 0xd0f64cea);
     if (world.promise_broken) world.promise_broken(player, other, type);
     if (world.log_broken) world.log_broken(player, other, type, false);
 }
 
 // Linux XP2 RVA 0x2ab0800
-void PlayerDiplomacy::OnPromiseKept(Int other, Id type, WarContext& world) {
+void Diplomacy::OnPromiseKept(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::WarContext& world) {
     auto& counts = EditBlackboard();
-    if (type == pledge) {
-        NotifyPair(world, player, other, type, 0x56f0fe85, 0xaeef8a78);
+    if (type == Simulation::Diplomacy::pledge) {
+        Simulation::Diplomacy::NotifyPair(world, player, other, type, 0x56f0fe85, 0xaeef8a78);
         counts.ChangeKeptPledgesOn(other, 1);
         return;
     }
-    NotifyPair(world, player, other, type, 0x8a2e01b6, 0x7786dc1b);
+    Simulation::Diplomacy::NotifyPair(world, player, other, type, 0x8a2e01b6, 0x7786dc1b);
     counts.ChangeKeptPromisesOn(other, 1);
     if (world.promise_kept) world.promise_kept(player, other, type);
     if (world.log_kept) world.log_kept(player, other, type);
 }
 
 // Linux XP2 RVA 0x2aadb50
-void PlayerDiplomacy::ProcessPromises(Int turn, WarContext& world) {
+void Diplomacy::ProcessPromises(Simulation::Diplomacy::Int turn, Simulation::Diplomacy::WarContext& world) {
     for (auto& [other, records] : promises) {
-        std::vector<Id> expired;
+        std::vector<Simulation::Diplomacy::Id> expired;
         for (auto& [type, data] : records) {
-            auto complete = [&] { return Int(Id(turn) - Id(data.turn)) >= GetPromiseCompletionTurns(type); };
+            auto complete = [&] { return Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(turn) - Simulation::Diplomacy::Id(data.turn)) >= Simulation::Diplomacy::GetPromiseCompletionTurns(type); };
             if (data.broken) {
                 if (!data.refused && !data.reported) {
                     data.reported = true;
@@ -219,24 +247,24 @@ void PlayerDiplomacy::ProcessPromises(Int turn, WarContext& world) {
             }
             if (complete()) expired.push_back(type);
         }
-        for (Id type : expired) ClearPromiseData(other, type);
+        for (Simulation::Diplomacy::Id type : expired) ClearPromiseData(other, type);
     }
 }
 
 // Linux XP2 RVA 0x2aa1db0
-void PlayerDiplomacy::OnPlayerTurnStart(Int actor, Int turn, WarContext& world) {
+void Diplomacy::OnPlayerTurnStart(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Int turn, Simulation::Diplomacy::WarContext& world) {
     if (actor != player) return;
     ProcessPromises(turn, world);
     UpdateIncursionData(turn);
 }
 
 // Linux XP2 RVA 0x2aaf7c0
-void PlayerDiplomacy::AddDiploActionPrereqOverride(Int action, Int civic, Int tech) {
+void Diplomacy::AddDiploActionPrereqOverride(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int civic, Simulation::Diplomacy::Int tech) {
     action_overrides.push_back({action, civic, tech});
 }
 
 // Linux XP2 RVA 0x2aa8680
-bool PlayerDiplomacy::GetDiploActionPrereqOverride(Int action, Int& civic, Int& tech) const {
+bool Diplomacy::GetDiploActionPrereqOverride(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int& civic, Simulation::Diplomacy::Int& tech) const {
     for (const auto& entry : action_overrides) {
         if (entry.action != action) continue;
         civic = entry.civic;
@@ -246,8 +274,12 @@ bool PlayerDiplomacy::GetDiploActionPrereqOverride(Int action, Int& civic, Int& 
     return false;
 }
 
+} // namespace GameCore::Player
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23a0a10
-bool AddDiploActionOverride::Initialize(Int action_index, Int civic_index, Int tech_index) {
+bool AddDiploActionOverride::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civic_index, Simulation::Diplomacy::Int tech_index) {
     action = action_index;
     civic = civic_index;
     tech = tech_index;
@@ -255,16 +287,20 @@ bool AddDiploActionOverride::Initialize(Int action_index, Int civic_index, Int t
 }
 
 // Linux XP2 RVA 0x23a0af0
-bool AddDiploActionOverride::Apply(PlayerDiplomacy& owner) const {
+bool AddDiploActionOverride::Apply(GameCore::Player::Diplomacy& owner) const {
     owner.AddDiploActionPrereqOverride(action, civic, tech);
     return true;
 }
 
 // Linux XP2 RVA 0x23a0b20
-bool AddDiploActionOverride::Remove(PlayerDiplomacy&) const { return false; }
+bool AddDiploActionOverride::Remove(GameCore::Player::Diplomacy&) const { return false; }
 
 // Linux XP2 RVA 0x23a0b30
 bool AddDiploActionOverride::SupportsRemove() const { return false; }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x242b0a0
 void WarPlayer::ChangeBannedDiploActions(Int action, Int delta) {
@@ -272,24 +308,32 @@ void WarPlayer::ChangeBannedDiploActions(Int action, Int delta) {
     count = Int(Id(count) + Id(delta));
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23cde50
-bool AdjustBannedDiplomaticActions::Initialize(Int action_index, bool value) {
+bool AdjustBannedDiplomaticActions::Initialize(Simulation::Diplomacy::Int action_index, bool value) {
     action = action_index;
     banned = value;
     return true;
 }
 
 // Linux XP2 RVA 0x23cdef0
-bool AdjustBannedDiplomaticActions::Apply(WarPlayer& owner) const {
+bool AdjustBannedDiplomaticActions::Apply(Simulation::Diplomacy::WarPlayer& owner) const {
     owner.ChangeBannedDiploActions(action, banned ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdf30
-bool AdjustBannedDiplomaticActions::Remove(WarPlayer& owner) const {
+bool AdjustBannedDiplomaticActions::Remove(Simulation::Diplomacy::WarPlayer& owner) const {
     owner.ChangeBannedDiploActions(action, banned ? -1 : 1);
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x2aaf7f0
 void WarPlayer::AddBannedDiploActionsSpecificCivilizations(Int action, Int civilization) {
@@ -301,24 +345,32 @@ void WarPlayer::RemoveBannedDiploActionsSpecificCivilizations(Int action, Int ci
     std::erase(banned_for, std::pair{action, civilization});
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23cdf90
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(Int action_index, Int civilization_index) {
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civilization_index) {
     action = action_index;
     civilization = civilization_index;
     return true;
 }
 
 // Linux XP2 RVA 0x23ce040
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(WarPlayer& owner) const {
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(Simulation::Diplomacy::WarPlayer& owner) const {
     owner.AddBannedDiploActionsSpecificCivilizations(action, civilization);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce060
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(WarPlayer& owner) const {
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(Simulation::Diplomacy::WarPlayer& owner) const {
     owner.RemoveBannedDiploActionsSpecificCivilizations(action, civilization);
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Diplomacy {
 
 void DiplomaticActions::Bind() {
     auto& world = proposals.world;
@@ -376,12 +428,16 @@ Id IncursionPromise(Id hash) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aa7970
-bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool skip_denouncement,
-        bool skip_state, Fields* reasons, bool notifications, const DiplomaticActions& actions) const {
+bool Diplomacy::IsDiplomaticActionValid(Simulation::Diplomacy::Id action, Simulation::Diplomacy::Int target, bool, bool skip_denouncement,
+        bool skip_state, Simulation::Diplomacy::Fields* reasons, bool notifications, const Simulation::Diplomacy::DiplomaticActions& actions) const {
     const auto& world = actions.proposals.world;
     const auto& sessions = actions.sessions;
-    const Int index = actions.GetIndex(action);
+    const Simulation::Diplomacy::Int index = actions.GetIndex(action);
     if (!sessions.IsAI(player) && actions.paused && notifications) return false;
     if (index < 0) return false;
     const auto found = std::ranges::find_if(world.rules, [=](const auto& row) { return row.second.index == index; });
@@ -393,25 +449,25 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
     const auto& owner = game.players.at(player);
     const auto& other = game.players.at(target);
 
-    auto has_civic = [&](Int actor, Int civic) {
+    auto has_civic = [&](Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Int civic) {
         auto* culture = actions.culture.at(actor);
         if (!culture || !actions.civics) throw std::logic_error("missing diplomatic action culture");
         return culture->HasCivic(*actions.civics, civic);
     };
-    auto has_tech = [&](Int actor, Int tech) {
+    auto has_tech = [&](Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Int tech) {
         auto* techs = relations.sources.at(actor).techs;
         if (!techs || !relations.technologies) throw std::logic_error("missing diplomatic action research");
         return techs->HasTech(*relations.technologies, tech);
     };
     if (rule.initiator_civic != -1 && !has_civic(player, rule.initiator_civic)) {
-        Int civic = -1, tech = -1;
+        Simulation::Diplomacy::Int civic = -1, tech = -1;
         if (!GetDiploActionPrereqOverride(index, civic, tech) || civic == -1 || !has_civic(player, civic))
             return false;
     }
     if (rule.target_civic != -1 && !has_civic(target, rule.target_civic)) return false;
     if (rule.obsolete_civic != -1 && has_civic(player, rule.obsolete_civic)) return false;
     if (rule.initiator_tech != -1 && !has_tech(player, rule.initiator_tech)) {
-        Int civic = -1, tech = -1;
+        Simulation::Diplomacy::Int civic = -1, tech = -1;
         if (!GetDiploActionPrereqOverride(index, civic, tech) || tech == -1 || !has_tech(player, tech))
             return false;
     }
@@ -435,7 +491,7 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
     // Preserve the failure field and identify its template without rendering localized text.
     auto reject = [&](const char* name) {
         if (reasons) {
-            const Id key = 0xbd03bdd8, value = initialization::MakeHash(name);
+            const Simulation::Diplomacy::Id key = 0xbd03bdd8, value = GameCore::Utilities::MakeHash(name);
             for (auto& [id, field] : *reasons) {
                 if (id != key) continue;
                 field = value;
@@ -445,13 +501,13 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
         }
         return false;
     };
-    const Int cost = actions.GetDiplomaticActionCost(hash);
+    const Simulation::Diplomacy::Int cost = actions.GetDiplomaticActionCost(hash);
     if ((owner.treasury.GetGoldBalance() >> 8) < cost)
         return reject("LOC_DIPLOMACY_ACTION_FAILURE_REASON_INSUFFICIENT_GOLD");
-    const Id declaration = DeclarationForAction(hash);
-    if (declaration != war::peace) {
-        using Reason = WarFailure::Reason;
-        WarFailure failure{Reason::earliest, UINT32_MAX};
+    const Simulation::Diplomacy::Id declaration = Simulation::Diplomacy::DeclarationForAction(hash);
+    if (declaration != Simulation::Diplomacy::War::peace) {
+        using Reason = Simulation::Diplomacy::WarFailure::Reason;
+        Simulation::Diplomacy::WarFailure failure{Reason::earliest, UINT32_MAX};
         if (!CanDeclareWarOn(target, declaration, skip_denouncement, false, rule.denouncement_turns,
                              world, reasons ? &failure : nullptr)) {
             if (failure.action == UINT32_MAX) return false;
@@ -467,12 +523,12 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
         }
     }
 
-    const Int state = actions.state(player, target);
+    const Simulation::Diplomacy::Int state = actions.state(player, target);
     if (state < 0) return false;
     if (hash != 0xd6c8e272 && hash != 0x4802dde8) {
         const auto row = actions.valid_actions.find(state);
         const bool valid = row != actions.valid_actions.end() &&
-            std::ranges::any_of(row->second, [&](const StateAction& entry) {
+            std::ranges::any_of(row->second, [&](const Simulation::Diplomacy::StateAction& entry) {
                 return entry.index == index && (!entry.team_only || HasPermanentAlliance(target, relations));
             });
         if (!valid && !skip_state && owner.major == other.major) return false;
@@ -504,9 +560,9 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
     if (actor.GetBannedDiploActions(hash, world) ||
         actor.GetBannedDiploActionsSpecificCivilizations(hash, opponent.civilization, world)) return false;
 
-    const Id type = IncursionPromise(hash);
+    const Simulation::Diplomacy::Id type = Simulation::Diplomacy::IncursionPromise(hash);
     if (type != UINT32_MAX) {
-        Int turn = -1;
+        Simulation::Diplomacy::Int turn = -1;
         bool broken = false;
         if (!IsPromiseMade(target, type, &turn, &broken)) (void)GetLastPromiseMade(target, type, &turn);
         if (GetIncursionsSince(target, type, turn) <= 0) return false;
@@ -518,19 +574,19 @@ bool PlayerDiplomacy::IsDiplomaticActionValid(Id action, Int target, bool, bool 
             return reject("LOC_DIPLOMACY_ACTION_FAILURE_REASON_INSUFFICIENT_FAVOR");
         if (rule.required_promise) {
             // XP2 tests the two initialized flags only on a lookup miss.
-            Int turn = 0;
+            Simulation::Diplomacy::Int turn = 0;
             bool broken = false, refused = false;
             if (!IsPromiseMade(target, *rule.required_promise, &turn, &broken, &refused) && (broken || refused))
                 return false;
         }
     }
-    if (!sessions.IsActionAllowed(ConvertAIDiplomaticActionID(hash), 0)) return false;
+    if (!sessions.IsActionAllowed(Simulation::Diplomacy::ConvertAIDiplomaticActionID(hash), 0)) return false;
     return !notifications || !sessions.HasPendingNotificationForAction(hash, player, target);
 }
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Player
 
-namespace c6::diplomacy {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a09f0
 const char* AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_ACTION_OVERRIDE"; }
@@ -553,10 +609,6 @@ void AddDiploActionOverride::Construct() {
     ::xp2::unimplemented(0x2571c00);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x23cde30
 const char* AdjustBannedDiplomaticActions::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS"; }
 
@@ -577,10 +629,6 @@ void AdjustBannedDiplomaticActions::Construct() {
     */
     ::xp2::unimplemented(0x25e69b0);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x23cdf70
 const char* AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS_SPECIFIC_CIVILIZATION"; }
@@ -603,4 +651,4 @@ void AdjustBannedDiplomaticActionsSpecificCivilization::Construct() {
     ::xp2::unimplemented(0x25e6f10);
 }
 
-} // namespace c6::diplomacy
+} // namespace GameEffects::Effects

@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Difficulty.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2280
 void Difficulty::SetDifficultyType(const char* difficultyType) {
     m_DifficultyType = difficultyType ? difficultyType : "";
-    m_DifficultyTypeHash = difficultyType ? c6::initialization::MakeHash(difficultyType) : 0;
+    m_DifficultyTypeHash = difficultyType ? GameCore::Utilities::MakeHash(difficultyType) : 0;
 }
 
 // Linux XP2 RVA 0x21f22c0

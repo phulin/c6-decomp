@@ -8,19 +8,19 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::identity;
+using namespace Simulation::Identity;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
 struct Fixture {
-    c6::Map map{44, 26, true, false};
-    c6::City local{3, 0}, other{4, 0}, third{4, 0};
-    CulturalIdentity a{local, 0, {20, 12}, 0};
-    CulturalIdentity b{other, 1, {25, 12}, 1};
-    CulturalIdentity c{third, 2, {15, 12}, 2};
-    Player players[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 60}, {{}, 62}};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::City local{3, 0}, other{4, 0}, third{4, 0};
+    GameCore::City::CulturalIdentity a{local, 0, {20, 12}, 0};
+    GameCore::City::CulturalIdentity b{other, 1, {25, 12}, 1};
+    GameCore::City::CulturalIdentity c{third, 2, {15, 12}, 2};
+    GameCore::Player::CulturalIdentity players[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 60}, {{}, 62}};
     Fixture() {
         players[0].met = {1, 2, 62};
         players[1].met = {0, 2, 62};
@@ -29,7 +29,7 @@ struct Fixture {
         players[3].minor = true;
         players[4].free_cities = true;
     }
-    const CulturalIdentity* cities[3]{&a, &b, nullptr};
+    const GameCore::City::CulturalIdentity* cities[3]{&a, &b, nullptr};
     Context w{.map = &map, .alive = players, .cities = cities};
 };
 
@@ -41,20 +41,20 @@ void TestConstructors() {
           !base.skip_free_city && !base.foreign_work_q8 && !base.domestic_work_q8 &&
           !base.foreign_wonder_q8 && !base.domestic_wonder_q8 && !base.loyal_coast,
           "player loyalty fields are detached and zeroed");
-    c6::City city{3, 0};
-    CulturalIdentity local{city, 7, {2, 3}, 1, 4, 6, 63};
+    Simulation::City city{3, 0};
+    GameCore::City::CulturalIdentity local{city, 7, {2, 3}, 1, 4, 6, 63};
     check(&local.GetCity() == &city && local.GetLoyalty() == 63 * 256 &&
           local.last_loss_notification == INT32_MIN && local.transfer_player == -1 &&
           local.martial_law_target == -1 && local.cached_level == -1 &&
           local.accumulated.empty() && !local.per_turn_q8 && !local.always_loyal,
           "city constructor initializes the supplied loyalty rule");
-    CityIdentityPressure row(&local);
+    GameCore::City::CityIdentityPressure row(&local);
     row.ownership_q8 = -12;
     row.population_q8 = 257;
     row.age_q8 = -6;
     row.modifiers_q8 = 5;
-    CityIdentityPressure copy(row);
-    CityIdentityPressure moved(std::move(row));
+    GameCore::City::CityIdentityPressure copy(row);
+    GameCore::City::CityIdentityPressure moved(std::move(row));
     for (auto* item : {&row, &copy, &moved})
         check(item->source == &local && item->ownership_q8 == -12 && item->population_q8 == 257 &&
               item->age_q8 == -6 && item->modifiers_q8 == 5 && item->GetIdentityPressureTotal() == 244,
@@ -62,30 +62,30 @@ void TestConstructors() {
 }
 
 void TestIdentityArchive() {
-    struct Sync : c6::ArchiveSync {
+    struct Sync : Simulation::ArchiveSync {
         std::vector<std::string_view> registered, released;
         int attachments = 0, detachments = 0;
-        void Attach(c6::AutoArchive& a) override {
+        void Attach(FAutoArchive& a) override {
             check(a.getHeader().m_typeName == "City::CulturalIdentity" && a.owner && a.variables.empty(), "identity attachment");
             ++attachments;
         }
-        void Register(c6::AutoArchive&, const c6::AutoArchive::Variable& v) override {
+        void Register(FAutoArchive&, const FAutoArchive::Variable& v) override {
             check(!v.dirty, "identity fields register before initialization");
             registered.push_back(v.name);
         }
-        void Release(c6::AutoArchive&, const c6::AutoArchive::Variable& v) noexcept override {
+        void Release(FAutoArchive&, const FAutoArchive::Variable& v) noexcept override {
             released.push_back(v.name);
         }
-        void Detach(c6::AutoArchive&) noexcept override { ++detachments; }
+        void Detach(FAutoArchive&) noexcept override { ++detachments; }
     } sync;
-    c6::City city{2, 0};
+    Simulation::City city{2, 0};
     {
-        CulturalIdentity local{city, 7, {2, 3}, 1, 4, 6, 63, &sync};
+        GameCore::City::CulturalIdentity local{city, 7, {2, 3}, 1, 4, 6, 63, &sync};
         const auto& fields = local.archive.variables;
         check(sync.attachments == 1 && fields.size() == 14 && fields.front().value == &local.loyalty_q8 &&
               fields[2].value == &local.accumulated && fields[8].value == &local.transfer_player &&
               fields[12].value == &local.cached_level && fields.back().value == &local.extra_citizen_q8 &&
-              std::ranges::all_of(fields, &c6::AutoArchive::Variable::dirty),
+              std::ranges::all_of(fields, &FAutoArchive::Variable::dirty),
               "all identity variables initialized on their own archive");
         local.accumulated.push_back({1, 51, true});
         auto copy = local;
@@ -123,9 +123,9 @@ void TestCityLifetime() {
           !c.extra_citizen_q8 && c.trend == Trend::falling && c.turns == 7 && c.citizens_per_work == 9,
           "initialize archive fields, retaining trend and culture state");
     const Presence p{1, 0, true};
-    check(CulturalIdentity::MatchesAccumulation(1, p) && !CulturalIdentity::MatchesAccumulation(2, p) &&
-          CulturalIdentity::MatchesRejectionQuery(1, p) && !CulturalIdentity::MatchesRejectionQuery(-1, p) &&
-          CulturalIdentity::MatchesRejectionUpdate(1, p) && !CulturalIdentity::MatchesRejectionUpdate(0, p),
+    check(GameCore::City::CulturalIdentity::MatchesAccumulation(1, p) && !GameCore::City::CulturalIdentity::MatchesAccumulation(2, p) &&
+          GameCore::City::CulturalIdentity::MatchesRejectionQuery(1, p) && !GameCore::City::CulturalIdentity::MatchesRejectionQuery(-1, p) &&
+          GameCore::City::CulturalIdentity::MatchesRejectionUpdate(1, p) && !GameCore::City::CulturalIdentity::MatchesRejectionUpdate(0, p),
           "all three presence searches compare only player ID");
 }
 
@@ -134,10 +134,10 @@ void TestForecast() {
     auto& w = f.w;
     const auto at = f.a.location;
     const auto forecast = [&](bool assume = false) {
-        return CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(w, 0, at, assume);
+        return GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(w, 0, at, assume);
     };
     const auto identity = [&](Int owner, Int source) {
-        return CulturalIdentity::CalculateIdentityPerTurnAtLocation(w, owner, source, at);
+        return GameCore::City::CulturalIdentity::CalculateIdentityPerTurnAtLocation(w, owner, source, at);
     };
     f.a.per_turn_q8 = -1000;
     f.a.assigned_governor_pressure = 8;
@@ -159,26 +159,26 @@ void TestForecast() {
     check(forecast() == 768 - 1095, "subtract foreign location contributions");
     Fixture other;
     other.a.owner = 1;
-    check(CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == -5120 &&
-          CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, true) == 1280,
+    check(GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == -5120 &&
+          GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, true) == 1280,
           "hypothetical owner applies only to the pressure ratio");
     other.cities[0] = nullptr;
     other.w.starting_capital_population = 3;
-    check(CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == 1280,
+    check(GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == 1280,
           "vacant plot uses starting population");
     other.players[0].loyal_coast = 1;
     other.players[0].home_continent = 4;
     other.w.rules.maximum = 91;
-    other.w.coastal_land = [at](c6::PlotCoord p) { return p == at; };
-    other.w.continent = [](c6::PlotCoord) { return 4; };
-    check(CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == 91 * 256 &&
+    other.w.coastal_land = [at](Simulation::PlotCoord p) { return p == at; };
+    other.w.continent = [](Simulation::PlotCoord) { return 4; };
+    check(GameCore::City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(other.w, 0, at, false) == 91 * 256 &&
           !other.w.at(at), "coastal home forecast returns maximum without creating a city");
 }
 
 void TestPlayer() {
-    c6::initialization::Player owner;
+    GameCore::Player::Instance owner;
     owner.id = 17;
-    Player p;
+    GameCore::Player::CulturalIdentity p;
     p.met = {1, 3};
     p.excess_score = 9;
     p.ChangeIdentityPerTurnForTradeRouteOrigin(123);
@@ -241,13 +241,13 @@ void TestPlayer() {
 
 void TestLiveRoutes() {
     Fixture f;
-    c6::trade::Manager routes{f.map};
-    c6::trade::CityTrade city{{0, 23}};
+    GameCore::Trade::Manager routes{f.map};
+    GameCore::City::Trade city{{0, 23}};
     f.w.routes = &routes;
     f.a.trade_city = &city;
     f.a.outgoing_destinations = {0, 0, 0};
     f.players[0].ChangeIdentityPerTurnForTradeRouteOrigin(-75);
-    c6::trade::Route home, away, incoming;
+    GameCore::Trade::Route home, away, incoming;
     home.origin = away.origin = incoming.destination = city.key;
     home.destination = incoming.origin = {0, 42};
     away.destination = {1, 42};
@@ -262,7 +262,7 @@ void TestLiveRoutes() {
     check(f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == -75, "only active domestic outgoing routes");
     f.a.DoTurnActivate(f.w);
     check(f.a.GetLastLoyaltyChnage() == 1280 - 75, "live routes feed activation");
-    c6::trade::CityRouteInfo removed;
+    GameCore::Trade::CityRouteInfo removed;
     check(routes.graph.RemoveRouteByCityPair(home.origin, home.destination, removed) &&
           f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == 0, "removed route stops contributing");
 }
@@ -299,13 +299,13 @@ void TestPopulation() {
     b.ChangeLoyaltyFromGreatWorksCitizen(3);
     check(b.GetLoyaltyFromGreatWorksCitizen() == 2, "additive citizens per work");
     b.location.x = 23;
-    c6::civics::GameCulture rules;
-    c6::civics::PlayerCulture culture{rules};
+    GameCore::Game::Culture rules;
+    GameCore::Player::Culture culture{rules};
     p.culture = &culture;
     culture.SetDominantOver(0, true);
     check(b.GetIdentityPressureFromPopulation(w, f.a.location) == 1342,
           "six citizens, dominance, then Q8 distance 179/256");
-    w.plot_owner = [](c6::PlotCoord) { return -1; };
+    w.plot_owner = [](Simulation::PlotCoord) { return -1; };
     check(b.GetIdentityPressureFromPopulation(w, f.a.location) == 1074, "unowned target");
     b.location.x = 30;
     check(b.GetIdentityPressureFromPopulation(w, f.a.location) == 0, "at radius");
@@ -326,7 +326,7 @@ void TestPressure() {
     auto& w = f.w;
     auto& b = f.b;
     PressureQuery q{w, 0, f.a.location};
-    std::vector<CityIdentityPressure> rows;
+    std::vector<GameCore::City::CityIdentityPressure> rows;
     Int home = 0, away = 0;
     q.VisitPlot(nullptr, home, away, &rows);
     q.VisitPlot(f.map.GetPlot(b.location), home, away, &rows);
@@ -391,7 +391,7 @@ void TestPressure() {
     check(q.GetLoyaltyPerTurnFromIdentityPressureRatio(nullptr, true) == -2169, "four components");
     f.cities[0] = nullptr;
     w.starting_capital_population = 2;
-    w.continent = [](c6::PlotCoord) { return 3; };
+    w.continent = [](Simulation::PlotCoord) { return 3; };
     f.players[0].home_continent = 1;
     f.players[0].extra_starting_population_off_continent = 1;
     q.liberator = 62;
@@ -446,9 +446,9 @@ void TestLocal() {
     check(a.GetIdentityPerTurnFromGovernor() == 0, "no governor");
     a.assigned_governor_pressure = 8;
     check(a.GetIdentityPerTurnFromGovernor() == 2048, "assigned governor");
-    check(w.rules.GetHappinessIdentityPerTurnChange(c6::Happiness::Content) == 0 &&
-          w.rules.GetHappinessIdentityPerTurnChange(c6::Happiness::None) == 0 &&
-          w.rules.GetHappinessIdentityPerTurnChange(c6::Happiness::Ecstatic) == 6,
+    check(w.rules.GetHappinessIdentityPerTurnChange(Simulation::Happiness::Content) == 0 &&
+          w.rules.GetHappinessIdentityPerTurnChange(Simulation::Happiness::None) == 0 &&
+          w.rules.GetHappinessIdentityPerTurnChange(Simulation::Happiness::Ecstatic) == 6,
           "missing and present happiness definitions");
     w.amenities = [](const auto&) { return 1; };
     check(a.GetIdentityPerTurnFromHappiness(w) == -768, "happiness");
@@ -675,7 +675,6 @@ void TestActivation() {
     a.ChangeLoyalty(w, -6000);
     check(a.GetLoyalty() == 0 && a.GetLastLoyaltyChnage() == -6000 &&
           a.GetTransferPlayer() == 62 && order.size() == 2, "zero suppresses trend event");
-
 
     // Governor probe records pressure 8 and capped loyalty on turns 1 and 5.
     // The neighborhood and therefore the requested change are synthetic.

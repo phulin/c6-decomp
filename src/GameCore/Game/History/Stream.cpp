@@ -6,10 +6,10 @@
 
 #include <algorithm>
 
-namespace c6::history {
+namespace Simulation::History {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 constexpr Id moment_version = 8, manager_version = 2;
 constexpr Hash other_player_era = 0x569de29b;
 } // namespace
@@ -25,7 +25,7 @@ Hash Archive::IndexToHash(Id era) const {
 Id Archive::HashToIndex(Hash key) const {
     const auto& rows = manager.GetParent()->config.eras;
     if (key < rows.size()) return Id(key);
-    const auto it = std::ranges::find(rows, key, &initialization::Era::type);
+    const auto it = std::ranges::find(rows, key, &Initialization::Era::type);
     return it == rows.end() ? -1 : Id(it - rows.begin());
 }
 
@@ -72,34 +72,34 @@ std::istream& Archive::ReadExtra(std::istream& in, std::vector<std::pair<Hash, I
 }
 
 // Linux XP2 RVA 0x29df6f0
-std::ostream& Archive::WriteMoment(std::ostream& out, const Moment& row) const {
+std::ostream& Archive::WriteMoment(std::ostream& out, const GameCore::Game::History::Moment& row) const {
     Write(out, moment_version);
     Write(out, row.type);
     Write(out, row.turn);
     Write(out, row.location);
-    initialization::WritePlayerID(out, row.actor);
+    Initialization::WritePlayerID(out, row.actor);
     Write(out, row.id);
     Write(out, row.commemorated);
     WriteEra(out, row.era);
     WriteExtra(out, row.extra);
-    message_stream::WriteString(out, row.city_name);
-    message_stream::WriteString(out, row.unit_citizen_name);
-    message_stream::WriteString(out, row.other_city_name);
+    MessageStream::WriteString(out, row.city_name);
+    MessageStream::WriteString(out, row.unit_citizen_name);
+    MessageStream::WriteString(out, row.other_city_name);
     return Write(out, row.era_score);
 }
 
 // Linux XP2 RVA 0x29df7b0
-std::istream& Archive::ReadMoment(std::istream& in, Moment& row) const {
+std::istream& Archive::ReadMoment(std::istream& in, GameCore::Game::History::Moment& row) const {
     Id version;
     Read(in, version);
     Read(in, row.type);
     Read(in, row.turn);
     Read(in, row.location);
-    initialization::ReadPlayerID(in, row.actor);
+    Initialization::ReadPlayerID(in, row.actor);
     Id actor_era = -1, other = -1, other_era = -1;
     if (version < 4) {
         ReadEra(in, actor_era);
-        initialization::ReadPlayerID(in, other);
+        Initialization::ReadPlayerID(in, other);
         ReadEra(in, other_era);
     }
     if (version >= 2) Read(in, row.id);
@@ -111,10 +111,10 @@ std::istream& Archive::ReadMoment(std::istream& in, Moment& row) const {
     // The pre-version defaults for these fields are the destination fields themselves.
     if (version >= 4) ReadExtra(in, row.extra);
     if (version >= 6) {
-        message_stream::ReadString(in, row.city_name);
-        message_stream::ReadString(in, row.unit_citizen_name);
+        MessageStream::ReadString(in, row.city_name);
+        MessageStream::ReadString(in, row.unit_citizen_name);
     }
-    if (version >= 7) message_stream::ReadString(in, row.other_city_name);
+    if (version >= 7) MessageStream::ReadString(in, row.other_city_name);
     if (version >= 8) Read(in, row.era_score);
     else row.era_score = 0;
 
@@ -130,14 +130,14 @@ std::istream& Archive::ReadMoment(std::istream& in, Moment& row) const {
 }
 
 // Linux XP2 RVA 0x29dcf30
-std::ostream& Archive::WriteMoments(std::ostream& out, const std::vector<Moment>& moments) const {
+std::ostream& Archive::WriteMoments(std::ostream& out, const std::vector<GameCore::Game::History::Moment>& moments) const {
     Write(out, Hash(moments.size()));
     for (const auto& row : moments) WriteMoment(out, row);
     return out;
 }
 
 // Linux XP2 RVA 0x29dc8a0
-std::istream& Archive::ReadMoments(std::istream& in, std::vector<Moment>& moments) const {
+std::istream& Archive::ReadMoments(std::istream& in, std::vector<GameCore::Game::History::Moment>& moments) const {
     moments.clear();
     Hash count;
     Read(in, count);
@@ -145,21 +145,25 @@ std::istream& Archive::ReadMoments(std::istream& in, std::vector<Moment>& moment
     return in;
 }
 
+} // namespace Simulation::History
+
+namespace GameCore::Game::History {
+
 // Linux XP2 RVA 0x29d9e40
 std::ostream& operator<<(std::ostream& out, const Manager& manager) {
-    Write(out, manager_version);
-    Archive{manager}.WriteMoments(out, manager.moments);
-    return Write(out, manager.next_id);
+    Simulation::MessageStream::Write(out, Simulation::History::manager_version);
+    Simulation::History::Archive{manager}.WriteMoments(out, manager.moments);
+    return Simulation::MessageStream::Write(out, manager.next_id);
 }
 
 // Linux XP2 RVA 0x29d9e90
 std::istream& operator>>(std::istream& in, Manager& manager) {
-    Id version;
-    Read(in, version);
-    Archive{manager}.ReadMoments(in, manager.moments);
-    if (version >= 2) Read(in, manager.next_id);
+    Simulation::History::Id version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::History::Archive{manager}.ReadMoments(in, manager.moments);
+    if (version >= 2) Simulation::MessageStream::Read(in, manager.next_id);
     else manager.next_id = 0;
     return in;
 }
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

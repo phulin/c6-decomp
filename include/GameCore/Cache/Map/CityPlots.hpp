@@ -13,11 +13,11 @@ public:
     bool Initialize();
     void Uninitialize();
     // XP2 declaration 0x27bb370
-    const GameCore::Cache::City::Instance * GetWorkingCity(const c6::PlotCoord & kLocation) const;
-    GameCore::Player::CityID GetWorkingCityID(const c6::PlotCoord & kLocation) const;
+    const GameCore::Cache::City::Instance * GetWorkingCity(const Simulation::PlotCoord & kLocation) const;
+    GameCore::Player::CityID GetWorkingCityID(const Simulation::PlotCoord & kLocation) const;
     // XP2 declaration 0x27bb440
-    const GameCore::Cache::City::Instance * GetPurchasedByCity(const c6::PlotCoord & kLocation) const;
-    GameCore::Player::CityID GetPurchasedByCityID(const c6::PlotCoord & kLocation) const;
+    const GameCore::Cache::City::Instance * GetPurchasedByCity(const Simulation::PlotCoord & kLocation) const;
+    GameCore::Player::CityID GetPurchasedByCityID(const Simulation::PlotCoord & kLocation) const;
     unsigned int GetPurchasedPlots(const GameCore::Player::CityID & kID, GameCore::Cache::Map::CityPlotArray & kOutput) const;
     static const GameCore::Cache::Map::Plot::CityAttributes & GetAttributes(unsigned int uiIndex);
     static GameCore::Cache::Map::Plot::CityAttributes & EditAttributes(unsigned int uiIndex);

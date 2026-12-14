@@ -17,7 +17,7 @@
 #include <string>
 
 namespace {
-using namespace c6::influence;
+using namespace Simulation::Influence;
 constexpr Id city = 3, sender = 0, rival = 1;
 constexpr Player owner{sender, true, CivilizationLevel{true, false}};
 
@@ -26,10 +26,10 @@ void check(bool condition, const char* message) {
 }
 
 struct Game {
-    c6::diplomacy::DiplomaticRelations relations{7};
-    std::array<c6::diplomacy::PlayerDiplomacy, 7> diplomacy{};
-    std::array<PlayerInfluence, 7> influence{};
-    std::array<c6::dismissal_commands::Player, 7> levy{};
+    GameCore::Game::DiplomaticRelations relations{7};
+    std::array<GameCore::Player::Diplomacy, 7> diplomacy{};
+    std::array<GameCore::Player::Influence, 7> influence{};
+    std::array<Simulation::DismissalCommands::Player, 7> levy{};
     EnvoyOrders orders{relations};
 
     Game() {
@@ -118,8 +118,8 @@ void meeting() {
     from.influence.SetTokensOnFirstToMeet(owner, 1);
     g.relations.SetHasMet(sender, city, 1);
     g.relations.SetHasMet(2, city, 1); // Dead former giver.
-    c6::test::ConstructionFixture f;
-    c6::visibility::Manager sight{f.game};
+    Simulation::Test::ConstructionFixture f;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.map = &f.map;
     f.game.allocation = {sender, city};
     f.game.lists.alive = f.game.lists.ever_alive = f.game.allocation;
@@ -174,7 +174,7 @@ void route() {
     auto& o = g.orders;
     auto& p = o.players.at(city);
     auto& from = o.players.at(sender).influence;
-    constexpr c6::WorkerCityID a{sender, 4}, b{city, 5};
+    constexpr Simulation::WorkerCityID a{sender, 4}, b{city, 5};
     from.SetTokensOnTradeRouteStarted(owner, 3);
     o.OnTradeRouteStarted(sender, a, b);
     g.relations.SetHasMet(sender, city, 1);
@@ -263,8 +263,8 @@ void liberation() {
     auto& o = g.orders;
     auto& p = o.players.at(city);
     o.ever_alive = o.alive;
-    c6::religion::PlayerReligion faith{city};
-    c6::found_city::Record record{{city, 1}, faith};
+    GameCore::Player::Religion faith{city};
+    GameCore::City::Instance record{{city, 1}, faith};
     p.received[rival] = 2;
     o.OnCityLiberated(city, sender, nullptr);
     o.OnCityLiberated(city, sender, &record);
@@ -363,23 +363,23 @@ void yields() {
 }
 
 void resources() {
-    using enum c6::ResourceOwnership;
+    using enum Simulation::ResourceOwnership;
     Game g;
     auto& o = g.orders;
     auto& p = o.players.at(city);
-    c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     defs.resources = {{1, 0, "RESOURCECLASS_LUXURY"}, {2, 0, "RESOURCECLASS_STRATEGIC"},
                       {3, 0, "RESOURCECLASS_STRATEGIC"}, {4, 0, "RESOURCECLASS_LUXURY"}};
-    std::vector<std::optional<c6::ResourceConsumption>> rules{
-        std::nullopt, c6::ResourceConsumption{true, 0, 0, 100},
-        c6::ResourceConsumption{false, 0, 0, 0}, std::nullopt};
-    c6::PlayerResources a{c6::Economic{100}, rules}, b{c6::Economic{100}, rules}, stock{c6::Economic{100}, rules};
-    c6::Treasury treasury{0};
-    c6::TreasuryInputs gold;
-    c6::deals::Context deals;
-    deals.players.emplace(city, c6::deals::Player{treasury, gold, stock});
-    deals.players.emplace(sender, c6::deals::Player{treasury, gold, a});
-    deals.players.emplace(rival, c6::deals::Player{treasury, gold, b});
+    std::vector<std::optional<GameCore::Definition::Resource_Consumption>> rules{
+        std::nullopt, GameCore::Definition::Resource_Consumption{true, 0, 0, 100},
+        GameCore::Definition::Resource_Consumption{false, 0, 0, 0}, std::nullopt};
+    GameCore::Player::Resources a{Simulation::Economic{100}, rules}, b{Simulation::Economic{100}, rules}, stock{Simulation::Economic{100}, rules};
+    GameCore::Player::Treasury treasury{0};
+    Simulation::TreasuryInputs gold;
+    Simulation::Deals::Context deals;
+    deals.players.emplace(city, Simulation::Deals::Player{treasury, gold, stock});
+    deals.players.emplace(sender, Simulation::Deals::Player{treasury, gold, a});
+    deals.players.emplace(rival, Simulation::Deals::Player{treasury, gold, b});
     deals.consumption = rules;
     deals.definitions = &defs;
     constexpr Id rows[]{0, 1, 2, 3};
@@ -442,7 +442,7 @@ void effects() {
     auto& o = g.orders;
     auto& p = o.players.at(sender);
     p.Initialize(sender, 3);
-    AdjustInfluencePointsPerTurn rate;
+    GameEffects::Effects::AdjustInfluencePointsPerTurn rate;
     int reports = 0;
     p.observe = [&](const auto&, Signal signal) {
         check(signal == Signal::InfluenceChanged, "rate observer");
@@ -451,13 +451,13 @@ void effects() {
     check(rate.Initialize(511) && rate.Apply(p) && p.influence.base_points_per_turn_q8 == 256 &&
           rate.Remove(p) && !p.influence.base_points_per_turn_q8 && reports == 2,
           "floor amount to whole points before granting");
-    AdjustDisableInfluence pause;
+    GameEffects::Effects::AdjustDisableInfluence pause;
     check(pause.Initialize(std::nullopt) && pause.SupportsRemove() && pause.Apply(p) &&
           !p.influence.not_earning_points && pause.Remove(p) && p.influence.not_earning_points,
           "removal writes inverse of default");
     check(pause.Initialize(true) && pause.Apply(p) && p.influence.not_earning_points &&
           pause.Remove(p) && !p.influence.not_earning_points, "disable and restore");
-    AdjustPlayerLevyDiscount discount;
+    GameEffects::Effects::AdjustPlayerLevyDiscount discount;
     auto& buyer = g.levy[sender];
     buyer.AddLevyDiscountPercent(10);
     buyer.AddLevyDiscountPercent(25);
@@ -467,55 +467,55 @@ void effects() {
     check(discount.Initialize(-1) && discount.Remove(p) && discount.Apply(p) &&
           buyer.discounts == std::vector<Id>{25, 10, -1} && discount.Initialize() && !discount.percent,
           "signed percent floors, missing removal succeeds and absent percent defaults to zero");
-    AdjustPlayerOpenBordersFromInfluence borders;
+    GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence borders;
     check(!borders.Initialize(std::nullopt) && borders.Initialize(sender) && borders.Apply(o, city) &&
           g.diplomacy[sender].open_borders_from[city] && borders.Remove(o, city) &&
           !g.diplomacy[sender].open_borders_from[city], "player interface required for borders");
     const Player minor{city, true, CivilizationLevel{false, true}};
     auto& city_state = o.players.at(city).influence;
-    AdjustDuplicateFirstInfluenceToken first;
+    GameEffects::Effects::AdjustDuplicateFirstInfluenceToken first;
     check(first.Initialize(513) && !first.Apply(city_state, minor) &&
           !city_state.GetDuplicateFirstTokens() && !first.Remove(city_state, minor) &&
           first.Apply(p.influence, owner) && p.influence.GetDuplicateFirstTokens() == 2 &&
           first.Remove(p.influence, owner) && !p.influence.GetDuplicateFirstTokens(),
           "first modifier eligibility and removal");
-    AdjustPlayerTokenOnFirstMeeting meeting;
+    GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting meeting;
     check(meeting.Initialize(513) && !meeting.Apply(city_state, minor) &&
           !city_state.GetTokensOnFirstToMeet() && !meeting.Remove(city_state, minor) &&
           meeting.Apply(p.influence, owner) && p.influence.GetTokensOnFirstToMeet() == 2 &&
           meeting.Remove(p.influence, owner) && !p.influence.GetTokensOnFirstToMeet(),
           "meeting modifier eligibility and removal");
-    AdjustPlayerTokenOnTradeRouteStarted route;
+    GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted route;
     check(route.Initialize(513) && !route.Apply(city_state, minor) &&
           !city_state.GetTokensOnTradeRouteStarted() && !route.Remove(city_state, minor) &&
           route.Apply(p.influence, owner) && p.influence.GetTokensOnTradeRouteStarted() == 2 &&
           route.Remove(p.influence, owner) && !p.influence.GetTokensOnTradeRouteStarted(),
           "route modifier eligibility and removal");
-    AdjustDuplicateInfluenceTokenWhenRivalGovernment rival_bonus;
+    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment rival_bonus;
     check(rival_bonus.Initialize(513) && rival_bonus.Apply(city_state, minor) &&
           !city_state.GetDuplicateTokensWhenRivalGovernment() && rival_bonus.Remove(city_state, minor) &&
           rival_bonus.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenRivalGovernment() == 2 &&
           rival_bonus.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenRivalGovernment(),
           "rival_bonus modifier eligibility and removal");
-    AdjustDuplicateInfluenceTokenWhenTradeRouteTo trade;
+    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo trade;
     check(trade.Initialize(513) && trade.Apply(city_state, minor) &&
           !city_state.GetDuplicateTokensWhenTradeRouteTo() && trade.Remove(city_state, minor) &&
           trade.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenTradeRouteTo() == 2 &&
           trade.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenTradeRouteTo(),
           "trade modifier eligibility and removal");
-    AdjustDuplicateInfluenceTokenWhenSameReligion religion;
+    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion religion;
     check(religion.Initialize(513) && religion.Apply(city_state, minor) &&
           !city_state.GetDuplicateTokensWhenSameReligion() && religion.Remove(city_state, minor) &&
           religion.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenSameReligion() == 2 &&
           religion.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenSameReligion(),
           "religion modifier eligibility and removal");
-    AdjustPlayerYieldChangePerTributary tributary;
+    GameEffects::Effects::AdjustPlayerYieldChangePerTributary tributary;
     check(tributary.Initialize(2, -1) && tributary.Apply(p) && p.GetYieldPerTributary(2) == -256 &&
           tributary.Remove(p) && !p.GetYieldPerTributary(2), "tributary effect signed floor");
-    AdjustPlayerYieldChangePerUsedInfluenceToken used;
+    GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken used;
     check(used.Initialize(2, -1) && used.Apply(p) && p.GetYieldPerGivenToken(2) == -256 &&
           used.Remove(p) && !p.GetYieldPerGivenToken(2), "used effect signed floor");
-    AdjustPlayerYieldModifierPerTributary modifier;
+    GameEffects::Effects::AdjustPlayerYieldModifierPerTributary modifier;
     check(modifier.Initialize(2, -1) && modifier.Apply(p) && p.GetYieldModifierPerTributary(2) == -256 &&
           modifier.Remove(p) && !p.GetYieldModifierPerTributary(2), "modifier effect signed floor");
     check(used.Initialize(std::nullopt, std::nullopt) && !used.yield && !used.amount,
@@ -653,7 +653,7 @@ void takeover() {
         events += grant ? "grant " : "remove ";
     };
     r.effects.signal = [&](auto type, Id first, Id second, Id open) {
-        check(type == c6::diplomacy::RelationSignal::borders && first == p.levy.suzerain &&
+        check(type == Simulation::Diplomacy::RelationSignal::borders && first == p.levy.suzerain &&
               second == city, "diplomatic direction");
         events += open ? "open " : "close ";
     };
@@ -672,23 +672,23 @@ void takeover() {
               o.GetSuzerain(city) == sender && p.suzerain_changes == 1, "follow new controller's war");
         events += "war ";
     };
-    c6::congress::Minor minor{rival, 0};
+    Simulation::Congress::Minor minor{rival, 0};
     p.congress_minor = &minor;
-    std::vector<std::optional<c6::ResourceConsumption>> rules{
-        std::nullopt, c6::ResourceConsumption{true, 0, 0, 0},
-        c6::ResourceConsumption{false, 0, 0, 0}};
+    std::vector<std::optional<GameCore::Definition::Resource_Consumption>> rules{
+        std::nullopt, GameCore::Definition::Resource_Consumption{true, 0, 0, 0},
+        GameCore::Definition::Resource_Consumption{false, 0, 0, 0}};
     const Id resources[] = {0, 1, 2};
-    c6::PlayerResources old{c6::Economic{100}, rules}, next{c6::Economic{100}, rules}, stock{c6::Economic{100}, rules};
-    c6::Treasury treasury{0};
-    c6::TreasuryInputs gold;
-    c6::deals::Context deals;
-    deals.players.emplace(city, c6::deals::Player{treasury, gold, stock});
-    deals.players.emplace(sender, c6::deals::Player{treasury, gold, next});
-    deals.players.emplace(rival, c6::deals::Player{treasury, gold, old});
+    GameCore::Player::Resources old{Simulation::Economic{100}, rules}, next{Simulation::Economic{100}, rules}, stock{Simulation::Economic{100}, rules};
+    GameCore::Player::Treasury treasury{0};
+    Simulation::TreasuryInputs gold;
+    Simulation::Deals::Context deals;
+    deals.players.emplace(city, Simulation::Deals::Player{treasury, gold, stock});
+    deals.players.emplace(sender, Simulation::Deals::Player{treasury, gold, next});
+    deals.players.emplace(rival, Simulation::Deals::Player{treasury, gold, old});
     deals.consumption = rules;
     o.deals = &deals;
     o.resources = resources;
-    using c6::ResourceOwnership;
+    using Simulation::ResourceOwnership;
     stock.ChangeResourceAmount(0, ResourceOwnership::Owned, 3);
     stock.ChangeReservedResourceAmount(0, 1);
     old.ChangeResourceAmount(0, ResourceOwnership::Imported, 2);
@@ -781,16 +781,16 @@ void blocking() {
           "unblock without refund");
 }
 
-struct FaithEffects final : c6::religion::Effects {
+struct FaithEffects final : Simulation::Religion::Effects {
     Id responsible = none;
     void GiveFreeTokenToPlayer(Id, Id) override { throw std::logic_error("unexpected free token"); }
-    void CityChangedReligion(c6::religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const c6::religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id from, Id, Id) override { responsible = from; }
-    void SetHasCityConvertedBy(Id, Id, const c6::religion::CityReligion&) override {}
-    void ReportFollowers(const c6::religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const c6::religion::CityReligion&, const c6::religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -800,7 +800,7 @@ void real_changes() {
     auto& o = g.orders;
     auto& p = o.players.at(city);
     auto& from = o.players.at(sender);
-    c6::congress::Player congress{};
+    GameCore::Player::Congress congress{};
     congress.id = sender;
     from.congress = &congress;
     from.favor_by_bonus = {0, 3};
@@ -808,20 +808,20 @@ void real_changes() {
     p.modifier[sender] = 150;
     p.levy.counter = 1;
     p.levy.suzerain = rival;
-    c6::Map map{6, 6, true, false};
-    c6::religion::PlayerReligion founder{sender}, minor{city};
-    c6::City population{2, 0};
-    c6::religion::CityView view{population, minor, {2, 2}};
-    c6::religion::CityReligion capital{&view};
-    c6::religion::CityReligion* cities[]{&capital};
-    c6::religion::ReligionData definitions[] = {{1, sender, {3, 3}}};
+    GameCore::Map::IInstance map{6, 6, true, false};
+    GameCore::Player::Religion founder{sender}, minor{city};
+    Simulation::City population{2, 0};
+    Simulation::Religion::CityView view{population, minor, {2, 2}};
+    GameCore::City::Religion capital{&view};
+    GameCore::City::Religion* cities[]{&capital};
+    GameCore::Game::ReligionData definitions[] = {{1, sender, {3, 3}}};
     FaithEffects effects;
-    c6::religion::GameReligion religions{map, effects, {}, definitions, cities, cities};
+    GameCore::Game::Religion religions{map, effects, {}, definitions, cities, cities};
     o.religions = &religions;
     p.capital = &capital;
     p.faith = &minor;
     from.faith = &founder;
-    c6::religion_effects::AdjustReligionAwardsEnvoyReligiousPressure award;
+    GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure award;
     check(award.Initialize() && !award.amount && award.Initialize(15 * 256 + 255) &&
           !award.Apply(religions, 3) && award.Apply(religions, 1) && award.Apply(religions, 1) &&
           !award.Remove(religions, 1), "envoy pressure accumulates on a valid religion and persists");
@@ -909,8 +909,8 @@ void history() {
 void city_effects() {
     Game g;
     auto& o = g.orders;
-    c6::test::ConstructionFixture f;
-    c6::visibility::Manager sight{f.game};
+    Simulation::Test::ConstructionFixture f;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.allocation = {sender, city};
     f.game.lists.alive = f.game.lists.ever_alive = f.game.allocation;
     f.game.visibility = &sight;
@@ -929,7 +929,7 @@ void city_effects() {
     record.faith.Initialize(record.view);
     target.annex_with_tokens = true;
     f.cities.workers = [](auto&) {
-        c6::WorkerInputs in;
+        Simulation::WorkerInputs in;
         in.food_surplus_q8 = [] { return 0; };
         return in;
     };
@@ -959,7 +959,7 @@ void city_effects() {
           "loss refreshes religion without further expansion");
 }
 
-struct Reports final : c6::player_operations::Effects {
+struct Reports final : Simulation::PlayerOperations::Effects {
     std::string events;
     void ReportOperation(Id player, std::uint32_t hash) override {
         check(player == sender && hash == 0x99ec0bce, "operation hash");
@@ -976,16 +976,16 @@ void operation() {
     auto& o = g.orders;
     auto& p = o.players.at(city);
     auto& from = o.players.at(sender);
-    c6::player_operations::Registry registry;
+    GameCore::Player::Operations::Manager registry;
     registry.Initialize();
     Reports reports;
-    c6::player_operations::Manager manager{registry, reports, sender, true, true, true, false};
+    Simulation::PlayerOperations::Manager manager{registry, reports, sender, true, true, true, false};
     o.Bind(manager);
     auto send = [&](Id to) {
-        using namespace c6::player_operations;
+        using namespace Simulation::PlayerOperations;
         reports.events.clear();
-        Request req;
-        check(manager.MakeRequest(Operation::give_influence_token, {{key::player_one, Hash(to)}}, req),
+        GameCore::Player::Operations::Request req;
+        check(manager.MakeRequest(Operation::give_influence_token, {{Key::player_one, Hash(to)}}, req),
               "build envoy request");
         manager.Process(req);
     };
@@ -1000,17 +1000,17 @@ void operation() {
     check(reports.events == "report block " && !p.received[sender] && from.influence.tokens_to_give == 1,
           "blocked recipient");
     o.UnblockInfluenceFrom(city, sender);
-    c6::Map map{6, 6, true, false};
-    c6::trade::Manager trade{map};
+    GameCore::Map::IInstance map{6, 6, true, false};
+    GameCore::Trade::Manager trade{map};
     o.trade = &trade;
     trade.players[city].suzerain = rival;
-    c6::trade::CityID a{sender, 1}, b{city, 2};
+    Simulation::Trade::CityID a{sender, 1}, b{city, 2};
     trade.cities = {{a}, {b}};
     check(!o.HasAnyRoute(sender, city), "no route");
     trade.graph.AddEdge(b, a)->AddNewRoute({});
     check(o.HasAnyRoute(sender, city) && o.HasAnyRoute(city, sender), "either direction qualifies");
-    c6::policies::Rules rules;
-    c6::policies::PlayerPolicies government{rules};
+    Simulation::Policies::Rules rules;
+    Simulation::Policies::PlayerPolicies government{rules};
     from.policies = &government;
     government.current = 2;
     check(o.GetCurrentGovernment(sender) == 2 && o.GetCurrentGovernment(rival) == none,

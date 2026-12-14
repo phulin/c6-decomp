@@ -6,9 +6,9 @@
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2436610 0x2436640
-class AdjustUnitStrengthFromCulturalIdentity : public c6::combat::ProposalEffect {
+class AdjustUnitStrengthFromCulturalIdentity : public Simulation::Combat::ProposalEffect {
 public:
-    explicit AdjustUnitStrengthFromCulturalIdentity(const c6::combat::ProposalBindings& bindings,
+    explicit AdjustUnitStrengthFromCulturalIdentity(const Simulation::Combat::ProposalBindings& bindings,
                                                     const Object& owner = {})
         : ProposalEffect(bindings), m_Owner(owner) {}
     static const char * GetTypeName();

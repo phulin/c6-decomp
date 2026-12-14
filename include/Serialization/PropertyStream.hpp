@@ -4,7 +4,7 @@
 
 #include <iosfwd>
 
-namespace c6::message_stream {
+namespace Simulation::MessageStream {
 
 // The optional host manager resolves names for option 1 and registers incoming
 // names independently of the numeric key saved in the stream.
@@ -14,9 +14,9 @@ struct PropertyNames {
 };
 enum class PropertyKeys { hashes, empty_names, names };
 
-void WriteProperties(std::ostream&, const plot_yield::PropertyMap&, PropertyKeys, const PropertyNames& = {});
-void ReadProperties(std::istream&, plot_yield::PropertyMap&, const PropertyNames& = {});
-void WriteAttributes(std::ostream&, const plot_yield::PropertyMap&, const plot_yield::PropertyMap& arrays);
-void ReadAttributes(std::istream&, plot_yield::PropertyMap&, plot_yield::PropertyMap& arrays);
+void WriteProperties(std::ostream&, const PlotYield::PropertyMap&, PropertyKeys, const PropertyNames& = {});
+void ReadProperties(std::istream&, PlotYield::PropertyMap&, const PropertyNames& = {});
+void WriteAttributes(std::ostream&, const PlotYield::PropertyMap&, const PlotYield::PropertyMap& arrays);
+void ReadAttributes(std::istream&, PlotYield::PropertyMap&, PlotYield::PropertyMap& arrays);
 
-} // namespace c6::message_stream
+} // namespace Simulation::MessageStream

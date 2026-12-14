@@ -86,11 +86,11 @@ private:
     BlackboardVector<PriorityList<BuildingTypes>> m_buildingData;
     BlackboardVector<int> m_intData;
     BlackboardVector<bool> m_boolData;
-    BlackboardVector<c6::PlotCoord> m_plotData;
+    BlackboardVector<Simulation::PlotCoord> m_plotData;
     BlackboardVector<std::string> m_stringData;
     BlackboardVector<PriorityList<ImprovementTypes>> m_improvementsData;
     BlackboardVector<PriorityList<unsigned>> m_idData;
-    BlackboardVector<c6::FixedPointT<8>> m_fixedPointData;
+    BlackboardVector<FixedPointT<8>> m_fixedPointData;
     BlackboardVector<PriorityList<DistrictTypes>> m_districtsData;
     BlackboardVector<PriorityList<CivicTypes>> m_civicsData;
     void* m_indexer[dataTypeCount];

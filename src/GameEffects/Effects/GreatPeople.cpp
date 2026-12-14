@@ -6,154 +6,158 @@
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 
-namespace c6::great_people {
+namespace Simulation::GreatPeople {
 namespace {
-using player_effects::AsInt;
+using PlayerEffects::AsInt;
 
 Int negate(Int amount) {
     return Int(0u - std::uint32_t(amount));
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2352b10
-bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize(Int yield_type, Q8 amount_q8) {
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize(Simulation::GreatPeople::Int yield_type, Simulation::GreatPeople::Q8 amount_q8) {
     yield = yield_type;
-    amount = AsInt(amount_q8);
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2352bd0
-bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply(GreatPeoplePoints& points) const {
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply(GameCore::Player::GreatPeoplePoints& points) const {
     points.ChangeYieldModifierPerEarnedGreatPerson(yield, amount * 256);
     return true;
 }
 
 // Linux XP2 RVA 0x2352c20
-bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove(GreatPeoplePoints& points) const {
-    points.ChangeYieldModifierPerEarnedGreatPerson(yield, negate(amount * 256));
+bool AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove(GameCore::Player::GreatPeoplePoints& points) const {
+    points.ChangeYieldModifierPerEarnedGreatPerson(yield, Simulation::GreatPeople::negate(amount * 256));
     return true;
 }
 
 // Linux XP2 RVA 0x234d0c0
-bool AdjustGreatPersonPatronageDiscountPercent::Initialize(Int yield_type, Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustGreatPersonPatronageDiscountPercent::Initialize(Simulation::GreatPeople::Int yield_type, Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     yield = yield_type;
     return true;
 }
 
 // Linux XP2 RVA 0x234d180
-bool AdjustGreatPersonPatronageDiscountPercent::Apply(GreatPeoplePoints& points) const {
+bool AdjustGreatPersonPatronageDiscountPercent::Apply(GameCore::Player::GreatPeoplePoints& points) const {
     points.ChangePatronageDiscountPercent(yield, amount);
     return false;
 }
 
 // Linux XP2 RVA 0x234d1a0
-bool AdjustGreatPersonPatronageDiscountPercent::Remove(GreatPeoplePoints& points) const {
-    points.ChangePatronageDiscountPercent(yield, negate(amount));
+bool AdjustGreatPersonPatronageDiscountPercent::Remove(GameCore::Player::GreatPeoplePoints& points) const {
+    points.ChangePatronageDiscountPercent(yield, Simulation::GreatPeople::negate(amount));
     return false;
 }
 
 // Linux XP2 RVA 0x234d1e0
-bool AdjustGreatPersonPointPercent::Initialize(Int type, Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustGreatPersonPointPercent::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     person_class = type;
     return true;
 }
 
 // Linux XP2 RVA 0x234d2a0
-bool AdjustGreatPersonPointPercent::Apply(GreatPeoplePoints& points) const {
+bool AdjustGreatPersonPointPercent::Apply(GameCore::Player::GreatPeoplePoints& points) const {
     points.ChangeBonusPointsPerTurnPercent(person_class, amount);
     return false;
 }
 
 // Linux XP2 RVA 0x234d2c0
-bool AdjustGreatPersonPointPercent::Remove(GreatPeoplePoints& points) const {
-    points.ChangeBonusPointsPerTurnPercent(person_class, negate(amount));
+bool AdjustGreatPersonPointPercent::Remove(GameCore::Player::GreatPeoplePoints& points) const {
+    points.ChangeBonusPointsPerTurnPercent(person_class, Simulation::GreatPeople::negate(amount));
     return false;
 }
 
 // Linux XP2 RVA 0x234d300
-bool AdjustGreatPersonPoints::Initialize(Int type, Q8 amount_q8) {
-    amount = AsInt(amount_q8) * 256;
+bool AdjustGreatPersonPoints::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8) * 256;
     person_class = type;
     return true;
 }
 
 // Linux XP2 RVA 0x234d3c0
-bool AdjustGreatPersonPoints::Apply(GreatPeoplePoints& points) const {
+bool AdjustGreatPersonPoints::Apply(GameCore::Player::GreatPeoplePoints& points) const {
     points.ChangeBonusPointsPerTurn(person_class, amount);
     return false;
 }
 
 // Linux XP2 RVA 0x234d410
-bool AdjustGreatPersonPoints::Remove(GreatPeoplePoints& points) const {
-    points.ChangeBonusPointsPerTurn(person_class, negate(amount));
+bool AdjustGreatPersonPoints::Remove(GameCore::Player::GreatPeoplePoints& points) const {
+    points.ChangeBonusPointsPerTurn(person_class, Simulation::GreatPeople::negate(amount));
     return false;
 }
 
 // Linux XP2 RVA 0x234d480
-bool AdjustGreatPersonPointsRefundPercent::Initialize(Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustGreatPersonPointsRefundPercent::Initialize(Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234d500
-bool AdjustGreatPersonPointsRefundPercent::Apply(GreatPeoplePoints& points) const {
+bool AdjustGreatPersonPointsRefundPercent::Apply(GameCore::Player::GreatPeoplePoints& points) const {
     points.ChangePointsRefundPercent(amount);
     return false;
 }
 
 // Linux XP2 RVA 0x234d520
-bool AdjustGreatPersonPointsRefundPercent::Remove(GreatPeoplePoints& points) const {
-    points.ChangePointsRefundPercent(negate(amount));
+bool AdjustGreatPersonPointsRefundPercent::Remove(GameCore::Player::GreatPeoplePoints& points) const {
+    points.ChangePointsRefundPercent(Simulation::GreatPeople::negate(amount));
     return false;
 }
 
 // Linux XP2 RVA 0x234e7c0
-bool AdjustPlayerFreeGreatPersonPoints::Initialize(Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustPlayerFreeGreatPersonPoints::Initialize(Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234e840
-bool AdjustPlayerFreeGreatPersonPoints::Apply(GreatPeoplePoints& points) const {
+bool AdjustPlayerFreeGreatPersonPoints::Apply(GameCore::Player::GreatPeoplePoints& points) const {
     points.ChangeFreeGreatPersonPoints(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234e860
-bool AdjustPlayerFreeGreatPersonPoints::Remove(GreatPeoplePoints& points) const {
-    points.ChangeFreeGreatPersonPoints(negate(amount));
+bool AdjustPlayerFreeGreatPersonPoints::Remove(GameCore::Player::GreatPeoplePoints& points) const {
+    points.ChangeFreeGreatPersonPoints(Simulation::GreatPeople::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d22b0
-bool AdjustNoGreatPersonPoints::Initialize(Int type) {
+bool AdjustNoGreatPersonPoints::Initialize(Simulation::GreatPeople::Int type) {
     person_class = type;
     return true;
 }
 
 // Linux XP2 RVA 0x23d2320
-bool AdjustNoGreatPersonPoints::Apply(GreatPeoplePoints& points) const {
+bool AdjustNoGreatPersonPoints::Apply(GameCore::Player::GreatPeoplePoints& points) const {
     points.SetGreatPersonClassNoPoints(person_class, true);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2340
-bool AdjustNoGreatPersonPoints::Remove(GreatPeoplePoints& points) const {
+bool AdjustNoGreatPersonPoints::Remove(GameCore::Player::GreatPeoplePoints& points) const {
     points.SetGreatPersonClassNoPoints(person_class, false);
     return true;
 }
 
 // Linux XP2 RVA 0x234cf90
-bool AdjustGreatPersonGuarantee::Initialize(Int type, Int era_type) {
+bool AdjustGreatPersonGuarantee::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int era_type) {
     person_class = type;
     era = era_type;
     return true;
 }
 
 // Linux XP2 RVA 0x234d040
-bool AdjustGreatPersonGuarantee::Apply(GreatPeople& game, const Player& owner) const {
+bool AdjustGreatPersonGuarantee::Apply(GameCore::Game::GreatPeople& game, const Simulation::GreatPeople::Player& owner) const {
     game.AddGuarantee(owner.id, person_class, era);
     return true;
 }
@@ -165,15 +169,15 @@ bool AdjustGreatPersonGuarantee::Remove() const { return false; }
 bool AdjustGreatPersonGuarantee::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236ab60
-bool GrantFreeGreatPersonClassInCity::Initialize(Int type, Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool GrantFreeGreatPersonClassInCity::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     person_class = type;
     return true;
 }
 
 // Linux XP2 RVA 0x236ac20
-bool GrantFreeGreatPersonClassInCity::Apply(GreatPeople& game, const found_city::Record& city) const {
-    for (Int i = 0; i < amount; ++i) game.AwardFreePersonByClass(city.GetOwner(), person_class);
+bool GrantFreeGreatPersonClassInCity::Apply(GameCore::Game::GreatPeople& game, const GameCore::City::Instance& city) const {
+    for (Simulation::GreatPeople::Int i = 0; i < amount; ++i) game.AwardFreePersonByClass(city.GetOwner(), person_class);
     return true;
 }
 
@@ -184,45 +188,45 @@ bool GrantFreeGreatPersonClassInCity::Remove() const { return false; }
 bool GrantFreeGreatPersonClassInCity::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a2e50
-bool AdjustCityGreatPersonPointsModifier::Initialize(Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustCityGreatPersonPointsModifier::Initialize(Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2ed0
-bool AdjustCityGreatPersonPointsModifier::Apply(CityView& city) const {
+bool AdjustCityGreatPersonPointsModifier::Apply(Simulation::GreatPeople::CityView& city) const {
     city.ChangeGreatPersonPointBonusPercent(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2ef0
-bool AdjustCityGreatPersonPointsModifier::Remove(CityView& city) const {
-    city.ChangeGreatPersonPointBonusPercent(negate(amount));
+bool AdjustCityGreatPersonPointsModifier::Remove(Simulation::GreatPeople::CityView& city) const {
+    city.ChangeGreatPersonPointBonusPercent(Simulation::GreatPeople::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2346cf0
-bool AdjustCityHappinessGreatPerson::Initialize(Happiness state, Int type, Q8 amount_q8) {
+bool AdjustCityHappinessGreatPerson::Initialize(Simulation::Happiness state, Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
     level = state;
     person_class = type;
-    amount = AsInt(amount_q8);
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2346de0
-bool AdjustCityHappinessGreatPerson::Apply(CityYields& city) const {
-    city.AddCityHappinessModifier(level, none, person_class, 0, amount);
+bool AdjustCityHappinessGreatPerson::Apply(Simulation::CityYields& city) const {
+    city.AddCityHappinessModifier(level, Simulation::GreatPeople::none, person_class, 0, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2346e10
-bool AdjustCityHappinessGreatPerson::Remove(CityYields& city) const {
-    city.RemoveCityHappinessModifier(level, none, person_class, 0, amount);
+bool AdjustCityHappinessGreatPerson::Remove(Simulation::CityYields& city) const {
+    city.RemoveCityHappinessModifier(level, Simulation::GreatPeople::none, person_class, 0, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a4a30
-bool AdjustDistrictGreatPersonPoints::Initialize(Int type, Q8 amount_q8, bool multiply) {
+bool AdjustDistrictGreatPersonPoints::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8, bool multiply) {
     multiplicative = multiply;
     amount = amount_q8;
     person_class = type;
@@ -230,80 +234,76 @@ bool AdjustDistrictGreatPersonPoints::Initialize(Int type, Q8 amount_q8, bool mu
 }
 
 // Linux XP2 RVA 0x23a4b20
-bool AdjustDistrictGreatPersonPoints::Apply(District& district) const {
-    if (person_class != none) district.ChangeGreatPersonPointChange(person_class, amount);
+bool AdjustDistrictGreatPersonPoints::Apply(Simulation::GreatPeople::District& district) const {
+    if (person_class != Simulation::GreatPeople::none) district.ChangeGreatPersonPointChange(person_class, amount);
     else if (multiplicative) district.ChangeGreatPersonPointMultiplier(amount);
     else district.ChangeGreatPersonPointAdjuster(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a4ba0
-bool AdjustDistrictGreatPersonPoints::Remove(District& district) const {
-    if (person_class != none) district.ChangeGreatPersonPointChange(person_class, negate(amount));
-    else if (multiplicative) district.ChangeGreatPersonPointMultiplier(negate(amount));
-    else district.ChangeGreatPersonPointAdjuster(negate(amount));
+bool AdjustDistrictGreatPersonPoints::Remove(Simulation::GreatPeople::District& district) const {
+    if (person_class != Simulation::GreatPeople::none) district.ChangeGreatPersonPointChange(person_class, Simulation::GreatPeople::negate(amount));
+    else if (multiplicative) district.ChangeGreatPersonPointMultiplier(Simulation::GreatPeople::negate(amount));
+    else district.ChangeGreatPersonPointAdjuster(Simulation::GreatPeople::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2357fa0
-bool AdjustUnitGreatPersonCharges::Initialize(Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustUnitGreatPersonCharges::Initialize(Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2358020
-bool AdjustUnitGreatPersonCharges::Apply(const GreatGrants& grants, initialization::StartingUnit& unit) const {
+bool AdjustUnitGreatPersonCharges::Apply(const Simulation::GreatPeople::GreatGrants& grants, GameCore::Unit::Instance& unit) const {
     grants.ChangeActionCharges(unit, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2358040
-bool AdjustUnitGreatPersonCharges::Remove(const GreatGrants& grants, initialization::StartingUnit& unit) const {
-    grants.ChangeActionCharges(unit, negate(amount));
+bool AdjustUnitGreatPersonCharges::Remove(const Simulation::GreatPeople::GreatGrants& grants, GameCore::Unit::Instance& unit) const {
+    grants.ChangeActionCharges(unit, Simulation::GreatPeople::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2357d60
-bool AdjustUnitGreatPeoplePointsPerKill::Initialize(Int type, Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustUnitGreatPeoplePointsPerKill::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     person_class = type;
-    return type != none;
+    return type != Simulation::GreatPeople::none;
 }
 
 // Linux XP2 RVA 0x2357e20
-bool AdjustUnitGreatPeoplePointsPerKill::Apply(ranged_operations::Actor* unit) const {
+bool AdjustUnitGreatPeoplePointsPerKill::Apply(Simulation::RangedOperations::Actor* unit) const {
     if (unit) unit->ChangeBonusPointsPerKill(person_class, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357e40
-bool AdjustUnitGreatPeoplePointsPerKill::Remove(ranged_operations::Actor* unit) const {
-    if (unit) unit->ChangeBonusPointsPerKill(person_class, negate(amount));
+bool AdjustUnitGreatPeoplePointsPerKill::Remove(Simulation::RangedOperations::Actor* unit) const {
+    if (unit) unit->ChangeBonusPointsPerKill(person_class, Simulation::GreatPeople::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2357e80
-bool AdjustUnitGreatPeoplePointsPerKillStrength::Initialize(Int type, Q8 amount_q8) {
-    amount = AsInt(amount_q8);
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Initialize(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     person_class = type;
-    return type != none;
+    return type != Simulation::GreatPeople::none;
 }
 
 // Linux XP2 RVA 0x2357f40
-bool AdjustUnitGreatPeoplePointsPerKillStrength::Apply(ranged_operations::Actor* unit) const {
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Apply(Simulation::RangedOperations::Actor* unit) const {
     if (unit) unit->ChangeBonusPointsPerKillStrength(person_class, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357f60
-bool AdjustUnitGreatPeoplePointsPerKillStrength::Remove(ranged_operations::Actor* unit) const {
-    if (unit) unit->ChangeBonusPointsPerKillStrength(person_class, negate(amount));
+bool AdjustUnitGreatPeoplePointsPerKillStrength::Remove(Simulation::RangedOperations::Actor* unit) const {
+    if (unit) unit->ChangeBonusPointsPerKillStrength(person_class, Simulation::GreatPeople::negate(amount));
     return true;
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // Linux XP2 RVA 0x23a2e30
 const char* AdjustCityGreatPersonPointsModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_GREAT_PERSON_POINTS_MODIFIER"; }
@@ -326,10 +326,6 @@ void AdjustCityGreatPersonPointsModifier::Construct() {
     ::xp2::unimplemented(0x2579cf0);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x2346cd0
 const char* AdjustCityHappinessGreatPerson::GetTypeName() { return "EFFECT_ADJUST_CITY_HAPPINESS_GREAT_PERSON"; }
 
@@ -350,10 +346,6 @@ void AdjustCityHappinessGreatPerson::Construct() {
     */
     ::xp2::unimplemented(0x2473d10);
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // Linux XP2 RVA 0x23a4a10
 const char* AdjustDistrictGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS"; }
@@ -378,10 +370,6 @@ void AdjustDistrictGreatPersonPoints::Construct() {
     ::xp2::unimplemented(0x2581ed0);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x234cf70
 const char* AdjustGreatPersonGuarantee::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_GUARANTEE"; }
 
@@ -402,10 +390,6 @@ void AdjustGreatPersonGuarantee::Construct() {
     */
     ::xp2::unimplemented(0x248e040);
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // Linux XP2 RVA 0x234d0a0
 const char* AdjustGreatPersonPatronageDiscountPercent::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_PATRONAGE_DISCOUNT_PERCENT"; }
@@ -428,10 +412,6 @@ void AdjustGreatPersonPatronageDiscountPercent::Construct() {
     ::xp2::unimplemented(0x248e5a0);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x234d1c0
 const char* AdjustGreatPersonPointPercent::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_POINTS_PERCENT"; }
 
@@ -452,10 +432,6 @@ void AdjustGreatPersonPointPercent::Construct() {
     */
     ::xp2::unimplemented(0x248eb00);
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // Linux XP2 RVA 0x234d2e0
 const char* AdjustGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_POINTS"; }
@@ -480,10 +456,6 @@ void AdjustGreatPersonPoints::Construct() {
     ::xp2::unimplemented(0x248f090);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x234d460
 const char* AdjustGreatPersonPointsRefundPercent::GetTypeName() { return "EFFECT_ADJUST_GREAT_PERSON_POINTS_REFUND_PERCENT"; }
 
@@ -505,10 +477,6 @@ void AdjustGreatPersonPointsRefundPercent::Construct() {
     ::xp2::unimplemented(0x248f600);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x23d2290
 const char* AdjustNoGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_NO_GREAT_PERSON_POINTS"; }
 
@@ -529,10 +497,6 @@ void AdjustNoGreatPersonPoints::Construct() {
     */
     ::xp2::unimplemented(0x25f9410);
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // Linux XP2 RVA 0x234e770
 const char* AdjustPlayerFreeGreatPersonPoints::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_GREAT_PERSON_POINTS"; }
@@ -560,10 +524,6 @@ void AdjustPlayerFreeGreatPersonPoints::Construct() {
     ::xp2::unimplemented(0x24951a0);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x2352af0
 const char* AdjustPlayerYieldModifierPerEarnedGreatPerson::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_EARNED_GREAT_PERSON"; }
 
@@ -584,10 +544,6 @@ void AdjustPlayerYieldModifierPerEarnedGreatPerson::Construct() {
     */
     ::xp2::unimplemented(0x24a60d0);
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // Linux XP2 RVA 0x2357cf0
 const char* AdjustUnitGreatPeoplePointsPerKill::GetTypeName() { return "EFFECT_ADJUST_GREAT_PEOPLE_POINTS_PER_KILL"; }
@@ -618,10 +574,6 @@ void AdjustUnitGreatPeoplePointsPerKill::Construct() {
     ::xp2::unimplemented(0x24bb2b0);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x2357e60
 const char* AdjustUnitGreatPeoplePointsPerKillStrength::GetTypeName() { return "EFFECT_ADJUST_GREAT_PEOPLE_POINTS_PER_KILL_BY_DEFEATED_STRENGTH"; }
 
@@ -642,10 +594,6 @@ void AdjustUnitGreatPeoplePointsPerKillStrength::Construct() {
     */
     ::xp2::unimplemented(0x24bb810);
 }
-
-} // namespace c6::great_people
-
-namespace c6::great_people {
 
 // Linux XP2 RVA 0x2357f80
 const char* AdjustUnitGreatPersonCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_GREAT_PERSON_CHARGES"; }
@@ -668,10 +616,6 @@ void AdjustUnitGreatPersonCharges::Construct() {
     ::xp2::unimplemented(0x24bbd70);
 }
 
-} // namespace c6::great_people
-
-namespace c6::great_people {
-
 // Linux XP2 RVA 0x236ab40
 const char* GrantFreeGreatPersonClassInCity::GetTypeName() { return "EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"; }
 
@@ -693,4 +637,4 @@ void GrantFreeGreatPersonClassInCity::Construct() {
     ::xp2::unimplemented(0x24e6030);
 }
 
-} // namespace c6::great_people
+} // namespace GameEffects::Effects

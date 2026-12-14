@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::victory {
+namespace Simulation::Victory {
 namespace {
 
 // Linux XP2 RVA 0x2907400 (victory) and 0x295c6e0 (defeat)
@@ -81,6 +81,10 @@ bool DefeatUnit::IsDead(std::int32_t combat_max_hit_points) const {
     return damage >= GetMaxDamage(combat_max_hit_points);
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2519da0
 PlayerDefaultDefeat::PlayerDefaultDefeat() = default;
 
@@ -91,44 +95,44 @@ PlayerDefaultDefeat::~PlayerDefaultDefeat() {
     if (unit_) unit_();
 }
 
-requirements::State PlayerDefaultDefeat::Test() {
-    return static_cast<requirements::State>(Test(host_ ? host_->GetRoster(owner_) : nullptr));
+GameEffects::RequirementState PlayerDefaultDefeat::Test() {
+    return static_cast<GameEffects::RequirementState>(Test(host_ ? host_->GetRoster(owner_) : nullptr));
 }
 
 // Linux XP2 RVA 0x237da90
-void PlayerDefaultDefeat::OnCityDestroyed(const DefeatCity* victim) {
+void PlayerDefaultDefeat::OnCityDestroyed(const Simulation::Victory::DefeatCity* victim) {
     if (victim && victim->owner == owner_) Invalidate();
 }
 
 // Linux XP2 RVA 0x237dac0
-void PlayerDefaultDefeat::OnUnitDestroyed(const DefeatUnit* victim) {
+void PlayerDefaultDefeat::OnUnitDestroyed(const Simulation::Victory::DefeatUnit* victim) {
     if (victim && victim->owner == owner_ &&
-        (unit_type_ == none || victim->type == unit_type_)) Invalidate();
+        (unit_type_ == Simulation::Victory::none || victim->type == unit_type_)) Invalidate();
 }
 
 // Linux XP2 RVA 0x237d3e0 (includes 0x2400440)
-bool PlayerDefaultDefeat::OnInitialize(Id owner, std::span<const std::string_view> unit_names,
-                                      DefeatArguments arguments) {
+bool PlayerDefaultDefeat::OnInitialize(Simulation::Victory::Id owner, std::span<const std::string_view> unit_names,
+                                      Simulation::Victory::DefeatArguments arguments) {
     owner_ = owner;
-    if (owner_ == none) {
+    if (owner_ == Simulation::Victory::none) {
         return false;
     }
     ignore_units_ = arguments.ignore_units;
     ignore_cities_ = arguments.ignore_cities;
-    unit_type_ = none;
+    unit_type_ = Simulation::Victory::none;
     const auto name = arguments.unit_type.empty() ? "UNIT_SETTLER" : arguments.unit_type;
     if (name != "NO_UNIT") {
         const auto it = std::ranges::find(unit_names, name);
         if (it != unit_names.end()) {
-            unit_type_ = static_cast<Id>(it - unit_names.begin());
+            unit_type_ = static_cast<Simulation::Victory::Id>(it - unit_names.begin());
         }
     }
     return true;
 }
 
 // Linux XP2 RVA 0x237d810 (includes 0x2400670, 0x2400680, 0x24006c0)
-std::int32_t PlayerDefaultDefeat::Test(const DefeatRoster* subject) const {
-    if (owner_ == none) {
+std::int32_t PlayerDefaultDefeat::Test(const Simulation::Victory::DefeatRoster* subject) const {
+    if (owner_ == Simulation::Victory::none) {
         return 3;
     }
     if (!subject) {
@@ -147,16 +151,16 @@ std::int32_t PlayerDefaultDefeat::Test(const DefeatRoster* subject) const {
     }
     for (const auto& unit : subject->units) {
         if (!unit.IsDead(subject->combat_max_hit_points) && !unit.delayed_death &&
-            (unit_type_ == none || unit.type == unit_type_)) {
+            (unit_type_ == Simulation::Victory::none || unit.type == unit_type_)) {
             return 1;
         }
     }
     return 2;
 }
 
-std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
-    DefeatEffects& host, requirements::Object subject) const {
-    if (owner_ == none) {
+std::shared_ptr<Simulation::Requirements::RequirementSet> PlayerDefaultDefeat::Bind(
+    Simulation::Victory::DefeatEffects& host, Simulation::Requirements::Object subject) const {
+    if (owner_ == Simulation::Victory::none) {
         return {};
     }
     auto leaf = std::make_shared<PlayerDefaultDefeat>();
@@ -168,7 +172,7 @@ std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
     const std::weak_ptr weak = leaf;
     if (!ignore_cities_) {
         // Linux XP2 RVA 0x2400580
-        leaf->city_ = host.SubscribeCityDestroyed([weak](const DefeatCity* city) {
+        leaf->city_ = host.SubscribeCityDestroyed([weak](const Simulation::Victory::DefeatCity* city) {
             if (auto live = weak.lock()) {
                 live->OnCityDestroyed(city);
             }
@@ -176,21 +180,25 @@ std::shared_ptr<RequirementSet> PlayerDefaultDefeat::Bind(
     }
     if (!ignore_units_) {
         // Linux XP2 RVA 0x2400660
-        leaf->unit_ = host.SubscribeUnitDestroyed([weak](const DefeatUnit* unit) {
+        leaf->unit_ = host.SubscribeUnitDestroyed([weak](const Simulation::Victory::DefeatUnit* unit) {
             if (auto live = weak.lock()) {
                 live->OnUnitDestroyed(unit);
             }
         });
     }
-    leaf->Initialize({std::make_shared<requirements::Definition>(), subject, subject});
-    auto definition = std::make_shared<requirements::SetDefinition>();
+    leaf->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), subject, subject});
+    auto definition = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
     definition->members.emplace_back("DEFAULT_DEFEAT_REQUIREMENT");
-    auto set = std::make_shared<requirements::TestAll>();
+    auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
     set->Initialize({definition, subject, subject, [&](const auto&, const auto&, auto) {
         return leaf;
     }});
     return set;
 }
+
+} // namespace GameEffects::Requirements
+
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a35400
 VictoryManager::DefeatRequirement::DefeatRequirement(DefeatRequirement&& other) noexcept
@@ -203,7 +211,7 @@ VictoryManager::VictoryRequirement::VictoryRequirement(VictoryRequirement&& othe
       set(std::move(other.set)), unsubscribe(std::exchange(other.unsubscribe, {})) {}
 
 // Linux XP2 RVA 0x2a31aa0
-VictoryManager::VictoryManager(VictoryEffects& effects) : effects_(effects) {}
+VictoryManager::VictoryManager(Simulation::Victory::VictoryEffects& effects) : effects_(effects) {}
 
 // Linux XP2 RVA 0x2a31af0
 VictoryManager::~VictoryManager() {
@@ -229,10 +237,10 @@ bool VictoryManager::Initialize() {
         return true;
     }
     // Linux XP2 RVA 0x2a34340
-    unsubscribe_player_ = effects_.SubscribePlayer([this](const Player& player) {
+    unsubscribe_player_ = effects_.SubscribePlayer([this](const Simulation::Victory::Player& player) {
         InitializePlayer(player);
     });
-    winning_team_ = winning_victory_ = none;
+    winning_team_ = winning_victory_ = Simulation::Victory::none;
     for (const auto& d : effects_.defeats) {
         enabled_defeats_.push_back(d.configured.value_or(d.enabled_by_default));
     }
@@ -261,32 +269,32 @@ void VictoryManager::Uninitialize() {
     enabled_defeats_.clear();
     enabled_victories_.clear();
     saved_.clear();
-    DetachAll(defeats_);
-    DetachAll(victories_);
+    Simulation::Victory::DetachAll(defeats_);
+    Simulation::Victory::DetachAll(victories_);
 }
 
-void VictoryManager::Bind(Scope scope, Id owner, Id type) {
+void VictoryManager::Bind(Simulation::Victory::Scope scope, Simulation::Victory::Id owner, Simulation::Victory::Id type) {
     auto set = effects_.GetRequirementSet(scope, owner, type);
     if (!set) {
         return;
     }
-    Unsubscribe unsubscribe;
+    Simulation::Victory::Unsubscribe unsubscribe;
     switch (scope) {
-    case Scope::Game:
+    case Simulation::Victory::Scope::Game:
         // Linux XP2 RVA 0x2a34420
-        unsubscribe = set->Subscribe([this, type](const RequirementSet* changed) {
+        unsubscribe = set->Subscribe([this, type](const Simulation::Requirements::RequirementSet* changed) {
             if (changed && changed->IsMet()) HandleGlobalDefeat(type);
         });
         break;
-    case Scope::Player:
+    case Simulation::Victory::Scope::Player:
         // Linux XP2 RVA 0x2a34650
-        unsubscribe = set->Subscribe([this, owner, type](const RequirementSet* changed) {
+        unsubscribe = set->Subscribe([this, owner, type](const Simulation::Requirements::RequirementSet* changed) {
             if (changed && changed->IsMet()) HandlePlayerDefeat(owner, type);
         });
         break;
-    case Scope::Team:
+    case Simulation::Victory::Scope::Team:
         // Linux XP2 RVA 0x2a34540
-        unsubscribe = set->Subscribe([this, owner, type](const RequirementSet* changed) {
+        unsubscribe = set->Subscribe([this, owner, type](const Simulation::Requirements::RequirementSet* changed) {
             if (changed && changed->IsMet()) HandleTeamVictory(owner, type);
         });
         break;
@@ -297,7 +305,7 @@ void VictoryManager::Bind(Scope scope, Id owner, Id type) {
         entry.set = std::move(set);
         entry.unsubscribe = std::move(unsubscribe);
     };
-    if (scope == Scope::Team) {
+    if (scope == Simulation::Victory::Scope::Team) {
         VictoryRequirement entry;
         bind(entry);
         entry.requires_multiple_teams = effects_.victories[type].requires_multiple_teams;
@@ -313,7 +321,7 @@ void VictoryManager::Bind(Scope scope, Id owner, Id type) {
 bool VictoryManager::InitializeGlobalDefeats() {
     for (std::size_t i = 0; i < enabled_defeats_.size(); ++i) {
         if (effects_.defeats[i].global && enabled_defeats_[i]) {
-            Bind(Scope::Game, none, static_cast<Id>(i));
+            Bind(Simulation::Victory::Scope::Game, Simulation::Victory::none, static_cast<Simulation::Victory::Id>(i));
         }
     }
     CullRequirements();
@@ -321,7 +329,7 @@ bool VictoryManager::InitializeGlobalDefeats() {
 }
 
 // Linux XP2 RVA 0x2a32420 (includes 0x2a34460)
-bool VictoryManager::InitializePlayer(const Player& player) {
+bool VictoryManager::InitializePlayer(const Simulation::Victory::Player& player) {
     if (effects_.world_builder || player.barbarian || player.free_cities) {
         return true;
     }
@@ -329,17 +337,17 @@ bool VictoryManager::InitializePlayer(const Player& player) {
         return false;
     }
 
-    if (player.major && winning_team_ == none &&
+    if (player.major && winning_team_ == Simulation::Victory::none &&
         std::ranges::find(victories_, player.team, &VictoryRequirement::owner) == victories_.end()) {
         for (std::size_t i = 0; i < enabled_victories_.size(); ++i) {
             if (enabled_victories_[i]) {
-                Bind(Scope::Team, player.team, static_cast<Id>(i));
+                Bind(Simulation::Victory::Scope::Team, player.team, static_cast<Simulation::Victory::Id>(i));
             }
         }
     }
     for (std::size_t i = 0; i < enabled_defeats_.size(); ++i) {
         if (!effects_.defeats[i].global && enabled_defeats_[i]) {
-            Bind(Scope::Player, player.id, static_cast<Id>(i));
+            Bind(Simulation::Victory::Scope::Player, player.id, static_cast<Simulation::Victory::Id>(i));
         }
     }
     CullRequirements();
@@ -350,38 +358,38 @@ bool VictoryManager::InitializePlayer(const Player& player) {
 void VictoryManager::CullRequirements() {
     // Linux XP2 RVA 0x2a346d0 (defeat) and 0x2a346f0 (victory)
     const auto cull = [](const auto& entry) {
-        return entry.set->GetState() == requirements::NeverMet;
+        return entry.set->GetState() == GameEffects::RequirementState::NeverMet;
     };
-    DetachIf(defeats_, cull);
-    DetachIf(victories_, cull);
+    Simulation::Victory::DetachIf(defeats_, cull);
+    Simulation::Victory::DetachIf(victories_, cull);
 }
 
 // Linux XP2 RVA 0x2a32d40
-bool VictoryManager::IsDefeatEnabled(Id type) const {
-    const auto index = static_cast<std::uint32_t>(Find(effects_.defeats, type));
+bool VictoryManager::IsDefeatEnabled(Simulation::Victory::Id type) const {
+    const auto index = static_cast<std::uint32_t>(Simulation::Victory::Find(effects_.defeats, type));
     return index < enabled_defeats_.size() && enabled_defeats_[index];
 }
 
 // Linux XP2 RVA 0x2a32d90
-bool VictoryManager::IsVictoryEnabled(Id type) const {
-    const auto index = static_cast<std::uint32_t>(Find(effects_.victories, type));
+bool VictoryManager::IsVictoryEnabled(Simulation::Victory::Id type) const {
+    const auto index = static_cast<std::uint32_t>(Simulation::Victory::Find(effects_.victories, type));
     return index < enabled_victories_.size() && enabled_victories_[index];
 }
 
 // Linux XP2 RVA 0x2a33790
-Id VictoryManager::GetWinningTeam() const {
+Simulation::Victory::Id VictoryManager::GetWinningTeam() const {
     return winning_team_;
 }
 
 // Linux XP2 RVA 0x2a33ac0
-Id VictoryManager::GetWinningVictoryType() const {
+Simulation::Victory::Id VictoryManager::GetWinningVictoryType() const {
     return winning_victory_;
 }
 
 // Linux XP2 RVA 0x2a34690 (defeat) and 0x2a346b0 (victory)
 template<class Binding>
-std::shared_ptr<RequirementSet> VictoryManager::Lookup(
-    const std::vector<Binding>& entries, Id owner, Id type) {
+std::shared_ptr<Simulation::Requirements::RequirementSet> VictoryManager::Lookup(
+    const std::vector<Binding>& entries, Simulation::Victory::Id owner, Simulation::Victory::Id type) {
     for (const auto& entry : entries) {
         if (entry.owner == owner && entry.type == type) {
             return entry.set;
@@ -391,8 +399,8 @@ std::shared_ptr<RequirementSet> VictoryManager::Lookup(
 }
 
 // Linux XP2 RVA 0x2a33ad0
-std::shared_ptr<RequirementSet> VictoryManager::GetDefeatRequirements(Id type, Id player) const {
-    return Lookup(defeats_, player, Find(effects_.defeats, type));
+std::shared_ptr<Simulation::Requirements::RequirementSet> VictoryManager::GetDefeatRequirements(Simulation::Victory::Id type, Simulation::Victory::Id player) const {
+    return Lookup(defeats_, player, Simulation::Victory::Find(effects_.defeats, type));
 }
 
 // Linux XP2 RVA 0x2003830
@@ -401,16 +409,16 @@ const std::vector<VictoryManager::VictoryRequirement>& VictoryManager::GetVictor
 }
 
 // Linux XP2 RVA 0x2a33b80
-std::shared_ptr<RequirementSet> VictoryManager::GetVictoryRequirements(Id type, Id team) const {
-    return Lookup(victories_, team, Find(effects_.victories, type));
+std::shared_ptr<Simulation::Requirements::RequirementSet> VictoryManager::GetVictoryRequirements(Simulation::Victory::Id type, Simulation::Victory::Id team) const {
+    return Lookup(victories_, team, Simulation::Victory::Find(effects_.victories, type));
 }
 
 // Linux XP2 RVA 0x2a33c40
-bool VictoryManager::GetVictoryProgress(Id team, Id type, std::int32_t& current,
+bool VictoryManager::GetVictoryProgress(Simulation::Victory::Id team, Simulation::Victory::Id type, std::int32_t& current,
                                          std::int32_t& total) const {
-    const Id index = Find(effects_.victories, type);
+    const Simulation::Victory::Id index = Simulation::Victory::Find(effects_.victories, type);
     if (const auto set = Lookup(victories_, team, index)) {
-        ReadProgress(*set, current, total);
+        Simulation::Victory::ReadProgress(*set, current, total);
         return true;
     }
     for (const auto& row : saved_) {
@@ -426,22 +434,22 @@ bool VictoryManager::GetVictoryProgress(Id team, Id type, std::int32_t& current,
 }
 
 // Linux XP2 RVA 0x2a340b0
-void VictoryManager::Fill(std::span<const Id> team_map_order, std::vector<Progress>& out) const {
+void VictoryManager::Fill(std::span<const Simulation::Victory::Id> team_map_order, std::vector<Simulation::Victory::Progress>& out) const {
     out.clear();
-    for (const Id team : team_map_order) {
+    for (const Simulation::Victory::Id team : team_map_order) {
         for (std::size_t i = 0; i < effects_.victories.size(); ++i) {
-            const auto index = static_cast<Id>(i);
+            const auto index = static_cast<Simulation::Victory::Id>(i);
             if (const auto set = Lookup(victories_, team, index)) {
-                Progress row{team, index, 0, 0};
-                ReadProgress(*set, row.current, row.total);
+                Simulation::Victory::Progress row{team, index, 0, 0};
+                Simulation::Victory::ReadProgress(*set, row.current, row.total);
                 out.push_back(row);
             }
         }
     }
 }
 
-bool VictoryManager::MultipleTeams(std::optional<Id> defeated) const {
-    std::vector<Id> teams;
+bool VictoryManager::MultipleTeams(std::optional<Simulation::Victory::Id> defeated) const {
+    std::vector<Simulation::Victory::Id> teams;
     for (const auto* player : effects_.GetAliveMajors()) {
         if (defeated && (!player->alive || player->id == *defeated)) {
             continue;
@@ -453,8 +461,8 @@ bool VictoryManager::MultipleTeams(std::optional<Id> defeated) const {
 }
 
 // Linux XP2 RVA 0x2a337a0
-bool VictoryManager::SetWinningTeam(Id team, Id victory) {
-    if (team == none || victory == none || winning_team_ != none) {
+bool VictoryManager::SetWinningTeam(Simulation::Victory::Id team, Simulation::Victory::Id victory) {
+    if (team == Simulation::Victory::none || victory == Simulation::Victory::none || winning_team_ != Simulation::Victory::none) {
         return false;
     }
     HandleTeamVictory(team, victory);
@@ -462,14 +470,14 @@ bool VictoryManager::SetWinningTeam(Id team, Id victory) {
 }
 
 // Linux XP2 RVA 0x2a337c0 (includes 0x295c8e0)
-void VictoryManager::HandleTeamVictory(Id team, Id victory) {
+void VictoryManager::HandleTeamVictory(Simulation::Victory::Id team, Simulation::Victory::Id victory) {
     if (static_cast<std::uint32_t>(victory) >= effects_.victories.size() ||
         (effects_.victories[victory].requires_multiple_teams && !MultipleTeams(std::nullopt))) {
         return;
     }
     for (const auto& entry : victories_) {
-        Progress row{entry.owner, entry.type, 0, 0};
-        ReadProgress(*entry.set, row.current, row.total);
+        Simulation::Victory::Progress row{entry.owner, entry.type, 0, 0};
+        Simulation::Victory::ReadProgress(*entry.set, row.current, row.total);
         saved_.push_back(row);
         entry.unsubscribe();
     }
@@ -479,11 +487,11 @@ void VictoryManager::HandleTeamVictory(Id team, Id victory) {
     winning_team_ = team;
     winning_victory_ = victory;
     effects_.TeamWon(GetWinningTeam(), victory);
-    effects_.Report(Event::TeamWon, GetWinningTeam(), victory);
+    effects_.Report(Simulation::Victory::Event::TeamWon, GetWinningTeam(), victory);
 }
 
 // Linux XP2 RVA 0x2a32df0 (includes 0x295c6c0, 0x2a34710, 0x2a34720, 0x2a34730)
-void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
+void VictoryManager::HandlePlayerDefeat(Simulation::Victory::Id player, Simulation::Victory::Id defeat) {
     const auto* subject = effects_.GetValidPlayer(player);
     if (!subject || static_cast<std::uint32_t>(defeat) >= effects_.defeats.size()) {
         return;
@@ -491,12 +499,12 @@ void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
 
     bool request_session = false;
     if (subject->ever_alive) {
-        const auto location = DefeatLocation(effects_.GetRoster(player));
+        const auto location = Simulation::Victory::DefeatLocation(effects_.GetRoster(player));
         for (const auto* observer : effects_.GetAlive()) {
-            const Id id = observer->id;
+            const Simulation::Victory::Id id = observer->id;
             if (id == player || !observer->human) continue;
-            using Kind = DefeatNotice::Kind;
-            DefeatNotice notice{id, Kind::Unknown};
+            using Kind = Simulation::Victory::DefeatNotice::Kind;
+            Simulation::Victory::DefeatNotice notice{id, Kind::Unknown};
             if (effects_.HasMet(id, player)) {
                 const bool at_war = effects_.IsAtWarWith(id, player);
                 const bool local = id == effects_.GetLocalPlayer();
@@ -516,20 +524,20 @@ void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
             entry.unsubscribe();
         }
     }
-    const Id team = subject->team;
-    const bool teammate = std::ranges::any_of(effects_.GetAlive(), [=](const Player* other) {
+    const Simulation::Victory::Id team = subject->team;
+    const bool teammate = std::ranges::any_of(effects_.GetAlive(), [=](const Simulation::Victory::Player* other) {
         return other->team == team && other->id != player;
     });
     if (!teammate) {
-        DetachIf(victories_, [team](const auto& entry) { return entry.owner == team; });
+        Simulation::Victory::DetachIf(victories_, [team](const auto& entry) { return entry.owner == team; });
     }
     std::erase_if(defeats_, [player](const auto& entry) { return entry.owner == player; });
     if (!MultipleTeams(player)) {
-        DetachIf(victories_, [](const auto& entry) { return entry.requires_multiple_teams; });
+        Simulation::Victory::DetachIf(victories_, [](const auto& entry) { return entry.requires_multiple_teams; });
     }
 
     effects_.PlayerDefeated(player, defeat);
-    effects_.Report(Event::PlayerDefeated, player, defeat);
+    effects_.Report(Simulation::Victory::Event::PlayerDefeated, player, defeat);
     if (request_session) {
         // Globals -> Game::Instance -> Player::Manager, read after dispatch.
         effects_.RequestSession(player, effects_.GetLocalPlayer(), 0x07ad627c);
@@ -537,34 +545,38 @@ void VictoryManager::HandlePlayerDefeat(Id player, Id defeat) {
 }
 
 // Linux XP2 RVA 0x2a32de0
-void VictoryManager::RetirePlayer(Id player) {
+void VictoryManager::RetirePlayer(Simulation::Victory::Id player) {
     HandlePlayerDefeat(player, 0);
 }
 
 // Linux XP2 RVA 0x2a33e00
-void VictoryManager::HandleGlobalDefeat(Id defeat) {
-    DetachAll(victories_);
+void VictoryManager::HandleGlobalDefeat(Simulation::Victory::Id defeat) {
+    Simulation::Victory::DetachAll(victories_);
     const auto majors = effects_.GetAliveMajors();
-    const std::vector<const Player*> snapshot(majors.begin(), majors.end());
+    const std::vector<const Simulation::Victory::Player*> snapshot(majors.begin(), majors.end());
     for (const auto* player : snapshot) {
         HandlePlayerDefeat(player->id, defeat);
     }
 }
 
+} // namespace GameCore::Game
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x237a840
-requirements::State GameTurnMaxReached::IsTurnLimitReached() const {
-    if (!game_) return requirements::NotMet;
-    const Id current = game_->GetCurrentGameTurn();
-    const Id end = game_->GetGameEndTurn();
-    if (end <= 0) return requirements::NeverMet;
-    return current >= end ? requirements::AlwaysMet : requirements::NotMet;
+GameEffects::RequirementState GameTurnMaxReached::IsTurnLimitReached() const {
+    if (!game_) return GameEffects::RequirementState::NotMet;
+    const Simulation::Victory::Id current = game_->GetCurrentGameTurn();
+    const Simulation::Victory::Id end = game_->GetGameEndTurn();
+    if (end <= 0) return GameEffects::RequirementState::NeverMet;
+    return current >= end ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237a8a0
-bool GameTurnMaxReached::OnInitialize(const requirements::Parameters&) {
+bool GameTurnMaxReached::OnInitialize(const Simulation::Requirements::Parameters&) {
     if (unsubscribe_) unsubscribe_();
     // Linux XP2 RVA 0x23ffc90
-    unsubscribe_ = begin_.Subscribe([this](Id) { OnGameTurnIncremented(); });
+    unsubscribe_ = begin_.Subscribe([this](Simulation::Victory::Id) { OnGameTurnIncremented(); });
     return true;
 }
 
@@ -575,7 +587,7 @@ GameTurnMaxReached::~GameTurnMaxReached() {
 }
 
 // Linux XP2 RVA 0x237a9d0
-requirements::State GameTurnMaxReached::Test() {
+GameEffects::RequirementState GameTurnMaxReached::Test() {
     return IsTurnLimitReached();
 }
 
@@ -585,16 +597,24 @@ void GameTurnMaxReached::OnGameTurnIncremented() {
 }
 
 // Linux XP2 RVA 0x237aa10
-bool GameVictoryEnabled::OnInitialize(const requirements::Parameters&) {
-    result_ = hash_ && manager_ && manager_->IsVictoryEnabled(static_cast<Id>(hash_))
-        ? requirements::AlwaysMet : requirements::NeverMet;
+bool GameVictoryEnabled::OnInitialize(const Simulation::Requirements::Parameters&) {
+    result_ = hash_ && manager_ && manager_->IsVictoryEnabled(static_cast<Simulation::Victory::Id>(hash_))
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
     return true;
 }
+
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Victory {
 
 // Linux XP2 RVA 0x206f320
 Id DiplomaticPoints::DiplomaticVictoryPointsRequired() const { return required; }
 
-std::optional<Id> TeamDiplomaticVictory::LivingPlayerPoints(Id player) const {
+}
+
+namespace GameEffects::Requirements {
+
+std::optional<Simulation::Victory::Id> TeamDiplomaticVictory::LivingPlayerPoints(Simulation::Victory::Id player) const {
     if (static_cast<std::uint32_t>(player) >= game_.players.size()) return {};
     const auto* member = game_.GetPlayer(player);
     if (!member || !game_.turn_state(player).IsAlive()) return {};
@@ -604,24 +624,24 @@ std::optional<Id> TeamDiplomaticVictory::LivingPlayerPoints(Id player) const {
 }
 
 // Linux XP2 RVA 0x23f3e80
-bool TeamDiplomaticVictory::GetProgress(Id& current, Id& total) const {
-    if (team_ == none) return false;
+bool TeamDiplomaticVictory::GetProgress(Simulation::Victory::Id& current, Simulation::Victory::Id& total) const {
+    if (team_ == Simulation::Victory::none) return false;
     const auto* members = game_.GetTeamPlayers(team_);
     if (!members) return false;
     current = 0;
     total = points_.DiplomaticVictoryPointsRequired();
-    for (Id player : *members) {
+    for (Simulation::Victory::Id player : *members) {
         if (const auto value = LivingPlayerPoints(player)) current = std::max(current, *value);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23f3f80
-bool TeamDiplomaticVictory::OnInitialize(const requirements::Parameters&) {
-    if (team_ == none) return false;
+bool TeamDiplomaticVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
+    if (team_ == Simulation::Victory::none) return false;
     if (unsubscribe_) unsubscribe_();
     // Linux XP2 RVA 0x241aa60
-    unsubscribe_ = begin_.Subscribe([this](Id player) { OnDiplomaticVPEarned(player); });
+    unsubscribe_ = begin_.Subscribe([this](Simulation::Victory::Id player) { OnDiplomaticVPEarned(player); });
     return true;
 }
 
@@ -632,27 +652,27 @@ TeamDiplomaticVictory::~TeamDiplomaticVictory() {
 }
 
 // Linux XP2 RVA 0x23f40f0
-requirements::State TeamDiplomaticVictory::Test() {
-    if (team_ == none) return requirements::NeverMet;
+GameEffects::RequirementState TeamDiplomaticVictory::Test() {
+    if (team_ == Simulation::Victory::none) return GameEffects::RequirementState::NeverMet;
     const auto* members = game_.GetTeamPlayers(team_);
-    if (!members) return requirements::NotMet;
-    const Id required = points_.DiplomaticVictoryPointsRequired();
-    for (Id player : *members) {
+    if (!members) return GameEffects::RequirementState::NotMet;
+    const Simulation::Victory::Id required = points_.DiplomaticVictoryPointsRequired();
+    for (Simulation::Victory::Id player : *members) {
         const auto value = LivingPlayerPoints(player);
-        if (value && *value >= required) return requirements::AlwaysMet;
+        if (value && *value >= required) return GameEffects::RequirementState::AlwaysMet;
     }
-    return requirements::NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f41e0
-void TeamDiplomaticVictory::OnDiplomaticVPEarned(Id player) {
+void TeamDiplomaticVictory::OnDiplomaticVPEarned(Simulation::Victory::Id player) {
     if (static_cast<std::uint32_t>(player) < game_.players.size() &&
         game_.GetPlayer(player) && game_.GetTeam(player) == team_) Invalidate();
 }
 
-} // namespace c6::victory
+} // namespace GameEffects::Requirements
 
-namespace c6::victory {
+namespace GameCore::Game {
 
 // XP2 pending 0x2a34a20
 void VictoryManager::DefeatRequirement::Construct() {
@@ -804,9 +824,9 @@ VictoryManager::VictoryRequirement & VictoryManager::VictoryRequirement::Assign(
     ::xp2::unimplemented(0x2a35940);
 }
 
-} // namespace c6::victory
+} // namespace GameCore::Game
 
-namespace c6::victory {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x237a720
 const char* GameTurnMaxReached::GetTypeName() { return "REQUIREMENT_GAME_TURN_MAX_REACHED"; }
@@ -898,10 +918,6 @@ void GameTurnMaxReached::PushTextArguments(GameEffects::LocalizedString & str) c
     ::xp2::unimplemented(0x237a740);
 }
 
-} // namespace c6::victory
-
-namespace c6::victory {
-
 // Linux XP2 RVA 0x237a9f0
 const char* GameVictoryEnabled::GetTypeName() { return "REQUIREMENT_GAME_VICTORY_ENABLED"; }
 
@@ -922,10 +938,6 @@ void GameVictoryEnabled::Construct() {
     */
     ::xp2::unimplemented(0x2510df0);
 }
-
-} // namespace c6::victory
-
-namespace c6::victory {
 
 // Linux XP2 RVA 0x237d2d0
 const char* PlayerDefaultDefeat::GetTypeName() { return "REQUIREMENT_PLAYER_DEFAULT_DEFEAT"; }
@@ -949,10 +961,6 @@ void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo& info) {
         .DatabaseKind("KIND_UNIT")
         .DefaultValue("UNIT_SETTLER");
 }
-
-} // namespace c6::victory
-
-namespace c6::victory {
 
 // Linux XP2 RVA 0x23f3e40
 const char* TeamDiplomaticVictory::GetTypeName() { return "REQUIREMENT_TEAM_DIPLOMATIC_VICTORY"; }
@@ -1058,4 +1066,4 @@ void TeamDiplomaticVictory::PushTextArguments(GameEffects::LocalizedString & str
     ::xp2::unimplemented(0x23f4230);
 }
 
-} // namespace c6::victory
+} // namespace GameEffects::Requirements

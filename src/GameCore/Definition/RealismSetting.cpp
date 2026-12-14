@@ -1,5 +1,5 @@
 #include "GameCore/Definition/RealismSetting.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void RealismSetting::SetName(const char* name) {
 // Linux XP2 RVA 0x2209f10
 void RealismSetting::SetRealismSettingType(const char* realismSettingType) {
     m_RealismSettingType = realismSettingType ? realismSettingType : "";
-    m_RealismSettingTypeHash = realismSettingType ? c6::initialization::MakeHash(realismSettingType) : 0;
+    m_RealismSettingTypeHash = realismSettingType ? GameCore::Utilities::MakeHash(realismSettingType) : 0;
 }
 
 // Linux XP2 RVA 0x2246270

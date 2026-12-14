@@ -5,32 +5,36 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
-namespace c6::builder { struct World; }
-namespace c6::wonders { struct World; }
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace Simulation::Wonders { struct World; }
 
-namespace c6::resource_reveal {
+namespace Simulation::ResourceReveal {
 
 using Id = std::int32_t;
 using Hash = std::uint32_t;
-using Plot = Map::Plot;
+using Plot = GameCore::Map::IInstance::Plot;
+
+}
+
+namespace GameCore::Map::Resource {
 
 struct Builder {
-    initialization::Initializer& game;
-    visibility::Manager& sight;
-    plot_yield::Rules& rules;
+    Simulation::Initialization::Initializer& game;
+    GameCore::Map::Player::Visibility::Manager& sight;
+    GameCore::Map::Improvement::Yields& rules;
     // Signal at +0x12c0 carries the raw plot resource even when still hidden.
-    std::function<void(Id player, Id resource)> resource_revealed{};
-    std::function<void(Hash event, PlotCoord, std::optional<Id>)> report{};
+    std::function<void(Simulation::ResourceReveal::Id player, Simulation::ResourceReveal::Id resource)> resource_revealed{};
+    std::function<void(Simulation::ResourceReveal::Hash event, Simulation::PlotCoord, std::optional<Simulation::ResourceReveal::Id>)> report{};
 
     // The visibility manager must outlive the binding on Rules.
-    Builder(initialization::Initializer&, visibility::Manager&, plot_yield::Rules&);
-    bool RestoreVisibility(const Plot&) const;
+    Builder(Simulation::Initialization::Initializer&, GameCore::Map::Player::Visibility::Manager&, GameCore::Map::Improvement::Yields&);
+    bool RestoreVisibility(const Simulation::ResourceReveal::Plot&) const;
     bool RestoreVisibility() const;
-    bool SwapVisibility(Id previous) const;
-    bool UpdateRevealedAt(const Plot*, Id player);
-    [[nodiscard]] bool IsStartingPlot(const Plot&) const;
-    [[nodiscard]] bool CanHaveResource(const Plot*, Id resource, bool replace,
-                                       const wonders::World& land) const;
+    bool SwapVisibility(Simulation::ResourceReveal::Id previous) const;
+    bool UpdateRevealedAt(const Simulation::ResourceReveal::Plot*, Simulation::ResourceReveal::Id player);
+    [[nodiscard]] bool IsStartingPlot(const Simulation::ResourceReveal::Plot&) const;
+    [[nodiscard]] bool CanHaveResource(const Simulation::ResourceReveal::Plot*, Simulation::ResourceReveal::Id resource, bool replace,
+                                       const Simulation::Wonders::World& land) const;
 
 public:
     // XP2 declaration 0x2d0c760
@@ -39,12 +43,16 @@ public:
     bool RestoreVisualState();
 };
 
+} // namespace GameCore::Map::Resource
+
+namespace Simulation::ResourceReveal {
+
 // One listener per player. The viewer is the mutable player in the same Rules slot.
 struct Resources {
-    Builder& reveal;
-    builder::World& build;
+    GameCore::Map::Resource::Builder& reveal;
+    GameCore::Map::Improvement::Builder& build;
     Id player;
-    plot_yield::Player& viewer;
+    PlotYield::Player& viewer;
     std::function<void(Id player, Id resource)> unlocked{};
     std::function<void(Id player, Id resource, const Plot&)> found{};
     std::function<void(Id player, Hash notification, PlotCoord, Id resource)> notify{};
@@ -58,4 +66,4 @@ private:
     void unlock(Id resource);
 };
 
-} // namespace c6::resource_reveal
+} // namespace Simulation::ResourceReveal

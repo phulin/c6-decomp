@@ -4,7 +4,7 @@
 
 #include <stdexcept>
 
-namespace c6::production_commands {
+namespace Simulation::ProductionCommands {
 
 // Linux XP2 RVA 0x2421bf0
 void Player::EditUnitModifiedDistrictPercent(Int delta) {
@@ -31,25 +31,24 @@ Int Player::GetUnitModifiedProjectPercent() const { return project_percent; }
 Int Player::GetUnitModifiedWonderPercent() const { return wonder_percent; }
 
 namespace {
-using initialization::StartingUnit;
-using skip_turn::EventType;
+using SkipTurn::EventType;
 constexpr Hash construct = 0xb164c04c, construct_wonder = 0xa2ae6a48;
 
-const Player& player(const World& world, const StartingUnit& unit) {
+const Player& player(const World& world, const GameCore::Unit::Instance& unit) {
     static const Player empty{};
     const auto it = world.players.find(unit.owner);
     return it == world.players.end() ? empty : it->second;
 }
 
 bool ready(const Actor& actor) {
-    return builder::GetBuildCharges(actor.unit) > 0 && !actor.unit.IsGreatPerson() &&
+    return Builder::GetBuildCharges(actor.unit) > 0 && !actor.unit.IsGreatPerson() &&
            actor.operations.unit.CanMove();
 }
 
 struct Site {
     Int index;
-    const plot_yield::Plot& plot;
-    found_city::Record& city;
+    const PlotYield::Plot& plot;
+    GameCore::City::Instance& city;
 };
 
 std::optional<Site> site(const World& world, const Actor& actor, bool check_owner) {
@@ -89,12 +88,12 @@ Int contribution(Int cost, Int percent) {
     return Int((std::int64_t{cost_q8} * percent_q8) >> 8) / 100;
 }
 
-const BuildingDefinition* definition(const CityBuildQueue& queue, Int index) {
+const BuildingDefinition* definition(const GameCore::City::BuildQueue& queue, Int index) {
     const auto* catalog = queue.effects.buildings;
     return catalog && Hash(index) < catalog->definitions.size() ? &catalog->definitions[index] : nullptr;
 }
 
-ProductionRules front_rules(const CityBuildQueue& queue) {
+ProductionRules front_rules(const GameCore::City::BuildQueue& queue) {
     const auto* front = queue.Front();
     if (!front) return {};
     if (queue.effects.rules_for) return queue.effects.rules_for(*front);
@@ -104,7 +103,7 @@ ProductionRules front_rules(const CityBuildQueue& queue) {
     throw std::invalid_argument("missing production rules for the current order");
 }
 
-void add_building(CityBuildQueue& queue, Int index, Int percent) {
+void add_building(GameCore::City::BuildQueue& queue, Int index, Int percent) {
     const auto rules = front_rules(queue);
     auto cost = rules.cost;
     if (index != queue.GetCurrentProductionBuilding() || (queue.effects.buildings && queue.effects.buildings->costs)) {
@@ -137,127 +136,139 @@ void destroy(World& world, Actor& actor) {
 }
 
 void consume(World& world, Actor& actor) {
-    builder::ChangeBuildCharges(actor.unit, -1, actor.operations.effects);
-    if (builder::GetBuildCharges(actor.unit) <= 0) return destroy(world, actor);
+    Builder::ChangeBuildCharges(actor.unit, -1, actor.operations.effects);
+    if (Builder::GetBuildCharges(actor.unit) <= 0) return destroy(world, actor);
     auto& grants = world.build.game.grants;
     grants.players.at(actor.unit.owner).movement.FinishUnitMoves(actor.unit.id, grants.reports);
 }
 } // namespace
 
+}
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d7ea30
-BuildingProduction::BuildingProduction(World& world) : BaseHandler(building), world(world) {}
+BuildingProduction::BuildingProduction(Simulation::ProductionCommands::World& world) : BaseHandler(Simulation::ProductionCommands::building), world(world) {}
 
 // Linux XP2 RVA 0x2d7ebd0
-bool BuildingProduction::CanAddProduction(const StartingUnit& unit, Int index, Int& percent) const {
-    return match(world.buildings, index, unit.type, percent);
+bool BuildingProduction::CanAddProduction(const GameCore::Unit::Instance& unit, Simulation::ProductionCommands::Int index, Simulation::ProductionCommands::Int& percent) const {
+    return Simulation::ProductionCommands::match(world.buildings, index, unit.type, percent);
 }
 
 // Linux XP2 RVA 0x2d7ea50
-bool BuildingProduction::CanStart(const Actor& actor, const Command&, bool, Values*) {
-    if (!ready(actor)) return false;
-    const auto target = site(world, actor, true);
-    if (!target || !district_site(world, *target, true)) return false;
+bool BuildingProduction::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
+    if (!Simulation::ProductionCommands::ready(actor)) return false;
+    const auto target = Simulation::ProductionCommands::site(world, actor, true);
+    if (!target || !Simulation::ProductionCommands::district_site(world, *target, true)) return false;
     const auto& queue = target->city.queue;
     const auto index = queue.GetCurrentProductionBuilding();
-    Int percent = 0;
+    Simulation::ProductionCommands::Int percent = 0;
     return index != -1 && queue.GetConstructionPlot(index) == target->index &&
            CanAddProduction(actor.unit, index, percent);
 }
 
 // Linux XP2 RVA 0x2d7ecb0
-void BuildingProduction::Start(Actor& actor, const Command& command) {
-    const auto target = site(world, actor, false);
+void BuildingProduction::Start(Simulation::UnitCommands::Actor& actor, const Command& command) {
+    const auto target = Simulation::ProductionCommands::site(world, actor, false);
     if (!target) return;
     auto& queue = target->city.queue;
     const auto index = queue.GetCurrentProductionBuilding();
-    Int percent = 0;
+    Simulation::ProductionCommands::Int percent = 0;
     if (!CanAddProduction(actor.unit, index, percent)) return;
-    add_building(queue, index, percent);
-    report(world, actor, construct, true);
-    consume(world, actor);
+    Simulation::ProductionCommands::add_building(queue, index, percent);
+    Simulation::ProductionCommands::report(world, actor, Simulation::ProductionCommands::construct, true);
+    Simulation::ProductionCommands::consume(world, actor);
     BaseHandler::Start(actor, command);
 }
 
 // Linux XP2 RVA 0x2d801f0
-DistrictProduction::DistrictProduction(World& world) : BaseHandler(district), world(world) {}
+DistrictProduction::DistrictProduction(Simulation::ProductionCommands::World& world) : BaseHandler(Simulation::ProductionCommands::district), world(world) {}
 
 // Linux XP2 RVA 0x2d805a0
-Request DistrictProduction::MakeRequest(const Manager& manager) {
+Request DistrictProduction::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request result;
-    result.runtime_id = manager.GetHandlerIDFromHash(district);
+    result.runtime_id = manager.GetHandlerIDFromHash(Simulation::ProductionCommands::district);
     return result;
 }
 
 // Linux XP2 RVA 0x2d80210
-bool DistrictProduction::CanStart(const Actor& actor, const Command&, bool, Values*) {
-    if (!ready(actor) || player(world, actor.unit).GetUnitModifiedDistrictPercent() <= 0) return false;
-    const auto target = site(world, actor, true);
-    return target && district_site(world, *target, false) &&
-           target->city.queue.GetCurrentProduction(ProductionKind::district) == target->plot.GetDistrictType();
+bool DistrictProduction::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
+    if (!Simulation::ProductionCommands::ready(actor) || Simulation::ProductionCommands::player(world, actor.unit).GetUnitModifiedDistrictPercent() <= 0) return false;
+    const auto target = Simulation::ProductionCommands::site(world, actor, true);
+    return target && Simulation::ProductionCommands::district_site(world, *target, false) &&
+           target->city.queue.GetCurrentProduction(Simulation::ProductionKind::district) == target->plot.GetDistrictType();
 }
 
 // Linux XP2 RVA 0x2d80380
-void DistrictProduction::Start(Actor& actor, const Command& command) {
-    const auto target = site(world, actor, false);
+void DistrictProduction::Start(Simulation::UnitCommands::Actor& actor, const Command& command) {
+    const auto target = Simulation::ProductionCommands::site(world, actor, false);
     if (!target) return;
-    add_district(*target, player(world, actor.unit).GetUnitModifiedDistrictPercent());
-    report(world, actor, construct, true);
-    consume(world, actor);
+    Simulation::ProductionCommands::add_district(*target, Simulation::ProductionCommands::player(world, actor.unit).GetUnitModifiedDistrictPercent());
+    Simulation::ProductionCommands::report(world, actor, Simulation::ProductionCommands::construct, true);
+    Simulation::ProductionCommands::consume(world, actor);
     BaseHandler::Start(actor, command);
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands::XP2 {
+
 // Linux XP2 RVA 0x2d931f0
-XP2DistrictProduction::XP2DistrictProduction(World& world) : DistrictProduction(world) {}
+DistrictProduction::DistrictProduction(Simulation::ProductionCommands::World& world) : GameCore::Unit::Commands::DistrictProduction(world) {}
 
 // Linux XP2 RVA 0x2d93390
-bool XP2DistrictProduction::CanAddProduction(const StartingUnit& unit, Int index, Int& percent) const {
-    const auto modifier = player(world, unit).GetUnitModifiedDistrictPercent();
-    if (modifier <= 0) return match(world.districts, index, unit.type, percent);
+bool DistrictProduction::CanAddProduction(const GameCore::Unit::Instance& unit, Simulation::ProductionCommands::Int index, Simulation::ProductionCommands::Int& percent) const {
+    const auto modifier = Simulation::ProductionCommands::player(world, unit).GetUnitModifiedDistrictPercent();
+    if (modifier <= 0) return Simulation::ProductionCommands::match(world.districts, index, unit.type, percent);
     percent = modifier;
     return true;
 }
 
 // Linux XP2 RVA 0x2d93210
-bool XP2DistrictProduction::CanStart(const Actor& actor, const Command&, bool, Values*) {
-    if (!ready(actor)) return false;
-    const auto target = site(world, actor, true);
-    if (!target || !district_site(world, *target, false)) return false;
+bool DistrictProduction::CanStart(const Simulation::UnitCommands::Actor& actor, const GameCore::Unit::Commands::Command&, bool, Simulation::UnitCommands::Values*) {
+    if (!Simulation::ProductionCommands::ready(actor)) return false;
+    const auto target = Simulation::ProductionCommands::site(world, actor, true);
+    if (!target || !Simulation::ProductionCommands::district_site(world, *target, false)) return false;
     const auto type = target->plot.GetDistrictType();
-    Int percent = 0;
-    return target->city.queue.GetCurrentProduction(ProductionKind::district) == type &&
+    Simulation::ProductionCommands::Int percent = 0;
+    return target->city.queue.GetCurrentProduction(Simulation::ProductionKind::district) == type &&
            CanAddProduction(actor.unit, type, percent);
 }
 
 // Linux XP2 RVA 0x2d934a0
-void XP2DistrictProduction::Start(Actor& actor, const Command& command) {
-    const auto target = site(world, actor, false);
-    Int percent = 0;
+void DistrictProduction::Start(Simulation::UnitCommands::Actor& actor, const GameCore::Unit::Commands::Command& command) {
+    const auto target = Simulation::ProductionCommands::site(world, actor, false);
+    Simulation::ProductionCommands::Int percent = 0;
     if (!target || !CanAddProduction(actor.unit, target->plot.GetDistrictType(), percent)) return;
-    add_district(*target, percent);
-    report(world, actor, construct, true);
-    consume(world, actor);
-    BaseHandler::Start(actor, command);
+    Simulation::ProductionCommands::add_district(*target, percent);
+    Simulation::ProductionCommands::report(world, actor, Simulation::ProductionCommands::construct, true);
+    Simulation::ProductionCommands::consume(world, actor);
+    GameCore::Unit::Commands::BaseHandler::Start(actor, command);
 }
 
+} // namespace GameCore::Unit::Commands::XP2
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d8f4e0
-ProjectProduction::ProjectProduction(World& world) : BaseHandler(project), world(world) {}
+ProjectProduction::ProjectProduction(Simulation::ProductionCommands::World& world) : BaseHandler(Simulation::ProductionCommands::project), world(world) {}
 
 // Linux XP2 RVA 0x2d8f880
-Request ProjectProduction::MakeRequest(const Manager& manager) {
+Request ProjectProduction::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request result;
-    result.runtime_id = manager.GetHandlerIDFromHash(project);
+    result.runtime_id = manager.GetHandlerIDFromHash(Simulation::ProductionCommands::project);
     return result;
 }
 
 // Linux XP2 RVA 0x2d8f500
-bool ProjectProduction::CanStart(const Actor& actor, const Command&, bool, Values*) {
-    if (!ready(actor) || player(world, actor.unit).GetUnitModifiedProjectPercent() <= 0) return false;
-    const auto target = site(world, actor, true);
+bool ProjectProduction::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
+    if (!Simulation::ProductionCommands::ready(actor) || Simulation::ProductionCommands::player(world, actor.unit).GetUnitModifiedProjectPercent() <= 0) return false;
+    const auto target = Simulation::ProductionCommands::site(world, actor, true);
     if (!target || target->plot.GetDistrictType() == -1) return false;
     const auto& queue = target->city.queue;
-    const auto index = queue.GetCurrentProduction(ProductionKind::project);
+    const auto index = queue.GetCurrentProduction(Simulation::ProductionKind::project);
     const auto* projects = queue.effects.projects;
-    if (!projects || Hash(index) >= projects->definitions.size()) return false;
+    if (!projects || Simulation::ProductionCommands::Hash(index) >= projects->definitions.size()) return false;
     const auto required = projects->definitions[index].prerequisite_district;
     return required != -1 &&
            world.build.yields.defs.AreSameOrReplacement(required, target->plot.GetDistrictType()) &&
@@ -265,45 +276,45 @@ bool ProjectProduction::CanStart(const Actor& actor, const Command&, bool, Value
 }
 
 // Linux XP2 RVA 0x2d8f660
-void ProjectProduction::Start(Actor& actor, const Command& command) {
-    const auto target = site(world, actor, false);
+void ProjectProduction::Start(Simulation::UnitCommands::Actor& actor, const Command& command) {
+    const auto target = Simulation::ProductionCommands::site(world, actor, false);
     if (!target) return;
     auto& queue = target->city.queue;
     if (!queue.effects.projects) throw std::invalid_argument("missing project production");
-    const auto index = queue.GetCurrentProduction(ProductionKind::project);
-    const auto modifier = player(world, actor.unit).GetUnitModifiedProjectPercent();
-    const auto percent = Int(Hash(modifier) * Hash(builder::GetBuildCharges(actor.unit)));
+    const auto index = queue.GetCurrentProduction(Simulation::ProductionKind::project);
+    const auto modifier = Simulation::ProductionCommands::player(world, actor.unit).GetUnitModifiedProjectPercent();
+    const auto percent = Simulation::ProductionCommands::Int(Simulation::ProductionCommands::Hash(modifier) * Simulation::ProductionCommands::Hash(Simulation::Builder::GetBuildCharges(actor.unit)));
     const auto cost = queue.GetProjectProductionCost(index);
-    queue.AddProgress(front_rules(queue), contribution(cost, percent), 0, true);
+    queue.AddProgress(Simulation::ProductionCommands::front_rules(queue), Simulation::ProductionCommands::contribution(cost, percent), 0, true);
     target->city.turn.SetProjectProduction(true);
-    report(world, actor, construct, false);
+    Simulation::ProductionCommands::report(world, actor, Simulation::ProductionCommands::construct, false);
     // At 0x2d8f816 the current charge count is passed as a positive delta.
-    builder::ChangeBuildCharges(actor.unit, builder::GetBuildCharges(actor.unit), actor.operations.effects);
-    destroy(world, actor);
+    Simulation::Builder::ChangeBuildCharges(actor.unit, Simulation::Builder::GetBuildCharges(actor.unit), actor.operations.effects);
+    Simulation::ProductionCommands::destroy(world, actor);
     BaseHandler::Start(actor, command);
 }
 
 // Linux XP2 RVA 0x2d922d0
-WonderProduction::WonderProduction(World& world) : BaseHandler(wonder), world(world) {}
+WonderProduction::WonderProduction(Simulation::ProductionCommands::World& world) : BaseHandler(Simulation::ProductionCommands::wonder), world(world) {}
 
 // Linux XP2 RVA 0x2d926f0
-Request WonderProduction::MakeRequest(const Manager& manager) {
+Request WonderProduction::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request result;
-    result.runtime_id = manager.GetHandlerIDFromHash(wonder);
+    result.runtime_id = manager.GetHandlerIDFromHash(Simulation::ProductionCommands::wonder);
     return result;
 }
 
 // Linux XP2 RVA 0x2d922f0
-bool WonderProduction::CanStart(const Actor& actor, const Command&, bool, Values*) {
-    if (!ready(actor) || player(world, actor.unit).GetUnitModifiedWonderPercent() <= 0) return false;
-    const auto target = site(world, actor, true);
+bool WonderProduction::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
+    if (!Simulation::ProductionCommands::ready(actor) || Simulation::ProductionCommands::player(world, actor.unit).GetUnitModifiedWonderPercent() <= 0) return false;
+    const auto target = Simulation::ProductionCommands::site(world, actor, true);
     if (!target || target->plot.wonder == -1 || world.build.yields.IsWonderComplete(target->plot)) return false;
     const auto& queue = target->city.queue;
     const auto index = queue.GetCurrentProductionBuilding();
     if (index != target->plot.wonder) return false;
     const auto limit = world.wonder_max_era;
     if (limit <= 0) return true;
-    const auto* def = definition(queue, index);
+    const auto* def = Simulation::ProductionCommands::definition(queue, index);
     if (!def) return false;
     const auto& grants = world.build.game.grants;
     if (def->civic != -1) {
@@ -318,117 +329,125 @@ bool WonderProduction::CanStart(const Actor& actor, const Command&, bool, Values
 }
 
 // Linux XP2 RVA 0x2d924d0
-void WonderProduction::Start(Actor& actor, const Command& command) {
-    const auto target = site(world, actor, false);
+void WonderProduction::Start(Simulation::UnitCommands::Actor& actor, const Command& command) {
+    const auto target = Simulation::ProductionCommands::site(world, actor, false);
     if (!target) return;
-    add_building(target->city.queue, target->plot.wonder,
-                 player(world, actor.unit).GetUnitModifiedWonderPercent());
-    report(world, actor, construct_wonder, true);
-    consume(world, actor);
+    Simulation::ProductionCommands::add_building(target->city.queue, target->plot.wonder,
+                 Simulation::ProductionCommands::player(world, actor.unit).GetUnitModifiedWonderPercent());
+    Simulation::ProductionCommands::report(world, actor, Simulation::ProductionCommands::construct_wonder, true);
+    Simulation::ProductionCommands::consume(world, actor);
     BaseHandler::Start(actor, command);
 }
 
 // Linux XP2 RVA 0x2d835f0
-HarvestWonder::HarvestWonder(World& world) : BaseHandler(harvest_wonder), world(world) {}
+HarvestWonder::HarvestWonder(Simulation::ProductionCommands::World& world) : BaseHandler(Simulation::ProductionCommands::harvest_wonder), world(world) {}
 
 // Linux XP2 RVA 0x2d838d0
-Request HarvestWonder::MakeRequest(const Manager& manager) {
+Request HarvestWonder::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request result;
-    result.runtime_id = manager.GetHandlerIDFromHash(harvest_wonder);
+    result.runtime_id = manager.GetHandlerIDFromHash(Simulation::ProductionCommands::harvest_wonder);
     return result;
 }
 
 // Linux XP2 RVA 0x2d83610
-bool HarvestWonder::CanStart(const Actor&, const Command&, bool, Values*) { return false; }
+bool HarvestWonder::CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) { return false; }
 
 // Linux XP2 RVA 0x2d83620
-void HarvestWonder::Start(Actor& actor, const Command& command) {
-    const auto target = site(world, actor, false);
+void HarvestWonder::Start(Simulation::UnitCommands::Actor& actor, const Command& command) {
+    const auto target = Simulation::ProductionCommands::site(world, actor, false);
     if (!target) return;
     const auto index = target->plot.wonder;
     auto& queue = target->city.queue;
-    const auto half = contribution(queue.GetProgress({ProductionKind::building, index}), 50);
+    const auto half = Simulation::ProductionCommands::contribution(queue.GetProgress({Simulation::ProductionKind::building, index}), 50);
     const auto& yields = world.build.yields.defs.types;
     world.build.game.grants.GrantYield(actor.unit.owner, yields.gold, half, yields);
-    queue.AddProgress(front_rules(queue), half);
+    queue.AddProgress(Simulation::ProductionCommands::front_rules(queue), half);
     queue.RemoveBuilding(index);
-    report(world, actor, construct_wonder, false);
-    consume(world, actor);
+    Simulation::ProductionCommands::report(world, actor, Simulation::ProductionCommands::construct_wonder, false);
+    Simulation::ProductionCommands::consume(world, actor);
     BaseHandler::Start(actor, command);
 }
 
 // Linux XP2 RVA 0x2d80130
-void DistrictProduction::Register(Manager& manager, World& state) {
+void DistrictProduction::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::ProductionCommands::World& state) {
     manager.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2d801b0
-std::unique_ptr<DistrictProduction> DistrictProduction::Create(World& state) {
+std::unique_ptr<DistrictProduction> DistrictProduction::Create(Simulation::ProductionCommands::World& state) {
     return std::make_unique<DistrictProduction>(state);
 }
 
 // Linux XP2 RVA 0x2d92210
-void WonderProduction::Register(Manager& manager, World& state) {
+void WonderProduction::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::ProductionCommands::World& state) {
     manager.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2d92290
-std::unique_ptr<WonderProduction> WonderProduction::Create(World& state) {
+std::unique_ptr<WonderProduction> WonderProduction::Create(Simulation::ProductionCommands::World& state) {
     return std::make_unique<WonderProduction>(state);
 }
 
 // Linux XP2 RVA 0x2d83530
-void HarvestWonder::Register(Manager& manager, World& state) {
+void HarvestWonder::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::ProductionCommands::World& state) {
     manager.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2d835b0
-std::unique_ptr<HarvestWonder> HarvestWonder::Create(World& state) {
+std::unique_ptr<HarvestWonder> HarvestWonder::Create(Simulation::ProductionCommands::World& state) {
     return std::make_unique<HarvestWonder>(state);
 }
 
 // Linux XP2 RVA 0x2d7e950
-void BuildingProduction::Register(Manager& manager, World& state) {
+void BuildingProduction::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::ProductionCommands::World& state) {
     manager.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2d7e9d0
-std::unique_ptr<BuildingProduction> BuildingProduction::Create(World& state) {
+std::unique_ptr<BuildingProduction> BuildingProduction::Create(Simulation::ProductionCommands::World& state) {
     return std::make_unique<BuildingProduction>(state);
 }
 
 // Linux XP2 RVA 0x2d8f420
-void ProjectProduction::Register(Manager& manager, World& state) {
+void ProjectProduction::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::ProductionCommands::World& state) {
     manager.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2d8f4a0
-std::unique_ptr<ProjectProduction> ProjectProduction::Create(World& state) {
+std::unique_ptr<ProjectProduction> ProjectProduction::Create(Simulation::ProductionCommands::World& state) {
     return std::make_unique<ProjectProduction>(state);
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands::XP2 {
+
 // Linux XP2 RVA 0x2d93100
-void XP2DistrictProduction::Register(Manager& manager, World& state) {
+void DistrictProduction::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::ProductionCommands::World& state) {
     manager.Register(Create(state));
 }
 
 // Linux XP2 RVA 0x2d93180
-std::unique_ptr<XP2DistrictProduction> XP2DistrictProduction::Create(World& state) {
-    return std::make_unique<XP2DistrictProduction>(state);
+std::unique_ptr<DistrictProduction> DistrictProduction::Create(Simulation::ProductionCommands::World& state) {
+    return std::make_unique<DistrictProduction>(state);
 }
 
-void World::Register(Manager& manager) {
-    DistrictProduction::Register(manager, *this);
-    WonderProduction::Register(manager, *this);
-    HarvestWonder::Register(manager, *this);
-    BuildingProduction::Register(manager, *this);
-    ProjectProduction::Register(manager, *this);
-    XP2DistrictProduction::Register(manager, *this);
+} // namespace GameCore::Unit::Commands::XP2
+
+namespace Simulation::ProductionCommands {
+
+void World::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
+    GameCore::Unit::Commands::DistrictProduction::Register(manager, *this);
+    GameCore::Unit::Commands::WonderProduction::Register(manager, *this);
+    GameCore::Unit::Commands::HarvestWonder::Register(manager, *this);
+    GameCore::Unit::Commands::BuildingProduction::Register(manager, *this);
+    GameCore::Unit::Commands::ProjectProduction::Register(manager, *this);
+    GameCore::Unit::Commands::XP2::DistrictProduction::Register(manager, *this);
 }
 
-} // namespace c6::production_commands
+} // namespace Simulation::ProductionCommands
 
-namespace c6::production_commands {
+namespace GameCore::Unit::Commands {
 
 // XP2 pending 0x2d7ea10
 GameCore::UnitCommandTypes BuildingProduction::GetCommandType() {
@@ -448,39 +467,23 @@ GameCore::UnitCommandTypes BuildingProduction::GetCommandType() {
 // Linux XP2 RVA 0x2d7ef50
 BuildingProduction::~BuildingProduction() = default;
 
-} // namespace c6::production_commands
-
-namespace c6::production_commands {
-
 // Linux XP2 RVA 0x2d805f0
 DistrictProduction::~DistrictProduction() = default;
-
-} // namespace c6::production_commands
-
-namespace c6::production_commands {
 
 // Linux XP2 RVA 0x2d83920
 HarvestWonder::~HarvestWonder() = default;
 
-} // namespace c6::production_commands
-
-namespace c6::production_commands {
-
 // Linux XP2 RVA 0x2d8f8f0
 ProjectProduction::~ProjectProduction() = default;
-
-} // namespace c6::production_commands
-
-namespace c6::production_commands {
 
 // Linux XP2 RVA 0x2d92750
 WonderProduction::~WonderProduction() = default;
 
-} // namespace c6::production_commands
+} // namespace GameCore::Unit::Commands
 
-namespace c6::production_commands {
+namespace GameCore::Unit::Commands::XP2 {
 
 // Linux XP2 RVA 0x2d93750
-XP2DistrictProduction::~XP2DistrictProduction() = default;
+DistrictProduction::~DistrictProduction() = default;
 
-} // namespace c6::production_commands
+} // namespace GameCore::Unit::Commands::XP2

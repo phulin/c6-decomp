@@ -13,13 +13,14 @@
 #include <string>
 #include <vector>
 
-namespace c6 {
+namespace GameCore::City { struct Resources; }
+namespace GameCore::Player { struct Instance; }
+namespace Simulation::Initialization { struct Initializer; struct ResourcesStream; }
+namespace Simulation::Influence { struct EnvoyOrders; }
+namespace GameCore::Map::Improvement { struct Builder; }
 
-namespace found_city { struct CityResources; }
-namespace initialization { struct Player; struct Initializer; struct ResourcesStream; }
-namespace influence { struct EnvoyOrders; }
-namespace builder { struct World; }
-namespace plot_yield { struct Player; }
+namespace Simulation {
+namespace PlotYield { struct Player; }
 struct UnitActivation;
 
 enum class ResourceOwnership : std::int32_t { Owned, Imported, Exported };
@@ -55,7 +56,11 @@ struct ResourceSourceSummary {
     bool operator==(const ResourceSourceSummary&) const = default;
 };
 
-struct ResourceConsumption {
+}
+
+namespace GameCore::Definition {
+
+struct Resource_Consumption {
     bool accumulate;
     std::int32_t base_rate;
     std::int32_t improved_rate;
@@ -68,7 +73,7 @@ struct ResourceConsumption {
     std::string type_name{};
     std::optional<std::string> obsolete_tech_name{};
     std::int32_t co2_per_kwh = 0, power_provided = 0;
-    const plot_yield::Resource* resource = nullptr;
+    const Resource* resource = nullptr;
 
     [[nodiscard]] std::int32_t GetDatabaseRowId() const noexcept;
     void SetDatabaseRowId(std::int32_t value) noexcept;
@@ -85,8 +90,8 @@ struct ResourceConsumption {
     void SetPowerProvided(std::int32_t value) noexcept;
     [[nodiscard]] std::int32_t GetStockpileCap() const noexcept;
     void SetStockpileCap(std::int32_t value) noexcept;
-    [[nodiscard]] const plot_yield::Resource* GetResourceReference() const noexcept;
-    void SetResourceReference(const plot_yield::Resource* value) noexcept;
+    [[nodiscard]] const Resource* GetResourceReference() const noexcept;
+    void SetResourceReference(const Resource* value) noexcept;
     void SetTechnologyReference(std::optional<std::int32_t> value) noexcept;
     void SetObsoleteTech(const char* value);
     [[nodiscard]] const char* GetTypeName() const noexcept;
@@ -104,6 +109,10 @@ public:
     std::shared_ptr<GameCore::Definition::IProperties> definition_properties{};
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
+
+} // namespace GameCore::Definition
+
+namespace Simulation {
 
 struct ResourceCity;
 struct ResourceTerrain {
@@ -131,7 +140,7 @@ struct ResourceCity {
     const GrowthPlots* area = nullptr;  // Live diversity lookup overrides local_counts.
     std::span<const std::int32_t> specific_modifiers{};  // Overrides plot.specific_bonus.
     std::span<const std::int32_t> terrain_modifiers{};
-    const found_city::CityResources* live = nullptr; // Overrides supplied city modifiers and local counts.
+    const GameCore::City::Resources* live = nullptr; // Overrides supplied city modifiers and local counts.
 
     [[nodiscard]] std::int32_t GetExtraAccumulationModifier() const noexcept;
     [[nodiscard]] std::int32_t GetExtraAccumulationSpecificResourceModifier(std::int32_t type) const noexcept;
@@ -164,25 +173,29 @@ struct ResourceEffects {
     std::function<void()> report_luxuries{};  // 0x3f5e7f8d, player bound.
 };
 
-class PlayerResources {
+}
+
+namespace GameCore::Player {
+
+class Resources {
 public:
-    explicit PlayerResources(const initialization::Player*);
+    explicit Resources(const Instance*);
     // Consumption and (when supplied) luxury definitions use the same resource indices.
     // A missing Resource_Consumption row is nullopt. Borrowed definitions must outlive the player.
-    PlayerResources(Economic economic, std::vector<std::optional<ResourceConsumption>> consumption,
-                    std::span<const plot_yield::Resource> definitions = {});
-    explicit PlayerResources(std::span<const plot_yield::Resource> definitions);
+    Resources(Simulation::Economic economic, std::vector<std::optional<GameCore::Definition::Resource_Consumption>> consumption,
+                    std::span<const GameCore::Definition::Resource> definitions = {});
+    explicit Resources(std::span<const GameCore::Definition::Resource> definitions);
 
-    void Initialize(initialization::Player&, plot_yield::Player&);
+    void Initialize(Instance&, Simulation::PlotYield::Player&);
     void Reset();
     void Uninitialize();
-    [[nodiscard]] const initialization::Player& GetPlayer() const;
-    [[nodiscard]] initialization::Player& EditPlayer();
+    [[nodiscard]] const Instance& GetPlayer() const;
+    [[nodiscard]] Instance& EditPlayer();
     std::uint32_t archive_id = UINT32_MAX;
 
-    [[nodiscard]] std::span<ResourceStock> Stock() noexcept { return stock_; }
-    [[nodiscard]] std::span<const CityResource> GetCityResourceAllocation() const noexcept;
-    [[nodiscard]] std::span<const CityResource> Assignments() const noexcept { return GetCityResourceAllocation(); }
+    [[nodiscard]] std::span<Simulation::ResourceStock> Stock() noexcept { return stock_; }
+    [[nodiscard]] std::span<const Simulation::CityResource> GetCityResourceAllocation() const noexcept;
+    [[nodiscard]] std::span<const Simulation::CityResource> Assignments() const noexcept { return GetCityResourceAllocation(); }
     [[nodiscard]] std::int32_t CalculateExcessLuxuries() const;
 
     std::int32_t extra_per_owned_luxury = 0;
@@ -196,11 +209,11 @@ public:
     void SetFullAccessOneStrategic(bool) noexcept;
     [[nodiscard]] bool IsFullAccessOneStrategic() const noexcept;
     [[nodiscard]] std::int32_t GetReservedResourceAmount(std::int32_t type) const noexcept;
-    [[nodiscard]] std::int32_t GetResourceAmount(std::int32_t type, ResourceOwnership ownership,
+    [[nodiscard]] std::int32_t GetResourceAmount(std::int32_t type, Simulation::ResourceOwnership ownership,
         bool subtract_reserved = true) const noexcept;
     [[nodiscard]] std::int32_t GetAvailableResourceAmount(
         std::int32_t type, bool subtract_reserved = true) const noexcept;
-    [[nodiscard]] bool HasResource(std::int32_t type, ResourceOwnership ownership) const noexcept;
+    [[nodiscard]] bool HasResource(std::int32_t type, Simulation::ResourceOwnership ownership) const noexcept;
     [[nodiscard]] std::vector<std::int32_t> GetAvailableResourceAmounts() const;
     [[nodiscard]] std::vector<std::int32_t> GetExportedResourceAmounts() const;
     [[nodiscard]] std::vector<std::int32_t> GetReservedResourceAmounts() const;
@@ -209,18 +222,18 @@ public:
     [[nodiscard]] std::vector<std::int32_t> GetBonusResourcesPerTurn() const;
     [[nodiscard]] std::vector<std::int32_t> GetResourceStockpileCaps() const;
     [[nodiscard]] std::vector<std::int32_t> GetCityStateResourcesPerTurn(
-        const initialization::Initializer&, const influence::EnvoyOrders&) const;
-    void GetResourcesExtractedByCity(const builder::World&, std::span<const std::int32_t> purchased,
-                                     std::vector<ResourceSource>&) const;
-    void GetResourcesExtractedByCity(const builder::World&, std::span<const std::int32_t> purchased,
-                                     std::vector<ResourceSourceSummary>&) const;
-    [[nodiscard]] std::int32_t GetUnitResourceDemandPerTurn(std::int32_t, const UnitActivation&) const;
-    [[nodiscard]] std::vector<std::int32_t> GetUnitResourceDemandsPerTurn(const UnitActivation&) const;
+        const Simulation::Initialization::Initializer&, const Simulation::Influence::EnvoyOrders&) const;
+    void GetResourcesExtractedByCity(const GameCore::Map::Improvement::Builder&, std::span<const std::int32_t> purchased,
+                                     std::vector<Simulation::ResourceSource>&) const;
+    void GetResourcesExtractedByCity(const GameCore::Map::Improvement::Builder&, std::span<const std::int32_t> purchased,
+                                     std::vector<Simulation::ResourceSourceSummary>&) const;
+    [[nodiscard]] std::int32_t GetUnitResourceDemandPerTurn(std::int32_t, const Simulation::UnitActivation&) const;
+    [[nodiscard]] std::vector<std::int32_t> GetUnitResourceDemandsPerTurn(const Simulation::UnitActivation&) const;
     [[nodiscard]] std::vector<std::int32_t> GetPowerResourceDemandsPerTurn() const;
-    void CheckNotifications(const UnitActivation&, const ResourceEffects& = {}) const;
-    void ChangeResourceAmount(std::int32_t id, ResourceOwnership kind, std::int32_t delta,
-                              const ResourceEffects& effects = {});
-    void ChangeFreeResources(std::int32_t id, std::int32_t delta, const ResourceEffects& effects = {});
+    void CheckNotifications(const Simulation::UnitActivation&, const Simulation::ResourceEffects& = {}) const;
+    void ChangeResourceAmount(std::int32_t id, Simulation::ResourceOwnership kind, std::int32_t delta,
+                              const Simulation::ResourceEffects& effects = {});
+    void ChangeFreeResources(std::int32_t id, std::int32_t delta, const Simulation::ResourceEffects& effects = {});
     void ChangeReservedResourceAmount(std::int32_t id, std::int32_t delta);
     [[nodiscard]] std::int32_t GetResourceStockpileCap(std::int32_t id) const;
     void ChangeResourceStockpileCapModifier(std::int32_t id, std::int32_t delta);
@@ -237,24 +250,24 @@ public:
     void ChangeAccumulatedResourcesPerTurn(std::int32_t id, std::int32_t delta);
 
     [[nodiscard]] bool IsObsolete(std::int32_t id) const;
-    void IncrementAccumulatedResources(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
-    void DoTurnActivate(std::span<const ResourceCity> cities, const ResourceEffects& effects = {});
+    void IncrementAccumulatedResources(std::span<const Simulation::ResourceCity> cities, const Simulation::ResourceEffects& effects = {});
+    void DoTurnActivate(std::span<const Simulation::ResourceCity> cities, const Simulation::ResourceEffects& effects = {});
     // Ordered by city, then by Building_ResourceCost row.
-    void PayResourceMaintenanceCosts(std::span<const BuildingResourceCost> costs,
-        const ResourceEffects& effects = {}, const PowerNetwork* power = nullptr);
-    void DoTurnResourceMaintenance(std::span<const BuildingResourceCost> costs,
-        const ResourceEffects& effects = {}, const PowerNetwork* power = nullptr);
-    void DoTurnDeactivate(const ResourceEffects& effects = {});
+    void PayResourceMaintenanceCosts(std::span<const Simulation::BuildingResourceCost> costs,
+        const Simulation::ResourceEffects& effects = {}, const Simulation::PowerNetwork* power = nullptr);
+    void DoTurnResourceMaintenance(std::span<const Simulation::BuildingResourceCost> costs,
+        const Simulation::ResourceEffects& effects = {}, const Simulation::PowerNetwork* power = nullptr);
+    void DoTurnDeactivate(const Simulation::ResourceEffects& effects = {});
 
     // Demand is stored in raw Q8. The change takes whole resource units.
     [[nodiscard]] std::int32_t GetPowerResourceDemandPerTurn(std::int32_t id) const;
     void ChangePowerResourceDemandPerTurn(std::int32_t id, std::int32_t delta);
-    [[nodiscard]] bool PreferPowerFuel(PowerFuel first, PowerFuel second) const;
-    [[nodiscard]] ConvertResourceResults ConvertAvailableResourceToPowerCity(
-        const PowerCity& target, const PowerCity& generator, PlotCoord plot,
-        std::int32_t resource, std::int32_t surplus_q8, const PowerNetwork& power,
-        const ResourceEffects& effects = {});
-    void SupplementCityPowerWithResources(const PowerNetwork& power, const ResourceEffects& effects = {});
+    [[nodiscard]] bool PreferPowerFuel(Simulation::PowerFuel first, Simulation::PowerFuel second) const;
+    [[nodiscard]] Simulation::ConvertResourceResults ConvertAvailableResourceToPowerCity(
+        const Simulation::PowerCity& target, const Simulation::PowerCity& generator, Simulation::PlotCoord plot,
+        std::int32_t resource, std::int32_t surplus_q8, const Simulation::PowerNetwork& power,
+        const Simulation::ResourceEffects& effects = {});
+    void SupplementCityPowerWithResources(const Simulation::PowerNetwork& power, const Simulation::ResourceEffects& effects = {});
 
     [[nodiscard]] bool IsBannedResource(std::int32_t type) const noexcept;
     [[nodiscard]] bool IsNoCapResource(std::int32_t type) const noexcept;
@@ -262,18 +275,18 @@ public:
     void ChangeNoCapResource(std::int32_t type, std::int32_t delta) noexcept;
     [[nodiscard]] std::int32_t GetExtraAmenitiesPerOwnedLuxuryResource() const noexcept;
     [[nodiscard]] std::int32_t GetExtraAmenitiesPerOwnedBonusResource() const noexcept;
-    void ChangeExtraAmenitiesPerOwnedLuxuryResource(std::int32_t delta, const ResourceEffects& effects = {});
-    void ChangeExtraAmenitiesPerOwnedBonusResource(std::int32_t delta, const ResourceEffects& effects = {});
+    void ChangeExtraAmenitiesPerOwnedLuxuryResource(std::int32_t delta, const Simulation::ResourceEffects& effects = {});
+    void ChangeExtraAmenitiesPerOwnedBonusResource(std::int32_t delta, const Simulation::ResourceEffects& effects = {});
     [[nodiscard]] bool CanAccessResourceForAmenities(std::int32_t type) const noexcept;
     [[nodiscard]] std::int32_t GetNumOwnedLuxuries() const noexcept;
     [[nodiscard]] std::int32_t GetLuxuries(std::uint32_t city) const noexcept;
 
     // Supply owned cities in player iterator order. Previous assignments are discarded.
-    void AllocateLuxuries(std::span<const LuxuryCity> cities, const Economic& economic,
-        std::optional<std::int32_t> chronology = std::nullopt, const ResourceEffects& effects = {});
+    void AllocateLuxuries(std::span<const Simulation::LuxuryCity> cities, const Simulation::Economic& economic,
+        std::optional<std::int32_t> chronology = std::nullopt, const Simulation::ResourceEffects& effects = {});
 
 private:
-    friend struct initialization::ResourcesStream;
+    friend struct Simulation::Initialization::ResourcesStream;
     struct Account {
         std::int32_t cap_modifier = 0;
         std::int32_t extra = 0;
@@ -284,25 +297,25 @@ private:
         std::int32_t unit_demand_q8 = 0;
         std::int32_t power_demand_q8 = 0;
     };
-    initialization::Player* player_ = nullptr;
-    plot_yield::Player* viewer_ = nullptr;
+    Instance* player_ = nullptr;
+    Simulation::PlotYield::Player* viewer_ = nullptr;
     bool full_access_one_strategic_ = false;
     std::int32_t prevent_harvest_ = 0;
-    Economic economic_;
-    std::vector<std::optional<ResourceConsumption>> consumption_;
-    std::span<const plot_yield::Resource> definitions_;
-    std::vector<ResourceStock> stock_;
-    std::vector<CityResource> assignments_;
+    Simulation::Economic economic_;
+    std::vector<std::optional<GameCore::Definition::Resource_Consumption>> consumption_;
+    std::span<const GameCore::Definition::Resource> definitions_;
+    std::vector<Simulation::ResourceStock> stock_;
+    std::vector<Simulation::CityResource> assignments_;
     std::vector<Account> accounts_;
 
-    void RefreshLuxuries(const ResourceEffects& effects);
+    void RefreshLuxuries(const Simulation::ResourceEffects& effects);
     [[nodiscard]] bool Valid(std::int32_t id) const noexcept;
     [[nodiscard]] bool HasDefinition(std::int32_t id) const noexcept;
-    [[nodiscard]] std::int32_t Extraction(const ResourceCity& city, const ResourcePlot& plot) const;
+    [[nodiscard]] std::int32_t Extraction(const Simulation::ResourceCity& city, const Simulation::ResourcePlot& plot) const;
 
 public:
     // XP2 declaration 0x2b6c440
     void Destruct();
 };
 
-}  // namespace c6
+} // namespace GameCore::Player

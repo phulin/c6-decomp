@@ -8,11 +8,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::deploy_operations;
-namespace init = initialization;
-namespace uo = unit_operations;
-namespace tp = teleport_operations;
+using namespace Simulation;
+using namespace Simulation::DeployOperations;
+namespace init = Initialization;
+namespace uo = UnitOperations;
+namespace tp = TeleportOperations;
 using Locations = Rebase::Locations;
 constexpr Hash deploy = 0x14153aa4;
 constexpr PlotCoord home{6,6}, near{7,6}, far{8,6}, beyond{9,6};
@@ -21,21 +21,21 @@ void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture, ops::Effects {
+struct Fixture : Test::ConstructionFixture, ops::Effects {
     init::GrantPlayer& player = grants.State(0);
-    movement::Player& roster = player.movement;
+    Simulation::Movement::Player& roster = player.movement;
     ops::MoveServices moves{roster, *this};
-    ObjectPairing pairs;
+    GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture capture{0, true, map, pairs};
     Rebase bases{capture, grants.occupants, grants.layer_zero_counts};
-    std::vector<NotificationTarget> keys = std::vector<NotificationTarget>(map.GetPlotCount());
+    std::vector<GameCore::Player::ComponentID> keys = std::vector<GameCore::Player::ComponentID>(map.GetPlotCount());
     TrainingDistricts districts{map, keys};
     tp::World transport{world, districts};
     uo::Results results;
-    diplomacy::PlayerDiplomacy owner{}, ally{};
-    diplomacy::DiplomaticRelations relations{3};
-    World state{transport, relations};
-    Deploy handler{state};
+    GameCore::Player::Diplomacy owner{}, ally{};
+    GameCore::Game::DiplomaticRelations relations{3};
+    DeployOperations::World state{transport, relations};
+    GameCore::Unit::Operations::Deploy handler{state};
     uo::Definitions defs{{{deploy}, {0xc124d677}}};
     Registry registry{defs};
     std::map<Id, UnitEndPlot> end_plots;
@@ -45,7 +45,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     Id hidden = -1, status = 1;
     bool placement_failed = false;
 
-    init::StartingUnit& make_plane() {
+    GameCore::Unit::Instance& make_plane() {
         gameplay.Initialize(13);
         grants.types.resize(2);
         auto& type = grants.types[0];
@@ -61,16 +61,16 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         return *grants.InitUnit(0, 0, home);
     }
 
-    init::StartingUnit& plane = make_plane();
-    movement::Unit& unit = roster.units.at(plane.id);
+    GameCore::Unit::Instance& plane = make_plane();
+    Simulation::Movement::Unit& unit = roster.units.at(plane.id);
     TurnUnit live{unit, plane.health, plane.operations};
     ops::Context ctx{0,plane.id,0,-1,1,-1,-1,true,true,true,false,false,true,true,0,1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::FormationState group{roster.formations.at(*unit.formation), home, [&](Hash id) {
         return id == plane.id ? &actor : nullptr;
     }};
-    ops::Manager actor{unit, plane.operations, &cache, ctx, *this, &group, &moves};
-    const NotificationTarget child{0,1,plane.id}, district{0,3,0x30009};
+    GameCore::Unit::Operations::Manager actor{unit, plane.operations, &cache, ctx, *this, &group, &moves};
+    const GameCore::Player::ComponentID child{0,1,plane.id}, district{0,3,0x30009};
 
     Fixture() {
         owner.player = 0;
@@ -104,7 +104,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             return alternate && placement_failed ? 0 : status;
         };
         moves.edge = [](auto from, auto to) {
-            movement::Step edge{{1,2,2,2}, {16,12,true,false}, {}, {}, {}, false,false,false,{}};
+            GameCore::Rules::Movement::Instance edge{{1,2,2,2}, {16,12,true,false}, {}, {}, {}, false,false,false,{}};
             edge.from.location = from;
             edge.to.location = to;
             edge.to.terrain_cost = 1;
@@ -127,7 +127,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 
     ops::Request request(PlotCoord target) {
         ops::Request out;
-        check(Deploy::MakeRequest(registry, target, out), "make deploy order");
+        check(GameCore::Unit::Operations::Deploy::MakeRequest(registry, target, out), "make deploy order");
         return out;
     }
     bool allowed(PlotCoord target) { return handler.CanDeployInPlot(actor, map.GetPlot(target)); }
@@ -138,8 +138,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             trace.push_back("intercept");
         if (event.type == ops::EventType::movement_completed) trace.push_back("complete");
     }
-    void Send(movement::Event event) override {
-        if (event.type == movement::EventType::unit_exhausted) trace.push_back("exhaust");
+    void Send(Simulation::Movement::Event event) override {
+        if (event.type == Simulation::Movement::EventType::unit_exhausted) trace.push_back("exhaust");
     }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
@@ -149,7 +149,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 void registration() {
     Fixture f;
     // linux-operation-registry/native-1.json with synthetic unrelated rows.
-    std::vector<uo::Definition> rows;
+    std::vector<GameCore::Definition::UnitOperation> rows;
     for (Hash i = 0; i < 63; ++i) rows.push_back({0x10000000 + i});
     rows[6].hash = deploy;
     const uo::Definitions defs(std::move(rows));
@@ -160,24 +160,24 @@ void registration() {
     req.directive = 12;
     req.flags = 7;
     req.append = req.from_user = true;
-    check(!Deploy::MakeRequest(registry, home, req) && req.runtime_id == 93 && !req.parameters,
+    check(!GameCore::Unit::Operations::Deploy::MakeRequest(registry, home, req) && req.runtime_id == 93 && !req.parameters,
           "missing handler preserves output");
-    const auto handler = Deploy::Create(f.state);
-    check(Deploy::GetOperationHash() == deploy && handler->GetHash() == deploy &&
-          f.handler.GetHash() == deploy && Deploy::Register(registry, f.state), "factory and registration");
+    const auto handler = GameCore::Unit::Operations::Deploy::Create(f.state);
+    check(GameCore::Unit::Operations::Deploy::GetOperationHash() == deploy && handler->GetHash() == deploy &&
+          f.handler.GetHash() == deploy && GameCore::Unit::Operations::Deploy::Register(registry, f.state), "factory and registration");
     ops::Context ctx{};
     registry.Bind(ctx);
-    const auto* installed = dynamic_cast<const Deploy*>(registry.GetHandler(6));
-    check(installed && registry.SlotCount() == 63 && Deploy::GetOperationType(ctx) == 6 &&
+    const auto* installed = dynamic_cast<const GameCore::Unit::Operations::Deploy*>(registry.GetHandler(6));
+    check(installed && registry.SlotCount() == 63 && GameCore::Unit::Operations::Deploy::GetOperationType(ctx) == 6 &&
           installed->GetType() == 6 && installed->GetHash() == deploy &&
           registry.GetHandlerFromHash(deploy) == installed, "archive slot 6 and reverse lookup");
     auto params = installed->MakeParameters();
-    check(dynamic_cast<SingleLocation*>(params.get()) && params->target == init::invalid &&
+    check(dynamic_cast<GameCore::SharedParameters::SingleLocation*>(params.get()) && params->target == init::invalid &&
           !installed->EditParameters(nullptr) && !installed->GetParameters(nullptr), "parameter shape");
     installed->EditParameters(params.get())->target = far;
     check(installed->GetParameters(params.get())->AsLocation() == far, "same parameter storage");
     req.parameters = params;
-    check(Deploy::MakeRequest(registry, near, req) && req.runtime_id == 6 && req.parameters != params &&
+    check(GameCore::Unit::Operations::Deploy::MakeRequest(registry, near, req) && req.runtime_id == 6 && req.parameters != params &&
           req.parameters->target == near && req.flags == 7 && req.directive == 12 &&
           req.from_user && req.append, "request replaces ID and payload only");
 }
@@ -307,12 +307,12 @@ void start() {
     req.parameters->modifiers = 0x2034;
     ops::StartData data;
     data.action = true;
-    f.handler.Start(nullptr, ops::Node{}, data);
+    f.handler.Start(nullptr, GameCore::Unit::Operations::Node{}, data);
     check(data.remove && data.action && f.trace.empty(), "null actor only writes remove");
     data.remove = false;
     f.cache.path.push_back({0,0,0,1,1});
     f.plane.layer = -1; // Placement restores the layer from map membership.
-    f.handler.Start(&f.actor, ops::Node(req), data);
+    f.handler.Start(&f.actor, GameCore::Unit::Operations::Node(req), data);
     check(data.remove && data.action && f.unit.activity == ops::intercept &&
           f.events.front() == ops::Event{ops::EventType::started, deploy, 0} &&
           f.trace == std::vector<std::string>{"start","intercept","move","sight","entry","complete","exhaust"},
@@ -327,7 +327,7 @@ void start() {
         other.status = mode == 1 ? 0 : 1;
         other.placement_failed = mode == 2;
         ops::StartData outcome;
-        other.handler.Start(&other.actor, ops::Node(other.request(mode ? near : home)), outcome);
+        other.handler.Start(&other.actor, GameCore::Unit::Operations::Node(other.request(mode ? near : home)), outcome);
         check(outcome.remove && !outcome.action && other.live.location == home &&
               other.unit.activity == ops::intercept && !other.unit.remaining_q8 &&
               other.trace == std::vector<std::string>{"start","intercept","exhaust"},
@@ -341,12 +341,12 @@ void queue_and_return() {
     auto req = f.request(beyond);
     check(f.actor.Execute(req) == ops::Result::rejected_removed && f.actor.GetQueue().empty() &&
           f.live.location == home && f.unit.remaining_q8 == 512 && f.trace.empty(), "rejected order");
-    check(f.registry.MakeRequest(deploy, {{uo::key::x,8},{uo::key::y,6}}, req) &&
+    check(f.registry.MakeRequest(deploy, {{uo::Key::x,8},{uo::Key::y,6}}, req) &&
           f.actor.Execute(req) == ops::Result::started && f.actor.GetQueue().empty() &&
-          f.live.location == far && fortify::IsWaiting(f.unit), "dispatch through manager");
-    movement::Placement rules{f.map, f.group.formation, f.roster.units, 0, 1};
-    std::vector<const movement::Unit*> stack;
-    rules.occupants = [&](PlotCoord loc, Id layer) -> movement::Occupants {
+          f.live.location == far && Fortify::IsWaiting(f.unit), "dispatch through manager");
+    GameCore::Rules::Players::Shared::Instance rules{f.map, f.group.formation, f.roster.units, 0, 1};
+    std::vector<const Simulation::Movement::Unit*> stack;
+    rules.occupants = [&](PlotCoord loc, Id layer) -> Simulation::Movement::Occupants {
         stack.clear();
         for (const auto key : f.grants.occupants.GetUnits(loc, layer))
             stack.push_back(&f.roster.units.at(key.id));
@@ -354,7 +354,7 @@ void queue_and_return() {
     };
     rules.delayed_death = [&](const auto&) { return f.live.IsDelayedDeath(); };
     Patrol patrol{rules, {}};
-    movement::Unit incoming;
+    Simulation::Movement::Unit incoming;
     incoming.layer = 1;
     check(patrol.GetBestInterceptor(near, nullptr, -1, 1, &incoming, 0) == &f.unit,
           "deployment makes the adjacent aircraft eligible to intercept");
@@ -364,9 +364,9 @@ void queue_and_return() {
     f.unit.can_heal_after_action = true;
     f.roster.RestoreUnitMovement(f.plane.id, f);
     check(f.unit.eligible_to_heal, "patrol healing exception");
-    check(tp::ReBase::MakeRequest(f.registry, home, req) && f.actor.CanStart(req) &&
+    check(GameCore::Unit::Operations::ReBase::MakeRequest(f.registry, home, req) && f.actor.CanStart(req) &&
           f.actor.Execute(req) == ops::Result::started && f.actor.GetQueue().empty() &&
-          f.live.location == home && f.unit.activity == fortify::heal && !f.unit.remaining_q8 &&
+          f.live.location == home && f.unit.activity == Fortify::heal && !f.unit.remaining_q8 &&
           f.pairs.GetParent(f.child) == f.district && f.gameplay.GetCallCount() == calls,
           "return to full parent through ReBase");
     check(!patrol.GetBestInterceptor(near, nullptr, -1, 1, &incoming, 0),
@@ -375,16 +375,16 @@ void queue_and_return() {
 
 void patrol() {
     Fixture f;
-    movement::Unit weaker = f.unit, stronger = f.unit, attacker = f.unit;
+    Simulation::Movement::Unit weaker = f.unit, stronger = f.unit, attacker = f.unit;
     weaker.activity = stronger.activity = ops::intercept;
     weaker.combat = 49;
     stronger.combat = 50;
     attacker.owner = 1;
-    movement::Placement placement{f.map, f.group.formation, f.roster.units, 0, 1};
-    std::map<Id, std::vector<const movement::Unit*>> stacks;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, f.group.formation, f.roster.units, 0, 1};
+    std::map<Id, std::vector<const Simulation::Movement::Unit*>> stacks;
     std::vector<Id> visits;
     Id expected_layer = 1;
-    placement.occupants = [&](PlotCoord location, Id layer) -> movement::Occupants {
+    placement.occupants = [&](PlotCoord location, Id layer) -> Simulation::Movement::Occupants {
         check(layer == expected_layer, "attacker layer or default zero");
         const auto index = f.map.GetPlotIndex(location);
         visits.push_back(index);
@@ -395,13 +395,13 @@ void patrol() {
     player.alive = player.visibility = true;
     placement.relations = f.relations;
     placement.definitions[0] = {};
-    const movement::Unit* dead = nullptr;
+    const Simulation::Movement::Unit* dead = nullptr;
     placement.delayed_death = [&](auto& unit) { return &unit == dead; };
     placement.location = [](auto&) { return home; };
     bool visible = true;
     placement.visible = [&](Id viewer, PlotCoord) { return viewer == 1 && visible; };
     Id bonus = 256;
-    std::vector<const movement::Unit*> scores;
+    std::vector<const Simulation::Movement::Unit*> scores;
     Patrol rules{placement, [&](const auto& unit, const auto& other) {
         check(&other == &attacker, "opponent for air defense");
         scores.push_back(&unit);
@@ -412,14 +412,14 @@ void patrol() {
           !rules.IsBetterInterceptorThan(&stronger, &weaker, nullptr) && scores.empty(),
           "null best, candidate or attacker");
     check(!rules.IsBetterInterceptorThan(&weaker, &stronger, &attacker) &&
-          scores == std::vector<const movement::Unit*>{&weaker,&stronger},
+          scores == std::vector<const Simulation::Movement::Unit*>{&weaker,&stronger},
           "candidate first, fixed point tie retains incumbent");
     ++bonus;
     check(rules.IsBetterInterceptorThan(&weaker, &stronger, &attacker), "one Q8 unit wins");
     bonus = INT32_MAX;
     check(!rules.IsBetterInterceptorThan(&weaker, &stronger, &attacker), "signed wrap");
     bonus = 0;
-    const auto best = [&](Hash flags = 0, const movement::Unit* excluded = nullptr, Id owner = -1) {
+    const auto best = [&](Hash flags = 0, const Simulation::Movement::Unit* excluded = nullptr, Id owner = -1) {
         visits.clear();
         return rules.GetBestInterceptor(home, excluded, owner, 1, &attacker, flags);
     };

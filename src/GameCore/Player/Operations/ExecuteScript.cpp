@@ -3,23 +3,23 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
-namespace c6::player_operations {
+namespace Simulation::PlayerOperations {
 
 void Factories::BindScript(GameCore::Lua::Host& host) {
     script = [&host] { return GameCore::Player::Operations::ExecuteScript::Create(host); };
 }
 
-} // namespace c6::player_operations
+} // namespace Simulation::PlayerOperations
 
 namespace GameCore::Player::Operations {
 
 // Linux XP2 RVA 0x2b560a0
 ExecuteScript::ExecuteScript(Lua::Host& host)
-    : BaseHandler(c6::player_operations::Operation::execute_script), host(host) {}
+    : GameCore::Player::Operations::BaseHandler(Simulation::PlayerOperations::Operation::execute_script), host(host) {}
 
 // Linux XP2 RVA 0x2b560c0
 bool ExecuteScript::TryScriptCallback(const char* key) {
-    const auto name = Lua::FunctionName(parameters, c6::initialization::MakeHash(key));
+    const auto name = Lua::FunctionName(parameters, GameCore::Utilities::MakeHash(key));
     if (name.empty()) return false;
     auto& scripts = host.GetScriptSystem();
     auto* args = scripts.CreateArgs();
@@ -32,7 +32,7 @@ bool ExecuteScript::TryScriptCallback(const char* key) {
 }
 
 // Linux XP2 RVA 0x2b561d0
-bool ExecuteScript::CanStart(bool, c6::player_operations::Parameters*) const { return true; }
+bool ExecuteScript::CanStart(bool, Simulation::PlayerOperations::Parameters*) const { return true; }
 
 // Linux XP2 RVA 0x2b561e0
 void ExecuteScript::Start() {
@@ -40,8 +40,8 @@ void ExecuteScript::Start() {
 }
 
 // Linux XP2 RVA 0x2b561f0
-bool ExecuteScript::MakeRequest(int id, const c6::player_operations::Parameters& input, Request* out) const {
-    if (!out || !BaseHandler::MakeRequest(id, input, out)) return false;
+bool ExecuteScript::MakeRequest(int id, const Simulation::PlayerOperations::Parameters& input, Request* out) const {
+    if (!out || !GameCore::Player::Operations::BaseHandler::MakeRequest(id, input, out)) return false;
     out->EditParameters() = input;
     return true;
 }
@@ -53,7 +53,7 @@ bool ExecuteScript::Write(std::ostream&) const { return true; }
 bool ExecuteScript::Read(std::istream&) { return true; }
 
 // Linux XP2 RVA 0x2b56260
-c6::player_operations::Handler ExecuteScript::Create(Lua::Host& host) {
+Simulation::PlayerOperations::Handler ExecuteScript::Create(Lua::Host& host) {
     return std::make_unique<ExecuteScript>(host);
 }
 

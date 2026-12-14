@@ -10,7 +10,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::player_operations;
+using namespace Simulation::PlayerOperations;
 using enum Operation;
 
 void check(bool success, const char* label) {
@@ -30,23 +30,23 @@ std::string half(std::uint16_t value) {
 }
 
 void ownership() {
-    Request first;
+    GameCore::Player::Operations::Request first;
     first.type = progress_civic;
     first.mode = 1;
     first.EditParameters() = {{9, 2u}, {4, Array{9, 7}}, {9, 3u, "nine", true}};
     check(first.GetParameters().size() == 2 && first.GetParameters().begin()->first == 9 &&
           first.GetParameters().begin()->signed_integer && std::get<Hash>(first.parameters.at(9)) == 3,
           "replacement preserves original position");
-    Request copy(first), assigned;
+    GameCore::Player::Operations::Request copy(first), assigned;
     check(&(assigned = first) == &assigned, "assignment returns destination");
-    Request moved(std::move(copy));
-    auto factory = Message::CreateMessage();
-    Message blank;
-    check(factory->name == "PlayerOperation" && Message::GetInstanceName() == blank.name &&
+    GameCore::Player::Operations::Request moved(std::move(copy));
+    auto factory = GameCore::Messages::PlayerOperation::CreateMessage();
+    GameCore::Messages::PlayerOperation blank;
+    check(factory->name == "PlayerOperation" && GameCore::Messages::PlayerOperation::GetInstanceName() == blank.name &&
           blank.type == 0xc45de12f && blank.GetUnreadiesTurn() && Hash(factory->request.type) == UINT32_MAX &&
           factory->request.mode == 2 && factory->request.parameters.empty(), "message defaults");
     factory->Init(7, first);
-    Message sent(7, first);
+    GameCore::Messages::PlayerOperation sent(7, first);
     first.type = research;
     first.mode = 2;
     std::get<Array>(first.EditParameters()[4])[0] = 99;
@@ -68,16 +68,16 @@ void streams() {
           ReadMode(fields) == -3, "fixed enum widths");
 
     std::stringstream empty;
-    Request decoded;
+    GameCore::Player::Operations::Request decoded;
     WriteRequest(empty, decoded);
     decoded.parameters[1] = 1u;
     ReadRequest(empty, decoded);
     check(empty.str() == words({UINT32_MAX, 2, 0}) && decoded.parameters.empty(), "empty clears map");
 
-    Request order;
+    GameCore::Player::Operations::Request order;
     order.type = research;
     order.mode = 1;
-    order.parameters = {{key::insert_mode, 0x39d9fbb1u}, {key::tech, Array{5, 0xfffffffdu}, "TECH", true},
+    order.parameters = {{Key::insert_mode, 0x39d9fbb1u}, {Key::tech, Array{5, 0xfffffffdu}, "TECH", true},
                         {7, std::string{"Ab"}}, {1, 0xffffffffu, "n", true}, {9, std::vector<std::uint8_t>{8, 9}}};
     const auto expected = words({0x6e273371, 1, 0x80000001, 5,
                                 0xac2fdc09}) + half(0) + words({3, 0, 0, 0x39d9fbb1,
@@ -91,12 +91,12 @@ void streams() {
     ReadRequest(stream, decoded);
     check(decoded.parameters == order.parameters && decoded.mode == 1 && decoded.type == research,
           "decode owned request");
-    Message message(-13, order);
+    GameCore::Messages::PlayerOperation message(-13, order);
     std::stringstream buffer;
     message.PutInBufferBody(buffer);
     check(buffer.str() == words({0xfffffff3}) + expected, "signed player before request");
     buffer.put('x');
-    Message received;
+    GameCore::Messages::PlayerOperation received;
     received.SetFromBufferBody(buffer);
     check(buffer.get() == 'x' && received.owner == -13 && received.request.parameters == order.parameters,
           "body consumes exactly the payload");
@@ -111,14 +111,14 @@ void streams() {
               "both unnamed header forms, no operation or mode validation");
     }
 
-    order.parameters = {{key::tech, Array{}}, {9, std::string{}}};
+    order.parameters = {{Key::tech, Array{}}, {9, std::string{}}};
     std::stringstream zero;
     WriteRequest(zero, order);
-    check(zero.str() == words({Hash(research), 1, 0x80000001, 2, key::tech}) + half(0) +
+    check(zero.str() == words({Hash(research), 1, 0x80000001, 2, Key::tech}) + half(0) +
           words({3, 0x20000000, 4, 0, 9}) + half(0) + words({5, 0x20000000, 1, 0}),
           "zero-length arrays have an inline payload");
     ReadRequest(zero, decoded);
-    check(decoded.parameters == Parameters{{key::tech, 0u}, {9, std::string{}}},
+    check(decoded.parameters == Parameters{{Key::tech, 0u}, {9, std::string{}}},
           "host drops empty array flag before dispatch");
 
     for (const auto& malformed : {expected.substr(0, expected.size() - 1), words({1, 2, 4097}),
@@ -143,9 +143,9 @@ struct Reports : Effects {
     }
 };
 
-struct Observer : BaseHandler {
+struct Observer : GameCore::Player::Operations::BaseHandler {
     Reports& reports;
-    explicit Observer(Reports& sink) : BaseHandler(start_observer_mode), reports(sink) {}
+    explicit Observer(Reports& sink) : GameCore::Player::Operations::BaseHandler(start_observer_mode), reports(sink) {}
     bool CanStart(bool visible, Parameters* result) const override {
         if (result) (*result)[7] = Hash(player);
         return !visible;
@@ -154,15 +154,15 @@ struct Observer : BaseHandler {
 };
 
 void dispatch() {
-    c6::Processor turns;
-    c6::CachedTurn player{turns, 1, false};
-    const c6::CachedTurn* players[]{nullptr, &player};
-    std::vector<Message> sent;
-    Cache cache{players, [&](const Message& message) { sent.push_back(message); }};
+    GameCore::Phase::Processor turns;
+    GameCore::Cache::Player::Instance player{turns, 1, false};
+    const GameCore::Cache::Player::Instance* players[]{nullptr, &player};
+    std::vector<GameCore::Messages::PlayerOperation> sent;
+    GameCore::Cache::Player::Manager cache{players, [&](const GameCore::Messages::PlayerOperation& message) { sent.push_back(message); }};
     check(!cache.GetPlayer(0) && cache.GetPlayer(1) == &player && !cache.GetPlayer(2) &&
           !cache.GetPlayer(-1), "cache lookup");
     Reports reports;
-    Registry registry;
+    GameCore::Player::Operations::Manager registry;
     registry.RegisterHandler(start_observer_mode, [&] { return std::make_unique<Observer>(reports); });
     Manager manager{registry, reports, 1, false, true, true, false};
     Parameters results;
@@ -185,13 +185,13 @@ void dispatch() {
     player.SetTurnActive(true);
     reports.events.clear();
     sent.clear();
-    c6::research::GameTechs techs;
+    GameCore::Game::Techs techs;
     techs.definitions = {{10}, {25}};
     techs.nodes = {{0}, {1}};
-    c6::research::PlayerTechs science(techs);
+    GameCore::Player::Techs science(techs);
     const Hash tech_hashes[]{0x80000000, 0x90000000};
     manager.technologies.emplace(techs, science, tech_hashes);
-    Parameters input{{key::tech, Array{tech_hashes[1], 0}}, {key::insert_mode, 0x97fea5c6u}};
+    Parameters input{{Key::tech, Array{tech_hashes[1], 0}}, {Key::insert_mode, 0x97fea5c6u}};
     check(!CanStartPlayerOperation(manager, research, input, false) &&
           CanStartPlayerOperation(manager, research, input, true), "validation uses live turn");
     RequestPlayerOperation(cache, manager, research, input);
@@ -200,7 +200,7 @@ void dispatch() {
           "submit uses cached turn and retains request");
     std::stringstream body;
     sent[0].PutInBufferBody(body);
-    Message received;
+    GameCore::Messages::PlayerOperation received;
     received.SetFromBufferBody(body);
     received.Execute(manager);
     manager.turn_active = true;
@@ -208,7 +208,7 @@ void dispatch() {
     received.Execute(manager);
     check(science.queue.empty() && reports.events.empty(), "live turn and player checked at dispatch");
     manager.player = 1;
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     delivery.Initialize();
     std::vector<Id> looked_up;
     delivery.BindPlayerOperations([&](Id id) {
@@ -217,7 +217,7 @@ void dispatch() {
     });
     for (Id owner : {-1, 64, 2, 1}) {
         received.owner = owner;
-        delivery.QueueMessage(0, c6::messages::Encode(received));
+        delivery.QueueMessage(0, Simulation::Messages::Encode(received));
     }
     check(science.queue.empty(), "defer player operations until dispatch");
     delivery.ProcessMessages();

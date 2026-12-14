@@ -15,16 +15,16 @@ void PlayerLeaderTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
 
-namespace scenario_events = c6::modifiers::events;
+namespace scenario_events = Simulation::Modifiers::Events;
 
 // Linux XP2 RVA 0x2532730
-PlayerLeaderTypeMatches::PlayerLeaderTypeMatches(c6::requirements::Scenario& data) : data_(data) {}
+PlayerLeaderTypeMatches::PlayerLeaderTypeMatches(Simulation::Requirements::Scenario& data) : data_(data) {}
 
 // Linux XP2 RVA 0x2435320
 PlayerLeaderTypeMatches::~PlayerLeaderTypeMatches() = default;
 
 // Linux XP2 RVA 0x2387290
-bool PlayerLeaderTypeMatches::OnInitialize(const c6::requirements::Parameters& parameters) {
+bool PlayerLeaderTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     const auto args = data_.Arguments(parameters);
     const auto value = args.GetStringValue("LeaderType", "");
     bool matches = false;
@@ -35,7 +35,7 @@ bool PlayerLeaderTypeMatches::OnInitialize(const c6::requirements::Parameters& p
             matches = leader && value == leader;
         }
     }
-    SetState(matches ? c6::requirements::AlwaysMet : c6::requirements::NeverMet);
+    SetState(matches ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 

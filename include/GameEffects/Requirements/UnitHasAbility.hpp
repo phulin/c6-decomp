@@ -2,11 +2,15 @@
 
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::initialization { struct StartingUnit; }
+namespace GameCore::Unit { struct Instance; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct Scenario;
+
+}
+
+namespace GameEffects::Requirements {
 
 class UnitHasAbility : public SimpleRequirement {
 public:
@@ -14,17 +18,17 @@ public:
     UnitHasAbility() = default;
     // Linux XP2 RVA 0x2396ca0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_UNIT_HAS_ABILITY"; }
-    explicit UnitHasAbility(Scenario& data) : data_(&data) {}
+    explicit UnitHasAbility(Simulation::Requirements::Scenario& data) : data_(&data) {}
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~UnitHasAbility() override;
-    bool OnInitialize(const c6::requirements::Parameters&) override;
-    c6::requirements::State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
 private:
-    c6::requirements::Scenario* data_ = nullptr;
-    Unsubscribe m_OnUnitAbilityEarnedHandle{};
-    Unsubscribe m_OnUnitAbilityRevokedHandle{};
+    Simulation::Requirements::Scenario* data_ = nullptr;
+    Simulation::Requirements::Unsubscribe m_OnUnitAbilityEarnedHandle{};
+    Simulation::Requirements::Unsubscribe m_OnUnitAbilityRevokedHandle{};
     std::int32_t m_AbilityType{};
-    void OnUnitAbilityChanged(const initialization::StartingUnit* unit, int ability);
+    void OnUnitAbilityChanged(const GameCore::Unit::Instance* unit, int ability);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

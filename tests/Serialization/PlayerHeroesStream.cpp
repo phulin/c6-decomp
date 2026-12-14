@@ -15,13 +15,13 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Id;
 using init::Hash;
 using Counts = std::vector<Id>;
-using Weights = std::vector<heroes::Weight>;
-using Claims = std::vector<heroes::Claim>;
+using Weights = std::vector<Heroes::Weight>;
+using Claims = std::vector<GameCore::Player::HeroClaimData>;
 constexpr Hash classes[]{0xf1234001, 0xf1234002, 0xf1234003};
 constexpr Hash ancient = 0x8abba123, modern = 0x7ce10345;
 
@@ -43,21 +43,21 @@ std::string words(std::initializer_list<Hash> data) {
     return result;
 }
 
-struct Fixture : test::ConstructionFixture {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{2};
-    requirements::RelationQueries queries{relations, processor.turn, {}, [](Id) { return true; }};
-    history::Manager history{ages, lookup, queries};
-    identity::Context context;
-    heroes::Manager manager{context};
-    player_effects::Grants projects{game.players[0]};
-    congress::Player congress;
-    stats::Stats stats{grants.State(0).treasury, congress};
-    heroes::Player& owner = manager.players.try_emplace(0, manager, 0, projects, stats).first->second;
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{2};
+    Requirements::RelationQueries queries{relations, processor.turn, {}, [](Id) { return true; }};
+    GameCore::Game::History::Manager history{ages, lookup, queries};
+    Identity::Context context;
+    GameCore::Game::HeroesManager manager{context};
+    PlayerEffects::Grants projects{game.players[0]};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{grants.State(0).treasury, congress};
+    GameCore::Player::Heroes& owner = manager.players.try_emplace(0, manager, 0, projects, stats).first->second;
     init::PlayerHeroesStream stream{owner, {history}, classes};
 
     Fixture() {
@@ -131,9 +131,9 @@ void flags() {
 void entries() {
     Fixture f;
     auto& s = f.stream;
-    heroes::Claim claim;
-    check(claim == heroes::Claim{-1, -1, -1, -1}, "new claims start unset");
-    heroes::Weight weight{};
+    GameCore::Player::HeroClaimData claim;
+    check(claim == GameCore::Player::HeroClaimData{-1, -1, -1, -1}, "new claims start unset");
+    Heroes::Weight weight{};
     std::stringstream wire;
     s.WriteWeight(wire, {2, -11});
     s.WriteClaim(wire, {1, 1, -100, 0});
@@ -141,16 +141,16 @@ void entries() {
           "nested records use class and era hashes");
     s.ReadWeight(wire, weight);
     s.ReadClaim(wire, claim);
-    check(weight == heroes::Weight{2, -11} && claim == heroes::Claim{1, 1, -100, 0}, "nested values");
+    check(weight == Heroes::Weight{2, -11} && claim == GameCore::Player::HeroClaimData{1, 1, -100, 0}, "nested values");
     std::istringstream old(words({5, 9, ancient, 20, 3, 0, 88}));
     claim.last_era = 12;
     s.ReadClaim(old, claim);
     s.ReadWeight(old, weight);
-    check(claim == heroes::Claim{-1, 0, 20, 12} && weight == heroes::Weight{0, 88} && old.peek() == EOF,
+    check(claim == GameCore::Player::HeroClaimData{-1, 0, 20, 12} && weight == Heroes::Weight{0, 88} && old.peek() == EOF,
           "nested version 5 preserves prior last era and next record");
     std::istringstream truncated(words({6, classes[0], 789, 52}));
     reject([&] { s.ReadClaim(truncated, claim); });
-    check(claim == heroes::Claim{0, -1, 52, 12}, "short claim ordered writes");
+    check(claim == GameCore::Player::HeroClaimData{0, -1, 52, 12}, "short claim ordered writes");
     reject([&] { s.ReadWeight(truncated, weight); });
     wire.setstate(std::ios::badbit);
     reject([&] { s.WriteWeight(wire, weight); });
@@ -237,19 +237,19 @@ void player_body() {
     Fixture f;
     auto& p = f.game.players[0];
     init::PlayerStream stream{f.config};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses bonuses{p};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses bonuses{p};
     Counts goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.heroes_stream = &f.stream;
     using Part = init::PlayerPart;
     const auto write = [](Part part, std::ostream& out, const auto&) {
-        message_stream::Write(out, part);
+        MessageStream::Write(out, part);
         return part != Part::heroes;
     };
     const auto read = [](Part part, std::istream& in, auto&) {
         Part actual;
-        message_stream::Read(in, actual);
+        MessageStream::Read(in, actual);
         return part == actual && part != Part::heroes;
     };
     auto& owner = f.owner;
@@ -269,7 +269,7 @@ void player_body() {
     owner.id = 1;
     reject([&] { stream.WritePlayer(bad, p, records, write); });
     owner.id = 0;
-    heroes::Manager other{f.context};
+    GameCore::Game::HeroesManager other{f.context};
     f.grants.hero_manager = &other;
     reject([&] { stream.ReadPlayer(bad, p, records, read); });
     check(bad.good() && bad.str().empty(), "wrong player or manager rejected before I/O");

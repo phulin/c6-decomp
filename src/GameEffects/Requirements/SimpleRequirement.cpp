@@ -5,14 +5,14 @@
 
 #include <limits>
 
-namespace c6::requirements {
+namespace GameEffects {
 
 // Linux XP2 RVA 0x233b5c0
-Definition Definition::Create(std::string&& name, std::uint32_t type, std::int32_t impact,
+SimpleRequirementDefinition SimpleRequirementDefinition::Create(std::string&& name, std::uint32_t type, std::int32_t impact,
                               std::int32_t likeliness, std::int32_t weight, bool inverse,
-                              bool persistent, bool reverse, bool triggered, modifiers::ModifierArguments&& args) {
+                              bool persistent, bool reverse, bool triggered, Simulation::Modifiers::ModifierArguments&& args) {
     // Both rvalue parameters are copied by the native constructor.
-    Definition definition(name, type);
+    SimpleRequirementDefinition definition(name, type);
     definition.arguments.assign(args.begin(), args.end());
     definition.impact = impact;
     definition.likeliness = likeliness;
@@ -25,9 +25,13 @@ Definition Definition::Create(std::string&& name, std::uint32_t type, std::int32
 }
 
 // Linux XP2 RVA 0x233b870
-SetDefinition SetDefinition::Create(std::string&& name, std::uint32_t type, std::vector<std::string>&& members) {
+SimpleRequirementSetDefinition SimpleRequirementSetDefinition::Create(std::string&& name, std::uint32_t type, std::vector<std::string>&& members) {
     return {std::move(members), std::move(name), type};
 }
+
+} // namespace GameEffects
+
+namespace Simulation::Requirements {
 
 namespace {
 
@@ -46,7 +50,7 @@ std::int32_t Percentage(std::int32_t current, std::int32_t total) {
         ? invalid : static_cast<std::int32_t>(percent);
 }
 
-void Prune(SimpleRequirementSet& set, std::vector<Leaf>& removed) {
+void Prune(GameEffects::RequirementSets::SimpleRequirementSet& set, std::vector<Leaf>& removed) {
     for (const auto& member : removed) {
         set.RemoveRequirement(member);
     }
@@ -57,33 +61,41 @@ void Prune(SimpleRequirementSet& set, std::vector<Leaf>& removed) {
 
 } // namespace
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x233b6d0
-std::int32_t Definition::GetProgressWeight() const { return progress_weight; }
+std::int32_t SimpleRequirementDefinition::GetProgressWeight() const { return progress_weight; }
 
 // Linux XP2 RVA 0x233b6e0
-bool Definition::IsInverse() const { return inverse; }
+bool SimpleRequirementDefinition::IsInverse() const { return inverse; }
 
 // Linux XP2 RVA 0x233b6f0
-bool Definition::IsPersistent() const { return persistent; }
+bool SimpleRequirementDefinition::IsPersistent() const { return persistent; }
 
 // Linux XP2 RVA 0x233b710
-bool Definition::IsTriggered() const { return triggered; }
+bool SimpleRequirementDefinition::IsTriggered() const { return triggered; }
+
+} // namespace GameEffects
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x233a400
 ConstRequirement::ConstRequirement() = default;
 
 bool ConstRequirement::Initialize(const GameEffects::RequirementParameters& params) {
-    return Initialize(Parameters{params.Definition, params.Context, params.Subject});
+    return Initialize(Simulation::Requirements::Parameters{params.Definition, params.Context, params.Subject});
 }
 
 // Linux XP2 RVA 0x233a4c0
-bool ConstRequirement::Initialize(const Parameters& parameters) {
+bool ConstRequirement::Initialize(const Simulation::Requirements::Parameters& parameters) {
     parameters_ = parameters;
     return OnInitialize(parameters);
 }
 
 // Linux XP2 RVA 0x2338cd0
-void ConstRequirement::SetState(State result) {
+void ConstRequirement::SetState(GameEffects::RequirementState result) {
     state_ = parameters_.definition && parameters_.definition->IsInverse() ? Inverse(result) : result;
 }
 
@@ -106,19 +118,19 @@ const GameEffects::IRequirement::DefinitionRef& ConstRequirement::GetDefinition(
 }
 
 // Linux XP2 RVA 0x233a5f0
-const Object& ConstRequirement::GetContext() const { return parameters_.context; }
+const Simulation::Requirements::Object& ConstRequirement::GetContext() const { return parameters_.context; }
 
 // Linux XP2 RVA 0x233a600
-const Object& ConstRequirement::GetSubject() const { return parameters_.subject; }
+const Simulation::Requirements::Object& ConstRequirement::GetSubject() const { return parameters_.subject; }
 
 // Linux XP2 RVA 0x233a610
-State ConstRequirement::GetState() { return state_; }
+GameEffects::RequirementState ConstRequirement::GetState() { return state_; }
 
 // Linux XP2 RVA 0x233a620
-void ConstRequirement::ForceState(State state) { state_ = state; }
+void ConstRequirement::ForceState(GameEffects::RequirementState state) { state_ = state; }
 
 // Linux XP2 RVA 0x233a630
-bool ConstRequirement::IsMet() const { return state_ == Met || state_ == AlwaysMet; }
+bool ConstRequirement::IsMet() const { return state_ == GameEffects::RequirementState::Met || state_ == GameEffects::RequirementState::AlwaysMet; }
 
 // Linux XP2 RVA 0x233a670
 void ConstRequirement::Activate() {}
@@ -136,10 +148,10 @@ bool ConstRequirement::IsEphemeral() const { return false; }
 GameEffects::IRequirement::OnStateChangedEvent& ConstRequirement::GetOnStateChanged() { return changed_; }
 
 // Linux XP2 RVA 0x233a6c0
-std::vector<Leaf> ConstRequirement::GetInnerRequirements() const { return {}; }
+std::vector<Simulation::Requirements::Leaf> ConstRequirement::GetInnerRequirements() const { return {}; }
 
 // Linux XP2 RVA 0x233a6d0
-std::vector<std::shared_ptr<RequirementSet>> ConstRequirement::GetInnerRequirementSets() const {
+std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> ConstRequirement::GetInnerRequirementSets() const {
     return {};
 }
 
@@ -148,7 +160,7 @@ bool ConstRequirement::References(const Object& object) const {
     if (!object) {
         return false;
     }
-    if (Matches(parameters_.context, object) || Matches(parameters_.subject, object)) {
+    if (Simulation::Requirements::Matches(parameters_.context, object) || Simulation::Requirements::Matches(parameters_.subject, object)) {
         return true;
     }
     for (const auto& child : GetInnerRequirements()) {
@@ -160,23 +172,23 @@ bool ConstRequirement::References(const Object& object) const {
 }
 
 // Linux XP2 RVA 0x233a9f0
-State ConstRequirement::Inverse(State state) {
+GameEffects::RequirementState ConstRequirement::Inverse(GameEffects::RequirementState state) {
     switch (state) {
-    case NotMet: return Met;
-    case AlwaysMet: return NeverMet;
-    case NeverMet: return AlwaysMet;
-    default: return NotMet;
+    case GameEffects::RequirementState::NotMet: return GameEffects::RequirementState::Met;
+    case GameEffects::RequirementState::AlwaysMet: return GameEffects::RequirementState::NeverMet;
+    case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
+    default: return GameEffects::RequirementState::NotMet;
     }
 }
 
 // Linux XP2 RVA 0x233aa10
-bool ConstRequirement::OnInitialize(const Parameters&) { return true; }
+bool ConstRequirement::OnInitialize(const Simulation::Requirements::Parameters&) { return true; }
 
 // Linux XP2 RVA 0x233aae0
 SimpleRequirement::SimpleRequirement() = default;
 
 bool SimpleRequirement::Initialize(const GameEffects::RequirementParameters& params) {
-    return Initialize(Parameters{params.Definition, params.Context, params.Subject});
+    return Initialize(Simulation::Requirements::Parameters{params.Definition, params.Context, params.Subject});
 }
 
 // Linux XP2 RVA 0x233abb0
@@ -190,14 +202,14 @@ std::int32_t SimpleRequirement::GetInstanceId() const { return id_; }
 void SimpleRequirement::SetInstanceId(std::int32_t id) { id_ = id; }
 
 // Linux XP2 RVA 0x233abe0
-bool SimpleRequirement::Initialize(const Parameters& parameters) {
+bool SimpleRequirement::Initialize(const Simulation::Requirements::Parameters& parameters) {
     parameters_ = parameters;
     if (!OnInitialize(parameters)) {
         return false;
     }
     Activate();
     if (parameters_.definition->IsTriggered()) {
-        ForceState(NotMet);
+        ForceState(GameEffects::RequirementState::NotMet);
     } else {
         SetState(false);
     }
@@ -205,7 +217,7 @@ bool SimpleRequirement::Initialize(const Parameters& parameters) {
 }
 
 // Linux XP2 RVA 0x233b140
-bool SimpleRequirement::OnInitialize(const Parameters&) { return true; }
+bool SimpleRequirement::OnInitialize(const Simulation::Requirements::Parameters&) { return true; }
 
 // Linux XP2 RVA 0x233ad20
 void SimpleRequirement::Activate() { active_ = true; }
@@ -223,7 +235,7 @@ bool SimpleRequirement::IsEphemeral() const { return false; }
 void SimpleRequirement::Invalidate() { SetState(true); }
 
 // Linux XP2 RVA 0x233ad30
-void SimpleRequirement::ForceState(State state) { state_ = state; }
+void SimpleRequirement::ForceState(GameEffects::RequirementState state) { state_ = state; }
 
 // Linux XP2 RVA 0x233ad40
 void SimpleRequirement::SetState(bool notify) {
@@ -233,28 +245,28 @@ void SimpleRequirement::SetState(bool notify) {
 }
 
 // Linux XP2 RVA 0x233b060
-void SimpleRequirement::SetState(State result, bool notify) {
+void SimpleRequirement::SetState(GameEffects::RequirementState result, bool notify) {
     if (!active_) {
         return;
     }
     const auto old = state_;
     state_ = parameters_.definition->IsInverse() ? Inverse(result) : result;
-    if (parameters_.definition->IsTriggered() && state_ == Met) {
-        state_ = MetOnce;
+    if (parameters_.definition->IsTriggered() && state_ == GameEffects::RequirementState::Met) {
+        state_ = GameEffects::RequirementState::MetOnce;
     }
-    if (notify && (state_ != old || state_ == MetOnce)) {
+    if (notify && (state_ != old || state_ == GameEffects::RequirementState::MetOnce)) {
         const auto keep_alive = weak_from_this().lock();
         changed_.Emit(this, old, state_);
     }
 }
 
 // Linux XP2 RVA 0x233b120
-State SimpleRequirement::Inverse(State state) {
+GameEffects::RequirementState SimpleRequirement::Inverse(GameEffects::RequirementState state) {
     switch (state) {
-    case NotMet: return Met;
-    case AlwaysMet: return NeverMet;
-    case NeverMet: return AlwaysMet;
-    default: return NotMet;
+    case GameEffects::RequirementState::NotMet: return GameEffects::RequirementState::Met;
+    case GameEffects::RequirementState::AlwaysMet: return GameEffects::RequirementState::NeverMet;
+    case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
+    default: return GameEffects::RequirementState::NotMet;
     }
 }
 
@@ -264,16 +276,16 @@ const GameEffects::IRequirement::DefinitionRef& SimpleRequirement::GetDefinition
 }
 
 // Linux XP2 RVA 0x233ad90
-const Object& SimpleRequirement::GetContext() const { return parameters_.context; }
+const Simulation::Requirements::Object& SimpleRequirement::GetContext() const { return parameters_.context; }
 
 // Linux XP2 RVA 0x2339b70
-const Object& SimpleRequirement::GetSubject() const { return parameters_.subject; }
+const Simulation::Requirements::Object& SimpleRequirement::GetSubject() const { return parameters_.subject; }
 
 // Linux XP2 RVA 0x233ada0
-State SimpleRequirement::GetState() { return state_; }
+GameEffects::RequirementState SimpleRequirement::GetState() { return state_; }
 
 // Linux XP2 RVA 0x233adb0
-bool SimpleRequirement::IsMet() const { return state_ == Met || state_ == AlwaysMet; }
+bool SimpleRequirement::IsMet() const { return state_ == GameEffects::RequirementState::Met || state_ == GameEffects::RequirementState::AlwaysMet; }
 
 // Linux XP2 RVA 0x233adc0
 bool SimpleRequirement::GetProgress(std::int32_t& current, std::int32_t& total) const {
@@ -286,10 +298,10 @@ bool SimpleRequirement::GetProgress(std::int32_t& current, std::int32_t& total) 
 GameEffects::IRequirement::OnStateChangedEvent& SimpleRequirement::GetOnStateChanged() { return changed_; }
 
 // Linux XP2 RVA 0x233ae10
-std::vector<Leaf> SimpleRequirement::GetInnerRequirements() const { return {}; }
+std::vector<Simulation::Requirements::Leaf> SimpleRequirement::GetInnerRequirements() const { return {}; }
 
 // Linux XP2 RVA 0x233ae20
-std::vector<std::shared_ptr<RequirementSet>> SimpleRequirement::GetInnerRequirementSets() const {
+std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> SimpleRequirement::GetInnerRequirementSets() const {
     return {};
 }
 
@@ -298,7 +310,7 @@ bool SimpleRequirement::References(const Object& object) const {
     if (!object) {
         return false;
     }
-    if (Matches(parameters_.context, object) || Matches(parameters_.subject, object)) {
+    if (Simulation::Requirements::Matches(parameters_.context, object) || Simulation::Requirements::Matches(parameters_.subject, object)) {
         return true;
     }
     for (const auto& child : GetInnerRequirements()) {
@@ -309,6 +321,10 @@ bool SimpleRequirement::References(const Object& object) const {
     return false;
 }
 
+} // namespace GameEffects::Requirements
+
+namespace GameEffects::RequirementSets {
+
 // Linux XP2 RVA 0x2336430
 SimpleRequirementSet::SimpleRequirementSet() = default;
 
@@ -317,7 +333,7 @@ SimpleRequirementSet::SimpleRequirementSet() = default;
 SimpleRequirementSet::~SimpleRequirementSet() { RemoveAllRequirements(); }
 
 // Linux XP2 RVA 0x2336720
-bool SimpleRequirementSet::Initialize(const SetParameters& parameters) {
+bool SimpleRequirementSet::Initialize(const Simulation::Requirements::SetParameters& parameters) {
     definition_ = parameters.definition;
     context_ = parameters.context;
     subject_ = parameters.subject;
@@ -346,7 +362,7 @@ void SimpleRequirementSet::Attach() {
     }
     for (const auto& member : members_) {
         // Linux XP2 RVA 0x23f9990
-        auto changed = [this](const GameEffects::IRequirement*, State, State result) {
+        auto changed = [this](const GameEffects::IRequirement*, GameEffects::RequirementState, GameEffects::RequirementState result) {
             RequirementChangedState(result);
         };
         handles_.push_back(member->GetOnStateChanged().Subscribe(changed));
@@ -374,7 +390,7 @@ void SimpleRequirementSet::RemoveAllRequirements() {
 }
 
 // Linux XP2 RVA 0x23375b0
-void SimpleRequirementSet::RemoveRequirement(const Leaf& member) {
+void SimpleRequirementSet::RemoveRequirement(const Simulation::Requirements::Leaf& member) {
     const auto it = std::ranges::find(members_, member);
     if (it == members_.end()) {
         return;
@@ -390,7 +406,7 @@ void SimpleRequirementSet::RemoveRequirement(const Leaf& member) {
 }
 
 // Linux XP2 RVA 0x2337000
-void SimpleRequirementSet::SetState(State state, bool notify) {
+void SimpleRequirementSet::SetState(GameEffects::RequirementState state, bool notify) {
     const auto old = std::exchange(state_, state);
     if (old != state_ && notify) {
         const auto keep_alive = weak_from_this().lock();
@@ -402,12 +418,12 @@ void SimpleRequirementSet::SetState(State state, bool notify) {
 void SimpleRequirementSet::OnStateInvalid() { SetState(Test(), true); }
 
 // Linux XP2 RVA 0x2337510
-void SimpleRequirementSet::RequirementChangedState(State result) {
+void SimpleRequirementSet::RequirementChangedState(GameEffects::RequirementState result) {
     const auto old = state_;
     const auto tested = Test();
-    if (result == MetOnce && tested != NotMet && tested != NeverMet) {
+    if (result == GameEffects::RequirementState::MetOnce && tested != GameEffects::RequirementState::NotMet && tested != GameEffects::RequirementState::NeverMet) {
         const auto keep_alive = weak_from_this().lock();
-        SetState(MetOnce, false);
+        SetState(GameEffects::RequirementState::MetOnce, false);
         changed_.Emit(this, old, state_);
         ResetTrigger();
     } else {
@@ -422,87 +438,87 @@ std::int32_t SimpleRequirementSet::GetInstanceId() const { return id_; }
 void SimpleRequirementSet::SetInstanceId(std::int32_t id) { id_ = id; }
 
 // Linux XP2 RVA 0x2337120
-const std::shared_ptr<const SetDefinition>& SimpleRequirementSet::GetDefinition() const {
+const std::shared_ptr<const GameEffects::SimpleRequirementSetDefinition>& SimpleRequirementSet::GetDefinition() const {
     return definition_;
 }
 
 // Linux XP2 RVA 0x2337130
-const Object& SimpleRequirementSet::GetContext() const { return context_; }
+const Simulation::Requirements::Object& SimpleRequirementSet::GetContext() const { return context_; }
 
 // Linux XP2 RVA 0x2337140
-const Object& SimpleRequirementSet::GetSubject() const { return subject_; }
+const Simulation::Requirements::Object& SimpleRequirementSet::GetSubject() const { return subject_; }
 
 // Linux XP2 RVA 0x2337150
 std::int32_t SimpleRequirementSet::GetState() { return state_; }
 
 // Linux XP2 RVA 0x2337160
-bool SimpleRequirementSet::IsMet() const { return state_ == Met || state_ == AlwaysMet; }
+bool SimpleRequirementSet::IsMet() const { return state_ == GameEffects::RequirementState::Met || state_ == GameEffects::RequirementState::AlwaysMet; }
 
 // Linux XP2 RVA 0x2337170
 bool SimpleRequirementSet::GetProgress(std::int32_t&, std::int32_t&) const { return false; }
 
 // Linux XP2 RVA 0x2337180
-bool SimpleRequirementSet::IsTriggered() const { return state_ == MetOnce; }
+bool SimpleRequirementSet::IsTriggered() const { return state_ == GameEffects::RequirementState::MetOnce; }
 
 // Linux XP2 RVA 0x2337190
 void SimpleRequirementSet::ResetTrigger() {
-    if (state_ == MetOnce) {
-        state_ = Met;
+    if (state_ == GameEffects::RequirementState::MetOnce) {
+        state_ = GameEffects::RequirementState::Met;
     }
 }
 
 // Linux XP2 RVA 0x23371a0
-StateChanged<SimpleRequirementSet>& SimpleRequirementSet::GetOnStateChanged() { return changed_; }
+Simulation::Requirements::StateChanged<SimpleRequirementSet>& SimpleRequirementSet::GetOnStateChanged() { return changed_; }
 
-Unsubscribe SimpleRequirementSet::Subscribe(std::function<void(const RequirementSet*)> changed) {
-    return changed_.Subscribe([fn = std::move(changed)](const auto* set, State, State) { fn(set); });
+Simulation::Requirements::Unsubscribe SimpleRequirementSet::Subscribe(std::function<void(const Simulation::Requirements::RequirementSet*)> changed) {
+    return changed_.Subscribe([fn = std::move(changed)](const auto* set, GameEffects::RequirementState, GameEffects::RequirementState) { fn(set); });
 }
 
 // Linux XP2 RVA 0x23371b0
-const std::vector<Leaf>& SimpleRequirementSet::GetRequirements() const { return members_; }
+const std::vector<Simulation::Requirements::Leaf>& SimpleRequirementSet::GetRequirements() const { return members_; }
 
 // Linux XP2 RVA 0x23371c0
-bool SimpleRequirementSet::Has(const Leaf& member) const {
+bool SimpleRequirementSet::Has(const Simulation::Requirements::Leaf& member) const {
     return std::ranges::find(members_, member) != members_.end();
 }
 
 // Linux XP2 RVA 0x2337210
-bool SimpleRequirementSet::References(const Object& object) const {
+bool SimpleRequirementSet::References(const Simulation::Requirements::Object& object) const {
     if (!object) {
         return false;
     }
-    if (Matches(context_, object) || Matches(subject_, object)) {
+    if (Simulation::Requirements::Matches(context_, object) || Simulation::Requirements::Matches(subject_, object)) {
         return true;
     }
     return std::ranges::any_of(members_, [&](const auto& child) { return child->References(object); });
 }
 
 // Linux XP2 RVA 0x2337850
-State TestAll::Test() {
+GameEffects::RequirementState TestAll::Test() {
     const auto& members = GetRequirements();
-    State result = Met;
+    GameEffects::RequirementState result = GameEffects::RequirementState::Met;
     bool has_always = false;
     for (const auto& member : members) {
         switch (member->GetState()) {
-        case NotMet: result = NotMet; break;
-        case AlwaysMet: has_always = true; break;
-        case NeverMet:
+        case GameEffects::RequirementState::NotMet: result = GameEffects::RequirementState::NotMet; break;
+        case GameEffects::RequirementState::AlwaysMet: has_always = true; break;
+        case GameEffects::RequirementState::NeverMet:
             RemoveAllRequirements();
-            return NeverMet;
+            return GameEffects::RequirementState::NeverMet;
         default: break;
         }
     }
     if (has_always) {
-        std::vector<Leaf> removed;
+        std::vector<Simulation::Requirements::Leaf> removed;
         removed.reserve(members.size());
         for (const auto& member : members) {
-            if (member->GetState() == AlwaysMet && !member->GetDefinition()->IsPersistent()) {
+            if (member->GetState() == GameEffects::RequirementState::AlwaysMet && !member->GetDefinition()->IsPersistent()) {
                 removed.push_back(member);
             }
         }
-        Prune(*this, removed);
+        Simulation::Requirements::Prune(*this, removed);
         if (members.empty()) {
-            return AlwaysMet;
+            return GameEffects::RequirementState::AlwaysMet;
         }
     }
     return result;
@@ -529,7 +545,7 @@ bool TestAll::GetProgress(std::int32_t& current, std::int32_t& total) const {
         std::int32_t value = 0, maximum = 0;
         if (weight > 0 && member->GetProgress(value, maximum)) {
             const auto factor = static_cast<std::uint32_t>(weight);
-            current += factor * Percentage(value, maximum);
+            current += factor * Simulation::Requirements::Percentage(value, maximum);
             total += factor * 100;
         }
     }
@@ -537,32 +553,32 @@ bool TestAll::GetProgress(std::int32_t& current, std::int32_t& total) const {
 }
 
 // Linux XP2 RVA 0x2337b60
-State TestAny::Test() {
+GameEffects::RequirementState TestAny::Test() {
     const auto& members = GetRequirements();
-    State result = NotMet;
+    GameEffects::RequirementState result = GameEffects::RequirementState::NotMet;
     bool has_never = false;
     for (const auto& member : members) {
         switch (member->GetState()) {
-        case Met:
-        case MetOnce: result = Met; break;
-        case NeverMet: has_never = true; break;
-        case AlwaysMet:
+        case GameEffects::RequirementState::Met:
+        case GameEffects::RequirementState::MetOnce: result = GameEffects::RequirementState::Met; break;
+        case GameEffects::RequirementState::NeverMet: has_never = true; break;
+        case GameEffects::RequirementState::AlwaysMet:
             RemoveAllRequirements();
-            return AlwaysMet;
+            return GameEffects::RequirementState::AlwaysMet;
         default: break;
         }
     }
     if (has_never) {
-        std::vector<Leaf> removed;
+        std::vector<Simulation::Requirements::Leaf> removed;
         removed.reserve(members.size());
         for (const auto& member : members) {
-            if (member->GetState() == NeverMet) {
+            if (member->GetState() == GameEffects::RequirementState::NeverMet) {
                 removed.push_back(member);
             }
         }
-        Prune(*this, removed);
+        Simulation::Requirements::Prune(*this, removed);
         if (members.empty()) {
-            return NeverMet;
+            return GameEffects::RequirementState::NeverMet;
         }
     }
     return result;
@@ -595,10 +611,6 @@ bool TestAny::GetProgress(std::int32_t& current, std::int32_t& total) const {
     }
     return true;
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // XP2 pending 0x23372b0
 const std::string & SimpleRequirementSet::ToString() const {
@@ -740,10 +752,6 @@ void SimpleRequirementSet::PushTextArguments(GameEffects::LocalizedString & str)
     ::xp2::unimplemented(0x23374e0);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23376c0
 const char* TestAll::GetTypeName() { return "REQUIREMENTSET_TEST_ALL"; }
 
@@ -758,10 +766,6 @@ TestAll::~TestAll() = default;
 
 // Linux XP2 RVA 0x244d4a0
 TestAll::TestAll() = default;
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23379f0
 const char* TestAny::GetTypeName() { return "REQUIREMENTSET_TEST_ANY"; }
@@ -778,9 +782,9 @@ TestAny::~TestAny() = default;
 // Linux XP2 RVA 0x244dab0
 TestAny::TestAny() = default;
 
-} // namespace c6::requirements
+} // namespace GameEffects::RequirementSets
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x233a7c0
 const std::string& ConstRequirement::ToString() const {
@@ -800,10 +804,6 @@ void ConstRequirement::PushTextArguments(GameEffects::LocalizedString & str) con
     ::xp2::unimplemented(0x233a9e0);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x233ae30
 const std::string& SimpleRequirement::ToString() const {
     if (text_.empty()) {
@@ -822,12 +822,12 @@ void SimpleRequirement::PushTextArguments(GameEffects::LocalizedString & str) co
     ::xp2::unimplemented(0x233b050);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements
 
-namespace c6::requirements {
+namespace GameEffects {
 
 // Linux XP2 RVA 0x233b720
-bool Definition::Matches(GameEffects::IRequirementDefinition* other) const {
+bool SimpleRequirementDefinition::Matches(GameEffects::IRequirementDefinition* other) const {
     return other && GetTypeId() == other->GetTypeId() && GetImpact() == other->GetImpact() &&
            GetLikeliness() == other->GetLikeliness() && GetProgressWeight() == other->GetProgressWeight() &&
            IsInverse() == other->IsInverse() && IsPersistent() == other->IsPersistent() &&
@@ -835,4 +835,4 @@ bool Definition::Matches(GameEffects::IRequirementDefinition* other) const {
            GetArguments() == other->GetArguments();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects

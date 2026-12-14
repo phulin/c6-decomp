@@ -29,19 +29,19 @@ void expect_invalid(Callable call, std::string_view message) {
 }
 
 void test_calendar_types() {
-    using namespace c6;
-    constexpr initialization::Era eras[]{{0xa000, 0}, {0xb000, 1}};
-    expect(EraHash(eras, 1) == 0xb000 && EraHash(eras, 0x7ff) == initialization::none &&
+    using namespace Simulation;
+    constexpr Initialization::Era eras[]{{0xa000, 0}, {0xb000, 1}};
+    expect(EraHash(eras, 1) == 0xb000 && EraHash(eras, 0x7ff) == Initialization::none &&
            EraHash(eras, 0x800) == 0x800, "era index, missing index and raw hash");
-    const initialization::GameSpeed speeds[]{{0x7ff, {}}, {0x800, {}}};
+    const Initialization::GameSpeed speeds[]{{0x7ff, {}}, {0x800, {}}};
     expect(GameSpeedIndex(speeds, 0) == 0 && GameSpeedIndex(speeds, 1) == 1 &&
            GameSpeedIndex(speeds, 0x7ff) == -1 && GameSpeedIndex(speeds, 0x800) == 1 &&
            GameSpeedIndex(speeds, 0x801) == -1, "speed index and hash lookup");
 }
 
 void test_start_year() {
-    using c6::GetStartYear;
-    const c6::initialization::StartEra eras[]{{4, -3200}, {7, 1320}, {7, 1710}};
+    using Simulation::GetStartYear;
+    const GameCore::Definition::StartEra eras[]{{4, -3200}, {7, 1320}, {7, 1710}};
     expect(GetStartYear(0, 7, eras) == -4000 && GetStartYear(0x32ea8797, 7, eras) == -4000,
            "calendar bypasses start eras");
     expect(GetStartYear(1, 7, eras) == 1320 && GetStartYear(0xffffffff, 4, eras) == -3200,
@@ -51,8 +51,8 @@ void test_start_year() {
 }
 
 void test_live_calendar() {
-    using namespace c6;
-    initialization::Configuration config;
+    using namespace Simulation;
+    GameCore::Configuration::Game::Instance config;
     config.month_count = 10;
     config.season_count = 3;
     config.eras = {{0x4000, 0}};
@@ -100,8 +100,8 @@ void test_live_calendar() {
 }
 
 void test_live_inverse() {
-    using namespace c6;
-    initialization::Configuration config;
+    using namespace Simulation;
+    GameCore::Configuration::Game::Instance config;
     config.month_count = 10;
     config.season_count = 3;
     config.start_era = 0x4000;
@@ -149,7 +149,7 @@ void test_live_inverse() {
 }
 
 void test_calendar_schedule() {
-    using namespace c6;
+    using namespace Simulation;
 
     expect(GetTurnMonthForGame(-1) == -48480, "negative elapsed turn");
     expect(GetTurnMonthForGame(0) == -48000, "turn zero");
@@ -216,7 +216,7 @@ void test_calendar_schedule() {
 }
 
 void test_calendar_range() {
-    using namespace c6;
+    using namespace Simulation;
     constexpr auto past_int32 = std::int64_t{std::numeric_limits<std::int32_t>::max()} + 1;
 
     expect(GetTurnMonthForGame(-4473824) == -2147483520, "earliest supported month");
@@ -233,9 +233,9 @@ void test_calendar_range() {
 void test_calendar_command() {
     std::istringstream input(" month +2\n year 442\n turn -1000 -8\n");
     std::ostringstream output;
-    c6::calendar_command(input, output);
-    c6::calendar_command(input, output);
-    c6::calendar_command(input, output);
+    Simulation::calendar_command(input, output);
+    Simulation::calendar_command(input, output);
+    Simulation::calendar_command(input, output);
     expect(output.str() == "-47520\n2020\n76\n", "calendar command results");
 
     for (const char* line : {"", "unknown 1", "month", "month +-1", "month 1.0",
@@ -243,7 +243,7 @@ void test_calendar_command() {
                              "year 999999999999999999999999999"}) {
         std::istringstream malformed(line);
         std::ostringstream result;
-        expect_invalid([&] { c6::calendar_command(malformed, result); },
+        expect_invalid([&] { Simulation::calendar_command(malformed, result); },
                        "malformed calendar command was accepted");
         expect(result.str().empty(), "malformed command produced output");
     }
@@ -267,7 +267,7 @@ void test_new_turn_predicate() {
         {true, true, true, true},
     }};
     for (const auto& [new_game, turn_complete, advance_turn, expected] : cases) {
-        expect(c6::Processor::IsNewTurn(new_game, turn_complete, advance_turn) == expected,
+        expect(GameCore::Phase::Processor::IsNewTurn(new_game, turn_complete, advance_turn) == expected,
                "new turn predicate");
     }
 }

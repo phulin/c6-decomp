@@ -10,12 +10,12 @@
 #include <string>
 
 namespace {
-using namespace c6;
-using namespace c6::religious_units;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::ReligiousUnits;
+namespace init = Simulation::Initialization;
 
 constexpr Id faith = 5, gold = 2, culture = 4;
-constexpr plot_yield::YieldTypes indices{0, 1, gold, 3, culture, faith};
+constexpr PlotYield::YieldTypes indices{0, 1, gold, 3, culture, faith};
 constexpr Id own = 1, other = 2;
 constexpr Hash actor = 65536;
 constexpr std::array<Hash, 3> hashes{0x7ff, 0xaabbccdd, 0x800};
@@ -28,39 +28,39 @@ void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_rng;
-    Map map{12, 9, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{12, 9, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture civics;
-    policies::Rules policies;
-    world::Religion balances;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture civics;
+    Policies::Rules policies;
+    World::Religion balances;
     init::StartingGrants grants{game, techs, civics, policies, balances, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    std::vector<religion::CityReligion*> alive;
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    std::vector<GameCore::City::Religion*> alive;
     std::optional<bool> inquisitor = false;
     std::vector<std::string> trace;
     std::vector<ops::Event> events;
     std::vector<std::pair<Id, Q8>> rewards;
     SpreadRules rules{cities, yields,
-        [this](const init::StartingUnit&) { return inquisitor; }, indices};
+        [this](const GameCore::Unit::Instance&) { return inquisitor; }, indices};
     Preview preview;
-    SpreadReligion base{rules, &preview};
-    c6::religious_units::xp2::SpreadReligion xp{rules};
-    RemoveHeresy heresy{rules};
+    GameCore::Unit::Operations::SpreadReligion base{rules, &preview};
+    GameCore::Unit::Operations::XP2::SpreadReligion xp{rules};
+    GameCore::Unit::Operations::RemoveHeresy heresy{rules};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::Operation request{38};
-    ops::Node node{request};
+    GameCore::Unit::Operations::Node node{request};
 
     Fixture() {
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
-        config.slots[1] = init::Slot{3, 2, 3, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
+        config.slots[1] = GameCore::Configuration::Player::Instance{3, 2, 3, init::major};
         game.grants = &grants;
         auto& row = grants.types.emplace_back();
         row.base_moves = 4;
@@ -69,7 +69,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         row.religious_heal_charges = 3;
         row.religion_evict_percent = 50;
         auto& player = grants.State(0);
-        player.units.emplace(actor, init::StartingUnit{0, 0, actor});
+        player.units.emplace(actor, GameCore::Unit::Instance{0, 0, actor});
         player.movement.units.try_emplace(actor);
         player.treasury.gold_report = [this](Id) {
             rewards.emplace_back(gold, roster().treasury.GetGoldBalance());
@@ -82,9 +82,9 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         grants.occupants.AddUnit({0, actor}, origin, 0, map);
         grants.layer_zero_counts[map.GetPlotIndex(origin)] = 1;
         cities.plots.resize(map.GetPlotCount());
-        cities.dispatch = [this](found_city::Step step, auto*, auto*, Id) {
-            if (step == found_city::Step::delayed_death) trace.push_back("death");
-            if (step == found_city::Step::remove_sight) trace.push_back("sight");
+        cities.dispatch = [this](FoundCity::Step step, auto*, auto*, Id) {
+            if (step == FoundCity::Step::delayed_death) trace.push_back("death");
+            if (step == FoundCity::Step::remove_sight) trace.push_back("sight");
         };
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
@@ -95,11 +95,11 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     }
 
     init::GrantPlayer& roster() { return grants.players.at(0); }
-    init::StartingUnit& unit() { return roster().units.at(actor); }
-    movement::Unit& moving() { return roster().movement.units.at(actor); }
-    ops::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
+    GameCore::Unit::Instance& unit() { return roster().units.at(actor); }
+    Simulation::Movement::Unit& moving() { return roster().movement.units.at(actor); }
+    GameCore::Unit::Operations::Manager manager() { return {moving(), unit().operations, &cache, context, *this}; }
 
-    found_city::Record& city(Id owner, Id direction) {
+    GameCore::City::Instance& city(Id owner, Id direction) {
         const auto* p = direction < 0 ? map.GetPlot(origin) : map.GetAdjacentPlot(origin, direction);
         auto& tile = cities.plots.at(p->index);
         tile.city = true;
@@ -134,30 +134,30 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id owner, Id balance) override {
         check(owner == 0 && unit().religion.GetSpreadCharges() > 0, "grant before spend");
         rewards.emplace_back(faith, balance);
         trace.push_back("grant");
     }
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override { trace.push_back("city"); }
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override { trace.push_back("city"); }
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id responsible, Id owner, Id current) override {
         if (responsible == 0 && owner == 1 && current == own) trace.push_back("foreign");
     }
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override { trace.push_back("followers"); }
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override { trace.push_back("followers"); }
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
-    void Send(movement::Event event) override {
-        if (event.type == movement::EventType::unit_moves) trace.push_back("moves");
+    void Send(Simulation::Movement::Event event) override {
+        if (event.type == Simulation::Movement::EventType::unit_moves) trace.push_back("moves");
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
     void Send(Id owner, Hash id, ops::Event event) override {
@@ -187,7 +187,7 @@ void component() {
     state.ChangeReligiousStrength(mover, -11);
     check(mover.religion == other && mover.religious_strength == 89, "movement shares state");
 
-    UnitReligion detached;
+    GameCore::Unit::Religion detached;
     detached.ChangeSpreadCharges(1, f);
     detached.ChangeReligiousHealCharges(1, f);
     state.ChangeSpreadCharges(0, f);
@@ -435,10 +435,10 @@ void xp2_start() {
 }
 
 void spread_and_reception() {
-    namespace req = c6::requirements;
+    namespace req = Simulation::Requirements;
     struct Scenario : Fixture {
         req::ReligionSignals signals;
-        void CityChangedReligion(religion::CityReligion& row, Id old, Id current) override {
+        void CityChangedReligion(GameCore::City::Religion& row, Id old, Id current) override {
             Fixture::CityChangedReligion(row, old, current);
             const req::ReligionCity city{cities.players.at(1).cities.begin()->first, &row};
             signals.conversion.Emit(&city, old, current);
@@ -450,15 +450,15 @@ void spread_and_reception() {
     req::ReligionQueries queries{f.signals, f.balances, &f.religions, 10,
         [](const auto& obj) { return obj->GetInstanceId(); },
         [&](Id player) { return &f.grants.State(player).religion; }, {}, {}, {}, {}};
-    req::PlayerReligionReceived received{queries};
-    check(received.Initialize({std::make_shared<req::Definition>(),
+    GameEffects::Requirements::PlayerReligionReceived received{queries};
+    check(received.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(),
           std::make_shared<req::ModifierObject>(1), std::make_shared<req::ModifierObject>(0)}) &&
           !received.IsMet(), "recipient starts with a different majority");
     auto& unit = f.unit().religion;
-    religion_effects::AdjustUnitInitiationYieldPopulation reward;
+    GameEffects::Effects::AdjustUnitInitiationYieldPopulation reward;
     check(reward.Initialize(2 * 256, faith), "population reward");
     const auto stop = received.GetOnStateChanged().Subscribe([&](auto*, auto previous, auto current) {
-        check(previous == req::NotMet && current == req::Met && !city.faith.HasBeenInitiated(own) &&
+        check(previous == GameEffects::RequirementState::NotMet && current == GameEffects::RequirementState::Met && !city.faith.HasBeenInitiated(own) &&
               unit.GetSpreadCharges() == 2, "reception before initiation and charge spend");
         check(reward.Apply(unit), "apply reward during conversion");
     });
@@ -593,9 +593,6 @@ int main() {
         return 1;
     }
 }
-
-
-
 
 // XP2 test 0x2c43e30 Religion::Religion
 // XP2 test 0x2c43e60 Religion::~Religion

@@ -2,10 +2,10 @@
 
 #include "GameCore/City/BuildQueue.hpp"
 
-namespace c6 {
+namespace GameCore::Map::Plot { struct CityAttributes; }
+namespace GameCore::Game::Fallout { struct Manager; }
 
-namespace found_city { struct Plot; }
-namespace world { struct Fallout; }
+namespace Simulation {
 
 [[nodiscard]] bool IsHash(std::uint32_t id) noexcept;
 [[nodiscard]] std::int32_t DistrictTypeIndex(std::span<const ZoningDefinition> definitions, std::int32_t type);
@@ -14,10 +14,10 @@ namespace world { struct Fallout; }
 // Keep these references valid while the queue is bound.
 struct PillageEffects {
     using Index = std::int32_t;
-    const Map& map;
+    const GameCore::Map::IInstance& map;
     bool editable_map = true; // Buildings can signal even when EditMap is unavailable.
-    std::span<found_city::Plot> plots{};
-    world::Fallout* fallout = nullptr;
+    std::span<GameCore::Map::Plot::CityAttributes> plots{};
+    GameCore::Game::Fallout::Manager* fallout = nullptr;
     std::optional<Index> building_repair_percent{}; // Shared with districts. Otherwise use DistrictProduction.
     std::function<bool(Index building)> bridge{};
     std::function<void(ProductionItem, Index plot, Index actor)> notify{}; // Owner, 0x0cfc1e1c
@@ -27,4 +27,4 @@ struct PillageEffects {
     std::function<void(DistrictWork&)> district_pillaged{};
 };
 
-} // namespace c6
+} // namespace Simulation

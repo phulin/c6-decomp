@@ -5,7 +5,7 @@
 #include <deque>
 #include <map>
 
-namespace c6::initialization { struct StartingGrants; }
+namespace Simulation::Initialization { struct StartingGrants; }
 
 #include "FAutoArchive.hpp"
 #include "Database/Interfaces.hpp"
@@ -49,10 +49,10 @@ public:
     const GameCore::AI::BehaviorTree::BehaviorTree * FindById(unsigned id) const;
     // XP2 declaration 0x26e4cf0
     // DWARF: static FAutoArchive * CreateBehaviorTree(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateBehaviorTree(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    static ::FAutoArchive * CreateBehaviorTree(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x26e4d90
     // DWARF: static bool DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyBehaviorTree(::c6::FAutoArchiveHeader & destroyArchive);
+    static bool DestroyBehaviorTree(::FAutoArchiveHeader & destroyArchive);
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
 private:
@@ -65,7 +65,7 @@ public:
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
 private:
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager> m_syncArchive{*this, "AI::BehaviorTree::Manager"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager> m_syncArchive{*this, "AI::BehaviorTree::Manager"};  // 0x0
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x98
     GameCore::Message::Handle m_turnSignal;  // 0xa8
     GameCore::Message::Handle m_turnEndSignal;  // 0xb8
@@ -87,8 +87,8 @@ private:
 public:
     // Borrowed game data for the configured paths. Owners outlive this manager.
     const Factory* factory{};
-    c6::initialization::StartingGrants* grants{};
-    c6::BarbarianManager* barbarians{};
+    Simulation::Initialization::StartingGrants* grants{};
+    GameCore::Barbarian::Manager* barbarians{};
     Control::Factory* controlFactory{};
     std::span<const Definition::Difficulty> difficulties;
     int currentTurn() const;

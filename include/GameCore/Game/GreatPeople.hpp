@@ -14,14 +14,17 @@
 #include <span>
 #include <vector>
 
-namespace c6::initialization { struct StartingUnit; struct Initializer; struct GameSignals; struct GreatPeoplePointsStream; }
-namespace c6 { struct PlayerUpkeep; }
+namespace GameCore::Unit { struct Instance; }
+namespace Simulation::Initialization { struct Initializer; }
+namespace GameCore::Game { struct Signals; }
+namespace Simulation::Initialization { struct GreatPeoplePointsStream; }
+namespace Simulation { struct PlayerUpkeep; }
 
-namespace c6::great_people {
+namespace Simulation::GreatPeople {
 
 using Int = std::int32_t;
 using Q8 = std::int32_t;
-using Entry = plot_yield::TimelineEntry;
+using Entry = PlotYield::TimelineEntry;
 inline constexpr Int none = -1;
 
 // Era IDs are resolved collection indexes. Techs, civics and Great People
@@ -107,14 +110,14 @@ struct HappinessBonus {
 
 struct CityView {
     std::span<const District> districts{};
-    const CityCitizens* citizens = nullptr;
-    const CityBuildings* buildings = nullptr;
+    const GameCore::City::Citizens* citizens = nullptr;
+    const GameCore::City::Buildings* buildings = nullptr;
     Int bonus_percent = 0;
     Happiness happiness = Happiness::None;
     std::span<const HappinessBonus> happiness_bonuses{};
     // Null for a city without CityBuild AI.
     std::vector<Q8>* pseudo_yields = nullptr;
-    found_city::Record* record = nullptr; // Live bonus percent and happiness entries.
+    GameCore::City::Instance* record = nullptr; // Live bonus percent and happiness entries.
 
     [[nodiscard]] Int GetGreatPersonPointBonusPercent() const;
     void ChangeGreatPersonPointBonusPercent(Int delta);
@@ -131,10 +134,14 @@ struct Player {
     // Missing leader or civilization definitions skip both trait tests.
     std::optional<std::vector<Int>> leader_traits{}, civilization_traits{};
     std::function<bool(Int type)> has_spawn_location{};
-    plot_yield::Player* plot_player = nullptr; // Owns the shared resource yield modifiers.
+    PlotYield::Player* plot_player = nullptr; // Owns the shared resource yield modifiers.
 };
 
-struct GreatPeople;
+}
+
+namespace GameCore::Game { struct GreatPeople; }
+
+namespace Simulation::GreatPeople {
 struct GreatGrants;
 
 struct GreatPersonEarnedBoost {
@@ -143,77 +150,84 @@ struct GreatPersonEarnedBoost {
     bool operator==(const GreatPersonEarnedBoost&) const;
 };
 
+}
+
+namespace GameCore::Player {
+
 class GreatPeoplePoints {
 public:
-    explicit GreatPeoplePoints(GreatPeople& game); // Unattached, before Initialize.
+    explicit GreatPeoplePoints(GameCore::Game::GreatPeople& game); // Unattached, before Initialize.
     // Keep definition counts stable between resets.
-    GreatPeoplePoints(GreatPeople& game, Player* owner);
+    GreatPeoplePoints(GameCore::Game::GreatPeople& game, Simulation::GreatPeople::Player* owner);
     std::uint64_t archive_id = UINT32_MAX;
-    void Initialize(Player& owner);
+    void Initialize(Simulation::GreatPeople::Player& owner);
     void Uninitialize();
     void Reset();
-    [[nodiscard]] Player* GetPlayer() const;
-    [[nodiscard]] Player& EditPlayer();
-    void OnProjectAdvanced(Int project, std::uint32_t city, const initialization::Player& listener);
-    void OnGreatPersonCreated(const initialization::StartingUnit& unit, Int person, Int yield, Int percent,
-                              PlayerUpkeep&, Random& gameplay);
-    [[nodiscard]] std::vector<GreatPersonEarnedBoost> GetGreatPersonEarnedBoosts(Int type) const;
-    std::vector<GreatPersonEarnedBoost> earned_boosts;
-    void AddGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players);
-    void RemoveGreatPersonEarnedBoost(Int type, bool tech_boost, bool other_players);
+    [[nodiscard]] Simulation::GreatPeople::Player* GetPlayer() const;
+    [[nodiscard]] Simulation::GreatPeople::Player& EditPlayer();
+    void OnProjectAdvanced(Simulation::GreatPeople::Int project, std::uint32_t city, const Instance& listener);
+    void OnGreatPersonCreated(const GameCore::Unit::Instance& unit, Simulation::GreatPeople::Int person, Simulation::GreatPeople::Int yield, Simulation::GreatPeople::Int percent,
+                              Simulation::PlayerUpkeep&, GameCore::Random& gameplay);
+    [[nodiscard]] std::vector<Simulation::GreatPeople::GreatPersonEarnedBoost> GetGreatPersonEarnedBoosts(Simulation::GreatPeople::Int type) const;
+    std::vector<Simulation::GreatPeople::GreatPersonEarnedBoost> earned_boosts;
+    void AddGreatPersonEarnedBoost(Simulation::GreatPeople::Int type, bool tech_boost, bool other_players);
+    void RemoveGreatPersonEarnedBoost(Simulation::GreatPeople::Int type, bool tech_boost, bool other_players);
     [[nodiscard]] bool CanEarnPoints() const;
-    [[nodiscard]] bool IsGreatPersonClassNoPoints(Int type) const;
-    void SetGreatPersonClassNoPoints(Int type, bool blocked);
-    [[nodiscard]] Int GetFreeGreatPersonPoints() const;
-    void ChangeFreeGreatPersonPoints(Int delta);
-    [[nodiscard]] Int GetPointsRefundPercent() const;
-    void ChangePointsRefundPercent(Int delta);
-    [[nodiscard]] Int GetPatronageDiscountPercent(Int yield) const;
-    void ChangePatronageDiscountPercent(Int yield, Int delta);
-    [[nodiscard]] bool IsNoPatronageWith(Int yield) const;
-    void SetNoPatronageWith(Int yield, bool blocked);
-    [[nodiscard]] Q8 GetPointsTotal(Int type) const;
-    void SetPointsTotal(Int type, Q8 amount);
-    void ChangePointsTotal(Int type, Q8 delta);
-    [[nodiscard]] Q8 GetPointsEarnedThisTurn(Int type) const;
-    [[nodiscard]] Q8 GetBonusPointsPerTurn(Int type) const;
-    void SetBonusPointsPerTurn(Int type, Q8 amount);
-    void ChangeBonusPointsPerTurn(Int type, Q8 delta);
-    [[nodiscard]] Int GetBonusPointsPerTurnPercent(Int type) const;
-    void ChangeBonusPointsPerTurnPercent(Int type, Int delta);
-    [[nodiscard]] Q8 CalculatePointsPerTurn(Int type);
-    [[nodiscard]] Q8 GetCachedPointsPerTurn(Int type) const;
+    [[nodiscard]] bool IsGreatPersonClassNoPoints(Simulation::GreatPeople::Int type) const;
+    void SetGreatPersonClassNoPoints(Simulation::GreatPeople::Int type, bool blocked);
+    [[nodiscard]] Simulation::GreatPeople::Int GetFreeGreatPersonPoints() const;
+    void ChangeFreeGreatPersonPoints(Simulation::GreatPeople::Int delta);
+    [[nodiscard]] Simulation::GreatPeople::Int GetPointsRefundPercent() const;
+    void ChangePointsRefundPercent(Simulation::GreatPeople::Int delta);
+    [[nodiscard]] Simulation::GreatPeople::Int GetPatronageDiscountPercent(Simulation::GreatPeople::Int yield) const;
+    void ChangePatronageDiscountPercent(Simulation::GreatPeople::Int yield, Simulation::GreatPeople::Int delta);
+    [[nodiscard]] bool IsNoPatronageWith(Simulation::GreatPeople::Int yield) const;
+    void SetNoPatronageWith(Simulation::GreatPeople::Int yield, bool blocked);
+    [[nodiscard]] Simulation::GreatPeople::Q8 GetPointsTotal(Simulation::GreatPeople::Int type) const;
+    void SetPointsTotal(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount);
+    void ChangePointsTotal(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 delta);
+    [[nodiscard]] Simulation::GreatPeople::Q8 GetPointsEarnedThisTurn(Simulation::GreatPeople::Int type) const;
+    [[nodiscard]] Simulation::GreatPeople::Q8 GetBonusPointsPerTurn(Simulation::GreatPeople::Int type) const;
+    void SetBonusPointsPerTurn(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 amount);
+    void ChangeBonusPointsPerTurn(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 delta);
+    [[nodiscard]] Simulation::GreatPeople::Int GetBonusPointsPerTurnPercent(Simulation::GreatPeople::Int type) const;
+    void ChangeBonusPointsPerTurnPercent(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int delta);
+    [[nodiscard]] Simulation::GreatPeople::Q8 CalculatePointsPerTurn(Simulation::GreatPeople::Int type);
+    [[nodiscard]] Simulation::GreatPeople::Q8 GetCachedPointsPerTurn(Simulation::GreatPeople::Int type) const;
     void DoTurn();
-    [[nodiscard]] Q8 GetFaithFromUnusedGreatPeoplePoints() const;
-    [[nodiscard]] Q8 GetYieldModifierPerEarnedGreatPerson(Int yield) const;
-    void SetYieldModifierPerEarnedGreatPerson(Int yield, Q8 amount);
-    void ChangeYieldModifierPerEarnedGreatPerson(Int yield, Q8 delta);
-    [[nodiscard]] Q8 GetYieldModifierFromEarnedGreatPeople(Int yield) const;
+    [[nodiscard]] Simulation::GreatPeople::Q8 GetFaithFromUnusedGreatPeoplePoints() const;
+    [[nodiscard]] Simulation::GreatPeople::Q8 GetYieldModifierPerEarnedGreatPerson(Simulation::GreatPeople::Int yield) const;
+    void SetYieldModifierPerEarnedGreatPerson(Simulation::GreatPeople::Int yield, Simulation::GreatPeople::Q8 amount);
+    void ChangeYieldModifierPerEarnedGreatPerson(Simulation::GreatPeople::Int yield, Simulation::GreatPeople::Q8 delta);
+    [[nodiscard]] Simulation::GreatPeople::Q8 GetYieldModifierFromEarnedGreatPeople(Simulation::GreatPeople::Int yield) const;
 
 private:
-    friend struct initialization::GreatPeoplePointsStream;
-    GreatPeople& game;
-    Player* player;
-    std::vector<Q8> totals, earned, bonus;
-    std::vector<Int> bonus_percent, blocked_classes;
-    std::vector<Q8> yield_modifiers;
-    std::vector<Int> patronage_discounts;
+    friend struct Simulation::Initialization::GreatPeoplePointsStream;
+    GameCore::Game::GreatPeople& game;
+    Simulation::GreatPeople::Player* player;
+    std::vector<Simulation::GreatPeople::Q8> totals, earned, bonus;
+    std::vector<Simulation::GreatPeople::Int> bonus_percent, blocked_classes;
+    std::vector<Simulation::GreatPeople::Q8> yield_modifiers;
+    std::vector<Simulation::GreatPeople::Int> patronage_discounts;
     bool no_faith = false, no_gold = false;
-    Int free_points = 0, refund_percent = 0;
+    Simulation::GreatPeople::Int free_points = 0, refund_percent = 0;
 
-    [[nodiscard]] Q8 apply_bonuses(Int type, Q8 total) const;
+    [[nodiscard]] Simulation::GreatPeople::Q8 apply_bonuses(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 total) const;
 
 public:
     // XP2 declaration 0x2b33f70
     void Destruct();
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::GreatPeople {
+
 struct Rejection {
     Int individual, player;
     Rejection();
     Rejection(Int person, Int owner);
     [[nodiscard]] bool MatchesIndividual(Int person) const;
-
 
     public:
         // XP2 declaration 0x29ce450
@@ -231,7 +245,6 @@ struct GuaranteeEntry {
     Int person_class, player, era;
     GuaranteeEntry();
     GuaranteeEntry(Int type, Int recipient, Int required_era);
-
 
     public:
         // XP2 declaration 0x29ce4d0
@@ -254,7 +267,7 @@ using Individuals = GameCore::Definition::DefinitionCollectionWithTypeIndex<Game
 struct Timeline {
     Timeline();
     bool timeline_initialized = false;
-    plot_yield::GreatPeople past{}; // Shared with score and plot yields.
+    PlotYield::GreatPeople past{}; // Shared with score and plot yields.
     std::vector<Entry> present{}; // One entry per class after Reset.
     std::vector<Rejection> rejections{};
     std::vector<GuaranteeEntry> guarantees{};
@@ -262,95 +275,99 @@ struct Timeline {
     std::uint64_t archive_id;
 };
 
-struct GreatPeople : Timeline {
-    void LoadIndividuals(const Individuals&, std::function<bool(Int)> has_birth_modifiers = {});
+}
+
+namespace GameCore::Game {
+
+struct GreatPeople : Simulation::GreatPeople::Timeline {
+    void LoadIndividuals(const Simulation::GreatPeople::Individuals&, std::function<bool(Simulation::GreatPeople::Int)> has_birth_modifiers = {});
     // Class, individual and era definitions in collection order.
-    std::vector<PersonClass> classes{};
-    std::vector<Individual> individuals{};
-    std::vector<Era> eras{};
-    std::vector<PointRule> district_rules{}, citizen_rules{}, building_rules{};
-    std::vector<MapLimit> map_limits{};
-    std::span<const ProjectDefinition> projects{};
-    std::vector<ProjectPointRule> project_rules{}; // Reference order, null class for unresolved rows.
-    std::vector<Int> belief_classes{};
+    std::vector<Simulation::GreatPeople::PersonClass> classes{};
+    std::vector<Simulation::GreatPeople::Individual> individuals{};
+    std::vector<Simulation::GreatPeople::Era> eras{};
+    std::vector<Simulation::GreatPeople::PointRule> district_rules{}, citizen_rules{}, building_rules{};
+    std::vector<Simulation::GreatPeople::MapLimit> map_limits{};
+    std::span<const Simulation::ProjectDefinition> projects{};
+    std::vector<Simulation::GreatPeople::ProjectPointRule> project_rules{}; // Reference order, null class for unresolved rows.
+    std::vector<Simulation::GreatPeople::Int> belief_classes{};
     bool has_game = true, has_map_definition = true;
-    Int start_era = none, current_era = none, turn = none;
-    Economic economic{100};
-    Int purchase_divisor = 5, yield_modifier_cap = 30;
+    Simulation::GreatPeople::Int start_era = Simulation::GreatPeople::none, current_era = Simulation::GreatPeople::none, turn = Simulation::GreatPeople::none;
+    Simulation::Economic economic{100};
+    Simulation::GreatPeople::Int purchase_divisor = 5, yield_modifier_cap = 30;
     float faith_per_unused_point = 1.0f;
     std::size_t yield_count = 6;
-    Random* gameplay = nullptr;
+    GameCore::Random* gameplay = nullptr;
 
-    std::vector<GreatPeoplePoints*> alive{}; // Player manager order
-    std::function<void(Int player, Int type, Q8 total, Q8 delta)> points_changed{};
-    std::function<void(Int player)> report_points{}; // 0x884c48ce
-    std::function<void(Int player)> notify_claim{}; // 0xeb9cfe56
+    std::vector<GameCore::Player::GreatPeoplePoints*> alive{}; // Player manager order
+    std::function<void(Simulation::GreatPeople::Int player, Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 total, Simulation::GreatPeople::Q8 delta)> points_changed{};
+    std::function<void(Simulation::GreatPeople::Int player)> report_points{}; // 0x884c48ce
+    std::function<void(Simulation::GreatPeople::Int player)> notify_claim{}; // 0xeb9cfe56
     std::function<void()> report_timeline{}; // 0x49ebbfc5
     // With no live roster the legacy spawn and recruitment callbacks remain available.
-    GreatGrants* grants = nullptr;
+    Simulation::GreatPeople::GreatGrants* grants = nullptr;
     bool has_game_effects = true;
-    std::function<bool(Entry&, Int player)> grant_person{};
+    std::function<bool(Simulation::GreatPeople::Entry&, Simulation::GreatPeople::Int player)> grant_person{};
 
-    initialization::Initializer* parent = nullptr;
+    Simulation::Initialization::Initializer* parent = nullptr;
     std::function<void()> initialize_logging{};
-    void Initialize(initialization::Initializer*, bool has_game_eras);
+    void Initialize(Simulation::Initialization::Initializer*, bool has_game_eras);
     void Reset();
     void Uninitialize();
     void SubscribeToSignals(bool has_game_eras);
     void UnsubscribeFromSignals();
-    void OnGameEraChanged(Int previous, Int next);
-    void OnPlayerEraChanged(Int player, Int previous, Int next);
+    void OnGameEraChanged(Simulation::GreatPeople::Int previous, Simulation::GreatPeople::Int next);
+    void OnPlayerEraChanged(Simulation::GreatPeople::Int player, Simulation::GreatPeople::Int previous, Simulation::GreatPeople::Int next);
 
-    [[nodiscard]] const Individual* IndividualAt(std::uint32_t key) const;
-    [[nodiscard]] const Individual* FindIndividual(std::uint32_t key) const;
-    [[nodiscard]] Int GetIndividualTypeIndex(std::uint32_t key) const;
-    [[nodiscard]] Int GetIndividualIndex(std::uint32_t key) const;
-    [[nodiscard]] Int CountPeopleReceivedByPlayerInEra(Int era, Int player) const;
-    [[nodiscard]] Int GetPersonBeenRecruitedBy(Int person) const;
-    [[nodiscard]] Int GetLastEra() const;
-    [[nodiscard]] Int GetNextEra(Int era) const;
-    [[nodiscard]] Int AdjustForGameSpeed(Int cost) const;
-    [[nodiscard]] Int CalculatePersonCost(Int type, Int era) const;
-    [[nodiscard]] Int CalculateNewPersonEra() const;
-    [[nodiscard]] bool IsPersonAnywhereInTimeline(Int person) const;
-    [[nodiscard]] bool IsPersonClaimedAnywhereInTimeline(Int person, Int player) const;
-    [[nodiscard]] Int CountPeopleAnywhereInTimeline(Int type) const;
-    [[nodiscard]] Int GetMaximumPeopleAllowedInTimeline(Int type, bool ignore_map) const;
-    void FindNewPeopleCandidates(Int type, Int era, bool ignore_map, Int player,
-                                 std::vector<Int>& candidates) const;
-    [[nodiscard]] Entry RollNewPerson(Int type, Int era, bool ignore_map, Int player);
+    [[nodiscard]] const Simulation::GreatPeople::Individual* IndividualAt(std::uint32_t key) const;
+    [[nodiscard]] const Simulation::GreatPeople::Individual* FindIndividual(std::uint32_t key) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetIndividualTypeIndex(std::uint32_t key) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetIndividualIndex(std::uint32_t key) const;
+    [[nodiscard]] Simulation::GreatPeople::Int CountPeopleReceivedByPlayerInEra(Simulation::GreatPeople::Int era, Simulation::GreatPeople::Int player) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetPersonBeenRecruitedBy(Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetLastEra() const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetNextEra(Simulation::GreatPeople::Int era) const;
+    [[nodiscard]] Simulation::GreatPeople::Int AdjustForGameSpeed(Simulation::GreatPeople::Int cost) const;
+    [[nodiscard]] Simulation::GreatPeople::Int CalculatePersonCost(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int era) const;
+    [[nodiscard]] Simulation::GreatPeople::Int CalculateNewPersonEra() const;
+    [[nodiscard]] bool IsPersonAnywhereInTimeline(Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] bool IsPersonClaimedAnywhereInTimeline(Simulation::GreatPeople::Int person, Simulation::GreatPeople::Int player) const;
+    [[nodiscard]] Simulation::GreatPeople::Int CountPeopleAnywhereInTimeline(Simulation::GreatPeople::Int type) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetMaximumPeopleAllowedInTimeline(Simulation::GreatPeople::Int type, bool ignore_map) const;
+    void FindNewPeopleCandidates(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int era, bool ignore_map, Simulation::GreatPeople::Int player,
+                                 std::vector<Simulation::GreatPeople::Int>& candidates) const;
+    [[nodiscard]] Simulation::GreatPeople::Entry RollNewPerson(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int era, bool ignore_map, Simulation::GreatPeople::Int player);
     void InitializeTimeline(bool already_initialized);
-    bool RemoveAndReplacePerson(Entry& entry);
-    [[nodiscard]] const Entry* GetAvailablePersonForClass(Int type) const;
-    [[nodiscard]] Entry* EditAvailablePersonForClass(Int type);
-    [[nodiscard]] const Entry* GetAvailablePerson(Int person) const;
-    [[nodiscard]] Entry* EditAvailablePerson(Int person);
-    [[nodiscard]] bool IsClassAvailable(Int type) const;
-    [[nodiscard]] Int GetAvailablePersonByClass(Int type) const;
-    [[nodiscard]] Int GetAvailablePersonEraByClass(Int type) const;
-    [[nodiscard]] Int GetNumActiveClaims(Int player) const;
-    [[nodiscard]] Int GetClassOfIndividual(Int person) const;
-    [[nodiscard]] bool CanEverEarnClass(const GreatPeoplePoints& points, Int type, bool spawn) const;
-    [[nodiscard]] bool CanEverEarnIndividual(const GreatPeoplePoints& points, Int person) const;
-    [[nodiscard]] Int GetRecruitCost(const GreatPeoplePoints& points, Int person) const;
-    [[nodiscard]] Int GetRejectCost(const GreatPeoplePoints& points, Int person) const;
-    [[nodiscard]] bool CanRecruitPerson(const GreatPeoplePoints& points, Int person) const;
-    [[nodiscard]] bool CanClaimPerson(const GreatPeoplePoints& points, Int person) const;
-    [[nodiscard]] bool CanRejectPerson(const GreatPeoplePoints& points, Int person) const;
-    void OnGreatPersonPointsChanged(GreatPeoplePoints* points, Int type, Q8 total, Q8 delta);
-    void ClaimPerson(GreatPeoplePoints& points, Int person);
-    void RecruitPerson(GreatPeoplePoints& points, Int person);
-    [[nodiscard]] PlotCoord GetBestSpawnLocation(Int type, Int player) const;
-    [[nodiscard]] bool HasPassiveEffect(Int person) const;
-    bool CreatePerson(Int player, std::uint32_t key, const PlotCoord& location);
-    bool GrantPerson(Entry& entry, Int player, NewPersonInitializationParameters parameters = {});
-    bool AwardFreePersonByClass(Int player, Int type);
-    void AddGuarantee(Int player, Int type, Int era);
-    void CheckGuarantees(Int era, Int player);
-    [[nodiscard]] Int GetPatronizeCost(const GreatPeoplePoints&, Int person, Int yield) const;
-    [[nodiscard]] bool CanPatronizePerson(const GreatPeoplePoints&, Int person, Int yield) const;
-    void PatronizePerson(GreatPeoplePoints&, Int person, Int yield);
-    void RejectPerson(GreatPeoplePoints& points, Int person);
+    bool RemoveAndReplacePerson(Simulation::GreatPeople::Entry& entry);
+    [[nodiscard]] const Simulation::GreatPeople::Entry* GetAvailablePersonForClass(Simulation::GreatPeople::Int type) const;
+    [[nodiscard]] Simulation::GreatPeople::Entry* EditAvailablePersonForClass(Simulation::GreatPeople::Int type);
+    [[nodiscard]] const Simulation::GreatPeople::Entry* GetAvailablePerson(Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] Simulation::GreatPeople::Entry* EditAvailablePerson(Simulation::GreatPeople::Int person);
+    [[nodiscard]] bool IsClassAvailable(Simulation::GreatPeople::Int type) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetAvailablePersonByClass(Simulation::GreatPeople::Int type) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetAvailablePersonEraByClass(Simulation::GreatPeople::Int type) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetNumActiveClaims(Simulation::GreatPeople::Int player) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetClassOfIndividual(Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] bool CanEverEarnClass(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int type, bool spawn) const;
+    [[nodiscard]] bool CanEverEarnIndividual(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetRecruitCost(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] Simulation::GreatPeople::Int GetRejectCost(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] bool CanRecruitPerson(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] bool CanClaimPerson(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person) const;
+    [[nodiscard]] bool CanRejectPerson(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person) const;
+    void OnGreatPersonPointsChanged(GameCore::Player::GreatPeoplePoints* points, Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 total, Simulation::GreatPeople::Q8 delta);
+    void ClaimPerson(GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person);
+    void RecruitPerson(GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person);
+    [[nodiscard]] Simulation::PlotCoord GetBestSpawnLocation(Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int player) const;
+    [[nodiscard]] bool HasPassiveEffect(Simulation::GreatPeople::Int person) const;
+    bool CreatePerson(Simulation::GreatPeople::Int player, std::uint32_t key, const Simulation::PlotCoord& location);
+    bool GrantPerson(Simulation::GreatPeople::Entry& entry, Simulation::GreatPeople::Int player, Simulation::GreatPeople::NewPersonInitializationParameters parameters = {});
+    bool AwardFreePersonByClass(Simulation::GreatPeople::Int player, Simulation::GreatPeople::Int type);
+    void AddGuarantee(Simulation::GreatPeople::Int player, Simulation::GreatPeople::Int type, Simulation::GreatPeople::Int era);
+    void CheckGuarantees(Simulation::GreatPeople::Int era, Simulation::GreatPeople::Int player);
+    [[nodiscard]] Simulation::GreatPeople::Int GetPatronizeCost(const GameCore::Player::GreatPeoplePoints&, Simulation::GreatPeople::Int person, Simulation::GreatPeople::Int yield) const;
+    [[nodiscard]] bool CanPatronizePerson(const GameCore::Player::GreatPeoplePoints&, Simulation::GreatPeople::Int person, Simulation::GreatPeople::Int yield) const;
+    void PatronizePerson(GameCore::Player::GreatPeoplePoints&, Simulation::GreatPeople::Int person, Simulation::GreatPeople::Int yield);
+    void RejectPerson(GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int person);
     void CheckLapsedClaims();
 
 public:
@@ -383,14 +400,18 @@ public:
     void LogEvent(const char * sEvent, const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const;
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::GreatPeople {
+
 // Native construction order differs from the shared aggregate's storage order.
 [[nodiscard]] Entry NewTimelineEntry();
 [[nodiscard]] Entry NewTimelineEntry(Int person, Int type, Int era, Int cost);
-[[nodiscard]] Int ChooseAtRandom(std::span<const Int> candidates, Random& gameplay);
+[[nodiscard]] Int ChooseAtRandom(std::span<const Int> candidates, GameCore::Random& gameplay);
 
-} // namespace c6::great_people
+} // namespace Simulation::GreatPeople
 
-namespace c6::great_people {
+namespace GameCore::Game {
 
 class GreatPeople::TimelineEntry {
 public:
@@ -408,4 +429,4 @@ private:
     int m_iTurnGranted;  // 0x14
 };
 
-} // namespace c6::great_people
+} // namespace GameCore::Game

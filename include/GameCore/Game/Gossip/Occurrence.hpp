@@ -28,18 +28,18 @@ struct Input {
 
     void Version() {
         int version;
-        c6::message_stream::Read(in, version);
+        Simulation::MessageStream::Read(in, version);
         if (version != payloadVersion) throw std::runtime_error("unsupported gossip version");
     }
 
     void operator()(GossipTypes& type) { Serialization::operator>>(in, type); }
-    void operator()(auto& field) { c6::message_stream::Read(in, field); }
-    void operator()(std::string& text) { c6::message_stream::ReadString(in, text); }
+    void operator()(auto& field) { Simulation::MessageStream::Read(in, field); }
+    void operator()(std::string& text) { Simulation::MessageStream::ReadString(in, text); }
 
     template<class T>
     void operator()(T& field, Hashes rows) {
         std::uint32_t hash;
-        c6::message_stream::Read(in, hash);
+        Simulation::MessageStream::Read(in, hash);
         if (hash < rows.size()) {
             field = static_cast<T>(hash);
             return;
@@ -53,17 +53,17 @@ struct Output {
     std::ostream& out;
     const OccurrenceRules& rules;
 
-    void Version() { c6::message_stream::Write(out, payloadVersion); }
+    void Version() { Simulation::MessageStream::Write(out, payloadVersion); }
     void operator()(const GossipTypes& type) { Serialization::operator<<(out, type); }
-    void operator()(const auto& field) { c6::message_stream::Write(out, field); }
-    void operator()(const std::string& text) { c6::message_stream::WriteString(out, text); }
+    void operator()(const auto& field) { Simulation::MessageStream::Write(out, field); }
+    void operator()(const std::string& text) { Simulation::MessageStream::WriteString(out, text); }
 
     template<class T>
     void operator()(T field, Hashes rows) {
         auto hash = static_cast<std::uint32_t>(field);
         if (hash < rows.size()) hash = rows[hash];
         else if (std::ranges::find(rows, hash) == rows.end()) hash = UINT32_MAX;
-        c6::message_stream::Write(out, hash);
+        Simulation::MessageStream::Write(out, hash);
     }
 };
 

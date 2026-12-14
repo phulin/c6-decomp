@@ -26,7 +26,7 @@ void IPlayerStats::PushMethods(lua_State* L, int t) {
 }
 
 namespace {
-c6::religion::ReligionStats religionStats(lua_State* L) {
+Simulation::Religion::ReligionStats religionStats(lua_State* L) {
     const auto* owner = IPlayerStats::GetInstance(L, 1)->GetPlayer();
     if (!owner) luaL_error(L, "Missing stats owner.");
     return {owner->religion, ScriptMapBindings::Get(L).map.world.build.game.religions};

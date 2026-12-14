@@ -11,34 +11,34 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
-    init::Player& owner = game.players[0];
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Instance& owner = game.players[0];
     init::GrantPlayer& roster = grants.State(0);
-    init::GameSignals& signals = game.GetSignals();
-    influence::PlayerInfluence influence;
-    PlayerResources stock{Economic{100}, std::vector<std::optional<ResourceConsumption>>(2)};
+    GameCore::Game::Signals& signals = game.GetSignals();
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, std::vector<std::optional<GameCore::Definition::Resource_Consumption>>(2)};
     PlayerUpkeep active{techs, roster.techs, roster.treasury, culture, roster.culture, influence, stock};
     std::array<ZoningDefinition, 3> types{};
     init::DistrictManager player;
-    DistrictProduction districts{player, yields, {}, yields.cities.front().center};
-    district_placement::World sites{world, types};
-    district_placement::Construction build{sites, city};
+    GameCore::City::Districts districts{player, yields, {}, yields.cities.front().center};
+    DistrictConstruction::World sites{world, types};
+    DistrictConstruction::Construction build{sites, city};
     const std::array<Id, 3> order{2, 0, 1};
     BuildingWork work{};
     std::array<BuildingDefinition, 3> rows{};
     std::vector<BuildingCompletion> completions;
     PlayerBuildingProduction building_player;
     BuildingProduction buildings{rows};
-    congress::Player congress;
-    std::array<stats::UnitDefinition, 2> unit_stats{};
-    stats::Stats stats{roster.treasury, congress, {}, {}, unit_stats};
+    GameCore::Player::Congress congress;
+    std::array<Stats::UnitDefinition, 2> unit_stats{};
+    GameCore::Player::Stats stats{roster.treasury, congress, {}, {}, unit_stats};
     std::array<TrainingDefinition, 2> units{};
     PlayerUnitProduction costs;
     UnitTraining training{units, costs, &city.city};
@@ -46,7 +46,7 @@ struct Fixture : test::ConstructionFixture {
 
     Fixture() {
         game.InitializePlayerManager();
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
         game.ManagerInitializePlayer(0, -1);
         owner.upkeep = &active;
         owner.InitializeListeners(*this);
@@ -132,14 +132,14 @@ void counters() {
 }
 
 void grant_modifiers() {
-    using namespace production_modifiers;
+    using namespace ProductionModifiers;
     Fixture f;
     auto& p = f.player;
-    PlayerAdjustEnvoysNonSpecialty general;
-    PlayerAdjustSpecificDistrictGrantEnvoys specific;
-    PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed free;
-    PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept except;
-    PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass units;
+    GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty general;
+    GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys specific;
+    GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed free;
+    GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept except;
+    GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass units;
     check(general.Initialize({.amount_q8 = -1}) && general.Apply(p) && p.GetEnvoysNonSpecialty() == -1 &&
           general.Remove(p) && !p.GetEnvoysNonSpecialty(), "signed Q8 envoy effect");
     check(specific.Initialize({}) && specific.district == -1 && specific.amount == 0 &&
@@ -198,13 +198,13 @@ void envoys() {
     f.tile.resource_count = 3;
     f.plot.resource = 0;
     std::vector<int> balances;
-    f.active.observe_influence = [&](const auto& owner, influence::Signal event) {
-        if (event != influence::Signal::InfluenceChanged) return;
+    f.active.observe_influence = [&](const auto& owner, Influence::Signal event) {
+        if (event != Influence::Signal::InfluenceChanged) return;
         check(f.stock.GetResourceAmount(0, ResourceOwnership::Owned) == 3, "resource update precedes envoys");
         balances.push_back(owner.GetTokensToGive());
         if (balances.size() == 1) p.ChangeSpecificDistrictGrantEnvoys(1, 1);
     };
-    plot_yield::DistrictState other{2, false, true};
+    PlotYield::DistrictState other{2, false, true};
     DistrictWork replacement{other, 0};
     const int mapping[]{0, 2, 2};
     p.build_districts = mapping;
@@ -329,8 +329,8 @@ void wonder_boosts() {
     f.culture.nodes = {{0, true, 20 * 256}};
     f.culture.iteration = {0};
     f.culture.boosts = {{0, 40}};
-    f.roster.techs = research::PlayerTechs{f.techs};
-    f.roster.culture = civics::PlayerCulture{f.culture};
+    f.roster.techs = GameCore::Player::Techs{f.techs};
+    f.roster.culture = GameCore::Player::Culture{f.culture};
     f.roster.techs.free_boost_wonder_era = f.roster.culture.free_civic_boost_wonder_era = 1;
     f.rows[0].rules.wonder = true;
     f.rows[0].tech_era = 0;
@@ -363,8 +363,8 @@ void nested_signals() {
         check(type == 2 && plot == f.p->index && fresh, "strict minimum follows reference order");
         order.push_back(2);
     };
-    f.active.observe_influence = [&](const auto&, influence::Signal event) {
-        if (event == influence::Signal::InfluenceChanged) order.push_back(3);
+    f.active.observe_influence = [&](const auto&, Influence::Signal event) {
+        if (event == Influence::Signal::InfluenceChanged) order.push_back(3);
     };
     f.signals.district_grants = [](auto&, auto*, bool) { throw std::runtime_error("duplicate district grant"); };
     f.signals.building_grants = [](auto&, auto*, int, int, bool) { throw std::runtime_error("duplicate building grant"); };

@@ -36,7 +36,7 @@ public:
     ~OperationTeam();
     bool IsReady(const GameCore::Player::Instance * player, bool isEmergency) const;
     bool IsFullStrengfth(const GameCore::Player::Instance * player, bool isEmergency) const;
-    int UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits);
+    int UpdateUnits(unsigned controllingTree, FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits);
     // XP2 declaration 0x215ef50
     // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
     bool ChooseForRecruiting(std::vector<GameCore::Unit::Instance *> & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
@@ -66,8 +66,8 @@ public:
     // XP2 declaration 0x21613f0
     const GameCore::PlotCoord & GetUnitListLocation(unsigned int list) const;
     void UpdateMovePoints();
-    void SetRallyPoint(const c6::PlotCoord & rally);
-    void SetTargetPoint(const c6::PlotCoord& target);
+    void SetRallyPoint(const Simulation::PlotCoord & rally);
+    void SetTargetPoint(const Simulation::PlotCoord& target);
     bool MeetsMinimumRequirements() const;
     // XP2 declaration 0x26d7660
     // DWARF: GameCore::AI::Operation::OperationTeam::iterator begin();
@@ -97,7 +97,7 @@ public:
     GameCore::IdList m_teamMembers;  // 0x18
     std::vector<int> m_perRequirement;  // 0x30
     GameCore::IdList m_newTeamMembers;  // 0x48
-    std::vector<c6::PlotCoord> m_memberStorageLocation;  // 0x60
+    std::vector<Simulation::PlotCoord> m_memberStorageLocation;  // 0x60
     std::vector<std::vector<unsigned int>> m_memberStorage;  // 0x78
     bool m_hasEnemiesNear;  // 0x90
     int m_localEnemyStrength;  // 0x94
@@ -105,7 +105,7 @@ public:
     GameCore::IdList m_endangeredMembers;  // 0xa0
     std::vector<AiTarget> m_teamTargets;  // 0xb8
     std::vector<GameCore::AI::Operation::OperationTeam::FormationPairs> m_formationPairs;  // 0xd0
-    std::array<c6::PlotCoord, 6> m_opPositions;  // 0xe8
+    std::array<Simulation::PlotCoord, 6> m_opPositions;  // 0xe8
 };
 
 // Linux XP2 RVA 0x2166c80 (implicit default constructor)
@@ -115,7 +115,7 @@ class OperationTeam::FormationPairs {
 public:
     unsigned FirstUnit;  // 0x0
     unsigned SecondUnit;  // 0x4
-    c6::PlotCoord Location = c6::PlotCoord::Default();  // 0x8
+    Simulation::PlotCoord Location = Simulation::PlotCoord::Default();  // 0x8
 };
 
 } // namespace GameCore::AI::Operation

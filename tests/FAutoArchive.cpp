@@ -7,9 +7,9 @@
 namespace {
 struct Owner {};
 struct OtherOwner {};
-using Flag = c6::FAutoVariable<bool, Owner>;
-static_assert(std::is_base_of_v<c6::FAutoVariableBase, Flag>);
-static_assert(!std::is_same_v<Flag, c6::FAutoVariable<bool, OtherOwner>>);
+using Flag = FAutoVariable<bool, Owner>;
+static_assert(std::is_base_of_v<FAutoVariableBase, Flag>);
+static_assert(!std::is_same_v<Flag, FAutoVariable<bool, OtherOwner>>);
 static_assert(sizeof(Flag) == 0x18);
 
 void strings() {
@@ -28,8 +28,8 @@ void strings() {
 
 void header() {
     Owner owner;
-    c6::FAutoArchiveClassContainer<Owner> container(owner, "archive");
-    c6::FAutoArchive& archive = container;
+    FAutoArchiveClassContainer<Owner> container(owner, "archive");
+    FAutoArchive& archive = container;
     if (&container.m_classInstance != &owner || archive.owner != &owner || archive.sync)
         throw std::runtime_error("local archive binding");
     auto& header = archive.getHeader();

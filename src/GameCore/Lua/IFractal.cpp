@@ -20,8 +20,8 @@ int IFractal::pRegister(lua_State* L) {
     return 0;
 }
 
-c6::fractal::Instance* IFractal::fractalAt(lua_State* L, int index) {
-    using Fractal = c6::fractal::Instance;
+GameCore::Fractal::Instance* IFractal::fractalAt(lua_State* L, int index) {
+    using Fractal = GameCore::Fractal::Instance;
     luaL_checktype(L, index, detail::userdata);
     if (lua_objlen(L, index) == sizeof(Fractal) && lua_getmetatable(L, index)) {
         lua_getfield(L, -1, "__gc");
@@ -40,7 +40,7 @@ int IFractal::initializeFractal(lua_State* L, bool withRifts) {
     const int grain = int(lua_tointeger(L, 3));
     auto& random = ScriptMapBindings::Get(L).map.world.GetTerrainBuilder().GetRandom();
     const int flags = GetFractalFlags(L, 4);
-    c6::fractal::Instance* rift = nullptr;
+    GameCore::Fractal::Instance* rift = nullptr;
     int x, y;
     if (withRifts) {
         if (lua_touserdata(L, 5)) rift = fractalAt(L, 5);
@@ -88,8 +88,8 @@ int32_t IFractal::lBuildRidges(lua_State* L) {
 }
 
 // Linux XP2 RVA 0x2cb2130
-c6::fractal::Instance* IFractal::CreateFractal(lua_State* L) {
-    using Fractal = c6::fractal::Instance;
+GameCore::Fractal::Instance* IFractal::CreateFractal(lua_State* L) {
+    using Fractal = GameCore::Fractal::Instance;
     auto* value = std::construct_at(static_cast<Fractal*>(lua_newuserdata(L, sizeof(Fractal))));
     lua_createtable(L, 0, 0);
     lua_createtable(L, 0, 0);

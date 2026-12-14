@@ -3,26 +3,26 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
-namespace c6::world { struct PossibleEvent; }
+namespace Simulation::World { struct PossibleEvent; }
 
 namespace GameCore::Unit::Operations::XP3 {
 
-class CauseDisaster : public c6::unit_operations::PreviewHandler {
-    using Rules = c6::disaster_damage::Operations;
+class CauseDisaster : public Simulation::UnitOperations::PreviewHandler {
+    using Rules = Simulation::DisasterDamage::Operations;
     Rules& rules;
     explicit CauseDisaster(Rules&);
 public:
-    static bool Register(c6::unit_operations::Registry&, Rules&);
+    static bool Register(Simulation::UnitOperations::Registry&, Rules&);
     static std::unique_ptr<CauseDisaster> Create(Rules&);
     // XP2 declaration 0x2d99470
     static GameCore::UnitOperationTypes GetOperationType();
     using PreviewHandler::CanStart;
-    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
-                  std::optional<c6::PlotCoord>, bool, c6::unit_operations::Results*) const override;
-    void Start(c6::skip_turn::Manager&, const c6::skip_turn::Node&,
-               c6::skip_turn::StartData&) const override;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool, Simulation::UnitOperations::Results*) const override;
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&,
+               Simulation::SkipTurn::StartData&) const override;
 protected:
-    c6::world::PossibleEvent& ChooseEvent(std::vector<c6::world::PossibleEvent>&) const;
+    Simulation::World::PossibleEvent& ChooseEvent(std::vector<Simulation::World::PossibleEvent>&) const;
 public:
     // XP2 declaration 0x2d99910
     static bool MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest);

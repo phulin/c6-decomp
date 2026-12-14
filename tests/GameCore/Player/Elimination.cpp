@@ -11,33 +11,32 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using elimination::Id;
-using elimination::Hash;
-using elimination::Record;
-namespace init = c6::initialization;
+using namespace Simulation;
+using Elimination::Id;
+using Elimination::Hash;
+namespace init = Simulation::Initialization;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter,
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter,
                  TurnEffects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{44, 26, true, false};
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    city_transfer::World transfers{cities};
-    elimination::World host{transfers, *this};
-    victory::VictoryManager victory{host};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    CityTransfer::World transfers{cities};
+    Elimination::World host{transfers, *this};
+    GameCore::Game::VictoryManager victory{host};
     std::vector<std::string> trace;
     std::vector<Id> at_configuration;
     int completions = 0;
@@ -46,15 +45,15 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         gameplay.Initialize(37);
         map_random.Initialize(42);
 
-        grants.types = {{init::MakeHash("UNIT_SETTLER")}, {init::MakeHash("UNIT_WARRIOR")}};
+        grants.types = {{GameCore::Utilities::MakeHash("UNIT_SETTLER")}, {GameCore::Utilities::MakeHash("UNIT_WARRIOR")}};
         cities.capital_buildings = {true};
-        host.defeats.push_back({init::MakeHash("DEFEAT_DEFAULT"), true, false});
+        host.defeats.push_back({GameCore::Utilities::MakeHash("DEFEAT_DEFAULT"), true, false});
         if (fresh) return;
         game.InitializePlayerManager();
         for (Id id : {2, 0, 3, 1}) {
             auto& slot = config.slots[id];
             slot.civilization = 300 + id;
-            slot.level = id == 3 ? religion::minor_level : init::major;
+            slot.level = id == 3 ? Simulation::Religion::minor_level : init::major;
             slot.status = id < 2 ? 3 : 1;
             slot.team = id;
             check(game.ManagerInitializePlayer(id, 0), "player setup");
@@ -67,7 +66,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         trace.clear();
     }
 
-    Record& city(Id owner, Id previous = -1) {
+    GameCore::City::Instance& city(Id owner, Id previous = -1) {
         auto* c = cities.Create(owner, {});
         c->identity.location = {owner + 2, 5};
         c->identity.occupied = previous != -1;
@@ -91,23 +90,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     void BeginPlayerTurn(Id) override {}
@@ -133,21 +132,21 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
     void ReportRound(RoundReport) override {}
-    void BroadcastGameTurnComplete(GameTurnComplete) override {}
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete) override {}
     void EndWorldTurn(Id) override {}
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override { trace.emplace_back("update"); }
 };
 
 void test_introduction() {
-    components::RuleManager registry;
+    GameCore::Rules::Manager registry;
     registry.Register("PLAYERS", {});
-    check(!elimination::PlayerRules::Get(registry), "no player rules before creation");
+    check(!GameCore::Rules::Players::Instance::Get(registry), "no player rules before creation");
     registry.Initialize();
-    auto* installed = elimination::PlayerRules::Get(registry);
-    check(installed && installed == registry.GetRules(init::MakeHash("PLAYERS")), "live player rules");
+    auto* installed = GameCore::Rules::Players::Instance::Get(registry);
+    check(installed && installed == registry.GetRules(GameCore::Utilities::MakeHash("PLAYERS")), "live player rules");
     registry.Uninitialize();
-    check(!elimination::PlayerRules::Get(registry), "player rules released");
+    check(!GameCore::Rules::Players::Instance::Get(registry), "player rules released");
     Fixture f;
     auto& rules = f.host.rules;
     rules.last_read_version = 11;
@@ -161,7 +160,7 @@ void test_introduction() {
         order.push_back(id);
         if (id == 1) f.game.player_to_index[1] = -1;
     };
-    rules.introduced = [&](init::Player& player, Hash reason) {
+    rules.introduced = [&](GameCore::Player::Instance& player, Hash reason) {
         check(&player == &f.game.players[0] && reason == 9, "valid instance signal");
         order.push_back(-2);
     };
@@ -184,7 +183,7 @@ void test_new_game_defeat() {
     f.config.EditMapConfiguration().SetSeedInput(917431);
     for (Id id : {0, 1}) {
         auto& slot = f.config.slots[id];
-        slot = init::Slot{3, 0x1234, 0xabcd, init::major, id};
+        slot = GameCore::Configuration::Player::Instance{3, 0x1234, 0xabcd, init::major, id};
         slot.position = {18 + 7 * id, 11};
     }
     f.grants.eras.resize(1);
@@ -203,8 +202,8 @@ void test_new_game_defeat() {
     auto& settler = f.grants.State(0).units.begin()->second;
     check(processor.ActivePlayer() == 0 && processor.players[0].turn_updates == 1 &&
           settler.operations.location == PlotCoord{18, 11}, "new game to human activation");
-    f.cities.dispatch = [&](found_city::Step step, Record*, init::StartingUnit* unit, Id) {
-        if (step == found_city::Step::delayed_death) f.host.UnitDestroyed(*unit);
+    f.cities.dispatch = [&](FoundCity::Step step, GameCore::City::Instance*, GameCore::Unit::Instance* unit, Id) {
+        if (step == FoundCity::Step::delayed_death) f.host.UnitDestroyed(*unit);
     };
     f.cities.DelayedDestroy(&settler);
     check(!f.host.IsAlive(0) && f.host.IsAlive(1) && processor.ActivePlayer() == 1 &&
@@ -239,7 +238,7 @@ void test_alive() {
     f.processor.alive_order.clear();
     host.SetAlive(0, false);
     check(f.processor.alive_order == f.game.lists.alive, "unchanged state still rebuilds lists");
-    auto unsubscribe = host.SubscribePlayer([&](const victory::Player& player) {
+    auto unsubscribe = host.SubscribePlayer([&](const Victory::Player& player) {
         check(&player == zero && player.alive && !p.needs_activation &&
               p.turn_complete && p.automation_processed && f.completions == 4 &&
               f.transfers.alive.at(0) == &city.faith, "revival precedes player signal");
@@ -266,19 +265,19 @@ void test_defeat() {
     auto* unit = f.grants.Create(0, 1);
     auto* pending = f.grants.Create(0, 0);
     f.cities.DelayedDestroy(pending);
-    f.cities.dispatch = [&](found_city::Step step, Record*, init::StartingUnit* u, Id) {
-        if (step != found_city::Step::delayed_death) return;
+    f.cities.dispatch = [&](FoundCity::Step step, GameCore::City::Instance*, GameCore::Unit::Instance* u, Id) {
+        if (step != FoundCity::Step::delayed_death) return;
         check(!host.IsAlive(0) && u == unit && first.identity.occupied, "delay after death");
         f.trace.emplace_back("unit");
     };
-    host.city_ceded = [&](Id previous, const Record& city) {
+    host.city_ceded = [&](Id previous, const GameCore::City::Instance& city) {
         check(previous == 0 && !city.identity.occupied && &city == f.transfers.Find(city.key),
               "ceded dispatch follows occupancy report");
         f.trace.push_back("ceded" + std::to_string(city.key.owner));
     };
-    congress::Manager session;
-    diplomacy::Manager diplomacy;
-    emergency::Manager emergencies{session, diplomacy};
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
+    GameCore::Emergency::Manager emergencies{session, diplomacy};
     auto& emergency = emergencies.add(1, 2);
     emergency.members = {0, 2, 0};
     host.emergencies = &emergencies;
@@ -336,7 +335,7 @@ void test_liberation() {
     check(f.trace == std::vector<std::string>{"configuration", "alive", "production", "report"},
           "only first liberation revives");
     h.SetAlive(0, false);
-    Record stale{{0, 45}, f.grants.State(0).religion};
+    GameCore::City::Instance stale{{0, 45}, f.grants.State(0).religion};
     h.report_revived = [&](Id owner, Hash type) {
         check(owner == 0 && type == 9, "forward supplied subtype");
         f.trace.emplace_back("missing");
@@ -350,7 +349,7 @@ void test_liberation_command() {
     auto& w = f.transfers;
     f.cities.plots.resize(f.map.GetPlotCount());
     f.cities.center_district = 0;
-    f.cities.workers = [](Record& city) {
+    f.cities.workers = [](GameCore::City::Instance& city) {
         WorkerInputs inputs{city.key};
         inputs.food_surplus_q8 = [] { return 0; };
         return inputs;
@@ -358,26 +357,26 @@ void test_liberation_command() {
     w.RefreshViews();
     w.loyalty.front().martial_law_modifier = 4;
     const Id previous = w.loyalty.front().id;
-    auto* city = f.cities.Create(0, {previous, false, false, city_transfer::combat}, {14, 8}, false);
+    auto* city = f.cities.Create(0, {previous, false, false, CityTransfer::combat}, {14, 8}, false);
     check(city && previous != 0, "capture for liberation");
-    city_transfer::SetOwnerBeforeOccupation(*city, previous);
+    CityTransfer::SetOwnerBeforeOccupation(*city, previous);
     w.state(*city).activation.SetJustConqueredFrom(previous);
     f.host.SetAlive(previous, false);
     bool revived = false;
-    w.effects.signal = [&](city_transfer::Step step, Record& result, Id actor) {
-        if (step != city_transfer::Step::liberated) return;
+    w.effects.signal = [&](CityTransfer::Step step, GameCore::City::Instance& result, Id actor) {
+        if (step != CityTransfer::Step::liberated) return;
         check(actor == 0 && !f.host.IsAlive(previous) && !w.pressure.find(previous) &&
               w.pressure.player(previous).martial_law_modifier == 4 && result.key.owner == previous &&
-              city_transfer::GetLiberator(result) == actor, "liberated owner exists before revival");
+              CityTransfer::GetLiberator(result) == actor, "liberated owner exists before revival");
         f.host.OnCityLiberated(previous, actor, &result);
         revived = true;
     };
     f.processor.players[0].active = true;
-    city_command_requests::World live{w};
-    city_command_requests::Request request;
-    check(live.handlers.MakeRequest(CityCommand::destroy, {{{city_command_requests::key::directive, 0}},
+    CityCommandRequests::World live{w};
+    CityCommandRequests::Request request;
+    check(live.handlers.MakeRequest(CityCommand::destroy, {{{CityCommandRequests::Key::directive, 0}},
           {f.grants}}, request), "liberation request");
-    city_command_requests::Message({0, 2, city->key.id}, request).Execute(live);
+    GameCore::Messages::CityCommand({0, 2, city->key.id}, request).Execute(live);
     const auto* capital = f.host.GetCapitalCity(previous);
     check(revived && f.host.IsAlive(previous) && capital && capital->buildings.HasBuilding(0) &&
           w.pressure.find(previous) && w.pressure.inactive.empty() &&
@@ -391,11 +390,11 @@ void test_spies() {
     const PromotionUnitType types[] = {{7, 0}};
     const PromotionType promotions[] = {{7}, {7, {0}}};
     PlayerPromotions player{f.gameplay, 5, types, promotions};
-    init::StartingUnit spy{1, 0, 42};
+    GameCore::Unit::Instance spy{1, 0, 42};
     spy.citizen_name = 6;
     spy.promotions = {1, 0};
     bool can_promote = true, notify = true;
-    UnitExperience xp{spy, spy.health, player, can_promote, notify};
+    GameCore::Unit::Experience xp{spy, spy.health, player, can_promote, notify};
     xp.level = 4;
     xp.points = 9;
     auto& held = h.captivity[0];
@@ -424,7 +423,7 @@ void test_spies() {
     held.spies.push_back(saved);
     spy.citizen_name = -1;
     SpyUnit restored{xp};
-    PlayerEspionage recipient{1};
+    GameCore::Player::Espionage recipient{1};
     h.espionage[1] = &recipient;
     int returned = 0;
     recipient.init_unit = [&](Id owner, PlotCoord pos, Hash type, bool flag) -> SpyUnit* {
@@ -447,25 +446,25 @@ void test_spies() {
 void test_turn_limit() {
     Fixture f;
     auto& begin = f.game.GetSignals().player_turn_start;
-    victory::GameTurnMaxReached missing(nullptr, begin);
+    GameEffects::Requirements::GameTurnMaxReached missing(nullptr, begin);
     check(!missing.IsActive() && missing.GetInstanceId() == -1 && !missing.GetDefinition() &&
           begin.Empty(), "turn limit construction leaves begin signal unbound");
-    check(missing.Test() == requirements::NotMet, "missing game interface");
-    auto limit = std::make_shared<victory::GameTurnMaxReached>(&f.game, begin);
-    check(limit->Initialize({std::make_shared<requirements::Definition>()}) &&
-          limit->IsTurnLimitReached() == requirements::NeverMet, "unlimited turns");
+    check(missing.Test() == GameEffects::RequirementState::NotMet, "missing game interface");
+    auto limit = std::make_shared<GameEffects::Requirements::GameTurnMaxReached>(&f.game, begin);
+    check(limit->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>()}) &&
+          limit->IsTurnLimitReached() == GameEffects::RequirementState::NeverMet, "unlimited turns");
     f.config.turn_limit = 0xdef9f0af;
     f.game.max_turns = -2;
-    check(limit->Test() == requirements::NeverMet, "negative end turn");
+    check(limit->Test() == GameEffects::RequirementState::NeverMet, "negative end turn");
     f.game.max_turns = 4;
     f.processor.turn = 4;
     limit->OnGameTurnIncremented();
-    check(limit->GetState() == requirements::NotMet, "turn before deadline");
+    check(limit->GetState() == GameEffects::RequirementState::NotMet, "turn before deadline");
     f.processor.turn = 5;
     begin.Emit(3);
-    check(limit->GetState() == requirements::AlwaysMet, "any player begin at deadline");
+    check(limit->GetState() == GameEffects::RequirementState::AlwaysMet, "any player begin at deadline");
     f.processor.turn = 6;
-    check(limit->Test() == requirements::AlwaysMet, "turn after deadline");
+    check(limit->Test() == GameEffects::RequirementState::AlwaysMet, "turn after deadline");
     limit.reset();
     int queries = 0;
     f.config.turn_from_date = [&](auto...) { ++queries; return 0; };
@@ -478,8 +477,8 @@ void test_time_defeat() {
     auto& h = f.host;
     auto& manager = f.victory;
     manager.Uninitialize();
-    h.defeats.push_back({init::MakeHash("DEFEAT_TIME"), true, true});
-    h.victories.push_back({init::MakeHash("VICTORY_SCORE"), true, false});
+    h.defeats.push_back({GameCore::Utilities::MakeHash("DEFEAT_TIME"), true, true});
+    h.victories.push_back({GameCore::Utilities::MakeHash("VICTORY_SCORE"), true, false});
     f.game.victory = &manager;
     f.config.turn_limit = 0xdef9f0af;
     f.game.max_turns = 9;
@@ -494,8 +493,8 @@ void test_time_defeat() {
     const auto set = manager.GetDefeatRequirements(1, -1);
     check(set && !set->IsMet(), "score disabled allows time defeat");
     std::vector<Id> losses;
-    h.report = [&](victory::Event event, Id player, Id defeat) {
-        check(event == victory::Event::PlayerDefeated && defeat == 1 && !h.IsAlive(player),
+    h.report = [&](Victory::Event event, Id player, Id defeat) {
+        check(event == Victory::Event::PlayerDefeated && defeat == 1 && !h.IsAlive(player),
               "time defeat reaches life change before report");
         losses.push_back(player);
     };
@@ -515,34 +514,33 @@ void test_diplomatic_victory() {
     auto& points = host.diplomatic_points;
     auto& begin = f.game.GetSignals().player_turn_start;
     auto& manager = f.victory;
-    const requirements::Parameters params{std::make_shared<requirements::Definition>()};
-    using victory::TeamDiplomaticVictory;
+    const Requirements::Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>()};
     Id current = 1, total = 2;
-    TeamDiplomaticVictory invalid(f.game, -1, begin, points);
+    GameEffects::Requirements::TeamDiplomaticVictory invalid(f.game, -1, begin, points);
     check(!invalid.IsActive() && invalid.GetInstanceId() == -1 && !invalid.GetDefinition() &&
           begin.Empty(), "diplomatic victory starts detached");
-    check(!invalid.OnInitialize(params) && invalid.Test() == requirements::NeverMet &&
+    check(!invalid.OnInitialize(params) && invalid.Test() == GameEffects::RequirementState::NeverMet &&
           !invalid.GetProgress(current, total) && current == 1 && total == 2,
           "unresolved team rejects setup and leaves progress alone");
-    TeamDiplomaticVictory absent(f.game, 9, begin, points);
-    check(absent.Initialize(params) && absent.Test() == requirements::NotMet &&
+    GameEffects::Requirements::TeamDiplomaticVictory absent(f.game, 9, begin, points);
+    check(absent.Initialize(params) && absent.Test() == GameEffects::RequirementState::NotMet &&
           !absent.GetProgress(current, total) && current == 1 && total == 2,
           "missing list does not mean permanent failure");
     f.game.EditTeamPlayers(9);
     check(absent.GetProgress(current, total) && !current && total == 20 &&
-          absent.Test() == requirements::NotMet, "empty list has zero progress");
+          absent.Test() == GameEffects::RequirementState::NotMet, "empty list has zero progress");
 
-    congress::Manager session;
+    GameCore::Congress::Manager session;
     session.alive_majors = {0, 1};
     auto& first = session.players[0];
     auto& second = session.players[1];
     second.id = 1;
     first.id = 0;
-    stats::Stats a{f.grants.State(0).treasury, first}, b{f.grants.State(1).treasury, second};
+    GameCore::Player::Stats a{f.grants.State(0).treasury, first}, b{f.grants.State(1).treasury, second};
     first.statistics = &a;
     second.statistics = &b;
-    city_transfer::Player teammate0{f.transfers, 0}, teammate1{f.transfers, 1};
-    city_transfer::Roster roster0{teammate0}, roster1{teammate1};
+    CityTransfer::Player teammate0{f.transfers, 0}, teammate1{f.transfers, 1};
+    CityTransfer::Roster roster0{teammate0}, roster1{teammate1};
     roster0.grants.statistics = &a;
     roster1.grants.statistics = &b;
     check(points.DiplomaticVictoryPointsRequired() == 20, "stock diplomatic threshold");
@@ -558,14 +556,14 @@ void test_diplomatic_victory() {
     check(points.DiplomaticVictoryPointsRequired() == -1, "signed threshold read without clamping");
     points.required = 0;
     {
-        TeamDiplomaticVictory rule(f.game, 0, begin, points);
+        GameEffects::Requirements::TeamDiplomaticVictory rule(f.game, 0, begin, points);
         check(rule.Initialize(params) && rule.GetProgress(current, total) && !current && !total &&
-              rule.Test() == requirements::NotMet, "negative fractional points floor, display starts at zero");
+              rule.Test() == GameEffects::RequirementState::NotMet, "negative fractional points floor, display starts at zero");
         points.required = 20;
         a.ChangeDiplomaticVictoryPoints() = 11 * 256;
         b.ChangeDiplomaticVictoryPoints() = 20 * 256 - 1;
         check(rule.GetProgress(current, total) && current == 19 && total == 20 &&
-              rule.Test() == requirements::NotMet, "living maximum, no sum or round up");
+              rule.Test() == GameEffects::RequirementState::NotMet, "living maximum, no sum or round up");
         a.ChangeDiplomaticVictoryPoints() = 20 * 256;
         rule.OnDiplomaticVPEarned(-1);
         rule.OnDiplomaticVPEarned(2);
@@ -576,24 +574,24 @@ void test_diplomatic_victory() {
     roster0.grants.statistics = nullptr;
     begin.Emit(0); // A stale listener would require the missing stats.
     bool missing_rejected = false;
-    try { (void)TeamDiplomaticVictory(f.game, 0, begin, points).Test(); }
+    try { (void)GameEffects::Requirements::TeamDiplomaticVictory(f.game, 0, begin, points).Test(); }
     catch (const std::logic_error&) { missing_rejected = true; }
     check(missing_rejected, "living teammate without statistics cannot silently contribute zero");
     roster0.grants.statistics = &a;
     a.ChangeDiplomaticVictoryPoints() = 0;
     manager.Uninitialize();
-    host.victories.push_back({init::MakeHash("VICTORY_DIPLOMATIC"), true, false});
+    host.victories.push_back({GameCore::Utilities::MakeHash("VICTORY_DIPLOMATIC"), true, false});
     manager.Initialize();
     manager.InitializePlayer(*host.GetValidPlayer(0));
     check(manager.GetVictoryProgress(0, 0, current, total) && current == 19 && total == 20,
           "stock diplomatic set reads live Congress points");
-    session.segment = world::Congress::regular;
+    session.segment = World::Congress::regular;
     session.definitions = {{0, 0x81234567}};
     auto& resolution = session.resolutions.emplace_back(0);
     resolution.target->FindResolutionOptions(session);
     for (const int player : session.alive_majors) {
         check(session.SubmitResolutionVotes(player, 0, 1) &&
-              session.SubmitResolutionDecisionFromUi(player, 0, congress::TargetKind::player, 1, 1),
+              session.SubmitResolutionDecisionFromUi(player, 0, Congress::TargetKind::player, 1, 1),
               "explicit votes for the same target");
     }
     session.OnPhaseEnded();
@@ -613,23 +611,23 @@ void test_diplomatic_victory() {
 // Real player managers, stock score categories and a shared Congress record.
 // The test supplies the starting roster, votes, era awards and completion requests.
 struct VictoryTurns : Fixture {
-    components::Context context;
-    components::Game registry{context, {}};
+    Components::Context context;
+    Components::Game registry{context, {}};
     init::WorldEffects world_effects{game};
     WorldTurnManager rounds{.gameplay = gameplay, .effects = world_effects, .game = &game};
-    score::Eras scores;
-    great_people::GreatPeople people;
-    eras::EraSignals era_events;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    congress::Manager session;
+    Score::Eras scores;
+    GameCore::Game::GreatPeople people;
+    Eras::EraSignals era_events;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Congress::Manager session;
     struct Participant {
-        city_transfer::Player owner;
-        city_transfer::Roster roster{owner};
-        influence::PlayerInfluence influence;
-        PlayerResources resources{Economic{100}, {}};
-        score::Player inputs;
-        score::Scoring score{inputs};
-        stats::Stats stats;
+        CityTransfer::Player owner;
+        CityTransfer::Roster roster{owner};
+        GameCore::Player::Influence influence;
+        GameCore::Player::Resources resources{Economic{100}, {}};
+        Score::Player inputs;
+        GameCore::Player::Scoring score{inputs};
+        GameCore::Player::Stats stats;
         PlayerUpkeep upkeep;
 
         Participant(VictoryTurns& f, Id id)
@@ -663,7 +661,7 @@ struct VictoryTurns : Fixture {
         game.victory = &victory;
         game.InitializePlayerManager();
         for (Id id : {0, 1, 2}) {
-            config.slots[id] = init::Slot{3, 123, Hash(300 + id), init::major, id == 1 ? 1 : 4};
+            config.slots[id] = GameCore::Configuration::Player::Instance{3, 123, Hash(300 + id), init::major, id == 1 ? 1 : 4};
             check(game.ManagerInitializePlayer(id, 0), "turn fixture allocates humans");
             participants.try_emplace(id, *this, id);
         }
@@ -675,8 +673,8 @@ struct VictoryTurns : Fixture {
         ages.choices[2].active = {0};
         config.turn_limit = 0xdef9f0af;
         game.max_turns = limit;
-        host.victories = {{init::MakeHash("VICTORY_SCORE"), true, false},
-                          {init::MakeHash("VICTORY_DIPLOMATIC"), true, false}};
+        host.victories = {{GameCore::Utilities::MakeHash("VICTORY_SCORE"), true, false},
+                          {GameCore::Utilities::MakeHash("VICTORY_DIPLOMATIC"), true, false}};
         auto& signals = game.GetSignals();
         signals.turn_started.Subscribe([&](Hash turn) {
             check(processor.phase == -1 && processor.ActivePlayer() == -1 && rounds.timeline_initialized,
@@ -697,8 +695,8 @@ struct VictoryTurns : Fixture {
                   ages.choices[2].active.empty(), "winner and final-era cleanup visible on the same signal");
             winners.emplace_back(team, type);
         });
-        host.report = [&](victory::Event event, Id team, Id type) {
-            check(event == victory::Event::TeamWon && winners == std::vector{std::pair{team, type}},
+        host.report = [&](Victory::Event event, Id team, Id type) {
+            check(event == Victory::Event::TeamWon && winners == std::vector{std::pair{team, type}},
                   "winner signal precedes report");
         };
     }
@@ -823,12 +821,12 @@ void test_diplomatic_turns() {
     check(f.winners.empty() && f.progress(4, 1, 19, 20), "fractional points stay below threshold");
     auto& session = f.session;
     session.alive_majors = f.game.GetAliveMajorIDs();
-    session.segment = world::Congress::regular;
+    session.segment = World::Congress::regular;
     session.definitions = {{0, 0x81234567}};
     session.resolutions.emplace_back(0).target->FindResolutionOptions(session);
     for (auto id : session.alive_majors)
         check(session.SubmitResolutionVotes(id, 0, 1) &&
-              session.SubmitResolutionDecisionFromUi(id, 0, congress::TargetKind::player, 1, 1),
+              session.SubmitResolutionDecisionFromUi(id, 0, Congress::TargetKind::player, 1, 1),
               "explicit votes for a shared target");
     session.OnPhaseEnded();
     f.begin_round();
@@ -842,10 +840,10 @@ void test_diplomatic_turns() {
 void test_time_defeat_turns() {
     VictoryTurns f{1};
     f.host.victories.front().configured = false;
-    f.host.defeats.push_back({init::MakeHash("DEFEAT_TIME"), true, true});
+    f.host.defeats.push_back({GameCore::Utilities::MakeHash("DEFEAT_TIME"), true, true});
     std::vector<Id> defeated;
-    f.host.report = [&](victory::Event event, Id player, Id defeat) {
-        check(event == victory::Event::PlayerDefeated && defeat == 1 && !f.host.IsAlive(player),
+    f.host.report = [&](Victory::Event event, Id player, Id defeat) {
+        check(event == Victory::Event::PlayerDefeated && defeat == 1 && !f.host.IsAlive(player),
               "deadline signals a loss after roster removal");
         defeated.push_back(player);
     };
@@ -885,19 +883,19 @@ void test_victory() {
     f.trace.clear();
     p.local_player = 1;
     check(h.GetLocalPlayer() == 1, "player manager reads the live scheduler local player");
-    diplomacy::PlayerDiplomacy observer;
+    GameCore::Player::Diplomacy observer;
     observer.met[0] = observer.at_war[0] = true;
     f.transfers.diplomacy[1].relations = &observer;
     settler->operations.location = {4, 7};
-    h.notify_defeat = [&](const victory::DefeatNotice& notice) {
+    h.notify_defeat = [&](const Victory::DefeatNotice& notice) {
         check(h.IsAlive(0) && f.victory.GetDefeatRequirements(0, 0) &&
-              notice == victory::DefeatNotice{1, victory::DefeatNotice::Kind::Known,
+              notice == Victory::DefeatNotice{1, Victory::DefeatNotice::Kind::Known,
                                               {4, 7}, 0, true, false},
               "delayed settler location reaches observer before elimination");
         f.trace.emplace_back("notice");
     };
-    h.report = [&](victory::Event e, Id owner, Id type) {
-        check(e == victory::Event::PlayerDefeated && owner == 0 && !type &&
+    h.report = [&](Victory::Event e, Id owner, Id type) {
+        check(e == Victory::Event::PlayerDefeated && owner == 0 && !type &&
               !f.victory.GetDefeatRequirements(0, owner), "victory requirements released");
         f.trace.emplace_back("defeat");
     };
@@ -905,8 +903,8 @@ void test_victory() {
         check(!from && to == 1 && statement == 0x07ad627c, "local war session");
         f.trace.emplace_back("session");
     };
-    f.cities.dispatch = [&](found_city::Step step, Record*, init::StartingUnit* unit, Id) {
-        if (step == found_city::Step::delayed_death) h.UnitDestroyed(*unit);
+    f.cities.dispatch = [&](FoundCity::Step step, GameCore::City::Instance*, GameCore::Unit::Instance* unit, Id) {
+        if (step == FoundCity::Step::delayed_death) h.UnitDestroyed(*unit);
     };
     f.cities.DelayedDestroy(settler);
     h.UnitDestroyed(*settler);
@@ -920,8 +918,8 @@ void test_victory() {
     auto& city = f.city(0);
     h.OnCityLiberated(0, 1, &city);
     auto& extra = f.city(0);
-    f.transfers.effects.signal = [&](city_transfer::Step step, Record& victim, Id) {
-        if (step == city_transfer::Step::destroying) h.CityDestroyed(victim);
+    f.transfers.effects.signal = [&](CityTransfer::Step step, GameCore::City::Instance& victim, Id) {
+        if (step == CityTransfer::Step::destroying) h.CityDestroyed(victim);
     };
     f.transfers.Destroy(&extra);
     check(h.IsAlive(0), "remaining city blocks defeat");

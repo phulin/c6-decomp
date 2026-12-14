@@ -32,15 +32,15 @@ bool CityGrantHero::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x24d1fb0
-CityGrantHero::CityGrantHero(c6::modifiers::WorldBindings& bindings)
+CityGrantHero::CityGrantHero(Simulation::Modifiers::WorldBindings& bindings)
     : data_(bindings) {}
 
 // Linux XP2 RVA 0x2433ba0
 CityGrantHero::~CityGrantHero() = default;
 
 // Linux XP2 RVA 0x235ec80
-bool CityGrantHero::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool CityGrantHero::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     m_HeroClassType = static_cast<GameCore::HeroClassTypes>(
         args.GetDefinitionIndex("HeroClassType", data_.hero_classes, UINT32_MAX));
     m_LocationBuildingType = static_cast<GameCore::BuildingTypes>(-1);
@@ -56,7 +56,7 @@ bool CityGrantHero::Initialize(const c6::modifiers::Definition& definition) {
 }
 
 // Linux XP2 RVA 0x235ed30
-bool CityGrantHero::Apply(c6::found_city::Record& city) {
+bool CityGrantHero::Apply(GameCore::City::Instance& city) {
     auto* manager = data_.terrain.world.build.game.grants.hero_manager;
     if (manager) manager->CreateHero(city.GetOwner(), static_cast<int>(m_HeroClassType),
                                      city.GetLocation(), static_cast<int>(m_LocationBuildingType));
@@ -64,6 +64,6 @@ bool CityGrantHero::Apply(c6::found_city::Record& city) {
 }
 
 // Linux XP2 RVA 0x235ed80
-bool CityGrantHero::Remove(c6::found_city::Record&) { return false; }
+bool CityGrantHero::Remove(GameCore::City::Instance&) { return false; }
 
 } // namespace GameEffects::Effects

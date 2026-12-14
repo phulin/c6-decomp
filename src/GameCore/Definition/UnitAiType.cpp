@@ -1,12 +1,12 @@
 #include "GameCore/Definition/UnitAiType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221c640
 void UnitAiType::SetAiType(const char* aiType) {
     m_AiType = aiType ? aiType : "";
-    m_AiTypeHash = aiType ? c6::initialization::MakeHash(aiType) : 0;
+    m_AiTypeHash = aiType ? GameCore::Utilities::MakeHash(aiType) : 0;
 }
 
 // Linux XP2 RVA 0x22755f0

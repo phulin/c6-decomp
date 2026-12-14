@@ -59,7 +59,7 @@ int32_t IPlayerVisibility::lIsVisible(lua_State* L) {
 int32_t IPlayerVisibility::lGetState(lua_State* L) {
     auto& host = ScriptMapBindings::Get(L);
     const auto* view = GetVisibilityInstance(L, host.PlayerID(GetInstance(L, 1)));
-    c6::PlotCoord location{};
+    Simulation::PlotCoord location{};
     int next;
     const bool valid = view && Utility::GetPlotLocation(L, &location, 2, 0, &next) &&
                        location.IsValid() && view->IsValid(location);

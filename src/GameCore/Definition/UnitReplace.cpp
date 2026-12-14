@@ -1,12 +1,12 @@
 #include "GameCore/Definition/UnitReplace.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221de70
 void UnitReplace::SetCivUniqueUnitType(const char* civUniqueUnitType) {
     m_CivUniqueUnitType = civUniqueUnitType ? civUniqueUnitType : "";
-    m_CivUniqueUnitTypeHash = civUniqueUnitType ? c6::initialization::MakeHash(civUniqueUnitType) : 0;
+    m_CivUniqueUnitTypeHash = civUniqueUnitType ? GameCore::Utilities::MakeHash(civUniqueUnitType) : 0;
 }
 
 // Linux XP2 RVA 0x221deb0

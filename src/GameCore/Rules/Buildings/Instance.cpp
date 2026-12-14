@@ -1,10 +1,10 @@
 #include "GameCore/Rules/Buildings/Instance.hpp"
 #include "Serialization/MessageStream.hpp"
 
-namespace c6::rules::buildings {
+namespace GameCore::Rules::Buildings {
 
 // Linux XP2 RVA 0x26ac030
-shared::Instance::Instance() = default;
+Shared::Instance::Instance() = default;
 
 // Linux XP2 RVA 0x2bd3f40
 Instance* Get(const std::unique_ptr<Instance>& owner) { return owner.get(); }
@@ -34,9 +34,9 @@ void Instance::InitializePostLoad() {}
 void Instance::Uninitialize(std::unique_ptr<Instance>& owner) { owner.reset(); }
 
 // Linux XP2 RVA 0x2bd3fb0
-void Instance::Read(std::istream& input) { message_stream::Read(input, last_read_version); }
+void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }
 
 // Linux XP2 RVA 0x2bd3fc0
 void Instance::Write(std::ostream&) {}
 
-} // namespace c6::rules::buildings
+} // namespace GameCore::Rules::Buildings

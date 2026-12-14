@@ -21,7 +21,7 @@ bool Instance::IsPillaged() const {
 }
 
 // Linux XP2 RVA 0x2715cf0
-c6::PlotCoord Instance::GetLocation() const {
+Simulation::PlotCoord Instance::GetLocation() const {
     return m_kConstants.m_kLocation;
 }
 

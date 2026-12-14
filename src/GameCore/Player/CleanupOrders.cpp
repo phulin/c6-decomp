@@ -5,9 +5,9 @@
 
 #include <stdexcept>
 
-namespace c6::cleanup_orders {
+namespace Simulation::CleanupOrders {
 namespace {
-StartingUnit& actor(World& world, const ops::Manager& manager) {
+GameCore::Unit::Instance& actor(World& world, const GameCore::Unit::Operations::Manager& manager) {
     auto& player = world.build.game.grants.players.at(manager.context.owner);
     auto& unit = player.units.at(manager.context.unit_id);
     if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
@@ -22,7 +22,7 @@ const Property* section_value(const Property* section, Hash key) {
     return container ? container->FindVariant(key) : nullptr;
 }
 
-const initialization::Player* valid_player(const World& world, Id id) {
+const GameCore::Player::Instance* valid_player(const World& world, Id id) {
     if (!world.build.yields.players.GetValidPlayer(id)) return nullptr;
     return world.build.game.grants.game.GetPlayer(id);
 }
@@ -116,12 +116,16 @@ void World::RefreshWorker(WorkerPlot& worker) const {
     worker.allowed_to_work_fallout = worker.fallout && IsAllowedToWorkFallout(worker.owner, plot->index);
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x238d670
-bool PlotHasFallout::OnInitialize(const requirements::Parameters&) {
-    stop_changed = subscribe_changed([this](PlotCoord p, Id turns, Id prevents) {
+bool PlotHasFallout::OnInitialize(const Simulation::Requirements::Parameters&) {
+    stop_changed = subscribe_changed([this](Simulation::PlotCoord p, Simulation::CleanupOrders::Id turns, Simulation::CleanupOrders::Id prevents) {
         OnFalloutChanged(p, turns, prevents);
     });
-    stop_moved = subscribe_moved([this](const StartingUnit& actor, PlotCoord from, PlotCoord to) {
+    stop_moved = subscribe_moved([this](const GameCore::Unit::Instance& actor, Simulation::PlotCoord from, Simulation::PlotCoord to) {
         OnUnitMoved(actor, from, to);
     });
     return true;
@@ -135,57 +139,61 @@ PlotHasFallout::~PlotHasFallout() {
 }
 
 // Linux XP2 RVA 0x238d850
-requirements::State PlotHasFallout::Test() {
+GameEffects::RequirementState PlotHasFallout::Test() {
     const auto* subject = plot(GetSubject());
-    if (!subject) return requirements::NotMet;
+    if (!subject) return GameEffects::RequirementState::NotMet;
     const auto* fallout = game(GetContext());
-    return fallout && fallout->HasFallout(subject->index) ? requirements::Met : requirements::NotMet;
+    return fallout && fallout->HasFallout(subject->index) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238d8d0
-void PlotHasFallout::OnFalloutChanged(PlotCoord location, Id, Id) {
+void PlotHasFallout::OnFalloutChanged(Simulation::PlotCoord location, Simulation::CleanupOrders::Id, Simulation::CleanupOrders::Id) {
     const auto* subject = plot(GetSubject());
     if (subject && subject->location == location) Invalidate();
 }
 
 // Linux XP2 RVA 0x238d930
-void PlotHasFallout::OnUnitMoved(const StartingUnit& moved, PlotCoord, PlotCoord) {
-    const initialization::Occupant id{moved.owner, moved.id};
+void PlotHasFallout::OnUnitMoved(const GameCore::Unit::Instance& moved, Simulation::PlotCoord, Simulation::PlotCoord) {
+    const Simulation::Initialization::Occupant id{moved.owner, moved.id};
     if (unit(GetContext()) == id) Invalidate();
     if (unit(GetSubject()) == id) Invalidate();
 }
 
+} // namespace GameEffects::Requirements
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d99f20
-Hash ClearContamination::GetOperationHash() { return 0x9582ab1e; }
+Simulation::CleanupOrders::Hash ClearContamination::GetOperationHash() { return 0x9582ab1e; }
 
 // Linux XP2 RVA 0x2d99c60
-ClearContamination::ClearContamination(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+ClearContamination::ClearContamination(Simulation::CleanupOrders::World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2d99bf0
-std::unique_ptr<ClearContamination> ClearContamination::Create(World& world) {
+std::unique_ptr<ClearContamination> ClearContamination::Create(Simulation::CleanupOrders::World& world) {
     return std::make_unique<ClearContamination>(world);
 }
 
 // Linux XP2 RVA 0x2d99bc0
-bool ClearContamination::Register(unit_operations::Registry& registry, World& world) {
+bool ClearContamination::Register(Simulation::UnitOperations::Registry& registry, Simulation::CleanupOrders::World& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2d99c30
-Id ClearContamination::GetOperationType(const ops::Context& context) {
+Simulation::CleanupOrders::Id ClearContamination::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d99f00
-ops::Request ClearContamination::MakeRequest(const ops::Context& context) {
-    return ops::Request{ops::Operation{GetOperationType(context)}};
+Simulation::SkipTurn::Request ClearContamination::MakeRequest(const Simulation::SkipTurn::Context& context) {
+    return Simulation::SkipTurn::Request{Simulation::SkipTurn::Operation{GetOperationType(context)}};
 }
 
 // Linux XP2 RVA 0x2d99c90
-bool ClearContamination::CanStart(const ops::Manager& manager, const ops::Operation&,
-                                   std::optional<PlotCoord> location, bool) const {
-    const auto& unit = actor(world, manager);
-    if (builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove())
+bool ClearContamination::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&,
+                                   std::optional<Simulation::PlotCoord> location, bool) const {
+    const auto& unit = Simulation::CleanupOrders::actor(world, manager);
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove())
         return false;
     const auto* plot = location ? world.fallout.map.GetPlot(*location) : nullptr;
     if (!plot || !world.fallout.HasFallout(plot->index)) return false;
@@ -194,11 +202,11 @@ bool ClearContamination::CanStart(const ops::Manager& manager, const ops::Operat
 }
 
 // Linux XP2 RVA 0x2d99d20
-void ClearContamination::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
-    auto& unit = actor(world, manager);
+void ClearContamination::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
+    auto& unit = Simulation::CleanupOrders::actor(world, manager);
     if (world.ObserverCanSeePlayer(unit.owner))
-        manager.Send({ops::EventType(0xb6b48d9c), 0, unit.operations.location.x, unit.operations.location.y});
-    manager.Send({ops::EventType::started, GetHash(), 0});
+        manager.Send({Simulation::SkipTurn::EventType(0xb6b48d9c), 0, unit.operations.location.x, unit.operations.location.y});
+    manager.Send({Simulation::SkipTurn::EventType::started, GetHash(), 0});
     const auto owner = unit.owner;
     const auto* plot = world.fallout.map.GetPlot(unit.operations.location);
     if (!plot) throw std::invalid_argument("Clear Contamination requires a placed unit");
@@ -206,22 +214,22 @@ void ClearContamination::Start(ops::Manager& manager, const ops::Node&, ops::Sta
 
     world.fallout.RemoveFallout(plot->index);
     if (world.local_visibility.IsVisible(unit.operations.location)) {
-        manager.Send({ops::EventType(0x981a9186), 0x4250ab4f});
+        manager.Send({Simulation::SkipTurn::EventType(0x981a9186), 0x4250ab4f});
         if (world.cleared) world.cleared(unit, *plot, owner);
     }
-    builder::ChangeBuildCharges(unit, -1, manager.effects);
-    if (builder::GetBuildCharges(unit) > 0) {
+    Simulation::Builder::ChangeBuildCharges(unit, -1, manager.effects);
+    if (Simulation::Builder::GetBuildCharges(unit) > 0) {
         auto& grants = world.build.game.grants;
         grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
-    } else if (!fortify::IsCombat(manager.unit)) {
-        manager.Send({ops::EventType(0xc1300ee7), 0, 0});
+    } else if (!Simulation::Fortify::IsCombat(manager.unit)) {
+        manager.Send({Simulation::SkipTurn::EventType(0xc1300ee7), 0, 0});
         world.build.game.DelayedDestroy(&unit);
     }
     data.action = true;
 }
 
 // Linux XP2 RVA 0x2dab330
-Hash Retrain::GetOperationHash() { return 0x41df0e9f; }
+Simulation::CleanupOrders::Hash Retrain::GetOperationHash() { return 0x41df0e9f; }
 
 // Linux XP2 RVA 0x2dab290
 Retrain::Retrain() : BaseHandler(GetOperationHash()) {}
@@ -230,44 +238,37 @@ Retrain::Retrain() : BaseHandler(GetOperationHash()) {}
 std::unique_ptr<Retrain> Retrain::Create() { return std::make_unique<Retrain>(); }
 
 // Linux XP2 RVA 0x2dab1f0
-bool Retrain::Register(unit_operations::Registry& registry) {
+bool Retrain::Register(Simulation::UnitOperations::Registry& registry) {
     return registry.Register(Create());
 }
 
 // Linux XP2 RVA 0x2dab260
-Id Retrain::GetOperationType(const ops::Context& context) {
+Simulation::CleanupOrders::Id Retrain::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dab2c0
-bool Retrain::CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const {
+bool Retrain::CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const {
     return false;
 }
 
 // Linux XP2 RVA 0x2dab2d0
-void Retrain::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+void Retrain::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     if (!manager.moves) throw std::invalid_argument("Retrain requires movement services");
-    manager.Send({ops::EventType::started, GetHash(), 0});
+    manager.Send({Simulation::SkipTurn::EventType::started, GetHash(), 0});
     manager.moves->player.FinishUnitMoves(manager.context.unit_id, manager.moves->reports);
     data.remove = data.action = true;
 }
-} // namespace c6::cleanup_orders
-
-namespace c6::cleanup_orders {
 
 // Linux XP2 RVA 0x2d99fd0
 ClearContamination::~ClearContamination() = default;
 
-} // namespace c6::cleanup_orders
-
-namespace c6::cleanup_orders {
-
 // Linux XP2 RVA 0x2dab340
 Retrain::~Retrain() = default;
 
-} // namespace c6::cleanup_orders
+} // namespace GameCore::Unit::Operations
 
-namespace c6::cleanup_orders {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238d650
 const char* PlotHasFallout::GetTypeName() { return "REQUIREMENT_PLOT_HAS_FALLOUT"; }
@@ -275,4 +276,4 @@ const char* PlotHasFallout::GetTypeName() { return "REQUIREMENT_PLOT_HAS_FALLOUT
 // Linux XP2 RVA 0x238d660
 void PlotHasFallout::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::cleanup_orders
+} // namespace GameEffects::Requirements

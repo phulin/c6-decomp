@@ -10,7 +10,7 @@ class CoastalLowlandDataHandler : public GameCore::Map::Terrain::CoastalLowlandD
 public:
     // XP2 declaration 0x2df22f0
     // DWARF: CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive);
-    CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, ::c6::FAutoArchive & kParentArchive);
+    CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, ::FAutoArchive & kParentArchive);
 };
 
 } // namespace GameCore::Map::Terrain

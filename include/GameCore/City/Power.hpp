@@ -8,16 +8,20 @@
 #include <optional>
 #include <span>
 
-namespace c6 {
+namespace Simulation {
 
 struct ResourceClimate;
 struct RegionalDistrict;
-namespace governors { struct Governors; }
+}
+
+namespace GameCore::Player { struct Governors; }
+
+namespace Simulation {
 
 struct PowerCity {
     WorkerCityID key;
     std::int32_t center;  // Map index.
-    CityPower& power;
+    GameCore::City::Power& power;
     PowerContext context;
 
     [[nodiscard]] static bool IsValidID(WorkerCityID key);
@@ -49,10 +53,10 @@ struct PowerNetwork {
     ResourceClimate& climate;
     std::span<const PowerCity> cities{};
     std::span<const PowerPlant> plants{};
-    const Map* map = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
     // Resolve a district by building plot. A missing district disqualifies the plant.
     std::function<const RegionalDistrict*(std::int32_t plot)> district{};
-    const governors::Governors* governors = nullptr;
+    const GameCore::Player::Governors* governors = nullptr;
     bool major = true;
     std::optional<std::int32_t> turn{};
     std::function<void(WorkerCityID target, std::int32_t resource)> signal{};
@@ -65,4 +69,4 @@ struct PowerNetwork {
     std::function<void(WorkerCityID target, std::int32_t required, std::int32_t supplied)> notify{};
 };
 
-}  // namespace c6
+}  // namespace Simulation

@@ -51,11 +51,11 @@ struct Damage : CityEndEffects {
 
 void exercise() {
     Fixture f;
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     py::Player mapped;
     f.yields.players.slots[1] = {1, &mapped};
-    religion::PlayerReligion owner{1};
+    GameCore::Player::Religion owner{1};
     auto& city = f.cities.players[1].cities.try_emplace(65538, WorkerCityID{1, 65538}, owner).first->second;
     city.identity.location = city.view.location = {1, 1};
     city.identity.always_loyal = 1;
@@ -65,17 +65,17 @@ void exercise() {
     city.gold.unit_faith.resize(2);
     city.gold.building_faith.resize(2);
     city.city.population = 2;
-    f.cities.workers = [](found_city::Record& c) {
+    f.cities.workers = [](GameCore::City::Instance& c) {
         return WorkerInputs{.city = c.key, .yields = c.citizens.focus, .food_surplus_q8 = [] { return 0; }};
     };
-    city_transfer::World transfers{f.cities};
+    CityTransfer::World transfers{f.cities};
     f.cities.transfers = &transfers;
     f.cities.identities = &transfers.pressure;
     Damage damage;
     transfers.damage = &damage;
     f.processor.turn = 37;
     std::vector<Hash> reports;
-    f.cities.city_report = [&](Hash event, NotificationTarget target) {
+    f.cities.city_report = [&](Hash event, GameCore::Player::ComponentID target) {
         check(target.id == city.GetID(), "report target");
         reports.push_back(event);
     };
@@ -96,12 +96,12 @@ void exercise() {
     f.cities.plots[7].district_id = district.id;
     f.yields.plots[7].owner = 1;
     std::array<ZoningDefinition, 1> definitions{{{.type = "test", .hash = 123, .cost = 10}}};
-    PlayerDistrictProduction player{definitions, {10}};
+    GameCore::Player::Districts player{definitions, {10}};
     player.districts.emplace(district.id, &district);
-    district_placement::World placement{f.land, definitions};
+    DistrictConstruction::World placement{f.land, definitions};
     placement.players[1] = &player;
     host.districts = &placement;
-    DistrictProduction production{player, f.yields, {&district}, 6, 25};
+    GameCore::City::Districts production{player, f.yields, {&district}, 6, 25};
     city.queue.effects.districts = &production;
     city.queue.district_multipliers_q8.assign(1, 256);
     city.queue.districts_q8.assign(1, 512);
@@ -205,22 +205,22 @@ void exercise() {
     check(damage.changes == std::vector<int>{37,99,100,0} && combat.last_turn_damaged == 37 && !garrison,
           "damage cap and current turn");
     check(city.faith.entries.size() == 1 && city.faith.entries[0].type == 3, "other religion removed");
-    namespace mod = c6::modifiers;
+    namespace mod = Simulation::Modifiers;
     f.game.turn_state(1).valid = true;
     f.game.player_to_index[1] = 1;
-    mod::events::Objects objects{f.cities, f.yields, {}};
-    mod::ModifierSystem modifiers;
+    mod::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::ModifierSystem modifiers;
     f.game.game_effects = &modifiers;
     host.objects = &objects;
     modifiers.SetNextModifierId(53);
-    auto definition = std::make_shared<mod::SimpleModifierDefinition>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->id = "district_housing";
     definition->type = 20;
     definition->owner_limit = 1;
     auto collection = std::make_shared<mod::CollectionFactory>();
     collection->type = 21;
     collection->create = [](const mod::Object& primary) {
-        auto list = std::make_shared<mod::Owner>();
+        auto list = std::make_shared<GameEffects::Collections::Owner>();
         list->Initialize(primary);
         return list;
     };
@@ -228,7 +228,7 @@ void exercise() {
     effect->type = 22;
     effect->create = [&](const mod::Definition&, const mod::Object& primary) {
         check(primary && primary == city.GetModifierObject(), "live modifier owner");
-        growth_effects::AdjustCityHousingPerDistrict housing;
+        GameEffects::Effects::AdjustCityHousingPerDistrict housing;
         housing.Initialize(512);
         mod::Effect change;
         change.apply = [housing, &city](const mod::Object& target, int) {
@@ -237,7 +237,7 @@ void exercise() {
         change.remove = [housing, &city](const mod::Object&, int) { return housing.Remove(city); };
         return change;
     };
-    modifiers.GetLibrary().Register(20, std::make_shared<mod::DynamicModifierFactory>(
+    modifiers.GetLibrary().Register(20, std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
         mod::Resolve{}, collection, effect));
     modifiers.AddModifierDefinition(definition);
     run(L, R"(

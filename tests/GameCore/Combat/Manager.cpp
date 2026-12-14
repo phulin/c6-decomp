@@ -15,7 +15,7 @@
 
 namespace {
 
-constexpr c6::DamageParameters ordinary{256, 256, 100, 0, 0, 0, 256, 1, 24, 0, 0, false};
+constexpr Simulation::DamageParameters ordinary{256, 256, 100, 0, 0, 0, 256, 1, 24, 0, 0, false};
 constexpr std::uint32_t garrison = 0x5e97d629;
 constexpr auto i32_min = std::numeric_limits<std::int32_t>::min();
 constexpr auto i32_max = std::numeric_limits<std::int32_t>::max();
@@ -27,9 +27,9 @@ void check(bool condition, std::string_view failure)
     }
 }
 
-void check_damage(c6::DamageParameters input, std::int32_t expected, std::string_view failure)
+void check_damage(Simulation::DamageParameters input, std::int32_t expected, std::string_view failure)
 {
-    const auto actual = c6::CalculateDamage(input);
+    const auto actual = Simulation::CalculateDamage(input);
     if (actual != expected) {
         std::ostringstream error;
         error << failure << " (expected " << expected << ", got " << actual << ')';
@@ -39,7 +39,7 @@ void check_damage(c6::DamageParameters input, std::int32_t expected, std::string
 
 void check_base_strength()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{};
     unit.combat = 20;
     unit.combat_modifier = -3;
@@ -75,7 +75,7 @@ void check_base_strength()
 
 void check_wounds()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     check(GetStrengthReductionForDamage(0, 0) == 0, "no wounds");
     check(GetStrengthReductionForDamage(33, 0) == 840, "percent quantized before multiplication");
     check(GetStrengthReductionForDamage(90, 0, -9) == 2300, "negative multiplier selects stock ten");
@@ -104,7 +104,7 @@ void check_wounds()
 
 void check_melee_bonuses()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{};
     unit.owner = 3;
     unit.id = 4;
@@ -167,7 +167,7 @@ void check_melee_bonuses()
 
 void check_landing()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{};
     unit.embarked = true;
     MeleeContext context{};
@@ -187,7 +187,7 @@ void check_landing()
 
 void check_terrain()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeContext context{};
     context.plot_defense = -3;
     context.improvement_defense = 4;
@@ -212,19 +212,19 @@ void check_terrain()
 
 void check_live_support()
 {
-    using namespace c6::combat;
-    c6::test::ConstructionFixture fixture;
-    c6::Map map{4, 3, true, false};
-    c6::initialization::UnitContainer occupants;
+    using namespace Simulation::Combat;
+    Simulation::Test::ConstructionFixture fixture;
+    GameCore::Map::IInstance map{4, 3, true, false};
+    GameCore::Map::UnitContainer occupants;
     auto& owner = fixture.grants.State(1);
-    const c6::PlotCoord center{0, 0}, across_seam{3, 0};
+    const Simulation::PlotCoord center{0, 0}, across_seam{3, 0};
     CombatMap world{map, occupants, fixture.grants,
                     {1, 0}, center, {2, 2}};
     MeleeContext context{};
     context.world = &world;
     MeleeUnit unit{.owner = 1, .id = 4, .combat_adjacency = true};
     for (auto id : {4u, 5u, 6u, 7u}) {
-        owner.units.emplace(id, c6::initialization::StartingUnit{1, 0, id});
+        owner.units.emplace(id, GameCore::Unit::Instance{1, 0, id});
         auto& mover = owner.movement.units[id];
         mover.ranged_combat = 13;
         mover.domain = id == 6 ? 1 : 2;
@@ -240,7 +240,7 @@ void check_live_support()
     check(GetSupportBonus(unit, context) == 8 * 256, "all layers, stale serial, air and embarked");
     owner.units.at(6).health.anti_air_combat = 4;
     owner.units.at(6).health.damage = 50;
-    owner.movement.units.at(6).activity = c6::skip_turn::intercept;
+    owner.movement.units.at(6).activity = Simulation::SkipTurn::intercept;
     check(!GetAirSupportBonus(unit, context), "interception uses the target neighborhood");
     occupants.AddUnit({1, 6}, {2, 1}, 9, map);
     check(GetAirSupportBonus(unit, context) == 640 && GetAntiAirSupportBonus(unit, context) == 640,
@@ -266,13 +266,13 @@ void check_live_support()
 
 void check_flanking_promotion()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{};
     unit.ChangeFlankingBonusModifier(i32_min);
     unit.ChangeFlankingBonusModifier(-1);
     check(unit.flanking_percent == i32_max, "Flanking percentage wraps");
     unit.flanking_percent = 0;
-    AdjustUnitFlankingBonusModifier effect;
+    GameEffects::Effects::AdjustUnitFlankingBonusModifier effect;
     check(effect.Initialize(-257) && effect.amount == -2, "Flanking signed Percent");
     check(effect.Apply(unit) && unit.flanking_percent == -2, "Flanking promotion applies");
     check(effect.Remove(unit) && unit.flanking_percent == -2, "Flanking nonzero removal adds zero");
@@ -282,13 +282,13 @@ void check_flanking_promotion()
 
 void check_support_promotion()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{};
     unit.ChangeSupportBonusModifier(i32_min);
     unit.ChangeSupportBonusModifier(-1);
     check(unit.support_percent == i32_max, "Support percentage wraps");
     unit.support_percent = 0;
-    AdjustUnitSupportBonusModifier effect;
+    GameEffects::Effects::AdjustUnitSupportBonusModifier effect;
     check(effect.Initialize(-257) && effect.amount == -2, "Support signed Percent");
     check(effect.Apply(unit) && unit.support_percent == -2, "Support promotion applies");
     check(effect.Remove(unit) && unit.support_percent == -2, "Support nonzero removal adds zero");
@@ -298,10 +298,10 @@ void check_support_promotion()
 
 void check_proposal()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit attacker{.owner = 3}, defender{.owner = 5};
-    c6::Map::Plot plot{4, {1, 1}};
-    StrengthProposal p{attacker, defender, &plot, CombatType::air};
+    GameCore::Map::IInstance::Plot plot{4, {1, 1}};
+    GameEffects::ProposedCombat p{attacker, defender, &plot, CombatType::air};
     check(p.attacker == &attacker && p.defender == &defender && p.plot == &plot &&
           p.type == CombatType::air && !p.attacking_district_owner && !p.attack && !p.defense,
           "proposal starts with participants and zero adjustments");
@@ -314,12 +314,12 @@ void check_proposal()
 
 void check_proposal_lifetime()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{};
-    StrengthProposal input{unit, unit, nullptr, CombatType::melee};
-    CombatProposals proposals;
+    GameEffects::ProposedCombat input{unit, unit, nullptr, CombatType::melee};
+    GameEffects::CombatProposals proposals;
     std::string events;
-    proposals.proposed = [&](auto id, StrengthProposal& p) {
+    proposals.proposed = [&](auto id, GameEffects::ProposedCombat& p) {
         check(proposals.GetCombatInfo(id) == &p, "insert before dispatch");
         events += 'P';
         if (id == 1) {
@@ -327,7 +327,7 @@ void check_proposal_lifetime()
             p.AdjustPlayerStrengthModifier(0, 7);
         }
     };
-    proposals.destroyed = [&](auto id, StrengthProposal& p) {
+    proposals.destroyed = [&](auto id, GameEffects::ProposedCombat& p) {
         check(!proposals.GetCombatInfo(id) && p.attack == (id == 1 ? 7 : 0),
               "unlinked but alive during destruction");
         events += 'D';
@@ -343,7 +343,7 @@ void check_proposal_lifetime()
 
 void check_air_support()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit defender{.owner = 2, .id = 3};
     MeleeContext context{};
     context.adjacent_to_defender = {
@@ -359,7 +359,7 @@ void check_air_support()
 
 void check_anti_air_support()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit defender{.owner = 2, .id = 3};
     MeleeContext context{};
     context.adjacent_to_defender = {
@@ -375,7 +375,7 @@ void check_anti_air_support()
 
 void check_anti_air_city()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit defender{.owner = 2};
     MeleeContext context{};
     context.target_city_owner = 2;
@@ -391,7 +391,7 @@ void check_anti_air_city()
 
 void check_levy()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{.owner = 2, .id = 3};
     unit.per_adjacent_levy = -2;
     MeleeContext context{};
@@ -408,7 +408,7 @@ void check_levy()
 
 void check_allies()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit{.owner = -1};
     unit.alliances = 2;
     unit.per_ally = -4;
@@ -421,7 +421,7 @@ void check_allies()
 
 void check_attack_types()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit a{.owner = 1}, d{.owner = 2};
     MeleeContext context{};
     context.type = CombatType::bombard;
@@ -439,9 +439,9 @@ void check_attack_types()
     a.embarked = context.coastal_land = true;
     a.alliances = 2;
     a.per_ally = 1;
-    CombatProposals proposals;
+    GameEffects::CombatProposals proposals;
     context.proposals = &proposals;
-    StrengthProposal p{a, d, nullptr, context.type};
+    GameEffects::ProposedCombat p{a, d, nullptr, context.type};
     p.attack = -3;
     p.defense = 7;
     context.proposal_id = proposals.ProposeCombat(p);
@@ -465,7 +465,7 @@ void check_attack_types()
 
 void check_defense_types()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit a{.owner = 1, .barbarian = true}, d{.owner = 2, .id = 3};
     d.versus_barbarian = 2;
     d.fortify_turns = 1;
@@ -478,9 +478,9 @@ void check_defense_types()
     context.plot_defense = 8;
     context.adjacent_to_defender = {{2, 1, true, true, false, true, 25, 0},
                                     {2, 2, false, false, false, false, 50, 7}};
-    CombatProposals proposals;
+    GameEffects::CombatProposals proposals;
     context.proposals = &proposals;
-    StrengthProposal p{a, d, nullptr, context.type};
+    GameEffects::ProposedCombat p{a, d, nullptr, context.type};
     p.attack = -4;
     p.defense = 1;
     context.proposal_id = proposals.ProposeCombat(p);
@@ -514,16 +514,16 @@ void check_defense_types()
 
 void check_melee_proposals()
 {
-    using namespace c6::combat;
-    c6::test::ConstructionFixture fixture;
+    using namespace Simulation::Combat;
+    Simulation::Test::ConstructionFixture fixture;
     MeleeUnit a{.owner = 0, .combat = 20}, d{.owner = 1, .combat = 20};
     d.max_damage = 160;
     d.damage = 90;
-    c6::Random random;
+    GameCore::Random random;
     random.Initialize(123456);
-    CombatProposals proposals;
-    c6::Map map{4, 3, false, false};
-    c6::initialization::UnitContainer occupants;
+    GameEffects::CombatProposals proposals;
+    GameCore::Map::IInstance map{4, 3, false, false};
+    GameCore::Map::UnitContainer occupants;
     CombatMap world{map, occupants, fixture.grants, {0, 0}, {1, 0}, {1, 0}};
     MeleeContext context{};
     context.world = &world;
@@ -531,14 +531,14 @@ void check_melee_proposals()
     context.proposals = &proposals;
     context.other_attack_q8 = 128;
     std::string events;
-    proposals.proposed = [&](auto, StrengthProposal& p) {
+    proposals.proposed = [&](auto, GameEffects::ProposedCombat& p) {
         check(!random.calls && p.type == CombatType::melee && p.plot == map.GetPlot(1, 0),
               "melee proposal before rolls at combat location");
         p.AdjustPlayerStrengthModifier(0, 3);
         p.AdjustPlayerStrengthModifier(1, 2);
         events += 'P';
     };
-    proposals.destroyed = [&](auto, StrengthProposal&) {
+    proposals.destroyed = [&](auto, GameEffects::ProposedCombat&) {
         check(random.calls == 2, "forget follows both damage rolls");
         events += 'F';
     };
@@ -557,9 +557,9 @@ void check_melee_proposals()
 
 void check_proposal_effects()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit attacker{.owner = 1}, defender{.owner = 2};
-    StrengthProposal p{attacker, defender, nullptr, CombatType::melee};
+    GameEffects::ProposedCombat p{attacker, defender, nullptr, CombatType::melee};
     check(!p.CanCaptureCombatUnits() && p.GetCaptureUnitType() == -1 &&
           p.GetPostCombatYields(1).empty() && p.GetPostCombatYields(2).empty(), "empty capture and yields");
     p.SetCaptureUnitType(5);
@@ -580,7 +580,7 @@ void check_proposal_effects()
 
 void check_round()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     check(Strength{0, 128}.RoundedModifier() == 1 && Strength{0, -128}.RoundedModifier() == 0 &&
           Strength{0, -129}.RoundedModifier() == -1 && Strength{0, i32_max}.RoundedModifier() == 8388608,
           "Q8 ties round upward after the arithmetic shift");
@@ -588,9 +588,9 @@ void check_round()
 
 void check_unit_damage()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     // Two original wrapper calls from the native 60916 observation.
-    c6::Random random;
+    GameCore::Random random;
     random.Initialize(0x33fda7af);
     random.calls = 0xe1570;
     random.SetSynchronous(true);
@@ -612,7 +612,7 @@ void check_unit_damage()
 
 void check_melee_damage()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit attacker{};
     attacker.combat = 20;
     MeleeUnit defender = attacker;
@@ -633,7 +633,7 @@ void check_melee_damage()
 
     attacker.damage = defender.damage = 0;
     attacker.max_damage = 100;
-    c6::Random random;
+    GameCore::Random random;
     random.Initialize(123456);
     result = GenerateMeleeDamage(attacker, defender, {}, &random);
     check(result.defender.damage_to == 33 && result.attacker.damage_to == 31, "defender takes first draw");
@@ -668,9 +668,9 @@ void check_melee_damage()
     check(result.defender.strength.modifier_q8 == 6 * 256, "terrain and fortification stack on defense");
 }
 
-using c6::combat::MeleeUnit;
+using Simulation::Combat::MeleeUnit;
 
-struct HealthLog final : c6::combat::HealthEffects {
+struct HealthLog final : Simulation::Combat::HealthEffects {
     std::string calls;
     bool healing = false;
     std::int32_t requested = 0;
@@ -720,7 +720,7 @@ struct HealthLog final : c6::combat::HealthEffects {
 
 void check_apply_damage()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     HealthLog log;
     MeleeUnit unit;
     check(GetMaxDamage(std::nullopt) == 100 && GetMaxDamage(-2) == -2, "dynamic override is unbounded");
@@ -757,7 +757,7 @@ void check_apply_damage()
 
 void check_healing_modifiers()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit;
     unit.ChangeTerritoryHealing(Territory::none, 9);
     unit.ChangeTerritoryHealing(Territory::all, 3);
@@ -769,13 +769,13 @@ void check_healing_modifiers()
     unit.ChangeTerritoryHealingReligion(Territory::neutral, -7);
     unit.ChangeTerritoryHealingReligion(Territory::friendly, 9);
     unit.ChangeTerritoryHealingReligion(static_cast<Territory>(4), 123);
-    check(unit.healing == HealingModifiers{-2, 5, i32_min + 2}, "ordinary healing uses wrapped territory changes");
-    check(unit.religious_healing == HealthReligionModifiers{3, -8, 8}, "religious modifiers stored separately");
+    check(unit.healing == GameCore::Unit::HealthModifiers{-2, 5, i32_min + 2}, "ordinary healing uses wrapped territory changes");
+    check(unit.religious_healing == GameCore::Unit::HealthReligionModifiers{3, -8, 8}, "religious modifiers stored separately");
 }
 
 void check_healing_gates()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     check(!CanAccessResourceForUnitHealing({}) && CanAccessResourceForUnitHealing({true, 0, 0})
               && CanAccessResourceForUnitHealing({false, 0, 1}), "resource exemption and imports");
     check(!CanAccessResourceForUnitHealing({false, i32_max, 1}), "resource sum wraps");
@@ -818,7 +818,7 @@ void check_healing_gates()
 
 void check_healing_rates()
 {
-    using namespace c6::combat;
+    using namespace Simulation::Combat;
     MeleeUnit unit;
     unit.eligible_to_heal = true;
     unit.healing = {2, 3, 4};
@@ -918,7 +918,7 @@ void check_defenses()
     input.outer_max_hp = 1 << 24;
     input.outer_damage = -1;
     try {
-        c6::CalculateDamage(input);
+        Simulation::CalculateDamage(input);
     } catch (const std::invalid_argument&) {
         return;
     }
@@ -927,7 +927,7 @@ void check_defenses()
 
 void check_damage_parameters()
 {
-    constexpr c6::DamageParameters defaults;
+    constexpr Simulation::DamageParameters defaults;
     check(!defaults.attacker_strength_q8 && !defaults.defender_strength_q8 &&
           !defaults.defender_max_hp && !defaults.outer_damage && !defaults.outer_max_hp &&
           defaults.defense_hash == 0xffffffffu && defaults.power_scaling_q8 == 256 &&
@@ -935,36 +935,36 @@ void check_damage_parameters()
           !defaults.max_extra_damage && !defaults.average_damage && !defaults.bypass_outer_defenses,
           "damage constructor defaults");
     auto p = ordinary;
-    c6::Random gameplay;
+    GameCore::Random gameplay;
     gameplay.Initialize(115);
     p.average_damage = true;
-    check(c6::CalculateDamage(p, &gameplay) == 30 && gameplay.seed == 115 && !gameplay.calls,
+    check(Simulation::CalculateDamage(p, &gameplay) == 30 && gameplay.seed == 115 && !gameplay.calls,
           "average flag leaves bound stream alone");
     p.average_damage = false;
     p.bypass_outer_defenses = true;
-    (void)c6::CalculateDamage(p, &gameplay);
+    (void)Simulation::CalculateDamage(p, &gameplay);
     check(gameplay.calls == 1, "bypass flag independent of average mode");
 }
 
 void check_random()
 {
-    c6::Random actual;
+    GameCore::Random actual;
     actual.seed = 115;
     actual.calls = 42;
     auto expected = actual;
     const auto extra = expected.Get(12);
-    check(c6::CalculateDamage(ordinary, &actual) == ordinary.base_damage + extra, "randomized extra damage");
+    check(Simulation::CalculateDamage(ordinary, &actual) == ordinary.base_damage + extra, "randomized extra damage");
     check(actual.seed == expected.seed && actual.calls == expected.calls, "ordinary damage advances the RNG once");
 
     auto input = ordinary;
     input.attacker_strength_q8 = 0;
     expected.Get(12);
-    check(c6::CalculateDamage(input, &actual) == input.min_damage, "zero attacker strength returns the minimum");
+    check(Simulation::CalculateDamage(input, &actual) == input.min_damage, "zero attacker strength returns the minimum");
     check(actual.seed == expected.seed && actual.calls == expected.calls, "zero attacker strength still draws once");
 
     input.defender_strength_q8 = 0;
     expected.Get(12);
-    check(c6::CalculateDamage(input, &actual) == input.defender_max_hp, "zero defender strength wins over zero attacker");
+    check(Simulation::CalculateDamage(input, &actual) == input.defender_max_hp, "zero defender strength wins over zero attacker");
     check(actual.seed == expected.seed && actual.calls == expected.calls, "zero defender strength still draws once");
 }
 
@@ -972,7 +972,7 @@ std::string command(std::string_view line)
 {
     std::istringstream input{std::string(line)};
     std::ostringstream output;
-    c6::combat_command(input, output);
+    Simulation::combat_command(input, output);
     return output.str();
 }
 
@@ -989,7 +989,7 @@ void expect_invalid(std::string_view line)
 void check_read_combat_inputs()
 {
     std::istringstream input("128 -64 90 24 50 4294967295 32 2 18 -20 99 1 115 42");
-    const auto parameters = c6::read_combat_inputs(input);
+    const auto parameters = Simulation::read_combat_inputs(input);
     check(parameters.attacker_strength_q8 == 128, "read attacker strength");
     check(parameters.defender_strength_q8 == -64, "read defender strength");
     check(parameters.defender_max_hp == 90, "read defender max HP");
@@ -1010,13 +1010,13 @@ void check_read_combat_inputs()
 
 void check_strength_rules()
 {
-    using namespace c6::combat;
-    c6::components::RuleManager manager;
+    using namespace Simulation::Combat;
+    GameCore::Rules::Manager manager;
     manager.Register("COMBAT", {});
     check(!StrengthRules::Get(manager), "no combat rules before creation");
     manager.Initialize();
     auto* instance = StrengthRules::Get(manager);
-    check(instance && instance == manager.GetRules(c6::initialization::MakeHash("COMBAT")),
+    check(instance && instance == manager.GetRules(GameCore::Utilities::MakeHash("COMBAT")),
           "combat rule manager owns the live instance");
     auto& rules = *instance;
     rules.state = 55;
@@ -1033,7 +1033,7 @@ void check_strength_rules()
     } catch (const std::invalid_argument&) {}
     rules.Initialize();
     check(!rules.state && rules.turn == 12, "initialize resets only the rules word");
-    c6::diplomacy::PlayerDiplomacy first, second;
+    GameCore::Player::Diplomacy first, second;
     for (int source = 0; source <= 9; ++source)
         first.AddDiplomaticCombatModifier(source, 2, source, false);
     first.AddDiplomaticCombatModifier(2, 1, -3, true);
@@ -1071,11 +1071,11 @@ void check_strength_rules()
     a.religious_strength = 0;
     a.ChangeCombatBonusAgainstDistrict(-7);
     check(!GetGovernorAgainstDistrictCombatBonus(&a), "nonpositive district bonus");
-    CombatProposals proposals;
+    GameEffects::CombatProposals proposals;
     MeleeContext context;
     context.rules = &rules;
     context.proposals = &proposals;
-    c6::Map map{5, 5, false, false};
+    GameCore::Map::IInstance map{5, 5, false, false};
     const auto* target = map.GetPlot(1, 1);
     std::string order;
     proposals.proposed = [&](auto, auto& info) {
@@ -1095,7 +1095,7 @@ void check_command()
     const std::string valid = "256 256 100 0 0 4294967295 256 1 24 -2147483648 2147483647 +0";
     check(command(valid) == "30\n", "command average mode and ignored arguments");
 
-    c6::Random expected;
+    GameCore::Random expected;
     expected.seed = 115;
     expected.calls = std::numeric_limits<std::uint32_t>::max();
     const auto damage = 24 + expected.Get(12);

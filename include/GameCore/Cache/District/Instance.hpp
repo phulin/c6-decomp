@@ -14,7 +14,7 @@ public:
     GameCore::DistrictTypes GetType() const;
     bool IsComplete() const;
     bool IsPillaged() const;
-    c6::PlotCoord GetLocation() const;
+    Simulation::PlotCoord GetLocation() const;
     unsigned int GetID() const;
     Instance();
     // XP2 declaration 0x2728120

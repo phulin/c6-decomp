@@ -1,6 +1,6 @@
 #include "GameEffects/ArgumentDefinition.hpp"
 
-namespace c6::modifiers {
+namespace GameEffects {
 
 // XP2 pending 0x2439be0
 void ArgumentDefinition::Destruct() {
@@ -205,4 +205,4 @@ GameEffects::ArgumentDefinition & ArgumentDefinition::Assign(const GameEffects::
     ::xp2::unimplemented(0x24d0f70);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects

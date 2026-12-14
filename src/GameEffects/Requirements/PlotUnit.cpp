@@ -10,7 +10,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 bool PlotConditions::HasPlot(const Object& o) const {
     return subject.plot && (!has_plot || has_plot(o));
@@ -29,13 +29,13 @@ bool PlotConditions::Fixed(const Object& o) const {
 
 bool PlotConditions::SameUnit(const Object& o, const Unit& moved) const {
     const auto* instance = unit ? unit(o) : nullptr;
-    return instance && unit_lifetime::GetComponentID(*instance) == unit_lifetime::GetComponentID(moved);
+    return instance && UnitLifetime::GetComponentID(*instance) == UnitLifetime::GetComponentID(moved);
 }
 
 void PlotPairRequirement::Range(const Parameters& parameters) {
     const auto args = data_.arguments ? data_.arguments(parameters) : PlotArguments{};
-    minimum_ = player_effects::AsInt(args.min_range_q8);
-    maximum_ = player_effects::AsInt(args.max_range_q8);
+    minimum_ = PlayerEffects::AsInt(args.min_range_q8);
+    maximum_ = PlayerEffects::AsInt(args.max_range_q8);
 }
 
 bool PlotPairRequirement::InRange(PlotCoord a, PlotCoord b) const {
@@ -47,8 +47,12 @@ bool PlotPairRequirement::BothFixed() const {
     return data_.Fixed(GetContext()) && data_.Fixed(GetSubject());
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x238bdf0
-bool PlotAdjacentToOwner::OnInitialize(const Parameters& p) {
+bool PlotAdjacentToOwner::OnInitialize(const Simulation::Requirements::Parameters& p) {
     Range(p);
     events_.Clear();
     if (data_.HasPlot(GetContext()) && data_.HasPlot(GetSubject()) && data_.unit && data_.subject.unit_moves) {
@@ -64,16 +68,16 @@ bool PlotAdjacentToOwner::OnInitialize(const Parameters& p) {
 }
 
 // Linux XP2 RVA 0x238c1d0
-State PlotAdjacentToOwner::Test() {
-    if (!data_.HasPlot(GetContext()) || !data_.HasPlot(GetSubject())) return NeverMet;
+GameEffects::RequirementState PlotAdjacentToOwner::Test() {
+    if (!data_.HasPlot(GetContext()) || !data_.HasPlot(GetSubject())) return GameEffects::RequirementState::NeverMet;
     const auto a = data_.Location(GetContext()), b = data_.Location(GetSubject());
     const bool match = a.IsValid() && b.IsValid() && InRange(a, b);
-    if (BothFixed()) return match ? AlwaysMet : NeverMet;
-    return match ? Met : NotMet;
+    if (BothFixed()) return match ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
+    return match ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c4fa0
-bool PlotAdjacentToOwnerAtWar::OnInitialize(const Parameters& p) {
+bool PlotAdjacentToOwnerAtWar::OnInitialize(const Simulation::Requirements::Parameters& p) {
     Range(p);
     if (!data_.player || data_.player(GetContext()) == -1 || data_.player(GetSubject()) == -1 ||
         !data_.HasPlot(GetContext()) || !data_.HasPlot(GetSubject()) || !data_.relations) return false;
@@ -81,30 +85,30 @@ bool PlotAdjacentToOwnerAtWar::OnInitialize(const Parameters& p) {
     if (data_.unit && (data_.unit(GetContext()) || data_.unit(GetSubject()))) {
         events_.handles.push_back(data_.unit_moved.Subscribe(
             // Linux XP2 RVA 0x24173f0
-            [this](const PlotUnit& u, PlotCoord, PlotCoord) { OnUnitMoved(u); }));
+            [this](const Simulation::Requirements::PlotUnit& u, Simulation::PlotCoord, Simulation::PlotCoord) { OnUnitMoved(u); }));
     }
     events_.handles.push_back(data_.relations->war.Subscribe(
         // Linux XP2 RVA 0x24174d0
-        [this](const PlayerView& a, const PlayerView& b, Int, bool) { OnWarDeclared(a.player.id, b.player.id); }));
+        [this](const Simulation::Requirements::PlayerView& a, const Simulation::Requirements::PlayerView& b, Int, bool) { OnWarDeclared(a.player.id, b.player.id); }));
     events_.handles.push_back(data_.relations->peace.Subscribe(
         // Linux XP2 RVA 0x24175b0
-        [this](const PlayerView& a, const PlayerView& b) { OnPeaceDeclared(a.player.id, b.player.id); }));
+        [this](const Simulation::Requirements::PlayerView& a, const Simulation::Requirements::PlayerView& b) { OnPeaceDeclared(a.player.id, b.player.id); }));
     return true;
 }
 
 // Linux XP2 RVA 0x23c53a0
-State PlotAdjacentToOwnerAtWar::Test() {
-    if (!data_.player) return NeverMet;
+GameEffects::RequirementState PlotAdjacentToOwnerAtWar::Test() {
+    if (!data_.player) return GameEffects::RequirementState::NeverMet;
     const auto a = data_.player(GetContext()), b = data_.player(GetSubject());
     if (a == -1 || b == -1 || a == b || !data_.HasPlot(GetContext()) || !data_.HasPlot(GetSubject()))
-        return NeverMet;
+        return GameEffects::RequirementState::NeverMet;
     if (!InRange(data_.Location(GetContext()), data_.Location(GetSubject())))
-        return BothFixed() ? NeverMet : NotMet;
-    return data_.relations && data_.relations->IsAtWarWith(a, b) ? Met : NotMet;
+        return BothFixed() ? GameEffects::RequirementState::NeverMet : GameEffects::RequirementState::NotMet;
+    return data_.relations && data_.relations->IsAtWarWith(a, b) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c54e0
-void PlotAdjacentToOwnerAtWar::OnUnitMoved(const PlotUnit& unit) {
+void PlotAdjacentToOwnerAtWar::OnUnitMoved(const Simulation::Requirements::PlotUnit& unit) {
     if (data_.SameUnit(GetContext(), unit)) Invalidate();
     if (data_.SameUnit(GetSubject(), unit)) Invalidate();
 }
@@ -122,7 +126,7 @@ void PlotAdjacentToOwnerAtWar::OnPeaceDeclared(Int first, Int second) {
 }
 
 // Linux XP2 RVA 0x23c4b00
-bool PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize(const Parameters&) {
+bool PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
     events_.handles.push_back(data_.annexed.Subscribe(
         // Linux XP2 RVA 0x2417150
@@ -136,59 +140,59 @@ void PlotAdjacentFriendlyTerritory::OnPlotAnnexed(const Plot* plot) {
 }
 
 // Linux XP2 RVA 0x23c4bc0
-State PlotAdjacentFriendlyTerritory::TestAdjacentPlot(const Plot*, const Plot* plot) {
+GameEffects::RequirementState PlotAdjacentFriendlyTerritory::TestAdjacentPlot(const Plot*, const Plot* plot) {
     const auto* unit = data_.unit ? data_.unit(GetContext()) : nullptr;
-    if (!unit || !plot) return NotMet;
+    if (!unit || !plot) return GameEffects::RequirementState::NotMet;
     const auto& tile = data_.terrain.world.build.game.plots.at(plot->index);
-    const unit_upgrade::Territory local{};
+    const Simulation::UnitUpgrade::Territory local{};
     const auto& territory = data_.territory ? *data_.territory : local;
-    return territory.GetDiplomaticTerritory(unit->GetOwner(), &tile) == 1 ? Met : NotMet;
+    return territory.GetDiplomaticTerritory(unit->GetOwner(), &tile) == 1 ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c81c0
-bool PlotUnitCityHasAnyDistrict::OnInitialize(const Parameters& p) {
+bool PlotUnitCityHasAnyDistrict::OnInitialize(const Simulation::Requirements::Parameters& p) {
     functioning_ = Arguments(p).must_be_functioning;
     if (!data_.HasPlot(GetSubject())) return false;
     events_.Clear();
     if (!data_.unit || !data_.unit(GetSubject())) return true;
     WatchDistricts(functioning_,
         // Linux XP2 RVA 0x2418c90
-        [this](const DistrictWork& district) { OnDistrictUpdated(&district); },
+        [this](const Simulation::DistrictWork& district) { OnDistrictUpdated(&district); },
         // Linux XP2 RVA 0x2418d70
-        [this](const DistrictWork& district) { OnDistrictUpdated(&district); });
+        [this](const Simulation::DistrictWork& district) { OnDistrictUpdated(&district); });
     events_.handles.push_back(data_.unit_moved.Subscribe(
         // Linux XP2 RVA 0x2418bb0
-        [this](const PlotUnit& u, PlotCoord, PlotCoord) { OnUnitMoved(u); }));
+        [this](const Simulation::Requirements::PlotUnit& u, Simulation::PlotCoord, Simulation::PlotCoord) { OnUnitMoved(u); }));
     return true;
 }
 
 // Linux XP2 RVA 0x23c85d0
-State PlotUnitCityHasAnyDistrict::Test() {
-    if (!data_.HasPlot(GetContext())) return NotMet;
+GameEffects::RequirementState PlotUnitCityHasAnyDistrict::Test() {
+    if (!data_.HasPlot(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto location = data_.Location(GetContext());
-    return location.IsValid() ? TestPlot(data_.terrain.world.build.yields.map.GetPlot(location)) : NotMet;
+    return location.IsValid() ? TestPlot(data_.terrain.world.build.yields.map.GetPlot(location)) : GameEffects::RequirementState::NotMet;
 }
 
-State PlotUnitCityHasAnyDistrict::TestPlot(const Plot* plot) {
+GameEffects::RequirementState PlotUnitCityHasAnyDistrict::TestPlot(const Plot* plot) {
     const auto* district = DistrictAt(plot);
-    if (!Districts().IsActive(district) || (functioning_ && !Districts().IsFunctioning(district))) return NotMet;
+    if (!Districts().IsActive(district) || (functioning_ && !Districts().IsFunctioning(district))) return GameEffects::RequirementState::NotMet;
     const auto type = Hash(district->GetType());
     const auto& defs = Definitions().districts;
-    return type < defs.size() && !defs[type].internal_only ? Met : NotMet;
+    return type < defs.size() && !defs[type].internal_only ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c8680
-void PlotUnitCityHasAnyDistrict::OnUnitMoved(const PlotUnit& unit) {
+void PlotUnitCityHasAnyDistrict::OnUnitMoved(const Simulation::Requirements::PlotUnit& unit) {
     if (data_.SameUnit(GetSubject(), unit)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c86f0
-void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const DistrictWork* district) {
+void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const Simulation::DistrictWork* district) {
     if (district) RefreshDistrict(*district);
 }
 
 // Linux XP2 RVA 0x23c8850
-bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(const Parameters& p) {
+bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto args = Arguments(p);
     district_ = args.district;
     exact_ = args.exact_match;
@@ -196,53 +200,53 @@ bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(const Parame
     if (!data_.HasPlot(GetSubject()) || district_ == -1) return false;
     WatchDistricts(functioning_,
         // Linux XP2 RVA 0x2418e50
-        [this](const DistrictWork& district) { OnDistrictUpdated(&district); },
+        [this](const Simulation::DistrictWork& district) { OnDistrictUpdated(&district); },
         // Linux XP2 RVA 0x2418f30
-        [this](const DistrictWork& district) { OnDistrictUpdated(&district); });
+        [this](const Simulation::DistrictWork& district) { OnDistrictUpdated(&district); });
     return true;
 }
 
 // Linux XP2 RVA 0x23c8c40
-State PlotUnitCityHasDistrictSameOwner::TestPlot(const Plot* plot) {
+GameEffects::RequirementState PlotUnitCityHasDistrictSameOwner::TestPlot(const Plot* plot) {
     const auto* unit = data_.unit ? data_.unit(GetSubject()) : nullptr;
-    if (!unit) return NeverMet;
-    if (!plot) return NotMet;
+    if (!unit) return GameEffects::RequirementState::NeverMet;
+    if (!plot) return GameEffects::RequirementState::NotMet;
     const auto& tile = Tile(*plot);
-    if (tile.owner == -1 || tile.owner != unit->GetOwner()) return NotMet;
+    if (tile.owner == -1 || tile.owner != unit->GetOwner()) return GameEffects::RequirementState::NotMet;
     const auto* city = data_.terrain.world.build.yields.FindCity(tile.owner, tile.city_id);
-    return city && city->HasDistrict(Definitions(), district_, functioning_, !exact_) ? Met : NotMet;
+    return city && city->HasDistrict(Definitions(), district_, functioning_, !exact_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c8d10
-void PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated(const DistrictWork* district) {
+void PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated(const Simulation::DistrictWork* district) {
     if (!district || !data_.HasPlot(GetSubject())) return;
     const auto* plot = queries_.plot(GetSubject());
     if (!plot) return;
     const auto& rules = data_.terrain.world.build.yields;
     const auto* city = data_.terrain.world.Find(district->GetOwner(rules), district->GetCityID());
     const auto& tile = Tile(*plot);
-    if (city && city->key == WorkerCityID{tile.owner, tile.city_id}) Invalidate();
+    if (city && city->key == Simulation::WorkerCityID{tile.owner, tile.city_id}) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c8dc0
-bool PlotUnitEmbarked::PlotRequirement_OnInitialize(const Parameters&) {
+bool PlotUnitEmbarked::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
     events_.handles.push_back(data_.unit_moved.Subscribe(
         // Linux XP2 RVA 0x2419010
-        [this](const PlotUnit&, PlotCoord, PlotCoord) { OnUnitMoved(); }));
+        [this](const Simulation::Requirements::PlotUnit&, Simulation::PlotCoord, Simulation::PlotCoord) { OnUnitMoved(); }));
     return true;
 }
 
 // Linux XP2 RVA 0x23c8ef0
-State PlotUnitEmbarked::TestPlot(const Plot* plot) {
+GameEffects::RequirementState PlotUnitEmbarked::TestPlot(const Plot* plot) {
     const auto& grants = data_.terrain.world.build.game.grants;
-    if (!plot || initialization::GetUnitCount(grants, *plot) <= 0) return NeverMet;
+    if (!plot || Simulation::Initialization::GetUnitCount(grants, *plot) <= 0) return GameEffects::RequirementState::NeverMet;
     // XP2 passes the sentinel layer, whose ordinary lookup returns the container's empty vector.
     for (const auto& key : grants.occupants.GetUnits(plot->location, -1)) {
         const auto& movement = grants.players.at(key.owner).movement;
-        if (movement.units.at(key.id).IsEmbarked()) return Met;
+        if (movement.units.at(key.id).IsEmbarked()) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c8fd0
@@ -250,14 +254,18 @@ void PlotUnitEmbarked::OnUnitMoved() {
     if (!data_.HasPlot(GetSubject())) return;
     const auto* plot = queries_.plot(GetSubject());
     const auto& grants = data_.terrain.world.build.game.grants;
-    if (plot && initialization::GetUnitCount(grants, *plot) > 0 && Tile(*plot).IsWater(Definitions()) &&
+    if (plot && Simulation::Initialization::GetUnitCount(grants, *plot) > 0 && Tile(*plot).IsWater(Definitions()) &&
         data_.SubjectAt(GetSubject(), plot)) Invalidate();
 }
 
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
 namespace {
 
-using Grants = initialization::StartingGrants;
-using Key = initialization::Occupant;
+using Grants = Initialization::StartingGrants;
+using Key = Initialization::Occupant;
 
 const PlotUnit* Lookup(Grants& grants, Key key) {
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
@@ -265,15 +273,15 @@ const PlotUnit* Lookup(Grants& grants, Key key) {
     return it == grants.players.end() ? nullptr : it->second.FindByID(key.id);
 }
 
-bool Friendly(const unit_upgrade::Territory* territory, int observer, int owner) {
+bool Friendly(const UnitUpgrade::Territory* territory, int observer, int owner) {
     if (owner == observer) return true;
     return territory && ((territory->suzerain && territory->suzerain(owner) == observer) ||
                          (territory->allied && territory->allied(owner, observer)));
 }
 
 template<class Match>
-State ScanNeighborhood(PlotConditions& data, PlotCoord center, bool include_center, Match matches) {
-    if (!center.IsValid()) return NotMet;
+GameEffects::RequirementState ScanNeighborhood(PlotConditions& data, PlotCoord center, bool include_center, Match matches) {
+    if (!center.IsValid()) return GameEffects::RequirementState::NotMet;
     auto& build = data.terrain.world.build;
     auto& grants = build.game.grants;
     const auto layers = grants.occupants.GetLayerCount();
@@ -286,12 +294,12 @@ State ScanNeighborhood(PlotConditions& data, PlotCoord center, bool include_cent
         }
         return false;
     };
-    if (include_center && found(center)) return Met;
+    if (include_center && found(center)) return GameEffects::RequirementState::Met;
     for (int dir = 0; dir < 6; ++dir) {
         const auto* plot = build.yields.map.GetAdjacentPlot(center, dir);
-        if (plot && found(plot->location)) return Met;
+        if (plot && found(plot->location)) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 bool HasBuildUnit(Grants& grants, std::span<const Key> keys, int type) {
@@ -318,7 +326,7 @@ std::int32_t PlotPairRequirement::CascadePlayer() const {
     return player != -1 ? player : data_.player(GetContext());
 }
 
-const Map::Plot* PlotPairRequirement::ContextUnitPlot() const {
+const GameCore::Map::IInstance::Plot* PlotPairRequirement::ContextUnitPlot() const {
     if (!data_.HasPlot(GetContext()) || !data_.unit) return nullptr;
     const auto* unit = data_.unit(GetContext());
     return unit ? data_.terrain.world.build.yields.map.GetPlot(unit->GetLocation()) : nullptr;
@@ -328,7 +336,7 @@ void PlotPairRequirement::MovedInRange(PlotCoord from, PlotCoord to, bool includ
     const auto center = data_.Location(GetSubject());
     if (!center.IsValid() || !to.IsValid()) return;
     if (to == center) {
-        if (include_center) SetState(Met, true);
+        if (include_center) SetState(GameEffects::RequirementState::Met, true);
         else Invalidate();
         return;
     }
@@ -336,14 +344,18 @@ void PlotPairRequirement::MovedInRange(PlotCoord from, PlotCoord to, bool includ
     for (int dir = 0; dir < 6; ++dir) {
         const auto neighbor = data_.terrain.world.build.yields.map.GetAdjacentPlotLocation(center, dir);
         if (from == neighbor) leaving = true;
-        if (to == neighbor) return SetState(Met, true);
+        if (to == neighbor) return SetState(GameEffects::RequirementState::Met, true);
     }
     if (leaving || from == center) Invalidate();
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x238a5d0
-bool PlotAdjacentFriendlyUnitTagMatches::OnInitialize(const Parameters& p) {
-    const auto args = data_.arguments ? data_.arguments(p) : PlotArguments{};
+bool PlotAdjacentFriendlyUnitTagMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    const auto args = data_.arguments ? data_.arguments(p) : Simulation::Requirements::PlotArguments{};
     center_ = args.include_center.value_or(true);
     std::uint32_t tag = 0;
     if (args.tag.empty() || !data_.tags || !data_.HasPlot(GetSubject()) ||
@@ -356,35 +368,35 @@ bool PlotAdjacentFriendlyUnitTagMatches::OnInitialize(const Parameters& p) {
     if (!data_.Fixed(GetSubject())) {
         events_.handles.push_back(data_.unit_moved.Subscribe(
             // Linux XP2 RVA 0x2405860
-            [this](const PlotUnit& u, PlotCoord from, PlotCoord to) { OnUnitMoved(u, from, to); }));
+            [this](const Simulation::Requirements::PlotUnit& u, Simulation::PlotCoord from, Simulation::PlotCoord to) { OnUnitMoved(u, from, to); }));
     }
     return true;
 }
 
-bool PlotAdjacentFriendlyUnitTagMatches::Tagged(const PlotUnit& unit) const {
+bool PlotAdjacentFriendlyUnitTagMatches::Tagged(const Simulation::Requirements::PlotUnit& unit) const {
     auto type = static_cast<std::uint32_t>(unit.GetType());
     return type < types_.size() && types_[type];
 }
 
 // Linux XP2 RVA 0x238a8f0
-State PlotAdjacentFriendlyUnitTagMatches::Test() {
-    if (!data_.HasPlot(GetContext()) || !data_.player) return NotMet;
+GameEffects::RequirementState PlotAdjacentFriendlyUnitTagMatches::Test() {
+    if (!data_.HasPlot(GetContext()) || !data_.player) return GameEffects::RequirementState::NotMet;
     const auto observer = data_.player(GetContext());
-    if (observer == -1) return NotMet;
-    return ScanNeighborhood(data_, data_.Location(GetContext()), center_, [&](const PlotUnit& unit) {
+    if (observer == -1) return GameEffects::RequirementState::NotMet;
+    return Simulation::Requirements::ScanNeighborhood(data_, data_.Location(GetContext()), center_, [&](const Simulation::Requirements::PlotUnit& unit) {
         return unit.GetOwner() != -1 && Tagged(unit) && IsFriendlyUnit(observer, unit.GetOwner());
     });
 }
 
 // Linux XP2 RVA 0x238abd0
 bool PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit(Int observer, Int owner) const {
-    return Friendly(data_.territory, observer, owner);
+    return Simulation::Requirements::Friendly(data_.territory, observer, owner);
 }
 
 // Linux XP2 RVA 0x238ac20
-void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(const PlotUnit& unit, PlotCoord from, PlotCoord to) {
+void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(const Simulation::Requirements::PlotUnit& unit, Simulation::PlotCoord from, Simulation::PlotCoord to) {
     const auto* bound = CascadeUnit();
-    if (bound && unit_lifetime::GetComponentID(*bound) == unit_lifetime::GetComponentID(unit))
+    if (bound && Simulation::UnitLifetime::GetComponentID(*bound) == Simulation::UnitLifetime::GetComponentID(unit))
         return Invalidate();
     const auto observer = CascadePlayer();
     if (observer == -1 || !data_.HasPlot(GetSubject()) || !Tagged(unit) ||
@@ -393,8 +405,8 @@ void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(const PlotUnit& unit, PlotC
 }
 
 // Linux XP2 RVA 0x238aec0
-bool PlotAdjacentFriendlyUnitTypeMatches::OnInitialize(const Parameters& p) {
-    const auto args = data_.arguments ? data_.arguments(p) : PlotArguments{};
+bool PlotAdjacentFriendlyUnitTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    const auto args = data_.arguments ? data_.arguments(p) : Simulation::Requirements::PlotArguments{};
     type_ = args.unit_type;
     center_ = args.include_center.value_or(false);
     if (!data_.HasPlot(GetSubject()) || type_ == -1) return false;
@@ -402,22 +414,22 @@ bool PlotAdjacentFriendlyUnitTypeMatches::OnInitialize(const Parameters& p) {
     if (!data_.Fixed(GetSubject())) {
         events_.handles.push_back(data_.unit_moved.Subscribe(
             // Linux XP2 RVA 0x2405940
-            [this](const PlotUnit& u, PlotCoord from, PlotCoord to) { OnUnitMoved(u, from, to); }));
+            [this](const Simulation::Requirements::PlotUnit& u, Simulation::PlotCoord from, Simulation::PlotCoord to) { OnUnitMoved(u, from, to); }));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x238b0b0
-State PlotAdjacentFriendlyUnitTypeMatches::Test() {
-    if (!data_.HasPlot(GetSubject())) return NotMet;
+GameEffects::RequirementState PlotAdjacentFriendlyUnitTypeMatches::Test() {
+    if (!data_.HasPlot(GetSubject())) return GameEffects::RequirementState::NotMet;
     const auto observer = CascadePlayer();
-    if (observer == -1) return NotMet;
-    return ScanNeighborhood(data_, data_.Location(GetSubject()), center_,
-        [&](const PlotUnit& unit) { return TestUnit(observer, unit); });
+    if (observer == -1) return GameEffects::RequirementState::NotMet;
+    return Simulation::Requirements::ScanNeighborhood(data_, data_.Location(GetSubject()), center_,
+        [&](const Simulation::Requirements::PlotUnit& unit) { return TestUnit(observer, unit); });
 }
 
 // Linux XP2 RVA 0x238b300
-bool PlotAdjacentFriendlyUnitTypeMatches::TestUnit(Int observer, const PlotUnit& unit) const {
+bool PlotAdjacentFriendlyUnitTypeMatches::TestUnit(Int observer, const Simulation::Requirements::PlotUnit& unit) const {
     const auto owner = unit.GetOwner();
     if (owner == -1) return false;
     const auto& grants = data_.terrain.world.build.game.grants;
@@ -426,9 +438,9 @@ bool PlotAdjacentFriendlyUnitTypeMatches::TestUnit(Int observer, const PlotUnit&
 }
 
 // Linux XP2 RVA 0x238b3a0
-void PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved(const PlotUnit& unit, PlotCoord from, PlotCoord to) {
+void PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved(const Simulation::Requirements::PlotUnit& unit, Simulation::PlotCoord from, Simulation::PlotCoord to) {
     const auto* bound = CascadeUnit();
-    if (bound && unit_lifetime::GetComponentID(*bound) == unit_lifetime::GetComponentID(unit))
+    if (bound && Simulation::UnitLifetime::GetComponentID(*bound) == Simulation::UnitLifetime::GetComponentID(unit))
         return Invalidate();
     if (!data_.HasPlot(GetSubject())) return;
     const auto observer = CascadePlayer();
@@ -439,136 +451,136 @@ void PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved(const PlotUnit& unit, Plot
 
 // Linux XP2 RVA 0x238b540
 bool PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit(Int observer, Int owner) const {
-    return Friendly(data_.territory, observer, owner);
+    return Simulation::Requirements::Friendly(data_.territory, observer, owner);
 }
 
 // Linux XP2 RVA 0x238c820
-bool PlotAdjacentUnitTypeMatches::OnInitialize(const Parameters& p) {
+bool PlotAdjacentUnitTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
     type_ = data_.arguments ? data_.arguments(p).unit_type : -1;
     events_.Clear();
     if (data_.HasPlot(GetSubject()) && data_.unit && data_.unit(GetSubject())) {
         events_.handles.push_back(data_.unit_moved.Subscribe(
             // Linux XP2 RVA 0x24061e0
-            [this](const PlotUnit& u, PlotCoord, PlotCoord) { OnUnitMoved(u); }));
+            [this](const Simulation::Requirements::PlotUnit& u, Simulation::PlotCoord, Simulation::PlotCoord) { OnUnitMoved(u); }));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x238c9d0
-State PlotAdjacentUnitTypeMatches::Test() {
+GameEffects::RequirementState PlotAdjacentUnitTypeMatches::Test() {
     const auto* center = ContextUnitPlot();
-    if (!center) return NotMet;
+    if (!center) return GameEffects::RequirementState::NotMet;
     auto& build = data_.terrain.world.build;
     auto& grants = build.game.grants;
     for (Int dir = 0; dir < 6; ++dir) {
         const auto* plot = build.yields.map.GetAdjacentPlot(center->location, dir);
-        if (plot && HasBuildUnit(grants, grants.occupants.GetUnits(plot->location), type_)) return Met;
+        if (plot && Simulation::Requirements::HasBuildUnit(grants, grants.occupants.GetUnits(plot->location), type_)) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x238cb70
-void PlotAdjacentUnitTypeMatches::OnUnitMoved(const PlotUnit& unit) {
+void PlotAdjacentUnitTypeMatches::OnUnitMoved(const Simulation::Requirements::PlotUnit& unit) {
     if (data_.SameUnit(GetContext(), unit)) Invalidate();
 }
 
 // Linux XP2 RVA 0x2390470
-bool PlotUnitTypeMatches::OnInitialize(const Parameters& p) {
-    const auto args = data_.arguments ? data_.arguments(p) : PlotArguments{};
+bool PlotUnitTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    const auto args = data_.arguments ? data_.arguments(p) : Simulation::Requirements::PlotArguments{};
     type_ = args.unit_type;
-    layer_ = player_effects::AsInt(args.layer_q8);
+    layer_ = Simulation::PlayerEffects::AsInt(args.layer_q8);
     events_.Clear();
     if (data_.HasPlot(GetSubject()) && data_.unit && data_.unit(GetSubject())) {
         events_.handles.push_back(data_.unit_moved.Subscribe(
             // Linux XP2 RVA 0x2407900
-            [this](const PlotUnit& u, PlotCoord, PlotCoord) { OnUnitMoved(u); }));
+            [this](const Simulation::Requirements::PlotUnit& u, Simulation::PlotCoord, Simulation::PlotCoord) { OnUnitMoved(u); }));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2390680
-State PlotUnitTypeMatches::Test() {
+GameEffects::RequirementState PlotUnitTypeMatches::Test() {
     const auto* center = ContextUnitPlot();
-    if (!center) return NotMet;
+    if (!center) return GameEffects::RequirementState::NotMet;
     auto& grants = data_.terrain.world.build.game.grants;
-    return HasBuildUnit(grants, grants.occupants.GetUnits(center->location, layer_), type_) ? Met : NotMet;
+    return Simulation::Requirements::HasBuildUnit(grants, grants.occupants.GetUnits(center->location, layer_), type_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23907c0
-void PlotUnitTypeMatches::OnUnitMoved(const PlotUnit& unit) {
+void PlotUnitTypeMatches::OnUnitMoved(const Simulation::Requirements::PlotUnit& unit) {
     if (data_.SameUnit(GetContext(), unit)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c7c10
-bool PlotNearbyFriendlyUnitTagMatches::OnInitialize(const Parameters& p) {
+bool PlotNearbyFriendlyUnitTagMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
     matched_ = false;
-    const auto args = data_.arguments ? data_.arguments(p) : PlotArguments{};
+    const auto args = data_.arguments ? data_.arguments(p) : Simulation::Requirements::PlotArguments{};
     tag_ = args.tag;
-    minimum_ = player_effects::AsInt(args.min_range_q8);
-    maximum_ = player_effects::AsInt(args.max_range_q8);
+    minimum_ = Simulation::PlayerEffects::AsInt(args.min_range_q8);
+    maximum_ = Simulation::PlayerEffects::AsInt(args.max_range_q8);
     events_.Clear();
     if (data_.HasPlot(GetSubject()) && data_.unit && data_.unit(GetSubject())) {
         events_.handles.push_back(data_.unit_moved.Subscribe(
             // Linux XP2 RVA 0x2418ad0
-            [this](const PlotUnit& u, PlotCoord, PlotCoord) { OnUnitMoved(u); }));
+            [this](const Simulation::Requirements::PlotUnit& u, Simulation::PlotCoord, Simulation::PlotCoord) { OnUnitMoved(u); }));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23c7f20
-State PlotNearbyFriendlyUnitTagMatches::Test() {
+GameEffects::RequirementState PlotNearbyFriendlyUnitTagMatches::Test() {
     if (!matched_) {
         const auto* unit = data_.unit ? data_.unit(GetSubject()) : nullptr;
-        if (!unit) return NeverMet;
+        if (!unit) return GameEffects::RequirementState::NeverMet;
         if (const auto* row = unit->GetDefinition(data_.terrain.world.build.game.grants)) {
-            if (!data_.tags || !data_.tags->HasTag(row->hash, tag_)) return NeverMet;
+            if (!data_.tags || !data_.tags->HasTag(row->hash, tag_)) return GameEffects::RequirementState::NeverMet;
             matched_ = true;
         }
     }
-    if (!data_.HasPlot(GetContext()) || !data_.HasPlot(GetSubject())) return NeverMet;
+    if (!data_.HasPlot(GetContext()) || !data_.HasPlot(GetSubject())) return GameEffects::RequirementState::NeverMet;
     const auto a = data_.Location(GetContext()), b = data_.Location(GetSubject());
-    return a.IsValid() && b.IsValid() && InRange(a, b) ? Met : NotMet;
+    return a.IsValid() && b.IsValid() && InRange(a, b) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c80a0
-void PlotNearbyFriendlyUnitTagMatches::OnUnitMoved(const PlotUnit& unit) {
+void PlotNearbyFriendlyUnitTagMatches::OnUnitMoved(const Simulation::Requirements::PlotUnit& unit) {
     if (data_.SameUnit(GetContext(), unit) || data_.SameUnit(GetSubject(), unit)) Invalidate();
 }
 
 // Linux XP2 RVA 0x2390090
-bool PlotUnitFlanked::PlotRequirement_OnInitialize(const Parameters&) {
+bool PlotUnitFlanked::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
     events_.handles.push_back(data_.unit_moved.Subscribe(
         // Linux XP2 RVA 0x2407820
-        [this](const PlotUnit&, PlotCoord, PlotCoord) { OnUnitMoved(); }));
+        [this](const Simulation::Requirements::PlotUnit&, Simulation::PlotCoord, Simulation::PlotCoord) { OnUnitMoved(); }));
     return true;
 }
 
 // Linux XP2 RVA 0x23901c0
-State PlotUnitFlanked::TestPlot(const Plot*) {
-    if (!data_.HasPlot(GetContext()) || !data_.player || data_.player(GetContext()) == -1) return NeverMet;
+GameEffects::RequirementState PlotUnitFlanked::TestPlot(const Plot*) {
+    if (!data_.HasPlot(GetContext()) || !data_.player || data_.player(GetContext()) == -1) return GameEffects::RequirementState::NeverMet;
     const auto center = data_.Location(GetContext());
     auto& build = data_.terrain.world.build;
     auto& grants = build.game.grants;
     auto occupants = grants.occupants.GetUnits(center, 0);
-    for (auto key : std::vector<Key>(occupants.begin(), occupants.end())) {
-        const auto* target = Lookup(grants, key);
+    for (auto key : std::vector<Simulation::Requirements::Key>(occupants.begin(), occupants.end())) {
+        const auto* target = Simulation::Requirements::Lookup(grants, key);
         if (!target) continue;
         int count = 0;
         for (Int dir = 0; dir < 6; ++dir) {
             const auto* plot = build.yields.map.GetAdjacentPlot(center, dir);
             if (!plot) continue;
             for (auto other : grants.occupants.GetUnits(plot->location, 0)) {
-                const auto* unit = Lookup(grants, other);
+                const auto* unit = Simulation::Requirements::Lookup(grants, other);
                 if (!unit) continue;
                 const auto& movement = grants.players.at(unit->GetOwner()).movement;
-                if (fortify::IsCombat(movement.units.at(unit->GetID())) && !unit->operations.IsDelayedDeath() &&
+                if (Simulation::Fortify::IsCombat(movement.units.at(unit->GetID())) && !unit->operations.IsDelayedDeath() &&
                     unit->GetOwner() != target->GetOwner()) ++count;
             }
         }
-        if (count >= 2) return Met;
+        if (count >= 2) return GameEffects::RequirementState::Met;
     }
-    return NeverMet;
+    return GameEffects::RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x23903e0
@@ -576,7 +588,7 @@ void PlotUnitFlanked::OnUnitMoved() {
     if (!data_.HasPlot(GetSubject())) return;
     const auto* plot = queries_.plot(GetSubject());
     const auto& grants = data_.terrain.world.build.game.grants;
-    if (plot && initialization::GetUnitCount(grants, *plot) > 0 && Tile(*plot).IsWater(Definitions()) &&
+    if (plot && Simulation::Initialization::GetUnitCount(grants, *plot) > 0 && Tile(*plot).IsWater(Definitions()) &&
         data_.SubjectAt(GetSubject(), plot)) Invalidate();
 }
 
@@ -616,47 +628,47 @@ std::string_view PlotNearbyFriendlyUnitTagMatches::GetTypeName() { return "REQUI
 // Linux XP2 RVA 0x2390070
 std::string_view PlotUnitFlanked::GetTypeName() { return "REQUIREMENT_PLOT_UNIT_FLANKED"; }
 
-bool PlotConditions::RegisterUnitPlot(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
-    modifiers::RequirementSystem::Factory factory;
-    if (name == PlotAdjacentToOwner::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotAdjacentToOwner>(*this); };
-    else if (name == PlotAdjacentFriendlyTerritory::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotAdjacentFriendlyTerritory>(*this); };
-    else if (name == PlotAdjacentToOwnerAtWar::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotAdjacentToOwnerAtWar>(*this); };
-    else if (name == PlotUnitCityHasAnyDistrict::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotUnitCityHasAnyDistrict>(*this); };
-    else if (name == PlotUnitCityHasDistrictSameOwner::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotUnitCityHasDistrictSameOwner>(*this); };
-    else if (name == PlotUnitEmbarked::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotUnitEmbarked>(*this); };
-    else if (name == PlotAdjacentFriendlyUnitTagMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotAdjacentFriendlyUnitTagMatches>(*this); };
-    else if (name == PlotAdjacentFriendlyUnitTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotAdjacentFriendlyUnitTypeMatches>(*this); };
-    else if (name == PlotAdjacentUnitTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotAdjacentUnitTypeMatches>(*this); };
-    else if (name == PlotUnitTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotUnitTypeMatches>(*this); };
-    else if (name == PlotNearbyFriendlyUnitTagMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotNearbyFriendlyUnitTagMatches>(*this); };
-    else if (name == PlotUnitFlanked::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlotUnitFlanked>(*this); };
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
+bool PlotConditions::RegisterUnitPlot(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
+    GameEffects::RequirementSystem::Factory factory;
+    if (name == GameEffects::Requirements::PlotAdjacentToOwner::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentToOwner>(*this); };
+    else if (name == GameEffects::Requirements::PlotAdjacentFriendlyTerritory::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentFriendlyTerritory>(*this); };
+    else if (name == GameEffects::Requirements::PlotAdjacentToOwnerAtWar::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentToOwnerAtWar>(*this); };
+    else if (name == GameEffects::Requirements::PlotUnitCityHasAnyDistrict::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotUnitCityHasAnyDistrict>(*this); };
+    else if (name == GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner>(*this); };
+    else if (name == GameEffects::Requirements::PlotUnitEmbarked::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotUnitEmbarked>(*this); };
+    else if (name == GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches>(*this); };
+    else if (name == GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches>(*this); };
+    else if (name == GameEffects::Requirements::PlotAdjacentUnitTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotAdjacentUnitTypeMatches>(*this); };
+    else if (name == GameEffects::Requirements::PlotUnitTypeMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotUnitTypeMatches>(*this); };
+    else if (name == GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches>(*this); };
+    else if (name == GameEffects::Requirements::PlotUnitFlanked::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlotUnitFlanked>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;
 }
 
-} // namespace c6::requirements
+} // namespace Simulation::Requirements
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c4af0
 void PlotAdjacentFriendlyTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x238a540
 void PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -671,10 +683,6 @@ void PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo& info
         .ArgumentType("bool")
         .DefaultValue("true");
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x238ae20
 void PlotAdjacentFriendlyUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -691,37 +699,17 @@ void PlotAdjacentFriendlyUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo& inf
         .DefaultValue("false");
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x238bde0
 void PlotAdjacentToOwner::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c4f90
 void PlotAdjacentToOwnerAtWar::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x238c810
 void PlotAdjacentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23c7c00
 void PlotNearbyFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c8160
 void PlotUnitCityHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -732,10 +720,6 @@ void PlotUnitCityHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("bool")
         .DefaultValue("true");
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23c8760
 void PlotUnitCityHasDistrictSameOwner::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -757,25 +741,13 @@ void PlotUnitCityHasDistrictSameOwner::GetTypeInfo(GameEffects::TypeInfo& info) 
         .DefaultValue("true");
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23c8db0
 void PlotUnitEmbarked::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2390080
 void PlotUnitFlanked::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2390460
 void PlotUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

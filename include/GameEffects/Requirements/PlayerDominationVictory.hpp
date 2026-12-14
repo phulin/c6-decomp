@@ -4,27 +4,27 @@
 
 #include "GameEffects/Requirements/ScenarioVictory.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
-class PlayerDominationVictory final : public ScenarioRequirement {
+class PlayerDominationVictory final : public Simulation::Requirements::ScenarioRequirement {
 public:
     // Linux XP2 RVA 0x25bed80
-    explicit PlayerDominationVictory(ScenarioBindings& data) : ScenarioRequirement(data) {}
+    explicit PlayerDominationVictory(Simulation::Requirements::ScenarioBindings& data) : Simulation::Requirements::ScenarioRequirement(data) {}
     // Linux XP2 RVA 0x23ba680
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_DOMINATION_VICTORY"; }
 private:
     int m_PlayerId = -1;
-    std::array<Unsubscribe, 4> handles_{};
+    std::array<Simulation::Requirements::Unsubscribe, 4> handles_{};
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     bool GetProgress(int& current, int& total) const override;
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
     ~PlayerDominationVictory() override;
-    State Test() override;
-    void OnCityBuiltOrDestroyed(const found_city::Record*);
-    void OnCityRazed(int, const found_city::Record*);
+    GameEffects::RequirementState Test() override;
+    void OnCityBuiltOrDestroyed(const GameCore::City::Instance*);
+    void OnCityRazed(int, const GameCore::City::Instance*);
     void OnPlayerRemoved(int player);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

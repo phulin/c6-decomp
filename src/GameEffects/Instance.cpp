@@ -2,7 +2,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Utilities.hpp"
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 
 namespace {
 using Query = std::unique_ptr<Database::IDatabaseQuery1>;
@@ -19,16 +19,16 @@ std::string lookupTextKey(const char* sql, const std::string& id, const std::str
     if (!query) return {};
     query->Bind(1, id.c_str(), false);
     query->Bind(2, context.c_str(), false);
-    return query->Step() ? StringOrEmpty(query->GetText(0)) : std::string{};
+    return query->Step() ? GameEffects::StringOrEmpty(query->GetText(0)) : std::string{};
 }
 
 ModifierArguments ReadArguments(Database::IDatabaseQuery1& query, const std::string& id) {
     ModifierArguments args;
     query.Bind(1, id.c_str(), false);
     while (query.Step()) {
-        args.push_back({StringOrEmpty(query.GetText(0)), StringOrEmpty(query.GetText(1)),
-                        StringOrEmpty(query.GetText(2)), StringOrEmpty(query.GetText(3)),
-                        StringOrEmpty(query.GetText(4))});
+        args.push_back({GameEffects::StringOrEmpty(query.GetText(0)), GameEffects::StringOrEmpty(query.GetText(1)),
+                        GameEffects::StringOrEmpty(query.GetText(2)), GameEffects::StringOrEmpty(query.GetText(3)),
+                        GameEffects::StringOrEmpty(query.GetText(4))});
     }
     query.Reset();
     return args;
@@ -39,9 +39,13 @@ std::uint16_t StackLimit(int value) {
 }
 } // namespace
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x2328d60
 void DatabaseUtility::Initialize() {
-    auto* db = GameplayDatabase();
+    auto* db = Simulation::Modifiers::GameplayDatabase();
     if (!db) return;
     PopulateModifierDefinitions(db, modifiers);
     PopulateRequirementDefinitions(db, requirements);
@@ -49,7 +53,7 @@ void DatabaseUtility::Initialize() {
 }
 
 // Linux XP2 RVA 0x23282d0
-Instance::Instance(ObjectPool& pool, EffectBindings bindings)
+Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindings)
     : pool_(pool), bindings_(std::move(bindings)), requirements_(std::move(bindings_.requirements)),
       database_(modifiers_, requirements_), metadata_(*this), text_(*this),
       combat_(&modifiers_), plots_(&modifiers_) {
@@ -61,11 +65,11 @@ Instance::Instance(ObjectPool& pool, EffectBindings bindings)
 // Linux XP2 RVA 0x2328480
 void Instance::Initialize() {
     if (bindings_.initialize_logging) bindings_.initialize_logging();
-    Validation validation(*this);
+    Simulation::Modifiers::Validation validation(*this);
     pool_.ClearObjects();
     if (bindings_.before_load) bindings_.before_load(validation);
     auto& registry = bindings_.modifiers;
-    if (GameplayDatabase()) {
+    if (Simulation::Modifiers::GameplayDatabase()) {
         registry.rows.clear();
         for (const auto& row : database_.GetDynamicModifiers())
             registry.rows.push_back({row.CollectionTypeId, row.EffectTypeId, row.ModifierTypeId});
@@ -98,47 +102,47 @@ std::vector<DatabaseUtility::DynamicModifier> DatabaseUtility::GetDynamicModifie
 
 // Linux XP2 RVA 0x23cab90
 void DatabaseUtility::PopulateModifierDefinitions(Database::IDatabaseConnection1* db, ModifierSystem& system) {
-    Query rows(db->Query(
+    Simulation::Modifiers::Query rows(db->Query(
         "SELECT M.ModifierId, T.Hash, M.RunOnce, M.Permanent, M.NewOnly, M.Repeatable, "
         "M.OwnerRequirementSetId, M.SubjectRequirementSetId, M.OwnerStackLimit, M.SubjectStackLimit "
         "FROM Types T INNER JOIN Modifiers M ON T.Type = M.ModifierType ORDER BY T.Hash", -1));
-    Query arguments(db->Query(
+    Simulation::Modifiers::Query arguments(db->Query(
         "SELECT Name, Value, Type, Extra, SecondExtra FROM ModifierArguments WHERE ModifierId = ?", -1));
     if (!rows || !arguments) return;
     while (rows->Step()) {
-        auto id = StringOrEmpty(rows->GetText(0));
+        auto id = GameEffects::StringOrEmpty(rows->GetText(0));
         const auto type = rows->GetInt(1);
-        ModifierFlags flags;
+        Simulation::Modifiers::ModifierFlags flags;
         flags.run_once = rows->GetBool(2);
         flags.permanent = rows->GetBool(3);
         flags.new_only = rows->GetBool(4);
         flags.repeatable = rows->GetBool(5);
-        auto owner = StringOrEmpty(rows->GetText(6));
-        auto subject = StringOrEmpty(rows->GetText(7));
+        auto owner = GameEffects::StringOrEmpty(rows->GetText(6));
+        auto subject = GameEffects::StringOrEmpty(rows->GetText(7));
         const auto owner_limit = rows->GetInt(8);
         const auto subject_limit = rows->GetInt(9);
         if (id.empty()) continue;
 
-        auto args = ReadArguments(*arguments, id);
+        auto args = Simulation::Modifiers::ReadArguments(*arguments, id);
         system.AddModifierDefinition(std::make_shared<SimpleModifierDefinition>(
             SimpleModifierDefinition::Create(std::move(id), type, flags, std::move(args),
-                std::move(owner), std::move(subject), StackLimit(owner_limit), StackLimit(subject_limit))));
+                std::move(owner), std::move(subject), Simulation::Modifiers::StackLimit(owner_limit), Simulation::Modifiers::StackLimit(subject_limit))));
     }
     rows->Reset();
 }
 
 // Linux XP2 RVA 0x23cb230
 void DatabaseUtility::PopulateRequirementDefinitions(Database::IDatabaseConnection1* db, RequirementSystem& system) {
-    Query rows(db->Query(
+    Simulation::Modifiers::Query rows(db->Query(
         "Select R.RequirementId, T.Hash, R.Inverse, R.Persistent, R.Reverse, R.Triggered, R.Impact, "
         "R.Likeliness, R.ProgressWeight from Types T inner join Requirements R on T.Type = "
         "R.RequirementType order by T.Hash", -1));
-    Query arguments(db->Query(
+    Simulation::Modifiers::Query arguments(db->Query(
         "SELECT Name, Value, Type, Extra, SecondExtra from RequirementArguments where RequirementId = ?", -1));
     if (!rows || !arguments) return;
-    std::vector<std::shared_ptr<requirements::Definition>> loaded;
+    std::vector<std::shared_ptr<SimpleRequirementDefinition>> loaded;
     while (rows->Step()) {
-        auto id = StringOrEmpty(rows->GetText(0));
+        auto id = GameEffects::StringOrEmpty(rows->GetText(0));
         const auto type = rows->GetInt(1);
         const bool inverse = rows->GetBool(2);
         const bool persistent = rows->GetBool(3);
@@ -149,8 +153,8 @@ void DatabaseUtility::PopulateRequirementDefinitions(Database::IDatabaseConnecti
         const auto weight = rows->GetInt(8);
         if (id.empty()) continue;
 
-        auto args = ReadArguments(*arguments, id);
-        loaded.push_back(std::make_shared<requirements::Definition>(requirements::Definition::Create(
+        auto args = Simulation::Modifiers::ReadArguments(*arguments, id);
+        loaded.push_back(std::make_shared<SimpleRequirementDefinition>(SimpleRequirementDefinition::Create(
             std::move(id), type, impact, likeliness, weight, inverse, persistent, reverse, triggered,
             std::move(args))));
     }
@@ -172,40 +176,40 @@ void DatabaseUtility::PopulateRequirementDefinitions(Database::IDatabaseConnecti
 
 // Linux XP2 RVA 0x23cba70
 void DatabaseUtility::PopulateRequirementSetDefinitions(Database::IDatabaseConnection1* db, RequirementSystem& system) {
-    Query rows(db->Query(
+    Simulation::Modifiers::Query rows(db->Query(
         "Select RequirementSets.RequirementSetId, Types.Hash from Types inner join RequirementSets on "
         "Types.Type = RequirementSets.RequirementSetType order by Types.Hash", -1));
-    Query members(db->Query(
+    Simulation::Modifiers::Query members(db->Query(
         "Select RequirementId from RequirementSetRequirements where RequirementSetId = ?", -1));
     if (!rows || !members) return;
     while (rows->Step()) {
-        auto id = StringOrEmpty(rows->GetText(0));
+        auto id = GameEffects::StringOrEmpty(rows->GetText(0));
         const auto type = rows->GetInt(1);
         if (id.empty()) continue;
 
         std::vector<std::string> ids;
         members->Bind(1, id.c_str(), false);
         while (members->Step()) {
-            auto member = StringOrEmpty(members->GetText(0));
+            auto member = GameEffects::StringOrEmpty(members->GetText(0));
             if (!member.empty()) ids.push_back(std::move(member));
         }
         members->Reset();
-        system.AddRequirementSetDefinition(std::make_shared<requirements::SetDefinition>(
-            requirements::SetDefinition::Create(std::move(id), type, std::move(ids))));
+        system.AddRequirementSetDefinition(std::make_shared<SimpleRequirementSetDefinition>(
+            SimpleRequirementSetDefinition::Create(std::move(id), type, std::move(ids))));
     }
     rows->Reset();
 }
 
 // Linux XP2 RVA 0x23cbdc0
 std::unique_ptr<Database::IDatabaseQuery1> DatabaseUtility::CreateModifierQuery(const char* sql) const {
-    auto* db = GameplayDatabase();
-    return Query(db ? db->Query(sql, -1) : nullptr);
+    auto* db = Simulation::Modifiers::GameplayDatabase();
+    return Simulation::Modifiers::Query(db ? db->Query(sql, -1) : nullptr);
 }
 
 // Linux XP2 RVA 0x23cbe00
 bool DatabaseUtility::GetModifierDefinitions(Database::IDatabaseQuery1* query, DefinitionList& list) const {
     while (query && query->Step()) {
-        const auto id = StringOrEmpty(query->GetText(0));
+        const auto id = GameEffects::StringOrEmpty(query->GetText(0));
         if (id.empty()) continue;
         if (auto definition = modifiers.GetModifierDefinition(id))
             list.push_back(std::move(definition));
@@ -406,10 +410,6 @@ const char* DatabaseUtility::GetGreatWorkModifiersSql() {
     return "SELECT ModifierId from GreatWorkModifiers where GreatWorkType = ? ORDER BY ModifierId;";
 }
 
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
-
 // XP2 pending 0x23284e0
 void Instance::Destruct() {
     /* XP2 assembly
@@ -547,10 +547,6 @@ const GameCore::Game::Signals & Instance::GetSignals() const {
     ::xp2::unimplemented(0x2329210);
 }
 
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
-
 // XP2 pending 0x232eac0
 bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, GameCore::FixedPoint & value) {
     /* XP2 assembly
@@ -683,10 +679,6 @@ bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const
     ::xp2::unimplemented(0x232ebd0);
 }
 
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
-
 // XP2 pending 0x233b950
 GameEffects::LocalizedString TextProvider::GetDescription(GameEffects::ModifierReference modifier) const {
     /* XP2 assembly
@@ -775,7 +767,7 @@ GameEffects::LocalizedString TextProvider::GetDescription(GameEffects::ModifierR
 
 // Linux XP2 RVA 0x233ba90
 std::string TextProvider::GetTextKeyByContext(std::string id, const std::string& context) const {
-    return lookupTextKey("SELECT Text from ModifierStrings where ModifierId = ? and Context = ? LIMIT 1",
+    return Simulation::Modifiers::lookupTextKey("SELECT Text from ModifierStrings where ModifierId = ? and Context = ? LIMIT 1",
                          id, context);
 }
 
@@ -1050,7 +1042,7 @@ GameEffects::LocalizedString TextProvider::GetRequirementDescription(GameEffects
 
 // Linux XP2 RVA 0x233bf40
 std::string TextProvider::GetRequirementTextKeyByContext(std::string id, const std::string& context) const {
-    return lookupTextKey("SELECT Text from RequirementStrings where RequirementId = ? and Context = ? LIMIT 1",
+    return Simulation::Modifiers::lookupTextKey("SELECT Text from RequirementStrings where RequirementId = ? and Context = ? LIMIT 1",
                          id, context);
 }
 
@@ -1817,4 +1809,4 @@ GameEffects::LocalizedString TextProvider::GetRequirementTextByContext(GameEffec
     ::xp2::unimplemented(0x233c980);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects

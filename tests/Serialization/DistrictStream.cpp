@@ -11,13 +11,13 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::DistrictStream;
 using init::Hash;
 using init::Id;
 using Ids = std::vector<Id>;
-using message_stream::Write;
+using MessageStream::Write;
 constexpr Hash types[]{0x90001234, 0x80004321};
 constexpr Hash yield_keys[]{101, 102, 103, 104, 105, 106};
 constexpr Hash classes[]{201, 202}, features[]{301, 302, 303};
@@ -40,12 +40,12 @@ void reject(F operation) {
     throw std::runtime_error("expected district stream rejection");
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     std::array<ZoningDefinition, 2> definitions{};
     init::DistrictManager manager;
-    district_placement::World sites{world, definitions};
-    DistrictProduction production{manager, yields, {}, yields.cities.front().center};
-    district_placement::Construction build{sites, city};
+    DistrictConstruction::World sites{world, definitions};
+    GameCore::City::Districts production{manager, yields, {}, yields.cities.front().center};
+    DistrictConstruction::Construction build{sites, city};
     DistrictStream stream{manager, sites, {types}, yield_keys, classes, features,
                           improvements, abilities, promotions, tech_keys, civic_keys};
 
@@ -156,7 +156,7 @@ void instance() {
     DistrictStream::Storage loaded;
     const auto& work = f.stream.ReadInstance(wire, loaded);
     check(work.id == 0x10000 && work.city_id == 42 && work.GetType() == 1 && work.cost == 78 &&
-          work.archive_id == NotificationTarget{0, 3, 0x10000}.GetBits() &&
+          work.archive_id == GameCore::Player::ComponentID{0, 3, 0x10000}.GetBits() &&
           work.combat->id == work.id && work.defenses->parent == &work &&
           work.defenses->damage == 17 && work.defenses->outer_damage == 23 &&
           work.defenses->attacks_remaining == 4 && work.combat->last_turn_damaged == -12 &&
@@ -224,12 +224,12 @@ void slots() {
     std::swap(manager.free_slots.front(), manager.free_slots.at(9));
     std::stringstream wire;
     f.stream.WriteContainer(wire);
-    PlayerDistrictProduction roster{};
+    GameCore::Player::Districts roster{};
     DistrictStream::Storage storage;
     f.stream.ReadContainer(wire, roster, storage);
     check(roster.GetCount() == 2 && roster.free_slots == manager.free_slots && roster.slot_capacity == 16 &&
           roster.peak_slot == 1 && roster.district_serial == 0x20000, "native slot metadata");
-    plot_yield::DistrictState state{};
+    PlotYield::DistrictState state{};
     DistrictWork next{state, -1};
     check(roster.Add(next) && next.id == 0x3000b, "restored head and generation");
     DistrictStream::DestroyContainer(roster);
@@ -243,7 +243,7 @@ void slots() {
         if (versioned) put(old, 0x50000);
         old.put('!');
         DistrictStream::Storage nodes;
-        PlayerDistrictProduction legacy{};
+        GameCore::Player::Districts legacy{};
         f.stream.ReadContainer(old, legacy, nodes);
         check(old.get() == '!' && legacy.free_slots.front() == 1 && legacy.slot_capacity == 8 &&
               legacy.district_serial == (versioned ? 0x50000u : 0u), "legacy slot format");
@@ -256,7 +256,7 @@ void slots() {
         std::stringstream bad;
         for (auto word : data) Write(bad, word);
         DistrictStream::Storage nodes;
-        PlayerDistrictProduction blank{};
+        GameCore::Player::Districts blank{};
         reject([&] { f.stream.ReadContainer(bad, blank, nodes); });
     }
 }
@@ -412,7 +412,7 @@ void reload_districts() {
     dest.stream.ReadContainer(wire, m, storage);
     check(m.GetCount() == 2 && m.districts.at(0x60000) == existing && !m.districts.contains(0x10000) &&
           m.peak_slot == 7 && m.district_serial == 0x60000 && existing->combat->id == 0x60000 &&
-          existing->archive_id == NotificationTarget{0, 3, 0x60000}.GetBits() &&
+          existing->archive_id == GameCore::Player::ComponentID{0, 3, 0x60000}.GetBits() &&
           dest.cities.plots[dest.p->index].district_id == 0x60000 && dest.production.districts[1] == existing &&
           dest.city.plot_state.districts[1] == &existing->state && dest.sites.EditDistrict(0, 1),
           "rekey live district, add center and rebuild ordered references");
@@ -460,8 +460,8 @@ void player_body() {
     Fixture f;
     auto& p = *f.game.GetPlayer(0);
     init::PlayerStream stream{f.config, {types}};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses bonuses{p};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses bonuses{p};
     Ids goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.district_stream = &f.stream;
@@ -477,7 +477,7 @@ void player_body() {
     f.manager.free_buildings = -5;
     stream.ReadPlayer(wire, p, records, [](Part part, std::istream& in, auto&) {
         Part actual;
-        message_stream::Read(in, actual);
+        MessageStream::Read(in, actual);
         return part == actual && part != Part::districts;
     });
     check(f.manager.free_buildings == 9 && wire.peek() == EOF, "embedded district component");
@@ -494,11 +494,11 @@ void archived(const std::filesystem::path& root) {
     const auto catalog = [&](int offset, Hash count) {
         sample.seekg(28073 + offset);
         Hash size;
-        message_stream::Read(sample, size);
+        MessageStream::Read(sample, size);
         check(size == count, "archived district catalog size");
         std::vector<Hash> keys(count);
         for (auto& key : keys) {
-            message_stream::Read(sample, key);
+            MessageStream::Read(sample, key);
             sample.ignore(4);
         }
         return keys;
@@ -515,16 +515,16 @@ void archived(const std::filesystem::path& root) {
         check(start != std::string::npos && bytes.find(header.str(), start + 1) == std::string::npos,
               "unique district header");
         const auto body = bytes.substr(start, count == 0 ? 1228 : count == 1 ? 1683 : 2106);
-        test::ConstructionFixture f;
-        Map map{44, 26, true, false};
-        plot_yield::Rules rules{map, f.defs};
+        Test::ConstructionFixture f;
+        GameCore::Map::IInstance map{44, 26, true, false};
+        GameCore::Map::Improvement::Yields rules{map, f.defs};
         f.cities.plots.resize(map.GetPlotCount());
-        builder::World builder{f.cities, rules};
-        wonders::World terrain{builder};
+        GameCore::Map::Improvement::Builder builder{f.cities, rules};
+        Wonders::World terrain{builder};
         std::vector<ZoningDefinition> definitions(d.size());
         for (std::size_t i = 0; i < d.size(); ++i) definitions[i].hash = d[i];
-        district_placement::World sites{terrain, definitions};
-        init::Player player;
+        DistrictConstruction::World sites{terrain, definitions};
+        GameCore::Player::Instance player;
         player.id = owner;
         init::DistrictManager manager;
         manager.definitions = definitions;

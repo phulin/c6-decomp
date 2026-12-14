@@ -6,9 +6,9 @@
 #include <utility>
 
 namespace {
-using namespace c6;
-using namespace c6::visibility;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Visibility;
+namespace init = Simulation::Initialization;
 using enum State;
 
 void check(bool success, const char* message) {
@@ -26,13 +26,13 @@ struct Action {
 };
 
 struct Fixture : init::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map grid{4, 3, true, false};
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance grid{4, 3, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &grid};
-    Manager manager{game};
-    diplomacy::DiplomaticRelations relations{8};
+    GameCore::Map::Player::Visibility::Manager manager{game};
+    GameCore::Game::DiplomaticRelations relations{8};
     std::vector<Action> log;
     std::vector<std::pair<Id, Id>> rechecks;
 
@@ -54,20 +54,20 @@ struct Fixture : init::Effects {
             check(event == 0x5a9a0329, "sharing report type");
             log.push_back({opening ? begin : end});
         };
-        manager.effects.update_revealed_at = [&](const Map::Plot* plot, Id player) {
+        manager.effects.update_revealed_at = [&](const GameCore::Map::IInstance::Plot* plot, Id player) {
             check(player == 7 && plot == grid.GetPlot(plot->index), "resource uses live plot and recipient");
             const auto& to = manager.GetVisibility(player);
             check(to.IsRevealed(plot->index), "discovery precedes resource");
             log.push_back({resource, plot->index, to.GetRevealedState(plot->index)});
         };
         manager.effects.propagate = [&](Id player, Id plot, State state, Index mask, bool first, Id origin,
-                                        Id range, NotificationTarget source) {
+                                        Id range, GameCore::Player::ComponentID source) {
             check(player == 7 && origin == -1 && range == 0 && source == no_source, "sharing observer defaults");
             check(mask == 0x80 || mask == 0xff, "sharing masks");
             log.push_back({mask == 0xff ? full : detection, plot, state, first});
         };
         manager.effects.view_plot_contents = [&](Id player, Id plot, Id origin, bool first, State state,
-                                                NotificationTarget source) {
+                                                GameCore::Player::ComponentID source) {
             check(player == 7 && origin == -1 && source == no_source, "visitor defaults");
             log.push_back({view, plot, state, first});
         };
@@ -110,7 +110,7 @@ void grants() {
     m.SetRevealedRouteType(2, 0, 14);
     f.record();
     const auto update = m.effects.update_revealed_at;
-    m.effects.update_revealed_at = [&](const Map::Plot* plot, Id player) {
+    m.effects.update_revealed_at = [&](const GameCore::Map::IInstance::Plot* plot, Id player) {
         if (plot->index == 0)
             check(to.GetVisibilityCount(0) == 3 && !to.GetVisibilityCount(0, hidden),
                   "resource update occurs between ordinary sight and detection");
@@ -196,8 +196,8 @@ void edges() {
     Fixture f;
     auto& m = f.manager;
     f.record();
-    for (const auto mutate : {&Manager::AddOutgoingVisibility, &Manager::RemoveOutgoingVisibility,
-                              &Manager::AddOutgoingVisibilityBlocker, &Manager::RemoveOutgoingVisibilityBlocker}) {
+    for (const auto mutate : {&GameCore::Map::Player::Visibility::Manager::AddOutgoingVisibility, &GameCore::Map::Player::Visibility::Manager::RemoveOutgoingVisibility,
+                              &GameCore::Map::Player::Visibility::Manager::AddOutgoingVisibilityBlocker, &GameCore::Map::Player::Visibility::Manager::RemoveOutgoingVisibilityBlocker}) {
         for (Id bad : {-1, 6, 64, 1000})
             check(!(m.*mutate)(bad, 7) && !(m.*mutate)(2, bad) &&
                   m.GetOutgoingVisibilityBlockers(bad).empty(), "reject invalid source or recipient");
@@ -291,9 +291,9 @@ void recipients() {
     check(!m.IsVisibleToAnyHuman(6) && !m.IsVisibleToAnyHuman(2, 1) && !m.IsVisibleToAnyHuman({2, 1}) &&
           !m.IsVisibleToPlayerOfCivLevel(6, init::major) && !m.IsVisibleToPlayerOfCivLevel(6, minor) &&
           m.IsVisibleToPlayerOfCivLevel(6, init::free_cities), "alive humans only, unfiltered levels");
-    movement::Unit movement;
-    combat::MeleeUnit health;
-    skip_turn::Operations ops;
+    Simulation::Movement::Unit movement;
+    Combat::MeleeUnit health;
+    SkipTurn::Operations ops;
     TurnUnit unit{movement, health, ops};
     unit.location = {2, 1};
     movement.owner = 2;
@@ -318,15 +318,15 @@ void alliance_effects() {
     auto& m = f.manager;
     m.ChangeVisibilityCount(2, 0, 1);
     m.ChangeVisibilityCount(7, 1, 1);
-    AllianceGrantSharedVis effect{m};
-    requirements::Object owner = std::make_shared<requirements::ModifierObject>(31);
+    GameEffects::Effects::AllianceGrantSharedVis effect{m};
+    Requirements::Object owner = std::make_shared<Requirements::ModifierObject>(31);
     check(effect.Initialize(owner) && effect.owner == owner && owner.use_count() == 2,
           "retain modifier owner");
     check(effect.Initialize({}) && owner.use_count() == 1, "release previous owner");
     f.relations.SetAlliesShareVisFlag(false);
     check(effect.Apply(2, 7, f.relations) && !m.GetVisibility(7).IsVisible(0u), "disabled grant succeeds");
     std::vector<Id> order;
-    m.effects.view_plot_contents = [&](Id player, Id, Id, bool, State, NotificationTarget) {
+    m.effects.view_plot_contents = [&](Id player, Id, Id, bool, State, GameCore::Player::ComponentID) {
         order.push_back(player);
     };
     f.relations.SetAlliesShareVisFlag(true);
@@ -334,12 +334,12 @@ void alliance_effects() {
     f.relations.SetAlliesShareVisFlag(false);
     check(effect.Remove(2, 7, f.relations) && m.GetVisibility(2).IsVisible(1u), "check flag again on removal");
 
-    diplomacy::PlayerDiplomacy a, b;
+    GameCore::Player::Diplomacy a, b;
     a.player = 2;
     b.player = 7;
     f.relations.players[2] = &a;
     f.relations.players[7] = &b;
-    AdjustPlayerAllAlliancesProvideSharedVis all;
+    GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis all;
     check(all.Initialize(std::nullopt) && all.Apply(a) && !a.shared_visibility &&
           all.Remove(a) && a.shared_visibility, "missing ShareVis defaults false, remove writes inverse");
     check(all.Initialize(true) && all.Apply(b) && b.shared_visibility, "enable alliance sight");

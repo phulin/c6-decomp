@@ -6,32 +6,41 @@
 #include <optional>
 #include <span>
 
-namespace c6::modifiers { class ArgumentProcessor; struct ArgumentFunction; }
-namespace c6::found_city { struct Record; }
-namespace c6::initialization { struct Initializer; struct StartingUnit; }
-namespace c6::modifiers { class RequirementSystem; namespace events { struct Objects; } }
-namespace c6::victory { struct TeamWorld; }
-namespace c6::stats { struct Stats; }
+namespace GameEffects {
 
-namespace c6::requirements {
+class ArgumentProcessor;
+
+struct ArgumentFunction;
+
+} // namespace GameEffects
+
+namespace GameCore::City { struct Instance; }
+namespace Simulation::Initialization { struct Initializer; }
+namespace GameCore::Unit { struct Instance; }
+namespace GameEffects { class RequirementSystem; }
+namespace Simulation::Modifiers::Events { struct Objects; }
+namespace Simulation::Victory { struct TeamWorld; }
+namespace GameCore::Player { struct Stats; }
+
+namespace Simulation::Requirements {
 
 // All borrowed managers and pooled objects refer to the same game and outlive the leaves.
 struct ScenarioBindings {
-    modifiers::events::Objects& objects;
-    victory::TeamWorld& world;
+    Modifiers::Events::Objects& objects;
+    Victory::TeamWorld& world;
 
     const GameCore::Definition::EraCollection* era_definitions = nullptr;
-    std::span<const modifiers::ArgumentFunction> functions{};
-    modifiers::ArgumentProcessor Arguments(const Parameters&) const;
-    const char* PromotionClass(const initialization::StartingUnit*) const;
+    std::span<const GameEffects::ArgumentFunction> functions{};
+    GameEffects::ArgumentProcessor Arguments(const Parameters&) const;
+    const char* PromotionClass(const GameCore::Unit::Instance*) const;
     int GetNumUnitsOfPromotionClass(int player, const std::string& promotion) const;
     int Followers(int player) const;
-    bool Register(modifiers::RequirementSystem&, std::uint32_t, std::string_view);
+    bool Register(GameEffects::RequirementSystem&, std::uint32_t, std::string_view);
     std::optional<int> Player(const Object&) const;
     std::optional<int> Team(const Object&) const;
     const std::vector<int>* TeamPlayers(const Object&) const;
     bool IsGame(const Object&) const;
-    const stats::Stats& Stats(int) const;
+    const GameCore::Player::Stats& Stats(int) const;
     unsigned GetAICitiesCaptured(int player, bool never_human) const;
 };
 
@@ -42,7 +51,7 @@ struct PlayerPoints {
 using PlayerStandings = std::vector<PlayerPoints>;
 using PlayerMetric = int (*)(const ScenarioBindings&, int);
 
-class ScenarioRequirement : public SimpleRequirement {
+class ScenarioRequirement : public GameEffects::Requirements::SimpleRequirement {
 protected:
     explicit ScenarioRequirement(ScenarioBindings& data) : data_(data) {}
     ScenarioBindings& data_;
@@ -54,4 +63,4 @@ protected:
     static int LowestId(const PlayerStandings&);
 };
 
-} // namespace c6::requirements
+} // namespace Simulation::Requirements

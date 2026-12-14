@@ -19,13 +19,13 @@
 #include <string>
 #include <vector>
 
-namespace c6::diplomacy { struct PlayerDiplomacy; }
-namespace c6::routes { class Manager; }
-namespace c6::visibility { struct Instance; }
-namespace c6 { struct NotificationTarget; }
-namespace c6::initialization { struct GrantPlayer; struct StartingGrants; }
+namespace GameCore::Player { struct Diplomacy; }
+namespace GameCore::Map::Route { class Manager; }
+namespace GameCore::Map::Player::Visibility { struct Instance; }
+namespace GameCore::Player { struct ComponentID; }
+namespace Simulation::Initialization { struct GrantPlayer; struct StartingGrants; }
 
-namespace c6::movement {
+namespace Simulation::Movement {
 
 struct Parameters {
     std::int32_t city_cost;
@@ -112,15 +112,19 @@ struct Budget {
 
 enum class ZoneOfControl : std::int32_t { query, clear, slowed };
 
-struct Formation;
+}
+
+namespace GameCore::Formation { struct Instance; }
+
+namespace Simulation::Movement {
 
 struct Values {
     Values();
-    Values(const Formation*, const Plot* from, const Plot* to, std::int32_t base,
+    Values(const GameCore::Formation::Instance*, const Plot* from, const Plot* to, std::int32_t base,
            std::int32_t maximum_q8, std::int32_t remaining_q8, std::int32_t exit_moves_q8,
            ZoneOfControl);
 
-    const Formation* formation = nullptr;
+    const GameCore::Formation::Instance* formation = nullptr;
     const Plot* from = nullptr;
     const Plot* to = nullptr;
     std::int32_t base_q8 = 0;
@@ -142,41 +146,45 @@ struct Values {
     bool operator==(const Values&) const = default;
 };
 
+}
+
+namespace GameCore::Rules::Movement {
+
 // One directed edge. Spatial queries and definition lookups are supplied by the caller.
-struct Step {
-    Parameters parameters;
-    Grid grid;
-    Plot from;
-    Plot to;
-    Ignores ignore;
+struct Instance {
+    Simulation::Movement::Parameters parameters;
+    Simulation::Movement::Grid grid;
+    Simulation::Movement::Plot from;
+    Simulation::Movement::Plot to;
+    Simulation::Movement::Ignores ignore;
     bool can_embark;
     bool river_in_direction;
     bool portal_has_exit;
-    Budget moves;
-    const Formation* formation = nullptr;
+    Simulation::Movement::Budget moves;
+    const GameCore::Formation::Instance* formation = nullptr;
 
     // Query objects borrow this edge's plots and copy its budget.
-    [[nodiscard]] Values CostValues(std::int32_t exit_moves_q8, ZoneOfControl) const &;
+    [[nodiscard]] Simulation::Movement::Values CostValues(std::int32_t exit_moves_q8, Simulation::Movement::ZoneOfControl) const &;
 
     [[nodiscard]] bool IsRiverCrossing() const;
     [[nodiscard]] bool IsBridgeBetweenPlots() const;
-    void ToPlotCity(Values&) const;
-    void ToPlotTerrain(Values&) const;
-    void ToPlotFeature(Values&) const;
-    void ToPlotImprovement(Values&) const;
-    void AlongRoute(Values&) const;
-    void CrossingRiver(Values&) const;
-    void CrossingPortal(Values&) const;
-    void Embarking(Values&) const;
-    void Disembarking(Values&) const;
-    void ApplyMovementRules(Values&) const;
+    void ToPlotCity(Simulation::Movement::Values&) const;
+    void ToPlotTerrain(Simulation::Movement::Values&) const;
+    void ToPlotFeature(Simulation::Movement::Values&) const;
+    void ToPlotImprovement(Simulation::Movement::Values&) const;
+    void AlongRoute(Simulation::Movement::Values&) const;
+    void CrossingRiver(Simulation::Movement::Values&) const;
+    void CrossingPortal(Simulation::Movement::Values&) const;
+    void Embarking(Simulation::Movement::Values&) const;
+    void Disembarking(Simulation::Movement::Values&) const;
+    void ApplyMovementRules(Simulation::Movement::Values&) const;
     [[nodiscard]] std::int32_t MovementCostNoZOC() const;
     [[nodiscard]] std::int32_t MovementCost(bool slowed_by_zoc, std::uint32_t flags = 0) const;
-    [[nodiscard]] std::int32_t MovementCost(Values&, bool slowed_by_zoc,
+    [[nodiscard]] std::int32_t MovementCost(Simulation::Movement::Values&, bool slowed_by_zoc,
         std::uint32_t flags = 0) const;
 
 private:
-    void CrossShore(Values&) const;
+    void CrossShore(Simulation::Movement::Values&) const;
 
 public:
     // XP2 declaration 0x2bece70
@@ -197,22 +205,26 @@ public:
     unsigned int GetID() const;
 };
 
+} // namespace GameCore::Rules::Movement
+
+namespace GameCore::Pathfinder {
+
 struct PackedCoord {
     std::uint16_t value;
 
     PackedCoord(std::uint32_t x, std::uint32_t y);
     [[nodiscard]] std::int32_t GetX() const;
     [[nodiscard]] std::int32_t GetY() const;
-    [[nodiscard]] PlotCoord GetCoord() const;
+    [[nodiscard]] Simulation::PlotCoord GetCoord() const;
     bool operator==(const PackedCoord&) const = default;
 
 };
 
 // One pathfinder search owns the nodes. Parent links and the last edge's
 // identities must stay valid for the duration of the search.
-struct PathNode {
+struct WorkingNode {
     std::int16_t x, y;
-    const PathNode* parent = nullptr;
+    const WorkingNode* parent = nullptr;
     std::int32_t remaining_q8 = 0;
     std::int32_t turn = 0;
     std::int32_t exit_q8 = 0;
@@ -246,20 +258,24 @@ struct PathNode {
     std::int32_t total_q8 = 0, known_q8 = 0, heuristic = 0;
     std::vector<PackedCoord> children{};
 
-    [[nodiscard]] static PathNode WorkingNode();
+    [[nodiscard]] static WorkingNode MakeWorkingNode();
 
     void Clear();
-    void PushChild(const PathNode& child);
-    [[nodiscard]] PlotCoord location() const { return {x, y}; }
+    void PushChild(const WorkingNode& child);
+    [[nodiscard]] Simulation::PlotCoord location() const { return {x, y}; }
 
 public:
     // XP2 declaration 0x2a545d0
     void Destruct();
 };
 
+} // namespace GameCore::Pathfinder
+
+namespace Simulation::Movement {
+
 struct PathPreview {
-    const PathNode* parent = nullptr;
-    const PathNode* child = nullptr;
+    const GameCore::Pathfinder::WorkingNode* parent = nullptr;
+    const GameCore::Pathfinder::WorkingNode* child = nullptr;
     std::int32_t cost_q8 = 0;
     std::int32_t remaining_q8 = 0;
     std::int32_t exit_q8 = 0;
@@ -292,7 +308,7 @@ struct PathQueries {
     std::function<std::int32_t(PlotCoord, std::uint32_t)> placement;
     std::function<PathOccupants(PlotCoord)> occupants;
     std::function<std::optional<PathFeature>(PlotCoord)> feature;
-    std::function<Step(PlotCoord, PlotCoord)> edge;
+    std::function<GameCore::Rules::Movement::Instance(PlotCoord, PlotCoord)> edge;
     std::function<bool(PlotCoord, PlotCoord)> slowed_by_zoc, renewal_zoc;
     std::function<bool(PlotCoord, PlotCoord)> can_embark;
     std::function<bool(PlotCoord, PlotCoord, bool)> can_disembark;
@@ -303,12 +319,12 @@ struct PathQueries {
     std::function<std::int32_t(std::int32_t, std::int32_t)> bribe_turns;
     std::function<bool(PlotCoord)> hills, canyon;
     std::function<std::int32_t(PlotCoord)> adjacent_nonrevealed;
-    const routes::Manager* portals = nullptr; // Borrowed; null when the world has no route manager.
+    const GameCore::Map::Route::Manager* portals = nullptr; // Borrowed; null when the world has no route manager.
     std::function<bool(std::uint32_t)> is_automated;
     std::function<std::int32_t(PlotCoord)> location_layer{};
     // When bound, the search uses the owner's live visibility instead of
     // the individually supplied visible, revealed and adjacent count queries.
-    std::function<const visibility::Instance&(std::int32_t)> player_visibility{};
+    std::function<const GameCore::Map::Player::Visibility::Instance&(std::int32_t)> player_visibility{};
 };
 
 [[nodiscard]] std::uint32_t MoveOptionsToPlacementValidateOptions(std::uint32_t flags);
@@ -332,9 +348,9 @@ struct PathSearch {
     bool embarked = false, ignores_zoc = false;
     std::int32_t religion = -1, layer = -1;
     bool includes_air = false, includes_hover = false;
-    const Formation* group = nullptr;
-    const visibility::Instance* sight = nullptr;
-    const Map* map = nullptr;
+    const GameCore::Formation::Instance* group = nullptr;
+    const GameCore::Map::Player::Visibility::Instance* sight = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
     std::optional<PlotCoord> formation_location{}, final_destination{};
 
     [[nodiscard]] PlotCoord FormationLocation() const { return formation_location.value_or(origin); }
@@ -347,7 +363,7 @@ struct PathSearch {
     [[nodiscard]] std::int32_t GetLastMovementRemaining() const;
     [[nodiscard]] std::int32_t GetLastMovementExitCost() const;
     [[nodiscard]] std::int32_t GetLastMovementCost() const;
-    [[nodiscard]] const visibility::Instance* GetPlayerVisibility() const;
+    [[nodiscard]] const GameCore::Map::Player::Visibility::Instance* GetPlayerVisibility() const;
     [[nodiscard]] std::int32_t GetStartingMovementRemaining() const;
     [[nodiscard]] std::optional<PlotCoord> GetFinalDestination() const;
     [[nodiscard]] std::int32_t GetBaseMoves(std::int32_t for_domain) const;
@@ -363,22 +379,26 @@ struct PathSearch {
     [[nodiscard]] std::int32_t GetBarbarianTribeIndex() const;
     void PathInitialize(const PathFormation&);
     void PathUninitialize() const;
-    [[nodiscard]] std::int32_t PathCost(const PathNode& parent, const PathNode& child);
-    [[nodiscard]] std::int32_t PathNodeExtraChildrenCount(const PathNode&) const;
-    bool PathNodeGetExtraChildren(const PathNode&, std::int32_t index, PlotCoord& result) const;
+    [[nodiscard]] std::int32_t PathCost(const GameCore::Pathfinder::WorkingNode& parent, const GameCore::Pathfinder::WorkingNode& child);
+    [[nodiscard]] std::int32_t PathNodeExtraChildrenCount(const GameCore::Pathfinder::WorkingNode&) const;
+    bool PathNodeGetExtraChildren(const GameCore::Pathfinder::WorkingNode&, std::int32_t index, PlotCoord& result) const;
 
     [[nodiscard]] bool PathDest(PlotCoord) const;
     [[nodiscard]] bool PathDestValid(PlotCoord, bool has_formation) const;
     [[nodiscard]] std::int32_t PathHeuristic(PlotCoord from, PlotCoord to,
         std::int32_t edge_q8) const;
-    void PathNodeInitializeCache(const PathNode* parent, PathNode& child) const;
-    void CalculateMovementPoints(const PathNode* parent, const PathNode& child);
-    bool PathAdd(const PathNode* parent, PathNode& child, std::int32_t event);
-    [[nodiscard]] bool PathValid(const PathNode* parent, PathNode& child);
+    void PathNodeInitializeCache(const GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child) const;
+    void CalculateMovementPoints(const GameCore::Pathfinder::WorkingNode* parent, const GameCore::Pathfinder::WorkingNode& child);
+    bool PathAdd(const GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child, std::int32_t event);
+    [[nodiscard]] bool PathValid(const GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child);
 
 };
 
 enum class Territory { none, friendly, neutral, enemy };
+
+}
+
+namespace GameCore::Unit {
 
 // Resolved start-of-move inputs. All bonuses here are in whole points.
 struct MovementModifiers {
@@ -390,12 +410,12 @@ struct MovementModifiers {
     std::int32_t friendly_bonus = 0;
     std::int32_t enemy_bonus = 0;
     std::optional<std::int32_t> plot_cost;
-    Territory territory = Territory::none;
+    Simulation::Movement::Territory territory = Simulation::Movement::Territory::none;
     std::int32_t jump_range = 0;
     bool can_paradrop = false;
     std::int32_t direct_loyalty_damage = 0;
 
-    const diplomacy::PlayerDiplomacy* diplomacy = nullptr;
+    const GameCore::Player::Diplomacy* diplomacy = nullptr;
     void ChangeExtraMoves(std::int32_t delta);
     void ChangeClearTerrainStartMovement(std::int32_t delta);
     void ChangeFriendlyTerritoryStartMovement(std::int32_t delta);
@@ -419,6 +439,10 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::Unit
+
+namespace Simulation::Movement {
+
 using Id = std::uint32_t;
 
 struct Unit {
@@ -438,7 +462,7 @@ struct Unit {
     bool embarked = false;
     bool can_embark = false;
     bool fight_while_embarked = false;
-    MovementModifiers modifiers{};
+    GameCore::Unit::MovementModifiers modifiers{};
 
     bool escort_mobility = false;
     bool ignore_shores = false;
@@ -462,13 +486,13 @@ struct Unit {
     bool ignore_terrain_cost = false;
     // Roster units borrow the owner's live embark modifier. Standalone units
     // use the resolved bonus in MovementModifiers.
-    const initialization::GrantPlayer* movement_owner = nullptr;
+    const Initialization::GrantPlayer* movement_owner = nullptr;
     bool immobile = false;
 
     [[nodiscard]] std::int32_t GetDomain() const;
     [[nodiscard]] bool IsEmbarked() const;
     // The movement flags and bonus attack count live on this shared unit.
-    [[nodiscard]] const MovementModifiers& GetMovementModifiers() const;
+    [[nodiscard]] const GameCore::Unit::MovementModifiers& GetMovementModifiers() const;
     void ResetMovementModifiers();
     void SetIgnoreTerrain(std::int32_t index, bool value);
     void SetIgnoreFeature(std::int32_t index, bool value);
@@ -526,10 +550,14 @@ using PlacementFilter = std::function<bool(const Plot*, const Unit*, const UnitD
 using UnitPlacement = std::function<std::int32_t(const Unit&, const PlotCoord&, std::uint32_t,
     PlotCoord*, std::int32_t, PlacementFilter)>;
 
-struct Formation {
-    Formation();
-    explicit Formation(std::vector<Id> initial) : members(std::move(initial)) {}
-    std::vector<Id> members;
+}
+
+namespace GameCore::Formation {
+
+struct Instance {
+    Instance();
+    explicit Instance(std::vector<Simulation::Movement::Id> initial) : members(std::move(initial)) {}
+    std::vector<Simulation::Movement::Id> members;
     std::int32_t remaining_q8 = 0;
     bool has_moved = false;
     bool moved_into_zoc = false;
@@ -541,58 +569,62 @@ struct Formation {
     bool includes_ranged = false;
     bool can_capture = false;
 
-    skip_turn::PathCache cache{};
+    GameCore::Pathfinder::ResultNodeArray cache{};
     bool evaluating = false;
-    Id id = UINT32_MAX;
+    Simulation::Movement::Id id = UINT32_MAX;
     std::int32_t owner = 0;
-    PlotCoord location = PlotCoord::Default();
+    Simulation::PlotCoord location = Simulation::PlotCoord::Default();
     std::optional<std::uint64_t> archive_id{};
 
     void Initialize(std::int32_t player);
-    [[nodiscard]] Id GetID() const;
+    [[nodiscard]] Simulation::Movement::Id GetID() const;
     [[nodiscard]] std::int32_t GetOwner() const;
-    [[nodiscard]] NotificationTarget GetComponentID() const;
+    [[nodiscard]] GameCore::Player::ComponentID GetComponentID() const;
     [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
-    void PostAutoArchiveCreate(initialization::StartingGrants&);
-    [[nodiscard]] const PlotCoord& GetLocation() const;
-    [[nodiscard]] const std::vector<Id>& GetUnits() const;
-    [[nodiscard]] std::int32_t GetBarbarianTribeIndex(initialization::StartingGrants&) const;
+    void PostAutoArchiveCreate(Simulation::Initialization::StartingGrants&);
+    [[nodiscard]] const Simulation::PlotCoord& GetLocation() const;
+    [[nodiscard]] const std::vector<Simulation::Movement::Id>& GetUnits() const;
+    [[nodiscard]] std::int32_t GetBarbarianTribeIndex(Simulation::Initialization::StartingGrants&) const;
     [[nodiscard]] bool CanEmbark() const;
-    [[nodiscard]] bool IncludesUnitOfClass(initialization::StartingGrants&, std::int32_t) const;
+    [[nodiscard]] bool IncludesUnitOfClass(Simulation::Initialization::StartingGrants&, std::int32_t) const;
     [[nodiscard]] bool IncludesRangedCombatUnits() const;
-    [[nodiscard]] bool IncludesReligiousCombatUnits(initialization::StartingGrants&) const;
-    [[nodiscard]] std::uint32_t GetUnits(const Units&, std::vector<const Unit*>& out) const;
-    [[nodiscard]] std::int32_t GetReligionType(const Units&) const;
+    [[nodiscard]] bool IncludesReligiousCombatUnits(Simulation::Initialization::StartingGrants&) const;
+    [[nodiscard]] std::uint32_t GetUnits(const Simulation::Movement::Units&, std::vector<const Simulation::Movement::Unit*>& out) const;
+    [[nodiscard]] std::int32_t GetReligionType(const Simulation::Movement::Units&) const;
     [[nodiscard]] std::int32_t GetDomain() const;
     [[nodiscard]] bool IgnoresZOC() const;
-    [[nodiscard]] bool GetIgnoreCost(const Units&) const;
-    [[nodiscard]] bool GetIgnoreCliffs(const Units&) const;
-    [[nodiscard]] bool IncludesUnitOfDomain(const Units&, std::int32_t domain) const;
+    [[nodiscard]] bool GetIgnoreCost(const Simulation::Movement::Units&) const;
+    [[nodiscard]] bool GetIgnoreCliffs(const Simulation::Movement::Units&) const;
+    [[nodiscard]] bool IncludesUnitOfDomain(const Simulation::Movement::Units&, std::int32_t domain) const;
     [[nodiscard]] bool HasMoved() const;
     [[nodiscard]] bool HasMovedIntoZOC() const;
     [[nodiscard]] bool IsEmbarked() const;
     [[nodiscard]] bool CanAttack() const;
     [[nodiscard]] bool CanCapture() const;
-    [[nodiscard]] std::int32_t GetFormationsMoves(const Units&,
-        std::int32_t (Unit::*query)(std::int32_t) const, std::int32_t domain) const;
-    [[nodiscard]] std::int32_t GetBaseMoves(const Units&, std::int32_t requested_domain = -1) const;
-    [[nodiscard]] std::int32_t GetMaxMoves(const Units&) const;
+    [[nodiscard]] std::int32_t GetFormationsMoves(const Simulation::Movement::Units&,
+        std::int32_t (Simulation::Movement::Unit::*query)(std::int32_t) const, std::int32_t domain) const;
+    [[nodiscard]] std::int32_t GetBaseMoves(const Simulation::Movement::Units&, std::int32_t requested_domain = -1) const;
+    [[nodiscard]] std::int32_t GetMaxMoves(const Simulation::Movement::Units&) const;
     [[nodiscard]] std::int32_t GetMovesRemaining() const;
     [[nodiscard]] bool CanMove() const;
-    [[nodiscard]] Ignores GetIgnores(const Units&, std::int32_t terrain,
+    [[nodiscard]] Simulation::Movement::Ignores GetIgnores(const Simulation::Movement::Units&, std::int32_t terrain,
         std::int32_t feature) const;
-    [[nodiscard]] std::int32_t IsValidLocation(const Units& owner_units, const PlotCoord& location,
-        std::uint32_t options, PlotCoord* result, std::int32_t range, PlacementFilter filter,
-        const UnitPlacement& validate) const;
-    void SetHasMoved(Units&, bool value);
+    [[nodiscard]] std::int32_t IsValidLocation(const Simulation::Movement::Units& owner_units, const Simulation::PlotCoord& location,
+        std::uint32_t options, Simulation::PlotCoord* result, std::int32_t range, Simulation::Movement::PlacementFilter filter,
+        const Simulation::Movement::UnitPlacement& validate) const;
+    void SetHasMoved(Simulation::Movement::Units&, bool value);
 
 public:
     // XP2 declaration 0x293bdf0
     void Destruct();
 };
 
+} // namespace GameCore::Formation
+
+namespace Simulation::Movement {
+
 struct PathFormation {
-    const Formation* formation;
+    const GameCore::Formation::Instance* formation;
     const Units& units;
     std::int32_t owner, tribe;
     bool human;
@@ -610,37 +642,41 @@ struct PathCallbacks {
     // dispatchers return one whole point for a missing cost or predicate.
     virtual void PathInitialize() {}
     virtual void PathUninitialize() {}
-    virtual bool PathNodeAdd(PathNode&, std::int32_t) { return true; }
-    virtual bool PathValid(PathNode*, PathNode&) { return true; }
-    virtual std::int32_t PathCost(PathNode&, PathNode&) { return 256; }
-    virtual bool PathAdd(PathNode*, PathNode&, std::int32_t) { return true; }
+    virtual bool PathNodeAdd(GameCore::Pathfinder::WorkingNode&, std::int32_t) { return true; }
+    virtual bool PathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&) { return true; }
+    virtual std::int32_t PathCost(GameCore::Pathfinder::WorkingNode&, GameCore::Pathfinder::WorkingNode&) { return 256; }
+    virtual bool PathAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, std::int32_t) { return true; }
     virtual bool PathDest(PlotCoord) const { return false; }
     virtual bool PathDestValid(PlotCoord) const { return true; }
-    virtual std::int32_t PathNodeExtraChildrenCount(const PathNode&) const { return 0; }
-    virtual bool PathNodeGetExtraChildren(const PathNode&, std::int32_t, PlotCoord&) const {
+    virtual std::int32_t PathNodeExtraChildrenCount(const GameCore::Pathfinder::WorkingNode&) const { return 0; }
+    virtual bool PathNodeGetExtraChildren(const GameCore::Pathfinder::WorkingNode&, std::int32_t, PlotCoord&) const {
         return false;
     }
 };
 
-struct TwoLayer;
+}
+
+namespace GameCore::Pathfinder { struct TwoLayer; }
+
+namespace Simulation::Movement {
 
 // Formation callbacks borrow PathFormation during initialization. Other
 // delegates receive the current data pointer, also used for reuse checks.
 struct PathDelegates {
-    using Destination = std::function<std::int32_t(PlotCoord, const void*, TwoLayer&)>;
+    using Destination = std::function<std::int32_t(PlotCoord, const void*, GameCore::Pathfinder::TwoLayer&)>;
     using Heuristic = std::function<std::int32_t(const PathSearch&, PlotCoord, PlotCoord, std::int32_t)>;
-    using Node = std::function<std::int32_t(PathNode*, PathNode&, std::int32_t, const void*, TwoLayer&)>;
-    using Cost = std::function<std::int32_t(PathNode&, PathNode&, std::int32_t, const void*, TwoLayer&)>;
-    using Initializer = std::function<void(const void*, const PathFormation*, TwoLayer&)>;
+    using Node = std::function<std::int32_t(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, std::int32_t, const void*, GameCore::Pathfinder::TwoLayer&)>;
+    using Cost = std::function<std::int32_t(GameCore::Pathfinder::WorkingNode&, GameCore::Pathfinder::WorkingNode&, std::int32_t, const void*, GameCore::Pathfinder::TwoLayer&)>;
+    using Initializer = std::function<void(const void*, const PathFormation*, GameCore::Pathfinder::TwoLayer&)>;
 
     Destination is_path_dest, dest_valid;
     Heuristic heuristic;
     Cost edge_cost;
     Node valid, notify_child, notify_list;
-    std::function<std::int32_t(const PathNode&, TwoLayer&)> extra_count;
-    std::function<bool(const PathNode&, std::int32_t, PlotCoord&, TwoLayer&)> extra_child;
+    std::function<std::int32_t(const GameCore::Pathfinder::WorkingNode&, GameCore::Pathfinder::TwoLayer&)> extra_count;
+    std::function<bool(const GameCore::Pathfinder::WorkingNode&, std::int32_t, PlotCoord&, GameCore::Pathfinder::TwoLayer&)> extra_child;
     Initializer initialize;
-    std::function<void(TwoLayer&)> uninitialize;
+    std::function<void(GameCore::Pathfinder::TwoLayer&)> uninitialize;
 };
 
 PathDelegates BindCallbacks(PathCallbacks&);
@@ -651,13 +687,13 @@ struct InitializationParameters {
     const void* data = nullptr;
 
     InitializationParameters();
-    explicit InitializationParameters(const Map&);
+    explicit InitializationParameters(const GameCore::Map::IInstance&);
 };
 
 struct PathfinderInstance : PathDelegates {
     PathfinderInstance();
     PathSearch path{};
-    PathNode* last_node = nullptr;
+    GameCore::Pathfinder::WorkingNode* last_node = nullptr;
     bool reset_on_data_change = false;
     bool force_reset = false;
     void* scratch1 = nullptr;
@@ -667,16 +703,20 @@ protected:
     std::recursive_mutex lock;
 };
 
+}
+
+namespace GameCore::Pathfinder {
+
 // The node arrays own every link, including the chain borrowed by CopyPath.
 // Configure queries for the active formation, layer and final destination.
-struct TwoLayer : PathfinderInstance {
+struct TwoLayer : Simulation::Movement::PathfinderInstance {
     struct Execution {
         bool app_thread;
         bool core_executing;
     };
 
     TwoLayer();
-    explicit TwoLayer(Grid grid, Execution execution, PathCallbacks* delegates = nullptr);
+    explicit TwoLayer(Simulation::Movement::Grid grid, Execution execution, Simulation::Movement::PathCallbacks* delegates = nullptr);
     TwoLayer(const TwoLayer&) = delete;
     TwoLayer& operator=(const TwoLayer&) = delete;
     Execution execution{};
@@ -690,9 +730,9 @@ struct TwoLayer : PathfinderInstance {
     void SetData(const void*);
     void SetAbort(bool);
     [[nodiscard]] void* GetScratchPointer1();
-    [[nodiscard]] PathSearch& GetScratchBuffer();
-    [[nodiscard]] PathNode* GetLastNode();
-    [[nodiscard]] const Map::Plot* GetPathEndTurnPlot() const;
+    [[nodiscard]] Simulation::Movement::PathSearch& GetScratchBuffer();
+    [[nodiscard]] WorkingNode* GetLastNode();
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetPathEndTurnPlot() const;
     [[nodiscard]] std::uint32_t GetInfo() const;
     [[nodiscard]] std::int32_t GetStartX() const;
     [[nodiscard]] std::int32_t GetStartY() const;
@@ -709,52 +749,56 @@ struct TwoLayer : PathfinderInstance {
     Initializer GetInitializeDelegate() const;
     Initializer SetInitializeDelegate(Initializer);
     Heuristic SetHeuristicDelegate(Heuristic);
-    [[nodiscard]] bool IsPathDest(PlotCoord);
-    std::int32_t udFunc(const Node&, PathNode*, PathNode&, std::int32_t event);
-    std::int32_t udFunc(const Cost&, PathNode&, PathNode&, std::int32_t event);
+    [[nodiscard]] bool IsPathDest(Simulation::PlotCoord);
+    std::int32_t udFunc(const Node&, WorkingNode*, WorkingNode&, std::int32_t event);
+    std::int32_t udFunc(const Cost&, WorkingNode&, WorkingNode&, std::int32_t event);
 
-    void InitializeInstance(const InitializationParameters&);
+    void InitializeInstance(const Simulation::Movement::InitializationParameters&);
     void UninitializeInstance();
-    void Initialize(const InitializationParameters&);
+    void Initialize(const Simulation::Movement::InitializationParameters&);
     void Uninitialize();
     void GetLock();
     bool TryLock();
     void ReleaseLock();
 
-    bool GeneratePath(const PathFormation&, PlotCoord from, PlotCoord to,
+    bool GeneratePath(const Simulation::Movement::PathFormation&, Simulation::PlotCoord from, Simulation::PlotCoord to,
                       std::uint32_t flags, bool reuse);
-    bool GenerateInstancePath(const PathFormation* input, PlotCoord from, PlotCoord to,
+    bool GenerateInstancePath(const Simulation::Movement::PathFormation* input, Simulation::PlotCoord from, Simulation::PlotCoord to,
                               std::uint32_t flags, bool reuse);
-    bool GenerateInstancePath(const PathFormation& input, PlotCoord from, PlotCoord to,
+    bool GenerateInstancePath(const Simulation::Movement::PathFormation& input, Simulation::PlotCoord from, Simulation::PlotCoord to,
                               std::uint32_t flags, bool reuse) {
         return GenerateInstancePath(&input, from, to, flags, reuse);
     }
-    [[nodiscard]] bool isValid(PlotCoord) const;
+    [[nodiscard]] bool isValid(Simulation::PlotCoord) const;
     [[nodiscard]] std::int32_t xRange(std::int32_t x) const;
     [[nodiscard]] std::int32_t yRange(std::int32_t y) const;
-    PathNode& normal(PlotCoord);
-    PathNode& GetPartialMoveNode(PlotCoord);
-    bool PathNodeAdd(PathNode&, std::int32_t event);
-    void AddToOpen(PathNode&);
-    void UpdateOpenNode(PathNode&);
-    PathNode* GetBest();
-    void Push(PathNode&);
-    PathNode* Pop();
-    void UpdateParents(PathNode&);
-    void LinkChild(PathNode& parent, PathNode& child);
-    void CreateChildren(PathNode& parent);
+    WorkingNode& normal(Simulation::PlotCoord);
+    WorkingNode& GetPartialMoveNode(Simulation::PlotCoord);
+    bool PathNodeAdd(WorkingNode&, std::int32_t event);
+    void AddToOpen(WorkingNode&);
+    void UpdateOpenNode(WorkingNode&);
+    WorkingNode* GetBest();
+    void Push(WorkingNode&);
+    WorkingNode* Pop();
+    void UpdateParents(WorkingNode&);
+    void LinkChild(WorkingNode& parent, WorkingNode& child);
+    void CreateChildren(WorkingNode& parent);
     std::int32_t Step();
 
 private:
-    std::vector<PathNode> normal_nodes, partial_nodes;
-    std::list<PathNode*> open;
-    std::vector<PathNode*> closed, pending;
+    std::vector<WorkingNode> normal_nodes, partial_nodes;
+    std::list<WorkingNode*> open;
+    std::vector<WorkingNode*> closed, pending;
 
 public:
     // XP2 declaration 0x2a53e80
     // XP2 declaration 0x2a53ec0
     void Destruct();
 };
+
+} // namespace GameCore::Pathfinder
+
+namespace Simulation::Movement {
 
 // Occupancy for the bounded search is independent of the visibility cache.
 // Include missing unit IDs with their owner and a null unit pointer.
@@ -771,13 +815,17 @@ struct ReachabilityQueries {
     std::function<bool(PlotCoord)> in_zoc;
 };
 
+}
+
+namespace GameCore::AI::Planning {
+
 struct PlotsOnly {
-    std::vector<PlotCoord> positions{};
+    std::vector<Simulation::PlotCoord> positions{};
     bool require_moves = false;
 
-    void Initialize(const Unit&, bool moves_required, std::int32_t turns);
+    void Initialize(const Simulation::Movement::Unit&, bool moves_required, std::int32_t turns);
     [[nodiscard]] bool GetsCombatInfo() const;
-    void AddReachablePosition(PlotCoord, PlotCoord parent, std::uint32_t turn,
+    void AddReachablePosition(Simulation::PlotCoord, Simulation::PlotCoord parent, std::uint32_t turn,
                               std::int32_t remaining_q8, bool combat);
 
 public:
@@ -793,22 +841,26 @@ public:
     void Destruct();
 };
 
-struct MovementPathFinder final : TwoLayer {
+} // namespace GameCore::AI::Planning
+
+namespace GameCore::Formation {
+
+struct MovementPathFinder final : GameCore::Pathfinder::TwoLayer {
     MovementPathFinder();
-    void Initialize(const InitializationParameters&);
+    void Initialize(const Simulation::Movement::InitializationParameters&);
     void Uninitialize();
 
-    const Formation* formation = nullptr;
+    const Instance* formation = nullptr;
     std::uint32_t move_flags = 0;
     std::int32_t max_turns = 0, minimum_moves = 0;
-    ReachabilityQueries reach{};
+    Simulation::Movement::ReachabilityQueries reach{};
 
-    [[nodiscard]] bool BreadthFirstPathDest(PlotCoord) const;
-    [[nodiscard]] std::int32_t BreadthFirstPathHeuristic(PlotCoord, PlotCoord, std::int32_t) const;
-    void CustomMovesRemainingPathInitialize(const PathFormation&);
-    bool BreadthFirstPathValid(PathNode*, PathNode&);
-    bool BreadthFirstPlanningPathNodeAdd(PathNode*, PathNode&, std::int32_t event);
-    bool BreadthFirstPlanningChildNodeAdd(PathNode*, PathNode&, std::int32_t event);
+    [[nodiscard]] bool BreadthFirstPathDest(Simulation::PlotCoord) const;
+    [[nodiscard]] std::int32_t BreadthFirstPathHeuristic(Simulation::PlotCoord, Simulation::PlotCoord, std::int32_t) const;
+    void CustomMovesRemainingPathInitialize(const Simulation::Movement::PathFormation&);
+    bool BreadthFirstPathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&);
+    bool BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, std::int32_t event);
+    bool BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&, std::int32_t event);
 
 public:
     // XP2 declaration 0x294b940
@@ -819,22 +871,22 @@ public:
 // A bound finder is borrowed until the pool changes.
 struct Movement {
     // Linux XP2 RVA 0x2945f10
-    explicit Movement(TwoLayer::Execution execution) : execution(execution) {}
-    TwoLayer::Execution execution;
-    const Map* map = nullptr;
+    explicit Movement(GameCore::Pathfinder::TwoLayer::Execution execution) : execution(execution) {}
+    GameCore::Pathfinder::TwoLayer::Execution execution;
+    const GameCore::Map::IInstance* map = nullptr;
     std::vector<std::unique_ptr<MovementPathFinder>> finders{};
 
-    [[nodiscard]] static bool ConsumesAllMoves(const Formation*, const Map::Plot*, const Map::Plot*,
-        const Map::Plot*);
-    [[nodiscard]] static bool CostsOnlyOne(const Formation*, const Map::Plot*, const Map::Plot*,
-        const Map::Plot*);
+    [[nodiscard]] static bool ConsumesAllMoves(const Instance*, const GameCore::Map::IInstance::Plot*, const GameCore::Map::IInstance::Plot*,
+        const GameCore::Map::IInstance::Plot*);
+    [[nodiscard]] static bool CostsOnlyOne(const Instance*, const GameCore::Map::IInstance::Plot*, const GameCore::Map::IInstance::Plot*,
+        const GameCore::Map::IInstance::Plot*);
     void SetMaxPathFinders(std::uint32_t);
     [[nodiscard]] std::uint32_t GetMaxPathFinders() const;
     void Initialize(const std::function<std::uint32_t(std::uint32_t, std::uint32_t)>& option);
-    void Initialize(const Map&);
+    void Initialize(const GameCore::Map::IInstance&);
     void Uninitialize();
     MovementPathFinder* AcquirePathFinder();
-    void BreadthFirstSearch(const PathFormation&, PlotCoord origin, PlotsOnly&,
+    void BreadthFirstSearch(const Simulation::Movement::PathFormation&, Simulation::PlotCoord origin, GameCore::AI::Planning::PlotsOnly&,
                             bool full_moves, std::int32_t turns, std::uint32_t flags);
 
 private:
@@ -855,6 +907,10 @@ public:
     // DWARF: int BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
     int BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
 };
+
+} // namespace GameCore::Formation
+
+namespace Simulation::Movement {
 
 enum class EventType : std::uint32_t {
     unit_restored = 0x6e8a2f93,
@@ -879,23 +935,27 @@ struct Reporter {
     virtual void Send(Event event) = 0;
 };
 
+}
+
+namespace GameCore::Player {
+
 // Component IDs retain their generation for reports. Iteration follows the
 // recycled slot number, while Find ignores the generation.
-class Formations : private std::map<Id, Formation, initialization::SlotOrder> {
-    using List = std::map<Id, Formation, initialization::SlotOrder>;
+class Formations : private std::map<Simulation::Movement::Id, GameCore::Formation::Instance, Simulation::Initialization::SlotOrder> {
+    using List = std::map<Simulation::Movement::Id, GameCore::Formation::Instance, Simulation::Initialization::SlotOrder>;
 public:
     Formations(std::int32_t player = -1);
     void Initialize(std::int32_t player);
     void Reset();
     void Uninitialize();
-    Formation* CreateAt(Id id);
-    [[nodiscard]] Id Capacity() const;
+    GameCore::Formation::Instance* CreateAt(Simulation::Movement::Id id);
+    [[nodiscard]] Simulation::Movement::Id Capacity() const;
     void Clear();
     void Destroy();
-    void Reserve(Id count);
-    Formation* AddAt(Id id);
-    void SetSlotID(Id slot, Id id);
-    [[nodiscard]] const Formation* Find(Id id) const;
+    void Reserve(Simulation::Movement::Id count);
+    GameCore::Formation::Instance* AddAt(Simulation::Movement::Id id);
+    void SetSlotID(Simulation::Movement::Id slot, Simulation::Movement::Id id);
+    [[nodiscard]] const GameCore::Formation::Instance* Find(Simulation::Movement::Id id) const;
     [[nodiscard]] List::iterator Begin();
     [[nodiscard]] List::iterator End();
     using List::at;
@@ -910,20 +970,24 @@ public:
     using List::empty;
 
     std::int32_t owner;
-    initialization::ComponentSlots slots{};
+    Simulation::Initialization::ComponentSlots slots{};
 
 public:
     // XP2 declaration 0x2b04de0
     void Destruct();
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::Movement {
+
 // One owner's live units and formations, addressed by resolved component IDs.
 struct Player {
     std::uint32_t civilization_level = 0;
     Units units;
-    Formations formations;
+    GameCore::Player::Formations formations;
 
-    [[nodiscard]] const Formation* GetFormation(Id unit) const;
+    [[nodiscard]] const GameCore::Formation::Instance* GetFormation(Id unit) const;
     [[nodiscard]] std::int32_t GetFormationMovesRemaining(Id unit) const;
     [[nodiscard]] std::int32_t GetFormationMaxMoves(Id unit) const;
     void UpdateAttributes(Id formation, Reporter&);
@@ -968,7 +1032,7 @@ struct PlacementPlayer {
     std::vector<std::int32_t> embark_passes{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{};
 
-    const diplomacy::PlayerDiplomacy* diplomacy = nullptr;
+    const GameCore::Player::Diplomacy* diplomacy = nullptr;
     [[nodiscard]] bool enforces() const;
     [[nodiscard]] bool IsBlockedEntry(std::int32_t type) const;
     [[nodiscard]] bool HasEmbarkUnitPass(std::int32_t type) const;
@@ -976,101 +1040,105 @@ struct PlacementPlayer {
     void RemoveEmbarkUnitPass(std::int32_t type);
 };
 
-using UnitIDs = std::span<const NotificationTarget>;
+using UnitIDs = std::span<const GameCore::Player::ComponentID>;
 using Occupants = std::span<const Unit* const>;
+
+}
+
+namespace GameCore::Rules::Players::Shared {
 
 // Bound to one formation. Supply live locations, ordered occupancy by layer
 // (including nulls), definition indices and current player state.
-struct Placement {
-    const Map& map;
-    const Formation& formation;
-    const Units& units;
+struct Instance {
+    const GameCore::Map::IInstance& map;
+    const GameCore::Formation::Instance& formation;
+    const Simulation::Movement::Units& units;
     std::int32_t owner, layer;
-    std::map<std::int32_t, UnitDefinition> definitions{};
-    std::map<std::int32_t, PlacementPlayer> players{};
-    Relations relations{};
+    std::map<std::int32_t, Simulation::Movement::UnitDefinition> definitions{};
+    std::map<std::int32_t, Simulation::Movement::PlacementPlayer> players{};
+    Simulation::Movement::Relations relations{};
     bool unlock_embarkation = false;
-    std::vector<EmbarkGrant> technologies{}, civics{};
-    std::function<const Plot&(PlotCoord)> plot{};
-    std::function<PlotCoord(const Unit&)> location{};
-    std::function<bool(const Unit&)> delayed_death{};
-    std::function<Occupants(PlotCoord, std::int32_t)> occupants{};
-    std::function<bool(std::int32_t, PlotCoord)> visible{}, hidden_visible{};
+    std::vector<Simulation::Movement::EmbarkGrant> technologies{}, civics{};
+    std::function<const Simulation::Movement::Plot&(Simulation::PlotCoord)> plot{};
+    std::function<Simulation::PlotCoord(const Simulation::Movement::Unit&)> location{};
+    std::function<bool(const Simulation::Movement::Unit&)> delayed_death{};
+    std::function<Simulation::Movement::Occupants(Simulation::PlotCoord, std::int32_t)> occupants{};
+    std::function<bool(std::int32_t, Simulation::PlotCoord)> visible{}, hidden_visible{};
     bool clans_active = false;
     std::function<std::optional<std::int32_t>(std::int32_t, std::int32_t)> bribe_turns{};
     std::function<bool(std::int32_t)> clan_excludes{};
-    std::function<const Plot*(const Unit&, PlotCoord, std::int32_t, bool, PlacementFilter)>
+    std::function<const Simulation::Movement::Plot*(const Simulation::Movement::Unit&, Simulation::PlotCoord, std::int32_t, bool, Simulation::Movement::PlacementFilter)>
         find_alternate{};
-    std::map<std::int32_t, ImprovementControl> improvements{};
-    std::function<bool(const Unit&)> dead{}, zoc{};
+    std::map<std::int32_t, Simulation::Movement::ImprovementControl> improvements{};
+    std::function<bool(const Simulation::Movement::Unit&)> dead{}, zoc{};
     // Optional live lookup for the first member. Otherwise use the resolved layer.
-    std::function<std::int32_t(std::int32_t, Id, PlotCoord)> unit_layer{};
+    std::function<std::int32_t(std::int32_t, Simulation::Movement::Id, Simulation::PlotCoord)> unit_layer{};
     std::uint32_t plot_unit_limit = 1;
 
-    [[nodiscard]] std::int32_t GetLocationLayer(PlotCoord formation_location) const;
-    [[nodiscard]] bool ExertsZOC(const Unit&) const;
-    void CheckImprovementZOC(bool& found, std::int32_t player, PlotCoord center, PlotCoord pos) const;
+    [[nodiscard]] std::int32_t GetLocationLayer(Simulation::PlotCoord formation_location) const;
+    [[nodiscard]] bool ExertsZOC(const Simulation::Movement::Unit&) const;
+    void CheckImprovementZOC(bool& found, std::int32_t player, Simulation::PlotCoord center, Simulation::PlotCoord pos) const;
     [[nodiscard]] bool IsInEnemyZOC(std::int32_t player, std::int32_t domain, std::int32_t religion,
-        initialization::LayeredPlotCoord location, PlotCoord final_destination, bool full) const;
+        GameCore::LayeredPlotCoord location, Simulation::PlotCoord final_destination, bool full) const;
     [[nodiscard]] bool IsInEnemyZOC(std::int32_t player, std::int32_t domain, std::int32_t religion,
-        initialization::LayeredPlotCoord location, const Map::Plot* final_destination, bool full) const;
-    [[nodiscard]] bool IsSlowedByZOC(PlotCoord formation_location, PlotCoord to,
-        std::optional<PlotCoord> exception) const;
-    [[nodiscard]] bool IsSlowedByZOC(PlotCoord to, std::optional<PlotCoord> exception,
-        const PathSearch&) const;
+        GameCore::LayeredPlotCoord location, const GameCore::Map::IInstance::Plot* final_destination, bool full) const;
+    [[nodiscard]] bool IsSlowedByZOC(Simulation::PlotCoord formation_location, Simulation::PlotCoord to,
+        std::optional<Simulation::PlotCoord> exception) const;
+    [[nodiscard]] bool IsSlowedByZOC(Simulation::PlotCoord to, std::optional<Simulation::PlotCoord> exception,
+        const Simulation::Movement::PathSearch&) const;
     [[nodiscard]] bool IsAtWarWith(std::int32_t a, std::int32_t b) const;
     [[nodiscard]] bool HasOpenBordersFrom(std::int32_t a, std::int32_t b) const;
     [[nodiscard]] bool AreOnSameTeam(std::int32_t a, std::int32_t b) const;
     [[nodiscard]] bool CanEmbark(std::int32_t player, std::int32_t type) const;
-    [[nodiscard]] bool CanEmbark(const Unit&) const;
+    [[nodiscard]] bool CanEmbark(const Simulation::Movement::Unit&) const;
     [[nodiscard]] bool AreTheSameType(std::int32_t a, std::int32_t b) const;
-    [[nodiscard]] bool AreUnitsOfSameType(const Unit&, const Unit&, bool) const;
-    [[nodiscard]] static bool CanShareLocation(const Unit*, const Unit*) noexcept;
-    [[nodiscard]] static std::int32_t Validate(const Unit*, bool) noexcept;
-    [[nodiscard]] static std::int32_t ValidateRange(const Unit*, std::int32_t, bool) noexcept;
-    [[nodiscard]] bool AreRivalUnits(const Unit&, const Unit&) const;
-    [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(const Unit&, Occupants, bool) const;
-    [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(Occupants, bool) const;
-    [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, Occupants,
-        std::vector<const Unit*>& result) const;
-    [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, std::span<Unit* const>,
-        std::vector<Unit*>& result) const;
-    [[nodiscard]] bool HasVisibleEnemyUnit(std::int32_t player, Occupants) const;
-    [[nodiscard]] bool HasVisibleEnemyUnit(std::int32_t player, Occupants, bool* obstructs) const;
-    [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Occupants) const;
-    [[nodiscard]] bool HasRivalUnit(const Formation&, Occupants) const;
-    [[nodiscard]] bool HasVisibleEnemyUnit(const Formation*, Occupants) const;
-    [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Occupants, bool* obstructs) const;
-    [[nodiscard]] bool HasRivalUnit(const Formation&, Occupants, bool* obstructs) const;
-    [[nodiscard]] bool HasVisibleEnemyUnit(const Formation*, Occupants, bool* obstructs) const;
+    [[nodiscard]] bool AreUnitsOfSameType(const Simulation::Movement::Unit&, const Simulation::Movement::Unit&, bool) const;
+    [[nodiscard]] static bool CanShareLocation(const Simulation::Movement::Unit*, const Simulation::Movement::Unit*) noexcept;
+    [[nodiscard]] static std::int32_t Validate(const Simulation::Movement::Unit*, bool) noexcept;
+    [[nodiscard]] static std::int32_t ValidateRange(const Simulation::Movement::Unit*, std::int32_t, bool) noexcept;
+    [[nodiscard]] bool AreRivalUnits(const Simulation::Movement::Unit&, const Simulation::Movement::Unit&) const;
+    [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(const Simulation::Movement::Unit&, Simulation::Movement::Occupants, bool) const;
+    [[nodiscard]] std::uint32_t GetFriendlyUnitsOfTypeCount(Simulation::Movement::Occupants, bool) const;
+    [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, Simulation::Movement::Occupants,
+        std::vector<const Simulation::Movement::Unit*>& result) const;
+    [[nodiscard]] std::uint32_t GetVisibleOpposingUnits(std::int32_t player, std::span<Simulation::Movement::Unit* const>,
+        std::vector<Simulation::Movement::Unit*>& result) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(std::int32_t player, Simulation::Movement::Occupants) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(std::int32_t player, Simulation::Movement::Occupants, bool* obstructs) const;
+    [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Simulation::Movement::Occupants) const;
+    [[nodiscard]] bool HasRivalUnit(const GameCore::Formation::Instance&, Simulation::Movement::Occupants) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(const GameCore::Formation::Instance*, Simulation::Movement::Occupants) const;
+    [[nodiscard]] bool HasEnemyUnit(std::int32_t player, Simulation::Movement::Occupants, bool* obstructs) const;
+    [[nodiscard]] bool HasRivalUnit(const GameCore::Formation::Instance&, Simulation::Movement::Occupants, bool* obstructs) const;
+    [[nodiscard]] bool HasVisibleEnemyUnit(const GameCore::Formation::Instance*, Simulation::Movement::Occupants, bool* obstructs) const;
 
-    [[nodiscard]] bool IsUnitVisible(std::int32_t player, const Unit*, std::uint32_t flags) const;
-    [[nodiscard]] const Unit* GetBestDefender(PlotCoord, std::int32_t defender_owner,
-        std::int32_t attacker_owner, const Unit* attacker, std::uint32_t flags) const;
-    [[nodiscard]] const PlacementDistrict* GetEnemyDistrict(PlotCoord, std::int32_t player) const;
-    bool IsEnemyAt(const Unit& unit, int x, int y) const;
-    bool IsEnemyAt(const Unit& unit, const Map::Plot* plot) const;
-    bool HasReligiousDefender(UnitIDs list, int defender, int attacker, uint32_t options) const;
-    bool HasRivalUnit(const Formation& group, UnitIDs list) const;
-    bool HasRivalUnit(UnitIDs first, UnitIDs second) const;
-    [[nodiscard]] bool IsEnemyAt(const Unit&, PlotCoord) const;
-    [[nodiscard]] bool IsEnemyCity(PlotCoord, std::int32_t player) const;
+    [[nodiscard]] bool IsUnitVisible(std::int32_t player, const Simulation::Movement::Unit*, std::uint32_t flags) const;
+    [[nodiscard]] const Simulation::Movement::Unit* GetBestDefender(Simulation::PlotCoord, std::int32_t defender_owner,
+        std::int32_t attacker_owner, const Simulation::Movement::Unit* attacker, std::uint32_t flags) const;
+    [[nodiscard]] const Simulation::Movement::PlacementDistrict* GetEnemyDistrict(Simulation::PlotCoord, std::int32_t player) const;
+    bool IsEnemyAt(const Simulation::Movement::Unit& unit, int x, int y) const;
+    bool IsEnemyAt(const Simulation::Movement::Unit& unit, const GameCore::Map::IInstance::Plot* plot) const;
+    bool HasReligiousDefender(Simulation::Movement::UnitIDs list, int defender, int attacker, uint32_t options) const;
+    bool HasRivalUnit(const GameCore::Formation::Instance& group, Simulation::Movement::UnitIDs list) const;
+    bool HasRivalUnit(Simulation::Movement::UnitIDs first, Simulation::Movement::UnitIDs second) const;
+    [[nodiscard]] bool IsEnemyAt(const Simulation::Movement::Unit&, Simulation::PlotCoord) const;
+    [[nodiscard]] bool IsEnemyCity(Simulation::PlotCoord, std::int32_t player) const;
 
-    [[nodiscard]] std::int32_t IsValidLocation(const Unit&, PlotCoord, std::uint32_t options,
-        PlotCoord* result = nullptr, std::int32_t range = INT32_MAX, PlacementFilter = {}) const;
-    [[nodiscard]] bool IsAdjacentToLand(PlotCoord) const;
-    [[nodiscard]] bool IsAdjacentToShallowWater(PlotCoord) const;
-    [[nodiscard]] bool CanEmbarkTo(PlotCoord from, PlotCoord to, bool allow_embarked) const;
-    [[nodiscard]] bool CanDisembarkTo(PlotCoord from, PlotCoord to, bool allow_unembarked,
+    [[nodiscard]] std::int32_t IsValidLocation(const Simulation::Movement::Unit&, Simulation::PlotCoord, std::uint32_t options,
+        Simulation::PlotCoord* result = nullptr, std::int32_t range = INT32_MAX, Simulation::Movement::PlacementFilter = {}) const;
+    [[nodiscard]] bool IsAdjacentToLand(Simulation::PlotCoord) const;
+    [[nodiscard]] bool IsAdjacentToShallowWater(Simulation::PlotCoord) const;
+    [[nodiscard]] bool CanEmbarkTo(Simulation::PlotCoord from, Simulation::PlotCoord to, bool allow_embarked) const;
+    [[nodiscard]] bool CanDisembarkTo(Simulation::PlotCoord from, Simulation::PlotCoord to, bool allow_unembarked,
         bool allow_naval) const;
 
-    [[nodiscard]] UnitPlacement Validator() const;
-    void BindPath(PathQueries&) const;
-    void BindPath(PathSearch&) const;
+    [[nodiscard]] Simulation::Movement::UnitPlacement Validator() const;
+    void BindPath(Simulation::Movement::PathQueries&) const;
+    void BindPath(Simulation::Movement::PathSearch&) const;
 
 private:
-    [[nodiscard]] const UnitDefinition* Definition(std::int32_t type) const;
-    [[nodiscard]] bool ShoreAllowed(const Plot& from, const Plot& to, std::uint32_t options) const;
+    [[nodiscard]] const Simulation::Movement::UnitDefinition* Definition(std::int32_t type) const;
+    [[nodiscard]] bool ShoreAllowed(const Simulation::Movement::Plot& from, const Simulation::Movement::Plot& to, std::uint32_t options) const;
 
 public:
     // XP2 declaration 0x26ae6b0
@@ -1079,8 +1147,12 @@ public:
     const char * GetAgendaName(const char * szAgendaModifierID);
 };
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
+
 [[nodiscard]] bool AreSameFormationClass(const UnitDefinition*, const UnitDefinition*);
 [[nodiscard]] std::int32_t TurnAround(std::int32_t direction);
 [[nodiscard]] bool IsBetterDefenderThan(const Unit* candidate, const Unit* incumbent);
 
-}  // namespace c6::movement
+}  // namespace Simulation::Movement

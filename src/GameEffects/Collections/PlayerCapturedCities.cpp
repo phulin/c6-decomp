@@ -6,7 +6,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x256c2d0
-PlayerCapturedCities::PlayerCapturedCities(c6::modifiers::collections::Roster& roster)
+PlayerCapturedCities::PlayerCapturedCities(Simulation::Modifiers::Collections::Roster& roster)
     : RosterCollection(roster) {}
 
 // Linux XP2 RVA 0x239e6d0
@@ -27,14 +27,14 @@ bool PlayerCapturedCities::IsStreamingCollection() const {
 }
 
 // Linux XP2 RVA 0x239e7c0
-bool PlayerCapturedCities::GetItems(c6::modifiers::Objects&) {
+bool PlayerCapturedCities::GetItems(Simulation::Modifiers::Objects&) {
     return false;
 }
 
 // Linux XP2 RVA 0x239e7d0
 bool PlayerCapturedCities::OnInitialize() {
     if (!data_.team_objects) return false;
-    if (const auto* owner = dynamic_cast<const c6::modifiers::events::PlayerInterface*>(GetOwner().get()))
+    if (const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get()))
         player_ = owner->GetPlayerId();
     auto& signals = data_.team_objects->world.grants.game.GetSignals();
     Disconnect();
@@ -47,14 +47,14 @@ bool PlayerCapturedCities::OnInitialize() {
 }
 
 // Linux XP2 RVA 0x239e9f0
-void PlayerCapturedCities::OnCityConquered(c6::modifiers::Id previous, const c6::found_city::Record* city) {
+void PlayerCapturedCities::OnCityConquered(Simulation::Modifiers::Id previous, const GameCore::City::Instance* city) {
     auto& game = data_.team_objects->world.grants.game;
     if (city->GetOwner() != player_ || game.IsFreeCities(previous)) return;
     AddItem(data_.team_objects->MakeObject(city));
 }
 
 // Linux XP2 RVA 0x239ea70
-void PlayerCapturedCities::OnCityOccupied(c6::modifiers::Id previous, const c6::found_city::Record* city) {
+void PlayerCapturedCities::OnCityOccupied(Simulation::Modifiers::Id previous, const GameCore::City::Instance* city) {
     auto& game = data_.team_objects->world.grants.game;
     if (city->GetOwner() != player_ || game.IsFreeCities(previous)) return;
     RemoveItem(data_.team_objects->MakeObject(city));

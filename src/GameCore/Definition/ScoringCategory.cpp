@@ -1,12 +1,12 @@
 #include "GameCore/Definition/ScoringCategory.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217160
 void ScoringCategory::SetCategoryType(const char* categoryType) {
     m_CategoryType = categoryType ? categoryType : "";
-    m_CategoryTypeHash = categoryType ? c6::initialization::MakeHash(categoryType) : 0;
+    m_CategoryTypeHash = categoryType ? GameCore::Utilities::MakeHash(categoryType) : 0;
 }
 
 // Linux XP2 RVA 0x22171a0

@@ -3,14 +3,14 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.hpp"
 
-namespace c6::initialization { struct Initializer; }
+namespace Simulation::Initialization { struct Initializer; }
 
 namespace GameCore::Lua {
 
 class IPlayerManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager> {
 public:
     static void Register(lua_State * L);
-    static c6::initialization::Initializer* GetInstance(lua_State *, int);
+    static Simulation::Initialization::Initializer* GetInstance(lua_State *, int);
     virtual void RegisterMembers(lua_State * L);
 protected:
     static int32_t lIsValid(lua_State * L);

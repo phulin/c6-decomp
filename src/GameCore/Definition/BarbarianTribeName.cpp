@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianTribeName.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -23,7 +23,7 @@ void BarbarianTribeName::SetTribeDisplayName(const char* tribeDisplayName) {
 // Linux XP2 RVA 0x21ea250
 void BarbarianTribeName::SetTribeNameType(const char* tribeNameType) {
     m_TribeNameType = tribeNameType ? tribeNameType : "";
-    m_TribeNameTypeHash = tribeNameType ? c6::initialization::MakeHash(tribeNameType) : 0;
+    m_TribeNameTypeHash = tribeNameType ? GameCore::Utilities::MakeHash(tribeNameType) : 0;
 }
 
 // Linux XP2 RVA 0x21ea290

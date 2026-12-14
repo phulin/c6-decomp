@@ -4,7 +4,7 @@
 namespace GameCore::Lua {
 
 namespace {
-c6::diplomacy::DiplomacyState& diplomacyState(lua_State* L, Player::Diplomacy& self) {
+Simulation::Diplomacy::DiplomacyState& diplomacyState(lua_State* L, Player::Diplomacy& self) {
     if (!self.state) luaL_error(L, "Player diplomacy is not initialized.");
     return *self.state;
 }
@@ -146,7 +146,7 @@ int32_t IPlayerDiplomacy::lSetHasMet(lua_State* L) {
     if (self->HasMet(other, contacts.relations))
         self->SetHasMet(other, contacts);
     else
-        contacts.Meet(c6::diplomacy::GetPlayer(*self).GetID(), other, nullptr, {});
+        contacts.Meet(Simulation::Diplomacy::GetPlayer(*self).GetID(), other, nullptr, {});
     // XP2 returns one result without pushing, leaving the last argument on top.
     return 1;
 }

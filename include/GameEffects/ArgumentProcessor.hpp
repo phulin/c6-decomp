@@ -7,8 +7,8 @@
 #include <map>
 #include <span>
 
-namespace c6::movement { struct UnitDefinition; }
-namespace c6::modifiers {
+namespace Simulation::Movement { struct UnitDefinition; }
+namespace Simulation::Modifiers {
 
 struct LexicalConversion {
     enum Type : Id { Null, Integer, Decimal, Text };
@@ -17,14 +17,18 @@ struct LexicalConversion {
     static Id ToQ8(float);
 };
 
+}
+
+namespace GameEffects {
+
 struct ArgumentFunction {
     static std::vector<ArgumentFunction*>& GetFunctions();
     static void Add(ArgumentFunction*);
     static void Remove(ArgumentFunction*);
     std::string name;
     bool dependent;
-    std::function<bool(Id value_q8, const std::string& extra, const std::string& second_extra,
-                       Id& result_q8, const Object&)> evaluate;
+    std::function<bool(Simulation::Modifiers::Id value_q8, const std::string& extra, const std::string& second_extra,
+                       Simulation::Modifiers::Id& result_q8, const Simulation::Modifiers::Object&)> evaluate;
 
 public:
     // XP2 declaration 0x2325c10
@@ -36,28 +40,28 @@ public:
 
 class ArgumentProcessor {
 public:
-    ArgumentProcessor(const ModifierArguments&, const Object&);
-    ArgumentProcessor(const GameEffects::ArgumentList&, const Object&);
-    ArgumentProcessor(const Definition&, const Object&);
-    ArgumentProcessor(const requirements::Parameters&,
-                      const std::function<Object(const requirements::Object&)>& resolve);
+    ArgumentProcessor(const Simulation::Modifiers::ModifierArguments&, const Simulation::Modifiers::Object&);
+    ArgumentProcessor(const GameEffects::ArgumentList&, const Simulation::Modifiers::Object&);
+    ArgumentProcessor(const Simulation::Modifiers::Definition&, const Simulation::Modifiers::Object&);
+    ArgumentProcessor(const Simulation::Requirements::Parameters&,
+                      const std::function<Simulation::Modifiers::Object(const Simulation::Requirements::Object&)>& resolve);
     std::span<const ArgumentFunction> functions{};
 
     // Definition names in native collection index order.
-    Id GetFeatureIndex(std::string_view, std::span<const std::string>, Id fallback) const;
-    Id GetCivicIndex(std::string_view, std::span<const std::string>, Id fallback) const;
-    Id GetYieldIndex(std::string_view, std::span<const std::string>, Id fallback) const;
-    Id GetImprovementIndex(std::string_view, std::span<const std::string>, Id fallback) const;
+    Simulation::Modifiers::Id GetFeatureIndex(std::string_view, std::span<const std::string>, Simulation::Modifiers::Id fallback) const;
+    Simulation::Modifiers::Id GetCivicIndex(std::string_view, std::span<const std::string>, Simulation::Modifiers::Id fallback) const;
+    Simulation::Modifiers::Id GetYieldIndex(std::string_view, std::span<const std::string>, Simulation::Modifiers::Id fallback) const;
+    Simulation::Modifiers::Id GetImprovementIndex(std::string_view, std::span<const std::string>, Simulation::Modifiers::Id fallback) const;
     const ArgumentDefinition* FindArgument(std::string_view) const;
     bool GetArgumentDependencies(std::string_view, bool&) const;
     static bool Parse(const std::string&, bool&);
-    static bool Parse(const std::string&, Id&);
-    Id ProcessNumeric(const std::string& type, Id value_q8, const std::string& extra,
+    static bool Parse(const std::string&, Simulation::Modifiers::Id&);
+    Simulation::Modifiers::Id ProcessNumeric(const std::string& type, Simulation::Modifiers::Id value_q8, const std::string& extra,
                       const std::string& second_extra) const;
     bool TryGetValue(std::string_view, bool&) const;
-    bool TryGetValue(std::string_view, Id&) const;
+    bool TryGetValue(std::string_view, Simulation::Modifiers::Id&) const;
     bool TryGetValue(std::string_view, std::string&) const;
-    Id GetDefinitionIndex(std::string_view, const std::map<Id, movement::UnitDefinition>&, Id fallback) const;
+    Simulation::Modifiers::Id GetDefinitionIndex(std::string_view, const std::map<Simulation::Modifiers::Id, Simulation::Movement::UnitDefinition>&, Simulation::Modifiers::Id fallback) const;
 
     using ArgumentName = std::string_view;
     using ArgumentIndexList = std::array<std::uint32_t, 32>;
@@ -105,13 +109,13 @@ public:
     }
 
     bool GetBooleanValue(std::string_view, bool fallback) const;
-    Id GetNumericValue(std::string_view, Id fallback_q8) const;
+    Simulation::Modifiers::Id GetNumericValue(std::string_view, Simulation::Modifiers::Id fallback_q8) const;
     std::string GetStringValue(std::string_view, const std::string& fallback) const;
     std::string GetStringValue(std::string_view, const char* fallback) const;
     static void Trim(std::string&);
     static void Tokenize(const std::string&, std::vector<std::string>&);
     bool* GetBooleanValues(std::string_view, std::array<bool, 32>&) const;
-    Id* GetNumericValues(std::string_view, std::array<Id, 32>&) const;
+    Simulation::Modifiers::Id* GetNumericValues(std::string_view, std::array<Simulation::Modifiers::Id, 32>&) const;
     std::string* GetStringValues(std::string_view, std::array<std::string, 32>&) const;
 
 private:
@@ -121,9 +125,9 @@ private:
         for (const auto* fn : ArgumentFunction::GetFunctions()) if (fn && matches(*fn)) return fn;
         return nullptr;
     }
-    const ModifierArguments* arguments_ = nullptr;
+    const Simulation::Modifiers::ModifierArguments* arguments_ = nullptr;
     const GameEffects::ArgumentList* requirement_arguments_ = nullptr;
-    Object owner_;
+    Simulation::Modifiers::Object owner_;
 
 public:
     // XP2 declaration 0x20dd310
@@ -137,4 +141,4 @@ public:
     uint32_t GetDefinitionIndex(::xp2::Type<"GameEffects::ArgumentProcessor::ArgumentName"> name, const ::xp2::Type<"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>"> & definitions, uint32_t default_value, ::xp2::Specialization<"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>">) const;
 };
 
-} // namespace c6::modifiers
+} // namespace GameEffects

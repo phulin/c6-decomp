@@ -21,7 +21,7 @@ void AttachUnitModifier::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x259b510
-AttachUnitModifier::AttachUnitModifier(c6::modifiers::AttachmentBindings& bindings)
+AttachUnitModifier::AttachUnitModifier(Simulation::Modifiers::AttachmentBindings& bindings)
     : data_(bindings) {}
 
 // Linux XP2 RVA 0x2436a20
@@ -29,17 +29,17 @@ AttachUnitModifier::AttachUnitModifier(c6::modifiers::AttachmentBindings& bindin
 AttachUnitModifier::~AttachUnitModifier() = default;
 
 // Linux XP2 RVA 0x23ab750
-bool AttachUnitModifier::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AttachUnitModifier::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     system_ = data_.system;
     m_Owner = context;
     m_ModifierId = args.GetStringValue("ModifierId", "");
     return true;
 }
 
-c6::modifiers::Object AttachUnitModifier::Target(const c6::modifiers::Object& object) const {
-    using namespace c6::modifiers::events;
-    using c6::ranged_operations::Slot;
+Simulation::Modifiers::Object AttachUnitModifier::Target(const Simulation::Modifiers::Object& object) const {
+    using namespace Simulation::Modifiers::Events;
+    using Simulation::RangedOperations::Slot;
     if (const auto* view = dynamic_cast<const UnitInterface*>(object.get())) {
         const auto* unit = view->GetUnit();
         return unit ? data_.unit_object(*unit) : nullptr;
@@ -60,21 +60,21 @@ c6::modifiers::Object AttachUnitModifier::Target(const c6::modifiers::Object& ob
 }
 
 // Linux XP2 RVA 0x23ab8a0
-bool AttachUnitModifier::Apply(const c6::modifiers::Object& object) {
+bool AttachUnitModifier::Apply(const Simulation::Modifiers::Object& object) {
     if (!system_) return false;
     const auto target = Target(object);
     return target && system_->AttachModifier(target, m_ModifierId, true).code == 0;
 }
 
 // Linux XP2 RVA 0x23aba50
-bool AttachUnitModifier::Remove(const c6::modifiers::Object& object) {
+bool AttachUnitModifier::Remove(const Simulation::Modifiers::Object& object) {
     if (!system_) return false;
     const auto target = Target(object);
     if (!target) return false;
     const auto owned = system_->GetModifiersOwnedBy(target);
     const auto first = std::find_if(owned.begin(), owned.end(),
         // Linux XP2 RVA 0x240ed50
-        [this](const c6::modifiers::Modifier& m) { return m->GetDefinition()->GetId() == m_ModifierId; });
+        [this](const Simulation::Modifiers::Modifier& m) { return m->GetDefinition()->GetId() == m_ModifierId; });
     if (first == owned.end()) return false;
     system_->ClearModifier(*first);
     return true;

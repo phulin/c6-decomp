@@ -12,12 +12,12 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::builder;
-namespace init = c6::initialization;
-namespace ops = c6::skip_turn;
-namespace py = c6::plot_yield;
-namespace uo = c6::unit_operations;
+using namespace Simulation;
+using namespace Simulation::Builder;
+namespace init = Simulation::Initialization;
+namespace ops = Simulation::SkipTurn;
+namespace py = Simulation::PlotYield;
+namespace uo = Simulation::UnitOperations;
 
 constexpr Hash actor = 262146, city_id = 65536;
 constexpr PlotCoord home{0, 6}, next{11, 6};
@@ -31,48 +31,48 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, combat::HealthEffects,
-                 movement::Reporter, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay{true}, map_rng;
-    Map map{12, 12, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Combat::HealthEffects,
+                 Simulation::Movement::Reporter, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay{true}, map_rng;
+    GameCore::Map::IInstance map{12, 12, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
     py::Player viewer;
-    World build{cities, yields};
-    visibility::Manager sight{game};
-    harvest::World harvest{build, sight};
-    wonders::World land{build};
-    terrain::Builder terrain{harvest, land};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{build, sight};
+    Wonders::World land{build};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
     Planting planting{terrain};
-    unit_pillage::World pillage{build, *this};
+    UnitPillage::World pillage{build, *this};
     ResourceClimate climate;
-    RouteXP2 rail_rules{};
-    Routes routes{pillage, climate};
-    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 1, 50}, std::nullopt}};
+    GameCore::Definition::Route_XP2 rail_rules{};
+    GameCore::Map::Route::Builder routes{pillage, climate};
+    GameCore::Player::Resources stock{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 1, 50}, std::nullopt}};
     uo::Definitions operations{{{route_hash}, {forest_hash}, {adjacent_hash}, {remove_hash}}};
     uo::Registry registry{operations};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     std::vector<ops::Event> events;
     std::function<void(ops::Event)> on_report{};
-    std::vector<movement::Event> moves;
+    std::vector<Simulation::Movement::Event> moves;
     const Plot& source = *map.GetPlot(home);
     const Plot& target = *map.GetPlot(next);
     py::Plot& plot = yields.plots.at(source.index);
     py::Plot& adjacent = yields.plots.at(target.index);
 
     Fixture() {
-        config.slots[0] = init::Slot{3, 1, 2, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, init::major};
         config.eras = {{111, 20}, {222, 10}, {333, 30}};
         game.players[0].era = 0;
         game.grants = &grants;
@@ -87,13 +87,13 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         culture.nodes = {{0}, {1}};
         grants.types.resize(2);
         auto& type = grants.types[0];
-        type.hash = init::MakeHash("UNIT_BUILDER");
-        type.formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+        type.hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
+        type.formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
         type.base_moves = 2;
         type.build_charges = 2;
         grants.types[1].hash = 0x1234;
         auto& state = grants.State(0);
-        state.units.emplace(actor, StartingUnit{0, 0, actor});
+        state.units.emplace(actor, GameCore::Unit::Instance{0, 0, actor});
         state.movement.units.try_emplace(actor);
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
@@ -102,7 +102,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
         grants.layer_zero_counts[source.index] = 1;
         cities.plots.resize(map.GetPlotCount());
         defs.terrains = {{0x3000}, {0x3001, true}};
-        defs.features = {{0x1000}, {init::MakeHash("FEATURE_FOREST")}};
+        defs.features = {{0x1000}, {GameCore::Utilities::MakeHash("FEATURE_FOREST")}};
         terrain.features.resize(2);
         terrain.features[1].valid_terrains = {0};
         defs.districts = {{py::city_center}, {0x7000}};
@@ -140,15 +140,15 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     }
 
     init::GrantPlayer& roster() { return grants.players.at(0); }
-    StartingUnit& unit() { return roster().units.at(actor); }
-    ops::Manager manager() {
+    GameCore::Unit::Instance& unit() { return roster().units.at(actor); }
+    GameCore::Unit::Operations::Manager manager() {
         return {roster().movement.units.at(actor), unit().operations, &cache, context, *this};
     }
-    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
     void Run(init::Step, Id, Id) override {}
     bool AIActive() const override { return false; }
     std::uint32_t ComponentCount() const override { return 0; }
@@ -159,23 +159,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event event) override { moves.push_back(event); }
+    void Send(Simulation::Movement::Event event) override { moves.push_back(event); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -192,25 +192,25 @@ void requests() {
     uo::Definitions empty{{}};
     uo::Registry missing{empty};
     ops::Request out{ops::Operation{12}};
-    check(!BuildRoute::MakeRequest(missing, out) && !BuildImprovementAdjacent::MakeRequest(missing, 0, next, out)
+    check(!GameCore::Unit::Operations::XP2::BuildRoute::MakeRequest(missing, out) && !GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::MakeRequest(missing, 0, next, out)
           && out.runtime_id == 12, "missing registrations preserve the output request");
-    check(PlantForest::GetOperationHash() == forest_hash && RemoveImprovement::GetOperationHash() == remove_hash &&
-          BuildRoute::GetOperationHash() == route_hash && BuildImprovementAdjacent::GetOperationHash() == adjacent_hash,
+    check(GameCore::Unit::Operations::PlantForest::GetOperationHash() == forest_hash && GameCore::Unit::Operations::XP2::RemoveImprovement::GetOperationHash() == remove_hash &&
+          GameCore::Unit::Operations::XP2::BuildRoute::GetOperationHash() == route_hash && GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::GetOperationHash() == adjacent_hash,
           "native operation hashes");
-    check(PlantForest::Create(f.planting)->hash == forest_hash && RemoveImprovement::Create(f.build)->hash == remove_hash &&
-          BuildRoute::Create(f.routes)->hash == route_hash &&
-          BuildImprovementAdjacent::Create(f.build, &f.routes)->hash == adjacent_hash, "handler factories");
-    check(BuildRoute::GetOperationType(f.context) == 0 && PlantForest::GetOperationType(f.context) == 1 &&
-          BuildImprovementAdjacent::GetOperationType(f.context) == 2 &&
-          c6::builder::base::RemoveImprovement::GetOperationType(f.context) == 3 &&
-          RemoveImprovement::GetOperationType(f.context) == 3, "bound operation IDs");
-    check(PlantForest::MakeRequest(f.context).runtime_id == 1 &&
-          RemoveImprovement::MakeRequest(f.context).runtime_id == 3, "parameterless requests");
-    check(PlantForest::Register(f.registry, f.planting) && RemoveImprovement::Register(f.registry, f.build) &&
-          BuildRoute::Register(f.registry, f.routes) && BuildImprovementAdjacent::Register(f.registry, f.build, &f.routes),
+    check(GameCore::Unit::Operations::PlantForest::Create(f.planting)->hash == forest_hash && GameCore::Unit::Operations::XP2::RemoveImprovement::Create(f.build)->hash == remove_hash &&
+          GameCore::Unit::Operations::XP2::BuildRoute::Create(f.routes)->hash == route_hash &&
+          GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::Create(f.build, &f.routes)->hash == adjacent_hash, "handler factories");
+    check(GameCore::Unit::Operations::XP2::BuildRoute::GetOperationType(f.context) == 0 && GameCore::Unit::Operations::PlantForest::GetOperationType(f.context) == 1 &&
+          GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::GetOperationType(f.context) == 2 &&
+          Simulation::Builder::Base::RemoveImprovement::GetOperationType(f.context) == 3 &&
+          GameCore::Unit::Operations::XP2::RemoveImprovement::GetOperationType(f.context) == 3, "bound operation IDs");
+    check(GameCore::Unit::Operations::PlantForest::MakeRequest(f.context).runtime_id == 1 &&
+          GameCore::Unit::Operations::XP2::RemoveImprovement::MakeRequest(f.context).runtime_id == 3, "parameterless requests");
+    check(GameCore::Unit::Operations::PlantForest::Register(f.registry, f.planting) && GameCore::Unit::Operations::XP2::RemoveImprovement::Register(f.registry, f.build) &&
+          GameCore::Unit::Operations::XP2::BuildRoute::Register(f.registry, f.routes) && GameCore::Unit::Operations::XP2::BuildImprovementAdjacent::Register(f.registry, f.build, &f.routes),
           "re-register active handlers");
     f.registry.Bind(f.context);
-    BuildRoute route(f.routes);
+    GameCore::Unit::Operations::XP2::BuildRoute route(f.routes);
     check(route.GetRequestRouteType({}) == -1, "null route parameters");
     route.SetAsRequestRouteType({}, 3);
     auto parameters = route.MakeParameters();
@@ -218,7 +218,7 @@ void requests() {
     check(parameters->Read({}) && route.GetRequestRouteType(parameters) == 1, "absent key preserves route");
     RouteParameters direct(f.routes);
     check(direct.Read({{0x27394309, 0x3333}}) && direct.route == 0, "route type from hash");
-    check(f.registry.MakeRequest(route_hash, {{0x27394309, 0x4444}, {uo::key::modifiers, 17}}, out) &&
+    check(f.registry.MakeRequest(route_hash, {{0x27394309, 0x4444}, {uo::Key::modifiers, 17}}, out) &&
           route.GetRequestRouteType(out.parameters) == 1 && out.parameters->modifiers == 17,
           "inherited route parameter reader");
     std::stringstream route_bytes;
@@ -229,17 +229,17 @@ void requests() {
           "route hash follows modifiers");
     check(route.MakeRequest(f.registry, out) && out.runtime_id == 0 && out.parameters &&
           route.GetRequestRouteType(out.parameters) == 0, "fresh route parameters");
-    BuildImprovementAdjacent adjacent(f.build);
+    GameCore::Unit::Operations::XP2::BuildImprovementAdjacent adjacent(f.build);
     check(adjacent.GetImprovementReference(0x2011) == 1 && adjacent.GetImprovementReference(0) == 0 &&
           adjacent.GetImprovementReference(-1) == -1, "adjacent reference");
     auto fresh = adjacent.MakeParameters();
     check(!fresh->target.IsValid() && fresh->improvement == 0, "default location and zeroed improvement");
     AdjacentParameters supplied(f.build);
-    check(supplied.Read({{uo::key::improvement, 0x2011}, {uo::key::x, 5}}) &&
+    check(supplied.Read({{uo::Key::improvement, 0x2011}, {uo::Key::x, 5}}) &&
           !supplied.target.IsValid() && supplied.improvement == 1 && supplied.Read({}) &&
           supplied.improvement == -1, "incomplete coordinates and absent improvement");
     check(f.registry.MakeRequest(adjacent_hash,
-          {{uo::key::improvement, 0x2010}, {uo::key::x, 11}, {uo::key::y, 6}}, out) &&
+          {{uo::Key::improvement, 0x2010}, {uo::Key::x, 11}, {uo::Key::y, 6}}, out) &&
           out.parameters->target == next && out.parameters->improvement == 0, "parsed target");
     auto before = out.parameters;
     check(adjacent.MakeRequest(f.registry, 0x2011, home, out) && out.runtime_id == 2 &&
@@ -254,7 +254,7 @@ void requests() {
 
 void forest() {
     Fixture f;
-    PlantForest handler(f.planting);
+    GameCore::Unit::Operations::PlantForest handler(f.planting);
     auto m = f.manager();
     auto& unit = f.unit();
     auto& b = f.planting;
@@ -292,15 +292,15 @@ void forest() {
     unit.great_person_class = -1;
     f.grants.types[0].formation_class = 0;
     check(!handler.CanStart(m, {}, home, false), "formation");
-    f.grants.types[0].formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+    f.grants.types[0].formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
     b.SetFeatureHasBeenAdded(f.source, true);
     b.SetFeatureHasBeenAdded(f.source, false);
     check(!f.harvest.feature_plots.at(f.source.index).added, "reset added flag");
     f.game.visibility = &f.sight;
-    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.source.index, 1);
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, f.source.index, 1);
     f.on_report = [&](ops::Event event) {
         if (event.type == ops::EventType::started)
-            f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.source.index, 0);
+            f.sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, f.source.index, 0);
     };
     bool reported = false;
     f.harvest.terrain_report = [&](Hash event, PlotCoord location, Id value) {
@@ -324,7 +324,7 @@ void forest() {
     auto actor = g.manager();
     g.unit().build_charges = 1;
     actor.unit.combat = 10;
-    auto request = PlantForest::MakeRequest(g.context);
+    auto request = GameCore::Unit::Operations::PlantForest::MakeRequest(g.context);
     check(actor.CanStart(request), "manager resolves plot");
     actor.operations.queue.emplace_back(request);
     actor.Start(data);
@@ -338,7 +338,7 @@ void forest() {
 
 void removal() {
     Fixture f;
-    RemoveImprovement handler(f.build);
+    GameCore::Unit::Operations::XP2::RemoveImprovement handler(f.build);
     auto m = f.manager();
     auto legal = [&] { return handler.CanStart(m, {}, home, true); };
     check(!legal() && !handler.CanStart(m, {}, {}, false), "no improvement or plot");
@@ -393,7 +393,7 @@ void route_selection() {
     const auto& rail = routes.definitions[1];
     check(rail.GetPlacementValue() == 3 && rail.expansion->IsBuildOnlyWithUnit() && rail.IsSupportsBridges() &&
           rail.IsPlacementRequiresRoutePresent() && rail.IsPlacementRequiresOwnedTile() &&
-          rail.expansion->GetBuildWithUnitChargeCost() == 1 && RouteCost{1, 0, 5}.GetBuildWithUnitCost() == 5,
+          rail.expansion->GetBuildWithUnitChargeCost() == 1 && GameCore::Definition::Route_ResourceCost{1, 0, 5}.GetBuildWithUnitCost() == 5,
           "route definition fields");
     check(routes.GetTypeIndex(0) == 0 && routes.GetTypeIndex(0x4444) == 1 &&
           routes.GetIndex(0x3333) == 0 && routes.GetIndex(77) == -1 && routes.GetIndex(0x9999) == -1,
@@ -437,9 +437,9 @@ void route_selection() {
     routes.definitions.push_back({0x5555, 3, 0, -1, nullptr, false, true});
     routes.definitions.push_back({0x6666, 3, 0, -1, nullptr, false, true});
     auto& owner = f.grants.State(1);
-    influence::PlayerInfluence influence;
+    GameCore::Player::Influence influence;
     PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, f.stock};
-    trade::Manager manager{f.map};
+    GameCore::Trade::Manager manager{f.map};
     upkeep.trade.emplace(manager, 1);
     f.processor.players[1].valid = true;
     f.game.players[1].upkeep = &upkeep;
@@ -536,7 +536,7 @@ void route_upgrades() {
 void grant_routes() {
     Fixture f;
     auto& roads = f.routes;
-    trade::Manager game{f.map};
+    GameCore::Trade::Manager game{f.map};
     auto& roster = f.cities.players[0].cities;
     auto& source = roster.try_emplace(7, WorkerCityID{0,7}, f.roster().religion).first->second;
     auto& capital = roster.try_emplace(9, WorkerCityID{0,9}, f.roster().religion).first->second;
@@ -544,7 +544,7 @@ void grant_routes() {
     capital.trade.plot = f.target.index;
     f.game.players[0].city_order = {7, 9};
     game.cities = {source.trade, capital.trade};
-    trade_effects::GrantCityRoadToCapital road;
+    GameEffects::Effects::GrantCityRoadToCapital road;
     game.players[0].Initialize(0, true, {});
     game.base_range = 8;
     game.players[0].revealed = {f.source.index, f.target.index};
@@ -557,7 +557,7 @@ void grant_routes() {
           !road.Remove() && !road.SupportsRemove() && f.pillage.routes.at(f.source.index).type == 0 &&
           f.pillage.routes.at(f.target.index).type == 0, "capital road persists");
 
-    trade_effects::GrantCityTradingPost post;
+    GameEffects::Effects::GrantCityTradingPost post;
     Id changes = 0;
     game.effects.post_changed = [&](auto key, Id player, bool value) {
         check(key == source.key && !player && value && source.trade.posts[0] &&
@@ -571,7 +571,7 @@ void grant_routes() {
 
 void radius_routes() {
     Fixture f;
-    trade_effects::GrantRouteInRadius effect;
+    GameEffects::Effects::GrantRouteInRadius effect;
     auto& roads = f.routes;
     auto& states = f.pillage.routes;
     std::vector<Id> order;
@@ -612,7 +612,7 @@ void radius_routes() {
 void route_placement() {
     Fixture f;
     auto& r = f.routes;
-    trade::Manager trade{f.map};
+    GameCore::Trade::Manager trade{f.map};
     trade.cities = {{{0, 123}, f.source.index}, {{1, 456}, f.target.index}};
     auto* a = &trade.cities[0];
     auto* b = &trade.cities[1];
@@ -637,7 +637,7 @@ void route_placement() {
     trade.players[0].revealed = {a->plot, b->plot};
     r.PlaceRouteForPlayer(trade, a, b, 0);
     check(changed == std::vector{home, next} &&
-          *trade.GetExistingPath(a->key, b->key) == trade::Path{a->plot, b->plot}, "cold route placement");
+          *trade.GetExistingPath(a->key, b->key) == Trade::Path{a->plot, b->plot}, "cold route placement");
     trade.players[0].revealed.clear();
     check(!trade.HasNewPath(a->key, b->key), "cold search no longer succeeds");
     auto& roads = f.pillage.routes;
@@ -671,7 +671,7 @@ void route_cities() {
     auto& road = f.pillage.routes[f.map.GetPlotIndex(10, 6)];
     road.type = 1;
     road.movement.pillaged = true;
-    Routes::CityPair cities;
+    GameCore::Map::Route::Builder::CityPair cities;
     check(r.HasTwoCitiesConnectedByRoute(home, 1, 0, cities) && cities.first == home &&
           cities.second == PlotCoord{9, 6}, "foreign city and pillaged road across seam");
     check(!r.HasTwoCitiesConnectedByRoute(home, 0, 0, cities) && cities.first == home &&
@@ -700,7 +700,7 @@ void route_visibility() {
     const Id plot = f.source.index;
     f.game.visibility = &f.sight;
     auto& view = f.sight.EditVisibility(0);
-    view.SetGroupRevealed(visibility::combined, plot, true);
+    view.SetGroupRevealed(Visibility::combined, plot, true);
     std::string order;
     f.build.plot_report = [&](Hash event, PlotCoord coord, Id value) {
         check(coord == home && !road.IsRoutePillaged(), "report after repair");
@@ -728,19 +728,19 @@ void route_visibility() {
     check(order == "CBS" && f.sight.GetRevealedRouteType(0, plot) == -1 &&
           f.sight.GetRevealedRouteType(1000, plot) == 0, "revealed land without current sight");
     order.clear();
-    view.SetGroupVisibilityCount(visibility::combined, plot, 1);
+    view.SetGroupVisibilityCount(Visibility::combined, plot, 1);
     road.movement.pillaged = true;
     f.pillage.connectivity = [&](const Plot&, Hash) { order += 'F'; };
     routes.SetRouteType(&f.source, 1, 0);
     check(order == "FRCBVS" && f.sight.GetRevealedRouteType(0, plot) == 1 &&
           f.sight.GetRevealedRouteType(1000, plot) == 1, "repair, removal, connections, reveal, signal");
     order.clear();
-    view.SetGroupVisibilityCount(visibility::combined, plot, 0);
+    view.SetGroupVisibilityCount(Visibility::combined, plot, 0);
     check(routes.RestoreVisualState(f.source, false) && order == "PBV",
           "matching remembered route still reports in fog");
     order.clear();
     f.game.visibility_disabled = true;
-    view.SetGroupVisibilityCount(visibility::combined, plot, 1);
+    view.SetGroupVisibilityCount(Visibility::combined, plot, 1);
     routes.SetRouteType(&f.source, 0, 0);
     check(order == "CS" && f.sight.GetRevealedRouteType(0, plot) == 0,
           "disabled messages preserve connection calculation, cache and signal");
@@ -759,14 +759,14 @@ void base_route() {
     Fixture f;
     auto m = f.manager();
     using Base = GameCore::Unit::Operations::BuildRoute;
-    static_assert(std::is_base_of_v<Base, BuildRoute>);
-    check(dynamic_cast<BuildRoute*>(f.registry.GetHandler(0)) && Base::GetOperationType(f.context) == 0,
+    static_assert(std::is_base_of_v<Base, GameCore::Unit::Operations::XP2::BuildRoute>);
+    check(dynamic_cast<GameCore::Unit::Operations::XP2::BuildRoute*>(f.registry.GetHandler(0)) && Base::GetOperationType(f.context) == 0,
           "startup selects XP2 route");
     uo::Registry registry(f.operations);
     registry.Initialize();
     check(Base::Register(registry, f.routes), "register base route");
     auto& handler = dynamic_cast<Base&>(*registry.GetHandler(0));
-    check(handler.GetType() == 0 && !dynamic_cast<BuildRoute*>(&handler), "manager owns base route");
+    check(handler.GetType() == 0 && !dynamic_cast<GameCore::Unit::Operations::XP2::BuildRoute*>(&handler), "manager owns base route");
     auto params = handler.MakeParameters();
     f.routes.definitions[0].SetRouteType("ROUTE_ANCIENT_ROAD");
     params->modifiers = -1;
@@ -817,14 +817,14 @@ void base_route() {
 
 void route_build() {
     Fixture f;
-    BuildRoute handler(f.routes);
+    GameCore::Unit::Operations::XP2::BuildRoute handler(f.routes);
     auto m = f.manager();
     ops::Request request;
     check(handler.MakeRequest(f.registry, request), "build request");
     handler.SetAsRequestRouteType(request.parameters, 0);
     const auto legal = [&] { return handler.CanStart(m, request, home, false); };
     f.unit().type = 1;
-    f.grants.types[1].hash = init::MakeHash("UNIT_WARRIOR");
+    f.grants.types[1].hash = GameCore::Utilities::MakeHash("UNIT_WARRIOR");
     check(!legal() && !handler.CanStart(m, request, home, true) && f.events.empty() &&
           !f.pillage.routes[f.source.index].IsRoute() && f.gameplay.calls == 5,
           "Warrior lacks a valid build row after route selection");
@@ -852,7 +852,7 @@ void route_build() {
     f.game.visibility = &f.sight;
     f.game.local_observer = 1000;
     f.processor.local_player = 0;
-    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.source.index, 1);
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, f.source.index, 1);
     f.sight.effects.team_visibility = [&](const TurnUnit&) {
         check(f.events.size() == 2 && f.events.back().type == ops::EventType::started,
               "route queries unit visibility after started");
@@ -888,9 +888,9 @@ void route_build() {
     g.game.local_observer = 1;
     g.game.visibility = &g.sight;
     g.processor.local_player = 0;
-    g.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, g.source.index, 1);
+    g.sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, g.source.index, 1);
     g.sight.effects.team_visibility = [](const TurnUnit&) { return std::nullopt; };
-    BuildRoute road(g.routes);
+    GameCore::Unit::Operations::XP2::BuildRoute road(g.routes);
     auto other = g.manager();
     other.unit.combat = 10;
     other.unit.embarked = true;
@@ -918,7 +918,7 @@ void captured_improvement() {
     plots[0].location = home;
     plots[1].location = next;
     Id workers = 0;
-    f.cities.workers = [&](found_city::Record& record) {
+    f.cities.workers = [&](GameCore::City::Instance& record) {
         ++workers;
         WorkerInputs inputs{record.key, plots, yields};
         inputs.food_surplus_q8 = [] { return 0; };
@@ -942,7 +942,7 @@ void captured_improvement() {
 
 void adjacency() {
     Fixture f;
-    BuildImprovementAdjacent handler(f.build, &f.routes);
+    GameCore::Unit::Operations::XP2::BuildImprovementAdjacent handler(f.build, &f.routes);
     auto m = f.manager();
     auto& row = f.build.definitions[0];
     check(row.IsBuildOnAdjacentPlot() && !row.IsAllowImpassableMovement(), "adjacent definition flags");
@@ -997,7 +997,7 @@ void adjacency() {
     row.allow_impassable_movement = true;
     f.build.tiles[f.target.index].mountain = true;
     const Hash other = actor + 1;
-    f.roster().units.emplace(other, StartingUnit{0, 1, other});
+    f.roster().units.emplace(other, GameCore::Unit::Instance{0, 1, other});
     f.grants.occupants.AddUnit({0, other}, next, 0, f.map);
     f.adjacent.city_id = city_id;
     f.cities.players[0].cities.try_emplace(city_id, WorkerCityID{0, city_id}, f.roster().religion);
@@ -1009,7 +1009,7 @@ void adjacency() {
     plots[0].location = home;
     plots[1].location = next;
     std::vector<Id> order;
-    f.cities.workers = [&](found_city::Record& record) {
+    f.cities.workers = [&](GameCore::City::Instance& record) {
         check(&record == &city && f.roster().units.at(other).operations.fortify_turns == 2,
               "target workers after target fortification");
         order.push_back(4);
@@ -1018,7 +1018,7 @@ void adjacency() {
         inputs.yield_rules = &f.yields;
         return inputs;
     };
-    f.build.constructed = [&](const Plot& p, const Parameters& params) {
+    f.build.constructed = [&](const Plot& p, const GameCore::ImprovementInitializationParameters& params) {
         check(p.index == f.target.index && params.direction == f.map.GetDirectionToPlot(next, home),
               "direction faces actor");
         order.push_back(1);
@@ -1057,7 +1057,7 @@ void adjacency() {
         g.unit().build_charges = 1;
         other.unit.combat = kind ? 20 : 0;
         other.unit.embarked = kind == 2;
-        BuildImprovementAdjacent h(g.build);
+        GameCore::Unit::Operations::XP2::BuildImprovementAdjacent h(g.build);
         ops::Request last;
         check(h.MakeRequest(g.registry, 0, next, last), "last charge request");
         h.Start(other, last, data);
@@ -1104,7 +1104,6 @@ int main() {
 // XP2 test 0x2280150 Route_XP2::~Route_XP2
 
 // XP2 test 0x2bce230 Builder::RestoreVisualState
-
 
 // XP2 test 0x2dc3c50 ClassParameters::toString
 // XP2 test 0x2dc5240 ClassParameters::~ClassParameters

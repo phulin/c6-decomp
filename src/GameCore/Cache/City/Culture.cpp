@@ -10,13 +10,13 @@ Culture::Culture(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkPare
 
 // Linux XP2 RVA 0x27153d0
 void Culture::Initialize(const GameCore::City::Culture * pkCityCulture, bool,
-    const c6::BorderExpansion& border, const c6::Economic& economic) {
+    const Simulation::BorderExpansion& border, const Simulation::Economic& economic) {
     Fill(pkCityCulture, m_kValues, border, economic);
 }
 
 // Linux XP2 RVA 0x27153e0
 void Culture::Fill(const GameCore::City::Culture * pkCityCulture, GameCore::Cache::City::Culture::Values & kValues,
-    const c6::BorderExpansion& border, const c6::Economic& economic) {
+    const Simulation::BorderExpansion& border, const Simulation::Economic& economic) {
     auto& v = kValues.m_kVariants;
     v.m_iTurnsUntilExpansion = pkCityCulture->GetTurnsLeft(border, economic);
     v.m_xCultureYield.raw = pkCityCulture->GetCultureYield();
@@ -29,14 +29,14 @@ void Culture::Fill(const GameCore::City::Culture * pkCityCulture, GameCore::Cach
 
 // Linux XP2 RVA 0x2715460
 void Culture::Update(const GameCore::City::Culture * pkCityCulture, bool, bool bSyncCheck,
-    const c6::BorderExpansion& border, const c6::Economic& economic) {
+    const Simulation::BorderExpansion& border, const Simulation::Economic& economic) {
     if (bSyncCheck) Check(pkCityCulture, m_kValues, border, economic);
     Fill(pkCityCulture, m_kValues, border, economic);
 }
 
 // Linux XP2 RVA 0x2715490
 void Culture::Check(const GameCore::City::Culture * pkCityCulture, const GameCore::Cache::City::Culture::Values &,
-    const c6::BorderExpansion& border, const c6::Economic& economic) {
+    const Simulation::BorderExpansion& border, const Simulation::Economic& economic) {
     Values scratch;
     Fill(pkCityCulture, scratch, border, economic);
 }
@@ -68,12 +68,12 @@ int Culture::GetNextPlot() const {
 }
 
 // Linux XP2 RVA 0x2715520
-c6::FixedPointT<8> Culture::GetCurrentCulture() const {
+FixedPointT<8> Culture::GetCurrentCulture() const {
     return m_kValues.m_kVariants.m_xCurrentCulture;
 }
 
 // Linux XP2 RVA 0x2715540
-c6::FixedPointT<8> Culture::GetCultureYield() const {
+FixedPointT<8> Culture::GetCultureYield() const {
     return m_kValues.m_kVariants.m_xCultureYield;
 }
 

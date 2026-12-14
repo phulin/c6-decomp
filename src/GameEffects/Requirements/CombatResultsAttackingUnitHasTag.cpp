@@ -11,21 +11,21 @@ const char* CombatResultsAttackingUnitHasTag::GetTypeName() { return "REQUIREMEN
 void CombatResultsAttackingUnitHasTag::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2507100
-CombatResultsAttackingUnitHasTag::CombatResultsAttackingUnitHasTag(c6::modifiers::events::PlotEvents& data)
+CombatResultsAttackingUnitHasTag::CombatResultsAttackingUnitHasTag(Simulation::Modifiers::Events::PlotEvents& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x2435040
 CombatResultsAttackingUnitHasTag::~CombatResultsAttackingUnitHasTag() = default;
 
 // Linux XP2 RVA 0x2377ed0
-bool CombatResultsAttackingUnitHasTag::OnInitialize(const c6::requirements::Parameters& parameters) {
+bool CombatResultsAttackingUnitHasTag::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     const auto args = data_.Arguments(parameters);
-    auto* view = dynamic_cast<c6::modifiers::events::CombatResultsInterface*>(data_.Resolve(GetSubject()).get());
+    auto* view = dynamic_cast<Simulation::Modifiers::Events::CombatResultsInterface*>(data_.Resolve(GetSubject()).get());
     const auto* results = view ? view->GetCombatResults() : nullptr;
-    const auto* unit = results ? results->GetUnit(c6::ranged_operations::Slot::attacker) : nullptr;
+    const auto* unit = results ? results->GetUnit(Simulation::RangedOperations::Slot::attacker) : nullptr;
     const auto* def = unit ? unit->xp.state.unit.GetDefinition(data_.Grants()) : nullptr;
     SetState(def && data_.tags.HasTag(def->hash, args.GetStringValue("Tag", "").c_str())
-        ? c6::requirements::AlwaysMet : c6::requirements::NeverMet);
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 

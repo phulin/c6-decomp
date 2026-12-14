@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -23,7 +23,7 @@ void DiplomaticAction::SetDescription(const char* description) {
 // Linux XP2 RVA 0x21f2460
 void DiplomaticAction::SetDiplomaticActionType(const char* diplomaticActionType) {
     m_DiplomaticActionType = diplomaticActionType ? diplomaticActionType : "";
-    m_DiplomaticActionTypeHash = diplomaticActionType ? c6::initialization::MakeHash(diplomaticActionType) : 0;
+    m_DiplomaticActionTypeHash = diplomaticActionType ? GameCore::Utilities::MakeHash(diplomaticActionType) : 0;
 }
 
 // Linux XP2 RVA 0x21f24a0

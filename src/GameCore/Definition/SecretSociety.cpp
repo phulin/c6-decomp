@@ -1,5 +1,5 @@
 #include "GameCore/Definition/SecretSociety.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -37,7 +37,7 @@ void SecretSociety::SetName(const char* name) {
 // Linux XP2 RVA 0x2217850
 void SecretSociety::SetSecretSocietyType(const char* secretSocietyType) {
     m_SecretSocietyType = secretSocietyType ? secretSocietyType : "";
-    m_SecretSocietyTypeHash = secretSocietyType ? c6::initialization::MakeHash(secretSocietyType) : 0;
+    m_SecretSocietyTypeHash = secretSocietyType ? GameCore::Utilities::MakeHash(secretSocietyType) : 0;
 }
 
 // Linux XP2 RVA 0x2217890

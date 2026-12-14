@@ -1,7 +1,7 @@
 #include "GameCore/Rules/Civics/Instance.hpp"
 #include "Serialization/MessageStream.hpp"
 
-namespace c6::rules::civics {
+namespace GameCore::Rules::Civics {
 
 // Linux XP2 RVA 0x2bd85c0
 Instance::Instance() : last_read_version(0) {}
@@ -28,9 +28,9 @@ void Instance::InitializePostLoad() {}
 void Instance::Uninitialize(std::unique_ptr<Instance>& owner) { owner.reset(); }
 
 // Linux XP2 RVA 0x2bd85f0
-void Instance::Read(std::istream& input) { message_stream::Read(input, last_read_version); }
+void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }
 
 // Linux XP2 RVA 0x2bd8600
 void Instance::Write(std::ostream&) {}
 
-} // namespace c6::rules::civics
+} // namespace GameCore::Rules::Civics

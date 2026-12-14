@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::culture_operations {
+namespace Simulation::CultureOperations {
 namespace {
 
 Id add(Id a, Id b) { return Id(Hash(a) + Hash(b)); }
@@ -21,7 +21,7 @@ Id lookup(const std::map<K, Id>& values, K key) {
     return it == values.end() ? 0 : it->second;
 }
 
-StartingUnit* actor(builder::World& world, const ops::Manager& manager) {
+GameCore::Unit::Instance* actor(GameCore::Map::Improvement::Builder& world, const GameCore::Unit::Operations::Manager& manager) {
     auto& players = world.game.grants.players;
     auto it = players.find(manager.context.owner);
     if (it == players.end()) return nullptr;
@@ -34,21 +34,21 @@ StartingUnit* actor(builder::World& world, const ops::Manager& manager) {
     return unit;
 }
 
-found_city::Record* city_at(builder::World& world, const plot_yield::Plot& plot) {
+GameCore::City::Instance* city_at(GameCore::Map::Improvement::Builder& world, const PlotYield::Plot& plot) {
     const auto it = world.game.players.find(plot.owner);
     if (it == world.game.players.end()) return nullptr;
     const auto city = it->second.cities.find(plot.city_id);
     return city == it->second.cities.end() ? nullptr : &city->second;
 }
 
-std::array<const Plot*, 4> diamond(const Map& map, const Plot* base) {
+std::array<const Plot*, 4> diamond(const GameCore::Map::IInstance& map, const Plot* base) {
     if (!base) return {};
     const auto* nw = map.GetAdjacentPlot(base->location, 5);
     return {base, nw, map.GetAdjacentPlot(base->location, 0),
             nw ? map.GetAdjacentPlot(nw->location, 0) : nullptr};
 }
 
-void finish(builder::World& world, const StartingUnit& unit) {
+void finish(GameCore::Map::Improvement::Builder& world, const GameCore::Unit::Instance& unit) {
     auto& grants = world.game.grants;
     grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
 }
@@ -56,14 +56,14 @@ void finish(builder::World& world, const StartingUnit& unit) {
 } // namespace
 
 // Linux XP2 RVA 0x290b9f0
-const visibility::Instance& GetLocalPlayerVisibility(
-    const initialization::Initializer& game, const visibility::Manager& sight) {
+const GameCore::Map::Player::Visibility::Instance& GetLocalPlayerVisibility(
+    const Initialization::Initializer& game, const GameCore::Map::Player::Visibility::Manager& sight) {
     const Id local = game.processor.local_player;
     return sight.GetVisibility(local == -1 ? game.local_observer : local);
 }
 
-bool ReportStart(ops::Manager& manager, StartingUnit& unit, const initialization::Initializer& game,
-                 const visibility::Manager* sight, Hash operation, Hash subtype) {
+bool ReportStart(GameCore::Unit::Operations::Manager& manager, GameCore::Unit::Instance& unit, const Initialization::Initializer& game,
+                 const GameCore::Map::Player::Visibility::Manager* sight, Hash operation, Hash subtype) {
     if (game.local_observer == unit.owner || game.local_observer == 1000)
         manager.Send({ops::EventType(0xb6b48d9c), 0, unit.operations.location.x, unit.operations.location.y});
     manager.Send({ops::EventType::started, operation, 0});
@@ -76,16 +76,20 @@ bool ReportStart(ops::Manager& manager, StartingUnit& unit, const initialization
     return true;
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2a04a30
-Park::Park() : founder(-1), turn(-1) {}
+ParkData::ParkData() : founder(-1), turn(-1) {}
 
 // Linux XP2 RVA 0x2a04b60
-NotificationTarget Park::GetID() const {
-    return {std::int16_t(founder), 0x48, plots.empty() ? 0u : Hash(plots.front())};
+GameCore::Player::ComponentID ParkData::GetID() const {
+    return {std::int16_t(founder), 0x48, plots.empty() ? 0u : Simulation::CultureOperations::Hash(plots.front())};
 }
 
 // Linux XP2 RVA 0x2a06730
-const Park* NationalParks::FindParkID(NotificationTarget id) const {
+const ParkData* NationalParks::FindParkID(GameCore::Player::ComponentID id) const {
     if (!id.IsValid()) return nullptr;
     for (const auto& park : parks)
         if (park.GetID() == id) return &park;
@@ -93,26 +97,26 @@ const Park* NationalParks::FindParkID(NotificationTarget id) const {
 }
 
 // Linux XP2 RVA 0x2a067b0
-Hash NationalParks::GetCount() const { return Hash(parks.size()); }
+Simulation::CultureOperations::Hash NationalParks::GetCount() const { return Simulation::CultureOperations::Hash(parks.size()); }
 
 // Linux XP2 RVA 0x2a067c0
-const Park* NationalParks::GetAtIndex(Hash index) const {
+const ParkData* NationalParks::GetAtIndex(Simulation::CultureOperations::Hash index) const {
     return index < parks.size() ? &parks[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2a067f0
-const Park* NationalParks::GetAtLocation(PlotCoord coord) const { return FindPark(coord); }
+const ParkData* NationalParks::GetAtLocation(Simulation::PlotCoord coord) const { return FindPark(coord); }
 
 // Linux XP2 RVA 0x2a06820
-std::string NationalParks::GetNationalParkName(PlotCoord coord) const {
+std::string NationalParks::GetNationalParkName(Simulation::PlotCoord coord) const {
     const auto* park = FindPark(coord);
     return park ? park->name : std::string{};
 }
 
 // Linux XP2 RVA 0x2a06670
-const Park* NationalParks::FindPark(PlotCoord location) const {
+const ParkData* NationalParks::FindPark(Simulation::PlotCoord location) const {
     if (!location.IsValid()) return nullptr;
-    const Id index = world.yields.map.GetPlotIndex(location);
+    const Simulation::CultureOperations::Id index = world.yields.map.GetPlotIndex(location);
     if (index < 0) return nullptr;
     for (const auto& park : parks)
         if (std::ranges::find(park.plots, index) != park.plots.end()) return &park;
@@ -120,12 +124,12 @@ const Park* NationalParks::FindPark(PlotCoord location) const {
 }
 
 // Linux XP2 RVA 0x2a06410
-bool NationalParks::IsNationalPark(PlotCoord location) const {
+bool NationalParks::IsNationalPark(Simulation::PlotCoord location) const {
     return FindPark(location) != nullptr;
 }
 
 // Linux XP2 RVA 0x2a06030
-bool NationalParks::IsValidParkTile(const Plot* p, Id player) const {
+bool NationalParks::IsValidParkTile(const Simulation::CultureOperations::Plot* p, Simulation::CultureOperations::Id player) const {
     if (!p) return false;
     const auto& plot = world.yields.plots.at(p->index);
     if (plot.owner != player || plot.GetImprovementType() != -1 || plot.GetDistrictType() != -1)
@@ -136,14 +140,18 @@ bool NationalParks::IsValidParkTile(const Plot* p, Id player) const {
 }
 
 // Linux XP2 RVA 0x2a060d0
-bool NationalParks::HasPassableTile(Id base) const {
+bool NationalParks::HasPassableTile(Simulation::CultureOperations::Id base) const {
     const auto& map = world.yields.map;
-    const auto plots = diamond(map, map.GetPlot(base));
+    const auto plots = Simulation::CultureOperations::diamond(map, map.GetPlot(base));
     if (std::ranges::find(plots, nullptr) != plots.end()) return false;
-    return std::ranges::any_of(plots, [&](const Plot* p) {
+    return std::ranges::any_of(plots, [&](const Simulation::CultureOperations::Plot* p) {
         return !world.yields.plots.at(p->index).impassable;
     });
 }
+
+} // namespace GameCore::Game
+
+namespace Simulation::CultureOperations {
 
 // Linux XP2 RVA 0x2a076d0
 void ParkCandidates::MoveBackwardImpl(Entry* first, Entry* last, Entry* end) {
@@ -215,29 +223,33 @@ void ParkCandidates::PushBack(const Entry& value) {
     else DoInsertValue(size, value);
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2a05c20
-std::vector<Id> NationalParks::GetPossibleParks(Id player) const {
+std::vector<Simulation::CultureOperations::Id> NationalParks::GetPossibleParks(Simulation::CultureOperations::Id player) const {
     const auto& map = world.yields.map;
-    ParkCandidates candidates;
-    for (Hash i = 0; i < map.GetPlotCount(); ++i) {
+    Simulation::CultureOperations::ParkCandidates candidates;
+    for (Simulation::CultureOperations::Hash i = 0; i < map.GetPlotCount(); ++i) {
         const auto* base = map.GetPlot(i);
         if (!IsValidParkTile(base, player)) continue;
-        const auto plots = diamond(map, base);
+        const auto plots = Simulation::CultureOperations::diamond(map, base);
         if (!IsValidParkTile(plots[1], player) || !IsValidParkTile(plots[2], player)
             || !IsValidParkTile(plots[3], player)) continue;
-        if (!std::ranges::all_of(plots, [&](const Plot* p) {
+        if (!std::ranges::all_of(plots, [&](const Simulation::CultureOperations::Plot* p) {
                 return world.yields.plots.at(p->index).city_id == world.yields.plots.at(i).city_id;
             }) || !HasPassableTile(i)) continue;
-        Id appeal = 0;
-        for (const auto* p : plots) appeal = add(appeal, world.yields.GetAppeal(*p));
+        Simulation::CultureOperations::Id appeal = 0;
+        for (const auto* p : plots) appeal = Simulation::CultureOperations::add(appeal, world.yields.GetAppeal(*p));
         candidates.PushBack({base->index, appeal});
     }
 
-    c6::detail::SortTourismEntries(candidates.Values(), HigherAppeal);
-    std::vector<Id> accepted;
+    Simulation::Detail::SortTourismEntries(candidates.Values(), HigherAppeal);
+    std::vector<Simulation::CultureOperations::Id> accepted;
     for (const auto& candidate : candidates.Values()) {
         bool overlap = false;
-        for (Id prior : accepted) {
+        for (Simulation::CultureOperations::Id prior : accepted) {
             const auto* a = map.GetPlot(candidate.base);
             const auto* b = map.GetPlot(prior);
             if (a->GetX() == b->GetX()) {
@@ -252,20 +264,20 @@ std::vector<Id> NationalParks::GetPossibleParks(Id player) const {
 }
 
 // Linux XP2 RVA 0x2a06230
-std::vector<Id> NationalParks::GetPossibleParkTiles(Id player) const {
+std::vector<Simulation::CultureOperations::Id> NationalParks::GetPossibleParkTiles(Simulation::CultureOperations::Id player) const {
     const auto& map = world.yields.map;
-    std::vector<Id> tiles;
-    for (Id base : GetPossibleParks(player))
-        for (const auto* p : diamond(map, map.GetPlot(base))) tiles.push_back(p->index);
+    std::vector<Simulation::CultureOperations::Id> tiles;
+    for (Simulation::CultureOperations::Id base : GetPossibleParks(player))
+        for (const auto* p : Simulation::CultureOperations::diamond(map, map.GetPlot(base))) tiles.push_back(p->index);
     return tiles;
 }
 
 // Linux XP2 RVA 0x2a06440
-const Plot* NationalParks::GetAssociatedBaseTile(const Plot& p, Id player) const {
+const Simulation::CultureOperations::Plot* NationalParks::GetAssociatedBaseTile(const Simulation::CultureOperations::Plot& p, Simulation::CultureOperations::Id player) const {
     const auto& map = world.yields.map;
     const auto tiles = GetPossibleParkTiles(player);
     if (std::ranges::find(tiles, p.index) == tiles.end()) return nullptr;
-    for (Id base : GetPossibleParks(player)) {
+    for (Simulation::CultureOperations::Id base : GetPossibleParks(player)) {
         if (base == p.index) return &p;
         const auto* b = map.GetPlot(base);
         if (map.GetPlotDistance(p.index, base) == 1 &&
@@ -277,59 +289,63 @@ const Plot* NationalParks::GetAssociatedBaseTile(const Plot& p, Id player) const
 }
 
 // Linux XP2 RVA 0x2a06e60
-bool NationalParks::RestoreVisibility(const Park* park) const {
+bool NationalParks::RestoreVisibility(const ParkData* park) const {
     const auto& game = world.game.grants.game;
     const auto* sight = game.visibility;
     if (!park || !sight || sight->AreVisibilityUpdateMessagesDisabled()) return true;
     const auto id = park->GetID();
     const auto& view = sight->GetVisibility(game.local_observer);
-    for (Id index : park->plots) {
+    for (Simulation::CultureOperations::Id index : park->plots) {
         const auto coord = world.yields.map.GetPlotXY(index);
-        if (report) report({ParkEvent::visibility, coord, id, -1, view.GetRevealedState(coord)});
+        if (report) report({Simulation::CultureOperations::ParkEvent::visibility, coord, id, -1, view.GetRevealedState(coord)});
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2a051f0
-bool NationalParks::RestoreVisualState(const Park* park) const {
+bool NationalParks::RestoreVisualState(const ParkData* park) const {
     if (!park || park->plots.empty()) return true;
     const auto base = world.yields.map.GetPlotXY(park->plots.front());
     const auto* sight = world.game.grants.game.visibility;
     if (base.IsValid() && sight && !sight->AreVisibilityUpdateMessagesDisabled()) {
-        if (report) report({ParkEvent::created, base, park->GetID(), park->founder});
+        if (report) report({Simulation::CultureOperations::ParkEvent::created, base, park->GetID(), park->founder});
         RestoreVisibility(park);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2a04ea0
-void NationalParks::DesignatePark(Id player, PlotCoord base) {
+void NationalParks::DesignatePark(Simulation::CultureOperations::Id player, Simulation::PlotCoord base) {
     const auto& map = world.yields.map;
-    const auto plots = diamond(map, map.GetPlot(base));
+    const auto plots = Simulation::CultureOperations::diamond(map, map.GetPlot(base));
     if (std::ranges::find(plots, nullptr) != plots.end()) return;
-    Park park;
+    ParkData park;
     park.founder = player;
     park.turn = world.game.grants.game.GetCurrentGameTurn();
     for (const auto* plot : plots) {
         const auto& tile = world.yields.plots.at(plot->index);
         if (tile.IsNaturalWonder(world.yields.defs)) park.feature = tile.feature;
     }
-    const auto* city = park.feature == -1 ? city_at(world, world.yields.plots.at(plots[0]->index)) : nullptr;
+    const auto* city = park.feature == -1 ? Simulation::CultureOperations::city_at(world, world.yields.plots.at(plots[0]->index)) : nullptr;
     if (park_name) park.name = park_name(park.feature, city);
     for (const auto* plot : plots) park.plots.push_back(plot->index);
     parks.push_back(park);
-    for (Id index : park.plots) world.tiles.at(index).national_park = true;
+    for (Simulation::CultureOperations::Id index : park.plots) world.tiles.at(index).national_park = true;
     park_constructed.Emit(player, base);
     world.game.grants.game.GetSignals().park_constructed.Emit(player, base);
     if (constructed) constructed(player, base);
     if (!parks.empty()) RestoreVisualState(&parks.back());
 }
 
+} // namespace GameCore::Game
+
+namespace Simulation::CultureOperations {
+
 namespace {
 
 template<class Matches>
-void remove_matching(NationalParks& manager, Matches matches) {
-    std::vector<Park> removed;
+void remove_matching(GameCore::Game::NationalParks& manager, Matches matches) {
+    std::vector<GameCore::Game::ParkData> removed;
     auto previous = std::move(manager.parks);
     manager.parks.clear();
     for (auto& park : previous)
@@ -348,84 +364,88 @@ void remove_matching(NationalParks& manager, Matches matches) {
 
 } // namespace
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2a05350
-void NationalParks::RemoveParks(const found_city::Record& city) {
-    const auto matches = [&](const Park& park) {
+void NationalParks::RemoveParks(const GameCore::City::Instance& city) {
+    const auto matches = [&](const ParkData& park) {
         const auto& tile = world.yields.plots.at(park.plots.front());
         return tile.owner == city.key.owner && tile.city_id == city.key.id;
     };
     for (const auto& park : parks)
         if (matches(park) && report)
-            report({ParkEvent::removing, world.yields.map.GetPlotXY(park.plots.front()), park.GetID(),
+            report({Simulation::CultureOperations::ParkEvent::removing, world.yields.map.GetPlotXY(park.plots.front()), park.GetID(),
                     city.key.owner});
-    remove_matching(*this, matches);
+    Simulation::CultureOperations::remove_matching(*this, matches);
 }
 
 // Linux XP2 RVA 0x2a057e0
-void NationalParks::RemovePark(Id plot) {
+void NationalParks::RemovePark(Simulation::CultureOperations::Id plot) {
     bool found = false;
     for (const auto& park : parks)
-        for (Id index : park.plots)
+        for (Simulation::CultureOperations::Id index : park.plots)
             if (index == plot) {
-                if (report) report({ParkEvent::removing, world.yields.map.GetPlotXY(index), park.GetID(),
+                if (report) report({Simulation::CultureOperations::ParkEvent::removing, world.yields.map.GetPlotXY(index), park.GetID(),
                                     world.yields.plots.at(index).owner});
                 found = true;
             }
-    if (found) remove_matching(*this, [plot](const Park& park) {
+    if (found) Simulation::CultureOperations::remove_matching(*this, [plot](const ParkData& park) {
         return std::ranges::find(park.plots, plot) != park.plots.end();
     });
 }
 
-void NationalParks::ChangeTourismNationalParksModifier(Id player, Id change) {
+void NationalParks::ChangeTourismNationalParksModifier(Simulation::CultureOperations::Id player, Simulation::CultureOperations::Id change) {
     world.game.grants.players.at(player).culture.ChangeTourismNationalParksModifier(change);
 }
 
-Id NationalParks::GetTourismNationalParksModifier(Id player) const {
+Simulation::CultureOperations::Id NationalParks::GetTourismNationalParksModifier(Simulation::CultureOperations::Id player) const {
     return world.game.grants.players.at(player).culture.GetTourismNationalParksModifier();
 }
 
 // Linux XP2 RVA 0x2a07090
-Id NationalParks::GetTourismFromParkAt(Id index) const {
+Simulation::CultureOperations::Id NationalParks::GetTourismFromParkAt(Simulation::CultureOperations::Id index) const {
     const auto& yields = world.yields;
-    Id total = 0;
-    for (const auto* plot : diamond(yields.map, yields.map.GetPlot(index)))
-        if (plot) total = add(total, yields.GetAppeal(*plot));
+    Simulation::CultureOperations::Id total = 0;
+    for (const auto* plot : Simulation::CultureOperations::diamond(yields.map, yields.map.GetPlot(index)))
+        if (plot) total = Simulation::CultureOperations::add(total, yields.GetAppeal(*plot));
     const auto& base = yields.plots.at(index);
     if (base.owner == -1) return total;
-    if (const auto* city = city_at(world, base)) {
+    if (const auto* city = Simulation::CultureOperations::city_at(world, base)) {
         const auto rate = city->GetCulture().park_percent;
-        if (rate > 0) total = Id(Hash(total) * Hash(add(100, rate))) / 100;
+        if (rate > 0) total = Simulation::CultureOperations::Id(Simulation::CultureOperations::Hash(total) * Simulation::CultureOperations::Hash(Simulation::CultureOperations::add(100, rate))) / 100;
     }
     const auto factor = GetTourismNationalParksModifier(base.owner);
-    return Id(std::int64_t{q8(total)} * factor / 256) >> 8;
+    return Simulation::CultureOperations::Id(std::int64_t{Simulation::CultureOperations::q8(total)} * factor / 256) >> 8;
 }
 
 // Linux XP2 RVA 0x2a06990
-Id NationalParks::GetTourismFromPark(const Park& park) const {
-    Id total = 0;
-    for (Id index : park.plots)
-        if (const auto* p = world.yields.map.GetPlot(index)) total = add(total, world.yields.GetAppeal(*p));
+Simulation::CultureOperations::Id NationalParks::GetTourismFromPark(const ParkData& park) const {
+    Simulation::CultureOperations::Id total = 0;
+    for (Simulation::CultureOperations::Id index : park.plots)
+        if (const auto* p = world.yields.map.GetPlot(index)) total = Simulation::CultureOperations::add(total, world.yields.GetAppeal(*p));
     if (total > 0 && park.founder != -1)
-        total = Id(Hash(total) * Hash(GetTourismNationalParksModifier(park.founder) >> 8));
+        total = Simulation::CultureOperations::Id(Simulation::CultureOperations::Hash(total) * Simulation::CultureOperations::Hash(GetTourismNationalParksModifier(park.founder) >> 8));
     return total;
 }
 
 // Linux XP2 RVA 0x2a06880
-Id NationalParks::GetParkTourismForCity(const found_city::Record& city) const {
-    Id total = 0;
+Simulation::CultureOperations::Id NationalParks::GetParkTourismForCity(const GameCore::City::Instance& city) const {
+    Simulation::CultureOperations::Id total = 0;
     for (const auto& park : parks) {
         const auto& base = world.yields.plots.at(park.plots.front());
         if (base.owner == city.key.owner && base.city_id == city.key.id)
-            total = add(total, GetTourismFromPark(park));
+            total = Simulation::CultureOperations::add(total, GetTourismFromPark(park));
     }
     return total;
 }
 
 // Linux XP2 RVA 0x2a06a30
-void NationalParks::RecordTourismFromParks(Id player) {
+void NationalParks::RecordTourismFromParks(Simulation::CultureOperations::Id player) {
     auto& culture = world.game.grants.players.at(player).culture;
     for (const auto& park : parks) {
-        const Id base = park.plots.front();
+        const Simulation::CultureOperations::Id base = park.plots.front();
         if (world.yields.map.GetPlot(base) && world.yields.plots.at(base).owner == player)
             culture.AddTourismAtPlot(base, GetTourismFromPark(park));
     }
@@ -433,14 +453,14 @@ void NationalParks::RecordTourismFromParks(Id player) {
 
 // Linux XP2 RVA 0x2a06cc0
 void NationalParks::ApplyNationalParkAmenityToNearbyCities(
-    Id player, const Plot& base, const found_city::Record& owner) {
+    Simulation::CultureOperations::Id player, const Simulation::CultureOperations::Plot& base, const GameCore::City::Instance& owner) {
     auto& cities = world.game.players.at(player).cities;
-    std::vector<WorkerCityID> candidates;
+    std::vector<Simulation::WorkerCityID> candidates;
     for (const auto& [id, city] : cities)
         if (id != owner.key.id) candidates.push_back(city.key);
-    c6::detail::SortTourismEntries(std::span(candidates),
-        [&](WorkerCityID first, WorkerCityID second) { return CloserCity(base, first, second); });
-    Id count = 0;
+    Simulation::Detail::SortTourismEntries(std::span(candidates),
+        [&](Simulation::WorkerCityID first, Simulation::WorkerCityID second) { return CloserCity(base, first, second); });
+    Simulation::CultureOperations::Id count = 0;
     for (const auto& candidate : candidates) {
         const auto city = cities.find(candidate.id);
         if (city == cities.end()) continue;
@@ -450,7 +470,7 @@ void NationalParks::ApplyNationalParkAmenityToNearbyCities(
 }
 
 // Linux XP2 RVA 0x2a06b10
-void NationalParks::ComputeParkAmenitiesForPlayer(Id player) {
+void NationalParks::ComputeParkAmenitiesForPlayer(Simulation::CultureOperations::Id player) {
     for (auto& [id, city] : world.game.players.at(player).cities)
         city.growth.amenities.national_parks = 0;
     for (const auto& park : parks) {
@@ -458,65 +478,73 @@ void NationalParks::ComputeParkAmenitiesForPlayer(Id player) {
         if (!base) continue;
         const auto& plot = world.yields.plots.at(base->index);
         if (plot.owner != player) continue;
-        if (auto* owner = city_at(world, plot)) {
+        if (auto* owner = Simulation::CultureOperations::city_at(world, plot)) {
             owner->growth.amenities.ChangeAmenitiesFromNationalParks(owning_amenities);
             ApplyNationalParkAmenityToNearbyCities(player, *base, *owner);
         }
     }
 }
 
+} // namespace GameCore::Game
+
+namespace Simulation::CultureOperations {
+
 // Linux XP2 RVA 0x2c28b70
-void ChangeParkCharges(StartingUnit& unit, Id change, ops::Effects& effects) {
-    const Id old = formation_commands::GetParkCharges(unit);
-    formation_commands::SetParkCharges(unit, std::max(0, add(old, change)));
+void ChangeParkCharges(GameCore::Unit::Instance& unit, Id change, ops::Effects& effects) {
+    const Id old = FormationCommands::GetParkCharges(unit);
+    FormationCommands::SetParkCharges(unit, std::max(0, add(old, change)));
     if (change)
         effects.Send(unit.owner, unit.id, {ops::EventType(0xb2176dc4), 0, unit.park_charges, old});
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d9c520
-DesignatePark::DesignatePark(NationalParks& state) : BaseHandler(GetOperationHash()), parks(state) {}
+DesignatePark::DesignatePark(GameCore::Game::NationalParks& state) : BaseHandler(GetOperationHash()), parks(state) {}
 
 // Linux XP2 RVA 0x2d9c4b0
-std::unique_ptr<DesignatePark> DesignatePark::Create(NationalParks& parks) {
+std::unique_ptr<DesignatePark> DesignatePark::Create(GameCore::Game::NationalParks& parks) {
     return std::make_unique<DesignatePark>(parks);
 }
 
 // Linux XP2 RVA 0x2d9c480
-bool DesignatePark::Register(Registry& registry, NationalParks& parks) {
+bool DesignatePark::Register(Simulation::UnitOperations::Registry& registry, GameCore::Game::NationalParks& parks) {
     return registry.Register(Create(parks));
 }
 
 // Linux XP2 RVA 0x2d9c9b0
-Hash DesignatePark::GetOperationHash() { return 0x3d7d2377; }
+Simulation::CultureOperations::Hash DesignatePark::GetOperationHash() { return 0x3d7d2377; }
 
 // Linux XP2 RVA 0x2d9c4f0
-Id DesignatePark::GetOperationType(const Registry& registry) {
+Simulation::CultureOperations::Id DesignatePark::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d9c920
-std::shared_ptr<ops::Parameters> DesignatePark::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> DesignatePark::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2d9c830
-ops::Request DesignatePark::MakeRequest(const Registry& registry, Id x, Id y) {
-    ops::Request request;
+Simulation::SkipTurn::Request DesignatePark::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::CultureOperations::Id x, Simulation::CultureOperations::Id y) {
+    Simulation::SkipTurn::Request request;
     if (const auto* handler = registry.GetHandlerFromHash(GetOperationHash())) {
         request.runtime_id = handler->GetType();
         request.parameters = handler->MakeParameters();
-        static_cast<unit_operations::SingleLocation&>(*request.parameters).SetAsLocation(x, y);
+        static_cast<GameCore::SharedParameters::SingleLocation&>(*request.parameters).SetAsLocation(x, y);
     }
     return request;
 }
 
 // Linux XP2 RVA 0x2d9c550
-bool DesignatePark::CanStart(const ops::Manager& manager, const ops::Operation&,
-                             std::optional<PlotCoord>, bool visible_only) const {
-    auto* unit = actor(parks.world, manager);
+bool DesignatePark::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&,
+                             std::optional<Simulation::PlotCoord>, bool visible_only) const {
+    auto* unit = Simulation::CultureOperations::actor(parks.world, manager);
     if (!unit || !unit->operations.location.IsValid()) return false;
-    if (Hash(unit->type) < parks.world.game.grants.types.size() &&
-        formation_commands::GetParkCharges(*unit) <= 0) return false;
+    if (Simulation::CultureOperations::Hash(unit->type) < parks.world.game.grants.types.size() &&
+        Simulation::FormationCommands::GetParkCharges(*unit) <= 0) return false;
     if (visible_only) return true;
     if (!manager.unit.CanMove()) return false;
     const auto tiles = parks.GetPossibleParkTiles(unit->owner);
@@ -525,24 +553,28 @@ bool DesignatePark::CanStart(const ops::Manager& manager, const ops::Operation&,
 }
 
 // Linux XP2 RVA 0x2d9c6c0
-void DesignatePark::Start(ops::Manager& manager, const ops::Node& node, ops::StartData&) const {
+void DesignatePark::Start(Manager& manager, const Node& node, Simulation::SkipTurn::StartData&) const {
     if (!CanStart(manager, node, manager.operations.location, false)) return;
     auto& world = parks.world;
-    auto& unit = *actor(world, manager);
+    auto& unit = *Simulation::CultureOperations::actor(world, manager);
     const auto* p = world.yields.map.GetPlot(unit.operations.location);
     const auto* base = parks.GetAssociatedBaseTile(*p, unit.owner);
     if (!base) throw std::logic_error("missing base for eligible park");
-    manager.Send({ops::EventType::started, hash, 0});
+    manager.Send({Simulation::SkipTurn::EventType::started, hash, 0});
     parks.DesignatePark(unit.owner, base->location);
-    const Id formation = harvest::GetFormationClass(world.game.grants, unit);
-    ChangeParkCharges(unit, -1, manager.effects);
-    if (formation == 2 && formation_commands::GetParkCharges(unit) <= 0) {
-        manager.Send({ops::EventType(0xc1300ee7), 0, 0});
+    const Simulation::CultureOperations::Id formation = Simulation::Harvest::GetFormationClass(world.game.grants, unit);
+    Simulation::CultureOperations::ChangeParkCharges(unit, -1, manager.effects);
+    if (formation == 2 && Simulation::FormationCommands::GetParkCharges(unit) <= 0) {
+        manager.Send({Simulation::SkipTurn::EventType(0xc1300ee7), 0, 0});
         world.game.DelayedDestroy(&unit);
     } else {
-        finish(world, unit);
+        Simulation::CultureOperations::finish(world, unit);
     }
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c44fe0
 RockBand::RockBand() { Reset(); }
@@ -559,13 +591,13 @@ void RockBand::Reset() {
 }
 
 // Linux XP2 RVA 0x2c451f0
-void RockBand::Initialize(UnitExperience& xp) {
+void RockBand::Initialize(Experience& xp) {
     experience = &xp;
     Reset();
 }
 
 // Linux XP2 RVA 0x2808190
-Id RockBand::GetLevel() const { return level; }
+Simulation::CultureOperations::Id RockBand::GetLevel() const { return level; }
 
 // Linux XP2 RVA 0x28081a0
 bool RockBand::IsMaxLevel() const { return max_level; }
@@ -574,16 +606,16 @@ bool RockBand::IsMaxLevel() const { return max_level; }
 bool RockBand::IsMaxPromotions() const { return max_promotions; }
 
 // Linux XP2 RVA 0x2c45230
-Id RockBand::GetAlbumSales(Id owner, const initialization::StartingGrants& grants) const {
+Simulation::CultureOperations::Id RockBand::GetAlbumSales(Simulation::CultureOperations::Id owner, const Simulation::Initialization::StartingGrants& grants) const {
     if (owner == -1) return sales;
-    return add(sales, grants.players.at(owner).GetRockBandAlbumSalesModifier());
+    return Simulation::CultureOperations::add(sales, grants.players.at(owner).GetRockBandAlbumSalesModifier());
 }
 
 // Linux XP2 RVA 0x2bf3c80
-void RockBand::ChangeAlbumSales(Id delta) { sales = add(sales, delta); }
+void RockBand::ChangeAlbumSales(Simulation::CultureOperations::Id delta) { sales = Simulation::CultureOperations::add(sales, delta); }
 
 // Linux XP2 RVA 0x2bf3cc0
-void RockBand::ChangeLevel(Id delta) { level = add(level, delta); }
+void RockBand::ChangeLevel(Simulation::CultureOperations::Id delta) { level = Simulation::CultureOperations::add(level, delta); }
 
 // Linux XP2 RVA 0x2bf3cd0
 void RockBand::ChangeMaxLevel(bool value) { max_level = value; }
@@ -592,140 +624,144 @@ void RockBand::ChangeMaxLevel(bool value) { max_level = value; }
 void RockBand::ChangeMaxPromotions(bool value) { max_promotions = value; }
 
 // Linux XP2 RVA 0x2bf3ce0
-Id RockBand::GetPostTourismBombForeignLoyalty() const { return loyalty; }
+Simulation::CultureOperations::Id RockBand::GetPostTourismBombForeignLoyalty() const { return loyalty; }
 
 // Linux XP2 RVA 0x2bf3cf0
-Id RockBand::GetModifiedTourismBombPlayerRange() const { return range; }
+Simulation::CultureOperations::Id RockBand::GetModifiedTourismBombPlayerRange() const { return range; }
 
 // Linux XP2 RVA 0x2bf3d00
-Id RockBand::GetModifiedTourismBombValueAtRange() const { return range_percent; }
+Simulation::CultureOperations::Id RockBand::GetModifiedTourismBombValueAtRange() const { return range_percent; }
 
 // Linux XP2 RVA 0x2dca8f0
-Id RockBand::GetModifiedTourismBombValueTargetPeace() const { return peace; }
+Simulation::CultureOperations::Id RockBand::GetModifiedTourismBombValueTargetPeace() const { return peace; }
 
 // Linux XP2 RVA 0x2bf3d20
-Id RockBand::GetModifiedYieldPerTourismBomb(Id yield) const { return lookup(yields, yield); }
+Simulation::CultureOperations::Id RockBand::GetModifiedYieldPerTourismBomb(Simulation::CultureOperations::Id yield) const { return Simulation::CultureOperations::lookup(yields, yield); }
 
 // Linux XP2 RVA 0x2bf3d10
 bool RockBand::IsTourismBombConvertCity() const { return convert > 0; }
 
 // Linux XP2 RVA 0x2bf3d80
-Id RockBand::GetModifiedRockbandLevelDistrict(Id district) const {
-    return lookup(levels.districts, district);
+Simulation::CultureOperations::Id RockBand::GetModifiedRockbandLevelDistrict(Simulation::CultureOperations::Id district) const {
+    return Simulation::CultureOperations::lookup(levels.districts, district);
 }
 
 // Linux XP2 RVA 0x203f000
-Id RockBand::GetModifiedRockbandLevelImprovement(Id improvement) const {
-    return lookup(levels.improvements, improvement);
+Simulation::CultureOperations::Id RockBand::GetModifiedRockbandLevelImprovement(Simulation::CultureOperations::Id improvement) const {
+    return Simulation::CultureOperations::lookup(levels.improvements, improvement);
 }
 
 // Linux XP2 RVA 0x203f030
-Id RockBand::GetModifiedRockbandLevelNationaPark() const { return levels.national_park; }
+Simulation::CultureOperations::Id RockBand::GetModifiedRockbandLevelNationaPark() const { return levels.national_park; }
 
 // Linux XP2 RVA 0x203f040
-Id RockBand::GetModifiedRockbandLevelNaturalWonder() const { return levels.natural_wonder; }
+Simulation::CultureOperations::Id RockBand::GetModifiedRockbandLevelNaturalWonder() const { return levels.natural_wonder; }
 
 // Linux XP2 RVA 0x203efd0
-Id RockBand::GetModifiedTourismBombValueDistrict(Id district) const {
-    return lookup(tourism.districts, district);
+Simulation::CultureOperations::Id RockBand::GetModifiedTourismBombValueDistrict(Simulation::CultureOperations::Id district) const {
+    return Simulation::CultureOperations::lookup(tourism.districts, district);
 }
 
 // Linux XP2 RVA 0x2bf3ba0
-Id RockBand::GetModifiedTourismBombValueImprovement(Id improvement) const {
-    return lookup(tourism.improvements, improvement);
+Simulation::CultureOperations::Id RockBand::GetModifiedTourismBombValueImprovement(Simulation::CultureOperations::Id improvement) const {
+    return Simulation::CultureOperations::lookup(tourism.improvements, improvement);
 }
 
 // Linux XP2 RVA 0x2bf3bc0
-Id RockBand::GetModifiedTourismBombValueNationalPark() const { return tourism.national_park; }
+Simulation::CultureOperations::Id RockBand::GetModifiedTourismBombValueNationalPark() const { return tourism.national_park; }
 
 // Linux XP2 RVA 0x2bf3bd0
-Id RockBand::GetModifiedTourismBombValueNaturalWonder() const { return tourism.natural_wonder; }
+Simulation::CultureOperations::Id RockBand::GetModifiedTourismBombValueNaturalWonder() const { return tourism.natural_wonder; }
 
 // Linux XP2 RVA 0x242cb90
-void RockBand::ChangeModifiedRockbandLevelDistrict(Id district, Id delta) {
+void RockBand::ChangeModifiedRockbandLevelDistrict(Simulation::CultureOperations::Id district, Simulation::CultureOperations::Id delta) {
     auto& value = levels.districts[district];
-    value = add(value, delta);
+    value = Simulation::CultureOperations::add(value, delta);
 }
 
 // Linux XP2 RVA 0x242cbc0
-void RockBand::ChangeModifiedRockbandLevelImprovement(Id improvement, Id delta) {
+void RockBand::ChangeModifiedRockbandLevelImprovement(Simulation::CultureOperations::Id improvement, Simulation::CultureOperations::Id delta) {
     auto& value = levels.improvements[improvement];
-    value = add(value, delta);
+    value = Simulation::CultureOperations::add(value, delta);
 }
 
 // Linux XP2 RVA 0x242cbf0
-void RockBand::ChangeModifiedRockbandLevelNationalPark(Id delta) {
-    levels.national_park = add(levels.national_park, delta);
+void RockBand::ChangeModifiedRockbandLevelNationalPark(Simulation::CultureOperations::Id delta) {
+    levels.national_park = Simulation::CultureOperations::add(levels.national_park, delta);
 }
 
 // Linux XP2 RVA 0x242cc10
-void RockBand::ChangeModifiedRockbandLevelNaturalWonder(Id delta) {
-    levels.natural_wonder = add(levels.natural_wonder, delta);
+void RockBand::ChangeModifiedRockbandLevelNaturalWonder(Simulation::CultureOperations::Id delta) {
+    levels.natural_wonder = Simulation::CultureOperations::add(levels.natural_wonder, delta);
 }
 
 // Linux XP2 RVA 0x242cd00
-void RockBand::ChangeModifiedTourismBombValueDistrict(Id district, Id delta) {
+void RockBand::ChangeModifiedTourismBombValueDistrict(Simulation::CultureOperations::Id district, Simulation::CultureOperations::Id delta) {
     auto& value = tourism.districts[district];
-    value = add(value, delta);
+    value = Simulation::CultureOperations::add(value, delta);
 }
 
 // Linux XP2 RVA 0x242cda0
-void RockBand::ChangeModifiedTourismBombValueImprovement(Id improvement, Id delta) {
+void RockBand::ChangeModifiedTourismBombValueImprovement(Simulation::CultureOperations::Id improvement, Simulation::CultureOperations::Id delta) {
     auto& value = tourism.improvements[improvement];
-    value = add(value, delta);
+    value = Simulation::CultureOperations::add(value, delta);
 }
 
 // Linux XP2 RVA 0x242cd30
-void RockBand::ChangeModifiedTourismBombValueNationalPark(Id delta) {
-    tourism.national_park = add(tourism.national_park, delta);
+void RockBand::ChangeModifiedTourismBombValueNationalPark(Simulation::CultureOperations::Id delta) {
+    tourism.national_park = Simulation::CultureOperations::add(tourism.national_park, delta);
 }
 
 // Linux XP2 RVA 0x242cd50
-void RockBand::ChangeModifiedTourismBombValueNaturalWonder(Id delta) {
-    tourism.natural_wonder = add(tourism.natural_wonder, delta);
+void RockBand::ChangeModifiedTourismBombValueNaturalWonder(Simulation::CultureOperations::Id delta) {
+    tourism.natural_wonder = Simulation::CultureOperations::add(tourism.natural_wonder, delta);
 }
 
 // Linux XP2 RVA 0x242cc30
-void RockBand::ChangeModifiedTourismBombValueTargetPeace(Id delta) { peace = add(peace, delta); }
+void RockBand::ChangeModifiedTourismBombValueTargetPeace(Simulation::CultureOperations::Id delta) { peace = Simulation::CultureOperations::add(peace, delta); }
 
 // Linux XP2 RVA 0x242cd70
-void RockBand::ChangeModifiedTourismBombPlayerRange(Id delta) { range = add(range, delta); }
+void RockBand::ChangeModifiedTourismBombPlayerRange(Simulation::CultureOperations::Id delta) { range = Simulation::CultureOperations::add(range, delta); }
 
 // Linux XP2 RVA 0x242cd80
-void RockBand::ChangeModifiedTourismBombValueAtRange(Id delta) {
-    range_percent = add(range_percent, delta);
+void RockBand::ChangeModifiedTourismBombValueAtRange(Simulation::CultureOperations::Id delta) {
+    range_percent = Simulation::CultureOperations::add(range_percent, delta);
 }
 
 // Linux XP2 RVA 0x242cfc0
-void RockBand::ChangePostTourismBombForeignLoyalty(Id delta) { loyalty = add(loyalty, delta); }
+void RockBand::ChangePostTourismBombForeignLoyalty(Simulation::CultureOperations::Id delta) { loyalty = Simulation::CultureOperations::add(loyalty, delta); }
 
 // Linux XP2 RVA 0x242d080
-void RockBand::ChangeModifiedYieldPerTourismBomb(Id yield, Id delta) {
+void RockBand::ChangeModifiedYieldPerTourismBomb(Simulation::CultureOperations::Id yield, Simulation::CultureOperations::Id delta) {
     auto& value = yields[yield];
-    value = add(value, delta);
+    value = Simulation::CultureOperations::add(value, delta);
 }
 
 // Linux XP2 RVA 0x242ccd0
-void RockBand::AddTourismBombCityConvertCity() { convert = add(convert, 1); }
+void RockBand::AddTourismBombCityConvertCity() { convert = Simulation::CultureOperations::add(convert, 1); }
 
 // Linux XP2 RVA 0x242cce0
-void RockBand::RemoveTourismBombCityConvertCity() { convert = add(convert, -1); }
+void RockBand::RemoveTourismBombCityConvertCity() { convert = Simulation::CultureOperations::add(convert, -1); }
 
 // Linux XP2 RVA 0x2c45280
-void RockBand::AddConcertPlot(Id plot) { concerts.push_back(plot); }
+void RockBand::AddConcertPlot(Simulation::CultureOperations::Id plot) { concerts.push_back(plot); }
 
 // Linux XP2 RVA 0x2c452a0
-bool RockBand::GetRockBandPlayedAtPlot(Id plot) const {
+bool RockBand::GetRockBandPlayedAtPlot(Simulation::CultureOperations::Id plot) const {
     return std::ranges::find(concerts, plot) != concerts.end();
 }
 
+} // namespace GameCore::Unit
+
+namespace Simulation::CultureOperations {
+
 // Linux XP2 RVA 0x203efc0
-const RockBand& Tourism::GetRockBand(const StartingUnit& unit) const {
+const GameCore::Unit::RockBand& Tourism::GetRockBand(const GameCore::Unit::Instance& unit) const {
     return bands.at({unit.owner, unit.id});
 }
 
 // Linux XP2 RVA 0x242cb80
-RockBand& Tourism::EditRockBand(const StartingUnit& unit) {
+GameCore::Unit::RockBand& Tourism::EditRockBand(const GameCore::Unit::Instance& unit) {
     return bands.at({unit.owner, unit.id});
 }
 
@@ -733,7 +769,7 @@ RockBand& Tourism::EditRockBand(const StartingUnit& unit) {
 ActivationPlot::ActivationPlot(Id plot) : index(plot) {}
 
 // Linux XP2 RVA 0x2c45410
-void Tourism::VisitActivationPlot(const StartingUnit& unit, const visibility::Instance& sight,
+void Tourism::VisitActivationPlot(const GameCore::Unit::Instance& unit, const GameCore::Map::Player::Visibility::Instance& sight,
                                   const Plot* plot, std::vector<ActivationPlot>& out) const {
     if (!plot || !sight.IsRevealed(plot->location)) return;
     Requirement result;
@@ -741,7 +777,7 @@ void Tourism::VisitActivationPlot(const StartingUnit& unit, const visibility::In
 }
 
 // Linux XP2 RVA 0x2c45310
-void Tourism::GetActivationPlots(const StartingUnit& unit, std::vector<ActivationPlot>& out,
+void Tourism::GetActivationPlots(const GameCore::Unit::Instance& unit, std::vector<ActivationPlot>& out,
                                  Id radius) const {
     out.clear();
     const auto& map = parks.world.yields.map;
@@ -759,7 +795,7 @@ void Tourism::GetActivationPlots(const StartingUnit& unit, std::vector<Activatio
 }
 
 // Linux XP2 RVA 0x2bf2450
-bool Tourism::CanEverTourismBomb(const StartingUnit* unit) const {
+bool Tourism::CanEverTourismBomb(const GameCore::Unit::Instance* unit) const {
     if (!unit) return false;
     const auto* type = parks.world.game.grants.FindUnitDefinition(unit->type);
     if (!type) return false;
@@ -768,7 +804,7 @@ bool Tourism::CanEverTourismBomb(const StartingUnit* unit) const {
 }
 
 // Linux XP2 RVA 0x2bf24c0
-bool Tourism::CanTourismBomb(const Plot* p, const StartingUnit* unit, Requirement& result) const {
+bool Tourism::CanTourismBomb(const Plot* p, const GameCore::Unit::Instance* unit, Requirement& result) const {
     result = Requirement::hidden;
     if (!p || !unit) return false;
     auto& world = parks.world;
@@ -818,7 +854,7 @@ bool Tourism::CanTourismBomb(const Plot* p, const StartingUnit* unit, Requiremen
 Id Tourism::GetTourismBombValueBuilding(Id building) const {
     const auto& definitions = parks.world.yields.defs.buildings;
     if (Hash(building) < definitions.size()) return lookup(buildings, definitions[building].hash);
-    const auto it = std::ranges::find(definitions, Hash(building), &plot_yield::Building::hash);
+    const auto it = std::ranges::find(definitions, Hash(building), &PlotYield::Building::hash);
     return it == definitions.end() ? 0 : lookup(buildings, it->hash);
 }
 
@@ -826,7 +862,7 @@ Id Tourism::GetTourismBombValueBuilding(Id building) const {
 Id Tourism::GetTourismBombValueWonders() const { return wonder_value; }
 
 // Linux XP2 RVA 0x2bf2910
-Id Tourism::GetTourismBombValue(const Plot* p, const StartingUnit* unit) const {
+Id Tourism::GetTourismBombValue(const Plot* p, const GameCore::Unit::Instance* unit) const {
     if (!p || !CanEverTourismBomb(unit)) return 0;
     auto& world = parks.world;
     const auto* type = world.game.grants.FindUnitDefinition(unit->type);
@@ -852,7 +888,7 @@ Id Tourism::GetTourismBombValue(const Plot* p, const StartingUnit* unit) const {
 }
 
 // Linux XP2 RVA 0x2bf3aa0
-Id Tourism::CalculateLevel(const StartingUnit& unit, PlotCoord location) const {
+Id Tourism::CalculateLevel(const GameCore::Unit::Instance& unit, PlotCoord location) const {
     const auto& yields = parks.world.yields;
     const auto* p = yields.map.GetPlot(location);
     if (!p) throw std::invalid_argument("missing concert plot");
@@ -869,7 +905,7 @@ Id Tourism::CalculateLevel(const StartingUnit& unit, PlotCoord location) const {
 }
 
 // Linux XP2 RVA 0x2bf3a30
-Id Tourism::ComputeDieRollModifier(const StartingUnit& unit, PlotCoord location) const {
+Id Tourism::ComputeDieRollModifier(const GameCore::Unit::Instance& unit, PlotCoord location) const {
     if (!parks.world.yields.map.GetPlot(unit.operations.location)) return 0;
     return add(CalculateLevel(unit, location), -1);
 }
@@ -889,7 +925,7 @@ Id Tourism::GetNumRollsForResult(Id low, Id high) {
 }
 
 // Linux XP2 RVA 0x2bf37a0
-std::vector<Id> Tourism::GetResultsArray(const StartingUnit& unit, PlotCoord location) const {
+std::vector<Id> Tourism::GetResultsArray(const GameCore::Unit::Instance& unit, PlotCoord location) const {
     const Id count = Id(results.size());
     std::vector<Id> weights(count);
     Id previous = 19;
@@ -905,7 +941,7 @@ std::vector<Id> Tourism::GetResultsArray(const StartingUnit& unit, PlotCoord loc
 }
 
 // Linux XP2 RVA 0x2bf38d0
-Id Tourism::GetProbabilityUnitDies(const StartingUnit& unit, PlotCoord location) const {
+Id Tourism::GetProbabilityUnitDies(const GameCore::Unit::Instance& unit, PlotCoord location) const {
     const auto weights = GetResultsArray(unit, location);
     Id surviving = 0;
     for (std::size_t i = 0; i < weights.size(); ++i)
@@ -914,9 +950,9 @@ Id Tourism::GetProbabilityUnitDies(const StartingUnit& unit, PlotCoord location)
 }
 
 // Linux XP2 RVA 0x2bf3690
-Id Tourism::GetConcertResult(const StartingUnit& unit) const {
+Id Tourism::GetConcertResult(const GameCore::Unit::Instance& unit) const {
     const auto weights = GetResultsArray(unit, unit.operations.location);
-    world::EventChoices choices;
+    World::EventChoices choices;
     for (std::size_t i = 0; i < weights.size(); ++i)
         choices.weights.push_back({Id(i), weights[i]});
     return choices.ChooseByWeight(parks.world.game.grants.game.gameplay);
@@ -928,7 +964,7 @@ Id Tourism::CalculateTourismBonusYield(Id tourism, Id percent) {
 }
 
 // Linux XP2 RVA 0x2bf3600
-void Tourism::LevelUpRockBand(StartingUnit& unit) {
+void Tourism::LevelUpRockBand(GameCore::Unit::Instance& unit) {
     auto& band = EditRockBand(unit);
     auto* xp = band.experience;
     if (!xp || &xp->unit != &unit) throw std::logic_error("missing rock band experience");
@@ -940,7 +976,7 @@ namespace {
 
 void award_tourism(Tourism& rules, Id owner, Id target, Id amount) {
     const auto& players = rules.players(owner);
-    const auto other = std::ranges::find(players.alive_majors, target, &civics::Major::id);
+    const auto other = std::ranges::find(players.alive_majors, target, &Simulation::Civics::Major::id);
     auto& grants = rules.parks.world.game.grants;
     auto& culture = grants.players.at(owner).culture;
     if (other == players.alive_majors.end() || &players.owner.culture != &culture)
@@ -952,7 +988,7 @@ void award_tourism(Tourism& rules, Id owner, Id target, Id amount) {
 } // namespace
 
 // Linux XP2 RVA 0x2bf2b90
-void Tourism::ResolveAdditionalTourismBombEffects(Id result, StartingUnit& unit,
+void Tourism::ResolveAdditionalTourismBombEffects(Id result, GameCore::Unit::Instance& unit,
                                                    PlotCoord location, Id amount, ops::Effects* reports) {
     auto& world = parks.world;
     const auto& map = world.yields.map;
@@ -1023,47 +1059,51 @@ void Tourism::ResolveAdditionalTourismBombEffects(Id result, StartingUnit& unit,
     }
 }
 
+}
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc9fb0
-TourismBomb::TourismBomb(Tourism& tourism) : BaseHandler(GetOperationHash()), rules(tourism) {}
+TourismBomb::TourismBomb(Simulation::CultureOperations::Tourism& tourism) : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), rules(tourism) {}
 
 // Linux XP2 RVA 0x2dc9f40
-std::unique_ptr<TourismBomb> TourismBomb::Create(Tourism& rules) {
+std::unique_ptr<TourismBomb> TourismBomb::Create(Simulation::CultureOperations::Tourism& rules) {
     return std::make_unique<TourismBomb>(rules);
 }
 
 // Linux XP2 RVA 0x2dc9f10
-bool TourismBomb::Register(Registry& registry, Tourism& rules) {
+bool TourismBomb::Register(Simulation::UnitOperations::Registry& registry, Simulation::CultureOperations::Tourism& rules) {
     return registry.Register(Create(rules));
 }
 
 // Linux XP2 RVA 0x2dca8d0
-Hash TourismBomb::GetOperationHash() { return 0x852ce4df; }
+Simulation::CultureOperations::Hash TourismBomb::GetOperationHash() { return 0x852ce4df; }
 
 // Linux XP2 RVA 0x2dc9f80
-Id TourismBomb::GetOperationType(const Registry& registry) {
+Simulation::CultureOperations::Id TourismBomb::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dca760
-std::shared_ptr<ops::Parameters> TourismBomb::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> TourismBomb::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2dca7f0
-ops::Request TourismBomb::MakeRequest(const Registry& registry, PlotCoord location) {
-    ops::Request request;
+Simulation::SkipTurn::Request TourismBomb::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::PlotCoord location) {
+    Simulation::SkipTurn::Request request;
     if (const auto* handler = registry.GetHandlerFromHash(GetOperationHash())) {
         request.runtime_id = GetOperationType(registry);
         request.parameters = handler->MakeParameters();
-        static_cast<unit_operations::SingleLocation&>(*request.parameters).SetAsLocation(location.x, location.y);
+        static_cast<GameCore::SharedParameters::SingleLocation&>(*request.parameters).SetAsLocation(location.x, location.y);
     }
     return request;
 }
 
 // Linux XP2 RVA 0x2dc9fe0
-bool TourismBomb::CanStart(const ops::Manager& manager, const ops::Operation& request,
-                           std::optional<PlotCoord> location, bool visible_only) const {
-    const auto* unit = actor(rules.parks.world, manager);
+bool TourismBomb::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& request,
+                           std::optional<Simulation::PlotCoord> location, bool visible_only) const {
+    const auto* unit = Simulation::CultureOperations::actor(rules.parks.world, manager);
     if (!rules.CanEverTourismBomb(unit)) return false;
     if (request.parameters && request.parameters->target.IsValid()
         && request.parameters->target != unit->operations.location) return false;
@@ -1073,98 +1113,106 @@ bool TourismBomb::CanStart(const ops::Manager& manager, const ops::Operation& re
         preview->death_percent = rules.GetProbabilityUnitDies(*unit, p->location);
         preview->tourism = rules.GetTourismBombValue(p, unit);
     }
-    Requirement result;
+    Simulation::CultureOperations::Requirement result;
     const bool legal = rules.CanTourismBomb(p, unit, result);
-    const bool allowed = legal || (visible_only && result != Requirement::hidden);
-    if (preview) preview->result = allowed ? Requirement::eligible : result;
+    const bool allowed = legal || (visible_only && result != Simulation::CultureOperations::Requirement::hidden);
+    if (preview) preview->result = allowed ? Simulation::CultureOperations::Requirement::eligible : result;
     return allowed;
 }
 
 // Linux XP2 RVA 0x2dca2a0
-void TourismBomb::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+void TourismBomb::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
     auto& world = rules.parks.world;
-    auto* unit = actor(world, manager);
+    auto* unit = Simulation::CultureOperations::actor(world, manager);
     if (!rules.CanEverTourismBomb(unit)) {
         data.remove = true;
         return;
     }
     auto& game = world.game.grants.game;
-    const bool visible = ReportStart(manager, *unit, game, game.visibility, hash, 0x47cab1cd);
-    if (visible) manager.Send({ops::EventType(0xe9615c9b), 0, {}, {}, unit->operations.location});
+    const bool visible = Simulation::CultureOperations::ReportStart(manager, *unit, game, game.visibility, hash, 0x47cab1cd);
+    if (visible) manager.Send({Simulation::SkipTurn::EventType(0xe9615c9b), 0, {}, {}, unit->operations.location});
     const auto* p = world.yields.map.GetPlot(unit->operations.location);
-    const Id target = p ? world.yields.plots.at(p->index).owner : -1;
+    const Simulation::CultureOperations::Id target = p ? world.yields.plots.at(p->index).owner : -1;
     if (target == -1 || !world.game.grants.FindUnitDefinition(unit->type)) {
         data.remove = true;
         return;
     }
-    const Id value = rules.GetTourismBombValue(p, unit);
-    const Id result = rules.GetConcertResult(*unit);
-    if (Hash(result) < rules.results.size()) {
+    const Simulation::CultureOperations::Id value = rules.GetTourismBombValue(p, unit);
+    const Simulation::CultureOperations::Id result = rules.GetConcertResult(*unit);
+    if (Simulation::CultureOperations::Hash(result) < rules.results.size()) {
         const auto& row = rules.results[result];
         const auto& band = rules.GetRockBand(*unit);
-        const Id sales = band.GetAlbumSales(unit->owner, world.game.grants);
-        Id amount = Tourism::CalculateTourismBonusYield(value, add(sales, row.tourism_percent));
-        const Id peace = band.GetModifiedTourismBombValueTargetPeace();
+        const Simulation::CultureOperations::Id sales = band.GetAlbumSales(unit->owner, world.game.grants);
+        Simulation::CultureOperations::Id amount = Simulation::CultureOperations::Tourism::CalculateTourismBonusYield(value, Simulation::CultureOperations::add(sales, row.tourism_percent));
+        const Simulation::CultureOperations::Id peace = band.GetModifiedTourismBombValueTargetPeace();
         if (peace && !rules.at_war_with_major(target))
-            amount = Tourism::CalculateTourismBonusYield(amount, peace);
-        award_tourism(rules, unit->owner, target, amount);
+            amount = Simulation::CultureOperations::Tourism::CalculateTourismBonusYield(amount, peace);
+        Simulation::CultureOperations::award_tourism(rules, unit->owner, target, amount);
         rules.EditRockBand(*unit).AddConcertPlot(p->index);
         rules.ResolveAdditionalTourismBombEffects(result, *unit, unit->operations.location, amount,
                                                    &manager.effects);
         if (visible) {
-            manager.Send({ops::EventType(0x90cac3df), 0, result, amount, unit->operations.location});
+            manager.Send({Simulation::SkipTurn::EventType(0x90cac3df), 0, result, amount, unit->operations.location});
             if (unit->owner != game.processor.local_player)
-                manager.Send({ops::EventType(0x45b517d6), 0, amount, {}, unit->operations.location});
+                manager.Send({Simulation::SkipTurn::EventType(0x45b517d6), 0, amount, {}, unit->operations.location});
         }
         if (game.game_attached) {
             game.GetSignals().unit_tourism_bomb.Emit(unit, unit->operations.location, amount, result);
             if (rules.performed) rules.performed(*unit, unit->operations.location, amount, result);
         }
         if (row.dies) rules.lifetime.Kill(unit, true, -1);
-        else finish(world, *unit);
+        else Simulation::CultureOperations::finish(world, *unit);
     }
     data.action = true;
     data.remove = true;
 }
 
-NationalParks& Tourism::SharedParks() const {
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::CultureOperations {
+
+GameCore::Game::NationalParks& Tourism::SharedParks() const {
     if (&lifetime.world != &parks.world.game)
         throw std::invalid_argument("culture operations require a shared city and unit world");
     return parks;
 }
 
 void RegisterAvailable(Registry& registry, Tourism& rules) {
-    DesignatePark::Register(registry, rules.SharedParks());
-    TourismBomb::Register(registry, rules);
+    GameCore::Unit::Operations::DesignatePark::Register(registry, rules.SharedParks());
+    GameCore::Unit::Operations::XP2::TourismBomb::Register(registry, rules);
 }
 
-} // namespace c6::culture_operations
+} // namespace Simulation::CultureOperations
 
-namespace c6 {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d9c9f0
-unit_operations::SingleLocation* culture_operations::DesignatePark::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* DesignatePark::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2d9ca00
-const unit_operations::SingleLocation* culture_operations::DesignatePark::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* DesignatePark::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dca9c0
-unit_operations::SingleLocation* culture_operations::TourismBomb::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* TourismBomb::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2dca9d0
-const unit_operations::SingleLocation* culture_operations::TourismBomb::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* TourismBomb::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
-}  // namespace c6
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::culture_operations {
+namespace GameCore::Game {
 
 // XP2 pending 0x2a04bf0
 void NationalParks::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
@@ -1435,12 +1483,8 @@ void NationalParks::GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlay
     ::xp2::unimplemented(0x2a07260);
 }
 
-} // namespace c6::culture_operations
-
-namespace c6::culture_operations {
-
 // XP2 pending 0x2a04a80
-void Park::Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile) {
+void ParkData::Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTile) {
     /* XP2 assembly
     0x2a04a80: push   r15
     0x2a04a82: push   r14
@@ -1475,7 +1519,7 @@ void Park::Construct(GameCore::PlayerTypes eFounder, GameCore::PlotCoord kBaseTi
 }
 
 // XP2 pending 0x2a04ae0
-AutoVariableString Park::toString() const {
+AutoVariableString ParkData::toString() const {
     /* XP2 assembly
     0x2a04ae0: push   rbp
     0x2a04ae1: push   r15
@@ -1518,7 +1562,7 @@ AutoVariableString Park::toString() const {
 }
 
 // XP2 pending 0x2a091d0
-void Park::Destruct() {
+void ParkData::Destruct() {
     /* XP2 assembly
     0x2a091d0: push   rbx
     0x2a091d1: mov    rbx,rdi
@@ -1533,7 +1577,7 @@ void Park::Destruct() {
 }
 
 // XP2 pending 0x2a0a5e0
-GameCore::Game::ParkData & Park::Assign(GameCore::Game::ParkData &&) {
+GameCore::Game::ParkData & ParkData::Assign(GameCore::Game::ParkData &&) {
     /* XP2 assembly
     0x2a0a5e0: push   r14
     0x2a0a5e2: push   rbx
@@ -1559,7 +1603,7 @@ GameCore::Game::ParkData & Park::Assign(GameCore::Game::ParkData &&) {
 }
 
 // XP2 pending 0x2a0ac30
-GameCore::Game::ParkData & Park::Assign(const GameCore::Game::ParkData &) {
+GameCore::Game::ParkData & ParkData::Assign(const GameCore::Game::ParkData &) {
     /* XP2 assembly
     0x2a0ac30: push   r14
     0x2a0ac32: push   rbx
@@ -1585,7 +1629,7 @@ GameCore::Game::ParkData & Park::Assign(const GameCore::Game::ParkData &) {
 }
 
 // XP2 pending 0x2a816a0
-String::Basic Park::GetName() const {
+String::Basic ParkData::GetName() const {
     /* XP2 assembly
     0x2a816a0: push   rbx
     0x2a816a1: mov    rbx,rdi
@@ -1598,23 +1642,23 @@ String::Basic Park::GetName() const {
     ::xp2::unimplemented(0x2a816a0);
 }
 
-} // namespace c6::culture_operations
+} // namespace GameCore::Game
 
-namespace c6::culture_operations {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d9c9d0
 DesignatePark::~DesignatePark() = default;
 
-} // namespace c6::culture_operations
+} // namespace GameCore::Unit::Operations
 
-namespace c6::culture_operations {
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dca9a0
 TourismBomb::~TourismBomb() = default;
 
-} // namespace c6::culture_operations
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::culture_operations {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c2d2e0
 GameCore::Unit::RockBand & RockBand::Assign(const GameCore::Unit::RockBand &) {
@@ -1789,4 +1833,4 @@ AutoVariableString RockBand::toString() const {
     ::xp2::unimplemented(0x2c454e0);
 }
 
-} // namespace c6::culture_operations
+} // namespace GameCore::Unit

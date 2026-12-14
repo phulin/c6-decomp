@@ -23,14 +23,14 @@ bool DiplomacyCulturalId::Apply(int other, int id) {
     const int cities = std::max(m_netCityGainLowerBound, std::min(net, m_netCityGainUpperBound));
     const int score = int(unsigned(cities) * m_netCityGainMultiplier);
     SetModifierValue(score);
-    if (score) DiplomacySimpleEffect::Apply(other, id);
-    else DiplomacySimpleEffect::Remove(other, id);
+    if (score) GameEffects::Effects::DiplomacySimpleEffect::Apply(other, id);
+    else GameEffects::Effects::DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
 
 // Linux XP2 RVA 0x23abd10
 bool DiplomacyCulturalId::Remove(int other, int id) {
-    DiplomacySimpleEffect::Remove(other, id);
+    GameEffects::Effects::DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
 
@@ -68,7 +68,7 @@ void DiplomacyCulturalId::PushTextArguments(GameEffects::LocalizedString & str, 
 }
 
 // Linux XP2 RVA 0x23abd80
-bool DiplomacyCulturalId::DiplomacySimpleEffect_Initialize(const c6::diplomacy::DiplomacyArguments& args) {
+bool DiplomacyCulturalId::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     m_netCityGainUpperBound = args.city_gain_upper_bound >> 8;
     m_netCityGainLowerBound = args.city_gain_lower_bound >> 8;
     m_netCityGainMultiplier = args.score_per_city >> 8;

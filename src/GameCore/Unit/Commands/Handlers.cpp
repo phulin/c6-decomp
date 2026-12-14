@@ -24,7 +24,7 @@
 #include <string>
 #include <utility>
 
-namespace c6::unit_commands {
+namespace GameCore::XP2::Unit::Commands {
 
 // Linux XP2 RVA 0x2d7bfb0
 Manager::Manager() = default;
@@ -33,14 +33,18 @@ Manager::Manager() = default;
 void Manager::Reset() {}
 
 // Linux XP2 RVA 0x2d8b3c0
-const Manager* Manager::Get(const components::Game& game) {
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
     return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.unit_commands_index));
 }
 
 // Linux XP2 RVA 0x2d8b3e0
-Manager* Manager::Edit(components::Game& game) {
+Manager* Manager::Edit(Simulation::Components::Game& game) {
     return dynamic_cast<Manager*>(game.EditComponentByIndex(game.unit_commands_index));
 }
+
+} // namespace GameCore::XP2::Unit::Commands
+
+namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2021b80
 Command::Command() : runtime_id(-1), parameters(), flags(0) {}
@@ -48,55 +52,67 @@ Command::Command() : runtime_id(-1), parameters(), flags(0) {}
 // Linux XP2 RVA 0x20214d0
 Request::Request() : from_user(false) {}
 
+} // namespace GameCore::Unit::Commands
+
+namespace Simulation::UnitCommands {
+
 // Linux XP2 RVA 0x2d51cb0
 Parameters::Parameters() : modifiers(0) {}
 
+}
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d7d1f0
-Hash BaseHandler::GetHash() const { return hash; }
+Simulation::UnitCommands::Hash BaseHandler::GetHash() const { return hash; }
 
 // Linux XP2 RVA 0x2d7e720
-void BaseHandler::Register(Int id) { runtime_id = id; }
+void BaseHandler::Register(Simulation::UnitCommands::Int id) { runtime_id = id; }
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::XP2::Unit::Commands {
 
 // Linux XP2 RVA 0x2d8bc30
-void Manager::Register(std::unique_ptr<BaseHandler> handler) {
+void Manager::Register(std::unique_ptr<GameCore::Unit::Commands::BaseHandler> handler) {
     if (!handler) throw std::invalid_argument("missing unit command handler");
     for (std::size_t i = 0; i < handlers.size(); ++i) {
         if (handlers[i]->GetHash() != handler->GetHash()) continue;
         handlers[i].reset();
         handlers[i] = std::move(handler);
-        handlers[i]->Register(static_cast<Int>(i));
+        handlers[i]->Register(static_cast<Simulation::UnitCommands::Int>(i));
         return;
     }
-    const auto id = static_cast<Int>(handlers.size());
+    const auto id = static_cast<Simulation::UnitCommands::Int>(handlers.size());
     handler->Register(id);
     handlers.push_back(std::move(handler));
     ids[handlers.back()->GetHash()] = id;
 }
 
 // Linux XP2 RVA 0x2d8b650
-BaseHandler* Manager::GetHandler(Int id) {
-    return static_cast<Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
+GameCore::Unit::Commands::BaseHandler* Manager::GetHandler(Simulation::UnitCommands::Int id) {
+    return static_cast<Simulation::UnitCommands::Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2d8b680
-const BaseHandler* Manager::GetHandler(Int id) const {
-    return static_cast<Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
+const GameCore::Unit::Commands::BaseHandler* Manager::GetHandler(Simulation::UnitCommands::Int id) const {
+    return static_cast<Simulation::UnitCommands::Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2d8b710
-Int Manager::GetHandlerIDFromHash(Hash hash) const {
+Simulation::UnitCommands::Int Manager::GetHandlerIDFromHash(Simulation::UnitCommands::Hash hash) const {
     const auto found = ids.find(hash);
     return found == ids.end() ? -1 : found->second;
 }
 
 // Linux XP2 RVA 0x2d8b6b0
-BaseHandler* Manager::GetHandlerFromHash(Hash hash) {
+GameCore::Unit::Commands::BaseHandler* Manager::GetHandlerFromHash(Simulation::UnitCommands::Hash hash) {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
 
 // Linux XP2 RVA 0x2d8b6e0
-const BaseHandler* Manager::GetHandlerFromHash(Hash hash) const {
+const GameCore::Unit::Commands::BaseHandler* Manager::GetHandlerFromHash(Simulation::UnitCommands::Hash hash) const {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
@@ -111,106 +127,114 @@ void Manager::UnregisterCommands() {
 // Linux XP2 RVA 0x2d8b5c0
 void Manager::Uninitialize() { UnregisterCommands(); }
 
+} // namespace GameCore::XP2::Unit::Commands
+
+namespace Simulation::UnitCommands {
+
 namespace {
-struct Unbound final : BaseHandler {
-    using BaseHandler::BaseHandler;
+struct Unbound final : GameCore::Unit::Commands::BaseHandler {
+    using GameCore::Unit::Commands::BaseHandler::BaseHandler;
     [[noreturn]] void Missing() const {
         throw std::logic_error("unbound unit command at runtime ID " + std::to_string(runtime_id));
     }
-    bool CanStart(const Actor&, const Command&, bool, Values*) override { Missing(); }
-    bool GetResults(const Actor&, const Command&, bool, Values*) override { Missing(); }
-    void Start(Actor&, const Command&) override { Missing(); }
+    bool CanStart(const Actor&, const GameCore::Unit::Commands::Command&, bool, Values*) override { Missing(); }
+    bool GetResults(const Actor&, const GameCore::Unit::Commands::Command&, bool, Values*) override { Missing(); }
+    void Start(Actor&, const GameCore::Unit::Commands::Command&) override { Missing(); }
     std::shared_ptr<Parameters> MakeParameters() const override { Missing(); }
 };
 }
 
-bool RegisterHeroCommand(Manager&, HeroCommands&, Hash);
+bool RegisterHeroCommand(GameCore::XP2::Unit::Commands::Manager&, HeroCommands&, Hash);
 
-bool Manager::RegisterBound(Hash hash, bool expansion) {
-    if (worlds.heroes && RegisterHeroCommand(*this, *worlds.heroes, hash)) return true;
+}
+
+namespace GameCore::XP2::Unit::Commands {
+
+bool Manager::RegisterBound(Simulation::UnitCommands::Hash hash, bool expansion) {
+    if (worlds.heroes && Simulation::UnitCommands::RegisterHeroCommand(*this, *worlds.heroes, hash)) return true;
     if (auto* state = worlds.dismissal) {
         switch (hash) {
-        case dismissal_commands::delete_unit: dismissal_commands::Delete::Register(*this, *state); return true;
-        case dismissal_commands::unlevy: dismissal_commands::Unlevy::Register(*this, *state); return true;
+        case Simulation::DismissalCommands::delete_unit: GameCore::Unit::Commands::Delete::Register(*this, *state); return true;
+        case Simulation::DismissalCommands::unlevy: GameCore::Unit::Commands::Unlevy::Register(*this, *state); return true;
         }
     }
     if (auto* state = worlds.formation) {
-        using namespace formation_commands;
+        using namespace Simulation::FormationCommands;
         switch (hash) {
-        case enter: EnterFormation::Register(*this, *state); return true;
-        case exit_formation: ExitFormation::Register(*this, *state); return true;
-        case form_corps: FormCorps::Register(*this, *state); return true;
-        case form_army: FormArmy::Register(*this, *state); return true;
+        case Simulation::FormationCommands::enter: GameCore::Unit::Commands::EnterFormation::Register(*this, *state); return true;
+        case Simulation::FormationCommands::exit_formation: GameCore::Unit::Commands::ExitFormation::Register(*this, *state); return true;
+        case Simulation::FormationCommands::form_corps: GameCore::Unit::Commands::FormCorps::Register(*this, *state); return true;
+        case Simulation::FormationCommands::form_army: GameCore::Unit::Commands::FormArmy::Register(*this, *state); return true;
         }
     }
-    if (worlds.great_people && hash == great_people::activate_great_person) {
-        great_people::ActivateGreatPerson::Register(*this, *worlds.great_people);
+    if (worlds.great_people && hash == Simulation::GreatPeople::activate_great_person) {
+        GameCore::Unit::Commands::ActivateGreatPerson::Register(*this, *worlds.great_people);
         return true;
     }
     if (auto* state = worlds.production) {
-        using namespace production_commands;
+        using namespace Simulation::ProductionCommands;
         switch (hash) {
-        case district:
-            if (expansion) XP2DistrictProduction::Register(*this, *state);
-            else production_commands::DistrictProduction::Register(*this, *state);
+        case Simulation::ProductionCommands::district:
+            if (expansion) GameCore::Unit::Commands::XP2::DistrictProduction::Register(*this, *state);
+            else GameCore::Unit::Commands::DistrictProduction::Register(*this, *state);
             return true;
-        case building: production_commands::BuildingProduction::Register(*this, *state); return true;
-        case wonder: WonderProduction::Register(*this, *state); return true;
-        case harvest_wonder: HarvestWonder::Register(*this, *state); return true;
-        case project: production_commands::ProjectProduction::Register(*this, *state); return true;
+        case Simulation::ProductionCommands::building: GameCore::Unit::Commands::BuildingProduction::Register(*this, *state); return true;
+        case Simulation::ProductionCommands::wonder: GameCore::Unit::Commands::WonderProduction::Register(*this, *state); return true;
+        case Simulation::ProductionCommands::harvest_wonder: GameCore::Unit::Commands::HarvestWonder::Register(*this, *state); return true;
+        case Simulation::ProductionCommands::project: GameCore::Unit::Commands::ProjectProduction::Register(*this, *state); return true;
         }
     }
-    if (hash == priority_target) {
-        PriorityTarget::Register(*this);
+    if (hash == Simulation::UnitCommands::priority_target) {
+        GameCore::Unit::Commands::PriorityTarget::Register(*this);
         return true;
     }
     if (auto* state = worlds.relocation) {
-        using namespace relocation_commands;
+        using namespace Simulation::RelocationCommands;
         if (&state->registry != this) throw std::invalid_argument("relocation registry mismatch");
         switch (hash) {
-        case airlift: Airlift::Register(*this, *state); return true;
-        case jump: Jump::Register(*this, *state); return true;
-        case paradrop: Paradrop::Register(*this, *state); return true;
+        case Simulation::RelocationCommands::airlift: GameCore::Unit::Commands::Airlift::Register(*this, *state); return true;
+        case Simulation::RelocationCommands::jump: GameCore::Unit::Commands::Jump::Register(*this, *state); return true;
+        case Simulation::RelocationCommands::paradrop: GameCore::Unit::Commands::Paradrop::Register(*this, *state); return true;
         }
     }
     if (auto* rules = worlds.religious) {
-        using namespace religious_actions;
+        using namespace Simulation::ReligiousActions;
         if (&rules->commands != this) throw std::invalid_argument("religious command registry mismatch");
-        if (hash == condemn) {
-            if (expansion) XP2CondemnHeretic::Register(*rules);
-            else CondemnHeretic::Register(*rules);
+        if (hash == Simulation::ReligiousActions::condemn) {
+            if (expansion) GameCore::Unit::Commands::XP2::CondemnHeretic::Register(*rules);
+            else GameCore::Unit::Commands::CondemnHeretic::Register(*rules);
             return true;
         }
-        if (hash == dissent) {
-            SpreadDissent::Register(*rules);
+        if (hash == Simulation::ReligiousActions::dissent) {
+            GameCore::Unit::Commands::SpreadDissent::Register(*rules);
             return true;
         }
     }
-    if (worlds.trade && expansion && hash == trade_operations::plunder_route) {
-        trade_operations::XP2PlunderTradeRoute::Register(*this, *worlds.trade);
+    if (worlds.trade && expansion && hash == Simulation::TradeOperations::plunder_route) {
+        GameCore::Unit::Commands::XP2::PlunderTradeRoute::Register(*this, *worlds.trade);
         return true;
     }
     return false;
 }
 
-void Manager::RegisterExternal(Hash hash, bool expansion) {
+void Manager::RegisterExternal(Simulation::UnitCommands::Hash hash, bool expansion) {
     auto handler = factory ? factory(hash, expansion) : nullptr;
     if (!handler && RegisterBound(hash, expansion)) return;
-    if (!handler && hash == upgrade) {
-        if (expansion) handler = XP2Upgrade::Create();
-        else handler = Upgrade::Create();
+    if (!handler && hash == Simulation::UnitCommands::upgrade) {
+        if (expansion) handler = GameCore::Unit::Commands::XP2::Upgrade::Create();
+        else handler = GameCore::Unit::Commands::Upgrade::Create();
     }
-    if (!handler && clans && hash == raid_clan) handler = RaidClan::Create(*clans);
-    if (!handler && clans && hash == disperse_clan) handler = DisperseClan::Create(*clans);
-    if (!handler) handler = std::make_unique<Unbound>(hash);
+    if (!handler && clans && hash == Simulation::UnitCommands::raid_clan) handler = GameCore::Unit::Commands::RaidClan::Create(*clans);
+    if (!handler && clans && hash == Simulation::UnitCommands::disperse_clan) handler = GameCore::Unit::Commands::DisperseClan::Create(*clans);
+    if (!handler) handler = std::make_unique<Simulation::UnitCommands::Unbound>(hash);
     if (handler->GetHash() != hash) throw std::invalid_argument("unit command factory hash mismatch");
     Register(std::move(handler));
 }
 
 // Linux XP2 RVA 0x2d7bed0
 void Manager::RegisterCommands() {
-    Register(std::make_unique<Wake>());
-    Register(std::make_unique<Cancel>());
+    Register(std::make_unique<GameCore::Unit::Commands::Wake>());
+    Register(std::make_unique<GameCore::Unit::Commands::Cancel>());
     RegisterExternal(0x73cd1698); // Delete
     RegisterExternal(0xc9903c80); // EnterFormation
     RegisterExternal(0xfcfe4c4d); // ExitFormation
@@ -222,7 +246,7 @@ void Manager::RegisterCommands() {
     RegisterExternal(0xad2ecad4); // NameUnit
     RegisterExternal(0x666d2d87); // WonderProduction
     RegisterExternal(0x0f423544); // HarvestWonder
-    Register(std::make_unique<Promote>());
+    Register(std::make_unique<GameCore::Unit::Commands::Promote>());
     RegisterExternal(0x2a50a9d8); // Airlift
     RegisterUpgrade();
     RegisterExternal(0x9ff82652); // Jump
@@ -246,7 +270,7 @@ void Manager::RegisterCommands() {
     RegisterExternal(0xba044881); // PetTheDog
     RegisterExternal(0xb3ec17d3); // ProjectProduction
     RegisterExternal(0xd854f833); // Paradrop
-    RegisterExternal(priority_target);
+    RegisterExternal(Simulation::UnitCommands::priority_target);
     RegisterExternal(0xb45e3413); // SpreadDissent
     RegisterExternal(0xdc60e164, true); // XP2 CondemnHeretic
     RegisterExternal(0xb8e60f7f, true); // XP2 DistrictProduction
@@ -255,17 +279,17 @@ void Manager::RegisterCommands() {
 }
 
 // Linux XP2 RVA 0x2d917b0
-void Manager::RegisterUpgrade() { RegisterExternal(upgrade); }
+void Manager::RegisterUpgrade() { RegisterExternal(Simulation::UnitCommands::upgrade); }
 
 // Linux XP2 RVA 0x2d90480
-void Manager::RegisterRaidClan() { RegisterExternal(raid_clan); }
+void Manager::RegisterRaidClan() { RegisterExternal(Simulation::UnitCommands::raid_clan); }
 
 // Linux XP2 RVA 0x2d7fca0
-void Manager::RegisterDisperseClan() { RegisterExternal(disperse_clan); }
+void Manager::RegisterDisperseClan() { RegisterExternal(Simulation::UnitCommands::disperse_clan); }
 
 // Called at the end of XP2 InitializeComponents, after the component pass.
 // Linux XP2 RVA 0x2d94120
-void Manager::RegisterXP2Upgrade() { RegisterExternal(upgrade, true); }
+void Manager::RegisterXP2Upgrade() { RegisterExternal(Simulation::UnitCommands::upgrade, true); }
 
 // Linux XP2 RVA 0x2d8b590
 void Manager::Initialize() {
@@ -274,11 +298,15 @@ void Manager::Initialize() {
     RegisterCommands();
 }
 
+} // namespace GameCore::XP2::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d7e870
-std::shared_ptr<Parameters> BaseHandler::MakeParameters() const { return {}; }
+std::shared_ptr<Simulation::UnitCommands::Parameters> BaseHandler::MakeParameters() const { return {}; }
 
 // Linux XP2 RVA 0x2d7e7a0
-bool BaseHandler::MakeRequest(const Values& values, Request& out) const {
+bool BaseHandler::MakeRequest(const Simulation::UnitCommands::Values& values, Request& out) const {
     out.parameters = MakeParameters();
     if (const auto i = values.scalars.find(0xc65a8ea6); i != values.scalars.end())
         out.flags = i->second;
@@ -290,8 +318,12 @@ bool BaseHandler::MakeRequest(const Values& values, Request& out) const {
     return true;
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::XP2::Unit::Commands {
+
 // Linux XP2 RVA 0x2d8ba30
-bool Manager::MakeRequest(Hash hash, const Values& values, Request& out) const {
+bool Manager::MakeRequest(Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values, GameCore::Unit::Commands::Request& out) const {
     out.runtime_id = GetHandlerIDFromHash(hash);
     if (out.runtime_id == -1) return false;
     const auto* handler = GetHandler(out.runtime_id);
@@ -299,7 +331,7 @@ bool Manager::MakeRequest(Hash hash, const Values& values, Request& out) const {
 }
 
 // Linux XP2 RVA 0x2d8ba80
-bool Manager::MakeParameters(Request& out) const {
+bool Manager::MakeParameters(GameCore::Unit::Commands::Request& out) const {
     if (out.runtime_id == -1) return false;
     const auto* handler = GetHandler(out.runtime_id);
     if (!handler) return false;
@@ -307,14 +339,22 @@ bool Manager::MakeParameters(Request& out) const {
     return true;
 }
 
+} // namespace GameCore::XP2::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d7d200
-bool BaseHandler::GetResults(const Actor&, const Command&, bool, Values*) { return false; }
+bool BaseHandler::GetResults(const Simulation::UnitCommands::Actor&, const Command&, bool, Simulation::UnitCommands::Values*) { return false; }
 
 // Linux XP2 RVA 0x2d7e730
-void BaseHandler::Start(Actor& actor, const Command&) {
+void BaseHandler::Start(Simulation::UnitCommands::Actor& actor, const Command&) {
     const auto local = actor.turns ? actor.turns->local_player : actor.operations.context.local_player;
-    if (actor.unit.owner == local) actor.operations.Send({command_started, GetHash()});
+    if (actor.unit.owner == local) actor.operations.Send({Simulation::UnitCommands::command_started, GetHash()});
 }
+
+} // namespace GameCore::Unit::Commands
+
+namespace Simulation::UnitCommands {
 
 namespace {
 bool human_owner(const Actor& actor) {
@@ -338,39 +378,43 @@ bool eligible(const Actor& actor, bool preview) {
 }
 }
 
+}
+
+namespace GameCore::XP2::Unit::Commands {
+
 // Linux XP2 RVA 0x2d8b7b0
-bool Manager::CanStart(const Actor& actor, const Command& command, bool preview, Values* results) {
-    if (!eligible(actor, preview)) return false;
+bool Manager::CanStart(const Simulation::UnitCommands::Actor& actor, const GameCore::Unit::Commands::Command& command, bool preview, Simulation::UnitCommands::Values* results) {
+    if (!Simulation::UnitCommands::eligible(actor, preview)) return false;
     auto* handler = GetHandler(command.runtime_id);
     if (!handler) throw std::invalid_argument("CanStart requires a registered unit command");
     return handler->CanStart(actor, command, preview, results);
 }
 
 // Linux XP2 RVA 0x2d8b8d0
-bool Manager::GetResults(const Actor& actor, const Command& command, bool preview, Values* results) {
-    if (!eligible(actor, preview)) return false;
+bool Manager::GetResults(const Simulation::UnitCommands::Actor& actor, const GameCore::Unit::Commands::Command& command, bool preview, Simulation::UnitCommands::Values* results) {
+    if (!Simulation::UnitCommands::eligible(actor, preview)) return false;
     auto* handler = GetHandler(command.runtime_id);
     if (!handler) throw std::invalid_argument("GetResults requires a registered unit command");
     return handler->GetResults(actor, command, preview, results);
 }
 
 // Linux XP2 RVA 0x2d8b770
-void Manager::Start(Actor& actor, const Request& request) {
+void Manager::Start(Simulation::UnitCommands::Actor& actor, const GameCore::Unit::Commands::Request& request) {
     if (auto* handler = GetHandler(request.runtime_id)) handler->Start(actor, request);
 }
 
 // Linux XP2 RVA 0x2d8b9f0
-void Manager::Execute(Actor& actor, const Request& request) {
+void Manager::Execute(Simulation::UnitCommands::Actor& actor, const GameCore::Unit::Commands::Request& request) {
     if (CanStart(actor, request, false, nullptr)) Start(actor, request);
 }
 
 // Linux XP2 RVA 0x2d8bb00
-bool Manager::HoldCycling(const Actor& actor) {
+bool Manager::HoldCycling(const Simulation::UnitCommands::Actor& actor) {
     for (const auto& handler : handlers) {
         const auto def = hold_cycling.find(handler->GetHash());
         if (def == hold_cycling.end() || !def->second) continue;
-        Command command;
-        Values results;
+        GameCore::Unit::Commands::Command command;
+        Simulation::UnitCommands::Values results;
         command.runtime_id = GetHandlerIDFromHash(handler->GetHash());
         if (CanStart(actor, command, false, &results)) return true;
     }
@@ -379,67 +423,79 @@ bool Manager::HoldCycling(const Actor& actor) {
 
 // ClansManager calls vtable slots 0x50 and 0x60. Its own final check
 // precedes Start, so Execute would validate the selected order twice.
-void Manager::Bind(ClanEntry& entry, std::function<Actor(TurnUnit&)> resolve) {
-    entry.command_index = [this](Hash hash) { return GetHandlerIDFromHash(hash); };
-    entry.can_start = [this, resolve](TurnUnit& unit, Int id) {
-        Request request;
+void Manager::Bind(Simulation::ClanEntry& entry, std::function<Simulation::UnitCommands::Actor(Simulation::TurnUnit&)> resolve) {
+    entry.command_index = [this](Simulation::UnitCommands::Hash hash) { return GetHandlerIDFromHash(hash); };
+    entry.can_start = [this, resolve](Simulation::TurnUnit& unit, Simulation::UnitCommands::Int id) {
+        GameCore::Unit::Commands::Request request;
         request.runtime_id = id;
         return CanStart(resolve(unit), request);
     };
-    entry.execute = [this, resolve](TurnUnit& unit, Int id) {
-        Request request;
+    entry.execute = [this, resolve](Simulation::TurnUnit& unit, Simulation::UnitCommands::Int id) {
+        GameCore::Unit::Commands::Request request;
         request.runtime_id = id;
         auto actor = resolve(unit);
         Start(actor, request);
     };
 }
 
+} // namespace GameCore::XP2::Unit::Commands
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d8ead0
-PriorityTarget::PriorityTarget(ranged_operations::World* state) : BaseHandler(priority_target), world(state) {}
+PriorityTarget::PriorityTarget(GameCore::Combat::Manager* state) : BaseHandler(Simulation::UnitCommands::priority_target), world(state) {}
 
 // Linux XP2 RVA 0x2d8ea90
-std::unique_ptr<PriorityTarget> PriorityTarget::Create(ranged_operations::World* state) {
+std::unique_ptr<PriorityTarget> PriorityTarget::Create(GameCore::Combat::Manager* state) {
     return std::make_unique<PriorityTarget>(state);
 }
 
 // Linux XP2 RVA 0x2d8ea10
-void PriorityTarget::Register(Manager& manager) {
+void PriorityTarget::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
     manager.Register(Create(manager.worlds.ranged));
 }
 
 // Linux XP2 RVA 0x2d8f0d0
-Request PriorityTarget::MakeRequest(const Manager& manager) {
+Request PriorityTarget::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request request;
-    request.runtime_id = manager.GetHandlerIDFromHash(priority_target);
+    request.runtime_id = manager.GetHandlerIDFromHash(Simulation::UnitCommands::priority_target);
     return request;
 }
 
 // Linux XP2 RVA 0x2d8f120
-std::shared_ptr<Parameters> PriorityTarget::MakeParameters() const {
+std::shared_ptr<Simulation::UnitCommands::Parameters> PriorityTarget::MakeParameters() const {
     return std::make_shared<Location>();
 }
 
 // Linux XP2 RVA 0x2d8f3d0
-const PriorityTarget::Location* PriorityTarget::GetParameters(const std::shared_ptr<Parameters>& params) {
+const PriorityTarget::Location* PriorityTarget::GetParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& params) {
     return static_cast<const Location*>(params.get());
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace Simulation::UnitCommands {
+
 namespace {
-bool in_range(const Map& map, PlotCoord from, PlotCoord target, Int range) {
-    return Map::GetPlotDistance(from, target, map.GetGridWidth(), map.GetGridHeight(),
+bool in_range(const GameCore::Map::IInstance& map, PlotCoord from, PlotCoord target, Int range) {
+    return GameCore::Map::IInstance::GetPlotDistance(from, target, map.GetGridWidth(), map.GetGridHeight(),
                                 map.IsWrapX(), map.IsWrapY()) <= range;
 }
 }
 
+}
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d8f2a0
-void PriorityTarget::VisitNeighbor(const ranged_operations::Actor& a, PlotCoord origin, Int range,
-                                   const Map::Plot& plot, Targets& out) const {
+void PriorityTarget::VisitNeighbor(const Simulation::RangedOperations::Actor& a, Simulation::PlotCoord origin, Simulation::UnitCommands::Int range,
+                                   const GameCore::Map::IInstance::Plot& plot, Targets& out) const {
     if (!world) throw std::logic_error("Priority Target requires ranged combat bindings");
     const auto owner = a.orders.unit.owner;
     const auto target = plot.location;
     if (!world->sight.visibility.GetVisibility(owner).IsVisible(target) ||
         (range <= 2 && !world->sight.CanSeePlot(&a.xp.state.unit, owner, range, origin, target)) ||
-        !in_range(world->placement(a).map, origin, target, range)) return;
+        !Simulation::UnitCommands::in_range(world->placement(a).map, origin, target, range)) return;
     out.plots.push_back(plot.index);
     const bool legal = world->TestPriorityTargetAttackInto(a, target);
     out.types.push_back(legal ? 0x34fec04d : 0);
@@ -447,15 +503,15 @@ void PriorityTarget::VisitNeighbor(const ranged_operations::Actor& a, PlotCoord 
 }
 
 // Linux XP2 RVA 0x2d8eaf0
-bool PriorityTarget::CanStart(const Actor& actor, const Command& command, bool preview, Values* out) {
+bool PriorityTarget::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& command, bool preview, Simulation::UnitCommands::Values* out) {
     if (!world) throw std::logic_error("Priority Target requires ranged combat bindings");
     const auto& manager = actor.operations;
     const auto& unit = manager.unit;
     if (!unit.formation || !manager.formation || unit.GetMovesRemaining() <= 0) return false;
     const auto& a = world->actor(unit);
     if ((!a.GetCanAttackAfterMoving() && unit.HasMoved()) ||
-        (unit.domain == 2 && unit.embarked && !ranged_operations::CanFightWhileEmbarked(unit)) ||
-        !ranged_operations::CanBypassCombatUnits(unit) ||
+        (unit.domain == 2 && unit.embarked && !Simulation::RangedOperations::CanFightWhileEmbarked(unit)) ||
+        !Simulation::RangedOperations::CanBypassCombatUnits(unit) ||
         (unit.ranged_combat <= 0 && unit.bombard_combat <= 0)) return false;
     if (preview) return true;
 
@@ -467,9 +523,9 @@ bool PriorityTarget::CanStart(const Actor& actor, const Command& command, bool p
     const auto* params = GetParameters(command.parameters);
     if (params && params->target.IsValid()) {
         const auto target = params->target;
-        return in_range(rules.map, origin, target, range) &&
+        return Simulation::UnitCommands::in_range(rules.map, origin, target, range) &&
                world->sight.visibility.GetVisibility(unit.owner).GetRevealedState(target) ==
-                   visibility::State::visible &&
+                   Simulation::Visibility::State::visible &&
                (range > 2 || world->sight.CanSeePlot(&actor.unit, unit.owner, range, origin, target)) &&
                world->TestPriorityTargetAttackInto(a, target);
     }
@@ -487,7 +543,7 @@ bool PriorityTarget::CanStart(const Actor& actor, const Command& command, bool p
 }
 
 // Linux XP2 RVA 0x2d8efd0
-void PriorityTarget::Start(Actor& actor, const Command& command) {
+void PriorityTarget::Start(Simulation::UnitCommands::Actor& actor, const Command& command) {
     if (!world) throw std::logic_error("Priority Target requires ranged combat bindings");
     const auto* params = GetParameters(command.parameters);
     if (!params) throw std::invalid_argument("Priority Target requires location parameters");
@@ -500,56 +556,68 @@ void PriorityTarget::Start(Actor& actor, const Command& command) {
 }
 
 // Linux XP2 RVA 0x2d91890
-Upgrade::Upgrade() : BaseHandler(upgrade) {}
+Upgrade::Upgrade() : BaseHandler(Simulation::UnitCommands::upgrade) {}
 
 // Linux XP2 RVA 0x2d91830
 std::unique_ptr<Upgrade> Upgrade::Create() {
     return std::make_unique<Upgrade>();
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands::XP2 {
+
 // Linux XP2 RVA 0x2d94210
-XP2Upgrade::XP2Upgrade() : Upgrade() {}
+Upgrade::Upgrade() : GameCore::Unit::Commands::Upgrade() {}
 
 // Linux XP2 RVA 0x2d941a0
-std::unique_ptr<XP2Upgrade> XP2Upgrade::Create() {
-    return std::make_unique<XP2Upgrade>();
+std::unique_ptr<Upgrade> Upgrade::Create() {
+    return std::make_unique<Upgrade>();
 }
 
+} // namespace GameCore::Unit::Commands::XP2
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d91870
-Int Upgrade::GetCommandType(const Manager& manager) {
-    return manager.GetHandlerIDFromHash(upgrade);
+Simulation::UnitCommands::Int Upgrade::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) {
+    return manager.GetHandlerIDFromHash(Simulation::UnitCommands::upgrade);
 }
 
 // Linux XP2 RVA 0x2d92030
-Upgrade::Location& Upgrade::EditParameters(const std::shared_ptr<Parameters>& parameters) {
+Upgrade::Location& Upgrade::EditParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
     return static_cast<Location&>(*parameters);
 }
 
 // Linux XP2 RVA 0x281acb0
-void Upgrade::Location::SetAsLocation(PlotCoord location) {
+void Upgrade::Location::SetAsLocation(Simulation::PlotCoord location) {
     target = location;
 }
 
-bool Upgrade::Location::Read(const Values& values) {
-    const unit_operations::Arguments args(values.scalars.begin(), values.scalars.end());
-    return unit_operations::SingleLocation::Read(args, unit_operations::key::x, unit_operations::key::y, target);
+bool Upgrade::Location::Read(const Simulation::UnitCommands::Values& values) {
+    const Simulation::UnitOperations::Arguments args(values.scalars.begin(), values.scalars.end());
+    return GameCore::SharedParameters::SingleLocation::Read(args, Simulation::UnitOperations::Key::x, Simulation::UnitOperations::Key::y, target);
 }
 
 // Linux XP2 RVA 0x2d91fa0
-std::shared_ptr<Parameters> Upgrade::MakeParameters() const {
+std::shared_ptr<Simulation::UnitCommands::Parameters> Upgrade::MakeParameters() const {
     return std::make_shared<Location>();
 }
 
 // Linux XP2 RVA 0x2d91f10
-bool Upgrade::MakeRequests(const Manager& manager, PlotCoord location, Request& request) {
+bool Upgrade::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::PlotCoord location, Request& request) {
     request.runtime_id = GetCommandType(manager);
     if (!manager.MakeParameters(request) || !request.parameters) return false;
     EditParameters(request.parameters).SetAsLocation(location);
     return true;
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace Simulation::UnitCommands {
+
 namespace {
-unit_upgrade::Manager& upgrades(const Actor& actor) {
+GameCore::Unit::Upgrade::Manager& upgrades(const Actor& actor) {
     if (!actor.upgrades) throw std::logic_error("missing upgrade rules");
     return *actor.upgrades;
 }
@@ -561,131 +629,147 @@ TurnUnit turn_unit(const Actor& actor) {
 }
 }
 
-bool Upgrade::CanStart(const Actor& actor, const Command&, bool preview, Values* results) {
-    unit_upgrade::Details details;
-    const bool valid = upgrades(actor).CanStart(&actor.unit, preview, results ? &details : nullptr);
+}
+
+namespace GameCore::Unit::Commands {
+
+bool Upgrade::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool preview, Simulation::UnitCommands::Values* results) {
+    Simulation::UnitUpgrade::Details details;
+    const bool valid = Simulation::UnitCommands::upgrades(actor).CanStart(&actor.unit, preview, results ? &details : nullptr);
     if (results && details.target != -1) results->scalars[0x3c0dec5b] = details.target;
     return valid;
 }
 
-void Upgrade::Start(Actor& actor, const Command& cmd) {
-    auto& rules = upgrades(actor);
+void Upgrade::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
+    auto& rules = Simulation::UnitCommands::upgrades(actor);
     if (rules.Start(actor.unit) && !rules.base_start) BaseHandler::Start(actor, cmd);
 }
 
-void XP2Upgrade::Start(Actor& actor, const Command& cmd) {
-    auto& rules = upgrades(actor);
-    if (rules.StartXP2(actor.unit) && !rules.base_start) BaseHandler::Start(actor, cmd);
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Unit::Commands::XP2 {
+
+void Upgrade::Start(Simulation::UnitCommands::Actor& actor, const GameCore::Unit::Commands::Command& cmd) {
+    auto& rules = Simulation::UnitCommands::upgrades(actor);
+    if (rules.StartXP2(actor.unit) && !rules.base_start) GameCore::Unit::Commands::BaseHandler::Start(actor, cmd);
 }
 
+} // namespace GameCore::Unit::Commands::XP2
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d90570
-RaidClan::RaidClan(ClanDispersal& rules)
-    : BaseHandler(raid_clan), clans(rules), camp(rules.rules.world.GetBarbarianCampImprovement()) {}
+RaidClan::RaidClan(Simulation::ClanDispersal& rules)
+    : BaseHandler(Simulation::UnitCommands::raid_clan), clans(rules), camp(rules.rules.world.GetBarbarianCampImprovement()) {}
 
 // Linux XP2 RVA 0x2d90500
-std::unique_ptr<RaidClan> RaidClan::Create(ClanDispersal& rules) {
+std::unique_ptr<RaidClan> RaidClan::Create(Simulation::ClanDispersal& rules) {
     return std::make_unique<RaidClan>(rules);
 }
 
-bool RaidClan::CanStart(const Actor& actor, const Command&, bool preview, Values*) {
-    return clans.rules.CanStartRaid(turn_unit(actor), preview, camp);
+bool RaidClan::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool preview, Simulation::UnitCommands::Values*) {
+    return clans.rules.CanStartRaid(Simulation::UnitCommands::turn_unit(actor), preview, camp);
 }
 
-void RaidClan::Start(Actor& actor, const Command& cmd) {
-    auto unit = turn_unit(actor);
+void RaidClan::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
+    auto unit = Simulation::UnitCommands::turn_unit(actor);
     if (clans.rules.StartRaid(&unit) && !clans.rules.base_start) BaseHandler::Start(actor, cmd);
 }
 
 // Linux XP2 RVA 0x2d7fd90
-DisperseClan::DisperseClan(ClanDispersal& rules)
-    : BaseHandler(disperse_clan), clans(rules), camp(rules.rules.world.GetBarbarianCampImprovement()),
+DisperseClan::DisperseClan(Simulation::ClanDispersal& rules)
+    : BaseHandler(Simulation::UnitCommands::disperse_clan), clans(rules), camp(rules.rules.world.GetBarbarianCampImprovement()),
       xp(rules.GetDispersalXPReward()) {}
 
 // Linux XP2 RVA 0x2d7fd20
-std::unique_ptr<DisperseClan> DisperseClan::Create(ClanDispersal& rules) {
+std::unique_ptr<DisperseClan> DisperseClan::Create(Simulation::ClanDispersal& rules) {
     return std::make_unique<DisperseClan>(rules);
 }
 
-bool DisperseClan::CanStart(const Actor& actor, const Command&, bool, Values*) {
+bool DisperseClan::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
     return clans.CanStart(actor.unit, camp);
 }
 
-void DisperseClan::Start(Actor& actor, const Command& cmd) {
+void DisperseClan::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
     if (clans.Start(&actor.unit) && !clans.base_start) BaseHandler::Start(actor, cmd);
 }
 
 // Linux XP2 RVA 0x2d92120
-Wake::Wake() : BaseHandler(wake) {}
+Wake::Wake() : BaseHandler(Simulation::UnitCommands::wake) {}
 
 // Linux XP2 RVA 0x2d92140
-bool Wake::CanStart(const Actor& actor, const Command&, bool, Values*) {
+bool Wake::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
     const auto& manager = actor.operations;
-    return manager.unit.activity != skip_turn::intercept && !actor.escaping_spy &&
-        !manager.operations.IsAutomated() && fortify::IsWaiting(manager.unit);
+    return manager.unit.activity != Simulation::SkipTurn::intercept && !actor.escaping_spy &&
+        !manager.operations.IsAutomated() && Simulation::Fortify::IsWaiting(manager.unit);
 }
 
 // Linux XP2 RVA 0x2d92190
-void Wake::Start(Actor& actor, const Command& cmd) {
+void Wake::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
     auto& manager = actor.operations;
     if (manager.operations.HasPendingOperations()) manager.Clear();
-    manager.SetActivityType(skip_turn::awake);
+    manager.SetActivityType(Simulation::SkipTurn::awake);
     BaseHandler::Start(actor, cmd);
 }
 
 // Linux XP2 RVA 0x2d7f030
-Cancel::Cancel() : BaseHandler(cancel) {}
+Cancel::Cancel() : BaseHandler(Simulation::UnitCommands::cancel) {}
 
 // Linux XP2 RVA 0x2d7f050
-bool Cancel::CanStart(const Actor& actor, const Command&, bool, Values*) {
+bool Cancel::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
     const auto& ops = actor.operations.operations;
     return !ops.IsAutomated() && ops.HasPendingOperations();
 }
 
 // Linux XP2 RVA 0x2d7f080
-void Cancel::Start(Actor& actor, const Command& cmd) {
+void Cancel::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
     actor.operations.Clear();
     BaseHandler::Start(actor, cmd);
 }
 
 // Linux XP2 RVA 0x2d7f0c0
-Request Cancel::MakeRequest(const Manager& manager) {
+Request Cancel::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request request;
-    request.runtime_id = manager.GetHandlerIDFromHash(cancel);
+    request.runtime_id = manager.GetHandlerIDFromHash(Simulation::UnitCommands::cancel);
     return request;
 }
 
 // Linux XP2 RVA 0x2d8faa0
-Promote::Promote() : BaseHandler(promote) {}
+Promote::Promote() : BaseHandler(Simulation::UnitCommands::promote) {}
 
 // Storage is zero-filled by MakeParameters before construction.
 // Linux XP2 RVA 0x2d90180
 Promote::ClassParameters::ClassParameters() : promotion(0) {}
 
 // Linux XP2 RVA 0x2d8fa50
-bool Promote::ClassParameters::Read(const Values& values) {
+bool Promote::ClassParameters::Read(const Simulation::UnitCommands::Values& values) {
     if (const auto i = values.scalars.find(0xc8b78a39); i != values.scalars.end())
         promotion = i->second;
     return true;
 }
 
 // Linux XP2 RVA 0x2d8ff70
-std::shared_ptr<Parameters> Promote::MakeParameters() const {
+std::shared_ptr<Simulation::UnitCommands::Parameters> Promote::MakeParameters() const {
     return std::make_shared<ClassParameters>();
 }
 
 // Linux XP2 RVA 0x2d8fa80
-Int Promote::GetCommandType(const Manager& manager) {
-    return manager.GetHandlerIDFromHash(promote);
+Simulation::UnitCommands::Int Promote::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) {
+    return manager.GetHandlerIDFromHash(Simulation::UnitCommands::promote);
 }
 
 // Linux XP2 RVA 0x2d8fef0
-bool Promote::MakeRequests(const Manager& manager, Int promotion, Request& request) {
-    request.runtime_id = manager.GetHandlerIDFromHash(promote);
+bool Promote::MakeRequests(const GameCore::XP2::Unit::Commands::Manager& manager, Simulation::UnitCommands::Int promotion, Request& request) {
+    request.runtime_id = manager.GetHandlerIDFromHash(Simulation::UnitCommands::promote);
     if (!manager.MakeParameters(request) || !request.parameters)
         throw std::logic_error("missing Promote registration");
     EditParameters(request.parameters)->promotion = promotion;
     return true;
 }
+
+} // namespace GameCore::Unit::Commands
+
+namespace Simulation::UnitCommands {
 
 namespace {
 Promotions& promotions(const Actor& actor) {
@@ -693,10 +777,10 @@ Promotions& promotions(const Actor& actor) {
     return *actor.promotions;
 }
 
-bool choices(const UnitExperience& xp, const Command& cmd, Values* results) {
+bool choices(const GameCore::Unit::Experience& xp, const GameCore::Unit::Commands::Command& cmd, Values* results) {
     if (!results) {
         if (!cmd.parameters) return false;
-        const auto id = Promote::GetParameters(cmd.parameters)->promotion;
+        const auto id = GameCore::Unit::Commands::Promote::GetParameters(cmd.parameters)->promotion;
         return id != -1 && xp.CanEarnPromotion(id, false);
     }
     std::vector<Int> available;
@@ -710,18 +794,26 @@ bool choices(const UnitExperience& xp, const Command& cmd, Values* results) {
 }
 }
 
+}
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d8fac0
-bool Promote::CanStart(const Actor& actor, const Command& cmd, bool, Values* results) {
-    const auto& xp = promotions(actor).xp;
+bool Promote::CanStart(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool, Simulation::UnitCommands::Values* results) {
+    const auto& xp = Simulation::UnitCommands::promotions(actor).xp;
     return actor.operations.unit.CanMove() && xp.can_promote &&
-        !actor.operations.operations.HasPendingOperations() && choices(xp, cmd, results);
+        !actor.operations.operations.HasPendingOperations() && Simulation::UnitCommands::choices(xp, cmd, results);
 }
 
 // Linux XP2 RVA 0x2d8fc70
-bool Promote::GetResults(const Actor& actor, const Command& cmd, bool, Values* results) {
-    const auto xp = promotions(actor).xp;
-    return choices(xp, cmd, results);
+bool Promote::GetResults(const Simulation::UnitCommands::Actor& actor, const Command& cmd, bool, Simulation::UnitCommands::Values* results) {
+    const auto xp = Simulation::UnitCommands::promotions(actor).xp;
+    return Simulation::UnitCommands::choices(xp, cmd, results);
 }
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235a860
 bool AdjustUnitPromoteNoFinishMoves::Initialize(std::optional<bool> no_finish_moves) {
@@ -730,19 +822,23 @@ bool AdjustUnitPromoteNoFinishMoves::Initialize(std::optional<bool> no_finish_mo
 }
 
 // Linux XP2 RVA 0x235a8c0
-bool AdjustUnitPromoteNoFinishMoves::Apply(UnitExperience& xp) const {
+bool AdjustUnitPromoteNoFinishMoves::Apply(GameCore::Unit::Experience& xp) const {
     xp.ChangePromoteNoFinishMoves(enabled ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x235a8f0
-bool AdjustUnitPromoteNoFinishMoves::Remove(UnitExperience& xp) const {
+bool AdjustUnitPromoteNoFinishMoves::Remove(GameCore::Unit::Experience& xp) const {
     xp.ChangePromoteNoFinishMoves(enabled ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x235a920
 bool AdjustUnitPromoteNoFinishMoves::SupportsRemove() const { return true; }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::UnitCommands {
 
 // Linux XP2 RVA 0x2d90160
 bool Promotions::GetPromoteNoFinishMoves() const { return xp.no_finish_moves > 0; }
@@ -753,7 +849,7 @@ void Promotions::Promote(const Actor& actor, Int promotion) {
     auto& unit = xp.unit;
     if (promotion != -1 && xp.CanEarnPromotion(promotion, false)) {
         xp.SetPromotion(promotion);
-        if (fortify::IsCombat(actor.operations.unit))
+        if (Fortify::IsCombat(actor.operations.unit))
             unit.health.ChangeDamage(static_cast<Int>(0u - static_cast<Hash>(heal_amount)), health_effects);
         xp.level = static_cast<Int>(static_cast<Hash>(xp.level) + 1);
         xp.can_promote = false;
@@ -762,7 +858,7 @@ void Promotions::Promote(const Actor& actor, Int promotion) {
         xp.notify_needed = false;
         if (human_owner(actor) && find_notification) {
             if (auto* notice = find_notification(unit.owner))
-                unit_lifetime::RemovePromotableUnit(*notice, unit_lifetime::GetComponentID(unit));
+                UnitLifetime::RemovePromotableUnit(*notice, UnitLifetime::GetComponentID(unit));
         }
         if (signals) signals->unit_promoted.Emit(&unit, xp.level);
         if (level_changed) level_changed(xp.level);
@@ -778,19 +874,27 @@ void Promotions::Promote(const Actor& actor, Int promotion) {
     if (promotion_signal) promotion_signal(promotion);
 }
 
+}
+
+namespace GameCore::Unit::Commands {
+
 // Linux XP2 RVA 0x2d8fe30
-void Promote::Start(Actor& actor, const Command& cmd) {
+void Promote::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) {
     if (!cmd.parameters) throw std::invalid_argument("Promote requires a promotion");
     const auto id = GetParameters(cmd.parameters)->promotion;
     auto& manager = actor.operations;
-    manager.Send({command_started, GetHash(), id});
-    auto& state = promotions(actor);
+    manager.Send({Simulation::UnitCommands::command_started, GetHash(), id});
+    auto& state = Simulation::UnitCommands::promotions(actor);
     state.Promote(actor, id);
     if (!state.GetPromoteNoFinishMoves()) {
         if (!manager.moves) throw std::logic_error("Promote requires movement services");
         manager.moves->player.FinishUnitMoves(actor.unit.id, manager.moves->reports);
     }
 }
+
+} // namespace GameCore::Unit::Commands
+
+namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d287d0
 std::string_view UnitCommand::GetInstanceName() {
@@ -806,7 +910,7 @@ std::unique_ptr<UnitCommand> UnitCommand::CreateMessage() {
 }
 
 // Linux XP2 RVA 0x2d28620
-void UnitCommand::Init(Int player, movement::Id id, const Request& order) {
+void UnitCommand::Init(Simulation::UnitCommands::Int player, Simulation::Movement::Id id, const GameCore::Unit::Commands::Request& order) {
     owner = player;
     unit = id;
     component_type = 1;
@@ -819,8 +923,8 @@ bool UnitCommand::GetUnreadiesTurn() const {
 }
 
 // Linux XP2 RVA 0x2d28650
-void UnitCommand::Execute(const Cache& cache) const {
-    if (Hash(owner) >= 64) return;
+void UnitCommand::Execute(const GameCore::Cache::Unit::Manager& cache) const {
+    if (Simulation::UnitCommands::Hash(owner) >= 64) return;
     auto* actor = cache.find(owner, unit);
     if (!actor || !cache.registry.CanStart(*actor, request)) return;
     auto& effects = actor->operations.effects;
@@ -828,62 +932,74 @@ void UnitCommand::Execute(const Cache& cache) const {
     effects.UpdateEndTurnBlockingState(owner);
 }
 
+} // namespace GameCore::Messages
+
+namespace GameCore::Cache::Unit {
+
 // Linux XP2 RVA 0x2806280
-bool Cache::CanStartCommand(Int owner, movement::Id unit, Hash hash, const Values& values,
-                            bool preview, Values* results) const {
-    if (Hash(owner) >= 64) return false;
+bool Manager::CanStartCommand(Simulation::UnitCommands::Int owner, Simulation::Movement::Id unit, Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values,
+                            bool preview, Simulation::UnitCommands::Values* results) const {
+    if (Simulation::UnitCommands::Hash(owner) >= 64) return false;
     if (lock) lock(true);
     struct Unlock {
         const std::function<void(bool)>& lock;
         ~Unlock() { if (lock) lock(false); }
     } guard{lock};
     const auto* actor = find(owner, unit);
-    Request request;
+    GameCore::Unit::Commands::Request request;
     return actor && registry.MakeRequest(hash, values, request) &&
            registry.CanStart(*actor, request, preview, results);
 }
 
 // Linux XP2 RVA 0x2806380
-bool Cache::GetCommandResults(Int owner, movement::Id unit, Hash hash, const Values& values,
-                              bool preview, Values* results) const {
-    if (Hash(owner) >= 64) return false;
+bool Manager::GetCommandResults(Simulation::UnitCommands::Int owner, Simulation::Movement::Id unit, Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values,
+                              bool preview, Simulation::UnitCommands::Values* results) const {
+    if (Simulation::UnitCommands::Hash(owner) >= 64) return false;
     const auto* actor = find(owner, unit);
-    Request request;
+    GameCore::Unit::Commands::Request request;
     return actor && registry.MakeRequest(hash, values, request) &&
            registry.GetResults(*actor, request, preview, results);
 }
 
 // Linux XP2 RVA 0x2806550
-void Cache::RequestCommand(Int owner, movement::Id unit, Hash hash, const Values& values) const {
-    if (Hash(owner) >= 64 || !cached_turn_active(owner)) return;
-    Request request;
+void Manager::RequestCommand(Simulation::UnitCommands::Int owner, Simulation::Movement::Id unit, Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values) const {
+    if (Simulation::UnitCommands::Hash(owner) >= 64 || !cached_turn_active(owner)) return;
+    GameCore::Unit::Commands::Request request;
     if (!registry.MakeRequest(hash, values, request)) return;
-    UnitCommand message;
+    GameCore::Messages::UnitCommand message;
     message.Init(owner, unit, request);
     broadcast(message);
 }
 
 // Linux XP2 RVA 0x2806630
-void Cache::RequestCommandImmediate(Int owner, movement::Id unit, Hash hash, const Values& values) const {
-    if (Hash(owner) >= 64 || !live_turn_active(owner)) return;
+void Manager::RequestCommandImmediate(Simulation::UnitCommands::Int owner, Simulation::Movement::Id unit, Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values) const {
+    if (Simulation::UnitCommands::Hash(owner) >= 64 || !live_turn_active(owner)) return;
     auto* actor = find(owner, unit);
-    Request request;
+    GameCore::Unit::Commands::Request request;
     if (actor && registry.MakeRequest(hash, values, request) && registry.CanStart(*actor, request))
         registry.Start(*actor, request);
 }
 
+} // namespace GameCore::Cache::Unit
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c93ea0
-bool UnitCommands::CanStart(Int owner, movement::Id unit, Hash hash, const Values& values,
-                            bool preview, Values* results) const {
+bool UnitCommands::CanStart(Simulation::UnitCommands::Int owner, Simulation::Movement::Id unit, Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values,
+                            bool preview, Simulation::UnitCommands::Values* results) const {
     return cache.CanStartCommand(owner, unit, hash, values, preview, results);
 }
 
 // Linux XP2 RVA 0x2c93ec0
-void UnitCommands::Request(Int owner, movement::Id unit, Hash hash, const Values& values) const {
+void UnitCommands::Request(Simulation::UnitCommands::Int owner, Simulation::Movement::Id unit, Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values) const {
     cache.RequestCommand(owner, unit, hash, values);
 }
 
-namespace wire = message_stream;
+} // namespace GameCore::Exports
+
+namespace Simulation::UnitCommands {
+
+namespace wire = MessageStream;
 
 // Linux XP2 RVA 0x2d516e0
 Hash Codec::IndexToHash(Int value) const {
@@ -917,14 +1033,14 @@ Int Codec::ReadPromotion(std::istream& in) const {
 }
 
 // Linux XP2 RVA 0x2d8f9d0
-void Codec::WritePromote(std::ostream& out, const Promote::ClassParameters& params) const {
+void Codec::WritePromote(std::ostream& out, const GameCore::Unit::Commands::Promote::ClassParameters& params) const {
     wire::Write(out, Int{1});
     wire::Write(out, params.modifiers);
     WritePromotion(out, params.promotion);
 }
 
 // Linux XP2 RVA 0x2d8fa10
-void Codec::ReadPromote(std::istream& in, Promote::ClassParameters& params) const {
+void Codec::ReadPromote(std::istream& in, GameCore::Unit::Commands::Promote::ClassParameters& params) const {
     Int version;
     wire::Read(in, version);
     wire::Read(in, params.modifiers);
@@ -932,15 +1048,15 @@ void Codec::ReadPromote(std::istream& in, Promote::ClassParameters& params) cons
 }
 
 // Linux XP2 RVA 0x2c9adc0
-void Codec::WriteUnitID(std::ostream& out, const NotificationTarget& target) {
+void Codec::WriteUnitID(std::ostream& out, const GameCore::Player::ComponentID& target) {
     wire::Write(out, target.owner);
     wire::Write(out, target.type);
     wire::Write(out, target.id);
 }
 
 // Linux XP2 RVA 0x2c9ae20
-void Codec::ReadUnitID(std::istream& in, NotificationTarget& target) {
-    NotificationTarget next;
+void Codec::ReadUnitID(std::istream& in, GameCore::Player::ComponentID& target) {
+    GameCore::Player::ComponentID next;
     wire::Read(in, next.owner);
     wire::Read(in, next.type);
     wire::Read(in, next.id);
@@ -948,14 +1064,14 @@ void Codec::ReadUnitID(std::istream& in, NotificationTarget& target) {
 }
 
 // Linux XP2 RVA 0x2d51e50
-void Codec::WriteUnit(std::ostream& out, const NotificationTarget& target, Int modifiers) {
+void Codec::WriteUnit(std::ostream& out, const GameCore::Player::ComponentID& target, Int modifiers) {
     wire::Write(out, Int{1});
     WriteUnitID(out, target);
     wire::Write(out, modifiers);
 }
 
 // Linux XP2 RVA 0x2d51e90
-void Codec::ReadUnit(std::istream& in, NotificationTarget& target, Int& modifiers) {
+void Codec::ReadUnit(std::istream& in, GameCore::Player::ComponentID& target, Int& modifiers) {
     Int version;
     wire::Read(in, version);
     ReadUnitID(in, target);
@@ -989,25 +1105,33 @@ Int Codec::ReadType(std::istream& in) {
     return id;
 }
 
+}
+
+namespace GameCore::Unit::Commands {
+
 // Adapters preserve the handler's payload type and the caller's table of promotions.
-void Promote::ClassParameters::WritePayload(std::ostream& out, const Codec& codec) const {
+void Promote::ClassParameters::WritePayload(std::ostream& out, const Simulation::UnitCommands::Codec& codec) const {
     codec.WritePromote(out, *this);
 }
 
-void Promote::ClassParameters::ReadPayload(std::istream& in, const Codec& codec) {
+void Promote::ClassParameters::ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) {
     codec.ReadPromote(in, *this);
 }
 
-void Upgrade::Location::WritePayload(std::ostream& out, const Codec& codec) const {
+void Upgrade::Location::WritePayload(std::ostream& out, const Simulation::UnitCommands::Codec& codec) const {
     codec.WriteLocation(out, target, modifiers);
 }
 
-void Upgrade::Location::ReadPayload(std::istream& in, const Codec& codec) {
+void Upgrade::Location::ReadPayload(std::istream& in, const Simulation::UnitCommands::Codec& codec) {
     codec.ReadLocation(in, target, modifiers);
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace Simulation::UnitCommands {
+
 // Linux XP2 RVA 0x2d28530
-std::ostream& Codec::WriteRequest(std::ostream& out, const Request& order) const {
+std::ostream& Codec::WriteRequest(std::ostream& out, const GameCore::Unit::Commands::Request& order) const {
     WriteType(out, order.runtime_id);
     wire::Write(out, order.flags);
     if (order.parameters) order.parameters->WritePayload(out, *this);
@@ -1015,7 +1139,7 @@ std::ostream& Codec::WriteRequest(std::ostream& out, const Request& order) const
 }
 
 // Linux XP2 RVA 0x2d28570
-std::istream& Codec::ReadRequest(std::istream& in, Request& order) const {
+std::istream& Codec::ReadRequest(std::istream& in, GameCore::Unit::Commands::Request& order) const {
     order.runtime_id = ReadType(in);
     wire::Read(in, order.flags);
     registry.MakeParameters(order);
@@ -1025,15 +1149,15 @@ std::istream& Codec::ReadRequest(std::istream& in, Request& order) const {
 }
 
 // Linux XP2 RVA 0x2d28710
-void Codec::PutInBufferBody(std::ostream& out, const UnitCommand& message) const {
-    wire::Write(out, NotificationTarget{static_cast<std::int16_t>(message.owner),
+void Codec::PutInBufferBody(std::ostream& out, const GameCore::Messages::UnitCommand& message) const {
+    wire::Write(out, GameCore::Player::ComponentID{static_cast<std::int16_t>(message.owner),
                                         message.component_type, message.unit});
     WriteRequest(out, message.request);
 }
 
 // Linux XP2 RVA 0x2d28740
-void Codec::SetFromBufferBody(std::istream& in, UnitCommand& message) const {
-    NotificationTarget target;
+void Codec::SetFromBufferBody(std::istream& in, GameCore::Messages::UnitCommand& message) const {
+    GameCore::Player::ComponentID target;
     wire::Read(in, target);
     message.owner = target.owner;
     message.component_type = target.type;
@@ -1041,26 +1165,26 @@ void Codec::SetFromBufferBody(std::istream& in, UnitCommand& message) const {
     ReadRequest(in, message.request);
 }
 
-} // namespace c6::unit_commands
+} // namespace Simulation::UnitCommands
 
-namespace c6 {
+namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d900c0
-const unit_commands::Promote::ClassParameters* unit_commands::Promote::GetParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
-    return static_cast<const unit_commands::Promote::ClassParameters*>(parameters.get());
+const Promote::ClassParameters* Promote::GetParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
+    return static_cast<const Promote::ClassParameters*>(parameters.get());
 }
 
 // Linux XP2 RVA 0x2d90170
-unit_commands::Promote::ClassParameters* unit_commands::Promote::EditParameters(const std::shared_ptr<unit_commands::Parameters>& parameters) {
-    return static_cast<unit_commands::Promote::ClassParameters*>(parameters.get());
+Promote::ClassParameters* Promote::EditParameters(const std::shared_ptr<Simulation::UnitCommands::Parameters>& parameters) {
+    return static_cast<Promote::ClassParameters*>(parameters.get());
 }
 
-}  // namespace c6
+} // namespace GameCore::Unit::Commands
 
-namespace c6::unit_commands {
+namespace GameCore::Cache::Unit {
 
 // XP2 pending 0x2805fd0
-const GameCore::Cache::Unit::Instance * Cache::GetUnit(const GameCore::Player::ComponentID & kUnitID) {
+const GameCore::Cache::Unit::Instance * Manager::GetUnit(const GameCore::Player::ComponentID & kUnitID) {
     /* XP2 assembly
     0x2805fd0: push   r14
     0x2805fd2: push   rbx
@@ -1094,7 +1218,7 @@ const GameCore::Cache::Unit::Instance * Cache::GetUnit(const GameCore::Player::C
 }
 
 // XP2 pending 0x2806470
-Localization::String Cache::GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit) {
+Localization::String Manager::GetCommandHelpText(GameCore::Unit::Commands::Types::TypeHash eCommand, GameCore::PlayerTypes ePlayer, GameCore::Cache::Unit::Instance * pkUnit) {
     /* XP2 assembly
     0x2806470: push   rbp
     0x2806471: push   r15
@@ -1167,7 +1291,7 @@ Localization::String Cache::GetCommandHelpText(GameCore::Unit::Commands::Types::
 }
 
 // XP2 pending 0x2806730
-void Cache::GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, std::vector<std::string> & OutAbilitySummaries) {
+void Manager::GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, std::vector<std::string> & OutAbilitySummaries) {
     /* XP2 assembly
     0x2806730: push   rbp
     0x2806731: push   r15
@@ -1280,7 +1404,7 @@ void Cache::GetUnitAbilitySummaries(GameCore::UnitAbilityTypes eAbilityType, std
 }
 
 // XP2 pending 0x28068c0
-const char * Cache::GetTypeName(GameCore::UnitTypes eType) {
+const char * Manager::GetTypeName(GameCore::UnitTypes eType) {
     /* XP2 assembly
     0x28068c0: jmp    1e96810 <GameCore::Types::GetName(GameCore::UnitTypes)@plt>
     */
@@ -1288,7 +1412,7 @@ const char * Cache::GetTypeName(GameCore::UnitTypes eType) {
 }
 
 // XP2 pending 0x28068d0
-int Cache::GetQueuedDestination(const GameCore::Player::ComponentID & kUnit) {
+int Manager::GetQueuedDestination(const GameCore::Player::ComponentID & kUnit) {
     /* XP2 assembly
     0x28068d0: push   rbp
     0x28068d1: push   r15
@@ -1375,7 +1499,7 @@ int Cache::GetQueuedDestination(const GameCore::Player::ComponentID & kUnit) {
 }
 
 // XP2 pending 0x28069e0
-bool Cache::GetMoveToPath(const GameCore::Player::ComponentID & kUnit, unsigned int nEndPlotID, GameCore::Cache::Unit::MovementNodeArray & movementNodes, GameCore::Cache::Unit::MovementObstacles & obstacles) {
+bool Manager::GetMoveToPath(const GameCore::Player::ComponentID & kUnit, unsigned int nEndPlotID, GameCore::Cache::Unit::MovementNodeArray & movementNodes, GameCore::Cache::Unit::MovementObstacles & obstacles) {
     /* XP2 assembly
     0x28069e0: push   rbp
     0x28069e1: push   r15
@@ -1718,7 +1842,7 @@ bool Cache::GetMoveToPath(const GameCore::Player::ComponentID & kUnit, unsigned 
 }
 
 // XP2 pending 0x2806ee0
-bool Cache::GetReachableZonesOfControl(const GameCore::Player::ComponentID & kUnit, GameCore::Cache::Unit::PlotList & hexList, bool bOnlyVisible) {
+bool Manager::GetReachableZonesOfControl(const GameCore::Player::ComponentID & kUnit, GameCore::Cache::Unit::PlotList & hexList, bool bOnlyVisible) {
     /* XP2 assembly
     0x2806ee0: push   rbp
     0x2806ee1: push   r15
@@ -1935,7 +2059,7 @@ bool Cache::GetReachableZonesOfControl(const GameCore::Player::ComponentID & kUn
 }
 
 // XP2 pending 0x2807220
-bool Cache::GetReachableMovement(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList) {
+bool Manager::GetReachableMovement(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList) {
     /* XP2 assembly
     0x2807220: push   rbp
     0x2807221: push   r15
@@ -2056,7 +2180,7 @@ bool Cache::GetReachableMovement(const GameCore::Player::ComponentID & kUnit, in
 }
 
 // XP2 pending 0x28073b0
-bool Cache::GetReachableTargets(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList, const GameCore::Cache::Unit::CombatTypesArray * pkExcludeCombatTypes, const GameCore::Cache::Unit::CombatTypesArray * pkIncludeCombatTypes) {
+bool Manager::GetReachableTargets(const GameCore::Player::ComponentID & kUnit, int iTurns, GameCore::Cache::Unit::PlotListWithTurns & hexList, const GameCore::Cache::Unit::CombatTypesArray * pkExcludeCombatTypes, const GameCore::Cache::Unit::CombatTypesArray * pkIncludeCombatTypes) {
     /* XP2 assembly
     0x28073b0: push   rbp
     0x28073b1: push   r15
@@ -2252,7 +2376,7 @@ bool Cache::GetReachableTargets(const GameCore::Player::ComponentID & kUnit, int
 }
 
 // XP2 pending 0x2807680
-GameCore::FixedPoint Cache::GetResultProbability(GameCore::Rules::EspionageResultTypes eResult, GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation) {
+GameCore::FixedPoint Manager::GetResultProbability(GameCore::Rules::EspionageResultTypes eResult, GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::PlotCoord & kLocation) {
     /* XP2 assembly
     0x2807680: push   rbp
     0x2807681: push   r15
@@ -2302,7 +2426,7 @@ GameCore::FixedPoint Cache::GetResultProbability(GameCore::Rules::EspionageResul
 }
 
 // XP2 pending 0x2807700
-int Cache::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
+int Manager::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
     /* XP2 assembly
     0x2807700: push   rbp
     0x2807701: push   r14
@@ -2337,7 +2461,7 @@ int Cache::GetTimeToComplete(GameCore::UnitOperationTypes eOperation, GameCore::
 }
 
 // XP2 pending 0x2807760
-Localization::String Cache::GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
+Localization::String Manager::GetOperationConfirmationText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit) {
     /* XP2 assembly
     0x2807760: push   rbp
     0x2807761: push   r15
@@ -2379,7 +2503,7 @@ Localization::String Cache::GetOperationConfirmationText(GameCore::UnitOperation
 }
 
 // XP2 pending 0x28077d0
-Localization::String Cache::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot) {
+Localization::String Manager::GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Cache::Unit::Instance * pkUnit, const GameCore::Cache::Map::Plot::Instance * pkPlot) {
     /* XP2 assembly
     0x28077d0: push   rbp
     0x28077d1: push   r15
@@ -2441,7 +2565,7 @@ Localization::String Cache::GetOperationDetailText(GameCore::UnitOperationTypes 
 }
 
 // XP2 pending 0x2807890
-int Cache::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
+int Manager::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
     /* XP2 assembly
     0x2807890: push   r15
     0x2807892: push   r14
@@ -2495,7 +2619,7 @@ int Cache::GetTravelTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cac
 }
 
 // XP2 pending 0x2807920
-int Cache::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
+int Manager::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, GameCore::Cache::City::Instance * pkCity) {
     /* XP2 assembly
     0x2807920: push   r15
     0x2807922: push   r14
@@ -2548,9 +2672,9 @@ int Cache::GetEstablishInCityTime(GameCore::Cache::Unit::Instance * pkUnit, Game
     ::xp2::unimplemented(0x2807920);
 }
 
-} // namespace c6::unit_commands
+} // namespace GameCore::Cache::Unit
 
-namespace c6::unit_commands {
+namespace GameCore::Exports {
 
 // XP2 pending 0x2c93de0
 void UnitCommands::Deallocate(void * p) {
@@ -2672,9 +2796,9 @@ unsigned int UnitCommands::DecrementReference() {
     ::xp2::unimplemented(0x2c93f20);
 }
 
-} // namespace c6::unit_commands
+} // namespace GameCore::Exports
 
-namespace c6::unit_commands {
+namespace GameCore::Messages {
 
 // XP2 pending 0x2807a00
 // XP2 pending 0x2d287e0
@@ -2716,9 +2840,9 @@ void UnitCommand::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d28770);
 }
 
-} // namespace c6::unit_commands
+} // namespace GameCore::Messages
 
-namespace c6::unit_commands {
+namespace GameCore::Unit::Commands {
 
 // XP2 pending 0x2d7d0c0
 void BaseHandler::Construct() {
@@ -2780,10 +2904,6 @@ Localization::String BaseHandler::GetCommandHelpText(GameCore::PlayerTypes ePlay
     */
     ::xp2::unimplemented(0x2d7e880);
 }
-
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
 
 // XP2 pending 0x2d7ef70
 void Cancel::Register() {
@@ -2849,10 +2969,6 @@ GameCore::Unit::Commands::Cancel * Cancel::Create() {
 // Linux XP2 RVA 0x2d7f110
 Cancel::~Cancel() = default;
 
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
-
 // XP2 pending 0x20216d0
 void Command::Destruct() {
     /* XP2 assembly
@@ -2899,10 +3015,6 @@ void Command::Construct(const GameCore::Unit::Commands::Command &) {
     ::xp2::unimplemented(0x21403f0);
 }
 
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
-
 // XP2 pending 0x2d80040
 Localization::String DisperseClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
     /* XP2 assembly
@@ -2932,16 +3044,8 @@ Localization::String DisperseClan::GetCommandHelpText(GameCore::PlayerTypes ePla
 // Linux XP2 RVA 0x2d80110
 DisperseClan::~DisperseClan() = default;
 
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
-
 // Linux XP2 RVA 0x2d8f3e0
 PriorityTarget::~PriorityTarget() = default;
-
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
 
 // XP2 pending 0x2d8f910
 void Promote::Register() {
@@ -3019,10 +3123,6 @@ void Promote::ClassParameters::Destruct() {
     */
     ::xp2::unimplemented(0x2d90210);
 }
-
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
 
 // XP2 pending 0x2d90b00
 Localization::String RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
@@ -3126,10 +3226,6 @@ Localization::String RaidClan::GetCommandHelpText(GameCore::PlayerTypes ePlayer,
 // Linux XP2 RVA 0x2d90c90
 RaidClan::~RaidClan() = default;
 
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
-
 // XP2 pending 0x2140310
 void Request::Construct(GameCore::Unit::Commands::Request &&) {
     /* XP2 assembly
@@ -3168,16 +3264,8 @@ void Request::Construct(const GameCore::Unit::Commands::Request &) {
     ::xp2::unimplemented(0x21403b0);
 }
 
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
-
 // Linux XP2 RVA 0x2d92040
 Upgrade::~Upgrade() = default;
-
-} // namespace c6::unit_commands
-
-namespace c6::unit_commands {
 
 // XP2 pending 0x2d92060
 void Wake::Register() {
@@ -3243,16 +3331,16 @@ GameCore::Unit::Commands::Wake * Wake::Create() {
 // Linux XP2 RVA 0x2d921f0
 Wake::~Wake() = default;
 
-} // namespace c6::unit_commands
+} // namespace GameCore::Unit::Commands
 
-namespace c6::unit_commands {
+namespace GameCore::Unit::Commands::XP2 {
 
 // Linux XP2 RVA 0x2d94a70
-XP2Upgrade::~XP2Upgrade() = default;
+Upgrade::~Upgrade() = default;
 
-} // namespace c6::unit_commands
+} // namespace GameCore::Unit::Commands::XP2
 
-namespace c6::unit_commands {
+namespace GameCore::XP2::Unit::Commands {
 
 // XP2 pending 0x2d7be40
 GameCore::XP2::Unit::Commands::Manager * Manager::CreateComponent() {
@@ -3319,9 +3407,9 @@ void Manager::Destruct() {
     ::xp2::unimplemented(0x2d7c030);
 }
 
-} // namespace c6::unit_commands
+} // namespace GameCore::XP2::Unit::Commands
 
-namespace c6::unit_commands {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235a840
 const char* AdjustUnitPromoteNoFinishMoves::GetTypeName() { return "EFFECT_ADJUST_UNIT_PROMOTE_NO_FINISH_MOVES"; }
@@ -3344,4 +3432,4 @@ void AdjustUnitPromoteNoFinishMoves::Construct() {
     ::xp2::unimplemented(0x24c5f50);
 }
 
-} // namespace c6::unit_commands
+} // namespace GameEffects::Effects

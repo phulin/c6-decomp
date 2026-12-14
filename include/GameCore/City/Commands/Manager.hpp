@@ -10,13 +10,15 @@
 #include <memory>
 #include <variant>
 
-namespace c6 {
-namespace builder { struct Improvement; }
-namespace city_range_attack { struct Manager; }
-namespace city_transfer { struct World; }
-namespace found_city { struct Record; }
-namespace monopolies { struct Manager; }
-namespace city_command_requests {
+namespace GameCore::Definition { struct Improvement_XP2; }
+namespace Simulation::CityRangeAttack { struct Manager; }
+namespace Simulation::CityTransfer { struct World; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Game::Economic { struct Manager; }
+
+namespace Simulation {
+
+namespace CityCommandRequests {
 struct SetFocus;
 struct ManageCitizen;
 struct SwapTileOwner;
@@ -30,7 +32,7 @@ struct CityCommandManager;
 // Decoded city command. Production kinds 0, 1 and 2 share Build's item,
 // formation and location. There are no insertion fields on this path.
 struct PurchaseRequest {
-    std::optional<BuildQueueNode> parameters{};
+    std::optional<GameCore::City::BuildQueueNode> parameters{};
     PurchaseYield yield = PurchaseYield::none;
     // Kind 4 carries a coordinate even when invalid. It has no production node.
     std::optional<PlotCoord> plot{};
@@ -68,40 +70,44 @@ struct CityCommandResults {
     ProductionDiagnostics production{};
 };
 
+}
+
+namespace GameCore::City::Commands {
+
 // The game owns the registered handlers. Multiple cities can use the same table.
-struct CityCommandRegistry : components::Component {
-    using Hash = CityCommand::Hash;
+struct Manager : Simulation::Components::Component {
+    using Hash = Simulation::CityCommand::Hash;
     using Id = std::int32_t;
     using Base = GameCore::City::Commands::BaseHandler;
     struct Handler : Base {
-        std::function<bool(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*)> can_start{};
-        std::function<bool(const CityCommandManager&, const CityCommand&)> start{};
-        std::function<bool(const CityCommandManager&)> updates_blocking{};
-        static std::shared_ptr<city_command_requests::Parameters> MakeParameters();
-        std::shared_ptr<city_command_requests::Parameters> (*make_parameters)() = MakeParameters;
+        std::function<bool(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*)> can_start{};
+        std::function<bool(const Simulation::CityCommandManager&, const Simulation::CityCommand&)> start{};
+        std::function<bool(const Simulation::CityCommandManager&)> updates_blocking{};
+        static std::shared_ptr<Simulation::CityCommandRequests::Parameters> MakeParameters();
+        std::shared_ptr<Simulation::CityCommandRequests::Parameters> (*make_parameters)() = MakeParameters;
         Handler(Hash key, decltype(can_start) check = {}, decltype(start) run = {},
                 decltype(updates_blocking) update = {}, decltype(make_parameters) factory = MakeParameters)
             : can_start(std::move(check)), start(std::move(run)), updates_blocking(std::move(update)),
               make_parameters(factory) { hash = key; }
         bool Supported() const override { return can_start || start; }
         std::shared_ptr<Payload> NewParameters() const override { return make_parameters(); }
-        bool CanStart(const CityCommandManager& city, const CityCommand& request, bool preview,
-                      CityCommandResults* results) const override {
+        bool CanStart(const Simulation::CityCommandManager& city, const Simulation::CityCommand& request, bool preview,
+                      Simulation::CityCommandResults* results) const override {
             return can_start && can_start(city, request, preview, results);
         }
-        bool Start(const CityCommandManager& city, const CityCommand& request) const override {
+        bool Start(const Simulation::CityCommandManager& city, const Simulation::CityCommand& request) const override {
             return start && start(city, request);
         }
-        bool UpdatesBlocking(const CityCommandManager& city) const override {
+        bool UpdatesBlocking(const Simulation::CityCommandManager& city) const override {
             return updates_blocking && updates_blocking(city);
         }
     };
 
-    CityCommandRegistry();
-    static const CityCommandRegistry* Get(const components::Game&);
-    static CityCommandRegistry* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    static std::unique_ptr<CityCommandRegistry> CreateComponent();
+    Manager();
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
     void Initialize() override;
     void Uninitialize() override;
     virtual void Reset();
@@ -115,8 +121,8 @@ struct CityCommandRegistry : components::Component {
     [[nodiscard]] Hash GetHash(Id) const;
     [[nodiscard]] const Base* GetHandler(Id) const;
     [[nodiscard]] const Base* GetHandlerFromHash(Hash) const;
-    bool MakeRequest(Hash, const city_command_requests::Inputs&, city_command_requests::Request&) const;
-    bool MakeParameters(Id, city_command_requests::Request&) const;
+    bool MakeRequest(Hash, const Simulation::CityCommandRequests::Inputs&, Simulation::CityCommandRequests::Request&) const;
+    bool MakeParameters(Id, Simulation::CityCommandRequests::Request&) const;
     void RegisterXP2();
     void RegisterPurchase();
     void RegisterRangeAttack();
@@ -124,31 +130,35 @@ struct CityCommandRegistry : components::Component {
     void RegisterSetFocus();
     void RegisterManageCitizen();
     void RegisterSwapTileOwner();
-    [[nodiscard]] static const CityCommandRegistry& XP2();
+    [[nodiscard]] static const Manager& XP2();
 
 private:
     std::vector<std::unique_ptr<Base>> handlers{};
     std::map<Hash, Id> ids{};
 
 public:
-    ~CityCommandRegistry() override;
-    CityCommandRegistry(CityCommandRegistry&&) = default;
+    ~Manager() override;
+    Manager(Manager&&) = default;
 };
+
+} // namespace GameCore::City::Commands
+
+namespace Simulation {
 
 // Bind the live city, its owner's transfer state, and the same mutable focus
 // flags returned by the world's worker provider in yield definition order.
 struct CityCommandContext {
-    city_transfer::World& world;
-    found_city::Record& city;
+    CityTransfer::World& world;
+    GameCore::City::Instance& city;
     std::span<WorkerYield> focus{};
-    std::span<const builder::Improvement> improvements{};
-    const monopolies::Manager* economic = nullptr;
+    std::span<const GameCore::Definition::Improvement_XP2> improvements{};
+    const GameCore::Game::Economic::Manager* economic = nullptr;
     std::function<void(std::uint32_t, WorkerCityID)> report_focus{};
     std::function<void(WorkerCityID, PlotCoord)> report_managed{};
     WorkerCityID center_district{-1, 0};
     std::optional<WorkerCityID> district{};
     std::function<void(WorkerCityID, WorkerCityID, std::uint32_t, std::int32_t)> report_command{};
-    const city_range_attack::Manager* range_attack = nullptr;
+    const CityRangeAttack::Manager* range_attack = nullptr;
 
     [[nodiscard]] WorkerInputs Workers() const;
     void BaseStart(std::uint32_t hash) const;
@@ -157,68 +167,76 @@ struct CityCommandContext {
     void SetFavoredYield(std::int32_t, bool) const;
     void SetDisfavoredYield(std::int32_t, bool) const;
     [[nodiscard]] bool GetManagedPlots(CityCommandResults*) const;
-    void CheckSwapNeighbor(const Map::Plot*, bool& adjacent, bool& other_center) const;
+    void CheckSwapNeighbor(const GameCore::Map::IInstance::Plot*, bool& adjacent, bool& other_center) const;
     [[nodiscard]] bool CanSwapPlotFromCity(PlotCoord) const;
     void SwapPlotFromCity(PlotCoord) const;
 };
 
+}
+
+namespace GameCore::City::Commands {
+
 struct SetFocus final : GameCore::City::Commands::BaseHandler {
-    using ClassParameters = city_command_requests::SetFocus;
+    using ClassParameters = Simulation::CityCommandRequests::SetFocus;
     static std::unique_ptr<SetFocus> Create();
     SetFocus();
     ~SetFocus() override;
     bool Supported() const override { return true; }
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
-    static city_command_requests::SetFocus* EditParameters(city_command_requests::Parameters*);
-    static const city_command_requests::SetFocus* GetParameters(const city_command_requests::Parameters*);
-    static void SetParameters(CityCommand&, std::int32_t yield, bool enabled);
-    static bool MakeRequest(const CityCommandRegistry&, std::int32_t yield, bool enabled, CityCommand&);
-    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
-    bool Start(const CityCommandManager&, const CityCommand&) const override;
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    static Simulation::CityCommandRequests::SetFocus* EditParameters(Simulation::CityCommandRequests::Parameters*);
+    static const Simulation::CityCommandRequests::SetFocus* GetParameters(const Simulation::CityCommandRequests::Parameters*);
+    static void SetParameters(Simulation::CityCommand&, std::int32_t yield, bool enabled);
+    static bool MakeRequest(const Manager&, std::int32_t yield, bool enabled, Simulation::CityCommand&);
+    bool CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*) const override;
+    bool Start(const Simulation::CityCommandManager&, const Simulation::CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
 };
 
 struct ManageCitizen final : GameCore::City::Commands::BaseHandler {
-    using ClassParameters = city_command_requests::ManageCitizen;
+    using ClassParameters = Simulation::CityCommandRequests::ManageCitizen;
     static std::unique_ptr<ManageCitizen> Create();
     ManageCitizen();
     ~ManageCitizen() override;
     bool Supported() const override { return true; }
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
-    static city_command_requests::ManageCitizen* EditParameters(city_command_requests::Parameters*);
-    static const city_command_requests::ManageCitizen* GetParameters(const city_command_requests::Parameters*);
-    static void SetParameters(CityCommand&, PlotCoord);
-    static bool MakeRequest(const CityCommandRegistry&, PlotCoord, CityCommand&);
-    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
-    bool Start(const CityCommandManager&, const CityCommand&) const override;
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    static Simulation::CityCommandRequests::ManageCitizen* EditParameters(Simulation::CityCommandRequests::Parameters*);
+    static const Simulation::CityCommandRequests::ManageCitizen* GetParameters(const Simulation::CityCommandRequests::Parameters*);
+    static void SetParameters(Simulation::CityCommand&, Simulation::PlotCoord);
+    static bool MakeRequest(const Manager&, Simulation::PlotCoord, Simulation::CityCommand&);
+    bool CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*) const override;
+    bool Start(const Simulation::CityCommandManager&, const Simulation::CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
 };
 
 struct SwapTileOwner final : GameCore::City::Commands::BaseHandler {
-    using ClassParameters = city_command_requests::SwapTileOwner;
+    using ClassParameters = Simulation::CityCommandRequests::SwapTileOwner;
     static std::unique_ptr<SwapTileOwner> Create();
     SwapTileOwner();
     ~SwapTileOwner() override;
     bool Supported() const override { return true; }
     std::shared_ptr<Payload> NewParameters() const override;
-    bool UpdatesBlocking(const CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
-    static city_command_requests::SwapTileOwner* EditParameters(city_command_requests::Parameters*);
-    static const city_command_requests::SwapTileOwner* GetParameters(const city_command_requests::Parameters*);
-    static void SetParameters(CityCommand&, PlotCoord);
-    static bool MakeRequest(const CityCommandRegistry&, PlotCoord, CityCommand&);
-    bool CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const override;
-    bool Start(const CityCommandManager&, const CityCommand&) const override;
+    bool UpdatesBlocking(const Simulation::CityCommandManager&) const override { return UpdatesEndTurnBlockingState(); }
+    static Simulation::CityCommandRequests::SwapTileOwner* EditParameters(Simulation::CityCommandRequests::Parameters*);
+    static const Simulation::CityCommandRequests::SwapTileOwner* GetParameters(const Simulation::CityCommandRequests::Parameters*);
+    static void SetParameters(Simulation::CityCommand&, Simulation::PlotCoord);
+    static bool MakeRequest(const Manager&, Simulation::PlotCoord, Simulation::CityCommand&);
+    bool CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*) const override;
+    bool Start(const Simulation::CityCommandManager&, const Simulation::CityCommand&) const override;
     static bool UpdatesEndTurnBlockingState();
 };
 
+} // namespace GameCore::City::Commands
+
+namespace Simulation {
+
 struct CityCommandManager {
-    const Processor& turns;
+    const GameCore::Phase::Processor& turns;
     const CityPurchase* purchase = nullptr;
     bool paused = false;
     const CityCommandContext* context = nullptr;
-    const CityCommandRegistry& handlers = CityCommandRegistry::XP2();
+    const GameCore::City::Commands::Manager& handlers = GameCore::City::Commands::Manager::XP2();
 
     [[nodiscard]] bool CanStart(const CityCommand&, bool preview = false, CityCommandResults* = nullptr) const;
     // Native Start is void. The local result reports dispatch or creation success.
@@ -237,4 +255,4 @@ struct CityCommandManager {
     }
 };
 
-} // namespace c6
+} // namespace Simulation

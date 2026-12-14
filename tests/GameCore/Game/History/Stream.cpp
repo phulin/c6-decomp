@@ -14,28 +14,28 @@
 #include <sstream>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
+using namespace Simulation;
+using namespace Simulation::History;
 using Extra = std::vector<std::pair<Hash, Id>>;
-namespace init = initialization;
+namespace init = Initialization;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
-struct Fixture : test::ConstructionFixture {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     VariantKeys keys;
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{3};
-    diplomacy::PlayerDiplomacy players[3];
-    requirements::RelationQueries queries{relations, processor.turn, {},
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{3};
+    GameCore::Player::Diplomacy players[3];
+    Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
-    Manager manager{ages, lookup, queries};
+    GameCore::Game::History::Manager manager{ages, lookup, queries};
     Archive wire{manager};
     Fixture() {
         config.eras = {{0x91234567, 1}, {0x10203040, 0}};
@@ -50,7 +50,7 @@ struct Fixture : test::ConstructionFixture {
         game.InitializeLists();
         ages.Reset();
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         gameplay.Initialize(42);
         map_rng.Initialize(999);
@@ -71,20 +71,20 @@ std::string words(std::initializer_list<Hash> values) {
 
 void lifecycle() {
     Fixture f;
-    components::XP2Context context;
-    components::XP2Game registry{context, [&](components::Group, std::string_view) {
-        return [] { return std::make_unique<components::Component>(); };
+    GameCore::XP2::Context::Instance context;
+    GameCore::XP2::Game::Instance registry{context, [&](Components::Group, std::string_view) {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     registry.RegisterComponents();
-    check(registry.history_index == 22 && registry.history_hash == init::MakeHash("HistoryManager") &&
-          !Manager::Get(registry) && !Manager::Edit(registry), "XP2 history registration");
-    Manager::RegisterComponent(registry, "HistoryManager", [&] {
-        return Manager::CreateComponent(f.ages, f.lookup, f.queries, f.keys);
+    check(registry.history_index == 22 && registry.history_hash == GameCore::Utilities::MakeHash("HistoryManager") &&
+          !GameCore::Game::History::Manager::Get(registry) && !GameCore::Game::History::Manager::Edit(registry), "XP2 history registration");
+    GameCore::Game::History::Manager::RegisterComponent(registry, "HistoryManager", [&] {
+        return GameCore::Game::History::Manager::CreateComponent(f.ages, f.lookup, f.queries, f.keys);
     });
     check(registry.history_index == 22, "factory replacement moved component");
     registry.CreateComponents();
-    auto* manager = Manager::Edit(registry);
-    check(manager && Manager::Get(registry) == manager && manager->GetParent() == &f.game &&
+    auto* manager = GameCore::Game::History::Manager::Edit(registry);
+    check(manager && GameCore::Game::History::Manager::Get(registry) == manager && manager->GetParent() == &f.game &&
           manager->EditParent() == &f.game && manager->archive_id == 0xfffffu &&
           manager->GetMomentList().empty() && !f.ages.live_history, "constructed manager");
     std::ostringstream empty;
@@ -101,7 +101,7 @@ void lifecycle() {
     check(manager->GetMomentByID(0) && f.scores.GetPlayerCurrentScore(0) == 1,
           "registered history receives contact");
     registry.live.clear();
-    check(!Manager::Get(registry) && !Manager::Edit(registry) && !f.ages.live_history,
+    check(!GameCore::Game::History::Manager::Get(registry) && !GameCore::Game::History::Manager::Edit(registry) && !f.ages.live_history,
           "destroyed component detached");
     signals.players_met.Emit(0, 1);
     check(f.scores.GetPlayerCurrentScore(0) == 1, "destroyed listener detached");
@@ -109,7 +109,7 @@ void lifecycle() {
 }
 
 void values() {
-    Moment original(15, 2, {4, 6}, {{8, 5}, {8, 1}});
+    GameCore::Game::History::Moment original(15, 2, {4, 6}, {{8, 5}, {8, 1}});
     original.id = 11;
     original.turn = 10;
     original.era = 3;
@@ -118,22 +118,22 @@ void values() {
     original.city_name = "Left";
     original.other_city_name = "Right";
     original.unit_citizen_name = "Name";
-    auto verify = [&](const Moment& m) {
+    auto verify = [&](const GameCore::Game::History::Moment& m) {
         check(m.type == 15 && m.actor == 2 && m.location == PlotCoord{4, 6} &&
               m.id == 11 && m.turn == 10 && m.era == 3 && m.era_score == 4 && m.commemorated &&
               m.extra == Extra{{8, 5}, {8, 1}} && m.city_name == "Left" &&
               m.other_city_name == "Right" && m.unit_citizen_name == "Name",
               "moment value semantics");
     };
-    Moment copy(original);
-    Moment assigned;
+    GameCore::Game::History::Moment copy(original);
+    GameCore::Game::History::Moment assigned;
     check(&(assigned = original) == &assigned, "copy assignment result");
     original.extra.clear();
     original.city_name.clear();
     verify(copy);
     verify(assigned);
     {
-        Moment moved(std::move(copy));
+        GameCore::Game::History::Moment moved(std::move(copy));
         verify(moved);
         check(&(original = std::move(assigned)) == &original, "move assignment result");
     }
@@ -172,7 +172,7 @@ void moment() {
     wire.ReadExtra(extra, result);
     check(result == pairs, "retain duplicate and invalid keys verbatim");
 
-    Moment m(0xf1234567, 2, {-2, 7}, pairs);
+    GameCore::Game::History::Moment m(0xf1234567, 2, {-2, 7}, pairs);
     m.id = 444;
     m.turn = 59;
     m.era = 0;
@@ -190,7 +190,7 @@ void moment() {
         words({3}) + "XYZ" + words({0xfffffffc});
     std::stringstream bytes;
     check(&wire.WriteMoment(bytes, m) == &bytes && bytes.str() == expected, "moment wire order");
-    Moment restored;
+    GameCore::Game::History::Moment restored;
     check(&wire.ReadMoment(bytes, restored) == &bytes && restored.type == m.type &&
           restored.turn == 59 && restored.location == m.location && restored.actor == 2 &&
           restored.id == 444 && restored.commemorated && restored.era == 0 &&
@@ -199,7 +199,7 @@ void moment() {
     std::stringstream rows;
     wire.WriteMoments(rows, {m, m});
     check(rows.str() == words({2}) + expected + expected, "moment vector");
-    std::vector<Moment> output(4);
+    std::vector<GameCore::Game::History::Moment> output(4);
     wire.ReadMoments(rows, output);
     check(output.size() == 2 && output[1].id == 444 && output[0].extra == pairs,
           "replace moment list");
@@ -222,7 +222,7 @@ void legacy() {
         if (v >= 7) bytes += words({1}) + "C";
         if (v >= 8) bytes += words({6});
         std::istringstream in(bytes + '!');
-        Moment m;
+        GameCore::Game::History::Moment m;
         m.commemorated = true;
         m.id = m.era = m.era_score = 111;
         m.city_name = m.other_city_name = m.unit_citizen_name = "old";
@@ -236,7 +236,7 @@ void legacy() {
               "moment version gates and legacy base score");
     }
     for (Hash type : {23, 24}) {
-        Moment m;
+        GameCore::Game::History::Moment m;
         m.extra = {{player_era, 5}};
         m.era_score = 8;
         std::istringstream in(words({1, type, 1, 0, 0, 0, 1, UINT32_MAX, 123456}));
@@ -262,7 +262,7 @@ void restore() {
     check(&(bytes >> manager) == &bytes && bytes.get() == '!' && manager.GetMomentByID(-1) &&
           manager.GetMomentByID(-1)->GetExtraData(other_player) == 2 &&
           !events && !f.scores.GetPlayerCurrentScore(0), "load without replay");
-    Moment next(22, 0, {1, 1});
+    GameCore::Game::History::Moment next(22, 0, {1, 1});
     manager.HandleMoment(next);
     check(next.id == -1 && manager.GetMomentList().size() == 1 && !events,
           "cooldown reads restored turn");
@@ -299,7 +299,7 @@ void ranking() {
     auto& manager = f.manager;
     for (auto [type, actor] : Extra{{41, 1}, {42, 0}, {43, 1}, {44, 2}, {45, 0}, {46, 0}, {47, 2}}) {
         manager.definitions[type].era_score = 1;
-        Moment m(type, actor, PlotCoord::Default());
+        GameCore::Game::History::Moment m(type, actor, PlotCoord::Default());
         manager.HandleMoment(m);
     }
     manager.EditMomentByID(6)->era = 1;
@@ -314,11 +314,11 @@ void ranking() {
     check(PlayerMoments{0, 1}(rows[0]) && !PlayerMoments{0, 1}(rows[1]) &&
           rival(rows[0]) && !rival(rows[1]) && !rival(rows[3]) && !rival(rows[6]) &&
           GlobalMoments{1}(rows[6]) && !GlobalMoments{1}(rows[3]), "era and contact predicates");
-    std::vector<Moment> out(4);
+    std::vector<GameCore::Game::History::Moment> out(4);
     Id visits = 0;
-    manager.FindTopMoments(-1, out, [&](const Moment&) { ++visits; return true; });
+    manager.FindTopMoments(-1, out, [&](const GameCore::Game::History::Moment&) { ++visits; return true; });
     check(out.empty() && visits == 7, "nonpositive limit still visits all records");
-    manager.FindTopMoments(8, out, [](const Moment& m) { return m.type != 44; });
+    manager.FindTopMoments(8, out, [](const GameCore::Game::History::Moment& m) { return m.type != 44; });
     check(out.size() == 4 && out[0].id == 0 && out[1].id == 1 && out[2].id == 2 &&
           out[3].id == 6, "stable score ties, filtered, missing and negative definitions");
     manager.FindGlobalTopMoments(0, 2, out);
@@ -346,7 +346,7 @@ void archived(const char* path, std::streamoff offset, std::size_t length, Id co
     f.config.eras.clear();
     for (auto name : {"ERA_ANCIENT", "ERA_CLASSICAL", "ERA_MEDIEVAL", "ERA_RENAISSANCE",
                       "ERA_INDUSTRIAL", "ERA_MODERN", "ERA_ATOMIC", "ERA_INFORMATION", "ERA_FUTURE"})
-        f.config.eras.push_back({init::MakeHash(name), Id(f.config.eras.size() + 1)});
+        f.config.eras.push_back({GameCore::Utilities::MakeHash(name), Id(f.config.eras.size() + 1)});
     in >> f.manager;
     const auto& rows = f.manager.GetMomentList();
     check(in.tellg() == offset + std::streamoff(length) && rows.size() == Hash(count),

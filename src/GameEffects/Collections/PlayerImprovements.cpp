@@ -4,7 +4,7 @@
 #include "GameEffects/ExternalTypes.hpp"
 
 namespace GameEffects::Collections {
-namespace ev = c6::modifiers::events;
+namespace ev = Simulation::Modifiers::Events;
 
 // Linux XP2 RVA 0x23418a0
 const char* PlayerImprovements::GetTypeName() { return "COLLECTION_PLAYER_IMPROVEMENTS"; }
@@ -25,7 +25,7 @@ void PlayerImprovements::Disconnect() {
 }
 
 // Linux XP2 RVA 0x23418c0
-bool PlayerImprovements::GetItems(c6::modifiers::Objects& items) {
+bool PlayerImprovements::GetItems(Simulation::Modifiers::Objects& items) {
     const auto* owner = dynamic_cast<const ev::PlayerInterface*>(GetOwner().get());
     if (!owner) return false;
     const auto* player = owner->GetPlayer();
@@ -39,7 +39,7 @@ bool PlayerImprovements::GetItems(c6::modifiers::Objects& items) {
         const auto& tile = plots.plots.at(plot->index);
         if (tile.GetImprovementType() == -1 || tile.IsImprovementPillaged()) continue;
         items.push_back(ev::MakeObject(data_.objects,
-            ev::ImprovementReference(data_.objects.world, plot, tile.GetImprovementType())));
+            GameEffects::ImprovementReference(data_.objects.world, plot, tile.GetImprovementType())));
     }
     return true;
 }
@@ -53,35 +53,35 @@ bool PlayerImprovements::OnInitialize() {
     const auto player = owner->GetPlayerId();
     handles_[0] = signals.improvement_constructed.Subscribe(
         // Linux XP2 RVA 0x23fb9b0
-        [this, player](const c6::Map::Plot* plot, const c6::builder::Parameters& params) {
+        [this, player](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
             if (params.owner == player)
-                AddItem(ev::MakeObject(data_.objects, ev::ImprovementReference(data_.objects.world, plot, params.type)));
+                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, params.type)));
         });
     handles_[1] = signals.improvement_pillaged.Subscribe(
         // Linux XP2 RVA 0x23fbaf0
-        [this, player](const c6::Map::Plot* plot, int type) {
+        [this, player](const GameCore::Map::IInstance::Plot* plot, int type) {
             if (data_.objects.world.plots.at(plot->index).GetImprovementOwner() == player)
-                RemoveItem(ev::MakeObject(data_.objects, ev::ImprovementReference(data_.objects.world, plot, type)));
+                RemoveItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, type)));
         });
     handles_[2] = signals.improvement_repaired.Subscribe(
         // Linux XP2 RVA 0x23fbc40
-        [this, player](const c6::Map::Plot* plot, int type) {
+        [this, player](const GameCore::Map::IInstance::Plot* plot, int type) {
             if (data_.objects.world.plots.at(plot->index).GetImprovementOwner() == player)
-                AddItem(ev::MakeObject(data_.objects, ev::ImprovementReference(data_.objects.world, plot, type)));
+                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, type)));
         });
     handles_[3] = signals.improvement_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fbd90
-        [this, player](const c6::Map::Plot* plot, int previous, int type, bool pillaged) {
+        [this, player](const GameCore::Map::IInstance::Plot* plot, int previous, int type, bool pillaged) {
             if (player == previous && !pillaged)
-                RemoveItem(ev::MakeObject(data_.objects, ev::ImprovementReference(data_.objects.world, plot, type)));
+                RemoveItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, type)));
         });
     handles_[4] = signals.plot_annexed.Subscribe(
         // Linux XP2 RVA 0x23fbef0
-        [this, player](int, ev::City*, const c6::Map::Plot* plot, c6::WorkerCityID) {
+        [this, player](int, ev::City*, const GameCore::Map::IInstance::Plot* plot, Simulation::WorkerCityID) {
             if (data_.objects.world.plots.at(plot->index).GetImprovementOwner() != player) return;
             const auto& tile = data_.objects.plots.plots.at(plot->index);
             if (tile.GetImprovementType() != -1 && !tile.IsImprovementPillaged())
-                AddItem(ev::MakeObject(data_.objects, ev::ImprovementReference(data_.objects.world, plot, tile.GetImprovementType())));
+                AddItem(ev::MakeObject(data_.objects, GameEffects::ImprovementReference(data_.objects.world, plot, tile.GetImprovementType())));
         });
     return true;
 }

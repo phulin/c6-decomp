@@ -9,10 +9,10 @@ namespace GameCore::Lua {
 
 namespace {
 struct FaithState {
-    const c6::religion::GameReligion& rules;
-    c6::world::Religion& world;
-    c6::religion::FaithEffects& effects;
-    const c6::religion::FaithInputs* inputs;
+    const GameCore::Game::Religion& rules;
+    Simulation::World::Religion& world;
+    Simulation::Religion::FaithEffects& effects;
+    const Simulation::Religion::FaithInputs* inputs;
 };
 
 FaithState faithState(lua_State* L, Player::Religion* religion) {
@@ -51,7 +51,7 @@ int32_t IPlayerReligion::lSetHolyCity(lua_State* L) {
     auto* religion = GetInstance(L, 1);
     auto* city = Utility::GetCityInstance(L, 2);
     const auto state = faithState(L, religion);
-    auto* effects = dynamic_cast<c6::religion::FoundingEffects*>(&state.effects);
+    auto* effects = dynamic_cast<Simulation::Religion::FoundingEffects*>(&state.effects);
     if (!effects) return luaL_error(L, "Player has no founding effects.");
     religion->SetHolyCity(city ? &city->faith : nullptr, *effects);
     return 0;
@@ -62,7 +62,7 @@ int32_t IPlayerReligion::lChangeNumBeliefsEarned(lua_State* L) {
     auto* religion = GetInstance(L, 1);
     const int delta = int(lua_tointeger(L, 2));
     const auto state = faithState(L, religion);
-    auto* effects = dynamic_cast<c6::religion::FoundingEffects*>(&state.effects);
+    auto* effects = dynamic_cast<Simulation::Religion::FoundingEffects*>(&state.effects);
     if (!effects) return luaL_error(L, "Player has no founding effects.");
     religion->ChangeNumBeliefsEarned(delta, state.rules, *effects);
     return 0;
@@ -73,7 +73,7 @@ int32_t IPlayerReligion::lGetFaithYield(lua_State* L) {
     auto* religion = GetInstance(L, 1);
     const auto state = faithState(L, religion);
     if (!state.inputs) return luaL_error(L, "Player has no faith inputs.");
-    Args::pushValue(L, c6::FixedPointT<8>{religion->GetFaithYield(state.rules, *state.inputs)});
+    Args::pushValue(L, FixedPointT<8>{religion->GetFaithYield(state.rules, *state.inputs)});
     return 1;
 }
 
@@ -81,14 +81,14 @@ int32_t IPlayerReligion::lGetFaithYield(lua_State* L) {
 int32_t IPlayerReligion::lGetFaithBalance(lua_State* L) {
     auto* religion = GetInstance(L, 1);
     const auto state = faithState(L, religion);
-    Args::pushValue(L, c6::FixedPointT<8>{state.world.players.at(religion->id).GetFaithBalance()});
+    Args::pushValue(L, FixedPointT<8>{state.world.players.at(religion->id).GetFaithBalance()});
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdbf40
 int32_t IPlayerReligion::lSetFaithBalance(lua_State* L) {
     auto* religion = GetInstance(L, 1);
-    const auto value = Args::toValue<c6::FixedPointT<8>>(L, 2).raw;
+    const auto value = Args::toValue<FixedPointT<8>>(L, 2).raw;
     const auto state = faithState(L, religion);
     religion->SetFaithBalance(value, state.world, state.effects);
     return 0;
@@ -97,7 +97,7 @@ int32_t IPlayerReligion::lSetFaithBalance(lua_State* L) {
 // Linux XP2 RVA 0x2cdbf50
 int32_t IPlayerReligion::lChangeFaithBalance(lua_State* L) {
     auto* religion = GetInstance(L, 1);
-    const auto value = Args::toValue<c6::FixedPointT<8>>(L, 2).raw;
+    const auto value = Args::toValue<FixedPointT<8>>(L, 2).raw;
     const auto state = faithState(L, religion);
     religion->ChangeFaithBalance(value, state.world, state.effects);
     return 0;

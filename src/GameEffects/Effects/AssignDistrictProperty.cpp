@@ -19,28 +19,28 @@ AssignDistrictProperty::AssignDistrictProperty() = default;
 AssignDistrictProperty::~AssignDistrictProperty() = default;
 
 // Linux XP2 RVA 0x235d3b0
-bool AssignDistrictProperty::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
+bool AssignDistrictProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
-    m_Key = c6::initialization::MakeHash(arguments.GetStringValue("Key", "").c_str());
+    m_Key = GameCore::Utilities::MakeHash(arguments.GetStringValue("Key", "").c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x235d5c0
-bool AssignDistrictProperty::Apply(c6::DistrictWork& object) {
+bool AssignDistrictProperty::Apply(Simulation::DistrictWork& object) {
     auto& properties = object.EditDynamicProperties();
-    return c6::modifiers::property::write(properties, m_Key, m_Value, m_Value);
+    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value);
 }
 
 // Linux XP2 RVA 0x235d690
-bool AssignDistrictProperty::Remove(c6::DistrictWork& object) {
+bool AssignDistrictProperty::Remove(Simulation::DistrictWork& object) {
     auto& properties = object.EditDynamicProperties();
     if (m_RemoveValue.empty()) {
         properties.RemoveVariant(m_Key);
         return true;
     }
-    return c6::modifiers::property::write(properties, m_Key, m_Value, m_RemoveValue);
+    return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_RemoveValue);
 }
 
 } // namespace GameEffects::Effects

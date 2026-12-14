@@ -5,14 +5,14 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
-namespace c6::climate { struct Manager; }
+namespace GameCore::Game::Climate { struct Manager; }
 
 namespace GameCore::Lua {
 
 int GetFractalFlags(lua_State * L, int idx);
 bool HasFlag(lua_State * L, int idx, const char * flag);
 namespace climate {
-const c6::climate::Manager& GetSharedData(lua_State* L);
+const GameCore::Game::Climate::Manager& GetSharedData(lua_State* L);
 }
 void PushStorm(lua_State* L, const GameCore::Game::Climate::Storm* site);
 void PushDrought(lua_State* L, const GameCore::Game::Climate::Drought* site);
@@ -30,7 +30,7 @@ int GetCurrentGameTurn(lua_State * L);
 // XP2 declaration 0x2ccbd40
 int PushRiverInfo(lua_State * L, unsigned int nWantRiver);
 namespace coastal_lowland {
-const c6::climate::Manager& GetSharedData(lua_State* L);
+const GameCore::Game::Climate::Manager& GetSharedData(lua_State* L);
 }
 const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(lua_State* L, GameCore::PlayerTypes ePlayer);
 bool GetOriginAndDestination(lua_State * L, int iFromIndex, GameCore::Player::CityID & kOrigin, GameCore::Player::CityID & kDestination);

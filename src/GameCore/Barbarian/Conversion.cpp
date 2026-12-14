@@ -10,29 +10,37 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
-using initialization::Id;
-using initialization::Hash;
-using initialization::WeightedChoice;
-using initialization::Step;
+using Initialization::Id;
+using Initialization::Hash;
+using Initialization::WeightedChoice;
+using Initialization::Step;
 } // namespace
 
+}
+
+namespace GameCore::Barbarian {
+
 // Linux XP2 RVA 0x2825f90
-const TribeName* BarbarianTribe::GetTribeNameReference(const BarbarianManager& manager) const {
+const Simulation::TribeName* Instance::GetTribeNameReference(const Manager& manager) const {
     return name < 0 || name >= std::ssize(manager.names) ? nullptr : &manager.names[name];
 }
 
 // Linux XP2 RVA 0x263ce60
-Id BarbarianTribe::GetConversionPoints() const { return conversion; }
+Simulation::Initialization::Id Instance::GetConversionPoints() const { return conversion; }
 
 // Linux XP2 RVA 0x28281d0
-void BarbarianTribe::SetConversionEnabled(TribeConversion& clans, bool enabled) {
+void Instance::SetConversionEnabled(Simulation::TribeConversion& clans, bool enabled) {
     if (enabled == IsConversionEnabled()) return;
     conversion = enabled ? 0 : -1;
     if (clans.validity_report)
         clans.validity_report(enabled ? 0x085098ebu : 0xb0c7744cu, camp, index);
 }
+
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2637840
 void TribeConversion::Reset() {
@@ -41,29 +49,37 @@ void TribeConversion::Reset() {
 }
 
 // Linux XP2 RVA 0x2708f40
-Id TribeConversion::GetConversionPointThreshold() const { return threshold; }
+Simulation::Initialization::Id TribeConversion::GetConversionPointThreshold() const { return threshold; }
 
-// Linux XP2 RVA 0x28284b0
-Id BarbarianTribe::GetConversionPercent(const TribeConversion& clans) const {
-    if (!clans.lifecycle.rules.active()) return 0;
-    const Id limit = clans.GetConversionPointThreshold();
-    return limit > 0 ? static_cast<Id>(static_cast<Hash>(conversion) * 100) / limit : 0;
 }
 
+namespace GameCore::Barbarian {
+
+// Linux XP2 RVA 0x28284b0
+Simulation::Initialization::Id Instance::GetConversionPercent(const Simulation::TribeConversion& clans) const {
+    if (!clans.lifecycle.rules.active()) return 0;
+    const Simulation::Initialization::Id limit = clans.GetConversionPointThreshold();
+    return limit > 0 ? static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(conversion) * 100) / limit : 0;
+}
+
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x263a460
-Id TribeConversion::CountConversionCandidatesAvailable() const {
-    return std::ranges::count(players.game.config.slots, 5, &initialization::Slot::status);
+Simulation::Initialization::Id TribeConversion::CountConversionCandidatesAvailable() const {
+    return std::ranges::count(players.game.config.slots, 5, &GameCore::Configuration::Player::Instance::status);
 }
 
 // Linux XP2 RVA 0x263a4e0
-bool TribeConversion::IsTribeValidCityLocation(const BarbarianTribe* tribe) const {
+bool TribeConversion::IsTribeValidCityLocation(const GameCore::Barbarian::Instance* tribe) const {
     if (!tribe) return false;
     const auto camp = tribe->GetCampLocation();
     return players.transfers.cities.IsValidFoundLocation(-1, camp.x, camp.y);
 }
 
 // Linux XP2 RVA 0x2637a90
-bool TribeConversion::CanTribeConvertToMinorCivNow(const BarbarianTribe* tribe) const {
+bool TribeConversion::CanTribeConvertToMinorCivNow(const GameCore::Barbarian::Instance* tribe) const {
     if (!IsTribeValidCityLocation(tribe)) return false;
     const auto camp = tribe->GetCampLocation();
     return players.transfers.cities.IsValidFoundLocation(-1, camp.x, camp.y);
@@ -82,14 +98,14 @@ void TribeConversion::InitializePostLoad() {
 }
 
 // Linux XP2 RVA 0x263aea0
-void TribeConversion::OnTribeCreated(const BarbarianTribe* tribe) {
+void TribeConversion::OnTribeCreated(const GameCore::Barbarian::Instance* tribe) {
     if (!tribe) return;
     RefreshAllTribeConversionValidity();
     if (created_log) created_log(tribe->GetTribeIndex());
 }
 
 // Linux XP2 RVA 0x263c710
-void TribeConversion::OnCityBuilt(const found_city::Record& city) {
+void TribeConversion::OnCityBuilt(const GameCore::City::Instance& city) {
     RefreshAllTribeConversionValidity();
     for (auto& tribe : lifecycle.rules.manager.tribes) {
         if (tribe.GetPlayerBribeTurnsRemaining(city.key.owner) > 0)
@@ -98,16 +114,16 @@ void TribeConversion::OnCityBuilt(const found_city::Record& city) {
 }
 
 // Linux XP2 RVA 0x263a190
-Id TribeConversion::GetCurrentEra() const {
+Simulation::Initialization::Id TribeConversion::GetCurrentEra() const {
     const auto era = eras.GetCurrentEra();
     return era == -1 || era == 0 ? eras.GetFirstEra() : era;
 }
 
 // Linux XP2 RVA 0x263a560
-void TribeConversion::PopulatePlayerStatsFromTribe(Id owner, const BarbarianTribe* tribe) {
+void TribeConversion::PopulatePlayerStatsFromTribe(Simulation::Initialization::Id owner, const GameCore::Barbarian::Instance* tribe) {
     const auto& manager = lifecycle.rules.manager;
     const auto type = tribe ? tribe->GetTribeType(manager) : -1;
-    Id melee = 0, ranged = 0, bombard = 0;
+    Simulation::Initialization::Id melee = 0, ranged = 0, bombard = 0;
     if (type != -1) {
         const auto& def = manager.types.at(type);
         const std::array units{tribe->FindBestAvailableUnit(manager, def.melee),
@@ -116,7 +132,7 @@ void TribeConversion::PopulatePlayerStatsFromTribe(Id owner, const BarbarianTrib
                                tribe->FindBestAvailableUnit(manager, def.support),
                                tribe->FindBestAvailableUnit(manager, def.siege),
                                tribe->FindBestAvailableUnit(manager, def.scout)};
-        for (Id id : units) {
+        for (Simulation::Initialization::Id id : units) {
             if (id == -1) continue;
             const auto& unit = manager.GetPlayer()->definitions.at(id);
             melee = std::max(melee, unit.combat);
@@ -131,15 +147,15 @@ void TribeConversion::PopulatePlayerStatsFromTribe(Id owner, const BarbarianTrib
 }
 
 // Linux XP2 RVA 0x2637ad0
-void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
+void TribeConversion::ConvertTribeToMinorCiv(GameCore::Barbarian::Instance* tribe) {
     auto& manager = lifecycle.rules.manager;
     if (!tribe || !tribe->GetTribeNameReference(manager)) return;
     const auto name = tribe->GetTribeNameType();
     auto& game = players.game;
     auto& slots = game.config.slots;
-    auto slot = std::ranges::find(slots, 5, &initialization::Slot::status);
+    auto slot = std::ranges::find(slots, 5, &GameCore::Configuration::Player::Instance::status);
     if (slot == slots.end()) return;
-    const auto owner = static_cast<Id>(slot - slots.begin());
+    const auto owner = static_cast<Simulation::Initialization::Id>(slot - slots.begin());
     const auto camp = tribe->GetCampLocation();
     if (!IsTribeValidCityLocation(tribe)) return;
     const auto* plot = game.map->GetPlot(camp);
@@ -147,7 +163,7 @@ void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
     slot->status = 1;
     if (slot_changed) slot_changed(owner);
     // XP2 passes the slot's handicap ID directly, without a global fallback.
-    game.ManagerInitializePlayer(owner, static_cast<Id>(slot->handicap));
+    game.ManagerInitializePlayer(owner, static_cast<Simulation::Initialization::Id>(slot->handicap));
     if (!game.players.at(owner).initialized) return;
     players.SetAlive(owner, true);
     game.SetLocation(owner, camp);
@@ -158,7 +174,7 @@ void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
     PopulatePlayerStatsFromTribe(owner, tribe);
     game.effects.Run(Step::player_signal, owner);
     auto* rules = game.components && game.components->rules
-        ? elimination::PlayerRules::Get(*game.components->rules) : nullptr;
+        ? GameCore::Rules::Players::Instance::Get(*game.components->rules) : nullptr;
     (rules ? *rules : players.rules).PlayerIntroduced(game, owner, 0xc6b5c993);
 
     tribe->ExpelForeignUnitsFromCamp(lifecycle);
@@ -184,9 +200,9 @@ void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
     game.effects.Run(Step::ai_post_load, owner);
     game.GetSignals().barbarian_tribe_converted_to_civ.Emit(tribe, owner);
     if (!game.visibility) throw std::logic_error("clan conversion requires player visibility");
-    for (Id id : game.lists.alive) {
+    for (Simulation::Initialization::Id id : game.lists.alive) {
         if (!game.visibility->GetVisibility(id).IsRevealed(camp)) continue;
-        contacts.Meet(id, owner, plot, unit_lifetime::empty);
+        contacts.Meet(id, owner, plot, UnitLifetime::empty);
         auto* reports = manager.clans->reports;
         if (game.processor.players.at(id).human && reports && reports->notify)
             reports->notify({0xada8bc3f, id, name, camp, owner});
@@ -195,13 +211,13 @@ void TribeConversion::ConvertTribeToMinorCiv(BarbarianTribe* tribe) {
 
 namespace {
 
-bool major_used(const initialization::Initializer& game, Hash civilization) {
-    return std::ranges::any_of(game.lists.ever_majors, [&](Id id) {
+bool major_used(const Initialization::Initializer& game, Simulation::Initialization::Hash civilization) {
+    return std::ranges::any_of(game.lists.ever_majors, [&](Simulation::Initialization::Id id) {
         const auto key = game.config.slots.at(id).civilization;
-        if (key == initialization::none) return false;
+        if (key == Initialization::none) return false;
         const auto& definitions = game.config.civilizations;
         const auto match = definitions.find(civilization);
-        return match != definitions.end() && (key == civilization || key == static_cast<Hash>(match->second));
+        return match != definitions.end() && (key == civilization || key == static_cast<Simulation::Initialization::Hash>(match->second));
     });
 }
 
@@ -212,9 +228,9 @@ void TribeConversion::RebuildUniqueUnitClaimList() {
     const auto& manager = lifecycle.rules.manager;
     auto& claims = manager.clans->unique_claims;
     claims.clear();
-    const auto excluded = initialization::MakeHash("TRAIT_BARBARIAN");
+    const auto excluded = GameCore::Utilities::MakeHash("TRAIT_BARBARIAN");
     const auto& units = manager.GetPlayer()->definitions;
-    for (Id i = 0; i < std::ssize(units); ++i) {
+    for (Simulation::Initialization::Id i = 0; i < std::ssize(units); ++i) {
         const auto trait = units[i].trait_hash;
         if (!trait || *trait == excluded) continue;
         for (auto [civilization, key] : civilization_traits) {
@@ -229,7 +245,7 @@ void TribeConversion::OnGameStarted() {
 }
 
 // Linux XP2 RVA 0x2639c20
-bool TribeConversion::IsUnitAllowedByTribeData(const BarbarianTribe* tribe, Id unit) const {
+bool TribeConversion::IsUnitAllowedByTribeData(const GameCore::Barbarian::Instance* tribe, Simulation::Initialization::Id unit) const {
     const auto& manager = lifecycle.rules.manager;
     const auto type = tribe ? tribe->GetTribeType(manager) : -1;
     if (type == -1 || !manager.GetPlayer()) return false;
@@ -248,7 +264,7 @@ bool TribeConversion::IsUnitAllowedByTribeData(const BarbarianTribe* tribe, Id u
     }
     const auto& rosters = players.transfers.cities.grants.players;
     auto it = rosters.find(npc.id);
-    Id count = 0;
+    Simulation::Initialization::Id count = 0;
     if (it != rosters.end()) {
         for (const auto& [key, record] : it->second.units)
             if (record.GetBarbarianTribeIndex() == index && record.type == unit) ++count;
@@ -257,14 +273,14 @@ bool TribeConversion::IsUnitAllowedByTribeData(const BarbarianTribe* tribe, Id u
 }
 
 // Linux XP2 RVA 0x2639b50
-bool TribeConversion::CanTribeTrainUnit(const BarbarianTribe* tribe, Id unit) const {
+bool TribeConversion::CanTribeTrainUnit(const GameCore::Barbarian::Instance* tribe, Simulation::Initialization::Id unit) const {
     if (!tribe || unit == -1) return false;
     return lifecycle.rules.manager.clans->GetUniqueUnitClaimTribe(unit) == tribe->GetTribeIndex() ||
            IsUnitAllowedByTribeData(tribe, unit);
 }
 
 // Linux XP2 RVA 0x26aea90
-Id TribeConversion::GetUnitEraAvailable(Id unit) const {
+Simulation::Initialization::Id TribeConversion::GetUnitEraAvailable(Simulation::Initialization::Id unit) const {
     if (unit == -1) return -1;
     const auto& def = lifecycle.rules.manager.GetPlayer()->definitions.at(unit);
     if (def.tech != -1) return eras.technologies.definitions.at(def.tech).era;
@@ -273,7 +289,7 @@ Id TribeConversion::GetUnitEraAvailable(Id unit) const {
 }
 
 // Linux XP2 RVA 0x2639ff0
-bool TribeConversion::CanTribeClaimUniqueUnit(const BarbarianTribe* tribe, Id unit) const {
+bool TribeConversion::CanTribeClaimUniqueUnit(const GameCore::Barbarian::Instance* tribe, Simulation::Initialization::Id unit) const {
     if (!tribe || unit == -1) return false;
     const auto& manager = lifecycle.rules.manager;
     const auto& units = manager.GetPlayer()->definitions;
@@ -291,24 +307,24 @@ bool TribeConversion::CanTribeClaimUniqueUnit(const BarbarianTribe* tribe, Id un
     if (available == -1) return false;
     const auto current = GetCurrentEra();
     const auto& rows = players.game.config.eras;
-    return static_cast<Hash>(available) >= rows.size() || static_cast<Hash>(current) >= rows.size() ||
+    return static_cast<Simulation::Initialization::Hash>(available) >= rows.size() || static_cast<Simulation::Initialization::Hash>(current) >= rows.size() ||
            rows[available].chronology <= rows[current].chronology;
 }
 
 // Linux XP2 RVA 0x2639fa0
-Id TribeConversion::CountTribeUniqueUnitClaims(Id index) const {
+Simulation::Initialization::Id TribeConversion::CountTribeUniqueUnitClaims(Simulation::Initialization::Id index) const {
     return std::ranges::count(lifecycle.rules.manager.clans->unique_claims, index, &UniqueUnitClaim::tribe);
 }
 
 // Linux XP2 RVA 0x263a510
-void TribeConversion::ClearTribeUniqueUnitClaim(Id unit) {
+void TribeConversion::ClearTribeUniqueUnitClaim(Simulation::Initialization::Id unit) {
     for (auto& row : lifecycle.rules.manager.clans->unique_claims) {
         if (row.unit == unit) row.tribe = row.turn = -1;
     }
 }
 
 // Linux XP2 RVA 0x263a1c0
-void TribeConversion::TribeClaimUniqueUnit(Id tribe, Id claim) {
+void TribeConversion::TribeClaimUniqueUnit(Simulation::Initialization::Id tribe, Simulation::Initialization::Id claim) {
     auto& manager = lifecycle.rules.manager;
     auto& rows = manager.clans->unique_claims;
     if (tribe < 0 || claim < 0 || claim >= std::ssize(rows)) return;
@@ -320,7 +336,7 @@ void TribeConversion::TribeClaimUniqueUnit(Id tribe, Id claim) {
 }
 
 // Linux XP2 RVA 0x26380f0
-Id TribeConversion::SelectNextTribeToClaimUniqueUnit() {
+Simulation::Initialization::Id TribeConversion::SelectNextTribeToClaimUniqueUnit() {
     auto& manager = lifecycle.rules.manager;
     std::vector<WeightedChoice> choices;
     for (const auto& tribe : manager.tribes) {
@@ -329,32 +345,32 @@ Id TribeConversion::SelectNextTribeToClaimUniqueUnit() {
         choices.push_back({index, std::max(0, 100 / (CountTribeUniqueUnitClaims(index) + 1))});
     }
     if (choices.empty()) return -1;
-    const Id index = players.transfers.cities.grants.ChooseByWeight(choices);
+    const Simulation::Initialization::Id index = players.transfers.cities.grants.ChooseByWeight(choices);
     return manager.GetTribe(index) ? index : -1;
 }
 
 // Linux XP2 RVA 0x2638250
-bool TribeConversion::AttemptTribeClaimUniqueUnit(const BarbarianTribe& tribe) {
+bool TribeConversion::AttemptTribeClaimUniqueUnit(const GameCore::Barbarian::Instance& tribe) {
     const auto& manager = lifecycle.rules.manager;
     const auto& units = manager.GetPlayer()->definitions;
-    Id melee = 0, ranged = 0;
-    for (Id i = 0; i < std::ssize(units); ++i) {
+    Simulation::Initialization::Id melee = 0, ranged = 0;
+    for (Simulation::Initialization::Id i = 0; i < std::ssize(units); ++i) {
         if (!manager.CanTribeTrainUnitNow(tribe.GetTribeIndex(), i)) continue;
         melee = std::max(melee, units[i].combat);
         ranged = std::max(ranged, units[i].ranged_combat);
     }
     if (ranged <= 0 || melee <= 0) return false;
-    const Hash percent = static_cast<Hash>(strength_range) + 100;
-    melee = static_cast<Id>(melee * percent) / 100;
-    ranged = static_cast<Id>(ranged * percent) / 100;
+    const Simulation::Initialization::Hash percent = static_cast<Simulation::Initialization::Hash>(strength_range) + 100;
+    melee = static_cast<Simulation::Initialization::Id>(melee * percent) / 100;
+    ranged = static_cast<Simulation::Initialization::Id>(ranged * percent) / 100;
     std::vector<WeightedChoice> choices;
     const auto& claims = manager.clans->unique_claims;
-    for (Id i = 0; i < std::ssize(claims); ++i) {
+    for (Simulation::Initialization::Id i = 0; i < std::ssize(claims); ++i) {
         const auto& row = claims[i];
         if (row.unit == -1 || row.tribe >= 0 || !CanTribeClaimUniqueUnit(&tribe, row.unit)) continue;
         const auto& def = units[row.unit];
         if (def.combat > melee || def.ranged_combat > ranged) continue;
-        const Id gap = static_cast<Id>(static_cast<Hash>(melee) - def.combat);
+        const Simulation::Initialization::Id gap = static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(melee) - def.combat);
         choices.push_back({i, std::max(gap, def.ranged_combat > 0 ? ranged - def.ranged_combat : 0)});
     }
     if (choices.empty()) return false;
@@ -380,7 +396,7 @@ void TribeConversion::DoTurnActivate(bool first) {
         }
     }
     const auto interval = grants.AdjustForGameSpeed(standard_claim_interval);
-    turns_since_claim = static_cast<Id>(static_cast<Hash>(turns_since_claim) + 1);
+    turns_since_claim = static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(turns_since_claim) + 1);
     if (turns_since_claim >= interval) {
         const auto index = SelectNextTribeToClaimUniqueUnit();
         if (index >= 0 && AttemptTribeClaimUniqueUnit(*manager.GetTribe(index))) turns_since_claim = 0;
@@ -396,20 +412,20 @@ void TribeConversion::Bind() {
         throw std::invalid_argument("clan conversion requires one game and a clans manager");
     manager.clans->activate = [this](bool first) { DoTurnActivate(first); };
     manager.clans->game_started = [this] { OnGameStarted(); };
-    manager.clans->can_train = [this](const BarbarianTribe& tribe, Id unit) {
+    manager.clans->can_train = [this](const GameCore::Barbarian::Instance& tribe, Simulation::Initialization::Id unit) {
         return CanTribeTrainUnit(&tribe, unit);
     };
     if (!lifecycle.rules.active()) return;
     auto& created = manager.tribe_created;
-    created = [this, prior = std::move(created)](BarbarianTribe& tribe) {
+    created = [this, prior = std::move(created)](GameCore::Barbarian::Instance& tribe) {
         if (prior) prior(tribe);
         OnTribeCreated(&tribe);
     };
     auto& signal = cities.dispatch;
-    signal = [this, prior = std::move(signal)](found_city::Step step, found_city::Record* city, Unit* unit, Id plot) {
+    signal = [this, prior = std::move(signal)](FoundCity::Step step, GameCore::City::Instance* city, Unit* unit, Simulation::Initialization::Id plot) {
         if (prior) prior(step, city, unit, plot);
-        if (step == found_city::Step::created) OnCityBuilt(*city);
+        if (step == FoundCity::Step::created) OnCityBuilt(*city);
     };
 }
 
-} // namespace c6
+} // namespace Simulation

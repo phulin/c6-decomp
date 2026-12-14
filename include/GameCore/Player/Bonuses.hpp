@@ -8,10 +8,10 @@
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Player/Stats.hpp"
 
-namespace c6::policies { struct PlayerPolicies; }
-namespace c6::found_city { struct Player; }
+namespace Simulation::Policies { struct PlayerPolicies; }
+namespace Simulation::FoundCity { struct Player; }
 
-namespace c6::player_effects {
+namespace Simulation::PlayerEffects {
 
 struct BonusArguments {
     Id amount_q8 = 0, district = -1, project = -1, promotion_class = -1;
@@ -30,12 +30,12 @@ struct DistrictSite {
 };
 
 struct Bonuses {
-    Player& player;
+    GameCore::Player::Instance& player;
     Id great_person_favor = 0;
     // Government bonus definitions in collection order, with their signed flat amounts.
     struct FlatBonus { Hash hash; Id amount = 0; };
     std::vector<FlatBonus> flat{};
-    const policies::PlayerPolicies* policies = nullptr;
+    const Policies::PlayerPolicies* policies = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
     void Initialize(std::span<const Hash> definitions);
     void Reset(std::span<const Hash> definitions);
@@ -73,26 +73,30 @@ struct Bonuses {
     bool GetDistrictAddNavalUnits(Id district) const;
 };
 
+}
+
+namespace GameCore::Player {
+
 // Factories run before XP2 assigns the owning player. Bind its existing
 // gameplay state when the player starts, retaining the loaded definition order.
-struct BonusComponent final : components::PlayerComponent {
-    initialization::Initializer& game;
-    std::span<const Hash> definitions;
-    std::optional<Bonuses> state{};
-    std::vector<Bonuses::FlatBonus> initial_flat{};
-    BonusComponent(initialization::Initializer&, std::span<const Hash>);
-    static void Register(components::PlayerManager&, const char*, components::Factory);
-    static std::unique_ptr<BonusComponent> Create(initialization::Initializer&, std::span<const Hash>);
-    void InitializePlayer(Id id) override;
+struct Bonuses final : GameCore::Player::Component::IInstance {
+    Simulation::Initialization::Initializer& game;
+    std::span<const Simulation::PlayerEffects::Hash> definitions;
+    std::optional<Simulation::PlayerEffects::Bonuses> state{};
+    std::vector<Simulation::PlayerEffects::Bonuses::FlatBonus> initial_flat{};
+    Bonuses(Simulation::Initialization::Initializer&, std::span<const Simulation::PlayerEffects::Hash>);
+    static void Register(Simulation::Components::PlayerManager&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Bonuses> Create(Simulation::Initialization::Initializer&, std::span<const Simulation::PlayerEffects::Hash>);
+    void InitializePlayer(Simulation::PlayerEffects::Id id) override;
     void ResetPlayer() override;
     void Uninitialize() override;
 
-    static const BonusComponent* Get(const components::PlayerManager&, Id);
-    static const BonusComponent* Get(const components::PlayerManager&, const components::PlayerComponents*);
-    static const BonusComponent* Get(const components::PlayerManager&, const components::PlayerComponents&);
-    static BonusComponent* Edit(components::PlayerManager&, Id);
-    static BonusComponent* Edit(components::PlayerManager&, components::PlayerComponents*);
-    static BonusComponent* Edit(components::PlayerManager&, components::PlayerComponents&);
+    static const Bonuses* Get(const Simulation::Components::PlayerManager&, Simulation::PlayerEffects::Id);
+    static const Bonuses* Get(const Simulation::Components::PlayerManager&, const GameCore::Player::IInstance*);
+    static const Bonuses* Get(const Simulation::Components::PlayerManager&, const GameCore::Player::IInstance&);
+    static Bonuses* Edit(Simulation::Components::PlayerManager&, Simulation::PlayerEffects::Id);
+    static Bonuses* Edit(Simulation::Components::PlayerManager&, GameCore::Player::IInstance*);
+    static Bonuses* Edit(Simulation::Components::PlayerManager&, GameCore::Player::IInstance&);
 
 public:
     // XP2 declaration 0x2a56710
@@ -102,13 +106,17 @@ public:
     GameCore::Player::Bonuses & Assign(const GameCore::Player::Bonuses & rhs);
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::PlayerEffects {
+
 // The host owns the city creation, influence and reporting services.
 struct PlayerEvents {
     Bonuses& bonuses;
-    const found_city::Player& cities;
-    score::Player& trade;
-    stats::Stats& stats;
-    const stats::Training& training;
+    const FoundCity::Player& cities;
+    Score::Player& trade;
+    GameCore::Player::Stats& stats;
+    const Stats::Training& training;
     Economic speed{100};
     std::function<void(Id target)> give_token{};
     std::function<void(Id city, Id type, PlotCoord location, Id formation, bool)> create_unit{};
@@ -125,13 +133,17 @@ struct PlayerEvents {
     void OnGreatPersonCreated(const Id* owner) const;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2431c50
 struct AdjustFlatBonus {
-    Id amount = 0;
-    Hash bonus = 0;
-    bool Initialize(Id amount_q8 = 0, const std::string& bonus_type = {});
-    bool Apply(Bonuses&) const;
-    bool Remove(Bonuses&) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    Simulation::PlayerEffects::Hash bonus = 0;
+    bool Initialize(Simulation::PlayerEffects::Id amount_q8 = 0, const std::string& bonus_type = {});
+    bool Apply(Simulation::PlayerEffects::Bonuses&) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses&) const;
 
 public:
     static const char * GetTypeName();
@@ -142,10 +154,10 @@ public:
 
 // Linux XP2 RVA 0x2431fe0
 struct AdjustPlayerCityTiles {
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
 
 public:
     static const char * GetTypeName();
@@ -157,10 +169,10 @@ public:
 // Linux XP2 RVA 0x24365a0 0x24365d0
 struct AdjustUnitPillageDistrictModifier {
     std::shared_ptr<const void> context{};
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
 
 public:
     static const char * GetTypeName();
@@ -171,10 +183,10 @@ public:
 
 // Linux XP2 RVA 0x24365f0
 struct AdjustUnitPillageImprovementModifier {
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
 
 public:
     static const char * GetTypeName();
@@ -185,10 +197,10 @@ public:
 
 // Linux XP2 RVA 0x2437e80
 struct AdjustPlayerHealingFromDispersal {
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
 
 public:
     static const char * GetTypeName();
@@ -199,10 +211,10 @@ public:
 
 // Linux XP2 RVA 0x2438b00
 struct FoundForeignContinentCityTradeRouteCapacity {
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
     bool SupportsRemove() const;
 
 public:
@@ -214,10 +226,10 @@ public:
 
 // Linux XP2 RVA 0x2438b20
 struct GoldenAgeTradeRouteCapacity {
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
     bool SupportsRemove() const;
 
 public:
@@ -229,10 +241,10 @@ public:
 
 // Linux XP2 RVA 0x2438b80
 struct GrantInfluenceTokenLevyMilitary {
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses&) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses&) const;
     bool SupportsRemove() const;
 
 public:
@@ -244,10 +256,10 @@ public:
 
 // Linux XP2 RVA 0x2437e60
 struct AdjustPlayerGreatPersonFavorModifier {
-    Id amount = 0;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
     bool SupportsRemove() const;
 
 public:
@@ -260,9 +272,9 @@ public:
 // Linux XP2 RVA 0x2434430
 struct GrantCombatAdjacency {
     bool enable = false;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses&) const;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses&) const;
     bool SupportsRemove() const;
 
 public:
@@ -274,10 +286,10 @@ public:
 
 // Linux XP2 RVA 0x2437830
 struct AdjustDistrictAddNavalUnit {
-    Id district = -1;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id district = -1;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
     bool SupportsRemove() const;
 
 public:
@@ -289,10 +301,10 @@ public:
 
 // Linux XP2 RVA 0x2438300
 struct AdjustSettledForeignContinentUnitClass {
-    Id promotion = -1;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id promotion = -1;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
     bool SupportsRemove() const;
 
 public:
@@ -304,10 +316,10 @@ public:
 
 // Linux XP2 RVA 0x2437d60
 struct AdjustPlayerCapital {
-    Id district = -1, project = -1;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    Simulation::PlayerEffects::Id district = -1, project = -1;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
 
 public:
     static const char * GetTypeName();
@@ -319,9 +331,9 @@ public:
 // Linux XP2 RVA 0x24385d0
 struct AdjustUnitIgnoreStrategicResourceLevied {
     bool ignore = false;
-    bool Initialize(const BonusArguments& args);
-    bool Apply(Bonuses& target) const;
-    bool Remove(Bonuses& target) const;
+    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
+    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
+    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
 
 public:
     static const char * GetTypeName();
@@ -330,4 +342,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::player_effects
+} // namespace GameEffects::Effects

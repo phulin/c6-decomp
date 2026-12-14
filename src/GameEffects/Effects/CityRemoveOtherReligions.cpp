@@ -11,22 +11,22 @@ const char* CityRemoveOtherReligions::GetTypeName() { return "EFFECT_CITY_REMOVE
 void CityRemoveOtherReligions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24d33a0
-CityRemoveOtherReligions::CityRemoveOtherReligions(c6::modifiers::WorldBindings& bindings)
+CityRemoveOtherReligions::CityRemoveOtherReligions(Simulation::Modifiers::WorldBindings& bindings)
     : data_(bindings) {}
 
 // Linux XP2 RVA 0x2433c00
 CityRemoveOtherReligions::~CityRemoveOtherReligions() = default;
 
 // Linux XP2 RVA 0x235f2c0
-bool CityRemoveOtherReligions::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool CityRemoveOtherReligions::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_Amount = args.GetNumericValue("Amount", 0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x235f340
-bool CityRemoveOtherReligions::Apply(c6::found_city::Record& city) {
+bool CityRemoveOtherReligions::Apply(GameCore::City::Instance& city) {
     auto& game = data_.terrain.world.build.game;
     const auto* owner = game.grants.game.GetPlayer(city.GetOwner());
     const auto* religion = owner ? owner->GetReligion() : nullptr;
@@ -37,7 +37,7 @@ bool CityRemoveOtherReligions::Apply(c6::found_city::Record& city) {
 }
 
 // Linux XP2 RVA 0x235f3b0
-bool CityRemoveOtherReligions::Remove(c6::found_city::Record& city) {
+bool CityRemoveOtherReligions::Remove(GameCore::City::Instance& city) {
     auto& game = data_.terrain.world.build.game;
     const auto* owner = game.grants.game.GetPlayer(city.GetOwner());
     const auto* religion = owner ? owner->GetReligion() : nullptr;

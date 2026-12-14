@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace c6::message_stream {
+namespace Simulation::MessageStream {
 
 // Linux little-endian fields in ordinary message bodies. Strings, arrays,
 // object tables and the transport envelope are separate.
@@ -38,15 +38,15 @@ std::istream& Read(std::istream& input, T& value) {
 }
 
 // Linux XP2 RVA 0x2c9ac60
-inline std::ostream& Write(std::ostream& output, const NotificationTarget& component) {
+inline std::ostream& Write(std::ostream& output, const GameCore::Player::ComponentID& component) {
     Write(output, component.owner);
     Write(output, component.type);
     return Write(output, component.id);
 }
 
 // Linux XP2 RVA 0x2c9acc0
-inline std::istream& Read(std::istream& input, NotificationTarget& component) {
-    NotificationTarget next;
+inline std::istream& Read(std::istream& input, GameCore::Player::ComponentID& component) {
+    GameCore::Player::ComponentID next;
     Read(input, next.owner);
     Read(input, next.type);
     Read(input, next.id);
@@ -82,4 +82,4 @@ void SetFromBuffer(std::istream& in, const Codec& codec, Message& message) {
     codec.SetFromBufferBody(in, message);
 }
 
-} // namespace c6::message_stream
+} // namespace Simulation::MessageStream

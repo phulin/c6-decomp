@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CommemorationType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void CommemorationType::SetCategoryDescription(const char* categoryDescription) 
 // Linux XP2 RVA 0x21f05f0
 void CommemorationType::SetCommemorationType(const char* commemorationType) {
     m_CommemorationType = commemorationType ? commemorationType : "";
-    m_CommemorationTypeHash = commemorationType ? c6::initialization::MakeHash(commemorationType) : 0;
+    m_CommemorationTypeHash = commemorationType ? GameCore::Utilities::MakeHash(commemorationType) : 0;
 }
 
 // Linux XP2 RVA 0x21f0630

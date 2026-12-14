@@ -7,14 +7,14 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
-namespace c6::deals { class Manager; }
-namespace c6::elimination { struct World; }
-namespace c6::messages { struct PauseState; }
-namespace c6::wonders { struct World; }
-namespace c6::yield_monitor { struct Context; }
-namespace c6 { struct ZoningDefinition; }
+namespace GameCore::Diplomacy::Deal { class Manager; }
+namespace Simulation::Elimination { struct World; }
+namespace Simulation::Messages { struct PauseState; }
+namespace Simulation::Wonders { struct World; }
+namespace Simulation::YieldMonitor { struct Context; }
+namespace Simulation { struct ZoningDefinition; }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Each delegated record is unframed. Its owner must consume or produce the
 // complete body using the same stream as the surrounding Game or Context.
@@ -37,8 +37,8 @@ enum class RestoreStep {
     startup_achievements, startup_summary
 };
 
-void UninitializeAutoplay(Autoplay&);
-void UninitializeProcessor(Processor&);
+void UninitializeAutoplay(GameCore::Game::Autoplay::Manager&);
+void UninitializeProcessor(GameCore::Phase::Processor&);
 
 struct RuleStream {
     Hash placement_version = 0; // Used when placement rules are not registered.
@@ -47,26 +47,26 @@ struct RuleStream {
     static void WritePlacement(std::ostream&);
     static void ReadPlacement(std::istream&, Hash& version);
     void Write(std::ostream&) const;
-    void Read(std::istream&, components::Game*);
+    void Read(std::istream&, Components::Game*);
 };
 
 struct GameStream {
     Initializer& game;
     TurnEffects& turns;
-    messages::PauseState& pause;
-    deals::Manager& deals; // Initialize via Step::deals, just as on a new game.
+    Messages::PauseState& pause;
+    GameCore::Diplomacy::Deal::Manager& deals; // Initialize via Step::deals, just as on a new game.
     Initializer::PlayerWriter write_player{};
     Initializer::PlayerReader read_player{};
     std::function<void(GameRecord, std::ostream&)> write{};
     std::function<void(GameRecord, std::istream&)> read{};
     std::function<void(RestoreStep)> run{};
     // External GlobalAi query. A missing leader triggers cleanup, never a choice.
-    std::function<Id(const Player&)> leader_type{};
-    elimination::World* elimination = nullptr;
-    wonders::World* plots = nullptr;
+    std::function<Id(const GameCore::Player::Instance&)> leader_type{};
+    Elimination::World* elimination = nullptr;
+    Wonders::World* plots = nullptr;
     std::span<const ZoningDefinition> districts{};
     RuleStream rules{};
-    yield_monitor::Context* monitor = nullptr;
+    YieldMonitor::Context* monitor = nullptr;
 
     void Uninitialize();
     void Reset();
@@ -78,8 +78,8 @@ std::istream& operator>>(std::istream&, GameStream&);
 struct IndexSerializer {
     Id version = 1;
     Id yield_count = 0;
-    plot_yield::YieldTypes yield_types{};
-    void Initialize(plot_yield::Definitions&);
+    PlotYield::YieldTypes yield_types{};
+    void Initialize(GameCore::AI::ValueManager&);
     void Initialize();
     void InitializePostLoad();
     void SaveVersion(std::ostream&) const;
@@ -101,9 +101,9 @@ struct ContextTrailers {
     std::vector<Hash> dido_continents;
     std::vector<Id> units_trained, cities_conquered, carbon_recaptures, nobel_bits;
     struct ComponentOrder {
-        bool operator()(NotificationTarget a, NotificationTarget b) const { return a.GetBits() < b.GetBits(); }
+        bool operator()(GameCore::Player::ComponentID a, GameCore::Player::ComponentID b) const { return a.GetBits() < b.GetBits(); }
     };
-    std::map<NotificationTarget, Hash, ComponentOrder> pillaged_districts;
+    std::map<GameCore::Player::ComponentID, Hash, ComponentOrder> pillaged_districts;
     std::vector<Id> plague_doctors;
     bool comet_strike = false;
     Id cities_lost_in_dark_age = 0, tech_boosts_past_era = 0;
@@ -114,27 +114,31 @@ struct ContextTrailers {
     std::ostream& WriteAchievements(std::ostream&) const;
 };
 
-struct ContextStream {
-    GameStream& stream;
-    IndexSerializer indices{};
+}
+
+namespace GameCore::Context {
+
+struct Instance {
+    Simulation::Initialization::GameStream& stream;
+    Simulation::Initialization::IndexSerializer indices{};
     bool scripting = true, achievements = true;
     bool loading = false;
-    ContextTrailers trailers{};
+    Simulation::Initialization::ContextTrailers trailers{};
     using Connection = std::unique_ptr<Database::IDatabaseConnection1>;
     bool m_Initialized = false;
     Connection m_pConfigurationDatabase{}, m_pGameplayDatabase{};
     std::unique_ptr<GameCore::Definition::Repository> m_pkDefinitions{};
-    std::unique_ptr<capabilities::Manager> m_pkCapabilities{};
-    std::unique_ptr<TagRepository> m_pkTags{};
-    capabilities::Manager* previous_capabilities = nullptr;
-    ~ContextStream();
+    std::unique_ptr<GameCore::Game::Capabilities::Manager> m_pkCapabilities{};
+    std::unique_ptr<GameCore::Tag::Repository> m_pkTags{};
+    GameCore::Game::Capabilities::Manager* previous_capabilities = nullptr;
+    ~Instance();
     [[nodiscard]] bool IsLoading() const;
     void SetLoadingState(bool);
     void InitializeExistingGame();
-    [[nodiscard]] Metadata MakeMetaData() const;
-    [[nodiscard]] Id ReadMetaData(const Metadata&) const;
-    Id Write(std::ostream&) const;
-    Id Read(std::istream&);
+    [[nodiscard]] Simulation::Initialization::Metadata MakeMetaData() const;
+    [[nodiscard]] Simulation::Initialization::Id ReadMetaData(const Simulation::Initialization::Metadata&) const;
+    Simulation::Initialization::Id Write(std::ostream&) const;
+    Simulation::Initialization::Id Read(std::istream&);
 
 public:
     const GameCore::Configuration::Game::Instance & GetConfiguration();
@@ -202,4 +206,4 @@ private:
     void DetachCapabilities();
 };
 
-} // namespace c6::initialization
+} // namespace GameCore::Context

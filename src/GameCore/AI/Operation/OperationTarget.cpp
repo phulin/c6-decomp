@@ -54,7 +54,7 @@ AutoVariableString OperationTarget::toString() const {
 
 // Linux XP2 RVA 0x215e040
 OperationTarget::OperationTarget()
-    : Enemy{-1}, TargetType{-1}, Location(c6::PlotCoord::Default()), Rally(c6::PlotCoord::Default()) {}
+    : Enemy{-1}, TargetType{-1}, Location(Simulation::PlotCoord::Default()), Rally(Simulation::PlotCoord::Default()) {}
 
 // XP2 pending 0x216d740
 GameCore::AI::Operation::OperationTarget & OperationTarget::operator=(GameCore::AI::Operation::OperationTarget &&) {

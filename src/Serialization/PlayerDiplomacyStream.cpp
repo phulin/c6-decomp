@@ -10,13 +10,13 @@
 #include <bit>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
 using In = std::istream;
 using Out = std::ostream;
 using Hashes = PlayerDiplomacyStream::Hashes;
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 constexpr Id version = 50, board_version = 13;
 constexpr unsigned cause_order[]{4, 0, 2, 3, 1, 5, 6, 7, 8};
 
@@ -132,13 +132,13 @@ In& insert_pairs(In& in, std::map<Hash, V>& rows, auto decode) {
 } // namespace
 
 // Linux XP2 RVA 0x2a9bca0
-Out& PlayerDiplomacyStream::WriteVisibility(Out& out, const diplomacy::VisibilityAddition& row) const {
+Out& PlayerDiplomacyStream::WriteVisibility(Out& out, const Diplomacy::VisibilityAddition& row) const {
     put(out, version, row.amount, hash(visibility_sources, row.source), row.origin);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9bcf0
-In& PlayerDiplomacyStream::ReadVisibility(In& in, diplomacy::VisibilityAddition& row) const {
+In& PlayerDiplomacyStream::ReadVisibility(In& in, Diplomacy::VisibilityAddition& row) const {
     take(in);
     Read(in, row.amount);
     row.source = index(visibility_sources, take<Hash>(in));
@@ -170,13 +170,13 @@ In& PlayerDiplomacyStream::ReadOldPromise(In& in, OldPromise& row) {
 }
 
 // Linux XP2 RVA 0x2a9be20
-Out& PlayerDiplomacyStream::WritePromise(Out& out, const diplomacy::PromiseData& row) {
+Out& PlayerDiplomacyStream::WritePromise(Out& out, const GameCore::Player::PromiseData& row) {
     put(out, version, row.turn, row.refused, row.broken, row.reported, row.repeated, row.broken_turn);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9be90
-In& PlayerDiplomacyStream::ReadPromise(In& in, diplomacy::PromiseData& row) {
+In& PlayerDiplomacyStream::ReadPromise(In& in, GameCore::Player::PromiseData& row) {
     const auto saved = take(in);
     get(in, row.turn, row.refused, row.broken);
     since(in, saved, 43, row.reported);
@@ -185,12 +185,12 @@ In& PlayerDiplomacyStream::ReadPromise(In& in, diplomacy::PromiseData& row) {
 }
 
 // Linux XP2 RVA 0x2a9bf40
-Out& PlayerDiplomacyStream::WriteIncursion(Out& out, const diplomacy::IncursionData& row) {
+Out& PlayerDiplomacyStream::WriteIncursion(Out& out, const GameCore::Player::IncursionData& row) {
     return Write(out, row.turn);
 }
 
 // Linux XP2 RVA 0x2a9bf50
-In& PlayerDiplomacyStream::ReadIncursion(In& in, diplomacy::IncursionData& row) {
+In& PlayerDiplomacyStream::ReadIncursion(In& in, GameCore::Player::IncursionData& row) {
     return Read(in, row.turn);
 }
 
@@ -212,26 +212,26 @@ In& PlayerDiplomacyStream::ReadCauses(In& in, Causes& row) {
 }
 
 // Linux XP2 RVA 0x2a9c0e0
-Out& PlayerDiplomacyStream::WriteMessage(Out& out, const diplomacy::Message& row) {
+Out& PlayerDiplomacyStream::WriteMessage(Out& out, const Diplomacy::Message& row) {
     put(out, 1, row.kudo, row.alternate, row.other, row.reason);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c140
-In& PlayerDiplomacyStream::ReadMessage(In& in, diplomacy::Message& row) {
+In& PlayerDiplomacyStream::ReadMessage(In& in, Diplomacy::Message& row) {
     take(in);
     get(in, row.kudo, row.alternate, row.other, row.reason);
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c1a0
-Out& PlayerDiplomacyStream::WriteYield(Out& out, const diplomacy::DiplomaticYieldModifier& row) const {
+Out& PlayerDiplomacyStream::WriteYield(Out& out, const Diplomacy::DiplomaticYieldModifier& row) const {
     put(out, 2, row.source, row.turns, hash(yields, row.yield), row.amount, row.stack);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c210
-In& PlayerDiplomacyStream::ReadYield(In& in, diplomacy::DiplomaticYieldModifier& row) const {
+In& PlayerDiplomacyStream::ReadYield(In& in, Diplomacy::DiplomaticYieldModifier& row) const {
     const auto saved = take(in);
     get(in, row.source, row.turns);
     row.yield = index(yields, take<Hash>(in));
@@ -241,39 +241,39 @@ In& PlayerDiplomacyStream::ReadYield(In& in, diplomacy::DiplomaticYieldModifier&
 }
 
 // Linux XP2 RVA 0x2a9c290
-Out& PlayerDiplomacyStream::WriteMovement(Out& out, const diplomacy::DiplomaticMovementModifier& row) {
+Out& PlayerDiplomacyStream::WriteMovement(Out& out, const Diplomacy::DiplomaticMovementModifier& row) {
     put(out, 1, row.source, row.turns, row.amount);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c2e0
-In& PlayerDiplomacyStream::ReadMovement(In& in, diplomacy::DiplomaticMovementModifier& row) {
+In& PlayerDiplomacyStream::ReadMovement(In& in, Diplomacy::DiplomaticMovementModifier& row) {
     take(in);
     get(in, row.source, row.turns, row.amount);
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c330
-Out& PlayerDiplomacyStream::WriteCombat(Out& out, const diplomacy::DiplomaticCombatModifier& row) {
+Out& PlayerDiplomacyStream::WriteCombat(Out& out, const Diplomacy::DiplomaticCombatModifier& row) {
     put(out, 1, row.source, row.turns, row.amount, row.religious);
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c390
-In& PlayerDiplomacyStream::ReadCombat(In& in, diplomacy::DiplomaticCombatModifier& row) {
+In& PlayerDiplomacyStream::ReadCombat(In& in, Diplomacy::DiplomaticCombatModifier& row) {
     take(in);
     get(in, row.source, row.turns, row.amount, row.religious);
     return in;
 }
 
 // Linux XP2 RVA 0x2a9c3f0
-Out& PlayerDiplomacyStream::WriteOverride(Out& out, const diplomacy::DiploActionPrereqOverride& row) const {
+Out& PlayerDiplomacyStream::WriteOverride(Out& out, const Diplomacy::DiploActionPrereqOverride& row) const {
     put(out, 1, hash(actions, row.action), hash(civics, row.civic), hash(technologies, row.tech));
     return out;
 }
 
 // Linux XP2 RVA 0x2a9c440
-In& PlayerDiplomacyStream::ReadOverride(In& in, diplomacy::DiploActionPrereqOverride& row) const {
+In& PlayerDiplomacyStream::ReadOverride(In& in, Diplomacy::DiploActionPrereqOverride& row) const {
     take(in);
     row.action = index(actions, take<Hash>(in));
     row.civic = index(civics, take<Hash>(in));
@@ -400,25 +400,25 @@ In& PlayerDiplomacyStream::ReadIncursions(In& in, Incursions& rows) {
 }
 
 // Linux XP2 RVA 0x2ada7c0
-Out& PlayerDiplomacyStream::WriteTracker(Out& out, const diplomacy::DiplomaticModifierTracker& t) {
+Out& PlayerDiplomacyStream::WriteTracker(Out& out, const GameCore::Player::DiplomaticModifierTracker& t) {
     put(out, board_version, t.active, t.value, t.initial, t.maximum, t.increment,
         t.increment_turns, t.reduction_turns, t.elapsed, t.reduction);
-    message_stream::WriteString(out, t.name);
+    MessageStream::WriteString(out, t.name);
     return Write(out, t.visibility);
 }
 
 // Linux XP2 RVA 0x2ada870
-In& PlayerDiplomacyStream::ReadTracker(In& in, diplomacy::DiplomaticModifierTracker& t) {
+In& PlayerDiplomacyStream::ReadTracker(In& in, GameCore::Player::DiplomaticModifierTracker& t) {
     const auto saved = take(in);
     get(in, t.active, t.value, t.initial, t.maximum, t.increment,
         t.increment_turns, t.reduction_turns, t.elapsed, t.reduction);
-    if (saved >= 2) message_stream::ReadString(in, t.name);
+    if (saved >= 2) MessageStream::ReadString(in, t.name);
     else t.name = "Unknown";
     return Read(in, t.visibility);
 }
 
 // Linux XP2 RVA 0x2ada390
-Out& PlayerDiplomacyStream::WriteBlackboard(Out& out, const diplomacy::DiplomacyBlackboard& board) {
+Out& PlayerDiplomacyStream::WriteBlackboard(Out& out, const GameCore::Player::DiplomacyBlackboard& board) {
     Write(out, board_version);
     auto slots = [](Out& stream, const auto& row) { write_slots(stream, row); };
     write_map(out, board.fixed, slots);
@@ -439,7 +439,7 @@ Out& PlayerDiplomacyStream::WriteBlackboard(Out& out, const diplomacy::Diplomacy
 }
 
 // Linux XP2 RVA 0x2ada4a0
-In& PlayerDiplomacyStream::ReadBlackboard(In& in, diplomacy::DiplomacyBlackboard& board, Random& gameplay) {
+In& PlayerDiplomacyStream::ReadBlackboard(In& in, GameCore::Player::DiplomacyBlackboard& board, GameCore::Random& gameplay) {
     const auto saved = take(in);
     auto slots = [](In& stream, auto& row) { read_slots(stream, row); };
     read_map(in, board.fixed, slots);
@@ -479,7 +479,7 @@ In& PlayerDiplomacyStream::ReadBlackboard(In& in, diplomacy::DiplomacyBlackboard
 }
 
 namespace {
-diplomacy::WarPlayer& war_player(const PlayerDiplomacyStream& stream) {
+Diplomacy::WarPlayer& war_player(const PlayerDiplomacyStream& stream) {
     auto& p = stream.player;
     if (!p.state || p.player < 0 || p.player >= 64 || stream.tourism.id != p.player ||
         (stream.occupation.relations && stream.occupation.relations != &p))
@@ -582,7 +582,7 @@ void PlayerDiplomacyStream::ClampVisibility(Id& value) {
 In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     auto& p = player;
     auto& war = war_player(*this);
-    diplomacy::PlayerDiploInitParameters init;
+    Diplomacy::PlayerDiploInitParameters init;
     init.serialization = true;
     p.Reset(init);
     weariness.entries.clear();
@@ -696,4 +696,4 @@ In& PlayerDiplomacyStream::ReadDiplomacy(In& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

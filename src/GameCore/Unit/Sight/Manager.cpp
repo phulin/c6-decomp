@@ -9,113 +9,117 @@
 #include <cstdlib>
 #include <stdexcept>
 
-namespace c6::plot_yield {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2c48130
-Index Terrain::GetSightModifier() const {
+Simulation::PlotYield::Index Terrain::GetSightModifier() const {
     return sight_modifier;
 }
 
 // Linux XP2 RVA 0x2c48140
-Index Terrain::GetSightThroughModifier() const {
+Simulation::PlotYield::Index Terrain::GetSightThroughModifier() const {
     return sight_through_modifier;
 }
 
 // Linux XP2 RVA 0x2c48150
-Index Feature::GetSightThroughModifier() const {
+Simulation::PlotYield::Index Feature::GetSightThroughModifier() const {
     return sight_through_modifier;
 }
 
-} // namespace c6::plot_yield
+} // namespace GameCore::Definition
 
-namespace c6::unit_sight {
+namespace GameCore::Unit::Sight {
 
 // Linux XP2 RVA 0x2c482c0
-PlotEntry::PlotEntry(Index index, Id ring) : plot(index), distance(ring) {}
+PlotEntry::PlotEntry(Simulation::UnitSight::Index index, Simulation::UnitSight::Id ring) : plot(index), distance(ring) {}
+
+} // namespace GameCore::Unit::Sight
+
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c2c0a0
-void SightModifiers::Reset(Unit& unit) {
+void SightModifiers::Reset(Simulation::UnitSight::Unit& unit) {
     unit.sight = 0;
     unit.vision.see_hidden = -1;
 }
 
 // Linux XP2 RVA 0x20e1c00
-Id SightModifiers::GetSightRange(const Unit& unit) {
+Simulation::UnitSight::Id SightModifiers::GetSightRange(const Simulation::UnitSight::Unit& unit) {
     return unit.sight;
 }
 
 // Linux XP2 RVA 0x2c2c100
-void SightModifiers::SetSightRange(Unit& unit, Id range) {
+void SightModifiers::SetSightRange(Simulation::UnitSight::Unit& unit, Simulation::UnitSight::Id range) {
     unit.sight = range;
 }
 
 // Linux XP2 RVA 0x2c2c550
-Id SightModifiers::GetSeeHiddenType(const Unit& unit) {
+Simulation::UnitSight::Id SightModifiers::GetSeeHiddenType(const Simulation::UnitSight::Unit& unit) {
     return unit.GetSightModifiers().see_hidden;
 }
 
 // Linux XP2 RVA 0x2c2c560
-void SightModifiers::SetSeeHiddenType(Unit& unit, Id type) {
+void SightModifiers::SetSeeHiddenType(Simulation::UnitSight::Unit& unit, Simulation::UnitSight::Id type) {
     unit.vision.see_hidden = type;
 }
 
-} // namespace c6::unit_sight
-
-namespace c6::initialization {
-
 // Linux XP2 RVA 0x20df400
-Id StartingUnit::GetSightRange() const {
-    return unit_sight::SightModifiers::GetSightRange(*this);
+Simulation::Initialization::Id Instance::GetSightRange() const {
+    return SightModifiers::GetSightRange(*this);
 }
 
 // Linux XP2 RVA 0x2c48010
-bool StartingUnit::CanSeeThroughFeatures() const {
+bool Instance::CanSeeThroughFeatures() const {
     return vision.through_features;
 }
 
 // Linux XP2 RVA 0x2c48020
-bool StartingUnit::CanSeeThroughTerrain() const {
+bool Instance::CanSeeThroughTerrain() const {
     return vision.through_terrain;
 }
 
 // Linux XP2 RVA 0x2b35a80
-const std::vector<unit_sight::PlotEntry>& StartingUnit::GetSightPlots() const {
+const std::vector<GameCore::Unit::Sight::PlotEntry>& Instance::GetSightPlots() const {
     return vision.plots;
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Unit
 
-namespace c6::unit_sight {
+namespace GameCore::Unit::Sight {
 
 // Linux XP2 RVA 0x2c459f0
-Index Manager::GetSightPlotBufferSize(Id range) {
+Simulation::UnitSight::Index Manager::GetSightPlotBufferSize(Simulation::UnitSight::Id range) {
     if (range < 0) throw std::invalid_argument("negative sight buffer range");
-    Index count = 1;
-    for (Index ring = 1; ring <= static_cast<Index>(range); ++ring) count += 6 * ring;
+    Simulation::UnitSight::Index count = 1;
+    for (Simulation::UnitSight::Index ring = 1; ring <= static_cast<Simulation::UnitSight::Index>(range); ++ring) count += 6 * ring;
     return count;
 }
 
 // Linux XP2 RVA 0x2c46bb0
-Id Manager::GetSightDistanceModifier(Id, Id x, Id y) const {
+Simulation::UnitSight::Id Manager::GetSightDistanceModifier(Simulation::UnitSight::Id, Simulation::UnitSight::Id x, Simulation::UnitSight::Id y) const {
     const auto* plot = tiles.map.GetPlot(x, y);
     if (!plot) return 0;
     const auto& tile = tiles.plots.at(plot->index);
-    const Id height = tile.terrain == -1 ? 0 : tiles.defs.terrains.at(tile.terrain).GetSightModifier();
+    const Simulation::UnitSight::Id height = tile.terrain == -1 ? 0 : tiles.defs.terrains.at(tile.terrain).GetSightModifier();
     return tile.district && tile.district->defensible ? 1 : height;
 }
 
 // Linux XP2 RVA 0x2c46c40
-Id Manager::GetSightThroughDistanceModifer(Id x, Id y, bool feature, bool terrain) const {
+Simulation::UnitSight::Id Manager::GetSightThroughDistanceModifer(Simulation::UnitSight::Id x, Simulation::UnitSight::Id y, bool feature, bool terrain) const {
     const auto* plot = tiles.map.GetPlot(x, y);
     if (!plot) return 0;
     const auto& tile = tiles.plots.at(plot->index);
-    Index height = 0;
+    Simulation::UnitSight::Index height = 0;
     if (terrain && tile.terrain != -1)
         height = tiles.defs.terrains.at(tile.terrain).GetSightThroughModifier();
     if (feature && tile.feature != -1)
         height += tiles.defs.features.at(tile.feature).GetSightThroughModifier();
-    return static_cast<Id>(height);
+    return static_cast<Simulation::UnitSight::Id>(height);
 }
+
+} // namespace GameCore::Unit::Sight
+
+namespace Simulation::UnitSight {
 
 namespace {
 
@@ -134,15 +138,15 @@ std::int64_t line_error(PlotCoord from, PlotCoord to, PlotCoord p) {
     return std::abs((to.y - from.y) * (x(p) - x(from)) - (x(to) - x(from)) * (p.y - from.y));
 }
 
-bool visible(const Map& map, PlotCoord origin, const Map::Plot& plot, Id direction, Id ring,
+bool visible(const GameCore::Map::IInstance& map, PlotCoord origin, const GameCore::Map::IInstance::Plot& plot, Id direction, Id ring,
              Id range, Id eye, Id current, std::vector<Id>& heights) {
     constexpr Id inward[6][2] = {{1, 2}, {3, 2}, {3, 4}, {4, 5}, {5, 0}, {1, 0}};
     const auto previous = [&](Id dir) {
         const Id width = map.GetGridWidth(), height = map.GetGridHeight();
         const bool wx = map.IsWrapX(), wy = map.IsWrapY();
-        const auto p = Map::GetAdjacentPlotCoord(plot.location, dir, width, height, wx, wy);
+        const auto p = GameCore::Map::IInstance::GetAdjacentPlotCoord(plot.location, dir, width, height, wx, wy);
         Inward result{p};
-        if (p.IsValid() && Map::GetPlotDistance(origin, p, width, height, wx, wy) == ring - 1) {
+        if (p.IsValid() && GameCore::Map::IInstance::GetPlotDistance(origin, p, width, height, wx, wy) == ring - 1) {
             const auto stored = heights[map.GetPlotIndex(p)];
             result.divided = stored >= split;
             result.height = result.divided ? stored - split : stored;
@@ -181,7 +185,7 @@ bool visible(const Map& map, PlotCoord origin, const Map::Plot& plot, Id directi
 // Both native walks advance in axial space, including steps outside the map.
 // A point query stops on the first visible match and always includes terrain.
 template<class Visit>
-bool walk(const Manager& manager, Id owner, Id range, PlotCoord origin, bool through_features,
+bool walk(const GameCore::Unit::Sight::Manager& manager, Id owner, Id range, PlotCoord origin, bool through_features,
           bool through_terrain, bool point_query, Visit visit) {
     const auto& map = manager.tiles.map;
     const Id eye = manager.GetSightDistanceModifier(owner, origin.x, origin.y);
@@ -215,29 +219,33 @@ bool walk(const Manager& manager, Id owner, Id range, PlotCoord origin, bool thr
 
 } // namespace
 
+}
+
+namespace GameCore::Unit::Sight {
+
 // Linux XP2 RVA 0x2c45f70
-void Manager::GetSightPlots(Id owner, Id range, Id x, Id y, bool through_features, bool through_terrain,
+void Manager::GetSightPlots(Simulation::UnitSight::Id owner, Simulation::UnitSight::Id range, Simulation::UnitSight::Id x, Simulation::UnitSight::Id y, bool through_features, bool through_terrain,
                             std::vector<PlotEntry>& out) const {
     out.clear();
-    walk(*this, owner, range, {x, y}, through_features, through_terrain, false, [&](Id plot, Id ring) {
+    Simulation::UnitSight::walk(*this, owner, range, {x, y}, through_features, through_terrain, false, [&](Simulation::UnitSight::Id plot, Simulation::UnitSight::Id ring) {
         out.emplace_back(plot, ring);
         return false;
     });
 }
 
 // Linux XP2 RVA 0x2c46cf0
-bool Manager::IsInSightPlots(Id owner, Id range, Id x, Id y, bool through_features, Id target) const {
-    return walk(*this, owner, range, {x, y}, through_features, false, true,
-                [target](Id plot, Id) { return plot == target; });
+bool Manager::IsInSightPlots(Simulation::UnitSight::Id owner, Simulation::UnitSight::Id range, Simulation::UnitSight::Id x, Simulation::UnitSight::Id y, bool through_features, Simulation::UnitSight::Id target) const {
+    return Simulation::UnitSight::walk(*this, owner, range, {x, y}, through_features, false, true,
+                [target](Simulation::UnitSight::Id plot, Simulation::UnitSight::Id) { return plot == target; });
 }
 
 // Linux XP2 RVA 0x2c47fb0
-bool Manager::MatchesPlot(Index target, const PlotEntry& entry) {
+bool Manager::MatchesPlot(Simulation::UnitSight::Index target, const PlotEntry& entry) {
     return entry.plot == target;
 }
 
 // Linux XP2 RVA 0x2c47940
-bool Manager::CanSeePlot(const Unit* unit, Id owner, Id range, PlotCoord from, PlotCoord to) const {
+bool Manager::CanSeePlot(const Simulation::UnitSight::Unit* unit, Simulation::UnitSight::Id owner, Simulation::UnitSight::Id range, Simulation::PlotCoord from, Simulation::PlotCoord to) const {
     const auto* target = tiles.map.GetPlot(to);
     if (!target) return false;
     if (unit && unit->operations.location == from && unit->GetSightRange() >= range) {
@@ -250,8 +258,8 @@ bool Manager::CanSeePlot(const Unit* unit, Id owner, Id range, PlotCoord from, P
 }
 
 // Linux XP2 RVA 0x2c46af0
-void Manager::PolulateSight(Unit& unit, PlotCoord origin) {
-    const Id range = SightModifiers::GetSightRange(unit);
+void Manager::PolulateSight(Simulation::UnitSight::Unit& unit, Simulation::PlotCoord origin) {
+    const Simulation::UnitSight::Id range = GameCore::Unit::SightModifiers::GetSightRange(unit);
     if (range <= 0 || !unit.vision.plots.empty()) return;
     unit.vision.plots.reserve(GetSightPlotBufferSize(range));
     GetSightPlots(unit.owner, range, origin.x, origin.y, unit.CanSeeThroughFeatures(),
@@ -259,31 +267,31 @@ void Manager::PolulateSight(Unit& unit, PlotCoord origin) {
 }
 
 // Linux XP2 RVA 0x2c45c40
-void Manager::DoUpdateMap(Unit& unit, PlotCoord origin, std::span<const PlotEntry> plots, bool add) {
-    const Id range = SightModifiers::GetSightRange(unit);
-    const Id hidden = SightModifiers::GetSeeHiddenType(unit);
-    const Id owner = unit.owner;
-    const Id from = tiles.map.GetPlotIndex(origin);
+void Manager::DoUpdateMap(Simulation::UnitSight::Unit& unit, Simulation::PlotCoord origin, std::span<const PlotEntry> plots, bool add) {
+    const Simulation::UnitSight::Id range = GameCore::Unit::SightModifiers::GetSightRange(unit);
+    const Simulation::UnitSight::Id hidden = GameCore::Unit::SightModifiers::GetSeeHiddenType(unit);
+    const Simulation::UnitSight::Id owner = unit.owner;
+    const Simulation::UnitSight::Id from = tiles.map.GetPlotIndex(origin);
     const auto& view = visibility.GetVisibility(owner);
     const auto& player = units.game.players.at(owner);
-    const Id domain = units.players.at(owner).movement.units.at(unit.id).domain;
-    const NotificationTarget source{static_cast<std::int16_t>(owner), 1, unit.id};
+    const Simulation::UnitSight::Id domain = units.players.at(owner).movement.units.at(unit.id).domain;
+    const GameCore::Player::ComponentID source{static_cast<std::int16_t>(owner), 1, unit.id};
     for (const auto& entry : plots) {
         const auto& tile = tiles.plots.at(entry.plot);
-        const Id matching_domain = tile.IsWater(tiles.defs) ? 0 : 2;
+        const Simulation::UnitSight::Id matching_domain = tile.IsWater(tiles.defs) ? 0 : 2;
         const bool known = player.GetRevealedFeature(tile.feature);
         const bool revealed = view.IsRevealed(entry.plot);
         const auto result = visibility.ChangeVisibilityCount(owner, entry.plot, add ? 1 : -1,
             domain == matching_domain ? hidden : -1, true, entry.distance < 2, from, range, source);
-        if (result != visibility::State::visible) continue;
+        if (result != Simulation::Visibility::State::visible) continue;
 
         const auto feature = tiles.plots.at(entry.plot).feature;
         if (player.GetRevealedFeature(feature) && !known && !revealed &&
             units.types.at(unit.type).promotion_class == "PROMOTION_CLASS_RECON") {
             if (!experience) throw std::logic_error("missing recon unit experience");
-            const Id modifier = experience_modifier_q8 ? experience_modifier_q8(unit) : 256;
-            const Id base = static_cast<Id>(static_cast<Index>(reveal_wonder_xp) << 8);
-            const Id scaled = static_cast<Id>((std::int64_t{modifier} * base) >> 8);
+            const Simulation::UnitSight::Id modifier = experience_modifier_q8 ? experience_modifier_q8(unit) : 256;
+            const Simulation::UnitSight::Id base = static_cast<Simulation::UnitSight::Id>(static_cast<Simulation::UnitSight::Index>(reveal_wonder_xp) << 8);
+            const Simulation::UnitSight::Id scaled = static_cast<Simulation::UnitSight::Id>((std::int64_t{modifier} * base) >> 8);
             experience(unit).ChangeExperience(scaled >> 8);
         }
         const auto& plot = *tiles.map.GetPlot(entry.plot);
@@ -293,9 +301,9 @@ void Manager::DoUpdateMap(Unit& unit, PlotCoord origin, std::span<const PlotEntr
 }
 
 // Linux XP2 RVA 0x2c45a30
-void Manager::UpdateMap(Unit& unit, PlotCoord origin, bool add) {
+void Manager::UpdateMap(Simulation::UnitSight::Unit& unit, Simulation::PlotCoord origin, bool add) {
     std::vector<PlotEntry> next;
-    const Id range = add ? SightModifiers::GetSightRange(unit) : 0;
+    const Simulation::UnitSight::Id range = add ? GameCore::Unit::SightModifiers::GetSightRange(unit) : 0;
     if (range > 0) {
         next.reserve(GetSightPlotBufferSize(range));
         GetSightPlots(unit.owner, range, origin.x, origin.y, unit.CanSeeThroughFeatures(),
@@ -315,25 +323,25 @@ void Manager::UpdateMap(Unit& unit, PlotCoord origin, bool add) {
 }
 
 // Linux XP2 RVA 0x2c28e50
-void Manager::ChangeSightRange(Unit& unit, Id delta) {
+void Manager::ChangeSightRange(Simulation::UnitSight::Unit& unit, Simulation::UnitSight::Id delta) {
     if (!delta) return;
-    const Id range = static_cast<Id>(static_cast<Index>(SightModifiers::GetSightRange(unit)) + delta);
+    const Simulation::UnitSight::Id range = static_cast<Simulation::UnitSight::Id>(static_cast<Simulation::UnitSight::Index>(GameCore::Unit::SightModifiers::GetSightRange(unit)) + delta);
     if (range < 0) return;
     const bool placed = unit.operations.location.IsValid();
-    SightModifiers::SetSightRange(unit, range);
+    GameCore::Unit::SightModifiers::SetSightRange(unit, range);
     if (placed) UpdateMap(unit, unit.operations.location, true);
 }
 
 // Linux XP2 RVA 0x2c28ed0
-void Manager::SetSeeHiddenType(Unit& unit, Id type) {
-    if (SightModifiers::GetSeeHiddenType(unit) == type) return;
+void Manager::SetSeeHiddenType(Simulation::UnitSight::Unit& unit, Simulation::UnitSight::Id type) {
+    if (GameCore::Unit::SightModifiers::GetSeeHiddenType(unit) == type) return;
     const bool placed = unit.operations.location.IsValid();
-    SightModifiers::SetSeeHiddenType(unit, type);
+    GameCore::Unit::SightModifiers::SetSeeHiddenType(unit, type);
     if (placed) UpdateMap(unit, unit.operations.location, true);
 }
 
 // Linux XP2 RVA 0x2c28f40
-void Manager::SetCanSeeThroughFeatures(Unit& unit, bool value) {
+void Manager::SetCanSeeThroughFeatures(Simulation::UnitSight::Unit& unit, bool value) {
     if (unit.CanSeeThroughFeatures() == value) return;
     const bool placed = unit.operations.location.IsValid();
     unit.vision.through_features = value;
@@ -341,16 +349,12 @@ void Manager::SetCanSeeThroughFeatures(Unit& unit, bool value) {
 }
 
 // Linux XP2 RVA 0x2c28fb0
-void Manager::SetCanSeeThroughTerrain(Unit& unit, bool value) {
+void Manager::SetCanSeeThroughTerrain(Simulation::UnitSight::Unit& unit, bool value) {
     if (unit.CanSeeThroughTerrain() == value) return;
     const bool placed = unit.operations.location.IsValid();
     unit.vision.through_terrain = value;
     if (placed) UpdateMap(unit, unit.operations.location, true);
 }
-
-} // namespace c6::unit_sight
-
-namespace c6::unit_sight {
 
 // XP2 pending 0x2c47a60
 bool Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * origin, const GameCore::Map::Plot::Instance * destination, int dX, int dY, bool firstPlot, bool outerRing) {
@@ -696,10 +700,6 @@ bool Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes ePlayer, const GameCore:
     ::xp2::unimplemented(0x2c47a60);
 }
 
-} // namespace c6::unit_sight
-
-namespace c6::unit_sight {
-
 // XP2 pending 0x2c38670
 void PlotEntry::Construct() {
     /* XP2 assembly
@@ -740,9 +740,9 @@ AutoVariableString PlotEntry::toString() const {
     ::xp2::unimplemented(0x2c45990);
 }
 
-} // namespace c6::unit_sight
+} // namespace GameCore::Unit::Sight
 
-namespace c6::unit_sight {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c2cb60
 AutoVariableString SightModifiers::toString() const {
@@ -776,4 +776,4 @@ AutoVariableString SightModifiers::toString() const {
     ::xp2::unimplemented(0x2c2cb60);
 }
 
-} // namespace c6::unit_sight
+} // namespace GameCore::Unit

@@ -6,19 +6,19 @@
 
 #include <unordered_map>
 
-namespace c6::modifiers {
+namespace GameEffects {
 
 class RequirementSystem {
 public:
-    using Leaf = requirements::Leaf;
-    using LeafDefinition = std::shared_ptr<const requirements::Definition>;
-    using SetDefinition = std::shared_ptr<const requirements::SetDefinition>;
+    using Leaf = Simulation::Requirements::Leaf;
+    using LeafDefinition = std::shared_ptr<const SimpleRequirementDefinition>;
+    using SetDefinition = std::shared_ptr<const SimpleRequirementSetDefinition>;
     struct Factory {
         std::function<Leaf()> create;
         std::function<void(const LeafDefinition&)> registered{};
     };
 
-    using SetFactory = std::function<Set()>;
+    using SetFactory = std::function<Simulation::Modifiers::Set()>;
     struct Registry {
         std::vector<std::pair<std::string, Factory>> leaves;
         std::vector<std::pair<std::string, SetFactory>> sets;
@@ -36,29 +36,29 @@ public:
     void ClearAllRequirementSetDefinitions();
     LeafDefinition GetRequirementDefinition(const std::string& name) const;
     SetDefinition GetRequirementSetDefinition(const std::string& name) const;
-    Leaf GetRequirement(const Object& context, const Object& subject, const std::string& name);
-    Set GetRequirementSet(const Object& context, const Object& subject, const std::string& name);
-    Leaf GetRequirement(Id id) const;
-    Set GetRequirementSet(Id id) const;
+    Leaf GetRequirement(const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name);
+    Simulation::Modifiers::Set GetRequirementSet(const Simulation::Modifiers::Object& context, const Simulation::Modifiers::Object& subject, const std::string& name);
+    Leaf GetRequirement(Simulation::Modifiers::Id id) const;
+    Simulation::Modifiers::Set GetRequirementSet(Simulation::Modifiers::Id id) const;
     std::vector<Leaf> GetAllRequirements() const;
-    std::vector<Set> GetAllRequirementSets() const;
-    std::vector<Leaf> GetRequirementsOwnedBy(const Object& owner) const;
-    std::vector<Set> GetRequirementSetsOwnedBy(const Object& owner) const;
-    std::vector<Leaf> GetRequirementsReferencing(const Object& object) const;
-    std::vector<Set> GetRequirementSetsReferencing(const Object& object) const;
+    std::vector<Simulation::Modifiers::Set> GetAllRequirementSets() const;
+    std::vector<Leaf> GetRequirementsOwnedBy(const Simulation::Modifiers::Object& owner) const;
+    std::vector<Simulation::Modifiers::Set> GetRequirementSetsOwnedBy(const Simulation::Modifiers::Object& owner) const;
+    std::vector<Leaf> GetRequirementsReferencing(const Simulation::Modifiers::Object& object) const;
+    std::vector<Simulation::Modifiers::Set> GetRequirementSetsReferencing(const Simulation::Modifiers::Object& object) const;
     std::vector<Leaf> GetRequirementsById(const std::string& name) const;
-    std::vector<Set> GetRequirementSetsById(const std::string& name) const;
+    std::vector<Simulation::Modifiers::Set> GetRequirementSetsById(const std::string& name) const;
     void AddTemporaryRequirement(Leaf leaf);
     void ReleaseTemporaryRequirements();
     void ReserveTemporaryRequirements(std::uint32_t count);
-    Resolve Resolver();
+    Simulation::Modifiers::Resolve Resolver();
 
 private:
     std::uint32_t next_ = 1;
     std::unordered_map<std::string, LeafDefinition> definitions_;
     std::unordered_map<std::string, SetDefinition> set_definitions_;
     std::vector<std::weak_ptr<GameEffects::IRequirement>> leaves_;
-    std::vector<std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
+    std::vector<std::weak_ptr<GameEffects::RequirementSets::SimpleRequirementSet>> sets_;
     // libstdc++ destroys vector elements forwards. XP2 releases the most
     // recent temporary first, after the library and before the weak lists.
     struct TemporaryRequirements {
@@ -78,4 +78,4 @@ public:
     RequirementLibrary library;
 };
 
-} // namespace c6::modifiers
+} // namespace GameEffects

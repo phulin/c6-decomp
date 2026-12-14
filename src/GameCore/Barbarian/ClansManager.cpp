@@ -14,7 +14,7 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 
 // Linux XP2 RVA 0x2d90c40
 ClanEntry::Id ClanEntry::MakeRaidRequest() const {
@@ -27,7 +27,7 @@ ClanEntry::Id ClanEntry::MakeDisperseRequest() const {
 }
 
 // Linux XP2 RVA 0x2639230
-void ClanEntry::OnUnitEnterBarbarianCamp(TurnUnit* unit, const Map::Plot* plot) {
+void ClanEntry::OnUnitEnterBarbarianCamp(TurnUnit* unit, const GameCore::Map::IInstance::Plot* plot) {
     if (!unit || !plot) return;
     if (entered) entered(*unit);
     if (report) report(0xa06c349e, *unit);
@@ -46,22 +46,30 @@ void ClanEntry::OnUnitEnterBarbarianCamp(TurnUnit* unit, const Map::Plot* plot) 
     if (can_start && can_start(*unit, request) && execute) execute(*unit, request);
 }
 
+}
+
+namespace GameCore::Barbarian {
+
 // Linux XP2 RVA 0x263ce50
-std::int32_t BarbarianTribe::GetTribeIndex() const {
+std::int32_t Instance::GetTribeIndex() const {
     return index;
 }
 
 // Linux XP2 RVA 0x2827220
-std::int32_t BarbarianTribe::GetPlayerBribeTurnsRemaining(std::int32_t player) const {
+std::int32_t Instance::GetPlayerBribeTurnsRemaining(std::int32_t player) const {
     return player >= 0 && player < std::ssize(bribes) ? bribes[player] : 0;
 }
+
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
 
 bool ClanReports::valid(Id player) const {
     return player >= 0 && player < std::ssize(game.processor.players) && game.processor.players[player].valid;
 }
 
 // Linux XP2 RVA 0x263b470
-void ClanReports::OnTribeRaided(const BarbarianTribe* tribe, Id player) {
+void ClanReports::OnTribeRaided(const GameCore::Barbarian::Instance* tribe, Id player) {
     if (tribe && log) log(ClanLog::raid, tribe->GetTribeIndex(), player, -1);
 }
 
@@ -76,14 +84,14 @@ void ClanReports::notify_witnesses(ClanNotice notice) {
 }
 
 // Linux XP2 RVA 0x263b580
-void ClanReports::OnTribeHired(const BarbarianTribe* tribe, Id player, Id) {
+void ClanReports::OnTribeHired(const GameCore::Barbarian::Instance* tribe, Id player, Id) {
     if (!tribe || !valid(player)) return;
     notify_witnesses({0x10117226, -1, tribe->name, tribe->GetCampLocation(), player});
     if (log) log(ClanLog::hire, tribe->GetTribeIndex(), player, -1);
 }
 
 // Linux XP2 RVA 0x263b8b0
-void ClanReports::OnTribeBribed(const BarbarianTribe* tribe, Id player) {
+void ClanReports::OnTribeBribed(const GameCore::Barbarian::Instance* tribe, Id player) {
     if (!tribe) return;
     if (notify) notify({0x8e4b63a9, player, tribe->name, tribe->GetCampLocation(), -1,
                         tribe->GetPlayerBribeTurnsRemaining(player)});
@@ -91,20 +99,20 @@ void ClanReports::OnTribeBribed(const BarbarianTribe* tribe, Id player) {
 }
 
 // Linux XP2 RVA 0x263bb20
-void ClanReports::OnTribeBribeExpired(const BarbarianTribe* tribe, Id player) {
+void ClanReports::OnTribeBribeExpired(const GameCore::Barbarian::Instance* tribe, Id player) {
     if (!tribe || !valid(player) || !game.processor.players[player].human) return;
     if (notify) notify({0xe441a24b, player, tribe->name, tribe->GetCampLocation()});
 }
 
 // Linux XP2 RVA 0x263bca0
-void ClanReports::OnTribeRansomed(const BarbarianTribe* tribe, const TurnUnit* unit, Id player) {
+void ClanReports::OnTribeRansomed(const GameCore::Barbarian::Instance* tribe, const TurnUnit* unit, Id player) {
     if (!tribe || !unit || !valid(player)) return;
     notify_witnesses({0xe8171fbe, -1, tribe->name, unit->location, player, 0, unit->type});
     if (log) log(ClanLog::ransom, tribe->GetTribeIndex(), player, -1);
 }
 
 // Linux XP2 RVA 0x263c040
-void ClanReports::OnTribeIncited(const BarbarianTribe* tribe, Id player, Id target) {
+void ClanReports::OnTribeIncited(const GameCore::Barbarian::Instance* tribe, Id player, Id target) {
     if (!tribe || !valid(player) || !valid(target)) return;
     const auto location = tribe->GetCampLocation();
     const auto name = tribe->name;
@@ -116,18 +124,26 @@ void ClanReports::OnTribeIncited(const BarbarianTribe* tribe, Id player, Id targ
     if (log) log(ClanLog::incite, tribe->GetTribeIndex(), player, target);
 }
 
+}
+
+namespace GameCore::Barbarian {
+
 // Linux XP2 RVA 0x2825f50
-std::int32_t BarbarianTribe::GetTribeType(const BarbarianManager& manager) const {
+std::int32_t Instance::GetTribeType(const Manager& manager) const {
     if (name < 0 || name >= std::ssize(manager.names)) return -1;
     const auto type = manager.names[name].type;
     return type >= 0 && type < std::ssize(manager.types) ? type : -1;
 }
 
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
 namespace {
 using Id = std::int32_t;
 using Hash = std::uint32_t;
 
-const TribeType* definition(const BarbarianManager& manager, const BarbarianTribe* tribe) {
+const TribeType* definition(const GameCore::Barbarian::Manager& manager, const GameCore::Barbarian::Instance* tribe) {
     const auto type = tribe ? tribe->GetTribeType(manager) : -1;
     return type < 0 ? nullptr : &manager.types[type];
 }
@@ -148,7 +164,7 @@ Id scaled_gold(const PlayerUnitProduction& units, Id type, float scalar) {
 } // namespace
 
 // Linux XP2 RVA 0x263a7f0
-Id ClanOperations::GetOperationInterval(const BarbarianTribe& tribe, Hash operation) const {
+Id ClanOperations::GetOperationInterval(const GameCore::Barbarian::Instance& tribe, Hash operation) const {
     auto* type = definition(manager, &tribe);
     if (!type) return 0;
     Id turns = 0;
@@ -161,7 +177,7 @@ Id ClanOperations::GetOperationInterval(const BarbarianTribe& tribe, Hash operat
 }
 
 // Linux XP2 RVA 0x263a880
-Id ClanOperations::GetOperationConversionPointChange(const BarbarianTribe& tribe, Hash operation) const {
+Id ClanOperations::GetOperationConversionPointChange(const GameCore::Barbarian::Instance& tribe, Hash operation) const {
     auto* type = definition(manager, &tribe);
     if (!type) return 0;
     switch (operation) {
@@ -216,30 +232,38 @@ Id ClanOperations::GetInciteClanGoldCost(Id index, Id, Id target) const {
     return adjusted(manager.economic, static_cast<Id>(sum));
 }
 
+}
+
+namespace GameCore::Barbarian {
+
 // Linux XP2 RVA 0x28282c0
-const ClanPlayerStats& BarbarianTribe::GetStats(Id player) const {
+const Simulation::ClanPlayerStats& Instance::GetStats(Simulation::Id player) const {
     return stats.at(player);
 }
 
 // Linux XP2 RVA 0x28282d0
-ClanPlayerStats& BarbarianTribe::EditStats(Id player) {
+Simulation::ClanPlayerStats& Instance::EditStats(Simulation::Id player) {
     return stats.at(player);
 }
 
 // Linux XP2 RVA 0x2828420
-void BarbarianTribe::SetConversionPoints(BarbarianManager& manager, Id value) {
+void Instance::SetConversionPoints(Manager& manager, Simulation::Id value) {
     if (!IsConversionEnabled()) return;
-    const auto change = static_cast<Id>(static_cast<Hash>(value) - conversion);
+    const auto change = static_cast<Simulation::Id>(static_cast<Simulation::Hash>(value) - conversion);
     conversion = value;
     if (manager.clans && manager.clans->conversion_changed) manager.clans->conversion_changed(*this, change);
 }
 
 // Linux XP2 RVA 0x2828470
-void BarbarianTribe::ChangeConversionPoints(BarbarianManager& manager, Id delta) {
+void Instance::ChangeConversionPoints(Manager& manager, Simulation::Id delta) {
     if (!IsConversionEnabled()) return;
-    const auto value = static_cast<Id>(static_cast<Hash>(conversion) + delta);
+    const auto value = static_cast<Simulation::Id>(static_cast<Simulation::Hash>(conversion) + delta);
     SetConversionPoints(manager, std::max(0, value));
 }
+
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
 
 namespace {
 Id target_owner(const NpcPlayer& player, Hash tree) {
@@ -249,18 +273,22 @@ Id target_owner(const NpcPlayer& player, Hash tree) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Barbarian {
+
 // Linux XP2 RVA 0x28285b0
-Id BarbarianTribe::GetRaidingTarget(const NpcPlayer& player) const {
-    return target_owner(player, raiding_tree);
+Simulation::Id Instance::GetRaidingTarget(const Simulation::NpcPlayer& player) const {
+    return Simulation::target_owner(player, raiding_tree);
 }
 
 // Linux XP2 RVA 0x2828630
-Id BarbarianTribe::GetAttackTarget(const NpcPlayer& player) const {
-    return target_owner(player, attack_tree);
+Simulation::Id Instance::GetAttackTarget(const Simulation::NpcPlayer& player) const {
+    return Simulation::target_owner(player, attack_tree);
 }
 
 // Linux XP2 RVA 0x2828500
-void BarbarianTribe::SetPlayerBribeTurnsRemaining(NpcPlayer& npc, Id player, Id turns) {
+void Instance::SetPlayerBribeTurnsRemaining(Simulation::NpcPlayer& npc, Simulation::Id player, Simulation::Id turns) {
     if (player < 0 || player >= std::ssize(bribes)) return;
     bribes[player] = std::max(0, turns);
     if (bribes[player] <= 0) return;
@@ -275,53 +303,59 @@ void BarbarianTribe::SetPlayerBribeTurnsRemaining(NpcPlayer& npc, Id player, Id 
 }
 
 // Linux XP2 RVA 0x28286b0
-void BarbarianTribe::ChangePlayerBribeTurnsRemaining(NpcPlayer& npc, Id player, Id delta) {
+void Instance::ChangePlayerBribeTurnsRemaining(Simulation::NpcPlayer& npc, Simulation::Id player, Simulation::Id delta) {
     if (player < 0 || player >= std::ssize(bribes)) return;
-    const auto turns = static_cast<Id>(static_cast<Hash>(bribes[player]) + delta);
+    const auto turns = static_cast<Simulation::Id>(static_cast<Simulation::Hash>(bribes[player]) + delta);
     SetPlayerBribeTurnsRemaining(npc, player, std::max(0, turns));
 }
 
+} // namespace GameCore::Barbarian
+
+namespace Simulation {
+
 bool ClanOperations::active() const {
     auto* caps = world.game.grants.game.capability_manager;
-    return caps ? Clans::IsActive(*caps) : manager.clans != nullptr;
+    return caps ? GameCore::Barbarian::ClansManager::IsActive(*caps) : manager.clans != nullptr;
 }
 
-namespace player_operations {
+}
+
+namespace GameCore::Player::Operations {
 
 // Linux XP2 RVA 0x26a4720
-BribeClan::BribeClan(ClanOperations& rules) : BaseHandler(Operation::bribe_clan), rules(rules) {}
+BribeClan::BribeClan(Simulation::ClanOperations& rules) : BaseHandler(Simulation::PlayerOperations::Operation::bribe_clan), rules(rules) {}
 
 // Linux XP2 RVA 0x26a4bb0
-bool BribeClan::MakeRequest(Id id, const Parameters& params, Request* out) const {
+bool BribeClan::MakeRequest(Simulation::PlayerOperations::Id id, const Simulation::PlayerOperations::Parameters& params, Request* out) const {
     if (!out || !BaseHandler::MakeRequest(id, params, out)) return false;
     out->parameters = params;
     return true;
 }
 
-Id BribeClan::plot() const {
+Simulation::PlayerOperations::Id BribeClan::plot() const {
     auto it = parameters.find(plot_key);
     if (it == parameters.end()) return -1;
-    const auto* value = std::get_if<Hash>(&it->second);
-    return value ? static_cast<Id>(*value) : -1;
+    const auto* value = std::get_if<Simulation::PlayerOperations::Hash>(&it->second);
+    return value ? static_cast<Simulation::PlayerOperations::Id>(*value) : -1;
 }
 
 // Linux XP2 RVA 0x26a4740
-bool BribeClan::CanStart(bool preview, Parameters*) const {
+bool BribeClan::CanStart(bool preview, Simulation::PlayerOperations::Parameters*) const {
     if (!rules.active()) return false;
     auto* site = rules.world.yields.map.GetPlot(plot());
     if (!site) return false;
     auto* tribe = rules.manager.GetTribeByCampLocation(site->location);
-    if (!definition(rules.manager, tribe)) return false;
+    if (!Simulation::definition(rules.manager, tribe)) return false;
     const auto interval = rules.GetOperationInterval(*tribe, rules.bribe);
     const auto& grants = rules.world.game.grants;
     if (interval > 0) {
         const auto last = tribe->GetStats(player).last_turns[2];
-        if (last >= 0 && static_cast<Id>(static_cast<Hash>(grants.game.GetCurrentGameTurn()) - last) < interval)
+        if (last >= 0 && static_cast<Simulation::PlayerOperations::Id>(static_cast<Simulation::PlayerOperations::Hash>(grants.game.GetCurrentGameTurn()) - last) < interval)
             return preview;
     }
     const auto cost = rules.GetBribeClanGoldCost(tribe->GetTribeIndex(), player);
     if (cost <= 0) return cost == 0;
-    return grants.players.at(player).treasury.GetGoldBalance() >= whole(cost) || preview;
+    return grants.players.at(player).treasury.GetGoldBalance() >= Simulation::whole(cost) || preview;
 }
 
 // Linux XP2 RVA 0x26a49e0
@@ -333,7 +367,7 @@ void BribeClan::Start() {
     if (!rules.expel || !rules.manager.GetPlayer()) throw std::logic_error("bribe requires NPC player and expulsion handler");
     auto& grants = rules.world.game.grants;
     const auto cost = rules.GetBribeClanGoldCost(tribe->GetTribeIndex(), player);
-    grants.players.at(player).treasury.ChangeGoldBalance(whole(static_cast<Id>(0u - cost)));
+    grants.players.at(player).treasury.ChangeGoldBalance(Simulation::whole(static_cast<Simulation::PlayerOperations::Id>(0u - cost)));
     tribe->ChangePlayerBribeTurnsRemaining(*rules.manager.GetPlayer(), player, rules.GetOperationInterval(*tribe, rules.bribe));
     if (auto points = rules.GetOperationConversionPointChange(*tribe, rules.bribe))
         tribe->ChangeConversionPoints(rules.manager, points);
@@ -342,7 +376,7 @@ void BribeClan::Start() {
     tribe->last_bribe = turn;
     tribe->EditStats(player).last_turns[2] = turn;
     auto& count = tribe->EditStats(player).counts[2];
-    count = static_cast<Id>(static_cast<Hash>(count) + 1);
+    count = static_cast<Simulation::PlayerOperations::Id>(static_cast<Simulation::PlayerOperations::Hash>(count) + 1);
     if (auto* clans = rules.manager.clans) {
         if (clans->reports) clans->reports->OnTribeBribed(tribe, player);
         if (clans->bribed) clans->bribed(*tribe, player);
@@ -350,11 +384,13 @@ void BribeClan::Start() {
     if (rules.report) rules.report(0x15f5c7c2, site->location, tribe->GetTribeIndex(), player);
 }
 
-} // namespace player_operations
+} // namespace GameCore::Player::Operations
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2d905d0
 bool ClanOperations::CanStartRaid(const TurnUnit& unit, bool preview, std::optional<Id> camp) const {
-    if (!active() || !unit.movement.CanMove() || !fortify::IsCombat(unit.movement) ||
+    if (!active() || !unit.movement.CanMove() || !Fortify::IsCombat(unit.movement) ||
         !unit.location.IsValid()) return false;
     auto* plot = world.yields.map.GetPlot(unit.location);
     if (!plot) return false;
@@ -403,12 +439,12 @@ bool ClanOperations::StartRaid(TurnUnit* unit) {
 }
 
 // Linux XP2 RVA 0x263d630
-std::vector<Id> ClanDispersal::GetStolenTechs(const BarbarianTribe& tribe) {
+std::vector<Id> ClanDispersal::GetStolenTechs(const GameCore::Barbarian::Instance& tribe) {
     return tribe.clan_techs;
 }
 
 // Linux XP2 RVA 0x2639870
-void ClanDispersal::GrantBoostsFromStolenTechs(const BarbarianTribe* tribe, Id player) {
+void ClanDispersal::GrantBoostsFromStolenTechs(const GameCore::Barbarian::Instance* tribe, Id player) {
     if (!tribe || player == -1) return;
     auto& grants = entry.build.game.grants;
     auto& owner = grants.State(player);
@@ -468,7 +504,7 @@ void ClanDispersal::ClearCamp(PlotCoord at, Id player, Unit* unit) {
     const Id goody = owner.GetModifiedGoody(type);
     if (goody != -1 && build.yields.defs.improvements.at(goody).IsGoody()) {
         if (!hut) throw std::logic_error("missing clan village rewards");
-        const village::Plot site{at, tile.owner, tile.city_id};
+        const Village::Plot site{at, tile.owner, tile.city_id};
         hut->ApplyGoodyHut(unit, &site, goody);
     }
     if (const Id heal = owner.GetHealingFromDispersal(); heal > 0) {
@@ -485,7 +521,7 @@ bool ClanDispersal::CanStart(const Unit& unit, std::optional<Id> camp) const {
     const auto location = unit.operations.location;
     if (!movement.CanMove() || !location.IsValid()) return false;
     const auto* plot = build.yields.map.GetPlot(location);
-    if (!plot || !fortify::IsCombat(movement)) return false;
+    if (!plot || !Fortify::IsCombat(movement)) return false;
     const auto type = build.yields.plots.at(plot->index).GetImprovementType();
     return type != -1 && type == (camp ? *camp : build.GetBarbarianCampImprovement());
 }
@@ -502,9 +538,9 @@ bool ClanDispersal::Start(Unit* unit) {
     return true;
 }
 
-} // namespace c6
+} // namespace Simulation
 
-namespace c6::player_operations {
+namespace GameCore::Player::Operations {
 
 // XP2 pending 0x26a4c00
 Localization::String BribeClan::GetOperationHelpText(const GameCore::Barbarian::Instance & kTribe) const {
@@ -579,11 +615,11 @@ bool BribeClan::Write(std::ostream&) const { return true; }
 bool BribeClan::Read(std::istream&) { return true; }
 
 // Linux XP2 RVA 0x26a4ce0
-Handler BribeClan::Create(ClanOperations& rules) {
+Simulation::PlayerOperations::Handler BribeClan::Create(Simulation::ClanOperations& rules) {
     return std::make_unique<BribeClan>(rules);
 }
 
 // Linux XP2 RVA 0x26a4d90
 BribeClan::~BribeClan() = default;
 
-} // namespace c6::player_operations
+} // namespace GameCore::Player::Operations

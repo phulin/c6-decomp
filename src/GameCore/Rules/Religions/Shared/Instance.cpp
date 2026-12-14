@@ -1,8 +1,8 @@
 #include "GameCore/Rules/Religions/Shared/Instance.hpp"
 
-namespace c6::rules::religions {
+namespace GameCore::Rules::Religions {
 
 // Linux XP2 RVA 0x26ae8f0
-shared::Instance::Instance() = default;
+Shared::Instance::Instance() = default;
 
 }

@@ -14,7 +14,7 @@
 
 namespace {
 
-using namespace c6::civics;
+using namespace Simulation::Civics;
 
 void Check(bool value, const char* message) {
     if (!value) {
@@ -32,8 +32,8 @@ void CheckInvalid(Action action, const char* message) {
     throw std::runtime_error(message);
 }
 
-GameCulture Example() {
-    GameCulture game;
+GameCore::Game::Culture Example() {
+    GameCore::Game::Culture game;
     game.definitions = {{20, 1}, {40, 0}, {50, 1, false, true}, {70, 1, true}, {30, 0}};
     game.nodes = {{0}, {1}, {2, true, -256, {0, 1}}, {3}, {4, false}};
     game.iteration = {0, 1, 2, 3};
@@ -43,7 +43,7 @@ GameCulture Example() {
 }
 
 void CheckCivicConstruction() {
-    auto row = Civic::Create();
+    auto row = GameCore::Definition::Civic::Create();
     Check(row.GetDatabaseRowId() == 0 && row.GetCost() == 0 && row.GetCollectionIndex() == 0
         && row.name.empty() && row.type_name.empty() && row.era_type.empty() && !row.advisor_type
         && !row.description && !row.embark_unit_type && !row.ui_tree_row, "initial fields");
@@ -65,7 +65,7 @@ void CheckCivicConstruction() {
 }
 
 void CheckCivic() {
-    Civic row{90};
+    GameCore::Definition::Civic row{90};
     row.SetDatabaseRowId(-42);
     row.SetCollectionIndex(0xfeedabcdU);
     row.SetCivicType("CIVIC_CODE_OF_LAWS");
@@ -144,11 +144,11 @@ void CheckCivicCollection() {
 
 void CheckPlayerReset() {
     auto game = Example();
-    c6::policies::Rules rules;
+    Simulation::Policies::Rules rules;
     rules.governments.resize(3);
     rules.policies.resize(4);
-    c6::policies::PlayerPolicies p(rules);
-    PlayerCulture player(game);
+    Simulation::Policies::PlayerPolicies p(rules);
+    GameCore::Player::Culture player(game);
     CivicEffects effects;
     player.effects = &effects;
     player.owner = 14;
@@ -188,7 +188,7 @@ void CheckPlayerReset() {
     p.modifiers = {{1, 2, 1}};
     p.policy_favor = {{1, 3}};
 
-    GreatWorkObjectTourismModifier initial;
+    GameCore::Player::GreatWorkObjectTourismModifier initial;
     Check(initial.type == -1 && initial.modifier == 0 && !initial.no_tourism, "great work defaults");
     game.great_work_object_types = {5, 2, 9};
     game.definitions.resize(2);
@@ -196,7 +196,7 @@ void CheckPlayerReset() {
     rules.governments_by_tier = {{1}, {}, {0}};
     rules.policies.resize(2);
     player.Reset(game, p, rules);
-    PlayerCulture expected(game);
+    GameCore::Player::Culture expected(game);
     expected.effects = &effects;
     expected.owner = 14;
     Check(player == expected && player.progress_q8.size() == 2 && player.turns_until_dominant[63] == -1
@@ -225,12 +225,12 @@ void CheckPlayerReset() {
 void CheckCultureInitialization() {
     auto game = Example();
     game.great_work_object_types = {4, 3};
-    c6::policies::Rules rules;
+    Simulation::Policies::Rules rules;
     rules.policies.resize(2);
-    c6::policies::PlayerPolicies policies{rules};
-    PlayerCulture player{game};
-    c6::initialization::Player participant, observer;
-    PlayerCulture bound{&participant};
+    Simulation::Policies::PlayerPolicies policies{rules};
+    GameCore::Player::Culture player{game};
+    GameCore::Player::Instance participant, observer;
+    GameCore::Player::Culture bound{&participant};
     Check(&bound.GetPlayer() == &participant && bound.archive_id == UINT32_MAX
         && bound.queue.empty() && bound.progress_q8.empty() && bound.great_work_tourism.empty(),
         "construction binds the player before graph and archive initialization");
@@ -241,10 +241,10 @@ void CheckCultureInitialization() {
     Check(player.GetProgressingCivic() == 3, "editable civic queue is live");
     policies.adopted = 5;
     policies.banned[1] = true;
-    Check(PlayerCulture::GetTurnAdopted(policies) == 5, "read adoption turn from policy state");
+    Check(GameCore::Player::Culture::GetTurnAdopted(policies) == 5, "read adoption turn from policy state");
     player.Initialize(participant, game, policies, rules);
     Check(&player.GetPlayer() == &participant && player.owner == 9 && player.archive_id == 0x170009u
-        && player.queue.empty() && policies.banned[1] && !PlayerCulture::GetTurnAdopted(policies),
+        && player.queue.empty() && policies.banned[1] && !GameCore::Player::Culture::GetTurnAdopted(policies),
         "participant binding and full culture reset");
     player.EditPlayer().score = 41;
     player.Reset(game, policies, rules);
@@ -260,22 +260,22 @@ void CheckCultureInitialization() {
 }
 
 void CheckCatalogRequirements() {
-    c6::test::DefinitionContext fixture;
+    Simulation::Test::DefinitionContext fixture;
     fixture.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
-    c6::components::Context context;
-    c6::components::Game components{context, {}};
-    GameCulture::RegisterComponent(components, "Culture", [] { return std::make_unique<GameCulture>(); });
-    components.AddComponent(std::make_unique<GameCulture>(), "Culture");
+    Simulation::Components::Context context;
+    Simulation::Components::Game components{context, {}};
+    GameCore::Game::Culture::RegisterComponent(components, "Culture", [] { return std::make_unique<GameCore::Game::Culture>(); });
+    components.AddComponent(std::make_unique<GameCore::Game::Culture>(), "Culture");
     fixture.game.components = &components;
-    auto& game = *GameCulture::Edit(components);
+    auto& game = *GameCore::Game::Culture::Edit(components);
     game.nodes = {{0}, {1}, {2}};
-    PlayerCulture player(game);
+    GameCore::Player::Culture player(game);
     player.acquired = {true, false, true};
 
     using namespace GameCore;
     auto& civics = const_cast<Definition::CivicCollection&>(Definitions::GetCivicDefinitions());
     for (auto index : {0u, 1u, 2u}) {
-        auto civic = std::make_unique<Civic>();
+        auto civic = std::make_unique<GameCore::Definition::Civic>();
         civic->SetCivicType(index ? "CIVIC_FIRST" : "CIVIC_OTHER");
         civic->SetCollectionIndex(index);
         civics.push_back(std::move(civic));
@@ -313,13 +313,13 @@ void CheckCatalogRequirements() {
 void CheckCivicRequirements() {
     auto game = Example();
     auto& row = game.definitions[1];
-    row.hash = c6::initialization::MakeHash("CIVIC_TEST");
+    row.hash = GameCore::Utilities::MakeHash("CIVIC_TEST");
     game.definitions[2].hash = row.hash;
     game.unit_civics = {std::nullopt, "CIVIC_TEST", "CIVIC_UNKNOWN"};
     game.improvement_civics = {"CIVIC_TEST", "CIVIC_UNKNOWN", std::nullopt};
-    PlayerCulture player{game};
-    Check(detail::UnitCivicMatches(row, row.hash) && !detail::UnitCivicMatches(row, 0)
-        && detail::ImprovementCivicMatches(row, row.hash) && !detail::ImprovementCivicMatches(row, 0),
+    GameCore::Player::Culture player{game};
+    Check(Detail::UnitCivicMatches(row, row.hash) && !Detail::UnitCivicMatches(row, 0)
+        && Detail::ImprovementCivicMatches(row, row.hash) && !Detail::ImprovementCivicMatches(row, 0),
         "definition type hash predicates");
     Check(!player.HasCivicsForUnit(game, -1) && !player.HasCivicsForImprovement(game, 3)
         && player.HasCivicsForUnit(game, 0) && player.HasCivicsForImprovement(game, 2)
@@ -335,12 +335,12 @@ void CheckCivicRequirements() {
 }
 
 void CheckCultureBombTriggers() {
-    PlayerCulture player{Example()};
+    GameCore::Player::Culture player{Example()};
     Check(CultureBombTrigger{} == CultureBombTrigger{-1, -1, -1, true}, "trigger defaults");
-    std::array<c6::ZoningDefinition, 3> defs{};
+    std::array<Simulation::ZoningDefinition, 3> defs{};
     defs[0].hash = 0x4321;
     const std::array replacements{2, 1, 2};
-    c6::PlayerDistrictProduction districts{defs, {}};
+    GameCore::Player::Districts districts{defs, {}};
     districts.build_districts = replacements;
     bool capture = true;
     Check(!player.IsBuildingCultureBombTrigger(2, &capture) && capture
@@ -380,8 +380,8 @@ void CheckCultureBombTriggers() {
 }
 
 void CheckCultureBombEffects() {
-    PlayerCulture player{Example()};
-    AddCultureBombTrigger effect;
+    GameCore::Player::Culture player{Example()};
+    GameEffects::Effects::AddCultureBombTrigger effect;
     Check(effect.Initialize({4, 3, 2, false}) && effect.Apply(player) &&
           player.culture_bomb_triggers == std::vector<CultureBombTrigger>{{4,-1,-1,false}},
           "building wins over both other types");
@@ -397,11 +397,11 @@ void CheckCultureBombEffects() {
           effect.Apply(player) && player.culture_bomb_triggers.size() == 3,
           "absent definitions reset the effect and succeed without adding a row");
 
-    std::array<c6::ZoningDefinition,5> rows{};
+    std::array<Simulation::ZoningDefinition,5> rows{};
     rows[0].city_center = true;
     rows[2].internal = true;
     rows[4].present = false;
-    AllDistrictsCultureBomb all;
+    GameEffects::Effects::AllDistrictsCultureBomb all;
     Check(all.Initialize() && all.Apply(player, {}) && all.Apply(player, rows) && all.Apply(player, rows),
           "apply all districts twice in collection order");
     const auto before = player.culture_bomb_triggers;
@@ -418,7 +418,7 @@ void CheckCultureBombEffects() {
 
 void CheckCultureModifiers() {
     auto game = Example();
-    PlayerCulture player{game};
+    GameCore::Player::Culture player{game};
     player.SetFeatureModifiedUnlock(4, 7);
     player.SetFeatureModifiedUnlock(4, 6);
     player.SetFeatureModifiedUnlock(-1, -1);
@@ -438,7 +438,7 @@ void CheckCultureModifiers() {
         && player.IsAlwaysFullReligiousTourism(), "signed counters wrap and allow negative totals");
     player.SetAlwaysFullReligiousTourism(false);
     Check(!player.IsAlwaysFullReligiousTourism(), "religious bypass clears");
-    c6::policies::Rules rules;
+    Simulation::Policies::Rules rules;
     rules.governments.resize(3);
     rules.governments[0].slots = {{1, 2}};
     rules.governments[1].slots = {{2, 5}};
@@ -461,7 +461,7 @@ void CheckCultureModifiers() {
 }
 
 void CheckGraph() {
-    GameCulture game{67};
+    GameCore::Game::Culture game{67};
     game.definitions = {{20, 0}, {40, 1}, {50, 2}, {1, 0}, {70, 3}, {25}};
     game.nodes = {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}};
     game.nodes[1].prerequisites = {3, 4};
@@ -481,12 +481,12 @@ void CheckGraph() {
     Check(game.GetCivicCost(3) == 0, "positive fractional result floors to zero");
     game.nodes[3].cost_q8 = 0;
     Check(game.GetCivicCost(3) == 1, "nonpositive result clamped");
-    CheckInvalid([] { GameCulture bad{80}; }, "unsupported speed");
+    CheckInvalid([] { GameCore::Game::Culture bad{80}; }, "unsupported speed");
 }
 
 void CheckOwnership() {
     auto game = Example();
-    PlayerCulture player{game};
+    GameCore::Player::Culture player{game};
     Check(!player.IsRemainingCivic(game, no_civic) && player.IsRemainingCivic(game, 0),
         "missing definition and unowned choice");
     game.definitions[3].present = false;
@@ -521,19 +521,19 @@ void CheckOwnership() {
     Check(player.HasCivic(game, 4), "reactivation exposes bit");
     player.SetCivic(game, 4, false);
     Check(!player.HasCivic(game, 4), "explicit revocation");
-    const GameCulture empty;
-    Check(PlayerCulture{empty}.GetPercentCompleteAllCivics(empty) == 100, "empty tree");
+    const GameCore::Game::Culture empty;
+    Check(GameCore::Player::Culture{empty}.GetPercentCompleteAllCivics(empty) == 100, "empty tree");
 }
 
 void CheckQueueReports() {
     auto game = Example();
-    PlayerCulture player{game};
+    GameCore::Player::Culture player{game};
     std::vector<CivicId> items{0, 1, 1, 2, 1, 3};
-    detail::RemoveByValue(items, 1);
-    detail::RemoveByValue(items, 9);
+    Detail::RemoveByValue(items, 1);
+    Detail::RemoveByValue(items, 9);
     Check(items == std::vector<CivicId>{0, 1, 2, 1, 3}, "first match only");
-    detail::Remove(items, std::array{1, 1, 0});
-    detail::Remove(items, {});
+    Detail::Remove(items, std::array{1, 1, 0});
+    Detail::Remove(items, {});
     Check(items == std::vector<CivicId>{2, 3}, "all overlaps removed in place");
 
     using Events = std::vector<std::pair<Report, CivicId>>;
@@ -585,30 +585,30 @@ void CheckQueueReports() {
 }
 
 void CheckRemoval() {
-    detail::Pool pool{{4, -8}, {9, -1}, {7, 1}, {3, 5}};
-    Check(detail::Erase(pool, 4) == pool.end() && pool.size() == 4, "out of range erase");
-    const auto next = detail::Erase(pool, 1);
-    Check(next == pool.begin() + 1 && *next == detail::WeightedElement{7, 1}
+    Detail::Pool pool{{4, -8}, {9, -1}, {7, 1}, {3, 5}};
+    Check(Detail::Erase(pool, 4) == pool.end() && pool.size() == 4, "out of range erase");
+    const auto next = Detail::Erase(pool, 1);
+    Check(next == pool.begin() + 1 && *next == Detail::WeightedElement{7, 1}
         && pool.back().weight == 5, "erase returns successor and moves whole entries");
-    const auto last = detail::Erase(pool, 2);
+    const auto last = Detail::Erase(pool, 2);
     Check(last == pool.end(), "erase last returns new end");
-    c6::Random gameplay;
+    GameCore::Random gameplay;
     gameplay.Initialize(1);
-    Check(detail::RemoveAtRandom(pool, gameplay) == 4 && pool.size() == 1
+    Check(Detail::RemoveAtRandom(pool, gameplay) == 4 && pool.size() == 1
         && pool.front().weight == 1 && gameplay.calls == 1, "uniform draw ignores weights");
-    Check(detail::RemoveAtRandom(pool, gameplay) == 7 && pool.empty() && gameplay.calls == 2
+    Check(Detail::RemoveAtRandom(pool, gameplay) == 7 && pool.empty() && gameplay.calls == 2
         && gameplay.seed == 2524885223u, "singleton still draws");
-    CheckInvalid([&] { detail::RemoveAtRandom(pool, gameplay); }, "empty draw rejected locally");
+    CheckInvalid([&] { Detail::RemoveAtRandom(pool, gameplay); }, "empty draw rejected locally");
     Check(gameplay.calls == 2, "rejected draw preserves RNG");
     pool.resize(65537, {10, 1});
     pool.front().id = 11;
-    Check(detail::RemoveAtRandom(pool, gameplay) == 11 && gameplay.seed == 662824084
+    Check(Detail::RemoveAtRandom(pool, gameplay) == 11 && gameplay.seed == 662824084
         && gameplay.calls == 3 && pool.size() == 65536, "bound narrows to sixteen bits");
 }
 
 void CheckQueueAndForecast() {
     auto game = Example();
-    PlayerCulture player{game};
+    GameCore::Player::Culture player{game};
     Check(player.GetProgressingCivic() == no_civic && !player.IsProgressingCivic(no_civic), "empty");
     player.SetProgressingCivic(game, 0, InsertMode::Replace);
     Check(player.GetProgressingCivic() == 0, "selected civic at front");
@@ -654,7 +654,7 @@ void CheckQueueAndForecast() {
 }
 
 void CheckStateQueries() {
-    PlayerCulture player{Example()};
+    GameCore::Player::Culture player{Example()};
     player.lifetime_culture_q8 = 100 * 256 + 17;
     player.staycationers = -3;
     player.completed_civic = 4;
@@ -669,7 +669,7 @@ void CheckStateQueries() {
 }
 
 void CheckCultureYield() {
-    PlayerCulture player{Example()};
+    GameCore::Player::Culture player{Example()};
     int changes = 0;
     const Observer rate = [&](Report report, int id) {
         Check(report == Report::culture_changed && id == -1, "rate event type");
@@ -705,7 +705,7 @@ void CheckCultureYield() {
 
 void CheckTourismYield() {
     auto game = Example();
-    PlayerCulture owner{game}, other{game};
+    GameCore::Player::Culture owner{game}, other{game};
     std::array majors{Major{2, 0, owner}, Major{4, 1, other}};
     auto& target = majors[1];
     std::array cities{TourismCity{11, 2, 0, 50}, TourismCity{0, 1, 1, 25}, TourismCity{-5, 1}};
@@ -752,7 +752,7 @@ void CheckTourismYield() {
 
 void CheckTouristFlows() {
     auto game = Example();
-    PlayerCulture a{game}, b{game}, c{game};
+    GameCore::Player::Culture a{game}, b{game}, c{game};
     std::array majors{Major{4, 0, a}, Major{1, 0, b}, Major{6, 1, c}};
     TourismWorld world{majors[0], majors, 4};
     majors[0].met.set(1).set(6);
@@ -817,7 +817,7 @@ void CheckLocationOrder() {
 
 void CheckLocations() {
     const auto game = Example();
-    PlayerCulture a{game}, b{game}, c{game};
+    GameCore::Player::Culture a{game}, b{game}, c{game};
     std::array majors{Major{0, 0, a}, Major{3, 1, b}, Major{1, 2, c}};
     majors[0].met.set(3);
     TourismWorld world{majors[0], majors, 3};
@@ -860,7 +860,7 @@ void CheckLocations() {
 
 void CheckDominance() {
     const auto game = Example();
-    PlayerCulture a{game}, b{game}, c{game};
+    GameCore::Player::Culture a{game}, b{game}, c{game};
     std::array majors{Major{2, 0, a}, Major{5, 3, b}, Major{0, 0, c}};
     TourismWorld world{majors[0], majors, 3};
     majors[0].met.set(0).set(5);
@@ -901,17 +901,17 @@ void CheckDominance() {
 }
 
 void CheckActivation() {
-    namespace policy = c6::policies;
+    namespace policy = Simulation::Policies;
     auto game = Example();
-    PlayerCulture a{game}, b{game};
+    GameCore::Player::Culture a{game}, b{game};
     policy::Rules rules;
     rules.governments.resize(1);
     rules.governments[0].slots = {{0, 1}};
     rules.policies = {{0}, {0, 0}};
     rules.obsolete = {{0, 1}};
     policy::PlayerPolicies state{rules};
-    c6::research::GameTechs techs;
-    c6::research::PlayerTechs player_techs{techs};
+    GameCore::Game::Techs techs;
+    GameCore::Player::Techs player_techs{techs};
     policy::Context context{rules, game, a, techs, player_techs, 10};
     state.anarchy_end = 0;
     Check(a.IsInAnarchy(state), "turn zero still in anarchy");
@@ -1013,7 +1013,7 @@ void CheckActivation() {
 
 void CheckProgress() {
     auto game = Example();
-    PlayerCulture player{game};
+    GameCore::Player::Culture player{game};
     player.government_change_considered = true;
     player.DoCulture(game, 300);
     Check(player.CivicCompletedThisTurn() && player.GetCivicCompletedThisTurn() == no_civic
@@ -1072,7 +1072,7 @@ void CheckProgress() {
 void CheckTeamCulture() {
     using enum CivicStep;
     auto game = Example();
-    PlayerCulture owner{game}, ally{game}, rival{game}, second{game};
+    GameCore::Player::Culture owner{game}, ally{game}, rival{game}, second{game};
     owner.owner = 0;
     ally.owner = 1;
     second.owner = 2;
@@ -1120,15 +1120,15 @@ void CheckTeamCulture() {
 
 void CheckCatchUp() {
     const auto game = Example();
-    std::array majors{PlayerCulture{game}, PlayerCulture{game}, PlayerCulture{game}};
-    PlayerCulture minor{game};
-    const auto catch_up = [&](std::span<const PlayerCulture> roster) {
+    std::array majors{GameCore::Player::Culture{game}, GameCore::Player::Culture{game}, GameCore::Player::Culture{game}};
+    GameCore::Player::Culture minor{game};
+    const auto catch_up = [&](std::span<const GameCore::Player::Culture> roster) {
         minor.OnPlayerCivicCulturevated(game, 0, PlayerKind::Major, PlayerKind::Other, roster);
     };
     catch_up({});
     majors[0].SetCivic(game, 0, true);
     catch_up(majors);
-    Check(minor == PlayerCulture{game}, "minimum one and odd majority threshold");
+    Check(minor == GameCore::Player::Culture{game}, "minimum one and odd majority threshold");
     minor.SetCulturalProgress(game, 0, 20 * 256 - 1);
     majors[1].SetCivic(game, 0, true);
     catch_up(majors);
@@ -1142,11 +1142,11 @@ void CheckCatchUp() {
 
 void CheckBoosts() {
     auto game = Example();
-    PlayerCulture player{game};
-    c6::research::GameTechs techs;
+    GameCore::Player::Culture player{game};
+    GameCore::Game::Techs techs;
     techs.definitions = {{25}, {50}};
     techs.nodes = {{0}, {1, true, -256, {0}}};
-    c6::research::PlayerTechs researcher{techs};
+    GameCore::Player::Techs researcher{techs};
     const auto direct = [&](const Boost& boost) {
         return player.CanTriggerThisBoost(game, boost, techs, researcher, 2);
     };
@@ -1173,10 +1173,10 @@ void CheckBoosts() {
     game.boosts[0].boost_kind = 33;
     game.boosts[0].num_items = 3;
     Check(!eligible(1), "district availability threshold");
-    c6::initialization::Player owner;
-    c6::ZoningDefinition definitions[3]{};
+    GameCore::Player::Instance owner;
+    Simulation::ZoningDefinition definitions[3]{};
     for (auto& definition : definitions) definition.requires_population = true;
-    c6::PlayerDistrictProduction districts{};
+    GameCore::Player::Districts districts{};
     districts.definitions = definitions;
     owner.districts = &districts;
     player.parent = &owner;
@@ -1225,8 +1225,8 @@ void CheckBoosts() {
 
 void CheckGrantEffects() {
     auto game = Example();
-    PlayerCulture player{game};
-    c6::Random gameplay;
+    GameCore::Player::Culture player{game};
+    GameCore::Random gameplay;
     gameplay.Initialize(1);
     CivicEffects effects;
     player.effects = &effects;
@@ -1246,15 +1246,15 @@ void CheckGrantEffects() {
     player.GrantRandomBoostsByEra(game, 1, 0, 0, gameplay);
     Check(sources == std::vector{7, 2} && gameplay.calls == 2, "village and era sources");
 
-    namespace policy = c6::policies;
+    namespace policy = Simulation::Policies;
     game.iteration = {0, 1, 3};
     game.definitions[3].present = false;
     policy::Rules rules;
     rules.policies = {{0}, {0, 0}};
     rules.obsolete = {{0, 1}};
     policy::PlayerPolicies state{rules};
-    c6::research::GameTechs techs;
-    c6::research::PlayerTechs research{techs};
+    GameCore::Game::Techs techs;
+    GameCore::Player::Techs research{techs};
     policy::Context context{rules, game, player, techs, research, 7};
     CultureTurn turn{.policies = &state, .context = &context};
     std::vector<int> order;
@@ -1286,13 +1286,13 @@ void CheckGrantEffects() {
 
 void CheckDraws() {
     const auto game = Example();
-    PlayerCulture player{game};
-    c6::Random gameplay;
+    GameCore::Player::Culture player{game};
+    GameCore::Random gameplay;
     gameplay.Initialize(1);
     player.GrantRandomBoostsByEra(game, 1, 0, 1, gameplay);
     player.GrantRandomBoostsByEra(game, 0, 1, 0, gameplay);
     player.GrantRandomBoostsByEra(game, 1, -1, 0, gameplay);
-    Check(gameplay.calls == 0 && player == PlayerCulture{game}, "empty pool and zero count");
+    Check(gameplay.calls == 0 && player == GameCore::Player::Culture{game}, "empty pool and zero count");
     player.GrantRandomBoostsByEra(game, 2, 1, 0, gameplay);
     Check(gameplay.calls == 2 && gameplay.seed == 2524885223u
         && player.boost_triggered == std::vector<bool>{false, true, false, true, false},
@@ -1300,7 +1300,7 @@ void CheckDraws() {
     player.GrantRandomBoostGoodyHut(game, 3, gameplay);
     Check(gameplay.calls == 3 && gameplay.seed == 662824084 && player.boost_triggered[2],
         "single candidate consumes one draw");
-    player = PlayerCulture{game};
+    player = GameCore::Player::Culture{game};
     player.GrantRandomBoostGoodyHut(game, 3, gameplay);
     Check(gameplay.calls == 5 && player.boost_triggered[2] && player.boost_triggered[3]
         && !player.boost_triggered[1], "village stays in earliest era");
@@ -1310,7 +1310,7 @@ void CheckDraws() {
     player.SetNumFreeCivicBoostOnNewEra(game, 1, true, 0, gameplay);
     Check(player.free_boosts_on_new_era == 3 && gameplay.calls == 6 && player.boost_triggered[1],
         "immediate grant in player era");
-    player = PlayerCulture{game};
+    player = GameCore::Player::Culture{game};
     player.GrantRandomCivics(game, 8, gameplay);
     Check(gameplay.calls == 9 && player.CanProgress(game, 2) && !player.HasCivic(game, 2)
         && player.lifetime_culture_q8 == 130 * 256, "free civic pool built once");
@@ -1321,16 +1321,16 @@ void CheckDraws() {
 
 void CheckCapturedCases() {
     // Native civic batch 28119, player 0's two ChangeCulturalProgress calls.
-    GameCulture game;
+    GameCore::Game::Culture game;
     game.definitions.resize(61);
     game.definitions[0] = {20, 0};
     game.nodes = {{0}};
-    std::array majors{PlayerCulture{game}, PlayerCulture{game}};
+    std::array majors{GameCore::Player::Culture{game}, GameCore::Player::Culture{game}};
     auto& player = majors[0];
     player.culture_rate_change_q8 = 2560;
     player.SetProgressingCivic(game, 0, InsertMode::Replace);
     Check(!player.ChangeCulturalProgress(game, 0, 2560), "Code of Laws progress");
-    PlayerCulture expected{game};
+    GameCore::Player::Culture expected{game};
     expected.culture_rate_change_q8 = 2560;
     expected.queue = {0};
     expected.lifetime_culture_q8 = expected.progress_q8[0] = 2560;
@@ -1344,13 +1344,13 @@ void CheckCapturedCases() {
     expected.completed_this_turn = expected.acquired[0] = true;
     expected.completed_civic = 0;
     Check(player == expected, "completion after");
-    PlayerCulture other{game};
+    GameCore::Player::Culture other{game};
     other.OnPlayerCivicCulturevated(game, 0, PlayerKind::Other, PlayerKind::Other, majors);
     other.OnPlayerCivicCulturevated(game, 0, PlayerKind::Major, PlayerKind::Barbarian, majors);
     other.OnPlayerCivicCulturevated(game, 0, PlayerKind::Major, PlayerKind::Major, majors);
-    Check(other == PlayerCulture{game}, "catch-up guards");
+    Check(other == GameCore::Player::Culture{game}, "catch-up guards");
     other.OnPlayerCivicCulturevated(game, 0, PlayerKind::Major, PlayerKind::Other, majors);
-    expected = PlayerCulture{game};
+    expected = GameCore::Player::Culture{game};
     expected.progress_q8[0] = expected.lifetime_culture_q8 = 4864;
     Check(other == expected, "Free Cities catch-up");
 
@@ -1363,7 +1363,7 @@ void CheckCapturedCases() {
         game.nodes.push_back({i});
         game.boosts.push_back({i, 40});
     }
-    player = PlayerCulture{game};
+    player = GameCore::Player::Culture{game};
     player.queue = {0};
     expected = player;
     expected.boost_triggered[4] = true;
@@ -1371,7 +1371,7 @@ void CheckCapturedCases() {
     auto direct = player;
     direct.TriggerBoost(game, 4);
     Check(direct == expected, "State Workforce inspiration");
-    c6::Random gameplay;
+    GameCore::Random gameplay;
     gameplay.Initialize(0x882344df);
     gameplay.calls = 616;
     player.GrantRandomBoostGoodyHut(game, 1, gameplay);

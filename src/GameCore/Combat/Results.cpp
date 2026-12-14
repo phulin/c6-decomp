@@ -8,12 +8,12 @@
 
 #include <algorithm>
 
-namespace c6::ranged_operations {
+namespace GameCore::Combat {
 
 // The native constructor leaves the two strength words untouched. Use the
 // damage calculation's deterministic zero until the first strength write.
 // Linux XP2 RVA 0x28e3d60
-Member::Member() : id(unit_lifetime::empty), location(PlotCoord::Default()), sub_type(UINT32_MAX), flags(0) {}
+Member::Member() : id(Simulation::UnitLifetime::empty), location(Simulation::PlotCoord::Default()), sub_type(UINT32_MAX), flags(0) {}
 
 // Linux XP2 RVA 0x243c650
 bool Member::IsValid() const {
@@ -31,173 +31,173 @@ bool Member::IsDistrict() const {
 }
 
 // Linux XP2 RVA 0x2100a00
-Id Member::GetPlayer() const {
+Simulation::RangedOperations::Id Member::GetPlayer() const {
     return id.GetOwner();
 }
 
 // Linux XP2 RVA 0x28e0820
-const NotificationTarget& Member::GetID() const {
+const GameCore::Player::ComponentID& Member::GetID() const {
     return id;
 }
 
 // Linux XP2 RVA 0x28e0540
-NotificationTarget Member::GetUnitID() const {
-    return IsUnit() ? id : unit_lifetime::empty;
+GameCore::Player::ComponentID Member::GetUnitID() const {
+    return IsUnit() ? id : Simulation::UnitLifetime::empty;
 }
 
 // Linux XP2 RVA 0x28e3eb0
-NotificationTarget Member::GetDistrictID() const {
-    return IsDistrict() ? id : unit_lifetime::empty;
+GameCore::Player::ComponentID Member::GetDistrictID() const {
+    return IsDistrict() ? id : Simulation::UnitLifetime::empty;
 }
 
 // Linux XP2 RVA 0x28e3e60
-void Member::SetID(const NotificationTarget& value) {
+void Member::SetID(const GameCore::Player::ComponentID& value) {
     id = value;
 }
 
 // Linux XP2 RVA 0x28e3e70
-void Member::SetLocation(const PlotCoord& value) {
+void Member::SetLocation(const Simulation::PlotCoord& value) {
     location = value;
 }
 
 // Linux XP2 RVA 0x28e3cc0
-const PlotCoord& Member::GetLocation() const {
+const Simulation::PlotCoord& Member::GetLocation() const {
     return location;
 }
 
 // Linux XP2 RVA 0x28e3cd0
-Hash Member::GetCombatSubType() const {
+Simulation::RangedOperations::Hash Member::GetCombatSubType() const {
     return sub_type;
 }
 
 // Linux XP2 RVA 0x28e3d50
-void Member::SetCombatSubType(Hash value) {
+void Member::SetCombatSubType(Simulation::RangedOperations::Hash value) {
     sub_type = value;
 }
 
 // Linux XP2 RVA 0x28e0440
-bool Member::GetFlag(Hash bit) const {
+bool Member::GetFlag(Simulation::RangedOperations::Hash bit) const {
     return bit < 16 && (flags & (1u << bit));
 }
 
 // Linux XP2 RVA 0x28e05b0
-void Member::SetFlag(Hash bit, bool value) {
+void Member::SetFlag(Simulation::RangedOperations::Hash bit, bool value) {
     if (bit >= 16) return;
     const auto mask = 1u << bit;
     flags = std::uint16_t((flags & ~mask) | (value ? mask : 0));
 }
 
 // Linux XP2 RVA 0x2168330
-Id Member::GetDamageTo() const {
+Simulation::RangedOperations::Id Member::GetDamageTo() const {
     return std::int16_t(damage_to);
 }
 
 // Linux XP2 RVA 0x28e05d0
-void Member::SetDamageTo(Id value) {
+void Member::SetDamageTo(Simulation::RangedOperations::Id value) {
     damage_to = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x2429c80
-Id Member::GetFinalDamageTo() const {
+Simulation::RangedOperations::Id Member::GetFinalDamageTo() const {
     return std::int16_t(final_damage_to);
 }
 
 // Linux XP2 RVA 0x28e05e0
-void Member::SetFinalDamageTo(Id value) {
+void Member::SetFinalDamageTo(Simulation::RangedOperations::Id value) {
     final_damage_to = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x28e15b0
-Id Member::GetDamageFrom() const {
+Simulation::RangedOperations::Id Member::GetDamageFrom() const {
     return damage_from;
 }
 
 // Linux XP2 RVA 0x28e05f0
-void Member::SetDamageFrom(Id value) {
+void Member::SetDamageFrom(Simulation::RangedOperations::Id value) {
     damage_from = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x2168340
-Id Member::GetDefenseDamageTo() const {
+Simulation::RangedOperations::Id Member::GetDefenseDamageTo() const {
     return outer;
 }
 
 // Linux XP2 RVA 0x28e1560
-void Member::SetDefenseDamageTo(Id value) {
+void Member::SetDefenseDamageTo(Simulation::RangedOperations::Id value) {
     outer = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x28e3c70
-Id Member::GetFinalDefenseDamageTo() const {
+Simulation::RangedOperations::Id Member::GetFinalDefenseDamageTo() const {
     return final_outer;
 }
 
 // Linux XP2 RVA 0x28e1570
-void Member::SetFinalDefenseDamageTo(Id value) {
+void Member::SetFinalDefenseDamageTo(Simulation::RangedOperations::Id value) {
     final_outer = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x2429c70
-Id Member::GetMaxHitPoints() const {
+Simulation::RangedOperations::Id Member::GetMaxHitPoints() const {
     return maximum;
 }
 
 // Linux XP2 RVA 0x28e1540
-void Member::SetMaxHitPoints(Id value) {
+void Member::SetMaxHitPoints(Simulation::RangedOperations::Id value) {
     maximum = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x28e3c80
-Id Member::GetMaxDefenseHitPoints() const {
+Simulation::RangedOperations::Id Member::GetMaxDefenseHitPoints() const {
     return outer_max;
 }
 
 // Linux XP2 RVA 0x28e1580
-void Member::SetMaxDefenseHitPoints(Id value) {
+void Member::SetMaxDefenseHitPoints(Simulation::RangedOperations::Id value) {
     outer_max = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x28e15a0
-Id Member::GetExperience() const {
+Simulation::RangedOperations::Id Member::GetExperience() const {
     return xp;
 }
 
 // Linux XP2 RVA 0x28e1550
-void Member::SetExperience(Id value) {
+void Member::SetExperience(Simulation::RangedOperations::Id value) {
     xp = std::int16_t(value);
 }
 
 // Linux XP2 RVA 0x28e0830
-Id Member::GetCombatStrength() const {
+Simulation::RangedOperations::Id Member::GetCombatStrength() const {
     return std::int16_t(strength.base_q8 >> 8);
 }
 
 // Linux XP2 RVA 0x28e1520
-void Member::SetCombatStrength(Id value) {
+void Member::SetCombatStrength(Simulation::RangedOperations::Id value) {
     strength.base_q8 = std::int16_t(value) * 256;
 }
 
 // Linux XP2 RVA 0x28e0840
-Id Member::GetStrengthModifier() const {
+Simulation::RangedOperations::Id Member::GetStrengthModifier() const {
     return std::int16_t(strength.modifier_q8 >> 8);
 }
 
 // Linux XP2 RVA 0x28e1530
-void Member::SetStrengthModifier(Id value) {
+void Member::SetStrengthModifier(Simulation::RangedOperations::Id value) {
     strength.modifier_q8 = std::int16_t(value) * 256;
 }
 
 // Linux XP2 RVA 0x28e3ce0
-Id Member::GetEra() const {
+Simulation::RangedOperations::Id Member::GetEra() const {
     return era;
 }
 
 // Linux XP2 RVA 0x28e1590
-void Member::SetEra(Id value) {
+void Member::SetEra(Simulation::RangedOperations::Id value) {
     era = value;
 }
 
-void Member::StoreHit(combat::MemberDamage hit) {
+void Member::StoreHit(Simulation::Combat::MemberDamage hit) {
     SetDamageTo(hit.damage_to);
     SetFinalDamageTo(hit.final_damage_to);
     SetCombatStrength(hit.strength.base_q8 >> 8);
@@ -207,117 +207,117 @@ void Member::StoreHit(combat::MemberDamage hit) {
 // Linux XP2 RVA 0x28e2eb0
 Results::Results() = default;
 
-Results::Results(Actor* source, Actor* target, District* site, PlotCoord plot, Type kind) : Results() {
-    SetUnit(Slot::attacker, source);
-    SetUnit(Slot::defender, target);
-    if (site) SetDistrict(Slot::defender, site);
+Results::Results(Simulation::RangedOperations::Actor* source, Simulation::RangedOperations::Actor* target, Simulation::RangedOperations::District* site, Simulation::PlotCoord plot, Simulation::RangedOperations::Type kind) : Results() {
+    SetUnit(Simulation::RangedOperations::Slot::attacker, source);
+    SetUnit(Simulation::RangedOperations::Slot::defender, target);
+    if (site) SetDistrict(Simulation::RangedOperations::Slot::defender, site);
     SetLocation(plot);
     SetType(kind);
 }
 
 // Linux XP2 RVA 0x21009e0
-const Member* Results::GetCombatMember(Slot slot) const {
+const Member* Results::GetCombatMember(Simulation::RangedOperations::Slot slot) const {
     const std::array members{&attack, &defense, &interceptor.hit, &anti_air.hit};
-    return Hash(slot) < members.size() ? members[Hash(slot)] : nullptr;
+    return Simulation::RangedOperations::Hash(slot) < members.size() ? members[Simulation::RangedOperations::Hash(slot)] : nullptr;
 }
 
 // Linux XP2 RVA 0x28e0520
-Member* Results::EditCombatMember(Slot slot) {
+Member* Results::EditCombatMember(Simulation::RangedOperations::Slot slot) {
     const std::array members{&attack, &defense, &interceptor.hit, &anti_air.hit};
-    return Hash(slot) < members.size() ? members[Hash(slot)] : nullptr;
+    return Simulation::RangedOperations::Hash(slot) < members.size() ? members[Simulation::RangedOperations::Hash(slot)] : nullptr;
 }
 
 // Linux XP2 RVA 0x21009d0
-Actor* Results::GetUnit(Slot slot) const {
-    return std::array{attacker, defender, interceptor.actor, anti_air.actor}[Hash(slot)];
+Simulation::RangedOperations::Actor* Results::GetUnit(Simulation::RangedOperations::Slot slot) const {
+    return std::array{attacker, defender, interceptor.actor, anti_air.actor}[Simulation::RangedOperations::Hash(slot)];
 }
 
 // Linux XP2 RVA 0x28e31d0
-void Results::SetUnit(Slot slot, Actor* unit) {
-    *std::array{&attacker, &defender, &interceptor.actor, &anti_air.actor}[Hash(slot)] = unit;
+void Results::SetUnit(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Actor* unit) {
+    *std::array{&attacker, &defender, &interceptor.actor, &anti_air.actor}[Simulation::RangedOperations::Hash(slot)] = unit;
     auto& member = *EditCombatMember(slot);
-    member.SetID(unit ? unit_lifetime::GetComponentID(unit->xp.state.unit) : unit_lifetime::empty);
-    member.SetLocation(unit ? unit->orders.operations.location : PlotCoord::Default());
+    member.SetID(unit ? Simulation::UnitLifetime::GetComponentID(unit->xp.state.unit) : Simulation::UnitLifetime::empty);
+    member.SetLocation(unit ? unit->orders.operations.location : Simulation::PlotCoord::Default());
 }
 
 // Linux XP2 RVA 0x28e3280
-District* Results::GetDistrict(Slot slot) const {
-    return std::array{attacking_district, district, interceptor.district, anti_air.district}[Hash(slot)];
+Simulation::RangedOperations::District* Results::GetDistrict(Simulation::RangedOperations::Slot slot) const {
+    return std::array{attacking_district, district, interceptor.district, anti_air.district}[Simulation::RangedOperations::Hash(slot)];
 }
 
 // Linux XP2 RVA 0x28e3910
-void Results::SetDistrict(Slot slot, District* site) {
-    *std::array{&attacking_district, &district, &interceptor.district, &anti_air.district}[Hash(slot)] = site;
+void Results::SetDistrict(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::District* site) {
+    *std::array{&attacking_district, &district, &interceptor.district, &anti_air.district}[Simulation::RangedOperations::Hash(slot)] = site;
     auto& member = *EditCombatMember(slot);
-    member.SetID(site ? NotificationTarget{std::int16_t(site->site.owner), 3, site->damage.id} : unit_lifetime::empty);
-    member.SetLocation(site ? site->location : PlotCoord::Default());
+    member.SetID(site ? GameCore::Player::ComponentID{std::int16_t(site->site.owner), 3, site->damage.id} : Simulation::UnitLifetime::empty);
+    member.SetLocation(site ? site->location : Simulation::PlotCoord::Default());
 }
 
 // Linux XP2 RVA 0x28e31b0
 void Results::ClearSupportMembers() {
-    SetUnit(Slot::anti_air, nullptr);
-    SetUnit(Slot::interceptor, nullptr);
+    SetUnit(Simulation::RangedOperations::Slot::anti_air, nullptr);
+    SetUnit(Simulation::RangedOperations::Slot::interceptor, nullptr);
 }
 
 // Linux XP2 RVA 0x28e3290
-void Results::SetDamageMemberCount(Id count) {
-    damage_member_count = std::min(count, Id(damage_members.size()));
+void Results::SetDamageMemberCount(Simulation::RangedOperations::Id count) {
+    damage_member_count = std::min(count, Simulation::RangedOperations::Id(damage_members.size()));
 }
 
 // Linux XP2 RVA 0x28e3a70
-PlotCoord Results::GetLocation(Slot slot) const {
+Simulation::PlotCoord Results::GetLocation(Simulation::RangedOperations::Slot slot) const {
     const auto* member = GetCombatMember(slot);
-    return member ? member->GetLocation() : PlotCoord::Default();
+    return member ? member->GetLocation() : Simulation::PlotCoord::Default();
 }
 
 // Linux XP2 RVA 0x2100a10
-const PlotCoord& Results::GetLocation() const {
+const Simulation::PlotCoord& Results::GetLocation() const {
     return location;
 }
 
 // Linux XP2 RVA 0x21b9920
-void Results::SetLocation(const PlotCoord& value) {
+void Results::SetLocation(const Simulation::PlotCoord& value) {
     location = value;
 }
 
 // Linux XP2 RVA 0x28e07d0
-const PlotCoord& Results::GetAltSourceLocation() const {
+const Simulation::PlotCoord& Results::GetAltSourceLocation() const {
     return alt_source;
 }
 
 // Linux XP2 RVA 0x28e0490
-void Results::SetAltSourceLocation(const PlotCoord& value) {
+void Results::SetAltSourceLocation(const Simulation::PlotCoord& value) {
     alt_source = value;
 }
 
 // Linux XP2 RVA 0x21b9930
-Type Results::GetType() const {
+Simulation::RangedOperations::Type Results::GetType() const {
     return type;
 }
 
 // Linux XP2 RVA 0x26de520
-void Results::SetType(Type value) {
+void Results::SetType(Simulation::RangedOperations::Type value) {
     type = value;
 }
 
 // Linux XP2 RVA 0x28e09d0
-Hash Results::GetDefenseType() const {
+Simulation::RangedOperations::Hash Results::GetDefenseType() const {
     return defense_type;
 }
 
 // Linux XP2 RVA 0x28e0750
-void Results::SetDefenseType(Hash value) {
+void Results::SetDefenseType(Simulation::RangedOperations::Hash value) {
     defense_type = value;
 }
 
 // Linux XP2 RVA 0x28e0a00
 bool Results::GetAttackIsRanged() const {
-    return type == Type::ranged;
+    return type == Simulation::RangedOperations::Type::ranged;
 }
 
 // Linux XP2 RVA 0x28e0a10
 bool Results::GetAttackIsBombard() const {
-    return type == Type::bombard;
+    return type == Simulation::RangedOperations::Type::bombard;
 }
 
 // Linux XP2 RVA 0x28e06f0
@@ -351,99 +351,99 @@ void Results::SetLocationIsPillaged(bool value) {
 }
 
 // Linux XP2 RVA 0x21678a0
-Id Results::GetDamageTo(Slot slot) const {
+Simulation::RangedOperations::Id Results::GetDamageTo(Simulation::RangedOperations::Slot slot) const {
     return GetCombatMember(slot)->GetDamageTo();
 }
 
 // Linux XP2 RVA 0x28e0610
-void Results::SetDamageTo(Slot slot, Id value) {
+void Results::SetDamageTo(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetDamageTo(value);
 }
 
 // Linux XP2 RVA 0x265afe0
-Id Results::GetFinalDamageTo(Slot slot) const {
+Simulation::RangedOperations::Id Results::GetFinalDamageTo(Simulation::RangedOperations::Slot slot) const {
     return GetCombatMember(slot)->GetFinalDamageTo();
 }
 
 // Linux XP2 RVA 0x28e0650
-void Results::SetFinalDamageTo(Slot slot, Id value) {
+void Results::SetFinalDamageTo(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetFinalDamageTo(value);
 }
 
 // Linux XP2 RVA 0x28e09e0
-Id Results::GetDamageFrom(Slot slot) const {
+Simulation::RangedOperations::Id Results::GetDamageFrom(Simulation::RangedOperations::Slot slot) const {
     return GetCombatMember(slot)->GetDamageFrom();
 }
 
 // Linux XP2 RVA 0x28e0630
-void Results::SetDamageFrom(Slot slot, Id value) {
+void Results::SetDamageFrom(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetDamageFrom(value);
 }
 
 // Linux XP2 RVA 0x21678c0
-Id Results::GetDefenseDamageTo(Slot slot) const {
+Simulation::RangedOperations::Id Results::GetDefenseDamageTo(Simulation::RangedOperations::Slot slot) const {
     return GetCombatMember(slot)->GetDefenseDamageTo();
 }
 
 // Linux XP2 RVA 0x28e0710
-void Results::SetDefenseDamageTo(Slot slot, Id value) {
+void Results::SetDefenseDamageTo(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetDefenseDamageTo(value);
 }
 
 // Linux XP2 RVA 0x28e0730
-void Results::SetFinalDefenseDamageTo(Slot slot, Id value) {
+void Results::SetFinalDefenseDamageTo(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetFinalDefenseDamageTo(value);
 }
 
 // Linux XP2 RVA 0x28e06b0
-void Results::SetMaxHitPoints(Slot slot, Id value) {
+void Results::SetMaxHitPoints(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetMaxHitPoints(value);
 }
 
 // Linux XP2 RVA 0x28e0760
-void Results::SetMaxDefenseHitPoints(Slot slot, Id value) {
+void Results::SetMaxDefenseHitPoints(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetMaxDefenseHitPoints(value);
 }
 
 // Linux XP2 RVA 0x28e0970
-Id Results::GetExperience(Slot slot) const {
+Simulation::RangedOperations::Id Results::GetExperience(Simulation::RangedOperations::Slot slot) const {
     return GetCombatMember(slot)->GetExperience();
 }
 
 // Linux XP2 RVA 0x28e06d0
-void Results::SetExperience(Slot slot, Id value) {
+void Results::SetExperience(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetExperience(value);
 }
 
 // Linux XP2 RVA 0x28e1320
-Id Results::GetCombatStrength(Slot slot) const {
+Simulation::RangedOperations::Id Results::GetCombatStrength(Simulation::RangedOperations::Slot slot) const {
     return GetCombatMember(slot)->GetCombatStrength();
 }
 
 // Linux XP2 RVA 0x28e0670
-void Results::SetCombatStrength(Slot slot, Id value) {
+void Results::SetCombatStrength(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetCombatStrength(value);
 }
 
 // Linux XP2 RVA 0x28e1340
-Id Results::GetStrengthModifier(Slot slot) const {
+Simulation::RangedOperations::Id Results::GetStrengthModifier(Simulation::RangedOperations::Slot slot) const {
     return GetCombatMember(slot)->GetStrengthModifier();
 }
 
 // Linux XP2 RVA 0x28e0690
-void Results::SetStrengthModifier(Slot slot, Id value) {
+void Results::SetStrengthModifier(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetStrengthModifier(value);
 }
 
 // Linux XP2 RVA 0x28e0780
-void Results::SetEra(Slot slot, Id value) {
+void Results::SetEra(Simulation::RangedOperations::Slot slot, Simulation::RangedOperations::Id value) {
     EditCombatMember(slot)->SetEra(value);
 }
 
 // Linux XP2 RVA 0x28e27b0
 void Member::Clear() {
     id.Reset();
-    static_cast<combat::MemberDamage&>(*this) = {};
+    static_cast<Simulation::Combat::MemberDamage&>(*this) = {};
     damage_from = outer = final_outer = maximum = outer_max = xp = 0;
     sub_type = UINT32_MAX;
     era = -1;
@@ -455,10 +455,10 @@ void Member::Clear() {
 void Results::Clear() {
     location.SetInvalid();
     alt_source.SetInvalid();
-    type = Type::none;
+    type = Simulation::RangedOperations::Type::none;
     defense_type = wmd = UINT32_MAX;
     advances = retaliates = captured = location_pillaged = false;
-    wmd_status = WMDStatus::none;
+    wmd_status = Simulation::RangedOperations::WMDStatus::none;
     individual_placement = district_major = false;
     execution = true;
     // Clear resets retaliation, unlike construction. Inactive damage entries survive.
@@ -478,12 +478,12 @@ void Results::Clear() {
 }
 
 // Linux XP2 RVA 0x28e3df0
-void Results::SetLocation(const PlotCoord* value) {
+void Results::SetLocation(const Simulation::PlotCoord* value) {
     if (value) location = *value;
 }
 
 // Linux XP2 RVA 0x28e3e00
-void Results::SetAltSourceLocation(const PlotCoord* value) {
+void Results::SetAltSourceLocation(const Simulation::PlotCoord* value) {
     if (value) alt_source = *value;
 }
 
@@ -493,15 +493,15 @@ const char* Results::GetCombatName() const {
 }
 
 // Linux XP2 RVA 0x28e3ac0
-const char* Results::GetCombatName(Type value) {
+const char* Results::GetCombatName(Simulation::RangedOperations::Type value) {
     switch (value) {
-    case Type::none: return "NO_COMBAT";
-    case Type::melee: return "COMBAT_MELEE";
-    case Type::ranged: return "COMBAT_RANGED";
-    case Type::air: return "COMBAT_AIR";
-    case Type::bombard: return "COMBAT_BOMBARD";
-    case Type::religious: return "COMBAT_RELIGIOUS";
-    case Type::icbm: return "COMBAT_ICBM";
+    case Simulation::RangedOperations::Type::none: return "NO_COMBAT";
+    case Simulation::RangedOperations::Type::melee: return "COMBAT_MELEE";
+    case Simulation::RangedOperations::Type::ranged: return "COMBAT_RANGED";
+    case Simulation::RangedOperations::Type::air: return "COMBAT_AIR";
+    case Simulation::RangedOperations::Type::bombard: return "COMBAT_BOMBARD";
+    case Simulation::RangedOperations::Type::religious: return "COMBAT_RELIGIOUS";
+    case Simulation::RangedOperations::Type::icbm: return "COMBAT_ICBM";
     default: return "Unknown";
     }
 }
@@ -512,11 +512,11 @@ const char* Results::GetDefenseName() const {
 }
 
 // Linux XP2 RVA 0x28e3b60
-const char* Results::GetDefenseName(Hash value) {
+const char* Results::GetDefenseName(Simulation::RangedOperations::Hash value) {
     switch (value) {
     case UINT32_MAX: return "NO_DEFENSE";
-    case TurnDistrict::garrison: return "DISTRICT_DEFENSE_GARRISON";
-    case TurnDistrict::outer: return "DISTRICT_DEFENSE_OUTER";
+    case Simulation::TurnDistrict::garrison: return "DISTRICT_DEFENSE_GARRISON";
+    case Simulation::TurnDistrict::outer: return "DISTRICT_DEFENSE_OUTER";
     default: return "Unknown";
     }
 }
@@ -527,7 +527,7 @@ const char* Results::GetCombatVsName() const {
 }
 
 // Linux XP2 RVA 0x28e3bb0
-const char* Results::GetCombatVsName(Hash value) {
+const char* Results::GetCombatVsName(Simulation::RangedOperations::Hash value) {
     switch (value) {
     case 0xc6867715: return "COMBAT_VS_UNKNOWN";
     case 0x58e7998b: return "COMBAT_UNIT_VS_UNIT";
@@ -541,7 +541,7 @@ const char* Results::GetCombatVsName(Hash value) {
 }
 
 // Linux XP2 RVA 0x28e39c0
-const char* Results::GetMemberTypeName(Slot slot, const district_placement::World& sites) const {
+const char* Results::GetMemberTypeName(Simulation::RangedOperations::Slot slot, const Simulation::DistrictConstruction::World& sites) const {
     const auto* member = GetCombatMember(slot);
     if (!member || !member->IsValid()) return "Unknown";
     if (member->IsUnit()) {
@@ -557,10 +557,6 @@ const char* Results::GetMemberTypeName(Slot slot, const district_placement::Worl
     }
     return "Unknown";
 }
-
-} // namespace c6::ranged_operations
-
-namespace c6::ranged_operations {
 
 // XP2 pending 0x2168350
 void Member::Destruct() {
@@ -1283,10 +1279,6 @@ Member::PreviewText & Member::PreviewText::Assign(const Member::PreviewText &) {
     ::xp2::unimplemented(0x28e40a0);
 }
 
-} // namespace c6::ranged_operations
-
-namespace c6::ranged_operations {
-
 // XP2 pending 0x21678e0
 void Results::Destruct() {
     /* XP2 assembly
@@ -1872,4 +1864,4 @@ void Results::SetWMDStatus(GameCore::WMDStatus eWMDStatus) {
     ::xp2::unimplemented(0x28e3e30);
 }
 
-} // namespace c6::ranged_operations
+} // namespace GameCore::Combat

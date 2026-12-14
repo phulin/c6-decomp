@@ -7,8 +7,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 using Kind = ResourceOwnership;
 using Int = std::int32_t;
 
@@ -17,14 +17,14 @@ void check(bool condition, const char* reason) {
 }
 
 struct Fixture {
-    Map map{10, 8, true, false};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules rules{map, defs};
-    plot_yield::Player owner;
-    initialization::Player a, b;
+    GameCore::Map::IInstance map{10, 8, true, false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    PlotYield::Player owner;
+    GameCore::Player::Instance a, b;
     PlayerView context{a}, subject{b};
     PlayerSignals signals;
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     PlayerQueries players{signals,
         [](const Object& o) -> std::optional<Int> {
@@ -32,19 +32,19 @@ struct Fixture {
             return std::nullopt;
         },
         [this](Int id) { return id == 0 ? &context : id == 1 ? &subject : nullptr; }};
-    PlayerResources first{Economic{100}, {std::nullopt, std::nullopt, std::nullopt}};
-    PlayerResources second{Economic{100}, {std::nullopt, std::nullopt, std::nullopt}};
+    GameCore::Player::Resources first{Economic{100}, {std::nullopt, std::nullopt, std::nullopt}};
+    GameCore::Player::Resources second{Economic{100}, {std::nullopt, std::nullopt, std::nullopt}};
     ResourceQueries q{rules};
-    religion::PlayerReligion religion{0};
-    found_city::Record record{{0, 9}, religion};
-    std::vector<found_city::Plot> plots = std::vector<found_city::Plot>(map.GetPlotCount());
+    GameCore::Player::Religion religion{0};
+    GameCore::City::Instance record{{0, 9}, religion};
+    std::vector<GameCore::Map::Plot::CityAttributes> plots = std::vector<GameCore::Map::Plot::CityAttributes>(map.GetPlotCount());
     GrowthPlots area{record, rules, plots};
     Fixture() {
         constexpr std::uint32_t luxury = 0xa9f06a65;
         a.id = 0;
         b.id = 1;
         defs.resources = {{101, 0, "bonus"}, {102, luxury, "luxury"}, {103, luxury, "luxury"}};
-        defs.conditions = {plot_yield::Condition{102, true}};
+        defs.conditions = {PlotYield::Condition{102, true}};
         owner.unlocked = {true, false, true};
         rules.players.slots[0] = {0, &owner};
         record.identity.location = {4, 4};
@@ -56,16 +56,16 @@ struct Fixture {
 
 void luxury() {
     Fixture f;
-    PlayerHasDesiredLuxury desired(f.players, f.q);
+    GameEffects::Requirements::PlayerHasDesiredLuxury desired(f.players, f.q);
     f.second.ChangeResourceAmount(0, Kind::Owned, 1);
-    check(desired.Initialize(f.params) && desired.Test() == NotMet, "ignore non-luxury");
+    check(desired.Initialize(f.params) && desired.Test() == GameEffects::RequirementState::NotMet, "ignore non-luxury");
     f.second.ChangeResourceAmount(2, Kind::Imported, 1);
     auto& tile = f.rules.plots.at(f.map.GetPlotIndex(f.record.identity.location));
     tile.owner = 3;
     f.q.constructed.Emit(&tile);
     f.q.destroyed.Emit(nullptr);
     f.q.enacted.Emit(2, 3);
-    check(!desired.IsMet() && desired.Test() == Met, "unrelated events ignored");
+    check(!desired.IsMet() && desired.Test() == GameEffects::RequirementState::Met, "unrelated events ignored");
     tile.owner = 0;
     f.q.constructed.Emit(&tile);
     check(desired.IsMet(), "imported luxury counts");
@@ -101,9 +101,9 @@ void luxury() {
 
 void ownership() {
     Fixture f;
-    PlayerHasResourceOwned owned(f.players, f.q, 1);
-    PlayerHasResourceVisibility visible(f.players, f.q, 1);
-    PlayerHasResourceVisibility invalid(f.players, f.q, -1);
+    GameEffects::Requirements::PlayerHasResourceOwned owned(f.players, f.q, 1);
+    GameEffects::Requirements::PlayerHasResourceVisibility visible(f.players, f.q, 1);
+    GameEffects::Requirements::PlayerHasResourceVisibility invalid(f.players, f.q, -1);
     f.first.ChangeResourceAmount(1, Kind::Imported, 2);
     check(owned.Initialize(f.params) && !owned.IsMet() && visible.Initialize(f.params) &&
           !visible.IsMet() && invalid.Initialize(f.params) && !invalid.IsMet(), "owned and visible independent");
@@ -124,14 +124,14 @@ void ownership() {
     visible.OnPlayerResourceVisibilityChanged(&f.context, 1);
     check(!visible.IsMet(), "unlock revoked");
     f.params.context.reset();
-    check(visible.Initialize(f.params) && visible.Test() == NotMet &&
-          owned.Initialize(f.params) && owned.Test() == NotMet, "no context");
+    check(visible.Initialize(f.params) && visible.Test() == GameEffects::RequirementState::NotMet &&
+          owned.Initialize(f.params) && owned.Test() == GameEffects::RequirementState::NotMet, "no context");
 }
 
 void improvements() {
     Fixture f;
-    PlayerHasResourceImproved improved(f.players, f.q, 1);
-    const auto* p = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.record, 1);
+    GameEffects::Requirements::PlayerHasResourceImproved improved(f.players, f.q, 1);
+    const auto* p = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.record, 1);
     auto& tile = f.rules.plots.at(p->index);
     tile.resource = 1;
     tile.improvement = 0;
@@ -142,7 +142,7 @@ void improvements() {
     f.owner.unlocked[1] = true;
     f.q.resources.Emit(&f.subject, 1, Kind::Owned, 1);
     f.q.resources.Emit(&f.context, 2, Kind::Owned, 1);
-    check(!improved.IsMet() && improved.Test() == Met, "event filter");
+    check(!improved.IsMet() && improved.Test() == GameEffects::RequirementState::Met, "event filter");
     f.q.resources.Emit(&f.context, 1, Kind::Exported, 0);
     check(improved.IsMet(), "improved local resource even without stock");
     tile.pillaged = true;
@@ -150,19 +150,19 @@ void improvements() {
     check(!improved.IsMet(), "pillage");
     tile.pillaged = false;
     tile.improvement = -1;
-    check(improved.Test() == NotMet, "no improvement");
+    check(improved.Test() == GameEffects::RequirementState::NotMet, "no improvement");
     tile.improvement = 0;
     plot.SetWorkingCity(0, 11);
-    check(improved.Test() == NotMet, "other working city");
+    check(improved.Test() == GameEffects::RequirementState::NotMet, "other working city");
 }
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlayerHasDesiredLuxury(f.players, f.q));
-    CheckFreshRequirement(PlayerHasResourceVisibility(f.players, f.q, 1));
-    CheckFreshRequirement(PlayerHasResourceOwned(f.players, f.q, 1));
-    CheckFreshRequirement(PlayerHasResourceImproved(f.players, f.q, 1));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasDesiredLuxury(f.players, f.q));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasResourceVisibility(f.players, f.q, 1));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasResourceOwned(f.players, f.q, 1));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasResourceImproved(f.players, f.q, 1));
 }
 
 } // namespace

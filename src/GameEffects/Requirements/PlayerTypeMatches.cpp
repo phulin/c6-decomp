@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2389470
 const char* PlayerTypeMatches::GetTypeName() { return "REQUIREMENT_PLAYER_TYPE_MATCHES"; }
@@ -23,4 +23,4 @@ void PlayerTypeMatches::Construct() {
     ::xp2::unimplemented(0x2538220);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

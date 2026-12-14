@@ -4,19 +4,18 @@
 
 #include "GameCore/Player/Resources.hpp"
 
-namespace c6::builder { struct World; }
-namespace c6::resource_reveal { struct Resources; }
-namespace c6::initialization { struct StartingUnit; }
-namespace c6::deals { struct Player; }
-namespace c6::found_city {
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace Simulation::ResourceReveal { struct Resources; }
+namespace GameCore::Unit { struct Instance; }
+namespace Simulation::Deals { struct Player; }
+namespace Simulation::FoundCity {
 // A standalone record can be constructed before the map and definitions exist.
-void BindResourcePlots(Record&, std::span<const Plot>);
+void BindResourcePlots(GameCore::City::Instance&, std::span<const GameCore::Map::Plot::CityAttributes>);
 }
 
-namespace c6::resource_effects {
+namespace Simulation::ResourceModifiers {
 
 using Id = std::int32_t;
-using found_city::Record;
 
 // Outputs of the argument processor. ResourceType and TerrainType are resolved
 // definition indices, and Amount still has its signed Q8 fraction.
@@ -25,12 +24,16 @@ struct Arguments {
     bool enable = false, access = false;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2435c30
 struct AdjustCityResourceHarvestBonus {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::ResourceModifiers::Id amount = 0;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -41,10 +44,10 @@ public:
 
 // Linux XP2 RVA 0x24375b0
 struct AdjustCityExtraAccumulate {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::ResourceModifiers::Id amount = 0;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -55,10 +58,10 @@ public:
 
 // Linux XP2 RVA 0x24375d0
 struct AdjustCityExtraAccumulateForStrategicDiversity {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::ResourceModifiers::Id amount = 0;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -69,10 +72,10 @@ public:
 
 // Linux XP2 RVA 0x24375f0
 struct AdjustCityExtraAccumulateSpecificResource {
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -83,10 +86,10 @@ public:
 
 // Linux XP2 RVA 0x2437610
 struct AdjustCityExtraAmenityForLuxuryDiversity {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::ResourceModifiers::Id amount = 0;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -97,10 +100,10 @@ public:
 
 // Linux XP2 RVA 0x24378d0
 struct AdjustExtraAccumaltionTerrainModifier {
-    Id amount = 0, terrain = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(Record& city) const;
-    bool Remove(Record& city) const;
+    Simulation::ResourceModifiers::Id amount = 0, terrain = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::City::Instance& city) const;
+    bool Remove(GameCore::City::Instance& city) const;
 
 public:
     static const char * GetTypeName();
@@ -112,9 +115,9 @@ public:
 // Linux XP2 RVA 0x2437f20
 struct AdjustPlayerPreventHarvestResource {
     bool enabled = false;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player) const;
-    bool Remove(PlayerResources& player) const;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player) const;
+    bool Remove(GameCore::Player::Resources& player) const;
 
 public:
     static const char * GetTypeName();
@@ -125,10 +128,10 @@ public:
 
 // Linux XP2 RVA 0x2437f60
 struct AdjustPlayerResourceAccumulationModifier {
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player) const;
-    bool Remove(PlayerResources& player) const;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player) const;
+    bool Remove(GameCore::Player::Resources& player) const;
 
 public:
     static const char * GetTypeName();
@@ -139,10 +142,10 @@ public:
 
 // Linux XP2 RVA 0x2437f80
 struct AdjustPlayerResourceStockpileCap {
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player, const ResourceEffects& effects = {}) const;
-    bool Remove(PlayerResources& player, const ResourceEffects& effects = {}) const;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
+    bool Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
 
 public:
     static const char * GetTypeName();
@@ -153,10 +156,10 @@ public:
 
 // Linux XP2 RVA 0x2437e40
 struct AdjustPlayerFreeResourceImportExtraction {
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player) const;
-    bool Remove(PlayerResources& player) const;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player) const;
+    bool Remove(GameCore::Player::Resources& player) const;
 
 public:
     static const char * GetTypeName();
@@ -167,10 +170,10 @@ public:
 
 // Linux XP2 RVA 0x24320a0
 struct AdjustPlayerFreeResourceImport {
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(deals::Player& player) const;
-    bool Remove(deals::Player& player) const;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(Simulation::Deals::Player& player) const;
+    bool Remove(Simulation::Deals::Player& player) const;
 
 public:
     static const char * GetTypeName();
@@ -181,10 +184,10 @@ public:
 
 // Linux XP2 RVA 0x2437cc0
 struct AdjustPlayerBanResource {
-    Id resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player) const;
-    bool Remove(PlayerResources& player) const;
+    Simulation::ResourceModifiers::Id resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player) const;
+    bool Remove(GameCore::Player::Resources& player) const;
 
 public:
     static const char * GetTypeName();
@@ -195,10 +198,10 @@ public:
 
 // Linux XP2 RVA 0x2437ec0
 struct AdjustPlayerNoCapResource {
-    Id resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player) const;
-    bool Remove(PlayerResources& player) const;
+    Simulation::ResourceModifiers::Id resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player) const;
+    bool Remove(GameCore::Player::Resources& player) const;
 
 public:
     static const char * GetTypeName();
@@ -210,9 +213,9 @@ public:
 // Linux XP2 RVA 0x24320c0
 struct AdjustPlayerFullAccessOneStrategic {
     bool access = false;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player) const;
-    bool Remove(PlayerResources& player) const;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player) const;
+    bool Remove(GameCore::Player::Resources& player) const;
 
 public:
     static const char * GetTypeName();
@@ -223,10 +226,10 @@ public:
 
 // Linux XP2 RVA 0x2432270
 struct AdjustPlayerOwnedBonusResourceAmenities {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player, const ResourceEffects& effects = {}) const;
-    bool Remove(PlayerResources& player, const ResourceEffects& effects = {}) const;
+    Simulation::ResourceModifiers::Id amount = 0;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
+    bool Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
 
 public:
     static const char * GetTypeName();
@@ -237,10 +240,10 @@ public:
 
 // Linux XP2 RVA 0x2432290
 struct AdjustPlayerOwnedLuxuryAmenities {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources& player, const ResourceEffects& effects = {}) const;
-    bool Remove(PlayerResources& player, const ResourceEffects& effects = {}) const;
+    Simulation::ResourceModifiers::Id amount = 0;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
+    bool Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
 
 public:
     static const char * GetTypeName();
@@ -251,9 +254,9 @@ public:
 
 // Linux XP2 RVA 0x24344f0
 struct GrantFreeResourceFromUnitPlot {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(const initialization::StartingUnit&, builder::World&) const;
+    Simulation::ResourceModifiers::Id amount = 0;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(const GameCore::Unit::Instance&, GameCore::Map::Improvement::Builder&) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -266,10 +269,10 @@ public:
 
 // Linux XP2 RVA 0x2434510
 struct GrantFreeResourceInCity {
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(const Record&, builder::World&) const;
-    bool Remove(const Record&, builder::World&) const;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(const GameCore::City::Instance&, GameCore::Map::Improvement::Builder&) const;
+    bool Remove(const GameCore::City::Instance&, GameCore::Map::Improvement::Builder&) const;
 
 public:
     static const char * GetTypeName();
@@ -280,9 +283,9 @@ public:
 
 // Linux XP2 RVA 0x2434530
 struct GrantFreeResourceVisibility {
-    Id resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(resource_reveal::Resources&) const;
+    Simulation::ResourceModifiers::Id resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(Simulation::ResourceReveal::Resources&) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -295,10 +298,10 @@ public:
 
 // Linux XP2 RVA 0x2438ba0
 struct GrantPlayerFreeResourceExtracted {
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerResources&) const;
-    bool Remove(PlayerResources&) const;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(GameCore::Player::Resources&) const;
+    bool Remove(GameCore::Player::Resources&) const;
 
 public:
     static const char * GetTypeName();
@@ -309,11 +312,11 @@ public:
 
 // Linux XP2 RVA 0x2438b60
 struct GrantFreeResourceExtracted {
-    using Resolve = std::function<PlayerResources&(Id)>;
-    Id amount = 0, resource = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(const Record&, const Resolve&) const;
-    bool Remove(const Record&, const Resolve&) const;
+    using Resolve = std::function<GameCore::Player::Resources&(Simulation::ResourceModifiers::Id)>;
+    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
+    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
+    bool Apply(const GameCore::City::Instance&, const Resolve&) const;
+    bool Remove(const GameCore::City::Instance&, const Resolve&) const;
 
 public:
     static const char * GetTypeName();
@@ -322,4 +325,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::resource_effects
+} // namespace GameEffects::Effects

@@ -4,29 +4,28 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 
-namespace c6::religious_actions { struct Rules; }
+namespace Simulation::ReligiousActions { struct Rules; }
 
-namespace c6::melee_operations {
+namespace Simulation::MeleeOperations {
 
-using ranged_operations::Actor;
-using ranged_operations::Hash;
-using ranged_operations::District;
-using ranged_operations::Id;
-using ranged_operations::Results;
-using ranged_operations::Unit;
-using ranged_operations::World;
+using RangedOperations::Actor;
+using RangedOperations::Hash;
+using RangedOperations::District;
+using RangedOperations::Id;
+
+using RangedOperations::Unit;
 
 [[nodiscard]] bool IsBetterReligiousDefenderThan(const Unit*, const Unit*, const Unit* attacker);
-[[nodiscard]] bool IsEnemyDefensibleDistrict(const movement::Placement&, PlotCoord, Id player);
-[[nodiscard]] Hash GetDefenderCount(const movement::Placement&, PlotCoord, Id player,
+[[nodiscard]] bool IsEnemyDefensibleDistrict(const GameCore::Rules::Players::Shared::Instance&, PlotCoord, Id player);
+[[nodiscard]] Hash GetDefenderCount(const GameCore::Rules::Players::Shared::Instance&, PlotCoord, Id player,
                                     bool religious, std::span<const Id> layers);
 
 // Live city, pressure and relic managers shared with religious unit actions.
 struct ReligiousCombat {
-    religious_actions::Rules& actions;
+    ReligiousActions::Rules& actions;
     struct Site {
         Id type;
-        const religion::CityReligion& city;
+        const GameCore::City::Religion& city;
         Id faith_including_buildings;
     };
     // District types with AllowsHolyCity in definition order.
@@ -34,15 +33,15 @@ struct ReligiousCombat {
     std::function<std::optional<Site>(PlotCoord)> district{};
     std::function<Id(Id)> religion_index{};
 
-    [[nodiscard]] Id GetReligiousTerrainBonus(const movement::Placement&, const Map::Plot*,
+    [[nodiscard]] Id GetReligiousTerrainBonus(const GameCore::Rules::Players::Shared::Instance&, const GameCore::Map::IInstance::Plot*,
                                               std::span<const Id> layers) const;
-    [[nodiscard]] Id GetTerritoryBonus(const Actor&, const Map::Plot*, ranged_operations::Type) const;
-    [[nodiscard]] Id GetPlayerReligionSpecificReligionCombatBonus(const Unit&, ranged_operations::Type) const;
+    [[nodiscard]] Id GetTerritoryBonus(const Actor&, const GameCore::Map::IInstance::Plot*, RangedOperations::Type) const;
+    [[nodiscard]] Id GetPlayerReligionSpecificReligionCombatBonus(const Unit&, RangedOperations::Type) const;
     void spread(const Actor& victor, const Actor& loser, PlotCoord) const;
 };
 
-[[nodiscard]] Id GetReligiousSupportBonus(const movement::Placement&, const Actor&);
-[[nodiscard]] Id GetReligiousFlankingBonus(const movement::Placement&, const Actor&, const Map::Plot*);
+[[nodiscard]] Id GetReligiousSupportBonus(const GameCore::Rules::Players::Shared::Instance&, const Actor&);
+[[nodiscard]] Id GetReligiousFlankingBonus(const GameCore::Rules::Players::Shared::Instance&, const Actor&, const GameCore::Map::IInstance::Plot*);
 
 struct Building {
     Id outer_hp = 0, cost = 0;
@@ -60,8 +59,8 @@ struct ConquestFormation {
 [[nodiscard]] Id GetMilitaryFormation(const Actor&);
 
 struct Conquest {
-    using City = found_city::Record;
-    city_transfer::World& transfers;
+    using City = GameCore::City::Instance;
+    CityTransfer::World& transfers;
     std::vector<Building> buildings{};
     bool keep_all = false;
     // Bind live city districts in iteration order and refresh placement after a transfer.
@@ -79,20 +78,20 @@ struct Conquest {
     // Return an externally chosen Destroy directive or leave the decision pending.
     std::function<std::optional<Id>(City&)> disposition{};
 
-    void KillCaptureGarrisonUnits(const World&, District&, Id owner, Actor*, std::optional<WorkerCityID>, Id layer) const;
-    void KillCaptureGarrisonUnits(const World&, District&, Id owner, Actor*, std::optional<WorkerCityID>) const;
+    void KillCaptureGarrisonUnits(const GameCore::Combat::Manager&, District&, Id owner, Actor*, std::optional<WorkerCityID>, Id layer) const;
+    void KillCaptureGarrisonUnits(const GameCore::Combat::Manager&, District&, Id owner, Actor*, std::optional<WorkerCityID>) const;
     void RemoveDefensiveBuildings(City&, const District&) const;
     void DestroyBuildingsOnCapture(City&, const District&) const;
-    District* Capture(const World&, District&, Id owner, Actor*) const;
+    District* Capture(const GameCore::Combat::Manager&, District&, Id owner, Actor*) const;
 };
 
 // Bind the same diplomacy state as the city ranged attack manager.
 struct War {
-    std::function<city_range_attack::Weariness(Id, Id)> weariness;
+    std::function<CityRangeAttack::Weariness(Id, Id)> weariness;
     Id era_warmonger_points = 0;
 
-    void ApplyWarWeariness(const Results&, const movement::Placement&,
-                           const initialization::Initializer* game = nullptr) const;
+    void ApplyWarWeariness(const GameCore::Combat::Results&, const GameCore::Rules::Players::Shared::Instance&,
+                           const Initialization::Initializer* game = nullptr) const;
 };
 
-} // namespace c6::melee_operations
+} // namespace Simulation::MeleeOperations

@@ -6,43 +6,39 @@
 
 #include <stdexcept>
 
-namespace c6::modifiers {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236d720
-bool GrantTourismPerExcessLuxuries::Initialize(const Definition& definition) {
-    ArgumentProcessor args(definition, context);
+bool GrantTourismPerExcessLuxuries::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data.functions;
-    amount = player_effects::AsInt(args.GetNumericValue("Amount", 0));
+    amount = Simulation::PlayerEffects::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236d7a0
-bool GrantTourismPerExcessLuxuries::Apply(found_city::Record& city) {
+bool GrantTourismPerExcessLuxuries::Apply(GameCore::City::Instance& city) {
     auto& grants = data.world.game.grants;
     const auto owner = city.GetOwner();
     auto* player = grants.game.GetPlayer(owner);
     const auto* resources = player ? player->GetResources() : nullptr;
     if (!resources) throw std::logic_error("missing city owner resources");
     const auto excess = resources->CalculateExcessLuxuries();
-    const auto total = grants.AdjustForGameSpeed(static_cast<Id>(std::uint32_t(amount) * excess));
+    const auto total = grants.AdjustForGameSpeed(static_cast<Simulation::Modifiers::Id>(std::uint32_t(amount) * excess));
     const auto& world = data.tourism(owner);
     for (const auto& other : world.alive_majors) {
         if (other.id == city.GetOwner()) continue;
-        player->EditCulture()->ChangeTourismOn(other.id, static_cast<Id>(std::uint32_t(total) << 8));
+        player->EditCulture()->ChangeTourismOn(other.id, static_cast<Simulation::Modifiers::Id>(std::uint32_t(total) << 8));
         player->EditCulture()->RecomputeTourismOn(grants.civics, world, other);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x236d8c0
-bool GrantTourismPerExcessLuxuries::Remove(found_city::Record&) { return false; }
+bool GrantTourismPerExcessLuxuries::Remove(GameCore::City::Instance&) { return false; }
 
 // Linux XP2 RVA 0x236d8d0
 bool GrantTourismPerExcessLuxuries::SupportsRemove() const { return false; }
-
-} // namespace c6::modifiers
-
-namespace c6::modifiers {
 
 // Linux XP2 RVA 0x236d700
 const char* GrantTourismPerExcessLuxuries::GetTypeName() { return "EFFECT_GRANT_TOURISM_PER_EXCESS_LUXURIES"; }
@@ -65,4 +61,4 @@ void GrantTourismPerExcessLuxuries::Construct() {
     ::xp2::unimplemented(0x24efa30);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects::Effects

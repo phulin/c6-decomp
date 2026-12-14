@@ -12,15 +12,15 @@
 #include <string_view>
 #include <vector>
 
-namespace c6 {
+namespace GameCore::Cache::Player {
 
-struct CachedTurn {
-    explicit CachedTurn(GameCore::PlayerTypes id);
-    ~CachedTurn();
-    CachedTurn(const CachedTurn&) = delete;
-    CachedTurn& operator=(const CachedTurn&) = delete;
+struct Instance {
+    explicit Instance(GameCore::PlayerTypes id);
+    ~Instance();
+    Instance(const Instance&) = delete;
+    Instance& operator=(const Instance&) = delete;
 
-    CachedTurn(const Processor& processor, std::int32_t owner, bool active = false);
+    Instance(const GameCore::Phase::Processor& processor, std::int32_t owner, bool active = false);
     void SetTurnActive(bool active) { m_kVariant.m_bIsTurnActive = active; }
     std::int32_t Owner() const { return static_cast<std::int32_t>(GetID()); }
     [[nodiscard]] bool IsTurnActive() const;
@@ -122,29 +122,38 @@ private:
     GameCore::Player::Reflection::Variants1 m_kVariant;
     ::Data::TypedVariantMap m_kProperties;
     GameCore::Cache::Player::InstanceValues* m_pkValues;
-    const Processor* turns = nullptr;
+    const GameCore::Phase::Processor* turns = nullptr;
 };
 
-namespace city_operations {
+} // namespace GameCore::Cache::Player
+
+namespace Simulation {
+
+namespace CityOperations {
 using Id = std::int32_t;
 using Hash = std::uint32_t;
 
 struct Cache;
-struct Message {
-    Hash type;
-    std::string_view name;
-    Id owner = -1;
-    Hash city = UINT32_MAX;
-    std::int16_t component_type = 0;
-    BuildRequest request{};
+}
+}
 
-    Message();
-    Message(Id, Hash, const BuildRequest&);
+namespace GameCore::Messages {
+
+struct CityOperation {
+    Simulation::CityOperations::Hash type;
+    std::string_view name;
+    Simulation::CityOperations::Id owner = -1;
+    Simulation::CityOperations::Hash city = UINT32_MAX;
+    std::int16_t component_type = 0;
+    Simulation::BuildRequest request{};
+
+    CityOperation();
+    CityOperation(Simulation::CityOperations::Id, Simulation::CityOperations::Hash, const Simulation::BuildRequest&);
     static std::string_view GetInstanceName();
-    static std::unique_ptr<Message> CreateMessage();
-    void Init(Id, Hash, const BuildRequest&);
+    static std::unique_ptr<CityOperation> CreateMessage();
+    void Init(Simulation::CityOperations::Id, Simulation::CityOperations::Hash, const Simulation::BuildRequest&);
     [[nodiscard]] bool GetUnreadiesTurn() const;
-    void Execute(const Cache&) const;
+    void Execute(const Simulation::CityOperations::Cache&) const;
 
 public:
     // XP2 declaration 0x271c970
@@ -153,6 +162,12 @@ public:
     // XP2 declaration 0x2d217b0
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
+
+} // namespace GameCore::Messages
+
+namespace Simulation {
+
+namespace CityOperations {
 
 template<ProductionKind Kind>
 struct Types {
@@ -189,8 +204,8 @@ template<> void Types<ProductionKind::project>::Write(std::ostream&, Id) const;
 template<> Id Types<ProductionKind::project>::Read(std::istream&) const;
 
 struct Codec {
-    const CityOperationManager& manager;
-    const Map& map;
+    const GameCore::City::Operations::Manager& manager;
+    const GameCore::Map::IInstance& map;
     Types<ProductionKind::building> buildings{};
     Types<ProductionKind::unit> units{};
     Types<ProductionKind::district> districts{};
@@ -206,21 +221,21 @@ struct Codec {
     void ReadParameters(std::istream&, BuildParameters&) const;
     void WriteRequest(std::ostream&, const BuildRequest&) const;
     void ReadRequest(std::istream&, BuildRequest&) const;
-    void PutInBufferBody(std::ostream&, const Message&) const;
-    void SetFromBufferBody(std::istream&, Message&) const;
-    void WriteBuild(std::ostream&, const BuildOperation&) const;
-    void ReadBuild(std::istream&, BuildOperation&) const;
+    void PutInBufferBody(std::ostream&, const GameCore::Messages::CityOperation&) const;
+    void SetFromBufferBody(std::istream&, GameCore::Messages::CityOperation&) const;
+    void WriteBuild(std::ostream&, const GameCore::City::Operations::Operation&) const;
+    void ReadBuild(std::istream&, GameCore::City::Operations::Operation&) const;
 };
 
 // The city manager is bound to one owner. Sending uses the shared definition
 // tables even if the requested city is no longer present.
 struct Cache {
-    CityOperationManager& manager;
-    const Map& map;
-    const CityBuildQueue& definitions;
-    CachedTurn player{manager.Turns(), manager.owner};
-    std::function<CityBuildQueue*(Hash)> find{};
-    std::function<void(const Message&)> broadcast{};
+    GameCore::City::Operations::Manager& manager;
+    const GameCore::Map::IInstance& map;
+    const GameCore::City::BuildQueue& definitions;
+    GameCore::Cache::Player::Instance player{manager.Turns(), manager.owner};
+    std::function<GameCore::City::BuildQueue*(Hash)> find{};
+    std::function<void(const GameCore::Messages::CityOperation&)> broadcast{};
     std::function<void(Id)> update_blocking{};
     std::function<void(bool)> lock{};
 
@@ -231,11 +246,16 @@ struct Cache {
     void send(Hash city, Hash operation, const BuildFields&) const;
 };
 
+}
+}
+
+namespace GameCore::Exports {
+
 struct CityOperations {
-    const Cache& cache;
-    [[nodiscard]] bool CanStart(Id, Hash city, Hash operation, const BuildFields&,
-                                bool preview, ProductionDiagnostics* = nullptr) const;
-    void Request(Id, Hash city, Hash operation, const BuildFields&) const;
+    const Simulation::CityOperations::Cache& cache;
+    [[nodiscard]] bool CanStart(Simulation::CityOperations::Id, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields&,
+                                bool preview, Simulation::ProductionDiagnostics* = nullptr) const;
+    void Request(Simulation::CityOperations::Id, Simulation::CityOperations::Hash city, Simulation::CityOperations::Hash operation, const Simulation::BuildFields&) const;
 
 public:
     // XP2 declaration 0x2c7be60
@@ -256,7 +276,13 @@ public:
     unsigned int DecrementReference();
 };
 
+} // namespace GameCore::Exports
+
+namespace Simulation {
+
+namespace CityOperations {
+
 void RequestCityOperation(const Cache&, Id, Hash city, Hash operation, const BuildFields&);
 
-} // namespace city_operations
-} // namespace c6
+} // namespace CityOperations
+} // namespace Simulation

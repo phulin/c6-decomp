@@ -8,31 +8,39 @@
 #include "GameCore/Map/StartPositioner.hpp"
 #include "Data/VariantKeys.hpp"
 
-namespace c6::world { struct Fallout; }
-namespace c6::culture_operations { struct NationalParks; }
+namespace GameCore::Game::Fallout { struct Manager; }
+namespace GameCore::Game { struct NationalParks; }
 
-namespace c6::map {
+namespace Simulation::Map {
 
-using builder::Id;
-using builder::Hash;
-using terrain::Boundaries;
-using initialization::MapParameters;
-struct Instance;
-[[nodiscard]] const Instance& Get(const initialization::Initializer&);
-[[nodiscard]] Instance& EditInstance(initialization::Initializer&);
-[[nodiscard]] Instance& Edit(initialization::Initializer&);
+using Builder::Id;
+using Builder::Hash;
+using Terrain::Boundaries;
+using Initialization::MapParameters;
+}
+
+namespace GameCore::Map { struct Instance; }
+
+namespace Simulation::Map {
+[[nodiscard]] const GameCore::Map::Instance& Get(const Initialization::Initializer&);
+[[nodiscard]] GameCore::Map::Instance& EditInstance(Initialization::Initializer&);
+[[nodiscard]] GameCore::Map::Instance& Edit(Initialization::Initializer&);
+
+}
+
+namespace GameCore::City {
 
 // The caller supplies a read-only map and player view for cached core queries.
-struct CityManager {
-    Instance& live;
-    const Instance* cache = nullptr;
+struct CManager {
+    GameCore::Map::Instance& live;
+    const GameCore::Map::Instance* cache = nullptr;
     enum class Core { live, cached };
-    [[nodiscard]] const found_city::Record* GetCityAt(Hash index) const;
-    [[nodiscard]] const found_city::Record* GetCity(Core, NotificationTarget) const;
-    [[nodiscard]] const found_city::Record* GetCityAt(Core, Hash index) const;
-    [[nodiscard]] const found_city::Record* GetCityAt(Core, PlotCoord) const;
-    [[nodiscard]] found_city::Record* EditCityAt(Hash index) const;
-    [[nodiscard]] found_city::Record* EditCityAt(PlotCoord) const;
+    [[nodiscard]] const Instance* GetCityAt(Simulation::Map::Hash index) const;
+    [[nodiscard]] const Instance* GetCity(Core, GameCore::Player::ComponentID) const;
+    [[nodiscard]] const Instance* GetCityAt(Core, Simulation::Map::Hash index) const;
+    [[nodiscard]] const Instance* GetCityAt(Core, Simulation::PlotCoord) const;
+    [[nodiscard]] Instance* EditCityAt(Simulation::Map::Hash index) const;
+    [[nodiscard]] Instance* EditCityAt(Simulation::PlotCoord) const;
 
 public:
     // XP2 declaration 0x286e4d0
@@ -51,15 +59,23 @@ public:
     static const char * GetOwnerName(const GameCore::Player::ComponentID & kID);
 };
 
+} // namespace GameCore::City
+
+namespace Simulation::Map {
+
 // Border ranking borrows the attributes without owning their allocation.
 struct CityPlotView {
-    found_city::World& world;
+    GameCore::City::Placement& world;
     static constexpr WorkerCityID empty{-1, UINT32_MAX};
     [[nodiscard]] WorkerCityID GetPurchasedByCityID(PlotCoord) const;
 };
 
-struct CityPlots : CityPlotView {
-    explicit CityPlots(found_city::World&);
+}
+
+namespace GameCore::Map {
+
+struct CityPlots : Simulation::Map::CityPlotView {
+    explicit CityPlots(GameCore::City::Placement&);
     ~CityPlots();
     CityPlots(const CityPlots&) = delete;
     CityPlots& operator=(const CityPlots&) = delete;
@@ -67,23 +83,23 @@ struct CityPlots : CityPlotView {
     bool Initialize();
     void Uninitialize();
     void RestorePlotYieldData();
-    [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYieldData(Id) const;
-    [[nodiscard]] found_city::Plot& EditAttributes(found_city::Plot&);
-    void SetWorkingCity(PlotCoord, const WorkerCityID&);
-    [[nodiscard]] found_city::Record* EditWorkingCity(PlotCoord);
-    [[nodiscard]] WorkerCityID GetWorkingCityID(PlotCoord) const;
-    void SetPurchasedByCity(PlotCoord, const WorkerCityID&);
-    [[nodiscard]] found_city::Record* EditPurchasedByCity(PlotCoord);
+    [[nodiscard]] const GameEffects::PlotYieldData* GetPlotYieldData(Simulation::Map::Id) const;
+    [[nodiscard]] GameCore::Map::Plot::CityAttributes& EditAttributes(GameCore::Map::Plot::CityAttributes&);
+    void SetWorkingCity(Simulation::PlotCoord, const Simulation::WorkerCityID&);
+    [[nodiscard]] GameCore::City::Instance* EditWorkingCity(Simulation::PlotCoord);
+    [[nodiscard]] Simulation::WorkerCityID GetWorkingCityID(Simulation::PlotCoord) const;
+    void SetPurchasedByCity(Simulation::PlotCoord, const Simulation::WorkerCityID&);
+    [[nodiscard]] GameCore::City::Instance* EditPurchasedByCity(Simulation::PlotCoord);
     void Clear(int x, int y);
     void Clear(const GameCore::Map::CityPlotArray&);
 };
 
 struct FeatureLayout {
-    plot_views::Layout& plots;
+    Simulation::PlotViews::Layout& plots;
     std::uint16_t lowest = 0;
-    void Add(Hash);
+    void Add(Simulation::Map::Hash);
     void Clear();
-    [[nodiscard]] const plot_views::Layout& GetPlots() const;
+    [[nodiscard]] const Simulation::PlotViews::Layout& GetPlots() const;
 
 public:
     // XP2 declaration 0x2a44120
@@ -93,12 +109,12 @@ public:
 };
 
 struct FeaturePlots {
-    harvest::World& world;
+    Simulation::Harvest::World& world;
     std::vector<std::uint16_t> recycled{};
-    plot_views::Layout reserved{};
+    Simulation::PlotViews::Layout reserved{};
     std::uint16_t AllocateLayout();
-    void DeallocateLayout(Hash);
-    [[nodiscard]] plot_views::Layout* EditLayout(Hash);
+    void DeallocateLayout(Simulation::Map::Hash);
+    [[nodiscard]] Simulation::PlotViews::Layout* EditLayout(Simulation::Map::Hash);
     bool initialized = false;
     bool Initialize();
     void Uninitialize();
@@ -118,91 +134,99 @@ public:
     static const GameCore::Map::FeatureLayout * GetLayout(unsigned int uiIndex);
 };
 
-[[nodiscard]] Id GetLowestPlotIndex(const plot_views::Layout&);
-void InitializeUtilities(const plot_yield::Definitions&, std::vector<Id>& classes);
+} // namespace GameCore::Map
 
-struct Area {
-    Area();
-    Area(const Area&);
-    Area& operator=(const Area&) = default;
+namespace Simulation::Map {
+
+[[nodiscard]] Id GetLowestPlotIndex(const PlotViews::Layout&);
+void InitializeUtilities(const GameCore::AI::ValueManager&, std::vector<Id>& classes);
+
+}
+
+namespace GameCore::Map::Area {
+
+struct Instance {
+    Instance();
+    Instance(const Instance&);
+    Instance& operator=(const Instance&) = default;
     // Resources, improvements, rivers and wonders live on the existing world
     // tables, which are also updated by harvest and construction.
-    terrain::Builder* terrain = nullptr;
-    Id id = -1;
-    Id plots = 0, coastal = 0, coastal_rough = 0;
-    Id owned = 0, units = 0, cities = 0, population = 0, starts = 0;
-    std::array<Id, 64> player_units{}, player_cities{}, player_population{}, free_specialists{}, revealed{};
+    GameCore::Map::Terrain::Builder* terrain = nullptr;
+    Simulation::Map::Id id = -1;
+    Simulation::Map::Id plots = 0, coastal = 0, coastal_rough = 0;
+    Simulation::Map::Id owned = 0, units = 0, cities = 0, population = 0, starts = 0;
+    std::array<Simulation::Map::Id, 64> player_units{}, player_cities{}, player_population{}, free_specialists{}, revealed{};
     bool water = false, mountains = false, canyons = false;
-    Boundaries boundaries{};
-    std::array<std::vector<Id>, 64> player_yields{};
-    void Initialize(Id, bool);
+    Simulation::Terrain::Boundaries boundaries{};
+    std::array<std::vector<Simulation::Map::Id>, 64> player_yields{};
+    void Initialize(Simulation::Map::Id, bool);
     void Reset();
-    void ResetPlayerYields(std::vector<Id>&) const;
+    void ResetPlayerYields(std::vector<Simulation::Map::Id>&) const;
     void Uninitialize();
-    [[nodiscard]] Id GetID() const;
-    [[nodiscard]] Id GetPlotCount() const;
-    [[nodiscard]] Id GetCoastalPlotCount() const;
-    [[nodiscard]] Id GetCoastalHillMountainCount() const;
-    [[nodiscard]] Id GetRiverEdgeCount() const;
-    [[nodiscard]] Id GetTotalNaturalWonders() const;
-    [[nodiscard]] Id GetResourceCount(Id) const;
-    [[nodiscard]] Id GetImprovementCount(Id) const;
-    [[nodiscard]] Id GetTotalImprovements() const;
-    [[nodiscard]] Id GetTotalResources() const;
+    [[nodiscard]] Simulation::Map::Id GetID() const;
+    [[nodiscard]] Simulation::Map::Id GetPlotCount() const;
+    [[nodiscard]] Simulation::Map::Id GetCoastalPlotCount() const;
+    [[nodiscard]] Simulation::Map::Id GetCoastalHillMountainCount() const;
+    [[nodiscard]] Simulation::Map::Id GetRiverEdgeCount() const;
+    [[nodiscard]] Simulation::Map::Id GetTotalNaturalWonders() const;
+    [[nodiscard]] Simulation::Map::Id GetResourceCount(Simulation::Map::Id) const;
+    [[nodiscard]] Simulation::Map::Id GetImprovementCount(Simulation::Map::Id) const;
+    [[nodiscard]] Simulation::Map::Id GetTotalImprovements() const;
+    [[nodiscard]] Simulation::Map::Id GetTotalResources() const;
     [[nodiscard]] bool IsWater() const;
     [[nodiscard]] bool IsMountains() const;
     [[nodiscard]] bool IsCanyons() const;
     [[nodiscard]] bool HasNoFlatCoast() const;
-    void ChangePlotCount(Id);
-    void ChangeCoastalPlotCount(Id);
-    void ChangeCoastalHillMountainCount(Id);
-    void ChangeRiverEdgeCount(Id);
-    void ChangeNaturalWonderCount(Id);
-    void ChangeResourceCount(Id, Id);
+    void ChangePlotCount(Simulation::Map::Id);
+    void ChangeCoastalPlotCount(Simulation::Map::Id);
+    void ChangeCoastalHillMountainCount(Simulation::Map::Id);
+    void ChangeRiverEdgeCount(Simulation::Map::Id);
+    void ChangeNaturalWonderCount(Simulation::Map::Id);
+    void ChangeResourceCount(Simulation::Map::Id, Simulation::Map::Id);
     void SetMountains(bool);
     void SetCanyons(bool);
-    [[nodiscard]] const Boundaries& GetBoundaries() const;
-    void SetBoundaries(const Boundaries&);
-    void GetTopAndBottomLatitudes(Id* top, Id* bottom) const;
-    [[nodiscard]] Id GetAreaMaxLatitude() const;
-    [[nodiscard]] Id GetAreaMinLatitude() const;
+    [[nodiscard]] const Simulation::Terrain::Boundaries& GetBoundaries() const;
+    void SetBoundaries(const Simulation::Terrain::Boundaries&);
+    void GetTopAndBottomLatitudes(Simulation::Map::Id* top, Simulation::Map::Id* bottom) const;
+    [[nodiscard]] Simulation::Map::Id GetAreaMaxLatitude() const;
+    [[nodiscard]] Simulation::Map::Id GetAreaMinLatitude() const;
 
 private:
-    friend struct Areas;
+    friend struct Container;
     // Pool entries read the live world tables. Copies own independent counts.
     struct Counts {
-        Id edges = 0, wonders = 0;
-        std::vector<Id> resources{}, improvements{};
+        Simulation::Map::Id edges = 0, wonders = 0;
+        std::vector<Simulation::Map::Id> resources{}, improvements{};
     };
     std::optional<Counts> local{Counts{}};
-    Id& river_edges();
-    Id& natural_wonders();
-    std::vector<Id>& resources();
-    std::vector<Id>& improvements();
+    Simulation::Map::Id& river_edges();
+    Simulation::Map::Id& natural_wonders();
+    std::vector<Simulation::Map::Id>& resources();
+    std::vector<Simulation::Map::Id>& improvements();
 
 public:
     // XP2 declaration 0x2d01420
     void Destruct();
 };
 
-struct Areas {
-    explicit Areas(Instance&);
-    Instance& parent;
-    regions::Slots<Area> slots{};
+struct Container {
+    explicit Container(GameCore::Map::Instance&);
+    GameCore::Map::Instance& parent;
+    Simulation::Regions::Slots<Instance> slots{};
     void Initialize();
-    [[nodiscard]] const regions::Slots<Area>& GetAreas() const;
-    [[nodiscard]] Hash GetCount() const;
-    [[nodiscard]] Id GetLandCount() const;
-    [[nodiscard]] Id GetImprovementCount(Id) const;
-    [[nodiscard]] const Area* FindBiggestArea(bool water) const;
-    [[nodiscard]] Area* Get(Id);
-    [[nodiscard]] const Area* Get(Id) const;
-    [[nodiscard]] Area* First(Id& cursor, bool reverse = false);
-    [[nodiscard]] const Area* First(Id& cursor, bool reverse = false) const;
-    [[nodiscard]] Area* Next(Id& cursor, bool reverse = false);
-    [[nodiscard]] const Area* Next(Id& cursor, bool reverse = false) const;
-    Area* Add();
-    void Remove(Id);
+    [[nodiscard]] const Simulation::Regions::Slots<Instance>& GetAreas() const;
+    [[nodiscard]] Simulation::Map::Hash GetCount() const;
+    [[nodiscard]] Simulation::Map::Id GetLandCount() const;
+    [[nodiscard]] Simulation::Map::Id GetImprovementCount(Simulation::Map::Id) const;
+    [[nodiscard]] const Instance* FindBiggestArea(bool water) const;
+    [[nodiscard]] Instance* Get(Simulation::Map::Id);
+    [[nodiscard]] const Instance* Get(Simulation::Map::Id) const;
+    [[nodiscard]] Instance* First(Simulation::Map::Id& cursor, bool reverse = false);
+    [[nodiscard]] const Instance* First(Simulation::Map::Id& cursor, bool reverse = false) const;
+    [[nodiscard]] Instance* Next(Simulation::Map::Id& cursor, bool reverse = false);
+    [[nodiscard]] const Instance* Next(Simulation::Map::Id& cursor, bool reverse = false) const;
+    Instance* Add();
+    void Remove(Simulation::Map::Id);
     void Clear();
     void Publish();
 
@@ -211,92 +235,108 @@ public:
     void Destruct();
 };
 
-struct Landmass {
-    Id id, plots;
+} // namespace GameCore::Map::Area
+
+namespace GameCore::Map::Landmass {
+
+struct Instance {
+    Simulation::Map::Id id, plots;
     bool water;
-    PlotCoord sum, centroid;
-    Landmass();
-    Landmass(const Landmass&);
-    ~Landmass();
-    void Initialize(Id, bool);
-    void SetID(Id);
-    [[nodiscard]] Id GetID() const;
-    [[nodiscard]] Id GetPlotCount() const;
+    Simulation::PlotCoord sum, centroid;
+    Instance();
+    Instance(const Instance&);
+    ~Instance();
+    void Initialize(Simulation::Map::Id, bool);
+    void SetID(Simulation::Map::Id);
+    [[nodiscard]] Simulation::Map::Id GetID() const;
+    [[nodiscard]] Simulation::Map::Id GetPlotCount() const;
     [[nodiscard]] bool IsWater() const;
-    void ChangePlotCount(Id);
-    void ChangeCentroid(PlotCoord);
-    [[nodiscard]] const PlotCoord& GetCentroid() const;
+    void ChangePlotCount(Simulation::Map::Id);
+    void ChangeCentroid(Simulation::PlotCoord);
+    [[nodiscard]] const Simulation::PlotCoord& GetCentroid() const;
 };
 
-struct Landmasses {
-    explicit Landmasses(Instance&);
-    ~Landmasses();
-    Instance& parent;
-    regions::Slots<Landmass> slots{};
-    [[nodiscard]] const regions::Slots<Landmass>& GetLandmasses() const;
-    [[nodiscard]] const Landmass* Get(Id) const;
-    [[nodiscard]] Landmass* Get(Id);
-    Landmass* Add();
-    void Remove(Id);
+struct Container {
+    explicit Container(GameCore::Map::Instance&);
+    ~Container();
+    GameCore::Map::Instance& parent;
+    Simulation::Regions::Slots<Instance> slots{};
+    [[nodiscard]] const Simulation::Regions::Slots<Instance>& GetLandmasses() const;
+    [[nodiscard]] const Instance* Get(Simulation::Map::Id) const;
+    [[nodiscard]] Instance* Get(Simulation::Map::Id);
+    Instance* Add();
+    void Remove(Simulation::Map::Id);
     void Clear();
     void Publish();
 
     [[nodiscard]] int GetCountOfSize(int minimum, bool land_only) const;
     [[nodiscard]] int GetSizeNthSmallest(int rank, bool land_only) const;
-    const Landmass* First(int* index, bool reverse) const;
-    Landmass* First(int* index, bool reverse);
-    const Landmass* Next(int* index, bool reverse) const;
-    Landmass* Next(int* index, bool reverse);
+    const Instance* First(int* index, bool reverse) const;
+    Instance* First(int* index, bool reverse);
+    const Instance* Next(int* index, bool reverse) const;
+    Instance* Next(int* index, bool reverse);
 };
+
+} // namespace GameCore::Map::Landmass
+
+namespace Simulation::Map {
 
 struct LandmassBuilder {
-    explicit LandmassBuilder(Instance&);
-    Instance& parent;
-    Landmass* current = nullptr;
+    explicit LandmassBuilder(GameCore::Map::Instance&);
+    GameCore::Map::Instance& parent;
+    GameCore::Map::Landmass::Instance* current = nullptr;
     void Initialize();
     void Recalculate();
     void Calculate();
-    bool LandmassValid(movement::PathNode*, movement::PathNode&);
-    bool JoinLandmass(movement::PathNode&, Id event);
+    bool LandmassValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&);
+    bool JoinLandmass(GameCore::Pathfinder::WorkingNode&, Id event);
 };
 
-struct AreaBuilder : movement::PathCallbacks {
-    explicit AreaBuilder(Instance&);
-    Instance& parent;
-    std::unique_ptr<movement::TwoLayer> finder{};
-    Area* current = nullptr;
+}
+
+namespace GameCore::Map::Area {
+
+struct Builder : Simulation::Movement::PathCallbacks {
+    explicit Builder(GameCore::Map::Instance&);
+    GameCore::Map::Instance& parent;
+    std::unique_ptr<GameCore::Pathfinder::TwoLayer> finder{};
+    Instance* current = nullptr;
     // Both flood fills reuse the same search with different delegates.
-    LandmassBuilder* landmass = nullptr;
+    Simulation::Map::LandmassBuilder* landmass = nullptr;
     void Initialize();
-    [[nodiscard]] movement::TwoLayer* GetPathfinder();
+    [[nodiscard]] GameCore::Pathfinder::TwoLayer* GetPathfinder();
     void Recalculate();
     void Calculate();
-    bool PathDest(PlotCoord) const override;
-    bool AreaValid(movement::PathNode*, movement::PathNode&);
-    bool JoinArea(movement::PathNode&, Id event);
-    bool PathValid(movement::PathNode*, movement::PathNode&) override;
-    bool PathNodeAdd(movement::PathNode&, Id event) override;
+    bool PathDest(Simulation::PlotCoord) const override;
+    bool AreaValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&);
+    bool JoinArea(GameCore::Pathfinder::WorkingNode&, Simulation::Map::Id event);
+    bool PathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&) override;
+    bool PathNodeAdd(GameCore::Pathfinder::WorkingNode&, Simulation::Map::Id event) override;
 
 public:
     // XP2 declaration 0x2cebd50
     void Destruct();
 };
 
+} // namespace GameCore::Map::Area
+
+namespace GameCore::Map {
+
 // Bind to the same mutable geometry used by all of the plot views. The
 // initializer and referenced managers outlive this instance.
 struct InstanceValues {
-    InstanceValues(Instance&, Map&, terrain::Builder&);
-    Map& grid;
-    terrain::Builder& terrain;
-    harvest::World& resources;
-    builder::World& build;
-    initialization::Initializer& game;
-    Areas areas;
-    AreaBuilder area_builder;
-    Landmasses landmasses;
-    LandmassBuilder landmass_builder;
-    regions::Builder regions;
-    initialization::StartRegions starts;
+    InstanceValues(Instance&, IInstance&, GameCore::Map::Terrain::Builder&);
+    IInstance& grid;
+    GameCore::Map::Terrain::Builder& terrain;
+    Simulation::Harvest::World& resources;
+    GameCore::Map::Improvement::Builder& build;
+    Simulation::Initialization::Initializer& game;
+    GameCore::Map::Area::Container areas;
+    GameCore::Map::Area::Builder area_builder;
+    GameCore::Map::Landmass::Container landmasses;
+    Simulation::Map::LandmassBuilder landmass_builder;
+    GameCore::Map::Region::Builder regions;
+    StartPositioner starts;
     CityPlots cities;
     FeaturePlots features;
 
@@ -306,104 +346,104 @@ public:
 };
 
 struct Instance : InstanceValues {
-    terrain::Territories territories{grid};
-    TerritoryBuilder territory_builder{*this};
-    terrain::Manager* terrain_manager = nullptr;
-    world::Fallout* fallout = nullptr;
-    culture_operations::NationalParks* parks = nullptr;
-    Id owned_plots = 0;
-    std::vector<Id> terrain_classes{};
+    GameCore::Map::Territory::Container territories{grid};
+    GameCore::Map::Territory::Builder territory_builder{*this};
+    GameCore::Map::Terrain::Manager* terrain_manager = nullptr;
+    GameCore::Game::Fallout::Manager* fallout = nullptr;
+    GameCore::Game::NationalParks* parks = nullptr;
+    Simulation::Map::Id owned_plots = 0;
+    std::vector<Simulation::Map::Id> terrain_classes{};
     std::function<void(std::string_view)> register_key{};
     std::function<void(Instance&)> formation_movement{}, trade_movement{}, initialized{};
-    Instance(Map&, terrain::Builder&);
+    Instance(IInstance&, GameCore::Map::Terrain::Builder&);
     ~Instance();
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize();
-    void Initialize(const MapParameters&);
+    void Initialize(const Simulation::Initialization::MapParameters&);
     void Uninitialize();
-    void Reset(const MapParameters&);
+    void Reset(const Simulation::Initialization::MapParameters&);
     void InitPlots();
-    void ResizePlotStorage(Hash count);
-    [[nodiscard]] Hash StoredPlotCount() const;
-    [[nodiscard]] initialization::Initializer* GetGame() const;
-    [[nodiscard]] Map::Plot* EditPlot(Id index);
-    [[nodiscard]] Map::Plot* EditPlotUnchecked(Id index);
-    [[nodiscard]] Map::Plot* EditPlot(Id x, Id y);
-    [[nodiscard]] initialization::Initializer& EditParent();
-    [[nodiscard]] Map::Plot* EditPlotCheckInvalid(Id x, Id y);
-    [[nodiscard]] Map::Plot* EditPlotCheckInvalid(PlotCoord);
-    [[nodiscard]] Map::Plot* EditPlotUnchecked(Id x, Id y);
-    [[nodiscard]] Map::Plot* EditPlotUnchecked(PlotCoord);
-    void RestoreMapSize(Hash size) { grid.map_size_ = size; }
-    [[nodiscard]] NotificationTarget GetCity(Hash plot) const;
-    [[nodiscard]] const found_city::Plot& GetCityAttributes(PlotCoord) const;
-    [[nodiscard]] const plot_yield::Rules& GetImprovementYields() const;
-    [[nodiscard]] bool CanAccessResourceForProjectProduction(const found_city::Record&, Id resource) const;
-    [[nodiscard]] terrain::Territories& EditTerritories();
-    bool RestoreVisibility(Hash mask);
-    bool SwapVisibility(Id previous);
+    void ResizePlotStorage(Simulation::Map::Hash count);
+    [[nodiscard]] Simulation::Map::Hash StoredPlotCount() const;
+    [[nodiscard]] Simulation::Initialization::Initializer* GetGame() const;
+    [[nodiscard]] IInstance::Plot* EditPlot(Simulation::Map::Id index);
+    [[nodiscard]] IInstance::Plot* EditPlotUnchecked(Simulation::Map::Id index);
+    [[nodiscard]] IInstance::Plot* EditPlot(Simulation::Map::Id x, Simulation::Map::Id y);
+    [[nodiscard]] Simulation::Initialization::Initializer& EditParent();
+    [[nodiscard]] IInstance::Plot* EditPlotCheckInvalid(Simulation::Map::Id x, Simulation::Map::Id y);
+    [[nodiscard]] IInstance::Plot* EditPlotCheckInvalid(Simulation::PlotCoord);
+    [[nodiscard]] IInstance::Plot* EditPlotUnchecked(Simulation::Map::Id x, Simulation::Map::Id y);
+    [[nodiscard]] IInstance::Plot* EditPlotUnchecked(Simulation::PlotCoord);
+    void RestoreMapSize(Simulation::Map::Hash size) { grid.map_size_ = size; }
+    [[nodiscard]] GameCore::Player::ComponentID GetCity(Simulation::Map::Hash plot) const;
+    [[nodiscard]] const GameCore::Map::Plot::CityAttributes& GetCityAttributes(Simulation::PlotCoord) const;
+    [[nodiscard]] const GameCore::Map::Improvement::Yields& GetImprovementYields() const;
+    [[nodiscard]] bool CanAccessResourceForProjectProduction(const GameCore::City::Instance&, Simulation::Map::Id resource) const;
+    [[nodiscard]] GameCore::Map::Territory::Container& EditTerritories();
+    bool RestoreVisibility(Simulation::Map::Hash mask);
+    bool SwapVisibility(Simulation::Map::Id previous);
     bool GameRestoreVisibility();
-    bool GameSwapVisibility(Id previous);
-    void BindVisibility(AutoplayEffects&);
+    bool GameSwapVisibility(Simulation::Map::Id previous);
+    void BindVisibility(Simulation::AutoplayEffects&);
     void InitializeComponents();
     void UninitializeComponents();
     [[nodiscard]] CityPlots& GetCityPlots();
     [[nodiscard]] const CityPlots& GetCityPlots() const;
     [[nodiscard]] FeaturePlots& EditFeaturePlots();
     [[nodiscard]] const FeaturePlots& GetFeaturePlots() const;
-    [[nodiscard]] visibility::Manager& EditPlayerVisibility();
-    [[nodiscard]] visibility::Manager& GetPlayerVisibility();
-    [[nodiscard]] const visibility::Manager& GetPlayerVisibility() const;
-    [[nodiscard]] const visibility::Instance& GetPlayerVisibility(Id player) const;
-    [[nodiscard]] initialization::UnitContainer& EditUnits();
-    [[nodiscard]] const initialization::UnitContainer& GetUnits() const;
-    [[nodiscard]] found_city::World& EditCities();
-    [[nodiscard]] const found_city::World& GetCities() const;
-    [[nodiscard]] Areas& EditAreas();
-    [[nodiscard]] const Areas& GetAreas() const;
-    [[nodiscard]] Landmasses& EditLandmasses();
-    [[nodiscard]] const Landmasses& GetLandmasses() const;
-    [[nodiscard]] regions::Container& EditRegions();
-    [[nodiscard]] const regions::Container& GetRegions() const;
-    [[nodiscard]] std::vector<terrain::Continent>& EditContinents();
-    [[nodiscard]] const std::vector<terrain::Continent>& GetContinents() const;
-    [[nodiscard]] AreaBuilder& GetAreaBuilder();
-    [[nodiscard]] const AreaBuilder& GetAreaBuilder() const;
-    [[nodiscard]] LandmassBuilder& GetLandmassBuilder();
-    [[nodiscard]] const LandmassBuilder& GetLandmassBuilder() const;
-    [[nodiscard]] regions::Builder& GetRegionBuilder();
-    [[nodiscard]] const regions::Builder& GetRegionBuilder() const;
-    [[nodiscard]] initialization::StartRegions& GetStartPositioner();
-    [[nodiscard]] const initialization::StartRegions& GetStartPositioner() const;
-    [[nodiscard]] terrain::Builder& GetTerrainBuilder();
-    [[nodiscard]] const terrain::Builder& GetTerrainBuilder() const;
-    [[nodiscard]] builder::World& GetImprovementBuilder();
-    [[nodiscard]] const builder::World& GetImprovementBuilder() const;
-    [[nodiscard]] harvest::World& GetResourceBuilder();
-    [[nodiscard]] const harvest::World& GetResourceBuilder() const;
-    [[nodiscard]] builder::Routes* GetRouteBuilder();
-    [[nodiscard]] const builder::Routes* GetRouteBuilder() const;
-    [[nodiscard]] Id GetResourceCount(Hash) const;
-    [[nodiscard]] Id GetLandResourceCount(Hash) const;
-    [[nodiscard]] Id GetFeatureCount(Hash) const;
-    [[nodiscard]] Id GetLandPlotCount() const;
-    [[nodiscard]] Id GetOwnedPlotCount() const;
-    [[nodiscard]] Id GetNaturalWonderCount() const;
-    void ChangeResourceCount(Id, Id);
-    void ChangeLandResourceCount(Id, Id);
-    void ChangeLandPlotCount(Id);
-    void ChangeOwnedPlots(Id);
-    void ChangeNaturalWonderCount(Id);
-    [[nodiscard]] plot_views::Instance View(Id) const;
-    [[nodiscard]] bool FindWater(const Map::Plot*, Id range, bool fresh) const;
-    [[nodiscard]] bool FindSecondContinent(const Map::Plot*, Id range) const;
-    [[nodiscard]] bool IsNearContinent(const Map::Plot*, Id continent, Id range) const;
-    [[nodiscard]] bool AreSameArea(PlotCoord, PlotCoord) const;
+    [[nodiscard]] GameCore::Map::Player::Visibility::Manager& EditPlayerVisibility();
+    [[nodiscard]] GameCore::Map::Player::Visibility::Manager& GetPlayerVisibility();
+    [[nodiscard]] const GameCore::Map::Player::Visibility::Manager& GetPlayerVisibility() const;
+    [[nodiscard]] const GameCore::Map::Player::Visibility::Instance& GetPlayerVisibility(Simulation::Map::Id player) const;
+    [[nodiscard]] UnitContainer& EditUnits();
+    [[nodiscard]] const UnitContainer& GetUnits() const;
+    [[nodiscard]] GameCore::City::Placement& EditCities();
+    [[nodiscard]] const GameCore::City::Placement& GetCities() const;
+    [[nodiscard]] GameCore::Map::Area::Container& EditAreas();
+    [[nodiscard]] const GameCore::Map::Area::Container& GetAreas() const;
+    [[nodiscard]] GameCore::Map::Landmass::Container& EditLandmasses();
+    [[nodiscard]] const GameCore::Map::Landmass::Container& GetLandmasses() const;
+    [[nodiscard]] GameCore::Map::Region::Container& EditRegions();
+    [[nodiscard]] const GameCore::Map::Region::Container& GetRegions() const;
+    [[nodiscard]] std::vector<GameCore::Map::Continent::Instance>& EditContinents();
+    [[nodiscard]] const std::vector<GameCore::Map::Continent::Instance>& GetContinents() const;
+    [[nodiscard]] GameCore::Map::Area::Builder& GetAreaBuilder();
+    [[nodiscard]] const GameCore::Map::Area::Builder& GetAreaBuilder() const;
+    [[nodiscard]] Simulation::Map::LandmassBuilder& GetLandmassBuilder();
+    [[nodiscard]] const Simulation::Map::LandmassBuilder& GetLandmassBuilder() const;
+    [[nodiscard]] GameCore::Map::Region::Builder& GetRegionBuilder();
+    [[nodiscard]] const GameCore::Map::Region::Builder& GetRegionBuilder() const;
+    [[nodiscard]] StartPositioner& GetStartPositioner();
+    [[nodiscard]] const StartPositioner& GetStartPositioner() const;
+    [[nodiscard]] GameCore::Map::Terrain::Builder& GetTerrainBuilder();
+    [[nodiscard]] const GameCore::Map::Terrain::Builder& GetTerrainBuilder() const;
+    [[nodiscard]] GameCore::Map::Improvement::Builder& GetImprovementBuilder();
+    [[nodiscard]] const GameCore::Map::Improvement::Builder& GetImprovementBuilder() const;
+    [[nodiscard]] Simulation::Harvest::World& GetResourceBuilder();
+    [[nodiscard]] const Simulation::Harvest::World& GetResourceBuilder() const;
+    [[nodiscard]] GameCore::Map::Route::Builder* GetRouteBuilder();
+    [[nodiscard]] const GameCore::Map::Route::Builder* GetRouteBuilder() const;
+    [[nodiscard]] Simulation::Map::Id GetResourceCount(Simulation::Map::Hash) const;
+    [[nodiscard]] Simulation::Map::Id GetLandResourceCount(Simulation::Map::Hash) const;
+    [[nodiscard]] Simulation::Map::Id GetFeatureCount(Simulation::Map::Hash) const;
+    [[nodiscard]] Simulation::Map::Id GetLandPlotCount() const;
+    [[nodiscard]] Simulation::Map::Id GetOwnedPlotCount() const;
+    [[nodiscard]] Simulation::Map::Id GetNaturalWonderCount() const;
+    void ChangeResourceCount(Simulation::Map::Id, Simulation::Map::Id);
+    void ChangeLandResourceCount(Simulation::Map::Id, Simulation::Map::Id);
+    void ChangeLandPlotCount(Simulation::Map::Id);
+    void ChangeOwnedPlots(Simulation::Map::Id);
+    void ChangeNaturalWonderCount(Simulation::Map::Id);
+    [[nodiscard]] GameCore::Map::Plot::Instance View(Simulation::Map::Id) const;
+    [[nodiscard]] bool FindWater(const IInstance::Plot*, Simulation::Map::Id range, bool fresh) const;
+    [[nodiscard]] bool FindSecondContinent(const IInstance::Plot*, Simulation::Map::Id range) const;
+    [[nodiscard]] bool IsNearContinent(const IInstance::Plot*, Simulation::Map::Id continent, Simulation::Map::Id range) const;
+    [[nodiscard]] bool AreSameArea(Simulation::PlotCoord, Simulation::PlotCoord) const;
     // Bind the shared game registry when available. Standalone maps own their declarations.
-    mutable VariantKeys local_property_keys{};
-    VariantKeys* variants = nullptr;
-    [[nodiscard]] VariantKeys& GetPropertyValueManager() const;
+    mutable Simulation::VariantKeys local_property_keys{};
+    Simulation::VariantKeys* variants = nullptr;
+    [[nodiscard]] Simulation::VariantKeys& GetPropertyValueManager() const;
 
 public:
     // XP2 declaration 0x2a47950
@@ -422,4 +462,4 @@ public:
     bool IsFinalKindOf(unsigned int uiType) const;
 };
 
-} // namespace c6::map
+} // namespace GameCore::Map

@@ -5,7 +5,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23837e0
 void PlayerHasMostPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -157,7 +157,7 @@ bool PlayerHasMostPromotionClass::CheckUnitCount(int& count, std::vector<int>& t
 }
 
 // Linux XP2 RVA 0x2383b20
-bool PlayerHasMostPromotionClass::OnInitialize(const Parameters& parameters) {
+bool PlayerHasMostPromotionClass::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     Disconnect(handles_);
     const auto args = data_.Arguments(parameters);
     m_promotionClass = args.GetStringValue("PromotionClass", "");
@@ -179,30 +179,30 @@ bool PlayerHasMostPromotionClass::OnInitialize(const Parameters& parameters) {
 PlayerHasMostPromotionClass::~PlayerHasMostPromotionClass() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x2383ee0
-State PlayerHasMostPromotionClass::Test() {
+GameEffects::RequirementState PlayerHasMostPromotionClass::Test() {
     int count;
     std::vector<int> tied;
-    if (!CheckUnitCount(count, tied)) return NotMet;
-    if (tied.empty()) return Met;
+    if (!CheckUnitCount(count, tied)) return GameEffects::RequirementState::NotMet;
+    if (tied.empty()) return GameEffects::RequirementState::Met;
     const auto subject = *data_.Player(GetSubject());
     const int score = data_.world.GetScore(subject);
     for (auto it = tied.begin(); it != tied.end();) {
         const int other = data_.world.GetScore(*it);
-        if (other > score) return NotMet;
+        if (other > score) return GameEffects::RequirementState::NotMet;
         if (other < score) it = tied.erase(it);
         else ++it;
     }
-    for (int player : tied) if (player < subject) return NotMet;
-    return Met;
+    for (int player : tied) if (player < subject) return GameEffects::RequirementState::NotMet;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x2384090
 void PlayerHasMostPromotionClass::OnGameTurnStarted() { Invalidate(); }
 
 // Linux XP2 RVA 0x23840a0
-void PlayerHasMostPromotionClass::OnUnitCreatedOrDestroyed(const initialization::StartingUnit* unit) {
+void PlayerHasMostPromotionClass::OnUnitCreatedOrDestroyed(const GameCore::Unit::Instance* unit) {
     const auto* promotion = data_.PromotionClass(unit);
     if (promotion && m_promotionClass == promotion) Invalidate();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

@@ -7,33 +7,33 @@
 
 namespace GameEffects { class TypeInfo; }
 
-namespace c6::teleport_operations {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434e40
-struct UnitTeleport final : modifiers::UnitEffect {
-    using Resolve = std::function<ops::Manager*(const Unit&)>;
+struct UnitTeleport final : UnitEffect {
+    using Resolve = std::function<GameCore::Unit::Operations::Manager*(const Unit&)>;
     using UnitEffect::Apply;
     using UnitEffect::Remove;
-    const TeleportTo& handler;
-    const ObjectPairing& pairs;
+    const GameCore::Unit::Operations::TeleportTo& handler;
+    const GameCore::ObjectPairing::Manager& pairs;
     Resolve operations;
-    Id min_range, max_range;
+    Simulation::TeleportOperations::Id min_range, max_range;
     bool keep_domain;
 
-    UnitTeleport(modifiers::AttachmentBindings&, const TeleportTo&, const ObjectPairing&, Resolve);
+    UnitTeleport(Simulation::Modifiers::AttachmentBindings&, const GameCore::Unit::Operations::TeleportTo&, const GameCore::ObjectPairing::Manager&, Resolve);
     static std::string_view GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool Initialize(const modifiers::Definition&) override;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Unit&) override;
     bool Remove(const Unit&) override;
 
     struct Destinations {
-        const TeleportTo& handler;
-        const ops::Manager& actor;
+        const GameCore::Unit::Operations::TeleportTo& handler;
+        const GameCore::Unit::Operations::Manager& actor;
         std::vector<std::uint16_t> indices{};
-        void operator()(const Map::Plot*);
+        void operator()(const GameCore::Map::IInstance::Plot*);
     };
 
 };
 
-} // namespace c6::teleport_operations
+} // namespace GameEffects::Effects

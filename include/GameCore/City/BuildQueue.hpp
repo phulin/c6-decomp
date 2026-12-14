@@ -27,7 +27,7 @@
 #include <variant>
 #include <vector>
 
-namespace c6 {
+namespace Simulation {
 
 [[nodiscard]] std::int32_t AdjustWholeForGameSpeed(const Economic& economic, std::int32_t cost);
 
@@ -44,19 +44,23 @@ struct ProductionItem {
 using BuildFields = std::map<std::uint32_t, std::uint32_t>;
 struct ProductionStream;
 
+}
+
+namespace GameCore::City {
+
 struct BuildQueueNode {
-    using TypeName = std::function<std::string(ProductionKind, std::int32_t)>;
+    using TypeName = std::function<std::string(Simulation::ProductionKind, std::int32_t)>;
     [[nodiscard]] std::string toString(const TypeName&) const;
 
-    ProductionItem item{static_cast<ProductionKind>(-1), -1};
+    Simulation::ProductionItem item{static_cast<Simulation::ProductionKind>(-1), -1};
     std::int32_t formation = -1;
     std::int32_t plot = -1; // Resolved order location, separate from the zoning plot.
     std::uint32_t modifiers = 0;
     // The native subtype selects one slot. Operation copies retain all four.
     std::array<std::int32_t, 4> other_types{{-1, -1, -1, -1}};
-    std::optional<PlotCoord> raw_location{};
+    std::optional<Simulation::PlotCoord> raw_location{};
     std::int32_t flags = 0; // Queue flags are separate from operation flags and build modifiers.
-    [[nodiscard]] std::int32_t Type(ProductionKind kind) const {
+    [[nodiscard]] std::int32_t Type(Simulation::ProductionKind kind) const {
         return item.kind == kind ? item.index : other_types.at(static_cast<std::size_t>(kind));
     }
 
@@ -70,14 +74,14 @@ struct BuildQueueNode {
     BuildQueueNode& operator=(BuildQueueNode&&) noexcept = default;
     // Linux XP2 RVA 0x2861b20
     BuildQueueNode& operator=(const BuildQueueNode&) = default;
-    BuildQueueNode(ProductionItem target, std::int32_t formation = 0, std::int32_t location = -1)
+    BuildQueueNode(Simulation::ProductionItem target, std::int32_t formation = 0, std::int32_t location = -1)
         : item(target), formation(formation), plot(location) {}
     bool Read(std::istream&);
     bool Write(std::ostream&) const;
-    bool ReadParameters(const BuildFields&, const ProductionStream&);
-    bool Read(const BuildFields&, const ProductionStream&);
-    bool Write(BuildFields&) const;
-    [[nodiscard]] ProductionKind GetOrderType() const noexcept;
+    bool ReadParameters(const Simulation::BuildFields&, const Simulation::ProductionStream&);
+    bool Read(const Simulation::BuildFields&, const Simulation::ProductionStream&);
+    bool Write(Simulation::BuildFields&) const;
+    [[nodiscard]] Simulation::ProductionKind GetOrderType() const noexcept;
     [[nodiscard]] std::int32_t GetUnitType() const noexcept;
     [[nodiscard]] std::int32_t GetMilitaryFormationType() const noexcept;
     [[nodiscard]] std::int32_t GetLocation() const noexcept;
@@ -90,6 +94,10 @@ public:
     // XP2 declaration 0x28608a0
     void Destruct();
 };
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 enum class BuildInsertMode : std::int32_t {
     replace_all = 1, front = 2, back = 3, insert_at = 4, remove_front = 5,
@@ -120,7 +128,7 @@ struct ProductionDiagnostics {
     void AddString(std::uint32_t key, ProductionDiagnostic);
 };
 
-struct BuildParameters : BuildQueueNode {
+struct BuildParameters : GameCore::City::BuildQueueNode {
     [[nodiscard]] std::string toString(const TypeName&) const;
     void SetType(ProductionKind kind, std::int32_t id) {
         if (item.kind == kind) item.index = id;
@@ -139,7 +147,7 @@ struct BuildParameters : BuildQueueNode {
     // Linux XP2 RVA 0x2822950
     void SetModifiers(std::uint32_t value) { modifiers = value; }
     // Linux XP2 RVA 0x1fe57c0
-    void SetLocation(PlotCoord location, const Map& map) {
+    void SetLocation(PlotCoord location, const GameCore::Map::IInstance& map) {
         raw_location = location;
         const auto* p = location.IsValid() ? map.GetPlot(location) : nullptr;
         plot = p ? p->index : -1;
@@ -160,27 +168,35 @@ struct BuildParameters : BuildQueueNode {
     bool Write(::Data::TypedVariantMap&) const;
 };
 
-struct BuildOperation {
+}
+
+namespace GameCore::City::Operations {
+
+struct Operation {
     std::int32_t operation = -1;
-    std::shared_ptr<BuildParameters> parameters{};
+    std::shared_ptr<Simulation::BuildParameters> parameters{};
     std::uint32_t flags = 0;
     // Linux XP2 RVA 0x1fe6f30
-    BuildOperation() = default;
-    BuildOperation(const BuildOperation&) = default;
-    BuildOperation(BuildOperation&&) noexcept = default;
+    Operation() = default;
+    Operation(const Operation&) = default;
+    Operation(Operation&&) noexcept = default;
     // Linux XP2 RVA 0x2d21920
-    BuildOperation& operator=(const BuildOperation&) = default;
-    BuildOperation& operator=(BuildOperation&&) noexcept = default;
+    Operation& operator=(const Operation&) = default;
+    Operation& operator=(Operation&&) noexcept = default;
 
 public:
     // Linux XP2 RVA 0x1fe4b60
-    ~BuildOperation() = default;
+    ~Operation() = default;
     // XP2 declaration 0x2824260
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
 
-struct BuildRequest : BuildOperation {
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
+
+struct BuildRequest : GameCore::City::Operations::Operation {
     BuildInsertMode mode = BuildInsertMode::back;
     std::int32_t index = -1, source = -1;
     bool from_user = false;
@@ -194,23 +210,31 @@ struct BuildRequest : BuildOperation {
 
 };
 
-struct CityBuildQueue;
-struct CityOperationManager;
-struct PillageEffects;
-class Processor;
+}
 
-struct CityOperationHandler {
+namespace GameCore::City { struct BuildQueue; }
+namespace GameCore::City::Operations { struct Manager; }
+
+namespace Simulation {
+struct PillageEffects;
+}
+
+namespace GameCore::Phase { class Processor; }
+
+namespace GameCore::City::Operations {
+
+struct BaseHandler {
     std::int32_t type = -1;
     std::uint32_t hash;
 
-    CityOperationHandler();
-    explicit CityOperationHandler(std::uint32_t key) : CityOperationHandler() { hash = key; }
-    virtual ~CityOperationHandler();
+    BaseHandler();
+    explicit BaseHandler(std::uint32_t key) : BaseHandler() { hash = key; }
+    virtual ~BaseHandler();
 
     void Register(std::int32_t);
     [[nodiscard]] std::int32_t GetType() const;
     [[nodiscard]] std::uint32_t GetHash() const;
-    bool MakeRequest(const CityOperationManager&, const BuildFields&, BuildRequest&) const;
+    bool MakeRequest(const Manager&, const Simulation::BuildFields&, Simulation::BuildRequest&) const;
 
 public:
     // XP2 declaration 0x28215f0
@@ -221,78 +245,90 @@ public:
     const GameCore::SharedParameters::Instance * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };
 
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
+
 // A standalone binding represents the standard initialized XP2 registry.
 struct CityBuildOperation {
-    static const BuildParameters* GetParameters(const BuildQueueNode*);
-    static BuildParameters* EditParameters(BuildQueueNode*);
+    static const BuildParameters* GetParameters(const GameCore::City::BuildQueueNode*);
+    static BuildParameters* EditParameters(GameCore::City::BuildQueueNode*);
     static constexpr std::uint32_t hash = 0x2c0f4a46;
-    const CityOperationManager* manager = nullptr;
+    const GameCore::City::Operations::Manager* manager = nullptr;
     [[nodiscard]] std::int32_t GetOperationType() const;
-    static void RegisterBase(CityOperationManager&);
+    static void RegisterBase(GameCore::City::Operations::Manager&);
     [[nodiscard]] static std::shared_ptr<BuildParameters> MakeParameters();
-    [[nodiscard]] static const BuildParameters* GetParameters(const BuildOperation&);
+    [[nodiscard]] static const BuildParameters* GetParameters(const GameCore::City::Operations::Operation&);
     [[nodiscard]] static BuildParameters* EditParameters(BuildRequest&);
-    static void RegisterXP2(CityOperationManager&);
+    static void RegisterXP2(GameCore::City::Operations::Manager&);
     bool MakeBuilding(std::int32_t index, BuildRequest&) const;
     bool MakeBuilding(std::int32_t index, std::int32_t plot, BuildRequest&) const;
     bool MakeUnit(std::int32_t index, BuildRequest&) const;
     bool MakeUnit(std::int32_t index, std::int32_t formation, BuildRequest&) const;
     bool MakeDistrict(std::int32_t index, std::int32_t plot, BuildRequest&) const;
     bool MakeProject(std::int32_t index, BuildRequest&) const;
-    bool MakeRequest(const CityBuildQueue&, const Map&, const BuildFields&, BuildRequest&) const;
-    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false,
+    bool MakeRequest(const GameCore::City::BuildQueue&, const GameCore::Map::IInstance&, const BuildFields&, BuildRequest&) const;
+    [[nodiscard]] bool CanStart(const GameCore::City::BuildQueue&, const BuildRequest&, bool preview = false,
         ProductionDiagnostics* = nullptr) const;
-    [[nodiscard]] bool CanStartBase(const CityBuildQueue&, const BuildRequest&, bool preview = false,
+    [[nodiscard]] bool CanStartBase(const GameCore::City::BuildQueue&, const BuildRequest&, bool preview = false,
         ProductionDiagnostics* = nullptr) const;
-    bool Start(CityBuildQueue&, const BuildRequest&) const;
-    bool StartBase(CityBuildQueue&, const BuildRequest&) const;
+    bool Start(GameCore::City::BuildQueue&, const BuildRequest&) const;
+    bool StartBase(GameCore::City::BuildQueue&, const BuildRequest&) const;
 };
+
+}
+
+namespace GameCore::City::Operations {
 
 // Bound to one city's owner. The return from Add and Start exposes the
 // downstream queue result for tests, including failed front checks.
-struct CityOperationManager : components::Component {
-    const Processor* turns = nullptr;
+struct Manager : Simulation::Components::Component {
+    const GameCore::Phase::Processor* turns = nullptr;
     std::int32_t owner = -1;
     bool paused = false;
-    const CityBuildOperation build{this};
+    const Simulation::CityBuildOperation build{this};
 
-    CityOperationManager(const Processor&, std::int32_t owner, bool paused = false);
-    CityOperationManager();
-    CityOperationManager(const CityOperationManager&) = delete;
-    [[nodiscard]] const Processor& Turns() const;
-    static const CityOperationManager* Get(const components::Game&);
-    static CityOperationManager* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    static std::unique_ptr<CityOperationManager> CreateComponent();
+    Manager(const GameCore::Phase::Processor&, std::int32_t owner, bool paused = false);
+    Manager();
+    Manager(const Manager&) = delete;
+    [[nodiscard]] const GameCore::Phase::Processor& Turns() const;
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
     void Initialize() override;
     void Uninitialize() override;
     virtual void Reset();
     virtual void RegisterOperations();
     virtual void UnregisterOperations();
-    void Register(std::unique_ptr<CityOperationHandler>);
+    void Register(std::unique_ptr<BaseHandler>);
     virtual void RegisterParameters();
-    [[nodiscard]] std::optional<std::uint32_t> FindVariant(const BuildFields&, std::uint32_t key) const;
-    [[nodiscard]] CityOperationHandler* GetHandler(std::int32_t);
-    [[nodiscard]] const CityOperationHandler* GetHandler(std::int32_t) const;
-    [[nodiscard]] CityOperationHandler* GetHandlerFromHash(std::uint32_t);
-    [[nodiscard]] const CityOperationHandler* GetHandlerFromHash(std::uint32_t) const;
+    [[nodiscard]] std::optional<std::uint32_t> FindVariant(const Simulation::BuildFields&, std::uint32_t key) const;
+    [[nodiscard]] BaseHandler* GetHandler(std::int32_t);
+    [[nodiscard]] const BaseHandler* GetHandler(std::int32_t) const;
+    [[nodiscard]] BaseHandler* GetHandlerFromHash(std::uint32_t);
+    [[nodiscard]] const BaseHandler* GetHandlerFromHash(std::uint32_t) const;
     [[nodiscard]] std::int32_t GetHandlerIDFromHash(std::uint32_t) const;
     [[nodiscard]] std::uint32_t GetHash(std::int32_t) const;
-    bool MakeRequest(std::uint32_t hash, const CityBuildQueue&, const Map&, const BuildFields&, BuildRequest&) const;
-    bool MakeParameters(BuildRequest&) const;
-    bool MakeParameters(std::int32_t, BuildRequest*) const;
-    [[nodiscard]] bool CanStart(const CityBuildQueue&, const BuildRequest&, bool preview = false,
-        ProductionDiagnostics* = nullptr) const;
-    bool Add(CityBuildQueue&, const BuildRequest&, BuildInsertMode mode);
+    bool MakeRequest(std::uint32_t hash, const GameCore::City::BuildQueue&, const GameCore::Map::IInstance&, const Simulation::BuildFields&, Simulation::BuildRequest&) const;
+    bool MakeParameters(Simulation::BuildRequest&) const;
+    bool MakeParameters(std::int32_t, Simulation::BuildRequest*) const;
+    [[nodiscard]] bool CanStart(const GameCore::City::BuildQueue&, const Simulation::BuildRequest&, bool preview = false,
+        Simulation::ProductionDiagnostics* = nullptr) const;
+    bool Add(GameCore::City::BuildQueue&, const Simulation::BuildRequest&, Simulation::BuildInsertMode mode);
 
 private:
-    std::vector<std::unique_ptr<CityOperationHandler>> handlers_;
+    std::vector<std::unique_ptr<BaseHandler>> handlers_;
     std::map<std::uint32_t, std::int32_t> types_;
     std::map<std::uint32_t, std::vector<std::uint32_t>> aliases_;
 
 public:
-    ~CityOperationManager() override;
+    ~Manager() override;
 };
+
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
 
 // Resolved for one item at the time of the query or update. Use identity
 // multipliers for inapplicable plot conditions and ordinary buildings.
@@ -331,8 +367,8 @@ struct CityBuilding {
 struct BuildingProduction;
 struct BuildingDefinition;
 struct CityYields;
-namespace relics { struct Buildings; struct Culture; }
-namespace city_transfer { struct BuildingEntry; }
+namespace Relics { struct Buildings; struct Culture; }
+namespace CityTransfer { struct BuildingEntry; }
 
 struct UnitBuildingPrerequisite {
     std::int32_t building = -1; // Missing reference.
@@ -358,39 +394,43 @@ struct BuildingName {
     SavedText text{};
 };
 
-struct CityBuildings {
-    [[nodiscard]] static CityBuildings Construct() noexcept;
-    std::vector<CityBuilding> entries;  // One per building definition.
-    std::vector<BuildingName> names{};
-    found_city::Record* parent = nullptr;
+}
 
-    void Reset(std::size_t count, std::span<const UnitBuildingPrerequisite> = {},
-        CityYields* = nullptr, relics::Buildings* = nullptr);
-    void Initialize(found_city::Record&, std::size_t count,
-        std::span<const UnitBuildingPrerequisite> = {}, CityYields* = nullptr, relics::Buildings* = nullptr);
-    [[nodiscard]] found_city::Record& EditCity();
-    [[nodiscard]] std::uint32_t GetNumBuildings(std::span<const BuildingDefinition>) const;
-    [[nodiscard]] const found_city::Record& GetCity() const;
-    void InitializePostLoad(relics::Buildings&, const relics::Culture*);
+namespace GameCore::City {
+
+struct Buildings {
+    [[nodiscard]] static Buildings Construct() noexcept;
+    std::vector<Simulation::CityBuilding> entries;  // One per building definition.
+    std::vector<Simulation::BuildingName> names{};
+    Instance* parent = nullptr;
+
+    void Reset(std::size_t count, std::span<const Simulation::UnitBuildingPrerequisite> = {},
+        Simulation::CityYields* = nullptr, Simulation::Relics::Buildings* = nullptr);
+    void Initialize(Instance&, std::size_t count,
+        std::span<const Simulation::UnitBuildingPrerequisite> = {}, Simulation::CityYields* = nullptr, Simulation::Relics::Buildings* = nullptr);
+    [[nodiscard]] Instance& EditCity();
+    [[nodiscard]] std::uint32_t GetNumBuildings(std::span<const Simulation::BuildingDefinition>) const;
+    [[nodiscard]] const Instance& GetCity() const;
+    void InitializePostLoad(Simulation::Relics::Buildings&, const Simulation::Relics::Culture*);
     void DoFoundCity();
-    [[nodiscard]] bool HasAnyWonders(std::span<const BuildingDefinition>) const;
-    [[nodiscard]] std::int32_t GetNumWonders(std::span<const BuildingDefinition>) const;
-    void CopyBuildings(city_transfer::BuildingEntry&&, relics::Buildings&, CityYields*);
+    [[nodiscard]] bool HasAnyWonders(std::span<const Simulation::BuildingDefinition>) const;
+    [[nodiscard]] std::int32_t GetNumWonders(std::span<const Simulation::BuildingDefinition>) const;
+    void CopyBuildings(Simulation::CityTransfer::BuildingEntry&&, Simulation::Relics::Buildings&, Simulation::CityYields*);
     void SetEraCreated(std::int32_t index, std::int32_t era);
 
     [[nodiscard]] std::int32_t GetNumUnitsSupported(std::int32_t index) const;
     void ChangeNumUnitsSupported(std::int32_t index, std::int32_t delta);
     std::uint32_t GetBuildingsAtLocation(std::int32_t plot, std::vector<std::int32_t>& buildings) const;
     [[nodiscard]] std::int32_t GetBuildingLocation(std::int32_t index) const noexcept;
-    void SetBuildingLocation(std::int32_t index, std::int32_t plot, const BuildingProduction* = nullptr);
-    void SetBuildingLocation(std::int32_t index, PlotCoord location, const Map& map,
-        const BuildingProduction* = nullptr);
+    void SetBuildingLocation(std::int32_t index, std::int32_t plot, const Simulation::BuildingProduction* = nullptr);
+    void SetBuildingLocation(std::int32_t index, Simulation::PlotCoord location, const GameCore::Map::IInstance& map,
+        const Simulation::BuildingProduction* = nullptr);
     void RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove = {},
-        const CityBuildQueue* queue = nullptr);
+        const BuildQueue* queue = nullptr);
     [[nodiscard]] bool HasBuilding(std::int32_t index) const noexcept;
     [[nodiscard]] bool IsPillaged(std::int32_t index) const noexcept;
     void SetPillaged(std::int32_t index, bool value, bool force, std::int32_t player,
-        CityBuildQueue& queue, std::int32_t cost);
+        BuildQueue& queue, std::int32_t cost);
     [[nodiscard]] std::int32_t GetNumBuildingsAtLocation(std::int32_t plot) const noexcept;
     [[nodiscard]] std::int32_t GetEraCreated(std::int32_t index) const;
     void SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era);
@@ -409,6 +449,10 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 struct BuildingStats {
     std::vector<std::int32_t> counts;  // Game-wide, in definition order.
     std::int32_t fallback = 0;
@@ -424,10 +468,14 @@ struct BuildingStartCost {
     std::int32_t amount;
 };
 
-namespace relics { struct Buildings; struct Rules; }
-namespace trade { struct Player; }
-namespace religion { struct CityReligion; }
-struct PlayerEspionage;
+namespace Relics { struct Buildings; struct Rules; }
+}
+
+namespace GameCore::Player { struct Trade; }
+namespace GameCore::City { struct Religion; }
+namespace GameCore::Player { struct Espionage; }
+
+namespace Simulation {
 
 // Resolved civilization and leader definitions. Leader traits are grouped
 // in inheritance order, starting with the configured leader.
@@ -470,9 +518,13 @@ struct TrainingDefinition {
     std::int32_t civic_era = -1, tech_era = -1;
 };
 
+}
+
+namespace GameCore::Tag {
+
 // Loaded repository views. Name and hash lookups both return a type table index.
 // Each table is ordered by its first key, independently of unit collection order.
-struct TagRepository {
+struct Repository {
     using Id = std::uint32_t;
     using Pair = std::pair<Id, Id>;
     struct TypeDetails { Id hash; std::string kind; };
@@ -487,7 +539,7 @@ struct TagRepository {
     struct TypeRow { std::string name; Id hash; std::string kind; };
     struct TagRow { const char* name; const char* vocabulary; };
     struct Link { const char* type; const char* tag; };
-    [[nodiscard]] static TagRepository Construct(std::span<const TypeRow>,
+    [[nodiscard]] static Repository Construct(std::span<const TypeRow>,
         std::span<const std::string>, std::span<const TagRow>, std::span<const Link>);
 
     bool GetTypeIndex(const char* name, Id& index) const;
@@ -518,6 +570,10 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Tag
+
+namespace Simulation {
+
 struct CompletionYields {
     std::vector<std::int32_t> units{}, buildings{};
     std::int32_t unit_fallback = 0, building_fallback = 0;
@@ -541,8 +597,8 @@ struct PlayerUnitProduction {
     std::array<std::int32_t, 4> unlock_civics{-1, -1, -1, -1}, unlock_techs{-1, -1, -1, -1};
     bool gains_all_follower_beliefs = false, launched_inquisition = false, free_cities = false;
     std::int32_t spy_capacity = 0;
-    const PlayerEspionage* espionage = nullptr;
-    const trade::Player* trade = nullptr;
+    const GameCore::Player::Espionage* espionage = nullptr;
+    const GameCore::Player::Trade* trade = nullptr;
     void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
     [[nodiscard]] bool FindFreePass(std::int32_t index) const;
     void SetBuildDisabled(std::int32_t index, bool value);
@@ -561,7 +617,7 @@ struct PlayerUnitProduction {
     [[nodiscard]] std::int32_t GetUnitProductionMultiplier(std::int32_t index) const;
     void ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta);
     void ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta,
-        std::span<const TrainingDefinition> definitions, const TagRepository& tags);
+        std::span<const TrainingDefinition> definitions, const GameCore::Tag::Repository& tags);
     [[nodiscard]] std::int32_t GetExtraUnitCopy(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetResourceCost(std::int32_t index, std::int32_t formation,
         bool has_definition = true) const;
@@ -589,7 +645,11 @@ struct FormationUnit {
 };
 
 struct CityTraining;
-struct DistrictProduction;
+}
+
+namespace GameCore::City { struct Districts; }
+
+namespace Simulation {
 
 // Borrow the owner, city and catalog for as long as the queue is bound.
 // Creation is bound to the city's location. A failed creation returns no ID.
@@ -598,7 +658,7 @@ struct UnitTraining {
     PlayerUnitProduction& player;
     City* city;
     bool major = true;
-    PlayerResources* resources = nullptr;
+    GameCore::Player::Resources* resources = nullptr;
     ResourceEffects resource_effects{};
     std::function<void(std::int32_t resource, std::int32_t amount)> consume_for_unit{};
     std::function<bool(std::int32_t technology)> has_tech{};
@@ -607,7 +667,7 @@ struct UnitTraining {
     // Additional external restrictions on execution and queue revalidation.
     std::function<bool(std::int32_t unit, std::int32_t formation, bool queued)> requirements{};
     // Resolve cost and hash if a unit update exposes a different front.
-    std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
+    std::function<ProductionRules(const GameCore::City::BuildQueueNode&)> rules_for{};
     Economic economic{100};
     std::span<const std::int32_t> yield_percent{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
@@ -621,15 +681,15 @@ struct UnitTraining {
 
     // A live binding replaces create_unit and also handles purchase occupancy and movement.
     CityTraining* creation = nullptr;
-    const CityBuildings* buildings = nullptr;
-    const relics::Buildings* great_works = nullptr;
-    const religion::CityReligion* city_religion = nullptr;
+    const GameCore::City::Buildings* buildings = nullptr;
+    const Relics::Buildings* great_works = nullptr;
+    const GameCore::City::Religion* city_religion = nullptr;
     std::span<const std::int32_t> religions{};
     std::function<bool(std::int32_t religion, std::int32_t unit)> enabled_by_religion{};
     std::function<bool(std::int32_t unit, bool preview, ProductionDiagnostics*)> hero_can_train{};
     bool sea_domain_valid = false, train_when_contaminated = false;
     bool corps_command = true, army_command = true;
-    const TagRepository* tags = nullptr;
+    const GameCore::Tag::Repository* tags = nullptr;
     const CompletionYields* completion_yields = nullptr; // Overrides the fixed yield_percent view.
     [[nodiscard]] std::int32_t GetYieldPerUnitComplete(std::int32_t yield) const noexcept;
     void SetCanEverTrain(const TrainingTraits&) const;
@@ -640,10 +700,10 @@ struct UnitTraining {
         const FormationUnit* unit = nullptr) const;
     [[nodiscard]] std::int32_t GetNumUnitsFromCity(std::int32_t type, std::uint32_t home_city) const;
     [[nodiscard]] std::optional<std::uint32_t> CreateAtCity(std::int32_t unit, std::int32_t formation,
-        const DistrictProduction* districts, bool use_replacement = false) const;
+        const GameCore::City::Districts* districts, bool use_replacement = false) const;
 
     // A bound record supplies the live settler flag and per-unit population changes.
-    const found_city::Record* population_source = nullptr;
+    const GameCore::City::Instance* population_source = nullptr;
     [[nodiscard]] bool SettlerConsumesPopulation() const;
     [[nodiscard]] std::int32_t GetPopulationUnitCreated(std::int32_t index) const noexcept;
     [[nodiscard]] bool HasPrerequisites(const TrainingDefinition& definition) const;
@@ -663,7 +723,7 @@ enum class BuildingEvent : std::uint32_t {
 struct BuildingWork {
     std::string type{};
     std::span<const BuildingStartCost> costs{};
-    PlayerResources* resources = nullptr;
+    GameCore::Player::Resources* resources = nullptr;
     ResourceEffects resource_effects{};
     std::int32_t center = -1;
     // District plots in prerequisite lookup order, already filtered for this definition.
@@ -688,7 +748,7 @@ struct BuildingWork {
 // Borrowed for one update. Positive completion bonuses use the definition's
 // original cost and a player yield sink, independently of recurring city yields.
 struct BuildingCompletion {
-    CityBuildings& buildings;
+    GameCore::City::Buildings& buildings;
     std::int32_t game_era;
     BuildingStats* stats = nullptr;
     std::int32_t definition_cost = 0;
@@ -723,15 +783,32 @@ struct BuildingDefinition {
     std::int32_t civic_era = -1, tech_era = -1;
     // The cheapest building grant also checks raw names, including unresolved references.
     std::optional<std::string> prerequisite_civic_name{}, prerequisite_tech_name{};
-    void BindXP2(const GrowthBuilding& row) noexcept;
+    void BindXP2(const GameCore::Definition::Building_XP2& row) noexcept;
 };
 
-struct CityCombat;
+}
+
+namespace GameCore::City { struct Combat; }
+
+namespace Simulation {
 struct CityDefenses;
-namespace wonders { struct Construction; }
-namespace climate { struct Manager; }
-namespace found_city { struct World; struct Record; }
-namespace plot_yield { struct Rules; }
+namespace Wonders { struct Construction; }
+}
+
+namespace GameCore::Game::Climate { struct Manager; }
+
+namespace GameCore::City {
+
+struct Placement;
+
+struct Instance;
+
+} // namespace GameCore::City
+
+namespace GameCore::Map::Improvement { struct Yields; }
+
+namespace Simulation {
+
 struct OuterDefenseRepair;
 
 struct BuildingTraits {
@@ -744,7 +821,7 @@ struct BuildingTraits {
 struct PlayerBuildingProduction {
     std::vector<std::int32_t> build_buildings{}, banned{}, district_bans{};
     std::int32_t urban_defenses = 0;
-    std::span<CityBuildQueue* const> cities{};
+    std::span<GameCore::City::BuildQueue* const> cities{};
     [[nodiscard]] static bool ObsoleteWonders(const BuildingTraits&, const BuildingDefinition*);
     void SetCanEverConstruct(std::span<const BuildingDefinition>, const BuildingTraits&);
     [[nodiscard]] std::int32_t GetBuildBuilding(std::int32_t index) const;
@@ -758,8 +835,8 @@ struct PlayerBuildingProduction {
 };
 
 struct BuildingTerrain {
-    const plot_yield::Rules& world;
-    const climate::Manager& climate;
+    const GameCore::Map::Improvement::Yields& world;
+    const GameCore::Game::Climate::Manager& climate;
     [[nodiscard]] bool IsFlooded(std::int32_t plot) const;
     [[nodiscard]] bool IsSubmerged(std::int32_t plot) const;
     [[nodiscard]] std::int32_t GetCoastalLowlandType(std::int32_t plot) const;
@@ -784,10 +861,14 @@ struct CoastalBuildingCost {
     void operator()(PlotCoord) const;
 };
 
-namespace initialization { struct Configuration; }
+}
+
+namespace GameCore::Configuration::Game { struct Instance; }
+
+namespace Simulation {
 
 struct BuildingCosts {
-    const initialization::Configuration& configuration;
+    const GameCore::Configuration::Game::Instance& configuration;
     // Indexed by StartEra and Feature collection positions respectively.
     std::span<const std::int32_t> production_rates;
     std::span<const std::uint32_t> feature_removal_counts{};
@@ -801,27 +882,27 @@ struct BuildingProduction {
     std::function<bool(std::int32_t)> can_ever_construct{}, banned{}, district_banned{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{};
     std::function<std::int32_t(std::int32_t)> player_count{}, world_count{};
-    std::span<CityBuildQueue* const> cities{};
+    std::span<GameCore::City::BuildQueue* const> cities{};
     // Additional host restrictions, after native checks for a fresh order.
     std::function<bool(std::int32_t index, bool queued)> requirements{};
     std::function<bool(std::int32_t plot)> flooded{}, fallout{}, enemy_present{};
     std::function<void(std::int32_t index)> report_front{};
     std::function<std::int32_t(std::int32_t index)> build_building{};
-    wonders::Construction* wonders = nullptr;
+    Wonders::Construction* wonders = nullptr;
     const PlayerBuildingProduction* player = nullptr;
     const OuterDefenseRepair* defense = nullptr;
     // The wonder binding already includes the city, game, map and optional climate.
-    found_city::Record* city = nullptr;
-    found_city::World* game = nullptr;
-    climate::Manager* climate = nullptr;
+    GameCore::City::Instance* city = nullptr;
+    GameCore::City::Placement* game = nullptr;
+    GameCore::Game::Climate::Manager* climate = nullptr;
     std::span<const std::int32_t> government_tier_sorting{};
     // With this binding the queue derives costs from completion.definition_cost and speed.
     const BuildingCosts* costs = nullptr;
     std::function<std::int32_t()> production_yield_q8{}; // Building production for removal cost warnings.
-    relics::Buildings* great_works = nullptr;
-    const relics::Rules* slot_rules = nullptr;
+    Relics::Buildings* great_works = nullptr;
+    const Relics::Rules* slot_rules = nullptr;
     const CityDefenses* defenses = nullptr;
-    const CityCombat* combat = nullptr; // Unbound city, otherwise use the live city turn state.
+    const GameCore::City::Combat* combat = nullptr; // Unbound city, otherwise use the live city turn state.
     std::uint32_t city_id = UINT32_MAX;
     std::function<std::optional<bool>(std::int32_t building)> culture_bomb_trigger{};
     std::function<void(std::int32_t plot, bool)> culture_bomb{};
@@ -830,13 +911,13 @@ struct BuildingProduction {
     std::span<const std::uint32_t> civic_hashes{}, tech_hashes{}; // Definition order.
     void OnBuildingRemoved(std::int32_t index, std::int32_t plot, bool completed) const;
     void OnConstructionChanged(std::int32_t index, std::int32_t plot, std::int32_t percent, bool started) const;
-    void OnConstructionComplete(CityBuildQueue&, std::int32_t index, std::int32_t plot, bool transfer) const;
+    void OnConstructionComplete(GameCore::City::BuildQueue&, std::int32_t index, std::int32_t plot, bool transfer) const;
     void OnPostConstructionComplete(std::int32_t index, bool transfer) const;
 };
 
 struct CoastalConstruction {
     const BuildingProduction& production;
-    climate::Manager& climate;
+    GameCore::Game::Climate::Manager& climate;
     std::int32_t building, plot;
     void Changed(std::int32_t lowland, std::int32_t percent, bool started) const;
     void Complete(std::int32_t lowland) const;
@@ -848,11 +929,18 @@ struct ConstructionOptions {
     bool use_replacement = false;
 };
 
-struct ConstructionResults : requirements::Results {
+struct ConstructionResults : GameCore::Requirements::Results {
     bool missing_building = false;
 };
 
-namespace plot_yield { struct DistrictState; struct Rules; }
+namespace PlotYield { struct DistrictState; }
+
+}
+
+namespace GameCore::Map::Improvement { struct Yields; }
+
+namespace Simulation {
+
 struct CityYields;
 struct TurnDistrict;
 struct CityEndEffects;
@@ -865,17 +953,21 @@ struct ProductionCosts {
         std::int32_t parameter, std::int32_t count) const;
 };
 
-namespace district_placement { struct Construction; struct World; }
-namespace found_city { struct Record; }
-struct NotificationTarget;
-struct DistrictCombat;
+namespace DistrictConstruction { struct Construction; struct World; }
+}
+
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Player { struct ComponentID; }
+namespace GameCore::District { struct Combat; }
+
+namespace Simulation {
 struct DistrictYields;
 
 struct ZoningOptions {
     bool ignore_tech = false, ignore_civic = false, ignore_placement = false;
 };
 
-using ZoningResults = requirements::Results;
+using ZoningResults = GameCore::Requirements::Results;
 
 struct ZoningDefinition {
     std::string type{};
@@ -913,62 +1005,71 @@ struct DistrictCreateYield {
     [[nodiscard]] bool Matches(std::int32_t yield, std::int32_t district) const;
 };
 
-namespace initialization { struct Player; }
+}
+
+namespace GameCore::Player { struct Instance; }
+
+namespace Simulation {
+
 struct DistrictWork;
 
-struct PlayerDistrictProduction {
-    [[nodiscard]] static PlayerDistrictProduction Construct(initialization::Player*);
-    std::span<const ZoningDefinition> definitions;
+}
+
+namespace GameCore::Player {
+
+struct Districts {
+    [[nodiscard]] static Districts Construct(Instance*);
+    std::span<const Simulation::ZoningDefinition> definitions;
     std::vector<std::int32_t> costs;
-    ProductionCosts scaling{};
+    Simulation::ProductionCosts scaling{};
     std::int32_t city_count = 0;
     std::optional<std::int32_t> era_rate{};
     std::function<std::int32_t(std::int32_t)> district_count{};
     std::function<std::int32_t()> average_constructable_q8{};
-    std::vector<DistrictCreationUnit> creation_units{};
+    std::vector<Simulation::DistrictCreationUnit> creation_units{};
     // Empty replacement table means identity for valid definitions.
     std::span<const std::int32_t> build_districts{};
     std::function<bool(std::int32_t)> banned{};
     std::vector<std::int32_t> no_adjacent_city{}, required_features{}; // Signed modifier counts.
     std::vector<std::int32_t> banned_districts{};
-    std::vector<DistrictCreateYield> creation_yields{};
+    std::vector<Simulation::DistrictCreateYield> creation_yields{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
     // District placement owns the objects. The player indexes occupied slots.
-    using List = std::map<std::uint32_t, DistrictWork*, initialization::SlotOrder>;
+    using List = std::map<std::uint32_t, Simulation::DistrictWork*, Simulation::Initialization::SlotOrder>;
     List districts{};
     std::deque<std::uint16_t> free_slots{};
     std::uint32_t slot_capacity = 0, peak_slot = 0, district_serial = 0;
     void AddBlock();
     void Reserve(std::uint32_t count);
     void Clear();
-    [[nodiscard]] bool Add(DistrictWork&);
-    [[nodiscard]] const DistrictWork* AddAt(std::uint32_t id, DistrictWork&);
-    [[nodiscard]] const DistrictWork* CreateAt(std::uint32_t id, DistrictWork&);
+    [[nodiscard]] bool Add(Simulation::DistrictWork&);
+    [[nodiscard]] const Simulation::DistrictWork* AddAt(std::uint32_t id, Simulation::DistrictWork&);
+    [[nodiscard]] const Simulation::DistrictWork* CreateAt(std::uint32_t id, Simulation::DistrictWork&);
     [[nodiscard]] bool Remove(std::uint32_t id);
-    DistrictWork* Create(district_placement::World&, std::int32_t x, std::int32_t y,
-                         std::int32_t type, found_city::Record&);
-    DistrictWork* Create(district_placement::World&, PlotCoord, std::int32_t type, found_city::Record&);
-    void Destroy(const DistrictWork*);
-    initialization::Player* owner = nullptr;
+    Simulation::DistrictWork* Create(Simulation::DistrictConstruction::World&, std::int32_t x, std::int32_t y,
+                         std::int32_t type, GameCore::City::Instance&);
+    Simulation::DistrictWork* Create(Simulation::DistrictConstruction::World&, Simulation::PlotCoord, std::int32_t type, GameCore::City::Instance&);
+    void Destroy(const Simulation::DistrictWork*);
+    Instance* owner = nullptr;
     std::vector<std::pair<std::int32_t, std::int32_t>> unlock_techs{}, unlock_civics{};
-    [[nodiscard]] const initialization::Player& GetPlayer() const;
-    [[nodiscard]] initialization::Player& EditPlayer();
+    [[nodiscard]] const Instance& GetPlayer() const;
+    [[nodiscard]] Instance& EditPlayer();
 
     struct AbilityGrant {
         std::int32_t ability, district, promotion_class;
         [[nodiscard]] bool Matches(std::int32_t type) const;
     };
-    district_placement::World* sites = nullptr;
+    Simulation::DistrictConstruction::World* sites = nullptr;
     std::int32_t free_buildings = 0, non_specialty_envoys = 0;
     std::vector<AbilityGrant> ability_grants{};
     std::vector<std::int32_t> free_building_exceptions{}, district_envoys{};
-    void OnDistrictConstructed(DistrictWork*, bool constructed);
-    void OnBuildingConstructed(found_city::Record*, std::int32_t type, std::int32_t plot, bool constructed);
+    void OnDistrictConstructed(Simulation::DistrictWork*, bool constructed);
+    void OnBuildingConstructed(GameCore::City::Instance*, std::int32_t type, std::int32_t plot, bool constructed);
     void AddDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t ability, std::int32_t type,
                                                            std::int32_t promotion_class);
     void RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t ability, std::int32_t type,
                                                               std::int32_t promotion_class);
-    void CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t type, found_city::Record*);
+    void CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t type, GameCore::City::Instance*);
     void AddFreeBuildingWhenSpecialtyDistrictConstructed();
     void RemoveFreeBuildingWhenSpecialtyDistrictConstructed();
     [[nodiscard]] bool GetFreeBuildingWhenSpecialtyDistrictConstructed() const;
@@ -1001,7 +1102,7 @@ struct PlayerDistrictProduction {
         bool per_appeal, bool require_improvement, std::int32_t improvement);
     void RemoveDistrictCreateYield(std::int32_t yield, std::int32_t district);
     void AwardDistrictCreateYield(std::int32_t district, std::int32_t improvement,
-        const Map::Plot&, const plot_yield::Rules&) const;
+        const GameCore::Map::IInstance::Plot&, const GameCore::Map::Improvement::Yields&) const;
     [[nodiscard]] bool IsCityProductionBanned(std::int32_t district) const;
     void AddDistrictCannotBeBuiltAdjacentToCity(std::int32_t district);
     void RemoveDistrictCannotBeBuiltAdjacentToCity(std::int32_t district);
@@ -1016,7 +1117,7 @@ struct PlayerDistrictProduction {
     [[nodiscard]] std::int32_t GetDistrictIndex(std::int32_t type) const;
     [[nodiscard]] bool HaveTechToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
     [[nodiscard]] bool HaveCivicToZone(std::int32_t index, std::int32_t* missing = nullptr) const;
-    [[nodiscard]] bool HaveTechAndCivicToZone(std::int32_t index, ProductionDiagnostics* = nullptr) const;
+    [[nodiscard]] bool HaveTechAndCivicToZone(std::int32_t index, Simulation::ProductionDiagnostics* = nullptr) const;
 
     [[nodiscard]] std::int32_t GetCost(std::int32_t index) const;
     std::int32_t RecomputeCost(std::int32_t index);
@@ -1032,9 +1133,13 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation {
+
 // Shares complete and pillaged flags with plot and city yield calculation.
 struct DistrictWork {
-    plot_yield::DistrictState& state;
+    PlotYield::DistrictState& state;
     std::int32_t plot;
     std::int32_t cost = 0;
     TurnDistrict* combat = nullptr;
@@ -1043,7 +1148,7 @@ struct DistrictWork {
     std::uint32_t id = UINT32_MAX, city_id = UINT32_MAX;
     std::optional<PlotCoord> location{}; // Legacy plot-only rows resolve through the map.
     DistrictYields* yields = nullptr;
-    DistrictCombat* defenses = nullptr;
+    GameCore::District::Combat* defenses = nullptr;
     std::int32_t tourism = 0, extra_range = 0, regional_entertainment = 0, entertainment = 0;
     std::vector<std::int32_t> regional_yields{}, tourism_modifiers{}, person_points_q8{};
     std::int32_t person_multiplier = 0, person_adjuster = 0;
@@ -1055,23 +1160,23 @@ struct DistrictWork {
     [[nodiscard]] ::Data::TypedVariantMap& EditDynamicProperties();
 
     void Initialize(std::size_t yield_count, std::size_t person_classes);
-    void SetLocation(const Map&, std::int32_t x, std::int32_t y);
+    void SetLocation(const GameCore::Map::IInstance&, std::int32_t x, std::int32_t y);
     void SetType(std::int32_t type);
-    void SetCity(const found_city::Record&);
+    void SetCity(const GameCore::City::Instance&);
     void SetCityID(std::uint32_t);
     [[nodiscard]] std::uint32_t GetID() const;
     [[nodiscard]] std::uint32_t GetCityID() const;
-    [[nodiscard]] std::int32_t GetX(const Map&) const;
-    [[nodiscard]] std::int32_t GetY(const Map&) const;
-    [[nodiscard]] std::int32_t GetOwner(const plot_yield::Rules&) const;
-    [[nodiscard]] NotificationTarget GetComponentID(const plot_yield::Rules&) const;
-    [[nodiscard]] const found_city::Record* GetCity(const district_placement::World&) const;
-    [[nodiscard]] found_city::Record* EditCity(district_placement::World&);
-    [[nodiscard]] bool IsCityCenter(const district_placement::World&) const;
+    [[nodiscard]] std::int32_t GetX(const GameCore::Map::IInstance&) const;
+    [[nodiscard]] std::int32_t GetY(const GameCore::Map::IInstance&) const;
+    [[nodiscard]] std::int32_t GetOwner(const GameCore::Map::Improvement::Yields&) const;
+    [[nodiscard]] GameCore::Player::ComponentID GetComponentID(const GameCore::Map::Improvement::Yields&) const;
+    [[nodiscard]] const GameCore::City::Instance* GetCity(const DistrictConstruction::World&) const;
+    [[nodiscard]] GameCore::City::Instance* EditCity(DistrictConstruction::World&);
+    [[nodiscard]] bool IsCityCenter(const DistrictConstruction::World&) const;
     [[nodiscard]] const ZoningDefinition* GetDefinition(std::span<const ZoningDefinition>) const;
     [[nodiscard]] std::uint32_t GetTypeHash(std::span<const ZoningDefinition>) const;
-    [[nodiscard]] DistrictCombat* GetCombat();
-    void SetComplete(bool complete, bool notify, district_placement::World* game);
+    [[nodiscard]] GameCore::District::Combat* GetCombat();
+    void SetComplete(bool complete, bool notify, DistrictConstruction::World* game);
     void ChangeAirSlotsModifier(std::int32_t);
     void ChangeWithinOneHexEspionageDefenseBonus(std::int32_t);
     [[nodiscard]] std::int32_t GetWithinOneHexEspionageDefenseBonus() const;
@@ -1090,11 +1195,11 @@ struct DistrictWork {
     [[nodiscard]] std::int32_t GetCost() const noexcept;
     void SetCost(std::int32_t amount) noexcept;
     [[nodiscard]] std::int32_t GetType() const noexcept;
-    [[nodiscard]] PlotCoord GetLocation(const Map& map) const;
-    [[nodiscard]] const Map::Plot* GetPlot(const Map& map) const;
+    [[nodiscard]] PlotCoord GetLocation(const GameCore::Map::IInstance& map) const;
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetPlot(const GameCore::Map::IInstance& map) const;
     [[nodiscard]] std::int32_t GetLastTurnDamaged() const;
     [[nodiscard]] bool IsComplete() const noexcept;
-    [[nodiscard]] bool IsSpecialty(const PlayerDistrictProduction& player) const;
+    [[nodiscard]] bool IsSpecialty(const GameCore::Player::Districts& player) const;
     [[nodiscard]] bool IsPillaged() const noexcept;
     void SetPillaged(bool value) noexcept;
 };
@@ -1111,22 +1216,26 @@ struct DistrictPlacement {
     bool improvement_valid = true;
 };
 
-struct DistrictProduction {
+}
+
+namespace GameCore::City {
+
+struct Districts {
     static constexpr std::int32_t default_repair_percent = 25;
-    PlayerDistrictProduction& player;
-    plot_yield::Rules& world;
-    std::vector<DistrictWork*> districts; // Resolved city order. The map owns the records.
+    GameCore::Player::Districts& player;
+    GameCore::Map::Improvement::Yields& world;
+    std::vector<Simulation::DistrictWork*> districts; // Resolved city order. The map owns the records.
     std::int32_t center = -1, repair_percent = default_repair_percent;
     std::function<bool(std::int32_t direction)> river_crossing{};
     std::function<bool(std::int32_t plot, bool)> occupied_by_enemy{};
     std::function<bool(std::int32_t index, std::int32_t plot)> can_zone{};
-    std::function<DistrictPlacement(std::int32_t index, std::int32_t plot)> placement{};
+    std::function<Simulation::DistrictPlacement(std::int32_t index, std::int32_t plot)> placement{};
     std::function<bool(std::int32_t index, std::int32_t plot)> set_district_type{};
     std::function<bool(std::int32_t feature)> has_feature_removal{};
     std::function<std::int32_t()> builder_cost{};
     std::function<void(std::int32_t index)> started{};
     std::function<void()> reallocate_citizens{};
-    std::function<void(DistrictWork&)> completed{}, repaired{};
+    std::function<void(Simulation::DistrictWork&)> completed{}, repaired{};
     std::function<void(std::int32_t plot)> enable_canal{}, remove_fallout{}, update_appeal{};
     std::function<void(std::int32_t index, std::int32_t plot)> culture_bomb{}, starting_buildings{};
     std::int32_t move_capital_district = -1, majority_religion = -1;
@@ -1136,58 +1245,58 @@ struct DistrictProduction {
     std::function<void(std::int32_t index, std::int32_t plot)> remove_one_per_river{};
     bool visibility_disabled = false;
     std::function<std::int32_t(std::int32_t plot)> revealed{};
-    std::function<void(DistrictEvent, std::int32_t index, std::int32_t plot, std::int32_t value)> report{};
+    std::function<void(Simulation::DistrictEvent, std::int32_t index, std::int32_t plot, std::int32_t value)> report{};
 
     std::function<std::int32_t(std::int32_t plot)> fallout_turns{};
     std::function<bool(std::int32_t plot)> flooded{}, blocked_location{};
     std::function<bool(std::int32_t district)> district_occupied{};
     std::function<bool()> population_allows_district{}, meets_population_threshold{};
-    district_placement::Construction* sites = nullptr; // Live placement replaces supplied placement queries.
+    Simulation::DistrictConstruction::Construction* sites = nullptr; // Live placement replaces supplied placement queries.
     std::int32_t extra_districts = 0;
     std::function<bool(std::int32_t index)> has_build_location{}; // Optional external search result.
     std::function<std::int32_t()> production_yield_q8{}; // District production for cost warnings.
-    using Match = std::function<bool(const DistrictWork*)>;
-    [[nodiscard]] DistrictWork* EditNext(Match, std::uint32_t ordinal);
-    [[nodiscard]] DistrictWork* EditNext(std::int32_t type, Match, std::uint32_t ordinal);
-    [[nodiscard]] bool IsComplete(const DistrictWork*) const;
+    using Match = std::function<bool(const Simulation::DistrictWork*)>;
+    [[nodiscard]] Simulation::DistrictWork* EditNext(Match, std::uint32_t ordinal);
+    [[nodiscard]] Simulation::DistrictWork* EditNext(std::int32_t type, Match, std::uint32_t ordinal);
+    [[nodiscard]] bool IsComplete(const Simulation::DistrictWork*) const;
     [[nodiscard]] std::uint32_t size() const;
-    [[nodiscard]] const DistrictWork* GetDistrictByIndex(std::uint32_t index) const;
-    [[nodiscard]] DistrictWork* EditDistrictByIndex(std::uint32_t index);
+    [[nodiscard]] const Simulation::DistrictWork* GetDistrictByIndex(std::uint32_t index) const;
+    [[nodiscard]] Simulation::DistrictWork* EditDistrictByIndex(std::uint32_t index);
     [[nodiscard]] Match GetMatchContaminated() const;
     [[nodiscard]] Match GetMatchOccupiedByEnemy() const;
-    [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, std::uint32_t ordinal) const;
-    [[nodiscard]] const DistrictWork* GetNext(Match match, std::uint32_t ordinal) const;
-    [[nodiscard]] DistrictWork* EditNext(std::int32_t type, std::uint32_t ordinal);
+    [[nodiscard]] const Simulation::DistrictWork* GetNext(std::int32_t type, std::uint32_t ordinal) const;
+    [[nodiscard]] const Simulation::DistrictWork* GetNext(Match match, std::uint32_t ordinal) const;
+    [[nodiscard]] Simulation::DistrictWork* EditNext(std::int32_t type, std::uint32_t ordinal);
     [[nodiscard]] Match GetMatchPillaged() const;
-    [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, Match, std::uint32_t ordinal) const;
+    [[nodiscard]] const Simulation::DistrictWork* GetNext(std::int32_t type, Match, std::uint32_t ordinal) const;
     void ChangeExtraDistricts(std::int32_t delta);
     [[nodiscard]] std::int32_t GetExtraDistricts() const;
-    [[nodiscard]] std::int32_t GetNumAllowedDistricts(const City&, std::int32_t population_per) const;
+    [[nodiscard]] std::int32_t GetNumAllowedDistricts(const Simulation::City&, std::int32_t population_per) const;
     [[nodiscard]] std::int32_t GetNumDistricts(bool exclude_internal, bool complete,
         bool requires_population, bool specialty, bool intact) const;
     [[nodiscard]] std::int32_t GetNumDistrictsOfType(std::int32_t type, bool complete, bool replacements) const;
     [[nodiscard]] std::int32_t GetPrereqDistrictPlotID(std::int32_t district) const;
     [[nodiscard]] bool HasPrereqDistrict(std::int32_t district) const;
     [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, std::int32_t plot) const;
-    [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, PlotCoord location) const;
+    [[nodiscard]] bool HasPrereqDistrictAt(std::int32_t district, Simulation::PlotCoord location) const;
     [[nodiscard]] bool HasDistrictOfMilitaryDomain(std::int32_t domain) const;
-    [[nodiscard]] const DistrictWork* GetDistrictAt(PlotCoord location) const;
-    [[nodiscard]] const DistrictWork* GetDistrictAt(std::int32_t plot) const;
-    [[nodiscard]] DistrictWork* EditDistrictAt(std::int32_t plot) const;
-    [[nodiscard]] bool IsComplete(std::int32_t type, PlotCoord location) const;
-    [[nodiscard]] bool IsPillaged(std::int32_t type, PlotCoord location) const;
-    [[nodiscard]] bool IsPillaged(const DistrictWork* district) const noexcept;
+    [[nodiscard]] const Simulation::DistrictWork* GetDistrictAt(Simulation::PlotCoord location) const;
+    [[nodiscard]] const Simulation::DistrictWork* GetDistrictAt(std::int32_t plot) const;
+    [[nodiscard]] Simulation::DistrictWork* EditDistrictAt(std::int32_t plot) const;
+    [[nodiscard]] bool IsComplete(std::int32_t type, Simulation::PlotCoord location) const;
+    [[nodiscard]] bool IsPillaged(std::int32_t type, Simulation::PlotCoord location) const;
+    [[nodiscard]] bool IsPillaged(const Simulation::DistrictWork* district) const noexcept;
     [[nodiscard]] bool AreAllPillaged(std::int32_t index) const;
     [[nodiscard]] bool IsOccupiedByEnemy(std::int32_t index) const;
-    [[nodiscard]] bool IsOccupiedByEnemy(const DistrictWork* district) const;
+    [[nodiscard]] bool IsOccupiedByEnemy(const Simulation::DistrictWork* district) const;
     [[nodiscard]] bool IsContaminated(std::int32_t index) const;
-    [[nodiscard]] bool IsContaminated(const DistrictWork* district) const;
-    [[nodiscard]] DistrictWork* GetDistrict(std::int32_t type, bool replacements = false) const;
-    [[nodiscard]] DistrictWork* EditDistrictAt(PlotCoord location) const;
-    void SetPillaged(std::int32_t type, PlotCoord location, bool value, std::int32_t actor,
-        std::int32_t transfer, CityBuildQueue& queue);
-    void SetPillaged(DistrictWork* district, bool value, std::int32_t actor,
-        std::int32_t transfer, CityBuildQueue& queue);
+    [[nodiscard]] bool IsContaminated(const Simulation::DistrictWork* district) const;
+    [[nodiscard]] Simulation::DistrictWork* GetDistrict(std::int32_t type, bool replacements = false) const;
+    [[nodiscard]] Simulation::DistrictWork* EditDistrictAt(Simulation::PlotCoord location) const;
+    void SetPillaged(std::int32_t type, Simulation::PlotCoord location, bool value, std::int32_t actor,
+        std::int32_t transfer, BuildQueue& queue);
+    void SetPillaged(Simulation::DistrictWork* district, bool value, std::int32_t actor,
+        std::int32_t transfer, BuildQueue& queue);
 
 public:
     // XP2 declaration 0x2884c70
@@ -1201,11 +1310,15 @@ public:
     GameCore::City::Districts & Assign(GameCore::City::Districts && other);
 };
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 struct ProjectStartCost {
     std::int32_t project, resource, amount;
 };
 
-using ProjectDefinition = ProjectAmenities;
+using ProjectDefinition = GameCore::Definition::Project;
 
 struct ProjectStats {
     std::vector<std::int32_t> counts;
@@ -1236,11 +1349,11 @@ struct ProjectProduction {
     CityYields* yields = nullptr;
     std::int32_t conversion_bonus_percent = 0;
     std::span<const ProjectStartCost> costs{};
-    PlayerResources* resources = nullptr;
+    GameCore::Player::Resources* resources = nullptr;
     bool major = true;
     ResourceEffects resource_effects{};
     std::function<void(std::int32_t resource, std::int32_t amount)> consume{};
-    std::span<CityBuildQueue* const> cities{};
+    std::span<GameCore::City::BuildQueue* const> cities{};
     std::function<bool(ProductionItem)> banned{};
     std::function<bool(std::int32_t)> allowed{}, has_tech{}, has_civic{};
     std::function<bool(std::int32_t district)> can_ever_zone{};
@@ -1271,7 +1384,6 @@ struct ProgressUpdateParameters {
     // Linux XP2 RVA 0x285f560
     ProgressUpdateParameters() = default;
 
-
     public:
         // XP2 declaration 0x285f5d0
         void Destruct();
@@ -1298,18 +1410,18 @@ enum class QueueChange : std::uint32_t { new_front = 0xd3a03c77, cleared = 0x6f4
 struct QueueEffects {
     bool uninitializing = false;
     bool delayed_death = false;
-    std::function<void(const BuildQueueNode&)> release_reservation{};
+    std::function<void(const GameCore::City::BuildQueueNode&)> release_reservation{};
     std::array<std::function<bool()>, 4> new_front{}; // ProductionKind order
     std::function<void(QueueChange)> report{};
     std::function<void(std::int32_t index)> report_removed{}; // 0x2b00ae42
     std::function<void()> choose_production{};
     // Bound handlers replace the generic front and reservation callbacks for their categories.
     const UnitTraining* units = nullptr;
-    DistrictProduction* districts = nullptr;
+    GameCore::City::Districts* districts = nullptr;
     ProjectProduction* projects = nullptr;
     const BuildingProduction* buildings = nullptr;
     std::function<void(std::int32_t index)> report_inserted{}; // 0xd3a03c77 with index
-    std::function<ProductionRules(const BuildQueueNode&)> rules_for{};
+    std::function<ProductionRules(const GameCore::City::BuildQueueNode&)> rules_for{};
     const PillageEffects* pillage = nullptr;
 };
 
@@ -1317,7 +1429,11 @@ struct ProductionCatalogSizes {
     std::size_t buildings, units, districts, projects, features;
 };
 
-struct CityBuildQueue {
+}
+
+namespace GameCore::City {
+
+struct BuildQueue {
     std::vector<BuildQueueNode> entries;
     [[nodiscard]] const std::vector<BuildQueueNode>& GetQueue() const noexcept;
     [[nodiscard]] std::vector<BuildQueueNode>& GetQueue() noexcept;
@@ -1330,14 +1446,14 @@ struct CityBuildQueue {
     std::vector<std::int16_t> construction_plots;  // Building index, -1 if absent.
     std::vector<std::int32_t> districts_q8;
     std::vector<std::int32_t> projects_q8;
-    std::vector<DistrictBuildingModifier> district_building_modifiers;
+    std::vector<Simulation::DistrictBuildingModifier> district_building_modifiers;
     std::int32_t overflow_q8 = 0;
     std::int32_t salvage_q8 = 0;
     std::uint32_t previous_type_hash = 0;
     bool pending_front = false;
     bool ignore_strategic_resources = false;
-    QueueEffects effects{};
-    std::vector<CityUnitModifier> unit_modifiers{};
+    Simulation::QueueEffects effects{};
+    std::vector<Simulation::CityUnitModifier> unit_modifiers{};
     std::vector<std::int16_t> zoning_plots{};
     // One Q8 factor per definition, initialized to 256 when loading the catalog.
     std::vector<std::int32_t> building_multipliers_q8{}, district_multipliers_q8{}, project_multipliers_q8{};
@@ -1347,23 +1463,23 @@ struct CityBuildQueue {
     std::int32_t adjacent_city_river_building_q8 = 256, adjacent_city_river_district_q8 = 256;
     std::int32_t strategic_resource_modifier_q8 = 0;
 
-    found_city::Record* parent = nullptr;
-    PurchaseYield production_yield = PurchaseYield::production;
+    Instance* parent = nullptr;
+    Simulation::PurchaseYield production_yield = Simulation::PurchaseYield::production;
 
     // Linux XP2 RVA 0x284d2a0
-    CityBuildQueue() = default;
-    bool Write(std::ostream&, const BuildQueueNode&, const ProductionStream&) const;
-    bool Read(std::istream&, BuildQueueNode&, const ProductionStream&);
-    void Reset(ProductionCatalogSizes);
-    void Initialize(found_city::Record&, PurchaseYield, ProductionCatalogSizes);
-    [[nodiscard]] const found_city::Record& GetCity() const;
-    [[nodiscard]] found_city::Record& EditCity();
+    BuildQueue() = default;
+    bool Write(std::ostream&, const BuildQueueNode&, const Simulation::ProductionStream&) const;
+    bool Read(std::istream&, BuildQueueNode&, const Simulation::ProductionStream&);
+    void Reset(Simulation::ProductionCatalogSizes);
+    void Initialize(Instance&, Simulation::PurchaseYield, Simulation::ProductionCatalogSizes);
+    [[nodiscard]] const Instance& GetCity() const;
+    [[nodiscard]] Instance& EditCity();
     void DoFoundCity();
     void RemoveAllIncompleteBuildings();
-    void CopyFromOperationNode(BuildQueueNode&, const BuildOperation&);
-    void ApplyZoningFeatureMultiplier(const Map::Plot&, std::int32_t& result_q8) const;
-    [[nodiscard]] static bool MatchesDistrictRepair(std::int32_t type, const DistrictWork* excluded,
-        const DistrictWork& candidate);
+    void CopyFromOperationNode(BuildQueueNode&, const GameCore::City::Operations::Operation&);
+    void ApplyZoningFeatureMultiplier(const GameCore::Map::IInstance::Plot&, std::int32_t& result_q8) const;
+    [[nodiscard]] static bool MatchesDistrictRepair(std::int32_t type, const Simulation::DistrictWork* excluded,
+        const Simulation::DistrictWork& candidate);
     [[nodiscard]] std::int32_t GetZoningPlot(std::int32_t index) const noexcept;
     void SetZoningPlot(std::int32_t index, std::int32_t plot) noexcept;
     [[nodiscard]] bool HasDistrictBeenPlaced(std::int32_t index) const noexcept;
@@ -1376,37 +1492,37 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t GetDistrictProductionCost(std::int32_t index, std::int32_t feature = -1) const;
     [[nodiscard]] std::int32_t GetDistrictProductionMultiplier(std::int32_t index) const;
     void SetDistrictPercentComplete(std::int32_t index, std::int32_t percent);
-    void RemoveDistrictProgress(const DistrictWork* district);
-    void RemoveDistrictBuildings(const DistrictWork*);
+    void RemoveDistrictProgress(const Simulation::DistrictWork* district);
+    void RemoveDistrictBuildings(const Simulation::DistrictWork*);
     void RemoveDistrictDependentBuildings(std::int32_t district);
     [[nodiscard]] std::int32_t GetRequiredDistrict(std::int32_t building) const;
     [[nodiscard]] std::int32_t PillageRepairPercent() const;
-    std::int32_t OnDistrictPillagedStateChanged(const DistrictWork* district);
+    std::int32_t OnDistrictPillagedStateChanged(const Simulation::DistrictWork* district);
     [[nodiscard]] bool CanZone(std::int32_t index, std::int32_t plot, bool preview = false,
-        ProductionDiagnostics* = nullptr) const;
+        Simulation::ProductionDiagnostics* = nullptr) const;
     [[nodiscard]] bool CanZoneFront(std::int32_t index, std::int32_t plot,
-        ZoningResults* results = nullptr, ZoningOptions options = {}) const;
-    bool SetDistrictPlacement(const DistrictWork&, PlotCoord) const;
-    bool SetDistrictPlacement(const DistrictWork&, std::int32_t x, std::int32_t y) const;
+        Simulation::ZoningResults* results = nullptr, Simulation::ZoningOptions options = {}) const;
+    bool SetDistrictPlacement(const Simulation::DistrictWork&, Simulation::PlotCoord) const;
+    bool SetDistrictPlacement(const Simulation::DistrictWork&, std::int32_t x, std::int32_t y) const;
     bool OnNewFrontDistrict();
-    void RepairDistrict(DistrictWork& district);
+    void RepairDistrict(Simulation::DistrictWork& district);
     bool PreCreateCanalConnection(std::int32_t index, std::int32_t plot, std::int32_t connection);
     bool PreCreateDistrict(std::int32_t index, std::int32_t plot);
     bool CreateDistrict(std::int32_t index, std::int32_t plot, std::int32_t percent);
     bool PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report);
-    void UpdateDistrictProgress(const BuildQueueNode& node, const ProductionRules& rules,
-        ProgressUpdateParameters& update);
-    bool CheckIfDistrictFinished(const ProductionRules& rules, BuildProgressStatus& status);
+    void UpdateDistrictProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+        Simulation::ProgressUpdateParameters& update);
+    bool CheckIfDistrictFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status);
 
     [[nodiscard]] std::int32_t GetProjectProductionCost(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetProjectProductionMultiplier(std::int32_t index) const;
     [[nodiscard]] bool CanAdvance(std::int32_t index, bool queued = true, bool preview = false,
-        ProductionDiagnostics* = nullptr) const;
+        Simulation::ProductionDiagnostics* = nullptr) const;
     bool OnNewFrontProject();
     bool PostCreateProject(std::int32_t index);
-    void UpdateProjectProgress(const BuildQueueNode& node, const ProductionRules& rules,
-        ProgressUpdateParameters& update);
-    bool CheckIfProjectFinished(const ProductionRules& rules, BuildProgressStatus& status);
+    void UpdateProjectProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+        Simulation::ProgressUpdateParameters& update);
+    bool CheckIfProjectFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status);
 
     void ChangeBuildingProductionModifier(std::int32_t index, std::int32_t percent);
     void ChangeDistrictProductionModifier(std::int32_t index, std::int32_t percent);
@@ -1444,24 +1560,24 @@ struct CityBuildQueue {
     [[nodiscard]] bool IsValidDomainForUnit(std::int32_t index) const;
     [[nodiscard]] bool CanTrain(std::int32_t index, std::int32_t formation, bool queued,
         bool skip_stock_check = false, bool preview = false, bool ignore_prerequisites = false,
-        ProductionDiagnostics* = nullptr) const;
+        Simulation::ProductionDiagnostics* = nullptr) const;
     bool OnNewFrontUnit();
     void RemoveReservedResources(const BuildQueueNode* node);
-    [[nodiscard]] bool CanProduce(const CityOperationManager&, std::uint32_t hash, bool preview, std::int32_t plot,
-        ProductionDiagnostics* = nullptr) const;
-    [[nodiscard]] bool CanProduce(const CityOperationManager&, const BuildRequest&, bool preview,
-        ProductionDiagnostics* = nullptr) const;
-    bool AddOrder(const BuildRequest&);
+    [[nodiscard]] bool CanProduce(const GameCore::City::Operations::Manager&, std::uint32_t hash, bool preview, std::int32_t plot,
+        Simulation::ProductionDiagnostics* = nullptr) const;
+    [[nodiscard]] bool CanProduce(const GameCore::City::Operations::Manager&, const Simulation::BuildRequest&, bool preview,
+        Simulation::ProductionDiagnostics* = nullptr) const;
+    bool AddOrder(const Simulation::BuildRequest&);
     // Local convenience wrapper for insertion mode 2.
-    bool AddFrontOrder(BuildQueueNode node) { return AddOrder(node, BuildInsertMode::front); }
-    bool AddOrder(BuildQueueNode node, BuildInsertMode mode, std::int32_t index = -1, std::int32_t source = -1);
-    void Remove(BuildInsertMode mode, std::int32_t index = -1);
+    bool AddFrontOrder(BuildQueueNode node) { return AddOrder(node, Simulation::BuildInsertMode::front); }
+    bool AddOrder(BuildQueueNode node, Simulation::BuildInsertMode mode, std::int32_t index = -1, std::int32_t source = -1);
+    void Remove(Simulation::BuildInsertMode mode, std::int32_t index = -1);
     void RemoveAll();
-    void UpdateUnitProgress(const BuildQueueNode& node, const ProductionRules& rules,
-        ProgressUpdateParameters& update);
-    bool CheckIfUnitFinished(const ProductionRules& rules, BuildProgressStatus& status);
-    bool CheckIfBuildFinished(const ProductionRules& rules, BuildProgressStatus& status,
-        const BuildingCompletion* completion = nullptr);
+    void UpdateUnitProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+        Simulation::ProgressUpdateParameters& update);
+    bool CheckIfUnitFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status);
+    bool CheckIfBuildFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status,
+        const Simulation::BuildingCompletion* completion = nullptr);
 
     [[nodiscard]] std::int32_t GetBuildingProductionCost(std::int32_t index, std::int32_t feature = -1,
         std::int32_t resource = -1) const;
@@ -1469,19 +1585,19 @@ struct CityBuildQueue {
     [[nodiscard]] bool CanIgnoreStrategicResourceRequirements() const noexcept;
     void SetIgnoreStrategicResourceRequirements(bool value) noexcept;
     [[nodiscard]] bool HasBuildingBeenPlaced(std::int32_t index) const noexcept;
-    [[nodiscard]] bool CanConstruct(std::int32_t index, ConstructionResults&, bool queued = false,
-        ConstructionOptions options = {}) const;
+    [[nodiscard]] bool CanConstruct(std::int32_t index, Simulation::ConstructionResults&, bool queued = false,
+        Simulation::ConstructionOptions options = {}) const;
     [[nodiscard]] bool CanConstruct(std::int32_t index, std::int32_t plot, bool preview = false,
-        ConstructionOptions options = {}, bool queued = false, ProductionDiagnostics* = nullptr) const;
+        Simulation::ConstructionOptions options = {}, bool queued = false, Simulation::ProductionDiagnostics* = nullptr) const;
     bool OnNewFrontBuilding();
     bool CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
         bool replace, bool salvage);
     bool RemoveBuilding(std::int32_t index);
-    bool JustRemoveBuilding(std::int32_t index, const BuildingWork& work);
+    bool JustRemoveBuilding(std::int32_t index, const Simulation::BuildingWork& work);
     bool PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
-        const ProductionRules& rules, const BuildingCompletion& completion);
-    void UpdateBuildingProgress(const BuildQueueNode& node, const ProductionRules& rules,
-        ProgressUpdateParameters& update, const BuildingCompletion* completion);
+        const Simulation::ProductionRules& rules, const Simulation::BuildingCompletion& completion);
+    void UpdateBuildingProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+        Simulation::ProgressUpdateParameters& update, const Simulation::BuildingCompletion* completion);
     [[nodiscard]] std::uint32_t GetSize() const noexcept;
     [[nodiscard]] const BuildQueueNode* GetAt(std::uint32_t index) const noexcept;
     void OnRemoveFrontEntry();
@@ -1493,23 +1609,23 @@ struct CityBuildQueue {
     void CheckActiveProduction();
     void CheckProduction();
 
-    [[nodiscard]] bool ProductionHashToOrderType(std::uint32_t key, ProductionKind* kind, std::int32_t* index) const;
+    [[nodiscard]] bool ProductionHashToOrderType(std::uint32_t key, Simulation::ProductionKind* kind, std::int32_t* index) const;
     [[nodiscard]] std::uint32_t NumEntries(std::uint32_t key) const;
     [[nodiscard]] std::int32_t GetProgress(std::uint32_t key) const;
     [[nodiscard]] bool HasProductionProgress(std::uint32_t key) const;
     [[nodiscard]] std::int32_t GetPercentComplete(std::uint32_t key) const;
-    [[nodiscard]] std::int32_t GetTurnsLeft(std::uint32_t key, std::uint32_t formation, const CityYields&) const;
-    [[nodiscard]] std::uint32_t NumEntries(ProductionItem item) const noexcept;
+    [[nodiscard]] std::int32_t GetTurnsLeft(std::uint32_t key, std::uint32_t formation, const Simulation::CityYields&) const;
+    [[nodiscard]] std::uint32_t NumEntries(Simulation::ProductionItem item) const noexcept;
     [[nodiscard]] bool IsBuildingQueued(std::int32_t index) const noexcept;
-    [[nodiscard]] std::int32_t GetCurrentProduction(ProductionKind kind) const noexcept;
+    [[nodiscard]] std::int32_t GetCurrentProduction(Simulation::ProductionKind kind) const noexcept;
     [[nodiscard]] std::int32_t GetCurrentProductionTypeModifier() const noexcept;
     [[nodiscard]] std::uint32_t GetCurrentProductionKind() const noexcept;
     [[nodiscard]] std::uint32_t GetPreviousProductionTypeHash() const noexcept;
     [[nodiscard]] std::int32_t GetCurrentBuildProgress() const;  // raw Q8
     [[nodiscard]] std::int32_t GetCurrentBuildProgressRequired() const;
-    [[nodiscard]] std::int32_t GetProgress(ProductionItem item) const;  // whole
-    [[nodiscard]] bool HasProductionProgress(ProductionItem item) const;
-    [[nodiscard]] std::int32_t GetPercentComplete(ProductionItem item, std::int32_t cost) const;
+    [[nodiscard]] std::int32_t GetProgress(Simulation::ProductionItem item) const;  // whole
+    [[nodiscard]] bool HasProductionProgress(Simulation::ProductionItem item) const;
+    [[nodiscard]] std::int32_t GetPercentComplete(Simulation::ProductionItem item, std::int32_t cost) const;
     void SetBuildingPercentComplete(std::int32_t index, std::int32_t cost, std::int32_t percent);
     void SetDistrictPercentComplete(std::int32_t index, std::int32_t cost, std::int32_t percent);
 
@@ -1517,9 +1633,9 @@ struct CityBuildQueue {
     void RemoveDistrictBuildingModifier(std::int32_t district, std::int32_t percent);
     [[nodiscard]] std::int32_t GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept;
 
-    [[nodiscard]] std::int32_t GetTurnsLeft(ProductionItem item, const ProductionRules& rules,
+    [[nodiscard]] std::int32_t GetTurnsLeft(Simulation::ProductionItem item, const Simulation::ProductionRules& rules,
         std::int32_t yield_q8, std::int32_t adjustment_q8 = 0, std::int32_t feature = -1) const;
-    [[nodiscard]] std::int32_t GetTurnsLeft(const ProductionRules& rules, std::int32_t yield_q8) const;
+    [[nodiscard]] std::int32_t GetTurnsLeft(const Simulation::ProductionRules& rules, std::int32_t yield_q8) const;
 
     using FeatureOverride = std::pair<std::int32_t, std::int32_t>; // District, feature
     std::vector<FeatureOverride> valid_district_features{};
@@ -1536,27 +1652,27 @@ struct CityBuildQueue {
     [[nodiscard]] std::int32_t IsConstructionPlotValidAdjacentNaturalWonder(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetConstructionPlot(std::int32_t index) const noexcept;
     void SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept;
-    bool PostCreateBuilding(std::int32_t index, std::int32_t plot, const BuildingCompletion& completion);
-    bool CheckIfBuildingFinished(const BuildQueueNode* node, const ProductionRules& rules,
-        BuildProgressStatus& status, const BuildingCompletion* completion = nullptr);
-    bool CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
-        const BuildingCompletion* completion = nullptr);
+    bool PostCreateBuilding(std::int32_t index, std::int32_t plot, const Simulation::BuildingCompletion& completion);
+    bool CheckIfBuildingFinished(const BuildQueueNode* node, const Simulation::ProductionRules& rules,
+        Simulation::BuildProgressStatus& status, const Simulation::BuildingCompletion* completion = nullptr);
+    bool CheckIfBuildingFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status,
+        const Simulation::BuildingCompletion* completion = nullptr);
 
     // True means an order completed. Bound districts and projects supply costs
     // and hashes. Unbound categories retain the resolved arithmetic path.
-    bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
-        std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion = nullptr);
-    bool AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
-        const BuildingCompletion* completion = nullptr);
-    bool FinishProgress(const ProductionRules& rules, const BuildingCompletion* completion = nullptr);
-    bool AddSalvageProgress(const ProductionRules& rules, std::int32_t amount_q8,
-        ProductionOwnerTurn owner_turn, const BuildingCompletion* completion = nullptr);
-    bool DoBuilds(const ProductionRules& rules, const BuildYields& yields,
-        const BuildingCompletion* completion = nullptr);
-    bool DoTurnActivate(const ProductionRules& rules, const BuildYields& yields,
-        const BuildingCompletion* completion = nullptr);
-    bool DoTurnActivate(const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
-        const BuildingCompletion* completion = nullptr);
+    bool AddProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,
+        std::int32_t base_q8, bool allow_overflow, const Simulation::BuildingCompletion* completion = nullptr);
+    bool AddProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,
+        const Simulation::BuildingCompletion* completion = nullptr);
+    bool FinishProgress(const Simulation::ProductionRules& rules, const Simulation::BuildingCompletion* completion = nullptr);
+    bool AddSalvageProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,
+        Simulation::ProductionOwnerTurn owner_turn, const Simulation::BuildingCompletion* completion = nullptr);
+    bool DoBuilds(const Simulation::ProductionRules& rules, const Simulation::BuildYields& yields,
+        const Simulation::BuildingCompletion* completion = nullptr);
+    bool DoTurnActivate(const Simulation::ProductionRules& rules, const Simulation::BuildYields& yields,
+        const Simulation::BuildingCompletion* completion = nullptr);
+    bool DoTurnActivate(const Simulation::ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
+        const Simulation::BuildingCompletion* completion = nullptr);
     void ClearOverflow() noexcept;
 
 public:
@@ -1587,4 +1703,4 @@ public:
     void GetProjectsCost(int* buffer, unsigned capacity) const;
 };
 
-}  // namespace c6
+} // namespace GameCore::City

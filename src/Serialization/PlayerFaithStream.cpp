@@ -9,10 +9,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 using Hashes = std::span<const Hash>;
 using In = std::istream;
 using Out = std::ostream;
@@ -77,12 +77,12 @@ In& ReadYieldType(In& in, Id& type) {
 }
 
 // Linux XP2 RVA 0x2d4fbd0
-Out& WriteBeliefYieldType(Out& out, religion::BeliefYieldType type) {
+Out& WriteBeliefYieldType(Out& out, Simulation::Religion::BeliefYieldType type) {
     return Write(out, type);
 }
 
 // Linux XP2 RVA 0x2d4fc00
-In& ReadBeliefYieldType(In& in, religion::BeliefYieldType& type) {
+In& ReadBeliefYieldType(In& in, Simulation::Religion::BeliefYieldType& type) {
     return Read(in, type);
 }
 
@@ -109,7 +109,7 @@ In& PlayerReligionStream::ReadIndividual(In& in, Id& individual) const {
 }
 
 // Linux XP2 RVA 0x2b5d020
-Out& PlayerReligionStream::WriteBeliefYield(Out& out, const religion::BeliefYield& row) const {
+Out& PlayerReligionStream::WriteBeliefYield(Out& out, const Simulation::Religion::BeliefYield& row) const {
     Write(out, religion_version);
     WriteBeliefYieldType(out, row.kind);
     WriteYieldType(out, row.yield);
@@ -120,7 +120,7 @@ Out& PlayerReligionStream::WriteBeliefYield(Out& out, const religion::BeliefYiel
 }
 
 // Linux XP2 RVA 0x2b5d080
-In& PlayerReligionStream::ReadBeliefYield(In& in, religion::BeliefYield& row) const {
+In& PlayerReligionStream::ReadBeliefYield(In& in, Simulation::Religion::BeliefYield& row) const {
     const auto version = take(in);
     ReadBeliefYieldType(in, row.kind);
     ReadYieldType(in, row.yield);
@@ -173,7 +173,7 @@ Out& PlayerReligionStream::WriteReligion(Out& out) const {
     Write(out, player.ally_capital_as_holy_city);
     Write(out, player.holy_sites_as_holy_cities);
     Write(out, player.spread_modifier);
-    research::stream::WriteTechnology(out, techs, player.spread_tech);
+    Research::Stream::WriteTechnology(out, techs, player.spread_tech);
     Write(out, player.tech_modifier);
     Write(out, player.natural_wonder_relic);
     Write(out, player.dispersal_faith);
@@ -217,7 +217,7 @@ In& PlayerReligionStream::ReadReligion(In& in) const {
     player.ally_capital_as_holy_city = field(2);
     player.holy_sites_as_holy_cities = field(13);
     player.spread_modifier = field(4);
-    if (version >= 4) research::stream::ReadTechnology(in, techs, player.spread_tech);
+    if (version >= 4) Research::Stream::ReadTechnology(in, techs, player.spread_tech);
     else player.spread_tech = -1;
     player.tech_modifier = field(4);
     player.natural_wonder_relic = field(8);
@@ -249,7 +249,7 @@ In& GreatPeoplePointsStream::ReadClass(In& in, Id& type) const {
 }
 
 // Linux XP2 RVA 0x2b10b30
-Out& GreatPeoplePointsStream::WriteResourceModifier(Out& out, const plot_yield::ResourceModifier& row) const {
+Out& GreatPeoplePointsStream::WriteResourceModifier(Out& out, const PlotYield::ResourceModifier& row) const {
     Write(out, points_version);
     WriteYieldType(out, row.yield);
     WriteClass(out, row.person_class);
@@ -258,7 +258,7 @@ Out& GreatPeoplePointsStream::WriteResourceModifier(Out& out, const plot_yield::
 }
 
 // Linux XP2 RVA 0x2b10b90
-In& GreatPeoplePointsStream::ReadResourceModifier(In& in, plot_yield::ResourceModifier& row) const {
+In& GreatPeoplePointsStream::ReadResourceModifier(In& in, PlotYield::ResourceModifier& row) const {
     take(in);
     ReadYieldType(in, row.yield);
     ReadClass(in, row.person_class);
@@ -267,7 +267,7 @@ In& GreatPeoplePointsStream::ReadResourceModifier(In& in, plot_yield::ResourceMo
 }
 
 // Linux XP2 RVA 0x2b10bf0
-Out& GreatPeoplePointsStream::WriteBoost(Out& out, const great_people::GreatPersonEarnedBoost& row) const {
+Out& GreatPeoplePointsStream::WriteBoost(Out& out, const GreatPeople::GreatPersonEarnedBoost& row) const {
     Write(out, points_version);
     WriteClass(out, row.person_class);
     Write(out, row.tech_boost);
@@ -275,7 +275,7 @@ Out& GreatPeoplePointsStream::WriteBoost(Out& out, const great_people::GreatPers
 }
 
 // Linux XP2 RVA 0x2b10c40
-In& GreatPeoplePointsStream::ReadBoost(In& in, great_people::GreatPersonEarnedBoost& row) const {
+In& GreatPeoplePointsStream::ReadBoost(In& in, GreatPeople::GreatPersonEarnedBoost& row) const {
     const auto version = take(in);
     ReadClass(in, row.person_class);
     Read(in, row.tech_boost);
@@ -351,4 +351,4 @@ In& GreatPeoplePointsStream::ReadPoints(In& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

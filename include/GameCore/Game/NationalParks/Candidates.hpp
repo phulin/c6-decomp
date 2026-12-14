@@ -5,7 +5,7 @@
 #include <memory>
 #include <span>
 
-namespace c6::culture_operations {
+namespace Simulation::CultureOperations {
 
 // XP2 instantiates these move paths specifically for the two-word park entry.
 class ParkCandidates {
@@ -27,4 +27,4 @@ public:
     void PushBack(const Entry&);
 };
 
-} // namespace c6::culture_operations
+} // namespace Simulation::CultureOperations

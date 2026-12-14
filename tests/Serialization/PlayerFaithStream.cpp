@@ -12,14 +12,14 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Hash;
 using init::Id;
 using Ids = std::vector<Id>;
-using Kind = religion::BeliefYieldType;
-using message_stream::Write;
-using message_stream::Read;
+using Kind = Simulation::Religion::BeliefYieldType;
+using MessageStream::Write;
+using MessageStream::Read;
 constexpr Hash beliefs[]{0xd0213004, 0xd0213005}, individuals[]{0x8badf00d, 0x7013d521};
 constexpr Hash districts[]{0xbbaa3210, 0xbbcc8011}, promotions[]{0x127e9981, 0x11221122};
 constexpr Hash classes[]{0xa0a0f00d, 0xb0b0f00d}, yields[]{0xbbaaf00d, 0xe123abcd};
@@ -43,17 +43,17 @@ void reject(F operation) {
 }
 
 struct Fixture {
-    world::Religion faith;
-    religion::PlayerReligion player{0};
-    ranged_operations::PlayerWalls walls;
-    research::GameTechs techs;
+    World::Religion faith;
+    GameCore::Player::Religion player{0};
+    RangedOperations::PlayerWalls walls;
+    GameCore::Game::Techs techs;
     init::PlayerReligionStream religion{player, faith, walls, techs, {districts}, beliefs, individuals, promotions};
-    Random gameplay;
-    plot_yield::Definitions definitions{{0, 1, 0, 0, 0, 1}};
-    plot_yield::Player plots;
-    great_people::Player owner{0};
-    great_people::GreatPeople people;
-    great_people::GreatPeoplePoints points{people};
+    GameCore::Random gameplay;
+    GameCore::AI::ValueManager definitions{{0, 1, 0, 0, 0, 1}};
+    PlotYield::Player plots;
+    GreatPeople::Player owner{0};
+    GameCore::Game::GreatPeople people;
+    GameCore::Player::GreatPeoplePoints points{people};
     init::GreatPeoplePointsStream gp{points, owner, definitions, classes, yields};
 
     Fixture() {
@@ -116,7 +116,7 @@ void religion_entries() {
     r.WriteWorshipModifier(wire, {4, -12, true});
     put(expected, 20, 4, 5, -23, 8, districts[1], 20, 4, -12, true);
     check(expected.str() == wire.str(), "belief yield and worship wire");
-    religion::BeliefYield row{};
+    Simulation::Religion::BeliefYield row{};
     WorshipModifier modifier{};
     r.ReadBeliefYield(wire, row);
     r.ReadWorshipModifier(wire, modifier);
@@ -224,12 +224,12 @@ void points_entries() {
     gp.WriteBoost(wire, {1, false, true});
     put(expected, 13, 1, classes[0], resource, -43, 13, classes[1], false, true);
     check(wire.str() == expected.str(), "raw yield ordinal followed by class and resource hashes");
-    plot_yield::ResourceModifier modifier{};
-    great_people::GreatPersonEarnedBoost boost{};
+    PlotYield::ResourceModifier modifier{};
+    GreatPeople::GreatPersonEarnedBoost boost{};
     gp.ReadResourceModifier(wire, modifier);
     gp.ReadBoost(wire, boost);
     check(modifier.yield == 1 && modifier.person_class == 0 && modifier.resource == 0 && modifier.amount == -43 &&
-          boost == great_people::GreatPersonEarnedBoost{1, false, true}, "resource yield and earned boost fields");
+          boost == GreatPeople::GreatPersonEarnedBoost{1, false, true}, "resource yield and earned boost fields");
     put(wire, 10, 0, true, 11, 0x77777777, true, false);
     gp.ReadBoost(wire, boost);
     check(boost.person_class == 0 && boost.tech_boost && boost.other_players, "v10 foreign boost default");
@@ -262,11 +262,11 @@ std::string points_wire(int v) {
 }
 
 void points_versions() {
-    test::ConstructionFixture world;
+    Test::ConstructionFixture world;
     Fixture f;
-    score::Eras scores;
-    eras::GameEras eras{world.game, f.people, f.techs, world.culture, scores};
-    great_people::GreatGrants grants{world.grants, eras, f.definitions};
+    Score::Eras scores;
+    GameCore::Game::Eras eras{world.game, f.people, f.techs, world.culture, scores};
+    GreatPeople::GreatGrants grants{world.grants, eras, f.definitions};
     f.people.grants = &grants;
     f.owner.government_percent = 9;
     int events = 0;
@@ -297,7 +297,7 @@ void points_versions() {
         check(f.plots.resource_modifiers.size() == (v >= 13 ? 2u : 0u) &&
               f.plots.GetYieldChangePerEarnedGreatPersonClassOnResource(0, 1, 0) == (v >= 13 ? 25 : 0) &&
               p.earned_boosts.size() == (v >= 10 ? 1u : 0u) &&
-              (v < 10 || p.earned_boosts[0] == great_people::GreatPersonEarnedBoost{1, true, v == 10}) &&
+              (v < 10 || p.earned_boosts[0] == GreatPeople::GreatPersonEarnedBoost{1, true, v == 10}) &&
               p.IsGreatPersonClassNoPoints(0) == (v >= 12) && !p.IsGreatPersonClassNoPoints(1),
               "shared resource state and versioned lists");
         if (v == 13) {
@@ -320,7 +320,7 @@ void points_versions() {
 void points_bindings() {
     Fixture f;
     auto& gp = f.gp;
-    great_people::GreatPeoplePoints unattached{f.people};
+    GameCore::Player::GreatPeoplePoints unattached{f.people};
     init::GreatPeoplePointsStream stream{unattached, f.owner, f.definitions};
     std::stringstream wire;
     stream.WritePoints(wire);
@@ -363,7 +363,7 @@ void points_bindings() {
 }
 
 void player_body() {
-    test::ConstructionFixture host;
+    Test::ConstructionFixture host;
     host.game.InitializePlayerManager();
     auto& p = *host.game.AllocateInstance(0);
     p.game = &host.game;
@@ -373,8 +373,8 @@ void player_body() {
     host.gameplay.Initialize(7221);
     const auto seed = host.gameplay.seed, calls = host.gameplay.calls, resets = host.gameplay.resets;
     init::PlayerStream stream{host.config};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses bonuses{p};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses bonuses{p};
     Ids goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.religion_stream = &f.religion;

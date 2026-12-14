@@ -7,35 +7,35 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
-using namespace c6::combat;
-namespace col = c6::modifiers::collections;
+using namespace Simulation::Modifiers;
+using namespace Simulation::Combat;
+namespace col = Simulation::Modifiers::Collections;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
-Object object(Id id) { return std::make_shared<ModifierObject>(id); }
+Object object(Id id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 
-struct PlayerSubject final : ModifierObject, c6::modifiers::events::PlayerInterface {
-    PlayerSubject(Id instance, Id player) : ModifierObject{instance}, player{player} {}
-    c6::modifiers::events::Player* EditPlayer() override { return nullptr; }
-    const c6::modifiers::events::Player* GetPlayer() const override { return nullptr; }
+struct PlayerSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::PlayerInterface {
+    PlayerSubject(Id instance, Id player) : GameEffects::Objects::ModifierObject{instance}, player{player} {}
+    Simulation::Modifiers::Events::Player* EditPlayer() override { return nullptr; }
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override { return nullptr; }
     Id GetPlayerId() const override { return player; }
     Id player;
 };
 
-struct AllianceSubject final : ModifierObject, c6::modifiers::events::AllianceInterface {
+struct AllianceSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::AllianceInterface {
     AllianceSubject(Id instance, col::AllianceReference alliance)
-        : ModifierObject{instance}, alliance{alliance} {}
+        : GameEffects::Objects::ModifierObject{instance}, alliance{alliance} {}
     col::AllianceReference GetAlliance() const override { return alliance; }
     col::AllianceReference alliance;
 };
 
-struct EmergencySubject final : ModifierObject, c6::modifiers::events::EmergencyInterface {
-    EmergencySubject(Id instance, c6::congress::EmergencyStore::Key key)
-        : ModifierObject{instance}, key{key} {}
-    c6::congress::EmergencyStore::Key GetEmergency() const override { return key; }
-    c6::congress::EmergencyStore::Key key;
+struct EmergencySubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::EmergencyInterface {
+    EmergencySubject(Id instance, Simulation::Congress::EmergencyStore::Key key)
+        : GameEffects::Objects::ModifierObject{instance}, key{key} {}
+    Simulation::Congress::EmergencyStore::Key GetEmergency() const override { return key; }
+    Simulation::Congress::EmergencyStore::Key key;
 };
 
 void participants() {
@@ -44,10 +44,10 @@ void participants() {
     a.id = 7;
     d.owner = 4;
     d.id = 7;
-    StrengthProposal pair{a, d, nullptr, CombatType::melee};
-    StrengthProposal city{a, 3, nullptr, CombatType::ranged};
-    StrengthProposal counter{5, d, nullptr, CombatType::ranged};
-    StrengthProposal solo{a, nullptr};
+    GameEffects::ProposedCombat pair{a, d, nullptr, CombatType::melee};
+    GameEffects::ProposedCombat city{a, 3, nullptr, CombatType::ranged};
+    GameEffects::ProposedCombat counter{5, d, nullptr, CombatType::ranged};
+    GameEffects::ProposedCombat solo{a, nullptr};
     check(pair.HasUnit({2,7}) && pair.HasUnit({4,7}) && !pair.HasUnit({4,8}) &&
           !pair.HasUnit({1,7}) && !city.HasUnit({3,7}) && counter.HasUnit({4,7}),
           "full unit keys");
@@ -69,10 +69,10 @@ void participants() {
 }
 
 void objects() {
-    c6::Map map(4, 2, false, false);
+    GameCore::Map::IInstance map(4, 2, false, false);
     MeleeUnit unit{};
-    StrengthProposal input{unit, map.GetPlot(1, 1)};
-    ProposalObject a{input}, b{input}, blank{StrengthProposal{unit, nullptr}};
+    GameEffects::ProposedCombat input{unit, map.GetPlot(1, 1)};
+    GameEffects::Objects::ProposedCombat a{input}, b{input}, blank{GameEffects::ProposedCombat{unit, nullptr}};
     check(a.IsTemporary() && a.temporary && a.GetName() == "ProposedCombat" &&
           a.GetTypeName() == "LOC_MODIFIER_OBJECT_PROPOSED_COMBAT" &&
           a.GetTypeId().bytes.front() == 0x79 && a.GetTypeId().bytes.back() == 0x96,
@@ -81,8 +81,8 @@ void objects() {
     check(a.GetCombat().attack == 12 && input.attack == 0 && &a.GetCombat() == &a.EditCombat(),
           "private proposal copy");
     check(a.GetPlot() == input.plot && a.GetPlotIndex() == 5 &&
-          a.GetPlotLocation() == c6::PlotCoord{1,1} && !blank.GetPlot() &&
-          blank.GetPlotIndex() == -1 && blank.GetPlotLocation() == c6::PlotCoord::Default(),
+          a.GetPlotLocation() == Simulation::PlotCoord{1,1} && !blank.GetPlot() &&
+          blank.GetPlotIndex() == -1 && blank.GetPlotLocation() == Simulation::PlotCoord::Default(),
           "plot interface");
     a.SetInstanceId(-5);
     b.SetInstanceId(1);
@@ -94,15 +94,15 @@ void objects() {
 
 struct Fixture {
     col::Roster data;
-    c6::congress::EmergencyStore store;
-    c6::diplomacy::DiplomaticRelations diplomacy{6};
+    Simulation::Congress::EmergencyStore store;
+    GameCore::Game::DiplomaticRelations diplomacy{6};
     col::DiplomaticRoster groups{data, store, diplomacy};
-    ModifierSystem system;
-    CombatProposals proposals{&system};
+    GameEffects::ModifierSystem system;
+    GameEffects::CombatProposals proposals{&system};
     col::CombatRoster roster{groups, proposals};
     Object player = std::make_shared<PlayerSubject>(20, 1), unit = object(21);
     Object alliance = std::make_shared<AllianceSubject>(22, col::AllianceReference{4, 2, 5});
-    Object emergency = std::make_shared<EmergencySubject>(23, c6::congress::EmergencyStore::Key{3, 2, 7});
+    Object emergency = std::make_shared<EmergencySubject>(23, Simulation::Congress::EmergencyStore::Key{3, 2, 7});
     MeleeUnit a{}, b{}, c{};
     Fixture() {
         a.owner = 1;
@@ -145,7 +145,7 @@ void dispatch() {
     p.GetCombatProposedEvent().Emit(f.player);
     check(events == "c!!", "disconnected, invalid and non-proposal inputs");
     std::vector<std::uint32_t> forgotten;
-    p.destroyed = [&](auto id, StrengthProposal&) {
+    p.destroyed = [&](auto id, GameEffects::ProposedCombat&) {
         check(!p.GetCombatInfo(id), "already unlinked");
         forgotten.push_back(id);
         if (id == 1) {
@@ -161,11 +161,11 @@ void dispatch() {
 void lifetimes() {
     Fixture f;
     auto& proposed = f.proposals.GetCombatProposedEvent();
-    auto factory = f.roster.Factory(1, col::AllianceCombats::GetTypeName());
+    auto factory = f.roster.Factory(1, GameEffects::Collections::AllianceCombats::GetTypeName());
     check(factory && !factory->create(f.emergency), "rejected alliance owner");
-    auto collection = std::make_unique<col::AllianceCombats>(f.roster);
+    auto collection = std::make_unique<GameEffects::Collections::AllianceCombats>(f.roster);
     f.a.owner = 0;
-    auto proposal = std::make_shared<ProposalObject>(StrengthProposal{f.a, nullptr});
+    auto proposal = std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{f.a, nullptr});
     check(collection->ObjectRelevant(proposal), "initial player IDs are zero");
     bool release = false;
     proposed.Subscribe([&](const Object&) { if (release) collection.reset(); });
@@ -174,20 +174,20 @@ void lifetimes() {
     int additions = 0, observed = 0;
     collection->GetOnItemsAddedOrRemoved().Subscribe([&](const Object&, bool) { ++additions; });
     proposed.Subscribe([&](const Object&) { ++observed; });
-    proposed.Emit(std::make_shared<ProposalObject>(StrengthProposal{f.b, nullptr}));
+    proposed.Emit(std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{f.b, nullptr}));
     check(additions == 1 && observed == 1, "alliance receives one proposal");
     release = true;
-    proposed.Emit(std::make_shared<ProposalObject>(StrengthProposal{f.b, nullptr}));
+    proposed.Emit(std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{f.b, nullptr}));
     check(!collection && additions == 1 && observed == 2, "release during signal dispatch");
 }
 
 void collections_test() {
     Fixture f;
-    col::PlayerCombat p{f.roster};
-    col::UnitCombat u{f.roster};
+    GameEffects::Collections::PlayerCombat p{f.roster};
+    GameEffects::Collections::UnitCombat u{f.roster};
     check(!u.GetOwner(), "unit combat starts unbound");
-    col::AllianceCombats a{f.roster};
-    col::EmergencyCombats e{f.roster};
+    GameEffects::Collections::AllianceCombats a{f.roster};
+    GameEffects::Collections::EmergencyCombats e{f.roster};
     check(p.GetTypeName() == "COLLECTION_PLAYER_COMBAT" && u.GetTypeName() == "COLLECTION_UNIT_COMBAT" &&
           a.GetTypeName() == "COLLECTION_ALLIANCE_COMBATS" && e.GetTypeName() == "COLLECTION_EMERGENCY_COMBATS",
           "type names");
@@ -199,7 +199,7 @@ void collections_test() {
     check(p.Initialize(f.player) && u.Initialize(f.unit) && a.Initialize(f.alliance) &&
           e.Initialize(f.emergency), "valid subscriptions");
     std::vector<Id> players, units, allies, members;
-    auto observe = [](SimpleCollection& collection, std::vector<Id>& ids) {
+    auto observe = [](GameEffects::Collections::SimpleCollection& collection, std::vector<Id>& ids) {
         collection.GetOnItemsAddedOrRemoved().Subscribe([&ids](const Object& o, bool added) {
             check(added, "only add events");
             ids.push_back(o->GetInstanceId());
@@ -249,15 +249,15 @@ void modifier_lifetime() {
     effect->create = [&](const Definition&, const Object&) {
         Effect e;
         e.apply = [](const Object& subject, Id) {
-            dynamic_cast<ProposalObject&>(*subject).EditCombat().AdjustPlayerStrengthModifier(1, 257);
+            dynamic_cast<GameEffects::Objects::ProposedCombat&>(*subject).EditCombat().AdjustPlayerStrengthModifier(1, 257);
             return true;
         };
         e.remove = [&](const Object&, Id) { ++removed; return true; };
         return e;
     };
-    f.system.GetLibrary().factories[6] = std::make_shared<DynamicModifierFactory>(
+    f.system.GetLibrary().factories[6] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
         Resolve{}, std::make_shared<CollectionFactory>(*factory), effect);
-    auto d = std::make_shared<SimpleModifierDefinition>();
+    auto d = std::make_shared<GameEffects::SimpleModifierDefinition>();
     d->type = 6;
     d->id = "active";
     auto attached = f.system.AttachModifier(f.player, d, true);

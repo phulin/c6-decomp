@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_GreatWork.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Building_GreatWork::SetBuildingType(const char* buildingType) {
 // Linux XP2 RVA 0x21ede50
 void Building_GreatWork::SetGreatWorkSlotType(const char* greatWorkSlotType) {
     m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
-    m_GreatWorkSlotTypeHash = greatWorkSlotType ? c6::initialization::MakeHash(greatWorkSlotType) : 0;
+    m_GreatWorkSlotTypeHash = greatWorkSlotType ? GameCore::Utilities::MakeHash(greatWorkSlotType) : 0;
 }
 
 // Linux XP2 RVA 0x21ede90

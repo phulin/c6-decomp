@@ -7,7 +7,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d86560
-void HeroGrantEnvoy::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroGrantEnvoy::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -65,7 +65,7 @@ void HeroGrantEnvoy::Start(Actor& actor, const Command& command) {
         if (envoys.GetSuzerain(minor) == owner)
             grant(actor, cities.yield_rules->defs.types.faith, GetCurrentScaledValue(owner, m_iSuzerainFaith, true));
         const auto loc = plot->location;
-        actor.operations.Send({c6::skip_turn::EventType(0x956ea850), 0, loc.x, loc.y, loc});
+        actor.operations.Send({Simulation::SkipTurn::EventType(0x956ea850), 0, loc.x, loc.y, loc});
         (void)envoys.players.at(owner).influence.GiveFreeTokenToPlayer(
             envoys.Owner(owner), envoys.Target(minor, owner), envoys);
         break;

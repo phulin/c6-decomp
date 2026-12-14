@@ -12,7 +12,7 @@ class Culture {
 public:
     struct Values {
         using GovernmentSlots = ::Types::Vector<GameCore::Player::GovernmentSlot, ::Types::LinearAlloc::Default<1, 0>>;
-        using FixedPointArray = ::Types::Vector<c6::FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+        using FixedPointArray = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
         using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
 
         Values();
@@ -33,7 +33,7 @@ public:
     bool HasCivic(GameCore::CivicTypes eCivic) const;
     const GameCore::Analysis::Civic::CivicPath & GetResearchQueue() const;
     int GetExtraTradeRouteTourismModifier() const;
-    c6::FixedPointT<8> GetCulturalProgress(GameCore::CivicTypes eCivic) const;
+    FixedPointT<8> GetCulturalProgress(GameCore::CivicTypes eCivic) const;
     bool CanTriggerBoost(GameCore::CivicTypes eCivic) const;
     bool HasBoostBeenTriggered(GameCore::TechTypes eCivic) const;
     bool IsCivicRevealed(GameCore::CivicTypes eCivic) const;
@@ -50,14 +50,14 @@ public:
     // DWARF: static void Fill(const GameCore::Player::Culture * pkCulture, GameCore::Cache::Player::Culture::Values & kValues);
     static void Fill(const GameCore::Player::Culture * pkCulture, Values & kValues);
     // DWARF: static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForCivic, GameCore::FixedPoint xCultureYield);
-    static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, c6::FixedPointT<8> xCultureYield);
+    static void GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture, std::vector<int> & rTurnsLeftForCivic, FixedPointT<8> xCultureYield);
     void Update(const GameCore::Cache::PlayerCulture::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     static void Fill(const GameCore::Player::Culture * pkCulture, GameCore::PlayerCulture::Reflection::Variants1 * pkBuffer);
-    c6::FixedPointT<8> GetCultureYield() const;
+    FixedPointT<8> GetCultureYield() const;
     // XP2 declaration 0x27ca5a0
     // DWARF: std::__1::string GetCultureYieldToolTip() const;
     std::string GetCultureYieldToolTip() const;
-    c6::FixedPointT<8> GetLifetimeCulture() const;
+    FixedPointT<8> GetLifetimeCulture() const;
     int GetStaycationers() const;
     int GetTouristsTo() const;
     // XP2 declaration 0x27ca600

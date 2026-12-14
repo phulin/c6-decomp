@@ -93,7 +93,7 @@ int main() {
           "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_CITY", "attachment 5");
     check(std::string_view(U::GreatPersonActionAttachmentTargetTypeToName(6)) ==
           "NO_GREAT_PERSON_ACTION_ATTACHMENT_TARGET", "attachment 6");
-    c6::plot_yield::Definitions definitions{};
+    GameCore::AI::ValueManager definitions{};
     definitions.resources.resize(3);
     definitions.resources[0].class_name = "RESOURCECLASS_BONUS";
     definitions.resources[1].class_name = "RESOURCECLASS_ARTIFACT";

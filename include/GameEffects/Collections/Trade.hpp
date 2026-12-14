@@ -5,52 +5,56 @@
 #include "GameEffects/Collections/Diplomatic.hpp"
 #include "GameCore/Player/Trade.hpp"
 
-namespace c6::modifiers::collections {
+namespace Simulation::Modifiers::Collections {
 
 struct TradeRoster {
     DiplomaticRoster& groups;
-    const trade::Manager& game;
-    std::function<Object(const trade::Route&)> active{};
+    const GameCore::Trade::Manager& game;
+    std::function<Object(const GameCore::Trade::Route&)> active{};
     std::function<Object(WorkerCityID, WorkerCityID)> by_city{}, potential{};
-    requirements::Signal<WorkerCityID, WorkerCityID> started{}, preview{}, ended{}, finalized{};
-    requirements::Signal<> cleared{};
+    Requirements::Signal<WorkerCityID, WorkerCityID> started{}, preview{}, ended{}, finalized{};
+    Requirements::Signal<> cleared{};
 
-    Object MakeObject(const trade::Route&) const;
+    Object MakeObject(const GameCore::Trade::Route&) const;
     Object MakeTradeRouteObject(WorkerCityID, WorkerCityID) const;
     Object MakePotentialTradeRouteObject(WorkerCityID, WorkerCityID) const;
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };
 
-struct AllianceTradeRoutes final : DiplomaticCollection {
-    explicit AllianceTradeRoutes(TradeRoster&);
+}
+
+namespace GameEffects::Collections {
+
+struct AllianceTradeRoutes final : Simulation::Modifiers::Collections::DiplomaticCollection {
+    explicit AllianceTradeRoutes(Simulation::Modifiers::Collections::TradeRoster&);
     AllianceTradeRoutes(const AllianceTradeRoutes&) = delete;
     AllianceTradeRoutes& operator=(const AllianceTradeRoutes&) = delete;
     ~AllianceTradeRoutes() override;
     static std::string_view GetTypeName();
     bool OnInitialize() override;
-    bool GetItems(Objects&) override;
-    void OnTradeRouteAdded(WorkerCityID, WorkerCityID);
-    void OnTradeRouteRemoved(WorkerCityID, WorkerCityID);
-    void OnPotentialTradeRouteAdded(WorkerCityID, WorkerCityID);
-    void OnPotentialTradeRouteRemoved(WorkerCityID, WorkerCityID);
+    bool GetItems(Simulation::Modifiers::Objects&) override;
+    void OnTradeRouteAdded(Simulation::WorkerCityID, Simulation::WorkerCityID);
+    void OnTradeRouteRemoved(Simulation::WorkerCityID, Simulation::WorkerCityID);
+    void OnPotentialTradeRouteAdded(Simulation::WorkerCityID, Simulation::WorkerCityID);
+    void OnPotentialTradeRouteRemoved(Simulation::WorkerCityID, Simulation::WorkerCityID);
 private:
-    TradeRoster& routes_;
+    Simulation::Modifiers::Collections::TradeRoster& routes_;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct EmergencyTradeRoutes final : DiplomaticCollection {
-    explicit EmergencyTradeRoutes(TradeRoster& roster) : DiplomaticCollection(roster.groups), routes_(roster) {}
+struct EmergencyTradeRoutes final : Simulation::Modifiers::Collections::DiplomaticCollection {
+    explicit EmergencyTradeRoutes(Simulation::Modifiers::Collections::TradeRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster.groups), routes_(roster) {}
     static std::string_view GetTypeName();
     bool OnInitialize() override;
-    bool GetItems(Objects&) override;
-    void OnTradeRouteAdded(WorkerCityID, WorkerCityID);
-    void OnTradeRouteRemoved(WorkerCityID, WorkerCityID);
-    void OnPotentialTradeRouteAdded(WorkerCityID, WorkerCityID);
-    void OnPotentialTradeRouteRemoved(WorkerCityID, WorkerCityID);
+    bool GetItems(Simulation::Modifiers::Objects&) override;
+    void OnTradeRouteAdded(Simulation::WorkerCityID, Simulation::WorkerCityID);
+    void OnTradeRouteRemoved(Simulation::WorkerCityID, Simulation::WorkerCityID);
+    void OnPotentialTradeRouteAdded(Simulation::WorkerCityID, Simulation::WorkerCityID);
+    void OnPotentialTradeRouteRemoved(Simulation::WorkerCityID, Simulation::WorkerCityID);
 private:
-    TradeRoster& routes_;
+    Simulation::Modifiers::Collections::TradeRoster& routes_;
 
 public:
     // XP2 declaration 0x239cf90
@@ -61,4 +65,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::modifiers::collections
+} // namespace GameEffects::Collections

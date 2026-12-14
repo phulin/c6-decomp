@@ -20,15 +20,15 @@ void AdjustPlayerBanUnitProductionYield::GetTypeInfo(GameEffects::TypeInfo& info
 }
 
 // Linux XP2 RVA 0x25fc450
-AdjustPlayerBanUnitProductionYield::AdjustPlayerBanUnitProductionYield(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustPlayerBanUnitProductionYield::AdjustPlayerBanUnitProductionYield(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x2437ce0
 AdjustPlayerBanUnitProductionYield::~AdjustPlayerBanUnitProductionYield() = default;
 
 // Linux XP2 RVA 0x23d2c40
-bool AdjustPlayerBanUnitProductionYield::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustPlayerBanUnitProductionYield::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     m_eProductionYield = GameCore::YieldTypes(args.GetYieldIndex("YieldType", data_.yield_types, -1));
     return true;
 }
@@ -36,16 +36,16 @@ bool AdjustPlayerBanUnitProductionYield::Initialize(const c6::modifiers::Definit
 // Linux XP2 RVA 0x23d2cb0
 bool AdjustPlayerBanUnitProductionYield::Apply(const Player& object) {
     auto& grants = data_.terrain.world.build.game.grants;
-    auto& manager = c6::initialization::UnitManager::ForPlayer(grants, object.GetID());
-    manager.SetBannedProductionYield(static_cast<c6::PurchaseYield>(m_eProductionYield));
+    auto& manager = Simulation::Initialization::UnitManager::ForPlayer(grants, object.GetID());
+    manager.SetBannedProductionYield(static_cast<Simulation::PurchaseYield>(m_eProductionYield));
     return true;
 }
 
 // Linux XP2 RVA 0x23d2cd0
 bool AdjustPlayerBanUnitProductionYield::Remove(const Player& object) {
     auto& grants = data_.terrain.world.build.game.grants;
-    auto& manager = c6::initialization::UnitManager::ForPlayer(grants, object.GetID());
-    manager.SetBannedProductionYield(c6::PurchaseYield::none);
+    auto& manager = Simulation::Initialization::UnitManager::ForPlayer(grants, object.GetID());
+    manager.SetBannedProductionYield(Simulation::PurchaseYield::none);
     return true;
 }
 

@@ -58,8 +58,7 @@
 
 namespace {
 
-using c6::PlayerTurn;
-using c6::Processor;
+using Simulation::PlayerTurn;
 using Id = std::int32_t;
 constexpr std::uint32_t reason = 0xb6fa1284u;
 
@@ -74,14 +73,14 @@ constexpr PlayerTurn npc{.valid = true, .alive = true};
 
 // The capture used an external policy. Queue the NPC completion on the first
 // update and leave it pending until the caller processes the message.
-struct Fixture : c6::TurnEffects {
-    Processor state;
-    c6::PlayerTurnManager* activation = nullptr;
-    c6::Game game;
+struct Fixture : Simulation::TurnEffects {
+    GameCore::Phase::Processor state;
+    GameCore::Player::TurnManager* activation = nullptr;
+    GameCore::Game::Instance game;
     std::vector<std::string> trace;
-    std::vector<c6::TurnReport> reports;
-    std::vector<c6::RoundReport> rounds;
-    std::vector<c6::GameTurnComplete> outbox;
+    std::vector<Simulation::TurnReport> reports;
+    std::vector<Simulation::RoundReport> rounds;
+    std::vector<GameCore::Messages::GameTurnComplete> outbox;
     bool timer_started = false;
     double seconds = 0;
     int autoplay_calls = 0;
@@ -107,7 +106,7 @@ struct Fixture : c6::TurnEffects {
     std::string snapshot() {
         std::istringstream input("snapshot");
         std::ostringstream output;
-        c6::game_command(input, output, game);
+        Simulation::game_command(input, output, game);
         return output.str();
     }
 
@@ -172,9 +171,9 @@ struct Fixture : c6::TurnEffects {
         trace.push_back("inactive " + std::to_string(id));
     }
 
-    void ReportTurn(c6::TurnReport report) override {
+    void ReportTurn(Simulation::TurnReport report) override {
         const auto& player = state.players[report.player];
-        using enum c6::TurnReport::Type;
+        using enum Simulation::TurnReport::Type;
         if (report.type == activated) {
             check(player.active && !player.needs_activation_event,
                   "report preceded activation flag consumption");
@@ -238,8 +237,8 @@ struct Fixture : c6::TurnEffects {
         check(timer_started, "round timer was never started");
         return seconds;
     }
-    void ReportRound(c6::RoundReport report) override { rounds.push_back(report); }
-    void BroadcastGameTurnComplete(c6::GameTurnComplete message) override { outbox.push_back(message); }
+    void ReportRound(Simulation::RoundReport report) override { rounds.push_back(report); }
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete message) override { outbox.push_back(message); }
     bool TestAutoPlayEndTurn() override {
         ++autoplay_calls;
         return stop_autoplay;
@@ -259,8 +258,8 @@ struct Fixture : c6::TurnEffects {
 
 // The externally supplied choices use the same queue as other game commands.
 struct QueuedTurns final : Fixture {
-    c6::messages::Manager manager;
-    c6::messages::Context context{manager, state, *this};
+    Simulation::Messages::Manager manager;
+    GameCore::Exports::Context context{manager, state, *this};
     QueuedTurns() {
         manager.Initialize();
         manager.BindTurns(state, *this);
@@ -271,7 +270,7 @@ struct QueuedTurns final : Fixture {
         const bool first = pending == -1;
         Fixture::DoTurn(id);
         if (first && pending != -1)
-            context.QueueMessage(id, c6::messages::Encode(c6::PlayerTurnComplete{id, reason}));
+            context.QueueMessage(id, Simulation::Messages::Encode(GameCore::Messages::PlayerTurnComplete{id, reason}));
     }
 
     void complete(Id id) {
@@ -286,12 +285,12 @@ struct QueuedTurns final : Fixture {
     }
 };
 
-namespace world = c6::world;
+namespace world = Simulation::World;
 
 struct World final : world::Effects {
     using Step = world::Step;
     Fixture f;
-    c6::WorldTurnManager manager{f.game.gameplay, *this};
+    Simulation::WorldTurnManager manager{f.game.gameplay, *this};
     std::vector<Id> majors{1, 0};
     std::uint32_t components = 0;
     bool resize_map = false;
@@ -394,7 +393,7 @@ void test_world_great_people() {
     World w;
     auto& world = w.manager;
     world.gameplay.Initialize(3);
-    c6::great_people::GreatPeople people;
+    GameCore::Game::GreatPeople people;
     people.eras = {{0, 50}};
     people.start_era = people.current_era = 0;
     people.classes.resize(1);
@@ -414,14 +413,14 @@ void test_world_great_people() {
 }
 
 void test_live_map_turn() {
-    using namespace c6;
+    using namespace Simulation;
     World w;
-    Map map{5, 4, true, false};
-    plot_yield::Definitions definitions;
-    plot_yield::Rules rules{map, definitions};
-    map_turn::FeatureManager features{rules};
-    map_turn::RiverManager rivers{rules};
-    plot_yield::River river{7, {3}, {{7, 1, 2, true}}};
+    GameCore::Map::IInstance map{5, 4, true, false};
+    GameCore::AI::ValueManager definitions;
+    GameCore::Map::Improvement::Yields rules{map, definitions};
+    GameCore::Map::Feature::Manager features{rules};
+    GameCore::Map::River::Manager rivers{rules};
+    GameCore::Map::River::Instance river{7, {3}, {{7, 1, 2, true}}};
     rivers.rivers = {&river};
     w.manager.random_events.volcanoes.normal = {{2, 6, 5, {1}, {{6, 2, 1}}}};
     w.components = 3;
@@ -429,12 +428,12 @@ void test_live_map_turn() {
     w.manager.features = {2, &features};
     auto& trace = w.f.trace;
     features.reports.revealed_state = [](int, int) { return 2; };
-    features.reports.send = [&](const map_turn::Report& report) {
+    features.reports.send = [&](const MapTurn::Report& report) {
         check(!report.active, "expiry reports clear activity");
-        trace.emplace_back(report.type == map_turn::Report::Type::eruption ? "eruption" : "flood");
+        trace.emplace_back(report.type == MapTurn::Report::Type::eruption ? "eruption" : "flood");
     };
     rivers.reports = features.reports;
-    monopolies::Manager economy;
+    GameCore::Game::Economic::Manager economy;
     economy.capability = [&](unsigned key) {
         check(key == 0x10c40410 && trace.back() == "emergency", "economic capability and order");
         trace.emplace_back("monopolies");
@@ -455,8 +454,8 @@ void test_live_map_turn() {
 
 void test_world_heroes() {
     World w;
-    c6::identity::Context context;
-    c6::heroes::Manager heroes{context};
+    Simulation::Identity::Context context;
+    GameCore::Game::HeroesManager heroes{context};
     w.manager.hero_manager = &heroes;
     heroes.track = [&](int turn, auto players, auto classes) {
         check(turn == 8 && players.size() == 2 && players.front().id == 1 && classes.empty() &&
@@ -582,7 +581,7 @@ void test_world_quests() {
 }
 
 void test_event_choice() {
-    c6::Random rng;
+    GameCore::Random rng;
     world::EventChoices choices;
     check(choices.GetTotalWeight() == 0 && choices.ChooseByWeight(rng) == 0 &&
               rng.calls == 1 && rng.seed == 0x3039, "empty weight vector still draws");
@@ -668,10 +667,10 @@ void test_volcanoes() {
 }
 
 void test_reactor_timing() {
-    using namespace c6;
+    using namespace Simulation;
     World w;
-    Map map{5, 5, false, false};
-    world::Fallout fallout{map};
+    GameCore::Map::IInstance map{5, 5, false, false};
+    GameCore::Game::Fallout::Manager fallout{map};
     fallout.OnMapInitialized();
     fallout.buildings = {{true, 0}};
     fallout.AddNuclearReactor(12, 1);
@@ -680,11 +679,11 @@ void test_reactor_timing() {
     fallout.is_city = [](int) { return false; };
     w.manager.fallout = &fallout;
     ResourceClimate resources;
-    climate::Manager atmosphere{resources};
-    random_events::Manager events{atmosphere};
-    CityBuildings buildings{{{12}}};
+    GameCore::Game::Climate::Manager atmosphere{resources};
+    Simulation::RandomEvents::Manager events{atmosphere};
+    GameCore::City::Buildings buildings{{{12}}};
     events.buildings_at = [&](int) { return &buildings; };
-    events.definitions = {{.type=9, .effect_operator=random_events::nuclear_accident,
+    events.definitions = {{.type=9, .effect_operator=Simulation::RandomEvents::nuclear_accident,
         .frequencies={{3, 26}}, .damage={{1, 0}}, .min_turn_at_risk=4}};
     auto& state = w.manager.random_events;
     state.manager = &events;
@@ -705,29 +704,29 @@ void test_reactor_timing() {
 }
 
 void test_bound_sea_level() {
-    using namespace c6;
+    using namespace Simulation;
     World w;
     auto& state = w.manager.random_events;
     state.enabled = true;
     state.configured_realism = 3;
     state.game_end = 101;
-    Map grid{5, 4, true, false};
-    plot_yield::Definitions definitions;
-    plot_yield::Rules tiles{grid, definitions};
+    GameCore::Map::IInstance grid{5, 4, true, false};
+    GameCore::AI::ValueManager definitions;
+    GameCore::Map::Improvement::Yields tiles{grid, definitions};
     auto& coast = tiles.plots[3];
     coast.owner = 0;
     coast.improvement = 1;
     ResourceClimate resources;
     resources.definitions[0] = {4, 500};
-    climate::Manager atmosphere{resources};
+    GameCore::Game::Climate::Manager atmosphere{resources};
     atmosphere.map = &tiles;
     atmosphere.ever_alive_majors = w.majors;
     atmosphere.co2_per_degree = 2000;
     atmosphere.lowlands = {{1, 3}};
     atmosphere.coastal_types = {{1, 99, 100}};
     atmosphere.events = {{5, 99, 2, 0, 2, 11, true}};
-    random_events::Manager events{atmosphere};
-    events.definitions = {{.type=5, .effect_operator=climate::sea_level, .severity=2,
+    Simulation::RandomEvents::Manager events{atmosphere};
+    events.definitions = {{.type=5, .effect_operator=Climate::sea_level, .severity=2,
                            .climate_points=2, .frequencies={{3, 1}}}};
     state.manager = &events;
     w.manager.DoBeginTurn(1);
@@ -746,19 +745,19 @@ void test_bound_sea_level() {
 }
 
 void test_weather_turn() {
-    using namespace c6;
+    using namespace Simulation;
     World w;
     auto& state = w.manager.random_events;
     auto& rng = w.manager.gameplay;
     rng.Initialize(0);
-    Map grid{5, 5, false, false};
-    plot_yield::Definitions defs;
-    plot_yield::Rules tiles{grid, defs};
+    GameCore::Map::IInstance grid{5, 5, false, false};
+    GameCore::AI::ValueManager defs;
+    GameCore::Map::Improvement::Yields tiles{grid, defs};
     for (auto& tile : tiles.plots) tile.terrain = 0;
     ResourceClimate resources;
-    climate::Manager atmosphere{resources, &tiles};
-    random_events::Manager events{atmosphere};
-    weather::Manager weather{events};
+    GameCore::Game::Climate::Manager atmosphere{resources, &tiles};
+    Simulation::RandomEvents::Manager events{atmosphere};
+    GameCore::Game::Climate::ClimateData weather{events};
     events.weather = &weather;
     state.manager = &events;
     state.enabled = true;
@@ -766,16 +765,16 @@ void test_weather_turn() {
     state.configured_realism = 3;
     state.game_start = 0;
     events.definitions = {
-        {.type=0, .effect_operator=random_events::storm, .severity=2, .duration=3,
+        {.type=0, .effect_operator=Simulation::RandomEvents::storm, .severity=2, .duration=3,
          .hexes=3, .movement=1, .terrains={0}},
-        {.type=1, .effect_operator=random_events::one_off, .duration=2, .hexes=1}
+        {.type=1, .effect_operator=Simulation::RandomEvents::one_off, .duration=2, .hexes=1}
     };
     weather.winds = {{1, -90, 90, 1}};
     weather.alive_majors = {0, 1};
     weather.notices = {{1, 88}};
     weather.effects.revealed = [](Id id, Id) { return id == 1; };
     std::vector<std::uint32_t> messages;
-    weather.effects.notify = [&](Id player, const weather::Notice& notice) {
+    weather.effects.notify = [&](Id player, const Weather::Notice& notice) {
         check(player == 1, "unrevealed event notice");
         messages.push_back(notice.notification);
     };
@@ -844,7 +843,7 @@ void test_world_capabilities() {
     World w;
     auto& congress = w.manager.congress;
     auto& events = w.manager.random_events;
-    c6::capabilities::Manager rules;
+    GameCore::Game::Capabilities::Manager rules;
     congress.capabilities = events.capabilities = &rules;
     events.configured_realism = 3;
     events.enabled = congress.enabled = true;
@@ -852,12 +851,12 @@ void test_world_capabilities() {
     events.DoTurn(1, w.manager.gameplay, w);
     check(!congress.elapsed && w.f.trace.empty(), "absent capabilities disable supplied defaults");
     events.enabled = congress.enabled = false;
-    rules.Initialize(c6::capabilities::Rules{{0x72ce2afb}});
+    rules.Initialize(Simulation::Capabilities::Rules{{0x72ce2afb}});
     events.DoTurn(2, w.manager.gameplay, w);
     congress.DoTurn(w);
     check(!congress.elapsed && w.f.trace == std::vector<std::string>{
               "continue", "compile", "log", "notifications"}, "random events only");
-    rules.Initialize(c6::capabilities::Rules{{0x7237dec9}});
+    rules.Initialize(Simulation::Capabilities::Rules{{0x7237dec9}});
     w.f.trace.clear();
     events.DoTurn(3, w.manager.gameplay, w);
     congress.DoTurn(w);
@@ -893,28 +892,28 @@ void test_congress() {
     c.enabled = true;
     c.era = 1;
     c.initial_era = 2;
-    c6::components::Context parent;
-    c6::components::XP2Game components{parent, [](auto, auto) -> c6::components::Factory {
-        return [] { return std::make_unique<c6::components::Component>(); };
+    Simulation::Components::Context parent;
+    GameCore::XP2::Game::Instance components{parent, [](auto, auto) -> Simulation::Components::Factory {
+        return [] { return std::make_unique<Simulation::Components::Component>(); };
     }};
     components.RegisterComponents();
-    c6::diplomacy::DiplomaticRelations::RegisterComponent(components, "DiplomaticRelations",
-        c6::diplomacy::DiplomaticRelations::CreateComponent);
+    GameCore::Game::DiplomaticRelations::RegisterComponent(components, "DiplomaticRelations",
+        GameCore::Game::DiplomaticRelations::CreateComponent);
     components.rules->Register("DIPLOMACY", [] {
-        auto rules = std::make_unique<c6::diplomacy::DiplomacyRules>();
+        auto rules = std::make_unique<GameCore::Rules::Diplomacy::Instance>();
         rules->max_time_between_meetings = 4;
         rules->speed.cost_percent = 50;
         return rules;
     });
     components.CreateComponents();
-    c6::diplomacy::Manager sessions;
-    c6::diplomacy::MessageRegistry registry;
-    c6::diplomacy::SessionSetup setup{sessions, registry, w.f};
-    c6::test::ConstructionFixture host;
+    GameCore::Diplomacy::Manager sessions;
+    Simulation::Diplomacy::MessageRegistry registry;
+    Simulation::Diplomacy::SessionSetup setup{sessions, registry, w.f};
+    Simulation::Test::ConstructionFixture host;
     host.game.diplomacy_setup = &setup;
     host.game.components = &components;
     check(host.game.InitializeGame() && w.f.diplomacy == &sessions &&
-          w.manager.relations == c6::diplomacy::DiplomaticRelations::Edit(components) &&
+          w.manager.relations == GameCore::Game::DiplomaticRelations::Edit(components) &&
           c.diplomacy_rules && w.manager.relations && w.manager.relations->rules == c.diplomacy_rules &&
           c.SessionInterval() == 2, "session setup binds the registered relations and scaled Congress interval");
     c.DoTurn(w);
@@ -943,16 +942,16 @@ void test_congress() {
           "congress counter wrap");
 }
 
-struct Activation : c6::ActivationEffects {
-    using Step = c6::ActivationStep;
-    c6::movement::Player player;
-    c6::PlayerTurnManager manager{player, *this};
+struct Activation : Simulation::ActivationEffects {
+    using Step = Simulation::ActivationStep;
+    Simulation::Movement::Player player;
+    GameCore::Player::TurnManager manager{player, *this};
     std::vector<Step> steps;
     std::vector<std::string> visits;
     std::vector<Id> city_order, unit_order, formation_order;
-    std::map<Id, c6::ActivationCity> cities;
+    std::map<Id, Simulation::ActivationCity> cities;
     std::map<Id, bool> processed;
-    c6::Random random;
+    GameCore::Random random;
     bool change_level = false;
     unsigned scores = 0;
     unsigned ai_activations = 0;
@@ -980,7 +979,7 @@ struct Activation : c6::ActivationEffects {
         ++ai_activations;
     }
     std::span<const Id> CityOrder() const override { return city_order; }
-    c6::ActivationCity* FindCity(Id id) override {
+    Simulation::ActivationCity* FindCity(Id id) override {
         return cities.contains(id) ? &cities.at(id) : nullptr;
     }
     void ActivateCity(Id id) override {
@@ -1004,8 +1003,8 @@ struct Activation : c6::ActivationEffects {
         visits.push_back("transfer " + std::to_string(city) + " to " + std::to_string(target));
     }
     std::span<const Id> UnitOrder() const override { return unit_order; }
-    void Send(c6::movement::Event event) override {
-        using enum c6::movement::EventType;
+    void Send(Simulation::Movement::Event event) override {
+        using enum Simulation::Movement::EventType;
         if (event.type == unit_restored) {
             visits.push_back("moves " + std::to_string(event.id));
             player.units.at(event.id).bonus_attacks = 2;
@@ -1037,8 +1036,8 @@ struct Activation : c6::ActivationEffects {
 
 void test_turn_manager_constructor() {
     Activation host;
-    c6::movement::Player owner;
-    c6::PlayerTurnManager manager{owner, host};
+    Simulation::Movement::Player owner;
+    GameCore::Player::TurnManager manager{owner, host};
     check(&manager.player == &owner && &manager.effects == &host && !manager.upkeep &&
           host.steps.empty() && !host.ai_activations, "constructor binds owner without activation");
 }
@@ -1046,23 +1045,23 @@ void test_turn_manager_constructor() {
 void test_influence_map() {
     Activation a;
     a.manager.UpdateInfluenceMap();
-    check(a.steps == std::vector{c6::ActivationStep::update_influence_map} &&
+    check(a.steps == std::vector{Simulation::ActivationStep::update_influence_map} &&
           a.ai_activations == 0 && !a.random.calls, "only the external influence map is called");
 }
 
 void test_visibility_deactivation() {
-    using namespace c6;
+    using namespace Simulation;
     using Step = ActivationStep;
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.game.grants = &f.grants;
     f.game.InitializePlayerManager();
-    diplomacy::Manager sessions;
-    diplomacy::DiplomaticRelations relations{5};
-    contact::Manager contacts{f.game, relations, sessions, 0};
-    gossip::Manager records{contacts};
-    diplomacy::PlayerDiplomacy players[5];
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{5};
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    GameCore::Game::Gossip::Manager records{contacts};
+    GameCore::Player::Diplomacy players[5];
     for (int i : {0, 2, 4, 1, 3}) {
-        f.config.slots[i].level = i == 3 ? contact::minor : initialization::major;
+        f.config.slots[i].level = i == 3 ? Contact::minor : Initialization::major;
         f.game.ManagerInitializePlayer(i, 0);
         players[i].player = i;
         relations.players[i] = &players[i];
@@ -1072,15 +1071,15 @@ void test_visibility_deactivation() {
     auto& owner = f.grants.State(0);
     owner.names = {{false, false}, {true, false}};
     owner.name_counts = {0, 0};
-    owner.movement.civilization_level = initialization::major;
+    owner.movement.civilization_level = Initialization::major;
     auto& a = players[0];
     a.alive_majors = {1, 0, 2, 3, 4}; // The manager's ordered list is authoritative.
     for (int i : {1, 2, 3}) a.SetHasMet(i, contacts);
     a.SetVisibilityOn(2, 1, relations);
     Activation host;
-    PlayerTurnManager manager{owner.movement, host};
-    influence::PlayerInfluence influence;
-    PlayerResources stock{Economic{100}, {}};
+    GameCore::Player::TurnManager manager{owner.movement, host};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, stock};
     manager.upkeep = &upkeep;
     manager.gossip = &records;
@@ -1107,7 +1106,7 @@ void test_visibility_deactivation() {
     a.RecordVisibilityLevels(records);
     check(records.history.size() == 2 && f.gameplay.calls == 2, "unchanged pairs skip selection");
     a.SetVisibilityOn(2, 0, relations);
-    owner.movement.civilization_level = contact::minor;
+    owner.movement.civilization_level = Contact::minor;
     manager.DoTurnDeactivate(f.processor.players[0]);
     check(records.history.size() == 2 && f.gameplay.calls == 2, "minor bypasses recording");
     f.game.InitializeAliveState(2, false);
@@ -1117,7 +1116,7 @@ void test_visibility_deactivation() {
 }
 
 void test_player_activation() {
-    using enum c6::ActivationStep;
+    using enum Simulation::ActivationStep;
     Fixture f;
     Activation a;
     f.activation = &a.manager;
@@ -1138,7 +1137,7 @@ void test_player_activation() {
     check(a.steps.empty() && a.random.calls == 0, "manager ran before activation event");
     f.state.Update(f);
     f.state.Update(f);
-    check(a.steps == std::vector<c6::ActivationStep>{
+    check(a.steps == std::vector<Simulation::ActivationStep>{
               begin_signal, research, tax, deals, culture, religion, great_people_points,
               influence, quests, diplomacy, cities, heroes, congress, espionage,
               reset_resource_consumption, resources, units, governors, trade, stats, log_stats,
@@ -1161,15 +1160,15 @@ void test_player_activation() {
     unit.attacks_remaining = 0;
     a.processed.at(8) = true;
     a.manager.DoTurnActivate(false);
-    check(a.steps == std::vector<c6::ActivationStep>{activation_signal, update_influence_map} &&
+    check(a.steps == std::vector<Simulation::ActivationStep>{activation_signal, update_influence_map} &&
               a.ai_activations == 2 && a.scores == 1 && a.random.calls == 1 && a.visits.empty() &&
               unit.remaining_q8 == 0 && unit.attacks_remaining == 0 && a.processed.at(8),
           "non-first activation repeated upkeep or skipped continuation");
 }
 
 void test_activation_events() {
-    using enum c6::TurnReport::Type;
-    using Reports = std::vector<c6::TurnReport>;
+    using enum Simulation::TurnReport::Type;
+    using Reports = std::vector<Simulation::TurnReport>;
     Fixture f;
     auto& s = f.state;
     auto& p = s.players[1];
@@ -1221,7 +1220,7 @@ void test_activation_events() {
     s.SetTurnActive(62, true, f);
     s.UpdatePlayer(62, f);
     check(ai.GetPhaseUpdateCount() == 8 && ai.GetTurnUpdateCount() == 14 &&
-          ai.GetAITurnUpdateCount() == 0 && f.reports.back() == c6::TurnReport{activated, 62, false},
+          ai.GetAITurnUpdateCount() == 0 && f.reports.back() == Simulation::TurnReport{activated, 62, false},
           "NPC continuation and counter wrap");
 }
 
@@ -1248,11 +1247,11 @@ void test_defeated_active_player() {
 }
 
 void test_completion_delivery() {
-    using namespace c6;
+    using namespace Simulation;
     struct Delivery final : Fixture {
         Activation a;
-        CityBuildQueue idle, busy;
-        CityBuildQueue* queues[2] = {&busy, &idle};
+        GameCore::City::BuildQueue idle, busy;
+        GameCore::City::BuildQueue* queues[2] = {&busy, &idle};
         PlayerCities cities{state.players[0], queues};
         unsigned calls = 0;
         bool kill_sender = false;
@@ -1299,8 +1298,8 @@ void test_completion_delivery() {
     s.players[0].alive = true;
     const auto initial = s;
     for (int id : {-1, 64}) {
-        PlayerTurnComplete{id, forced}.Execute(s, false, f);
-        GameTurnComplete{id}.Execute(s, f);
+        GameCore::Messages::PlayerTurnComplete{id, forced}.Execute(s, false, f);
+        GameCore::Messages::GameTurnComplete{id}.Execute(s, f);
     }
     check(s == initial && f.reports.empty() && f.trace.empty(), "invalid encoded player");
     s.GameUpdate(f);
@@ -1309,53 +1308,53 @@ void test_completion_delivery() {
     f.trace.clear();
     f.reports.clear();
     f.idle.overflow_q8 = 89;
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     delivery.Initialize();
-    messages::PauseState pause;
+    Messages::PauseState pause;
     delivery.BindPause(pause);
     delivery.BindTurns(s, f, [&] { return pause.IsPaused(); });
-    delivery.QueueMessage(0, messages::Encode(messages::GamePaused{true}));
-    delivery.QueueMessage(0, messages::Encode(PlayerTurnComplete{0, forced}));
+    delivery.QueueMessage(0, Messages::Encode(GameCore::Messages::GamePaused{true}));
+    delivery.QueueMessage(0, Messages::Encode(GameCore::Messages::PlayerTurnComplete{0, forced}));
     delivery.ProcessMessages();
     check(f.reports == std::vector<TurnReport>{{TurnReport::Type::paused_completion, 0}} &&
           f.trace.empty() && f.calls == 1 && f.idle.overflow_q8 == 89, "paused completion");
-    delivery.QueueMessage(0, messages::Encode(messages::GamePaused{false}));
-    delivery.QueueMessage(0, messages::Encode(PlayerTurnComplete{0, forced}));
+    delivery.QueueMessage(0, Messages::Encode(GameCore::Messages::GamePaused{false}));
+    delivery.QueueMessage(0, Messages::Encode(GameCore::Messages::PlayerTurnComplete{0, forced}));
     delivery.ProcessMessages();
     check(f.calls == 5 && !f.idle.overflow_q8 && f.busy.overflow_q8 == 13 &&
           s.ActivePlayer() == 1, "forced request multiplicity");
     const auto after = s;
     f.trace.clear();
-    PlayerTurnComplete{0, timer}.Execute(s, false, f);
+    GameCore::Messages::PlayerTurnComplete{0, timer}.Execute(s, false, f);
     check(s == after && f.trace.empty() && f.calls == 5, "duplicate completion");
 
     Fixture g;
     delivery.BindTurns(g.state, g);
     std::vector<std::uint32_t> signals;
     delivery.signal = [&](auto type) { signals.push_back(type); };
-    delivery.QueueMessage(0, messages::Encode(messages::GameUpdate{0, false, 2}));
+    delivery.QueueMessage(0, Messages::Encode(GameCore::Messages::GameUpdate{0, false, 2}));
     delivery.ProcessMessages();
     check(std::ranges::count(g.trace, "diplomacy") == 2 &&
           signals == std::vector<std::uint32_t>{0xb186b9fb, 0x9ea4c222}, "requested game updates and signals");
     g.trace.clear();
-    delivery.QueueMessage(1, messages::Encode(GameTurnComplete{1}));
+    delivery.QueueMessage(1, Messages::Encode(GameCore::Messages::GameTurnComplete{1}));
     delivery.ProcessMessages();
     check(g.state.players[1].IsGameTurnComplete() && !g.state.players[1].IsTurnComplete() &&
           g.state.ActivePlayer() == 0 && g.trace.back() == "diplomacy",
           "game completion of an inactive sender");
     g.state.advance_turn = true;
     g.trace.clear();
-    GameTurnComplete{0}.Execute(g.state, g);
+    GameCore::Messages::GameTurnComplete{0}.Execute(g.state, g);
     signals.clear();
-    messages::GameUpdate{0, false, 1}.Execute(g.state, g, delivery.signal);
+    GameCore::Messages::GameUpdate{0, false, 1}.Execute(g.state, g, delivery.signal);
     check(signals == std::vector<std::uint32_t>{0xb186b9fb}, "skipped game update still signals");
     check(g.state.NeedsTurnAdvance() && !g.state.players[0].game_turn_complete &&
           g.trace.empty(), "game completion ignored when already advancing");
 }
 
 void test_player_end_manager() {
-    using enum c6::ActivationStep;
-    using Steps = std::vector<c6::ActivationStep>;
+    using enum Simulation::ActivationStep;
+    using Steps = std::vector<Simulation::ActivationStep>;
     Activation a;
     a.player.civilization_level = 0x253718b0;
     check(a.manager.IsMajor(), "major civilization level");
@@ -1377,7 +1376,7 @@ void test_player_end_manager() {
                            end_units, end_cities, end_culture}, "barbarian end path");
 
     struct Bound final : Fixture {
-        void ReportTurn(c6::TurnReport report) override { reports.push_back(report); }
+        void ReportTurn(Simulation::TurnReport report) override { reports.push_back(report); }
     } f;
     f.state.players.fill({});
     f.state.players[1] = human;
@@ -1400,14 +1399,14 @@ void test_player_end_manager() {
     check(a.steps.back() == ai_turn, "bound AI turn");
 }
 
-struct EndCities final : c6::CityEndEffects {
+struct EndCities final : Simulation::CityEndEffects {
     Activation roster;
-    c6::CityEndTurn manager{roster, *this};
-    std::map<Id, c6::TurnDistrict> districts;
+    Simulation::CityEndTurn manager{roster, *this};
+    std::map<Id, Simulation::TurnDistrict> districts;
     std::map<Id, std::int32_t> damage, outer;
-    c6::TurnDistrict& add(Id id, std::int32_t current = 0) {
+    Simulation::TurnDistrict& add(Id id, std::int32_t current = 0) {
         damage[id] = current;
-        return districts.emplace(id, c6::TurnDistrict{.id = id, .garrison_damage = damage[id],
+        return districts.emplace(id, Simulation::TurnDistrict{.id = id, .garrison_damage = damage[id],
                                  .outer_damage = outer[id],
                                  .garrison_max = 100}).first->second;
     }
@@ -1424,7 +1423,7 @@ struct EndCities final : c6::CityEndEffects {
         }
     }
     std::span<const Id> DistrictOrder(Id city) const override { return orders.at(city); }
-    c6::TurnDistrict* FindDistrict(std::int32_t owner, Id id) override {
+    Simulation::TurnDistrict* FindDistrict(std::int32_t owner, Id id) override {
         check(owner == 4, "district owner");
         return districts.contains(id) ? &districts.at(id) : nullptr;
     }
@@ -1473,7 +1472,7 @@ void test_city_decisions() {
 }
 
 void test_district_damage() {
-    using D = c6::TurnDistrict;
+    using D = Simulation::TurnDistrict;
     EndCities c;
     auto& d = c.add(4);
     d.city_center = true;
@@ -1530,48 +1529,48 @@ void test_city_healing() {
     } catch (const std::invalid_argument&) {}
 }
 
-struct EndUnits final : c6::UnitEndEffects {
-    using Health = c6::combat::MeleeUnit;
+struct EndUnits final : Simulation::UnitEndEffects {
+    using Health = Simulation::Combat::MeleeUnit;
     Activation roster;
     Activation* owner = &roster;
     std::map<Id, Health> health;
-    std::map<Id, c6::skip_turn::Operations> operations;
-    std::map<Id, c6::TurnUnit> units;
+    std::map<Id, Simulation::SkipTurn::Operations> operations;
+    std::map<Id, Simulation::TurnUnit> units;
     std::vector<std::string> log;
     std::vector<std::uint32_t> reports;
-    std::vector<c6::UnitLoss> losses;
+    std::vector<Simulation::UnitLoss> losses;
     mutable unsigned water_reads = 0;
     bool mark_movement = false;
     std::int32_t water = 0;
-    c6::UnitEndPlot land{41};
+    Simulation::UnitEndPlot land{41};
 
-    c6::TurnUnit& add(Id id) {
+    Simulation::TurnUnit& add(Id id) {
         owner->unit_order.push_back(id);
         health[id].id = id;
-        auto& u = units.emplace(id, c6::TurnUnit{owner->player.units[id], health[id],
+        auto& u = units.emplace(id, Simulation::TurnUnit{owner->player.units[id], health[id],
                                                  operations[id]}).first->second;
         u.plot = &land;
         u.type = 25;
         u.health.owner = 4;
         u.location = {7, 9};
         u.movement.eligible_to_heal = true;
-        u.healing.territory = c6::combat::Territory::neutral;
+        u.healing.territory = Simulation::Combat::Territory::neutral;
         return u;
     }
     std::int32_t WaterDamage() const override { ++water_reads; return water; }
     std::int32_t FalloutDamage() const override { return 30; }
-    c6::TurnUnit& FindUnit(Id id) override { return units.at(id); }
+    Simulation::TurnUnit& FindUnit(Id id) override { return units.at(id); }
     void ReportUnit(Id id, std::uint32_t type, std::optional<std::int32_t> value) override {
         check(type == 0x705fc8ec ? value == 25 : !value, "unit report type payload");
         reports.push_back(type);
         log.push_back("report " + std::to_string(id));
     }
-    void NotifyLoss(c6::UnitLossNotification notification) override {
+    void NotifyLoss(Simulation::UnitLossNotification notification) override {
         const auto [id, cause, type, recipient, location, hero_class] = notification;
-        check(recipient == 4 && location == c6::PlotCoord{7, 9}, "loss notification recipient");
-        check(cause == c6::UnitLoss::hero_expired ? hero_class == 6 : !hero_class,
+        check(recipient == 4 && location == Simulation::PlotCoord{7, 9}, "loss notification recipient");
+        check(cause == Simulation::UnitLoss::hero_expired ? hero_class == 6 : !hero_class,
               "hero notification payload");
-        check(type == (cause == c6::UnitLoss::hero_expired ? 0xd1b78a2b : 0x3f11d594),
+        check(type == (cause == Simulation::UnitLoss::hero_expired ? 0xd1b78a2b : 0x3f11d594),
               "unit loss notification");
         losses.push_back(cause);
         log.push_back("notify " + std::to_string(id));
@@ -1609,7 +1608,7 @@ struct EndUnits final : c6::UnitEndEffects {
 };
 
 void test_end_unit() {
-    using namespace c6;
+    using namespace Simulation;
     EndUnits e;
     auto& u = e.add(7);
     u.health.damage = 12;
@@ -1627,17 +1626,17 @@ void test_end_unit() {
           "ineligible unit healed");
     u.SetEligibleToHeal(true);
     u.Heal(e);
-    e.roster.manager.SetActivityType(u, skip_turn::awake, e);
-    e.roster.manager.SetActivityType(u, skip_turn::awake, e);
+    e.roster.manager.SetActivityType(u, SkipTurn::awake, e);
+    e.roster.manager.SetActivityType(u, SkipTurn::awake, e);
     check(u.GetActivityType() == 0x6b25012e && u.health.damage == 2 &&
           e.log == std::vector<std::string>{"damage 7 2", "heal 7", "awake 7"},
           "unit manager healing and change-only activity report");
 }
 
 void test_end_improvement_damage() {
-    using namespace c6;
+    using namespace Simulation;
     EndUnits e;
-    c6::test::ConstructionFixture f;
+    Simulation::Test::ConstructionFixture f;
     auto& actor = e.add(7);
     actor.location = f.p->location;
     actor.movement.owner = actor.health.owner = 0;
@@ -1649,8 +1648,8 @@ void test_end_improvement_damage() {
     f.processor.players[1].valid = f.processor.players[1].alive = true;
     f.builder.definitions.resize(1);
     f.builder.definitions[0].damage = 8;
-    movement::Relations relations{2, {0}};
-    improvement_entry::Rules entry{f.builder, relations, e};
+    Simulation::Movement::Relations relations{2, {0}};
+    ImprovementEntry::Rules entry{f.builder, relations, e};
     auto& manager = e.roster.manager;
     manager.entry = &entry;
     manager.UnitsDoEndTurn(4, e);
@@ -1666,7 +1665,7 @@ void test_end_improvement_damage() {
 }
 
 void test_unit_environment() {
-    using namespace c6;
+    using namespace Simulation;
     EndUnits e;
     auto& m = e.roster.manager;
     m.UnitsDoEndTurn(4, e);
@@ -1708,10 +1707,10 @@ void test_unit_environment() {
 }
 
 void test_bound_fallout() {
-    using namespace c6;
+    using namespace Simulation;
     World w;
-    Map map{8, 6, false, false};
-    world::Fallout fallout{map};
+    GameCore::Map::IInstance map{8, 6, false, false};
+    GameCore::Game::Fallout::Manager fallout{map};
     w.manager.fallout = &fallout;
     fallout.OnMapInitialized();
     fallout.SetFalloutDamageOverride(13);
@@ -1744,10 +1743,10 @@ void test_bound_fallout() {
 }
 
 void test_live_hero() {
-    using namespace c6;
-    test::ConstructionFixture f;
-    city_transfer::World transfer{f.cities};
-    heroes::Manager manager{transfer.pressure};
+    using namespace Simulation;
+    Test::ConstructionFixture f;
+    CityTransfer::World transfer{f.cities};
+    GameCore::Game::HeroesManager manager{transfer.pressure};
     manager.world = &transfer;
     auto& state = f.grants.State(0);
     auto& hero = *state.CreateAt(2);
@@ -1791,15 +1790,15 @@ void test_live_hero() {
 }
 
 void test_bound_hero() {
-    using namespace c6;
+    using namespace Simulation;
     EndUnits e;
     auto& unit = e.add(1);
     unit.health.hero = true;
     unit.hero_strength_per_turn = 3;
     unit.hero_fortify = true;
     unit.movement.ranged_combat = 10;
-    identity::Context no_cities;
-    heroes::Manager manager{no_cities};
+    Identity::Context no_cities;
+    GameCore::Game::HeroesManager manager{no_cities};
     manager.fortify_max = 4;
     e.roster.manager.hero_manager = &manager;
     e.roster.manager.UnitsDoEndTurn(3, e);
@@ -1809,7 +1808,7 @@ void test_bound_hero() {
 }
 
 void test_unit_lifetime() {
-    using namespace c6;
+    using namespace Simulation;
     EndUnits e;
     e.mark_movement = true;
     e.add(6).health.delayed_death = true;
@@ -1838,12 +1837,12 @@ void test_unit_lifetime() {
 }
 
 void test_unit_waking() {
-    using namespace c6;
+    using namespace Simulation;
     EndUnits e;
     for (unsigned id = 0; id < 7; ++id) {
         auto& u = e.add(id);
         u.human = id == 0 || id >= 4;
-        u.movement.activity = id < 3 ? skip_turn::hold : fortify::heal;
+        u.movement.activity = id < 3 ? SkipTurn::hold : Fortify::heal;
         u.operations.fortify_turns = id == 2 ? 0 : 1;
         if (id == 5) u.operations.automation = 0;
         u.health.damage = id == 6 ? 10 : 20;
@@ -1851,15 +1850,15 @@ void test_unit_waking() {
     e.roster.manager.UnitsDoEndTurn(10, e);
     for (unsigned id = 0; id < 7; ++id) {
         auto& u = e.units.at(id);
-        const auto expected = id == 1 ? skip_turn::hold : id == 4 ? fortify::heal : skip_turn::awake;
+        const auto expected = id == 1 ? SkipTurn::hold : id == 4 ? Fortify::heal : SkipTurn::awake;
         check(u.GetActivityType() == expected && u.health.damage == (id == 6 ? 0 : 10),
               "post-healing human, automated or fortified wake condition");
     }
 }
 
 void test_unit_automation() {
-    using namespace c6;
-    struct Bound final : Fixture, skip_turn::Effects {
+    using namespace Simulation;
+    struct Bound final : Fixture, SkipTurn::Effects {
         std::vector<unsigned> requests;
         bool accept = true, engine = false, pending_session = false;
         int engine_queries = 0;
@@ -1875,7 +1874,7 @@ void test_unit_automation() {
             check(state.GetPlayerProcessingAutomation() == id, "automation owner during script");
             return false;
         }
-        void Send(Id, movement::Id, skip_turn::Event) override {}
+        void Send(Id, Simulation::Movement::Id, SkipTurn::Event) override {}
         void ProcessPending() override {}
         void UpdateEndTurnBlockingState(Id) override {}
     } f;
@@ -1887,23 +1886,23 @@ void test_unit_automation() {
     s.SetPlayerRevived(0, f);
     check(!p.needs_activation && p.automation_processed && p.turn_complete && f.trace.size() == 4,
           "revival completes and skips this round");
-    Map map{6,4,false,false};
-    movement::Unit unit;
+    GameCore::Map::IInstance map{6,4,false,false};
+    Simulation::Movement::Unit unit;
     unit.base_moves = 2;
     unit.remaining_q8 = 512;
-    unit.activity = skip_turn::awake;
+    unit.activity = SkipTurn::awake;
     unit.formation = 1;
-    movement::Formation formation;
+    GameCore::Formation::Instance formation;
     formation.members = {9};
-    skip_turn::FormationState group{formation,{2,2}, {}};
-    skip_turn::PathCache cache;
-    skip_turn::Context ctx{0,9,0,-1,1,17,8,true,false,true,false,false,true,true,1,1};
+    SkipTurn::FormationState group{formation,{2,2}, {}};
+    GameCore::Pathfinder::ResultNodeArray cache;
+    SkipTurn::Context ctx{0,9,0,-1,1,17,8,true,false,true,false,false,true,true,1,1};
     ctx.map = &map;
-    ctx.adjacent_cost = [](const Map::Plot&) { return 1; };
-    skip_turn::Operations ops;
+    ctx.adjacent_cost = [](const GameCore::Map::IInstance::Plot&) { return 1; };
+    SkipTurn::Operations ops;
     ops.location = group.location;
-    ops.queue.emplace_back(skip_turn::Operation{17});
-    skip_turn::Manager manager{unit, ops, &cache, ctx, f, &group};
+    ops.queue.emplace_back(SkipTurn::Operation{17});
+    GameCore::Unit::Operations::Manager manager{unit, ops, &cache, ctx, f, &group};
     std::vector roster{&manager};
     f.automation[0] = &roster;
     s.DoAutomation(0, f);
@@ -1943,8 +1942,8 @@ void test_unit_automation() {
 }
 
 void test_live_unit_orders() {
-    using namespace c6;
-    namespace ops = skip_turn;
+    using namespace Simulation;
+    namespace ops = SkipTurn;
     struct Host final : Fixture, ops::Effects, NotificationEffects {
         owner_tests::Fixture units;
         std::vector<unsigned> attempts, starts;
@@ -1969,15 +1968,15 @@ void test_live_unit_orders() {
         }
         void ProcessPending() override {}
         void UpdateEndTurnBlockingState(Id) override {}
-        void Added(Id, const Notification& record) override {
+        void Added(Id, const GameCore::Reporting::Notification::Instance& record) override {
             if (!record.promotion) return;
             check(record.added_turn == 9 && !record.automatic && record.promotion->units.size() == 1,
                   "first manual promotion attached after adding the unit");
             ++notices;
             on_add();
         }
-        void Activated(Id, const Notification&, bool) override {}
-        void Dismissed(Id, const Notification&) override {}
+        void Activated(Id, const GameCore::Reporting::Notification::Instance&, bool) override {}
+        void Dismissed(Id, const GameCore::Reporting::Notification::Instance&) override {}
         void LocalBlockingChanged(Id, Id) override {}
     } host;
     auto& f = host.units;
@@ -1986,11 +1985,11 @@ void test_live_unit_orders() {
     turns.turn = 9;
     auto& player = turns.players[0];
     player = human;
-    city_transfer::World world{f.cities};
-    city_transfer::Player owner{world, 0};
-    city_transfer::Roster roster{owner};
+    CityTransfer::World world{f.cities};
+    CityTransfer::Player owner{world, 0};
+    CityTransfer::Roster roster{owner};
     f.grants.experience = f.transfer.experience;
-    NotificationManager notices;
+    GameCore::Reporting::Notification::Manager notices;
     TurnNotifications pending{notices, host};
     const AutoDecision definitions[]{{DecisionType::PromoteUnit, 2, false, false, false},
                                      {DecisionType::CommandUnits, 3, false}};
@@ -1999,17 +1998,17 @@ void test_live_unit_orders() {
     host.notifications[0] = &pending;
     UnitStart live;
     live.Bind(roster, host);
-    const unit_operations::Definitions operations({{ops::skip_hash}});
-    unit_operations::Registry registry(operations);
+    const UnitOperations::Definitions operations({{ops::skip_hash}});
+    UnitOperations::Registry registry(operations);
     registry.Initialize();
-    check(ops::SkipTurn::Register(registry), "register queued operation");
+    check(GameCore::Unit::Operations::SkipTurn::Register(registry), "register queued operation");
     struct Member {
-        initialization::StartingUnit& unit;
+        GameCore::Unit::Instance& unit;
         TurnUnit record;
         ops::Context context;
         ops::FormationState formation;
-        ops::Manager manager;
-        Member(Host& host, UnitStart& live, const unit_operations::Registry& registry, PlotCoord plot)
+        GameCore::Unit::Operations::Manager manager;
+        Member(Host& host, UnitStart& live, const UnitOperations::Registry& registry, PlotCoord plot)
             : unit(*host.units.grants.InitUnit(0, owner_tests::warrior, plot)),
               record{host.units.moving(unit), unit.health, unit.operations},
               context{0,unit.id,0,-1,8,-1,-1,true,true,true,false,false,true,true,1,1},
@@ -2017,7 +2016,7 @@ void test_live_unit_orders() {
               manager{record.movement, unit.operations, &formation.formation.cache, context, host, &formation} {
             registry.Bind(context);
             context.map = &host.units.map;
-            context.adjacent_cost = [](const Map::Plot&) { return 1; };
+            context.adjacent_cost = [](const GameCore::Map::IInstance::Plot&) { return 1; };
             unit.processed_turn = true;
             record.movement.activity = ops::awake;
             record.movement.remaining_q8 = 0;
@@ -2030,17 +2029,17 @@ void test_live_unit_orders() {
     auto& a = first.unit;
     auto& b = second.unit;
     host.veto = b.id;
-    unit_operations::Cache cache{registry, {}, {}, [&](Id owner, unsigned id) -> ops::Manager* {
+    UnitOperations::Cache cache{registry, {}, {}, [&](Id owner, unsigned id) -> GameCore::Unit::Operations::Manager* {
         return owner == 0 && live.roster->units.contains(id) ? &live.Actor(id).operations : nullptr;
     }};
-    messages::Manager messages;
+    Messages::Manager messages;
     messages.Initialize();
     messages.BindUnitOperations(cache, [](Id id) { return id == 0; });
     const auto enqueue = [&](const Member& target) {
-        const auto request = ops::SkipTurn::MakeRequest(target.context);
-        const ops::UnitOperation message{0, target.unit.id, request, ops::InsertMode::append};
+        const auto request = GameCore::Unit::Operations::SkipTurn::MakeRequest(target.context);
+        const GameCore::Messages::UnitOperation message{0, target.unit.id, request, ops::InsertMode::append};
         std::ostringstream packet;
-        message_stream::PutInBuffer(packet, unit_operations::Codec{registry}, message);
+        MessageStream::PutInBuffer(packet, UnitOperations::Codec{registry}, message);
         messages.QueueMessage(0, packet.str());
     };
     enqueue(second);
@@ -2062,7 +2061,7 @@ void test_live_unit_orders() {
     turns.DoTurnActivate(0, host);
     const auto type = static_cast<unsigned>(DecisionType::PromoteUnit);
     auto* promotion = notices.FindType(type, 0);
-    check(promotion && promotion->promotion->units == std::vector<NotificationTarget>{{0,1,a.id},{0,1,b.id}} &&
+    check(promotion && promotion->promotion->units == std::vector<GameCore::Player::ComponentID>{{0,1,a.id},{0,1,b.id}} &&
           !a.processed_turn && !b.processed_turn && !b.operations.timer && !f.xp(b).notify_needed &&
           !live.actors.at(a.id).can_promote && f.xp(a).can_promote && host.notices == 1 &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u && !f.map_rng.calls,
@@ -2079,30 +2078,30 @@ void test_live_unit_orders() {
     check(player.blocking_state == 0x0169297f && host.notices == 1 && f.gameplay.calls == 1 &&
           f.gameplay.seed == 2588401304u && !f.map_rng.calls, "only interrupted unit blocks completion");
 
-    unit_commands::Manager commands;
+    GameCore::XP2::Unit::Commands::Manager commands;
     commands.Initialize();
     ops::MoveServices moves{roster.grants.movement, roster};
     second.manager.moves = &moves;
-    unit_commands::Promotions award{f.xp(b), f, 50, live.find_promotion};
-    unit_commands::Actor recipient{second.manager, b, &award, &turns};
-    unit_commands::Cache command_cache{commands, [&](Id owner, unsigned id) {
+    UnitCommands::Promotions award{f.xp(b), f, 50, live.find_promotion};
+    UnitCommands::Actor recipient{second.manager, b, &award, &turns};
+    GameCore::Cache::Unit::Manager command_cache{commands, [&](Id owner, unsigned id) {
         return owner == 0 && id == b.id ? &recipient : nullptr;
     }, {}, {}, {}};
-    const std::array<unsigned, 1> promotions{initialization::MakeHash("PROMOTION_BATTLECRY")};
-    unit_commands::Codec codec{commands, promotions};
+    const std::array<unsigned, 1> promotions{GameCore::Utilities::MakeHash("PROMOTION_BATTLECRY")};
+    UnitCommands::Codec codec{commands, promotions};
     messages.BindUnitCommands(codec, command_cache);
-    unit_commands::Request choice;
-    check(unit_commands::Promote::MakeRequests(commands, 0, choice), "external promotion request");
-    unit_commands::UnitCommand order;
+    GameCore::Unit::Commands::Request choice;
+    check(GameCore::Unit::Commands::Promote::MakeRequests(commands, 0, choice), "external promotion request");
+    GameCore::Messages::UnitCommand order;
     order.Init(0, b.id, choice);
-    messages.QueueMessage(0, messages::Encode(order, codec));
-    messages.QueueMessage(0, messages::Encode(order, codec));
+    messages.QueueMessage(0, Messages::Encode(order, codec));
+    messages.QueueMessage(0, Messages::Encode(order, codec));
     check(!f.xp(b).HasPromotion(0) && promotion->promotion->units.size() == 2,
           "selection deferred until message delivery");
     messages.ProcessMessages();
     check(f.xp(b).HasPromotion(0) && f.xp(b).GetLevel() == 2 && !f.xp(b).can_promote &&
           !second.record.movement.CanMove() && f.xp(a).can_promote &&
-          promotion->promotion->units == std::vector<NotificationTarget>{{0,1,a.id}} &&
+          promotion->promotion->units == std::vector<GameCore::Player::ComponentID>{{0,1,a.id}} &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u && !f.map_rng.calls,
           "selected unit removed from live group, duplicate rejected without RNG");
     turns.UpdateEndTurnBlockingState(0, host);
@@ -2128,15 +2127,15 @@ void test_live_unit_orders() {
 }
 
 void test_unit_and_trade_upkeep() {
-    using namespace c6;
-    struct OperationsHost final : skip_turn::Effects {
+    using namespace Simulation;
+    struct OperationsHost final : SkipTurn::Effects {
         std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
-        void Send(Id, movement::Id, skip_turn::Event) override {}
+        void Send(Id, Simulation::Movement::Id, SkipTurn::Event) override {}
         void ProcessPending() override {}
         void UpdateEndTurnBlockingState(Id) override {}
     } signals;
-    const Map map{6, 4, false, false};
-    trade::Manager trade{map};
+    const GameCore::Map::IInstance map{6, 4, false, false};
+    GameCore::Trade::Manager trade{map};
     trade.temporary.resize(2);
     World world;
     world.manager.trade = &trade;
@@ -2153,13 +2152,13 @@ void test_unit_and_trade_upkeep() {
     unit.operations.timer = 8;
     unit.human = true;
     host.processed[3] = true;
-    skip_turn::Context context{};
-    skip_turn::Manager operations{unit.movement, unit.operations, nullptr, context, signals};
+    SkipTurn::Context context{};
+    GameCore::Unit::Operations::Manager operations{unit.movement, unit.operations, nullptr, context, signals};
     UnitStart start;
     start.actors.emplace(3, UnitStartActor{unit, operations, true, true});
     host.manager.unit_start = &start;
-    PromoteUnit notice;
-    start.find_promotion = [](Id) -> PromoteUnit* { return nullptr; };
+    GameCore::Reporting::Notification::PromoteUnit notice;
+    start.find_promotion = [](Id) -> GameCore::Reporting::Notification::PromoteUnit* { return nullptr; };
     start.create_promotion = [&](Id) { return &notice; };
     start.send_promotion = [&](Id id, auto& record) {
         check(id == 4 && record.GetTarget().id == 3 && unit.operations.timer == 0 &&
@@ -2168,13 +2167,13 @@ void test_unit_and_trade_upkeep() {
         host.visits.emplace_back("promotion");
     };
 
-    research::GameTechs science;
-    research::PlayerTechs techs{science};
-    civics::GameCulture civic_rules;
-    civics::PlayerCulture culture{civic_rules};
-    influence::PlayerInfluence influence;
-    Treasury treasury{4};
-    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 0, 100}}};
+    GameCore::Game::Techs science;
+    GameCore::Player::Techs techs{science};
+    GameCore::Game::Culture civic_rules;
+    GameCore::Player::Culture culture{civic_rules};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Treasury treasury{4};
+    GameCore::Player::Resources stock{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 0, 100}}};
     stock.Stock()[0].amounts[0] = 1;
     PlayerUpkeep upkeep{science, techs, treasury, civic_rules, culture, influence, stock};
     host.manager.upkeep = &upkeep;
@@ -2212,7 +2211,7 @@ void test_unit_and_trade_upkeep() {
 }
 
 void test_ai_scheduler() {
-    using namespace c6;
+    using namespace Simulation;
     struct Bound final : Fixture {
         void ReportTurn(TurnReport report) override { reports.push_back(report); }
     } f;
@@ -2220,7 +2219,7 @@ void test_ai_scheduler() {
     f.world = &world.manager;
     Activation host;
     host.player.civilization_level = 0xd959ec24;
-    AIControl ai;
+    GameCore::AI::Control::Manager ai;
     host.manager.ai_control = &ai;
     f.managers[63] = &host.manager;
     auto& s = f.state;
@@ -2234,9 +2233,9 @@ void test_ai_scheduler() {
     check(s.GetPlayersToProcess(f).empty() && inactive == 1 && p.turn_updates == 0 &&
           host.steps.empty(), "inactive processing consumes the flag without a player update");
     p.active = p.needs_activation_event = p.first_activation = true;
-    FreeCitiesManager cities;
+    GameCore::FreeCities::Manager cities;
     std::vector<int> priorities;
-    ai.listeners = {AIControl::Listener{[&](int priority, bool first, Random& stream) {
+    ai.listeners = {GameCore::AI::Control::Manager::Listener{[&](int priority, bool first, GameCore::Random& stream) {
         check(first && ai.GetPlayer() == 63 && !ai.human && &stream == &world.manager.gameplay &&
               host.steps.back() == ActivationStep::update_influence_map, "AI binding and order");
         priorities.push_back(priority);
@@ -2256,21 +2255,21 @@ void test_ai_scheduler() {
     check(!f.GetAccumulatedTurnTime() && f.ai_turns == 2, "count survives time reset");
 }
 
-struct EraHost : c6::initialization::Effects, c6::influence::EnvoyEffects {
+struct EraHost : Simulation::Initialization::Effects, Simulation::Influence::EnvoyEffects {
     Id received = 0;
     std::vector<Id> eras;
-    void Run(c6::initialization::Step step, Id player, Id arg) override {
-        if (step == c6::initialization::Step::player_era_signal && !player) eras.push_back(arg);
+    void Run(Simulation::Initialization::Step step, Id player, Id arg) override {
+        if (step == Simulation::Initialization::Step::player_era_signal && !player) eras.push_back(arg);
     }
     bool AIActive() const override { return false; }
     unsigned ComponentCount() const override { return 0; }
     Id EngineLocalPlayer() const override { return -1; }
     Id HistoricalAgenda(Id) const override { return -1; }
-    void SelectRandomAgendas(const c6::initialization::RandomAgenda&, Id) override {}
-    c6::initialization::Script ResolveScriptPath() override { return c6::initialization::Script::missing; }
+    void SelectRandomAgendas(const Simulation::Initialization::RandomAgenda&, Id) override {}
+    Simulation::Initialization::Script ResolveScriptPath() override { return Simulation::Initialization::Script::missing; }
     bool GenerateRandomMap() override { return false; }
     bool AssignStartingPositions() override { return false; }
-    void ReportError(c6::initialization::Error, unsigned) override {}
+    void ReportError(Simulation::Initialization::Error, unsigned) override {}
     Id GetSuzerain(Id) const override { return -1; }
     Id GetTokensReceived(Id, Id) const override { return received; }
     Id GetVirtualTokensReceived(Id, Id) const override { return 0; }
@@ -2285,23 +2284,23 @@ struct EraHost : c6::initialization::Effects, c6::influence::EnvoyEffects {
 };
 
 void test_era_quest_trade() {
-    using namespace c6;
+    using namespace Simulation;
     World w;
     auto& m = w.manager;
     EraHost effects;
-    initialization::Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config.start_era = 0x3000;
     config.eras = {{0x3000, 0}, {0x4000, 1}};
     config.start_eras = {{0x3000, -4000}};
     config.turn_from_date = [](auto...) { return 1; };
-    initialization::Initializer game{config, w.f.state, m.gameplay, w.f.game.map, effects};
+    Initialization::Initializer game{config, w.f.state, m.gameplay, w.f.game.map, effects};
     game.lists.majors = {0};
-    great_people::GreatPeople people;
+    GameCore::Game::GreatPeople people;
     people.eras = {{0,0}, {1,0}};
-    research::GameTechs science;
-    civics::GameCulture culture;
-    score::Eras scores;
-    eras::GameEras ages{game, people, science, culture, scores};
+    GameCore::Game::Techs science;
+    GameCore::Game::Culture culture;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, science, culture, scores};
     ages.durations = {{2,2}, {2,2}};
     ages.rules.countdown = 1;
     ages.Reset();
@@ -2314,10 +2313,10 @@ void test_era_quest_trade() {
     check(m.congress.era == 0 && m.congress.segments.disabled[1] &&
           std::ranges::find(w.f.trace, "eras") == w.f.trace.end(), "initial era before Congress");
     scores.ChangeEraScore(0, 35, 0);
-    influence::PlayerInfluence influence;
-    influence::Player major{0, true, influence::CivilizationLevel{true, false}};
-    influence::Player minor{1, true, influence::CivilizationLevel{false, true}};
-    quests::Manager missions{m.quests, m.gameplay, effects};
+    GameCore::Player::Influence influence;
+    Influence::Player major{0, true, Influence::CivilizationLevel{true, false}};
+    Influence::Player minor{1, true, Influence::CivilizationLevel{false, true}};
+    GameCore::Quests::Manager missions{m.quests, m.gameplay, effects};
     m.quest_manager = &missions;
     missions.players[0].quests.Initialize(major, true);
     missions.players[1].quests.Initialize(minor, true);
@@ -2325,9 +2324,9 @@ void test_era_quest_trade() {
     missions.players[0].met.set(1);
     missions.players[1].met.set(0);
     missions.ever_alive = {1, 0};
-    missions.Initialize({quests::Kind::trade_route});
+    missions.Initialize({Quests::Kind::trade_route});
     ages.effects.era_changed = [&](Id previous, Id next) {
-        check(previous == 0 && next == 1 && missions.era_signal == quests::EraSignal::game &&
+        check(previous == 0 && next == 1 && missions.era_signal == Quests::EraSignal::game &&
               ages.HasGoldenAge(0), "ages calculated before quest signal");
         missions.OnGameEraChanged(previous, next);
     };
@@ -2338,21 +2337,21 @@ void test_era_quest_trade() {
           culture.current_era == 1 && science.current_era == 1 && m.gameplay.calls == 1 &&
           m.quests.current.size() == 1 && m.quests.current[0].started == 3,
           "single era change shares gameplay stream and opens Congress");
-    Map map{8, 6, false, false};
-    trade::Manager routes{map};
+    GameCore::Map::IInstance map{8, 6, false, false};
+    GameCore::Trade::Manager routes{map};
     m.trade = &routes;
     routes.turn = 3;
-    trade::CityID from{0,1}, to{1,2};
+    Trade::CityID from{0,1}, to{1,2};
     routes.cities = {{from,0}, {to,2}};
     routes.players[0].capacity = 1;
     routes.players[0].met.insert(1);
     routes.players[0].revealed = {0,1,2};
     routes.players[1].met.insert(0);
     routes.base_range = 8;
-    routes.effects.started = [&](const trade::Route& r) {
+    routes.effects.started = [&](const GameCore::Trade::Route& r) {
         missions.OnTradeRouteStarted(r.origin.owner, r.destination.owner);
     };
-    trade::Unit trader{{0,7},0};
+    GameCore::Unit::Trade trader{{0,7},0};
     check(!routes.StartRoute(trader, from, to, 4) && effects.received == 0 &&
           routes.StartRoute(trader, from, to, -1) && effects.received == 1 &&
           m.quests.current[0].completed == 3 && m.quests.completed.empty(),
@@ -2364,24 +2363,24 @@ void test_era_quest_trade() {
 }
 
 void test_power_upkeep() {
-    using namespace c6;
-    research::GameTechs science;
-    research::PlayerTechs techs{science};
-    civics::GameCulture civic_rules;
-    civics::PlayerCulture culture{civic_rules};
-    Treasury treasury{0};
-    influence::PlayerInfluence influence;
-    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 2, 50}}};
+    using namespace Simulation;
+    GameCore::Game::Techs science;
+    GameCore::Player::Techs techs{science};
+    GameCore::Game::Culture civic_rules;
+    GameCore::Player::Culture culture{civic_rules};
+    GameCore::Player::Treasury treasury{0};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 2, 50}}};
     PlayerUpkeep upkeep{science, techs, treasury, civic_rules, culture, influence, stock};
     ResourceClimate climate;
     climate.definitions[0] = {4, 3};
-    CityPower city{.required_q8=256, .required_from_modifiers_q8=256};
-    CityBuildings buildings{{{0}}};
-    CityBuildQueue queue;
+    GameCore::City::Power city{.required_q8=256, .required_from_modifiers_q8=256};
+    GameCore::City::Buildings buildings{{{0}}};
+    GameCore::City::BuildQueue queue;
     PowerRules rules;
     PowerCity cities[]{{{0, 7}, 0, city, {buildings, queue, rules}}};
     PowerPlant plants[]{{0, 0, 0}};
-    Map map{6, 4, false, false};
+    GameCore::Map::IInstance map{6, 4, false, false};
     PowerNetwork power{0, climate, cities, plants, &map};
     RegionalDistrict district;
     power.district = [&](int) { return &district; };
@@ -2398,7 +2397,7 @@ void test_power_upkeep() {
 }
 
 void test_managed_upkeep() {
-    using namespace c6;
+    using namespace Simulation;
     using Kind = ResourceOwnership;
     struct Host final : Activation {
         BuildingResourceCost building{0, 1, false};
@@ -2426,37 +2425,37 @@ void test_managed_upkeep() {
         }
     } host;
 
-    research::GameTechs science;
+    GameCore::Game::Techs science;
     science.definitions = {{5}};
     science.nodes = {{0}};
-    research::PlayerTechs techs{science};
+    GameCore::Player::Techs techs{science};
     techs.queue = {0};
     techs.overflow_q8 = 44;
-    civics::GameCulture civics;
+    GameCore::Game::Culture civics;
     civics.definitions = {{6}};
     civics.nodes = {{0}};
-    c6::civics::PlayerCulture culture{civics};
+    GameCore::Player::Culture culture{civics};
     culture.queue = {0};
-    Treasury treasury{0};
-    CityGold gold[]{{.yield_q8 = 768}};
-    influence::PlayerInfluence influence;
+    GameCore::Player::Treasury treasury{0};
+    GameCore::City::Gold gold[]{{.yield_q8 = 768}};
+    GameCore::Player::Influence influence;
     influence.base_points_per_turn_q8 = 256;
-    PlayerResources resources{Economic{100}, {ResourceConsumption{true, 0, 2, 50}}};
+    GameCore::Player::Resources resources{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 2, 50}}};
     const ResourcePlot mine[]{{.visible_resource = 0, .compatible_improvement = true}};
     const ResourceCity cities[]{{mine}};
     PlayerUpkeep upkeep{science, techs, treasury, civics, culture, influence, resources};
     techs.SetScienceRateChange(256);
     upkeep.gold.cities = gold;
-    Treasury partner{1};
+    GameCore::Player::Treasury partner{1};
     TreasuryInputs partner_gold;
-    PlayerResources partner_stock{Economic{100}, {}};
-    deals::Context context;
-    context.players.emplace(0, deals::Player{treasury, upkeep.gold, resources});
-    context.players.emplace(1, deals::Player{partner, partner_gold, partner_stock});
-    deals::Manager manager{context};
+    GameCore::Player::Resources partner_stock{Economic{100}, {}};
+    Deals::Context context;
+    context.players.emplace(0, Deals::Player{treasury, upkeep.gold, resources});
+    context.players.emplace(1, Deals::Player{partner, partner_gold, partner_stock});
+    GameCore::Diplomacy::Deal::Manager manager{context};
     auto deal = manager.CreateDeal(0, 1);
     deal->id = 17;
-    deal->Append<deals::Gold>(0, 1, 1, 1);
+    deal->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 1, 1);
     deal->Enact();
     manager.AddDeal(std::move(deal));
     context.turn = 1;
@@ -2466,15 +2465,15 @@ void test_managed_upkeep() {
         check(culture.progress_q8[0] == 0, "culture preceded deals");
         upkeep.culture_turn.yield.tokens_q8 = 19;
     };
-    quests::PlayerQuests quests;
+    GameCore::Player::Quests quests;
     upkeep.quests = &quests;
     upkeep.deals.emplace(manager, 0);
     const int city_culture[] = {256};
     upkeep.turn = -1;
     upkeep.culture_turn.yield.cities_q8 = city_culture;
-    std::vector<civics::Report> culture_reports;
+    std::vector<Simulation::Civics::Report> culture_reports;
     upkeep.culture_turn.report = [&](auto report, int) { culture_reports.push_back(report); };
-    upkeep.influence_context.owner = {0, true, influence::CivilizationLevel{true, false}};
+    upkeep.influence_context.owner = {0, true, Influence::CivilizationLevel{true, false}};
     upkeep.influence_context.cities = 1;
     upkeep.resource_cities = cities;
     upkeep.building_costs = {&host.building, 1};
@@ -2487,38 +2486,38 @@ void test_managed_upkeep() {
     } f;
     f.state.turn = 17;
     EraHost era_effects;
-    initialization::Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config.eras = {{0x3000, 0}, {0x4000, 1}};
-    initialization::Initializer game{config, f.state, f.game.gameplay, f.game.map, era_effects};
-    great_people::GreatPeople people;
+    Initialization::Initializer game{config, f.state, f.game.gameplay, f.game.map, era_effects};
+    GameCore::Game::GreatPeople people;
     people.eras = {{0,0}, {1,0}};
-    score::Eras scores;
-    eras::GameEras ages{game, people, science, civics, scores};
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, science, civics, scores};
     ages.Reset();
     ages.players[0].techs = &techs;
     ages.players[0].culture = &culture;
     ages.SetCurrentEra(1, 17);
     ages.SetGoldenAge(0, true);
-    eras::PlayerEras era{ages, 0};
+    GameCore::Player::Eras era{ages, 0};
     host.manager.player_eras = &era;
-    diplomacy::Manager sessions;
+    GameCore::Diplomacy::Manager sessions;
     f.diplomacy = &sessions;
-    diplomacy::PlayerDiplomacy relations;
+    GameCore::Player::Diplomacy relations;
     relations.player = 0;
     relations.manager = &sessions;
     relations.alive_majors = {0, 1};
-    diplomacy::PlayerDiplomacy opponent;
+    GameCore::Player::Diplomacy opponent;
     opponent.player = 1;
-    diplomacy::DiplomaticRelations table{2};
+    GameCore::Game::DiplomaticRelations table{2};
     table.players[0] = &relations;
     table.players[1] = &opponent;
-    deals::Treaties treaties{table, {}, {}, relations.alive_majors};
+    Deals::Treaties treaties{table, {}, {}, relations.alive_majors};
     context.treaties = &treaties;
-    diplomacy::WarContext wars{context};
-    diplomacy::ProposalEffects proposals{wars};
-    diplomacy::DiplomaticActions actions{sessions, proposals};
+    Diplomacy::WarContext wars{context};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomaticActions actions{sessions, proposals};
     actions.Bind();
-    treaties.SetAtWar(context, 0, 1, int(diplomacy::war::formal));
+    treaties.SetAtWar(context, 0, 1, int(Diplomacy::War::formal));
     relations.promises[1][123].turn = 10;
     relations.AddIncursionData(1, 123, -34);
     wars.promise_kept = [&](int owner, int other, unsigned type) {
@@ -2530,18 +2529,18 @@ void test_managed_upkeep() {
     relations.decay_war = 2;
     relations.weariness[1] = 7;
     upkeep.diplomacy = &relations;
-    congress::Player delegate{};
+    GameCore::Player::Congress delegate{};
     delegate.id = 0;
     delegate.victory_points_q8 = 767;
     upkeep.congress = &delegate;
     delegate.favor = 5;
-    stats::Stats statistics{treasury, delegate};
+    GameCore::Player::Stats statistics{treasury, delegate};
     statistics.ChangeScienceVictoryPointsPerTurn(128);
     upkeep.stats = &statistics;
-    PlayerEspionage spies{.owner = 0};
+    GameCore::Player::Espionage spies{.owner = 0};
     spies.sources = {{{1,2},17}, {{1,3},18}};
     std::vector<unsigned> notices;
-    spies.notify = [&](Id id, const Notification& event) {
+    spies.notify = [&](Id id, const GameCore::Reporting::Notification::Instance& event) {
         check(!id && delegate.reported_points == 2 && spies.sources.size() == 1 &&
               resources.GetResourceAmount(0, Kind::Owned) == 0, "spy checks between Congress and resource extraction");
         notices.push_back(event.type);
@@ -2579,8 +2578,8 @@ void test_managed_upkeep() {
           resources.GetResourceAmount(0, Kind::Owned) == 1,
           "first activation should run each manager exactly once");
     check(culture.completed_this_turn && culture_reports.size() >= 2 &&
-          culture_reports[culture_reports.size()-2] == civics::Report::choose_civic &&
-          culture_reports.back() == civics::Report::culture_turn,
+          culture_reports[culture_reports.size()-2] == Simulation::Civics::Report::choose_civic &&
+          culture_reports.back() == Simulation::Civics::Report::culture_turn,
           "activation applies the new golden age and delivers civic reports");
     check(!manager.PlayersHaveDeal(0, 1) && upkeep.gold.deal_items.empty() &&
           partner_gold.deal_items.empty(), "expired payments must leave both ledgers");
@@ -2592,7 +2591,7 @@ void test_managed_upkeep() {
     units.owner = &host;
     auto& unit = units.add(5);
     unit.health.damage = 30;
-    unit.movement.activity = skip_turn::hold;
+    unit.movement.activity = SkipTurn::hold;
     host.manager.unit_end = &units;
     host.manager.city_end = &city_end;
     host.cities.at(5).just_conquered_from = 7;
@@ -2613,13 +2612,13 @@ void test_managed_upkeep() {
           unit.health.damage == 30, "upkeep ran at the wrong boundary");
     host.manager.DoEndTurn(1);
     check(host.steps == std::vector<ActivationStep>{ActivationStep::deactivate_ai_control} &&
-          unit.health.damage == 20 && unit.movement.activity == skip_turn::awake &&
+          unit.health.damage == 20 && unit.movement.activity == SkipTurn::awake &&
           city_end.damage[2] == 4 && !culture.completed_this_turn &&
           culture.completed_civic == 0, "bound unit, city and culture end path");
 }
 
 void test_barbarian_activation() {
-    using enum c6::ActivationStep;
+    using enum Simulation::ActivationStep;
     for (bool change : {false, true}) {
         Activation a;
         a.change_level = change;
@@ -2631,7 +2630,7 @@ void test_barbarian_activation() {
         a.player.units[1].eligible_to_heal = true;
         check(a.manager.IsBarbarian(), "barbarian level");
         a.manager.DoTurnActivate(true);
-        std::vector<c6::ActivationStep> expected{
+        std::vector<Simulation::ActivationStep> expected{
             begin_signal, eras, forced_unit_rebase, improvement_captures};
         if (change) {
             expected.insert(expected.end(), {resource_maintenance, resource_notifications,
@@ -2686,7 +2685,7 @@ void test_player_predicates() {
 }
 
 void test_player_processor_stream() {
-    Processor source;
+    GameCore::Phase::Processor source;
     source.players[63].needs_activation_event = true;
     source.players[4].first_activation = true;
     source.players[9].needs_activation = true;
@@ -2711,7 +2710,7 @@ void test_player_processor_stream() {
     bytes[1160] = 1;
     check(out.str() == bytes, "player version, column order, widths and unallocated slots");
 
-    Processor loaded;
+    GameCore::Phase::Processor loaded;
     loaded.players[5] = human;
     loaded.players[5].active = true;
     loaded.players[5].simultaneous = true;
@@ -2775,9 +2774,9 @@ void test_segment_stream() {
 }
 
 void test_phase_processor_stream() {
-    using namespace c6;
-    constexpr auto a = TurnSegment::single_player, b = world::Congress::regular;
-    Processor saved;
+    using namespace Simulation;
+    constexpr auto a = GameCore::Definition::TurnSegment::single_player, b = world::Congress::regular;
+    GameCore::Phase::Processor saved;
     saved.phase = 1;
     saved.phase_time_limit = -2;
     saved.last_valid_phase = a;
@@ -2789,20 +2788,20 @@ void test_phase_processor_stream() {
     const std::string bytes("\3\0\0\0\1\0\0\0\xfe\xff\xff\xff\2\0\0\0"
                             "\x7b\x65\x80\xf9\0\x7b\x66\x2a\xb5\1\x7b\x65\x80\xf9", 30);
     check(out.str() == bytes && !saved.segments.disabled[1], "phase v3 writes live flags and last hash");
-    initialization::Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config.game_mode = 0xe75806e8;
     config.network_phase_type = 42;
-    TurnPhase later{TurnPhase::simultaneous, b, TurnSegment{b}, 42, 9};
-    TurnPhase earlier{TurnPhase::dynamic, a, TurnSegment{a}, 42, -1};
-    config.phase_definitions = std::vector<TurnPhase>{later, {}, earlier};
-    Processor loaded;
+    GameCore::Definition::TurnPhase later{GameCore::Definition::TurnPhase::simultaneous, b, GameCore::Definition::TurnSegment{b}, 42, 9};
+    GameCore::Definition::TurnPhase earlier{GameCore::Definition::TurnPhase::dynamic, a, GameCore::Definition::TurnSegment{a}, 42, -1};
+    config.phase_definitions = std::vector<GameCore::Definition::TurnPhase>{later, {}, earlier};
+    GameCore::Phase::Processor loaded;
     loaded.segments = {{{a, 1}, {b, 0}}, {}};
     live.manager.congress.segments.disabled[1] = false;
     std::istringstream current(bytes + '!');
     loaded.ReadPhaseProcessor(current, config, &live.manager);
     check(current.get() == '!' && loaded.phase == 1 && loaded.phase_time_limit == -2 &&
-          loaded.GetPhaseTurnMode() == TurnPhase::simultaneous &&
-          loaded.phases == std::vector<TurnPhase>{earlier, later} && loaded.last_valid_phase == 1 &&
+          loaded.GetPhaseTurnMode() == GameCore::Definition::TurnPhase::simultaneous &&
+          loaded.phases == std::vector<GameCore::Definition::TurnPhase>{earlier, later} && loaded.last_valid_phase == 1 &&
           loaded.segments.disabled == std::vector<bool>{true, false} &&
           live.manager.congress.segments.disabled[1], "reload resolves the new catalog and live flags");
     std::ostringstream remapped;
@@ -2824,13 +2823,13 @@ void test_phase_processor_stream() {
     config.game_mode = 0x0c67cee3;
     loaded.ReadPhaseProcessor(v1, config, &live.manager);
     check(v1.get() == '!' && loaded.last_valid_phase == 30 && !loaded.segments.disabled[0] &&
-          live.manager.congress.segments.disabled[1] && loaded.phases == std::vector<TurnPhase>{{}},
+          live.manager.congress.segments.disabled[1] && loaded.phases == std::vector<GameCore::Definition::TurnPhase>{{}},
           "phase v1 preserves both flag stores but rebuilds definitions");
 }
 
 void test_processor_stream() {
-    c6::initialization::Configuration config;
-    Processor saved;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor saved;
     saved.last_initial_ai[0] = 0x12345678;
     saved.last_initial_ai[63] = 15;
     std::swap(saved.turn_order[1], saved.turn_order[63]);
@@ -2849,7 +2848,7 @@ void test_processor_stream() {
           bytes[264] == 63 && bytes[512] == 1 &&
           bytes.substr(516, 7) == std::string("\x47\0\0\0\1\0\1", 7),
           "game v2 timestamps, order, flags and nested records");
-    Processor loaded;
+    GameCore::Phase::Processor loaded;
     loaded.new_game = false;
     loaded.needs_update = true;
     loaded.local_player = 8;
@@ -2880,26 +2879,26 @@ void test_processor_stream() {
 }
 
 void test_initialize_post_load() {
-    using namespace c6;
+    using namespace Simulation;
     using enum TurnReport::Type;
     struct Load : Fixture {
         std::size_t reports_at_change = 0;
         unsigned changes = 0;
-        void ReportLastTurnPhaseType(std::uint32_t event, initialization::Configuration& config) override {
+        void ReportLastTurnPhaseType(std::uint32_t event, GameCore::Configuration::Game::Instance& config) override {
             check(event == 0x2e6f8494 && config.GetLastTurnPhaseType() == config.GetTurnPhaseType(),
                   "configuration event follows last phase assignment");
             reports_at_change = reports.size();
             ++changes;
         }
     } f;
-    initialization::Configuration config;
+    GameCore::Configuration::Game::Instance config;
     check(config.GetLastTurnPhaseType() == UINT32_MAX, "absent last phase type");
-    config.SetLastTurnPhaseType(TurnPhase::local);
-    check(config.GetLastTurnPhaseType() == TurnPhase::local, "stored last phase type");
+    config.SetLastTurnPhaseType(GameCore::Definition::TurnPhase::local);
+    check(config.GetLastTurnPhaseType() == GameCore::Definition::TurnPhase::local, "stored last phase type");
     auto& p = f.state;
     p.phase = 0;
     p.new_game = false;
-    p.phases[0].mode = TurnPhase::dynamic;
+    p.phases[0].mode = GameCore::Definition::TurnPhase::dynamic;
     p.alive_order = {5, 6, 3, 1, 0, 2, 62, 63};
     for (Id id : {2, 3, 5, 6}) p.players[id] = human;
     for (Id id : {5, 3, 1, 62}) p.players[id].active = true;
@@ -2938,13 +2937,13 @@ void test_initialize_post_load() {
     p.InitializePostLoad(config, f);
     check(!p.players[2].needs_activation && f.changes == 3, "cloud requires a sequential anchor");
 
-    for (auto flag : {&Processor::new_game, &Processor::advance_turn, &Processor::turn_complete}) {
+    for (auto flag : {&GameCore::Phase::Processor::new_game, &GameCore::Phase::Processor::advance_turn, &GameCore::Phase::Processor::turn_complete}) {
         Load blocked;
         auto& state = blocked.state;
         state.new_game = false;
         state.*flag = true;
         state.phase = 0;
-        state.phases[0].mode = TurnPhase::simultaneous;
+        state.phases[0].mode = GameCore::Definition::TurnPhase::simultaneous;
         state.players[1].needs_activation = true;
         config.SetLastTurnPhaseType(9);
         state.InitializePostLoad(config, blocked);
@@ -2958,14 +2957,14 @@ void test_initialize_post_load() {
     }
 }
 
-void restore_decision(const Processor& before, QueuedTurns& after) {
+void restore_decision(const GameCore::Phase::Processor& before, QueuedTurns& after) {
     std::stringstream data;
     before.Write(data);
-    c6::initialization::Configuration config;
-    config.SetLastTurnPhaseType(c6::TurnPhase::local);
-    config.phase_definitions = std::vector<c6::TurnPhase>{{}};
+    GameCore::Configuration::Game::Instance config;
+    config.SetLastTurnPhaseType(GameCore::Definition::TurnPhase::local);
+    config.phase_definitions = std::vector<GameCore::Definition::TurnPhase>{{}};
     // Instance state, local configuration and the game turn have their own owners.
-    after.state = Processor{};
+    after.state = GameCore::Phase::Processor{};
     after.state.turn = before.turn;
     after.state.local_player = before.local_player;
     for (std::size_t id = 0; id < before.players.size(); ++id) {
@@ -3007,7 +3006,7 @@ void test_restored_handoff() {
 }
 
 void test_external_work() {
-    c6::GlobalAi work;
+    GameCore::AI::GlobalAi work;
     check(!work.IsProcessingAi(), "zero external work");
     work.work_count = -1;
     check(!work.IsProcessingAi(), "signed negative work count");
@@ -3058,7 +3057,7 @@ void test_busy_diplomacy() {
         check(!s.IsAiProcessing(f) && f.calls == prefix, "diplomatic check order and early exit");
     }
 
-    c6::diplomacy::Manager d;
+    GameCore::Diplomacy::Manager d;
     f.diplomacy = &d;
     d.players[0].ai = d.players[1].ai = false;
     d.players[62].ai = d.players[63].ai = true;
@@ -3097,33 +3096,33 @@ void test_busy_diplomacy() {
 }
 
 void test_action_configuration() {
-    c6::initialization::Configuration config;
+    GameCore::Configuration::Game::Instance config;
     config.EditMapConfiguration().SetWorldBuilder(true);
     check(!config.IsWorldBuilderEditor(), "a saved map does not enable the editor");
-    check(!c6::messages::IsWorldBuilderActive(nullptr) &&
-          !c6::messages::IsWorldBuilderActive(&config), "missing or non-editor configuration");
+    check(!Simulation::Messages::IsWorldBuilderActive(nullptr) &&
+          !Simulation::Messages::IsWorldBuilderActive(&config), "missing or non-editor configuration");
     config.world_builder = true;
-    check(c6::messages::IsWorldBuilderActive(&config), "active editor");
+    check(Simulation::Messages::IsWorldBuilderActive(&config), "active editor");
     check(config.IsWorldBuilderEditor(), "editor configuration enabled");
     QueuedTurns f;
     f.autoplay_effects.config = &config;
     check(f.context.IsWorldBuilderActive(), "request sees live editor state");
-    f.context.RequestAction(c6::messages::action::end_turn, 0);
+    f.context.RequestAction(Simulation::Messages::Action::end_turn, 0);
     check(!f.context.HasPendingMessages(), "editor suppresses the broadcast");
     config.world_builder = false;
     f.context.world_builder = true;
     check(!f.context.IsWorldBuilderActive(), "live configuration takes precedence");
-    f.context.RequestAction(c6::messages::action::end_turn, 0);
+    f.context.RequestAction(Simulation::Messages::Action::end_turn, 0);
     check(f.context.HasPendingMessages(), "same request can now queue");
 }
 
 void test_turn_order_queries() {
-    Processor s;
+    GameCore::Phase::Processor s;
     std::swap(s.turn_order[0], s.turn_order[63]);
     check(s.GetPlayerIDForTurnOrder(0) == 63 && s.GetPlayerIDForTurnOrder(63) == 0,
           "turn order lookup at both bounds");
     s.phase = 0;
-    s.phases[0].mode = c6::TurnPhase::dynamic;
+    s.phases[0].mode = GameCore::Definition::TurnPhase::dynamic;
     s.players[63] = s.players[1] = s.players[2] = s.players[3] = human;
     s.players[63].active = true;
     s.players[2].needs_activation = true;
@@ -3150,7 +3149,7 @@ void test_turn_order_queries() {
 }
 
 void test_player_time_limit() {
-    Processor s;
+    GameCore::Phase::Processor s;
     s.phase_time_limit = 60;
     s.phase = 0;
     check(!s.GetPhaseTimeLimitForPlayer(0, false), "no living roster");
@@ -3194,7 +3193,7 @@ void test_first_active_human() {
 }
 
 void test_queued_readiness() {
-    using namespace c6;
+    using namespace Simulation;
     QueuedTurns f;
     auto& s = f.state;
     auto& context = f.context;
@@ -3205,10 +3204,10 @@ void test_queued_readiness() {
     std::swap(s.turn_order[1], s.turn_order[62]);
     s.players[62].major = true;
     f.npc_done = true;
-    diplomacy::Manager sessions;
+    GameCore::Diplomacy::Manager sessions;
     sessions.ever_alive = {0, 1, 62, 63};
-    messages::BindDiplomacy(f.manager, sessions, s, f);
-    const auto response = diplomacy::Delegation::CreateAction(0, 62, true);
+    Messages::BindDiplomacy(f.manager, sessions, s, f);
+    const auto response = GameCore::Diplomacy::Action::SetDelegation::CreateAction(0, 62, true);
     sessions.actions.push_back(response);
     s.Update(f);
     check(s.ActivePlayer() == 62 && f.global_ai.IsProcessingAi() && !s.IsAiProcessing(f) &&
@@ -3221,10 +3220,10 @@ void test_queued_readiness() {
               f.manager.IsExecutingMessage() && context.HasPendingMessages(),
               "matching action removed before execution and scheduler update");
         events.emplace_back("response");
-        context.RequestAction(messages::action::update, 0);
+        context.RequestAction(Messages::Action::update, 0);
     };
     f.manager.signal = [&](std::uint32_t signal) {
-        if (signal == messages::action::update) {
+        if (signal == Messages::Action::update) {
             check(f.manager.IsExecutingMessage() && !context.PlayerDecisionReady(0),
                   "the executing update still occupies the queue");
             events.emplace_back("update");
@@ -3239,7 +3238,7 @@ void test_queued_readiness() {
             events.emplace_back(context.PlayerDecisionReady(0) ? "ready" : "activating");
         }
     };
-    context.QueueMessage(0, messages::Encode(messages::DiplomacyAction{}));
+    context.QueueMessage(0, Messages::Encode(GameCore::Messages::DiplomacyAction{}));
     check(sessions.SendAction(response) && events.empty(), "both orders deferred");
     context.ProcessMessages();
     check(events == std::vector<std::string>{"rejected", "response", "activating", "update", "ready"} &&
@@ -3279,8 +3278,8 @@ void test_handoffs() {
               !state.PlayerDecisionReady(1, false, false) &&
               !state.PlayerDecisionReady(-1, false, false),
           "decision readiness ignored the host or owner");
-    for (auto flag : {&Processor::new_game, &Processor::needs_update,
-                      &Processor::turn_complete, &Processor::advance_turn}) {
+    for (auto flag : {&GameCore::Phase::Processor::new_game, &GameCore::Phase::Processor::needs_update,
+                      &GameCore::Phase::Processor::turn_complete, &GameCore::Phase::Processor::advance_turn}) {
         state.*flag = true;
         check(!state.PlayerDecisionReady(0, false, false), "pending work allowed a decision");
         state.*flag = false;
@@ -3348,7 +3347,7 @@ void test_handoffs() {
 }
 
 void test_live_diplomacy() {
-    using namespace c6;
+    using namespace Simulation;
     Fixture f;
     auto& s = f.state;
     s.hotseat = s.any_multiplayer = false;
@@ -3356,10 +3355,10 @@ void test_live_diplomacy() {
     s.players[62].major = true;
     std::swap(s.turn_order[0], s.turn_order[62]);
     f.npc_done = true;
-    diplomacy::Manager diplomacy;
+    GameCore::Diplomacy::Manager diplomacy;
     diplomacy.ever_alive = {0, 1, 62, 63};
     f.diplomacy = &diplomacy;
-    const diplomacy::Action pending_action{62, 0, 77};
+    const GameCore::Diplomacy::Action::Instance pending_action{62, 0, 77};
     diplomacy.actions.push_back(pending_action);
     s.Update(f);
     check(s.ActivePlayer() == 62 && s.players[62].turn_updates == 1 &&
@@ -3409,7 +3408,7 @@ void test_automation_queries() {
 }
 
 void test_unready_message() {
-    using namespace c6;
+    using namespace Simulation;
     struct Host final : Fixture {
         bool approve = false;
         std::vector<std::pair<Id, unsigned>> requests;
@@ -3424,16 +3423,16 @@ void test_unready_message() {
     s.local_player = 0;
     s.phase = 0;
     s.new_game = false;
-    s.phases[0].mode = TurnPhase::simultaneous;
-    check(!p.IsTurnActive() && p.CanUnreadyTurn(TurnPhase::simultaneous, false) &&
-          !p.CanUnreadyTurn(TurnPhase::sequential, false) && !p.CanUnreadyTurn(TurnPhase::simultaneous, true),
+    s.phases[0].mode = GameCore::Definition::TurnPhase::simultaneous;
+    check(!p.IsTurnActive() && p.CanUnreadyTurn(GameCore::Definition::TurnPhase::simultaneous, false) &&
+          !p.CanUnreadyTurn(GameCore::Definition::TurnPhase::sequential, false) && !p.CanUnreadyTurn(GameCore::Definition::TurnPhase::simultaneous, true),
           "unready requires simultaneous mode outside turn processing");
     p.needs_activation = true;
-    check(!p.CanUnreadyTurn(TurnPhase::simultaneous, false), "future activation already pending");
+    check(!p.CanUnreadyTurn(GameCore::Definition::TurnPhase::simultaneous, false), "future activation already pending");
     p.needs_activation = false;
     p.turn_complete = true;
-    PlayerTurnUnready message;
-    check(message.player == -1 && !message.GetUnreadiesTurn() && PlayerTurnUnready{7}.player == 7,
+    GameCore::Messages::PlayerTurnUnready message;
+    check(message.player == -1 && !message.GetUnreadiesTurn() && GameCore::Messages::PlayerTurnUnready{7}.player == 7,
           "unready is nonrecursive");
     message.Execute(s, f);
     message.Init(64);
@@ -3454,7 +3453,7 @@ void test_unready_message() {
           "scratch ID resolves for direct requests only");
     f.requests.clear();
     f.approve = false;
-    std::vector<PlayerTurnUnready> sent;
+    std::vector<GameCore::Messages::PlayerTurnUnready> sent;
     auto send = [&](auto m) { sent.push_back(m); };
     check(!s.HandleSendTurnUnready(false, f, send) && !s.HandleSendTurnUnready(true, f, send) &&
           sent.empty() && f.requests.size() == 1, "inert message or rejected request");
@@ -3463,45 +3462,45 @@ void test_unready_message() {
           f.requests.back() == std::pair<Id, unsigned>{0, 0xd60b7e54} &&
           sent.size() == 1 && sent[0].player == 0 && p.turn_complete && !p.active,
           "sending requests approval but only queues the message");
-    messages::Manager manager;
+    Messages::Manager manager;
     manager.Initialize();
     manager.BindTurns(s, f);
-    messages::Context context{manager, s, f};
+    GameCore::Exports::Context context{manager, s, f};
     std::vector<std::string> outgoing, local;
     context.broadcast = [&](std::string_view packet) { outgoing.emplace_back(packet); };
     context.local = [&](std::string_view packet) { local.emplace_back(packet); };
-    city_command_requests::Message city;
+    GameCore::Messages::CityCommand city;
     check(city.GetUnreadiesTurn(), "city command triggers unready");
     context.BroadcastMessage(city);
     context.SendMessageToLocal(city);
-    const std::vector<std::string> expected{messages::Encode(PlayerTurnUnready{0}), messages::Encode(city)};
+    const std::vector<std::string> expected{Messages::Encode(GameCore::Messages::PlayerTurnUnready{0}), Messages::Encode(city)};
     check(outgoing == expected && local == expected && p.turn_complete,
           "same transport sends unready first and leaves delivery deferred");
     f.approve = false;
     context.SendMessageToLocal(city);
     check(local.size() == 3 && local.back() == expected.back() && outgoing == expected,
           "unready rejection still sends the original message");
-    context.RequestAction(messages::action::unready, -1);
+    context.RequestAction(Messages::Action::unready, -1);
     check(outgoing == expected && f.requests.back().second == 0xd60b7e54, "explicit unready rejected");
     f.approve = true;
-    context.RequestAction(messages::action::unready, -1);
+    context.RequestAction(Messages::Action::unready, -1);
     check(outgoing.size() == 3 && outgoing.back() == expected.front(), "approved explicit unready");
     f.approve = false;
     sent.front().Execute(s, f);
     check(p.turn_complete && !p.active && f.requests.back().second == 0x0a99df6c,
           "delivery requests separate approval");
     f.approve = true;
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     delivery.Initialize();
     delivery.BindTurns(s, f);
-    delivery.QueueMessage(0, messages::Encode(sent.front()));
+    delivery.QueueMessage(0, Messages::Encode(sent.front()));
     delivery.ProcessMessages();
     const auto accepted = f.requests.size();
     sent.front().Execute(s, f);
     check(!p.turn_complete && p.active && p.needs_activation_event && s.IsHumanFirstActivated() &&
           f.reports.back().type == TurnReport::Type::local_unready && f.requests.size() == accepted,
           "local unready restores activity once");
-    PlayerTurnUnready{1}.Execute(s, f);
+    GameCore::Messages::PlayerTurnUnready{1}.Execute(s, f);
     check(s.GetActivePlayerCount() == 2 && !s.GetActiveAIPlayerCount() &&
           f.reports.back().type == TurnReport::Type::other_unready, "remote unready");
     s.SetTurnActive(62, true, f);
@@ -3509,7 +3508,7 @@ void test_unready_message() {
 }
 
 void test_session_messages() {
-    using namespace c6::messages;
+    using namespace Simulation::Messages;
     Fixture f;
     auto& s = f.state;
     auto& slots = s.slot_status;
@@ -3521,69 +3520,69 @@ void test_session_messages() {
     Manager manager;
     manager.Initialize();
     manager.BindSession(session);
-    Context context{manager, s, f};
+    GameCore::Exports::Context context{manager, s, f};
     context.broadcast = [&](std::string_view bytes) { context.QueueMessage(0, bytes); };
-    PlayerConnectionChange{-1, true, false}.Execute(session);
-    PlayerSwap{0, 64}.Execute(session);
-    PlayerSwap{-1, 1}.Execute(session);
+    GameCore::Messages::PlayerConnectionChange{-1, true, false}.Execute(session);
+    GameCore::Messages::PlayerSwap{0, 64}.Execute(session);
+    GameCore::Messages::PlayerSwap{-1, 1}.Execute(session);
     check(log.empty() && f.trace.empty(), "invalid slots");
-    context.RequestAction(action::connect, 1);
+    context.RequestAction(Action::connect, 1);
     context.ProcessMessages();
     check(log == decltype(log){{3, 1}, {0xab88859d, 1}, {0x7ecbee7d, 1}, {100, 1}} &&
           f.trace.empty(), "new turn suppresses connection update");
     log.clear();
-    PlayerConnectionChange{1, false, true}.Execute(session);
-    PlayerConnectionChange{1, false, false}.Execute(session);
+    GameCore::Messages::PlayerConnectionChange{1, false, true}.Execute(session);
+    GameCore::Messages::PlayerConnectionChange{1, false, false}.Execute(session);
     check(log == decltype(log){{0xabd3c7ba, 1}, {1, 1}, {0x77d72c0d, 1}, {101, 1}},
           "disconnect reports before slot change and ignores duplicate");
     log.clear();
     slots[1] = 4;
-    PlayerConnectionChange{1, true, false}.Execute(session);
-    PlayerConnectionChange{1, false, false}.Execute(session);
+    GameCore::Messages::PlayerConnectionChange{1, true, false}.Execute(session);
+    GameCore::Messages::PlayerConnectionChange{1, false, false}.Execute(session);
     check(log == decltype(log){{0xab88859d, 1}, {0x7ecbee7d, 1}, {100, 1}} && slots[1] == 4,
           "observer status preserved");
     log.clear();
-    PlayerSnapshotStatus{1, true, 1, false}.Execute(session);
+    GameCore::Messages::PlayerSnapshotStatus{1, true, 1, false}.Execute(session);
     s.network_multiplayer = true;
     s.local_player = 0;
-    PlayerSnapshotStatus{0, true, 1, false}.Execute(session);
-    PlayerSnapshotStatus{64, true, 1, false}.Execute(session);
-    PlayerSnapshotStatus{1, true, -1, false}.Execute(session);
-    PlayerSnapshotStatus{1, true, 1, true}.Execute(session);
-    context.RequestAction(action::begin_snapshot, 1);
-    context.RequestAction(action::end_snapshot, 1);
+    GameCore::Messages::PlayerSnapshotStatus{0, true, 1, false}.Execute(session);
+    GameCore::Messages::PlayerSnapshotStatus{64, true, 1, false}.Execute(session);
+    GameCore::Messages::PlayerSnapshotStatus{1, true, -1, false}.Execute(session);
+    GameCore::Messages::PlayerSnapshotStatus{1, true, 1, true}.Execute(session);
+    context.RequestAction(Action::begin_snapshot, 1);
+    context.RequestAction(Action::end_snapshot, 1);
     context.ProcessMessages();
     check(log == decltype(log){{0x8578b1f0, 1}, {0x15d8627a, 1}, {0x32adab1e, 1}},
           "remote network snapshot notifications");
     log.clear();
     s.network_multiplayer = false;
     slots[0] = 1;
-    context.RequestAction(action::swap, 0, {{action::other_player, 1u}});
+    context.RequestAction(Action::swap, 0, {{Action::other_player, 1u}});
     context.ProcessMessages();
     check(log == decltype(log){{3, 0}, {4, 1}, {100, 0}, {100, 1}} &&
           f.trace.back() == "diplomacy", "observer swap converts vacant slot and always updates");
-    PlayerSwap{0, 1}.Execute(session);
+    GameCore::Messages::PlayerSwap{0, 1}.Execute(session);
     check(slots[0] == 4 && slots[1] == 3, "observer and human exchange");
     slots[1] = 1;
-    PlayerSwap{0, 1}.Execute(session);
+    GameCore::Messages::PlayerSwap{0, 1}.Execute(session);
     check(slots[0] == 4 && slots[1] == 3, "observer in first position");
     s.new_game = false;
     s.advance_turn = false;
     f.trace.clear();
-    PlayerConnectionChange{}.TriggerAIUpdate(session);
+    GameCore::Messages::PlayerConnectionChange{}.TriggerAIUpdate(session);
     check(!f.trace.empty() && f.trace.back() == "diplomacy", "mid-turn connection triggers game update");
 }
 
 void test_request_action() {
-    using namespace c6::messages;
+    using namespace Simulation::Messages;
     Fixture f;
     f.state.local_player = 6;
     Manager manager;
-    Context context{manager, f.state, f};
+    GameCore::Exports::Context context{manager, f.state, f};
     std::vector<std::string> sends;
     context.broadcast = [&](std::string_view bytes) { sends.emplace_back(bytes); };
     context.world_builder = true;
-    context.RequestAction(action::end_turn, 1);
+    context.RequestAction(Action::end_turn, 1);
     context.world_builder = false;
     context.RequestAction(0, 1);
     check(sends.empty(), "world builder and unknown actions");
@@ -3591,61 +3590,61 @@ void test_request_action() {
         check(sends.size() == 1 && sends.front() == Encode(packet), "action packet");
         sends.clear();
     };
-    context.RequestAction(action::end_turn, -1);
-    expect(c6::PlayerTurnComplete{6, 0xb6fa1284});
-    context.RequestAction(action::end_turn, 2, {{action::subtype, 0x720b6468u}});
-    expect(c6::PlayerTurnComplete{2, 0x720b6468});
-    context.RequestAction(action::end_turn, 2, {{action::subtype, std::string("NONE")}});
-    expect(c6::PlayerTurnComplete{2, 0xb6fa1284});
-    c6::player_operations::Value empty{std::string{}}, number{0xffffffffu};
+    context.RequestAction(Action::end_turn, -1);
+    expect(GameCore::Messages::PlayerTurnComplete{6, 0xb6fa1284});
+    context.RequestAction(Action::end_turn, 2, {{Action::subtype, 0x720b6468u}});
+    expect(GameCore::Messages::PlayerTurnComplete{2, 0x720b6468});
+    context.RequestAction(Action::end_turn, 2, {{Action::subtype, std::string("NONE")}});
+    expect(GameCore::Messages::PlayerTurnComplete{2, 0xb6fa1284});
+    Simulation::PlayerOperations::Value empty{std::string{}}, number{0xffffffffu};
     check(!GetNumberOrHash(nullptr) && !GetNumberOrHash(&empty) && GetNumberOrHash(&number) == UINT32_MAX,
           "empty reason vs raw numeric value");
-    context.RequestAction(action::retire, -1);
-    expect(PlayerRetire{6});
-    context.RequestAction(action::pause, 5);
-    expect(GamePaused{false});
-    context.RequestAction(action::pause, 5, {{action::paused, 1u}});
-    expect(GamePaused{true});
-    context.RequestAction(action::update, -1);
-    expect(GameUpdate{6, false, 1});
-    context.RequestAction(action::update, 0, {{action::force, 1u}, {action::count, 7u}});
-    expect(GameUpdate{0, true, 7});
-    context.RequestAction(action::connect, 4);
-    expect(PlayerConnectionChange{4, true, false});
-    context.RequestAction(action::disconnect, -1, {{action::disconnect_flag, 1u}});
-    expect(PlayerConnectionChange{6, false, true});
-    context.RequestAction(action::swap, 4);
-    expect(PlayerSwap{4, -1});
-    context.RequestAction(action::swap, 4, {{action::other_player, 5u}});
-    expect(PlayerSwap{4, 5});
-    context.RequestAction(action::begin_snapshot, 2);
-    expect(PlayerSnapshotStatus{2, true, 2, false});
-    context.RequestAction(action::begin_snapshot, 2, {{action::snapshot_type, 0u}, {action::snapshot_flag, 1u}});
-    expect(PlayerSnapshotStatus{2, true, 0, true});
-    context.RequestAction(action::end_snapshot, 2, {{action::snapshot_type, 0u}});
-    expect(PlayerSnapshotStatus{2, false, -1, false});
+    context.RequestAction(Action::retire, -1);
+    expect(GameCore::Messages::PlayerRetire{6});
+    context.RequestAction(Action::pause, 5);
+    expect(GameCore::Messages::GamePaused{false});
+    context.RequestAction(Action::pause, 5, {{Action::paused, 1u}});
+    expect(GameCore::Messages::GamePaused{true});
+    context.RequestAction(Action::update, -1);
+    expect(GameCore::Messages::GameUpdate{6, false, 1});
+    context.RequestAction(Action::update, 0, {{Action::force, 1u}, {Action::count, 7u}});
+    expect(GameCore::Messages::GameUpdate{0, true, 7});
+    context.RequestAction(Action::connect, 4);
+    expect(GameCore::Messages::PlayerConnectionChange{4, true, false});
+    context.RequestAction(Action::disconnect, -1, {{Action::disconnect_flag, 1u}});
+    expect(GameCore::Messages::PlayerConnectionChange{6, false, true});
+    context.RequestAction(Action::swap, 4);
+    expect(GameCore::Messages::PlayerSwap{4, -1});
+    context.RequestAction(Action::swap, 4, {{Action::other_player, 5u}});
+    expect(GameCore::Messages::PlayerSwap{4, 5});
+    context.RequestAction(Action::begin_snapshot, 2);
+    expect(GameCore::Messages::PlayerSnapshotStatus{2, true, 2, false});
+    context.RequestAction(Action::begin_snapshot, 2, {{Action::snapshot_type, 0u}, {Action::snapshot_flag, 1u}});
+    expect(GameCore::Messages::PlayerSnapshotStatus{2, true, 0, true});
+    context.RequestAction(Action::end_snapshot, 2, {{Action::snapshot_type, 0u}});
+    expect(GameCore::Messages::PlayerSnapshotStatus{2, false, -1, false});
 }
 
 void test_message_context() {
-    using namespace c6;
+    using namespace Simulation;
     Fixture f;
-    messages::Manager manager;
+    Messages::Manager manager;
     manager.Initialize();
-    messages::PauseState pause;
+    Messages::PauseState pause;
     manager.BindPause(pause);
-    messages::Context context{manager, f.state, f};
+    GameCore::Exports::Context context{manager, f.state, f};
     Id start = -1;
     manager.recording_started = [&](Id turn) { start = turn; };
     f.state.turn = 8;
     check(!context.SetMessageRecording(true) && context.IsMessageRecording() && start == 8,
           "record current turn and return previous flag");
-    context.QueueMessage(1, messages::Encode(messages::GamePaused{true}));
+    context.QueueMessage(1, Messages::Encode(GameCore::Messages::GamePaused{true}));
     std::stringstream records;
     check(context.SetMessageRecording(false) && manager.WriteRecordQueue(records) && !pause.IsPaused(),
           "record precedes delivery");
     context.ProcessMessages();
     check(pause.IsPaused() && !context.HasPendingMessages(), "drain original pause");
-    std::istringstream immediate(messages::Encode(messages::GamePaused{false}));
+    std::istringstream immediate(Messages::Encode(GameCore::Messages::GamePaused{false}));
     context.ReceiveMessage(1, immediate);
     check(!pause.IsPaused() && context.LoadMessageRecorderState(records) && context.HasMessagesToPlayback(),
           "immediate delivery and restore");
@@ -3659,20 +3658,20 @@ void test_message_context() {
 }
 
 void test_bound_notifications() {
-    using namespace c6;
+    using namespace Simulation;
     struct Events final : NotificationEffects {
         std::vector<std::pair<Id, Id>> changes;
-        void Added(Id owner, const Notification& n) override {
+        void Added(Id owner, const GameCore::Reporting::Notification::Instance& n) override {
             check(owner == 0 && n.added_turn == 9, "live turn and sender for auto decisions");
         }
-        void Activated(Id, const Notification&, bool) override {}
-        void Dismissed(Id, const Notification&) override {}
+        void Activated(Id, const GameCore::Reporting::Notification::Instance&, bool) override {}
+        void Dismissed(Id, const GameCore::Reporting::Notification::Instance&) override {}
         void LocalBlockingChanged(Id old, Id current) override { changes.emplace_back(old, current); }
     } events;
     Fixture f;
     auto& s = f.state;
     s.turn = 9;
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     TurnNotifications binding{manager, events};
     UnitDecision units[]{{.can_move = true, .ready_to_move = true}};
     binding.decisions.units = units;
@@ -3681,7 +3680,7 @@ void test_bound_notifications() {
     binding.update.configured_human = true;
     f.notifications[0] = &binding;
     auto& records = manager.players[0].records;
-    records.push_back(Notification{.blocking = 0x57bcfe42, .added_turn = 8, .id = 1});
+    records.push_back(GameCore::Reporting::Notification::Instance{.blocking = 0x57bcfe42, .added_turn = 8, .id = 1});
     s.Update(f);
     check(s.GetPhaseTimeLimit() == 60 && f.Decisions(0).size() == 1,
           "phase timer sees the current manager");
@@ -3701,9 +3700,9 @@ void test_bound_notifications() {
 
     s.players[0].turn_complete = false;
     s.phases[0].segment->strategic = true;
-    influence::PlayerInfluence account;
-    influence::Player sender{0, true, influence::CivilizationLevel{true, false}};
-    influence::Recipient recipients[]{{{2, true, influence::CivilizationLevel{false, true}}, {}, true}};
+    GameCore::Player::Influence account;
+    Influence::Player sender{0, true, Influence::CivilizationLevel{true, false}};
+    Influence::Recipient recipients[]{{{2, true, Influence::CivilizationLevel{false, true}}, {}, true}};
     DecisionSources sources{.influence = &account, .sender = &sender, .recipients = recipients};
     binding.decisions.sources = &sources;
     auto owner = binding.decisions;
@@ -3711,13 +3710,13 @@ void test_bound_notifications() {
     owner.human = true;
     owner.turn = s.turn;
     const auto calls = f.game.gameplay.calls;
-    const auto signal = [&](const influence::PlayerInfluence&, influence::Signal event) {
-        if (event == influence::Signal::SendTokenNotification) {
+    const auto signal = [&](const GameCore::Player::Influence&, Influence::Signal event) {
+        if (event == Influence::Signal::SendTokenNotification) {
             auto n = manager.Create({DecisionType::GiveInfluenceToken, 2, false},
                                     owner, binding.update, {.automatic = false});
             manager.Send(std::move(n), true, owner, binding.update, events);
         }
-        if (event == influence::Signal::UpdateEndTurnBlocking) s.UpdateEndTurnBlockingState(0, f);
+        if (event == Influence::Signal::UpdateEndTurnBlocking) s.UpdateEndTurnBlockingState(0, f);
     };
     account.SetTokensToGive(1, signal);
     check(records.size() == 1 && unsigned(s.players[0].blocking_state) == 0xf7228303,
@@ -3731,14 +3730,14 @@ void test_player_selection() {
     struct Host final : Fixture {
         std::vector<unsigned> requests;
         std::vector<Id> queries;
-        std::vector<c6::UnitDecision> units;
+        std::vector<Simulation::UnitDecision> units;
         void EngineRequest(unsigned hash) override {
             if (hash == 0x4fc6296a) check(state.last_ai_turn != state.turn, "AI write order");
             if (hash == 0x91d5ac36)
                 check(state.last_initial_ai.at(state.local_player) == state.turn, "local write order");
             requests.push_back(hash);
         }
-        std::span<const c6::UnitDecision> Decisions(Id id) override {
+        std::span<const Simulation::UnitDecision> Decisions(Id id) override {
             if (id == 0) return units;
             return {};
         }
@@ -3971,16 +3970,16 @@ struct PhaseFixture final : Fixture {
 };
 
 void test_bound_emergency() {
-    using namespace c6;
+    using namespace Simulation;
     World w;
     auto& state = w.f.state;
     state.turn = 21;
-    congress::Manager session;
+    GameCore::Congress::Manager session;
     w.manager.congress.manager = &session;
-    diplomacy::Manager participants;
+    GameCore::Diplomacy::Manager participants;
     participants.players[0] = {};
     participants.players[1] = {};
-    emergency::Manager emergencies{session, participants};
+    GameCore::Emergency::Manager emergencies{session, participants};
     auto& definition = emergencies.definitions[7];
     definition.trigger = 0x9a428a94;
     definition.lockout = 2;
@@ -3999,7 +3998,7 @@ void test_bound_emergency() {
           "begin turn queues emergency signals before the human update");
     state.Update(w.f);
     check(session.alive_majors == w.majors && event.goals.size() == 1 &&
-          reports == std::vector<unsigned>{emergency::start_event, emergency::update_event},
+          reports == std::vector<unsigned>{Emergency::start_event, Emergency::update_event},
           "first activation delivers the member's emergency reports");
     state.players[0].needs_activation_event = true;
     state.DoTurnActivate(0, w.f);
@@ -4012,9 +4011,9 @@ void test_bound_emergency() {
 }
 
 void test_bound_congress() {
-    using namespace c6;
+    using namespace Simulation;
     using C = world::Congress;
-    using enum congress::Signal;
+    using enum Simulation::Congress::Signal;
     World w;
     PhaseFixture f;
     f.world = &w.manager;
@@ -4026,21 +4025,21 @@ void test_bound_congress() {
     congress.turns_between_sessions = 1;
     congress.segments.indices = {{C::regular, 1}, {C::special, 2}};
     congress.segments.disabled = {false, true, false};
-    congress::Manager session;
+    GameCore::Congress::Manager session;
     for (auto id : w.majors) session.players[id].id = id;
     session.rules.baseline = 2;
     session.players[1].extra_favor = 3;
     ResourceClimate resources;
     resources.definitions[0] = {4, 500};
     resources.ConsumeResource(0, 0, 2, 3, true);
-    climate::Manager emissions{resources};
+    GameCore::Game::Climate::Manager emissions{resources};
     w.manager.climate_manager = &emissions;
     session.rules.co2 = {1, -5, 0};
-    diplomacy::PlayerDiplomacy a, b;
+    GameCore::Player::Diplomacy a, b;
     a.player = 0;
     b.player = 1;
     a.met[1] = b.met[0] = true;
-    diplomacy::DiplomaticRelations relations;
+    GameCore::Game::DiplomaticRelations relations;
     relations.players[0] = &a;
     relations.players[1] = &b;
     relations.ever_alive_majors = {0, 1};
@@ -4051,10 +4050,10 @@ void test_bound_congress() {
     session.players[0].favor = 10;
     session.definitions = {{2, 102}, {16, 116}, {7, 107}};
     session.Initialize(&congress);
-    std::vector<congress::Signal> signals;
+    std::vector<Congress::Signal> signals;
     session.signal = [&](auto signal, int) { signals.push_back(signal); };
-    s.phases.insert(s.phases.begin(), {TurnPhase::simultaneous, C::regular,
-                                      TurnSegment{C::regular, false, false, false, 60, 0, 0}});
+    s.phases.insert(s.phases.begin(), {GameCore::Definition::TurnPhase::simultaneous, C::regular,
+                                      GameCore::Definition::TurnSegment{C::regular, false, false, false, 60, 0, 0}});
     s.Update(f);
     check(a.GetGrievancesFromPlayer(1, relations) == 7 &&
           b.GetGrievancesFromPlayer(0, relations) == -7 &&
@@ -4068,22 +4067,22 @@ void test_bound_congress() {
           session.alive_majors == w.majors && session.players[0].entering_favor == 11 &&
           session.players[1].entering_favor == 4 && w.favor.empty() && !w.discussion_checks,
           "world accrues live favor before taking the ballot snapshot");
-    check(signals == std::vector<congress::Signal>{regular_start, regular_ready} &&
+    check(signals == std::vector<Congress::Signal>{regular_start, regular_ready} &&
           s.active_count == 2 && session.resolutions.size() == 2 && w.manager.gameplay.calls == 3,
           "regular session draws use world gameplay RNG");
     Activation local;
     f.managers[0] = &local.manager;
-    struct Events final : NotificationEffects, player_operations::Effects {
+    struct Events final : NotificationEffects, PlayerOperations::Effects {
         std::function<void(int)> refresh;
-        void Added(int, const Notification&) override {}
-        void Activated(int, const Notification&, bool) override {}
-        void Dismissed(int, const Notification&) override {}
+        void Added(int, const GameCore::Reporting::Notification::Instance&) override {}
+        void Activated(int, const GameCore::Reporting::Notification::Instance&, bool) override {}
+        void Dismissed(int, const GameCore::Reporting::Notification::Instance&) override {}
         void LocalBlockingChanged(int, int) override {}
         void ReportOperation(int, unsigned) override {}
         void UpdateEndTurnBlockingState(int player) override { refresh(player); }
     } events;
     events.refresh = [&](int id) { s.UpdateEndTurnBlockingState(id, f); };
-    NotificationManager notices;
+    GameCore::Reporting::Notification::Manager notices;
     DecisionSources sources{.congress = &session, .sessions = &congress};
     TurnNotifications binding{notices, events};
     binding.decisions = {.player = 0, .turn = s.turn, .human = true, .sources = &sources};
@@ -4110,13 +4109,13 @@ void test_bound_congress() {
     check(notices.players[0].records.size() == 1 && unsigned(s.players[0].blocking_state) == 0xb8251565,
           "one live decision blocks both activations");
     auto& voter = session.players.at(0);
-    player_operations::Congress state{congress, s.turn, voter.last_considered, voter.completed_turn};
-    player_operations::Registry registry;
-    player_operations::Manager orders{registry, events, 0, true, false, true, false};
+    PlayerOperations::Congress state{congress, s.turn, voter.last_considered, voter.completed_turn};
+    GameCore::Player::Operations::Manager registry;
+    PlayerOperations::Manager orders{registry, events, 0, true, false, true, false};
     orders.congress = &state;
-    player_operations::Request request;
-    using enum player_operations::Operation;
-    namespace key = player_operations::key;
+    GameCore::Player::Operations::Request request;
+    using enum Simulation::PlayerOperations::Operation;
+    namespace key = PlayerOperations::Key;
     check(orders.MakeRequest(resolution_vote, {{key::votes, 2u}, {key::selection, 1u},
           {key::option, 1u}, {key::resolution, unsigned(session.resolutions[0].type)}}, request),
           "external resolution vote request");
@@ -4131,7 +4130,7 @@ void test_bound_congress() {
     f.notifications[0] = nullptr;
     f.complete(0);
     f.complete(1);
-    check(s.phase == 1 && s.GetCurrentTurnSegment() == TurnSegment::single_player &&
+    check(s.phase == 1 && s.GetCurrentTurnSegment() == GameCore::Definition::TurnSegment::single_player &&
           session.segment == s.GetCurrentTurnSegment() && s.ActivePlayer() == 0 &&
           std::ranges::count(signals, resolved) == 2 && std::ranges::count(signals, closed) == 1,
           "resolve before reporting Congress closure at the next segment");
@@ -4139,20 +4138,20 @@ void test_bound_congress() {
 }
 
 void test_phase_catalog() {
-    using namespace c6;
-    Processor s;
-    TurnSegment segment{7, false, true, false, -3, 8, 11};
+    using namespace Simulation;
+    GameCore::Phase::Processor s;
+    GameCore::Definition::TurnSegment segment{7, false, true, false, -3, 8, 11};
     check(!segment.GetName() && segment.GetTurnSegmentTypeHash() == 7 &&
           !segment.IsAllowStrategicCommands() && segment.IsAllowTacticalCommands() &&
           !segment.IsAllowTurnUnready() && segment.GetTimeLimit_Base() == -3 &&
           segment.GetTimeLimit_PerCity() == 8 && segment.GetTimeLimit_PerUnit() == 11, "segment fields");
     segment.name = "Later";
-    TurnPhase later{TurnPhase::dynamic, 13, segment, 4, 1};
-    TurnPhase earlier{TurnPhase::sequential, 5, TurnSegment{5}, 4, -1};
+    GameCore::Definition::TurnPhase later{GameCore::Definition::TurnPhase::dynamic, 13, segment, 4, 1};
+    GameCore::Definition::TurnPhase earlier{GameCore::Definition::TurnPhase::sequential, 5, GameCore::Definition::TurnSegment{5}, 4, -1};
     earlier.segment->name = "";
-    const TurnPhase rows[]{later, {}, earlier, {TurnPhase::simultaneous, 6, {}, 4, 0}};
+    const GameCore::Definition::TurnPhase rows[]{later, {}, earlier, {GameCore::Definition::TurnPhase::simultaneous, 6, {}, 4, 0}};
     check(later.GetActiveSegmentTypeHash() == 13 && later.GetTurnPhaseTypeHash() == 4 &&
-          later.GetTurnModeHash() == TurnPhase::dynamic && later.GetPhaseOrder() == 1 &&
+          later.GetTurnModeHash() == GameCore::Definition::TurnPhase::dynamic && later.GetPhaseOrder() == 1 &&
           later.GetActiveSegment() == &*later.segment, "phase fields");
     s.InitializeTurnPhaseData(rows, 4);
     check(s.phases.size() == 3 && s.phases[0] == earlier && s.phases[2] == later &&
@@ -4173,17 +4172,17 @@ void test_phase_catalog() {
     local.hotseat = true;
     using C = world::Congress;
     auto congress = [](std::uint32_t type, Id order) {
-        return TurnPhase{TurnPhase::sequential, type, TurnSegment{type, false, false, false},
-                         TurnPhase::local, order};
+        return GameCore::Definition::TurnPhase{GameCore::Definition::TurnPhase::sequential, type, GameCore::Definition::TurnSegment{type, false, false, false},
+                         GameCore::Definition::TurnPhase::local, order};
     };
-    const TurnPhase phases[]{congress(C::resolution, 3), later, congress(C::special, 2),
+    const GameCore::Definition::TurnPhase phases[]{congress(C::resolution, 3), later, congress(C::special, 2),
                              {}, congress(C::regular, 1)};
-    local.InitializeTurnPhaseData(phases, TurnPhase::local);
-    local.segments.indices = {{TurnSegment::single_player, 0}, {C::regular, 1},
+    local.InitializeTurnPhaseData(phases, GameCore::Definition::TurnPhase::local);
+    local.segments.indices = {{GameCore::Definition::TurnSegment::single_player, 0}, {C::regular, 1},
                               {C::special, 2}, {C::resolution, 3}};
     local.segments.disabled = {false, true, false, true};
     local.Update(f);
-    check(local.phases.size() == 4 && local.IsCurrentTurnSegment(TurnSegment::single_player) &&
+    check(local.phases.size() == 4 && local.IsCurrentTurnSegment(GameCore::Definition::TurnSegment::single_player) &&
           local.phases[1].segment_type == C::regular && local.phases[3].segment_type == C::resolution,
           "local setup puts normal play ahead of the three Congress segments");
     local.Update(f);
@@ -4195,18 +4194,18 @@ void test_phase_catalog() {
 }
 
 void test_phase_definitions() {
-    using namespace c6;
+    using namespace Simulation;
     PhaseFixture f;
     auto& s = f.state;
     s.phase = 3;
     s.BeginPhaseTurn();
     check(!s.GetCurrentPhaseDefinition() && s.GetCurrentTurnSegment() == 0xffffffffu &&
-          s.GetPhaseTurnMode() == TurnPhase::sequential && !s.CalcPhaseTimeLimit(f) &&
+          s.GetPhaseTurnMode() == GameCore::Definition::TurnPhase::sequential && !s.CalcPhaseTimeLimit(f) &&
           s.IsAllowStrategicCommands(1) && s.IsAllowTacticalCommands(1) && s.IsAllowTurnUnready(1),
           "unset phase defaults");
     s.phase = 0;
     check(&s.GetTurnPhases() == &s.phases && s.GetCurrentPhaseDefinition() == &s.phases[0] &&
-          s.GetCurrentTurnSegment() == TurnSegment::single_player && !s.HasDynamicTurnPhases(),
+          s.GetCurrentTurnSegment() == GameCore::Definition::TurnSegment::single_player && !s.HasDynamicTurnPhases(),
           "current segment definition");
     s.players[2] = npc;
     s.players[2].major = true;
@@ -4215,7 +4214,7 @@ void test_phase_definitions() {
     check(s.CalcPhaseTimeLimit(f) == 30 + 40 + 35 + 30 &&
           f.blockers == std::vector<unsigned>{0xa0064eea, 0x57bcfe42, 0x86bfebd1, 0xa0064eea},
           "independent maxima and one blocker allowance");
-    s.phases[0].segment = TurnSegment{9, false, false, false, -10, 1, 2};
+    s.phases[0].segment = GameCore::Definition::TurnSegment{9, false, false, false, -10, 1, 2};
     f.blockers.clear();
     check(!s.IsAllowStrategicCommands(1) && !s.IsAllowTacticalCommands(1) &&
           !s.IsAllowTurnUnready(1) && s.CalcPhaseTimeLimit(f) == 8 && f.blockers.empty(),
@@ -4229,17 +4228,17 @@ void test_phase_definitions() {
 }
 
 void test_phase_activation() {
-    using namespace c6;
+    using namespace Simulation;
     PhaseFixture f;
     auto& s = f.state;
-    s.phases[0].mode = TurnPhase::dynamic;
+    s.phases[0].mode = GameCore::Definition::TurnPhase::dynamic;
     s.players[0].needs_activation = s.players[1].needs_activation = true;
     s.alive_order = {1, 0};
     s.ActivatePlayersAtTurnStart(f);
     check(s.HasDynamicTurnPhases() && f.wars == std::vector<Id>{1, 0} &&
           s.players[0].IsSimultaneousTurns(s.GetPhaseTurnMode()) &&
           !s.players[1].IsSimultaneousTurns(s.GetPhaseTurnMode()) &&
-          !npc.IsSimultaneousTurns(TurnPhase::simultaneous) &&
+          !npc.IsSimultaneousTurns(GameCore::Definition::TurnPhase::simultaneous) &&
           s.players[0].active && s.players[1].active && s.active_count == 2,
           "dynamic mode activates peaceful humans and one sequential player");
     s.SetSimultaneousTurns(0, true, f);
@@ -4249,7 +4248,7 @@ void test_phase_activation() {
     PhaseFixture g;
     auto& t = g.state;
     t.phase = 0;
-    t.phases[0].mode = TurnPhase::simultaneous;
+    t.phases[0].mode = GameCore::Definition::TurnPhase::simultaneous;
     std::swap(t.turn_order[0], t.turn_order[1]);
     t.players[1].needs_activation = true;
     check(t.players[1].NeedsSimultaneousActivate(true) &&
@@ -4267,12 +4266,12 @@ void test_phase_activation() {
 }
 
 void test_phase_progression() {
-    using namespace c6;
+    using namespace Simulation;
     PhaseFixture f;
     auto& s = f.state;
     constexpr auto regular = world::Congress::regular, special = world::Congress::special;
-    s.phases.push_back({TurnPhase::simultaneous, special, TurnSegment{special}});
-    s.phases.push_back({TurnPhase::simultaneous, regular, TurnSegment{regular, false, false, false, 60, 0, 0}});
+    s.phases.push_back({GameCore::Definition::TurnPhase::simultaneous, special, GameCore::Definition::TurnSegment{special}});
+    s.phases.push_back({GameCore::Definition::TurnPhase::simultaneous, regular, GameCore::Definition::TurnSegment{regular, false, false, false, 60, 0, 0}});
     s.segments.indices[special] = 1;
     s.segments.indices[regular] = 2;
     s.segments.disabled = {false, true, false};
@@ -4283,7 +4282,7 @@ void test_phase_progression() {
     f.complete(0);
     f.complete(1);
     check(s.phase == 2 && s.active_count == 2 && s.GetPhaseTimeLimit() == 60 &&
-          s.last_valid_phase == TurnSegment::single_player && f.begun.back().first == s.last_valid_phase &&
+          s.last_valid_phase == GameCore::Definition::TurnSegment::single_player && f.begun.back().first == s.last_valid_phase &&
           f.ended == std::vector<Id>{0}, "skip disabled segment and begin both human turns");
     // The scheduler enters the new phase immediately. The still-active sender
     // also causes the completion message to run its second update.
@@ -4312,7 +4311,7 @@ void test_phase_progression() {
 }
 
 void test_phase_reports() {
-    using enum c6::RoundReport::Type;
+    using enum Simulation::RoundReport::Type;
     struct PhaseHost final : Fixture {
         void EndPhase(Id phase) override {
             check(rounds.size() == 2, "phase end report preceded signal");
@@ -4339,16 +4338,16 @@ void test_phase_reports() {
     check(f.trace.empty(), "player phase report sent a signal");
     s.EndPhase(f);
     check(f.trace == std::vector<std::string>{"end phase"} &&
-          f.rounds == std::vector<c6::RoundReport>{{begin_phase, 0}, {end_phase, 0}, {end_phase, 0}},
+          f.rounds == std::vector<Simulation::RoundReport>{{begin_phase, 0}, {end_phase, 0}, {end_phase, 0}},
           "phase end signal and report");
     Fixture g;
     g.state.BeginTurn(g);
-    check(g.rounds == std::vector<c6::RoundReport>{{upcoming_turn, 1}, {begin_turn, 1}, {begin_phase, 0}},
+    check(g.rounds == std::vector<Simulation::RoundReport>{{upcoming_turn, 1}, {begin_turn, 1}, {begin_phase, 0}},
           "round begin report before phase report");
 }
 
 void test_end_broadcast() {
-    using namespace c6;
+    using namespace Simulation;
     using enum RoundReport::Type;
     struct Host final : Fixture {
         void EndPlayerTurn(Id id) override {
@@ -4372,7 +4371,7 @@ void test_end_broadcast() {
             }
             Fixture::ReportRound(report);
         }
-        void BroadcastGameTurnComplete(GameTurnComplete message) override {
+        void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete message) override {
             check(state.GetCurrentPhase() == 0 && rounds.back().type == timing,
                   "broadcast timing");
             Fixture::BroadcastGameTurnComplete(message);
@@ -4383,7 +4382,7 @@ void test_end_broadcast() {
             Fixture::EndWorldTurn(turn);
         }
     } f;
-    const GameTurnComplete test{-1};
+    const GameCore::Messages::GameTurnComplete test{-1};
     check(test.player == -1 && !test.GetUnreadiesTurn() && test.type == 0x1bdb4f5c &&
           test.name == "GameTurnComplete",
           "completion metadata or sender");
@@ -4426,7 +4425,7 @@ void test_end_broadcast() {
 }
 
 void test_scheduler_boundaries() {
-    using enum c6::RoundReport::Type;
+    using enum Simulation::RoundReport::Type;
     struct Host final : Fixture {
         std::vector<Id> waits;
         void WaitForJobs() override { waits.push_back(state.ActivePlayer()); }
@@ -4549,7 +4548,7 @@ void test_rejections_and_direct_end() {
     state.players[62].valid = false;
     reject([&] { state.Update(f); });
 
-    state = Processor{};
+    state = GameCore::Phase::Processor{};
     reject([&] { state.Update(f); });
     state.new_game = false;
     state.phase = 0;
@@ -4563,15 +4562,15 @@ void test_rejections_and_direct_end() {
           "EndTurn must yield before increment");
     f.rounds.clear();
     state.Update(f);
-    using enum c6::RoundReport::Type;
+    using enum Simulation::RoundReport::Type;
     constexpr auto first = std::numeric_limits<Id>::min();
     check(state.turn == first && state.players[1].active &&
-          f.rounds == std::vector<c6::RoundReport>{{upcoming_turn, first}, {begin_turn, first},
+          f.rounds == std::vector<Simulation::RoundReport>{{upcoming_turn, first}, {begin_turn, first},
                                                    {begin_phase, 0}},
           "turn increment and both reports wrap in the native word width");
 }
 
-void trace_boundary(std::ostream& trace, const Processor& state, Id pass, Id target, bool pending,
+void trace_boundary(std::ostream& trace, const GameCore::Phase::Processor& state, Id pass, Id target, bool pending,
                     bool processing, bool ready, Id sender) {
     const auto& player = state.players[target];
     trace << pass << ' ' << state.turn << ' ' << state.phase << ' '
@@ -4584,11 +4583,11 @@ void trace_boundary(std::ostream& trace, const Processor& state, Id pass, Id tar
 }
 
 void trace_driver(std::ostream& trace) {
-    c6::GameSession session;
+    Simulation::GameSession session;
     const auto submit = [&](const std::string& line) {
         std::istringstream input(line);
         std::ostringstream output;
-        c6::game_command(input, output, session);
+        Simulation::game_command(input, output, session);
     };
     for (auto line : {"setup 11 22 33", "city 9 1 3839", "city 6 1 0", "hotseat 9 6", "step", "step"})
         submit(line);

@@ -16,14 +16,14 @@
 #include <utility>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 void feature_permissions() {
-    CityBuildQueue queue;
+    GameCore::City::BuildQueue queue;
     queue.valid_wonder_features = std::vector<bool>(3);
     queue.SetModifierValidFeatureWonders(1, true);
     check(!queue.GetValidFeatureForWonder(-1) && !queue.GetValidFeatureForWonder(0) &&
@@ -32,11 +32,11 @@ void feature_permissions() {
     check(!queue.GetValidFeatureForWonder(1), "clear permission");
 }
 
-namespace py = c6::plot_yield;
+namespace py = Simulation::PlotYield;
 
-struct Fixture : test::ConstructionFixture {
-    wonders::Definition& def = world.definitions[0];
-    wonders::Construction construction{world, city};
+struct Fixture : Test::ConstructionFixture {
+    Wonders::Definition& def = world.definitions[0];
+    Wonders::Construction construction{world, city};
     BuildingWork work;
     BuildingCompletion completion{city.buildings, 3};
     BuildingDefinition row;
@@ -54,7 +54,7 @@ struct Fixture : test::ConstructionFixture {
         queue.valid_wonder_features = std::vector<bool>(3);
         queue.wonder_feature_multipliers_q8.resize(3, 256);
     }
-    bool allowed(wonders::Permissions permissions = {}) const {
+    bool allowed(Wonders::Permissions permissions = {}) const {
         return world.CanHaveWonder(p, 0, 0, permissions, &city);
     }
 };
@@ -76,7 +76,7 @@ void multipliers() {
     f.other(0).feature = 1;
     f.other(1).feature = 1;
     f.other(2).feature = 2;
-    wonders::AdjacentFeature visit{f.yields, q.wonder_feature_multipliers_q8};
+    Wonders::AdjacentFeature visit{f.yields, q.wonder_feature_multipliers_q8};
     visit(f.neighbor(0));
     visit(f.neighbor(2));
     visit(f.neighbor(3));
@@ -92,7 +92,7 @@ void improvement() {
     auto& plot = f.other(3);
     auto* p = f.neighbor(3);
     plot.improvement = 2;
-    wonders::AdjacentImprovement visit{f.world, 2};
+    Wonders::AdjacentImprovement visit{f.world, 2};
     visit(nullptr);
     visit(p);
     check(!visit.found, "unowned improvement");
@@ -101,13 +101,13 @@ void improvement() {
     visit(p);
     check(!visit.found, "pillaged improvement");
     plot.pillaged = false;
-    ObjectPairing pairs;
+    GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture capture{1, true, f.map, pairs};
-    movement::Unit movement;
+    Simulation::Movement::Unit movement;
     movement.combat = 10;
-    combat::MeleeUnit health;
+    Combat::MeleeUnit health;
     health.owner = 2;
-    skip_turn::Operations operations;
+    SkipTurn::Operations operations;
     TurnUnit unit{movement, health, operations};
     capture.plots[p->index].layer_zero.push_back(&unit);
     capture.improvement_plots = {p->index};
@@ -214,7 +214,7 @@ void features() {
     f.tile.flooded = true;
     check(!f.allowed(), "flooded required feature");
     f.tile.flooded = false;
-    world::Fallout fallout{f.map};
+    GameCore::Game::Fallout::Manager fallout{f.map};
     f.world.fallout = &fallout;
     fallout.OnMapInitialized();
     fallout.SetFalloutTurnsRemaining(f.p->index, 2);
@@ -325,9 +325,9 @@ void permissions() {
           "chop and harvest bans");
     w.chop_rules.clear();
     w.prevent_harvest.clear();
-    world::Fallout fallout{f.map};
-    visibility::Instance local_visibility;
-    cleanup_orders::World cleanup{f.builder, fallout, local_visibility};
+    GameCore::Game::Fallout::Manager fallout{f.map};
+    GameCore::Map::Player::Visibility::Instance local_visibility;
+    CleanupOrders::World cleanup{f.builder, fallout, local_visibility};
     fallout.OnMapInitialized();
     cleanup.BindBuilder();
     check(fallout.AddFallout(f.p->index, 1), "contaminate plot");
@@ -346,8 +346,8 @@ void permissions() {
 
 struct Site : Fixture {
     std::array<ZoningDefinition, 4> zones{};
-    PlayerDistrictProduction player{zones, std::vector<int>(4, 1)};
-    DistrictProduction districts{player, yields, {}};
+    GameCore::Player::Districts player{zones, std::vector<int>(4, 1)};
+    GameCore::City::Districts districts{player, yields, {}};
     py::DistrictState state{3};
     DistrictWork district{state, p->index};
     Site() {
@@ -371,9 +371,9 @@ void clearing_diagnostics() {
     using D = ProductionDiagnostics;
     Site f;
     auto& w = f.world;
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     sight.Initialize(16, 12, true, false);
-    harvest::World harvest{f.builder, sight};
+    Harvest::World harvest{f.builder, sight};
     w.harvest = &harvest;
     f.techs.definitions.resize(2);
     f.techs.nodes = {{0}, {1}};
@@ -445,7 +445,7 @@ void clearing_diagnostics() {
 void setter() {
     Site f;
     auto& w = f.world;
-    wonders::SetWonderType(f.plot, 65536);
+    Wonders::SetWonderType(f.plot, 65536);
     check(f.plot.wonder == 0 && !w.SetWonderType(f.p, 0, 0), "signed short and unchanged");
     f.plot.owner = -1;
     check(!w.SetWonderType(f.p, 1, 0) && f.plot.wonder == -1, "missing city clears the wonder");
@@ -470,8 +470,8 @@ void district_removal() {
     Site f;
     auto& w = f.world;
     const auto index = f.p->index;
-    district_placement::World placement{w, f.zones};
-    district_placement::Construction construction{placement, f.city};
+    DistrictConstruction::World placement{w, f.zones};
+    DistrictConstruction::Construction construction{placement, f.city};
     construction.Bind(f.districts);
     auto* instance = construction.Create(f.p->location, 3, true, false);
     f.districts.districts.insert(f.districts.districts.begin(), nullptr);
@@ -505,18 +505,18 @@ void district_removal() {
     check(f.district.IsMarkedForDelete(), "deletion flag");
 }
 
-struct Health : combat::HealthEffects {
-    void Kill(combat::MeleeUnit&, bool, int) override {}
-    void DamageChanged(const combat::MeleeUnit&, int, int, int) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, int, int) override {}
+struct Health : Combat::HealthEffects {
+    void Kill(Combat::MeleeUnit&, bool, int) override {}
+    void DamageChanged(const Combat::MeleeUnit&, int, int, int) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, int, int) override {}
 };
 
 void setter_effects() {
     Site f;
     Health health;
-    unit_pillage::World pillage{f.builder, health};
+    UnitPillage::World pillage{f.builder, health};
     f.world.pillage = &pillage;
     std::vector<int> log;
     f.plot.improvement = 0;
@@ -532,7 +532,7 @@ void setter_effects() {
     };
     check(!f.world.SetWonderType(f.p, 7, 0) && log == std::vector{1,2,3}, "failed placement still repairs first");
     f.game.local_observer = 1000;
-    visibility::Manager sight{f.game};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
     f.game.visibility = &sight;
     sight.Initialize(16, 12, true, false);
     sight.SetRevealedResourceType(1000, f.p->index, 0);
@@ -559,8 +559,8 @@ void building_location() {
     Site f;
     auto& buildings = f.city.buildings;
     auto& production = f.production;
-    relics::Buildings works{f.city.identity, buildings};
-    relics::Rules slots;
+    Relics::Buildings works{f.city.identity, buildings};
+    Relics::Rules slots;
     slots.buildings.resize(1);
     slots.buildings[0].rows = {{4, 2}};
     production.great_works = &works;
@@ -569,7 +569,7 @@ void building_location() {
     f.row.requires_placement = true;
     int signals = 0;
     f.cities.dispatch = [&](auto step, auto* city, auto*, int) {
-        if (step != found_city::Step::capital_changed) return;
+        if (step != FoundCity::Step::capital_changed) return;
         ++signals;
         check(city == &f.city && buildings.GetBuildingLocation(0) == f.p->index &&
               works.works.empty() && f.plot.wonder == -1, "capital follows location and precedes slots");
@@ -634,14 +634,14 @@ void building_removal() {
     f.other(1).owner = 1;
     f.other(1).city_id = f.city.key.id;
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
     climate.lowlands = {{0, site, false, false, true}, {1, submerged, false, true}, {2, foreign, false, false, true}};
     f.world.climate = &climate;
-    world::Fallout fallout{f.map};
+    GameCore::Game::Fallout::Manager fallout{f.map};
     f.world.fallout = &fallout;
     fallout.AddNuclearReactor(site, 0);
     fallout.AddNuclearReactor(foreign, 1);
-    relics::Buildings works{f.city.identity, buildings};
+    Relics::Buildings works{f.city.identity, buildings};
     works.works = {{0, {{4, 7}}}, {1, {{3, 9}}}, {0, {{2, 11}}}};
     f.production.great_works = &works;
     f.row.nuclear_reactor = true;
@@ -649,7 +649,7 @@ void building_removal() {
     std::vector<int> log;
     f.city.districts.world = &f.cities;
     auto disconnect = f.game.GetSignals().building_destroyed.Subscribe(
-        [&](found_city::Record* city, int i, int plot, bool complete) {
+        [&](GameCore::City::Instance* city, int i, int plot, bool complete) {
             check(city == &f.city && i == 0 && plot == site && complete &&
                   buildings.HasBuilding(0) && works.works.size() == 3, "destroyed signal sees intact city");
             log.push_back(0);
@@ -717,16 +717,16 @@ void building_removal() {
 void coastal_sites() {
     Site f;
     ResourceClimate resources;
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     game.RegisterComponents();
-    climate::Manager::RegisterComponent(game, "GameClimate", [&] {
-        return climate::Manager::CreateComponent(game, resources);
+    GameCore::Game::Climate::Manager::RegisterComponent(game, "GameClimate", [&] {
+        return GameCore::Game::Climate::Manager::CreateComponent(game, resources);
     });
     game.CreateComponents();
-    auto& climate = *climate::Manager::Edit(game);
+    auto& climate = *GameCore::Game::Climate::Manager::Edit(game);
     climate.Initialize();
     climate.map = &f.yields;
     f.world.climate = &climate;
@@ -792,7 +792,7 @@ void coastal_sites() {
     climate.events = {{3, 71, 4, 0, 3}};
     int observed_price = -1;
     climate.effects.sea_level_signal = [&](int) { observed_price = f.queue.GetBuildingProductionCost(0); };
-    check(climate::Manager::Edit(game)->TriggerEvent({3}) && observed_price == 84 &&
+    check(GameCore::Game::Climate::Manager::Edit(game)->TriggerEvent({3}) && observed_price == 84 &&
           f.queue.GetBuildingProductionCost(0) == 84, "live queue sees the new severity before the signal");
     CoastalBuildingSite test{terrain, key};
     test({0, -1});
@@ -917,7 +917,7 @@ void selection() {
           !build.Start(q, request) && !q.Front(), "automatic selector ignores feature modifier");
     f.def.valid_features.insert(1);
     check(f.construction.GetBestWonderLocation(0) == f.p, "first eligible site");
-    const auto* existing = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, 7);
+    const auto* existing = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.city, 7);
     f.yields.plots.at(existing->index).wonder = 0;
     check(f.construction.GetBestWonderLocation(0) == existing, "existing site wins before eligibility scan");
     f.yields.plots.at(existing->index).wonder = -1;
@@ -934,7 +934,7 @@ void placement_diagnostics() {
     auto& q = f.queue;
     const auto probe = [&](int plot) { return q.CanConstruct(0, plot, false, {}, false, &out); };
     const auto site = [&](int i) {
-        return static_cast<unsigned>(found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, i)->index);
+        return static_cast<unsigned>(FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.city, i)->index);
     };
     const auto mountain = site(7), potential = site(9), first = site(11), last = site(14);
     for (auto index : {mountain, potential, first, last}) {
@@ -977,7 +977,7 @@ void placement_diagnostics() {
     BuildingCosts costs{f.config, rates, removals};
     f.production.costs = &costs;
     f.completion.definition_cost = 100;
-    TrainingDefinition builder{.hash = initialization::MakeHash("UNIT_BUILDER")};
+    TrainingDefinition builder{.hash = GameCore::Utilities::MakeHash("UNIT_BUILDER")};
     PlayerUnitProduction owner;
     owner.entries = {{.cost = 51}};
     UnitTraining units{{&builder, 1}, owner, nullptr};
@@ -1042,7 +1042,7 @@ void placement_flags() {
 void coastal_completion() {
     Site f;
     ResourceClimate resources;
-    climate::Manager climate{resources, &f.yields};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
     f.world.climate = &climate;
     const int plot = f.p->index, submerged = f.neighbor(0)->index, foreign = f.neighbor(1)->index;
     f.other(0).owner = 0;
@@ -1098,7 +1098,7 @@ void coastal_completion() {
     check(f.queue.CreateBuilding(0, -1, 100, false, false) && log == std::vector{0,25,1,2,100} &&
           climate.IsFlooded(foreign) && !climate.IsFlooded(plot) && !climate.GetCoastalLowLand(submerged)->protected_from_flooding,
           "barrier clears flooding before protecting all unsubmerged sites");
-    world::Fallout fallout{f.map};
+    GameCore::Game::Fallout::Manager fallout{f.map};
     f.world.fallout = &fallout;
     f.row.blocks_coastal_flooding = false;
     f.row.nuclear_reactor = true;
@@ -1125,11 +1125,11 @@ void wonder_race() {
     BuildingCompletion completion{.buildings = other.buildings, .game_era = 3, .work = &work};
     auto row = f.row;
     row.completion = &completion;
-    wonders::Construction construction{w, other};
+    Wonders::Construction construction{w, other};
     BuildingProduction production{std::span{&row, 1}};
     production.wonders = &construction;
     queue.effects.buildings = &production;
-    const BuildQueueNode order{{ProductionKind::building, 0}};
+    const GameCore::City::BuildQueueNode order{{ProductionKind::building, 0}};
     queue.entries = {order, order};
     queue.construction_plots = {static_cast<short>(lost)};
     queue.buildings_q8 = {5 * 256 + 255};
@@ -1138,11 +1138,11 @@ void wonder_race() {
     f.other(0).wonder = 0;
     f.game.lists.alive = {0, 2, 1, 3};
     for (int player : {0, 1, 2}) f.processor.players[player].human = true;
-    congress::Player congress;
-    stats::Stats stats{f.grants.State(1).treasury, congress};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{f.grants.State(1).treasury, congress};
     w.statistics[1] = &stats;
     std::vector<int> trace;
-    using enum wonders::WonderNotice;
+    using enum Simulation::Wonders::WonderNotice;
     w.has_met = [](int player, int owner) { return player == 1 && owner == 0; };
     w.notify = [&](auto notice, int recipient, WorkerCityID city, int index, int plot, int amount) {
         check(index == 0, "expected wonder");
@@ -1159,7 +1159,7 @@ void wonder_race() {
         check(stats.IsWonderLostPlot(plot), "lost statistic before order cancellation");
         trace.push_back(4);
     };
-    influence::PlayerInfluence influence;
+    GameCore::Player::Influence influence;
     site.influence = &influence;
     f.city.ChangeWonderGrantEnvoys(-1);
     site.PostWonderConstructionComplete(0, false);
@@ -1170,7 +1170,7 @@ void wonder_race() {
     site.WonderConstructionComplete(0, f.p->index, true);
     check(trace.empty() && !influence.GetTokensToGive() && queue.Front(), "transfer skips victory effects");
     site.observe_influence = [&](const auto&, auto signal) {
-        if (signal == influence::Signal::InfluenceChanged) trace.push_back(7);
+        if (signal == Influence::Signal::InfluenceChanged) trace.push_back(7);
     };
     f.work.game_constructed = [&](int, int, bool) {
         check(!queue.Front() && queue.salvage_q8 == 640 && !influence.GetTokensToGive(),

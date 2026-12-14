@@ -7,7 +7,7 @@
 #include <vector>
 
 namespace GameEffects {
-using ObjectTypeId = c6::modifiers::ObjectTypeId;
+using ObjectTypeId = Simulation::Modifiers::ObjectTypeId;
 
 class TypeInfoArgument {
     bool m_Required = false;
@@ -91,21 +91,21 @@ public:
     template<class Interface> TypeInfo& SubjectInterface();
 };
 
-template<> TypeInfo& TypeInfo::ContextInterface<c6::modifiers::events::IBeliefInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::IUnitInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::ICityInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::IPlotInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::IGovernorInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::IProposedCombatInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::IGameInterface>();
-template<> TypeInfo& TypeInfo::ContextInterface<c6::modifiers::events::IGameInterface>();
-template<> TypeInfo& TypeInfo::ContextInterface<c6::modifiers::events::ITeamInterface>();
-template<> TypeInfo& TypeInfo::ContextInterface<c6::modifiers::events::ICityInterface>();
-template<> TypeInfo& TypeInfo::ContextInterface<c6::modifiers::events::IPlayerInterface>();
-template<> TypeInfo& TypeInfo::ContextInterface<c6::modifiers::events::IUnitInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::IPlotYieldsInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::ICombatResultsInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::IPlayerInterface>();
-template<> TypeInfo& TypeInfo::SubjectInterface<c6::modifiers::events::ITeamInterface>();
+template<> TypeInfo& TypeInfo::ContextInterface<GameEffects::IBeliefInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::IUnitInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::ICityInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::IPlotInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::IGovernorInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::IProposedCombatInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::IGameInterface>();
+template<> TypeInfo& TypeInfo::ContextInterface<GameEffects::IGameInterface>();
+template<> TypeInfo& TypeInfo::ContextInterface<GameEffects::ITeamInterface>();
+template<> TypeInfo& TypeInfo::ContextInterface<GameEffects::ICityInterface>();
+template<> TypeInfo& TypeInfo::ContextInterface<GameEffects::IPlayerInterface>();
+template<> TypeInfo& TypeInfo::ContextInterface<GameEffects::IUnitInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::IPlotYieldsInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::ICombatResultsInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::IPlayerInterface>();
+template<> TypeInfo& TypeInfo::SubjectInterface<GameEffects::ITeamInterface>();
 
 } // namespace GameEffects

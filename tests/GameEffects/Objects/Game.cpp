@@ -3,18 +3,18 @@
 
 int main() {
     OwnerFixture f;
-    ev::GameObject object(f.objects, 3, -42);
+    GameEffects::Objects::Game object(f.objects, 3, -42);
     check(object.GetGameSubType() == 3 && object.GetGameSubValue() == -42, "signed game subtype payload");
-    check(object.Equal(ev::GameObject(f.objects, 3, -42)) &&
-          !object.Equal(ev::GameObject(f.objects, 4, -42)) && !object.Equal(ev::GameObject(f.objects, 3, 42)),
+    check(object.Equal(GameEffects::Objects::Game(f.objects, 3, -42)) &&
+          !object.Equal(GameEffects::Objects::Game(f.objects, 4, -42)) && !object.Equal(GameEffects::Objects::Game(f.objects, 3, 42)),
           "game subtype and value distinguish owners");
     check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
-    check(object.GetTypeId().bytes.front() == 0xe2 && !object.Equal(ev::TeamObject(f.objects, 0)) &&
+    check(object.GetTypeId().bytes.front() == 0xe2 && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
-    check(object.QueryInterface(ev::IGameInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::GameInterface*>(&object), "Game interface");
     auto primary = object.GetPrimaryObject();
-    auto& base = dynamic_cast<ev::GameObject&>(*primary);
+    auto& base = dynamic_cast<GameEffects::Objects::Game&>(*primary);
     check(!base.GetGameSubType() && !base.GetGameSubValue() && base.GetPrimaryObject() == primary,
           "primary owner uses zero subtype and value");
     int reports = 0;

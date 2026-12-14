@@ -6,10 +6,10 @@ namespace GameCore::Game::Gossip {
 
 class PlotData {
 public:
-    c6::PlotCoord kCoord;
+    Simulation::PlotCoord kCoord;
 
     // Linux XP2 RVA 0x29c8980
-    PlotData() : kCoord(c6::PlotCoord::Default()) {}
+    PlotData() : kCoord(Simulation::PlotCoord::Default()) {}
 
     // Linux XP2 RVA 0x29b6550 0x29b6580
     static void Serialize(auto& stream, auto& data) {

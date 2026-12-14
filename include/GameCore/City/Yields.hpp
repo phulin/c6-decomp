@@ -10,14 +10,21 @@
 #include <optional>
 #include <vector>
 
-namespace c6 {
+namespace GameCore::Player { struct Diplomacy; }
+namespace Simulation::Tourism { struct City; }
+namespace GameCore::Player { struct Improvements; }
 
-namespace diplomacy { struct PlayerDiplomacy; }
-namespace tourism { struct City; }
-namespace builder { struct Player; }
-struct CityGold;
-namespace found_city { struct CityResources; }
-namespace trade { struct Manager; }
+namespace GameCore::City {
+
+struct Gold;
+
+struct Resources;
+
+} // namespace GameCore::City
+
+namespace GameCore::Trade { struct Manager; }
+
+namespace Simulation {
 
 struct CityYieldEffects {
     std::int32_t extra_per_population_q8 = 0, per_district = 0;
@@ -58,9 +65,9 @@ struct AdjacencyBonusMirror {
 // Whole units. Changes and modifiers are indexed by the initialized yield collection.
 struct DistrictYields {
     using Index = std::int32_t;
-    const plot_yield::Rules& rules;
-    const plot_yield::DistrictState& state;
-    const Map::Plot& plot;
+    const GameCore::Map::Improvement::Yields& rules;
+    const PlotYield::DistrictState& state;
+    const GameCore::Map::IInstance::Plot& plot;
     YieldIndexList changes{std::vector<Index>(rules.defs.yields.empty() ? 6 : rules.defs.yields.size())};
     YieldIndexList base_changes{std::vector<Index>(changes.values.size())};
     YieldIndexList adjacency_percent{std::vector<Index>(changes.values.size())};
@@ -85,12 +92,12 @@ struct DistrictYields {
 };
 
 struct BuildingYields {
-    std::vector<plot_yield::Change> changes{}, powered{}, per_era{};
+    std::vector<PlotYield::Change> changes{}, powered{}, per_era{};
     bool valid = true, wonder = false;
     std::vector<std::int32_t> replaces{};
     std::vector<std::optional<DistrictCopy>> copies{};
     // Resolved GetDistrict(GetBuildDistrict(prerequisite), false).
-    const plot_yield::DistrictState* prerequisite = nullptr;
+    const PlotYield::DistrictState* prerequisite = nullptr;
     std::int32_t regional_range = 0, cost = 0;
     std::vector<std::int32_t> mutually_exclusive{};
 };
@@ -110,7 +117,7 @@ struct TerrainYield {
 
 struct RegionalDistrict {
     std::int32_t range = 0;
-    std::vector<plot_yield::Change> extra{};
+    std::vector<PlotYield::Change> extra{};
 };
 
 struct HappinessYield {
@@ -133,10 +140,10 @@ struct CityYields {
     using Index = std::int32_t;
     using Hash = std::uint32_t;
     const City& city;
-    const CityCitizens& citizens;
-    const CityBuildQueue& queue;
-    const plot_yield::Rules& rules;
-    const plot_yield::CityState& state;
+    const GameCore::City::Citizens& citizens;
+    const GameCore::City::BuildQueue& queue;
+    const GameCore::Map::Improvement::Yields& rules;
+    const PlotYield::CityState& state;
     std::vector<CityYieldEffects> effects = std::vector<CityYieldEffects>(
         rules.defs.yields.empty() ? 6 : rules.defs.yields.size());
     ProductionYield unit{}, building{}, district{};
@@ -152,19 +159,19 @@ struct CityYields {
     std::vector<BuildingYields> buildings{};
     std::vector<BuildingAdjustment> adjustments{}, modifiers{}, city_states{};
     std::vector<FeatureAdjustment> features{};
-    std::vector<plot_yield::Change> wonder_changes{};
+    std::vector<PlotYield::Change> wonder_changes{};
     std::map<Index, Index> build_building{}; // Player replacements.
     std::map<Index, RegionalDistrict> regional_districts{}; // By map index.
     // For regional effects, rules.cities holds the owner's other cities.
     std::map<Hash, bool> other_power{}; // By city ID.
     Index district_count = 0; // GetNumDistricts(true, true, false, true, true)
-    std::function<Index(const plot_yield::DistrictState&, Index)> district_yield{};
+    std::function<Index(const PlotYield::DistrictState&, Index)> district_yield{};
     std::vector<Index> local_resources{}; // CountLocalResourceTypes(type, true).
     Index major_partners = 0, foreign_routes = 0, gold_per_citizen = 0;
-    const CityGold* gold = nullptr;
+    const GameCore::City::Gold* gold = nullptr;
     // Empty queries mean the city has no applicable routes.
-    trade::Manager* trade_manager = nullptr;
-    const religion::CityReligion* religion = nullptr;
+    GameCore::Trade::Manager* trade_manager = nullptr;
+    const GameCore::City::Religion* religion = nullptr;
     // Resolve majority religion, valid founder and worship building.
     std::function<std::optional<WorshipYields>(Index)> worship{};
     std::optional<Index> established_governor_titles{};
@@ -172,11 +179,11 @@ struct CityYields {
     bool locked = false;
     mutable std::vector<std::optional<Index>> cache = std::vector<std::optional<Index>>(effects.size());
 
-    const tourism::City* great_work_source = nullptr;
-    const found_city::CityResources* resources = nullptr;
-    const builder::Player* improvements = nullptr; // Borrow the live list for outside-territory yields.
+    const Tourism::City* great_work_source = nullptr;
+    const GameCore::City::Resources* resources = nullptr;
+    const GameCore::Player::Improvements* improvements = nullptr; // Borrow the live list for outside-territory yields.
 
-    [[nodiscard]] Index GetPlotWorkers(const Map::Plot& plot) const;
+    [[nodiscard]] Index GetPlotWorkers(const GameCore::Map::IInstance::Plot& plot) const;
     [[nodiscard]] Index GetYieldFromTiles(Index yield) const;
     [[nodiscard]] Index GetYieldFromPopulation(Index yield) const;
     [[nodiscard]] Index GetGoldFromCitizens() const;
@@ -236,9 +243,9 @@ struct CityYields {
     [[nodiscard]] Index GetYield(Index yield) const;
     [[nodiscard]] Index GetProductionYield() const;
     [[nodiscard]] Index GetProductionYield(Hash kind) const;
-    const diplomacy::PlayerDiplomacy* diplomacy = nullptr;
+    const GameCore::Player::Diplomacy* diplomacy = nullptr;
     void OnGameStateLocked(bool value);
     void ClearProjectYields();
 };
 
-} // namespace c6
+} // namespace Simulation

@@ -22,8 +22,8 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::research;
+using namespace Simulation;
+using namespace Simulation::Research;
 
 void expect(bool result, const char* message) {
     if (!result) throw std::runtime_error(message);
@@ -32,8 +32,8 @@ void expect(bool result, const char* message) {
 using IDs = std::vector<std::int32_t>;
 
 void graph_stream() {
-    using namespace research::stream;
-    GameTechs graph;
+    using namespace Research::Stream;
+    GameCore::Game::Techs graph;
     graph.definitions = {{33}, {15}, {77}};
     graph.definitions[0].hash = 0x12345678;
     graph.definitions[1].hash = 0xbcdef012;
@@ -53,7 +53,7 @@ void graph_stream() {
            "unsigned little-endian technology hashes");
     ReadTechnology(ids, graph, id);
     expect(id == 1, "high-bit technology hash");
-    TechNode node;
+    GameCore::Game::TechNode node;
     std::stringstream one;
     WriteNode(one, graph, graph.nodes[0]);
     ReadNode(one, graph, node);
@@ -61,17 +61,17 @@ void graph_stream() {
            "node preserves signed raw cost and duplicate links");
     for (int version : {1, 2}) {
         std::stringstream old;
-        message_stream::Write(old, version);
+        MessageStream::Write(old, version);
         WriteTechnology(old, graph, 1);
-        if (version == 2) message_stream::Write(old, false);
-        message_stream::Write(old, 0);
+        if (version == 2) MessageStream::Write(old, false);
+        MessageStream::Write(old, 0);
         ReadNode(old, graph, node);
         expect(node.active == (version == 1) && node.cost_q8 == -256 && node.prerequisites.empty(),
                "historical node defaults");
     }
     std::stringstream nodes;
     WriteNodes(nodes, graph);
-    GameTechs loaded;
+    GameCore::Game::Techs loaded;
     loaded.definitions = graph.definitions;
     std::swap(loaded.definitions[0], loaded.definitions[1]);
     loaded.definitions.resize(2);
@@ -88,20 +88,20 @@ void graph_stream() {
 }
 
 void tech_component() {
-    components::Context context;
-    Random stream;
+    Components::Context context;
+    GameCore::Random stream;
     stream.Initialize(2);
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     game.RegisterComponents();
-    expect(game.techs_index == 25 && game.techs_hash == initialization::MakeHash("Techs") &&
-           !GameTechs::Get(game) && !GameTechs::Edit(game), "typed access before creation");
-    GameTechs::RegisterComponent(game, "Techs", [&] { return GameTechs::CreateComponent(&stream); });
+    expect(game.techs_index == 25 && game.techs_hash == GameCore::Utilities::MakeHash("Techs") &&
+           !GameCore::Game::Techs::Get(game) && !GameCore::Game::Techs::Edit(game), "typed access before creation");
+    GameCore::Game::Techs::RegisterComponent(game, "Techs", [&] { return GameCore::Game::Techs::CreateComponent(&stream); });
     expect(game.techs_index == 25 && game.factories.size() == 34, "replace factory in place");
     game.CreateComponents();
-    auto* t = GameTechs::Edit(game);
-    expect(t && GameTechs::Get(game) == t && game.GetComponentByIndex(25) == t &&
+    auto* t = GameCore::Game::Techs::Edit(game);
+    expect(t && GameCore::Game::Techs::Get(game) == t && game.GetComponentByIndex(25) == t &&
            !game.GetComponentByIndex(34) && !game.GetComponentByIndex(UINT32_MAX) &&
            t->archive_id == 0x51ffff && t->nodes.empty(), "registered technology component and archive ID");
     t->definitions = {{12}};
@@ -133,14 +133,14 @@ void tech_component() {
 }
 
 void culture_component() {
-    Random stream;
+    GameCore::Random stream;
     stream.Initialize(2);
-    relics::Rules rules;
-    relics::Culture works{stream, rules};
+    Relics::Rules rules;
+    Relics::Culture works{stream, rules};
     works.works.emplace_back(67, 0, "old", 12);
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     game.RegisterComponents();
     std::vector<std::uint32_t> hashes;
@@ -149,10 +149,10 @@ void culture_component() {
         hashes.push_back(key);
         return hashes.size() == 19 ? -1 : static_cast<int>(hashes.size());
     };
-    expect(game.culture_index == 9 && game.culture_hash == initialization::MakeHash("Culture")
-           && !civics::GameCulture::Get(game) && !civics::GameCulture::Edit(game), "culture registration");
-    civics::GameCulture::RegisterComponent(game, "Culture", [&] {
-        auto component = std::make_unique<civics::GameCulture>();
+    expect(game.culture_index == 9 && game.culture_hash == GameCore::Utilities::MakeHash("Culture")
+           && !GameCore::Game::Culture::Get(game) && !GameCore::Game::Culture::Edit(game), "culture registration");
+    GameCore::Game::Culture::RegisterComponent(game, "Culture", [&] {
+        auto component = std::make_unique<GameCore::Game::Culture>();
         component->works = &works;
         component->slot_index = index;
         component->object_index = [&](std::uint32_t key) {
@@ -163,8 +163,8 @@ void culture_component() {
         return component;
     });
     game.CreateComponents();
-    auto* live = civics::GameCulture::Edit(game);
-    expect(live && live == game.GetComponentByIndex(9) && civics::GameCulture::Get(game) == live
+    auto* live = GameCore::Game::Culture::Edit(game);
+    expect(live && live == game.GetComponentByIndex(9) && GameCore::Game::Culture::Get(game) == live
            && live->archive_id == 0x5ffff && live->nodes.empty() && live->iteration.empty(),
            "culture factory binds the registered component and game archive");
     auto& c = *live;
@@ -178,7 +178,7 @@ void culture_component() {
              "GREATWORKOBJECT_PORTRAIT", "GREATWORKOBJECT_LANDSCAPE", "GREATWORKOBJECT_RELIGIOUS",
              "GREATWORKOBJECT_ARTIFACT", "GREATWORKOBJECT_WRITING", "GREATWORKOBJECT_MUSIC",
              "GREATWORKOBJECT_RELIC", "GREATWORKOBJECT_HERO", "GREATWORKOBJECT_PRODUCT"})
-        expected.push_back(initialization::MakeHash(key));
+        expected.push_back(GameCore::Utilities::MakeHash(key));
     expect(hashes == expected && works.objects && works.objects->artifact == 14 &&
            works.RelicObject() == 17 && works.objects->product == -1 &&
            c.HasCivic(8) && c.iteration == IDs{8} && !stream.calls, "ordered lookups retain graph");
@@ -204,8 +204,8 @@ void culture_component() {
 }
 
 void validate_civics() {
-    civics::GameCulture game;
-    const auto key = static_cast<civics::CivicId>(0xabcd0123u);
+    GameCore::Game::Culture game;
+    const auto key = static_cast<Simulation::Civics::CivicId>(0xabcd0123u);
     game.definitions = {{53}, {5}, {9}, {2}};
     game.definitions[0].hash = key;
     game.definitions[1].present = false;
@@ -214,15 +214,15 @@ void validate_civics() {
     game.iteration = {99, 0, 3, 1, key, 0, -1};
     const auto& node = game.nodes[1];
     expect(node.GetType() == 2 && !node.IsActive() && node.GetCost() == -23 &&
-           &node.GetPrereqs() == &node.prerequisites && civics::detail::MatchesCivic(node, 2) &&
-           !civics::detail::MatchesCivic(node, 7), "node fields and exact lookup predicate");
+           &node.GetPrereqs() == &node.prerequisites && Simulation::Civics::Detail::MatchesCivic(node, 2) &&
+           !Simulation::Civics::Detail::MatchesCivic(node, 7), "node fields and exact lookup predicate");
     expect(game.FindCivic(key) == &game.definitions[0] && game.FindCivic(3) == &game.definitions[3] &&
            !game.FindCivic(1) && !game.FindCivic(99) && game.GetCivicCost(1) == -1 &&
            game.GetCivicCost(key) == 53, "index before hash, including null entries");
-    expect(civics::detail::InvalidCivicNode(game, game.nodes[0]) &&
-           !civics::detail::InvalidCivicNode(game, node) &&
-           civics::detail::InvalidIterationCivic(game, 1) && !civics::detail::InvalidIterationCivic(game, key) &&
-           civics::detail::InvalidCivicPrereq(game, -1) && !civics::detail::InvalidCivicPrereq(game, 3),
+    expect(Simulation::Civics::Detail::InvalidCivicNode(game, game.nodes[0]) &&
+           !Simulation::Civics::Detail::InvalidCivicNode(game, node) &&
+           Simulation::Civics::Detail::InvalidIterationCivic(game, 1) && !Simulation::Civics::Detail::InvalidIterationCivic(game, key) &&
+           Simulation::Civics::Detail::InvalidCivicPrereq(game, -1) && !Simulation::Civics::Detail::InvalidCivicPrereq(game, 3),
            "independent filters use definition presence");
     game.ValidateCivics();
     expect(game.nodes.size() == 3 && game.nodes[0].type == 2 && !game.nodes[0].active &&
@@ -235,7 +235,7 @@ void validate_civics() {
 }
 
 void validate_techs() {
-    GameTechs t;
+    GameCore::Game::Techs t;
     const TechId hash = static_cast<TechId>(0xf0421021u);
     t.definitions = {{40}, {55}, {23}, {18}};
     t.definitions[0].hash = hash;
@@ -245,16 +245,16 @@ void validate_techs() {
     t.iteration = {1, 2, 42, 0, 3, 2, hash, -1};
     expect(t.FindTechnology(hash) == &t.definitions[0] && t.FindTechnology(2) == &t.definitions[2] &&
            !t.FindTechnology(1) && !t.FindTechnology(42), "index first even for a null slot, then hash");
-    expect(detail::InvalidTechNode(t, t.nodes.front()) && !detail::InvalidTechNode(t, t.nodes[2]) &&
-           detail::InvalidIterationTech(t, 1) && !detail::InvalidIterationTech(t, hash) &&
-           detail::InvalidPrereq(t, 42) && !detail::InvalidPrereq(t, 3), "independent validation predicates");
+    expect(Research::Detail::InvalidTechNode(t, t.nodes.front()) && !Research::Detail::InvalidTechNode(t, t.nodes[2]) &&
+           Research::Detail::InvalidIterationTech(t, 1) && !Research::Detail::InvalidIterationTech(t, hash) &&
+           Research::Detail::InvalidPrereq(t, 42) && !Research::Detail::InvalidPrereq(t, 3), "independent validation predicates");
     t.ValidateTechs();
     expect(t.nodes.size() == 3 && t.nodes[0].type == 2 && !t.nodes[0].active && t.nodes[0].cost_q8 == 123 &&
            t.nodes[0].prerequisites == IDs{3, 3, hash} && t.nodes[1].type == hash && t.nodes[2].type == 2 &&
            t.iteration == IDs{2, 0, 3, 2, hash}, "stable filters preserve duplicates and unpaired definitions");
     expect(t.begin() == t.iteration.begin() && t.end() == t.iteration.end() && t.GetTechCost(hash) == 40,
            "iteration range and definition fallback on a saved hash");
-    PlayerTechs player{t};
+    GameCore::Player::Techs player{t};
     expect(!player.CanResearch(t, hash), "research takes collection indexes only");
     t.definitions.clear();
     t.ValidateTechs();
@@ -262,12 +262,12 @@ void validate_techs() {
 }
 
 void tech_owner() {
-    GameTechs t;
+    GameCore::Game::Techs t;
     t.definitions = {{22}, {88}};
-    initialization::Player first, second;
+    GameCore::Player::Instance first, second;
     first.id = 42;
     first.ever_alive = true;
-    PlayerTechs p{&second};
+    GameCore::Player::Techs p{&second};
     expect(&p.GetPlayer() == &second && p.acquired.empty(), "construction precedes player initialization");
     p.Initialize(t, first);
     expect(&p.GetPlayer() == &first && &p.EditPlayer() == &first && p.archive_id == 0x22002a &&
@@ -285,19 +285,19 @@ void tech_owner() {
 }
 
 void nodes() {
-    TechNode empty;
-    TechNode populated{3, false, -7};
+    GameCore::Game::TechNode empty;
+    GameCore::Game::TechNode populated{3, false, -7};
     expect(empty.GetType() == no_tech && empty.GetCost() == -256 && empty.IsActive() &&
            empty.GetPrereqs().empty() && populated.GetType() == 3 && !populated.IsActive() &&
            populated.GetCost() == -7, "default and typed node fields");
     populated.AddPrereq(4);
     expect(populated.GetPrereqs().data() == populated.prerequisites.data() &&
-           detail::MatchesPrereq(4, 4) && !detail::MatchesPrereq(4, 5) &&
-           detail::MatchesTech(populated, 3) && !detail::MatchesTech(populated, 4) &&
-           detail::MatchesEditableTech(populated, 3) && !detail::MatchesEditableTech(populated, 4),
+           Research::Detail::MatchesPrereq(4, 4) && !Research::Detail::MatchesPrereq(4, 5) &&
+           Research::Detail::MatchesTech(populated, 3) && !Research::Detail::MatchesTech(populated, 4) &&
+           Research::Detail::MatchesEditableTech(populated, 3) && !Research::Detail::MatchesEditableTech(populated, 4),
            "prerequisite view and fallback predicates");
-    GameTechs t;
-    civics::GameCulture c;
+    GameCore::Game::Techs t;
+    GameCore::Game::Culture c;
     t.nodes = {{1}, {1}, {3}, {8}, {-1}};
     c.nodes = {{1}, {1}, {3}, {8}, {-1}};
     auto* tech = t.EditTechNode(1);
@@ -320,9 +320,9 @@ void nodes() {
 }
 
 void fixed_graphs() {
-    Random random;
-    GameTechs t;
-    civics::GameCulture c;
+    GameCore::Random random;
+    GameCore::Game::Techs t;
+    GameCore::Game::Culture c;
     t.definitions = {{40}, {25}, {25}, {20}};
     c.definitions = {{40}, {25}, {25}, {20}};
     t.definitions[1].present = c.definitions[1].present = false;
@@ -351,8 +351,8 @@ void fixed_graphs() {
     expect(t.nodes[0].prerequisites == IDs{3, 2} && c.nodes[0].prerequisites == IDs{3, 2} &&
            t.nodes[2].prerequisites.empty() && c.nodes[2].prerequisites.empty() &&
            random.calls == 0, "ordered static links and no pool for cheapest group");
-    PlayerTechs techs(t);
-    civics::PlayerCulture culture(c);
+    GameCore::Player::Techs techs(t);
+    GameCore::Player::Culture culture(c);
     expect(!techs.CanResearch(t, 0) && !culture.CanProgress(c, 0), "prerequisites enforced");
     for (int id : {2, 3}) {
         techs.SetTech(t, id, true);
@@ -377,9 +377,9 @@ void fixed_graphs() {
 }
 
 void player_reset() {
-    GameTechs t;
+    GameCore::Game::Techs t;
     t.definitions.resize(3);
-    PlayerTechs p(t);
+    GameCore::Player::Techs p(t);
     p.queue = {2, 1};
     p.modified_boost = p.overflow_q8 = p.science_rate_change_q8 = 77;
     p.free_boosts_on_new_era = p.repeated = p.free_boost_wonder_era = 9;
@@ -387,13 +387,13 @@ void player_reset() {
     p.progress_q8[0] = 91;
     t.definitions.resize(2);
     p.Reset(t);
-    expect(p == PlayerTechs(t) && p.acquired == std::vector<bool>(2) &&
+    expect(p == GameCore::Player::Techs(t) && p.acquired == std::vector<bool>(2) &&
            p.boost_triggered == std::vector<bool>(2) && p.progress_q8 == IDs{0, 0},
            "fresh player and reset of populated player");
 }
 
 void draws() {
-    Random random;
+    GameCore::Random random;
     random.Initialize(2);
     expect(ChooseRandomCost(IDs{256, 512}, random) == 512 &&
            ChooseRandomCost(IDs{41}, random) == 41 && random.seed == 1495354192u &&
@@ -416,9 +416,9 @@ void draws() {
 }
 
 void random_graphs() {
-    GameTechs t;
-    civics::GameCulture c;
-    Random random;
+    GameCore::Game::Techs t;
+    GameCore::Game::Culture c;
+    GameCore::Random random;
     t.definitions.resize(9, {10});
     c.definitions.resize(9, {10});
     for (int i : {6, 7, 8}) {
@@ -459,20 +459,20 @@ void random_graphs() {
 }
 
 void boost_component() {
-    components::Context context;
-    GameTechs techs;
-    civics::GameCulture culture;
+    Components::Context context;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
     BoostWorld world{techs, culture, {{BoostRule::research_tech}}};
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     game.RegisterComponents();
-    expect(game.boost_index == 33 && game.boost_hash == initialization::MakeHash("BoostManager")
-           && !BoostManager::Get(game) && !BoostManager::Edit(game), "boost registration");
-    BoostManager::RegisterComponent(game, "BoostManager", [] { return std::make_unique<BoostManager>(); });
+    expect(game.boost_index == 33 && game.boost_hash == GameCore::Utilities::MakeHash("BoostManager")
+           && !GameCore::Boost::Manager::Get(game) && !GameCore::Boost::Manager::Edit(game), "boost registration");
+    GameCore::Boost::Manager::RegisterComponent(game, "BoostManager", [] { return std::make_unique<GameCore::Boost::Manager>(); });
     game.CreateComponents();
-    auto* live = BoostManager::Edit(game);
-    expect(live && live == BoostManager::Get(game) && game.GetComponentByIndex(33) == live
+    auto* live = GameCore::Boost::Manager::Edit(game);
+    expect(live && live == GameCore::Boost::Manager::Get(game) && game.GetComponentByIndex(33) == live
            && live->handles.empty() && live->requirements.empty() && !live->GetParent()
            && !live->EditParent(), "empty live manager before parent binding");
     live->parent = &world;
@@ -484,19 +484,19 @@ void boost_component() {
 }
 
 void listeners() {
-    Random random;
-    GameTechs t;
-    civics::GameCulture c;
+    GameCore::Random random;
+    GameCore::Game::Techs t;
+    GameCore::Game::Culture c;
     t.definitions = {{10}, {40}, {40}};
     c.definitions = {{10}, {40}, {40}};
     t.boosts = {{1, 50}, {2, 50}};
     c.boosts = {{1, 50}, {2, 50}};
     t.InitializeNewGame(random);
     c.InitializeNewGame(random);
-    PlayerTechs techs(t);
-    civics::PlayerCulture culture(c);
-    BoostManager manager;
-    ResearchEffects effects{.player = 3, .boost_manager = &manager};
+    GameCore::Player::Techs techs(t);
+    GameCore::Player::Culture culture(c);
+    GameCore::Boost::Manager manager;
+    Research::ResearchEffects effects{.player = 3, .boost_manager = &manager};
     culture.owner = 3;
     culture.boost_manager = &manager;
     BoostPlayer player{techs, culture, effects};
@@ -545,7 +545,7 @@ void listeners() {
            "both references, no second award");
 
     IDs order;
-    auto set = std::make_shared<requirements::TestAll>();
+    auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
     manager.requirements = {{set, [&] { order.push_back(1); }}, {}, {set, [&] { order.push_back(2); }}};
     manager.handles.push_back([&] {
         expect(manager.requirements.empty(), "requirements released before handles");
@@ -556,7 +556,7 @@ void listeners() {
     expect(manager.parent == &world && order == IDs{1, 2, 3} && manager.handles.size() == 3,
            "reset restores original parent and renews listeners");
     techs.Reset(t);
-    culture = civics::PlayerCulture(c);
+    culture = GameCore::Player::Culture(c);
     culture.owner = 3;
     culture.boost_manager = &manager;
     effects.boost = {};
@@ -587,26 +587,26 @@ void listeners() {
 }
 
 struct BoostFixture {
-    Random random;
-    GameTechs t;
-    civics::GameCulture c;
-    PlayerTechs a{t}, b{t};
-    civics::PlayerCulture culture{c};
-    ResearchEffects first{.player = 1}, second{.player = 2}, third{.player = 3};
-    Treasury treasury{1};
-    congress::Player congress;
-    score::Player score;
-    stats::Stats stats{treasury, congress}, other_stats{treasury, congress};
-    policies::Rules unit_policy_rules{};
-    initialization::GrantPlayer unit_roster;
+    GameCore::Random random;
+    GameCore::Game::Techs t;
+    GameCore::Game::Culture c;
+    GameCore::Player::Techs a{t}, b{t};
+    GameCore::Player::Culture culture{c};
+    Research::ResearchEffects first{.player = 1}, second{.player = 2}, third{.player = 3};
+    GameCore::Player::Treasury treasury{1};
+    GameCore::Player::Congress congress;
+    Score::Player score;
+    GameCore::Player::Stats stats{treasury, congress}, other_stats{treasury, congress};
+    Policies::Rules unit_policy_rules{};
+    Initialization::GrantPlayer unit_roster;
     BoostPlayer players[3];
     BoostWorld world{t, c};
-    BoostManager manager;
+    GameCore::Boost::Manager manager;
     IDs lookups, awards;
 
     BoostFixture()
-        : unit_roster{Treasury{1}, religion::PlayerReligion{.id = 1}, PlayerTechs{t},
-                      civics::PlayerCulture{c}, policies::PlayerPolicies{unit_policy_rules}},
+        : unit_roster{GameCore::Player::Treasury{1}, GameCore::Player::Religion{.id = 1}, GameCore::Player::Techs{t},
+                      GameCore::Player::Culture{c}, Policies::PlayerPolicies{unit_policy_rules}},
           players{BoostPlayer{a, culture, first, false, false, true, &stats},
                   BoostPlayer{b, culture, second, false, false, true, &other_stats},
                   BoostPlayer{b, culture, third}} {
@@ -635,7 +635,7 @@ struct BoostFixture {
     }
 
     void add_unit(std::int32_t owner, std::int32_t type, std::int32_t id) {
-        unit_roster.units.emplace(id, initialization::StartingUnit{owner, type, static_cast<movement::Id>(id)});
+        unit_roster.units.emplace(id, GameCore::Unit::Instance{owner, type, static_cast<Simulation::Movement::Id>(id)});
     }
 
     void bind(std::vector<BoostRule> rows) {
@@ -749,11 +749,11 @@ void unit_boosts() {
     m.OnCampDestroyed(6, unit, rule(6));
     expect(f.a.boost_triggered[6], "camp owner");
 
-    combat::MeleeUnit corps{}, army{};
+    Combat::MeleeUnit corps{}, army{};
     corps.combat = army.combat = 1;
-    corps.formation = combat::MilitaryFormation::corps;
-    army.formation = combat::MilitaryFormation::army;
-    stats::Unit military[]{{corps, 3, 2}, {army, 3, 2}, {army, 3, 0}, {corps, 3, 0}};
+    corps.formation = Combat::MilitaryFormation::corps;
+    army.formation = Combat::MilitaryFormation::army;
+    Stats::Unit military[]{{corps, 3, 2}, {army, 3, 2}, {army, 3, 0}, {corps, 3, 0}};
     f.stats.units = military;
     m.CheckNumLandUnits(unit, rule(28, 3));
     m.CheckNumArmies(unit, rule(61, 3));
@@ -779,11 +779,11 @@ void unit_boosts() {
 void building_boosts() {
     BoostFixture f;
     auto& m = f.manager;
-    test::ConstructionFixture game;
-    found_city::Record city{{1, 40}, game.grants.State(1).religion};
+    Test::ConstructionFixture game;
+    GameCore::City::Instance city{{1, 40}, game.grants.State(1).religion};
     city.buildings.entries = {{}, {7, -1, true}};
-    score::CityView cities[]{{city.city, city.buildings}};
-    score::BuildingDefinition flags[]{{false}, {true}};
+    Score::CityView cities[]{{city.city, city.buildings}};
+    Score::BuildingDefinition flags[]{{false}, {true}};
     f.score.cities = cities;
     f.score.building_definitions = flags;
     BuildingDefinition definitions[2];
@@ -817,12 +817,12 @@ void building_boosts() {
     expect(f.awards == IDs{4, 16, 31}, "replacement counted and wonder total ignores event type");
 
     ZoningDefinition zones[2];
-    PlayerDistrictProduction player{zones, {}};
+    GameCore::Player::Districts player{zones, {}};
     const int replacements[]{1, 1};
     player.build_districts = replacements;
-    plot_yield::DistrictState state{0};
+    PlotYield::DistrictState state{0};
     DistrictWork work{state, game.p->index};
-    DistrictProduction districts{player, game.yields, {&work}};
+    GameCore::City::Districts districts{player, game.yields, {&work}};
     city.queue.effects.districts = &districts;
     game.other(5).terrain = 2;
     m.CheckBuildingMountain(city, 1, mountain);
@@ -851,16 +851,16 @@ void building_boosts() {
     m.CheckWonderPastEra(city, 1, rule(42, 8));
     expect(f.awards.back() == 42, "later technology chronology meets inclusive threshold");
 
-    relics::Rules slots;
+    Relics::Rules slots;
     slots.buildings.resize(2);
     slots.buildings[1].rows = {{0, 1, 10}};
-    relics::Culture works{game.gameplay, slots};
+    Relics::Culture works{game.gameplay, slots};
     works.works.emplace_back(0, 1, "", 0);
-    relics::Buildings collection{city.identity, city.buildings, {{1, {{0}}}}};
-    tourism::Rules rules{game.cities};
+    Relics::Buildings collection{city.identity, city.buildings, {{1, {{0}}}}};
+    Tourism::Rules rules{game.cities};
     rules.great_works = &works;
-    tourism::City view{city, rules, &collection};
-    tourism::Player tourism_player{1, {&view, 1}};
+    Tourism::City view{city, rules, &collection};
+    Tourism::Player tourism_player{1, {&view, 1}};
     f.congress.visitor_stats = &tourism_player;
     m.CheckNumThemedBuildings(city, 0, rule(52));
     expect(f.awards.size() == 5, "empty slot blocks theme");
@@ -874,7 +874,7 @@ void building_boosts() {
     const auto calls = f.random.GetCallCount();
     f.world.game_signals->building_constructed.Emit(&city, 1, -1, false);
     expect(f.awards == IDs{16, 31, 41, 4, 42}, "construction order, false built flag, later civic");
-    works.themed = [&](const relics::Buildings&, int type) { m.signals.building_themed.Emit(city, type); };
+    works.themed = [&](const Relics::Buildings&, int type) { m.signals.building_themed.Emit(city, type); };
     collection.CheckForThemedBuilding(1, works);
     expect(f.awards.back() == 52 && f.random.GetCallCount() == calls && !game.gameplay.GetCallCount(),
            "themed producer and no gameplay draws");
@@ -889,8 +889,8 @@ void city_boosts() {
     BoostFixture f;
     auto& m = f.manager;
     City small{3, 0}, large{4, 0};
-    CityBuildings buildings{};
-    score::CityView cities[]{{small, buildings}, {large, buildings}};
+    GameCore::City::Buildings buildings{};
+    Score::CityView cities[]{{small, buildings}, {large, buildings}};
     f.score.cities = cities;
     BoostDistrict district{1, 1};
     m.OnCityPopulationChanged(1, small, 10, rule(30, 4));
@@ -902,8 +902,8 @@ void city_boosts() {
     m.CheckNumCities(district, rule(22, 2));
     expect(f.awards == IDs{30, 29, 22}, "city and empire thresholds");
 
-    score::DistrictDefinition definitions[]{{false}, {true}, {true}, {true}};
-    score::District districts[]{{0, true, false}, {1, true, false}, {1, true, true},
+    Score::DistrictDefinition definitions[]{{false}, {true}, {true}, {true}};
+    Score::District districts[]{{0, true, false}, {1, true, false}, {1, true, true},
                                 {2, false, false}, {3, true, true}};
     int replacements[]{0, 1, 1, 3};
     f.score.district_definitions = definitions;
@@ -920,8 +920,8 @@ void city_boosts() {
     m.CheckNumDistricts(district, typed);
     expect(f.awards == IDs{30, 29, 22, 33, 20}, "specialties and replacement type");
 
-    Map map{44, 26, true, false};
-    trade::Manager trade{map};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::Trade::Manager trade{map};
     f.world.trade = &trade;
     WorkerCityID from{1, 4}, to{2, 8};
     trade.cities = {{from}, {to}};
@@ -996,7 +996,7 @@ void resource_boosts() {
     row.improvement = 4;
     row.resource = 6;
     row.valid_improvements = {7, 8, 8};
-    plot_yield::Plot plot{.owner = 1, .improvement = 8};
+    PlotYield::Plot plot{.owner = 1, .improvement = 8};
     const auto check = [&](const BoostRule& test) { m.PlayerResourceCheck(f.players[0], 6, plot, test); };
     auto wrong = row;
     wrong.kind = 21;
@@ -1022,7 +1022,7 @@ void resource_boosts() {
     expect(f.awards == IDs{11}, "accept any valid improvement and suppress duplicate award");
     f.bind({row, rule(21), rule(18)});
     IDs calls;
-    f.world.improvement = [&](const plot_yield::Plot& p, int type, const BoostRule& r) {
+    f.world.improvement = [&](const PlotYield::Plot& p, int type, const BoostRule& r) {
         expect(&p == &plot, "forward plot");
         calls.push_back(100 * r.kind + type);
     };
@@ -1056,7 +1056,7 @@ void owner_boosts() {
 }
 
 void map_boosts() {
-    test::ConstructionFixture game;
+    Test::ConstructionFixture game;
     BoostFixture f;
     auto& m = f.manager;
     auto& signals = game.game.GetSignals();
@@ -1074,7 +1074,7 @@ void map_boosts() {
     plot.improvement = 1;
     auto& first = game.cities.players[1];
     game.cities.players[2].home_continent = -1;
-    plot_yield::DistrictState state{0};
+    PlotYield::DistrictState state{0};
     plot.district = &state;
     const auto index = game.p->index;
     auto air = rule(54);
@@ -1098,7 +1098,7 @@ void map_boosts() {
     m.CheckAirbaseForeignContinent(index, air);
     expect(f.awards == IDs{54, -54}, "improvement owner can have an unknown capital continent");
 
-    found_city::Record city{{1, 41}, game.grants.State(1).religion};
+    GameCore::City::Instance city{{1, 41}, game.grants.State(1).religion};
     city.identity.location = {5, 6};
     tile.water = true;
     tile.landmass = 4;
@@ -1129,7 +1129,7 @@ void map_boosts() {
     f.world.barbarian_camp = 0;
     plot.pillaged = true;
     m.CheckNumImprovements(plot, 1, rule(12));
-    plot_yield::Plot unowned;
+    PlotYield::Plot unowned;
     m.CheckNumImprovements(unowned, 1, rule(12, 0));
     expect(f.awards.size() == 4, "unowned and pillaged plots");
     plot.pillaged = false;
@@ -1168,7 +1168,7 @@ void map_boosts() {
     both.resource = -1;
     plot.resource = -1;
     f.bind({both});
-    initialization::StartingUnit unit{1, 4, 1};
+    GameCore::Unit::Instance unit{1, 4, 1};
     signals.unit_created.Emit(&unit, nullptr);
     expect(f.awards == IDs{60} && f.random.GetCallCount() == calls, "unit signal, optional resource, no draws");
     f.world.game_signals = nullptr;
@@ -1182,7 +1182,7 @@ void map_boosts() {
 }
 
 void player_boosts() {
-    test::ConstructionFixture game;
+    Test::ConstructionFixture game;
     BoostFixture f;
     auto& m = f.manager;
     auto& signals = game.game.GetSignals();
@@ -1213,15 +1213,15 @@ void player_boosts() {
     auto& grant = game.grants.State(1);
     grant.statistics = &f.stats;
     grant.build_units = {1};
-    game.config.slots[1].level = initialization::major;
+    game.config.slots[1].level = Initialization::major;
     game.processor.players[1].valid = true;
     const auto bound = game.grants.FindBoostPlayer(1);
     auto& roster = game.game.players[1];
     expect(bound && bound->roster == &roster && bound->major && bound->stats == &f.stats &&
            bound->unit_roster == &grant && bound->unit_roster->GetBuildUnit(0) == 1 &&
            bound->unit_roster->GetNumUnitsOfType(1) == 0, "starting grant player bindings");
-    game.grants.State(initialization::Initializer::scratch_id);
-    expect(game.grants.FindBoostPlayer(initialization::Initializer::scratch_id)->scratch,
+    game.grants.State(Initialization::Initializer::scratch_id);
+    expect(game.grants.FindBoostPlayer(Initialization::Initializer::scratch_id)->scratch,
            "starting grants preserve the scratch player exclusion");
     f.players[0].roster = bound->roster;
     roster.found_continents = {true, false, false};
@@ -1231,7 +1231,7 @@ void player_boosts() {
     m.OnContinentDiscovered(1, 2, rule(34));
     expect(f.awards.back() == 34, "discovery reads live flags independently of event continent");
 
-    plot_yield::GreatPeople people{{{0, 1}, {1, 2}}};
+    PlotYield::GreatPeople people{{{0, 1}, {1, 2}}};
     f.score.id = 1;
     f.score.great_people = &people;
     m.CheckGreatPersonCount({1, 9}, rule(55, 2));
@@ -1240,11 +1240,11 @@ void player_boosts() {
     m.CheckGreatPersonCount({1, 9}, rule(55, 2));
     expect(f.awards.back() == 55, "earned count spans classes");
 
-    religion::PlayerReligion owner{1};
-    religion::ReligionStats stats{owner, game.religions};
+    GameCore::Player::Religion owner{1};
+    Simulation::Religion::ReligionStats stats{owner, game.religions};
     f.score.faith = &stats;
     game.religions.religions.Edit().push_back({3, 1, {5, 6}});
-    religion::CityReligion* cities[]{&game.city.faith};
+    GameCore::City::Religion* cities[]{&game.city.faith};
     game.religions.ever_alive_cities = cities;
     m.CheckNumCitiesFollowingYourReligion(4, rule(45, 0));
     m.CheckNumCitiesFollowingYourReligion(3, rule(45));
@@ -1256,7 +1256,7 @@ void player_boosts() {
     f.bind({rule(34), rule(45), rule(55, 2), tier});
     signals.find_new_continent.Emit(1, 1);
     game.religions.city_changed_religion.Emit(&game.city.faith, 4, 3);
-    initialization::StartingUnit unit{1, 9, 0};
+    GameCore::Unit::Instance unit{1, 9, 0};
     signals.great_person_created.Emit(&unit, 4, 2, 100);
     signals.government_enacted.Emit(1, 0);
     expect(f.awards == IDs{34, 45, 55, 63}, "live discovery, new majority, creation and government");
@@ -1282,8 +1282,8 @@ void diplomatic_boosts() {
     m.OnAllianceDeclared(1, 2, rule(44));
     expect(f.awards == IDs{-27, 53, 44, -44}, "war target, initiator, then both major allies");
 
-    diplomacy::DiplomaticRelations relations{4};
-    diplomacy::PlayerDiplomacy players[4];
+    GameCore::Game::DiplomaticRelations relations{4};
+    GameCore::Player::Diplomacy players[4];
     for (int id = 0; id < 4; ++id) {
         players[id].player = id;
         relations.players[id] = &players[id];
@@ -1306,7 +1306,7 @@ void diplomatic_boosts() {
     m.HaveAllianceLevelNum(1, 2, rule(62, 2));
     expect(f.awards.back() == 62, "third-party active alliance qualifies independently");
 
-    initialization::GameSignals live;
+    GameCore::Game::Signals live;
     f.world.game_signals = &live;
     f.bind({rule(27), rule(53), rule(44), rule(62, 2)});
     live.war_declared.Emit(1, 2, 0, true);
@@ -1321,7 +1321,7 @@ void diplomatic_boosts() {
 }
 
 void scenario_boosts() {
-    test::ConstructionFixture game;
+    Test::ConstructionFixture game;
     BoostFixture f;
     auto& m = f.manager;
     auto& signals = game.game.GetSignals();
@@ -1330,7 +1330,7 @@ void scenario_boosts() {
     f.world.religions = &game.religions;
     game.game.allocation = {1};
     game.game.lists.alive = game.game.lists.ever_alive = {1};
-    visibility::Manager visibility{game.game};
+    GameCore::Map::Player::Visibility::Manager visibility{game.game};
     visibility.Initialize(game.map.GetGridWidth(), game.map.GetGridHeight(), true, false);
     f.world.visibility = &visibility;
     auto sheep = rule(58, 3);
@@ -1340,7 +1340,7 @@ void scenario_boosts() {
     f.c.definitions = {{40}, {40}};
     f.c.boosts = {{0, 50}, {1, 50}};
     f.c.InitializeNewGame(f.random);
-    f.culture = civics::PlayerCulture(f.c);
+    f.culture = GameCore::Player::Culture(f.c);
     const BoostRule crown_colony{.kind = 14, .civic = 0, .num_items = 15};
     const BoostRule federation{.kind = 14, .civic = 1, .num_items = 30};
     f.bind({crown_colony, federation, rule(26, 4), rule(56), rule(57, 45), sheep, rule(59, 3)});
@@ -1350,7 +1350,7 @@ void scenario_boosts() {
     m.CheckNumPolicies(nullptr, rule(26, 0));
     m.CheckNumCityStatesSuzerain(nullptr, rule(59, 0));
     auto& treasury = f.unit_roster.treasury;
-    CityGold city[]{{15 * 256 - 1}};
+    GameCore::City::Gold city[]{{15 * 256 - 1}};
     expect(treasury.DoTaxForGold({.cities = city}) == 0, "calculate net income");
     m.CheckGoldProfit(1, crown_colony);
     expect(treasury.GetLastIncome() == 15 * 256 - 1 && !f.culture.boost_triggered[0],
@@ -1362,13 +1362,13 @@ void scenario_boosts() {
     m.CheckNumCityStatesSuzerain(&f.players[0], rule(59, 3));
     auto& view = visibility.EditVisibility(1);
     for (int i : {0, 16, 1}) visibility.SetRevealedResourceType(1, i, 2);
-    for (int i : {0, 16, 2}) view.SetGroupRevealed(visibility::own, i, true);
+    for (int i : {0, 16, 2}) view.SetGroupRevealed(Visibility::own, i, true);
     m.CheckResourceRevealed(1, sheep);
     auto gold = rule(58, 0);
     gold.resource = 3;
     m.CheckResourceRevealed(1, gold);
-    found_city::Record record{WorkerCityID{1, 12}, f.unit_roster.religion};
-    religion::CityReligion* cities[]{&record.faith};
+    GameCore::City::Instance record{WorkerCityID{1, 12}, f.unit_roster.religion};
+    GameCore::City::Religion* cities[]{&record.faith};
     game.religions.ever_alive_cities = cities;
     m.OnHaveMajorityReligion(1, rule(56));
     expect(f.awards.empty(), "income, slots, tributaries, revealed resource matches and majority gates");
@@ -1382,7 +1382,7 @@ void scenario_boosts() {
     record.faith.majority = 3;
     game.religions.city_changed_religion.Emit(&record.faith, 0, -1);
     game.processor.turn = 45;
-    view.SetGroupRevealed(visibility::own, 1, true);
+    view.SetGroupRevealed(Visibility::own, 1, true);
     signals.player_turn_start.Emit(1);
     suzerains[3] = 1;
     signals.gave_influence_token.Emit(1, 2, 0, 2, false);
@@ -1404,7 +1404,7 @@ void scenario_boosts() {
 }
 
 void event_boosts() {
-    test::ConstructionFixture game;
+    Test::ConstructionFixture game;
     auto& signals = game.game.GetSignals();
     auto& grants = game.grants;
     auto& techs = game.techs;
@@ -1416,7 +1416,7 @@ void event_boosts() {
     auto policy = rule(40);
     policy.government_slot_type = 1;
     const auto gold = rule(15, 20, 0);
-    BoostManager manager;
+    GameCore::Boost::Manager manager;
     BoostWorld world{techs, game.culture, {gold, rule(23, 3), rule(24, 3), policy, rule(50), rule(51)}};
     world.game_signals = &signals;
     world.policies = &game.policies;
@@ -1429,7 +1429,7 @@ void event_boosts() {
     for (int id : {1, 2}) {
         game.game.players[id].id = id;
         game.processor.players[id].valid = true;
-        game.config.slots[id].level = initialization::major;
+        game.config.slots[id].level = Initialization::major;
         grants.State(id).research_effects.boost = [&, id](BoostReport report, int tech, int, int) {
             if (report == BoostReport::triggered) awards.push_back(id == 1 ? tech : -tech);
         };
@@ -1441,11 +1441,11 @@ void event_boosts() {
     manager.Initialize(&world);
     const auto draws = game.gameplay.GetCallCount();
     a.build_units = {1};
-    auto& unit = a.units.emplace(4, initialization::StartingUnit{1, 0, 4}).first->second;
+    auto& unit = a.units.emplace(4, GameCore::Unit::Instance{1, 0, 4}).first->second;
     a.treasury.SetGoldBalance(21 * 256);
     manager.CheckGoldAndUnit(1, gold);
     expect(awards.empty(), "original type does not satisfy a replaced unit requirement");
-    a.units.emplace(5, initialization::StartingUnit{1, 1, 5});
+    a.units.emplace(5, GameCore::Unit::Instance{1, 1, 5});
     a.treasury.SetGoldBalance(21 * 256 - 1);
     signals.player_treasury_changed.Emit(1, 99);
     expect(awards.empty(), "whole balance must strictly exceed threshold");
@@ -1453,15 +1453,15 @@ void event_boosts() {
     signals.unit_created.Emit(&unit, nullptr);
     expect(awards == IDs{15}, "creation checks all units of the owner's replacement type");
     b.build_units = {0};
-    b.units.emplace(4, initialization::StartingUnit{2, 0, 4});
+    b.units.emplace(4, GameCore::Unit::Instance{2, 0, 4});
     b.treasury.SetGoldBalance(21 * 256);
     signals.player_treasury_changed.Emit(2, -1);
     expect(awards == IDs{15, -15}, "treasury signal uses owner balance, ignoring event amount");
 
     PlayerPromotions promotions{game.gameplay, 5, {}, {}};
     bool ready = false, notify = false;
-    auto xp = UnitExperience::Create(unit, promotions, ready, notify);
-    grants.experience = [&](initialization::StartingUnit& subject) -> UnitExperience& {
+    auto xp = GameCore::Unit::Experience::Create(unit, promotions, ready, notify);
+    grants.experience = [&](GameCore::Unit::Instance& subject) -> GameCore::Unit::Experience& {
         expect(&subject == &unit, "experience belongs to event unit");
         return xp;
     };
@@ -1497,7 +1497,7 @@ void event_boosts() {
     manager.OnResearchAgreement(&first, &second, rule(50));
     manager.OnResearchAgreement(&second, &first, rule(50));
     expect(lookups == IDs{1, 2, 2, 1} && awards.back() == 40, "resolve both, then require two majors");
-    game.config.slots[2].level = initialization::major;
+    game.config.slots[2].level = Initialization::major;
     signals.research_agreement_ended.Emit(&second, &first);
     signals.research_agreement_ended.Emit(&second, &first);
     manager.CheckNationalPark(1, {-1, -1}, rule(52));
@@ -1554,8 +1554,8 @@ void registration() {
 void requirement_boosts() {
     BoostFixture f;
     auto& m = f.manager;
-    auto first = std::make_shared<requirements::TestAll>();
-    auto second = std::make_shared<requirements::TestAll>();
+    auto first = std::make_shared<GameEffects::RequirementSets::TestAll>();
+    auto second = std::make_shared<GameEffects::RequirementSets::TestAll>();
     f.world.alive_majors = f.players;
     IDs requests;
     f.world.requirement_set = [&](const BoostPlayer& player, std::string_view id) -> BoostSet {
@@ -1569,40 +1569,40 @@ void requirement_boosts() {
     row.requirement_set = "condition";
     f.bind({rule(38), row});
     expect(requests == IDs{1, 2, 3} && m.requirements.size() == 2, "one set per alive major, skip missing");
-    first->SetState(requirements::MetOnce, true);
-    first->SetState(requirements::NeverMet, true);
+    first->SetState(GameEffects::RequirementState::MetOnce, true);
+    first->SetState(GameEffects::RequirementState::NeverMet, true);
     expect(f.awards.empty(), "ignore triggered and unmet states");
-    second->SetState(requirements::AlwaysMet, true);
+    second->SetState(GameEffects::RequirementState::AlwaysMet, true);
     expect(f.awards == IDs{-38} && m.requirements.size() == 2, "nonfront subscriber remains");
     m.RemoveRequirement(second.get());
     expect(m.requirements.size() == 2, "no search past front");
     m.requirements.push_back({});
-    first->SetState(requirements::Met, true);
+    first->SetState(GameEffects::RequirementState::Met, true);
     expect(f.awards == IDs{-38, 38} && m.requirements.size() == 1 &&
            m.requirements.front().set == second, "front removal and null compaction");
     m.RemoveRequirement(second.get());
     f.b.Reset(f.t);
-    second->SetState(requirements::Met, true);
+    second->SetState(GameEffects::RequirementState::Met, true);
     expect(m.requirements.empty() && !f.b.boost_triggered[38], "removed listener stays detached");
     m.Reset();
     expect(m.requirements.size() == 2 && !f.b.boost_triggered[38], "no initial state poll");
     f.a.Reset(f.t);
     f.players[0].scratch = true;
-    first->SetState(requirements::AlwaysMet, true);
+    first->SetState(GameEffects::RequirementState::AlwaysMet, true);
     expect(!f.a.boost_triggered[38] && m.requirements.size() == 1, "live flags and removal after rejected award");
     m.Uninitialize();
-    second->SetState(requirements::AlwaysMet, true);
+    second->SetState(GameEffects::RequirementState::AlwaysMet, true);
     expect(!f.b.boost_triggered[38], "uninitialize detaches requirement");
 }
 
 template<class Game>
-void archived(Game& game, Random& random) {
+void archived(Game& game, GameCore::Random& random) {
     for (const auto& row : game.definitions) {
         std::cout << row.hash << ' ' << row.era << ' ' << row.cost << ' ' << row.repeatable
                   << ' ' << row.hidden_until_prereq_complete << ' ' << row.random_prereqs
                   << ' ' << row.prerequisites.GetCount() << ' ' << row.random_costs.size();
         for (const auto* link : row.prerequisites) {
-            if constexpr (std::is_same_v<Game, GameTechs>)
+            if constexpr (std::is_same_v<Game, GameCore::Game::Techs>)
                 std::cout << ' ' << link->GetPrereqTechReference()->GetCollectionIndex();
             else
                 std::cout << ' ' << link->GetPrereqCivicReference()->GetCollectionIndex();
@@ -1611,7 +1611,7 @@ void archived(Game& game, Random& random) {
         std::cout << ' ' << row.GetDatabaseRowId() << ' ' << row.GetCollectionIndex()
                   << ' ' << row.IsBarbarianFree() << ' ' << row.IsEmbarkAll()
                   << ' ' << row.ui_tree_row.has_value() << ' ' << row.ui_tree_row.value_or(0);
-        if constexpr (std::is_same_v<Game, GameTechs>) std::cout << ' ' << row.IsCritical();
+        if constexpr (std::is_same_v<Game, GameCore::Game::Techs>) std::cout << ' ' << row.IsCritical();
         const auto text = [](const std::optional<std::string>& value) {
             if (!value) {
                 std::cout << " -1";
@@ -1629,7 +1629,7 @@ void archived(Game& game, Random& random) {
         std::cout << '\n';
     }
     game.InitializeNewGame(random);
-    if constexpr (std::is_same_v<Game, civics::GameCulture>) {
+    if constexpr (std::is_same_v<Game, GameCore::Game::Culture>) {
         game.ValidateCivics();
         game.InitializePostLoad();
     }
@@ -1648,24 +1648,24 @@ void archived(Game& game, Random& random) {
 int main(int argc, char** argv) {
     try {
         if (argc == 3 && std::string_view(argv[1]) == "--tech-stream") {
-            GameTechs techs;
-            civics::GameCulture culture;
+            GameCore::Game::Techs techs;
+            GameCore::Game::Culture culture;
             LoadResearchCatalog(argv[2], techs, culture);
-            research::stream::ReadTechs(std::cin, techs);
+            Research::Stream::ReadTechs(std::cin, techs);
             expect(std::cin.peek() == EOF, "trailing technology data");
-            research::stream::WriteTechs(std::cout, techs);
+            Research::Stream::WriteTechs(std::cout, techs);
             return 0;
         }
         if (argc == 3 && (std::string_view(argv[1]) == "--archive" || std::string_view(argv[1]) == "--repository")) {
             std::cin.exceptions(std::ios::failbit | std::ios::badbit);
-            Random random;
+            GameCore::Random random;
             std::cin >> random.calls >> random.seed;
-            civics::GameCulture culture;
-            GameTechs techs;
+            GameCore::Game::Culture culture;
+            GameCore::Game::Techs techs;
             // Keep the repository's referenced prerequisite rows alive through both graph builds.
             std::unique_ptr<GameCore::Definition::Repository> repo;
             if (std::string_view(argv[1]) == "--repository")
-                repo = test::stock_catalog(argv[2], techs, culture);
+                repo = Test::stock_catalog(argv[2], techs, culture);
             else
                 LoadResearchCatalog(argv[2], techs, culture);
             archived(culture, random);

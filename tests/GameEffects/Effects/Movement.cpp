@@ -12,12 +12,12 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using owner_tests::Fixture;
 using owner_tests::warrior;
 using owner_tests::check;
 using owner_tests::center;
-namespace mv = c6::movement;
+namespace mv = Simulation::Movement;
 
 void mobility() {
     Fixture f;
@@ -28,7 +28,7 @@ void mobility() {
     const auto initial = move.remaining_q8;
     move.embarked = move.can_embark = true;
     move.modifiers.embarked_base = 4;
-    mv::AdjustEmbarkedUnitMovement embarked;
+    GameEffects::Effects::AdjustEmbarkedUnitMovement embarked;
     check(embarked.Initialize(767) && embarked.amount == 2 && embarked.Apply(player)
           && move.GetBaseMoves() == 6 && group.GetMaxMoves(player.movement.units) == 6,
           "roster unit reads live owner embark bonus");
@@ -40,7 +40,7 @@ void mobility() {
     check(move.GetMaxMoves() == 2 && embarked.Remove(player) && next.GetBaseMoves(0) == 3,
           "fighting while embarked keeps base moves");
     move.fight_while_embarked = false;
-    mv::AdjustUnitSeaMovement naval;
+    GameEffects::Effects::AdjustUnitSeaMovement naval;
     check(naval.Initialize(-1) && naval.amount == -1 && naval.Apply(move) && move.GetMaxMoves() == 4,
           "embarkation does not change the domain test");
     move.embarked = false;
@@ -52,24 +52,24 @@ void mobility() {
     check(naval.Remove(move) && move.GetMaxMoves() == 2 && move.remaining_q8 == initial,
           "sea removal leaves movement balance alone");
 
-    mv::Placement rules{f.map, group, player.movement.units, 0, 0};
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, player.movement.units, 0, 0};
     rules.zoc = [&](const auto&) { return unit.zoc; };
-    mv::AdjustUnitExertZoc exert;
+    GameEffects::Effects::AdjustUnitExertZoc exert;
     check(exert.Initialize(true) && exert.Apply(unit) && rules.ExertsZOC(move), "start exerting control");
     move.embarked = true;
     check(!rules.ExertsZOC(move) && exert.Remove(unit) && !unit.zoc, "exertion stored while embarked");
     move.embarked = false;
     check(exert.Initialize() && exert.Apply(unit) && !unit.zoc && exert.Remove(unit) && unit.zoc,
           "exert removal inverts the argument");
-    mv::AdjustUnitIgnoreZoc ignore;
+    GameEffects::Effects::AdjustUnitIgnoreZoc ignore;
     check(ignore.Initialize(true) && ignore.Apply(move) && move.IgnoresZOC() && !group.IgnoresZOC(),
           "unit change precedes formation refresh");
     player.movement.UpdateAttributes(*move.formation, f);
     check(group.IgnoresZOC() && ignore.Remove(move) && !move.IgnoresZOC(), "formation reads immunity");
     check(ignore.Initialize() && ignore.Apply(move) && ignore.Remove(move) && move.IgnoresZOC(),
           "false immunity removal enables");
-    mv::AdjustUnitMoveAndAttack attack;
-    mv::AdjustUnitAttackAndMove after;
+    GameEffects::Effects::AdjustUnitMoveAndAttack attack;
+    GameEffects::Effects::AdjustUnitAttackAndMove after;
     check(attack.Initialize() && attack.Apply(unit) && !unit.attack_after_moving &&
           attack.Remove(unit) && unit.attack_after_moving, "attack permission is a flag");
     check(after.Initialize(true) && after.Apply(move) && after.Apply(move) && after.Remove(move)
@@ -80,8 +80,8 @@ void mobility() {
 }
 
 void immunity() {
-    mv::AdjustUnitTradeRoutePlunderImmunity immunity;
-    trade::Unit unit{{2, 0}};
+    GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity immunity;
+    GameCore::Unit::Trade unit{{2, 0}};
     check(immunity.Initialize("DOMAIN_LAND") && immunity.domain == 2 &&
           immunity.Apply(unit) && immunity.Apply(unit) && immunity.Remove(unit) &&
           unit.IsImmuneToPlunder(2) && !unit.IsImmuneToPlunder(0), "plunder immunity by domain");
@@ -91,7 +91,7 @@ void immunity() {
 }
 
 void terrain_costs() {
-    plot_yield::Definitions defs{};
+    GameCore::AI::ValueManager defs{};
     defs.terrains = {{.hash = 1, .name = "SHARED"}, {.hash = 2, .hills = true, .name = "RIDGE"},
                      {.hash = 1, .name = "SHARED"}};
     defs.features = {{.hash = 3, .name = "SHARED"}, {.hash = 4, .name = "GROVE", .forest = true},
@@ -101,15 +101,15 @@ void terrain_costs() {
     unit.ignore_feature.resize(3);
     unit.ignore_terrain.resize(3);
     unit.invalid_terrain.resize(3);
-    const mv::Formation group{{1}};
-    const Map map{3, 3, false, false};
-    mv::Placement rules{map, group, units, 0, 0};
+    const GameCore::Formation::Instance group{{1}};
+    const GameCore::Map::IInstance map{3, 3, false, false};
+    GameCore::Rules::Players::Shared::Instance rules{map, group, units, 0, 0};
     mv::Plot dest{};
     dest.terrain = 1;
     dest.location = {1, 1};
     rules.plot = [&](PlotCoord) -> const auto& { return dest; };
     rules.occupants = [](PlotCoord, int) { return mv::Occupants{}; };
-    mv::AdjustUnitValidTerrain valid;
+    GameEffects::Effects::AdjustUnitValidTerrain valid;
     check(!valid.Initialize(-1, true) && valid.valid && valid.Initialize(1)
           && valid.Apply(unit) && !rules.IsValidLocation(unit, dest.location, 1), "validity veto");
     check(valid.Remove(unit) && rules.IsValidLocation(unit, dest.location, 1)
@@ -117,7 +117,7 @@ void terrain_costs() {
     check(valid.Initialize(1, true) && valid.Apply(unit) && !unit.GetInvalidTerrain(1)
           && valid.Remove(unit) && unit.GetInvalidTerrain(1), "valid grants clear invalid bits");
 
-    mv::AdjustUnitIgnoreTerrainCost cost{defs};
+    GameEffects::Effects::AdjustUnitIgnoreTerrainCost cost{defs};
     check(std::string_view(defs.terrains[1].GetTerrainType()) == "RIDGE"
           && std::string_view(defs.features[1].GetFeatureType()) == "GROVE"
           && defs.features[1].IsForest() && !defs.features[2].IsForest(), "loaded flags and names");
@@ -146,10 +146,10 @@ void terrain_costs() {
 }
 
 struct Sight : Fixture {
-    plot_yield::Definitions defs{};
-    plot_yield::Rules tiles{map, defs};
-    visibility::Manager vis{game};
-    unit_sight::Manager sight{grants, tiles, vis};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields tiles{map, defs};
+    GameCore::Map::Player::Visibility::Manager vis{game};
+    GameCore::Unit::Sight::Manager sight{grants, tiles, vis};
 
     Sight() {
         game.visibility = &vis;
@@ -166,7 +166,7 @@ void concealment() {
     auto& unit = *f.grants.Create(1, 0x10002);
     TurnUnit turn{f.moving(unit), unit.health, unit.operations};
     UnitMaintenance record{turn};
-    mv::AdjustUnitHiddenVisibility hide;
+    GameEffects::Effects::AdjustUnitHiddenVisibility hide;
     check(hide.Initialize(true) && hide.Apply(f.game, nullptr), "null unit succeeds");
     mv::SetHiddenVisibility(f.game, &record, true);
     check(record.HasHiddenVisibility() && hide.Remove(f.game, &record)
@@ -174,16 +174,16 @@ void concealment() {
     turn.location = center;
     const auto index = f.map.GetPlotIndex(center);
     f.vis.ChangeVisibilityCount(0, index, 1);
-    std::vector<visibility::State> states;
-    f.vis.effects.report = [&](const visibility::Report& event) {
-        check(event.event == 0xc1300ee7 && event.target == NotificationTarget{1, 1, unit.id}
+    std::vector<Visibility::State> states;
+    f.vis.effects.report = [&](const Visibility::Report& event) {
+        check(event.event == 0xc1300ee7 && event.target == GameCore::Player::ComponentID{1, 1, unit.id}
               && event.location == center, "unit sight report identity");
         states.push_back(event.state);
     };
     check(hide.Apply(f.game, &record) && hide.Apply(f.game, &record)
           && !f.vis.GetVisibility(0).IsVisible(&turn)
-          && states == std::vector{visibility::State::unknown}, "only report visibility loss once");
-    check(hide.Remove(f.game, &record) && states.size() == 2 && states.back() == visibility::State::visible,
+          && states == std::vector{Visibility::State::unknown}, "only report visibility loss once");
+    check(hide.Remove(f.game, &record) && states.size() == 2 && states.back() == Visibility::State::visible,
           "visibility restored");
     f.game.visibility_disabled = true;
     mv::SetHiddenVisibility(f.game, &record, true);
@@ -191,7 +191,7 @@ void concealment() {
     f.game.visibility_disabled = false;
     f.vis.EditVisibility(1).AddOutgoingVisibility(0);
     mv::SetHiddenVisibility(f.game, &record, true);
-    check(states.size() == 3 && states.back() == visibility::State::visible,
+    check(states.size() == 3 && states.back() == Visibility::State::visible,
           "owner shares visibility with local player");
     record.SetForfeitHiddenVisibility();
     check(hide.Initialize() && hide.Apply(f.game, &record) && hide.Remove(f.game, &record)
@@ -208,15 +208,15 @@ void sight() {
     f.tiles.plots.at(f.map.GetPlotIndex(4, 4)).terrain = 0;
     f.tiles.plots.at(f.map.GetPlotIndex(6, 4)).feature = 0;
     const auto& view = f.vis.GetVisibility(0);
-    mv::AdjustUnitSeeHidden hidden;
+    GameEffects::Effects::AdjustUnitSeeHidden hidden;
     check(hidden.Initialize() && !hidden.see_hidden && hidden.Apply(f.sight, unit)
           && unit.vision.see_hidden == 0, "false argument still grants detection");
-    mv::AdjustUnitSight range;
+    GameEffects::Effects::AdjustUnitSight range;
     check(range.Initialize(767) && range.Apply(f.sight, unit) && unit.sight == 2
           && !view.IsVisible(3, 4) && !view.IsVisible(7, 4)
           && view.IsLayerVisible({5, 6}, f.vis.GetHiddenVisibilityLayerID(0)), "blocked range and detection");
-    mv::AdjustUnitSeeThroughFeatures features;
-    mv::AdjustUnitSeeThroughTerrain terrain;
+    GameEffects::Effects::AdjustUnitSeeThroughFeatures features;
+    GameEffects::Effects::AdjustUnitSeeThroughTerrain terrain;
     check(features.Initialize(true) && features.Apply(f.sight, unit) && view.IsVisible(7, 4)
           && !view.IsVisible(3, 4), "see through feature");
     check(terrain.Initialize(true) && terrain.Apply(f.sight, unit) && view.IsVisible(3, 4),
@@ -232,8 +232,8 @@ void sight() {
 
 void portals() {
     Fixture f;
-    plot_yield::Definitions defs{};
-    plot_yield::Rules tiles{f.map, defs};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields tiles{f.map, defs};
     const auto* mountain = f.map.GetPlot(center);
     tiles.plots.at(mountain->index).terrain = 2;
     const auto* coast = f.map.GetAdjacentPlot(center, 0);
@@ -242,11 +242,11 @@ void portals() {
     const auto* opposite = f.map.GetAdjacentPlot(center, 5);
     tiles.plots.at(coast->index).terrain = 15;
     tiles.plots.at(peak->index).terrain = 8;
-    routes::Area area;
+    Routes::Area area;
     area.mountains = true;
-    routes::Manager routes{f.map, {[&](const auto&) { return &area; }}};
+    GameCore::Map::Route::Manager routes{f.map, {[&](const auto&) { return &area; }}};
     routes.Initialize(f.map, [](auto) {});
-    mv::AddMountainPortal portal{tiles, routes};
+    GameEffects::Effects::AddMountainPortal portal{tiles, routes};
     portal.AddAt(center, *coast);
     portal.AddAt(center, *peak);
     check(!routes.GetIndexedPortal(0), "water and mountains cannot be entrances");
@@ -273,10 +273,10 @@ void portals() {
 void yields() {
     Fixture f;
     auto& unit = *f.grants.InitUnit(0, warrior, center);
-    plot_yield::Definitions defs{};
+    GameCore::AI::ValueManager defs{};
     defs.types = {0, 1, 2, 3, 4, 5};
     defs.features = {{.hash = 1}, {.hash = 2, .natural_wonder = true}};
-    plot_yield::Rules tiles{f.map, defs};
+    GameCore::Map::Improvement::Yields tiles{f.map, defs};
     mv::UnitYield world{f.grants, tiles};
     auto& treasury = f.grants.State(0).treasury;
     auto& origin = tiles.plots.at(f.map.GetPlotIndex(center));
@@ -292,21 +292,21 @@ void yields() {
         if (signals.size() == 1) adjacent(0).feature = 1;
         if (signals.size() == 2) adjacent(1).feature = 0;
     };
-    mv::GrantUnitFeatureYield feature;
+    GameEffects::Effects::GrantUnitFeatureYield feature;
     check(feature.Initialize(1, 2, 511) && feature.amount == 1 && !feature.Apply(world, unit)
           && !feature.Remove(unit) && signals == std::vector{1, 2} && treasury.GetGoldBalance() == 512,
           "grant center first then read adjacent features in direction order");
     origin.terrain = adjacent(5).terrain = 3;
     adjacent(4).terrain = 3;
-    mv::GrantUnitTerrainYield terrain;
+    GameEffects::Effects::GrantUnitTerrainYield terrain;
     check(terrain.Initialize(3, 2, 512) && !terrain.Apply(world, unit) && !terrain.Remove(unit)
           && signals == std::vector{1, 2, 4, 6, 8}, "one grant per matching terrain");
     adjacent(2).feature = 1;
-    mv::GrantUnitNaturalWonderYield wonder;
+    GameEffects::Effects::GrantUnitNaturalWonderYield wonder;
     check(wonder.Initialize(2, -1) && wonder.amount == -1 && !wonder.SupportsRemove()
           && !wonder.Apply(world, unit) && !wonder.Remove(unit) && treasury.GetGoldBalance() == 5 * 256
           && signals == std::vector{1, 2, 4, 6, 8, 7, 6, 5}, "each natural wonder tile counts");
-    const initialization::StartingUnit missing{-1, 0, 0};
+    const GameCore::Unit::Instance missing{-1, 0, 0};
     check(!feature.Apply(world, missing) && !terrain.Apply(world, missing)
           && !wonder.Apply(world, missing) && signals.size() == 8, "owner veto precedes plot lookup");
     unit.operations.location = {1, 0};

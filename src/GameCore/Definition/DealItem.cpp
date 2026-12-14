@@ -1,12 +1,12 @@
 #include "GameCore/Definition/DealItem.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f1b50
 void DealItem::SetDealItemType(const char* dealItemType) {
     m_DealItemType = dealItemType ? dealItemType : "";
-    m_DealItemTypeHash = dealItemType ? c6::initialization::MakeHash(dealItemType) : 0;
+    m_DealItemTypeHash = dealItemType ? GameCore::Utilities::MakeHash(dealItemType) : 0;
 }
 
 // Linux XP2 RVA 0x21f1b90

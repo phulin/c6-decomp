@@ -11,7 +11,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::player_effects;
+using namespace Simulation::PlayerEffects;
 
 void check(bool condition, const char* why) {
     if (!condition) throw std::runtime_error(why);
@@ -20,10 +20,10 @@ void check(bool condition, const char* why) {
 void district_traits() {
     const std::string features[]{"FEATURE_MARSH", "FEATURE_FOREST", "FEATURE_JUNGLE"};
     const std::string civics[]{"CIVIC_MEDIEVAL_FAIRES"};
-    c6::modifiers::ModifierArguments values{{"FeatureType", "FEATURE_FOREST"}};
-    c6::modifiers::ArgumentProcessor args(values, {});
-    c6::civics::PlayerCulture culture{nullptr};
-    AdjustFeaturePrereq unlock;
+    Simulation::Modifiers::ModifierArguments values{{"FeatureType", "FEATURE_FOREST"}};
+    GameEffects::ArgumentProcessor args(values, {});
+    GameCore::Player::Culture culture{nullptr};
+    GameEffects::Effects::AdjustFeaturePrereq unlock;
     check(unlock.Initialize(args, features, civics) && unlock.civic == -1 && unlock.Apply(culture) &&
           culture.feature_unlocks.empty(), "missing civic succeeds without changing unlocks");
     values.emplace_back("CivicType", "CIVIC_MEDIEVAL_FAIRES");
@@ -35,13 +35,13 @@ void district_traits() {
           culture.feature_unlocks == decltype(culture.feature_unlocks){{1, 0}, {-1, 0}},
           "only the civic sentinel suppresses the append");
 
-    c6::PlayerDistrictProduction districts{};
-    c6::ZoningDefinition definitions[4]{};
+    GameCore::Player::Districts districts{};
+    Simulation::ZoningDefinition definitions[4]{};
     for (Id id : {0, 2, 3}) definitions[id].requires_population = true;
     definitions[2].present = false;
     districts.definitions = definitions;
     districts.required_features.resize(3);
-    PlayerAdjustFeatureRequiredForSpecialtyDistricts restriction;
+    GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts restriction;
     check(restriction.Initialize(args, features) && restriction.feature == -1, "unresolved feature sentinel");
     for (const auto& feature : features) {
         values.front().value = feature;
@@ -52,7 +52,7 @@ void district_traits() {
           !districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 1) && restriction.Remove(districts) &&
           districts.required_features == std::vector<Id>{1, 1, 0}, "independent feature counts and specialty gate");
 
-    PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity gaul;
+    GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity gaul;
     values.clear();
     districts.no_adjacent_city.resize(4);
     check(gaul.Initialize(args) && gaul.Apply(districts) && gaul.Apply(districts) &&
@@ -66,20 +66,20 @@ void district_traits() {
 }
 
 void embark_pass() {
-    c6::Map map{8, 1, false, false};
-    c6::movement::Player owner, other;
-    c6::movement::Placement rules{map, owner.formations[1], owner.units, 0, 3};
+    GameCore::Map::IInstance map{8, 1, false, false};
+    Simulation::Movement::Player owner, other;
+    GameCore::Rules::Players::Shared::Instance rules{map, owner.formations[1], owner.units, 0, 3};
     rules.definitions[32] = {"UNIT_TRADER"};
     auto& units = rules.players[0];
     units.player = &owner;
     rules.players[1].player = &other;
-    c6::trade::Manager game{map};
+    GameCore::Trade::Manager game{map};
     game.trader_type = 32;
     game.players[0].embark_rules = &rules;
     game.players[1].embark_rules = &rules;
-    c6::modifiers::ModifierArguments values{{"UnitType", "UNKNOWN"}};
-    c6::modifiers::ArgumentProcessor args(values, {});
-    AdjustPlayerEmbarkUnitPass effect;
+    Simulation::Modifiers::ModifierArguments values{{"UnitType", "UNKNOWN"}};
+    GameEffects::ArgumentProcessor args(values, {});
+    GameEffects::Effects::AdjustPlayerEmbarkUnitPass effect;
     check(effect.Initialize(args, rules) && effect.unit == -1 && effect.Apply(units) && effect.Remove(units) &&
           units.embark_passes.empty() && !game.IsWaterRouteAllowed(0), "unknown unit is a successful no-op");
     values.front().value = "UNIT_TRADER";
@@ -95,15 +95,15 @@ void embark_pass() {
 }
 
 void validity() {
-    c6::initialization::Configuration config;
-    Player p;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Player::Instance p;
     p.id = 5;
     config.slots[5].civilization = 0x81234567;
     check(!p.IsValid(config) && static_cast<Hash>(p.GetCivilizationType(config)) == 0x81234567,
           "uninitialized player");
     p.initialized = true;
     check(p.IsValid(config) && !p.IsParticipant(), "civilization independent of alive state");
-    config.slots[5].civilization = c6::initialization::none;
+    config.slots[5].civilization = Simulation::Initialization::none;
     check(!p.IsValid(config), "live configuration change");
     p.id = 64;
     config.fallback.civilization = 0;
@@ -111,23 +111,23 @@ void validity() {
 }
 
 void air_slots() {
-    c6::plot_yield::DistrictState state{2};
-    c6::DistrictWork district{state, 12};
-    c6::CaptureDistrict view{{3, 3, 19}, 12, 5};
+    Simulation::PlotYield::DistrictState state{2};
+    Simulation::DistrictWork district{state, 12};
+    Simulation::CaptureDistrict view{{3, 3, 19}, 12, 5};
     view.district = &district;
-    AdjustDistrictAirSlots adjust;
+    GameEffects::Effects::AdjustDistrictAirSlots adjust;
     check(adjust.Initialize({.amount_q8 = -257}) && adjust.amount == -2 &&
           adjust.Apply(district) && adjust.Apply(district) && view.GetAirSlots() == 1 &&
           adjust.Remove(district) && view.GetAirSlots() == 3, "district modifiers accumulate on the placement");
     check(adjust.Initialize({}) && adjust.Remove(district) && view.GetAirSlots() == 3,
           "missing amount resets the effect to zero");
 
-    c6::movement::Unit movement;
-    c6::combat::MeleeUnit health;
-    c6::skip_turn::Operations operations;
-    c6::TurnUnit unit{movement, health, operations};
-    c6::RebaseMember member{unit, nullptr, 2};
-    GrantAirSlots grant;
+    Simulation::Movement::Unit movement;
+    Simulation::Combat::MeleeUnit health;
+    Simulation::SkipTurn::Operations operations;
+    Simulation::TurnUnit unit{movement, health, operations};
+    Simulation::RebaseMember member{unit, nullptr, 2};
+    GameEffects::Effects::GrantAirSlots grant;
     check(grant.Initialize({.amount_q8 = 767}) && grant.amount == 2 && grant.Apply(member) &&
           member.GetAirSlots() == 4 && grant.Remove(member) && member.GetAirSlots() == 2,
           "unit slot count uses whole signed amount");
@@ -137,19 +137,19 @@ void air_slots() {
 }
 
 void recommission() {
-    c6::Map map{6, 5, false, false};
-    c6::world::Fallout manager{map};
+    GameCore::Map::IInstance map{6, 5, false, false};
+    GameCore::Game::Fallout::Manager manager{map};
     manager.buildings = {{false, 0}, {true, {}}, {true, 1}, {true, 2}, {true, 3}};
-    c6::religion::PlayerReligion religion{0};
-    c6::found_city::Record city{{0, 12}, religion};
+    GameCore::Player::Religion religion{0};
+    GameCore::City::Instance city{{0, 12}, religion};
     city.buildings.entries = {{0}, {}, {3, -1, true}, {4}};
     manager.AddNuclearReactor(3, 0);
     manager.AddNuclearReactor(4, 0);
     manager.UpdateNuclearReactorStatus();
     std::vector<Id> reports;
     manager.report_reset = [&](Id plot) { reports.push_back(plot); };
-    CityRecommissionReactor effect;
-    city.identity.location = c6::PlotCoord::Default();
+    GameEffects::Effects::CityRecommissionReactor effect;
+    city.identity.location = Simulation::PlotCoord::Default();
     check(effect.Initialize() && !effect.Apply(city, manager) && manager.GetReactorAge(3) == 1,
           "invalid city location bypasses building lookup");
     city.identity.location = {1, 1};
@@ -164,8 +164,8 @@ void recommission() {
 }
 
 void avoidance() {
-    Player p;
-    AdjustPlayerRandomEventsAvoided avoid;
+    GameCore::Player::Instance p;
+    GameEffects::Effects::AdjustPlayerRandomEventsAvoided avoid;
     check(avoid.Initialize({}) && avoid.Apply(p) && p.avoided_events.empty(), "sentinel rejected");
     check(avoid.Initialize({.random_event_type = 32}) && avoid.Apply(p) && avoid.Apply(p),
           "duplicate entries");
@@ -180,11 +180,11 @@ void avoidance() {
 }
 
 void terrain() {
-    Player p;
+    GameCore::Player::Instance p;
     p.terrain_work_impassable.resize(2);
-    c6::plot_yield::Player view;
+    Simulation::PlotYield::Player view;
     view.terrain_work_source = &p.terrain_work_impassable;
-    AdjustPlayerTerrainWorkImpassableModifier plus, minus;
+    GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier plus, minus;
     check(plus.Initialize({.terrain_type = 1, .ignore = true}) &&
           minus.Initialize({.terrain_type = 1}) && minus.Apply(p) && p.terrain_work_impassable[1] == -1,
           "false reduces work permission");
@@ -197,7 +197,7 @@ void terrain() {
 }
 
 void hazards() {
-    Player p;
+    GameCore::Player::Instance p;
     p.random_event_no_unit_damage.resize(3);
     p.opposing_damage.resize(3);
     Id calls = 0;
@@ -215,13 +215,13 @@ void hazards() {
         check(!p.GetRandomEventNoUnitDamage(key, lookup) &&
               !p.GetRandomEventModifiedDamageOpposingPlayer(key, lookup), "index out of bounds");
     }
-    AdjustRandomEventNoUnitDamage protect, expose;
+    GameEffects::Effects::AdjustRandomEventNoUnitDamage protect, expose;
     check(protect.Initialize({.random_event_type = -42, .no_damage = true}) &&
           expose.Initialize({.random_event_type = 1}) && expose.Apply(p) &&
           protect.Apply(p, lookup) && !p.GetRandomEventNoUnitDamage(1) &&
           expose.Remove(p) && p.GetRandomEventNoUnitDamage(-42, lookup) &&
           protect.Remove(p, lookup) && !p.GetRandomEventNoUnitDamage(1), "signed immunity count");
-    AdjustRandomEventModifiedDamageOpposingPlayer change;
+    GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer change;
     check(AsInt(-1) == -1 && AsInt(511) == 1 && change.Initialize({.random_event_type = -42,
           .amount_q8 = -257}) && change.Apply(p, lookup) &&
           p.GetRandomEventModifiedDamageOpposingPlayer(1) == -2 && change.Remove(p, lookup) &&
@@ -232,19 +232,19 @@ void hazards() {
 }
 
 void carbon() {
-    Player p;
+    GameCore::Player::Instance p;
     Id type = 0;
     for (const char* name : {"RESOURCE_USAGE_BUILDING", "RESOURCE_USAGE_PROJECT",
                              "RESOURCE_USAGE_ROUTE", "RESOURCE_USAGE_UNIT"}) {
-        AdjustCO2GenerationReduction effect;
-        check(NameToResourceUsageType(c6::initialization::MakeHash(name)) == type &&
+        GameEffects::Effects::AdjustCO2GenerationReduction effect;
+        check(NameToResourceUsageType(GameCore::Utilities::MakeHash(name)) == type &&
               effect.Initialize({.amount_q8 = 777, .resource_usage_type = name}) &&
               effect.Apply(p) && p.co2_reductions[type] == 3 &&
               effect.Remove(p) && !p.co2_reductions[type], "usage lookup and round trip");
         ++type;
     }
     p.ChangeCO2GenerationReduction(4, 10);
-    AdjustCO2GenerationReduction missing;
+    GameEffects::Effects::AdjustCO2GenerationReduction missing;
     check(NameToResourceUsageType(0) == -1 && missing.Initialize({.amount_q8 = 512}) &&
           missing.Apply(p) && p.co2_reductions == std::array<Id,4>{}, "invalid resource usage");
 }

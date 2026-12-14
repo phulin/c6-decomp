@@ -157,12 +157,12 @@ bool Influence::CanGiveTokensToPlayer(GameCore::PlayerTypes eToPlayer) const {
 }
 
 // Linux XP2 RVA 0x27de7a0
-c6::FixedPointT<8> Influence::GetPointsEarned() const {
+FixedPointT<8> Influence::GetPointsEarned() const {
     return m_Variants.m_xPointsEarned;
 }
 
 // Linux XP2 RVA 0x27de7c0
-c6::FixedPointT<8> Influence::GetPointsPerTurn() const {
+FixedPointT<8> Influence::GetPointsPerTurn() const {
     return m_Variants.m_xPointsPerTurn;
 }
 

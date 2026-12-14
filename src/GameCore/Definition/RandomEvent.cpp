@@ -1,5 +1,5 @@
 #include "GameCore/Definition/RandomEvent.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void RandomEvent::SetDescription(const char* description) {
 void RandomEvent::SetEffectOperatorType(const char* effectOperatorType) {
     if (effectOperatorType) m_EffectOperatorType = effectOperatorType;
     else m_EffectOperatorType.reset();
-    m_EffectOperatorTypeHash = effectOperatorType ? c6::initialization::MakeHash(effectOperatorType) : 0;
+    m_EffectOperatorTypeHash = effectOperatorType ? GameCore::Utilities::MakeHash(effectOperatorType) : 0;
 }
 
 // Linux XP2 RVA 0x22085c0
@@ -53,7 +53,7 @@ void RandomEvent::SetNaturalWonder(const char* naturalWonder) {
 // Linux XP2 RVA 0x2208800
 void RandomEvent::SetRandomEventType(const char* randomEventType) {
     m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
+    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
 }
 
 // Linux XP2 RVA 0x2245100

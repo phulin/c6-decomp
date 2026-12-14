@@ -23,7 +23,7 @@ public:
     // Linux XP2 RVA 0x2219ac0
     void SetTechnologyType(const char* value) {
         m_TechnologyType = value ? value : "";
-        m_TechnologyTypeHash = value ? c6::initialization::MakeHash(m_TechnologyType.c_str()) : 0;
+        m_TechnologyTypeHash = value ? GameCore::Utilities::MakeHash(m_TechnologyType.c_str()) : 0;
     }
     Technology_XP2();
     // Linux XP2 RVA 0x2271ec0

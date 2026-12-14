@@ -1,9 +1,9 @@
 #pragma once
 
-namespace c6::rules::governments {
-namespace shared {
+namespace GameCore::Rules::Governments {
+namespace Shared {
 struct Instance {
     Instance();
 };
-} // namespace shared
+} // namespace Shared
 }

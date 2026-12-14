@@ -12,17 +12,17 @@ const char* ActivateVolcanoes::GetTypeName() { return "EFFECT_ACTIVATE_VOLCANOES
 void ActivateVolcanoes::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23cc6a0
-bool ActivateVolcanoes::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool ActivateVolcanoes::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
-    m_Percentage = c6::FixedPointT<8>::AsInt(args.GetNumericValue("PercentageActive", 100 * 256));
+    m_Percentage = FixedPointT<8>::AsInt(args.GetNumericValue("PercentageActive", 100 * 256));
     return true;
 }
 
 // Linux XP2 RVA 0x23cc730
 bool ActivateVolcanoes::Apply(Game&) {
     auto& game = data_.terrain.world.build.game.grants.game;
-    auto* events = game.components ? c6::random_events::Component::Edit(*game.components) : nullptr;
+    auto* events = game.components ? Simulation::RandomEvents::Component::Edit(*game.components) : nullptr;
     if (!events) return false;
     if (!data_.world_effects) return false;
     auto& volcanoes = events->world.volcanoes;
@@ -43,6 +43,6 @@ bool ActivateVolcanoes::Remove(Game&) { return false; }
 ActivateVolcanoes::~ActivateVolcanoes() = default;
 
 // Linux XP2 RVA 0x25e13a0
-ActivateVolcanoes::ActivateVolcanoes(c6::modifiers::WorldBindings& bindings) : GameEffect(bindings) {}
+ActivateVolcanoes::ActivateVolcanoes(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::GameEffect(bindings) {}
 
 } // namespace GameEffects::Effects

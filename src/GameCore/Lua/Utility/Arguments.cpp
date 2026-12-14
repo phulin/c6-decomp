@@ -28,9 +28,9 @@ template<> GameCore::Player::ComponentID Get<GameCore::Player::ComponentID>(lua_
 }
 
 // Linux XP2 RVA 0x2ce74f0
-template<> c6::PlotCoord Get<c6::PlotCoord>(lua_State* L, int index) {
+template<> Simulation::PlotCoord Get<Simulation::PlotCoord>(lua_State* L, int index) {
     if (lua_type(L, index) != GameCore::Lua::detail::table)
-        return c6::PlotCoord::FromXY(0, 0);
+        return Simulation::PlotCoord::FromXY(0, 0);
     auto field = [&](const char* name) {
         lua_getfield(L, index, name);
         const int result = Get<int>(L, -1);
@@ -38,9 +38,8 @@ template<> c6::PlotCoord Get<c6::PlotCoord>(lua_State* L, int index) {
         return result;
     };
     const int x = field("x");
-    return c6::PlotCoord::FromXY(x, field("y"));
+    return Simulation::PlotCoord::FromXY(x, field("y"));
 }
-
 
 // Linux XP2 RVA 0x2ce7790
 bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index) {
@@ -65,7 +64,7 @@ bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index) {
 namespace GameCore::Lua::Utility {
 
 // Linux XP2 RVA 0x2ce7c30
-bool GetPlotLocation(lua_State* L, c6::PlotCoord* out, int first, int trailing, int* next) {
+bool GetPlotLocation(lua_State* L, Simulation::PlotCoord* out, int first, int trailing, int* next) {
     const int count = lua_gettop(L) + 1 - first - trailing;
     if (next) *next = first;
     if (count <= 0) return false;
@@ -93,7 +92,7 @@ GameCore::City::Instance* GetCityInstance(lua_State* L, int index) {
     GameCore::Player::ComponentID key{};
     if (!::Lua::Details::Get(L, &key, index) || !key.IsValid() || key.GetType() != 2)
         return nullptr;
-    return c6::growth_effects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
+    return Simulation::GrowthEffects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
 }
 
 } // namespace GameCore::Lua::Utility

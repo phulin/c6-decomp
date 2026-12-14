@@ -5,28 +5,28 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
+using namespace Simulation::Modifiers;
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Alias : ModifierObject {
+struct Alias : GameEffects::Objects::ModifierObject {
     Object primary;
-    Alias(Id id, Object primary) : ModifierObject(id), primary(std::move(primary)) {}
+    Alias(Id id, Object primary) : GameEffects::Objects::ModifierObject(id), primary(std::move(primary)) {}
     Object GetPrimaryObject() override { return primary; }
 };
 
 struct Fixture {
-    Object city = std::make_shared<ModifierObject>(3);
+    Object city = std::make_shared<GameEffects::Objects::ModifierObject>(3);
     Object governor = std::make_shared<Alias>(7,city);
-    std::shared_ptr<SimpleModifierDefinition> d = std::make_shared<SimpleModifierDefinition>();
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> d = std::make_shared<GameEffects::SimpleModifierDefinition>();
     std::shared_ptr<EffectFactory> effect = std::make_shared<EffectFactory>();
     std::shared_ptr<CollectionFactory> collection = std::make_shared<CollectionFactory>();
-    std::shared_ptr<DynamicModifierFactory> factory =
-        std::make_shared<DynamicModifierFactory>(Resolve{},collection,effect);
+    std::shared_ptr<GameEffects::Factories::DynamicModifierFactory> factory =
+        std::make_shared<GameEffects::Factories::DynamicModifierFactory>(Resolve{},collection,effect);
     std::vector<Id> log;
     int extended = 0;
-    ModifierSystem system;
+    GameEffects::ModifierSystem system;
 
     Fixture() {
         d->type = 20;
@@ -34,7 +34,7 @@ struct Fixture {
         collection->type = 21;
         collection->create = [&](const Object& primary) {
             check(primary == city, "collection context");
-            auto owner = std::make_shared<Owner>();
+            auto owner = std::make_shared<GameEffects::Collections::Owner>();
             owner->Initialize(primary);
             return owner;
         };
@@ -64,7 +64,7 @@ struct Fixture {
 void restore() {
     Fixture f;
     auto& s = f.system;
-    auto extra = std::make_shared<ModifierObject>(8);
+    auto extra = std::make_shared<GameEffects::Objects::ModifierObject>(8);
     auto before = f.extended;
     auto restored = s.AttachModifierWithState(f.governor, f.d, {nullptr, f.city}, {nullptr},
                                                {nullptr, extra}, true, false, 74);
@@ -89,7 +89,7 @@ void restore() {
 void registry() {
     Fixture f;
     auto& s = f.system;
-    const auto owner = c6::initialization::MakeHash("COLLECTION_OWNER");
+    const auto owner = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
     auto second = std::make_shared<EffectFactory>();
     second->type = 22;
     ModifierRegistry types{{}, {f.collection}, {f.effect, second},
@@ -108,7 +108,7 @@ void registry() {
     lib.Initialize(types);
     check(lib.GetModifierFactoryByType(31) == first && lib.GetModifierFactoryByType(20) == f.factory,
           "repeat registration preserves first factory");
-    auto extra = std::make_shared<SimpleModifierDefinition>();
+    auto extra = std::make_shared<GameEffects::SimpleModifierDefinition>();
     extra->id = "second";
     s.AddModifierDefinition(extra);
     auto all = s.GetModifierDefinitions();
@@ -120,9 +120,9 @@ void registry() {
 void enumeration() {
     check(HashSequence("") == 0x811c9dc5 && HashSequence("a") == 0xe40c292c &&
           HashSequence("i") == 0xec0c35c4, "FNV-1a and initial bucket collision");
-    ModifierSystem system;
+    GameEffects::ModifierSystem system;
     const auto add = [&](char c) {
-        auto def = std::make_shared<SimpleModifierDefinition>();
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = c;
         system.AddModifierDefinition(def);
     };
@@ -147,7 +147,7 @@ void factories() {
     auto& s = f.system;
     check(f.d->GetTypeId() == 20 && s.GetLibrary().GetModifierFactoryByType(20) == f.factory &&
           !s.GetLibrary().GetModifierFactoryByType(1), "registry");
-    s.AddModifierDefinition(std::make_shared<SimpleModifierDefinition>(*f.d));
+    s.AddModifierDefinition(std::make_shared<GameEffects::SimpleModifierDefinition>(*f.d));
     check(f.extended == 2 && s.GetModifierDefinition("science") == f.d &&
           !s.GetModifierDefinition("culture"), "extend before unique insertion");
     std::uint32_t collection = 0, effect = 0;
@@ -195,7 +195,7 @@ void rejected() {
     auto fail = s.AttachModifier(f.governor,f.d,true);
     check(fail.code == 1 && !fail.modifier && s.GetNextModifierId() == 1 && s.GetAllModifiers().empty(),
           "missing factory consumes no ID");
-    AttachModifierResult error(4);
+    GameEffects::AttachModifierResult error(4);
     check(error.code == 4 && !error.modifier, "failure result");
 }
 
@@ -217,7 +217,7 @@ void attachment() {
     auto second = s.AttachModifier(f.governor,f.d,true);
     check(second.code == 0 && f.log == std::vector<Id>{10,11}, "immediate activation");
     {
-        AttachModifierResult copy(0,result.modifier);
+        GameEffects::AttachModifierResult copy(0,result.modifier);
         Modifiers both{copy.modifier,second.modifier};
         check(s.GetAllModifiers() == both && s.GetModifiersOwnedBy(f.governor) == both &&
               s.GetModifiersReferencing(f.city) == both && s.GetModifiersReferencing(f.governor) == both &&

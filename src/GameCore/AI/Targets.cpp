@@ -51,7 +51,7 @@ const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
 }
 
 // XP2 pending 0x2171630
-const std::vector<c6::PlotCoord> & Targets::GetOperationStartPoints() const {
+const std::vector<Simulation::PlotCoord> & Targets::GetOperationStartPoints() const {
     /* XP2 assembly
     0x2171630: lea    rax,[rdi+0x9b0]
     0x2171637: ret

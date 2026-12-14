@@ -12,8 +12,8 @@ const char* AdjustPlayerNoOccupationPenalties::GetTypeName() { return "EFFECT_AD
 void AdjustPlayerNoOccupationPenalties::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x234f520
-bool AdjustPlayerNoOccupationPenalties::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustPlayerNoOccupationPenalties::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_bNoPenalties = args.GetBooleanValue("NoPenalties", true);
     return true;
@@ -41,7 +41,7 @@ bool AdjustPlayerNoOccupationPenalties::Remove(const Player& subject) {
 AdjustPlayerNoOccupationPenalties::~AdjustPlayerNoOccupationPenalties() = default;
 
 // Linux XP2 RVA 0x2498da0
-AdjustPlayerNoOccupationPenalties::AdjustPlayerNoOccupationPenalties(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustPlayerNoOccupationPenalties::AdjustPlayerNoOccupationPenalties(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

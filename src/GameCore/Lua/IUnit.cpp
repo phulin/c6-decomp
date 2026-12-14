@@ -37,17 +37,17 @@ const auto* formation(lua_State* L, const Unit::Instance& unit) {
     return movement(L, unit).GetFormation(unit.id);
 }
 
-c6::stats::Unit combatView(lua_State* L, const Unit::Instance& unit) {
+Simulation::Stats::Unit combatView(lua_State* L, const Unit::Instance& unit) {
     const auto& moving = movement(L, unit).units.at(unit.id);
     return {unit.health, unit.type, moving.domain, moving.ranged_combat, moving.bombard_combat,
             unit.hero_ranged_modifier, 0, unit.levied, unit.military_formation == -1};
 }
 
-const c6::skip_turn::Manager& orders(lua_State* L, const Unit::Instance& unit) {
+const GameCore::Unit::Operations::Manager& orders(lua_State* L, const Unit::Instance& unit) {
     auto& services = ScriptMapBindings::Get(L).rebases;
     const auto it = services.find(unit.owner);
     auto* member = it != services.end() && it->second
-        ? it->second->Find(c6::unit_lifetime::GetComponentID(unit)) : nullptr;
+        ? it->second->Find(Simulation::UnitLifetime::GetComponentID(unit)) : nullptr;
     if (!member || !member->manager || &member->manager->operations != &unit.operations)
         luaL_error(L, "Unit operations are not bound to this unit.");
     return *member->manager;
@@ -223,7 +223,7 @@ int32_t IUnit::lGetMaxMoves(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce1f30
 int32_t IUnit::lGetComponentID(lua_State* L) {
-    ::Lua::Details::Push(L, c6::unit_lifetime::GetComponentID(*GetInstance(L, 1)));
+    ::Lua::Details::Push(L, Simulation::UnitLifetime::GetComponentID(*GetInstance(L, 1)));
     return 1;
 }
 
@@ -247,7 +247,7 @@ int32_t IUnit::lChangeExtraMoves(lua_State* L) {
 int32_t IUnit::lGetMovesRemaining(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const auto& moving = unitGrants(L).players.at(unit->owner).movement.units.at(unit->id);
-    lua_pushinteger(L, c6::FixedPointT<8>::AsInt(moving.GetMovesRemaining()));
+    lua_pushinteger(L, FixedPointT<8>::AsInt(moving.GetMovesRemaining()));
     return 1;
 }
 
@@ -279,14 +279,14 @@ int32_t IUnit::lGetExperience(lua_State* L) {
 // Linux XP2 RVA 0x2ce20e0
 int32_t IUnit::lSetFortifyTurns(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    c6::fortify::SetFortifyTurns(unit->operations, int(lua_tointeger(L, 2)));
+    Simulation::Fortify::SetFortifyTurns(unit->operations, int(lua_tointeger(L, 2)));
     return 0;
 }
 
 // Linux XP2 RVA 0x2ce2120
 int32_t IUnit::lGetFortifyTurns(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    lua_pushinteger(L, c6::fortify::GetFortifyTurns(unit->operations));
+    lua_pushinteger(L, Simulation::Fortify::GetFortifyTurns(unit->operations));
     return 1;
 }
 
@@ -319,14 +319,14 @@ int32_t IUnit::lIsDead(lua_State* L) {
 // Linux XP2 RVA 0x2ce2220
 int32_t IUnit::lIsReadyToAutomate(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    lua_pushboolean(L, c6::unit_state::IsReadyToAutomate(orders(L, *unit)));
+    lua_pushboolean(L, Simulation::UnitState::IsReadyToAutomate(orders(L, *unit)));
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce2250
 int32_t IUnit::lIsReadyToSelect(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    lua_pushboolean(L, c6::unit_state::IsReadyToSelect(orders(L, *unit)));
+    lua_pushboolean(L, Simulation::UnitState::IsReadyToSelect(orders(L, *unit)));
     return 1;
 }
 
@@ -426,7 +426,7 @@ int32_t IUnit::lGetRange(lua_State* L) {
 int32_t IUnit::lGetMovementMovesRemaining(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const auto& player = unitGrants(L).players.at(unit->owner).movement;
-    Args::pushValue(L, c6::FixedPointT<8>{player.units.at(unit->id).GetMovementMovesRemaining()});
+    Args::pushValue(L, FixedPointT<8>{player.units.at(unit->id).GetMovementMovesRemaining()});
     return 1;
 }
 
@@ -434,7 +434,7 @@ int32_t IUnit::lGetMovementMovesRemaining(lua_State* L) {
 int32_t IUnit::lGetFormationMovesRemaining(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const auto& player = unitGrants(L).players.at(unit->owner).movement;
-    Args::pushValue(L, c6::FixedPointT<8>{player.GetFormationMovesRemaining(unit->id)});
+    Args::pushValue(L, FixedPointT<8>{player.GetFormationMovesRemaining(unit->id)});
     return 1;
 }
 
@@ -457,7 +457,7 @@ int32_t IUnit::lGetFormationMaxMoves(lua_State* L) {
 // Linux XP2 RVA 0x2ce25f0
 int32_t IUnit::lGetBuildCharges(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    lua_pushinteger(L, c6::builder::GetBuildCharges(*unit));
+    lua_pushinteger(L, Simulation::Builder::GetBuildCharges(*unit));
     return 1;
 }
 
@@ -471,7 +471,7 @@ int32_t IUnit::lGetDisasterCharges(lua_State* L) {
 // Linux XP2 RVA 0x2ce2650
 int32_t IUnit::lGetParkCharges(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    lua_pushinteger(L, c6::formation_commands::GetParkCharges(*unit));
+    lua_pushinteger(L, Simulation::FormationCommands::GetParkCharges(*unit));
     return 1;
 }
 
@@ -485,7 +485,7 @@ int32_t IUnit::lGetActionCharges(lua_State* L) {
 // Linux XP2 RVA 0x2ce26b0
 int32_t IUnit::lGetHeroClassType(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    lua_pushinteger(L, c6::heroes::RosterHero(unit).GetClass());
+    lua_pushinteger(L, GameCore::Unit::Hero(unit).GetClass());
     return 1;
 }
 
@@ -507,7 +507,7 @@ int32_t IUnit::lSetMilitaryFormation(lua_State* L) {
 // Linux XP2 RVA 0x2ce2760
 int32_t IUnit::lGetFormationClass(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    lua_pushinteger(L, c6::harvest::GetFormationClass(unitGrants(L), *unit));
+    lua_pushinteger(L, Simulation::Harvest::GetFormationClass(unitGrants(L), *unit));
     return 1;
 }
 
@@ -515,7 +515,7 @@ int32_t IUnit::lGetFormationClass(lua_State* L) {
 int32_t IUnit::lGetFormationUnitCount(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const auto* group = formation(L, *unit);
-    lua_pushinteger(L, group ? int(c6::formation_commands::GetUnitCount(*group)) : -1);
+    lua_pushinteger(L, group ? int(Simulation::FormationCommands::GetUnitCount(*group)) : -1);
     return 1;
 }
 
@@ -552,7 +552,7 @@ int32_t IUnit::lGetFormationUnitIDs(lua_State* L) {
     lua_createtable(L, int(members.size()), 0);
     int index = 1;
     for (const auto id : members) {
-        ::Lua::Details::Push(L, c6::NotificationTarget{std::int16_t(group->GetOwner()), 1, id});
+        ::Lua::Details::Push(L, GameCore::Player::ComponentID{std::int16_t(group->GetOwner()), 1, id});
         lua_rawseti(L, -2, index++);
     }
     return 1;
@@ -596,7 +596,7 @@ int32_t IUnit::lSetProperty(lua_State* L) {
     unsigned key;
     const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
-        Reporting::Event::Send(Reporting::Event::Type(0xbba42db5), c6::unit_lifetime::GetComponentID(*owner), int(key));
+        Reporting::Event::Send(Reporting::Event::Type(0xbba42db5), Simulation::UnitLifetime::GetComponentID(*owner), int(key));
     }
     return 0;
 }
@@ -647,7 +647,7 @@ int32_t IUnit::lGetOperationParameter(lua_State* L) {
 // Linux XP2 RVA 0x2ce2d70
 int32_t IUnit::lGetParentID(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    const auto parent = unitManager(L).pairings.GetParent(c6::unit_lifetime::GetComponentID(*unit));
+    const auto parent = unitManager(L).pairings.GetParent(Simulation::UnitLifetime::GetComponentID(*unit));
     if (!parent.IsValid()) return 0;
     ::Lua::Details::Push(L, parent);
     return 1;
@@ -656,7 +656,7 @@ int32_t IUnit::lGetParentID(lua_State* L) {
 // Linux XP2 RVA 0x2ce2e00
 int32_t IUnit::lGetChildIDs(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    const auto& children = unitManager(L).pairings.GetChildren(c6::unit_lifetime::GetComponentID(*unit));
+    const auto& children = unitManager(L).pairings.GetChildren(Simulation::UnitLifetime::GetComponentID(*unit));
     if (children.empty()) return 0;
     lua_createtable(L, int(children.size()), 0);
     int index = 1;
@@ -670,7 +670,7 @@ int32_t IUnit::lGetChildIDs(lua_State* L) {
 // Linux XP2 RVA 0x2ce2ef0
 int32_t IUnit::lChangeMovesRemaining(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    const auto delta = Args::toValue<c6::FixedPointT<8>>(L, 2);
+    const auto delta = Args::toValue<FixedPointT<8>>(L, 2);
     auto& grants = unitGrants(L);
     auto& player = grants.players.at(unit->owner).movement;
     lua_pushboolean(L, player.ChangeUnitMovesRemaining(unit->id, delta.raw, grants.reports));
@@ -686,7 +686,7 @@ int32_t IUnit::lSetActionCharges(lua_State* L) {
 int32_t IUnit::lChangeActionCharges(lua_State* L) {
     auto* unit = GetInstance(L, 1);
     const int delta = Args::toValue<int>(L, GetStartingArgIndex());
-    c6::religious_actions::ChangeActionCharges(*unit, delta, unitServices(L, *unit).effects);
+    Simulation::ReligiousActions::ChangeActionCharges(*unit, delta, unitServices(L, *unit).effects);
     return 0;
 }
 

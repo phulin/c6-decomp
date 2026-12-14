@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NodeDefinition.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void NodeDefinition::SetDescription(const char* description) {
 // Linux XP2 RVA 0x2204790
 void NodeDefinition::SetNodeType(const char* nodeType) {
     m_NodeType = nodeType ? nodeType : "";
-    m_NodeTypeHash = nodeType ? c6::initialization::MakeHash(nodeType) : 0;
+    m_NodeTypeHash = nodeType ? GameCore::Utilities::MakeHash(nodeType) : 0;
 }
 
 // Linux XP2 RVA 0x2240fb0

@@ -2,34 +2,34 @@
 
 #include "GameCore/Game/StartingGrants.hpp"
 
-namespace c6 { struct Rebase; }
+namespace Simulation { struct Rebase; }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Borrow the different views of one unit for the duration of Placement::Set.
 // Managers can operate without a starting roster, using the operation callbacks.
 struct UnitPlacement {
-    UnitPlacement(StartingGrants&, StartingUnit&);
-    UnitPlacement(skip_turn::Manager&, skip_turn::MoveServices&, StartingGrants* = nullptr);
+    UnitPlacement(StartingGrants&, GameCore::Unit::Instance&);
+    UnitPlacement(GameCore::Unit::Operations::Manager&, SkipTurn::MoveServices&, StartingGrants* = nullptr);
 
     Rebase* bases = nullptr;
     TurnUnit* turn = nullptr;
-    const movement::Placement* rules = nullptr;
+    const GameCore::Rules::Players::Shared::Instance* rules = nullptr;
 
     Id Set(PlotCoord, Hash options, Hash validation);
 
 private:
     Occupant key;
-    skip_turn::Operations& operations;
+    SkipTurn::Operations& operations;
     StartingGrants* grants;
-    StartingUnit* unit = nullptr;
-    skip_turn::Manager* actor = nullptr;
-    skip_turn::MoveServices* services = nullptr;
+    GameCore::Unit::Instance* unit = nullptr;
+    GameCore::Unit::Operations::Manager* actor = nullptr;
+    SkipTurn::MoveServices* services = nullptr;
 
-    Id LocalVisibility(movement::Unit&, PlotCoord, bool arriving) const;
+    Id LocalVisibility(Simulation::Movement::Unit&, PlotCoord, bool arriving) const;
     void Report(const PlacementReport&) const;
-    void CityChanged(const Map::Plot&, bool arrival) const;
+    void CityChanged(const GameCore::Map::IInstance::Plot&, bool arrival) const;
     void Signal(GrantStep, Id prior) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

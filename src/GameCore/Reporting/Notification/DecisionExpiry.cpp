@@ -11,7 +11,7 @@
 
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 template<class T>
@@ -22,17 +22,29 @@ const T& require(const T* component) {
 
 } // namespace
 
+}
+
+namespace GameCore::Reporting::Notification {
+
 // Linux XP2 RVA 0x2cd0660
-bool Notification::IsTargetValid() const {
+bool Instance::IsTargetValid() const {
     return (promotion ? promotion->GetTarget() : target).IsValid();
 }
+
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
 
 void NotificationEffects::RequestSession(std::int32_t, std::uint32_t) {
     throw std::logic_error("missing defeat diplomacy session handler");
 }
 
+}
+
+namespace GameCore::Reporting::Notification {
+
 // Linux XP2 RVA 0x2d314a0
-void Notification::ActivateDefeat(std::int32_t player, NotificationEffects& effects) {
+void Instance::ActivateDefeat(std::int32_t player, Simulation::NotificationEffects& effects) {
     if (defeat_expired) return;
     defeat_expired = true;
     if (request_defeat_session && defeated_player != -1)
@@ -40,7 +52,11 @@ void Notification::ActivateDefeat(std::int32_t player, NotificationEffects& effe
     Dismiss(player, effects);
 }
 
-namespace decisions {
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
+
+namespace Decisions {
 
 // Linux XP2 RVA 0x2d28e60
 bool AcknowledgeEmergencyExpired(const PlayerDecisions& p) {
@@ -126,8 +142,8 @@ bool ConsiderCongressExpired(const PlayerDecisions& p) {
     const auto& sources = require(p.sources);
     const auto& congress = require(sources.congress);
     if (congress.players.at(p.player).GetLastTurnConsideredCongress() == p.turn) return true;
-    std::vector<congress::Hash> types, reasons;
-    std::vector<congress::Int> targets;
+    std::vector<Congress::Hash> types, reasons;
+    std::vector<Congress::Int> targets;
     return !congress.GetDiscussionsToDecideOn(types, targets, reasons, p.player, require(sources.sessions));
 }
 
@@ -140,7 +156,7 @@ bool ConsiderDisloyalCityExpired(const PlayerDecisions& p) {
 }
 
 // Linux XP2 RVA 0x2d2cb40
-bool ForeignCityBecameFreeCityExpired(const Notification& record, const PlayerDecisions& p) {
+bool ForeignCityBecameFreeCityExpired(const GameCore::Reporting::Notification::Instance& record, const PlayerDecisions& p) {
     if (record.BaseExpired(p) || !record.IsTargetValid() || record.target.GetType() != 2) return true;
     const auto& lookup = require(p.sources).city;
     if (!lookup) throw std::invalid_argument("missing notification city lookup");
@@ -154,7 +170,7 @@ bool GiveInfluenceTokenExpired(const PlayerDecisions& p) {
     const auto& sources = require(p.sources);
     const auto& state = require(sources.influence);
     return state.GetTokensToGive() <= 0 ||
-           !influence::CanGiveTokensToAnyPlayer(require(sources.sender), sources.recipients) ||
+           !Influence::CanGiveTokensToAnyPlayer(require(sources.sender), sources.recipients) ||
            state.IsGivingTokensConsidered();
 }
 
@@ -180,14 +196,14 @@ bool GovernorPromotionExpired(const PlayerDecisions& p) {
 }
 
 // Linux XP2 RVA 0x2d31420
-bool PlayerDefeatedExpired(const Notification& record) {
+bool PlayerDefeatedExpired(const GameCore::Reporting::Notification::Instance& record) {
     return record.defeat_expired;
 }
 
 // Linux XP2 RVA 0x2d31890
-bool PromoteUnitExpired(const PromoteUnit& record) {
+bool PromoteUnitExpired(const GameCore::Reporting::Notification::PromoteUnit& record) {
     return record.units.empty();
 }
 
-} // namespace decisions
-} // namespace c6
+} // namespace Decisions
+} // namespace Simulation

@@ -4,36 +4,36 @@
 
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 
-namespace c6 { struct OffMapSpy; }
-namespace c6::city_transfer { struct World; }
-namespace c6::found_city { struct Record; }
-namespace c6::relics { struct Buildings; }
+namespace GameCore::Player { struct OffMapSpy; }
+namespace Simulation::CityTransfer { struct World; }
+namespace GameCore::City { struct Instance; }
+namespace Simulation::Relics { struct Buildings; }
 
-namespace c6::deals {
+namespace GameCore::Diplomacy::Deal::Item {
 
-struct Favor final : Item {
-    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+struct Favor final : Instance {
+    static void CreatePossible(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id subtype, Simulation::Deals::Items&);
     [[nodiscard]] bool HasPossibleValues() const override;
     [[nodiscard]] bool HasPossibleDurations() const override;
     [[nodiscard]] bool HasPossibleAmounts() const override;
-    [[nodiscard]] static Id TranslateValueType(Id subtype, Id value);
-    [[nodiscard]] Int GetAmount() const override;
-    void SetAmount(Int value) override;
-    [[nodiscard]] Id GetValueCategory() const override;
-    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+    [[nodiscard]] static Simulation::Deals::Id TranslateValueType(Simulation::Deals::Id subtype, Simulation::Deals::Id value);
+    [[nodiscard]] Simulation::Deals::Int GetAmount() const override;
+    void SetAmount(Simulation::Deals::Int value) override;
+    [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    using Item::Item;
-    static constexpr Id type = 0x89431d84;
-    explicit Favor(Context&);
-    static std::unique_ptr<Favor> Create(Context&);
-    [[nodiscard]] Id GetType() const override;
-    Favor& Assign(const Item&) override;
-    [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int GetMaxAmount() const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
+    using Instance::Instance;
+    static constexpr Simulation::Deals::Id type = 0x89431d84;
+    explicit Favor(Simulation::Deals::Context&);
+    static std::unique_ptr<Favor> Create(Simulation::Deals::Context&);
+    [[nodiscard]] Simulation::Deals::Id GetType() const override;
+    Favor& Assign(const Instance&) override;
+    [[nodiscard]] bool IsEquivalent(const Instance&) const override;
+    [[nodiscard]] Simulation::Deals::Int GetMaxAmount() const override;
+    [[nodiscard]] Simulation::Deals::Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
     void DoTransfer();
-    void Enact(Id) override;
-    void DoTurn(Id) override;
+    void Enact(Simulation::Deals::Id) override;
+    void DoTurn(Simulation::Deals::Id) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
@@ -48,30 +48,38 @@ public:
     void Destruct();
 };
 
-void RemoveOffMapSpy(PlayerEspionage&, const OffMapSpy&);
+} // namespace GameCore::Diplomacy::Deal::Item
 
-struct Captive final : Item {
-    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+namespace Simulation::Deals {
+
+void RemoveOffMapSpy(GameCore::Player::Espionage&, const GameCore::Player::OffMapSpy&);
+
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+struct Captive final : Instance {
+    static void CreatePossible(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id subtype, Simulation::Deals::Items&);
     [[nodiscard]] bool HasPossibleValues() const override;
     [[nodiscard]] bool HasPossibleDurations() const override;
     [[nodiscard]] bool HasPossibleAmounts() const override;
-    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
-    [[nodiscard]] Id GetValueCategory() const override;
-    [[nodiscard]] static Id TranslateValueType(Id, Id value);
-    void SetValueType(const Parameter& value) override;
-    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+    void SetPossibleTableItems(Simulation::Deals::PossibleTable&, Simulation::Deals::Int viewer = -1) const override;
+    [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
+    [[nodiscard]] static Simulation::Deals::Id TranslateValueType(Simulation::Deals::Id, Simulation::Deals::Id value);
+    void SetValueType(const Simulation::Deals::Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    static constexpr Id type = 0x9cadb110;
-    explicit Captive(Context&);
-    static std::unique_ptr<Captive> Create(Context&);
-    [[nodiscard]] Id GetType() const override;
-    [[nodiscard]] Int GetCapturedSpyIndex() const;
-    void SetCapturedSpyIndex(Int name);
-    Captive& Assign(const Item&) override;
-    [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
-    void Enact(Id) override;
-    void DoTurn(Id) override;
+    static constexpr Simulation::Deals::Id type = 0x9cadb110;
+    explicit Captive(Simulation::Deals::Context&);
+    static std::unique_ptr<Captive> Create(Simulation::Deals::Context&);
+    [[nodiscard]] Simulation::Deals::Id GetType() const override;
+    [[nodiscard]] Simulation::Deals::Int GetCapturedSpyIndex() const;
+    void SetCapturedSpyIndex(Simulation::Deals::Int name);
+    Captive& Assign(const Instance&) override;
+    [[nodiscard]] bool IsEquivalent(const Instance&) const override;
+    [[nodiscard]] Simulation::Deals::Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
+    void Enact(Simulation::Deals::Id) override;
+    void DoTurn(Simulation::Deals::Id) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
@@ -87,35 +95,43 @@ public:
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
 };
 
-[[nodiscard]] bool IsInCity(const relics::Buildings&, Int work);
-[[nodiscard]] bool HasSlotsForGreatWorks(const relics::Player&, std::span<const Int> incoming,
-                                         std::span<const Int> outgoing, Int candidate);
-bool ReceiveGreatWork(relics::Player&, Int work);
+} // namespace GameCore::Diplomacy::Deal::Item
 
-struct GreatWork final : Item {
-    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+namespace Simulation::Deals {
+
+[[nodiscard]] bool IsInCity(const Relics::Buildings&, Int work);
+[[nodiscard]] bool HasSlotsForGreatWorks(const Relics::Player&, std::span<const Int> incoming,
+                                         std::span<const Int> outgoing, Int candidate);
+bool ReceiveGreatWork(Relics::Player&, Int work);
+
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+struct GreatWork final : Instance {
+    static void CreatePossible(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id subtype, Simulation::Deals::Items&);
     [[nodiscard]] bool HasPossibleValues() const override;
     [[nodiscard]] bool HasPossibleDurations() const override;
     [[nodiscard]] bool HasPossibleAmounts() const override;
-    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
-    [[nodiscard]] Id GetValueCategory() const override;
-    [[nodiscard]] static Id TranslateValueType(Id, Id value);
-    void SetValueType(const Parameter& value) override;
-    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+    void SetPossibleTableItems(Simulation::Deals::PossibleTable&, Simulation::Deals::Int viewer = -1) const override;
+    [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
+    [[nodiscard]] static Simulation::Deals::Id TranslateValueType(Simulation::Deals::Id, Simulation::Deals::Id value);
+    void SetValueType(const Simulation::Deals::Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    static constexpr Id type = 0x7b595c2d;
-    Int retry = -1;
-    explicit GreatWork(Context&);
-    static std::unique_ptr<GreatWork> Create(Context&);
-    [[nodiscard]] Id GetType() const override;
-    [[nodiscard]] Int GetGreatWorkIndex() const;
-    void SetGreatWorkIndex(Int work);
-    GreatWork& Assign(const Item&) override;
-    [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
-    void Enact(Id) override;
-    void PostEnact(Id) override;
-    void DoTurn(Id) override;
+    static constexpr Simulation::Deals::Id type = 0x7b595c2d;
+    Simulation::Deals::Int retry = -1;
+    explicit GreatWork(Simulation::Deals::Context&);
+    static std::unique_ptr<GreatWork> Create(Simulation::Deals::Context&);
+    [[nodiscard]] Simulation::Deals::Id GetType() const override;
+    [[nodiscard]] Simulation::Deals::Int GetGreatWorkIndex() const;
+    void SetGreatWorkIndex(Simulation::Deals::Int work);
+    GreatWork& Assign(const Instance&) override;
+    [[nodiscard]] bool IsEquivalent(const Instance&) const override;
+    [[nodiscard]] Simulation::Deals::Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
+    void Enact(Simulation::Deals::Id) override;
+    void PostEnact(Simulation::Deals::Id) override;
+    void DoTurn(Simulation::Deals::Id) override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
@@ -131,9 +147,13 @@ public:
     const char * ItemDescription(char * pszBuffer, size_t uiBufferSize) const;
 };
 
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace Simulation::Deals {
+
 struct CityTrade {
-    using Record = found_city::Record;
-    city_transfer::World& world;
+    using Record = GameCore::City::Instance;
+    CityTransfer::World& world;
     std::function<bool(const Record&)> delayed_death{};
     std::function<void(Int from, Record&)> ceded{}, transferred{};
     std::function<Int(const Record&, Int major)> penalty{};
@@ -143,36 +163,40 @@ struct CityTrade {
     std::function<std::vector<Int>(WorkerCityID)> works{};
 };
 
-struct Cities final : Item {
-    static void CreatePossible(const Manager&, const Instance*, Int from, Int to, Id subtype, Items&);
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
+struct Cities final : Instance {
+    static void CreatePossible(const GameCore::Diplomacy::Deal::Manager&, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id subtype, Simulation::Deals::Items&);
     [[nodiscard]] bool HasPossibleValues() const override;
     [[nodiscard]] bool HasPossibleDurations() const override;
     [[nodiscard]] bool HasPossibleAmounts() const override;
-    void SetPossibleTableItems(PossibleTable&, Int viewer = -1) const override;
-    [[nodiscard]] Id GetValueCategory() const override;
-    [[nodiscard]] static Id TranslateValueType(Id, Id value);
-    void SetValueType(const Parameter& value) override;
-    [[nodiscard]] bool IsMutuallyExclusiveWith(const Item& other) const override;
+    void SetPossibleTableItems(Simulation::Deals::PossibleTable&, Simulation::Deals::Int viewer = -1) const override;
+    [[nodiscard]] Simulation::Deals::Id GetValueCategory() const override;
+    [[nodiscard]] static Simulation::Deals::Id TranslateValueType(Simulation::Deals::Id, Simulation::Deals::Id value);
+    void SetValueType(const Simulation::Deals::Parameter& value) override;
+    [[nodiscard]] bool IsMutuallyExclusiveWith(const Instance& other) const override;
 
-    static constexpr Id type = 0xd384eeb7;
-    static constexpr Id cede = 1;
-    explicit Cities(Context&);
-    static std::unique_ptr<Cities> Create(Context&);
-    [[nodiscard]] Id GetType() const override;
-    [[nodiscard]] Id GetCityID() const;
-    void SetCityID(Id city);
-    [[nodiscard]] WorkerCityID GetCityComponentID() const;
-    [[nodiscard]] const found_city::Record* GetCity() const;
-    found_city::Record* EditCity();
-    Cities& Assign(const Item&) override;
-    [[nodiscard]] bool IsEquivalent(const Item&) const override;
-    [[nodiscard]] Int IsValid(const Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
-    void Enact(Id) override;
-    void DoTurn(Id) override;
-    void OnRemoveFromDeal(Instance&) override;
-    void MakeAssociated(std::vector<std::unique_ptr<Item>>&) const override;
-    using Item::ValidateAssociated;
-    bool ValidateAssociated(Item&) const override;
+    static constexpr Simulation::Deals::Id type = 0xd384eeb7;
+    static constexpr Simulation::Deals::Id cede = 1;
+    explicit Cities(Simulation::Deals::Context&);
+    static std::unique_ptr<Cities> Create(Simulation::Deals::Context&);
+    [[nodiscard]] Simulation::Deals::Id GetType() const override;
+    [[nodiscard]] Simulation::Deals::Id GetCityID() const;
+    void SetCityID(Simulation::Deals::Id city);
+    [[nodiscard]] Simulation::WorkerCityID GetCityComponentID() const;
+    [[nodiscard]] const GameCore::City::Instance* GetCity() const;
+    GameCore::City::Instance* EditCity();
+    Cities& Assign(const Instance&) override;
+    [[nodiscard]] bool IsEquivalent(const Instance&) const override;
+    [[nodiscard]] Simulation::Deals::Int IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results = nullptr) const override;
+    void Enact(Simulation::Deals::Id) override;
+    void DoTurn(Simulation::Deals::Id) override;
+    void OnRemoveFromDeal(GameCore::Diplomacy::Deal::Instance&) override;
+    void MakeAssociated(std::vector<std::unique_ptr<Instance>>&) const override;
+    using Instance::ValidateAssociated;
+    bool ValidateAssociated(Instance&) const override;
     void Read(std::istream&) override;
     void Write(std::ostream&) const override;
 
@@ -188,4 +212,4 @@ public:
     const char * GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize);
 };
 
-} // namespace c6::deals
+} // namespace GameCore::Diplomacy::Deal::Item

@@ -36,10 +36,10 @@ private:
 public:
     // XP2 declaration 0x2183190
     // DWARF: static FAutoArchive * CreateMajorCivReligious(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateMajorCivReligious(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    static ::FAutoArchive * CreateMajorCivReligious(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x2183220
     // DWARF: static bool DestroyMajorCivReligious(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyMajorCivReligious(::c6::FAutoArchiveHeader & destroyArchive);
+    static bool DestroyMajorCivReligious(::FAutoArchiveHeader & destroyArchive);
 private:
     xp2::Type<"GameCore::AI::ReligiousManager::ReligiousArray"> m_aPlayerReligious;  // 0x0
 };

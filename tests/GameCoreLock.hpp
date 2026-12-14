@@ -4,7 +4,7 @@
 
 #include <stdexcept>
 
-namespace c6::test {
+namespace Simulation::Test {
 
 class LockedEngine final : public GameCore::Interfaces::IEngineUtility1, private GameCore::Context::Globals {
     IEngineUtility1* previous = ms_pkEngineUtility;
@@ -35,4 +35,4 @@ public:
     void EndEventBlock(unsigned) override { throw std::logic_error("unexpected event block"); }
 };
 
-} // namespace c6::test
+} // namespace Simulation::Test

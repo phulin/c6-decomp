@@ -6,7 +6,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::routes {
+namespace GameCore::Map::Route {
+
+using Simulation::Routes::Id;
+namespace wire = Simulation::MessageStream;
 
 // Linux XP2 RVA 0x2bceaf0
 Connections::Connections() : bits_(0) {}
@@ -31,112 +34,114 @@ void Connections::SetConnection(Id from, Id to) {
 // Linux XP2 RVA 0x2bceb20
 void Connections::SetBits(std::uint64_t bits) { bits_ = bits; }
 
+namespace Portal {
+
 // Linux XP2 RVA 0x2bd11d0
-Portal::Portal(const Map& map) : map_(&map), entrance_(0) {}
+Instance::Instance(const GameCore::Map::IInstance& map) : map_(&map), entrance_(0) {}
 
 // Linux XP2 RVA 0x2bd2ba0
-Portal::Portal(const Portal&) = default;
+Instance::Instance(const Instance&) = default;
 
 // Linux XP2 RVA 0x2bd14f0
-Portal& Portal::operator=(const Portal&) = default;
+Instance& Instance::operator=(const Instance&) = default;
 
 // Linux XP2 RVA 0x2bd1110, 0x2bd1140
-Portal::~Portal() = default;
+Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2bcf3a0
-void Portal::Initialize(Id entrance) {
+void Instance::Initialize(Id entrance) {
     entrance_ = entrance;
     sources_.clear();
 }
 
 // Linux XP2 RVA 0x2bd0fe0
-Id Portal::GetEntrancePlotIndex() const { return entrance_; }
+Id Instance::GetEntrancePlotIndex() const { return entrance_; }
 
 // Linux XP2 RVA 0x2bcf3b0
-PlotCoord Portal::GetEntrancePlotLocation() const { return map_->GetPlotXY(entrance_); }
+Simulation::PlotCoord Instance::GetEntrancePlotLocation() const { return map_->GetPlotXY(entrance_); }
 
 // Linux XP2 RVA 0x2bcf3e0
-const Map::Plot* Portal::GetEntrancePlot() const { return map_->GetPlot(entrance_); }
+const GameCore::Map::IInstance::Plot* Instance::GetEntrancePlot() const { return map_->GetPlot(entrance_); }
 
 // Linux XP2 RVA 0x294af30
-std::uint32_t Portal::GetExitCount() const { return exits_.size(); }
+std::uint32_t Instance::GetExitCount() const { return exits_.size(); }
 
 // Linux XP2 RVA 0x2ccab90
-Id Portal::GetExitPlotIndex(std::uint32_t i) const { return exits_[i]; }
+Id Instance::GetExitPlotIndex(std::uint32_t i) const { return exits_[i]; }
 
 // Linux XP2 RVA 0x2bcf4b0
-PlotCoord Portal::GetExitPlotLocation(std::uint32_t i) const {
-    return i < exits_.size() ? map_->GetPlotXY(exits_[i]) : PlotCoord::Default();
+Simulation::PlotCoord Instance::GetExitPlotLocation(std::uint32_t i) const {
+    return i < exits_.size() ? map_->GetPlotXY(exits_[i]) : Simulation::PlotCoord::Default();
 }
 
 // Linux XP2 RVA 0x2bcf510
-const Map::Plot* Portal::GetExitPlot(std::uint32_t i) const {
+const GameCore::Map::IInstance::Plot* Instance::GetExitPlot(std::uint32_t i) const {
     return i < exits_.size() ? map_->GetPlot(exits_[i]) : nullptr;
 }
 
 // Linux XP2 RVA 0x2bcf400
-bool Portal::HasExitAt(Id index) const {
+bool Instance::HasExitAt(Id index) const {
     return std::ranges::find(exits_, index) != exits_.end();
 }
 
 // Linux XP2 RVA 0x2bcf450
-bool Portal::HasExitAt(Id x, Id y) const { return HasExitAt(map_->GetPlotIndex(x, y)); }
+bool Instance::HasExitAt(Id x, Id y) const { return HasExitAt(map_->GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x2bcf480
-bool Portal::HasExitAt(PlotCoord p) const { return HasExitAt(map_->GetPlotIndex(p)); }
+bool Instance::HasExitAt(Simulation::PlotCoord p) const { return HasExitAt(map_->GetPlotIndex(p)); }
 
 // Linux XP2 RVA 0x2bcf570
-void Portal::AddExitAt(Id index) {
+void Instance::AddExitAt(Id index) {
     if (index >= 0 && !HasExitAt(index)) exits_.push_back(index);
 }
 
 // Linux XP2 RVA 0x2bcf5d0
-void Portal::AddExitAt(Id x, Id y) { AddExitAt(map_->GetPlotIndex(x, y)); }
+void Instance::AddExitAt(Id x, Id y) { AddExitAt(map_->GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x2bcf600
-void Portal::AddExitAt(PlotCoord p) { AddExitAt(map_->GetPlotIndex(p)); }
+void Instance::AddExitAt(Simulation::PlotCoord p) { AddExitAt(map_->GetPlotIndex(p)); }
 
 // Linux XP2 RVA 0x2bcf630
-void Portal::RemoveExitAt(Id index) {
+void Instance::RemoveExitAt(Id index) {
     const auto it = std::ranges::find(exits_, index);
     if (it != exits_.end()) exits_.erase(it);
 }
 
 // Linux XP2 RVA 0x2bcf680
-void Portal::RemoveExitAt(Id x, Id y) { RemoveExitAt(map_->GetPlotIndex(x, y)); }
+void Instance::RemoveExitAt(Id x, Id y) { RemoveExitAt(map_->GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x2bcf6b0
-void Portal::RemoveExitAt(PlotCoord p) { RemoveExitAt(map_->GetPlotIndex(p)); }
+void Instance::RemoveExitAt(Simulation::PlotCoord p) { RemoveExitAt(map_->GetPlotIndex(p)); }
 
 // Linux XP2 RVA 0x26b1140
-const std::vector<Id>& Portal::GetSourcePlots() const { return sources_; }
+const std::vector<Id>& Instance::GetSourcePlots() const { return sources_; }
 
 // Linux XP2 RVA 0x2bcf8b0
-bool Portal::HasSourceAt(Id index) const {
+bool Instance::HasSourceAt(Id index) const {
     return std::ranges::find(sources_, index) != sources_.end();
 }
 
 // Linux XP2 RVA 0x2bcf900
-bool Portal::HasSourceAt(Id x, Id y) const { return HasSourceAt(map_->GetPlotIndex(x, y)); }
+bool Instance::HasSourceAt(Id x, Id y) const { return HasSourceAt(map_->GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x2bcf930
-bool Portal::HasSourceAt(PlotCoord p) const { return HasSourceAt(map_->GetPlotIndex(p)); }
+bool Instance::HasSourceAt(Simulation::PlotCoord p) const { return HasSourceAt(map_->GetPlotIndex(p)); }
 
 // Linux XP2 RVA 0x2bcf6e0
-bool Portal::AddSourceAt(Id index) {
+bool Instance::AddSourceAt(Id index) {
     if (index == -1 || HasSourceAt(index)) return false;
     sources_.push_back(index);
     return true;
 }
 
 // Linux XP2 RVA 0x2bcf750
-bool Portal::AddSourceAt(Id x, Id y) { return AddSourceAt(map_->GetPlotIndex(x, y)); }
+bool Instance::AddSourceAt(Id x, Id y) { return AddSourceAt(map_->GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x2bcf790
-bool Portal::AddSourceAt(PlotCoord p) { return AddSourceAt(map_->GetPlotIndex(p)); }
+bool Instance::AddSourceAt(Simulation::PlotCoord p) { return AddSourceAt(map_->GetPlotIndex(p)); }
 
 // Linux XP2 RVA 0x2bcf7d0
-bool Portal::RemoveSourceAt(Id index) {
+bool Instance::RemoveSourceAt(Id index) {
     if (index == -1) return false;
     const auto it = std::ranges::find(sources_, index);
     if (it == sources_.end()) return false;
@@ -145,21 +150,21 @@ bool Portal::RemoveSourceAt(Id index) {
 }
 
 // Linux XP2 RVA 0x2bcf830
-bool Portal::RemoveSourceAt(Id x, Id y) { return RemoveSourceAt(map_->GetPlotIndex(x, y)); }
+bool Instance::RemoveSourceAt(Id x, Id y) { return RemoveSourceAt(map_->GetPlotIndex(x, y)); }
 
 // Linux XP2 RVA 0x2bcf870
-bool Portal::RemoveSourceAt(PlotCoord p) { return RemoveSourceAt(map_->GetPlotIndex(p)); }
+bool Instance::RemoveSourceAt(Simulation::PlotCoord p) { return RemoveSourceAt(map_->GetPlotIndex(p)); }
 
 // Linux XP2 RVA 0x2bd0f90
-AreaPortal::AreaPortal(const Map& map, const Layers& layers) : Portal(map), layers_(layers) {}
+AreaInstance::AreaInstance(const GameCore::Map::IInstance& map, const Simulation::Routes::Layers& layers) : Instance(map), layers_(layers) {}
 
 // Linux XP2 RVA 0x2bd2b40
-AreaPortal::AreaPortal(AreaPortal&& other)
-    : Portal(other), layers_(other.layers_), areas_(other.areas_) {}
+AreaInstance::AreaInstance(AreaInstance&& other)
+    : Instance(other), layers_(other.layers_), areas_(other.areas_) {}
 
 // Linux XP2 RVA 0x2bd0ff0
-AreaPortal& AreaPortal::operator=(AreaPortal&& other) {
-    Portal::operator=(other);
+AreaInstance& AreaInstance::operator=(AreaInstance&& other) {
+    Instance::operator=(other);
     layers_ = other.layers_;
     // Distinct fixed-vector allocators move each pointer, leaving the source intact.
     areas_ = other.areas_;
@@ -167,17 +172,17 @@ AreaPortal& AreaPortal::operator=(AreaPortal&& other) {
 }
 
 // Linux XP2 RVA 0x2bd1020, 0x2bd1160
-AreaPortal::~AreaPortal() = default;
+AreaInstance::~AreaInstance() = default;
 
 // Linux XP2 RVA 0x2bcf960
-bool AreaPortal::AddSourceAt(Id index) {
-    if (!Portal::AddSourceAt(index)) return false;
+bool AreaInstance::AddSourceAt(Id index) {
+    if (!Instance::AddSourceAt(index)) return false;
     AttachAreas();
     return true;
 }
 
 // Linux XP2 RVA 0x2bcf980
-void AreaPortal::AttachAreas() {
+void AreaInstance::AttachAreas() {
     for (Id index : sources_) {
         const auto* p = map_->GetPlot(index);
         if (!p) continue;
@@ -187,35 +192,33 @@ void AreaPortal::AttachAreas() {
 }
 
 // Linux XP2 RVA 0x2bcfa30
-bool AreaPortal::RemoveSourceAt(Id index) {
-    if (!Portal::RemoveSourceAt(index)) return false;
+bool AreaInstance::RemoveSourceAt(Id index) {
+    if (!Instance::RemoveSourceAt(index)) return false;
     areas_.clear();
     AttachAreas();
     return true;
 }
 
 // Linux XP2 RVA 0x2bcfa60
-bool AreaPortal::LinksArea(const Area* area) const {
+bool AreaInstance::LinksArea(const GameCore::Map::Area::Instance* area) const {
     return std::ranges::find(areas_, area) != areas_.end();
 }
 
 // Linux XP2 RVA 0x2bcfab0
-void AreaPortal::AddArea(const Area* area) { areas_.push_back(area); }
+void AreaInstance::AddArea(const GameCore::Map::Area::Instance* area) { areas_.push_back(area); }
 
 // Linux XP2 RVA 0x2bcfad0
-bool AreaPortal::LinksAnyArea(const std::vector<const Area*>& other) const {
+bool AreaInstance::LinksAnyArea(const std::vector<const GameCore::Map::Area::Instance*>& other) const {
     for (const auto* area : areas_)
         if (std::ranges::find(other, area) != other.end()) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2bd1100
-const std::vector<const Area*>& AreaPortal::GetAreas() const { return areas_; }
-
-namespace wire = message_stream;
+const std::vector<const GameCore::Map::Area::Instance*>& AreaInstance::GetAreas() const { return areas_; }
 
 // Linux XP2 RVA 0x2bcfb60
-bool AreaPortal::Read(std::istream& in, std::uint32_t version) {
+bool AreaInstance::Read(std::istream& in, std::uint32_t version) {
     if (version != 1 && version != 2) return false;
     wire::Read(in, entrance_);
     auto append = [&](std::vector<Id>& values) {
@@ -233,7 +236,7 @@ bool AreaPortal::Read(std::istream& in, std::uint32_t version) {
     } else {
         sources_.clear();
         const Id improvement = layers_.improvement_index(0xb94f099c);
-        map_->IterateNeighbors(map_->GetPlotXY(entrance_), 1, [&](const Map::Plot* p) {
+        map_->IterateNeighbors(map_->GetPlotXY(entrance_), 1, [&](const GameCore::Map::IInstance::Plot* p) {
             if (p) VisitLegacySource(*p, improvement);
         });
     }
@@ -242,12 +245,12 @@ bool AreaPortal::Read(std::istream& in, std::uint32_t version) {
 }
 
 // Linux XP2 RVA 0x2bd0b20
-void AreaPortal::VisitLegacySource(const Map::Plot& p, Id improvement) {
+void AreaInstance::VisitLegacySource(const GameCore::Map::IInstance::Plot& p, Id improvement) {
     if (layers_.improvement_type(p) == improvement) sources_.push_back(p.index);
 }
 
 // Linux XP2 RVA 0x2bcfd00
-bool AreaPortal::Write(std::ostream& out) const {
+bool AreaInstance::Write(std::ostream& out) const {
     wire::Write(out, entrance_);
     for (const auto* plots : {&exits_, &sources_}) {
         wire::Write(out, std::uint32_t(plots->size()));
@@ -256,45 +259,47 @@ bool AreaPortal::Write(std::ostream& out) const {
     return true;
 }
 
+} // namespace Portal
+
 // Linux XP2 RVA 0x2bcfde0
-const Manager* Manager::Get(const initialization::Initializer& game) {
+const Manager* Manager::Get(const Simulation::Initialization::Initializer& game) {
     return Get(game.components ? game.components->map.get() : nullptr);
 }
 
 // Linux XP2 RVA 0x2bcfe00
-const Manager* Manager::Get(const components::Map* owner) {
+const Manager* Manager::Get(const Simulation::Components::Map* owner) {
     return owner ? Get(*owner) : nullptr;
 }
 
 // Linux XP2 RVA 0x2bcfe20
-const Manager* Manager::Get(const components::Map& owner) {
+const Manager* Manager::Get(const Simulation::Components::Map& owner) {
     return dynamic_cast<const Manager*>(owner.GetComponentByIndex(owner.route_index));
 }
 
 // Linux XP2 RVA 0x2bcfe40
-Manager* Manager::Edit(initialization::Initializer& game) {
+Manager* Manager::Edit(Simulation::Initialization::Initializer& game) {
     return Edit(game.components ? game.components->map.get() : nullptr);
 }
 
 // Linux XP2 RVA 0x2bcfe60
-Manager* Manager::Edit(components::Map* owner) {
+Manager* Manager::Edit(Simulation::Components::Map* owner) {
     return owner ? Edit(*owner) : nullptr;
 }
 
 // Linux XP2 RVA 0x2bcfe80
-Manager* Manager::Edit(components::Map& owner) {
+Manager* Manager::Edit(Simulation::Components::Map& owner) {
     return dynamic_cast<Manager*>(owner.EditComponentByIndex(owner.route_index));
 }
 
 // Linux XP2 RVA 0x2bcfea0
-void Manager::RegisterComponent(components::Map& owner, const char* name, components::MapFactory make) {
+void Manager::RegisterComponent(Simulation::Components::Map& owner, const char* name, Simulation::Components::MapFactory make) {
     owner.route_index = owner.RegisterComponent(name, std::move(make));
 }
 
 // Linux XP2 RVA 0x2bcff10
-std::unique_ptr<Manager> Manager::CreateComponent(map::Instance* parent) {
-    Layers layers{
-        [parent](const Map::Plot& plot) {
+std::unique_ptr<Manager> Manager::CreateComponent(GameCore::Map::Instance* parent) {
+    Simulation::Routes::Layers layers{
+        [parent](const GameCore::Map::IInstance::Plot& plot) {
             return parent->GetAreas().Get(parent->build.tiles.at(plot.index).area);
         },
         [parent](std::uint32_t hash) -> Id {
@@ -303,7 +308,7 @@ std::unique_ptr<Manager> Manager::CreateComponent(map::Instance* parent) {
                 if (rows[i].hash == hash) return Id(i);
             return -1;
         },
-        [parent](const Map::Plot& plot) {
+        [parent](const GameCore::Map::IInstance::Plot& plot) {
             return parent->build.yields.plots.at(plot.index).GetImprovementType();
         }
     };
@@ -313,8 +318,8 @@ std::unique_ptr<Manager> Manager::CreateComponent(map::Instance* parent) {
 }
 
 // Linux XP2 RVA 0x2bd0070
-VariantKeys* Manager::GetPropertyValueManager(const initialization::Initializer& game) {
-    return &map::Get(game).GetPropertyValueManager();
+Simulation::VariantKeys* Manager::GetPropertyValueManager(const Simulation::Initialization::Initializer& game) {
+    return &Simulation::Map::Get(game).GetPropertyValueManager();
 }
 
 // Linux XP2 RVA 0x2bd1180, 0x2bd11b0
@@ -326,16 +331,16 @@ std::uint32_t Manager::GetPortalCount() const { return table_.GetInstanceCount()
 void Manager::Initialize() {
     if (!parent_) throw std::logic_error("route component needs a map instance");
     Initialize(parent_->grid, [this](std::string_view name) {
-        GetPropertyValueManager(parent_->game)->emplace_back(initialization::MakeHash(name.data()), std::nullopt);
+        GetPropertyValueManager(parent_->game)->emplace_back(GameCore::Utilities::MakeHash(name.data()), std::nullopt);
         if (parent_->register_key) parent_->register_key(name);
     });
 }
 
 // Linux XP2 RVA 0x2bcff90
-Manager::Manager(const Map& map, const Layers& layers) : map_(&map), layers_(layers) {}
+Manager::Manager(const GameCore::Map::IInstance& map, const Simulation::Routes::Layers& layers) : map_(&map), layers_(layers) {}
 
 // Linux XP2 RVA 0x2bd0020
-void Manager::Initialize(const Map& map, const std::function<void(std::string_view)>& register_key) {
+void Manager::Initialize(const GameCore::Map::IInstance& map, const std::function<void(std::string_view)>& register_key) {
     map_ = &map;
     register_key("Route");
     table_.Initialize(map.GetGridWidth(), map.GetGridHeight());
@@ -348,26 +353,26 @@ void Manager::Uninitialize() {}
 void Manager::Reset() {}
 
 // Linux XP2 RVA 0x2bd0420
-const AreaPortal* Manager::GetPortalAtPlot(Id index) const { return table_.GetAt(index); }
+const Portal::AreaInstance* Manager::GetPortalAtPlot(Id index) const { return table_.GetAt(index); }
 
 // Linux XP2 RVA 0x2bd0480
-const AreaPortal* Manager::GetPortalAtPlot(Id x, Id y) const { return table_.GetAt(x, y); }
+const Portal::AreaInstance* Manager::GetPortalAtPlot(Id x, Id y) const { return table_.GetAt(x, y); }
 
 // Linux XP2 RVA 0x2bd04a0
-const AreaPortal* Manager::GetPortalAtPlot(PlotCoord p) const { return table_.GetAt(p.x, p.y); }
+const Portal::AreaInstance* Manager::GetPortalAtPlot(Simulation::PlotCoord p) const { return table_.GetAt(p.x, p.y); }
 
 // Linux XP2 RVA 0x2bd04b0
-const AreaPortal* Manager::GetPortalAtPlot(const Map::Plot* p) const {
+const Portal::AreaInstance* Manager::GetPortalAtPlot(const GameCore::Map::IInstance::Plot* p) const {
     return p ? table_.GetAt(p->GetX(), p->GetY()) : nullptr;
 }
 
 // Linux XP2 RVA 0x2bd08d0
-const AreaPortal* Manager::GetIndexedPortal(std::uint32_t i) const {
+const Portal::AreaInstance* Manager::GetIndexedPortal(std::uint32_t i) const {
     return table_.GetAtInstanceIndex(i);
 }
 
 // Linux XP2 RVA 0x2bd04f0
-AreaPortal* Manager::AddPortalAtPlot(PlotCoord entrance, PlotCoord source) {
+Portal::AreaInstance* Manager::AddPortalAtPlot(Simulation::PlotCoord entrance, Simulation::PlotCoord source) {
     auto* portal = table_.EditAt(entrance);
     if (!portal) {
         portal = table_.AddAt(entrance, *map_, layers_);
@@ -380,9 +385,9 @@ AreaPortal* Manager::AddPortalAtPlot(PlotCoord entrance, PlotCoord source) {
 }
 
 // Linux XP2 RVA 0x2bd0590
-void Manager::AddPortalLinks(PlotCoord entrance, AreaPortal* portal) {
+void Manager::AddPortalLinks(Simulation::PlotCoord entrance, Portal::AreaInstance* portal) {
     if (!portal) return;
-    const movement::Grid grid{map_->GetGridWidth(), map_->GetGridHeight(),
+    const Simulation::Movement::Grid grid{map_->GetGridWidth(), map_->GetGridHeight(),
                               map_->IsWrapX(), map_->IsWrapY()};
     for (auto& other : table_) {
         if (&other == portal || !other.LinksAnyArea(portal->GetAreas())) continue;
@@ -393,7 +398,7 @@ void Manager::AddPortalLinks(PlotCoord entrance, AreaPortal* portal) {
 }
 
 // Linux XP2 RVA 0x2bd06c0
-void Manager::RemovePortalAtPlot(PlotCoord entrance, PlotCoord source) {
+void Manager::RemovePortalAtPlot(Simulation::PlotCoord entrance, Simulation::PlotCoord source) {
     auto* portal = table_.EditAt(entrance);
     if (!portal) return;
     if (portal->RemoveSourceAt(source)) RemovePortalLinks(portal);
@@ -401,7 +406,7 @@ void Manager::RemovePortalAtPlot(PlotCoord entrance, PlotCoord source) {
 }
 
 // Linux XP2 RVA 0x2bd0730
-void Manager::RemovePortalLinks(const AreaPortal* portal) {
+void Manager::RemovePortalLinks(const Portal::AreaInstance* portal) {
     // Only other entrances lose their exit. A retained portal keeps its outgoing list.
     for (auto& other : table_) {
         if (&other != portal && !other.LinksAnyArea(portal->GetAreas()))
@@ -410,7 +415,7 @@ void Manager::RemovePortalLinks(const AreaPortal* portal) {
 }
 
 // Linux XP2 RVA 0x2bd07b0
-void Manager::RemoveAllPortalsAtPlot(PlotCoord entrance) {
+void Manager::RemoveAllPortalsAtPlot(Simulation::PlotCoord entrance) {
     auto* portal = table_.EditAt(entrance);
     if (!portal) return;
     const auto sources = portal->GetSourcePlots();
@@ -422,7 +427,7 @@ void Manager::RemoveAllPortalsAtPlot(PlotCoord entrance) {
 }
 
 // Linux XP2 RVA 0x2bd0910
-const Area* Manager::GetSharedArea(PlotCoord first, PlotCoord second) const {
+const GameCore::Map::Area::Instance* Manager::GetSharedArea(Simulation::PlotCoord first, Simulation::PlotCoord second) const {
     const auto* a = GetPortalAtPlot(first);
     const auto* b = GetPortalAtPlot(second);
     if (a && b)
@@ -432,7 +437,7 @@ const Area* Manager::GetSharedArea(PlotCoord first, PlotCoord second) const {
 }
 
 // Linux XP2 RVA 0x2bd09b0
-Id Manager::GetSourcePlotInArea(const Area* area, const std::vector<Id>& sources) const {
+Id Manager::GetSourcePlotInArea(const GameCore::Map::Area::Instance* area, const std::vector<Id>& sources) const {
     for (Id index : sources) {
         const auto* p = map_->GetPlot(index);
         if (p && layers_.area(*p) == area) return index;
@@ -465,7 +470,7 @@ bool Manager::ReadPortals(std::istream& in) {
     std::uint32_t record_version;
     wire::Read(in, record_version);
     for (std::uint32_t i = 0; i < count; ++i) {
-        AreaPortal record(*map_, layers_);
+        Portal::AreaInstance record(*map_, layers_);
         record.Read(in, record_version);
         auto* portal = table_.AddAt(record.GetEntrancePlotIndex(), *map_, layers_);
         if (!portal) throw std::out_of_range("invalid saved portal entrance");
@@ -494,12 +499,12 @@ bool Manager::WritePortals(std::ostream& out) const {
     return true;
 }
 
-void Manager::BindExits(movement::PathQueries& queries) const { queries.portals = this; }
+void Manager::BindExits(Simulation::Movement::PathQueries& queries) const { queries.portals = this; }
 
-void Manager::BindMovement(skip_turn::MoveServices& services) const {
+void Manager::BindMovement(Simulation::SkipTurn::MoveServices& services) const {
     auto& queries = services.finder->path.queries;
     BindExits(queries);
-    queries.edge = services.edge = [this, edge = services.edge](PlotCoord from, PlotCoord to) {
+    queries.edge = services.edge = [this, edge = services.edge](Simulation::PlotCoord from, Simulation::PlotCoord to) {
         auto step = edge(from, to);
         const auto* portal = GetPortalAtPlot(from);
         step.portal_has_exit = portal && portal->HasExitAt(to);
@@ -507,4 +512,4 @@ void Manager::BindMovement(skip_turn::MoveServices& services) const {
     };
 }
 
-} // namespace c6::routes
+} // namespace GameCore::Map::Route

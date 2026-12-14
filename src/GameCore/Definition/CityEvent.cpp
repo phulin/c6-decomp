@@ -1,12 +1,12 @@
 #include "GameCore/Definition/CityEvent.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eed40
 void CityEvent::SetEventType(const char* eventType) {
     m_EventType = eventType ? eventType : "";
-    m_EventTypeHash = eventType ? c6::initialization::MakeHash(eventType) : 0;
+    m_EventTypeHash = eventType ? GameCore::Utilities::MakeHash(eventType) : 0;
 }
 
 // Linux XP2 RVA 0x2228420

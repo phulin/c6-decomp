@@ -20,12 +20,12 @@ Power::~Power() = default;
 Power::Power(Instance* parent) : m_pkParent(parent) {}
 
 // Linux XP2 RVA 0x271c9e0
-void Power::Initialize(const GameCore::City::Power* power, bool, const c6::PowerContext& context) {
+void Power::Initialize(const GameCore::City::Power* power, bool, const Simulation::PowerContext& context) {
     Fill(power, m_kValues, context);
 }
 
 // Linux XP2 RVA 0x271c9f0
-void Power::Fill(const GameCore::City::Power* power, Values& values, const c6::PowerContext& context) {
+void Power::Fill(const GameCore::City::Power* power, Values& values, const Simulation::PowerContext& context) {
     auto& variants = values.m_kVariants;
     variants.m_xFreePower.raw = power->GetFreePower();
     variants.m_xTemporaryPower.raw = power->GetTemporaryPower();
@@ -80,21 +80,21 @@ void Power::Fill(const GameCore::City::Power* power, Values& values, const c6::P
 }
 
 // Linux XP2 RVA 0x271cce0
-void Power::Update(const GameCore::City::Power* power, bool, bool syncCheck, const c6::PowerContext& context) {
+void Power::Update(const GameCore::City::Power* power, bool, bool syncCheck, const Simulation::PowerContext& context) {
     if (syncCheck) Check(power, m_kValues, context);
     Fill(power, m_kValues, context);
 }
 
 // Linux XP2 RVA 0x271cd10
-void Power::Check(const GameCore::City::Power* power, const Values&, const c6::PowerContext& context) {
+void Power::Check(const GameCore::City::Power* power, const Values&, const Simulation::PowerContext& context) {
     Values scratch;
     Fill(power, scratch, context);
 }
 
 // Linux XP2 RVA 0x271cd60
-c6::FixedPointT<8> Power::CountFreePowerBySource(FreePowerSourceTypes source) const {
+FixedPointT<8> Power::CountFreePowerBySource(FreePowerSourceTypes source) const {
     if (static_cast<int>(source) == -1) return {};
-    c6::FixedPointT<8> total;
+    FixedPointT<8> total;
     for (const auto& row : m_kValues.m_vFreePowerSources) {
         if (row.m_eSource == source) total.raw = Add(total.raw, row.m_xAmount.raw);
     }
@@ -149,7 +149,7 @@ bool Power::IsFullyPoweredByActiveProject() const {
 }
 
 // Linux XP2 RVA 0x277e980
-c6::FixedPointT<8> Power::GetRequiredPower() const {
+FixedPointT<8> Power::GetRequiredPower() const {
     return m_kValues.m_kVariants.m_xRequiredPower;
 }
 
@@ -174,17 +174,17 @@ const Power::GeneratedPowerSourceList& Power::GetGeneratedPowerSources() const {
 }
 
 // Linux XP2 RVA 0x277ec50
-c6::FixedPointT<8> Power::GetFreePower() const {
+FixedPointT<8> Power::GetFreePower() const {
     return m_kValues.m_kVariants.m_xFreePower;
 }
 
 // Linux XP2 RVA 0x277ec70
-c6::FixedPointT<8> Power::GetTemporaryPower() const {
+FixedPointT<8> Power::GetTemporaryPower() const {
     return m_kValues.m_kVariants.m_xTemporaryPower;
 }
 
 // Linux XP2 RVA 0x277ec90
-c6::FixedPointT<8> Power::GetMissingPower() const {
+FixedPointT<8> Power::GetMissingPower() const {
     const auto required = GetRequiredPower().raw;
     const auto remaining = std::int64_t{required} - GetFreePower().raw;
     return {static_cast<int>(remaining - GetTemporaryPower().raw)};

@@ -17,10 +17,10 @@ public:
 
     GameCore::Player::ComponentID DistrictId;  // 0x0
     GameCore::DistrictTypes District{-1};  // 0x8
-    c6::PlotCoord Location = c6::PlotCoord::Default();  // 0xc
-    c6::FixedPointT<8> GarrisonDefense;  // 0x14
-    c6::FixedPointT<8> OuterDefense;  // 0x18
-    c6::FixedPointT<8> AttackStrength;  // 0x1c
+    Simulation::PlotCoord Location = Simulation::PlotCoord::Default();  // 0xc
+    FixedPointT<8> GarrisonDefense;  // 0x14
+    FixedPointT<8> OuterDefense;  // 0x18
+    FixedPointT<8> AttackStrength;  // 0x1c
 };
 
 } // namespace GameCore::AI

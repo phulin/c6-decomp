@@ -5,9 +5,9 @@
 #include <type_traits>
 
 namespace {
-using Region = c6::regions::RegionSplitter;
-using Ocean = c6::map::OceanSplitter;
-using Cached = c6::map::TerritoryBuilder::CachedPlotData;
+using Region = GameCore::Map::Region::RegionSplitter;
+using Ocean = Simulation::Map::OceanSplitter;
+using Cached = GameCore::Map::Territory::Builder::CachedPlotData;
 
 struct Tracked : Platform::HeapAllocator<0, 0> {
     static inline std::vector<std::size_t> events;

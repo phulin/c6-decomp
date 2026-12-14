@@ -9,31 +9,37 @@
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
-namespace c6 {
+namespace Simulation {
 struct ResourceClimate;
-namespace terrain { struct Builder; }
-namespace trade { struct CityTrade; struct Manager; }
-namespace unit_pillage { struct World; }
 }
 
-namespace c6::builder {
+namespace GameCore::Map::Terrain { struct Builder; }
+namespace GameCore::City { struct Trade; }
+namespace GameCore::Trade { struct Manager; }
+namespace Simulation::UnitPillage { struct World; }
+
+namespace Simulation::Builder {
 
 struct Planting {
-    terrain::Builder& terrain;
+    GameCore::Map::Terrain::Builder& terrain;
     std::map<Id, Id> add_civic{}; // Feature to resolved civic
     std::map<Id, std::vector<std::pair<Id, Id>>> unlocks{}; // Player to (feature, civic)
     [[nodiscard]] bool HasFeaturesModifiedUnlock(Id player, Id feature) const;
     [[nodiscard]] bool CanPlayerAddFeature(Id, const Plot*, Id player, bool visible_only,
                                            Id* missing_civic = nullptr) const;
-    [[nodiscard]] bool CanUnitAddFeature(Id, const Plot*, const StartingUnit*, bool visible_only,
+    [[nodiscard]] bool CanUnitAddFeature(Id, const Plot*, const GameCore::Unit::Instance*, bool visible_only,
                                          Id* missing_civic = nullptr) const;
     void SetFeatureHasBeenAdded(const Plot&, bool);
 };
 
+}
+
+namespace GameCore::Definition {
+
 struct Route {
-    Hash hash;
-    Id placement, era = -1, tech = -1;
-    const RouteXP2* expansion = nullptr;
+    Simulation::Builder::Hash hash;
+    Simulation::Builder::Id placement, era = -1, tech = -1;
+    const Route_XP2* expansion = nullptr;
     bool requires_route = false, owned = false, bridges = false;
     std::optional<float> movement_cost{};
     std::uint32_t collection_index = 0;
@@ -53,7 +59,7 @@ struct Route {
     // Linux XP2 RVA 0x2b98620
     [[nodiscard]] const GameCore::Definition::Era* GetPrereqEraReference() const { return prerequisite_era; }
 
-    [[nodiscard]] Id GetPlacementValue() const;
+    [[nodiscard]] Simulation::Builder::Id GetPlacementValue() const;
     [[nodiscard]] bool IsPlacementRequiresRoutePresent() const;
     [[nodiscard]] bool IsPlacementRequiresOwnedTile() const;
     [[nodiscard]] bool IsSupportsBridges() const;
@@ -89,10 +95,10 @@ public:
     std::optional<std::string> prereq_era{};
 };
 
-struct RouteXP2 {
+struct Route_XP2 {
     [[nodiscard]] bool IsBuildOnlyWithUnit() const;
-    [[nodiscard]] Id GetBuildWithUnitChargeCost() const;
-    Hash hash = 0;
+    [[nodiscard]] Simulation::Builder::Id GetBuildWithUnitChargeCost() const;
+    Simulation::Builder::Hash hash = 0;
     const GameCore::Definition::Technology* prerequisite_tech = nullptr;
 
     // Linux XP2 RVA 0x2301dd0
@@ -129,8 +135,8 @@ public:
     std::uint32_t collection_index{};
 };
 
-struct RouteCost {
-    Id route, resource, cost;
+struct Route_ResourceCost {
+    Simulation::Builder::Id route, resource, cost;
     const GameCore::Definition::Resource* resource_reference = nullptr;
     const Route* route_reference = nullptr;
 
@@ -139,7 +145,7 @@ struct RouteCost {
     // Linux XP2 RVA 0x2dc5d70
     [[nodiscard]] const Route* GetRouteReference() const { return route_reference; }
 
-    [[nodiscard]] Id GetBuildWithUnitCost() const;
+    [[nodiscard]] Simulation::Builder::Id GetBuildWithUnitCost() const;
 
 public:
     void SetResourceType(const char* value);
@@ -163,46 +169,50 @@ public:
     std::uint32_t collection_index{};
 };
 
-struct Routes {
-    unit_pillage::World& map;
-    ResourceClimate& climate;
-    std::vector<Route> definitions{};
-    std::vector<std::pair<Id, Id>> builders{}; // Unit and route, in definition order
-    std::vector<RouteCost> costs{};
-    std::map<Id, std::int8_t> route_era{};
-    bool world_builder_active = false;
-    std::function<void(PlotCoord, Id, Id)> route_changed{};
-    // Optional override for resolved route connections, in report order (high, low).
-    std::function<std::pair<Id, Id>(const Plot&, Hash)> calculate_connectivity{};
-    std::function<void(Hash, PlotCoord, Id, Id)> connection_report{};
-    // Two-hash event (0x7b65ff2e, 0xa5eea1c0) for neighbor and trade path updates.
-    std::function<void(PlotCoord, Id, Id)> connection_update{};
-    [[nodiscard]] routes::Connections CalculateRouteConnectivity(const Plot*, Hash mask) const;
-    [[nodiscard]] Id GetBestRoutePossibleInGame() const;
-    void PlaceRoadAlongPath(const std::vector<Id>& path, Id player);
-    void PlaceRouteForPlayer(trade::Manager&, const trade::CityTrade* from,
-                             const trade::CityTrade* to, Id player);
-    void UpgradePlayerRoutes(Id player);
+} // namespace GameCore::Definition
 
-    using CityPair = std::pair<PlotCoord, PlotCoord>;
-    bool HasTwoCitiesConnectedByRoute(PlotCoord, Id type, Id player, CityPair&) const;
-    bool FindTwoCitiesConnectedByRoute(PlotCoord, Id type, Id player, CityPair&,
-                                       std::set<Id>& visited, const Map*) const;
-    void VisitRouteNeighbor(const Plot*, bool& found, Id type, Id player, CityPair&,
-                            std::set<Id>& visited, const Map*) const;
-    bool RestoreVisibility(const Plot&) const;
+namespace GameCore::Map::Route {
+
+struct Builder {
+    Simulation::UnitPillage::World& map;
+    Simulation::ResourceClimate& climate;
+    std::vector<GameCore::Definition::Route> definitions{};
+    std::vector<std::pair<Simulation::Builder::Id, Simulation::Builder::Id>> builders{}; // Unit and route, in definition order
+    std::vector<GameCore::Definition::Route_ResourceCost> costs{};
+    std::map<Simulation::Builder::Id, std::int8_t> route_era{};
+    bool world_builder_active = false;
+    std::function<void(Simulation::PlotCoord, Simulation::Builder::Id, Simulation::Builder::Id)> route_changed{};
+    // Optional override for resolved route connections, in report order (high, low).
+    std::function<std::pair<Simulation::Builder::Id, Simulation::Builder::Id>(const Simulation::Builder::Plot&, Simulation::Builder::Hash)> calculate_connectivity{};
+    std::function<void(Simulation::Builder::Hash, Simulation::PlotCoord, Simulation::Builder::Id, Simulation::Builder::Id)> connection_report{};
+    // Two-hash event (0x7b65ff2e, 0xa5eea1c0) for neighbor and trade path updates.
+    std::function<void(Simulation::PlotCoord, Simulation::Builder::Id, Simulation::Builder::Id)> connection_update{};
+    [[nodiscard]] GameCore::Map::Route::Connections CalculateRouteConnectivity(const Simulation::Builder::Plot*, Simulation::Builder::Hash mask) const;
+    [[nodiscard]] Simulation::Builder::Id GetBestRoutePossibleInGame() const;
+    void PlaceRoadAlongPath(const std::vector<Simulation::Builder::Id>& path, Simulation::Builder::Id player);
+    void PlaceRouteForPlayer(GameCore::Trade::Manager&, const GameCore::City::Trade* from,
+                             const GameCore::City::Trade* to, Simulation::Builder::Id player);
+    void UpgradePlayerRoutes(Simulation::Builder::Id player);
+
+    using CityPair = std::pair<Simulation::PlotCoord, Simulation::PlotCoord>;
+    bool HasTwoCitiesConnectedByRoute(Simulation::PlotCoord, Simulation::Builder::Id type, Simulation::Builder::Id player, CityPair&) const;
+    bool FindTwoCitiesConnectedByRoute(Simulation::PlotCoord, Simulation::Builder::Id type, Simulation::Builder::Id player, CityPair&,
+                                       std::set<Simulation::Builder::Id>& visited, const GameCore::Map::IInstance*) const;
+    void VisitRouteNeighbor(const Simulation::Builder::Plot*, bool& found, Simulation::Builder::Id type, Simulation::Builder::Id player, CityPair&,
+                            std::set<Simulation::Builder::Id>& visited, const GameCore::Map::IInstance*) const;
+    bool RestoreVisibility(const Simulation::Builder::Plot&) const;
     bool RestoreVisibility() const;
-    bool SwapVisibility(Id previous) const;
-    bool RestoreVisualState(const Plot&, bool all_directions);
-    [[nodiscard]] Id GetTypeIndex(Hash) const;
-    [[nodiscard]] Id GetIndex(Hash) const;
-    [[nodiscard]] bool CanHaveRoute(const Plot*, Id) const;
-    [[nodiscard]] bool CanHaveRoute(PlotCoord, Id) const;
-    [[nodiscard]] Id GetBestRouteToBuild(const Plot*, Id owner, Id unit) const;
-    [[nodiscard]] Id GetBestRouteToBuild(PlotCoord, Id owner, Id unit) const;
-    void SetRouteType(const Plot*, Id type, Id player);
-    void SetRouteType(PlotCoord, Id type, Id player);
-    void SetRouteType(Id x, Id y, Id type, Id player);
+    bool SwapVisibility(Simulation::Builder::Id previous) const;
+    bool RestoreVisualState(const Simulation::Builder::Plot&, bool all_directions);
+    [[nodiscard]] Simulation::Builder::Id GetTypeIndex(Simulation::Builder::Hash) const;
+    [[nodiscard]] Simulation::Builder::Id GetIndex(Simulation::Builder::Hash) const;
+    [[nodiscard]] bool CanHaveRoute(const Simulation::Builder::Plot*, Simulation::Builder::Id) const;
+    [[nodiscard]] bool CanHaveRoute(Simulation::PlotCoord, Simulation::Builder::Id) const;
+    [[nodiscard]] Simulation::Builder::Id GetBestRouteToBuild(const Simulation::Builder::Plot*, Simulation::Builder::Id owner, Simulation::Builder::Id unit) const;
+    [[nodiscard]] Simulation::Builder::Id GetBestRouteToBuild(Simulation::PlotCoord, Simulation::Builder::Id owner, Simulation::Builder::Id unit) const;
+    void SetRouteType(const Simulation::Builder::Plot*, Simulation::Builder::Id type, Simulation::Builder::Id player);
+    void SetRouteType(Simulation::PlotCoord, Simulation::Builder::Id type, Simulation::Builder::Id player);
+    void SetRouteType(Simulation::Builder::Id x, Simulation::Builder::Id y, Simulation::Builder::Id type, Simulation::Builder::Id player);
 
 public:
     void SetRoutePillaged(int iX, int iY, bool bPillaged);
@@ -210,25 +220,28 @@ public:
     bool RestoreVisualState();
 };
 
-struct RouteParameters final : skip_turn::Parameters {
+} // namespace GameCore::Map::Route
+
+namespace Simulation::Builder {
+
+struct RouteParameters final : SkipTurn::Parameters {
     void WriteStream(std::ostream&) const override;
     void ReadStream(std::istream&) override;
-    const Routes& routes;
+    const GameCore::Map::Route::Builder& routes;
     Id route = 0; // MakeParameters zeroes the payload before construction.
-    explicit RouteParameters(const Routes&);
+    explicit RouteParameters(const GameCore::Map::Route::Builder&);
     ~RouteParameters() override;
     std::string toString() const;
-    bool Read(const unit_operations::Arguments&) override;
+    bool Read(const UnitOperations::Arguments&) override;
 
 };
 
-struct AdjacentParameters final : skip_turn::Parameters {
+struct AdjacentParameters final : SkipTurn::Parameters {
     void WriteStream(std::ostream&) const override;
     void ReadStream(std::istream&) override;
-    unit_operations::Improvements definitions;
-    explicit AdjacentParameters(const World&);
-    bool Read(const unit_operations::Arguments&) override;
-
+    UnitOperations::Improvements definitions;
+    explicit AdjacentParameters(const GameCore::Map::Improvement::Builder&);
+    bool Read(const UnitOperations::Arguments&) override;
 
     public:
         // XP2 declaration 0x2dc3c50
@@ -242,26 +255,34 @@ struct AdjacentPreview : Description {
     std::vector<Id> improvements{}, plots{};
 };
 
-struct PlantForest final : skip_turn::BaseHandler {
-    Planting& rules;
-    explicit PlantForest(Planting&);
-    static std::unique_ptr<PlantForest> Create(Planting&);
-    static bool Register(unit_operations::Registry&, Planting&);
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
-    [[nodiscard]] static skip_turn::Request MakeRequest(const skip_turn::Context&);
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only) const override;
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+}
+
+namespace GameCore::Unit::Operations {
+
+struct PlantForest final : BaseHandler {
+    Simulation::Builder::Planting& rules;
+    explicit PlantForest(Simulation::Builder::Planting&);
+    static std::unique_ptr<PlantForest> Create(Simulation::Builder::Planting&);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::Builder::Planting&);
+    [[nodiscard]] static Simulation::Builder::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::Builder::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    [[nodiscard]] static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~PlantForest() override;
 };
 
-namespace base {
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::Builder {
+
+namespace Base {
 struct RemoveImprovement {
     // Linux XP2 RVA 0x2da9d90
-    static Id GetOperationType(const skip_turn::Context& context) {
+    static Id GetOperationType(const SkipTurn::Context& context) {
         return context.GetHandlerIDFromHash(GetOperationHash());
     }
     // Linux XP2 RVA 0x2daa090
@@ -269,64 +290,76 @@ struct RemoveImprovement {
 };
 }
 
-struct RemoveImprovement final : skip_turn::BaseHandler {
-    World& world;
-    explicit RemoveImprovement(World&);
-    static std::unique_ptr<RemoveImprovement> Create(World&);
-    static bool Register(unit_operations::Registry&, World&);
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
-    [[nodiscard]] static skip_turn::Request MakeRequest(const skip_turn::Context&);
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only) const override;
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+}
+
+namespace GameCore::Unit::Operations::XP2 {
+
+struct RemoveImprovement final : GameCore::Unit::Operations::BaseHandler {
+    GameCore::Map::Improvement::Builder& world;
+    explicit RemoveImprovement(GameCore::Map::Improvement::Builder&);
+    static std::unique_ptr<RemoveImprovement> Create(GameCore::Map::Improvement::Builder&);
+    static bool Register(Simulation::UnitOperations::Registry&, GameCore::Map::Improvement::Builder&);
+    [[nodiscard]] static Simulation::Builder::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::Builder::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    [[nodiscard]] static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only) const override;
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~RemoveImprovement() override;
 };
 
-namespace base {
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
+
+namespace Base {
 using BuildRoute = GameCore::Unit::Operations::BuildRoute;
 }
 
-struct BuildRoute final : base::BuildRoute {
+}
+
+namespace GameCore::Unit::Operations::XP2 {
+
+struct BuildRoute final : Simulation::Builder::Base::BuildRoute {
     explicit BuildRoute(Routes&);
     static std::unique_ptr<BuildRoute> Create(Routes&);
-    static bool Register(unit_operations::Registry&, Routes&);
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
-    static bool MakeRequest(const unit_operations::Registry&, skip_turn::Request&);
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only) const override;
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+    static bool Register(Simulation::UnitOperations::Registry&, Routes&);
+    [[nodiscard]] static Simulation::Builder::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::Builder::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static bool MakeRequest(const Simulation::UnitOperations::Registry&, Simulation::SkipTurn::Request&);
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only) const override;
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~BuildRoute() override;
 };
 
-struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
-    static const builder::AdjacentParameters* GetParameters(const skip_turn::Parameters*);
-    static builder::AdjacentParameters* EditParameters(skip_turn::Parameters*);
-    World& world;
-    Routes* routes;
-    explicit BuildImprovementAdjacent(World&, Routes* = nullptr);
-    static std::unique_ptr<BuildImprovementAdjacent> Create(World&, Routes*);
-    static bool Register(unit_operations::Registry&, World&, Routes*);
-    [[nodiscard]] static Hash GetOperationHash();
-    [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
-    static bool MakeRequest(const unit_operations::Registry&, Id, PlotCoord, skip_turn::Request&);
-    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
-    [[nodiscard]] Id GetImprovementReference(Id) const;
-    void CollectAdjacent(const StartingUnit&, const Plot& source, const Plot& target,
-                         Id type, PlotCoord filter, AdjacentPreview&) const;
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only) const override;
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only, AdjacentPreview*) const;
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+struct BuildImprovementAdjacent final : GameCore::Unit::Operations::BaseHandler {
+    static const Simulation::Builder::AdjacentParameters* GetParameters(const Simulation::SkipTurn::Parameters*);
+    static Simulation::Builder::AdjacentParameters* EditParameters(Simulation::SkipTurn::Parameters*);
+    GameCore::Map::Improvement::Builder& world;
+    GameCore::Map::Route::Builder* routes;
+    explicit BuildImprovementAdjacent(GameCore::Map::Improvement::Builder&, GameCore::Map::Route::Builder* = nullptr);
+    static std::unique_ptr<BuildImprovementAdjacent> Create(GameCore::Map::Improvement::Builder&, GameCore::Map::Route::Builder*);
+    static bool Register(Simulation::UnitOperations::Registry&, GameCore::Map::Improvement::Builder&, GameCore::Map::Route::Builder*);
+    [[nodiscard]] static Simulation::Builder::Hash GetOperationHash();
+    [[nodiscard]] static Simulation::Builder::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static bool MakeRequest(const Simulation::UnitOperations::Registry&, Simulation::Builder::Id, Simulation::PlotCoord, Simulation::SkipTurn::Request&);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    [[nodiscard]] Simulation::Builder::Id GetImprovementReference(Simulation::Builder::Id) const;
+    void CollectAdjacent(const GameCore::Unit::Instance&, const Simulation::Builder::Plot& source, const Simulation::Builder::Plot& target,
+                         Simulation::Builder::Id type, Simulation::PlotCoord filter, Simulation::Builder::AdjacentPreview&) const;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only) const override;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only, Simulation::Builder::AdjacentPreview*) const;
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~BuildImprovementAdjacent() override;
 };
 
-} // namespace c6::builder
+} // namespace GameCore::Unit::Operations::XP2

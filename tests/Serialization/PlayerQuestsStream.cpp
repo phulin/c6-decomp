@@ -15,8 +15,8 @@
 #include <string_view>
 
 namespace {
-using namespace c6;
-namespace init = c6::initialization;
+using namespace Simulation;
+namespace init = Simulation::Initialization;
 using init::Hash;
 using init::Id;
 using Values = std::vector<Id>;
@@ -39,11 +39,11 @@ std::string words(std::initializer_list<Hash> values) {
     return bytes;
 }
 
-struct Fixture : test::ConstructionFixture {
-    quests::PlayerQuests state;
-    influence::Player owner{0, true, influence::CivilizationLevel{true, false}};
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Quests state;
+    Influence::Player owner{0, true, Influence::CivilizationLevel{true, false}};
     init::PlayerQuestsStream quest{state, game, owner};
-    builder::Player& plots = builder.players[0];
+    GameCore::Player::Improvements& plots = builder.players[0];
     init::PlayerImprovementsStream improvements{plots};
 
     Fixture() {
@@ -64,7 +64,7 @@ void quests_owner() {
     std::ostringstream empty;
     s.WriteQuests(empty);
     check(empty.str() == words({1, UINT32_MAX}), "null parent sentinel");
-    influence::Player prior{8};
+    Influence::Player prior{8};
     f.state.Initialize(prior, true);
     std::ostringstream other;
     s.WriteQuests(other);
@@ -170,10 +170,10 @@ void improvement_state() {
 void player_body() {
     Fixture f;
     auto& p = f.game.players[0];
-    city_transfer::World world{f.cities};
-    city_transfer::Player source{world, 0};
-    city_transfer::Roster roster{source};
-    ObjectPairing pairs;
+    CityTransfer::World world{f.cities};
+    CityTransfer::Player source{world, 0};
+    CityTransfer::Roster roster{source};
+    GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture capture{0, true, f.map, pairs};
     roster.manager.improvements = &capture;
     capture.improvements = &f.plots;
@@ -181,22 +181,22 @@ void player_body() {
     check(f.game.InitializePlayerInstance(0, -1) && f.plots.improved.empty() &&
           f.plots.archive_id == 0x2a0000, "player initializes live improvement state");
     auto& grants = roster.grants;
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, grants.techs, grants.treasury, f.culture, grants.culture, influence, resources};
     roster.manager.upkeep = &upkeep;
     upkeep.quests = &f.state;
     f.state.Initialize(f.owner, true);
     check(p.GetQuests() == &f.state && p.EditQuests() == &f.state, "shared quest view");
     init::PlayerStream stream{f.config};
-    player_effects::Bonuses bonuses{p};
+    PlayerEffects::Bonuses bonuses{p};
     Values goodies;
     init::PlayerRecords records{grants.movement.formations, goodies, bonuses};
     records.quests_stream = &f.quest;
     records.improvements_stream = &f.improvements;
     using Part = init::PlayerPart;
     auto write = [](Part part, auto& out, const auto&) {
-        message_stream::Write(out, part);
+        MessageStream::Write(out, part);
         return part != Part::quests && part != Part::improvements;
     };
     f.plots.improved = {7, 8};
@@ -208,7 +208,7 @@ void player_body() {
     f.plots.Reset();
     stream.ReadPlayer(wire, p, records, [&](Part part, auto& in, auto&) {
         Part marker;
-        message_stream::Read(in, marker);
+        MessageStream::Read(in, marker);
         if (part == Part::influence) check(!f.state.parent, "quest load too early");
         if (part == Part::excluded_component)
             check(f.state.archive_id == 0x1e0000 && f.plots.improved.empty(), "component order");
@@ -218,11 +218,11 @@ void player_body() {
     check(wire.peek() == EOF && p.GetQuests()->CanCompleteQuests() &&
           p.GetImprovements()->GetImprovementPlots().data() == f.plots.improved.data(),
           "live manager views after player read");
-    movement::Unit enemy;
+    Simulation::Movement::Unit enemy;
     enemy.combat = 20;
-    combat::MeleeUnit health;
+    Combat::MeleeUnit health;
     health.owner = 3;
-    skip_turn::Operations orders;
+    SkipTurn::Operations orders;
     TurnUnit unit{enemy, health, orders};
     capture.at_war = [](Id owner) { return owner == 3; };
     capture.definitions[4] = {true, true};
@@ -239,7 +239,7 @@ void player_body() {
           capture.GetOccupyingPlayer(7) == -1 && f.plots.improved == Values{8}, "capture uses live list");
 
     std::stringstream bad;
-    quests::PlayerQuests different;
+    GameCore::Player::Quests different;
     upkeep.quests = &different;
     reject<std::invalid_argument>([&] { stream.WritePlayer(bad, p, records, write); });
     upkeep.quests = &f.state;
@@ -259,9 +259,9 @@ void archived() {
     Fixture f;
     while (std::cin.peek() != EOF) {
         Id id;
-        message_stream::Read(std::cin, id);
+        MessageStream::Read(std::cin, id);
         auto& player = *f.game.AllocateInstance(id);
-        message_stream::Read(std::cin, player.ever_alive);
+        MessageStream::Read(std::cin, player.ever_alive);
         f.owner.id = id;
         f.plots.Initialize(player);
         f.quest.ReadQuests(std::cin);

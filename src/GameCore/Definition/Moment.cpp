@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Moment.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -53,7 +53,7 @@ void Moment::SetMomentIllustrationType(const char* momentIllustrationType) {
 // Linux XP2 RVA 0x2202b40
 void Moment::SetMomentType(const char* momentType) {
     m_MomentType = momentType ? momentType : "";
-    m_MomentTypeHash = momentType ? c6::initialization::MakeHash(momentType) : 0;
+    m_MomentTypeHash = momentType ? GameCore::Utilities::MakeHash(momentType) : 0;
 }
 
 // Linux XP2 RVA 0x2202b80

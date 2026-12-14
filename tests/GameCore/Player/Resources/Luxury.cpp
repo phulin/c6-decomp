@@ -12,12 +12,12 @@
 
 namespace {
 
-using namespace c6;
+using namespace Simulation;
 using enum ResourceOwnership;
 constexpr Economic standard{100};
 
-plot_yield::Resource resource(const char* type, int happiness, std::optional<int> peak = {}) {
-    plot_yield::Resource row{};
+GameCore::Definition::Resource resource(const char* type, int happiness, std::optional<int> peak = {}) {
+    GameCore::Definition::Resource row{};
     row.SetResourceClassType(type);
     row.SetHappiness(happiness);
     row.peak_chronology = peak;
@@ -31,12 +31,12 @@ void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
-void CheckOrder(const PlayerResources& player, std::initializer_list<CityResource> expected) {
+void CheckOrder(const GameCore::Player::Resources& player, std::initializer_list<CityResource> expected) {
     Check(std::ranges::equal(player.Assignments(), expected), "ordered city/resource pairs");
 }
 
 void CheckQueries() {
-    plot_yield::Resource definitions[]{resource(luxury_class, 6, 4), resource(luxury_class, 4), resource(bonus_class, 0)};
+    GameCore::Definition::Resource definitions[]{resource(luxury_class, 6, 4), resource(luxury_class, 4), resource(bonus_class, 0)};
     const auto& peak = definitions[0];
     Check(peak.GetHappinessInEra(4) == 6 && peak.GetHappinessInEra(3) == 4 &&
         peak.GetHappinessInEra(5) == 4 && peak.GetHappinessInEra(0) == 2, "era distance and floor");
@@ -44,7 +44,7 @@ void CheckQueries() {
         "unknown era or peak");
     Check(resource(bonus_class, -1, 4).GetHappinessInEra(4) == 0, "no minimum for nonpositive base");
 
-    PlayerResources player{definitions};
+    GameCore::Player::Resources player{definitions};
     auto stock = player.Stock();
     stock[0] = {{2, 1, 5}, 3, -1, 1};
     stock[1] = {{3}, -1, 1, -1};
@@ -71,10 +71,10 @@ void CheckQueries() {
 }
 
 void CheckCaptures() {
-    std::array<plot_yield::Resource, 52> definitions{};
+    std::array<GameCore::Definition::Resource, 52> definitions{};
     for (int type : {13, 30, 50}) definitions[type] = resource(luxury_class, 4);
-    PlayerResources player{definitions};
-    const GrowthBuilding palace[]{{.entertainment = 2, .present = true}};
+    GameCore::Player::Resources player{definitions};
+    const GameCore::Definition::Building_XP2 palace[]{{.entertainment = 2, .present = true}};
     LuxuryCity cities[]{{65536, 1, {palace}}, {131073, 1}};
     auto stock = player.Stock();
     stock[13].amounts[0] = 1;
@@ -89,8 +89,8 @@ void CheckCaptures() {
             const auto count = player.GetLuxuries(city.id);
             city.sources.amenities.assigned_luxuries = count;
             Check(count == 1 + tobacco &&
-                CityGrowth::GetAmenitiesFromLuxuries(city.sources.amenities) == count &&
-                CityGrowth::GetAmenities(city.sources, standard) == count + (city.id == 65536 ? 2 : 0),
+                GameCore::City::Growth::GetAmenitiesFromLuxuries(city.sources.amenities) == count &&
+                GameCore::City::Growth::GetAmenities(city.sources, standard) == count + (city.id == 65536 ? 2 : 0),
                 "Plantation city totals");
         }
     }
@@ -101,13 +101,13 @@ void CheckCaptures() {
 }
 
 void CheckRanking() {
-    Check(luxury::LowerSurplus({90, -1}, {1, 0}) && !luxury::LowerSurplus({1, 0}, {90, -1}) &&
-        !luxury::LowerSurplus({1, -1}, {90, -1}), "ascending signed surplus, no ID tiebreak");
-    Check(luxury::MorePoints({2, 4, false}, {1, 1, true}) &&
-        !luxury::MorePoints({1, 1, true}, {2, 4, false}) &&
-        !luxury::MorePoints({1, 4, true}, {2, 4, false}), "descending points, no type or repeat tiebreak");
-    const plot_yield::Resource definitions[]{resource(luxury_class, 1), resource(luxury_class, 2), resource(luxury_class, 1)};
-    PlayerResources player{definitions};
+    Check(Luxury::LowerSurplus({90, -1}, {1, 0}) && !Luxury::LowerSurplus({1, 0}, {90, -1}) &&
+        !Luxury::LowerSurplus({1, -1}, {90, -1}), "ascending signed surplus, no ID tiebreak");
+    Check(Luxury::MorePoints({2, 4, false}, {1, 1, true}) &&
+        !Luxury::MorePoints({1, 1, true}, {2, 4, false}) &&
+        !Luxury::MorePoints({1, 4, true}, {2, 4, false}), "descending points, no type or repeat tiebreak");
+    const GameCore::Definition::Resource definitions[]{resource(luxury_class, 1), resource(luxury_class, 2), resource(luxury_class, 1)};
+    GameCore::Player::Resources player{definitions};
     for (auto& stock : player.Stock()) stock.amounts[0] = 3;
     LuxuryCity cities[]{{90, 1}, {80, 3}, {10, 2}, {1, 1}};
     auto& sources = cities[1].sources.amenities;
@@ -125,9 +125,9 @@ void CheckRanking() {
 }
 
 void CheckSharedStock() {
-    const plot_yield::Resource definitions[]{{}, resource(luxury_class, 4)};
-    static const ResourceConsumption iron{true, 0, 2, 50};
-    PlayerResources player{standard, {iron, std::nullopt}, definitions};
+    const GameCore::Definition::Resource definitions[]{{}, resource(luxury_class, 4)};
+    static const GameCore::Definition::Resource_Consumption iron{true, 0, 2, 50};
+    GameCore::Player::Resources player{standard, {iron, std::nullopt}, definitions};
     const LuxuryCity cities[]{{90, 1}};
     ResourceEffects effects{};
     effects.allocate_luxuries = [&] { player.AllocateLuxuries(cities, standard); };
@@ -143,14 +143,14 @@ void CheckSharedStock() {
     CheckOrder(player, {{90, 1}});
     Check(player.GetNumOwnedLuxuries() == 0, "imports supply amenities without restoring ownership");
     try {
-        PlayerResources mismatched{standard, {iron}, definitions};
+        GameCore::Player::Resources mismatched{standard, {iron}, definitions};
         throw std::runtime_error("accepted mismatched resource collections");
     } catch (const std::invalid_argument&) {}
 }
 
 void CheckModifiers() {
-    const plot_yield::Resource definitions[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), resource(luxury_class, 1)};
-    PlayerResources player{definitions};
+    const GameCore::Definition::Resource definitions[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), resource(luxury_class, 1)};
+    GameCore::Player::Resources player{definitions};
     player.extra_per_owned_luxury = 1;
     player.extra_per_owned_bonus = 2;
     auto stock = player.Stock();
@@ -172,8 +172,8 @@ void CheckModifiers() {
 }
 
 void CheckEvents() {
-    const plot_yield::Resource defs[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), {.happiness = 99, .present = false}};
-    PlayerResources player{defs};
+    const GameCore::Definition::Resource defs[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), {.happiness = 99, .present = false}};
+    GameCore::Player::Resources player{defs};
     LuxuryCity cities[]{{5, 1}, {9, 1}, {3, 1}};
     for (auto& city : cities) {
         city.sources.amenities.resources = &player;
@@ -230,8 +230,8 @@ void CheckEvents() {
 }
 
 void CheckLiveAssignments() {
-    const plot_yield::Resource defs[]{resource(luxury_class, 1)};
-    PlayerResources player{defs};
+    const GameCore::Definition::Resource defs[]{resource(luxury_class, 1)};
+    GameCore::Player::Resources player{defs};
     player.Stock()[0].amounts[0] = 1;
     LuxuryCity cities[]{{1, 1}, {2, 1}};
     auto& live = cities[1].sources.amenities;
@@ -244,27 +244,27 @@ void CheckLiveAssignments() {
 }
 
 void CheckHeapFallback() {
-    std::array<luxury::CityScore, 33> cities{};
-    std::array<luxury::Supply, 33> supply{};
+    std::array<Luxury::CityScore, 33> cities{};
+    std::array<Luxury::Supply, 33> supply{};
     for (unsigned i = 0; i < cities.size(); ++i) {
         cities[i] = {i, 0};
         supply[i] = {static_cast<int>(i), static_cast<int>(i % 5), false};
     }
-    luxury::SortCities(cities, 0);
-    luxury::SortSupply(supply, 0);
+    Luxury::SortCities(cities, 0);
+    Luxury::SortSupply(supply, 0);
     Check(cities.front().id == 18 && cities[31].id == 14 && cities.back().id == 30,
           "exhausted partition budget promotes the right child on ties");
-    Check(std::ranges::is_sorted(supply, luxury::MorePoints) && supply.front().points == 4 &&
+    Check(std::ranges::is_sorted(supply, Luxury::MorePoints) && supply.front().points == 4 &&
           supply.back().points == 0, "supply heap sorts by descending points");
-    luxury::SortCities(cities, cities.size());
-    luxury::SortSupply(supply, supply.size());
-    Check(cities.front().id == 18 && std::ranges::is_sorted(supply, luxury::MorePoints),
+    Luxury::SortCities(cities, cities.size());
+    Luxury::SortSupply(supply, supply.size());
+    Check(cities.front().id == 18 && std::ranges::is_sorted(supply, Luxury::MorePoints),
           "normal partition budget handles equal cities and repeated point values");
 }
 
 void CheckLargeTies() {
-    const plot_yield::Resource definitions[]{resource(luxury_class, 1)};
-    PlayerResources player{definitions};
+    const GameCore::Definition::Resource definitions[]{resource(luxury_class, 1)};
+    GameCore::Player::Resources player{definitions};
     player.Stock()[0].amounts[0] = 1;
     std::array<LuxuryCity, 42> cities{};
     for (unsigned i = 0; i < cities.size(); ++i) cities[i] = {i, 3};

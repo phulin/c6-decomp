@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Government_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb2e0
 void Government_XP2::SetGovernmentType(const char* governmentType) {
     m_GovernmentType = governmentType ? governmentType : "";
-    m_GovernmentTypeHash = governmentType ? c6::initialization::MakeHash(governmentType) : 0;
+    m_GovernmentTypeHash = governmentType ? GameCore::Utilities::MakeHash(governmentType) : 0;
 }
 
 // Linux XP2 RVA 0x22367f0

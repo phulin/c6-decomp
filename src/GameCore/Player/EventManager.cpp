@@ -11,15 +11,19 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2662470
-GameSignals::GameSignals() = default;
+Signals::Signals() = default;
 
-std::shared_ptr<GameSignals> make_signals() { return std::make_shared<GameSignals>(); }
+} // namespace GameCore::Game
+
+namespace Simulation::Initialization {
+
+std::shared_ptr<GameCore::Game::Signals> make_signals() { return std::make_shared<GameCore::Game::Signals>(); }
 
 // Linux XP2 RVA 0x1fe3900
-GameSignals& Initializer::GetSignals() { return *signals; }
+GameCore::Game::Signals& Initializer::GetSignals() { return *signals; }
 
 // Linux XP2 RVA 0x2661e50
 Hash Initializer::IncrementGameStateLock() {
@@ -43,34 +47,34 @@ bool Initializer::IsUninitializing() const { return uninitializing; }
 Id Initializer::GetMaxGameTurns() const { return max_turns; }
 
 // Linux XP2 RVA 0x2421a60
-const plot_yield::PropertyMap& Initializer::GetDynamicProperties() const { return properties; }
+const PlotYield::PropertyMap& Initializer::GetDynamicProperties() const { return properties; }
 
 // Linux XP2 RVA 0x24212c0
-plot_yield::PropertyMap& Initializer::EditDynamicProperties() { return properties; }
+PlotYield::PropertyMap& Initializer::EditDynamicProperties() { return properties; }
 
 // Linux XP2 RVA 0x2661d30
-modifiers::ModifierSystem* Initializer::GetGameEffects() { return game_effects; }
+GameEffects::ModifierSystem* Initializer::GetGameEffects() { return game_effects; }
 
 // Linux XP2 RVA 0x2661d40
-const modifiers::ModifierSystem* Initializer::GetGameEffects() const { return game_effects; }
+const GameEffects::ModifierSystem* Initializer::GetGameEffects() const { return game_effects; }
 
 // Linux XP2 RVA 0x1fe2220
-map::Instance* Initializer::GetMap() { return map_instance; }
+GameCore::Map::Instance* Initializer::GetMap() { return map_instance; }
 
 // Linux XP2 RVA 0x2425350
-const map::Instance* Initializer::GetMap() const { return map_instance; }
+const GameCore::Map::Instance* Initializer::GetMap() const { return map_instance; }
 
 // Linux XP2 RVA 0x214f390
-map::Instance* Initializer::EditMap() { return map_instance; }
+GameCore::Map::Instance* Initializer::EditMap() { return map_instance; }
 
 // Linux XP2 RVA 0x2003820
-victory::VictoryManager* Initializer::GetVictoryManager() { return victory; }
+GameCore::Game::VictoryManager* Initializer::GetVictoryManager() { return victory; }
 
 // Linux XP2 RVA 0x242a320
-const victory::VictoryManager* Initializer::GetVictoryManager() const { return victory; }
+const GameCore::Game::VictoryManager* Initializer::GetVictoryManager() const { return victory; }
 
 // Linux XP2 RVA 0x26677f0
-victory::VictoryManager* Initializer::EditVictoryManager() { return victory; }
+GameCore::Game::VictoryManager* Initializer::EditVictoryManager() { return victory; }
 
 // Linux XP2 RVA 0x20e0670
 Initializer& Initializer::GetPlayerManager() { return *this; }
@@ -82,13 +86,13 @@ const Initializer& Initializer::GetPlayerManager() const { return *this; }
 Initializer& Initializer::EditPlayerManager() { return *this; }
 
 // Linux XP2 RVA 0x2661ae0
-Player* Initializer::GameGetPlayer(Id id) { return GetPlayerManager().GetPlayer(id); }
+GameCore::Player::Instance* Initializer::GameGetPlayer(Id id) { return GetPlayerManager().GetPlayer(id); }
 
 // Linux XP2 RVA 0x2661b30
-const Player* Initializer::GameGetPlayer(Id id) const { return GetPlayerManager().GetPlayer(id); }
+const GameCore::Player::Instance* Initializer::GameGetPlayer(Id id) const { return GetPlayerManager().GetPlayer(id); }
 
 // Linux XP2 RVA 0x2661b20
-Player* Initializer::EditPlayer(Id id) { return EditPlayerManager().GetPlayer(id); }
+GameCore::Player::Instance* Initializer::EditPlayer(Id id) { return EditPlayerManager().GetPlayer(id); }
 
 // Linux XP2 RVA 0x2661af0
 Id Initializer::GetLocalPlayer() const { return GetPlayerManager().processor.local_player; }
@@ -109,25 +113,33 @@ Hash Initializer::GetNumPlayersAlive() const {
     return count;
 }
 
-// Linux XP2 RVA 0x2b34bb0
-EventManager* Player::EditEvents() { return events.get(); }
+}
 
-GameSignals& EventManager::signals() const { return game->GetSignals(); }
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b34bb0
+Simulation::Initialization::EventManager* Instance::EditEvents() { return events.get(); }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
+
+GameCore::Game::Signals& EventManager::signals() const { return game->GetSignals(); }
 ResourceEvents EventManager::resources() const { return {signals(), owner->GetID()}; }
 
-trade::Manager* EventManager::trades() const {
+GameCore::Trade::Manager* EventManager::trades() const {
     auto* active = owner->active_upkeep();
     if (active && active->trade) return &active->trade->manager;
     return signals().trade;
 }
 
-influence::EnvoyOrders* EventManager::envoys() const {
+Influence::EnvoyOrders* EventManager::envoys() const {
     auto* orders = signals().envoys;
     return orders && orders->players.contains(owner->GetID()) ? orders : nullptr;
 }
 
 // Linux XP2 RVA 0x2afff60
-EventManager::EventManager(Player* player) : owner(player) {}
+EventManager::EventManager(GameCore::Player::Instance* player) : owner(player) {}
 
 // Each outstanding message handle releases its subscription on destruction.
 // Linux XP2 RVA 0x2b003d0
@@ -137,7 +149,7 @@ EventManager::~EventManager() {
 }
 
 // Linux XP2 RVA 0x2b00540
-void EventManager::Initialize(Player* player) { owner = player; }
+void EventManager::Initialize(GameCore::Player::Instance* player) { owner = player; }
 
 // Linux XP2 RVA 0x2b00550
 void EventManager::Reset() {}
@@ -216,7 +228,7 @@ void EventManager::OnGovernmentRetracted(Id player, Id government) {
 }
 
 namespace {
-trade::Player* trader(trade::Manager& manager, Id id) {
+GameCore::Player::Trade* trader(GameCore::Trade::Manager& manager, Id id) {
     auto it = manager.players.find(id);
     return it == manager.players.end() ? nullptr : &it->second;
 }
@@ -230,14 +242,14 @@ Kind kind(const Initializer& game, Id player) {
 } // namespace
 
 // Linux XP2 RVA 0x2b8d9e0
-void TechEraChanged(PlayerUpkeep& active, Id owner, Id source, Id era, Random& rng) {
+void TechEraChanged(PlayerUpkeep& active, Id owner, Id source, Id era, GameCore::Random& rng) {
     const auto count = active.techs.free_boosts_on_new_era;
     if (owner == source && count > 0)
         active.techs.GrantRandomBoostsByEra(active.tech_rules, count, era, era, rng, active.research_effects);
 }
 
 // Linux XP2 RVA 0x2a79490
-void CivicEraChanged(PlayerUpkeep& active, Id owner, Id source, Id era, Random& rng) {
+void CivicEraChanged(PlayerUpkeep& active, Id owner, Id source, Id era, GameCore::Random& rng) {
     const auto count = active.culture.free_boosts_on_new_era;
     if (owner == source && count > 0)
         active.culture.GrantRandomBoostsByEra(active.civic_rules, count, era, era, rng);
@@ -256,7 +268,7 @@ void EventManager::OnPlayerEraChanged(Id player, Id era) {
 // Linux XP2 RVA 0x2b016b0
 void EventManager::OnPlayerTechResearched(Id player, Id tech) {
     if (auto* active = owner->active_upkeep()) {
-        using Kind = research::PlayerKind;
+        using Kind = Research::PlayerKind;
         active->techs.OnPlayerTechResearched(active->tech_rules, tech, kind<Kind>(*game, player),
                                             kind<Kind>(*game, owner->GetID()), {}, game);
     }
@@ -267,7 +279,7 @@ void EventManager::OnPlayerTechResearched(Id player, Id tech) {
 // Linux XP2 RVA 0x2b016f0
 void EventManager::OnPlayerCivicCulturevated(Id player, Id civic) {
     if (auto* active = owner->active_upkeep()) {
-        using Kind = civics::PlayerKind;
+        using Kind = Simulation::Civics::PlayerKind;
         active->culture.OnPlayerCivicCulturevated(active->civic_rules, civic, kind<Kind>(*game, player),
                                                  kind<Kind>(*game, owner->GetID()), {}, game);
     }
@@ -289,12 +301,12 @@ void EventManager::OnPlayerDestroyed(Id player) {
 }
 
 // Linux XP2 RVA 0x2b01800
-void EventManager::OnCityLiberated(Id liberator, const found_city::Record* city) {
+void EventManager::OnCityLiberated(Id liberator, const GameCore::City::Instance* city) {
     if (auto* orders = envoys()) orders->OnCityLiberated(owner->GetID(), liberator, city);
 }
 
 // Linux XP2 RVA 0x2b6cee0
-Id ResourceEvents::GetResourceExtractableAt(const Map::Plot* plot, Id district) const {
+Id ResourceEvents::GetResourceExtractableAt(const GameCore::Map::IInstance::Plot* plot, Id district) const {
     if (!plot) return -1;
     auto& build = *world.build;
     const auto& tile = build.yields.plots.at(plot->index);
@@ -302,7 +314,7 @@ Id ResourceEvents::GetResourceExtractableAt(const Map::Plot* plot, Id district) 
     return build.GetResourceExtractableAt(owner, plot, tile.pillaged ? tile.improvement : -1, district);
 }
 
-const Map::Plot* ResourceEvents::district_plot(const DistrictWork* district) const {
+const GameCore::Map::IInstance::Plot* ResourceEvents::district_plot(const DistrictWork* district) const {
     if (!district || !world.build) return nullptr;
     const auto& map = world.build->yields;
     const auto* plot = district->GetPlot(map.map);
@@ -312,7 +324,7 @@ const Map::Plot* ResourceEvents::district_plot(const DistrictWork* district) con
     return plot;
 }
 
-void ResourceEvents::change(const Map::Plot& plot, Id before_district, Id after_district) {
+void ResourceEvents::change(const GameCore::Map::IInstance::Plot& plot, Id before_district, Id after_district) {
     const auto after = GetResourceExtractableAt(&plot, after_district);
     const auto before = GetResourceExtractableAt(&plot, before_district);
     world.build->HandleResourceChangeOnTile(owner, &plot, before, after);
@@ -325,7 +337,7 @@ void ResourceEvents::OnDistrictConstructed(const DistrictWork* district) {
     const auto after = GetResourceExtractableAt(plot, district->GetType());
     const auto before = GetResourceExtractableAt(plot, -1);
     const auto& defs = world.build->yields.defs.resources;
-    if (Hash(after) < defs.size() && defs[after].class_hash == plot_yield::artifact_class) {
+    if (Hash(after) < defs.size() && defs[after].class_hash == PlotYield::artifact_class) {
         if (!world.harvest) throw std::logic_error("artifact removal requires the map resource builder");
         world.harvest->SetResourceType(*plot, -1, 0);
         return;
@@ -350,24 +362,24 @@ void ResourceEvents::OnDistrictDestroyed(const DistrictWork* district) {
     change(*plot, district->GetType(), -1);
 }
 
-const Map::Plot* ResourceEvents::building_plot(const found_city::Record* city, Id type, Id plot) const {
+const GameCore::Map::IInstance::Plot* ResourceEvents::building_plot(const GameCore::City::Instance* city, Id type, Id plot) const {
     if (!world.build || !city || city->GetOwner() != owner || Hash(type) >= world.buildings.size() ||
         !world.buildings[type].requires_placement) return nullptr;
     return world.build->yields.map.GetPlot(plot);
 }
 
 // Linux XP2 RVA 0x2b70f10
-void ResourceEvents::OnBuildingConstructed(const found_city::Record* city, Id type, Id plot, bool) {
+void ResourceEvents::OnBuildingConstructed(const GameCore::City::Instance* city, Id type, Id plot, bool) {
     if (auto* tile = building_plot(city, type, plot)) change(*tile, -1, 0x62f1b509);
 }
 
 // Linux XP2 RVA 0x2b70fe0
-void ResourceEvents::OnBuildingDestroyed(const found_city::Record* city, Id type, Id plot, bool) {
+void ResourceEvents::OnBuildingDestroyed(const GameCore::City::Instance* city, Id type, Id plot, bool) {
     if (auto* tile = building_plot(city, type, plot)) change(*tile, 0x62f1b509, -1);
 }
 
 // Linux XP2 RVA 0x2b707b0
-void ResourceEvents::OnResourceTraded(PlayerResources& stock, const ResourceEffects& effects, Id type,
+void ResourceEvents::OnResourceTraded(GameCore::Player::Resources& stock, const ResourceEffects& effects, Id type,
                                       WorkerCityID from, WorkerCityID to) {
     if (type == -1) return;
     if (from.owner == owner) stock.ChangeResourceAmount(type, ResourceOwnership::Owned, -1, effects);
@@ -397,13 +409,17 @@ void EventManager::OnDistrictDestroyed(const DistrictWork* district) {
     resources().OnDistrictDestroyed(district);
 }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x26ae080
-Id GameSignals::GetEraOfPrereqs(Id type, const Configuration& config) const {
-    if (Hash(type) >= buildings.size()) return -1;
-    Id result = -1, latest = INT32_MIN;
+Simulation::Initialization::Id Signals::GetEraOfPrereqs(Simulation::Initialization::Id type, const GameCore::Configuration::Game::Instance& config) const {
+    if (Simulation::Initialization::Hash(type) >= buildings.size()) return -1;
+    Simulation::Initialization::Id result = -1, latest = INT32_MIN;
     const auto& building = buildings[type];
     for (const auto era : {building.tech_era, building.civic_era}) {
-        if (Hash(era) < config.eras.size() && config.eras[era].chronology > latest) {
+        if (Simulation::Initialization::Hash(era) < config.eras.size() && config.eras[era].chronology > latest) {
             result = era;
             latest = config.eras[era].chronology;
         }
@@ -411,13 +427,17 @@ Id GameSignals::GetEraOfPrereqs(Id type, const Configuration& config) const {
     return result;
 }
 
+} // namespace GameCore::Game
+
+namespace Simulation::Initialization {
+
 // Linux XP2 RVA 0x2a796c0
 void UnlockBuildingPolicy(PlayerUpkeep& active, Id city_owner, Id type) {
     auto& turn = active.culture_turn;
     if (city_owner != active.culture.owner || !turn.policies || !turn.context) return;
     const auto policy = turn.policies->GetPolicyToUnlock(turn.context->rules, type);
     if (policy == -1) return;
-    if (turn.report) turn.report(civics::Report::policy_unlocked, policy);
+    if (turn.report) turn.report(Simulation::Civics::Report::policy_unlocked, policy);
     turn.policies->UnlockPolicy(policy);
     turn.policies->SetPolicyChangeMade(false, turn.context->turn);
     active.culture.SetCivicCompletedThisTurn(true, turn.report);
@@ -446,7 +466,7 @@ void CivicBuildingConstructed(PlayerUpkeep& active, Initializer& game, Id owner,
 }
 
 // Linux XP2 RVA 0x2b018d0
-void EventManager::OnBuildingConstructed(found_city::Record* city, Id type, Id plot, bool constructed) {
+void EventManager::OnBuildingConstructed(GameCore::City::Instance* city, Id type, Id plot, bool constructed) {
     resources().OnBuildingConstructed(city, type, plot, constructed);
     if (auto* active = owner->active_upkeep(); active && city)
         UnlockBuildingPolicy(*active, city->GetOwner(), type);
@@ -460,7 +480,7 @@ void EventManager::OnBuildingConstructed(found_city::Record* city, Id type, Id p
 }
 
 // Linux XP2 RVA 0x2b01980
-void EventManager::OnBuildingDestroyed(found_city::Record* city, Id type, Id plot, bool constructed) {
+void EventManager::OnBuildingDestroyed(GameCore::City::Instance* city, Id type, Id plot, bool constructed) {
     resources().OnBuildingDestroyed(city, type, plot, constructed);
     if (auto* active = owner->active_upkeep(); active && city) {
         auto& turn = active->culture_turn;
@@ -476,7 +496,7 @@ void EventManager::OnProjectAdvanced(Id project, Hash city) {
 }
 
 // Linux XP2 RVA 0x2b01a10
-void EventManager::OnCityBuilt(found_city::Record* city, bool) {
+void EventManager::OnCityBuilt(GameCore::City::Instance* city, bool) {
     if (!city || city->GetOwner() != owner->GetID()) return;
     if (auto* active = owner->active_upkeep(); active && active->governors)
         active->governors->HandleGovernorTitleMessaging();
@@ -488,28 +508,28 @@ void EventManager::OnPlayerResourcesChanged(Id player, Id resource, ResourceOwne
 }
 
 // Linux XP2 RVA 0x2b01a90
-void EventManager::OnImprovementConstructed(const Map::Plot* plot, const builder::Parameters& params) {
+void EventManager::OnImprovementConstructed(const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
     if (auto* build = signals().build) build->OnImprovementConstructed(owner->GetID(), plot, params);
 }
 
 // Linux XP2 RVA 0x2b01ac0
-void EventManager::OnImprovementPillaged(const Map::Plot* plot, Id type) {
+void EventManager::OnImprovementPillaged(const GameCore::Map::IInstance::Plot* plot, Id type) {
     if (auto* pillage = signals().pillage) pillage->OnImprovementPillaged(owner->GetID(), plot, type);
 }
 
 // Linux XP2 RVA 0x2b01af0
-void EventManager::OnImprovementRepaired(const Map::Plot* plot, Id type) {
+void EventManager::OnImprovementRepaired(const GameCore::Map::IInstance::Plot* plot, Id type) {
     if (auto* pillage = signals().pillage) pillage->OnImprovementRepaired(owner->GetID(), plot, type);
 }
 
 // Linux XP2 RVA 0x2b01b20
-void EventManager::OnImprovementDestroyed(const Map::Plot* plot, Id previous, Id type, bool pillaged) {
+void EventManager::OnImprovementDestroyed(const GameCore::Map::IInstance::Plot* plot, Id previous, Id type, bool pillaged) {
     if (auto* build = signals().build)
         build->OnImprovementDestroyed(owner->GetID(), plot, previous, type, pillaged);
 }
 
 // Linux XP2 RVA 0x2b01b60
-void EventManager::OnImprovementDestroyedByUnit(Id improvement, const StartingUnit* unit) {
+void EventManager::OnImprovementDestroyedByUnit(Id improvement, const GameCore::Unit::Instance* unit) {
     if (auto* stats = owner->EditStats(); stats && unit)
         stats->OnPlayerClearedBanditCamp(improvement, unit->health, signals().camp);
 }
@@ -521,7 +541,7 @@ void EventManager::OnResourceTraded(Id resource, WorkerCityID from, WorkerCityID
 }
 
 // Linux XP2 RVA 0x2b01bc0
-void EventManager::OnTradePostToBeCreated(const trade::CityTrade* city, Id builder) {
+void EventManager::OnTradePostToBeCreated(const GameCore::City::Trade* city, Id builder) {
     if (auto* manager = trades()) {
         if (auto* listener = trader(*manager, owner->GetID()))
             listener->OnTradePostToBeCreated(*manager, city, builder);
@@ -554,7 +574,7 @@ void EventManager::OnPeaceDeclared(Id first, Id second) {
 }
 
 // Linux XP2 RVA 0x2b01d20
-void EventManager::OnFeatureRemoved(const Map::Plot* plot, Id feature) {
+void EventManager::OnFeatureRemoved(const GameCore::Map::IInstance::Plot* plot, Id feature) {
     if (auto* stats = owner->EditStats(); stats && signals().build && plot)
         stats->OnPlayerRemovedPlotFeature(signals().build->yields.plots.at(plot->index).owner, feature);
 }
@@ -565,7 +585,7 @@ void EventManager::OnNationalParkConstructed(Id player, PlotCoord plot) {
 }
 
 // Linux XP2 RVA 0x2b01d90
-void EventManager::OnFeaturePlaced(const Map::Plot* plot, Id feature) {
+void EventManager::OnFeaturePlaced(const GameCore::Map::IInstance::Plot* plot, Id feature) {
     if (!plot || !signals().build) return;
     const auto& tile = signals().build->yields.plots.at(plot->index);
     if (auto* stats = owner->EditStats()) stats->OnPlayerPlacedFeature(tile.owner, feature);
@@ -576,18 +596,18 @@ void EventManager::OnFeaturePlaced(const Map::Plot* plot, Id feature) {
 }
 
 // Linux XP2 RVA 0x2b01de0
-void EventManager::OnGreatPersonCreated(StartingUnit* unit, Id person, Id yield, Id cost) {
+void EventManager::OnGreatPersonCreated(GameCore::Unit::Instance* unit, Id person, Id yield, Id cost) {
     if (auto* points = owner->EditGreatPeoplePoints(); points && unit)
         points->OnGreatPersonCreated(*unit, person, yield, cost, *owner->active_upkeep(), game->gameplay);
     else if (signals().person_points) signals().person_points(*owner, unit, person, yield, cost);
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization
 
-namespace c6::initialization {
+namespace GameCore::Game {
 
 // XP2 pending 0x2695140
-void GameSignals::Destruct() {
+void Signals::Destruct() {
     /* XP2 assembly
     0x2695140: push   rbx
     0x2695141: mov    rbx,rdi
@@ -1148,4 +1168,4 @@ void GameSignals::Destruct() {
     ::xp2::unimplemented(0x2695140);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Game

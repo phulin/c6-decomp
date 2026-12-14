@@ -9,14 +9,14 @@
 namespace Serialization {
 
 // Linux XP2 RVA 0x2c9afe0
-inline std::ostream& Write(std::ostream& out, const c6::FixedPointT<8>& value) {
-    return c6::message_stream::Write(out, value.GetRaw());
+inline std::ostream& Write(std::ostream& out, const FixedPointT<8>& value) {
+    return Simulation::MessageStream::Write(out, value.GetRaw());
 }
 
 // Linux XP2 RVA 0x2c9b010
-inline std::istream& Read(std::istream& in, c6::FixedPointT<8>& value) {
+inline std::istream& Read(std::istream& in, FixedPointT<8>& value) {
     std::int32_t raw;
-    c6::message_stream::Read(in, raw);
+    Simulation::MessageStream::Read(in, raw);
     value.SetRaw(raw);
     return in;
 }
@@ -28,10 +28,10 @@ struct ReadElement {
     void operator()(std::istream& in, T& value) const {
         if constexpr (std::is_same_v<T, float>) {
             std::uint32_t bits;
-            c6::message_stream::Read(in, bits);
+            Simulation::MessageStream::Read(in, bits);
             value = std::bit_cast<float>(bits);
         } else if constexpr (std::is_integral_v<T>) {
-            c6::message_stream::Read(in, value);
+            Simulation::MessageStream::Read(in, value);
         } else {
             Read(in, value);
         }
@@ -41,7 +41,7 @@ struct ReadElement {
 struct WriteElement {
     template<class T>
     void operator()(std::ostream& out, const T& value) const {
-        if constexpr (std::is_integral_v<T>) c6::message_stream::Write(out, value);
+        if constexpr (std::is_integral_v<T>) Simulation::MessageStream::Write(out, value);
         else Write(out, value);
     }
 };
@@ -52,9 +52,9 @@ template<class T, class Collection, class Writer = detail::WriteElement>
 bool WriteIndexHashArray(std::ostream& out, const T* values, const Collection& definitions,
                          Writer write = {}) {
     const std::uint32_t count = definitions.GetCount();
-    c6::message_stream::Write(out, count);
+    Simulation::MessageStream::Write(out, count);
     for (std::uint32_t i = 0; i < count; ++i) {
-        c6::message_stream::Write(out, std::uint32_t(definitions.At(i)->GetTypeHash()));
+        Simulation::MessageStream::Write(out, std::uint32_t(definitions.At(i)->GetTypeHash()));
         write(out, values[i]);
     }
     return true;
@@ -65,10 +65,10 @@ template<class T, class Collection, class Reader = detail::ReadElement>
 bool ReadIndexHashArray(std::istream& in, T* values, const Collection& definitions,
                         Reader read = {}) {
     std::uint32_t count;
-    c6::message_stream::Read(in, count);
+    Simulation::MessageStream::Read(in, count);
     for (std::uint32_t i = 0; i < count; ++i) {
         std::uint32_t hash;
-        c6::message_stream::Read(in, hash);
+        Simulation::MessageStream::Read(in, hash);
         const auto index = HashToIndex(hash, definitions);
         if (index >= 0) {
             read(in, values[index]);
@@ -98,7 +98,7 @@ int ReadArrayVersioned(std::istream& in, T* values, std::size_t capacity,
         return static_cast<int>(capacity);
     }
     std::uint32_t count;
-    c6::message_stream::Read(in, count);
+    Simulation::MessageStream::Read(in, count);
     for (std::uint32_t i = 0; i < count; ++i) {
         if (i < capacity) {
             read(in, values[i]);

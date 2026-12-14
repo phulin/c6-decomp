@@ -12,10 +12,10 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::appeal;
-namespace req = c6::requirements;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::Appeal;
+namespace req = Simulation::Requirements;
+namespace py = Simulation::PlotYield;
 constexpr int maximum = std::numeric_limits<int>::max();
 constexpr int minimum = std::numeric_limits<int>::min();
 
@@ -23,16 +23,16 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
-    visibility::Manager sight{game};
-    harvest::World harvest{builder, sight};
-    terrain::Builder terrain{harvest, world};
-    builder::Planting planting{terrain};
-    Instance rules{planting};
-    identity::Player player{.id = 0};
-    identity::Context context{.map = &map};
-    governors::Rules governor_defs;
-    governors::Governors governors{player, context, governor_defs};
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world};
+    Builder::Planting planting{terrain};
+    GameCore::Rules::Appeal::Instance rules{planting};
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context context{.map = &map};
+    Governors::Rules governor_defs;
+    GameCore::Player::Governors governors{player, context, governor_defs};
 
     Fixture() {
         rules.governors_by_owner[0] = &governors;
@@ -51,26 +51,26 @@ void loaded_buildings() {
     Fixture f;
     auto& buildings = f.city.EditBuildings();
     check(&buildings == &f.city.GetBuildings(), "edit the live building component");
-    relics::Buildings slots{f.city.identity, buildings};
+    Relics::Buildings slots{f.city.identity, buildings};
     slots.works = {{2, {{4, -1}}}, {3, {}}};
     buildings.InitializePostLoad(slots, nullptr);
-    relics::Rules rules;
-    relics::Culture culture{f.gameplay, rules};
+    Relics::Rules rules;
+    Relics::Culture culture{f.gameplay, rules};
     culture.works.emplace_back(-1, 0, "Removed", 5);
     culture.works.emplace_back(42, -1, "Valid", 5);
     slots.works.front().slots.push_back({5, 0});
     slots.works.push_back({8, {{6, 1}, {7, 0}}});
     f.city.identity.great_works = 3;
     buildings.InitializePostLoad(slots, &culture);
-    check(slots.works[0].slots == std::vector<relics::Slot>{{4}, {5}} &&
+    check(slots.works[0].slots == std::vector<Relics::Slot>{{4}, {5}} &&
           slots.works[1].slots.empty() &&
-          slots.works[2].slots == std::vector<relics::Slot>{{6, 1}, {7}} &&
+          slots.works[2].slots == std::vector<Relics::Slot>{{6, 1}, {7}} &&
           f.city.identity.great_works == 3 && culture.works.size() == 2 && !f.gameplay.calls,
           "clear only references to missing work types, preserving metadata and counters");
 }
 
 void find_closest_city_plot() {
-    using Hex = found_city::CityHexspace;
+    using Hex = FoundCity::CityHexspace;
     Fixture f;
     f.city.identity.location = {0, 0};
     const auto* center = f.map.GetPlot(0, 0);
@@ -82,7 +82,7 @@ void find_closest_city_plot() {
     check(!Hex::FindClosestCityPlot(f.yields, f.city, {0, 0}), "no eligible plots in the clipped rings");
     f.cities.SetOwner(*east, 0, f.city.GetID());
     f.cities.SetOwner(*west, 0, 99);
-    check(!Hex::FindClosestCityPlot(f.yields, f.city, initialization::invalid) &&
+    check(!Hex::FindClosestCityPlot(f.yields, f.city, Initialization::invalid) &&
           Hex::FindClosestCityPlot(f.yields, f.city, {0, 0}) == east,
           "invalid target rejected and foreign center skipped, keeping the first tie");
     check(Hex::FindClosestCityPlot(f.yields, f.city, {14, 0}) == west,
@@ -95,7 +95,7 @@ void find_closest_city_plot() {
     f.cities.SetOwner(*edge, 0, f.city.GetID());
     check(Hex::FindClosestCityPlot(f.yields, f.city, {4, 0}) == edge,
           "third ring is the last candidate even with an owned fourth-ring target");
-    f.city.identity.location = initialization::invalid;
+    f.city.identity.location = Initialization::invalid;
     check(!Hex::FindClosestCityPlot(f.yields, f.city, {0, 0}) &&
           !f.gameplay.calls && !f.map_rng.calls && f.yields.plots.at(center->index).owner == 0 &&
           f.yields.plots.at(west->index).city_id == 99,
@@ -103,7 +103,7 @@ void find_closest_city_plot() {
 }
 
 void edit_closest_city_plot() {
-    using Hex = found_city::CityHexspace;
+    using Hex = FoundCity::CityHexspace;
     Fixture f;
     int edits = 0;
     f.rules.track_plot_edit = [&] { ++edits; };
@@ -121,13 +121,13 @@ void edit_closest_city_plot() {
     edits = 0;
     check(Hex::EditClosestCityPlot(f.rules, f.city, {3, 2}) == f.map.GetPlot(2, 2) &&
           edits == 22, "equal third-ring distances retain the earlier city index");
-    f.city.identity.location = initialization::invalid;
+    f.city.identity.location = Initialization::invalid;
     check(!Hex::EditClosestCityPlot(f.rules, f.city, {0, 0}) && edits == 22 &&
           !f.gameplay.calls && !f.map_rng.calls, "missing center has no edits and searches consume no RNG");
 }
 
 void loaded_citizens() {
-    using Hex = found_city::CityHexspace;
+    using Hex = FoundCity::CityHexspace;
     Fixture f;
     auto& citizens = f.city.EditCitizens();
     check(&citizens == &f.city.GetCitizens(), "edit the live citizen component");
@@ -137,7 +137,7 @@ void loaded_citizens() {
         ++edits;
     };
     f.city.identity.location = {0, 0};
-    check(!Hex::EditPlotFromCenterLocation(f.rules, initialization::invalid, 0) &&
+    check(!Hex::EditPlotFromCenterLocation(f.rules, Initialization::invalid, 0) &&
           !Hex::EditPlotFromCityIndex(f.rules, f.city, -1) &&
           !Hex::EditPlotFromCityIndex(f.rules, f.city, 37) && !edits, "invalid city or offset");
     for (int i = 0; i < 37; ++i) {
@@ -161,16 +161,16 @@ void loaded_citizens() {
 }
 
 void loaded_player() {
-    using Step = initialization::PlayerPostLoad;
+    using Step = Initialization::PlayerPostLoad;
     Fixture f;
     f.game.InitializePlayerManager();
     auto& player = *f.game.ManagerInitializePlayer(0, -1);
-    city_transfer::World transfers{f.cities};
-    city_transfer::Player owner{transfers, 0};
-    city_transfer::Roster roster{owner};
-    check(Instance::Get(f.cities) == &f.rules, "map binding exposes this game's appeal instance");
-    relics::Rules rules;
-    relics::Culture culture{f.gameplay, rules};
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    check(GameCore::Rules::Appeal::Instance::Get(f.cities) == &f.rules, "map binding exposes this game's appeal instance");
+    Relics::Rules rules;
+    Relics::Culture culture{f.gameplay, rules};
     culture.works.emplace_back(-1, 0, "Removed", 1);
     transfers.culture = &culture;
     auto& first = f.cities.players.at(0).cities.try_emplace(0x20002, WorkerCityID{0, 0x20002},
@@ -180,9 +180,9 @@ void loaded_player() {
     auto& next_slots = transfers.GreatWorks(f.city);
     first_slots.works = next_slots.works = {{2, {{6, 0}}}};
     first.citizens.pending_post_load = f.city.citizens.pending_post_load = true;
-    unit_sight::Manager sight{f.grants, f.yields, f.sight};
+    GameCore::Unit::Sight::Manager sight{f.grants, f.yields, f.sight};
     f.grants.unit_sight = &sight;
-    auto add = [&](std::uint32_t id) -> initialization::StartingUnit& {
+    auto add = [&](std::uint32_t id) -> GameCore::Unit::Instance& {
         auto& unit = roster.grants.units.try_emplace(id, 0, 1, id).first->second;
         unit.operations.location = {5, 6};
         unit.sight = 1;
@@ -192,7 +192,7 @@ void loaded_player() {
     auto& dead = add(2);
     dead.health.damage = dead.health.max_damage;
     auto& missing = add(3);
-    missing.operations.location = initialization::invalid;
+    missing.operations.location = Initialization::invalid;
     auto& saved = add(4);
     saved.vision.plots.emplace_back(42, 9);
     auto& delayed = add(5);
@@ -216,7 +216,7 @@ void loaded_player() {
     check(steps == std::vector<Step>{Step::targets, Step::behavior_trees, Step::culture, Step::diplomatic,
               Step::economic, Step::grand_strategic, Step::religious, Step::research, Step::control} &&
           dead.GetSightPlots().empty() && missing.GetSightPlots().empty() &&
-          saved.GetSightPlots() == std::vector<unit_sight::PlotEntry>{{42, 9}} &&
+          saved.GetSightPlots() == std::vector<GameCore::Unit::Sight::PlotEntry>{{42, 9}} &&
           !f.city.citizens.pending_post_load && next_slots.works[0].slots[0].work == -1 &&
           edits == 2 * 37 * 7 && !f.gameplay.calls, "post-load skips dead, unplaced and cached units");
     f.game.player_lifecycle.post_load = {};
@@ -253,11 +253,11 @@ void growth() {
     check(g.FindFeatureAppealModifier(4)->amount == 5 &&
           g.FindUpdateFeatureAppealModifier(4)->amount == 5, "first duplicate wins");
 
-    AdjustCityAppeal bonus;
+    GameEffects::Effects::AdjustCityAppeal bonus;
     check(bonus.Initialize({}) && bonus.amount == 0 && bonus.Initialize(-257) &&
           bonus.Apply(city) && g.GetExtraAppeal() == -2 && bonus.Remove(city) &&
           g.GetExtraAppeal() == 0, "city argument default, negative fraction and removal");
-    AdjustFeatureAppealModifier feature;
+    GameEffects::Effects::AdjustFeatureAppealModifier feature;
     check(feature.Initialize({}, {}) && feature.feature == -1 && feature.amount == 0 &&
           feature.Initialize(767, 4) && feature.Apply(city) && g.GetFeatureAppealModifier(4) == 7 &&
           feature.Remove(city) && g.GetFeatureAppealModifier(4) == 5, "resolved feature effect");
@@ -326,7 +326,7 @@ void governor() {
     governor.assigned = f.city.key;
     governor.ChangeFeatureNoImprovementAppealModifier(-1);
     check(governor.GetFeatureNoImprovementAppealModifier() == -1, "signed governor change");
-    governors::AdjustFeatureNoImprovementAppealGovernor effect;
+    GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor effect;
     check(effect.Initialize({}) && !effect.amount && effect.Initialize(3 * 256 + 255) &&
           effect.Apply(f.governors, governor) && governor.GetFeatureNoImprovementAppealModifier() == 2,
           "initialized governor amount");
@@ -342,8 +342,8 @@ void governor() {
     check(f.rules.GetAppeal(*f.p) == 2, "governor checks raw ID");
     check(effect.Remove(f.governors, governor) && !f.rules.GetAppeal(*f.p), "negative ignored");
     f.governor_defs.modifiers.push_back({0, effect});
-    check(governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, false) &&
-          f.rules.GetAppeal(*f.p) == 2 && governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, true)
+    check(Governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, false) &&
+          f.rules.GetAppeal(*f.p) == 2 && Governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, true)
           && !f.rules.GetAppeal(*f.p), "row dispatch and removal");
 }
 
@@ -528,8 +528,8 @@ void completion() {
     BuildingStats stats{{0}};
     BuildingCompletion completion{f.city.buildings, 3, &stats};
     PillageEffects effects{f.map};
-    PlayerDistrictProduction player{};
-    DistrictProduction districts{player, f.yields, {}};
+    GameCore::Player::Districts player{};
+    GameCore::City::Districts districts{player, f.yields, {}};
     f.queue.effects.pillage = &effects;
     f.queue.effects.districts = &districts;
     f.queue.construction_plots = {-1};
@@ -556,15 +556,15 @@ void completion() {
           "district appeal callback is the fallback for building changes");
 }
 
-struct ConstantRequirement final : PlotRequirement {
-    using PlotRequirement::PlotRequirement;
-    req::State result = req::AlwaysMet;
-    req::State TestPlot(const Plot*) override { return result; }
+struct ConstantRequirement final : GameEffects::Requirements::PlotRequirement {
+    using GameEffects::Requirements::PlotRequirement::PlotRequirement;
+    GameEffects::RequirementState result = GameEffects::RequirementState::AlwaysMet;
+    GameEffects::RequirementState TestPlot(const Plot*) override { return result; }
 };
 
 void requirement() {
     Fixture f;
-    req::Parameters params{std::make_shared<req::Definition>()};
+    req::Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>()};
     params.subject = std::make_shared<req::ModifierObject>(4);
     const auto* current = f.p;
     req::Signal<> moved;
@@ -584,26 +584,26 @@ void requirement() {
     check(!constant.IsActive() && constant.GetInstanceId() == -1 && moved.Empty(),
           "base plot constructor leaves movement disconnected");
     check(constant.PlotRequirement_OnInitialize(params) && constant.Initialize(params) &&
-          constant.IsFixedPlot() && constant.Test() == req::AlwaysMet, "fixed plot keeps always");
-    constant.result = req::NeverMet;
-    check(constant.Test() == req::NeverMet, "fixed plot keeps never");
+          constant.IsFixedPlot() && constant.Test() == GameEffects::RequirementState::AlwaysMet, "fixed plot keeps always");
+    constant.result = GameEffects::RequirementState::NeverMet;
+    check(constant.Test() == GameEffects::RequirementState::NeverMet, "fixed plot keeps never");
     mobile = true;
-    check(constant.OnInitialize(params) && !constant.IsFixedPlot() && constant.Test() == req::NotMet,
+    check(constant.OnInitialize(params) && !constant.IsFixedPlot() && constant.Test() == GameEffects::RequirementState::NotMet,
           "mobile never is not met");
-    constant.result = req::AlwaysMet;
-    check(constant.Test() == req::Met, "mobile always becomes met");
+    constant.result = GameEffects::RequirementState::AlwaysMet;
+    check(constant.Test() == GameEffects::RequirementState::Met, "mobile always becomes met");
     constant.Deactivate();
 
     {
-        PlotIsAppealBetween leaf(queries, f.rules, -1, 2 * 256 + 255);
+        GameEffects::Requirements::PlotIsAppealBetween leaf(queries, f.rules, -1, 2 * 256 + 255);
         check(!leaf.IsActive() && leaf.GetInstanceId() == -1 && f.rules.changed.Empty(),
               "appeal leaf starts disconnected and inherits simple requirement state");
         check(leaf.Initialize(params) && leaf.PlotRequirement_OnInitialize(params) && leaf.IsMet(),
               "reinitialize subscription");
-        check(leaf.TestPlot(nullptr) == req::NotMet, "null plot");
+        check(leaf.TestPlot(nullptr) == GameEffects::RequirementState::NotMet, "null plot");
         for (const int value : {-2, -1, 2, 3}) {
             f.plot.appeal = value;
-            check((leaf.TestPlot(f.p) == req::Met) == (value >= -1 && value <= 2),
+            check((leaf.TestPlot(f.p) == GameEffects::RequirementState::Met) == (value >= -1 && value <= 2),
                   "inclusive signed Q8 thresholds");
         }
         leaf.OnPlotAppealChanged(*f.neighbor(0));
@@ -621,7 +621,7 @@ void requirement() {
         f.rules.report = {};
         current = nullptr;
         moved.Emit();
-        check(!leaf.IsMet() && leaf.Test() == req::NotMet, "moving off map invalidates");
+        check(!leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::NotMet, "moving off map invalidates");
         current = f.neighbor(1);
         moved.Emit();
         check(leaf.IsMet(), "move to unowned plot uses live appeal");
@@ -634,7 +634,7 @@ void requirement() {
     mobile = false;
     int subject_index = -1;
     queries.plot_index = [&](const auto&) { return subject_index; };
-    PlotIsAppealBetween defaults(queries, f.rules);
+    GameEffects::Requirements::PlotIsAppealBetween defaults(queries, f.rules);
     check(defaults.Initialize(params), "default bounds");
     f.plot.appeal = 1001;
     defaults.OnPlotAppealChanged(*current);
@@ -644,7 +644,7 @@ void requirement() {
     check(!defaults.IsMet(), "subject index resolved");
     for (const int value : {-1001, -1000, 1000, 1001}) {
         f.plot.appeal = value;
-        check((defaults.TestPlot(f.p) == req::Met) == (value >= -1000 && value <= 1000),
+        check((defaults.TestPlot(f.p) == GameEffects::RequirementState::Met) == (value >= -1000 && value <= 1000),
               "default minimum and maximum");
     }
 }

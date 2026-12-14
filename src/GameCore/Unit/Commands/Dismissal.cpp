@@ -9,19 +9,19 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::dismissal_commands {
+namespace Simulation::DismissalCommands {
 namespace {
 
 Int add(Int a, Int b) { return Int(Hash(a) + Hash(b)); }
 Int whole(Int n) { return Int(Hash(n) << 8); }
 Int multiply(Int a, Int b) { return Int((std::int64_t{a} * b) >> 8); }
 
-const movement::Unit& moving(const initialization::StartingGrants& grants, const Unit& u) {
+const Simulation::Movement::Unit& moving(const Initialization::StartingGrants& grants, const Unit& u) {
     return grants.players.at(u.owner).movement.units.at(u.id);
 }
 
-const auto& roster(const initialization::StartingGrants& grants, Int id) {
-    static const decltype(initialization::GrantPlayer::units) empty{};
+const auto& roster(const Initialization::StartingGrants& grants, Int id) {
+    static const decltype(Initialization::GrantPlayer::units) empty{};
     const auto it = grants.players.find(id);
     return it == grants.players.end() ? empty : it->second.units;
 }
@@ -47,35 +47,39 @@ bool State::IsPlayerAlive(Int id) const {
     return Hash(id) < roster.size() && roster[id].alive;
 }
 
-void State::Register(Manager& manager) {
-    Delete::Register(manager, *this);
-    Unlevy::Register(manager, *this);
+void State::Register(GameCore::XP2::Unit::Commands::Manager& manager) {
+    GameCore::Unit::Commands::Delete::Register(manager, *this);
+    GameCore::Unit::Commands::Unlevy::Register(manager, *this);
 }
+
+}
+
+namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d7f990
-void Delete::Register(Manager& manager, State& state) { manager.Register(Create(state)); }
+void Delete::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::DismissalCommands::State& state) { manager.Register(Create(state)); }
 
 // Linux XP2 RVA 0x2d7fa10
-std::unique_ptr<Delete> Delete::Create(State& state) { return std::make_unique<Delete>(state); }
+std::unique_ptr<Delete> Delete::Create(Simulation::DismissalCommands::State& state) { return std::make_unique<Delete>(state); }
 
 // Linux XP2 RVA 0x2d7fa50
-Int Delete::GetCommandType(const Manager& manager) { return manager.GetHandlerIDFromHash(delete_unit); }
+Simulation::DismissalCommands::Int Delete::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) { return manager.GetHandlerIDFromHash(Simulation::DismissalCommands::delete_unit); }
 
 // Linux XP2 RVA 0x2d7fa70
-Delete::Delete(State& s) : BaseHandler(delete_unit), state(s) {}
+Delete::Delete(Simulation::DismissalCommands::State& s) : BaseHandler(Simulation::DismissalCommands::delete_unit), state(s) {}
 
 // Linux XP2 RVA 0x2d7fa90
-bool Delete::CanStart(const Actor& actor, const Command&, bool, Values*) {
+bool Delete::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
     const auto& u = actor.unit;
     if (state.IsFoundReligion(u.type)) return false;
-    return !IsLevied(u) && u.health.damage <= 0;
+    return !Simulation::DismissalCommands::IsLevied(u) && u.health.damage <= 0;
 }
 
 // Linux XP2 RVA 0x2d7fae0
-void Delete::Start(Actor& actor, const Command&) { Start(&actor.unit); }
+void Delete::Start(Simulation::UnitCommands::Actor& actor, const Command&) { Start(&actor.unit); }
 
 // Linux XP2 RVA 0x2d7fae0
-void Delete::Start(Unit* u) {
+void Delete::Start(Simulation::DismissalCommands::Unit* u) {
     if (!u) return;
     if (u->IsGreatPerson() && state.log_great_person) state.log_great_person(*u);
     const auto location = u->operations.location;
@@ -87,44 +91,44 @@ void Delete::Start(Unit* u) {
 }
 
 // Linux XP2 RVA 0x2d7fc30
-Request Delete::MakeRequest(const Manager& manager) {
+Request Delete::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request out;
     out.runtime_id = GetCommandType(manager);
     return out;
 }
 
 // Linux XP2 RVA 0x2d91500
-void Unlevy::Register(Manager& manager, State& state) { manager.Register(Create(state)); }
+void Unlevy::Register(GameCore::XP2::Unit::Commands::Manager& manager, Simulation::DismissalCommands::State& state) { manager.Register(Create(state)); }
 
 // Linux XP2 RVA 0x2d91580
-std::unique_ptr<Unlevy> Unlevy::Create(State& state) { return std::make_unique<Unlevy>(state); }
+std::unique_ptr<Unlevy> Unlevy::Create(Simulation::DismissalCommands::State& state) { return std::make_unique<Unlevy>(state); }
 
 // Linux XP2 RVA 0x2d915c0
-Int Unlevy::GetCommandType(const Manager& manager) { return manager.GetHandlerIDFromHash(unlevy); }
+Simulation::DismissalCommands::Int Unlevy::GetCommandType(const GameCore::XP2::Unit::Commands::Manager& manager) { return manager.GetHandlerIDFromHash(Simulation::DismissalCommands::unlevy); }
 
 // Linux XP2 RVA 0x2d915e0
-Unlevy::Unlevy(State& s) : BaseHandler(unlevy), state(s) {}
+Unlevy::Unlevy(Simulation::DismissalCommands::State& s) : BaseHandler(Simulation::DismissalCommands::unlevy), state(s) {}
 
 // Linux XP2 RVA 0x2d91600
-bool Unlevy::CanStart(const Actor& actor, const Command&, bool, Values*) {
+bool Unlevy::CanStart(const Simulation::UnitCommands::Actor& actor, const Command&, bool, Simulation::UnitCommands::Values*) {
     return CanStart(&actor.unit);
 }
 
 // Linux XP2 RVA 0x2d91600
-bool Unlevy::CanStart(const Unit* u) const {
-    if (!u || !IsLevied(*u) || u->operations.IsDelayedDeath()) return false;
+bool Unlevy::CanStart(const Simulation::DismissalCommands::Unit* u) const {
+    if (!u || !Simulation::DismissalCommands::IsLevied(*u) || u->operations.IsDelayedDeath()) return false;
     const auto& grants = state.owners.lifetime.world.grants;
-    const auto original = moving(grants, *u).GetOriginalOwner();
+    const auto original = Simulation::DismissalCommands::moving(grants, *u).GetOriginalOwner();
     if (original == u->owner || !state.IsPlayerAlive(original)) return false;
-    const auto end = expiry(*u);
+    const auto end = Simulation::DismissalCommands::expiry(*u);
     return end && *end > grants.game.GetCurrentGameTurn();
 }
 
 // Linux XP2 RVA 0x2d916d0
-void Unlevy::Start(Actor& actor, const Command& command) { Start(&actor, command); }
+void Unlevy::Start(Simulation::UnitCommands::Actor& actor, const Command& command) { Start(&actor, command); }
 
 // Linux XP2 RVA 0x2d916d0
-void Unlevy::Start(Actor* actor, const Command& command) {
+void Unlevy::Start(Simulation::UnitCommands::Actor* actor, const Command& command) {
     if (!actor) return;
     const auto original = actor->operations.unit.GetOriginalOwner();
     state.owners.ChangeOwner(&actor->unit, original, false, true);
@@ -132,27 +136,31 @@ void Unlevy::Start(Actor* actor, const Command& command) {
 }
 
 // Linux XP2 RVA 0x2d91740
-Request Unlevy::MakeRequest(const Manager& manager) {
+Request Unlevy::MakeRequest(const GameCore::XP2::Unit::Commands::Manager& manager) {
     Request out;
     out.runtime_id = GetCommandType(manager);
     return out;
 }
 
+} // namespace GameCore::Unit::Commands
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x235eee0
-bool CityLevyUnitsInTerritory::Initialize(std::optional<Int> definition, std::optional<Int> duration_q8) {
+bool CityLevyUnitsInTerritory::Initialize(std::optional<Simulation::DismissalCommands::Int> definition, std::optional<Simulation::DismissalCommands::Int> duration_q8) {
     type = definition.value_or(-1);
     duration = duration_q8.value_or(0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x235efa0
-bool CityLevyUnitsInTerritory::Apply(State& state, const found_city::Record& city) const {
+bool CityLevyUnitsInTerritory::Apply(Simulation::DismissalCommands::State& state, const GameCore::City::Instance& city) const {
     auto& lifetime = state.owners.lifetime;
     const auto& grants = lifetime.world.grants;
-    std::vector<initialization::Occupant> occupants;
-    using Hex = found_city::CityHexspace;
+    std::vector<Simulation::Initialization::Occupant> occupants;
+    using Hex = Simulation::FoundCity::CityHexspace;
     const auto count = Hex::GetNumPlots();
-    for (Hash i = 0; i < count; ++i) {
+    for (Simulation::DismissalCommands::Hash i = 0; i < count; ++i) {
         const auto* plot = Hex::GetPlotFromCityIndex(*grants.game.map, city, i);
         if (!plot) continue;
         const auto working = lifetime.world.plots.at(plot->index).working;
@@ -163,22 +171,26 @@ bool CityLevyUnitsInTerritory::Apply(State& state, const found_city::Record& cit
     for (const auto key : occupants) {
         auto* old = lifetime.EditUnit(key);
         if (!old || old->type != type) continue;
-        Unit* next = nullptr;
+        Simulation::DismissalCommands::Unit* next = nullptr;
         state.owners.ChangeOwner(old, city.key.owner, true, false, &next);
         if (!next) continue;
         next->levy_start = grants.game.GetCurrentGameTurn();
         next->levy_duration = duration;
-        if (state.report_unit) state.report_unit(unit_lifetime::GetComponentID(*next), 0);
+        if (state.report_unit) state.report_unit(Simulation::UnitLifetime::GetComponentID(*next), 0);
         if (state.report_player) state.report_player(city.key.owner);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x235f280
-bool CityLevyUnitsInTerritory::Remove(const found_city::Record&) const { return false; }
+bool CityLevyUnitsInTerritory::Remove(const GameCore::City::Instance&) const { return false; }
 
 // Linux XP2 RVA 0x235f290
 bool CityLevyUnitsInTerritory::SupportsRemove() const { return false; }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::DismissalCommands {
 
 void State::ReturnUnit(Unit& u, Int target) {
     if (IsPlayerAlive(target)) owners.ChangeOwner(&u, target, false, true);
@@ -188,7 +200,7 @@ void State::ReturnUnit(Unit& u, Int target) {
 // Linux XP2 RVA 0x2b20c20
 void State::ManageIndividualLevies(Int owner) {
     auto& grants = owners.lifetime.world.grants;
-    std::vector<initialization::Occupant> due;
+    std::vector<Initialization::Occupant> due;
     for (const auto& [id, unit] : roster(grants, owner)) {
         if (!IsLevied(unit) || unit.operations.IsDelayedDeath() ||
             moving(grants, unit).GetOriginalOwner() == unit.owner) continue;
@@ -203,10 +215,10 @@ void State::ManageIndividualLevies(Int owner) {
 }
 
 // Linux XP2 RVA 0x2c273d0
-bool CanBeLevied(const initialization::StartingGrants& grants, const Unit& u, Int original) {
+bool CanBeLevied(const Initialization::StartingGrants& grants, const Unit& u, Int original) {
     const auto& movement = moving(grants, u);
     return movement.GetOriginalOwner() == original && !u.operations.IsDelayedDeath() &&
-           (fortify::IsCombat(movement) || harvest::GetFormationClass(grants, u) == 1);
+           (Fortify::IsCombat(movement) || Harvest::GetFormationClass(grants, u) == 1);
 }
 
 // Linux XP2 RVA 0x2b20950
@@ -227,7 +239,7 @@ Int State::GetLevyTurnLimit() const {
 }
 
 bool State::Receives(Int id) const {
-    return influence::CanReceiveInfluence({id, IsPlayerAlive(id), players.at(id).level});
+    return Influence::CanReceiveInfluence({id, IsPlayerAlive(id), players.at(id).level});
 }
 
 // Linux XP2 RVA 0x2b20ec0
@@ -305,7 +317,7 @@ void State::LevyMilitary(Int owner, Int target) {
     if (!stats || !owners.initialize) throw std::logic_error("missing levy stats or initialization");
     const auto cost = GetLevyMilitaryCost(owner, target);
     grants.players.at(owner).treasury.ChangeGoldBalance(Int(0u - Hash(whole(cost))));
-    std::vector<initialization::Occupant> selected;
+    std::vector<Initialization::Occupant> selected;
     for (const auto& [id, unit] : roster(grants, target)) {
         if (CanBeLevied(grants, unit, target)) selected.push_back({unit.owner, id});
     }
@@ -321,7 +333,7 @@ void State::LevyMilitary(Int owner, Int target) {
 // Linux XP2 RVA 0x2b22430
 void State::ReturnLeviedMilitary(Int owner, Int target) {
     auto& grants = owners.lifetime.world.grants;
-    std::vector<initialization::Occupant> selected;
+    std::vector<Initialization::Occupant> selected;
     for (const auto& [id, unit] : roster(grants, owner)) {
         if (IsLevied(unit) && !unit.operations.IsDelayedDeath() &&
             moving(grants, unit).GetOriginalOwner() == target) selected.push_back({unit.owner, id});
@@ -332,7 +344,7 @@ void State::ReturnLeviedMilitary(Int owner, Int target) {
     ResetLevyTurnCounter(target);
 }
 
-void State::Bind(player_operations::Manager& manager) {
+void State::Bind(PlayerOperations::Manager& manager) {
     manager.calls.levy = [this, owner = manager.player](Int target) { LevyMilitary(owner, target); };
     manager.calls.return_levied = [this, owner = manager.player](Int target) {
         ReturnLeviedMilitary(owner, target);
@@ -363,36 +375,32 @@ void State::TransferSight(Int id) {
 }
 
 // Linux XP2 RVA 0x2b207a0
-void State::DoTurn(influence::PlayerInfluence& points, const influence::Context& context,
-                   const influence::Observer& observer) {
+void State::DoTurn(GameCore::Player::Influence& points, const Influence::Context& context,
+                   const Influence::Observer& observer) {
     const auto owner = context.owner.id;
     TransferSight(owner);
     auto live = context;
     live.owner.alive = IsPlayerAlive(owner);
-    if (influence::CanGiveInfluence(live.owner)) {
+    if (Influence::CanGiveInfluence(live.owner)) {
         points.AccrueTurn(live, observer);
         ManageIndividualLevies(owner);
     }
     if (players.at(owner).HasLevyActive()) IncrementLevyTurnCounter(owner);
 }
 
-} // namespace c6::dismissal_commands
+} // namespace Simulation::DismissalCommands
 
-namespace c6::dismissal_commands {
+namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d7fc80
 Delete::~Delete() = default;
 
-} // namespace c6::dismissal_commands
-
-namespace c6::dismissal_commands {
-
 // Linux XP2 RVA 0x2d91790
 Unlevy::~Unlevy() = default;
 
-} // namespace c6::dismissal_commands
+} // namespace GameCore::Unit::Commands
 
-namespace c6::dismissal_commands {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x235eec0
 const char* CityLevyUnitsInTerritory::GetTypeName() { return "EFFECT_CITY_LEVY_UNITS_IN_TERRITORY"; }
@@ -415,4 +423,4 @@ void CityLevyUnitsInTerritory::Construct() {
     ::xp2::unimplemented(0x24d2a70);
 }
 
-} // namespace c6::dismissal_commands
+} // namespace GameEffects::Effects

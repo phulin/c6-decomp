@@ -11,9 +11,9 @@
 
 namespace {
 
-using namespace c6;
-namespace ops = c6::skip_turn;
-using Id = movement::Id;
+using namespace Simulation;
+namespace ops = Simulation::SkipTurn;
+using Id = Simulation::Movement::Id;
 
 void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -44,7 +44,7 @@ void climate_accounting() {
     check(climate.consumed.empty() && !reports, "resource, amount and major gates");
 
     climate.ConsumeResource(8, 1, 3, 3, true);
-    check(climate.consumed.front() == ResourceConsumed{8, 1, 288, 288, 576, 576},
+    check(climate.consumed.front() == GameCore::Game::Climate::ResourceConsumed{8, 1, 288, 288, 576, 576},
           "unit scaling precedes player reduction");
     climate.ConsumeResource(8, 1, 3, 3, true);
     check(reports == 2 && climate.co2_by_usage[3] == 18 && climate.consumed.size() == 1,
@@ -53,12 +53,12 @@ void climate_accounting() {
     climate.ConsumeResource(9, 1, 2, 3, true);
     climate.ConsumeResource(8, 3, 1, 1, true);
     climate.ResetPlayerTurnResourceConsumption(8);
-    check(climate.consumed == std::vector<ResourceConsumed>{
+    check(climate.consumed == std::vector<GameCore::Game::Climate::ResourceConsumed>{
         {8, 1, 576, 0, 1152, 0}, {9, 1, 256, 256, 512, 512}, {8, 3, 256, 0, 256, 0}},
         "reset skips other owners, totals and accumulated CO2");
     climate.ConsumeResource(8, 1, 1, 2, true);
     climate.ConsumeResource(8, 1, 3, 4, true);
-    check(climate.consumed[0] == ResourceConsumed{8, 1, 1280, 704, 1856, 704} &&
+    check(climate.consumed[0] == GameCore::Game::Climate::ResourceConsumed{8, 1, 1280, 704, 1856, 704} &&
           climate.co2_by_usage == std::array<int, 4>{0, 0, 0, 26} && reports == 2,
           "negative power and unknown usage retain consumption, generation suppresses report");
     climate.unit_percent = 33;
@@ -67,8 +67,8 @@ void climate_accounting() {
 }
 
 struct Actor {
-    movement::Unit movement;
-    combat::MeleeUnit health;
+    Simulation::Movement::Unit movement;
+    Combat::MeleeUnit health;
     ops::Operations queue;
     TurnUnit unit{movement, health, queue};
 
@@ -96,15 +96,15 @@ struct Roster : ActivationEffects {
     void ReportAttacksRemaining(Id, int) override {}
     void ReportProcessedTurn(Id) override {}
     std::span<const Id> FormationOrder() const override { return {}; }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
 };
 
 void maintenance() {
-    movement::Player player;
+    Simulation::Movement::Player player;
     Roster roster;
-    PlayerTurnManager turn{player, roster};
-    PlayerResources stock{Economic{100}, std::vector<std::optional<ResourceConsumption>>(
-        3, ResourceConsumption{true, 0, 0, 100})};
+    GameCore::Player::TurnManager turn{player, roster};
+    GameCore::Player::Resources stock{Economic{100}, std::vector<std::optional<GameCore::Definition::Resource_Consumption>>(
+        3, GameCore::Definition::Resource_Consumption{true, 0, 0, 100})};
     ResourceEffects effects{};
     ResourceClimate climate{};
     climate.definitions[0] = {4, 3};
@@ -212,9 +212,9 @@ void maintenance() {
           exempt.health.fuel_reduction == 21, "preserve mutations before subscriber failure");
 }
 
-struct Registered : ops::BaseHandler {
-    using BaseHandler::BaseHandler;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override {
+struct Registered : GameCore::Unit::Operations::BaseHandler {
+    using GameCore::Unit::Operations::BaseHandler::BaseHandler;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override {
         throw std::logic_error("unexpected operation admission");
     }
 };
@@ -222,9 +222,9 @@ struct Registered : ops::BaseHandler {
 struct StartFixture : ops::Effects {
     Actor actor{6, 2};
     ops::Context context{};
-    ops::PathCache path{};
-    ops::Manager operations{actor.movement, actor.queue, &path, context, *this};
-    Registered heal{0x7eb896fb}, repair{0x7d63187b}, fort{fortify::fortify_hash},
+    GameCore::Pathfinder::ResultNodeArray path{};
+    GameCore::Unit::Operations::Manager operations{actor.movement, actor.queue, &path, context, *this};
+    Registered heal{0x7eb896fb}, repair{0x7d63187b}, fort{Fortify::fortify_hash},
                alert{0xe547bc17}, custom{0x1199};
     UnitStart start{};
     std::vector<ops::EventType> reports;
@@ -277,23 +277,23 @@ void operations() {
     }
 
     unit.health.damage = 10;
-    unit.movement.activity = fortify::heal;
+    unit.movement.activity = Fortify::heal;
     unit.healing.no_foreign_heal = true;
-    unit.healing.territory = combat::Territory::neutral;
+    unit.healing.territory = Combat::Territory::neutral;
     check(!actor.HealCannotHealThisTerritory() && !actor.RestRepairCannotHealThisTerritory() &&
           !actor.HealTurnStartCheck() && !actor.RestRepairTurnStartCheck(), "unrestricted heal");
     unit.healing.no_neutral_heal = true;
     check(actor.HealCannotHealThisTerritory() && actor.RestRepairCannotHealThisTerritory() &&
           actor.RestRepairTurnStartCheck() && unit.movement.activity == ops::awake, "neutral restriction");
-    unit.healing.territory = combat::Territory::enemy;
+    unit.healing.territory = Combat::Territory::enemy;
     check(actor.HealCannotHealThisTerritory() && actor.RestRepairCannotHealThisTerritory() &&
           actor.HealTurnStartCheck(), "enemy restriction");
-    unit.healing.territory = combat::Territory::friendly;
+    unit.healing.territory = Combat::Territory::friendly;
     check(!actor.HealCannotHealThisTerritory() && !actor.RestRepairCannotHealThisTerritory(),
           "both restrictions bypassed in friendly territory");
     queue.queue.front().runtime_id = 2;
     queue.queue.emplace_back(ops::Operation{3});
-    unit.movement.activity = fortify::heal;
+    unit.movement.activity = Fortify::heal;
     f.path.location = {1, 1};
     f.reports.clear();
     f.start.TurnStartCheck(6);
@@ -313,7 +313,7 @@ void operations() {
     f.start.other_handler = [](UnitStartActor& actor, std::uint32_t hash) {
         check(hash == 0x1199, "external handler hash");
         auto& orders = actor.unit.operations.queue;
-        orders.insert(orders.begin(), ops::Node{ops::Operation{2}});
+        orders.insert(orders.begin(), GameCore::Unit::Operations::Node{ops::Operation{2}});
         return true;
     };
     f.start.TurnStartCheck(6);
@@ -327,7 +327,7 @@ void alert_sight() {
     dead.health.delayed_death = true;
     dead.health.owner = hidden.health.owner = foreign.health.owner = 8;
     neutral.health.owner = 7;
-    Map map{4, 4, false, false};
+    GameCore::Map::IInstance map{4, 4, false, false};
     std::vector<TurnUnit*> first{nullptr, &dead.unit, &hidden.unit, &f.actor.unit, &neutral.unit};
     std::vector<TurnUnit*> second{&foreign.unit};
     std::vector<int> rivals;
@@ -346,7 +346,7 @@ void alert_sight() {
     check(!UnitStartActor::AlertTurnStartCheck(nullptr, sight), "no alert actor");
     actor.sight_plots = {-1, 0, 1};
     check(!actor.IsEnemyVisible(sight) && rivals == std::vector{7, 8}, "visibility gates in sight order");
-    f.actor.movement.activity = fortify::sentry;
+    f.actor.movement.activity = Fortify::sentry;
     check(!UnitStartActor::AlertTurnStartCheck(&actor, sight) && f.reports.empty(), "empty sight remains sentry");
     at_war = true;
     actor.sight_plots = {1, 0};
@@ -362,9 +362,9 @@ void alert_sight() {
 void promotions() {
     StartFixture f;
     auto& actor = f.start.actors.at(6);
-    PromoteUnit record;
+    GameCore::Reporting::Notification::PromoteUnit record;
     record.SetTarget({7, 1, 9});
-    check(record.GetTarget() == NotificationTarget{7, 1, 9}, "component target round trip");
+    check(record.GetTarget() == GameCore::Player::ComponentID{7, 1, 9}, "component target round trip");
     record.SetTarget({-1, 2, UINT32_MAX});
     record.AddPromotableUnit({-1, 0, UINT32_MAX});
     check(record.units.empty(), "invalid component");
@@ -378,19 +378,19 @@ void promotions() {
     f.start.CheckPromoteNotification(6);
     bool exists = false;
     int calls = 0;
-    f.start.find_promotion = [&](int owner) -> PromoteUnit* {
+    f.start.find_promotion = [&](int owner) -> GameCore::Reporting::Notification::PromoteUnit* {
         check(owner == 4 && !actor.notify_needed, "promotion lookup after clear");
         if (exists) return &record;
         actor.unit.health.owner = 5;
         return nullptr;
     };
-    f.start.create_promotion = [&](int owner) -> PromoteUnit* {
+    f.start.create_promotion = [&](int owner) -> GameCore::Reporting::Notification::PromoteUnit* {
         check(owner == 5, "create rereads owner");
         actor.unit.health.owner = 4;
         return ++calls == 1 ? nullptr : &record;
     };
-    f.start.send_promotion = [&](int owner, PromoteUnit& current) {
-        check(owner == 4 && &record == &current && record.target == NotificationTarget{4, 1, 6},
+    f.start.send_promotion = [&](int owner, GameCore::Reporting::Notification::PromoteUnit& current) {
+        check(owner == 4 && &record == &current && record.target == GameCore::Player::ComponentID{4, 1, 6},
               "send follows add with current identity");
         exists = true;
     };
@@ -403,7 +403,7 @@ void promotions() {
     record.AddPromotableUnit({4, 2, 6});
     record.AddPromotableUnit({4, 1, 7});
     record.AddPromotableUnit({4, 1, 7});
-    check(record.units.size() == 3 && record.target == NotificationTarget{4, 1, 6},
+    check(record.units.size() == 3 && record.target == GameCore::Player::ComponentID{4, 1, 6},
           "unique full component identity and stable first target");
 }
 
@@ -414,23 +414,23 @@ void promotion_creation() {
     live.roster = &roster;
     const PlayerDecisions player{.player = 0, .human = true, .unit_start = &live};
     const AutoDecision def{DecisionType::PromoteUnit, 2, false};
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     manager.creators.erase(def.kind);
-    check(PromoteUnit::Register(manager), "register the stock promotion factory");
-    check(manager.Register(def.kind, [](const auto&, const auto&, const auto&) -> std::optional<Notification> {
+    check(GameCore::Reporting::Notification::PromoteUnit::Register(manager), "register the stock promotion factory");
+    check(manager.Register(def.kind, [](const auto&, const auto&, const auto&) -> std::optional<GameCore::Reporting::Notification::Instance> {
         throw std::logic_error("duplicate registration replaced original");
     }), "duplicate registration reports success");
 
-    const auto pool = std::make_shared<NotificationPool>();
-    NotificationRequest request{.automatic = false, .parameters = {.target = NotificationTarget{2, 1, 48},
+    const auto pool = std::make_shared<GameCore::Reporting::Notification::PoolType>();
+    NotificationRequest request{.automatic = false, .parameters = {.target = GameCore::Player::ComponentID{2, 1, 48},
         .severity = 4}};
-    auto manual = PromoteUnit::Create(pool, def, player, request);
+    auto manual = GameCore::Reporting::Notification::PromoteUnit::Create(pool, def, player, request);
     check(!manual.automatic && manual.promotion && manual.promotion->units.empty() &&
           manual.promotion->GetTarget().IsInvalid() && manual.severity == 2, "manual ignores variant");
     manual.promotion->AddPromotableUnit({0, 1, 7});
     manual.Release();
     request.automatic = true;
-    auto empty = PromoteUnit::Create(pool, def, player, request);
+    auto empty = GameCore::Reporting::Notification::PromoteUnit::Create(pool, def, player, request);
     check(pool->available.empty() && empty.automatic && empty.promotion->units.empty() &&
           empty.promotion->GetTarget().IsInvalid(), "empty roster resets pooled group");
 
@@ -446,14 +446,14 @@ void promotion_creation() {
     last.health.delayed_death = true;
     f.xp(last).notify_needed = true;
     std::vector<Id> visits;
-    f.grants.experience = [&](initialization::StartingUnit& unit) -> UnitExperience& {
+    f.grants.experience = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Experience& {
         visits.push_back(unit.id);
         if (unit.id == first.id && !roster.units.contains(3)) add(3, true);
         return f.xp(unit);
     };
-    const auto result = PromoteUnit::Create(pool, def, player, request);
+    const auto result = GameCore::Reporting::Notification::PromoteUnit::Create(pool, def, player, request);
     check(visits == std::vector<Id>{first.id, 1, last.id, 3} &&
-          result.promotion->units == std::vector<NotificationTarget>{{0, 1, first.id},
+          result.promotion->units == std::vector<GameCore::Player::ComponentID>{{0, 1, first.id},
               {0, 1, last.id}, {0, 1, 3}} && result.promotion->GetTarget().id == first.id &&
           f.xp(last).notify_needed && !f.xp(first).notify_needed,
           "automatic roster order refresh, no pending or delayed-death filter");
@@ -462,7 +462,7 @@ void promotion_creation() {
     check(grouped && grouped->promotion == result.promotion && visits.size() == 4,
           "registered factory resolves the live XP roster");
     try {
-        (void)PromoteUnit::Create(pool, def, {}, request);
+        (void)GameCore::Reporting::Notification::PromoteUnit::Create(pool, def, {}, request);
         check(false, "unbound automatic creation accepted");
     } catch (const std::invalid_argument&) {}
     f.unchanged_rng();
@@ -476,7 +476,7 @@ void live_counts() {
     auto& group = roster.movement.formations.at(*moving.formation);
     ops::FormationState formation{group, unit.operations.location, {}};
     ops::Context ctx{0,unit.id,0,-1,1,0,1,true,true,true,false,false,true,true,1,1};
-    ops::Manager manager{moving, unit.operations, &group.cache, ctx, f, &formation};
+    GameCore::Unit::Operations::Manager manager{moving, unit.operations, &group.cache, ctx, f, &formation};
     TurnUnit turn{moving, unit.health, unit.operations};
     UnitStart live;
     live.roster = &roster;
@@ -498,7 +498,7 @@ void live_counts() {
     moving.needs_attention = false;
     ctx.map = &f.map;
     int calls = 0;
-    ctx.adjacent_cost = [&](const Map::Plot&) { ++calls; return 1; };
+    ctx.adjacent_cost = [&](const GameCore::Map::IInstance::Plot&) { ++calls; return 1; };
     const PlayerDecisions player{.player = 0, .human = true, .unit_start = &live};
     check(player.CommandUnitCounts() == UnitCounts{1, 1, 1, 0} && calls == 1,
           "formation moved without attention");
@@ -518,12 +518,12 @@ void live_counts() {
     check(counts == UnitCounts{5, 3, 3, 5} && calls == 3, "preceding writes survive failed query");
     ctx.unit_id = unit.id;
 
-    const auto alert_hash = rest_repair::Alert::GetOperationHash();
-    const unit_operations::Definitions definitions({{alert_hash}});
-    unit_operations::Registry registry(definitions);
-    rest_repair::Rules rules{live, {}};
+    const auto alert_hash = GameCore::Unit::Operations::Alert::GetOperationHash();
+    const UnitOperations::Definitions definitions({{alert_hash}});
+    UnitOperations::Registry registry(definitions);
+    RestRepair::Rules rules{live, {}};
     registry.Initialize();
-    check(rest_repair::Alert::Register(registry, rules), "register Alert");
+    check(GameCore::Unit::Operations::Alert::Register(registry, rules), "register Alert");
     registry.Bind(ctx);
     ctx.handlers.clear();
     Actor enemy{8, 1};
@@ -534,11 +534,11 @@ void live_counts() {
         return occupants;
     }, [](int, const TurnUnit&) { return true; }, [](int a, int b) { return a == 0 && b == 4; }};
     live.sight = &sight;
-    moving.activity = fortify::sentry;
+    moving.activity = Fortify::sentry;
     unit.operations.queue.emplace_back(ops::Operation{static_cast<int>(alert_hash)});
     unit.operations.timer = 9;
     live.TurnStartCheck(unit.id);
-    check(!unit.operations.timer && !unit.operations.queue.empty() && moving.activity == fortify::sentry,
+    check(!unit.operations.timer && !unit.operations.queue.empty() && moving.activity == Fortify::sentry,
           "registry hash resolves, no enemy before sight update");
     unit.vision.plots.emplace_back(tile, 0);
     live.TurnStartCheck(unit.id);

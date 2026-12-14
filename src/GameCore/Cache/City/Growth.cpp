@@ -10,13 +10,13 @@ Growth::Growth(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent
 
 // Linux XP2 RVA 0x2719af0
 void Growth::Initialize(const GameCore::City::Growth * pkCityGrowth, bool,
-    const c6::Economic& economic) {
+    const Simulation::Economic& economic) {
     Fill(pkCityGrowth, m_kValues, economic);
 }
 
 // Linux XP2 RVA 0x2719b00
 void Growth::Fill(const GameCore::City::Growth * pkCityGrowth, GameCore::Cache::City::Growth::Values & kValues,
-    const c6::Economic& economic) {
+    const Simulation::Economic& economic) {
     const auto& record = pkCityGrowth->GetCity();
     const auto& city = record.city;
     const auto& sources = pkCityGrowth->sources;
@@ -25,7 +25,7 @@ void Growth::Fill(const GameCore::City::Growth * pkCityGrowth, GameCore::Cache::
     using Live = GameCore::City::Growth;
     const auto food = record.yields ? record.yields->GetYield(record.yields->rules.defs.types.food)
                                     : city.GetFoodYield(sources, record.GetCitizens());
-    const c6::GrowthInputs inputs{food, Live::GetHousing(sources), Live::GetAmenities(sources, economic),
+    const Simulation::GrowthInputs inputs{food, Live::GetHousing(sources), Live::GetAmenities(sources, economic),
                                   record.GetCulturalIdentity().GetLoyalty()};
 
     auto& v = kValues.m_kVariants;
@@ -83,14 +83,14 @@ void Growth::Fill(const GameCore::City::Growth * pkCityGrowth, GameCore::Cache::
 
 // Linux XP2 RVA 0x2719e70
 void Growth::Update(const GameCore::City::Growth * pkCityGrowth, bool, bool bSyncCheck,
-    const c6::Economic& economic) {
+    const Simulation::Economic& economic) {
     if (bSyncCheck) Check(pkCityGrowth, m_kValues, economic);
     Fill(pkCityGrowth, m_kValues, economic);
 }
 
 // Linux XP2 RVA 0x2719ea0
 void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values &,
-    const c6::Economic& economic) {
+    const Simulation::Economic& economic) {
     Values scratch;
     Fill(pkCityGrowth, scratch, economic);
 }
@@ -117,37 +117,37 @@ int Growth::GetTurnsUntilStarvation() const {
 }
 
 // Linux XP2 RVA 0x2719f20
-c6::FixedPointT<8> Growth::GetFoodSurplus() const {
+FixedPointT<8> Growth::GetFoodSurplus() const {
     return m_kValues.m_kVariants.m_xFoodSurplus;
 }
 
 // Linux XP2 RVA 0x2719f40
-c6::FixedPointT<8> Growth::GetHousingGrowthModifier() const {
+FixedPointT<8> Growth::GetHousingGrowthModifier() const {
     return m_kValues.m_kVariants.m_xHousingGrowthModifier;
 }
 
 // Linux XP2 RVA 0x2719f60
-c6::FixedPointT<8> Growth::GetHappinessGrowthModifier() const {
+FixedPointT<8> Growth::GetHappinessGrowthModifier() const {
     return m_kValues.m_kVariants.m_xHappinessGrowthModifier;
 }
 
 // Linux XP2 RVA 0x2719f80
-c6::FixedPointT<8> Growth::GetOtherGrowthModifier() const {
+FixedPointT<8> Growth::GetOtherGrowthModifier() const {
     return m_kValues.m_kVariants.m_xOtherGrowthModifier;
 }
 
 // Linux XP2 RVA 0x2719fa0
-c6::FixedPointT<8> Growth::GetOccupationGrowthModifier() const {
+FixedPointT<8> Growth::GetOccupationGrowthModifier() const {
     return m_kValues.m_kVariants.m_xOccupationGrowthModifier;
 }
 
 // Linux XP2 RVA 0x2719fc0
-c6::FixedPointT<8> Growth::GetLoyaltyGrowthModifier() const {
+FixedPointT<8> Growth::GetLoyaltyGrowthModifier() const {
     return m_kValues.m_kVariants.m_xLoyaltyGrowthModifier;
 }
 
 // Linux XP2 RVA 0x2719fe0
-c6::FixedPointT<8> Growth::GetOverallGrowthModifier() const {
+FixedPointT<8> Growth::GetOverallGrowthModifier() const {
     return m_kValues.m_kVariants.m_xOverallGrowthModifier;
 }
 
@@ -287,12 +287,12 @@ GameCore::HappinessTypes Growth::GetHappiness() const {
 }
 
 // Linux XP2 RVA 0x271a1b0
-c6::FixedPointT<8> Growth::GetHappinessNonFoodYieldModifier() const {
+FixedPointT<8> Growth::GetHappinessNonFoodYieldModifier() const {
     return m_kValues.m_kVariants.m_xHappinessNonFoodYieldModifier;
 }
 
 // Linux XP2 RVA 0x271a1d0
-c6::FixedPointT<8> Growth::GetFood() const {
+FixedPointT<8> Growth::GetFood() const {
     return m_kValues.m_kVariants.m_xFood;
 }
 

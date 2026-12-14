@@ -13,13 +13,13 @@
 #include <sstream>
 
 namespace {
-using namespace c6;
-namespace init = c6::initialization;
+using namespace Simulation;
+namespace init = Simulation::Initialization;
 using init::Id;
 using init::Hash;
 using init::PlayerStatsStream;
-using message_stream::Write;
-using message_stream::Read;
+using MessageStream::Write;
+using MessageStream::Read;
 using Values = std::vector<Id>;
 constexpr Hash units[]{0xdef04321u, 101}, projects[]{102, 103}, yield_keys[]{104, 105};
 
@@ -34,12 +34,12 @@ void reject(F call) {
     throw std::runtime_error("statistics operation unexpectedly accepted");
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     init::GrantPlayer& owner = grants.State(0);
-    congress::Player congress;
-    score::Player score;
-    std::vector<stats::UnitDefinition> definitions;
-    stats::Stats state;
+    GameCore::Player::Congress congress;
+    Score::Player score;
+    std::vector<Stats::UnitDefinition> definitions;
+    GameCore::Player::Stats state;
     PlayerStatsStream codec;
 
     Fixture(std::span<const Hash> u = units, std::span<const Hash> p = projects,
@@ -364,14 +364,14 @@ void player_body() {
     f.game.InitializePlayerManager();
     auto& player = *f.game.AllocateInstance(0);
     player.game = &f.game;
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, f.owner.techs, f.owner.treasury, f.culture, f.owner.culture, influence, resources};
     upkeep.stats = &f.state;
     player.upkeep = &upkeep;
     init::PlayerStream stream{f.config};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses bonuses{player};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses bonuses{player};
     Values goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.stats_stream = &f.codec;

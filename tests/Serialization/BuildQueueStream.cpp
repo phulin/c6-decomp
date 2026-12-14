@@ -10,7 +10,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using Kind = ProductionKind;
 using Id = std::int32_t;
 using Hash = std::uint32_t;
@@ -29,18 +29,18 @@ std::string words(std::initializer_list<Hash> values) {
 
 constexpr Hash buildings[]{0x874bf3a0, 0xd26a83b4}, units[]{0x11aabbcc, 0x55ddeeff};
 constexpr Hash districts[]{0x71d9cd60}, projects[]{0x8899aabb}, features[]{0x98765432, 0x76543210};
-const Map map(44, 26, true, false);
+const GameCore::Map::IInstance map(44, 26, true, false);
 const ProductionStream types{map, {buildings}, {units}, {districts}, {projects}, features};
 
 void nodes() {
-    CityBuildQueue q;
+    GameCore::City::BuildQueue q;
     check(!q.parent && q.IsEmpty() && q.units_q8.empty() && !q.pending_front, "unbound empty queue");
-    BuildQueueNode original{{Kind::unit, 1}, 2, 503};
+    GameCore::City::BuildQueueNode original{{Kind::unit, 1}, 2, 503};
     original.flags = -35;
     original.modifiers = 0x80ffffff;
     original.other_types[1] = 7;
-    BuildQueueNode copy(original);
-    BuildQueueNode moved(std::move(copy)), a, b;
+    GameCore::City::BuildQueueNode copy(original);
+    GameCore::City::BuildQueueNode moved(std::move(copy)), a, b;
     a = moved;
     b = std::move(a);
     check(moved == original && b == original && moved.flags == -35, "copy/move constructors and assignments");
@@ -53,7 +53,7 @@ void nodes() {
     check(q.Write(bytes, original, types) &&
           bytes.str() == words({2, 0x2c0f4a46, 0, Hash(-35), units[1], 2, 0x80ffffff, 19, 11}),
           "unit header, flags, hash, formation, modifiers and resolved coordinates");
-    BuildQueueNode decoded;
+    GameCore::City::BuildQueueNode decoded;
     check(q.Read(bytes, decoded, types) && decoded.item == original.item && decoded.flags == -35 &&
           decoded.formation == 2 && decoded.plot == 503 && decoded.raw_location == PlotCoord{19, 11} &&
           decoded.modifiers == 0x80ffffff && decoded.GetBuildingType() == -1, "read only selected slot");
@@ -77,7 +77,7 @@ void nodes() {
 }
 
 void variants() {
-    BuildQueueNode node{{Kind::district, 3}, 2, 19};
+    GameCore::City::BuildQueueNode node{{Kind::district, 3}, 2, 19};
     node.modifiers = 77;
     std::stringstream stream("body");
     check(node.Read(stream) && node.Write(stream) && stream.tellg() == 0 && stream.tellp() == 0 &&
@@ -99,7 +99,7 @@ void variants() {
 }
 
 void rows() {
-    CityBuildQueue::FeatureOverride feature{0, 1};
+    GameCore::City::BuildQueue::FeatureOverride feature{0, 1};
     DistrictBuildingModifier modifier{0, -7};
     std::stringstream out;
     types.Write(out, feature);
@@ -107,23 +107,23 @@ void rows() {
     check(out.str() == words({16, districts[0], features[1], 16, districts[0], Hash(-7)}),
           "ordered versioned override and modifier rows");
     std::istringstream in(words({4, districts[0], 1, 5, 0, Hash(-7), 2, 99, 0xaaaa}));
-    CityBuildQueue::FeatureOverride current;
+    GameCore::City::BuildQueue::FeatureOverride current;
     DistrictBuildingModifier bonus;
     types.Read(in, current);
     types.Read(in, bonus);
     check(current == feature && bonus == modifier, "row readers consume versions, indices and hashes");
     types.Read(in, current);
-    check(current == CityBuildQueue::FeatureOverride{-1, -1}, "unknown row hashes");
+    check(current == GameCore::City::BuildQueue::FeatureOverride{-1, -1}, "unknown row hashes");
 }
 
-std::string save(const CityBuildQueue& q) {
+std::string save(const GameCore::City::BuildQueue& q) {
     std::ostringstream out;
     types.Write(out, q);
     return out.str();
 }
 
 void mixed() {
-    CityBuildQueue q;
+    GameCore::City::BuildQueue q;
     q.Reset({2, 2, 1, 1, 2});
     q.entries = {{{Kind::unit, 1}, 2}, {{Kind::building, 1}}, {{Kind::district, 0}, -1, 503},
                  {{Kind::project, 0}}, {{Kind::unit, 1}, 0}};
@@ -164,8 +164,8 @@ void mixed() {
           "outer and inner operation hashes and scalar stream order");
 
     int fronts = 0, releases = 0, reports = 0;
-    religion::PlayerReligion faith{0};
-    found_city::Record owner{{0, 65536}, faith};
+    GameCore::Player::Religion faith{0};
+    GameCore::City::Instance owner{{0, 65536}, faith};
     auto& r = owner.turn.queue;
     r.Initialize(owner, PurchaseYield::production, {0, 1, 0, 0, 0});
     r.entries.push_back({{Kind::unit, 0}});
@@ -205,19 +205,19 @@ void mixed() {
           r.strategic_resource_modifier_q8 == -132 && r.ignore_strategic_resources,
           "definition hashes remap progress, sites, modifiers and flags across catalog changes");
 
-    const auto moved = build_queue::MoveAssign(r, std::move(q)).GetSize();
+    const auto moved = BuildQueue::MoveAssign(r, std::move(q)).GetSize();
     check(moved == 5 && q.GetSize() == 5 && !r.pending_front && q.pending_front && q.units_q8.empty() &&
           q.unit_modifiers.empty() && r.effects.report && &r.GetCity() == &owner && save(r) == bytes,
           "move preserves destination bindings and pending check, copies orders and transfers indexed arrays");
-    build_queue::MoveAssign(r, std::move(r));
-    build_queue::DoTurnDeactivate(r);
+    BuildQueue::MoveAssign(r, std::move(r));
+    BuildQueue::DoTurnDeactivate(r);
     check(save(r) == bytes && fronts == 1 && releases == 0 && reports == 1,
           "self assignment and deactivation preserve the loaded queue");
 }
 
 void queries() {
-    using namespace build_queue;
-    CityBuildQueue q;
+    using namespace BuildQueue;
+    GameCore::City::BuildQueue q;
     q.Reset({2, 2, 1, 1, 2});
     check(!GetCurrentProductionTypeHash(q, types), "empty queue hash");
     for (const auto& [item, expected] : std::initializer_list<std::pair<ProductionItem, Hash>>{
@@ -239,7 +239,7 @@ void queries() {
     BuildRequest order;
     CityBuildOperation{}.MakeBuilding(0, order);
     std::vector<int> events;
-    q.effects.release_reservation = [&](const BuildQueueNode& old) {
+    q.effects.release_reservation = [&](const GameCore::City::BuildQueueNode& old) {
         check(old.GetUnitType() == 1 && q.GetSize() == 1, "release previous front before copying");
         order.parameters->SetBuildingType(1);
         events.push_back(1);
@@ -260,7 +260,7 @@ void queries() {
 }
 
 void rejected() {
-    CityBuildQueue q;
+    GameCore::City::BuildQueue q;
     q.Reset({2, 2, 1, 1, 2});
     q.entries = {{{Kind::building, 12}}, {{Kind(-8), 5}}, {{Kind::district, 0}}};
     q.overflow_q8 = 8;
@@ -318,7 +318,7 @@ void versions() {
         if (v >= 13) bytes += words({67});
         if (v >= 14) bytes += words({1, v, districts[0], 68});
         std::istringstream in(bytes + "end");
-        CityBuildQueue q;
+        GameCore::City::BuildQueue q;
         types.Read(in, q);
         check(in.get() == 'e' && q.IsEmpty() && q.wonder_q8 == (v >= 2 ? 51 : 0) &&
               q.river_district_q8 == 52 && q.river_wonder_q8 == 53 && q.building_q8 == (v >= 10 ? 54 : 256) &&
@@ -346,11 +346,11 @@ void archived(const std::filesystem::path& root) {
     const auto catalog = [&](int offset, Hash count) {
         sample.seekg(offset);
         Hash n;
-        message_stream::Read(sample, n);
+        MessageStream::Read(sample, n);
         check(n == count, "unexpected archived catalog");
         std::vector<Hash> keys(n);
         for (auto& key : keys) {
-            message_stream::Read(sample, key);
+            MessageStream::Read(sample, key);
             sample.ignore(4);
         }
         return keys;
@@ -358,7 +358,7 @@ void archived(const std::filesystem::path& root) {
     const auto b = catalog(588, 109), u = catalog(2122, 116), d = catalog(3054, 28);
     const auto p = catalog(3282, 34), f = catalog(84, 31);
     const ProductionStream codec{map, {b}, {u}, {d}, {p}, f};
-    const auto encode = [&](const CityBuildQueue& queue) {
+    const auto encode = [&](const GameCore::City::BuildQueue& queue) {
         std::ostringstream out;
         codec.Write(out, queue);
         return out.str();
@@ -388,11 +388,11 @@ void archived(const std::filesystem::path& root) {
         const auto before = component(row.prefix + row.before, row.start,
                                       empty_size + (row.item.kind == Kind::unit ? 40 : 36));
         std::istringstream in(before);
-        CityBuildQueue queue;
+        GameCore::City::BuildQueue queue;
         codec.Read(in, queue);
         check(queue.GetSize() == 1 && queue.Front()->item == row.item && encode(queue) == before,
               "full archived queue before production");
-        CityBuildings city;
+        GameCore::City::Buildings city;
         city.entries.resize(b.size());
         BuildingCompletion completion{city, 0};
         if (row.rules.type_hash == buildings[0]) {
@@ -400,14 +400,14 @@ void archived(const std::filesystem::path& root) {
             check(encode(queue) == component(row.prefix + "progress", row.start, empty_size + 36),
                   "full intermediate Monument queue");
         }
-        plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-        plot_yield::Rules world{map, defs};
+        GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+        GameCore::Map::Improvement::Yields world{map, defs};
         std::vector<ZoningDefinition> zones(d.size());
         zones[2] = {.hash = d[2], .cost = 63};
-        PlayerDistrictProduction player{zones, std::vector<Id>(d.size())};
-        plot_yield::DistrictState campus{2};
+        GameCore::Player::Districts player{zones, std::vector<Id>(d.size())};
+        PlotYield::DistrictState campus{2};
         DistrictWork site{campus, 503, 63};
-        DistrictProduction work{player, world, {&site}, 502};
+        GameCore::City::Districts work{player, world, {&site}, 502};
         if (row.item.kind == Kind::district) queue.effects.districts = &work;
         check(queue.DoTurnActivate(row.rules, row.selected, row.base, &completion), "archived completion");
         if (encode(queue) != component(row.prefix + row.after, row.end, empty_size))

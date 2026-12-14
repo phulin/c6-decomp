@@ -1,8 +1,8 @@
 #include "GameCore/Messages/CivicsCommand.hpp"
 
-namespace c6::civics_commands {
+namespace Simulation::CivicsCommands {
 
-namespace wire = message_stream;
+namespace wire = MessageStream;
 
 Player& World::Get(Id id) const {
     auto* player = players.at(id);
@@ -13,26 +13,34 @@ Player& World::Get(Id id) const {
 // Linux XP2 RVA 0x27a1030
 SlotValuePair::SlotValuePair(Hash value, Id index) : policy(value), slot(index) {}
 
+}
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d21990
-Message::Message() = default;
+CivicsCommand::CivicsCommand() = default;
 
 // Linux XP2 RVA 0x2d21a00
-Message::Message(Id owner, Command kind, Id a, Id b)
+CivicsCommand::CivicsCommand(Simulation::CivicsCommands::Id owner, Simulation::CivicsCommands::Command kind, Simulation::CivicsCommands::Id a, Simulation::CivicsCommands::Id b)
     : player(owner), command(kind), first(a), second(b) {}
 
 // Linux XP2 RVA 0x2d21a90
-Message::Message(Id owner, Command kind, const std::vector<Id>& slots,
-                 const std::vector<SlotValuePair>& pairs)
+CivicsCommand::CivicsCommand(Simulation::CivicsCommands::Id owner, Simulation::CivicsCommands::Command kind, const std::vector<Simulation::CivicsCommands::Id>& slots,
+                 const std::vector<Simulation::CivicsCommands::SlotValuePair>& pairs)
     : player(owner), command(kind), clear(slots), assign(pairs) {}
 
 // Linux XP2 RVA 0x2d21fd0
-std::string_view Message::GetInstanceName() { return "CivicsCommand"; }
+std::string_view CivicsCommand::GetInstanceName() { return "CivicsCommand"; }
 
 // Linux XP2 RVA 0x2d22110
-std::unique_ptr<Message> Message::CreateMessage() { return std::make_unique<Message>(); }
+std::unique_ptr<CivicsCommand> CivicsCommand::CreateMessage() { return std::make_unique<CivicsCommand>(); }
 
 // Linux XP2 RVA 0x2d22180
-bool Message::GetUnreadiesTurn() const { return true; }
+bool CivicsCommand::GetUnreadiesTurn() const { return true; }
+
+} // namespace GameCore::Messages
+
+namespace Simulation::CivicsCommands {
 
 // Linux XP2 RVA 0x2d22070
 void WriteCommand(std::ostream& out, Command command) {
@@ -46,49 +54,53 @@ void ReadCommand(std::istream& in, Command& command) {
     command = Command(value);
 }
 
+}
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d21cc0
-void Message::PutInBufferBody(std::ostream& out) const {
-    wire::Write(out, player);
-    WriteCommand(out, command);
-    wire::Write(out, first);
-    wire::Write(out, second);
-    wire::Write(out, Hash(clear.size()));
-    for (auto slot : clear) wire::Write(out, slot);
-    wire::Write(out, Hash(assign.size()));
+void CivicsCommand::PutInBufferBody(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, player);
+    Simulation::CivicsCommands::WriteCommand(out, command);
+    Simulation::MessageStream::Write(out, first);
+    Simulation::MessageStream::Write(out, second);
+    Simulation::MessageStream::Write(out, Simulation::CivicsCommands::Hash(clear.size()));
+    for (auto slot : clear) Simulation::MessageStream::Write(out, slot);
+    Simulation::MessageStream::Write(out, Simulation::CivicsCommands::Hash(assign.size()));
     for (const auto& pair : assign) {
-        wire::Write(out, pair.policy);
-        wire::Write(out, pair.slot);
+        Simulation::MessageStream::Write(out, pair.policy);
+        Simulation::MessageStream::Write(out, pair.slot);
     }
 }
 
 // Linux XP2 RVA 0x2d21de0
-void Message::SetFromBufferBody(std::istream& in) {
-    wire::Read(in, player);
-    ReadCommand(in, command);
-    wire::Read(in, first);
-    wire::Read(in, second);
+void CivicsCommand::SetFromBufferBody(std::istream& in) {
+    Simulation::MessageStream::Read(in, player);
+    Simulation::CivicsCommands::ReadCommand(in, command);
+    Simulation::MessageStream::Read(in, first);
+    Simulation::MessageStream::Read(in, second);
     clear.clear();
-    Hash count;
-    wire::Read(in, count);
+    Simulation::CivicsCommands::Hash count;
+    Simulation::MessageStream::Read(in, count);
     for (; count; --count) {
-        Id slot;
-        wire::Read(in, slot);
+        Simulation::CivicsCommands::Id slot;
+        Simulation::MessageStream::Read(in, slot);
         clear.push_back(slot);
     }
     assign.clear();
-    wire::Read(in, count);
+    Simulation::MessageStream::Read(in, count);
     for (; count; --count) {
-        Hash policy;
-        Id slot;
-        wire::Read(in, policy);
-        wire::Read(in, slot);
+        Simulation::CivicsCommands::Hash policy;
+        Simulation::CivicsCommands::Id slot;
+        Simulation::MessageStream::Read(in, policy);
+        Simulation::MessageStream::Read(in, slot);
         assign.emplace_back(policy, slot);
     }
 }
 
 // Linux XP2 RVA 0x2d21b20
-void Message::Execute(const World& world) const {
-    if (Hash(player) >= world.players.size()) return;
+void CivicsCommand::Execute(const Simulation::CivicsCommands::World& world) const {
+    if (Simulation::CivicsCommands::Hash(player) >= world.players.size()) return;
     auto& target = world.Get(player);
     auto& state = target.state;
     auto context = target.context;
@@ -97,26 +109,26 @@ void Message::Execute(const World& world) const {
     const auto& report = target.report;
     bool changed = false;
     switch (command) {
-    case Command::enact_policy:
+    case Simulation::CivicsCommands::Command::enact_policy:
         state.SlotPolicy(context, first, second, signal, report);
         changed = true;
         break;
-    case Command::change_government:
+    case Simulation::CivicsCommands::Command::change_government:
         state.SetCurrentGovernment(context, first, signal, report);
         break;
-    case Command::clear_policy_slot:
+    case Simulation::CivicsCommands::Command::clear_policy_slot:
         state.ClearPolicySlot(first, signal, report);
         changed = true;
         break;
-    case Command::multi_policy_change: {
-        constexpr auto event = civics::Report::policies_changed;
-        if (target.block) target.block(Hash(event), true);
+    case Simulation::CivicsCommands::Command::multi_policy_change: {
+        constexpr auto event = Simulation::Civics::Report::policies_changed;
+        if (target.block) target.block(Simulation::CivicsCommands::Hash(event), true);
         for (auto slot : clear) state.ClearPolicySlot(slot, signal, report);
         changed = !clear.empty();
         for (auto [policy, slot] : assign) {
-            if (state.SlotPolicy(context, Id(policy), slot, signal, report)) changed = true;
+            if (state.SlotPolicy(context, Simulation::CivicsCommands::Id(policy), slot, signal, report)) changed = true;
         }
-        if (target.block) target.block(Hash(event), false);
+        if (target.block) target.block(Simulation::CivicsCommands::Hash(event), false);
         if (report) report(event, -1);
         break;
     }
@@ -125,26 +137,30 @@ void Message::Execute(const World& world) const {
     if (world.turns.players[player].human) world.turns.UpdatePlayer(player, world.effects);
 }
 
+} // namespace GameCore::Messages
+
+namespace Simulation::CivicsCommands {
+
 // Linux XP2 RVA 0x27ca960
 bool Cache::RequestEnactPolicy(Hash value, Id slot) const {
     const auto& rules = world.Get(turn.Owner()).context.rules;
     const auto policy = rules.GetPolicyIndex(value);
     if (policy == -1 || !turn.IsTurnActive()) return false;
-    broadcast(Message{turn.Owner(), Command::enact_policy, policy, slot});
+    broadcast(GameCore::Messages::CivicsCommand{turn.Owner(), Command::enact_policy, policy, slot});
     return true;
 }
 
 // Linux XP2 RVA 0x27ca9f0
 bool Cache::RequestPolicyChanges(const std::vector<Id>& clear, const std::vector<SlotValuePair>& assign) const {
     if (!turn.IsTurnActive()) return false;
-    broadcast(Message{turn.Owner(), Command::multi_policy_change, clear, assign});
+    broadcast(GameCore::Messages::CivicsCommand{turn.Owner(), Command::multi_policy_change, clear, assign});
     return true;
 }
 
 // Linux XP2 RVA 0x27caa70
 bool Cache::RequestClearSlot(Id slot) const {
     if (!turn.IsTurnActive()) return false;
-    broadcast(Message{turn.Owner(), Command::clear_policy_slot, slot, -1});
+    broadcast(GameCore::Messages::CivicsCommand{turn.Owner(), Command::clear_policy_slot, slot, -1});
     return true;
 }
 
@@ -153,7 +169,7 @@ bool Cache::RequestChangeGovernment(Hash value) const {
     const auto& rules = world.Get(turn.Owner()).context.rules;
     const auto government = rules.GetGovernmentIndex(value);
     if (government == -1 || !turn.IsTurnActive()) return false;
-    broadcast(Message{turn.Owner(), Command::change_government, government, -1});
+    broadcast(GameCore::Messages::CivicsCommand{turn.Owner(), Command::change_government, government, -1});
     return true;
 }
 
@@ -250,18 +266,18 @@ void Cache::SetGovernmentChangeConsidered(bool value) {
     });
 }
 
-void Bind(messages::Manager& manager, const World& world) {
-    manager.BindMessage<Message>(Message::type, messages::Codec{},
+void Bind(Messages::Manager& manager, const World& world) {
+    manager.BindMessage<GameCore::Messages::CivicsCommand>(GameCore::Messages::CivicsCommand::type, Messages::Codec{},
         [&world](const auto& message) { message.Execute(world); });
 }
 
-} // namespace c6::civics_commands
+} // namespace Simulation::CivicsCommands
 
-namespace c6::civics_commands {
+namespace GameCore::Messages {
 
 // XP2 pending 0x203baa0
 // XP2 pending 0x2d220f0
-void Message::Destruct() {
+void CivicsCommand::Destruct() {
     /* XP2 assembly
     0x203baa0: push   rbx
     0x203baa1: mov    rbx,rdi
@@ -288,7 +304,7 @@ void Message::Destruct() {
 }
 
 // XP2 pending 0x2d21f50
-void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+void CivicsCommand::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
     0x2d21f50: push   rbp
     0x2d21f51: push   r15
@@ -325,4 +341,4 @@ void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d21f50);
 }
 
-} // namespace c6::civics_commands
+} // namespace GameCore::Messages

@@ -8,24 +8,24 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::purchase_effects;
+using namespace Simulation;
+using namespace Simulation::PurchaseEffects;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 struct Fixture {
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    initialization::GrantPlayer owner{Treasury{1}, religion::PlayerReligion{1}, research::PlayerTechs{techs},
-        civics::PlayerCulture{culture}, policies::PlayerPolicies{policies}};
-    found_city::Record city{{1, 17}, owner.religion};
-    CityGold& gold = city.gold;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    Initialization::GrantPlayer owner{GameCore::Player::Treasury{1}, GameCore::Player::Religion{1}, GameCore::Player::Techs{techs},
+        GameCore::Player::Culture{culture}, Policies::PlayerPolicies{policies}};
+    GameCore::City::Instance city{{1, 17}, owner.religion};
+    GameCore::City::Gold& gold = city.gold;
     TrainingDefinition units[4]{};
     BuildingDefinition buildings[3]{};
-    TagRepository tags{{"A", "B", "C"}, {"T"}, {{11, 1}, {12, 0}, {13, 2}}, {{1, 0}, {2, 0}}};
+    GameCore::Tag::Repository tags{{"A", "B", "C"}, {"T"}, {{11, 1}, {12, 0}, {13, 2}}, {{1, 0}, {2, 0}}};
 
     Fixture() {
         gold.Initialize(city, {4, 3, 2, 5});
@@ -40,16 +40,16 @@ struct Fixture {
     }
 };
 
-bool detached(const CityGold& g) {
+bool detached(const GameCore::City::Gold& g) {
     return !g.record && g.unit_discount.empty() && g.building_discount.empty() &&
            g.unit_faith.empty() && g.building_faith.empty() && g.district_discount.empty() &&
            g.terrain_modifiers.empty();
 }
 
 void gold_lifetime() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.gameplay.Initialize(341);
-    auto g = CityGold::Construct();
+    auto g = GameCore::City::Gold::Construct();
     check(detached(g), "construction supplies a null parent and six empty vectors");
     bool rejected = false;
     try { (void)g.GetCity(); }
@@ -67,7 +67,7 @@ void gold_lifetime() {
 }
 
 void gold_assignment() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.gameplay.Initialize(762);
     auto& source = f.city.EditGold();
     source.Initialize(f.city, {2, 1, 2, 3});
@@ -82,8 +82,8 @@ void gold_assignment() {
     source.purchase_districts = true;
     source.gold_per_citizen = 3;
 
-    found_city::Record other{{1, 23}, f.grants.State(1).religion,
-                             found_city::CityConstruction{&f.cities, &f.yields, {2, 1, 0, 0, 0}}};
+    GameCore::City::Instance other{{1, 23}, f.grants.State(1).religion,
+                             FoundCity::CityConstruction{&f.cities, &f.yields, {2, 1, 0, 0, 0}}};
     auto& target = other.EditGold();
     const Int costs[]{12, 7};
     target.building_costs = costs;
@@ -126,7 +126,7 @@ void gold_assignment() {
 }
 
 void gold_founding() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.gameplay.Initialize(81);
     auto& g = f.city.EditGold();
     g.Initialize(f.city, {1, 1, 1, 1});
@@ -164,7 +164,7 @@ void gold_state() {
     g.siphoned_gold = 7;
     g.unit_faith[0] = 2;
     g.building_faith[1] = -1;
-    found_city::Record other{{1, 18}, f.owner.religion};
+    GameCore::City::Instance other{{1, 18}, f.owner.religion};
     g.Initialize(other, {3, 4, 2, 1});
     check(&g.GetCity() == &other && !g.gold_per_citizen && !g.siphoned_gold &&
           !g.purchase_districts && !g.plot_cost_modifier, "rebound and reset gold scalars");
@@ -180,7 +180,7 @@ void faith() {
     g.SetUnitFaithPurchaseByTag("T", true, f.units, f.tags, true);
     check(g.unit_faith == std::vector<Int>{1, 0, 0, 0} && g.IsUnitFaithPurchaseEnabled(0) &&
           !g.IsUnitFaithPurchaseEnabled(2) && !g.IsUnitFaithPurchaseEnabled(-1), "active hero skipped");
-    EnableUnitFaithPurchase tag;
+    GameEffects::Effects::EnableUnitFaithPurchase tag;
     check(tag.Initialize("T") && tag.Apply(g, f.units, f.tags, false) &&
           g.unit_faith == std::vector<Int>{2, 0, 1, 0}, "stacked tag with heroes disabled");
     check(tag.Remove(g, f.units, f.tags, false) && tag.Remove(g, f.units, f.tags, false) &&
@@ -196,8 +196,8 @@ void faith() {
     check(g.building_faith == std::vector<Int>{1, 0, 0} && !g.IsBuildingFaithPurchaseEnabled(-1) &&
           g.IsBuildingFaithPurchaseEnabled(0) && !g.IsBuildingFaithPurchaseEnabled(1),
           "skip null district and missing building");
-    EnableBuildingFaithPurchase district;
-    EnableSpecificBuildingFaithPurchase single;
+    GameEffects::Effects::EnableBuildingFaithPurchase district;
+    GameEffects::Effects::EnableSpecificBuildingFaithPurchase single;
     check(district.Initialize(1) && district.Apply(g, f.buildings) && single.Initialize(2) &&
           single.Apply(g) && g.building_faith == std::vector<Int>{2, 0, 2}, "multiple building sources");
     check(district.Remove(g, f.buildings) && g.IsBuildingFaithPurchaseEnabled(2) &&
@@ -209,7 +209,7 @@ void faith() {
 void units() {
     Fixture f;
     auto& g = f.gold;
-    AdjustUnitPurchaseCost effect;
+    GameEffects::Effects::AdjustUnitPurchaseCost effect;
     f.owner.build_units = {1, -1, 3, 1};
     const Int types[]{0, 1, 2, 3}, amounts[]{513, 7 * 256, -1};
     check(effect.Initialize(types, {}) && !effect.Apply(g, f.owner) && !effect.Remove(g, f.owner),
@@ -223,7 +223,7 @@ void units() {
     check(effect.Initialize({}, amounts) && effect.Apply(g, f.owner) && effect.Remove(g, f.owner),
           "empty unit list succeeds with amounts");
 
-    AdjustAllUnitsPurchaseCost all;
+    GameEffects::Effects::AdjustAllUnitsPurchaseCost all;
     check(all.Initialize(-257, "LAND") && all.Apply(g, f.units) &&
           g.unit_discount == std::vector<Int>{-2, 0, 0, 0} && all.Remove(g, f.units), "land non-civilians");
     check(all.Initialize(256, "DOMAIN_ALL", true) && all.Apply(g, f.units) &&
@@ -237,9 +237,9 @@ void buildings() {
     auto& g = f.gold;
     PlayerBuildingProduction player;
     player.build_buildings = {1, 1, -1};
-    AdjustBuildingPurchaseCost one;
-    AdjustAllBuildingsPurchaseCost all;
-    AdjustAllDistrictsPurchaseCost districts;
+    GameEffects::Effects::AdjustBuildingPurchaseCost one;
+    GameEffects::Effects::AdjustAllBuildingsPurchaseCost all;
+    GameEffects::Effects::AdjustAllDistrictsPurchaseCost districts;
     check(one.Initialize(0, -257) && one.Apply(g, player) && g.building_discount[1] == -2,
           "specific building uses owner replacement");
     check(all.Initialize(3 * 256) && all.Apply(g) && g.building_discount == std::vector<Int>{3, 1, 3} &&
@@ -255,13 +255,13 @@ void buildings() {
 
 void citizen_yield() {
     Fixture f;
-    Map map{44, 26, true, false};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules plots{map, defs};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields plots{map, defs};
     f.city.city.population = 3;
     CityYields rates{f.city.city, f.city.citizens, f.city.queue, plots, f.city.plot_state};
     rates.gold = &f.gold;
-    AdjustCityGoldFromCitizens effect;
+    GameEffects::Effects::AdjustCityGoldFromCitizens effect;
     check(effect.Initialize(700) && effect.Apply(f.gold) && rates.GetGoldFromCitizens() == 6 * 256 &&
           effect.Remove(f.gold) && !rates.GetGoldFromCitizens(), "live gold grant and reversal");
     check(effect.Initialize(-1) && effect.Apply(f.gold) && f.gold.gold_per_citizen == -1 &&

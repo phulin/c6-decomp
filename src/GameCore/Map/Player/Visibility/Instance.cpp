@@ -14,15 +14,19 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::visibility {
+namespace Simulation::Visibility {
 namespace {
-Manager* ms_pkInstance = nullptr;
+GameCore::Map::Player::Visibility::Manager* ms_pkInstance = nullptr;
 constexpr std::array<Index, 3> content{0xf7a356cf, 0xd180288f, 0xa8a6f95c};
 
 Index linear(Index width, PlotCoord coord) {
     return static_cast<Index>(coord.y) * width + static_cast<Index>(coord.x);
 }
 } // namespace
+
+}
+
+namespace GameCore::Map::Player::Visibility {
 
 // Linux XP2 RVA 0x2bbab70
 Instance::Instance() : archive_(*this, "Visibility::Instance") {
@@ -34,8 +38,8 @@ Instance::Instance() : archive_(*this, "Visibility::Instance") {
     archive_.Register("m_bWrapY", &wrap_y_);
     archive_.Register("m_bCachedNumRevealedHexesOld", &dirty_);
     archive_.Register("m_pbPlayerRevealed", &revealed_);
-    archive_.Register("m_aExplicitLayers", &layers_[own]);
-    archive_.Register("m_aCombinedLayers", &layers_[combined]);
+    archive_.Register("m_aExplicitLayers", &layers_[Simulation::Visibility::own]);
+    archive_.Register("m_aCombinedLayers", &layers_[Simulation::Visibility::combined]);
     archive_.Register("m_aOutgoingVisibilityBlockers", &blockers_);
     archive_.Register("m_aOutgoingVisibility", &outgoing_);
 }
@@ -65,28 +69,28 @@ void Instance::OnLayerDesync(FAutoVariableBase*) {
 }
 
 // Linux XP2 RVA 0x2bbb760
-const Instance::LayerArray& Instance::GetGroupLayerArray(Group group) const {
-    return layers_[group == own ? own : combined];
+const Instance::LayerArray& Instance::GetGroupLayerArray(Simulation::Visibility::Group group) const {
+    return layers_[group == Simulation::Visibility::own ? Simulation::Visibility::own : Simulation::Visibility::combined];
 }
 
 // Linux XP2 RVA 0x2bbb740
-Instance::LayerArray& Instance::EditGroupLayerArray(Group group) {
-    return layers_[group == own ? own : combined];
+Instance::LayerArray& Instance::EditGroupLayerArray(Simulation::Visibility::Group group) {
+    return layers_[group == Simulation::Visibility::own ? Simulation::Visibility::own : Simulation::Visibility::combined];
 }
 
 // Linux XP2 RVA 0x2bba4c0
-void Instance::Validate(const builder::World& world) {
-    auto validate = [&](Index id, const auto& rows) {
-        auto* layer = FindLayer(own, id);
+void Instance::Validate(const GameCore::Map::Improvement::Builder& world) {
+    auto validate = [&](Simulation::Visibility::Index id, const auto& rows) {
+        auto* layer = FindLayer(Simulation::Visibility::own, id);
         if (!layer) return;
-        for (Index i = layer->GetSize(); i != 0; --i) {
-            const Id value = layer->GetCount(i - 1);
-            if (value != -1 && rows.GetIndex(Index(value)) == -1)
+        for (Simulation::Visibility::Index i = layer->GetSize(); i != 0; --i) {
+            const Simulation::Visibility::Id value = layer->GetCount(i - 1);
+            if (value != -1 && rows.GetIndex(Simulation::Visibility::Index(value)) == -1)
                 layer->SetCount(i - 1, -1);
         }
     };
-    validate(content[1], trade_operations::Resources{world.yields.defs});
-    validate(content[0], unit_operations::Improvements{world});
+    validate(Simulation::Visibility::content[1], Simulation::TradeOperations::Resources{world.yields.defs});
+    validate(Simulation::Visibility::content[0], Simulation::UnitOperations::Improvements{world});
 }
 
 // Linux XP2 RVA 0x2bbfb90
@@ -108,7 +112,7 @@ void Instance::Layer::MoveCopy(Layer&& source) noexcept {
 Instance::Layer::Layer(Layer&& source) noexcept { MoveCopy(std::move(source)); }
 
 // Linux XP2 RVA 0x2bbc0d0
-Instance::Layer::Layer(Index id, Index index) : id(id), index(index) {}
+Instance::Layer::Layer(Simulation::Visibility::Index id, Simulation::Visibility::Index index) : id(id), index(index) {}
 
 // Linux XP2 RVA 0x2bbaa50
 void Instance::Layer::Destroy() {
@@ -118,11 +122,11 @@ void Instance::Layer::Destroy() {
 }
 
 // Linux XP2 RVA 0x2bbaa80
-void Instance::Layer::Initialize(Index size, Index row_width) {
+void Instance::Layer::Initialize(Simulation::Visibility::Index size, Simulation::Visibility::Index row_width) {
     if (this->size && this->size != size) Destroy();
     this->size = size;
     width = row_width;
-    if (size && !counts) counts = std::make_unique<Count[]>(size);
+    if (size && !counts) counts = std::make_unique<Simulation::Visibility::Count[]>(size);
 }
 
 // Linux XP2 RVA 0x27be1c0
@@ -131,100 +135,100 @@ bool Instance::Layer::IsInitialized() const {
 }
 
 // Linux XP2 RVA 0x2bbab00
-void Instance::Layer::Clear(Count value) {
+void Instance::Layer::Clear(Simulation::Visibility::Count value) {
     std::fill_n(counts.get(), size, value);
 }
 
 // Linux XP2 RVA 0x2bc5970
-Index Instance::Layer::GetIndex() const {
+Simulation::Visibility::Index Instance::Layer::GetIndex() const {
     return index;
 }
 
 // Linux XP2 RVA 0x27f5110
-Index Instance::Layer::GetSize() const {
+Simulation::Visibility::Index Instance::Layer::GetSize() const {
     return size;
 }
 
 // Linux XP2 RVA 0x2005450
-Count Instance::Layer::GetCount(Index plot) const {
+Simulation::Visibility::Count Instance::Layer::GetCount(Simulation::Visibility::Index plot) const {
     return plot < size ? counts[plot] : 0;
 }
 
 // Linux XP2 RVA 0x2bc59e0
-Count* Instance::Layer::GetEntry(Index plot) {
+Simulation::Visibility::Count* Instance::Layer::GetEntry(Simulation::Visibility::Index plot) {
     if (plot >= size) throw std::out_of_range("Visibility layer plot");
     return counts.get() + plot;
 }
 
 // Linux XP2 RVA 0x2bbc5a0
-void Instance::Layer::SetCount(Index plot, Id value) {
-    *GetEntry(plot) = static_cast<Count>(value);
+void Instance::Layer::SetCount(Simulation::Visibility::Index plot, Simulation::Visibility::Id value) {
+    *GetEntry(plot) = static_cast<Simulation::Visibility::Count>(value);
 }
 
 // Linux XP2 RVA 0x2bbc610
-Count Instance::Layer::ChangeCount(Index plot, Id delta) {
+Simulation::Visibility::Count Instance::Layer::ChangeCount(Simulation::Visibility::Index plot, Simulation::Visibility::Id delta) {
     auto& count = *GetEntry(plot);
-    count = static_cast<Count>(count + static_cast<Count>(delta));
+    count = static_cast<Simulation::Visibility::Count>(count + static_cast<Simulation::Visibility::Count>(delta));
     return count;
 }
 
 // Linux XP2 RVA 0x2bbb630
-Instance::Layer* Instance::FindLayer(Group group, Index id) {
-    if (group > combined) return nullptr;
+Instance::Layer* Instance::FindLayer(Simulation::Visibility::Group group, Simulation::Visibility::Index id) {
+    if (group > Simulation::Visibility::combined) return nullptr;
     auto& layers = layers_[group];
     auto it = std::ranges::find(layers, id, &Layer::id);
     return it == layers.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x2bbb800
-const Instance::Layer* Instance::FindLayer(Group group, Index id) const {
-    if (group > combined) return nullptr;
+const Instance::Layer* Instance::FindLayer(Simulation::Visibility::Group group, Simulation::Visibility::Index id) const {
+    if (group > Simulation::Visibility::combined) return nullptr;
     const auto& layers = GetGroupLayerArray(group);
     auto it = std::ranges::find(layers, id, &Layer::id);
     return it == layers.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x27f50c0
-const Instance::Layer* Instance::GetLayerIndex(Group group, Index index) const {
-    if (group > combined) return nullptr;
+const Instance::Layer* Instance::GetLayerIndex(Simulation::Visibility::Group group, Simulation::Visibility::Index index) const {
+    if (group > Simulation::Visibility::combined) return nullptr;
     const auto& layers = GetGroupLayerArray(group);
     return index < layers.size() ? &layers[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2bc54c0
-Index Instance::GetLayerIDIndex(Index id) const {
-    auto* layer = FindLayer(own, id);
+Simulation::Visibility::Index Instance::GetLayerIDIndex(Simulation::Visibility::Index id) const {
+    auto* layer = FindLayer(Simulation::Visibility::own, id);
     return layer ? layer->GetIndex() : UINT32_MAX;
 }
 
 // Linux XP2 RVA 0x2bc5980
-Instance::Layer* Instance::EditLayerIndex(Group group, Index index) {
-    if (group > combined || index >= layers_[group].size()) return nullptr;
+Instance::Layer* Instance::EditLayerIndex(Simulation::Visibility::Group group, Simulation::Visibility::Index index) {
+    if (group > Simulation::Visibility::combined || index >= layers_[group].size()) return nullptr;
     return &layers_[group][index];
 }
 
 // Linux XP2 RVA 0x2bc54f0
-Count* Instance::EditLayerIndexEntry(Group group, Index plot, Index index) {
+Simulation::Visibility::Count* Instance::EditLayerIndexEntry(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, Simulation::Visibility::Index index) {
     auto* layer = EditLayerIndex(group, index);
     return layer ? layer->GetEntry(plot) : nullptr;
 }
 
 // Linux XP2 RVA 0x2bc5530
-Count* Instance::EditLayerEntry(Group group, Index plot, Index id) {
+Simulation::Visibility::Count* Instance::EditLayerEntry(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, Simulation::Visibility::Index id) {
     auto* layer = FindLayer(group, id);
     return layer ? layer->GetEntry(plot) : nullptr;
 }
 
 // Linux XP2 RVA 0x2bbb510
-Instance::Layer& Instance::EditLayer(Group group, Index id) {
+Instance::Layer& Instance::EditLayer(Simulation::Visibility::Group group, Simulation::Visibility::Index id) {
     if (auto* layer = FindLayer(group, id)) {
         if (!layer->IsInitialized()) layer->Initialize(size_, width_);
         return *layer;
     }
     // Keep indices aligned, but allocate counts only for the requested group.
-    for (Group g : {own, combined}) {
+    for (Simulation::Visibility::Group g : {Simulation::Visibility::own, Simulation::Visibility::combined}) {
         auto& layers = EditGroupLayerArray(g);
-        layers.push_back({id, static_cast<Index>(layers.size())});
+        layers.push_back({id, static_cast<Simulation::Visibility::Index>(layers.size())});
         if (g == group) layers.back().Initialize(size_, width_);
     }
     InitializeVisibilityLayer();
@@ -232,13 +236,13 @@ Instance::Layer& Instance::EditLayer(Group group, Index id) {
 }
 
 // Linux XP2 RVA 0x2bba5e0
-Instance::Layer& Instance::AddLayer(Group group, Index id) {
+Instance::Layer& Instance::AddLayer(Simulation::Visibility::Group group, Simulation::Visibility::Index id) {
     return EditLayer(group, id);
 }
 
 // Linux XP2 RVA 0x2bba5a0
 void Instance::InitializeVisibilityLayer() {
-    for (Group group : {own, combined}) sight_layers_[group] = &EditLayer(group, sight);
+    for (Simulation::Visibility::Group group : {Simulation::Visibility::own, Simulation::Visibility::combined}) sight_layers_[group] = &EditLayer(group, Simulation::Visibility::sight);
 }
 
 // Linux XP2 RVA 0x2bbb280
@@ -251,13 +255,13 @@ void Instance::Destroy() {
 }
 
 // Linux XP2 RVA 0x2bbb2f0
-bool Instance::Initialize(Manager* manager, Id player, Index width, Index height, bool wrap_x, bool wrap_y) {
-    const Index size = width * height;
+bool Instance::Initialize(Manager* manager, Simulation::Visibility::Id player, Simulation::Visibility::Index width, Simulation::Visibility::Index height, bool wrap_x, bool wrap_y) {
+    const Simulation::Visibility::Index size = width * height;
     if (initialized_ && parent_ == manager && player_ == player && size_ == size &&
         wrap_x_ == wrap_x && wrap_y_ == wrap_y) return false;
     if (size_ != size) Destroy();
     archive_.SetID(player == -1 ? UINT32_MAX :
-        NotificationTarget{static_cast<std::int16_t>(player), 0x25, Index(player)}.GetBits());
+        GameCore::Player::ComponentID{static_cast<std::int16_t>(player), 0x25, Simulation::Visibility::Index(player)}.GetBits());
     parent_ = manager;
     player_ = player;
     revealed_count_ = 0;
@@ -276,147 +280,147 @@ bool Instance::Initialize(Manager* manager, Id player, Index width, Index height
 }
 
 // Linux XP2 RVA 0x27f5080
-Id Instance::GetPlayerID() const {
+Simulation::Visibility::Id Instance::GetPlayerID() const {
     return player_;
 }
 
 // Linux XP2 RVA 0x2bc5550
-Count Instance::GetGroupVisibilityCount(Group group, Index plot) const {
+Simulation::Visibility::Count Instance::GetGroupVisibilityCount(Simulation::Visibility::Group group, Simulation::Visibility::Index plot) const {
     return sight_layers_.at(group)->GetCount(plot);
 }
 
 // Linux XP2 RVA 0x2bc54a0
-void Instance::SetGroupVisibilityCount(Group group, Index plot, Id value) {
-    if (group <= combined) sight_layers_[group]->SetCount(plot, value);
+void Instance::SetGroupVisibilityCount(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, Simulation::Visibility::Id value) {
+    if (group <= Simulation::Visibility::combined) sight_layers_[group]->SetCount(plot, value);
 }
 
 // Linux XP2 RVA 0x2bbb780
-Count Instance::ChangeGroupVisibilityCount(Group group, Index plot, Id delta) {
+Simulation::Visibility::Count Instance::ChangeGroupVisibilityCount(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, Simulation::Visibility::Id delta) {
     return sight_layers_.at(group)->ChangeCount(plot, delta);
 }
 
 // Linux XP2 RVA 0x2bbb7a0
-Count Instance::ChangeGroupVisibilityCount(Group group, Index plot, Id delta, Index layer) {
+Simulation::Visibility::Count Instance::ChangeGroupVisibilityCount(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, Simulation::Visibility::Id delta, Simulation::Visibility::Index layer) {
     auto* found = FindLayer(group, layer);
     return found ? found->ChangeCount(plot, delta) : 0;
 }
 
 // Linux XP2 RVA 0x2bc5920
-Count Instance::GetVisibilityCount(Index plot) const {
-    return GetGroupVisibilityCount(combined, plot);
+Simulation::Visibility::Count Instance::GetVisibilityCount(Simulation::Visibility::Index plot) const {
+    return GetGroupVisibilityCount(Simulation::Visibility::combined, plot);
 }
 
 // Linux XP2 RVA 0x2d61ee0
-Count Instance::GetVisibilityCount(PlotCoord coord) const {
-    return GetVisibilityCount(linear(width_, coord));
+Simulation::Visibility::Count Instance::GetVisibilityCount(Simulation::PlotCoord coord) const {
+    return GetVisibilityCount(Simulation::Visibility::linear(width_, coord));
 }
 
 // Linux XP2 RVA 0x27bd880
-Count Instance::GetVisibilityCount(Index plot, Index layer) const {
-    const auto* found = FindLayer(combined, layer);
-    if (!found || !found->IsInitialized()) found = FindLayer(own, layer);
+Simulation::Visibility::Count Instance::GetVisibilityCount(Simulation::Visibility::Index plot, Simulation::Visibility::Index layer) const {
+    const auto* found = FindLayer(Simulation::Visibility::combined, layer);
+    if (!found || !found->IsInitialized()) found = FindLayer(Simulation::Visibility::own, layer);
     return found ? found->GetCount(plot) : 0;
 }
 
 // Linux XP2 RVA 0x2bbb890
-bool Instance::IsGroupLayerIndexVisible(Group group, Index plot, Index index) const {
+bool Instance::IsGroupLayerIndexVisible(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, Simulation::Visibility::Index index) const {
     const auto* layer = GetLayerIndex(group, index);
     return layer && layer->GetCount(plot) > 0;
 }
 
 // Linux XP2 RVA 0x2bbb7d0
-bool Instance::IsGroupLayerVisible(Group group, Index plot, Index layer) const {
+bool Instance::IsGroupLayerVisible(Simulation::Visibility::Group group, Simulation::Visibility::Index plot, Simulation::Visibility::Index layer) const {
     const auto* found = FindLayer(group, layer);
     return found && found->GetCount(plot) > 0;
 }
 
 // Linux XP2 RVA 0x28e1500
-bool Instance::IsLayerVisible(Index plot, Index layer) const {
-    return IsGroupLayerVisible(combined, plot, layer);
+bool Instance::IsLayerVisible(Simulation::Visibility::Index plot, Simulation::Visibility::Index layer) const {
+    return IsGroupLayerVisible(Simulation::Visibility::combined, plot, layer);
 }
 
 // Linux XP2 RVA 0x28e04a0
-bool Instance::IsLayerVisible(PlotCoord coord, Index layer) const {
-    return IsLayerVisible(linear(width_, coord), layer);
+bool Instance::IsLayerVisible(Simulation::PlotCoord coord, Simulation::Visibility::Index layer) const {
+    return IsLayerVisible(Simulation::Visibility::linear(width_, coord), layer);
 }
 
 // Linux XP2 RVA 0x2c91910
-bool Instance::IsLayerVisible(Id x, Id y, Index layer) const {
-    return IsLayerVisible(linear(width_, {x, y}), layer);
+bool Instance::IsLayerVisible(Simulation::Visibility::Id x, Simulation::Visibility::Id y, Simulation::Visibility::Index layer) const {
+    return IsLayerVisible(Simulation::Visibility::linear(width_, {x, y}), layer);
 }
 
 // Linux XP2 RVA 0x2c918e0
-bool Instance::IsValid(Index plot) const {
+bool Instance::IsValid(Simulation::Visibility::Index plot) const {
     return plot < revealed_.size();
 }
 
 // Linux XP2 RVA 0x2c91870
-bool Instance::IsValid(PlotCoord coord) const {
-    return linear(width_, coord) < revealed_.size();
+bool Instance::IsValid(Simulation::PlotCoord coord) const {
+    return Simulation::Visibility::linear(width_, coord) < revealed_.size();
 }
 
 // Linux XP2 RVA 0x2c918b0
-bool Instance::IsValid(Id x, Id y) const {
-    return linear(width_, {x, y}) < revealed_.size();
+bool Instance::IsValid(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    return Simulation::Visibility::linear(width_, {x, y}) < revealed_.size();
 }
 
 // Linux XP2 RVA 0x1fe6b40
-const std::vector<std::uint8_t>& Instance::GetGroupRevealedStateArray(Group) const {
+const std::vector<std::uint8_t>& Instance::GetGroupRevealedStateArray(Simulation::Visibility::Group) const {
     return revealed_;
 }
 
 // Linux XP2 RVA 0x2bc5510
-bool Instance::IsRevealedToGroup(Group group, Index plot) const {
+bool Instance::IsRevealedToGroup(Simulation::Visibility::Group group, Simulation::Visibility::Index plot) const {
     return GetGroupRevealedStateArray(group).at(plot);
 }
 
 // Linux XP2 RVA 0x2a4fea0
-void Instance::SetGroupRevealed(Group, Index plot, bool value) {
+void Instance::SetGroupRevealed(Simulation::Visibility::Group, Simulation::Visibility::Index plot, bool value) {
     revealed_.at(plot) = value;
     dirty_ = true;
 }
 
 // Linux XP2 RVA 0x2bbbb30
-Index Instance::GetNumRevealedHexes() {
+Simulation::Visibility::Index Instance::GetNumRevealedHexes() {
     if (dirty_) {
-        revealed_count_ = static_cast<Index>(std::ranges::count(GetGroupRevealedStateArray(combined), 1));
+        revealed_count_ = static_cast<Simulation::Visibility::Index>(std::ranges::count(GetGroupRevealedStateArray(Simulation::Visibility::combined), 1));
         dirty_ = false;
     }
     return revealed_count_;
 }
 
 // Linux XP2 RVA 0x2036a70
-bool Instance::IsRevealed(Index plot) const {
-    return GetGroupRevealedStateArray(combined).at(plot);
+bool Instance::IsRevealed(Simulation::Visibility::Index plot) const {
+    return GetGroupRevealedStateArray(Simulation::Visibility::combined).at(plot);
 }
 
 // Linux XP2 RVA 0x1fe2370
-bool Instance::IsRevealed(PlotCoord coord) const {
-    return IsRevealed(linear(width_, coord));
+bool Instance::IsRevealed(Simulation::PlotCoord coord) const {
+    return IsRevealed(Simulation::Visibility::linear(width_, coord));
 }
 
 // Linux XP2 RVA 0x2849c10
-bool Instance::IsRevealed(Id x, Id y) const {
-    return IsRevealed(linear(width_, {x, y}));
+bool Instance::IsRevealed(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    return IsRevealed(Simulation::Visibility::linear(width_, {x, y}));
 }
 
 // Linux XP2 RVA 0x213d300
-bool Instance::IsVisible(Index plot) const {
+bool Instance::IsVisible(Simulation::Visibility::Index plot) const {
     return GetVisibilityCount(plot) > 0;
 }
 
 // Linux XP2 RVA 0x2004030
-bool Instance::IsVisible(PlotCoord coord) const {
+bool Instance::IsVisible(Simulation::PlotCoord coord) const {
     return GetVisibilityCount(coord) > 0;
 }
 
 // Linux XP2 RVA 0x294ac50
-bool Instance::IsVisible(Id x, Id y) const {
-    return GetVisibilityCount(linear(width_, {x, y})) > 0;
+bool Instance::IsVisible(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    return GetVisibilityCount(Simulation::Visibility::linear(width_, {x, y})) > 0;
 }
 
 // Linux XP2 RVA 0x2bbb9e0
-bool Instance::IsVisible(const TurnUnit* unit) const {
+bool Instance::IsVisible(const Simulation::TurnUnit* unit) const {
     if (!unit || !unit->location.IsValid() || !IsVisible(unit->location)) return false;
     const bool ours = unit->movement.owner == player_;
     if (!ours && unit->movement.hidden_visibility &&
@@ -425,67 +429,71 @@ bool Instance::IsVisible(const TurnUnit* unit) const {
     if (GetParent().effects.team_visibility) team = GetParent().effects.team_visibility(*unit);
     else if (const auto* map = GetParent().game_.map_instance) {
         const auto& definitions = map->build.game.grants.types;
-        if (Index(unit->type) < definitions.size()) team = definitions[unit->type].team_visibility;
+        if (Simulation::Visibility::Index(unit->type) < definitions.size()) team = definitions[unit->type].team_visibility;
     }
     return team && (!*team || ours);
 }
 
 // Linux XP2 RVA 0x26b1230
-State Instance::GetRevealedState(Index plot) const {
-    if (IsVisible(plot)) return State::visible;
-    return IsRevealed(plot) ? State::revealed : State::unknown;
+Simulation::Visibility::State Instance::GetRevealedState(Simulation::Visibility::Index plot) const {
+    if (IsVisible(plot)) return Simulation::Visibility::State::visible;
+    return IsRevealed(plot) ? Simulation::Visibility::State::revealed : Simulation::Visibility::State::unknown;
 }
 
 // Linux XP2 RVA 0x26b0ce0
-State Instance::GetRevealedState(PlotCoord coord) const {
-    return GetRevealedState(linear(width_, coord));
+Simulation::Visibility::State Instance::GetRevealedState(Simulation::PlotCoord coord) const {
+    return GetRevealedState(Simulation::Visibility::linear(width_, coord));
 }
 
 // Linux XP2 RVA 0x28bdf50
-State Instance::GetRevealedState(Id x, Id y) const {
-    return GetRevealedState(linear(width_, {x, y}));
+Simulation::Visibility::State Instance::GetRevealedState(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    return GetRevealedState(Simulation::Visibility::linear(width_, {x, y}));
 }
 
 // Linux XP2 RVA 0x2bbbac0
-State Instance::GetRevealedState(const TurnUnit* unit) const {
-    if (!unit || !unit->location.IsValid() || !IsRevealed(unit->location)) return State::unknown;
-    return IsVisible(unit) ? State::visible : State::revealed;
+Simulation::Visibility::State Instance::GetRevealedState(const Simulation::TurnUnit* unit) const {
+    if (!unit || !unit->location.IsValid() || !IsRevealed(unit->location)) return Simulation::Visibility::State::unknown;
+    return IsVisible(unit) ? Simulation::Visibility::State::visible : Simulation::Visibility::State::revealed;
 }
 
 // Linux XP2 RVA 0x2bbb8c0
-Id Instance::GetAdjacentRevealedCount(Id x, Id y) const {
-    Id count = 0;
-    for (Id direction = 0; direction < 6; ++direction) {
-        const auto adj = Map::GetAdjacentPlotCoord(x, y, direction, width_, height_, wrap_x_, wrap_y_);
+Simulation::Visibility::Id Instance::GetAdjacentRevealedCount(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    Simulation::Visibility::Id count = 0;
+    for (Simulation::Visibility::Id direction = 0; direction < 6; ++direction) {
+        const auto adj = GameCore::Map::IInstance::GetAdjacentPlotCoord(x, y, direction, width_, height_, wrap_x_, wrap_y_);
         if (adj.IsValid() && IsRevealed(adj)) ++count;
     }
     return count;
 }
 
 // Linux XP2 RVA 0x2bbb950
-Id Instance::GetAdjacentNonRevealedCount(Id x, Id y) const {
-    Id count = 0;
-    for (Id direction = 0; direction < 6; ++direction) {
-        const auto adj = Map::GetAdjacentPlotCoord(x, y, direction, width_, height_, wrap_x_, wrap_y_);
+Simulation::Visibility::Id Instance::GetAdjacentNonRevealedCount(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    Simulation::Visibility::Id count = 0;
+    for (Simulation::Visibility::Id direction = 0; direction < 6; ++direction) {
+        const auto adj = GameCore::Map::IInstance::GetAdjacentPlotCoord(x, y, direction, width_, height_, wrap_x_, wrap_y_);
         if (adj.IsValid() && !IsRevealed(adj)) ++count;
     }
     return count;
 }
 
 // Linux XP2 RVA 0x294ad30
-Id Instance::GetAdjacentNonRevealedCount(PlotCoord coord) const {
+Simulation::Visibility::Id Instance::GetAdjacentNonRevealedCount(Simulation::PlotCoord coord) const {
     return GetAdjacentNonRevealedCount(coord.x, coord.y);
 }
 
 // Linux XP2 RVA 0x2bc5580
-const std::vector<PlayerCount>& Instance::GetOutgoingVisibility() const {
+const std::vector<Simulation::Visibility::PlayerCount>& Instance::GetOutgoingVisibility() const {
     return outgoing_;
 }
 
 // Linux XP2 RVA 0x2bc5590
-const std::vector<PlayerCount>& Instance::GetOutgoingVisibilityBlockers() const {
+const std::vector<Simulation::Visibility::PlayerCount>& Instance::GetOutgoingVisibilityBlockers() const {
     return blockers_;
 }
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace Simulation::Visibility {
 
 namespace {
 bool add_reference(std::vector<PlayerCount>& entries, Id player) {
@@ -506,41 +514,45 @@ bool remove_reference(std::vector<PlayerCount>& entries, Id player) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Map::Player::Visibility {
+
 // Linux XP2 RVA 0x2bbbbd0
-bool Instance::AddOutgoingVisibility(Id player) {
-    return GetParent().IsValid(player) && add_reference(outgoing_, player);
+bool Instance::AddOutgoingVisibility(Simulation::Visibility::Id player) {
+    return GetParent().IsValid(player) && Simulation::Visibility::add_reference(outgoing_, player);
 }
 
 // Linux XP2 RVA 0x2bbbc60
-bool Instance::RemoveOutgoingVisibility(Id player) {
-    return remove_reference(outgoing_, player);
+bool Instance::RemoveOutgoingVisibility(Simulation::Visibility::Id player) {
+    return Simulation::Visibility::remove_reference(outgoing_, player);
 }
 
 // Linux XP2 RVA 0x2bbbcd0
-bool Instance::HasOutgoingVisibilityTo(Id player) const {
+bool Instance::HasOutgoingVisibilityTo(Simulation::Visibility::Id player) const {
     return GetParent().IsValid(player) && (player == GetPlayerID() ||
-        std::ranges::find(outgoing_, player, &PlayerCount::player) != outgoing_.end());
+        std::ranges::find(outgoing_, player, &Simulation::Visibility::PlayerCount::player) != outgoing_.end());
 }
 
 // Linux XP2 RVA 0x2bbbd40
-bool Instance::AddOutgoingVisibilityBlocker(Id player) {
-    return GetParent().IsValid(player) && add_reference(blockers_, player);
+bool Instance::AddOutgoingVisibilityBlocker(Simulation::Visibility::Id player) {
+    return GetParent().IsValid(player) && Simulation::Visibility::add_reference(blockers_, player);
 }
 
 // Linux XP2 RVA 0x2bbbdd0
-bool Instance::RemoveOutgoingVisibilityBlocker(Id player) {
-    return remove_reference(blockers_, player);
+bool Instance::RemoveOutgoingVisibilityBlocker(Simulation::Visibility::Id player) {
+    return Simulation::Visibility::remove_reference(blockers_, player);
 }
 
 // Linux XP2 RVA 0x2bbbe40
-bool Instance::HasOutgoingVisibilityBlocker(Id player) const {
+bool Instance::HasOutgoingVisibilityBlocker(Simulation::Visibility::Id player) const {
     return GetParent().IsValid(player) && player != GetPlayerID() &&
-        std::ranges::find(blockers_, player, &PlayerCount::player) != blockers_.end();
+        std::ranges::find(blockers_, player, &Simulation::Visibility::PlayerCount::player) != blockers_.end();
 }
 
 // Linux XP2 RVA 0x2bc14d0
-Manager::Manager(initialization::Initializer& game) : game_(game) {
-    ms_pkInstance = this;
+Manager::Manager(Simulation::Initialization::Initializer& game) : game_(game) {
+    Simulation::Visibility::ms_pkInstance = this;
 }
 
 // Linux XP2 RVA 0x2bc1510
@@ -551,7 +563,7 @@ Manager::~Manager() {
 }
 
 // Linux XP2 RVA 0x2bc5250
-Manager& Manager::GetInstance() { return *ms_pkInstance; }
+Manager& Manager::GetInstance() { return *Simulation::Visibility::ms_pkInstance; }
 
 // Linux XP2 RVA 0x2bc13d0
 void Manager::Validate() {}
@@ -568,26 +580,26 @@ const Instance& Manager::GetAllVisibilityInstance() const { return *all_; }
 // Linux XP2 RVA 0x2bc5240
 Instance& Manager::EditAllVisibilityInstance() { return *all_; }
 
-Index Manager::slot(Id player) const {
-    if (static_cast<Index>(player) > initialization::Initializer::scratch_id) return UINT32_MAX;
+Simulation::Visibility::Index Manager::slot(Simulation::Visibility::Id player) const {
+    if (static_cast<Simulation::Visibility::Index>(player) > Simulation::Initialization::Initializer::scratch_id) return UINT32_MAX;
     if (game_.IsPlayerManagerInitialized())
-        return static_cast<Index>(game_.GetPlayerToIndex()[player]);
+        return static_cast<Simulation::Visibility::Index>(game_.GetPlayerToIndex()[player]);
     // Standalone visibility fixtures can supply allocation order without a player manager.
     const auto& allocation = game_.allocation;
     auto it = std::ranges::find(allocation, player);
-    return it == allocation.end() ? UINT32_MAX : static_cast<Index>(it - allocation.begin());
+    return it == allocation.end() ? UINT32_MAX : static_cast<Simulation::Visibility::Index>(it - allocation.begin());
 }
 
 // Linux XP2 RVA 0x2bc1570
-void Manager::Initialize(Index width, Index height, bool wrap_x, bool wrap_y) {
+void Manager::Initialize(Simulation::Visibility::Index width, Simulation::Visibility::Index height, bool wrap_x, bool wrap_y) {
     game_.visibility_disabled = false;
     width_ = width;
     height_ = height;
     wrap_x_ = wrap_x;
     wrap_y_ = wrap_y;
-    hidden_layers_[0] = initialization::MakeHash("VISIBILITY_LAYER_STEALTH1");
+    hidden_layers_[0] = GameCore::Utilities::MakeHash("VISIBILITY_LAYER_STEALTH1");
     initialized_ = true;
-    for (Id id : game_.GetWasEverAliveIDs()) InitializePlayer(id);
+    for (Simulation::Visibility::Id id : game_.GetWasEverAliveIDs()) InitializePlayer(id);
     InitializeCachedValues();
 }
 
@@ -600,25 +612,25 @@ void Manager::Destroy() {
 }
 
 // Linux XP2 RVA 0x2bc1060
-bool Manager::InitializeIndex(Id index, Id player) {
+bool Manager::InitializeIndex(Simulation::Visibility::Id index, Simulation::Visibility::Id player) {
     if (index < 0 || !initialized_) return false;
-    if (Index(index) >= players_.size()) players_.resize(Index(index) + 1);
+    if (Simulation::Visibility::Index(index) >= players_.size()) players_.resize(Simulation::Visibility::Index(index) + 1);
     players_[index] = std::make_unique<Instance>();
     return players_[index]->Initialize(this, player, width_, height_, wrap_x_, wrap_y_);
 }
 
 // Linux XP2 RVA 0x2bc1650
-void Manager::InitializePlayer(Id player) {
+void Manager::InitializePlayer(Simulation::Visibility::Id player) {
     if (!initialized_) return;
     mapping_bound_ = true;
-    const Index index = slot(player);
+    const Simulation::Visibility::Index index = slot(player);
     if (index == UINT32_MAX) return;
     if (index >= players_.size()) players_.resize(index + 1);
     auto& view = players_[index];
     if (!view) view = std::make_unique<Instance>();
     if (view->Initialize(this, player, width_, height_, wrap_x_, wrap_y_)) {
-        for (Index layer : content) view->AddLayer(own, layer).Clear(-1);
-        for (Group group : {own, combined}) view->AddLayer(group, hidden_layers_[0]);
+        for (Simulation::Visibility::Index layer : Simulation::Visibility::content) view->AddLayer(Simulation::Visibility::own, layer).Clear(-1);
+        for (Simulation::Visibility::Group group : {Simulation::Visibility::own, Simulation::Visibility::combined}) view->AddLayer(group, hidden_layers_[0]);
     }
     player_count_ = game_.GetWasEverAliveCount();
 }
@@ -630,89 +642,93 @@ void Manager::InitializeCachedValues() {
     all_ = std::make_unique<Instance>();
     auto& all = EditAllVisibilityInstance();
     all.Initialize(this, 1000, width_, height_, wrap_x_, wrap_y_);
-    for (Group group : {own, combined}) {
-        if (group == own) {
-            for (Index layer : content) all.AddLayer(group, layer).Clear(-1);
+    for (Simulation::Visibility::Group group : {Simulation::Visibility::own, Simulation::Visibility::combined}) {
+        if (group == Simulation::Visibility::own) {
+            for (Simulation::Visibility::Index layer : Simulation::Visibility::content) all.AddLayer(group, layer).Clear(-1);
         }
         all.AddLayer(group, hidden_layers_[0]);
-        for (Index plot = 0; plot < width_ * height_; ++plot) {
+        for (Simulation::Visibility::Index plot = 0; plot < width_ * height_; ++plot) {
             all.SetGroupRevealed(group, plot, true);
             all.SetGroupVisibilityCount(group, plot, 1);
         }
     }
-    for (Index i = 0; i < content.size(); ++i) content_indices_[i] = all.GetLayerIDIndex(content[i]);
+    for (Simulation::Visibility::Index i = 0; i < Simulation::Visibility::content.size(); ++i) content_indices_[i] = all.GetLayerIDIndex(Simulation::Visibility::content[i]);
 }
 
 // Linux XP2 RVA 0x27f5e60
-Index Manager::GetPlayerCount() const {
+Simulation::Visibility::Index Manager::GetPlayerCount() const {
     return player_count_;
 }
 
 // Linux XP2 RVA 0x27227b0
-bool Manager::IsValid(Id player) const {
-    return static_cast<Index>(player) < 64 && mapping_bound_ && slot(player) != UINT32_MAX;
+bool Manager::IsValid(Simulation::Visibility::Id player) const {
+    return static_cast<Simulation::Visibility::Index>(player) < 64 && mapping_bound_ && slot(player) != UINT32_MAX;
 }
 
 // Linux XP2 RVA 0x2c91ea0
-bool Manager::IsValid(Id x, Id y) const {
-    return Index(x) < width_ && Index(y) < height_;
+bool Manager::IsValid(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    return Simulation::Visibility::Index(x) < width_ && Simulation::Visibility::Index(y) < height_;
 }
 
 // Linux XP2 RVA 0x2c91ec0
-bool Manager::IsValid(PlotCoord coord) const {
-    return Index(coord.x) < width_ && Index(coord.y) < height_;
+bool Manager::IsValid(Simulation::PlotCoord coord) const {
+    return Simulation::Visibility::Index(coord.x) < width_ && Simulation::Visibility::Index(coord.y) < height_;
 }
 
 // Linux XP2 RVA 0x2c91f00
-bool Manager::IsValid(Index plot) const {
+bool Manager::IsValid(Simulation::Visibility::Index plot) const {
     return plot < width_ * height_;
 }
 
 // Linux XP2 RVA 0x2bc18c0
-const Instance& Manager::GetVisibility(Id player) const {
+const Instance& Manager::GetVisibility(Simulation::Visibility::Id player) const {
     if (player == 1000) return GetAllVisibilityInstance();
     if (!IsValid(player)) return GetNoVisibilityInstance();
     return GetVisibilityByIndex(slot(player));
 }
 
 // Linux XP2 RVA 0x2bc0fd0
-const Instance& Manager::GetVisibilityByIndex(Index index) const {
+const Instance& Manager::GetVisibilityByIndex(Simulation::Visibility::Index index) const {
     const auto& view = players_.at(index);
     if (!view) throw std::logic_error("Visibility player has not been initialized");
     return *view;
 }
 
 // Linux XP2 RVA 0x2bc1960
-Instance& Manager::EditVisibility(Id player) {
+Instance& Manager::EditVisibility(Simulation::Visibility::Id player) {
     if (player == 1000) return EditAllVisibilityInstance();
     return EditVisibilityByIndex(slot(player));
 }
 
 // Linux XP2 RVA 0x2bc1170
-Instance& Manager::EditVisibilityByIndex(Index index) {
+Instance& Manager::EditVisibilityByIndex(Simulation::Visibility::Index index) {
     auto& view = players_.at(index);
     if (!view) throw std::logic_error("Visibility player has not been initialized");
     return *view;
 }
 
 // Linux XP2 RVA 0x28e04d0
-Index Manager::GetHiddenVisibilityLayerID(Id type) const {
+Simulation::Visibility::Index Manager::GetHiddenVisibilityLayerID(Simulation::Visibility::Id type) const {
     return hidden_layers_.at(type);
 }
 
 // Linux XP2 RVA 0x2bc36f0
-const std::vector<PlayerCount>& Manager::GetOutgoingVisibility(Id player) const {
-    static const std::vector<PlayerCount> empty;
+const std::vector<Simulation::Visibility::PlayerCount>& Manager::GetOutgoingVisibility(Simulation::Visibility::Id player) const {
+    static const std::vector<Simulation::Visibility::PlayerCount> empty;
     return IsValid(player) ? GetVisibility(player).GetOutgoingVisibility() : empty;
 }
 
+} // namespace GameCore::Map::Player::Visibility
+
+namespace Simulation::Visibility {
+
 namespace {
-Id read_content(const Instance& view, Id plot, Index index) {
+Id read_content(const GameCore::Map::Player::Visibility::Instance& view, Id plot, Index index) {
     const auto* layer = view.GetLayerIndex(own, index);
     return layer ? layer->GetCount(plot) : -1;
 }
 
-bool write_content(Instance& view, Id plot, Index index, Id value) {
+bool write_content(GameCore::Map::Player::Visibility::Instance& view, Id plot, Index index, Id value) {
     auto* entry = view.EditLayerIndexEntry(own, plot, index);
     if (!entry || *entry == value) return false;
     *entry = static_cast<Count>(value);
@@ -720,38 +736,42 @@ bool write_content(Instance& view, Id plot, Index index, Id value) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Map::Player::Visibility {
+
 // Linux XP2 RVA 0x2bc1880
-Id Manager::GetRevealedImprovementType(Id player, Id plot) const {
-    return read_content(GetVisibility(player), plot, content_indices_[0]);
+Simulation::Visibility::Id Manager::GetRevealedImprovementType(Simulation::Visibility::Id player, Simulation::Visibility::Id plot) const {
+    return Simulation::Visibility::read_content(GetVisibility(player), plot, content_indices_[0]);
 }
 
 // Linux XP2 RVA 0x2bc1910
-bool Manager::SetRevealedImprovementType(Id player, Id plot, Id value) {
-    return write_content(EditVisibility(player), plot, content_indices_[0], value);
+bool Manager::SetRevealedImprovementType(Simulation::Visibility::Id player, Simulation::Visibility::Id plot, Simulation::Visibility::Id value) {
+    return Simulation::Visibility::write_content(EditVisibility(player), plot, content_indices_[0], value);
 }
 
 // Linux XP2 RVA 0x2bc1990
-Id Manager::GetRevealedResourceType(Id player, Id plot) const {
-    return read_content(GetVisibility(player), plot, content_indices_[1]);
+Simulation::Visibility::Id Manager::GetRevealedResourceType(Simulation::Visibility::Id player, Simulation::Visibility::Id plot) const {
+    return Simulation::Visibility::read_content(GetVisibility(player), plot, content_indices_[1]);
 }
 
 // Linux XP2 RVA 0x2bc19d0
-bool Manager::SetRevealedResourceType(Id player, Id plot, Id value) {
-    return write_content(EditVisibility(player), plot, content_indices_[1], value);
+bool Manager::SetRevealedResourceType(Simulation::Visibility::Id player, Simulation::Visibility::Id plot, Simulation::Visibility::Id value) {
+    return Simulation::Visibility::write_content(EditVisibility(player), plot, content_indices_[1], value);
 }
 
 // Linux XP2 RVA 0x2bc1a20
-Id Manager::GetRevealedRouteType(Id player, Id plot) const {
-    return read_content(GetVisibility(player), plot, content_indices_[2]);
+Simulation::Visibility::Id Manager::GetRevealedRouteType(Simulation::Visibility::Id player, Simulation::Visibility::Id plot) const {
+    return Simulation::Visibility::read_content(GetVisibility(player), plot, content_indices_[2]);
 }
 
 // Linux XP2 RVA 0x2bc1a60
-bool Manager::SetRevealedRouteType(Id player, Id plot, Id value) {
-    return write_content(EditVisibility(player), plot, content_indices_[2], value);
+bool Manager::SetRevealedRouteType(Simulation::Visibility::Id player, Simulation::Visibility::Id plot, Simulation::Visibility::Id value) {
+    return Simulation::Visibility::write_content(EditVisibility(player), plot, content_indices_[2], value);
 }
 
 // Linux XP2 RVA 0x2bc3030
-bool Manager::SetGroupRevealed(Group group, Id player, Id plot, bool value) {
+bool Manager::SetGroupRevealed(Simulation::Visibility::Group group, Simulation::Visibility::Id player, Simulation::Visibility::Id plot, bool value) {
     auto& view = EditVisibility(player);
     if (view.IsRevealedToGroup(group, plot) == value) return false;
     view.SetGroupRevealed(group, plot, value);
@@ -759,14 +779,14 @@ bool Manager::SetGroupRevealed(Group group, Id player, Id plot, bool value) {
 }
 
 // Linux XP2 RVA 0x2bc3080
-bool Manager::ChangeGroupHiddenVisibilityCount(Group group, Id player, Id plot, Id type, Id delta) {
+bool Manager::ChangeGroupHiddenVisibilityCount(Simulation::Visibility::Group group, Simulation::Visibility::Id player, Simulation::Visibility::Id plot, Simulation::Visibility::Id type, Simulation::Visibility::Id delta) {
     if (!delta) return false;
     auto* entry = EditVisibility(player).EditLayerEntry(group, plot, GetHiddenVisibilityLayerID(type));
     if (!entry) return false;
     const bool before = *entry > 0;
     // Hidden counts compare the widened sum before narrowing it for storage.
-    const Id sum = *entry + static_cast<Count>(delta);
-    *entry = sum > 0 ? static_cast<Count>(sum) : 0;
+    const Simulation::Visibility::Id sum = *entry + static_cast<Simulation::Visibility::Count>(delta);
+    *entry = sum > 0 ? static_cast<Simulation::Visibility::Count>(sum) : 0;
     return before != (sum > 0);
 }
 
@@ -776,8 +796,8 @@ bool Manager::AreVisibilityUpdateMessagesDisabled() const {
 }
 
 // Linux XP2 RVA 0x2bc1b20
-void Manager::PropagateVisibilityChanges(Id player, Id index, State state, Index mask, bool first,
-                                         Id origin, Id range, NotificationTarget source) {
+void Manager::PropagateVisibilityChanges(Simulation::Visibility::Id player, Simulation::Visibility::Id index, Simulation::Visibility::State state, Simulation::Visibility::Index mask, bool first,
+                                         Simulation::Visibility::Id origin, Simulation::Visibility::Id range, GameCore::Player::ComponentID source) {
     if (effects.propagate) {
         effects.propagate(player, index, state, mask, first, origin, range, source);
         return;
@@ -789,8 +809,8 @@ void Manager::PropagateVisibilityChanges(Id player, Id index, State state, Index
     const auto location = plot->location;
     const auto& rules = map->GetImprovementYields();
     const auto& tile = rules.plots.at(index);
-    constexpr Index plot_event = 0x827289e6;
-    const auto send = [&](Index event, State value, NotificationTarget target = {}, Id type = -1) {
+    constexpr Simulation::Visibility::Index plot_event = 0x827289e6;
+    const auto send = [&](Simulation::Visibility::Index event, Simulation::Visibility::State value, GameCore::Player::ComponentID target = {}, Simulation::Visibility::Id type = -1) {
         if (effects.report)
             effects.report({event, player, location, value, origin, range, source, target, type});
     };
@@ -799,11 +819,11 @@ void Manager::PropagateVisibilityChanges(Id player, Id index, State state, Index
     if (mask & 1) {
         send(plot_event, state);
         if (map->fallout && map->fallout->HasFallout(index))
-            send(0x8cbda9f3, state == State::visible ? State::visible : State::unknown);
+            send(0x8cbda9f3, state == Simulation::Visibility::State::visible ? Simulation::Visibility::State::visible : Simulation::Visibility::State::unknown);
     }
     if ((mask & 2) && tile.feature != -1) {
         send(0x878cd252, state);
-        if (state != State::unknown && first && tile.IsNaturalWonder(rules.defs) &&
+        if (state != Simulation::Visibility::State::unknown && first && tile.IsNaturalWonder(rules.defs) &&
             !game_.players.at(player).GetRevealedFeature(tile.feature)) {
             if (effects.complete_movement) effects.complete_movement(source);
             else if (discovery && discovery->contacts) discovery->contacts->CompleteMovement(source);
@@ -823,28 +843,28 @@ void Manager::PropagateVisibilityChanges(Id player, Id index, State state, Index
     if ((mask & 0x10) && tile.GetDistrictType() != -1)
         send(0x28d6ebbe, state, map->GetCityAttributes(location).GetDistrict());
     if (mask & 0x20) {
-        const combat::HealingWorld cities{rules, map->GetCities()};
+        const Simulation::Combat::HealingWorld cities{rules, map->GetCities()};
         if (const auto* city = cities.GetPurchasedByCity(location)) {
-            std::vector<Id> buildings;
+            std::vector<Simulation::Visibility::Id> buildings;
             city->GetBuildings().GetBuildingsAtLocation(index, buildings);
-            for (Id i = 0; i < city->GetBuildings().GetNumBuildingsAtLocation(index); ++i)
+            for (Simulation::Visibility::Id i = 0; i < city->GetBuildings().GetNumBuildingsAtLocation(index); ++i)
                 send(0x037a1bee, state, {}, buildings.at(i));
-            std::vector<Id> construction;
-            harvest::GetConstructionsAtLocation(city->GetBuildQueue(), index, construction);
-            for (Id type : construction) send(0x037a1bee, state, {}, type);
+            std::vector<Simulation::Visibility::Id> construction;
+            Simulation::Harvest::GetConstructionsAtLocation(city->GetBuildQueue(), index, construction);
+            for (Simulation::Visibility::Id type : construction) send(0x037a1bee, state, {}, type);
         }
     }
     if ((mask & 0x40) && tile.IsCity(rules.defs)) send(0x1d355e83, state, map->GetCity(index));
     if (mask & 0x80) {
         const auto& visibility = GetVisibility(player);
         const auto& units = map->GetUnits();
-        Discovery lookup{map->build.game.grants, rules, 0};
-        for (Id layer = 0; layer < units.GetLayerCount(); ++layer) {
+        Simulation::Visibility::Discovery lookup{map->build.game.grants, rules, 0};
+        for (Simulation::Visibility::Id layer = 0; layer < units.GetLayerCount(); ++layer) {
             const auto list = units.GetUnits(location, units.GetLayerIndexID(layer));
             // One copy per layer. Listeners may move or remove occupants.
-            const std::vector<initialization::Occupant> snapshot(list.begin(), list.end());
+            const std::vector<Simulation::Initialization::Occupant> snapshot(list.begin(), list.end());
             for (const auto& entry : snapshot) {
-                const NotificationTarget id{static_cast<std::int16_t>(entry.owner), 1, entry.id};
+                const GameCore::Player::ComponentID id{static_cast<std::int16_t>(entry.owner), 1, entry.id};
                 if (const auto unit = lookup.GetUnit(id))
                     send(0xc1300ee7, visibility.GetRevealedState(&*unit), id);
             }
@@ -854,39 +874,39 @@ void Manager::PropagateVisibilityChanges(Id player, Id index, State state, Index
 }
 
 // Linux XP2 RVA 0x2bc1ab0
-void Manager::RefreshVisibility(Id player, Id plot, State state, Index mask) {
+void Manager::RefreshVisibility(Simulation::Visibility::Id player, Simulation::Visibility::Id plot, Simulation::Visibility::State state, Simulation::Visibility::Index mask) {
     if (!AreVisibilityUpdateMessagesDisabled() && player == game_.local_observer)
-        PropagateVisibilityChanges(player, plot, state, mask, false, -1, 1, no_source);
+        PropagateVisibilityChanges(player, plot, state, mask, false, -1, 1, Simulation::Visibility::no_source);
 }
 
 // Linux XP2 RVA 0x2bc30f0
-State Manager::ChangeVisibilityCount(Id player, Id plot, Id delta, Id hidden, bool, bool all_hidden,
-                                     Id origin, Id range, NotificationTarget source) {
-    State result = State::unknown;
+Simulation::Visibility::State Manager::ChangeVisibilityCount(Simulation::Visibility::Id player, Simulation::Visibility::Id plot, Simulation::Visibility::Id delta, Simulation::Visibility::Id hidden, bool, bool all_hidden,
+                                     Simulation::Visibility::Id origin, Simulation::Visibility::Id range, GameCore::Player::ComponentID source) {
+    Simulation::Visibility::State result = Simulation::Visibility::State::unknown;
     if (!IsValid(player)) return result;
     const auto& recipients = GetOutgoingVisibility(player);
     const auto& from = EditVisibility(player);
     for (const auto& recipient : recipients) {
-        const Id id = recipient.player;
+        const Simulation::Visibility::Id id = recipient.player;
         if (from.HasOutgoingVisibilityBlocker(id)) continue;
         auto& view = EditVisibility(id);
-        if (id == player && view.ChangeGroupVisibilityCount(own, plot, delta) < 0)
-            view.SetGroupVisibilityCount(own, plot, 0);
-        const bool was_visible = view.GetGroupVisibilityCount(combined, plot) > 0;
-        Count count = view.ChangeGroupVisibilityCount(combined, plot, delta);
+        if (id == player && view.ChangeGroupVisibilityCount(Simulation::Visibility::own, plot, delta) < 0)
+            view.SetGroupVisibilityCount(Simulation::Visibility::own, plot, 0);
+        const bool was_visible = view.GetGroupVisibilityCount(Simulation::Visibility::combined, plot) > 0;
+        Simulation::Visibility::Count count = view.ChangeGroupVisibilityCount(Simulation::Visibility::combined, plot, delta);
         if (count < 0) {
             count = 0;
-            view.SetGroupVisibilityCount(combined, plot, 0);
+            view.SetGroupVisibilityCount(Simulation::Visibility::combined, plot, 0);
         }
         bool hidden_changed = false;
-        const Id type = all_hidden ? 0 : hidden;
+        const Simulation::Visibility::Id type = all_hidden ? 0 : hidden;
         if (type != -1) {
-            if (id == player) hidden_changed = ChangeGroupHiddenVisibilityCount(own, id, plot, type, delta);
-            hidden_changed |= ChangeGroupHiddenVisibilityCount(combined, id, plot, type, delta);
+            if (id == player) hidden_changed = ChangeGroupHiddenVisibilityCount(Simulation::Visibility::own, id, plot, type, delta);
+            hidden_changed |= ChangeGroupHiddenVisibilityCount(Simulation::Visibility::combined, id, plot, type, delta);
         }
         const bool first = !view.IsRevealed(plot);
         if (origin < 0) origin = plot;
-        const auto propagate = [&](State state, Index mask, bool first_reveal) {
+        const auto propagate = [&](Simulation::Visibility::State state, Simulation::Visibility::Index mask, bool first_reveal) {
             if (!AreVisibilityUpdateMessagesDisabled() && id == game_.local_observer)
                 PropagateVisibilityChanges(id, plot, state, mask, first_reveal, origin, range, source);
         };
@@ -896,19 +916,19 @@ State Manager::ChangeVisibilityCount(Id player, Id plot, Id delta, Id hidden, bo
             // A zero-delta discovery leaves the plot out of sight.
             if (count != 0 || delta != 0 || !first) continue;
         } else if (count == 0) {
-            result = State::revealed;
+            result = Simulation::Visibility::State::revealed;
             propagate(view.GetRevealedState(plot), 0xff, false);
             continue;
         }
 
         if (first) {
-            if (id == player) SetGroupRevealed(own, id, plot, true);
-            SetGroupRevealed(combined, id, plot, true);
+            if (id == player) SetGroupRevealed(Simulation::Visibility::own, id, plot, true);
+            SetGroupRevealed(Simulation::Visibility::combined, id, plot, true);
         }
         if (count > 0 && resources) resources->UpdateRevealedAt(game_.map->GetPlot(plot), id);
         else if (count > 0 && effects.update_revealed_at)
             effects.update_revealed_at(game_.map->GetPlot(plot), id);
-        result = count > 0 ? State::visible : view.GetRevealedState(plot);
+        result = count > 0 ? Simulation::Visibility::State::visible : view.GetRevealedState(plot);
         propagate(result, 0xff, first);
         if (discovery) ViewPlotContents(id, plot, count > 0 ? origin : -1, first, result, source);
         else if (effects.view_plot_contents)
@@ -918,40 +938,44 @@ State Manager::ChangeVisibilityCount(Id player, Id plot, Id delta, Id hidden, bo
 }
 
 // Linux XP2 RVA 0x2bc5330
-void Manager::ChangeRadiusPlot(Id player, Id delta, const Map::Plot* plot) {
-    if (plot) ChangeVisibilityCount(player, plot->index, delta, -1, false, false, -1, 1, no_source);
+void Manager::ChangeRadiusPlot(Simulation::Visibility::Id player, Simulation::Visibility::Id delta, const GameCore::Map::IInstance::Plot* plot) {
+    if (plot) ChangeVisibilityCount(player, plot->index, delta, -1, false, false, -1, 1, Simulation::Visibility::no_source);
 }
 
 // Linux XP2 RVA 0x2bc50b0
-void Manager::ChangeRadiusVisibilityCount(Id player, Id plot, Id radius, Id delta) {
+void Manager::ChangeRadiusVisibilityCount(Simulation::Visibility::Id player, Simulation::Visibility::Id plot, Simulation::Visibility::Id radius, Simulation::Visibility::Id delta) {
     if (radius < 0 || !game_.map) return;
     const auto* center = game_.map->GetPlot(plot);
     if (!center) return;
     game_.map->IterateNeighbors(center->location.x, center->location.y, radius,
-        [&](const Map::Plot* neighbor) { ChangeRadiusPlot(player, delta, neighbor); });
+        [&](const GameCore::Map::IInstance::Plot* neighbor) { ChangeRadiusPlot(player, delta, neighbor); });
 }
 
 // Linux XP2 RVA 0x2bc5170
-void Manager::RevealAllPlots(Id player) {
+void Manager::RevealAllPlots(Simulation::Visibility::Id player) {
     if (!game_.map) return;
     const auto count = game_.map->GetPlotCount();
-    for (Index i = 0; i < count; ++i) {
+    for (Simulation::Visibility::Index i = 0; i < count; ++i) {
         if (const auto* plot = game_.map->GetPlot(i))
-            ChangeVisibilityCount(player, plot->index, 0, -1, false, false, -1, 1, no_source);
+            ChangeVisibilityCount(player, plot->index, 0, -1, false, false, -1, 1, Simulation::Visibility::no_source);
     }
 }
 
 // Linux XP2 RVA 0x2bc4ea0
-bool Manager::IsVisibleToAnyPlayer(Id plot) const {
-    for (Id player : game_.lists.alive)
+bool Manager::IsVisibleToAnyPlayer(Simulation::Visibility::Id plot) const {
+    for (Simulation::Visibility::Id player : game_.lists.alive)
         if (GetVisibility(player).GetVisibilityCount(plot) > 0) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2c91f40
-bool Manager::IsVisibleToAnyPlayer(Id x, Id y) const {
-    return IsVisibleToAnyPlayer(static_cast<Id>(linear(width_, {x, y})));
+bool Manager::IsVisibleToAnyPlayer(Simulation::Visibility::Id x, Simulation::Visibility::Id y) const {
+    return IsVisibleToAnyPlayer(static_cast<Simulation::Visibility::Id>(Simulation::Visibility::linear(width_, {x, y})));
 }
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace Simulation::Visibility {
 
 // Linux XP2 RVA 0x2a4fdb0
 void Builder::SetRevealed(Id player, Id plot, bool value) {
@@ -968,6 +992,10 @@ Id Builder::ChangeVisibilityCount(Id player, Id plot, Id delta) {
     view.ChangeGroupVisibilityCount(own, plot, delta);
     return view.ChangeGroupVisibilityCount(combined, plot, delta);
 }
+
+}
+
+namespace GameCore::Map::Player::Visibility {
 
 // XP2 pending 0x2bba740
 AutoVariableString Instance::toString() const {
@@ -1251,6 +1279,10 @@ AutoVariableString Manager::toString() const {
     ::xp2::unimplemented(0x2bc1430);
 }
 
+} // namespace GameCore::Map::Player::Visibility
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23a59a0
 const char* AdjustPlayerAllAlliancesProvideSharedVis::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALL_ALLIANCES_PROVIDE_SHARED_VIS"; }
 
@@ -1295,4 +1327,4 @@ void AllianceGrantSharedVis::Construct() {
     ::xp2::unimplemented(0x2597910);
 }
 
-} // namespace c6::visibility
+} // namespace GameEffects::Effects

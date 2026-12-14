@@ -10,25 +10,24 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
-using culture_operations::NationalParks;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
-    visibility::Manager sight{game};
-    harvest::World harvest{builder, sight};
-    terrain::Builder terrain{harvest, world};
-    components::XP2Context context;
-    components::XP2Game registry{context, [&](components::Group group, std::string_view name) -> components::Factory {
-        if (group == components::Group::game && name == "GameNationalParks")
-            return [this] { return NationalParks::CreateComponent(builder); };
-        return [] { return std::make_unique<components::Component>(); };
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world};
+    GameCore::XP2::Context::Instance context;
+    GameCore::XP2::Game::Instance registry{context, [&](Components::Group group, std::string_view name) -> Components::Factory {
+        if (group == Components::Group::game && name == "GameNationalParks")
+            return [this] { return GameCore::Game::NationalParks::CreateComponent(builder); };
+        return [] { return std::make_unique<Components::Component>(); };
     }};
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(1),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(1),
                       std::make_shared<ModifierObject>(2)};
     PlotUnit unit{0, 1, 0x10003}, subject{1, 1, 0x10003};
     PlotArguments args{};
@@ -36,7 +35,7 @@ struct Fixture : test::ConstructionFixture {
 
     Fixture() {
         registry.RegisterComponents();
-        check(!NationalParks::Get(registry) && !NationalParks::Edit(registry), "no manager before creation");
+        check(!GameCore::Game::NationalParks::Get(registry) && !GameCore::Game::NationalParks::Edit(registry), "no manager before creation");
         registry.CreateComponents();
         game.components = &registry;
         unit.operations.location = {6, 5};
@@ -52,16 +51,16 @@ struct Fixture : test::ConstructionFixture {
         gameplay.Initialize(77);
     }
 
-    NationalParks& parks() {
-        auto* manager = NationalParks::Edit(registry);
-        check(manager && NationalParks::Get(registry) == manager, "registered park read and write views");
+    GameCore::Game::NationalParks& parks() {
+        auto* manager = GameCore::Game::NationalParks::Edit(registry);
+        check(manager && GameCore::Game::NationalParks::Get(registry) == manager, "registered park read and write views");
         return *manager;
     }
 };
 
 void lifecycle() {
     Fixture f;
-    NationalParks separate{f.builder};
+    GameCore::Game::NationalParks separate{f.builder};
     check(!separate.game && separate.parks.empty(), "fresh manager");
     auto& parks = f.parks();
     check(&parks.world == &f.builder && !parks.game && !parks.GetCount(), "created component");
@@ -95,11 +94,11 @@ void lifecycle() {
 }
 
 void ranking() {
-    check(NationalParks::HigherAppeal({1, 2}, {0, -2}) && !NationalParks::HigherAppeal({1, -2}, {0, 2})
-          && !NationalParks::HigherAppeal({1, 2}, {0, 2}), "strict descending signed appeal");
+    check(GameCore::Game::NationalParks::HigherAppeal({1, 2}, {0, -2}) && !GameCore::Game::NationalParks::HigherAppeal({1, -2}, {0, 2})
+          && !GameCore::Game::NationalParks::HigherAppeal({1, 2}, {0, 2}), "strict descending signed appeal");
     Fixture f;
     auto& parks = f.parks();
-    const auto add_city = [&](unsigned id, PlotCoord location) -> found_city::Record& {
+    const auto add_city = [&](unsigned id, PlotCoord location) -> GameCore::City::Instance& {
         auto& list = f.cities.players.at(0).cities;
         auto& city = list.try_emplace(id, WorkerCityID{0, id}, f.grants.State(0).religion).first->second;
         city.identity.location = location;
@@ -129,22 +128,22 @@ void park_tourism() {
     auto& parks = f.parks();
     parks.DesignatePark(0, f.p->location);
     parks.ChangeTourismNationalParksModifier(0, 100);
-    c6::tourism::Rules rules{f.cities};
-    plot_yield::DistrictState district_state{1, true};
+    Simulation::Tourism::Rules rules{f.cities};
+    PlotYield::DistrictState district_state{1, true};
     DistrictYields district_yields{f.yields, district_state, *f.neighbor(1)};
-    c6::tourism::District district{district_yields, 7};
-    const c6::tourism::District* districts[]{&district};
-    c6::tourism::City city{f.city, rules, nullptr, districts};
+    Simulation::Tourism::District district{district_yields, 7};
+    const Simulation::Tourism::District* districts[]{&district};
+    Simulation::Tourism::City city{f.city, rules, nullptr, districts};
     city.ChangeNationalParkTourismModifier(50);
     check(city.GetNonreligiousTourism() == 31, "city tourism adds the local rate after the founder bonus");
     auto& culture = f.grants.State(0).culture;
-    civics::Major major{0, 0, culture};
-    civics::TourismWorld world{major, {}, 1};
+    Simulation::Civics::Major major{0, 0, culture};
+    Simulation::Civics::TourismWorld world{major, {}, 1};
     world.parks = &parks;
-    std::array<civics::TourismCity, 1> cities{civics::TourismCity{.live = &city}};
+    std::array<Simulation::Civics::TourismCity, 1> cities{Simulation::Civics::TourismCity{.live = &city}};
     world.cities = cities;
     culture.RecordTourism(world);
-    check(culture.locations == std::vector<civics::TourismLocation>{{f.neighbor(1)->index, 7}, {f.p->index, 16}},
+    check(culture.locations == std::vector<Simulation::Civics::TourismLocation>{{f.neighbor(1)->index, 7}, {f.p->index, 16}},
           "player records live city output before live parks");
     f.harvest.impassable_terrain.insert(0);
     f.harvest.OnTerrainOrFeatureChanged(*f.p);
@@ -152,19 +151,19 @@ void park_tourism() {
           "impassable terrain clears registered park and city tourism");
     culture.locations.clear();
     culture.RecordTourism(world);
-    check(culture.locations == std::vector<civics::TourismLocation>{{f.neighbor(1)->index, 7}}, "only live district tourism remains");
+    check(culture.locations == std::vector<Simulation::Civics::TourismLocation>{{f.neighbor(1)->index, 7}}, "only live district tourism remains");
 }
 
 void registration() {
     Fixture f;
     auto& parks = f.parks();
-    modifiers::RequirementSystem system;
+    GameEffects::RequirementSystem system;
     constexpr auto name = "REQUIREMENT_UNIT_PLOT_HAS_NATIONAL_PARK";
-    check(UnitPlotHasNationalPark::GetTypeName() == name && f.conditions.Register(system, 345, name),
+    check(GameEffects::Requirements::UnitPlotHasNationalPark::GetTypeName() == name && f.conditions.Register(system, 345, name),
           "stock requirement registered through plot conditions");
     {
         auto leaf = system.leaf_types.at(345).create();
-        check(std::dynamic_pointer_cast<UnitPlotHasNationalPark>(leaf) && parks.park_constructed.Empty() &&
+        check(std::dynamic_pointer_cast<GameEffects::Requirements::UnitPlotHasNationalPark>(leaf) && parks.park_constructed.Empty() &&
               parks.park_removed.Empty() && f.conditions.unit_moved.Empty(), "constructor has empty handles");
         check(leaf->Initialize(f.params) && !leaf->IsMet() && !parks.park_constructed.Empty() &&
               !parks.park_removed.Empty() && !f.conditions.unit_moved.Empty(), "all three subscriptions");
@@ -185,8 +184,8 @@ void distances() {
     f.plot.owner = 1;
     f.conditions.arguments = {};
     f.conditions.subject.plot = [&](const Object&) { return f.map.GetPlot(1, 1); };
-    UnitPlotHasNationalPark leaf(f.conditions);
-    check(leaf.Initialize(f.params) && leaf.Test() == Met, "default distance one includes foreign parks");
+    GameEffects::Requirements::UnitPlotHasNationalPark leaf(f.conditions);
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::Met, "default distance one includes foreign parks");
     bool found = false;
     leaf.VisitParkPlot(f.unit, *center, *center, found);
     check(!found, "outside park");
@@ -197,32 +196,32 @@ void distances() {
     check(found, "later non-match does not reset success");
     f.conditions.arguments = [&](const Parameters&) { return f.args; };
     f.args.same_owner = true;
-    check(leaf.OnInitialize(f.params) && leaf.Test() == NotMet, "same owner checks only in-range corners");
+    check(leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet, "same owner checks only in-range corners");
     f.plot.owner = 0;
-    check(leaf.Test() == Met, "current plot owner can differ from founder");
+    check(leaf.Test() == GameEffects::RequirementState::Met, "current plot owner can differ from founder");
     f.args.min_range_q8 = 2 * 256 + 128;
     f.args.max_range_q8 = 2 * 256 + 255;
-    check(leaf.OnInitialize(f.params) && leaf.Test() == Met, "inclusive second ring and fractional bounds");
+    check(leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::Met, "inclusive second ring and fractional bounds");
     found = false;
     leaf.VisitParkPlot(f.unit, *center, *f.p, found);
     check(!found, "below minimum");
     f.args.min_range_q8 = 258 * 256;
-    check(leaf.OnInitialize(f.params) && leaf.Test() == NotMet, "full signed bounds");
+    check(leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet, "full signed bounds");
     f.unit.operations.location = f.p->location;
     f.args.min_range_q8 = -1;
     f.args.max_range_q8 = 0;
-    check(leaf.OnInitialize(f.params) && leaf.Test() == Met, "zero-radius neighborhood includes center");
+    check(leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::Met, "zero-radius neighborhood includes center");
     f.args.max_range_q8 = -1;
-    check(leaf.OnInitialize(f.params) && leaf.Test() == NotMet, "reject negative maximum before unsigned iteration");
+    check(leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet, "reject negative maximum before unsigned iteration");
     f.args.max_range_q8 = 0;
-    check(leaf.OnInitialize(f.params) && leaf.Test() == Met, "restore zero radius");
+    check(leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::Met, "restore zero radius");
     f.game.game_attached = false;
-    check(leaf.Test() == NotMet, "unbound game");
+    check(leaf.Test() == GameEffects::RequirementState::NotMet, "unbound game");
     f.game.game_attached = true;
     f.unit.operations.location = PlotCoord::Default();
-    check(leaf.Test() == NotMet, "unit off map");
+    check(leaf.Test() == GameEffects::RequirementState::NotMet, "unit off map");
     f.conditions.unit = {};
-    check(leaf.Test() == NotMet, "missing context unit");
+    check(leaf.Test() == GameEffects::RequirementState::NotMet, "missing context unit");
 }
 
 void unit_movement() {
@@ -230,7 +229,7 @@ void unit_movement() {
     auto& parks = f.parks();
     f.harvest.parks = &parks;
     f.game.components = nullptr;
-    UnitPlotHasNationalPark leaf(f.conditions);
+    GameEffects::Requirements::UnitPlotHasNationalPark leaf(f.conditions);
     check(leaf.Initialize(f.params), "direct manager binding");
     parks.DesignatePark(0, f.p->location);
     check(leaf.IsMet(), "park present");
@@ -249,13 +248,13 @@ void unit_movement() {
     check(!leaf.IsMet(), "park invalidation ignores owner and location");
     coord = {6, 5};
     f.params.subject = f.params.context;
-    auto triggered = std::make_shared<Definition>();
+    auto triggered = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     triggered->triggered = true;
     f.params.definition = triggered;
     check(leaf.Initialize(f.params), "replace subscriptions");
     int notifications = 0;
-    leaf.GetOnStateChanged().Subscribe([&](const auto*, State, State next) {
-        check(next == MetOnce, "trigger state");
+    leaf.GetOnStateChanged().Subscribe([&](const auto*, GameEffects::RequirementState, GameEffects::RequirementState next) {
+        check(next == GameEffects::RequirementState::MetOnce, "trigger state");
         ++notifications;
     });
     f.conditions.unit_moved.Emit(f.unit, {}, {});

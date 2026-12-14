@@ -13,10 +13,10 @@
 #include <span>
 #include <vector>
 
-namespace c6::initialization { struct Initializer; struct GrantPlayer; }
-namespace c6::city_transfer { struct Roster; }
+namespace Simulation::Initialization { struct Initializer; struct GrantPlayer; }
+namespace Simulation::CityTransfer { struct Roster; }
 
-namespace c6 {
+namespace Simulation {
 
 struct ClimateFuel {
     std::int32_t power, co2_per_kwh;
@@ -28,12 +28,12 @@ struct ResourceClimate {
     std::map<std::int32_t, std::array<std::int32_t, 4>> reductions{};
     std::int32_t unit_percent = 50, speed_percent = 100;
     bool generating = false;
-    std::vector<ResourceConsumed> consumed{};
+    std::vector<GameCore::Game::Climate::ResourceConsumed> consumed{};
     std::array<std::int32_t, 4> co2_by_usage{};
     // Event 0x0d7c38a3, player, resource, original whole amount.
     std::function<void(std::int32_t, std::int32_t, std::int32_t)> report{};
 
-    const initialization::Initializer* roster = nullptr;
+    const Initialization::Initializer* roster = nullptr;
     [[nodiscard]] std::int32_t GetCO2GenerationReduction(std::int32_t player, std::int32_t usage) const;
     void ConsumeResource(std::int32_t player, std::int32_t resource, std::int32_t amount,
                          std::int32_t usage, bool major);
@@ -67,7 +67,7 @@ struct UnitFuel {
 struct UnitActivation {
     std::int32_t owner;
     ResourceClimate& climate;
-    std::map<movement::Id, UnitMaintenance> units{};
+    std::map<Simulation::Movement::Id, UnitMaintenance> units{};
     std::map<std::int32_t, UnitFuel> definitions{};
     std::vector<std::int32_t> demand{};
     std::int32_t max_reduction = 20;
@@ -76,11 +76,11 @@ struct UnitActivation {
     std::function<void(TurnUnit&, std::int32_t)> report_shortage{};
 
     [[nodiscard]] std::int32_t GetResourceDemandPerTurn(std::int32_t resource) const;
-    void DoTurnActivate(PlayerTurnManager&, PlayerResources&, const ResourceEffects&);
+    void DoTurnActivate(GameCore::Player::TurnManager&, GameCore::Player::Resources&, const ResourceEffects&);
 };
 
 struct AlertSight {
-    const Map& map;
+    const GameCore::Map::IInstance& map;
     // Resolve layer-zero occupants in plot order, including null entries.
     std::function<std::span<TurnUnit* const>(PlotCoord)> occupants;
     std::function<bool(std::int32_t, const TurnUnit&)> visible;
@@ -89,7 +89,7 @@ struct AlertSight {
 
 struct UnitStartActor {
     TurnUnit& unit;
-    skip_turn::Manager& operations;
+    GameCore::Unit::Operations::Manager& operations;
     bool can_promote = false, notify_needed = false;
     std::vector<std::int32_t> sight_plots{};
 
@@ -106,22 +106,22 @@ struct UnitStartActor {
 // The later start-of-turn pass shares the Unit, operation queue and healing
 // queries with movement and end-of-turn upkeep. Promotion type 0x2ba6e111.
 struct UnitStart {
-    std::map<movement::Id, UnitStartActor> actors{};
+    std::map<Simulation::Movement::Id, UnitStartActor> actors{};
     const AlertSight* sight = nullptr;
     std::function<bool(UnitStartActor&, std::uint32_t hash)> other_handler{};
     // Providers are required when reached. Create uses false and no arguments.
-    std::function<PromoteUnit*(std::int32_t owner)> find_promotion{}, create_promotion{};
-    std::function<void(std::int32_t owner, PromoteUnit&)> send_promotion{};
+    std::function<GameCore::Reporting::Notification::PromoteUnit*(std::int32_t owner)> find_promotion{}, create_promotion{};
+    std::function<void(std::int32_t owner, GameCore::Reporting::Notification::PromoteUnit&)> send_promotion{};
 
     // The live roster owns the visit order, queues and promotion flags.
     // Actors borrow the same units and supply operation services and healing queries.
-    initialization::GrantPlayer* roster = nullptr;
+    Initialization::GrantPlayer* roster = nullptr;
     TurnEffects* effects = nullptr;
-    void Bind(city_transfer::Roster&, TurnEffects&);
-    [[nodiscard]] const UnitStartActor& Actor(movement::Id) const;
+    void Bind(CityTransfer::Roster&, TurnEffects&);
+    [[nodiscard]] const UnitStartActor& Actor(Simulation::Movement::Id) const;
     void GetUnitCounts(bool human, UnitCounts&) const;
-    void TurnStartCheck(movement::Id);
-    void CheckPromoteNotification(movement::Id);
+    void TurnStartCheck(Simulation::Movement::Id);
+    void CheckPromoteNotification(Simulation::Movement::Id);
 };
 
-}  // namespace c6
+}  // namespace Simulation

@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 using SerializedRandom = std::array<unsigned char, 18>;
@@ -78,6 +78,10 @@ std::string hex_bytes(const std::string& bytes) {
 
 } // namespace
 
+}
+
+namespace GameCore {
+
 // Linux XP2 RVA 0x2d48c40
 Random::Random(bool) noexcept : resets(0) {}
 
@@ -143,23 +147,31 @@ void Random::SetSynchronous(bool synchronous) noexcept {
 
 // Linux XP2 RVA 0x2d48d60
 std::uint16_t Random::Get(std::uint16_t bound) noexcept {
-    const auto value = next_value(seed, bound);
+    const auto value = Simulation::next_value(seed, bound);
     ++calls;
     return value;
 }
+
+} // namespace GameCore
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2d4d050
 std::uint16_t ScopedRandom::Get(std::uint16_t bound) noexcept {
     return next_value(seed, bound);
 }
 
+}
+
+namespace GameCore {
+
 // Linux XP2 RVA 0x2d48a20
 void Random::Write(std::ostream& output) const {
-    SerializedRandom bytes{};
-    write_word(bytes, 0, 1);
-    write_word(bytes, 4, seed);
-    write_word(bytes, 8, calls);
-    write_word(bytes, 12, resets);
+    Simulation::SerializedRandom bytes{};
+    Simulation::write_word(bytes, 0, 1);
+    Simulation::write_word(bytes, 4, seed);
+    Simulation::write_word(bytes, 8, calls);
+    Simulation::write_word(bytes, 12, resets);
     bytes[16] = sync;
     if (!output.write(reinterpret_cast<const char*>(bytes.data()), bytes.size())) {
         throw std::ios_base::failure("could not write random state");
@@ -169,15 +181,15 @@ void Random::Write(std::ostream& output) const {
 // Linux XP2 RVA 0x2d48ab0
 void Random::Read(std::istream& input) {
     Reset(0);
-    (void)read_word(input); // Version is consumed but ignored.
-    seed = read_word(input);
-    calls = read_word(input);
-    resets = read_word(input);
-    sync = read_byte(input);
-    if (read_byte(input)) {
+    (void)Simulation::read_word(input); // Version is consumed but ignored.
+    seed = Simulation::read_word(input);
+    calls = Simulation::read_word(input);
+    resets = Simulation::read_word(input);
+    sync = Simulation::read_byte(input);
+    if (Simulation::read_byte(input)) {
         // XP2 creates a temporary vector and destroys it immediately.
-        const auto count = read_word(input);
-        for (std::uint32_t i = 0; i < count; ++i) (void)read_word(input);
+        const auto count = Simulation::read_word(input);
+        for (std::uint32_t i = 0; i < count; ++i) (void)Simulation::read_word(input);
     }
 }
 
@@ -193,7 +205,11 @@ std::ostream& operator<<(std::ostream& output, const Random& random) {
     return output;
 }
 
-void random_command(std::istream& input, std::ostream& output, std::array<Random, 4>& streams) {
+} // namespace GameCore
+
+namespace Simulation {
+
+void random_command(std::istream& input, std::ostream& output, std::array<GameCore::Random, 4>& streams) {
     const auto opcode = read_number(input, "op");
     const auto stream_index = read_number(input, "stream");
     const auto argument = read_number(input, "arg");
@@ -210,7 +226,7 @@ void random_command(std::istream& input, std::ostream& output, std::array<Random
         throw std::invalid_argument("unsupported random command opcode");
     }
 
-    Random state;
+    GameCore::Random state;
     if (opcode <= 6) {
         state.seed = supplied_seed;
         state.calls = supplied_calls;
@@ -276,9 +292,9 @@ void random_command(std::istream& input, std::ostream& output, std::array<Random
            << hex << '\n';
 }
 
-} // namespace c6
+} // namespace Simulation
 
-namespace c6 {
+namespace GameCore {
 
 // XP2 pending 0x2d48bb0
 AutoVariableString Random::toString() const {
@@ -407,4 +423,4 @@ void Random::ClearCallstacks() {
     ::xp2::unimplemented(0x2d48f50);
 }
 
-} // namespace c6
+} // namespace GameCore

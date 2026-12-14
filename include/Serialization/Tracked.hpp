@@ -5,7 +5,7 @@
 
 #include <optional>
 
-namespace c6::message_stream {
+namespace Simulation::MessageStream {
 
 // The stats stream borrows its raw value from Congress. Cache values own Q8
 // fields directly. Both have the same prefix before the recursive step list.
@@ -54,4 +54,4 @@ int ReadTracked(std::istream& in, Total& total, bool& includeSteps, Limit& minim
     return count;
 }
 
-} // namespace c6::message_stream
+} // namespace Simulation::MessageStream

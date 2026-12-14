@@ -6,13 +6,13 @@ namespace GameEffects::Requirements {
 
 class UnitDeathKilledBySpecificUnitType : public GameEffects::Requirements::ConstRequirement {
 public:
-    explicit UnitDeathKilledBySpecificUnitType(c6::modifiers::events::PlotEvents&);
+    explicit UnitDeathKilledBySpecificUnitType(Simulation::Modifiers::Events::PlotEvents&);
     ~UnitDeathKilledBySpecificUnitType() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool OnInitialize(const c6::requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 private:
-    c6::modifiers::events::PlotEvents& data_;
+    Simulation::Modifiers::Events::PlotEvents& data_;
 };
 
 } // namespace GameEffects::Requirements

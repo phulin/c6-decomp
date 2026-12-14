@@ -24,37 +24,37 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::History;
+namespace init = Simulation::Initialization;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
-struct Fixture : test::ConstructionFixture {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     VariantKeys keys;
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{5};
-    diplomacy::PlayerDiplomacy players[5];
-    requirements::RelationQueries queries{relations, processor.turn, {},
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{5};
+    GameCore::Player::Diplomacy players[5];
+    Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
-    Manager history{ages, lookup, queries};
-    const std::vector<Moment>& list = history.GetMomentList();
-    init::GameSignals& signals = game.GetSignals();
-    plot_yield::DistrictState center{0, true};
+    GameCore::Game::History::Manager history{ages, lookup, queries};
+    const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
+    GameCore::Game::Signals& signals = game.GetSignals();
+    PlotYield::DistrictState center{0, true};
     Fixture() {
         config.eras = {{1001, 1}, {1002, 0}, {1003, 2}, {1004, 1}};
         config.start_era = 1002;
         game.allocation = {2, 1, 0, 3, 4};
         for (Id id : game.allocation) {
             game.players[id].id = id;
-            config.slots[id].level = id == 4 ? contact::minor : init::major;
+            config.slots[id].level = id == 4 ? Contact::minor : init::major;
             processor.players[id].valid = processor.players[id].alive = true;
             players[id].player = id;
             relations.players[id] = &players[id];
@@ -63,7 +63,7 @@ struct Fixture : test::ConstructionFixture {
         processor.turn = 12;
         ages.Reset();
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         gameplay.Initialize(1717);
         map_rng.Initialize(9191);
@@ -76,7 +76,7 @@ struct Fixture : test::ConstructionFixture {
     void define(std::initializer_list<Hash> types) {
         for (auto type : types) history.definitions[type].era_score = 1;
     }
-    const Map::Plot* set_city(PlotCoord where, Id owner, Hash id) {
+    const GameCore::Map::IInstance::Plot* set_city(PlotCoord where, Id owner, Hash id) {
         const auto* point = map.GetPlot(where);
         auto& tile = yields.plots.at(point->index);
         tile.owner = owner;
@@ -90,9 +90,9 @@ namespace listener_signatures {
 using namespace GameCore;
 
 template<class Signature, class Slot = Signature>
-void function_slot(c6::history::Manager& manager) {
+void function_slot(GameCore::Game::History::Manager& manager) {
     Message::Signal<Signature> signal;
-    Dispatcher dispatcher{manager};
+    GameCore::Game::History::IHistoricMomentDispatcher dispatcher{manager};
     std::function<Slot> slot = [](const auto&...) {};
     dispatcher.Listen(signal, slot);
     check(signal.GetSubscriptionCount() == 1, "function subscription");
@@ -101,11 +101,11 @@ void function_slot(c6::history::Manager& manager) {
 }
 
 template<class Signature>
-void closure(c6::history::Manager& manager) {
+void closure(GameCore::Game::History::Manager& manager) {
     Message::Signal<Signature> signal;
     std::weak_ptr<int> captured;
     {
-        Dispatcher dispatcher{manager};
+        GameCore::Game::History::IHistoricMomentDispatcher dispatcher{manager};
         auto state = std::make_shared<int>(0);
         captured = state;
         dispatcher.Listen(signal, [state = std::move(state)](const auto&...) { ++*state; });
@@ -114,7 +114,7 @@ void closure(c6::history::Manager& manager) {
     check(signal.GetSubscriptionCount() == 0 && captured.expired(), "closure destruction");
 }
 
-void all(c6::history::Manager& manager) {
+void all(GameCore::Game::History::Manager& manager) {
     function_slot<void(GameCore::Unit::Instance*, HeroClassTypes)>(manager);
     function_slot<void(PlayerTypes, ResourceTypes)>(manager);
     function_slot<void(PlayerTypes, ReligionTypes, BeliefTypes)>(manager);
@@ -169,7 +169,7 @@ void dispatcher_listeners() {
     std::vector<int> calls;
     auto unrelated = built.Subscribe([&](Instance*, bool) { calls.push_back(-1); });
     {
-        Dispatcher dispatcher{f.history};
+        GameCore::Game::History::IHistoricMomentDispatcher dispatcher{f.history};
         std::function<void(const Instance*, bool)> slot = [&](const Instance* city, bool transfer) {
             check(city == &f.city && transfer, "const adaptation preserves arguments");
             calls.push_back(1);
@@ -178,7 +178,7 @@ void dispatcher_listeners() {
         slot = {};
         dispatcher.Listen(event, [&](GameCore::RandomEventTypes) { calls.push_back(2); });
         dispatcher.Listen(built, [&](Instance*, bool) { calls.push_back(3); });
-        Dispatcher snapshot = dispatcher;
+        GameCore::Game::History::IHistoricMomentDispatcher snapshot = dispatcher;
         snapshot.Shutdown();
         built.Dispatch(&f.city, true);
         event.Dispatch(GameCore::RandomEventTypes{});
@@ -193,7 +193,7 @@ void dispatcher_listeners() {
     built.Dispatch(&f.city, true);
     check(calls == std::vector<int>{-1, 1, 3, 2, -1, 4, -1}, "dispatcher destruction after reuse");
     std::vector<int> released;
-    Dispatcher ordered{f.history};
+    GameCore::Game::History::IHistoricMomentDispatcher ordered{f.history};
     for (int i = 0; i < 5; ++i) {
         auto release = std::shared_ptr<void>(nullptr, [&, i](void*) { released.push_back(i); });
         ordered.Listen(event, [release](GameCore::RandomEventTypes) {});
@@ -206,12 +206,12 @@ void dispatcher_listeners() {
 
 void moments() {
     Fixture f;
-    Moment empty;
+    GameCore::Game::History::Moment empty;
     check(empty.GetType() == UINT32_MAX && empty.GetActingPlayerID() == -1 &&
           empty.GetActionPlot() == init::invalid && empty.GetTurn() == -1 && empty.GetGameEra() == -1 &&
           empty.GetID() == -1 && !empty.era_score && !empty.commemorated && empty.extra.empty() &&
           empty.GetCityName().empty(), "default fields");
-    Moment m(55, 1, {3, 4});
+    GameCore::Game::History::Moment m(55, 1, {3, 4});
     check(m.GetType() == 55 && m.GetActingPlayerID() == 1 && m.GetActionPlot() == PlotCoord{3, 4} &&
           m.GetID() == -1 && m.GetGameEra() == -1 && m.GetTurn() == -1, "event fields");
     m.SetID(13);
@@ -249,7 +249,7 @@ void recording() {
     check(h.GetEraScore(42, 0) == INT32_MIN + 1, "score wraps");
     rule.era_score = 3;
     f.set_city(f.city.GetLocation(), 0, 42);
-    Moment m(42, 0, f.city.GetLocation());
+    GameCore::Game::History::Moment m(42, 0, f.city.GetLocation());
     m.SetExtraData(46, 1);
     h.Initialize(f.keys);
     check(f.keys == VariantKeys{{0xa63970dd, {}}, {0x68081e66, {}}} &&
@@ -277,7 +277,7 @@ void recording() {
           "stored independent copy");
     remove();
     h.report = {};
-    Dispatcher dispatcher{h};
+    GameCore::Game::History::IHistoricMomentDispatcher dispatcher{h};
     check(dispatcher.HasMoment(42, -1) && dispatcher.HasMoment(42, 0) &&
           !dispatcher.HasMoment(42, 1) && !dispatcher.HasMoment(41, 0) &&
           dispatcher.HasMomentWithData(42, 46, 1, -1) && dispatcher.HasMomentWithData(42, 55, -1, 0) &&
@@ -296,7 +296,7 @@ void recording() {
     dispatcher.HandleMoment(m);
     check(m.id == 1 && m.city_name == "Elsewhere" && f.list[1].era_score == -3 &&
           f.scores.GetPlayerCurrentScore(0) == 5 && log == "MRSC", "negative score only stored");
-    Moment blank(42, 0, init::invalid);
+    GameCore::Game::History::Moment blank(42, 0, init::invalid);
     rule.era_score.reset();
     dispatcher.HandleMoment(blank);
     check(blank.id == 2 && blank.era_score == 0 && !dispatcher.HasMomentWithActionPlot(42, init::invalid, 0),
@@ -319,20 +319,20 @@ void rejection() {
     auto& h = f.history;
     auto& rule = h.definitions[42];
     rule.era_score = 1;
-    Moment m(42, 0, {3, 3});
+    GameCore::Game::History::Moment m(42, 0, {3, 3});
     f.game.capability_manager = nullptr;
     h.HandleMoment(m);
     f.game.capability_manager = &f.caps;
-    f.caps.Initialize(capabilities::Rules{{subscription_capability}});
+    f.caps.Initialize(Capabilities::Rules{{subscription_capability}});
     h.SubscribeToSignals();
     check(!f.signals.players_met.Empty(), "subscription gate independent");
     h.HandleMoment(m);
-    f.caps.Initialize(capabilities::Rules{{capability}});
+    f.caps.Initialize(Capabilities::Rules{{capability}});
     h.UnsubscribeFromSignals();
     check(!f.signals.players_met.Empty(), "unsubscribe capability gate");
-    f.caps.Initialize(capabilities::Rules{{subscription_capability}});
+    f.caps.Initialize(Capabilities::Rules{{subscription_capability}});
     h.UnsubscribeFromSignals();
-    f.caps.Initialize(capabilities::Rules{{capability}});
+    f.caps.Initialize(Capabilities::Rules{{capability}});
     h.SubscribeToSignals();
     check(f.signals.players_met.Empty(), "record permission alone does not subscribe");
     m.actor = -1;
@@ -341,7 +341,7 @@ void rejection() {
     h.HandleMoment(m);
     m.actor = 0;
     f.game.game_attached = false;
-    Dispatcher{h}.HandleMoment(m);
+    GameCore::Game::History::IHistoricMomentDispatcher{h}.HandleMoment(m);
     h.HandleMoment(m);
     f.game.game_attached = true;
     m.type = 12;
@@ -370,10 +370,10 @@ void rejection() {
     f.people.economic = Economic(150);
     h.HandleMoment(m);
     check(!m.id, "inclusive bounds and start before obsolete");
-    Moment other(42, 1, init::invalid);
+    GameCore::Game::History::Moment other(42, 1, init::invalid);
     h.HandleMoment(other);
     f.game.SetCurrentGameTurn(15);
-    Moment retry(42, 0, {1, 1});
+    GameCore::Game::History::Moment retry(42, 0, {1, 1});
     h.HandleMoment(retry);
     check(other.id == 1 && retry.id == -1 && f.list.size() == 2, "cooldown includes scaled boundary");
     f.game.SetCurrentGameTurn(16);
@@ -388,7 +388,7 @@ void rejection() {
 void person_moment() {
     Fixture f;
     f.define({0x3434e197});
-    great_people::GreatGrants grants{f.grants, f.ages, f.defs};
+    GreatPeople::GreatGrants grants{f.grants, f.ages, f.defs};
     f.people.classes.resize(1);
     f.people.eras = {{0, 1}};
     f.people.individuals = {{0, 0}};
@@ -474,13 +474,13 @@ void founding_and_diplomacy() {
     check(f.list.size() == 3 && f.list[2].type == 0xfbadad05 &&
           f.list[2].GetExtraData(other_player) == 1 && f.list[2].GetExtraData(0xe902fdb8) == INT32_MIN,
           "war filters and signed type payload");
-    influence::EnvoyOrders orders{f.relations};
+    Influence::EnvoyOrders orders{f.relations};
     orders.BindGame(f.game);
-    influence::PlayerInfluence pools[5];
-    dismissal_commands::Player levies[5];
+    GameCore::Player::Influence pools[5];
+    DismissalCommands::Player levies[5];
     orders.alive = {0, 1, 4};
     for (Id id : orders.alive)
-        orders.players.try_emplace(id, pools[id], levies[id], id == 4 ? influence::Kind::minor : influence::Kind::major);
+        orders.players.try_emplace(id, pools[id], levies[id], id == 4 ? Influence::Kind::minor : Influence::Kind::major);
     levies[4].suzerain = 0;
     orders.players.at(4).suzerain_changes = 1;
     f.signals.gave_influence_token.Emit(0, 4, 3, -1, false);
@@ -504,7 +504,7 @@ void villages() {
     auto& unit = f.grants.State(1).units.try_emplace(7, 1, 3, 7u).first->second;
     unit.operations.location = {5, 5};
     f.game.players[1].era = 3;
-    const village::Plot plot{{8, 9}, 2};
+    const Village::Plot plot{{8, 9}, 2};
     h.hidden_hut_subtypes.insert(4);
     auto units = h.SubscribeUnitTriggerGoodyHut();
     auto plots = h.SubscribePlotTriggerGoodyHut();
@@ -525,29 +525,29 @@ void villages() {
 }
 
 void registry() {
-    struct Health : combat::HealthEffects {
-        void Kill(combat::MeleeUnit&, bool, Id) override { throw std::logic_error("unexpected death"); }
-        void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-        bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-        void ClearOperations(combat::MeleeUnit&) override {}
-        void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    struct Health : Combat::HealthEffects {
+        void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::logic_error("unexpected death"); }
+        void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+        bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+        void ClearOperations(Combat::MeleeUnit&) override {}
+        void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
     } health;
     Fixture f;
     auto& s = f.signals;
     auto& r = f.religions;
-    great_people::GreatGrants grants{f.grants, f.ages, f.defs};
+    GreatPeople::GreatGrants grants{f.grants, f.ages, f.defs};
     f.people.grants = &grants;
     const ProjectDefinition projects[] = {{"PROJECT_LAUNCH_MARS_BASE"}};
     f.people.projects = projects;
     ResourceClimate fuel;
-    unit_pillage::World roads{f.builder, health};
-    builder::Routes routes{roads, fuel};
-    routes.definitions = {{init::MakeHash("ROUTE_RAILROAD"), 2}};
+    UnitPillage::World roads{f.builder, health};
+    GameCore::Map::Route::Builder routes{roads, fuel};
+    routes.definitions = {{GameCore::Utilities::MakeHash("ROUTE_RAILROAD"), 2}};
     s.routes = &routes;
-    congress::Manager congress;
-    diplomacy::Manager diplomacy;
-    emergency::Events events;
-    emergency::Manager emergencies{congress, diplomacy};
+    GameCore::Congress::Manager congress;
+    GameCore::Diplomacy::Manager diplomacy;
+    Emergency::Events events;
+    GameCore::Emergency::Manager emergencies{congress, diplomacy};
     emergencies.Initialize(&events);
     f.history.emergencies = &emergencies;
 
@@ -588,7 +588,7 @@ void artifacts() {
     f.define({0x2e88a3fe, 0x5fcb8a95, 0xe7e0eed9});
     auto& a = f.grants.State(0).units.try_emplace(3, 0, 5, 3u).first->second;
     auto& b = f.grants.State(1).units.try_emplace(4, 1, 5, 4u).first->second;
-    ArtifactExtracted d{{f.history}};
+    GameCore::Game::History::ArtifactExtracted d{{f.history}};
     check(d.Initialize(), "subscribe artifact extraction");
     d.OnSignal(nullptr, f.p, 3);
     d.OnSignal(&a, nullptr, 3);
@@ -610,20 +610,20 @@ void artifacts() {
 }
 
 void diplomacy_moments() {
-    congress::Manager session;
-    diplomacy::Manager diplomacy;
-    emergency::Events events;
-    emergency::Manager emergencies{session, diplomacy};
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
+    Emergency::Events events;
+    GameCore::Emergency::Manager emergencies{session, diplomacy};
     emergencies.Initialize(&events);
     Fixture f;
     f.history.emergencies = &emergencies;
     f.define({0x9e189648, 0xf9ee0474, 0xcf65d1f0, 0xb39b130d, 0xbfe65695});
-    CongressDispatchers d{{f.history}};
+    GameCore::Game::History::WorldCongressResolutionVoteSuccessful d{{f.history}};
     check(d.InitializeVictoryPoints() && d.InitializeEmergencies() && d.InitializeBids() &&
           d.InitializeVotes(), "Congress and emergency registrations");
     auto& player = session.players[1];
     player.id = 1;
-    stats::Stats stats{f.grants.State(1).treasury, player};
+    GameCore::Player::Stats stats{f.grants.State(1).treasury, player};
     stats.game_signals = &f.signals;
     d.OnVictoryPoints(-1, 1, true);
     d.OnVictoryPoints(1, 0, true);
@@ -656,7 +656,7 @@ void diplomacy_moments() {
     check(f.list.size() == 4 && f.list[3].type == 0xcf65d1f0 && f.list[3].actor == 0 &&
           f.list[3].GetExtraData(0x895f2b5e) == 7 && f.list[3].GetExtraData(other_player) == -1,
           "incomplete goals reward the target");
-    congress::Resolution proposal(13), another(14);
+    GameCore::Congress::Resolution proposal(13), another(14);
     d.OnSuccessfulBid(session, proposal, -1);
     f.signals.resolution_bid_successful.Emit(session, proposal, 1);
     d.OnSuccessfulBid(session, another, 1);
@@ -686,11 +686,11 @@ void advances() {
     Fixture f;
     f.define({0xfb62d79e, 0x3abaa94e, 0x7447ad7c, 0xd715f5a7});
     f.game.lists.ever_alive = {0, 1};
-    city_transfer::World transfers{f.cities};
-    city_transfer::Player a{transfers, 0}, b{transfers, 1};
-    city_transfer::Roster ra{a}, rb{b};
-    congress::Player ca, cb;
-    stats::Stats sa{ra.grants.treasury, ca, {}, {}, {}}, sb{rb.grants.treasury, cb, {}, {}, {}};
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player a{transfers, 0}, b{transfers, 1};
+    CityTransfer::Roster ra{a}, rb{b};
+    GameCore::Player::Congress ca, cb;
+    GameCore::Player::Stats sa{ra.grants.treasury, ca, {}, {}, {}}, sb{rb.grants.treasury, cb, {}, {}, {}};
     sa.Initialize(ra.grants, false);
     sb.Initialize(rb.grants, false);
     ra.grants.statistics = &sa;
@@ -703,7 +703,7 @@ void advances() {
     f.culture.eras = {{1, {}}, {0, {2}}, {2, {0, 1}}};
     ra.grants.techs.acquired = {true, false, true};
     rb.grants.culture.acquired = {false, true, true};
-    EraDispatchers e{{f.history}};
+    GameCore::Game::History::GovernmentEnactedMomentDispatcher e{{f.history}};
     check(e.InitializeCivics() && e.InitializeTechnologies(), "register advances");
     e.OnTechCompleted(-1, 0);
     e.OnTechCompleted(0, -1);
@@ -737,7 +737,7 @@ void ages_and_governments() {
     f.game.lists.majors = {1, 0, 3, 2};
     f.ages.golden[1] = f.ages.golden[0] = f.ages.dark[3] = true;
     f.ages.choices[1].remaining = 2;
-    EraDispatchers e{{f.history}};
+    GameCore::Game::History::GovernmentEnactedMomentDispatcher e{{f.history}};
     check(e.InitializeEraChanges(), "register era changes");
     e.OnGameEraChanged(-1, 1);
     check(f.list.empty(), "starting era skipped");
@@ -746,8 +746,8 @@ void ages_and_governments() {
           f.list[1].type == 0xad90e893 && f.list[2].type == 0xd63056d1 &&
           f.list[3].type == 0x4c7db4e5 && f.list[3].GetExtraData(player_era) == 2,
           "heroic, golden, dark and normal in living major order");
-    const std::array tiers{init::MakeHash("Tier2"), init::MakeHash("Tier3"), init::MakeHash("Tier4"),
-                           init::MakeHash("Tier1"), init::MakeHash("Other")};
+    const std::array tiers{GameCore::Utilities::MakeHash("Tier2"), GameCore::Utilities::MakeHash("Tier3"), GameCore::Utilities::MakeHash("Tier4"),
+                           GameCore::Utilities::MakeHash("Tier1"), GameCore::Utilities::MakeHash("Other")};
     f.history.government_tier_hashes = tiers;
     f.policies.governments.resize(5);
     for (Id i = 0; i < 5; ++i) f.policies.governments[i].tier = i;
@@ -789,26 +789,26 @@ void contacts() {
     f.game.game_attached = true;
     check(f.list.empty(), "missing player, minor, world builder and detached");
     auto remove = h.SubscribePlayersMet();
-    diplomacy::Manager sessions;
-    contact::Manager contacts{f.game, f.relations, sessions, 4};
-    contacts.Meet(0, 2, nullptr, visibility::no_source);
-    contacts.Meet(0, 2, nullptr, visibility::no_source);
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, f.relations, sessions, 4};
+    contacts.Meet(0, 2, nullptr, Visibility::no_source);
+    contacts.Meet(0, 2, nullptr, Visibility::no_source);
     check(f.list.size() == 2 && f.list[0].actor == 0 && f.list[1].actor == 2 &&
           f.list[0].type == 0x30a05382 && f.list[1].type == 0x30a05382 &&
           f.list[0].GetExtraData(other_player) == 2 && f.list[1].GetExtraData(other_player) == 0 &&
           !f.list[0].location.IsValid(), "mutual ordinary contact in signal order");
     remove();
-    contacts.Meet(1, 2, nullptr, visibility::no_source);
-    contacts.Meet(1, 3, nullptr, visibility::no_source);
-    contacts.Meet(0, 3, nullptr, visibility::no_source);
+    contacts.Meet(1, 2, nullptr, Visibility::no_source);
+    contacts.Meet(1, 3, nullptr, Visibility::no_source);
+    contacts.Meet(0, 3, nullptr, Visibility::no_source);
     check(f.list.size() == 2, "unsubscribed contact");
     h.SubscribeToSignals();
-    contacts.Meet(1, 0, nullptr, visibility::no_source);
+    contacts.Meet(1, 0, nullptr, Visibility::no_source);
     check(f.list.size() == 4 && f.list[2].type == 0xca271f14 && f.list[3].type == 0xca271f14 &&
           f.list[2].actor == 1 && f.list[3].actor == 0, "both first to meet every major");
     h.OnPlayersMet(2, 0);
     check(f.list[4].type == 0x30a05382 && f.list[5].type == 0x3cf13636, "second actor only complete");
-    contacts.Meet(2, 3, nullptr, visibility::no_source);
+    contacts.Meet(2, 3, nullptr, Visibility::no_source);
     check(f.list[6].type == 0x3cf13636 && f.list[7].type == 0x3cf13636 &&
           f.scores.GetPlayerCurrentScore(0) == 3 && f.scores.GetPlayerCurrentScore(3) == 1,
           "third party complete, subsequent pair receives later award");
@@ -836,14 +836,14 @@ void camps() {
     const auto* owned = f.set_city({5, 6}, 0, 42);
     const auto* foreign = f.set_city({7, 6}, 1, 3);
     const auto* farther = f.set_city({12, 6}, 0, 21);
-    NotificationTarget result;
+    GameCore::Player::ComponentID result;
     h.VisitCampNeighbor(nullptr, 0, result);
     h.VisitCampNeighbor(foreign, 0, result);
     h.VisitCampNeighbor(f.p, 0, result);
     check(result.IsInvalid(), "only own city qualifies");
     h.VisitCampNeighbor(owned, 0, result);
     h.VisitCampNeighbor(farther, 0, result);
-    check(result == NotificationTarget{0, 2, 42}, "first qualifying city retained");
+    check(result == GameCore::Player::ComponentID{0, 2, 42}, "first qualifying city retained");
     auto remove = h.SubscribeImprovementDestroyedByUnit();
     f.signals.improvement_destroyed_by_unit.Emit(0, &unit);
     check(f.list.size() == 1 && f.list[0].type == 0xcc33031a &&
@@ -866,13 +866,13 @@ void camps() {
     check(f.list.size() == 4 && f.list.back().type == 0xe1a9060b, "no map still awards remote camp");
     f.game.map = &f.map;
 
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.builder, sight};
-    relics::Rules rules;
-    relics::Culture culture{f.gameplay, rules};
-    archaeology::World archaeology{harvest, culture, 7};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    Relics::Rules rules;
+    Relics::Culture culture{f.gameplay, rules};
+    GameCore::Game::Archaeology archaeology{harvest, culture, 7};
     archaeology.live_history = &h;
-    const archaeology::Site sites[]{{f.p->index, 100, 0}};
+    const Archaeology::Site sites[]{{f.p->index, 100, 0}};
     archaeology.TrackPlayerUsage(sites, 1);
     check(archaeology.GetPlayerCount(0) == 1, "archaeology sees recorded camp");
     f.verify_rng();
@@ -903,7 +903,7 @@ void levies() {
     f.signals.player_levy_military.Emit(0, 4);
     check(f.list.size() == 1 && f.list[0].type == 0x607c613f && f.list[0].actor == 0 &&
           f.list[0].location == capital.GetLocation() && f.list[0].city_name == "South" &&
-          f.list[0].extra == decltype(Moment::extra){{city_state, 4}}, "ordinary levy with capital name");
+          f.list[0].extra == decltype(GameCore::Game::History::Moment::extra){{city_state, 4}}, "ordinary levy with capital name");
     const auto* near = f.set_city({6, 6}, 1, 31);
     const auto* far = f.set_city({11, 6}, 2, 32);
     const auto* minor = f.set_city({7, 6}, 4, 33);
@@ -920,7 +920,7 @@ void levies() {
     check(enemy == 2, "later enemy overwrites first");
     h.OnPlayerLevyMilitary(0, 4);
     check(f.list.back().type == 0x34484989 && f.list.back().extra ==
-          decltype(Moment::extra){{city_state, 4}, {other_player, 2}}, "last major through radius six");
+          decltype(GameCore::Game::History::Moment::extra){{city_state, 4}, {other_player, 2}}, "last major through radius six");
     f.processor.players[2].alive = false;
     h.OnPlayerLevyMilitary(0, 4);
     remove();
@@ -935,16 +935,16 @@ void buildings() {
     auto& h = f.history;
     f.define({0xd26a4edd, 0xd455d571, 0x79fff832, 0x9376f9e6, 0x64f5cebf, 0xe749e024, 0xb7bfa65c});
     std::array<BuildingDefinition, 6> rows{};
-    rows[0].rules.type_hash = init::MakeHash("BUILDING_AIRPORT");
-    rows[1].rules.type_hash = init::MakeHash("BUILDING_MILITARY_ACADEMY");
-    rows[2].rules.type_hash = init::MakeHash("BUILDING_STADIUM");
-    rows[3].rules.type_hash = init::MakeHash("BUILDING_AQUATICS_CENTER");
+    rows[0].rules.type_hash = GameCore::Utilities::MakeHash("BUILDING_AIRPORT");
+    rows[1].rules.type_hash = GameCore::Utilities::MakeHash("BUILDING_MILITARY_ACADEMY");
+    rows[2].rules.type_hash = GameCore::Utilities::MakeHash("BUILDING_STADIUM");
+    rows[3].rules.type_hash = GameCore::Utilities::MakeHash("BUILDING_AQUATICS_CENTER");
     f.signals.buildings = rows;
-    f.defs.districts = {{plot_yield::city_center}, {init::MakeHash("DISTRICT_ENCAMPMENT")},
-        {init::MakeHash("DISTRICT_AERODROME")}, {init::MakeHash("DISTRICT_WATER_ENTERTAINMENT_COMPLEX")},
-        {init::MakeHash("DISTRICT_ENTERTAINMENT_COMPLEX")}, {34567}};
+    f.defs.districts = {{PlotYield::city_center}, {GameCore::Utilities::MakeHash("DISTRICT_ENCAMPMENT")},
+        {GameCore::Utilities::MakeHash("DISTRICT_AERODROME")}, {GameCore::Utilities::MakeHash("DISTRICT_WATER_ENTERTAINMENT_COMPLEX")},
+        {GameCore::Utilities::MakeHash("DISTRICT_ENTERTAINMENT_COMPLEX")}, {34567}};
     f.defs.districts[2].replaced_by = {5};
-    plot_yield::DistrictState airport{5}, academy{1, true}, stadium{4, true}, aquatics{3, true};
+    PlotYield::DistrictState airport{5}, academy{1, true}, stadium{4, true}, aquatics{3, true};
     f.city.plot_state.districts = {&airport, &academy, &stadium, &aquatics};
     f.set_city(f.city.GetLocation(), 0, 42);
     const auto same = h.same_or_replacement;
@@ -956,7 +956,7 @@ void buildings() {
         seen.push_back(requested);
         return same(defs, built, requested);
     };
-    BuildingConstructedMomentDispatcher d{{h}};
+    GameCore::Game::History::BuildingConstructedMomentDispatcher d{{h}};
     f.game.game_attached = false;
     check(d.Initialize() && f.signals.building_constructed.Empty(), "no subscription when detached");
     f.game.game_attached = true;

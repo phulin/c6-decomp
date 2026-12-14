@@ -26,7 +26,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace c6::found_city {
+namespace Simulation::FoundCity {
 namespace {
 
 Id add(Id a, Id b) {
@@ -35,14 +35,18 @@ Id add(Id a, Id b) {
 
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // The single message handle unsubscribes on destruction.
 // Linux XP2 RVA 0x28870b0
 EventManager::~EventManager() { Uninitialize(); }
 
 // Linux XP2 RVA 0x28870c0
-void EventManager::Initialize(Record& city, initialization::GameSignals& signals) {
+void EventManager::Initialize(Instance& city, GameCore::Game::Signals& signals) {
     parent = &city;
-    auto next = signals.resource_traded.Subscribe([this](Id type, WorkerCityID from, WorkerCityID to) {
+    auto next = signals.resource_traded.Subscribe([this](Simulation::FoundCity::Id type, Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
         OnResourceTraded(type, from, to);
     });
     Uninitialize();
@@ -56,7 +60,11 @@ void EventManager::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x2887180
-void EventManager::OnResourceTraded(Id, const WorkerCityID&, const WorkerCityID&) {}
+void EventManager::OnResourceTraded(Simulation::FoundCity::Id, const Simulation::WorkerCityID&, const Simulation::WorkerCityID&) {}
+
+} // namespace GameCore::City
+
+namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x288cb70
 IInstance::IInstance() : key{0, UINT32_MAX}, identity{city, 0, PlotCoord::Default(), 0, 0, 0} {}
@@ -64,45 +72,57 @@ IInstance::IInstance() : key{0, UINT32_MAX}, identity{city, 0, PlotCoord::Defaul
 // Linux XP2 RVA 0x286d0b0
 CInstance::CInstance() { queue.effects.delayed_death = false; }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28c66b0
-CityResources::CityResources(const WorkerCityID& key, const std::optional<CityYields>& yields)
+Resources::Resources(const Simulation::WorkerCityID& key, const std::optional<Simulation::CityYields>& yields)
     : city(key), rates(yields) {}
 
 // Linux XP2 RVA 0x1fe4890
-CityBuildQueue& Record::EditBuildQueue() { MarkEdited(&queue); return queue; }
+BuildQueue& Instance::EditBuildQueue() { MarkEdited(&queue); return queue; }
 
 // Linux XP2 RVA 0x24200c0
-CityDistricts& Record::EditDistricts() { MarkEdited(&districts); return districts; }
+Simulation::FoundCity::CityDistricts& Instance::EditDistricts() { MarkEdited(&districts); return districts; }
 
 // Linux XP2 RVA 0x2898730
-DistrictWork* Record::EditDistrict() {
+Simulation::DistrictWork* Instance::EditDistrict() {
     auto* roster = EditDistricts().production;
     return roster ? roster->EditDistrictAt(GetLocation()) : nullptr;
 }
 
 // Linux XP2 RVA 0x2420430
-religion::CityReligion& Record::EditReligion() { MarkEdited(&faith); return faith; }
+Religion& Instance::EditReligion() { MarkEdited(&faith); return faith; }
 
 // Linux XP2 RVA 0x2420510
-trade::CityTrade& Record::EditTrade() { MarkEdited(&trade); return trade; }
+Trade& Instance::EditTrade() { MarkEdited(&trade); return trade; }
 
 // Linux XP2 RVA 0x2428490
-identity::CulturalIdentity& Record::EditCulturalIdentity() { return identity; }
+CulturalIdentity& Instance::EditCulturalIdentity() { return identity; }
 
 // Linux XP2 RVA 0x242b310
-CityPower& Record::EditPower() { MarkEdited(&turn.power); return turn.power; }
+Power& Instance::EditPower() { MarkEdited(&turn.power); return turn.power; }
+
+} // namespace GameCore::City
+
+namespace GameCore::Rules::Placement {
 
 // Linux XP2 RVA 0x2bf1080
-void ExpelOptions::SetExpeller(NotificationTarget target) { expeller = target; }
+void ExpelOptions::SetExpeller(GameCore::Player::ComponentID target) { expeller = target; }
 
 // Linux XP2 RVA 0x2bf1090
-void ExpelOptions::SetFailureAction(Id action) { mode = action; }
+void ExpelOptions::SetFailureAction(Simulation::FoundCity::Id action) { mode = action; }
+
+} // namespace GameCore::Rules::Placement
+
+namespace GameCore::City {
 
 // Local convenience for standalone callers that supply a pre-initialized city.
-Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initialization::GameSignals* signals)
-    : Record(key, player, CityConstruction{}) {
+Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religion& player, GameCore::Game::Signals* signals)
+    : Instance(key, player, Simulation::FoundCity::CityConstruction{}) {
     identity.original_owner = identity.owner_before_occupation = identity.liberator = -1;
-    transfer = initialization::none;
+    transfer = Simulation::Initialization::none;
     founded = -1;
     max_unit_level = 2;
     turn.combat.attacks_per_turn = 1;
@@ -112,8 +132,12 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, initial
     if (signals) events.Initialize(*this, *signals);
 }
 
-CityArchive::CityArchive(Record& owner, ArchiveSync* sync)
-    : AutoArchive(&owner, "City", sync), identity(owner.identity.archive) {}
+} // namespace GameCore::City
+
+namespace Simulation::FoundCity {
+
+CityArchive::CityArchive(GameCore::City::Instance& owner, ArchiveSync* sync)
+    : FAutoArchive(&owner, "City", sync), identity(owner.identity.archive) {}
 
 void CityArchive::ReleasePowerAndIdentity() noexcept {
     if (!variables.empty() && variables.back().name == "m_kPower") ReleaseLast();
@@ -122,13 +146,17 @@ void CityArchive::ReleasePowerAndIdentity() noexcept {
 
 CityArchive::~CityArchive() { ReleasePowerAndIdentity(); }
 
-void Record::MarkEdited(const void* field) {
-    auto it = std::ranges::find(archive.variables, field, &AutoArchive::Variable::value);
+}
+
+namespace GameCore::City {
+
+void Instance::MarkEdited(const void* field) {
+    auto it = std::ranges::find(archive.variables, field, &FAutoArchive::Variable::value);
     if (it != archive.variables.end()) it->dirty = true;
 }
 
-bool Record::ResetArchiveVariable(std::string_view name, GoldResetScalars tail) {
-    const auto field = std::ranges::find(archive.variables, name, &AutoArchive::Variable::name);
+bool Instance::ResetArchiveVariable(std::string_view name, Simulation::GoldResetScalars tail) {
+    const auto field = std::ranges::find(archive.variables, name, &FAutoArchive::Variable::name);
     if (field == archive.variables.end() || field->value != &gold) return false;
     gold.Reset(tail);
     return true;
@@ -137,8 +165,8 @@ bool Record::ResetArchiveVariable(std::string_view name, GoldResetScalars tail) 
 // Borrow the slot key for local child views until SetComponentID publishes
 // the archive ID. The registration sequence includes both base classes.
 // Linux XP2 RVA 0x2892010
-Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const CityConstruction& context)
-    : view{city, player, initialization::invalid}, has_city_build_ai(false),
+Instance::Instance(Simulation::WorkerCityID key, const GameCore::Player::Religion& player, const Simulation::FoundCity::CityConstruction& context)
+    : view{city, player, Simulation::Initialization::invalid}, has_city_build_ai(false),
       founded(0), transfer(0), max_unit_level(0), settler_consume_pop(false),
       archive(*this, context.world ? context.world->city_sync : nullptr) {
     this->key = plot_state.key = key;
@@ -149,7 +177,7 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     auto* signals = world ? &world->grants.game.GetSignals() : nullptr;
     const auto sizes = context.production;
     if (rules) {
-        yields.emplace(CityYields{city, citizens, queue, *rules, plot_state});
+        yields.emplace(Simulation::CityYields{city, citizens, queue, *rules, plot_state});
         yields->project = 0;
         yields->religion = &faith;
         yields->gold = &gold;
@@ -243,13 +271,13 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
     turn_manager.Initialize(*this);
     if (signals) events.Initialize(*this, *signals);
     EditCombat().Initialize(*this);
-    EditTrade().Initialize(key, Id(context.yield_count));
+    EditTrade().Initialize(key, Simulation::FoundCity::Id(context.yield_count));
     EditCitizens().Initialize(this, context.yield_count);
     EditCulture().Initialize(*this);
     identity.culture_citizens_per_work = &turn.culture.citizens_per_work;
-    EditResources().Initialize(*this, world ? std::span<const Plot>(world->plots) : std::span<const Plot>{});
-    EditBuildQueue().Initialize(*this, rules ? static_cast<PurchaseYield>(rules->defs.types.production)
-                                             : PurchaseYield::production, sizes);
+    EditResources().Initialize(*this, world ? std::span<const GameCore::Map::Plot::CityAttributes>(world->plots) : std::span<const GameCore::Map::Plot::CityAttributes>{});
+    EditBuildQueue().Initialize(*this, rules ? static_cast<Simulation::PurchaseYield>(rules->defs.types.production)
+                                             : Simulation::PurchaseYield::production, sizes);
     EditBuildings().Initialize(*this, sizes.buildings, context.prerequisites);
     EditReligion().Initialize(view);
     EditCulturalIdentity().Initialize(context.loyalty);
@@ -261,36 +289,40 @@ Record::Record(WorkerCityID key, const religion::PlayerReligion& player, const C
 
 // Unpublished load nodes and standalone records can also leave scope. Only
 // disconnect weak signal handles here. ReleaseCity runs live game callbacks.
-Record::~Record() { UnsubscribeFromSignals(true); }
+Instance::~Instance() { UnsubscribeFromSignals(true); }
 
 // Linux XP2 RVA 0x28939b0
-void Record::SubscribeToSignals(initialization::GameSignals* signals) {
+void Instance::SubscribeToSignals(GameCore::Game::Signals* signals) {
     if (!signals) return;
     auto* world = districts.world;
     if (!world) throw std::logic_error("city signals require a city world");
     // A local rebind retires the previous weak handles. XP2 normally
     // subscribes once at construction, with both handles empty.
     auto token = signals->gave_influence_token.Subscribe(
-        [this, world, signals](Id sender, Id recipient, Id delta, Id, bool) {
+        [this, world, signals](Simulation::FoundCity::Id sender, Simulation::FoundCity::Id recipient, Simulation::FoundCity::Id delta, Simulation::FoundCity::Id, bool) {
             if (signals->envoys) signals->envoys->OnCityToken(*world, *this, sender, recipient, delta);
         });
     if (subscriptions[0]) subscriptions[0]();
     subscriptions[0] = std::move(token);
-    auto activated = signals->great_person_activated.Subscribe([this, world](const StartingUnit* unit, Id person) {
-        great_people::ActivationCity{*this}.OnActivation(*world, unit, person);
+    auto activated = signals->great_person_activated.Subscribe([this, world](const GameCore::Unit::Instance* unit, Simulation::FoundCity::Id person) {
+        Simulation::GreatPeople::ActivationCity{*this}.OnActivation(*world, unit, person);
     });
     if (subscriptions[1]) subscriptions[1]();
     subscriptions[1] = std::move(activated);
 }
 
 // Linux XP2 RVA 0x241ff00
-CityBuildings& Record::EditBuildings() { MarkEdited(&buildings); return buildings; }
+Buildings& Instance::EditBuildings() { MarkEdited(&buildings); return buildings; }
 
 // Linux XP2 RVA 0x241f8b0
-CityCulture& Record::EditCulture() { MarkEdited(&turn.culture); return turn.culture; }
+Culture& Instance::EditCulture() { MarkEdited(&turn.culture); return turn.culture; }
 
 // Linux XP2 RVA 0x2819910
-CityCitizens& Record::EditCitizens() { MarkEdited(&citizens); return citizens; }
+Citizens& Instance::EditCitizens() { MarkEdited(&citizens); return citizens; }
+
+} // namespace GameCore::City
+
+namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x1fe6e30
 std::uint32_t CityHexspace::ComputePlotsFromRadius(Id radius) {
@@ -306,7 +338,7 @@ std::uint32_t CityHexspace::GetNumPlots() {
 }
 
 // Linux XP2 RVA 0x28c9260
-const Map::Plot* CityHexspace::GetPlotFromCenterLocation(const Map& map, PlotCoord center, Id index) {
+const GameCore::Map::IInstance::Plot* CityHexspace::GetPlotFromCenterLocation(const GameCore::Map::IInstance& map, PlotCoord center, Id index) {
     if (!center.IsValid() || static_cast<std::uint32_t>(index) >= GetNumPlots()) return nullptr;
     if (index == 0) return map.GetPlot(center);
     // Generate the axial offsets in city index order, including missing
@@ -323,12 +355,12 @@ const Map::Plot* CityHexspace::GetPlotFromCenterLocation(const Map& map, PlotCoo
 }
 
 // Linux XP2 RVA 0x28c9230
-const Map::Plot* CityHexspace::GetPlotFromCityIndex(const Map& map, const Record& city, Id index) {
+const GameCore::Map::IInstance::Plot* CityHexspace::GetPlotFromCityIndex(const GameCore::Map::IInstance& map, const GameCore::City::Instance& city, Id index) {
     return GetPlotFromCenterLocation(map, city.GetLocation(), index);
 }
 
 // Linux XP2 RVA 0x28c9030
-Id CityHexspace::GetCityIndexFromPlot(const Map& map, const Record& city, PlotCoord target) {
+Id CityHexspace::GetCityIndexFromPlot(const GameCore::Map::IInstance& map, const GameCore::City::Instance& city, PlotCoord target) {
     return GetCityIndexFromPlot(city.GetLocation(), target, map.GetGridWidth(),
         map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
 }
@@ -336,9 +368,9 @@ Id CityHexspace::GetCityIndexFromPlot(const Map& map, const Record& city, PlotCo
 // Linux XP2 RVA 0x28c90d0
 Id CityHexspace::GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id width, Id height,
     bool wrap_x, bool wrap_y) {
-    const Id dx = Map::WrapCoordDifference(target.x - center.x, width, wrap_x);
-    const Id dr = Map::WrapCoordDifference(target.y - center.y, height, wrap_y);
-    const Id dq = Map::WrapCoordDifference(dx + (center.y >> 1) - ((center.y + dr) >> 1), width, wrap_x);
+    const Id dx = GameCore::Map::IInstance::WrapCoordDifference(target.x - center.x, width, wrap_x);
+    const Id dr = GameCore::Map::IInstance::WrapCoordDifference(target.y - center.y, height, wrap_y);
+    const Id dq = GameCore::Map::IInstance::WrapCoordDifference(dx + (center.y >> 1) - ((center.y + dr) >> 1), width, wrap_x);
     const Id radius = Hexspace::Distance(dq, dr);
     if (radius > 4) return -1;
     if (radius == 0) return 0;
@@ -352,19 +384,19 @@ Id CityHexspace::GetCityIndexFromPlot(PlotCoord center, PlotCoord target, Id wid
 }
 
 // Linux XP2 RVA 0x28c9190
-Id CityHexspace::GetCityIndexFromPlot(const Map& map, const Record& city, const Map::Plot& plot) {
+Id CityHexspace::GetCityIndexFromPlot(const GameCore::Map::IInstance& map, const GameCore::City::Instance& city, const GameCore::Map::IInstance::Plot& plot) {
     return GetCityIndexFromPlot(city.GetLocation(), plot.location, map.GetGridWidth(),
         map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
 }
 
 // Linux XP2 RVA 0x28c94b0
-const Map::Plot* CityHexspace::FindClosestCityPlot(const plot_yield::Rules& rules, const Record& city,
+const GameCore::Map::IInstance::Plot* CityHexspace::FindClosestCityPlot(const GameCore::Map::Improvement::Yields& rules, const GameCore::City::Instance& city,
     PlotCoord target) {
     if (!target.IsValid()) return nullptr;
     const auto owner = city.GetOwner();
     const auto count = static_cast<Id>(GetNumPlots());
     Id best = std::numeric_limits<Id>::max();
-    const Map::Plot* closest = nullptr;
+    const GameCore::Map::IInstance::Plot* closest = nullptr;
     for (Id i = 0; i < count; ++i) {
         const auto* plot = GetPlotFromCityIndex(rules.map, city, i);
         if (!plot || rules.plots.at(plot->index).GetOwner() != owner) continue;
@@ -377,17 +409,21 @@ const Map::Plot* CityHexspace::FindClosestCityPlot(const plot_yield::Rules& rule
     return closest;
 }
 
-const Map& World::Geometry() const {
+}
+
+namespace GameCore::City {
+
+const GameCore::Map::IInstance& Placement::Geometry() const {
     if (!grants.game.map) throw std::logic_error("founding requires a map");
     return *grants.game.map;
 }
 
-void World::Signal(Step step, Record* city, StartingUnit* unit, Id plot) {
-    if (step == Step::delayed_death) grants.game.GetSignals().unit_destroyed.Emit(unit);
+void Placement::Signal(Simulation::FoundCity::Step step, Instance* city, GameCore::Unit::Instance* unit, Simulation::FoundCity::Id plot) {
+    if (step == Simulation::FoundCity::Step::delayed_death) grants.game.GetSignals().unit_destroyed.Emit(unit);
     if (dispatch) dispatch(step, city, unit, plot);
 }
 
-WorkerInputs World::Workers(Record& city) const {
+Simulation::WorkerInputs Placement::Workers(Instance& city) const {
     auto inputs = workers(city);
     inputs.city = city.key;
     if (inputs.yields.empty()) inputs.yields = city.citizens.focus;
@@ -396,93 +432,93 @@ WorkerInputs World::Workers(Record& city) const {
     return inputs;
 }
 
-const Feature* World::Removable(const Plot& plot) const {
+const Simulation::FoundCity::Feature* Placement::Removable(const GameCore::Map::Plot::CityAttributes& plot) const {
     const auto it = features.find(plot.feature);
     if (plot.feature == -1 || it == features.end() || !it->second.removable) return nullptr;
     return &it->second;
 }
 
-const initialization::StartEra* World::ConfiguredStartEra() const {
+const GameCore::Definition::StartEra* Placement::ConfiguredStartEra() const {
     const auto& config = grants.game.config;
-    const auto it = std::ranges::find(config.start_eras, config.GetStartEra(), &initialization::StartEra::GetEraTypeHash);
+    const auto it = std::ranges::find(config.start_eras, config.GetStartEra(), &GameCore::Definition::StartEra::GetEraTypeHash);
     return it == config.start_eras.end() ? nullptr : &*it;
 }
 
-const Era* World::StartingEra() const {
+const Simulation::FoundCity::Era* Placement::StartingEra() const {
     const auto& config = grants.game.config;
-    const auto it = std::ranges::find(config.eras, config.start_era, &initialization::Era::type);
+    const auto it = std::ranges::find(config.eras, config.start_era, &Simulation::Initialization::Era::type);
     if (it == config.eras.end()) return nullptr;
-    const auto row = eras.find(static_cast<Id>(it - config.eras.begin()));
+    const auto row = eras.find(static_cast<Simulation::FoundCity::Id>(it - config.eras.begin()));
     return row == eras.end() ? nullptr : &row->second;
 }
 
 // Linux XP2 RVA 0x2b2bcd0
-Id World::GetStartingCapitalPopulation() const {
+Simulation::FoundCity::Id Placement::GetStartingCapitalPopulation() const {
     if (const auto* era = StartingEra()) return era->capital_population;
     const auto* row = ConfiguredStartEra();
     return row ? row->GetStartingPopulationCapital() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bd10
-Id World::GetStartingOtherPopulation() const {
+Simulation::FoundCity::Id Placement::GetStartingOtherPopulation() const {
     if (const auto* era = StartingEra()) return era->other_population;
     const auto* row = ConfiguredStartEra();
     return row ? row->GetStartingPopulationOtherCities() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bd50
-Id World::GetStartingCapitalHousing() const {
+Simulation::FoundCity::Id Placement::GetStartingCapitalHousing() const {
     if (const auto* era = StartingEra()) return era->capital_housing;
     const auto* row = ConfiguredStartEra();
     return row ? row->GetStartingHousingCapital() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bd90
-Id World::GetStartingOtherHousing() const {
+Simulation::FoundCity::Id Placement::GetStartingOtherHousing() const {
     if (const auto* era = StartingEra()) return era->other_housing;
     const auto* row = ConfiguredStartEra();
     return row ? row->GetStartingHousingOtherCities() : 1;
 }
 
 // Linux XP2 RVA 0x2b2bdd0
-Id World::GetStartingCapitalAmenities() const {
+Simulation::FoundCity::Id Placement::GetStartingCapitalAmenities() const {
     if (const auto* era = StartingEra()) return era->capital_amenities;
     const auto* row = ConfiguredStartEra();
     return row ? row->GetStartingAmenitiesCapital() : 0;
 }
 
 // Linux XP2 RVA 0x2b2be00
-Id World::GetStartingOtherAmenities() const {
+Simulation::FoundCity::Id Placement::GetStartingOtherAmenities() const {
     if (const auto* era = StartingEra()) return era->other_amenities;
     const auto* row = ConfiguredStartEra();
     return row ? row->GetStartingAmenitiesOtherCities() : 0;
 }
 
 // Linux XP2 RVA 0x2b2be30
-Id World::GetNumTiles() const {
+Simulation::FoundCity::Id Placement::GetNumTiles() const {
     if (const auto* era = StartingEra()) return era->tiles;
     const auto* row = ConfiguredStartEra();
     return row ? row->GetTiles() : 0;
 }
 
 // Linux XP2 RVA 0x28bdec0
-void Record::ChangeHousingFromStartingEraModifier(Id delta) {
+void Instance::ChangeHousingFromStartingEraModifier(Simulation::FoundCity::Id delta) {
     auto& amount = growth.housing.starting_era;
-    amount = add(amount, delta);
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x28bded0
-void Record::ChangeAmenitiesFromStartingEra(Id delta) {
+void Instance::ChangeAmenitiesFromStartingEra(Simulation::FoundCity::Id delta) {
     auto& amount = growth.amenities.starting_era;
-    amount = add(amount, delta);
+    amount = Simulation::FoundCity::add(amount, delta);
 }
 
 // Linux XP2 RVA 0x2a59a90
-const Record* World::GetOriginalCapitalCity(Id owner) const {
-    for (Id id : grants.game.lists.ever_alive) {
+const Instance* Placement::GetOriginalCapitalCity(Simulation::FoundCity::Id owner) const {
+    for (Simulation::FoundCity::Id id : grants.game.lists.ever_alive) {
         const auto player = players.find(id);
         if (player == players.end()) continue;
-        const Record* first = nullptr;
+        const Instance* first = nullptr;
         for (const auto& [key, city] : player->second.cities) {
             if (city.original_capital && city.identity.original_owner == owner &&
                 (!first || (key & 0xffffu) < (first->key.id & 0xffffu))) first = &city;
@@ -493,8 +529,8 @@ const Record* World::GetOriginalCapitalCity(Id owner) const {
 }
 
 // Linux XP2 RVA 0x2a59ba0
-Record* World::EditOriginalCapitalCity(Id owner) {
-    for (Id id : grants.game.lists.ever_alive) {
+Instance* Placement::EditOriginalCapitalCity(Simulation::FoundCity::Id owner) {
+    for (Simulation::FoundCity::Id id : grants.game.lists.ever_alive) {
         auto player = players.find(id);
         if (player == players.end()) continue;
         for (auto& [key, city] : player->second.cities)
@@ -504,13 +540,13 @@ Record* World::EditOriginalCapitalCity(Id owner) {
 }
 
 // Linux XP2 RVA 0x28ba120
-Id World::GetGameAverageCitySize() const {
-    Id sum = 0, count = 0;
-    for (Id id : grants.game.lists.majors) {
+Simulation::FoundCity::Id Placement::GetGameAverageCitySize() const {
+    Simulation::FoundCity::Id sum = 0, count = 0;
+    for (Simulation::FoundCity::Id id : grants.game.lists.majors) {
         const auto player = players.find(id);
         if (player == players.end()) continue;
         for (const auto& [key, city] : player->second.cities) {
-            sum = add(sum, city.city.GetPopulation());
+            sum = Simulation::FoundCity::add(sum, city.city.GetPopulation());
             ++count;
         }
     }
@@ -518,13 +554,13 @@ Id World::GetGameAverageCitySize() const {
 }
 
 // Linux XP2 RVA 0x2bf1580
-bool World::CanSetOriginalCapital(Id owner) const {
+bool Placement::CanSetOriginalCapital(Simulation::FoundCity::Id owner) const {
     return owner != -1 && !GetOriginalCapitalCity(owner);
 }
 
 // Every same-landmass plot in range counts. A different landmass excludes
 // the outermost ring only. The distance query takes the neighbor first.
-const Map::Plot* World::Near(const Map::Plot& center, Id dq, Id dr) const {
+const GameCore::Map::IInstance::Plot* Placement::Near(const GameCore::Map::IInstance::Plot& center, Simulation::FoundCity::Id dq, Simulation::FoundCity::Id dr) const {
     const auto& map = Geometry();
     const auto* p = map.GetPlotFromDeltaWithRangeCheck(center.location, dq, dr, minimum_range);
     if (p && plots.at(p->index).landmass != plots.at(center.index).landmass &&
@@ -533,8 +569,8 @@ const Map::Plot* World::Near(const Map::Plot& center, Id dq, Id dr) const {
 }
 
 // Linux XP2 RVA 0x2bd57d0
-std::optional<WorkerCityID> World::FindCityWithinMinimumDistanceToCity(
-    const Map::Plot& center) const {
+std::optional<Simulation::WorkerCityID> Placement::FindCityWithinMinimumDistanceToCity(
+    const GameCore::Map::IInstance::Plot& center) const {
     for (auto dq = -std::int64_t{minimum_range}; dq <= minimum_range; ++dq) {
         for (auto dr = -std::int64_t{minimum_range}; dr <= minimum_range; ++dr) {
             const auto* p = Near(center, dq, dr);
@@ -545,7 +581,7 @@ std::optional<WorkerCityID> World::FindCityWithinMinimumDistanceToCity(
 }
 
 // Linux XP2 RVA 0x2bd5680
-void World::EnumerateCityMinimumDistancePlots(const Record* city, const Map::Visitor& visit) const {
+void Placement::EnumerateCityMinimumDistancePlots(const Instance* city, const GameCore::Map::IInstance::Visitor& visit) const {
     if (!city) return;
     const auto* center = Geometry().GetPlot(city->identity.location);
     if (!center) return;
@@ -557,7 +593,7 @@ void World::EnumerateCityMinimumDistancePlots(const Record* city, const Map::Vis
 }
 
 // Linux XP2 RVA 0x28bda20
-bool World::IsValidFoundLocation(Id owner, Id x, Id y) const {
+bool Placement::IsValidFoundLocation(Simulation::FoundCity::Id owner, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y) const {
     const auto* map = grants.game.map;
     const auto* center = map ? map->GetPlot(x, y) : nullptr;
     if (!center) return false;
@@ -576,35 +612,43 @@ bool World::IsValidFoundLocation(Id owner, Id x, Id y) const {
 }
 
 // Linux XP2 RVA 0x21269c0
-bool World::IsValidFoundLocation(Id owner, PlotCoord location) const {
+bool Placement::IsValidFoundLocation(Simulation::FoundCity::Id owner, Simulation::PlotCoord location) const {
     return IsValidFoundLocation(owner, location.x, location.y);
 }
 
 // Linux XP2 RVA 0x28bd7a0
-bool World::IsValidLocation(const Record& city, Id x, Id y) const {
+bool Placement::IsValidLocation(const Instance& city, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y) const {
     return !city.identity.location.IsValid() && IsValidFoundLocation(city.key.owner, x, y);
 }
 
 // Linux XP2 RVA 0x287fff0
-Id World::GetNumStartingPlots(const Record* city) const {
+Simulation::FoundCity::Id Placement::GetNumStartingPlots(const Instance* city) const {
     if (!city || city->key.owner == -1) return 0;
     const auto& slot = grants.game.config.slots.at(city->key.owner);
     const auto row = starting_tiles.find(slot.level);
-    Id total = row == starting_tiles.end() ? 0 : row->second;
-    total = add(total, players.at(city->key.owner).modified_tiles);
-    return slot.IsMajor() ? add(total, GetNumTiles()) : total;
+    Simulation::FoundCity::Id total = row == starting_tiles.end() ? 0 : row->second;
+    total = Simulation::FoundCity::add(total, players.at(city->key.owner).modified_tiles);
+    return slot.IsMajor() ? Simulation::FoundCity::add(total, GetNumTiles()) : total;
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Map::Plot {
+
 // Linux XP2 RVA 0x2bc8390
-void Plot::SetDomainValid(Id mask, bool enabled) {
+void CityAttributes::SetDomainValid(Simulation::FoundCity::Id mask, bool enabled) {
     valid_domains = static_cast<std::int16_t>(enabled ? valid_domains | mask : valid_domains & ~mask);
 }
 
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2bc9710
-bool World::IsCoastalLand(const Map::Plot& p, Id minimum) const {
+bool Placement::IsCoastalLand(const GameCore::Map::IInstance::Plot& p, Simulation::FoundCity::Id minimum) const {
     if (plots.at(p.index).water) return false;
     if (minimum == -1) minimum = 10; // OCEAN_MIN_WATER_SIZE
-    for (Id direction = 0; direction < 6; ++direction) {
+    for (Simulation::FoundCity::Id direction = 0; direction < 6; ++direction) {
         const auto* neighbor = Geometry().GetAdjacentPlot(p.location, direction);
         if (!neighbor) continue;
         const auto& tile = plots.at(neighbor->index);
@@ -617,7 +661,7 @@ bool World::IsCoastalLand(const Map::Plot& p, Id minimum) const {
 }
 
 // Linux XP2 RVA 0x2a41b40
-bool World::IsValidForDomain(const Map::Plot& p, Id domain) const {
+bool Placement::IsValidForDomain(const GameCore::Map::IInstance::Plot& p, Simulation::FoundCity::Id domain) const {
     const auto& tile = plots.at(p.index);
     switch (domain) {
     case 0: return tile.water || (tile.city && IsCoastalLand(p, 1));
@@ -628,75 +672,83 @@ bool World::IsValidForDomain(const Map::Plot& p, Id domain) const {
 }
 
 // Linux XP2 RVA 0x2a41a80
-void World::SetValidDomains(const Map::Plot& p) {
+void Placement::SetValidDomains(const GameCore::Map::IInstance::Plot& p) {
     auto& tile = EditCityAttributes(p);
     tile.valid_domains = 0;
-    for (Id domain : {0, 2, 4, 1}) {
+    for (Simulation::FoundCity::Id domain : {0, 2, 4, 1}) {
         if (IsValidForDomain(p, domain)) tile.SetDomainTypeValid(domain, true);
     }
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Map::Plot {
+
 // Linux XP2 RVA 0x2bca7b0
-bool Plot::HasCityAttributes() const {
+bool CityAttributes::HasCityAttributes() const {
     return attributes != 0;
 }
 
 // Linux XP2 RVA 0x2bcac40
-void Plot::SetOwningCity(WorkerCityID key) {
+void CityAttributes::SetOwningCity(Simulation::WorkerCityID key) {
     SetPlayer(key.owner);
     SetOwningCity(key.id);
 }
 
 // Linux XP2 RVA 0x2a42610
-Hash Plot::GetPlotYieldEffect() const {
+Simulation::FoundCity::Hash CityAttributes::GetPlotYieldEffect() const {
     return yield_effect;
 }
 
 // Linux XP2 RVA 0x2a42620
-void Plot::SetPlotYieldEffect(Hash id) {
+void CityAttributes::SetPlotYieldEffect(Simulation::FoundCity::Hash id) {
     yield_effect = id;
 }
 
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2bca790
-Plot& World::EditCityAttributes(const Map::Plot& p) {
+GameCore::Map::Plot::CityAttributes& Placement::EditCityAttributes(const GameCore::Map::IInstance::Plot& p) {
     auto& tile = plots.at(p.index);
-    if (!tile.HasCityAttributes()) tile.attributes = plot_views::AllocateAttributes(*this);
+    if (!tile.HasCityAttributes()) tile.attributes = Simulation::PlotViews::AllocateAttributes(*this);
     return tile;
 }
 
 // Linux XP2 RVA 0x2bca7c0
-void World::ClearCityAttributes(const Map::Plot& p) {
+void Placement::ClearCityAttributes(const GameCore::Map::IInstance::Plot& p) {
     auto& tile = plots.at(p.index);
-    plot_views::DeallocateAttributes(*this, tile);
+    Simulation::PlotViews::DeallocateAttributes(*this, tile);
     tile.InitializeCityAttributes();
-    plot_yield::Plot detached;
+    Simulation::PlotYield::Plot detached;
     auto* rules = YieldRules();
     tile.Initialize(rules ? rules->plots.at(p.index) : detached);
 }
 
 // Linux XP2 RVA 0x2a41a10
-void World::RestoreValidDomainData() {
-    for (Hash i = 0; i < Geometry().GetPlotCount(); ++i) {
-        const auto* plot = Geometry().GetPlot(static_cast<Id>(i));
+void Placement::RestoreValidDomainData() {
+    for (Simulation::FoundCity::Hash i = 0; i < Geometry().GetPlotCount(); ++i) {
+        const auto* plot = Geometry().GetPlot(static_cast<Simulation::FoundCity::Id>(i));
         if (plot && plots.at(i).HasCityAttributes()) SetValidDomains(*plot);
     }
 }
 
 // Linux XP2 RVA 0x2bc8db0
-void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
-    if (static_cast<Hash>(player) >= 65 || !grants.players.contains(player)) player = -1;
+void Placement::SetOwner(const GameCore::Map::IInstance::Plot& p, Simulation::FoundCity::Id player, Simulation::FoundCity::Hash city) {
+    if (static_cast<Simulation::FoundCity::Hash>(player) >= 65 || !grants.players.contains(player)) player = -1;
     auto& tile = plots.at(p.index);
     const auto old = tile.purchased;
-    const Id before = tile.owner;
-    if (before == player && (player == -1 || (old ? old->id : initialization::none) == city)) return;
-    const auto sight = [&](Id owner, Id delta) {
+    const Simulation::FoundCity::Id before = tile.owner;
+    if (before == player && (player == -1 || (old ? old->id : Simulation::Initialization::none) == city)) return;
+    const auto sight = [&](Simulation::FoundCity::Id owner, Simulation::FoundCity::Id delta) {
         if (owner == -1) return;
-        const auto change = [&](Id plot) {
+        const auto change = [&](Simulation::FoundCity::Id plot) {
             if (auto* manager = grants.game.visibility) manager->ChangeVisibilityCount(owner, plot, delta, -1, true);
             else if (visibility) visibility(owner, plot, delta);
         };
         change(p.index);
-        for (Id direction = 0; direction < 6; ++direction) {
+        for (Simulation::FoundCity::Id direction = 0; direction < 6; ++direction) {
             if (const auto* neighbor = Geometry().GetAdjacentPlot(p.location, direction))
                 change(neighbor->index);
         }
@@ -713,33 +765,37 @@ void World::SetOwner(const Map::Plot& p, Id player, Hash city) {
     }
     const auto current = tile.purchased;
     if (owner_report) owner_report(p.location, before);
-    constexpr WorkerCityID invalid{-1, initialization::none};
+    constexpr Simulation::WorkerCityID invalid{-1, Simulation::Initialization::none};
     grants.game.GetSignals().plot_city_ownership_changed.Emit(
         p.location, current.value_or(invalid), old.value_or(invalid));
     if (owner_signal) owner_signal(p.location, current, old);
     if (before != player) sight(player, 1);
 }
 
+} // namespace GameCore::City
+
+namespace GameEffects::Objects {
+
 // Linux XP2 RVA 0x23edd30
-PlotYieldObject::PlotYieldObject(World& world, Id plot, WorkerCityID city, Id improvement)
+PlotYields::PlotYields(GameCore::City::Placement& world, Simulation::FoundCity::Id plot, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement)
     : ModifierObject(0), world(world), plot(plot), city(city), improvement(improvement) {
     if (const auto* map = world.grants.game.map) data.plot = map->GetPlot(plot);
     temporary = IsTemporary();
 }
 
 // Linux XP2 RVA 0x23ee240
-bool PlotYieldObject::IsTemporary() const { return true; }
+bool PlotYields::IsTemporary() const { return true; }
 
 // Linux XP2 RVA 0x23ee460
-bool PlotYieldObject::IsFixedLocation() const { return true; }
+bool PlotYields::IsFixedLocation() const { return true; }
 
 // Linux XP2 RVA 0x23ee1e0
-bool PlotYieldObject::Equal(const modifiers::ModifierObject& other) const {
-    return dynamic_cast<const PlotYieldObject*>(&other) && GetInstanceId() == other.GetInstanceId();
+bool PlotYields::Equal(const ModifierObject& other) const {
+    return dynamic_cast<const PlotYields*>(&other) && GetInstanceId() == other.GetInstanceId();
 }
 
 // Linux XP2 RVA 0x23ee350
-Id PlotYieldObject::GetPlayerId() const {
+Simulation::FoundCity::Id PlotYields::GetPlayerId() const {
     const auto* location = GetPlot();
     if (!location) return -1;
     const auto& tile = world.plots.at(location->index);
@@ -747,8 +803,8 @@ Id PlotYieldObject::GetPlayerId() const {
 }
 
 // Linux XP2 RVA 0x23ee4e0
-NotificationTarget PlotYieldObject::GetCityComponentId() const {
-    NotificationTarget key{-1, 2, UINT32_MAX};
+GameCore::Player::ComponentID PlotYields::GetCityComponentId() const {
+    GameCore::Player::ComponentID key{-1, 2, UINT32_MAX};
     if (const auto* location = GetPlot()) {
         if (const auto& city = world.plots.at(location->index).purchased) key.Set(city->owner, city->id);
     }
@@ -756,60 +812,64 @@ NotificationTarget PlotYieldObject::GetCityComponentId() const {
 }
 
 // Linux XP2 RVA 0x23edec0
-modifiers::events::ObjectInterface* PlotYieldObject::QueryInterface(const modifiers::ObjectTypeId& type, bool report) {
-    using namespace modifiers::events;
-    if (type == IPlotYieldsInterface::GetInterfaceTypeId()) return static_cast<PlotYieldInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId()) return static_cast<PlayerInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId()) return static_cast<PlotInterface*>(this);
-    if (type == ICityInterface::GetInterfaceTypeId()) return static_cast<CityInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
+Simulation::Modifiers::Events::ObjectInterface* PlotYields::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
+    using namespace Simulation::Modifiers::Events;
+    if (type == GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()) return static_cast<Simulation::FoundCity::PlotYieldInterface*>(this);
+    if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
+    if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::CityInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && world.plot_modifiers && world.plot_modifiers->unsupported_interface)
         world.plot_modifiers->unsupported_interface(*this, type);
     return nullptr;
 }
 
 // Linux XP2 RVA 0x23ee250
-initialization::Initializer* PlotYieldObject::EditGame() { return &world.grants.game; }
+Simulation::Initialization::Initializer* PlotYields::EditGame() { return &world.grants.game; }
 
 // Linux XP2 RVA 0x23ee270
-const initialization::Initializer* PlotYieldObject::GetGame() const { return &world.grants.game; }
+const Simulation::Initialization::Initializer* PlotYields::GetGame() const { return &world.grants.game; }
 
 // Linux XP2 RVA 0x23ee290
-plot_yield::PlotYieldData& PlotYieldObject::EditPlotYields() { return data; }
+GameEffects::PlotYieldData& PlotYields::EditPlotYields() { return data; }
 
 // Linux XP2 RVA 0x23ee2b0
-const plot_yield::PlotYieldData& PlotYieldObject::GetPlotYields() const { return data; }
+const GameEffects::PlotYieldData& PlotYields::GetPlotYields() const { return data; }
 
 // Linux XP2 RVA 0x23ee2d0
-const Map::Plot* PlotYieldObject::GetPlot() const { return data.GetPlot(); }
+const GameCore::Map::IInstance::Plot* PlotYields::GetPlot() const { return data.GetPlot(); }
 
 // Linux XP2 RVA 0x23ee300
-Id PlotYieldObject::GetPlotIndex() const {
+Simulation::FoundCity::Id PlotYields::GetPlotIndex() const {
     const auto* map = GetGame()->map;
     return map ? data.GetPlotIndex(*map) : -1;
 }
 
 // Linux XP2 RVA 0x23ee400
-PlotCoord PlotYieldObject::GetPlotLocation() const { return data.GetPlotLocation(); }
+Simulation::PlotCoord PlotYields::GetPlotLocation() const { return data.GetPlotLocation(); }
 
 // Linux XP2 RVA 0x23ee320
-initialization::Player* PlotYieldObject::EditPlayer() {
-    const Id owner = GetPlayerId();
+GameCore::Player::Instance* PlotYields::EditPlayer() {
+    const Simulation::FoundCity::Id owner = GetPlayerId();
     return owner == -1 ? nullptr : EditGame()->GetPlayerManager().EditValidPlayer(owner);
 }
 
 // Linux XP2 RVA 0x23ee3b0
-const initialization::Player* PlotYieldObject::GetPlayer() const {
-    const Id owner = GetPlayerId();
+const GameCore::Player::Instance* PlotYields::GetPlayer() const {
+    const Simulation::FoundCity::Id owner = GetPlayerId();
     if (owner == -1) return nullptr;
     const auto& manager = GetGame()->GetPlayerManager();
-    if (static_cast<Hash>(owner) > initialization::Initializer::scratch_id ||
+    if (static_cast<Simulation::FoundCity::Hash>(owner) > Simulation::Initialization::Initializer::scratch_id ||
         manager.GetPlayerToIndex()[owner] == -1) return nullptr;
     return manager.GetPlayer(owner);
 }
 
+} // namespace GameEffects::Objects
+
+namespace Simulation::FoundCity {
+
 namespace {
-Record* owning_city(World& world, NotificationTarget key) {
+GameCore::City::Instance* owning_city(GameCore::City::Placement& world, GameCore::Player::ComponentID key) {
     if (!key.IsValid()) return nullptr;
     const auto owner = world.players.find(key.GetOwner());
     if (owner == world.players.end()) return nullptr;
@@ -819,52 +879,60 @@ Record* owning_city(World& world, NotificationTarget key) {
 }
 } // namespace
 
+}
+
+namespace GameEffects::Objects {
+
 // Linux XP2 RVA 0x23ee480
-Record* PlotYieldObject::EditCity() { return owning_city(world, GetCityComponentId()); }
+GameCore::City::Instance* PlotYields::EditCity() { return Simulation::FoundCity::owning_city(world, GetCityComponentId()); }
 
 // Linux XP2 RVA 0x23ee550
-Record* PlotYieldObject::GetCity() const { return owning_city(world, GetCityComponentId()); }
+GameCore::City::Instance* PlotYields::GetCity() const { return Simulation::FoundCity::owning_city(world, GetCityComponentId()); }
 
 // Linux XP2 RVA 0x23ee5e0
-Id PlotYieldObject::GetTeam() const {
+Simulation::FoundCity::Id PlotYields::GetTeam() const {
     const auto* player = GetPlayer();
     return player ? GetGame()->GetTeam(player->GetID()) : -1;
 }
 
 // Linux XP2 RVA 0x23ee610
-const std::vector<Id>* PlotYieldObject::GetTeamPlayers() const {
+const std::vector<Simulation::FoundCity::Id>* PlotYields::GetTeamPlayers() const {
     const auto team = GetTeam();
     return team == -1 ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
 }
 
 // Linux XP2 RVA 0x23531c0
-void PlotYieldObject::ChangePlotYield(Id type, Id amount) {
-    auto it = std::ranges::find(data.changes, type, &plot_yield::Change::yield);
+void PlotYields::ChangePlotYield(Simulation::FoundCity::Id type, Simulation::FoundCity::Id amount) {
+    auto it = std::ranges::find(data.changes, type, &Simulation::PlotYield::Change::yield);
     if (it == data.changes.end()) data.changes.push_back({type, amount});
-    else it->amount = add(it->amount, amount);
+    else it->amount = Simulation::FoundCity::add(it->amount, amount);
 }
 
+} // namespace GameEffects::Objects
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23fcaa0
-Id AdjustPlotYield::WholeAmount(Id amount_q8) {
+Simulation::FoundCity::Id AdjustPlotYield::WholeAmount(Simulation::FoundCity::Id amount_q8) {
     return amount_q8 >> 8;
 }
 
 // Linux XP2 RVA 0x23fcab0
-Id AdjustPlotYield::YieldIndex(Hash index) {
-    return static_cast<Id>(index);
+Simulation::FoundCity::Id AdjustPlotYield::YieldIndex(Simulation::FoundCity::Hash index) {
+    return static_cast<Simulation::FoundCity::Id>(index);
 }
 
 // Linux XP2 RVA 0x2352f80
-bool AdjustPlotYield::Initialize(std::span<const Id> amounts_q8, std::span<const Id> types) {
+bool AdjustPlotYield::Initialize(std::span<const Simulation::FoundCity::Id> amounts_q8, std::span<const Simulation::FoundCity::Id> types) {
     // Inputs are the two resolved argument processor ranges, each with capacity 32.
-    for (Id value : amounts_q8) amounts.push_back(WholeAmount(value));
-    for (Id index : types) yields.push_back(YieldIndex(index));
+    for (Simulation::FoundCity::Id value : amounts_q8) amounts.push_back(WholeAmount(value));
+    for (Simulation::FoundCity::Id index : types) yields.push_back(YieldIndex(index));
     return !yields.empty() && (amounts.size() == 1 || amounts.size() == yields.size());
 }
 
 // Linux XP2 RVA 0x2353110
-bool AdjustPlotYield::Apply(const modifiers::Object& subject, Id) const {
-    auto* object = dynamic_cast<PlotYieldObject*>(subject.get());
+bool AdjustPlotYield::Apply(const Simulation::Modifiers::Object& subject, Simulation::FoundCity::Id) const {
+    auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(subject.get());
     if (!object || amounts.empty() || yields.empty()) return false;
     for (std::size_t i = 0; i < yields.size(); ++i)
         object->ChangePlotYield(yields[i], amounts[i < amounts.size() ? i : 0]);
@@ -872,22 +940,26 @@ bool AdjustPlotYield::Apply(const modifiers::Object& subject, Id) const {
 }
 
 // Linux XP2 RVA 0x2353270
-bool AdjustPlotYield::Remove(const modifiers::Object& subject, Id) const {
-    auto* object = dynamic_cast<PlotYieldObject*>(subject.get());
+bool AdjustPlotYield::Remove(const Simulation::Modifiers::Object& subject, Simulation::FoundCity::Id) const {
+    auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(subject.get());
     if (!object || amounts.empty() || yields.empty()) return false;
     for (std::size_t i = 0; i < yields.size(); ++i) {
-        const Id amount = amounts[i < amounts.size() ? i : 0];
-        object->ChangePlotYield(yields[i], static_cast<Id>(0u - static_cast<Hash>(amount)));
+        const Simulation::FoundCity::Id amount = amounts[i < amounts.size() ? i : 0];
+        object->ChangePlotYield(yields[i], static_cast<Simulation::FoundCity::Id>(0u - static_cast<Simulation::FoundCity::Hash>(amount)));
     }
     return true;
 }
 
-modifiers::Effect AdjustPlotYield::Bind() const {
-    modifiers::Effect effect;
-    effect.apply = [rule = *this](const auto& subject, Id id) { return rule.Apply(subject, id); };
-    effect.remove = [rule = *this](const auto& subject, Id id) { return rule.Remove(subject, id); };
+Simulation::Modifiers::Effect AdjustPlotYield::Bind() const {
+    Simulation::Modifiers::Effect effect;
+    effect.apply = [rule = *this](const auto& subject, Simulation::FoundCity::Id id) { return rule.Apply(subject, id); };
+    effect.remove = [rule = *this](const auto& subject, Simulation::FoundCity::Id id) { return rule.Remove(subject, id); };
     return effect;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::FoundCity {
 
 PlotYieldCollection::~PlotYieldCollection() {
     if (disconnect) disconnect();
@@ -900,7 +972,7 @@ bool PlotYieldCollection::Listen(bool valid) {
     return valid;
 }
 
-bool PlotYieldCollection::AppendItems(modifiers::Objects& out) {
+bool PlotYieldCollection::AppendItems(Modifiers::Objects& out) {
     if (disconnect) {
         const auto& items = world.PlotModifiers().GetCollection(world);
         out.reserve(items.size());
@@ -911,8 +983,12 @@ bool PlotYieldCollection::AppendItems(modifiers::Objects& out) {
     return true;
 }
 
+}
+
+namespace GameEffects::Collections {
+
 // Linux XP2 RVA 0x233f850
-bool CityPlotYields::GetItems(modifiers::Objects& out) {
+bool CityPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
     return AppendItems(out);
 }
 
@@ -920,105 +996,109 @@ bool CityPlotYields::GetItems(modifiers::Objects& out) {
 bool CityPlotYields::OnInitialize() {
     key.reset();
     if (city) key = city(GetOwner());
-    else if (const auto* target = dynamic_cast<modifiers::events::CityInterface*>(GetOwner().get())) {
+    else if (const auto* target = dynamic_cast<Simulation::Modifiers::Events::CityInterface*>(GetOwner().get())) {
         const auto component = target->GetCityComponentId();
-        key = WorkerCityID{component.GetOwner(), component.GetID()};
+        key = Simulation::WorkerCityID{component.GetOwner(), component.GetID()};
     }
-    return Listen(key && key->owner != -1 && key->id != initialization::none);
+    return Listen(key && key->owner != -1 && key->id != Simulation::Initialization::none);
 }
 
 // Linux XP2 RVA 0x233f8f0
-bool CityPlotYields::ObjectRelevant(const modifiers::Object& item) const {
-    const auto* object = dynamic_cast<PlotYieldObject*>(item.get());
+bool CityPlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
+    const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
     if (!object || !key) return false;
     const auto city = object->GetCityComponentId();
     return city.GetOwner() == key->owner && city.GetID() == key->id;
 }
 
 // Linux XP2 RVA 0x23faaf0
-void CityPlotYields::ItemAdded(const modifiers::Object& item) {
+void CityPlotYields::ItemAdded(const Simulation::Modifiers::Object& item) {
     if (ObjectRelevant(item)) AddItem(item);
 }
 
 // Linux XP2 RVA 0x2341df0
-bool PlayerPlotYields::GetItems(modifiers::Objects& out) {
+bool PlayerPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
     return AppendItems(out);
 }
 
 // Linux XP2 RVA 0x2341ec0
 bool PlayerPlotYields::OnInitialize() {
-    const auto* target = dynamic_cast<modifiers::events::PlayerInterface*>(GetOwner().get());
+    const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get());
     owner = player ? player(GetOwner()) : target ? target->GetPlayerId() : -1;
     return Listen(owner != -1);
 }
 
 // Linux XP2 RVA 0x2341e90
-bool PlayerPlotYields::ObjectRelevant(const modifiers::Object& item) const {
-    const auto* object = dynamic_cast<PlotYieldObject*>(item.get());
+bool PlayerPlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
+    const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
     return object && object->GetPlayerId() == owner;
 }
 
 // Linux XP2 RVA 0x23fc080
-void PlayerPlotYields::ItemAdded(const modifiers::Object& item) {
+void PlayerPlotYields::ItemAdded(const Simulation::Modifiers::Object& item) {
     if (ObjectRelevant(item)) AddItem(item);
 }
 
 // Linux XP2 RVA 0x23423b0
-bool SinglePlotYields::GetItems(modifiers::Objects& out) {
+bool SinglePlotYields::GetItems(Simulation::Modifiers::Objects& out) {
     return AppendItems(out);
 }
 
 // Linux XP2 RVA 0x2342480
 bool SinglePlotYields::OnInitialize() {
     // The missing-interface path retains the initial index of zero.
-    const auto* target = dynamic_cast<modifiers::events::PlotInterface*>(GetOwner().get());
+    const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlotInterface*>(GetOwner().get());
     index = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
     return Listen(index >= 0);
 }
 
 // Linux XP2 RVA 0x2342450
-bool SinglePlotYields::ObjectRelevant(const modifiers::Object& item) const {
-    const auto* object = dynamic_cast<PlotYieldObject*>(item.get());
+bool SinglePlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
+    const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
     return object && object->GetPlotIndex() == index;
 }
 
 // Linux XP2 RVA 0x23fc420
-void SinglePlotYields::ItemAdded(const modifiers::Object& item) {
+void SinglePlotYields::ItemAdded(const Simulation::Modifiers::Object& item) {
     if (ObjectRelevant(item)) AddItem(item);
 }
 
-plot_yield::Rules* World::YieldRules() const {
+} // namespace GameEffects::Collections
+
+namespace GameCore::City {
+
+GameCore::Map::Improvement::Yields* Placement::YieldRules() const {
     return yield_rules ? yield_rules : grants.entry ? &grants.entry->build.yields : nullptr;
 }
 
-std::vector<Id> World::BuyablePlots(const Record& city) {
+std::vector<Simulation::FoundCity::Id> Placement::BuyablePlots(const Instance& city) {
     const auto& grid = Geometry();
     const auto* rules = YieldRules();
     if (!rules || &rules->map != &grid) throw std::logic_error("border expansion requires matching plot rules");
     const auto* center = city.GetPlot(grid);
     if (!center) throw std::logic_error("border expansion requires a placed city");
-    const map::CityPlotView purchases{*this};
-    const PlotInfluence::Live live{*rules, purchases};
-    const Id camp = grants.entry ? grants.entry->build.GetBarbarianCampImprovement() : barbarian_camp;
-    const PlotInfluence influence{{}, center->index, city.GetOwner(), city.GetID(), plot_influence, camp, &live};
-    std::vector<Id> candidates;
+    const Simulation::Map::CityPlotView purchases{*this};
+    const Simulation::PlotInfluence::Live live{*rules, purchases};
+    const Simulation::FoundCity::Id camp = grants.entry ? grants.entry->build.GetBarbarianCampImprovement() : barbarian_camp;
+    const Simulation::PlotInfluence influence{{}, center->index, city.GetOwner(), city.GetID(), plot_influence, camp, &live};
+    std::vector<Simulation::FoundCity::Id> candidates;
     city.GetCulture().GetBuyablePlotList(grid, influence, candidates);
     return candidates;
 }
 
-void World::BindPlotYields(plot_yield::Rules& rules) {
+void Placement::BindPlotYields(GameCore::Map::Improvement::Yields& rules) {
     if (&rules.map != &Geometry()) throw std::invalid_argument("plot effects require the same map");
     yield_rules = &rules;
-    if (!buyable) buyable = [this](const Record& city) { return BuyablePlots(city); };
-    preview_effects.add = [this](const Map::Plot& p, const plot_yield::CityState* city, Id improvement) {
-        return AddPlotYields(p, city ? city->key : WorkerCityID{-1, initialization::none}, improvement);
+    if (!buyable) buyable = [this](const Instance& city) { return BuyablePlots(city); };
+    preview_effects.add = [this](const GameCore::Map::IInstance::Plot& p, const Simulation::PlotYield::CityState* city, Simulation::FoundCity::Id improvement) {
+        return AddPlotYields(p, city ? city->key : Simulation::WorkerCityID{-1, Simulation::Initialization::none}, improvement);
     };
-    preview_effects.get = [this](Hash id) -> const plot_yield::PlotYieldData& {
+    preview_effects.get = [this](Simulation::FoundCity::Hash id) -> const GameEffects::PlotYieldData& {
         const auto* data = GetPlotYields(id);
         if (!data) throw std::logic_error("missing preview plot yield object");
         return *data;
     };
-    preview_effects.remove = [this](Hash id) { RemovePlotYields(id); };
+    preview_effects.remove = [this](Simulation::FoundCity::Hash id) { RemovePlotYields(id); };
     rules.effects = &preview_effects;
     for (const auto& effect : yield_effects) {
         if (plots.at(effect.plot).yield_effect == effect.id)
@@ -1026,18 +1106,22 @@ void World::BindPlotYields(plot_yield::Rules& rules) {
     }
 }
 
+} // namespace GameCore::City
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x233ec90
-const std::vector<PlotYieldEffect>& PlotYieldBindings::GetCollection(const World& world) const {
+const std::vector<Simulation::FoundCity::PlotYieldEffect>& PlotYields::GetCollection(const GameCore::City::Placement& world) const {
     return world.yield_effects;
 }
 
 // Linux XP2 RVA 0x233ed30
-requirements::Signal<const modifiers::Object&>& PlotYieldBindings::GetCollectionItemAddedEvent() {
+Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>& PlotYields::GetCollectionItemAddedEvent() {
     return added;
 }
 
 // Linux XP2 RVA 0x2328850
-void PlotYieldBindings::RemoveAllPlotYields(World& world) {
+void PlotYields::RemoveAllPlotYields(GameCore::City::Placement& world) {
     const auto old = std::exchange(world.yield_effects, {});
     // Release borrowed data views before callbacks can replace them.
     if (auto* rules = world.YieldRules()) {
@@ -1054,43 +1138,47 @@ void PlotYieldBindings::RemoveAllPlotYields(World& world) {
 }
 
 // Linux XP2 RVA 0x23f1790
-PlotYieldBindings::PlotYieldBindings(modifiers::ModifierSystem* effects) : system(effects), added{} {}
+PlotYields::PlotYields(ModifierSystem* effects) : system(effects), added{} {}
 
-PlotYieldBindings& World::PlotModifiers() {
-    if (!plot_modifiers) plot_modifiers = std::make_shared<PlotYieldBindings>(grants.game.GetGameEffects());
+} // namespace GameEffects
+
+namespace GameCore::City {
+
+GameEffects::PlotYields& Placement::PlotModifiers() {
+    if (!plot_modifiers) plot_modifiers = std::make_shared<GameEffects::PlotYields>(grants.game.GetGameEffects());
     return *plot_modifiers;
 }
 
-void World::PublishYield(const PlotYieldEffect& effect) {
+void Placement::PublishYield(const Simulation::FoundCity::PlotYieldEffect& effect) {
     PlotModifiers().GetCollectionItemAddedEvent().Emit(effect.object);
     if (yield_added) yield_added(effect);
 }
 
 // Linux XP2 RVA 0x23f1840
-Hash World::AddPlotYields(const Map::Plot& p, const Record& city, Id improvement) {
+Simulation::FoundCity::Hash Placement::AddPlotYields(const GameCore::Map::IInstance::Plot& p, const Instance& city, Simulation::FoundCity::Id improvement) {
     return AddPlotYields(p, city.key, improvement);
 }
 
 // Linux XP2 RVA 0x23f1840
-Hash World::AddPlotYields(const Map::Plot& p, WorkerCityID city, Id improvement) {
-    auto object = std::make_shared<PlotYieldObject>(*this, p.index, city, improvement);
-    object->SetInstanceId(static_cast<Id>(++yield_serial));
-    const PlotYieldEffect effect{yield_serial, p.index, city, improvement, std::move(object)};
+Simulation::FoundCity::Hash Placement::AddPlotYields(const GameCore::Map::IInstance::Plot& p, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement) {
+    auto object = std::make_shared<GameEffects::Objects::PlotYields>(*this, p.index, city, improvement);
+    object->SetInstanceId(static_cast<Simulation::FoundCity::Id>(++yield_serial));
+    const Simulation::FoundCity::PlotYieldEffect effect{yield_serial, p.index, city, improvement, std::move(object)};
     yield_effects.push_back(effect);
     PublishYield(effect);
     return effect.id;
 }
 
 // Linux XP2 RVA 0x23f1c20
-const plot_yield::PlotYieldData* World::GetPlotYields(Hash id) const {
-    const auto it = std::ranges::lower_bound(yield_effects, id, {}, &PlotYieldEffect::id);
+const GameEffects::PlotYieldData* Placement::GetPlotYields(Simulation::FoundCity::Hash id) const {
+    const auto it = std::ranges::lower_bound(yield_effects, id, {}, &Simulation::FoundCity::PlotYieldEffect::id);
     if (it == yield_effects.end() || it->id != id || !it->object) return nullptr;
     return &it->object->GetPlotYields();
 }
 
 // Linux XP2 RVA 0x23f1970
-void World::RemovePlotYields(Hash id) {
-    const auto it = std::ranges::lower_bound(yield_effects, id, {}, &PlotYieldEffect::id);
+void Placement::RemovePlotYields(Simulation::FoundCity::Hash id) {
+    const auto it = std::ranges::lower_bound(yield_effects, id, {}, &Simulation::FoundCity::PlotYieldEffect::id);
     if (it == yield_effects.end() || it->id != id) return;
     const auto effect = *it;
     yield_effects.erase(it);
@@ -1103,7 +1191,7 @@ void World::RemovePlotYields(Hash id) {
     if (yield_destroyed) yield_destroyed(effect);
 }
 
-void World::ReplacePlotYields(const Map::Plot& p, const Record& city) {
+void Placement::ReplacePlotYields(const GameCore::Map::IInstance::Plot& p, const Instance& city) {
     const auto effect = AddPlotYields(p, city, -1);
     auto& tile = EditCityAttributes(p);
     if (tile.GetPlotYieldEffect()) RemovePlotYields(tile.GetPlotYieldEffect());
@@ -1112,51 +1200,63 @@ void World::ReplacePlotYields(const Map::Plot& p, const Record& city) {
 }
 
 // Linux XP2 RVA 0x2a41e70
-void World::SetPurchasedByCity(PlotCoord location, Id owner, Hash city) {
+void Placement::SetPurchasedByCity(Simulation::PlotCoord location, Simulation::FoundCity::Id owner, Simulation::FoundCity::Hash city) {
     const auto* p = Geometry().GetPlot(location);
     if (!p) return;
     SetOwner(*p, owner, city);
-    if (static_cast<Hash>(owner) >= 65 || !grants.players.contains(owner) || !players.contains(owner)) return;
-    const auto* record = teleport_operations::FindCity(players.at(owner), city);
+    if (static_cast<Simulation::FoundCity::Hash>(owner) >= 65 || !grants.players.contains(owner) || !players.contains(owner)) return;
+    const auto* record = Simulation::TeleportOperations::FindCity(players.at(owner), city);
     if (!record) return;
     ReplacePlotYields(*p, *record);
     SetValidDomains(*p);
 }
 
 // Linux XP2 RVA 0x2a41ca0
-void World::SetWorkingCity(PlotCoord location, Id owner, Hash city) {
+void Placement::SetWorkingCity(Simulation::PlotCoord location, Simulation::FoundCity::Id owner, Simulation::FoundCity::Hash city) {
     const auto* p = Geometry().GetPlot(location);
     if (p) EditCityAttributes(*p).SetWorkingCity(owner, city);
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Map::Plot {
+
 // Linux XP2 RVA 0x2a42630
-void Plot::SetWorkingCity(Id, Hash city) {
+void CityAttributes::SetWorkingCity(Simulation::FoundCity::Id, Simulation::FoundCity::Hash city) {
     // Only the city ID is stored. The player comes from the owning city.
     SetWorkingCity(city);
 }
 
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2882a00
-Id World::AnnexFailure(const StartingUnit* unit, PlotCoord location) const {
+Simulation::FoundCity::Id Placement::AnnexFailure(const GameCore::Unit::Instance* unit, Simulation::PlotCoord location) const {
     if (!unit || grants.players.at(unit->owner).movement.units.at(unit->id).GetDomain() != 1) return 0;
     if (notify) notify(0xf9daff70, *unit, location);
     return 1;
 }
 
+} // namespace GameCore::City
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2344de0
-bool AdjustBorderExpansion::Initialize(Id amount_q8) {
+bool AdjustBorderExpansion::Initialize(Simulation::FoundCity::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2344e60
-bool AdjustBorderExpansion::Apply(Record& city) const {
+bool AdjustBorderExpansion::Apply(GameCore::City::Instance& city) const {
     city.EditCulture().ChangeBorderExpansionModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2344e80
-bool AdjustBorderExpansion::Remove(Record& city) const {
-    city.EditCulture().ChangeBorderExpansionModifier(static_cast<Id>(0u - static_cast<Hash>(amount)));
+bool AdjustBorderExpansion::Remove(GameCore::City::Instance& city) const {
+    city.EditCulture().ChangeBorderExpansionModifier(static_cast<Simulation::FoundCity::Id>(0u - static_cast<Simulation::FoundCity::Hash>(amount)));
     return true;
 }
 
@@ -1164,13 +1264,13 @@ bool AdjustBorderExpansion::Remove(Record& city) const {
 bool NoCultureBorderExpansion::Initialize() { return true; }
 
 // Linux XP2 RVA 0x23dd4a0
-bool NoCultureBorderExpansion::Apply(Record& city) const {
+bool NoCultureBorderExpansion::Apply(GameCore::City::Instance& city) const {
     city.EditCulture().SetNoCultureBorderExpansion(true);
     return true;
 }
 
 // Linux XP2 RVA 0x23dd4c0
-bool NoCultureBorderExpansion::Remove(Record& city) const {
+bool NoCultureBorderExpansion::Remove(GameCore::City::Instance& city) const {
     city.EditCulture().SetNoCultureBorderExpansion(false);
     return true;
 }
@@ -1182,13 +1282,13 @@ bool AdjustDisableSettling::Initialize(bool value) {
 }
 
 // Linux XP2 RVA 0x23a49b0
-bool AdjustDisableSettling::Apply(initialization::GrantPlayer& player) const {
+bool AdjustDisableSettling::Apply(Simulation::Initialization::GrantPlayer& player) const {
     player.SetSettlingDisabled(disabled);
     return true;
 }
 
 // Linux XP2 RVA 0x23a49d0
-bool AdjustDisableSettling::Remove(initialization::GrantPlayer& player) const {
+bool AdjustDisableSettling::Remove(Simulation::Initialization::GrantPlayer& player) const {
     player.SetSettlingDisabled(!disabled);
     return true;
 }
@@ -1203,21 +1303,21 @@ bool AdjustCityReligionOnCapture::Initialize(bool value) {
 }
 
 // Linux XP2 RVA 0x2347af0
-bool AdjustCityReligionOnCapture::Apply(StartingUnit& unit) const {
+bool AdjustCityReligionOnCapture::Apply(GameCore::Unit::Instance& unit) const {
     unit.SetDominantOnConquer(enable);
     return false;
 }
 
 // Linux XP2 RVA 0x2347b10
-bool AdjustCityReligionOnCapture::Remove(StartingUnit&) const { return false; }
+bool AdjustCityReligionOnCapture::Remove(GameCore::Unit::Instance&) const { return false; }
 
 // Linux XP2 RVA 0x2347b20
 bool AdjustCityReligionOnCapture::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236c560
-bool GrantPlot::Apply(harvest::World& world, const StartingUnit& unit) const {
+bool GrantPlot::Apply(Simulation::Harvest::World& world, const GameCore::Unit::Instance& unit) const {
     auto& cities = world.build.game;
-    const Id owner = unit.GetOwner();
+    const Simulation::FoundCity::Id owner = unit.GetOwner();
     const auto* map = cities.grants.game.map;
     if (!map) return false;
     const auto* plot = unit.GetPlot(*map);
@@ -1229,42 +1329,46 @@ bool GrantPlot::Apply(harvest::World& world, const StartingUnit& unit) const {
 }
 
 // Linux XP2 RVA 0x236c600
-bool GrantPlot::Remove(const StartingUnit&) const { return false; }
+bool GrantPlot::Remove(const GameCore::Unit::Instance&) const { return false; }
 
 // Linux XP2 RVA 0x236c610
 bool GrantPlot::SupportsRemove() const { return false; }
 
+} // namespace GameEffects::Effects
+
+namespace GameCore::City {
+
 // Borrow the live territory for one activation. Rules and yield overrides
 // remain with the caller, and selection observes each ownership change.
-BorderExpansion World::CultureBorders(Record& city) {
-    BorderExpansion border{Geometry(), grants.game.gameplay};
+Simulation::BorderExpansion Placement::CultureBorders(Instance& city) {
+    Simulation::BorderExpansion border{Geometry(), grants.game.gameplay};
     border.buyable_plots = [this, &city] { return buyable ? buyable(city) : BuyablePlots(city); };
-    border.owner = [this](Id index) { return plots.at(index).owner; };
-    border.annex = [this, &city](PlotCoord location) { AnnexPlot(city, location); };
+    border.owner = [this](Simulation::FoundCity::Id index) { return plots.at(index).owner; };
+    border.annex = [this, &city](Simulation::PlotCoord location) { AnnexPlot(city, location); };
     return border;
 }
 
 // Linux XP2 RVA 0x2881db0
-void World::AnnexPlot(Record& city, Id index) {
+void Placement::AnnexPlot(Instance& city, Simulation::FoundCity::Id index) {
     const auto* plot = Geometry().GetPlot(index);
     if (!plot) throw std::out_of_range("invalid annexation plot index");
     AnnexPlot(city, plot->location);
 }
 
 // Linux XP2 RVA 0x28805e0
-void World::AnnexPlot(Record& city, PlotCoord location) {
+void Placement::AnnexPlot(Instance& city, Simulation::PlotCoord location) {
     const auto* p = Geometry().GetPlot(location);
     if (!p) return;
     auto& tile = plots.at(p->index);
     const auto prior = tile.purchased;
     SetPurchasedByCity(location, city.key.owner, city.key.id);
     SetWorkingCity(location, city.key.owner, city.key.id);
-    const Id improvement = tile.improvement;
-    const Id owner = city.key.owner;
+    const Simulation::FoundCity::Id improvement = tile.improvement;
+    const Simulation::FoundCity::Id owner = city.key.owner;
     if (improvement != -1 && tile.GetImprovementOwner() != owner) {
         // Capturing is a removal followed by construction, including both
         // sets of builder subscribers and the reset of the pillage flag.
-        const auto set = [&](Id type, Id player) {
+        const auto set = [&](Simulation::FoundCity::Id type, Simulation::FoundCity::Id player) {
             if (grants.entry) grants.entry->build.SetImprovementType(location.x, location.y, type, player, -1, false);
             else {
                 tile.improvement = type;
@@ -1281,78 +1385,78 @@ void World::AnnexPlot(Record& city, PlotCoord location) {
     }
     if (grants.layer_zero_counts.contains(p->index) && grants.layer_zero_counts.at(p->index) > 0) {
         if (expel) {
-            ExpelOptions options;
+            GameCore::Rules::Placement::ExpelOptions options;
             options.filter = 0;
-            options.failure = [this](StartingUnit* unit, PlotCoord at, ExpelOptions*) {
+            options.failure = [this](GameCore::Unit::Instance* unit, Simulation::PlotCoord at, GameCore::Rules::Placement::ExpelOptions*) {
                 return AnnexFailure(unit, at);
             };
             expel(location, options);
         }
-        Signal(Step::expel, &city, nullptr, p->index);
+        Signal(Simulation::FoundCity::Step::expel, &city, nullptr, p->index);
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, p);
-    else Signal(Step::activate_improvement, &city, nullptr, p->index);
+    else Signal(Simulation::FoundCity::Step::activate_improvement, &city, nullptr, p->index);
     auto& culture = city.EditCulture();
     culture.next_plot = -1;
-    culture.plots_acquired = add(culture.plots_acquired, 1);
+    culture.plots_acquired = Simulation::FoundCity::add(culture.plots_acquired, 1);
     auto& recipient = culture.EditCity();
     recipient.EditCitizens().ReallocateCitizens(recipient.city, Workers(recipient));
     if (plot_report) plot_report(0xfb5f1edb, city.key, location);
     grants.game.GetSignals().plot_annexed.Emit(owner, &culture.EditCity(), p,
-                                              prior.value_or(WorkerCityID{-1, UINT32_MAX}));
+                                              prior.value_or(Simulation::WorkerCityID{-1, UINT32_MAX}));
     if (annex_signal) annex_signal(owner, culture.EditCity(), *p, prior);
-    Signal(Step::annexed, &city, nullptr, p->index);
+    Signal(Simulation::FoundCity::Step::annexed, &city, nullptr, p->index);
     if (!prior || !players.contains(prior->owner)) return;
     auto& previous = players.at(prior->owner);
-    if (const auto* found = teleport_operations::FindCity(previous, prior->id)) {
+    if (const auto* found = Simulation::TeleportOperations::FindCity(previous, prior->id)) {
         auto& old = previous.cities.at(found->key.id);
         auto& count = old.EditCulture().plots_acquired;
-        count = add(count, -1);
+        count = Simulation::FoundCity::add(count, -1);
         old.citizens.ReallocateCitizens(old.city, Workers(old));
         if (plot_report) plot_report(0xfb5f1edb, *prior, location);
     }
 }
 
 // Linux XP2 RVA 0x28826f0
-void World::AcquireRingPlot(Record& city, const Map::Plot& p, Id& remaining) {
+void Placement::AcquireRingPlot(Instance& city, const GameCore::Map::IInstance::Plot& p, Simulation::FoundCity::Id& remaining) {
     const auto& tile = plots.at(p.index);
     if (tile.owner == -1 || (tile.owner == city.key.owner && tile.district == -1)) {
         AnnexPlot(city, p.location);
-        remaining = add(remaining, -1);
+        remaining = Simulation::FoundCity::add(remaining, -1);
     }
 }
 
 // Linux XP2 RVA 0x28800d0
-void World::AcquirePlots(Record& city, Id count, bool include_ring) {
+void Placement::AcquirePlots(Instance& city, Simulation::FoundCity::Id count, bool include_ring) {
     const auto& map = Geometry();
     const auto location = city.identity.location;
     if (include_ring) {
         // No early exit, even with a zero starting count.
-        map.IterateRing(location.x, location.y, 1, [&](const Map::Plot* p) {
+        map.IterateRing(location.x, location.y, 1, [&](const GameCore::Map::IInstance::Plot* p) {
             AcquireRingPlot(city, *p, count);
         });
     }
     const auto border = CultureBorders(city);
-    for (Id i = 0; i < count; ++i) {
+    for (Simulation::FoundCity::Id i = 0; i < count; ++i) {
         if (const auto* p = city.turn.culture.GetNextBuyablePlot(border)) AnnexPlot(city, p->location);
     }
 }
 
 // Linux XP2 RVA 0x28801d0
-void World::OnPlayerGaveInfluenceToken(Record* city, Id, Id count) {
+void Placement::OnPlayerGaveInfluenceToken(Instance* city, Simulation::FoundCity::Id, Simulation::FoundCity::Id count) {
     if (count <= 0 || !city) return;
     const auto& owner = players.at(city->key.owner);
     if (!owner.annex_with_tokens) return;
-    const Id extra = static_cast<Id>(std::int64_t{owner.most_tokens} -
+    const Simulation::FoundCity::Id extra = static_cast<Simulation::FoundCity::Id>(std::int64_t{owner.most_tokens} -
         city->turn.culture.plots_acquired + GetNumStartingPlots(city));
     if (extra > 0) AcquirePlots(*city, extra, false);
 }
 
 // Linux XP2 RVA 0x287ff20
-void World::DoFoundCity(Record& city) {
+void Placement::DoFoundCity(Instance& city) {
     AcquirePlots(city, std::max(0, GetNumStartingPlots(&city)), true);
     const auto& tokens = players.at(city.key.owner).tokens;
-    for (Id major : grants.game.lists.majors) {
+    for (Simulation::FoundCity::Id major : grants.game.lists.majors) {
         if (auto it = tokens.find(major); it != tokens.end() && it->second > 0) {
             OnPlayerGaveInfluenceToken(&city, major, it->second);
         }
@@ -1360,14 +1464,14 @@ void World::DoFoundCity(Record& city) {
 }
 
 // Linux XP2 RVA 0x2894390
-void World::Initialize(Record& city, const Parameters& params) {
-    city.identity.location = city.view.location = initialization::invalid;
+void Placement::Initialize(Instance& city, const Simulation::FoundCity::Parameters& params) {
+    city.identity.location = city.view.location = Simulation::Initialization::invalid;
     city.trade.plot = -1;
     city.city.population = 0;
     auto* rules = YieldRules();
     const auto count = !rules ? 0 : rules->defs.yields.empty() ? 6 : rules->defs.yields.size();
     if (rules && (!city.yields || &city.yields->rules != rules)) {
-        city.yields.emplace(CityYields{city.city, city.GetCitizens(), city.GetBuildQueue(), *rules, city.plot_state});
+        city.yields.emplace(Simulation::CityYields{city.city, city.GetCitizens(), city.GetBuildQueue(), *rules, city.plot_state});
         city.yields->religion = &city.GetReligion();
     } else if (!rules) {
         city.yields.reset();
@@ -1390,14 +1494,14 @@ void World::Initialize(Record& city, const Parameters& params) {
             effect.powered_row_bonus = 0;
         }
         yields->happiness_modifiers.clear();
-        yields->project = initialization::none;
+        yields->project = Simulation::Initialization::none;
         yields->terrain_yields.clear();
     }
     city.per_unit.assign(count, 0);
     city.per_building.assign(count, 0);
     city.per_wonder.assign(count, 0);
     city.per_terrain_class.assign(count, 0);
-    const auto reset_plot_modifiers = [count](plot_yield::CityState& state) {
+    const auto reset_plot_modifiers = [count](Simulation::PlotYield::CityState& state) {
         state.center = -1;
         state.terrain_modifiers.clear();
         state.valid_terrains.clear();
@@ -1409,11 +1513,11 @@ void World::Initialize(Record& city, const Parameters& params) {
     };
     reset_plot_modifiers(city.plot_state);
     if (rules) {
-        auto live = std::ranges::find(rules->cities, city.key, &plot_yield::CityState::key);
+        auto live = std::ranges::find(rules->cities, city.key, &Simulation::PlotYield::CityState::key);
         if (live != rules->cities.end()) reset_plot_modifiers(*live);
     }
     if (!city.districts.world) city.districts.Initialize(city, *this);
-    BindResourcePlots(city, plots);
+    Simulation::FoundCity::BindResourcePlots(city, plots);
     city.growth.housing.housing_per_district = 0;
     city.max_unit_level = 2;
     city.unit_experience_q8 = 0;
@@ -1424,10 +1528,10 @@ void World::Initialize(Record& city, const Parameters& params) {
     city.espionage_defense = 0;
     city.turn.SetProjectProduction(false);
     city.prevent_bypass = city.prevent_melee = 0;
-    city_transfer::SetLastTransferType(city, params.transfer);
+    Simulation::CityTransfer::SetLastTransferType(city, params.transfer);
     city.name.clear();
-    city_transfer::SetOwnerBeforeOccupation(city, city.key.owner);
-    city_transfer::SetLiberator(city, -1);
+    Simulation::CityTransfer::SetOwnerBeforeOccupation(city, city.key.owner);
+    Simulation::CityTransfer::SetLiberator(city, -1);
     if (transfers) {
         auto& activation = transfers->state(city).activation;
         activation.SetJustConqueredFrom(-1);
@@ -1439,11 +1543,15 @@ void World::Initialize(Record& city, const Parameters& params) {
     const auto component = create_city_build_ai ? create_city_build_ai(city, false)
         : city.has_city_build_ai ? std::optional{city.city_build_ai_id} : std::nullopt;
     city.has_city_build_ai = component.has_value();
-    city.city_build_ai_id = component.value_or(initialization::none);
-    city_transfer::SetTurnCityFounded(city, params.founded < 0 ? grants.game.GetCurrentGameTurn() : params.founded);
+    city.city_build_ai_id = component.value_or(Simulation::Initialization::none);
+    Simulation::CityTransfer::SetTurnCityFounded(city, params.founded < 0 ? grants.game.GetCurrentGameTurn() : params.founded);
     city.last_warmonger_penalty.fill(0);
-    Signal(Step::initialized, &city);
+    Signal(Simulation::FoundCity::Step::initialized, &city);
 }
+
+} // namespace GameCore::City
+
+namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x2a5d560
 void Player::AddBlock() {
@@ -1452,13 +1560,13 @@ void Player::AddBlock() {
     slot_capacity += 8;
     // Records supplied by a loading fixture may already occupy some slots.
     for (Hash i = first; i < slot_capacity; ++i) {
-        if (!teleport_operations::FindSlot(cities, i))
+        if (!TeleportOperations::FindSlot(cities, i))
             free_slots.push_front(static_cast<std::uint16_t>(i));
     }
 }
 
 // Linux XP2 RVA 0x2a5c640
-Record* Player::Add(Id owner, const religion::PlayerReligion& faith, const CityConstruction& context) {
+GameCore::City::Instance* Player::Add(Id owner, const GameCore::Player::Religion& faith, const CityConstruction& context) {
     while (free_slots.empty() && slot_capacity <= 0xffff) AddBlock();
     if (free_slots.empty()) return nullptr;
     const auto slot = free_slots.back();
@@ -1474,7 +1582,7 @@ Record* Player::Add(Id owner, const religion::PlayerReligion& faith, const CityC
 // The native destructor runs gameplay callbacks. Use an explicit release at
 // city erasure so ordinary C++ teardown never calls expired external bindings.
 // Linux XP2 RVA 0x284d620
-void ReleaseBuildQueue(CityBuildQueue& queue) {
+void ReleaseBuildQueue(GameCore::City::BuildQueue& queue) {
     if (!queue.parent) return;
     queue.RemoveAllIncompleteBuildings();
     queue.RemoveAll();
@@ -1485,7 +1593,7 @@ void ReleaseBuildQueue(CityBuildQueue& queue) {
 // Linux XP2 RVA 0x2a5cb90
 void Player::Remove(Hash id) {
     const auto slot = static_cast<std::uint16_t>(id);
-    const auto* city = teleport_operations::FindSlot(cities, slot);
+    const auto* city = TeleportOperations::FindSlot(cities, slot);
     if (!city) return;
     while (slot >= slot_capacity) AddBlock();
     const Hash key = city->key.id;
@@ -1495,15 +1603,19 @@ void Player::Remove(Hash id) {
     RefreshQueues();
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2a58e10
-Record* World::Create(Id owner, const Parameters& params) {
+Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params) {
     auto* parent = &grants.game.players.at(owner);
     auto& player = players.try_emplace(owner, parent).first->second;
     player.owner = parent;
     const auto* districts = player.owner->districts;
     const auto& counts = grants.game.player_lifecycle.definitions;
     auto* rules = YieldRules();
-    const CityConstruction context{this, rules,
+    const Simulation::FoundCity::CityConstruction context{this, rules,
         {capital_buildings.size(), grants.types.size(),
          districts ? districts->definitions.size() : rules ? rules->defs.districts.size() : 0,
          counts.projects, rules ? rules->defs.features.size() : counts.features},
@@ -1512,12 +1624,12 @@ Record* World::Create(Id owner, const Parameters& params) {
     auto* record = player.Add(owner, grants.State(owner).religion, context);
     if (!record) return nullptr;
     auto& city = *record;
-    player.peak = std::max(player.peak, static_cast<Hash>(player.cities.size()));
+    player.peak = std::max(player.peak, static_cast<Simulation::FoundCity::Hash>(player.cities.size()));
     city.SetComponentID(owner, city.key.id);
     auto& order = grants.game.players.at(owner).city_order;
     const auto slot = city.key.id & 0xffffu;
-    const auto next = std::ranges::find_if(order, [slot](Id id) { return (id & 0xffffu) > slot; });
-    order.insert(next, static_cast<Id>(city.key.id));
+    const auto next = std::ranges::find_if(order, [slot](Simulation::FoundCity::Id id) { return (id & 0xffffu) > slot; });
+    order.insert(next, static_cast<Simulation::FoundCity::Id>(city.key.id));
     city.identity.original_owner = params.original_owner == -1 ? owner : params.original_owner;
     city.original_capital = params.original_capital;
     // Preserve the existing unbound host convention for newly founded cities.
@@ -1527,26 +1639,26 @@ Record* World::Create(Id owner, const Parameters& params) {
 }
 
 // Linux XP2 RVA 0x2894da0
-void World::SetAsCapital(Record& city, bool value) {
+void Placement::SetAsCapital(Instance& city, bool value) {
     if (city.IsCapital() == value) return;
     city.identity.capital = value;
     if (city.yields) city.yields->capital = value;
     auto& capital = grants.game.players.at(city.key.owner).capital;
     if (value) capital = city.identity.location;
     else if (capital == city.identity.location) capital.reset();
-    Signal(Step::capital_changed, &city);
+    Signal(Simulation::FoundCity::Step::capital_changed, &city);
     if (city_report) city_report(0x7bbbe6e0, city.GetComponentID());
 }
 
 // Linux XP2 RVA 0x2a59150
-void World::AddPalace(Record& city) {
-    BuildingWork work;
+void Placement::AddPalace(Instance& city) {
+    Simulation::BuildingWork work;
     work.center = Geometry().GetPlotIndex(city.identity.location);
     // When only capital flags are available, use ordinary completion inputs
     // for this call. A live production binding takes precedence.
-    BuildingCompletion completion{city.buildings, game_era, stats};
+    Simulation::BuildingCompletion completion{city.buildings, game_era, stats};
     completion.work = &work;
-    std::vector<BuildingDefinition> definitions;
+    std::vector<Simulation::BuildingDefinition> definitions;
     auto& binding = city.queue.effects.buildings;
     if (!binding) {
         definitions.resize(capital_buildings.size());
@@ -1555,56 +1667,56 @@ void World::AddPalace(Record& city) {
             definitions[i].completion = &completion;
         }
     }
-    BuildingProduction fallback{definitions};
+    Simulation::BuildingProduction fallback{definitions};
     fallback.game = this;
     fallback.city = &city;
     struct Restore {
-        CityBuildQueue& queue;
-        const BuildingProduction* prior;
+        BuildQueue& queue;
+        const Simulation::BuildingProduction* prior;
         ~Restore() { queue.effects.buildings = prior; }
     } restore{city.queue, binding};
     if (!binding) binding = &fallback;
-    for (Id i = 0; i < std::ssize(binding->definitions); ++i) {
+    for (Simulation::FoundCity::Id i = 0; i < std::ssize(binding->definitions); ++i) {
         if (binding->definitions[i].capital) city.queue.CreateBuilding(i, work.center, 100, false, false);
     }
 }
 
 // Linux XP2 RVA 0x2a5c7a0
-bool World::Set(Record& city, PlotCoord location, bool transfer) {
+bool Placement::Set(Instance& city, Simulation::PlotCoord location, bool transfer) {
     return Set(city, location.x, location.y, transfer);
 }
 
-void World::ClearFeature(const Map::Plot& p, Record* city, StartingUnit* unit) {
+void Placement::ClearFeature(const GameCore::Map::IInstance::Plot& p, Instance* city, GameCore::Unit::Instance* unit) {
     if (!Removable(plots.at(p.index))) return;
     if (terrain_builder) terrain_builder->SetFeatureType(p, -1, -1);
     else {
         plots.at(p.index).feature = -1;
         if (auto* rules = YieldRules()) rules->plots.at(p.index).feature = -1;
     }
-    Signal(Step::feature_removed, city, unit, p.index);
+    Signal(Simulation::FoundCity::Step::feature_removed, city, unit, p.index);
 }
 
 // Linux XP2 RVA 0x2b2c010
-void World::StartingBuildings(Record& city, PlotCoord location, Id district) {
+void Placement::StartingBuildings(Instance& city, Simulation::PlotCoord location, Simulation::FoundCity::Id district) {
     const auto& config = grants.game.config;
-    const auto start = std::ranges::find(config.eras, config.start_era, &initialization::Era::type);
+    const auto start = std::ranges::find(config.eras, config.start_era, &Simulation::Initialization::Era::type);
     if (start == config.eras.end() || start->chronology <= 0) return;
     const auto* buildings = city.queue.effects.buildings;
     const auto* districts = city.GetDistricts().production;
     const auto owner = city.GetOwner();
     for (std::size_t i = 0; i < config.eras.size(); ++i) {
         if (config.eras[i].chronology > start->chronology) continue;
-        const auto it = eras.find(static_cast<Id>(i));
+        const auto it = eras.find(static_cast<Simulation::FoundCity::Id>(i));
         if (it == eras.end()) continue;
         for (const auto& row : it->second.buildings) {
             if (row.building == -1 || row.district == -1) continue;
-            Id building = row.building;
+            Simulation::FoundCity::Id building = row.building;
             if (buildings && buildings->player) building = buildings->player->GetBuildBuilding(building);
             else if (buildings && buildings->build_building) building = buildings->build_building(building);
-            const Id target = districts ? districts->player.GetBuildDistrict(row.district) : row.district;
+            const Simulation::FoundCity::Id target = districts ? districts->player.GetBuildDistrict(row.district) : row.district;
             if (target != district) continue;
-            if (row.difficulty && static_cast<Hash>(grants.game.players.at(owner).difficulty) <
-                                  static_cast<Hash>(*row.difficulty)) continue;
+            if (row.difficulty && static_cast<Simulation::FoundCity::Hash>(grants.game.players.at(owner).difficulty) <
+                                  static_cast<Simulation::FoundCity::Hash>(*row.difficulty)) continue;
             if (row.minor_only && !config.slots.at(owner).IsMinor()) continue;
             if (city.queue.CanConstruct(building, -1))
                 city.queue.CreateBuilding(building, Geometry().GetPlotIndex(location), 100, false, false);
@@ -1613,24 +1725,24 @@ void World::StartingBuildings(Record& city, PlotCoord location, Id district) {
 }
 
 // Linux XP2 RVA 0x2ae17a0
-void World::RecomputeAllCosts(PlayerDistrictProduction& player) {
-    for (Id index = 0; index < std::ssize(player.definitions); ++index) player.RecomputeCost(index);
+void Placement::RecomputeAllCosts(GameCore::Player::Districts& player) {
+    for (Simulation::FoundCity::Id index = 0; index < std::ssize(player.definitions); ++index) player.RecomputeCost(index);
 }
 
 // Linux XP2 RVA 0x28bde20
-void World::ReportMinimumDistance(const Record& city, const Map::Plot& plot) const {
+void Placement::ReportMinimumDistance(const Instance& city, const GameCore::Map::IInstance::Plot& plot) const {
     // Secondary reporting key 0xaa44375e.
     if (plots.at(plot.index).purchased != city.key && plot_report)
         plot_report(0x24a71ff8, city.key, plot.location);
 }
 
 // Linux XP2 RVA 0x2898760
-bool World::HasDistrict(const Record& city) const {
+bool Placement::HasDistrict(const Instance& city) const {
     return city.GetDistricts().production ? city.GetDistrict() != nullptr : city.center_complete;
 }
 
 // Linux XP2 RVA 0x28bd1c0
-bool World::Set(Record& city, Id x, Id y, bool transfer) {
+bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y, bool transfer) {
     if (!IsValidLocation(city, x, y)) return false;
     const bool loading = unserializing;
     city.identity.location = city.view.location = {x, y};
@@ -1646,9 +1758,9 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     GameCore::Reporting::Event::Send(0xfa5b1159, city.GetComponentID(), p->location);
     if (plot_report) plot_report(0xfa5b1159, city.key, p->location);
     if (appeal) appeal->Update(p->location);
-    Signal(Step::appeal, &city, nullptr, center);
+    Signal(Simulation::FoundCity::Step::appeal, &city, nullptr, center);
     auto& player = players.at(city.key.owner);
-    Id population = GetStartingOtherPopulation();
+    Simulation::FoundCity::Id population = GetStartingOtherPopulation();
     if (player.cities.size() == 1) {
         population = GetStartingCapitalPopulation();
         city.ChangeHousingFromStartingEraModifier(GetStartingCapitalHousing());
@@ -1660,7 +1772,7 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
     city.trade.continent = city.identity.continent = tile.continent;
     if (tile.continent != -1 && player.home_continent != -1 &&
         tile.continent != player.home_continent) {
-        population = add(population, player.GetExtraStartingPopulationOffHomeContinent());
+        population = Simulation::FoundCity::add(population, player.GetExtraStartingPopulationOffHomeContinent());
     }
     if (center_district != -1) {
         const bool placed = !districts || (districts->sites
@@ -1676,17 +1788,17 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
                 else district.SetComplete(true, true, nullptr);
                 if (districts->completed) districts->completed(district);
             }
-            Signal(Step::district_complete, &city, nullptr, center);
+            Signal(Simulation::FoundCity::Step::district_complete, &city, nullptr, center);
             SetValidDomains(*p);
-            Signal(Step::valid_domains, &city, nullptr, center);
+            Signal(Simulation::FoundCity::Step::valid_domains, &city, nullptr, center);
         }
     }
     if (!HasDistrict(city)) return false;
 
-    PopulationEffects effects{city.citizens, Workers(city)};
+    Simulation::PopulationEffects effects{city.citizens, Workers(city)};
     effects.faith = &city.faith;
     effects.religions = &religions;
-    effects.signal = [&](const City&, Id) { Signal(Step::population, &city); };
+    effects.signal = [&](const Simulation::City&, Simulation::FoundCity::Id) { Signal(Simulation::FoundCity::Step::population, &city); };
     city.city.ChangePopulation(population, &effects);
     if (!loading) {
         city.EditGrowth().DoFoundCity();
@@ -1697,47 +1809,47 @@ bool World::Set(Record& city, Id x, Id y, bool transfer) {
         city.EditTurnManager().DoFoundCity();
     }
     if (grants.entry) grants.entry->UnitActivateImprovement(nullptr, Geometry().GetPlot(center));
-    else Signal(Step::activate_improvement, &city, nullptr, center);
+    else Signal(Simulation::FoundCity::Step::activate_improvement, &city, nullptr, center);
     if (districts) RecomputeAllCosts(districts->player);
-    Signal(Step::district_costs, &city);
-    if (grants.game.effects.AIActive() && city.has_city_build_ai) Signal(Step::city_ai, &city);
+    Signal(Simulation::FoundCity::Step::district_costs, &city);
+    if (grants.game.effects.AIActive() && city.has_city_build_ai) Signal(Simulation::FoundCity::Step::city_ai, &city);
     if (!loading && !transfer) {
         StartingBuildings(city, p->location, center_district);
-        Signal(Step::starting_buildings, &city, nullptr, center);
+        Signal(Simulation::FoundCity::Step::starting_buildings, &city, nullptr, center);
     }
-    EnumerateCityMinimumDistancePlots(&city, [&](const Map::Plot* plot) {
+    EnumerateCityMinimumDistancePlots(&city, [&](const GameCore::Map::IInstance::Plot* plot) {
         ReportMinimumDistance(city, *plot);
     });
     city.citizens.AssignCitizens(city.city, Workers(city));
     if (auto* sight = grants.game.visibility; sight && !sight->AreVisibilityUpdateMessagesDisabled()) {
         const auto state = sight->GetVisibility(grants.game.local_observer).GetRevealedState(p->location);
-        if (state != visibility::State::unknown && revealed_report)
-            revealed_report(city.key, static_cast<Id>(state));
+        if (state != Simulation::Visibility::State::unknown && revealed_report)
+            revealed_report(city.key, static_cast<Simulation::FoundCity::Id>(state));
     }
     if (expel) {
-        ExpelOptions options;
+        GameCore::Rules::Placement::ExpelOptions options;
         options.SetFailureAction(1);
         expel(p->location, options);
     }
-    Signal(Step::expel, &city, nullptr, center);
+    Signal(Simulation::FoundCity::Step::expel, &city, nullptr, center);
     if (plot_report) plot_report(0x2b1ba0f8, city.key, p->location);
     return true;
 }
 
-Record* World::Create(Id owner, const Parameters& params, PlotCoord location, bool transfer) {
+Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, Simulation::PlotCoord location, bool transfer) {
     return Create(owner, params, PlacementParameters(location), transfer);
 }
 
 // Linux XP2 RVA 0x2a59720
-Record* World::Create(Id owner, const Parameters& params, Id x, Id y, const PlacementParameters* source) {
+Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y, const PlacementParameters* source) {
     PlacementParameters placement;
     if (source) placement = *source;
-    placement.m_kWhere = PlotCoord::FromXY(x, y);
+    placement.m_kWhere = Simulation::PlotCoord::FromXY(x, y);
     return Create(owner, params, placement, false);
 }
 
 // Linux XP2 RVA 0x2a58ef0
-Record* World::Create(Id owner, const Parameters& params, const PlacementParameters& placement, bool transfer) {
+Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, const PlacementParameters& placement, bool transfer) {
     const auto location = placement.m_kWhere;
     auto* city = Create(owner, params);
     if (!city) return nullptr;
@@ -1751,36 +1863,36 @@ Record* World::Create(Id owner, const Parameters& params, const PlacementParamet
     auto& player = players.at(owner);
     const auto* p = grants.game.map ? grants.game.map->GetPlot(location) : nullptr;
     if (!Set(*city, location, transfer)) {
-        Signal(Step::failed_placement, city);
+        Signal(Simulation::FoundCity::Step::failed_placement, city);
         // The failure branch passes true to Destroy even for ordinary founding.
         if (transfers) transfers->Destroy(city, true);
         else {
             // No transfer state or borrowed views are bound. Remove the
             // placement and release the city without creating new views.
-            city_transfer::World teardown{*this};
+            Simulation::CityTransfer::World teardown{*this};
             teardown.effects.removed = plot_report;
             city->queue.effects.delayed_death = true;
             teardown.Remove(*city);
             const auto id = city->key.id;
-            std::erase(grants.game.players.at(owner).city_order, static_cast<Id>(id));
+            std::erase(grants.game.players.at(owner).city_order, static_cast<Simulation::FoundCity::Id>(id));
             player.Remove(id);
         }
         return nullptr;
     }
     grants.game.GetSignals().city_built.Emit(city, transfer);
-    Signal(Step::created, city);
-    const Id continent = plots.at(p->index).continent;
+    Signal(Simulation::FoundCity::Step::created, city);
+    const Simulation::FoundCity::Id continent = plots.at(p->index).continent;
     if (player.cities.size() == 1) player.SetHomeContinent(continent);
     if (std::ranges::find(player.continents, continent) == player.continents.end()) {
         player.continents.push_back(continent);
-        if (!transfer) Signal(Step::new_continent, city);
+        if (!transfer) Signal(Simulation::FoundCity::Step::new_continent, city);
     }
-    if (params.capital && grants.game.config.slots.at(owner).level != initialization::free_cities) {
+    if (params.capital && grants.game.config.slots.at(owner).level != Simulation::Initialization::free_cities) {
         SetAsCapital(*city, true);
         if (city->IsCapital()) AddPalace(*city);
     }
     if (identities) city->identity.DoCityCreated(*identities);
-    Signal(Step::identity_created, city);
+    Signal(Simulation::FoundCity::Step::identity_created, city);
     city->queue.CheckProduction();
     return city;
 }
@@ -1788,17 +1900,17 @@ Record* World::Create(Id owner, const Parameters& params, const PlacementParamet
 // Placement removes the unit's sight while its old location is still valid.
 // The formation retains its location.
 // Linux XP2 RVA 0x2c42bb0
-void World::Remove(StartingUnit& unit) {
+void Placement::Remove(GameCore::Unit::Instance& unit) {
     const auto location = unit.operations.location;
     if (!location.IsValid() || !grants.game.map) return;
-    const initialization::Occupant key{unit.owner, unit.id};
+    const Simulation::Initialization::Occupant key{unit.owner, unit.id};
     const bool present = grants.occupants.IsUnitAt(key, location.x, location.y, 0);
     if (grants.occupants.RemoveUnit(key, location, -1) == -1) return;
     const auto index = Geometry().GetPlotIndex(location);
     if (present) --grants.layer_zero_counts[index];
     if (grants.unit_sight) grants.unit_sight->UpdateMap(unit, location, false);
-    else Signal(Step::remove_sight, nullptr, &unit, index);
-    unit.operations.SetLocation(initialization::invalid);
+    else Signal(Simulation::FoundCity::Step::remove_sight, nullptr, &unit, index);
+    unit.operations.SetLocation(Simulation::Initialization::invalid);
     unit.trade.plot = -1;
     if (!removal_report) return;
     removal_report(0xd8adfd71, key, location);
@@ -1810,7 +1922,7 @@ void World::Remove(StartingUnit& unit) {
 }
 
 // Linux XP2 RVA 0x293c5c0
-void World::RemoveUnit(Id owner, movement::Id formation, movement::Id unit) {
+void Placement::RemoveUnit(Simulation::FoundCity::Id owner, Simulation::Movement::Id formation, Simulation::Movement::Id unit) {
     auto& player = grants.players.at(owner);
     auto& roster = player.movement;
     auto& group = roster.formations.at(formation);
@@ -1822,17 +1934,17 @@ void World::RemoveUnit(Id owner, movement::Id formation, movement::Id unit) {
         if (i < members.size()) scanned[i] = members[i];
         if (scanned[i] != unit) continue;
         auto* removed = player.FindByID(unit);
-        if (removed) initialization::AssignFormation(*removed, roster.units.at(removed->id), {});
+        if (removed) Simulation::Initialization::AssignFormation(*removed, roster.units.at(removed->id), {});
         if (i < members.size()) members.erase(members.begin() + i);
         roster.UpdateAttributes(formation, grants.reports);
-        const auto count = formation_commands::GetUnitCount(group);
+        const auto count = Simulation::FormationCommands::GetUnitCount(group);
         if (!removed || !count) continue;
-        Signal(Step::formation_changed, nullptr, removed);
+        Signal(Simulation::FoundCity::Step::formation_changed, nullptr, removed);
         const auto* partner = count == 1
-            ? player.FindByID(formation_commands::GetUnitID(group, 0)) : nullptr;
+            ? player.FindByID(Simulation::FormationCommands::GetUnitID(group, 0)) : nullptr;
         if (grants.formations && grants.formations->report) {
-            grants.formations->report(0x45b4e4f8, unit_lifetime::GetComponentID(*removed),
-                partner ? unit_lifetime::GetComponentID(*partner) : formation_commands::no_unit);
+            grants.formations->report(0x45b4e4f8, Simulation::UnitLifetime::GetComponentID(*removed),
+                partner ? Simulation::UnitLifetime::GetComponentID(*partner) : Simulation::FormationCommands::no_unit);
         }
     }
     for (auto id : scanned) {
@@ -1840,13 +1952,13 @@ void World::RemoveUnit(Id owner, movement::Id formation, movement::Id unit) {
         if (!member) continue;
         const auto current = roster.units.at(member->id).formation;
         if (current && roster.formations.contains(*current) && grants.formations && grants.formations->report)
-            grants.formations->report(0xcc1b6864, unit_lifetime::GetComponentID(*member),
-                                      formation_commands::no_unit);
+            grants.formations->report(0xcc1b6864, Simulation::UnitLifetime::GetComponentID(*member),
+                                      Simulation::FormationCommands::no_unit);
     }
 }
 
 // Linux XP2 RVA 0x2b04ee0
-void World::DestroyFormation(Id owner, std::optional<movement::Id> formation) {
+void Placement::DestroyFormation(Simulation::FoundCity::Id owner, std::optional<Simulation::Movement::Id> formation) {
     if (!formation) return;
     auto& player = grants.players.at(owner);
     auto& groups = player.movement.formations;
@@ -1855,11 +1967,11 @@ void World::DestroyFormation(Id owner, std::optional<movement::Id> formation) {
 
 // The caller supplies the destruction boundary and promotion lookup.
 // Linux XP2 RVA 0x2ba5310
-void World::Destroy(StartingUnit* unit) {
+void Placement::Destroy(GameCore::Unit::Instance* unit) {
     if (!unit) return;
     if (!unit->operations.IsDelayedDeath()) {
         unit->trade.delayed_death = unit->health.delayed_death = unit->operations.delayed_death = true;
-        Signal(Step::delayed_death, nullptr, unit);
+        Signal(Simulation::FoundCity::Step::delayed_death, nullptr, unit);
     }
     const auto id = unit->id;
     auto& player = grants.players.at(unit->owner);
@@ -1872,7 +1984,7 @@ void World::Destroy(StartingUnit* unit) {
     }
     if (unit->IsHuman(grants.game) && find_promotion) {
         if (auto* notice = find_promotion(unit->owner)) {
-            unit_lifetime::RemovePromotableUnit(*notice, unit_lifetime::GetComponentID(*unit));
+            Simulation::UnitLifetime::RemovePromotableUnit(*notice, Simulation::UnitLifetime::GetComponentID(*unit));
         }
     }
     player.RemoveUnitSlot(id);
@@ -1880,10 +1992,10 @@ void World::Destroy(StartingUnit* unit) {
 
 // Split a grouped unit now, but retain its own formation until disposal.
 // Linux XP2 RVA 0x2ba54b0
-void World::DelayedDestroy(StartingUnit* unit) {
+void Placement::DelayedDestroy(GameCore::Unit::Instance* unit) {
     if (!unit || unit->operations.IsDelayedDeath()) return;
     unit->trade.delayed_death = unit->health.delayed_death = unit->operations.delayed_death = true;
-    Signal(Step::delayed_death, nullptr, unit);
+    Signal(Simulation::FoundCity::Step::delayed_death, nullptr, unit);
     auto& roster = grants.players.at(unit->owner).movement;
     auto& moving = roster.units.at(unit->id);
     if (moving.formation) {
@@ -1897,18 +2009,22 @@ void World::DelayedDestroy(StartingUnit* unit) {
     Remove(*unit);
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d9e170
-FoundCity::FoundCity(World& world, std::map<Hash, Id>* results)
+FoundCity::FoundCity(GameCore::City::Placement& world, std::map<Simulation::FoundCity::Hash, Simulation::FoundCity::Id>* results)
     : BaseHandler(GetOperationHash()), world(world), results(results) {}
 
 // Linux XP2 RVA 0x2d9e790
-Hash FoundCity::GetOperationHash() {
+Simulation::FoundCity::Hash FoundCity::GetOperationHash() {
     return 0x5733ac6c;
 }
 
 // Linux XP2 RVA 0x2d9e1a0
-bool FoundCity::CanStart(const skip_turn::Manager& manager, const skip_turn::Operation&,
-                         std::optional<PlotCoord> location, bool visible_only) const {
+bool FoundCity::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&,
+                         std::optional<Simulation::PlotCoord> location, bool visible_only) const {
     const auto owner = manager.context.owner;
     const auto& units = world.grants.players.at(owner);
     if (units.IsSettlingDisabled()) return false;
@@ -1923,8 +2039,8 @@ bool FoundCity::CanStart(const skip_turn::Manager& manager, const skip_turn::Ope
 }
 
 // Linux XP2 RVA 0x2d9e2b0
-void FoundCity::Start(skip_turn::Manager& manager, const skip_turn::Node&,
-                      skip_turn::StartData& data) const {
+void FoundCity::Start(Manager& manager, const Node&,
+                      Simulation::SkipTurn::StartData& data) const {
     const auto owner = manager.context.owner;
     auto& player = world.grants.players.at(owner);
     auto& unit = player.units.at(manager.context.unit_id);
@@ -1933,7 +2049,7 @@ void FoundCity::Start(skip_turn::Manager& manager, const skip_turn::Node&,
     }
     const auto* p = world.Geometry().GetPlot(unit.operations.location);
     if (!p) throw std::invalid_argument("Found City requires a placed unit");
-    using Event = skip_turn::EventType;
+    using Event = Simulation::SkipTurn::EventType;
     if (world.Removable(world.plots.at(p->index))) {
         manager.Send({Event(0x878cd252), 0, 0, {}, p->location});
         world.ClearFeature(*p, nullptr, &unit);
@@ -1943,18 +2059,18 @@ void FoundCity::Start(skip_turn::Manager& manager, const skip_turn::Node&,
         manager.Send({Event(0xb6b48d9c), 0, unit.operations.location.x, unit.operations.location.y});
     manager.Send({Event::started, hash, 0});
     const auto majority = player.religion.GetReligionInMajorityOfCities(world.religions);
-    Parameters params;
-    World::PlacementParameters placement;
+    Simulation::FoundCity::Parameters params;
+    GameCore::City::Placement::PlacementParameters placement;
     placement.m_kWhere = unit.operations.location;
     params.original_owner = owner;
     params.capital = world.players[owner].cities.empty();
     params.original_capital = params.capital && world.CanSetOriginalCapital(owner);
     params.transfer = 0x61723064;
     auto* city = world.Create(owner, params, placement, false);
-    if (majority != religion::none && world.religions.GetReligion(majority) &&
+    if (majority != Simulation::Religion::none && world.religions.GetReligion(majority) &&
         world.auto_spread.contains(majority) && city) {
         const auto needed = city->faith.PressureNeededForMajority(majority);
-        city->faith.AddReligiousPressure(majority, add(needed, needed), -1, world.religions);
+        city->faith.AddReligiousPressure(majority, Simulation::FoundCity::add(needed, needed), -1, world.religions);
     }
     const auto location = unit.operations.location;
     const auto& game = world.grants.game;
@@ -1965,9 +2081,9 @@ void FoundCity::Start(skip_turn::Manager& manager, const skip_turn::Node&,
     data.action = true;
 }
 
-} // namespace c6::found_city
+} // namespace GameCore::Unit::Operations
 
-namespace c6::found_city {
+namespace GameCore::City {
 
 // XP2 pending 0x28870a0
 void EventManager::Construct() {
@@ -1978,12 +2094,8 @@ void EventManager::Construct() {
     ::xp2::unimplemented(0x28870a0);
 }
 
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
 // XP2 pending 0x1fcd170
-const GameCore::AI::CityBuild & Record::GetCityBuildAI() const {
+const GameCore::AI::CityBuild & Instance::GetCityBuildAI() const {
     /* XP2 assembly
     0x1fcd170: mov    rax,QWORD PTR [rdi+0x1958]
     0x1fcd177: ret
@@ -1992,7 +2104,7 @@ const GameCore::AI::CityBuild & Record::GetCityBuildAI() const {
 }
 
 // XP2 pending 0x1fe4b70
-void Record::SetCityBuildAI(GameCore::AI::CityBuild * ai) {
+void Instance::SetCityBuildAI(GameCore::AI::CityBuild * ai) {
     /* XP2 assembly
     0x1fe4b70: mov    QWORD PTR [rdi+0x1958],rsi
     0x1fe4b77: ret
@@ -2001,10 +2113,10 @@ void Record::SetCityBuildAI(GameCore::AI::CityBuild * ai) {
 }
 
 // Linux XP2 RVA 0x20214b0
-Hash Record::GetAiController() const { return controller_id; }
+Simulation::FoundCity::Hash Instance::GetAiController() const { return controller_id; }
 
 // XP2 pending 0x21274c0
-GameCore::AI::CityBuild & Record::EditCityBuildAI() {
+GameCore::AI::CityBuild & Instance::EditCityBuildAI() {
     /* XP2 assembly
     0x21274c0: mov    rax,QWORD PTR [rdi+0x1958]
     0x21274c7: ret
@@ -2013,17 +2125,17 @@ GameCore::AI::CityBuild & Record::EditCityBuildAI() {
 }
 
 // Linux XP2 RVA 0x2422c30
-void Record::ChangeMaxUnitLevel(int iDelta) {
-    max_unit_level = Id(Hash(max_unit_level) + Hash(iDelta));
+void Instance::ChangeMaxUnitLevel(int iDelta) {
+    max_unit_level = Simulation::FoundCity::Id(Simulation::FoundCity::Hash(max_unit_level) + Simulation::FoundCity::Hash(iDelta));
 }
 
 // Linux XP2 RVA 0x2717930
-bool Record::HasCityBuildAI() const {
+bool Instance::HasCityBuildAI() const {
     return has_city_build_ai;
 }
 
 // XP2 pending 0x2894350
-void Record::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2894350: push   rbx
     0x2894351: mov    rbx,rdi
@@ -2036,13 +2148,13 @@ void Record::Destruct() {
 }
 
 // Linux XP2 RVA 0x2894370
-bool Record::IsKindOf(unsigned int type) const { return type == 0; }
+bool Instance::IsKindOf(unsigned int type) const { return type == 0; }
 
 // Linux XP2 RVA 0x2894380
-bool Record::IsFinalKindOf(unsigned int type) const { return type == 0; }
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == 0; }
 
 // XP2 pending 0x2894b30
-const char * Record::GetName() const {
+const char * Instance::GetName() const {
     /* XP2 assembly
     0x2894b30: add    rdi,0x8a8
     0x2894b37: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
@@ -2051,7 +2163,7 @@ const char * Record::GetName() const {
 }
 
 // XP2 pending 0x2894b40
-const GameCore::LocalizationString & Record::GetLocalizedName() const {
+const GameCore::LocalizationString & Instance::GetLocalizedName() const {
     /* XP2 assembly
     0x2894b40: lea    rax,[rdi+0x8a8]
     0x2894b47: ret
@@ -2060,7 +2172,7 @@ const GameCore::LocalizationString & Record::GetLocalizedName() const {
 }
 
 // XP2 pending 0x2894c30
-void Record::SetLocalizedName(const GameCore::LocalizationString & szName) {
+void Instance::SetLocalizedName(const GameCore::LocalizationString & szName) {
     /* XP2 assembly
     0x2894c30: push   r15
     0x2894c32: push   r14
@@ -2121,7 +2233,7 @@ void Record::SetLocalizedName(const GameCore::LocalizationString & szName) {
 }
 
 // XP2 pending 0x2898500
-bool Record::RestoreVisualState() {
+bool Instance::RestoreVisualState() {
     /* XP2 assembly
     0x2898500: push   rbp
     0x2898501: push   r15
@@ -2215,7 +2327,7 @@ bool Record::RestoreVisualState() {
 }
 
 // XP2 pending 0x2898630
-bool Record::RestoreVisibility() {
+bool Instance::RestoreVisibility() {
     /* XP2 assembly
     0x2898630: push   rbp
     0x2898631: push   r15
@@ -2289,7 +2401,7 @@ bool Record::RestoreVisibility() {
 }
 
 // Linux XP2 RVA 0x2898780
-void Record::PostAutoArchiveCreate() {
+void Instance::PostAutoArchiveCreate() {
     /* XP2 assembly
     0x2898780: push   r15
     0x2898782: push   r14
@@ -2329,26 +2441,18 @@ void Record::PostAutoArchiveCreate() {
 }
 
 // Linux XP2 RVA 0x28bcfb0
-FAutoArchive& Record::GetAutoArchive() {
+FAutoArchive& Instance::GetAutoArchive() {
     return archive;
 }
 
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
 // Linux XP2 RVA 0x263d9b0
-World::PlacementParameters::PlacementParameters() : m_kWhere(PlotCoord::Default()) {}
+Placement::PlacementParameters::PlacementParameters() : m_kWhere(Simulation::PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x28bcf00
-World::PlacementParameters::PlacementParameters(const PlotCoord& where) : m_kWhere(PlotCoord::Copy(where)) {}
-
-} // namespace c6::found_city
-
-namespace c6::found_city {
+Placement::PlacementParameters::PlacementParameters(const Simulation::PlotCoord& where) : m_kWhere(Simulation::PlotCoord::Copy(where)) {}
 
 // XP2 pending 0x28b2d10
-GameCore::City::Resources & CityResources::Assign(const GameCore::City::Resources &) {
+GameCore::City::Resources & Resources::Assign(const GameCore::City::Resources &) {
     /* XP2 assembly
     0x28b2d10: push   r14
     0x28b2d12: push   rbx
@@ -2381,7 +2485,7 @@ GameCore::City::Resources & CityResources::Assign(const GameCore::City::Resource
 }
 
 // XP2 pending 0x28c6740
-void CityResources::Destruct() {
+void Resources::Destruct() {
     /* XP2 assembly
     0x28c6740: push   rbx
     0x28c6741: mov    rbx,rdi
@@ -2401,7 +2505,7 @@ void CityResources::Destruct() {
 }
 
 // XP2 pending 0x28c6a40
-void CityResources::GetLocalResourceTypes(std::vector<int> & resourceCounts, bool improved) const {
+void Resources::GetLocalResourceTypes(std::vector<int> & resourceCounts, bool improved) const {
     /* XP2 assembly
     0x28c6a40: push   rbp
     0x28c6a41: push   r15
@@ -2514,7 +2618,7 @@ void CityResources::GetLocalResourceTypes(std::vector<int> & resourceCounts, boo
 }
 
 // XP2 pending 0x28c6d10
-AutoVariableString CityResources::toString() const {
+AutoVariableString Resources::toString() const {
     /* XP2 assembly
     0x28c6d10: push   r14
     0x28c6d12: push   rbx
@@ -2538,12 +2642,12 @@ AutoVariableString CityResources::toString() const {
     ::xp2::unimplemented(0x28c6d10);
 }
 
-} // namespace c6::found_city
+} // namespace GameCore::City
 
-namespace c6::found_city {
+namespace GameCore::Map::Plot {
 
 // XP2 pending 0x2426880
-void Plot::Construct(const GameCore::Map::Plot::CityAttributes &) {
+void CityAttributes::Construct(const GameCore::Map::Plot::CityAttributes &) {
     /* XP2 assembly
     0x2426880: push   r14
     0x2426882: push   rbx
@@ -2567,7 +2671,7 @@ void Plot::Construct(const GameCore::Map::Plot::CityAttributes &) {
 }
 
 // XP2 pending 0x27bbae0
-void Plot::Construct(GameCore::Map::Plot::CityAttributes &&) {
+void CityAttributes::Construct(GameCore::Map::Plot::CityAttributes &&) {
     /* XP2 assembly
     0x27bbae0: push   r14
     0x27bbae2: push   rbx
@@ -2591,7 +2695,7 @@ void Plot::Construct(GameCore::Map::Plot::CityAttributes &&) {
 }
 
 // XP2 pending 0x27bbbf0
-void Plot::Construct() {
+void CityAttributes::Construct() {
     /* XP2 assembly
     0x27bbbf0: push   rbx
     0x27bbbf1: mov    rbx,rdi
@@ -2606,9 +2710,9 @@ void Plot::Construct() {
     ::xp2::unimplemented(0x27bbbf0);
 }
 
-} // namespace c6::found_city
+} // namespace GameCore::Map::Plot
 
-namespace c6::found_city {
+namespace GameCore::Rules::Placement {
 
 // XP2 pending 0x2882f80
 void ExpelOptions::Destruct() {
@@ -2624,17 +2728,17 @@ void ExpelOptions::Destruct() {
     ::xp2::unimplemented(0x2882f80);
 }
 
-} // namespace c6::found_city
+} // namespace GameCore::Rules::Placement
 
-namespace c6::found_city {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d9e140
-Id FoundCity::GetOperationType(const unit_operations::Registry& registry) {
+Simulation::FoundCity::Id FoundCity::GetOperationType(const Simulation::UnitOperations::Registry& registry) {
     return registry.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d9e6f0
-bool FoundCity::MakeRequest(const unit_operations::Registry& registry, skip_turn::Request& request) {
+bool FoundCity::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::SkipTurn::Request& request) {
     // XP2 never reads kWho. Only the type and shared parameter handle change.
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
@@ -2646,4 +2750,4 @@ bool FoundCity::MakeRequest(const unit_operations::Registry& registry, skip_turn
 // Linux XP2 RVA 0x2d9e7c0
 FoundCity::~FoundCity() = default;
 
-} // namespace c6::found_city
+} // namespace GameCore::Unit::Operations

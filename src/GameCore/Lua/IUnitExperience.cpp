@@ -123,7 +123,7 @@ int32_t IUnitExperience::lSetPromotion(lua_State* L) {
 // Linux XP2 RVA 0x2ce42f0
 int32_t IUnitExperience::lChangeStoredPromotions(lua_State* L) {
     auto* xp = GetInstance(L, 1);
-    c6::CityTraining::ChangeStoredPromotions(xp->unit, Args::toValue<int>(L, 2));
+    Simulation::CityTraining::ChangeStoredPromotions(xp->unit, Args::toValue<int>(L, 2));
     return 0;
 }
 

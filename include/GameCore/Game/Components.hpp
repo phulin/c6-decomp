@@ -14,12 +14,17 @@
 #include <utility>
 #include <vector>
 
-namespace c6::plot_yield { struct PlotInput; }
-namespace c6::eras { struct GameEras; }
-namespace c6 { struct ArchiveSync; class Random; struct Map; }
-namespace c6::initialization { struct Initializer; struct PlayerStorage; struct Player; struct Configuration; struct Effects; struct GameState; }
+namespace Simulation::PlotYield { struct PlotInput; }
+namespace GameCore::Game { struct Eras; }
+namespace Simulation { struct ArchiveSync; }
+namespace GameCore { class Random; }
+namespace GameCore::Map { struct IInstance; }
+namespace Simulation::Initialization { struct Initializer; struct PlayerStorage; }
+namespace GameCore::Player { struct Instance; }
+namespace GameCore::Configuration::Game { struct Instance; }
+namespace Simulation::Initialization { struct Effects; struct GameState; }
 
-namespace c6::components {
+namespace Simulation::Components {
 
 using Id = std::int32_t;
 using Hash = std::uint32_t;
@@ -41,11 +46,15 @@ struct Component {
 };
 
 struct Game;
-struct RuleManager;
+}
 
-struct UnitRules final : Component {
-    static UnitRules* Get(const RuleManager&);
-    Hash last_read_version = 0;
+namespace GameCore::Rules { struct Manager; }
+
+namespace GameCore::Rules::Units {
+
+struct Instance final : Simulation::Components::Component {
+    static Instance* Get(const GameCore::Rules::Manager&);
+    Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
 
 public:
@@ -59,10 +68,10 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf4020
     void Write(Serialization::OStream & stream);
-    using c6::components::Component::InitializePostLoad;
+    using Simulation::Components::Component::InitializePostLoad;
     // XP2 declaration 0x2bf4040
     void InitializePostLoad(::xp2::NativeCall);
-    using c6::components::Component::Uninitialize;
+    using Simulation::Components::Component::Uninitialize;
     // XP2 declaration 0x2bf4050
     void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bf56c0
@@ -71,9 +80,13 @@ public:
     unsigned int GetID() const;
 };
 
-struct DistrictRules final : Component {
-    static DistrictRules* Get(const RuleManager&);
-    Hash last_read_version = 0;
+} // namespace GameCore::Rules::Units
+
+namespace GameCore::Rules::Districts {
+
+struct Instance final : Simulation::Components::Component {
+    static Instance* Get(const GameCore::Rules::Manager&);
+    Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
 
@@ -88,7 +101,7 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be2c90
     void Write(Serialization::OStream & stream);
-    using c6::components::Component::Uninitialize;
+    using Simulation::Components::Component::Uninitialize;
     // XP2 declaration 0x2be2cc0
     void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2be2d50
@@ -97,9 +110,13 @@ public:
     unsigned int GetID() const;
 };
 
-struct ImprovementRules final : Component {
-    static ImprovementRules* Get(const RuleManager&);
-    Hash last_read_version = 0;
+} // namespace GameCore::Rules::Districts
+
+namespace GameCore::Rules::Improvements {
+
+struct Instance final : Simulation::Components::Component {
+    static Instance* Get(const GameCore::Rules::Manager&);
+    Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
 
@@ -114,7 +131,7 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bea930
     void Write(Serialization::OStream & stream);
-    using c6::components::Component::Uninitialize;
+    using Simulation::Components::Component::Uninitialize;
     // XP2 declaration 0x2bea960
     void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bec190
@@ -123,9 +140,13 @@ public:
     unsigned int GetID() const;
 };
 
-struct YieldRules final : Component {
-    static YieldRules* Get(const RuleManager&);
-    Hash last_read_version = 0;
+} // namespace GameCore::Rules::Improvements
+
+namespace GameCore::Rules::Yields {
+
+struct Instance final : Simulation::Components::Component {
+    static Instance* Get(const GameCore::Rules::Manager&);
+    Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
 
@@ -140,23 +161,27 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf5a70
     void Write(Serialization::OStream & stream);
-    using c6::components::Component::Uninitialize;
+    using Simulation::Components::Component::Uninitialize;
     // XP2 declaration 0x2bf5aa0
     void Uninitialize(::xp2::NativeCall);
-    [[nodiscard]] Id GetAdjacencyYield(const map::Instance&, plot_yield::PlotInput,
-        Id player, Hash city, Id district, Id yield);
+    [[nodiscard]] Simulation::Components::Id GetAdjacencyYield(const GameCore::Map::Instance&, Simulation::PlotYield::PlotInput,
+        Simulation::Components::Id player, Simulation::Components::Hash city, Simulation::Components::Id district, Simulation::Components::Id yield);
     // XP2 declaration 0x2bf6ba0
     void Destruct();
     // XP2 declaration 0x2bf6bc0
     unsigned int GetID() const;
 };
 
-struct EconomicRules final : Component {
-    static EconomicRules* Get(const RuleManager&);
-    Hash last_read_version = 0;
+} // namespace GameCore::Rules::Yields
+
+namespace GameCore::Rules::Economic {
+
+struct Instance final : Simulation::Components::Component {
+    static Instance* Get(const GameCore::Rules::Manager&);
+    Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
-    [[nodiscard]] Id GetGoldPerPlayerForEmergency(const eras::GameEras&, Id gold_per_member_per_era) const;
+    [[nodiscard]] Simulation::Components::Id GetGoldPerPlayerForEmergency(const GameCore::Game::Eras&, Simulation::Components::Id gold_per_member_per_era) const;
 
 public:
     // XP2 declaration 0x2be2de0
@@ -169,7 +194,7 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be2e40
     void Write(Serialization::OStream & stream);
-    using c6::components::Component::Uninitialize;
+    using Simulation::Components::Component::Uninitialize;
     // XP2 declaration 0x2be2e70
     void Uninitialize(::xp2::NativeCall);
     bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
@@ -182,6 +207,10 @@ public:
     // XP2 declaration 0x2be5c90
     unsigned int GetID() const;
 };
+
+} // namespace GameCore::Rules::Economic
+
+namespace Simulation::Components {
 
 using Factory = std::function<std::unique_ptr<Component>()>;
 enum class Group { game, rule, map, player, player_ai, service };
@@ -230,12 +259,16 @@ struct LiveEntry {
     std::unique_ptr<Component> instance{};
 };
 
-struct RuleManager {
-    static RuleManager& Get(Game&);
-    static void Set(Game&, RuleManager* owned);
-    std::vector<RuleEntry> entries;
-    void Register(const char*, Factory);
-    [[nodiscard]] Component* GetRules(Hash) const;
+}
+
+namespace GameCore::Rules {
+
+struct Manager {
+    static Manager& Get(Simulation::Components::Game&);
+    static void Set(Simulation::Components::Game&, Manager* owned);
+    std::vector<Simulation::Components::RuleEntry> entries;
+    void Register(const char*, Simulation::Components::Factory);
+    [[nodiscard]] Simulation::Components::Component* GetRules(Simulation::Components::Hash) const;
     void CreateRules();
     void InitializeRules();
     void InitializePostLoad();
@@ -254,6 +287,10 @@ public:
     static void Construct();
 };
 
+} // namespace GameCore::Rules
+
+namespace Simulation::Components {
+
 template<class Parent>
 struct CoreComponent : Component {
     Parent* parent;
@@ -264,48 +301,60 @@ struct CoreComponent : Component {
     // Linux XP2 RVA 0x2a653c0
     ~CoreComponent() override = default;
 };
-using CorePlayerComponent = CoreComponent<initialization::Player>;
+using CorePlayerComponent = CoreComponent<GameCore::Player::Instance>;
 
-struct PlayerComponent : CorePlayerComponent {
-    PlayerComponent();
-    ~PlayerComponent() override;
+}
+
+namespace GameCore::Player::Component {
+
+struct IInstance : Simulation::Components::CorePlayerComponent {
+    IInstance();
+    ~IInstance() override;
 
 public:
     // XP2 declaration 0x2a65390
     void Destruct();
 };
 
-struct PlayerComponents {
-    PlayerComponents();
-    ~PlayerComponents();
-    PlayerComponents(const PlayerComponents&) = delete;
-    PlayerComponents& operator=(const PlayerComponents&) = delete;
-    PlayerComponents(PlayerComponents&&) noexcept = default;
-    PlayerComponents& operator=(PlayerComponents&&) noexcept;
+} // namespace GameCore::Player::Component
+
+namespace GameCore::Player {
+
+struct IInstance {
+    IInstance();
+    ~IInstance();
+    IInstance(const IInstance&) = delete;
+    IInstance& operator=(const IInstance&) = delete;
+    IInstance(IInstance&&) noexcept = default;
+    IInstance& operator=(IInstance&&) noexcept;
     void Clear();
-    std::vector<std::unique_ptr<Component>> regular, ai;
-    [[nodiscard]] Hash GetComponentCount() const;
-    [[nodiscard]] Hash GetAIComponentCount() const;
-    [[nodiscard]] const Component* GetComponentByIndex(Hash) const;
-    [[nodiscard]] const Component* GetAIComponentByIndex(Hash) const;
-    [[nodiscard]] Component* EditComponentByIndex(Hash);
-    [[nodiscard]] Component* EditAIComponentByIndex(Hash);
-    void AddComponent(std::unique_ptr<Component>);
-    void AddAIComponent(std::unique_ptr<Component>);
+    std::vector<std::unique_ptr<Simulation::Components::Component>> regular, ai;
+    [[nodiscard]] Simulation::Components::Hash GetComponentCount() const;
+    [[nodiscard]] Simulation::Components::Hash GetAIComponentCount() const;
+    [[nodiscard]] const Simulation::Components::Component* GetComponentByIndex(Simulation::Components::Hash) const;
+    [[nodiscard]] const Simulation::Components::Component* GetAIComponentByIndex(Simulation::Components::Hash) const;
+    [[nodiscard]] Simulation::Components::Component* EditComponentByIndex(Simulation::Components::Hash);
+    [[nodiscard]] Simulation::Components::Component* EditAIComponentByIndex(Simulation::Components::Hash);
+    void AddComponent(std::unique_ptr<Simulation::Components::Component>);
+    void AddAIComponent(std::unique_ptr<Simulation::Components::Component>);
 
 public:
     // XP2 declaration 0x2b1c630
     void Destruct();
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::Components {
+
 struct PlayerSlot;
 struct PlayerManager {
     PlayerManager();
     ~PlayerManager();
     PlayerSlot* slot = nullptr;
-    std::shared_ptr<initialization::PlayerStorage> storage;
-    void Bind(initialization::Initializer&);
-    std::array<PlayerComponents,65> roster;
+    std::shared_ptr<Initialization::PlayerStorage> storage;
+    void Bind(Initialization::Initializer&);
+    std::array<GameCore::Player::IInstance,65> roster;
     std::vector<PlayerComponentEntry> entries;
     std::vector<AIPlayerComponentEntry> ai_entries;
     Hash bonuses_index = UINT32_MAX, governors_index = UINT32_MAX, congress_index = UINT32_MAX;
@@ -357,7 +406,7 @@ struct Map {
     };
 
     explicit Map(Game&);
-    [[nodiscard]] const c6::Map& Geometry() const;
+    [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
     virtual ~Map();
     void RegisterBaseComponents();
     using Reader = std::function<void(Map&, std::istream&)>;
@@ -378,8 +427,12 @@ struct Map {
     void CreateComponents();
 };
 
-struct XP2Map final : Map {
-    explicit XP2Map(Game&);
+}
+
+namespace GameCore::XP2::Map {
+
+struct Instance final : Simulation::Components::Map {
+    explicit Instance(Simulation::Components::Game&);
     void RegisterComponents() override;
 
 public:
@@ -387,15 +440,23 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::XP2::Map
+
+namespace Simulation::Components {
+
 struct Context {
-    capabilities::Manager capabilities;
+    GameCore::Game::Capabilities::Manager capabilities;
     ArchiveSync* sync = nullptr;
     virtual ~Context() = default;
     virtual void RegisterComponents(Hash);
 };
 
-struct XP2Context : Context {
-    void RegisterComponents(Hash) override;
+}
+
+namespace GameCore::XP2::Context {
+
+struct Instance : Simulation::Components::Context {
+    void RegisterComponents(Simulation::Components::Hash) override;
 
 public:
     // XP2 declaration 0x2d769b0
@@ -413,6 +474,10 @@ public:
     // XP2 declaration 0x2d76b50
     void Destruct();
 };
+
+} // namespace GameCore::XP2::Context
+
+namespace Simulation::Components {
 
 // Map registers factories before their instances exist. Only the live prefix is addressable.
 template<class Entry>
@@ -447,14 +512,14 @@ struct GameComponents {
 struct Game : GameComponents {
     // The two-argument form supports registries with externally managed gameplay.
     Game(Context&, Resolve);
-    Game(Context&, Resolve, initialization::Configuration&, Random& map_random, initialization::Effects&);
+    Game(Context&, Resolve, GameCore::Configuration::Game::Instance&, GameCore::Random& map_random, Initialization::Effects&);
     virtual ~Game();
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
     Context& parent;
     Resolve resolve;
     std::function<MapFactory(std::string_view)> resolve_map;
-    std::unique_ptr<initialization::GameState> state;
+    std::unique_ptr<Initialization::GameState> state;
     std::vector<Entry> factories;
     Hash free_cities_index = UINT32_MAX, stats_index = UINT32_MAX;
     Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
@@ -483,7 +548,7 @@ struct Game : GameComponents {
     Hash congress_index = UINT32_MAX, congress_hash = 0;
     Hash heroes_index = UINT32_MAX, heroes_hash = 0;
     Hash economic_index = UINT32_MAX, economic_hash = 0;
-    std::unique_ptr<RuleManager> rules = std::make_unique<RuleManager>();
+    std::unique_ptr<GameCore::Rules::Manager> rules = std::make_unique<GameCore::Rules::Manager>();
     PlayerSlot players;
     std::unique_ptr<PlayerManager> base_player_manager;
     std::unique_ptr<Map> map;
@@ -491,9 +556,9 @@ struct Game : GameComponents {
 
     Hash name_manager_index = UINT32_MAX, name_manager_hash = 0;
 
-    static bool IsInstanced(const initialization::Initializer&);
-    static const Game& Get(const initialization::Initializer&);
-    static Game& Edit(initialization::Initializer&);
+    static bool IsInstanced(const Initialization::Initializer&);
+    static const Game& Get(const Initialization::Initializer&);
+    static Game& Edit(Initialization::Initializer&);
     [[nodiscard]] Component& EditAnalysisManager();
     [[nodiscard]] Context& EditParent();
     [[nodiscard]] const Context& GetParent() const;
@@ -509,11 +574,15 @@ struct Game : GameComponents {
     void UninitializeComponents();
 };
 
-struct XP2Game final : Game {
-    XP2Game(Context& parent, Resolve resolve) : Game(parent, std::move(resolve)) {}
-    XP2Game(Context&, Resolve, initialization::Configuration&, Random& map_random, initialization::Effects&);
-    PlayerManager& CreatePlayerManager() override;
-    std::unique_ptr<Map> CreateMap() override;
+}
+
+namespace GameCore::XP2::Game {
+
+struct Instance final : Simulation::Components::Game {
+    Instance(Simulation::Components::Context& parent, Simulation::Components::Resolve resolve) : Simulation::Components::Game(parent, std::move(resolve)) {}
+    Instance(Simulation::Components::Context&, Simulation::Components::Resolve, GameCore::Configuration::Game::Instance&, GameCore::Random& map_random, Simulation::Initialization::Effects&);
+    Simulation::Components::PlayerManager& CreatePlayerManager() override;
+    std::unique_ptr<Simulation::Components::Map> CreateMap() override;
     void RegisterComponents() override;
 
 public:
@@ -521,18 +590,18 @@ public:
     void Destruct();
 };
 
-} // namespace c6::components
+} // namespace GameCore::XP2::Game
 
-namespace c6::components {
+namespace GameCore::Rules {
 
-class RuleManager::Entry {
+class Manager::Entry {
 public:
     // XP2 declaration 0x2bec7e0
     Entry();
     // XP2 declaration 0x2bec810
     ~Entry();
     // XP2 declaration 0x2becb40
-    Entry(RuleManager::Entry &&);
+    Entry(Manager::Entry &&);
 private:
     GameCore::Rules::IInstance * m_pkRule;  // 0x0
     unsigned int m_uiID;  // 0x8
@@ -540,4 +609,4 @@ private:
     GameCore::Rules::CreateRuleFunc m_kCreator;  // 0x20
 };
 
-} // namespace c6::components
+} // namespace GameCore::Rules

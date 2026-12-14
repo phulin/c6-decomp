@@ -9,51 +9,51 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::teleport_operations;
-namespace init = initialization;
-namespace uo = unit_operations;
+using namespace Simulation;
+using namespace Simulation::TeleportOperations;
+namespace init = Initialization;
+namespace uo = UnitOperations;
 
 constexpr PlotCoord home{6, 6}, away{10, 6}, port{7, 6}, distant{11, 6};
 constexpr Hash sea_hash = 0xc8ce5dfb, city_hash = 0x1e5838b9, air_hash = 0xc124d677;
 
-struct UnitSubject final : modifiers::ModifierObject, modifiers::events::UnitInterface {
-    explicit UnitSubject(init::StartingUnit& value) : unit(value) {}
-    init::StartingUnit* EditUnit() override { return &unit; }
-    const init::StartingUnit* GetUnit() const override { return &unit; }
-    modifiers::events::Component GetUnitComponentId() const override {
+struct UnitSubject final : GameEffects::Objects::ModifierObject, Modifiers::Events::UnitInterface {
+    explicit UnitSubject(GameCore::Unit::Instance& value) : unit(value) {}
+    GameCore::Unit::Instance* EditUnit() override { return &unit; }
+    const GameCore::Unit::Instance* GetUnit() const override { return &unit; }
+    Modifiers::Events::Component GetUnitComponentId() const override {
         return {static_cast<std::int16_t>(unit.owner), 1, unit.id};
     }
-    init::StartingUnit& unit;
+    GameCore::Unit::Instance& unit;
 };
 
 void check(bool condition, const char* what) {
     if (!condition) throw std::runtime_error(what);
 }
 
-struct Fixture : test::ConstructionFixture, ops::Effects {
+struct Fixture : Test::ConstructionFixture, ops::Effects {
     init::GrantPlayer& player = grants.State(0);
-    movement::Player& roster = player.movement;
+    Simulation::Movement::Player& roster = player.movement;
     ops::MoveServices moves{roster, *this};
-    ObjectPairing pairs;
+    GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture capture{0, true, map, pairs};
     Rebase air{capture, grants.occupants, grants.layer_zero_counts};
     std::map<Id, UnitEndPlot> end_plots;
     std::map<Hash, TurnUnit> units;
-    std::vector<NotificationTarget> keys = std::vector<NotificationTarget>(map.GetPlotCount());
+    std::vector<GameCore::Player::ComponentID> keys = std::vector<GameCore::Player::ComponentID>(map.GetPlotCount());
     TrainingDistricts districts{map, keys};
-    plot_yield::DistrictState center{0, true};
-    World state{world, districts};
+    PlotYield::DistrictState center{0, true};
+    TeleportOperations::World state{world, districts};
     uo::Results results;
     uo::Definitions rows{{{city_hash}, {air_hash}, {sea_hash}}};
     Registry registry{rows};
     std::map<Hash, ops::Context> contexts;
-    std::map<Hash, ops::Manager> actors;
-    std::map<Hash, ops::PathCache> caches;
+    std::map<Hash, GameCore::Unit::Operations::Manager> actors;
+    std::map<Hash, GameCore::Pathfinder::ResultNodeArray> caches;
     std::map<Hash, ops::FormationState> groups;
-    std::map<Hash, movement::Placement> placements;
-    std::map<Id, movement::Plot> tiles;
-    std::vector<const movement::Unit*> occupants;
+    std::map<Hash, GameCore::Rules::Players::Shared::Instance> placements;
+    std::map<Id, Simulation::Movement::Plot> tiles;
+    std::vector<const Simulation::Movement::Unit*> occupants;
     std::vector<Hash> validations, moved, order;
     std::vector<ops::Event> events;
     Id status = 1, hidden = -1;
@@ -82,16 +82,16 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             return air;
         };
         state.refresh = [&](auto& actor) { bind(actor); order.push_back(1); };
-        state.placement = [&](const ops::Manager& actor) -> const movement::Placement& {
+        state.placement = [&](const GameCore::Unit::Operations::Manager& actor) -> const GameCore::Rules::Players::Shared::Instance& {
             const auto group = actor.unit.formation.value();
             auto& rules = placements.try_emplace(group, map, roster.formations.at(group),
                                                   roster.units, 0, 0).first->second;
             rules.players[0].player = &roster;
             for (Id i = 0; i < 3; ++i) rules.definitions[i].formation_class_hash = 20 + i;
-            rules.plot = [&](PlotCoord pos) -> const movement::Plot& {
+            rules.plot = [&](PlotCoord pos) -> const Simulation::Movement::Plot& {
                 return tiles[map.GetPlotIndex(pos)];
             };
-            rules.occupants = [&](PlotCoord pos, Id layer) -> movement::Occupants {
+            rules.occupants = [&](PlotCoord pos, Id layer) -> Simulation::Movement::Occupants {
                 occupants.clear();
                 for (auto key : grants.occupants.GetUnits(pos, layer))
                     occupants.push_back(&roster.units.at(key.id));
@@ -105,7 +105,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             return status;
         };
         moves.edge = [&](auto from, auto to) {
-            movement::Step step{{1,2,2,2}, {16,12,true,false}, {}, {}, {}, false,false,false,{}};
+            GameCore::Rules::Movement::Instance step{{1,2,2,2}, {16,12,true,false}, {}, {}, {}, false,false,false,{}};
             step.from.location = from;
             step.to.location = to;
             step.to.terrain_cost = 1;
@@ -135,17 +135,17 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         state.Register(registry);
     }
 
-    void bind(ops::Manager& actor) {
+    void bind(GameCore::Unit::Operations::Manager& actor) {
         const auto group = actor.unit.formation.value();
         actor.cache = &caches[group];
         actor.formation = &groups.try_emplace(group, roster.formations.at(group),
-            actor.operations.location, [this](Hash id) -> ops::Manager* {
+            actor.operations.location, [this](Hash id) -> GameCore::Unit::Operations::Manager* {
                 const auto it = actors.find(id);
                 return it == actors.end() ? nullptr : &it->second;
             }).first->second;
     }
 
-    ops::Manager& add(Id type, PlotCoord where = home) {
+    GameCore::Unit::Operations::Manager& add(Id type, PlotCoord where = home) {
         auto& unit = *grants.InitUnit(0, type, where);
         auto& ctx = contexts[unit.id];
         ctx = {0, unit.id, 0, -1, 1, -1, -1, true, true, true, false, false, true, true, 0, 1};
@@ -163,7 +163,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         return actor;
     }
 
-    ops::Manager& escort(ops::Manager& actor) {
+    GameCore::Unit::Operations::Manager& escort(GameCore::Unit::Operations::Manager& actor) {
         auto& peer = add(2);
         const auto old = *peer.unit.formation;
         cities.RemoveUnit(0, old, peer.context.unit_id);
@@ -182,8 +182,8 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         }
     }
 
-    NotificationTarget district(Id index, Id slots = 1) {
-        const NotificationTarget key{0, 3, Hash(index)};
+    GameCore::Player::ComponentID district(Id index, Id slots = 1) {
+        const GameCore::Player::ComponentID key{0, 3, Hash(index)};
         capture.districts.push_back({key, index, slots});
         keys.at(index) = key;
         districts.players[0] = capture.districts;
@@ -203,14 +203,14 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 
     ops::Request request(Hash hash, PlotCoord coord = init::invalid) {
         uo::Arguments args;
-        if (coord.IsValid()) args = {{uo::key::x, Hash(coord.x)}, {uo::key::y, Hash(coord.y)}};
+        if (coord.IsValid()) args = {{uo::Key::x, Hash(coord.x)}, {uo::Key::y, Hash(coord.y)}};
         ops::Request result;
         check(registry.MakeRequest(hash, args, result), "runtime location request");
         return result;
     }
 
-    void Send(movement::Event event) override {
-        if (event.type == movement::EventType::unit_exhausted) order.push_back(6);
+    void Send(Simulation::Movement::Event event) override {
+        if (event.type == Simulation::Movement::EventType::unit_exhausted) order.push_back(6);
     }
     void Send(Id, Hash, ops::Event event) override {
         events.push_back(event);
@@ -224,15 +224,15 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 
 struct Bermuda : Fixture {
     init::MinorCivBonuses bonuses;
-    ops::Manager& actor = add(0);
-    init::StartingUnit& unit = player.units.at(actor.context.unit_id);
-    modifiers::Object target = std::make_shared<UnitSubject>(unit);
-    modifiers::AttachmentBindings bindings{nullptr, grants, bonuses, {}, {}};
-    TeleportTo handler{state};
-    UnitTeleport::Resolve resolve = [this](const init::StartingUnit& u) { return &actors.at(u.id); };
-    UnitTeleport effect{bindings, handler, pairs, resolve};
-    std::shared_ptr<modifiers::SimpleModifierDefinition> def =
-        std::make_shared<modifiers::SimpleModifierDefinition>();
+    GameCore::Unit::Operations::Manager& actor = add(0);
+    GameCore::Unit::Instance& unit = player.units.at(actor.context.unit_id);
+    Modifiers::Object target = std::make_shared<UnitSubject>(unit);
+    Modifiers::AttachmentBindings bindings{nullptr, grants, bonuses, {}, {}};
+    GameCore::Unit::Operations::TeleportTo handler{state};
+    GameEffects::Effects::UnitTeleport::Resolve resolve = [this](const GameCore::Unit::Instance& u) { return &actors.at(u.id); };
+    GameEffects::Effects::UnitTeleport effect{bindings, handler, pairs, resolve};
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> def =
+        std::make_shared<GameEffects::SimpleModifierDefinition>();
 
     void water(PlotCoord pos) {
         const auto index = map.GetPlotIndex(pos);
@@ -246,8 +246,8 @@ void teleport_parameters() {
     auto& effect = f.effect;
     GameEffects::TypeInfo info;
     info.CommonName("original");
-    UnitTeleport::GetTypeInfo(info);
-    check(UnitTeleport::GetTypeName() == "EFFECT_UNIT_TELEPORT" &&
+    GameEffects::Effects::UnitTeleport::GetTypeInfo(info);
+    check(GameEffects::Effects::UnitTeleport::GetTypeName() == "EFFECT_UNIT_TELEPORT" &&
           std::string_view(info.GetCommonName()) == "original" && info.GetArguments().empty(),
           "teleport name and empty type info update");
     check(effect.min_range == 0 && effect.max_range == 9999 && effect.keep_domain, "constructor");
@@ -263,7 +263,7 @@ void teleport_parameters() {
 void teleport_gates() {
     Bermuda f;
     auto& a = f.actor;
-    check(!f.effect.Apply(f.unit) && !f.effect.Apply(modifiers::Object{}), "land and missing subjects");
+    check(!f.effect.Apply(f.unit) && !f.effect.Apply(Modifiers::Object{}), "land and missing subjects");
     f.ocean();
     const auto parent = f.district(f.harbor);
     const auto child = f.air.units.front().GetComponentID();
@@ -300,8 +300,8 @@ void teleport_order() {
         return 1;
     };
     f.def->arguments = {{"MaxRange", "1"}};
-    auto factory = modifiers::MakeEffectFactory(1, [&] {
-        return std::make_shared<UnitTeleport>(f.bindings, f.handler, f.pairs, f.resolve);
+    auto factory = Modifiers::MakeEffectFactory(1, [&] {
+        return std::make_shared<GameEffects::Effects::UnitTeleport>(f.bindings, f.handler, f.pairs, f.resolve);
     });
     auto effect = factory.create(f.def, {});
     f.gameplay.Initialize(3);
@@ -343,7 +343,7 @@ void teleport_rejection() {
 void teleport_limit() {
     Bermuda f;
     for (Hash i = 0; i < f.map.GetPlotCount(); ++i) f.water(f.map.GetPlotXY(i));
-    UnitTeleport::Destinations choices{f.handler, f.actor};
+    GameEffects::Effects::UnitTeleport::Destinations choices{f.handler, f.actor};
     choices(nullptr);
     choices(f.p);
     choices(f.map.GetPlot(away));
@@ -374,7 +374,7 @@ void teleport_limit() {
 void archived_registry() {
     // linux-operation-registry/native-1.json. Other slots use synthetic hashes.
     Fixture f;
-    std::vector<uo::Definition> slots;
+    std::vector<GameCore::Definition::UnitOperation> slots;
     for (Hash i = 0; i < 63; ++i) slots.push_back({0x10000000 + i});
     slots[27].hash = air_hash;
     slots[50].hash = sea_hash;
@@ -388,13 +388,13 @@ void archived_registry() {
         const auto* handler = registry.GetHandler(id);
         check(handler && handler->GetHash() == hash && handler->GetType() == id &&
               registry.GetHandlerIDFromHash(hash) == id && registry.GetHandlerFromHash(hash) == handler &&
-              dynamic_cast<uo::SingleLocation*>(handler->MakeParameters().get()),
+              dynamic_cast<GameCore::SharedParameters::SingleLocation*>(handler->MakeParameters().get()),
               "archive handler slot, reverse lookup and parameter type");
     }
-    check(dynamic_cast<ReBase*>(registry.GetHandler(27)) &&
-          dynamic_cast<TeleportTo*>(registry.GetHandler(50)) &&
-          dynamic_cast<TeleportToCity*>(registry.GetHandler(51)) &&
-          !dynamic_cast<teleport_operations::xp1::TeleportToCity*>(registry.GetHandler(51)),
+    check(dynamic_cast<GameCore::Unit::Operations::ReBase*>(registry.GetHandler(27)) &&
+          dynamic_cast<GameCore::Unit::Operations::TeleportTo*>(registry.GetHandler(50)) &&
+          dynamic_cast<GameCore::Unit::Operations::TeleportToCity*>(registry.GetHandler(51)) &&
+          !dynamic_cast<GameCore::Unit::Operations::XP1::TeleportToCity*>(registry.GetHandler(51)),
           "native vtable identities");
 }
 
@@ -408,29 +408,29 @@ void registration() {
               T::Create(f.state)->GetHash() == hash && T::GetOperationType(ctx) == id,
               "factory, constructor, hash and collection index");
         const auto params = handler.MakeParameters();
-        check(dynamic_cast<uo::SingleLocation*>(params.get()) && params->target == init::invalid,
+        check(dynamic_cast<GameCore::SharedParameters::SingleLocation*>(params.get()) && params->target == init::invalid,
               "fresh single location");
         check(T::Register(f.registry, f.state) &&
               dynamic_cast<const T*>(f.registry.GetHandler(id)), "registration in native slot");
     };
-    verify.operator()<TeleportTo>(sea_hash, 2);
-    verify.operator()<ReBase>(air_hash, 1);
-    verify.operator()<TeleportToCity>(city_hash, 0);
-    verify.operator()<teleport_operations::xp1::TeleportToCity>(city_hash, 0);
+    verify.operator()<GameCore::Unit::Operations::TeleportTo>(sea_hash, 2);
+    verify.operator()<GameCore::Unit::Operations::ReBase>(air_hash, 1);
+    verify.operator()<GameCore::Unit::Operations::TeleportToCity>(city_hash, 0);
+    verify.operator()<GameCore::Unit::Operations::XP1::TeleportToCity>(city_hash, 0);
 
     ops::Request out;
     out.append = out.from_user = true;
     out.flags = 5;
     out.directive = 8;
-    check(TeleportTo::MakeRequest(f.registry, away, out) && out.runtime_id == 2 &&
+    check(GameCore::Unit::Operations::TeleportTo::MakeRequest(f.registry, away, out) && out.runtime_id == 2 &&
           out.parameters->target == away && out.flags == 5 && out.append, "water request");
     const auto first = out.parameters;
-    check(ReBase::MakeRequest(f.registry, home, out) && out.runtime_id == 1 &&
+    check(GameCore::Unit::Operations::ReBase::MakeRequest(f.registry, home, out) && out.runtime_id == 1 &&
           out.parameters->target == home && out.parameters != first && out.directive == 8 &&
           out.from_user, "rebase request preserves fields");
     f.registry.Uninitialize();
     const auto prior = out;
-    check(!ReBase::MakeRequest(f.registry, away, out) && !TeleportTo::MakeRequest(f.registry, away, out)
+    check(!GameCore::Unit::Operations::ReBase::MakeRequest(f.registry, away, out) && !GameCore::Unit::Operations::TeleportTo::MakeRequest(f.registry, away, out)
           && prior == out, "missing handlers leave requests untouched");
 }
 
@@ -440,7 +440,7 @@ void lookup() {
     auto& tile = f.yields.plots.at(f.remote);
     check(IsCity(tile, f.defs) && !IsCity(f.yields.plots.at(f.harbor), f.defs), "city attributes");
     tile.city_id = 0xfffe002a;
-    check(GetOwningCity(tile) == NotificationTarget{0, 2, tile.city_id} &&
+    check(GetOwningCity(tile) == GameCore::Player::ComponentID{0, 2, tile.city_id} &&
           f.state.GetCity(away) == GetOwningCity(tile), "owning city component");
     const auto& player = f.cities.players.at(0);
     check(FindSlot(player.cities, 42) == &f.city && !FindSlot(player.cities, UINT32_MAX) &&
@@ -462,7 +462,7 @@ void lookup() {
 void ocean_gates() {
     Fixture f;
     auto& a = f.add(0);
-    TeleportTo handler(f.state);
+    GameCore::Unit::Operations::TeleportTo handler(f.state);
     const auto req = f.request(sea_hash, away);
     const auto* dest = f.map.GetPlot(away);
     check(!handler.CanUnitEverTeleport(nullptr) && !handler.CanUnitEverTeleport(&a) &&
@@ -572,7 +572,7 @@ void ocean_start() {
     f.pairs.AddChild(parent, f.air.units[2].GetComponentID());
     f.pairs.AddChild(parent, f.air.units[3].GetComponentID());
     f.ocean();
-    TeleportTo handler(f.state);
+    GameCore::Unit::Operations::TeleportTo handler(f.state);
     ops::StartData data;
     handler.Start(a, f.request(sea_hash), data);
     check(f.events.empty(), "invalid destination has no effects");
@@ -618,8 +618,8 @@ void ocean_start() {
 void city_gates() {
     Fixture f;
     auto& a = f.add(2);
-    TeleportToCity handler(f.state);
-    teleport_operations::xp1::TeleportToCity alt(f.state);
+    GameCore::Unit::Operations::TeleportToCity handler(f.state);
+    GameCore::Unit::Operations::XP1::TeleportToCity alt(f.state);
     const auto req = f.request(city_hash, away);
     auto& def = f.grants.types.at(2);
     auto& unit = f.player.units.at(a.context.unit_id);
@@ -693,7 +693,7 @@ void city_start() {
     auto& a = f.add(2);
     auto& other = f.escort(a);
     const auto prior = *a.unit.formation;
-    TeleportToCity handler(f.state);
+    GameCore::Unit::Operations::TeleportToCity handler(f.state);
     ops::StartData data;
     handler.Start(a, f.request(city_hash), data);
     check(f.events.empty() && a.unit.formation == prior, "invalid target leaves formation alone");
@@ -719,7 +719,7 @@ void city_start() {
 void rebase_gates() {
     Fixture f;
     auto& a = f.add(1);
-    ReBase handler(f.state);
+    GameCore::Unit::Operations::ReBase handler(f.state);
     const auto req = f.request(air_hash, away);
     const auto check_dest = [&] { return handler.CanStart(a, req, port, false); };
     const auto check_list = [&] { return handler.CanStart(a, {}, {}, false, &f.results); };
@@ -787,7 +787,7 @@ void rebase_gates() {
 
 void rebase_start() {
     Fixture f;
-    ReBase handler(f.state);
+    GameCore::Unit::Operations::ReBase handler(f.state);
     ops::StartData data;
     handler.Start(nullptr, {}, data);
     check(data.remove && !data.action, "null unit still removes operation");

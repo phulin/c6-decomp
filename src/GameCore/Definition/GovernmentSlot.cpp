@@ -1,12 +1,12 @@
 #include "GameCore/Definition/GovernmentSlot.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21faf30
 void GovernmentSlot::SetGovernmentSlotType(const char* governmentSlotType) {
     m_GovernmentSlotType = governmentSlotType ? governmentSlotType : "";
-    m_GovernmentSlotTypeHash = governmentSlotType ? c6::initialization::MakeHash(governmentSlotType) : 0;
+    m_GovernmentSlotTypeHash = governmentSlotType ? GameCore::Utilities::MakeHash(governmentSlotType) : 0;
 }
 
 // Linux XP2 RVA 0x21faf70

@@ -3,17 +3,21 @@
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 
-namespace c6::research_effects {
+namespace Simulation::ResearchEffects {
 namespace {
-using player_effects::AsInt;
+using PlayerEffects::AsInt;
 
 Id negate(Id amount) {
     return static_cast<Id>(0u - static_cast<std::uint32_t>(amount));
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23adfb0
-bool GrantBoostWithGreatPerson::Initialize(Id type, bool technology, bool others) {
+bool GrantBoostWithGreatPerson::Initialize(Simulation::ResearchEffects::Id type, bool technology, bool others) {
     tech_boost = technology;
     other_players = others;
     person_class = type;
@@ -21,13 +25,13 @@ bool GrantBoostWithGreatPerson::Initialize(Id type, bool technology, bool others
 }
 
 // Linux XP2 RVA 0x23ae080
-bool GrantBoostWithGreatPerson::Apply(great_people::GreatPeoplePoints& player) const {
+bool GrantBoostWithGreatPerson::Apply(GameCore::Player::GreatPeoplePoints& player) const {
     player.AddGreatPersonEarnedBoost(person_class, tech_boost, other_players);
     return true;
 }
 
 // Linux XP2 RVA 0x23ae0b0
-bool GrantBoostWithGreatPerson::Remove(great_people::GreatPeoplePoints& player) const {
+bool GrantBoostWithGreatPerson::Remove(GameCore::Player::GreatPeoplePoints& player) const {
     player.RemoveGreatPersonEarnedBoost(person_class, tech_boost, other_players);
     return true;
 }
@@ -39,82 +43,82 @@ bool AdjustCivicBoost::SupportsRemove() const { return true; }
 bool AdjustTechnologyBoost::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x23499f0
-bool AdjustCivicBoost::Initialize(const Object& context, const Arguments& args) {
+bool AdjustCivicBoost::Initialize(const Simulation::ResearchEffects::Object& context, const Simulation::ResearchEffects::Arguments& args) {
     owner = context;
-    amount = AsInt(args.amount_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2349ac0
-void AdjustCivicBoost::AttachModifier(Id) const {}
+void AdjustCivicBoost::AttachModifier(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x2349ad0
-void AdjustCivicBoost::DetachModifier(Id) const {}
+void AdjustCivicBoost::DetachModifier(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x2349ae0
-void AdjustCivicBoost::BeforeUpdate(Id) const {}
+void AdjustCivicBoost::BeforeUpdate(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x2349af0
-void AdjustCivicBoost::AfterUpdate(Id) const {}
+void AdjustCivicBoost::AfterUpdate(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x2349b00
-bool AdjustCivicBoost::Apply(const Resolve& resolve) const {
+bool AdjustCivicBoost::Apply(const Simulation::ResearchEffects::Resolve& resolve) const {
     if (auto* player = resolve(owner)) player->culture.ChangeModifiedBoost(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2349b40
-bool AdjustCivicBoost::Remove(const Resolve& resolve) const {
-    if (auto* player = resolve(owner)) player->culture.ChangeModifiedBoost(negate(amount));
+bool AdjustCivicBoost::Remove(const Simulation::ResearchEffects::Resolve& resolve) const {
+    if (auto* player = resolve(owner)) player->culture.ChangeModifiedBoost(Simulation::ResearchEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2354600
-bool AdjustTechnologyBoost::Initialize(const Object& context, const Arguments& args) {
+bool AdjustTechnologyBoost::Initialize(const Simulation::ResearchEffects::Object& context, const Simulation::ResearchEffects::Arguments& args) {
     owner = context;
-    amount = AsInt(args.amount_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23546e0
-void AdjustTechnologyBoost::AttachModifier(Id) const {}
+void AdjustTechnologyBoost::AttachModifier(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x23546f0
-void AdjustTechnologyBoost::DetachModifier(Id) const {}
+void AdjustTechnologyBoost::DetachModifier(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x2354700
-void AdjustTechnologyBoost::BeforeUpdate(Id) const {}
+void AdjustTechnologyBoost::BeforeUpdate(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x2354710
-void AdjustTechnologyBoost::AfterUpdate(Id) const {}
+void AdjustTechnologyBoost::AfterUpdate(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x2354720
-bool AdjustTechnologyBoost::Apply(const Resolve& resolve) const {
+bool AdjustTechnologyBoost::Apply(const Simulation::ResearchEffects::Resolve& resolve) const {
     if (auto* player = resolve(owner)) player->techs.ChangeModifiedBoost(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2354760
-bool AdjustTechnologyBoost::Remove(const Resolve& resolve) const {
-    if (auto* player = resolve(owner)) player->techs.ChangeModifiedBoost(negate(amount));
+bool AdjustTechnologyBoost::Remove(const Simulation::ResearchEffects::Resolve& resolve) const {
+    if (auto* player = resolve(owner)) player->techs.ChangeModifiedBoost(Simulation::ResearchEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234c700
-bool AdjustFreeCivicBoostWonderEra::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustFreeCivicBoostWonderEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234c780
-bool AdjustFreeCivicBoostWonderEra::Apply(Player& player) const {
+bool AdjustFreeCivicBoostWonderEra::Apply(Simulation::ResearchEffects::Player& player) const {
     player.culture.ChangeFreeCivicBoostWonderEra(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c7a0
-bool AdjustFreeCivicBoostWonderEra::Remove(Player& player) const {
-    player.culture.ChangeFreeCivicBoostWonderEra(negate(amount));
+bool AdjustFreeCivicBoostWonderEra::Remove(Simulation::ResearchEffects::Player& player) const {
+    player.culture.ChangeFreeCivicBoostWonderEra(Simulation::ResearchEffects::negate(amount));
     return true;
 }
 
@@ -122,20 +126,20 @@ bool AdjustFreeCivicBoostWonderEra::Remove(Player& player) const {
 bool AdjustFreeCivicBoostWonderEra::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x234c8e0
-bool AdjustFreeTechBoostWonderEra::Initialize(const Arguments& args) {
-    amount = AsInt(args.amount_q8);
+bool AdjustFreeTechBoostWonderEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234c960
-bool AdjustFreeTechBoostWonderEra::Apply(Player& player) const {
+bool AdjustFreeTechBoostWonderEra::Apply(Simulation::ResearchEffects::Player& player) const {
     player.techs.ChangeFreeTechBoostWonderEra(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c980
-bool AdjustFreeTechBoostWonderEra::Remove(Player& player) const {
-    player.techs.ChangeFreeTechBoostWonderEra(negate(amount));
+bool AdjustFreeTechBoostWonderEra::Remove(Simulation::ResearchEffects::Player& player) const {
+    player.techs.ChangeFreeTechBoostWonderEra(Simulation::ResearchEffects::negate(amount));
     return true;
 }
 
@@ -143,13 +147,13 @@ bool AdjustFreeTechBoostWonderEra::Remove(Player& player) const {
 bool AdjustFreeTechBoostWonderEra::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x236bcf0
-bool GrantPlayerRandomCivic::Initialize(const Arguments& args) {
-    count = AsInt(args.amount_q8);
+bool GrantPlayerRandomCivic::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x236bd70
-bool GrantPlayerRandomCivic::Apply(Player* player) const {
+bool GrantPlayerRandomCivic::Apply(Simulation::ResearchEffects::Player* player) const {
     if (!player) return false;
     player->culture.GrantRandomCivics(player->civics, count, player->gameplay, player->turn);
     return true;
@@ -159,13 +163,13 @@ bool GrantPlayerRandomCivic::Apply(Player* player) const {
 bool GrantPlayerRandomCivic::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236bde0
-bool GrantPlayerRandomTechnology::Initialize(const Arguments& args) {
-    count = AsInt(args.amount_q8);
+bool GrantPlayerRandomTechnology::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x236be60
-bool GrantPlayerRandomTechnology::Apply(Player* player) const {
+bool GrantPlayerRandomTechnology::Apply(Simulation::ResearchEffects::Player* player) const {
     if (!player) return false;
     player->techs.GrantRandomTechs(player->technologies, count, player->gameplay, player->effects);
     return true;
@@ -175,7 +179,7 @@ bool GrantPlayerRandomTechnology::Apply(Player* player) const {
 bool GrantPlayerRandomTechnology::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236bfb0
-bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const Object& context, const Arguments& args) {
+bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const Simulation::ResearchEffects::Object& context, const Simulation::ResearchEffects::Arguments& args) {
     tech = args.tech_type;
     grant_tech_if_boosted = args.grant_tech_if_boosted;
     owner = context;
@@ -183,19 +187,19 @@ bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const Object& context, 
 }
 
 // Linux XP2 RVA 0x236c0a0
-void GrantPlayerSpecificTechBoostGreatPerson::AttachModifier(Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::AttachModifier(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x236c0b0
-void GrantPlayerSpecificTechBoostGreatPerson::DetachModifier(Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::DetachModifier(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x236c0c0
-void GrantPlayerSpecificTechBoostGreatPerson::BeforeUpdate(Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::BeforeUpdate(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x236c0d0
-void GrantPlayerSpecificTechBoostGreatPerson::AfterUpdate(Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::AfterUpdate(Simulation::ResearchEffects::Id) const {}
 
 // Linux XP2 RVA 0x236c0e0
-bool GrantPlayerSpecificTechBoostGreatPerson::Apply(const Resolve& resolve) const {
+bool GrantPlayerSpecificTechBoostGreatPerson::Apply(const Simulation::ResearchEffects::Resolve& resolve) const {
     auto* player = resolve(owner);
     if (!player) return false;
     auto& techs = player->techs;
@@ -203,7 +207,7 @@ bool GrantPlayerSpecificTechBoostGreatPerson::Apply(const Resolve& resolve) cons
     if (grant_tech_if_boosted && techs.HasBoostBeenTriggered(game, tech)) {
         if (!techs.HasTech(game, tech)) {
             const auto cost = static_cast<std::uint32_t>(techs.GetResearchCost(game, tech));
-            techs.SetResearchProgress(game, tech, static_cast<Id>(cost << 8), player->effects);
+            techs.SetResearchProgress(game, tech, static_cast<Simulation::ResearchEffects::Id>(cost << 8), player->effects);
         }
     } else {
         techs.TriggerBoost(game, tech, 3, player->effects);
@@ -212,19 +216,19 @@ bool GrantPlayerSpecificTechBoostGreatPerson::Apply(const Resolve& resolve) cons
 }
 
 // Linux XP2 RVA 0x236c1a0
-bool GrantPlayerSpecificTechBoostGreatPerson::Remove(const Resolve&) const { return false; }
+bool GrantPlayerSpecificTechBoostGreatPerson::Remove(const Simulation::ResearchEffects::Resolve&) const { return false; }
 
 // Linux XP2 RVA 0x236c1b0
 bool GrantPlayerSpecificTechBoostGreatPerson::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236c210
-bool GrantPlayerSpecificTechnology::Initialize(const Arguments& args) {
+bool GrantPlayerSpecificTechnology::Initialize(const Simulation::ResearchEffects::Arguments& args) {
     tech = args.tech_type;
     return true;
 }
 
 // Linux XP2 RVA 0x236c280
-bool GrantPlayerSpecificTechnology::Apply(Player& player) const {
+bool GrantPlayerSpecificTechnology::Apply(Simulation::ResearchEffects::Player& player) const {
     if (!player.techs.HasTech(player.technologies, tech)) {
         player.techs.SetTech(player.technologies, tech, true, player.effects);
     }
@@ -232,116 +236,112 @@ bool GrantPlayerSpecificTechnology::Apply(Player& player) const {
 }
 
 // Linux XP2 RVA 0x236c2d0
-bool GrantPlayerSpecificTechnology::Remove(Player&) const { return false; }
+bool GrantPlayerSpecificTechnology::Remove(Simulation::ResearchEffects::Player&) const { return false; }
 
 // Linux XP2 RVA 0x236c2e0
 bool GrantPlayerSpecificTechnology::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2369ae0
-bool GrantAllTechnologyBoostByEra::Initialize(const Arguments& args) {
+bool GrantAllTechnologyBoostByEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
     first = args.start_era_type;
     last = args.end_era_type;
     return true;
 }
 
 // Linux XP2 RVA 0x2369b90
-bool GrantAllTechnologyBoostByEra::Apply(Player& player) const {
+bool GrantAllTechnologyBoostByEra::Apply(Simulation::ResearchEffects::Player& player) const {
     player.techs.GrantAllBoostsByEra(player.technologies, first, last, player.effects);
     return false;
 }
 
 // Linux XP2 RVA 0x2369bb0
-bool GrantAllTechnologyBoostByEra::Remove(Player&) const { return false; }
+bool GrantAllTechnologyBoostByEra::Remove(Simulation::ResearchEffects::Player&) const { return false; }
 
 // Linux XP2 RVA 0x2369bc0
 bool GrantAllTechnologyBoostByEra::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236c9d0
-bool GrantRandomCivicBoostByEra::Initialize(const Arguments& args) {
-    count = AsInt(args.amount_q8);
+bool GrantRandomCivicBoostByEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
     first = args.start_era_type;
     last = args.end_era_type;
     return true;
 }
 
 // Linux XP2 RVA 0x236cac0
-bool GrantRandomCivicBoostByEra::Apply(Player& player) const {
+bool GrantRandomCivicBoostByEra::Apply(Simulation::ResearchEffects::Player& player) const {
     player.culture.GrantRandomBoostsByEra(player.civics, count, first, last, player.gameplay);
     return false;
 }
 
 // Linux XP2 RVA 0x236caf0
-bool GrantRandomCivicBoostByEra::Remove(Player&) const { return false; }
+bool GrantRandomCivicBoostByEra::Remove(Simulation::ResearchEffects::Player&) const { return false; }
 
 // Linux XP2 RVA 0x236cb00
 bool GrantRandomCivicBoostByEra::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236ccd0
-bool GrantRandomTechnologyBoostByEra::Initialize(const Arguments& args) {
-    count = AsInt(args.amount_q8);
+bool GrantRandomTechnologyBoostByEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
     first = args.start_era_type;
     last = args.end_era_type;
     return true;
 }
 
 // Linux XP2 RVA 0x236cdc0
-bool GrantRandomTechnologyBoostByEra::Apply(Player& player) const {
+bool GrantRandomTechnologyBoostByEra::Apply(Simulation::ResearchEffects::Player& player) const {
     player.techs.GrantRandomBoostsByEra(player.technologies, count, first, last,
         player.gameplay, player.effects);
     return false;
 }
 
 // Linux XP2 RVA 0x236cdf0
-bool GrantRandomTechnologyBoostByEra::Remove(Player&) const { return false; }
+bool GrantRandomTechnologyBoostByEra::Remove(Simulation::ResearchEffects::Player&) const { return false; }
 
 // Linux XP2 RVA 0x236ce00
 bool GrantRandomTechnologyBoostByEra::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236cb30
-bool GrantRandomCivicBoostsOnNewEra::Initialize(const Arguments& args) {
-    count = AsInt(args.amount_q8);
+bool GrantRandomCivicBoostsOnNewEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
     immediate = args.apply_immediately;
     return true;
 }
 
 // Linux XP2 RVA 0x236cbe0
-bool GrantRandomCivicBoostsOnNewEra::Apply(Player& player) const {
+bool GrantRandomCivicBoostsOnNewEra::Apply(Simulation::ResearchEffects::Player& player) const {
     player.culture.SetNumFreeCivicBoostOnNewEra(player.civics, count, immediate,
         player.era, player.gameplay);
     return true;
 }
 
 // Linux XP2 RVA 0x236cc00
-bool GrantRandomCivicBoostsOnNewEra::Remove(Player& player) const {
-    player.culture.SetNumFreeCivicBoostOnNewEra(player.civics, negate(count), false,
+bool GrantRandomCivicBoostsOnNewEra::Remove(Simulation::ResearchEffects::Player& player) const {
+    player.culture.SetNumFreeCivicBoostOnNewEra(player.civics, Simulation::ResearchEffects::negate(count), false,
         player.era, player.gameplay);
     return true;
 }
 
 // Linux XP2 RVA 0x236ce30
-bool GrantRandomTechnologyBoostsOnNewEra::Initialize(const Arguments& args) {
-    count = AsInt(args.amount_q8);
+bool GrantRandomTechnologyBoostsOnNewEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
+    count = Simulation::PlayerEffects::AsInt(args.amount_q8);
     immediate = args.apply_immediately;
     return true;
 }
 
 // Linux XP2 RVA 0x236cee0
-bool GrantRandomTechnologyBoostsOnNewEra::Apply(Player& player) const {
+bool GrantRandomTechnologyBoostsOnNewEra::Apply(Simulation::ResearchEffects::Player& player) const {
     player.techs.SetNumFreeTechBoostOnNewEra(player.technologies, count, immediate,
         player.era, player.gameplay, player.effects);
     return true;
 }
 
 // Linux XP2 RVA 0x236cf00
-bool GrantRandomTechnologyBoostsOnNewEra::Remove(Player& player) const {
-    player.techs.SetNumFreeTechBoostOnNewEra(player.technologies, negate(count), false,
+bool GrantRandomTechnologyBoostsOnNewEra::Remove(Simulation::ResearchEffects::Player& player) const {
+    player.techs.SetNumFreeTechBoostOnNewEra(player.technologies, Simulation::ResearchEffects::negate(count), false,
         player.era, player.gameplay, player.effects);
     return true;
 }
-
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
 
 // Linux XP2 RVA 0x23499d0
 const char* AdjustCivicBoost::GetTypeName() { return "EFFECT_ADJUST_CIVIC_BOOST"; }
@@ -380,10 +380,6 @@ void AdjustCivicBoost::Construct() {
     ::xp2::unimplemented(0x247f840);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x234c6e0
 const char* AdjustFreeCivicBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST_FREE_CIVIC_BOOST_WONDER_ERA"; }
 
@@ -405,10 +401,6 @@ void AdjustFreeCivicBoostWonderEra::Construct() {
     ::xp2::unimplemented(0x248b520);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x234c8c0
 const char* AdjustFreeTechBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST_FREE_TECH_BOOST_WONDER_ERA"; }
 
@@ -429,10 +421,6 @@ void AdjustFreeTechBoostWonderEra::Construct() {
     */
     ::xp2::unimplemented(0x248bfe0);
 }
-
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
 
 // Linux XP2 RVA 0x23545e0
 const char* AdjustTechnologyBoost::GetTypeName() { return "EFFECT_ADJUST_TECHNOLOGY_BOOST"; }
@@ -471,10 +459,6 @@ void AdjustTechnologyBoost::Construct() {
     ::xp2::unimplemented(0x24acf60);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x2369ac0
 const char* GrantAllTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA"; }
 
@@ -495,10 +479,6 @@ void GrantAllTechnologyBoostByEra::Construct() {
     */
     ::xp2::unimplemented(0x24e2460);
 }
-
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
 
 // Linux XP2 RVA 0x23adf90
 const char* GrantBoostWithGreatPerson::GetTypeName() { return "EFFECT_GRANT_BOOST_WITH_GREAT_PERSON"; }
@@ -521,10 +501,6 @@ void GrantBoostWithGreatPerson::Construct() {
     ::xp2::unimplemented(0x25a09b0);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x236bcd0
 const char* GrantPlayerRandomCivic::GetTypeName() { return "EFFECT_GRANT_PLAYER_RANDOM_CIVIC"; }
 
@@ -546,10 +522,6 @@ void GrantPlayerRandomCivic::Construct() {
     ::xp2::unimplemented(0x24ea1d0);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x236bdc0
 const char* GrantPlayerRandomTechnology::GetTypeName() { return "EFFECT_GRANT_PLAYER_RANDOM_TECHNOLOGY"; }
 
@@ -570,10 +542,6 @@ void GrantPlayerRandomTechnology::Construct() {
     */
     ::xp2::unimplemented(0x24ea730);
 }
-
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
 
 // Linux XP2 RVA 0x236bf90
 const char* GrantPlayerSpecificTechBoostGreatPerson::GetTypeName() { return "EFFECT_GRANT_PLAYER_SPECIFIC_TECH_BOOST_GREAT_PERSON"; }
@@ -612,10 +580,6 @@ void GrantPlayerSpecificTechBoostGreatPerson::Construct() {
     ::xp2::unimplemented(0x24eb1f0);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x236c1f0
 const char* GrantPlayerSpecificTechnology::GetTypeName() { return "EFFECT_GRANT_PLAYER_SPECIFIC_TECHNOLOGY"; }
 
@@ -636,10 +600,6 @@ void GrantPlayerSpecificTechnology::Construct() {
     */
     ::xp2::unimplemented(0x24eb770);
 }
-
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
 
 // Linux XP2 RVA 0x236c920
 const char* GrantRandomCivicBoostByEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_CIVIC_BOOST_BY_ERA"; }
@@ -674,10 +634,6 @@ void GrantRandomCivicBoostByEra::Construct() {
     ::xp2::unimplemented(0x24ed460);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x236cb10
 const char* GrantRandomCivicBoostsOnNewEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_CIVIC_BOOST_ON_NEW_ERA"; }
 
@@ -698,10 +654,6 @@ void GrantRandomCivicBoostsOnNewEra::Construct() {
     */
     ::xp2::unimplemented(0x24ed9c0);
 }
-
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
 
 // Linux XP2 RVA 0x236cc20
 const char* GrantRandomTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"; }
@@ -736,10 +688,6 @@ void GrantRandomTechnologyBoostByEra::Construct() {
     ::xp2::unimplemented(0x24edf20);
 }
 
-} // namespace c6::research_effects
-
-namespace c6::research_effects {
-
 // Linux XP2 RVA 0x236ce10
 const char* GrantRandomTechnologyBoostsOnNewEra::GetTypeName() { return "EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_ON_NEW_ERA"; }
 
@@ -761,4 +709,4 @@ void GrantRandomTechnologyBoostsOnNewEra::Construct() {
     ::xp2::unimplemented(0x24ee480);
 }
 
-} // namespace c6::research_effects
+} // namespace GameEffects::Effects

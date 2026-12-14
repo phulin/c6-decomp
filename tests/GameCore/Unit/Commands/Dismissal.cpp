@@ -7,14 +7,14 @@
 
 namespace {
 using namespace owner_tests;
-namespace dc = dismissal_commands;
-namespace cmd = unit_commands;
-namespace po = player_operations;
+namespace dc = DismissalCommands;
+namespace cmd = UnitCommands;
+namespace po = PlayerOperations;
 
 struct Game : Fixture {
     const bool founders[2]{true, false};
     dc::State state{transfer, founders};
-    cmd::Manager registry;
+    GameCore::XP2::Unit::Commands::Manager registry;
     PlayerUnitProduction costs;
     std::vector<Id> reports;
     Id refreshed = -1;
@@ -25,7 +25,7 @@ struct Game : Fixture {
         lifetime.at_war = [](Id, Id) { return false; };
         state.players[0].stats = &stats;
         state.players[0].production = &costs;
-        state.players[1].level = influence::CivilizationLevel{false, true};
+        state.players[1].level = Influence::CivilizationLevel{false, true};
         state.players[1].suzerain = 0;
         costs.entries.resize(2);
         costs.entries[warrior].cost = 40;
@@ -53,7 +53,7 @@ struct Game : Fixture {
         return unit;
     }
 
-    found_city::Record& city() {
+    GameCore::City::Instance& city() {
         game.players[0].city_order = {17};
         auto& city = cities.players[0].cities.try_emplace(17, WorkerCityID{0, 17},
                                                          grants.State(0).religion).first->second;
@@ -65,9 +65,9 @@ struct Game : Fixture {
 struct Dispatch {
     Game& game;
     ops::Context context;
-    ops::Manager operations;
+    GameCore::Unit::Operations::Manager operations;
     cmd::Actor actor;
-    cmd::Cache cache;
+    GameCore::Cache::Unit::Manager cache;
     Dispatch(Game& f, Unit& u)
         : game(f), context{u.owner, u.id, 0, -1, 12, -1, -1, true, true, true, false,
                            false, true, true, 1, 1},
@@ -76,26 +76,26 @@ struct Dispatch {
                     return owner == context.owner && id == context.unit_id &&
                            game.lifetime.EditUnit({owner, id}) ? &actor : nullptr;
                 }, [](Id) { return true; }, [](Id) { return true; },
-                [this](const cmd::UnitCommand& message) { message.Execute(cache); }} {}
+                [this](const GameCore::Messages::UnitCommand& message) { message.Execute(cache); }} {}
 };
 
 void registration() {
     Game f;
-    cmd::Manager blank;
-    check(dc::Delete::GetCommandType(blank) == -1 && dc::Unlevy::GetCommandType(blank) == -1,
+    GameCore::XP2::Unit::Commands::Manager blank;
+    check(GameCore::Unit::Commands::Delete::GetCommandType(blank) == -1 && GameCore::Unit::Commands::Unlevy::GetCommandType(blank) == -1,
           "missing command IDs");
-    dc::Delete::Register(blank, f.state);
-    dc::Unlevy::Register(blank, f.state);
+    GameCore::Unit::Commands::Delete::Register(blank, f.state);
+    GameCore::Unit::Commands::Unlevy::Register(blank, f.state);
     check(blank.GetHandler(0)->GetHash() == dc::delete_unit &&
           blank.GetHandler(1)->GetHash() == dc::unlevy, "register in order");
-    dc::Delete erase(f.state);
-    dc::Unlevy release(f.state);
-    check(dc::Delete::Create(f.state)->GetHash() == erase.GetHash() &&
-          dc::Unlevy::Create(f.state)->GetHash() == release.GetHash(), "factory hashes");
-    const auto d = dc::Delete::MakeRequest(f.registry);
-    const auto r = dc::Unlevy::MakeRequest(f.registry);
-    check(dc::Delete::GetCommandType(f.registry) == 2 && d.runtime_id == 2 && !d.parameters &&
-          !d.flags && !d.from_user && dc::Unlevy::GetCommandType(f.registry) == 33 &&
+    GameCore::Unit::Commands::Delete erase(f.state);
+    GameCore::Unit::Commands::Unlevy release(f.state);
+    check(GameCore::Unit::Commands::Delete::Create(f.state)->GetHash() == erase.GetHash() &&
+          GameCore::Unit::Commands::Unlevy::Create(f.state)->GetHash() == release.GetHash(), "factory hashes");
+    const auto d = GameCore::Unit::Commands::Delete::MakeRequest(f.registry);
+    const auto r = GameCore::Unit::Commands::Unlevy::MakeRequest(f.registry);
+    check(GameCore::Unit::Commands::Delete::GetCommandType(f.registry) == 2 && d.runtime_id == 2 && !d.parameters &&
+          !d.flags && !d.from_user && GameCore::Unit::Commands::Unlevy::GetCommandType(f.registry) == 33 &&
           r.runtime_id == 33 && !r.parameters && !r.flags && !r.from_user, "preserve XP2 slots");
     erase.Start(nullptr);
     release.Start(nullptr, r);
@@ -107,8 +107,8 @@ void deletion() {
     auto& u = *f.grants.InitUnit(0, warrior, center);
     const auto id = u.id;
     Dispatch d(f, u);
-    dc::Delete erase(f.state);
-    const auto request = dc::Delete::MakeRequest(f.registry);
+    GameCore::Unit::Commands::Delete erase(f.state);
+    const auto request = GameCore::Unit::Commands::Delete::MakeRequest(f.registry);
     cmd::Values out;
     auto can = [&] { return erase.CanStart(d.actor, request, true, &out); };
     check(f.state.IsFoundReligion(apostle) && !f.state.IsFoundReligion(warrior) &&
@@ -139,7 +139,7 @@ void deletion() {
     auto& tile = f.cities.plots.at(adjacent->index);
     tile.owner = 1;
     tile.city = true;
-    f.lifetime.districts.emplace(adjacent->index, unit_lifetime::District{{1, 3}, district});
+    f.lifetime.districts.emplace(adjacent->index, UnitLifetime::District{{1, 3}, district});
     f.lifetime.best_defender = [](Id, PlotCoord) { return false; };
     f.lifetime.enemy_or_zoc = [](Id, PlotCoord) { return false; };
     f.lifetime.auto_siege = [](const Unit&) { return true; };
@@ -166,8 +166,8 @@ void manual_return() {
     Game f;
     auto& u = f.borrow(center);
     Dispatch d(f, u);
-    dc::Unlevy release(f.state);
-    const auto request = dc::Unlevy::MakeRequest(f.registry);
+    GameCore::Unit::Commands::Unlevy release(f.state);
+    const auto request = GameCore::Unit::Commands::Unlevy::MakeRequest(f.registry);
     auto can = [&] { return release.CanStart(d.actor, request, false, nullptr); };
     check(f.state.IsPlayerAlive(1) && !f.state.IsPlayerAlive(-1) && can(), "live original owner");
     u.levied = false;
@@ -195,7 +195,7 @@ void manual_return() {
     u.levy_duration = 3;
     u.health.damage = 26;
     u.promotions.insert(1);
-    f.grants.plot = [](const Unit& unit, const Map::Plot& plot) {
+    f.grants.plot = [](const Unit& unit, const GameCore::Map::IInstance::Plot& plot) {
         return init::PlacementPlot{.impassable = unit.owner == 1 && plot.location == center, .revealed = true};
     };
     f.transfer.unit_signal = [&](Unit& dest) {
@@ -215,7 +215,7 @@ void manual_return() {
     auto& old = failed.borrow(center);
     Dispatch binding(failed, old);
     failed.transfer.initialize = [](Id, PlotCoord, Hash, bool) -> Unit* { return nullptr; };
-    dc::Unlevy(failed.state).Start(&binding.actor, request);
+    GameCore::Unit::Commands::Unlevy(failed.state).Start(&binding.actor, request);
     check(old.operations.IsDelayedDeath() && failed.events.size() == 1 &&
           failed.events[0].type == cmd::command_started, "allocation failure still starts base");
 }
@@ -223,7 +223,7 @@ void manual_return() {
 void city_effect() {
     Game f;
     auto& city = f.city();
-    dc::CityLevyUnitsInTerritory effect;
+    GameEffects::Effects::CityLevyUnitsInTerritory effect;
     check(effect.Initialize({}, {}) && effect.type == -1 && !effect.duration &&
           !effect.SupportsRemove() && !effect.Remove(city), "one-shot defaults");
     check(effect.Initialize(warrior, 3 * 256 + 255) && effect.duration == 3, "duration floor");
@@ -238,11 +238,11 @@ void city_effect() {
     f.cities.plots.at(f.map.GetPlotIndex(adjacent)).working = {1, city.key.id};
     f.cities.plots.at(f.map.GetPlotIndex(other)).working = {0, city.key.id + 1};
     f.cities.plots.at(f.map.GetPlotIndex(skipped)).working = city.key;
-    f.grants.plot = [&](const Unit& u, const Map::Plot& plot) {
+    f.grants.plot = [&](const Unit& u, const GameCore::Map::IInstance::Plot& plot) {
         return init::PlacementPlot{.impassable = u.owner == 0 && plot.location == adjacent, .revealed = true};
     };
     std::vector<Unit*> made;
-    f.state.report_unit = [&](unit_lifetime::Component key, Id value) {
+    f.state.report_unit = [&](UnitLifetime::Component key, Id value) {
         auto* next = f.lifetime.EditUnit({key.owner, key.id});
         check(next && next->levy_start == 12 && next->levy_duration == 3 && !value &&
               made.size() == f.reports.size(), "both properties before paired reports");
@@ -253,7 +253,7 @@ void city_effect() {
           first->operations.IsDelayedDeath() && second->operations.IsDelayedDeath() &&
           !wrong_city->operations.IsDelayedDeath() && !wrong_type->operations.IsDelayedDeath() &&
           f.reports == std::vector<Id>{0, 0}, "ID-only working city comparison and strict placement");
-    dc::Unlevy release(f.state);
+    GameCore::Unit::Commands::Unlevy release(f.state);
     check(release.CanStart(made[0]) && !release.CanStart(made[1]), "manual window");
     f.processor.turn = 15;
     check(!release.CanStart(made[0]), "automatic return boundary");
@@ -358,13 +358,13 @@ void military() {
     f.transfer.levy_changed = [&](Unit&) {
         check(treasury.GetGoldBalance() == 40 * 256 + 5, "debit precedes transfers");
     };
-    po::Registry registry;
+    GameCore::Player::Operations::Manager registry;
     registry.Initialize();
     po::Manager operations{registry, f, 0, true, true, true, false};
     operations.calls.valid_player = [](Id id) { return id == 1; };
     f.state.Bind(operations);
-    po::Request request;
-    check(operations.MakeRequest(po::Operation::levy_military, {{po::key::player_one, 1u}}, request),
+    GameCore::Player::Operations::Request request;
+    check(operations.MakeRequest(po::Operation::levy_military, {{po::Key::player_one, 1u}}, request),
           "levy request");
     operations.Process(request);
     auto& roster = f.grants.State(0).units;
@@ -373,10 +373,10 @@ void military() {
           "army transferred with independent source deaths");
     for (auto& [id, unit] : roster) {
         check(unit.levied && f.moving(unit).GetOriginalOwner() == 1 &&
-              !dc::Unlevy(f.state).CanStart(&unit), "no individual return of military levy");
+              !GameCore::Unit::Commands::Unlevy(f.state).CanStart(&unit), "no individual return of military levy");
     }
     check(operations.MakeRequest(po::Operation::return_levied_military,
-                                 {{po::key::player_one, 1u}}, request), "return request");
+                                 {{po::Key::player_one, 1u}}, request), "return request");
     operations.Process(request);
     check(lender.counter == -1 && f.reports == std::vector<Id>{1, 1} &&
           f.grants.State(1).units.size() == 5 && roster.begin()->second.operations.IsDelayedDeath() &&
@@ -431,36 +431,36 @@ struct Activation : ActivationEffects {
     void ReportAttacksRemaining(Id, std::int32_t) override {}
     void ReportProcessedTurn(Id) override {}
     std::span<const Id> FormationOrder() const override { return {}; }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
 };
 
 void activation() {
     Game f;
     auto& due = f.borrow(center);
     f.processor.turn = 13;
-    influence::PlayerInfluence points;
+    GameCore::Player::Influence points;
     points.base_points_per_turn_q8 = 256;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Resources resources{Economic{100}, {}};
     auto& player = f.grants.State(0);
     PlayerUpkeep upkeep{f.techs, player.techs, player.treasury, f.culture, player.culture, points, resources};
-    upkeep.influence_context.owner = {0, true, influence::CivilizationLevel{true, false}};
+    upkeep.influence_context.owner = {0, true, Influence::CivilizationLevel{true, false}};
     upkeep.influence_context.cities = 1;
     upkeep.levies = &f.state;
-    upkeep.observe_influence = [&](const auto&, influence::Signal step) {
-        if (step == influence::Signal::SendTokenNotification) {
+    upkeep.observe_influence = [&](const auto&, Influence::Signal step) {
+        if (step == Influence::Signal::SendTokenNotification) {
             check(!due.operations.IsDelayedDeath(), "notification before individual expiry");
             f.trace += "notify ";
         }
     };
     Activation host;
-    PlayerTurnManager manager{player.movement, host, &upkeep};
+    GameCore::Player::TurnManager manager{player.movement, host, &upkeep};
     manager.DoTurnActivate(true);
     manager.DoTurnActivate(false);
     check(points.points_earned_q8 == 256 && f.trace.starts_with("notify death ") &&
           due.operations.IsDelayedDeath() && f.reports == std::vector<Id>{0},
           "first activation only, accrual then expiry");
     f.state.players[1].counter = 0;
-    upkeep.influence_context.owner = {1, true, influence::CivilizationLevel{false, true}};
+    upkeep.influence_context.owner = {1, true, Influence::CivilizationLevel{false, true}};
     f.state.DoTurn(points, upkeep.influence_context);
     check(f.state.players[1].counter == 1 && points.points_earned_q8 == 256 &&
           f.reports == std::vector<Id>{0, 1}, "non-giver runs only active counter");
@@ -473,7 +473,7 @@ void sight() {
     city.identity.capital = city.original_capital = true;
     city.identity.original_owner = 1;
     f.game.allocation = f.game.lists.alive = f.game.lists.ever_alive = {0, 1};
-    visibility::Manager visibility{f.game};
+    GameCore::Map::Player::Visibility::Manager visibility{f.game};
     f.game.visibility = &visibility;
     visibility.Initialize(12, 9, true, false);
     visibility.ChangeRadiusVisibilityCount(1, 1, 3, 2);
@@ -481,8 +481,8 @@ void sight() {
     auto& city_state = f.state.players[0];
     city_state.suzerain = 1;
     city_state.capital_sight = 2;
-    influence::PlayerInfluence points;
-    influence::Context context;
+    GameCore::Player::Influence points;
+    Influence::Context context;
     context.owner.id = 0;
     f.state.DoTurn(points, context);
     check(city_state.capital_sight == 2 && !visibility.GetVisibility(0).HasOutgoingVisibilityTo(1),

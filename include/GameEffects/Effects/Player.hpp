@@ -4,19 +4,25 @@
 
 #include "GameCore/Game/Initialization.hpp"
 
-namespace c6 { struct PlayerDistrictProduction; }
-namespace c6::civics { struct PlayerCulture; }
-namespace c6 { struct DistrictWork; struct RebaseMember; }
-namespace c6::found_city { struct Record; }
-namespace c6::modifiers { class ArgumentProcessor; }
-namespace c6::movement { struct Placement; struct PlacementPlayer; }
-namespace c6::world { struct Fallout; }
+namespace GameCore::Player {
 
-namespace c6::player_effects {
+struct Districts;
 
-using initialization::Id;
-using initialization::Hash;
-using initialization::Player;
+struct Culture;
+
+} // namespace GameCore::Player
+
+namespace Simulation { struct DistrictWork; struct RebaseMember; }
+namespace GameCore::City { struct Instance; }
+namespace GameEffects { class ArgumentProcessor; }
+namespace GameCore::Rules::Players::Shared { struct Instance; }
+namespace Simulation::Movement { struct PlacementPlayer; }
+namespace GameCore::Game::Fallout { struct Manager; }
+
+namespace Simulation::PlayerEffects {
+
+using Initialization::Id;
+using Initialization::Hash;
 
 // Values returned by the argument processor. RandomEventType and TerrainType
 // have passed their respective definition lookups. Amount is still signed Q8.
@@ -29,12 +35,16 @@ struct Arguments {
 [[nodiscard]] Id NameToResourceUsageType(Hash hash);
 [[nodiscard]] Id AsInt(Id amount_q8);
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2431c30
 struct AdjustFeaturePrereq {
-    Id civic = -1, feature = -1;
-    bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> features,
+    Simulation::PlayerEffects::Id civic = -1, feature = -1;
+    bool Initialize(const GameEffects::ArgumentProcessor&, std::span<const std::string> features,
                     std::span<const std::string> civics);
-    bool Apply(civics::PlayerCulture&) const;
+    bool Apply(GameCore::Player::Culture&) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -47,10 +57,10 @@ public:
 
 // Linux XP2 RVA 0x2434ba0
 struct PlayerAdjustFeatureRequiredForSpecialtyDistricts {
-    Id feature = -1;
-    bool Initialize(const modifiers::ArgumentProcessor&, std::span<const std::string> features);
-    bool Apply(PlayerDistrictProduction&) const;
-    bool Remove(PlayerDistrictProduction&) const;
+    Simulation::PlayerEffects::Id feature = -1;
+    bool Initialize(const GameEffects::ArgumentProcessor&, std::span<const std::string> features);
+    bool Apply(GameCore::Player::Districts&) const;
+    bool Remove(GameCore::Player::Districts&) const;
 
 public:
     static const char * GetTypeName();
@@ -61,9 +71,9 @@ public:
 
 // Linux XP2 RVA 0x2434c00
 struct PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity {
-    bool Initialize(const modifiers::ArgumentProcessor&);
-    bool Apply(PlayerDistrictProduction&) const;
-    bool Remove(PlayerDistrictProduction&) const;
+    bool Initialize(const GameEffects::ArgumentProcessor&);
+    bool Apply(GameCore::Player::Districts&) const;
+    bool Remove(GameCore::Player::Districts&) const;
 
 public:
     static const char * GetTypeName();
@@ -74,10 +84,10 @@ public:
 
 // Linux XP2 RVA 0x2432020
 struct AdjustPlayerEmbarkUnitPass {
-    Id unit = -1;
-    bool Initialize(const modifiers::ArgumentProcessor&, const movement::Placement&);
-    bool Apply(movement::PlacementPlayer&) const;
-    bool Remove(movement::PlacementPlayer&) const;
+    Simulation::PlayerEffects::Id unit = -1;
+    bool Initialize(const GameEffects::ArgumentProcessor&, const GameCore::Rules::Players::Shared::Instance&);
+    bool Apply(Simulation::Movement::PlacementPlayer&) const;
+    bool Remove(Simulation::Movement::PlacementPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -88,10 +98,10 @@ public:
 
 // Linux XP2 RVA 0x2431860
 struct AdjustDistrictAirSlots {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(DistrictWork&) const;
-    bool Remove(DistrictWork&) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::Arguments&);
+    bool Apply(Simulation::DistrictWork&) const;
+    bool Remove(Simulation::DistrictWork&) const;
 
 public:
     static const char * GetTypeName();
@@ -102,10 +112,10 @@ public:
 
 // Linux XP2 RVA 0x2434350
 struct GrantAirSlots {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(RebaseMember&) const;
-    bool Remove(RebaseMember&) const;
+    Simulation::PlayerEffects::Id amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::Arguments&);
+    bool Apply(Simulation::RebaseMember&) const;
+    bool Remove(Simulation::RebaseMember&) const;
 
 public:
     static const char * GetTypeName();
@@ -117,8 +127,8 @@ public:
 // Linux XP2 RVA 0x2438850
 struct CityRecommissionReactor {
     bool Initialize() const;
-    bool Apply(const found_city::Record&, world::Fallout&) const;
-    bool Remove(const found_city::Record&) const;
+    bool Apply(const GameCore::City::Instance&, GameCore::Game::Fallout::Manager&) const;
+    bool Remove(const GameCore::City::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -129,10 +139,10 @@ public:
 
 // Linux XP2 RVA 0x2437f40
 struct AdjustPlayerRandomEventsAvoided {
-    Id event = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::PlayerEffects::Id event = -1;
+    bool Initialize(const Simulation::PlayerEffects::Arguments&);
+    bool Apply(GameCore::Player::Instance&) const;
+    bool Remove(GameCore::Player::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -144,10 +154,10 @@ public:
 // Linux XP2 RVA 0x24380c0
 struct AdjustPlayerTerrainWorkImpassableModifier {
     bool ignore = false;
-    Id terrain = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::PlayerEffects::Id terrain = -1;
+    bool Initialize(const Simulation::PlayerEffects::Arguments&);
+    bool Apply(GameCore::Player::Instance&) const;
+    bool Remove(GameCore::Player::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -158,11 +168,11 @@ public:
 
 // Linux XP2 RVA 0x2438220
 struct AdjustRandomEventNoUnitDamage {
-    Id event = -1;
+    Simulation::PlayerEffects::Id event = -1;
     bool enabled = false;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&, const Player::EventIndex& = {}) const;
-    bool Remove(Player&, const Player::EventIndex& = {}) const;
+    bool Initialize(const Simulation::PlayerEffects::Arguments&);
+    bool Apply(GameCore::Player::Instance&, const GameCore::Player::Instance::EventIndex& = {}) const;
+    bool Remove(GameCore::Player::Instance&, const GameCore::Player::Instance::EventIndex& = {}) const;
 
 public:
     static const char * GetTypeName();
@@ -173,10 +183,10 @@ public:
 
 // Linux XP2 RVA 0x2438200
 struct AdjustRandomEventModifiedDamageOpposingPlayer {
-    Id event = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&, const Player::EventIndex& = {}) const;
-    bool Remove(Player&, const Player::EventIndex& = {}) const;
+    Simulation::PlayerEffects::Id event = -1, amount = 0;
+    bool Initialize(const Simulation::PlayerEffects::Arguments&);
+    bool Apply(GameCore::Player::Instance&, const GameCore::Player::Instance::EventIndex& = {}) const;
+    bool Remove(GameCore::Player::Instance&, const GameCore::Player::Instance::EventIndex& = {}) const;
 
 public:
     static const char * GetTypeName();
@@ -187,10 +197,10 @@ public:
 
 // Linux XP2 RVA 0x2437530
 struct AdjustCO2GenerationReduction {
-    Id amount = 0, usage = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::PlayerEffects::Id amount = 0, usage = -1;
+    bool Initialize(const Simulation::PlayerEffects::Arguments&);
+    bool Apply(GameCore::Player::Instance&) const;
+    bool Remove(GameCore::Player::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -199,4 +209,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::player_effects
+} // namespace GameEffects::Effects

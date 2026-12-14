@@ -7,7 +7,7 @@
 
 #include <array>
 
-namespace c6::trade {
+namespace Simulation::Trade {
 
 using Int = std::int32_t;
 using CityID = WorkerCityID;
@@ -19,39 +19,43 @@ struct UnitID {
     bool operator==(const UnitID&) const = default;
 };
 
-struct Manager;
+}
 
-struct Unit {
-    Unit();
-    Unit(const Unit&) = default;
-    Unit(Unit&&) = default;
-    Unit& operator=(const Unit&) = default;
-    Unit& operator=(Unit&&);
-    Unit(UnitID parent, Int location = -1, CityID from = no_city, CityID to = no_city)
-        : Unit() {
+namespace GameCore::Trade { struct Manager; }
+
+namespace GameCore::Unit {
+
+struct Trade {
+    Trade();
+    Trade(const Trade&) = default;
+    Trade(Trade&&) = default;
+    Trade& operator=(const Trade&) = default;
+    Trade& operator=(Trade&&);
+    Trade(Simulation::Trade::UnitID parent, Simulation::Trade::Int location = -1, Simulation::Trade::CityID from = Simulation::Trade::no_city, Simulation::Trade::CityID to = Simulation::Trade::no_city)
+        : Trade() {
         Initialize(parent);
         plot = location;
         origin = from;
         destination = to;
     }
-    void Initialize(UnitID parent);
+    void Initialize(Simulation::Trade::UnitID parent);
     void Reset();
-    [[nodiscard]] CityID GetLastOriginTradeCity() const;
-    UnitID key;
-    Int plot = -1;
-    CityID origin = no_city, destination = no_city;
+    [[nodiscard]] Simulation::Trade::CityID GetLastOriginTradeCity() const;
+    Simulation::Trade::UnitID key;
+    Simulation::Trade::Int plot = -1;
+    Simulation::Trade::CityID origin = Simulation::Trade::no_city, destination = Simulation::Trade::no_city;
     bool delayed_death = false, dead = false, definition = true, trader = true;
     bool formation = true, can_move = true;
 
-    std::array<Int, 5> plunder_immunity{};
+    std::array<Simulation::Trade::Int, 5> plunder_immunity{};
 
     std::uint32_t type_hash = 0xffffffffu;
-    [[nodiscard]] CityID GetLastDestinationTradeCity() const;
-    bool IsImmuneToPlunder(Int domain) const;
-    void IncrementPlunderImmunity(Int domain);
-    void DecrementPlunderImmunity(Int domain);
-    bool IsOnActiveRoute(const Manager* game) const;
-    void SetActiveRoute(CityID from, CityID to, const std::function<void(UnitID)>& report);
+    [[nodiscard]] Simulation::Trade::CityID GetLastDestinationTradeCity() const;
+    bool IsImmuneToPlunder(Simulation::Trade::Int domain) const;
+    void IncrementPlunderImmunity(Simulation::Trade::Int domain);
+    void DecrementPlunderImmunity(Simulation::Trade::Int domain);
+    bool IsOnActiveRoute(const GameCore::Trade::Manager* game) const;
+    void SetActiveRoute(Simulation::Trade::CityID from, Simulation::Trade::CityID to, const std::function<void(Simulation::Trade::UnitID)>& report);
 
 public:
     // XP2 declaration 0x2c3e040
@@ -61,4 +65,4 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace c6::trade
+} // namespace GameCore::Unit

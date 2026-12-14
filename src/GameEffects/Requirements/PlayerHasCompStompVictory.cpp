@@ -4,7 +4,7 @@
 #include "GameCore/Game/TeamVictory.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2380460
 void PlayerHasCompStompVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -113,7 +113,7 @@ void PlayerHasCompStompVictory::PushTextArguments(GameEffects::LocalizedString &
 }
 
 // Linux XP2 RVA 0x23805d0
-int PlayerHasCompStompVictory::GetAICitiesCaptured(const ScenarioBindings& data, int player) {
+int PlayerHasCompStompVictory::GetAICitiesCaptured(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return static_cast<int>(data.GetAICitiesCaptured(player, true));
 }
 
@@ -186,7 +186,7 @@ void PlayerHasCompStompVictory::AddStatusIcon(const char * statusName, GameCore:
 }
 
 // Linux XP2 RVA 0x23806c0
-bool PlayerHasCompStompVictory::OnInitialize(const Parameters&) {
+bool PlayerHasCompStompVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.turn_started.Subscribe(
@@ -194,7 +194,7 @@ bool PlayerHasCompStompVictory::OnInitialize(const Parameters&) {
         [this](std::uint32_t) { OnGameTurnStarted(); });
     handles_[1] = signals.city_conquered.Subscribe(
         // Linux XP2 RVA 0x24018a0
-        [this](int, const found_city::Record*) { OnCityConquered(); });
+        [this](int, const GameCore::City::Instance*) { OnCityConquered(); });
     return true;
 }
 
@@ -203,49 +203,49 @@ bool PlayerHasCompStompVictory::OnInitialize(const Parameters&) {
 PlayerHasCompStompVictory::~PlayerHasCompStompVictory() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x23808a0
-State PlayerHasCompStompVictory::Test() {
-    if (!data_.IsGame(GetContext())) return NotMet;
+GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
+    if (!data_.IsGame(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto owner = data_.Player(GetSubject());
-    if (!owner) return NotMet;
+    if (!owner) return GameEffects::RequirementState::NotMet;
     const auto& game = data_.world.game;
     const auto& majors = game.GetAliveMajors();
     if (std::ranges::any_of(majors,
         // Linux XP2 RVA 0x24018b0
         [&](int p) { return game.players.at(p).IsAI(game.config); }))
-        return NotMet;
-    if (std::ranges::find(majors, *owner) == majors.end()) return NotMet;
-    PlayerStandings points;
+        return GameEffects::RequirementState::NotMet;
+    if (std::ranges::find(majors, *owner) == majors.end()) return GameEffects::RequirementState::NotMet;
+    Simulation::Requirements::PlayerStandings points;
     CalculatePoints(points, majors, GetAICitiesCaptured);
     FilterByHighestScore(points);
-    if (ContainsPlayer(points, *owner) && points.size() == 1) return Met;
+    if (ContainsPlayer(points, *owner) && points.size() == 1) return GameEffects::RequirementState::Met;
     return ScoreTieBreaker(points, *owner);
 }
 
 // Linux XP2 RVA 0x2380a80
-void PlayerHasCompStompVictory::CalculatePoints(PlayerStandings& points,
-    std::span<const int> players, PlayerMetric metric) const {
+void PlayerHasCompStompVictory::CalculatePoints(Simulation::Requirements::PlayerStandings& points,
+    std::span<const int> players, Simulation::Requirements::PlayerMetric metric) const {
     const auto scores = Measure(data_, players, metric);
     AwardPoints(points, scores);
 }
 
 // Linux XP2 RVA 0x2380b70
-void PlayerHasCompStompVictory::FilterByHighestScore(PlayerStandings& scores) const {
+void PlayerHasCompStompVictory::FilterByHighestScore(Simulation::Requirements::PlayerStandings& scores) const {
     KeepLeaders(scores);
 }
 
 // Linux XP2 RVA 0x2380c10
-bool PlayerHasCompStompVictory::ContainsPlayer(const PlayerStandings& scores, int player) const {
+bool PlayerHasCompStompVictory::ContainsPlayer(const Simulation::Requirements::PlayerStandings& scores, int player) const {
     return Includes(scores, player);
 }
 
 // Linux XP2 RVA 0x2380c60
-State PlayerHasCompStompVictory::ScoreTieBreaker(const PlayerStandings& points, int owner) {
+GameEffects::RequirementState PlayerHasCompStompVictory::ScoreTieBreaker(const Simulation::Requirements::PlayerStandings& points, int owner) {
     std::vector<int> tied;
     for (auto row : points) tied.push_back(row.player);
-    PlayerStandings scores;
+    Simulation::Requirements::PlayerStandings scores;
     CalculatePoints(scores, tied, GetCivScore);
-    if (!ContainsPlayer(scores, owner)) return NotMet;
-    return scores.size() == 1 || LowestId(scores) == owner ? Met : NotMet;
+    if (!ContainsPlayer(scores, owner)) return GameEffects::RequirementState::NotMet;
+    return scores.size() == 1 || LowestId(scores) == owner ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2380dc0
@@ -255,14 +255,14 @@ void PlayerHasCompStompVictory::OnGameTurnStarted() { Invalidate(); }
 void PlayerHasCompStompVictory::OnCityConquered() { Invalidate(); }
 
 // Linux XP2 RVA 0x2380e70
-void PlayerHasCompStompVictory::AwardPoints(PlayerStandings& points,
-    const PlayerStandings& scores) const {
+void PlayerHasCompStompVictory::AwardPoints(Simulation::Requirements::PlayerStandings& points,
+    const Simulation::Requirements::PlayerStandings& scores) const {
     Accumulate(points, scores);
 }
 
 // Linux XP2 RVA 0x2380eb0
-int PlayerHasCompStompVictory::GetCivScore(const ScenarioBindings& data, int player) {
+int PlayerHasCompStompVictory::GetCivScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.world.GetScore(player);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

@@ -1479,7 +1479,7 @@ void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeNam
     0x26e18c5: call   1f76d40 <_Unwind_Resume@plt>
     */
     if (!definitions) return;
-    const auto hash = c6::initialization::MakeHash(treeName.c_str());
+    const auto hash = GameCore::Utilities::MakeHash(treeName.c_str());
     const auto row = std::ranges::find_if(*definitions, [hash](const auto& def) {
         return def->GetTreeNameHash() == hash;
     });

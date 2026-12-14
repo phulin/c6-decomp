@@ -14,13 +14,13 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Id;
 using init::Hash;
 using Ids = std::vector<Id>;
-using message_stream::Write;
-using message_stream::Read;
+using MessageStream::Write;
+using MessageStream::Read;
 constexpr Hash bonuses[]{0x87654321, 0xa9012345};
 constexpr Hash resolutions[]{0xeedcba99, 0xdeadcafe};
 constexpr Hash yields[]{0x90004567, 0x90001234};
@@ -41,13 +41,13 @@ void put(std::ostream& out, auto... values) {
 }
 
 struct Fixture {
-    init::Player player;
-    player_effects::Bonuses effects{player};
-    congress::Player council;
-    influence::PlayerInfluence points;
-    dismissal_commands::Player levy;
-    influence::EnvoyPlayer envoys{points, levy, influence::Kind::major};
-    trade_operations::BonusFavor routes;
+    GameCore::Player::Instance player;
+    PlayerEffects::Bonuses effects{player};
+    GameCore::Player::Congress council;
+    GameCore::Player::Influence points;
+    DismissalCommands::Player levy;
+    Influence::EnvoyPlayer envoys{points, levy, Influence::Kind::major};
+    TradeOperations::BonusFavor routes;
     init::CongressStream congress{council, envoys, routes, bonuses, resolutions};
     init::InfluenceStream influence{envoys, yields};
 };
@@ -77,7 +77,7 @@ void refunds() {
     put(manual, 12, resolutions[1], INT32_MIN, 150);
     check(row.str() == manual.str(), "refund is versioned separately");
     put(manual, -5, 999u, 13, -30);
-    congress::Refund refund;
+    Congress::Refund refund;
     c.ReadRefund(manual, refund);
     check(refund.resolution == 1 && refund.option == INT32_MIN && refund.percent == 150, "refund fields");
     c.ReadRefund(manual, refund);
@@ -108,7 +108,7 @@ void refunds() {
 void tables() {
     Fixture f;
     auto& c = f.congress;
-    message_stream::YieldArrayStream rates{yields};
+    MessageStream::YieldArrayStream rates{yields};
     check(c.MinorBonusIndex(1) == 1 && c.MinorBonusIndex(bonuses[0]) == 0 &&
           c.MinorBonusIndex(88) == -1, "direct, hashed and unknown minor bonuses");
     Ids values{-3, 7};
@@ -125,9 +125,9 @@ void tables() {
     check(rates.ReadYields(wire, values) && values == Ids{35, -17}, "yield remap, skip and replace");
     check(c.ReadVersionedBonuses(expected, values, 2, 3, 8) && values == Ids{8, 8} &&
           c.ReadVersionedBonuses(expected, values, 3, 3, 8) && values == Ids{-3, 7}, "bonus gate");
-    check(message_stream::ReadVersionedYields(expected, yields, values, 3, 4, -3) && values == Ids{-768, -768} &&
-          message_stream::ReadVersionedYields(expected, yields, values, 4, 4, -3) && values == Ids{-3, 7}, "whole fallback to Q8");
-    reject([&] { message_stream::ReadVersionedYields(expected, yields, {}, 3, 4, 0); });
+    check(MessageStream::ReadVersionedYields(expected, yields, values, 3, 4, -3) && values == Ids{-768, -768} &&
+          MessageStream::ReadVersionedYields(expected, yields, values, 4, 4, -3) && values == Ids{-3, 7}, "whole fallback to Q8");
+    reject([&] { MessageStream::ReadVersionedYields(expected, yields, {}, 3, 4, 0); });
     reject([&] { rates.ReadYields(expected, values); });
     std::stringstream missing;
     put(missing, 1, bonuses[0], 32);
@@ -314,7 +314,7 @@ void influence_versions() {
 }
 
 void player_body() {
-    test::ConstructionFixture host;
+    Test::ConstructionFixture host;
     host.game.InitializePlayerManager();
     auto& player = *host.game.AllocateInstance(0);
     player.game = &host.game;
@@ -330,8 +330,8 @@ void player_body() {
     f.routes.ChangeSendTradeRouteFavorByBonusType(1, 11);
     f.points.points_earned_q8 = 1025;
     init::PlayerStream stream{host.config};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses effects{player};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses effects{player};
     effects.ChangGreatPersonFavorModifier(23);
     Ids goodies;
     init::PlayerRecords records{groups, goodies, effects};

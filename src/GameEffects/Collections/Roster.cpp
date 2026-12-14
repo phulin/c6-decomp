@@ -16,15 +16,15 @@
 
 #include <algorithm>
 
-namespace c6::modifiers::collections {
+namespace Simulation::Modifiers::Collections {
 namespace {
 std::optional<Id> ResolvePlayerID(const Object& object) {
-    const auto* interface = object ? dynamic_cast<const events::PlayerInterface*>(object.get()) : nullptr;
+    const auto* interface = object ? dynamic_cast<const Events::PlayerInterface*>(object.get()) : nullptr;
     return interface ? std::optional<Id>{interface->GetPlayerId()} : std::nullopt;
 }
 
 std::optional<WorkerCityID> ResolveCityID(const Object& object) {
-    const auto* interface = object ? dynamic_cast<const events::CityInterface*>(object.get()) : nullptr;
+    const auto* interface = object ? dynamic_cast<const Events::CityInterface*>(object.get()) : nullptr;
     if (!interface) return {};
     const auto component = interface->GetCityComponentId();
     if (!component.IsValid()) return {};
@@ -59,11 +59,15 @@ const City* RosterCollection::LiveCity() const {
     return id ? data_.city(*id) : nullptr;
 }
 
+}
+
+namespace GameEffects::Collections {
+
 // Linux XP2 RVA 0x233e7f0
 std::string_view AllPlayers::GetTypeName() { return "COLLECTION_ALL_PLAYERS"; }
 
 // Linux XP2 RVA 0x233e810
-bool AllPlayers::GetItems(Objects& out) {
+bool AllPlayers::GetItems(Simulation::Modifiers::Objects& out) {
     out.reserve(data_.alive.size());
     for (const auto* player : data_.alive)
         if (player->alive) out.push_back(player->object);
@@ -75,11 +79,11 @@ bool AllPlayers::OnInitialize() {
     Disconnect();
     handles_[0] = data_.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fa150
-        [this](const Player& player) {
+        [this](const Simulation::Modifiers::Collections::Player& player) {
             RemoveItem(player.object);
         });
     // Linux XP2 RVA 0x23fa270
-    auto add = [this](const Player& player) { AddItem(player.object); };
+    auto add = [this](const Simulation::Modifiers::Collections::Player& player) { AddItem(player.object); };
     handles_[1] = data_.player_initialized.Subscribe(add);
     handles_[2] = data_.revived.Subscribe(add);
     return true;
@@ -89,7 +93,7 @@ bool AllPlayers::OnInitialize() {
 std::string_view AllUnits::GetTypeName() { return "COLLECTION_ALL_UNITS"; }
 
 // Linux XP2 RVA 0x233f3f0
-bool AllUnits::GetItems(Objects& out) {
+bool AllUnits::GetItems(Simulation::Modifiers::Objects& out) {
     std::size_t count = 0;
     for (const auto* player : data_.alive) count += player->units.size();
     out.reserve(count);
@@ -105,12 +109,12 @@ bool AllUnits::OnInitialize() {
     Disconnect();
     handles_[0] = data_.unit_created.Subscribe(
         // Linux XP2 RVA 0x23fa8b0
-        [this](const Unit& row, const City*) {
+        [this](const Simulation::Modifiers::Collections::Unit& row, const Simulation::Modifiers::Collections::City*) {
             AddItem(row.object);
         });
     handles_[1] = data_.unit_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fa9d0
-        [this](const Unit& row) {
+        [this](const Simulation::Modifiers::Collections::Unit& row) {
             RemoveItem(row.object);
         });
     return true;
@@ -120,7 +124,7 @@ bool AllUnits::OnInitialize() {
 std::string_view MajorPlayers::GetTypeName() { return "COLLECTION_MAJOR_PLAYERS"; }
 
 // Linux XP2 RVA 0x23405a0
-bool MajorPlayers::GetItems(Objects& out) {
+bool MajorPlayers::GetItems(Simulation::Modifiers::Objects& out) {
     out.reserve(data_.majors.size());
     for (const auto* player : data_.majors)
         if (player->alive) out.push_back(player->object);
@@ -132,11 +136,11 @@ bool MajorPlayers::OnInitialize() {
     Disconnect();
     handles_[0] = data_.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fb210
-        [this](const Player& player) {
+        [this](const Simulation::Modifiers::Collections::Player& player) {
             if (player.major) RemoveItem(player.object);
         });
     // Linux XP2 RVA 0x23fb340
-    auto add = [this](const Player& player) { if (player.major) AddItem(player.object); };
+    auto add = [this](const Simulation::Modifiers::Collections::Player& player) { if (player.major) AddItem(player.object); };
     handles_[1] = data_.player_initialized.Subscribe(add);
     handles_[2] = data_.revived.Subscribe(add);
     return true;
@@ -146,7 +150,7 @@ bool MajorPlayers::OnInitialize() {
 std::string_view MajorOpposingPlayers::GetTypeName() { return "COLLECTION_MAJOR_OPPOSING_PLAYERS"; }
 
 // Linux XP2 RVA 0x233fd50
-bool MajorOpposingPlayers::GetItems(Objects& out) {
+bool MajorOpposingPlayers::GetItems(Simulation::Modifiers::Objects& out) {
     out.reserve(data_.majors.size());
     for (const auto* player : data_.majors)
         if (player->alive && player->team != team_) out.push_back(player->object);
@@ -156,17 +160,17 @@ bool MajorOpposingPlayers::GetItems(Objects& out) {
 // Linux XP2 RVA 0x233fe40
 bool MajorOpposingPlayers::OnInitialize() {
     const auto owner = GetOwner();
-    const auto* team = dynamic_cast<const events::TeamInterface*>(owner.get());
+    const auto* team = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(owner.get());
     if (!team) return false;
     team_ = team->GetTeam();
     Disconnect();
     handles_[0] = data_.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fad10
-        [this](const Player& player) {
+        [this](const Simulation::Modifiers::Collections::Player& player) {
             if (player.major && player.team != team_) RemoveItem(player.object);
         });
     // Linux XP2 RVA 0x23fae50
-    auto add = [this](const Player& player) {
+    auto add = [this](const Simulation::Modifiers::Collections::Player& player) {
         if (player.major && player.team != team_) AddItem(player.object);
     };
     handles_[1] = data_.player_initialized.Subscribe(add);
@@ -178,11 +182,11 @@ bool MajorOpposingPlayers::OnInitialize() {
 std::string_view MajorTeams::GetTypeName() { return "COLLECTION_MAJOR_TEAMS"; }
 
 // Linux XP2 RVA 0x2340930
-bool MajorTeams::GetItems(Objects& out) {
+bool MajorTeams::GetItems(Simulation::Modifiers::Objects& out) {
     if (!data_.team_objects) return false;
     out.reserve(data_.majors.size());
     for (const auto* player : data_.majors)
-        if (player->alive) out.push_back(events::MakeObject(*data_.team_objects, player->team));
+        if (player->alive) out.push_back(Simulation::Modifiers::Events::MakeObject(*data_.team_objects, player->team));
     std::sort(out.begin(), out.end());
     out.erase(std::unique(out.begin(), out.end()), out.end());
     return true;
@@ -192,7 +196,7 @@ bool MajorTeams::GetItems(Objects& out) {
 bool MajorTeams::OnInitialize() {
     Disconnect();
     // Linux XP2 RVA 0x23fb540
-    auto changed = [this](const Player& player) { OnPlayerRemovedFromOrAddedToGame(player); };
+    auto changed = [this](const Simulation::Modifiers::Collections::Player& player) { OnPlayerRemovedFromOrAddedToGame(player); };
     handles_[0] = data_.player_destroyed.Subscribe(changed);
     handles_[1] = data_.player_initialized.Subscribe(changed);
     handles_[2] = data_.revived.Subscribe(changed);
@@ -200,7 +204,7 @@ bool MajorTeams::OnInitialize() {
 }
 
 // Linux XP2 RVA 0x2340be0
-void MajorTeams::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
+void MajorTeams::OnPlayerRemovedFromOrAddedToGame(const Simulation::Modifiers::Collections::Player& player) {
     if (player.major) Invalidate();
 }
 
@@ -208,8 +212,8 @@ void MajorTeams::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
 std::string_view TeamPlayers::GetTypeName() { return "COLLECTION_TEAM_PLAYERS"; }
 
 // Linux XP2 RVA 0x2342c70
-bool TeamPlayers::GetItems(Objects& out) {
-    const auto* team = dynamic_cast<const events::TeamInterface*>(GetOwner().get());
+bool TeamPlayers::GetItems(Simulation::Modifiers::Objects& out) {
+    const auto* team = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(GetOwner().get());
     if (!team) return true;
     const auto id = team->GetTeam();
     out.reserve(data_.alive.size());
@@ -222,7 +226,7 @@ bool TeamPlayers::GetItems(Objects& out) {
 bool TeamPlayers::OnInitialize() {
     Disconnect();
     // Linux XP2 RVA 0x23fc720
-    auto changed = [this](const Player&) { OnPlayerRemovedFromOrAddedToGame(); };
+    auto changed = [this](const Simulation::Modifiers::Collections::Player&) { OnPlayerRemovedFromOrAddedToGame(); };
     handles_[0] = data_.player_destroyed.Subscribe(changed);
     handles_[1] = data_.player_initialized.Subscribe(changed);
     handles_[2] = data_.revived.Subscribe(changed);
@@ -236,7 +240,7 @@ void TeamPlayers::OnPlayerRemovedFromOrAddedToGame() { Invalidate(); }
 std::string_view OwnerCity::GetTypeName() { return "COLLECTION_OWNER_CITY"; }
 
 // Linux XP2 RVA 0x2340c30
-bool OwnerCity::GetItems(Objects& out) {
+bool OwnerCity::GetItems(Simulation::Modifiers::Objects& out) {
     if (!cached_) return false;
     out.reserve(1);
     out.push_back(cached_);
@@ -256,7 +260,7 @@ bool OwnerCity::OnInitialize() {
 std::string_view PlayerCapitalCity::GetTypeName() { return "COLLECTION_PLAYER_CAPITAL_CITY"; }
 
 // Linux XP2 RVA 0x2341010
-bool PlayerCapitalCity::GetItems(Objects& out) {
+bool PlayerCapitalCity::GetItems(Simulation::Modifiers::Objects& out) {
     out.reserve(1);
     if (const auto* player = OwnerPlayer()) {
         for (const auto* city : player->cities)
@@ -266,22 +270,22 @@ bool PlayerCapitalCity::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x2341290
-void PlayerCapitalCity::OnPlayerCapitalCityChanged(const City& city) { if (ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
+void PlayerCapitalCity::OnPlayerCapitalCityChanged(const Simulation::Modifiers::Collections::City& city) { if (Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
 
 // Linux XP2 RVA 0x23412e0
-void PlayerCapitalCity::OnCityDestroyed(const City& city) { if (ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
+void PlayerCapitalCity::OnCityDestroyed(const Simulation::Modifiers::Collections::City& city) { if (Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate(); }
 
 // Linux XP2 RVA 0x2341150
 bool PlayerCapitalCity::OnInitialize() {
     Disconnect();
     handles_[0] = data_.capital_changed.Subscribe(
         // Linux XP2 RVA 0x23fb6f0
-        [this](const City& city) {
+        [this](const Simulation::Modifiers::Collections::City& city) {
             OnPlayerCapitalCityChanged(city);
         });
     handles_[1] = data_.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fb7d0
-        [this](const City& city) {
+        [this](const Simulation::Modifiers::Collections::City& city) {
             if (!city.transferring) OnCityDestroyed(city);
         });
     return true;
@@ -291,7 +295,7 @@ bool PlayerCapitalCity::OnInitialize() {
 std::string_view PlayerUnits::GetTypeName() { return "COLLECTION_PLAYER_UNITS"; }
 
 // Linux XP2 RVA 0x2342070
-bool PlayerUnits::GetItems(Objects& out) {
+bool PlayerUnits::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* player = OwnerPlayer()) {
         for (const auto* row : player->units)
             if (!row->delayed_death) out.push_back(row->object);
@@ -302,16 +306,16 @@ bool PlayerUnits::GetItems(Objects& out) {
 // Linux XP2 RVA 0x23421b0
 bool PlayerUnits::OnInitialize() {
     Disconnect();
-    const auto id = ResolvePlayerID(GetOwner());
+    const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.unit_created.Subscribe(
         // Linux XP2 RVA 0x23fc1c0
-        [this, owner = *id](const Unit& row, const City*) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Unit& row, const Simulation::Modifiers::Collections::City*) {
             if (row.owner == owner) AddItem(row.object);
         });
     handles_[1] = data_.unit_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fc2f0
-        [this, owner = *id](const Unit& row) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Unit& row) {
             if (row.owner == owner) RemoveItem(row.object);
         });
     return true;
@@ -321,7 +325,7 @@ bool PlayerUnits::OnInitialize() {
 std::string_view AllCities::GetTypeName() { return "COLLECTION_ALL_CITIES"; }
 
 // Linux XP2 RVA 0x2398c10
-bool AllCities::GetItems(Objects& out) {
+bool AllCities::GetItems(Simulation::Modifiers::Objects& out) {
     for (const auto* player : data_.alive) {
         for (const auto* row : player->cities)
             if (!row->delayed_death) out.push_back(row->object);
@@ -334,12 +338,12 @@ bool AllCities::OnInitialize() {
     Disconnect();
     handles_[0] = data_.built.Subscribe(
         // Linux XP2 RVA 0x240ab80
-        [this](const City& row, bool) {
+        [this](const Simulation::Modifiers::Collections::City& row, bool) {
             AddItem(row.object);
         });
     handles_[1] = data_.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x240aca0
-        [this](const City& row) {
+        [this](const Simulation::Modifiers::Collections::City& row) {
             RemoveItem(row.object);
         });
     return true;
@@ -349,10 +353,10 @@ bool AllCities::OnInitialize() {
 std::string_view AllDistricts::GetTypeName() { return "COLLECTION_ALL_DISTRICTS"; }
 
 // Linux XP2 RVA 0x2398f50
-bool AllDistricts::GetItems(Objects& out) {
+bool AllDistricts::GetItems(Simulation::Modifiers::Objects& out) {
     for (const auto* player : data_.alive) {
         for (const auto* row : player->districts)
-            if (Ready(*row)) out.push_back(row->object);
+            if (Simulation::Modifiers::Collections::Ready(*row)) out.push_back(row->object);
     }
     return true;
 }
@@ -362,12 +366,12 @@ bool AllDistricts::OnInitialize() {
     Disconnect();
     handles_[0] = data_.constructed.Subscribe(
         // Linux XP2 RVA 0x240adc0
-        [this](const District& row, bool) {
-            if (Ready(row)) AddItem(row.object);
+        [this](const Simulation::Modifiers::Collections::District& row, bool) {
+            if (Simulation::Modifiers::Collections::Ready(row)) AddItem(row.object);
         });
     handles_[1] = data_.district_destroyed.Subscribe(
         // Linux XP2 RVA 0x240af00
-        [this](const District& row) {
+        [this](const Simulation::Modifiers::Collections::District& row) {
             RemoveItem(row.object);
         });
     return true;
@@ -377,10 +381,10 @@ bool AllDistricts::OnInitialize() {
 std::string_view CityDistricts::GetTypeName() { return "COLLECTION_CITY_DISTRICTS"; }
 
 // Linux XP2 RVA 0x239b330
-bool CityDistricts::GetItems(Objects& out) {
+bool CityDistricts::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* city = LiveCity()) {
         for (const auto* row : city->districts)
-            if (row && Ready(*row)) out.push_back(row->object);
+            if (row && Simulation::Modifiers::Collections::Ready(*row)) out.push_back(row->object);
     }
     return true;
 }
@@ -388,16 +392,16 @@ bool CityDistricts::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239b4a0
 bool CityDistricts::OnInitialize() {
     Disconnect();
-    const auto id = ResolveCityID(GetOwner());
+    const auto id = Simulation::Modifiers::Collections::ResolveCityID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.constructed.Subscribe(
         // Linux XP2 RVA 0x240c080
-        [this, owner = *id](const District& row, bool) {
-            if (row.city == owner && Ready(row)) AddItem(row.object);
+        [this, owner = *id](const Simulation::Modifiers::Collections::District& row, bool) {
+            if (row.city == owner && Simulation::Modifiers::Collections::Ready(row)) AddItem(row.object);
         });
     handles_[1] = data_.district_destroyed.Subscribe(
         // Linux XP2 RVA 0x240c220
-        [this, owner = *id](const District& row) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::District& row) {
             if (row.city == owner) RemoveItem(row.object);
         });
     return true;
@@ -410,7 +414,7 @@ std::string_view CityTrainedUnits::GetTypeName() { return "COLLECTION_CITY_TRAIN
 bool CityTrainedUnits::IsStreamingCollection() const { return true; }
 
 // Linux XP2 RVA 0x239b7a0
-bool CityTrainedUnits::GetItems(Objects&) { return false; }
+bool CityTrainedUnits::GetItems(Simulation::Modifiers::Objects&) { return false; }
 
 // Linux XP2 RVA 0x239b7b0
 bool CityTrainedUnits::OnInitialize() {
@@ -418,7 +422,7 @@ bool CityTrainedUnits::OnInitialize() {
     if (!LiveCity()) return false;
     handles_[0] = data_.unit_initialized.Subscribe(
         // Linux XP2 RVA 0x240c370
-        [this](const Unit& unit, const City* city) {
+        [this](const Simulation::Modifiers::Collections::Unit& unit, const Simulation::Modifiers::Collections::City* city) {
             if (city && LiveCity() == city) AddItem(unit.object);
         });
     return true;
@@ -431,16 +435,16 @@ std::string_view PlayerBuiltCities::GetTypeName() { return "COLLECTION_PLAYER_BU
 bool PlayerBuiltCities::IsStreamingCollection() const { return true; }
 
 // Linux XP2 RVA 0x239e580
-bool PlayerBuiltCities::GetItems(Objects&) { return false; }
+bool PlayerBuiltCities::GetItems(Simulation::Modifiers::Objects&) { return false; }
 
 // Linux XP2 RVA 0x239e670
-void PlayerBuiltCities::OnCityCreated(const City& city, bool transfer) { if (city.key.owner == owner_ && !transfer) AddItem(city.object); }
+void PlayerBuiltCities::OnCityCreated(const Simulation::Modifiers::Collections::City& city, bool transfer) { if (city.key.owner == owner_ && !transfer) AddItem(city.object); }
 
 // Linux XP2 RVA 0x239e590
 bool PlayerBuiltCities::OnInitialize() {
     Disconnect();
-    if (auto id = ResolvePlayerID(GetOwner())) owner_ = *id;
-    handles_[0] = data_.built.Subscribe([this](const City& city, bool transfer) { OnCityCreated(city, transfer); });
+    if (auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner())) owner_ = *id;
+    handles_[0] = data_.built.Subscribe([this](const Simulation::Modifiers::Collections::City& city, bool transfer) { OnCityCreated(city, transfer); });
     return true;
 }
 
@@ -448,7 +452,7 @@ bool PlayerBuiltCities::OnInitialize() {
 std::string_view PlayerCities::GetTypeName() { return "COLLECTION_PLAYER_CITIES"; }
 
 // Linux XP2 RVA 0x239eba0
-bool PlayerCities::GetItems(Objects& out) {
+bool PlayerCities::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* player = OwnerPlayer()) {
         for (const auto* row : player->cities)
             if (!row->delayed_death) out.push_back(row->object);
@@ -459,16 +463,16 @@ bool PlayerCities::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239ece0
 bool PlayerCities::OnInitialize() {
     Disconnect();
-    const auto id = ResolvePlayerID(GetOwner());
+    const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.built.Subscribe(
         // Linux XP2 RVA 0x240d970
-        [this, owner = *id](const City& row, bool) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::City& row, bool) {
             if (row.key.owner == owner && !row.delayed_death) AddItem(row.object);
         });
     handles_[1] = data_.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x240dab0
-        [this, owner = *id](const City& row) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::City& row) {
             if (row.key.owner == owner) RemoveItem(row.object);
         });
     return true;
@@ -478,7 +482,7 @@ bool PlayerCities::OnInitialize() {
 std::string_view PlayerCityStateUnits::GetTypeName() { return "COLLECTION_PLAYER_CITY_STATE_UNITS"; }
 
 // Linux XP2 RVA 0x239ef70
-bool PlayerCityStateUnits::GetItems(Objects& out) {
+bool PlayerCityStateUnits::GetItems(Simulation::Modifiers::Objects& out) {
     const auto* player = OwnerPlayer();
     if (!player) return true;
     for (const auto* minor : data_.minors) {
@@ -492,23 +496,23 @@ bool PlayerCityStateUnits::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239f120
 bool PlayerCityStateUnits::OnInitialize() {
     Disconnect();
-    const auto id = ResolvePlayerID(GetOwner());
+    const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.unit_created.Subscribe(
         // Linux XP2 RVA 0x240dbe0
-        [this, owner = *id](const Unit& unit, const City*) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Unit& unit, const Simulation::Modifiers::Collections::City*) {
             const auto* player = data_.player(unit.owner);
             if (player && player->suzerain == owner) AddItem(unit.object);
         });
     handles_[1] = data_.unit_destroyed.Subscribe(
         // Linux XP2 RVA 0x240dd40
-        [this, owner = *id](const Unit& unit) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Unit& unit) {
             const auto* player = data_.player(unit.owner);
             if (player && player->suzerain == owner) RemoveItem(unit.object);
         });
     handles_[2] = data_.token.Subscribe(
         // Linux XP2 RVA 0x240dea0
-        [this, owner = *id](const Player&, const Player& minor, Id, Id previous, bool) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Player&, const Simulation::Modifiers::Collections::Player& minor, Simulation::Modifiers::Id, Simulation::Modifiers::Id previous, bool) {
             if (minor.suzerain == previous) return;
             if (previous != owner && minor.suzerain != owner) return;
             for (const auto* unit : minor.units) {
@@ -518,7 +522,7 @@ bool PlayerCityStateUnits::OnInitialize() {
             }
         });
     // Linux XP2 RVA 0x240e140
-    auto changed = [this](const Player& player) { if (player.minor) Invalidate(); };
+    auto changed = [this](const Simulation::Modifiers::Collections::Player& player) { if (player.minor) Invalidate(); };
     handles_[3] = data_.player_destroyed.Subscribe(changed);
     handles_[4] = data_.revived.Subscribe(changed);
     return true;
@@ -528,10 +532,10 @@ bool PlayerCityStateUnits::OnInitialize() {
 std::string_view PlayerDistricts::GetTypeName() { return "COLLECTION_PLAYER_DISTRICTS"; }
 
 // Linux XP2 RVA 0x239f4e0
-bool PlayerDistricts::GetItems(Objects& out) {
+bool PlayerDistricts::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* player = OwnerPlayer()) {
         for (const auto* row : player->districts)
-            if (Ready(*row)) out.push_back(row->object);
+            if (Simulation::Modifiers::Collections::Ready(*row)) out.push_back(row->object);
     }
     return true;
 }
@@ -539,16 +543,16 @@ bool PlayerDistricts::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239f610
 bool PlayerDistricts::OnInitialize() {
     Disconnect();
-    const auto id = ResolvePlayerID(GetOwner());
+    const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.constructed.Subscribe(
         // Linux XP2 RVA 0x240e300
-        [this, owner = *id](const District& row, bool) {
-            if (row.city.owner == owner && Ready(row)) AddItem(row.object);
+        [this, owner = *id](const Simulation::Modifiers::Collections::District& row, bool) {
+            if (row.city.owner == owner && Simulation::Modifiers::Collections::Ready(row)) AddItem(row.object);
         });
     handles_[1] = data_.district_destroyed.Subscribe(
         // Linux XP2 RVA 0x240e450
-        [this, owner = *id](const District& row) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::District& row) {
             if (row.city.owner == owner) RemoveItem(row.object);
         });
     return true;
@@ -558,7 +562,7 @@ bool PlayerDistricts::OnInitialize() {
 std::string_view PlayerGovernors::GetTypeName() { return "COLLECTION_PLAYER_GOVERNORS"; }
 
 // Linux XP2 RVA 0x239f810
-bool PlayerGovernors::GetItems(Objects& out) {
+bool PlayerGovernors::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* player = OwnerPlayer()) {
         for (const auto* row : player->governors)
             out.push_back(row->object);
@@ -569,11 +573,11 @@ bool PlayerGovernors::GetItems(Objects& out) {
 // Linux XP2 RVA 0x239f970
 bool PlayerGovernors::OnInitialize() {
     Disconnect();
-    const auto id = ResolvePlayerID(GetOwner());
+    const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.appointed.Subscribe(
         // Linux XP2 RVA 0x240e580
-        [this, owner = *id](const Governor& row) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Governor& row) {
             if (row.owner == owner) AddItem(row.object);
         });
     return true;
@@ -586,16 +590,16 @@ std::string_view PlayerTrainedUnits::GetTypeName() { return "COLLECTION_PLAYER_T
 bool PlayerTrainedUnits::IsStreamingCollection() const { return true; }
 
 // Linux XP2 RVA 0x239faf0
-bool PlayerTrainedUnits::GetItems(Objects&) { return false; }
+bool PlayerTrainedUnits::GetItems(Simulation::Modifiers::Objects&) { return false; }
 
 // Linux XP2 RVA 0x239fb00
 bool PlayerTrainedUnits::OnInitialize() {
     Disconnect();
-    const auto id = ResolvePlayerID(GetOwner());
+    const auto id = Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner());
     if (!id) return false;
     handles_[0] = data_.unit_initialized.Subscribe(
         // Linux XP2 RVA 0x240e6c0
-        [this, owner = *id](const Unit& unit, const City* city) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Unit& unit, const Simulation::Modifiers::Collections::City* city) {
             if (city && city->key.owner == owner) AddItem(unit.object);
         });
     return true;
@@ -604,7 +608,7 @@ bool PlayerTrainedUnits::OnInitialize() {
 // Linux XP2 RVA 0x23a0640
 std::string_view UnitNearestOwnerCity::GetTypeName() { return "COLLECTION_UNIT_NEAREST_OWNER_CITY"; }
 
-bool UnitNearestOwnerCity::GetItems(Objects& out) {
+bool UnitNearestOwnerCity::GetItems(Simulation::Modifiers::Objects& out) {
     if (auto city = data_.nearest_owner_city(GetOwner())) out.push_back(std::move(city));
     return true;
 }
@@ -612,25 +616,29 @@ bool UnitNearestOwnerCity::GetItems(Objects& out) {
 // Linux XP2 RVA 0x23a0850
 bool UnitNearestOwnerCity::OnInitialize() {
     Disconnect();
-    if (!GetOwner() || !ResolvePlayerID(GetOwner())) return false;
+    if (!GetOwner() || !Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner())) return false;
     handles_[0] = data_.built.Subscribe(
         // Linux XP2 RVA 0x240eba0
-        [this](const City& city, bool) { OnCityBuiltOrDestroyed(city); });
+        [this](const Simulation::Modifiers::Collections::City& city, bool) { OnCityBuiltOrDestroyed(city); });
     handles_[1] = data_.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x240ec80
-        [this](const City& city) { OnCityBuiltOrDestroyed(city); });
+        [this](const Simulation::Modifiers::Collections::City& city) { OnCityBuiltOrDestroyed(city); });
     return true;
 }
 
 // Linux XP2 RVA 0x23a09a0
-void UnitNearestOwnerCity::OnCityBuiltOrDestroyed(const City& city) {
-    if (ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate();
+void UnitNearestOwnerCity::OnCityBuiltOrDestroyed(const Simulation::Modifiers::Collections::City& city) {
+    if (Simulation::Modifiers::Collections::ResolvePlayerID(GetOwner()).value_or(-1) == city.key.owner) Invalidate();
 }
+
+} // namespace GameEffects::Collections
+
+namespace Simulation::Modifiers::Collections {
 
 namespace {
 template<class T>
 CollectionFactory MakeFactory(Roster& data, std::uint32_t type) {
-    return {type, [&data](const Object& owner) -> std::shared_ptr<SimpleCollection> {
+    return {type, [&data](const Object& owner) -> std::shared_ptr<GameEffects::Collections::SimpleCollection> {
         auto collection = std::make_shared<T>(data);
         return collection->Initialize(owner) ? collection : nullptr;
     }};
@@ -664,36 +672,36 @@ std::optional<CollectionFactory> Roster::Factory(std::uint32_t type, std::string
         if (name == GameEffects::Collections::PlayerCapturedCities::GetTypeName())
             return MakeFactory<GameEffects::Collections::PlayerCapturedCities>(*this, type);
     }
-    if (name == UnitNearestOwnerCity::GetTypeName() && nearest_owner_city)
-        return MakeFactory<UnitNearestOwnerCity>(*this, type);
-    if (name == AllPlayers::GetTypeName()) return MakeFactory<AllPlayers>(*this, type);
-    if (name == AllUnits::GetTypeName()) return MakeFactory<AllUnits>(*this, type);
-    if (name == MajorPlayers::GetTypeName()) return MakeFactory<MajorPlayers>(*this, type);
-    if (name == MajorOpposingPlayers::GetTypeName()) return MakeFactory<MajorOpposingPlayers>(*this, type);
-    if (name == MajorTeams::GetTypeName() && team_objects) return MakeFactory<MajorTeams>(*this, type);
-    if (name == TeamPlayers::GetTypeName()) return MakeFactory<TeamPlayers>(*this, type);
-    if (name == OwnerCity::GetTypeName()) return MakeFactory<OwnerCity>(*this, type);
-    if (name == PlayerCapitalCity::GetTypeName()) return MakeFactory<PlayerCapitalCity>(*this, type);
-    if (name == PlayerUnits::GetTypeName()) return MakeFactory<PlayerUnits>(*this, type);
-    if (name == AllCities::GetTypeName()) return MakeFactory<AllCities>(*this, type);
-    if (name == AllDistricts::GetTypeName()) return MakeFactory<AllDistricts>(*this, type);
-    if (name == CityDistricts::GetTypeName()) return MakeFactory<CityDistricts>(*this, type);
-    if (name == CityTrainedUnits::GetTypeName()) return MakeFactory<CityTrainedUnits>(*this, type);
-    if (name == PlayerBuiltCities::GetTypeName()) return MakeFactory<PlayerBuiltCities>(*this, type);
-    if (name == PlayerCities::GetTypeName()) return MakeFactory<PlayerCities>(*this, type);
-    if (name == PlayerCityStateUnits::GetTypeName()) return MakeFactory<PlayerCityStateUnits>(*this, type);
-    if (name == PlayerDistricts::GetTypeName()) return MakeFactory<PlayerDistricts>(*this, type);
-    if (name == PlayerGovernors::GetTypeName()) return MakeFactory<PlayerGovernors>(*this, type);
-    if (name == PlayerTrainedUnits::GetTypeName()) return MakeFactory<PlayerTrainedUnits>(*this, type);
+    if (name == GameEffects::Collections::UnitNearestOwnerCity::GetTypeName() && nearest_owner_city)
+        return MakeFactory<GameEffects::Collections::UnitNearestOwnerCity>(*this, type);
+    if (name == GameEffects::Collections::AllPlayers::GetTypeName()) return MakeFactory<GameEffects::Collections::AllPlayers>(*this, type);
+    if (name == GameEffects::Collections::AllUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::AllUnits>(*this, type);
+    if (name == GameEffects::Collections::MajorPlayers::GetTypeName()) return MakeFactory<GameEffects::Collections::MajorPlayers>(*this, type);
+    if (name == GameEffects::Collections::MajorOpposingPlayers::GetTypeName()) return MakeFactory<GameEffects::Collections::MajorOpposingPlayers>(*this, type);
+    if (name == GameEffects::Collections::MajorTeams::GetTypeName() && team_objects) return MakeFactory<GameEffects::Collections::MajorTeams>(*this, type);
+    if (name == GameEffects::Collections::TeamPlayers::GetTypeName()) return MakeFactory<GameEffects::Collections::TeamPlayers>(*this, type);
+    if (name == GameEffects::Collections::OwnerCity::GetTypeName()) return MakeFactory<GameEffects::Collections::OwnerCity>(*this, type);
+    if (name == GameEffects::Collections::PlayerCapitalCity::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerCapitalCity>(*this, type);
+    if (name == GameEffects::Collections::PlayerUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerUnits>(*this, type);
+    if (name == GameEffects::Collections::AllCities::GetTypeName()) return MakeFactory<GameEffects::Collections::AllCities>(*this, type);
+    if (name == GameEffects::Collections::AllDistricts::GetTypeName()) return MakeFactory<GameEffects::Collections::AllDistricts>(*this, type);
+    if (name == GameEffects::Collections::CityDistricts::GetTypeName()) return MakeFactory<GameEffects::Collections::CityDistricts>(*this, type);
+    if (name == GameEffects::Collections::CityTrainedUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::CityTrainedUnits>(*this, type);
+    if (name == GameEffects::Collections::PlayerBuiltCities::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerBuiltCities>(*this, type);
+    if (name == GameEffects::Collections::PlayerCities::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerCities>(*this, type);
+    if (name == GameEffects::Collections::PlayerCityStateUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerCityStateUnits>(*this, type);
+    if (name == GameEffects::Collections::PlayerDistricts::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerDistricts>(*this, type);
+    if (name == GameEffects::Collections::PlayerGovernors::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerGovernors>(*this, type);
+    if (name == GameEffects::Collections::PlayerTrainedUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerTrainedUnits>(*this, type);
     return {};
 }
 
-} // namespace c6::modifiers::collections
+} // namespace Simulation::Modifiers::Collections
 
-namespace c6::modifiers::collections {
+namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2560a10
-AllCities::AllCities(Roster& roster) : RosterCollection(roster) {}
+AllCities::AllCities(Simulation::Modifiers::Collections::Roster& roster) : Simulation::Modifiers::Collections::RosterCollection(roster) {}
 
 // Linux XP2 RVA 0x2398b60
 // Linux XP2 RVA 0x2398bd0
@@ -702,12 +710,8 @@ AllCities::~AllCities() = default;
 // Linux XP2 RVA 0x2398c00
 void AllCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x25612e0
-AllDistricts::AllDistricts(Roster& roster) : RosterCollection(roster) {}
+AllDistricts::AllDistricts(Simulation::Modifiers::Collections::Roster& roster) : Simulation::Modifiers::Collections::RosterCollection(roster) {}
 
 // Linux XP2 RVA 0x2398ea0
 // Linux XP2 RVA 0x2398f10
@@ -716,12 +720,8 @@ AllDistricts::~AllDistricts() = default;
 // Linux XP2 RVA 0x2398f40
 void AllDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x2459290
-AllPlayers::AllPlayers(Roster& roster) : RosterCollection(roster) {}
+AllPlayers::AllPlayers(Simulation::Modifiers::Collections::Roster& roster) : Simulation::Modifiers::Collections::RosterCollection(roster) {}
 
 // Linux XP2 RVA 0x233e730
 // Linux XP2 RVA 0x233e7d0
@@ -730,12 +730,8 @@ AllPlayers::~AllPlayers() = default;
 // Linux XP2 RVA 0x233e800
 void AllPlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x245b970
-AllUnits::AllUnits(Roster& roster) : RosterCollection(roster) {}
+AllUnits::AllUnits(Simulation::Modifiers::Collections::Roster& roster) : Simulation::Modifiers::Collections::RosterCollection(roster) {}
 
 // Linux XP2 RVA 0x233f340
 // Linux XP2 RVA 0x233f3b0
@@ -743,10 +739,6 @@ AllUnits::~AllUnits() = default;
 
 // Linux XP2 RVA 0x233f3e0
 void AllUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239b280
 // XP2 pending 0x239b2f0
@@ -831,10 +823,6 @@ void CityDistricts::Construct() {
     ::xp2::unimplemented(0x2566090);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239b6f0
 // XP2 pending 0x239b750
 void CityTrainedUnits::Destruct() {
@@ -903,10 +891,6 @@ void CityTrainedUnits::Construct() {
     */
     ::xp2::unimplemented(0x2566960);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x233fc50
 // XP2 pending 0x233fcf0
@@ -1020,10 +1004,6 @@ void MajorOpposingPlayers::Construct() {
     ::xp2::unimplemented(0x245d5d0);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x23404c0
 // XP2 pending 0x2340560
 void MajorPlayers::Destruct() {
@@ -1128,10 +1108,6 @@ void MajorPlayers::Construct() {
     */
     ::xp2::unimplemented(0x245f410);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x2340850
 // XP2 pending 0x23408f0
@@ -1238,10 +1214,6 @@ void MajorTeams::Construct() {
     ::xp2::unimplemented(0x245fd10);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x2340c10
 void OwnerCity::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("A city object that is inferred from the owner rather than the owner itself.  Useful when stacking limitations are necessary.");
@@ -1290,10 +1262,6 @@ void OwnerCity::Construct() {
     */
     ::xp2::unimplemented(0x2460600);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239e4d0
 // XP2 pending 0x239e530
@@ -1363,10 +1331,6 @@ void PlayerBuiltCities::Construct() {
     */
     ::xp2::unimplemented(0x256b930);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x2340f60
 // XP2 pending 0x2340fd0
@@ -1451,10 +1415,6 @@ void PlayerCapitalCity::Construct() {
     ::xp2::unimplemented(0x2461fb0);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239eaf0
 // XP2 pending 0x239eb60
 void PlayerCities::Destruct() {
@@ -1537,10 +1497,6 @@ void PlayerCities::Construct() {
     */
     ::xp2::unimplemented(0x256ccb0);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239ee40
 // XP2 pending 0x239ef30
@@ -1683,10 +1639,6 @@ void PlayerCityStateUnits::Construct() {
     ::xp2::unimplemented(0x256d5a0);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239f430
 // XP2 pending 0x239f4a0
 void PlayerDistricts::Destruct() {
@@ -1770,10 +1722,6 @@ void PlayerDistricts::Construct() {
     ::xp2::unimplemented(0x256dee0);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239f770
 // XP2 pending 0x239f7d0
 void PlayerGovernors::Destruct() {
@@ -1843,10 +1791,6 @@ void PlayerGovernors::Construct() {
     ::xp2::unimplemented(0x256e7b0);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239fa40
 // XP2 pending 0x239faa0
 void PlayerTrainedUnits::Destruct() {
@@ -1915,10 +1859,6 @@ void PlayerTrainedUnits::Construct() {
     */
     ::xp2::unimplemented(0x256f270);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x2341fc0
 // XP2 pending 0x2342030
@@ -2002,10 +1942,6 @@ void PlayerUnits::Construct() {
     */
     ::xp2::unimplemented(0x2464970);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x2342b90
 // XP2 pending 0x2342c30
@@ -2112,10 +2048,6 @@ void TeamPlayers::Construct() {
     ::xp2::unimplemented(0x2466d90);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x23a0650
 void UnitNearestOwnerCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -2199,4 +2131,4 @@ void UnitNearestOwnerCity::Construct() {
     ::xp2::unimplemented(0x2571660);
 }
 
-} // namespace c6::modifiers::collections
+} // namespace GameEffects::Collections

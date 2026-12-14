@@ -20,16 +20,18 @@
 #include <variant>
 #include <vector>
 
-namespace c6 { class TurnEffects; }
-namespace c6::city_range_attack { struct Manager; }
-namespace c6::religion { struct CityReligion; struct GameReligion; }
-namespace c6::city_transfer { struct World; struct Diplomacy; }
-namespace c6::congress { struct Player; }
-namespace c6::found_city { struct Record; }
-namespace c6::gossip { struct Manager; }
-namespace c6::contact { struct Manager; struct VisibilitySource; }
+namespace Simulation { class TurnEffects; }
+namespace Simulation::CityRangeAttack { struct Manager; }
+namespace GameCore::City { struct Religion; }
+namespace GameCore::Game { struct Religion; }
+namespace Simulation::CityTransfer { struct World; }
+namespace GameCore::AI { struct Diplomatic; }
+namespace GameCore::Player { struct Congress; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Game::Gossip { struct Manager; }
+namespace Simulation::Contact { struct Manager; struct VisibilitySource; }
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 
 inline constexpr Int incoming = 0, outgoing = 1, either = 2;
 
@@ -59,15 +61,19 @@ struct Fields : std::vector<std::pair<Id, Variant>> {
 
 struct Participant {
     bool ai = false, alive = true, major = true, active = false;
-    PlayerNotifications* notifications = nullptr;
+    GameCore::Reporting::Notification::PlayerNotifications* notifications = nullptr;
     std::map<Id, Notice> notices{};
     std::map<Id, Fields> notice_statements{};
 
     [[nodiscard]] Int GetControlType() const;
 };
 
-struct Statement;
-struct Session;
+}
+
+namespace GameCore::Diplomacy::Statement { struct Instance; }
+namespace GameCore::Diplomacy::Session { struct Instance; }
+
+namespace Simulation::Diplomacy {
 struct MeetingEffects;
 struct ProposalEffects;
 struct AiStateInformation {
@@ -81,51 +87,55 @@ struct AiStateInformation {
 struct WarContext;
 struct DiplomaticActions;
 struct WarFailure;
-struct Manager;
+}
 
-struct Action {
-    Int from, to;
-    Id type;
-    Id subtype = UINT32_MAX, flags = 0;
-    Int ai_state = -1;
-    Id reason = UINT32_MAX;
+namespace GameCore::Diplomacy { struct Manager; }
+
+namespace GameCore::Diplomacy::Action {
+
+struct Instance {
+    Simulation::Diplomacy::Int from, to;
+    Simulation::Diplomacy::Id type;
+    Simulation::Diplomacy::Id subtype = UINT32_MAX, flags = 0;
+    Simulation::Diplomacy::Int ai_state = -1;
+    Simulation::Diplomacy::Id reason = UINT32_MAX;
     bool enabled = false, alternate = false;
-    Int parameter = -1, duration = -1;
-    Fields result{};
-    Id ai_auxiliary = UINT32_MAX;
-    Action();
-    explicit Action(Id type);
-    Action(Id type, Id subtype);
-    Action(Int sender, Int recipient, Id kind, Id sub = UINT32_MAX, Id options = 0)
-        : Action(kind, sub) { from = sender; to = recipient; flags = options; }
+    Simulation::Diplomacy::Int parameter = -1, duration = -1;
+    Simulation::Diplomacy::Fields result{};
+    Simulation::Diplomacy::Id ai_auxiliary = UINT32_MAX;
+    Instance();
+    explicit Instance(Simulation::Diplomacy::Id type);
+    Instance(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Id subtype);
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Id sub = UINT32_MAX, Simulation::Diplomacy::Id options = 0)
+        : Instance(kind, sub) { from = sender; to = recipient; flags = options; }
     void Process() const;
-    bool TestProcess(std::vector<Id>*) const;
-    Id GetType() const;
-    Id GetSubType() const;
-    Int GetFromPlayer() const;
-    Int GetToPlayer() const;
-    Id GetFlags() const;
-    AiStateInformation GetAiState() const;
-    void SetAiState(const AiStateInformation&);
-    void SetSubType(Id);
-    void SetFromPlayer(Int);
-    void SetToPlayer(Int);
-    void SetFlags(Id);
-    bool operator==(const Action&) const = default;
+    bool TestProcess(std::vector<Simulation::Diplomacy::Id>*) const;
+    Simulation::Diplomacy::Id GetType() const;
+    Simulation::Diplomacy::Id GetSubType() const;
+    Simulation::Diplomacy::Int GetFromPlayer() const;
+    Simulation::Diplomacy::Int GetToPlayer() const;
+    Simulation::Diplomacy::Id GetFlags() const;
+    Simulation::Diplomacy::AiStateInformation GetAiState() const;
+    void SetAiState(const Simulation::Diplomacy::AiStateInformation&);
+    void SetSubType(Simulation::Diplomacy::Id);
+    void SetFromPlayer(Simulation::Diplomacy::Int);
+    void SetToPlayer(Simulation::Diplomacy::Int);
+    void SetFlags(Simulation::Diplomacy::Id);
+    bool operator==(const Instance&) const = default;
 
-    void ToVariants(ActionFields&) const;
-    void FromVariants(const ActionFields&);
-    void DelegationToVariants(ActionFields&) const;
-    void DelegationFromVariants(const ActionFields&);
-    void FriendToVariants(ActionFields&) const;
-    void FriendFromVariants(const ActionFields&);
-    void PromiseToVariants(ActionFields&) const;
-    void PromiseFromVariants(const ActionFields&);
-    void WarToVariants(ActionFields&) const;
-    void WarFromVariants(const ActionFields&, std::span<const Id> wars);
-    void ResultToVariants(ActionFields&) const;
-    void ResultFromVariants(const ActionFields&);
-    static Action CreateResult(const Statement&);
+    void ToVariants(Simulation::Diplomacy::ActionFields&) const;
+    void FromVariants(const Simulation::Diplomacy::ActionFields&);
+    void DelegationToVariants(Simulation::Diplomacy::ActionFields&) const;
+    void DelegationFromVariants(const Simulation::Diplomacy::ActionFields&);
+    void FriendToVariants(Simulation::Diplomacy::ActionFields&) const;
+    void FriendFromVariants(const Simulation::Diplomacy::ActionFields&);
+    void PromiseToVariants(Simulation::Diplomacy::ActionFields&) const;
+    void PromiseFromVariants(const Simulation::Diplomacy::ActionFields&);
+    void WarToVariants(Simulation::Diplomacy::ActionFields&) const;
+    void WarFromVariants(const Simulation::Diplomacy::ActionFields&, std::span<const Simulation::Diplomacy::Id> wars);
+    void ResultToVariants(Simulation::Diplomacy::ActionFields&) const;
+    void ResultFromVariants(const Simulation::Diplomacy::ActionFields&);
+    static Instance CreateResult(const GameCore::Diplomacy::Statement::Instance&);
 
 public:
     // XP2 declaration 0x290e1b0
@@ -133,60 +143,64 @@ public:
     void Destruct();
 };
 
-struct Statement {
-    Int from, to;
-    Id type;
-    Id session = MakeID(from, to);
-    Int initiator = -1;
-    Id response = 0;
-    Int ai_state = -1;
-    Id reason = UINT32_MAX;
-    Id subtype = 0xb6fa1284;
-    PlotCoord hospitality_city{-9999, -9999};
-    Id from_mood = UINT32_MAX, to_mood = UINT32_MAX;
+} // namespace GameCore::Diplomacy::Action
 
-    DealFields terms{};
-    Id deal_action = 0, responding_to = 0;
+namespace GameCore::Diplomacy::Statement {
+
+struct Instance {
+    Simulation::Diplomacy::Int from, to;
+    Simulation::Diplomacy::Id type;
+    Simulation::Diplomacy::Id session = Simulation::Diplomacy::MakeID(from, to);
+    Simulation::Diplomacy::Int initiator = -1;
+    Simulation::Diplomacy::Id response = 0;
+    Simulation::Diplomacy::Int ai_state = -1;
+    Simulation::Diplomacy::Id reason = UINT32_MAX;
+    Simulation::Diplomacy::Id subtype = 0xb6fa1284;
+    Simulation::PlotCoord hospitality_city{-9999, -9999};
+    Simulation::Diplomacy::Id from_mood = UINT32_MAX, to_mood = UINT32_MAX;
+
+    Simulation::Diplomacy::DealFields terms{};
+    Simulation::Diplomacy::Id deal_action = 0, responding_to = 0;
     // ProposeAction owns both slots. Sending the primary action consumes it.
-    std::optional<Action> proposed_action{}, second_action{};
+    std::optional<GameCore::Diplomacy::Action::Instance> proposed_action{}, second_action{};
 
-    Id ai_auxiliary = UINT32_MAX; // Third word is absent from the variant map.
+    Simulation::Diplomacy::Id ai_auxiliary = UINT32_MAX; // Third word is absent from the variant map.
 
     // A direct FirstMeeting factory can produce a Greeting key. The class
     // survives in memory, then the receiving factory selects by key again.
     bool meeting_instance = false;
 
-    static Statement Construct();
-    static Statement Construct(Id type);
-    Id GetType() const;
-    Id GetSubType() const;
-    Int GetFromPlayer() const;
-    Int GetToPlayer() const;
-    Id GetSessionID() const;
-    void SetSessionID(Id);
+    static Instance Construct();
+    static Instance Construct(Simulation::Diplomacy::Id type);
+    Simulation::Diplomacy::Id GetType() const;
+    Simulation::Diplomacy::Id GetSubType() const;
+    Simulation::Diplomacy::Int GetFromPlayer() const;
+    Simulation::Diplomacy::Int GetToPlayer() const;
+    Simulation::Diplomacy::Id GetSessionID() const;
+    void SetSessionID(Simulation::Diplomacy::Id);
     void ProcessResultAction() const;
-    void SendNotification(const Session*, bool delivered, Manager&) const;
-    void SetAiInformation(const AiStateInformation&);
-    AiStateInformation GetAiInformation() const;
-    Id GetResponseType() const;
-    void SetResponseType(Id);
-    void SetSubType(Id);
-    void SetFromPlayer(Int);
-    void SetToPlayer(Int);
-    Int GetInitiator() const;
-    void SetInitiator(Int);
-    Int GetOtherPlayer(Int) const;
-    Id GetInitiatorType(const Manager&) const;
-    void DealToVariants(Fields&, const Session* = nullptr) const;
-    void DealFromVariants(const Fields&);
-    void ToVariants(Fields&, const Session* = nullptr) const;
-    void FromVariants(const Fields&);
-    void MeetingToVariants(Fields&, const Session* = nullptr) const;
-    void MeetingFromVariants(const Fields&);
-    Statement MakeResponse(Id reply) const;
-    Statement MakeResponse(Id reply, Id sub) const;
-    Statement MakeResponse(Id reply, Id sub, std::optional<Statement> target) const;
-    Statement MeetingResponse(Id reply, Id sub, std::optional<Statement> target) const;
+    void SendNotification(const GameCore::Diplomacy::Session::Instance*, bool delivered, GameCore::Diplomacy::Manager&) const;
+    void SetAiInformation(const Simulation::Diplomacy::AiStateInformation&);
+    Simulation::Diplomacy::AiStateInformation GetAiInformation() const;
+    Simulation::Diplomacy::Id GetResponseType() const;
+    void SetResponseType(Simulation::Diplomacy::Id);
+    void SetSubType(Simulation::Diplomacy::Id);
+    void SetFromPlayer(Simulation::Diplomacy::Int);
+    void SetToPlayer(Simulation::Diplomacy::Int);
+    Simulation::Diplomacy::Int GetInitiator() const;
+    void SetInitiator(Simulation::Diplomacy::Int);
+    Simulation::Diplomacy::Int GetOtherPlayer(Simulation::Diplomacy::Int) const;
+    Simulation::Diplomacy::Id GetInitiatorType(const GameCore::Diplomacy::Manager&) const;
+    void DealToVariants(Simulation::Diplomacy::Fields&, const GameCore::Diplomacy::Session::Instance* = nullptr) const;
+    void DealFromVariants(const Simulation::Diplomacy::Fields&);
+    void ToVariants(Simulation::Diplomacy::Fields&, const GameCore::Diplomacy::Session::Instance* = nullptr) const;
+    void FromVariants(const Simulation::Diplomacy::Fields&);
+    void MeetingToVariants(Simulation::Diplomacy::Fields&, const GameCore::Diplomacy::Session::Instance* = nullptr) const;
+    void MeetingFromVariants(const Simulation::Diplomacy::Fields&);
+    Instance MakeResponse(Simulation::Diplomacy::Id reply) const;
+    Instance MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub) const;
+    Instance MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const;
+    Instance MeetingResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const;
 
 public:
     // XP2 declaration 0x2918110
@@ -200,57 +214,69 @@ public:
     bool GetDefaultNotificationText(const char * szKey, const char * szSuffix, Localization::String & kMessage, Localization::String & kSummary) const;
 };
 
-using StatementFactory = Statement (*)(Id);
+} // namespace GameCore::Diplomacy::Statement
+
+namespace Simulation::Diplomacy {
+
+using StatementFactory = GameCore::Diplomacy::Statement::Instance (*)(Id);
 using StatementRegistry = std::map<Id, StatementFactory>;
 
-struct Session {
-    Int from, to;
-    Id id = MakeID(from, to);
-    std::list<Statement> pending{}, queued{}, history{};
+}
 
-    Session();
-    Session(Int sender, Int recipient) : Session(sender, recipient, MakeID(sender, recipient)) {}
-    Session(Int sender, Int recipient, Id sid) : Session() {
+namespace GameCore::Diplomacy::Session {
+
+struct Instance {
+    Simulation::Diplomacy::Int from, to;
+    Simulation::Diplomacy::Id id = Simulation::Diplomacy::MakeID(from, to);
+    std::list<GameCore::Diplomacy::Statement::Instance> pending{}, queued{}, history{};
+
+    Instance();
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : Instance(sender, recipient, Simulation::Diplomacy::MakeID(sender, recipient)) {}
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id sid) : Instance() {
         SetID(sid);
         SetFromPlayer(sender);
         SetToPlayer(recipient);
     }
-    Id GetID() const;
-    Int GetFromPlayer() const;
-    Int GetToPlayer() const;
-    void SetID(Id);
-    void SetFromPlayer(Int);
-    void SetToPlayer(Int);
-    const Statement* GetResponseStatement(Int player) const;
-    Id GetStatementCount(Int player, Int direction) const;
-    Id GetPendingStatementCount(Int player, Int direction) const;
-    Id GetQueuedStatementCount(Int player, Int direction) const;
-    bool HasQueuedStatement(Int player, Int direction) const;
-    bool AddStatement(Int actor, Id type, const Fields* fields, Manager&);
-    bool AddResponse(Int actor, Id reply, const Fields* fields, Manager&);
-    bool AddCommand(Id command, Int actor, const Fields* fields, Manager&);
-    bool Close(Int actor, Manager&);
-    void Process(Id command, Int actor, const Fields&);
-    bool Add(Statement statement, Manager& manager);
-    [[nodiscard]] bool HasPendingStatement(Int player, Int direction) const;
-    [[nodiscard]] std::optional<Statement> RemoveNextPendingStatement(Int player, Int other, Int direction);
-    void RemoveMatchingPendingStatement(const Statement& statement);
-    void Validate(const Manager& manager);
+    Simulation::Diplomacy::Id GetID() const;
+    Simulation::Diplomacy::Int GetFromPlayer() const;
+    Simulation::Diplomacy::Int GetToPlayer() const;
+    void SetID(Simulation::Diplomacy::Id);
+    void SetFromPlayer(Simulation::Diplomacy::Int);
+    void SetToPlayer(Simulation::Diplomacy::Int);
+    const GameCore::Diplomacy::Statement::Instance* GetResponseStatement(Simulation::Diplomacy::Int player) const;
+    Simulation::Diplomacy::Id GetStatementCount(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    Simulation::Diplomacy::Id GetPendingStatementCount(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    Simulation::Diplomacy::Id GetQueuedStatementCount(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    bool HasQueuedStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    bool AddStatement(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::Fields* fields, GameCore::Diplomacy::Manager&);
+    bool AddResponse(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id reply, const Simulation::Diplomacy::Fields* fields, GameCore::Diplomacy::Manager&);
+    bool AddCommand(Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields* fields, GameCore::Diplomacy::Manager&);
+    bool Close(Simulation::Diplomacy::Int actor, GameCore::Diplomacy::Manager&);
+    void Process(Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields&);
+    bool Add(GameCore::Diplomacy::Statement::Instance statement, GameCore::Diplomacy::Manager& manager);
+    [[nodiscard]] bool HasPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    [[nodiscard]] std::optional<GameCore::Diplomacy::Statement::Instance> RemoveNextPendingStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction);
+    void RemoveMatchingPendingStatement(const GameCore::Diplomacy::Statement::Instance& statement);
+    void Validate(const GameCore::Diplomacy::Manager& manager);
     [[nodiscard]] bool HasQueuedStatements() const;
-    void AddToQueue(std::optional<Statement> statement);
-    void Process(std::optional<Statement> statement, Manager& manager);
-    bool ProcessQueue(Manager& manager);
+    void AddToQueue(std::optional<GameCore::Diplomacy::Statement::Instance> statement);
+    void Process(std::optional<GameCore::Diplomacy::Statement::Instance> statement, GameCore::Diplomacy::Manager& manager);
+    bool ProcessQueue(GameCore::Diplomacy::Manager& manager);
 
 public:
     // XP2 declaration 0x2916d70
     void Destruct();
 };
 
+} // namespace GameCore::Diplomacy::Session
+
+namespace Simulation::Diplomacy {
+
 struct PendingAction {
     Id type;
     Int from, to;
     PendingAction(Id type, Int from, Int to);
-    PendingAction(const Action& action)
+    PendingAction(const GameCore::Diplomacy::Action::Instance& action)
         : PendingAction(action.GetType(), action.GetFromPlayer(), action.GetToPlayer()) {}
     Id GetType() const;
     Int GetFromPlayer() const;
@@ -271,108 +297,112 @@ struct PendingDeal {
 struct MessageRegistry;
 struct NameRows;
 
+}
+
+namespace GameCore::Diplomacy {
+
 struct Manager {
-    void Initialize(MessageRegistry&, const NameRows&, TurnEffects* game);
-    void Uninitialize(MessageRegistry&, TurnEffects* game);
+    void Initialize(Simulation::Diplomacy::MessageRegistry&, const Simulation::Diplomacy::NameRows&, Simulation::TurnEffects* game);
+    void Uninitialize(Simulation::Diplomacy::MessageRegistry&, Simulation::TurnEffects* game);
     // Supply all valid participants, including eliminated ones, in players.
-    std::map<Int, Participant> players;
-    std::vector<Int> ever_alive;
-    Int local_player = -1;
+    std::map<Simulation::Diplomacy::Int, Simulation::Diplomacy::Participant> players;
+    std::vector<Simulation::Diplomacy::Int> ever_alive;
+    Simulation::Diplomacy::Int local_player = -1;
     bool any_multiplayer = false, synchronous = false, hotseat = false, network = false;
     bool diplomacy_enabled = true, deals_enabled = true;
-    std::list<Session> open, closed;
-    std::vector<PendingAction> actions;
-    std::vector<Id> war_types{};
-    std::vector<PendingDeal> pending_deals;
+    std::list<GameCore::Diplomacy::Session::Instance> open, closed;
+    std::vector<Simulation::Diplomacy::PendingAction> actions;
+    std::vector<Simulation::Diplomacy::Id> war_types{};
+    std::vector<Simulation::Diplomacy::PendingDeal> pending_deals;
 
     // Virtual statement/action behavior and message delivery are synchronous.
     // Validation must not mutate either the session list or its statements.
-    std::function<bool(const Statement&)> valid;
-    std::function<void(const Statement&)> broadcast_statement;
-    std::function<void(const Statement&, Session*)> process_statement;
-    std::function<void(const Statement&, bool)> notify;
-    std::function<void(Int recipient, Id kind, const Fields&)> send_notice{};
-    std::function<void(Int recipient)> after_notice{};
-    std::function<void(Id)> report_closed;
-    std::function<void(Action, Id)> broadcast_action;
-    std::function<void(Action)> process_action;
-    std::function<void(Id, Id, Int)> broadcast_command;
-    MeetingEffects* meetings = nullptr;
-    WarContext* wars = nullptr;
-    ProposalEffects* proposals = nullptr;
-    deals::Manager* deal_manager = nullptr;
-    std::function<void(Id, const Fields&)> deal_report{};
-    NotificationEffects* notification_effects = nullptr;
-    std::function<Int(Int, const deals::Instance&, bool)> ai_process_deal;
+    std::function<bool(const GameCore::Diplomacy::Statement::Instance&)> valid;
+    std::function<void(const GameCore::Diplomacy::Statement::Instance&)> broadcast_statement;
+    std::function<void(const GameCore::Diplomacy::Statement::Instance&, GameCore::Diplomacy::Session::Instance*)> process_statement;
+    std::function<void(const GameCore::Diplomacy::Statement::Instance&, bool)> notify;
+    std::function<void(Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind, const Simulation::Diplomacy::Fields&)> send_notice{};
+    std::function<void(Simulation::Diplomacy::Int recipient)> after_notice{};
+    std::function<void(Simulation::Diplomacy::Id)> report_closed;
+    std::function<void(GameCore::Diplomacy::Action::Instance, Simulation::Diplomacy::Id)> broadcast_action;
+    std::function<void(GameCore::Diplomacy::Action::Instance)> process_action;
+    std::function<void(Simulation::Diplomacy::Id, Simulation::Diplomacy::Id, Simulation::Diplomacy::Int)> broadcast_command;
+    Simulation::Diplomacy::MeetingEffects* meetings = nullptr;
+    Simulation::Diplomacy::WarContext* wars = nullptr;
+    Simulation::Diplomacy::ProposalEffects* proposals = nullptr;
+    GameCore::Diplomacy::Deal::Manager* deal_manager = nullptr;
+    std::function<void(Simulation::Diplomacy::Id, const Simulation::Diplomacy::Fields&)> deal_report{};
+    Simulation::NotificationEffects* notification_effects = nullptr;
+    std::function<Simulation::Diplomacy::Int(Simulation::Diplomacy::Int, const GameCore::Diplomacy::Deal::Instance&, bool)> ai_process_deal;
 
-    [[nodiscard]] bool IsAI(Int player) const;
-    [[nodiscard]] bool IsDiplomacyAllowed(Id mode) const;
-    [[nodiscard]] bool IsActionAllowed(Id action, Id mode) const;
-    [[nodiscard]] bool HasOpenSession(Int player, Int other) const;
-    [[nodiscard]] bool HasOpenSession(Id id) const;
-    [[nodiscard]] bool HasOpenControlSession(Int control) const;
-    [[nodiscard]] Session* FindOpenSession(Id id);
-    [[nodiscard]] Session* FindOpenSession(Int first, Int second);
-    [[nodiscard]] Session* FindClosedSession(Id id);
-    [[nodiscard]] Id GetOpenSessionCount(Int player) const;
-    [[nodiscard]] Session* GetOpenSession(Id index);
-    [[nodiscard]] Session* GetActiveSession();
-    void SetActiveSession(Id id);
+    [[nodiscard]] bool IsAI(Simulation::Diplomacy::Int player) const;
+    [[nodiscard]] bool IsDiplomacyAllowed(Simulation::Diplomacy::Id mode) const;
+    [[nodiscard]] bool IsActionAllowed(Simulation::Diplomacy::Id action, Simulation::Diplomacy::Id mode) const;
+    [[nodiscard]] bool HasOpenSession(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] bool HasOpenSession(Simulation::Diplomacy::Id id) const;
+    [[nodiscard]] bool HasOpenControlSession(Simulation::Diplomacy::Int control) const;
+    [[nodiscard]] GameCore::Diplomacy::Session::Instance* FindOpenSession(Simulation::Diplomacy::Id id);
+    [[nodiscard]] GameCore::Diplomacy::Session::Instance* FindOpenSession(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second);
+    [[nodiscard]] GameCore::Diplomacy::Session::Instance* FindClosedSession(Simulation::Diplomacy::Id id);
+    [[nodiscard]] Simulation::Diplomacy::Id GetOpenSessionCount(Simulation::Diplomacy::Int player) const;
+    [[nodiscard]] GameCore::Diplomacy::Session::Instance* GetOpenSession(Simulation::Diplomacy::Id index);
+    [[nodiscard]] GameCore::Diplomacy::Session::Instance* GetActiveSession();
+    void SetActiveSession(Simulation::Diplomacy::Id id);
     [[nodiscard]] bool HasPendingSessionStatements() const;
-    [[nodiscard]] bool HasPendingSessionStatements(Int player, Int direction) const;
-    [[nodiscard]] bool HasPendingSessionStatements(Int player, Int other, Int direction) const;
-    [[nodiscard]] bool HasPendingControlStatements(Int control, Int direction) const;
-    [[nodiscard]] bool HasQueuedSession(Int player) const;
-    Int GetSessionMemberType(Id id) const;
-    bool RestoreSession(Statement);
-    void DismissMatching(const Statement&);
-    void DismissMatching(Int player, const Statement&);
-    bool RequestSession(Int from, Int to, Id type, const Fields* fields = nullptr);
-    bool AddStatement(Id id, Int actor, Id type, const Fields* fields = nullptr);
-    bool AddResponse(Id id, Int actor, Id reply, const Fields* fields = nullptr);
-    bool AddCommand(Id id, Id command, Int actor, const Fields* fields = nullptr);
-    bool CloseSession(Id id);
-    bool ProcessSession(Id id, Id command, Int actor, const Fields&);
-    bool ProcessStatement(Int from, Int to, const Fields&);
-    bool RequestSession(Statement statement);
-    bool AddStatement(Id id, Statement statement);
-    bool AbandonSession(Id id, Int actor);
-    bool HandleCloseSession(Id id, Int actor);
+    [[nodiscard]] bool HasPendingSessionStatements(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    [[nodiscard]] bool HasPendingSessionStatements(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction) const;
+    [[nodiscard]] bool HasPendingControlStatements(Simulation::Diplomacy::Int control, Simulation::Diplomacy::Int direction) const;
+    [[nodiscard]] bool HasQueuedSession(Simulation::Diplomacy::Int player) const;
+    Simulation::Diplomacy::Int GetSessionMemberType(Simulation::Diplomacy::Id id) const;
+    bool RestoreSession(GameCore::Diplomacy::Statement::Instance);
+    void DismissMatching(const GameCore::Diplomacy::Statement::Instance&);
+    void DismissMatching(Simulation::Diplomacy::Int player, const GameCore::Diplomacy::Statement::Instance&);
+    bool RequestSession(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::Fields* fields = nullptr);
+    bool AddStatement(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::Fields* fields = nullptr);
+    bool AddResponse(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id reply, const Simulation::Diplomacy::Fields* fields = nullptr);
+    bool AddCommand(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields* fields = nullptr);
+    bool CloseSession(Simulation::Diplomacy::Id id);
+    bool ProcessSession(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields&);
+    bool ProcessStatement(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, const Simulation::Diplomacy::Fields&);
+    bool RequestSession(GameCore::Diplomacy::Statement::Instance statement);
+    bool AddStatement(Simulation::Diplomacy::Id id, GameCore::Diplomacy::Statement::Instance statement);
+    bool AbandonSession(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor);
+    bool HandleCloseSession(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor);
     void CloseAllOpenSessions();
-    void OnGameTurnEnded(Id turn);
-    void ValidatePending(Int player);
-    bool ProcessStatement(std::optional<Statement> statement);
-    bool ProcessPendingSessionStatement(Int player, Int other, Int direction);
+    void OnGameTurnEnded(Simulation::Diplomacy::Id turn);
+    void ValidatePending(Simulation::Diplomacy::Int player);
+    bool ProcessStatement(std::optional<GameCore::Diplomacy::Statement::Instance> statement);
+    bool ProcessPendingSessionStatement(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int direction);
     void ProcessPending();
     void Process();
 
     [[nodiscard]] bool HasPendingActions() const;
-    [[nodiscard]] bool HasPendingAction(Int player, Int direction) const;
-    void RemovePendingAction(PendingAction action);
-    bool TestAction(const Action*, std::vector<Id>* report_keys) const;
-    bool TestAction(Int from, Int to, Id type, const ActionFields*, std::vector<Id>* report_keys) const;
-    bool ProcessAction(std::optional<Action> decoded);
-    bool ProcessAction(Int from, Int to, const ActionFields&);
-    bool SendAction(Int from, Int to, Id type, const ActionFields* fields = nullptr);
-    bool SendAction(std::optional<Action> action);
-    bool SendAction(std::optional<Action> action, Id flags);
-    bool SendActionFrom(Int sender, Action action, Id flags);
-    void Dispatch(Statement&, Session*);
-    void Dispatch(const Action&);
+    [[nodiscard]] bool HasPendingAction(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    void RemovePendingAction(Simulation::Diplomacy::PendingAction action);
+    bool TestAction(const GameCore::Diplomacy::Action::Instance*, std::vector<Simulation::Diplomacy::Id>* report_keys) const;
+    bool TestAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ActionFields*, std::vector<Simulation::Diplomacy::Id>* report_keys) const;
+    bool ProcessAction(std::optional<GameCore::Diplomacy::Action::Instance> decoded);
+    bool ProcessAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, const Simulation::Diplomacy::ActionFields&);
+    bool SendAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ActionFields* fields = nullptr);
+    bool SendAction(std::optional<GameCore::Diplomacy::Action::Instance> action);
+    bool SendAction(std::optional<GameCore::Diplomacy::Action::Instance> action, Simulation::Diplomacy::Id flags);
+    bool SendActionFrom(Simulation::Diplomacy::Int sender, GameCore::Diplomacy::Action::Instance action, Simulation::Diplomacy::Id flags);
+    void Dispatch(GameCore::Diplomacy::Statement::Instance&, GameCore::Diplomacy::Session::Instance*);
+    void Dispatch(const GameCore::Diplomacy::Action::Instance&);
 
-    [[nodiscard]] bool HasPendingDeal(Int player, Int direction) const;
-    [[nodiscard]] bool HasPendingDealBetween(Int from, Int to) const;
-    void RemovePendingDeal(Int from, Int to);
-    void RemoveNotifications(Int from, Int to);
-    Int ProcessDeal(Int action, Int from, Int to, const deals::Instance& proposal,
-                    bool flag, deals::Manager& deals);
-    [[nodiscard]] bool HasPendingNotificationForAction(Id action, Int player, Int other) const;
-    [[nodiscard]] bool HasDirectionalNotification(Id action, Int player, Int other) const;
-    void RemovePendingNotificationsForAction(Id action, Int player, Int other);
-    void RemoveDirectionalNotification(Id action, Int player, Int other, std::optional<Id> except);
+    [[nodiscard]] bool HasPendingDeal(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
+    [[nodiscard]] bool HasPendingDealBetween(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) const;
+    void RemovePendingDeal(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    void RemoveNotifications(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
+    Simulation::Diplomacy::Int ProcessDeal(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
+                    bool flag, GameCore::Diplomacy::Deal::Manager& deals);
+    [[nodiscard]] bool HasPendingNotificationForAction(Simulation::Diplomacy::Id action, Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] bool HasDirectionalNotification(Simulation::Diplomacy::Id action, Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other) const;
+    void RemovePendingNotificationsForAction(Simulation::Diplomacy::Id action, Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other);
+    void RemoveDirectionalNotification(Simulation::Diplomacy::Id action, Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int other, std::optional<Simulation::Diplomacy::Id> except);
 
 private:
-    std::optional<Id> active_;
+    std::optional<Simulation::Diplomacy::Id> active_;
 
 public:
     // XP2 declaration 0x2911220
@@ -394,11 +424,15 @@ public:
     static Localization::String FindReasonAgendaTextKey(GameCore::PlayerTypes eFromPlayer, GameCore::PlayerTypes eToPlayer, GameCore::Diplomacy::AI::AiReasonTypes::Type eReason, GameCore::IDType eSubReason);
 };
 
+} // namespace GameCore::Diplomacy
+
+namespace Simulation::Diplomacy {
+
 [[nodiscard]] bool DealRequiresResponse(Int proposal);
 [[nodiscard]] Id ConvertAIDiplomaticActionID(Id action);
-deals::Instance& AssignDeal(deals::Instance& target, const deals::Instance& source);
-deals::Instance* SetWorkingDeal(deals::Manager&, deals::Direction, Int first,
-                               Int second, const deals::Instance& source);
+GameCore::Diplomacy::Deal::Instance& AssignDeal(GameCore::Diplomacy::Deal::Instance& target, const GameCore::Diplomacy::Deal::Instance& source);
+GameCore::Diplomacy::Deal::Instance* SetWorkingDeal(GameCore::Diplomacy::Deal::Manager&, Deals::Direction, Int first,
+                               Int second, const GameCore::Diplomacy::Deal::Instance& source);
 
 struct Message {
     bool kudo;
@@ -410,17 +444,25 @@ struct Message {
 
 [[nodiscard]] Id GetPromiseType(Id reason);
 
-struct DiplomaticRelations;
+}
+
+namespace GameCore::Game { struct DiplomaticRelations; }
+
+namespace Simulation::Diplomacy {
 
 struct VisibilityAddition {
     Int amount, source, origin;
     bool operator==(const VisibilityAddition&) const = default;
 };
 
+}
+
+namespace GameCore::Player {
+
 struct PromiseData {
-    Int turn;
+    Simulation::Diplomacy::Int turn;
     bool refused, broken, reported, repeated;
-    Int broken_turn;
+    Simulation::Diplomacy::Int broken_turn;
     PromiseData();
 
 public:
@@ -430,7 +472,7 @@ public:
 };
 
 struct IncursionData {
-    Int turn;
+    Simulation::Diplomacy::Int turn;
     IncursionData();
 
 public:
@@ -438,6 +480,10 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
+
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
 
 struct DiploActionPrereqOverride {
     Int action, civic, tech;
@@ -461,303 +507,307 @@ struct DiplomaticYieldModifier {
 struct DiplomaticMovementModifier { Int source, turns, amount; };
 struct DiplomaticCombatModifier { Int source, turns, amount; bool religious; };
 
-struct PlayerDiplomacy {
-    PlayerDiplomacy();
-    Int player = -1;
-    Manager* manager = nullptr;
-    std::vector<Int> alive_majors{};
-    std::array<Int, 64> denounced_turn = [] {
-        std::array<Int, 64> turns;
+}
+
+namespace GameCore::Player {
+
+struct Diplomacy {
+    Diplomacy();
+    Simulation::Diplomacy::Int player = -1;
+    GameCore::Diplomacy::Manager* manager = nullptr;
+    std::vector<Simulation::Diplomacy::Int> alive_majors{};
+    std::array<Simulation::Diplomacy::Int, 64> denounced_turn = [] {
+        std::array<Simulation::Diplomacy::Int, 64> turns;
         turns.fill(-1);
         return turns;
     }();
-    std::array<Int, 64> weariness{};
+    std::array<Simulation::Diplomacy::Int, 64> weariness{};
     std::array<bool, 64> met{}, at_war{}, allied{};
-    std::vector<Message> messages{};
+    std::vector<Simulation::Diplomacy::Message> messages{};
     // Denounce time already adjusted for game speed with key 0xafc894aa.
-    Int denounce_limit = 0, decay_war = 0, decay_peace = 0;
-    Int favor = 0;
-    std::vector<std::pair<Id, Int>> promise_costs{};
+    Simulation::Diplomacy::Int denounce_limit = 0, decay_war = 0, decay_peace = 0;
+    Simulation::Diplomacy::Int favor = 0;
+    std::vector<std::pair<Simulation::Diplomacy::Id, Simulation::Diplomacy::Int>> promise_costs{};
     std::function<void()> update_blackboard{}, apply_weariness{};
-    std::function<void(Int)> denouncement_expired{};
-    std::function<void(Message)> sent{};
+    std::function<void(Simulation::Diplomacy::Int)> denouncement_expired{};
+    std::function<void(Simulation::Diplomacy::Message)> sent{};
 
-    std::map<Int, std::map<Id, PromiseData>> promises{}, last_promises{};
-    std::map<Int, std::map<Id, std::vector<IncursionData>>> incursions{};
-    [[nodiscard]] bool IsPromiseMade(Int other, Id type, Int* turn = nullptr,
+    std::map<Simulation::Diplomacy::Int, std::map<Simulation::Diplomacy::Id, PromiseData>> promises{}, last_promises{};
+    std::map<Simulation::Diplomacy::Int, std::map<Simulation::Diplomacy::Id, std::vector<IncursionData>>> incursions{};
+    [[nodiscard]] bool IsPromiseMade(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int* turn = nullptr,
                                      bool* broken = nullptr, bool* refused = nullptr) const;
-    [[nodiscard]] bool GetLastPromiseMade(Int other, Id type, Int* turn = nullptr, bool* broken = nullptr) const;
-    [[nodiscard]] Int GetIncursionsSince(Int other, Id type, Int turn,
+    [[nodiscard]] bool GetLastPromiseMade(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int* turn = nullptr, bool* broken = nullptr) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetIncursionsSince(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn,
                                           std::vector<IncursionData>* out = nullptr) const;
-    void AddIncursionData(Int other, Id type, Int turn);
-    void ClearPromiseData(Int other);
-    void ClearPromiseData(Int other, Id type);
-    void ClearLastPromiseData(Int other);
-    void ClearIncursionData(Int other);
-    void ClearIncursionData(Int other, Id type);
-    void UpdateIncursionData(Int turn);
-    void BreakPromise(Int other, Id type, const ProposalEffects&);
-    void UpdatePromise(Int other, Id type, const ProposalEffects&);
-    void OnPromiseBroken(Int other, Id type, Int turn, WarContext&);
-    void OnPromiseBehaviorRepeated(Int other, Id type, const WarContext&);
-    void OnPromiseKept(Int other, Id type, WarContext&);
-    void ProcessPromises(Int turn, WarContext&);
-    void OnPlayerTurnStart(Int actor, Int turn, WarContext&);
+    void AddIncursionData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn);
+    void ClearPromiseData(Simulation::Diplomacy::Int other);
+    void ClearPromiseData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type);
+    void ClearLastPromiseData(Simulation::Diplomacy::Int other);
+    void ClearIncursionData(Simulation::Diplomacy::Int other);
+    void ClearIncursionData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type);
+    void UpdateIncursionData(Simulation::Diplomacy::Int turn);
+    void BreakPromise(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ProposalEffects&);
+    void UpdatePromise(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ProposalEffects&);
+    void OnPromiseBroken(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn, Simulation::Diplomacy::WarContext&);
+    void OnPromiseBehaviorRepeated(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::WarContext&);
+    void OnPromiseKept(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::WarContext&);
+    void ProcessPromises(Simulation::Diplomacy::Int turn, Simulation::Diplomacy::WarContext&);
+    void OnPlayerTurnStart(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Int turn, Simulation::Diplomacy::WarContext&);
 
-    std::vector<DiploActionPrereqOverride> action_overrides{};
-    void AddDiploActionPrereqOverride(Int action, Int civic, Int tech);
-    [[nodiscard]] bool GetDiploActionPrereqOverride(Int action, Int& civic, Int& tech) const;
-    [[nodiscard]] bool IsDiplomaticActionValid(Id action, Int target, bool, bool skip_denouncement,
-        bool skip_state, Fields* reasons, bool notifications, const DiplomaticActions&) const;
+    std::vector<Simulation::Diplomacy::DiploActionPrereqOverride> action_overrides{};
+    void AddDiploActionPrereqOverride(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int civic, Simulation::Diplomacy::Int tech);
+    [[nodiscard]] bool GetDiploActionPrereqOverride(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int& civic, Simulation::Diplomacy::Int& tech) const;
+    [[nodiscard]] bool IsDiplomaticActionValid(Simulation::Diplomacy::Id action, Simulation::Diplomacy::Int target, bool, bool skip_denouncement,
+        bool skip_state, Simulation::Diplomacy::Fields* reasons, bool notifications, const Simulation::Diplomacy::DiplomaticActions&) const;
     std::array<std::array<bool, 9>, 64> available_casus_belli{};
-    void UpdateAvailableCasusBelli(const WarContext&);
+    void UpdateAvailableCasusBelli(const Simulation::Diplomacy::WarContext&);
 
     DiplomacyBlackboard blackboard{};
     [[nodiscard]] const DiplomacyBlackboard& GetBlackboard() const;
     DiplomacyBlackboard& GetBlackboard();
     DiplomacyBlackboard& EditBlackboard();
-    void RecordLastPromiseData(Int other, Id type, Int turn);
-    void AddPromiseData(Int other, Id type, Int turn, bool refused, const ProposalEffects&);
-    void SetHasDenounced(Int other, bool enabled, const ProposalEffects&);
+    void RecordLastPromiseData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn);
+    void AddPromiseData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int turn, bool refused, const Simulation::Diplomacy::ProposalEffects&);
+    void SetHasDenounced(Simulation::Diplomacy::Int other, bool enabled, const Simulation::Diplomacy::ProposalEffects&);
 
-    std::array<Int, 64> tiles_culture_bombed{};
-    std::array<Int, 64> warmonger_modifiers{}; // Saved separately from the live grievance table.
-    Int enemy_weariness = 0, domestic_weariness = 0, overall_weariness = 0;
-    Int joint_experience_range = 0, joint_plunder_multiplier = 0;
-    Int allied_war_discount = 0, max_warmonger_percent = INT32_MAX;
-    Int grievance_generation_modifier = 0;
-    Int alliance_culture = 0, alliance_envoys = 0, alliance_pressure = 0;
-    Int alliance_science = 0, alliance_faith = 0;
-    std::vector<Int> alliance_points = std::vector<Int>(64);
-    Int alliance_modifier = 0, trade_modifier = 0, common_enemy_modifier = 0;
-    Int alliance_research_turns = 0, grievance_decay_modifier = 0;
+    std::array<Simulation::Diplomacy::Int, 64> tiles_culture_bombed{};
+    std::array<Simulation::Diplomacy::Int, 64> warmonger_modifiers{}; // Saved separately from the live grievance table.
+    Simulation::Diplomacy::Int enemy_weariness = 0, domestic_weariness = 0, overall_weariness = 0;
+    Simulation::Diplomacy::Int joint_experience_range = 0, joint_plunder_multiplier = 0;
+    Simulation::Diplomacy::Int allied_war_discount = 0, max_warmonger_percent = INT32_MAX;
+    Simulation::Diplomacy::Int grievance_generation_modifier = 0;
+    Simulation::Diplomacy::Int alliance_culture = 0, alliance_envoys = 0, alliance_pressure = 0;
+    Simulation::Diplomacy::Int alliance_science = 0, alliance_faith = 0;
+    std::vector<Simulation::Diplomacy::Int> alliance_points = std::vector<Simulation::Diplomacy::Int>(64);
+    Simulation::Diplomacy::Int alliance_modifier = 0, trade_modifier = 0, common_enemy_modifier = 0;
+    Simulation::Diplomacy::Int alliance_research_turns = 0, grievance_decay_modifier = 0;
     bool shared_visibility = false, grievance_decay_disabled = false;
-    std::array<Int, 64> open_borders_from{}, borders_closed_turn{};
+    std::array<Simulation::Diplomacy::Int, 64> open_borders_from{}, borders_closed_turn{};
 
-    std::map<Int, std::map<Id, Id>> gossip{};
+    std::map<Simulation::Diplomacy::Int, std::map<Simulation::Diplomacy::Id, Simulation::Diplomacy::Id>> gossip{};
     std::array<bool, 64> delegation{}, embassy{}, friendly_meeting{};
-    std::array<Int, 64> visibility{};
-    std::array<Int, 64> visibility_source = [] {
-        std::array<Int, 64> sources;
+    std::array<Simulation::Diplomacy::Int, 64> visibility{};
+    std::array<Simulation::Diplomacy::Int, 64> visibility_source = [] {
+        std::array<Simulation::Diplomacy::Int, 64> sources;
         sources.fill(-1);
         return sources;
     }();
-    std::array<Int, 64> met_era = [] {
-        std::array<Int, 64> eras;
+    std::array<Simulation::Diplomacy::Int, 64> met_era = [] {
+        std::array<Simulation::Diplomacy::Int, 64> eras;
         eras.fill(-1);
         return eras;
     }();
-    std::vector<VisibilityAddition> additions{};
-    Int favor_per_delegation = 0, favor_per_embassy = 0;
+    std::vector<Simulation::Diplomacy::VisibilityAddition> additions{};
+    Simulation::Diplomacy::Int favor_per_delegation = 0, favor_per_embassy = 0;
 
-    void ChangeFavorPerDelegation(Int amount);
-    void ChangeFavorPerEmbassy(Int amount);
-    [[nodiscard]] Int GetFavorPerDelegation() const;
-    [[nodiscard]] Int GetFavorPerEmbassy() const;
-    [[nodiscard]] Int CalculateFavorPerDelegation(const DiplomaticRelations&, std::span<const Int> living) const;
-    [[nodiscard]] Int CalculateFavorPerEmbassy(const DiplomaticRelations&, std::span<const Int> living) const;
-    [[nodiscard]] Int CalcFavorPerTurnFromAlliances(const DiplomaticRelations&, std::span<const Int> living,
-                                                  const congress::Player&, Int rate) const;
+    void ChangeFavorPerDelegation(Simulation::Diplomacy::Int amount);
+    void ChangeFavorPerEmbassy(Simulation::Diplomacy::Int amount);
+    [[nodiscard]] Simulation::Diplomacy::Int GetFavorPerDelegation() const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetFavorPerEmbassy() const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateFavorPerDelegation(const GameCore::Game::DiplomaticRelations&, std::span<const Simulation::Diplomacy::Int> living) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateFavorPerEmbassy(const GameCore::Game::DiplomaticRelations&, std::span<const Simulation::Diplomacy::Int> living) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalcFavorPerTurnFromAlliances(const GameCore::Game::DiplomaticRelations&, std::span<const Simulation::Diplomacy::Int> living,
+                                                  const Congress&, Simulation::Diplomacy::Int rate) const;
 
-    [[nodiscard]] bool HasMet(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] Int GetMetTurn(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] Int GetNumMinorsMet(const contact::Manager&) const;
-    void SetHasMet(Int other, const contact::Manager&);
-    void OnPlayersMet(Int first, Int second, const contact::Manager&);
-    [[nodiscard]] bool HasAllied(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] bool HadFriendlyMeeting(Int other) const;
-    void SetHadFriendlyMeeting(Int other, bool value);
-    [[nodiscard]] bool HasDelegationAt(Int other) const;
-    [[nodiscard]] bool HasEmbassyAt(Int other) const;
-    [[nodiscard]] Int GetVisibilityOn(Int other) const;
-    [[nodiscard]] Int GetVisibilitySource(Int other) const;
-    void SetVisibilityOn(Int other, Int level, const DiplomaticRelations&);
-    void SetVisibilitySource(Int other, Int source);
-    void AddDynamicVisibility(Int amount, Int source, Int origin);
-    void RemoveDynamicVisibility(Int source);
-    [[nodiscard]] std::vector<VisibilityAddition> GetDynamicVisibility(Int source) const;
-    [[nodiscard]] bool IsVisibilitySourceActive(Int other, const contact::VisibilitySource&,
-                                                const contact::Manager&) const;
-    void RecheckVisibilityOn(Int other, const contact::Manager&);
-    void RecheckVisibilityOnAll(const contact::Manager&);
-    void RecordVisibilityLevels(gossip::Manager&) const;
+    [[nodiscard]] bool HasMet(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetMetTurn(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNumMinorsMet(const Simulation::Contact::Manager&) const;
+    void SetHasMet(Simulation::Diplomacy::Int other, const Simulation::Contact::Manager&);
+    void OnPlayersMet(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second, const Simulation::Contact::Manager&);
+    [[nodiscard]] bool HasAllied(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] bool HadFriendlyMeeting(Simulation::Diplomacy::Int other) const;
+    void SetHadFriendlyMeeting(Simulation::Diplomacy::Int other, bool value);
+    [[nodiscard]] bool HasDelegationAt(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] bool HasEmbassyAt(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetVisibilityOn(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetVisibilitySource(Simulation::Diplomacy::Int other) const;
+    void SetVisibilityOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int level, const GameCore::Game::DiplomaticRelations&);
+    void SetVisibilitySource(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int source);
+    void AddDynamicVisibility(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int origin);
+    void RemoveDynamicVisibility(Simulation::Diplomacy::Int source);
+    [[nodiscard]] std::vector<Simulation::Diplomacy::VisibilityAddition> GetDynamicVisibility(Simulation::Diplomacy::Int source) const;
+    [[nodiscard]] bool IsVisibilitySourceActive(Simulation::Diplomacy::Int other, const Simulation::Contact::VisibilitySource&,
+                                                const Simulation::Contact::Manager&) const;
+    void RecheckVisibilityOn(Simulation::Diplomacy::Int other, const Simulation::Contact::Manager&);
+    void RecheckVisibilityOnAll(const Simulation::Contact::Manager&);
+    void RecordVisibilityLevels(GameCore::Game::Gossip::Manager&) const;
 
-    void ChangeAlliedWarWarmongerDiscount(Int delta);
-    void ChangeJointWarExperienceRange(Int delta);
-    [[nodiscard]] Int GetJointWarExperienceRange() const;
-    void ChangeJointWarPlunderMultiplier(Int delta);
-    [[nodiscard]] Int GetJointWarPlunderMultiplier() const;
-    void ChangeEnemyWarWearinessMultiplier(Int delta);
-    [[nodiscard]] Int GetEnemyWarWearinessMultiplier() const;
-    void ChangeDomesticWarWearinessMultiplier(Int delta);
-    [[nodiscard]] Int GetDomesticWarWearinessMultiplier() const;
-    void ChangeOverallWarWearinessMultiplier(Int delta);
-    [[nodiscard]] Int GetOverallWarWearinessMultiplier() const;
-    void ChangeAlliancePointsForCommonEnemyModifier(Int delta);
-    [[nodiscard]] Int GetAlliancePointsForCommonEnemyModifier() const;
-    void ChangeAlliancePointsModifier(Int delta);
-    [[nodiscard]] Int GetAlliancePointsModifier() const;
-    void ChangeAlliancePointsForTradeModifier(Int delta);
-    [[nodiscard]] Int GetAlliancePointsForTradeModifier() const;
-    void ChangeGrievanceDecayModifier(Int delta);
-    [[nodiscard]] Int GetGrievanceDecayModifier() const;
-    void ChangeGrievanceGenerationModifier(Int delta);
-    [[nodiscard]] Int GetGrievanceGenerationModifier() const;
-    [[nodiscard]] Int GetNumTilesCultureBombed(Int other) const;
-    void ChangeNumTilesCultureBombed(Int other, Int delta);
-    void SetMaxWarmongerPercent(Int value);
-    [[nodiscard]] Int GetMaxWarmongerPercent() const;
-    [[nodiscard]] Int GetWarmongerModifierWith(Int other, const DiplomaticRelations& game) const;
+    void ChangeAlliedWarWarmongerDiscount(Simulation::Diplomacy::Int delta);
+    void ChangeJointWarExperienceRange(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetJointWarExperienceRange() const;
+    void ChangeJointWarPlunderMultiplier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetJointWarPlunderMultiplier() const;
+    void ChangeEnemyWarWearinessMultiplier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetEnemyWarWearinessMultiplier() const;
+    void ChangeDomesticWarWearinessMultiplier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetDomesticWarWearinessMultiplier() const;
+    void ChangeOverallWarWearinessMultiplier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetOverallWarWearinessMultiplier() const;
+    void ChangeAlliancePointsForCommonEnemyModifier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetAlliancePointsForCommonEnemyModifier() const;
+    void ChangeAlliancePointsModifier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetAlliancePointsModifier() const;
+    void ChangeAlliancePointsForTradeModifier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetAlliancePointsForTradeModifier() const;
+    void ChangeGrievanceDecayModifier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetGrievanceDecayModifier() const;
+    void ChangeGrievanceGenerationModifier(Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetGrievanceGenerationModifier() const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNumTilesCultureBombed(Simulation::Diplomacy::Int other) const;
+    void ChangeNumTilesCultureBombed(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta);
+    void SetMaxWarmongerPercent(Simulation::Diplomacy::Int value);
+    [[nodiscard]] Simulation::Diplomacy::Int GetMaxWarmongerPercent() const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetWarmongerModifierWith(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const;
     void SetAlliancesProvideSharedVis(bool value);
     [[nodiscard]] bool IsAlliancesProvideSharedVis() const;
     void SetGrievanceDecayDisabled(bool value);
     [[nodiscard]] bool IsGrievanceDecayDisabled() const;
 
-    [[nodiscard]] bool HasDeclaredFriendship(Int other, const DiplomaticRelations& game) const;
-    [[nodiscard]] Int GetDeclaredFriendshipTurn(Int other, const DiplomaticRelations& game) const;
-    [[nodiscard]] bool HasPermanentAlliance(Int other, const DiplomaticRelations& game) const;
-    void SetPermanentAlliance(Int other, DiplomaticRelations& game, Int turn);
-    [[nodiscard]] Int GetAllianceType(Int other, const DiplomaticRelations& game) const;
-    [[nodiscard]] Int GetAllianceTurnsUntilEnd(Int other, const DiplomaticRelations& game, Int turn) const;
-    void SetHasDefensivePact(Int other, bool value, DiplomaticRelations& game, Int turn);
-    [[nodiscard]] Int GetResearchAgreementTech(Int other, const DiplomaticRelations& game) const;
-    void CheckForEarlyResearchAgreementTrigger(Int tech, const DiplomaticRelations&) const;
-    std::array<Int, 64> last_deal_turn{};
-    [[nodiscard]] Int GetLastTurnOfferedDeal(Int other) const;
-    void SetLastTurnOfferedDeal(Int other, Int turn);
-    void StartTradeRouteFrom(WorkerCityID origin, WorkerCityID destination, const contact::Manager&);
-    void EndTradeRouteFrom(Int origin, Int destination, const contact::Manager&);
-    void SetResearchAgreementTech(Int other, Int tech, DiplomaticRelations& game, Int turn);
-    void SetFightingJointWar(Int target, Int partner, DiplomaticRelations& game, Int turn);
-    [[nodiscard]] Int NumMajorCivWars(const DiplomaticRelations& game) const;
+    [[nodiscard]] bool HasDeclaredFriendship(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetDeclaredFriendshipTurn(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const;
+    [[nodiscard]] bool HasPermanentAlliance(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const;
+    void SetPermanentAlliance(Simulation::Diplomacy::Int other, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn);
+    [[nodiscard]] Simulation::Diplomacy::Int GetAllianceType(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetAllianceTurnsUntilEnd(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn) const;
+    void SetHasDefensivePact(Simulation::Diplomacy::Int other, bool value, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn);
+    [[nodiscard]] Simulation::Diplomacy::Int GetResearchAgreementTech(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& game) const;
+    void CheckForEarlyResearchAgreementTrigger(Simulation::Diplomacy::Int tech, const GameCore::Game::DiplomaticRelations&) const;
+    std::array<Simulation::Diplomacy::Int, 64> last_deal_turn{};
+    [[nodiscard]] Simulation::Diplomacy::Int GetLastTurnOfferedDeal(Simulation::Diplomacy::Int other) const;
+    void SetLastTurnOfferedDeal(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int turn);
+    void StartTradeRouteFrom(Simulation::WorkerCityID origin, Simulation::WorkerCityID destination, const Simulation::Contact::Manager&);
+    void EndTradeRouteFrom(Simulation::Diplomacy::Int origin, Simulation::Diplomacy::Int destination, const Simulation::Contact::Manager&);
+    void SetResearchAgreementTech(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int tech, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn);
+    void SetFightingJointWar(Simulation::Diplomacy::Int target, Simulation::Diplomacy::Int partner, GameCore::Game::DiplomaticRelations& game, Simulation::Diplomacy::Int turn);
+    [[nodiscard]] Simulation::Diplomacy::Int NumMajorCivWars(const GameCore::Game::DiplomaticRelations& game) const;
 
-    void ApplyGrievancesFromPlayer(Int other, Int amount, DiplomaticRelations&, Int turn,
+    void ApplyGrievancesFromPlayer(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int amount, GameCore::Game::DiplomaticRelations&, Simulation::Diplomacy::Int turn,
                                    const char* reason, const char* detail = nullptr, bool flag = false);
-    void ForgiveGrievancesFromPlayer(Int other, Int amount, DiplomaticRelations&, Int turn,
+    void ForgiveGrievancesFromPlayer(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int amount, GameCore::Game::DiplomaticRelations&, Simulation::Diplomacy::Int turn,
                                      const char* reason, const char* detail = nullptr, bool flag = false);
-    void SetAllianceCultureMultiplier(Int value);
-    void SetAllianceEnvoysIncrease(Int value);
-    void SetAllianceReligiousPressureIncrease(Int value);
-    void SetAllianceResearchTurns(Int value);
-    void SetAllianceScienceMultiplier(Int value);
-    void SetAllianceFaithFromCitizens(Int value);
+    void SetAllianceCultureMultiplier(Simulation::Diplomacy::Int value);
+    void SetAllianceEnvoysIncrease(Simulation::Diplomacy::Int value);
+    void SetAllianceReligiousPressureIncrease(Simulation::Diplomacy::Int value);
+    void SetAllianceResearchTurns(Simulation::Diplomacy::Int value);
+    void SetAllianceScienceMultiplier(Simulation::Diplomacy::Int value);
+    void SetAllianceFaithFromCitizens(Simulation::Diplomacy::Int value);
     // Alliance yields and multipliers are signed Q8.
-    [[nodiscard]] Int GetScienceMultiplierFromAlliances(const deals::Treaties&) const;
-    [[nodiscard]] Int GetCultureFromAlliances(const deals::Treaties&) const;
-    [[nodiscard]] Int GetFaithBonusFromAlliances(const deals::Treaties&, const religion::GameReligion&) const;
-    [[nodiscard]] Int GetReligiousPressureIncreaseFromAlliances(const religion::CityReligion&,
-        const deals::Treaties&, const religion::GameReligion&) const;
-    [[nodiscard]] Int GetAlliancePointsWithPlayer(Int other) const;
-    void ChangeAlliancePointsWithPlayer(Int other, Int delta);
-    [[nodiscard]] Int GetGrievancesFromPlayer(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] Int GetAllianceLevelWithPlayer(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] Int GetAllianceResearchTurns() const;
-    void RenewAlliance(Int other, DiplomaticRelations&, Int turn);
-    void SetHasDeclaredFriendship(Int other, bool value, DiplomaticRelations&, Int turn);
-    void SetHasOpenBordersFrom(Int other, bool open, DiplomaticRelations&, Int turn);
-    void IndividualSetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
-    void SetHasAllied(Int other, Int type, DiplomaticRelations&, Int turn);
-    [[nodiscard]] bool IsAtWarWithHumans(std::span<const Int> alive, const Manager& game) const;
-    [[nodiscard]] Int GetAtWarChangeTurn(Int other, const DiplomaticRelations&) const;
-    void ResetOccupiedCities(Int other, city_transfer::World&) const;
-    [[nodiscard]] bool AreTeamsFriendly(Int other, const WarContext&) const;
-    [[nodiscard]] bool HasBeenDenouncedBy(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] bool HasDefensivePact(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] bool IsWarOnAlliedCityState(Int other, const WarContext&) const;
-    [[nodiscard]] Int ComputeDOWWarmongerPoints(Int other, Id type, const WarContext&) const;
-    [[nodiscard]] Int AdjustAnyWarmongerByFriendship(Int amount, Int other, const WarContext&) const;
-    [[nodiscard]] bool IsDiplomaticActionValidIgnoringNotifications(Int action, Int target, bool, bool second,
-        bool third, Fields* reasons, const WarContext&) const;
-    [[nodiscard]] bool IsJointWarTypeAllowed(Id type, Int other, Int target, const WarContext&) const;
-    [[nodiscard]] bool IsThirdPartyWarTypeAllowed(Id type, Int other, Int target, const WarContext&) const;
-    [[nodiscard]] std::vector<Int> GetJointWarPlunderPartners(Int enemy, Int& plunder,
-        const city_range_attack::Manager&) const;
-    [[nodiscard]] bool CanDeclareWarOn(Int other, Id war, bool skip_denouncement, bool skip_cause,
-                                       Int delay, const WarContext&, WarFailure* = nullptr) const;
-    void DeclareWarOn(Int other, Id war, bool force, bool skip_denouncement, bool joint, WarContext&);
-    void IndividualDeclareWarOn(Int other, Id war, bool force, bool joint, WarContext&);
-    void SetHasDelegationAt(Int other, bool value, const WarContext&);
-    void SetHasEmbassyAt(Int other, bool value, const WarContext&);
-    [[nodiscard]] bool HasDenounced(Int other) const;
-    [[nodiscard]] Int GetDenouncedTurn(Int other) const;
-    void ResetDenouncement(Int other);
-    [[nodiscard]] Int GetWarWearinessFrom(Int other) const;
-    void ChangeWarWearinessFrom(Int other, Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetScienceMultiplierFromAlliances(const Simulation::Deals::Treaties&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetCultureFromAlliances(const Simulation::Deals::Treaties&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetFaithBonusFromAlliances(const Simulation::Deals::Treaties&, const GameCore::Game::Religion&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetReligiousPressureIncreaseFromAlliances(const GameCore::City::Religion&,
+        const Simulation::Deals::Treaties&, const GameCore::Game::Religion&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetAlliancePointsWithPlayer(Simulation::Diplomacy::Int other) const;
+    void ChangeAlliancePointsWithPlayer(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta);
+    [[nodiscard]] Simulation::Diplomacy::Int GetGrievancesFromPlayer(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetAllianceLevelWithPlayer(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetAllianceResearchTurns() const;
+    void RenewAlliance(Simulation::Diplomacy::Int other, GameCore::Game::DiplomaticRelations&, Simulation::Diplomacy::Int turn);
+    void SetHasDeclaredFriendship(Simulation::Diplomacy::Int other, bool value, GameCore::Game::DiplomaticRelations&, Simulation::Diplomacy::Int turn);
+    void SetHasOpenBordersFrom(Simulation::Diplomacy::Int other, bool open, GameCore::Game::DiplomaticRelations&, Simulation::Diplomacy::Int turn);
+    void IndividualSetHasAllied(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int type, GameCore::Game::DiplomaticRelations&, Simulation::Diplomacy::Int turn);
+    void SetHasAllied(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int type, GameCore::Game::DiplomaticRelations&, Simulation::Diplomacy::Int turn);
+    [[nodiscard]] bool IsAtWarWithHumans(std::span<const Simulation::Diplomacy::Int> alive, const GameCore::Diplomacy::Manager& game) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetAtWarChangeTurn(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    void ResetOccupiedCities(Simulation::Diplomacy::Int other, Simulation::CityTransfer::World&) const;
+    [[nodiscard]] bool AreTeamsFriendly(Simulation::Diplomacy::Int other, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] bool HasBeenDenouncedBy(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] bool HasDefensivePact(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] bool IsWarOnAlliedCityState(Simulation::Diplomacy::Int other, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int ComputeDOWWarmongerPoints(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int AdjustAnyWarmongerByFriendship(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int other, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] bool IsDiplomaticActionValidIgnoringNotifications(Simulation::Diplomacy::Int action, Simulation::Diplomacy::Int target, bool, bool second,
+        bool third, Simulation::Diplomacy::Fields* reasons, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] bool IsJointWarTypeAllowed(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int target, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] bool IsThirdPartyWarTypeAllowed(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int target, const Simulation::Diplomacy::WarContext&) const;
+    [[nodiscard]] std::vector<Simulation::Diplomacy::Int> GetJointWarPlunderPartners(Simulation::Diplomacy::Int enemy, Simulation::Diplomacy::Int& plunder,
+        const Simulation::CityRangeAttack::Manager&) const;
+    [[nodiscard]] bool CanDeclareWarOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id war, bool skip_denouncement, bool skip_cause,
+                                       Simulation::Diplomacy::Int delay, const Simulation::Diplomacy::WarContext&, Simulation::Diplomacy::WarFailure* = nullptr) const;
+    void DeclareWarOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id war, bool force, bool skip_denouncement, bool joint, Simulation::Diplomacy::WarContext&);
+    void IndividualDeclareWarOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id war, bool force, bool joint, Simulation::Diplomacy::WarContext&);
+    void SetHasDelegationAt(Simulation::Diplomacy::Int other, bool value, const Simulation::Diplomacy::WarContext&);
+    void SetHasEmbassyAt(Simulation::Diplomacy::Int other, bool value, const Simulation::Diplomacy::WarContext&);
+    [[nodiscard]] bool HasDenounced(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetDenouncedTurn(Simulation::Diplomacy::Int other) const;
+    void ResetDenouncement(Simulation::Diplomacy::Int other);
+    [[nodiscard]] Simulation::Diplomacy::Int GetWarWearinessFrom(Simulation::Diplomacy::Int other) const;
+    void ChangeWarWearinessFrom(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta);
     void DoWarWearinessDecay();
-    [[nodiscard]] bool HasFavorFor(Id reason) const;
-    void SendKudoTo(Int other, Id reason, bool alternate);
-    void SendWarningTo(Int other, Id reason, bool alternate);
-    DiplomacyState* state = nullptr;
+    [[nodiscard]] bool HasFavorFor(Simulation::Diplomacy::Id reason) const;
+    void SendKudoTo(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id reason, bool alternate);
+    void SendWarningTo(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id reason, bool alternate);
+    Simulation::Diplomacy::DiplomacyState* state = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
     std::vector<std::function<void()>> subscriptions{};
     std::vector<bool> blocked_entry{};
     bool enforce_borders = false;
-    Int warmonger_scaling_q8 = 256, wars_declared = 0, surprise_wars = 0;
-    std::array<Int, 9> source_turn{};
-    std::array<Int, 64> nukes_used_against{};
+    Simulation::Diplomacy::Int warmonger_scaling_q8 = 256, wars_declared = 0, surprise_wars = 0;
+    std::array<Simulation::Diplomacy::Int, 9> source_turn{};
+    std::array<Simulation::Diplomacy::Int, 64> nukes_used_against{};
     std::array<std::vector<bool>, 64> discussions{};
-    void OnNukeUsed(Int actor, PlotCoord target, Int type);
-    [[nodiscard]] Int NukesUsedAgainstMe(Int other) const;
-    [[nodiscard]] Int GetTurnLastWarInitiated() const;
-    [[nodiscard]] Int GetTurnLastWarReceived() const;
-    [[nodiscard]] Int GetTurnLastSurpriseWarInitiated() const;
-    [[nodiscard]] Int GetNumWarsDeclared() const;
-    [[nodiscard]] Int GetNumSurpriseWarsDeclared() const;
-    std::vector<DiplomaticYieldModifier> yield_modifiers{};
-    std::vector<DiplomaticMovementModifier> movement_modifiers{};
-    std::vector<DiplomaticCombatModifier> combat_modifiers{};
-    std::vector<Int> per_delegation{}, per_embassy{};
-    [[nodiscard]] Int current_turn() const;
-    void Reset(const PlayerDiploInitParameters&);
-    void Initialize(Int owner, DiplomacyState&, const PlayerDiploInitParameters&);
+    void OnNukeUsed(Simulation::Diplomacy::Int actor, Simulation::PlotCoord target, Simulation::Diplomacy::Int type);
+    [[nodiscard]] Simulation::Diplomacy::Int NukesUsedAgainstMe(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetTurnLastWarInitiated() const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetTurnLastWarReceived() const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetTurnLastSurpriseWarInitiated() const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNumWarsDeclared() const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNumSurpriseWarsDeclared() const;
+    std::vector<Simulation::Diplomacy::DiplomaticYieldModifier> yield_modifiers{};
+    std::vector<Simulation::Diplomacy::DiplomaticMovementModifier> movement_modifiers{};
+    std::vector<Simulation::Diplomacy::DiplomaticCombatModifier> combat_modifiers{};
+    std::vector<Simulation::Diplomacy::Int> per_delegation{}, per_embassy{};
+    [[nodiscard]] Simulation::Diplomacy::Int current_turn() const;
+    void Reset(const Simulation::Diplomacy::PlayerDiploInitParameters&);
+    void Initialize(Simulation::Diplomacy::Int owner, Simulation::Diplomacy::DiplomacyState&, const Simulation::Diplomacy::PlayerDiploInitParameters&);
     void Uninitialize();
-    void OnPlayerDestroyed(Int other);
-    void OnPlayerConnected(Int actor);
-    void TechResearched(Int actor, Int tech);
-    void CivicCulturevated(Int actor, Int civic);
-    void OnCityBuilt(const found_city::Record&, bool);
-    void OnCityOccupied(Int previous, const found_city::Record&);
-    void OnLastCityOccupied(Int previous, const found_city::Record&);
-    void OnCityLiberated(Int liberator, const found_city::Record&);
-    void OnCityCeded(Int previous, const found_city::Record&);
-    void OnCityRazed(Int previous, const found_city::Record&);
-    void OnCityReturned(Int previous, const found_city::Record&);
-    void OnWarDeclared(Int actor, Int target, Id type, bool joint);
-    [[nodiscard]] Int ComputeCityWarmongerPoints(const found_city::Record&, Int previous, Id war, bool raze) const;
-    [[nodiscard]] Int AdjustCityWarmongerBySize(Int amount, const found_city::Record&) const;
-    void SetWarmongerScalingMultiplier(Int value_q8);
-    [[nodiscard]] Int GetMetEra(Int other, const DiplomaticRelations&) const;
-    [[nodiscard]] Int GetNumPlayersMet(const contact::Manager&) const;
-    [[nodiscard]] Int GetNumMajorsMet(const contact::Manager&) const;
-    [[nodiscard]] Id GetNumGossipReports(Int other, Id type) const;
-    void IncrementGossipReports(Int other, Id type);
-    bool ExpelFromTerritory(Int territory, Int reason, PlotCoord* result = nullptr);
-    bool ExpelFromTile(Int reason, PlotCoord tile, PlotCoord* result = nullptr);
+    void OnPlayerDestroyed(Simulation::Diplomacy::Int other);
+    void OnPlayerConnected(Simulation::Diplomacy::Int actor);
+    void TechResearched(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Int tech);
+    void CivicCulturevated(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Int civic);
+    void OnCityBuilt(const GameCore::City::Instance&, bool);
+    void OnCityOccupied(Simulation::Diplomacy::Int previous, const GameCore::City::Instance&);
+    void OnLastCityOccupied(Simulation::Diplomacy::Int previous, const GameCore::City::Instance&);
+    void OnCityLiberated(Simulation::Diplomacy::Int liberator, const GameCore::City::Instance&);
+    void OnCityCeded(Simulation::Diplomacy::Int previous, const GameCore::City::Instance&);
+    void OnCityRazed(Simulation::Diplomacy::Int previous, const GameCore::City::Instance&);
+    void OnCityReturned(Simulation::Diplomacy::Int previous, const GameCore::City::Instance&);
+    void OnWarDeclared(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Int target, Simulation::Diplomacy::Id type, bool joint);
+    [[nodiscard]] Simulation::Diplomacy::Int ComputeCityWarmongerPoints(const GameCore::City::Instance&, Simulation::Diplomacy::Int previous, Simulation::Diplomacy::Id war, bool raze) const;
+    [[nodiscard]] Simulation::Diplomacy::Int AdjustCityWarmongerBySize(Simulation::Diplomacy::Int amount, const GameCore::City::Instance&) const;
+    void SetWarmongerScalingMultiplier(Simulation::Diplomacy::Int value_q8);
+    [[nodiscard]] Simulation::Diplomacy::Int GetMetEra(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNumPlayersMet(const Simulation::Contact::Manager&) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNumMajorsMet(const Simulation::Contact::Manager&) const;
+    [[nodiscard]] Simulation::Diplomacy::Id GetNumGossipReports(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type) const;
+    void IncrementGossipReports(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id type);
+    bool ExpelFromTerritory(Simulation::Diplomacy::Int territory, Simulation::Diplomacy::Int reason, Simulation::PlotCoord* result = nullptr);
+    bool ExpelFromTile(Simulation::Diplomacy::Int reason, Simulation::PlotCoord tile, Simulation::PlotCoord* result = nullptr);
     void SetCanEnforceBorders(bool value);
-    [[nodiscard]] bool IsEnforcingBorders(Int other) const;
-    void SetBlockedEntry(Int unit, bool blocked);
-    [[nodiscard]] Int GetCurrentDiplomaticYieldModifier(Int yield, Int turn) const;
-    void AddDiplomaticYieldModifier(Int source, Int turns, Int yield, Int amount, bool stack);
-    void RemoveDiplomaticYieldModifier(Int source, Int turns, Int yield, Int amount, bool stack);
-    [[nodiscard]] Int GetCurrentDiplomaticMovementModifier(Int turn) const;
-    void AddDiplomaticMovementModifier(Int source, Int turns, Int amount);
-    [[nodiscard]] Int GetCurrentDiplomaticCombatModifier(bool religious, Int turn) const;
-    void AddDiplomaticCombatModifier(Int source, Int turns, Int amount, bool religious);
-    [[nodiscard]] Int GetYieldPerDelegation(Int yield) const;
-    [[nodiscard]] Int CalculateYieldPerDelegation(Int yield) const;
-    void ChangeYieldPerDelegation(Int amount, Int yield);
-    [[nodiscard]] Int GetYieldPerEmbassy(Int yield) const;
-    [[nodiscard]] Int CalculateYieldPerEmbassy(Int yield) const;
-    void ChangeYieldPerEmbassy(Int amount, Int yield);
+    [[nodiscard]] bool IsEnforcingBorders(Simulation::Diplomacy::Int other) const;
+    void SetBlockedEntry(Simulation::Diplomacy::Int unit, bool blocked);
+    [[nodiscard]] Simulation::Diplomacy::Int GetCurrentDiplomaticYieldModifier(Simulation::Diplomacy::Int yield, Simulation::Diplomacy::Int turn) const;
+    void AddDiplomaticYieldModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int yield, Simulation::Diplomacy::Int amount, bool stack);
+    void RemoveDiplomaticYieldModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int yield, Simulation::Diplomacy::Int amount, bool stack);
+    [[nodiscard]] Simulation::Diplomacy::Int GetCurrentDiplomaticMovementModifier(Simulation::Diplomacy::Int turn) const;
+    void AddDiplomaticMovementModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int amount);
+    [[nodiscard]] Simulation::Diplomacy::Int GetCurrentDiplomaticCombatModifier(bool religious, Simulation::Diplomacy::Int turn) const;
+    void AddDiplomaticCombatModifier(Simulation::Diplomacy::Int source, Simulation::Diplomacy::Int turns, Simulation::Diplomacy::Int amount, bool religious);
+    [[nodiscard]] Simulation::Diplomacy::Int GetYieldPerDelegation(Simulation::Diplomacy::Int yield) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateYieldPerDelegation(Simulation::Diplomacy::Int yield) const;
+    void ChangeYieldPerDelegation(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int yield);
+    [[nodiscard]] Simulation::Diplomacy::Int GetYieldPerEmbassy(Simulation::Diplomacy::Int yield) const;
+    [[nodiscard]] Simulation::Diplomacy::Int CalculateYieldPerEmbassy(Simulation::Diplomacy::Int yield) const;
+    void ChangeYieldPerEmbassy(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int yield);
 
-    void DoTurn(Int turn);
+    void DoTurn(Simulation::Diplomacy::Int turn);
 
 public:
     // XP2 declaration 0x2aa0a90
     void Destruct();
-    void NeverMakePeaceWith(Int recipient, city_transfer::Diplomacy& ai);
+    void NeverMakePeaceWith(Simulation::Diplomacy::Int recipient, GameCore::AI::Diplomatic& ai);
     // XP2 declaration 0x2aaec30
     GameCore::AI::DiplomaticStates GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const;
 };
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Player

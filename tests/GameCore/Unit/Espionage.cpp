@@ -25,9 +25,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::spy_operations;
-namespace init = initialization;
+using namespace Simulation;
+using namespace Simulation::SpyOperations;
+namespace init = Initialization;
 constexpr Hash gain = 0xed72b77d, listen = 0xc70c4768, unit_id = 0x10001;
 constexpr Hash sabotage = 0x09c1ecc1, siphon = 0x223eea54, steal = 0xd8687469, counter = 0x886ffcd1;
 constexpr Hash rocket = 0xc31647e8;
@@ -37,57 +37,57 @@ constexpr Hash scandal = 0x96b7df5a, unrest = 0xa5d4e1a9, neutralize = 0xc08a9ad
 constexpr Hash travel = 0xb2cca377, breach = 0xf4921fdc;
 constexpr PlotCoord away{5, 6};
 constexpr PlotCoord here{6, 6}, invalid{-9999, -9999};
-constexpr NotificationTarget target{1, 1, unit_id};
+constexpr GameCore::Player::ComponentID target{1, 1, unit_id};
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture, ops::Effects {
+struct Fixture : Test::ConstructionFixture, ops::Effects {
     init::GrantPlayer& player = grants.State(1);
-    init::StartingUnit& record = player.units.try_emplace(unit_id, 1, 0, unit_id).first->second;
+    GameCore::Unit::Instance& record = player.units.try_emplace(unit_id, 1, 0, unit_id).first->second;
     ops::Operations& operations = record.operations;
-    movement::Unit& mover = player.movement.units[unit_id];
-    movement::Formation& formation = player.movement.formations[3];
+    Simulation::Movement::Unit& mover = player.movement.units[unit_id];
+    GameCore::Formation::Instance& formation = player.movement.formations[3];
     ops::Context ctx{1, unit_id, 1, -1, 10, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::FormationState group{formation, here, [this](auto) { return &actor; }};
     ops::MoveServices moves{player.movement, *this};
-    ops::Manager actor{mover, operations, &cache, ctx, *this, &group, &moves};
+    GameCore::Unit::Operations::Manager actor{mover, operations, &cache, ctx, *this, &group, &moves};
     TurnUnit turn{mover, record.health, operations};
     UnitStart start;
     UnitStartActor& live = start.actors.try_emplace(unit_id, turn, actor).first->second;
     PlayerPromotions promotions{gameplay, 5, {}, {}};
-    UnitExperience xp{record, record.health, promotions, live.can_promote, live.notify_needed};
+    GameCore::Unit::Experience xp{record, record.health, promotions, live.can_promote, live.notify_needed};
     SpyUnit spy{xp};
-    PlayerEspionage spies{1};
-    unit_operations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen},
+    GameCore::Player::Espionage spies{1};
+    UnitOperations::Definitions definitions{{{ops::skip_hash}, {gain}, {listen},
                                              {sabotage}, {siphon}, {steal}, {counter}, {travel},
                                              {rocket}, {heist}, {recruit}, {scandal}, {unrest}, {neutralize},
                                              {breach}}};
-    c6::spy_operations::Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3, 3, 3, 3, 3}};
+    Simulation::SpyOperations::Types types{definitions, {0, 9, 3, 3, 3, 3, 5, 7, 3, 3, 3, 3, 3, 3, 3}};
     Registry registry{definitions};
     TrainingDistricts training{map, {}};
-    teleport_operations::World placement{world, training};
-    movement::Placement rules{map, formation, player.movement.units, 1, 0};
-    movement::Plot land;
-    diplomacy::Manager sessions;
-    diplomacy::DiplomaticRelations relations{2};
-    diplomacy::PlayerDiplomacy diplomacy[2];
-    contact::Manager contacts{game, relations, sessions, 0};
-    World missions{placement, contacts, types, registry, 10, 3};
-    UnitEspionage& state = missions.units[1].try_emplace(unit_id, spy, types).first->second;
-    plot_yield::DistrictState center{0, true};
+    TeleportOperations::World placement{world, training};
+    GameCore::Rules::Players::Shared::Instance rules{map, formation, player.movement.units, 1, 0};
+    Simulation::Movement::Plot land;
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy diplomacy[2];
+    Contact::Manager contacts{game, relations, sessions, 0};
+    GameCore::Rules::Espionage::Shared::Instance missions{placement, contacts, types, registry, 10, 3};
+    GameCore::Unit::Espionage& state = missions.units[1].try_emplace(unit_id, spy, types).first->second;
+    PlotYield::DistrictState center{0, true};
     DistrictWork district{center, p->index};
     ZoningDefinition zoning[3]{};
-    PlayerDistrictProduction district_owner{zoning, {0, 1, 2}};
-    DistrictProduction districts{district_owner, yields, {&district}};
+    GameCore::Player::Districts district_owner{zoning, {0, 1, 2}};
+    GameCore::City::Districts districts{district_owner, yields, {&district}};
     Id fallout = 0, jumps = 0;
     std::vector<Hash> log, kills;
     std::vector<ops::Event> events;
-    std::vector<Notification> notices;
+    std::vector<GameCore::Reporting::Notification::Instance> notices;
     std::vector<Id> reports;
-    std::function<void(const Notification&)> at_notification{};
+    std::function<void(const GameCore::Reporting::Notification::Instance&)> at_notification{};
 
     Fixture() {
         gameplay.Initialize(917);
@@ -128,7 +128,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         missions.players.emplace(1, spies);
         missions.BindVisibility();
         BindTurnStart(start);
-        spies.notify = [&](Id owner, const Notification& note) {
+        spies.notify = [&](Id owner, const GameCore::Reporting::Notification::Instance& note) {
             check(owner == 1, "notification owner");
             log.push_back(note.type);
             notices.push_back(note);
@@ -140,12 +140,12 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             log.push_back(type);
             reports.push_back(index);
         };
-        missions.kill = [&](Hash operation, ops::Manager& manager) {
+        missions.kill = [&](Hash operation, GameCore::Unit::Operations::Manager& manager) {
             check(&manager == &actor, "kill actor");
             kills.push_back(operation);
         };
-        placement.placement = [&](auto&) -> const movement::Placement& { return rules; };
-        rules.plot = [&](auto) -> const movement::Plot& { return land; };
+        placement.placement = [&](auto&) -> const GameCore::Rules::Players::Shared::Instance& { return rules; };
+        rules.plot = [&](auto) -> const Simulation::Movement::Plot& { return land; };
         auto& effects = moves.ordinary;
         effects.report_move = [&](auto&, auto) { ++jumps; };
         effects.update_sight = [](auto&, auto) {};
@@ -175,13 +175,13 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 };
 
 void rule_component() {
-    components::RuleManager rules;
+    GameCore::Rules::Manager rules;
     rules.Register("ESPIONAGE", {});
     check(!EspionageRules::Get(rules), "no spy rule before creation");
     rules.CreateRules();
     auto* state = EspionageRules::Get(rules);
     check(state == rules.GetRules(0x34668093), "live espionage rule");
-    check(state && state->GetID() == init::MakeHash("ESPIONAGE"), "registered spy rule ID");
+    check(state && state->GetID() == GameCore::Utilities::MakeHash("ESPIONAGE"), "registered spy rule ID");
     state->last_read_version = UINT32_MAX;
     state->InitializePostLoad();
     check(state->last_read_version == UINT32_MAX, "post-load preserves archive version");
@@ -196,31 +196,31 @@ void registration() {
     Fixture f;
     auto& w = f.missions;
     Registry empty{f.definitions};
-    check(SpyGainSources::GetOperationType(empty) == -1 &&
-          SpyListeningPost::GetOperationType(empty) == -1, "unregistered operations");
-    SpyGainSources base_gain(w);
-    SpyListeningPost base_post(w);
-    xp1::SpyGainSources active_gain(w);
-    xp1::SpyListeningPost active_post(w);
-    const SpyBaseHandler& common = active_post;
+    check(GameCore::Unit::Operations::SpyGainSources::GetOperationType(empty) == -1 &&
+          GameCore::Unit::Operations::SpyListeningPost::GetOperationType(empty) == -1, "unregistered operations");
+    GameCore::Unit::Operations::SpyGainSources base_gain(w);
+    GameCore::Unit::Operations::SpyListeningPost base_post(w);
+    GameCore::Unit::Operations::XP1::SpyGainSources active_gain(w);
+    GameCore::Unit::Operations::XP1::SpyListeningPost active_post(w);
+    const GameCore::Unit::Operations::SpyBaseHandler& common = active_post;
     check(&common.world == &w && common.hash == listen && base_gain.hash == gain &&
           base_post.hash == listen && active_gain.hash == gain, "handler construction");
-    check(SpyGainSources::GetOperationHash() == gain && xp1::SpyGainSources::GetOperationHash() == gain &&
-          SpyListeningPost::GetOperationHash() == listen && xp1::SpyListeningPost::GetOperationHash() == listen,
+    check(GameCore::Unit::Operations::SpyGainSources::GetOperationHash() == gain && GameCore::Unit::Operations::XP1::SpyGainSources::GetOperationHash() == gain &&
+          GameCore::Unit::Operations::SpyListeningPost::GetOperationHash() == listen && GameCore::Unit::Operations::XP1::SpyListeningPost::GetOperationHash() == listen,
           "shared hash across overrides");
-    check(SpyGainSources::Create(w)->hash == gain && SpyListeningPost::Create(w)->hash == listen &&
-          xp1::SpyGainSources::Create(w)->hash == gain && xp1::SpyListeningPost::Create(w)->hash == listen,
+    check(GameCore::Unit::Operations::SpyGainSources::Create(w)->hash == gain && GameCore::Unit::Operations::SpyListeningPost::Create(w)->hash == listen &&
+          GameCore::Unit::Operations::XP1::SpyGainSources::Create(w)->hash == gain && GameCore::Unit::Operations::XP1::SpyListeningPost::Create(w)->hash == listen,
           "factories");
-    check(SpyGainSources::Register(empty, w) && SpyListeningPost::Register(empty, w) &&
-          SpyGainSources::GetOperationType(empty) == 1 && SpyListeningPost::GetOperationType(empty) == 2 &&
-          xp1::SpyGainSources::Register(empty, w) && xp1::SpyListeningPost::Register(empty, w) &&
-          xp1::SpyGainSources::GetOperationType(empty) == 1 && xp1::SpyListeningPost::GetOperationType(empty) == 2 &&
-          dynamic_cast<xp1::SpyGainSources*>(empty.GetHandler(1)) &&
-          dynamic_cast<xp1::SpyListeningPost*>(empty.GetHandler(2)), "runtime overrides");
+    check(GameCore::Unit::Operations::SpyGainSources::Register(empty, w) && GameCore::Unit::Operations::SpyListeningPost::Register(empty, w) &&
+          GameCore::Unit::Operations::SpyGainSources::GetOperationType(empty) == 1 && GameCore::Unit::Operations::SpyListeningPost::GetOperationType(empty) == 2 &&
+          GameCore::Unit::Operations::XP1::SpyGainSources::Register(empty, w) && GameCore::Unit::Operations::XP1::SpyListeningPost::Register(empty, w) &&
+          GameCore::Unit::Operations::XP1::SpyGainSources::GetOperationType(empty) == 1 && GameCore::Unit::Operations::XP1::SpyListeningPost::GetOperationType(empty) == 2 &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyGainSources*>(empty.GetHandler(1)) &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyListeningPost*>(empty.GetHandler(2)), "runtime overrides");
     check(f.types.GetIndex(gain) == 1 && f.types.GetTypeIndex(2) == 2 &&
           f.types.GetTypeIndex(77) == -1 && f.types.GetIndex(0xdeadbeef) == -1 &&
           f.types.GetTurns(1) == 9, "definition lookup");
-    std::vector<ops::Node> nodes{{f.order(listen)}, {f.order(gain)}};
+    std::vector<GameCore::Unit::Operations::Node> nodes{{f.order(listen)}, {f.order(gain)}};
     PopFront(nodes);
     check(nodes.size() == 1 && nodes.front().runtime_id == 1, "raw pop shifts");
     PopFront(nodes);
@@ -231,45 +231,45 @@ void registration() {
 void archived_registry() {
     // linux-operation-registry/native-1.json. Unrelated rows have synthetic hashes.
     Fixture f;
-    std::vector<unit_operations::Definition> slots;
+    std::vector<GameCore::Definition::UnitOperation> slots;
     for (Hash i = 0; i < 63; ++i) slots.push_back({0x10000000 + i});
     const std::map<Id, Hash> expected{{39, counter}, {40, rocket}, {41, gain}, {42, heist},
                                      {43, listen}, {44, recruit}, {45, sabotage}, {46, siphon},
                                      {47, steal}, {48, travel}, {57, scandal}, {58, unrest}, {59, neutralize},
                                      {62, breach}};
     for (auto [index, hash] : expected) slots[index].hash = hash;
-    const unit_operations::Definitions rows{std::move(slots)};
-    c6::spy_operations::Types types{rows, std::vector<Id>(63)};
+    const UnitOperations::Definitions rows{std::move(slots)};
+    Simulation::SpyOperations::Types types{rows, std::vector<Id>(63)};
     Registry registry{rows};
     registry.Initialize();
-    World world{f.placement, f.contacts, types, registry, 10, 3};
-    xp1::SpyCounterspy::Register(registry, world);
-    xp1::SpyTravelNewCity::Register(registry, world);
-    xp1::SpyGainSources::Register(registry, world);
-    xp1::SpyListeningPost::Register(registry, world);
-    xp1::SpyDisruptRocketry::Register(registry, world);
-    xp1::SpyGreatWorkHeist::Register(registry, world);
-    xp1::SpyRecruitPartisans::Register(registry, world);
-    xp1::SpySabotageProduction::Register(registry, world);
-    xp1::SpySiphonFunds::Register(registry, world);
-    xp1::SpyStealTechBoost::Register(registry, world);
-    xp1::SpyFabricateScandal::Register(registry, world);
-    xp1::SpyFomentUnrest::Register(registry, world);
-    xp1::SpyNeutralizeGovernor::Register(registry, world);
-    check(c6::spy_operations::xp2::SpyBreachDam::GetOperationType(registry) == -1 &&
-          c6::spy_operations::xp2::SpyBreachDam::Register(registry, world) &&
-          c6::spy_operations::xp2::SpyBreachDam::GetOperationType(registry) == 62 &&
-          dynamic_cast<c6::spy_operations::xp2::SpyBreachDam*>(registry.GetHandler(62)), "archive XP2 Breach Dam handler");
-    check(dynamic_cast<xp1::SpyFabricateScandal*>(registry.GetHandler(57)) &&
-          dynamic_cast<xp1::SpyFomentUnrest*>(registry.GetHandler(58)) &&
-          dynamic_cast<xp1::SpyNeutralizeGovernor*>(registry.GetHandler(59)), "archive XP1 city handlers");
-    check(registry.SlotCount() == 63 && dynamic_cast<xp1::SpyGainSources*>(registry.GetHandler(41)) &&
-          dynamic_cast<xp1::SpyListeningPost*>(registry.GetHandler(43)), "archive slot and vtable identities");
-    check(dynamic_cast<xp1::SpyCounterspy*>(registry.GetHandler(39)) &&
-          dynamic_cast<xp1::SpyTravelNewCity*>(registry.GetHandler(48)), "archive assignment identities");
-    check(dynamic_cast<xp1::SpyDisruptRocketry*>(registry.GetHandler(40)) &&
-          dynamic_cast<xp1::SpyGreatWorkHeist*>(registry.GetHandler(42)) &&
-          dynamic_cast<xp1::SpyRecruitPartisans*>(registry.GetHandler(44)), "archive XP1 district handlers");
+    GameCore::Rules::Espionage::Shared::Instance world{f.placement, f.contacts, types, registry, 10, 3};
+    GameCore::Unit::Operations::XP1::SpyCounterspy::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyTravelNewCity::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyGainSources::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyListeningPost::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyDisruptRocketry::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyGreatWorkHeist::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyRecruitPartisans::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpySabotageProduction::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpySiphonFunds::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyStealTechBoost::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyFabricateScandal::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyFomentUnrest::Register(registry, world);
+    GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor::Register(registry, world);
+    check(GameCore::Unit::Operations::XP2::SpyBreachDam::GetOperationType(registry) == -1 &&
+          GameCore::Unit::Operations::XP2::SpyBreachDam::Register(registry, world) &&
+          GameCore::Unit::Operations::XP2::SpyBreachDam::GetOperationType(registry) == 62 &&
+          dynamic_cast<GameCore::Unit::Operations::XP2::SpyBreachDam*>(registry.GetHandler(62)), "archive XP2 Breach Dam handler");
+    check(dynamic_cast<GameCore::Unit::Operations::XP1::SpyFabricateScandal*>(registry.GetHandler(57)) &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyFomentUnrest*>(registry.GetHandler(58)) &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor*>(registry.GetHandler(59)), "archive XP1 city handlers");
+    check(registry.SlotCount() == 63 && dynamic_cast<GameCore::Unit::Operations::XP1::SpyGainSources*>(registry.GetHandler(41)) &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyListeningPost*>(registry.GetHandler(43)), "archive slot and vtable identities");
+    check(dynamic_cast<GameCore::Unit::Operations::XP1::SpyCounterspy*>(registry.GetHandler(39)) &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyTravelNewCity*>(registry.GetHandler(48)), "archive assignment identities");
+    check(dynamic_cast<GameCore::Unit::Operations::XP1::SpyDisruptRocketry*>(registry.GetHandler(40)) &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyGreatWorkHeist*>(registry.GetHandler(42)) &&
+          dynamic_cast<GameCore::Unit::Operations::XP1::SpyRecruitPartisans*>(registry.GetHandler(44)), "archive XP1 district handlers");
     for (auto [index, hash] : expected) {
         const auto* handler = registry.GetHandler(index);
         const auto params = handler->MakeParameters();
@@ -308,8 +308,8 @@ void unit_state() {
 void timing() {
     Fixture f;
     auto& state = f.state;
-    SpyGainSources sources(f.missions);
-    SpyListeningPost post(f.missions);
+    GameCore::Unit::Operations::SpyGainSources sources(f.missions);
+    GameCore::Unit::Operations::SpyListeningPost post(f.missions);
     check(!f.missions.GetTimeToComplete(66, f.actor) && sources.GetTimeToComplete(f.actor) == 9 &&
           post.GetTimeToComplete(f.actor) == 3, "missing and unmodified durations");
     state.AddEspionageTimeReduction(gain, 5);
@@ -336,7 +336,7 @@ void timing() {
 void history() {
     Fixture f;
     auto& p = f.spies;
-    MissionHistoryRecord row;
+    GameCore::Player::MissionHistoryRecord row;
     check(row.name == -1 && row.operation == -1 && row.city == 0 && row.target == -1 &&
           row.plot == -1 && row.turn == -1 && row.result == -1 && row.escape_result == -1 &&
           row.level == 1 && row.extra == -1, "mission defaults");
@@ -358,10 +358,10 @@ void history() {
 void eligibility() {
     Fixture f;
     auto& w = f.missions;
-    SpyGainSources shared_gain(w);
-    SpyListeningPost shared_post(w);
-    xp1::SpyGainSources sources(w);
-    xp1::SpyListeningPost post(w);
+    GameCore::Unit::Operations::SpyGainSources shared_gain(w);
+    GameCore::Unit::Operations::SpyListeningPost shared_post(w);
+    GameCore::Unit::Operations::XP1::SpyGainSources sources(w);
+    GameCore::Unit::Operations::XP1::SpyListeningPost post(w);
     const auto a = f.order(gain);
     const auto b = f.order(listen);
     const auto allowed = [&](bool first, bool second) {
@@ -392,7 +392,7 @@ void eligibility() {
     f.relations.SetIsAllied(1, 0, 0, 10);
     allowed(false, false);
     f.relations.SetIsAllied(1, 0, -1, -1);
-    f.config.slots[0].level = contact::minor;
+    f.config.slots[0].level = Contact::minor;
     allowed(false, false);
     check(shared_gain.CanStart(f.actor, a, here, true) && shared_post.CanStart(f.actor, b, here, false),
           "shared handlers allow minors");
@@ -444,9 +444,9 @@ void spy_visibility() {
     PopFront(f.operations.queue);
     check(w.GetSpyingOnLevel(1, 0) == 2 && w.GetSpyNameIndex(1, 0) == 38 &&
           !w.GetSpyingOnLevel(1, 1), "queue alone grants visibility");
-    gossip::Manager records{f.contacts};
+    GameCore::Game::Gossip::Manager records{f.contacts};
     records.spies = &w;
-    gossip::TurnVisibility row;
+    GameCore::Game::Gossip::TurnVisibility row;
     row.SetViewingPlayer(1);
     row.SetViewedPlayer(0);
     row.SetSource(5);
@@ -458,7 +458,7 @@ void spy_visibility() {
     second.operations = f.operations;
     second.citizen_name = 12;
     bool ready = false, notify = false;
-    UnitExperience xp{second, second.health, f.promotions, ready, notify};
+    GameCore::Unit::Experience xp{second, second.health, f.promotions, ready, notify};
     xp.level = 4;
     SpyUnit spy{xp};
     w.units.at(1).try_emplace(second.id, spy, f.types);
@@ -476,8 +476,8 @@ void spy_visibility() {
 
 void gain_handler() {
     Fixture f;
-    SpyGainSources handler(f.missions);
-    const ops::Node node{f.order(gain)};
+    GameCore::Unit::Operations::SpyGainSources handler(f.missions);
+    const GameCore::Unit::Operations::Node node{f.order(gain)};
     f.operations.queue.push_back(node);
     ops::StartData start;
     handler.Start(f.actor, node, start);
@@ -510,8 +510,8 @@ void gain_handler() {
 
 void post_handler() {
     Fixture f;
-    SpyListeningPost handler(f.missions);
-    const ops::Node node{f.order(listen)};
+    GameCore::Unit::Operations::SpyListeningPost handler(f.missions);
+    const GameCore::Unit::Operations::Node node{f.order(listen)};
     f.operations.queue.push_back(node);
     ops::StartData start;
     handler.Start(f.actor, node, start);
@@ -586,7 +586,7 @@ void queued() {
     f.start.TurnStartCheck(unit_id);
     check(f.spies.sources.empty() && f.operations.queue.size() == 1, "not due yet");
     f.ctx.turn = 19;
-    f.at_notification = [&](const Notification& note) {
+    f.at_notification = [&](const GameCore::Reporting::Notification::Instance& note) {
         check(note.type == 0xb0314391 && f.mover.activity == ops::awake &&
               f.operations.espionage_operation == 1 && f.spies.IsCityWithSources(f.city.key),
               "sources and awake precede notification, reset follows");
@@ -605,7 +605,7 @@ void queued() {
     f.ctx.turn = 22;
     f.start.TurnStartCheck(unit_id);
     check(f.state.end_turn == 23, "listening post has no alliance abort check");
-    f.at_notification = [&](const Notification& note) {
+    f.at_notification = [&](const GameCore::Reporting::Notification::Instance& note) {
         check(note.target == target && f.operations.queue.size() == 1 && f.state.end_turn == 23 &&
               f.diplomacy[1].GetVisibilityOn(0) == 2, "post notification before clearing");
     };
@@ -631,7 +631,7 @@ void interrupted() {
     f.ctx.turn = 11;
     f.start.TurnStartCheck(unit_id);
     check(f.spies.sources.empty() && f.operations.queue.empty() && f.jumps == 2 &&
-          f.notices.size() == 1 && f.notices.front().type == PlayerEspionage::mission_aborted,
+          f.notices.size() == 1 && f.notices.front().type == GameCore::Player::Espionage::mission_aborted,
           "alliance abort, then queue deactivation also jumps");
     Fixture post;
     post.actor.Execute(post.order(listen));
@@ -650,38 +650,38 @@ void interrupted() {
           "turn-start success also pops the shifted next order");
 }
 
-struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
+struct DistrictFixture : Fixture, Combat::HealthEffects, CityEndEffects {
     using Id = init::Id;
     Id plot_id = map.GetPlotIndex(away);
-    plot_yield::DistrictState zone{1, true};
+    PlotYield::DistrictState zone{1, true};
     DistrictWork work{zone, plot_id};
     PillageEffects pillage{map};
     ResourceClimate resources{};
-    climate::Manager climate{resources, &yields};
-    random_events::Manager disasters{climate};
-    world::RandomEvents disaster_state{};
-    unit_lifetime::Manager lifetime{cities};
-    disaster_damage::Manager damage{disasters, disaster_state, builder, lifetime, *this, *this};
-    PlayerEspionage defender{0};
-    elimination::Captivity prisoners;
-    CityGold gold{7 * 256 + 255};
+    GameCore::Game::Climate::Manager climate{resources, &yields};
+    Simulation::RandomEvents::Manager disasters{climate};
+    World::RandomEvents disaster_state{};
+    GameCore::Unit::Manager lifetime{cities};
+    GameCore::Game::RandomEvents damage{disasters, disaster_state, builder, lifetime, *this, *this};
+    GameCore::Player::Espionage defender{0};
+    Elimination::Captivity prisoners;
+    GameCore::City::Gold gold{7 * 256 + 255};
     PromotionUnitType promotion_type[1]{{0, 0}};
-    std::vector<Notification> enemy_notices;
+    std::vector<GameCore::Reporting::Notification::Instance> enemy_notices;
     std::vector<Id> pillaged, boosted;
     std::vector<Hash> signals, casualties;
     Id incursions = 0;
     bool detected = false;
 
-    relics::Rules art_rules{-1, {}, {{4}, {5}}, {{7, 5}}};
-    relics::Culture art{gameplay, art_rules};
+    Relics::Rules art_rules{-1, {}, {{4}, {5}}, {{7, 5}}};
+    Relics::Culture art{gameplay, art_rules};
     City home_city{1, 0};
-    CityBuildings home_buildings;
-    identity::CulturalIdentity home{home_city, 1, {4, 6}};
-    relics::Buildings gallery{city.identity, city.buildings, {{1, {{7, 1}}}, {3, {{7, 3}}},
+    GameCore::City::Buildings home_buildings;
+    GameCore::City::CulturalIdentity home{home_city, 1, {4, 6}};
+    Relics::Buildings gallery{city.identity, city.buildings, {{1, {{7, 1}}}, {3, {{7, 3}}},
                                                              {0, {{8, 0}, {7}, {7, 2}}}}};
-    relics::Buildings vault{home, home_buildings, {{0, {{7}}}}};
-    relics::Player source{grants.State(0).religion, map, art, {&gallery, 1}};
-    relics::Player recipient{player.religion, map, art, {&vault, 1}};
+    Relics::Buildings vault{home, home_buildings, {{0, {{7}}}}};
+    Relics::Player source{grants.State(0).religion, map, art, {&gallery, 1}};
+    Relics::Player recipient{player.religion, map, art, {&vault, 1}};
 
     DistrictFixture() {
         art.works = {{0, 0, "", 1}, {1, 0, "", 2}, {1, 0, "", 3}, {1, 0, "", 4}};
@@ -702,9 +702,9 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
         relations.sources[0].techs = &other.techs;
         relations.sources[1].techs = &player.techs;
         relations.critical_techs = {1, 2};
-        player.research_effects.boost = [&](research::BoostReport event, Id tech, Id, Id source) {
+        player.research_effects.boost = [&](Research::BoostReport event, Id tech, Id, Id source) {
             check(source == 4, "spy Eureka source");
-            if (event == research::BoostReport::triggered) boosted.push_back(tech);
+            if (event == Research::BoostReport::triggered) boosted.push_back(tech);
         };
         auto& site = yields.plots.at(plot_id);
         site.owner = 0;
@@ -755,15 +755,15 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
                   "captor and off-map lists before destruction");
             cities.DelayedDestroy(&victim.experience.unit);
         };
-        defender.notify = [&](Id owner, const Notification& note) {
+        defender.notify = [&](Id owner, const GameCore::Reporting::Notification::Instance& note) {
             check(owner == 0, "target notification recipient");
             enemy_notices.push_back(note);
         };
         for (auto op : {rocket, heist, recruit, sabotage, siphon, steal, breach}) types.missions[op] = {1, 13, 1, 2, 1};
-        check(dynamic_cast<xp1::SpySabotageProduction*>(registry.GetHandlerFromHash(sabotage)) &&
-              dynamic_cast<xp1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
-              dynamic_cast<xp1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)) &&
-              dynamic_cast<c6::spy_operations::xp2::SpyBreachDam*>(registry.GetHandlerFromHash(breach)),
+        check(dynamic_cast<GameCore::Unit::Operations::XP1::SpySabotageProduction*>(registry.GetHandlerFromHash(sabotage)) &&
+              dynamic_cast<GameCore::Unit::Operations::XP1::SpySiphonFunds*>(registry.GetHandlerFromHash(siphon)) &&
+              dynamic_cast<GameCore::Unit::Operations::XP1::SpyStealTechBoost*>(registry.GetHandlerFromHash(steal)) &&
+              dynamic_cast<GameCore::Unit::Operations::XP2::SpyBreachDam*>(registry.GetHandlerFromHash(breach)),
               "shared registry installs district mission handlers");
         registry.Bind(ctx);
     }
@@ -785,11 +785,11 @@ struct DistrictFixture : Fixture, combat::HealthEffects, CityEndEffects {
               gameplay.GetCallCount() == 1, "mission resolved through unit activation");
     }
 
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
-    void Kill(combat::MeleeUnit&, bool, Id) override {}
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
+    void Kill(Combat::MeleeUnit&, bool, Id) override {}
     void StartDestroy(Hash, Id) override {}
     std::span<const Hash> DistrictOrder(Hash) const override { return {}; }
     TurnDistrict* FindDistrict(Id, Hash) override { return nullptr; }
@@ -808,7 +808,7 @@ struct ZombieFixture : DistrictFixture {
     struct Properties : GameCore::Definition::IProperties {
         void chance(Id value) {
             if (!m_pkProperties) m_pkProperties = std::make_unique<GameCore::Definition::PropertyMap>(nullptr);
-            m_pkProperties->SetVariant(init::MakeHash("SPY_OPERATION_CHANCE_TO_SPAWN_ZOMBIE"), value);
+            m_pkProperties->SetVariant(GameCore::Utilities::MakeHash("SPY_OPERATION_CHANCE_TO_SPAWN_ZOMBIE"), value);
         }
     };
     GameCore::Definition::District target_district;
@@ -824,7 +824,7 @@ struct ZombieFixture : DistrictFixture {
         registry.Uninitialize();
         props->chance(50);
         target_district.SetCollectionIndex(0);
-        unit_operations::Definition row{zombify, true};
+        GameCore::Definition::UnitOperation row{zombify, true};
         row.SetTargetDistrictReference(&target_district);
         row.SetBaseProbability(15);
         row.SetLevelProbChange(1);
@@ -832,14 +832,14 @@ struct ZombieFixture : DistrictFixture {
         row.SetEnemyLevelProbChange(1);
         row.SetTurns(8);
         row.definition_properties = props;
-        definitions = unit_operations::Definitions({{ops::skip_hash}, {counter}, row});
+        definitions = UnitOperations::Definitions({{ops::skip_hash}, {counter}, row});
         types.turns.clear();
         registry.Initialize();
         registry.RegisterAvailable({.spies = &missions});
         registry.Bind(ctx);
         city.citizens.Initialize(city, 6);
-        grants.types[1] = {.hash = init::MakeHash("UNIT_MODE_ZOMBIE"), .base_moves = 2, .combat = 20};
-        grants.plot = [](const auto&, const Map::Plot&) { return init::PlacementPlot{.terrain = 0, .revealed = true}; };
+        grants.types[1] = {.hash = GameCore::Utilities::MakeHash("UNIT_MODE_ZOMBIE"), .base_moves = 2, .combat = 20};
+        grants.plot = [](const auto&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{.terrain = 0, .revealed = true}; };
         game.lists.barbarians = {2, 3};
     }
 };
@@ -852,7 +852,7 @@ void zombify_handler() {
           SpyZombify::GetOperationType(registry) == 2 && dynamic_cast<SpyZombify*>(f.registry.GetHandler(2)),
           "Zombify registered through spy world");
     const auto request = f.order(zombify);
-    const ops::Node node{request};
+    const GameCore::Unit::Operations::Node node{request};
     auto can = [&] { return handler.CanStart(f.actor, request, here, true); };
     check(!handler.CanStart(nullptr, request, here, false) && !handler.CanStart(f.actor, request, away, false) &&
           !handler.CanStart(f.actor, request, invalid, false) && can(), "foreign city and valid spy");
@@ -864,7 +864,7 @@ void zombify_handler() {
     f.relations.SetIsAllied(0, 1, -1, -1);
     f.state.SetOperation(zombify);
     f.fallout = 3;
-    f.config.slots[0].level = contact::minor;
+    f.config.slots[0].level = Contact::minor;
     std::vector<Hash> targets;
     f.missions.target_plots = &targets;
     check(can() && targets == std::vector<Hash>{Hash(f.p->index)}, "busy, fallout and minor allowed");
@@ -895,13 +895,13 @@ void zombify_outcomes() {
         ZombieFixture f;
         const bool minor = i == 6;
         const auto result = minor ? 0 : i;
-        if (minor) f.config.slots[0].level = contact::minor;
+        if (minor) f.config.slots[0].level = Contact::minor;
         f.gameplay.Initialize(seeds[minor ? 1 : i]);
         f.city.citizens.plots[0].ordinary = 1;
         f.city.citizens.plots[3].forced = 2;
         f.city.citizens.plots[7].ordinary = 1;
         std::vector<init::GrantStep> creation;
-        f.grants.dispatch = [&](init::GrantStep step, Id owner, init::StartingUnit* unit, Id) {
+        f.grants.dispatch = [&](init::GrantStep step, Id owner, GameCore::Unit::Instance* unit, Id) {
             if (step != init::GrantStep::game_unit && step != init::GrantStep::player_unit) return;
             check(owner == 2 && unit && unit->type == 1 && f.notices.empty(), "created before success notice");
             creation.push_back(step);
@@ -937,7 +937,7 @@ void zombify_outcomes() {
         // After the result draw, rolls are 10/15/62 or 50/37/39. Equality fails.
         auto it = roster.units.begin();
         for (int index : {result == 4 ? 0 : 3, result == 4 ? 3 : 7}) {
-            const auto* plot = found_city::CityHexspace::GetPlotFromCityIndex(f.map, f.city, index);
+            const auto* plot = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.city, index);
             check(it->second.type == 1 && it->second.operations.location == plot->location,
                   "one roll per worked city index, including center");
             ++it;
@@ -957,13 +957,13 @@ void zombify_spawn() {
     f.handler.SpawnSomeZombies(&f.actor);
     check(!f.gameplay.GetCallCount(), "invalid actor, chance and missing barbarian skip draw");
     f.game.lists.barbarians = {2};
-    f.grants.plot = [](const auto&, const Map::Plot& p) {
+    f.grants.plot = [](const auto&, const GameCore::Map::IInstance::Plot& p) {
         return init::PlacementPlot{.terrain = 0, .impassable = p.location == here, .revealed = p.location == away};
     };
     f.handler.SpawnSomeZombies(&f.actor);
     check(f.gameplay.GetCallCount() == 1 && f.grants.players.at(2).units.begin()->second.operations.location == away,
           "invalid worked tile relocates to alternate");
-    f.grants.plot = [](const auto&, const Map::Plot&) {
+    f.grants.plot = [](const auto&, const GameCore::Map::IInstance::Plot&) {
         return init::PlacementPlot{.terrain = 0, .impassable = true};
     };
     f.handler.SpawnSomeZombies(&f.actor);
@@ -974,28 +974,28 @@ void zombify_spawn() {
     f.state.SetOperation(zombify);
     f.state.SetOperationEndTurn(18);
     f.gameplay.Initialize(2);
-    check(f.handler.TurnStartCheck(&f.actor) && f.notices.front().type == PlayerEspionage::mission_aborted &&
+    check(f.handler.TurnStartCheck(&f.actor) && f.notices.front().type == GameCore::Player::Espionage::mission_aborted &&
           f.spies.history.size() == 1 && f.spies.history.front().result == 3 && f.gameplay.GetCallCount() == 1,
           "alliance abort resets deadline and falls through to resolution");
 }
 
 struct CityMissionFixture : DistrictFixture {
-    identity::Player people[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 3}, {{}, 4}};
-    const identity::CulturalIdentity* identities[1]{&city.identity};
-    identity::Context context{&map, people, identities};
-    governors::Rules rules;
-    governors::Site site{city.key.id, city.identity};
-    governors::Governors governor{people[0], context, rules, {&site, 1}};
-    governors::Governors friendly{people[1], context, rules, {&site, 1}};
-    governors::Governors foreign{people[2], context, rules, {&site, 1}};
-    diplomacy::DiplomaticRelations envoy_relations{5};
-    diplomacy::PlayerDiplomacy envoy_diplomacy[5];
-    influence::EnvoyOrders envoys{envoy_relations};
-    influence::PlayerInfluence influence[5];
-    dismissal_commands::Player levy[5];
-    PlayerEspionage rival{2};
-    influence::EnvoyPlayer& recipient_envoys = envoys.players.emplace(0,
-        influence::EnvoyPlayer{influence[0], levy[0], influence::Kind::minor}).first->second;
+    GameCore::Player::CulturalIdentity people[5]{{{}, 0}, {{}, 1}, {{}, 2}, {{}, 3}, {{}, 4}};
+    const GameCore::City::CulturalIdentity* identities[1]{&city.identity};
+    Identity::Context context{&map, people, identities};
+    Governors::Rules rules;
+    Governors::Site site{city.key.id, city.identity};
+    GameCore::Player::Governors governor{people[0], context, rules, {&site, 1}};
+    GameCore::Player::Governors friendly{people[1], context, rules, {&site, 1}};
+    GameCore::Player::Governors foreign{people[2], context, rules, {&site, 1}};
+    GameCore::Game::DiplomaticRelations envoy_relations{5};
+    GameCore::Player::Diplomacy envoy_diplomacy[5];
+    Influence::EnvoyOrders envoys{envoy_relations};
+    GameCore::Player::Influence influence[5];
+    DismissalCommands::Player levy[5];
+    GameCore::Player::Espionage rival{2};
+    Influence::EnvoyPlayer& recipient_envoys = envoys.players.emplace(0,
+        Influence::EnvoyPlayer{influence[0], levy[0], Influence::Kind::minor}).first->second;
     std::array<Id, 64>& received = recipient_envoys.received;
     std::vector<std::pair<Id, Id>> changes;
     std::vector<Hash> order_log;
@@ -1015,8 +1015,8 @@ struct CityMissionFixture : DistrictFixture {
         for (Id i = 0; i < 5; ++i) {
             envoy_diplomacy[i].player = i;
             envoy_relations.players[i] = &envoy_diplomacy[i];
-            levy[i].level = influence::CivilizationLevel{i != 0, i == 0};
-            if (i) envoys.players.emplace(i, influence::EnvoyPlayer{influence[i], levy[i], influence::Kind::major});
+            levy[i].level = Influence::CivilizationLevel{i != 0, i == 0};
+            if (i) envoys.players.emplace(i, Influence::EnvoyPlayer{influence[i], levy[i], Influence::Kind::major});
         }
         envoys.alive = {0, 1, 2};
         envoys.signals.received = [&](Id target, Id sender, Id delta) {
@@ -1034,8 +1034,8 @@ struct CityMissionFixture : DistrictFixture {
             order_log.push_back(hash);
             detected = discovered;
         };
-        at_notification = [&](const Notification& note) { order_log.push_back(note.type); };
-        auto lost = [&](Id, const Notification& note) {
+        at_notification = [&](const GameCore::Reporting::Notification::Instance& note) { order_log.push_back(note.type); };
+        auto lost = [&](Id, const GameCore::Reporting::Notification::Instance& note) {
             order_log.push_back(note.type);
             enemy_notices.push_back(note);
         };
@@ -1043,7 +1043,7 @@ struct CityMissionFixture : DistrictFixture {
         defender.notify = lost;
         game.lists.majors = {1, 2};
         if (operation == scandal) {
-            config.slots[0].level = contact::minor;
+            config.slots[0].level = Contact::minor;
             people[0].major = false;
             people[0].minor = true;
         }
@@ -1072,7 +1072,7 @@ void city_handler(Hash operation, Id index) {
           Handler::Register(registry, f.missions) && Handler::GetOperationType(registry) == index &&
           dynamic_cast<Handler*>(registry.GetHandler(index)), "city operation registration");
     const auto request = f.order(operation);
-    const ops::Node node{request};
+    const GameCore::Unit::Operations::Node node{request};
     auto can = [&](bool preview) { return handler.CanStart(f.actor, request, here, preview); };
     check(!handler.CanStart(nullptr, request, here, false) && !handler.CanStart(f.actor, request, invalid, false) &&
           !handler.CanStart(f.actor, request, away, true) && can(false) && can(true), "foreign city query");
@@ -1082,9 +1082,9 @@ void city_handler(Hash operation, Id index) {
     f.state.SetOperation(gain);
     check(!can(true), "busy spy rejected in preview");
     f.state.SetOperation(UINT32_MAX);
-    f.config.slots[0].level = operation == scandal ? init::major : contact::minor;
+    f.config.slots[0].level = operation == scandal ? init::major : Contact::minor;
     check(!can(false), "target level");
-    f.config.slots[0].level = operation == scandal ? contact::minor : init::major;
+    f.config.slots[0].level = operation == scandal ? Contact::minor : init::major;
     f.relations.SetIsAllied(1, 0, 0, 10);
     check(can(true) == (operation == scandal), "alliance rule");
     f.relations.SetIsAllied(1, 0, -1, -1);
@@ -1126,8 +1126,8 @@ void city_handler(Hash operation, Id index) {
 
 void envoy_distribution() {
     CityMissionFixture f(scandal);
-    xp1::SpyFabricateScandal handler(f.missions);
-    const xp1::SpyFabricateScandal::PlayerEnvoyRecord row{4, 3, 2};
+    GameCore::Unit::Operations::XP1::SpyFabricateScandal handler(f.missions);
+    const GameCore::Unit::Operations::XP1::SpyFabricateScandal::PlayerEnvoyRecord row{4, 3, 2};
     check(row.GetEnvoys() == 1, "effective holding after pending removal");
     f.game.lists.majors = {1, 2, 3, 4};
     f.envoys.alive = {0, 1, 2, 3, 4};
@@ -1154,7 +1154,7 @@ void envoy_distribution() {
 
 void scandal_effects() {
     CityMissionFixture f(scandal);
-    xp1::SpyFabricateScandal handler(f.missions);
+    GameCore::Unit::Operations::XP1::SpyFabricateScandal handler(f.missions);
     auto& p = f.envoys.players.at(0);
     f.received[2] = 0;
     p.virtual_tokens[2] = 3;
@@ -1175,13 +1175,13 @@ void scandal_effects() {
     f.state.SetOperation(scandal);
     f.state.end_turn = 30;
     check(handler.TurnStartCheck(&f.actor) && !f.state.end_turn &&
-          f.notices.back().type == PlayerEspionage::mission_aborted && f.spies.history.empty(),
+          f.notices.back().type == GameCore::Player::Espionage::mission_aborted && f.spies.history.empty(),
           "loss of last envoy aborts early");
 }
 
 void unrest_effects() {
     CityMissionFixture f(unrest);
-    xp1::SpyFomentUnrest handler(f.missions);
+    GameCore::Unit::Operations::XP1::SpyFomentUnrest handler(f.missions);
     handler.ResolveFomentUnrest(f.actor, nullptr);
     handler.ResolveFomentUnrest(f.actor, &f.city);
     auto& identity = f.city.identity;
@@ -1205,7 +1205,7 @@ void unrest_effects() {
 
 void neutralization_effects() {
     CityMissionFixture f(neutralize);
-    xp1::SpyNeutralizeGovernor handler(f.missions);
+    GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor handler(f.missions);
     auto& g = f.governor.instances.at(0);
     g.neutralized = 2;
     f.grants.economic = Economic{150};
@@ -1214,15 +1214,15 @@ void neutralization_effects() {
           handler.NeutralizeGovernor(&f.city, f.actor, 0) == &g && g.assigned == f.city.key,
           "speed scales the sum, nonpositive duration preserves assignment");
     f.governor.events.signal = [&](auto signal, const auto& instance, auto*, Id) {
-        check(signal == governors::Signal::removed && instance.neutralized == 2, "unassign before duration");
+        check(signal == Governors::Signal::removed && instance.neutralized == 2, "unassign before duration");
     };
     check(handler.NeutralizeGovernor(&f.city, f.actor, 10) == &g && !handler.GetEnemyGovernor(&f.city) &&
-          g.neutralized == 12 && g.assigned == governors::unassigned &&
+          g.neutralized == 12 && g.assigned == Governors::unassigned &&
           !handler.NeutralizeGovernor(&f.city, f.actor, 4), "add duration to former governor");
     f.state.SetOperation(neutralize);
     f.state.end_turn = 30;
     check(handler.TurnStartCheck(&f.actor) && !f.state.end_turn && !f.gameplay.GetCallCount() &&
-          f.notices.back().type == PlayerEspionage::mission_aborted, "governor disappeared early");
+          f.notices.back().type == GameCore::Player::Espionage::mission_aborted, "governor disappeared early");
 }
 
 void city_outcomes() {
@@ -1253,8 +1253,8 @@ void city_outcomes() {
             const Hash loss = op == scandal ? 0x26235ad5 : op == unrest ? 0xf93b5168 : 0xe143d966;
             std::vector<Hash> expected{op, own, loss};
             if (detected) {
-                expected.push_back(PlayerEspionage::escape_route);
-                expected.push_back(PlayerEspionage::dragnet_priority);
+                expected.push_back(GameCore::Player::Espionage::escape_route);
+                expected.push_back(GameCore::Player::Espionage::dragnet_priority);
             }
             check(f.order_log == expected && f.notices.front().target == target &&
                   f.enemy_notices.front().location == here, "signal and notifications precede escape");
@@ -1274,9 +1274,9 @@ void city_outcomes() {
         for (Id i = 0; i < 4; ++i) {
             CityMissionFixture f(op);
             f.gameplay.Initialize(seeds[i]);
-            if (op == scandal) xp1::SpyFabricateScandal(f.missions).ResolveOperation(f.actor);
-            if (op == unrest) xp1::SpyFomentUnrest(f.missions).ResolveOperation(f.actor);
-            if (op == neutralize) xp1::SpyNeutralizeGovernor(f.missions).ResolveOperation(f.actor);
+            if (op == scandal) GameCore::Unit::Operations::XP1::SpyFabricateScandal(f.missions).ResolveOperation(f.actor);
+            if (op == unrest) GameCore::Unit::Operations::XP1::SpyFomentUnrest(f.missions).ResolveOperation(f.actor);
+            if (op == neutralize) GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor(f.missions).ResolveOperation(f.actor);
             const Id result = op == scandal && i == 1 ? 0 : i;
             check(f.spies.history.front().result == result && f.prisoners.spies.size() == (result == 1) &&
                   f.operations.IsDelayedDeath() == (i < 2) && f.state.escaping == (i == 2) &&
@@ -1289,7 +1289,7 @@ void city_outcomes() {
     f.gameplay.Initialize(3);
     f.envoys.alive.push_back(3);
     f.game.lists.majors.push_back(3);
-    governors::Governors third{f.people[3], f.context, f.rules, {&f.site, 1}};
+    GameCore::Player::Governors third{f.people[3], f.context, f.rules, {&f.site, 1}};
     f.missions.governors.emplace(3, third);
     f.received[3] = 4;
     f.missions.city_rules.level_envoys = 0;
@@ -1297,13 +1297,13 @@ void city_outcomes() {
         check(player == 3 && delta == -1 && !f.foreign.GetAssignedGovernor(f.city.key) &&
               f.gameplay.GetCallCount() == 2, "governor removal and both draws precede envoy updates");
     };
-    PlayerEspionage rival{3};
+    GameCore::Player::Espionage rival{3};
     f.missions.players.emplace(3, rival);
-    rival.notify = [&](Id player, const Notification& note) {
+    rival.notify = [&](Id player, const GameCore::Reporting::Notification::Instance& note) {
         check(player == 3 && note.type == 0x26235ad5, "affected envoy owner notified");
         f.order_log.push_back(note.type);
     };
-    xp1::SpyFabricateScandal(f.missions).ResolveOperation(f.actor);
+    GameCore::Unit::Operations::XP1::SpyFabricateScandal(f.missions).ResolveOperation(f.actor);
     check(f.received[3] == 3 && f.received[2] == 4 && f.enemy_notices.empty() &&
           f.order_log == std::vector<Hash>{scandal, 0xb8d11e4b, 0x26235ad5} &&
           f.gameplay.GetSeed() == 465823161 && f.gameplay.GetCallCount() == 2,
@@ -1323,7 +1323,7 @@ void district_handler(Hash operation, Id index) {
           Active::GetOperationType(registry) == index && dynamic_cast<Active*>(registry.GetHandler(index)),
           "district operation registration");
     const auto request = f.order(operation);
-    const ops::Node node{request};
+    const GameCore::Unit::Operations::Node node{request};
     check(!base.CanStart(nullptr, request, here, true) && !active.CanStart(nullptr, request, here, false) &&
           !active.CanStart(f.actor, request, invalid, false) &&
           base.CanStart(f.actor, request, here, false) && active.CanStart(f.actor, request, here, false),
@@ -1332,7 +1332,7 @@ void district_handler(Hash operation, Id index) {
     check(base.CanStart(f.actor, request, here, false) && !active.CanStart(f.actor, request, here, true),
           "only active handler checks idle");
     f.state.SetOperation(UINT32_MAX);
-    f.config.slots[0].level = contact::minor;
+    f.config.slots[0].level = Contact::minor;
     check(base.CanStart(f.actor, request, here, false) && !active.CanStart(f.actor, request, here, false),
           "minor excluded in XP1");
     f.config.slots[0].level = init::major;
@@ -1408,25 +1408,25 @@ void unit_modifiers() {
     check(spy.bonuses.size() == 3 && spy.bonuses.front().amount == -3 &&
           spy.GetEspionageBonus(4, false) == 8 && spy.bonuses.back().operation == 5,
           "remove subtracts from all matching rows, discards zeros and preserves order");
-    AdjustSpyOperationChance chance;
+    GameEffects::Effects::AdjustSpyOperationChance chance;
     check(chance.Initialize() && chance.operation == UINT32_MAX && chance.offensive &&
           chance.Apply(spy) && spy.bonuses.back().operation == -1 && chance.Remove(spy) &&
           spy.bonuses.size() == 3, "missing operation and zero amount");
     check(chance.Initialize(siphon, -257, false) && chance.Apply(spy) && spy.GetEspionageBonus(4, false) == 6 &&
           chance.Remove(spy) && spy.GetEspionageBonus(4, false) == 8, "defensive chance");
-    AdjustSpyOperationTime time;
+    GameEffects::Effects::AdjustSpyOperationTime time;
     check(time.Initialize(gain, 50 * 256 + 1) && time.Apply(spy) &&
           f.missions.GetTimeToComplete(listen, f.actor) == 1 &&
           f.missions.GetTimeToComplete(gain, f.actor) == 9 && time.Remove(spy) && spy.reductions.empty(),
           "reduction on the first different operation affects live duration");
-    unit_operations::Definitions defs{{{siphon, false, 0, true}, {listen}, {steal, false, 0, true}}};
-    c6::spy_operations::Types rows{defs, {4, 5, 6}};
+    UnitOperations::Definitions defs{{{siphon, false, 0, true}, {listen}, {steal, false, 0, true}}};
+    Simulation::SpyOperations::Types rows{defs, {4, 5, 6}};
     const auto active = f.operations.espionage_operation;
-    UnitEspionage other{f.spy, rows};
+    GameCore::Unit::Espionage other{f.spy, rows};
     check(other.bonuses.empty() && other.reductions.empty() && other.destination == PlotCoord::Default() &&
           &other.spy == &f.spy && f.operations.espionage_operation == active, "construct without resetting orders");
     other.AddEspionageTimeReduction(steal, 2);
-    AdjustSpyOffensiveOperationTime all;
+    GameEffects::Effects::AdjustSpyOffensiveOperationTime all;
     check(defs.At(0)->IsOffensive() && !defs.At(1)->IsOffensive() &&
           all.Initialize(5 * 256 + 127) && all.Apply(other) &&
           other.reductions == std::vector<Reduction>{{2,7},{0,5}} &&
@@ -1437,7 +1437,7 @@ void unit_modifiers() {
     spy.ChangeEscapeBoost(2);
     check(spy.GetBoostAllSpies() == INT32_MAX && spy.GetNerfAllEnemySpies() == -4 &&
           spy.GetEscapeBoost() == 2, "separate counters");
-    AdjustBoostAllSpies global;
+    GameEffects::Effects::AdjustBoostAllSpies global;
     check(global.Initialize(256) && global.Apply(spy) && spy.GetBoostAllSpies() == INT32_MIN &&
           global.Remove(spy) && spy.GetBoostAllSpies() == INT32_MAX && global.Initialize(-1, true) &&
           global.Apply(spy) && spy.GetNerfAllEnemySpies() == -5 && global.Remove(spy) &&
@@ -1481,7 +1481,7 @@ void escape_rolls() {
           w.ComputeEscapeNeededDieRoll(f.state, &guard.state, false) == 14 &&
           w.ComputeEscapeNeededDieRoll(f.state, nullptr, true) == 15 &&
           w.ComputeEscapeNeededDieRoll(f.state, &guard.state, true) == 17, "signed counter and police effects");
-    AdjustEscapeBoost escape;
+    GameEffects::Effects::AdjustEscapeBoost escape;
     check(escape.Initialize(5 * 256 + 255) && escape.Apply(f.state) && f.state.GetEscapeBoost() == 5 &&
           w.ComputeEscapeNeededDieRoll(f.state, &guard.state, true) == 12 &&
           w.GetEscapeResultsArray(f.state, &guard.state, true) == std::array<Id,6>{81,54,81,0,0,0} &&
@@ -1506,7 +1506,7 @@ void player_modifiers() {
     auto& player = f.spies;
     auto& w = f.missions;
     player.ChangeSpyCapacity(-2);
-    GrantSpy grant;
+    GameEffects::Effects::GrantSpy grant;
     check(grant.Initialize(3 * 256 + 123) && grant.Apply(player) && player.capacity == 1 &&
           grant.Remove(player) && player.capacity == -2, "no clamping on major spy capacity");
     player.major = false;
@@ -1522,12 +1522,12 @@ void player_modifiers() {
     check(player.GetGlobalOffenseBonus() == INT32_MIN && player.GetGlobalDefenseBonus() == -1 &&
           player.GetExtraStealTechBoosts() == 1, "independent player bonus counters");
     player.ChangeGlobalOffenseBonus(INT32_MIN);
-    AdjustPlayerStealTechBoosts extra;
+    GameEffects::Effects::AdjustPlayerStealTechBoosts extra;
     check(extra.Initialize(511) && extra.Apply(player) && player.GetExtraStealTechBoosts() == 2 &&
           extra.Remove(player) && player.GetExtraStealTechBoosts() == 1, "bonus technology count");
-    AdjustPlayerSpyBonus offense, defense;
-    AdjustCitySpyBonus city;
-    AdjustDistrictWithinOneHexEspionageDefenseBonus district;
+    GameEffects::Effects::AdjustPlayerSpyBonus offense, defense;
+    GameEffects::Effects::AdjustCitySpyBonus city;
+    GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus district;
     w.districts[0] = {&f.work};
     auto roll = [&] { return w.ComputeNeededDieRoll(steal, f.actor, nullptr, away); };
     check(roll() == 12 && offense.Initialize(3 * 256 + 1) && offense.Apply(player) && roll() == 9 &&
@@ -1550,7 +1550,7 @@ void player_modifiers() {
     check(player.counter_yields.size() == 1, "divisor matches, single removal and miss");
     player.RemoveCounterSpyYieldAwardPerLevel(2, -1, -1);
     check(player.counter_yields.empty(), "yield alone matches");
-    AdjustPlayerCounterSpyYieldAwardPerLevel award;
+    GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel award;
     check(award.Initialize(2, 4 * 256 + 77, 3 * 256) && award.Apply(player) && award.Apply(player) &&
           player.GetCounterSpyYieldAwardPerLevel(2) == 682 && award.Remove(player) &&
           player.GetCounterSpyYieldAwardPerLevel(2) == 341, "duplicate awards truncate before summation");
@@ -1559,7 +1559,7 @@ void player_modifiers() {
           player.target_yields.empty(), "invalid and absent target yields");
     player.ChangeTargetCitySpyYieldPercent(2, 10);
     player.ChangeTargetCitySpyYieldPercent(2, -10);
-    AdjustPlayerTargetCitySpyYieldPercent yield;
+    GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent yield;
     check(player.target_yields.size() == 1 && yield.Initialize(2, -257) && yield.Apply(player) &&
           player.GetTargetCitySpyYieldPercent(2) == -2 && yield.Remove(player) &&
           !player.GetTargetCitySpyYieldPercent(2) && player.target_yields.size() == 1,
@@ -1572,7 +1572,7 @@ void player_lifecycle() {
     auto& player = f.spies;
     auto& instance = f.game.players[1];
     instance.id = 1;
-    elimination::Captivity captives;
+    Elimination::Captivity captives;
     w.captivity.emplace(1, captives);
     captives.spies = {{0, 15, 4, 1, {6}}};
     player.off_map.emplace_back();
@@ -1646,7 +1646,7 @@ void captured_city() {
     auto& player = f.spies;
     auto& instance = f.game.players[1];
     instance.id = 1;
-    elimination::Captivity captives;
+    Elimination::Captivity captives;
     w.captivity.emplace(1, captives);
     player.Initialize(instance, w);
     f.deploy(steal, 3);
@@ -1669,13 +1669,13 @@ void captured_city() {
     player.OnCityCaptured(w, 1, f.city);
     check(f.operations.queue.size() == 1 && f.notices.empty(), "dead, foreign, wrong city, non-spy and idle");
     f.state.SetOperation(steal);
-    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+    w.manager = [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager& {
         check(owner == 1 && id == unit_id, "mission manager for deployed spy");
         return f.actor;
     };
     f.at_notification = [&](const auto& note) {
         check(f.operations.queue.empty() && f.operations.espionage_operation == -1 &&
-              note.type == PlayerEspionage::mission_aborted, "queue cleared before abort notification");
+              note.type == GameCore::Player::Espionage::mission_aborted, "queue cleared before abort notification");
     };
     w.city_captured.Emit(0, f.city);
     check(f.notices.size() == 1 && f.operations.location == here && !f.gameplay.GetCallCount(),
@@ -1790,7 +1790,7 @@ void escape_resolution() {
     }
 
     DistrictFixture minor;
-    minor.config.slots[0].level = contact::minor;
+    minor.config.slots[0].level = Contact::minor;
     minor.types.district_travel = {1, 2, 0, 0};
     minor.state.SetEscapeRoute(0);
     minor.missions.escape_rules = {12, 0, 0, 0};
@@ -1834,7 +1834,7 @@ void displace_spies() {
     check(f.operations.queue.size() == 1 && f.state.escaping && f.state.gold == 35 && f.notices.empty(),
           "invalid city, player, delayed, absent definition, civilian, off map, owner and serial rejected");
 
-    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+    w.manager = [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager& {
         check(owner == 1 && id == unit_id, "resolve matching visitor");
         return f.actor;
     };
@@ -1845,7 +1845,7 @@ void displace_spies() {
               "queue, activity and mission reset precede capital lookup");
         return f.home.location;
     };
-    f.at_notification = [&](const Notification& note) {
+    f.at_notification = [&](const GameCore::Reporting::Notification::Instance& note) {
         check(note.type == 0xb89fc9cc && note.location == f.home.location &&
               f.operations.location == note.location && f.group.location == note.location,
               "displacement reported at the unit position after placement");
@@ -1865,7 +1865,7 @@ void alliance_displacement() {
     w.DisplaceSpiesOnAlliance(&f.city, -1);
     w.DisplaceSpiesOnAlliance(&f.city, 0);
     check(f.operations.location == here && f.log.empty(), "only the requested player's spies move");
-    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+    w.manager = [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager& {
         check(owner == 1 && id == unit_id, "alliance visitor");
         return f.actor;
     };
@@ -1897,7 +1897,7 @@ void city_displacement() {
     f.game.lists.majors = {1, 0};
     w.DisplaceSpiesOnCityCapture(nullptr);
     w.DisplaceSpiesOnCityDestroy(nullptr);
-    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+    w.manager = [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager& {
         check(owner == 1 && id == unit_id, "city spy lookup");
         return f.actor;
     };
@@ -1919,12 +1919,12 @@ void city_displacement() {
               f.mover.activity == ops::awake, "capital missing after reset requests delayed destruction");
         f.cities.DelayedDestroy(&victim.experience.unit);
     };
-    unit_operations::Worlds worlds{.spies = &w};
+    UnitOperations::Worlds worlds{.spies = &w};
     f.game.operation_worlds = &worlds;
-    city_transfer::World transfers{f.cities};
+    CityTransfer::World transfers{f.cities};
     bool observed = false;
-    transfers.effects.signal = [&](city_transfer::Step step, auto& city, Id) {
-        if (step != city_transfer::Step::displace_spies) return;
+    transfers.effects.signal = [&](CityTransfer::Step step, auto& city, Id) {
+        if (step != CityTransfer::Step::displace_spies) return;
         observed = true;
         check(f.operations.IsDelayedDeath() && city.identity.location == here,
               "city manager displaces before removing city placement");
@@ -1942,27 +1942,27 @@ void transfer_displacement() {
     for (Id id : f.game.lists.majors)
         f.processor.players[id].major = f.processor.players[id].alive = true;
     f.cities.center_district = 0;
-    f.cities.workers = [](found_city::Record& city) {
+    f.cities.workers = [](GameCore::City::Instance& city) {
         WorkerInputs inputs{city.key};
         inputs.food_surplus_q8 = [] { return 0; };
         return inputs;
     };
     f.cities.yield_rules = &f.yields;
-    city_transfer::World transfers{f.cities};
+    CityTransfer::World transfers{f.cities};
     transfers.RefreshViews();
     auto* source = f.cities.Create(0, {0, false, false, init::none, 1, "Port"}, {7, 6}, false);
     auto* home = f.cities.Create(1, {1, true, true, init::none, 1, "Home"}, {11, 6}, false);
     check(source && home && f.plot.city_id == source->key.id, "spy on a purchased plot");
     transfers.RefreshViews();
-    unit_operations::Worlds worlds{.spies = &w};
+    UnitOperations::Worlds worlds{.spies = &w};
     f.game.operation_worlds = &worlds;
-    w.manager = [&](Id owner, Hash id) -> ops::Manager& {
+    w.manager = [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager& {
         check(owner == 1 && id == unit_id && f.plot.owner == 1 && f.plot.city_id != home->key.id,
               "capture scans new owner's spies only after plot reassignment");
         return f.actor;
     };
     f.spies.capital = [&] { return f.game.players.at(1).capital; };
-    auto* result = transfers.Transfer(*source, 1, city_transfer::combat);
+    auto* result = transfers.Transfer(*source, 1, CityTransfer::combat);
     check(result && result->key.id == f.plot.city_id && f.notices.size() == 1 &&
           f.operations.location == home->identity.location && !f.gameplay.GetCallCount(),
           "transfer skips old city displacement and moves spy to new owner's capital");
@@ -1970,16 +1970,16 @@ void transfer_displacement() {
 
 void emergency_spy() {
     DistrictFixture f;
-    namespace col = modifiers::collections;
+    namespace col = Modifiers::Collections;
     col::Roster data;
-    congress::EmergencyStore store;
+    Congress::EmergencyStore store;
     col::DiplomaticRoster groups{data, store, f.relations};
-    struct Subject final : modifiers::ModifierObject, modifiers::events::EmergencyInterface {
-        Subject() : ModifierObject{21} {}
-        congress::EmergencyStore::Key GetEmergency() const override { return {1, 4, 12}; }
+    struct Subject final : GameEffects::Objects::ModifierObject, Modifiers::Events::EmergencyInterface {
+        Subject() : GameEffects::Objects::ModifierObject{21} {}
+        Congress::EmergencyStore::Key GetEmergency() const override { return {1, 4, 12}; }
     };
     auto source = std::make_shared<Subject>();
-    KillEmergencyTargetSpyInCity effect;
+    GameEffects::Effects::KillEmergencyTargetSpyInCity effect;
     check(!effect.SupportsRemove(), "emergency capture is irreversible");
     check(effect.Initialize({}) && !effect.Apply(f.missions, groups, f.city) &&
           effect.Initialize(source) && effect.Apply(f.missions, groups, f.city),
@@ -1991,7 +1991,7 @@ void emergency_spy() {
     f.grants.State(0).units.try_emplace(5u, 0, 0, 5u);
     occupants.AddUnit({0, 5}, here, 2, f.map);
     occupants.AddUnit({1, unit_id}, here, 2, f.map);
-    f.missions.manager = [&](Id owner, Hash id) -> ops::Manager& {
+    f.missions.manager = [&](Id owner, Hash id) -> GameCore::Unit::Operations::Manager& {
         check(owner == 1 && id == unit_id, "only target unit on spy layer");
         return f.actor;
     };
@@ -2080,7 +2080,7 @@ void result_weights() {
 void siphoning() {
     DistrictFixture f;
     f.deploy(siphon, 3);
-    xp1::SpySiphonFunds funds(f.missions);
+    GameCore::Unit::Operations::XP1::SpySiphonFunds funds(f.missions);
     f.ctx.turn = 11;
     check(!funds.TurnStartCheck(&f.actor) && f.state.gold == -24 && !f.gold.siphoned_gold,
           "whole yield plus one times duration");
@@ -2119,20 +2119,20 @@ void siphoning() {
           seen.operations.espionage_operation == 4 && seen.spies.history.front().extra == 2 &&
           !seen.gold.siphoned_gold && seen.player.treasury.GetGoldBalance() == 3 * 256 &&
           seen.reports.empty() && seen.notices.size() == 2 && seen.signals.empty() &&
-          seen.notices[0].type == PlayerEspionage::escape_route &&
-          seen.notices[1].type == PlayerEspionage::dragnet_priority, "detected funds held until escape");
+          seen.notices[0].type == GameCore::Player::Espionage::escape_route &&
+          seen.notices[1].type == GameCore::Player::Espionage::dragnet_priority, "detected funds held until escape");
 }
 
 void stealing() {
     DistrictFixture f;
-    SpyStealTechBoost base(f.missions);
-    xp1::SpyStealTechBoost active(f.missions);
+    GameCore::Unit::Operations::SpyStealTechBoost base(f.missions);
+    GameCore::Unit::Operations::XP1::SpyStealTechBoost active(f.missions);
     Registry absent{f.definitions};
     check(base.BestBoostToSteal(1, 0) == 2 && active.BestBoostToSteal(1, 0) == 1 &&
           !f.spies.GetExtraStealTechBoosts() && active.FindBestBoostToSteal(f.registry, 1, 0) == 1 &&
           base.FindBestBoostToSteal(absent, 1, 0) == -1 && active.BestBoostToSteal(-1, 0) == -1 &&
           base.BestBoostToSteal(1, -1) == -1, "last critical in definition versus graph order");
-    AdjustPlayerStealTechBoosts effect;
+    GameEffects::Effects::AdjustPlayerStealTechBoosts effect;
     check(effect.Initialize(256) && effect.Apply(f.spies), "steal technology modifier");
     f.deploy(steal, 3);
     f.due();
@@ -2162,18 +2162,18 @@ void stealing() {
     aborted.player.techs.acquired.assign(4, true);
     aborted.start.TurnStartCheck(unit_id);
     check(aborted.operations.queue.empty() && !aborted.gameplay.GetCallCount() &&
-          aborted.notices.front().type == PlayerEspionage::mission_aborted, "new knowledge aborts early");
+          aborted.notices.front().type == GameCore::Player::Espionage::mission_aborted, "new knowledge aborts early");
 }
 
 void dam_handler() {
     DistrictFixture f;
-    using Handler = c6::spy_operations::xp2::SpyBreachDam;
+    using Handler = GameCore::Unit::Operations::XP2::SpyBreachDam;
     Handler handler(f.missions);
     check(Handler::GetOperationHash() == breach && handler.GetHash() == breach &&
           &Handler::Create(f.missions)->world == &f.missions &&
           Handler::GetOperationType(f.registry) == 14, "Breach Dam factory and local slot");
     const auto request = f.order(breach);
-    const ops::Node node{request};
+    const GameCore::Unit::Operations::Node node{request};
     const auto can = [&](bool preview = false) { return handler.CanStart(f.actor, request, here, preview); };
     check(!handler.CanStart(nullptr, request, here, true) && !handler.CanStart(f.actor, request, invalid, true) &&
           !handler.CanStart(f.actor, request, away, true) && !handler.HasDamToBreach(f.actor, nullptr) &&
@@ -2204,14 +2204,14 @@ void dam_handler() {
     check(!can(), "unfinished dam");
     f.zone.complete = true;
     f.zone.pillaged = true;
-    plot_yield::DistrictState second{1, true};
+    PlotYield::DistrictState second{1, true};
     DistrictWork backup{second, f.map.GetPlotIndex({7, 6})};
     f.districts.districts.push_back(&backup);
     check(!can(true) && targets == std::vector<Hash>{99}, "first dam controls admission and failure keeps output");
     f.districts.districts.pop_back();
     f.zone.pillaged = false;
     f.state.SetOperation(gain);
-    f.config.slots[0].level = contact::minor;
+    f.config.slots[0].level = Contact::minor;
     auto& other = f.player.units.try_emplace(2u, 1, 0, 2u).first->second;
     other.operations.location = away;
     other.operations.espionage_operation = 14;
@@ -2251,12 +2251,12 @@ void dam_handler() {
 struct DamFixture : DistrictFixture {
     Id field = map.GetPlotIndex({7, 6});
     Id mill = map.GetPlotIndex({7, 7});
-    plot_yield::River first{7, {field, mill}};
-    plot_yield::River second{8, {plot_id, field}};
-    map_turn::RiverManager rivers{yields, {&first, &second}};
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras era{game, people, techs, culture, scores};
+    GameCore::Map::River::Instance first{7, {field, mill}};
+    GameCore::Map::River::Instance second{8, {plot_id, field}};
+    GameCore::Map::River::Manager rivers{yields, {&first, &second}};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras era{game, people, techs, culture, scores};
     std::vector<Id> changes;
 
     DamFixture() {
@@ -2277,7 +2277,7 @@ struct DamFixture : DistrictFixture {
         pillage.district_pillaged = [&](const DistrictWork& district) { changes.push_back(-district.plot); };
         missions.eras = &era;
         era.Reset();
-        eras::AdjustPlayerEraScorePerSpySuccessfulMission reward;
+        GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission reward;
         check(reward.Initialize(256) && reward.Apply(era, 1), "espionage dedication");
         scores.report = [&](Id owner, Id delta) {
             check(owner == 1 && delta == 1 && scores.current[1].points[15] == 1 &&
@@ -2301,7 +2301,7 @@ void river_damage() {
           f.pillaged == std::vector<Id>{0, 1, 2} && !f.rivers.GetNumFloods() &&
           !f.gameplay.GetCallCount(), "district precedes live improvement query, duplicate tiles retained");
     DamFixture direct;
-    c6::spy_operations::xp2::SpyBreachDam handler(direct.missions);
+    GameCore::Unit::Operations::XP2::SpyBreachDam handler(direct.missions);
     handler.ResolveBreachDam(direct.actor, nullptr);
     check(direct.changes.empty(), "no target city");
     direct.deploy(breach, 3);
@@ -2333,7 +2333,7 @@ void dam_outcomes() {
     DamFixture empty;
     empty.rivers.plot_river_ids[empty.plot_id].clear();
     empty.deploy(breach, 3);
-    c6::spy_operations::xp2::SpyBreachDam(empty.missions).ResolveOperation(empty.actor);
+    GameCore::Unit::Operations::XP2::SpyBreachDam(empty.missions).ResolveOperation(empty.actor);
     check(empty.changes == std::vector<Id>{-empty.plot_id, -1} && empty.zone.pillaged &&
           empty.pillaged.empty() && empty.spies.history.at(0).result == 5 &&
           empty.gameplay.GetCallCount() == 1, "no river membership still damages the dam");
@@ -2341,7 +2341,7 @@ void dam_outcomes() {
     cancelled.deploy(breach, 3);
     cancelled.fallout = 1;
     cancelled.start.TurnStartCheck(unit_id);
-    check(cancelled.operations.queue.empty() && cancelled.notices.at(0).type == PlayerEspionage::mission_aborted &&
+    check(cancelled.operations.queue.empty() && cancelled.notices.at(0).type == GameCore::Player::Espionage::mission_aborted &&
           cancelled.changes.empty() && cancelled.spies.history.empty() && !cancelled.gameplay.GetCallCount(),
           "fallout cancels before deadline without damage, award or roll");
     DamFixture other;
@@ -2357,10 +2357,10 @@ void dam_outcomes() {
 
 void disrupt_rocketry() {
     DistrictFixture f;
-    xp1::SpyDisruptRocketry handler(f.missions);
+    GameCore::Unit::Operations::XP1::SpyDisruptRocketry handler(f.missions);
     f.zone.pillaged = true;
     check(!handler.CanStart(f.actor, {}, here, false), "all spaceports pillaged");
-    plot_yield::DistrictState second{1, true};
+    PlotYield::DistrictState second{1, true};
     DistrictWork other{second, f.map.GetPlotIndex({7, 6})};
     f.districts.districts.push_back(&other);
     check(handler.CanStart(f.actor, {}, here, false), "one intact spaceport suffices");
@@ -2376,7 +2376,7 @@ void disrupt_rocketry() {
 
     DistrictFixture seen;
     seen.deploy(rocket, 2);
-    SpyDisruptRocketry(seen.missions).ResolveOperation(seen.actor);
+    GameCore::Unit::Operations::SpyDisruptRocketry(seen.missions).ResolveOperation(seen.actor);
     check(seen.state.escaping && seen.zone.pillaged && seen.detected && seen.live.can_promote &&
           seen.enemy_notices.at(0).location == away && seen.spies.history.at(0).result == 4 &&
           seen.gameplay.GetCallCount() == 1, "detected disruption still damages and promotes");
@@ -2385,14 +2385,14 @@ void disrupt_rocketry() {
     stopped.deploy(rocket, 3);
     stopped.zone.pillaged = true;
     stopped.start.TurnStartCheck(unit_id);
-    check(stopped.operations.queue.empty() && stopped.notices.at(0).type == PlayerEspionage::mission_aborted &&
+    check(stopped.operations.queue.empty() && stopped.notices.at(0).type == GameCore::Player::Espionage::mission_aborted &&
           stopped.spies.history.empty() && !stopped.gameplay.GetCallCount(), "damage aborts before deadline");
 }
 
 void great_work_heist() {
     DistrictFixture f;
-    SpyGreatWorkHeist base(f.missions);
-    xp1::SpyGreatWorkHeist active(f.missions);
+    GameCore::Unit::Operations::SpyGreatWorkHeist base(f.missions);
+    GameCore::Unit::Operations::XP1::SpyGreatWorkHeist active(f.missions);
     check(!HasSlotForGreatWork(f.recipient, 0) && HasSlotForGreatWork(f.recipient, 2) &&
           base.FindBestGreatWorkToSteal(1, nullptr) == -1 &&
           base.FindBestGreatWorkToSteal(1, &f.work) == 2 &&
@@ -2422,7 +2422,7 @@ void great_work_heist() {
 
     DistrictFixture seen;
     seen.deploy(heist, 2);
-    SpyGreatWorkHeist(seen.missions).ResolveOperation(seen.actor);
+    GameCore::Unit::Operations::SpyGreatWorkHeist(seen.missions).ResolveOperation(seen.actor);
     check(seen.state.escaping && seen.state.GetStolenGreatWork() == 2 && seen.signals.empty() &&
           seen.gallery.GetGreatWorkInSlot(0, 2) == 2 && seen.vault.GetGreatWorkInSlot(0, 0) == -1 &&
           seen.spies.history.at(0).extra == 2 && !seen.live.can_promote && seen.enemy_notices.empty() &&
@@ -2432,13 +2432,13 @@ void great_work_heist() {
     stopped.deploy(heist, 3);
     stopped.vault.works.clear();
     stopped.start.TurnStartCheck(unit_id);
-    check(stopped.operations.queue.empty() && stopped.notices.at(0).type == PlayerEspionage::mission_aborted &&
+    check(stopped.operations.queue.empty() && stopped.notices.at(0).type == GameCore::Player::Espionage::mission_aborted &&
           stopped.spies.history.empty() && !stopped.gameplay.GetCallCount(), "lost capacity cancels heist");
 
     DistrictFixture empty;
     empty.deploy(heist, 3);
     empty.gallery.works.clear();
-    SpyGreatWorkHeist(empty.missions).ResolveOperation(empty.actor);
+    GameCore::Unit::Operations::SpyGreatWorkHeist(empty.missions).ResolveOperation(empty.actor);
     check(empty.live.can_promote && empty.operations.location == here && empty.spies.history.at(0).extra == -1 &&
           empty.signals.empty() && empty.notices.empty(), "no remaining work at resolution skips success notices");
 }
@@ -2451,12 +2451,12 @@ void rebellion() {
     f.game.lists.barbarians = {2, 3};
     f.grants.types[1] = {.hash = 0x1000, .base_moves = 3, .combat = 18};
     bool reveal = true;
-    f.grants.plot = [&](const auto&, const Map::Plot& p) {
+    f.grants.plot = [&](const auto&, const GameCore::Map::IInstance::Plot& p) {
         return init::PlacementPlot{.terrain = 0, .revealed = reveal && p.location == PlotCoord{10, 6}};
     };
     std::vector<Hash> tags;
     w.partisan_type = [&](Id owner, Hash tag, std::span<const Hash> forbidden) {
-        check(owner == 0 && forbidden.back() == init::MakeHash("UNITTYPE_MAJOR_CIV_ONLY") &&
+        check(owner == 0 && forbidden.back() == GameCore::Utilities::MakeHash("UNITTYPE_MAJOR_CIV_ONLY") &&
               (tag == 71 ? forbidden.size() == 2 && forbidden.front() == 72 : forbidden.size() == 1),
               "owner and excluded tags");
         tags.push_back(tag);
@@ -2484,11 +2484,11 @@ void rebellion() {
 
 void recruit_partisans() {
     DistrictFixture f;
-    SpyRecruitPartisans base(f.missions);
-    xp1::SpyRecruitPartisans active(f.missions);
+    GameCore::Unit::Operations::SpyRecruitPartisans base(f.missions);
+    GameCore::Unit::Operations::XP1::SpyRecruitPartisans active(f.missions);
     check(!AreAnyPillaged(f.city, 1) && !base.HasDistrictsToRecruit(nullptr) &&
           base.HasDistrictsToRecruit(&f.city), "recruitment needs an intact district");
-    plot_yield::DistrictState second{1, true, true};
+    PlotYield::DistrictState second{1, true, true};
     DistrictWork other{second, f.map.GetPlotIndex({7, 6})};
     f.districts.districts.push_back(&other);
     check(!AreAnyPillaged(f.city, 1), "stale district without city ownership");
@@ -2504,7 +2504,7 @@ void recruit_partisans() {
     f.city.identity.loyalty_q8 = 50*256-1;
     f.game.lists.barbarians = {2};
     f.grants.types[1] = {.hash = 0x1000, .base_moves = 2, .combat = 20};
-    f.grants.plot = [](const auto&, const Map::Plot& p) {
+    f.grants.plot = [](const auto&, const GameCore::Map::IInstance::Plot& p) {
         return init::PlacementPlot{.terrain = 0, .revealed = p.location == PlotCoord{1, 6}};
     };
     f.missions.rebellion_tags = {{1, 1, 90}, {2, 1, 91}, {3, 1, 92}};
@@ -2532,14 +2532,14 @@ void recruit_partisans() {
     seen.deploy(recruit, 2);
     seen.game.lists.barbarians = {2};
     seen.city.identity.original_owner = 0;
-    identity::Context identities;
+    Identity::Context identities;
     identities.rules.maximum = 101;
     seen.cities.identities = &identities;
     seen.city.identity.loyalty_q8 = 50 * 256;
     seen.missions.rebellion_tags = f.missions.rebellion_tags;
     Hash selected = 0;
     seen.missions.partisan_type = [&](Id, Hash tag, auto) { selected = tag; return -1; };
-    xp1::SpyRecruitPartisans(seen.missions).ResolveOperation(seen.actor);
+    GameCore::Unit::Operations::XP1::SpyRecruitPartisans(seen.missions).ResolveOperation(seen.actor);
     check(selected == 90 && seen.zone.pillaged && seen.live.can_promote && seen.state.escaping && seen.detected &&
           seen.enemy_notices.at(0).location == away && seen.gameplay.GetSeed() == 2207042835u,
           "original owner at truncated half maximum, detected success with no selection");
@@ -2549,8 +2549,8 @@ void recruit_partisans() {
     interrupted.fallout = 1;
     interrupted.relations.SetIsAllied(1, 0, 0, 10);
     interrupted.start.TurnStartCheck(unit_id);
-    check(interrupted.notices.size() == 3 && interrupted.notices[0].type == PlayerEspionage::mission_aborted &&
-          interrupted.notices[1].type == PlayerEspionage::mission_aborted &&
+    check(interrupted.notices.size() == 3 && interrupted.notices[0].type == GameCore::Player::Espionage::mission_aborted &&
+          interrupted.notices[1].type == GameCore::Player::Espionage::mission_aborted &&
           interrupted.spies.history.at(0).plot == interrupted.p->index &&
           interrupted.spies.history[0].result == 3 && interrupted.gameplay.GetCallCount() == 1,
           "both aborts fall through and resolve from the center");
@@ -2562,12 +2562,12 @@ void recruit_partisans() {
     center.start.TurnStartCheck(unit_id);
     check(center.district.IsPillaged() && !center.zone.pillaged && center.pillaged == std::vector<Id>{3} &&
           center.spies.history.at(0).plot == center.p->index && center.spies.history[0].result == 5 &&
-          center.notices.at(0).type == PlayerEspionage::mission_aborted && center.gameplay.GetCallCount() == 1,
+          center.notices.at(0).type == GameCore::Player::Espionage::mission_aborted && center.gameplay.GetCallCount() == 1,
           "successful roll after an abort damages the center tile");
 
     DistrictFixture damage;
     damage.deploy(recruit, 3);
-    SpyRecruitPartisans(damage.missions).PillageAllBuildingsInTile(damage.actor);
+    GameCore::Unit::Operations::SpyRecruitPartisans(damage.missions).PillageAllBuildingsInTile(damage.actor);
     check(damage.pillaged == std::vector<Id>{1, 2, 0} && !damage.zone.pillaged, "shared building damage");
     active.PillageAllBuildingsInTile(f.actor);
     check(f.city.buildings.IsPillaged(3), "XP1 damage uses the current tile");
@@ -2592,7 +2592,7 @@ void mission_failures() {
 
 void sabotage_effects() {
     DistrictFixture f;
-    xp1::SpySabotageProduction handler(f.missions);
+    GameCore::Unit::Operations::XP1::SpySabotageProduction handler(f.missions);
     check(!handler.HasBuildingToPillage(nullptr) && handler.HasBuildingToPillage(&f.city),
           "sabotage requires pillageable building");
     f.deploy(sabotage, 3);
@@ -2608,14 +2608,14 @@ void sabotage_effects() {
     seen.due();
     check(seen.detected && seen.state.escaping && seen.live.can_promote && seen.pillaged.size() == 3 &&
           seen.operations.location == away && seen.notices.size() == 3 &&
-          seen.notices[1].type == PlayerEspionage::escape_route && seen.enemy_notices[0].location == away &&
+          seen.notices[1].type == GameCore::Player::Espionage::escape_route && seen.enemy_notices[0].location == away &&
           seen.spies.history.front().level == 3, "detected sabotage still damages and promotes");
     DistrictFixture aborted;
     aborted.deploy(sabotage, 3);
-    SpySabotageProduction interrupt(aborted.missions);
+    GameCore::Unit::Operations::SpySabotageProduction interrupt(aborted.missions);
     interrupt.PillageAllBuildingsInTile(aborted.actor);
     check(aborted.pillaged.size() == 3 && interrupt.TurnStartCheck(&aborted.actor) &&
-          aborted.notices[0].type == PlayerEspionage::mission_aborted &&
+          aborted.notices[0].type == GameCore::Player::Espionage::mission_aborted &&
           !aborted.gameplay.GetCallCount(), "no eligible buildings aborts before deadline");
 }
 
@@ -2639,7 +2639,7 @@ void failures() {
     aborted.deploy(siphon, 3);
     aborted.relations.SetIsAllied(1, 0, 0, 10);
     aborted.start.TurnStartCheck(unit_id);
-    check(aborted.operations.queue.empty() && aborted.notices[0].type == PlayerEspionage::mission_aborted &&
+    check(aborted.operations.queue.empty() && aborted.notices[0].type == GameCore::Player::Espionage::mission_aborted &&
           !aborted.gameplay.GetCallCount(), "alliance cancels funds");
 }
 
@@ -2702,12 +2702,12 @@ void counterspies() {
     guard.operations.location = here;
     guard.operations.queue.push_back({f.order(counter)});
     bool ready = false, notify = false;
-    UnitExperience xp{guard, guard.health, f.promotions, ready, notify};
+    GameCore::Unit::Experience xp{guard, guard.health, f.promotions, ready, notify};
     xp.level = 2;
     SpyUnit spy{xp};
     auto& state = w.units[0].try_emplace(id, spy, f.types).first->second;
     state.bonuses = {{5, false, 2}};
-    AdjustSpyCounterspyAdjacentLevelBoost nearby;
+    GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost nearby;
     check(nearby.Initialize(256) && nearby.Apply(state), "apply adjacent promotion");
     state.nerf_all_enemies = 2;
     state.boost_all = 5;
@@ -2719,7 +2719,7 @@ void counterspies() {
     remote.owner = 0;
     remote.city_id = 42;
     check(!w.GetCounterSpy(away), "remote guard inactive");
-    AdjustSpyCounterspyEntireCity coverage;
+    GameEffects::Effects::AdjustSpyCounterspyEntireCity coverage;
     check(coverage.Initialize() && coverage.Apply(state), "apply whole-city promotion");
     check(w.GetCounterSpy(away) == &state && w.ComputeNeededDieRoll(steal, f.actor, &state, away) == 19,
           "citywide guard loses adjacency bonus");
@@ -2735,7 +2735,7 @@ void counterspies() {
     context.owner = 0;
     context.unit_id = id;
     auto& effects = static_cast<ops::Effects&>(f);
-    ops::Manager actor{mover, guard.operations, nullptr, context, effects, nullptr, &f.moves};
+    GameCore::Unit::Operations::Manager actor{mover, guard.operations, nullptr, context, effects, nullptr, &f.moves};
     w.max_level = 2;
     w.LevelUpSpy(actor);
     check(!ready, "maximum level caps promotion");
@@ -2746,7 +2746,7 @@ void counterspies() {
           f.defender.history[0].result == 5 && f.defender.history[0].level == 2 &&
           f.enemy_notices.back().type == 0xdd8850e6, "counterspy rewarded and removed from queue");
     guard.operations.queue.push_back({f.order(counter)});
-    w.manager = [&](Id owner, Hash key) -> ops::Manager& {
+    w.manager = [&](Id owner, Hash key) -> GameCore::Unit::Operations::Manager& {
         check(owner == 0 && key == id && f.operations.IsDelayedDeath() && f.spies.history.empty(),
               "counterspy rewarded between delayed death and mission history");
         return actor;
@@ -2762,15 +2762,15 @@ void counterspies() {
 constexpr PlotCoord guard_site{4, 6};
 
 struct Assignment : Fixture {
-    found_city::Record& home = cities.players[1].cities.try_emplace(8, WorkerCityID{1, 8},
+    GameCore::City::Instance& home = cities.players[1].cities.try_emplace(8, WorkerCityID{1, 8},
         player.religion).first->second;
-    plot_yield::DistrictState capital{0, true}, zone{1, true};
+    PlotYield::DistrictState capital{0, true}, zone{1, true};
     Id center_index = map.GetPlotIndex(away), site_index = map.GetPlotIndex(guard_site);
     DistrictWork capital_work{capital, center_index}, site_work{zone, site_index};
-    DistrictProduction domestic{district_owner, yields, {&capital_work, &site_work}};
-    plot_yield::Plot& site = yields.plots.at(site_index);
-    std::vector<NotificationTarget> keys = std::vector<NotificationTarget>(map.GetPlotCount(),
-                                                                         ObjectPairing::invalid);
+    GameCore::City::Districts domestic{district_owner, yields, {&capital_work, &site_work}};
+    PlotYield::Plot& site = yields.plots.at(site_index);
+    std::vector<GameCore::Player::ComponentID> keys = std::vector<GameCore::Player::ComponentID>(map.GetPlotCount(),
+                                                                         GameCore::ObjectPairing::Manager::invalid);
     CaptureDistrict instances[2]{{{1, 3, 9}, center_index, 0}, {{1, 3, 10}, site_index, 0}};
     std::vector<Hash> targets;
 
@@ -2795,7 +2795,7 @@ struct Assignment : Fixture {
         grants.types[0].hash = 0xa0bc1234;
         rules.players[1] = {};
         rules.definitions[0].spy = true;
-        rules.occupants = [](auto, auto) { return movement::Occupants{}; };
+        rules.occupants = [](auto, auto) { return Simulation::Movement::Occupants{}; };
         land.district_type = 0;
         spies.city_at = [&](PlotCoord coord) -> std::optional<WorkerCityID> {
             if (const auto* target = placement.GetCityAt(coord)) return target->key;
@@ -2817,8 +2817,8 @@ struct Assignment : Fixture {
 
     ops::Request request(Hash hash, PlotCoord where) {
         ops::Request out;
-        check(registry.MakeRequest(hash, {{unit_operations::key::x, Hash(where.x)},
-            {unit_operations::key::y, Hash(where.y)}}, out) && out.parameters->target == where,
+        check(registry.MakeRequest(hash, {{UnitOperations::Key::x, Hash(where.x)},
+            {UnitOperations::Key::y, Hash(where.y)}}, out) && out.parameters->target == where,
             "assignment accepts coordinate arguments");
         return out;
     }
@@ -2828,7 +2828,7 @@ template<class Shared, class Active>
 void assignment_registration(Hash expected, Id index) {
     Fixture f;
     Registry registry{f.definitions};
-    World world{f.placement, f.contacts, f.types, registry, 10, 3};
+    GameCore::Rules::Espionage::Shared::Instance world{f.placement, f.contacts, f.types, registry, 10, 3};
     Shared shared(world);
     Active active(world);
     check(shared.hash == expected && active.hash == expected && &active.world == &world &&
@@ -2841,7 +2841,7 @@ void assignment_registration(Hash expected, Id index) {
           Active::GetOperationType(registry) == index && dynamic_cast<Active*>(registry.GetHandler(index)),
           "assignment registration and replacement");
     auto params = shared.MakeParameters();
-    auto* location = dynamic_cast<unit_operations::SingleLocation*>(params.get());
+    auto* location = dynamic_cast<GameCore::SharedParameters::SingleLocation*>(params.get());
     check(location && shared.EditParameters(params.get()) == location &&
           shared.GetParameters(params.get()) == location && location->AsLocation() == invalid &&
           !shared.EditParameters(nullptr) && !shared.GetParameters(nullptr), "single location identity");
@@ -2855,9 +2855,9 @@ void assignment_modifiers() {
     unit.SetCounterSpyEntireCity(true);
     check(unit.GetEstablishInCityTimeReduction() == -5 && unit.GetCounterSpyAdjacentLevelBoost() == 1 &&
           unit.IsCounterspyEntireCity(), "independent espionage fields");
-    AdjustSpyEstablishTime timing;
-    AdjustSpyCounterspyAdjacentLevelBoost levels;
-    AdjustSpyCounterspyEntireCity area;
+    GameEffects::Effects::AdjustSpyEstablishTime timing;
+    GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost levels;
+    GameEffects::Effects::AdjustSpyCounterspyEntireCity area;
     check(timing.Initialize() && !timing.reduction && levels.Initialize() && !levels.amount &&
           area.Initialize() && area.enabled, "default modifier arguments");
     check(timing.Initialize(30 * 256 + 255) && timing.Apply(unit) &&
@@ -2894,23 +2894,23 @@ void travel_time() {
     check(w.GetEstablishInCityTime(&f.actor, &f.city) == 10, "negative reduction ignored");
     f.state.ChangeEstablishInCityTimeReduction(35);
     f.state.AddEspionageTimeReduction(gain, 50);
-    SpyTravelNewCity travel_handler(w);
-    SpyCounterspy guard(w);
+    GameCore::Unit::Operations::SpyTravelNewCity travel_handler(w);
+    GameCore::Unit::Operations::SpyCounterspy guard(w);
     check(w.GetEstablishInCityTime(&f.actor, &f.city) == 7 && travel_handler.GetTimeToComplete(f.actor) == 4 &&
           guard.GetTimeToComplete(f.actor) == 3, "separate preview duration and establishment");
     f.state.ChangeEstablishInCityTimeReduction(80);
     check(!w.GetEstablishInCityTime(&f.actor, &f.city), "establishment capped at 100 percent");
-    unit_operations::Definitions empty{{}};
+    UnitOperations::Definitions empty{{}};
     Registry registry{empty};
-    c6::spy_operations::Types types{empty, {}};
-    World missing{f.placement, f.contacts, types, registry, 10, 3};
+    Simulation::SpyOperations::Types types{empty, {}};
+    GameCore::Rules::Espionage::Shared::Instance missing{f.placement, f.contacts, types, registry, 10, 3};
     check(!missing.GetEstablishInCityTime(&f.actor, &f.city), "missing travel definition");
 }
 
 void travel_targets() {
     Assignment f;
-    SpyTravelNewCity base(f.missions);
-    xp1::SpyTravelNewCity active(f.missions);
+    GameCore::Unit::Operations::SpyTravelNewCity base(f.missions);
+    GameCore::Unit::Operations::XP1::SpyTravelNewCity active(f.missions);
     Registry absent{f.definitions};
     ops::Request order;
     order.runtime_id = 99;
@@ -2939,7 +2939,7 @@ void travel_targets() {
     f.land.impassable = false;
     check(!active.CanStart(f.actor, order, away, false), "same team foreign city");
     f.config.slots[0].team = 3;
-    f.config.slots[0].level = contact::minor;
+    f.config.slots[0].level = Contact::minor;
     check(!base.IsValidTeleportDestination(&f.actor, here) &&
           active.IsValidTeleportDestination(&f.actor, here), "XP1 permits minor destinations");
     f.config.slots[0].level = init::barbarian;
@@ -2968,7 +2968,7 @@ void travel_targets() {
 
 void travel_assignment() {
     Assignment f;
-    SpyTravelNewCity handler(f.missions);
+    GameCore::Unit::Operations::SpyTravelNewCity handler(f.missions);
     ops::StartData data;
     handler.Start(f.actor, {f.request(travel, invalid)}, data);
     handler.Start(f.actor, {f.request(travel, guard_site)}, data);
@@ -2999,7 +2999,7 @@ void travel_assignment() {
           saved.destination_owner == 0 && saved.return_turn == 21, "travel and establishment scaled separately");
     auto& replacement = route.player.units.try_emplace(37, 1, 0, 37).first->second;
     bool ready = false, notify = false;
-    UnitExperience xp{replacement, replacement.health, route.promotions, ready, notify};
+    GameCore::Unit::Experience xp{replacement, replacement.health, route.promotions, ready, notify};
     SpyUnit returned{xp};
     int arrivals = 0;
     route.spies.init_unit = [&](Id owner, PlotCoord where, Hash type, bool flag) {
@@ -3017,7 +3017,7 @@ void travel_assignment() {
 
 void travel_turn_start() {
     Assignment f;
-    SpyTravelNewCity handler(f.missions);
+    GameCore::Unit::Operations::SpyTravelNewCity handler(f.missions);
     f.state.SetOperation(travel);
     f.state.SetOperationEndTurn(11);
     f.state.SetOperationEndDestination(away);
@@ -3032,18 +3032,18 @@ void travel_turn_start() {
           f.state.destination == invalid && !f.state.end_turn && f.state.escape_route == 8,
           "deployed travel completes in place and only clears its own fields");
     Assignment interrupted;
-    SpyTravelNewCity other(interrupted.missions);
+    GameCore::Unit::Operations::SpyTravelNewCity other(interrupted.missions);
     interrupted.relations.SetIsAllied(1, 0, 0, 10);
     interrupted.state.SetOperationEndTurn(20);
     check(other.TurnStartCheck(&interrupted.actor) && interrupted.notices.size() == 1 &&
-          interrupted.notices[0].type == PlayerEspionage::mission_aborted &&
+          interrupted.notices[0].type == GameCore::Player::Espionage::mission_aborted &&
           !interrupted.state.end_turn, "alliance abort precedes deadline");
 }
 
 void counter_targets() {
     Assignment f;
-    SpyCounterspy base(f.missions);
-    xp1::SpyCounterspy active(f.missions);
+    GameCore::Unit::Operations::SpyCounterspy base(f.missions);
+    GameCore::Unit::Operations::XP1::SpyCounterspy active(f.missions);
     const auto order = f.request(counter, guard_site);
     check(!active.CanStart(nullptr, order, away, true) && !base.CanStart(f.actor, order, here, true) &&
           !base.IsValidTeleportDestination(nullptr, guard_site) &&
@@ -3065,7 +3065,7 @@ void counter_targets() {
     check(!active.CanStart(f.actor, order, away, true) && base.CanStart(f.actor, order, away, true),
           "XP1 idle check precedes preview");
     f.state.SetOperation(UINT32_MAX);
-    f.config.slots[1].level = contact::minor;
+    f.config.slots[1].level = Contact::minor;
     check(!active.CanStart(f.actor, order, away, true) && base.CanStart(f.actor, order, away, true),
           "XP1 minor owner check");
     f.config.slots[1].level = init::major;
@@ -3113,11 +3113,11 @@ void counter_assignment() {
     f.relocate();
     f.grants.economic = Economic{150};
     f.state.AddEspionageTimeReduction(gain, 50);
-    SpyCounterspy guard(f.missions);
+    GameCore::Unit::Operations::SpyCounterspy guard(f.missions);
     ops::StartData start;
     guard.Start(f.actor, {f.request(counter, invalid)}, start);
     check(!start.action && !start.remove && !f.jumps && f.events.empty(), "invalid assignment no-op");
-    const ops::Node node{f.request(counter, guard_site)};
+    const GameCore::Unit::Operations::Node node{f.request(counter, guard_site)};
     f.operations.queue.push_back(node);
     f.moves.ordinary.report_move = [&](auto&, auto) {
         if (!f.jumps) check(f.events == std::vector<ops::Event>{{ops::EventType::started, counter}} &&
@@ -3151,17 +3151,17 @@ void counter_assignment() {
 
     Assignment missing;
     missing.relocate();
-    unit_operations::Definitions empty{{}};
-    c6::spy_operations::Types types{empty, {}};
+    UnitOperations::Definitions empty{{}};
+    Simulation::SpyOperations::Types types{empty, {}};
     Registry registry{empty};
-    World world{missing.placement, missing.contacts, types, registry, 10, 3};
-    SpyCounterspy absent(world);
+    GameCore::Rules::Espionage::Shared::Instance world{missing.placement, missing.contacts, types, registry, 10, 3};
+    GameCore::Unit::Operations::SpyCounterspy absent(world);
     ops::StartData failure;
     absent.Start(missing.actor, node, failure);
     check(failure.remove && !failure.action && missing.events.size() == 1 && !missing.mover.CanMove() &&
           missing.operations.location == guard_site && !missing.state.end_turn,
           "missing definition removes after placement");
-    SpyCounterspy handler(missing.missions);
+    GameCore::Unit::Operations::SpyCounterspy handler(missing.missions);
     missing.state.SetOperation(counter);
     missing.state.SetOperationEndTurn(30);
     missing.state.SetEscapeRoute(2);
@@ -3209,16 +3209,16 @@ int main() {
         abort_mission();
         queued();
         interrupted();
-        district_handler<SpyDisruptRocketry, xp1::SpyDisruptRocketry>(rocket, 8);
-        district_handler<SpyGreatWorkHeist, xp1::SpyGreatWorkHeist>(heist, 9);
-        district_handler<SpyRecruitPartisans, xp1::SpyRecruitPartisans>(recruit, 10);
-        district_handler<SpySabotageProduction, xp1::SpySabotageProduction>(sabotage, 3);
-        district_handler<SpySiphonFunds, xp1::SpySiphonFunds>(siphon, 4);
-        district_handler<SpyStealTechBoost, xp1::SpyStealTechBoost>(steal, 5);
+        district_handler<GameCore::Unit::Operations::SpyDisruptRocketry, GameCore::Unit::Operations::XP1::SpyDisruptRocketry>(rocket, 8);
+        district_handler<GameCore::Unit::Operations::SpyGreatWorkHeist, GameCore::Unit::Operations::XP1::SpyGreatWorkHeist>(heist, 9);
+        district_handler<GameCore::Unit::Operations::SpyRecruitPartisans, GameCore::Unit::Operations::XP1::SpyRecruitPartisans>(recruit, 10);
+        district_handler<GameCore::Unit::Operations::SpySabotageProduction, GameCore::Unit::Operations::XP1::SpySabotageProduction>(sabotage, 3);
+        district_handler<GameCore::Unit::Operations::SpySiphonFunds, GameCore::Unit::Operations::XP1::SpySiphonFunds>(siphon, 4);
+        district_handler<GameCore::Unit::Operations::SpyStealTechBoost, GameCore::Unit::Operations::XP1::SpyStealTechBoost>(steal, 5);
         city_mission_rules();
-        city_handler<xp1::SpyFabricateScandal>(scandal, 11);
-        city_handler<xp1::SpyFomentUnrest>(unrest, 12);
-        city_handler<xp1::SpyNeutralizeGovernor>(neutralize, 13);
+        city_handler<GameCore::Unit::Operations::XP1::SpyFabricateScandal>(scandal, 11);
+        city_handler<GameCore::Unit::Operations::XP1::SpyFomentUnrest>(unrest, 12);
+        city_handler<GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor>(neutralize, 13);
         envoy_distribution();
         scandal_effects();
         unrest_effects();
@@ -3255,8 +3255,8 @@ int main() {
         failures();
         casualties();
         counterspies();
-        assignment_registration<SpyTravelNewCity, xp1::SpyTravelNewCity>(travel, 7);
-        assignment_registration<SpyCounterspy, xp1::SpyCounterspy>(counter, 6);
+        assignment_registration<GameCore::Unit::Operations::SpyTravelNewCity, GameCore::Unit::Operations::XP1::SpyTravelNewCity>(travel, 7);
+        assignment_registration<GameCore::Unit::Operations::SpyCounterspy, GameCore::Unit::Operations::XP1::SpyCounterspy>(counter, 6);
         assignment_modifiers();
         travel_time();
         travel_targets();

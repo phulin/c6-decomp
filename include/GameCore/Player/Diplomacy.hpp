@@ -7,37 +7,37 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
-namespace c6::congress { struct EmergencyStore; }
-namespace c6::found_city { struct World; }
-namespace c6::stats { struct Stats; }
-namespace c6::tourism { struct Player; }
+namespace Simulation::Congress { struct EmergencyStore; }
+namespace GameCore::City { struct Placement; }
+namespace GameCore::Player { struct Stats; }
+namespace Simulation::Tourism { struct Player; }
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 
 struct TerritoryFilter {
     Int territory, reason;
-    bool operator()(const movement::Plot*, const movement::Unit*, const movement::UnitDefinition*) const;
+    bool operator()(const Simulation::Movement::Plot*, const Simulation::Movement::Unit*, const Simulation::Movement::UnitDefinition*) const;
 };
 
 struct Expulsion {
-    movement::Player* units = nullptr;
+    Simulation::Movement::Player* units = nullptr;
     std::vector<Id> order{};
     std::function<PlotCoord(Id)> location{};
-    std::function<const movement::Plot*(PlotCoord)> plot{};
-    std::function<movement::UnitPlacement(Id)> validator{};
+    std::function<const Simulation::Movement::Plot*(PlotCoord)> plot{};
+    std::function<Simulation::Movement::UnitPlacement(Id)> validator{};
     std::function<void(Id unit, PlotCoord, Id flags, Id options)> set{};
-    std::function<skip_turn::Manager&(Id)> operations{};
+    std::function<GameCore::Unit::Operations::Manager&(Id)> operations{};
 };
 
 struct DiplomacyState {
-    contact::Manager& contacts;
+    Contact::Manager& contacts;
     ProposalEffects& proposals;
-    PlayerDiplomacy scratch{};
+    GameCore::Player::Diplomacy scratch{};
     WarPlayer scratch_war{};
-    city_transfer::Diplomacy scratch_occupation{};
+    GameCore::AI::Diplomatic scratch_occupation{};
     std::size_t unit_count = 0, yield_count = 6, discussion_count = 0;
     std::array<CityWarWeariness*, 65> city_weariness{};
-    std::array<tourism::Player*, 65> tourism{};
+    std::array<Tourism::Player*, 65> tourism{};
     Int science = 3, culture = 4, gold = 2;
     Int incursion_distance = 0;
     Int defensive = 0, ally = 0, friend_share = 0, final_city = 0;
@@ -45,12 +45,12 @@ struct DiplomacyState {
     Int liberation_points = 0, liberate_major = 0, liberate_minor = 0, revive = 0;
     Int suzerain_grievances = 0, envoy_grievances = 0;
     std::array<std::vector<Int>, 64> primary_regions{};
-    std::function<Int(const found_city::Record&)> region{};
-    std::array<found_city::Player*, 64> cities{};
-    std::array<stats::Stats*, 64> stats{};
+    std::function<Int(const GameCore::City::Instance&)> region{};
+    std::array<FoundCity::Player*, 64> cities{};
+    std::array<GameCore::Player::Stats*, 64> stats{};
     std::array<Expulsion, 64> units{};
-    const found_city::World* city_world = nullptr;
-    const congress::EmergencyStore* emergencies = nullptr;
+    const GameCore::City::Placement* city_world = nullptr;
+    const Congress::EmergencyStore* emergencies = nullptr;
     std::function<std::vector<std::pair<Int, Id>>(PlotCoord)> occupants{};
     std::function<void(Id event, Int owner, Int value)> report{};
     std::function<void(Id notice, Int recipient, Int other, PlotCoord)> notify{};
@@ -61,24 +61,28 @@ struct DiplomacyState {
     void Bind();
     [[nodiscard]] Int turn() const;
     [[nodiscard]] bool major(Int id) const;
-    [[nodiscard]] found_city::Record* find(WorkerCityID city) const;
-    [[nodiscard]] Int GetDiplomaticCombatBonus(const combat::MeleeUnit*, combat::CombatType) const;
-    void BindCombat(combat::MeleeContext&) const;
-    void BindPlacement(movement::Placement&) const;
+    [[nodiscard]] GameCore::City::Instance* find(WorkerCityID city) const;
+    [[nodiscard]] Int GetDiplomaticCombatBonus(const Combat::MeleeUnit*, Combat::CombatType) const;
+    void BindCombat(Combat::MeleeContext&) const;
+    void BindPlacement(GameCore::Rules::Players::Shared::Instance&) const;
 };
 
-const initialization::Player& GetPlayer(const PlayerDiplomacy&);
-initialization::Player& EditPlayer(PlayerDiplomacy&);
-void SetLastWarmongerPenalty(found_city::Record&, Int player, Int amount);
-Int GetLastWarmongerPenalty(const found_city::Record&, Int player);
+const GameCore::Player::Instance& GetPlayer(const GameCore::Player::Diplomacy&);
+GameCore::Player::Instance& EditPlayer(GameCore::Player::Diplomacy&);
+void SetLastWarmongerPenalty(GameCore::City::Instance&, Int player, Int amount);
+Int GetLastWarmongerPenalty(const GameCore::City::Instance&, Int player);
 Int NameToDiplomaticSourceType(Id hash);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2430e70
 struct AddDiploVisibility {
-    Int amount = 0, source = -1, origin = -1;
-    bool Initialize(Int amount_q8 = 0, Int source_index = -1, const char* source_type = "");
-    bool Apply(PlayerDiplomacy&, const contact::Manager&) const;
-    bool Remove(PlayerDiplomacy&) const;
+    Simulation::Diplomacy::Int amount = 0, source = -1, origin = -1;
+    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0, Simulation::Diplomacy::Int source_index = -1, const char* source_type = "");
+    bool Apply(GameCore::Player::Diplomacy&, const Simulation::Contact::Manager&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -90,11 +94,11 @@ public:
 
 // Linux XP2 RVA 0x2435770
 struct AddDiploCombatModifier {
-    Int source = 0, turns = 0, amount = 0;
+    Simulation::Diplomacy::Int source = 0, turns = 0, amount = 0;
     bool religious = false;
-    bool Initialize(std::string_view name = "LIBERATION", Int turns_q8 = 0, Int amount_q8 = 0, bool only = false);
-    bool Apply(PlayerDiplomacy&) const;
-    bool Remove(PlayerDiplomacy&) const;
+    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int turns_q8 = 0, Simulation::Diplomacy::Int amount_q8 = 0, bool only = false);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -106,10 +110,10 @@ public:
 
 // Linux XP2 RVA 0x2435790
 struct AddDiploMovementModifier {
-    Int source = 0, turns = 0, amount = 0;
-    bool Initialize(std::string_view name = "LIBERATION", Int turns_q8 = 0, Int amount_q8 = 0);
-    bool Apply(PlayerDiplomacy&) const;
-    bool Remove(PlayerDiplomacy&) const;
+    Simulation::Diplomacy::Int source = 0, turns = 0, amount = 0;
+    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int turns_q8 = 0, Simulation::Diplomacy::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -121,12 +125,12 @@ public:
 
 // Linux XP2 RVA 0x24357b0
 struct AddDiploYieldModifier {
-    Int source = 0, turns = 0, yield = -1, amount = 0;
+    Simulation::Diplomacy::Int source = 0, turns = 0, yield = -1, amount = 0;
     bool stack = false;
-    bool Initialize(std::string_view name = "LIBERATION", Int yield_index = -1, Int turns_q8 = 0,
-                    Int amount_q8 = 0, bool stacking = false);
-    bool Apply(PlayerDiplomacy&) const;
-    bool Remove(PlayerDiplomacy&) const;
+    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int yield_index = -1, Simulation::Diplomacy::Int turns_q8 = 0,
+                    Simulation::Diplomacy::Int amount_q8 = 0, bool stacking = false);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -136,4 +140,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::diplomacy
+} // namespace GameEffects::Effects

@@ -41,17 +41,25 @@
 #include <limits>
 #include <stdexcept>
 
-namespace c6 {
+namespace GameCore::City {
 
 // Linux XP2 RVA 0x2863580
-CityBuildings CityBuildings::Construct() noexcept { return {}; }
+Buildings Buildings::Construct() noexcept { return {}; }
+
+} // namespace GameCore::City
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ae03e0
-PlayerDistrictProduction PlayerDistrictProduction::Construct(initialization::Player* player) {
-    PlayerDistrictProduction result{};
+Districts Districts::Construct(Instance* player) {
+    Districts result{};
     result.owner = player;
     return result;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x28218d0
 std::string BuildParameters::toString(const TypeName& name) const {
@@ -71,14 +79,22 @@ std::string BuildParameters::toString(const TypeName& name) const {
     return result;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x284d210
 std::string BuildQueueNode::toString(const TypeName& name) const {
-    BuildParameters parameters;
+    Simulation::BuildParameters parameters;
     static_cast<BuildQueueNode&>(parameters) = *this;
     const auto details = parameters.toString(name);
     return "production type: " + std::to_string(static_cast<std::int32_t>(item.kind)) +
         ", flags: " + std::to_string(flags) + details;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2d4c7f0
 void ProductionDiagnostics::AddString(std::uint32_t key, ProductionDiagnostic message) {
@@ -134,7 +150,7 @@ std::int32_t FromPercent(std::int32_t percent, float base) noexcept {
     return FromWhole(static_cast<std::int32_t>(whole)) | (fraction & 255);
 }
 
-bool HasOrdinaryFront(const CityBuildQueue& queue) noexcept {
+bool HasOrdinaryFront(const GameCore::City::BuildQueue& queue) noexcept {
     if (queue.IsEmpty()) {
         return false;
     }
@@ -183,21 +199,21 @@ std::int32_t ApplyPlotModifiers(std::int32_t value, const ProductionRules& rules
 }
 
 std::int32_t ApplyPrerequisiteDistrict(
-    std::int32_t value, const ProductionRules& rules, const CityBuildQueue& queue) {
+    std::int32_t value, const ProductionRules& rules, const GameCore::City::BuildQueue& queue) {
     if (rules.prerequisite_district == -1) {
         return value;
     }
     return Multiply(value, queue.GetTotalDistrictBuildingModifier(rules.prerequisite_district));
 }
 
-wonders::Construction* WonderFor(const CityBuildQueue& queue, std::int32_t index) {
+Wonders::Construction* WonderFor(const GameCore::City::BuildQueue& queue, std::int32_t index) {
     const auto* production = queue.effects.buildings;
     if (!production || !production->wonders || static_cast<std::size_t>(index) >= production->definitions.size() ||
         !production->definitions[index].rules.wonder) return nullptr;
     return production->wonders;
 }
 
-ProductionRules BuildingModifiers(const CityBuildQueue& queue, std::int32_t index, ProductionRules rules) {
+ProductionRules BuildingModifiers(const GameCore::City::BuildQueue& queue, std::int32_t index, ProductionRules rules) {
     if (!queue.building_multipliers_q8.empty())
         rules.multiplier_q8 = queue.GetBuildingProductionMultiplier(index);
     if (rules.wonder) {
@@ -216,7 +232,7 @@ ProductionRules BuildingModifiers(const CityBuildQueue& queue, std::int32_t inde
 }
 
 // Building updates combine the modifiers before scaling production.
-std::int32_t BuildingProgressMultiplier(const ProductionRules& rules, const CityBuildQueue& queue,
+std::int32_t BuildingProgressMultiplier(const ProductionRules& rules, const GameCore::City::BuildQueue& queue,
     std::int32_t initial_q8) {
     auto government = FromPercent(rules.government_percent, 1.0f);
     if (rules.wonder) government = Add(government, FromPercent(rules.wonder_percent, 0.0f));
@@ -265,12 +281,12 @@ void GrantCompletionYields(std::int32_t definition_cost, const Completion& compl
     }
 }
 
-PlayerResources& UnitResources(const UnitTraining& training) {
+GameCore::Player::Resources& UnitResources(const UnitTraining& training) {
     if (!training.resources) throw std::invalid_argument("unit start cost requires resources");
     return *training.resources;
 }
 
-void ChargeForUnit(const CityBuildQueue& queue, std::int32_t index, std::int32_t formation) {
+void ChargeForUnit(const GameCore::City::BuildQueue& queue, std::int32_t index, std::int32_t formation) {
     const auto* training = queue.effects.units;
     if (!training || !training->major || queue.CanIgnoreStrategicResourceRequirements() ||
         static_cast<std::size_t>(index) >= training->definitions.size()) return;
@@ -278,7 +294,7 @@ void ChargeForUnit(const CityBuildQueue& queue, std::int32_t index, std::int32_t
     if (resource < 0) return;
     auto& resources = UnitResources(*training);
     const auto amount = queue.GetUnitResourceCost(index, formation);
-    const auto delta = Subtract(0, amount);
+    const auto delta = Simulation::Subtract(0, amount);
     resources.ChangeReservedResourceAmount(resource, delta);
     resources.ChangeResourceAmount(resource, ResourceOwnership::Owned, delta, training->resource_effects);
     if (training->consume_for_unit) training->consume_for_unit(resource, amount);
@@ -299,7 +315,7 @@ struct WonderGrants {
 };
 
 void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion,
-    const wonders::Construction* wonder) {
+    const Wonders::Construction* wonder) {
     (void)completion.buildings.entries.at(index);
     if (wonder) {
         ValidateGrants(completion.definition_cost,
@@ -326,7 +342,7 @@ void ForProjectConversions(const ProjectDefinition& def, auto visit) {
     }
 }
 
-void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
+void ValidateFront(const GameCore::City::BuildQueue& queue, const ProductionRules& rules,
     const BuildingCompletion* completion) {
     if (!queue.IsEmpty()) {
         const auto item = queue.entries.front().item;
@@ -384,28 +400,32 @@ void ValidateFront(const CityBuildQueue& queue, const ProductionRules& rules,
 
 }  // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x284cc90
-void CityBuildQueue::Reset(ProductionCatalogSizes sizes) {
+void BuildQueue::Reset(Simulation::ProductionCatalogSizes sizes) {
     buildings_q8.assign(sizes.buildings, 0);
     construction_plots.assign(sizes.buildings, -1);
     units_q8.assign(sizes.units, 0);
     districts_q8.assign(sizes.districts, 0);
     projects_q8.assign(sizes.projects, 0);
     zoning_plots.assign(sizes.districts, -1);
-    building_multipliers_q8.assign(sizes.buildings, one);
+    building_multipliers_q8.assign(sizes.buildings, Simulation::one);
     // The combined unit row holds production, extra copies and formation discount.
     unit_modifiers.assign(sizes.units, {});
-    district_multipliers_q8.assign(sizes.districts, one);
-    project_multipliers_q8.assign(sizes.projects, one);
+    district_multipliers_q8.assign(sizes.districts, Simulation::one);
+    project_multipliers_q8.assign(sizes.projects, Simulation::one);
     valid_district_features.clear();
     valid_wonder_features.assign(sizes.features, false);
     entries.clear();
     overflow_q8 = salvage_q8 = 0;
-    wonder_q8 = river_wonder_q8 = river_district_q8 = one;
-    building_q8 = non_wonder_q8 = city_unit_q8 = district_q8 = one;
-    adjacent_city_river_building_q8 = adjacent_city_river_district_q8 = one;
-    district_feature_multipliers_q8.assign(sizes.features, one);
-    wonder_feature_multipliers_q8.assign(sizes.features, one);
+    wonder_q8 = river_wonder_q8 = river_district_q8 = Simulation::one;
+    building_q8 = non_wonder_q8 = city_unit_q8 = district_q8 = Simulation::one;
+    adjacent_city_river_building_q8 = adjacent_city_river_district_q8 = Simulation::one;
+    district_feature_multipliers_q8.assign(sizes.features, Simulation::one);
+    wonder_feature_multipliers_q8.assign(sizes.features, Simulation::one);
     previous_type_hash = 0;
     pending_front = ignore_strategic_resources = false;
     strategic_resource_modifier_q8 = 0;
@@ -413,35 +433,35 @@ void CityBuildQueue::Reset(ProductionCatalogSizes sizes) {
 }
 
 // Linux XP2 RVA 0x284d8a0
-void CityBuildQueue::Initialize(found_city::Record& city, PurchaseYield yield, ProductionCatalogSizes sizes) {
+void BuildQueue::Initialize(Instance& city, Simulation::PurchaseYield yield, Simulation::ProductionCatalogSizes sizes) {
     parent = &city;
     production_yield = yield;
     Reset(sizes);
 }
 
 // Linux XP2 RVA 0x285f450
-const found_city::Record& CityBuildQueue::GetCity() const {
+const Instance& BuildQueue::GetCity() const {
     if (!parent) throw std::logic_error("Build queue requires a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x285f510
-found_city::Record& CityBuildQueue::EditCity() {
+Instance& BuildQueue::EditCity() {
     if (!parent) throw std::logic_error("Build queue requires a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x284de90
-void CityBuildQueue::DoFoundCity() {}
+void BuildQueue::DoFoundCity() {}
 
 // Linux XP2 RVA 0x28606e0
-ProductionKind BuildQueueNode::GetOrderType() const noexcept {
+Simulation::ProductionKind BuildQueueNode::GetOrderType() const noexcept {
     return item.kind;
 }
 
 // Linux XP2 RVA 0x284ddd0
-void CityBuildQueue::CopyFromOperationNode(BuildQueueNode& node, const BuildOperation& operation) {
-    const auto* parameters = CityBuildOperation::GetParameters(operation);
+void BuildQueue::CopyFromOperationNode(BuildQueueNode& node, const GameCore::City::Operations::Operation& operation) {
+    const auto* parameters = Simulation::CityBuildOperation::GetParameters(operation);
     if (!parameters) throw std::invalid_argument("missing build parameters");
     // Operation subtype is represented by the active kind in our decoded block.
     const auto flags = node.flags;
@@ -451,13 +471,17 @@ void CityBuildQueue::CopyFromOperationNode(BuildQueueNode& node, const BuildOper
 
 // Linux XP2 RVA 0x270bb80
 std::int32_t BuildQueueNode::GetDistrictType() const noexcept {
-    return Type(ProductionKind::district);
+    return Type(Simulation::ProductionKind::district);
 }
 
 // Linux XP2 RVA 0x2424f00
 std::int32_t BuildQueueNode::GetProjectType() const noexcept {
-    return Type(ProductionKind::project);
+    return Type(Simulation::ProductionKind::project);
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 namespace {
 
@@ -480,12 +504,12 @@ bool Valid(const Collection& collection, std::int32_t index) {
     return static_cast<std::size_t>(index) < collection.size();
 }
 
-DistrictWork* DistrictAt(const DistrictProduction& work, std::int32_t plot) {
+DistrictWork* DistrictAt(const GameCore::City::Districts& work, std::int32_t plot) {
     const auto* tile = work.world.map.GetPlot(plot);
     return tile ? work.EditDistrictAt(tile->location) : nullptr;
 }
 
-ProductionRules DistrictModifiers(const CityBuildQueue& queue, std::int32_t index, ProductionRules rules) {
+ProductionRules DistrictModifiers(const GameCore::City::BuildQueue& queue, std::int32_t index, ProductionRules rules) {
     if (queue.effects.districts) {
         rules.multiplier_q8 = queue.GetDistrictProductionMultiplier(index);
         rules.river_q8 = queue.IsZoningPlotRiver(index) ? queue.river_district_q8 : one;
@@ -495,7 +519,7 @@ ProductionRules DistrictModifiers(const CityBuildQueue& queue, std::int32_t inde
     return rules;
 }
 
-std::int32_t OrderCost(const CityBuildQueue& queue, ProductionItem item, const ProductionRules& rules,
+std::int32_t OrderCost(const GameCore::City::BuildQueue& queue, ProductionItem item, const ProductionRules& rules,
     std::int32_t feature = -1) {
     if (item.kind == ProductionKind::building && queue.effects.buildings && queue.effects.buildings->costs)
         return queue.GetBuildingProductionCost(item.index, feature);
@@ -546,25 +570,29 @@ std::int32_t ProductionCosts::ComputeCostEscalation(std::int32_t model, std::int
     return ComputeCostEscalation(1, cost, game_escalation, std::max(tech_percent, civic_percent));
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ae12f0
-std::int32_t PlayerDistrictProduction::GetCost(std::int32_t index) const {
+std::int32_t Districts::GetCost(std::int32_t index) const {
     return costs.at(index);
 }
 
 // Linux XP2 RVA 0x2ae1310
-std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
-    if (!Valid(definitions, index)) throw std::out_of_range("district definition");
+std::int32_t Districts::RecomputeCost(std::int32_t index) {
+    if (!Simulation::Valid(definitions, index)) throw std::out_of_range("district definition");
     const auto& def = definitions[index];
     auto cost = def.cost;
-    const score::Player stats{.zoning = this};
+    const Simulation::Score::Player stats{.zoning = this};
     if (def.model >= 0 && def.model <= 5) {
         auto inputs = scaling;
         if (owner && def.model >= 1 && def.model <= 4) {
             const auto* techs = owner->GetTechs();
             const auto* culture = owner->GetCulture();
-            if (const auto* rules = DistrictTechRules(*owner); techs && rules)
+            if (const auto* rules = Simulation::DistrictTechRules(*owner); techs && rules)
                 inputs.tech_percent = techs->GetPercentCompleteAllTechs(*rules);
-            if (const auto* rules = DistrictCivicRules(*owner); culture && rules)
+            if (const auto* rules = Simulation::DistrictCivicRules(*owner); culture && rules)
                 inputs.civic_percent = culture->GetPercentCompleteAllCivics(*rules);
         }
         std::int32_t count;
@@ -574,31 +602,35 @@ std::int32_t PlayerDistrictProduction::RecomputeCost(std::int32_t index) {
         if (def.model == 4 || def.model == 5) {
             const auto average = average_constructable_q8 ? average_constructable_q8()
                                                           : stats.GetAverageNumConstructableDistricts();
-            const auto value = AsFloat(average);
+            const auto value = Simulation::AsFloat(average);
             const auto n = static_cast<float>(count);
             if (def.model == 4) {
-                count = value >= n ? 0 : Truncate(static_cast<float>(Product(count, 100)) - value * 100.0f);
+                count = value >= n ? 0 : Simulation::Truncate(static_cast<float>(Simulation::Product(count, 100)) - value * 100.0f);
             } else {
-                count = (average >> 8) > 0 && value >= n ? Truncate(value * 100.0f - n * 100.0f) : 0;
+                count = (average >> 8) > 0 && value >= n ? Simulation::Truncate(value * 100.0f - n * 100.0f) : 0;
             }
         }
         cost = inputs.ComputeCostEscalation(def.model, cost, def.parameter, count);
     }
     auto rate = era_rate;
     if (!rate && owner && owner->game && owner->GetEra() != -1)
-        rate = initialization::Initializer::GetDistrictProductionRate(owner->game->config);
-    const auto multiplier = rate ? PercentRatio(Subtract(100, *rate)) : one;
-    const auto adjusted = FromWhole(AdjustWholeForGameSpeed(scaling.economic, cost));
-    return costs.at(index) = std::max(1, Multiply(adjusted, multiplier) >> 8);
+        rate = Simulation::Initialization::Initializer::GetDistrictProductionRate(owner->game->config);
+    const auto multiplier = rate ? Simulation::PercentRatio(Simulation::Subtract(100, *rate)) : Simulation::one;
+    const auto adjusted = Simulation::FromWhole(Simulation::AdjustWholeForGameSpeed(scaling.economic, cost));
+    return costs.at(index) = std::max(1, Simulation::Multiply(adjusted, multiplier) >> 8);
 }
 
 // Linux XP2 RVA 0x2ae1e10
-std::int32_t PlayerDistrictProduction::GetDistrictCreationUnit(std::int32_t index) const {
+std::int32_t Districts::GetDistrictCreationUnit(std::int32_t index) const {
     for (const auto& row : creation_units) {
         if (row.MatchesCreation(index)) return ResolveCreationUnit(row.unit);
     }
     return -1;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x285f7b0
 std::int32_t DistrictWork::GetCost() const noexcept {
@@ -610,13 +642,17 @@ void DistrictWork::SetCost(std::int32_t amount) noexcept {
     cost = amount;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2885980
-bool DistrictProduction::IsPillaged(const DistrictWork* district) const noexcept {
+bool Districts::IsPillaged(const Simulation::DistrictWork* district) const noexcept {
     return district && district->IsPillaged();
 }
 
 // Linux XP2 RVA 0x2885990
-bool DistrictProduction::AreAllPillaged(std::int32_t index) const {
+bool Districts::AreAllPillaged(std::int32_t index) const {
     bool found = false;
     for (const auto* district : districts) {
         if (!district || district->state.type != index) continue;
@@ -627,14 +663,14 @@ bool DistrictProduction::AreAllPillaged(std::int32_t index) const {
 }
 
 // Linux XP2 RVA 0x2886000
-bool DistrictProduction::IsContaminated(const DistrictWork* district) const {
+bool Districts::IsContaminated(const Simulation::DistrictWork* district) const {
     if (!district) return false;
     return fallout_turns ? fallout_turns(district->plot) > 0 : district->combat && district->combat->contaminated;
 }
 
 // Linux XP2 RVA 0x2885f70
-bool DistrictProduction::IsContaminated(std::int32_t index) const {
-    if (!Valid(player.definitions, index)) return false;
+bool Districts::IsContaminated(std::int32_t index) const {
+    if (!Simulation::Valid(player.definitions, index)) return false;
     for (const auto* district : districts) {
         if (district && district->state.type == index && IsContaminated(district)) return true;
     }
@@ -642,157 +678,165 @@ bool DistrictProduction::IsContaminated(std::int32_t index) const {
 }
 
 // Linux XP2 RVA 0x2855510
-std::int32_t CityBuildQueue::GetDistrictProductionCost(std::int32_t index, std::int32_t feature) const {
+std::int32_t BuildQueue::GetDistrictProductionCost(std::int32_t index, std::int32_t feature) const {
     const auto& work = *effects.districts;
     if (auto* district = work.GetDistrict(index); district && district->GetCost() > 0)
         return district->GetCost();
-    if (!Valid(work.player.definitions, index)) return -1;
+    if (!Simulation::Valid(work.player.definitions, index)) return -1;
     auto cost = work.player.GetCost(index);
     if (feature != -1 && work.has_feature_removal && !work.has_feature_removal(feature) && work.builder_cost)
-        cost = Add(cost, work.builder_cost() / 2);
+        cost = Simulation::Add(cost, work.builder_cost() / 2);
     return cost;
 }
 
 // Linux XP2 RVA 0x2854a60
-void CityBuildQueue::SetDistrictPercentComplete(std::int32_t index, std::int32_t percent) {
+void BuildQueue::SetDistrictPercentComplete(std::int32_t index, std::int32_t percent) {
     auto& work = *effects.districts;
-    if (!Valid(work.player.definitions, index)) return;
+    if (!Simulation::Valid(work.player.definitions, index)) return;
     auto* district = work.GetDistrict(index);
     SetDistrictPercentComplete(index, district ? district->GetCost() : work.player.GetCost(index), percent);
 }
 
 // Linux XP2 RVA 0x2855940
-std::int32_t CityBuildQueue::GetZoningPlot(std::int32_t index) const noexcept {
-    return Valid(zoning_plots, index) ? zoning_plots[index] : -1;
+std::int32_t BuildQueue::GetZoningPlot(std::int32_t index) const noexcept {
+    return Simulation::Valid(zoning_plots, index) ? zoning_plots[index] : -1;
 }
 
 // Linux XP2 RVA 0x28587e0
-void CityBuildQueue::SetZoningPlot(std::int32_t index, std::int32_t plot) noexcept {
-    if (Valid(zoning_plots, index)) zoning_plots[index] = static_cast<std::int16_t>(plot);
+void BuildQueue::SetZoningPlot(std::int32_t index, std::int32_t plot) noexcept {
+    if (Simulation::Valid(zoning_plots, index)) zoning_plots[index] = static_cast<std::int16_t>(plot);
 }
 
 // Linux XP2 RVA 0x2857740
-bool CityBuildQueue::HasDistrictBeenPlaced(std::int32_t index) const noexcept {
+bool BuildQueue::HasDistrictBeenPlaced(std::int32_t index) const noexcept {
     return GetZoningPlot(index) >= 0;
 }
 
 // Linux XP2 RVA 0x285b610
-std::int32_t CityBuildQueue::GetDistrictConstructionPlot(std::int32_t index) const {
-    return Valid(effects.districts->player.definitions, index) ? GetZoningPlot(index) : -1;
+std::int32_t BuildQueue::GetDistrictConstructionPlot(std::int32_t index) const {
+    return Simulation::Valid(effects.districts->player.definitions, index) ? GetZoningPlot(index) : -1;
 }
 
 // Linux XP2 RVA 0x285f640
-std::int32_t CityBuildQueue::GetDistrictProductionMultiplier(std::int32_t index) const {
+std::int32_t BuildQueue::GetDistrictProductionMultiplier(std::int32_t index) const {
     return district_multipliers_q8.at(index);
 }
 
 // Linux XP2 RVA 0x28532c0
-bool CityBuildQueue::IsZoningPlotRiver(std::int32_t index) const {
+bool BuildQueue::IsZoningPlotRiver(std::int32_t index) const {
     const auto& world = effects.districts->world;
     const auto plot = GetZoningPlot(index);
     return world.map.GetPlot(plot) && world.plots.at(plot).river;
 }
 
 // Linux XP2 RVA 0x285e7d0
-void CityBuildQueue::ApplyZoningFeatureMultiplier(const Map::Plot& plot, std::int32_t& result_q8) const {
+void BuildQueue::ApplyZoningFeatureMultiplier(const GameCore::Map::IInstance::Plot& plot, std::int32_t& result_q8) const {
     const auto feature = effects.districts->world.plots.at(plot.index).feature;
     if (feature == -1) return;
     const auto multiplier = district_feature_multipliers_q8.at(feature);
-    if (multiplier > one) result_q8 = Multiply(result_q8, multiplier);
+    if (multiplier > Simulation::one) result_q8 = Simulation::Multiply(result_q8, multiplier);
 }
 
 // Linux XP2 RVA 0x2853330
-std::int32_t CityBuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t index) const {
-    if (!Valid(zoning_plots, index)) return 0;
+std::int32_t BuildQueue::IsZoningPlotValidAdjacentNaturalWonder(std::int32_t index) const {
+    if (!Simulation::Valid(zoning_plots, index)) return 0;
     const auto& work = *effects.districts;
     const auto& map = work.world.map;
     const auto* plot = map.GetPlot(GetZoningPlot(index));
-    if (!plot) return one;
-    auto result = one;
-    map.IterateNeighbors(plot->location.x, plot->location.y, 1, [&](const Map::Plot* neighbor) {
+    if (!plot) return Simulation::one;
+    auto result = Simulation::one;
+    map.IterateNeighbors(plot->location.x, plot->location.y, 1, [&](const GameCore::Map::IInstance::Plot* neighbor) {
         ApplyZoningFeatureMultiplier(*neighbor, result);
     });
     return result;
 }
 
 // Linux XP2 RVA 0x285f940
-std::int32_t CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
+std::int32_t BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplier() const {
     return adjacent_city_river_district_q8;
 }
 
 // Linux XP2 RVA 0x2853480
-std::int32_t CityBuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated(
+std::int32_t BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated(
     std::int32_t index, std::int32_t fallback_plot) const {
     const auto multiplier = GetAdjacentCityRiverDistrictProductionMultiplier();
-    if (multiplier <= one) return one;
+    if (multiplier <= Simulation::one) return Simulation::one;
     const auto& work = *effects.districts;
     const auto& map = work.world.map;
     auto* plot = map.GetPlot(GetZoningPlot(index));
     if (!plot) plot = map.GetPlot(fallback_plot);
-    if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return one;
+    if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return Simulation::one;
     const auto direction = map.GetDirectionToPlot(work.center, plot->index);
-    return work.river_crossing && work.river_crossing(direction) ? multiplier : one;
+    return work.river_crossing && work.river_crossing(direction) ? multiplier : Simulation::one;
 }
 
 // Linux XP2 RVA 0x285cd30
-std::int32_t CityBuildQueue::GetRequiredDistrict(std::int32_t building) const {
+std::int32_t BuildQueue::GetRequiredDistrict(std::int32_t building) const {
     const auto* work = effects.buildings;
-    if (!work || !Valid(work->definitions, building)) return -1;
+    if (!work || !Simulation::Valid(work->definitions, building)) return -1;
     return work->definitions[building].rules.prerequisite_district;
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 namespace {
-void remove_building_order(CityBuildQueue& queue, std::int32_t index) {
+void remove_building_order(GameCore::City::BuildQueue& queue, std::int32_t index) {
     const auto* completion = queue.effects.buildings->definitions[index].completion;
     const BuildingWork empty{};
     queue.JustRemoveBuilding(index, completion && completion->work ? *completion->work : empty);
 }
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x284d820
-void CityBuildQueue::RemoveAllIncompleteBuildings() {
+void BuildQueue::RemoveAllIncompleteBuildings() {
     if (!effects.buildings) {
-        const BuildingWork empty{};
-        for (std::int32_t i = 0; Valid(buildings_q8, i); ++i) JustRemoveBuilding(i, empty);
+        const Simulation::BuildingWork empty{};
+        for (std::int32_t i = 0; Simulation::Valid(buildings_q8, i); ++i) JustRemoveBuilding(i, empty);
         return;
     }
-    for (std::int32_t i = 0; Valid(effects.buildings->definitions, i); ++i)
-        remove_building_order(*this, i);
+    for (std::int32_t i = 0; Simulation::Valid(effects.buildings->definitions, i); ++i)
+        Simulation::remove_building_order(*this, i);
 }
 
 // Linux XP2 RVA 0x285c490
-void CityBuildQueue::RemoveDistrictDependentBuildings(std::int32_t district) {
+void BuildQueue::RemoveDistrictDependentBuildings(std::int32_t district) {
     if (!effects.buildings) return;
-    for (std::int32_t i = 0; Valid(effects.buildings->definitions, i); ++i) {
+    for (std::int32_t i = 0; Simulation::Valid(effects.buildings->definitions, i); ++i) {
         const auto prerequisite = GetRequiredDistrict(i);
-        if (prerequisite != -1 && prerequisite == district) remove_building_order(*this, i);
+        if (prerequisite != -1 && prerequisite == district) Simulation::remove_building_order(*this, i);
     }
 }
 
 // Linux XP2 RVA 0x285c510
-void CityBuildQueue::RemoveDistrictBuildings(const DistrictWork* district) {
+void BuildQueue::RemoveDistrictBuildings(const Simulation::DistrictWork* district) {
     if (!district || !effects.buildings) return;
     const auto plot = district->plot;
     if (plot < 0) return;
-    for (std::int32_t i = 0; Valid(effects.buildings->definitions, i); ++i)
-        if (GetConstructionPlot(i) == plot) remove_building_order(*this, i);
+    for (std::int32_t i = 0; Simulation::Valid(effects.buildings->definitions, i); ++i)
+        if (GetConstructionPlot(i) == plot) Simulation::remove_building_order(*this, i);
 }
 
 // Linux XP2 RVA 0x285e930
-bool CityBuildQueue::MatchesDistrictRepair(std::int32_t type, const DistrictWork* excluded,
-    const DistrictWork& candidate) {
+bool BuildQueue::MatchesDistrictRepair(std::int32_t type, const Simulation::DistrictWork* excluded,
+    const Simulation::DistrictWork& candidate) {
     return &candidate != excluded && candidate.GetType() == type && candidate.IsPillaged();
 }
 
 // Linux XP2 RVA 0x285c5b0
-void CityBuildQueue::RemoveDistrictProgress(const DistrictWork* district) {
+void BuildQueue::RemoveDistrictProgress(const Simulation::DistrictWork* district) {
     if (!district || district->plot < 0) return;
     const auto index = district->state.type;
     if (GetZoningPlot(index) != district->plot) return;
     auto& work = *effects.districts;
     for (const auto* other : work.districts) {
         if (other && MatchesDistrictRepair(index, district, *other)) {
-            SetDistrictPercentComplete(index, Subtract(100, PillageRepairPercent()));
+            SetDistrictPercentComplete(index, Simulation::Subtract(100, PillageRepairPercent()));
             SetZoningPlot(index, other->plot);
             return;
         }
@@ -802,14 +846,14 @@ void CityBuildQueue::RemoveDistrictProgress(const DistrictWork* district) {
 }
 
 // Linux XP2 RVA 0x285cd70
-std::int32_t CityBuildQueue::OnDistrictPillagedStateChanged(const DistrictWork* district) {
+std::int32_t BuildQueue::OnDistrictPillagedStateChanged(const Simulation::DistrictWork* district) {
     if (!district) return 0;
     if (!district->IsPillaged()) {
         RemoveDistrictProgress(district);
         return 100;
     }
     const auto index = district->state.type;
-    const auto percent = Subtract(100, PillageRepairPercent());
+    const auto percent = Simulation::Subtract(100, PillageRepairPercent());
     if (GetZoningPlot(index) == -1) {
         SetDistrictPercentComplete(index, percent);
         SetZoningPlot(index, district->plot);
@@ -817,34 +861,38 @@ std::int32_t CityBuildQueue::OnDistrictPillagedStateChanged(const DistrictWork* 
     return percent;
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ae22b0
-std::int32_t PlayerDistrictProduction::FindDistrictUnlockModifiedCivic(std::int32_t district) const {
+std::int32_t Districts::FindDistrictUnlockModifiedCivic(std::int32_t district) const {
     for (const auto& [type, unlock] : unlock_civics)
         if (type == district) return unlock;
     return -1;
 }
 
 // Linux XP2 RVA 0x2ae23c0
-std::int32_t PlayerDistrictProduction::FindDistrictUnlockModifiedTech(std::int32_t district) const {
+std::int32_t Districts::FindDistrictUnlockModifiedTech(std::int32_t district) const {
     for (const auto& [type, unlock] : unlock_techs)
         if (type == district) return unlock;
     return -1;
 }
 
 // Linux XP2 RVA 0x2ae2620
-bool PlayerDistrictProduction::CanEverZone(std::int32_t index) const {
-    return Valid(definitions, index) && (build_districts.empty() ||
-        (Valid(build_districts, index) && build_districts[index] == index));
+bool Districts::CanEverZone(std::int32_t index) const {
+    return Simulation::Valid(definitions, index) && (build_districts.empty() ||
+        (Simulation::Valid(build_districts, index) && build_districts[index] == index));
 }
 
 // Linux XP2 RVA 0x2ae2690
-bool PlayerDistrictProduction::HaveTechToZone(std::int32_t index, std::int32_t* missing) const {
-    if (!Valid(definitions, index)) return true;
+bool Districts::HaveTechToZone(std::int32_t index, std::int32_t* missing) const {
+    if (!Simulation::Valid(definitions, index)) return true;
     const auto technology = definitions[index].technology;
     if (technology == -1) return true;
     const auto& player = GetPlayer();
     const auto* techs = player.GetTechs();
-    const auto* rules = DistrictTechRules(player);
+    const auto* rules = Simulation::DistrictTechRules(player);
     if ((techs && rules && techs->HasTech(*rules, technology)) ||
         HasDistrictUnlockModifiedTech(index))
         return true;
@@ -853,13 +901,13 @@ bool PlayerDistrictProduction::HaveTechToZone(std::int32_t index, std::int32_t* 
 }
 
 // Linux XP2 RVA 0x2ae2720
-bool PlayerDistrictProduction::HaveCivicToZone(std::int32_t index, std::int32_t* missing) const {
-    if (!Valid(definitions, index)) return true;
+bool Districts::HaveCivicToZone(std::int32_t index, std::int32_t* missing) const {
+    if (!Simulation::Valid(definitions, index)) return true;
     const auto civic = definitions[index].civic;
     if (civic == -1) return true;
     const auto& player = GetPlayer();
     const auto* culture = player.GetCulture();
-    const auto* rules = DistrictCivicRules(player);
+    const auto* rules = Simulation::DistrictCivicRules(player);
     if ((culture && rules && culture->HasCivic(*rules, civic)) ||
         HasDistrictUnlockModifiedCivic(index))
         return true;
@@ -869,79 +917,83 @@ bool PlayerDistrictProduction::HaveCivicToZone(std::int32_t index, std::int32_t*
 
 // Both prerequisite queries run even on failure.
 // Linux XP2 RVA 0x2ae27b0
-bool PlayerDistrictProduction::HaveTechAndCivicToZone(std::int32_t index, ProductionDiagnostics* diagnostics) const {
+bool Districts::HaveTechAndCivicToZone(std::int32_t index, Simulation::ProductionDiagnostics* diagnostics) const {
     std::int32_t missing = -1;
     const bool tech = HaveTechToZone(index, &missing);
-    if (!tech) Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {missing});
+    if (!tech) Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {missing});
     const bool civic = HaveCivicToZone(index, &missing);
-    if (!civic) Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {missing});
+    if (!civic) Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_MISSING_PREREQ_CIVIC", {missing});
     return tech && civic;
 }
 
 // Linux XP2 RVA 0x2a5a6a0
-bool PlayerDistrictProduction::IsCityProductionBanned(std::int32_t district) const {
+bool Districts::IsCityProductionBanned(std::int32_t district) const {
     return std::ranges::find(banned_districts, district) != banned_districts.end();
 }
 
 // Linux XP2 RVA 0x20a11b0
-PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::begin() const {
+Districts::List::const_iterator Districts::begin() const {
     return districts.begin();
 }
 
 // Linux XP2 RVA 0x20a11c0
-PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::end() const {
+Districts::List::const_iterator Districts::end() const {
     return districts.end();
 }
 
 // Linux XP2 RVA 0x2c8f590
-PlayerDistrictProduction::List::iterator PlayerDistrictProduction::Begin() {
+Districts::List::iterator Districts::Begin() {
     return districts.begin();
 }
 
 // Linux XP2 RVA 0x2c8f5d0
-PlayerDistrictProduction::List::iterator PlayerDistrictProduction::End() {
+Districts::List::iterator Districts::End() {
     return districts.end();
 }
 
 // Linux XP2 RVA 0x2ae2460
-std::uint32_t PlayerDistrictProduction::FindCityConstructing(std::int32_t type) {
+std::uint32_t Districts::FindCityConstructing(std::int32_t type) {
     for (const auto& [id, district] : districts) {
         if (district && district->GetType() == type && !district->IsComplete()) return district->GetCityID();
     }
     return UINT32_MAX;
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2429840
-std::uint32_t DistrictProduction::size() const {
+std::uint32_t Districts::size() const {
     return static_cast<std::uint32_t>(sites ? sites->city.GetDistricts().GetList().size() : districts.size());
 }
 
 // Bound cities resolve each ID against the live player slots. Isolated
 // production contexts supply the district pointers in city order.
-const DistrictWork* DistrictProduction::GetDistrictByIndex(std::uint32_t index) const {
+const Simulation::DistrictWork* Districts::GetDistrictByIndex(std::uint32_t index) const {
     if (sites) return sites->city.GetDistricts().GetDistrictByIndex(index);
     return index < districts.size() ? districts[index] : nullptr;
 }
 
-DistrictWork* DistrictProduction::EditDistrictByIndex(std::uint32_t index) {
+Simulation::DistrictWork* Districts::EditDistrictByIndex(std::uint32_t index) {
     if (sites) return sites->city.districts.EditDistrictByIndex(index);
     return index < districts.size() ? districts[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x28869f0
-DistrictProduction::Match DistrictProduction::GetMatchContaminated() const {
+Districts::Match Districts::GetMatchContaminated() const {
     // Linux XP2 RVA 0x2886c50
-    return [this](const DistrictWork* district) { return IsContaminated(district); };
+    return [this](const Simulation::DistrictWork* district) { return IsContaminated(district); };
 }
 
 // Linux XP2 RVA 0x2886a20
-DistrictProduction::Match DistrictProduction::GetMatchOccupiedByEnemy() const {
+Districts::Match Districts::GetMatchOccupiedByEnemy() const {
     // Linux XP2 RVA 0x2886d30
-    return [this](const DistrictWork* district) { return IsOccupiedByEnemy(district); };
+    return [this](const Simulation::DistrictWork* district) { return IsOccupiedByEnemy(district); };
 }
 
 // Linux XP2 RVA 0x2886660
-const DistrictWork* DistrictProduction::GetNext(std::int32_t type, std::uint32_t ordinal) const {
+const Simulation::DistrictWork* Districts::GetNext(std::int32_t type, std::uint32_t ordinal) const {
     for (std::uint32_t i = 0; i < size(); ++i) {
         const auto* district = GetDistrictByIndex(i);
         if (!district || district->GetType() != type) continue;
@@ -952,7 +1004,7 @@ const DistrictWork* DistrictProduction::GetNext(std::int32_t type, std::uint32_t
 }
 
 // Linux XP2 RVA 0x28864a0
-const DistrictWork* DistrictProduction::GetNext(Match match, std::uint32_t ordinal) const {
+const Simulation::DistrictWork* Districts::GetNext(Match match, std::uint32_t ordinal) const {
     for (std::uint32_t i = 0; i < size(); ++i) {
         const auto* district = GetDistrictByIndex(i);
         if (!district || !match(district)) continue;
@@ -963,7 +1015,7 @@ const DistrictWork* DistrictProduction::GetNext(Match match, std::uint32_t ordin
 }
 
 // Linux XP2 RVA 0x28868f0
-DistrictWork* DistrictProduction::EditNext(std::int32_t type, std::uint32_t ordinal) {
+Simulation::DistrictWork* Districts::EditNext(std::int32_t type, std::uint32_t ordinal) {
     for (std::uint32_t i = 0; i < size(); ++i) {
         auto* district = EditDistrictByIndex(i);
         if (!district || district->GetType() != type) continue;
@@ -974,13 +1026,13 @@ DistrictWork* DistrictProduction::EditNext(std::int32_t type, std::uint32_t ordi
 }
 
 // Linux XP2 RVA 0x28869c0
-DistrictProduction::Match DistrictProduction::GetMatchPillaged() const {
+Districts::Match Districts::GetMatchPillaged() const {
     // Linux XP2 RVA 0x2886b70
-    return [this](const DistrictWork* district) { return IsPillaged(district); };
+    return [this](const Simulation::DistrictWork* district) { return IsPillaged(district); };
 }
 
 // Linux XP2 RVA 0x2886730
-DistrictWork* DistrictProduction::EditNext(Match match, std::uint32_t ordinal) {
+Simulation::DistrictWork* Districts::EditNext(Match match, std::uint32_t ordinal) {
     for (std::uint32_t i = 0; i < size(); ++i) {
         auto* district = EditDistrictByIndex(i);
         if (!district || !match(district)) continue;
@@ -991,14 +1043,14 @@ DistrictWork* DistrictProduction::EditNext(Match match, std::uint32_t ordinal) {
 }
 
 // Linux XP2 RVA 0x2886800
-DistrictWork* DistrictProduction::EditNext(std::int32_t type, Match match, std::uint32_t ordinal) {
-    return EditNext([&](const DistrictWork* district) {
+Simulation::DistrictWork* Districts::EditNext(std::int32_t type, Match match, std::uint32_t ordinal) {
+    return EditNext([&](const Simulation::DistrictWork* district) {
         return district->GetType() == type && match(district);
     }, ordinal);
 }
 
 // Linux XP2 RVA 0x2886570
-const DistrictWork* DistrictProduction::GetNext(std::int32_t type, Match match, std::uint32_t ordinal) const {
+const Simulation::DistrictWork* Districts::GetNext(std::int32_t type, Match match, std::uint32_t ordinal) const {
     for (std::uint32_t i = 0; i < size(); ++i) {
         const auto* district = GetDistrictByIndex(i);
         if (!district || district->GetType() != type || !match(district)) continue;
@@ -1009,13 +1061,13 @@ const DistrictWork* DistrictProduction::GetNext(std::int32_t type, Match match, 
 }
 
 // Linux XP2 RVA 0x28577e0
-bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview,
-    ProductionDiagnostics* diagnostics) const {
+bool BuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview,
+    Simulation::ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death || !effects.districts) return false;
     const auto& work = *effects.districts;
     const auto& player = work.player;
     index = player.GetDistrictIndex(index);
-    if (!Valid(player.definitions, index) || !player.HaveTechAndCivicToZone(index, diagnostics) ||
+    if (!Simulation::Valid(player.definitions, index) || !player.HaveTechAndCivicToZone(index, diagnostics) ||
         !player.CanEverZone(index) || player.IsCityProductionBanned(index) ||
         (player.banned && player.banned(index))) return false;
     const auto& def = player.definitions[index];
@@ -1040,72 +1092,72 @@ bool CityBuildQueue::CanZone(std::int32_t index, std::int32_t plot, bool preview
         if (other != -1 && work.GetDistrict(player.GetBuildDistrict(other))) return false;
     }
     if (preview || blocked) return !blocked;
-    if (flooded) return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
+    if (flooded) return Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
     if (contaminated) {
         if (!diagnostics) return false;
         const auto* first = work.GetDistrict(index);
         if (!first) return false;
         if (work.fallout_turns)
-            return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {work.fallout_turns(first->plot)});
-        return Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
+            return Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED", {work.fallout_turns(first->plot)});
+        return Simulation::Reject(diagnostics, "LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
     }
     if (work.IsOccupiedByEnemy(index))
-        return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_IS_OCCUPIED");
+        return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_IS_OCCUPIED");
     if (!repair && def.requires_population && work.population_allows_district &&
         !work.population_allows_district() && !current) {
         if (diagnostics && work.sites) {
-            const auto count = Subtract(work.GetNumDistricts(true, false, true, false, false), work.GetExtraDistricts());
+            const auto count = Simulation::Subtract(work.GetNumDistricts(true, false, true, false, false), work.GetExtraDistricts());
             const auto required = static_cast<std::int32_t>(std::int64_t{count} * work.sites->world.population_per + 1);
-            return Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT", {required});
+            return Simulation::Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT", {required});
         }
-        return Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
+        return Simulation::Reject(diagnostics, "LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
     }
     if (work.can_zone && !work.can_zone(index, plot)) return false;
     if (plot < 0) {
         if (HasDistrictBeenPlaced(index)) return true;
         if (work.sites ? work.sites->Allows(index, plot, diagnostics) : bool(work.can_zone)) return true;
-        return Reject(diagnostics, "LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
+        return Simulation::Reject(diagnostics, "LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
     }
     if (repair && repair->plot == plot) return true;
     if (!work.world.map.GetPlot(plot)) return false;
     if (work.sites && !diagnostics) return work.sites->Allows(index, plot);
     const auto conditions = work.sites ? work.sites->Probe(index, plot, true)
-        : (work.placement ? work.placement(index, plot) : DistrictPlacement{});
+        : (work.placement ? work.placement(index, plot) : Simulation::DistrictPlacement{});
     if (!conditions.allowed || !diagnostics) return conditions.allowed;
 
     const auto& tile = work.world.plots.at(plot);
     const auto feature = conditions.without_feature_removal ? -1 : tile.feature;
     const auto warning = [&](const char* key, std::int32_t id) {
-        if (id != -1) diagnostics->AddString(ProductionDiagnostics::warning, {key, {id}});
+        if (id != -1) diagnostics->AddString(Simulation::ProductionDiagnostics::warning, {key, {id}});
     };
     warning("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE", feature);
     if (!conditions.without_harvest) warning("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE", tile.resource);
     warning("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT", tile.improvement);
     const auto with_feature = GetDistrictProductionCost(index, feature);
-    const auto extra = Subtract(with_feature, GetDistrictProductionCost(index));
+    const auto extra = Simulation::Subtract(with_feature, GetDistrictProductionCost(index));
     if (extra > 0) {
         const auto turns = [&](std::int32_t removal) {
             const auto yield = work.production_yield_q8 ? work.production_yield_q8() : 0;
-            return GetTurnsLeft({ProductionKind::district, index}, {}, yield, 0, removal);
+            return GetTurnsLeft({Simulation::ProductionKind::district, index}, {}, yield, 0, removal);
         };
         const auto with_removal = turns(feature);
-        const auto delta = Subtract(with_removal, turns(-1));
-        diagnostics->AddString(ProductionDiagnostics::warning,
+        const auto delta = Simulation::Subtract(with_removal, turns(-1));
+        diagnostics->AddString(Simulation::ProductionDiagnostics::warning,
             {"LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION", {delta, extra}});
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2885930
-bool DistrictProduction::IsComplete(const DistrictWork* district) const {
+bool Districts::IsComplete(const Simulation::DistrictWork* district) const {
     return district && district->IsComplete();
 }
 
 // Linux XP2 RVA 0x2857170
-bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot,
-    ZoningResults* results, ZoningOptions options) const {
+bool BuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot,
+    Simulation::ZoningResults* results, Simulation::ZoningOptions options) const {
     if (effects.delayed_death || !effects.districts) return false;
-    ZoningResults scratch;
+    Simulation::ZoningResults scratch;
     auto& out = results ? *results : scratch;
     const auto reject = [&] {
         out.blocked = true;
@@ -1114,7 +1166,7 @@ bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot,
     const auto& work = *effects.districts;
     const auto& player = work.player;
     index = player.GetDistrictIndex(index);
-    if (!Valid(player.definitions, index) || player.definitions[index].internal) return reject();
+    if (!Simulation::Valid(player.definitions, index) || player.definitions[index].internal) return reject();
     const auto& def = player.definitions[index];
     if (work.can_zone && !work.can_zone(index, plot)) return false;
     if (def.one_per_city) {
@@ -1179,6 +1231,10 @@ bool CityBuildQueue::CanZoneFront(std::int32_t index, std::int32_t plot,
     } else if (work.has_build_location && !work.has_build_location(index)) return reject();
     return tech && civic && enough_population;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 namespace {
 template<class Action>
@@ -1303,22 +1359,34 @@ std::int32_t BuildingStats::GetNumBuildings(std::int32_t index) const {
     return GetNumBuildingsBuilt(index);
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x285c270
-bool CityBuildQueue::RemoveBuilding(std::int32_t index) {
+bool BuildQueue::RemoveBuilding(std::int32_t index) {
     const auto* catalog = effects.buildings;
-    if (!catalog || !Valid(catalog->definitions, index)) return false;
+    if (!catalog || !Simulation::Valid(catalog->definitions, index)) return false;
     const auto* completion = catalog->definitions[index].completion;
     if (!completion || !completion->work || !JustRemoveBuilding(index, *completion->work)) return false;
     DoNewFrontCheck();
     return true;
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ae2660
-std::int32_t PlayerDistrictProduction::GetBuildDistrict(std::int32_t type) const {
+std::int32_t Districts::GetBuildDistrict(std::int32_t type) const {
     const auto index = GetDistrictIndex(type);
     if (index < 0 || build_districts.empty()) return index;
-    return Valid(build_districts, index) ? build_districts[index] : -1;
+    return Simulation::Valid(build_districts, index) ? build_districts[index] : -1;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2872110
 std::int32_t DistrictWork::GetLastTurnDamaged() const {
@@ -1376,17 +1444,21 @@ std::int32_t BuildBuilding(const BuildingProduction& production, std::int32_t in
 }
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x284e410
-bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& result, bool queued,
-    ConstructionOptions options) const {
+bool BuildQueue::CanConstruct(std::int32_t index, Simulation::ConstructionResults& result, bool queued,
+    Simulation::ConstructionOptions options) const {
     result = {};
     if (effects.delayed_death) return false;
     const auto block = [&] { result.blocked = true; return false; };
     if (!effects.buildings) return block();
     const auto& production = *effects.buildings;
     const auto* player = production.player;
-    if (options.use_replacement) index = BuildBuilding(production, index);
-    if (!Valid(production.definitions, index)) return block();
+    if (options.use_replacement) index = Simulation::BuildBuilding(production, index);
+    if (!Simulation::Valid(production.definitions, index)) return block();
     const auto& def = production.definitions[index];
     const auto district = def.rules.prerequisite_district;
     const auto* sites = production.wonders;
@@ -1401,7 +1473,7 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
 
     const auto* city = sites ? &sites->city : production.city;
     const auto* game = sites ? &sites->world.builder.game : production.game;
-    const initialization::GrantPlayer* owner = nullptr;
+    const Simulation::Initialization::GrantPlayer* owner = nullptr;
     if (city && game) {
         const auto& players = game->grants.players;
         if (auto it = players.find(city->key.owner); it != players.end()) owner = &it->second;
@@ -1427,10 +1499,10 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
         climate ? climate->map : nullptr;
     const auto flooded = [&](auto plot) {
         if (production.flooded) return production.flooded(plot);
-        if (world && climate) return BuildingTerrain{*world, *climate}.IsFlooded(plot);
+        if (world && climate) return Simulation::BuildingTerrain{*world, *climate}.IsFlooded(plot);
         return districts && districts->flooded && districts->flooded(plot);
     };
-    const auto resolve = [&](auto type) { return type == -1 ? -1 : BuildBuilding(production, type); };
+    const auto resolve = [&](auto type) { return type == -1 ? -1 : Simulation::BuildBuilding(production, type); };
     const auto check_prerequisites = [&] {
         std::size_t count = 0;
         bool any = false;
@@ -1460,7 +1532,7 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
     };
     for (auto type : def.prerequisites) {
         const auto other = resolve(type);
-        if (!Valid(production.definitions, other) ||
+        if (!Simulation::Valid(production.definitions, other) ||
             production.definitions[other].outer_defense_hp <= 0 || options.ignore_buildings) continue;
         if (!buildings.HasBuilding(other)) return block();
         const auto* defense = production.defense ? production.defense :
@@ -1498,7 +1570,7 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
         }
         if (district != -1 && districts) {
             const auto replacement = districts->player.GetBuildDistrict(district);
-            auto* record = DistrictAt(*districts, location);
+            auto* record = Simulation::DistrictAt(*districts, location);
             if (!record || (record->GetType() != district && record->GetType() != replacement)) {
                 record = districts->GetDistrict(district);
                 if (!record) record = districts->GetDistrict(replacement);
@@ -1521,14 +1593,14 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
         auto total = count ? count(index) : 0;
         if (!count && global) {
             const auto* registry = game ? game->grants.game.components : nullptr;
-            const auto* live = registry ? stats::GameStats::Get(*registry) : nullptr;
+            const auto* live = registry ? GameCore::Game::Stats::Get(*registry) : nullptr;
             const auto* records = live ? &live->buildings : def.completion->stats;
             if (records) total = records->GetNumBuildings(index);
         }
         if (!count && !global && player) total = player->GetNumBuildings(index);
         for (const auto* other : cities) {
             if (other && other != this && (other->GetCurrentProductionBuilding() == index ||
-                (global && other->GetConstructionPlot(index) != -1))) total = Add(total, 1);
+                (global && other->GetConstructionPlot(index) != -1))) total = Simulation::Add(total, 1);
         }
         return total >= limit;
     };
@@ -1538,7 +1610,7 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
         if (buildings.HasBuilding(resolve(other))) return block();
     }
     const auto plot = GetConstructionPlot(index);
-    if (plot != -1 && HasProductionProgress({ProductionKind::building, index})) {
+    if (plot != -1 && HasProductionProgress({Simulation::ProductionKind::building, index})) {
         for (auto type : def.prerequisites) {
             const auto other = resolve(type);
             if (other != -1 && buildings.HasBuilding(other) && buildings.IsPillaged(other)) {
@@ -1547,7 +1619,7 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
                 return false;
             }
         }
-        const auto* instance = districts ? DistrictAt(*districts, plot) : nullptr;
+        const auto* instance = districts ? Simulation::DistrictAt(*districts, plot) : nullptr;
         const auto fallout = [&] {
             if (production.fallout) return production.fallout(plot);
             if (sites && sites->world.fallout) return sites->world.fallout->GetFalloutTurnsRemaining(plot) > 0;
@@ -1605,22 +1677,22 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
         } else if (work.district_plots.empty()) result.district = district;
     }
     if (def.government_tier_sorting) {
-        if (!owner || !Valid(game->grants.policies.governments, owner->policies.current)) return block();
+        if (!owner || !Simulation::Valid(game->grants.policies.governments, owner->policies.current)) return block();
         const auto tier = game->grants.policies.governments[owner->policies.current].tier;
-        if (!Valid(production.government_tier_sorting, tier) ||
+        if (!Simulation::Valid(production.government_tier_sorting, tier) ||
             production.government_tier_sorting[tier] < *def.government_tier_sorting) return block();
     }
     if (def.blocks_coastal_flooding) {
         if (!world || !climate || !city) return block();
-        const BuildingTerrain terrain{*world, *climate};
-        CoastalBuildingSite site{terrain, city->key};
+        const Simulation::BuildingTerrain terrain{*world, *climate};
+        Simulation::CoastalBuildingSite site{terrain, city->key};
         terrain.EnumerateCityCoastalLowlands(city->key, std::ref(site));
         if (!site.found) return block();
     }
     if (production.requirements && !production.requirements(index, queued)) return block();
     if (!queued) {
-        ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
-            if (stock.GetResourceAmount(resource, ResourceOwnership::Owned) < amount) result.shortage = true;
+        Simulation::ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
+            if (stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned) < amount) result.shortage = true;
         });
     }
     return satisfied() && !result.blocked && result.district == -1;
@@ -1628,51 +1700,51 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, ConstructionResults& resul
 
 // XP2 reads result fields instead of the inner return value, including on missing research.
 // Linux XP2 RVA 0x2855e60
-bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview,
-    ConstructionOptions options, bool queued, ProductionDiagnostics* diagnostics) const {
+bool BuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool preview,
+    Simulation::ConstructionOptions options, bool queued, Simulation::ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death || !effects.buildings) return false;
-    if (options.use_replacement) index = BuildBuilding(*effects.buildings, index);
-    ConstructionResults result;
+    if (options.use_replacement) index = Simulation::BuildBuilding(*effects.buildings, index);
+    Simulation::ConstructionResults result;
     (void)CanConstruct(index, result, queued, options);
     if (result.blocked) return false;
     if (preview || result.resumed) {
         return (result.technology == -1 || options.ignore_tech) && (result.civic == -1 || options.ignore_civic) &&
             result.district == -1;
     }
-    if (result.district != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {result.district});
-    if (result.pillaged) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
-    if (result.contaminated) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
+    if (result.district != -1) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT", {result.district});
+    if (result.pillaged) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
+    if (result.contaminated) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
     if (diagnostics && result.adjacent_district != -1)
-        diagnostics->AddString(ProductionDiagnostics::failure,
+        diagnostics->AddString(Simulation::ProductionDiagnostics::failure,
             {"LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT", {result.adjacent_district}});
     if (result.missing_building && !options.ignore_buildings) {
         const auto& required = result.prerequisites;
-        if (required[2] != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_THREE_BUILDINGS",
+        if (required[2] != -1) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_THREE_BUILDINGS",
             {required[0], required[1], required[2]});
-        if (required[1] != -1) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS",
+        if (required[1] != -1) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS",
             {required[0], required[1]});
         const auto* buildings = effects.buildings;
-        if (Valid(buildings->definitions, required[0]) && buildings->definitions[required[0]].outer_defense_hp > 0) {
+        if (Simulation::Valid(buildings->definitions, required[0]) && buildings->definitions[required[0]].outer_defense_hp > 0) {
             const auto* defense = buildings->defense ? buildings->defense : effects.projects ? effects.projects->repair : nullptr;
             if (diagnostics && defense && defense->GetHighestOuterDefenseDamage() > 0) {
-                Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR", {required[0]});
-                const auto ready = Add(defense->GetLastTurnAnyDistrictDamaged(), defense->cooldown);
+                Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR", {required[0]});
+                const auto ready = Simulation::Add(defense->GetLastTurnAnyDistrictDamaged(), defense->cooldown);
                 if (defense->turn < ready)
-                    Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_TURNS_UNTIL_CAN_BE_REPAIRED",
-                        {required[0], Subtract(ready, defense->turn)});
+                    Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_TURNS_UNTIL_CAN_BE_REPAIRED",
+                        {required[0], Simulation::Subtract(ready, defense->turn)});
             }
             return false;
         }
-        return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_BUILDING", {required[0]});
+        return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_BUILDING", {required[0]});
     }
     // District and saved-site occupation write Results +0x29, checked after prerequisites.
-    if (result.occupied) return Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+    if (result.occupied) return Simulation::Reject(diagnostics, "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
     if (result.shortage && !queued) {
         if (diagnostics) {
             const auto& work = *effects.buildings->definitions[index].completion->work;
-            ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
-                const auto owned = stock.GetResourceAmount(resource, ResourceOwnership::Owned);
-                if (Subtract(amount, owned) > 0) Shortage(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
+            Simulation::ForBuildingCosts(work, index, [&](auto& stock, auto resource, auto amount) {
+                const auto owned = stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned);
+                if (Simulation::Subtract(amount, owned) > 0) Simulation::Shortage(diagnostics, "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
                     "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT", resource, amount, owned);
             });
         }
@@ -1687,21 +1759,21 @@ bool CityBuildQueue::CanConstruct(std::int32_t index, std::int32_t plot, bool pr
 }
 
 // Linux XP2 RVA 0x285ada0
-bool CityBuildQueue::OnNewFrontBuilding() {
+bool BuildQueue::OnNewFrontBuilding() {
     const auto* production = effects.buildings;
     if (!production || !Front()) return false;
     const auto index = Front()->GetBuildingType();
     const auto plot = Front()->plot;
     bool accepted = false;
-    if (Valid(production->definitions, index)) {
-        ConstructionResults result;
+    if (Simulation::Valid(production->definitions, index)) {
+        Simulation::ConstructionResults result;
         if (!CanConstruct(index, result, true)) {
             JustPopFront();
         } else {
             const auto& def = production->definitions[index];
             accepted = true;
-            ForBuildingCosts(*def.completion->work, index, [&](auto& stock, auto resource, auto amount) {
-                if (stock.GetResourceAmount(resource, ResourceOwnership::Owned) < amount) {
+            Simulation::ForBuildingCosts(*def.completion->work, index, [&](auto& stock, auto resource, auto amount) {
+                if (stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned) < amount) {
                     JustPopFront();
                     accepted = false;
                 } else {
@@ -1729,13 +1801,13 @@ bool CityBuildQueue::OnNewFrontBuilding() {
 }
 
 // Linux XP2 RVA 0x285b190
-bool CityBuildQueue::OnNewFrontDistrict() {
+bool BuildQueue::OnNewFrontDistrict() {
     auto& work = *effects.districts;
     auto* order = Front();
     if (!order) return false;
     const auto index = order->GetDistrictType();
     bool changed = false;
-    if (Valid(work.player.definitions, index)) {
+    if (Simulation::Valid(work.player.definitions, index)) {
         if (work.player.definitions[index].requires_placement && order->plot < 0 && HasDistrictBeenPlaced(index)) {
             order->plot = GetDistrictConstructionPlot(index);
             if (const auto* site = work.world.map.GetPlot(order->plot)) order->raw_location = site->location;
@@ -1748,13 +1820,17 @@ bool CityBuildQueue::OnNewFrontDistrict() {
             changed = PreCreateDistrict(index, p->index);
         }
     }
-    if (work.report) work.report(DistrictEvent::front, index, -1, -1);
+    if (work.report) work.report(Simulation::DistrictEvent::front, index, -1, -1);
     return changed;
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 namespace {
-void ReportDistrictSite(const CityBuildQueue& queue, const DistrictWork& district, DistrictEvent event,
-    const Map::Plot* reveal_at) {
+void ReportDistrictSite(const GameCore::City::BuildQueue& queue, const DistrictWork& district, DistrictEvent event,
+    const GameCore::Map::IInstance::Plot* reveal_at) {
     const auto& work = *queue.effects.districts;
     const auto index = district.GetType();
     const auto percent = district.IsComplete() ? 100 : queue.GetPercentComplete(
@@ -1767,33 +1843,37 @@ void ReportDistrictSite(const CityBuildQueue& queue, const DistrictWork& distric
 }
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28bdc60
-bool CityBuildQueue::SetDistrictPlacement(const DistrictWork& district, std::int32_t x, std::int32_t y) const {
+bool BuildQueue::SetDistrictPlacement(const Simulation::DistrictWork& district, std::int32_t x, std::int32_t y) const {
     auto* work = effects.districts;
     if (!work || std::ranges::find(work->districts, &district) == work->districts.end()) return false;
-    ReportDistrictSite(*this, district, DistrictEvent::placed, work->world.map.GetPlot(x, y));
+    Simulation::ReportDistrictSite(*this, district, Simulation::DistrictEvent::placed, work->world.map.GetPlot(x, y));
     return true;
 }
 
 // Linux XP2 RVA 0x28607a0
-bool CityBuildQueue::SetDistrictPlacement(const DistrictWork& district, PlotCoord location) const {
+bool BuildQueue::SetDistrictPlacement(const Simulation::DistrictWork& district, Simulation::PlotCoord location) const {
     return SetDistrictPlacement(district, location.x, location.y);
 }
 
 // Linux XP2 RVA 0x285b640
-bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
+bool BuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     auto& work = *effects.districts;
     const auto* p = work.world.map.GetPlot(plot);
-    if (!p || !Valid(work.player.definitions, index)) return false;
+    if (!p || !Simulation::Valid(work.player.definitions, index)) return false;
     auto& tile = work.world.plots.at(plot);
     const auto original = tile.GetDistrictType();
     SetZoningPlot(index, plot);
     const auto conditions = work.sites ? work.sites->Probe(index, plot)
-        : (work.placement ? work.placement(index, plot) : DistrictPlacement{});
+        : (work.placement ? work.placement(index, plot) : Simulation::DistrictPlacement{});
     const auto placed = work.sites ? work.sites->world.SetDistrictType(p, index, work.sites->city.key.owner)
         : !work.set_district_type || work.set_district_type(index, plot);
-    DistrictWork* district = nullptr;
-    if (placed) district = work.sites ? work.sites->world.EditDistrictAt(p->location) : DistrictAt(work, plot);
+    Simulation::DistrictWork* district = nullptr;
+    if (placed) district = work.sites ? work.sites->world.EditDistrictAt(p->location) : Simulation::DistrictAt(work, plot);
     if (!district) {
         SetZoningPlot(index, -1);
         return false;
@@ -1803,7 +1883,7 @@ bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     if (!work.player.definitions[index].internal && conditions.allowed) {
         if (!conditions.without_feature_removal) {
             feature = tile.feature;
-            if (work.report) work.report(DistrictEvent::feature_removed, index, plot, 0);
+            if (work.report) work.report(Simulation::DistrictEvent::feature_removed, index, plot, 0);
             if (harvest) harvest->ClearFeature(*p);
             else {
                 tile.feature = -1;
@@ -1828,7 +1908,7 @@ bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
     work.player.RecomputeCost(index);
     if (work.started) work.started(index);
     if (original == index) {
-        ReportDistrictSite(*this, *district, DistrictEvent::plot_progress, p);
+        Simulation::ReportDistrictSite(*this, *district, Simulation::DistrictEvent::plot_progress, p);
     } else {
         if (!work.sites) tile.district = &district->state;
         SetDistrictPlacement(*district, district->GetLocation(work.world.map));
@@ -1838,9 +1918,9 @@ bool CityBuildQueue::PreCreateDistrict(std::int32_t index, std::int32_t plot) {
 }
 
 // Linux XP2 RVA 0x28504d0
-void CityBuildQueue::UpdateDistrictProgress(const BuildQueueNode& node, const ProductionRules& rules,
-    ProgressUpdateParameters& update) {
-    if (node.item.kind != ProductionKind::district) return;
+void BuildQueue::UpdateDistrictProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+    Simulation::ProgressUpdateParameters& update) {
+    if (node.item.kind != Simulation::ProductionKind::district) return;
     const auto index = node.GetDistrictType();
     if (index == -1) {
         PopFront();
@@ -1848,27 +1928,31 @@ void CityBuildQueue::UpdateDistrictProgress(const BuildQueueNode& node, const Pr
     }
     const auto plot = node.plot;
     auto* work = effects.districts;
-    if (work && !Valid(work->player.definitions, index)) throw std::out_of_range("district definition");
+    if (work && !Simulation::Valid(work->player.definitions, index)) throw std::out_of_range("district definition");
     // At 0x2850575 the enemy branch pops and falls through, retaining the original index.
     if (work && work->occupied_by_enemy && work->occupied_by_enemy(plot, true)) PopFront();
-    const auto modifiers = DistrictModifiers(*this, index, rules);
-    auto multiplier = Multiply(update.multiplier_q8, modifiers.multiplier_q8);
-    multiplier = Multiply(multiplier, FromPercent(Add(rules.government_percent, rules.district_percent), 1.0f));
-    update.multiplier_q8 = ApplyPlotModifiers(multiplier, modifiers, true);
-    update.amount_q8 = Multiply(update.amount_q8, update.multiplier_q8);
-    districts_q8.at(index) = Add(districts_q8.at(index), update.amount_q8);
+    const auto modifiers = Simulation::DistrictModifiers(*this, index, rules);
+    auto multiplier = Simulation::Multiply(update.multiplier_q8, modifiers.multiplier_q8);
+    multiplier = Simulation::Multiply(multiplier, Simulation::FromPercent(Simulation::Add(rules.government_percent, rules.district_percent), 1.0f));
+    update.multiplier_q8 = Simulation::ApplyPlotModifiers(multiplier, modifiers, true);
+    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
+    districts_q8.at(index) = Simulation::Add(districts_q8.at(index), update.amount_q8);
     if (work) {
-        if (work->report) work->report(DistrictEvent::progress, index, -1, 0);
-        const auto percent = GetPercentComplete({ProductionKind::district, index}, GetDistrictProductionCost(index));
-        if (percent < 100 && DistrictAt(*work, plot) && work->report)
-            work->report(DistrictEvent::plot_progress, index, plot, percent);
+        if (work->report) work->report(Simulation::DistrictEvent::progress, index, -1, 0);
+        const auto percent = GetPercentComplete({Simulation::ProductionKind::district, index}, GetDistrictProductionCost(index));
+        if (percent < 100 && Simulation::DistrictAt(*work, plot) && work->report)
+            work->report(Simulation::DistrictEvent::plot_progress, index, plot, percent);
         update.type = work->player.definitions[index].type;
     }
     update.progress_q8 = districts_q8[index];
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 namespace {
-void move_capital(CityBuildQueue& queue, const std::function<void()>& request) {
+void move_capital(GameCore::City::BuildQueue& queue, const std::function<void()>& request) {
     if (request) return request();
     auto* sites = queue.effects.districts ? queue.effects.districts->sites : nullptr;
     if (!sites) return;
@@ -1877,14 +1961,18 @@ void move_capital(CityBuildQueue& queue, const std::function<void()>& request) {
 }
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2859b00
-bool CityBuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report) {
+bool BuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, bool report) {
     auto& work = *effects.districts;
     const auto* p = work.world.map.GetPlot(plot);
     if (!p) return false;
     if (work.sites ? !work.sites->world.SetDistrictType(p, index, work.sites->city.key.owner)
                    : work.set_district_type && !work.set_district_type(index, plot)) return true;
-    auto* district = work.sites ? work.sites->world.EditDistrictAt(p->location) : DistrictAt(work, plot);
+    auto* district = work.sites ? work.sites->world.EditDistrictAt(p->location) : Simulation::DistrictAt(work, plot);
     if (!district) return true;
     if (work.sites) work.sites->world.SetComplete(district, true, true);
     else district->SetComplete(true, true, nullptr);
@@ -1893,33 +1981,33 @@ bool CityBuildQueue::PostCreateDistrict(std::int32_t index, std::int32_t plot, b
     const auto& def = work.player.definitions[index];
     if (def.canal && work.enable_canal) work.enable_canal(plot);
     if (work.culture_bomb) work.culture_bomb(index, plot);
-    if (work.move_capital_district == index) move_capital(*this, work.move_capital);
-    if (work.report) work.report(DistrictEvent::plot_progress, index, plot, 100);
+    if (work.move_capital_district == index) Simulation::move_capital(*this, work.move_capital);
+    if (work.report) work.report(Simulation::DistrictEvent::plot_progress, index, plot, 100);
     if (work.update_appeal) work.update_appeal(plot);
-    if (report && work.report) work.report(DistrictEvent::finished, index, -1, 0);
+    if (report && work.report) work.report(Simulation::DistrictEvent::finished, index, -1, 0);
     work.player.RecomputeCost(index);
     const auto revealed = work.revealed ? work.revealed(plot) : 0;
     if (work.starting_buildings) work.starting_buildings(index, plot);
     if (revealed && !work.visibility_disabled && work.report)
-        work.report(DistrictEvent::revealed, index, plot, revealed);
+        work.report(Simulation::DistrictEvent::revealed, index, plot, revealed);
     return true;
 }
 
-void CityBuildQueue::RepairDistrict(DistrictWork& district) {
+void BuildQueue::RepairDistrict(Simulation::DistrictWork& district) {
     effects.districts->SetPillaged(&district, false, -1, -1, *this);
 }
 
 // Linux XP2 RVA 0x2859020
-bool CityBuildQueue::CheckIfDistrictFinished(const ProductionRules& rules, BuildProgressStatus& status) {
+bool BuildQueue::CheckIfDistrictFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status) {
     status.finished = false;
-    if (!Front() || Front()->item.kind != ProductionKind::district) return false;
+    if (!Front() || Front()->item.kind != Simulation::ProductionKind::district) return false;
     const auto index = Front()->GetDistrictType();
     auto* work = effects.districts;
-    status.cost = OrderCost(*this, Front()->item, rules);
-    if (!Valid(districts_q8, index) || (work && !Valid(work->player.definitions, index))) return false;
+    status.cost = Simulation::OrderCost(*this, Front()->item, rules);
+    if (!Simulation::Valid(districts_q8, index) || (work && !Simulation::Valid(work->player.definitions, index))) return false;
     status.progress_q8 = districts_q8[index];
-    if (status.progress_q8 < FromWhole(status.cost)) return false;
-    DistrictWork* target = nullptr;
+    if (status.progress_q8 < Simulation::FromWhole(status.cost)) return false;
+    Simulation::DistrictWork* target = nullptr;
     const auto plot = GetZoningPlot(index);
     if (work) {
         for (auto* district : work->districts) {
@@ -1935,7 +2023,7 @@ bool CityBuildQueue::CheckIfDistrictFinished(const ProductionRules& rules, Build
     }
     JustPopFront();
     previous_type_hash = work ? work->player.definitions[index].hash : rules.type_hash;
-    if (work && work->report) work->report(DistrictEvent::finished, index, -1, 0);
+    if (work && work->report) work->report(Simulation::DistrictEvent::finished, index, -1, 0);
     if (work && !target) {
         const auto unit = work->player.GetDistrictCreationUnit(index);
         if (unit != -1 && (!work->religious_strength || !work->religious_strength(unit) ||
@@ -1957,6 +2045,10 @@ bool CityBuildQueue::CheckIfDistrictFinished(const ProductionRules& rules, Build
     return true;
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Local catalog binding. Synthetic rows may supply just the type string.
 ProjectDefinitions::ProjectDefinitions(Rows input) : rows(input) {
     by_hash.reserve(rows.size());
@@ -1964,7 +2056,7 @@ ProjectDefinitions::ProjectDefinitions(Rows input) : rows(input) {
         const auto& row = rows[i];
         if (!row.present) continue;
         auto hash = row.GetTypeHash();
-        if (!hash && !row.type.empty()) hash = initialization::MakeHash(row.GetTypeName());
+        if (!hash && !row.type.empty()) hash = GameCore::Utilities::MakeHash(row.GetTypeName());
         by_hash.emplace_back(hash, i);
     }
     std::ranges::sort(by_hash);
@@ -1998,7 +2090,7 @@ std::int32_t ProjectDefinitions::FindIndex(std::uint32_t key) const {
 
 // Linux XP2 RVA 0x29ecad0
 std::int32_t ProjectDefinitions::FindIndex(const char* type) const {
-    return FindIndex(initialization::MakeHash(type));
+    return FindIndex(GameCore::Utilities::MakeHash(type));
 }
 
 // Linux XP2 RVA 0x2b826f0
@@ -2046,19 +2138,19 @@ std::uint32_t ProjectProduction::GetProjectCostGroup(std::int32_t index) const {
 namespace {
 // Standalone queues can borrow a city from construction. An initialized
 // queue always follows its own parent, even without building production.
-const found_city::Record* project_city(const CityBuildQueue& queue) {
+const GameCore::City::Instance* project_city(const GameCore::City::BuildQueue& queue) {
     if (queue.parent) return &queue.GetCity();
     if (const auto* buildings = queue.effects.buildings; buildings && buildings->city) return buildings->city;
     const auto* completion = queue.effects.projects->buildings;
     return completion ? completion->buildings.parent : nullptr;
 }
 
-initialization::Player* production_owner(const found_city::Record* city) {
+GameCore::Player::Instance* production_owner(const GameCore::City::Instance* city) {
     if (!city || !city->districts.world) return nullptr;
     return city->districts.world->grants.game.GameGetPlayer(city->GetOwner());
 }
 
-std::int32_t project_group_count(const initialization::Player* owner, const ProjectProduction& work,
+std::int32_t project_group_count(const GameCore::Player::Instance* owner, const ProjectProduction& work,
                                  std::uint32_t group) {
     if (owner) {
         const auto& properties = owner->GetDynamicProperties();
@@ -2070,10 +2162,14 @@ std::int32_t project_group_count(const initialization::Player* owner, const Proj
 }
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2855620
-std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const {
+std::int32_t BuildQueue::GetProjectProductionCost(std::int32_t index) const {
     const auto& work = *effects.projects;
-    const auto* row = ProjectDefinitions::At(work.definitions, index);
+    const auto* row = Simulation::ProjectDefinitions::At(work.definitions, index);
     if (!row) return -1;
     const auto& def = *row;
     const auto& scaling = work.scaling;
@@ -2088,36 +2184,36 @@ std::int32_t CityBuildQueue::GetProjectProductionCost(std::int32_t index) const 
             std::max(scaling.tech_percent, scaling.civic_percent));
     } else if (model == 8) {
         const auto group = work.GetProjectCostGroup(index);
-        const auto count = group ? project_group_count(production_owner(project_city(*this)), work, group) : 0;
+        const auto count = group ? Simulation::project_group_count(Simulation::production_owner(Simulation::project_city(*this)), work, group) : 0;
         if (count > 0) cost = scaling.ComputeCostEscalation(8, cost, def.GetCostProgressionParam1(), count);
     }
-    return AdjustWholeForGameSpeed(scaling.economic, cost);
+    return Simulation::AdjustWholeForGameSpeed(scaling.economic, cost);
 }
 
 // Linux XP2 RVA 0x2854680
-std::int32_t CityBuildQueue::GetProjectProductionMultiplier(std::int32_t index) const {
+std::int32_t BuildQueue::GetProjectProductionMultiplier(std::int32_t index) const {
     auto value = project_multipliers_q8.at(index);
     const auto& work = *effects.projects;
-    if (Valid(work.definitions, index)) {
+    if (Simulation::Valid(work.definitions, index)) {
         const auto building = work.definitions[index].create_building;
         if (building != -1 && !building_multipliers_q8.empty())
-            value = Multiply(value, GetBuildingProductionMultiplier(building));
+            value = Simulation::Multiply(value, GetBuildingProductionMultiplier(building));
     }
     return value;
 }
 
 // Hero and product mode queries supplied.
 // Linux XP2 RVA 0x2853600
-bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
-    ProductionDiagnostics* diagnostics) const {
+bool BuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
+    Simulation::ProductionDiagnostics* diagnostics) const {
     if (!effects.projects) return false;
     const auto& work = *effects.projects;
     if (effects.delayed_death) return false;
-    const auto* definition = ProjectDefinitions::At(work.definitions, index);
+    const auto* definition = Simulation::ProjectDefinitions::At(work.definitions, index);
     if (!definition) return false;
     const auto& def = *definition;
     if (work.banned) {
-        if (work.banned({ProductionKind::project, index})) return false;
+        if (work.banned({Simulation::ProductionKind::project, index})) return false;
     } else if (parent) {
         const auto& city = GetCity();
         const auto* world = city.districts.world;
@@ -2130,15 +2226,15 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     }
     const auto count_others = [&](std::int32_t total) {
         for (const auto* city : work.cities) {
-            if (city != this && city->GetCurrentProduction(ProductionKind::project) == index) total = Add(total, 1);
+            if (city != this && city->GetCurrentProduction(Simulation::ProductionKind::project) == index) total = Simulation::Add(total, 1);
         }
         return total;
     };
     if (def.simultaneous_limit && count_others(0) >= *def.simultaneous_limit) return false;
-    const auto* city = project_city(*this);
-    const auto* owner = production_owner(city);
-    const initialization::GrantPlayer* live = nullptr;
-    const found_city::World* game = city ? city->districts.world : nullptr;
+    const auto* city = Simulation::project_city(*this);
+    const auto* owner = Simulation::production_owner(city);
+    const Simulation::Initialization::GrantPlayer* live = nullptr;
+    const Placement* game = city ? city->districts.world : nullptr;
     if (city && game) {
         const auto& players = game->grants.players;
         if (auto it = players.find(city->key.owner); it != players.end()) live = &it->second;
@@ -2163,21 +2259,21 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
         }
     }
     if (!satisfied) return false;
-    const auto technology = ReferenceIndex(def.GetPrereqTechReference(), def.technology);
+    const auto technology = Simulation::ReferenceIndex(def.GetPrereqTechReference(), def.technology);
     if (technology != -1) {
         const bool known = live && game && game->grants.techs.GetTechNode(technology)
             ? live->techs.HasTech(game->grants.techs, technology)
             : work.has_tech && work.has_tech(technology);
         if (!known) return false;
     }
-    const auto civic = ReferenceIndex(def.GetPrereqCivicReference(), def.civic);
+    const auto civic = Simulation::ReferenceIndex(def.GetPrereqCivicReference(), def.civic);
     if (civic != -1) {
         const bool known = live && game && game->grants.civics.GetCivicNode(civic)
             ? live->culture.HasCivic(game->grants.civics, civic)
             : work.has_civic && work.has_civic(civic);
         if (!known) return false;
     }
-    auto district_type = ReferenceIndex(def.GetPrereqDistrictReference(), def.prerequisite_district);
+    auto district_type = Simulation::ReferenceIndex(def.GetPrereqDistrictReference(), def.prerequisite_district);
     auto* districts = effects.districts;
     if (district_type != -1) {
         if (!districts) return false;
@@ -2204,13 +2300,13 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     if (!def.consumed_buildings.empty() && !std::ranges::any_of(def.consumed_buildings, has_building))
         return false;
     if (def.required_building != -1) {
-        const auto type = effects.buildings ? BuildBuilding(*effects.buildings, def.required_building)
+        const auto type = effects.buildings ? Simulation::BuildBuilding(*effects.buildings, def.required_building)
                                            : def.required_building;
         if (type != -1 && !has_building(type)) return false;
     }
     if (def.create_building != -1) {
         const auto* player = effects.buildings ? effects.buildings->player : nullptr;
-        if (work.banned ? work.banned({ProductionKind::building, def.create_building})
+        if (work.banned ? work.banned({Simulation::ProductionKind::building, def.create_building})
                         : player && player->IsCityProductionBanned(def.create_building)) return false;
     }
     if (work.move_capital_project == index && (work.capital || !work.original_owner || !work.owns_original_capital))
@@ -2218,7 +2314,7 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     if (def.IsOuterDefenseRepair()) {
         const auto* repair = work.repair;
         if (!repair || !repair->hit_points || !repair->GetHighestOuterDefenseDamage() ||
-            repair->turn < Add(repair->GetLastTurnAnyDistrictDamaged(), repair->cooldown)) return false;
+            repair->turn < Simulation::Add(repair->GetLastTurnAnyDistrictDamaged(), repair->cooldown)) return false;
     }
     if (def.product_resource) {
         if (!work.products_allowed || !work.products_allowed()) return false;
@@ -2228,57 +2324,57 @@ bool CityBuildQueue::CanAdvance(std::int32_t index, bool queued, bool preview,
     if (preview) return true;
     if (districts) {
         if (district_type == -1) {
-            if (const auto* center = DistrictAt(*districts, districts->center)) district_type = center->state.type;
+            if (const auto* center = Simulation::DistrictAt(*districts, districts->center)) district_type = center->state.type;
         }
-        if (districts->AreAllPillaged(district_type)) return Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
-        if (districts->IsContaminated(district_type)) return Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
+        if (districts->AreAllPillaged(district_type)) return Simulation::Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
+        if (districts->IsContaminated(district_type)) return Simulation::Reject(diagnostics, "LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
     }
     if (!queued) {
-        const auto resource = ReferenceIndex(def.GetPrereqResourceReference(), def.prerequisite_resource);
+        const auto resource = Simulation::ReferenceIndex(def.GetPrereqResourceReference(), def.prerequisite_resource);
         if (resource != -1 && (!work.can_access_resource || !work.can_access_resource(resource)))
-            return Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {resource});
+            return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {resource});
         for (const auto& row : work.costs) {
             if (row.project != index || row.resource < 0) continue;
             if (!work.resources) throw std::invalid_argument("project start cost requires resources");
-            const auto amount = AdjustWholeForGameSpeed(work.scaling.economic, row.amount);
-            const auto owned = work.resources->GetResourceAmount(row.resource, ResourceOwnership::Owned, true);
-            if (Subtract(amount, owned) > 0) return Shortage(diagnostics, "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
+            const auto amount = Simulation::AdjustWholeForGameSpeed(work.scaling.economic, row.amount);
+            const auto owned = work.resources->GetResourceAmount(row.resource, Simulation::ResourceOwnership::Owned, true);
+            if (Simulation::Subtract(amount, owned) > 0) return Simulation::Shortage(diagnostics, "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL",
                 "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT", row.resource, amount, owned);
         }
-        const auto building = ReferenceIndex(def.GetRequiredBuildingReference(), def.prerequisite_building);
+        const auto building = Simulation::ReferenceIndex(def.GetRequiredBuildingReference(), def.prerequisite_building);
         if (building != -1) {
-            const auto type = effects.buildings ? BuildBuilding(*effects.buildings, building) : building;
+            const auto type = effects.buildings ? Simulation::BuildBuilding(*effects.buildings, building) : building;
             if (type != -1) {
-                if (!has_building(type)) return Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {type});
+                if (!has_building(type)) return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT", {type});
                 if (work.buildings->buildings.IsPillaged(type))
-                    return Reject(diagnostics, "LOC_PROJECT_FAILED_PREREQ_PILLAGED", {type});
+                    return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILED_PREREQ_PILLAGED", {type});
             }
         }
     }
     if (def.product_resource && work.products_allowed() && *def.product_resource != -1) {
         if (!work.can_create_product || !work.can_create_product(*def.product_resource))
-            return Reject(diagnostics, "LOC_PROJECT_FAILURE_MAX_PRODUCTS_REACHED");
+            return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILURE_MAX_PRODUCTS_REACHED");
         if (!work.product_slot || !work.product_slot())
-            return Reject(diagnostics, "LOC_PROJECT_FAILURE_NO_BUILDING_FOR_PRODUCT");
+            return Simulation::Reject(diagnostics, "LOC_PROJECT_FAILURE_NO_BUILDING_FOR_PRODUCT");
         return work.corporation(*def.product_resource, true, diagnostics);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x285b3a0
-bool CityBuildQueue::OnNewFrontProject() {
+bool BuildQueue::OnNewFrontProject() {
     if (!Front()) return false;
     const auto& work = *effects.projects;
     const auto index = Front()->GetProjectType();
     const auto plot = Front()->plot;
     bool changed = false;
-    if (Valid(work.definitions, index)) {
+    if (Simulation::Valid(work.definitions, index)) {
         if (!CanAdvance(index)) {
             JustPopFront();
         } else {
             changed = true;
-            ForProjectCosts(work, index, [&](auto& stock, auto resource, auto amount) {
-                if (stock.GetResourceAmount(resource, ResourceOwnership::Owned) < amount) {
+            Simulation::ForProjectCosts(work, index, [&](auto& stock, auto resource, auto amount) {
+                if (stock.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned) < amount) {
                     JustPopFront();
                     changed = false;
                 } else {
@@ -2290,14 +2386,14 @@ bool CityBuildQueue::OnNewFrontProject() {
                 changed = work.buildings && PreCreateBuilding(visual, plot, work.visual_rules, *work.buildings);
         }
     }
-    if (work.report) work.report(ProjectEvent::front, index, -1);
+    if (work.report) work.report(Simulation::ProjectEvent::front, index, -1);
     return changed;
 }
 
 // Linux XP2 RVA 0x28507e0
-void CityBuildQueue::UpdateProjectProgress(const BuildQueueNode& node, const ProductionRules& rules,
-    ProgressUpdateParameters& update) {
-    if (node.item.kind != ProductionKind::project) return;
+void BuildQueue::UpdateProjectProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+    Simulation::ProgressUpdateParameters& update) {
+    if (node.item.kind != Simulation::ProductionKind::project) return;
     const auto index = node.GetProjectType();
     auto* work = effects.projects;
     if (index == -1 || (work && !CanAdvance(index))) {
@@ -2306,44 +2402,44 @@ void CityBuildQueue::UpdateProjectProgress(const BuildQueueNode& node, const Pro
     }
     const auto started = projects_q8.at(index) > 0;
     const auto multiplier = work ? GetProjectProductionMultiplier(index) : rules.multiplier_q8;
-    const auto government = FromPercent(rules.government_percent, 1.0f);
-    update.multiplier_q8 = Multiply(update.multiplier_q8, Multiply(government, multiplier));
+    const auto government = Simulation::FromPercent(rules.government_percent, 1.0f);
+    update.multiplier_q8 = Simulation::Multiply(update.multiplier_q8, Simulation::Multiply(government, multiplier));
     if (work && !started && !CanIgnoreStrategicResourceRequirements()) {
-        ForProjectCosts(*work, index, [&](auto& stock, auto resource, auto amount) {
-            const auto delta = Subtract(0, amount);
+        Simulation::ForProjectCosts(*work, index, [&](auto& stock, auto resource, auto amount) {
+            const auto delta = Simulation::Subtract(0, amount);
             stock.ChangeReservedResourceAmount(resource, delta);
-            stock.ChangeResourceAmount(resource, ResourceOwnership::Owned, delta, work->resource_effects);
+            stock.ChangeResourceAmount(resource, Simulation::ResourceOwnership::Owned, delta, work->resource_effects);
             if (work->consume) work->consume(resource, amount);
         });
     }
     const auto cost = work ? GetProjectProductionCost(index) : rules.cost;
-    const auto basis = std::min(FromWhole(cost), update.amount_q8);
+    const auto basis = std::min(Simulation::FromWhole(cost), update.amount_q8);
     if (work && projects_q8[index] <= 0 && work->started) work->started(index);
-    update.amount_q8 = Multiply(update.amount_q8, update.multiplier_q8);
-    projects_q8[index] = Add(projects_q8[index], update.amount_q8);
+    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
+    projects_q8[index] = Simulation::Add(projects_q8[index], update.amount_q8);
     if (work) {
         const auto& def = work->definitions[index];
         bool converted = false;
-        ForProjectConversions(def, [&](const ProjectConversion& row) {
+        Simulation::ForProjectConversions(def, [&](const Simulation::ProjectConversion& row) {
             if (row.yield == -1) return;
             if (!work->yields) throw std::invalid_argument("missing city project yields");
             if (row.yield == work->yields->rules.defs.types.production) return;
-            auto amount = Multiply(basis, PercentRatio(row.percent));
-            amount = Add(amount, Multiply(amount, PercentRatio(work->conversion_bonus_percent)));
+            auto amount = Simulation::Multiply(basis, Simulation::PercentRatio(row.percent));
+            amount = Simulation::Add(amount, Simulation::Multiply(amount, Simulation::PercentRatio(work->conversion_bonus_percent)));
             auto& value = work->yields->effects.at(row.yield).project_q8;
-            value = Add(value, std::max(0, amount));
+            value = Simulation::Add(value, std::max(0, amount));
             converted = true;
         });
         if (converted) work->yields->project = def.GetTypeHash();
-        if (work->report) work->report(ProjectEvent::progress, index, -1);
+        if (work->report) work->report(Simulation::ProjectEvent::progress, index, -1);
         const auto visual = def.visual_building;
         if (visual != -1) {
-            const auto percent = GetPercentComplete({ProductionKind::project, index}, GetProjectProductionCost(index));
+            const auto percent = GetPercentComplete({Simulation::ProductionKind::project, index}, GetProjectProductionCost(index));
             const auto plot = GetConstructionPlot(visual);
             if (percent < 100 && plot >= 0 && work->buildings && work->buildings->work) {
                 const auto& building = *work->buildings->work;
                 if (building.update) building.update(visual, plot, percent);
-                if (building.report) building.report(BuildingEvent::plot_progress, visual, plot, percent);
+                if (building.report) building.report(Simulation::BuildingEvent::plot_progress, visual, plot, percent);
             }
         }
         update.type = def.type;
@@ -2352,12 +2448,12 @@ void CityBuildQueue::UpdateProjectProgress(const BuildQueueNode& node, const Pro
 }
 
 // Linux XP2 RVA 0x28642c0
-void CityBuildings::RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove,
-    const CityBuildQueue* queue) {
+void Buildings::RemoveBuilding(std::int32_t index, const std::function<void(std::int32_t)>& remove,
+    const BuildQueue* queue) {
     const auto plot = GetBuildingLocation(index);
     if (plot == -1) return;
     const auto* production = queue ? queue->effects.buildings : nullptr;
-    const auto* def = production && Valid(production->definitions, index) ? &production->definitions[index] : nullptr;
+    const auto* def = production && Simulation::Valid(production->definitions, index) ? &production->definitions[index] : nullptr;
     const auto* work = def && def->completion ? def->completion->work : nullptr;
     auto* city = parent ? &EditCity() : queue ? queue->parent : nullptr;
     if (!city && production) city = production->wonders ? &production->wonders->city : production->city;
@@ -2376,20 +2472,20 @@ void CityBuildings::RemoveBuilding(std::int32_t index, const std::function<void(
     SetBuildingLocation(index, -1, production);
     entries[index].pillaged = false;
     entries[index].era_created = -1;
-    if (work && work->report) work->report(BuildingEvent::removed, index, plot, 0);
+    if (work && work->report) work->report(Simulation::BuildingEvent::removed, index, plot, 0);
 }
 
 // Linux XP2 RVA 0x2859e60
-bool CityBuildQueue::PostCreateProject(std::int32_t index) {
-    if (!effects.projects || !ProjectDefinitions::At(effects.projects->definitions, index)) return false;
+bool BuildQueue::PostCreateProject(std::int32_t index) {
+    if (!effects.projects || !Simulation::ProjectDefinitions::At(effects.projects->definitions, index)) return false;
     auto& work = *effects.projects;
     const auto& def = work.definitions[index];
-    const auto* city = project_city(*this);
-    auto* owner = production_owner(city);
+    const auto* city = Simulation::project_city(*this);
+    auto* owner = Simulation::production_owner(city);
     auto* stats = owner ? owner->EditStats() : nullptr;
     (stats ? stats->projects : work.stats).ProjectAdvanced(index);
     if (const auto group = work.GetProjectCostGroup(index)) {
-        const auto count = Add(project_group_count(owner, work, group), 1);
+        const auto count = Simulation::Add(Simulation::project_group_count(owner, work, group), 1);
         if (owner) owner->EditDynamicProperties()[group].Set(count);
         else work.stats.groups[group] = count;
     }
@@ -2409,29 +2505,29 @@ bool CityBuildQueue::PostCreateProject(std::int32_t index) {
     if (city && city->districts.world)
         city->districts.world->grants.game.GetSignals().project_completed.Emit(city, index);
     if (work.game_signal) work.game_signal(index);
-    if (work.report) work.report(ProjectEvent::finished, index, visual);
+    if (work.report) work.report(Simulation::ProjectEvent::finished, index, visual);
     if (visual != -1 && work.buildings) work.buildings->buildings.RemoveBuilding(visual, work.remove_building, this);
     return true;
 }
 
 // Linux XP2 RVA 0x2859360
-bool CityBuildQueue::CheckIfProjectFinished(const ProductionRules& rules, BuildProgressStatus& status) {
+bool BuildQueue::CheckIfProjectFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status) {
     status.finished = false;
-    if (!Front() || Front()->item.kind != ProductionKind::project) return false;
+    if (!Front() || Front()->item.kind != Simulation::ProductionKind::project) return false;
     auto* work = effects.projects;
     const auto index = Front()->GetProjectType();
-    status.cost = OrderCost(*this, Front()->item, rules);
-    if (!Valid(projects_q8, index) || (work && !ProjectDefinitions::At(work->definitions, index))) return false;
+    status.cost = Simulation::OrderCost(*this, Front()->item, rules);
+    if (!Simulation::Valid(projects_q8, index) || (work && !Simulation::ProjectDefinitions::At(work->definitions, index))) return false;
     status.progress_q8 = projects_q8[index];
-    status.finished = status.progress_q8 >= FromWhole(status.cost);
+    status.finished = status.progress_q8 >= Simulation::FromWhole(status.cost);
     if (work && work->definitions[index].IsOuterDefenseRepair()) {
         status.finished = false;
-        const auto heal = Multiply(status.progress_q8, FromWhole(work->repair->heal));
+        const auto heal = Simulation::Multiply(status.progress_q8, Simulation::FromWhole(work->repair->heal));
         projects_q8[index] = 0;
         status.finished = work->repair->ApplyOuterDefenseHealing(heal);
     }
     if (!status.finished) return false;
-    if (work && work->move_capital_project == index) move_capital(*this, work->move_capital);
+    if (work && work->move_capital_project == index) Simulation::move_capital(*this, work->move_capital);
     projects_q8[index] = 0;
     JustPopFront();
     previous_type_hash = work ? work->definitions[index].GetTypeHash() : rules.type_hash;
@@ -2439,101 +2535,109 @@ bool CityBuildQueue::CheckIfProjectFinished(const ProductionRules& rules, BuildP
     return true;
 }
 
+} // namespace GameCore::City
+
+namespace GameCore::Utilities {
+
 // Linux XP2 RVA 0x2d57990
-std::int32_t Utilities::ComputeTurnsLeft(
+std::int32_t ComputeTurnsLeft(
     std::int32_t cost, std::int32_t progress_q8, std::int32_t rate_q8) noexcept {
-    const auto remaining = Subtract(FromWhole(cost), progress_q8);
+    const auto remaining = Simulation::Subtract(Simulation::FromWhole(cost), progress_q8);
     if (rate_q8 <= 0) {
         return -1;
     }
     if (remaining <= 0) {
         return 1;
     }
-    const auto turns = Divide(remaining, rate_q8) >> 8;
-    const float produced = static_cast<float>(turns) * AsFloat(rate_q8);
-    return turns + (produced < AsFloat(remaining));
+    const auto turns = Simulation::Divide(remaining, rate_q8) >> 8;
+    const float produced = static_cast<float>(turns) * Simulation::AsFloat(rate_q8);
+    return turns + (produced < Simulation::AsFloat(remaining));
 }
 
 // Linux XP2 RVA 0x2d57aa0
-std::int32_t Utilities::ComputePercentComplete(std::int32_t cost, std::int32_t progress_q8) {
+std::int32_t ComputePercentComplete(std::int32_t cost, std::int32_t progress_q8) {
     if (cost <= 0) {
         return -1;
     }
-    const auto cost_q8 = FromWhole(cost);
+    const auto cost_q8 = Simulation::FromWhole(cost);
     if (cost_q8 == 0) {
         throw std::domain_error("production cost wraps to zero in Q8");
     }
-    const auto percent = Divide(Multiply(progress_q8, FromWhole(100)), cost_q8);
+    const auto percent = Simulation::Divide(Simulation::Multiply(progress_q8, Simulation::FromWhole(100)), cost_q8);
     return std::min(100, percent >> 8);
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x285a4b0 (unit), 0x285a530 (building), 0x285a5b0 (district), 0x285a630 (project)
-std::uint32_t CityBuildQueue::NumEntries(ProductionItem item) const noexcept {
+std::uint32_t BuildQueue::NumEntries(Simulation::ProductionItem item) const noexcept {
     return static_cast<std::uint32_t>(std::ranges::count(entries, item, &BuildQueueNode::item));
 }
 
 // Linux XP2 RVA 0x285c210
-bool CityBuildQueue::IsBuildingQueued(std::int32_t index) const noexcept {
-    return NumEntries({ProductionKind::building, index}) != 0;
+bool BuildQueue::IsBuildingQueued(std::int32_t index) const noexcept {
+    return NumEntries({Simulation::ProductionKind::building, index}) != 0;
 }
 
 // Linux XP2 RVA 0x2854cd0 (unit), 0x284e3e0 (building), 0x2854ca0 (district), 0x2854d00 (project)
-std::int32_t CityBuildQueue::GetCurrentProduction(ProductionKind kind) const noexcept {
+std::int32_t BuildQueue::GetCurrentProduction(Simulation::ProductionKind kind) const noexcept {
     return !entries.empty() && entries.front().GetOrderType() == kind ? entries.front().item.index : -1;
 }
 
 // Linux XP2 RVA 0x2854d30
-std::int32_t CityBuildQueue::GetCurrentProductionTypeModifier() const noexcept {
-    return !entries.empty() && entries.front().item.kind == ProductionKind::unit
+std::int32_t BuildQueue::GetCurrentProductionTypeModifier() const noexcept {
+    return !entries.empty() && entries.front().item.kind == Simulation::ProductionKind::unit
         ? entries.front().formation : -1;
 }
 
 // Linux XP2 RVA 0x284dff0
-std::uint32_t CityBuildQueue::GetCurrentProductionKind() const noexcept {
+std::uint32_t BuildQueue::GetCurrentProductionKind() const noexcept {
     if (GetCurrentProductionBuilding() != -1) {
         return 0xd8a30267u;
     }
-    if (GetCurrentProduction(ProductionKind::unit) != -1) {
+    if (GetCurrentProduction(Simulation::ProductionKind::unit) != -1) {
         return 0x15d11e18u;
     }
-    if (GetCurrentProduction(ProductionKind::district) != -1) {
+    if (GetCurrentProduction(Simulation::ProductionKind::district) != -1) {
         return 0x080d3734u;
     }
     return 0xffffffffu;
 }
 
 // Linux XP2 RVA 0x2854b20
-std::uint32_t CityBuildQueue::GetPreviousProductionTypeHash() const noexcept {
+std::uint32_t BuildQueue::GetPreviousProductionTypeHash() const noexcept {
     return previous_type_hash;
 }
 
 // Linux XP2 RVA 0x284f760
-std::int32_t CityBuildQueue::GetCurrentBuildProgress() const {
-    if (!HasOrdinaryFront(*this)) {
+std::int32_t BuildQueue::GetCurrentBuildProgress() const {
+    if (!Simulation::HasOrdinaryFront(*this)) {
         return 0;
     }
     const auto item = entries.front().item;
-    return ProgressList(*this, item.kind).at(item.index);
+    return Simulation::ProgressList(*this, item.kind).at(item.index);
 }
 
 // Linux XP2 RVA 0x284f800
-std::int32_t CityBuildQueue::GetCurrentBuildProgressRequired() const {
+std::int32_t BuildQueue::GetCurrentBuildProgressRequired() const {
     if (entries.empty()) {
         return 0;
     }
     const auto& front = entries.front();
     const auto index = front.item.index;
     switch (front.item.kind) {
-    case ProductionKind::unit:
+    case Simulation::ProductionKind::unit:
         if (!effects.units) throw std::logic_error("missing unit production cost context");
         return GetUnitProductionCost(index, front.formation);
-    case ProductionKind::building:
+    case Simulation::ProductionKind::building:
         if (!effects.buildings) throw std::logic_error("missing building production cost context");
         return GetBuildingProductionCost(index);
-    case ProductionKind::district:
+    case Simulation::ProductionKind::district:
         if (!effects.districts) throw std::logic_error("missing district production cost context");
         return GetDistrictProductionCost(index);
-    case ProductionKind::project:
+    case Simulation::ProductionKind::project:
         if (!effects.projects) throw std::logic_error("missing project production cost context");
         return GetProjectProductionCost(index);
     }
@@ -2541,117 +2645,117 @@ std::int32_t CityBuildQueue::GetCurrentBuildProgressRequired() const {
 }
 
 // Linux XP2 RVA 0x2855c90 (unit), 0x2855c70 (building), 0x2855cb0 (district), 0x2855cd0 (project)
-std::int32_t CityBuildQueue::GetProgress(ProductionItem item) const {
-    return ProgressList(*this, item.kind).at(item.index) >> 8;
+std::int32_t BuildQueue::GetProgress(Simulation::ProductionItem item) const {
+    return Simulation::ProgressList(*this, item.kind).at(item.index) >> 8;
 }
 
 // Linux XP2 RVA 0x2858620 (unit), 0x2855db0 (building), 0x2858670 (district), 0x28586c0 (project)
-bool CityBuildQueue::HasProductionProgress(ProductionItem item) const {
-    const auto& list = ProgressList(*this, item.kind);
+bool BuildQueue::HasProductionProgress(Simulation::ProductionItem item) const {
+    const auto& list = Simulation::ProgressList(*this, item.kind);
     return item.index >= 0 && static_cast<std::size_t>(item.index) < list.size()
         && list[item.index] > 0;
 }
 
 // Linux XP2 RVA 0x2855b20 (unit), 0x2853260 (building), 0x28535a0 (district), 0x2854730 (project)
-std::int32_t CityBuildQueue::GetPercentComplete(ProductionItem item, std::int32_t cost) const {
-    const auto stored = ProgressList(*this, item.kind).at(item.index);
-    return Utilities::ComputePercentComplete(cost, Add(stored, overflow_q8));
+std::int32_t BuildQueue::GetPercentComplete(Simulation::ProductionItem item, std::int32_t cost) const {
+    const auto stored = Simulation::ProgressList(*this, item.kind).at(item.index);
+    return GameCore::Utilities::ComputePercentComplete(cost, Simulation::Add(stored, overflow_q8));
 }
 
 // Linux XP2 RVA 0x28547f0
-void CityBuildQueue::SetBuildingPercentComplete(
+void BuildQueue::SetBuildingPercentComplete(
     std::int32_t index, std::int32_t cost, std::int32_t percent) {
-    SetPercent(buildings_q8, index, cost, percent);
+    Simulation::SetPercent(buildings_q8, index, cost, percent);
 }
 
 // Linux XP2 RVA 0x2854a60
-void CityBuildQueue::SetDistrictPercentComplete(
+void BuildQueue::SetDistrictPercentComplete(
     std::int32_t index, std::int32_t cost, std::int32_t percent) {
-    SetPercent(districts_q8, index, cost, percent);
+    Simulation::SetPercent(districts_q8, index, cost, percent);
 }
 
 // Linux XP2 RVA 0x2855980
-void CityBuildQueue::AddDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
+void BuildQueue::AddDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
     district_building_modifiers.push_back({district, percent});
 }
 
 // Linux XP2 RVA 0x28559a0
-void CityBuildQueue::RemoveDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
+void BuildQueue::RemoveDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
     auto& list = district_building_modifiers;
-    const auto match = std::ranges::find(list, DistrictBuildingModifier{district, percent});
+    const auto match = std::ranges::find(list, Simulation::DistrictBuildingModifier{district, percent});
     if (match != list.end()) {
         list.erase(match);
     }
 }
 
 // Linux XP2 RVA 0x28528c0
-std::int32_t CityBuildQueue::GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept {
-    std::int32_t total = one;
+std::int32_t BuildQueue::GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept {
+    std::int32_t total = Simulation::one;
     for (const auto& entry : district_building_modifiers) {
         if (entry.district == district) {
-            total = Add(total, FromPercent(entry.percent, 0.0f));
+            total = Simulation::Add(total, Simulation::FromPercent(entry.percent, 0.0f));
         }
     }
     return total;
 }
 
 // Linux XP2 RVA 0x2854e80 (unit), 0x2854f50 (building), 0x2855160 (district), 0x28552f0 (project)
-std::int32_t CityBuildQueue::GetTurnsLeft(ProductionItem item, const ProductionRules& rules,
+std::int32_t BuildQueue::GetTurnsLeft(Simulation::ProductionItem item, const Simulation::ProductionRules& rules,
     std::int32_t yield_q8, std::int32_t adjustment_q8, std::int32_t feature) const {
     if (item.index < 0) {
         return 0;
     }
-    const auto stored = ProgressList(*this, item.kind).at(item.index);
+    const auto stored = Simulation::ProgressList(*this, item.kind).at(item.index);
     auto rate = yield_q8;
     switch (item.kind) {
-    case ProductionKind::unit:
-        rate = Multiply(rate, Add(effects.units ? GetUnitProductionMultiplier(item.index)
+    case Simulation::ProductionKind::unit:
+        rate = Simulation::Multiply(rate, Simulation::Add(effects.units ? GetUnitProductionMultiplier(item.index)
                                                : rules.multiplier_q8, adjustment_q8));
         break;
-    case ProductionKind::building: {
-        const auto modifiers = BuildingModifiers(*this, item.index, rules);
-        rate = Multiply(rate, Add(modifiers.multiplier_q8, adjustment_q8));
-        rate = ApplyPrerequisiteDistrict(rate, modifiers, *this);
-        rate = ApplyPlotModifiers(rate, modifiers, false);
+    case Simulation::ProductionKind::building: {
+        const auto modifiers = Simulation::BuildingModifiers(*this, item.index, rules);
+        rate = Simulation::Multiply(rate, Simulation::Add(modifiers.multiplier_q8, adjustment_q8));
+        rate = Simulation::ApplyPrerequisiteDistrict(rate, modifiers, *this);
+        rate = Simulation::ApplyPlotModifiers(rate, modifiers, false);
         break;
     }
-    case ProductionKind::district: {
-        const auto modifiers = DistrictModifiers(*this, item.index, rules);
-        rate = ApplyPlotModifiers(rate, modifiers, true);
-        rate = Multiply(rate, modifiers.multiplier_q8);
+    case Simulation::ProductionKind::district: {
+        const auto modifiers = Simulation::DistrictModifiers(*this, item.index, rules);
+        rate = Simulation::ApplyPlotModifiers(rate, modifiers, true);
+        rate = Simulation::Multiply(rate, modifiers.multiplier_q8);
         if (adjustment_q8 != 0) {
-            rate = Multiply(rate, adjustment_q8);
+            rate = Simulation::Multiply(rate, adjustment_q8);
         }
         break;
     }
-    case ProductionKind::project:
-        rate = Multiply(Multiply(rate, effects.projects ? GetProjectProductionMultiplier(item.index)
-                                                         : rules.multiplier_q8), Add(one, adjustment_q8));
+    case Simulation::ProductionKind::project:
+        rate = Simulation::Multiply(Simulation::Multiply(rate, effects.projects ? GetProjectProductionMultiplier(item.index)
+                                                         : rules.multiplier_q8), Simulation::Add(Simulation::one, adjustment_q8));
         break;
     }
-    const auto cost = OrderCost(*this, item, rules, feature);
-    return Utilities::ComputeTurnsLeft(cost, Add(stored, overflow_q8), rate);
+    const auto cost = Simulation::OrderCost(*this, item, rules, feature);
+    return GameCore::Utilities::ComputeTurnsLeft(cost, Simulation::Add(stored, overflow_q8), rate);
 }
 
 // Linux XP2 RVA 0x2854d60
-std::int32_t CityBuildQueue::GetTurnsLeft(const ProductionRules& rules, std::int32_t yield_q8) const {
-    return HasOrdinaryFront(*this) ? GetTurnsLeft(entries.front().item, rules, yield_q8) : -1;
+std::int32_t BuildQueue::GetTurnsLeft(const Simulation::ProductionRules& rules, std::int32_t yield_q8) const {
+    return Simulation::HasOrdinaryFront(*this) ? GetTurnsLeft(entries.front().item, rules, yield_q8) : -1;
 }
 
 // Linux XP2 RVA 0x2863e90
-std::int32_t CityBuildings::GetBuildingLocation(std::int32_t index) const noexcept {
+std::int32_t Buildings::GetBuildingLocation(std::int32_t index) const noexcept {
     return static_cast<std::size_t>(index) < entries.size() ? entries[index].location : -1;
 }
 
 // Linux XP2 RVA 0x2863f50
-void CityBuildings::SetBuildingLocation(std::int32_t index, std::int32_t plot,
-    const BuildingProduction* production) {
-    if (!Valid(entries, index)) return;
+void Buildings::SetBuildingLocation(std::int32_t index, std::int32_t plot,
+    const Simulation::BuildingProduction* production) {
+    if (!Simulation::Valid(entries, index)) return;
     const auto old = entries[index].location;
     const auto location = static_cast<std::int16_t>(plot);
     if (old == location) return;
     entries[index].location = location;
-    if (!production || !Valid(production->definitions, index)) return;
+    if (!production || !Simulation::Valid(production->definitions, index)) return;
     const auto& def = production->definitions[index];
     auto* sites = production->wonders;
     if (plot != -1) {
@@ -2671,21 +2775,21 @@ void CityBuildings::SetBuildingLocation(std::int32_t index, std::int32_t plot,
     auto& world = sites->world;
     const auto& rules = world.builder.yields;
     const auto owner = sites->city.key.owner;
-    if (old != -1 && Valid(rules.plots, old) && rules.plots[old].wonder == index)
+    if (old != -1 && Simulation::Valid(rules.plots, old) && rules.plots[old].wonder == index)
         world.SetWonderType(rules.map.GetPlot(old), -1, owner);
     if (plot != -1) world.SetWonderType(rules.map.GetPlot(plot), index, owner);
 }
 
 // Linux XP2 RVA 0x2864270
-void CityBuildings::SetBuildingLocation(std::int32_t index, PlotCoord location, const Map& map,
-    const BuildingProduction* production) {
+void Buildings::SetBuildingLocation(std::int32_t index, Simulation::PlotCoord location, const GameCore::Map::IInstance& map,
+    const Simulation::BuildingProduction* production) {
     if (!location.IsValid()) return;
     if (const auto* plot = map.GetPlot(location)) SetBuildingLocation(index, plot->index, production);
 }
 
 // Linux XP2 RVA 0x28631a0
-void CityBuildings::Reset(std::size_t count, std::span<const UnitBuildingPrerequisite> prerequisites,
-    CityYields* yields, relics::Buildings* slots) {
+void Buildings::Reset(std::size_t count, std::span<const Simulation::UnitBuildingPrerequisite> prerequisites,
+    Simulation::CityYields* yields, Simulation::Relics::Buildings* slots) {
     entries.assign(count, {});
     if (yields) {
         yields->modifiers.clear();
@@ -2706,36 +2810,36 @@ void CityBuildings::Reset(std::size_t count, std::span<const UnitBuildingPrerequ
 }
 
 // Linux XP2 RVA 0x2863bf0
-void CityBuildings::Initialize(found_city::Record& city, std::size_t count,
-    std::span<const UnitBuildingPrerequisite> prerequisites, CityYields* yields, relics::Buildings* slots) {
+void Buildings::Initialize(Instance& city, std::size_t count,
+    std::span<const Simulation::UnitBuildingPrerequisite> prerequisites, Simulation::CityYields* yields, Simulation::Relics::Buildings* slots) {
     parent = &city;
     Reset(count, prerequisites, yields, slots);
 }
 
 // Linux XP2 RVA 0x2869290
-found_city::Record& CityBuildings::EditCity() {
+Instance& Buildings::EditCity() {
     if (!parent) throw std::logic_error("City buildings require a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x28692a0
-const found_city::Record& CityBuildings::GetCity() const {
+const Instance& Buildings::GetCity() const {
     if (!parent) throw std::logic_error("City buildings require a parent city");
     return *parent;
 }
 
 // Linux XP2 RVA 0x2863e60
-void CityBuildings::DoFoundCity() {}
+void Buildings::DoFoundCity() {}
 
 // Linux XP2 RVA 0x2863ed0
-bool CityBuildings::HasAnyWonders(std::span<const BuildingDefinition> definitions) const {
+bool Buildings::HasAnyWonders(std::span<const Simulation::BuildingDefinition> definitions) const {
     for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
         if (GetBuildingLocation(i) >= 0 && definitions[i].rules.wonder) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2864660
-std::uint32_t CityBuildings::GetNumBuildings(std::span<const BuildingDefinition> definitions) const {
+std::uint32_t Buildings::GetNumBuildings(std::span<const Simulation::BuildingDefinition> definitions) const {
     std::uint32_t count = 0;
     for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
         if (!definitions[i].rules.wonder && HasBuilding(i)) ++count;
@@ -2743,7 +2847,7 @@ std::uint32_t CityBuildings::GetNumBuildings(std::span<const BuildingDefinition>
 }
 
 // Linux XP2 RVA 0x2864760
-std::int32_t CityBuildings::GetNumWonders(std::span<const BuildingDefinition> definitions) const {
+std::int32_t Buildings::GetNumWonders(std::span<const Simulation::BuildingDefinition> definitions) const {
     std::int32_t count = 0;
     for (std::int32_t i = 0; i < std::ssize(definitions); ++i)
         if (definitions[i].rules.wonder && HasBuilding(i)) ++count;
@@ -2751,8 +2855,8 @@ std::int32_t CityBuildings::GetNumWonders(std::span<const BuildingDefinition> de
 }
 
 // Linux XP2 RVA 0x2864880
-void CityBuildings::CopyBuildings(city_transfer::BuildingEntry&& source, relics::Buildings& slots,
-    CityYields* yields) {
+void Buildings::CopyBuildings(Simulation::CityTransfer::BuildingEntry&& source, Simulation::Relics::Buildings& slots,
+    Simulation::CityYields* yields) {
     entries = std::move(source.buildings.entries);
     slots.works = std::move(source.works);
     slots.extra = std::move(source.extra);
@@ -2764,22 +2868,22 @@ void CityBuildings::CopyBuildings(city_transfer::BuildingEntry&& source, relics:
 }
 
 // Linux XP2 RVA 0x28bcf50
-void CityBuildings::SetEraCreated(std::int32_t index, std::int32_t era) {
+void Buildings::SetEraCreated(std::int32_t index, std::int32_t era) {
     entries.at(index).era_created = static_cast<std::int16_t>(era);
 }
 
 // Linux XP2 RVA 0x2863e70
-bool CityBuildings::HasBuilding(std::int32_t index) const noexcept {
+bool Buildings::HasBuilding(std::int32_t index) const noexcept {
     return GetBuildingLocation(index) >= 0;
 }
 
 // Linux XP2 RVA 0x2864b60
-bool CityBuildings::IsPillaged(std::int32_t index) const noexcept {
+bool Buildings::IsPillaged(std::int32_t index) const noexcept {
     return static_cast<std::size_t>(index) < entries.size() && entries[index].pillaged;
 }
 
 // Linux XP2 RVA 0x2864540
-std::uint32_t CityBuildings::GetBuildingsAtLocation(std::int32_t plot, std::vector<std::int32_t>& result) const {
+std::uint32_t Buildings::GetBuildingsAtLocation(std::int32_t plot, std::vector<std::int32_t>& result) const {
     result.clear();
     for (std::int32_t type = 0; type < std::ssize(entries); ++type)
         if (GetBuildingLocation(type) == plot) result.push_back(type);
@@ -2787,21 +2891,25 @@ std::uint32_t CityBuildings::GetBuildingsAtLocation(std::int32_t plot, std::vect
 }
 
 // Linux XP2 RVA 0x28646f0
-std::int32_t CityBuildings::GetNumBuildingsAtLocation(std::int32_t plot) const noexcept {
+std::int32_t Buildings::GetNumBuildingsAtLocation(std::int32_t plot) const noexcept {
     return static_cast<std::int32_t>(std::ranges::count_if(entries, [plot](const auto& entry) {
         return entry.location >= 0 && entry.location == plot;
     }));
 }
 
 // Linux XP2 RVA 0x289c360
-std::int32_t CityBuildings::GetEraCreated(std::int32_t index) const {
+std::int32_t Buildings::GetEraCreated(std::int32_t index) const {
     return entries.at(index).era_created;
 }
 
 // Linux XP2 RVA 0x2864f00
-void CityBuildings::SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era) {
+void Buildings::SetEraCreatedToGameEra(std::int32_t index, std::int32_t game_era) {
     entries.at(index).era_created = static_cast<std::int16_t>(game_era);
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2a1be80
 void BuildingStats::OnBuildingConstructed(std::int32_t index, std::int32_t plot, bool constructed) {
@@ -2816,39 +2924,43 @@ std::int32_t BuildingStats::GetNumBuildingsBuilt(std::int32_t index) const {
     return static_cast<std::size_t>(index) < counts.size() ? counts[index] : fallback;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x270bb70
 std::int32_t BuildQueueNode::GetBuildingType() const noexcept {
-    return Type(ProductionKind::building);
+    return Type(Simulation::ProductionKind::building);
 }
 
 // Linux XP2 RVA 0x284e3e0
-std::int32_t CityBuildQueue::GetCurrentProductionBuilding() const noexcept {
+std::int32_t BuildQueue::GetCurrentProductionBuilding() const noexcept {
     const auto* order = Front();
-    return order && order->GetOrderType() == ProductionKind::building ? order->GetBuildingType() : -1;
+    return order && order->GetOrderType() == Simulation::ProductionKind::building ? order->GetBuildingType() : -1;
 }
 
 // Linux XP2 RVA 0x2705c70
-bool CityBuildQueue::CanIgnoreStrategicResourceRequirements() const noexcept {
+bool BuildQueue::CanIgnoreStrategicResourceRequirements() const noexcept {
     return ignore_strategic_resources;
 }
 
 // Linux XP2 RVA 0x2428600
-void CityBuildQueue::SetIgnoreStrategicResourceRequirements(bool value) noexcept {
+void BuildQueue::SetIgnoreStrategicResourceRequirements(bool value) noexcept {
     ignore_strategic_resources = value;
 }
 
 // Linux XP2 RVA 0x28570f0
-bool CityBuildQueue::HasBuildingBeenPlaced(std::int32_t index) const noexcept {
+bool BuildQueue::HasBuildingBeenPlaced(std::int32_t index) const noexcept {
     return static_cast<std::size_t>(index) < construction_plots.size() && construction_plots[index] >= 0;
 }
 
 // Linux XP2 RVA 0x285bbe0
-bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& work) {
+bool BuildQueue::JustRemoveBuilding(std::int32_t index, const Simulation::BuildingWork& work) {
     if (HasBuildingBeenPlaced(index)) {
         const auto plot = GetConstructionPlot(index);
         if (effects.buildings) effects.buildings->OnBuildingRemoved(index, plot, false);
         if (work.remove) work.remove(index, plot);
-        if (!work.shutting_down && work.report) work.report(BuildingEvent::removed, index, plot, 0);
+        if (!work.shutting_down && work.report) work.report(Simulation::BuildingEvent::removed, index, plot, 0);
         if (auto* wonder = effects.buildings ? effects.buildings->wonders : nullptr) {
             auto& world = wonder->world;
             if (world.builder.yields.plots.at(plot).wonder == index)
@@ -2860,16 +2972,16 @@ bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& 
     SetConstructionPlot(index, -1);
     bool removed = false;
     for (std::size_t i = 0; i < entries.size();) {
-        if (entries[i].item != ProductionItem{ProductionKind::building, index}) {
+        if (entries[i].item != Simulation::ProductionItem{Simulation::ProductionKind::building, index}) {
             ++i;
             continue;
         }
         if (i == 0) JustPopFront();
         else entries.erase(entries.begin() + i);
         if (!effects.delayed_death) {
-            if (work.report) work.report(BuildingEvent::order_removed, index, -1, -1);
+            if (work.report) work.report(Simulation::BuildingEvent::order_removed, index, -1, -1);
             if (entries.empty()) {
-                if (effects.report) effects.report(QueueChange::cleared);
+                if (effects.report) effects.report(Simulation::QueueChange::cleared);
             } else if (effects.report_removed) {
                 effects.report_removed(static_cast<std::int32_t>(i));
             }
@@ -2883,7 +2995,7 @@ bool CityBuildQueue::JustRemoveBuilding(std::int32_t index, const BuildingWork& 
 }
 
 // Linux XP2 RVA 0x28853c0
-std::int32_t DistrictProduction::GetPrereqDistrictPlotID(std::int32_t district) const {
+std::int32_t Districts::GetPrereqDistrictPlotID(std::int32_t district) const {
     district = player.GetDistrictIndex(district);
     if (district == -1) return -1;
     for (const auto* record : districts) {
@@ -2894,12 +3006,12 @@ std::int32_t DistrictProduction::GetPrereqDistrictPlotID(std::int32_t district) 
 }
 
 // Linux XP2 RVA 0x2886100
-bool DistrictProduction::HasPrereqDistrict(std::int32_t district) const {
+bool Districts::HasPrereqDistrict(std::int32_t district) const {
     return GetPrereqDistrictPlotID(district) != -1;
 }
 
 // Linux XP2 RVA 0x2886110
-bool DistrictProduction::HasPrereqDistrictAt(std::int32_t district, std::int32_t plot) const {
+bool Districts::HasPrereqDistrictAt(std::int32_t district, std::int32_t plot) const {
     district = player.GetDistrictIndex(district);
     if (district == -1) return false;
     // The plot-specific query omits the completion test.
@@ -2911,16 +3023,16 @@ bool DistrictProduction::HasPrereqDistrictAt(std::int32_t district, std::int32_t
 }
 
 // Linux XP2 RVA 0x28861c0
-bool DistrictProduction::HasPrereqDistrictAt(std::int32_t district, PlotCoord location) const {
+bool Districts::HasPrereqDistrictAt(std::int32_t district, Simulation::PlotCoord location) const {
     return HasPrereqDistrictAt(district, world.map.GetPlotIndex(location));
 }
 
 // Linux XP2 RVA 0x2852980
-bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
-    const ProductionRules& rules, const BuildingCompletion& completion) {
+bool BuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requested_plot,
+    const Simulation::ProductionRules& rules, const Simulation::BuildingCompletion& completion) {
     if (!completion.work) return false;
     const auto* production = effects.buildings;
-    const bool bound = production && Valid(production->definitions, index);
+    const bool bound = production && Simulation::Valid(production->definitions, index);
     if (bound ? production->definitions[index].requires_placement : rules.wonder) {
         auto* wonder = production ? production->wonders : nullptr;
         return wonder && wonder->Start(index, requested_plot, *completion.work);
@@ -2973,7 +3085,7 @@ bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requeste
         }
     }
     if (conflict != -1) {
-        const auto* other = production && Valid(production->definitions, conflict)
+        const auto* other = production && Simulation::Valid(production->definitions, conflict)
             ? production->definitions[conflict].completion : nullptr;
         JustRemoveBuilding(conflict, other && other->work ? *other->work : work);
     }
@@ -2983,15 +3095,19 @@ bool CityBuildQueue::PreCreateBuilding(std::int32_t index, std::int32_t requeste
         if (production) production->OnConstructionChanged(index, plot, 0, is_new);
         if (work.place) work.place(index, plot, is_new);
         if (work.report) {
-            work.report(is_new ? BuildingEvent::started : BuildingEvent::plot_progress, index, plot, 0);
+            work.report(is_new ? Simulation::BuildingEvent::started : Simulation::BuildingEvent::plot_progress, index, plot, 0);
         }
     }
     if (!work.visibility_disabled && work.revealed) {
         const auto state = work.revealed(plot);
-        if (state && work.report) work.report(BuildingEvent::revealed, index, plot, state);
+        if (state && work.report) work.report(Simulation::BuildingEvent::revealed, index, plot, state);
     }
     return true;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2705c80
 PurchaseYield PlayerUnitProduction::GetBannedProductionYield() const noexcept {
@@ -3024,25 +3140,29 @@ std::int32_t UnitTraining::GetPopulationUnitCreated(std::int32_t index) const no
     return Valid(values, index) ? values[index] : 0;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28557c0
-std::int32_t CityBuildQueue::GetUnitCorpsProductionCost(std::int32_t index) const {
-    if (!effects.units || !Valid(effects.units->definitions, index)) return -1;
+std::int32_t BuildQueue::GetUnitCorpsProductionCost(std::int32_t index) const {
+    if (!effects.units || !Simulation::Valid(effects.units->definitions, index)) return -1;
     const auto base = effects.units->player.GetCost(index);
-    const auto cost = Add(base, base);
-    return Subtract(cost, Multiply(GetCorpsArmiesProductionDiscount(index), FromWhole(cost)) >> 8);
+    const auto cost = Simulation::Add(base, base);
+    return Simulation::Subtract(cost, Simulation::Multiply(GetCorpsArmiesProductionDiscount(index), Simulation::FromWhole(cost)) >> 8);
 }
 
 // Linux XP2 RVA 0x2855860
-std::int32_t CityBuildQueue::GetUnitArmyProductionCost(std::int32_t index) const {
-    if (!effects.units || !Valid(effects.units->definitions, index)) return -1;
+std::int32_t BuildQueue::GetUnitArmyProductionCost(std::int32_t index) const {
+    if (!effects.units || !Simulation::Valid(effects.units->definitions, index)) return -1;
     const auto base = effects.units->player.GetCost(index);
-    const auto cost = Add(base, Add(base, base));
-    return Subtract(cost, Multiply(GetCorpsArmiesProductionDiscount(index), FromWhole(cost)) >> 8);
+    const auto cost = Simulation::Add(base, Simulation::Add(base, base));
+    return Simulation::Subtract(cost, Simulation::Multiply(GetCorpsArmiesProductionDiscount(index), Simulation::FromWhole(cost)) >> 8);
 }
 
 // Linux XP2 RVA 0x28553d0
-std::int32_t CityBuildQueue::GetUnitProductionCost(std::int32_t index, std::int32_t formation) const {
-    if (!effects.units || !Valid(effects.units->definitions, index)) return 0;
+std::int32_t BuildQueue::GetUnitProductionCost(std::int32_t index, std::int32_t formation) const {
+    if (!effects.units || !Simulation::Valid(effects.units->definitions, index)) return 0;
     const auto& player = effects.units->player;
     std::int32_t cost;
     switch (formation) {
@@ -3052,26 +3172,26 @@ std::int32_t CityBuildQueue::GetUnitProductionCost(std::int32_t index, std::int3
     default: return 0;
     }
     if (cost > 0 && effects.units->definitions[index].formation_class != 2 &&
-        player.GetFavoredProductionYield() == PurchaseYield::production) {
-        cost = Subtract(cost, Multiply(player.GetFavoredProductionYieldModifier(), FromWhole(cost)) >> 8);
+        player.GetFavoredProductionYield() == Simulation::PurchaseYield::production) {
+        cost = Simulation::Subtract(cost, Simulation::Multiply(player.GetFavoredProductionYieldModifier(), Simulation::FromWhole(cost)) >> 8);
     }
     return cost;
 }
 
 // Linux XP2 RVA 0x285a170
-void CityBuildQueue::CheckActiveProduction() {
+void BuildQueue::CheckActiveProduction() {
     if (effects.delayed_death) return;
     DoNewFrontCheck();
     CheckProduction();
 }
 
 // Linux XP2 RVA 0x285bea0
-bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
+bool BuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::int32_t percent,
     bool replace, bool salvage) {
     const auto* production = effects.buildings;
     if (!production) return false;
-    if (replace) index = BuildBuilding(*production, index);
-    if (!Valid(production->definitions, index)) return false;
+    if (replace) index = Simulation::BuildBuilding(*production, index);
+    if (!Simulation::Valid(production->definitions, index)) return false;
     const auto& def = production->definitions[index];
     if (!def.completion || !def.completion->work) return false;
     const auto& work = *def.completion->work;
@@ -3083,10 +3203,10 @@ bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::
     }
     if (PreCreateBuilding(index, plot, def.rules, *def.completion)) {
         if (percent >= 100) {
-            if (salvage) overflow_q8 = Add(overflow_q8, saved);
+            if (salvage) overflow_q8 = Simulation::Add(overflow_q8, saved);
             completed = PostCreateBuilding(index, plot, *def.completion);
             const auto front = GetCurrentProductionBuilding();
-            ConstructionResults result;
+            Simulation::ConstructionResults result;
             if (completed && front != -1 && !CanConstruct(front, result)) {
                 PopFront();
                 recheck = true;
@@ -3098,7 +3218,7 @@ bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::
             if (site >= 0) {
                 production->OnConstructionChanged(index, site, percent, false);
                 if (work.update) work.update(index, site, percent);
-                if (work.report) work.report(BuildingEvent::plot_progress, index, site, percent);
+                if (work.report) work.report(Simulation::BuildingEvent::plot_progress, index, site, percent);
             }
         }
     }
@@ -3107,28 +3227,32 @@ bool CityBuildQueue::CreateBuilding(std::int32_t index, std::int32_t plot, std::
 }
 
 // Linux XP2 RVA 0x285c800
-bool CityBuildQueue::CreateDistrict(std::int32_t index, std::int32_t plot, std::int32_t percent) {
+bool BuildQueue::CreateDistrict(std::int32_t index, std::int32_t plot, std::int32_t percent) {
     auto* work = effects.districts;
-    if (!work || !Valid(work->player.definitions, index) || !PreCreateDistrict(index, plot)) return false;
+    if (!work || !Simulation::Valid(work->player.definitions, index) || !PreCreateDistrict(index, plot)) return false;
     if (percent < 100) {
         if (!work->GetDistrict(index)) return false;
         const auto cost = GetDistrictProductionCost(index);
         // 0x285c971 divides cost * 100 by percent, unlike the building setter.
         const auto product = static_cast<std::int32_t>(std::int64_t{cost} * 100);
-        districts_q8.at(index) = percent > 0 ? FromWhole(product / percent) : 0;
-        if (work->report) work->report(DistrictEvent::plot_progress, index, plot, std::max(0, percent));
+        districts_q8.at(index) = percent > 0 ? Simulation::FromWhole(product / percent) : 0;
+        if (work->report) work->report(Simulation::DistrictEvent::plot_progress, index, plot, std::max(0, percent));
         return false;
     }
     if (!PostCreateDistrict(index, plot, false)) return false;
     districts_q8.at(index) = 0;
-    const auto front = GetCurrentProduction(ProductionKind::district);
+    const auto front = GetCurrentProduction(Simulation::ProductionKind::district);
     if (front != -1 && !CanZoneFront(front, plot)) {
         PopFront();
         CheckProduction();
-        if (work->report) work->report(DistrictEvent::front, -1, -1, -1);
+        if (work->report) work->report(Simulation::DistrictEvent::front, -1, -1, -1);
     }
     return true;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2422f70
 void PlayerUnitProduction::ChangeProductionModifier(std::int32_t index, std::int32_t percent) {
@@ -3141,10 +3265,14 @@ std::int32_t PlayerUnitProduction::GetUnitProductionMultiplier(std::int32_t inde
     return entries.at(index).multiplier_q8;
 }
 
+}
+
+namespace GameCore::Tag {
+
 // Linux XP2 RVA 0x2d52630
-TagRepository TagRepository::Construct(std::span<const TypeRow> types,
+Repository Repository::Construct(std::span<const TypeRow> types,
     std::span<const std::string> vocabularies, std::span<const TagRow> tags, std::span<const Link> links) {
-    TagRepository result;
+    Repository result;
     result.type_names.reserve(types.size());
     result.type_details.reserve(types.size());
     result.hash_types.reserve(types.size());
@@ -3177,7 +3305,7 @@ TagRepository TagRepository::Construct(std::span<const TypeRow> types,
 }
 
 // Linux XP2 RVA 0x2d52d40
-bool TagRepository::GetTypeIndex(const char* name, Id& index) const {
+bool Repository::GetTypeIndex(const char* name, Id& index) const {
     const auto range = std::ranges::equal_range(type_names, name);
     if (range.empty()) return false;
     index = static_cast<Id>(range.begin() - type_names.begin());
@@ -3185,7 +3313,7 @@ bool TagRepository::GetTypeIndex(const char* name, Id& index) const {
 }
 
 // Linux XP2 RVA 0x2d52da0
-bool TagRepository::GetTagIndex(const char* name, Id& index) const {
+bool Repository::GetTagIndex(const char* name, Id& index) const {
     const auto range = std::ranges::equal_range(tag_names, name);
     if (range.empty()) return false;
     index = static_cast<Id>(range.begin() - tag_names.begin());
@@ -3193,12 +3321,12 @@ bool TagRepository::GetTagIndex(const char* name, Id& index) const {
 }
 
 // Linux XP2 RVA 0x2d52f70
-bool TagRepository::GetTagLookupId(const char* name, Id& index) const {
+bool Repository::GetTagLookupId(const char* name, Id& index) const {
     return GetTagIndex(name, index);
 }
 
 // Linux XP2 RVA 0x2d531d0
-bool TagRepository::GetTypeIndex(Id hash, Id& index) const {
+bool Repository::GetTypeIndex(Id hash, Id& index) const {
     const auto range = std::ranges::equal_range(hash_types, hash, {}, &Pair::first);
     if (range.empty()) return false;
     index = range.begin()->second;
@@ -3206,17 +3334,17 @@ bool TagRepository::GetTypeIndex(Id hash, Id& index) const {
 }
 
 // Linux XP2 RVA 0x2d53230
-std::span<const TagRepository::Pair> TagRepository::GetTypeTagRange(Id index) const {
+std::span<const Repository::Pair> Repository::GetTypeTagRange(Id index) const {
     return std::ranges::equal_range(type_tags, index, {}, &Pair::first);
 }
 
 // Linux XP2 RVA 0x2d52ec0
-std::span<const TagRepository::Pair> TagRepository::GetTagTypeRange(Id tag) const {
+std::span<const Repository::Pair> Repository::GetTagTypeRange(Id tag) const {
     return std::ranges::equal_range(tag_types, tag, {}, &Pair::first);
 }
 
 // Linux XP2 RVA 0x2d52e00
-std::vector<TagRepository::Id> TagRepository::GetTaggedTypes(Id tag) const {
+std::vector<Repository::Id> Repository::GetTaggedTypes(Id tag) const {
     const auto range = GetTagTypeRange(tag);
     std::vector<Id> hashes;
     hashes.reserve(range.size());
@@ -3225,14 +3353,14 @@ std::vector<TagRepository::Id> TagRepository::GetTaggedTypes(Id tag) const {
 }
 
 // Linux XP2 RVA 0x2d52f10
-std::vector<TagRepository::Id> TagRepository::GetTaggedTypes(const char* tag) const {
+std::vector<Repository::Id> Repository::GetTaggedTypes(const char* tag) const {
     Id index = 0;
     if (!GetTagLookupId(tag, index)) return {};
     return GetTaggedTypes(index);
 }
 
 // Linux XP2 RVA 0x2d52f80
-std::vector<TagRepository::Id> TagRepository::GetTaggedTypesByKind(Id tag, const char* kind) const {
+std::vector<Repository::Id> Repository::GetTaggedTypesByKind(Id tag, const char* kind) const {
     const auto range = GetTagTypeRange(tag);
     std::vector<Id> hashes;
     hashes.reserve(range.size());
@@ -3244,42 +3372,50 @@ std::vector<TagRepository::Id> TagRepository::GetTaggedTypesByKind(Id tag, const
 }
 
 // Linux XP2 RVA 0x2d530b0
-std::vector<TagRepository::Id> TagRepository::GetTaggedTypesByKind(const char* tag, const char* kind) const {
+std::vector<Repository::Id> Repository::GetTaggedTypesByKind(const char* tag, const char* kind) const {
     Id index = 0;
     if (!GetTagLookupId(tag, index)) return {};
     return GetTaggedTypesByKind(index, kind);
 }
 
+} // namespace GameCore::Tag
+
+namespace Simulation {
+
 namespace {
-std::vector<TagRepository::Id> TagIds(std::span<const TagRepository::Pair> links) {
-    std::vector<TagRepository::Id> tags;
+std::vector<GameCore::Tag::Repository::Id> TagIds(std::span<const GameCore::Tag::Repository::Pair> links) {
+    std::vector<GameCore::Tag::Repository::Id> tags;
     tags.reserve(links.size());
     for (const auto& link : links) tags.push_back(link.second);
     return tags;
 }
 } // namespace
 
+}
+
+namespace GameCore::Tag {
+
 // Linux XP2 RVA 0x2d53110
-std::vector<TagRepository::Id> TagRepository::GetTypeTags(Id hash) const {
+std::vector<Repository::Id> Repository::GetTypeTags(Id hash) const {
     Id index;
     if (!GetTypeIndex(hash, index)) return {};
-    return TagIds(GetTypeTagRange(index));
+    return Simulation::TagIds(GetTypeTagRange(index));
 }
 
 // Linux XP2 RVA 0x2d53280
-std::vector<TagRepository::Id> TagRepository::GetTypeTags(const char* type) const {
+std::vector<Repository::Id> Repository::GetTypeTags(const char* type) const {
     Id index = 0;
     if (!GetTypeIndex(type, index)) return {};
-    return TagIds(GetTypeTagRange(index));
+    return Simulation::TagIds(GetTypeTagRange(index));
 }
 
 // Linux XP2 RVA 0x2d53350
-const char* TagRepository::GetTagName(Id tag) const {
+const char* Repository::GetTagName(Id tag) const {
     return tag < tag_names.size() ? tag_names[tag].c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2d53560
-std::vector<TagRepository::Id> TagRepository::GetVocabularyTags(const char* vocabulary) const {
+std::vector<Repository::Id> Repository::GetVocabularyTags(const char* vocabulary) const {
     const auto range = std::ranges::equal_range(vocabularies, vocabulary);
     if (range.empty()) return {};
     const auto index = static_cast<Id>(range.begin() - vocabularies.begin());
@@ -3293,21 +3429,21 @@ std::vector<TagRepository::Id> TagRepository::GetVocabularyTags(const char* voca
 }
 
 // Linux XP2 RVA 0x2d53670
-const char* TagRepository::GetTagVocabulary(Id tag) const {
+const char* Repository::GetTagVocabulary(Id tag) const {
     if (tag >= tag_names.size() || tag >= tag_vocabularies.size()) return nullptr;
     const Id index = tag_vocabularies[tag];
     return index == UINT32_MAX ? nullptr : vocabularies[index].c_str();
 }
 
 // Linux XP2 RVA 0x2d536f0
-const char* TagRepository::GetTagVocabulary(const char* tag) const {
+const char* Repository::GetTagVocabulary(const char* tag) const {
     Id index = 0;
     if (!GetTagLookupId(tag, index)) return nullptr;
     return GetTagVocabulary(index);
 }
 
 // Linux XP2 RVA 0x2d53390
-bool TagRepository::HasTag(Id hash, Id tag) const {
+bool Repository::HasTag(Id hash, Id tag) const {
     Id type;
     if (!GetTypeIndex(hash, type)) return false;
     const auto range = GetTypeTagRange(type);
@@ -3315,19 +3451,19 @@ bool TagRepository::HasTag(Id hash, Id tag) const {
 }
 
 // Linux XP2 RVA 0x2d533e0
-bool TagRepository::HasTag(Id hash, const char* tag) const {
+bool Repository::HasTag(Id hash, const char* tag) const {
     Id index = 0;
     return GetTagLookupId(tag, index) && HasTag(hash, index);
 }
 
 // Linux XP2 RVA 0x2d53420
-bool TagRepository::HasTag(Id hash, const std::string& tag) const {
+bool Repository::HasTag(Id hash, const std::string& tag) const {
     Id index = 0;
     return GetTagLookupId(tag.c_str(), index) && HasTag(hash, index);
 }
 
 // Linux XP2 RVA 0x2d53470
-bool TagRepository::HasTag(const char* type, Id tag) const {
+bool Repository::HasTag(const char* type, Id tag) const {
     Id index;
     if (!GetTypeIndex(type, index)) return false;
     const auto range = GetTypeTagRange(index);
@@ -3335,16 +3471,20 @@ bool TagRepository::HasTag(const char* type, Id tag) const {
 }
 
 // Linux XP2 RVA 0x2d534c0
-bool TagRepository::HasTag(const char* type, const char* tag) const {
+bool Repository::HasTag(const char* type, const char* tag) const {
     Id index = 0;
     return GetTagLookupId(tag, index) && HasTag(type, index);
 }
 
 // Linux XP2 RVA 0x2d53510
-bool TagRepository::HasTag(const char* type, const std::string& tag) const {
+bool Repository::HasTag(const char* type, const std::string& tag) const {
     Id index = 0;
     return GetTagLookupId(tag.c_str(), index) && HasTag(type, index);
 }
+
+} // namespace GameCore::Tag
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2421070
 void PlayerUnitProduction::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) {
@@ -3354,7 +3494,7 @@ void PlayerUnitProduction::ChangeExtraUnitCopy(std::int32_t index, std::int32_t 
 
 // Linux XP2 RVA 0x2ba60b0
 void PlayerUnitProduction::ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta,
-    std::span<const TrainingDefinition> definitions, const TagRepository& tags) {
+    std::span<const TrainingDefinition> definitions, const GameCore::Tag::Repository& tags) {
     for (std::size_t i = 0; i < definitions.size(); ++i) {
         if (!tags.HasTag(definitions[i].hash, tag)) continue;
         auto& copies = entries.at(i).extra_copies;
@@ -3390,208 +3530,212 @@ std::int32_t PlayerUnitProduction::RecomputeResourceCost(std::int32_t index,
     return cost;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x241f940
-void CityBuildQueue::ChangeBuildingProductionModifier(std::int32_t index, std::int32_t percent) {
+void BuildQueue::ChangeBuildingProductionModifier(std::int32_t index, std::int32_t percent) {
     auto& factor = building_multipliers_q8.at(index);
-    factor = Add(factor, FromPercent(percent, 0.0f));
+    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x241fa20
-void CityBuildQueue::ChangeDistrictProductionModifier(std::int32_t index, std::int32_t percent) {
+void BuildQueue::ChangeDistrictProductionModifier(std::int32_t index, std::int32_t percent) {
     auto& factor = district_multipliers_q8.at(index);
-    factor = Add(factor, FromPercent(percent, 0.0f));
+    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x241fa80
-void CityBuildQueue::ChangeProjectProductionModifier(std::int32_t index, std::int32_t percent) {
+void BuildQueue::ChangeProjectProductionModifier(std::int32_t index, std::int32_t percent) {
     if (index == -1) return;
     auto& factor = project_multipliers_q8.at(index);
-    factor = Add(factor, FromPercent(percent, 0.0f));
+    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x241f9d0
-void CityBuildQueue::ChangeDistrictProductionModifier(std::int32_t percent) noexcept {
-    district_q8 = Add(district_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeDistrictProductionModifier(std::int32_t percent) noexcept {
+    district_q8 = Simulation::Add(district_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x2422310
-void CityBuildQueue::ChangeRiverDistrictProductionModifier(std::int32_t percent) noexcept {
-    river_district_q8 = Add(river_district_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeRiverDistrictProductionModifier(std::int32_t percent) noexcept {
+    river_district_q8 = Simulation::Add(river_district_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x2422360
-void CityBuildQueue::ChangeRiverWonderProductionModifier(std::int32_t percent) noexcept {
-    river_wonder_q8 = Add(river_wonder_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeRiverWonderProductionModifier(std::int32_t percent) noexcept {
+    river_wonder_q8 = Simulation::Add(river_wonder_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x24232e0
-void CityBuildQueue::ChangeWonderProductionModifier(std::int32_t percent) noexcept {
-    wonder_q8 = Add(wonder_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeWonderProductionModifier(std::int32_t percent) noexcept {
+    wonder_q8 = Simulation::Add(wonder_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x2428300
-void CityBuildQueue::ChangeBuildingProductionModifier(std::int32_t percent) noexcept {
-    building_q8 = Add(building_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeBuildingProductionModifier(std::int32_t percent) noexcept {
+    building_q8 = Simulation::Add(building_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x2428340
-void CityBuildQueue::ChangeBuildingNonWonderProductionModifier(std::int32_t percent) noexcept {
-    non_wonder_q8 = Add(non_wonder_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeBuildingNonWonderProductionModifier(std::int32_t percent) noexcept {
+    non_wonder_q8 = Simulation::Add(non_wonder_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x24283a0
-void CityBuildQueue::ChangeCityUnitProductionModifier(std::int32_t percent) noexcept {
-    city_unit_q8 = Add(city_unit_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeCityUnitProductionModifier(std::int32_t percent) noexcept {
+    city_unit_q8 = Simulation::Add(city_unit_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x242ad80
-void CityBuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier(std::int32_t percent) noexcept {
-    adjacent_city_river_building_q8 = Add(adjacent_city_river_building_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier(std::int32_t percent) noexcept {
+    adjacent_city_river_building_q8 = Simulation::Add(adjacent_city_river_building_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x242add0
-void CityBuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(std::int32_t percent) noexcept {
-    adjacent_city_river_district_q8 = Add(adjacent_city_river_district_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(std::int32_t percent) noexcept {
+    adjacent_city_river_district_q8 = Simulation::Add(adjacent_city_river_district_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x242b630
-void CityBuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature) {
+void BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature) {
     auto& factor = district_feature_multipliers_q8.at(feature);
-    factor = Add(factor, FromPercent(percent, 0.0f));
+    factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x285f600
-std::int32_t CityBuildQueue::GetBuildingProductionMultiplier(std::int32_t index) const {
+std::int32_t BuildQueue::GetBuildingProductionMultiplier(std::int32_t index) const {
     return building_multipliers_q8.at(index);
 }
 
 // Linux XP2 RVA 0x285f5e0
-std::int32_t CityBuildQueue::GetBuildingNonWonderProductionModifier() const noexcept {
+std::int32_t BuildQueue::GetBuildingNonWonderProductionModifier() const noexcept {
     return non_wonder_q8;
 }
 
 // Linux XP2 RVA 0x285f880
-std::int32_t CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const noexcept {
+std::int32_t BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier() const noexcept {
     return adjacent_city_river_building_q8;
 }
 
 // Linux XP2 RVA 0x289c270
-std::int32_t CityBuildQueue::GetCityUnitProductionModifier() const noexcept {
+std::int32_t BuildQueue::GetCityUnitProductionModifier() const noexcept {
     return city_unit_q8;
 }
 
 // Linux XP2 RVA 0x289c2a0
-std::int32_t CityBuildQueue::GetDistrictProductionModifier() const noexcept {
+std::int32_t BuildQueue::GetDistrictProductionModifier() const noexcept {
     return district_q8;
 }
 
 // Linux XP2 RVA 0x289c2d0
-std::int32_t CityBuildQueue::GetBuildingProductionModifier() const noexcept {
+std::int32_t BuildQueue::GetBuildingProductionModifier() const noexcept {
     return building_q8;
 }
 
 // Linux XP2 RVA 0x28527b0
-std::int32_t CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated(std::int32_t index) const {
+std::int32_t BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated(std::int32_t index) const {
     const auto multiplier = GetAdjacentCityRiverBuildingProductionMultiplier();
-    if (multiplier <= one || !effects.districts) return one;
+    if (multiplier <= Simulation::one || !effects.districts) return Simulation::one;
     const auto& work = *effects.districts;
     const auto& map = work.world.map;
     const auto* plot = map.GetPlot(GetConstructionPlot(index));
-    if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return one;
+    if (!plot || !map.GetPlot(work.center) || map.GetPlotDistance(work.center, plot->index) != 1) return Simulation::one;
     const auto direction = map.GetDirectionToPlot(work.center, plot->index);
-    return work.river_crossing && work.river_crossing(direction) ? multiplier : one;
+    return work.river_crossing && work.river_crossing(direction) ? multiplier : Simulation::one;
 }
 
 // Linux XP2 RVA 0x241ff60
-void CityBuildQueue::ChangeProductionModifier(std::int32_t index, std::int32_t percent) {
+void BuildQueue::ChangeProductionModifier(std::int32_t index, std::int32_t percent) {
     auto& modifier = unit_modifiers.at(index).production_q8;
-    modifier = Add(modifier, FromPercent(percent, 0.0f));
+    modifier = Simulation::Add(modifier, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x2420040
-void CityBuildQueue::ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent) {
+void BuildQueue::ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent) {
     auto& discount = unit_modifiers.at(index).formation_discount_q8;
-    discount = Add(discount, FromPercent(percent, 0.0f));
+    discount = Simulation::Add(discount, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x242b4a0
-void CityBuildQueue::ChangeStrategicResourceRequirementModifier(std::int32_t percent) noexcept {
-    strategic_resource_modifier_q8 = Add(strategic_resource_modifier_q8, FromPercent(percent, 0.0f));
+void BuildQueue::ChangeStrategicResourceRequirementModifier(std::int32_t percent) noexcept {
+    strategic_resource_modifier_q8 = Simulation::Add(strategic_resource_modifier_q8, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x28588b0
-void CityBuildQueue::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept {
+void BuildQueue::ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept {
     if (static_cast<std::size_t>(index) < unit_modifiers.size()) {
         auto& copies = unit_modifiers[index].extra_copies;
-        copies = Add(copies, delta);
+        copies = Simulation::Add(copies, delta);
     }
 }
 
 // Linux XP2 RVA 0x28588f0
-void CityBuildQueue::ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta) {
+void BuildQueue::ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta) {
     const auto* training = effects.units;
     if (!training || !training->tags) throw std::invalid_argument("missing unit tag repository");
     for (std::size_t i = 0; i < training->definitions.size(); ++i) {
         if (!training->tags->HasTag(training->definitions[i].type.c_str(), tag)) continue;
         auto& copies = unit_modifiers.at(i).extra_copies;
-        copies = Add(copies, delta);
+        copies = Simulation::Add(copies, delta);
     }
 }
 
 // Linux XP2 RVA 0x2858990
-std::int32_t CityBuildQueue::GetExtraUnitCopy(std::int32_t index) const {
+std::int32_t BuildQueue::GetExtraUnitCopy(std::int32_t index) const {
     if (static_cast<std::size_t>(index) >= unit_modifiers.size()) return 0;
     const auto owner = effects.units ? effects.units->player.GetExtraUnitCopy(index) : 0;
-    return Add(owner, unit_modifiers[index].extra_copies);
+    return Simulation::Add(owner, unit_modifiers[index].extra_copies);
 }
 
 // Linux XP2 RVA 0x2852450
-std::int32_t CityBuildQueue::GetUnitProductionMultiplier(std::int32_t index) const {
-    const auto owner = effects.units ? effects.units->player.GetUnitProductionMultiplier(index) : one;
-    return Add(owner, unit_modifiers.at(index).production_q8);
+std::int32_t BuildQueue::GetUnitProductionMultiplier(std::int32_t index) const {
+    const auto owner = effects.units ? effects.units->player.GetUnitProductionMultiplier(index) : Simulation::one;
+    return Simulation::Add(owner, unit_modifiers.at(index).production_q8);
 }
 
 // Linux XP2 RVA 0x28524c0
-std::int32_t CityBuildQueue::GetUnitResourceCost(std::int32_t index, std::int32_t formation) const {
+std::int32_t BuildQueue::GetUnitResourceCost(std::int32_t index, std::int32_t formation) const {
     const auto* training = effects.units;
     if (!training || static_cast<std::size_t>(index) >= training->definitions.size() ||
         training->definitions[index].strategic_resource < 0) return 0;
     auto cost = training->player.GetResourceCost(index, formation);
     if (formation == 1 || formation == 2) {
         const auto discount = GetCorpsArmiesProductionDiscount(index);
-        cost = Subtract(cost, Multiply(discount, FromWhole(cost)) >> 8);
+        cost = Simulation::Subtract(cost, Simulation::Multiply(discount, Simulation::FromWhole(cost)) >> 8);
     }
-    const auto reduction = Multiply(strategic_resource_modifier_q8, FromWhole(cost));
+    const auto reduction = Simulation::Multiply(strategic_resource_modifier_q8, Simulation::FromWhole(cost));
     // FixedPointT::Round adds fraction bit 7 to the arithmetic whole part.
-    return std::max(1, Subtract(cost, (reduction >> 8) + ((reduction >> 7) & 1)));
+    return std::max(1, Simulation::Subtract(cost, (reduction >> 8) + ((reduction >> 7) & 1)));
 }
 
 // Linux XP2 RVA 0x285a1a0
-void CityBuildQueue::RemoveReservedResources(const BuildQueueNode* node) {
+void BuildQueue::RemoveReservedResources(const BuildQueueNode* node) {
     if (!node) return;
-    if (node->item.kind == ProductionKind::building && effects.buildings) {
+    if (node->item.kind == Simulation::ProductionKind::building && effects.buildings) {
         const auto index = node->GetBuildingType();
         const auto& production = *effects.buildings;
-        if (!production.major || !Valid(production.definitions, index) || HasProductionProgress(node->item)) return;
+        if (!production.major || !Simulation::Valid(production.definitions, index) || HasProductionProgress(node->item)) return;
         const auto* completion = production.definitions[index].completion;
         if (completion && completion->work) {
-            ForBuildingCosts(*completion->work, index, [](auto& stock, auto resource, auto amount) {
-                stock.ChangeReservedResourceAmount(resource, Subtract(0, amount));
+            Simulation::ForBuildingCosts(*completion->work, index, [](auto& stock, auto resource, auto amount) {
+                stock.ChangeReservedResourceAmount(resource, Simulation::Subtract(0, amount));
             });
         }
         return;
     }
-    if (node->item.kind == ProductionKind::project && effects.projects) {
+    if (node->item.kind == Simulation::ProductionKind::project && effects.projects) {
         const auto index = node->GetProjectType();
         if (index != -1 && effects.projects->major && !HasProductionProgress(node->item)) {
-            ForProjectCosts(*effects.projects, index, [](auto& stock, auto resource, auto amount) {
-                stock.ChangeReservedResourceAmount(resource, Subtract(0, amount));
+            Simulation::ForProjectCosts(*effects.projects, index, [](auto& stock, auto resource, auto amount) {
+                stock.ChangeReservedResourceAmount(resource, Simulation::Subtract(0, amount));
             });
         }
         return;
     }
     const auto* training = effects.units;
-    if (node->item.kind != ProductionKind::unit || !training) {
+    if (node->item.kind != Simulation::ProductionKind::unit || !training) {
         if (effects.release_reservation) effects.release_reservation(*node);
         return;
     }
@@ -3601,8 +3745,12 @@ void CityBuildQueue::RemoveReservedResources(const BuildQueueNode* node) {
     const auto resource = training->definitions[index].strategic_resource;
     if (resource < 0) return;
     const auto amount = GetUnitResourceCost(index, node->formation);
-    UnitResources(*training).ChangeReservedResourceAmount(resource, Subtract(0, amount));
+    Simulation::UnitResources(*training).ChangeReservedResourceAmount(resource, Simulation::Subtract(0, amount));
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 namespace {
 // Share the table with starting grants and placement when the player exists.
@@ -3625,10 +3773,10 @@ bool KnowsCivic(const UnitTraining& training, std::int32_t id) {
 
 std::uint32_t TrainingProperty(std::uint32_t level) {
     switch (level) {
-    case initialization::major: return 0x029fc499;
-    case initialization::barbarian: return 0x36816838;
-    case initialization::free_cities: return 0xa536e7ce;
-    case religion::minor_level: return 0xcfccbbbe;
+    case Initialization::major: return 0x029fc499;
+    case Initialization::barbarian: return 0x36816838;
+    case Initialization::free_cities: return 0xa536e7ce;
+    case Simulation::Religion::minor_level: return 0xcfccbbbe;
     default: return 0;
     }
 }
@@ -3664,7 +3812,7 @@ void UnitTraining::SetCanEverTrain(const TrainingTraits& traits) const {
         const auto has_trait = [&](const auto& ids) {
             return std::ranges::find(ids, def.trait) != ids.end();
         };
-        if (!(traits.level == initialization::barbarian && def.allow_barbarians) &&
+        if (!(traits.level == Initialization::barbarian && def.allow_barbarians) &&
             !has_trait(traits.civilization) && !std::ranges::any_of(traits.leaders, has_trait)) continue;
         table[i] = index;
         for (const auto base : def.replaces) {
@@ -3752,15 +3900,19 @@ bool UnitTraining::CanFormMilitaryFormation(std::int32_t domain, std::int32_t fo
     return unit->can_move && !unit->levied;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x285fb30
-std::int32_t CityBuildQueue::GetCorpsArmiesProductionDiscount(std::int32_t index) const {
+std::int32_t BuildQueue::GetCorpsArmiesProductionDiscount(std::int32_t index) const {
     return unit_modifiers.at(index).formation_discount_q8;
 }
 
 // Linux XP2 RVA 0x2855cf0
-bool CityBuildQueue::IsValidDomainForUnit(std::int32_t index) const {
+bool BuildQueue::IsValidDomainForUnit(std::int32_t index) const {
     const auto* training = effects.units;
-    if (!training || !Valid(training->definitions, index)) return false;
+    if (!training || !Simulation::Valid(training->definitions, index)) return false;
     if (training->definitions[index].domain != 0) return true;
     if (training->creation)
         return training->creation->CanBuildUnitsOfDomain(effects.districts, 0, training->sea_domain_valid);
@@ -3769,15 +3921,19 @@ bool CityBuildQueue::IsValidDomainForUnit(std::int32_t index) const {
 }
 
 // Linux XP2 RVA 0x24214e0
-void CityBuildings::ChangeNumUnitsSupported(std::int32_t index, std::int32_t delta) {
+void Buildings::ChangeNumUnitsSupported(std::int32_t index, std::int32_t delta) {
     auto& count = entries.at(index).units_supported;
     count = static_cast<std::int16_t>(count + static_cast<std::int16_t>(delta));
 }
 
 // Linux XP2 RVA 0x1fe2700
-std::int32_t CityBuildings::GetNumUnitsSupported(std::int32_t index) const {
+std::int32_t Buildings::GetNumUnitsSupported(std::int32_t index) const {
     return entries.at(index).units_supported;
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2ba6160
 std::int32_t UnitTraining::GetNumUnitsFromCity(std::int32_t type, std::uint32_t home_city) const {
@@ -3794,17 +3950,25 @@ std::int32_t PlayerUnitProduction::GetSpyCapacity() const {
     return espionage ? espionage->capacity : spy_capacity;
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28860b0
-bool DistrictProduction::IsOccupiedByEnemy(const DistrictWork* district) const {
+bool Districts::IsOccupiedByEnemy(const Simulation::DistrictWork* district) const {
     if (!district) return false;
     if (district_occupied) return district_occupied(district->GetType());
     return occupied_by_enemy && occupied_by_enemy(district->plot, true);
 }
 
 // Linux XP2 RVA 0x2886040
-bool DistrictProduction::IsOccupiedByEnemy(std::int32_t index) const {
+bool Districts::IsOccupiedByEnemy(std::int32_t index) const {
     return IsOccupiedByEnemy(GetDistrict(index, false));
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2bf4190
 bool UnitTraining::HasPrerequisites(const TrainingDefinition& definition) const {
@@ -3853,7 +4017,7 @@ std::int32_t UnitTraining::GetAvailableUpgrade(const TrainingDefinition& definit
 }
 
 namespace {
-bool TrainingBuilding(const CityBuildQueue& queue, const UnitTraining& training,
+bool TrainingBuilding(const GameCore::City::BuildQueue& queue, const UnitTraining& training,
                       std::int32_t index, const TrainingDefinition& def) {
     bool accepted = def.prerequisite_buildings.empty();
     for (const auto building : def.prerequisite_buildings) {
@@ -3901,21 +4065,21 @@ bool TrainingReligion(const UnitTraining& training, std::int32_t index, const Tr
 
 // Include newly created units even when the statistics view predates them.
 // The queue being checked does not consume a second capacity slot.
-std::int32_t OtherUnits(const CityBuildQueue& queue, const CityTraining* live, std::int32_t index) {
+std::int32_t OtherUnits(const GameCore::City::BuildQueue& queue, const CityTraining* live, std::int32_t index) {
     if (!live) return 0;
-    std::vector<stats::Unit> units;
+    std::vector<Stats::Unit> units;
     for (const auto& [id, unit] : live->grants.players.at(live->owner).units) {
         units.push_back({unit.health, unit.type, -1, 0, 0, 0, 0, unit.levied, unit.military_formation == -1});
     }
     const auto cities = live->stats.cities;
-    const stats::Stats stats{live->stats.treasury, live->stats.congress, units, cities};
+    const GameCore::Player::Stats stats{live->stats.treasury, live->stats.congress, units, cities};
     const auto count = stats.GetNumUnitsOfType(index, 0, false, true);
     if (queue.GetCurrentProduction(ProductionKind::unit) == index &&
         std::ranges::any_of(cities, [&](const auto* c) { return &c->queue == &queue; })) return Subtract(count, 1);
     return count;
 }
 
-bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, const TrainingDefinition& def,
+bool TrainingSite(const GameCore::City::BuildQueue& queue, const UnitTraining& training, const TrainingDefinition& def,
     ProductionDiagnostics* diagnostics) {
     const auto* work = queue.effects.districts;
     const auto required = def.prerequisite_district;
@@ -3967,7 +4131,7 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
                 bool inland = domain == 0 && !training.sea_domain_valid;
                 if (domain == 0 && live && live->territory) {
                     const auto& tile = live->territory->plots.at(live->grants.game.map->GetPlotIndex(live->center));
-                    movement::Plot plot{};
+                    Simulation::Movement::Plot plot{};
                     plot.city_domains = tile.valid_domains;
                     inland = tile.city && !plot.IsDomainMaskValid(1);
                 }
@@ -4000,10 +4164,14 @@ bool TrainingSite(const CityBuildQueue& queue, const UnitTraining& training, con
 }
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Hero and religion queries are supplied. Queued and purchase calls set the same stock bypass.
 // Linux XP2 RVA 0x2851040
-bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
-    bool skip_stock_check, bool preview, bool ignore_prerequisites, ProductionDiagnostics* diagnostics) const {
+bool BuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool queued,
+    bool skip_stock_check, bool preview, bool ignore_prerequisites, Simulation::ProductionDiagnostics* diagnostics) const {
     const auto* training = effects.units;
     if (!training || effects.delayed_death || !training->CanEverTrain(index) ||
         training->player.IsBuildDisabled(index) || !IsValidDomainForUnit(index)) return false;
@@ -4012,62 +4180,62 @@ bool CityBuildQueue::CanTrain(std::int32_t index, std::int32_t formation, bool q
     if (!ignore_prerequisites && !training->HasPrerequisites(def)) return false;
     if (training->IsUnitObsolete(index) && !ignore_prerequisites) return false;
     for (const auto upgrade : def.upgrades) {
-        if (!Valid(training->definitions, upgrade)) continue;
+        if (!Simulation::Valid(training->definitions, upgrade)) continue;
         const auto replacement = training->HasAvailableReplacementForUnit(upgrade);
         const auto target = replacement == -1 ? upgrade : replacement;
         const auto& next = training->definitions[target];
-        const bool tech = next.technology == -1 || KnowsTech(*training, next.technology);
-        const bool civic = next.civic == -1 || KnowsCivic(*training, next.civic);
+        const bool tech = next.technology == -1 || Simulation::KnowsTech(*training, next.technology);
+        const bool civic = next.civic == -1 || Simulation::KnowsCivic(*training, next.civic);
         if (!training->CanEverTrain(target) || !tech || !civic || !training->major) continue;
         if (next.strategic_resource == -1 || CanIgnoreStrategicResourceRequirements()) return false;
-        const auto owned = UnitResources(*training).GetResourceAmount(
-            next.strategic_resource, ResourceOwnership::Owned, true);
+        const auto owned = Simulation::UnitResources(*training).GetResourceAmount(
+            next.strategic_resource, Simulation::ResourceOwnership::Owned, true);
         if (owned >= GetUnitResourceCost(target, formation)) return false;
     }
-    if (!ignore_prerequisites && !TrainingBuilding(*this, *training, index, def)) return false;
+    if (!ignore_prerequisites && !Simulation::TrainingBuilding(*this, *training, index, def)) return false;
     if (def.hero_class != -1 && (!training->hero_can_train || !training->hero_can_train(index, preview, diagnostics)))
         return false;
-    if (!TrainingReligion(*training, index, def)) return false;
+    if (!Simulation::TrainingReligion(*training, index, def)) return false;
     const auto& player = training->player;
     if (def.spy) {
         const auto capacity = player.GetSpyCapacity();
-        auto count = OtherUnits(*this, training->creation, index);
-        if (player.espionage) count = Add(count, static_cast<std::int32_t>(player.espionage->GetNumSpiesOffMap()));
+        auto count = Simulation::OtherUnits(*this, training->creation, index);
+        if (player.espionage) count = Simulation::Add(count, static_cast<std::int32_t>(player.espionage->GetNumSpiesOffMap()));
         if (capacity <= count) return false;
     }
     if (preview || ignore_prerequisites) return true;
     if (training->requirements && !training->requirements(index, formation, queued)) return false;
     if (def.trader && player.free_cities) return false;
-    if (def.trader && (!player.trade || player.trade->capacity <= OtherUnits(*this, training->creation, index)))
-        return Reject(diagnostics, "LOC_UNIT_TRAIN_FULL_TRADE_ROUTE_CAPACITY");
-    if (!TrainingSite(*this, *training, def, diagnostics)) return false;
+    if (def.trader && (!player.trade || player.trade->capacity <= Simulation::OtherUnits(*this, training->creation, index)))
+        return Simulation::Reject(diagnostics, "LOC_UNIT_TRAIN_FULL_TRADE_ROUTE_CAPACITY");
+    if (!Simulation::TrainingSite(*this, *training, def, diagnostics)) return false;
     auto minimum = def.prerequisite_population;
-    if (def.population_cost && *def.population_cost >= minimum) minimum = Add(*def.population_cost, 1);
+    if (def.population_cost && *def.population_cost >= minimum) minimum = Simulation::Add(*def.population_cost, 1);
     if (training->city && training->city->GetPopulation() < minimum)
-        return Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_POPULATION", {minimum});
+        return Simulation::Reject(diagnostics, "LOC_UNIT_TRAIN_REQUIRES_POPULATION", {minimum});
     if (training->major && !CanIgnoreStrategicResourceRequirements() && def.strategic_resource >= 0 &&
-        !queued && !skip_stock_check && !HasProductionProgress({ProductionKind::unit, index})) {
+        !queued && !skip_stock_check && !HasProductionProgress({Simulation::ProductionKind::unit, index})) {
         const auto cost = GetUnitResourceCost(index, formation);
-        const auto owned = UnitResources(*training).GetResourceAmount(
-            def.strategic_resource, ResourceOwnership::Owned, true);
-        if (Subtract(cost, owned) > 0) return Shortage(diagnostics,
+        const auto owned = Simulation::UnitResources(*training).GetResourceAmount(
+            def.strategic_resource, Simulation::ResourceOwnership::Owned, true);
+        if (Simulation::Subtract(cost, owned) > 0) return Simulation::Shortage(diagnostics,
             "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL", "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT",
             def.strategic_resource, cost, owned);
     }
     if (def.combat <= 0) return formation == -1 || formation == 0;
     const bool corps = def.can_form_military_formation && training->corps_command &&
         training->CanFormMilitaryFormation(def.domain, 1) && GetCorpsArmiesProductionDiscount(index) > 0;
-    if (corps && diagnostics) diagnostics->values[ProductionDiagnostics::corps] = true;
+    if (corps && diagnostics) diagnostics->values[Simulation::ProductionDiagnostics::corps] = true;
     const bool army = def.can_form_military_formation && training->army_command &&
         training->CanFormMilitaryFormation(def.domain, 2) && GetCorpsArmiesProductionDiscount(index) > 0;
-    if (army && diagnostics) diagnostics->values[ProductionDiagnostics::army] = true;
+    if (army && diagnostics) diagnostics->values[Simulation::ProductionDiagnostics::army] = true;
     return (formation != 1 || corps) && (formation != 2 || army);
 }
 
 // Linux XP2 RVA 0x285abd0
-bool CityBuildQueue::OnNewFrontUnit() {
+bool BuildQueue::OnNewFrontUnit() {
     const auto* training = effects.units;
-    if (!training || !Front() || Front()->item.kind != ProductionKind::unit) return false;
+    if (!training || !Front() || Front()->item.kind != Simulation::ProductionKind::unit) return false;
     const auto item = Front()->item;
     const auto formation = Front()->formation;
     const auto index = item.index;
@@ -4078,9 +4246,9 @@ bool CityBuildQueue::OnNewFrontUnit() {
             JustPopFront();
             accepted = false;
         } else if (resource >= 0 && !HasProductionProgress(item)) {
-            auto& resources = UnitResources(*training);
+            auto& resources = Simulation::UnitResources(*training);
             const auto amount = GetUnitResourceCost(index, formation);
-            if (resources.GetResourceAmount(resource, ResourceOwnership::Owned, true) < amount) {
+            if (resources.GetResourceAmount(resource, Simulation::ResourceOwnership::Owned, true) < amount) {
                 // This rejection uses the underlying queue, bypassing reservation release.
                 entries.erase(entries.begin());
                 if (!entries.empty()) pending_front = true;
@@ -4090,12 +4258,16 @@ bool CityBuildQueue::OnNewFrontUnit() {
             }
         }
     }
-    if (training->report) training->report(UnitProductionEvent::front, index, formation);
+    if (training->report) training->report(Simulation::UnitProductionEvent::front, index, formation);
     return accepted;
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x1fe4b40
-const BuildParameters* CityBuildOperation::GetParameters(const BuildOperation& request) {
+const BuildParameters* CityBuildOperation::GetParameters(const GameCore::City::Operations::Operation& request) {
     return request.parameters.get();
 }
 
@@ -4104,9 +4276,13 @@ BuildParameters* CityBuildOperation::EditParameters(BuildRequest& request) {
     return request.parameters.get();
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x1fe4b50
 std::int32_t BuildQueueNode::GetUnitType() const noexcept {
-    return Type(ProductionKind::unit);
+    return Type(Simulation::ProductionKind::unit);
 }
 
 // Linux XP2 RVA 0x2775510
@@ -4119,85 +4295,101 @@ std::int32_t BuildQueueNode::GetLocation() const noexcept {
     return plot;
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x28228c0
 std::shared_ptr<BuildParameters> CityBuildOperation::MakeParameters() {
     return std::shared_ptr<BuildParameters>(new BuildParameters);
 }
 
+}
+
+namespace GameCore::City::Operations {
+
 // Linux XP2 RVA 0x28215e0
-void CityOperationHandler::Register(std::int32_t id) {
+void BaseHandler::Register(std::int32_t id) {
     type = id;
 }
 
 // Linux XP2 RVA 0x28216b0
-std::int32_t CityOperationHandler::GetType() const {
+std::int32_t BaseHandler::GetType() const {
     return type;
 }
 
 // Linux XP2 RVA 0x28216c0
-std::uint32_t CityOperationHandler::GetHash() const {
+std::uint32_t BaseHandler::GetHash() const {
     return hash;
 }
 
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x28219a0
-void CityBuildOperation::RegisterBase(CityOperationManager& manager) {
+void CityBuildOperation::RegisterBase(GameCore::City::Operations::Manager& manager) {
     manager.Register(GameCore::City::Operations::Build::Create());
 }
 
 // Linux XP2 RVA 0x2824300
-void CityBuildOperation::RegisterXP2(CityOperationManager& manager) {
+void CityBuildOperation::RegisterXP2(GameCore::City::Operations::Manager& manager) {
     manager.Register(GameCore::City::Operations::XP2::Build::Create());
 }
 
-// Local binding. XP2 InitializeComponents registers both handlers in order
-// after the manager has initialized (0x2d77dae, 0x2d77db3).
-CityOperationManager::CityOperationManager(const Processor& turns, std::int32_t owner, bool paused)
-    : turns(&turns), owner(owner), paused(paused) {
-    Initialize();
-    CityBuildOperation::RegisterBase(*this);
-    CityBuildOperation::RegisterXP2(*this);
 }
 
-const Processor& CityOperationManager::Turns() const {
+namespace GameCore::City::Operations {
+
+// Local binding. XP2 InitializeComponents registers both handlers in order
+// after the manager has initialized (0x2d77dae, 0x2d77db3).
+Manager::Manager(const GameCore::Phase::Processor& turns, std::int32_t owner, bool paused)
+    : turns(&turns), owner(owner), paused(paused) {
+    Initialize();
+    Simulation::CityBuildOperation::RegisterBase(*this);
+    Simulation::CityBuildOperation::RegisterXP2(*this);
+}
+
+const GameCore::Phase::Processor& Manager::Turns() const {
     if (!turns) throw std::logic_error("unbound city operation manager");
     return *turns;
 }
 
 // Linux XP2 RVA 0x2823400
-CityOperationManager::CityOperationManager() = default;
+Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2822b30
-const CityOperationManager* CityOperationManager::Get(const components::Game& game) {
-    return dynamic_cast<const CityOperationManager*>(game.GetComponentByIndex(game.city_operations_index));
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.city_operations_index));
 }
 
 // Linux XP2 RVA 0x2822b50
-CityOperationManager* CityOperationManager::Edit(components::Game& game) {
-    return dynamic_cast<CityOperationManager*>(game.EditComponentByIndex(game.city_operations_index));
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.city_operations_index));
 }
 
 // Linux XP2 RVA 0x2822b70
-void CityOperationManager::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
     game.city_operations_index = game.RegisterComponent(name, std::move(factory));
-    game.city_operations_hash = initialization::MakeHash(name);
+    game.city_operations_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x2822bf0
-std::unique_ptr<CityOperationManager> CityOperationManager::CreateComponent() {
-    return std::make_unique<CityOperationManager>();
+std::unique_ptr<Manager> Manager::CreateComponent() {
+    return std::make_unique<Manager>();
 }
 
 // Linux XP2 RVA 0x2822d80
-void CityOperationManager::Reset() {}
+void Manager::Reset() {}
 
 // Linux XP2 RVA 0x2822d90
-void CityOperationManager::RegisterOperations() {}
+void Manager::RegisterOperations() {}
 
 // Linux XP2 RVA 0x2822da0
-void CityOperationManager::UnregisterOperations() {}
+void Manager::UnregisterOperations() {}
 
 // Linux XP2 RVA 0x2822cd0
-void CityOperationManager::Initialize() {
+void Manager::Initialize() {
     Uninitialize();
     handlers_.reserve(1);
     RegisterParameters();
@@ -4205,14 +4397,14 @@ void CityOperationManager::Initialize() {
 }
 
 // Linux XP2 RVA 0x2822d10
-void CityOperationManager::Uninitialize() {
+void Manager::Uninitialize() {
     UnregisterOperations();
     handlers_.clear();
     types_.clear();
 }
 
 // Linux XP2 RVA 0x2823110
-void CityOperationManager::Register(std::unique_ptr<CityOperationHandler> handler) {
+void Manager::Register(std::unique_ptr<BaseHandler> handler) {
     for (auto& current : handlers_) {
         if (current->GetHash() != handler->GetHash()) continue;
         const auto id = static_cast<std::int32_t>(&current - handlers_.data());
@@ -4228,39 +4420,43 @@ void CityOperationManager::Register(std::unique_ptr<CityOperationHandler> handle
 }
 
 // Linux XP2 RVA 0x2822db0
-CityOperationHandler* CityOperationManager::GetHandler(std::int32_t id) {
-    return Valid(handlers_, id) ? handlers_[id].get() : nullptr;
+BaseHandler* Manager::GetHandler(std::int32_t id) {
+    return Simulation::Valid(handlers_, id) ? handlers_[id].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2822dc0
-const CityOperationHandler* CityOperationManager::GetHandler(std::int32_t id) const {
-    return Valid(handlers_, id) ? handlers_[id].get() : nullptr;
+const BaseHandler* Manager::GetHandler(std::int32_t id) const {
+    return Simulation::Valid(handlers_, id) ? handlers_[id].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2822dd0
-CityOperationHandler* CityOperationManager::GetHandlerFromHash(std::uint32_t hash) {
+BaseHandler* Manager::GetHandlerFromHash(std::uint32_t hash) {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
 
 // Linux XP2 RVA 0x2822e00
-const CityOperationHandler* CityOperationManager::GetHandlerFromHash(std::uint32_t hash) const {
+const BaseHandler* Manager::GetHandlerFromHash(std::uint32_t hash) const {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
 
 // Linux XP2 RVA 0x2822e30
-std::int32_t CityOperationManager::GetHandlerIDFromHash(std::uint32_t hash) const {
+std::int32_t Manager::GetHandlerIDFromHash(std::uint32_t hash) const {
     const auto it = types_.find(hash);
     return it == types_.end() ? -1 : it->second;
 }
 
 // Linux XP2 RVA 0x2822e90
-std::uint32_t CityOperationManager::GetHash(std::int32_t type) const {
+std::uint32_t Manager::GetHash(std::int32_t type) const {
     if (const auto* handler = GetHandler(type)) return handler->GetHash();
     const auto hash = static_cast<std::uint32_t>(type);
     return types_.contains(hash) ? hash : UINT32_MAX;
 }
+
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2821c80
 std::int32_t CityBuildOperation::GetOperationType() const {
@@ -4269,8 +4465,12 @@ std::int32_t CityBuildOperation::GetOperationType() const {
     return handler ? handler->GetType() : -1;
 }
 
+}
+
+namespace GameCore::City::Operations {
+
 // Linux XP2 RVA 0x2823200
-void CityOperationManager::RegisterParameters() {
+void Manager::RegisterParameters() {
     // RegisterAlias deduplicates without changing search order. This table
     // is local to the manager and includes the otherwise unused aliases.
     aliases_ = {
@@ -4292,7 +4492,7 @@ void CityOperationManager::RegisterParameters() {
 }
 
 // Linux XP2 RVA 0x2d57b70
-std::optional<std::uint32_t> CityOperationManager::FindVariant(const BuildFields& fields, std::uint32_t key) const {
+std::optional<std::uint32_t> Manager::FindVariant(const Simulation::BuildFields& fields, std::uint32_t key) const {
     if (const auto it = fields.find(key); it != fields.end()) return it->second;
     for (auto alias : GameCore::Utilities::GetAliasArray(aliases_, key)) {
         if (const auto it = fields.find(alias); it != fields.end()) return it->second;
@@ -4301,39 +4501,43 @@ std::optional<std::uint32_t> CityOperationManager::FindVariant(const BuildFields
 }
 
 // Linux XP2 RVA 0x2821650
-bool CityOperationHandler::MakeRequest(const CityOperationManager& manager, const BuildFields& fields,
-    BuildRequest& request) const {
+bool BaseHandler::MakeRequest(const Manager& manager, const Simulation::BuildFields& fields,
+    Simulation::BuildRequest& request) const {
     request.operation = GetType();
     if (const auto flags = manager.FindVariant(fields, 0xc65a8ea6)) request.flags = *flags;
     return true;
 }
 
 // Linux XP2 RVA 0x2823070
-bool CityOperationManager::MakeParameters(BuildRequest& request) const {
+bool Manager::MakeParameters(Simulation::BuildRequest& request) const {
     if (request.operation == -1 || !GetHandler(request.operation)) return false;
-    const auto subtype = request.parameters ? request.parameters->item.kind : static_cast<ProductionKind>(-1);
+    const auto subtype = request.parameters ? request.parameters->item.kind : static_cast<Simulation::ProductionKind>(-1);
     request.parameters = build.MakeParameters();
     request.parameters->item.kind = subtype;
     return true;
 }
 
 // Linux XP2 RVA 0x28230f0
-bool CityOperationManager::MakeParameters(std::int32_t type, BuildRequest* request) const {
+bool Manager::MakeParameters(std::int32_t type, Simulation::BuildRequest* request) const {
     if (!request) return false;
     request->operation = type;
     return MakeParameters(*request);
 }
 
 // Linux XP2 RVA 0x2823020
-bool CityOperationManager::MakeRequest(std::uint32_t hash, const CityBuildQueue& queue, const Map& map,
-    const BuildFields& fields, BuildRequest& request) const {
+bool Manager::MakeRequest(std::uint32_t hash, const GameCore::City::BuildQueue& queue, const GameCore::Map::IInstance& map,
+    const Simulation::BuildFields& fields, Simulation::BuildRequest& request) const {
     request.operation = GetHandlerIDFromHash(hash);
     if (request.operation == -1) return false;
     const auto* handler = GetHandler(request.operation);
     if (!handler) return false;
-    if (handler->GetHash() == CityBuildOperation::hash) return build.MakeRequest(queue, map, fields, request);
+    if (handler->GetHash() == Simulation::CityBuildOperation::hash) return build.MakeRequest(queue, map, fields, request);
     return handler->MakeRequest(*this, fields, request);
 }
+
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
 
 namespace {
 // DefinitionCollectionWithTypeIndex::Find tries a direct unsigned index
@@ -4344,7 +4548,7 @@ std::int32_t FindDefinition(const auto& rows, std::uint32_t key, auto hash) {
     return it == rows.end() ? -1 : static_cast<std::int32_t>(it - rows.begin());
 }
 
-std::int32_t FindProduction(const CityBuildQueue& queue, ProductionKind kind, std::uint32_t key) {
+std::int32_t FindProduction(const GameCore::City::BuildQueue& queue, ProductionKind kind, std::uint32_t key) {
     const auto& effects = queue.effects;
     switch (kind) {
     case ProductionKind::building:
@@ -4364,7 +4568,7 @@ std::int32_t FindProduction(const CityBuildQueue& queue, ProductionKind kind, st
     return -1;
 }
 
-bool DecodeMode(const CityOperationManager& manager, const BuildFields& fields, BuildRequest& request) {
+bool DecodeMode(const GameCore::City::Operations::Manager& manager, const BuildFields& fields, BuildRequest& request) {
     using Mode = BuildInsertMode;
     const auto value = manager.FindVariant(fields, 0xac2fdc09);
     if (!value) return true;
@@ -4396,7 +4600,7 @@ bool DecodeMode(const CityOperationManager& manager, const BuildFields& fields, 
 } // namespace
 
 // Linux XP2 RVA 0x2821cb0
-bool CityBuildOperation::MakeRequest(const CityBuildQueue& queue, const Map& map,
+bool CityBuildOperation::MakeRequest(const GameCore::City::BuildQueue& queue, const GameCore::Map::IInstance& map,
     const BuildFields& fields, BuildRequest& request) const {
     if (!manager) return false;
     const auto* handler = manager->GetHandlerFromHash(hash);
@@ -4451,12 +4655,12 @@ bool CityBuildOperation::MakeRequest(const CityBuildQueue& queue, const Map& map
     return true;
 }
 
-static bool SetBuildParameters(const CityBuildOperation& build, BuildRequest& request, BuildQueueNode node) {
+static bool SetBuildParameters(const CityBuildOperation& build, BuildRequest& request, GameCore::City::BuildQueueNode node) {
     const auto type = build.GetOperationType();
     if (type == -1) return false;
     request.operation = type;
     request.parameters = build.MakeParameters();
-    BuildQueueNode& parameters = *build.EditParameters(request);
+    GameCore::City::BuildQueueNode& parameters = *build.EditParameters(request);
     parameters = node;
     return true;
 }
@@ -4493,13 +4697,13 @@ bool CityBuildOperation::MakeProject(std::int32_t index, BuildRequest& request) 
 
 // Build subtypes 7–9 pass both switches directly. The request's insertion
 // mode, not the subtype, determines what happens to the queue.
-static bool QueueEdit(const BuildQueueNode& node) {
+static bool QueueEdit(const GameCore::City::BuildQueueNode& node) {
     const auto type = static_cast<std::int32_t>(node.item.kind);
     return type >= 7 && type <= 9;
 }
 
 namespace {
-bool CheckBuild(const CityBuildQueue& queue, const BuildRequest& request, bool preview,
+bool CheckBuild(const GameCore::City::BuildQueue& queue, const BuildRequest& request, bool preview,
     ProductionDiagnostics* diagnostics, bool xp2) {
     const auto* parameters = CityBuildOperation::GetParameters(request);
     if (!parameters) return false;
@@ -4527,13 +4731,13 @@ bool CheckBuild(const CityBuildQueue& queue, const BuildRequest& request, bool p
 } // namespace
 
 // Linux XP2 RVA 0x2821b60
-bool CityBuildOperation::CanStartBase(const CityBuildQueue& queue, const BuildRequest& request,
+bool CityBuildOperation::CanStartBase(const GameCore::City::BuildQueue& queue, const BuildRequest& request,
     bool preview, ProductionDiagnostics* diagnostics) const {
     return CheckBuild(queue, request, preview, diagnostics, false);
 }
 
 // Linux XP2 RVA 0x28244f0
-bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildRequest& request,
+bool CityBuildOperation::CanStart(const GameCore::City::BuildQueue& queue, const BuildRequest& request,
     bool preview, ProductionDiagnostics* diagnostics) const {
     return CheckBuild(queue, request, preview, diagnostics, true);
 }
@@ -4541,20 +4745,24 @@ bool CityBuildOperation::CanStart(const CityBuildQueue& queue, const BuildReques
 // The two Start bodies revalidate with formation zero and without the
 // XP2 yield ban, even though insertion retains the original formation.
 // Linux XP2 RVA 0x2821a30
-bool CityBuildOperation::StartBase(CityBuildQueue& queue, const BuildRequest& request) const {
+bool CityBuildOperation::StartBase(GameCore::City::BuildQueue& queue, const BuildRequest& request) const {
     return CheckBuild(queue, request, false, nullptr, false) &&
         queue.AddOrder(request);
 }
 
 // Linux XP2 RVA 0x28243c0
-bool CityBuildOperation::Start(CityBuildQueue& queue, const BuildRequest& request) const {
+bool CityBuildOperation::Start(GameCore::City::BuildQueue& queue, const BuildRequest& request) const {
     return CheckBuild(queue, request, false, nullptr, false) &&
         queue.AddOrder(request);
 }
 
+}
+
+namespace GameCore::City::Operations {
+
 // Linux XP2 RVA 0x2822f60
-bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequest& request,
-    bool preview, ProductionDiagnostics* diagnostics) const {
+bool Manager::CanStart(const GameCore::City::BuildQueue& queue, const Simulation::BuildRequest& request,
+    bool preview, Simulation::ProductionDiagnostics* diagnostics) const {
     if (!turns || owner < 0) return false;
     const auto& player = turns->players.at(owner);
     if (!preview) {
@@ -4568,25 +4776,29 @@ bool CityOperationManager::CanStart(const CityBuildQueue& queue, const BuildRequ
 // The separate mode argument is unused. Look the handler up again after
 // validation as a bound query can change the registry.
 // Linux XP2 RVA 0x2822f10
-bool CityOperationManager::Add(CityBuildQueue& queue, const BuildRequest& request, BuildInsertMode) {
+bool Manager::Add(GameCore::City::BuildQueue& queue, const Simulation::BuildRequest& request, Simulation::BuildInsertMode) {
     if (!CanStart(queue, request)) return false;
     const auto* handler = dynamic_cast<const GameCore::City::Operations::Build*>(GetHandler(request.operation));
     return handler && handler->Start(build, queue, request);
 }
+
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2955370
 std::int32_t BuildingCosts::EraIndex(std::uint32_t type) const {
     const auto& eras = configuration.eras;
     if (type < eras.size()) return static_cast<std::int32_t>(type);
     if (!IsHash(type)) return -1;
-    const auto match = std::ranges::find(eras, type, &initialization::Era::type);
+    const auto match = std::ranges::find(eras, type, &Initialization::Era::type);
     return match == eras.end() ? -1 : static_cast<std::int32_t>(match - eras.begin());
 }
 
 // Linux XP2 RVA 0x2b2bed0
 std::int32_t BuildingCosts::GetProductionRate() const {
     const auto key = static_cast<std::uint32_t>(EraIndex(configuration.start_era));
-    const auto index = FindDefinition(configuration.start_eras, key, &initialization::StartEra::type);
+    const auto index = FindDefinition(configuration.start_eras, key, &GameCore::Definition::StartEra::type);
     if (index == -1) return 1;
     if (!Valid(production_rates, index)) throw std::invalid_argument("missing start era production rate");
     return production_rates[index];
@@ -4609,37 +4821,49 @@ void CoastalBuildingCost::operator()(PlotCoord location) const {
         count = Add(count, 1);
 }
 
+}
+
+namespace GameCore::Game::Climate {
+
 // Linux XP2 RVA 0x296c4c0
-std::int32_t climate::Manager::GetFloodBarrierCostMultiplier(const plot_yield::Rules& world, WorkerCityID city,
+std::int32_t Manager::GetFloodBarrierCostMultiplier(const GameCore::Map::Improvement::Yields& world, Simulation::WorkerCityID city,
     std::int32_t per_tile, std::int32_t per_sea_level) const {
     std::int32_t tiles = 0;
     if (per_tile > 0) {
-        const BuildingTerrain terrain{world, *this};
-        const CoastalBuildingCost visit{terrain, city, tiles};
-        terrain.EnumerateCityCoastalLowlands(city, CoastalBuildingCost{visit});
-        tiles = Product(tiles, per_tile);
+        const Simulation::BuildingTerrain terrain{world, *this};
+        const Simulation::CoastalBuildingCost visit{terrain, city, tiles};
+        terrain.EnumerateCityCoastalLowlands(city, Simulation::CoastalBuildingCost{visit});
+        tiles = Simulation::Product(tiles, per_tile);
     }
-    return Product(Product(tiles, per_sea_level), Add(GetSeverityForLastSeaLevelEvent(), 1));
+    return Simulation::Product(Simulation::Product(tiles, per_sea_level), Simulation::Add(GetSeverityForLastSeaLevelEvent(), 1));
 }
 
+} // namespace GameCore::Game::Climate
+
+namespace Simulation {
+
 // Resolve the expansion columns used by the production and climate adapters.
-void BuildingDefinition::BindXP2(const GrowthBuilding& row) noexcept {
+void BuildingDefinition::BindXP2(const GameCore::Definition::Building_XP2& row) noexcept {
     blocks_coastal_flooding = row.IsBlocksCoastalFlooding();
     cost_per_tile = row.GetCostMultiplierPerTile();
     cost_per_sea_level = row.GetCostMultiplierPerSeaLevel();
     nuclear_reactor = row.IsNuclearReactor();
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2854870
-std::int32_t CityBuildQueue::GetBuildingProductionCost(std::int32_t index, std::int32_t feature,
+std::int32_t BuildQueue::GetBuildingProductionCost(std::int32_t index, std::int32_t feature,
     std::int32_t /* resource */) const {
     const auto* production = effects.buildings;
-    if (!production || !Valid(production->definitions, index)) return -1;
+    if (!production || !Simulation::Valid(production->definitions, index)) return -1;
     const auto& def = production->definitions[index];
     const auto* costs = production->costs;
     if (!costs) return def.rules.cost;
     if (!def.completion) throw std::invalid_argument("missing building cost and game speed");
-    const auto factor = PercentRatio(Subtract(100, costs->GetProductionRate()));
+    const auto factor = Simulation::PercentRatio(Simulation::Subtract(100, costs->GetProductionRate()));
     auto cost = def.completion->definition_cost;
     if (def.cost_per_tile > 0 && def.cost_per_sea_level > 0) {
         const auto* sites = production->wonders;
@@ -4648,22 +4872,22 @@ std::int32_t CityBuildQueue::GetBuildingProductionCost(std::int32_t index, std::
         const auto* world = sites ? &sites->world.builder.yields : effects.districts ? &effects.districts->world :
             climate ? climate->map : nullptr;
         if (!city || !world || !climate) throw std::invalid_argument("missing flood barrier cost context");
-        cost = Product(cost, climate->GetFloodBarrierCostMultiplier(*world, city->key,
+        cost = Simulation::Product(cost, climate->GetFloodBarrierCostMultiplier(*world, city->key,
             def.cost_per_tile, def.cost_per_sea_level));
     }
-    cost = AdjustWholeForGameSpeed(def.completion->economic, cost);
-    cost = Multiply(FromWhole(cost), factor) >> 8;
-    if (feature != -1 && Valid(costs->feature_removal_counts, feature) && !costs->feature_removal_counts[feature]) {
-        const auto builder = FindProduction(*this, ProductionKind::unit, initialization::MakeHash("UNIT_BUILDER"));
-        if (builder != -1) cost = Add(cost, GetUnitProductionCost(builder, 0) / 2);
+    cost = Simulation::AdjustWholeForGameSpeed(def.completion->economic, cost);
+    cost = Simulation::Multiply(Simulation::FromWhole(cost), factor) >> 8;
+    if (feature != -1 && Simulation::Valid(costs->feature_removal_counts, feature) && !costs->feature_removal_counts[feature]) {
+        const auto builder = Simulation::FindProduction(*this, Simulation::ProductionKind::unit, GameCore::Utilities::MakeHash("UNIT_BUILDER"));
+        if (builder != -1) cost = Simulation::Add(cost, GetUnitProductionCost(builder, 0) / 2);
     }
     return cost;
 }
 
 // Linux XP2 RVA 0x285de50
-bool CityBuildQueue::ProductionHashToOrderType(std::uint32_t key, ProductionKind* kind, std::int32_t* index) const {
-    for (auto type : {ProductionKind::building, ProductionKind::unit, ProductionKind::district, ProductionKind::project}) {
-        const auto match = FindProduction(*this, type, key);
+bool BuildQueue::ProductionHashToOrderType(std::uint32_t key, Simulation::ProductionKind* kind, std::int32_t* index) const {
+    for (auto type : {Simulation::ProductionKind::building, Simulation::ProductionKind::unit, Simulation::ProductionKind::district, Simulation::ProductionKind::project}) {
+        const auto match = Simulation::FindProduction(*this, type, key);
         if (match == -1) continue;
         if (kind) *kind = type;
         if (index) *index = match;
@@ -4673,118 +4897,118 @@ bool CityBuildQueue::ProductionHashToOrderType(std::uint32_t key, ProductionKind
 }
 
 // Linux XP2 RVA 0x285a6b0
-std::uint32_t CityBuildQueue::NumEntries(std::uint32_t key) const {
-    ProductionItem item;
-    if (!IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
+std::uint32_t BuildQueue::NumEntries(std::uint32_t key) const {
+    Simulation::ProductionItem item;
+    if (!Simulation::IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
     return NumEntries(item);
 }
 
 // Linux XP2 RVA 0x2855b80
-std::int32_t CityBuildQueue::GetProgress(std::uint32_t key) const {
-    ProductionItem item;
+std::int32_t BuildQueue::GetProgress(std::uint32_t key) const {
+    Simulation::ProductionItem item;
     if (!ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
     return GetProgress(item);
 }
 
 // Linux XP2 RVA 0x285dd60
-bool CityBuildQueue::HasProductionProgress(std::uint32_t key) const {
-    ProductionItem item;
+bool BuildQueue::HasProductionProgress(std::uint32_t key) const {
+    Simulation::ProductionItem item;
     return ProductionHashToOrderType(key, &item.kind, &item.index) && HasProductionProgress(item);
 }
 
 // Linux XP2 RVA 0x2855a10
-std::int32_t CityBuildQueue::GetPercentComplete(std::uint32_t key) const {
-    ProductionItem item;
-    if (!IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
+std::int32_t BuildQueue::GetPercentComplete(std::uint32_t key) const {
+    Simulation::ProductionItem item;
+    if (!Simulation::IsHash(key) || !ProductionHashToOrderType(key, &item.kind, &item.index)) return 0;
     switch (item.kind) {
-    case ProductionKind::building: return GetPercentComplete(item, GetBuildingProductionCost(item.index));
-    case ProductionKind::unit: return GetPercentComplete(item, GetUnitProductionCost(item.index, 0));
-    case ProductionKind::district: return GetPercentComplete(item, GetDistrictProductionCost(item.index));
-    case ProductionKind::project: return GetPercentComplete(item, GetProjectProductionCost(item.index));
+    case Simulation::ProductionKind::building: return GetPercentComplete(item, GetBuildingProductionCost(item.index));
+    case Simulation::ProductionKind::unit: return GetPercentComplete(item, GetUnitProductionCost(item.index, 0));
+    case Simulation::ProductionKind::district: return GetPercentComplete(item, GetDistrictProductionCost(item.index));
+    case Simulation::ProductionKind::project: return GetPercentComplete(item, GetProjectProductionCost(item.index));
     }
     return 0;
 }
 
 // Linux XP2 RVA 0x285dc00
-std::int32_t CityBuildQueue::GetTurnsLeft(std::uint32_t key, std::uint32_t formation,
-    const CityYields& yields) const {
-    ProductionItem item;
+std::int32_t BuildQueue::GetTurnsLeft(std::uint32_t key, std::uint32_t formation,
+    const Simulation::CityYields& yields) const {
+    Simulation::ProductionItem item;
     if (!ProductionHashToOrderType(key, &item.kind, &item.index)) return -1;
     switch (item.kind) {
-    case ProductionKind::building:
+    case Simulation::ProductionKind::building:
         return GetTurnsLeft(item, effects.buildings->definitions[item.index].rules,
             yields.GetProductionYield(0xd8a30267u));
-    case ProductionKind::unit: {
+    case Simulation::ProductionKind::unit: {
         const auto rate = yields.GetProductionYield(0x15d11e18u);
         const auto cost = GetUnitProductionCost(item.index, static_cast<std::int32_t>(formation));
         return GetTurnsLeft(item, {.cost = cost}, rate);
     }
-    case ProductionKind::district: return GetTurnsLeft(item, {}, yields.GetProductionYield(0x080d3734u));
-    case ProductionKind::project: return GetTurnsLeft(item, {}, yields.GetProductionYield());
+    case Simulation::ProductionKind::district: return GetTurnsLeft(item, {}, yields.GetProductionYield(0x080d3734u));
+    case Simulation::ProductionKind::project: return GetTurnsLeft(item, {}, yields.GetProductionYield());
     }
     return -1;
 }
 
 // Linux XP2 RVA 0x285d8a0
-bool CityBuildQueue::CanProduce(const CityOperationManager& manager, std::uint32_t hash, bool preview,
-    std::int32_t plot, ProductionDiagnostics* diagnostics) const {
+bool BuildQueue::CanProduce(const GameCore::City::Operations::Manager& manager, std::uint32_t hash, bool preview,
+    std::int32_t plot, Simulation::ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death) return false;
-    ProductionItem item;
+    Simulation::ProductionItem item;
     if (!ProductionHashToOrderType(hash, &item.kind, &item.index)) return false;
-    BuildRequest request;
+    Simulation::BuildRequest request;
     switch (item.kind) {
-    case ProductionKind::building: manager.build.MakeBuilding(item.index, plot, request); break;
-    case ProductionKind::unit: manager.build.MakeUnit(item.index, request); break;
-    case ProductionKind::district: manager.build.MakeDistrict(item.index, plot, request); break;
-    case ProductionKind::project: manager.build.MakeProject(item.index, request); break;
+    case Simulation::ProductionKind::building: manager.build.MakeBuilding(item.index, plot, request); break;
+    case Simulation::ProductionKind::unit: manager.build.MakeUnit(item.index, request); break;
+    case Simulation::ProductionKind::district: manager.build.MakeDistrict(item.index, plot, request); break;
+    case Simulation::ProductionKind::project: manager.build.MakeProject(item.index, request); break;
     }
     return manager.CanStart(*this, request, preview, diagnostics);
 }
 
 // Linux XP2 RVA 0x285dae0
-bool CityBuildQueue::CanProduce(const CityOperationManager& manager, const BuildRequest& request,
-    bool preview, ProductionDiagnostics* diagnostics) const {
+bool BuildQueue::CanProduce(const GameCore::City::Operations::Manager& manager, const Simulation::BuildRequest& request,
+    bool preview, Simulation::ProductionDiagnostics* diagnostics) const {
     if (effects.delayed_death || !request.parameters) return false;
     const auto item = request.parameters->item;
-    if (FindProduction(*this, item.kind, item.index) == -1) return false;
+    if (Simulation::FindProduction(*this, item.kind, item.index) == -1) return false;
     return manager.CanStart(*this, request, preview, diagnostics);
 }
 
 // Linux XP2 RVA 0x28525e0
-bool CityBuildQueue::AddOrder(const BuildRequest& request) {
+bool BuildQueue::AddOrder(const Simulation::BuildRequest& request) {
     if (!request.parameters) return false;
     const auto mode = request.mode;
-    if (mode >= BuildInsertMode::remove_front && mode <= BuildInsertMode::remove_at) {
+    if (mode >= Simulation::BuildInsertMode::remove_front && mode <= Simulation::BuildInsertMode::remove_at) {
         Remove(mode, request.index);
         return true;
     }
     // A clear callback can mutate the operation before the native copy at 0x285a818.
-    if (mode == BuildInsertMode::replace_all) Clear();
+    if (mode == Simulation::BuildInsertMode::replace_all) Clear();
     BuildQueueNode node;
     CopyFromOperationNode(node, request);
-    return AddOrder(node, mode == BuildInsertMode::replace_all ? BuildInsertMode::back : mode,
+    return AddOrder(node, mode == Simulation::BuildInsertMode::replace_all ? Simulation::BuildInsertMode::back : mode,
         request.index, request.source);
 }
 
 // Linux XP2 RVA 0x284d880
-void CityBuildQueue::RemoveAll() {
+void BuildQueue::RemoveAll() {
     if (GetSize()) Clear();
 }
 
 // Linux XP2 RVA 0x285aad0
-void CityBuildQueue::Remove(BuildInsertMode mode, std::int32_t index) {
+void BuildQueue::Remove(Simulation::BuildInsertMode mode, std::int32_t index) {
     const auto count = static_cast<std::int32_t>(GetSize());
     if (!count) return;
     if (count == 1) {
         RemoveAll();
     } else {
-        if (mode == BuildInsertMode::remove_back) {
+        if (mode == Simulation::BuildInsertMode::remove_back) {
             index = count; // The removal report carries the old size.
             entries.pop_back();
-        } else if (mode == BuildInsertMode::remove_front) {
+        } else if (mode == Simulation::BuildInsertMode::remove_front) {
             JustPopFront();
             index = 0;
-        } else if (mode == BuildInsertMode::remove_at) {
+        } else if (mode == Simulation::BuildInsertMode::remove_at) {
             index = std::min(index, count - 1);
             if (index == 0) JustPopFront();
             else if (index > 0) entries.erase(entries.begin() + index);
@@ -4796,8 +5020,8 @@ void CityBuildQueue::Remove(BuildInsertMode mode, std::int32_t index) {
 }
 
 // Linux XP2 RVA 0x285a7c0
-bool CityBuildQueue::AddOrder(BuildQueueNode node, BuildInsertMode mode, std::int32_t index, std::int32_t source) {
-    using Mode = BuildInsertMode;
+bool BuildQueue::AddOrder(BuildQueueNode node, Simulation::BuildInsertMode mode, std::int32_t index, std::int32_t source) {
+    using Mode = Simulation::BuildInsertMode;
     if (mode >= Mode::remove_front && mode <= Mode::remove_at) {
         Remove(mode, index);
         return true;
@@ -4825,7 +5049,7 @@ bool CityBuildQueue::AddOrder(BuildQueueNode node, BuildInsertMode mode, std::in
         break;
     case Mode::swap:
     case Mode::move:
-        if (index == source || !Valid(entries, source) || !Valid(entries, index)) return false;
+        if (index == source || !Simulation::Valid(entries, source) || !Simulation::Valid(entries, index)) return false;
         check_front = source == 0 || index == 0;
         if (check_front) OnRemoveFrontEntry();
         if (mode == Mode::swap) {
@@ -4854,9 +5078,9 @@ bool CityBuildQueue::AddOrder(BuildQueueNode node, BuildInsertMode mode, std::in
 }
 
 // Linux XP2 RVA 0x284f8c0
-void CityBuildQueue::UpdateUnitProgress(const BuildQueueNode& node, const ProductionRules& rules,
-    ProgressUpdateParameters& update) {
-    if (node.item.kind != ProductionKind::unit) return;
+void BuildQueue::UpdateUnitProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+    Simulation::ProgressUpdateParameters& update) {
+    if (node.item.kind != Simulation::ProductionKind::unit) return;
     const auto item = node.item;
     const auto formation = node.formation;
     const auto index = item.index;
@@ -4879,41 +5103,41 @@ void CityBuildQueue::UpdateUnitProgress(const BuildQueueNode& node, const Produc
     }
     const auto stored = units_q8[index];
     const auto multiplier = training ? GetUnitProductionMultiplier(target) : rules.multiplier_q8;
-    const auto government = FromPercent(Add(rules.government_percent, rules.unit_percent), 1.0f);
-    update.multiplier_q8 = Multiply(update.multiplier_q8, Multiply(multiplier, government));
-    if (!upgrade && !started) ChargeForUnit(*this, index, formation);
-    update.amount_q8 = Multiply(update.amount_q8, update.multiplier_q8);
+    const auto government = Simulation::FromPercent(Simulation::Add(rules.government_percent, rules.unit_percent), 1.0f);
+    update.multiplier_q8 = Simulation::Multiply(update.multiplier_q8, Simulation::Multiply(multiplier, government));
+    if (!upgrade && !started) Simulation::ChargeForUnit(*this, index, formation);
+    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
     if (upgrade) {
-        const auto transferred = Add(stored, update.amount_q8);
+        const auto transferred = Simulation::Add(stored, update.amount_q8);
         if (!CanTrain(target, 0, false)) return;
         PopFront();
         // XP2 ignores the result of Add and overwrites the destination even
         // when the second queued training check removed the replacement.
-        AddOrder({{ProductionKind::unit, target}, formation}, BuildInsertMode::front);
+        AddOrder({{Simulation::ProductionKind::unit, target}, formation}, Simulation::BuildInsertMode::front);
         units_q8[target] = transferred;
-        units_q8[index] = Subtract(units_q8[index], transferred);
-        if (transferred > 0) ChargeForUnit(*this, target, formation);
+        units_q8[index] = Simulation::Subtract(units_q8[index], transferred);
+        if (transferred > 0) Simulation::ChargeForUnit(*this, target, formation);
     } else {
-        units_q8[index] = Add(units_q8[index], update.amount_q8);
+        units_q8[index] = Simulation::Add(units_q8[index], update.amount_q8);
     }
     if (training && static_cast<std::size_t>(target) < training->definitions.size()) {
         update.type = training->definitions[target].type;
     }
     update.progress_q8 = units_q8[target];
-    if (training && training->report) training->report(UnitProductionEvent::progress, target, formation);
+    if (training && training->report) training->report(Simulation::UnitProductionEvent::progress, target, formation);
 }
 
 // Linux XP2 RVA 0x2858a00
-bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProgressStatus& status) {
+bool BuildQueue::CheckIfUnitFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status) {
     status.finished = false;
-    if (!Front() || Front()->item.kind != ProductionKind::unit) return false;
+    if (!Front() || Front()->item.kind != Simulation::ProductionKind::unit) return false;
     const auto index = Front()->item.index;
     status.cost = rules.cost;
     const auto* training = effects.units;
     if (static_cast<std::size_t>(index) >= units_q8.size() ||
         (training && static_cast<std::size_t>(index) >= training->definitions.size())) return false;
     status.progress_q8 = units_q8[index];
-    if (status.progress_q8 < FromWhole(status.cost)) return false;
+    if (status.progress_q8 < Simulation::FromWhole(status.cost)) return false;
 
     const auto formation = Front()->formation == -1 ? 0 : Front()->formation;
     if (training) {
@@ -4921,7 +5145,7 @@ bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProg
         // Each creation may change the number of extra copies.
         for (std::int64_t copy = 0; copy <= GetExtraUnitCopy(index); ++copy) {
             if (definition.formation_class && *definition.formation_class != 2) {
-                GrantCompletionYields(definition.cost, *training);
+                Simulation::GrantCompletionYields(definition.cost, *training);
             }
             const auto* live = training->creation;
             std::optional<std::uint32_t> id;
@@ -4946,11 +5170,11 @@ bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProg
         }
         if (auto* city = training->city) {
             if (definition.population_cost && training->SettlerConsumesPopulation()) {
-                const auto cost = std::min(*definition.population_cost, Subtract(city->GetPopulation(), 1));
-                city->ChangePopulation(Subtract(0, cost), training->population_effects);
+                const auto cost = std::min(*definition.population_cost, Simulation::Subtract(city->GetPopulation(), 1));
+                city->ChangePopulation(Simulation::Subtract(0, cost), training->population_effects);
             }
             const auto delta = training->GetPopulationUnitCreated(index);
-            if (Add(city->GetPopulation(), delta) >= 2) {
+            if (Simulation::Add(city->GetPopulation(), delta) >= 2) {
                 city->ChangePopulation(delta, training->population_effects);
             }
         }
@@ -4958,22 +5182,22 @@ bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProg
     JustPopFront();
     units_q8[index] = 0;
     previous_type_hash = rules.type_hash;
-    if (training && training->report) training->report(UnitProductionEvent::finished, index, formation);
+    if (training && training->report) training->report(Simulation::UnitProductionEvent::finished, index, formation);
     status.finished = true;
     return true;
 }
 
 // Linux XP2 RVA 0x284ff30
-void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const ProductionRules& rules,
-    ProgressUpdateParameters& update, const BuildingCompletion* completion) {
-    if (node.item.kind != ProductionKind::building) return;
+void BuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Simulation::ProductionRules& rules,
+    Simulation::ProgressUpdateParameters& update, const Simulation::BuildingCompletion* completion) {
+    if (node.item.kind != Simulation::ProductionKind::building) return;
     const auto index = node.GetBuildingType();
     if (index == -1) {
         PopFront();
         return;
     }
     const bool started = buildings_q8.at(index) > 0;
-    update.multiplier_q8 = BuildingProgressMultiplier(BuildingModifiers(*this, index, rules), *this,
+    update.multiplier_q8 = Simulation::BuildingProgressMultiplier(Simulation::BuildingModifiers(*this, index, rules), *this,
         update.multiplier_q8);
     const auto* work = completion ? completion->work : nullptr;
     if (!started && !CanIgnoreStrategicResourceRequirements() && work) {
@@ -4981,27 +5205,27 @@ void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Pr
             if (row.building != index || row.resource < 0) continue;
             if (!work->resources) throw std::invalid_argument("building start cost requires resources");
             auto& resources = *work->resources;
-            const auto delta = Subtract(0, row.amount);
+            const auto delta = Simulation::Subtract(0, row.amount);
             resources.ChangeReservedResourceAmount(row.resource, delta);
-            resources.ChangeResourceAmount(row.resource, ResourceOwnership::Owned, delta,
+            resources.ChangeResourceAmount(row.resource, Simulation::ResourceOwnership::Owned, delta,
                                            work->resource_effects);
             if (work->resource_effects.consume_for_building) {
                 work->resource_effects.consume_for_building(row.resource, row.amount);
             }
         }
     }
-    update.amount_q8 = Multiply(update.amount_q8, update.multiplier_q8);
-    buildings_q8[index] = Add(buildings_q8[index], update.amount_q8);
+    update.amount_q8 = Simulation::Multiply(update.amount_q8, update.multiplier_q8);
+    buildings_q8[index] = Simulation::Add(buildings_q8[index], update.amount_q8);
     if (work) {
         if (!HasBuildingBeenPlaced(index)) PreCreateBuilding(index, -1, rules, *completion);
-        const ProductionItem item{ProductionKind::building, index};
-        const auto percent = GetPercentComplete(item, OrderCost(*this, item, rules));
-        if (work->report) work->report(BuildingEvent::progress, index, -1, 0);
+        const Simulation::ProductionItem item{Simulation::ProductionKind::building, index};
+        const auto percent = GetPercentComplete(item, Simulation::OrderCost(*this, item, rules));
+        if (work->report) work->report(Simulation::BuildingEvent::progress, index, -1, 0);
         const auto plot = GetConstructionPlot(index);
         if (percent < 100 && plot >= 0) {
             if (effects.buildings) effects.buildings->OnConstructionChanged(index, plot, percent, false);
             if (work->update) work->update(index, plot, percent);
-            if (work->report) work->report(BuildingEvent::plot_progress, index, plot, percent);
+            if (work->report) work->report(Simulation::BuildingEvent::plot_progress, index, plot, percent);
         }
         update.type = work->type;
     }
@@ -5009,22 +5233,30 @@ void CityBuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Pr
 }
 
 // Linux XP2 RVA 0x242d020
-void CityBuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(
+void BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(
     std::int32_t percent, std::int32_t feature) {
     auto& value = wonder_feature_multipliers_q8.at(feature);
-    value = Add(value, FromPercent(percent, 0.0f));
+    value = Simulation::Add(value, Simulation::FromPercent(percent, 0.0f));
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x285e5e0
-void wonders::AdjacentFeature::operator()(const Plot* plot) {
+void Wonders::AdjacentFeature::operator()(const Plot* plot) {
     const auto feature = world.plots.at(plot->index).feature;
     if (feature == -1) return;
     const auto factor = multipliers_q8.at(feature);
     if (factor > one) result_q8 = Multiply(result_q8, factor);
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28525f0
-bool CityBuildQueue::IsConstructionPlotRiver(std::int32_t index) const {
+bool BuildQueue::IsConstructionPlotRiver(std::int32_t index) const {
     const auto* work = effects.buildings ? effects.buildings->wonders : nullptr;
     if (!work) return false;
     const auto& world = work->world.builder.yields;
@@ -5033,29 +5265,33 @@ bool CityBuildQueue::IsConstructionPlotRiver(std::int32_t index) const {
 }
 
 // Linux XP2 RVA 0x2852660
-std::int32_t CityBuildQueue::IsConstructionPlotValidAdjacentNaturalWonder(std::int32_t index) const {
-    if (!Valid(construction_plots, index)) return 0;
+std::int32_t BuildQueue::IsConstructionPlotValidAdjacentNaturalWonder(std::int32_t index) const {
+    if (!Simulation::Valid(construction_plots, index)) return 0;
     const auto* work = effects.buildings ? effects.buildings->wonders : nullptr;
-    if (!work) return one;
+    if (!work) return Simulation::one;
     const auto& world = work->world.builder.yields;
     const auto* plot = world.map.GetPlot(GetConstructionPlot(index));
-    if (!plot) return one;
-    wonders::AdjacentFeature visit{world, wonder_feature_multipliers_q8};
+    if (!plot) return Simulation::one;
+    Simulation::Wonders::AdjacentFeature visit{world, wonder_feature_multipliers_q8};
     world.map.IterateNeighbors(plot->location.x, plot->location.y, 1, std::ref(visit));
     return visit.result_q8;
 }
 
 // Linux XP2 RVA 0x2855900
-std::int32_t CityBuildQueue::GetConstructionPlot(std::int32_t index) const noexcept {
+std::int32_t BuildQueue::GetConstructionPlot(std::int32_t index) const noexcept {
     return static_cast<std::size_t>(index) < construction_plots.size() ? construction_plots[index] : -1;
 }
 
 // Linux XP2 RVA 0x2858710
-void CityBuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept {
+void BuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) noexcept {
     if (static_cast<std::size_t>(index) < construction_plots.size()) {
         construction_plots[index] = static_cast<std::int16_t>(plot);
     }
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2423b50
 void CompletionYields::ChangeYieldPerBuildingComplete(std::int32_t yield, std::int32_t delta) {
@@ -5121,23 +5357,31 @@ void BuildingProduction::OnBuildingRemoved(std::int32_t index, std::int32_t plot
     });
 }
 
+}
+
+namespace GameCore::Game::Climate {
+
 // Linux XP2 RVA 0x2df1d10
-void climate::Manager::ClearFlood(WorkerCityID city, std::int32_t lowland) {
+void Manager::ClearFlood(Simulation::WorkerCityID city, std::int32_t lowland) {
     if (!map || !map->map.GetPlot(lowland)) return;
     const auto& tile = map->plots.at(lowland);
-    if (WorkerCityID{tile.owner, tile.city_id} == city && IsFlooded(lowland))
+    if (Simulation::WorkerCityID{tile.owner, tile.city_id} == city && IsFlooded(lowland))
         SetFlooded(lowland, false);
 }
 
 // Linux XP2 RVA 0x2defd80
-void climate::Manager::ClearCoastalFlooding(const found_city::Record* record) {
+void Manager::ClearCoastalFlooding(const GameCore::City::Instance* record) {
     if (!record || !map) return;
     const auto city = record->key;
-    const BuildingTerrain terrain{*map, *this};
-    terrain.EnumerateCityCoastalLowlands(city, [&](PlotCoord location) {
+    const Simulation::BuildingTerrain terrain{*map, *this};
+    terrain.EnumerateCityCoastalLowlands(city, [&](Simulation::PlotCoord location) {
         ClearFlood(city, terrain.world.map.GetPlotIndex(location));
     });
 }
+
+} // namespace GameCore::Game::Climate
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2bd4380
 void BuildingProduction::OnConstructionChanged(std::int32_t index, std::int32_t plot,
@@ -5154,7 +5398,7 @@ void BuildingProduction::OnConstructionChanged(std::int32_t index, std::int32_t 
 }
 
 // Linux XP2 RVA 0x2bd4580
-void BuildingProduction::OnConstructionComplete(CityBuildQueue& queue, std::int32_t index,
+void BuildingProduction::OnConstructionComplete(GameCore::City::BuildQueue& queue, std::int32_t index,
     std::int32_t plot, bool transfer) const {
     if (!Valid(definitions, index)) return;
     const auto& def = definitions[index];
@@ -5173,7 +5417,7 @@ void BuildingProduction::OnConstructionComplete(CityBuildQueue& queue, std::int3
     auto* manager = wonders && wonders->world.climate ? wonders->world.climate : climate;
     if (def.blocks_coastal_flooding && record && manager && manager->map) {
         const CoastalConstruction coast{*this, *manager, index, plot};
-        terrain::Manager local{*manager};
+        GameCore::Map::Terrain::Manager local{*manager};
         auto* map = manager->effects.terrain
             ? manager->effects.terrain->world.build.game.grants.game.EditMap() : nullptr;
         auto* owner = map && map->terrain_manager ? map->terrain_manager : &local;
@@ -5192,7 +5436,7 @@ void BuildingProduction::OnConstructionComplete(CityBuildQueue& queue, std::int3
         if (site && special.canal) {
             plots.at(plot).SetDomainValid(1, true);
             world.MarkAdjacentCitiesNavigable(*site);
-            world.VisitCanalConnections(queue, *site, [&](DistrictProduction&, auto type, const Map::Plot& p) {
+            world.VisitCanalConnections(queue, *site, [&](GameCore::City::Districts&, auto type, const GameCore::Map::IInstance::Plot& p) {
                 queue.PostCreateDistrict(type, p.index, false);
             });
         }
@@ -5208,35 +5452,39 @@ void BuildingProduction::OnPostConstructionComplete(std::int32_t index, bool tra
         wonders->PostWonderConstructionComplete(index, transfer);
 }
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x2859570
-bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
-    const BuildingCompletion& completion) {
+bool BuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
+    const Simulation::BuildingCompletion& completion) {
     if (plot < 0) {
         plot = GetConstructionPlot(index);
         if (plot < 0) {
             return false;
         }
     }
-    const auto* wonder = WonderFor(*this, index);
+    const auto* wonder = Simulation::WonderFor(*this, index);
     const auto* production = effects.buildings;
     auto* city = production && production->wonders ? &production->wonders->city :
         production ? production->city : nullptr;
     const auto* work = completion.work;
-    ValidateCompletion(index, completion, wonder);
+    Simulation::ValidateCompletion(index, completion, wonder);
     if (wonder) {
         if (wonder->acquire_plots) wonder->acquire_plots(wonder->free_tiles, false);
         else if (auto& game = wonder->world.builder.game; game.buyable)
             game.AcquirePlots(wonder->city, wonder->free_tiles, false);
-        GrantCompletionYields(completion.definition_cost,
-            WonderGrants{completion.economic, wonder->yield_percent, completion.grant_yield});
+        Simulation::GrantCompletionYields(completion.definition_cost,
+            Simulation::WonderGrants{completion.economic, wonder->yield_percent, completion.grant_yield});
     } else {
-        GrantCompletionYields(completion.definition_cost, completion);
+        Simulation::GrantCompletionYields(completion.definition_cost, completion);
     }
     auto& buildings = completion.buildings;
     const auto* defenses = production ? production->defenses : nullptr;
     const auto* combat = city ? &city->turn.combat : production ? production->combat : nullptr;
-    const auto* district = effects.districts ? DistrictAt(*effects.districts, plot) : nullptr;
-    const bool walls = production && Valid(production->definitions, index) &&
+    const auto* district = effects.districts ? Simulation::DistrictAt(*effects.districts, plot) : nullptr;
+    const bool walls = production && Simulation::Valid(production->definitions, index) &&
         production->definitions[index].outer_defense_strength > 0;
     auto* attack = walls && district && district->combat && combat && defenses && defenses->find_district
         ? defenses->find_district(district->combat->id) : nullptr;
@@ -5245,7 +5493,7 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
             defenses->max_ranged_strength_trained, *combat);
     };
     const bool could_attack = can_attack();
-    const Map* map = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
     if (production) {
         if (production->wonders) map = &production->wonders->world.builder.yields.map;
         else if (production->game) map = production->game->grants.game.map;
@@ -5257,7 +5505,7 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     buildings.SetEraCreatedToGameEra(index, completion.game_era);
     SetConstructionPlot(index, -1);
     if (production) production->OnConstructionComplete(*this, index, plot, false);
-    if (work && work->report) work->report(BuildingEvent::plot_progress, index, plot, 100);
+    if (work && work->report) work->report(Simulation::BuildingEvent::plot_progress, index, plot, 100);
     // Use the same city appeal callback as building damage and repair.
     if (effects.pillage && effects.pillage->update_appeal) effects.pillage->update_appeal(plot);
     else if (effects.districts && effects.districts->update_appeal) effects.districts->update_appeal(plot);
@@ -5267,13 +5515,13 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
     if (work) {
         if (!work->visibility_disabled && work->revealed) {
             const auto state = work->revealed(plot);
-            if (state && work->report) work->report(BuildingEvent::revealed, index, plot, state);
+            if (state && work->report) work->report(Simulation::BuildingEvent::revealed, index, plot, state);
         }
-        if (work->report) work->report(BuildingEvent::finished, index, -1, 1);
+        if (work->report) work->report(Simulation::BuildingEvent::finished, index, -1, 1);
     }
     const auto location = buildings.GetBuildingLocation(index);
     auto* game = city && city->districts.world ? &city->districts.world->grants.game : nullptr;
-    const auto* live = game && game->components ? stats::GameStats::Get(*game->components) : nullptr;
+    const auto* live = game && game->components ? GameCore::Game::Stats::Get(*game->components) : nullptr;
     if (completion.stats && (!live || completion.stats != &live->buildings))
         completion.stats->OnBuildingConstructed(index, location, true);
     if (game) game->GetSignals().building_constructed.Emit(city, index, location, true);
@@ -5285,27 +5533,27 @@ bool CityBuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
 }
 
 // Linux XP2 RVA 0x2858e80
-bool CityBuildQueue::CheckIfBuildingFinished(const ProductionRules& rules, BuildProgressStatus& status,
-    const BuildingCompletion* completion) {
+bool BuildQueue::CheckIfBuildingFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status,
+    const Simulation::BuildingCompletion* completion) {
     return CheckIfBuildingFinished(Front(), rules, status, completion);
 }
 
 // Linux XP2 RVA 0x2858e80
-bool CityBuildQueue::CheckIfBuildingFinished(const BuildQueueNode* node, const ProductionRules& rules,
-    BuildProgressStatus& status, const BuildingCompletion* completion) {
+bool BuildQueue::CheckIfBuildingFinished(const BuildQueueNode* node, const Simulation::ProductionRules& rules,
+    Simulation::BuildProgressStatus& status, const Simulation::BuildingCompletion* completion) {
     status.finished = false;
-    if (!node || node->item.kind != ProductionKind::building) return false;
-    status.cost = Front() ? OrderCost(*this, Front()->item, rules) : 0;
+    if (!node || node->item.kind != Simulation::ProductionKind::building) return false;
+    status.cost = Front() ? Simulation::OrderCost(*this, Front()->item, rules) : 0;
     const auto index = node->GetBuildingType();
     const auto* production = effects.buildings;
-    if (production && !Valid(production->definitions, index)) return false;
-    if (!Valid(buildings_q8, index)) return false;
+    if (production && !Simulation::Valid(production->definitions, index)) return false;
+    if (!Simulation::Valid(buildings_q8, index)) return false;
     status.progress_q8 = buildings_q8[index];
-    if (status.progress_q8 < FromWhole(status.cost)) return false;
+    if (status.progress_q8 < Simulation::FromWhole(status.cost)) return false;
     const auto* def = production ? &production->definitions[index] : nullptr;
     if (!completion && def) completion = def->completion;
     if (completion && !completion->buildings.IsPillaged(index) && GetConstructionPlot(index) != -1)
-        ValidateCompletion(index, *completion, WonderFor(*this, index));
+        Simulation::ValidateCompletion(index, *completion, Simulation::WonderFor(*this, index));
     JustPopFront();
     previous_type_hash = def ? def->rules.type_hash : rules.type_hash;
     if (completion) {
@@ -5326,49 +5574,49 @@ bool CityBuildQueue::CheckIfBuildingFinished(const BuildQueueNode* node, const P
 }
 
 // Linux XP2 RVA 0x2850eb0
-bool CityBuildQueue::CheckIfBuildFinished(const ProductionRules& rules, BuildProgressStatus& status,
-    const BuildingCompletion* completion) {
+bool BuildQueue::CheckIfBuildFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status,
+    const Simulation::BuildingCompletion* completion) {
     if (!Front()) return false;
     const auto item = Front()->item;
     switch (item.kind) {
-    case ProductionKind::unit: return CheckIfUnitFinished(rules, status);
-    case ProductionKind::building: return CheckIfBuildingFinished(rules, status, completion);
-    case ProductionKind::district: return CheckIfDistrictFinished(rules, status);
-    case ProductionKind::project: return CheckIfProjectFinished(rules, status);
+    case Simulation::ProductionKind::unit: return CheckIfUnitFinished(rules, status);
+    case Simulation::ProductionKind::building: return CheckIfBuildingFinished(rules, status, completion);
+    case Simulation::ProductionKind::district: return CheckIfDistrictFinished(rules, status);
+    case Simulation::ProductionKind::project: return CheckIfProjectFinished(rules, status);
     }
     return false;
 }
 
 // Linux XP2 RVA 0x284e030
-bool CityBuildQueue::AddProgress(const ProductionRules& supplied, std::int32_t amount_q8,
-    std::int32_t base_q8, bool allow_overflow, const BuildingCompletion* completion) {
+bool BuildQueue::AddProgress(const Simulation::ProductionRules& supplied, std::int32_t amount_q8,
+    std::int32_t base_q8, bool allow_overflow, const Simulation::BuildingCompletion* completion) {
     auto rules = supplied;
     const auto building = GetCurrentProductionBuilding();
     if (effects.buildings && building != -1) {
-        ConstructionResults result;
+        Simulation::ConstructionResults result;
         if (!CanConstruct(building, result, true)) {
             PopFront();
             CheckProduction();
             completion = nullptr;
             if (Front()) {
                 if (effects.rules_for) rules = effects.rules_for(*Front());
-                else if (Front()->item.kind == ProductionKind::building &&
-                         Valid(effects.buildings->definitions, Front()->item.index))
+                else if (Front()->item.kind == Simulation::ProductionKind::building &&
+                         Simulation::Valid(effects.buildings->definitions, Front()->item.index))
                     rules = effects.buildings->definitions[Front()->item.index].rules;
                 else if (effects.units && effects.units->rules_for) rules = effects.units->rules_for(*Front());
-                else if (!(effects.districts && Front()->item.kind == ProductionKind::district) &&
-                         !(effects.projects && Front()->item.kind == ProductionKind::project))
+                else if (!(effects.districts && Front()->item.kind == Simulation::ProductionKind::district) &&
+                         !(effects.projects && Front()->item.kind == Simulation::ProductionKind::project))
                     throw std::invalid_argument("missing cost and hash after building rejection");
             }
         }
         const auto index = GetCurrentProductionBuilding();
-        if (!completion && Valid(effects.buildings->definitions, index))
+        if (!completion && Simulation::Valid(effects.buildings->definitions, index))
             completion = effects.buildings->definitions[index].completion;
     }
-    ValidateFront(*this, rules, completion);
+    Simulation::ValidateFront(*this, rules, completion);
     if (entries.empty()) {
         if (allow_overflow) {
-            overflow_q8 = Add(overflow_q8, base_q8);
+            overflow_q8 = Simulation::Add(overflow_q8, base_q8);
         }
         CheckProduction();
         return false;
@@ -5376,33 +5624,33 @@ bool CityBuildQueue::AddProgress(const ProductionRules& supplied, std::int32_t a
 
     const auto front = *Front();
     const auto item = front.item;
-    const auto cost = FromWhole(OrderCost(*this, item, rules));
-    const auto remaining = std::max(0, Subtract(cost, GetCurrentBuildProgress()));
-    ProgressUpdateParameters update;
-    update.amount_q8 = Add(amount_q8, overflow_q8);
-    if (item.kind == ProductionKind::unit) {
+    const auto cost = Simulation::FromWhole(Simulation::OrderCost(*this, item, rules));
+    const auto remaining = std::max(0, Simulation::Subtract(cost, GetCurrentBuildProgress()));
+    Simulation::ProgressUpdateParameters update;
+    update.amount_q8 = Simulation::Add(amount_q8, overflow_q8);
+    if (item.kind == Simulation::ProductionKind::unit) {
         UpdateUnitProgress(front, rules, update);
-    } else if (item.kind == ProductionKind::building) {
+    } else if (item.kind == Simulation::ProductionKind::building) {
         UpdateBuildingProgress(front, rules, update, completion);
-    } else if (item.kind == ProductionKind::district) {
+    } else if (item.kind == Simulation::ProductionKind::district) {
         UpdateDistrictProgress(front, rules, update);
     } else {
         UpdateProjectProgress(front, rules, update);
     }
     ClearOverflow();
-    BuildProgressStatus status;
+    Simulation::BuildProgressStatus status;
     auto current = rules;
     if (Front() && *Front() != front) {
         if (effects.rules_for) current = effects.rules_for(*Front());
         else if (effects.units && effects.units->rules_for) current = effects.units->rules_for(*Front());
-        else if (!(effects.districts && Front()->item.kind == ProductionKind::district) &&
-                 !(effects.projects && Front()->item.kind == ProductionKind::project)) {
+        else if (!(effects.districts && Front()->item.kind == Simulation::ProductionKind::district) &&
+                 !(effects.projects && Front()->item.kind == Simulation::ProductionKind::project)) {
             throw std::invalid_argument("missing cost and hash for replacement order");
         }
     }
     const bool finished = CheckIfBuildFinished(current, status, completion);
     if (finished && allow_overflow && base_q8 >= remaining) {
-        overflow_q8 = std::max(0, Subtract(std::min(base_q8, amount_q8), remaining));
+        overflow_q8 = std::max(0, Simulation::Subtract(std::min(base_q8, amount_q8), remaining));
     }
     DoNewFrontCheck();
     CheckProduction();
@@ -5410,35 +5658,35 @@ bool CityBuildQueue::AddProgress(const ProductionRules& supplied, std::int32_t a
 }
 
 // Linux XP2 RVA 0x284e390
-bool CityBuildQueue::AddProgress(const ProductionRules& rules, std::int32_t amount_q8,
-    const BuildingCompletion* completion) {
+bool BuildQueue::AddProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,
+    const Simulation::BuildingCompletion* completion) {
     return AddProgress(rules, amount_q8, amount_q8, true, completion);
 }
 
 // Linux XP2 RVA 0x2850fd0
-bool CityBuildQueue::FinishProgress(const ProductionRules& rules, const BuildingCompletion* completion) {
+bool BuildQueue::FinishProgress(const Simulation::ProductionRules& rules, const Simulation::BuildingCompletion* completion) {
     if (entries.empty()) {
         return false;
     }
-    const auto cost = FromWhole(OrderCost(*this, Front()->item, rules));
-    return AddProgress(rules, Subtract(cost, GetCurrentBuildProgress()), completion);
+    const auto cost = Simulation::FromWhole(Simulation::OrderCost(*this, Front()->item, rules));
+    return AddProgress(rules, Simulation::Subtract(cost, GetCurrentBuildProgress()), completion);
 }
 
 // Linux XP2 RVA 0x2850f40
-bool CityBuildQueue::AddSalvageProgress(const ProductionRules& rules, std::int32_t amount_q8,
-    ProductionOwnerTurn owner_turn, const BuildingCompletion* completion) {
-    if (owner_turn == ProductionOwnerTurn::active) {
+bool BuildQueue::AddSalvageProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,
+    Simulation::ProductionOwnerTurn owner_turn, const Simulation::BuildingCompletion* completion) {
+    if (owner_turn == Simulation::ProductionOwnerTurn::active) {
         return AddProgress(rules, amount_q8, completion);
     }
-    if (owner_turn == ProductionOwnerTurn::inactive) {
-        salvage_q8 = Add(salvage_q8, amount_q8);
+    if (owner_turn == Simulation::ProductionOwnerTurn::inactive) {
+        salvage_q8 = Simulation::Add(salvage_q8, amount_q8);
     }
     return false;
 }
 
 // Linux XP2 RVA 0x284dea0
-bool CityBuildQueue::DoBuilds(const ProductionRules& rules, const BuildYields& yields,
-    const BuildingCompletion* completion) {
+bool BuildQueue::DoBuilds(const Simulation::ProductionRules& rules, const Simulation::BuildYields& yields,
+    const Simulation::BuildingCompletion* completion) {
     const auto selected = yields.calculate(GetCurrentProductionKind());
     const auto generic = yields.calculate(0);
     yields.clear_project();
@@ -5446,65 +5694,65 @@ bool CityBuildQueue::DoBuilds(const ProductionRules& rules, const BuildYields& y
 }
 
 // Linux XP2 RVA 0x285e1b0
-bool CityBuildQueue::DoTurnActivate(const ProductionRules& rules, const BuildYields& yields,
-    const BuildingCompletion* completion) {
-    ValidateFront(*this, rules, completion);
+bool BuildQueue::DoTurnActivate(const Simulation::ProductionRules& rules, const Simulation::BuildYields& yields,
+    const Simulation::BuildingCompletion* completion) {
+    Simulation::ValidateFront(*this, rules, completion);
     if (!yields.calculate || !yields.clear_project) {
         throw std::invalid_argument("missing production yield binding");
     }
-    overflow_q8 = Add(overflow_q8, salvage_q8);
+    overflow_q8 = Simulation::Add(overflow_q8, salvage_q8);
     salvage_q8 = 0;
     return DoBuilds(rules, yields, completion);
 }
 
 // Linux XP2 RVA 0x285e1b0
-bool CityBuildQueue::DoTurnActivate(
-    const ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
-    const BuildingCompletion* completion) {
+bool BuildQueue::DoTurnActivate(
+    const Simulation::ProductionRules& rules, std::int32_t yield_q8, std::int32_t base_q8,
+    const Simulation::BuildingCompletion* completion) {
     // Resolved inputs have no pending project state.
-    return DoTurnActivate(rules, BuildYields{[=](std::uint32_t kind) {
-        return GameAttribute{{kind ? yield_q8 : base_q8}};
+    return DoTurnActivate(rules, Simulation::BuildYields{[=](std::uint32_t kind) {
+        return Simulation::GameAttribute{{kind ? yield_q8 : base_q8}};
     }, [] {}}, completion);
 }
 
 // Linux XP2 RVA 0x1fe6b80
-const std::vector<BuildQueueNode>& CityBuildQueue::GetQueue() const noexcept {
+const std::vector<BuildQueueNode>& BuildQueue::GetQueue() const noexcept {
     return entries;
 }
 
 // Linux XP2 RVA 0x1fe6ee0
-std::vector<BuildQueueNode>& CityBuildQueue::GetQueue() noexcept {
+std::vector<BuildQueueNode>& BuildQueue::GetQueue() noexcept {
     return entries;
 }
 
 // Linux XP2 RVA 0x1fe2420
-bool CityBuildQueue::IsEmpty() const noexcept {
+bool BuildQueue::IsEmpty() const noexcept {
     return GetQueue().empty();
 }
 
 // Linux XP2 RVA 0x285fe90
-bool CityBuildQueue::IsEmpty() noexcept {
+bool BuildQueue::IsEmpty() noexcept {
     return GetQueue().empty();
 }
 
 // Linux XP2 RVA 0x285e970
-std::uint32_t CityBuildQueue::GetSize() const noexcept {
+std::uint32_t BuildQueue::GetSize() const noexcept {
     return static_cast<std::uint32_t>(entries.size());
 }
 
 // Linux XP2 RVA 0x285e980
-const BuildQueueNode* CityBuildQueue::GetAt(std::uint32_t index) const noexcept {
+const BuildQueueNode* BuildQueue::GetAt(std::uint32_t index) const noexcept {
     return index < GetSize() ? &entries[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x284dc50
-void CityBuildQueue::OnRemoveFrontEntry() {
+void BuildQueue::OnRemoveFrontEntry() {
     const auto* front = Front();
     if (!front || pending_front || front->item.index == -1) return;
     switch (front->item.kind) {
-    case ProductionKind::unit:
-    case ProductionKind::building:
-    case ProductionKind::project:
+    case Simulation::ProductionKind::unit:
+    case Simulation::ProductionKind::building:
+    case Simulation::ProductionKind::project:
         if (!HasProductionProgress(front->item)) RemoveReservedResources(front);
         break;
     default: break;
@@ -5512,90 +5760,90 @@ void CityBuildQueue::OnRemoveFrontEntry() {
 }
 
 // Linux XP2 RVA 0x284db80
-void CityBuildQueue::JustPopFront() {
+void BuildQueue::JustPopFront() {
     OnRemoveFrontEntry();
     if (!entries.empty()) entries.erase(entries.begin());
     if (!entries.empty()) pending_front = true;
 }
 
 // Linux XP2 RVA 0x284db60
-void CityBuildQueue::PopFront() {
+void BuildQueue::PopFront() {
     JustPopFront();
     DoNewFrontCheck();
 }
 
 // Linux XP2 RVA 0x284dcd0
-bool CityBuildQueue::OnNewFrontEntry() {
+bool BuildQueue::OnNewFrontEntry() {
     if (!GetSize()) return false;
     const auto kind = static_cast<std::size_t>(Front()->item.kind);
     bool changed;
-    if (effects.units && Front()->item.kind == ProductionKind::unit) changed = OnNewFrontUnit();
-    else if (effects.buildings && Front()->item.kind == ProductionKind::building) changed = OnNewFrontBuilding();
-    else if (effects.districts && Front()->item.kind == ProductionKind::district) changed = OnNewFrontDistrict();
-    else if (effects.projects && Front()->item.kind == ProductionKind::project) changed = OnNewFrontProject();
+    if (effects.units && Front()->item.kind == Simulation::ProductionKind::unit) changed = OnNewFrontUnit();
+    else if (effects.buildings && Front()->item.kind == Simulation::ProductionKind::building) changed = OnNewFrontBuilding();
+    else if (effects.districts && Front()->item.kind == Simulation::ProductionKind::district) changed = OnNewFrontDistrict();
+    else if (effects.projects && Front()->item.kind == Simulation::ProductionKind::project) changed = OnNewFrontProject();
     else changed = kind < effects.new_front.size() && effects.new_front[kind] && effects.new_front[kind]();
     return DoNewFrontCheck() || changed;
 }
 
 // Linux XP2 RVA 0x284dbc0
-bool CityBuildQueue::DoNewFrontCheck() {
+bool BuildQueue::DoNewFrontCheck() {
     if (!pending_front || effects.uninitializing) return false;
     pending_front = false;
     if (!GetSize() || !OnNewFrontEntry()) return false;
-    if (effects.report) effects.report(QueueChange::new_front);
+    if (effects.report) effects.report(Simulation::QueueChange::new_front);
     return true;
 }
 
 // Linux XP2 RVA 0x284de20
-void CityBuildQueue::Clear() {
+void BuildQueue::Clear() {
     OnRemoveFrontEntry();
     if (!GetSize()) return;
     entries.clear();
-    if (effects.report) effects.report(QueueChange::cleared);
+    if (effects.report) effects.report(Simulation::QueueChange::cleared);
 }
 
 // Linux XP2 RVA 0x284f6e0
-void CityBuildQueue::CheckProduction() {
+void BuildQueue::CheckProduction() {
     if (!effects.delayed_death && !Front() && effects.choose_production) {
         effects.choose_production();
     }
 }
 
 // Linux XP2 RVA 0x1fe5090
-const BuildQueueNode* CityBuildQueue::Front() const noexcept {
+const BuildQueueNode* BuildQueue::Front() const noexcept {
     return IsEmpty() ? nullptr : &GetQueue().front();
 }
 
 // Linux XP2 RVA 0x1fe48a0
-BuildQueueNode* CityBuildQueue::Front() noexcept {
+BuildQueueNode* BuildQueue::Front() noexcept {
     return IsEmpty() ? nullptr : &GetQueue().front();
 }
 
 // Linux XP2 RVA 0x2850fc0
-void CityBuildQueue::ClearOverflow() noexcept {
+void BuildQueue::ClearOverflow() noexcept {
     overflow_q8 = 0;
 }
 
-}  // namespace c6
+} // namespace GameCore::City
 
-namespace c6 {
+namespace Simulation {
 
 // Linux XP2 RVA 0x2822ab0
-BuildParameters* CityBuildOperation::EditParameters(BuildQueueNode* parameters) {
+BuildParameters* CityBuildOperation::EditParameters(GameCore::City::BuildQueueNode* parameters) {
     return static_cast<BuildParameters*>(parameters);
 }
 
 // Linux XP2 RVA 0x2822ac0
-const BuildParameters* CityBuildOperation::GetParameters(const BuildQueueNode* parameters) {
+const BuildParameters* CityBuildOperation::GetParameters(const GameCore::City::BuildQueueNode* parameters) {
     return static_cast<const BuildParameters*>(parameters);
 }
 
-}  // namespace c6
+}  // namespace Simulation
 
-namespace c6 {
+namespace GameCore::City {
 
 // XP2 pending 0x285ce10
-void CityBuildQueue::RestoreVisualState() {
+void BuildQueue::RestoreVisualState() {
     /* XP2 assembly
     0x285ce10: ret
     */
@@ -5603,10 +5851,10 @@ void CityBuildQueue::RestoreVisualState() {
 }
 
 // Linux XP2 RVA 0x285ce20
-void CityBuildQueue::RestoreVisibility() {}
+void BuildQueue::RestoreVisibility() {}
 
 // XP2 pending 0x285ce30
-AutoVariableString CityBuildQueue::toString() const {
+AutoVariableString BuildQueue::toString() const {
     /* XP2 assembly
     0x285ce30: push   rbp
     0x285ce31: push   r15
@@ -5857,6 +6105,10 @@ AutoVariableString CityBuildQueue::toString() const {
     ::xp2::unimplemented(0x285ce30);
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 namespace {
 template<class Query>
 void FillProductionList(const std::vector<std::int32_t>& progress, int* buffer, unsigned capacity, Query query) {
@@ -5865,7 +6117,7 @@ void FillProductionList(const std::vector<std::int32_t>& progress, int* buffer, 
         buffer[i] = query(static_cast<std::int32_t>(i));
 }
 
-void FillResourceCosts(const CityBuildQueue& queue, int* buffer, unsigned capacity, int formation) {
+void FillResourceCosts(const GameCore::City::BuildQueue& queue, int* buffer, unsigned capacity, int formation) {
     if (!buffer) return;
     // XP2 resolves the roster before testing capacity, then queries the queue for each cost.
     const auto* owner = production_owner(&queue.GetCity());
@@ -5876,13 +6128,17 @@ void FillResourceCosts(const CityBuildQueue& queue, int* buffer, unsigned capaci
 }
 } // namespace
 
+}
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x285d290
-unsigned int CityBuildQueue::GetConstructionLocationListSize() const {
+unsigned int BuildQueue::GetConstructionLocationListSize() const {
     return static_cast<unsigned>(construction_plots.size());
 }
 
 // Linux XP2 RVA 0x285d2a0
-unsigned int CityBuildQueue::GetConstructionLocationList(short* buffer, unsigned capacity) const {
+unsigned int BuildQueue::GetConstructionLocationList(short* buffer, unsigned capacity) const {
     const auto size = static_cast<unsigned>(construction_plots.size());
     if (!buffer) return size;
     const auto count = std::min(size, capacity);
@@ -5891,99 +6147,103 @@ unsigned int CityBuildQueue::GetConstructionLocationList(short* buffer, unsigned
 }
 
 // Linux XP2 RVA 0x285d300
-unsigned int CityBuildQueue::GetUnitListSize() const {
+unsigned int BuildQueue::GetUnitListSize() const {
     return static_cast<unsigned>(units_q8.size());
 }
 
 // Linux XP2 RVA 0x285d310
-void CityBuildQueue::GetUnitsProgress(int* buffer, unsigned capacity) const {
-    FillProductionList(units_q8, buffer, capacity,
-        [&](int index) { return GetProgress({ProductionKind::unit, index}); });
+void BuildQueue::GetUnitsProgress(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(units_q8, buffer, capacity,
+        [&](int index) { return GetProgress({Simulation::ProductionKind::unit, index}); });
 }
 
 // Linux XP2 RVA 0x285d370
-void CityBuildQueue::GetUnitsCost(int* buffer, unsigned capacity) const {
-    FillProductionList(units_q8, buffer, capacity,
+void BuildQueue::GetUnitsCost(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(units_q8, buffer, capacity,
         [&](int index) { return GetUnitProductionCost(index, 0); });
 }
 
 // Linux XP2 RVA 0x285d3d0
-void CityBuildQueue::GetUnitsCorpsCost(int* buffer, unsigned capacity) const {
-    FillProductionList(units_q8, buffer, capacity,
+void BuildQueue::GetUnitsCorpsCost(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(units_q8, buffer, capacity,
         [&](int index) { return GetUnitCorpsProductionCost(index); });
 }
 
 // Linux XP2 RVA 0x285d430
-void CityBuildQueue::GetUnitsArmyCost(int* buffer, unsigned capacity) const {
-    FillProductionList(units_q8, buffer, capacity,
+void BuildQueue::GetUnitsArmyCost(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(units_q8, buffer, capacity,
         [&](int index) { return GetUnitArmyProductionCost(index); });
 }
 
 // Linux XP2 RVA 0x285d490
-void CityBuildQueue::GetUnitsResourceCost(int* buffer, unsigned capacity) const {
-    FillResourceCosts(*this, buffer, capacity, 0);
+void BuildQueue::GetUnitsResourceCost(int* buffer, unsigned capacity) const {
+    Simulation::FillResourceCosts(*this, buffer, capacity, 0);
 }
 
 // Linux XP2 RVA 0x285d510
-void CityBuildQueue::GetUnitsCorpsResourceCost(int* buffer, unsigned capacity) const {
-    FillResourceCosts(*this, buffer, capacity, 1);
+void BuildQueue::GetUnitsCorpsResourceCost(int* buffer, unsigned capacity) const {
+    Simulation::FillResourceCosts(*this, buffer, capacity, 1);
 }
 
 // Linux XP2 RVA 0x285d5a0
-void CityBuildQueue::GetUnitsArmyResourceCost(int* buffer, unsigned capacity) const {
-    FillResourceCosts(*this, buffer, capacity, 2);
+void BuildQueue::GetUnitsArmyResourceCost(int* buffer, unsigned capacity) const {
+    Simulation::FillResourceCosts(*this, buffer, capacity, 2);
 }
 
 // Linux XP2 RVA 0x285d630
-unsigned int CityBuildQueue::GetBuildingListSize() const {
+unsigned int BuildQueue::GetBuildingListSize() const {
     return static_cast<unsigned>(buildings_q8.size());
 }
 
 // Linux XP2 RVA 0x285d640
-void CityBuildQueue::GetBuildingsProgress(int* buffer, unsigned capacity) const {
-    FillProductionList(buildings_q8, buffer, capacity,
-        [&](int index) { return GetProgress({ProductionKind::building, index}); });
+void BuildQueue::GetBuildingsProgress(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(buildings_q8, buffer, capacity,
+        [&](int index) { return GetProgress({Simulation::ProductionKind::building, index}); });
 }
 
 // Linux XP2 RVA 0x285d6a0
-void CityBuildQueue::GetBuildingsCost(int* buffer, unsigned capacity) const {
-    FillProductionList(buildings_q8, buffer, capacity,
+void BuildQueue::GetBuildingsCost(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(buildings_q8, buffer, capacity,
         [&](int index) { return GetBuildingProductionCost(index, -1); });
 }
 
 // Linux XP2 RVA 0x285d700
-unsigned int CityBuildQueue::GetDistrictListSize() const {
+unsigned int BuildQueue::GetDistrictListSize() const {
     return static_cast<unsigned>(districts_q8.size());
 }
 
 // Linux XP2 RVA 0x285d710
-void CityBuildQueue::GetDistrictsProgress(int* buffer, unsigned capacity) const {
-    FillProductionList(districts_q8, buffer, capacity,
-        [&](int index) { return GetProgress({ProductionKind::district, index}); });
+void BuildQueue::GetDistrictsProgress(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(districts_q8, buffer, capacity,
+        [&](int index) { return GetProgress({Simulation::ProductionKind::district, index}); });
 }
 
 // Linux XP2 RVA 0x285d770
-void CityBuildQueue::GetDistrictsCost(int* buffer, unsigned capacity) const {
-    FillProductionList(districts_q8, buffer, capacity,
+void BuildQueue::GetDistrictsCost(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(districts_q8, buffer, capacity,
         [&](int index) { return GetDistrictProductionCost(index, -1); });
 }
 
 // Linux XP2 RVA 0x285d7d0
-unsigned int CityBuildQueue::GetProjectListSize() const {
+unsigned int BuildQueue::GetProjectListSize() const {
     return static_cast<unsigned>(projects_q8.size());
 }
 
 // Linux XP2 RVA 0x285d7e0
-void CityBuildQueue::GetProjectsProgress(int* buffer, unsigned capacity) const {
-    FillProductionList(projects_q8, buffer, capacity,
-        [&](int index) { return GetProgress({ProductionKind::project, index}); });
+void BuildQueue::GetProjectsProgress(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(projects_q8, buffer, capacity,
+        [&](int index) { return GetProgress({Simulation::ProductionKind::project, index}); });
 }
 
 // Linux XP2 RVA 0x285d840
-void CityBuildQueue::GetProjectsCost(int* buffer, unsigned capacity) const {
-    FillProductionList(projects_q8, buffer, capacity,
+void BuildQueue::GetProjectsCost(int* buffer, unsigned capacity) const {
+    Simulation::FillProductionList(projects_q8, buffer, capacity,
         [&](int index) { return GetProjectProductionCost(index); });
 }
+
+} // namespace GameCore::City
+
+namespace Simulation {
 
 // XP2 pending 0x285f5d0
 void ProgressUpdateParameters::Destruct() {
@@ -5994,9 +6254,9 @@ void ProgressUpdateParameters::Destruct() {
     ::xp2::unimplemented(0x285f5d0);
 }
 
-} // namespace c6
+} // namespace Simulation
 
-namespace c6 {
+namespace GameCore::City {
 
 // XP2 pending 0x28608a0
 void BuildQueueNode::Destruct() {
@@ -6011,12 +6271,8 @@ void BuildQueueNode::Destruct() {
     ::xp2::unimplemented(0x28608a0);
 }
 
-} // namespace c6
-
-namespace c6 {
-
 // XP2 pending 0x2863730
-void CityBuildings::Destruct() {
+void Buildings::Destruct() {
     /* XP2 assembly
     0x2863730: push   r14
     0x2863732: push   rbx
@@ -6098,7 +6354,7 @@ void CityBuildings::Destruct() {
 }
 
 // XP2 pending 0x2863c30
-GameCore::City::Buildings & CityBuildings::Assign(const GameCore::City::Buildings & source) {
+GameCore::City::Buildings & Buildings::Assign(const GameCore::City::Buildings & source) {
     /* XP2 assembly
     0x2863c30: push   rbp
     0x2863c31: push   r15
@@ -6202,7 +6458,7 @@ GameCore::City::Buildings & CityBuildings::Assign(const GameCore::City::Building
 }
 
 // XP2 pending 0x2864f30
-void CityBuildings::RestoreVisualState() {
+void Buildings::RestoreVisualState() {
     /* XP2 assembly
     0x2864f30: push   rbp
     0x2864f31: push   r15
@@ -6420,7 +6676,7 @@ void CityBuildings::RestoreVisualState() {
 }
 
 // XP2 pending 0x2865260
-void CityBuildings::RestoreVisibility() {
+void Buildings::RestoreVisibility() {
     /* XP2 assembly
     0x2865260: push   rbp
     0x2865261: push   r15
@@ -6497,7 +6753,7 @@ void CityBuildings::RestoreVisibility() {
 }
 
 // XP2 pending 0x28682c0
-AutoVariableString CityBuildings::toString() const {
+AutoVariableString Buildings::toString() const {
     /* XP2 assembly
     0x28682c0: push   r14
     0x28682c2: push   rbx
@@ -6557,12 +6813,8 @@ AutoVariableString CityBuildings::toString() const {
     ::xp2::unimplemented(0x28682c0);
 }
 
-} // namespace c6
-
-namespace c6 {
-
 // XP2 pending 0x2884c70
-void DistrictProduction::Construct() {
+void Districts::Construct() {
     /* XP2 assembly
     0x2884c70: push   r14
     0x2884c72: push   rbx
@@ -6586,7 +6838,7 @@ void DistrictProduction::Construct() {
 }
 
 // XP2 pending 0x2884cb0
-void DistrictProduction::Destruct() {
+void Districts::Destruct() {
     /* XP2 assembly
     0x2884cb0: push   r14
     0x2884cb2: push   rbx
@@ -6612,7 +6864,7 @@ void DistrictProduction::Destruct() {
 }
 
 // XP2 pending 0x2885490
-AutoVariableString DistrictProduction::toString() const {
+AutoVariableString Districts::toString() const {
     /* XP2 assembly
     0x2885490: push   r14
     0x2885492: push   rbx
@@ -6640,7 +6892,7 @@ AutoVariableString DistrictProduction::toString() const {
 }
 
 // XP2 pending 0x28b0180
-GameCore::City::Districts & DistrictProduction::Assign(GameCore::City::Districts && other) {
+GameCore::City::Districts & Districts::Assign(GameCore::City::Districts && other) {
     /* XP2 assembly
     0x28b0180: push   r14
     0x28b0182: push   rbx
@@ -6662,12 +6914,12 @@ GameCore::City::Districts & DistrictProduction::Assign(GameCore::City::Districts
     ::xp2::unimplemented(0x28b0180);
 }
 
-} // namespace c6
+} // namespace GameCore::City
 
-namespace c6 {
+namespace GameCore::City::Operations {
 
 // XP2 pending 0x28215f0
-void CityOperationHandler::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest) {
+void BaseHandler::Start(GameCore::City::Instance * pkCity, const GameCore::City::Operations::Request & kRequest) {
     /* XP2 assembly
     0x28215f0: push   rbp
     0x28215f1: push   r14
@@ -6706,13 +6958,13 @@ void CityOperationHandler::Start(GameCore::City::Instance * pkCity, const GameCo
 }
 
 // Linux XP2 RVA 0x2822940
-CityOperationHandler::CityOperationHandler() = default;
+BaseHandler::BaseHandler() = default;
 
 // Linux XP2 RVA 0x2821690
-CityOperationHandler::~CityOperationHandler() = default;
+BaseHandler::~BaseHandler() = default;
 
 // XP2 pending 0x28216a0
-void CityOperationHandler::DeleteAbstract() {
+void BaseHandler::DeleteAbstract() {
     /* XP2 assembly
     0x28216a0: ud2
     */
@@ -6720,24 +6972,32 @@ void CityOperationHandler::DeleteAbstract() {
 }
 
 // Linux XP2 RVA 0x28216d0
-GameCore::SharedParameters::Instance* CityOperationHandler::EditParameters(GameCore::SharedParameters::Instance* p) const {
+GameCore::SharedParameters::Instance* BaseHandler::EditParameters(GameCore::SharedParameters::Instance* p) const {
     return p;
 }
 
 // Linux XP2 RVA 0x28216e0
-const GameCore::SharedParameters::Instance* CityOperationHandler::GetParameters(const GameCore::SharedParameters::Instance* p) const {
+const GameCore::SharedParameters::Instance* BaseHandler::GetParameters(const GameCore::SharedParameters::Instance* p) const {
     return p;
 }
 
 // Linux XP2 RVA 0x2822c80
 // Linux XP2 RVA 0x2822cb0
-CityOperationManager::~CityOperationManager() = default;
+Manager::~Manager() = default;
+
+} // namespace GameCore::City::Operations
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x28218c0
 bool BuildParameters::Write(::Data::TypedVariantMap&) const { return false; }
 
+}
+
+namespace GameCore::City::Operations {
+
 // XP2 pending 0x2824260
-AutoVariableString BuildOperation::toString() const {
+AutoVariableString Operation::toString() const {
     /* XP2 assembly
     0x2824260: push   r14
     0x2824262: push   rbx
@@ -6785,12 +7045,12 @@ AutoVariableString BuildOperation::toString() const {
     ::xp2::unimplemented(0x2824260);
 }
 
-} // namespace c6
+} // namespace GameCore::City::Operations
 
-namespace c6 {
+namespace GameCore::Player {
 
 // XP2 pending 0x2ae08f0
-void PlayerDistrictProduction::Destruct() {
+void Districts::Destruct() {
     /* XP2 assembly
     0x2ae08f0: push   r14
     0x2ae08f2: push   rbx
@@ -6872,7 +7132,7 @@ void PlayerDistrictProduction::Destruct() {
 }
 
 // XP2 pending 0x2ae1960
-int PlayerDistrictProduction::GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const {
+int Districts::GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const {
     /* XP2 assembly
     0x2ae1960: push   rbp
     0x2ae1961: push   r15
@@ -6938,7 +7198,7 @@ int PlayerDistrictProduction::GetDistrictCreationYield(GameCore::YieldTypes & eY
 }
 
 // XP2 pending 0x2ae21f0
-AutoVariableString PlayerDistrictProduction::toString() const {
+AutoVariableString Districts::toString() const {
     /* XP2 assembly
     0x2ae21f0: push   r14
     0x2ae21f2: push   rbx
@@ -6967,12 +7227,12 @@ AutoVariableString PlayerDistrictProduction::toString() const {
     ::xp2::unimplemented(0x2ae21f0);
 }
 
-} // namespace c6
+} // namespace GameCore::Player
 
-namespace c6 {
+namespace GameCore::Tag {
 
 // XP2 pending 0x290dfa0
-void TagRepository::Destruct() {
+void Repository::Destruct() {
     /* XP2 assembly
     0x290dfa0: push   rbx
     0x290dfa1: mov    rbx,rdi
@@ -6993,4 +7253,4 @@ void TagRepository::Destruct() {
     ::xp2::unimplemented(0x290dfa0);
 }
 
-} // namespace c6
+} // namespace GameCore::Tag

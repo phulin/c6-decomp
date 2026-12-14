@@ -10,8 +10,8 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::map {
-namespace wire = message_stream;
+namespace Simulation::Map {
+namespace wire = MessageStream;
 namespace {
 template<class T>
 T read(std::istream& in) {
@@ -81,7 +81,7 @@ Hash Stream::ReadSize(std::istream& in) const {
 }
 
 // Linux XP2 RVA 0x1fe6a00
-bool WriteResourceCounts(std::ostream& out, const trade_operations::Resources& table,
+bool WriteResourceCounts(std::ostream& out, const TradeOperations::Resources& table,
                          std::span<const Id> counts) {
     const auto& rows = table.definitions.resources;
     if (counts.size() < rows.size()) throw std::invalid_argument("short map resource array");
@@ -94,7 +94,7 @@ bool WriteResourceCounts(std::ostream& out, const trade_operations::Resources& t
 }
 
 // Linux XP2 RVA 0x1ffc600
-bool ReadResourceCounts(std::istream& in, const trade_operations::Resources& table, std::span<Id> counts) {
+bool ReadResourceCounts(std::istream& in, const TradeOperations::Resources& table, std::span<Id> counts) {
     for (Hash n = read<Hash>(in); n; --n) {
         const auto index = lookup(table.definitions.resources, read<Hash>(in));
         if (index < 0) read<Id>(in);
@@ -107,7 +107,7 @@ bool ReadResourceCounts(std::istream& in, const trade_operations::Resources& tab
 }
 
 // Linux XP2 RVA 0x2d01750
-std::ostream& Stream::WriteContinent(std::ostream& out, const terrain::Continent& row) const {
+std::ostream& Stream::WriteContinent(std::ostream& out, const GameCore::Map::Continent::Instance& row) const {
     wire::Write(out, Id{1});
     wire::Write(out, row.id);
     WriteContinentType(out, row.type);
@@ -116,7 +116,7 @@ std::ostream& Stream::WriteContinent(std::ostream& out, const terrain::Continent
 }
 
 // Linux XP2 RVA 0x2d017b0
-std::istream& Stream::ReadContinent(std::istream& in, terrain::Continent& row) const {
+std::istream& Stream::ReadContinent(std::istream& in, GameCore::Map::Continent::Instance& row) const {
     read<Id>(in);
     wire::Read(in, row.id);
     row.type = ReadContinentType(in);
@@ -125,8 +125,8 @@ std::istream& Stream::ReadContinent(std::istream& in, terrain::Continent& row) c
 }
 
 // Linux XP2 RVA 0x2bc8030
-bool Stream::WriteAttributes(std::ostream& out, const found_city::Plot& city,
-                             const plot_yield::Plot& live) const {
+bool Stream::WriteAttributes(std::ostream& out, const GameCore::Map::Plot::CityAttributes& city,
+                             const PlotYield::Plot& live) const {
     wire::Write(out, city.working ? city.working->id : UINT32_MAX);
     wire::Write(out, city.purchased ? city.purchased->id : UINT32_MAX);
     wire::Write(out, city.district_id);
@@ -136,7 +136,7 @@ bool Stream::WriteAttributes(std::ostream& out, const found_city::Plot& city,
 }
 
 // Linux XP2 RVA 0x2bc8090
-bool Stream::ReadAttributes(std::istream& in, found_city::Plot& city, plot_yield::Plot& live, Id) const {
+bool Stream::ReadAttributes(std::istream& in, GameCore::Map::Plot::CityAttributes& city, PlotYield::Plot& live, Id) const {
     city.SetWorkingCity(read<Hash>(in));
     city.SetOwningCity(read<Hash>(in));
     live.city_id = city.purchased ? city.purchased->id : UINT32_MAX;
@@ -156,12 +156,12 @@ bool Stream::ReadAttributes(std::istream& in, found_city::Plot& city, plot_yield
 }
 
 namespace {
-using Properties = plot_yield::PropertyMap;
+using Properties = PlotYield::PropertyMap;
 
 // The builders keep these keyed values in their own live views. Merge them
 // into a temporary map, without creating properties on the source plot.
-Properties plot_properties(const plot_yield::Plot& live, const harvest::FeaturePlot& feature,
-                           const builder::Tile& tile) {
+Properties plot_properties(const PlotYield::Plot& live, const Harvest::FeaturePlot& feature,
+                           const Builder::Tile& tile) {
     Properties result = live.GetDynamicProperties();
     auto group = [&](Hash key) -> Properties& {
         auto& value = result[key];
@@ -172,8 +172,8 @@ Properties plot_properties(const plot_yield::Plot& live, const harvest::FeatureP
     };
     if (feature.direction) group(0x2f95b305)[0x4344acef].Set(*feature.direction);
     if (tile.directions || tile.visibility_count) {
-        auto& improvement = group(plot_yield::improvement_properties);
-        if (tile.directions) improvement[plot_yield::directions] = {3, *tile.directions};
+        auto& improvement = group(PlotYield::improvement_properties);
+        if (tile.directions) improvement[PlotYield::directions] = {3, *tile.directions};
         if (tile.visibility_count) improvement[0xd4c291d2].Set(*tile.visibility_count);
     }
     return result;
@@ -209,14 +209,14 @@ bool Stream::WritePlot(std::ostream& out, Id index) const {
     WriteFeature(out, live.feature);
     wire::Write(out, feature.layout);
     WriteContinentType(out, live.continent);
-    wire::Write(out, std::int8_t(initialization::GetUnitCount(map.build.game.grants, view.plot)));
+    wire::Write(out, std::int8_t(Initialization::GetUnitCount(map.build.game.grants, view.plot)));
     WriteResource(out, {map.build.yields.defs}, live.resource);
     wire::Write(out, tile.resource_count);
     WriteImprovement(out, {map.build}, live.improvement);
     wire::Write(out, std::int8_t(city.improvement_owner));
 
     const auto* routes = map.GetRouteBuilder();
-    const unit_pillage::Route empty;
+    const UnitPillage::Route empty;
     const auto& route = routes ? routes->map.routes.at(index) : empty;
     wire::Write(out, route.type);
     wire::Write(out, routes && routes->route_era.contains(index) ? routes->route_era.at(index) : std::int8_t{-1});
@@ -241,7 +241,7 @@ bool Stream::WritePlot(std::ostream& out, Id index) const {
     if (!properties.empty()) wire::WriteProperties(out, properties, wire::PropertyKeys::hashes);
     if (attributes) {
         const auto& data = map.build.game.GetCityAttributes(view.plot);
-        static const plot_yield::Plot reserved;
+        static const PlotYield::Plot reserved;
         WriteAttributes(out, data, &data == &city ? live : reserved);
     }
     return true;
@@ -281,7 +281,7 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     city.improvement_owner = read<std::int8_t>(in);
 
     auto* routes = map.GetRouteBuilder();
-    unit_pillage::Route empty;
+    UnitPillage::Route empty;
     auto& route = routes ? routes->map.routes.at(index) : empty;
     wire::Read(in, route.type);
     route.movement.cost.reset();
@@ -305,7 +305,7 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     route.movement.pillaged = flag(1);
     route.movement.bridged = flag(2);
     if (!routes && (flag(1) || flag(2))) throw std::logic_error("missing map route flags");
-    plot_views::SetStartingPlot(map.game.starts, index, flag(3));
+    PlotViews::SetStartingPlot(map.game.starts, index, flag(3));
     edges.hills = flag(4);
     // Local edge masks use direction 3 (NE of), 1 (W of) and 2 (NW of).
     edges.rivers = bit(flag(5), 3) | bit(flag(6), 1) | bit(flag(7), 2);
@@ -324,8 +324,8 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
         feature.direction.reset();
         tile.directions.reset();
         tile.visibility_count.reset();
-        const auto& improvement = live.GetDynamicProperties(plot_yield::improvement_properties);
-        if (auto it = improvement.find(plot_yield::directions); it != improvement.end())
+        const auto& improvement = live.GetDynamicProperties(PlotYield::improvement_properties);
+        if (auto it = improvement.find(PlotYield::directions); it != improvement.end())
             tile.directions = it->second.AsUnsigned();
         if (auto it = improvement.find(0xd4c291d2); it != improvement.end())
             tile.visibility_count = it->second.AsInt();
@@ -349,13 +349,17 @@ std::istream& operator>>(std::istream& in, PlotRecord plot) {
     return in;
 }
 
-Hash Instance::StoredPlotCount() const {
-    return static_cast<Hash>(grid.plots_.size());
 }
 
-void Instance::ResizePlotStorage(Hash count) {
+namespace GameCore::Map {
+
+Simulation::Map::Hash Instance::StoredPlotCount() const {
+    return static_cast<Simulation::Map::Hash>(grid.plots_.size());
+}
+
+void Instance::ResizePlotStorage(Simulation::Map::Hash count) {
     if (count > INT32_MAX) throw std::length_error("plot index exceeds signed range");
-    const Hash old = StoredPlotCount();
+    const Simulation::Map::Hash old = StoredPlotCount();
     grid.plots_.resize(count);
     build.tiles.resize(count);
     build.yields.plots.resize(count);
@@ -363,7 +367,7 @@ void Instance::ResizePlotStorage(Hash count) {
     regions.owners.resize(count);
     if (resources.routes) resources.routes->map.routes.resize(count);
     if (count < old) {
-        auto trim = [count](auto& rows) { rows.erase(rows.lower_bound(Id(count)), rows.end()); };
+        auto trim = [count](auto& rows) { rows.erase(rows.lower_bound(Simulation::Map::Id(count)), rows.end()); };
         trim(build.game.grants.layer_zero_counts);
         trim(game.starts.starting_plots);
         trim(terrain.edges);
@@ -371,13 +375,17 @@ void Instance::ResizePlotStorage(Hash count) {
         if (resources.routes) trim(resources.routes->route_era);
     }
     // Vector growth invokes the plot default constructor, not map initialization.
-    for (Hash i = old; i < count; ++i)
-        grid.plots_[i] = plot_views::Instance::Default(terrain, i, regions.owners);
+    for (Simulation::Map::Hash i = old; i < count; ++i)
+        grid.plots_[i] = GameCore::Map::Plot::Instance::Default(terrain, i, regions.owners);
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Map {
 
 // Linux XP2 RVA 0x2a47240
 std::ostream& Stream::WritePlots(std::ostream& out) const {
-    wire::Write(out, plot_views::Instance::GetSerializationVersion());
+    wire::Write(out, GameCore::Map::Plot::Instance::GetSerializationVersion());
     const auto count = map.StoredPlotCount();
     wire::Write(out, count);
     for (Hash i = 0; i < count; ++i) WritePlot(out, Id(i));
@@ -407,7 +415,7 @@ bool Stream::Write(std::ostream& out) const {
     wire::Write(out, map.GetLandPlotCount());
     wire::Write(out, map.GetOwnedPlotCount());
     wire::Write(out, map.GetNaturalWonderCount());
-    const trade_operations::Resources table{map.build.yields.defs};
+    const TradeOperations::Resources table{map.build.yields.defs};
     WriteResourceCounts(out, table, map.resources.resource_count);
     WriteResourceCounts(out, table, map.resources.land_resource_count);
     write_section(Section::visibility, map, out);
@@ -447,7 +455,7 @@ bool Stream::Read(std::istream& in) const {
     wire::Read(in, map.terrain.land_plots);
     wire::Read(in, map.owned_plots);
     wire::Read(in, map.resources.natural_wonders);
-    const trade_operations::Resources table{map.build.yields.defs};
+    const TradeOperations::Resources table{map.build.yields.defs};
     ReadResourceCounts(in, table, map.resources.resource_count);
     ReadResourceCounts(in, table, map.resources.land_resource_count);
     read_section(Section::visibility, map, in);
@@ -469,4 +477,4 @@ std::istream& operator>>(std::istream& in, const Stream& body) {
     return in;
 }
 
-} // namespace c6::map
+} // namespace Simulation::Map

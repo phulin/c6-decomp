@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyGoalText.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void EmergencyGoalText::SetGoalDescription(const char* goalDescription) {
 // Linux XP2 RVA 0x21f6800
 void EmergencyGoalText::SetGoalType(const char* goalType) {
     m_GoalType = goalType ? goalType : "";
-    m_GoalTypeHash = goalType ? c6::initialization::MakeHash(goalType) : 0;
+    m_GoalTypeHash = goalType ? GameCore::Utilities::MakeHash(goalType) : 0;
 }
 
 // Linux XP2 RVA 0x21f6840

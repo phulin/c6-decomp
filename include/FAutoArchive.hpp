@@ -6,8 +6,6 @@
 #include <string_view>
 #include <vector>
 
-namespace c6 {
-
 struct FAutoArchiveHeader {
     std::uint64_t m_id = 0;
     AutoVariableString m_typeName;
@@ -20,13 +18,13 @@ struct FAutoArchiveHeader {
     void SetPriority(std::uint8_t priority) { m_priority = priority; }
 };
 
+namespace Simulation {
 struct ArchiveSync;
-struct AutoArchive;
-using FAutoArchive = AutoArchive;
+}
 
 // Logical archive binding. The host can track registrations without owning the
 // simulation fields. Bound fields must outlive release.
-struct AutoArchive {
+struct FAutoArchive {
     struct Variable {
         std::string_view name;
         const void* value;
@@ -34,15 +32,15 @@ struct AutoArchive {
     };
 
     void* owner;
-    ArchiveSync* sync;
+    Simulation::ArchiveSync* sync;
     FAutoArchiveHeader header;
     bool debug_full_payload_delta_union = false;
     std::vector<Variable> variables;
 
-    AutoArchive(void* owner, const char* name, ArchiveSync* sync = nullptr);
-    AutoArchive(const AutoArchive&) = delete;
-    AutoArchive& operator=(const AutoArchive&) = delete;
-    ~AutoArchive();
+    FAutoArchive(void* owner, const char* name, Simulation::ArchiveSync* sync = nullptr);
+    FAutoArchive(const FAutoArchive&) = delete;
+    FAutoArchive& operator=(const FAutoArchive&) = delete;
+    ~FAutoArchive();
     // Linux XP2 RVA 0x1fe5c40
     FAutoArchiveHeader& getHeader() { return header; }
 
@@ -71,21 +69,23 @@ struct FAutoArchiveClassContainer : FAutoArchiveClassContainerBase<Owner> {
     using FAutoArchiveClassContainerBase<Owner>::FAutoArchiveClassContainerBase;
 };
 
+namespace Simulation {
 struct ArchiveSync {
     virtual ~ArchiveSync() = default;
-    virtual void Attach(AutoArchive&) {}
-    virtual void Register(AutoArchive&, const AutoArchive::Variable&) {}
-    virtual void SetID(AutoArchive&) {}
-    virtual void Release(AutoArchive&, const AutoArchive::Variable&) noexcept {}
-    virtual void Detach(AutoArchive&) noexcept {}
+    virtual void Attach(FAutoArchive&) {}
+    virtual void Register(FAutoArchive&, const FAutoArchive::Variable&) {}
+    virtual void SetID(FAutoArchive&) {}
+    virtual void Release(FAutoArchive&, const FAutoArchive::Variable&) noexcept {}
+    virtual void Detach(FAutoArchive&) noexcept {}
 };
+} // namespace Simulation
 
-inline AutoArchive::AutoArchive(void* owner, const char* name, ArchiveSync* sync)
+inline FAutoArchive::FAutoArchive(void* owner, const char* name, Simulation::ArchiveSync* sync)
     : owner(owner), sync(sync), header{0, name} {
     if (sync) sync->Attach(*this);
 }
 
-inline void AutoArchive::Register(std::string_view key, const void* field) {
+inline void FAutoArchive::Register(std::string_view key, const void* field) {
     variables.push_back({key, field});
     try {
         if (sync) sync->Register(*this, variables.back());
@@ -95,22 +95,20 @@ inline void AutoArchive::Register(std::string_view key, const void* field) {
     }
 }
 
-inline void AutoArchive::SetID(std::uint64_t value) {
+inline void FAutoArchive::SetID(std::uint64_t value) {
     header.m_id = value;
     if (sync) sync->SetID(*this);
 }
 
-inline void AutoArchive::ReleaseLast() noexcept {
+inline void FAutoArchive::ReleaseLast() noexcept {
     if (sync) sync->Release(*this, variables.back());
     variables.pop_back();
 }
 
-inline AutoArchive::~AutoArchive() { Close(); }
+inline FAutoArchive::~FAutoArchive() { Close(); }
 
-inline void AutoArchive::Close() noexcept {
+inline void FAutoArchive::Close() noexcept {
     while (!variables.empty()) ReleaseLast();
     if (sync) sync->Detach(*this);
     sync = nullptr;
 }
-
-} // namespace c6

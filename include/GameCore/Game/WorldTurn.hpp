@@ -5,11 +5,11 @@
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Player/Processor.hpp"
 
-namespace c6::emergency { struct Manager; }
+namespace GameCore::Emergency { struct Manager; }
 
-namespace c6::components {
+namespace GameCore::Map::Component {
 
-struct MapComponent : Component {
+struct IInstance : Simulation::Components::Component {
     void DoTurn() override;
     void Update() override;
 
@@ -29,6 +29,10 @@ public:
     bool Write(Serialization::OStream & saveTo) const;
 };
 
+} // namespace GameCore::Map::Component
+
+namespace Simulation::Components {
+
 // These adapters borrow the same simulation objects as the player and map
 // systems. Their owners supply the definitions, subscriptions and lifetime.
 template<class T> struct ManagerBinding : Component {
@@ -36,51 +40,51 @@ template<class T> struct ManagerBinding : Component {
     explicit ManagerBinding(T& manager) : manager(manager) {}
 };
 
-using FeatureComponent = ManagerBinding<map_turn::FeatureManager>;
-using RiverComponent = ManagerBinding<map_turn::RiverManager>;
+using FeatureComponent = ManagerBinding<GameCore::Map::Feature::Manager>;
+using RiverComponent = ManagerBinding<GameCore::Map::River::Manager>;
 
-struct TradeComponent final : ManagerBinding<trade::Manager> {
+struct TradeComponent final : ManagerBinding<GameCore::Trade::Manager> {
     using ManagerBinding::ManagerBinding;
-    static const trade::Manager* Get(const Game&);
-    static trade::Manager* Edit(Game&);
+    static const GameCore::Trade::Manager* Get(const Game&);
+    static GameCore::Trade::Manager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };
 
-struct QuestsComponent final : ManagerBinding<quests::Manager> {
+struct QuestsComponent final : ManagerBinding<GameCore::Quests::Manager> {
     using ManagerBinding::ManagerBinding;
     Game* owner = nullptr;
     void Initialize() override;
     void Uninitialize() override;
-    static quests::Manager* Edit(Game&);
+    static GameCore::Quests::Manager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };
 
-struct ErasComponent final : ManagerBinding<eras::GameEras> {
+struct ErasComponent final : ManagerBinding<GameCore::Game::Eras> {
     using ManagerBinding::ManagerBinding;
     void Uninitialize() override;
-    static eras::GameEras* Edit(Game&);
+    static GameCore::Game::Eras* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };
 
-struct EmergencyComponent final : ManagerBinding<emergency::Manager> {
+struct EmergencyComponent final : ManagerBinding<GameCore::Emergency::Manager> {
     using ManagerBinding::ManagerBinding;
-    static emergency::Manager* Edit(Game&);
+    static GameCore::Emergency::Manager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };
 
-struct CongressComponent final : ManagerBinding<congress::Manager> {
+struct CongressComponent final : ManagerBinding<GameCore::Congress::Manager> {
     using ManagerBinding::ManagerBinding;
-    static congress::Manager* Edit(Game&);
+    static GameCore::Congress::Manager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };
 
-struct HeroesComponent final : ManagerBinding<heroes::Manager> {
+struct HeroesComponent final : ManagerBinding<GameCore::Game::HeroesManager> {
     using ManagerBinding::ManagerBinding;
     void Initialize() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
-    static heroes::Manager* Edit(Game&);
+    static GameCore::Game::HeroesManager* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
 };
 
-} // namespace c6::components
+} // namespace Simulation::Components

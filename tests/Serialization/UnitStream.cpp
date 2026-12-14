@@ -17,7 +17,7 @@ namespace {
 using namespace owner_tests;
 using Stream = init::UnitStream;
 using Record = Stream::Record;
-using namespace c6::message_stream;
+using namespace Simulation::MessageStream;
 
 template<class T = Id>
 T next(std::istream& in) {
@@ -36,8 +36,8 @@ struct World : Fixture {
         .features = {5001}, .person_classes = {6001, 6002}, .promotion_classes = {7001, 7002},
         .promotions = {8001, 8002, 8003}, .individuals = {9001}, .religions = {10001},
         .buildings = {11001}, .heroes = {12001}, .citizen_names = {"first", "second"}};
-    unit_operations::Definitions definitions{{{ops::move_to_hash}, {ops::skip_hash}}};
-    unit_operations::Registry registry{definitions};
+    UnitOperations::Definitions definitions{{{ops::move_to_hash}, {ops::skip_hash}}};
+    UnitOperations::Registry registry{definitions};
     Stream codec{grants, registry, types};
     std::vector<Record> writes, reads;
 
@@ -48,8 +48,8 @@ struct World : Fixture {
         grants.feature_count = types.features.size();
         grants.person_class_count = types.person_classes.size();
         grants.abilities.resize(types.abilities.size());
-        grants.experience = [&](Unit& u) -> UnitExperience& { return xp(u); };
-        codec.experience = [&](const Unit& u) -> const UnitExperience& {
+        grants.experience = [&](Unit& u) -> GameCore::Unit::Experience& { return xp(u); };
+        codec.experience = [&](const Unit& u) -> const GameCore::Unit::Experience& {
             return experience.at(grants.players.at(u.owner).FindByID(u.id));
         };
         codec.write_record = [&](Record record, auto& out, const auto&, const auto&) {
@@ -61,8 +61,8 @@ struct World : Fixture {
             check(next(in) == Id(record) + 100, "nested record order");
             if (record == Record::properties) u.properties[0xa281ca07].Set(-5);
         };
-        check(ops::MoveTo::Register(registry), "move registration");
-        check(registry.Register(std::make_unique<ops::BaseHandler>(ops::skip_hash)), "skip registration");
+        check(GameCore::Unit::Operations::MoveTo::Register(registry), "move registration");
+        check(registry.Register(std::make_unique<GameCore::Unit::Operations::BaseHandler>(ops::skip_hash)), "skip registration");
     }
 
     Unit& create() {
@@ -77,7 +77,7 @@ void check_modifiers() {
     Fixture f;
     auto& u = *f.grants.State(0).CreateAt(7);
     auto& v = *f.grants.State(1).CreateAt(8);
-    movement::Unit m, n;
+    Simulation::Movement::Unit m, n;
     u.health.healing = {-1, 2, 5};
     u.health.religious_healing = {-3, -5, 9};
     m.can_heal_after_action = u.religious_heal_after_action = true;
@@ -91,7 +91,7 @@ void check_modifiers() {
     u.sight = 3;
     u.vision.see_hidden = 5;
     u.range = 6;
-    unit_sight::PlotEntry plot{0xf1234567, -2}, restored{0, 0};
+    GameCore::Unit::Sight::PlotEntry plot{0xf1234567, -2}, restored{0, 0};
     std::stringstream data;
     Stream::WriteHealth(data, u, m);
     Stream::WriteReligiousHealth(data, u);
@@ -160,7 +160,7 @@ void progression() {
     auto& restored = g.xp(b);
     g.codec.ReadExperience(data, restored);
     g.codec.ReadPerson(data, b);
-    religious_units::InitiationYieldPopulation entry;
+    ReligiousUnits::InitiationYieldPopulation entry;
     Stream::ReadPopulation(data, entry);
     g.codec.ReadReligion(data, b, g.moving(b));
     check(restored.points == 31 && restored.level == 3 && restored.no_finish_moves == 4 &&
@@ -236,7 +236,7 @@ void ownership() {
     f.codec.ReadHero(old, b);
     check(b.hero_class == 0 && old.peek() == EOF, "version three hero origin");
 
-    movement::Unit m;
+    Simulation::Movement::Unit m;
     b.type = Id(f.grants.types[1].hash);
     f.grants.types[1].domain = 0x5397d46f;
     f.codec.InitializePostLoad(b, m);
@@ -288,7 +288,7 @@ void live_stream() {
     UnitMaintenance upkeep{turn, true, true, true}, restored{load};
     source.codec.maintenance = [&](auto&) { return &upkeep; };
     target.codec.maintenance = [&](auto&) { return &restored; };
-    auto params = std::make_shared<unit_operations::SingleLocation>();
+    auto params = std::make_shared<GameCore::SharedParameters::SingleLocation>();
     params->target = {7, 8};
     params->modifiers = 13;
     a.operations.queue.emplace_back(ops::Operation{0, -1, params, 77}, 9, ops::awake, -1);
@@ -302,7 +302,7 @@ void live_stream() {
         reset = true;
     };
     target.codec.archive_changed = [&](auto& u) {
-        check(!u.ai_planner && u.archive_id == unit_lifetime::GetComponentID(u).GetBits() &&
+        check(!u.ai_planner && u.archive_id == UnitLifetime::GetComponentID(u).GetBits() &&
               n.domain == 0 && u.properties.contains(0xa281ca07), "archive before domain post-load");
         registered = true;
     };
@@ -318,7 +318,7 @@ void live_stream() {
     check(b.type == warrior && n.type == warrior && n.owner == 1 && n.original_owner == 0 &&
           b.levied && n.movement_owner == &player && player.movement.GetFormation(b.id) == &group &&
           b.GetLocation() == PlotCoord{4, 8} && b.controller == a.controller && b.goal == a.goal &&
-          b.health.formation == combat::MilitaryFormation::army && n.GetMaxMoves() == 2,
+          b.health.formation == Combat::MilitaryFormation::army && n.GetMaxMoves() == 2,
           "owner, definition, formation and location");
     check(b.HasProcessedTurn() && b.operations.IsDelayedDeath() && b.health.delayed_death &&
           b.operations.GetOperationTimer() == 7 && b.operations.fortify_turns == 4 &&
@@ -486,9 +486,9 @@ struct Roster : World {
     TrainingTraits traits{init::major};
     static constexpr Hash civics[]{0x80000002, 0x30002}, technologies[]{0x70001}, resources[]{0x30001, 0x40001};
     init::PlayerUnitStream list{codec, manager, traits, civics, technologies, resources};
-    init::Player& parent = game.players[1];
+    GameCore::Player::Instance& parent = game.players[1];
     init::PlayerStream player_stream{config};
-    player_effects::Bonuses bonuses{parent};
+    PlayerEffects::Bonuses bonuses{parent};
     std::vector<Id> goodies;
     init::PlayerRecords records{owner.movement.formations, goodies, bonuses};
 
@@ -509,7 +509,7 @@ struct Roster : World {
 void construct_unit() {
     Roster f;
     Unit u{1, warrior, 17};
-    movement::Unit m;
+    Simulation::Movement::Unit m;
     u.archive_id = 77;
     u.operations.location = center;
     u.properties[88].Set(10);
@@ -551,10 +551,10 @@ void construct_unit() {
     };
     init::ConstructUnit(u, m, &f.grants);
     check(steps == std::vector{espionage, rock_band} && u.hero_class == -1 &&
-          u.hero_origin == NotificationTarget{-1, 2, init::none} && !u.health.hero &&
+          u.hero_origin == GameCore::Player::ComponentID{-1, 2, init::none} && !u.health.hero &&
           u.archive.priority == 1 && u.archive.full_payload_delta_union &&
           u.archive.formation_changed == init::OnFormationIDChanged && !u.archive_id &&
-          u.health.owner == 1 && u.health.id == u.id && u.trade.key == trade::UnitID{1, u.id},
+          u.health.owner == 1 && u.health.id == u.id && u.trade.key == Trade::UnitID{1, u.id},
           "final parent binding and archive settings");
     check(!m.formation && u.unresolved_formation == 0 && !m.attacks_remaining && !m.remaining_q8 &&
           u.type == -1 && !u.controller && !u.military_formation && u.goal == init::invalid &&
@@ -562,20 +562,20 @@ void construct_unit() {
           !u.vision.see_hidden && u.operations.queue.empty() && !u.disabled_operations &&
           u.veteran.abilities.empty() && m.invalid_terrain.empty(), "fresh slot before definition reset");
 
-    heroes::RosterHero child{};
+    GameCore::Unit::Hero child{};
     u.hero_class = 5;
     u.hero_origin = {0, 2, 72};
     u.health.hero = true;
     child.Initialize(u);
     check(child.unit == &u && !child.IsHero() && !u.health.hero &&
-          child.GetOriginCityID() == NotificationTarget{-1, 2, init::none}, "hero initialization");
+          child.GetOriginCityID() == GameCore::Player::ComponentID{-1, 2, init::none}, "hero initialization");
     u.hero_class = 1;
     u.hero_origin = {1, 2, 5};
     u.health.hero = true;
     u.action_charges = 8;
     child.Reset();
     check(!child.IsHero() && !u.health.hero && child.unit == &u && u.action_charges == 8 &&
-          child.GetOriginCityID() == NotificationTarget{-1, 2, init::none}, "hero reset retains parent");
+          child.GetOriginCityID() == GameCore::Player::ComponentID{-1, 2, init::none}, "hero reset retains parent");
     f.unchanged_rng();
 }
 
@@ -713,18 +713,18 @@ void validate_unit_references() {
     Roster f;
     auto& u = f.create();
     auto& v = *f.owner.AddUnitSlotAt(0x70002);
-    plot_yield::Definitions definitions{};
-    plot_yield::Rules plots{f.map, definitions};
-    modifiers::events::Objects objects{f.cities, plots, {}};
+    GameCore::AI::ValueManager definitions{};
+    GameCore::Map::Improvement::Yields plots{f.map, definitions};
+    Modifiers::Events::Objects objects{f.cities, plots, {}};
     auto primary = objects.MakeObject(&u);
     auto other = objects.MakeObject(&v);
     auto ability = objects.MakeObject(&u, 8, 17);
-    auto unrelated = std::make_shared<modifiers::ModifierObject>(42);
+    auto unrelated = std::make_shared<GameEffects::Objects::ModifierObject>(42);
     objects.pool.Append(unrelated);
     auto expired = objects.MakeObject(&u, 8, 19);
     expired.reset();
     std::vector<Id> reports;
-    init::UnitValidation validation{objects.pool, 2,
+    GameEffects::Validation validation{objects.pool, 2,
         [&] { reports.push_back(-1); },
         [&](const auto& object) { reports.push_back(object->GetInstanceId()); }};
     check(!validation.CheckNoUnitReferences(&u) && reports.empty(), "log priority suppresses scan");
@@ -760,10 +760,10 @@ void release_unit() {
     auto& archaeology = unit.archaeology;
     archaeology.home_city = 15;
     archaeology.unsubscribe_home = [&] { ++calls; };
-    player_operations::ReleaseArchaeology(archaeology);
-    player_operations::ReleaseArchaeology(archaeology);
+    PlayerOperations::ReleaseArchaeology(archaeology);
+    PlayerOperations::ReleaseArchaeology(archaeology);
     check(calls == 1 && archaeology.home_city == 15, "release only disconnects the home subscription");
-    unit.SetModifierObject(std::make_shared<modifiers::ModifierObject>(7));
+    unit.SetModifierObject(std::make_shared<GameEffects::Objects::ModifierObject>(7));
     archaeology.unsubscribe_home = [&] {
         check(!unit.GetModifierObject() && f.owner.FindByID(1) == &unit,
               "modifier released before member teardown in live slot");
@@ -850,9 +850,9 @@ void reload_units() {
 
 void player_units() {
     Roster source, target;
-    city_transfer::World world{target.cities};
-    city_transfer::Player player{world, 1};
-    city_transfer::Roster activation{player};
+    CityTransfer::World world{target.cities};
+    CityTransfer::Player player{world, 1};
+    CityTransfer::Roster activation{player};
     auto& a = source.create();
     a.type = warrior;
     a.military_formation = 1;
@@ -1039,13 +1039,13 @@ void captured(bool roster) {
     types.features = rows();
     types.person_classes = rows();
     types.promotions = rows();
-    std::vector<unit_operations::Definition> entries;
+    std::vector<GameCore::Definition::UnitOperation> entries;
     for (auto h : rows()) entries.push_back({h});
-    unit_operations::Definitions definitions{entries};
-    unit_operations::Registry registry{definitions};
+    UnitOperations::Definitions definitions{entries};
+    UnitOperations::Registry registry{definitions};
     for (auto entry : entries) {
-        if (entry.hash == ops::move_to_hash) ops::MoveTo::Register(registry);
-        else registry.Register(std::make_unique<ops::BaseHandler>(entry.hash));
+        if (entry.hash == ops::move_to_hash) GameCore::Unit::Operations::MoveTo::Register(registry);
+        else registry.Register(std::make_unique<GameCore::Unit::Operations::BaseHandler>(entry.hash));
     }
 
     Fixture f;
@@ -1065,7 +1065,7 @@ void captured(bool roster) {
     grants.feature_count = types.features.size();
     grants.person_class_count = types.person_classes.size();
     grants.abilities.resize(types.abilities.size());
-    grants.experience = [&](Unit& unit) -> UnitExperience& { return f.xp(unit); };
+    grants.experience = [&](Unit& unit) -> GameCore::Unit::Experience& { return f.xp(unit); };
     auto& player = grants.State(owner);
     for (auto& [id, e] : units) {
         if (roster) check(grants.types.at(e.index).hash == e.hash, "unit definition table order");
@@ -1081,7 +1081,7 @@ void captured(bool roster) {
         }
     }
     Stream codec{grants, registry, types};
-    codec.experience = [&](const Unit& u) -> const UnitExperience& { return f.xp(*player.FindByID(u.id)); };
+    codec.experience = [&](const Unit& u) -> const GameCore::Unit::Experience& { return f.xp(*player.FindByID(u.id)); };
     std::istringstream body(std::string(std::istreambuf_iterator<char>{in}, {}));
     std::ostringstream result;
     codec.read_record = [&](Record record, auto& data, auto& u, auto&) {

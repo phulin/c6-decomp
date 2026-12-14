@@ -10,31 +10,31 @@
 #include <algorithm>
 #include <utility>
 
-namespace c6::unit_progression {
+namespace Simulation::UnitProgression {
 namespace {
 Id negate(Id value) { return Id(0u - Hash(value)); }
 } // namespace
 
 // Linux XP2 RVA 0x2c18140
-const initialization::Player* GetPlayer(const UnitExperience& xp, const initialization::Initializer& game) {
+const GameCore::Player::Instance* GetPlayer(const GameCore::Unit::Experience& xp, const Initialization::Initializer& game) {
     return game.GetPlayerManager().GetPlayer(xp.unit.GetOwner());
 }
 
 // Linux XP2 RVA 0x2c18180
-initialization::Player* EditPlayer(UnitExperience& xp, initialization::Initializer& game) {
+GameCore::Player::Instance* EditPlayer(GameCore::Unit::Experience& xp, Initialization::Initializer& game) {
     return game.EditPlayerManager().GetPlayer(xp.unit.GetOwner());
 }
 
 // Linux XP2 RVA 0x213d020
-UnitExperience& EditExperience(initialization::StartingGrants& grants, Unit& unit) {
+GameCore::Unit::Experience& EditExperience(Initialization::StartingGrants& grants, Unit& unit) {
     return grants.experience(unit);
 }
 
 // Linux XP2 RVA 0x241fee0
-religious_units::UnitReligion& EditReligion(Unit& unit) { return unit.religion; }
+GameCore::Unit::Religion& EditReligion(Unit& unit) { return unit.religion; }
 
 // Linux XP2 RVA 0x2c2c130
-Id GetInitialLevel(const initialization::UnitType& type) { return type.initial_level; }
+Id GetInitialLevel(const Initialization::UnitType& type) { return type.initial_level; }
 
 // Linux XP2 RVA 0x21f15f0
 Id NameToMilitaryFormationType(Hash hash) {
@@ -46,18 +46,22 @@ Id NameToMilitaryFormationType(Hash hash) {
     }
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2349bd0
 bool AdjustCorpsArmyPrereq::Initialize(bool is_corps, const std::string& domain_name,
-                                       Id civic_type, Id technology_type) {
+                                       Simulation::UnitProgression::Id civic_type, Simulation::UnitProgression::Id technology_type) {
     corps = is_corps;
-    domain = NameToDomainType(initialization::MakeHash(domain_name.c_str()));
+    domain = Simulation::NameToDomainType(GameCore::Utilities::MakeHash(domain_name.c_str()));
     civic = civic_type;
     tech = technology_type;
     return true;
 }
 
 // Linux XP2 RVA 0x2349d20
-bool AdjustCorpsArmyPrereq::Apply(PlayerUnitProduction& player) const {
+bool AdjustCorpsArmyPrereq::Apply(Simulation::PlayerUnitProduction& player) const {
     if (civic != -1) player.SetCorpsArmyUnlockCivic(domain == 2, corps, civic);
     if (tech != -1) player.SetCorpsArmyUnlockTech(domain == 2, corps, tech);
     return true;
@@ -70,75 +74,83 @@ bool AdjustCorpsArmyPrereq::Remove() const { return false; }
 bool AdjustCorpsArmyPrereq::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2355410
-bool AdjustUnitAttackExperienceModifier::Initialize(Id amount_q8) {
-    amount = player_effects::AsInt(amount_q8);
+bool AdjustUnitAttackExperienceModifier::Initialize(Simulation::UnitProgression::Id amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2355490
-bool AdjustUnitAttackExperienceModifier::Apply(UnitExperience& xp) const {
+bool AdjustUnitAttackExperienceModifier::Apply(GameCore::Unit::Experience& xp) const {
     xp.ChangeAttackingExperienceModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23554b0
-bool AdjustUnitAttackExperienceModifier::Remove(UnitExperience& xp) const {
-    xp.ChangeAttackingExperienceModifier(negate(amount));
+bool AdjustUnitAttackExperienceModifier::Remove(GameCore::Unit::Experience& xp) const {
+    xp.ChangeAttackingExperienceModifier(Simulation::UnitProgression::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2355690
-bool AdjustUnitBuildCharges::Initialize(const initialization::StartingGrants& grants, Owner modifier_owner,
-                                        Id amount_q8, Id unit_type) {
+bool AdjustUnitBuildCharges::Initialize(const Simulation::Initialization::StartingGrants& grants, Owner modifier_owner,
+                                        Simulation::UnitProgression::Id amount_q8, Simulation::UnitProgression::Id unit_type) {
     owner = std::move(modifier_owner);
-    amount = player_effects::AsInt(amount_q8);
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     type = unit_type;
     if (type == -1) {
         if (const auto* builder = grants.FindUnitDefinition(0x11d57532))
-            type = Id(builder - grants.types.data());
+            type = Simulation::UnitProgression::Id(builder - grants.types.data());
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23557d0
-void AdjustUnitBuildCharges::AttachModifier(Id) const {
+void AdjustUnitBuildCharges::AttachModifier(Simulation::UnitProgression::Id) const {
     if (auto* player = owner ? owner() : nullptr) player->ChangeExtraBuildCharges(type, amount);
 }
 
 // Linux XP2 RVA 0x2355830
-void AdjustUnitBuildCharges::DetachModifier(Id) const {
-    if (auto* player = owner ? owner() : nullptr) player->ChangeExtraBuildCharges(type, negate(amount));
+void AdjustUnitBuildCharges::DetachModifier(Simulation::UnitProgression::Id) const {
+    if (auto* player = owner ? owner() : nullptr) player->ChangeExtraBuildCharges(type, Simulation::UnitProgression::negate(amount));
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::UnitProgression {
+
 namespace {
-void change_charges(Unit& unit, Id amount, skip_turn::Effects& effects, unit_lifetime::Manager& lifetime) {
-    builder::ChangeBuildCharges(unit, amount, effects);
-    if (!builder::GetBuildCharges(unit) && !unit.health.GetCombat(true)) lifetime.Kill(&unit, true, -1);
+void change_charges(Unit& unit, Id amount, SkipTurn::Effects& effects, GameCore::Unit::Manager& lifetime) {
+    Builder::ChangeBuildCharges(unit, amount, effects);
+    if (!Builder::GetBuildCharges(unit) && !unit.health.GetCombat(true)) lifetime.Kill(&unit, true, -1);
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23558b0
-bool AdjustUnitBuildCharges::Apply(Unit& unit, skip_turn::Effects& effects, unit_lifetime::Manager& lifetime) const {
-    change_charges(unit, amount, effects, lifetime);
+bool AdjustUnitBuildCharges::Apply(Simulation::UnitProgression::Unit& unit, Simulation::SkipTurn::Effects& effects, GameCore::Unit::Manager& lifetime) const {
+    Simulation::UnitProgression::change_charges(unit, amount, effects, lifetime);
     return true;
 }
 
 // Linux XP2 RVA 0x2355900
-bool AdjustUnitBuildCharges::Remove(Unit& unit, skip_turn::Effects& effects, unit_lifetime::Manager& lifetime) const {
-    change_charges(unit, negate(amount), effects, lifetime);
+bool AdjustUnitBuildCharges::Remove(Simulation::UnitProgression::Unit& unit, Simulation::SkipTurn::Effects& effects, GameCore::Unit::Manager& lifetime) const {
+    Simulation::UnitProgression::change_charges(unit, Simulation::UnitProgression::negate(amount), effects, lifetime);
     return true;
 }
 
 // Linux XP2 RVA 0x23574b0
-bool AdjustUnitExperienceLevel::Initialize(Id amount_q8) {
-    amount = player_effects::AsInt(amount_q8);
+bool AdjustUnitExperienceLevel::Initialize(Simulation::UnitProgression::Id amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2357530
-bool AdjustUnitExperienceLevel::Apply(UnitExperience* xp) const {
+bool AdjustUnitExperienceLevel::Apply(GameCore::Unit::Experience* xp) const {
     if (!xp) return false;
-    unit_upgrade::SetLevel(*xp, Id(Hash(xp->GetLevel()) + Hash(amount)));
+    Simulation::UnitUpgrade::SetLevel(*xp, Simulation::UnitProgression::Id(Simulation::UnitProgression::Hash(xp->GetLevel()) + Simulation::UnitProgression::Hash(amount)));
     return true;
 }
 
@@ -149,31 +161,31 @@ bool AdjustUnitExperienceLevel::Remove() const { return false; }
 bool AdjustUnitExperienceLevel::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23575c0
-bool AdjustUnitExperienceModifier::Initialize(Id amount_q8) {
-    amount = player_effects::AsInt(amount_q8);
+bool AdjustUnitExperienceModifier::Initialize(Simulation::UnitProgression::Id amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2357640
-bool AdjustUnitExperienceModifier::Apply(UnitExperience& xp) const {
+bool AdjustUnitExperienceModifier::Apply(GameCore::Unit::Experience& xp) const {
     xp.ChangeGeneralExperienceModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2357660
-bool AdjustUnitExperienceModifier::Remove(UnitExperience& xp) const {
-    xp.ChangeGeneralExperienceModifier(negate(amount));
+bool AdjustUnitExperienceModifier::Remove(GameCore::Unit::Experience& xp) const {
+    xp.ChangeGeneralExperienceModifier(Simulation::UnitProgression::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2359700
 bool AdjustUnitMilitaryFormation::Initialize(const std::string& name) {
-    formation = NameToMilitaryFormationType(initialization::MakeHash(name.c_str()));
+    formation = Simulation::UnitProgression::NameToMilitaryFormationType(GameCore::Utilities::MakeHash(name.c_str()));
     return true;
 }
 
 // Linux XP2 RVA 0x23597b0
-bool AdjustUnitMilitaryFormation::Apply(Unit* unit, const CityTraining& live) const {
+bool AdjustUnitMilitaryFormation::Apply(Simulation::UnitProgression::Unit* unit, const Simulation::CityTraining& live) const {
     if (!unit) return false;
     live.SetMilitaryFormation(*unit, formation);
     return true;
@@ -186,32 +198,32 @@ bool AdjustUnitMilitaryFormation::Remove() const { return false; }
 bool AdjustUnitMilitaryFormation::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2359a90
-bool AdjustUnitNWDeferredCharges::Initialize(Id amount_q8) {
-    amount = player_effects::AsInt(amount_q8);
+bool AdjustUnitNWDeferredCharges::Initialize(Simulation::UnitProgression::Id amount_q8) {
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2359b10
-bool AdjustUnitNWDeferredCharges::Apply(Unit& unit) const {
-    EditReligion(unit).ChangeNWDeferredCharges(amount);
+bool AdjustUnitNWDeferredCharges::Apply(Simulation::UnitProgression::Unit& unit) const {
+    Simulation::UnitProgression::EditReligion(unit).ChangeNWDeferredCharges(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2359b30
-bool AdjustUnitNWDeferredCharges::Remove(Unit& unit) const {
-    EditReligion(unit).ChangeNWDeferredCharges(negate(amount));
+bool AdjustUnitNWDeferredCharges::Remove(Simulation::UnitProgression::Unit& unit) const {
+    Simulation::UnitProgression::EditReligion(unit).ChangeNWDeferredCharges(Simulation::UnitProgression::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2359ee0
-bool AdjustUnitOwner::Initialize(std::optional<Id> modifier_player) {
+bool AdjustUnitOwner::Initialize(std::optional<Simulation::UnitProgression::Id> modifier_player) {
     if (!modifier_player) return false;
     owner = *modifier_player;
     return true;
 }
 
 // Linux XP2 RVA 0x2359f10
-bool AdjustUnitOwner::Apply(Unit* unit, const unit_owner::Manager& manager) const {
+bool AdjustUnitOwner::Apply(Simulation::UnitProgression::Unit* unit, const Simulation::UnitOwner::Manager& manager) const {
     manager.ChangeOwner(unit, owner, false, false, nullptr);
     return true;
 }
@@ -224,50 +236,50 @@ bool AdjustUnitOwner::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x235afc0
 bool AdjustUnitRelicUponDeath::Initialize(const std::string& relic_source) {
-    source = relic_source.empty() ? -1 : Id(initialization::MakeHash(relic_source.c_str()));
+    source = relic_source.empty() ? -1 : Simulation::UnitProgression::Id(GameCore::Utilities::MakeHash(relic_source.c_str()));
     return true;
 }
 
 // Linux XP2 RVA 0x235b0c0
-bool AdjustUnitRelicUponDeath::Apply(Unit& unit) const {
-    EditReligion(unit).SetRelicUponDeath(source);
+bool AdjustUnitRelicUponDeath::Apply(Simulation::UnitProgression::Unit& unit) const {
+    Simulation::UnitProgression::EditReligion(unit).SetRelicUponDeath(source);
     return true;
 }
 
 // Linux XP2 RVA 0x235b0e0
-bool AdjustUnitRelicUponDeath::Remove(Unit& unit) const {
-    EditReligion(unit).SetRelicUponDeath(-1);
+bool AdjustUnitRelicUponDeath::Remove(Simulation::UnitProgression::Unit& unit) const {
+    Simulation::UnitProgression::EditReligion(unit).SetRelicUponDeath(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x2369930
-bool GrantAbility::Initialize(Id ability_type) {
+bool GrantAbility::Initialize(Simulation::UnitProgression::Id ability_type) {
     ability = ability_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23699a0
-bool GrantAbility::Apply(Unit& unit, unit_upgrade::Manager& manager) const {
+bool GrantAbility::Apply(Simulation::UnitProgression::Unit& unit, GameCore::Unit::Upgrade::Manager& manager) const {
     manager.AddAbilityCount(unit, ability);
     return true;
 }
 
 // Linux XP2 RVA 0x23699c0
-bool GrantAbility::Remove(Unit& unit, unit_upgrade::Manager& manager) const {
+bool GrantAbility::Remove(Simulation::UnitProgression::Unit& unit, GameCore::Unit::Upgrade::Manager& manager) const {
     manager.RemoveAbilityCount(unit, ability);
     return true;
 }
 
 // Linux XP2 RVA 0x236c7c0
-bool GrantPromotion::Initialize(std::span<const Id> indices) {
+bool GrantPromotion::Initialize(std::span<const Simulation::UnitProgression::Id> indices) {
     promotions.clear();
     promotions.reserve(32);
-    for (Id index : indices.first(std::min<std::size_t>(indices.size(), 32))) promotions.push_back(index);
+    for (Simulation::UnitProgression::Id index : indices.first(std::min<std::size_t>(indices.size(), 32))) promotions.push_back(index);
     return true;
 }
 
 // Linux XP2 RVA 0x236c890
-bool GrantPromotion::Apply(UnitExperience& xp) const {
+bool GrantPromotion::Apply(GameCore::Unit::Experience& xp) const {
     for (std::size_t i = 0; i < promotions.size(); ++i) xp.GrantPromotion(promotions[i], true);
     return true;
 }
@@ -279,33 +291,33 @@ bool GrantPromotion::Remove() const { return false; }
 bool GrantPromotion::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236e960
-bool GrantUnitWithExperience::Initialize(Id experience_q8, Id unit_type, bool unique) {
-    experience = player_effects::AsInt(experience_q8);
+bool GrantUnitWithExperience::Initialize(Simulation::UnitProgression::Id experience_q8, Simulation::UnitProgression::Id unit_type, bool unique) {
+    experience = Simulation::PlayerEffects::AsInt(experience_q8);
     type = unit_type;
     unique_override = unique;
     return true;
 }
 
 // Linux XP2 RVA 0x236ea50
-bool GrantUnitWithExperience::Apply(const Unit& source, const CityTraining& live) const {
+bool GrantUnitWithExperience::Apply(const Simulation::UnitProgression::Unit& source, const Simulation::CityTraining& live) const {
     auto& grants = live.grants;
-    const Id owner = source.GetOwner();
-    Id build = type;
+    const Simulation::UnitProgression::Id owner = source.GetOwner();
+    Simulation::UnitProgression::Id build = type;
     if (owner != -1 && unique_override) build = grants.players.at(owner).GetBuildUnit(type);
     // The original type lookup does not gate creation or replace a missing override.
-    (void)grants.FindUnitDefinition(Hash(type));
+    (void)grants.FindUnitDefinition(Simulation::UnitProgression::Hash(type));
     const auto* plot = source.GetPlot(*grants.game.map);
-    const auto location = plot ? plot->GetLocation() : initialization::invalid;
+    const auto location = plot ? plot->GetLocation() : Simulation::Initialization::invalid;
     if (!location.IsValid()) return true;
-    auto* unit = grants.InitUnit(owner, build, PlotCoord::Copy(location));
+    auto* unit = grants.InitUnit(owner, build, Simulation::PlotCoord::Copy(location));
     if (!unit) return true;
-    Id delta = experience;
+    Simulation::UnitProgression::Id delta = experience;
     if (delta < 0) {
-        const Id threshold = grants.GetExperience(*unit).GetExperienceForNextLevel();
-        delta = Id(Hash(threshold) - Hash(grants.GetExperience(*unit).GetExperiencePoints()));
+        const Simulation::UnitProgression::Id threshold = grants.GetExperience(*unit).GetExperienceForNextLevel();
+        delta = Simulation::UnitProgression::Id(Simulation::UnitProgression::Hash(threshold) - Simulation::UnitProgression::Hash(grants.GetExperience(*unit).GetExperiencePoints()));
     }
-    EditExperience(grants, *unit).ChangeExperience(delta);
-    if (live.created) live.created(*unit, initialization::none);
+    Simulation::UnitProgression::EditExperience(grants, *unit).ChangeExperience(delta);
+    if (live.created) live.created(*unit, Simulation::Initialization::none);
     const auto& moving = grants.players.at(owner).movement.units.at(unit->id);
     live.stats.UnitConstructed({unit->health, unit->type, moving.domain, moving.ranged_combat,
                                 moving.bombard_combat, 0, 0, unit->levied, unit->military_formation == -1});
@@ -319,47 +331,43 @@ bool GrantUnitWithExperience::Remove() const { return false; }
 bool GrantUnitWithExperience::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a41b0
-bool AdjustCorpsArmyModifiedStrength::Initialize(bool is_corps, const std::string& domain_name, Id amount_q8) {
+bool AdjustCorpsArmyModifiedStrength::Initialize(bool is_corps, const std::string& domain_name, Simulation::UnitProgression::Id amount_q8) {
     corps = is_corps;
-    domain = NameToDomainType(initialization::MakeHash(domain_name.c_str()));
-    amount = player_effects::AsInt(amount_q8);
+    domain = Simulation::NameToDomainType(GameCore::Utilities::MakeHash(domain_name.c_str()));
+    amount = Simulation::PlayerEffects::AsInt(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23a42e0
-bool AdjustCorpsArmyModifiedStrength::Apply(GrantPlayer& player) const {
+bool AdjustCorpsArmyModifiedStrength::Apply(Simulation::Initialization::GrantPlayer& player) const {
     player.SetModifiedArmyCorpsStrength(domain == 2, corps, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a4310
-bool AdjustCorpsArmyModifiedStrength::Remove(GrantPlayer& player) const {
-    player.SetModifiedArmyCorpsStrength(domain == 2, corps, negate(amount));
+bool AdjustCorpsArmyModifiedStrength::Remove(Simulation::Initialization::GrantPlayer& player) const {
+    player.SetModifiedArmyCorpsStrength(domain == 2, corps, Simulation::UnitProgression::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d9800
-bool ChangeUnitOperationAvailable::Initialize(Id operation_type, bool is_available) {
+bool ChangeUnitOperationAvailable::Initialize(Simulation::UnitProgression::Id operation_type, bool is_available) {
     operation = operation_type;
     available = is_available;
     return true;
 }
 
 // Linux XP2 RVA 0x23d98a0
-bool ChangeUnitOperationAvailable::Apply(unit_operations::Disabled& disabled) const {
+bool ChangeUnitOperationAvailable::Apply(Simulation::UnitOperations::Disabled& disabled) const {
     disabled.SetOperationDisabled(operation, !available);
     return true;
 }
 
 // Linux XP2 RVA 0x23d98c0
-bool ChangeUnitOperationAvailable::Remove(unit_operations::Disabled& disabled) const {
+bool ChangeUnitOperationAvailable::Remove(Simulation::UnitOperations::Disabled& disabled) const {
     disabled.SetOperationDisabled(operation, available);
     return true;
 }
-
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
 
 // Linux XP2 RVA 0x23a4190
 const char* AdjustCorpsArmyModifiedStrength::GetTypeName() { return "EFFECT_ADJUST_CORPS_ARMY_MODIFIED_STRENGTH"; }
@@ -382,10 +390,6 @@ void AdjustCorpsArmyModifiedStrength::Construct() {
     ::xp2::unimplemented(0x257fe30);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x2349bb0
 const char* AdjustCorpsArmyPrereq::GetTypeName() { return "EFFECT_ADJUST_CORPS_ARMY_PREREQ"; }
 
@@ -407,10 +411,6 @@ void AdjustCorpsArmyPrereq::Construct() {
     ::xp2::unimplemented(0x247fda0);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x23553f0
 const char* AdjustUnitAttackExperienceModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_ATTACK_EXPERIENCE_MODIFIER"; }
 
@@ -431,10 +431,6 @@ void AdjustUnitAttackExperienceModifier::Construct() {
     */
     ::xp2::unimplemented(0x24b0be0);
 }
-
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
 
 // Linux XP2 RVA 0x2355890
 const char* AdjustUnitBuildCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_BUILD_CHARGES"; }
@@ -459,10 +455,6 @@ void AdjustUnitBuildCharges::Construct() {
     ::xp2::unimplemented(0x24b1c00);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x2357490
 const char* AdjustUnitExperienceLevel::GetTypeName() { return "EFFECT_ADJUST_UNIT_EXPERIENCE_LEVEL"; }
 
@@ -483,10 +475,6 @@ void AdjustUnitExperienceLevel::Construct() {
     */
     ::xp2::unimplemented(0x24b8250);
 }
-
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
 
 // Linux XP2 RVA 0x23575a0
 const char* AdjustUnitExperienceModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER"; }
@@ -509,10 +497,6 @@ void AdjustUnitExperienceModifier::Construct() {
     ::xp2::unimplemented(0x24b87b0);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x23596e0
 const char* AdjustUnitMilitaryFormation::GetTypeName() { return "EFFECT_ADJUST_UNIT_MILITARY_FORMATION"; }
 
@@ -533,10 +517,6 @@ void AdjustUnitMilitaryFormation::Construct() {
     */
     ::xp2::unimplemented(0x24c1380);
 }
-
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
 
 // Linux XP2 RVA 0x2359a70
 const char* AdjustUnitNWDeferredCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_NATURAL_WONDER_DEFERRED_CHARGES"; }
@@ -561,10 +541,6 @@ void AdjustUnitNWDeferredCharges::Construct() {
     ::xp2::unimplemented(0x24c2900);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x2359ec0
 const char* AdjustUnitOwner::GetTypeName() { return "EFFECT_ADJUST_UNIT_OWNER"; }
 
@@ -585,10 +561,6 @@ void AdjustUnitOwner::Construct() {
     */
     ::xp2::unimplemented(0x24c43e0);
 }
-
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
 
 // Linux XP2 RVA 0x235afa0
 const char* AdjustUnitRelicUponDeath::GetTypeName() { return "EFFECT_ADJUST_UNIT_RELIC_UPON_DEATH"; }
@@ -611,10 +583,6 @@ void AdjustUnitRelicUponDeath::Construct() {
     ::xp2::unimplemented(0x24c7570);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x23d97e0
 const char* ChangeUnitOperationAvailable::GetTypeName() { return "EFFECT_CHANGE_UNIT_OPERATION_AVAILABILITY"; }
 
@@ -636,10 +604,6 @@ void ChangeUnitOperationAvailable::Construct() {
     ::xp2::unimplemented(0x2617ef0);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x2369910
 const char* GrantAbility::GetTypeName() { return "EFFECT_GRANT_ABILITY"; }
 
@@ -660,10 +624,6 @@ void GrantAbility::Construct() {
     */
     ::xp2::unimplemented(0x24e19a0);
 }
-
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
 
 // Linux XP2 RVA 0x236c770
 const char* GrantPromotion::GetTypeName() { return "EFFECT_GRANT_PROMOTION"; }
@@ -702,10 +662,6 @@ void GrantPromotion::Construct() {
     ::xp2::unimplemented(0x24ecd10);
 }
 
-} // namespace c6::unit_progression
-
-namespace c6::unit_progression {
-
 // Linux XP2 RVA 0x236e8b0
 const char* GrantUnitWithExperience::GetTypeName() { return "EFFECT_GRANT_UNIT_WITH_EXPERIENCE"; }
 
@@ -739,4 +695,4 @@ void GrantUnitWithExperience::Construct() {
     ::xp2::unimplemented(0x24f1ff0);
 }
 
-} // namespace c6::unit_progression
+} // namespace GameEffects::Effects

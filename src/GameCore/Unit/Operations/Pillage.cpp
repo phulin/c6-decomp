@@ -9,8 +9,8 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::unit_pillage {
-namespace ops = skip_turn;
+namespace Simulation::UnitPillage {
+namespace ops = SkipTurn;
 
 namespace {
 Id whole(Id amount) { return Id(Hash(amount) << 8); }
@@ -26,13 +26,13 @@ const T& lookup(const std::map<Id, T>& entries, Id key) {
     return it == entries.end() ? empty : it->second;
 }
 
-bool enough(const movement::Unit& unit, Id cost) {
+bool enough(const Simulation::Movement::Unit& unit, Id cost) {
     return unit.GetMovesRemaining() >= whole(unit.GetMaxMoves()) ||
            unit.GetMovesRemaining() >= whole(cost);
 }
 } // namespace
 
-StartingUnit& World::Actor(const Manager& manager) const {
+GameCore::Unit::Instance& World::Actor(const GameCore::Unit::Operations::Manager& manager) const {
     auto& player = build.game.grants.players.at(manager.context.owner);
     auto& unit = player.units.at(manager.context.unit_id);
     if (&manager.operations != &unit.operations || &manager.unit != &player.movement.units.at(unit.id))
@@ -40,7 +40,7 @@ StartingUnit& World::Actor(const Manager& manager) const {
     return unit;
 }
 
-Record* World::Owner(const Plot& p) const {
+GameCore::City::Instance* World::Owner(const Plot& p) const {
     const auto& plot = build.yields.plots.at(p.index);
     auto player = build.game.players.find(plot.owner);
     if (player == build.game.players.end()) return nullptr;
@@ -53,7 +53,7 @@ const Plot* World::Resolve(std::optional<PlotCoord> coord) const {
     return coord ? build.yields.map.GetPlot(*coord) : nullptr;
 }
 
-const Modifiers& World::Effects(const StartingUnit& unit) const {
+const Modifiers& World::Effects(const GameCore::Unit::Instance& unit) const {
     static const Modifiers empty{};
     const auto& units = lookup(players, unit.owner).units;
     auto it = units.find(unit.id);
@@ -65,27 +65,27 @@ bool Modifiers::GetAdvancedPillaging() const {
     return advanced;
 }
 
-Id World::Cost(const StartingUnit& unit) const {
+Id World::Cost(const GameCore::Unit::Instance& unit) const {
     return Effects(unit).GetAdvancedPillaging() ? advanced_cost : movement_cost;
 }
 
-void World::Spend(const StartingUnit& unit) {
+void World::Spend(const GameCore::Unit::Instance& unit) {
     auto& grants = build.game.grants;
     grants.players.at(unit.owner).movement.ChangeUnitMovesRemaining(
         unit.id, whole(Id(0u - Hash(Cost(unit)))), grants.reports);
 }
 
-void World::Finish(const StartingUnit& unit) {
+void World::Finish(const GameCore::Unit::Instance& unit) {
     auto& grants = build.game.grants;
     grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
 }
 
 // Linux XP2 RVA 0x2be0aa0
-bool CanPillage(const movement::Unit& unit) {
-    return fortify::IsCombat(unit) && (!unit.embarked || unit.fight_while_embarked) && unit.domain != 1;
+bool CanPillage(const Simulation::Movement::Unit& unit) {
+    return Fortify::IsCombat(unit) && (!unit.embarked || unit.fight_while_embarked) && unit.domain != 1;
 }
 
-bool World::Hostile(const Manager& manager, const Plot& p) const {
+bool World::Hostile(const GameCore::Unit::Operations::Manager& manager, const Plot& p) const {
     const auto owner = build.yields.plots.at(p.index).owner;
     if (owner == -1) return true;
     if (!at_war(manager.context.owner, owner)) return false;
@@ -96,11 +96,11 @@ bool World::Hostile(const Manager& manager, const Plot& p) const {
 
 bool World::IsActiveCamp(Id improvement) const {
     const auto* caps = build.game.grants.game.capability_manager;
-    return (caps ? Clans::IsActive(*caps) : clans_active) &&
+    return (caps ? GameCore::Barbarian::ClansManager::IsActive(*caps) : clans_active) &&
            improvement == build.GetBarbarianCampImprovement();
 }
 
-bool World::Target(const Manager& manager, const Plot* p, bool xp2) const {
+bool World::Target(const GameCore::Unit::Operations::Manager& manager, const Plot* p, bool xp2) const {
     if (!p || !CanPillage(manager.unit)) return false;
     const auto& plot = build.yields.plots.at(p->index);
     if ((xp2 && plot.impassable) || !Hostile(manager, *p) || !manager.unit.CanMove()) return false;
@@ -110,15 +110,15 @@ bool World::Target(const Manager& manager, const Plot* p, bool xp2) const {
            plot.IsDistrictComplete() && !plot.IsDistrictPillaged();
 }
 
-bool World::Repairable(const Manager& manager, const Plot* p, bool xp2) const {
+bool World::Repairable(const GameCore::Unit::Operations::Manager& manager, const Plot* p, bool xp2) const {
     const auto& unit = Actor(manager);
-    if (!p || builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove()) return false;
+    if (!p || Builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove()) return false;
     const auto& plot = build.yields.plots.at(p->index);
     const Id type = plot.improvement;
     if (type == -1 || !plot.pillaged || (xp2 && build.tiles.at(p->index).flooded)) return false;
     if (Hash(type) < build.definitions.size()) {
         const auto& def = build.definitions[type];
-        if (def.mode == builder::Mode::ordinary && !def.units.empty()) {
+        if (def.mode == Builder::Mode::ordinary && !def.units.empty()) {
             const auto& restricted = lookup(repair_only, type);
             const auto& types = build.game.grants.types;
             Id i = 0;
@@ -201,13 +201,21 @@ void World::SetRoutePillaged(PlotCoord coord, bool value) {
     if (auto* p = Resolve(coord)) SetRoutePillaged(*p, value);
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da53c0
-Pillage::Pillage(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+Pillage::Pillage(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2da5c90
-Hash Pillage::GetOperationHash() { return 0x4885d724; }
+Simulation::UnitPillage::Hash Pillage::GetOperationHash() { return 0x4885d724; }
 
-bool World::PillageCheck(const Manager& manager, const Plot* p, bool xp2, bool visible_only,
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::UnitPillage {
+
+bool World::PillageCheck(const GameCore::Unit::Operations::Manager& manager, const Plot* p, bool xp2, bool visible_only,
                          Preview* preview) const {
     if (!Target(manager, p, xp2)) return false;
     if (visible_only) return true;
@@ -232,29 +240,33 @@ bool World::PillageCheck(const Manager& manager, const Plot* p, bool xp2, bool v
     return false;
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da53f0
-bool Pillage::BaseCanStart(const Manager& manager, std::optional<PlotCoord> coord, bool visible_only,
-                           Preview* preview) const {
+bool Pillage::BaseCanStart(const Manager& manager, std::optional<Simulation::PlotCoord> coord, bool visible_only,
+                           Simulation::UnitPillage::Preview* preview) const {
     return world.PillageCheck(manager, world.Resolve(coord), false, visible_only, preview);
 }
 
 // Local operation manager adapter without a result map.
-bool Pillage::CanStart(const Manager& manager, const ops::Operation&, std::optional<PlotCoord> coord,
+bool Pillage::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
                        bool visible_only) const {
     return BaseCanStart(manager, coord, visible_only);
 }
 
 // Linux XP2 RVA 0x2da5820
-void Pillage::Start(Manager& manager, const ops::Node&, ops::StartData& data) const {
+void Pillage::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = world.Actor(manager);
     const auto* p = world.Resolve(unit.operations.location);
     if (p) {
-        const Id improvement = world.build.yields.plots.at(p->index).improvement;
-        manager.Send({ops::EventType::started, hash, improvement});
+        const Simulation::UnitPillage::Id improvement = world.build.yields.plots.at(p->index).improvement;
+        manager.Send({Simulation::SkipTurn::EventType::started, hash, improvement});
         auto* stats = world.players.at(unit.owner).stats;
         if (!stats) throw std::logic_error("Pillage requires player stats");
         stats->ChangeNumPillagedTiles(1);
-        Id building = -1, district = -1;
+        Simulation::UnitPillage::Id building = -1, district = -1;
         if (improvement != -1) {
             world.SetImprovementPillaged(p, true, unit.owner);
         } else {
@@ -267,7 +279,7 @@ void Pillage::Start(Manager& manager, const ops::Node&, ops::StartData& data) co
             }
             building = world.first_pillagable_building(*city, *work);
             if (building != -1) {
-                const Id cost = world.production_cost(*city, building);
+                const Simulation::UnitPillage::Id cost = world.production_cost(*city, building);
                 city->buildings.SetPillaged(building, true, false, unit.owner, city->queue, cost);
             } else {
                 district = work->GetType();
@@ -289,33 +301,33 @@ void Pillage::Start(Manager& manager, const ops::Node&, ops::StartData& data) co
 }
 
 // Linux XP2 RVA 0x2daa280
-Repair::Repair(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+Repair::Repair(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2daa6e0
-Hash Repair::GetOperationHash() { return 0x08ca367f; }
+Simulation::UnitPillage::Hash Repair::GetOperationHash() { return 0x08ca367f; }
 
 // Linux XP2 RVA 0x2daa2b0
-bool Repair::BaseCanStart(const Manager& manager, std::optional<PlotCoord> coord) const {
+bool Repair::BaseCanStart(const Manager& manager, std::optional<Simulation::PlotCoord> coord) const {
     return world.Repairable(manager, world.Resolve(coord), false);
 }
 
-bool Repair::CanStart(const Manager& manager, const ops::Operation&, std::optional<PlotCoord> coord,
+bool Repair::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
                       bool) const {
     return BaseCanStart(manager, coord);
 }
 
 // Linux XP2 RVA 0x2daa430
-void Repair::Start(Manager& manager, const ops::Node&, ops::StartData& data) const {
+void Repair::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = world.Actor(manager);
     world.build.ReportObserver(manager, unit);
     const auto* p = world.Resolve(unit.operations.location);
-    const Id improvement = p ? world.build.yields.plots.at(p->index).improvement : -1;
+    const Simulation::UnitPillage::Id improvement = p ? world.build.yields.plots.at(p->index).improvement : -1;
     if (improvement != -1) {
-        manager.Send({ops::EventType::started, hash, improvement});
+        manager.Send({Simulation::SkipTurn::EventType::started, hash, improvement});
         world.SetImprovementPillaged(world.Resolve(unit.operations.location), false, -1);
         const auto* local = world.build.GetLocalPlayerVisibility();
         if (local && local->IsVisible(unit.operations.location))
-            manager.Send({ops::EventType(0x981a9186), 0x81e30c58});
+            manager.Send({Simulation::SkipTurn::EventType(0x981a9186), 0x81e30c58});
         world.Finish(unit);
         data.action = true;
     }
@@ -323,29 +335,29 @@ void Repair::Start(Manager& manager, const ops::Node&, ops::StartData& data) con
 }
 
 // Linux XP2 RVA 0x2da5ed0
-PillageRoute::PillageRoute(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+PillageRoute::PillageRoute(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2da61f0
-Hash PillageRoute::GetOperationHash() { return 0xcd8cd1ee; }
+Simulation::UnitPillage::Hash PillageRoute::GetOperationHash() { return 0xcd8cd1ee; }
 
 // Linux XP2 RVA 0x2da5f00
-bool PillageRoute::CanStart(const Manager& manager, const ops::Operation&, std::optional<PlotCoord> coord,
+bool PillageRoute::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
                             bool visible_only) const {
     const auto* p = world.Resolve(coord);
-    if (!p || !CanPillage(manager.unit) || !world.Hostile(manager, *p) ||
+    if (!p || !Simulation::UnitPillage::CanPillage(manager.unit) || !world.Hostile(manager, *p) ||
         world.build.yields.plots.at(p->index).GetDistrictType() != -1) return false;
-    const Id cost = world.Cost(world.Actor(manager));
+    const Simulation::UnitPillage::Id cost = world.Cost(world.Actor(manager));
     const auto& route = world.routes.at(p->index);
     return manager.unit.CanMove() && route.GetRouteType() != -1 && !route.IsRoutePillaged() &&
-           (visible_only || enough(manager.unit, cost));
+           (visible_only || Simulation::UnitPillage::enough(manager.unit, cost));
 }
 
 // Linux XP2 RVA 0x2da60e0
-void PillageRoute::Start(Manager& manager, const ops::Node&, ops::StartData& data) const {
+void PillageRoute::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = world.Actor(manager);
     const auto* p = manager.context.has_plot ? world.Resolve(unit.operations.location) : nullptr;
     if (p && world.routes.at(p->index).IsRoute()) {
-        manager.Send({ops::EventType::started, hash, world.routes.at(p->index).GetRouteType()});
+        manager.Send({Simulation::SkipTurn::EventType::started, hash, world.routes.at(p->index).GetRouteType()});
         world.SetRoutePillaged(unit.operations.location, true);
         world.Spend(unit);
         data.action = true;
@@ -354,34 +366,38 @@ void PillageRoute::Start(Manager& manager, const ops::Node&, ops::StartData& dat
 }
 
 // Linux XP2 RVA 0x2daa900
-RepairRoute::RepairRoute(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+RepairRoute::RepairRoute(Simulation::UnitPillage::World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2daaa50
-Hash RepairRoute::GetOperationHash() { return 0x0d9c021e; }
+Simulation::UnitPillage::Hash RepairRoute::GetOperationHash() { return 0x0d9c021e; }
 
 // Linux XP2 RVA 0x2daa930
-bool RepairRoute::CanStart(const Manager& manager, const ops::Operation&, std::optional<PlotCoord> coord,
+bool RepairRoute::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> coord,
                           bool) const {
     const auto* p = world.Resolve(coord);
     if (!p) return false;
     const auto& unit = world.Actor(manager);
     const auto& route = world.routes.at(p->index);
-    return builder::GetBuildCharges(unit) > 0 && !unit.IsGreatPerson() && manager.unit.CanMove() &&
+    return Simulation::Builder::GetBuildCharges(unit) > 0 && !unit.IsGreatPerson() && manager.unit.CanMove() &&
            route.IsRoute() && route.IsRoutePillaged();
 }
 
 // Linux XP2 RVA 0x2daa990
-void RepairRoute::Start(Manager& manager, const ops::Node&, ops::StartData& data) const {
+void RepairRoute::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = world.Actor(manager);
     const auto* p = world.Resolve(unit.operations.location);
     if (p && world.routes.at(p->index).IsRoute()) {
-        manager.Send({ops::EventType::started, hash, world.routes.at(p->index).GetRouteType()});
+        manager.Send({Simulation::SkipTurn::EventType::started, hash, world.routes.at(p->index).GetRouteType()});
         world.SetRoutePillaged(unit.operations.location, false);
         world.Finish(unit);
         data.action = true;
     }
     data.remove = true;
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::UnitPillage {
 
 // Linux XP2 RVA 0x21f1380
 Plunder NameToPlunderType(Hash hash) {
@@ -403,7 +419,7 @@ Plunder World::GetPlunderType(const Plot& p) const {
     return NameToPlunderType(reward.type);
 }
 
-Id World::Scale(const StartingUnit* unit, Id amount) const {
+Id World::Scale(const GameCore::Unit::Instance* unit, Id amount) const {
     const auto& grants = build.game.grants;
     if (unit && unit->owner != -1) {
         const auto& player = grants.players.at(unit->owner);
@@ -415,31 +431,31 @@ Id World::Scale(const StartingUnit* unit, Id amount) const {
 }
 
 // Linux XP2 RVA 0x2be0830
-Id World::CalculateImprovementPlunder(const StartingUnit* unit, Id type) const {
+Id World::CalculateImprovementPlunder(const GameCore::Unit::Instance* unit, Id type) const {
     if (Hash(type) >= build.yields.defs.improvements.size()) return 0;
     return Scale(unit, lookup(improvements, type).amount);
 }
 
 // Linux XP2 RVA 0x2be0760
-Id World::CalculateDistrictPlunder(const StartingUnit* unit, Id type) const {
+Id World::CalculateDistrictPlunder(const GameCore::Unit::Instance* unit, Id type) const {
     if (Hash(type) >= build.yields.defs.districts.size()) return 0;
     return Scale(unit, lookup(districts, type).amount);
 }
 
 // Linux XP2 RVA 0x2be0900
-Id World::CalculateAdditionalDistrictPlunder(const StartingUnit* unit, Id district, Id amount) const {
+Id World::CalculateAdditionalDistrictPlunder(const GameCore::Unit::Instance* unit, Id district, Id amount) const {
     if (Hash(district) >= build.yields.defs.districts.size()) return 0;
     return Scale(unit, amount);
 }
 
 // Linux XP2 RVA 0x2be09d0
-Id World::CalculateAdditionalPlunder(const StartingUnit* unit, Id improvement, Id amount) const {
+Id World::CalculateAdditionalPlunder(const GameCore::Unit::Instance* unit, Id improvement, Id amount) const {
     if (Hash(improvement) >= build.yields.defs.improvements.size()) return 0;
     return Scale(unit, amount);
 }
 
 // Linux XP2 RVA 0x28df210
-Id World::GetPlunderAmount(const StartingUnit& unit, const Plot& p, bool scaled) const {
+Id World::GetPlunderAmount(const GameCore::Unit::Instance& unit, const Plot& p, bool scaled) const {
     const auto& plot = build.yields.plots.at(p.index);
     const auto& player = lookup(players, unit.owner);
     const Id district = plot.GetDistrictType();
@@ -480,7 +496,7 @@ std::vector<Id> Player::GetAdditionalPillagingAmountDistrict(Id type, Plunder ki
 }
 
 // Linux XP2 RVA 0x28df340
-Id World::GetAdditionalPlunderAmounts(const StartingUnit* unit, const Plot& p, bool scaled,
+Id World::GetAdditionalPlunderAmounts(const GameCore::Unit::Instance* unit, const Plot& p, bool scaled,
                                       Plunder kind) const {
     if (!unit || unit->owner == -1) return 0;
     const auto& plot = build.yields.plots.at(p.index);
@@ -498,7 +514,7 @@ Id World::GetAdditionalPlunderAmounts(const StartingUnit* unit, const Plot& p, b
 }
 
 // Linux XP2 RVA 0x28df520
-void World::ExecutePostPillageEffects(StartingUnit* unit, PlotCoord coord) {
+void World::ExecutePostPillageEffects(GameCore::Unit::Instance* unit, PlotCoord coord) {
     if (!unit || !coord.IsValid() || unit->owner == -1) return;
     const auto* p = Resolve(coord);
     auto* city = p ? Owner(*p) : nullptr;
@@ -523,7 +539,7 @@ void World::ExecutePostPillageEffects(StartingUnit* unit, PlotCoord coord) {
 }
 
 // Linux XP2 RVA 0x28de530
-void World::AwardPlunder(StartingUnit& unit, const Plot& p) {
+void World::AwardPlunder(GameCore::Unit::Instance& unit, const Plot& p) {
     auto& grants = build.game.grants;
     const auto& plot = build.yields.plots.at(p.index);
     const Id district = plot.GetDistrictType(), improvement = plot.improvement;
@@ -555,61 +571,57 @@ void World::AwardPlunder(StartingUnit& unit, const Plot& p) {
     }
 }
 
-} // namespace c6::unit_pillage
+} // namespace Simulation::UnitPillage
 
-namespace c6 {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da5db0
-unit_operations::PillageParameters* unit_pillage::Pillage::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::PillageParameters*>(parameters);
+Simulation::UnitOperations::PillageParameters* Pillage::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<Simulation::UnitOperations::PillageParameters*>(parameters);
 }
 
 // Linux XP2 RVA 0x2da5dc0
-const unit_operations::PillageParameters* unit_pillage::Pillage::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::PillageParameters*>(parameters);
+const Simulation::UnitOperations::PillageParameters* Pillage::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const Simulation::UnitOperations::PillageParameters*>(parameters);
 }
 
 // Linux XP2 RVA 0x2daa7e0
-unit_operations::RepairParameters* unit_pillage::Repair::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::RepairParameters*>(parameters);
+Simulation::UnitOperations::RepairParameters* Repair::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<Simulation::UnitOperations::RepairParameters*>(parameters);
 }
 
 // Linux XP2 RVA 0x2daa7f0
-const unit_operations::RepairParameters* unit_pillage::Repair::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::RepairParameters*>(parameters);
+const Simulation::UnitOperations::RepairParameters* Repair::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const Simulation::UnitOperations::RepairParameters*>(parameters);
 }
 
-}  // namespace c6
-
-namespace c6::unit_pillage {
-
 // Linux XP2 RVA 0x2da51e0
-bool Pillage::Register(unit_operations::Registry& registry, World& world) {
+bool Pillage::Register(Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::World& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2da5210
-std::unique_ptr<Pillage> Pillage::Create(World& world) {
+std::unique_ptr<Pillage> Pillage::Create(Simulation::UnitPillage::World& world) {
     return std::make_unique<Pillage>(world);
 }
 
 // Linux XP2 RVA 0x2da5250
-Id Pillage::GetOperationType(const ops::Context& context) {
+Simulation::UnitPillage::Id Pillage::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2da5bb0
-Id Pillage::GetRequestImprovementType(std::shared_ptr<ops::Parameters> parameters) {
+Simulation::UnitPillage::Id Pillage::GetRequestImprovementType(std::shared_ptr<Simulation::SkipTurn::Parameters> parameters) {
     return parameters ? GetParameters(parameters.get())->improvement : -1;
 }
 
 // Linux XP2 RVA 0x2da5bd0
-void Pillage::SetAsRequestImprovementType(std::shared_ptr<ops::Parameters> parameters, Id improvement) {
+void Pillage::SetAsRequestImprovementType(std::shared_ptr<Simulation::SkipTurn::Parameters> parameters, Simulation::UnitPillage::Id improvement) {
     if (parameters) EditParameters(parameters.get())->improvement = improvement;
 }
 
 // Linux XP2 RVA 0x2da5c70
-ops::Request Pillage::MakeRequest(const ops::Context& context) {
+Simulation::SkipTurn::Request Pillage::MakeRequest(const Simulation::SkipTurn::Context& context) {
     return {{GetOperationType(context)}};
 }
 
@@ -617,7 +629,7 @@ ops::Request Pillage::MakeRequest(const ops::Context& context) {
 Pillage::~Pillage() = default;
 
 // Linux XP2 RVA 0x2da5ea0
-Id PillageRoute::GetOperationType(const ops::Context& context) {
+Simulation::UnitPillage::Id PillageRoute::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
@@ -625,22 +637,22 @@ Id PillageRoute::GetOperationType(const ops::Context& context) {
 PillageRoute::~PillageRoute() = default;
 
 // Linux XP2 RVA 0x2daa0c0
-bool Repair::Register(unit_operations::Registry& registry, World& world) {
+bool Repair::Register(Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::World& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2daa0f0
-std::unique_ptr<Repair> Repair::Create(World& world) {
+std::unique_ptr<Repair> Repair::Create(Simulation::UnitPillage::World& world) {
     return std::make_unique<Repair>(world);
 }
 
 // Linux XP2 RVA 0x2daa130
-Id Repair::GetOperationType(const ops::Context& context) {
+Simulation::UnitPillage::Id Repair::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2daa590
-bool Repair::MakeRequest(const unit_operations::Registry& registry, Id improvement, ops::Request& out) {
+bool Repair::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::UnitPillage::Id improvement, Simulation::SkipTurn::Request& out) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     out.runtime_id = handler->GetType();
@@ -653,19 +665,19 @@ bool Repair::MakeRequest(const unit_operations::Registry& registry, Id improveme
 Repair::~Repair() = default;
 
 // Linux XP2 RVA 0x2daa8d0
-Id RepairRoute::GetOperationType(const ops::Context& context) {
+Simulation::UnitPillage::Id RepairRoute::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2daaa60
 RepairRoute::~RepairRoute() = default;
 
-} // namespace c6::unit_pillage
+} // namespace GameCore::Unit::Operations
 
-namespace c6::unit_operations {
+namespace Simulation::UnitOperations {
 
 // Linux XP2 RVA 0x2da5ce0
-PillageParameters::PillageParameters(const builder::World& world) : definitions{world} {}
+PillageParameters::PillageParameters(const GameCore::Map::Improvement::Builder& world) : definitions{world} {}
 
 // Linux XP2 RVA 0x2da5360
 std::string PillageParameters::toString() const {
@@ -680,7 +692,7 @@ std::string PillageParameters::toString() const {
 PillageParameters::~PillageParameters() = default;
 
 // Linux XP2 RVA 0x2daa710
-RepairParameters::RepairParameters(const builder::World& world) : definitions{world} {
+RepairParameters::RepairParameters(const GameCore::Map::Improvement::Builder& world) : definitions{world} {
     improvement = -1;
 }
 
@@ -696,4 +708,4 @@ std::string RepairParameters::toString() const {
 // Linux XP2 RVA 0x2daa7a0
 RepairParameters::~RepairParameters() = default;
 
-} // namespace c6::unit_operations
+} // namespace Simulation::UnitOperations

@@ -15,29 +15,44 @@
 #include <string>
 #include <vector>
 
-namespace c6 {
-class Random;
-namespace world { struct RandomEvents; }
-namespace random_events { struct Manager; }
-namespace terrain { struct Builder; }
-namespace disaster_damage { struct Manager; }
+namespace GameCore { class Random; }
+namespace Simulation::World { struct RandomEvents; }
+namespace Simulation::RandomEvents { struct Manager; }
+namespace GameCore::Map::Terrain { struct Builder; }
+namespace GameCore::Game { struct RandomEvents; }
 
-namespace map_turn {
+namespace Simulation {
+
+namespace MapTurn {
 using Id = std::int32_t;
-struct RiverManager;
+}
+}
+
+namespace GameCore::Map::River { struct Manager; }
+
+namespace Simulation {
+
+namespace MapTurn {
 enum class RiverDirection : Id { northeast, east, southeast, southwest, west, northwest };
 
 struct FloodSettings {
-    const world::RandomEvents& world;
-    const random_events::Manager& events;
+    const World::RandomEvents& world;
+    const Simulation::RandomEvents::Manager& events;
     Id realism;
 };
 
-} // namespace map_turn
+} // namespace MapTurn
 
-namespace plot_yield {
+namespace PlotYield {
 using Index = std::int32_t;
-struct Rules;
+}
+}
+
+namespace GameCore::Map::Improvement { struct Yields; }
+
+namespace Simulation {
+
+namespace PlotYield {
 
 struct Flood {
     Index start, duration, severity;
@@ -45,64 +60,69 @@ struct Flood {
     bool operator==(const Flood&) const = default;
 };
 
-struct River {
-    River();
-    River(Index type, std::vector<Index> plains = {}, std::vector<Flood> floods = {},
-          std::vector<PlotCoord> edges = {});
-    Index type = -1;
-    std::vector<Index> floodplains{};
-    std::vector<Flood> floods{};
-    std::vector<PlotCoord> edges{}; // Pair of plot indices for each river edge.
+}
+}
 
-    Index id = -1;
-    std::vector<Index> plots{};
+namespace GameCore::Map::River {
+
+struct Instance {
+    Instance();
+    Instance(Simulation::PlotYield::Index type, std::vector<Simulation::PlotYield::Index> plains = {}, std::vector<Simulation::PlotYield::Flood> floods = {},
+          std::vector<Simulation::PlotCoord> edges = {});
+    Simulation::PlotYield::Index type = -1;
+    std::vector<Simulation::PlotYield::Index> floodplains{};
+    std::vector<Simulation::PlotYield::Flood> floods{};
+    std::vector<Simulation::PlotCoord> edges{}; // Pair of plot indices for each river edge.
+
+    Simulation::PlotYield::Index id = -1;
+    std::vector<Simulation::PlotYield::Index> plots{};
     std::uint32_t discovering_civ = 0;
     std::string custom_name{};
-    std::vector<Index> periods_q8{}, chances_q8{};
+    std::vector<Simulation::PlotYield::Index> periods_q8{}, chances_q8{};
 
-    [[nodiscard]] Index GetID() const;
-    [[nodiscard]] Index GetType() const;
-    [[nodiscard]] Index GetFloods(Index severity) const;
-    [[nodiscard]] Index GetNumFloods() const;
+    [[nodiscard]] Simulation::PlotYield::Index GetID() const;
+    [[nodiscard]] Simulation::PlotYield::Index GetType() const;
+    [[nodiscard]] Simulation::PlotYield::Index GetFloods(Simulation::PlotYield::Index severity) const;
+    [[nodiscard]] Simulation::PlotYield::Index GetNumFloods() const;
     [[nodiscard]] bool IsFloodable() const;
-    [[nodiscard]] bool IsPlotInFloodplain(Index plot) const;
-    [[nodiscard]] bool IsFlooded(Index turn, Flood* out = nullptr) const;
-    void SetFlooded(const Flood& flood, const map_turn::RiverManager& manager);
-    void DoTurn(Index turn, const map_turn::RiverManager& manager);
+    [[nodiscard]] bool IsPlotInFloodplain(Simulation::PlotYield::Index plot) const;
+    [[nodiscard]] bool IsFlooded(Simulation::PlotYield::Index turn, Simulation::PlotYield::Flood* out = nullptr) const;
+    void SetFlooded(const Simulation::PlotYield::Flood& flood, const Manager& manager);
+    void DoTurn(Simulation::PlotYield::Index turn, const Manager& manager);
 
     [[nodiscard]] std::uint32_t GetDiscoveringCiv() const;
     [[nodiscard]] const std::string& GetCustomName() const;
-    void SetType(Index);
+    void SetType(Simulation::PlotYield::Index);
     void SetDiscoveringCiv(std::uint32_t);
     void SetCustomName(const std::string&);
 
-    [[nodiscard]] const std::vector<Index>& GetPlots() const;
-    [[nodiscard]] const std::vector<PlotCoord>& GetEdges() const;
-    [[nodiscard]] const std::vector<Index>& GetFloodplains() const;
-    [[nodiscard]] const std::vector<Index>& GetFloodPeriods() const;
-    [[nodiscard]] bool IsPlotFloodable(Index) const;
-    void StoreRiverFloodingData(const map_turn::FloodSettings&);
+    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetPlots() const;
+    [[nodiscard]] const std::vector<Simulation::PlotCoord>& GetEdges() const;
+    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetFloodplains() const;
+    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetFloodPeriods() const;
+    [[nodiscard]] bool IsPlotFloodable(Simulation::PlotYield::Index) const;
+    void StoreRiverFloodingData(const Simulation::MapTurn::FloodSettings&);
 
-    using Direction = map_turn::RiverDirection;
-    using Manager = map_turn::RiverManager;
-    [[nodiscard]] bool IsPlotInRiver(Index plot, const Manager&) const;
-    [[nodiscard]] bool ValidatePlotInRiver(Index plot) const;
-    [[nodiscard]] bool IsEdgeInRiver(Index plot, Direction, const Manager&) const;
-    [[nodiscard]] bool IsEdgeInRiver(Index first, Index second, const Manager&) const;
-    [[nodiscard]] Index GetRiverEdgeIndex(Index plot, Direction, const Manager&) const;
-    [[nodiscard]] Index GetRiverEdgeIndex(Index first, Index second, const Manager&) const;
-    bool InsertEdge(Index plot, Direction, Index position, const Manager&);
-    bool InsertEdge(Index first, Index second, Index position, const Manager&);
-    bool RemoveEdge(Index first, Index second);
-    bool RemoveEdge(Index plot, Direction, const Map&);
-    bool AddPlot(Index);
-    bool RemovePlot(Index);
+    using Direction = Simulation::MapTurn::RiverDirection;
+    using Manager = GameCore::Map::River::Manager;
+    [[nodiscard]] bool IsPlotInRiver(Simulation::PlotYield::Index plot, const Manager&) const;
+    [[nodiscard]] bool ValidatePlotInRiver(Simulation::PlotYield::Index plot) const;
+    [[nodiscard]] bool IsEdgeInRiver(Simulation::PlotYield::Index plot, Direction, const Manager&) const;
+    [[nodiscard]] bool IsEdgeInRiver(Simulation::PlotYield::Index first, Simulation::PlotYield::Index second, const Manager&) const;
+    [[nodiscard]] Simulation::PlotYield::Index GetRiverEdgeIndex(Simulation::PlotYield::Index plot, Direction, const Manager&) const;
+    [[nodiscard]] Simulation::PlotYield::Index GetRiverEdgeIndex(Simulation::PlotYield::Index first, Simulation::PlotYield::Index second, const Manager&) const;
+    bool InsertEdge(Simulation::PlotYield::Index plot, Direction, Simulation::PlotYield::Index position, const Manager&);
+    bool InsertEdge(Simulation::PlotYield::Index first, Simulation::PlotYield::Index second, Simulation::PlotYield::Index position, const Manager&);
+    bool RemoveEdge(Simulation::PlotYield::Index first, Simulation::PlotYield::Index second);
+    bool RemoveEdge(Simulation::PlotYield::Index plot, Direction, const GameCore::Map::IInstance&);
+    bool AddPlot(Simulation::PlotYield::Index);
+    bool RemovePlot(Simulation::PlotYield::Index);
     void RebuildPlotList();
 
 public:
-    [[nodiscard]] const std::vector<Index>& GetRiverFloodplains() const;
-    [[nodiscard]] Index GetEdgeCount() const;
-    [[nodiscard]] std::vector<Index>& EditPlots();
+    [[nodiscard]] const std::vector<Simulation::PlotYield::Index>& GetRiverFloodplains() const;
+    [[nodiscard]] Simulation::PlotYield::Index GetEdgeCount() const;
+    [[nodiscard]] std::vector<Simulation::PlotYield::Index>& EditPlots();
     // XP2 declaration 0x2de3ee0
     void Write(Serialization::OStream & kSaveTo) const;
     // XP2 declaration 0x2de3fa0
@@ -114,9 +134,11 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace plot_yield
+} // namespace GameCore::Map::River
 
-namespace map_turn {
+namespace Simulation {
+
+namespace MapTurn {
 
 struct Report {
     enum class Type : std::uint32_t { eruption = 0x280f6a6f, flood = 0x1c8fa8d7 };
@@ -135,7 +157,7 @@ struct Reports {
 };
 
 // Nonempty uniform candidate list in definition order.
-Id choose_river_at_random(std::span<const Id> choices, Random& gameplay);
+Id choose_river_at_random(std::span<const Id> choices, GameCore::Random& gameplay);
 
 struct RiverNames {
     struct Link {
@@ -157,54 +179,59 @@ struct Prevention {
     bool prevents_floods;
 };
 
+}
+}
+
+namespace GameCore::Map::River {
+
 struct RiverDataModel {
     RiverDataModel();
-    explicit RiverDataModel(std::vector<plot_yield::River*>, std::vector<std::vector<Id>> ids = {});
+    explicit RiverDataModel(std::vector<Instance*>, std::vector<std::vector<Simulation::MapTurn::Id>> ids = {});
     // Instances created by AddRiver have stable addresses. Fixtures can also bind borrowed rows.
-    std::vector<plot_yield::River*> rivers{};
-    std::vector<std::vector<Id>> plot_river_ids{}, floodplain_river_ids{};
-    Id next_id = 0; // Reset advances the first generated ID to one.
-    std::vector<std::unique_ptr<plot_yield::River>> owned{};
+    std::vector<Instance*> rivers{};
+    std::vector<std::vector<Simulation::MapTurn::Id>> plot_river_ids{}, floodplain_river_ids{};
+    Simulation::MapTurn::Id next_id = 0; // Reset advances the first generated ID to one.
+    std::vector<std::unique_ptr<Instance>> owned{};
 
     void Initialize();
     void ClearRivers();
     [[nodiscard]] std::uint32_t GetNumRivers() const;
-    [[nodiscard]] Id GetNumFloodableRivers() const;
-    [[nodiscard]] Id GetRiverTypeAtIndex(std::uint32_t) const;
-    [[nodiscard]] Id GetRiverIDAtIndex(std::uint32_t) const;
-    [[nodiscard]] Id GetRiverIndexByID(Id) const;
-    [[nodiscard]] const plot_yield::River* GetRiverByIndex(std::uint32_t) const;
-    [[nodiscard]] plot_yield::River* EditRiverByIndex(std::uint32_t);
-    [[nodiscard]] plot_yield::River* EditRiverByID(Id);
-    [[nodiscard]] const std::vector<Id>& GetRiverIDs(Id plot) const;
-    [[nodiscard]] Id GetRiverIDAtEdge(Id plot, RiverDirection, const RiverManager&) const;
-    [[nodiscard]] const plot_yield::River* GetRiverAtEdge(Id plot, RiverDirection, const RiverManager&) const;
-    [[nodiscard]] plot_yield::River* EditRiverAtEdge(Id plot, RiverDirection, const RiverManager&);
-    [[nodiscard]] const std::vector<PlotCoord>* GetRiverEdges(Id type) const;
-    [[nodiscard]] const std::vector<PlotCoord>* GetRiverEdgesAtIndex(std::uint32_t) const;
-    [[nodiscard]] const std::vector<Id>* GetRiverPlotsAtIndex(std::uint32_t) const;
-    [[nodiscard]] const std::vector<Id>* GetFloodplainPlots(Id type) const;
-    [[nodiscard]] const std::vector<Id>* GetFloodplainPlotsAtIndex(std::uint32_t) const;
-    [[nodiscard]] bool IsRiverInGame(Id type) const;
-    [[nodiscard]] std::string GetRiverName(Id type, const RiverNames&) const;
-    [[nodiscard]] std::string GetRiverNameString(Id plot, const RiverNames&,
+    [[nodiscard]] Simulation::MapTurn::Id GetNumFloodableRivers() const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverTypeAtIndex(std::uint32_t) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverIDAtIndex(std::uint32_t) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverIndexByID(Simulation::MapTurn::Id) const;
+    [[nodiscard]] const Instance* GetRiverByIndex(std::uint32_t) const;
+    [[nodiscard]] Instance* EditRiverByIndex(std::uint32_t);
+    [[nodiscard]] Instance* EditRiverByID(Simulation::MapTurn::Id);
+    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>& GetRiverIDs(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverIDAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, const Manager&) const;
+    [[nodiscard]] const Instance* GetRiverAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, const Manager&) const;
+    [[nodiscard]] Instance* EditRiverAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, const Manager&);
+    [[nodiscard]] const std::vector<Simulation::PlotCoord>* GetRiverEdges(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] const std::vector<Simulation::PlotCoord>* GetRiverEdgesAtIndex(std::uint32_t) const;
+    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>* GetRiverPlotsAtIndex(std::uint32_t) const;
+    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>* GetFloodplainPlots(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>* GetFloodplainPlotsAtIndex(std::uint32_t) const;
+    [[nodiscard]] bool IsRiverInGame(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] std::string GetRiverName(Simulation::MapTurn::Id type, const Simulation::MapTurn::RiverNames&) const;
+    [[nodiscard]] std::string GetRiverNameString(Simulation::MapTurn::Id plot, const Simulation::MapTurn::RiverNames&,
         const std::function<std::string(const std::string&, const std::string&)>& combine) const;
-    [[nodiscard]] bool IsPlotFloodable(Id plot) const;
-    [[nodiscard]] Id GetFloodPeriod(Id plot, Id minimum_severity) const; // Q8
-    [[nodiscard]] bool HasWonderOnFloodplain(const plot_yield::Rules&, Id building, Id river,
-        bool operational, Id player, Id& owner) const;
-    [[nodiscard]] const plot_yield::River* GetRiverByID(Id id) const;
-    [[nodiscard]] std::vector<Id> GetRiverTypes(Id plot) const;
-    [[nodiscard]] const plot_yield::River* GetRiver(Id type) const;
-    [[nodiscard]] PlotCoord GetFloodplainLocation(Id type, const Map& map) const;
-    [[nodiscard]] Id GetNumFloods() const;
-    [[nodiscard]] const plot_yield::River* GetRiverInstanceForFloodplain(Id plot) const;
-    [[nodiscard]] Id GetRiverForFloodplain(Id plot) const;
-    [[nodiscard]] bool CanBeFlooded(Id plot) const;
-    [[nodiscard]] Id GetRiverEdgesAtPlot(Id plot) const;
-    [[nodiscard]] bool HasDistrictOnFloodplain(const plot_yield::Rules&, Id district, Id river,
-        bool operational, Id player, Id& owner) const;
-    [[nodiscard]] bool IsFlooded(Id plot, Id turn, plot_yield::Flood* out = nullptr) const;
+    [[nodiscard]] bool IsPlotFloodable(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetFloodPeriod(Simulation::MapTurn::Id plot, Simulation::MapTurn::Id minimum_severity) const; // Q8
+    [[nodiscard]] bool HasWonderOnFloodplain(const GameCore::Map::Improvement::Yields&, Simulation::MapTurn::Id building, Simulation::MapTurn::Id river,
+        bool operational, Simulation::MapTurn::Id player, Simulation::MapTurn::Id& owner) const;
+    [[nodiscard]] const Instance* GetRiverByID(Simulation::MapTurn::Id id) const;
+    [[nodiscard]] std::vector<Simulation::MapTurn::Id> GetRiverTypes(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] const Instance* GetRiver(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] Simulation::PlotCoord GetFloodplainLocation(Simulation::MapTurn::Id type, const GameCore::Map::IInstance& map) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetNumFloods() const;
+    [[nodiscard]] const Instance* GetRiverInstanceForFloodplain(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverForFloodplain(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] bool CanBeFlooded(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverEdgesAtPlot(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] bool HasDistrictOnFloodplain(const GameCore::Map::Improvement::Yields&, Simulation::MapTurn::Id district, Simulation::MapTurn::Id river,
+        bool operational, Simulation::MapTurn::Id player, Simulation::MapTurn::Id& owner) const;
+    [[nodiscard]] bool IsFlooded(Simulation::MapTurn::Id plot, Simulation::MapTurn::Id turn, Simulation::PlotYield::Flood* out = nullptr) const;
 
 public:
     // XP2 declaration 0x2de4d20
@@ -212,97 +239,97 @@ public:
     void Destruct();
 };
 
-struct RiverManager : RiverDataModel {
-    static void RegisterComponent(components::Map&, const char*, components::MapFactory);
-    [[nodiscard]] static const RiverManager* Get(const components::Game&);
-    [[nodiscard]] static RiverManager* Edit(components::Game&);
-    explicit RiverManager(const plot_yield::Rules&, std::vector<plot_yield::River*> initial = {});
+struct Manager : RiverDataModel {
+    static void RegisterComponent(Simulation::Components::Map&, const char*, Simulation::Components::MapFactory);
+    [[nodiscard]] static const Manager* Get(const Simulation::Components::Game&);
+    [[nodiscard]] static Manager* Edit(Simulation::Components::Game&);
+    explicit Manager(const GameCore::Map::Improvement::Yields&, std::vector<Instance*> initial = {});
 
-    const plot_yield::Rules& rules;
-    Reports reports{};
+    const GameCore::Map::Improvement::Yields& rules;
+    Simulation::MapTurn::Reports reports{};
     bool generating = false;
-    const Map* parent;
-    RiverNames names{};
+    const GameCore::Map::IInstance* parent;
+    Simulation::MapTurn::RiverNames names{};
     std::vector<std::uint32_t> floodplain_features{}; // Feature hashes in Feature_Floodplain.
-    std::vector<Prevention> districts{}, buildings{};
+    std::vector<Simulation::MapTurn::Prevention> districts{}, buildings{};
 
-    void Initialize(const Map*);
+    void Initialize(const GameCore::Map::IInstance*);
     void Uninitialize();
     void Reset();
-    [[nodiscard]] const Map* GetParent() const;
+    [[nodiscard]] const GameCore::Map::IInstance* GetParent() const;
     [[nodiscard]] const RiverDataModel& GetRiverModel() const;
     // Linux XP2 RVA 0x2a13640
-    [[nodiscard]] const plot_yield::River* GetRiverInstanceForFloodplain(Id plot) const {
+    [[nodiscard]] const Instance* GetRiverInstanceForFloodplain(Simulation::MapTurn::Id plot) const {
         return GetRiverModel().GetRiverInstanceForFloodplain(plot);
     }
     [[nodiscard]] RiverDataModel& EditRiverModel();
     [[nodiscard]] std::uint32_t GetNumRivers() const;
-    [[nodiscard]] Id GetNumFloodableRivers() const;
-    [[nodiscard]] const plot_yield::River* GetRiverByIndex(std::uint32_t) const;
-    [[nodiscard]] plot_yield::River* EditRiverByID(Id);
-    [[nodiscard]] const std::vector<Id>& GetRiverIDs(Id plot) const;
-    [[nodiscard]] bool IsPlotInRiverID(Id id, Id plot) const;
-    [[nodiscard]] Id GetRiverIDAtEdge(Id plot, RiverDirection) const;
-    [[nodiscard]] const plot_yield::River* GetRiverAtEdge(Id plot, RiverDirection) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetNumFloodableRivers() const;
+    [[nodiscard]] const Instance* GetRiverByIndex(std::uint32_t) const;
+    [[nodiscard]] Instance* EditRiverByID(Simulation::MapTurn::Id);
+    [[nodiscard]] const std::vector<Simulation::MapTurn::Id>& GetRiverIDs(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] bool IsPlotInRiverID(Simulation::MapTurn::Id id, Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverIDAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection) const;
+    [[nodiscard]] const Instance* GetRiverAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection) const;
     void InitializeModel();
-    plot_yield::River* AddRiver(Id id);
-    plot_yield::River* AppendRiver();
-    bool RemoveRiver(Id id);
-    void InsertRiverEdge(Id first, Id second, Id id, Id position);
-    void InsertRiverEdge(Id plot, RiverDirection, Id id, Id position);
-    void InsertRiverEdge(PlotCoord first, PlotCoord second, Id id, Id position);
-    void AddRiverEdge(Id first, Id second, Id id);
-    void AddRiverEdge(Id plot, RiverDirection, Id id);
-    void AddRiverEdge(PlotCoord first, PlotCoord second, Id id);
-    void AddRiverEdge(PlotCoord plot, RiverDirection, Id id);
-    void RemoveRiverEdge(Id first, Id second, Id id);
-    void RemoveRiverEdge(Id plot, RiverDirection, Id id);
-    void RemoveRiverEdge(PlotCoord first, PlotCoord second, Id id);
+    Instance* AddRiver(Simulation::MapTurn::Id id);
+    Instance* AppendRiver();
+    bool RemoveRiver(Simulation::MapTurn::Id id);
+    void InsertRiverEdge(Simulation::MapTurn::Id first, Simulation::MapTurn::Id second, Simulation::MapTurn::Id id, Simulation::MapTurn::Id position);
+    void InsertRiverEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, Simulation::MapTurn::Id id, Simulation::MapTurn::Id position);
+    void InsertRiverEdge(Simulation::PlotCoord first, Simulation::PlotCoord second, Simulation::MapTurn::Id id, Simulation::MapTurn::Id position);
+    void AddRiverEdge(Simulation::MapTurn::Id first, Simulation::MapTurn::Id second, Simulation::MapTurn::Id id);
+    void AddRiverEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, Simulation::MapTurn::Id id);
+    void AddRiverEdge(Simulation::PlotCoord first, Simulation::PlotCoord second, Simulation::MapTurn::Id id);
+    void AddRiverEdge(Simulation::PlotCoord plot, Simulation::MapTurn::RiverDirection, Simulation::MapTurn::Id id);
+    void RemoveRiverEdge(Simulation::MapTurn::Id first, Simulation::MapTurn::Id second, Simulation::MapTurn::Id id);
+    void RemoveRiverEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection, Simulation::MapTurn::Id id);
+    void RemoveRiverEdge(Simulation::PlotCoord first, Simulation::PlotCoord second, Simulation::MapTurn::Id id);
 
-    [[nodiscard]] bool IsRiverInGame(Id type) const;
-    [[nodiscard]] std::string GetRiverName(Id type) const;
-    Id ChooseRiverName(std::uint32_t civilization, Random& gameplay) const;
-    void DiscoverRiver(Id plot, std::uint32_t civilization, Random& gameplay);
+    [[nodiscard]] bool IsRiverInGame(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] std::string GetRiverName(Simulation::MapTurn::Id type) const;
+    Simulation::MapTurn::Id ChooseRiverName(std::uint32_t civilization, GameCore::Random& gameplay) const;
+    void DiscoverRiver(Simulation::MapTurn::Id plot, std::uint32_t civilization, GameCore::Random& gameplay);
 
-    [[nodiscard]] Id GetValidFloodplain(Id plot, const terrain::Builder&) const;
-    [[nodiscard]] std::vector<Id> GenerateOneFloodplain(const plot_yield::River&, bool reverse,
-        Id minimum, Id maximum, const terrain::Builder&) const;
-    void GenerateFloodplains(bool reverse, Id minimum, Id maximum, std::vector<Id>* output,
-        terrain::Builder&, const FloodSettings&);
-    [[nodiscard]] Id HasFloodplainFeature(Id plot) const;
-    bool FindFloodplain(const plot_yield::River&, std::vector<Id>& output) const;
-    void RestoreFloodplains(const FloodSettings&);
-    void OnPostWorldBuilderMapLoad(const FloodSettings&);
-    [[nodiscard]] Id GetFloodPreventionDistrict() const;
-    [[nodiscard]] Id GetFloodPreventionBuilding() const;
-    [[nodiscard]] bool HasWonderOnFloodplain(Id building, Id river, bool operational, Id player, Id& owner) const;
-    [[nodiscard]] bool IsFloodplainRevealed(Id type, Id player,
-        const std::function<bool(Id, Id)>& is_revealed) const;
-    [[nodiscard]] bool AvoidsRandomEvent(Id plot, Id event,
-        const std::function<bool(Id, Id)>& model_avoids) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetValidFloodplain(Simulation::MapTurn::Id plot, const GameCore::Map::Terrain::Builder&) const;
+    [[nodiscard]] std::vector<Simulation::MapTurn::Id> GenerateOneFloodplain(const Instance&, bool reverse,
+        Simulation::MapTurn::Id minimum, Simulation::MapTurn::Id maximum, const GameCore::Map::Terrain::Builder&) const;
+    void GenerateFloodplains(bool reverse, Simulation::MapTurn::Id minimum, Simulation::MapTurn::Id maximum, std::vector<Simulation::MapTurn::Id>* output,
+        GameCore::Map::Terrain::Builder&, const Simulation::MapTurn::FloodSettings&);
+    [[nodiscard]] Simulation::MapTurn::Id HasFloodplainFeature(Simulation::MapTurn::Id plot) const;
+    bool FindFloodplain(const Instance&, std::vector<Simulation::MapTurn::Id>& output) const;
+    void RestoreFloodplains(const Simulation::MapTurn::FloodSettings&);
+    void OnPostWorldBuilderMapLoad(const Simulation::MapTurn::FloodSettings&);
+    [[nodiscard]] Simulation::MapTurn::Id GetFloodPreventionDistrict() const;
+    [[nodiscard]] Simulation::MapTurn::Id GetFloodPreventionBuilding() const;
+    [[nodiscard]] bool HasWonderOnFloodplain(Simulation::MapTurn::Id building, Simulation::MapTurn::Id river, bool operational, Simulation::MapTurn::Id player, Simulation::MapTurn::Id& owner) const;
+    [[nodiscard]] bool IsFloodplainRevealed(Simulation::MapTurn::Id type, Simulation::MapTurn::Id player,
+        const std::function<bool(Simulation::MapTurn::Id, Simulation::MapTurn::Id)>& is_revealed) const;
+    [[nodiscard]] bool AvoidsRandomEvent(Simulation::MapTurn::Id plot, Simulation::MapTurn::Id event,
+        const std::function<bool(Simulation::MapTurn::Id, Simulation::MapTurn::Id)>& model_avoids) const;
 
-    void DoTurn(Id turn);
-    void UpdateFloods(Id turn);
-    [[nodiscard]] std::vector<Id> GetRiverTypes(Id plot) const;
-    void DamageAllStructures(Id type, disaster_damage::Manager&) const;
-    [[nodiscard]] const plot_yield::River* GetRiver(Id type) const;
-    [[nodiscard]] Id GetRiverForFloodplain(Id plot) const;
-    [[nodiscard]] Id GetRiverEdgesAtPlot(Id plot) const;
-    [[nodiscard]] bool HasDistrictOnFloodplain(Id district, Id river, bool operational, Id player, Id& owner) const;
-    [[nodiscard]] PlotCoord GetFloodplainLocation(Id type) const;
-    [[nodiscard]] Id GetNumFloods() const;
-    [[nodiscard]] static Id GetDefaultFloodDuration(Id severity);
-    void MarkFlooded(Id type, Id severity, Id turn, bool prevented);
+    void DoTurn(Simulation::MapTurn::Id turn);
+    void UpdateFloods(Simulation::MapTurn::Id turn);
+    [[nodiscard]] std::vector<Simulation::MapTurn::Id> GetRiverTypes(Simulation::MapTurn::Id plot) const;
+    void DamageAllStructures(Simulation::MapTurn::Id type, GameCore::Game::RandomEvents&) const;
+    [[nodiscard]] const Instance* GetRiver(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverForFloodplain(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetRiverEdgesAtPlot(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] bool HasDistrictOnFloodplain(Simulation::MapTurn::Id district, Simulation::MapTurn::Id river, bool operational, Simulation::MapTurn::Id player, Simulation::MapTurn::Id& owner) const;
+    [[nodiscard]] Simulation::PlotCoord GetFloodplainLocation(Simulation::MapTurn::Id type) const;
+    [[nodiscard]] Simulation::MapTurn::Id GetNumFloods() const;
+    [[nodiscard]] static Simulation::MapTurn::Id GetDefaultFloodDuration(Simulation::MapTurn::Id severity);
+    void MarkFlooded(Simulation::MapTurn::Id type, Simulation::MapTurn::Id severity, Simulation::MapTurn::Id turn, bool prevented);
 
 public:
-    [[nodiscard]] bool IsPlotFloodable(Id plot) const;
-    [[nodiscard]] FixedPointT<8> GetFloodPeriod(Id plot, Id minimum_severity) const;
-    [[nodiscard]] bool CanBeFlooded(Id plot) const;
-    [[nodiscard]] plot_yield::River* EditRiverAtEdge(Id plot, RiverDirection direction);
-    static const RiverManager& Get(const components::Map* parent);
-    static const RiverManager& Get(const components::Map& parent);
-    static RiverManager& Edit(components::Map* parent);
-    static RiverManager& Edit(components::Map& parent);
+    [[nodiscard]] bool IsPlotFloodable(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] FixedPointT<8> GetFloodPeriod(Simulation::MapTurn::Id plot, Simulation::MapTurn::Id minimum_severity) const;
+    [[nodiscard]] bool CanBeFlooded(Simulation::MapTurn::Id plot) const;
+    [[nodiscard]] Instance* EditRiverAtEdge(Simulation::MapTurn::Id plot, Simulation::MapTurn::RiverDirection direction);
+    static const Manager& Get(const Simulation::Components::Map* parent);
+    static const Manager& Get(const Simulation::Components::Map& parent);
+    static Manager& Edit(Simulation::Components::Map* parent);
+    static Manager& Edit(Simulation::Components::Map& parent);
     // XP2 declaration 0x2de6300
     static GameCore::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2de6450
@@ -316,5 +343,4 @@ public:
     void Destruct();
 };
 
-} // namespace map_turn
-} // namespace c6
+} // namespace GameCore::Map::River

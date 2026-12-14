@@ -31,17 +31,17 @@ void run(lua_State* L, const char* source) {
     check(lua_gettop(L) == 0, "stack balance");
 }
 
-struct UnitWorld : Fixture, skip_turn::Effects {
+struct UnitWorld : Fixture, SkipTurn::Effects {
     std::vector<int> damage;
-    std::vector<movement::Event> movement_events;
-    void Send(movement::Event event) override { movement_events.push_back(event); }
-    void DamageChanged(const combat::MeleeUnit&, Id current, Id previous, Id maximum) override {
+    std::vector<Simulation::Movement::Event> movement_events;
+    void Send(Simulation::Movement::Event event) override { movement_events.push_back(event); }
+    void DamageChanged(const Combat::MeleeUnit&, Id current, Id previous, Id maximum) override {
         check(maximum == 100 && previous == (damage.empty() ? 0 : damage.back()), "damage order");
         damage.push_back(current);
     }
     std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
     std::vector<std::pair<int, int>> charges;
-    void Send(int, unsigned, skip_turn::Event event) override {
+    void Send(int, unsigned, SkipTurn::Event event) override {
         if (unsigned(event.type) == 0xb2176dc4) charges.emplace_back(event.first.value(), event.second.value());
     }
     void ProcessPending() override {}
@@ -55,14 +55,14 @@ void exercise() {
     f.game.AllocateInstance(0);
     f.game.grants = &f.grants;
     f.gameplay.Initialize(3017048674u);
-    f.grants.types = {{.hash = init::MakeHash("UNIT_TEST"), .base_moves = 2, .combat = 10}};
-    f.grants.abilities = {{}, {.all_units = true, .inactive = true, .hash = init::MakeHash("ABILITY_TEST")}};
+    f.grants.types = {{.hash = GameCore::Utilities::MakeHash("UNIT_TEST"), .base_moves = 2, .combat = 10}};
+    f.grants.abilities = {{}, {.all_units = true, .inactive = true, .hash = GameCore::Utilities::MakeHash("ABILITY_TEST")}};
     f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{.revealed = true}; };
     auto& player = f.grants.State(0);
-    unit_lifetime::Manager manager{f.cities};
-    congress::Player congress;
-    std::array<stats::UnitDefinition, 1> stats_defs{};
-    stats::Stats stats{player.treasury, congress, {}, {}, stats_defs};
+    GameCore::Unit::Manager manager{f.cities};
+    GameCore::Player::Congress congress;
+    std::array<Stats::UnitDefinition, 1> stats_defs{};
+    GameCore::Player::Stats stats{player.treasury, congress, {}, {}, stats_defs};
     CityTraining live{f.grants, stats, 0, 0, {1, 1}};
     PlayerUnitProduction costs;
     UnitTraining training{{}, costs, nullptr};
@@ -73,17 +73,17 @@ void exercise() {
     pool.selections = {{0, 0}, {1, 1}};
     struct Flags { bool ready{}, notify{}; };
     std::map<unsigned, Flags> flags;
-    std::map<unsigned, UnitExperience> experiences;
-    f.grants.experience = [&](init::StartingUnit& unit) -> UnitExperience& {
+    std::map<unsigned, GameCore::Unit::Experience> experiences;
+    f.grants.experience = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Experience& {
         auto& state = flags[unit.id];
         return experiences.try_emplace(unit.id, unit, unit.health, pool, state.ready, state.notify).first->second;
     };
-    unit_upgrade::Manager upgrades{manager, training, live, climate, f, f, f.grants.experience};
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Unit::Upgrade::Manager upgrades{manager, training, live, climate, f, f, f.grants.experience};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     host.units = &manager;
     host.upgrades[0] = &upgrades;
-    std::vector<init::StartingUnit*> created;
+    std::vector<GameCore::Unit::Instance*> created;
     auto signal = f.game.GetSignals().unit_initialized.Subscribe([&](auto* unit, const auto* city) {
         check(!city, "unexpected city");
         created.push_back(unit);
@@ -125,21 +125,21 @@ void exercise() {
     // The Lua placement path uses the same per-unit operation manager as ordinary movement.
     auto& moving = player.movement.units.at(unit.id);
     auto& formation = player.movement.formations.at(*moving.formation);
-    skip_turn::Context context{};
+    SkipTurn::Context context{};
     context.map = &f.map;
     context.owner = unit.owner;
     context.unit_id = unit.id;
-    skip_turn::PathCache cache;
-    skip_turn::MoveServices moves{player.movement, f};
+    GameCore::Pathfinder::ResultNodeArray cache;
+    SkipTurn::MoveServices moves{player.movement, f};
     moves.ordinary.grants = &f.grants;
     moves.validate = [&](const auto&, PlotCoord at, Hash flags, PlotCoord* other, int range, auto) {
         return f.grants.IsValidLocation(unit, at, flags, other, range);
     };
-    skip_turn::Manager* actor = nullptr;
-    skip_turn::FormationState group{formation, unit.GetLocation(), [&](auto id) {
+    GameCore::Unit::Operations::Manager* actor = nullptr;
+    SkipTurn::FormationState group{formation, unit.GetLocation(), [&](auto id) {
         return id == unit.id ? actor : nullptr;
     }};
-    skip_turn::Manager operations{moving, unit.operations, &cache, context, f, &group, &moves};
+    GameCore::Unit::Operations::Manager operations{moving, unit.operations, &cache, context, f, &group, &moves};
     actor = &operations;
     TurnUnit turn{moving, unit.health, unit.operations};
     ImprovementCapture capture{0, true, f.map, manager.pairings};
@@ -147,7 +147,7 @@ void exercise() {
     host.rebases[0] = &movement;
     const auto initialDraws = f.gameplay.calls;
     run(L, "assert(not pcall(u.GetName, u))");
-    test::DefinitionContext definitionsContext;
+    Test::DefinitionContext definitionsContext;
     namespace def = GameCore::Definition;
     auto& repo = *(definitionsContext.context.m_pkDefinitions = std::make_unique<def::Repository>());
     check(std::string_view(unit.GetName()) == "Unknown Unit", "missing unit definition");
@@ -161,7 +161,7 @@ void exercise() {
     const_cast<def::GreatPersonIndividualCollection&>(repo.GetGreatPersonIndividualDefinitions())
         .push_back(std::move(individual));
     auto operation = std::make_unique<def::UnitOperation>();
-    operation->hash = skip_turn::move_to_hash;
+    operation->hash = SkipTurn::move_to_hash;
     const_cast<def::UnitOperationCollection&>(repo.GetUnitOperationDefinitions()).push_back(std::move(operation));
 
     moving.original_owner = 4;
@@ -172,7 +172,7 @@ void exercise() {
     unit.park_charges = 3;
     unit.disaster_charges = 4;
     unit.range = 5;
-    unit.health.era = combat::Era{0, 23};
+    unit.health.era = Combat::Era{0, 23};
     unit.health.embarked = true;
     moving.ranged_combat = 12;
     moving.bombard_combat = 14;
@@ -222,8 +222,8 @@ void exercise() {
     unit.great_person_individual = 0;
     unit.great_person_class = 3;
     unit.great_person_charges = 11;
-    const auto key = unit_lifetime::GetComponentID(unit);
-    NotificationTarget parent{0, 2, 12}, child{0, 1, 14};
+    const auto key = UnitLifetime::GetComponentID(unit);
+    GameCore::Player::ComponentID parent{0, 2, 12}, child{0, 1, 14};
     check(manager.pairings.AddChild(parent, key) && manager.pairings.AddChild(key, child), "pairing");
     run(L, R"(
         assert(u:IsGreatPerson() and u:GetName() == 'LOC_PERSON')
@@ -243,13 +243,13 @@ void exercise() {
     unit.veteran_name.clear();
     formation.members.erase(formation.members.begin());
     formation.moved_into_zoc = false;
-    moving.activity = skip_turn::awake;
+    moving.activity = SkipTurn::awake;
     context.skip_id = 1;
     context.move_to_id = 0;
     moving.SetNeedsAttention(true);
     UnitMaintenance maintenance{turn};
-    ranged_operations::Actor ranged{operations, maintenance, {f.grants.GetExperience(unit)}};
-    ranged_operations::Actor* actors[]{&ranged};
+    RangedOperations::Actor ranged{operations, maintenance, {f.grants.GetExperience(unit)}};
+    RangedOperations::Actor* actors[]{&ranged};
     host.rangedActors = actors;
     ranged.anti_air_modifier = 5;
     unit.health.anti_air_combat = 19;
@@ -258,9 +258,9 @@ void exercise() {
         assert(u:IsReadyToMove() and u:IsReadyToAutomate() and u:IsReadyToSelect())
         assert(select('#', u:GetOperationParameter()) == 0)
     )");
-    auto params = std::make_shared<unit_operations::SingleLocation>();
+    auto params = std::make_shared<GameCore::SharedParameters::SingleLocation>();
     params->target = {2, 1};
-    unit.operations.queue.emplace_back(skip_turn::Operation{0, 45, params}, 17);
+    unit.operations.queue.emplace_back(SkipTurn::Operation{0, 45, params}, 17);
     run(L, R"(
         assert(u:HasPendingOperations() and not u:IsReadyToMove())
         assert(not u:IsReadyToAutomate() and not u:IsReadyToSelect())
@@ -278,7 +278,7 @@ void exercise() {
     unit.operations.queue.clear();
     moving.SetNeedsAttention(false);
 
-    const Hash religions[]{init::MakeHash("FAITH_A"), init::MakeHash("FAITH_B")};
+    const Hash religions[]{GameCore::Utilities::MakeHash("FAITH_A"), GameCore::Utilities::MakeHash("FAITH_B")};
     f.religions.religion_hashes = religions;
     run(L, R"(
         local r = u:GetReligion()
@@ -314,7 +314,7 @@ void exercise() {
     check(moving.religion == 0 && moving.religious_strength == 14 && unit.religion.GetSpreadCharges() == 3,
           "live religion state");
     check(f.charges == std::vector<std::pair<int, int>>{{0, 7}, {3, 0}, {-2, 0}}, "charge reports");
-    culture_operations::RockBand band;
+    GameCore::Unit::RockBand band;
     band.Initialize(f.grants.GetExperience(unit));
     band.ChangeAlbumSales(12);
     player.ChangeRockBandAlbumSalesModifier(3);

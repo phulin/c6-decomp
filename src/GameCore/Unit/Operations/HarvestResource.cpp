@@ -10,8 +10,8 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::harvest {
-namespace ops = skip_turn;
+namespace Simulation::Harvest {
+namespace ops = SkipTurn;
 namespace {
 
 Id add(Id a, Id b) { return Id(Hash(a) + Hash(b)); }
@@ -40,7 +40,7 @@ Id NameToFormationClassType(Hash name) {
 }
 
 // Linux XP2 RVA 0x2c12c70
-Id GetFormationClass(const initialization::StartingGrants& grants, const StartingUnit& unit) {
+Id GetFormationClass(const Initialization::StartingGrants& grants, const GameCore::Unit::Instance& unit) {
     if (Hash(unit.type) >= grants.types.size()) return -1;
     return NameToFormationClassType(grants.types[unit.type].formation_class);
 }
@@ -78,30 +78,30 @@ const Player& World::State(Id player) const {
 }
 
 // Linux XP2 RVA 0x2a5cc90
-Record* World::Find(Id player, Hash city) const {
+GameCore::City::Instance* World::Find(Id player, Hash city) const {
     const auto it = build.game.players.find(player);
-    if (city == initialization::none || it == build.game.players.end()) return nullptr;
+    if (city == Initialization::none || it == build.game.players.end()) return nullptr;
     for (auto& [id, record] : it->second.cities)
         if (std::uint16_t(id) == std::uint16_t(city)) return &record;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2a597f0
-Record* World::FindClosest(Id player, const Plot& p, bool prefer_owner, Id owner) const {
+GameCore::City::Instance* World::FindClosest(Id player, const Plot& p, bool prefer_owner, Id owner) const {
     auto it = build.game.players.find(player);
     if (it == build.game.players.end()) return nullptr;
     auto& cities = it->second.cities;
     const auto& plot = build.yields.plots.at(p.index);
-    if (prefer_owner && plot.owner == owner && plot.city_id != initialization::none) {
+    if (prefer_owner && plot.owner == owner && plot.city_id != Initialization::none) {
         if (auto* city = Find(player, plot.city_id)) return city;
     }
     const auto& map = build.yields.map;
     Id best = INT32_MAX;
-    Record* result = nullptr;
+    GameCore::City::Instance* result = nullptr;
     for (auto& [id, city] : cities) {
         const auto distance = map.GetPlotDistance(p.index, map.GetPlotIndex(city.identity.location));
         // The native iterator visits recycled slots in index order.
-        if (distance < best || (distance == best && result && initialization::SlotOrder{}(id, result->key.id))) {
+        if (distance < best || (distance == best && result && Initialization::SlotOrder{}(id, result->key.id))) {
             best = distance;
             result = &city;
         }
@@ -117,7 +117,7 @@ Id World::Escalate(Id amount, Id player) const {
     return ProductionCosts{}.ComputeCostEscalation(1, amount, escalation, std::max(tech, civic));
 }
 
-Id World::ApplyBonus(Id amount, const Record* city) const {
+Id World::ApplyBonus(Id amount, const GameCore::City::Instance* city) const {
     if (!city) return amount;
     const Id bonus = city->GetResources().GetHarvestBonusModifier();
     return percent(amount, add(100, bonus));
@@ -169,7 +169,7 @@ bool World::CanPlayerHarvestResource(const Plot* p, Id player, bool visible_only
 }
 
 // Linux XP2 RVA 0x2bcbe60
-bool World::CanUnitHarvestResource(const Plot* p, const StartingUnit* unit, bool visible_only,
+bool World::CanUnitHarvestResource(const Plot* p, const GameCore::Unit::Instance* unit, bool visible_only,
                                    Preview* out) const {
     return p && unit && build.yields.plots.at(p->index).owner == unit->owner &&
            CanPlayerHarvestResource(p, unit->owner, visible_only, false, out);
@@ -207,7 +207,7 @@ bool World::CanPlayerRemoveFeature(const Plot* p, Id player, bool, Preview* out)
 }
 
 // Linux XP2 RVA 0x2d188e0
-bool World::CanUnitRemoveFeature(const Plot* p, const StartingUnit* unit, bool, Preview* out) const {
+bool World::CanUnitRemoveFeature(const Plot* p, const GameCore::Unit::Instance* unit, bool, Preview* out) const {
     if (!p || !unit) return false;
     const auto& plot = build.yields.plots.at(p->index);
     return plot.GetDistrictType() == -1 && plot.improvement == -1 &&
@@ -254,20 +254,20 @@ bool World::SetResourceType(const Plot& p, Id resource, Id count) {
 }
 
 // Linux XP2 RVA 0x285e0a0
-void GetConstructionsAtLocation(const CityBuildQueue& queue, Id plot, std::vector<Id>& out) {
+void GetConstructionsAtLocation(const GameCore::City::BuildQueue& queue, Id plot, std::vector<Id>& out) {
     for (Id i = 0; i < std::ssize(queue.construction_plots); ++i)
         if (queue.construction_plots[i] == plot) out.push_back(i);
 }
 
 // Linux XP2 RVA 0x285e120
-Id World::GetDistrictZonedAtLocation(const CityBuildQueue& queue, Id plot) const {
+Id World::GetDistrictZonedAtLocation(const GameCore::City::BuildQueue& queue, Id plot) const {
     for (Id i = 0; i < std::ssize(build.yields.defs.districts); ++i)
         if (queue.GetZoningPlot(i) == plot) return i;
     return -1;
 }
 
 // Linux XP2 RVA 0x291e6a0
-bool IsCityCenter(const Record* city, const DistrictWork& district, const Map& map) {
+bool IsCityCenter(const GameCore::City::Instance* city, const DistrictWork& district, const GameCore::Map::IInstance& map) {
     return city && district.GetLocation(map) == city->identity.location;
 }
 
@@ -284,7 +284,7 @@ void World::OnTerrainOrFeatureChanged(const Plot& p) {
         terrain_report(0x73d763a3, p.location, blocked);
     if (!blocked) return;
     if (became_impassable) became_impassable(p);
-    if (auto* manager = culture_operations::ResolveParks(*this)) manager->RemovePark(p.index);
+    if (auto* manager = CultureOperations::ResolveParks(*this)) manager->RemovePark(p.index);
     SetResourceType(p, -1, 0);
     if (routes) routes->SetRouteType(&p, -1, -1);
     if (remove_portals) remove_portals(p.location);
@@ -323,7 +323,7 @@ void World::OnTerrainOrFeatureChanged(const Plot& p) {
     if (plot.improvement != -1) build.SetImprovementType(&p, -1, -1, -1, false);
     for (Id layer = 0; layer < 4; ++layer) {
         const auto occupants = build.game.grants.occupants.GetUnits(p.location, layer);
-        const std::vector<initialization::Occupant> snapshot(occupants.begin(), occupants.end());
+        const std::vector<Initialization::Occupant> snapshot(occupants.begin(), occupants.end());
         for (auto key : snapshot) {
             if (!lifetime) throw std::logic_error("impassable plot with occupants requires unit lifetime");
             auto* unit = lifetime->EditUnit(key);
@@ -359,7 +359,7 @@ void World::RemoveFeature(const Plot& p, Hash depth) {
     }
     if (plot.improvement != -1) {
         const auto& rows = build.definitions.at(plot.improvement).features;
-        if (std::ranges::find(rows, old, &builder::Prerequisite::type) != rows.end())
+        if (std::ranges::find(rows, old, &Builder::Prerequisite::type) != rows.end())
             build.SetImprovementType(&p, -1, -1, -1, false);
     }
     OnTerrainOrFeatureChanged(p);
@@ -371,10 +371,10 @@ void World::RemoveFeature(const Plot& p, Hash depth) {
 
 // Clearance needs no feature definitions beyond the ones already in the world.
 bool World::ClearFeature(const Plot& p) {
-    return terrain::Builder{*this, wonders::World{build}}.SetFeatureType(p, -1, -1);
+    return GameCore::Map::Terrain::Builder{*this, Wonders::World{build}}.SetFeatureType(p, -1, -1);
 }
 
-StartingUnit& World::Actor(const ops::Manager& manager) const {
+GameCore::Unit::Instance& World::Actor(const GameCore::Unit::Operations::Manager& manager) const {
     auto& player = build.game.grants.players.at(manager.context.owner);
     auto& unit = player.units.at(manager.context.unit_id);
     if (&unit.operations != &manager.operations || &player.movement.units.at(unit.id) != &manager.unit)
@@ -382,13 +382,13 @@ StartingUnit& World::Actor(const ops::Manager& manager) const {
     return unit;
 }
 
-const Plot& World::Location(const StartingUnit& unit) const {
+const Plot& World::Location(const GameCore::Unit::Instance& unit) const {
     const auto* p = build.yields.map.GetPlot(unit.operations.location);
     if (!p) throw std::invalid_argument("Harvest operations require a placed unit");
     return *p;
 }
 
-void World::Award(Id player, Record* city, Id yield, Id amount) const {
+void World::Award(Id player, GameCore::City::Instance* city, Id yield, Id amount) const {
     auto& grants = build.game.grants;
     const auto& types = build.yields.defs.types;
     const auto value = whole(amount);
@@ -402,7 +402,7 @@ void World::Award(Id player, Record* city, Id yield, Id amount) const {
         }
         queue.AddProgress(rules, value, completion ? completion(*city) : nullptr);
     } else if (yield == types.food) {
-        if (city) CityGrowth::AddGrowth(city->city, value, grants.economic,
+        if (city) GameCore::City::Growth::AddGrowth(city->city, value, grants.economic,
                                       population_effects ? population_effects(*city) : nullptr);
     } else {
         grants.GrantYield(player, yield, value, types);
@@ -420,10 +420,10 @@ void World::BonusFaith(Id player, Id amount) const {
     religion.ChangeFaithBalance(bonus, grants.faith, grants.faith_effects);
 }
 
-void World::Consume(ops::Manager& manager, StartingUnit& unit, bool retain_combat) const {
+void World::Consume(GameCore::Unit::Operations::Manager& manager, GameCore::Unit::Instance& unit, bool retain_combat) const {
     auto& grants = build.game.grants;
-    builder::ChangeBuildCharges(unit, -1, manager.effects);
-    if (builder::GetBuildCharges(unit) > 0 || (retain_combat && fortify::IsCombat(manager.unit))) {
+    Builder::ChangeBuildCharges(unit, -1, manager.effects);
+    if (Builder::GetBuildCharges(unit) > 0 || (retain_combat && Fortify::IsCombat(manager.unit))) {
         grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
     } else {
         manager.Send({static_cast<ops::EventType>(0xc1300ee7), 0, 0});
@@ -431,41 +431,45 @@ void World::Consume(ops::Manager& manager, StartingUnit& unit, bool retain_comba
     }
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d9f0d0
-HarvestResource::HarvestResource(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+HarvestResource::HarvestResource(Simulation::Harvest::World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2d9fb60
-Hash HarvestResource::GetOperationHash() {
+Simulation::Harvest::Hash HarvestResource::GetOperationHash() {
     return 0xf4027acc;
 }
 
 // Linux XP2 RVA 0x2d9f100
-bool HarvestResource::CanStart(const ops::Manager& manager, const ops::Operation&,
-                               std::optional<PlotCoord> location, bool visible_only) const {
+bool HarvestResource::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&,
+                               std::optional<Simulation::PlotCoord> location, bool visible_only) const {
     const auto& unit = world.Actor(manager);
     const auto& rules = world.build.yields;
-    if (builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() ||
-        GetFormationClass(world.build.game.grants, unit) != 2 || !manager.unit.CanMove() ||
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() ||
+        Simulation::Harvest::GetFormationClass(world.build.game.grants, unit) != 2 || !manager.unit.CanMove() ||
         rules.plots.at(world.Location(unit).index).IsCity(rules.defs)) return false;
     return world.CanUnitHarvestResource(location ? rules.map.GetPlot(*location) : nullptr,
                                         &unit, visible_only);
 }
 
 // Linux XP2 RVA 0x2d9f190
-void HarvestResource::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+void HarvestResource::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = world.Actor(manager);
-    manager.Send({ops::EventType::started, hash, 0});
+    manager.Send({Simulation::SkipTurn::EventType::started, hash, 0});
     const auto& p = world.Location(unit);
     const auto& plot = world.build.yields.plots.at(p.index);
-    const Id resource = plot.resource;
+    const Simulation::Harvest::Id resource = plot.resource;
     if (resource == -1) return;
     world.SetResourceType(p, -1, 0);
     if (plot.improvement != -1 && !world.build.CanHaveImprovement(p, plot.improvement, unit.owner, false))
         world.build.SetImprovementType(&world.Location(unit), -1, -1, -1, false);
-    for (const auto& row : lookup(world.resources, resource)) {
-        const Id yield = world.build.yields.defs.types.NameToYieldType(row.yield);
+    for (const auto& row : Simulation::Harvest::lookup(world.resources, resource)) {
+        const Simulation::Harvest::Id yield = world.build.yields.defs.types.NameToYieldType(row.yield);
         if (row.amount <= 0) continue;
-        const Id amount = world.CalculateHarvestYield(row.amount, unit.owner, p);
+        const Simulation::Harvest::Id amount = world.CalculateHarvestYield(row.amount, unit.owner, p);
         auto* city = world.FindClosest(unit.owner, world.Location(unit), true, unit.owner);
         if (!city) continue;
         world.Award(unit.owner, city, yield, amount);
@@ -476,41 +480,45 @@ void HarvestResource::Start(ops::Manager& manager, const ops::Node&, ops::StartD
 }
 
 // Linux XP2 RVA 0x2d9f0a0
-Id HarvestResource::GetOperationType(const ops::Context& context) {
+Simulation::Harvest::Id HarvestResource::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d9fb40
-ops::Request HarvestResource::MakeRequest(const ops::Context& context) {
+Simulation::SkipTurn::Request HarvestResource::MakeRequest(const Simulation::SkipTurn::Context& context) {
     return {{GetOperationType(context)}};
 }
 
 // Linux XP2 RVA 0x2d9fb80
 HarvestResource::~HarvestResource() = default;
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc7350
-Id RemoveFeature::GetOperationType(const ops::Context& context) {
+Simulation::Harvest::Id RemoveFeature::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc7380
-RemoveFeature::RemoveFeature(World& world) : BaseRemoveFeature(world) {}
+RemoveFeature::RemoveFeature(World& world) : Simulation::Harvest::BaseRemoveFeature(world) {}
 
 // Linux XP2 RVA 0x2dc78b0
-Hash RemoveFeature::GetOperationHash() {
+Simulation::Harvest::Hash RemoveFeature::GetOperationHash() {
     return 0xd1fde2e6;
 }
 
 // Linux XP2 RVA 0x2dc73b0
-void RemoveFeature::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
+void RemoveFeature::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData& data) const {
     auto& unit = world.Actor(manager);
-    const Id feature = world.build.yields.plots.at(world.Location(unit).index).feature;
+    const Simulation::Harvest::Id feature = world.build.yields.plots.at(world.Location(unit).index).feature;
     if (feature == -1) return;
-    const Id total = ClearAndAward(manager, unit, feature);
+    const Simulation::Harvest::Id total = ClearAndAward(manager, unit, feature);
     const auto gold = world.build.yields.defs.types.gold;
     const auto extra = world.State(unit.owner).GetChopExtraYield(feature, gold);
     if (total > 0 && extra > 0)
-        world.build.game.grants.players.at(unit.owner).treasury.ChangeGoldBalance(whole(total));
+        world.build.game.grants.players.at(unit.owner).treasury.ChangeGoldBalance(Simulation::Harvest::whole(total));
     world.Consume(manager, unit, true);
     data.action = true;
 }
@@ -518,4 +526,4 @@ void RemoveFeature::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
 // Linux XP2 RVA 0x2dc78c0
 RemoveFeature::~RemoveFeature() = default;
 
-} // namespace c6::harvest
+} // namespace GameCore::Unit::Operations::XP2

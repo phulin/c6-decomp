@@ -14,9 +14,9 @@
 #include <tuple>
 
 namespace {
-using namespace c6::deals;
-using c6::diplomacy::RelationSignal;
-using A = Agreements;
+using namespace Simulation::Deals;
+using Simulation::Diplomacy::RelationSignal;
+using A = GameCore::Diplomacy::Deal::Item::Agreements;
 constexpr Id tech_hash = 0xa0b1c2d3;
 constexpr Id alliance_hash = 0x89abcdef;
 
@@ -25,16 +25,16 @@ void Check(bool test, const char* description) {
 }
 
 struct Game {
-    c6::Treasury money{0};
-    c6::TreasuryInputs gold;
-    c6::PlayerResources stock{c6::Economic{100}, {}};
-    c6::diplomacy::PlayerDiplomacy players[4];
-    c6::diplomacy::DiplomaticRelations relations{4};
+    GameCore::Player::Treasury money{0};
+    Simulation::TreasuryInputs gold;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    GameCore::Player::Diplomacy players[4];
+    GameCore::Game::DiplomaticRelations relations{4};
     std::array<Int, 4> alive{0, 2, 1, 3};
     std::array<Id, 2> techs{0x12345678, tech_hash}, alliances{alliance_hash, 0x12345678};
     Treaties rules{relations, techs, alliances, alive};
     Context context;
-    Manager manager{context};
+    GameCore::Diplomacy::Deal::Manager manager{context};
 
     Game() {
         context.turn = 12;
@@ -49,12 +49,12 @@ struct Game {
 };
 
 void Candidates() {
-    using namespace c6::research;
-    GameTechs graph;
+    using namespace Simulation::Research;
+    GameCore::Game::Techs graph;
     graph.nodes = {{0}, {1}};
     graph.definitions = {{20}, {100}};
     graph.boosts = {{0, 50}, {1, 40}};
-    PlayerTechs left{graph}, right{graph};
+    GameCore::Player::Techs left{graph}, right{graph};
     Game g;
     auto& c = g.context;
     auto& r = g.relations;
@@ -63,10 +63,10 @@ void Candidates() {
     r.sources[1].techs = &right;
     r.speed.cost_percent = 150;
     left.acquired[0] = true;
-    c6::diplomacy::Manager sessions;
-    c6::diplomacy::WarContext actions{c};
-    c6::diplomacy::ProposalEffects proposals{actions};
-    c6::diplomacy::DiplomaticActions legality{sessions, proposals};
+    GameCore::Diplomacy::Manager sessions;
+    Simulation::Diplomacy::WarContext actions{c};
+    Simulation::Diplomacy::ProposalEffects proposals{actions};
+    Simulation::Diplomacy::DiplomaticActions legality{sessions, proposals};
     legality.state = [](Int, Int) { return 0; };
     for (Int actor : g.alive) {
         sessions.players[actor] = {};
@@ -84,7 +84,7 @@ void Candidates() {
     legality.Bind();
     g.rules.actions = &actions;
     g.rules.agreement_actions = kinds;
-    namespace war = c6::diplomacy::war;
+    namespace war = Simulation::Diplomacy::War;
     const Id wars[]{war::formal, war::surprise, war::colonial};
     g.rules.wars = wars;
     actions.rules[0x1379da9e].index = 6;
@@ -128,14 +128,14 @@ void Candidates() {
         Check(action == A::third_party_war, "action lookup by subtype");
         return "LOC_ACTION";
     };
-    row.value_id = [](const Item& item, std::span<char> buffer) -> const char* {
+    row.value_id = [](const GameCore::Diplomacy::Deal::Item::Instance& item, std::span<char> buffer) -> const char* {
         Check(buffer.size() == 512, "XP2 value ID buffer size");
         if (item.subtype == A::research) return nullptr;
         buffer[0] = 'A';
         buffer[1] = 0;
         return buffer.data();
     };
-    row.value_name_id = [](const Item& item, std::span<char> buffer) {
+    row.value_name_id = [](const GameCore::Diplomacy::Deal::Item::Instance& item, std::span<char> buffer) {
         if (item.subtype == A::research) return "";
         buffer[0] = 'B';
         buffer[1] = 0;
@@ -182,8 +182,8 @@ void Candidates() {
     Check(row.valid && row.parameters.at(A::war_type_key) == Parameter{3, war::formal} &&
           row.for_type == 3 && row.duration == 30, "war table includes parameter map");
     row.action_name = [](Id) { return ""; };
-    row.value_id = [](const Item&, std::span<char>) { return ""; };
-    row.value_name_id = [](const Item&, std::span<char>) -> const char* { return nullptr; };
+    row.value_id = [](const GameCore::Diplomacy::Deal::Item::Instance&, std::span<char>) { return ""; };
+    row.value_name_id = [](const GameCore::Diplomacy::Deal::Item::Instance&, std::span<char>) -> const char* { return nullptr; };
     out[0]->SetPossibleTableItems(row);
     Check(row.subtype_name == "" && !row.for_type_name && !row.display_name,
           "empty action name retained while empty and null value IDs clear reused fields");
@@ -193,12 +193,12 @@ void Candidates() {
 }
 
 void PlayerEvents() {
-    using namespace c6::research;
-    GameTechs graph;
+    using namespace Simulation::Research;
+    GameCore::Game::Techs graph;
     graph.nodes = {{0}};
     graph.definitions = {{100}};
     graph.boosts = {{0, 50}};
-    PlayerTechs left{graph}, right{graph}, third{graph};
+    GameCore::Player::Techs left{graph}, right{graph}, third{graph};
     Game g;
     auto& r = g.relations;
     auto& player = g.players[0];
@@ -230,10 +230,10 @@ void PlayerEvents() {
     Check(triggered == std::vector<Int>{2, 1} && right.boost_triggered[0] && third.boost_triggered[0],
           "research callback triggers only unboosted partners in alive-major order");
 
-    c6::test::ConstructionFixture f;
-    c6::diplomacy::Manager sessions;
-    c6::contact::Manager contacts{f.game, r, sessions, 3};
-    f.config.slots[1].level = c6::initialization::major;
+    Simulation::Test::ConstructionFixture f;
+    GameCore::Diplomacy::Manager sessions;
+    Simulation::Contact::Manager contacts{f.game, r, sessions, 3};
+    f.config.slots[1].level = Simulation::Initialization::major;
     player.SetVisibilityOn(1, 2, r);
     player.StartTradeRouteFrom({2, 4}, {1, 6}, contacts);
     Check(player.GetVisibilityOn(1) == 2, "skip other origin");
@@ -263,7 +263,7 @@ void Proposal() {
           "directed borders, separate proposal eligibility predicate");
     Check(&term->Assign(a) == term.get() && term->IsEquivalent(a) && term->parameters == a.parameters &&
           &term->Assign(*term) == term.get(), "typed assignment");
-    Gold other{c};
+    GameCore::Diplomacy::Deal::Item::Gold other{c};
     term->Assign(other);
     Check(term->IsEquivalent(a) && !term->IsMutuallyExclusiveWith(a), "cross-class assignment skipped");
     a.subtype = b.subtype = A::research;
@@ -278,20 +278,20 @@ void Proposal() {
           "reverse term receives missing value sentinel");
     a.subtype = b.subtype = A::peace;
     Check(!a.IsMutuallyExclusiveWith(b) && !a.IsEquivalent(other), "peace exception");
-    std::vector<std::unique_ptr<Item>> linked;
+    std::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>> linked;
     a.MakeAssociated(linked);
     term->MakeAssociated(linked);
     Check(linked.size() == 1 && a.IsAssociatedWith(*linked.front()), "only bilateral generated");
-    Instance offer{c, 0, 1};
+    GameCore::Diplomacy::Deal::Instance offer{c, 0, 1};
     auto& forward = offer.Append<A>(0, 1, 30, A::peace);
     offer.AddItem(linked.front());
     Check(offer.items.size() == 2 && offer.FindItemByType(1, 0, A::type) == &forward &&
           offer.FindItemByType(0, 1, A::type, A::peace) == &forward &&
           !offer.FindItemByType(0, 1, A::type, A::alliance) &&
-          !offer.FindItemByType(0, 1, Instance::any_type), "class exact, zero subtype wildcard");
-    c.evaluate_q8 = [](Int, const Instance&) -> Int { throw std::runtime_error("peace exemption"); };
+          !offer.FindItemByType(0, 1, GameCore::Diplomacy::Deal::Instance::any_type), "class exact, zero subtype wildcard");
+    c.evaluate_q8 = [](Int, const GameCore::Diplomacy::Deal::Instance&) -> Int { throw std::runtime_error("peace exemption"); };
     g.manager.UpdateDiploModifiers(offer, 0, 1);
-    Instance detached{offer};
+    GameCore::Diplomacy::Deal::Instance detached{offer};
     Check(detached.IsEquivalent(offer) && detached.items[0]->deal == &detached &&
           detached.RemoveItemByID(detached.items[0]->id) && detached.items.empty(),
           "proposal copy retains both and removal visits counterpart");
@@ -321,16 +321,16 @@ void Wire() {
     Check(decoded.IsEquivalent(term) && decoded.parameters.at(A::value_key).bits == 1, "item reader");
     std::stringstream legacy{body.str().substr(0, 68)};
     legacy.seekp(0, std::ios::end);
-    c6::message_stream::Write(legacy, 1);
-    c6::message_stream::Write(legacy, A::open_borders);
+    Simulation::MessageStream::Write(legacy, 1);
+    Simulation::MessageStream::Write(legacy, A::open_borders);
     decoded.Read(legacy);
     Check(decoded.subtype == A::open_borders, "legacy subtype read after base parameters");
-    Instance offer{c, 0, 1};
+    GameCore::Diplomacy::Deal::Instance offer{c, 0, 1};
     offer.Append<A>(0, 1, 3, A::open_borders);
     offer.Append<A>(1, 0, 3, A::alliance).parameters[A::value_key] = {3, alliance_hash};
     offer.Append<A>(0, 1, 3, A::research).parameters[A::value_key] = {2, 1};
-    namespace msg = c6::deal_messages;
-    msg::DiplomacyDeal order{msg::Action::accepted, 1, 0, offer}, copy{c};
+    namespace msg = Simulation::DealMessages;
+    GameCore::Messages::DiplomacyDeal order{msg::Action::accepted, 1, 0, offer}, copy{c};
     std::stringstream stream;
     order.PutInBufferBody(stream);
     copy.SetFromBufferBody(stream);
@@ -420,13 +420,13 @@ void Alliances() {
 }
 
 void Research() {
-    using namespace c6::research;
+    using namespace Simulation::Research;
     for (Int tick : {0, 1}) {
-        GameTechs graph;
+        GameCore::Game::Techs graph;
         graph.nodes = {{0}, {1}};
         graph.definitions = {{20}, {100}};
         graph.boosts = {{0, 50}, {1, 40}, {1, 10}};
-        PlayerTechs left{graph}, right{graph};
+        GameCore::Player::Techs left{graph}, right{graph};
         std::vector<Int> boosts;
         Game g;
         auto& c = g.context;
@@ -482,12 +482,12 @@ void WarTerms() {
     auto& c = g.context;
     auto& r = g.relations;
     A term{c, 0, 1, 15, A::joint_war};
-    c6::diplomacy::WarContext actions{c};
+    Simulation::Diplomacy::WarContext actions{c};
     actions.peace_minimum = 0;
     std::vector<Int> action_actors;
-    c6::diplomacy::Manager sessions;
-    c6::diplomacy::ProposalEffects proposals{actions};
-    c6::diplomacy::DiplomaticActions legality{sessions, proposals};
+    GameCore::Diplomacy::Manager sessions;
+    Simulation::Diplomacy::ProposalEffects proposals{actions};
+    Simulation::Diplomacy::DiplomaticActions legality{sessions, proposals};
     legality.state = [](Int, Int) { return 0; };
     legality.valid_actions[0] = {{7}, {8}};
     g.players[0].denounced_turn[2] = 0;
@@ -497,7 +497,7 @@ void WarTerms() {
     actions.rules[0x1379da9e].index = 7;
     const auto validate = actions.action_valid;
     actions.action_valid = [&](Int actor, Int action, Int target, bool first, bool skip_denouncement,
-                               bool skip_state, c6::diplomacy::Fields* reasons, bool notifications) {
+                               bool skip_state, Simulation::Diplomacy::Fields* reasons, bool notifications) {
         Check(target == 2 && !first && !notifications, "war type action query operands");
         action_actors.push_back(actor);
         action_indices.push_back(action);
@@ -530,7 +530,7 @@ void WarTerms() {
           "war eligibility uses direct type and declaration queries");
     std::vector<Int> sent;
     g.rules.send_war_action = [&](Int owner, Int target, Id type, bool enabled) {
-        Check(target == 2 && enabled && type == (sent.size() < 2 ? 0x1d3fe969u : c6::diplomacy::war::formal),
+        Check(target == 2 && enabled && type == (sent.size() < 2 ? 0x1d3fe969u : Simulation::Diplomacy::War::formal),
               "war action payload");
         sent.push_back(owner);
         g.rules.SetAtWar(c, owner, target, Int(type));
@@ -546,7 +546,7 @@ void WarTerms() {
           r.pairs[r.index(1, 2)].joint_turn == c.turn, "sentinel partner uses native triangular offset");
     r.SetJointWarTarget(1, 0, -1, c.turn);
     term.subtype = A::third_party_war;
-    term.parameters[A::war_type_key] = {3, c6::diplomacy::war::formal};
+    term.parameters[A::war_type_key] = {3, Simulation::Diplomacy::War::formal};
     action_actors.clear(); action_indices.clear();
     Check(!term.IsBidirectional() && term.IsValid(nullptr) == 1 && action_actors == std::vector<Int>{0, 0} &&
           action_indices == std::vector<Int>{8, 7},
@@ -559,14 +559,14 @@ void WarTerms() {
 
 void Occupation() {
     Game g;
-    c6::test::ConstructionFixture fixture;
-    c6::city_transfer::World transfers{fixture.cities};
+    Simulation::Test::ConstructionFixture fixture;
+    Simulation::CityTransfer::World transfers{fixture.cities};
     g.rules.transfers = &transfers;
     transfers.diplomacy[0].no_penalties = true;
     transfers.diplomacy[0].occupying[1] = true;
     const auto add = [&](Int owner, Id id, Int previous, bool occupied) -> auto& {
         auto& city = fixture.cities.players[owner].cities.try_emplace(id,
-            c6::WorkerCityID{owner, id}, fixture.grants.State(owner).religion).first->second;
+            Simulation::WorkerCityID{owner, id}, fixture.grants.State(owner).religion).first->second;
         fixture.game.players.at(owner).city_order.push_back(Int(id));
         city.identity.owner_before_occupation = previous;
         city.identity.occupied = occupied;
@@ -580,15 +580,15 @@ void Occupation() {
     CityTrade trade{transfers};
     g.context.city_trade = &trade;
     A peace{g.context, 0, 1, 10, A::peace};
-    std::vector<std::unique_ptr<Item>> linked;
+    std::vector<std::unique_ptr<GameCore::Diplomacy::Deal::Item::Instance>> linked;
     peace.MakeAssociated(linked);
     Check(linked.size() == 4 && linked.front()->GetType() == A::type &&
           linked[1]->GetValueType().bits == 42 && linked[2]->GetValueType().bits == 5 &&
           linked[3]->GetValueType().bits == 8, "reverse first, then each occupied roster");
-    Check(linked[1]->from == 1 && linked[1]->to == 0 && linked[1]->subtype == Cities::cede &&
+    Check(linked[1]->from == 1 && linked[1]->to == 0 && linked[1]->subtype == GameCore::Diplomacy::Deal::Item::Cities::cede &&
           linked[3]->from == 0 && linked[3]->to == 1 && peace.IsAssociatedWith(*linked[1]) &&
           peace.ValidateAssociated(*linked[3]), "raw occupation and direction");
-    Cities other{g.context};
+    GameCore::Diplomacy::Deal::Item::Cities other{g.context};
     other.from = 0;
     other.SetCityID(11);
     Check(peace.IsAssociatedWith(other) && peace.ValidateAssociated(other),

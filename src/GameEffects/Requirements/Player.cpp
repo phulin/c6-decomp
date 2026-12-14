@@ -14,7 +14,7 @@
 
 #include <unordered_set>
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 namespace {
 using Int = std::int32_t;
 
@@ -24,7 +24,7 @@ Int Add(Int a, Int b) {
 }
 
 // Linux XP2 RVA 0x2b31530
-bool PlayerView::IsHuman(const initialization::Configuration& configuration) const {
+bool PlayerView::IsHuman(const GameCore::Configuration::Game::Instance& configuration) const {
     return configuration.GetPlayerConfiguration(player.id).IsHuman();
 }
 
@@ -50,52 +50,56 @@ bool PlayerRequirement::Involves(Int id) const {
     return (context && context->player.id == id) || (subject && subject->player.id == id);
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x237eac0
-bool PlayerFinishedResearch::OnInitialize(const Parameters&) {
+bool PlayerFinishedResearch::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = queries_.signals.technology.Subscribe(
         // Linux XP2 RVA 0x2400b30
-        [this](const PlayerView* player, Int tech) {
+        [this](const Simulation::Requirements::PlayerView* player, Simulation::Requirements::Int tech) {
             if (player) OnTechnologyResearched(*player, tech);
         });
     handles_[1] = queries_.signals.civic.Subscribe(
         // Linux XP2 RVA 0x2400c10
-        [this](const PlayerView* player, Int civic) {
+        [this](const Simulation::Requirements::PlayerView* player, Simulation::Requirements::Int civic) {
             if (player) OnCivicCulturevated(*player, civic);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x237ed20
-State PlayerFinishedResearch::Test() {
+GameEffects::RequirementState PlayerFinishedResearch::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
     if (!context || !subject || !context->techs || !subject->techs ||
-        !context->culture || !subject->culture || !queries_.civics) return NotMet;
-    const auto count = [&](const PlayerView& p) {
+        !context->culture || !subject->culture || !queries_.civics) return GameEffects::RequirementState::NotMet;
+    const auto count = [&](const Simulation::Requirements::PlayerView& p) {
         const auto techs = p.techs->GetNumTechsResearched(false);
-        return Add(techs, p.culture->GetNumCivicsCompleted(*queries_.civics, false));
+        return Simulation::Requirements::Add(techs, p.culture->GetNumCivicsCompleted(*queries_.civics, false));
     };
-    const Int a = count(*context);
-    const Int b = count(*subject);
-    if (a <= 0 && b <= 0) return NotMet;
-    if (differential_ > 0) return b >= Add(a, differential_) ? Met : NotMet;
-    const Int threshold = static_cast<Int>(static_cast<std::uint32_t>(b) - differential_);
-    return a >= threshold ? Met : NotMet;
+    const Simulation::Requirements::Int a = count(*context);
+    const Simulation::Requirements::Int b = count(*subject);
+    if (a <= 0 && b <= 0) return GameEffects::RequirementState::NotMet;
+    if (differential_ > 0) return b >= Simulation::Requirements::Add(a, differential_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    const Simulation::Requirements::Int threshold = static_cast<Simulation::Requirements::Int>(static_cast<std::uint32_t>(b) - differential_);
+    return a >= threshold ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237edf0
-void PlayerFinishedResearch::OnTechnologyResearched(const PlayerView& player, Int) {
+void PlayerFinishedResearch::OnTechnologyResearched(const Simulation::Requirements::PlayerView& player, Simulation::Requirements::Int) {
     if (Involves(player.player.id)) Invalidate();
 }
 
 // Linux XP2 RVA 0x237ee80
-void PlayerFinishedResearch::OnCivicCulturevated(const PlayerView& player, Int) {
+void PlayerFinishedResearch::OnCivicCulturevated(const Simulation::Requirements::PlayerView& player, Simulation::Requirements::Int) {
     if (Involves(player.player.id)) Invalidate();
 }
 
 // Linux XP2 RVA 0x237fcb0
-bool PlayerHasCivic::OnInitialize(const Parameters&) {
+bool PlayerHasCivic::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     auto id = queries_.interface_id(GetSubject());
     if (!id) return false;
@@ -103,29 +107,29 @@ bool PlayerHasCivic::OnInitialize(const Parameters&) {
     if (owner_ != -1 && target_ != -1) {
         handles_[0] = queries_.signals.civic.Subscribe(
             // Linux XP2 RVA 0x2401310
-            [this](const PlayerView* p, Int civic) { if (p) OnCivicCompleted(*p, civic); });
+            [this](const Simulation::Requirements::PlayerView* p, Simulation::Requirements::Int civic) { if (p) OnCivicCompleted(*p, civic); });
     }
     return true;
 }
 
 // Linux XP2 RVA 0x237fe00
-bool PlayerHasCivic::GetProgress(Int& current, Int& total) const {
+bool PlayerHasCivic::GetProgress(Simulation::Requirements::Int& current, Simulation::Requirements::Int& total) const {
     if (owner_ == -1 || target_ == -1) return false;
     total = current = 0;
     const auto* p = queries_.player(owner_);
     if (!p || !p->culture || !queries_.civics) return false;
     const auto& game = *queries_.civics;
-    std::unordered_set<Int> seen;
+    std::unordered_set<Simulation::Requirements::Int> seen;
     // Linux XP2 RVA 0x2401410
-    const auto visit = [&](auto& self, Int id) -> void {
+    const auto visit = [&](auto& self, Simulation::Requirements::Int id) -> void {
         seen.insert(id);
-        total = Add(total, p->culture->GetCultureCost(game, id));
-        current = Add(current, p->culture->GetCulturalProgress(game, id) >> 8);
+        total = Simulation::Requirements::Add(total, p->culture->GetCultureCost(game, id));
+        current = Simulation::Requirements::Add(current, p->culture->GetCulturalProgress(game, id) >> 8);
         if (static_cast<std::size_t>(id) >= game.definitions.size() || !game.definitions[id].present) return;
         for (const auto* link : game.definitions[id].GetPrereqCivicCollection()) {
             const auto* target = link ? link->GetPrereqCivicReference() : nullptr;
             if (!target || !target->present) continue;
-            const auto prereq = static_cast<Int>(target->GetCollectionIndex());
+            const auto prereq = static_cast<Simulation::Requirements::Int>(target->GetCollectionIndex());
             if (!seen.contains(prereq)) self(self, prereq);
         }
     };
@@ -134,19 +138,19 @@ bool PlayerHasCivic::GetProgress(Int& current, Int& total) const {
 }
 
 // Linux XP2 RVA 0x23801d0
-State PlayerHasCivic::Test() {
+GameEffects::RequirementState PlayerHasCivic::Test() {
     const auto* p = ResolvePlayer(GetSubject());
     return p && p->culture && target_ != -1 && queries_.civics &&
-           p->culture->HasCivic(*queries_.civics, target_) ? AlwaysMet : NotMet;
+           p->culture->HasCivic(*queries_.civics, target_) ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2380230
-void PlayerHasCivic::OnCivicCompleted(const PlayerView& p, Int civic) {
+void PlayerHasCivic::OnCivicCompleted(const Simulation::Requirements::PlayerView& p, Simulation::Requirements::Int civic) {
     if (civic == target_ && owner_ == p.player.id) Invalidate();
 }
 
 // Linux XP2 RVA 0x2385390
-bool PlayerHasTechnology::OnInitialize(const Parameters&) {
+bool PlayerHasTechnology::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     const auto* p = ResolvePlayer(GetSubject());
     if (!p) return false;
@@ -154,29 +158,29 @@ bool PlayerHasTechnology::OnInitialize(const Parameters&) {
     if (owner_ != -1 && target_ != -1) {
         handles_[0] = queries_.signals.technology.Subscribe(
             // Linux XP2 RVA 0x2403bf0
-            [this](const PlayerView* player, Int tech) { if (player) OnTechnologyResearched(*player, tech); });
+            [this](const Simulation::Requirements::PlayerView* player, Simulation::Requirements::Int tech) { if (player) OnTechnologyResearched(*player, tech); });
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2385500
-bool PlayerHasTechnology::GetProgress(Int& current, Int& total) const {
+bool PlayerHasTechnology::GetProgress(Simulation::Requirements::Int& current, Simulation::Requirements::Int& total) const {
     if (owner_ == -1 || target_ == -1) return false;
     total = current = 0;
     const auto* p = queries_.player(owner_);
     if (!p || !p->techs || !queries_.technologies) return false;
     const auto& game = *queries_.technologies;
-    std::unordered_set<Int> seen;
+    std::unordered_set<Simulation::Requirements::Int> seen;
     // Linux XP2 RVA 0x2403cf0
-    const auto visit = [&](auto& self, Int id) -> void {
+    const auto visit = [&](auto& self, Simulation::Requirements::Int id) -> void {
         seen.insert(id);
-        total = Add(total, p->techs->GetResearchCost(game, id));
-        current = Add(current, p->techs->GetResearchProgress(game, id) >> 8);
+        total = Simulation::Requirements::Add(total, p->techs->GetResearchCost(game, id));
+        current = Simulation::Requirements::Add(current, p->techs->GetResearchProgress(game, id) >> 8);
         if (static_cast<std::size_t>(id) >= game.definitions.size() || !game.definitions[id].present) return;
         for (const auto* link : game.definitions[id].GetPrereqTechCollection()) {
             const auto* target = link ? link->GetPrereqTechReference() : nullptr;
             if (!target || !target->present) continue;
-            const auto prereq = static_cast<Int>(target->GetCollectionIndex());
+            const auto prereq = static_cast<Simulation::Requirements::Int>(target->GetCollectionIndex());
             if (!seen.contains(prereq)) self(self, prereq);
         }
     };
@@ -185,19 +189,19 @@ bool PlayerHasTechnology::GetProgress(Int& current, Int& total) const {
 }
 
 // Linux XP2 RVA 0x23858d0
-State PlayerHasTechnology::Test() {
+GameEffects::RequirementState PlayerHasTechnology::Test() {
     const auto* p = ResolvePlayer(GetSubject());
     return p && p->techs && target_ != -1 && queries_.technologies &&
-           p->techs->HasTech(*queries_.technologies, target_) ? AlwaysMet : NotMet;
+           p->techs->HasTech(*queries_.technologies, target_) ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2385930
-void PlayerHasTechnology::OnTechnologyResearched(const PlayerView& p, Int tech) {
+void PlayerHasTechnology::OnTechnologyResearched(const Simulation::Requirements::PlayerView& p, Simulation::Requirements::Int tech) {
     if (tech == target_ && owner_ == p.player.id) Invalidate();
 }
 
 // Linux XP2 RVA 0x2380ee0
-bool PlayerHasCompletedProject::OnInitialize(const Parameters&) {
+bool PlayerHasCompletedProject::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     const auto* p = ResolvePlayer(GetSubject());
     if (!p) return false;
@@ -205,7 +209,7 @@ bool PlayerHasCompletedProject::OnInitialize(const Parameters&) {
     if (owner_ != -1 && target_ != -1) {
         handles_[0] = queries_.signals.project.Subscribe(
             // Linux XP2 RVA 0x2401ac0
-            [this](const WorkerCityID* city, Int project) {
+            [this](const Simulation::WorkerCityID* city, Simulation::Requirements::Int project) {
                 if (city) OnProjectAdvanced(city->owner, project);
             });
     }
@@ -213,149 +217,149 @@ bool PlayerHasCompletedProject::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x2381110
-State PlayerHasCompletedProject::Test() {
-    if (target_ == -1) return NeverMet;
+GameEffects::RequirementState PlayerHasCompletedProject::Test() {
+    if (target_ == -1) return GameEffects::RequirementState::NeverMet;
     const auto* p = ResolvePlayer(GetSubject());
     return p && p->projects && p->projects->GetNumProjectsAdvanced(target_) >= (minimum_q8_ >> 8)
-        ? AlwaysMet : NotMet;
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2381190
-void PlayerHasCompletedProject::OnProjectAdvanced(Int owner, Int project) {
+void PlayerHasCompletedProject::OnProjectAdvanced(Simulation::Requirements::Int owner, Simulation::Requirements::Int project) {
     if (owner == owner_ && project == target_) Invalidate();
 }
 
 // Linux XP2 RVA 0x237f470
-bool PlayerHandicapAtOrAbove::OnInitialize(const Parameters&) { return true; }
+bool PlayerHandicapAtOrAbove::OnInitialize(const Simulation::Requirements::Parameters&) { return true; }
 
 // Linux XP2 RVA 0x237f4e0
-State PlayerHandicapAtOrAbove::Test() {
+GameEffects::RequirementState PlayerHandicapAtOrAbove::Test() {
     const auto* p = ResolvePlayer(GetContext());
-    return p && target_ != -1 && p->GetHandicap() >= target_ ? AlwaysMet : NeverMet;
+    return p && target_ != -1 && p->GetHandicap() >= target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x2386140
 bool PlayerIsHuman::IsEphemeral() const { return true; }
 
 // Linux XP2 RVA 0x2386150
-bool PlayerIsHuman::OnInitialize(const Parameters&) {
+bool PlayerIsHuman::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = queries_.signals.connected.Subscribe(
         // Linux XP2 RVA 0x2404260
-        [this](Int id) { OnPlayerConnect(id); });
+        [this](Simulation::Requirements::Int id) { OnPlayerConnect(id); });
     handles_[1] = queries_.signals.disconnected.Subscribe(
         // Linux XP2 RVA 0x2404340
-        [this](Int id) { OnPlayerDisconnect(id); });
+        [this](Simulation::Requirements::Int id) { OnPlayerDisconnect(id); });
     return true;
 }
 
 // Linux XP2 RVA 0x2386320
-State PlayerIsHuman::Test() {
+GameEffects::RequirementState PlayerIsHuman::Test() {
     const auto* p = ResolvePlayer(GetSubject());
-    return p && queries_.configuration && p->IsHuman(*queries_.configuration) ? Met : NotMet;
+    return p && queries_.configuration && p->IsHuman(*queries_.configuration) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2386360
-void PlayerIsHuman::OnPlayerConnect(Int id) {
+void PlayerIsHuman::OnPlayerConnect(Simulation::Requirements::Int id) {
     if (queries_.interface_id(GetSubject()) == id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23863b0
-void PlayerIsHuman::OnPlayerDisconnect(Int id) {
+void PlayerIsHuman::OnPlayerDisconnect(Simulation::Requirements::Int id) {
     if (queries_.interface_id(GetSubject()) == id) Invalidate();
 }
 
 // Linux XP2 RVA 0x2385140
-bool PlayerHasSameGovernment::OnInitialize(const Parameters&) {
+bool PlayerHasSameGovernment::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = queries_.signals.government.Subscribe(
         // Linux XP2 RVA 0x2403b10
-        [this](const PlayerView* p, Int type) { if (p) OnGovernmentChanged(*p, type); });
+        [this](const Simulation::Requirements::PlayerView* p, Simulation::Requirements::Int type) { if (p) OnGovernmentChanged(*p, type); });
     return true;
 }
 
 // Linux XP2 RVA 0x2385270
-State PlayerHasSameGovernment::Test() {
+GameEffects::RequirementState PlayerHasSameGovernment::Test() {
     const auto* a = ResolvePlayer(GetContext());
     const auto* b = ResolvePlayer(GetSubject());
     return a && b && a->policies && b->policies &&
-           a->policies->current == b->policies->current ? Met : NotMet;
+           a->policies->current == b->policies->current ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23852f0
-void PlayerHasSameGovernment::OnGovernmentChanged(const PlayerView& player, Int) {
+void PlayerHasSameGovernment::OnGovernmentChanged(const Simulation::Requirements::PlayerView& player, Simulation::Requirements::Int) {
     const auto a = queries_.interface_id(GetContext());
     const auto b = queries_.interface_id(GetSubject());
     if (a && b && (*a == player.player.id || *b == player.player.id)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bcb10
-bool PlayerHasDarkAge::OnInitialize(const Parameters&) {
+bool PlayerHasDarkAge::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = queries_.signals.dark.Subscribe(
         // Linux XP2 RVA 0x2413ec0
-        [this](Int id, bool) { OnPlayerDarkAgeChanged(id, false); });
+        [this](Simulation::Requirements::Int id, bool) { OnPlayerDarkAgeChanged(id, false); });
     return true;
 }
 
 // Linux XP2 RVA 0x23bcc40
-State PlayerHasDarkAge::Test() {
+GameEffects::RequirementState PlayerHasDarkAge::Test() {
     const auto* p = ResolvePlayer(GetSubject());
     const auto* game = queries_.game ? queries_.game(GetContext()) : nullptr;
-    return p && game && game->HasDarkAge(p->player.id) ? Met : NotMet;
+    return p && game && game->HasDarkAge(p->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bccc0
-void PlayerHasDarkAge::OnPlayerDarkAgeChanged(Int player, bool) {
+void PlayerHasDarkAge::OnPlayerDarkAgeChanged(Simulation::Requirements::Int player, bool) {
     if (Involves(player)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bd560
-bool PlayerHasGoldenAge::OnInitialize(const Parameters&) {
+bool PlayerHasGoldenAge::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = queries_.signals.golden.Subscribe(
         // Linux XP2 RVA 0x2414240
-        [this](Int id, bool) { OnPlayerGoldenAgeChanged(id, false); });
+        [this](Simulation::Requirements::Int id, bool) { OnPlayerGoldenAgeChanged(id, false); });
     return true;
 }
 
 // Linux XP2 RVA 0x23bd690
-State PlayerHasGoldenAge::Test() {
+GameEffects::RequirementState PlayerHasGoldenAge::Test() {
     const auto* p = ResolvePlayer(GetSubject());
     const auto* game = queries_.game ? queries_.game(GetContext()) : nullptr;
-    return p && game && game->HasGoldenAge(p->player.id) ? Met : NotMet;
+    return p && game && game->HasGoldenAge(p->player.id) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bd710
-void PlayerHasGoldenAge::OnPlayerGoldenAgeChanged(Int player, bool) {
+void PlayerHasGoldenAge::OnPlayerGoldenAgeChanged(Simulation::Requirements::Int player, bool) {
     if (Involves(player)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bc020
-bool PlayerHasAtLeastNumCities::OnInitialize(const Parameters&) {
+bool PlayerHasAtLeastNumCities::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     auto& signals = queries_.signals;
     // Linux XP2 RVA 0x2413a50
-    auto occupied = [this](Int owner, const WorkerCityID* city) { OnCityOccupied(owner, city); };
+    auto occupied = [this](Simulation::Requirements::Int owner, const Simulation::WorkerCityID* city) { OnCityOccupied(owner, city); };
     handles_[0] = signals.occupied.Subscribe(occupied);
     handles_[1] = signals.last_occupied.Subscribe(occupied);
     handles_[2] = signals.built.Subscribe(
         // Linux XP2 RVA 0x2413b30
-        [this](const WorkerCityID* city, bool) { OnCityBuilt(city); });
+        [this](const Simulation::WorkerCityID* city, bool) { OnCityBuilt(city); });
     handles_[3] = signals.destroyed.Subscribe(
         // Linux XP2 RVA 0x2413c10
-        [this](const WorkerCityID* city) { OnCityDestroyed(city); });
+        [this](const Simulation::WorkerCityID* city) { OnCityDestroyed(city); });
     return true;
 }
 
 // Linux XP2 RVA 0x23bc3d0
-State PlayerHasAtLeastNumCities::Test() {
+GameEffects::RequirementState PlayerHasAtLeastNumCities::Test() {
     const auto* context = ResolvePlayer(GetContext());
-    return context && context->stats && context->stats->GetNumCities() >= amount_ ? Met : NotMet;
+    return context && context->stats && context->stats->GetNumCities() >= amount_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bc420
-void PlayerHasAtLeastNumCities::OnCityOccupied(Int previous, const WorkerCityID* city) {
+void PlayerHasAtLeastNumCities::OnCityOccupied(Simulation::Requirements::Int previous, const Simulation::WorkerCityID* city) {
     const auto* context = ResolvePlayer(GetContext());
     const auto subject = queries_.interface_id(GetSubject());
     if (context && subject && city && (*subject == previous || *subject == city->owner) &&
@@ -363,58 +367,58 @@ void PlayerHasAtLeastNumCities::OnCityOccupied(Int previous, const WorkerCityID*
 }
 
 // Linux XP2 RVA 0x23bc4c0
-void PlayerHasAtLeastNumCities::OnCityBuilt(const WorkerCityID* city) {
+void PlayerHasAtLeastNumCities::OnCityBuilt(const Simulation::WorkerCityID* city) {
     if (city && queries_.interface_id(GetContext()) == city->owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bc520
-void PlayerHasAtLeastNumCities::OnCityDestroyed(const WorkerCityID* city) {
+void PlayerHasAtLeastNumCities::OnCityDestroyed(const Simulation::WorkerCityID* city) {
     if (city && queries_.interface_id(GetSubject()) == city->owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bc5b0
-bool PlayerHasBuilding::OnInitialize(const Parameters&) {
+bool PlayerHasBuilding::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = queries_.signals.building.Subscribe(
         // Linux XP2 RVA 0x2413cf0
-        [this](const WorkerCityID* city, Int type, Int value, bool) {
+        [this](const Simulation::WorkerCityID* city, Simulation::Requirements::Int type, Simulation::Requirements::Int value, bool) {
             if (city && static_cast<std::uint8_t>(value)) OnBuildingCompleted(*city, type, false);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x23bc740
-State PlayerHasBuilding::Test() {
+GameEffects::RequirementState PlayerHasBuilding::Test() {
     const auto* p = ResolvePlayer(GetSubject());
     return p && target_ != -1 && p->buildings && p->buildings->GetNumBuildings(target_) > 0
-        ? AlwaysMet : NotMet;
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bc7a0
-void PlayerHasBuilding::OnBuildingCompleted(const WorkerCityID& city, Int, bool) {
+void PlayerHasBuilding::OnBuildingCompleted(const Simulation::WorkerCityID& city, Simulation::Requirements::Int, bool) {
     const auto* p = ResolvePlayer(GetSubject());
     if (p && p->player.id == city.owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bcd70
-bool PlayerHasDistrict::OnInitialize(const Parameters&) {
+bool PlayerHasDistrict::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = queries_.signals.district.Subscribe(
         // Linux XP2 RVA 0x2413fa0
-        [this](Int owner, bool) { OnDistrictCompleted(owner, false); });
+        [this](Simulation::Requirements::Int owner, bool) { OnDistrictCompleted(owner, false); });
     return true;
 }
 
 // Linux XP2 RVA 0x23bcf00
-State PlayerHasDistrict::Test() {
+GameEffects::RequirementState PlayerHasDistrict::Test() {
     const auto* p = ResolvePlayer(GetSubject());
     return p && target_ != -1 && p->districts &&
            p->districts->GetNumDistrictsOfType(p->player.id, target_, false, false) > 0
-        ? AlwaysMet : NotMet;
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bcf70
-void PlayerHasDistrict::OnDistrictCompleted(Int owner, bool) {
+void PlayerHasDistrict::OnDistrictCompleted(Simulation::Requirements::Int owner, bool) {
     const auto* p = ResolvePlayer(GetSubject());
     if (p && p->player.id == owner) Invalidate();
 }
@@ -423,14 +427,14 @@ void PlayerHasDistrict::OnDistrictCompleted(Int owner, bool) {
 std::string_view PlayerIsMinor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MINOR"; }
 
 // Linux XP2 RVA 0x23864a0
-bool PlayerIsMinor::OnInitialize(const Parameters& p) {
+bool PlayerIsMinor::OnInitialize(const Simulation::Requirements::Parameters& p) {
     auto id = queries_.interface_id(p.subject);
     if (!id) id = queries_.interface_id(p.context);
     const auto* view = id ? queries_.player(*id) : nullptr;
-    State result = NeverMet;
+    GameEffects::RequirementState result = GameEffects::RequirementState::NeverMet;
     if (view && queries_.configuration) {
         const auto& slot = queries_.configuration->GetPlayerConfiguration(view->player.id);
-        if (!slot.IsMajor() && slot.level != initialization::barbarian) result = AlwaysMet;
+        if (!slot.IsMajor() && slot.level != Simulation::Initialization::barbarian) result = GameEffects::RequirementState::AlwaysMet;
     }
     SetState(result);
     return true;
@@ -440,14 +444,14 @@ bool PlayerIsMinor::OnInitialize(const Parameters& p) {
 std::string_view PlayerIsTeamMember::GetTypeName() { return "REQUIREMENT_PLAYER_IS_TEAM_MEMBER"; }
 
 // Linux XP2 RVA 0x2386fd0
-bool PlayerIsTeamMember::OnInitialize(const Parameters& p) {
-    State result = NeverMet;
+bool PlayerIsTeamMember::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    GameEffects::RequirementState result = GameEffects::RequirementState::NeverMet;
     if (p.context && p.subject && queries_.configuration) {
         const auto team = team_(p.context);
         const auto id = team ? queries_.interface_id(p.subject) : std::nullopt;
         const auto* view = id ? queries_.player(*id) : nullptr;
         if (view && queries_.configuration->GetPlayerConfiguration(view->player.id).GetTeam() == *team)
-            result = AlwaysMet;
+            result = GameEffects::RequirementState::AlwaysMet;
     }
     SetState(result);
     return true;
@@ -457,15 +461,15 @@ bool PlayerIsTeamMember::OnInitialize(const Parameters& p) {
 std::string_view PlayerOwnsObject::GetTypeName() { return "REQUIREMENT_PLAYER_OWNS_OBJECT"; }
 
 // Linux XP2 RVA 0x23886d0
-bool PlayerOwnsObject::OnInitialize(const Parameters& p) {
-    State result = NeverMet;
+bool PlayerOwnsObject::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    GameEffects::RequirementState result = GameEffects::RequirementState::NeverMet;
     if (p.context && p.subject) {
         const auto a = queries_.interface_id(p.context);
         const auto b = a ? queries_.interface_id(p.subject) : std::nullopt;
         if (a && b) {
             const auto* owner = queries_.player(*a);
             const auto* object = queries_.player(*b);
-            if (owner && object && owner->player.id == object->player.id) result = AlwaysMet;
+            if (owner && object && owner->player.id == object->player.id) result = GameEffects::RequirementState::AlwaysMet;
         }
     }
     SetState(result);
@@ -476,22 +480,22 @@ bool PlayerOwnsObject::OnInitialize(const Parameters& p) {
 std::string_view PlayerIsEmergencyTarget::GetTypeName() { return "REQUIREMENT_PLAYER_IS_EMERGENCY_TARGET"; }
 
 // Linux XP2 RVA 0x23bf650
-bool PlayerIsEmergencyTarget::OnInitialize(const Parameters& p) {
+bool PlayerIsEmergencyTarget::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto* emergency = emergency_(p.context);
     const auto subject = emergency ? queries_.interface_id(p.subject) : std::nullopt;
-    SetState(subject && *subject == emergency->target ? AlwaysMet : NeverMet);
+    SetState(subject && *subject == emergency->target ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x2389490
-bool PlayerTypeMatches::OnInitialize(const Parameters& p) {
-    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+bool PlayerTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
     if (!queries_.configuration) return false;
     const auto& config = *queries_.configuration;
     auto hash = [&](std::string_view key, const auto& definitions) -> std::uint32_t {
         std::string name;
         if (!args.TryGetValue(key, name)) return 0;
-        const auto value = initialization::MakeHash(name.c_str());
+        const auto value = GameCore::Utilities::MakeHash(name.c_str());
         return definitions.contains(value) ? value : 0;
     };
     const auto civilization = hash("CivilizationType", config.civilizations);
@@ -504,13 +508,13 @@ bool PlayerTypeMatches::OnInitialize(const Parameters& p) {
         matches = config.GetPlayerConfiguration(player->player.id).civilization == civilization;
     if (matches && leader)
         matches = config.GetPlayerConfiguration(player->player.id).leader == leader;
-    SetState(matches ? AlwaysMet : NeverMet);
+    SetState(matches ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23b9b20
-bool PlayerDistrictThreshold::OnInitialize(const Parameters& p) {
-    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+bool PlayerDistrictThreshold::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
     m_iDistrictPercentThreshold = args.GetNumericValue("DistrictPercentThreshold", 0) >> 8;
     m_bAboveThreshold = args.GetBooleanValue("AboveThreshold", true);
     m_iMinNumberDistricts = args.GetNumericValue("MinDistrictsNeeded", 3 * 256) >> 8;
@@ -518,81 +522,73 @@ bool PlayerDistrictThreshold::OnInitialize(const Parameters& p) {
     auto weak = weak_from_this();
     handles_[0] = cities_.city_built.Subscribe(
         // Linux XP2 RVA 0x2412810
-        [weak](const CityView* city, bool) {
+        [weak](const Simulation::Requirements::CityView* city, bool) {
             if (auto self = weak.lock()) static_cast<PlayerDistrictThreshold&>(*self).OnCityBuilt(*city);
         });
     handles_[1] = cities_.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x24129b0
-        [weak](const CityView* city) {
+        [weak](const Simulation::Requirements::CityView* city) {
             if (auto self = weak.lock(); self && city)
                 static_cast<PlayerDistrictThreshold&>(*self).OnCityDestroyed(*city);
         });
     handles_[2] = cities_.population.Subscribe(
         // Linux XP2 RVA 0x2412b50
-        [weak](const CityView* city, Int change) {
+        [weak](const Simulation::Requirements::CityView* city, Simulation::Requirements::Int change) {
             if (auto self = weak.lock(); self && city)
                 static_cast<PlayerDistrictThreshold&>(*self).OnCityPopulationChanged(*city, change);
         });
     handles_[3] = queries_.signals.district.Subscribe(
         // Linux XP2 RVA 0x2412cf0
-        [weak](Int owner, bool) {
+        [weak](Simulation::Requirements::Int owner, bool) {
             if (auto self = weak.lock()) static_cast<PlayerDistrictThreshold&>(*self).OnDistrictConstructed(owner);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x23ba480
-State PlayerDistrictThreshold::Test() {
+GameEffects::RequirementState PlayerDistrictThreshold::Test() {
     ResolvePlayer(GetContext());
     const auto* player = ResolvePlayer(GetSubject());
-    if (!player || !player->stats || !player->districts) return NotMet;
+    if (!player || !player->stats || !player->districts) return GameEffects::RequirementState::NotMet;
     const auto completed = player->stats->GetNumDistrictsCompleted(true, true);
     const auto& world = *player->districts;
     const auto& owner = world.terrain.builder.game.players.at(player->player.id);
-    const auto possible = std::max(1, stats::Stats::GetNumDistrictsPossible(owner, world.population_per));
-    if (possible < m_iMinNumberDistricts) return NotMet;
-    const auto percent = static_cast<Int>(static_cast<std::uint32_t>(completed) * 100u) / possible;
+    const auto possible = std::max(1, GameCore::Player::Stats::GetNumDistrictsPossible(owner, world.population_per));
+    if (possible < m_iMinNumberDistricts) return GameEffects::RequirementState::NotMet;
+    const auto percent = static_cast<Simulation::Requirements::Int>(static_cast<std::uint32_t>(completed) * 100u) / possible;
     return (m_bAboveThreshold ? percent > m_iDistrictPercentThreshold
-                              : percent < m_iDistrictPercentThreshold) ? Met : NotMet;
+                              : percent < m_iDistrictPercentThreshold) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23ba540
-void PlayerDistrictThreshold::OnCityBuilt(const CityView& city) {
+void PlayerDistrictThreshold::OnCityBuilt(const Simulation::Requirements::CityView& city) {
     const auto* player = ResolvePlayer(GetSubject());
     if (player && player->player.id == city.identity.owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba590
-void PlayerDistrictThreshold::OnCityDestroyed(const CityView& city) {
+void PlayerDistrictThreshold::OnCityDestroyed(const Simulation::Requirements::CityView& city) {
     const auto* player = ResolvePlayer(GetSubject());
     if (player && player->player.id == city.identity.owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba5e0
-void PlayerDistrictThreshold::OnCityPopulationChanged(const CityView& city, Int) {
+void PlayerDistrictThreshold::OnCityPopulationChanged(const Simulation::Requirements::CityView& city, Simulation::Requirements::Int) {
     const auto* player = ResolvePlayer(GetSubject());
     if (player && player->player.id == city.identity.owner) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba630
-void PlayerDistrictThreshold::OnDistrictConstructed(Int owner) {
+void PlayerDistrictThreshold::OnDistrictConstructed(Simulation::Requirements::Int owner) {
     const auto* player = ResolvePlayer(GetSubject());
     if (player && player->player.id == owner) Invalidate();
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x237eaa0
 const char* PlayerFinishedResearch::GetTypeName() { return "REQUIREMENT_PLAYER_FINISHED_RESEARCH"; }
 
 // Linux XP2 RVA 0x237eab0
 void PlayerFinishedResearch::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x237f450
 const char* PlayerHandicapAtOrAbove::GetTypeName() { return "REQUIREMENT_PLAYER_HANDICAP_AT_OR_ABOVE"; }
@@ -615,29 +611,17 @@ void PlayerHandicapAtOrAbove::Construct() {
     ::xp2::unimplemented(0x251e450);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bc000
 const char* PlayerHasAtLeastNumCities::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUMBER_CITIES"; }
 
 // Linux XP2 RVA 0x23bc010
 void PlayerHasAtLeastNumCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bc590
 const char* PlayerHasBuilding::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_BUILDING"; }
 
 // Linux XP2 RVA 0x23bc5a0
 void PlayerHasBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x237fc90
 const char* PlayerHasCivic::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_CIVIC"; }
@@ -742,19 +726,11 @@ void PlayerHasCivic::PushTextArguments(GameEffects::LocalizedString & str) const
     ::xp2::unimplemented(0x237ff70);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2380ec0
 const char* PlayerHasCompletedProject::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_COMPLETED_PROJECT"; }
 
 // Linux XP2 RVA 0x2380ed0
 void PlayerHasCompletedProject::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23bcaf0
 const char* PlayerHasDarkAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DARK_AGE"; }
@@ -762,19 +738,11 @@ const char* PlayerHasDarkAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DAR
 // Linux XP2 RVA 0x23bcb00
 void PlayerHasDarkAge::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bcd50
 const char* PlayerHasDistrict::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DISTRICT"; }
 
 // Linux XP2 RVA 0x23bcd60
 void PlayerHasDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23bd540
 const char* PlayerHasGoldenAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GOLDEN_AGE"; }
@@ -782,19 +750,11 @@ const char* PlayerHasGoldenAge::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_G
 // Linux XP2 RVA 0x23bd550
 void PlayerHasGoldenAge::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2385120
 const char* PlayerHasSameGovernment::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_SAME_GOVERNMENT"; }
 
 // Linux XP2 RVA 0x2385130
 void PlayerHasSameGovernment::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2385370
 const char* PlayerHasTechnology::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_TECHNOLOGY"; }
@@ -899,10 +859,6 @@ void PlayerHasTechnology::PushTextArguments(GameEffects::LocalizedString & str) 
     ::xp2::unimplemented(0x2385670);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bf640
 void PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -921,19 +877,11 @@ void PlayerIsEmergencyTarget::Construct() {
     ::xp2::unimplemented(0x25c9e30);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2386120
 const char* PlayerIsHuman::GetTypeName() { return "REQUIREMENT_PLAYER_IS_HUMAN"; }
 
 // Linux XP2 RVA 0x2386130
 void PlayerIsHuman::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2386490
 void PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -953,10 +901,6 @@ void PlayerIsMinor::Construct() {
     ::xp2::unimplemented(0x252ed20);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2386fc0
 void PlayerIsTeamMember::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -974,10 +918,6 @@ void PlayerIsTeamMember::Construct() {
     */
     ::xp2::unimplemented(0x2531750);
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23886c0
 void PlayerOwnsObject::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -997,4 +937,4 @@ void PlayerOwnsObject::Construct() {
     ::xp2::unimplemented(0x25357a0);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

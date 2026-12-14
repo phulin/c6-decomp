@@ -8,40 +8,39 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using stats::GameStats;
+using namespace Simulation;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
 void game_components() {
-    GameStats fresh;
+    GameCore::Game::Stats fresh;
     check(!fresh.EditParent() && fresh.archive_id == UINT32_MAX && fresh.constructed.empty() &&
           fresh.buildings.counts.empty() && !fresh.alliances && !fresh.emergency_alliances &&
           !fresh.free_cities && !fresh.smallest && !fresh.largest && !fresh.average && !fresh.killed,
           "game statistics start detached and empty");
 
-    test::ConstructionFixture fixture;
-    components::XP2Context context;
-    auto resolve = [](components::Group, std::string_view name) -> components::Factory {
-        if (name == "GameStats") return [] { return std::make_unique<GameStats>(); };
-        if (name == "FreeCitiesManager") return [] { return std::make_unique<FreeCitiesManager>(); };
-        return [] { return std::make_unique<components::Component>(); };
+    Test::ConstructionFixture fixture;
+    GameCore::XP2::Context::Instance context;
+    auto resolve = [](Components::Group, std::string_view name) -> Components::Factory {
+        if (name == "GameStats") return [] { return std::make_unique<GameCore::Game::Stats>(); };
+        if (name == "FreeCitiesManager") return [] { return std::make_unique<GameCore::FreeCities::Manager>(); };
+        return [] { return std::make_unique<Components::Component>(); };
     };
-    components::XP2Game game(context, resolve, fixture.config, fixture.map_rng, fixture);
+    GameCore::XP2::Game::Instance game(context, resolve, fixture.config, fixture.map_rng, fixture);
     game.RegisterComponents();
-    check(!GameStats::Get(game) && !GameStats::Edit(game), "no records before construction");
+    check(!GameCore::Game::Stats::Get(game) && !GameCore::Game::Stats::Edit(game), "no records before construction");
     game.CreateComponents();
-    auto* stats = GameStats::Edit(game);
+    auto* stats = GameCore::Game::Stats::Edit(game);
     auto& state = *game.state;
-    check(stats && stats == GameStats::Get(game) && stats->EditParent() == &game &&
-          state.game.capability_manager == &capabilities::Get(&context) &&
-          FreeCitiesManager::Edit(game) && FreeCitiesManager::Edit(game) == FreeCitiesManager::Get(game),
+    check(stats && stats == GameCore::Game::Stats::Get(game) && stats->EditParent() == &game &&
+          state.game.capability_manager == &Capabilities::Get(&context) &&
+          GameCore::FreeCities::Manager::Edit(game) && GameCore::FreeCities::Manager::Edit(game) == GameCore::FreeCities::Manager::Get(game),
           "registered slots and context belong to the same live game");
     stats->unit_count = 2;
     stats->building_count = 1;
-    state.game.signals = initialization::make_signals();
+    state.game.signals = Initialization::make_signals();
     state.game.InitializeBaseComponents();
     auto& built = state.game.GetSignals().building_constructed;
     check(!built.Empty() && stats->constructed.size() == 2 && stats->buildings.counts.size() == 1,
@@ -63,21 +62,21 @@ void game_components() {
     production.city = &fixture.city;
     completion.stats = &stats->buildings;
     check(fixture.queue.PostCreateBuilding(0, 8, completion), "live building completion");
-    CityBuildings second;
+    GameCore::City::Buildings second;
     second.entries.resize(1);
     BuildingCompletion another{.buildings = second, .game_era = 1, .work = &work};
     row.completion = &another;
     production.city = nullptr;
-    CityBuildQueue queue;
+    GameCore::City::BuildQueue queue;
     queue.effects.buildings = &production;
-    check(GameStats::Get(game)->buildings.GetNumBuildingsBuilt(0) == 1 &&
+    check(GameCore::Game::Stats::Get(game)->buildings.GetNumBuildingsBuilt(0) == 1 &&
           !queue.CanConstruct(0, result) && result.blocked && !result.already_built, "live world limit blocks another city");
     game.UninitializeComponents();
     check(built.Empty() && stats->archive_id == UINT32_MAX && !state.gameplay.calls,
           "component teardown disconnects construction without RNG");
     const auto index = game.stats_index;
     game.stats_index = game.free_cities_index;
-    check(!GameStats::Get(game) && !GameStats::Edit(game), "wrong component type rejected");
+    check(!GameCore::Game::Stats::Get(game) && !GameCore::Game::Stats::Edit(game), "wrong component type rejected");
     game.stats_index = index;
 }
 } // namespace

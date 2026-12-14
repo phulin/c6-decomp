@@ -6,13 +6,13 @@ namespace GameEffects::Requirements {
 
 class PlayerIsBarbarian : public GameEffects::Requirements::ConstRequirement {
 public:
-    explicit PlayerIsBarbarian(c6::modifiers::events::PlotEvents&);
+    explicit PlayerIsBarbarian(Simulation::Modifiers::Events::PlotEvents&);
     ~PlayerIsBarbarian() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool OnInitialize(const c6::requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 private:
-    c6::modifiers::events::PlotEvents& data_;
+    Simulation::Modifiers::Events::PlotEvents& data_;
 };
 
 } // namespace GameEffects::Requirements

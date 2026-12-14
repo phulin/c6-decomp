@@ -7,7 +7,7 @@ namespace GameCore::Unit::Commands {
 
 class HeroForceLevyMilitary : public GameCore::Unit::Commands::HeroBaseHandler {
 public:
-    static void Register(c6::unit_commands::Manager& registry, HeroCommands& state);
+    static void Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state);
     static std::unique_ptr<HeroForceLevyMilitary> Create(HeroCommands& state);
     explicit HeroForceLevyMilitary(HeroCommands& state);
     bool CanStart(const Actor& actor, const Command& command, bool preview, Values* results) override;

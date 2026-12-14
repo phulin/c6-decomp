@@ -8,37 +8,35 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
-using components::MovementRules;
-using components::PlacementRules;
-using found_city::ExpelOptions;
+using namespace Simulation;
+using Components::MovementRules;
 using owner_tests::apostle;
 using owner_tests::barbarians;
 using owner_tests::center;
 using owner_tests::check;
 using owner_tests::warrior;
-using Unit = initialization::StartingUnit;
-using initialization::Id;
-using initialization::Hash;
-using initialization::invalid;
-namespace ops = skip_turn;
+using Unit = GameCore::Unit::Instance;
+using Initialization::Id;
+using Initialization::Hash;
+using Initialization::invalid;
+namespace ops = SkipTurn;
 
 struct Fixture : owner_tests::Fixture {
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules plots{map, defs};
-    PlacementRules rules{lifetime, *this, plots};
-    std::vector<movement::Event> reports;
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields plots{map, defs};
+    GameCore::Rules::Placement::Instance rules{lifetime, *this, plots};
+    std::vector<Simulation::Movement::Event> reports;
     std::function<void()> on_charge{};
     Fixture() {
         rules.Bind();
         defs.features = {{17, true}};
     }
-    void Send(movement::Event event) override { reports.push_back(event); }
+    void Send(Simulation::Movement::Event event) override { reports.push_back(event); }
     void Send(Id owner, Hash unit, ops::Event event) override {
         owner_tests::Fixture::Send(owner, unit, event);
         if (Hash(event.type) == 0xb2176dc4 && on_charge) on_charge();
     }
-    found_city::Record& city(Id owner, Hash id, PlotCoord p) {
+    GameCore::City::Instance& city(Id owner, Hash id, PlotCoord p) {
         auto& record = cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
                                                                 grants.State(owner).religion).first->second;
         record.identity.location = p;
@@ -52,19 +50,19 @@ struct Fixture : owner_tests::Fixture {
 
 void lifecycle() {
     Fixture f;
-    components::RuleManager registry;
+    GameCore::Rules::Manager registry;
     registry.Register("PLACEMENT", [&] {
-        return std::make_unique<PlacementRules>(f.lifetime, f, f.plots);
+        return std::make_unique<GameCore::Rules::Placement::Instance>(f.lifetime, f, f.plots);
     });
-    check(!PlacementRules::Get(registry), "no placement singleton before creation");
+    check(!GameCore::Rules::Placement::Instance::Get(registry), "no placement singleton before creation");
     registry.Register("MOVEMENT", {});
     check(!MovementRules::Get(registry), "no movement rule before creation");
     registry.CreateRules();
-    auto* placement = PlacementRules::Get(registry);
+    auto* placement = GameCore::Rules::Placement::Instance::Get(registry);
     check(placement && placement == registry.entries.front().instance.get() &&
           &placement->lifetime == &f.lifetime, "get the live placement rules from this game");
     auto* instance = MovementRules::Get(registry);
-    check(instance && instance == registry.GetRules(initialization::MakeHash("MOVEMENT")),
+    check(instance && instance == registry.GetRules(GameCore::Utilities::MakeHash("MOVEMENT")),
           "live movement rule");
     auto& movement = *instance;
     movement.last_read_version = 9;
@@ -115,8 +113,8 @@ void overstacked() {
     auto& second = *grants.InitUnit(0, warrior, center);
     auto& other = *grants.InitUnit(1, warrior, center);
     auto& group = owner.movement.formations.at(*f.moving(first).formation);
-    movement::Placement rules{f.map, group, owner.movement.units, 0, 0};
-    rules.occupants = [](PlotCoord, Id) -> movement::Occupants {
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, owner.movement.units, 0, 0};
+    rules.occupants = [](PlotCoord, Id) -> Simulation::Movement::Occupants {
         throw std::runtime_error("constant sharing gate must precede the stack count");
     };
     const auto run = [&] { f.processor.DoOverstackedCheck(0, f.lifetime, rules); };
@@ -174,7 +172,7 @@ struct Activation : ActivationEffects {
     void ReportAttacksRemaining(Hash, std::int32_t) override {}
     void ReportProcessedTurn(Hash) override {}
     std::span<const Hash> FormationOrder() const override { return {&group, 1}; }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
 };
 
 void activation() {
@@ -189,8 +187,8 @@ void activation() {
     const PlotCoord target{1, 4};
     const auto from = f.map.GetPlotIndex(center);
     const auto to = f.map.GetPlotIndex(target);
-    const auto child_key = unit_lifetime::GetComponentID(child);
-    const NotificationTarget district{0, 3, 7};
+    const auto child_key = UnitLifetime::GetComponentID(child);
+    const GameCore::Player::ComponentID district{0, 3, 7};
     auto& pairs = f.lifetime.pairings;
     pairs.AddChild(district, child_key);
     ImprovementCapture capture{0, true, f.map, pairs};
@@ -206,13 +204,13 @@ void activation() {
     auto& group = player.formations.at(*moving.formation);
     ops::FormationState formation{group, center, {}};
     ops::MoveServices services{player, f};
-    ops::PathCache path;
+    GameCore::Pathfinder::ResultNodeArray path;
     ops::Context ctx{};
     ctx.owner = 0;
     ctx.unit_id = child.id;
     ctx.map = &f.map;
     ctx.visible_to_owner = [](const auto&) { return true; };
-    ops::Manager orders{moving, child.operations, &path, ctx, f, &formation, &services};
+    GameCore::Unit::Operations::Manager orders{moving, child.operations, &path, ctx, f, &formation, &services};
     formation.find = [&](Hash id) { return id == child.id ? &orders : nullptr; };
     TurnUnit view{moving, child.health, child.operations};
     view.location = child.GetLocation();
@@ -221,7 +219,7 @@ void activation() {
     rebase.BindChildren(services);
     rebase.BindAirPlacement(services);
     services.edge = [](PlotCoord a, PlotCoord b) {
-        movement::Step step{{1, 2, 2, 2}, {12, 9, true, false}, {}, {}, {}, false, false, false, {}};
+        GameCore::Rules::Movement::Instance step{{1, 2, 2, 2}, {12, 9, true, false}, {}, {}, {}, false, false, false, {}};
         step.from.location = a;
         step.to.location = b;
         step.to.terrain_cost = 1;
@@ -236,10 +234,10 @@ void activation() {
         f.trace += "notice ";
     };
     grants.placement.report = [&](const auto&, auto report) { placements.push_back(report.event); };
-    grants.plot = [&](const auto&, const Map::Plot& plot) {
-        return initialization::PlacementPlot{.terrain = plot.index == to ? 3 : 2, .revealed = true};
+    grants.plot = [&](const auto&, const GameCore::Map::IInstance::Plot& plot) {
+        return Initialization::PlacementPlot{.terrain = plot.index == to ? 3 : 2, .revealed = true};
     };
-    initialization::StartingGrants::SetInvalidTerrain(moving, 3);
+    Initialization::StartingGrants::SetInvalidTerrain(moving, 3);
     f.events.clear();
     f.reports.clear();
     check(!rebase.PlaceUnit(rebase.units.front(), invalid) &&
@@ -252,7 +250,7 @@ void activation() {
     f.unchanged_rng();
     moving.RemoveInvalidTerrain(3);
     Activation effects{child, *moving.formation};
-    PlayerTurnManager manager{player, effects};
+    GameCore::Player::TurnManager manager{player, effects};
     manager.improvements = &capture;
     f.rules.ChangeUnitLayer({1, enemy.id}, center, 0, 3);
     check(!capture.IsOccupiedByEnemy(from, true), "non-ground occupant excluded");
@@ -274,7 +272,7 @@ void activation() {
     manager.DoTurnActivate(true);
     check(notices == std::vector{center, target} && f.trace == "notice death sight " &&
           view.IsDelayedDeath() && child.operations.IsDelayedDeath() && !view.location.IsValid() &&
-          pairs.GetParent(child_key) == ObjectPairing::invalid && grants.occupants.GetUnits(target, 0).empty() &&
+          pairs.GetParent(child_key) == GameCore::ObjectPairing::Manager::invalid && grants.occupants.GetUnits(target, 0).empty() &&
           capture.GetOccupyingPlayer(to) == -1 && owner.FindByID(child.id) == &child &&
           effects.visits == std::vector{target, invalid},
           "failed rebase detaches the live unit and defers roster destruction");
@@ -289,20 +287,20 @@ void embarkation() {
     auto& formation = player.formations.at(*unit.formation);
     formation.remaining_q8 = unit.remaining_q8 = 555;
     f.reports.clear();
-    PlacementRules::EmbarkedStateChange(player, u.id, true, false, f);
+    GameCore::Rules::Placement::Instance::EmbarkedStateChange(player, u.id, true, false, f);
     check(unit.remaining_q8 == 512 && formation.remaining_q8 == 512 && f.reports.size() == 2 &&
           f.reports.front().value == 512, "fractional excess and formation sync");
     unit.remaining_q8 = 5;
-    PlacementRules::EmbarkedStateChange(player, u.id, false, true, f);
+    GameCore::Rules::Placement::Instance::EmbarkedStateChange(player, u.id, false, true, f);
     unit.remaining_q8 = INT32_MIN;
     unit.base_moves = 1 << 23;
-    PlacementRules::EmbarkedStateChange(player, u.id, false, false, f);
+    GameCore::Rules::Placement::Instance::EmbarkedStateChange(player, u.id, false, false, f);
     check(unit.remaining_q8 == INT32_MIN && f.reports.size() == 2, "no refund and wrapping Q8");
     unit.base_moves = 2;
     unit.remaining_q8 = 700;
     unit.can_embark = true;
     unit.modifiers.embarked_base = 2;
-    f.grants.plot = [](auto&, auto&) { return initialization::PlacementPlot{.water = true}; };
+    f.grants.plot = [](auto&, auto&) { return Initialization::PlacementPlot{.water = true}; };
     f.grants.embark_changed = [&](auto&, bool embarked, bool placed) {
         check(embarked && placed && unit.remaining_q8 == 700, "subscriber before clamp");
         unit.modifiers.embarked_base = 1;
@@ -374,9 +372,9 @@ void retreat() {
     auto find = [&](WorkerCityID skip) { return MovementRules::GetBestRetreatLocation(f.cities, &u, skip); };
     check(!MovementRules::GetBestRetreatLocation(f.cities, nullptr, none).IsValid() && !find(none).IsValid(),
           "no unit or candidates");
-    PlayerDistrictProduction list{{}, {}};
+    GameCore::Player::Districts list{{}, {}};
     f.game.players.at(0).districts = &list;
-    plot_yield::DistrictState state{0};
+    PlotYield::DistrictState state{0};
     std::deque<DistrictWork> districts;
     const auto add = [&](Hash id, Id x, bool city, Id owner = 0) {
         const auto index = f.map.GetPlotIndex(x,4);
@@ -396,8 +394,8 @@ void retreat() {
     check(find(none) == PlotCoord{10,4} && find({0,0x20003}) == PlotCoord{2,4} &&
           find({1,0x20003}) == PlotCoord{10,4}, "strict tie by slot, city pair and ownership");
     f.moving(u).domain = 0;
-    f.grants.plot = [](auto&, const Map::Plot& p) {
-        return initialization::PlacementPlot{.impassable = p.location.x == 10, .city_domain_valid = true};
+    f.grants.plot = [](auto&, const GameCore::Map::IInstance::Plot& p) {
+        return Initialization::PlacementPlot{.impassable = p.location.x == 10, .city_domain_valid = true};
     };
     check(find(none) == PlotCoord{1,4}, "sea domain also considers non-city districts");
     f.moving(u).domain = 2;
@@ -405,12 +403,12 @@ void retreat() {
     f.game.map = nullptr;
     check(!find(none).IsValid(), "no map");
     f.game.map = &f.map;
-    coastal_raid::Capture capture{f.lifetime, f, f};
+    CoastalRaid::Capture capture{f.lifetime, f, f};
     capture.retreat_types.insert(warrior);
     ops::Context context{};
     context.unit_id = u.id;
-    ops::Manager manager{f.moving(u), u.operations, nullptr, context, f};
-    capture.operations = [&](auto&) -> ops::Manager& { return manager; };
+    GameCore::Unit::Operations::Manager manager{f.moving(u), u.operations, nullptr, context, f};
+    capture.operations = [&](auto&) -> GameCore::Unit::Operations::Manager& { return manager; };
     check(capture.TryCaptureUnit(&u, &other, center) == 2 && u.GetLocation() == PlotCoord{2,4} &&
           f.moving(u).remaining_q8 == 0, "capture takes live retreat and finishes moves");
     f.unchanged_rng();
@@ -420,14 +418,14 @@ void entry_block() {
     Fixture f;
     auto& u = *f.grants.InitUnit(0, warrior, center);
     auto& host = f.grants.State(1);
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, host.techs, host.treasury, f.culture, host.culture, influence, resources};
-    diplomacy::PlayerDiplomacy diplomacy;
+    GameCore::Player::Diplomacy diplomacy;
     diplomacy.blocked_entry = {false, true};
     upkeep.diplomacy = &diplomacy;
     f.game.players.at(1).upkeep = &upkeep;
-    f.grants.plot = [](auto&, auto&) { return initialization::PlacementPlot{.owner = 1}; };
+    f.grants.plot = [](auto&, auto&) { return Initialization::PlacementPlot{.owner = 1}; };
     check(!f.grants.Set(u, {1,4}, 1) && u.GetLocation() == center, "live entry block rejects placement");
     diplomacy.blocked_entry[warrior] = false;
     check(f.grants.Set(u, {1,4}, 1) && u.GetLocation() == PlotCoord{1,4}, "live removal allows entry");
@@ -442,7 +440,7 @@ void options() {
     auto& type = f.grants.types[warrior];
     auto* p = f.map.GetPlot(center);
     auto& tile = f.cities.plots[p->index];
-    ExpelOptions o;
+    GameCore::Rules::Placement::ExpelOptions o;
     check(!o.mode && o.filter == -1 && !o.reason && !o.check && !o.failure &&
           o.expeller.IsInvalid() && o.expelled.IsInvalid(), "new expulsion options");
     o.mode = 1;
@@ -480,7 +478,7 @@ void options() {
     auto& city = f.city(0, 7, center);
     o.expeller = city.GetComponentID();
     r.GetExpelPlayerTerritoryCheckFunction(&o);
-    PlacementRules::ExpelFilter reject{&o};
+    GameCore::Rules::Placement::Instance::ExpelFilter reject{&o};
     bool friendly = true;
     r.teams_friendly = [&](Id owner, Id other) {
         check(owner == 1 && other == 0, "direction of friendship query");
@@ -521,9 +519,9 @@ void expel() {
     auto& r = f.rules;
     r.ChangeUnitLayer({other.owner, other.id}, center, 0, 3);
     f.moving(air).domain = 1;
-    const auto host = unit_lifetime::GetComponentID(u);
-    f.lifetime.pairings.AddChild(host, unit_lifetime::GetComponentID(child));
-    f.lifetime.pairings.AddChild(host, unit_lifetime::GetComponentID(air));
+    const auto host = UnitLifetime::GetComponentID(u);
+    f.lifetime.pairings.AddChild(host, UnitLifetime::GetComponentID(child));
+    f.lifetime.pairings.AddChild(host, UnitLifetime::GetComponentID(air));
     const PlotCoord target{1,4};
     auto& player = g.State(u.owner).movement;
     auto& mover = f.moving(u);
@@ -533,25 +531,25 @@ void expel() {
     context.unit_id = u.id;
     context.skip_id = 17;
     context.move_to_id = 8;
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::MoveServices services{player, f};
     ops::FormationState group{player.formations.at(*mover.formation), center, {}};
-    ops::Manager actor{mover, u.operations, &cache, context, f, &group, &services};
+    GameCore::Unit::Operations::Manager actor{mover, u.operations, &cache, context, f, &group, &services};
     group.find = [&](auto id) { return id == u.id ? &actor : nullptr; };
     services.ordinary.grants = &g;
     services.validate = [&](auto&, auto p, auto flags, auto* out, auto range, auto) {
         return g.IsValidLocation(u, p, flags, out, range);
     };
     mover.activity = ops::sleep;
-    u.operations.queue.emplace_back(ops::SkipTurn::MakeRequest(context));
+    u.operations.queue.emplace_back(GameCore::Unit::Operations::SkipTurn::MakeRequest(context));
     g.plot = [&](const auto& subject, const auto& p) {
-        return initialization::PlacementPlot{.impassable = &subject != &u || p.location != target,
+        return Initialization::PlacementPlot{.impassable = &subject != &u || p.location != target,
                                              .revealed = true};
     };
-    ExpelOptions o;
+    GameCore::Rules::Placement::ExpelOptions o;
     o.filter = 0;
     std::vector<Unit*> failed;
-    o.failure = [&](Unit* subject, PlotCoord, ExpelOptions*) { failed.push_back(subject); return 0; };
+    o.failure = [&](Unit* subject, PlotCoord, GameCore::Rules::Placement::ExpelOptions*) { failed.push_back(subject); return 0; };
     // Let the newly arrived parent carry the child out of the original cell.
     g.placement.units = [&](Unit& subject, PlotCoord) {
         if (&subject == &u) g.Set(child, target, 0);
@@ -564,13 +562,13 @@ void expel() {
     auto& air_player = g.State(air.owner).movement;
     ops::MoveServices air_services{air_player, f};
     ops::FormationState air_group{air_player.formations.at(*plane.formation), center, {}};
-    ops::Manager air_actor{plane, air.operations, &cache, air_context, f, &air_group, &air_services};
+    GameCore::Unit::Operations::Manager air_actor{plane, air.operations, &cache, air_context, f, &air_group, &air_services};
     air_group.find = [&](auto) { return &air_actor; };
     air_services.placement = [&](auto&, PlotCoord destination, Hash options, Hash flags) {
         check(destination == target && options == 1 && flags == 0, "air follows current unit parent");
         return g.Set(air, destination, 0);
     };
-    r.operations = [&](Unit& subject) -> ops::Manager& {
+    r.operations = [&](Unit& subject) -> GameCore::Unit::Operations::Manager& {
         check(&subject == &u || &subject == &air, "moved child skipped in second pass");
         return &subject == &u ? actor : air_actor;
     };
@@ -579,13 +577,13 @@ void expel() {
     check(u.GetLocation() == target && air.GetLocation() == target && child.GetLocation() == target &&
           mover.activity == ops::awake && u.operations.queue.empty() && plane.activity == ops::awake &&
           other.GetLocation() == center && failed.empty(), "formation set, wake and stale snapshot checks");
-    f.lifetime.pairings.RemoveChild(host, unit_lifetime::GetComponentID(air));
+    f.lifetime.pairings.RemoveChild(host, UnitLifetime::GetComponentID(air));
     int tries = 0;
     r.try_rebase = [&](Unit& subject, auto* plot, bool notify) {
         check(&subject == &air && plot->location == target && notify, "rebase fallback");
         return ++tries == 1;
     };
-    o.failure = [&](Unit* subject, PlotCoord at, ExpelOptions* options) {
+    o.failure = [&](Unit* subject, PlotCoord at, GameCore::Rules::Placement::ExpelOptions* options) {
         check(at == target && options == &o, "failure location and options");
         failed.push_back(subject);
         return subject == &air;
@@ -605,10 +603,10 @@ void expel_city() {
     auto& a = *f.grants.InitUnit(1, warrior, center);
     auto& b = *f.grants.InitUnit(1, warrior, second);
     f.cities.plots[f.map.GetPlotIndex(second)].purchased = city.key;
-    f.grants.plot = [](auto&, const auto&) { return initialization::PlacementPlot{}; };
+    f.grants.plot = [](auto&, const auto&) { return Initialization::PlacementPlot{}; };
     auto& r = f.rules;
     r.teams_friendly = [](Id, Id) { return false; };
-    ExpelOptions o;
+    GameCore::Rules::Placement::ExpelOptions o;
     r.ExpelFromCity(nullptr);
     r.ExpelFromCity(&o);
     check(!o.check, "invalid key skips handler installation");

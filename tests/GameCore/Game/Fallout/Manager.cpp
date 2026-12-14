@@ -11,35 +11,35 @@
 #include <tuple>
 
 namespace {
-using namespace c6;
-using namespace c6::world;
+using namespace Simulation;
+using namespace Simulation::World;
 
 void check(bool ok, const char* what) {
     if (!ok) throw std::runtime_error(what);
 }
 
 void test_lifecycle() {
-    test::ConstructionFixture f;
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.builder, sight};
-    terrain::Builder terrain{harvest, f.world};
-    map::Instance initialized{f.map, terrain};
+    Test::ConstructionFixture f;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance initialized{f.map, terrain};
     auto& signal = f.game.GetSignals().map_initialized;
     const auto draws = f.gameplay.GetCallCount();
-    components::Context context;
-    components::XP2Game registry{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance registry{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
     registry.RegisterComponents();
-    check(registry.fallout_index == 8 && registry.fallout_hash == initialization::MakeHash("FalloutManager") &&
-          !Fallout::Get(registry) && !Fallout::Edit(registry) && !Fallout::GetInstance(registry),
+    check(registry.fallout_index == 8 && registry.fallout_hash == GameCore::Utilities::MakeHash("FalloutManager") &&
+          !GameCore::Game::Fallout::Manager::Get(registry) && !GameCore::Game::Fallout::Manager::Edit(registry) && !GameCore::Game::Fallout::Manager::GetInstance(registry),
           "stock registration before creation");
-    Fallout::RegisterComponent(registry, "FalloutManager", [&] {
-        return Fallout::CreateComponent(f.map, f.game);
+    GameCore::Game::Fallout::Manager::RegisterComponent(registry, "FalloutManager", [&] {
+        return GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game);
     });
     registry.CreateComponents();
-    auto* m = Fallout::Edit(registry);
-    check(m && Fallout::Get(registry) == m && Fallout::GetInstance(registry) == m &&
+    auto* m = GameCore::Game::Fallout::Manager::Edit(registry);
+    check(m && GameCore::Game::Fallout::Manager::Get(registry) == m && GameCore::Game::Fallout::Manager::GetInstance(registry) == m &&
           registry.GetComponentByIndex(8) == m && m->parent == &f.game && &m->map == &f.map &&
           m->plots.empty() && m->reactors.empty() && m->GetFalloutDamageOverride() == -1 &&
           signal.count == 0, "factory defaults and shared component identity");
@@ -49,10 +49,10 @@ void test_lifecycle() {
     m->plots.resize(1);
     m->plots[0].turns = 5;
     std::vector<int> order;
-    auto before = signal.Subscribe([&](map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
+    auto before = signal.Subscribe([&](GameCore::Map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
     m->Initialize();
     check(signal.count == 2 && m->plots.size() == 1 && m->HasFallout(0), "deferred plot initialization");
-    auto after = signal.Subscribe([&](map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
+    auto after = signal.Subscribe([&](GameCore::Map::Instance*) { order.push_back(m->GetFalloutTurnsRemaining(0)); });
     signal.Dispatch(&initialized);
     check(order == std::vector<int>{5, 0} && std::ssize(m->plots) == f.map.GetPlotCount() &&
           m->plots[0].prevents_work && m->GetFalloutDamageOverride() == 9 && m->HasNuclearReactor(4),
@@ -79,7 +79,7 @@ void test_lifecycle() {
     check(signal.count == 2 && m->plots.empty(), "virtual component teardown");
 
     {
-        Fallout standalone{f.map};
+        GameCore::Game::Fallout::Manager standalone{f.map};
         check(!standalone.parent && standalone.plots.empty() && standalone.reactors.empty() &&
               standalone.GetFalloutDamageOverride() == -1, "standalone defaults");
         standalone.parent = &f.game;
@@ -87,7 +87,7 @@ void test_lifecycle() {
         check(signal.count == 3, "outstanding subscription");
     }
     check(signal.count == 2, "destructor releases handle");
-    std::unique_ptr<components::Component> owned = Fallout::CreateComponent(f.map, f.game);
+    std::unique_ptr<Components::Component> owned = GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game);
     owned->Initialize();
     check(signal.count == 3, "heap subscription");
     owned.reset();
@@ -95,9 +95,9 @@ void test_lifecycle() {
 }
 
 void test_snapshots() {
-    Map map{2, 1, false, false};
-    Fallout f{map};
-    FalloutPlot copy[3];
+    GameCore::Map::IInstance map{2, 1, false, false};
+    GameCore::Game::Fallout::Manager f{map};
+    GameCore::Game::Fallout::Instance copy[3];
     copy[0].turns = copy[1].turns = copy[2].turns = -8;
     f.GetFalloutData(copy, 3);
     check(copy[0].turns == -8, "empty plot list");
@@ -129,8 +129,8 @@ void test_snapshots() {
 }
 
 void test_city_age() {
-    test::ConstructionFixture f;
-    Fallout m{f.map};
+    Test::ConstructionFixture f;
+    GameCore::Game::Fallout::Manager m{f.map};
     auto& entries = f.city.buildings.entries;
     entries.resize(6);
     entries[0].location = 8;
@@ -153,14 +153,14 @@ void test_city_age() {
 }
 
 void test_forecast() {
-    test::ConstructionFixture f;
-    Fallout m{f.map};
+    Test::ConstructionFixture f;
+    GameCore::Game::Fallout::Manager m{f.map};
     m.buildings = {{true, 0}};
     f.city.buildings.entries[0].location = 3;
     m.AddNuclearReactor(3, 1);
-    religion::Rules speed;
+    Simulation::Religion::Rules speed;
     speed.speed_percent = 150;
-    using namespace random_events;
+    using namespace Simulation::RandomEvents;
     std::vector<Definition> events{
         {.type = 0, .effect_operator = nuclear_accident, .severity = 2,
          .frequencies = {{1, 0.2f}, {1, 10.f}}, .min_turn_at_risk = 4},
@@ -185,9 +185,9 @@ void test_forecast() {
 }
 
 void test_plots() {
-    Map map{3, 2, true, false};
-    Fallout f{map};
-    FalloutPlot blank;
+    GameCore::Map::IInstance map{3, 2, true, false};
+    GameCore::Game::Fallout::Manager f{map};
+    GameCore::Game::Fallout::Instance blank;
     check(blank.turns == 0 && blank.prevents_work && !f.AddFallout(0, 3), "uninitialized map");
     f.OnMapInitialized();
     using Log = std::vector<std::tuple<char, int, int, bool>>;
@@ -240,8 +240,8 @@ void test_plots() {
 }
 
 void test_reactors() {
-    Map map{3, 2, false, false};
-    Fallout f{map};
+    GameCore::Map::IInstance map{3, 2, false, false};
+    GameCore::Game::Fallout::Manager f{map};
     f.OnMapInitialized();
     Reactor blank;
     check(blank.plot == -1 && blank.owner == -1 && !blank.age && blank.last_accident == -1,

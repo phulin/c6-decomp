@@ -13,14 +13,13 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace req = city_command_requests;
-namespace key = req::key;
-namespace stream = message_stream;
+using namespace Simulation;
+namespace req = CityCommandRequests;
+namespace key = req::Key;
+namespace stream = MessageStream;
 using req::Arguments;
 using req::Hash;
 using req::Id;
-using req::Message;
 using req::Request;
 using req::Target;
 
@@ -31,19 +30,19 @@ void check(bool value, const char* why) {
 constexpr PlotCoord invalid{-9999, -9999};
 constexpr Target actor{0, 2, 42}, district{0, 3, 73};
 constexpr Hash scout = 0x6f961899;
-const auto& handlers = CityCommandRegistry::XP2();
+const auto& handlers = GameCore::City::Commands::Manager::XP2();
 
-struct Fixture : test::ConstructionFixture {
-    city_transfer::World transfers{cities};
+struct Fixture : Test::ConstructionFixture {
+    CityTransfer::World transfers{cities};
     req::World live{transfers};
     Hash buildings[3]{100, 101, 100}, districts[2]{300, 301};
     bool cached = true;
-    std::vector<Message> sent;
+    std::vector<GameCore::Messages::CityCommand> sent;
     std::string order;
     req::Cache cache{live, {grants, buildings, districts},
         [&](Id owner) { check(owner == 0 || owner == 63, "cache owner bounds"); return cached; },
-        [&](const Message& message) { sent.push_back(message); }};
-    req::CityCommands api{cache};
+        [&](const GameCore::Messages::CityCommand& message) { sent.push_back(message); }};
+    GameCore::Exports::CityCommands api{cache};
     Fixture() {
         grants.types.push_back({scout});
         processor.phase = 0;
@@ -141,8 +140,8 @@ void parameters() {
 void purchases() {
     Fixture f;
     const auto& d = f.cache.definitions;
-    const req::Hash buildings[]{initialization::MakeHash("BUILDING_A"), initialization::MakeHash("BUILDING_B")};
-    const req::Hash districts[]{initialization::MakeHash("DISTRICT_A")};
+    const req::Hash buildings[]{GameCore::Utilities::MakeHash("BUILDING_A"), GameCore::Utilities::MakeHash("BUILDING_B")};
+    const req::Hash districts[]{GameCore::Utilities::MakeHash("DISTRICT_A")};
     const req::Definitions catalog{d.grants, buildings, districts};
     check(catalog.BuildingSize() == 2 && catalog.GetBuildingCount() == 2 &&
         catalog.DistrictSize() == 1 && catalog.GetDistrictCount() == 1 &&
@@ -194,7 +193,7 @@ namespace commands = GameCore::City::Commands;
 
 void purchase_handlers() {
     Fixture f;
-    CityCommandRegistry registry;
+    GameCore::City::Commands::Manager registry;
     registry.RegisterSetFocus();
     Request request;
     request.flags = 29;
@@ -262,7 +261,7 @@ void purchase_handlers() {
 void construction() {
     Fixture f;
     const auto& defs = f.cache.definitions;
-    req::Command command, copied;
+    GameCore::City::Commands::Command command, copied;
     Request request, assigned;
     check(command.type == -1 && !command.parameters && !command.flags && request.type == -1 &&
         !request.from_user && !request.parameters && !request.flags, "command and request constructors");
@@ -290,7 +289,7 @@ void construction() {
         "matching factory");
     request.type = -1;
     check(!handlers.MakeParameters(3, request) && request.type == -1, "unknown original type");
-    CityCommandRegistry::Handler empty{99};
+    GameCore::City::Commands::Manager::Handler empty{99};
     check(!empty.MakeParameters(), "default handler has no parameter block");
     empty.Register(12);
     check(empty.MakeRequest({a, defs}, request) && request.type == 12 && !request.parameters && request.flags == -2,
@@ -309,15 +308,15 @@ void archived_keep() {
     parsed.Read(fields, handlers);
     check(fields.str().size() == 20 && parsed.type == 4 && !parsed.from_user &&
         std::get<Id>(parsed.Decode(nullptr).parameters) == 0x029a5a40, "request omits local byte");
-    Message message;
+    GameCore::Messages::CityCommand message;
     check(message.target == Target{-1, 0, UINT32_MAX} && message.request.type == -1, "empty message");
     const Target captured{0, 2, 131073};
     message.Init(captured, request);
-    Message direct(captured, request);
+    GameCore::Messages::CityCommand direct(captured, request);
     check(message.target == captured && message.request.from_user && direct.target == message.target &&
         direct.request.parameters == request.parameters, "init and construction");
     std::stringstream bytes;
-    stream::Write(bytes, Message::type);
+    stream::Write(bytes, GameCore::Messages::CityCommand::type);
     message.PutInBufferBody(bytes);
     // Original linux-city-keep/native-city-keep-1/action/command.bin.
     Hash digest = 2166136261u;
@@ -325,9 +324,9 @@ void archived_keep() {
     check(bytes.str().size() == 32 && digest == 0xb53dff51, "archived keep message fingerprint");
     Hash type;
     stream::Read(bytes, type);
-    Message received;
+    GameCore::Messages::CityCommand received;
     received.SetFromBufferBody(bytes, handlers);
-    check(type == Message::type && received.target == captured && received.request.type == 4 &&
+    check(type == GameCore::Messages::CityCommand::type && received.target == captured && received.request.type == 4 &&
         !received.request.from_user && received.request.parameters != request.parameters &&
         std::get<Id>(received.request.Decode(nullptr).parameters) == 0x029a5a40, "body reader");
 }
@@ -335,11 +334,11 @@ void archived_keep() {
 void citizen_commands() {
     Fixture f;
     WorkerYield focus[3]{{0}, {1}, {2}};
-    using Hex = found_city::CityHexspace;
+    using Hex = FoundCity::CityHexspace;
     std::vector<WorkerPlot> plots(Hex::GetNumPlots());
-    f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
-                     {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
-    f.defs.terrain_changes = {{100, {plot_yield::food, 2}}, {101, {plot_yield::production, 4}}};
+    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                     {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
+    f.defs.terrain_changes = {{100, {PlotYield::food, 2}}, {101, {PlotYield::production, 4}}};
     for (auto& plot : f.yields.plots) plot.terrain = 0;
     for (Id i = 0; i < Id(plots.size()); ++i) {
         plots[i].location = Hex::GetPlotFromCityIndex(f.map, f.city, i)->location;
@@ -347,7 +346,7 @@ void citizen_commands() {
         const auto* plot = f.map.GetPlot(plots[i].location);
         f.yields.plots.at(plot->index).terrain = i == 3 ? 1 : 0;
     }
-    f.cities.workers = [&](found_city::Record& city) {
+    f.cities.workers = [&](GameCore::City::Instance& city) {
         WorkerInputs jobs{city.key, plots, focus};
         jobs.food_surplus_q8 = [] { return 0; };
         jobs.yield_rules = &f.yields;
@@ -365,7 +364,7 @@ void citizen_commands() {
         return parent;
     };
     WorkerCityID observed{};
-    f.live.context = [&](found_city::Record& record) {
+    f.live.context = [&](GameCore::City::Instance& record) {
         CityCommandContext ctx{f.transfers, record, focus};
         ctx.center_district = {0, 90};
         ctx.report_managed = [&](WorkerCityID, PlotCoord) { f.order += 'M'; };
@@ -433,10 +432,10 @@ void queued_purchase() {
     f.queue.effects.units = &training;
     f.queue.units_q8.resize(21);
     f.queue.unit_modifiers.resize(21);
-    Treasury treasury{0};
-    religion::FaithInputs faith{f.faith};
+    GameCore::Player::Treasury treasury{0};
+    Simulation::Religion::FaithInputs faith{f.faith};
     CityPurchase purchase{f.queue, 42, treasury, f.grants.State(0).religion, faith, f};
-    f.live.purchase = [&](found_city::Record& city) {
+    f.live.purchase = [&](GameCore::City::Instance& city) {
         check(&city == &f.city, "live purchase binding");
         return &purchase;
     };
@@ -454,7 +453,7 @@ void queued_purchase() {
         return 196610u;
     };
     purchase.finish_moves = [&](Hash id) { check(id == 196610, "new unit"); f.order += 'F'; };
-    f.live.context = [&](found_city::Record& city) {
+    f.live.context = [&](GameCore::City::Instance& city) {
         CityCommandContext context{f.transfers, city};
         context.report_command = [&](WorkerCityID id, WorkerCityID, Hash hash, Id value) {
             check(id == f.city.key && hash == CityCommand::purchase && value == 0, "purchase completion payload");
@@ -512,12 +511,12 @@ void queued_purchase() {
     f.transfers.paused = false;
     std::stringstream wire;
     f.sent.front().PutInBufferBody(wire);
-    Message queued;
+    GameCore::Messages::CityCommand queued;
     queued.SetFromBufferBody(wire, handlers);
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     delivery.Initialize();
     delivery.BindCityCommands(f.live);
-    delivery.QueueMessage(0, c6::messages::Encode(queued));
+    delivery.QueueMessage(0, Simulation::Messages::Encode(queued));
     delivery.ProcessMessages();
     check(f.order == "UFCB" && treasury.GetGoldBalance() == 225280 && !f.api.CanStart(actor, buy, args),
         "purchased once through live manager, duplicate blocked");
@@ -531,7 +530,7 @@ void queued_purchase() {
 
 void routing() {
     Fixture f;
-    CityCommandRegistry custom;
+    GameCore::City::Commands::Manager custom;
     custom.Register({91,
         [&](const auto&, const CityCommand& command, bool preview, CityCommandResults* results) {
             check(command.type == 0 && !preview && !results && command.flags == -1 && command.modifiers == 7,
@@ -543,13 +542,13 @@ void routing() {
         [&](const auto&) { f.order += 'Q'; return true; }, req::SetFocus::MakeParameters});
     req::World live{f.transfers, custom};
     auto cache = req::Cache{live, f.cache.definitions, f.cache.turn_active, f.cache.broadcast};
-    const req::CityCommands api{cache};
+    const GameCore::Exports::CityCommands api{cache};
     for (std::int16_t owner : {-1, 64}) {
         const Target bad{owner, 2, 42};
         cache.RequestCommand(bad, 91, {});
         api.Request(bad, 91, {});
         check(!api.CanStart(bad, 91, {}) && !cache.CanStartCommand(bad, 91, {}), "bad owner");
-        Message(bad, {}).Execute(live);
+        GameCore::Messages::CityCommand(bad, {}).Execute(live);
     }
     cache.RequestCommand(actor, 10, {});
     api.Request(actor, 10, {});
@@ -582,7 +581,6 @@ int main() {
         return 1;
     }
 }
-
 
 // XP2 test 0x2c7b250 CityCommands::operator delete
 // XP2 test 0x2c7b260 CityCommands::operator new

@@ -10,37 +10,37 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::resource_reveal;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::ResourceReveal;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movement::Reporter {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_rng;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::Effects, Simulation::Religion::FaithEffects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    visibility::Manager sight{game};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules rules{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player viewer;
-    builder::World build{cities, rules};
-    wonders::World land{build};
-    Builder reveal{game, sight, rules};
+    GameCore::Map::Improvement::Builder build{cities, rules};
+    Wonders::World land{build};
+    GameCore::Map::Resource::Builder reveal{game, sight, rules};
     Resources resources{reveal, build, 0, viewer};
-    PlayerResources stock{Economic{100}, std::vector<std::optional<ResourceConsumption>>(44)};
+    GameCore::Player::Resources stock{Economic{100}, std::vector<std::optional<GameCore::Definition::Resource_Consumption>>(44)};
 
     Fixture() {
         game.local_observer = 0;
@@ -48,9 +48,9 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
         processor.players[0].valid = processor.players[0].alive = true;
         sight.Initialize(44, 26, true, false);
         cities.plots.resize(map.GetPlotCount());
-        defs.terrains = {{init::MakeHash("TERRAIN_PLAINS")}, {init::MakeHash("TERRAIN_GRASS_HILLS")},
+        defs.terrains = {{GameCore::Utilities::MakeHash("TERRAIN_PLAINS")}, {GameCore::Utilities::MakeHash("TERRAIN_GRASS_HILLS")},
                          {3, true}};
-        defs.features = {{init::MakeHash("FEATURE_WOODS")}, {4}};
+        defs.features = {{GameCore::Utilities::MakeHash("FEATURE_WOODS")}, {4}};
         defs.districts = {{py::city_center}, {5}};
         defs.resources.resize(44);
         defs.resources[0] = {123, 0xa9f06a65, "luxury"};
@@ -76,8 +76,8 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
     }
 
     void discover(Id plot, Id count = 0) {
-        sight.SetGroupRevealed(visibility::combined, 0, plot, true);
-        sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, plot, count);
+        sight.SetGroupRevealed(Visibility::combined, 0, plot, true);
+        sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, plot, count);
     }
     void no_draws() const {
         check(gameplay.seed == 321 && map_rng.seed == 914 && !gameplay.calls && !map_rng.calls,
@@ -94,23 +94,23 @@ struct Fixture : init::Effects, religion::Effects, religion::FaithEffects, movem
     bool GenerateRandomMap() override { return false; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::logic_error("setup"); }
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -133,7 +133,7 @@ void visibility_updates() {
     std::vector<std::pair<Id, Id>> signals;
     std::vector<std::pair<Id, Id>> live;
     auto unsubscribe = f.game.GetSignals().tile_resource_visibility_changed.Subscribe(
-        [&](const init::Player* player, Id raw) {
+        [&](const GameCore::Player::Instance* player, Id raw) {
             check(player == &f.game.players[0], "live player pointer at tile visibility change");
             live.emplace_back(raw, memory());
         });
@@ -163,8 +163,8 @@ void visibility_updates() {
           "yield and improvement adjacency use the same live resource memory");
     tile.owner = tile.improvement = 0;
     Id boosts = 0;
-    f.build.trigger_boost = [&](Id, const builder::Boost&) { ++boosts; };
-    f.build.OnImprovementConstructed(*p, 0, builder::Boost{0xb, 0, 1, 0});
+    f.build.trigger_boost = [&](Id, const Builder::Boost&) { ++boosts; };
+    f.build.OnImprovementConstructed(*p, 0, Builder::Boost{0xb, 0, 1, 0});
     check(boosts == 1, "construction sees the new resource without a snapshot refresh");
     check(!update(0) && signals.size() == 3 && reports.size() == 2, "unchanged still signals");
     tile.resource = -1;
@@ -257,7 +257,7 @@ void visibility_and_territory() {
         return ResourceManager::HasResourceInTerritory(f.build, player, type);
     };
     check(!has(-1) && !has(0), "empty territory");
-    const religion::PlayerReligion owner{0};
+    const GameCore::Player::Religion owner{0};
     auto& first = *player.Add(0, owner);
     auto& second = *player.Add(0, owner);
     first.identity.location = {10, 10};
@@ -281,13 +281,13 @@ void visibility_and_territory() {
 
 void hidden_move() {
     Fixture f;
-    harvest::World world{f.build, f.sight};
+    Harvest::World world{f.build, f.sight};
     world.resource_count.resize(1);
     world.land_resource_count.resize(1);
     for (auto& tile : f.rules.plots) tile.terrain = 0;
     const auto& origin = *f.map.GetPlot(0, 0);
     const auto at = [&](int i) {
-        return found_city::CityHexspace::GetPlotFromCenterLocation(f.map, origin.location, i);
+        return FoundCity::CityHexspace::GetPlotFromCenterLocation(f.map, origin.location, i);
     };
     const auto score = [&](int i) {
         return ResourceManager::ScorePlotForResourceMove(world, f.land, origin, *at(i), i);
@@ -336,7 +336,7 @@ void production_access() {
     Fixture f;
     GameCore::Game::GlobalParameters parameters;
     GameCore::Definition::CivilizationLevel level;
-    CityBuildQueue queue;
+    GameCore::City::BuildQueue queue;
     TrainingDefinition definitions[1]{};
     PlayerUnitProduction units;
     UnitTraining training{definitions, units, nullptr};
@@ -344,10 +344,10 @@ void production_access() {
     queue.effects.units = &training;
     ZoningDefinition zones[1]{};
     zones[0].military_domain = "DOMAIN_LAND";
-    PlayerDistrictProduction catalog{zones, {50}};
+    GameCore::Player::Districts catalog{zones, {50}};
     py::DistrictState state{0};
     DistrictWork district{state, 8};
-    DistrictProduction districts{catalog, f.rules, {&district}, 7};
+    GameCore::City::Districts districts{catalog, f.rules, {&district}, 7};
     queue.effects.districts = &districts;
     ProductionDiagnostics results;
     const auto can = [&](int domain, int resource = 0) {
@@ -395,9 +395,9 @@ void visible_tiles() {
         check(raw == 0, "only matching deposits");
         order += 'R';
     };
-    f.sight.effects.propagate = [&](Id player, Id index, visibility::State state, Hash mask,
-                                    bool first, Id origin, Id range, NotificationTarget) {
-        check(!player && (index == 1 || index == 4) && state == visibility::State::revealed &&
+    f.sight.effects.propagate = [&](Id player, Id index, Visibility::State state, Hash mask,
+                                    bool first, Id origin, Id range, GameCore::Player::ComponentID) {
+        check(!player && (index == 1 || index == 4) && state == Visibility::State::revealed &&
               mask == 4 && !first && origin == -1 && range == 1, "resource refresh arguments");
         order += 'P';
     };
@@ -509,12 +509,12 @@ void archived_research(bool iron) {
     const Id cost = iron ? 80 : 25, primary = iron ? 412 : 369, other = iron ? 500 : 456;
     f.techs.definitions[tech].cost = cost;
     f.game.visibility_disabled = true;
-    std::vector<std::optional<ResourceConsumption>> consumption(52);
-    consumption[resource] = ResourceConsumption{true, 0, 2, 50};
-    f.stock = PlayerResources{Economic{100}, consumption};
+    std::vector<std::optional<GameCore::Definition::Resource_Consumption>> consumption(52);
+    consumption[resource] = GameCore::Definition::Resource_Consumption{true, 0, 2, 50};
+    f.stock = GameCore::Player::Resources{Economic{100}, consumption};
     auto& state = f.grants.State(0);
     auto& type = f.defs.resources[resource];
-    type.hash = init::MakeHash(iron ? "RESOURCE_IRON" : "RESOURCE_HORSES");
+    type.hash = GameCore::Utilities::MakeHash(iron ? "RESOURCE_IRON" : "RESOURCE_HORSES");
     type.tech = tech;
     type.valid_terrains = {iron ? 1 : 0};
     auto& tile = f.rules.plots[primary];
@@ -537,7 +537,7 @@ void archived_research(bool iron) {
     std::map<Id, Id> expected{{372, 8}, {413, 18}, {459, 2}, {460, 1}, {499, 11}, {591, 11}, {634, 30}};
     if (iron) expected[411] = 2;
     for (auto [index, id] : expected) f.sight.SetRevealedResourceType(0, index, id);
-    state.techs.SetResearchingTech(f.techs, tech, research::InsertMode::Replace);
+    state.techs.SetResearchingTech(f.techs, tech, Research::InsertMode::Replace);
     check(!state.techs.SetResearchProgress(f.techs, tech, cost * 256 - 1, state.research_effects) &&
           f.sight.GetRevealedResourceType(0, primary) == -1, "archived pre-completion value");
     check(state.techs.ChangeCurrentResearchProgress(f.techs, 640, state.research_effects) &&

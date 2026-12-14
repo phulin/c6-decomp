@@ -5,7 +5,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace c6::score {
+namespace Simulation::Score {
 namespace {
 
 Int Add(Int a, Int b) {
@@ -99,59 +99,63 @@ bool LineItem::IsTrade() const { return (flags & trade) != 0; }
 // Linux XP2 RVA 0x2b7c640
 bool LineItem::IsWonders() const { return (flags & wonders) != 0; }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b7bdd0
-Scoring::Scoring(const Player& owner) : player(owner), cached_turn(-1), cached_score(0) {}
+Scoring::Scoring(const Simulation::Score::Player& owner) : player(owner), cached_turn(-1), cached_score(0) {}
 
 // Linux XP2 RVA 0x2b7bf10
-Int Scoring::CalculateScore(Int turn, bool force) {
+Simulation::Score::Int Scoring::CalculateScore(Simulation::Score::Int turn, bool force) {
     if (turn == cached_turn && !force) return cached_score;
     cached_score = 0;
     cached_turn = turn;
     for (std::size_t i = 0; i < player.categories.size(); ++i)
-        cached_score = Add(cached_score, GetCategoryScore(i));
+        cached_score = Simulation::Score::Add(cached_score, GetCategoryScore(i));
     return cached_score;
 }
 
 // Linux XP2 RVA 0x2b7c1d0
-Int Scoring::GetScore(Int turn) const {
+Simulation::Score::Int Scoring::GetScore(Simulation::Score::Int turn) const {
     if (turn == cached_turn) return cached_score;
-    Int total = 0;
+    Simulation::Score::Int total = 0;
     for (std::size_t i = 0; i < player.categories.size(); ++i)
-        total = Add(total, GetCategoryScore(i));
+        total = Simulation::Score::Add(total, GetCategoryScore(i));
     return total;
 }
 
 // Linux XP2 RVA 0x2b7c0f0
-Int Scoring::GetCategoryScore(std::size_t index) const {
+Simulation::Score::Int Scoring::GetCategoryScore(std::size_t index) const {
     const auto& category = player.categories[index];
-    Int total = 0;
+    Simulation::Score::Int total = 0;
     if (category.multiplier > 0) {
         for (const auto& item : category.items) {
             if (item.GetMultiplier() > 0)
-                total = Add(total, Weighted(GetRawScore(item), item.GetMultiplier()));
+                total = Simulation::Score::Add(total, Simulation::Score::Weighted(GetRawScore(item), item.GetMultiplier()));
         }
     }
-    return Weighted(total, category.multiplier);
+    return Simulation::Score::Weighted(total, category.multiplier);
 }
 
 // Linux XP2 RVA 0x2b7c260
-Int Scoring::GetRawScore(const LineItem& item) const {
+Simulation::Score::Int Scoring::GetRawScore(const Simulation::Score::LineItem& item) const {
     if (item.IsCities()) return player.GetNumCities();
     if (item.IsCivics())
-        return Required(player.culture).GetNumCivicsCompleted(Required(player.game_culture), true);
+        return Simulation::Score::Required(player.culture).GetNumCivicsCompleted(Simulation::Score::Required(player.game_culture), true);
     if (item.IsDistricts()) return player.GetNumDistrictsCompleted(true, true);
     if (item.IsGreatPeople()) return player.GetNumGreatPeopleEarned();
     if (item.IsPopulation()) return player.GetPopulation();
     if (item.IsReligion()) return player.faith ? player.faith->GetNumBeliefsInReligion() : 0;
-    if (item.IsTechs()) return Required(player.techs).GetNumTechsResearched(true);
+    if (item.IsTechs()) return Simulation::Score::Required(player.techs).GetNumTechsResearched(true);
     if (item.IsWonders()) return player.GetNumWonders();
     if (item.IsTrade()) return player.GetOutgoingRouteCapacity();
     if (item.IsPillage()) return player.GetNumtTilesPillaged();
     if (item.IsGoldPerTurn()) {
-        const auto& treasury = Required(player.treasury);
-        const auto& inputs = Required(player.gold);
-        const Int yield = treasury.GetGoldYield(inputs) >> 8;
-        const Int maintenance = treasury.GetTotalMaintenance(inputs) >> 8;
+        const auto& treasury = Simulation::Score::Required(player.treasury);
+        const auto& inputs = Simulation::Score::Required(player.gold);
+        const Simulation::Score::Int yield = treasury.GetGoldYield(inputs) >> 8;
+        const Simulation::Score::Int maintenance = treasury.GetTotalMaintenance(inputs) >> 8;
         return yield - maintenance;
     }
     if (item.IsScoringScenario1()) return player.GetScoringScenario1();
@@ -164,6 +168,10 @@ Int Scoring::GetRawScore(const LineItem& item) const {
         return player.faith ? player.faith->GetNumForeignCitiesFollowingReligion(true) : 0;
     return 0;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Score {
 
 // Linux XP2 RVA 0x2b80280
 Int Player::GetNumCities() const {
@@ -284,7 +292,7 @@ Int Player::GetAverageNumConstructableDistricts() const {
 }
 
 // Linux XP2 RVA 0x29cec40
-Int GetNumPeopleReceived(const plot_yield::GreatPeople& people, Int player) {
+Int GetNumPeopleReceived(const PlotYield::GreatPeople& people, Int player) {
     return people.CountPeopleReceivedByPlayer(-1, player);
 }
 
@@ -415,9 +423,9 @@ Int Eras::GetMinScoreForExtraEraScore(Int player) const {
     return Valid(minimum_for_extra, player) ? minimum_for_extra[player] : 0;
 }
 
-} // namespace c6::score
+} // namespace Simulation::Score
 
-namespace c6::score {
+namespace GameCore::Player {
 
 // XP2 pending 0x2b7bf00
 void Scoring::Destruct() {
@@ -427,4 +435,4 @@ void Scoring::Destruct() {
     ::xp2::unimplemented(0x2b7bf00);
 }
 
-} // namespace c6::score
+} // namespace GameCore::Player

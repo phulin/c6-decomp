@@ -17,39 +17,39 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
-namespace init = initialization;
+using namespace Simulation;
+using namespace Simulation::History;
+namespace init = Initialization;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
-struct Fixture : test::ConstructionFixture, combat::HealthEffects {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{5};
-    requirements::RelationQueries queries{relations, processor.turn, {},
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{5};
+    Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
     ResourceClimate fuel;
-    climate::Manager climate{fuel, &yields};
-    unit_pillage::World roads{builder, *this};
-    builder::Routes routes{roads, fuel};
-    trade::Manager trade{map};
-    init::GameSignals& signals = game.GetSignals();
-    plot_yield::DistrictState center{0, true};
-    Manager history{ages, lookup, queries};
-    const std::vector<Moment>& list = history.GetMomentList();
+    GameCore::Game::Climate::Manager climate{fuel, &yields};
+    UnitPillage::World roads{builder, *this};
+    GameCore::Map::Route::Builder routes{roads, fuel};
+    GameCore::Trade::Manager trade{map};
+    GameCore::Game::Signals& signals = game.GetSignals();
+    PlotYield::DistrictState center{0, true};
+    GameCore::Game::History::Manager history{ages, lookup, queries};
+    const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
 
-    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
 
     Fixture() {
         config.eras = {{1001, 0}};
@@ -58,7 +58,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         for (Id id : game.allocation) {
             game.players[id].id = id;
             game.players[id].ever_alive = true;
-            config.slots[id].level = id == 3 ? contact::minor : init::major;
+            config.slots[id].level = id == 3 ? Contact::minor : init::major;
             processor.players[id].valid = true;
             processor.players[id].alive = id != 4;
             yields.players.slots[id] = {id, &viewer};
@@ -67,7 +67,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         game.InitializeLists();
         ages.Reset();
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         gameplay.Initialize(1717);
         map_rng.Initialize(9191);
@@ -79,7 +79,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         bind(city, "West");
     }
 
-    void bind(found_city::Record& record, const char* name) {
+    void bind(GameCore::City::Instance& record, const char* name) {
         record.name = name;
         const auto index = map.GetPlotIndex(record.GetLocation());
         auto& tile = yields.plots.at(index);
@@ -88,7 +88,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         tile.district = &center;
         trade.cities.emplace_back(record.key, index);
     }
-    found_city::Record& add(Id owner, Hash id, PlotCoord location, const char* name) {
+    GameCore::City::Instance& add(Id owner, Hash id, PlotCoord location, const char* name) {
         auto& record = cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
             grants.State(owner).religion).first->second;
         record.identity.location = location;
@@ -112,7 +112,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
 
 void coastal() {
     Fixture f;
-    CoastalFloodMitigated dispatcher{{f.history}};
+    GameCore::Game::History::CoastalFloodMitigated dispatcher{{f.history}};
     f.subscribe(dispatcher, f.signals.coastal_flood_mitigated);
     f.define({0xa2307f6a});
     dispatcher.OnSignal({-1, 42}, 0);
@@ -122,9 +122,9 @@ void coastal() {
     check(f.list.empty(), "invalid component, missing city or lowland");
 
     f.climate.lowlands = {{1, f.p->index}};
-    visibility::Manager visibility{f.game};
-    harvest::World harvest{f.builder, visibility};
-    terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Player::Visibility::Manager visibility{f.game};
+    Harvest::World harvest{f.builder, visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
     f.climate.effects.terrain = &terrain;
     f.climate.flood_protection_buildings = {0};
     f.city.buildings.entries[0] = {3};
@@ -141,7 +141,7 @@ void coastal() {
 
 void river() {
     Fixture f;
-    RiverFloodMitigated dispatcher{{f.history}};
+    GameCore::Game::History::RiverFloodMitigated dispatcher{{f.history}};
     f.subscribe(dispatcher, f.signals.river_flood_mitigated);
     f.define({0x978039a6});
     dispatcher.OnSignal(-1, 4, 2);
@@ -152,20 +152,20 @@ void river() {
     check(f.list.size() == 1 && f.list[0].GetExtraData(0x26009007) == 8 &&
           f.list[0].extra.size() == 1 && f.list[0].location == init::invalid, "event ignored, one per player");
 
-    map_turn::RiverManager rivers{f.yields};
-    plot_yield::River site{4, {f.p->index}};
+    GameCore::Map::River::Manager rivers{f.yields};
+    GameCore::Map::River::Instance site{4, {f.p->index}};
     site.custom_name = "Test River";
     rivers.rivers = {&site};
-    random_events::Manager events{f.climate};
+    Simulation::RandomEvents::Manager events{f.climate};
     events.rivers = &rivers;
     rivers.districts = {{1, true}};
-    plot_yield::DistrictState dam{1, true, false, false, 1};
+    PlotYield::DistrictState dam{1, true, false, false, 1};
     f.plot.district = &dam;
     f.plot.feature = 2;
     f.defs.yields = {{1}};
-    events.definitions = {{9, random_events::floodplain, 2}};
+    events.definitions = {{9, Simulation::RandomEvents::floodplain, 2}};
     events.definitions.front().yields = {{0, 2, 100}};
-    random_events::HistoricalEvent record;
+    GameCore::Game::HistoricalEvent record;
     record.start_turn = 3;
     f.history.report = [&](Hash, Id, Hash) {
         check(record.name == "Test River" && record.start_plot == f.p->index,
@@ -181,7 +181,7 @@ void river() {
 
 void sea_level() {
     Fixture f;
-    RandomEventSeaLevelDispatcher dispatcher{{f.history}};
+    GameCore::Game::History::RandomEventSeaLevelDispatcher dispatcher{{f.history}};
     f.subscribe(dispatcher, f.signals.random_event_sea_level);
     f.define({0xb1d48314});
     dispatcher.OnSignal(-1);
@@ -209,7 +209,7 @@ void sea_level() {
 
 void power() {
     Fixture f;
-    CityPowerGeneratedFromResource dispatcher{{f.history}};
+    GameCore::Game::History::CityPowerGeneratedFromResource dispatcher{{f.history}};
     f.subscribe(dispatcher, f.signals.city_power_generated_from_resource);
     f.define({0x302c8cfb, 0x91e2bb8c});
     dispatcher.OnSignal(nullptr, 0);
@@ -248,7 +248,7 @@ void power() {
 
 void trading_post() {
     Fixture f;
-    TradingPostChangedDispatcher dispatcher{{f.history}};
+    GameCore::Game::History::TradingPostChangedDispatcher dispatcher{{f.history}};
     f.subscribe(dispatcher, f.signals.trading_post_changed);
     f.define({0x8c22ce24, 0x1859a943, 0x53fd2135});
     auto& north = f.add(1, 7, {4, 8}, "North");
@@ -291,12 +291,12 @@ void trading_post() {
 
 void railroad() {
     Fixture f;
-    RouteChangedDispatched dispatcher{{f.history}};
+    GameCore::Game::History::RouteChangedDispatched dispatcher{{f.history}};
     f.define({0x7dbce35d, 0x435e2210});
     f.routes.definitions = {{123, 1}};
     check(dispatcher.Initialize() && dispatcher.railroad == -1 && f.signals.route_changed.Empty(),
           "missing railroad definition");
-    f.routes.definitions.push_back({init::MakeHash("ROUTE_RAILROAD"), 2});
+    f.routes.definitions.push_back({GameCore::Utilities::MakeHash("ROUTE_RAILROAD"), 2});
     f.subscribe(dispatcher, f.signals.route_changed);
     check(dispatcher.railroad == 1, "resolved railroad index");
     const auto site = f.p->location;
@@ -338,7 +338,7 @@ void railroad() {
 
 void connections() {
     Fixture f;
-    f.routes.definitions = {{init::MakeHash("ROUTE_RAILROAD"), 1}};
+    f.routes.definitions = {{GameCore::Utilities::MakeHash("ROUTE_RAILROAD"), 1}};
     auto& signals = f.signals;
     const auto connected = [&](bool expected) {
         return signals.random_event_sea_level.Empty() != expected &&

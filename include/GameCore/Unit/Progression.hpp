@@ -4,36 +4,41 @@
 
 #include "GameCore/Game/StartingGrants.hpp"
 
-namespace c6 {
+namespace Simulation {
 struct CityTraining;
 struct PlayerUnitProduction;
-namespace unit_owner { struct Manager; }
-namespace unit_upgrade { struct Manager; }
-namespace unit_lifetime { struct Manager; }
+namespace UnitOwner { struct Manager; }
 }
 
-namespace c6::unit_progression {
+namespace GameCore::Unit::Upgrade { struct Manager; }
+namespace GameCore::Unit { struct Manager; }
 
-using initialization::Id;
-using initialization::Hash;
-using initialization::GrantPlayer;
-using Unit = initialization::StartingUnit;
+namespace Simulation::UnitProgression {
 
-[[nodiscard]] const initialization::Player* GetPlayer(const UnitExperience&, const initialization::Initializer&);
-[[nodiscard]] initialization::Player* EditPlayer(UnitExperience&, initialization::Initializer&);
-[[nodiscard]] UnitExperience& EditExperience(initialization::StartingGrants&, Unit&);
-[[nodiscard]] religious_units::UnitReligion& EditReligion(Unit&);
-[[nodiscard]] Id GetInitialLevel(const initialization::UnitType&);
+using Initialization::Id;
+using Initialization::Hash;
+using Initialization::GrantPlayer;
+using Unit = GameCore::Unit::Instance;
+
+[[nodiscard]] const GameCore::Player::Instance* GetPlayer(const GameCore::Unit::Experience&, const Initialization::Initializer&);
+[[nodiscard]] GameCore::Player::Instance* EditPlayer(GameCore::Unit::Experience&, Initialization::Initializer&);
+[[nodiscard]] GameCore::Unit::Experience& EditExperience(Initialization::StartingGrants&, Unit&);
+[[nodiscard]] GameCore::Unit::Religion& EditReligion(Unit&);
+[[nodiscard]] Id GetInitialLevel(const Initialization::UnitType&);
 [[nodiscard]] Id NameToMilitaryFormationType(Hash);
+
+}
+
+namespace GameEffects::Effects {
 
 // Definition arguments are resolved collection indices. Numeric arguments are signed Q8.
 // Linux XP2 RVA 0x24317d0
 struct AdjustCorpsArmyPrereq {
     bool corps = true;
-    Id domain = 2, civic = -1, tech = -1;
+    Simulation::UnitProgression::Id domain = 2, civic = -1, tech = -1;
     bool Initialize(bool is_corps = true, const std::string& domain_name = "DOMAIN_LAND",
-                    Id civic_type = -1, Id technology_type = -1);
-    bool Apply(PlayerUnitProduction&) const;
+                    Simulation::UnitProgression::Id civic_type = -1, Simulation::UnitProgression::Id technology_type = -1);
+    bool Apply(Simulation::PlayerUnitProduction&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -47,10 +52,10 @@ public:
 // Linux XP2 RVA 0x2435cf0
 struct AdjustCorpsArmyModifiedStrength {
     bool corps = true;
-    Id domain = 2, amount = 0;
-    bool Initialize(bool is_corps = true, const std::string& domain_name = "DOMAIN_LAND", Id amount_q8 = 0);
-    bool Apply(GrantPlayer&) const;
-    bool Remove(GrantPlayer&) const;
+    Simulation::UnitProgression::Id domain = 2, amount = 0;
+    bool Initialize(bool is_corps = true, const std::string& domain_name = "DOMAIN_LAND", Simulation::UnitProgression::Id amount_q8 = 0);
+    bool Apply(Simulation::Initialization::GrantPlayer&) const;
+    bool Remove(Simulation::Initialization::GrantPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -61,10 +66,10 @@ public:
 
 // Linux XP2 RVA 0x2432bb0
 struct AdjustUnitAttackExperienceModifier {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(UnitExperience&) const;
-    bool Remove(UnitExperience&) const;
+    Simulation::UnitProgression::Id amount = 0;
+    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
+    bool Apply(GameCore::Unit::Experience&) const;
+    bool Remove(GameCore::Unit::Experience&) const;
 
 public:
     static const char * GetTypeName();
@@ -77,14 +82,14 @@ public:
 struct AdjustUnitBuildCharges {
     // Query the retained modifier owner at attachment and detachment. A missing
     // interface or player yields null. The affected unit may have a different owner.
-    using Owner = std::function<GrantPlayer*()>;
+    using Owner = std::function<Simulation::Initialization::GrantPlayer*()>;
     Owner owner{};
-    Id amount = 0, type = -1;
-    bool Initialize(const initialization::StartingGrants&, Owner, Id amount_q8 = 0, Id unit_type = -1);
-    void AttachModifier(Id) const;
-    void DetachModifier(Id) const;
-    bool Apply(Unit&, skip_turn::Effects&, unit_lifetime::Manager&) const;
-    bool Remove(Unit&, skip_turn::Effects&, unit_lifetime::Manager&) const;
+    Simulation::UnitProgression::Id amount = 0, type = -1;
+    bool Initialize(const Simulation::Initialization::StartingGrants&, Owner, Simulation::UnitProgression::Id amount_q8 = 0, Simulation::UnitProgression::Id unit_type = -1);
+    void AttachModifier(Simulation::UnitProgression::Id) const;
+    void DetachModifier(Simulation::UnitProgression::Id) const;
+    bool Apply(Simulation::UnitProgression::Unit&, Simulation::SkipTurn::Effects&, GameCore::Unit::Manager&) const;
+    bool Remove(Simulation::UnitProgression::Unit&, Simulation::SkipTurn::Effects&, GameCore::Unit::Manager&) const;
 
 public:
     static const char * GetTypeName();
@@ -95,9 +100,9 @@ public:
 
 // Linux XP2 RVA 0x2432f30
 struct AdjustUnitExperienceLevel {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(UnitExperience*) const;
+    Simulation::UnitProgression::Id amount = 0;
+    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
+    bool Apply(GameCore::Unit::Experience*) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -110,10 +115,10 @@ public:
 
 // Linux XP2 RVA 0x2432f50
 struct AdjustUnitExperienceModifier {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(UnitExperience&) const;
-    bool Remove(UnitExperience&) const;
+    Simulation::UnitProgression::Id amount = 0;
+    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
+    bool Apply(GameCore::Unit::Experience&) const;
+    bool Remove(GameCore::Unit::Experience&) const;
 
 public:
     static const char * GetTypeName();
@@ -124,9 +129,9 @@ public:
 
 // Linux XP2 RVA 0x24332f0
 struct AdjustUnitMilitaryFormation {
-    Id formation = -1;
+    Simulation::UnitProgression::Id formation = -1;
     bool Initialize(const std::string& name = "NO_MILITARY_FORMATION");
-    bool Apply(Unit*, const CityTraining&) const;
+    bool Apply(Simulation::UnitProgression::Unit*, const Simulation::CityTraining&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -139,11 +144,11 @@ public:
 
 // Linux XP2 RVA 0x2433370 0x24333a0
 struct AdjustUnitNWDeferredCharges {
-    Id amount = 0;
+    Simulation::UnitProgression::Id amount = 0;
     const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
+    bool Apply(Simulation::UnitProgression::Unit&) const;
+    bool Remove(Simulation::UnitProgression::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -154,9 +159,9 @@ public:
 
 // Linux XP2 RVA 0x2433470
 struct AdjustUnitOwner {
-    Id owner = -1;
-    bool Initialize(std::optional<Id> modifier_player);
-    bool Apply(Unit*, const unit_owner::Manager&) const;
+    Simulation::UnitProgression::Id owner = -1;
+    bool Initialize(std::optional<Simulation::UnitProgression::Id> modifier_player);
+    bool Apply(Simulation::UnitProgression::Unit*, const Simulation::UnitOwner::Manager&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -169,10 +174,10 @@ public:
 
 // Linux XP2 RVA 0x2433620
 struct AdjustUnitRelicUponDeath {
-    Id source = -1;
+    Simulation::UnitProgression::Id source = -1;
     bool Initialize(const std::string& relic_source = {});
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::UnitProgression::Unit&) const;
+    bool Remove(Simulation::UnitProgression::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -183,10 +188,10 @@ public:
 
 // Linux XP2 RVA 0x2434330
 struct GrantAbility {
-    Id ability = -1;
-    bool Initialize(Id ability_type = -1);
-    bool Apply(Unit&, unit_upgrade::Manager&) const;
-    bool Remove(Unit&, unit_upgrade::Manager&) const;
+    Simulation::UnitProgression::Id ability = -1;
+    bool Initialize(Simulation::UnitProgression::Id ability_type = -1);
+    bool Apply(Simulation::UnitProgression::Unit&, GameCore::Unit::Upgrade::Manager&) const;
+    bool Remove(Simulation::UnitProgression::Unit&, GameCore::Unit::Upgrade::Manager&) const;
 
 public:
     static const char * GetTypeName();
@@ -197,9 +202,9 @@ public:
 
 // Linux XP2 RVA 0x2434790 0x24347c0
 struct GrantPromotion {
-    std::vector<Id> promotions{};
-    bool Initialize(std::span<const Id> indices = {});
-    bool Apply(UnitExperience&) const;
+    std::vector<Simulation::UnitProgression::Id> promotions{};
+    bool Initialize(std::span<const Simulation::UnitProgression::Id> indices = {});
+    bool Apply(GameCore::Unit::Experience&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -212,11 +217,11 @@ public:
 
 // Linux XP2 RVA 0x2434a10
 struct GrantUnitWithExperience {
-    Id type = -1, experience = 0;
+    Simulation::UnitProgression::Id type = -1, experience = 0;
     bool unique_override = false;
-    bool Initialize(Id experience_q8 = 0, Id unit_type = -1, bool unique = false);
+    bool Initialize(Simulation::UnitProgression::Id experience_q8 = 0, Simulation::UnitProgression::Id unit_type = -1, bool unique = false);
     // Bind the source owner's stats and creation signal. There is no originating city.
-    bool Apply(const Unit&, const CityTraining&) const;
+    bool Apply(const Simulation::UnitProgression::Unit&, const Simulation::CityTraining&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -229,11 +234,11 @@ public:
 
 // Linux XP2 RVA 0x2438830
 struct ChangeUnitOperationAvailable {
-    Id operation = -1;
+    Simulation::UnitProgression::Id operation = -1;
     bool available = false;
-    bool Initialize(Id operation_type = -1, bool is_available = false);
-    bool Apply(unit_operations::Disabled&) const;
-    bool Remove(unit_operations::Disabled&) const;
+    bool Initialize(Simulation::UnitProgression::Id operation_type = -1, bool is_available = false);
+    bool Apply(Simulation::UnitOperations::Disabled&) const;
+    bool Remove(Simulation::UnitOperations::Disabled&) const;
 
 public:
     static const char * GetTypeName();
@@ -242,4 +247,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::unit_progression
+} // namespace GameEffects::Effects

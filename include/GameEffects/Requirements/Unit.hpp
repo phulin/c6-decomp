@@ -4,12 +4,12 @@
 
 #include "GameEffects/Requirements/PlotUnit.hpp"
 
-namespace c6::great_people { struct GreatPeople; }
-namespace c6::combat { struct ProposedCombat; }
-namespace c6::found_city { struct Record; }
-namespace c6::initialization { struct StartingGrants; }
+namespace GameCore::Game { struct GreatPeople; }
+namespace Simulation::Combat { struct ProposedCombat; }
+namespace GameCore::City { struct Instance; }
+namespace Simulation::Initialization { struct StartingGrants; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct UnitArguments {
     std::int32_t type = -1, era = -1;
@@ -22,22 +22,22 @@ struct UnitConditions {
     PlotConditions& plots;
     std::span<const std::string> domain_names{};
     std::function<UnitArguments(const Parameters&)> arguments{};
-    std::function<const combat::ProposedCombat*(const Object&)> proposal{};
+    std::function<const Combat::ProposedCombat*(const Object&)> proposal{};
     std::function<bool(const Object&)> has_unit{};
     Signal<const PlotUnit&> formation_changed{}, levied{};
-    Signal<const found_city::Record*, Int, Int> city_religion{};
-    Signal<const found_city::Record*> conquered{};
-    const great_people::GreatPeople* people = nullptr;
+    Signal<const GameCore::City::Instance*, Int, Int> city_religion{};
+    Signal<const GameCore::City::Instance*> conquered{};
+    const GameCore::Game::GreatPeople* people = nullptr;
 
-    initialization::StartingGrants& Grants() const;
+    Initialization::StartingGrants& Grants() const;
     const PlotUnit* Unit(const Object&) const;
     bool HasUnit(const Object&) const;
     const PlotUnit* Participant(const Object& context, const Object& subject) const;
     UnitArguments Arguments(const Parameters&) const;
-    bool Register(modifiers::RequirementSystem&, std::uint32_t type, std::string_view name);
+    bool Register(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name);
 };
 
-struct UnitConstant : ConstRequirement {
+struct UnitConstant : GameEffects::Requirements::ConstRequirement {
     explicit UnitConstant(UnitConditions& data) : data_(data) {}
 protected:
     UnitConditions& data_;
@@ -49,15 +49,19 @@ protected:
     UnitConditions& units_;
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x23b58e0
 // Linux XP2 RVA 0x23b5940
-struct GreatPersonTypeMatches final : UnitRequirement {
+struct GreatPersonTypeMatches final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x25b4530
-    explicit GreatPersonTypeMatches(UnitConditions& data) : UnitRequirement(data) {}
+    explicit GreatPersonTypeMatches(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnGreatPersonCreated(const PlotUnit*, std::int32_t person);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnGreatPersonCreated(const Simulation::Requirements::PlotUnit*, std::int32_t person);
 private:
     std::int32_t type_ = -1;
 
@@ -67,23 +71,23 @@ public:
 
 // Linux XP2 RVA 0x2395fd0
 // Linux XP2 RVA 0x2396030
-struct UnitAdjacentToOwnerTerritory final : UnitRequirement {
+struct UnitAdjacentToOwnerTerritory final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x2555490
-    explicit UnitAdjacentToOwnerTerritory(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitAdjacentToOwnerTerritory(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
 // Linux XP2 RVA 0x2435630
-struct UnitDomainMatches final : UnitConstant {
-    using UnitConstant::UnitConstant;
+struct UnitDomainMatches final : Simulation::Requirements::UnitConstant {
+    using Simulation::Requirements::UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -92,10 +96,10 @@ public:
 };
 
 // Linux XP2 RVA 0x2435650
-struct UnitEraTypeMatches final : UnitConstant {
-    using UnitConstant::UnitConstant;
+struct UnitEraTypeMatches final : Simulation::Requirements::UnitConstant {
+    using Simulation::Requirements::UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -105,13 +109,13 @@ public:
 
 // Linux XP2 RVA 0x2397190
 // Linux XP2 RVA 0x23971f0
-struct UnitInEnemyTerritory final : UnitRequirement {
+struct UnitInEnemyTerritory final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x255ae10
-    explicit UnitInEnemyTerritory(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitInEnemyTerritory(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -119,13 +123,13 @@ public:
 
 // Linux XP2 RVA 0x2397460
 // Linux XP2 RVA 0x23974c0
-struct UnitInFormation final : UnitRequirement {
+struct UnitInFormation final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x255b620
-    explicit UnitInFormation(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitInFormation(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitFormationChanged(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitFormationChanged(const Simulation::Requirements::PlotUnit&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -133,24 +137,24 @@ public:
 
 // Linux XP2 RVA 0x2397720
 // Linux XP2 RVA 0x23977a0
-struct UnitInOwnerTerritory final : UnitRequirement {
+struct UnitInOwnerTerritory final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x255be40
-    explicit UnitInOwnerTerritory(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitInOwnerTerritory(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
-    void OnPlotAnnexed(const Map::Plot*);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
+    void OnPlotAnnexed(const GameCore::Map::IInstance::Plot*);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
 // Linux XP2 RVA 0x24356b0
-struct UnitIsBarbarian final : UnitConstant {
-    using UnitConstant::UnitConstant;
+struct UnitIsBarbarian final : Simulation::Requirements::UnitConstant {
+    using Simulation::Requirements::UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -160,15 +164,15 @@ public:
 
 // Linux XP2 RVA 0x2397c90
 // Linux XP2 RVA 0x2397d40
-struct UnitNearReligiousCity final : UnitRequirement {
+struct UnitNearReligiousCity final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x255d640
-    explicit UnitNearReligiousCity(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitNearReligiousCity(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
     void OnCityChangedReligion(Int previous, Int next);
-    void OnCityChanged(const found_city::Record*);
+    void OnCityChanged(const GameCore::City::Instance*);
 private:
     bool friendly_city_ = false;
 
@@ -178,13 +182,13 @@ public:
 
 // Linux XP2 RVA 0x2398100
 // Linux XP2 RVA 0x2398160
-struct UnitOnCoast final : UnitRequirement {
+struct UnitOnCoast final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x255de90
-    explicit UnitOnCoast(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitOnCoast(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
 private:
     bool water_ = false;
 
@@ -194,23 +198,23 @@ public:
 
 // Linux XP2 RVA 0x2398350
 // Linux XP2 RVA 0x23983b0
-struct UnitOnHomeContinent final : UnitRequirement {
+struct UnitOnHomeContinent final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x255e6a0
-    explicit UnitOnHomeContinent(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitOnHomeContinent(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
 // Linux XP2 RVA 0x24356f0
-struct UnitPromotionClassMatches final : UnitConstant {
-    using UnitConstant::UnitConstant;
+struct UnitPromotionClassMatches final : Simulation::Requirements::UnitConstant {
+    using Simulation::Requirements::UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -219,10 +223,10 @@ public:
 };
 
 // Linux XP2 RVA 0x2435710
-struct UnitTagMatches final : UnitConstant {
-    using UnitConstant::UnitConstant;
+struct UnitTagMatches final : Simulation::Requirements::UnitConstant {
+    using Simulation::Requirements::UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -231,10 +235,10 @@ public:
 };
 
 // Linux XP2 RVA 0x2435730
-struct UnitTypeMatches final : UnitConstant {
-    using UnitConstant::UnitConstant;
+struct UnitTypeMatches final : Simulation::Requirements::UnitConstant {
+    using Simulation::Requirements::UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -244,13 +248,13 @@ public:
 
 // Linux XP2 RVA 0x23c9d60
 // Linux XP2 RVA 0x23c9dc0
-struct UnitEmbarked final : UnitRequirement {
+struct UnitEmbarked final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x25de230
-    explicit UnitEmbarked(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitEmbarked(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -258,13 +262,13 @@ public:
 
 // Linux XP2 RVA 0x23c9f80
 // Linux XP2 RVA 0x23c9fe0
-struct UnitInEmergencyTargetTerritory final : UnitRequirement {
+struct UnitInEmergencyTargetTerritory final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x25dea40
-    explicit UnitInEmergencyTargetTerritory(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitInEmergencyTargetTerritory(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitMoved(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitMoved(const Simulation::Requirements::PlotUnit&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -272,23 +276,23 @@ public:
 
 // Linux XP2 RVA 0x23f4450
 // Linux XP2 RVA 0x23f44b0
-struct UnitIsLevied final : UnitRequirement {
+struct UnitIsLevied final : Simulation::Requirements::UnitRequirement {
     // Linux XP2 RVA 0x26346e0
-    explicit UnitIsLevied(UnitConditions& data) : UnitRequirement(data) {}
+    explicit UnitIsLevied(Simulation::Requirements::UnitConditions& data) : Simulation::Requirements::UnitRequirement(data) {}
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
-    void OnUnitChanged(const PlotUnit&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnUnitChanged(const Simulation::Requirements::PlotUnit&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
 // Linux XP2 RVA 0x24356d0
-struct UnitIsCombat final : UnitConstant {
-    using UnitConstant::UnitConstant;
+struct UnitIsCombat final : Simulation::Requirements::UnitConstant {
+    using Simulation::Requirements::UnitConstant::UnitConstant;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -296,4 +300,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

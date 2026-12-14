@@ -28,7 +28,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::research {
+namespace Simulation::Research {
 namespace {
 
 using Int = std::int32_t;
@@ -58,6 +58,10 @@ bool InRange(const std::vector<T>& values, Int index) {
 
 }  // namespace
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x22709c0
 Technology Technology::Create() {
     Technology row{};
@@ -82,7 +86,7 @@ void Technology::SetDescription(const char* value) {
 void Technology::SetName(const char* value) { name = value ? value : ""; }
 
 // Linux XP2 RVA 0x2270b80
-void Technology::SetUITreeRow(const std::optional<Int>& value) { ui_tree_row = value; }
+void Technology::SetUITreeRow(const std::optional<Simulation::Research::Int>& value) { ui_tree_row = value; }
 
 // Linux XP2 RVA 0x2270b30
 void Technology::SetIsBarbarianFree(bool value) { barbarian_free = value; }
@@ -99,8 +103,12 @@ void Technology::SetEmbarkUnitType(const char* value) {
     else embark_unit_type.reset();
 }
 
+} // namespace GameCore::Definition
+
+namespace Simulation::Research {
+
 // Linux XP2 RVA 0x1fcca30
-const Technology* TechnologyCollection::At(std::uint32_t index) const {
+const GameCore::Definition::Technology* TechnologyCollection::At(std::uint32_t index) const {
     if (index >= rows.size() || !rows[index].present) return nullptr;
     return &rows[index];
 }
@@ -111,39 +119,55 @@ std::uint32_t TechnologyCollection::size() const { return static_cast<std::uint3
 // Linux XP2 RVA 0x2016730
 std::uint32_t TechnologyCollection::GetCount() const { return size(); }
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2a2c6c0
-GameTechs::GameTechs(Int speed_percent)
-    : archive_id(NotificationTarget{-1, 0x51, 0}.GetBits()), economic_(speed_percent) {
+Techs::Techs(Simulation::Research::Int speed_percent)
+    : archive_id(GameCore::Player::ComponentID{-1, 0x51, 0}.GetBits()), economic_(speed_percent) {
     // Reject unsupported speeds before any player state can change.
     (void)economic_.AdjustForGameSpeed(0);
 }
 
 // Linux XP2 RVA 0x2189530
-auto GameTechs::begin() const -> std::vector<TechId>::const_iterator { return iteration.begin(); }
+auto Techs::begin() const -> std::vector<Simulation::Research::TechId>::const_iterator { return iteration.begin(); }
 
 // Linux XP2 RVA 0x2189540
-auto GameTechs::end() const -> std::vector<TechId>::const_iterator { return iteration.end(); }
+auto Techs::end() const -> std::vector<Simulation::Research::TechId>::const_iterator { return iteration.end(); }
 
 // Linux XP2 RVA 0x276a270
-TechId TechNode::GetType() const { return type; }
+Simulation::Research::TechId TechNode::GetType() const { return type; }
 
 // Linux XP2 RVA 0x276a280
-Int TechNode::GetCost() const { return cost_q8; }
+Simulation::Research::Int TechNode::GetCost() const { return cost_q8; }
 
 // Linux XP2 RVA 0x276a2a0
-std::span<const TechId> TechNode::GetPrereqs() const { return prerequisites; }
+std::span<const Simulation::Research::TechId> TechNode::GetPrereqs() const { return prerequisites; }
 
 // Linux XP2 RVA 0x2a2e460
 bool TechNode::IsActive() const { return active; }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x2a2e470
-Int Technology::GetCost() const { return cost; }
+Simulation::Research::Int Technology::GetCost() const { return cost; }
+
+} // namespace GameCore::Definition
+
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a2e480
-Int GameTechs::TechCostPercentChangeAfterGameEra() const { return after_era_percent_change; }
+Simulation::Research::Int Techs::TechCostPercentChangeAfterGameEra() const { return after_era_percent_change; }
 
 // Linux XP2 RVA 0x2a2e490
-Int GameTechs::TechCostPercentChangeBeforeGameEra() const { return before_era_percent_change; }
+Simulation::Research::Int Techs::TechCostPercentChangeBeforeGameEra() const { return before_era_percent_change; }
+
+} // namespace GameCore::Game
+
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2a2e560
 std::uint32_t Technology::GetTechnologyTypeHash() const { return hash; }
@@ -238,7 +262,7 @@ bool Boost::IsRequiresResource() const { return requires_resource; }
 std::int32_t Boost::GetBoostingCivicReference() const { return boosting_civic; }
 
 // Linux XP2 RVA 0x1fccd20
-TechId Boost::GetBoostingTechReference() const { return boosting_tech; }
+Simulation::Research::TechId Boost::GetBoostingTechReference() const { return boosting_tech; }
 
 // Linux XP2 RVA 0x1fccb90
 std::int32_t Boost::GetBoostReference() const { return boost_name; }
@@ -262,7 +286,7 @@ std::int32_t Boost::GetImprovementReference() const { return improvement; }
 std::int32_t Boost::GetResourceReference() const { return resource; }
 
 // Linux XP2 RVA 0x1fccd40
-TechId Boost::GetTechnologyReference() const { return technology; }
+Simulation::Research::TechId Boost::GetTechnologyReference() const { return technology; }
 
 // Linux XP2 RVA 0x1fccca0
 std::int32_t Boost::GetUnit1Reference() const { return unit1; }
@@ -270,10 +294,14 @@ std::int32_t Boost::GetUnit1Reference() const { return unit1; }
 // Linux XP2 RVA 0x1fcccc0
 std::int32_t Boost::GetUnit2Reference() const { return unit2; }
 
+} // namespace GameCore::Definition
+
+namespace GameCore::Game {
+
 // XP2's auxiliary index is hash sorted. The resolved definitions have unique hashes.
 // Linux XP2 RVA 0x20164b0
-const Technology* GameTechs::FindTechnology(std::uint32_t key) const {
-    const TechnologyCollection collection{definitions};
+const GameCore::Definition::Technology* Techs::FindTechnology(std::uint32_t key) const {
+    const Simulation::Research::TechnologyCollection collection{definitions};
     if (key < collection.GetCount()) return collection.At(key);
     for (const auto& row : definitions) {
         if (row.present && row.GetTypeHash() == key) return &row;
@@ -281,48 +309,56 @@ const Technology* GameTechs::FindTechnology(std::uint32_t key) const {
     return nullptr;
 }
 
+} // namespace GameCore::Game
+
+namespace Simulation::Research {
+
 // Linux XP2 RVA 0x2a2d740
-bool detail::MatchesTech(const TechNode& node, TechId id) { return node.GetType() == id; }
+bool Detail::MatchesTech(const GameCore::Game::TechNode& node, TechId id) { return node.GetType() == id; }
+
+}
+
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a2d180
-const TechNode* GameTechs::GetTechNode(TechId id) const {
-    if (id == no_tech) {
+const TechNode* Techs::GetTechNode(Simulation::Research::TechId id) const {
+    if (id == Simulation::Research::no_tech) {
         return nullptr;
     }
-    if (InRange(nodes, id) && nodes[id].GetType() == id) {
+    if (Simulation::Research::InRange(nodes, id) && nodes[id].GetType() == id) {
         return &nodes[id];
     }
-    for (const auto& node : nodes) if (detail::MatchesTech(node, id)) return &node;
+    for (const auto& node : nodes) if (Simulation::Research::Detail::MatchesTech(node, id)) return &node;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2a2d3e0
-std::span<const TechId> GameTechs::GetTechPrerequisites(TechId id) const {
+std::span<const Simulation::Research::TechId> Techs::GetTechPrerequisites(Simulation::Research::TechId id) const {
     const auto* node = GetTechNode(id);
     if (!node) return {};
     return node->GetPrereqs();
 }
 
 // Linux XP2 RVA 0x2a2d160
-bool GameTechs::HasTech(TechId id) const {
+bool Techs::HasTech(Simulation::Research::TechId id) const {
     const auto* node = GetTechNode(id);
     return node && node->IsActive();
 }
 
 // Linux XP2 RVA 0x2a2d210
-Int GameTechs::GetTechCost(TechId id, bool base_cost) const {
+Simulation::Research::Int Techs::GetTechCost(Simulation::Research::TechId id, bool base_cost) const {
     const auto* node = GetTechNode(id);
     const auto* definition = FindTechnology(id);
     if (!node || !definition) return -1;
     const auto whole = node->GetCost() >> 8;
-    auto cost = Q8(whole == -1 ? definition->GetCost() : whole);
+    auto cost = Simulation::Research::Q8(whole == -1 ? definition->GetCost() : whole);
     if (!base_cost) {
         const auto era = definition->GetEraReference();
-        if (era != current_era && InRange(eras, era)
-            && InRange(eras, current_era)) {
-            const auto change = great_people::GetMaxEra(eras, era, current_era) == era
+        if (era != current_era && Simulation::Research::InRange(eras, era)
+            && Simulation::Research::InRange(eras, current_era)) {
+            const auto change = Simulation::GreatPeople::GetMaxEra(eras, era, current_era) == era
                 ? TechCostPercentChangeAfterGameEra() : TechCostPercentChangeBeforeGameEra();
-            cost = ScaleByPercentage(cost, Q8(Wrap(100LL + change)));
+            cost = Simulation::Research::ScaleByPercentage(cost, Simulation::Research::Q8(Simulation::Research::Wrap(100LL + change)));
         }
         cost = economic_.AdjustForGameSpeed(cost);
     }
@@ -330,40 +366,44 @@ Int GameTechs::GetTechCost(TechId id, bool base_cost) const {
 }
 
 // Linux XP2 RVA 0x2842870
-bool GameTechs::HasBoost(TechId id) const {
-    if (!InRange(definitions, id) || !definitions[id].present) return false;
+bool Techs::HasBoost(Simulation::Research::TechId id) const {
+    if (!Simulation::Research::InRange(definitions, id) || !definitions[id].present) return false;
     const auto& refs = definitions[id].GetBoostCollectionReference();
-    if (!refs) return std::ranges::find(boosts, id, &Boost::GetTechnologyReference) != boosts.end();
-    return std::ranges::any_of(*refs, [&](Int row) { return InRange(boosts, row); });
+    if (!refs) return std::ranges::find(boosts, id, &GameCore::Definition::Boost::GetTechnologyReference) != boosts.end();
+    return std::ranges::any_of(*refs, [&](Simulation::Research::Int row) { return Simulation::Research::InRange(boosts, row); });
 }
 
 // Linux XP2 RVA 0x2842cd0
-Int GameTechs::GetBoostValue(const Boost& boost) const {
+Simulation::Research::Int Techs::GetBoostValue(const GameCore::Definition::Boost& boost) const {
     const auto technology = boost.GetTechnologyReference();
     const auto civic = boost.GetCivicReference();
-    Int cost = technology == no_tech ? 0 : GetTechCost(technology);
-    if (civic != civics::no_civic) {
+    Simulation::Research::Int cost = technology == Simulation::Research::no_tech ? 0 : GetTechCost(technology);
+    if (civic != Simulation::Civics::no_civic) {
         if (!culture) throw std::invalid_argument("mixed boost requires the civic graph");
         cost = culture->GetCivicCost(civic);
     }
-    return ScaleByPercentage(Q8(cost), Q8(boost.GetBoost())) >> 8;
+    return Simulation::Research::ScaleByPercentage(Simulation::Research::Q8(cost), Simulation::Research::Q8(boost.GetBoost())) >> 8;
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b8e860
-Int PlayerTechs::GetModifiedBoost() const {
+Simulation::Research::Int Techs::GetModifiedBoost() const {
     return modified_boost;
 }
 
 // Linux XP2 RVA 0x2422400
-void PlayerTechs::ChangeModifiedBoost(Int change) {
-    modified_boost = Wrap(Wide{modified_boost} + change);
+void Techs::ChangeModifiedBoost(Simulation::Research::Int change) {
+    modified_boost = Simulation::Research::Wrap(Simulation::Research::Wide{modified_boost} + change);
 }
 
-PlayerTechs::PlayerTechs(const GameTechs& game) {
+Techs::Techs(const GameCore::Game::Techs& game) {
     Reset(game);
 }
 
-void PlayerTechs::CheckStorage(const GameTechs& game) const {
+void Techs::CheckStorage(const GameCore::Game::Techs& game) const {
     const auto count = game.definitions.size();
     if (acquired.size() != count || boost_triggered.size() != count || progress_q8.size() != count) {
         throw std::invalid_argument("player research arrays must match the technology definitions");
@@ -371,20 +411,24 @@ void PlayerTechs::CheckStorage(const GameTechs& game) const {
 }
 
 // Linux XP2 RVA 0x2b8c830
-Int PlayerTechs::NumTechs(const GameTechs& game) const { return game.GetNumTechs(); }
+Simulation::Research::Int Techs::NumTechs(const GameCore::Game::Techs& game) const { return game.GetNumTechs(); }
 
 // Linux XP2 RVA 0x2b8ac60
-bool PlayerTechs::HasTech(const GameTechs& game, TechId id) const {
-    return InRange(acquired, id) && game.HasTech(id) && acquired[id];
+bool Techs::HasTech(const GameCore::Game::Techs& game, Simulation::Research::TechId id) const {
+    return Simulation::Research::InRange(acquired, id) && game.HasTech(id) && acquired[id];
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Research {
+
 namespace {
-bool HasPrerequisite(const PlayerTechs& player, const GameTechs& game,
+bool HasPrerequisite(const GameCore::Player::Techs& player, const GameCore::Game::Techs& game,
                      const std::vector<std::optional<std::string>>& rows, Int object,
-                     bool (*matches)(const Technology&, std::uint32_t)) {
+                     bool (*matches)(const GameCore::Definition::Technology&, std::uint32_t)) {
     if (!InRange(rows, object)) return false;
     if (!rows[object]) return true;
-    const auto hash = initialization::MakeHash(rows[object]->c_str());
+    const auto hash = GameCore::Utilities::MakeHash(rows[object]->c_str());
     for (TechId id = 0; id < game.GetNumTechs(); ++id) {
         const auto& row = game.definitions[id];
         if (row.present && matches(row, hash)) return player.HasTech(game, id);
@@ -394,52 +438,84 @@ bool HasPrerequisite(const PlayerTechs& player, const GameTechs& game,
 } // namespace
 
 // Linux XP2 RVA 0x2b8dc70
-bool detail::UnitTechMatches(const Technology& row, std::uint32_t hash) {
+bool Detail::UnitTechMatches(const GameCore::Definition::Technology& row, std::uint32_t hash) {
     return row.GetTypeHash() == hash;
 }
+
+}
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b8c840
-bool PlayerTechs::HasTechForUnit(const GameTechs& game, Int id) const {
-    return HasPrerequisite(*this, game, game.unit_techs, id, detail::UnitTechMatches);
+bool Techs::HasTechForUnit(const GameCore::Game::Techs& game, Simulation::Research::Int id) const {
+    return Simulation::Research::HasPrerequisite(*this, game, game.unit_techs, id, Simulation::Research::Detail::UnitTechMatches);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Research {
 
 // Linux XP2 RVA 0x2b8dc90
-bool detail::BuildingTechMatches(const Technology& row, std::uint32_t hash) {
+bool Detail::BuildingTechMatches(const GameCore::Definition::Technology& row, std::uint32_t hash) {
     return row.GetTypeHash() == hash;
 }
+
+}
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b8c940
-bool PlayerTechs::HasTechForBuilding(const GameTechs& game, Int id) const {
-    return HasPrerequisite(*this, game, game.building_techs, id, detail::BuildingTechMatches);
+bool Techs::HasTechForBuilding(const GameCore::Game::Techs& game, Simulation::Research::Int id) const {
+    return Simulation::Research::HasPrerequisite(*this, game, game.building_techs, id, Simulation::Research::Detail::BuildingTechMatches);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Research {
 
 // Linux XP2 RVA 0x2b8dcb0
-bool detail::ImprovementTechMatches(const Technology& row, std::uint32_t hash) {
+bool Detail::ImprovementTechMatches(const GameCore::Definition::Technology& row, std::uint32_t hash) {
     return row.GetTypeHash() == hash;
 }
+
+}
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b8ca40
-bool PlayerTechs::HasTechForImprovement(const GameTechs& game, Int id) const {
-    return HasPrerequisite(*this, game, game.improvement_techs, id, detail::ImprovementTechMatches);
+bool Techs::HasTechForImprovement(const GameCore::Game::Techs& game, Simulation::Research::Int id) const {
+    return Simulation::Research::HasPrerequisite(*this, game, game.improvement_techs, id, Simulation::Research::Detail::ImprovementTechMatches);
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Research {
+
 // Linux XP2 RVA 0x2b8dcd0
-bool detail::DistrictTechMatches(const Technology& row, std::uint32_t hash) {
+bool Detail::DistrictTechMatches(const GameCore::Definition::Technology& row, std::uint32_t hash) {
     return row.GetTypeHash() == hash;
 }
 
-// Linux XP2 RVA 0x2b8cb40
-bool PlayerTechs::HasTechForDistrict(const GameTechs& game, Int id) const {
-    return HasPrerequisite(*this, game, game.district_techs, id, detail::DistrictTechMatches);
 }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b8cb40
+bool Techs::HasTechForDistrict(const GameCore::Game::Techs& game, Simulation::Research::Int id) const {
+    return Simulation::Research::HasPrerequisite(*this, game, game.district_techs, id, Simulation::Research::Detail::DistrictTechMatches);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Game {
 
 // The grant and eligibility paths perform the same ordered string search.
 // Rows with only a resolved collection index use that identity directly.
-const Boost* GameTechs::FindBoost(TechId id) const {
-    if (!InRange(definitions, id) || !definitions[id].present) return nullptr;
+const GameCore::Definition::Boost* Techs::FindBoost(Simulation::Research::TechId id) const {
+    if (!Simulation::Research::InRange(definitions, id) || !definitions[id].present) return nullptr;
     for (const auto& row : boosts) {
         const auto technology = row.GetTechnologyReference();
-        if (!InRange(definitions, technology) || !definitions[technology].present) continue;
+        if (!Simulation::Research::InRange(definitions, technology) || !definitions[technology].present) continue;
         const auto* name = row.GetTechnologyType();
         if (name ? std::strcmp(name, definitions[id].GetTechnologyType()) == 0 : technology == id)
             return &row;
@@ -447,82 +523,86 @@ const Boost* GameTechs::FindBoost(TechId id) const {
     return nullptr;
 }
 
+} // namespace GameCore::Game
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b8cc40
-bool PlayerTechs::CanTriggerBoost(const GameTechs& game, TechId id, const civics::GameCulture& civics,
-    const civics::PlayerCulture& culture, Int districts) const {
+bool Techs::CanTriggerBoost(const GameCore::Game::Techs& game, Simulation::Research::TechId id, const GameCore::Game::Culture& civics,
+    const Culture& culture, Simulation::Research::Int districts) const {
     if (!game.HasTech(id)) return false;
     const auto* row = game.FindBoost(id);
     if (!row) return false;
-    const civics::Boost criteria{row->GetCivicReference(), row->GetBoost(), row->requirements,
+    const Simulation::Civics::Boost criteria{row->GetCivicReference(), row->GetBoost(), row->requirements,
         row->GetBoostingTechReference(), row->boost_kind, row->GetNumItems()};
     return culture.CanTriggerThisBoost(civics, criteria, game, *this, districts);
 }
 
 // Linux XP2 RVA 0x2b8c170
-bool PlayerTechs::HasBoostBeenTriggered(const GameTechs& game, TechId id) const {
-    return InRange(boost_triggered, id) && game.HasTech(id) && boost_triggered[id];
+bool Techs::HasBoostBeenTriggered(const GameCore::Game::Techs& game, Simulation::Research::TechId id) const {
+    return Simulation::Research::InRange(boost_triggered, id) && game.HasTech(id) && boost_triggered[id];
 }
 
 // Linux XP2 RVA 0x2b8b080
-Int PlayerTechs::GetResearchProgress(const GameTechs& game, TechId id) const {
-    return InRange(progress_q8, id) && game.HasTech(id) ? progress_q8[id] : 0;
+Simulation::Research::Int Techs::GetResearchProgress(const GameCore::Game::Techs& game, Simulation::Research::TechId id) const {
+    return Simulation::Research::InRange(progress_q8, id) && game.HasTech(id) ? progress_q8[id] : 0;
 }
 
 // Linux XP2 RVA 0x2b8acb0
-Int PlayerTechs::GetResearchCost(const GameTechs& game, TechId id) const {
+Simulation::Research::Int Techs::GetResearchCost(const GameCore::Game::Techs& game, Simulation::Research::TechId id) const {
     return game.GetTechCost(id);
 }
 
 // Linux XP2 RVA 0x2b8b8f0
-Int PlayerTechs::GetTurnsLeft(const GameTechs& game, TechId id, Int yield_q8) const {
-    if (id == no_tech) {
+Simulation::Research::Int Techs::GetTurnsLeft(const GameCore::Game::Techs& game, Simulation::Research::TechId id, Simulation::Research::Int yield_q8) const {
+    if (id == Simulation::Research::no_tech) {
         return -1;
     }
-    const auto progress = Wide{GetResearchProgress(game, id)} + std::max(0, overflow_q8);
-    return ComputeTurnsLeft(GetResearchCost(game, id), Wrap(progress), yield_q8);
+    const auto progress = Simulation::Research::Wide{GetResearchProgress(game, id)} + std::max(0, overflow_q8);
+    return GameCore::Utilities::ComputeTurnsLeft(GetResearchCost(game, id), Simulation::Research::Wrap(progress), yield_q8);
 }
 
 // Linux XP2 RVA 0x21895d0
-Int PlayerTechs::GetTurnsLeft(const GameTechs& game, TechId id, const ScienceInputs& input) const {
+Simulation::Research::Int Techs::GetTurnsLeft(const GameCore::Game::Techs& game, Simulation::Research::TechId id, const Simulation::Research::ScienceInputs& input) const {
     return GetTurnsLeft(game, id, GetScienceYield(input));
 }
 
 // Linux XP2 RVA 0x2b8b8d0
-Int PlayerTechs::GetTurnsLeft(const GameTechs& game, const ScienceInputs& input) const {
+Simulation::Research::Int Techs::GetTurnsLeft(const GameCore::Game::Techs& game, const Simulation::Research::ScienceInputs& input) const {
     const auto id = GetResearchingTech();
-    return id == no_tech ? -1 : GetTurnsLeft(game, id, input);
+    return id == Simulation::Research::no_tech ? -1 : GetTurnsLeft(game, id, input);
 }
 
 // Linux XP2 RVA 0x2b8d970
-Int PlayerTechs::GetNumTechsResearched(bool include_repeats) const {
+Simulation::Research::Int Techs::GetNumTechsResearched(bool include_repeats) const {
     const auto count = std::ranges::count(acquired, true);
-    return Wrap(count + (include_repeats ? repeated : 0));
+    return Simulation::Research::Wrap(count + (include_repeats ? repeated : 0));
 }
 
 // Linux XP2 RVA 0x2b8d8e0
-Int PlayerTechs::GetPercentCompleteAllTechs(const GameTechs& game) const {
+Simulation::Research::Int Techs::GetPercentCompleteAllTechs(const GameCore::Game::Techs& game) const {
     const auto total = game.GetNumTechs();
     if (total == 0) {
         return 100;
     }
     const auto count = std::ranges::count_if(game,
-        [&](TechId id) { return HasTech(game, id); });
-    return count > total ? 100 : Wrap(count * 100) / total;
+        [&](Simulation::Research::TechId id) { return HasTech(game, id); });
+    return count > total ? 100 : Simulation::Research::Wrap(count * 100) / total;
 }
 
 // Linux XP2 RVA 0x2b8dc20
-bool PlayerTechs::IsRemainingTech(const GameTechs& game, TechId id) const {
+bool Techs::IsRemainingTech(const GameCore::Game::Techs& game, Simulation::Research::TechId id) const {
     const auto* row = game.FindTechnology(id);
     return row && (row->IsRepeatable() || !HasTech(game, id));
 }
 
 // Linux XP2 RVA 0x2b8b010
-bool PlayerTechs::MoreToResearch(const GameTechs& game) const {
-    return std::ranges::any_of(game, [&](TechId id) { return IsRemainingTech(game, id); });
+bool Techs::MoreToResearch(const GameCore::Game::Techs& game) const {
+    return std::ranges::any_of(game, [&](Simulation::Research::TechId id) { return IsRemainingTech(game, id); });
 }
 
 // Linux XP2 RVA 0x2b8c080
-bool PlayerTechs::IsTechRevealed(const GameTechs& game, TechId id) const {
+bool Techs::IsTechRevealed(const GameCore::Game::Techs& game, Simulation::Research::TechId id) const {
     const auto* row = game.FindTechnology(id);
     if (!row) return false;
     if (!row->hidden_until_prereq_complete || HasTech(game, id)
@@ -531,60 +611,68 @@ bool PlayerTechs::IsTechRevealed(const GameTechs& game, TechId id) const {
     }
     const auto* node = game.GetTechNode(id);
     return node && node->active && (node->prerequisites.empty()
-        || std::ranges::any_of(node->prerequisites, [&](TechId prereq) { return HasTech(game, prereq); }));
+        || std::ranges::any_of(node->prerequisites, [&](Simulation::Research::TechId prereq) { return HasTech(game, prereq); }));
 }
 
 // Linux XP2 RVA 0x2b8bfb0
-bool PlayerTechs::CanResearch(const GameTechs& game, TechId id) const {
-    if (!InRange(game.definitions, id) || !game.definitions[id].present
+bool Techs::CanResearch(const GameCore::Game::Techs& game, Simulation::Research::TechId id) const {
+    if (!Simulation::Research::InRange(game.definitions, id) || !game.definitions[id].present
         || !game.HasTech(id) || !IsTechRevealed(game, id)
         || (HasTech(game, id) && !game.definitions[id].IsRepeatable())) {
         return false;
     }
     return std::ranges::all_of(game.GetTechPrerequisites(id),
-        [&](TechId prereq) { return HasTech(game, prereq); });
+        [&](Simulation::Research::TechId prereq) { return HasTech(game, prereq); });
 }
 
 // Linux XP2 RVA 0x2189570
-const std::vector<TechId>& PlayerTechs::GetResearchQueue() const noexcept { return queue; }
+const std::vector<Simulation::Research::TechId>& Techs::GetResearchQueue() const noexcept { return queue; }
 
 // Linux XP2 RVA 0x2b8aa50
-TechId PlayerTechs::GetResearchingTech() const {
-    return queue.empty() ? no_tech : queue.front();
+Simulation::Research::TechId Techs::GetResearchingTech() const {
+    return queue.empty() ? Simulation::Research::no_tech : queue.front();
 }
 
 // Linux XP2 RVA 0x2b8b890
-bool PlayerTechs::IsResearchingTech(TechId id) const {
+bool Techs::IsResearchingTech(Simulation::Research::TechId id) const {
     return !queue.empty() && queue.front() == id;
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Research {
+
 // Linux XP2 RVA 0x2b8e360
-void detail::RemoveByValue(std::vector<TechId>& queue, TechId id) {
+void Detail::RemoveByValue(std::vector<TechId>& queue, TechId id) {
     GameCore::Utilities::Queue<TechId>::RemoveByValue(queue, id);
 }
 
 // Linux XP2 RVA 0x2b8e530
-void detail::Remove(std::vector<TechId>& queue, std::span<const TechId> other) {
+void Detail::Remove(std::vector<TechId>& queue, std::span<const TechId> other) {
     GameCore::Utilities::Queue<TechId>::Remove(queue, other);
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b8ba90
-void PlayerTechs::SetResearchingTech(const GameTechs& game, TechId id, InsertMode mode,
-    const Observer& report) {
-    if (!InRange(game.definitions, id) || !game.definitions[id].present || !game.HasTech(id)) return;
+void Techs::SetResearchingTech(const GameCore::Game::Techs& game, Simulation::Research::TechId id, Simulation::Research::InsertMode mode,
+    const Simulation::Research::Observer& report) {
+    if (!Simulation::Research::InRange(game.definitions, id) || !game.definitions[id].present || !game.HasTech(id)) return;
     const bool available = !HasTech(game, id) || game.definitions[id].IsRepeatable();
     const bool current = IsResearchingTech(id);
     switch (mode) {
-    case InsertMode::Replace:
+    case Simulation::Research::InsertMode::Replace:
         if (current ? queue.size() == 1 : !available) return;
         queue.assign(1, id);
         break;
-    case InsertMode::Front:
+    case Simulation::Research::InsertMode::Front:
         if (!available || current) return;
-        detail::RemoveByValue(queue, id);
+        Simulation::Research::Detail::RemoveByValue(queue, id);
         queue.insert(queue.begin(), id);
         break;
-    case InsertMode::Back:
+    case Simulation::Research::InsertMode::Back:
         if (!available || std::ranges::find(queue, id) != queue.end()) return;
         queue.push_back(id);
         break;
@@ -592,29 +680,29 @@ void PlayerTechs::SetResearchingTech(const GameTechs& game, TechId id, InsertMod
         return;
     }
     if (report) {
-        if (!current && queue.front() == id) report(Report::progress_changed, id);
-        report(Report::queue_changed, no_tech);
+        if (!current && queue.front() == id) report(Simulation::Research::Report::progress_changed, id);
+        report(Simulation::Research::Report::queue_changed, Simulation::Research::no_tech);
     }
 }
 
 // Linux XP2 RVA 0x2b8bcf0
-void PlayerTechs::SetResearchingTech(std::vector<TechId> incoming, InsertMode mode,
-    const Observer& report) {
+void Techs::SetResearchingTech(std::vector<Simulation::Research::TechId> incoming, Simulation::Research::InsertMode mode,
+    const Simulation::Research::Observer& report) {
     if (incoming == queue) return;
     const auto previous = GetResearchingTech();
     bool publish_front;
     switch (mode) {
-    case InsertMode::Replace:
+    case Simulation::Research::InsertMode::Replace:
         publish_front = queue.empty() || incoming.empty() || previous != incoming.front();
         queue = std::move(incoming);
         break;
-    case InsertMode::Front:
-        detail::Remove(queue, incoming);
+    case Simulation::Research::InsertMode::Front:
+        Simulation::Research::Detail::Remove(queue, incoming);
         queue.insert(queue.begin(), incoming.begin(), incoming.end());
         publish_front = GetResearchingTech() != previous;
         break;
-    case InsertMode::Back:
-        detail::Remove(incoming, queue);
+    case Simulation::Research::InsertMode::Back:
+        Simulation::Research::Detail::Remove(incoming, queue);
         queue.insert(queue.end(), incoming.begin(), incoming.end());
         publish_front = GetResearchingTech() != previous;
         break;
@@ -622,18 +710,22 @@ void PlayerTechs::SetResearchingTech(std::vector<TechId> incoming, InsertMode mo
         return;
     }
     if (report) {
-        if (publish_front) report(Report::progress_changed, GetResearchingTech());
-        report(Report::queue_changed, no_tech);
+        if (publish_front) report(Simulation::Research::Report::progress_changed, GetResearchingTech());
+        report(Simulation::Research::Report::queue_changed, Simulation::Research::no_tech);
     }
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Research {
+
 // Linux XP2 RVA 0x2b92830
-detail::Pool::iterator detail::Erase(Pool& pool, std::size_t index) {
-    return c6::Types::Vector<Pool::value_type>::Erase(pool, index);
+Detail::Pool::iterator Detail::Erase(Pool& pool, std::size_t index) {
+    return Simulation::Types::Vector<Pool::value_type>::Erase(pool, index);
 }
 
 // Linux XP2 RVA 0x2b8e870
-TechId detail::RemoveAtRandom(Pool& pool, Random& gameplay) {
+TechId Detail::RemoveAtRandom(Pool& pool, GameCore::Random& gameplay) {
     if (pool.empty()) throw std::invalid_argument("cannot draw from an empty pool");
     const auto index = gameplay.Get(static_cast<std::uint16_t>(pool.size()));
     const auto selected = pool[index];
@@ -641,30 +733,34 @@ TechId detail::RemoveAtRandom(Pool& pool, Random& gameplay) {
     return selected.id;
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b8b0f0
-void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
-                          const ResearchEffects& effects) {
+void Techs::SetTech(const GameCore::Game::Techs& game, Simulation::Research::TechId id, bool value,
+                          const Simulation::Research::ResearchEffects& effects) {
     CheckStorage(game);
-    if (!InRange(game.definitions, id) || !game.HasTech(id)) {
+    if (!Simulation::Research::InRange(game.definitions, id) || !game.HasTech(id)) {
         return;
     }
     const bool was_acquired = acquired[id];
     acquired[id] = value;
     if (!value) return;
     if (was_acquired && game.definitions[id].IsRepeatable()) {
-        repeated = Wrap(Wide{repeated} + 1);
+        repeated = Simulation::Research::Wrap(Simulation::Research::Wide{repeated} + 1);
     }
-    using enum ResearchStep;
-    const auto emit = [&](ResearchStep step) {
+    using enum Simulation::Research::ResearchStep;
+    const auto emit = [&](Simulation::Research::ResearchStep step) {
         if (effects.dispatch) effects.dispatch(step, id);
     };
     emit(player_acquired);
     emit(ai_gain_tech);
-    if (parent_) RecomputeUnitCosts(EditPlayer());
+    if (parent_) Simulation::Initialization::RecomputeUnitCosts(EditPlayer());
     emit(unit_costs);
-    if (parent_) UpdateUnitTechs(EditPlayer());
+    if (parent_) Simulation::Initialization::UpdateUnitTechs(EditPlayer());
     emit(unit_tech_updates);
-    if (parent_) RecomputeDistrictCosts(EditPlayer());
+    if (parent_) Simulation::Initialization::RecomputeDistrictCosts(EditPlayer());
     emit(district_costs);
     emit(early_research_agreement);
     for (const auto& major : effects.alive_majors) {
@@ -680,117 +776,117 @@ void PlayerTechs::SetTech(const GameTechs& game, TechId id, bool value,
 }
 
 // Linux XP2 RVA 0x2b8acd0
-bool PlayerTechs::SetResearchProgress(const GameTechs& game, TechId id, Int value_q8,
-                                      const ResearchEffects& effects) {
+bool Techs::SetResearchProgress(const GameCore::Game::Techs& game, Simulation::Research::TechId id, Simulation::Research::Int value_q8,
+                                      const Simulation::Research::ResearchEffects& effects) {
     const auto& observe = effects.report;
     CheckStorage(game);
-    if (!InRange(game.definitions, id) || !game.HasTech(id)) {
+    if (!Simulation::Research::InRange(game.definitions, id) || !game.HasTech(id)) {
         return false;
     }
     progress_q8[id] = value_q8;
-    if (value_q8 < Q8(GetResearchCost(game, id))) {
-        if (observe) observe(Report::progress_changed, id);
+    if (value_q8 < Simulation::Research::Q8(GetResearchCost(game, id))) {
+        if (observe) observe(Simulation::Research::Report::progress_changed, id);
         return false;
     }
 
     SetTech(game, id, true, effects);
     progress_q8[id] = 0;
     if (observe) {
-        observe(Report::completed, id);
-        observe(Report::completed_notification, id);
+        observe(Simulation::Research::Report::completed, id);
+        observe(Simulation::Research::Report::completed_notification, id);
     }
     if (IsResearchingTech(id)) {
         const auto next = std::find_if_not(queue.begin() + 1, queue.end(),
-            [&](TechId queued) { return HasTech(game, queued); });
+            [&](Simulation::Research::TechId queued) { return HasTech(game, queued); });
         queue.erase(queue.begin(), next);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2b8aa80
-bool PlayerTechs::ChangeResearchProgress(const GameTechs& game, TechId id, Int delta_q8,
-                                         const ResearchEffects& effects) {
+bool Techs::ChangeResearchProgress(const GameCore::Game::Techs& game, Simulation::Research::TechId id, Simulation::Research::Int delta_q8,
+                                         const Simulation::Research::ResearchEffects& effects) {
     CheckStorage(game);
-    if (!InRange(game.definitions, id) || !game.HasTech(id)
+    if (!Simulation::Research::InRange(game.definitions, id) || !game.HasTech(id)
         || (HasTech(game, id) && !game.definitions[id].IsRepeatable())) {
-        overflow_q8 = Wrap(Wide{overflow_q8} + delta_q8);
-        if (effects.report) effects.report(Report::science_changed, no_tech);
+        overflow_q8 = Simulation::Research::Wrap(Simulation::Research::Wide{overflow_q8} + delta_q8);
+        if (effects.report) effects.report(Simulation::Research::Report::science_changed, Simulation::Research::no_tech);
         return false;
     }
-    const auto next = Wrap(Wide{progress_q8[id]} + delta_q8);
-    const auto cost = Q8(GetResearchCost(game, id));
+    const auto next = Simulation::Research::Wrap(Simulation::Research::Wide{progress_q8[id]} + delta_q8);
+    const auto cost = Simulation::Research::Q8(GetResearchCost(game, id));
     if (next > cost) {
-        overflow_q8 = Wrap(Wide{next} - cost);
+        overflow_q8 = Simulation::Research::Wrap(Simulation::Research::Wide{next} - cost);
     }
     return SetResearchProgress(game, id, next, effects);
 }
 
 // Linux XP2 RVA 0x2b8ac20
-bool PlayerTechs::ChangeCurrentResearchProgress(const GameTechs& game, Int delta_q8,
-                                                const ResearchEffects& effects) {
+bool Techs::ChangeCurrentResearchProgress(const GameCore::Game::Techs& game, Simulation::Research::Int delta_q8,
+                                                const Simulation::Research::ResearchEffects& effects) {
     return ChangeResearchProgress(game, GetResearchingTech(), delta_q8, effects);
 }
 
 // Linux XP2 RVA 0x2b3d430
-Int PlayerTechs::GetScienceRateChange() const noexcept {
+Simulation::Research::Int Techs::GetScienceRateChange() const noexcept {
     return science_rate_change_q8;
 }
 
 // Linux XP2 RVA 0x2b8b830
-void PlayerTechs::SetScienceRateChange(Int value_q8, const Observer& observe) {
+void Techs::SetScienceRateChange(Simulation::Research::Int value_q8, const Simulation::Research::Observer& observe) {
     if (science_rate_change_q8 == value_q8) return;
     science_rate_change_q8 = value_q8;
-    if (observe) observe(Report::science_changed, no_tech);
+    if (observe) observe(Simulation::Research::Report::science_changed, Simulation::Research::no_tech);
 }
 
 // Linux XP2 RVA 0x2b355e0
-void PlayerTechs::ChangeScienceRateChange(Int delta_q8, const Observer& observe) {
-    SetScienceRateChange(Wrap(Wide{GetScienceRateChange()} + delta_q8), observe);
+void Techs::ChangeScienceRateChange(Simulation::Research::Int delta_q8, const Simulation::Research::Observer& observe) {
+    SetScienceRateChange(Simulation::Research::Wrap(Simulation::Research::Wide{GetScienceRateChange()} + delta_q8), observe);
 }
 
 // Linux XP2 RVA 0x2b8b390
-GameAttribute PlayerTechs::CalculateScienceYield(const ScienceInputs& input) const {
-    GameAttribute result;
+Simulation::GameAttribute Techs::CalculateScienceYield(const Simulation::Research::ScienceInputs& input) const {
+    Simulation::GameAttribute result;
     if (input.in_anarchy) return result;
-    Wide base = 0;
+    Simulation::Research::Wide base = 0;
     if (input.cities.empty()) {
-        for (auto value : input.cities_q8) base = Wrap(base + value);
+        for (auto value : input.cities_q8) base = Simulation::Research::Wrap(base + value);
     } else {
         for (const auto* city : input.cities) {
-            base = Wrap(base + city->GetYield(city->rules.defs.types.science));
+            base = Simulation::Research::Wrap(base + city->GetYield(city->rules.defs.types.science));
         }
     }
-    base += Wide{input.beliefs_q8} + input.tokens_q8 + input.tributaries_q8;
-    base += Wide{Q8(input.delegations)} + Q8(input.embassies) + GetScienceRateChange();
-    result.base.total_q8 = Wrap(base);
-    result.modifier.total_q8 = Wrap(Wide{input.tributaries_percent_q8} +
+    base += Simulation::Research::Wide{input.beliefs_q8} + input.tokens_q8 + input.tributaries_q8;
+    base += Simulation::Research::Wide{Simulation::Research::Q8(input.delegations)} + Simulation::Research::Q8(input.embassies) + GetScienceRateChange();
+    result.base.total_q8 = Simulation::Research::Wrap(base);
+    result.modifier.total_q8 = Simulation::Research::Wrap(Simulation::Research::Wide{input.tributaries_percent_q8} +
         input.great_people_percent_q8 + input.alliances_percent_q8);
     return result;
 }
 
 // Linux XP2 RVA 0x2b8aa00
-Int PlayerTechs::GetScienceYield(const ScienceInputs& input) const {
+Simulation::Research::Int Techs::GetScienceYield(const Simulation::Research::ScienceInputs& input) const {
     return CalculateScienceYield(input).Value();
 }
 
 // Linux XP2 RVA 0x2b8abe0
-void PlayerTechs::NotifyIfTechChange(const Observer& observe) const {
-    if (observe) observe(Report::choose_tech, no_tech);
+void Techs::NotifyIfTechChange(const Simulation::Research::Observer& observe) const {
+    if (observe) observe(Simulation::Research::Report::choose_tech, Simulation::Research::no_tech);
 }
 
 // Linux XP2 RVA 0x2b8a950
-void PlayerTechs::DoResearch(const GameTechs& game, const ScienceInputs& input,
-                             const ResearchEffects& effects) {
+void Techs::DoResearch(const GameCore::Game::Techs& game, const Simulation::Research::ScienceInputs& input,
+                             const Simulation::Research::ResearchEffects& effects) {
     DoResearch(game, GetScienceYield(input), effects);
 }
 
 // Linux XP2 RVA 0x2b8a950 (after the science yield call)
-void PlayerTechs::DoResearch(const GameTechs& game, Int yield_q8, const ResearchEffects& effects) {
+void Techs::DoResearch(const GameCore::Game::Techs& game, Simulation::Research::Int yield_q8, const Simulation::Research::ResearchEffects& effects) {
     CheckStorage(game);
-    const auto science = Wrap(Wide{yield_q8} + overflow_q8);
+    const auto science = Simulation::Research::Wrap(Simulation::Research::Wide{yield_q8} + overflow_q8);
     overflow_q8 = 0;
     const auto current = GetResearchingTech();
-    if (current == no_tech) {
+    if (current == Simulation::Research::no_tech) {
         overflow_q8 = science;
     } else {
         ChangeResearchProgress(game, current, science, effects);
@@ -799,10 +895,10 @@ void PlayerTechs::DoResearch(const GameTechs& game, Int yield_q8, const Research
 }
 
 // Linux XP2 RVA 0x2b8c1c0
-void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id, Int source,
-                               const ResearchEffects& effects) {
+void Techs::TriggerBoost(const GameCore::Game::Techs& game, Simulation::Research::TechId id, Simulation::Research::Int source,
+                               const Simulation::Research::ResearchEffects& effects) {
     CheckStorage(game);
-    if (!InRange(game.definitions, id) || !game.HasTech(id)
+    if (!Simulation::Research::InRange(game.definitions, id) || !game.HasTech(id)
         || HasBoostBeenTriggered(game, id) || HasTech(game, id)) {
         return;
     }
@@ -811,40 +907,40 @@ void PlayerTechs::TriggerBoost(const GameTechs& game, TechId id, Int source,
     const auto before = GetResearchProgress(game, id);
     if (const auto* boost = game.FindBoost(id)) {
         if (effects.boost) {
-            effects.boost(BoostReport::triggered, id, before >> 8, source);
-            effects.boost(BoostReport::notification, id, before >> 8, source);
+            effects.boost(Simulation::Research::BoostReport::triggered, id, before >> 8, source);
+            effects.boost(Simulation::Research::BoostReport::notification, id, before >> 8, source);
         }
         if (effects.game_present && effects.dispatch) {
-            effects.dispatch(ResearchStep::game_boosted, id);
+            effects.dispatch(Simulation::Research::ResearchStep::game_boosted, id);
         }
-        const auto cost = Q8(GetResearchCost(game, id));
+        const auto cost = Simulation::Research::Q8(GetResearchCost(game, id));
         if (cost > 0) {
             // XP2 snapshots progress before signaling but resolves the cost afterward.
-            const auto ratio = Divide(Q8(game.GetBoostValue(*boost)), cost);
-            const auto percent = Wrap(Wide{ratio} * 100 + Q8(GetModifiedBoost()));
-            const auto award = Q8(ScaleByPercentage(cost, percent) >> 8);
-            ChangeResearchProgress(game, id, std::min(Wrap(Wide{cost} - before), award), effects);
+            const auto ratio = Simulation::Research::Divide(Simulation::Research::Q8(game.GetBoostValue(*boost)), cost);
+            const auto percent = Simulation::Research::Wrap(Simulation::Research::Wide{ratio} * 100 + Simulation::Research::Q8(GetModifiedBoost()));
+            const auto award = Simulation::Research::Q8(Simulation::Research::ScaleByPercentage(cost, percent) >> 8);
+            ChangeResearchProgress(game, id, std::min(Simulation::Research::Wrap(Simulation::Research::Wide{cost} - before), award), effects);
         }
     }
     if (effects.dispatch) {
-        effects.dispatch(ResearchStep::early_research_agreement, id);
+        effects.dispatch(Simulation::Research::ResearchStep::early_research_agreement, id);
     }
 }
 
 // Linux XP2 RVA 0x2b8cd10
-void PlayerTechs::ReverseBoost(const GameTechs& game, TechId id) {
+void Techs::ReverseBoost(const GameCore::Game::Techs& game, Simulation::Research::TechId id) {
     CheckStorage(game);
-    if (!InRange(game.definitions, id)) {
+    if (!Simulation::Research::InRange(game.definitions, id)) {
         throw std::invalid_argument("reversing a boost requires a valid technology index");
     }
     boost_triggered[id] = false;
     SetResearchProgress(game, id, 0);
 }
 
-detail::Pool PlayerTechs::BoostCandidates(const GameTechs& game, Int first, Int last) const {
+Simulation::Research::Detail::Pool Techs::BoostCandidates(const GameCore::Game::Techs& game, Simulation::Research::Int first, Simulation::Research::Int last) const {
     CheckStorage(game);
-    detail::Pool pool;
-    if (!InRange(game.eras, first) || !InRange(game.eras, last)) return pool;
+    Simulation::Research::Detail::Pool pool;
+    if (!Simulation::Research::InRange(game.eras, first) || !Simulation::Research::InRange(game.eras, last)) return pool;
     for (const auto& era : game.eras) {
         if (era.chronology < game.eras[first].chronology
             || era.chronology > game.eras[last].chronology) continue;
@@ -857,103 +953,103 @@ detail::Pool PlayerTechs::BoostCandidates(const GameTechs& game, Int first, Int 
 }
 
 // Linux XP2 RVA 0x2b8d010
-void PlayerTechs::GrantAllBoostsByEra(const GameTechs& game, Int first, Int last,
-    const ResearchEffects& effects) {
+void Techs::GrantAllBoostsByEra(const GameCore::Game::Techs& game, Simulation::Research::Int first, Simulation::Research::Int last,
+    const Simulation::Research::ResearchEffects& effects) {
     for (const auto& item : BoostCandidates(game, first, last)) {
         TriggerBoost(game, item.id, 2, effects);
     }
 }
 
 // Linux XP2 RVA 0x2421250
-void PlayerTechs::ChangeFreeTechBoostWonderEra(Int delta) {
-    free_boost_wonder_era = Wrap(Wide{free_boost_wonder_era} + delta);
+void Techs::ChangeFreeTechBoostWonderEra(Simulation::Research::Int delta) {
+    free_boost_wonder_era = Simulation::Research::Wrap(Simulation::Research::Wide{free_boost_wonder_era} + delta);
 }
 
 // Linux XP2 RVA 0x2b8e8e0
-Int PlayerTechs::GetFreeTechBoostWonderEra() const { return free_boost_wonder_era; }
+Simulation::Research::Int Techs::GetFreeTechBoostWonderEra() const { return free_boost_wonder_era; }
 
 // Linux XP2 RVA 0x2b8d500
-void PlayerTechs::GrantRandomTechs(const GameTechs& game, Int count, Random& gameplay,
-    const ResearchEffects& effects) {
-    detail::Pool pool;
+void Techs::GrantRandomTechs(const GameCore::Game::Techs& game, Simulation::Research::Int count, GameCore::Random& gameplay,
+    const Simulation::Research::ResearchEffects& effects) {
+    Simulation::Research::Detail::Pool pool;
     for (const auto id : game.iteration) {
-        if (InRange(game.definitions, id) && game.definitions[id].present
+        if (Simulation::Research::InRange(game.definitions, id) && game.definitions[id].present
             && !HasTech(game, id) && CanResearch(game, id)) pool.push_back({id, 1});
     }
-    for (Int n = 0; n < count && !pool.empty(); ++n) {
-        const auto id = detail::RemoveAtRandom(pool, gameplay);
+    for (Simulation::Research::Int n = 0; n < count && !pool.empty(); ++n) {
+        const auto id = Simulation::Research::Detail::RemoveAtRandom(pool, gameplay);
         if (!HasTech(game, id)) {
-            SetResearchProgress(game, id, Q8(GetResearchCost(game, id)), effects);
+            SetResearchProgress(game, id, Simulation::Research::Q8(GetResearchCost(game, id)), effects);
         }
     }
 }
 
 // Linux XP2 RVA 0x2b8d680
-void PlayerTechs::SetNumFreeTechBoostOnNewEra(const GameTechs& game, Int change,
-    bool immediate, Int player_era, Random& gameplay, const ResearchEffects& effects) {
-    free_boosts_on_new_era = Wrap(Wide{free_boosts_on_new_era} + change);
+void Techs::SetNumFreeTechBoostOnNewEra(const GameCore::Game::Techs& game, Simulation::Research::Int change,
+    bool immediate, Simulation::Research::Int player_era, GameCore::Random& gameplay, const Simulation::Research::ResearchEffects& effects) {
+    free_boosts_on_new_era = Simulation::Research::Wrap(Simulation::Research::Wide{free_boosts_on_new_era} + change);
     if (immediate && change > 0 && player_era != -1) {
         GrantRandomBoostsByEra(game, change, player_era, player_era, gameplay, effects);
     }
 }
 
 // Linux XP2 RVA 0x2b8cd70
-void PlayerTechs::GrantRandomBoostsByEra(const GameTechs& game, Int count,
-    Int first, Int last, Random& gameplay, const ResearchEffects& effects) {
+void Techs::GrantRandomBoostsByEra(const GameCore::Game::Techs& game, Simulation::Research::Int count,
+    Simulation::Research::Int first, Simulation::Research::Int last, GameCore::Random& gameplay, const Simulation::Research::ResearchEffects& effects) {
     auto pool = BoostCandidates(game, first, last);
-    for (Int n = 0; n < count && !pool.empty(); ++n) {
-        TriggerBoost(game, detail::RemoveAtRandom(pool, gameplay), 3, effects);
+    for (Simulation::Research::Int n = 0; n < count && !pool.empty(); ++n) {
+        TriggerBoost(game, Simulation::Research::Detail::RemoveAtRandom(pool, gameplay), 3, effects);
     }
 }
 
 // Linux XP2 RVA 0x2b8d220
-void PlayerTechs::GrantRandomBoostGoodyHut(const GameTechs& game, Int count, Random& gameplay,
-    Int source, const ResearchEffects& effects) {
-    Int earliest = -1;
+void Techs::GrantRandomBoostGoodyHut(const GameCore::Game::Techs& game, Simulation::Research::Int count, GameCore::Random& gameplay,
+    Simulation::Research::Int source, const Simulation::Research::ResearchEffects& effects) {
+    Simulation::Research::Int earliest = -1;
     for (const auto id : game.iteration) {
-        if (!InRange(game.definitions, id) || !game.definitions[id].present
+        if (!Simulation::Research::InRange(game.definitions, id) || !game.definitions[id].present
             || HasTech(game, id) || HasBoostBeenTriggered(game, id)) continue;
         const auto& definition = game.definitions[id];
         const auto era = definition.GetEraReference();
         const auto& refs = definition.GetBoostCollectionReference();
         // The first pass counts even null references. The pool requires a live one.
-        if (InRange(game.eras, era)
+        if (Simulation::Research::InRange(game.eras, era)
             && (earliest == -1 || game.eras[era].chronology < game.eras[earliest].chronology)
             && (refs ? !refs->empty() : game.HasBoost(id))) {
             earliest = era;
         }
     }
     auto pool = BoostCandidates(game, earliest, earliest);
-    for (Int n = 0; n < count && !pool.empty(); ++n) {
-        const auto id = detail::RemoveAtRandom(pool, gameplay);
+    for (Simulation::Research::Int n = 0; n < count && !pool.empty(); ++n) {
+        const auto id = Simulation::Research::Detail::RemoveAtRandom(pool, gameplay);
         if (!HasBoostBeenTriggered(game, id)) TriggerBoost(game, id, source, effects);
     }
 }
 
 // Linux XP2 RVA 0x2b8da30
-void PlayerTechs::OnPlayerTechResearched(const GameTechs& game, TechId id, PlayerKind source,
-    PlayerKind recipient, std::span<const PlayerTechs> alive_majors,
-    const initialization::Initializer* live) {
-    if (source != PlayerKind::Major || HasTech(game, id) || recipient != PlayerKind::Other) {
+void Techs::OnPlayerTechResearched(const GameCore::Game::Techs& game, Simulation::Research::TechId id, Simulation::Research::PlayerKind source,
+    Simulation::Research::PlayerKind recipient, std::span<const Techs> alive_majors,
+    const Simulation::Initialization::Initializer* live) {
+    if (source != Simulation::Research::PlayerKind::Major || HasTech(game, id) || recipient != Simulation::Research::PlayerKind::Other) {
         return;
     }
     const auto count = live ? live->GetAliveMajors().size() : alive_majors.size();
     const auto needed = std::max<std::size_t>(1, (count + 1) / 2);
     const auto known = live
-        ? std::ranges::count_if(live->GetAliveMajors(), [&](Int major) {
+        ? std::ranges::count_if(live->GetAliveMajors(), [&](Simulation::Research::Int major) {
               const auto* state = live->players.at(major).GetTechs();
               return state && state->HasTech(game, id);
           })
         : std::ranges::count_if(alive_majors,
-              [&](const PlayerTechs& player) { return player.HasTech(game, id); });
+              [&](const Techs& player) { return player.HasTech(game, id); });
     if (static_cast<std::size_t>(known) >= needed) {
-        SetResearchProgress(game, id, Q8(GetResearchCost(game, id) - 1));
+        SetResearchProgress(game, id, Simulation::Research::Q8(GetResearchCost(game, id) - 1));
     }
 }
 
-}  // namespace c6::research
+} // namespace GameCore::Player
 
-namespace c6::research {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eb5a0
 void Boost::SetBoostClass(const char* value) {
@@ -1361,10 +1457,6 @@ const char* Boost::GetGovernmentSlotType() const {
     return government_slot_type ? government_slot_type->c_str() : nullptr;
 }
 
-} // namespace c6::research
-
-namespace c6::research {
-
 // XP2 pending 0x21d6230
 const GameCore::Definition::Unit * Technology::GetEmbarkUnitReference() const {
     /* XP2 assembly
@@ -1563,9 +1655,9 @@ void Technology::SetUnitCollection(GameCore::Definition::UnitReferenceCollection
     units = GameCore::Definition::reference_indices(unitCollection);
 }
 
-} // namespace c6::research
+} // namespace GameCore::Definition
 
-namespace c6::research {
+namespace GameCore::Game {
 
 // XP2 pending 0x2a2c630
 AutoVariableString TechNode::toString() const {
@@ -1734,12 +1826,8 @@ GameCore::Game::TechNode & TechNode::Assign(const GameCore::Game::TechNode &) {
     ::xp2::unimplemented(0x2a30ca0);
 }
 
-} // namespace c6::research
-
-namespace c6::research {
-
 // XP2 pending 0x276a2e0
-const GameCore::Game::TechList & GameTechs::GetActiveTechs() const {
+const GameCore::Game::TechList & Techs::GetActiveTechs() const {
     /* XP2 assembly
     0x276a2e0: lea    rax,[rdi+0xf0]
     0x276a2e7: ret
@@ -1749,7 +1837,7 @@ const GameCore::Game::TechList & GameTechs::GetActiveTechs() const {
 
 // XP2 pending 0x2a2c840
 // XP2 pending 0x2a2c890
-void GameTechs::Destruct() {
+void Techs::Destruct() {
     /* XP2 assembly
     0x2a2c840: push   rbx
     0x2a2c841: mov    rbx,rdi
@@ -1779,12 +1867,12 @@ void GameTechs::Destruct() {
     ::xp2::unimplemented(0x2a2c840);
 }
 
-} // namespace c6::research
+} // namespace GameCore::Game
 
-namespace c6::research {
+namespace GameCore::Player {
 
 // XP2 pending 0x2b8a800
-void PlayerTechs::Destruct() {
+void Techs::Destruct() {
     /* XP2 assembly
     0x2b8a800: push   rbx
     0x2b8a801: mov    rbx,rdi
@@ -1818,7 +1906,7 @@ void PlayerTechs::Destruct() {
 }
 
 // XP2 pending 0x2b8b9b0
-int PlayerTechs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
+int Techs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
     /* XP2 assembly
     0x2b8b9b0: push   rbp
     0x2b8b9b1: push   r15
@@ -1892,4 +1980,4 @@ int PlayerTechs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
     ::xp2::unimplemented(0x2b8b9b0);
 }
 
-} // namespace c6::research
+} // namespace GameCore::Player

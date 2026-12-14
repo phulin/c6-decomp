@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,27 +7,27 @@ namespace GameCore::Definition {
 void BarbarianTribe_MapCondition::SetFeatureType(const char* featureType) {
     if (featureType) m_FeatureType = featureType;
     else m_FeatureType.reset();
-    m_FeatureTypeHash = featureType ? c6::initialization::MakeHash(featureType) : 0;
+    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
 }
 
 // Linux XP2 RVA 0x21ea810
 void BarbarianTribe_MapCondition::SetMapConditionSetType(const char* mapConditionSetType) {
     m_MapConditionSetType = mapConditionSetType ? mapConditionSetType : "";
-    m_MapConditionSetTypeHash = mapConditionSetType ? c6::initialization::MakeHash(mapConditionSetType) : 0;
+    m_MapConditionSetTypeHash = mapConditionSetType ? GameCore::Utilities::MakeHash(mapConditionSetType) : 0;
 }
 
 // Linux XP2 RVA 0x21ea850
 void BarbarianTribe_MapCondition::SetResourceType(const char* resourceType) {
     if (resourceType) m_ResourceType = resourceType;
     else m_ResourceType.reset();
-    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
+    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
 }
 
 // Linux XP2 RVA 0x21ea8d0
 void BarbarianTribe_MapCondition::SetTerrainType(const char* terrainType) {
     if (terrainType) m_TerrainType = terrainType;
     else m_TerrainType.reset();
-    m_TerrainTypeHash = terrainType ? c6::initialization::MakeHash(terrainType) : 0;
+    m_TerrainTypeHash = terrainType ? GameCore::Utilities::MakeHash(terrainType) : 0;
 }
 
 // Linux XP2 RVA 0x2222990

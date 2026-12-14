@@ -6,8 +6,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::player_effects;
+using namespace Simulation;
+using namespace Simulation::PlayerEffects;
 using List = std::vector<Id>;
 
 void check(bool ok, const char* why) {
@@ -15,10 +15,10 @@ void check(bool ok, const char* why) {
 }
 
 void queue_removal() {
-    Player player;
+    GameCore::Player::Instance player;
     Grants grants{player};
-    CityBuildQueue q;
-    const BuildQueueNode project{{ProductionKind::project, 1}}, unit{{ProductionKind::unit, 1}};
+    GameCore::City::BuildQueue q;
+    const GameCore::City::BuildQueueNode project{{ProductionKind::project, 1}}, unit{{ProductionKind::unit, 1}};
     q.entries = {project, unit, project, project};
     q.projects_q8 = {17, 44};
     List trace;
@@ -26,7 +26,7 @@ void queue_removal() {
     q.effects.report_removed = [&](Id index) { trace.push_back(index); };
     q.effects.report = [&](QueueChange change) { trace.push_back(change == QueueChange::cleared ? 5 : 6); };
     q.effects.choose_production = [&] { trace.push_back(7); };
-    grants.report_order = [&](CityBuildQueue& source, Id order, Id item) {
+    grants.report_order = [&](GameCore::City::BuildQueue& source, Id order, Id item) {
         check(&source == &q && order == 3 && item == -1, "removed project report");
         trace.push_back(9);
     };
@@ -50,13 +50,13 @@ void queue_removal() {
 }
 
 void projects() {
-    Player player;
+    GameCore::Player::Instance player;
     player.city_order = {8, 3};
     player.allowed_projects.resize(2);
     Grants grants{player};
-    CityBuildQueue a, b;
+    GameCore::City::BuildQueue a, b;
     List calls;
-    grants.city = [&](Id city) -> CityBuildQueue& {
+    grants.city = [&](Id city) -> GameCore::City::BuildQueue& {
         calls.push_back(city);
         return city == 8 ? a : b;
     };
@@ -69,7 +69,7 @@ void projects() {
     a.projects_q8 = {0, 25};
     b.projects_q8 = {0, 36};
     a.entries = {{{ProductionKind::project, 1}}};
-    AddPlayerProjectAvailability effect;
+    GameEffects::Effects::AddPlayerProjectAvailability effect;
     check(effect.Initialize({.project = 1}) && effect.SupportsRemove() &&
           !a.CanAdvance(1, false, false, nullptr) && effect.Apply(grants) &&
           a.CanAdvance(1, false, false, nullptr), "grant feeds project eligibility");
@@ -91,9 +91,9 @@ void projects() {
 }
 
 void improvements() {
-    Player player;
+    GameCore::Player::Instance player;
     Grants grants{player};
-    AdjustPlayerValidImprovement effect;
+    GameEffects::Effects::AdjustPlayerValidImprovement effect;
     grants.AddSpecialAllowedImprovement(3);
     check(effect.Initialize({.improvements = {2,3,4,3}}) && effect.Apply(grants) &&
           grants.GetSpecialAllowedImprovement(3), "ordered duplicate grants");
@@ -104,7 +104,7 @@ void improvements() {
           player.allowed_improvements.empty(), "reset grant list");
     player.hut_replacements.resize(4, -1);
     grants.SetModifiedGoody(1, 2);
-    AdjustImprovementGoodyHut change;
+    GameEffects::Effects::AdjustImprovementGoodyHut change;
     check(change.Initialize({.improvement = 1, .hut = 3}) && change.Apply(grants) &&
           player.hut_replacements[1] == 3 && change.Remove(grants) &&
           player.hut_replacements[1] == -1, "replacement clears without restoring overwritten entry");
@@ -113,12 +113,12 @@ void improvements() {
 }
 
 void chopping() {
-    Player player;
+    GameCore::Player::Instance player;
     Grants grants{player};
-    harvest::Player view;
+    Harvest::Player view;
     view.live = &player;
-    AdjustPlayerAddChopYield bonus;
-    AdjustPlayerBanChop ban;
+    GameEffects::Effects::AdjustPlayerAddChopYield bonus;
+    GameEffects::Effects::AdjustPlayerBanChop ban;
     check(bonus.Initialize({.feature = 2, .yield = 3, .amount_q8 = 1025}) && bonus.SupportsRemove() &&
           bonus.Apply(grants) && view.GetChopExtraYield(2, 3) == 4 && ban.Initialize({.feature = 2}) &&
           ban.SupportsRemove() && ban.Apply(grants) && view.IsChopBanned(2), "live harvest bonuses");
@@ -135,12 +135,12 @@ void chopping() {
 }
 
 void pillage_grants() {
-    using unit_pillage::Plunder;
-    Player player;
+    using UnitPillage::Plunder;
+    GameCore::Player::Instance player;
     Grants grants{player};
-    unit_pillage::Player view;
+    UnitPillage::Player view;
     view.live = &player;
-    AdjustAdditionalPillaging bonus;
+    GameEffects::Effects::AdjustAdditionalPillaging bonus;
     check(bonus.Initialize({.improvement = 4, .amount_q8 = -1, .district = 3,
                             .plunder_type = "PLUNDER_GOLD"}) && bonus.Apply(grants), "plunder name");
     grants.AddAdditionalPillaging(1, 4, 3, 5);

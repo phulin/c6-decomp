@@ -4,13 +4,13 @@
 #include "GameCore/Game/TeamVictory.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2382b50
 void PlayerHasHighestScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2382b60
-bool PlayerHasHighestScore::OnInitialize(const Parameters&) {
+bool PlayerHasHighestScore::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.player_turn_start.Subscribe(
@@ -24,29 +24,29 @@ bool PlayerHasHighestScore::OnInitialize(const Parameters&) {
 PlayerHasHighestScore::~PlayerHasHighestScore() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x2382c90
-State PlayerHasHighestScore::Test() {
-    if (!data_.IsGame(GetContext())) return NotMet;
+GameEffects::RequirementState PlayerHasHighestScore::Test() {
+    if (!data_.IsGame(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto owner = data_.Player(GetSubject());
-    if (!owner) return NotMet;
+    if (!owner) return GameEffects::RequirementState::NotMet;
     const auto& majors = data_.world.game.GetAliveMajors();
-    if (std::ranges::find(majors, *owner) == majors.end()) return NotMet;
+    if (std::ranges::find(majors, *owner) == majors.end()) return GameEffects::RequirementState::NotMet;
     const auto q8 = [](int value) { return FixedPointT<8>{static_cast<int>(256u * value)}; };
     FixedScores scores;
     for (int p : majors) scores.emplace_back(p, q8(data_.world.GetScore(p)));
     FilterByHighestScore(scores);
-    if (!ContainsPlayer(scores, *owner)) return NotMet;
-    if (scores.size() == 1) return Met;
-    std::vector<const victory::TieBreaker*> items;
+    if (!ContainsPlayer(scores, *owner)) return GameEffects::RequirementState::NotMet;
+    if (scores.size() == 1) return GameEffects::RequirementState::Met;
+    std::vector<const GameCore::Definition::ScoringLineItem*> items;
     for (const auto& item : data_.world.tie_breakers) items.push_back(&item);
-    std::ranges::sort(items, std::greater{}, &victory::TieBreaker::GetTieBreakerPriority);
+    std::ranges::sort(items, std::greater{}, &GameCore::Definition::ScoringLineItem::GetTieBreakerPriority);
     for (const auto* item : items) {
         for (auto& [p, value] : scores) value = q8(data_.world.GetScoring(p).GetRawScore(*item));
         FilterByHighestScore(scores);
-        if (!ContainsPlayer(scores, *owner)) return NotMet;
-        if (scores.size() == 1) return Met;
+        if (!ContainsPlayer(scores, *owner)) return GameEffects::RequirementState::NotMet;
+        if (scores.size() == 1) return GameEffects::RequirementState::Met;
     }
     return std::ranges::min_element(scores, {}, &FixedScores::value_type::first)->first == *owner
-        ? Met : NotMet;
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2382ff0
@@ -64,4 +64,4 @@ bool PlayerHasHighestScore::ContainsPlayer(const FixedScores& scores, int player
 // Linux XP2 RVA 0x23830e0
 void PlayerHasHighestScore::OnGameTurnIncremented() { Invalidate(); }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

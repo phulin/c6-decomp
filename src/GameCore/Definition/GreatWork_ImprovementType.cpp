@@ -1,26 +1,26 @@
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fdd20
 void GreatWork_ImprovementType::SetGreatWorkType(const char* greatWorkType) {
     m_GreatWorkType = greatWorkType ? greatWorkType : "";
-    m_GreatWorkTypeHash = greatWorkType ? c6::initialization::MakeHash(greatWorkType) : 0;
+    m_GreatWorkTypeHash = greatWorkType ? GameCore::Utilities::MakeHash(greatWorkType) : 0;
 }
 
 // Linux XP2 RVA 0x21fdd60
 void GreatWork_ImprovementType::SetImprovementType(const char* improvementType) {
     if (improvementType) m_ImprovementType = improvementType;
     else m_ImprovementType.reset();
-    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
+    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
 }
 
 // Linux XP2 RVA 0x21fdde0
 void GreatWork_ImprovementType::SetResourceType(const char* resourceType) {
     if (resourceType) m_ResourceType = resourceType;
     else m_ResourceType.reset();
-    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
+    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
 }
 
 // Linux XP2 RVA 0x22392d0

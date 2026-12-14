@@ -6,7 +6,7 @@
 namespace GameCore::Lua {
 
 namespace {
-c6::UnitTraining& rosterTraining(lua_State* L) {
+Simulation::UnitTraining& rosterTraining(lua_State* L) {
     auto* player = IPlayerUnits::GetInstance(L, 1);
     if (player->unit_manager) return player->unit_manager->training;
     const auto& services = ScriptMapBindings::Get(L).upgrades;

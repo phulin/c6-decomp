@@ -12,20 +12,19 @@
 #include <string>
 #include <utility>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
-using initialization::Configuration;
-using initialization::Id;
-using initialization::Hash;
+using Initialization::Id;
+using Initialization::Hash;
 
 constexpr Id starting_year = -4000;
 constexpr Hash standard = 0x32ea8797, standard_from_start_era = 0x9e758cfc;
 constexpr Hash years = 0xdc276bed, bi_yearly = 0xfc6001f0;
 constexpr Hash months = 0x0b2a46b2, seasons = 0xa4d8e9ac;
 
-const Configuration& standard_game() {
-    static const Configuration game{};
+const GameCore::Configuration::Game::Instance& standard_game() {
+    static const GameCore::Configuration::Game::Instance game{};
     return game;
 }
 
@@ -91,28 +90,28 @@ std::int64_t read_calendar_integer(std::istream& input) {
 
 } // namespace
 
-initialization::GameSpeed initialization::StandardSpeed() {
+Initialization::GameSpeed Initialization::StandardSpeed() {
     return {0x138c84f1, {{75, 480}, {60, 300}, {25, 240}, {50, 120},
                          {60, 60}, {50, 24}, {120, 12}, {60, 6}}};
 }
 
 // Linux XP2 RVA 0x2955310
-Hash EraHash(std::span<const initialization::Era> eras, Hash type) noexcept {
+Hash EraHash(std::span<const Initialization::Era> eras, Hash type) noexcept {
     if (type < eras.size()) return eras[type].type;
-    return IsHash(type) ? type : initialization::none;
+    return IsHash(type) ? type : Initialization::none;
 }
 
 // Linux XP2 RVA 0x2955c30
-Id GameSpeedIndex(std::span<const initialization::GameSpeed> speeds, Hash type) noexcept {
+Id GameSpeedIndex(std::span<const Initialization::GameSpeed> speeds, Hash type) noexcept {
     if (type < speeds.size()) return static_cast<Id>(type);
     if (!IsHash(type)) return -1;
-    const auto row = std::ranges::find(speeds, type, &initialization::GameSpeed::type);
+    const auto row = std::ranges::find(speeds, type, &Initialization::GameSpeed::type);
     return row == speeds.end() ? -1 : static_cast<Id>(row - speeds.begin());
 }
 
 // Linux XP2 RVA 0x29642b0
 std::int32_t GetStartYear(std::uint32_t calendar, std::uint32_t era_hash,
-                          std::span<const initialization::StartEra> starts) noexcept {
+                          std::span<const GameCore::Definition::StartEra> starts) noexcept {
     if (calendar != 0 && calendar != standard) {
         for (const auto& row : starts) {
             if (row.type == era_hash) return row.year;
@@ -122,7 +121,7 @@ std::int32_t GetStartYear(std::uint32_t calendar, std::uint32_t era_hash,
 }
 
 // Linux XP2 RVA 0x2964bf0
-Id GetTurnMonthForGame(Id turn, const Configuration& config) {
+Id GetTurnMonthForGame(Id turn, const GameCore::Configuration::Game::Instance& config) {
     const Id count = std::max(1, config.month_count);
     const Id elapsed = turn > 0 ? turn - 1 : turn;
     const Id index = GameSpeedIndex(config.game_speeds, config.speed);
@@ -154,7 +153,7 @@ Id GetTurnMonthForGame(Id turn, const Configuration& config) {
 }
 
 // Linux XP2 RVA 0x2964670
-Id GetTurnYearForGame(Id turn, const Configuration& config) {
+Id GetTurnYearForGame(Id turn, const GameCore::Configuration::Game::Instance& config) {
     const Id count = std::max(1, config.month_count);
     return GetTurnMonthForGame(turn, config) / count;
 }
@@ -170,7 +169,7 @@ Id GetTurnYearForGame(std::int64_t turn) {
 }
 
 // Linux XP2 RVA 0x2964df0
-Id GetTurnFromDate(const Configuration& config, Id year, Id month) {
+Id GetTurnFromDate(const GameCore::Configuration::Game::Instance& config, Id year, Id month) {
     const Id count = std::max(1, config.month_count);
     const Id season_count = std::max(1, config.season_count);
     const Id index = GameSpeedIndex(config.game_speeds, config.speed);
@@ -219,10 +218,18 @@ Id GetTurnFromDate(std::int64_t year, std::int64_t month) {
     return GetTurnFromDate(standard_game(), y, m);
 }
 
+}
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2a0c430
 bool Processor::IsNewTurn(bool new_game, bool turn_complete, bool advance_turn) noexcept {
     return new_game || (turn_complete && advance_turn);
 }
+
+} // namespace GameCore::Phase
+
+namespace Simulation {
 
 void calendar_command(std::istream& input, std::ostream& output) {
     std::string line;
@@ -254,4 +261,4 @@ void calendar_command(std::istream& input, std::ostream& output) {
     }
 }
 
-} // namespace c6
+} // namespace Simulation

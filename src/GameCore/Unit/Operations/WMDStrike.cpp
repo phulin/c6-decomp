@@ -464,7 +464,7 @@ bool WMDStrike::MakeRequest(GameCore::WMDTypes eWMD, const GameCore::PlotCoord &
 }
 
 // XP2 pending 0x2db9bc0
-std::shared_ptr<c6::skip_turn::Parameters> WMDStrike::MakeParameters() const {
+std::shared_ptr<Simulation::SkipTurn::Parameters> WMDStrike::MakeParameters() const {
     /* XP2 assembly
     0x2db9bc0: push   rbp
     0x2db9bc1: push   r14

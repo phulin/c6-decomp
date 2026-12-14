@@ -50,7 +50,7 @@ int32_t IPlayerCities::lGetCount(lua_State* L) {
 // Linux XP2 RVA 0x2cd65a0
 int32_t IPlayerCities::lFindID(lua_State* L) {
     auto* cities = GetInstance(L, 1);
-    const auto* city = c6::teleport_operations::FindCity(*cities, lua_tointeger(L, 2));
+    const auto* city = Simulation::TeleportOperations::FindCity(*cities, lua_tointeger(L, 2));
     ICity::Push(L, const_cast<City::Instance*>(city));
     return 1;
 }
@@ -59,7 +59,7 @@ int32_t IPlayerCities::lFindID(lua_State* L) {
 int32_t IPlayerCities::lGetCapitalCity(lua_State* L) {
     const auto& player = GetInstance(L, 1)->GetPlayer();
     const auto& world = ScriptMapBindings::Get(L).map.world.build.game;
-    const auto* city = c6::elimination::World::GetCapitalCity(player, world, player.GetID());
+    const auto* city = Simulation::Elimination::World::GetCapitalCity(player, world, player.GetID());
     ICity::Push(L, const_cast<City::Instance*>(city));
     return 1;
 }
@@ -93,7 +93,7 @@ int32_t IPlayerCities::lCreate(lua_State* L) {
     if (x >= 0 && y >= 0) {
         auto& world = ScriptMapBindings::Get(L).map.world.build.game;
         const auto owner = cities->GetPlayer().GetID();
-        c6::found_city::Parameters params;
+        Simulation::FoundCity::Parameters params;
         params.capital = cities->Size() == 0;
         params.original_capital = params.capital && world.CanSetOriginalCapital(owner);
         city = world.Create(owner, params, {x, y}, false);

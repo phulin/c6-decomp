@@ -8,27 +8,36 @@
 #include <string>
 #include <string_view>
 
-namespace c6 {
+namespace Simulation {
 struct UnitMaintenance;
-namespace initialization { struct GrantPlayer; struct Initializer; struct StartingGrants; struct StartingUnit; }
-namespace plot_yield { struct Definitions; struct Feature; struct Rules; struct Terrain; }
-namespace routes { class Manager; }
-namespace trade { struct Unit; }
-namespace unit_sight { struct Manager; }
+namespace Initialization { struct GrantPlayer; struct Initializer; struct StartingGrants; }
+
 }
 
-namespace c6::movement {
+namespace GameCore::Unit { struct Instance; }
+namespace GameCore::AI { struct ValueManager; }
+namespace GameCore::Definition { struct Feature; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace GameCore::Definition { struct Terrain; }
+namespace GameCore::Map::Route { class Manager; }
+namespace GameCore::Unit { struct Trade; }
+namespace GameCore::Unit::Sight { struct Manager; }
+
+namespace Simulation::Movement {
 
 struct Unit;
-using initialization::StartingUnit;
+
+}
+
+namespace GameEffects::Effects {
 
 // Supply the argument processor's resolved values, including signed raw Q8 amounts.
 // Linux XP2 RVA 0x2431ac0
 struct AdjustEmbarkedUnitMovement {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(initialization::GrantPlayer&) const;
-    bool Remove(initialization::GrantPlayer&) const;
+    bool Apply(Simulation::Initialization::GrantPlayer&) const;
+    bool Remove(Simulation::Initialization::GrantPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -41,8 +50,8 @@ public:
 struct AdjustUnitSeaMovement {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::Movement::Unit&) const;
+    bool Remove(Simulation::Movement::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -55,8 +64,8 @@ public:
 struct AdjustUnitExertZoc {
     bool enabled = false;
     bool Initialize(bool exert = false);
-    bool Apply(StartingUnit&) const;
-    bool Remove(StartingUnit&) const;
+    bool Apply(GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -69,8 +78,8 @@ public:
 struct AdjustUnitIgnoreZoc {
     std::int32_t enabled = 0;
     bool Initialize(bool ignore = false);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::Movement::Unit&) const;
+    bool Remove(Simulation::Movement::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -83,8 +92,8 @@ public:
 struct AdjustUnitAttackAndMove {
     bool enabled = false;
     bool Initialize(bool can_move = false);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::Movement::Unit&) const;
+    bool Remove(Simulation::Movement::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -97,8 +106,8 @@ public:
 struct AdjustUnitMoveAndAttack {
     bool enabled = false;
     bool Initialize(bool can_attack = false);
-    bool Apply(StartingUnit&) const;
-    bool Remove(StartingUnit&) const;
+    bool Apply(GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -111,8 +120,8 @@ public:
 struct AdjustUnitTradeRoutePlunderImmunity {
     std::int32_t domain = -1;
     bool Initialize(const std::string& domain_type = {});
-    bool Apply(trade::Unit&) const;
-    bool Remove(trade::Unit&) const;
+    bool Apply(GameCore::Unit::Trade&) const;
+    bool Remove(GameCore::Unit::Trade&) const;
 
 public:
     static const char * GetTypeName();
@@ -126,8 +135,8 @@ struct AdjustUnitValidTerrain {
     std::int32_t terrain = -1;
     bool valid = false;
     bool Initialize(std::int32_t terrain_type = -1, bool is_valid = false);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::Movement::Unit&) const;
+    bool Remove(Simulation::Movement::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -138,18 +147,18 @@ public:
 
 // Linux XP2 RVA 0x2433200
 struct AdjustUnitIgnoreTerrainCost {
-    const plot_yield::Definitions& definitions;
+    const GameCore::AI::ValueManager& definitions;
     bool ignore = false;
     std::int32_t index = 0;
     bool terrain = false, feature = false;
 
-    static bool MatchesTerrain(std::string_view type, const plot_yield::Terrain&);
-    static bool MatchesFeature(std::string_view type, const plot_yield::Feature&);
+    static bool MatchesTerrain(std::string_view type, const GameCore::Definition::Terrain&);
+    static bool MatchesFeature(std::string_view type, const GameCore::Definition::Feature&);
     bool Initialize(bool enabled = false, std::string_view type = {});
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::Movement::Unit&) const;
+    bool Remove(Simulation::Movement::Unit&) const;
 private:
-    bool change(Unit&, bool removing) const;
+    bool change(Simulation::Movement::Unit&, bool removing) const;
 
 public:
     static const char * GetTypeName();
@@ -158,14 +167,22 @@ public:
     static void Construct();
 };
 
-void SetHiddenVisibility(initialization::Initializer&, UnitMaintenance*, bool);
+} // namespace GameEffects::Effects
+
+namespace Simulation::Movement {
+
+void SetHiddenVisibility(Initialization::Initializer&, UnitMaintenance*, bool);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433140
 struct AdjustUnitHiddenVisibility {
     bool hidden = false;
     bool Initialize(bool value = false);
-    bool Apply(initialization::Initializer&, UnitMaintenance*) const;
-    bool Remove(initialization::Initializer&, UnitMaintenance*) const;
+    bool Apply(Simulation::Initialization::Initializer&, Simulation::UnitMaintenance*) const;
+    bool Remove(Simulation::Initialization::Initializer&, Simulation::UnitMaintenance*) const;
 
 public:
     static const char * GetTypeName();
@@ -178,8 +195,8 @@ public:
 struct AdjustUnitSeeHidden {
     bool see_hidden = false;
     bool Initialize(bool value = false);
-    bool Apply(unit_sight::Manager&, StartingUnit&) const;
-    bool Remove(unit_sight::Manager&, StartingUnit&) const;
+    bool Apply(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -192,8 +209,8 @@ public:
 struct AdjustUnitSeeThroughFeatures {
     std::int32_t enabled = 0;
     bool Initialize(bool can_see = false);
-    bool Apply(unit_sight::Manager&, StartingUnit&) const;
-    bool Remove(unit_sight::Manager&, StartingUnit&) const;
+    bool Apply(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -206,8 +223,8 @@ public:
 struct AdjustUnitSeeThroughTerrain {
     std::int32_t enabled = 0;
     bool Initialize(bool can_see = false);
-    bool Apply(unit_sight::Manager&, StartingUnit&) const;
-    bool Remove(unit_sight::Manager&, StartingUnit&) const;
+    bool Apply(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -220,8 +237,8 @@ public:
 struct AdjustUnitSight {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(unit_sight::Manager&, StartingUnit&) const;
-    bool Remove(unit_sight::Manager&, StartingUnit&) const;
+    bool Apply(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
+    bool Remove(GameCore::Unit::Sight::Manager&, GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -233,12 +250,12 @@ public:
 // The optional source represents the modifier object's plot interface.
 // Linux XP2 RVA 0x24372c0
 struct AddMountainPortal {
-    const plot_yield::Rules& tiles;
-    routes::Manager& routes;
-    void AddAt(PlotCoord source, const Map::Plot&) const;
-    void RemoveAt(PlotCoord source, const Map::Plot&) const;
-    bool Apply(std::optional<PlotCoord> source) const;
-    bool Remove(std::optional<PlotCoord> source) const;
+    const GameCore::Map::Improvement::Yields& tiles;
+    GameCore::Map::Route::Manager& routes;
+    void AddAt(Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot&) const;
+    void RemoveAt(Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot&) const;
+    bool Apply(std::optional<Simulation::PlotCoord> source) const;
+    bool Remove(std::optional<Simulation::PlotCoord> source) const;
 
 public:
     static const char * GetTypeName();
@@ -247,18 +264,26 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Movement {
+
 struct UnitYield {
-    initialization::StartingGrants& grants;
-    const plot_yield::Rules& tiles;
+    Initialization::StartingGrants& grants;
+    const GameCore::Map::Improvement::Yields& tiles;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434970
 struct GrantUnitFeatureYield {
     std::int32_t feature = -1, yield = -1, amount = 0;
     bool Initialize(std::int32_t feature_type = -1, std::int32_t yield_type = -1,
                     std::int32_t amount_q8 = 0);
-    bool Apply(UnitYield, const StartingUnit&) const;
-    bool Remove(const StartingUnit&) const;
+    bool Apply(Simulation::Movement::UnitYield, const GameCore::Unit::Instance&) const;
+    bool Remove(const GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -272,8 +297,8 @@ struct GrantUnitTerrainYield {
     std::int32_t terrain = -1, yield = -1, amount = 0;
     bool Initialize(std::int32_t terrain_type = -1, std::int32_t yield_type = -1,
                     std::int32_t amount_q8 = 0);
-    bool Apply(UnitYield, const StartingUnit&) const;
-    bool Remove(const StartingUnit&) const;
+    bool Apply(Simulation::Movement::UnitYield, const GameCore::Unit::Instance&) const;
+    bool Remove(const GameCore::Unit::Instance&) const;
 
 public:
     static const char * GetTypeName();
@@ -286,8 +311,8 @@ public:
 struct GrantUnitNaturalWonderYield {
     std::int32_t yield = -1, amount = 0;
     bool Initialize(std::int32_t yield_type = -1, std::int32_t amount_q8 = 0);
-    bool Apply(UnitYield, const StartingUnit&) const;
-    bool Remove(const StartingUnit&) const;
+    bool Apply(Simulation::Movement::UnitYield, const GameCore::Unit::Instance&) const;
+    bool Remove(const GameCore::Unit::Instance&) const;
     bool SupportsRemove() const;
 
 public:
@@ -297,4 +322,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::movement
+} // namespace GameEffects::Effects

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TurnTimer.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ void TurnTimer::SetName(const char* name) {
 // Linux XP2 RVA 0x221ace0
 void TurnTimer::SetTurnTimerType(const char* turnTimerType) {
     m_TurnTimerType = turnTimerType ? turnTimerType : "";
-    m_TurnTimerTypeHash = turnTimerType ? c6::initialization::MakeHash(turnTimerType) : 0;
+    m_TurnTimerTypeHash = turnTimerType ? GameCore::Utilities::MakeHash(turnTimerType) : 0;
 }
 
 // Linux XP2 RVA 0x2273220

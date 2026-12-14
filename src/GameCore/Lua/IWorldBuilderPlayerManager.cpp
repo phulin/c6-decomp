@@ -5,13 +5,13 @@
 
 namespace GameCore::Lua {
 namespace {
-c6::initialization::StartPosInfo startInfoAt(lua_State* L) {
+Simulation::Initialization::StartPosInfo startInfoAt(lua_State* L) {
     const auto& world = ScriptMapBindings::Get(L).map.world;
-    c6::PlotCoord location;
+    Simulation::PlotCoord location;
     int next;
     if (lua_gettop(L) < 2 || !Utility::GetPlotLocation(L, &location, 2, 0, &next) ||
         !world.grid.IsPlot(location))
-        return {c6::initialization::StartType::empty, -1};
+        return {Simulation::Initialization::StartType::empty, -1};
     return world.GetStartPositioner().GetStartPosInfo(world.grid.GetPlotIndex(location));
 }
 } // namespace
@@ -1231,7 +1231,7 @@ int32_t IWorldBuilderPlayerManager::lPlayerHasCivic(lua_State * L) {
 
 // Linux XP2 RVA 0x2d478a0
 int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State* L) {
-    using enum c6::initialization::StartType;
+    using enum Simulation::Initialization::StartType;
     const auto info = startInfoAt(L);
     if (info.type == empty) {
         lua_pushnil(L);
@@ -1259,7 +1259,7 @@ int32_t IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State* L) {
 // Linux XP2 RVA 0x2d479f0
 int32_t IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State* L) {
     const auto info = startInfoAt(L);
-    lua_pushinteger(L, info.type == c6::initialization::StartType::player ? info.index : -1);
+    lua_pushinteger(L, info.type == Simulation::Initialization::StartType::player ? info.index : -1);
     return 1;
 }
 

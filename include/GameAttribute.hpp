@@ -9,7 +9,7 @@
 #include <vector>
 
 // XP2 cache values retain the recursive detail records. The simulation's
-// arithmetic-only c6::GameAttribute does not own this history.
+// arithmetic-only Simulation::GameAttribute does not own this history.
 class TrackedValue {
 public:
     using TrackedValueId = unsigned int;
@@ -18,7 +18,7 @@ public:
     using TrackedSteps = std::vector<TrackedStep>;
 
     // Linux XP2 RVA 0x2128a20
-    TrackedValue(bool includeSteps, c6::FixedPointT<8> value)
+    TrackedValue(bool includeSteps, FixedPointT<8> value)
         : m_Value(value), m_IncludeSteps(includeSteps) {}
     // Linux XP2 RVA 0x1fe7400
     ~TrackedValue() = default;
@@ -31,11 +31,11 @@ public:
     // Linux XP2 RVA 0x2129820
     TrackedValue& operator=(TrackedValue&&) = default;
 
-    [[nodiscard]] c6::FixedPointT<8> Value() const;
+    [[nodiscard]] FixedPointT<8> Value() const;
     // Linux XP2 RVA 0x1fe5470
-    void SetMinValue(const c6::FixedPointT<8>& value) { m_MinimumValue = value; }
+    void SetMinValue(const FixedPointT<8>& value) { m_MinimumValue = value; }
     // Linux XP2 RVA 0x1fe5480
-    void SetMaxValue(const c6::FixedPointT<8>& value) { m_MaximumValue = value; }
+    void SetMaxValue(const FixedPointT<8>& value) { m_MaximumValue = value; }
     // Linux XP2 RVA 0x289cfe0
     bool IncludeSteps() const { return m_IncludeSteps; }
     // Linux XP2 RVA 0x271c0f0
@@ -65,9 +65,9 @@ private:
         }
     };
 
-    GameCore::Optional<c6::FixedPointT<8>> m_MinimumValue;
-    GameCore::Optional<c6::FixedPointT<8>> m_MaximumValue;
-    c6::FixedPointT<8> m_Value;
+    GameCore::Optional<FixedPointT<8>> m_MinimumValue;
+    GameCore::Optional<FixedPointT<8>> m_MaximumValue;
+    FixedPointT<8> m_Value;
     bool m_IncludeSteps;
     TrackedSteps m_Steps;
 };
@@ -75,7 +75,7 @@ private:
 class GameAttribute {
 public:
     // Linux XP2 RVA 0x2126a00
-    GameAttribute(bool includeSteps, c6::FixedPointT<8> base, c6::FixedPointT<8> modifier)
+    GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT<8> modifier)
         : m_Base(includeSteps, base), m_Modifier(includeSteps, modifier) {}
     // Linux XP2 RVA 0x1fe5490
     ~GameAttribute() = default;
@@ -88,7 +88,7 @@ public:
     // Linux XP2 RVA 0x27cb4a0
     GameAttribute& operator=(GameAttribute&&) = default;
 
-    [[nodiscard]] c6::FixedPointT<8> Value() const;
+    [[nodiscard]] FixedPointT<8> Value() const;
     // Linux XP2 RVA 0x2126a70
     TrackedValue& Base() { return m_Base; }
     // Linux XP2 RVA 0x271be90

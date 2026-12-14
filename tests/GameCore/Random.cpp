@@ -10,15 +10,13 @@
 
 namespace {
 
-using c6::Random;
-
 void expect(bool condition, const char* message) {
     if (!condition) {
         throw std::runtime_error(message);
     }
 }
 
-void expect_state(const Random& random, std::uint32_t seed, std::uint32_t calls,
+void expect_state(const GameCore::Random& random, std::uint32_t seed, std::uint32_t calls,
                   std::uint32_t resets, std::uint32_t locks, std::uint8_t sync) {
     expect(random.GetSeed() == seed, "unexpected random seed");
     expect(random.GetCallCount() == calls, "unexpected random call count");
@@ -29,19 +27,19 @@ void expect_state(const Random& random, std::uint32_t seed, std::uint32_t calls,
 
 void construction_and_counters() {
     constexpr auto max = std::numeric_limits<std::uint32_t>::max();
-    Random random;
+    GameCore::Random random;
     expect_state(random, 0, 0, 1, 0, 0);
-    expect_state(Random(false), 0, 0, 0, 0, 0);
-    expect_state(Random(true), 0, 0, 0, 0, 0);
+    expect_state(GameCore::Random(false), 0, 0, 0, 0, 0);
+    expect_state(GameCore::Random(true), 0, 0, 0, 0, 0);
     random.seed = 17;
     random.calls = 2;
     random.resets = max;
     random.locks = max;
     random.sync = 255;
 
-    const Random copy(random);
+    const GameCore::Random copy(random);
     expect_state(copy, 17, 2, max, 0, 255);
-    Random assigned;
+    GameCore::Random assigned;
     assigned = random;
     expect_state(assigned, 17, 2, max, max, 255);
     assigned.calls = 4;
@@ -69,16 +67,16 @@ void construction_and_counters() {
 }
 
 void random_values() {
-    Random random;
+    GameCore::Random random;
     random.calls = std::numeric_limits<std::uint32_t>::max();
     random.Lock();
-    c6::ScopedRandom seeded(0xffffffff);
+    Simulation::ScopedRandom seeded(0xffffffff);
     expect(seeded.GetSeed() == 0xffffffff && seeded.Get(65535) == 48696 &&
            seeded.GetSeed() == 0xbe39e1cc, "nonzero scoped seed");
     seeded.Reset(0x80000001);
     expect(seeded.GetSeed() == 0x80000001 && seeded.Get(65535) == 49605 &&
            seeded.GetSeed() == 0xc1c67ea6, "reset replaces the full scoped seed");
-    c6::ScopedRandom scoped(0);
+    Simulation::ScopedRandom scoped(0);
 
     struct Draw {
         std::uint16_t bound;
@@ -105,7 +103,7 @@ void random_values() {
 }
 
 void serialization() {
-    Random random;
+    GameCore::Random random;
     random.seed = 0x12345678;
     random.calls = 0x87654321;
     random.resets = 0x80706050;
@@ -122,7 +120,7 @@ void serialization() {
     with_suffix[0] = '\x45';
     with_suffix[3] = '\x80';
     std::istringstream input(with_suffix);
-    Random loaded;
+    GameCore::Random loaded;
     loaded.locks = 13;
     loaded.Read(input);
     expect(input.tellg() == 18 && input.peek() == 's', "random read consumed the suffix");
@@ -165,15 +163,15 @@ void serialization() {
     } catch (const std::invalid_argument&) {}
 }
 
-std::string command(const std::string& line, std::array<Random, 4>& streams) {
+std::string command(const std::string& line, std::array<GameCore::Random, 4>& streams) {
     std::istringstream input(line);
     std::ostringstream output;
-    c6::random_command(input, output, streams);
+    Simulation::random_command(input, output, streams);
     return output.str();
 }
 
 void protocol() {
-    std::array<Random, 4> streams;
+    std::array<GameCore::Random, 4> streams;
     expect(command("10 3 0 9 8 7 6 255", streams) == "0 12345 1 1 0 0 0 \n",
            "retained draw must start from default state");
     expect(command("3 1 0 0 3 4 5 255", streams) == "0 0 3 4 6 255 0 \n",
@@ -222,7 +220,7 @@ void protocol() {
         std::ostringstream output;
         bool rejected = false;
         try {
-            c6::random_command(input, output, streams);
+            Simulation::random_command(input, output, streams);
         } catch (const std::invalid_argument&) {
             rejected = true;
         }

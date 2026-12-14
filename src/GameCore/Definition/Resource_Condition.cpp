@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Resource_Condition.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215980
 void Resource_Condition::SetResourceType(const char* resourceType) {
     m_ResourceType = resourceType ? resourceType : "";
-    m_ResourceTypeHash = resourceType ? c6::initialization::MakeHash(resourceType) : 0;
+    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
 }
 
 // Linux XP2 RVA 0x226c4b0

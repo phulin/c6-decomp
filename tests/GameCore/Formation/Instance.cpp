@@ -5,21 +5,21 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::formation_commands;
-namespace ops = skip_turn;
+using namespace Simulation;
+using namespace Simulation::FormationCommands;
+namespace ops = SkipTurn;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
 }
 
-struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects {
-    unit_lifetime::Manager lifetime{cities};
-    initialization::GrantPlayer& player = grants.State(0);
-    movement::Player& roster = player.movement;
-    congress::Player congress;
-    std::array<stats::UnitDefinition, 5> stats_types{};
-    stats::Stats stats{player.treasury, congress, {}, {}, stats_types};
+struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects {
+    GameCore::Unit::Manager lifetime{cities};
+    Initialization::GrantPlayer& player = grants.State(0);
+    Simulation::Movement::Player& roster = player.movement;
+    GameCore::Player::Congress congress;
+    std::array<Stats::UnitDefinition, 5> stats_types{};
+    GameCore::Player::Stats stats{player.treasury, congress, {}, {}, stats_types};
     CityTraining live{grants, stats, 0, 42, p->location};
     PlayerUnitProduction costs;
     std::array<TrainingDefinition, 5> training_types{};
@@ -29,25 +29,25 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
     std::array<PromotionType, 5> promotions{};
     PlayerPromotions pool{gameplay, 5, classes, promotions};
     std::map<Hash, std::pair<bool, bool>> flags;
-    std::map<Hash, UnitExperience> experience;
-    std::map<Hash, ops::Manager> managers;
+    std::map<Hash, GameCore::Unit::Experience> experience;
+    std::map<Hash, GameCore::Unit::Operations::Manager> managers;
     std::map<Hash, ops::Context> contexts;
     std::map<Hash, ops::FormationState> views;
-    unit_upgrade::Manager military{lifetime, training, live, climate, *this, *this,
-        [this](Unit& u) -> UnitExperience& { return xp(u); }};
+    GameCore::Unit::Upgrade::Manager military{lifetime, training, live, climate, *this, *this,
+        [this](Unit& u) -> GameCore::Unit::Experience& { return xp(u); }};
     Int slots = 0;
     State state{lifetime,
-        [this](Int owner) -> unit_upgrade::Manager& { check(owner == 0, "owner"); return military; },
-        [this](Unit& unit) -> ops::Manager& { return managers.at(unit.id); },
+        [this](Int owner) -> GameCore::Unit::Upgrade::Manager& { check(owner == 0, "owner"); return military; },
+        [this](Unit& unit) -> GameCore::Unit::Operations::Manager& { return managers.at(unit.id); },
         [this](const Unit&) { return slots; },
         [this](Unit& u) { return view(u); }};
-    Manager commands;
+    GameCore::XP2::Unit::Commands::Manager commands;
     std::vector<Hash> order;
     std::vector<std::pair<Hash, ops::Event>> events;
 
     Fixture() {
-        config.slots[0] = initialization::Slot{3, 0x1234, 0xabcd, initialization::major};
-        grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{}; };
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 0x1234, 0xabcd, Initialization::major};
+        grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
         constexpr Hash formation_classes[]{0x9ad485f8, 0xf1c32241, 0xc2510aa7, 0xfeeb5b2f, 0x31b700cb};
         grants.types.resize(5);
         for (Hash i = 0; i < 5; ++i) {
@@ -62,7 +62,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         gameplay.Initialize(123);
     }
 
-    UnitExperience& xp(Unit& unit) {
+    GameCore::Unit::Experience& xp(Unit& unit) {
         auto& [can, notify] = flags[unit.id];
         return experience.try_emplace(unit.id, unit, unit.health, pool, can, notify).first->second;
     }
@@ -85,38 +85,38 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         return {ops, unit};
     }
 
-    void Send(movement::Event event) override {
-        if (event.type == movement::EventType::unit_exhausted) order.push_back(5);
+    void Send(Simulation::Movement::Event event) override {
+        if (event.type == Simulation::Movement::EventType::unit_exhausted) order.push_back(5);
     }
     void Send(Int, Hash id, ops::Event event) override {
         events.emplace_back(id, event);
-        if (event.type == unit_commands::command_started) order.push_back(event.subtype);
+        if (event.type == UnitCommands::command_started) order.push_back(event.subtype);
     }
     std::optional<bool> CanStartOperation(Int, Int, Int) override { return {}; }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Int) override {}
-    void Kill(combat::MeleeUnit&, bool, Int) override { throw std::runtime_error("unexpected kill"); }
-    void DamageChanged(const combat::MeleeUnit&, Int, Int, Int) override { order.push_back(2); }
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Int, Int) override {}
+    void Kill(Combat::MeleeUnit&, bool, Int) override { throw std::runtime_error("unexpected kill"); }
+    void DamageChanged(const Combat::MeleeUnit&, Int, Int, Int) override { order.push_back(2); }
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Int, Int) override {}
 };
 
 void factories() {
     Fixture f;
-    unit_commands::Manager registry;
-    check(EnterFormation::Create(f.state)->GetHash() == enter, "EnterFormation factory");
-    EnterFormation::Register(registry, f.state);
-    check(dynamic_cast<EnterFormation*>(registry.GetHandlerFromHash(enter)), "EnterFormation registration");
-    check(ExitFormation::Create(f.state)->GetHash() == exit_formation, "ExitFormation factory");
-    ExitFormation::Register(registry, f.state);
-    check(dynamic_cast<ExitFormation*>(registry.GetHandlerFromHash(exit_formation)), "ExitFormation registration");
-    check(FormCorps::Create(f.state)->GetHash() == form_corps, "FormCorps factory");
-    FormCorps::Register(registry, f.state);
-    check(dynamic_cast<FormCorps*>(registry.GetHandlerFromHash(form_corps)), "FormCorps registration");
-    check(FormArmy::Create(f.state)->GetHash() == form_army, "FormArmy factory");
-    FormArmy::Register(registry, f.state);
-    check(dynamic_cast<FormArmy*>(registry.GetHandlerFromHash(form_army)), "FormArmy registration");
+    GameCore::XP2::Unit::Commands::Manager registry;
+    check(GameCore::Unit::Commands::EnterFormation::Create(f.state)->GetHash() == enter, "EnterFormation factory");
+    GameCore::Unit::Commands::EnterFormation::Register(registry, f.state);
+    check(dynamic_cast<GameCore::Unit::Commands::EnterFormation*>(registry.GetHandlerFromHash(enter)), "EnterFormation registration");
+    check(GameCore::Unit::Commands::ExitFormation::Create(f.state)->GetHash() == exit_formation, "ExitFormation factory");
+    GameCore::Unit::Commands::ExitFormation::Register(registry, f.state);
+    check(dynamic_cast<GameCore::Unit::Commands::ExitFormation*>(registry.GetHandlerFromHash(exit_formation)), "ExitFormation registration");
+    check(GameCore::Unit::Commands::FormCorps::Create(f.state)->GetHash() == form_corps, "FormCorps factory");
+    GameCore::Unit::Commands::FormCorps::Register(registry, f.state);
+    check(dynamic_cast<GameCore::Unit::Commands::FormCorps*>(registry.GetHandlerFromHash(form_corps)), "FormCorps registration");
+    check(GameCore::Unit::Commands::FormArmy::Create(f.state)->GetHash() == form_army, "FormArmy factory");
+    GameCore::Unit::Commands::FormArmy::Register(registry, f.state);
+    check(dynamic_cast<GameCore::Unit::Commands::FormArmy*>(registry.GetHandlerFromHash(form_army)), "FormArmy registration");
 }
 
 void requests() {
@@ -126,35 +126,35 @@ void requests() {
     check(key.AsUnitID() == Component{2, 1, 0x80000001}, "owner narrowing and unsigned ID");
     key.SetAsUnitID({1, 1, 42});
     check(key.AsUnitID() == Component{1, 1, 42}, "UnitID copy");
-    SingleUnit read;
+    GameCore::SharedParameters::SingleUnit read;
     Values input;
     input.scalars = {{0xd6ee6f87, 2}, {0x438a2440, -3}, {0x97b20a17, 17}};
     check(read.Read(input) && read.target == Component{2, 1, UINT32_MAX - 2}, "shared keys");
-    check(SingleUnit::Read(input, 0xd6ee6f87, 7, read.target) && read.target == no_unit,
+    check(GameCore::SharedParameters::SingleUnit::Read(input, 0xd6ee6f87, 7, read.target) && read.target == no_unit,
           "missing field resets both");
-    check(SingleUnit::Read(input, 0x438a2440, 0xd6ee6f87, read.target) &&
+    check(GameCore::SharedParameters::SingleUnit::Read(input, 0x438a2440, 0xd6ee6f87, read.target) &&
           read.target == Component{-3, 1, 2}, "explicit keys");
     Fixture f;
     auto& m = f.commands;
-    Request r;
+    GameCore::Unit::Commands::Request r;
     check(m.MakeRequest(enter, input, r) && r.parameters->modifiers == 17 &&
-          dynamic_cast<SingleUnit&>(*r.parameters).target == Component{2, 1, UINT32_MAX - 2},
+          dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == Component{2, 1, UINT32_MAX - 2},
           "typed map dispatch");
     const auto verify = [&]<typename Handler>(Int id, Hash hash) {
         Handler h(f.state);
         check(h.GetHash() == hash && h.GetCommandType(m) == id &&
               dynamic_cast<Handler*>(m.GetHandler(id)), "replacement slot");
-        const auto param = std::dynamic_pointer_cast<SingleUnit>(h.MakeParameters());
+        const auto param = std::dynamic_pointer_cast<GameCore::SharedParameters::SingleUnit>(h.MakeParameters());
         check(param && param->target == no_unit, "fresh parameters");
         check(h.MakeRequests(m, key.target, r) && r.runtime_id == id &&
-              dynamic_cast<SingleUnit&>(*r.parameters).target == key.target, "component request");
+              dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == key.target, "component request");
         check(h.MakeRequests(m, 7, 32, r) && r.runtime_id == id &&
-              dynamic_cast<SingleUnit&>(*r.parameters).target == Component{7, 1, 32}, "scalar request");
+              dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*r.parameters).target == Component{7, 1, 32}, "scalar request");
     };
-    verify.operator()<FormArmy>(8, form_army);
-    verify.operator()<FormCorps>(7, form_corps);
-    verify.operator()<EnterFormation>(3, enter);
-    ExitFormation exit(f.state);
+    verify.operator()<GameCore::Unit::Commands::FormArmy>(8, form_army);
+    verify.operator()<GameCore::Unit::Commands::FormCorps>(7, form_corps);
+    verify.operator()<GameCore::Unit::Commands::EnterFormation>(3, enter);
+    GameCore::Unit::Commands::ExitFormation exit(f.state);
     r.flags = 8;
     check(exit.GetHash() == exit_formation && exit.GetCommandType(m) == 4 &&
           exit.MakeRequests(m, r) && r.runtime_id == 4 && !r.parameters && r.flags == 8,
@@ -220,17 +220,17 @@ void membership() {
           "non-leading member of source group conflicts");
     s.AddUnit(0, group, civilian.unit.id);
     check(GetUnitCount(peers) == 3 && first == std::vector<Component>{
-          unit_lifetime::GetComponentID(soldier.unit), no_unit}, "duplicate rejected, third joins");
+          UnitLifetime::GetComponentID(soldier.unit), no_unit}, "duplicate rejected, third joins");
 }
 
 void escorts() {
     Fixture f;
-    EnterFormation enter_handler(f.state);
-    ExitFormation exit_handler(f.state);
+    GameCore::Unit::Commands::EnterFormation enter_handler(f.state);
+    GameCore::Unit::Commands::ExitFormation exit_handler(f.state);
     auto a = f.add(0), b = f.add(1);
     const auto group = *a.operations.unit.formation;
     auto& m = f.commands;
-    Request r;
+    GameCore::Unit::Commands::Request r;
     Values output;
     m.MakeRequest(enter, {}, r);
     check(!exit_handler.CanStart(a, {}, false, nullptr) &&
@@ -249,8 +249,8 @@ void escorts() {
     a.operations.unit.domain = 2;
     auto c = f.add(2);
     f.grants.occupants.AddUnit({1, b.unit.id}, f.p->location, 0, f.map);
-    const auto kb = unit_lifetime::GetComponentID(b.unit);
-    const auto kc = unit_lifetime::GetComponentID(c.unit);
+    const auto kb = UnitLifetime::GetComponentID(b.unit);
+    const auto kc = UnitLifetime::GetComponentID(c.unit);
     check(!m.CanStart(a, r), "ambiguous");
     enter_handler.MakeRequests(m, 0, 999, r);
     check(!m.CanStart(a, r) && m.CanStart(a, r, false, &output) &&
@@ -299,7 +299,7 @@ void escorts() {
 void implicit_singleton() {
     Fixture f;
     auto a = f.add(0), b = f.add(1);
-    Request r;
+    GameCore::Unit::Commands::Request r;
     f.commands.MakeRequest(enter, {}, r);
     const auto old = b.operations.unit.formation;
     f.commands.Execute(a, r);
@@ -317,14 +317,14 @@ void military_gates() {
     wrong_type.operations.unit.combat = 8;
     f.grants.occupants.AddUnit({0, 77}, f.neighbor(3)->location, 0, f.map);
     auto& m = f.commands;
-    FormCorps corps(f.state);
-    FormArmy army(f.state);
-    Request r;
+    GameCore::Unit::Commands::FormCorps corps(f.state);
+    GameCore::Unit::Commands::FormArmy army(f.state);
+    GameCore::Unit::Commands::Request r;
     Values out;
-    const auto kl = unit_lifetime::GetComponentID(late.unit);
-    const auto ke = unit_lifetime::GetComponentID(early.unit);
-    const auto ka = unit_lifetime::GetComponentID(another.unit);
-    const auto selected = unit_lifetime::GetComponentID(a.unit);
+    const auto kl = UnitLifetime::GetComponentID(late.unit);
+    const auto ke = UnitLifetime::GetComponentID(early.unit);
+    const auto ka = UnitLifetime::GetComponentID(another.unit);
+    const auto selected = UnitLifetime::GetComponentID(a.unit);
     check(corps.CanStart(a, {}, false, &out) &&
           out.components.at(candidates) == std::vector<Component>{ke, ka, kl},
           "six directions then unit order with stale and wrong-type peers");
@@ -405,19 +405,19 @@ void merge_corps() {
     };
     xp.promoted = [&](Int promotion) { f.order.push_back(10 + promotion); };
     f.cities.dispatch = [&](auto step, auto*, auto* unit, Int) {
-        if (step != found_city::Step::delayed_death) return;
+        if (step != FoundCity::Step::delayed_death) return;
         check(unit == &b.unit && unit->operations.location.IsValid() &&
               a.operations.unit.remaining_q8 > 0 && a.unit.citizen_name == 7, "delay before removal");
         f.order.push_back(4);
     };
     const auto before = b.unit.operations.location;
-    Request r;
-    FormCorps handler(f.state);
+    GameCore::Unit::Commands::Request r;
+    GameCore::Unit::Commands::FormCorps handler(f.state);
     handler.MakeRequests(f.commands, 0, b.unit.id, r);
     check(handler.CanStart(a, r, false, nullptr), "formed pair");
     handler.Start(a, r);
     check(f.order == std::vector<Hash>{1, 2, 11, 12, 4, 5, form_corps}, "ordered military effects");
-    check(a.unit.military_formation == 1 && a.unit.health.formation == combat::MilitaryFormation::corps &&
+    check(a.unit.military_formation == 1 && a.unit.health.formation == Combat::MilitaryFormation::corps &&
           a.unit.health.damage == 22 && a.unit.build_charges == 5 && GetParkCharges(a.unit) == 4,
           "truncated mean and independent maximum charges");
     check(xp.level == 2 && xp.points == 14 && a.unit.promotions == std::set<Int>{0, 1, 2} &&
@@ -438,12 +438,12 @@ void merge_army() {
     f.xp(b.unit).points = 15;
     f.classes[0].random_choices = 1;
     f.pool.selections = {{0, 0}, {1, 0}, {2, 0}};
-    Request r;
-    FormArmy handler(f.state);
-    handler.MakeRequests(f.commands, unit_lifetime::GetComponentID(b.unit), r);
+    GameCore::Unit::Commands::Request r;
+    GameCore::Unit::Commands::FormArmy handler(f.state);
+    handler.MakeRequests(f.commands, UnitLifetime::GetComponentID(b.unit), r);
     check(handler.CanStart(a, r, false, nullptr), "army selected");
     handler.Start(a, r);
-    check(a.unit.military_formation == 2 && a.unit.health.formation == combat::MilitaryFormation::army &&
+    check(a.unit.military_formation == 2 && a.unit.health.formation == Combat::MilitaryFormation::army &&
           a.unit.citizen_name == 3 && b.unit.health.delayed_death && a.operations.unit.remaining_q8 == 0 &&
           f.events.back().second.subtype == form_army, "army retains actor name and actor ID");
     check(f.xp(a.unit).can_promote && f.gameplay.calls == 3 && f.gameplay.seed == 1668141782u &&

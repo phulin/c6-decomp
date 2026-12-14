@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyBuff.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,13 +12,13 @@ void EmergencyBuff::SetDescription(const char* description) {
 // Linux XP2 RVA 0x21f6610
 void EmergencyBuff::SetEmergencyType(const char* emergencyType) {
     m_EmergencyType = emergencyType ? emergencyType : "";
-    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
+    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
 }
 
 // Linux XP2 RVA 0x21f6650
 void EmergencyBuff::SetModifierID(const char* modifierID) {
     m_ModifierID = modifierID ? modifierID : "";
-    m_ModifierIDHash = modifierID ? c6::initialization::MakeHash(modifierID) : 0;
+    m_ModifierIDHash = modifierID ? GameCore::Utilities::MakeHash(modifierID) : 0;
 }
 
 // Linux XP2 RVA 0x2231980

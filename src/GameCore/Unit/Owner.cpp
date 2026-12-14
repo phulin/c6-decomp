@@ -5,7 +5,7 @@
 
 #include <stdexcept>
 
-namespace c6::unit_owner {
+namespace Simulation::UnitOwner {
 
 // Linux XP2 RVA 0x26af340
 void Manager::ChangeOwner(Unit* old, Id owner, bool levied, bool allow_alternate, Unit** output) const {
@@ -16,7 +16,7 @@ void Manager::ChangeOwner(Unit* old, Id owner, bool levied, bool allow_alternate
 
     const auto type = old->type;
     const auto original = grants.players.at(old->owner).movement.units.at(old->id).GetOriginalOwner();
-    const auto charges = builder::GetBuildCharges(*old);
+    const auto charges = Builder::GetBuildCharges(*old);
     const auto damage = old->health.damage;
     const auto location = old->operations.location;
     const auto rank = old->military_formation;
@@ -31,8 +31,8 @@ void Manager::ChangeOwner(Unit* old, Id owner, bool levied, bool allow_alternate
 
     lifetime.Kill(old, true, -1);
     const auto hash = grants.types.at(type).hash;
-    auto* next = initialize ? initialize(owner, initialization::invalid, hash, levied)
-                            : grants.InitUnit(owner, initialization::invalid, hash);
+    auto* next = initialize ? initialize(owner, Initialization::invalid, hash, levied)
+                            : grants.InitUnit(owner, Initialization::invalid, hash);
     if (next) {
         auto& movement = grants.players.at(owner).movement;
         movement.units.at(next->id).SetOriginalOwner(original);
@@ -46,15 +46,15 @@ void Manager::ChangeOwner(Unit* old, Id owner, bool levied, bool allow_alternate
             next->levied = levied;
             if (levy_changed) levy_changed(*next);
             if (charges > 0) {
-                const auto delta = Id(Hash(charges) - Hash(builder::GetBuildCharges(*next)));
-                builder::ChangeBuildCharges(*next, delta, effects);
+                const auto delta = Id(Hash(charges) - Hash(Builder::GetBuildCharges(*next)));
+                Builder::ChangeBuildCharges(*next, delta, effects);
             }
             next->health.SetDamage(damage, health);
             live.SetMilitaryFormation(*next, rank);
             auto& xp = experience(*next);
             for (Id promotion : promotions) xp.SetPromotion(promotion);
             xp.SetLevelAndExperience(level, points);
-            unit_upgrade::ResetCanPromote(xp, ready);
+            UnitUpgrade::ResetCanPromote(xp, ready);
             movement.FinishUnitMoves(next->id, grants.reports);
             next->processed_turn = true;
             if (processed) processed(*next);
@@ -65,4 +65,4 @@ void Manager::ChangeOwner(Unit* old, Id owner, bool levied, bool allow_alternate
     if (output) *output = next;
 }
 
-} // namespace c6::unit_owner
+} // namespace Simulation::UnitOwner

@@ -14,7 +14,7 @@
 
 namespace {
 
-using namespace c6;
+using namespace Simulation;
 
 void expect(bool condition, const char* message) {
     if (!condition) {
@@ -24,21 +24,21 @@ void expect(bool condition, const char* message) {
 
 struct Events final : NotificationEffects {
     std::vector<std::string> trace;
-    std::function<void(const Notification&, bool)> on_activated{};
-    std::function<void(const Notification&)> on_added{};
+    std::function<void(const GameCore::Reporting::Notification::Instance&, bool)> on_activated{};
+    std::function<void(const GameCore::Reporting::Notification::Instance&)> on_added{};
     const std::int32_t* observed_state = nullptr;
 
-    void Added(std::int32_t player, const Notification& record) override {
+    void Added(std::int32_t player, const GameCore::Reporting::Notification::Instance& record) override {
         if (on_added) on_added(record);
         trace.push_back("add " + std::to_string(player) + "/" + std::to_string(record.id));
     }
-    void Activated(std::int32_t player, const Notification& record, bool activation_flag) override {
+    void Activated(std::int32_t player, const GameCore::Reporting::Notification::Instance& record, bool activation_flag) override {
         if (on_activated) on_activated(record, activation_flag);
         expect(record.activated, "activated before event");
         trace.push_back(std::string(activation_flag ? "activate(true) " : "activate(false) ") +
                         std::to_string(player) + "/" + std::to_string(record.id));
     }
-    void Dismissed(std::int32_t player, const Notification& record) override {
+    void Dismissed(std::int32_t player, const GameCore::Reporting::Notification::Instance& record) override {
         expect(record.dismissed, "dismissed before event");
         trace.push_back("dismiss " + std::to_string(player) + "/" + std::to_string(record.id));
     }
@@ -51,25 +51,25 @@ struct Events final : NotificationEffects {
 void test_initialization() {
     const std::uint32_t hashes[]{0xfbd0c5d4, 0x28f649bb, 0x386ff61e, 0xba9f3062, 0x6e897878};
     for (std::uint32_t i = 0; i < 5; ++i) {
-        expect(Notification::GetSeverityTypeFromHash(hashes[i]) == i &&
-               Notification::GetSeverityTypeFromHash(i) == i, "severity mapping");
+        expect(GameCore::Reporting::Notification::Instance::GetSeverityTypeFromHash(hashes[i]) == i &&
+               GameCore::Reporting::Notification::Instance::GetSeverityTypeFromHash(i) == i, "severity mapping");
     }
-    expect(Notification::GetSeverityTypeFromHash(5) == UINT32_MAX, "unknown severity");
-    auto record = Notification::Construct(17);
+    expect(GameCore::Reporting::Notification::Instance::GetSeverityTypeFromHash(5) == UINT32_MAX, "unknown severity");
+    auto record = GameCore::Reporting::Notification::Instance::Construct(17);
     expect(record.type == 17 && record.count == -1 && record.group == 0xb6fa1284 &&
-           record.GetID() == NotificationTarget{-1, 38, UINT32_MAX} &&
+           record.GetID() == GameCore::Player::ComponentID{-1, 38, UINT32_MAX} &&
            record.target.type == 0 && !record.location.IsValid(), "fresh construction");
     record.component_type = 39;
     record.SetID(2, 7);
     record.SetPlayerID(3);
-    expect(record.GetID() == NotificationTarget{3, 39, 7}, "preserved component type");
+    expect(record.GetID() == GameCore::Player::ComponentID{3, 39, 7}, "preserved component type");
     record.target = {4, 16, 2};
     record.locks = 1;
     record.dismissed = record.activated = true;
     PlayerDecisions player{.player = -1, .turn = 11, .previously_active_this_turn = true};
     record.Initialize(18, player, false, nullptr);
-    expect(record.type == 18 && record.count == 1 && record.GetID() == NotificationTarget{3, 39, 7}
-           && record.target == NotificationTarget{-1, 16, UINT32_MAX} && !record.IsDismissed() &&
+    expect(record.type == 18 && record.count == 1 && record.GetID() == GameCore::Player::ComponentID{3, 39, 7}
+           && record.target == GameCore::Player::ComponentID{-1, 16, UINT32_MAX} && !record.IsDismissed() &&
            !record.HasBeenActivated() && !record.IsLocked() && !record.automatic, "reused instance");
     player.player = 1;
     AutoDecision def{DecisionType::ChooseTech, 2, true};
@@ -82,7 +82,7 @@ void test_initialization() {
            !record.location.IsValid() && record.automatic && !record.auto_activate && record.bypass_severity &&
            record.check_expiry_on_add && record.expire_delta == 2, "definition and parameter precedence");
     p.location = NotificationParameters::Coordinates{3, 6};
-    p.target = NotificationTarget{2, 3, 4};
+    p.target = GameCore::Player::ComponentID{2, 3, 4};
     p.severity = hashes[4];
     p.auto_activate.reset();
     p.expire_delta = 9;
@@ -100,7 +100,7 @@ void test_initialization() {
     record.Initialize(18, player, false, nullptr, p);
     expect(record.expire_delta == INT32_MIN && record.location.y == 8, "wrapped delta, typed location");
     p.location = 5;
-    const Map map(4, 4, false, false);
+    const GameCore::Map::IInstance map(4, 4, false, false);
     record.Initialize(18, player, false, nullptr, p, &map);
     record.SetAddedTurn(player);
     expect(record.location == PlotCoord{1, 1} && record.added_turn == 11, "map location and turn");
@@ -137,7 +137,7 @@ void test_unit_counts() {
     PlayerDecisions player{.player = 1, .human = true, .units = units};
     expect(player.CommandUnitCounts() == UnitCounts{9, 6, 3, 3}, "four command counters");
     expect(player.CommandUnitCount() == 3, "movable minus excluded");
-    Notification command;
+    GameCore::Reporting::Notification::Instance command;
     command.InitializeDecision(DecisionType::CommandUnits, player);
     expect(command.count == 3 && command.type == 0xfe4d413d && command.blocking == 0x0169297f &&
            !command.IsExpired(player) && !command.IsValidForPhase(player), "command initialization");
@@ -156,7 +156,7 @@ void test_unit_counts() {
 void test_decisions() {
     std::array cities{CityDecision{70, false, false}, CityDecision{71, false, true}};
     PlayerDecisions player{.player = 1, .human = true, .more_to_research = true, .more_civics = true};
-    Notification city, tech, civic;
+    GameCore::Reporting::Notification::Instance city, tech, civic;
     city.target.id = 71;
     city.InitializeDecision(DecisionType::ChooseCityProduction, player);
     tech.InitializeDecision(DecisionType::ChooseTech, player);
@@ -204,7 +204,7 @@ void test_decisions() {
     }
     expect(rejected && tech == saved, "unknown decision rejected before mutation");
 
-    Notification base{.blocking = -5, .added_turn = 10, .expire_delta = 2};
+    GameCore::Reporting::Notification::Instance base{.blocking = -5, .added_turn = 10, .expire_delta = 2};
     player.turn = 11;
     expect(base.GetEndTurnBlocking(player) == -5, "before deadline");
     player.turn = 12;
@@ -217,21 +217,21 @@ void test_decisions() {
 }
 
 void test_fill_civic_slot() {
-    policies::Rules rules;
+    Policies::Rules rules;
     rules.governments = {{{{1, 1}, {0, 1}}}};
     rules.allows_any = {false, false, false, false, true};
     rules.policies = {{1}, {0}};
-    policies::PlayerPolicies state(rules);
-    civics::GameCulture game;
-    civics::PlayerCulture culture(game);
-    research::GameTechs technologies;
-    research::PlayerTechs techs(technologies);
-    policies::Context context{rules, game, culture, technologies, techs};
+    Policies::PlayerPolicies state(rules);
+    GameCore::Game::Culture game;
+    GameCore::Player::Culture culture(game);
+    GameCore::Game::Techs technologies;
+    GameCore::Player::Techs techs(technologies);
+    Policies::Context context{rules, game, culture, technologies, techs};
     const PolicyDecision decision{state, context};
     PlayerDecisions player{.player = 0};
-    Notification record{.severity = 2, .expire_delta = 7};
-    FillCivicSlot::Initialize(record);
-    expect(record.type == static_cast<std::uint32_t>(civics::Report::fill_civic_slot)
+    GameCore::Reporting::Notification::Instance record{.severity = 2, .expire_delta = 7};
+    GameCore::Reporting::Notification::FillCivicSlot::Initialize(record);
+    expect(record.type == static_cast<std::uint32_t>(Simulation::Civics::Report::fill_civic_slot)
         && static_cast<std::uint32_t>(record.blocking) == 0xa0064eea && record.severity == 2
         && !record.can_user_dismiss && record.check_expiry_on_add && record.expire_delta == 0,
         "fill civic slot overrides");
@@ -245,24 +245,24 @@ void test_fill_civic_slot() {
     player.policies = &decision;
     expect(state.SetCurrentGovernment(context, 0), "assign government");
     expect(rules.PolicyRequireCities() && !rules.GovernmentAllowEmptyPolicySlots()
-        && player.CityCount() == 0 && FillCivicSlot::IsExpired(player) && !record.IsNeeded(player),
+        && player.CityCount() == 0 && GameCore::Reporting::Notification::FillCivicSlot::IsExpired(player) && !record.IsNeeded(player),
         "stock rules require a city");
     rules.policy_require_cities = false;
-    expect(!rules.PolicyRequireCities() && !FillCivicSlot::IsExpired(player), "optional city gate");
+    expect(!rules.PolicyRequireCities() && !GameCore::Reporting::Notification::FillCivicSlot::IsExpired(player), "optional city gate");
     rules.policy_require_cities = true;
     const std::array cities{CityDecision{5, true, false}};
     player.cities = cities;
-    expect(player.CityCount() == 1 && record.IsNeeded(player) && !FillCivicSlot::IsValidForPhase(player),
+    expect(player.CityCount() == 1 && record.IsNeeded(player) && !GameCore::Reporting::Notification::FillCivicSlot::IsValidForPhase(player),
         "roster size includes delayed death and phase is separate");
     state.anarchy_end = 0;
-    expect(FillCivicSlot::IsExpired(player), "anarchy through turn zero");
+    expect(GameCore::Reporting::Notification::FillCivicSlot::IsExpired(player), "anarchy through turn zero");
     culture.EndAnarchy(state);
     rules.policies[0].explicit_unlock = true;
-    expect(FillCivicSlot::IsExpired(player), "cannot fill required type");
+    expect(GameCore::Reporting::Notification::FillCivicSlot::IsExpired(player), "cannot fill required type");
     state.UnlockPolicy(0);
     expect(!record.IsExpired(player), "explicit unlock restores availability");
 
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     const std::array automatic{AutoDecision{DecisionType::FillCivicSlot, 2, false}};
     const NotificationUpdate update{.automatic = automatic, .configured_human = true};
@@ -270,7 +270,7 @@ void test_fill_civic_slot() {
     expect(manager.GetEndTurnBlocking(player) == 0 && events.trace == std::vector<std::string>{"add 0/0"},
         "inactive strategic phase still adds notification");
     player.strategic_commands = true;
-    expect(FillCivicSlot::IsValidForPhase(player) && manager.GetEndTurnBlocking(player) == record.blocking,
+    expect(GameCore::Reporting::Notification::FillCivicSlot::IsValidForPhase(player) && manager.GetEndTurnBlocking(player) == record.blocking,
         "strategic phase blocks regardless of player instance human flag");
     expect(state.SlotPolicy(context, 0, 0) && !record.IsExpired(player), "one open slot still blocks");
     expect(state.SlotPolicy(context, 1, 1) && record.IsExpired(player)
@@ -291,38 +291,38 @@ void test_fill_civic_slot() {
 }
 
 void test_government() {
-    policies::Rules rules;
+    Policies::Rules rules;
     rules.governments = {{{}, 5}};
-    policies::PlayerPolicies state(rules);
-    civics::GameCulture game;
-    civics::PlayerCulture culture(game);
-    research::GameTechs technologies;
-    research::PlayerTechs techs(technologies);
-    policies::Context context{rules, game, culture, technologies, techs};
+    Policies::PlayerPolicies state(rules);
+    GameCore::Game::Culture game;
+    GameCore::Player::Culture culture(game);
+    GameCore::Game::Techs technologies;
+    GameCore::Player::Techs techs(technologies);
+    Policies::Context context{rules, game, culture, technologies, techs};
     const PolicyDecision decision{state, context};
     const std::array cities{CityDecision{6, false, false}};
     const bool changes[]{false, true};
     PlayerDecisions player{.player = 0, .turn = 2, .human = true, .policies = &decision,
                            .start_turn = 1, .has_era = true, .starting_government_changes = changes};
-    Notification record;
-    ConsiderGovernmentChange::Initialize(record);
+    GameCore::Reporting::Notification::Instance record;
+    GameCore::Reporting::Notification::ConsiderGovernmentChange::Initialize(record);
     expect(record.type == 0xb6bfb191 && record.blocking == 0x57bcfe42 && !record.can_user_dismiss &&
            record.check_expiry_on_add && !player.GetStartingGovernmentNotification(), "missing start era");
     player.has_start_era = true;
-    expect(player.GetStartingGovernmentNotification() && ConsiderGovernmentChange::IsExpired(player),
+    expect(player.GetStartingGovernmentNotification() && GameCore::Reporting::Notification::ConsiderGovernmentChange::IsExpired(player),
            "starting government still requires city");
     player.cities = cities;
     expect(!record.IsNeeded(player), "must complete a civic even for starting change");
     culture.completed_this_turn = true;
-    expect(record.IsNeeded(player) && !ConsiderGovernmentChange::IsValidForPhase(player),
+    expect(record.IsNeeded(player) && !GameCore::Reporting::Notification::ConsiderGovernmentChange::IsValidForPhase(player),
            "early change with no unlock");
     ++player.turn;
     expect(!player.GetStartingGovernmentNotification() && !record.IsNeeded(player), "past second turn");
     culture.completed_civic = 5;
     player.strategic_commands = true;
-    expect(record.IsNeeded(player) && ConsiderGovernmentChange::IsValidForPhase(player),
+    expect(record.IsNeeded(player) && GameCore::Reporting::Notification::ConsiderGovernmentChange::IsValidForPhase(player),
            "unlock in strategic phase");
-    using initialization::MakeHash;
+    using GameCore::Utilities::MakeHash;
     const AutoDecision stock[]{{DecisionType::ChooseTech, MakeHash("HIGH"), false},
                                {DecisionType::CommandUnits, MakeHash("LOW"), false},
                                {DecisionType::CityRangeAttack, MakeHash("LOW"), false},
@@ -332,7 +332,7 @@ void test_government() {
     const UnitDecision units[]{{.can_move = true, .ready_to_move = true}};
     player.units = units;
     player.more_civics = player.more_to_research = player.tactical_commands = true;
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     const NotificationUpdate update{.automatic = stock, .configured_human = true};
     manager.Update(player, update, events);
@@ -357,19 +357,19 @@ void test_government() {
 }
 
 void test_queries() {
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     PlayerDecisions player{.player = 63, .human = true, .more_to_research = true};
     auto& owner = manager.players[63];
     expect(manager.GetEndTurnBlocking(player) == 0 && !owner.Find(0), "empty owner");
     const std::array cities{CityDecision{4, false, true}};
     player.cities = cities;
-    Notification tech{.severity = UINT32_MAX};
-    expect(tech.GetSeverity() == UINT32_MAX && Notification{}.GetSeverity() == 0, "raw severity");
+    GameCore::Reporting::Notification::Instance tech{.severity = UINT32_MAX};
+    expect(tech.GetSeverity() == UINT32_MAX && GameCore::Reporting::Notification::Instance{}.GetSeverity() == 0, "raw severity");
     tech.InitializeDecision(DecisionType::ChooseTech, player);
-    owner.records = {tech, Notification{.type = 3, .severity = 3, .blocking = 1, .id = 4},
-                     Notification{.type = 3, .severity = 3, .blocking = 2, .id = 5},
-                     Notification{.severity = 5, .blocking = 1, .dismissed = true, .id = 6},
-                     Notification{.severity = 6, .blocking = 0, .id = 7}};
+    owner.records = {tech, GameCore::Reporting::Notification::Instance{.type = 3, .severity = 3, .blocking = 1, .id = 4},
+                     GameCore::Reporting::Notification::Instance{.type = 3, .severity = 3, .blocking = 2, .id = 5},
+                     GameCore::Reporting::Notification::Instance{.severity = 5, .blocking = 1, .dismissed = true, .id = 6},
+                     GameCore::Reporting::Notification::Instance{.severity = 6, .blocking = 0, .id = 7}};
     const auto saved = owner;
     expect(owner.GetEndTurnBlocking(player) == 1, "phase, dismissal, zero and first tied severity");
     expect(manager.FindType(3, 63) == owner.Find(4) && owner.FindType(99) == nullptr, "type lookup");
@@ -396,10 +396,10 @@ void test_queries() {
 }
 
 void test_records() {
-    PlayerNotifications owner;
+    GameCore::Reporting::Notification::PlayerNotifications owner;
     Events events;
     PlayerDecisions player{.player = 1, .turn = 4};
-    Notification candidate{.type = 8, .duplicate_key = 3};
+    GameCore::Reporting::Notification::Instance candidate{.type = 8, .duplicate_key = 3};
     owner.Initialize(1);
     owner.next_id = UINT32_MAX;
     owner.Add(candidate, player, events);
@@ -444,15 +444,15 @@ void test_set_blocker() {
     Events events;
     std::int32_t state = 42;
     events.observed_state = &state;
-    NotificationManager::SetEndTurnBlockingState(state, 42, true, events);
-    NotificationManager::SetEndTurnBlockingState(state, 17, false, events);
-    NotificationManager::SetEndTurnBlockingState(state, -1, true, events);
+    GameCore::Reporting::Notification::Manager::SetEndTurnBlockingState(state, 42, true, events);
+    GameCore::Reporting::Notification::Manager::SetEndTurnBlockingState(state, 17, false, events);
+    GameCore::Reporting::Notification::Manager::SetEndTurnBlockingState(state, -1, true, events);
     expect(state == -1 && events.trace == std::vector<std::string>{"change 17/-1"},
            "only changed local values send the previous and new state");
 }
 
 void test_refresh() {
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     std::int32_t state = -1;
     events.observed_state = &state;
@@ -464,7 +464,7 @@ void test_refresh() {
     NotificationUpdate update{.automatic = definitions, .configured_human = true,
                               .turn_active = true, .local_player = 2};
     auto& owner = manager.players[2];
-    owner.records.push_back(Notification{.blocking = 33, .added_turn = 9, .expire_delta = 1,
+    owner.records.push_back(GameCore::Reporting::Notification::Instance{.blocking = 33, .added_turn = 9, .expire_delta = 1,
                                          .auto_activate = true, .id = 8});
     const auto saved = owner;
     expect(manager.UpdateEndTurnBlockingState(state, false, player, update, events) == 0 &&
@@ -495,7 +495,7 @@ void test_refresh() {
 }
 
 void test_component_fields() {
-    NotificationTarget key;
+    GameCore::Player::ComponentID key;
     expect(key.IsInvalid() && !key.IsValid(), "empty component");
     key.SetOwner(0x18001);
     expect(key.GetOwner() == -32767 && key.GetPlayer() == -32767 &&
@@ -518,19 +518,19 @@ void test_component_fields() {
 }
 
 void test_component_ids() {
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     auto& owner = manager.players[1];
-    owner.records = {Notification{.type = 5, .can_user_dismiss = false, .id = 2},
-                     Notification{.type = 6, .id = 2}, Notification{.type = 7, .id = 3}};
+    owner.records = {GameCore::Reporting::Notification::Instance{.type = 5, .can_user_dismiss = false, .id = 2},
+                     GameCore::Reporting::Notification::Instance{.type = 6, .id = 2}, GameCore::Reporting::Notification::Instance{.type = 7, .id = 3}};
     const auto saved = owner;
-    for (const auto invalid : {NotificationTarget{-1, 0x26, 2}, NotificationTarget{1, 0x27, 2},
-                               NotificationTarget{1, 0x26, UINT32_MAX}, NotificationTarget{0, 0x26, 2}}) {
+    for (const auto invalid : {GameCore::Player::ComponentID{-1, 0x26, 2}, GameCore::Player::ComponentID{1, 0x27, 2},
+                               GameCore::Player::ComponentID{1, 0x26, UINT32_MAX}, GameCore::Player::ComponentID{0, 0x26, 2}}) {
         expect(!manager.Find(invalid) && !manager.Activate(invalid, events) &&
                !manager.Dismiss(invalid, events), "component checks before lookup");
     }
     expect(saved == owner && events.trace.empty(), "rejected requests leave owner unchanged");
-    const NotificationTarget target{1, 0x26, 2};
+    const GameCore::Player::ComponentID target{1, 0x26, 2};
     expect(manager.Find(target) == &owner.records.front() && !owner.CanUserDismiss(2) &&
            owner.CanUserDismiss(3) && !owner.CanUserDismiss(4), "first matching record");
     expect(manager.Activate(target, events) && manager.Dismiss(target, events) &&
@@ -540,55 +540,55 @@ void test_component_ids() {
 }
 
 void test_pools() {
-    NotificationPool pool;
-    const auto verify = [&](void (*release)(NotificationPool&)) {
+    GameCore::Reporting::Notification::PoolType pool;
+    const auto verify = [&](void (*release)(GameCore::Reporting::Notification::PoolType&)) {
         pool.available.resize(2);
         release(pool);
         expect(pool.available.empty(), "release pooled notifications");
         release(pool);
     };
-    verify(Notification::UnregisterDefault);
-    verify(notification_pools::ChooseArtifactPlayer::Unregister);
-    verify(notification_pools::ChooseBelief::Unregister);
-    verify(notification_pools::ChooseCivic::Unregister);
-    verify(notification_pools::ChooseDragnetPriority::Unregister);
-    verify(notification_pools::ChooseEscapeRoute::Unregister);
-    verify(notification_pools::ChooseCityProduction::Unregister);
-    verify(notification_pools::ChoosePantheon::Unregister);
-    verify(notification_pools::ChooseReligion::Unregister);
-    verify(notification_pools::ChooseTech::Unregister);
-    verify(notification_pools::ClaimGreatPerson::Unregister);
-    verify(notification_pools::ConsiderGovernmentChange::Unregister);
-    verify(notification_pools::ConsiderRazeCity::Unregister);
-    verify(notification_pools::CommandUnits::Unregister);
-    verify(notification_pools::CityRangeAttack::Unregister);
-    verify(notification_pools::FillCivicSlot::Unregister);
-    verify(notification_pools::GiveInfluenceToken::Unregister);
-    verify(notification_pools::PromoteUnit::Unregister);
-    verify(notification_pools::DiplomacySession::Unregister);
-    verify(notification_pools::PlayerDefeated::Unregister);
-    verify(notification_pools::ReciprocalPlayer::Unregister);
-    verify(notification_pools::BoostCivic::Unregister);
-    verify(notification_pools::BoostTech::Unregister);
-    verify(notification_pools::CivicDiscovered::Unregister);
-    verify(notification_pools::TechDiscovered::Unregister);
-    verify(notification_pools::PrideMomentRecorded::Unregister);
-    verify(notification_pools::GovernorAppointment::Unregister);
-    verify(notification_pools::GovernorOpportunity::Unregister);
-    verify(notification_pools::GovernorPromotionNotification::Unregister);
-    verify(notification_pools::GovernorIdleNotification::Unregister);
-    verify(notification_pools::ConsiderDisloyalCity::Unregister);
-    verify(notification_pools::AcknowledgeEmergency::Unregister);
-    verify(notification_pools::EmergencyHappenings::Unregister);
-    verify(notification_pools::DedicationQuest::Unregister);
-    verify(notification_pools::ForeignCityBecameFreeCity::Unregister);
-    verify(notification_pools::ConsiderCongress::Unregister);
-    verify(notification_pools::CongressInSession::Unregister);
-    verify(notification_pools::CongressResults::Unregister);
+    verify(GameCore::Reporting::Notification::Instance::UnregisterDefault);
+    verify(NotificationPools::ChooseArtifactPlayer::Unregister);
+    verify(NotificationPools::ChooseBelief::Unregister);
+    verify(NotificationPools::ChooseCivic::Unregister);
+    verify(NotificationPools::ChooseDragnetPriority::Unregister);
+    verify(NotificationPools::ChooseEscapeRoute::Unregister);
+    verify(NotificationPools::ChooseCityProduction::Unregister);
+    verify(NotificationPools::ChoosePantheon::Unregister);
+    verify(NotificationPools::ChooseReligion::Unregister);
+    verify(NotificationPools::ChooseTech::Unregister);
+    verify(NotificationPools::ClaimGreatPerson::Unregister);
+    verify(NotificationPools::ConsiderGovernmentChange::Unregister);
+    verify(NotificationPools::ConsiderRazeCity::Unregister);
+    verify(NotificationPools::CommandUnits::Unregister);
+    verify(NotificationPools::CityRangeAttack::Unregister);
+    verify(NotificationPools::FillCivicSlot::Unregister);
+    verify(NotificationPools::GiveInfluenceToken::Unregister);
+    verify(NotificationPools::PromoteUnit::Unregister);
+    verify(NotificationPools::DiplomacySession::Unregister);
+    verify(NotificationPools::PlayerDefeated::Unregister);
+    verify(NotificationPools::ReciprocalPlayer::Unregister);
+    verify(NotificationPools::BoostCivic::Unregister);
+    verify(NotificationPools::BoostTech::Unregister);
+    verify(NotificationPools::CivicDiscovered::Unregister);
+    verify(NotificationPools::TechDiscovered::Unregister);
+    verify(NotificationPools::PrideMomentRecorded::Unregister);
+    verify(NotificationPools::GovernorAppointment::Unregister);
+    verify(NotificationPools::GovernorOpportunity::Unregister);
+    verify(NotificationPools::GovernorPromotionNotification::Unregister);
+    verify(NotificationPools::GovernorIdleNotification::Unregister);
+    verify(NotificationPools::ConsiderDisloyalCity::Unregister);
+    verify(NotificationPools::AcknowledgeEmergency::Unregister);
+    verify(NotificationPools::EmergencyHappenings::Unregister);
+    verify(NotificationPools::DedicationQuest::Unregister);
+    verify(GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Unregister);
+    verify(NotificationPools::ConsiderCongress::Unregister);
+    verify(NotificationPools::CongressInSession::Unregister);
+    verify(NotificationPools::CongressResults::Unregister);
     pool.available.resize(1);
     pool.Clear();
     expect(pool.available.empty(), "clear pool");
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     manager.base_pool->available.resize(1);
     manager.UnregisterNotifications();
     expect(manager.base_pool->available.empty(), "base pool");
@@ -599,16 +599,16 @@ void test_pools() {
 
 void test_forwarding() {
     test_pools();
-    components::Context context;
-    components::Game game(context, {});
-    expect(!NotificationManager::Get(game) && !NotificationManager::Edit(game), "unbound notifications");
-    NotificationManager::RegisterComponent(game, "Notifications", NotificationManager::CreateComponent);
-    expect(game.notifications_index == 0 && game.notifications_hash == initialization::MakeHash("Notifications"),
+    Components::Context context;
+    Components::Game game(context, {});
+    expect(!GameCore::Reporting::Notification::Manager::Get(game) && !GameCore::Reporting::Notification::Manager::Edit(game), "unbound notifications");
+    GameCore::Reporting::Notification::Manager::RegisterComponent(game, "Notifications", GameCore::Reporting::Notification::Manager::CreateComponent);
+    expect(game.notifications_index == 0 && game.notifications_hash == GameCore::Utilities::MakeHash("Notifications"),
            "registry index and hash");
     game.AddComponent(game.factories.front().create(), "Notifications");
-    auto* manager = NotificationManager::Edit(game);
-    expect(manager && NotificationManager::Get(game) == manager, "manager slot");
-    Notification original;
+    auto* manager = GameCore::Reporting::Notification::Manager::Edit(game);
+    expect(manager && GameCore::Reporting::Notification::Manager::Get(game) == manager, "manager slot");
+    GameCore::Reporting::Notification::Instance original;
     original.type = 0x12345678;
     original.SetID(2, 100);
     original.added_turn = 8;
@@ -626,10 +626,10 @@ void test_forwarding() {
     original.blocks_turn_advancement = original.expired = true;
     expect(&original.GetParameters() == &original.integers && &original.GetLocation() == &original.location &&
            original.GetPlayerID() == 2 && original.GetAddedTurn() == 8 && original.GetCount() == 7, "views");
-    test::ConstructionFixture fixture;
+    Test::ConstructionFixture fixture;
     fixture.game.turn_state(2).valid = true;
     expect(original.GetPlayer(fixture.game) == &fixture.game.players[2], "owner slot");
-    Notification copy;
+    GameCore::Reporting::Notification::Instance copy;
     expect(&copy.Assign(original) == &copy && copy.GetID() == original.GetID() &&
            copy.expired && copy.blocks_turn_advancement && copy.auto_activate && copy.activated &&
            copy.severity == 3 && copy.summary == "summary" && copy.expire_delta == 10 &&
@@ -647,7 +647,7 @@ void test_forwarding() {
     update.game_uninitializing = false;
     const auto id = send();
     const auto& recipient = manager->GetPlayerNotifications(4);
-    expect(id == NotificationTarget{4, 38, 0} && &recipient.GetList() == &recipient.records &&
+    expect(id == GameCore::Player::ComponentID{4, 38, 0} && &recipient.GetList() == &recipient.records &&
            recipient.GetList().size() == 1 && original.GetPlayerID() == 2, "forward to new owner");
     const auto& stored = recipient.GetList().front();
     expect(stored.pool == manager->base_pool && stored.target == original.target && stored.added_turn == 8 &&
@@ -660,7 +660,7 @@ void test_forwarding() {
 
 void test_manager() {
     test_forwarding();
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     const PlayerDecisions player{.player = 5, .turn = 8};
     const AutoDecision def{DecisionType::ChooseTech, 2, true};
@@ -671,10 +671,10 @@ void test_manager() {
         expect(manager.GetPlayerNotifications(i).owner == i &&
                !manager.EditPlayerNotifications(i).next_id, "initialized owner and counter");
     auto& owner = manager.EditPlayerNotifications(5);
-    owner.Add(Notification{}, player, events);
+    owner.Add(GameCore::Reporting::Notification::Instance{}, player, events);
     owner.Initialize(7);
     expect(!owner.next_id && owner.records.size() == 1, "owner initialization leaves records");
-    expect(owner.Add({}, player, events) == NotificationTarget{7, 38, 0}, "collection owns the ID");
+    expect(owner.Add({}, player, events) == GameCore::Player::ComponentID{7, 38, 0}, "collection owns the ID");
     owner.Uninitialize();
     expect(owner.records.empty() && owner.owner == 7 && owner.next_id == 1, "release without resetting ID");
     manager.Uninitialize();
@@ -690,12 +690,12 @@ void test_manager() {
            "creation alone does not require configured human");
     update.configured_human = true;
     const NotificationRequest request{.automatic = false, .parameters = {
-        .target = NotificationTarget{5, 2, 6}, .auto_activate = false, .expire_delta = 7}};
+        .target = GameCore::Player::ComponentID{5, 2, 6}, .auto_activate = false, .expire_delta = 7}};
     const auto manual = manager.Create(def, player, update, request);
     expect(!manual->automatic && !manual->auto_activate && manual->target.id == 6 &&
            !manual->expire_delta, "manual subclass overrides after parameters");
-    manager.creators[def.kind] = [](const auto&, const auto&, const auto&) -> std::optional<Notification> { return {}; };
-    auto generic = Notification::Create(manager.base_pool, def, player, true, request);
+    manager.creators[def.kind] = [](const auto&, const auto&, const auto&) -> std::optional<GameCore::Reporting::Notification::Instance> { return {}; };
+    auto generic = GameCore::Reporting::Notification::Instance::Create(manager.base_pool, def, player, true, request);
     expect(generic.expire_delta == 7 && !generic.automatic && !generic.auto_activate,
            "manual base keeps the supplied deadline");
     auto fallback = manager.Create(def, player, update);
@@ -711,7 +711,7 @@ void test_manager() {
     automatic[0].auto_notify = false;
     update.automatic = automatic;
     int attempts = 0;
-    update.create = [&](const AutoDecision& d, const PlayerDecisions& p) -> std::optional<Notification> {
+    update.create = [&](const AutoDecision& d, const PlayerDecisions& p) -> std::optional<GameCore::Reporting::Notification::Instance> {
         if (++attempts == 1) return {};
         return manager.Create(d, p, update);
     };
@@ -723,8 +723,8 @@ void test_manager() {
            manager.base_pool->available.size() == 1, "cloud without attached game skips activation");
     manager.ProcessAutoActivate(5, update, events);
     expect(owner.Find(0)->activated && events.trace.back() == "activate(false) 5/0", "direct activation");
-    Notification base{.type = 6, .added_turn = 4, .expire_delta = 1};
-    expect(manager.Send(base, true, player, update, events) == NotificationTarget{5, 38, 1} &&
+    GameCore::Reporting::Notification::Instance base{.type = 6, .added_turn = 4, .expire_delta = 1};
+    expect(manager.Send(base, true, player, update, events) == GameCore::Player::ComponentID{5, 38, 1} &&
            !manager.Send(base, true, player, update, events).IsValid(), "manual send and duplicate");
     owner.records.push_back({.type = static_cast<std::uint32_t>(DecisionType::FillCivicSlot),
                              .dismissed = true, .id = 88});
@@ -743,11 +743,11 @@ void test_manager() {
 }
 
 void test_pool() {
-    auto pool = std::make_shared<NotificationPool>();
+    auto pool = std::make_shared<GameCore::Reporting::Notification::PoolType>();
     const AutoDecision def{DecisionType::CommandUnits, 1, false};
     const PlayerDecisions player{.player = 1};
-    auto a = Notification::Create(pool, def, player, false);
-    auto b = Notification::Create(pool, def, player, false);
+    auto a = GameCore::Reporting::Notification::Instance::Create(pool, def, player, false);
+    auto b = GameCore::Reporting::Notification::Instance::Create(pool, def, player, false);
     a.id = 2;
     b.id = 3;
     b.target.type = 16;
@@ -755,28 +755,28 @@ void test_pool() {
     b.Release();
     expect(pool->available.size() == 2 && !pool->available.back().pool && !a.pool && !b.pool,
            "pool clears backlinks");
-    auto recycled = Notification::Create(pool, def, player, false);
+    auto recycled = GameCore::Reporting::Notification::Instance::Create(pool, def, player, false);
     expect(recycled.id == 3 && recycled.target.type == 16 && recycled.count == 0 &&
            recycled.pool == pool && pool->available.front().id == 2, "last in first out and overrides");
-    PlayerNotifications owner;
+    GameCore::Reporting::Notification::PlayerNotifications owner;
     owner.records.push_back(std::move(recycled));
     owner.Uninitialize();
     expect(pool->available.size() == 2 && owner.records.empty(), "uninitialization releases live records");
 }
 
 void test_supersession() {
-    using D = DiplomacyNotification;
+    using D = GameCore::Reporting::Notification::DiplomacySession;
     expect(D::IsStatementTypeInGroup(0x07ad627c, 0x054a5044) &&
            D::IsStatementTypeInGroup(0x07ad627c, 0x01be2108) &&
            D::IsStatementTypeInGroup(0x134ca13e, 0x2a94d35d) &&
            D::IsStatementTypeInGroup(0x9ba93cc2, 0x80f49d23) &&
            D::IsStatementTypeInGroup(0x7e1dc89c, 0x8aafc584) &&
            !D::IsStatementTypeInGroup(0x07ad627c, 0), "statement groups");
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
-    diplomacy::Manager game;
-    messages::Manager queue;
-    deals::Context deals;
+    GameCore::Diplomacy::Manager game;
+    Messages::Manager queue;
+    Deals::Context deals;
     auto& owner = manager.players[0];
     auto& recipient = game.players[0];
     recipient.notifications = &owner;
@@ -794,11 +794,11 @@ void test_supersession() {
     D next{game, second, incoming, queue, deals, changed};
     expect(next.GetStatementType() == UINT32_MAX, "missing statement type");
     incoming = fields;
-    Notification a{.added_turn = 8, .owner = 0};
+    GameCore::Reporting::Notification::Instance a{.added_turn = 8, .owner = 0};
     old.Initialize(a);
-    Notification b{.added_turn = 8, .owner = 0};
+    GameCore::Reporting::Notification::Instance b{.added_turn = 8, .owner = 0};
     next.Initialize(b);
-    expect(a.target == NotificationTarget{1, 18, 0} && !a.IsDuplicate(b) && !a.can_user_dismiss &&
+    expect(a.target == GameCore::Player::ComponentID{1, 18, 0} && !a.IsDuplicate(b) && !a.can_user_dismiss &&
            !a.IsValidForPhase(player) && old.IsNeeded() && !old.IsExpired(a), "session initialization");
     player.strategic_commands = true;
     expect(a.IsValidForPhase(player), "session strategic phase");
@@ -810,7 +810,7 @@ void test_supersession() {
     expect(!first.expired, "different sender retained");
     incoming.front().second = 1;
     owner.Add(a, player, events);
-    events.on_added = [&](const Notification& r) {
+    events.on_added = [&](const GameCore::Reporting::Notification::Instance& r) {
         expect(r.id == 1 && owner.Find(1) == &r && !first.expired, "report before supersession");
     };
     owner.Add(b, player, events);
@@ -846,40 +846,40 @@ void test_supersession() {
         stalled = true;
     }
     expect(stalled, "unsupported non-progressing activation loop is explicit");
-    Notification base;
+    GameCore::Reporting::Notification::Instance base;
     base.OnAdd();
     base.ExpireIfSupersededBy(b);
-    expect(base == Notification{}, "base hooks have no effects");
+    expect(base == GameCore::Reporting::Notification::Instance{}, "base hooks have no effects");
 }
 
 void test_deal_notice() {
-    diplomacy::Manager game;
-    messages::Manager queue;
-    deals::Context deals;
-    NotificationManager manager;
+    GameCore::Diplomacy::Manager game;
+    Messages::Manager queue;
+    Deals::Context deals;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     game.notification_effects = &events;
     for (int i : {0, 1}) game.players[i].notifications = &manager.players[i];
     auto& recipient = game.players[0];
     auto& fields = recipient.notice_statements[4];
     auto& info = recipient.notices[4];
-    info = {1, deal_messages::make_deal, 5};
-    DiplomacyNotification binding{game, info, fields, queue, deals, [](int, int) { return std::nullopt; }};
-    diplomacy::Statement statement{1, 0, deal_messages::make_deal};
+    info = {1, DealMessages::make_deal, 5};
+    GameCore::Reporting::Notification::DiplomacySession binding{game, info, fields, queue, deals, [](int, int) { return std::nullopt; }};
+    GameCore::Diplomacy::Statement::Instance statement{1, 0, DealMessages::make_deal};
     statement.DealToVariants(fields);
-    Notification record{.id = 4, .owner = 0};
+    GameCore::Reporting::Notification::Instance record{.id = 4, .owner = 0};
     binding.Initialize(record);
-    expect(!binding.IsNeeded() && !DiplomacyNotification::HasDealItems(statement), "empty offer");
-    deals::Instance offer{deals, 1, 0};
-    deal_messages::SetDeal(statement, offer);
+    expect(!binding.IsNeeded() && !GameCore::Reporting::Notification::DiplomacySession::HasDealItems(statement), "empty offer");
+    GameCore::Diplomacy::Deal::Instance offer{deals, 1, 0};
+    DealMessages::SetDeal(statement, offer);
     statement.DealToVariants(fields);
-    expect(binding.IsNeeded() && DiplomacyNotification::HasDealItems(statement), "serialized offer");
+    expect(binding.IsNeeded() && GameCore::Reporting::Notification::DiplomacySession::HasDealItems(statement), "serialized offer");
     bool locked = false;
-    deals.reject = [&](deals::Reason) { locked = record.IsLocked(); };
+    deals.reject = [&](Deals::Reason) { locked = record.IsLocked(); };
     expect(binding.IsExpired(record) && locked && !record.IsLocked(), "invalid offer under temporary lock");
     manager.players[0].records.push_back(record);
     manager.players[1].records.push_back({.type = 0xe661da67, .id = 4});
-    game.players[1].notices[4] = {0, deal_messages::make_deal, 5};
+    game.players[1].notices[4] = {0, DealMessages::make_deal, 5};
     binding.RemoveOlderPendingNotificationsForAction(0x00eb1858, 1, 0, record.GetID());
     expect(!manager.players[0].Find(4)->dismissed && manager.players[1].Find(4)->dismissed,
            "exclusion belongs to only one owner");
@@ -890,7 +890,7 @@ void test_deal_notice() {
     expect(game.pending_deals.size() == 1 && game.pending_deals.front().first == 0,
            "removed directed pending deal");
     game.pending_deals.push_back({1, 0});
-    statement.type = deal_messages::make_demand;
+    statement.type = DealMessages::make_demand;
     statement.DealToVariants(fields);
     expect(!binding.IsExpired(record), "demands do not run offer validity");
     record.OnAdd();
@@ -898,32 +898,32 @@ void test_deal_notice() {
 }
 
 void test_auto_activate() {
-    Notification lock;
+    GameCore::Reporting::Notification::Instance lock;
     expect(!lock.IsLocked() && lock.ReleaseLock() == 0 && lock.GetLock() == 1 &&
            lock.IsLocked() && lock.GetLock() == 2 && lock.ReleaseLock() == 1, "nested locks");
     lock.locks = INT32_MAX;
     expect(lock.GetLock() == INT32_MIN && !lock.IsLocked() && lock.ReleaseLock() == 0,
            "signed lock rollover and clamp");
-    Notification forced{.force_offline_activation = true};
+    GameCore::Reporting::Notification::Instance forced{.force_offline_activation = true};
     expect(forced.IsAutoActivate(false) && !forced.IsAutoActivate(true), "offline definition override");
     expect(!forced.HasBeenActivated(), "definition does not mark activation");
     forced.activated = true;
     expect(forced.HasBeenActivated() && forced.IsAutoActivate(true), "already activated remains eligible");
-    NotificationManager rescan;
+    GameCore::Reporting::Notification::Manager rescan;
     Events changed;
     auto& records = rescan.players[1].records;
     records = {{.dismissed = true, .auto_activate = true, .id = 6}, {.auto_activate = true, .id = 7}};
-    changed.on_activated = [&](const Notification&, bool) { records.back().GetLock(); };
+    changed.on_activated = [&](const GameCore::Reporting::Notification::Instance&, bool) { records.back().GetLock(); };
     rescan.ProcessAutoActivate(1, {.configured_human = true, .turn_active = true}, changed);
     expect(records.front().HasBeenActivated() && !records.back().HasBeenActivated() &&
            records.back().IsLocked(), "dismissed candidate activated and synchronous lock seen on rescan");
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     Events events;
     auto& owner = manager.players[0];
-    owner.records = {Notification{.severity = 3, .auto_activate = true, .id = 1},
-                     Notification{.severity = 4, .locks = 1, .activated = true, .id = 2}};
-    Notification* entries[]{nullptr, &owner.records.front(), nullptr, &owner.records.back()};
-    expect(PlayerNotifications::FindAutoActivate(entries, 3, true) == entries[3],
+    owner.records = {GameCore::Reporting::Notification::Instance{.severity = 3, .auto_activate = true, .id = 1},
+                     GameCore::Reporting::Notification::Instance{.severity = 4, .locks = 1, .activated = true, .id = 2}};
+    GameCore::Reporting::Notification::Instance* entries[]{nullptr, &owner.records.front(), nullptr, &owner.records.back()};
+    expect(GameCore::Reporting::Notification::PlayerNotifications::FindAutoActivate(entries, 3, true) == entries[3],
            "nulls skipped before and after the first candidate");
     expect(owner.FindAutoActivate(3, true) == &owner.records.back(), "activated lock preempts earlier match");
     PlayerDecisions player{.player = 0};
@@ -931,8 +931,8 @@ void test_auto_activate() {
     manager.Update(player, update, events);
     expect(events.trace.empty(), "lock stops activation");
     owner.records.back().locks = -1;
-    owner.records.push_back(Notification{.severity = UINT32_MAX, .auto_activate = true, .id = 3});
-    owner.records.push_back(Notification{.auto_activate = true, .bypass_severity = true, .id = 4});
+    owner.records.push_back(GameCore::Reporting::Notification::Instance{.severity = UINT32_MAX, .auto_activate = true, .id = 3});
+    owner.records.push_back(GameCore::Reporting::Notification::Instance{.auto_activate = true, .bypass_severity = true, .id = 4});
     update.play_by_cloud = true;
     manager.Update(player, update, events);
     expect(events.trace.empty(), "remote cloud player");
@@ -947,14 +947,14 @@ void test_auto_activate() {
 }
 
 void captured() {
-    NotificationManager manager;
+    GameCore::Reporting::Notification::Manager manager;
     std::int32_t player, threshold;
     bool network;
     std::uint32_t next;
     if (!(std::cin >> player >> next >> network >> threshold)) throw std::runtime_error("missing gates");
     auto& owner = manager.EditPlayerNotifications(player);
     owner.next_id = next;
-    std::map<std::string, std::shared_ptr<NotificationPool>> pools;
+    std::map<std::string, std::shared_ptr<GameCore::Reporting::Notification::PoolType>> pools;
     std::uint64_t bits;
     while (std::cin >> bits) {
         auto& n = owner.records.emplace_back();
@@ -964,17 +964,17 @@ void captured() {
         if (!(std::cin >> n.type >> n.severity >> n.blocking >> n.locks >> n.dismissed >>
               n.auto_activate >> n.activated >> n.force_offline_activation >> n.bypass_severity >> pool))
             throw std::runtime_error("incomplete capture");
-        if (!pools[pool]) pools[pool] = std::make_shared<NotificationPool>();
+        if (!pools[pool]) pools[pool] = std::make_shared<GameCore::Reporting::Notification::PoolType>();
         n.pool = pools.at(pool);
     }
-    const auto write = [](const Notification& n) {
+    const auto write = [](const GameCore::Reporting::Notification::Instance& n) {
         std::cout << n.GetID().GetBits() << ' ' << n.type << ' ' << n.GetSeverity() << ' '
                   << n.blocking << ' ' << n.locks << ' ' << n.IsDismissed() << ' ' << n.auto_activate
                   << ' ' << n.HasBeenActivated();
     };
     const auto initial = owner;
     Events events;
-    events.on_activated = [](const Notification& record, bool flag) {
+    events.on_activated = [](const GameCore::Reporting::Notification::Instance& record, bool flag) {
         std::cout << "activate " << record.GetID().GetBits() << ' ' << flag << '\n';
     };
     for (;;) {

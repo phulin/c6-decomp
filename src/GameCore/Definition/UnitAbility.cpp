@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitAbility.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -18,7 +18,7 @@ void UnitAbility::SetName(const char* name) {
 // Linux XP2 RVA 0x221c260
 void UnitAbility::SetUnitAbilityType(const char* unitAbilityType) {
     m_UnitAbilityType = unitAbilityType ? unitAbilityType : "";
-    m_UnitAbilityTypeHash = unitAbilityType ? c6::initialization::MakeHash(unitAbilityType) : 0;
+    m_UnitAbilityTypeHash = unitAbilityType ? GameCore::Utilities::MakeHash(unitAbilityType) : 0;
 }
 
 // Linux XP2 RVA 0x2275210

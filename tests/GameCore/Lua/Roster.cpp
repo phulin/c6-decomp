@@ -36,7 +36,7 @@ void run(lua_State* L, const char* source) {
 void players() {
     Fixture f;
     f.world.Initialize();
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
     auto* L = vm.get();
@@ -104,28 +104,28 @@ void players() {
             assert(select('#',get(missing)) == 0 and select('#',get(p)) == 1 and get(p) == nil)
         end
     )");
-    city_transfer::World transfers{f.cities};
-    city_transfer::Player owner{transfers, 4};
-    city_transfer::Roster roster{owner};
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 4};
+    CityTransfer::Roster roster{owner};
     auto& state = f.grants.State(4);
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep active{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, resources};
     roster.manager.upkeep = &active;
-    PlayerDistrictProduction districts{};
+    GameCore::Player::Districts districts{};
     p.districts = &districts;
-    trade::Manager trade{f.map};
+    GameCore::Trade::Manager trade{f.map};
     trade.players.try_emplace(4);
     active.trade.emplace(trade, 4);
-    great_people::GreatPeople people;
-    great_people::GreatPeoplePoints points{people, nullptr};
+    GameCore::Game::GreatPeople people;
+    GameCore::Player::GreatPeoplePoints points{people, nullptr};
     active.great_people.emplace(points, py::YieldTypes{0,1,2,3,4,5});
-    score::Eras scores;
-    eras::GameEras ages{f.game, people, f.techs, f.culture, scores};
-    eras::PlayerEras era{ages, 4};
+    Score::Eras scores;
+    GameCore::Game::Eras ages{f.game, people, f.techs, f.culture, scores};
+    GameCore::Player::Eras era{ages, 4};
     roster.manager.player_eras = &era;
-    score::Player score{.id = 4, .categories = {}};
-    score::Scoring scoring{score};
+    Score::Player score{.id = 4, .categories = {}};
+    GameCore::Player::Scoring scoring{score};
     active.scoring = &scoring;
     scoring.cached_turn = f.processor.turn;
     scoring.cached_score = 77;
@@ -158,13 +158,13 @@ void exercise() {
     f.game.lists.ever_alive = {0};
     f.game.grants = &f.grants;
     f.gameplay.Initialize(3017048674u);
-    f.grants.types = {{.hash = init::MakeHash("UNIT_TEST"), .base_moves = 2, .combat = 10}};
+    f.grants.types = {{.hash = GameCore::Utilities::MakeHash("UNIT_TEST"), .base_moves = 2, .combat = 10}};
     f.grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{.revealed = true}; };
     auto& player = f.grants.State(0);
-    unit_lifetime::Manager manager{f.cities};
-    congress::Player congress;
-    score::Player score{.id = 0};
-    auto stats = stats::Stats::Construct(player, congress);
+    GameCore::Unit::Manager manager{f.cities};
+    GameCore::Player::Congress congress;
+    Score::Player score{.id = 0};
+    auto stats = GameCore::Player::Stats::Construct(player, congress);
     stats.score = &score;
     player.statistics = &stats;
     CityTraining live{f.grants, stats, 0, 0, {1, 1}};
@@ -178,13 +178,13 @@ void exercise() {
     init::UnitManager units{player, training, promotions};
     player.unit_manager = &units;
     f.cities.center_district = 0;
-    f.cities.workers = [](found_city::Record& c) {
+    f.cities.workers = [](GameCore::City::Instance& c) {
         return WorkerInputs{.city = c.key, .yields = c.citizens.focus, .food_surplus_q8 = [] { return 0; }};
     };
     f.defs.districts = {{py::city_center}};
-    city_transfer::World transfers{f.cities};
+    CityTransfer::World transfers{f.cities};
     f.cities.transfers = &transfers;
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     host.units = &manager;
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
@@ -278,7 +278,7 @@ void exercise() {
         f.grants.State(1).religion).first->second;
     foreign.faith.entries = {{3,2}};
     foreign.faith.SetMajorityReligion(1);
-    religion::CityReligion* cities[]{&capital.faith, &other.faith, &foreign.faith};
+    GameCore::City::Religion* cities[]{&capital.faith, &other.faith, &foreign.faith};
     f.religions.ever_alive_cities = cities;
     f.religions.religions.Edit().push_back({.type=3, .founder=0, .beliefs={4,7}});
     run(L, R"(
@@ -306,20 +306,20 @@ void exercise() {
         assert(count == 1 and cities:GetCount() == 1)
     )");
     check(f.cities.players.at(0).Size() == 1 && f.game.players[0].city_order.size() == 1, "city roster");
-    namespace mod = c6::modifiers;
-    mod::events::Objects objects{f.cities, f.yields, {}};
-    mod::ModifierSystem modifiers;
+    namespace mod = Simulation::Modifiers;
+    mod::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::ModifierSystem modifiers;
     f.game.game_effects = &modifiers;
     host.objects = &objects;
     modifiers.SetNextModifierId(53);
-    auto definition = std::make_shared<mod::SimpleModifierDefinition>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->id = "unit_disabled";
     definition->type = 20;
     definition->owner_limit = 1;
     auto collection = std::make_shared<mod::CollectionFactory>();
     collection->type = 21;
     collection->create = [](const mod::Object& primary) {
-        auto list = std::make_shared<mod::Owner>();
+        auto list = std::make_shared<GameEffects::Collections::Owner>();
         list->Initialize(primary);
         return list;
     };
@@ -328,12 +328,12 @@ void exercise() {
     effect->create = [&](const mod::Definition&, const mod::Object& primary) {
         check(primary && primary == f.game.players[0].GetModifierObject(), "live player modifier owner");
         mod::Effect change;
-        const production_modifiers::PlayerUnitBuildDisabled disabled{0};
+        const GameEffects::Effects::PlayerUnitBuildDisabled disabled{0};
         change.apply = [disabled, &costs](const mod::Object&, int) { return disabled.Apply(costs); };
         change.remove = [disabled, &costs](const mod::Object&, int) { return disabled.Remove(costs); };
         return change;
     };
-    modifiers.GetLibrary().Register(20, std::make_shared<mod::DynamicModifierFactory>(
+    modifiers.GetLibrary().Register(20, std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
         mod::Resolve{}, collection, effect));
     modifiers.AddModifierDefinition(definition);
     run(L, R"(

@@ -4,11 +4,11 @@
 
 #include "GameCore/Map/Plot/Yields.hpp"
 
-namespace c6::initialization {
+namespace GameCore::Configuration::Map {
 
-struct MapConfiguration {
-    MapConfiguration();
-    void Initialize(plot_yield::PropertyMap&);
+struct Instance {
+    Instance();
+    void Initialize(Simulation::PlotYield::PropertyMap&);
     void Reset();
     void BindEntries();
     [[nodiscard]] bool HasScript() const;
@@ -22,12 +22,12 @@ struct MapConfiguration {
     void SetWorldBuilder(bool);
     [[nodiscard]] std::int32_t GetMapSize() const;
     [[nodiscard]] std::uint32_t GetRandomSeed() const;
-    [[nodiscard]] const plot_yield::PropertyMap& GetValues() const;
-    [[nodiscard]] plot_yield::PropertyMap& EditValues() { return *values; }
+    [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetValues() const;
+    [[nodiscard]] Simulation::PlotYield::PropertyMap& EditValues() { return *values; }
 
 private:
-    plot_yield::PropertyMap* parent = nullptr;
-    plot_yield::PropertyMap* values = nullptr;
+    Simulation::PlotYield::PropertyMap* parent = nullptr;
+    Simulation::PlotYield::PropertyMap* values = nullptr;
 
 public:
     bool IsRandomMapScript() const;
@@ -42,8 +42,12 @@ public:
     bool IsRandomMapSize() const;
 };
 
-struct Configuration;
-namespace map_configuration {
-[[nodiscard]] const MapConfiguration& GetInstance(const Configuration&);
-} // namespace map_configuration
-} // namespace c6::initialization
+} // namespace GameCore::Configuration::Map
+
+namespace GameCore::Configuration::Game { struct Instance; }
+
+namespace Simulation::Initialization {
+namespace MapConfiguration {
+[[nodiscard]] const GameCore::Configuration::Map::Instance& GetInstance(const GameCore::Configuration::Game::Instance&);
+} // namespace MapConfiguration
+} // namespace Simulation::Initialization

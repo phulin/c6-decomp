@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Unit_RockbandResult_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -16,7 +16,7 @@ void Unit_RockbandResult_XP2::SetName(const char* name) {
 // Linux XP2 RVA 0x221e770
 void Unit_RockbandResult_XP2::SetResultType(const char* resultType) {
     m_ResultType = resultType ? resultType : "";
-    m_ResultTypeHash = resultType ? c6::initialization::MakeHash(resultType) : 0;
+    m_ResultTypeHash = resultType ? GameCore::Utilities::MakeHash(resultType) : 0;
 }
 
 // Linux XP2 RVA 0x2277320

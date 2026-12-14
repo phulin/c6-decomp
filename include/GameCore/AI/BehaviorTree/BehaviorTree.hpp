@@ -21,7 +21,7 @@ public:
     unsigned GetControlId() const;
     unsigned GetTreeId() const;
     void ChangeOwnerName(const std::string& name);
-    void SetPresentValue(c6::FixedPointT<8> value);
+    void SetPresentValue(FixedPointT<8> value);
     void SetRecruitPriority(GameCore::AI::Control::ControlPriority priority);
     const GameCore::AI::GameModifierAnalysis & GetTrigger() const;
     void MarkForDestroy();
@@ -39,7 +39,7 @@ public:
     static void InitializeUpdateFunctions();
     // XP2 declaration 0x26b5c20
     // DWARF: static void SynchronizeDefinitions(FAutoVariableBase * nodeDefs);
-    static void SynchronizeDefinitions(::c6::FAutoVariableBase * nodeDefs);
+    static void SynchronizeDefinitions(::FAutoVariableBase * nodeDefs);
 
     ~BehaviorTree();
     void Uninitialize();
@@ -93,16 +93,16 @@ public:
     // XP2 declaration 0x26b8bb0
     static const char * DefaultLogFunction(const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE state, const GameCore::AI::BehaviorTree::BehaviorTree & currentTree, String::Basic & output);
 
-    c6::FixedPointT<8> GetPresentValue() const;
+    FixedPointT<8> GetPresentValue() const;
     void Activate();
     void SetAllowRecruiting(bool allow);
     bool IsInitialized() const;
     void MakeTemporary();
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::c6::FAutoArchive & GetAutoArchive();
+    ::FAutoArchive & GetAutoArchive();
 
     Manager& manager() const { return *m_treeManager; }
-    c6::FAutoArchiveClassContainer<BehaviorTree> m_syncArchive{*this, "BehaviorTree"};
+    FAutoArchiveClassContainer<BehaviorTree> m_syncArchive{*this, "BehaviorTree"};
     unsigned m_numNodes{};
     std::vector<NodeDefinition> m_definitions;
     std::vector<DecisionState> m_decisionStates;
@@ -111,7 +111,7 @@ public:
     bool m_isActive{}, m_isTemporary{}, m_markForDestroy{}, m_allowRecruiting{true}, m_actionsTaken{};
     unsigned m_controlId{UINT32_MAX}, m_treeId{UINT32_MAX};
     Control::ControlPriority m_requestPriority{-1}, m_recruitPriority{-1};
-    c6::FixedPointT<8> m_presentValue{};
+    FixedPointT<8> m_presentValue{};
     BehaviorTreeControlCallbacks m_callbacks{this};
     Manager* m_treeManager{};
     GameCore::Message::Handle m_onRequestUnitHandle;

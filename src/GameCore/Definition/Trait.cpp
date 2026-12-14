@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Trait.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -18,7 +18,7 @@ void Trait::SetName(const char* name) {
 // Linux XP2 RVA 0x221a200
 void Trait::SetTraitType(const char* traitType) {
     m_TraitType = traitType ? traitType : "";
-    m_TraitTypeHash = traitType ? c6::initialization::MakeHash(traitType) : 0;
+    m_TraitTypeHash = traitType ? GameCore::Utilities::MakeHash(traitType) : 0;
 }
 
 // Linux XP2 RVA 0x2272960

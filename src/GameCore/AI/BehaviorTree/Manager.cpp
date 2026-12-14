@@ -3,7 +3,7 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -11,7 +11,7 @@ int Manager::currentTurn() const { return m_player->game->GetCurrentGameTurn(); 
 
 int Manager::adjustTurns(int turns) const { return grants->AdjustForGameSpeed(turns); }
 
-using TreeSlots = c6::RecycledIDContainer<BehaviorTree>;
+using TreeSlots = RecycledIDContainer<BehaviorTree>;
 
 void Manager::recycle(unsigned slot) {
     if (m_behaviorTrees.erase(slot)) freeSlots.push_front(slot);
@@ -395,8 +395,8 @@ void Manager::InitializeLists() {
     auto& control = m_player->GetAiControlManager();
     connection = std::make_shared<int>();
     const std::weak_ptr<int> live = connection;
-    control.listeners.emplace_back(c6::AIControl::Listener{
-        [this, live](int priority, bool first, c6::Random&) {
+    control.listeners.emplace_back(GameCore::AI::Control::Manager::Listener{
+        [this, live](int priority, bool first, GameCore::Random&) {
             if (!live.expired()) DoTurnActivate(static_cast<Control::ControlPriority>(priority), first);
         }});
     control.update.emplace_back([this, live](int priority) {
@@ -605,7 +605,7 @@ BehaviorTree* Manager::CreateBehaviorTree(const std::string& treeName, const std
     */
     if (parentTree) return nullptr;
     const auto& actor = m_player->game->config.GetPlayerConfiguration(m_player->id);
-    if (actor.IsHuman() || (!actor.IsMinor() && actor.level != c6::initialization::barbarian)) return nullptr;
+    if (actor.IsHuman() || (!actor.IsMinor() && actor.level != Simulation::Initialization::barbarian)) return nullptr;
     if (freeSlots.empty()) TreeSlots::AddBlock(capacity, freeSlots);
     if (freeSlots.empty()) return nullptr;
     const unsigned slot = freeSlots.front();
@@ -643,19 +643,19 @@ void Manager::RemoveTree(unsigned id) {
 // Linux XP2 RVA 0x26e4c70
 BehaviorTree * Manager::FindById(unsigned id) {
     if (id == UINT32_MAX) return nullptr;
-    const auto it = m_behaviorTrees.find(c6::RecycledIDContainer<BehaviorTree>::Slot(id));
+    const auto it = m_behaviorTrees.find(RecycledIDContainer<BehaviorTree>::Slot(id));
     return it != m_behaviorTrees.end() && it->second.GetTreeId() == id ? &it->second : nullptr;
 }
 
 // Linux XP2 RVA 0x26e4cb0
 const BehaviorTree * Manager::FindById(unsigned id) const {
     if (id == UINT32_MAX) return nullptr;
-    const auto it = m_behaviorTrees.find(c6::RecycledIDContainer<BehaviorTree>::Slot(id));
+    const auto it = m_behaviorTrees.find(RecycledIDContainer<BehaviorTree>::Slot(id));
     return it != m_behaviorTrees.end() && it->second.GetTreeId() == id ? &it->second : nullptr;
 }
 
 // XP2 pending 0x26e4cf0
-::c6::FAutoArchive * Manager::CreateBehaviorTree(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+::FAutoArchive * Manager::CreateBehaviorTree(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x26e4cf0: push   r15
     0x26e4cf2: push   r14
@@ -707,7 +707,7 @@ const BehaviorTree * Manager::FindById(unsigned id) const {
 }
 
 // XP2 pending 0x26e4d90
-bool Manager::DestroyBehaviorTree(::c6::FAutoArchiveHeader & destroyArchive) {
+bool Manager::DestroyBehaviorTree(::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x26e4d90: push   r14
     0x26e4d92: push   rbx

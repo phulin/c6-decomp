@@ -1,6 +1,6 @@
 #include "GameCore/Stopwatch.hpp"
 
-namespace c6 {
+namespace GameCore {
 
 // Linux XP2 RVA 0x2d520f0
 Stopwatch::Stopwatch(Timer& clock, const char* text, std::uint32_t tag, const wchar_t* file,
@@ -32,22 +32,24 @@ void Stopwatch::End() {
 
 // Linux XP2 RVA 0x2b5cb20
 void Stopwatch::SetMessage(const char* value) { message = value; }
+
 // Linux XP2 RVA 0x2b5cb30
 void Stopwatch::SetData0(std::int32_t value) { data0 = value; }
+
 // Linux XP2 RVA 0x2d525a0
 double Stopwatch::GetDeltaInSeconds() const { return seconds; }
+
 // Linux XP2 RVA 0x2d525b0
 void Stopwatch::SetGlobalDisabled(bool value) { global_disabled = value; }
+
 // Linux XP2 RVA 0x2d525c0
 void Stopwatch::SetGlobalEnabled(bool value) { global_disabled = !value; }
+
 // Linux XP2 RVA 0x2d525e0
 bool Stopwatch::GetGlobalDisabled() { return global_disabled; }
+
 // Linux XP2 RVA 0x2d525f0
 bool Stopwatch::GetGlobalEnabled() { return !global_disabled; }
-
-} // namespace c6
-
-namespace c6 {
 
 // XP2 pending 0x2a0d780
 void Stopwatch::SetDisabled(bool bState) {
@@ -329,4 +331,4 @@ void Stopwatch::SetLoggingDepth(int iDepth) {
     ::xp2::unimplemented(0x2d52610);
 }
 
-} // namespace c6
+} // namespace GameCore

@@ -5,7 +5,8 @@
 #include <string>
 #include <vector>
 
-namespace c6::modifiers {
+namespace GameEffects {
+
 struct ArgumentDefinition {
     std::string name, value, type, extra, second_extra;
     ArgumentDefinition();
@@ -28,6 +29,10 @@ public:
     // XP2 declaration 0x24d0f70
     GameEffects::ArgumentDefinition & Assign(const GameEffects::ArgumentDefinition &);
 };
-using ModifierArguments = std::vector<ArgumentDefinition>;
 
-} // namespace c6::modifiers
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+using ModifierArguments = std::vector<GameEffects::ArgumentDefinition>;
+
+} // namespace Simulation::Modifiers

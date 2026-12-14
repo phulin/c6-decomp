@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <iosfwd>
 
-namespace c6 {
+namespace GameCore {
 
 class Random {
 public:
@@ -67,6 +67,10 @@ public:
 std::istream& operator>>(std::istream& input, Random& random);
 std::ostream& operator<<(std::ostream& output, const Random& random);
 
+} // namespace GameCore
+
+namespace Simulation {
+
 class ScopedRandom {
 public:
     std::uint32_t seed;
@@ -81,6 +85,6 @@ public:
 };
 
 // Read one command from its own line stream and update the selected random stream.
-void random_command(std::istream& input, std::ostream& output, std::array<Random, 4>& streams);
+void random_command(std::istream& input, std::ostream& output, std::array<GameCore::Random, 4>& streams);
 
-} // namespace c6
+} // namespace Simulation

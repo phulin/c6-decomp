@@ -10,10 +10,10 @@
 #include <set>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 using Hashes = DistrictStream::Hashes;
 using In = std::istream;
 using Out = std::ostream;
@@ -94,7 +94,7 @@ In& DistrictStream::ReadMirror(In& in, AdjacencyBonusMirror& row) const {
 
 // Appeal changes and the transient deletion flag are absent from this operator.
 // Linux XP2 RVA 0x291cd70
-Out& DistrictStream::WriteInstance(Out& out, const district_placement::Placed& site) const {
+Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed& site) const {
     const auto& d = site.work;
     Write(out, instance_version);
     Write(out, d.id);
@@ -107,7 +107,7 @@ Out& DistrictStream::WriteInstance(Out& out, const district_placement::Placed& s
     Write(out, site.defenses.attacks_remaining);
     Write(out, d.cost);
     Write(out, d.IsComplete());
-    message_stream::WriteProperties(out, d.GetDynamicProperties(), message_stream::PropertyKeys::empty_names);
+    MessageStream::WriteProperties(out, d.GetDynamicProperties(), MessageStream::PropertyKeys::empty_names);
     write_array(out, yields, site.yields.changes.values);
     write_array(out, yields, site.yields.base_changes.values);
     write_array(out, yields, site.yields.adjacency_percent.values);
@@ -128,7 +128,7 @@ Out& DistrictStream::WriteInstance(Out& out, const district_placement::Placed& s
 }
 
 namespace {
-void set_position(DistrictWork& d, const plot_yield::Rules& rules, DistrictStream::Position pos) {
+void set_position(DistrictWork& d, const GameCore::Map::Improvement::Yields& rules, DistrictStream::Position pos) {
     d.id = d.combat->id = pos.id;
     d.SetLocation(rules.map, pos.location.x, pos.location.y);
     d.archive_id = d.GetComponentID(rules).GetBits();
@@ -179,7 +179,7 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     Read(in, site.defenses.attacks_remaining);
     Read(in, d.cost);
     Read(in, d.state.complete);
-    message_stream::ReadProperties(in, d.EditDynamicProperties());
+    MessageStream::ReadProperties(in, d.EditDynamicProperties());
     read_array(in, yields, site.yields.changes.values);
     if (version >= 9) read_array(in, yields, site.yields.base_changes.values);
     read_array(in, yields, site.yields.adjacency_percent.values);
@@ -234,16 +234,16 @@ Out& DistrictStream::WriteContainer(Out& out) const {
 
 // Placement owns the objects. Destroy releases the player index and its slots.
 // Linux XP2 RVA 0x2ae4b70
-void DistrictStream::DestroyContainer(PlayerDistrictProduction& roster) {
+void DistrictStream::DestroyContainer(GameCore::Player::Districts& roster) {
     roster.Clear();
     roster.free_slots.clear();
     roster.slot_capacity = 0;
 }
 
 namespace {
-void link_roster(district_placement::World&, DistrictManager&, DistrictManager&, DistrictStream::Storage&);
+void link_roster(DistrictConstruction::World&, DistrictManager&, DistrictManager&, DistrictStream::Storage&);
 
-void unlink_plot(district_placement::World& world, const DistrictWork& work) {
+void unlink_plot(DistrictConstruction::World& world, const DistrictWork& work) {
     auto& builder = world.terrain.builder;
     auto& plot = builder.yields.plots.at(work.plot);
     if (plot.district == &work.state) plot.district = nullptr;
@@ -256,7 +256,7 @@ void unlink_plot(district_placement::World& world, const DistrictWork& work) {
 
 // The placement map is shared between players. Only this manager's indexed
 // nodes die with its blocks. Drop local borrowed views without gameplay removal.
-void release_placements(district_placement::World& world, DistrictManager& manager) {
+void release_placements(DistrictConstruction::World& world, DistrictManager& manager) {
     const auto owner = manager.GetPlayer().GetID();
     auto& builder = world.terrain.builder;
     auto& rules = builder.yields;
@@ -277,7 +277,7 @@ void release_placements(district_placement::World& world, DistrictManager& manag
 } // namespace
 
 // Linux XP2 RVA 0x2ae3240
-In& DistrictStream::ReadContainer(In& in, PlayerDistrictProduction& roster, Storage& storage) const {
+In& DistrictStream::ReadContainer(In& in, GameCore::Player::Districts& roster, Storage& storage) const {
     const bool live = &roster == &manager;
     if (live != (&storage == &world.placed))
         throw std::invalid_argument("district manager and placement storage differ");
@@ -337,10 +337,10 @@ In& DistrictStream::ReadContainer(In& in, PlayerDistrictProduction& roster, Stor
     for (Id plot : destinations)
         if (storage.contains(plot) && !previous.contains(plot))
             throw std::invalid_argument("district plot already occupied");
-    if (tag >= slot_count) roster.district_serial = recycled_stream::generation(in);
+    if (tag >= slot_count) roster.district_serial = RecycledStream::generation(in);
     std::vector<std::uint16_t> links;
     if (tag == container_version)
-        links = recycled_stream::links(in, used, count, roster.districts.size() + additions.size());
+        links = RecycledStream::links(in, used, count, roster.districts.size() + additions.size());
 
     auto& builder = world.terrain.builder;
     for (const auto& [work, pos] : retained) {
@@ -472,7 +472,7 @@ Out& DistrictStream::WriteDistricts(Out& out) const {
 namespace {
 // Rebuild the local cached views from the already-loaded city ID lists. The
 // native code can resolve these through its player container on each query.
-void link_roster(district_placement::World& world, DistrictManager& manager,
+void link_roster(DistrictConstruction::World& world, DistrictManager& manager,
                  DistrictManager& next, DistrictStream::Storage& storage) {
     auto& builder = world.terrain.builder;
     auto& rules = builder.yields;
@@ -500,7 +500,7 @@ void link_roster(district_placement::World& world, DistrictManager& manager,
             const auto hp = city->GetCombat().GetOuterDefenseHitPoints(defense, city->buildings);
             site.damage.outer_max = site.defenses.GetMaxDamage(Defense::outer, hp);
         }
-        site.state.defensible = district_placement::IsDefensible(work);
+        site.state.defensible = DistrictConstruction::IsDefensible(work);
     }
     auto cities = builder.game.players.find(owner);
     if (cities != builder.game.players.end()) {
@@ -605,4 +605,4 @@ In& DistrictStream::ReadDistricts(In& in) const {
     }
     return in;
 }
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

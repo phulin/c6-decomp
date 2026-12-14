@@ -57,7 +57,7 @@ bool BarbarianRecruiter::ChooseUnitsFrom(std::vector<Unit::Instance*>& available
 }
 
 // Linux XP2 RVA 0x26b3460
-BarbarianRecruiter::BarbarianRecruiter(const c6::BarbarianManager& barbarians, int tribe,
+BarbarianRecruiter::BarbarianRecruiter(const GameCore::Barbarian::Manager& barbarians, int tribe,
     unsigned melee, unsigned ranged, unsigned siege, unsigned support, Definition::BarbarianAttackForceReference def)
     : m_tribe(tribe), m_counts{melee, ranged, siege, support}, m_attackDef(def), manager(barbarians) {}
 

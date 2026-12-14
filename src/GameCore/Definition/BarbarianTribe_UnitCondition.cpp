@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianTribe_UnitCondition.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,19 +7,19 @@ namespace GameCore::Definition {
 void BarbarianTribe_UnitCondition::SetReplacesUnitType(const char* replacesUnitType) {
     if (replacesUnitType) m_ReplacesUnitType = replacesUnitType;
     else m_ReplacesUnitType.reset();
-    m_ReplacesUnitTypeHash = replacesUnitType ? c6::initialization::MakeHash(replacesUnitType) : 0;
+    m_ReplacesUnitTypeHash = replacesUnitType ? GameCore::Utilities::MakeHash(replacesUnitType) : 0;
 }
 
 // Linux XP2 RVA 0x21ead50
 void BarbarianTribe_UnitCondition::SetTribeType(const char* tribeType) {
     m_TribeType = tribeType ? tribeType : "";
-    m_TribeTypeHash = tribeType ? c6::initialization::MakeHash(tribeType) : 0;
+    m_TribeTypeHash = tribeType ? GameCore::Utilities::MakeHash(tribeType) : 0;
 }
 
 // Linux XP2 RVA 0x21ead90
 void BarbarianTribe_UnitCondition::SetUnitType(const char* unitType) {
     m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
+    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
 }
 
 // Linux XP2 RVA 0x2222cf0

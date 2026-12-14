@@ -12,16 +12,15 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Hash;
 using init::Id;
-using init::Player;
 using init::PlayerPart;
 using init::PlayerPropertyStream;
-using message_stream::Read;
-using message_stream::Write;
-using plot_yield::PropertyMap;
+using MessageStream::Read;
+using MessageStream::Write;
+using PlotYield::PropertyMap;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -41,13 +40,13 @@ std::string words(std::initializer_list<Hash> data) {
     return result;
 }
 
-struct Fixture : test::ConstructionFixture {
-    Player& player = game.players[0];
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Instance& player = game.players[0];
     std::set<const PropertyMap*> changes;
     PlayerPropertyStream codec{player};
     init::PlayerStream stream{config};
-    Player::Formations groups{0};
-    player_effects::Bonuses bonuses{player};
+    GameCore::Player::Instance::Formations groups{0};
+    PlayerEffects::Bonuses bonuses{player};
     std::vector<Id> goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     unsigned listeners = 0;
@@ -237,7 +236,7 @@ void properties() {
     check(children.size() == 2 && children.at(0).AsMap()->at(13).element_size == 1 &&
           children.at(1).AsMap()->at(14).flags == 0x20000000, "ordered list and empty string forms");
     std::ostringstream encoded;
-    message_stream::WriteProperties(encoded, map, message_stream::PropertyKeys::hashes);
+    MessageStream::WriteProperties(encoded, map, MessageStream::PropertyKeys::hashes);
     check(encoded.str() == list, "list and map flags survive a round trip");
     for (std::size_t n = 0; n < list.size(); ++n) {
         std::istringstream cut(list.substr(0, n));

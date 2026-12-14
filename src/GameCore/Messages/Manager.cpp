@@ -20,8 +20,8 @@
 #include <array>
 #include <stdexcept>
 
-namespace c6 {
-namespace wire = message_stream;
+namespace Simulation {
+namespace wire = MessageStream;
 
 namespace {
 // Linux XP2 RVA 0x20030c0
@@ -36,6 +36,10 @@ void WriteReason(std::ostream& out, std::uint32_t reason) { wire::Write(out, rea
 // Linux XP2 RVA 0x2d280b0
 void ReadReason(std::istream& in, std::uint32_t& reason) { wire::Read(in, reason); }
 } // namespace
+
+}
+
+namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d27a80
 PlayerTurnComplete::PlayerTurnComplete() noexcept : player(-1), reason(0xb6fa1284) {}
@@ -55,14 +59,14 @@ void PlayerTurnComplete::Init(std::int32_t id, std::uint32_t why) noexcept {
 
 // Linux XP2 RVA 0x2d28000
 void PlayerTurnComplete::PutInBufferBody(std::ostream& out) const {
-    WritePlayer(out, player);
-    WriteReason(out, reason);
+    Simulation::WritePlayer(out, player);
+    Simulation::WriteReason(out, reason);
 }
 
 // Linux XP2 RVA 0x2d28030
 void PlayerTurnComplete::SetFromBufferBody(std::istream& in) {
-    ReadPlayer(in, player);
-    ReadReason(in, reason);
+    Simulation::ReadPlayer(in, player);
+    Simulation::ReadReason(in, reason);
 }
 
 // Linux XP2 RVA 0x2d28080
@@ -83,10 +87,10 @@ GameTurnComplete::GameTurnComplete() noexcept : player(-1) {}
 void GameTurnComplete::Init(std::int32_t id) noexcept { player = id; }
 
 // Linux XP2 RVA 0x2d23310
-void GameTurnComplete::PutInBufferBody(std::ostream& out) const { WritePlayer(out, player); }
+void GameTurnComplete::PutInBufferBody(std::ostream& out) const { Simulation::WritePlayer(out, player); }
 
 // Linux XP2 RVA 0x2d23320
-void GameTurnComplete::SetFromBufferBody(std::istream& in) { ReadPlayer(in, player); }
+void GameTurnComplete::SetFromBufferBody(std::istream& in) { Simulation::ReadPlayer(in, player); }
 
 // Linux XP2 RVA 0x2d23350
 std::string_view GameTurnComplete::GetInstanceName() { return name; }
@@ -97,10 +101,10 @@ std::unique_ptr<GameTurnComplete> GameTurnComplete::CreateMessage() {
 }
 
 // Linux XP2 RVA 0x2d28470
-void PlayerTurnUnready::PutInBufferBody(std::ostream& out) const { WritePlayer(out, player); }
+void PlayerTurnUnready::PutInBufferBody(std::ostream& out) const { Simulation::WritePlayer(out, player); }
 
 // Linux XP2 RVA 0x2d28480
-void PlayerTurnUnready::SetFromBufferBody(std::istream& in) { ReadPlayer(in, player); }
+void PlayerTurnUnready::SetFromBufferBody(std::istream& in) { Simulation::ReadPlayer(in, player); }
 
 // Linux XP2 RVA 0x2d284b0
 std::string_view PlayerTurnUnready::GetInstanceName() { return "PlayerTurnUnready"; }
@@ -109,9 +113,10 @@ std::string_view PlayerTurnUnready::GetInstanceName() { return "PlayerTurnUnread
 std::unique_ptr<PlayerTurnUnready> PlayerTurnUnready::CreateMessage() {
     return std::make_unique<PlayerTurnUnready>();
 }
-} // namespace c6
 
-namespace c6::messages {
+} // namespace GameCore::Messages
+
+namespace Simulation::Messages {
 
 // Linux XP2 RVA 0x281b720
 bool PauseState::IsPaused() const { return paused; }
@@ -122,6 +127,10 @@ void PauseState::SetPaused(bool value) {
     if (changed) changed(0x562fd140, value);
 }
 
+}
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d230d0
 GamePaused::GamePaused() : paused(false) {}
 
@@ -129,15 +138,15 @@ GamePaused::GamePaused() : paused(false) {}
 GamePaused::GamePaused(bool value) : paused(value) {}
 
 // Linux XP2 RVA 0x2d23140
-void GamePaused::Execute(PauseState& state) const {
+void GamePaused::Execute(Simulation::Messages::PauseState& state) const {
     if (state.IsPaused() != paused) state.SetPaused(paused);
 }
 
 // Linux XP2 RVA 0x2d23170
-void GamePaused::PutInBufferBody(std::ostream& out) const { wire::Write(out, paused); }
+void GamePaused::PutInBufferBody(std::ostream& out) const { Simulation::MessageStream::Write(out, paused); }
 
 // Linux XP2 RVA 0x2d23180
-void GamePaused::SetFromBufferBody(std::istream& in) { wire::Read(in, paused); }
+void GamePaused::SetFromBufferBody(std::istream& in) { Simulation::MessageStream::Read(in, paused); }
 
 // Linux XP2 RVA 0x2d231b0
 std::string_view GamePaused::GetInstanceName() { return "GamePaused"; }
@@ -152,21 +161,21 @@ bool GamePaused::GetUnreadiesTurn() const { return false; }
 PlayerRetire::PlayerRetire() : player(-1) {}
 
 // Linux XP2 RVA 0x2d26fe0
-PlayerRetire::PlayerRetire(Id id) : player(id) {}
+PlayerRetire::PlayerRetire(Simulation::Messages::Id id) : player(id) {}
 
 // Linux XP2 RVA 0x2d27020
-void PlayerRetire::Init(Id id) { player = id; }
+void PlayerRetire::Init(Simulation::Messages::Id id) { player = id; }
 
 // Linux XP2 RVA 0x2d27030
-void PlayerRetire::Execute(victory::VictoryManager& manager) const {
-    if (Hash(player) < 64) manager.RetirePlayer(player);
+void PlayerRetire::Execute(GameCore::Game::VictoryManager& manager) const {
+    if (Simulation::Messages::Hash(player) < 64) manager.RetirePlayer(player);
 }
 
 // Linux XP2 RVA 0x2d27060
-void PlayerRetire::PutInBufferBody(std::ostream& out) const { WritePlayer(out, player); }
+void PlayerRetire::PutInBufferBody(std::ostream& out) const { Simulation::WritePlayer(out, player); }
 
 // Linux XP2 RVA 0x2d27070
-void PlayerRetire::SetFromBufferBody(std::istream& in) { ReadPlayer(in, player); }
+void PlayerRetire::SetFromBufferBody(std::istream& in) { Simulation::ReadPlayer(in, player); }
 
 // Linux XP2 RVA 0x2d270a0
 std::string_view PlayerRetire::GetInstanceName() { return "PlayerRetire"; }
@@ -181,20 +190,20 @@ bool PlayerRetire::GetUnreadiesTurn() const { return false; }
 GameUpdate::GameUpdate() = default;
 
 // Linux XP2 RVA 0x2d23400
-GameUpdate::GameUpdate(Id id, bool allow_advance, Hash updates) {
+GameUpdate::GameUpdate(Simulation::Messages::Id id, bool allow_advance, Simulation::Messages::Hash updates) {
     Init(id, allow_advance, updates);
 }
 
 // Linux XP2 RVA 0x2d23450
-void GameUpdate::Init(Id id, bool allow_advance, Hash updates) {
+void GameUpdate::Init(Simulation::Messages::Id id, bool allow_advance, Simulation::Messages::Hash updates) {
     player = id;
     count = std::max(1u, updates);
     force = allow_advance;
 }
 
 // Linux XP2 RVA 0x2d23470
-void GameUpdate::Execute(Processor& processor, TurnEffects& effects,
-                         const std::function<void(Hash)>& notify) const {
+void GameUpdate::Execute(GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects,
+                         const std::function<void(Simulation::Messages::Hash)>& notify) const {
     if (!processor.NeedsTurnAdvance() || force)
         for (auto n = count; n; --n) processor.GameUpdate(effects);
     if (notify) notify(0xb186b9fb);
@@ -202,16 +211,16 @@ void GameUpdate::Execute(Processor& processor, TurnEffects& effects,
 
 // Linux XP2 RVA 0x2d236b0
 void GameUpdate::PutInBufferBody(std::ostream& out) const {
-    wire::Write(out, player);
-    wire::Write(out, count);
-    wire::Write(out, force);
+    Simulation::MessageStream::Write(out, player);
+    Simulation::MessageStream::Write(out, count);
+    Simulation::MessageStream::Write(out, force);
 }
 
 // Linux XP2 RVA 0x2d236f0
 void GameUpdate::SetFromBufferBody(std::istream& in) {
-    wire::Read(in, player);
-    wire::Read(in, count);
-    wire::Read(in, force);
+    Simulation::MessageStream::Read(in, player);
+    Simulation::MessageStream::Read(in, count);
+    Simulation::MessageStream::Read(in, force);
 }
 
 // Linux XP2 RVA 0x2d23760
@@ -227,12 +236,12 @@ bool GameUpdate::GetUnreadiesTurn() const { return false; }
 PlayerSwap::PlayerSwap() = default;
 
 // Linux XP2 RVA 0x2d277b0
-PlayerSwap::PlayerSwap(Id player, Id other)
+PlayerSwap::PlayerSwap(Simulation::Messages::Id player, Simulation::Messages::Id other)
     : player(player), other(other) {}
 
 // Linux XP2 RVA 0x2d277f0
-void PlayerSwap::Execute(Session& session) const {
-    if (Hash(player) >= 64 || Hash(other) >= 64) return;
+void PlayerSwap::Execute(Simulation::Messages::Session& session) const {
+    if (Simulation::Messages::Hash(player) >= 64 || Simulation::Messages::Hash(other) >= 64) return;
     auto& slots = session.turns.slot_status;
     const auto first = slots[player], second = slots[other];
     if (first == 4 && second != 4 && second != 3) {
@@ -256,14 +265,14 @@ void PlayerSwap::Execute(Session& session) const {
 
 // Linux XP2 RVA 0x2d27980
 void PlayerSwap::PutInBufferBody(std::ostream& out) const {
-    WritePlayer(out, player);
-    WritePlayer(out, other);
+    Simulation::WritePlayer(out, player);
+    Simulation::WritePlayer(out, other);
 }
 
 // Linux XP2 RVA 0x2d279b0
 void PlayerSwap::SetFromBufferBody(std::istream& in) {
-    ReadPlayer(in, player);
-    ReadPlayer(in, other);
+    Simulation::ReadPlayer(in, player);
+    Simulation::ReadPlayer(in, other);
 }
 
 // Linux XP2 RVA 0x2d27a00
@@ -279,32 +288,32 @@ bool PlayerSwap::GetUnreadiesTurn() const { return false; }
 PlayerSnapshotStatus::PlayerSnapshotStatus() = default;
 
 // Linux XP2 RVA 0x2d27160
-PlayerSnapshotStatus::PlayerSnapshotStatus(Id player, bool active, Id snapshot, bool flag)
+PlayerSnapshotStatus::PlayerSnapshotStatus(Simulation::Messages::Id player, bool active, Simulation::Messages::Id snapshot, bool flag)
     : player(player), active(active), snapshot(snapshot), flag(flag) {}
 
 // Linux XP2 RVA 0x2d271c0
-void PlayerSnapshotStatus::Execute(Session& session) const {
-    if (Hash(player) >= 64 || !session.turns.network_multiplayer) return;
-    if (active && Hash(snapshot) > 2) return;
+void PlayerSnapshotStatus::Execute(Simulation::Messages::Session& session) const {
+    if (Simulation::Messages::Hash(player) >= 64 || !session.turns.network_multiplayer) return;
+    if (active && Simulation::Messages::Hash(snapshot) > 2) return;
     if (player == session.turns.local_player || !session.notify) return;
-    const Hash type = !active ? 0x32adab1e : snapshot == 1 ? 0x8578b1f0 : 0x15d8627a;
+    const Simulation::Messages::Hash type = !active ? 0x32adab1e : snapshot == 1 ? 0x8578b1f0 : 0x15d8627a;
     session.notify(type, player);
 }
 
 // Linux XP2 RVA 0x2d275e0
 void PlayerSnapshotStatus::PutInBufferBody(std::ostream& out) const {
-    WritePlayer(out, player);
-    wire::Write(out, snapshot);
-    wire::Write(out, active);
-    wire::Write(out, flag);
+    Simulation::WritePlayer(out, player);
+    Simulation::MessageStream::Write(out, snapshot);
+    Simulation::MessageStream::Write(out, active);
+    Simulation::MessageStream::Write(out, flag);
 }
 
 // Linux XP2 RVA 0x2d27630
 void PlayerSnapshotStatus::SetFromBufferBody(std::istream& in) {
-    ReadPlayer(in, player);
-    wire::Read(in, snapshot);
-    wire::Read(in, active);
-    wire::Read(in, flag);
+    Simulation::ReadPlayer(in, player);
+    Simulation::MessageStream::Read(in, snapshot);
+    Simulation::MessageStream::Read(in, active);
+    Simulation::MessageStream::Read(in, flag);
 }
 
 // Linux XP2 RVA 0x2d276b0
@@ -320,12 +329,12 @@ bool PlayerSnapshotStatus::GetUnreadiesTurn() const { return false; }
 PlayerConnectionChange::PlayerConnectionChange() = default;
 
 // Linux XP2 RVA 0x2d26530
-PlayerConnectionChange::PlayerConnectionChange(Id player, bool connected, bool flag)
+PlayerConnectionChange::PlayerConnectionChange(Simulation::Messages::Id player, bool connected, bool flag)
     : player(player), connected(connected), flag(flag) {}
 
 // Linux XP2 RVA 0x2d26580
-void PlayerConnectionChange::Execute(Session& session) const {
-    if (Hash(player) >= 64) return;
+void PlayerConnectionChange::Execute(Simulation::Messages::Session& session) const {
+    if (Simulation::Messages::Hash(player) >= 64) return;
     auto& status = session.turns.slot_status[player];
     if (connected) {
         if (status != 4) {
@@ -345,22 +354,22 @@ void PlayerConnectionChange::Execute(Session& session) const {
 }
 
 // Linux XP2 RVA 0x2d26ac0
-void PlayerConnectionChange::TriggerAIUpdate(Session& session) const {
+void PlayerConnectionChange::TriggerAIUpdate(Simulation::Messages::Session& session) const {
     if (!session.turns.IsNewTurn()) session.turns.GameUpdate(session.effects);
 }
 
 // Linux XP2 RVA 0x2d26ae0
 void PlayerConnectionChange::PutInBufferBody(std::ostream& out) const {
-    WritePlayer(out, player);
-    wire::Write(out, connected);
-    wire::Write(out, flag);
+    Simulation::WritePlayer(out, player);
+    Simulation::MessageStream::Write(out, connected);
+    Simulation::MessageStream::Write(out, flag);
 }
 
 // Linux XP2 RVA 0x2d26b20
 void PlayerConnectionChange::SetFromBufferBody(std::istream& in) {
-    ReadPlayer(in, player);
-    wire::Read(in, connected);
-    wire::Read(in, flag);
+    Simulation::ReadPlayer(in, player);
+    Simulation::MessageStream::Read(in, connected);
+    Simulation::MessageStream::Read(in, flag);
 }
 
 // Linux XP2 RVA 0x2d26b90
@@ -373,10 +382,10 @@ std::unique_ptr<PlayerConnectionChange> PlayerConnectionChange::CreateMessage() 
 bool PlayerConnectionChange::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d21360
-BaseMessage::BaseMessage(Hash type, std::string_view text) : hash(type), name(text) {}
+BaseMessage::BaseMessage(Simulation::Messages::Hash type, std::string_view text) : hash(type), name(text) {}
 
 // Linux XP2 RVA 0x2d25040
-Hash BaseMessage::GetHash() const { return hash; }
+Simulation::Messages::Hash BaseMessage::GetHash() const { return hash; }
 
 // Linux XP2 RVA 0x2d25ba0
 MessageEntry::MessageEntry() = default;
@@ -384,29 +393,33 @@ MessageEntry::MessageEntry() = default;
 // Linux XP2 RVA 0x2d26300
 MessageEntry::MessageEntry(const MessageEntry&) = default;
 
+} // namespace GameCore::Messages
+
+namespace Simulation::Messages {
+
 // Linux XP2 RVA 0x2d23910
 void Manager::Initialize() {
     Uninitialize();
-    RegisterMessage(PlayerRetire{});
-    RegisterMessage(PlayerTurnComplete{});
-    RegisterMessage(GameTurnComplete{});
-    RegisterMessage(PlayerTurnUnready{});
-    RegisterMessage(skip_turn::UnitOperation{});
-    RegisterMessage(unit_commands::UnitCommand{});
-    RegisterMessage(city_operations::Message{});
-    RegisterMessage(city_command_requests::Message{});
-    RegisterMessage(player_operations::Message{});
-    RegisterMessage(civics_commands::Message{});
-    RegisterMessage(DiplomacyStatement{});
-    RegisterMessage(DiplomacySession{});
-    RegisterMessage(DiplomacyAction{});
-    empty_deals = std::make_shared<deals::Context>();
-    RegisterMessage(deal_messages::DiplomacyDeal{*empty_deals}, *empty_deals);
-    RegisterMessage(PlayerConnectionChange{});
-    RegisterMessage(PlayerSwap{});
-    RegisterMessage(PlayerSnapshotStatus{});
-    RegisterMessage(GameUpdate{});
-    RegisterMessage(GamePaused{});
+    RegisterMessage(GameCore::Messages::PlayerRetire{});
+    RegisterMessage(GameCore::Messages::PlayerTurnComplete{});
+    RegisterMessage(GameCore::Messages::GameTurnComplete{});
+    RegisterMessage(GameCore::Messages::PlayerTurnUnready{});
+    RegisterMessage(GameCore::Messages::UnitOperation{});
+    RegisterMessage(GameCore::Messages::UnitCommand{});
+    RegisterMessage(GameCore::Messages::CityOperation{});
+    RegisterMessage(GameCore::Messages::CityCommand{});
+    RegisterMessage(GameCore::Messages::PlayerOperation{});
+    RegisterMessage(GameCore::Messages::CivicsCommand{});
+    RegisterMessage(GameCore::Messages::DiplomacyStatement{});
+    RegisterMessage(GameCore::Messages::DiplomacySession{});
+    RegisterMessage(GameCore::Messages::DiplomacyAction{});
+    empty_deals = std::make_shared<Deals::Context>();
+    RegisterMessage(GameCore::Messages::DiplomacyDeal{*empty_deals}, *empty_deals);
+    RegisterMessage(GameCore::Messages::PlayerConnectionChange{});
+    RegisterMessage(GameCore::Messages::PlayerSwap{});
+    RegisterMessage(GameCore::Messages::PlayerSnapshotStatus{});
+    RegisterMessage(GameCore::Messages::GameUpdate{});
+    RegisterMessage(GameCore::Messages::GamePaused{});
 }
 
 // Linux XP2 RVA 0x2d23c80
@@ -421,8 +434,8 @@ void Manager::Uninitialize() {
 
 // A deal carries a reference to its rules and players. The game supplies
 // this context after setup, before any packets can be delivered.
-deal_messages::DiplomacyDeal& Manager::DealMessage(deals::Context& context) {
-    using Deal = deal_messages::DiplomacyDeal;
+GameCore::Messages::DiplomacyDeal& Manager::DealMessage(Deals::Context& context) {
+    using Deal = GameCore::Messages::DiplomacyDeal;
     auto& slot = handlers.at(Deal::type);
     if (&GetMessage<Deal>(Deal::type).proposal.context != &context) {
         slot = {std::shared_ptr<Deal>(Deal::CreateMessage(context)), {}};
@@ -524,7 +537,7 @@ bool Manager::WriteRecordQueueHeader(std::ostream& out) {
 }
 
 // Linux XP2 RVA 0x2d24bf0
-void WriteRecordQueueEntry(std::ostream& out, const MessageEntry& entry) {
+void WriteRecordQueueEntry(std::ostream& out, const GameCore::Messages::MessageEntry& entry) {
     wire::Write(out, entry.sender);
     wire::Write(out, entry.extra);
     wire::Write(out, Hash(entry.bytes.size()));
@@ -555,7 +568,7 @@ bool Manager::ReadRecordQueue(std::istream& in) {
     wire::Read(in, count);
     const bool to_end = count == UINT32_MAX;
     while (to_end ? in.peek() != std::char_traits<char>::eof() : count != 0) {
-        MessageEntry entry;
+        GameCore::Messages::MessageEntry entry;
         Hash size;
         wire::Read(in, entry.sender);
         wire::Read(in, entry.extra);
@@ -588,50 +601,50 @@ void Manager::Bind(Hash type, Receiver receiver) {
 
 namespace {
 struct CityCommandReader {
-    const CityCommandRegistry& registry;
-    void SetFromBufferBody(std::istream& in, city_command_requests::Message& message) const {
+    const GameCore::City::Commands::Manager& registry;
+    void SetFromBufferBody(std::istream& in, GameCore::Messages::CityCommand& message) const {
         message.SetFromBufferBody(in, registry);
     }
 };
 } // namespace
 
-void Manager::BindTurns(Processor& turns, TurnEffects& effects, std::function<bool()> paused) {
-    BindMessage<PlayerTurnComplete>(PlayerTurnComplete::type, Codec{}, [&turns, &effects, paused](const auto& command) {
+void Manager::BindTurns(GameCore::Phase::Processor& turns, TurnEffects& effects, std::function<bool()> paused) {
+    BindMessage<GameCore::Messages::PlayerTurnComplete>(GameCore::Messages::PlayerTurnComplete::type, Codec{}, [&turns, &effects, paused](const auto& command) {
         command.Execute(turns, paused && paused(), effects);
     });
-    BindMessage<PlayerTurnUnready>(PlayerTurnUnready::type, Codec{}, [&turns, &effects](const auto& command) {
+    BindMessage<GameCore::Messages::PlayerTurnUnready>(GameCore::Messages::PlayerTurnUnready::type, Codec{}, [&turns, &effects](const auto& command) {
         command.Execute(turns, effects);
     });
-    BindMessage<GameTurnComplete>(GameTurnComplete::type, Codec{}, [&turns, &effects](const auto& command) {
+    BindMessage<GameCore::Messages::GameTurnComplete>(GameCore::Messages::GameTurnComplete::type, Codec{}, [&turns, &effects](const auto& command) {
         command.Execute(turns, effects);
     });
-    BindMessage<GameUpdate>(GameUpdate::type, Codec{}, [this, &turns, &effects](const auto& command) {
+    BindMessage<GameCore::Messages::GameUpdate>(GameCore::Messages::GameUpdate::type, Codec{}, [this, &turns, &effects](const auto& command) {
         command.Execute(turns, effects, signal);
     });
 }
 
-void Manager::BindUnitOperations(const unit_operations::Cache& cache, std::function<bool(Id)> valid_owner) {
-    BindMessage<skip_turn::UnitOperation>(0x8c0f3f36, unit_operations::Codec{cache.registry},
+void Manager::BindUnitOperations(const UnitOperations::Cache& cache, std::function<bool(Id)> valid_owner) {
+    BindMessage<GameCore::Messages::UnitOperation>(0x8c0f3f36, UnitOperations::Codec{cache.registry},
         [&cache, valid_owner](const auto& command) { command.Execute(valid_owner, cache.find); });
 }
 
-void Manager::BindUnitCommands(const unit_commands::Codec& codec, const unit_commands::Cache& cache) {
-    BindMessage<unit_commands::UnitCommand>(0x493830af, codec,
+void Manager::BindUnitCommands(const UnitCommands::Codec& codec, const GameCore::Cache::Unit::Manager& cache) {
+    BindMessage<GameCore::Messages::UnitCommand>(0x493830af, codec,
         [&cache](const auto& command) { command.Execute(cache); });
 }
 
-void Manager::BindCityOperations(const city_operations::Codec& codec,
-                                 const city_operations::Cache& cache) {
-    BindMessage<city_operations::Message>(0x7ce9adc2, codec,
+void Manager::BindCityOperations(const CityOperations::Codec& codec,
+                                 const CityOperations::Cache& cache) {
+    BindMessage<GameCore::Messages::CityOperation>(0x7ce9adc2, codec,
         [&cache](const auto& command) { command.Execute(cache); });
 }
 
-void Manager::BindCityCommands(const city_command_requests::World& world) {
-    BindMessage<city_command_requests::Message>(city_command_requests::Message::type, CityCommandReader{world.handlers},
+void Manager::BindCityCommands(const CityCommandRequests::World& world) {
+    BindMessage<GameCore::Messages::CityCommand>(GameCore::Messages::CityCommand::type, CityCommandReader{world.handlers},
         [&world](const auto& command) { command.Execute(world); });
 }
-void Manager::BindPlayerOperations(std::function<const player_operations::Manager*(Id)> find) {
-    BindMessage<player_operations::Message>(player_operations::Message::type, Codec{}, [find = std::move(find)](const auto& command) {
+void Manager::BindPlayerOperations(std::function<const PlayerOperations::Manager*(Id)> find) {
+    BindMessage<GameCore::Messages::PlayerOperation>(GameCore::Messages::PlayerOperation::type, Codec{}, [find = std::move(find)](const auto& command) {
         if (Hash(command.owner) >= 64) return;
         if (auto* player = find(command.owner)) command.Execute(*player);
     });
@@ -639,37 +652,41 @@ void Manager::BindPlayerOperations(std::function<const player_operations::Manage
 
 void Manager::BindSession(Session& session) {
     const auto execute = [&session](const auto& command) { command.Execute(session); };
-    BindMessage<PlayerConnectionChange>(PlayerConnectionChange::type, Codec{}, execute);
-    BindMessage<PlayerSwap>(PlayerSwap::type, Codec{}, execute);
-    BindMessage<PlayerSnapshotStatus>(PlayerSnapshotStatus::type, Codec{}, execute);
+    BindMessage<GameCore::Messages::PlayerConnectionChange>(GameCore::Messages::PlayerConnectionChange::type, Codec{}, execute);
+    BindMessage<GameCore::Messages::PlayerSwap>(GameCore::Messages::PlayerSwap::type, Codec{}, execute);
+    BindMessage<GameCore::Messages::PlayerSnapshotStatus>(GameCore::Messages::PlayerSnapshotStatus::type, Codec{}, execute);
 }
 
 void Manager::BindPause(PauseState& state) {
-    BindMessage<GamePaused>(GamePaused::type, Codec{}, [&state](const auto& command) { command.Execute(state); });
+    BindMessage<GameCore::Messages::GamePaused>(GameCore::Messages::GamePaused::type, Codec{}, [&state](const auto& command) { command.Execute(state); });
 }
 
-void Manager::BindRetirement(victory::VictoryManager& victory) {
-    BindMessage<PlayerRetire>(PlayerRetire::type, Codec{}, [&victory](const auto& command) { command.Execute(victory); });
+void Manager::BindRetirement(GameCore::Game::VictoryManager& victory) {
+    BindMessage<GameCore::Messages::PlayerRetire>(GameCore::Messages::PlayerRetire::type, Codec{}, [&victory](const auto& command) { command.Execute(victory); });
 }
 
-bool Context::PlayerDecisionReady(Id player) const {
+}
+
+namespace GameCore::Exports {
+
+bool Context::PlayerDecisionReady(Simulation::Messages::Id player) const {
     const bool pending = HasPendingMessages();
     return turns.PlayerDecisionReady(player, pending, turns.IsAiProcessing(effects));
 }
 
-bool Context::RequestEndTurnIfReady(Id player) {
+bool Context::RequestEndTurnIfReady(Simulation::Messages::Id player) {
     if (!PlayerDecisionReady(player) || IsWorldBuilderActive()) return false;
-    RequestAction(action::end_turn, player);
+    RequestAction(Simulation::Messages::Action::end_turn, player);
     return true;
 }
 
 // Linux XP2 RVA 0x2c7d310
-void Context::ReceiveMessage(Id sender, std::istream& in) {
+void Context::ReceiveMessage(Simulation::Messages::Id sender, std::istream& in) {
     manager.ReceiveMessage(sender, in);
 }
 
 // Linux XP2 RVA 0x2c7d320
-void Context::QueueMessage(Id sender, std::string_view bytes) {
+void Context::QueueMessage(Simulation::Messages::Id sender, std::string_view bytes) {
     manager.QueueMessage(sender, bytes);
 }
 
@@ -713,9 +730,13 @@ bool Context::Update(bool skip) {
     return false;
 }
 
+} // namespace GameCore::Exports
+
+namespace Simulation::Messages {
+
 namespace {
 // The host models char arrays as strings or as bytes with an embedded NUL.
-std::string action_text(const player_operations::Value& value) {
+std::string action_text(const PlayerOperations::Value& value) {
     if (auto* text = std::get_if<std::string>(&value)) return text->c_str();
     if (auto* bytes = std::get_if<std::vector<std::uint8_t>>(&value))
         return {bytes->begin(), std::ranges::find(*bytes, 0)};
@@ -724,101 +745,105 @@ std::string action_text(const player_operations::Value& value) {
 } // namespace
 
 // Linux XP2 RVA 0x2d57dc0
-Hash GetNumberOrHash(const player_operations::Value* value) {
+Hash GetNumberOrHash(const PlayerOperations::Value* value) {
     if (!value) return 0;
     if (auto number = std::get_if<Hash>(value)) return *number;
     const auto text = action_text(*value);
-    return text.empty() ? 0 : initialization::MakeHash(text.c_str());
+    return text.empty() ? 0 : GameCore::Utilities::MakeHash(text.c_str());
 }
 
 // Linux XP2 RVA 0x2d5e250
-bool IsWorldBuilderActive(const initialization::Configuration* config) noexcept {
+bool IsWorldBuilderActive(const GameCore::Configuration::Game::Instance* config) noexcept {
     return config && config->IsWorldBuilderEditor();
 }
+
+}
+
+namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c7d420
 bool Context::IsWorldBuilderActive() const noexcept {
     const auto* config = effects.autoplay_effects.config;
-    return config ? messages::IsWorldBuilderActive(config) : world_builder;
+    return config ? Simulation::Messages::IsWorldBuilderActive(config) : world_builder;
 }
 
 // Linux XP2 RVA 0x2c7d490
-void Context::RequestAction(Hash type, Id player) { RequestAction(type, player, {}); }
+void Context::RequestAction(Simulation::Messages::Hash type, Simulation::Messages::Id player) { RequestAction(type, player, {}); }
 
 // Linux XP2 RVA 0x2c7d4f0
-void Context::RequestAction(Hash type, Id player, const player_operations::Parameters& parameters) {
+void Context::RequestAction(Simulation::Messages::Hash type, Simulation::Messages::Id player, const Simulation::PlayerOperations::Parameters& parameters) {
     if (IsWorldBuilderActive()) return;
-    const Id supplied = player;
+    const Simulation::Messages::Id supplied = player;
     if (player == -1) player = turns.local_player;
-    const auto number = [&](Hash key, Hash fallback = 0) {
+    const auto number = [&](Simulation::Messages::Hash key, Simulation::Messages::Hash fallback = 0) {
         const auto entry = parameters.find(key);
         if (entry == parameters.end()) return fallback;
-        if (auto value = std::get_if<Hash>(&entry->second)) return *value;
-        return Hash{0}; // Array variants convert to zero, even when a default is nonzero.
+        if (auto value = std::get_if<Simulation::Messages::Hash>(&entry->second)) return *value;
+        return Simulation::Messages::Hash{0}; // Array variants convert to zero, even when a default is nonzero.
     };
     switch (type) {
-    case action::end_turn: {
-        const auto entry = parameters.find(action::subtype);
-        const auto reason = entry == parameters.end() ? 0xb6fa1284u : GetNumberOrHash(&entry->second);
-        BroadcastMessage(PlayerTurnComplete{player, reason});
+    case Simulation::Messages::Action::end_turn: {
+        const auto entry = parameters.find(Simulation::Messages::Action::subtype);
+        const auto reason = entry == parameters.end() ? 0xb6fa1284u : Simulation::Messages::GetNumberOrHash(&entry->second);
+        BroadcastMessage(GameCore::Messages::PlayerTurnComplete{player, reason});
         break;
     }
-    case action::unready:
+    case Simulation::Messages::Action::unready:
         if (turns.RequestTurnUnready(player, 0xd60b7e54, effects))
-            BroadcastMessage(PlayerTurnUnready{player});
+            BroadcastMessage(GameCore::Messages::PlayerTurnUnready{player});
         break;
-    case action::retire:
-        BroadcastMessage(PlayerRetire{player});
+    case Simulation::Messages::Action::retire:
+        BroadcastMessage(GameCore::Messages::PlayerRetire{player});
         break;
-    case action::pause:
-        BroadcastMessage(GamePaused{bool(number(action::paused))});
+    case Simulation::Messages::Action::pause:
+        BroadcastMessage(GameCore::Messages::GamePaused{bool(number(Simulation::Messages::Action::paused))});
         break;
-    case action::update:
-        BroadcastMessage(GameUpdate{player, bool(number(action::force)), number(action::count, 1)});
+    case Simulation::Messages::Action::update:
+        BroadcastMessage(GameCore::Messages::GameUpdate{player, bool(number(Simulation::Messages::Action::force)), number(Simulation::Messages::Action::count, 1)});
         break;
-    case action::swap:
-        BroadcastMessage(PlayerSwap{player, Id(number(action::other_player, -1))});
+    case Simulation::Messages::Action::swap:
+        BroadcastMessage(GameCore::Messages::PlayerSwap{player, Simulation::Messages::Id(number(Simulation::Messages::Action::other_player, -1))});
         break;
-    case action::connect:
-        BroadcastMessage(PlayerConnectionChange{player, true, false});
+    case Simulation::Messages::Action::connect:
+        BroadcastMessage(GameCore::Messages::PlayerConnectionChange{player, true, false});
         break;
-    case action::disconnect:
-        BroadcastMessage(PlayerConnectionChange{player, false, bool(number(action::disconnect_flag))});
+    case Simulation::Messages::Action::disconnect:
+        BroadcastMessage(GameCore::Messages::PlayerConnectionChange{player, false, bool(number(Simulation::Messages::Action::disconnect_flag))});
         break;
-    case action::begin_snapshot:
-        BroadcastMessage(PlayerSnapshotStatus{player, true, Id(number(action::snapshot_type, 2)),
-                                              bool(number(action::snapshot_flag))});
+    case Simulation::Messages::Action::begin_snapshot:
+        BroadcastMessage(GameCore::Messages::PlayerSnapshotStatus{player, true, Simulation::Messages::Id(number(Simulation::Messages::Action::snapshot_type, 2)),
+                                              bool(number(Simulation::Messages::Action::snapshot_flag))});
         break;
-    case action::end_snapshot:
-        BroadcastMessage(PlayerSnapshotStatus{player, false, -1, false});
+    case Simulation::Messages::Action::end_snapshot:
+        BroadcastMessage(GameCore::Messages::PlayerSnapshotStatus{player, false, -1, false});
         break;
-    case action::host_migration:
+    case Simulation::Messages::Action::host_migration:
         if (notify) notify({0xb6299d35, turns.local_player});
         break;
-    case action::host_changed:
+    case Simulation::Messages::Action::host_changed:
         if (supplied != -1 && notify) notify({0x48f3b58c, turns.local_player, supplied});
         break;
-    case action::mod_status: {
-        const Id downloaded = number(action::downloaded);
-        const Id total = number(action::total);
+    case Simulation::Messages::Action::mod_status: {
+        const Simulation::Messages::Id downloaded = number(Simulation::Messages::Action::downloaded);
+        const Simulation::Messages::Id total = number(Simulation::Messages::Action::total);
         if (notify) notify({0x22b21ce1, turns.local_player, supplied, downloaded, total});
         break;
     }
-    case action::cloud_status:
-    case action::cloud_unseen_complete: {
-        const auto entry = parameters.find(action::cloud_name);
-        const auto name = entry == parameters.end() ? std::string{} : action_text(entry->second);
-        const bool status = type == action::cloud_status;
-        action::Notice notice{status ? 0xd3e96b9du : 0xf089a5f9u, turns.local_player};
+    case Simulation::Messages::Action::cloud_status:
+    case Simulation::Messages::Action::cloud_unseen_complete: {
+        const auto entry = parameters.find(Simulation::Messages::Action::cloud_name);
+        const auto name = entry == parameters.end() ? std::string{} : Simulation::Messages::action_text(entry->second);
+        const bool status = type == Simulation::Messages::Action::cloud_status;
+        Simulation::Messages::Action::Notice notice{status ? 0xd3e96b9du : 0xf089a5f9u, turns.local_player};
         if (status) {
-            switch (number(action::cloud_kind)) {
-            case 1: notice.cloud = action::Notice::Cloud::your_turn; break;
-            case 2: notice.cloud = action::Notice::Cloud::game_ready; break;
+            switch (number(Simulation::Messages::Action::cloud_kind)) {
+            case 1: notice.cloud = Simulation::Messages::Action::Notice::Cloud::your_turn; break;
+            case 2: notice.cloud = Simulation::Messages::Action::Notice::Cloud::game_ready; break;
             }
         } else {
             notice.player = supplied;
         }
-        notice.parameters.set({0xb7e81d78, number(action::cloud_id, UINT32_MAX), {}, true});
+        notice.parameters.set({0xb7e81d78, number(Simulation::Messages::Action::cloud_id, UINT32_MAX), {}, true});
         notice.parameters.set({0xca3a1440, name});
         if (notify) notify(notice);
         break;
@@ -827,10 +852,6 @@ void Context::RequestAction(Hash type, Id player, const player_operations::Param
         break;
     }
 }
-
-} // namespace c6::messages
-
-namespace c6::messages {
 
 // XP2 pending 0x2c7c680
 void Context::Delete(void * p) {
@@ -2226,9 +2247,9 @@ void Context::SetProfileParameters(unsigned int uiParameter, const GameCore::Int
     ::xp2::unimplemented(0x2c7e4e0);
 }
 
-} // namespace c6::messages
+} // namespace GameCore::Exports
 
-namespace c6::messages {
+namespace GameCore::Messages {
 
 // XP2 pending 0x203bd50
 // XP2 pending 0x2d21450
@@ -2281,10 +2302,6 @@ void BaseMessage::DebugPrint(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d20f20);
 }
 
-} // namespace c6::messages
-
-namespace c6::messages {
-
 // XP2 pending 0x2d23190
 void GamePaused::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
@@ -2311,10 +2328,6 @@ void GamePaused::Destruct() {
     */
     ::xp2::unimplemented(0x2d231c0);
 }
-
-} // namespace c6::messages
-
-namespace c6::messages {
 
 // XP2 pending 0x2d23730
 void GameUpdate::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2345,10 +2358,6 @@ void GameUpdate::Destruct() {
     ::xp2::unimplemented(0x2d23770);
 }
 
-} // namespace c6::messages
-
-namespace c6::messages {
-
 // XP2 pending 0x2d25470
 void MessageEntry::Destruct() {
     /* XP2 assembly
@@ -2357,10 +2366,6 @@ void MessageEntry::Destruct() {
     */
     ::xp2::unimplemented(0x2d25470);
 }
-
-} // namespace c6::messages
-
-namespace c6::messages {
 
 // XP2 pending 0x2d26b60
 void PlayerConnectionChange::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2391,10 +2396,6 @@ void PlayerConnectionChange::Destruct() {
     ::xp2::unimplemented(0x2d26ba0);
 }
 
-} // namespace c6::messages
-
-namespace c6::messages {
-
 // XP2 pending 0x2d27080
 void PlayerRetire::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
@@ -2421,10 +2422,6 @@ void PlayerRetire::Destruct() {
     */
     ::xp2::unimplemented(0x2d270b0);
 }
-
-} // namespace c6::messages
-
-namespace c6::messages {
 
 // XP2 pending 0x2d27680
 void PlayerSnapshotStatus::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2455,10 +2452,6 @@ void PlayerSnapshotStatus::Destruct() {
     ::xp2::unimplemented(0x2d27700);
 }
 
-} // namespace c6::messages
-
-namespace c6::messages {
-
 // XP2 pending 0x2d279e0
 void PlayerSwap::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
@@ -2487,4 +2480,4 @@ void PlayerSwap::Destruct() {
     ::xp2::unimplemented(0x2d27a10);
 }
 
-} // namespace c6::messages
+} // namespace GameCore::Messages

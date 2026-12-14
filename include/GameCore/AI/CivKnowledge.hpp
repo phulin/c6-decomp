@@ -4,7 +4,7 @@
 #include "GameCore/AI/ArmyKnowledge.hpp"
 #include <array>
 
-namespace c6::initialization { struct Initializer; }
+namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Game { class GlobalParameters; }
 
 #include "AutoVariableString.hpp"
@@ -66,7 +66,7 @@ public:
     // XP2 declaration 0x2001520
     int GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const;
     // DWARF: int GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, int referenceStrength, uint turnsSinceSeen, bool includeCityAttacks) const;
-    int GetArmyAt(GameCore::PlayerTypes player, const c6::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const;
+    int GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const;
     // XP2 declaration 0x2001890
     // DWARF: bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, uint turnsSinceSeen) const;
     bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> & info, unsigned int turnsSinceSeen) const;
@@ -111,7 +111,7 @@ private:
     static const unsigned int AI_CIV_KNOWLEDGE = 387014210U;
 public:
     // Game services are borrowed from the host that supplies observations.
-    const c6::initialization::Initializer* game{};
+    const Simulation::Initialization::Initializer* game{};
     const Game::GlobalParameters* parameters{};
     std::vector<CityKnowledge> m_knownCities;  // 0x0
     std::array<ArmyKnowledge, 64> m_playerArmies;  // 0x18
@@ -121,8 +121,8 @@ public:
     xp2::Type<"GameCore::AI::CivKnowledge::WarKnowledgeList"> m_warKnowledge;  // 0x668
     xp2::Type<"GameCore::AI::TradeKnowledge"> m_tradeKnowledge;  // 0x680
     GameCore::PlayerTypes m_owner;  // 0x6e8
-    std::vector<c6::FixedPointT<8>> m_yieldAverage;  // 0x6f0
-    std::vector<c6::FixedPointT<8>> m_yieldError;  // 0x708
+    std::vector<FixedPointT<8>> m_yieldAverage;  // 0x6f0
+    std::vector<FixedPointT<8>> m_yieldError;  // 0x708
 };
 
 class CivKnowledge::ArmyUnitInfo {
@@ -134,7 +134,7 @@ public:
     ArmyUnitInfo(const CivKnowledge::ArmyUnitInfo &);
     GameCore::UnitTypes UnitType;  // 0x0
     unsigned int Num;  // 0x4
-    c6::PlotCoord Location = c6::PlotCoord::Default();  // 0x8
+    Simulation::PlotCoord Location = Simulation::PlotCoord::Default();  // 0x8
 };
 
 } // namespace GameCore::AI

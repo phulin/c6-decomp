@@ -3,14 +3,14 @@
 #include "GameEffects/Registry.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 namespace {
 template<class Factory>
 void Index(std::vector<std::uint32_t>& index) {
     const auto& types = GameEffects::Registry<Factory>::GetTypes();
     index.reserve(types.size());
     for (const auto& entry : types)
-        index.push_back(initialization::MakeHash(entry->GetTypeName()));
+        index.push_back(GameCore::Utilities::MakeHash(entry->GetTypeName()));
 }
 
 template<class Factory>
@@ -25,10 +25,14 @@ Factory* FindFactory(std::uint32_t type, const std::vector<std::uint32_t>& index
 }
 } // namespace
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x2336130
 RequirementLibrary::RequirementLibrary() {
-    Index<GameEffects::IRequirementFactory>(leaves_);
-    Index<GameEffects::IRequirementSetFactory>(sets_);
+    Simulation::Modifiers::Index<GameEffects::IRequirementFactory>(leaves_);
+    Simulation::Modifiers::Index<GameEffects::IRequirementSetFactory>(sets_);
 }
 
 // Linux XP2 RVA 0x241dd80
@@ -41,16 +45,15 @@ RequirementLibrary::~RequirementLibrary() {
 
 // Linux XP2 RVA 0x23362d0
 GameEffects::IRequirementFactory* RequirementLibrary::GetRequirementFactoryByType(std::uint32_t type) const {
-    return FindFactory(type, leaves_, factories_);
+    return Simulation::Modifiers::FindFactory(type, leaves_, factories_);
 }
 
 // Linux XP2 RVA 0x2336380
 GameEffects::IRequirementSetFactory* RequirementLibrary::GetRequirementSetFactoryByType(std::uint32_t type) const {
-    return FindFactory(type, sets_, set_factories_);
+    return Simulation::Modifiers::FindFactory(type, sets_, set_factories_);
 }
-
 
 // Linux XP2 RVA 0x23362c0
 void RequirementLibrary::Initialize() {}
 
-} // namespace c6::modifiers
+} // namespace GameEffects

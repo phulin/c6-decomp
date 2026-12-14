@@ -5,7 +5,7 @@
 #include "GameEffects/Objects/PlotUnits.hpp"
 
 namespace GameEffects::Effects {
-namespace mod = c6::modifiers;
+namespace mod = Simulation::Modifiers;
 
 // Linux XP2 RVA 0x23aad10
 const char* AttachModifierToAdjacentPlotUnits::GetTypeName() { return "EFFECT_ATTACH_PERMANENT_MODIFIER_TO_ADJACENT_PLOT_UNITS"; }
@@ -20,7 +20,7 @@ void AttachModifierToAdjacentPlotUnits::GetTypeInfo(GameEffects::TypeInfo& info)
 }
 
 // Linux XP2 RVA 0x259a9d0
-AttachModifierToAdjacentPlotUnits::AttachModifierToAdjacentPlotUnits(c6::modifiers::AttachmentBindings& data)
+AttachModifierToAdjacentPlotUnits::AttachModifierToAdjacentPlotUnits(Simulation::Modifiers::AttachmentBindings& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x2436980
@@ -30,17 +30,17 @@ AttachModifierToAdjacentPlotUnits::~AttachModifierToAdjacentPlotUnits() = defaul
 // Linux XP2 RVA 0x23aad70
 bool AttachModifierToAdjacentPlotUnits::Initialize(const mod::Definition& definition) {
     system_ = data_.system;
-    m_ModifierId = mod::ArgumentProcessor(definition, context).GetStringValue("ModifierId", "");
+    m_ModifierId = GameEffects::ArgumentProcessor(definition, context).GetStringValue("ModifierId", "");
     m_Arguments = definition->GetArguments();
     std::erase_if(m_Arguments,
         // Linux XP2 RVA 0x240ec90
-        [](const mod::ArgumentDefinition& argument) { return argument.name == "ModifierId"; });
+        [](const GameEffects::ArgumentDefinition& argument) { return argument.name == "ModifierId"; });
     return system_ && !m_ModifierId.empty();
 }
 
 // Linux XP2 RVA 0x23aaf50
 bool AttachModifierToAdjacentPlotUnits::Apply(const mod::Object& object) {
-    const auto* plot = dynamic_cast<const mod::events::PlotInterface*>(object.get());
+    const auto* plot = dynamic_cast<const mod::Events::PlotInterface*>(object.get());
     const auto* map = data_.grants.game.map;
     if (!plot || !system_ || !plot->GetPlotLocation().IsValid() || !map) return false;
 

@@ -9,11 +9,11 @@ class AdjustPlayerProperty : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit AdjustPlayerProperty(c6::modifiers::WorldBindings& bindings);
+    explicit AdjustPlayerProperty(Simulation::Modifiers::WorldBindings& bindings);
     ~AdjustPlayerProperty() override;
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
+    using GameEffects::Effects::PlayerEffect::Apply;
+    using GameEffects::Effects::PlayerEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player& object) override;
     bool Remove(const Player& object) override;
 private:

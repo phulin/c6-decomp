@@ -16,7 +16,7 @@ template<class CollectionType>
 class CollectionFactory : public IModifierCollectionFactory {
 public:
     // Linux XP2 template CollectionFactory.CollectionFactory
-    CollectionFactory() : m_TypeId(c6::initialization::MakeHash(CollectionType::GetTypeName())) {}
+    CollectionFactory() : m_TypeId(GameCore::Utilities::MakeHash(CollectionType::GetTypeName())) {}
 
     // Linux XP2 template CollectionFactory.Destroy
     ~CollectionFactory() override = default;

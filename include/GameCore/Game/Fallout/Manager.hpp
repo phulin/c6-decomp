@@ -14,18 +14,18 @@
 #include <span>
 #include <vector>
 
-namespace c6::initialization { struct Initializer; struct GameSignals; }
-namespace c6::found_city { struct Record; }
+namespace Simulation::Initialization { struct Initializer; }
+namespace GameCore::Game { struct Signals; }
+namespace GameCore::City { struct Instance; }
+namespace Simulation::RandomEvents { struct Definition; }
+namespace Simulation::Religion { struct Rules; }
 
-namespace c6::random_events { struct Definition; }
-namespace c6::religion { struct Rules; }
+namespace GameCore::Game::Fallout {
 
-namespace c6::world {
-
-struct FalloutPlot {
+struct Instance {
     std::int32_t turns;
     bool prevents_work;
-    FalloutPlot();
+    Instance();
 
 public:
     // XP2 declaration 0x29aacc0
@@ -33,30 +33,38 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::Game::Fallout
+
+namespace Simulation::World {
+
 struct Reactor {
     std::int32_t plot, owner, age, last_accident;
     Reactor();
 };
 
-struct Fallout final : components::Component {
-    static const Fallout* Get(const components::Game&);
-    static Fallout* Edit(components::Game&);
-    static Fallout* GetInstance(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    static std::unique_ptr<Fallout> CreateComponent(const Map&, initialization::Initializer&);
-    explicit Fallout(const Map&);
-    ~Fallout() override;
-    static void operator delete(Fallout*, std::destroying_delete_t) noexcept;
+}
 
-    initialization::Initializer* parent = nullptr; // Bound by the game factory.
+namespace GameCore::Game::Fallout {
+
+struct Manager final : Simulation::Components::Component {
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static Manager* GetInstance(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent(const GameCore::Map::IInstance&, Simulation::Initialization::Initializer&);
+    explicit Manager(const GameCore::Map::IInstance&);
+    ~Manager() override;
+    static void operator delete(Manager*, std::destroying_delete_t) noexcept;
+
+    Simulation::Initialization::Initializer* parent = nullptr; // Bound by the game factory.
     using Int = std::int32_t;
-    const Map& map;
-    std::vector<FalloutPlot> plots{};
-    std::vector<Reactor> reactors{};
+    const GameCore::Map::IInstance& map;
+    std::vector<Instance> plots{};
+    std::vector<Simulation::World::Reactor> reactors{};
     Int base_damage = 0, damage_override = -1;
-    std::function<void(PlotCoord, Int, bool)> signal{}, report_change{}; // 0x8e5e1e95
+    std::function<void(Simulation::PlotCoord, Int, bool)> signal{}, report_change{}; // 0x8e5e1e95
     std::function<Int(Int)> revealed_state{};
-    std::function<void(PlotCoord, Int)> report_visibility{}; // 0x8cbda9f3
+    std::function<void(Simulation::PlotCoord, Int)> report_visibility{}; // 0x8cbda9f3
 
     // XP2 buildings in definition order. No index means the base row was missing.
     struct Building { bool reactor; std::optional<Int> index; };
@@ -69,13 +77,13 @@ struct Fallout final : components::Component {
 
     void Initialize() override;
     void Uninitialize() override;
-    void OnMapInitialized(const map::Instance* initialized = nullptr);
-    void GetFalloutData(FalloutPlot* buffer, std::uint32_t size) const;
-    void GetReactorData(std::vector<Reactor>& data) const;
-    [[nodiscard]] Int GetReactorAge(const found_city::Record* city) const;
+    void OnMapInitialized(const GameCore::Map::Instance* initialized = nullptr);
+    void GetFalloutData(Instance* buffer, std::uint32_t size) const;
+    void GetReactorData(std::vector<Simulation::World::Reactor>& data) const;
+    [[nodiscard]] Int GetReactorAge(const GameCore::City::Instance* city) const;
     // Q8, with the resolved realism setting and game-speed rules from the caller.
-    [[nodiscard]] Int GetChanceOfNuclearAccident(const found_city::Record* city, Int minimum_severity,
-        std::span<const random_events::Definition> events, Int setting, const religion::Rules& speed) const;
+    [[nodiscard]] Int GetChanceOfNuclearAccident(const GameCore::City::Instance* city, Int minimum_severity,
+        std::span<const Simulation::RandomEvents::Definition> events, Int setting, const Simulation::Religion::Rules& speed) const;
     void Reset();
     void UpdateFallout();
     bool AddFallout(Int plot, Int turns);
@@ -85,7 +93,7 @@ struct Fallout final : components::Component {
     [[nodiscard]] bool GetFalloutPreventsWork(Int plot) const;
     void SetFalloutPreventsWork(Int plot, bool value);
     [[nodiscard]] bool HasFallout(Int plot) const;
-    [[nodiscard]] bool HasFallout(PlotCoord location) const;
+    [[nodiscard]] bool HasFallout(Simulation::PlotCoord location) const;
     [[nodiscard]] Int GetFalloutDamage() const;
     [[nodiscard]] Int GetFalloutDamageOverride() const;
     void SetFalloutDamageOverride(Int value);
@@ -99,13 +107,13 @@ struct Fallout final : components::Component {
     [[nodiscard]] Int GetReactorAge(Int plot) const;
     void SetReactorAccidentTurn(Int plot, Int turn);
     [[nodiscard]] Int GetReactorCount() const;
-    [[nodiscard]] const Reactor* GetReactorByIndex(Int index) const;
+    [[nodiscard]] const Simulation::World::Reactor* GetReactorByIndex(Int index) const;
 
 private:
     // The registry can release the game's signal owner before live components.
-    std::shared_ptr<initialization::GameSignals> signals;
-    initialization::MessageHandle map_initialized;
-    void changed(PlotCoord location, FalloutPlot value) const;
+    std::shared_ptr<GameCore::Game::Signals> signals;
+    Simulation::Initialization::MessageHandle map_initialized;
+    void changed(Simulation::PlotCoord location, Instance value) const;
 
 public:
     // XP2 declaration 0x29a9cc0
@@ -119,4 +127,4 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace c6::world
+} // namespace GameCore::Game::Fallout

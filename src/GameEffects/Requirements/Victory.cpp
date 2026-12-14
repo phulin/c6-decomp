@@ -8,23 +8,27 @@
 
 #include <limits>
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
-bool VictorySignals::Register(modifiers::RequirementSystem& system, std::uint32_t type,
+bool VictorySignals::Register(GameEffects::RequirementSystem& system, std::uint32_t type,
                               std::string_view name) {
-    modifiers::RequirementSystem::Factory factory;
-    if (name == TouristsExceedStaycationers::GetTypeName())
-        factory.create = [this] { return std::make_shared<TouristsExceedStaycationers>(*this); };
-    else if (name == PlayerHasScienceVP::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerHasScienceVP>(*this); };
-    else if (name == PlayerHasHighestRankInAnyVictory::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerHasHighestRankInAnyVictory>(*this); };
-    else if (name == PlayerIsCloseToVictory::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerIsCloseToVictory>(*this); };
+    GameEffects::RequirementSystem::Factory factory;
+    if (name == GameEffects::Requirements::TouristsExceedStaycationers::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::TouristsExceedStaycationers>(*this); };
+    else if (name == GameEffects::Requirements::PlayerHasScienceVP::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerHasScienceVP>(*this); };
+    else if (name == GameEffects::Requirements::PlayerHasHighestRankInAnyVictory::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerHasHighestRankInAnyVictory>(*this); };
+    else if (name == GameEffects::Requirements::PlayerIsCloseToVictory::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerIsCloseToVictory>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;
 }
+
+}
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2395b90
 std::string_view TouristsExceedStaycationers::GetTypeName() {
@@ -32,11 +36,11 @@ std::string_view TouristsExceedStaycationers::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x2395bb0
-bool TouristsExceedStaycationers::OnInitialize(const Parameters&) {
+bool TouristsExceedStaycationers::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x2409670
-        [this](const PlayerView* player) { OnPlayerTurnStarted(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnPlayerTurnStarted(player); });
     return true;
 }
 
@@ -59,10 +63,10 @@ bool TouristsExceedStaycationers::Counts(Int& current, Int& total, bool& automat
 }
 
 // Linux XP2 RVA 0x2395ce0
-State TouristsExceedStaycationers::Test() {
+GameEffects::RequirementState TouristsExceedStaycationers::Test() {
     Int current, total;
     bool automatic;
-    return Counts(current, total, automatic) && (automatic || current > total) ? Met : NotMet;
+    return Counts(current, total, automatic) && (automatic || current > total) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2395db0
@@ -74,7 +78,7 @@ bool TouristsExceedStaycationers::GetProgress(Int& current, Int& total) const {
 }
 
 // Linux XP2 RVA 0x2395ea0
-void TouristsExceedStaycationers::OnPlayerTurnStarted(const PlayerView* player) {
+void TouristsExceedStaycationers::OnPlayerTurnStarted(const Simulation::Requirements::PlayerView* player) {
     if (!queries_.interface_id(GetSubject()) || !player) return;
     const auto* active = events_.roster.GetValidPlayer(player->player.id);
     if (active && active->major) Invalidate();
@@ -86,7 +90,7 @@ std::string_view PlayerHasScienceVP::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x23f3520
-bool PlayerHasScienceVP::OnInitialize(const Parameters&) {
+bool PlayerHasScienceVP::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     const auto* subject = ResolvePlayer(GetSubject());
     if (!subject) return false;
@@ -98,7 +102,7 @@ bool PlayerHasScienceVP::OnInitialize(const Parameters&) {
     return true;
 }
 
-const stats::Stats* PlayerHasScienceVP::Stats() const {
+const GameCore::Player::Stats* PlayerHasScienceVP::Stats() const {
     const auto* subject = ResolvePlayer(GetSubject());
     return subject ? events_.stats(subject->player.id) : nullptr;
 }
@@ -113,11 +117,11 @@ bool PlayerHasScienceVP::GetProgress(Int& current, Int& total) const {
 }
 
 // Linux XP2 RVA 0x23f3680
-State PlayerHasScienceVP::Test() {
+GameEffects::RequirementState PlayerHasScienceVP::Test() {
     const auto* stats = Stats();
     return stats && stats->GetScienceVictoryPoints() >=
         stats->GetScienceVictoryPointsTotalNeeded(events_.science_points, events_.economic)
-        ? AlwaysMet : NotMet;
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f3700
@@ -131,24 +135,24 @@ std::string_view PlayerHasHighestRankInAnyVictory::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x23bdd50
-bool PlayerHasHighestRankInAnyVictory::OnInitialize(const Parameters&) {
+bool PlayerHasHighestRankInAnyVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x24146a0
-        [this](const PlayerView*) { OnGameTurnIncremented(); });
+        [this](const Simulation::Requirements::PlayerView*) { OnGameTurnIncremented(); });
     return true;
 }
 
 // Linux XP2 RVA 0x23bde80
-State PlayerHasHighestRankInAnyVictory::Test() {
+GameEffects::RequirementState PlayerHasHighestRankInAnyVictory::Test() {
     const auto* manager = events_.game(GetContext());
     const auto subject = queries_.interface_id(GetSubject());
-    if (!manager || !subject) return NotMet;
+    if (!manager || !subject) return GameEffects::RequirementState::NotMet;
     const auto& roster = events_.roster;
     const auto majors = roster.GetAliveMajors();
     for (std::size_t index = 0; index < roster.victories.size(); ++index) {
         const auto* player = roster.GetValidPlayer(*subject);
-        if (!player) return NotMet;
+        if (!player) return GameEffects::RequirementState::NotMet;
         const auto fraction = [&](Int team) {
             Int current = 0, total = std::numeric_limits<Int>::max();
             (void)manager->GetVictoryProgress(team, static_cast<Int>(index), current, total);
@@ -163,9 +167,9 @@ State PlayerHasHighestRankInAnyVictory::Test() {
                 break;
             }
         }
-        if (ahead) return Met;
+        if (ahead) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23be0f0
@@ -177,37 +181,29 @@ std::string_view PlayerIsCloseToVictory::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x2385f90
-bool PlayerIsCloseToVictory::OnInitialize(const Parameters&) {
+bool PlayerIsCloseToVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x2404180
-        [this](const PlayerView* player) { OnTurnStart(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnTurnStart(player); });
     return true;
 }
 
 // Linux XP2 RVA 0x2386060
-State PlayerIsCloseToVictory::Test() {
+GameEffects::RequirementState PlayerIsCloseToVictory::Test() {
     const auto* observer = ResolvePlayer(GetContext());
     const auto subject = queries_.interface_id(GetSubject());
     return observer && subject && events_.major_threat &&
-        events_.major_threat(observer->player.id, *subject) ? Met : NotMet;
+        events_.major_threat(observer->player.id, *subject) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23860d0
-void PlayerIsCloseToVictory::OnTurnStart(const PlayerView* player) {
+void PlayerIsCloseToVictory::OnTurnStart(const Simulation::Requirements::PlayerView* player) {
     if (player && queries_.interface_id(GetContext()) == player->player.id) Invalidate();
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bdd40
 void PlayerHasHighestRankInAnyVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23f3390
 void PlayerHasScienceVP::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -284,18 +280,10 @@ void PlayerHasScienceVP::PushTextArguments(GameEffects::LocalizedString & str) c
     ::xp2::unimplemented(0x23f3440);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2386050
 void PlayerIsCloseToVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2395ba0
 void TouristsExceedStaycationers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

@@ -10,7 +10,7 @@
 namespace {
 using namespace Serialization;
 using namespace std::literals;
-using Fixed = c6::FixedPointT<8>;
+using Fixed = FixedPointT<8>;
 using Row = GameCore::Definition::Resource;
 using Rows = GameCore::Definition::DefinitionCollectionWithTypeIndex<Row>;
 
@@ -64,14 +64,14 @@ void indexed() {
 void nested() {
     using List = std::vector<int>;
     auto write = [](std::ostream& out, const List& list) {
-        c6::message_stream::Write(out, std::uint32_t(list.size()));
-        for (int i : list) c6::message_stream::Write(out, i);
+        Simulation::MessageStream::Write(out, std::uint32_t(list.size()));
+        for (int i : list) Simulation::MessageStream::Write(out, i);
     };
     auto read = [](std::istream& in, List& list) {
         std::uint32_t count;
-        c6::message_stream::Read(in, count);
+        Simulation::MessageStream::Read(in, count);
         list.resize(count);
-        for (int& i : list) c6::message_stream::Read(in, i);
+        for (int& i : list) Simulation::MessageStream::Read(in, i);
     };
     std::stringstream wire;
     List input[]{{-7, 42, 19}, {5, 17}};
@@ -126,11 +126,11 @@ void fixed_point() {
 }
 
 void slots() {
-    c6::policies::Rules rules;
+    Simulation::Policies::Rules rules;
     rules.policies.resize(1);
     rules.policies[0].hash = 0x12345678;
-    using Slot = c6::policies::Slot;
-    auto read = [&](std::istream& in, Slot& slot) { c6::research::stream::ReadSlot(in, rules, slot); };
+    using Slot = Simulation::Policies::Slot;
+    auto read = [&](std::istream& in, Slot& slot) { Simulation::Research::Stream::ReadSlot(in, rules, slot); };
     std::istringstream in("\2\0\0\0\x78\x56\x34\x12\5\0\0\0\xff\xff\xff\xff\6\0\0\0!"s);
     Slot slot{};
     expect(ReadArrayVersioned(in, &slot, 1, 1, 2, Slot{4, -1}, read) == 1 && slot == Slot{4, -1},

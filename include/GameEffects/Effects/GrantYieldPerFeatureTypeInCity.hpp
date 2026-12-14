@@ -4,19 +4,19 @@
 
 #include "GameEffects/Effects/CityRewards.hpp"
 
-namespace c6::modifiers {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434a90
 struct GrantYieldPerFeatureTypeInCity final : CityEffect {
-    explicit GrantYieldPerFeatureTypeInCity(CityRewardBindings& data) : data(data) {}
+    explicit GrantYieldPerFeatureTypeInCity(Simulation::Modifiers::CityRewardBindings& data) : data(data) {}
     using CityEffect::Apply;
     using CityEffect::Remove;
-    CityRewardBindings& data;
-    Id feature = -1, yield = -1, amount = 0;
+    Simulation::Modifiers::CityRewardBindings& data;
+    Simulation::Modifiers::Id feature = -1, yield = -1, amount = 0;
 
-    bool Initialize(const Definition&) override;
-    bool Apply(found_city::Record&) override;
-    bool Remove(found_city::Record&) override;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::City::Instance&) override;
+    bool Remove(GameCore::City::Instance&) override;
     bool SupportsRemove() const override;
 
 public:
@@ -26,4 +26,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::modifiers
+} // namespace GameEffects::Effects

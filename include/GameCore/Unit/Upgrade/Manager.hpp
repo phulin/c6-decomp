@@ -6,34 +6,38 @@
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
-namespace c6::unit_upgrade {
+namespace Simulation::UnitUpgrade {
 
-using initialization::Hash;
-using initialization::Id;
-using Unit = initialization::StartingUnit;
+using Initialization::Hash;
+using Initialization::Id;
+using Unit = GameCore::Unit::Instance;
 
 // Shared by unit upgrades and grants that act directly on the city training roster.
-bool AddAbilityCount(initialization::StartingGrants&, Unit&, Id index,
+bool AddAbilityCount(Initialization::StartingGrants&, Unit&, Id index,
                      const std::function<void(Unit&, Id, bool)>& report = {});
 
 struct Rules {
     Id base_cost = 10, net_percent = 100, gold_per_yield = 2;
     Id minimum = 15, levy_minimum = 0, divisor = 5;
 
-    [[nodiscard]] Id GetUpgradeCost(const initialization::StartingGrants& grants,
+    [[nodiscard]] Id GetUpgradeCost(const Initialization::StartingGrants& grants,
         const PlayerUnitProduction&, Id owner, Id from, Id to, Id discount, Id formation,
         const Unit* unit) const;
 };
 
-void SetLevel(UnitExperience&, Id level);
-void ResetCanPromote(UnitExperience&, bool ready);
+void SetLevel(GameCore::Unit::Experience&, Id level);
+void ResetCanPromote(GameCore::Unit::Experience&, bool ready);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2438180
 struct AdjustPlayerUnitUpgradeResourceCostDiscount {
-    Id amount = 0;
-    bool Initialize(Id amount_q8 = 0);
-    bool Apply(initialization::GrantPlayer&) const;
-    bool Remove(initialization::GrantPlayer&) const;
+    Simulation::UnitUpgrade::Id amount = 0;
+    bool Initialize(Simulation::UnitUpgrade::Id amount_q8 = 0);
+    bool Apply(Simulation::Initialization::GrantPlayer&) const;
+    bool Remove(Simulation::Initialization::GrantPlayer&) const;
 
 public:
     static const char * GetTypeName();
@@ -42,10 +46,14 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::UnitUpgrade {
+
 struct Territory {
     std::function<Id(Id)> suzerain{};
     std::function<bool(Id, Id)> allied{};
-    [[nodiscard]] Id GetDiplomaticTerritory(Id owner, const found_city::Plot*) const;
+    [[nodiscard]] Id GetDiplomaticTerritory(Id owner, const GameCore::Map::Plot::CityAttributes*) const;
 };
 
 enum class Failure { gold, territory, resource };
@@ -56,73 +64,77 @@ struct Details {
 
 enum class Event { command, operation, embarked, levied, processed, unit_signal, upgraded };
 
+}
+
+namespace GameCore::Unit::Upgrade {
+
 // Bind one player's production, formation and stats views to the same starting
 // roster as the lifetime manager. Experience objects must survive delayed death.
-struct Manager : public components::Component {
-    static const Manager* Get(const components::Game&);
-    static Manager* Edit(components::Game&);
-    Manager(unit_lifetime::Manager& lifetime, UnitTraining& training, CityTraining& live,
-            ResourceClimate& climate, combat::HealthEffects& health, skip_turn::Effects& effects,
-            std::function<UnitExperience&(Unit&)> experience)
+struct Manager : public Simulation::Components::Component {
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    Manager(GameCore::Unit::Manager& lifetime, Simulation::UnitTraining& training, Simulation::CityTraining& live,
+            Simulation::ResourceClimate& climate, Simulation::Combat::HealthEffects& health, Simulation::SkipTurn::Effects& effects,
+            std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience)
         : lifetime(lifetime), training(training), live(live), climate(climate), health(health),
           effects(effects), experience(std::move(experience)) {}
 
-    unit_lifetime::Manager& lifetime;
-    UnitTraining& training;
-    CityTraining& live;
-    ResourceClimate& climate;
-    combat::HealthEffects& health;
-    skip_turn::Effects& effects;
-    std::function<UnitExperience&(Unit&)> experience;
-    Rules rules{};
-    Territory territory{};
-    components::Game* game = nullptr;
+    GameCore::Unit::Manager& lifetime;
+    Simulation::UnitTraining& training;
+    Simulation::CityTraining& live;
+    Simulation::ResourceClimate& climate;
+    Simulation::Combat::HealthEffects& health;
+    Simulation::SkipTurn::Effects& effects;
+    std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience;
+    Simulation::UnitUpgrade::Rules rules{};
+    Simulation::UnitUpgrade::Territory territory{};
+    Simulation::Components::Game* game = nullptr;
     void Initialize() override { Initialize(live.grants.game.components); }
-    void Initialize(components::Game*);
+    void Initialize(Simulation::Components::Game*);
     void Uninitialize() override;
     void Reset();
-    Id government_percent = 0;
+    Simulation::UnitUpgrade::Id government_percent = 0;
     bool ignore_strategic = false;
-    std::vector<Ability>& abilities = live.grants.abilities;
-    std::map<Id, std::vector<Hash>>& unit_tags = live.grants.unit_tags;
-    std::function<void(Unit&, Id, bool)>& ability_signal = live.grants.ability_signal;
-    std::function<void(Unit&, Id, bool)> ability_report{};
-    std::function<void(Event, Unit&)> notify{};
-    std::function<void(Unit&)> base_start{};
+    std::vector<Simulation::UnitUpgrade::Ability>& abilities = live.grants.abilities;
+    std::map<Simulation::UnitUpgrade::Id, std::vector<Simulation::UnitUpgrade::Hash>>& unit_tags = live.grants.unit_tags;
+    std::function<void(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id, bool)>& ability_signal = live.grants.ability_signal;
+    std::function<void(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id, bool)> ability_report{};
+    std::function<void(Simulation::UnitUpgrade::Event, Simulation::UnitUpgrade::Unit&)> notify{};
+    std::function<void(Simulation::UnitUpgrade::Unit&)> base_start{};
 
-    [[nodiscard]] Id GetUpgradeUnitType(const Unit*) const;
-    [[nodiscard]] Id GetUpgradeCost(const Unit*) const;
-    [[nodiscard]] Id ResourceForUpgrade(const Unit*) const;
-    [[nodiscard]] Id GetUpgradeResourceCost(const Unit&) const;
-    [[nodiscard]] bool CanUpgrade(const Unit*, bool visible_only, Details* = nullptr) const;
-    [[nodiscard]] bool CanStart(const Unit*, bool visible_only, Details* = nullptr) const;
-    [[nodiscard]] bool CanHaveAbility(const Unit& unit, Id index) const {
+    [[nodiscard]] Simulation::UnitUpgrade::Id GetUpgradeUnitType(const Simulation::UnitUpgrade::Unit*) const;
+    [[nodiscard]] Simulation::UnitUpgrade::Id GetUpgradeCost(const Simulation::UnitUpgrade::Unit*) const;
+    [[nodiscard]] Simulation::UnitUpgrade::Id ResourceForUpgrade(const Simulation::UnitUpgrade::Unit*) const;
+    [[nodiscard]] Simulation::UnitUpgrade::Id GetUpgradeResourceCost(const Simulation::UnitUpgrade::Unit&) const;
+    [[nodiscard]] bool CanUpgrade(const Simulation::UnitUpgrade::Unit*, bool visible_only, Simulation::UnitUpgrade::Details* = nullptr) const;
+    [[nodiscard]] bool CanStart(const Simulation::UnitUpgrade::Unit*, bool visible_only, Simulation::UnitUpgrade::Details* = nullptr) const;
+    [[nodiscard]] bool CanHaveAbility(const Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) const {
         return live.grants.CanHaveAbility(unit, index);
     }
-    bool ChangeAbilityCount(Unit&, Id index, Id delta);
-    bool AddAbilityCount(Unit&, Id index);
-    bool RemoveAbilityCount(Unit&, Id index);
-    [[nodiscard]] bool IsEmbarked(const Unit&) const;
-    void SetEmbarked(Unit&, bool);
-    void SetLevied(Unit&, bool);
-    void SetOriginalOwner(Unit&, Id);
-    Unit* Start(Unit&);
-    Unit* StartXP2(Unit&);
+    bool ChangeAbilityCount(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id index, Simulation::UnitUpgrade::Id delta);
+    bool AddAbilityCount(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id index);
+    bool RemoveAbilityCount(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id index);
+    [[nodiscard]] bool IsEmbarked(const Simulation::UnitUpgrade::Unit&) const;
+    void SetEmbarked(Simulation::UnitUpgrade::Unit&, bool);
+    void SetLevied(Simulation::UnitUpgrade::Unit&, bool);
+    void SetOriginalOwner(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id);
+    Simulation::UnitUpgrade::Unit* Start(Simulation::UnitUpgrade::Unit&);
+    Simulation::UnitUpgrade::Unit* StartXP2(Simulation::UnitUpgrade::Unit&);
 
 private:
-    friend struct Operation;
-    [[nodiscard]] bool Valid(Id owner) const;
-    [[nodiscard]] const TrainingDefinition* Definition(Id type) const;
-    [[nodiscard]] const found_city::Plot* Plot(const Unit&) const;
-    [[nodiscard]] static const CityBuildQueue* Queue(const found_city::World&, const found_city::Plot*);
-    [[nodiscard]] PlayerResources& Resources() const;
-    void Send(Event, Unit&) const;
+    friend struct GameCore::Unit::Operations::Upgrade;
+    [[nodiscard]] bool Valid(Simulation::UnitUpgrade::Id owner) const;
+    [[nodiscard]] const Simulation::TrainingDefinition* Definition(Simulation::UnitUpgrade::Id type) const;
+    [[nodiscard]] const GameCore::Map::Plot::CityAttributes* Plot(const Simulation::UnitUpgrade::Unit&) const;
+    [[nodiscard]] static const GameCore::City::BuildQueue* Queue(const GameCore::City::Placement&, const GameCore::Map::Plot::CityAttributes*);
+    [[nodiscard]] GameCore::Player::Resources& Resources() const;
+    void Send(Simulation::UnitUpgrade::Event, Simulation::UnitUpgrade::Unit&) const;
     struct Replacement {
-        Unit* unit;
+        Simulation::UnitUpgrade::Unit* unit;
         bool levied;
     };
-    Replacement Replace(Unit&, Id target, bool operation);
-    void Record(Unit&);
+    Replacement Replace(Simulation::UnitUpgrade::Unit&, Simulation::UnitUpgrade::Id target, bool operation);
+    void Record(Simulation::UnitUpgrade::Unit&);
 
 public:
     // XP2 declaration 0x2c48a60
@@ -139,23 +151,27 @@ public:
     void Destruct();
 };
 
-struct Operation : skip_turn::BaseHandler {
-    using Resolver = std::function<Manager&(Id owner)>;
-    static std::unique_ptr<Operation> Create(Resolver manager);
-    static bool Register(unit_operations::Registry&, Resolver manager);
+} // namespace GameCore::Unit::Upgrade
+
+namespace GameCore::Unit::Operations {
+
+struct Upgrade : BaseHandler {
+    using Resolver = std::function<GameCore::Unit::Upgrade::Manager&(Simulation::UnitUpgrade::Id owner)>;
+    static std::unique_ptr<Upgrade> Create(Resolver manager);
+    static bool Register(Simulation::UnitOperations::Registry&, Resolver manager);
     Resolver resolve;
-    explicit Operation(Resolver);
-    explicit Operation(Manager& manager) : Operation([&manager](Id) -> Manager& { return manager; }) {}
-    static Id GetOperationType(const skip_turn::Context&);
-    [[nodiscard]] static Hash GetOperationHash();
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool) const override;
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+    explicit Upgrade(Resolver);
+    explicit Upgrade(GameCore::Unit::Upgrade::Manager& manager) : Upgrade([&manager](Simulation::UnitUpgrade::Id) -> GameCore::Unit::Upgrade::Manager& { return manager; }) {}
+    static Simulation::UnitUpgrade::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    [[nodiscard]] static Simulation::UnitUpgrade::Hash GetOperationHash();
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
-    [[nodiscard]] static skip_turn::Request MakeRequest(const skip_turn::Context&);
+    [[nodiscard]] static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
     // XP2 declaration 0x2db9390
     void Destruct();
 };
 
-} // namespace c6::unit_upgrade
+} // namespace GameCore::Unit::Operations

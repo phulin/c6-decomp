@@ -10,7 +10,7 @@
 
 #include <cstring>
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 GameArguments GameConditions::Arguments(const Parameters& p) const {
     return arguments ? arguments(p) : GameArguments{};
@@ -25,7 +25,7 @@ std::optional<std::int32_t> GameConditions::Chronology(std::int32_t era) const {
 bool GameConditions::HasTrait(std::int32_t player, const std::string& trait, bool stop_on_match) const {
     const auto* row = plots.players.GetValidPlayer(player);
     if (!row) return false;
-    const auto it = trait_indices.find(initialization::MakeHash(trait.c_str()));
+    const auto it = trait_indices.find(GameCore::Utilities::MakeHash(trait.c_str()));
     if (it == trait_indices.end()) return false;
     const auto contains = [&](const auto& entries) {
         return entries && std::ranges::find(*entries, it->second) != entries->end();
@@ -35,8 +35,12 @@ bool GameConditions::HasTrait(std::int32_t player, const std::string& trait, boo
     return contains(row->leader_traits) || civilization;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x237a100
-bool GameEraAtLeast::OnInitialize(const Parameters& p) {
+bool GameEraAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p) {
     m_eraDefIndex = data_->Arguments(p).era;
     if (m_eraDefIndex == -1) return false;
     if (auto chronology = data_->Chronology(m_eraDefIndex)) m_minGameEraChronIndex = *chronology;
@@ -60,8 +64,8 @@ bool GameEraAtLeast::IsEraReached() const {
 }
 
 // Linux XP2 RVA 0x237a2c0
-State GameEraAtLeast::Test() {
-    return IsEraReached() ? AlwaysMet : NotMet;
+GameEffects::RequirementState GameEraAtLeast::Test() {
+    return IsEraReached() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237a2d0
@@ -71,8 +75,8 @@ void GameEraAtLeast::OnPlayerChangeEra(std::int32_t, std::int32_t, std::int32_t 
 }
 
 // Linux XP2 RVA 0x237a500
-bool GameTurnAtLeast::OnInitialize(const Parameters& p) {
-    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+bool GameTurnAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
     m_MinGameTurn = args.GetNumericValue("MinGameTurn", 0) >> 8;
     m_AdjustForGameSpeed = args.GetBooleanValue("AdjustForGameSpeed", false);
     if (m_AdjustForGameSpeed)
@@ -92,8 +96,8 @@ bool GameTurnAtLeast::IsTurnAtLeast() const {
 }
 
 // Linux XP2 RVA 0x237a700
-State GameTurnAtLeast::Test() {
-    return IsTurnAtLeast() ? AlwaysMet : NotMet;
+GameEffects::RequirementState GameTurnAtLeast::Test() {
+    return IsTurnAtLeast() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237a710
@@ -102,8 +106,8 @@ void GameTurnAtLeast::OnGameTurnIncremented() {
 }
 
 // Linux XP2 RVA 0x23f2540
-bool GameClimateLevelAtLeast::OnInitialize(const Parameters& p) {
-    modifiers::ArgumentProcessor args(p.definition->GetArguments(), {});
+bool GameClimateLevelAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p) {
+    GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
     // INT_MAX shifted into signed Q8 is -256. AsInt() then returns -1.
     m_iClimateLevel = args.GetNumericValue("Amount", -256) >> 8;
     if (!data_->climate_level) return false;
@@ -113,8 +117,8 @@ bool GameClimateLevelAtLeast::OnInitialize(const Parameters& p) {
 }
 
 // Linux XP2 RVA 0x23f2700
-State GameClimateLevelAtLeast::Test() {
-    return data_->climate_level() >= m_iClimateLevel ? AlwaysMet : NotMet;
+GameEffects::RequirementState GameClimateLevelAtLeast::Test() {
+    return data_->climate_level() >= m_iClimateLevel ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f2730
@@ -126,37 +130,37 @@ void GameClimateLevelAtLeast::OnTurnStarted() {
 std::string_view CivilizationLevel::GetTypeName() { return "REQUIREMENT_CIVILIZATION_LEVEL"; }
 
 // Linux XP2 RVA 0x2377b60
-bool CivilizationLevel::OnInitialize(const Parameters& p) {
+bool CivilizationLevel::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto args = data_.Arguments(p);
-    owner_ = initialization::MakeHash(args.owner_level.c_str());
-    opponent_ = initialization::MakeHash(args.opponent_level.c_str());
+    owner_ = GameCore::Utilities::MakeHash(args.owner_level.c_str());
+    opponent_ = GameCore::Utilities::MakeHash(args.opponent_level.c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x2377c60
-State CivilizationLevel::Test() {
+GameEffects::RequirementState CivilizationLevel::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject || !queries_.configuration) return NeverMet;
+    if (!context || !subject || !queries_.configuration) return GameEffects::RequirementState::NeverMet;
     const auto& config = *queries_.configuration;
-    if (owner_ != UINT32_MAX && context->player.GetLevel(config) != owner_) return NeverMet;
-    if (opponent_ != UINT32_MAX && subject->player.GetLevel(config) != opponent_) return NeverMet;
-    return AlwaysMet;
+    if (owner_ != UINT32_MAX && context->player.GetLevel(config) != owner_) return GameEffects::RequirementState::NeverMet;
+    if (opponent_ != UINT32_MAX && subject->player.GetLevel(config) != opponent_) return GameEffects::RequirementState::NeverMet;
+    return GameEffects::RequirementState::AlwaysMet;
 }
 
 // Linux XP2 RVA 0x237ad20
 std::string_view MapHasFeature::GetTypeName() { return "REQUIREMENT_MAP_HAS_FEATURE"; }
 
 // Linux XP2 RVA 0x237ad40
-bool MapHasFeature::OnInitialize(const Parameters& p) {
+bool MapHasFeature::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto feature = data_.Arguments(p).feature;
-    State state = NeverMet;
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     if (feature != -1 && data_.players.game && data_.players.game(GetSubject())) {
         const auto& map = data_.plots.map;
         const auto count = static_cast<std::int32_t>(map.GetPlotCount());
         for (std::int32_t i = 0; i < count; ++i) {
             if (map.GetPlot(i) && data_.plots.plots.at(i).feature == feature) {
-                state = AlwaysMet;
+                state = GameEffects::RequirementState::AlwaysMet;
                 break;
             }
         }
@@ -169,25 +173,25 @@ bool MapHasFeature::OnInitialize(const Parameters& p) {
 std::string_view PlayerHasCivilizationOrLeaderTrait::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_CIVILIZATION_OR_LEADER_TRAIT"; }
 
 // Linux XP2 RVA 0x2380290
-bool PlayerHasCivilizationOrLeaderTrait::OnInitialize(const Parameters& p) {
+bool PlayerHasCivilizationOrLeaderTrait::OnInitialize(const Simulation::Requirements::Parameters& p) {
     trait_ = data_.Arguments(p).trait;
     return true;
 }
 
 // Linux XP2 RVA 0x2380340
-State PlayerHasCivilizationOrLeaderTrait::Test() {
-    if (!queries_.game || !queries_.game(GetContext())) return NotMet;
+GameEffects::RequirementState PlayerHasCivilizationOrLeaderTrait::Test() {
+    if (!queries_.game || !queries_.game(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto* subject = ResolvePlayer(GetSubject());
     // XP2 calls Contains on both rows and discards both return values.
     if (subject) data_.HasTrait(subject->player.GetID(), trait_, false);
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b4dd0
 std::string_view GameEraAtLeastExpansion::GetTypeName() { return "REQUIREMENT_GAME_ERA_ATLEAST_EXPANSION"; }
 
 // Linux XP2 RVA 0x23b4df0
-bool GameEraAtLeastExpansion::OnInitialize(const Parameters& p) {
+bool GameEraAtLeastExpansion::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto era = data_.Arguments(p).era;
     if (era == -1) return false;
     if (const auto index = data_.Chronology(era)) target_ = *index;
@@ -199,9 +203,9 @@ bool GameEraAtLeastExpansion::OnInitialize(const Parameters& p) {
 }
 
 // Linux XP2 RVA 0x23b4fb0
-State GameEraAtLeastExpansion::Test() {
+GameEffects::RequirementState GameEraAtLeastExpansion::Test() {
     const auto current = data_.Chronology(data_.eras.GetCurrentEra());
-    return current && *current >= target_ ? AlwaysMet : NotMet;
+    return current && *current >= target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b5000
@@ -214,7 +218,7 @@ void GameEraAtLeastExpansion::OnGameEraChanged(Int, Int next) {
 std::string_view GameEraAtMostExpansion::GetTypeName() { return "REQUIREMENT_GAME_ERA_ATMOST_EXPANSION"; }
 
 // Linux XP2 RVA 0x23b5070
-bool GameEraAtMostExpansion::OnInitialize(const Parameters& p) {
+bool GameEraAtMostExpansion::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto era = data_.Arguments(p).era;
     if (era == -1) return false;
     if (const auto index = data_.Chronology(era)) target_ = *index;
@@ -226,9 +230,9 @@ bool GameEraAtMostExpansion::OnInitialize(const Parameters& p) {
 }
 
 // Linux XP2 RVA 0x23b5230
-State GameEraAtMostExpansion::Test() {
+GameEffects::RequirementState GameEraAtMostExpansion::Test() {
     const auto current = data_.Chronology(data_.eras.GetCurrentEra());
-    return current && *current <= target_ ? AlwaysMet : NotMet;
+    return current && *current <= target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b5280
@@ -241,7 +245,7 @@ void GameEraAtMostExpansion::OnGameEraChanged(Int, Int next) {
 std::string_view GameEraIs::GetTypeName() { return "REQUIREMENT_GAME_ERA_IS"; }
 
 // Linux XP2 RVA 0x23b52f0
-bool GameEraIs::OnInitialize(const Parameters& p) {
+bool GameEraIs::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto era = data_.Arguments(p).era;
     if (era == -1) return false;
     if (const auto index = data_.Chronology(era)) target_ = *index;
@@ -253,9 +257,9 @@ bool GameEraIs::OnInitialize(const Parameters& p) {
 }
 
 // Linux XP2 RVA 0x23b54b0
-State GameEraIs::Test() {
+GameEffects::RequirementState GameEraIs::Test() {
     const auto current = data_.Chronology(data_.eras.GetCurrentEra());
-    return current && *current == target_ ? AlwaysMet : NotMet;
+    return current && *current == target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b5500
@@ -268,74 +272,82 @@ void GameEraIs::OnGameEraChanged(Int, Int next) {
 std::string_view GameHasCivilizationOrLeaderTrait::GetTypeName() { return "REQUIREMENT_GAME_HAS_CIVILIZATION_OR_LEADER_TRAIT"; }
 
 // Linux XP2 RVA 0x23b5580
-bool GameHasCivilizationOrLeaderTrait::OnInitialize(const Parameters& p) {
+bool GameHasCivilizationOrLeaderTrait::OnInitialize(const Simulation::Requirements::Parameters& p) {
     trait_ = data_.Arguments(p).trait;
     return true;
 }
 
 // Linux XP2 RVA 0x23b5630
-State GameHasCivilizationOrLeaderTrait::Test() {
+GameEffects::RequirementState GameHasCivilizationOrLeaderTrait::Test() {
     const auto* world = queries_.game ? queries_.game(GetSubject()) : nullptr;
-    if (!world) return NotMet;
+    if (!world) return GameEffects::RequirementState::NotMet;
     for (const auto id : world->game.GetAliveMajors())
-        if (data_.HasTrait(id, trait_, true)) return Met;
-    return NotMet;
+        if (data_.HasTrait(id, trait_, true)) return GameEffects::RequirementState::Met;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bfd00
 std::string_view PlayerIsSameSex::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SAME_SEX"; }
 
 // Linux XP2 RVA 0x23bfd20
-bool PlayerIsSameSex::OnInitialize(const Parameters&) {
+bool PlayerIsSameSex::OnInitialize(const Simulation::Requirements::Parameters&) {
     return true;
 }
 
 // Linux XP2 RVA 0x23bfd30
-State PlayerIsSameSex::Test() {
+GameEffects::RequirementState PlayerIsSameSex::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject || !queries_.configuration) return NeverMet;
-    const auto find = [&](const PlayerView& player) {
+    if (!context || !subject || !queries_.configuration) return GameEffects::RequirementState::NeverMet;
+    const auto find = [&](const Simulation::Requirements::PlayerView& player) {
         return data_.leader_sex.find(queries_.configuration->GetPlayerConfiguration(player.player.GetID()).leader);
     };
     const auto a = find(*context), b = find(*subject);
-    if (a == data_.leader_sex.end() || b == data_.leader_sex.end()) return NeverMet;
-    return std::strcmp(a->second.c_str(), b->second.c_str()) == 0 ? AlwaysMet : NeverMet;
+    if (a == data_.leader_sex.end() || b == data_.leader_sex.end()) return GameEffects::RequirementState::NeverMet;
+    return std::strcmp(a->second.c_str(), b->second.c_str()) == 0 ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
 }
 
-bool GameConditions::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
-    modifiers::RequirementSystem::Factory factory;
-    if (name == CivilizationLevel::GetTypeName())
-        factory.create = [this] { return std::make_shared<CivilizationLevel>(*this); };
-    else if (name == PlayerEraAtLeast::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerEraAtLeast>(*this); };
-    else if (name == GameEraAtLeast::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEraAtLeast>(*this); };
-    else if (name == GameTurnAtLeast::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameTurnAtLeast>(*this); };
-    else if (name == GameClimateLevelAtLeast::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameClimateLevelAtLeast>(*this); };
-    else if (name == MapHasFeature::GetTypeName())
-        factory.create = [this] { return std::make_shared<MapHasFeature>(*this); };
-    else if (name == PlayerHasCivilizationOrLeaderTrait::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerHasCivilizationOrLeaderTrait>(*this); };
-    else if (name == GameEraAtLeastExpansion::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEraAtLeastExpansion>(*this); };
-    else if (name == GameEraAtMostExpansion::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEraAtMostExpansion>(*this); };
-    else if (name == GameEraIs::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEraIs>(*this); };
-    else if (name == GameHasCivilizationOrLeaderTrait::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameHasCivilizationOrLeaderTrait>(*this); };
-    else if (name == PlayerIsSameSex::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerIsSameSex>(*this); };
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
+bool GameConditions::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
+    GameEffects::RequirementSystem::Factory factory;
+    if (name == GameEffects::Requirements::CivilizationLevel::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CivilizationLevel>(*this); };
+    else if (name == GameEffects::Requirements::PlayerEraAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerEraAtLeast>(*this); };
+    else if (name == GameEffects::Requirements::GameEraAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameEraAtLeast>(*this); };
+    else if (name == GameEffects::Requirements::GameTurnAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameTurnAtLeast>(*this); };
+    else if (name == GameEffects::Requirements::GameClimateLevelAtLeast::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameClimateLevelAtLeast>(*this); };
+    else if (name == GameEffects::Requirements::MapHasFeature::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::MapHasFeature>(*this); };
+    else if (name == GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait>(*this); };
+    else if (name == GameEffects::Requirements::GameEraAtLeastExpansion::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameEraAtLeastExpansion>(*this); };
+    else if (name == GameEffects::Requirements::GameEraAtMostExpansion::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameEraAtMostExpansion>(*this); };
+    else if (name == GameEffects::Requirements::GameEraIs::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameEraIs>(*this); };
+    else if (name == GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GameHasCivilizationOrLeaderTrait>(*this); };
+    else if (name == GameEffects::Requirements::PlayerIsSameSex::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerIsSameSex>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x237dfb0
-bool PlayerEraAtLeast::OnInitialize(const Parameters& p) {
+bool PlayerEraAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto era = data_.Arguments(p).era;
     m_EraChronologyIndex = era == -1 ? era : data_.Chronology(era).value_or(era);
     Disconnect();
@@ -346,11 +358,11 @@ bool PlayerEraAtLeast::OnInitialize(const Parameters& p) {
 }
 
 // Linux XP2 RVA 0x237e170
-State PlayerEraAtLeast::Test() {
+GameEffects::RequirementState PlayerEraAtLeast::Test() {
     const auto* player = ResolvePlayer(GetContext());
-    if (!player) return NotMet;
+    if (!player) return GameEffects::RequirementState::NotMet;
     const auto current = data_.Chronology(player->player.GetEra());
-    return current && *current >= m_EraChronologyIndex ? Met : NotMet;
+    return current && *current >= m_EraChronologyIndex ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237e1e0
@@ -358,10 +370,6 @@ void PlayerEraAtLeast::OnPlayerChangeEra(Int id, Int, Int) {
     const auto* player = ResolvePlayer(GetContext());
     if (player && player->player.id == id) Invalidate();
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2377b50
 void CivilizationLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -381,30 +389,14 @@ void CivilizationLevel::Construct() {
     ::xp2::unimplemented(0x2506140);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b4de0
 void GameEraAtLeastExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b5060
 void GameEraAtMostExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b52e0
 void GameEraIs::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23b5560
 void GameHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -432,10 +424,6 @@ void GameHasCivilizationOrLeaderTrait::Construct() {
     ::xp2::unimplemented(0x25b3d50);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x237ad30
 void MapHasFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -453,10 +441,6 @@ void MapHasFeature::Construct() {
     */
     ::xp2::unimplemented(0x2511de0);
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2380280
 void PlayerHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -476,10 +460,6 @@ void PlayerHasCivilizationOrLeaderTrait::Construct() {
     ::xp2::unimplemented(0x25210d0);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bfd10
 void PlayerIsSameSex::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -498,4 +478,4 @@ void PlayerIsSameSex::Construct() {
     ::xp2::unimplemented(0x25cb650);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

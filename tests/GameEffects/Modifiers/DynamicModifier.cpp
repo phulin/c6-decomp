@@ -7,34 +7,34 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
-namespace req = c6::requirements;
+using namespace Simulation::Modifiers;
+namespace req = Simulation::Requirements;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
-Object object(Id id) { return std::make_shared<ModifierObject>(id); }
+Object object(Id id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 auto definition() {
-    auto d = std::make_shared<SimpleModifierDefinition>();
+    auto d = std::make_shared<GameEffects::SimpleModifierDefinition>();
     d->id = "bonus";
     return d;
 }
 Set make_set(const Object& owner, const Object& subject) {
-    auto set = std::make_shared<req::TestAll>();
-    set->Initialize({std::make_shared<req::SetDefinition>(), owner, subject, {}});
+    auto set = std::make_shared<GameEffects::RequirementSets::TestAll>();
+    set->Initialize({std::make_shared<GameEffects::SimpleRequirementSetDefinition>(), owner, subject, {}});
     return set;
 }
 
 void records() {
-    SimpleModifierDefinition d{"A", true, false, true, false, 65535, 2, "O", "S"};
+    GameEffects::SimpleModifierDefinition d{"A", true, false, true, false, 65535, 2, "O", "S"};
     check(d.GetId() == "A" && d.IsPermanent() && !d.IsRunOnce() && d.IsNewOnly() &&
           !d.IsRepeatable() && d.GetOwnerStackLimit() == 65535 && d.GetSubjectStackLimit() == 2 &&
           d.GetOwnerRequirementSetId() == "O" && d.GetSubjectRequirementSetId() == "S", "definition");
     auto o = object(1);
     o->SetInstanceId(10);
     check(o->GetInstanceId() == 10 && o->GetPrimaryObject() == o, "primary identity");
-    DynamicModifierComparator less;
+    GameEffects::Modifiers::DynamicModifierComparator less;
     check(less({}, o) && !less(Object{}, Object{}) && !less(o, {}) && less(o, object(11)) &&
           !less(o, object(10)), "comparison");
     for (auto id : {8, 2, 3, 2}) o->MarkAsOwner(id);
@@ -52,28 +52,28 @@ void records() {
     o->ClearAffected(5);
     out.clear();
     o->GetModifiersAffecting(out);
-    check(out == std::vector<Id>{4,3} && ModifierSystem::GetModifierAffectedByCount("a", o) == 1 &&
-          ModifierSystem::GetModifierAffectedByCount("a", {}) == 0, "clear all with matching ID");
+    check(out == std::vector<Id>{4,3} && GameEffects::ModifierSystem::GetModifierAffectedByCount("a", o) == 1 &&
+          GameEffects::ModifierSystem::GetModifierAffectedByCount("a", {}) == 0, "clear all with matching ID");
 }
 
 void city_stack() {
-    namespace py = c6::plot_yield;
-    namespace gov = c6::governors;
-    c6::Map map{44,26,true,false};
-    c6::City city{1,0};
-    c6::identity::CulturalIdentity identity{city,0,{20,12}};
-    c6::identity::Player player{.id=0};
-    c6::identity::Context world{.map=&map};
-    py::Definitions defs{{0,1,2,3,4,5}};
-    py::Rules plots{map,defs};
-    c6::CityCitizens citizens;
-    c6::CityBuildQueue queue;
+    namespace py = Simulation::PlotYield;
+    namespace gov = Simulation::Governors;
+    GameCore::Map::IInstance map{44,26,true,false};
+    Simulation::City city{1,0};
+    GameCore::City::CulturalIdentity identity{city,0,{20,12}};
+    GameCore::Player::CulturalIdentity player{.id=0};
+    Simulation::Identity::Context world{.map=&map};
+    GameCore::AI::ValueManager defs{{0,1,2,3,4,5}};
+    GameCore::Map::Improvement::Yields plots{map,defs};
+    GameCore::City::Citizens citizens;
+    GameCore::City::BuildQueue queue;
     py::CityState local{{0,65536},502};
-    c6::CityYields yields{city,citizens,queue,plots,local};
+    Simulation::CityYields yields{city,citizens,queue,plots,local};
     gov::Site site{65536,identity,&yields};
     gov::Rules rules;
-    gov::Governors governors{player,world,rules};
-    gov::AdjustCityYieldModifier bonus{{3},{15}};
+    GameCore::Player::Governors governors{player,world,rules};
+    GameEffects::Effects::AdjustCityYieldModifier bonus{{3},{15}};
     auto owner = object(7);
     auto d = definition();
     d->subject_limit = 1;
@@ -89,7 +89,7 @@ void city_stack() {
         return bonus.Remove(governors, site);
     };
     {
-        DynamicModifier a(owner,d,effect), b(owner,d,effect);
+        GameEffects::Modifiers::DynamicModifier a(owner,d,effect), b(owner,d,effect);
         a.SetInstanceId(1);
         b.SetInstanceId(2);
         check(a.GetInstanceId() == 1 && a.GetOwner() == owner && a.GetDefinition() == d &&
@@ -97,7 +97,7 @@ void city_stack() {
         a.ApplyEffect(owner);
         b.ApplyEffect(owner);
         check(yields.effects[3].modifier_percent == 15 && calls == std::vector<Id>{1} &&
-              ModifierSystem::GetModifierAffectedByCount("bonus",owner) == 2, "limit after mark");
+              GameEffects::ModifierSystem::GetModifierAffectedByCount("bonus",owner) == 2, "limit after mark");
         a.RemoveEffect(owner);
         check(yields.effects[3].modifier_percent == 15, "limit after clearing first");
         b.RemoveEffect(owner);
@@ -107,7 +107,7 @@ void city_stack() {
     check(owner->GetOwnedModifiers().empty(), "clear owner on detach");
 }
 
-struct Collection final : SimpleCollection {
+struct Collection final : GameEffects::Collections::SimpleCollection {
     bool streaming = false;
     std::function<bool(Objects&)> items;
     bool IsStreamingCollection() const override { return streaming; }
@@ -116,7 +116,7 @@ struct Collection final : SimpleCollection {
 
 struct Fixture {
     Object owner = object(1), a = object(2), b = object(3);
-    std::shared_ptr<SimpleModifierDefinition> d = definition();
+    std::shared_ptr<GameEffects::SimpleModifierDefinition> d = definition();
     std::vector<Id> log;
     Effect effect{
         [&](Id){log.push_back(10);}, [&](Id){log.push_back(-10);},
@@ -134,15 +134,15 @@ struct Fixture {
 void reconcile_saved_state() {
     Fixture f;
     auto gate = make_set(f.owner, f.owner);
-    gate->SetState(req::NotMet, false);
-    DynamicModifier m(f.owner, f.d, f.effect, gate, {}, f.collection);
+    gate->SetState(GameEffects::RequirementState::NotMet, false);
+    GameEffects::Modifiers::DynamicModifier m(f.owner, f.d, f.effect, gate, {}, f.collection);
     m.SetInstanceId(12);
     check(m.LoadState({f.b, nullptr, f.a}, {}, {}, true, true) &&
           !m.IsActivated() && m.WasActivated() && m.GetSubjects().empty() &&
           f.log == std::vector<Id>{-2, -3, -10}, "unmet owner removes sorted saved effects");
     Fixture run;
     run.d->run_once = true;
-    DynamicModifier one(run.owner, run.d, run.effect, {}, {}, run.collection);
+    GameEffects::Modifiers::DynamicModifier one(run.owner, run.d, run.effect, {}, {}, run.collection);
     one.SetInstanceId(13);
     check(one.LoadState({run.b}, {}, {}, true, true) &&
           one.GetSubjects() == Objects{run.b} && run.log == std::vector<Id>{20, -20},
@@ -152,13 +152,13 @@ void reconcile_saved_state() {
 void lifecycle() {
     Fixture f;
     auto gate = make_set(f.owner, f.owner);
-    gate->SetState(req::NotMet, false);
-    DynamicModifier m(f.owner, f.d, f.effect, gate, {}, f.collection);
+    gate->SetState(GameEffects::RequirementState::NotMet, false);
+    GameEffects::Modifiers::DynamicModifier m(f.owner, f.d, f.effect, gate, {}, f.collection);
     m.SetInstanceId(7);
     m.Activate();
     check(!m.OwnerRequirementsMet() && !m.WasActivated() && !m.IsActivated() &&
           m.GetOwnerRequirementSet() == gate, "blocked owner");
-    gate->SetState(req::Met,true);
+    gate->SetState(GameEffects::RequirementState::Met,true);
     m.Activate();
     check(m.IsActivated() && m.WasActivated() && m.GetSubjects() == Objects{f.a,f.b} &&
           f.log == std::vector<Id>{10,20,2,3,-20}, "sort and apply even when effect reports failure");
@@ -166,7 +166,7 @@ void lifecycle() {
           !m.References(object(10)), "references");
     f.log.clear();
     m.OnOwnerRequirementSetStateChanged();
-    gate->RequirementChangedState(req::MetOnce);
+    gate->RequirementChangedState(GameEffects::RequirementState::MetOnce);
     check(f.log == std::vector<Id>{20,-20,20,2,3,-20}, "owner trigger");
     f.log.clear();
     f.items = {f.a};
@@ -180,7 +180,7 @@ void lifecycle() {
     m.UpdateTrackedSubjects({f.a,f.b});
     check(m.GetSubjects() == Objects{f.a,f.b}, "reapply after reset");
     f.log.clear();
-    gate->SetState(req::NotMet,true);
+    gate->SetState(GameEffects::RequirementState::NotMet,true);
     m.Deactivate();
     check(f.log == std::vector<Id>{-2,-3,-10} && !m.IsActivated() && m.WasActivated() &&
           m.GetTrackedObjects().empty() && m.GetSubjects().empty(), "deactivation order");
@@ -190,10 +190,10 @@ void subjects() {
     Fixture f;
     f.d->subject_set = "eligible";
     auto gate = make_set(f.owner,f.a);
-    gate->SetState(req::NotMet,false);
+    gate->SetState(GameEffects::RequirementState::NotMet,false);
     int resolves = 0;
     f.collection->streaming = true;
-    DynamicModifier m(f.owner,f.d,f.effect,{},[&](const Object& ctx,const Object& obj,const auto& name) {
+    GameEffects::Modifiers::DynamicModifier m(f.owner,f.d,f.effect,{},[&](const Object& ctx,const Object& obj,const auto& name) {
         check(ctx == f.owner && name == "eligible", "resolution arguments");
         ++resolves;
         return obj == f.a ? gate : Set{};
@@ -208,11 +208,11 @@ void subjects() {
           resolves == 2, "missing set ignored");
     m.OnSubjectRequirementSetStateChanged(nullptr);
     m.OnSubjectRequirementSetStateChanged(gate.get());
-    gate->SetState(req::Met,true);
-    gate->RequirementChangedState(req::MetOnce);
+    gate->SetState(GameEffects::RequirementState::Met,true);
+    gate->RequirementChangedState(GameEffects::RequirementState::MetOnce);
     check(m.GetSubjects() == Objects{f.a} && f.log == std::vector<Id>{10,20,-20,2,2}, "subject trigger");
-    gate->SetState(req::NeverMet,true);
-    gate->SetState(req::Met,true);
+    gate->SetState(GameEffects::RequirementState::NeverMet,true);
+    gate->SetState(GameEffects::RequirementState::Met,true);
     check(!m.GetTrackedObjectRequirementSet(f.a) && f.log.back() == -2 &&
           m.GetIgnoredObjects() == Objects{f.a,f.b} && m.GetSubjects().empty(), "terminal detach");
     m.RemoveTrackedSubject(f.a);
@@ -233,7 +233,7 @@ void policies() {
     f.d->new_only = true;
     f.d->permanent = true;
     f.items = {f.a};
-    DynamicModifier m(f.owner,f.d,f.effect,{}, {}, f.collection);
+    GameEffects::Modifiers::DynamicModifier m(f.owner,f.d,f.effect,{}, {}, f.collection);
     m.SetInstanceId(3);
     m.Activate();
     check(m.GetIgnoredObjects() == Objects{f.a} && m.GetSubjects().empty(), "initial exclusion");
@@ -256,7 +256,7 @@ void policies() {
     check(!d->IsRepeatable(), "repeat flag requires permanent");
     d->permanent = true;
     check(d->IsRepeatable(), "joint flags");
-    DynamicModifier r(f.owner,d,f.effect);
+    GameEffects::Modifiers::DynamicModifier r(f.owner,d,f.effect);
     r.SetInstanceId(9);
     r.Activate();
     f.log.clear();
@@ -272,12 +272,12 @@ void policies() {
     r.Activate();
     r.ApplyEffect(f.owner);
     check(!r.IsActivated() && f.log.back() == -10 &&
-          ModifierSystem::GetModifierAffectedByCount("bonus",f.owner) == 1, "disabled bookkeeping");
+          GameEffects::ModifierSystem::GetModifierAffectedByCount("bonus",f.owner) == 1, "disabled bookkeeping");
 }
 
 void collections() {
     Fixture f;
-    auto single = std::make_shared<Owner>();
+    auto single = std::make_shared<GameEffects::Collections::Owner>();
     check(single->Initialize(f.owner) && single->OnInitialize() && !single->IsStreamingCollection() &&
           single->GetOwner() == f.owner && single->References(object(1)) && !single->References(f.b),
           "collection owner and identity");
@@ -306,7 +306,7 @@ void collections() {
     };
     Id cleared = 0;
     {
-        DynamicModifier m(f.owner, f.d, f.effect, {}, resolve, single, [&](Id id) { cleared = id; });
+        GameEffects::Modifiers::DynamicModifier m(f.owner, f.d, f.effect, {}, resolve, single, [&](Id id) { cleared = id; });
         check(m.GetInstanceId() == 0 && m.GetOwnerRequirementSet() == gate, "initial modifier state");
         m.SetInstanceId(22);
         m.Activate();
@@ -324,12 +324,12 @@ void collections() {
     }
     single->Invalidate();
     single->AddItem(f.a);
-    gate->SetState(req::NotMet, true);
+    gate->SetState(GameEffects::RequirementState::NotMet, true);
     f.owner->GetOnDestroyed().Emit(f.owner);
     check(f.log == std::vector<Id>{-1,-10} && f.owner->GetOwnedModifiers().empty() &&
-          ModifierSystem::GetModifierAffectedByCount("bonus",f.owner) == 0, "detach reverses and unsubscribes");
+          GameEffects::ModifierSystem::GetModifierAffectedByCount("bonus",f.owner) == 0, "detach reverses and unsubscribes");
     f.d->run_once = true;
-    DynamicModifier once(f.owner, f.d, f.effect, {}, {}, single);
+    GameEffects::Modifiers::DynamicModifier once(f.owner, f.d, f.effect, {}, {}, single);
     once.Activate();
     f.log.clear();
     single->Invalidate();
@@ -341,7 +341,7 @@ void collections() {
 void nested_refresh() {
     Fixture f;
     int passes = 0;
-    DynamicModifier m(f.owner,f.d,f.effect,{}, {}, f.collection);
+    GameEffects::Modifiers::DynamicModifier m(f.owner,f.d,f.effect,{}, {}, f.collection);
     f.collection->items = [&](Objects& out) {
         ++passes;
         if (passes == 1) {
@@ -364,14 +364,14 @@ void nested_refresh() {
 } // namespace
 
 void owner_defaults() {
-    using namespace c6::modifiers;
+    using namespace Simulation::Modifiers;
     unsigned long seed = 42;
-    MakeHash(seed);
-    check(seed == 42 && StringOrEmpty(nullptr).empty() && StringOrEmpty("abc\0def") == "abc", "utility inputs");
-    struct Derived : ModifierObject {
-        bool Equal(const ModifierObject&) const override { return true; }
+    GameEffects::MakeHash(seed);
+    check(seed == 42 && GameEffects::StringOrEmpty(nullptr).empty() && GameEffects::StringOrEmpty("abc\0def") == "abc", "utility inputs");
+    struct Derived : GameEffects::Objects::ModifierObject {
+        bool Equal(const GameEffects::Objects::ModifierObject&) const override { return true; }
     };
-    ModifierObject base;
+    GameEffects::Objects::ModifierObject base;
     check(base.GetInstanceId() == 0 && base.GetOwnedModifiers().empty() && !base.temporary &&
           !base.Equals(*object(7)) && Derived{}.Equals(*object(7)), "default owner and virtual equality");
     int detached = 0;
@@ -386,10 +386,10 @@ void owner_defaults() {
               target.subject->GetInstanceId() == 42 && !detached, "move subject and both subscriptions");
     }
     check(detached == 3, "detach moved subscriptions once");
-    using Field = DynamicModifier::ArchiveField;
+    using Field = GameEffects::Modifiers::DynamicModifier::ArchiveField;
     static std::vector<Field> reports;
-    DynamicModifier live(object(1), definition(), {});
-    live.SubscribeToDesyncCallbacks([](const DynamicModifier&, Field field) { reports.push_back(field); });
+    GameEffects::Modifiers::DynamicModifier live(object(1), definition(), {});
+    live.SubscribeToDesyncCallbacks([](const GameEffects::Modifiers::DynamicModifier&, Field field) { reports.push_back(field); });
     for (auto field : {Field::owner, Field::definition, Field::subjects}) live.ReportDesync(field);
     live.SubscribeToDesyncCallbacks(nullptr);
     live.ReportDesync(Field::owner);

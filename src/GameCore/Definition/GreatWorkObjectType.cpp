@@ -1,12 +1,12 @@
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fda60
 void GreatWorkObjectType::SetGreatWorkObjectType(const char* greatWorkObjectType) {
     m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
-    m_GreatWorkObjectTypeHash = greatWorkObjectType ? c6::initialization::MakeHash(greatWorkObjectType) : 0;
+    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
 }
 
 // Linux XP2 RVA 0x21fdaa0

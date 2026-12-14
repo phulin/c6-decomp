@@ -1,7 +1,7 @@
 #include "GameCore/AI/BehaviorTree/DifficultyDecorator.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {
@@ -19,7 +19,7 @@ ACTION_STATE DifficultyDecorator::Update(DecisionState & decision, NodeData & da
     if (range.LowDifficulty == HandicapTypes{} && range.HighDifficulty == HandicapTypes{}) {
         const auto resolve = [&](const std::string* name) {
             if (name) {
-                const auto hash = c6::initialization::MakeHash(name->c_str());
+                const auto hash = GameCore::Utilities::MakeHash(name->c_str());
                 for (const auto& row : currentTree.manager().difficulties)
                     if (row.GetTypeHash() == hash) return static_cast<HandicapTypes>(row.GetCollectionIndex());
             }

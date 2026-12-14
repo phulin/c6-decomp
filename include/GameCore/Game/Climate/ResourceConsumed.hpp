@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-namespace c6 {
+namespace GameCore::Game::Climate {
 
 struct ResourceConsumed {
     std::int32_t owner, resource;
@@ -36,4 +36,4 @@ public:
     AutoVariableString toString() const;
 };
 
-} // namespace c6
+} // namespace GameCore::Game::Climate

@@ -4,27 +4,31 @@
 
 #include "GameEffects/RequirementSystem.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
-struct AlwaysMetRequirement final : ConstRequirement {
-    AlwaysMetRequirement();
-    ~AlwaysMetRequirement() override;
+struct AlwaysMet final : ConstRequirement {
+    AlwaysMet();
+    ~AlwaysMet() override;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct NeverMetRequirement final : ConstRequirement {
-    NeverMetRequirement();
-    ~NeverMetRequirement() override;
+struct NeverMet final : ConstRequirement {
+    NeverMet();
+    ~NeverMet() override;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
+
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
 
 struct CollectionArguments {
     std::string collection_type{}, requirement_set{};
@@ -32,25 +36,29 @@ struct CollectionArguments {
 };
 
 struct CollectionRules {
-    modifiers::RequirementSystem& system;
-    std::vector<modifiers::CollectionFactory> factories{};
+    GameEffects::RequirementSystem& system;
+    std::vector<Modifiers::CollectionFactory> factories{};
     std::function<CollectionArguments(const Parameters&)> arguments{};
-    std::function<modifiers::Object(const Object&)> object{};
+    std::function<Modifiers::Object(const Object&)> object{};
     bool Register(std::uint32_t type, std::string_view name);
 };
 
+}
+
+namespace GameEffects::Requirements {
+
 struct RequirementSetIsMet final : SimpleRequirement {
     // Linux XP2 RVA 0x254eea0
-    explicit RequirementSetIsMet(CollectionRules& rules) : rules_(rules) {}
+    explicit RequirementSetIsMet(Simulation::Requirements::CollectionRules& rules) : rules_(rules) {}
     ~RequirementSetIsMet() override;
     static std::string_view GetTypeName();
-    bool OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     bool References(const Object&) const override;
 private:
-    CollectionRules& rules_;
-    modifiers::Set set_{};
-    Unsubscribe disconnect_{};
+    Simulation::Requirements::CollectionRules& rules_;
+    Simulation::Modifiers::Set set_{};
+    Simulation::Requirements::Unsubscribe disconnect_{};
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -59,30 +67,30 @@ public:
 class CollectionRequirement : public SimpleRequirement {
 public:
     struct Item {
-        modifiers::Object object;
-        modifiers::Set set;
+        Simulation::Modifiers::Object object;
+        Simulation::Modifiers::Set set;
         GameCore::Message::Handle handle;
     };
     // Linux XP2 RVA 0x2451050
-    explicit CollectionRequirement(CollectionRules& rules) : rules_(rules) {}
+    explicit CollectionRequirement(Simulation::Requirements::CollectionRules& rules) : rules_(rules) {}
     ~CollectionRequirement() override;
-    bool OnInitialize(const Parameters&) override;
-    virtual bool CollectionRequirement_OnInitialize(const Parameters&);
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    virtual bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&);
     void UpdateRequirements();
     void OnCollectionUpdated();
     void OnRequirementStateChanged();
     const std::vector<Item>& GetRequirements() const;
-    std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
+    std::vector<std::shared_ptr<Simulation::Requirements::RequirementSet>> GetInnerRequirementSets() const override;
     bool References(const Object&) const override;
 private:
     GameCore::Message::Handle changed_, membership_;
-    CollectionRules& rules_;
+    Simulation::Requirements::CollectionRules& rules_;
 protected:
     using Int = std::int32_t;
-    CollectionArguments args_{};
+    Simulation::Requirements::CollectionArguments args_{};
     Int CountMet() const;
 private:
-    std::shared_ptr<modifiers::SimpleCollection> collection_{};
+    std::shared_ptr<GameEffects::Collections::SimpleCollection> collection_{};
     std::vector<Item> items_{};
     void Disconnect();
 };
@@ -91,8 +99,8 @@ struct CollectionAllMet final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
     ~CollectionAllMet() override;
     static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     bool GetProgress(Int&, Int&) const override;
 private:
     std::uint32_t minimum_ = 0;
@@ -107,7 +115,7 @@ struct CollectionAnyMet final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
     ~CollectionAnyMet() override;
     static std::string_view GetTypeName();
-    State Test() override;
+    GameEffects::RequirementState Test() override;
     bool GetProgress(Int&, Int&) const override;
 
 public:
@@ -120,8 +128,8 @@ struct CollectionCountAtLeast final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
     ~CollectionCountAtLeast() override;
     static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
 private:
     Int count_ = 0;
 
@@ -135,8 +143,8 @@ struct CollectionCountEquals final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
     ~CollectionCountEquals() override;
     static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
     bool GetProgress(Int&, Int&) const override;
 private:
     Int count_ = 0;
@@ -151,8 +159,8 @@ struct CollectionCountGreaterThan final : CollectionRequirement {
     using CollectionRequirement::CollectionRequirement;
     ~CollectionCountGreaterThan() override;
     static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Parameters&) override;
-    State Test() override;
+    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
 private:
     Int count_ = 0;
 
@@ -162,4 +170,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

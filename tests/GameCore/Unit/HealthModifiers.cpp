@@ -8,9 +8,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::combat;
-namespace req = c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Combat;
+namespace req = Simulation::Requirements;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -38,7 +38,7 @@ void counters() {
           "read access borrows the same modifier blocks");
     health = {INT32_MAX, 1, -1};
     health.ChangeUniversalHealing(1);
-    check(health == HealingModifiers{INT32_MIN, 2, 0}, "all three ordinary additions");
+    check(health == GameCore::Unit::HealthModifiers{INT32_MIN, 2, 0}, "all three ordinary additions");
     health.ChangeFriendlyTerritoryHeal(7);
     health.ChangeNeutralTerritoryHeal(-4);
     health.ChangeEnemyTerritoryHeal(-1);
@@ -46,7 +46,7 @@ void counters() {
           health.GetExtraEnemyHeal() == INT32_MAX, "ordinary counters and signed wrap");
     faith = {-1, INT32_MIN, 1};
     faith.ChangeUniversalHealingReligion(-1);
-    check(faith == HealthReligionModifiers{-2, INT32_MAX, 0}, "all three religious additions");
+    check(faith == GameCore::Unit::HealthReligionModifiers{-2, INT32_MAX, 0}, "all three religious additions");
     faith.ChangeFriendlyTerritoryHealReligion(5);
     faith.ChangeNeutralTerritoryHealReligion(1);
     faith.ChangeEnemyTerritoryHealReligion(-9);
@@ -56,8 +56,8 @@ void counters() {
 
 void territory_effects() {
     MeleeUnit unit;
-    AdjustUnitHealingModifiers ordinary;
-    AdjustUnitHealingReligionModifiers faith;
+    GameEffects::Effects::AdjustUnitHealingModifiers ordinary;
+    GameEffects::Effects::AdjustUnitHealingReligionModifiers faith;
     check(ordinary.Apply(nullptr) && ordinary.Remove(nullptr) && faith.Apply(nullptr) && faith.Remove(nullptr),
           "both effects accept missing subjects");
     for (auto type : {"ALL", "FRIENDLY", "NEUTRAL", "ENEMY"}) {
@@ -68,12 +68,12 @@ void territory_effects() {
         auto expected = [&](std::string_view territory, int amount) {
             return name == "ALL" || name == territory ? amount : 0;
         };
-        check(unit.healing == HealingModifiers{expected("ENEMY", 3), expected("NEUTRAL", 3), expected("FRIENDLY", 3)}
-              && unit.religious_healing == HealthReligionModifiers{expected("ENEMY", -2), expected("NEUTRAL", -2),
+        check(unit.healing == GameCore::Unit::HealthModifiers{expected("ENEMY", 3), expected("NEUTRAL", 3), expected("FRIENDLY", 3)}
+              && unit.religious_healing == GameCore::Unit::HealthReligionModifiers{expected("ENEMY", -2), expected("NEUTRAL", -2),
                                                                   expected("FRIENDLY", -2)},
               "integer amounts assigned to matching counters");
-        check(ordinary.Remove(&unit) && faith.Remove(&unit) && unit.healing == HealingModifiers{} &&
-              unit.religious_healing == HealthReligionModifiers{}, "remove reverses each counter");
+        check(ordinary.Remove(&unit) && faith.Remove(&unit) && unit.healing == GameCore::Unit::HealthModifiers{} &&
+              unit.religious_healing == GameCore::Unit::HealthReligionModifiers{}, "remove reverses each counter");
     }
     check(!ordinary.Initialize({}, "enemy") && !faith.Initialize(9 * 256, "") &&
           ordinary.amount == 0 && faith.amount == 9 &&
@@ -84,7 +84,7 @@ void territory_effects() {
 void instant_and_action() {
     MeleeUnit unit;
     Log log;
-    AdjustUnitHeal heal;
+    GameEffects::Effects::AdjustUnitHeal heal;
     check(heal.Initialize({}) && !heal.amount && heal.Initialize(5 * 256 + 1) && heal.amount == 5,
           "instant amount defaults and Q8");
     check(!heal.Apply(unit, log) && log.calls.empty(), "no SetDamage when already healthy");
@@ -98,8 +98,8 @@ void instant_and_action() {
     heal.amount = INT32_MIN;
     check(!heal.Apply(unit, log) && !unit.damage && log.calls == "DQCDDQC", "wrapped subtraction before max");
 
-    movement::Unit move{};
-    GrantHealAfterAction grant;
+    Simulation::Movement::Unit move{};
+    GameEffects::Effects::GrantHealAfterAction grant;
     SetHealAfterAction(move, true);
     check(CanHealAfterAction(move) && !move.eligible_to_heal, "action permission is separate from eligibility");
     check(!grant.SupportsRemove() && grant.Remove(move) && !CanHealAfterAction(move) &&
@@ -111,7 +111,7 @@ void prohibitions() {
     player.SetNoForeignHeal(false);
     player.SetNoNeutralHeal(true);
     check(!player.IsNoForeignHeal() && player.IsNoNeutralHeal(), "independent prohibitions");
-    AdjustDisableHealing effect;
+    GameEffects::Effects::AdjustDisableHealing effect;
     check(effect.SupportsRemove() && effect.Initialize({}, {}) && effect.Apply(player) &&
           !player.IsNoNeutralHeal() && effect.Remove(player) && player.IsNoNeutralHeal(),
           "missing arguments enable neutral, removal stores the inverse");
@@ -134,14 +134,14 @@ void prohibitions() {
 }
 
 void city_healing() {
-    test::ConstructionFixture f;
-    identity::Player player{.id = 0};
-    identity::Context identities{.map = &f.map};
-    governors::Rules rules;
+    Test::ConstructionFixture f;
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context identities{.map = &f.map};
+    Governors::Rules rules;
     rules.governors.resize(1);
     rules.promotions.resize(1);
-    governors::Site sites[]{{f.city.key.id, f.city.identity}};
-    governors::Governors manager{player, identities, rules, sites};
+    Governors::Site sites[]{{f.city.key.id, f.city.identity}};
+    GameCore::Player::Governors manager{player, identities, rules, sites};
     const int rates[]{12, -1};
     HealingWorld world{f.yields, f.cities, {{0, &manager}}, {}, rates};
     HealingContext context;
@@ -167,13 +167,13 @@ void city_healing() {
     expect(15, "no assigned governor");
     auto& governor = manager.instances[0];
     governor.SetAssignedCityID(f.city.key);
-    governors::AdjustExtraHealGovernor bonus;
+    GameEffects::Effects::AdjustExtraHealGovernor bonus;
     check(bonus.Initialize({}) && !bonus.amount && bonus.Initialize(6 * 256 + 255) &&
           bonus.Apply(manager, governor) && governor.GetExtraHeal() == 6, "governor modifier applied");
     expect(15, "assigned governor still travelling");
     governor.established = true;
     expect(21, "established governor");
-    plot_yield::DistrictState center{0, true};
+    PlotYield::DistrictState center{0, true};
     f.plot.district = &center;
     expect(26, "city garrison plus governor");
     governor.SetAssignedCityID({0, 43});
@@ -200,7 +200,7 @@ void city_healing() {
     expect(0, "nonpositive sum suppresses reporting");
     governor.ChangeExtraHeal(26);
 
-    AdjustCityReligiousHeal city;
+    GameEffects::Effects::AdjustCityReligiousHeal city;
     check(city.Initialize({}) && !city.amount && city.Initialize(4 * 256 + 3) &&
           city.Apply(f.city.faith) && f.city.faith.GetExtraReligiousHeal() == 4, "city religion adjustment");
     unit.religious_strength = 1;
@@ -249,52 +249,52 @@ void requirements_for_damage() {
     ProposedCombat combat{&attacker, 5, &defender};
     check(combat.PlayerIsAttacking(3) && combat.PlayerIsAttacking(5) && !combat.PlayerIsAttacking(7) &&
           !ProposedCombat{}.PlayerIsAttacking(-1), "unit first, then district owner");
-    req::Parameters p{std::make_shared<req::Definition>(),
+    req::Parameters p{std::make_shared<GameEffects::SimpleRequirementDefinition>(),
         std::make_shared<req::ModifierObject>(3), std::make_shared<req::ModifierObject>(1)};
     std::optional<int> minimum = 6 * 256 + 255;
     CombatQueries queries{
         [&](const auto& subject) { return subject ? &combat : nullptr; },
         [](const auto& context) -> std::optional<int> { if (context) return context->GetInstanceId(); return {}; },
         [&](const auto&) { return minimum; }};
-    PlayerIsAttacking attacking(queries);
+    GameEffects::Requirements::PlayerIsAttacking attacking(queries);
     check(attacking.GetTypeName() == "REQUIREMENT_PLAYER_IS_ATTACKING" &&
-          attacking.Initialize(p) && attacking.GetState() == req::AlwaysMet, "attacking unit");
+          attacking.Initialize(p) && attacking.GetState() == GameEffects::RequirementState::AlwaysMet, "attacking unit");
     auto absent = p;
     absent.context.reset();
     check(attacking.Initialize(absent) && !attacking.IsMet(), "absent player");
     absent = p;
     absent.subject.reset();
     check(attacking.Initialize(absent) && !attacking.IsMet(), "absent proposal");
-    OpponentIsWounded wounded(queries);
-    UnitDamageMinimum threshold(queries);
-    check(wounded.OnInitialize(p) && wounded.Test() == req::NeverMet && threshold.OnInitialize(p) &&
-          threshold.Test() == req::NeverMet, "only defender damage matters");
+    GameEffects::Requirements::OpponentIsWounded wounded(queries);
+    GameEffects::Requirements::UnitDamageMinimum threshold(queries);
+    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet && threshold.OnInitialize(p) &&
+          threshold.Test() == GameEffects::RequirementState::NeverMet, "only defender damage matters");
     defender.damage = 6;
-    check(wounded.Test() == req::NeverMet && threshold.Test() == req::NeverMet, "constant snapshot");
-    check(wounded.OnInitialize(p) && wounded.Test() == req::AlwaysMet && threshold.OnInitialize(p) &&
-          threshold.Test() == req::AlwaysMet, "inclusive minimum after Q8 conversion");
+    check(wounded.Test() == GameEffects::RequirementState::NeverMet && threshold.Test() == GameEffects::RequirementState::NeverMet, "constant snapshot");
+    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::AlwaysMet && threshold.OnInitialize(p) &&
+          threshold.Test() == GameEffects::RequirementState::AlwaysMet, "inclusive minimum after Q8 conversion");
     p.context = std::make_shared<req::ModifierObject>(7);
-    check(wounded.OnInitialize(p) && wounded.Test() == req::NeverMet, "defending player excluded");
+    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet, "defending player excluded");
     p.context.reset();
-    check(wounded.OnInitialize(p) && wounded.Test() == req::NeverMet && threshold.OnInitialize(p) &&
-          threshold.Test() == req::AlwaysMet, "minimum does not require player context");
+    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet && threshold.OnInitialize(p) &&
+          threshold.Test() == GameEffects::RequirementState::AlwaysMet, "minimum does not require player context");
     p.subject.reset();
-    check(!threshold.OnInitialize(p) && threshold.Test() == req::AlwaysMet &&
-          wounded.OnInitialize(p) && wounded.Test() == req::NeverMet, "different absent-interface paths");
+    check(!threshold.OnInitialize(p) && threshold.Test() == GameEffects::RequirementState::AlwaysMet &&
+          wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet, "different absent-interface paths");
     p.subject = std::make_shared<req::ModifierObject>(1);
     p.context = std::make_shared<req::ModifierObject>(5);
     combat.attacker = nullptr;
-    check(wounded.OnInitialize(p) && wounded.Test() == req::AlwaysMet, "district attacker");
+    check(wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::AlwaysMet, "district attacker");
     combat.defender = nullptr;
-    check(threshold.OnInitialize(p) && threshold.Test() == req::NeverMet &&
-          wounded.OnInitialize(p) && wounded.Test() == req::NeverMet, "non-unit target");
-    modifiers::RequirementSystem system;
-    check(OpponentIsWounded::GetTypeName() == "REQUIREMENT_OPPONENT_IS_WOUNDED" &&
-          UnitDamageMinimum::GetTypeName() == "REQUIREMENT_UNIT_DAMAGE_MINIMUM" &&
-          queries.Register(system, 1, OpponentIsWounded::GetTypeName()) &&
-          queries.Register(system, 2, UnitDamageMinimum::GetTypeName()) &&
+    check(threshold.OnInitialize(p) && threshold.Test() == GameEffects::RequirementState::NeverMet &&
+          wounded.OnInitialize(p) && wounded.Test() == GameEffects::RequirementState::NeverMet, "non-unit target");
+    GameEffects::RequirementSystem system;
+    check(GameEffects::Requirements::OpponentIsWounded::GetTypeName() == "REQUIREMENT_OPPONENT_IS_WOUNDED" &&
+          GameEffects::Requirements::UnitDamageMinimum::GetTypeName() == "REQUIREMENT_UNIT_DAMAGE_MINIMUM" &&
+          queries.Register(system, 1, GameEffects::Requirements::OpponentIsWounded::GetTypeName()) &&
+          queries.Register(system, 2, GameEffects::Requirements::UnitDamageMinimum::GetTypeName()) &&
           !queries.Register(system, 3, "unknown"), "registered constant combat requirements");
-    check(queries.Register(system, 4, PlayerIsAttacking::GetTypeName()), "registered attack condition");
+    check(queries.Register(system, 4, GameEffects::Requirements::PlayerIsAttacking::GetTypeName()), "registered attack condition");
     auto attack = system.leaf_types.at(4).create();
     check(attack->Initialize(p) && attack->IsMet() && !attack->IsActive(), "district attacker snapshot");
     p.context = std::make_shared<req::ModifierObject>(7);

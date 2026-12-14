@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Improvement_MODE.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2200150
 void Improvement_MODE::SetImprovementType(const char* improvementType) {
     m_ImprovementType = improvementType ? improvementType : "";
-    m_ImprovementTypeHash = improvementType ? c6::initialization::MakeHash(improvementType) : 0;
+    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
 }
 
 // Linux XP2 RVA 0x223c050

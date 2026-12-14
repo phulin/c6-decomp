@@ -21,11 +21,11 @@
 #include <vector>
 #include <variant>
 
-namespace c6::initialization { struct Initializer; }
+namespace Simulation::Initialization { struct Initializer; }
 
-namespace c6 {
+namespace Simulation {
 
-namespace policies {
+namespace Policies {
 struct PlayerPolicies;
 struct Context;
 }
@@ -55,7 +55,7 @@ struct UnitCounts {
 void GetUnitCounts(std::span<const UnitDecision> units, bool human, UnitCounts& counts);
 
 struct CityCommandManager;
-namespace city_command_requests { struct Definitions; }
+namespace CityCommandRequests { struct Definitions; }
 
 struct DecisionSources;
 struct UnitStart;
@@ -72,8 +72,8 @@ struct CityDecision {
 };
 
 struct PolicyDecision {
-    const policies::PlayerPolicies& state;
-    const policies::Context& context;
+    const Policies::PlayerPolicies& state;
+    const Policies::Context& context;
 };
 
 // One player's current query inputs. Spans are borrowed for the call.
@@ -94,7 +94,7 @@ struct PlayerDecisions {
     bool previously_active_this_turn = false;
     const PolicyDecision* policies = nullptr;
 
-    const city_command_requests::Definitions* command_definitions = nullptr;
+    const CityCommandRequests::Definitions* command_definitions = nullptr;
     std::int32_t start_turn = 0;
     bool has_era = false, has_start_era = false;
     std::span<const bool> starting_government_changes{};
@@ -109,7 +109,11 @@ struct PlayerDecisions {
     [[nodiscard]] std::int32_t CommandUnitCount() const;
 };
 
-struct NotificationTarget {
+}
+
+namespace GameCore::Player {
+
+struct ComponentID {
     std::int16_t owner = -1;
     std::int16_t type = -1;
     std::uint32_t id = UINT32_MAX;
@@ -152,11 +156,11 @@ struct NotificationTarget {
         return owner != -1 && id != UINT32_MAX;
     }
     // Linux XP2 RVA 0x2006720
-    bool operator==(const NotificationTarget& rhs) const {
+    bool operator==(const ComponentID& rhs) const {
         return owner == rhs.owner && id == rhs.id && type == rhs.type;
     }
     // Linux XP2 RVA 0x1fe2480
-    bool operator!=(const NotificationTarget& rhs) const {
+    bool operator!=(const ComponentID& rhs) const {
         return owner != rhs.owner || id != rhs.id || type != rhs.type;
     }
     // Linux XP2 RVA 0x2166b20
@@ -186,22 +190,36 @@ public:
     AutoVariableString toString() const;
 };
 
-struct Notification;
-struct NotificationManager;
-struct NotificationPool;
+} // namespace GameCore::Player
+
+namespace GameCore::Reporting::Notification {
+
+struct Instance;
+
+struct Manager;
+
+struct PoolType;
+
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
 struct AutoDecision;
 struct NotificationRequest;
 
+}
+
+namespace GameCore::Reporting::Notification {
+
 struct PromoteUnit {
-    NotificationTarget target{-1, 0, UINT32_MAX};
-    std::vector<NotificationTarget> units{};
-    [[nodiscard]] const NotificationTarget& GetTarget() const noexcept;
-    void SetTarget(const NotificationTarget&) noexcept;
+    GameCore::Player::ComponentID target{-1, 0, UINT32_MAX};
+    std::vector<GameCore::Player::ComponentID> units{};
+    [[nodiscard]] const GameCore::Player::ComponentID& GetTarget() const noexcept;
+    void SetTarget(const GameCore::Player::ComponentID&) noexcept;
     bool operator==(const PromoteUnit&) const = default;
-    void AddPromotableUnit(NotificationTarget unit);
-    static Notification Create(const std::shared_ptr<NotificationPool>&, const AutoDecision&,
-                               const PlayerDecisions&, const NotificationRequest&);
-    static bool Register(NotificationManager&);
+    void AddPromotableUnit(GameCore::Player::ComponentID unit);
+    static Instance Create(const std::shared_ptr<PoolType>&, const Simulation::AutoDecision&,
+                               const Simulation::PlayerDecisions&, const Simulation::NotificationRequest&);
+    static bool Register(Manager&);
 
 public:
     // XP2 declaration 0x2d317b0
@@ -210,6 +228,10 @@ public:
     // XP2 declaration 0x2d31e20
     void Destruct();
 };
+
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
 
 enum class DecisionType : std::uint32_t {
     DiplomacySession = 0xe661da67,
@@ -245,7 +267,11 @@ enum class DecisionType : std::uint32_t {
 };
 
 class NotificationEffects;
-struct DiplomacyNotification;
+}
+
+namespace GameCore::Reporting::Notification { struct DiplomacySession; }
+
+namespace Simulation {
 
 // Input after variant conversion. Nested coordinates require a valid pair,
 // while a directly typed PlotCoord is assigned even if invalid.
@@ -254,7 +280,7 @@ struct NotificationParameters {
         std::optional<std::int32_t> x{}, y{};
     };
     std::variant<std::monostate, Coordinates, PlotCoord, std::int32_t> location{};
-    std::optional<NotificationTarget> target{};
+    std::optional<GameCore::Player::ComponentID> target{};
     std::optional<bool> auto_activate{}, bypass_severity{};
     std::optional<std::uint32_t> group{}, severity{};
     bool check_expiry_on_add = false;
@@ -272,23 +298,27 @@ struct NotificationParameters {
 struct NotificationRequest {
     bool automatic = true;
     NotificationParameters parameters{};
-    const Map* map = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
 };
 
-struct Notification {
-    [[nodiscard]] const PlotCoord& GetLocation() const;
+}
+
+namespace GameCore::Reporting::Notification {
+
+struct Instance {
+    [[nodiscard]] const Simulation::PlotCoord& GetLocation() const;
     [[nodiscard]] const std::map<std::uint32_t, std::int32_t>& GetParameters() const;
     [[nodiscard]] std::int32_t GetAddedTurn() const;
     [[nodiscard]] std::int32_t GetCount() const;
     [[nodiscard]] std::int32_t GetPlayerID() const;
-    [[nodiscard]] const initialization::Player* GetPlayer(const initialization::Initializer&) const;
-    Notification& Assign(const Notification&);
-    static void UnregisterDefault(NotificationPool&);
+    [[nodiscard]] const GameCore::Player::Instance* GetPlayer(const Simulation::Initialization::Initializer&) const;
+    Instance& Assign(const Instance&);
+    static void UnregisterDefault(PoolType&);
 
     std::uint32_t type = 0;
     std::uint32_t severity = 0;
-    PlotCoord location = PlotCoord::Default();
-    NotificationTarget target{-1, 0, UINT32_MAX};
+    Simulation::PlotCoord location = Simulation::PlotCoord::Default();
+    GameCore::Player::ComponentID target{-1, 0, UINT32_MAX};
     bool allow_duplicates = false;
     std::optional<std::int32_t> duplicate_key{};
     std::int32_t blocking = 0;
@@ -311,51 +341,51 @@ struct Notification {
     bool automatic = false;
     bool base_only = false;
 
-    std::shared_ptr<NotificationPool> pool{};
-    const DiplomacyNotification* diplomacy = nullptr;
+    std::shared_ptr<PoolType> pool{};
+    const DiplomacySession* diplomacy = nullptr;
     std::optional<PromoteUnit> promotion{};
     std::int32_t defeated_player = -1;
     bool request_defeat_session = false, defeat_expired = false;
 
     std::string message{}, summary{};
     std::map<std::uint32_t, std::int32_t> integers{};
-    using DuplicateCheck = bool (*)(const Notification&, const Notification&);
+    using DuplicateCheck = bool (*)(const Instance&, const Instance&);
     DuplicateCheck duplicate_check = nullptr;
     [[nodiscard]] std::int32_t Integer(std::uint32_t key) const;
-    [[nodiscard]] bool BaseDuplicate(const Notification&) const;
+    [[nodiscard]] bool BaseDuplicate(const Instance&) const;
     void SetMessage(const std::string&);
     void SetSummary(const std::string&);
-    void SetLocation(PlotCoord);
-    void InitializeText(const AutoDecision* definition);
+    void SetLocation(Simulation::PlotCoord);
+    void InitializeText(const Simulation::AutoDecision* definition);
 
     [[nodiscard]] bool IsTargetValid() const;
-    [[nodiscard]] bool BaseExpired(const PlayerDecisions&) const;
-    void ActivateDefeat(std::int32_t player, NotificationEffects&);
+    [[nodiscard]] bool BaseExpired(const Simulation::PlayerDecisions&) const;
+    void ActivateDefeat(std::int32_t player, Simulation::NotificationEffects&);
 
-    static Notification Create(const std::shared_ptr<NotificationPool>&, const AutoDecision&,
-                               const PlayerDecisions&, bool base, const NotificationRequest& = {});
+    static Instance Create(const std::shared_ptr<PoolType>&, const Simulation::AutoDecision&,
+                               const Simulation::PlayerDecisions&, bool base, const Simulation::NotificationRequest& = {});
     void Release();
     void OnAdd();
-    void ExpireIfSupersededBy(const Notification& incoming);
-    [[nodiscard]] static Notification Construct(std::uint32_t type);
+    void ExpireIfSupersededBy(const Instance& incoming);
+    [[nodiscard]] static Instance Construct(std::uint32_t type);
     [[nodiscard]] static std::uint32_t GetSeverityTypeFromHash(std::uint32_t hash);
-    void Initialize(std::uint32_t hash, const PlayerDecisions& player, bool is_automatic,
-                    const AutoDecision* definition, const NotificationParameters& parameters = {},
-                    const Map* map = nullptr);
+    void Initialize(std::uint32_t hash, const Simulation::PlayerDecisions& player, bool is_automatic,
+                    const Simulation::AutoDecision* definition, const Simulation::NotificationParameters& parameters = {},
+                    const GameCore::Map::IInstance* map = nullptr);
     // Linux XP2 RVA 0x2722e10
-    [[nodiscard]] NotificationTarget GetID() const { return {owner, component_type, id}; }
+    [[nodiscard]] GameCore::Player::ComponentID GetID() const { return {owner, component_type, id}; }
     // Linux XP2 RVA 0x2d2dd00
     void SetPlayerID(std::int32_t player) { owner = static_cast<std::int16_t>(player); }
     void SetID(std::int32_t player, std::uint32_t number);
     // Linux XP2 RVA 0x2d2e410
-    void SetAddedTurn(const PlayerDecisions& player) { added_turn = player.turn; }
+    void SetAddedTurn(const Simulation::PlayerDecisions& player) { added_turn = player.turn; }
     // Linux XP2 RVA 0x2722dd0
     [[nodiscard]] bool IsDismissed() const { return dismissed; }
-    void Activate(std::int32_t player, bool flag, NotificationEffects& effects);
-    void Dismiss(std::int32_t player, NotificationEffects& effects);
+    void Activate(std::int32_t player, bool flag, Simulation::NotificationEffects& effects);
+    void Dismiss(std::int32_t player, Simulation::NotificationEffects& effects);
 
     // Apply the subclass overrides to a fresh, definition-initialized record.
-    void InitializeDecision(DecisionType kind, const PlayerDecisions& player);
+    void InitializeDecision(Simulation::DecisionType kind, const Simulation::PlayerDecisions& player);
     // Linux XP2 RVA 0x2cd05c0
     [[nodiscard]] std::uint32_t GetSeverity() const { return severity; }
     // Linux XP2 RVA 0x2d313c0
@@ -365,12 +395,12 @@ struct Notification {
     std::int32_t GetLock() const;
     std::int32_t ReleaseLock() const;
     [[nodiscard]] bool IsAutoActivate(bool network) const;
-    [[nodiscard]] bool IsExpired(const PlayerDecisions& player) const;
-    [[nodiscard]] bool IsValidForPhase(const PlayerDecisions& player) const;
-    [[nodiscard]] bool IsNeeded(const PlayerDecisions& player) const;
-    [[nodiscard]] bool IsDuplicate(const Notification& existing) const;
-    [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
-    bool operator==(const Notification&) const = default;
+    [[nodiscard]] bool IsExpired(const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] bool IsValidForPhase(const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] bool IsNeeded(const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] bool IsDuplicate(const Instance& existing) const;
+    [[nodiscard]] std::int32_t GetEndTurnBlocking(const Simulation::PlayerDecisions& player) const;
+    bool operator==(const Instance&) const = default;
 
 public:
     // XP2 declaration 0x2722dc0
@@ -413,10 +443,10 @@ public:
     static void RegisterDefault();
 };
 
-struct CityRangeAttackNotice {
-    static void Initialize(Notification&);
-    static bool IsExpired(const PlayerDecisions&);
-    static bool IsValidForPhase(const PlayerDecisions&);
+struct CityRangeAttack {
+    static void Initialize(Instance&);
+    static bool IsExpired(const Simulation::PlayerDecisions&);
+    static bool IsValidForPhase(const Simulation::PlayerDecisions&);
 
 public:
     // XP2 declaration 0x2d2a4b0
@@ -431,9 +461,9 @@ public:
 };
 
 struct ConsiderGovernmentChange {
-    static void Initialize(Notification&);
-    static bool IsExpired(const PlayerDecisions&);
-    static bool IsValidForPhase(const PlayerDecisions&);
+    static void Initialize(Instance&);
+    static bool IsExpired(const Simulation::PlayerDecisions&);
+    static bool IsValidForPhase(const Simulation::PlayerDecisions&);
 
 public:
     // XP2 declaration 0x2d2b520
@@ -448,9 +478,9 @@ public:
 };
 
 struct FillCivicSlot {
-    static void Initialize(Notification& record);
-    [[nodiscard]] static bool IsExpired(const PlayerDecisions& player);
-    [[nodiscard]] static bool IsValidForPhase(const PlayerDecisions& player);
+    static void Initialize(Instance& record);
+    [[nodiscard]] static bool IsExpired(const Simulation::PlayerDecisions& player);
+    [[nodiscard]] static bool IsValidForPhase(const Simulation::PlayerDecisions& player);
 
 public:
     // XP2 declaration 0x2d2c8f0
@@ -464,42 +494,54 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
+
 class NotificationEffects {
 public:
     virtual ~NotificationEffects() = default;
     // Request a session with the current local player. Only used by PlayerDefeated.
     virtual void RequestSession(std::int32_t from, std::uint32_t statement);
-    virtual void Added(std::int32_t player, const Notification& record) = 0;
-    virtual void Activated(std::int32_t player, const Notification& record, bool activation_flag) = 0;
-    virtual void Dismissed(std::int32_t player, const Notification& record) = 0;
+    virtual void Added(std::int32_t player, const GameCore::Reporting::Notification::Instance& record) = 0;
+    virtual void Activated(std::int32_t player, const GameCore::Reporting::Notification::Instance& record, bool activation_flag) = 0;
+    virtual void Dismissed(std::int32_t player, const GameCore::Reporting::Notification::Instance& record) = 0;
     virtual void LocalBlockingChanged(std::int32_t previous, std::int32_t current) = 0;
 };
 
-namespace diplomacy { struct Notice; struct Manager; struct Fields; struct Statement; }
-namespace messages { class Manager; }
-namespace deals { struct Context; }
+namespace Diplomacy { struct Notice; }
+
+}
+
+namespace GameCore::Diplomacy { struct Manager; }
+namespace Simulation::Diplomacy { struct Fields; }
+namespace GameCore::Diplomacy::Statement { struct Instance; }
+namespace Simulation::Messages { class Manager; }
+namespace Simulation::Deals { struct Context; }
+
+namespace GameCore::Reporting::Notification {
 
 // Borrow the caller's statement and its existing per-owner notice metadata.
 // Keep these bindings live until the corresponding list occurrence is removed.
-struct DiplomacyNotification {
-    diplomacy::Manager& game;
-    diplomacy::Notice& notice;
-    const diplomacy::Fields& fields;
-    messages::Manager& queue;
-    deals::Context& deals;
+struct DiplomacySession {
+    GameCore::Diplomacy::Manager& game;
+    Simulation::Diplomacy::Notice& notice;
+    const Simulation::Diplomacy::Fields& fields;
+    Simulation::Messages::Manager& queue;
+    Simulation::Deals::Context& deals;
     // Return the war change turn only if the recipient is at war with the sender.
     std::function<std::optional<std::int32_t>(std::int32_t, std::int32_t)> war_changed_turn;
     bool paused = false;
 
     static bool IsStatementTypeInGroup(std::uint32_t type, std::uint32_t group);
-    static bool HasDealItems(const diplomacy::Statement&);
+    static bool HasDealItems(const GameCore::Diplomacy::Statement::Instance&);
     [[nodiscard]] std::uint32_t GetStatementType() const;
-    void Initialize(Notification&) const;
-    void OnNotificationAdded(const Notification*) const;
+    void Initialize(Instance&) const;
+    void OnNotificationAdded(const Instance*) const;
     void RemoveOlderPendingNotificationsForAction(std::uint32_t action, std::int32_t from,
-                                                  std::int32_t to, NotificationTarget except) const;
-    void ExpireIfSupersededBy(const Notification& self, const Notification& incoming) const;
-    [[nodiscard]] bool IsExpired(const Notification&) const;
+                                                  std::int32_t to, GameCore::Player::ComponentID except) const;
+    void ExpireIfSupersededBy(const Instance& self, const Instance& incoming) const;
+    [[nodiscard]] bool IsExpired(const Instance&) const;
     [[nodiscard]] bool IsNeeded() const;
 
 public:
@@ -518,151 +560,160 @@ public:
     void Destruct();
 };
 
-struct NotificationPool {
+struct PoolType {
     void Clear();
-    std::vector<Notification> available;
+    std::vector<Instance> available;
 
 public:
     // XP2 declaration 0x2d28f90
     static void Construct();
 };
 
-namespace notification_pools {
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
+
+namespace NotificationPools {
 struct ChooseArtifactPlayer {
     // Linux XP2 RVA 0x2d29530
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChooseBelief {
     // Linux XP2 RVA 0x2d296f0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChooseCivic {
     // Linux XP2 RVA 0x2d29aa0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChooseDragnetPriority {
     // Linux XP2 RVA 0x2d29cd0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChooseEscapeRoute {
     // Linux XP2 RVA 0x2d29e70
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChooseCityProduction {
     // Linux XP2 RVA 0x2d298d0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChoosePantheon {
     // Linux XP2 RVA 0x2d2a020
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChooseReligion {
     // Linux XP2 RVA 0x2d2a220
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ChooseTech {
     // Linux XP2 RVA 0x2d2a400
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ClaimGreatPerson {
     // Linux XP2 RVA 0x2d2a910
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ConsiderGovernmentChange {
     // Linux XP2 RVA 0x2d2b660
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ConsiderRazeCity {
     // Linux XP2 RVA 0x2d2b880
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct CommandUnits {
     // Linux XP2 RVA 0x2d2ab40
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct CityRangeAttack {
     // Linux XP2 RVA 0x2d2a5d0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct FillCivicSlot {
     // Linux XP2 RVA 0x2d2ca50
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct GiveInfluenceToken {
     // Linux XP2 RVA 0x2d2cde0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct PromoteUnit {
     // Linux XP2 RVA 0x2d31ca0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct DiplomacySession {
     // Linux XP2 RVA 0x2d2c480
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct PlayerDefeated {
     // Linux XP2 RVA 0x2d31570
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ReciprocalPlayer {
     // Linux XP2 RVA 0x2d31fc0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct BoostCivic {
     // Linux XP2 RVA 0x2d29150
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct BoostTech {
     // Linux XP2 RVA 0x2d292f0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct CivicDiscovered {
     // Linux XP2 RVA 0x2d2a760
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct TechDiscovered {
     // Linux XP2 RVA 0x2d32150
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct PrideMomentRecorded {
     // Linux XP2 RVA 0x2d31700
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct GovernorAppointment {
     // Linux XP2 RVA 0x2d2cfa0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct GovernorOpportunity {
     // Linux XP2 RVA 0x2d2d310
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct GovernorPromotionNotification {
     // Linux XP2 RVA 0x2d2d4d0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct GovernorIdleNotification {
     // Linux XP2 RVA 0x2d2d150
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct ConsiderDisloyalCity {
     // Linux XP2 RVA 0x2d2b470
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct AcknowledgeEmergency {
     // Linux XP2 RVA 0x2d28f00
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct EmergencyHappenings {
     // Linux XP2 RVA 0x2d2c840
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct DedicationQuest {
     // Linux XP2 RVA 0x2d2ba60
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
+}
+}
+
+namespace GameCore::Reporting::Notification {
+
 struct ForeignCityBecameFreeCity {
     // Linux XP2 RVA 0x2d2cc20
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(PoolType& pool) { pool.Clear(); }
 
 public:
     // XP2 declaration 0x2d2cb20
@@ -675,40 +726,50 @@ public:
     // XP2 declaration 0x2d2ccb0
     void Destruct();
 };
+
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
+
+namespace NotificationPools {
 struct ConsiderCongress {
     // Linux XP2 RVA 0x2d2b240
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct CongressInSession {
     // Linux XP2 RVA 0x2d2ae10
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
 struct CongressResults {
     // Linux XP2 RVA 0x2d2afc0
-    static void Unregister(NotificationPool& pool) { pool.Clear(); }
+    static void Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 };
-}  // namespace notification_pools
+}  // namespace NotificationPools
+
+}
+
+namespace GameCore::Reporting::Notification {
 
 struct PlayerNotifications {
-    [[nodiscard]] const std::list<Notification>& GetList() const;
+    [[nodiscard]] const std::list<Instance>& GetList() const;
     std::uint32_t next_id = 0;
-    std::list<Notification> records;
+    std::list<Instance> records;
     std::int32_t owner = -1;
     void Initialize(std::int32_t player);
     void Uninitialize();
-    [[nodiscard]] Notification* Find(std::uint32_t id);
-    [[nodiscard]] const Notification* Find(std::uint32_t id) const;
-    [[nodiscard]] const Notification* FindType(std::uint32_t type) const;
-    [[nodiscard]] const Notification* FindEndTurnBlocking(std::int32_t state,
-                                                          const PlayerDecisions& player) const;
-    [[nodiscard]] bool HasEndTurnBlocking(std::int32_t state, const PlayerDecisions& player) const;
-    [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
-    [[nodiscard]] bool IsRedundant(const Notification& candidate, const PlayerDecisions& player) const;
-    [[nodiscard]] Notification* FindAutoActivate(std::int32_t minimum_severity, bool network);
+    [[nodiscard]] Instance* Find(std::uint32_t id);
+    [[nodiscard]] const Instance* Find(std::uint32_t id) const;
+    [[nodiscard]] const Instance* FindType(std::uint32_t type) const;
+    [[nodiscard]] const Instance* FindEndTurnBlocking(std::int32_t state,
+                                                          const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] bool HasEndTurnBlocking(std::int32_t state, const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] std::int32_t GetEndTurnBlocking(const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] bool IsRedundant(const Instance& candidate, const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] Instance* FindAutoActivate(std::int32_t minimum_severity, bool network);
     // Linux XP2 RVA 0x2d30ec0
-    [[nodiscard]] static Notification* FindAutoActivate(auto&& entries, std::int32_t minimum_severity,
+    [[nodiscard]] static Instance* FindAutoActivate(auto&& entries, std::int32_t minimum_severity,
                                                         bool network) {
-        Notification* first = nullptr;
+        Instance* first = nullptr;
         for (auto* record : entries) {
             if (!record || !record->IsAutoActivate(network)) continue;
             const auto severity = std::bit_cast<std::int32_t>(record->GetSeverity());
@@ -719,11 +780,11 @@ struct PlayerNotifications {
         return first;
     }
     [[nodiscard]] bool CanUserDismiss(std::uint32_t id) const;
-    NotificationTarget Add(Notification record, const PlayerDecisions& player, NotificationEffects& effects);
-    void ExpireAllSupersededBy(const Notification& incoming);
-    bool Activate(std::int32_t player, std::uint32_t id, bool activation_flag, NotificationEffects& effects);
-    bool Dismiss(std::int32_t player, std::uint32_t id, NotificationEffects& effects);
-    void DismissExpired(const PlayerDecisions& player, NotificationEffects& effects);
+    GameCore::Player::ComponentID Add(Instance record, const Simulation::PlayerDecisions& player, Simulation::NotificationEffects& effects);
+    void ExpireAllSupersededBy(const Instance& incoming);
+    bool Activate(std::int32_t player, std::uint32_t id, bool activation_flag, Simulation::NotificationEffects& effects);
+    bool Dismiss(std::int32_t player, std::uint32_t id, Simulation::NotificationEffects& effects);
+    void DismissExpired(const Simulation::PlayerDecisions& player, Simulation::NotificationEffects& effects);
     void Cleanup();
     bool operator==(const PlayerNotifications&) const = default;
 
@@ -735,6 +796,10 @@ public:
     // XP2 declaration 0x2d312b0
     void RestoreVisualState();
 };
+
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
 
 // Resolved notification definition. Preserve registration order for automatic updates.
 struct AutoDecision {
@@ -757,73 +822,77 @@ struct NotificationUpdate {
     std::int32_t local_player = -1;
     bool game_uninitializing = false;
     // Optional override of the manager's virtual Create call.
-    std::function<std::optional<Notification>(const AutoDecision&, const PlayerDecisions&)> create{};
+    std::function<std::optional<GameCore::Reporting::Notification::Instance>(const AutoDecision&, const PlayerDecisions&)> create{};
 };
 
-struct NotificationManager : components::Component {
-    using components::Component::Update;
-    static const NotificationManager* Get(const components::Game&);
-    static NotificationManager* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    static std::unique_ptr<NotificationManager> CreateComponent();
+}
+
+namespace GameCore::Reporting::Notification {
+
+struct Manager : Simulation::Components::Component {
+    using Simulation::Components::Component::Update;
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
     void UnregisterNotifications();
     void UnregisterXP2Notifications();
-    std::map<DecisionType, std::shared_ptr<NotificationPool>> pools;
-    NotificationTarget Send(const Notification&, std::span<const AutoDecision>,
-                            const PlayerDecisions&, const NotificationUpdate&, NotificationEffects&);
+    std::map<Simulation::DecisionType, std::shared_ptr<PoolType>> pools;
+    GameCore::Player::ComponentID Send(const Instance&, std::span<const Simulation::AutoDecision>,
+                            const Simulation::PlayerDecisions&, const Simulation::NotificationUpdate&, Simulation::NotificationEffects&);
     std::array<PlayerNotifications, 64> players{};
 
-    using Creator = std::function<std::optional<Notification>(
-        const AutoDecision&, const PlayerDecisions&, const NotificationRequest&)>;
-    std::map<DecisionType, Creator> creators;
-    std::shared_ptr<NotificationPool> base_pool;
+    using Creator = std::function<std::optional<Instance>(
+        const Simulation::AutoDecision&, const Simulation::PlayerDecisions&, const Simulation::NotificationRequest&)>;
+    std::map<Simulation::DecisionType, Creator> creators;
+    std::shared_ptr<PoolType> base_pool;
     bool initialized = false;
     bool game_attached = false;
 
     // Local convenience for existing turn bindings.
-    NotificationManager() { Initialize(); }
-    bool Register(DecisionType, Creator);
+    Manager() { Initialize(); }
+    bool Register(Simulation::DecisionType, Creator);
     void Initialize() override { Initialize(true); }
     void Initialize(bool has_game);
     void Uninitialize() override;
     // Linux XP2 RVA 0x2d2ef40
     [[nodiscard]] bool IsInitialized() const { return initialized; }
-    [[nodiscard]] bool AcceptsNotifications(const NotificationUpdate&) const;
+    [[nodiscard]] bool AcceptsNotifications(const Simulation::NotificationUpdate&) const;
     [[nodiscard]] PlayerNotifications& EditPlayerNotifications(std::int32_t player);
     [[nodiscard]] const PlayerNotifications& GetPlayerNotifications(std::int32_t player) const;
-    [[nodiscard]] std::optional<Notification> Create(const AutoDecision&, const PlayerDecisions&,
-                                                     const NotificationUpdate&,
-                                                     const NotificationRequest& = {}) const;
+    [[nodiscard]] std::optional<Instance> Create(const Simulation::AutoDecision&, const Simulation::PlayerDecisions&,
+                                                     const Simulation::NotificationUpdate&,
+                                                     const Simulation::NotificationRequest& = {}) const;
     [[nodiscard]] static PlayerNotifications CreatePlayerNotification();
-    NotificationTarget Send(DecisionType type, std::uint32_t subtype, std::span<const AutoDecision> definitions,
-                            const PlayerDecisions&, const NotificationUpdate&, NotificationEffects&);
-    NotificationTarget Send(std::optional<Notification>, bool has_definition, const PlayerDecisions&,
-                            const NotificationUpdate&, NotificationEffects&);
-    void SendAutoNotify(const PlayerDecisions&, const NotificationUpdate&, NotificationEffects&);
-    void ProcessAutoActivate(std::int32_t player, const NotificationUpdate&, NotificationEffects&);
-    void DismissExpired(const PlayerDecisions&, NotificationEffects&);
+    GameCore::Player::ComponentID Send(Simulation::DecisionType type, std::uint32_t subtype, std::span<const Simulation::AutoDecision> definitions,
+                            const Simulation::PlayerDecisions&, const Simulation::NotificationUpdate&, Simulation::NotificationEffects&);
+    GameCore::Player::ComponentID Send(std::optional<Instance>, bool has_definition, const Simulation::PlayerDecisions&,
+                            const Simulation::NotificationUpdate&, Simulation::NotificationEffects&);
+    void SendAutoNotify(const Simulation::PlayerDecisions&, const Simulation::NotificationUpdate&, Simulation::NotificationEffects&);
+    void ProcessAutoActivate(std::int32_t player, const Simulation::NotificationUpdate&, Simulation::NotificationEffects&);
+    void DismissExpired(const Simulation::PlayerDecisions&, Simulation::NotificationEffects&);
     void Cleanup(std::int32_t player);
 
-    [[nodiscard]] const Notification* Find(NotificationTarget target) const;
-    bool Activate(NotificationTarget target, NotificationEffects& effects);
-    bool Dismiss(NotificationTarget target, NotificationEffects& effects);
-    [[nodiscard]] const Notification* FindType(std::uint32_t type, std::int32_t player) const;
-    [[nodiscard]] Notification* FindType(std::uint32_t type, std::int32_t player);
-    [[nodiscard]] const Notification* FindEndTurnBlocking(std::int32_t state,
-                                                          const PlayerDecisions& player) const;
-    [[nodiscard]] bool HasEndTurnBlocking(std::int32_t state, const PlayerDecisions& player) const;
-    [[nodiscard]] std::int32_t GetEndTurnBlocking(const PlayerDecisions& player) const;
+    [[nodiscard]] const Instance* Find(GameCore::Player::ComponentID target) const;
+    bool Activate(GameCore::Player::ComponentID target, Simulation::NotificationEffects& effects);
+    bool Dismiss(GameCore::Player::ComponentID target, Simulation::NotificationEffects& effects);
+    [[nodiscard]] const Instance* FindType(std::uint32_t type, std::int32_t player) const;
+    [[nodiscard]] Instance* FindType(std::uint32_t type, std::int32_t player);
+    [[nodiscard]] const Instance* FindEndTurnBlocking(std::int32_t state,
+                                                          const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] bool HasEndTurnBlocking(std::int32_t state, const Simulation::PlayerDecisions& player) const;
+    [[nodiscard]] std::int32_t GetEndTurnBlocking(const Simulation::PlayerDecisions& player) const;
 
-    void Update(const PlayerDecisions& player, const NotificationUpdate& update,
-                NotificationEffects& effects);
+    void Update(const Simulation::PlayerDecisions& player, const Simulation::NotificationUpdate& update,
+                Simulation::NotificationEffects& effects);
     // Pass the scheduler's blocking_state by reference so the local event
     // observes the new state. Return it for TurnEffects::EndTurnBlockingState.
     static void SetEndTurnBlockingState(std::int32_t& state, std::int32_t next, bool local,
-                                        NotificationEffects& effects);
+                                        Simulation::NotificationEffects& effects);
     std::int32_t UpdateEndTurnBlockingState(std::int32_t& state, bool refresh,
-                                            const PlayerDecisions& player,
-                                            const NotificationUpdate& update,
-                                            NotificationEffects& effects);
+                                            const Simulation::PlayerDecisions& player,
+                                            const Simulation::NotificationUpdate& update,
+                                            Simulation::NotificationEffects& effects);
 
 public:
     // XP2 declaration 0x2d2ed70
@@ -847,4 +916,4 @@ public:
     void RegisterParameters();
 };
 
-} // namespace c6
+} // namespace GameCore::Reporting::Notification

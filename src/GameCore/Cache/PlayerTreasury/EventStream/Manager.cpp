@@ -486,15 +486,15 @@ unsigned int Manager::Add(const GameCore::Player::Instance * pkPlayer, bool bChi
     auto& entry = ms_aEventInstances[id].data;
     const auto* source = pkPlayer->GetTreasury();
     entry.m_ePlayer = PlayerTypes{pkPlayer->GetID()};
-    c6::TreasuryInputs inputs;
-    std::vector<c6::CityGold> cities;
+    Simulation::TreasuryInputs inputs;
+    std::vector<GameCore::City::Gold> cities;
     if (const auto* upkeep = pkPlayer->active_upkeep()) {
         inputs = upkeep->gold;
     } else {
         const auto& world = City::EventStream::GetOwners().live.build.game;
         const auto owner = pkPlayer->GetID();
         const auto& grants = world.grants.players.at(owner);
-        inputs.in_anarchy = c6::civics::PlayerCulture::IsInAnarchy(grants.policies);
+        inputs.in_anarchy = GameCore::Player::Culture::IsInAnarchy(grants.policies);
         inputs.stats = grants.statistics;
         if (auto found = world.players.find(owner); found != world.players.end())
             for (const auto& [key, city] : found->second.cities) cities.push_back(city.GetGold());

@@ -39,26 +39,26 @@
 #include "GameEffects/Effects/World.hpp"
 
 namespace {
-using namespace c6::modifiers;
-namespace ev = c6::modifiers::events;
-namespace comp = c6::components;
+using namespace Simulation::Modifiers;
+namespace ev = Simulation::Modifiers::Events;
+namespace comp = Simulation::Components;
 
 Definition definition(ModifierArguments arguments = {}) {
-    auto d = std::make_shared<SimpleModifierDefinition>();
+    auto d = std::make_shared<GameEffects::SimpleModifierDefinition>();
     d->arguments = std::move(arguments);
     return d;
 }
 
 struct WorldFixture : Fixture {
     ResourceClimate fuel;
-    climate::Manager climate{fuel, &yields};
-    relics::Rules rules;
-    relics::Culture culture_state{gameplay, rules};
-    archaeology::World sites{harvest, culture_state, 1};
+    GameCore::Game::Climate::Manager climate{fuel, &yields};
+    Relics::Rules rules;
+    Relics::Culture culture_state{gameplay, rules};
+    GameCore::Game::Archaeology sites{harvest, culture_state, 1};
     ev::Objects objects{cities, yields};
     comp::Context component_context;
     comp::Game component_registry{component_context, {}};
-    Object invalid = std::make_shared<ModifierObject>(4);
+    Object invalid = std::make_shared<GameEffects::Objects::ModifierObject>(4);
     Object world = ev::MakeGameObject(objects, 0, 0);
     Object player;
     Object origin;
@@ -69,11 +69,11 @@ struct WorldFixture : Fixture {
         processor.players[0].valid = true;
         game.player_to_index[0] = game.player_to_id[0] = 0;
         component_registry.archaeology_index = 0;
-        component_registry.live.push_back({init::MakeHash("GameArchaeology"), "GameArchaeology", {},
+        component_registry.live.push_back({GameCore::Utilities::MakeHash("GameArchaeology"), "GameArchaeology", {},
             comp::GameArchaeologyComponent::CreateComponent(sites)});
         game.components = &component_registry;
         player = objects.MakeObject(&game.players[0]);
-        ev::ImprovementReference reference;
+        GameEffects::ImprovementReference reference;
         reference.plot = p.index;
         reference.owner = 0;
         origin = ev::MakeObject(objects, reference);
@@ -82,9 +82,9 @@ struct WorldFixture : Fixture {
 
 void scenario_belief() {
     WorldFixture f;
-    city_transfer::World world{f.cities};
-    city_transfer::Player player{world, 0};
-    city_transfer::Roster roster{player};
+    CityTransfer::World world{f.cities};
+    CityTransfer::Player player{world, 0};
+    CityTransfer::Roster roster{player};
     owner_tests::Fixture reports;
     f.bindings.founding_effects = &reports;
     f.religions.rules.found_religions = true;
@@ -106,18 +106,18 @@ void scenario_belief() {
 
 void hero_effects() {
     WorldFixture f;
-    city_transfer::World transfer{f.cities};
-    heroes::Manager manager{transfer.pressure};
+    CityTransfer::World transfer{f.cities};
+    GameCore::Game::HeroesManager manager{transfer.pressure};
     manager.enabled = true;
     manager.classes[0] = {.unit=0, .project=0};
     manager.classes[1] = {.unit=1, .project=1};
     auto& owner = f.game.players[0];
     owner.allowed_projects.resize(2);
-    player_effects::Grants projects{owner};
-    congress::Player congress{};
-    std::array<stats::UnitDefinition, 2> definitions{};
+    PlayerEffects::Grants projects{owner};
+    GameCore::Player::Congress congress{};
+    std::array<Stats::UnitDefinition, 2> definitions{};
     auto& roster = f.grants.State(0);
-    stats::Stats stats{roster.treasury, congress, {}, {}, definitions};
+    GameCore::Player::Stats stats{roster.treasury, congress, {}, {}, definitions};
     auto& heroes = manager.players.try_emplace(0, manager, 0, projects, stats).first->second;
     f.game.grants = &f.grants;
     f.grants.types.resize(2);
@@ -130,7 +130,7 @@ void hero_effects() {
     anansi.SetCollectionIndex(0);
     const GameCore::Definition::HeroClass* classes[]{&anansi};
     f.bindings.hero_classes = classes;
-    GrowthBuilding monument;
+    GameCore::Definition::Building_XP2 monument;
     monument.SetBuildingType("BUILDING_MONUMENT");
     monument.SetCollectionIndex(1);
     f.bindings.buildings = {&monument, 1};
@@ -191,12 +191,12 @@ void hero_effects() {
           ability->remove(target, 1) && unit.properties.at(0xf989c41b).AsInt() == 0 && signals == 4,
           "unit adjustment skips the player and city dispatch");
 
-    great_people::GreatPeople people;
-    score::Eras scores;
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
     people.eras = {{1, 0}, {0, 0}, {2, 0}};
     people.current_era = 0;
-    f.config.eras = {{0, 1}, {init::MakeHash("ERA_CLASSICAL"), 0}, {init::MakeHash("ERA_MEDIEVAL"), 2}};
-    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    f.config.eras = {{0, 1}, {GameCore::Utilities::MakeHash("ERA_CLASSICAL"), 0}, {GameCore::Utilities::MakeHash("ERA_MEDIEVAL"), 2}};
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     f.component_registry.AddComponent(std::make_unique<comp::ErasComponent>(eras), "GameEras");
     f.component_registry.eras_index = 1;
     auto knight = strength->create(definition({{"ClassicalEraAmount", "12"}, {"MedievalEraAmount", "24"}}), f.world);
@@ -216,13 +216,13 @@ void hero_effects() {
 
 void apocalypse_settings() {
     WorldFixture f;
-    world::RandomEvents world;
-    random_events::Manager events{f.climate};
+    World::RandomEvents world;
+    Simulation::RandomEvents::Manager events{f.climate};
     init::WorldEffects reports{f.game};
     f.bindings.world_effects = &reports;
     GameCore::Definition::RealismSetting setting;
     setting.m_RealismSettingType = "REALISM_SETTING_APOCALYPSE";
-    setting.m_RealismSettingTypeHash = init::MakeHash(setting.GetTypeName());
+    setting.m_RealismSettingTypeHash = GameCore::Utilities::MakeHash(setting.GetTypeName());
     setting.SetCollectionIndex(5);
     const GameCore::Definition::RealismSetting* rows[]{&setting};
     f.bindings.realism = rows;
@@ -231,8 +231,8 @@ void apocalypse_settings() {
     check(f.bindings.Factory(1, realism.GetTypeName()) && f.bindings.Factory(2, activate.GetTypeName()) &&
           realism.Initialize(definition()) && !realism.Apply(f.world), "missing event component");
     f.component_registry.events_index = 1;
-    f.component_registry.live.push_back({init::MakeHash("RandomEvents"), "RandomEvents", {},
-        random_events::Component::CreateComponent(world, events)});
+    f.component_registry.live.push_back({GameCore::Utilities::MakeHash("RandomEvents"), "RandomEvents", {},
+        Simulation::RandomEvents::Component::CreateComponent(world, events)});
     events.triggerable.push_back({99});
     check(realism.Apply(f.world) && events.triggerable.size() == 1, "unknown setting keeps candidates");
     check(realism.Initialize(definition({{"RealismSettingType", "REALISM_SETTING_APOCALYPSE"}})) &&
@@ -254,7 +254,7 @@ void apocalypse_settings() {
 
 void mechanics() {
     WorldFixture f;
-    TriggerGameMechanic effect(f.bindings);
+    GameEffects::Effects::TriggerGameMechanic effect(f.bindings);
     check(effect.GetTypeName() == "EFFECT_TRIGGER_GAME_MECHANIC" && !effect.SupportsRemove(), "mechanic type");
     check(effect.Initialize(definition()) && !effect.Apply(f.invalid), "missing game interface");
     check(effect.Initialize(definition({{"MechanicName", "generatelandantiquities"}})) &&
@@ -275,7 +275,7 @@ void mechanics() {
 
 void players() {
     WorldFixture f;
-    ExploreEntireMap explore(f.bindings);
+    GameEffects::Effects::ExploreEntireMap explore(f.bindings);
     auto& v = f.sight.EditVisibility(0);
     check(explore.GetTypeName() == "EFFECT_EXPLORE_ENTIRE_MAP" && !explore.SupportsRemove() &&
           !explore.Apply(f.invalid) && !v.GetNumRevealedHexes(), "no player");
@@ -284,7 +284,7 @@ void players() {
     check(!explore.Remove(f.world) && !explore.Remove(f.player) &&
           !explore.PlayerEffect::Remove(f.game.players[0]) && v.GetNumRevealedHexes() == f.map.GetPlotCount(),
           "revelation persists");
-    AddSequesteredCarbon carbon(f.bindings);
+    GameEffects::Effects::AddSequesteredCarbon carbon(f.bindings);
     check(carbon.GetTypeName() == "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON" &&
           carbon.Initialize(definition({{"Amount", "-1.25"}})) && !carbon.Apply(f.invalid) &&
           f.climate.sequestered.empty(), "no carbon without player");
@@ -299,12 +299,12 @@ void players() {
 
 void unit_production() {
     WorldFixture f;
-    city_transfer::World world{f.cities};
-    city_transfer::Player player{world, 0};
-    city_transfer::Roster roster{player};
+    CityTransfer::World world{f.cities};
+    CityTransfer::Player player{world, 0};
+    CityTransfer::Roster roster{player};
     f.grants.types.resize(2);
-    f.grants.types[0].formation_class = init::MakeHash("FORMATION_CLASS_LAND_COMBAT");
-    f.grants.types[1].formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+    f.grants.types[0].formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_LAND_COMBAT");
+    f.grants.types[1].formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN");
     PlayerUnitProduction production;
     UnitTraining training{{}, production, nullptr};
     PlayerPromotions promotions{f.gameplay, 5, {}, {}};
@@ -325,7 +325,7 @@ void unit_production() {
     auto ban = factory.create(definition({{"YieldType", "YIELD_PRODUCTION"}}), f.world);
     auto gold = factory.create(definition({{"YieldType", "YIELD_GOLD"}}), f.world);
     std::vector<int> order;
-    auto queue = [&](unsigned id, int unit) -> CityBuildQueue& {
+    auto queue = [&](unsigned id, int unit) -> GameCore::City::BuildQueue& {
         auto& list = manager.parent->EditCities()->cities;
         auto& q = list.try_emplace(id, WorkerCityID{0, id}, roster.grants.religion).first->second.queue;
         q.units_q8.resize(2);
@@ -358,7 +358,7 @@ void unit_production() {
 void free_passes() {
     WorldFixture f;
     f.grants.types.resize(2);
-    f.grants.types[1].hash = init::MakeHash("UNIT_LAHORE_NIHANG");
+    f.grants.types[1].hash = GameCore::Utilities::MakeHash("UNIT_LAHORE_NIHANG");
     auto& player = f.grants.State(0);
     std::array<TrainingDefinition, 2> rows{};
     rows[1].can_train = false;
@@ -367,10 +367,10 @@ void free_passes() {
     production.entries.resize(2);
     production.entries[1].resource_cost = 3;
     City city{3, 17};
-    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 0, 50}}};
+    GameCore::Player::Resources stock{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 0, 50}}};
     UnitTraining training{rows, production, &city};
     training.resources = &stock;
-    CityBuildQueue queue;
+    GameCore::City::BuildQueue queue;
     queue.units_q8.resize(2);
     queue.unit_modifiers.resize(2);
     queue.effects.units = &training;
@@ -407,12 +407,12 @@ void free_passes() {
 
 void district_charges() {
     WorldFixture f;
-    production_commands::World commands{f.build};
+    ProductionCommands::World commands{f.build};
     f.bindings.production = &commands;
     auto& player = f.game.players[0];
     auto& owner = commands.players[0];
     owner.district_percent = 5;
-    AdjustPlayerUnitDistrictPercent effect(f.bindings);
+    GameEffects::Effects::AdjustPlayerUnitDistrictPercent effect(f.bindings);
     check(effect.GetTypeName() == "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT" &&
           effect.Initialize(definition({{"Amount", "-1.25"}})) && effect.Apply(player) &&
           owner.GetUnitModifiedDistrictPercent() == 3 && effect.Remove(player) &&
@@ -439,12 +439,12 @@ Effect create_effect(WorldFixture& f, std::string_view name, ModifierArguments a
 void governance_effects() {
     WorldFixture f;
     f.policies.policies.resize(2);
-    city_transfer::World world{f.cities};
-    city_transfer::Player player{world, 0};
-    city_transfer::Roster roster{player};
+    CityTransfer::World world{f.cities};
+    CityTransfer::Player player{world, 0};
+    CityTransfer::Roster roster{player};
     auto& owner = roster.grants;
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, resources};
     roster.manager.upkeep = &upkeep;
 
@@ -464,14 +464,14 @@ void governance_effects() {
     f.bindings.policies = cards;
     auto ban = create_effect(f, "EFFECT_ADJUST_PLAYER_BAN_POLICY", {{"PolicyType", "POLICY_DISCIPLINE"}});
     auto unknown = create_effect(f, "EFFECT_ADJUST_PLAYER_BAN_POLICY");
-    policies::PlayerPolicies current(f.policies);
+    Policies::PlayerPolicies current(f.policies);
     upkeep.culture_turn.policies = &current;
     current.slots = {{0, 1}};
     current.SetPolicyActive(1, true);
     current.SetPolicyChangeMade(true, 25);
     int removals = 0;
     upkeep.culture_turn.policy_signal = [&](const auto& state, auto signal, int id) {
-        check(signal == policies::Signal::PolicyRemoved && id == 1 && state.IsPolicyBanned(1) &&
+        check(signal == Policies::Signal::PolicyRemoved && id == 1 && state.IsPolicyBanned(1) &&
               state.GetSlotPolicy(0) == -1, "signal after active policy cleared");
         ++removals;
     };
@@ -483,12 +483,12 @@ void governance_effects() {
     check(ban.apply(f.player, 1) && owner.policies.IsPolicyBanned(1) && ban.remove(f.player, 1),
           "fallback to current roster culture");
 
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
-    great_people::GreatGrants grants{f.grants, eras, f.defs};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
     people.grants = &grants;
-    great_people::GreatPeoplePoints points{people, nullptr};
+    GameCore::Player::GreatPeoplePoints points{people, nullptr};
     upkeep.great_people.emplace(points, f.defs.types);
     const std::string yields[]{"", "", "YIELD_GOLD", "", "", "YIELD_FAITH"};
     f.bindings.yield_types = yields;
@@ -498,9 +498,9 @@ void governance_effects() {
           !points.IsNoPatronageWith(5) && gold.remove(f.player, 1) && faith.remove(f.player, 2) &&
           !points.IsNoPatronageWith(2) && points.IsNoPatronageWith(5), "independent inverse patronage flags");
 
-    congress::Player congress{};
+    GameCore::Player::Congress congress{};
     congress.id = 0;
-    stats::Stats stats{owner.treasury, congress, {}, {}, {}};
+    GameCore::Player::Stats stats{owner.treasury, congress, {}, {}, {}};
     auto science = create_effect(f, "EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS", {{"Amount", "1.75"}});
     check(!science.apply(f.player, 1), "unbound statistics");
     upkeep.stats = &stats;
@@ -513,18 +513,18 @@ void governance_effects() {
     check(zero.apply(f.player, 1) && science.apply(f.player, 1) && science.remove(f.player, 1) &&
           totals == std::vector<int>{448, 0}, "immediate fractional points and reports after each change");
 
-    governors::Rules rules;
+    Governors::Rules rules;
     rules.governors.resize(2);
     auto& row = rules.governors[1];
     row.SetGovernorType("GOVERNOR_THE_BUILDER");
     row.SetCollectionIndex(1);
-    const governors::Definition* rows[]{&row};
+    const GameCore::Definition::Governor* rows[]{&row};
     f.bindings.governors = rows;
-    identity::Player view;
+    GameCore::Player::CulturalIdentity view;
     view.id = 0;
-    governors::Governors governors{view, world.pressure, rules};
+    GameCore::Player::Governors governors{view, world.pressure, rules};
     upkeep.governors = &governors;
-    spy_operations::CityMissionRules spy_rules{.base_turns = 6};
+    SpyOperations::CityMissionRules spy_rules{.base_turns = 6};
     f.bindings.spy_rules = &spy_rules;
     std::vector<int> reports;
     governors.events.report = [&](unsigned hash, int id, int value, int reason, auto) {
@@ -554,10 +554,10 @@ void governance_effects() {
 void trade_traits() {
     WorldFixture f;
     auto& owner = f.grants.State(0);
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, resources};
-    trade::Manager manager{f.map};
+    GameCore::Trade::Manager manager{f.map};
     f.game.players[0].upkeep = &upkeep;
     upkeep.trade.emplace(manager, 0);
     auto route = f.bindings.Factory(41, "EFFECT_ADJUST_PLAYER_IMPROVED_ROUTE_LEVEL");
@@ -579,12 +579,12 @@ void trade_traits() {
           !incoming.remove(f.player, 1) && !trade.GetAnyoneTradeToFavor(), "trade removals mutate and return false");
 
     auto cancel = create_effect(f, "EFFECT_TRADE_ROUTE_CANCEL");
-    const trade::CityID from{0, 1}, to{1, 2};
-    trade::Route entry;
+    const Trade::CityID from{0, 1}, to{1, 2};
+    GameCore::Trade::Route entry;
     entry.Initialize(1, 1, {0, 1}, from, to, 1);
     manager.graph.AddPath(from, to, {0, 1});
     manager.graph.AddRoute(from, to, entry);
-    auto link = std::make_shared<ev::TradeRouteObject>(f.objects, manager, from, to);
+    auto link = std::make_shared<GameEffects::Objects::TradeRoute>(f.objects, manager, from, to);
     check(!cancel.apply(link, 1) && manager.HasOutgoingRoute(from, to), "requires world manager");
     f.bindings.trade = &manager;
     int ended = 0;
@@ -634,7 +634,7 @@ void conversion() {
 
 void wonder_envoys() {
     WorldFixture f;
-    religion::PlayerReligion religion{0};
+    GameCore::Player::Religion religion{0};
     const WorkerCityID key{0, 0x10000};
     auto& city = f.cities.players[0].cities.try_emplace(key.id, key, religion).first->second;
     auto subject = f.objects.MakeObject(&city);
@@ -643,12 +643,12 @@ void wonder_envoys() {
     auto apadana = factory->create(definition({{"Amount", "2"}}), f.player);
     check(apadana && !apadana->apply(f.player, 1) && apadana->apply(subject, 1) &&
           city.wonder_envoys == 2, "Apadana modifies its city");
-    wonders::Construction construction{f.land, city};
+    Wonders::Construction construction{f.land, city};
     BuildingDefinition row;
     row.rules.wonder = true;
     BuildingProduction production{std::span{&row, 1}};
     city.queue.effects.buildings = &production;
-    influence::PlayerInfluence influence;
+    GameCore::Player::Influence influence;
     construction.influence = &influence;
     construction.PostWonderConstructionComplete(0, true);
     check(!influence.GetTokensToGive(), "transfer skips envoys");
@@ -661,11 +661,11 @@ void wonder_envoys() {
 
 void pride_score() {
     WorldFixture f;
-    great_people::GreatPeople people;
-    score::Eras scores;
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
     scores.extra_per_pride_moment = {4, 8};
     scores.minimum_for_extra = {9, 3};
-    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     f.component_registry.AddComponent(std::make_unique<comp::ErasComponent>(eras), "GameEras");
     f.component_registry.eras_index = 1;
     auto factory = f.bindings.Factory(42, "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_PRIDE_MOMENT");
@@ -688,8 +688,8 @@ void pride_score() {
 
 void conquest_formations() {
     WorldFixture f;
-    city_transfer::World transfers{f.cities};
-    melee_operations::Conquest conquest{transfers};
+    CityTransfer::World transfers{f.cities};
+    MeleeOperations::Conquest conquest{transfers};
     f.bindings.conquest = &conquest;
     auto factory = f.bindings.Factory(43, "EFFECT_ADD_PLAYER_UPGRADE_MILITARY_FORMATION_ON_CITY_CONQUEST");
     check(factory.has_value(), "Isibongo factory");
@@ -757,7 +757,7 @@ void cliffs() {
     for (Id d = 0; d < 6; ++d)
         check(GetAdjacentPlotAtDistance(f.p.location, d, 1, 32, 16, true, false) ==
               f.map.GetAdjacentPlotLocation(f.p.location, d), "axial offset");
-    MapRemoveCliffsInDirection effect(f.bindings);
+    GameEffects::Effects::MapRemoveCliffsInDirection effect(f.bindings);
     check(effect.GetTypeName() == "EFFECT_MAP_REMOVE_CLIFFS_IN_DIRECTION" &&
           effect.Initialize(definition()) && effect.Apply(f.world), "missing interface still succeeds");
     f.terrain_at(f.p.index, 15);

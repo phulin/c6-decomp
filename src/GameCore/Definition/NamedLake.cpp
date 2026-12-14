@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedLake.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void NamedLake::SetName(const char* name) {
 // Linux XP2 RVA 0x22039b0
 void NamedLake::SetNamedLakeType(const char* namedLakeType) {
     m_NamedLakeType = namedLakeType ? namedLakeType : "";
-    m_NamedLakeTypeHash = namedLakeType ? c6::initialization::MakeHash(namedLakeType) : 0;
+    m_NamedLakeTypeHash = namedLakeType ? GameCore::Utilities::MakeHash(namedLakeType) : 0;
 }
 
 // Linux XP2 RVA 0x223fcf0

@@ -3,13 +3,13 @@
 
 int main() {
     OwnerFixture f;
-    map::Instance world(f.map, f.b);
-    congress::EmergencyStore store;
-    using Key = congress::EmergencyStore::Key;
+    GameCore::Map::Instance world(f.map, f.b);
+    Congress::EmergencyStore store;
+    using Key = Congress::EmergencyStore::Key;
     const Key key{0, 8, 13};
-    ev::EmergencyObject object(f.objects, store, {world}, key);
-    check(object.GetEmergency() == key && object.Equal(ev::EmergencyObject(f.objects, store, {world}, key)) &&
-          !object.Equal(ev::EmergencyObject(f.objects, store, {world}, {0, 8, 14})), "exact emergency key");
+    GameEffects::Objects::Emergency object(f.objects, store, {world}, key);
+    check(object.GetEmergency() == key && object.Equal(GameEffects::Objects::Emergency(f.objects, store, {world}, key)) &&
+          !object.Equal(GameEffects::Objects::Emergency(f.objects, store, {world}, {0, 8, 14})), "exact emergency key");
     f.game.player_to_index[0] = 0;
     check(object.GetPlayerId() == 0 && object.EditPlayer() == &f.game.players[0] &&
           object.GetPlayer() == &f.game.players[0], "target player");
@@ -39,15 +39,15 @@ int main() {
     std::swap(event.data.front(), event.data.back());
     missing();
     check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
-    check(object.GetTypeId().bytes.front() == 0x1b && !object.Equal(ev::TeamObject(f.objects, 0)) &&
+    check(object.GetTypeId().bytes.front() == 0x1b && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
-    check(object.QueryInterface(ev::IEmergencyInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IEmergencyInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::EmergencyInterface*>(&object), "Emergency interface");
-    check(object.QueryInterface(ev::IGameInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::GameInterface*>(&object), "Game interface");
-    check(object.QueryInterface(ev::IPlayerInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::PlayerInterface*>(&object), "Player interface");
-    check(object.QueryInterface(ev::ICityInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::ICityInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::CityInterface*>(&object), "City interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {

@@ -4,11 +4,11 @@
 
 namespace GameCore::Map {
 namespace {
-using c6::message_stream::YieldArrayStream;
+using Simulation::MessageStream::YieldArrayStream;
 
 template<class Value>
 void writePlotValue(std::ostream& out, const Value& value, YieldArrayStream catalog) {
-    using c6::message_stream::Write;
+    using Simulation::MessageStream::Write;
     if constexpr (std::same_as<Value, int>) {
         Write(out, value);
     } else if constexpr (std::same_as<Value, PlotYieldList>) {
@@ -21,7 +21,7 @@ void writePlotValue(std::ostream& out, const Value& value, YieldArrayStream cata
 
 template<class Value>
 void readPlotValue(std::istream& in, Value& value, YieldArrayStream catalog) {
-    using c6::message_stream::Read;
+    using Simulation::MessageStream::Read;
     if constexpr (std::same_as<Value, int>) {
         Read(in, value);
     } else if constexpr (std::same_as<Value, PlotYieldList>) {
@@ -44,7 +44,7 @@ void readPlotValue(std::istream& in, Value& value, YieldArrayStream catalog) {
 // Linux XP2 template SparsePlotData.Serialize
 template<class T>
 void SparsePlotData<T>::Serialize(std::ostream& out, const SparsePlotData& data, YieldArrayStream catalog) {
-    c6::message_stream::Write(out, 4);
+    Simulation::MessageStream::Write(out, 4);
     writePlotValue(out, data.m_emptyData, catalog);
     writePlotValue(out, data.m_mapPlotToIndex, catalog);
     writePlotValue(out, data.m_plotData, catalog);
@@ -54,7 +54,7 @@ void SparsePlotData<T>::Serialize(std::ostream& out, const SparsePlotData& data,
 template<class T>
 void SparsePlotData<T>::Deserialize(std::istream& in, SparsePlotData& data, YieldArrayStream catalog) {
     int version;
-    c6::message_stream::Read(in, version);
+    Simulation::MessageStream::Read(in, version);
     readPlotValue(in, data.m_emptyData, catalog);
     readPlotValue(in, data.m_mapPlotToIndex, catalog);
     readPlotValue(in, data.m_plotData, catalog);

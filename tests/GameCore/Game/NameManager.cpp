@@ -12,18 +12,17 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using components::NameCatalog;
-using components::NameManager;
-using Names = NameManager::Names;
+using namespace Simulation;
+using Components::NameCatalog;
+using Names = GameCore::Game::NameManager::Names;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     NameCatalog rows;
-    NameManager names{cities, rows};
+    GameCore::Game::NameManager names{cities, rows};
     Fixture() {
         config.slots[0].SetCivilizationTypeName("A");
         config.slots[0].SetLeaderTypeName("L");
@@ -41,7 +40,7 @@ struct Fixture : test::ConstructionFixture {
 
 void lifecycle() {
     Fixture f;
-    NameManager blank(f.cities, f.rows);
+    GameCore::Game::NameManager blank(f.cities, f.rows);
     check(blank.archive_id == 0x47ffff && !blank.skip_continent_searches &&
           blank.used.empty() && blank.unit_parts.empty(), "name archive before catalog initialization");
     auto& n = f.names;
@@ -52,7 +51,7 @@ void lifecycle() {
     n.Initialize();
     check(n.used.empty() && n.skip_continent_searches && n.unit_parts.size() == 2 &&
           n.unit_parts[0].first < n.unit_parts[1].first &&
-          n.unit_parts[0].first == initialization::MakeHash(n.unit_parts[0].second == "First" ? "Y" : "X"),
+          n.unit_parts[0].first == GameCore::Utilities::MakeHash(n.unit_parts[0].second == "First" ? "Y" : "X"),
           "load and sort non-null parts by unsigned type hash");
     n.Initialize();
     check(n.unit_parts.size() == 4, "direct initialization appends unit parts");
@@ -162,35 +161,35 @@ void generate() {
     for (int i = 0; i < 12; ++i) f.rows.cities.push_back({"A", {}, {}, std::to_string(i)});
     n.Reset();
     f.gameplay.Initialize(3);
-    n.GenerateCityName(0, false, initialization::invalid, name);
+    n.GenerateCityName(0, false, Initialization::invalid, name);
     check(name == "5" && f.gameplay.calls == 1, "missing definition defaults to depth ten");
     f.rows.cities.clear();
     check(!n.GenerateCityName("A", "L", {}, false, 10, name) && name == "5", "failed internal generation");
-    n.GenerateCityName(0, false, initialization::invalid, name);
+    n.GenerateCityName(0, false, Initialization::invalid, name);
     check(name == "LOC_CITY_NAME_BLANK" && !n.CityNameWasUsed(name) && f.gameplay.calls == 1 &&
           !f.map_rng.calls, "exhaustion returns unreserved blank key");
 }
 
 void registry() {
     Fixture f;
-    components::Context context;
-    components::Game game(context, {});
-    check(!NameManager::Get(game) && !NameManager::Edit(game), "no registered manager");
-    game.RegisterComponent("Earlier", [] { return std::make_unique<components::Component>(); });
-    NameManager::RegisterComponent(game, "NameManager", [&] {
-        return NameManager::CreateComponent(f.cities, f.rows);
+    Components::Context context;
+    Components::Game game(context, {});
+    check(!GameCore::Game::NameManager::Get(game) && !GameCore::Game::NameManager::Edit(game), "no registered manager");
+    game.RegisterComponent("Earlier", [] { return std::make_unique<Components::Component>(); });
+    GameCore::Game::NameManager::RegisterComponent(game, "NameManager", [&] {
+        return GameCore::Game::NameManager::CreateComponent(f.cities, f.rows);
     });
-    check(game.name_manager_index == 1 && game.name_manager_hash == initialization::MakeHash("NameManager") &&
-          !NameManager::Get(game), "registered index precedes construction");
+    check(game.name_manager_index == 1 && game.name_manager_hash == GameCore::Utilities::MakeHash("NameManager") &&
+          !GameCore::Game::NameManager::Get(game), "registered index precedes construction");
     for (auto& entry : game.factories) game.AddComponent(entry.create(), entry.name.c_str());
-    auto* n = NameManager::Edit(game);
-    check(n && NameManager::Get(game) == n && &n->world == &f.cities && &n->catalog == &f.rows &&
+    auto* n = GameCore::Game::NameManager::Edit(game);
+    check(n && GameCore::Game::NameManager::Get(game) == n && &n->world == &f.cities && &n->catalog == &f.rows &&
           n->archive_id == 0x47ffff, "factory and accessors share live state");
     n->Initialize();
     n->MarkCityNamedAsUsed("X");
     game.live.pop_back();
-    check(!NameManager::Get(game) && f.rows.cities.size() == 7, "deleting destructor leaves borrowed rows");
-    std::optional<NameManager> local(std::in_place, f.cities, f.rows);
+    check(!GameCore::Game::NameManager::Get(game) && f.rows.cities.size() == 7, "deleting destructor leaves borrowed rows");
+    std::optional<GameCore::Game::NameManager> local(std::in_place, f.cities, f.rows);
     local->used.assign(2, std::string(100, 'x'));
     local->unit_parts.emplace_back(0, std::string(100, 'y'));
     local.reset();
@@ -200,10 +199,10 @@ void registry() {
 void classes() {
     Fixture f;
     auto& n = f.names;
-    NameManager::Unit unit{0, 0, 5};
+    GameCore::Game::NameManager::Unit unit{0, 0, 5};
     const auto expect = [&](const char* prefix, const char* suffix) {
-        check(n.GetUnitNamePrefix(unit) == initialization::MakeHash(prefix) &&
-              n.GetUnitNameSuffix(unit) == initialization::MakeHash(suffix), "unit name categories");
+        check(n.GetUnitNamePrefix(unit) == GameCore::Utilities::MakeHash(prefix) &&
+              n.GetUnitNameSuffix(unit) == GameCore::Utilities::MakeHash(suffix), "unit name categories");
     };
     expect("PREFIX_ALL", "SUFFIX_ALL");
     auto& type = f.grants.types.emplace_back();
@@ -231,7 +230,7 @@ void classes() {
 void parts() {
     Fixture f;
     auto& n = f.names;
-    NameManager::Unit unit{0, 0, 5};
+    GameCore::Game::NameManager::Unit unit{0, 0, 5};
     f.rows.unit_names = {{"PREFIX_ALL", "P"}, {"SUFFIX_ALL", "S"}, {"PREFIX_ALL", "P"},
                          {"PREFIX_ALL", "Q"}, {"SUFFIX_ALL", "T"}};
     n.Reset();
@@ -264,13 +263,13 @@ void parts() {
 
 void veteran() {
     Fixture f;
-    NameManager::Unit unit{0, 0, 5};
+    GameCore::Game::NameManager::Unit unit{0, 0, 5};
     f.grants.types.emplace_back().promotion_class = "PROMOTION_CLASS_ROCK_BAND";
     f.rows.unit_names = {{"PREFIX_ROCK_BAND", "LIVE"}};
     f.names.Reset();
     PlayerPromotions player{f.gameplay, 1, {}, {}};
     bool ready = false, notify = false;
-    UnitExperience xp{unit, unit.health, player, ready, notify};
+    GameCore::Unit::Experience xp{unit, unit.health, player, ready, notify};
     const std::string expected = "{LOC_BANDNAME_BASE_TEMPLATE << {LIVE} << {SHOW}}";
     int reports = 0;
     xp.report = [&](std::uint32_t event, int id) {
@@ -286,10 +285,10 @@ void veteran() {
     f.rows.unit_names.emplace_back("SUFFIX_ROCK_BAND", "SHOW");
     f.names.Reset();
     check(f.names.NameUnnamedVeteran(xp) && reports == 1 && f.gameplay.calls == 3, "two singleton draws");
-    unit_operations::Definitions defs({});
-    unit_operations::Registry registry(defs);
-    initialization::UnitStreamTypes types;
-    initialization::UnitStream stream{f.grants, registry, types};
+    UnitOperations::Definitions defs({});
+    UnitOperations::Registry registry(defs);
+    Initialization::UnitStreamTypes types;
+    Initialization::UnitStream stream{f.grants, registry, types};
     std::stringstream data;
     stream.WriteExperience(data, xp);
     xp.Reset();
@@ -301,7 +300,7 @@ void veteran() {
 
 void archived_catalog(const char* path, const char* before) {
     Fixture f;
-    f.rows = components::LoadNameCatalog(rules::Catalog(path));
+    f.rows = Components::LoadNameCatalog(Rules::Catalog(path));
     f.names.Reset();
     std::ifstream random(before, std::ios::binary);
     f.gameplay.Read(random);
@@ -321,7 +320,7 @@ void archived_catalog(const char* path, const char* before) {
 
     // Separate synthetic draws on the recorded catalog. No unit names were captured.
     auto& type = f.grants.types.emplace_back();
-    NameManager::Unit unit{0, 0, 1};
+    GameCore::Game::NameManager::Unit unit{0, 0, 1};
     f.gameplay.Initialize(3);
     for (auto tag : {"PROMOTION_CLASS_RECON", "PROMOTION_CLASS_ROCK_BAND"}) {
         type.promotion_class = tag;

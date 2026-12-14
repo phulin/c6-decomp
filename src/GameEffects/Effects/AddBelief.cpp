@@ -19,10 +19,10 @@ void AddBelief::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x2343910
-bool AddBelief::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AddBelief::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
-    m_iAmount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
+    m_iAmount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
     return true;
 }
 
@@ -50,6 +50,6 @@ bool AddBelief::SupportsRemove() const {
 AddBelief::~AddBelief() = default;
 
 // Linux XP2 RVA 0x2468a70
-AddBelief::AddBelief(c6::modifiers::WorldBindings& bindings) : PlayerEffect(bindings) {}
+AddBelief::AddBelief(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

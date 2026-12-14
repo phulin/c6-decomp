@@ -6,9 +6,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::trade;
-using c6::Map;
-using c6::PlotCoord;
+using namespace Simulation::Trade;
+using Simulation::PlotCoord;
 constexpr CityID home{0, 7}, mid{0, 10}, far{1, 7}, last{1, 8};
 constexpr PlotCoord start{0, 0}, end{4, 0};
 
@@ -17,10 +16,10 @@ void check(bool ok, const char* what) {
 }
 
 struct Fixture {
-    Map map{8, 1, false, false};
-    Manager game{map};
-    Player& p = game.players[0];
-    Player& q = game.players[1];
+    GameCore::Map::IInstance map{8, 1, false, false};
+    GameCore::Trade::Manager game{map};
+    GameCore::Player::Trade& p = game.players[0];
+    GameCore::Player::Trade& q = game.players[1];
     Fixture() {
         game.cities = {{home, 0}, {mid, 2}, {far, 4}, {last, 7}};
         game.base_range = 4;
@@ -38,7 +37,7 @@ struct Fixture {
             tile.district_city = city.key;
         }
     }
-    MovementPathFinder& prepare() {
+    GameCore::Trade::MovementPathFinder& prepare() {
         auto& finder = *game.PathFinders().finders.front();
         finder.owner = 0;
         finder.game = &game;
@@ -50,10 +49,10 @@ struct Fixture {
 };
 
 void finder_lifecycle() {
-    MovementPathFinder finder;
+    GameCore::Trade::MovementPathFinder finder;
     check(finder.owner == -1 && !finder.game && !finder.search.GetLastNode() &&
           !finder.depth && !finder.search.GetInfo(), "unbound trade finder");
-    c6::movement::InitializationParameters init;
+    Simulation::Movement::InitializationParameters init;
     init.grid = {3, 2, true, false};
     init.data = &finder;
     init.delegates.is_path_dest = [&](PlotCoord p, const void* data, auto&) {
@@ -121,15 +120,15 @@ void domains() {
     Plot land, sea, both;
     sea.water = true;
     both.domains = 5;
-    check(Movement::IsOnlyLandPlot(&land) && Movement::IsOnlyWaterPlot(&sea) &&
-          !Movement::IsOnlyWaterPlot(nullptr) && !Movement::IsOnlyLandPlot(nullptr) &&
-          Movement::IsHardDomainTransition(&land, &sea) && Movement::IsHardDomainTransition(&sea, &land) &&
-          !Movement::IsHardDomainTransition(nullptr, &sea) && !Movement::IsHardDomainTransition(&both, &sea),
+    check(GameCore::Trade::Movement::IsOnlyLandPlot(&land) && GameCore::Trade::Movement::IsOnlyWaterPlot(&sea) &&
+          !GameCore::Trade::Movement::IsOnlyWaterPlot(nullptr) && !GameCore::Trade::Movement::IsOnlyLandPlot(nullptr) &&
+          GameCore::Trade::Movement::IsHardDomainTransition(&land, &sea) && GameCore::Trade::Movement::IsHardDomainTransition(&sea, &land) &&
+          !GameCore::Trade::Movement::IsHardDomainTransition(nullptr, &sea) && !GameCore::Trade::Movement::IsHardDomainTransition(&both, &sea),
           "domain transition is symmetric");
     sea.domains = 4;
     land.domains = 1;
-    check(Movement::IsOnlyLandPlot(&sea) && Movement::IsOnlyWaterPlot(&land) &&
-          !Movement::IsOnlyWaterPlot(&both) && !Movement::IsOnlyLandPlot(&both), "district domains override terrain");
+    check(GameCore::Trade::Movement::IsOnlyLandPlot(&sea) && GameCore::Trade::Movement::IsOnlyWaterPlot(&land) &&
+          !GameCore::Trade::Movement::IsOnlyWaterPlot(&both) && !GameCore::Trade::Movement::IsOnlyLandPlot(&both), "district domains override terrain");
 
     Fixture f;
     auto& finder = f.prepare();
@@ -274,12 +273,12 @@ void pool_and_search() {
     g.plots[1].portal = Nodes{{7, 0}};
     check(m.TestPath(g, 0, start, {7, 0}, 0, &result) &&
           result == Nodes{{7, 0}, {1, 0}, start}, "portal child participates in path selection");
-    Map wrapped{8, 1, true, false};
+    GameCore::Map::IInstance wrapped{8, 1, true, false};
     m.SetMaxPathFinders(1);
     m.Initialize(wrapped);
     check(m.finders.size() == 1 && m.finders[0].get() == first && first->search.force_reset &&
           first->search.path.grid.wrap_x, "reused pool updates wrap and forces reset");
-    Map changed{8, 2, false, false};
+    GameCore::Map::IInstance changed{8, 2, false, false};
     m.Initialize(changed);
     check(m.finders.front()->search.GetHeight() == 2 && !m.finders.front()->search.force_reset,
           "grid change rebuilds pool");
@@ -316,10 +315,10 @@ void jobs() {
     auto& m = g.PathFinders();
     g.graph.Initialize();
     auto* edge = g.graph.AddEdge(home, mid);
-    PathfinderCachingJob::Work work{{0, start, {2, 0}, edge}, {0, start, end, nullptr}};
-    PathfinderCachingJob::Claims claims{0, 1};
-    PathfinderCachingJob job{g};
-    check(&Movement::Edit(g) == &m && &job.game == &g && !job.work && !job.claims && job.result.empty(),
+    GameCore::Trade::PathfinderCachingJob::Work work{{0, start, {2, 0}, edge}, {0, start, end, nullptr}};
+    GameCore::Trade::PathfinderCachingJob::Claims claims{0, 1};
+    GameCore::Trade::PathfinderCachingJob job{g};
+    check(&GameCore::Trade::Movement::Edit(g) == &m && &job.game == &g && !job.work && !job.claims && job.result.empty(),
           "game movement pool and fresh job");
     job.Initialize(work, claims);
     check(job.work == &work && job.claims == &claims, "job borrows both lists");
@@ -328,13 +327,13 @@ void jobs() {
     auto* finder = m.AcquirePathFinder();
     job.Execute(finder, work[1]);
     check(job.result.size() == 5 && edge->path.empty(), "missing edge still performs search");
-    PathfinderCachingJob copy(job);
+    GameCore::Trade::PathfinderCachingJob copy(job);
     check(&copy.game == &g && copy.work == &work && copy.claims == &claims &&
           copy.result == job.result && copy.result.data() != job.result.data(),
           "job copies results and borrows the same claims");
     finder->ReleaseLock();
     job.Execute();
-    check(edge->path == Path{0, 1, 2} && claims == PathfinderCachingJob::Claims{1, 1} &&
+    check(edge->path == Path{0, 1, 2} && claims == GameCore::Trade::PathfinderCachingJob::Claims{1, 1} &&
           job.result.size() == 3 && !finder->depth, "unclaimed entries only");
     claims[0] = 0;
     f.p.revealed.erase(1);

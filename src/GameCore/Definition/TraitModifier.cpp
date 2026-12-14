@@ -1,12 +1,12 @@
 #include "GameCore/Definition/TraitModifier.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a380
 void TraitModifier::SetModifierId(const char* modifierId) {
     m_ModifierId = modifierId ? modifierId : "";
-    m_ModifierIdHash = modifierId ? c6::initialization::MakeHash(modifierId) : 0;
+    m_ModifierIdHash = modifierId ? GameCore::Utilities::MakeHash(modifierId) : 0;
 }
 
 // Linux XP2 RVA 0x221a3c0

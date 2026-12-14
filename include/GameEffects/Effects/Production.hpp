@@ -5,11 +5,11 @@
 
 #include <string>
 
-namespace c6::city_transfer { struct CityRules; }
-namespace c6::production_commands { struct Player; }
-namespace c6::found_city { struct Player; }
+namespace Simulation::CityTransfer { struct CityRules; }
+namespace Simulation::ProductionCommands { struct Player; }
+namespace Simulation::FoundCity { struct Player; }
 
-namespace c6::production_modifiers {
+namespace Simulation::ProductionModifiers {
 
 using Index = std::int32_t;
 
@@ -36,19 +36,23 @@ struct Arguments {
 
 struct UnitTarget {
     // A present city interface with a null instance still takes priority.
-    std::optional<CityBuildQueue*> city{};
+    std::optional<GameCore::City::BuildQueue*> city{};
     const UnitTraining* player = nullptr;
 };
 
-[[nodiscard]] Index GetEra(const TrainingDefinition*, const initialization::Configuration&,
+[[nodiscard]] Index GetEra(const TrainingDefinition*, const GameCore::Configuration::Game::Instance&,
     bool has_context = true);
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2430fb0
 struct AdjustAllDistrictProductionModifier {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -59,10 +63,10 @@ public:
 
 // Linux XP2 RVA 0x2432960
 struct AdjustRiverDistrictProduction {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -73,10 +77,10 @@ public:
 
 // Linux XP2 RVA 0x2432980
 struct AdjustRiverWonderProduction {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -87,10 +91,10 @@ public:
 
 // Linux XP2 RVA 0x24338e0
 struct AdjustWonderProduction {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -101,10 +105,10 @@ public:
 
 // Linux XP2 RVA 0x2435850
 struct AdjustAllUnitProductionModifier {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -115,10 +119,10 @@ public:
 
 // Linux XP2 RVA 0x2437320
 struct AdjustAdjacentCityRiverBuildingProduction {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -129,10 +133,10 @@ public:
 
 // Linux XP2 RVA 0x2437340
 struct AdjustAdjacentCityRiverDistrictProduction {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -143,10 +147,10 @@ public:
 
 // Linux XP2 RVA 0x2437750
 struct AdjustCityStrategicResourceRequirementModifier {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -157,11 +161,11 @@ public:
 
 // Linux XP2 RVA 0x2435810
 struct AdjustAllBuildingProductionModifier {
-    Index amount = 0;
+    Simulation::ProductionModifiers::Index amount = 0;
     bool is_wonder = true;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -172,10 +176,10 @@ public:
 
 // Linux XP2 RVA 0x24313c0
 struct AdjustCityProductionBuilding {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityYields* city) const;
-    bool Remove(CityYields* city) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::CityYields* city) const;
+    bool Remove(Simulation::CityYields* city) const;
 
 public:
     static const char * GetTypeName();
@@ -186,10 +190,10 @@ public:
 
 // Linux XP2 RVA 0x24313e0
 struct AdjustCityProductionDistrict {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityYields* city) const;
-    bool Remove(CityYields* city) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::CityYields* city) const;
+    bool Remove(Simulation::CityYields* city) const;
 
 public:
     static const char * GetTypeName();
@@ -200,10 +204,10 @@ public:
 
 // Linux XP2 RVA 0x2431400
 struct AdjustCityProductionUnit {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityYields* city) const;
-    bool Remove(CityYields* city) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::CityYields* city) const;
+    bool Remove(Simulation::CityYields* city) const;
 
 public:
     static const char * GetTypeName();
@@ -214,10 +218,10 @@ public:
 
 // Linux XP2 RVA 0x2437850
 struct AdjustDistrictAdjacentNaturalWonderProduction {
-    Index feature = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index feature = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -228,10 +232,10 @@ public:
 
 // Linux XP2 RVA 0x24386e0
 struct AdjustWonderAdjacentNaturalWonderProduction {
-    Index feature = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index feature = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -242,10 +246,10 @@ public:
 
 // Linux XP2 RVA 0x2437890
 struct AdjustDistrictBuildingProduction {
-    Index district = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index district = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -256,10 +260,10 @@ public:
 
 // Linux XP2 RVA 0x2430ff0
 struct AdjustAllProjectsProduction {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -270,10 +274,10 @@ public:
 
 // Linux XP2 RVA 0x24329a0
 struct AdjustSpaceRaceProjectsProduction {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -284,10 +288,10 @@ public:
 
 // Linux XP2 RVA 0x24363d0
 struct AdjustProjectProduction {
-    Index project = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index project = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -298,10 +302,10 @@ public:
 
 // Linux XP2 RVA 0x2431960
 struct AdjustDistrictProduction {
-    Index district = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue);
-    bool Remove(CityBuildQueue& queue);
+    Simulation::ProductionModifiers::Index district = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue);
+    bool Remove(GameCore::City::BuildQueue& queue);
 
 public:
     static const char * GetTypeName();
@@ -312,11 +316,11 @@ public:
 
 // Linux XP2 RVA 0x2430fd0
 struct AdjustAllDistrictsProduction {
-    Index amount = 0;
+    Simulation::ProductionModifiers::Index amount = 0;
     bool not_specialty = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -327,11 +331,11 @@ public:
 
 // Linux XP2 RVA 0x2431050 0x2431080
 struct AdjustBuildingProduction {
-    Index amount = 0;
-    std::vector<Index> buildings{}, districts{};
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    std::vector<Simulation::ProductionModifiers::Index> buildings{}, districts{};
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -342,11 +346,11 @@ public:
 
 // Linux XP2 RVA 0x24338c0
 struct AdjustWonderEraProduction {
-    Index amount = 0, start_era = -1, end_era = -1;
+    Simulation::ProductionModifiers::Index amount = 0, start_era = -1, end_era = -1;
     bool is_wonder = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue, const initialization::Configuration& config) const;
-    bool Remove(CityBuildQueue& queue, const initialization::Configuration& config) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue, const GameCore::Configuration::Game::Instance& config) const;
+    bool Remove(GameCore::City::BuildQueue& queue, const GameCore::Configuration::Game::Instance& config) const;
 
 public:
     static const char * GetTypeName();
@@ -357,11 +361,11 @@ public:
 
 // Linux XP2 RVA 0x2431140 0x2431170
 struct AdjustCityAllMilitaryUnitsProduction {
-    Index amount = 0, start_era = -1, end_era = -1;
+    Simulation::ProductionModifiers::Index amount = 0, start_era = -1, end_era = -1;
     std::string promotion_class{};
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue, const initialization::Configuration& config) const;
-    bool Remove(CityBuildQueue& queue, const initialization::Configuration& config) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue, const GameCore::Configuration::Game::Instance& config) const;
+    bool Remove(GameCore::City::BuildQueue& queue, const GameCore::Configuration::Game::Instance& config) const;
 
 public:
     static const char * GetTypeName();
@@ -373,10 +377,10 @@ public:
 // Linux XP2 RVA 0x2432db0 0x2432de0
 struct AdjustUnitDomainProduction {
     std::string domain{};
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -387,11 +391,11 @@ public:
 
 // Linux XP2 RVA 0x2431210 0x2431240
 struct AdjustCityCorpsArmyProduction {
-    Index amount = 0;
+    Simulation::ProductionModifiers::Index amount = 0;
     std::string unit_domain{};
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -403,10 +407,10 @@ public:
 // Linux XP2 RVA 0x2433770 0x24337a0
 struct AdjustUnitTagEraProduction {
     std::string unit_promotion_class{};
-    Index era = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue, const initialization::Configuration& config) const;
-    bool Remove(CityBuildQueue& queue, const initialization::Configuration& config) const;
+    Simulation::ProductionModifiers::Index era = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue, const GameCore::Configuration::Game::Instance& config) const;
+    bool Remove(GameCore::City::BuildQueue& queue, const GameCore::Configuration::Game::Instance& config) const;
 
 public:
     static const char * GetTypeName();
@@ -417,19 +421,19 @@ public:
 
 // Linux XP2 RVA 0x2433520 0x2433550
 struct AdjustUnitProduction {
-    std::vector<Index> units{}, amounts{};
-    bool Initialize(const Arguments& args);
-    void AttachModifier(Index);
-    void DetachModifier(Index);
-    void BeforeUpdate(Index);
-    void AfterUpdate(Index);
+    std::vector<Simulation::ProductionModifiers::Index> units{}, amounts{};
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    void AttachModifier(Simulation::ProductionModifiers::Index);
+    void DetachModifier(Simulation::ProductionModifiers::Index);
+    void BeforeUpdate(Simulation::ProductionModifiers::Index);
+    void AfterUpdate(Simulation::ProductionModifiers::Index);
     [[nodiscard]] bool SupportsRemove() const;
-    bool Apply(UnitTarget target) const;
-    bool Apply(CityBuildQueue& queue) const;
-    bool Apply(const UnitTraining& training) const;
-    bool Remove(UnitTarget target) const;
-    bool Remove(CityBuildQueue& queue) const;
-    bool Remove(const UnitTraining& training) const;
+    bool Apply(Simulation::ProductionModifiers::UnitTarget target) const;
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Apply(const Simulation::UnitTraining& training) const;
+    bool Remove(Simulation::ProductionModifiers::UnitTarget target) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
+    bool Remove(const Simulation::UnitTraining& training) const;
 
 public:
     static const char * GetTypeName();
@@ -444,19 +448,19 @@ public:
 
 // Linux XP2 RVA 0x2431b50 0x2431b60
 struct AdjustExtraUnitCopy {
-    Index unit = -1, amount = 0;
-    bool Initialize(const Arguments& args);
-    void AttachModifier(Index);
-    void DetachModifier(Index);
-    void BeforeUpdate(Index);
-    void AfterUpdate(Index);
+    Simulation::ProductionModifiers::Index unit = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    void AttachModifier(Simulation::ProductionModifiers::Index);
+    void DetachModifier(Simulation::ProductionModifiers::Index);
+    void BeforeUpdate(Simulation::ProductionModifiers::Index);
+    void AfterUpdate(Simulation::ProductionModifiers::Index);
     [[nodiscard]] bool SupportsRemove() const;
-    bool Apply(UnitTarget target) const;
-    bool Apply(CityBuildQueue& queue) const;
-    bool Apply(const UnitTraining& training) const;
-    bool Remove(UnitTarget target) const;
-    bool Remove(CityBuildQueue& queue) const;
-    bool Remove(const UnitTraining& training) const;
+    bool Apply(Simulation::ProductionModifiers::UnitTarget target) const;
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Apply(const Simulation::UnitTraining& training) const;
+    bool Remove(Simulation::ProductionModifiers::UnitTarget target) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
+    bool Remove(const Simulation::UnitTraining& training) const;
 
 public:
     static const char * GetTypeName();
@@ -472,19 +476,19 @@ public:
 // Linux XP2 RVA 0x2431bb0 0x2431bd0
 struct AdjustExtraUnitCopyTag {
     std::string tag{};
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    void AttachModifier(Index);
-    void DetachModifier(Index);
-    void BeforeUpdate(Index);
-    void AfterUpdate(Index);
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    void AttachModifier(Simulation::ProductionModifiers::Index);
+    void DetachModifier(Simulation::ProductionModifiers::Index);
+    void BeforeUpdate(Simulation::ProductionModifiers::Index);
+    void AfterUpdate(Simulation::ProductionModifiers::Index);
     [[nodiscard]] bool SupportsRemove() const;
-    bool Apply(UnitTarget target) const;
-    bool Apply(CityBuildQueue& queue) const;
-    bool Apply(const UnitTraining& training) const;
-    bool Remove(UnitTarget target) const;
-    bool Remove(CityBuildQueue& queue) const;
-    bool Remove(const UnitTraining& training) const;
+    bool Apply(Simulation::ProductionModifiers::UnitTarget target) const;
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Apply(const Simulation::UnitTraining& training) const;
+    bool Remove(Simulation::ProductionModifiers::UnitTarget target) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
+    bool Remove(const Simulation::UnitTraining& training) const;
 
 public:
     static const char * GetTypeName();
@@ -499,10 +503,10 @@ public:
 
 // Linux XP2 RVA 0x2434410
 struct GrantCityYieldUnitCreated {
-    Index yield = 0, percent = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(CompletionYields& city) const;
-    bool Remove(CompletionYields& city) const;
+    Simulation::ProductionModifiers::Index yield = 0, percent = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::CompletionYields& city) const;
+    bool Remove(Simulation::CompletionYields& city) const;
 
 public:
     static const char * GetTypeName();
@@ -513,11 +517,11 @@ public:
 
 // Linux XP2 RVA 0x24343f0
 struct GrantCityYieldBuildingCreated {
-    Index yield = 0, percent = 0;
+    Simulation::ProductionModifiers::Index yield = 0, percent = 0;
     bool include_wonder = true;
-    bool Initialize(const Arguments& args);
-    bool Apply(CompletionYields& city, wonders::Construction& wonders) const;
-    bool Remove(CompletionYields& city, wonders::Construction& wonders) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::CompletionYields& city, Simulation::Wonders::Construction& wonders) const;
+    bool Remove(Simulation::CompletionYields& city, Simulation::Wonders::Construction& wonders) const;
 
 public:
     static const char * GetTypeName();
@@ -528,11 +532,11 @@ public:
 
 // Linux XP2 RVA 0x2434450
 struct GrantFreeBuilding {
-    Index building = -1;
+    Simulation::ProductionModifiers::Index building = -1;
     bool ignore_prereqs = true;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -544,10 +548,10 @@ public:
 
 // Linux XP2 RVA 0x2434470
 struct GrantFreeBuildingIgnore {
-    Index building = -1;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index building = -1;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -559,12 +563,12 @@ public:
 
 // Linux XP2 RVA 0x2434490
 struct GrantFreeCheapestBuilding {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
     [[nodiscard]] static bool MatchesCivic(std::uint32_t candidate, std::uint32_t hash);
     [[nodiscard]] static bool MatchesTech(std::uint32_t candidate, std::uint32_t hash);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -576,10 +580,10 @@ public:
 
 // Linux XP2 RVA 0x2431280
 struct AdjustCityExtraDistricts {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(DistrictProduction& city) const;
-    bool Remove(DistrictProduction& city) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::Districts& city) const;
+    bool Remove(GameCore::City::Districts& city) const;
 
 public:
     static const char * GetTypeName();
@@ -590,10 +594,10 @@ public:
 
 // Linux XP2 RVA 0x2436390
 struct AdjustPlayerUnitProjectPercent {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(production_commands::Player& player) const;
-    bool Remove(production_commands::Player& player) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::ProductionCommands::Player& player) const;
+    bool Remove(Simulation::ProductionCommands::Player& player) const;
 
 public:
     static const char * GetTypeName();
@@ -604,10 +608,10 @@ public:
 
 // Linux XP2 RVA 0x24325f0
 struct AdjustPlayerUnitWonderPercent {
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(production_commands::Player& player) const;
-    bool Remove(production_commands::Player& player) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::ProductionCommands::Player& player) const;
+    bool Remove(Simulation::ProductionCommands::Player& player) const;
 
 public:
     static const char * GetTypeName();
@@ -618,10 +622,10 @@ public:
 
 // Linux XP2 RVA 0x2433840
 struct AdjustValidFeaturesDistricts {
-    Index district = -1, feature = -1;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue) const;
-    bool Remove(CityBuildQueue& queue) const;
+    Simulation::ProductionModifiers::Index district = -1, feature = -1;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
 
 public:
     static const char * GetTypeName();
@@ -632,10 +636,10 @@ public:
 
 // Linux XP2 RVA 0x24378b0
 struct AdjustDistrictPrereq {
-    Index district = -1, civic = -1, tech = -1;
-    bool Initialize(const Arguments& args);
-    bool Apply(PlayerDistrictProduction& player) const;
-    bool Remove(PlayerDistrictProduction& player) const;
+    Simulation::ProductionModifiers::Index district = -1, civic = -1, tech = -1;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::Player::Districts& player) const;
+    bool Remove(GameCore::Player::Districts& player) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -647,10 +651,10 @@ public:
 
 // Linux XP2 RVA 0x2434b80
 struct PlayerAdjustEnvoysNonSpecialty {
-    Index amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerDistrictProduction&) const;
-    bool Remove(PlayerDistrictProduction&) const;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
+    bool Apply(GameCore::Player::Districts&) const;
+    bool Remove(GameCore::Player::Districts&) const;
 
 public:
     static const char * GetTypeName();
@@ -661,9 +665,9 @@ public:
 
 // Linux XP2 RVA 0x2434bc0
 struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed {
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerDistrictProduction&) const;
-    bool Remove(PlayerDistrictProduction&) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
+    bool Apply(GameCore::Player::Districts&) const;
+    bool Remove(GameCore::Player::Districts&) const;
 
 public:
     static const char * GetTypeName();
@@ -674,10 +678,10 @@ public:
 
 // Linux XP2 RVA 0x2434be0
 struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept {
-    Index district = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerDistrictProduction&) const;
-    bool Remove(PlayerDistrictProduction&) const;
+    Simulation::ProductionModifiers::Index district = -1;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
+    bool Apply(GameCore::Player::Districts&) const;
+    bool Remove(GameCore::Player::Districts&) const;
 
 public:
     static const char * GetTypeName();
@@ -688,10 +692,10 @@ public:
 
 // Linux XP2 RVA 0x2434c20
 struct PlayerAdjustSpecificDistrictGrantEnvoys {
-    Index district = -1, amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerDistrictProduction&) const;
-    bool Remove(PlayerDistrictProduction&) const;
+    Simulation::ProductionModifiers::Index district = -1, amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
+    bool Apply(GameCore::Player::Districts&) const;
+    bool Remove(GameCore::Player::Districts&) const;
 
 public:
     static const char * GetTypeName();
@@ -702,10 +706,10 @@ public:
 
 // Linux XP2 RVA 0x2434ca0
 struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass {
-    Index district = -1, promotion_class = -1, ability = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(PlayerDistrictProduction&) const;
-    bool Remove(PlayerDistrictProduction&) const;
+    Simulation::ProductionModifiers::Index district = -1, promotion_class = -1, ability = -1;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
+    bool Apply(GameCore::Player::Districts&) const;
+    bool Remove(GameCore::Player::Districts&) const;
 
 public:
     static const char * GetTypeName();
@@ -716,10 +720,10 @@ public:
 
 // Linux XP2 RVA 0x2434cc0
 struct PlayerDistrictCreateUnit {
-    Index district = -1, unit = -1;
-    bool Initialize(const Arguments& args);
-    bool Apply(PlayerDistrictProduction& player);
-    bool Remove(PlayerDistrictProduction& player) const;
+    Simulation::ProductionModifiers::Index district = -1, unit = -1;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::Player::Districts& player);
+    bool Remove(GameCore::Player::Districts& player) const;
 
 public:
     static const char * GetTypeName();
@@ -730,11 +734,11 @@ public:
 
 // Linux XP2 RVA 0x2434ce0
 struct PlayerDistrictCreateYield {
-    Index yield = -1, district = -1, amount = 0, improvement = -1;
+    Simulation::ProductionModifiers::Index yield = -1, district = -1, amount = 0, improvement = -1;
     bool per_appeal = false, require_improvement = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(PlayerDistrictProduction& player) const;
-    bool Remove(PlayerDistrictProduction& player) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::Player::Districts& player) const;
+    bool Remove(GameCore::Player::Districts& player) const;
 
 public:
     static const char * GetTypeName();
@@ -745,10 +749,10 @@ public:
 
 // Linux XP2 RVA 0x2436e10
 struct PlayerUnitBuildDisabled {
-    Index unit = -1;
-    bool Initialize(const Arguments& args);
-    bool Apply(PlayerUnitProduction& player) const;
-    bool Remove(PlayerUnitProduction& player) const;
+    Simulation::ProductionModifiers::Index unit = -1;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::PlayerUnitProduction& player) const;
+    bool Remove(Simulation::PlayerUnitProduction& player) const;
 
 public:
     static const char * GetTypeName();
@@ -759,11 +763,11 @@ public:
 
 // Linux XP2 RVA 0x2437d20
 struct AdjustPlayerBuffUnitProductionYield {
-    PurchaseYield yield = PurchaseYield::none;
-    Index amount = 0;
-    bool Initialize(const Arguments& args);
-    bool Apply(PlayerUnitProduction& player) const;
-    bool Remove(PlayerUnitProduction& player) const;
+    Simulation::PurchaseYield yield = Simulation::PurchaseYield::none;
+    Simulation::ProductionModifiers::Index amount = 0;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::PlayerUnitProduction& player) const;
+    bool Remove(Simulation::PlayerUnitProduction& player) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -775,11 +779,11 @@ public:
 
 // Linux XP2 RVA 0x2437c80
 struct AdjustPlayerBanCityProduction {
-    Index building = -1, district = -1, project = -1;
+    Simulation::ProductionModifiers::Index building = -1, district = -1, project = -1;
     bool ban_district_buildings = false;
-    bool Initialize(const Arguments& args);
-    bool Apply(city_transfer::CityRules& rules, found_city::Player& cities) const;
-    bool Remove(city_transfer::CityRules& rules, found_city::Player& cities) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(Simulation::CityTransfer::CityRules& rules, Simulation::FoundCity::Player& cities) const;
+    bool Remove(Simulation::CityTransfer::CityRules& rules, Simulation::FoundCity::Player& cities) const;
 
 public:
     static const char * GetTypeName();
@@ -790,11 +794,11 @@ public:
 
 // Linux XP2 RVA 0x2434770
 struct GrantProductionInCity {
-    Index amount = 0;
+    Simulation::ProductionModifiers::Index amount = 0;
     bool keep_overflow = true;
-    bool Initialize(const Arguments& args);
-    bool Apply(CityBuildQueue& queue, const ProductionRules& rules) const;
-    bool Remove(CityBuildQueue& queue) const;
+    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+    bool Apply(GameCore::City::BuildQueue& queue, const Simulation::ProductionRules& rules) const;
+    bool Remove(GameCore::City::BuildQueue& queue) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -804,4 +808,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::production_modifiers
+} // namespace GameEffects::Effects

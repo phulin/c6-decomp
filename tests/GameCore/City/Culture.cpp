@@ -18,18 +18,18 @@
 #include <string>
 
 namespace {
-using namespace c6;
-namespace t = c6::tourism;
+using namespace Simulation;
+namespace t = Simulation::Tourism;
 using t::Int;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     t::Rules rules{cities};
     t::City tourism{city, rules};
-    initialization::GrantPlayer& player = grants.players.at(0);
+    Initialization::GrantPlayer& player = grants.players.at(0);
     Fixture() {
         cities.BindPlotYields(yields);
         city.view.location = city.identity.location;
@@ -37,7 +37,7 @@ struct Fixture : test::ConstructionFixture {
     }
 };
 
-bool fresh(const CityCulture& c) {
+bool fresh(const GameCore::City::Culture& c) {
     return !c.parent && !c.stored_q8 && !c.plots_acquired && !c.plots_from_culture
         && !c.expansion_modifier && !c.expended_person_tiles && c.next_plot == -1 && !c.per_feature
         && !c.citizens_per_work && !c.no_expansion && c.tourism_modifiers.empty() && c.min_era == -1
@@ -49,8 +49,8 @@ void culture_lifetime() {
     Fixture f;
     f.gameplay.Initialize(31337);
     const auto resets = f.gameplay.GetResetCount();
-    alignas(CityCulture) std::byte storage[sizeof(CityCulture)];
-    auto* component = ::new (storage) CityCulture(CityCulture::Construct());
+    alignas(GameCore::City::Culture) std::byte storage[sizeof(GameCore::City::Culture)];
+    auto* component = ::new (storage) GameCore::City::Culture(GameCore::City::Culture::Construct());
     check(fresh(*component), "unbound culture defaults");
     bool rejected = false;
     try { (void)component->EditCity(); }
@@ -63,7 +63,7 @@ void culture_lifetime() {
     std::destroy_at(component);
     check(f.city.name == "Harbor" && &f.city.turn.culture.EditCity() == &f.city,
           "destroying an independent component keeps the borrowed city live");
-    auto* reused = ::new (storage) CityCulture(CityCulture::Construct());
+    auto* reused = ::new (storage) GameCore::City::Culture(GameCore::City::Culture::Construct());
     check(fresh(*reused), "reuse starts with neither modifiers nor a parent");
     std::destroy_at(reused);
     check(f.gameplay.GetSeed() == 31337 && f.gameplay.GetResetCount() == resets &&
@@ -137,7 +137,7 @@ void culture_binding() {
           && &culture.EditPlayer(f.grants) == &f.player, "record constructor binds the live owner");
     auto& other = f.cities.players[1].cities.try_emplace(44, WorkerCityID{1, 44},
         f.grants.State(1).religion).first->second;
-    CityCulture view{.stored_q8 = 11};
+    GameCore::City::Culture view{.stored_q8 = 11};
     view.Initialize(f.city);
     view.Initialize(other);
     check(&view.GetCity() == &other && &view.GetPlayer(f.grants) == &f.grants.State(1)
@@ -177,13 +177,13 @@ void work_yields() {
     check(culture.GetGreatWorkYieldModifier(2, 4) == -1, "product narrows before division");
 
     auto& city = f.tourism;
-    relics::Rules defs;
+    Relics::Rules defs;
     defs.relic_object = 1;
     defs.definitions = {{0, -1, {}, "A"}, {0, -1, {}, "A"}, {0}, {1}};
     defs.buildings = {{{{0, 3, 0, 50, true}}}, {{{1, 1}}}};
-    relics::Culture game{f.gameplay, defs};
+    Relics::Culture game{f.gameplay, defs};
     for (Int type : {0, 1, 2, 3, -1}) game.works.emplace_back(type, 0, "", 1);
-    relics::Buildings slots{f.city.identity, f.city.buildings,
+    Relics::Buildings slots{f.city.identity, f.city.buildings,
         {{0, {{0, 0}, {0, 1}, {0, 2}, {0, 4}, {0}}}, {1, {{1, 3}}}}};
     city.buildings = &slots;
     f.rules.great_works = &game;
@@ -212,18 +212,18 @@ void work_yields() {
     f.rules.works[0].tourism = 5;
     f.culture.eras = {{2}};
     culture.SetMinEraEnhancedTourismModifier(0, 50);
-    std::array majors{civics::Major{0, 0, f.player.culture}, civics::Major{1, 1, f.grants.State(1).culture}};
+    std::array majors{Simulation::Civics::Major{0, 0, f.player.culture}, Simulation::Civics::Major{1, 1, f.grants.State(1).culture}};
     majors[0].met.set(1);
     majors[1].era = 0;
-    const std::array cities{civics::TourismCity{.live = &city}};
-    const civics::TourismWorld world{majors[0], majors, 2, cities};
+    const std::array cities{Simulation::Civics::TourismCity{.live = &city}};
+    const Simulation::Civics::TourismWorld world{majors[0], majors, 2, cities};
     const CityYields* rates[]{&yields};
-    civics::CultureTurn turn;
+    Simulation::Civics::CultureTurn turn;
     turn.yield.cities = rates;
     turn.tourism = &world;
     f.player.culture.DoCulture(f.culture, turn);
     check(f.player.culture.overflow_q8 == 39 * 256 && f.player.culture.GetTourismOn(1) == 7 * 256
-          && f.player.culture.locations == std::vector<civics::TourismLocation>{{17, 5}}
+          && f.player.culture.locations == std::vector<Simulation::Civics::TourismLocation>{{17, 5}}
           && !f.gameplay.GetCallCount(), "one culture turn uses live yields, locations and enhanced tourism");
 }
 
@@ -232,9 +232,9 @@ void recording() {
     auto& c = f.tourism;
     auto& player = f.player.culture;
     auto& out = player.locations;
-    using List = std::vector<civics::TourismLocation>;
+    using List = std::vector<Simulation::Civics::TourismLocation>;
     player.ChangeTourismModifier(50);
-    plot_yield::DistrictState state{1, true};
+    PlotYield::DistrictState state{1, true};
     DistrictYields yields{f.yields, state, *f.neighbor(1)};
     yields.ChangeBaseYieldChange(3, 7);
     t::District district{yields, 3}, penalty{yields, -2};
@@ -280,13 +280,13 @@ void recording() {
     c.RecordTourismFromFeatures();
     check(out == List{{f.neighbor(3)->index, 4}}, "owned features only");
     out.clear();
-    relics::Rules defs;
+    Relics::Rules defs;
     defs.relic_object = 1;
     defs.definitions = {{1}, {2}};
     defs.buildings = {{{{0, 2}}}, {{{0, 1}}}};
-    relics::Culture game{f.gameplay, defs};
+    Relics::Culture game{f.gameplay, defs};
     for (Int type : {0, 1}) game.works.emplace_back(type, 0, "", 1);
-    relics::Buildings slots{f.city.identity, f.city.buildings, {{0, {{0, 0}, {0, 1}}}, {1, {{0}}}}};
+    Relics::Buildings slots{f.city.identity, f.city.buildings, {{0, {{0, 0}, {0, 1}}}, {1, {{0}}}}};
     c.buildings = &slots;
     f.rules.great_works = &game;
     f.rules.music = 2;
@@ -307,9 +307,9 @@ void recording() {
     c.RecordTourism();
     check(out == List{{site, 20}, {f.p->index, 7}, {f.neighbor(3)->index, 4}, {23, 6}, {25, 9}},
           "ordered city recording excludes green and adjacency amounts");
-    const std::array cities{civics::TourismCity{.live = &c}};
-    const civics::Major me{0, 0, player};
-    civics::TourismWorld world{me, {}, 1, cities};
+    const std::array cities{Simulation::Civics::TourismCity{.live = &c}};
+    const Simulation::Civics::Major me{0, 0, player};
+    Simulation::Civics::TourismWorld world{me, {}, 1, cities};
     player.RecordTourism(world);
     check(out == List{{site, 40}, {f.p->index, 14}, {f.neighbor(3)->index, 8}, {23, 12}, {25, 18}}
           && !f.gameplay.GetCallCount(), "player records the live city output");
@@ -320,10 +320,10 @@ void enhanced_era() {
     auto& c = f.city.turn.culture;
     auto& player = f.player.culture;
     f.culture.eras = {{4}, {1}, {7}};
-    const civics::Major me{0, 0, player};
-    civics::Major other{1, 1, f.grants.State(1).culture};
-    const std::array cities{civics::TourismCity{.nonreligious = 999, .live = &f.tourism}};
-    civics::TourismWorld world{me, {}, 2, cities};
+    const Simulation::Civics::Major me{0, 0, player};
+    Simulation::Civics::Major other{1, 1, f.grants.State(1).culture};
+    const std::array cities{Simulation::Civics::TourismCity{.nonreligious = 999, .live = &f.tourism}};
+    Simulation::Civics::TourismWorld world{me, {}, 2, cities};
     f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     f.city.turn.power.free_q8 = 5 * 256;
     check(c.GetMinEraEnhancedTourism() == -1 && !c.GetEnhancedTourismModifier(), "default era");
@@ -409,7 +409,7 @@ void power_and_districts() {
     f.city.turn.power.free_q8 = 127;
     check(!culture.GetTourismFromGreenEnergy(), "no whole power");
 
-    plot_yield::DistrictState state{1, true};
+    PlotYield::DistrictState state{1, true};
     DistrictYields yields{f.yields, state, *f.p};
     yields.ChangeBaseYieldChange(3, 5);
     yields.ChangeAdjacencyYieldModifier(3, 50);
@@ -440,7 +440,7 @@ void power_and_districts() {
 void plots() {
     Int source = 0;
     for (const auto* name : {"FOOD", "PRODUCTION", "GOLD", "SCIENCE", "CULTURE", "FAITH", "APPEAL"}) {
-        const auto hash = initialization::MakeHash((std::string("TOURISMSOURCE_") + name).c_str());
+        const auto hash = GameCore::Utilities::MakeHash((std::string("TOURISMSOURCE_") + name).c_str());
         check(t::NameToTourismSourceType(hash) == source++, "tourism source hash");
     }
     check(t::NameToTourismSourceType(0) == -1, "unknown source");
@@ -509,7 +509,7 @@ void plot_tourism() {
     c.ChangeImprovementTourismModifier(50);
     check(at() == 10, "improvement and player truncate separately");
 
-    plot_yield::DistrictState state{1, true};
+    PlotYield::DistrictState state{1, true};
     f.plot.district = &state;
     check(at() == 0, "absent district instance suppresses improvement");
     DistrictYields yields{f.yields, state, *f.p};
@@ -539,7 +539,7 @@ void plot_tourism() {
     power.free_sources.emplace_back(511, 0, 1, f.p->location);
     f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(150);
     check(at() == 29, "green power adds its modifier before player scaling");
-    culture_operations::NationalParks parks{f.builder};
+    GameCore::Game::NationalParks parks{f.builder};
     f.rules.parks = &parks;
     auto& park = parks.parks.emplace_back();
     const auto* top = f.map.GetAdjacentPlot(f.neighbor(5)->location, 0);
@@ -578,13 +578,13 @@ void great_works() {
     Fixture f;
     auto& c = f.tourism;
     auto& player = f.player.culture;
-    relics::Rules defs;
+    Relics::Rules defs;
     defs.relic_object = 1;
     defs.definitions = {{0, -1, {}, "A"}, {0, -1, {}, "A"}, {0}, {1}, {2}};
     defs.buildings = {{{{0, 4, 50, 0, true}}}, {{{1, 2}}}};
-    relics::Culture game{f.gameplay, defs};
+    Relics::Culture game{f.gameplay, defs};
     for (Int i : {0, 1, 2, 3, 4, -1}) game.works.emplace_back(i, 0, "", 1);
-    relics::Buildings buildings{f.city.identity, f.city.buildings,
+    Relics::Buildings buildings{f.city.identity, f.city.buildings,
         {{0, {{0, 0}, {0, 1}, {0, 2}, {0, 5}}}, {1, {{1, 3}, {1, 4}, {1}}}}};
     c.buildings = &buildings;
     f.rules.great_works = &game;
@@ -599,7 +599,7 @@ void great_works() {
           && !c.GetBuildingTourismFromGreatWorks(false, 3)
           && c.GetTourismFromGreatWorks(true) == 7 && c.GetTourismFromGreatWorks(false) == 7,
           "track creators before religion filter, skip anonymous art, allow music and relic");
-    plot_yield::DistrictState state{1, true};
+    PlotYield::DistrictState state{1, true};
     f.plot.district = &state;
     DistrictYields yields{f.yields, state, *f.p};
     t::District district{yields};
@@ -637,7 +637,7 @@ void work_modifiers() {
     Fixture f;
     auto& player = f.player.culture;
     f.culture.great_work_object_types = {3, -1, 1, 3};
-    policies::PlayerPolicies state{f.policies};
+    Policies::PlayerPolicies state{f.policies};
     player.Reset(f.culture, state, f.policies);
     const auto empty = player.great_work_tourism;
     for (Int type : {-1, 2}) {
@@ -660,13 +660,13 @@ void work_modifiers() {
     player.ChangeAllGreatWorksYieldReplacement(-2);
     check(t::GetAllGreatWorksTourismReplacement(player) == 100
           && player.GetAllGreatWorksYieldReplacement() == -2, "replacement values overwrite");
-    relics::Rules defs;
+    Relics::Rules defs;
     defs.definitions = {{1, -1, {}, "Artist"}};
     defs.buildings = {{{{0, 2, 50, 0, true}}}};
-    relics::Culture game{f.gameplay, defs};
+    Relics::Culture game{f.gameplay, defs};
     game.works.emplace_back(0, 0, "", 1);
     game.works.emplace_back(0, 0, "", 1);
-    relics::Buildings buildings{f.city.identity, f.city.buildings, {{0, {{0, 0}, {0, 1}}}}};
+    Relics::Buildings buildings{f.city.identity, f.city.buildings, {{0, {{0, 0}, {0, 1}}}}};
     f.tourism.buildings = &buildings;
     f.rules.great_works = &game;
     f.rules.works = {{4}};
@@ -686,7 +686,7 @@ void work_modifiers() {
     player.ChangeAutoThemedWondersWithXSlots(1);
     check(player.GetAutoThemedWondersWithXSlots() == 1 && f.tourism.GetTourismFromGreatWorks(false) == 16,
           "wonder threshold assigned");
-    const relics::AutoTheme override_theme{};
+    const Relics::AutoTheme override_theme{};
     buildings.auto_theme = &override_theme;
     check(f.tourism.GetTourismFromGreatWorks(false) == 5, "explicit theme binding has priority");
     buildings.auto_theme = nullptr;
@@ -698,15 +698,15 @@ void work_roster() {
     Fixture f;
     auto& second = f.cities.players[0].cities.try_emplace(43, WorkerCityID{0, 43},
         f.player.religion).first->second;
-    relics::Rules defs;
+    Relics::Rules defs;
     defs.definitions = {{1}, {2}, {3}, {-1}};
     defs.definitions[2].has_object_name = false;
     defs.valid = {{4, 2}, {5, 1}};
-    relics::Culture game{f.gameplay, defs};
+    Relics::Culture game{f.gameplay, defs};
     for (Int type : {1, 0, -1, 5, 2, 3}) game.works.emplace_back(type, 0, "", 1);
     f.rules.great_works = &game;
-    relics::Buildings a{f.city.identity, f.city.buildings, {{8, {{5}}}}};
-    relics::Buildings b{second.identity, second.buildings,
+    Relics::Buildings a{f.city.identity, f.city.buildings, {{8, {{5}}}}};
+    Relics::Buildings b{second.identity, second.buildings,
         {{7, {{4, 0}, {4}, {4, 2}, {4, 1}}}, {3, {{4, 3}, {4, 4}, {4, 5}, {4, 99}, {4, 0}}}}};
     const std::array cities{t::City{f.city, f.rules, &a}, t::City{second, f.rules, &b}};
     t::Player player{0, cities};
@@ -735,7 +735,7 @@ void work_roster() {
     check(b.CanTradeGreatWorks(0, 1, game), "later compatible repeat after incompatible slot");
 
     auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
-    auto context = std::make_unique<test::DefinitionContext>();
+    auto context = std::make_unique<Test::DefinitionContext>();
     context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto row = std::make_unique<GameCore::Definition::Building>();
     auto* definition = row.get();
@@ -761,9 +761,9 @@ void work_roster() {
     check(out == std::vector<Int>{77, 0, 1, 5, 0},
           "append valid named objects in slot order even for unresolved object IDs");
     out.clear();
-    congress::Player owner;
+    GameCore::Player::Congress owner;
     owner.visitor_stats = &player;
-    stats::Stats stats{f.player.treasury, owner};
+    GameCore::Player::Stats stats{f.player.treasury, owner};
     check(stats.GetNumGreatWorks() == 4, "statistics include only named, resolved works");
     a.works.front().slots.front().work = 1;
     check(stats.GetNumGreatWorks() == 5, "fresh per-city lists include duplicates and live changes");
@@ -823,7 +823,7 @@ void favor() {
           && culture.GetFavorPerTurnFromBuilding(2) == -4, "upsert and read signed building favor");
     check(culture.CalcFavorPerTurnFromCurrentBuildings(player, 4) == 8,
           "positive amounts only, skip pillage and include city pending deletion");
-    congress::Manager manager;
+    GameCore::Congress::Manager manager;
     auto& delegate = manager.players[0];
     delegate.id = 0;
     delegate.tourism = delegate.buildings = -99;
@@ -836,11 +836,11 @@ void favor() {
     f.city.turn.power.free_q8 = 10 * 256;
     const auto favor = delegate.GetDiplomaticFavorPerTurn(manager, true);
     check(favor.value_q8 == 10 * 256 &&
-          favor.steps_q8.at(3) == std::pair{congress::Source::tourism, 5 * 256} &&
-          favor.steps_q8.at(5) == std::pair{congress::Source::buildings, 5 * 256},
+          favor.steps_q8.at(3) == std::pair{Congress::Source::tourism, 5 * 256} &&
+          favor.steps_q8.at(5) == std::pair{Congress::Source::buildings, 5 * 256},
           "current building and tourism values read in source order");
-    congress::AdjustPlayerBuildingFavor building;
-    congress::AdjustPlayerTourismFavor conversion;
+    GameEffects::Effects::AdjustPlayerBuildingFavor building;
+    GameEffects::Effects::AdjustPlayerTourismFavor conversion;
     check(building.Initialize(0, 2 * 256) && building.Apply(culture) &&
           conversion.Initialize(256, 3 * 256) && conversion.Apply(culture) &&
           delegate.GetDiplomaticFavorPerTurn(manager, false).value_q8 == 22 * 256,
@@ -860,7 +860,7 @@ void city_totals() {
     c.ChangeTourism(-1, -1, false, true, 140, 8);
     f.player.culture.ChangeTourismModifier(50);
     check(c.GetReligiousTourism() == 16, "holy city rounds before player percent");
-    culture_operations::NationalParks parks{f.builder};
+    GameCore::Game::NationalParks parks{f.builder};
     auto& park = parks.parks.emplace_back();
     park.plots = {f.p->index};
     f.plot.appeal = 5;
@@ -889,15 +889,15 @@ void city_totals() {
 
 void player_totals() {
     Fixture f;
-    diplomacy::PlayerDiplomacy diplomacy[2];
-    diplomacy::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy diplomacy[2];
+    GameCore::Game::DiplomaticRelations relations{2};
     for (Int i = 0; i < 2; ++i) {
         relations.players[i] = &diplomacy[i];
         diplomacy[i].player = i;
         diplomacy[i].alive_majors = {0, 1};
     }
     const std::array hashes{0x12345678u, 0x40c39831u};
-    deals::Treaties treaties{relations, {}, hashes};
+    Deals::Treaties treaties{relations, {}, hashes};
     const auto make_city = [&](Int owner, t::Hash id, Int energy, bool dying) {
         auto& record = f.cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
             f.grants.State(owner).religion).first->second;

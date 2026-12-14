@@ -6,18 +6,18 @@
 
 #include <algorithm>
 
-namespace c6::tourism {
+namespace Simulation::Tourism {
 namespace {
 Int add(Int a, Int b) { return Int(Hash(a) + Hash(b)); }
 Int subtract(Int a, Int b) { return Int(Hash(a) - Hash(b)); }
 Int percent(Int amount, Int rate) { return Int(Hash(amount) * Hash(rate)) / 100; }
 Int q8(Int amount) { return Int(Hash(amount) << 8); }
 
-const initialization::GrantPlayer& owner(const City& city) {
+const Initialization::GrantPlayer& owner(const City& city) {
     return city.record.GetCulture().GetPlayer(city.rules.world.grants);
 }
 
-civics::PlayerCulture& edit_culture(const City& city) {
+GameCore::Player::Culture& edit_culture(const City& city) {
     return city.record.GetCulture().EditPlayer(city.rules.world.grants).culture;
 }
 
@@ -43,9 +43,9 @@ template<class Visit>
 void visit_owned_plots(const City& city, Visit visit) {
     const auto* yields = city.rules.world.yield_rules;
     if (!yields) return;
-    const auto count = found_city::CityHexspace::GetNumPlots();
+    const auto count = FoundCity::CityHexspace::GetNumPlots();
     for (Hash i = 0; i < count; ++i) {
-        const auto* plot = found_city::CityHexspace::GetPlotFromCityIndex(yields->map, city.record, i);
+        const auto* plot = FoundCity::CityHexspace::GetPlotFromCityIndex(yields->map, city.record, i);
         if (!plot) continue;
         const auto& data = yields->plots.at(plot->index);
         if (data.owner == city.record.key.owner && data.city_id == city.record.key.id)
@@ -54,7 +54,7 @@ void visit_owned_plots(const City& city, Visit visit) {
 }
 } // namespace
 
-City::City(found_city::Record& city, const Rules& rules, const relics::Buildings* buildings,
+City::City(GameCore::City::Instance& city, const Rules& rules, const Relics::Buildings* buildings,
            std::span<const District* const> districts)
     : record(city), rules(rules), buildings(buildings), districts(districts),
       modifiers(city.turn.culture.tourism_modifiers),
@@ -175,8 +175,8 @@ Int NameToTourismSourceType(Hash name) {
 }
 
 // Linux XP2 RVA 0x28824a0
-Int City::GetTourismFromImprovementOnPlot(Int source, const plot_yield::Rules& yields,
-        const Map::Plot& plot, Int rate, const City* owning_city) {
+Int City::GetTourismFromImprovementOnPlot(Int source, const GameCore::Map::Improvement::Yields& yields,
+        const GameCore::Map::IInstance::Plot& plot, Int rate, const City* owning_city) {
     Int amount;
     if (source == 6) {
         amount = yields.GetAppeal(plot);
@@ -196,8 +196,8 @@ template<class Visit>
 void visit_improvements(const City& city, Visit visit) {
     const auto& grants = city.rules.world.grants;
     const auto& player = owner(city);
-    visit_owned_plots(city, [&](const plot_yield::Rules& yields, const Map::Plot& plot,
-                               const plot_yield::Plot& data) {
+    visit_owned_plots(city, [&](const GameCore::Map::Improvement::Yields& yields, const GameCore::Map::IInstance::Plot& plot,
+                               const PlotYield::Plot& data) {
         const auto type = data.GetImprovementType();
         if (type == -1) return;
         const auto it = city.rules.improvements.find(yields.defs.improvements.at(type).hash);
@@ -219,14 +219,14 @@ Int City::GetTourismFromImprovements() const {
 }
 
 // Linux XP2 RVA 0x28825a0
-Int City::GetTourismFromFeatureOnPlot(const plot_yield::Plot& plot) const {
+Int City::GetTourismFromFeatureOnPlot(const PlotYield::Plot& plot) const {
     return GetTourismPerFeature() > 0 && plot.feature != -1 ? GetTourismPerFeature() : 0;
 }
 
 // Linux XP2 RVA 0x2880e50
 Int City::GetTourismFromFeatures() const {
     Int total = 0;
-    visit_owned_plots(*this, [&](const auto&, const auto&, const plot_yield::Plot& data) {
+    visit_owned_plots(*this, [&](const auto&, const auto&, const PlotYield::Plot& data) {
         if (data.feature != -1) total = add(total, GetTourismFromFeatureOnPlot(data));
     });
     return total;
@@ -270,7 +270,7 @@ bool Rules::IsGreatWorkReligious(Int type) const {
 }
 
 // Linux XP2 RVA 0x2a7cd20
-Int GetGreatWorkObjectTourismModifier(const civics::PlayerCulture& player, Int object) {
+Int GetGreatWorkObjectTourismModifier(const GameCore::Player::Culture& player, Int object) {
     if (object != -1)
         for (const auto& row : player.great_work_tourism)
             if (row.type == object) return row.modifier;
@@ -278,7 +278,7 @@ Int GetGreatWorkObjectTourismModifier(const civics::PlayerCulture& player, Int o
 }
 
 // Linux XP2 RVA 0x2a7cdf0
-bool GetGreatWorkObjectNoTourism(const civics::PlayerCulture& player, Int object) {
+bool GetGreatWorkObjectNoTourism(const GameCore::Player::Culture& player, Int object) {
     if (object != -1)
         for (const auto& row : player.great_work_tourism)
             if (row.type == object) return row.no_tourism;
@@ -286,7 +286,7 @@ bool GetGreatWorkObjectNoTourism(const civics::PlayerCulture& player, Int object
 }
 
 // Linux XP2 RVA 0x2869d70
-Int GetAllGreatWorksTourismReplacement(const civics::PlayerCulture& player) {
+Int GetAllGreatWorksTourismReplacement(const GameCore::Player::Culture& player) {
     return player.all_great_works_tourism_modifier;
 }
 
@@ -309,7 +309,7 @@ Int creator_amount(const City& city, Int type, Int building, Int amount, bool yi
         || city.buildings->IsBuildingThemedCorrectly(building, game, &owner(city).culture))
         return amount;
     if (!work.person) return 0;
-    const auto hash = initialization::MakeHash(work.person->c_str());
+    const auto hash = GameCore::Utilities::MakeHash(work.person->c_str());
     if (std::ranges::find(creators, hash) == creators.end()) {
         creators.push_back(hash);
         return amount;
@@ -430,7 +430,7 @@ Int City::GetNonreligiousTourism() const {
     total = add(total, record.GetCulture().GetTourismFromGreenEnergy());
     const auto* manager = rules.parks;
     if (!manager && rules.world.grants.game.components)
-        manager = culture_operations::NationalParks::Get(*rules.world.grants.game.components);
+        manager = GameCore::Game::NationalParks::Get(*rules.world.grants.game.components);
     auto parks = manager ? manager->GetParkTourismForCity(record) : 0;
     if (GetNationalParkTourismModifier() > 0)
         parks = percent(parks, add(100, GetNationalParkTourismModifier()));
@@ -467,7 +467,7 @@ void City::RecordTourismFromImprovements() const {
 void City::RecordTourismFromFeatures() const {
     auto& culture = edit_culture(*this);
     if (GetTourismPerFeature() <= 0) return;
-    visit_owned_plots(*this, [&](const auto&, const Map::Plot& plot, const plot_yield::Plot& data) {
+    visit_owned_plots(*this, [&](const auto&, const GameCore::Map::IInstance::Plot& plot, const PlotYield::Plot& data) {
         if (data.feature != -1) culture.AddTourismAtPlot(plot.index, GetTourismFromFeatureOnPlot(data));
     });
 }
@@ -559,13 +559,13 @@ GameAttribute Player::CalculateTourism(bool /*track*/) const {
 // Linux XP2 RVA 0x2b83580
 Int Player::GetTourism() const { return CalculateTourism(false).Value(); }
 
-} // namespace c6::tourism
+} // namespace Simulation::Tourism
 
-namespace c6::civics {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a79f20
-int PlayerCulture::GetTourismAt(int index, const tourism::Rules& rules,
-                                std::span<const tourism::City> cities) const {
+int Culture::GetTourismAt(int index, const Simulation::Tourism::Rules& rules,
+                                std::span<const Simulation::Tourism::City> cities) const {
     const auto& world = rules.world;
     const auto& yields = *world.yield_rules;
     const auto& plot = *yields.map.GetPlot(index);
@@ -573,27 +573,27 @@ int PlayerCulture::GetTourismAt(int index, const tourism::Rules& rules,
     if (data.owner == -1) return 0;
 
     const auto& player = world.grants.players.at(data.owner);
-    const auto rate = tourism::add(100, GetTourismModifier());
-    const auto city = std::ranges::find_if(cities, [&](const tourism::City& candidate) {
-        return candidate.record.key == WorkerCityID{data.owner, data.city_id};
+    const auto rate = Simulation::Tourism::add(100, GetTourismModifier());
+    const auto city = std::ranges::find_if(cities, [&](const Simulation::Tourism::City& candidate) {
+        return candidate.record.key == Simulation::WorkerCityID{data.owner, data.city_id};
     });
     int total = 0;
     auto contribute = [&](int amount) {
-        total = tourism::add(total, tourism::percent(amount, rate));
+        total = Simulation::Tourism::add(total, Simulation::Tourism::percent(amount, rate));
     };
 
     const auto district_type = data.GetDistrictType();
     const auto improvement = data.GetImprovementType();
     if (district_type != -1) {
         if (city != cities.end()) {
-            const auto found = std::ranges::find_if(city->districts, [&](const tourism::District* district) {
+            const auto found = std::ranges::find_if(city->districts, [&](const Simulation::Tourism::District* district) {
                 return district && district->yields.plot.location == plot.location;
             });
             if (found != city->districts.end()) {
                 const auto& district = **found;
                 std::vector<int> buildings;
                 city->record.buildings.GetBuildingsAtLocation(index, buildings);
-                if (district.allows_holy_city && tourism::is_holy_city(*city)
+                if (district.allows_holy_city && Simulation::Tourism::is_holy_city(*city)
                     && player.religion.GetReligionCreated(world.religions))
                     contribute(rules.holy_city);
                 if (const auto change = district.GetTourismChange(); change > 0) contribute(change);
@@ -605,7 +605,7 @@ int PlayerCulture::GetTourismAt(int index, const tourism::Rules& rules,
                 }
                 for (const auto building : buildings) {
                     const auto religious = city->GetBuildingTourismFromGreatWorks(true, building);
-                    const auto amount = tourism::add(religious, city->GetBuildingTourismFromGreatWorks(false, building));
+                    const auto amount = Simulation::Tourism::add(religious, city->GetBuildingTourismFromGreatWorks(false, building));
                     if (amount > 0) contribute(amount);
                 }
             }
@@ -617,8 +617,8 @@ int PlayerCulture::GetTourismAt(int index, const tourism::Rules& rules,
             if ((def.civic == -1 || player.culture.HasCivic(world.grants.civics, def.civic))
                 && (def.tech == -1 || player.techs.HasTech(world.grants.techs, def.tech))
                 && city != cities.end()) {
-                contribute(tourism::City::GetTourismFromImprovementOnPlot(
-                    tourism::NameToTourismSourceType(def.source), yields, plot,
+                contribute(Simulation::Tourism::City::GetTourismFromImprovementOnPlot(
+                    Simulation::Tourism::NameToTourismSourceType(def.source), yields, plot,
                     city->GetImprovementTourismModifier(improvement), &*city));
             }
         }
@@ -629,7 +629,7 @@ int PlayerCulture::GetTourismAt(int index, const tourism::Rules& rules,
 
     const auto* parks = rules.parks;
     if (!parks && world.grants.game.components)
-        parks = culture_operations::NationalParks::Get(*world.grants.game.components);
+        parks = GameCore::Game::NationalParks::Get(*world.grants.game.components);
     if (parks) {
         const auto* park = parks->GetAtLocation(plot.location);
         if (park && park->plots.front() == index) contribute(parks->GetTourismFromParkAt(index));
@@ -638,10 +638,10 @@ int PlayerCulture::GetTourismAt(int index, const tourism::Rules& rules,
         const auto power = city->record.GetPower().GetFreePowerAtPlot(plot.location) >> 8;
         if (power > 0) {
             const auto modifier = city->record.GetCulture().GetTourismFromGreenEnergyModifier();
-            if (modifier > 0) contribute(tourism::add(int(unsigned(power) * 100u), modifier) / 100);
+            if (modifier > 0) contribute(Simulation::Tourism::add(int(unsigned(power) * 100u), modifier) / 100);
         }
     }
     return total;
 }
 
-} // namespace c6::civics
+} // namespace GameCore::Player

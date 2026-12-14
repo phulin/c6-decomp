@@ -3,11 +3,11 @@
 #include "GameCore/Game/Initialization.hpp"
 #include <set>
 
-namespace c6::utilities {
-void ShuffleArray(std::uint32_t* values, std::int32_t count, Random&);
+namespace Simulation::Utility {
+void ShuffleArray(std::uint32_t* values, std::int32_t count, GameCore::Random&);
 }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 inline constexpr Hash random_pool1 = 0xaa26c9a0, random_pool2 = 0x332f981a;
 
@@ -48,7 +48,7 @@ struct LeaderSetup {
     [[nodiscard]] RandomResolution Resolution() const;
     void GetAllPossibleLeaders(Pool&) const;
     [[nodiscard]] static std::string LeaderValue(const std::string&);
-    bool GetPossibleValuesForPlayer(const Slot&, Pool&) const;
+    bool GetPossibleValuesForPlayer(const GameCore::Configuration::Player::Instance&, Pool&) const;
     [[nodiscard]] bool LeaderInUse(const std::string&) const;
     [[nodiscard]] bool CivilizationInUse(const std::string&) const;
     [[nodiscard]] static std::string CandidateCivilization(const Pool&, std::uint32_t);
@@ -62,9 +62,9 @@ struct LeaderSetup {
     bool ResolveRandomLeaderForPlayer(Id, const Pool&) const;
     bool ResolveRandomLeader(Id) const;
 
-    bool SetCivilizationDefaults(Slot&) const;
+    bool SetCivilizationDefaults(GameCore::Configuration::Player::Instance&) const;
     void GetPossibleCityStates(Indices&) const;
-    static void ShuffleArray(Indices&, Random&);
+    static void ShuffleArray(Indices&, GameCore::Random&);
     void GetShuffledAvailableCityStates(Indices&) const;
     void AddCityStates(std::uint32_t count) const;
     bool RandomCityStates() const;
@@ -74,9 +74,9 @@ struct LeaderSetup {
     bool ResolveDependentValues() const;
 
 private:
-    Pool candidates(const Slot&, const Pool&) const;
-    void select(Slot&, const Pool&, std::uint32_t) const;
-    void assign_city_state(Slot&, const LeaderRules::Civilization&, Id status, bool reset_team) const;
+    Pool candidates(const GameCore::Configuration::Player::Instance&, const Pool&) const;
+    void select(GameCore::Configuration::Player::Instance&, const Pool&, std::uint32_t) const;
+    void assign_city_state(GameCore::Configuration::Player::Instance&, const LeaderRules::Civilization&, Id status, bool reset_team) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

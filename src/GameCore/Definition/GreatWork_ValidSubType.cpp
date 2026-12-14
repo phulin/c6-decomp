@@ -1,18 +1,18 @@
 #include "GameCore/Definition/GreatWork_ValidSubType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fe120
 void GreatWork_ValidSubType::SetGreatWorkObjectType(const char* greatWorkObjectType) {
     m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
-    m_GreatWorkObjectTypeHash = greatWorkObjectType ? c6::initialization::MakeHash(greatWorkObjectType) : 0;
+    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
 }
 
 // Linux XP2 RVA 0x21fe160
 void GreatWork_ValidSubType::SetGreatWorkSlotType(const char* greatWorkSlotType) {
     m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
-    m_GreatWorkSlotTypeHash = greatWorkSlotType ? c6::initialization::MakeHash(greatWorkSlotType) : 0;
+    m_GreatWorkSlotTypeHash = greatWorkSlotType ? GameCore::Utilities::MakeHash(greatWorkSlotType) : 0;
 }
 
 // Linux XP2 RVA 0x22393d0

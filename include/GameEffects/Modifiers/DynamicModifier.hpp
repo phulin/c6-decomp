@@ -12,17 +12,21 @@
 #include <string>
 #include <utility>
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 
 using Id = std::int32_t;
-using Set = std::shared_ptr<requirements::SimpleRequirementSet>;
-using Unsubscribe = requirements::Unsubscribe;
+using Set = std::shared_ptr<GameEffects::RequirementSets::SimpleRequirementSet>;
+using Unsubscribe = Requirements::Unsubscribe;
 
 struct ModifierFlags {
     bool permanent, run_once, new_only, repeatable;
     ModifierFlags();
 
 };
+
+}
+
+namespace GameEffects {
 
 struct SimpleModifierDefinition {
     std::string id;
@@ -31,14 +35,14 @@ struct SimpleModifierDefinition {
     std::string owner_set, subject_set;
     std::uint32_t type = 0;
 
-    ModifierArguments arguments{};
+    Simulation::Modifiers::ModifierArguments arguments{};
 
-    static SimpleModifierDefinition Create(std::string id, std::uint32_t type, const ModifierFlags&,
-        ModifierArguments, std::string owner_set, std::string subject_set,
+    static SimpleModifierDefinition Create(std::string id, std::uint32_t type, const Simulation::Modifiers::ModifierFlags&,
+        Simulation::Modifiers::ModifierArguments, std::string owner_set, std::string subject_set,
         std::uint16_t owner_limit, std::uint16_t subject_limit);
-    static SimpleModifierDefinition WithArguments(const SimpleModifierDefinition&, ModifierArguments);
-    const ModifierArguments& GetArguments() const;
-    ModifierArguments& EditArguments();
+    static SimpleModifierDefinition WithArguments(const SimpleModifierDefinition&, Simulation::Modifiers::ModifierArguments);
+    const Simulation::Modifiers::ModifierArguments& GetArguments() const;
+    Simulation::Modifiers::ModifierArguments& EditArguments();
     const std::string& GetId() const;
     std::uint32_t GetTypeId() const;
     bool IsPermanent() const;
@@ -56,6 +60,10 @@ public:
     void Destruct();
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 // GUID bytes in the order stored by the Linux module.
 struct ObjectTypeId {
     std::array<std::uint8_t, 16> bytes{};
@@ -65,18 +73,26 @@ struct ObjectTypeId {
     bool operator<(const ObjectTypeId& other) const { return bytes < other.bytes; }
 };
 
-struct ModifierObject;
-using Object = std::shared_ptr<ModifierObject>;
+}
+
+namespace GameEffects::Objects { struct ModifierObject; }
+
+namespace Simulation::Modifiers {
+using Object = std::shared_ptr<GameEffects::Objects::ModifierObject>;
 using Objects = std::vector<Object>;
 
-struct ModifierObject : requirements::ModifierObject {
+}
+
+namespace GameEffects::Objects {
+
+struct ModifierObject : Simulation::Requirements::ModifierObject {
     // Linux XP2 RVA 0x23357f0
-    ModifierObject() : requirements::ModifierObject{0} {}
+    ModifierObject() : Simulation::Requirements::ModifierObject{0} {}
     // Linux XP2 RVA 0x2335960
     bool Equals(const ModifierObject& other) const { return Equal(other); }
-    explicit ModifierObject(Id id) : requirements::ModifierObject{id} {}
+    explicit ModifierObject(Simulation::Modifiers::Id id) : Simulation::Requirements::ModifierObject{id} {}
     virtual ~ModifierObject() = default;
-    virtual ObjectTypeId GetTypeId() const { return {}; }
+    virtual Simulation::Modifiers::ObjectTypeId GetTypeId() const { return {}; }
     virtual bool Equal(const ModifierObject& other) const {
         return GetTypeId() == other.GetTypeId() && instance_id == other.instance_id;
     }
@@ -84,30 +100,30 @@ struct ModifierObject : requirements::ModifierObject {
         if (GetTypeId() != other.GetTypeId()) return other.GetTypeId() < GetTypeId();
         return instance_id < other.instance_id;
     }
-    virtual Object GetPrimaryObject();
-    Id GetInstanceId() const override;
-    void SetInstanceId(Id id);
-    void CacheRequirement(const requirements::Leaf& leaf);
-    void CacheRequirementSet(const Set& set);
-    requirements::Leaf GetRequirement(const std::string& name, Id context) const;
-    Set GetRequirementSet(const std::string& name, Id context) const;
-    void MarkAsOwner(Id id);
-    void ClearOwner(Id id);
-    const std::vector<Id>& GetOwnedModifiers() const;
-    void MarkAsAffected(const std::string& name, Id id);
-    void ClearAffected(Id id);
-    void GetModifiersAffecting(const std::string& name, std::vector<Id>& out) const;
-    void GetModifiersAffecting(std::vector<Id>& out) const;
+    virtual Simulation::Modifiers::Object GetPrimaryObject();
+    Simulation::Modifiers::Id GetInstanceId() const override;
+    void SetInstanceId(Simulation::Modifiers::Id id);
+    void CacheRequirement(const Simulation::Requirements::Leaf& leaf);
+    void CacheRequirementSet(const Simulation::Modifiers::Set& set);
+    Simulation::Requirements::Leaf GetRequirement(const std::string& name, Simulation::Modifiers::Id context) const;
+    Simulation::Modifiers::Set GetRequirementSet(const std::string& name, Simulation::Modifiers::Id context) const;
+    void MarkAsOwner(Simulation::Modifiers::Id id);
+    void ClearOwner(Simulation::Modifiers::Id id);
+    const std::vector<Simulation::Modifiers::Id>& GetOwnedModifiers() const;
+    void MarkAsAffected(const std::string& name, Simulation::Modifiers::Id id);
+    void ClearAffected(Simulation::Modifiers::Id id);
+    void GetModifiersAffecting(const std::string& name, std::vector<Simulation::Modifiers::Id>& out) const;
+    void GetModifiersAffecting(std::vector<Simulation::Modifiers::Id>& out) const;
 
     bool temporary = false;
-    requirements::Signal<const Object&>& GetOnDestroyed();
+    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>& GetOnDestroyed();
 private:
-    requirements::Signal<const Object&> destroyed_;
-    using CacheKey = std::pair<Id, std::string>;
+    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&> destroyed_;
+    using CacheKey = std::pair<Simulation::Modifiers::Id, std::string>;
     std::map<CacheKey, std::weak_ptr<GameEffects::IRequirement>> leaves_;
-    std::map<CacheKey, std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
-    std::vector<Id> owned_;
-    std::vector<std::pair<std::string, Id>> affected_;
+    std::map<CacheKey, std::weak_ptr<GameEffects::RequirementSets::SimpleRequirementSet>> sets_;
+    std::vector<Simulation::Modifiers::Id> owned_;
+    std::vector<std::pair<std::string, Simulation::Modifiers::Id>> affected_;
 
 public:
     class LookupKeyHasher;
@@ -116,8 +132,12 @@ public:
     void Destruct();
 };
 
+} // namespace GameEffects::Objects
+
+namespace GameEffects::Modifiers {
+
 struct DynamicModifierComparator {
-    bool operator()(const Object& a, const Object& b) const;
+    bool operator()(const Simulation::Modifiers::Object& a, const Simulation::Modifiers::Object& b) const;
 
 public:
     // XP2 declaration 0x23318c0
@@ -137,27 +157,31 @@ public:
     bool operator()(std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objA, std::pair<const std::shared_ptr<GameEffects::IModifierObject>, GameEffects::Modifiers::TrackedSubject> & objB) const;
 };
 
+} // namespace GameEffects::Modifiers
+
+namespace GameEffects::Collections {
+
 class SimpleCollection : public std::enable_shared_from_this<SimpleCollection> {
 public:
     SimpleCollection();
     virtual ~SimpleCollection() = default;
-    bool Initialize(Object owner);
-    const Object& GetOwner() const;
+    bool Initialize(Simulation::Modifiers::Object owner);
+    const Simulation::Modifiers::Object& GetOwner() const;
     virtual bool OnInitialize();
     virtual bool IsStreamingCollection() const;
-    virtual bool GetItems(Objects& out) = 0;
-    bool Items(Objects& out);
-    bool References(const Object& object) const;
-    void ObjectDestroyed(const Object& object);
-    requirements::Signal<>& GetOnChanged();
-    requirements::Signal<const Object&, bool>& GetOnItemsAddedOrRemoved();
-    void AddItem(Object object);
-    void RemoveItem(Object object);
+    virtual bool GetItems(Simulation::Modifiers::Objects& out) = 0;
+    bool Items(Simulation::Modifiers::Objects& out);
+    bool References(const Simulation::Modifiers::Object& object) const;
+    void ObjectDestroyed(const Simulation::Modifiers::Object& object);
+    Simulation::Requirements::Signal<>& GetOnChanged();
+    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&, bool>& GetOnItemsAddedOrRemoved();
+    void AddItem(Simulation::Modifiers::Object object);
+    void RemoveItem(Simulation::Modifiers::Object object);
     void Invalidate();
 private:
-    Object owner_;
-    requirements::Signal<> changed_;
-    requirements::Signal<const Object&, bool> item_;
+    Simulation::Modifiers::Object owner_;
+    Simulation::Requirements::Signal<> changed_;
+    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&, bool> item_;
 
 public:
     // XP2 declaration 0x2327210
@@ -170,7 +194,7 @@ public:
 };
 
 struct Owner final : SimpleCollection {
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
 
 public:
     static const char * GetTypeName();
@@ -181,17 +205,25 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Collections
+
+namespace Simulation::Modifiers {
+
 // Virtual calls into the concrete gameplay effect.
 struct Effect {
     std::function<void(Id)> activate, deactivate, before_update, after_update;
     std::function<bool(const Object&, Id)> apply, remove;
 };
 using Resolve = std::function<Set(const Object&, const Object&, const std::string&)>;
-using Definition = std::shared_ptr<const SimpleModifierDefinition>;
+using Definition = std::shared_ptr<const GameEffects::SimpleModifierDefinition>;
 
-class DynamicModifier;
+}
+
+namespace GameEffects::Modifiers { class DynamicModifier; }
+
+namespace Simulation::Modifiers {
 struct TrackedSubject {
-    TrackedSubject(DynamicModifier* modifier, Object object);
+    TrackedSubject(GameEffects::Modifiers::DynamicModifier* modifier, Object object);
     TrackedSubject(const TrackedSubject&) = delete;
     TrackedSubject(TrackedSubject&&) noexcept;
     ~TrackedSubject();
@@ -203,11 +235,15 @@ struct TrackedSubject {
 
 };
 
+}
+
+namespace GameEffects::Modifiers {
+
 class DynamicModifier {
 public:
-    DynamicModifier(Object owner, Definition definition, Effect effect, Set owner_set = {},
-                    Resolve resolve = {}, std::shared_ptr<SimpleCollection> collection = {},
-                    std::function<void(Id)> clear_modifier = {});
+    DynamicModifier(Simulation::Modifiers::Object owner, Simulation::Modifiers::Definition definition, Simulation::Modifiers::Effect effect, Simulation::Modifiers::Set owner_set = {},
+                    Simulation::Modifiers::Resolve resolve = {}, std::shared_ptr<GameEffects::Collections::SimpleCollection> collection = {},
+                    std::function<void(Simulation::Modifiers::Id)> clear_modifier = {});
     ~DynamicModifier();
     enum class ArchiveField : std::size_t { owner, definition, subjects };
     using DesyncHandler = void (*)(const DynamicModifier&, ArchiveField);
@@ -217,55 +253,55 @@ public:
     }
     DynamicModifier(const DynamicModifier&) = delete;
     DynamicModifier& operator=(const DynamicModifier&) = delete;
-    const Object& GetOwner() const;
-    const Definition& GetDefinition() const;
-    Id GetInstanceId() const;
-    void SetInstanceId(Id id);
+    const Simulation::Modifiers::Object& GetOwner() const;
+    const Simulation::Modifiers::Definition& GetDefinition() const;
+    Simulation::Modifiers::Id GetInstanceId() const;
+    void SetInstanceId(Simulation::Modifiers::Id id);
     bool IsActivated() const;
     bool WasActivated() const;
-    Objects GetSubjects() const;
-    Objects GetTrackedObjects() const;
-    Objects GetIgnoredObjects() const;
-    const Set& GetOwnerRequirementSet() const;
-    Set GetTrackedObjectRequirementSet(const Object& object) const;
-    bool References(const Object& object) const;
+    Simulation::Modifiers::Objects GetSubjects() const;
+    Simulation::Modifiers::Objects GetTrackedObjects() const;
+    Simulation::Modifiers::Objects GetIgnoredObjects() const;
+    const Simulation::Modifiers::Set& GetOwnerRequirementSet() const;
+    Simulation::Modifiers::Set GetTrackedObjectRequirementSet(const Simulation::Modifiers::Object& object) const;
+    bool References(const Simulation::Modifiers::Object& object) const;
     bool OwnerRequirementsMet() const;
     void Activate();
     void Deactivate();
     void Disable();
     void OnOwnerRequirementSetStateChanged();
     void OnCollectionChanged();
-    void OnCollectionItemAddedOrRemoved(const Object& object, bool added);
-    void OnSubjectRequirementSetStateChanged(const requirements::SimpleRequirementSet* source);
-    bool LoadState(Objects subjects, Objects tracked, const Objects& ignored, bool active, bool was_active);
+    void OnCollectionItemAddedOrRemoved(const Simulation::Modifiers::Object& object, bool added);
+    void OnSubjectRequirementSetStateChanged(const GameEffects::RequirementSets::SimpleRequirementSet* source);
+    bool LoadState(Simulation::Modifiers::Objects subjects, Simulation::Modifiers::Objects tracked, const Simulation::Modifiers::Objects& ignored, bool active, bool was_active);
     void TrackSubjectsFromCollection();
-    void UpdateTrackedSubjects(const Objects& items);
-    void AddTrackedSubject(const Object& object);
-    void RemoveTrackedSubject(const Object& object);
-    void ObjectDestroyed(const Object& object);
-    bool CheckApplyEffects(TrackedSubject& entry);
-    void ApplyEffect(const Object& subject);
-    void RemoveEffect(const Object& subject);
-    void RemoveEffects(TrackedSubject& entry);
+    void UpdateTrackedSubjects(const Simulation::Modifiers::Objects& items);
+    void AddTrackedSubject(const Simulation::Modifiers::Object& object);
+    void RemoveTrackedSubject(const Simulation::Modifiers::Object& object);
+    void ObjectDestroyed(const Simulation::Modifiers::Object& object);
+    bool CheckApplyEffects(Simulation::Modifiers::TrackedSubject& entry);
+    void ApplyEffect(const Simulation::Modifiers::Object& subject);
+    void RemoveEffect(const Simulation::Modifiers::Object& subject);
+    void RemoveEffects(Simulation::Modifiers::TrackedSubject& entry);
     void RemoveAllEffects();
 
 private:
     std::array<DesyncHandler, 3> desync_{};
     void Refresh();
-    TrackedSubject& Track(const Object& object, bool ignore);
+    Simulation::Modifiers::TrackedSubject& Track(const Simulation::Modifiers::Object& object, bool ignore);
     void DrainSubjects();
-    Id id_ = 0;
+    Simulation::Modifiers::Id id_ = 0;
     bool active_ = false, was_active_ = false, disabled_ = false;
-    Object owner_;
-    Definition definition_;
-    Effect effect_;
-    Set owner_set_;
-    Unsubscribe owner_changed_, collection_changed_, item_changed_, owner_destroyed_;
-    Resolve resolve_;
-    std::shared_ptr<SimpleCollection> collection_;
-    Id pending_ = 0;
-    std::map<Object, TrackedSubject, DynamicModifierComparator> tracked_;
-    Objects subjects_;
+    Simulation::Modifiers::Object owner_;
+    Simulation::Modifiers::Definition definition_;
+    Simulation::Modifiers::Effect effect_;
+    Simulation::Modifiers::Set owner_set_;
+    Simulation::Modifiers::Unsubscribe owner_changed_, collection_changed_, item_changed_, owner_destroyed_;
+    Simulation::Modifiers::Resolve resolve_;
+    std::shared_ptr<GameEffects::Collections::SimpleCollection> collection_;
+    Simulation::Modifiers::Id pending_ = 0;
+    std::map<Simulation::Modifiers::Object, Simulation::Modifiers::TrackedSubject, DynamicModifierComparator> tracked_;
+    Simulation::Modifiers::Objects subjects_;
 
 public:
     // XP2 declaration 0x2331920
@@ -286,26 +322,38 @@ public:
     bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, std::string & value) const;
     // XP2 declaration 0x241bd40
     // DWARF: virtual FAutoArchive & GetAutoArchive();
-    ::c6::FAutoArchive & GetAutoArchive();
+    FAutoArchive & GetAutoArchive();
 };
 
-using Modifier = std::shared_ptr<DynamicModifier>;
+} // namespace GameEffects::Modifiers
+
+namespace Simulation::Modifiers {
+
+using Modifier = std::shared_ptr<GameEffects::Modifiers::DynamicModifier>;
 using Modifiers = std::vector<Modifier>;
 
+}
+
+namespace GameEffects {
+
 struct AttachModifierResult {
-    Id code;
-    Modifier modifier;
-    explicit AttachModifierResult(Id code);
-    AttachModifierResult(Id code, Modifier modifier);
+    Simulation::Modifiers::Id code;
+    Simulation::Modifiers::Modifier modifier;
+    explicit AttachModifierResult(Simulation::Modifiers::Id code);
+    AttachModifierResult(Simulation::Modifiers::Id code, Simulation::Modifiers::Modifier modifier);
 
 public:
     // XP2 declaration 0x241bd50
     void Destruct();
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 struct CollectionFactory {
     std::uint32_t type;
-    std::function<std::shared_ptr<SimpleCollection>(const Object&)> create;
+    std::function<std::shared_ptr<GameEffects::Collections::SimpleCollection>(const Object&)> create;
 };
 struct EffectFactory {
     std::uint32_t type;
@@ -313,18 +361,22 @@ struct EffectFactory {
     std::function<Id(const Definition&)> validate;
 };
 
+}
+
+namespace GameEffects::Factories {
+
 struct DynamicModifierFactory {
-    DynamicModifierFactory(Resolve resolve, std::shared_ptr<CollectionFactory> collection,
-                           std::shared_ptr<EffectFactory> effect);
-    Modifier Create(const Object& object, const Definition& definition, std::function<void(Id)> clear) const;
-    Id ValidateDefinition(const Definition& definition) const;
+    DynamicModifierFactory(Simulation::Modifiers::Resolve resolve, std::shared_ptr<Simulation::Modifiers::CollectionFactory> collection,
+                           std::shared_ptr<Simulation::Modifiers::EffectFactory> effect);
+    Simulation::Modifiers::Modifier Create(const Simulation::Modifiers::Object& object, const Simulation::Modifiers::Definition& definition, std::function<void(Simulation::Modifiers::Id)> clear) const;
+    Simulation::Modifiers::Id ValidateDefinition(const Simulation::Modifiers::Definition& definition) const;
     std::uint32_t GetCollectionTypeId() const;
     std::uint32_t GetEffectTypeId() const;
 
-    Resolve resolve;
-    std::shared_ptr<CollectionFactory> collection;
-    std::shared_ptr<EffectFactory> effect;
-    std::function<void(const Definition&)> extend_arguments;
+    Simulation::Modifiers::Resolve resolve;
+    std::shared_ptr<Simulation::Modifiers::CollectionFactory> collection;
+    std::shared_ptr<Simulation::Modifiers::EffectFactory> effect;
+    std::function<void(const Simulation::Modifiers::Definition&)> extend_arguments;
 
 public:
     // XP2 declaration 0x23280c0
@@ -332,6 +384,10 @@ public:
     // XP2 declaration 0x2430a70
     void Destruct();
 };
+
+} // namespace GameEffects::Factories
+
+namespace Simulation::Modifiers {
 
 // Collection, effect and modifier type hashes in database iteration order.
 struct DynamicModifierType {
@@ -345,12 +401,16 @@ struct ModifierRegistry {
     std::vector<DynamicModifierType> rows{};
 };
 
+}
+
+namespace GameEffects {
+
 struct ModifierLibrary {
-    void Initialize(const ModifierRegistry&);
-    bool Register(std::uint32_t type, const std::shared_ptr<DynamicModifierFactory>&);
-    std::map<std::uint32_t, std::shared_ptr<DynamicModifierFactory>> factories;
+    void Initialize(const Simulation::Modifiers::ModifierRegistry&);
+    bool Register(std::uint32_t type, const std::shared_ptr<GameEffects::Factories::DynamicModifierFactory>&);
+    std::map<std::uint32_t, std::shared_ptr<GameEffects::Factories::DynamicModifierFactory>> factories;
     std::uint32_t owner_type = 0;
-    std::shared_ptr<DynamicModifierFactory> GetModifierFactoryByType(std::uint32_t type) const;
+    std::shared_ptr<GameEffects::Factories::DynamicModifierFactory> GetModifierFactoryByType(std::uint32_t type) const;
 
 public:
     // XP2 declaration 0x232ec40
@@ -360,70 +420,78 @@ public:
     void Destruct();
 };
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 std::uint32_t HashSequence(std::string_view key);
+
+}
+
+namespace GameEffects {
 
 class ModifierSystem {
 public:
     ModifierSystem();
-    void Initialize(const ModifierRegistry&);
-    std::vector<Definition> GetModifierDefinitions() const;
+    void Initialize(const Simulation::Modifiers::ModifierRegistry&);
+    std::vector<Simulation::Modifiers::Definition> GetModifierDefinitions() const;
     ModifierSystem(const ModifierSystem&) = delete;
     ModifierSystem& operator=(const ModifierSystem&) = delete;
-    Id GetNextModifierId() const;
-    void SetNextModifierId(Id id);
+    Simulation::Modifiers::Id GetNextModifierId() const;
+    void SetNextModifierId(Simulation::Modifiers::Id id);
     ModifierLibrary& GetLibrary();
-    void AddModifierDefinition(const Definition& definition);
-    Definition GetModifierDefinition(const std::string& name) const;
+    void AddModifierDefinition(const Simulation::Modifiers::Definition& definition);
+    Simulation::Modifiers::Definition GetModifierDefinition(const std::string& name) const;
     bool GetDynamicModifierDetails(std::uint32_t type, std::uint32_t& collection, std::uint32_t& effect) const;
     void ClearAllModifierDefinitions();
-    AttachModifierResult AttachModifier(const Object& owner, const std::string& name, bool activate);
-    AttachModifierResult AttachModifier(const Object& owner, const Definition& definition, bool activate);
-    AttachModifierResult AttachModifier(const Object& owner, const std::string& name,
-                                        ModifierArguments arguments, bool activate);
-    AttachModifierResult AttachModifier(const Object& owner, const Definition& definition,
-                                        ModifierArguments arguments, bool activate);
-    AttachModifierResult AttachModifierWithState(const Object& owner, Definition definition,
-        Objects subjects, Objects tracked, const Objects& ignored, bool active, bool was_active, Id id);
-    Modifier GetModifier(Id id) const;
-    Modifiers GetAllModifiers() const;
-    Modifiers GetModifiersOwnedBy(const Object& object) const;
-    Modifiers GetModifiersAffecting(const Object& object) const;
-    Modifiers GetModifiersReferencing(const Object& object) const;
-    Id GetModifierOwnedByCount(const std::string& name, const Object& object) const;
-    static Id GetModifierAffectedByCount(const std::string& name, const Object& subject);
-    void ClearModifier(const Modifier& modifier);
-    bool ClearModifier(Id id);
-    void ClearModifiers(const Object& owner);
+    AttachModifierResult AttachModifier(const Simulation::Modifiers::Object& owner, const std::string& name, bool activate);
+    AttachModifierResult AttachModifier(const Simulation::Modifiers::Object& owner, const Simulation::Modifiers::Definition& definition, bool activate);
+    AttachModifierResult AttachModifier(const Simulation::Modifiers::Object& owner, const std::string& name,
+                                        Simulation::Modifiers::ModifierArguments arguments, bool activate);
+    AttachModifierResult AttachModifier(const Simulation::Modifiers::Object& owner, const Simulation::Modifiers::Definition& definition,
+                                        Simulation::Modifiers::ModifierArguments arguments, bool activate);
+    AttachModifierResult AttachModifierWithState(const Simulation::Modifiers::Object& owner, Simulation::Modifiers::Definition definition,
+        Simulation::Modifiers::Objects subjects, Simulation::Modifiers::Objects tracked, const Simulation::Modifiers::Objects& ignored, bool active, bool was_active, Simulation::Modifiers::Id id);
+    Simulation::Modifiers::Modifier GetModifier(Simulation::Modifiers::Id id) const;
+    Simulation::Modifiers::Modifiers GetAllModifiers() const;
+    Simulation::Modifiers::Modifiers GetModifiersOwnedBy(const Simulation::Modifiers::Object& object) const;
+    Simulation::Modifiers::Modifiers GetModifiersAffecting(const Simulation::Modifiers::Object& object) const;
+    Simulation::Modifiers::Modifiers GetModifiersReferencing(const Simulation::Modifiers::Object& object) const;
+    Simulation::Modifiers::Id GetModifierOwnedByCount(const std::string& name, const Simulation::Modifiers::Object& object) const;
+    static Simulation::Modifiers::Id GetModifierAffectedByCount(const std::string& name, const Simulation::Modifiers::Object& subject);
+    void ClearModifier(const Simulation::Modifiers::Modifier& modifier);
+    bool ClearModifier(Simulation::Modifiers::Id id);
+    void ClearModifiers(const Simulation::Modifiers::Object& owner);
     void ClearAllModifiers();
     void DisableAllModifiers();
-    void ObjectDestroyed(const Object& object);
+    void ObjectDestroyed(const Simulation::Modifiers::Object& object);
 
 private:
     ModifierLibrary library_;
-    std::map<std::string, Definition> definitions_;
-    std::vector<Definition> definition_insertion_;
-    Id next_ = 1;
+    std::map<std::string, Simulation::Modifiers::Definition> definitions_;
+    std::vector<Simulation::Modifiers::Definition> definition_insertion_;
+    Simulation::Modifiers::Id next_ = 1;
     // Instances returned by AttachModifier can outlive this manager.
     std::shared_ptr<int> lifetime_ = std::make_shared<int>();
-    std::map<Id, Modifier> instances_;
+    std::map<Simulation::Modifiers::Id, Simulation::Modifiers::Modifier> instances_;
 
 public:
     // XP2 declaration 0x232f040
     void Destruct();
     // XP2 declaration 0x232ffd0
     // DWARF: static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateDynamicModifier(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x23306a0
     // DWARF: static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyDynamicModifier(::c6::FAutoArchiveHeader & destroyArchive);
+    static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x23307d0
     // DWARF: static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
-    static void DynamicModifierDesynced(::c6::FAutoVariableBase * desyncedVariable);
+    static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
 };
 
-} // namespace c6::modifiers
+} // namespace GameEffects
 
-namespace c6::modifiers {
+namespace GameEffects::Objects {
 
 class ModifierObject::LookupKeyHasher {
 public:
@@ -432,4 +500,4 @@ public:
     size_t operator()(const xp2::Type<"GameEffects::Objects::ModifierObject::LookupKey"> & k) const;
 };
 
-} // namespace c6::modifiers
+} // namespace GameEffects::Objects

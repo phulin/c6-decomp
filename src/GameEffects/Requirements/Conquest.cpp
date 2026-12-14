@@ -2,16 +2,16 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 
-namespace c6::city_transfer {
+namespace Simulation::CityTransfer {
 
-static bool city_state_origin(const World& world, const Record& city) {
+static bool city_state_origin(const World& world, const GameCore::City::Instance& city) {
     const auto original = GetOriginalOwner(city);
     const auto& game = world.cities.grants.game;
     return !game.IsMajor(original) && !game.IsBarbarian(original);
 }
 
 // Linux XP2 RVA 0x2a599e0
-Record* Player::EditCapitalCity() {
+GameCore::City::Instance* Player::EditCapitalCity() {
     auto it = world.cities.players.find(owner);
     if (it != world.cities.players.end())
         for (auto& [id, city] : it->second.cities)
@@ -57,23 +57,27 @@ Int Player::GetNumOriginalCities() const {
     return count;
 }
 
-} // namespace c6::city_transfer
+} // namespace Simulation::CityTransfer
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
-using City = found_city::Record;
+using City = GameCore::City::Instance;
 
-bool ConquestQueries::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
-    if (name == PlayerConqueredXCityStates::GetTypeName())
-        system.leaf_types[type].create = [this] { return std::make_shared<PlayerConqueredXCityStates>(*this); };
-    else if (name == TeamConqueredXCityStates::GetTypeName())
-        system.leaf_types[type].create = [this] { return std::make_shared<TeamConqueredXCityStates>(*this); };
+bool ConquestQueries::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
+    if (name == GameEffects::Requirements::PlayerConqueredXCityStates::GetTypeName())
+        system.leaf_types[type].create = [this] { return std::make_shared<GameEffects::Requirements::PlayerConqueredXCityStates>(*this); };
+    else if (name == GameEffects::Requirements::TeamConqueredXCityStates::GetTypeName())
+        system.leaf_types[type].create = [this] { return std::make_shared<GameEffects::Requirements::TeamConqueredXCityStates>(*this); };
     else return false;
     return true;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2518d40
-PlayerConqueredXCityStates::PlayerConqueredXCityStates(ConquestQueries& queries) : queries_(queries) {}
+PlayerConqueredXCityStates::PlayerConqueredXCityStates(Simulation::Requirements::ConquestQueries& queries) : queries_(queries) {}
 
 // Linux XP2 RVA 0x237cec0
 // Linux XP2 RVA 0x237cf30
@@ -87,35 +91,35 @@ std::string_view PlayerConqueredXCityStates::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x237cd90
-bool PlayerConqueredXCityStates::OnInitialize(const Parameters& parameters) {
+bool PlayerConqueredXCityStates::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     threshold_q8_ = queries_.arguments(parameters).GetNumericValue("CityStatesConquered", 0);
     if (handle_) handle_();
     handle_ = queries_.world.cities.grants.game.GetSignals().city_conquered.Subscribe(
         // Linux XP2 RVA 0x2400350
-        [this](Id old, const City* city) { OnCityConquered(old, city); });
+        [this](Id old, const Simulation::Requirements::City* city) { OnCityConquered(old, city); });
     return true;
 }
 
 // Linux XP2 RVA 0x237cf50
-State PlayerConqueredXCityStates::Test() {
-    if (!queries_.game_context(GetContext())) return NotMet;
+GameEffects::RequirementState PlayerConqueredXCityStates::Test() {
+    if (!queries_.game_context(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto owner = queries_.player(GetSubject());
     const auto& game = queries_.world.cities.grants.game;
-    if (!owner) return NotMet;
-    if (!game.GetWasEverAliveMinorsCount()) return NeverMet;
-    const auto captured = city_transfer::Player{queries_.world, *owner}.GetNumCapturedCityStates();
-    return captured >= (threshold_q8_ >> 8) ? Met : NotMet;
+    if (!owner) return GameEffects::RequirementState::NotMet;
+    if (!game.GetWasEverAliveMinorsCount()) return GameEffects::RequirementState::NeverMet;
+    const auto captured = Simulation::CityTransfer::Player{queries_.world, *owner}.GetNumCapturedCityStates();
+    return captured >= (threshold_q8_ >> 8) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237d020
-void PlayerConqueredXCityStates::OnCityConquered(Id old, const City* city) {
+void PlayerConqueredXCityStates::OnCityConquered(Id old, const Simulation::Requirements::City* city) {
     const auto owner = queries_.player(GetSubject());
     if (owner && city && (*owner == city->GetOwner() || *owner == old) &&
-        city_transfer::city_state_origin(queries_.world, *city)) Invalidate();
+        Simulation::CityTransfer::city_state_origin(queries_.world, *city)) Invalidate();
 }
 
 // Linux XP2 RVA 0x2550710
-TeamConqueredXCityStates::TeamConqueredXCityStates(ConquestQueries& queries) : queries_(queries) {}
+TeamConqueredXCityStates::TeamConqueredXCityStates(Simulation::Requirements::ConquestQueries& queries) : queries_(queries) {}
 
 // Linux XP2 RVA 0x2391e50
 // Linux XP2 RVA 0x2391f20
@@ -130,57 +134,53 @@ std::string_view TeamConqueredXCityStates::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x2391bf0
-bool TeamConqueredXCityStates::OnInitialize(const Parameters& parameters) {
+bool TeamConqueredXCityStates::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     threshold_q8_ = queries_.arguments(parameters).GetNumericValue("CityStatesConquered", 0);
     for (auto& off : handles_) if (off) off();
     auto& signals = queries_.world.cities.grants.game.GetSignals();
     handles_[0] = signals.city_conquered.Subscribe(
         // Linux XP2 RVA 0x2407f80
-        [this](Id old, const City* city) { OnCityConquered(old, city); });
+        [this](Id old, const Simulation::Requirements::City* city) { OnCityConquered(old, city); });
     handles_[1] = signals.city_ceded.Subscribe(
         // Linux XP2 RVA 0x2408060
-        [this](Id old, const City* city) { OnCityCeded(old, city); });
+        [this](Id old, const Simulation::Requirements::City* city) { OnCityCeded(old, city); });
     handles_[2] = signals.city_returned.Subscribe(
         // Linux XP2 RVA 0x2408140
-        [this](Id old, const City* city) { OnCityReturned(old, city); });
+        [this](Id old, const Simulation::Requirements::City* city) { OnCityReturned(old, city); });
     return true;
 }
 
 // Linux XP2 RVA 0x2391f40
-State TeamConqueredXCityStates::Test() {
-    if (!queries_.game_context(GetContext())) return NotMet;
+GameEffects::RequirementState TeamConqueredXCityStates::Test() {
+    if (!queries_.game_context(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto team = queries_.team(GetSubject());
     const auto& game = queries_.world.cities.grants.game;
-    if (!team) return NotMet;
-    if (!game.GetWasEverAliveMinorsCount()) return NeverMet;
+    if (!team) return GameEffects::RequirementState::NotMet;
+    if (!game.GetWasEverAliveMinorsCount()) return GameEffects::RequirementState::NeverMet;
     const auto* members = game.GetTeamPlayers(*team);
-    if (!members) return NotMet;
+    if (!members) return GameEffects::RequirementState::NotMet;
     std::uint32_t count = 0;
     std::ranges::for_each(*members,
         // Linux XP2 RVA 0x2408150
-        [&](Id member) { count += city_transfer::Player{queries_.world, member}.GetNumCapturedCityStates(); });
-    return Id(count) >= (threshold_q8_ >> 8) ? Met : NotMet;
+        [&](Id member) { count += Simulation::CityTransfer::Player{queries_.world, member}.GetNumCapturedCityStates(); });
+    return Id(count) >= (threshold_q8_ >> 8) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
-void TeamConqueredXCityStates::changed(Id old, const City* city) {
+void TeamConqueredXCityStates::changed(Id old, const Simulation::Requirements::City* city) {
     const auto team = queries_.team(GetSubject());
-    if (!team || !city || !city_transfer::city_state_origin(queries_.world, *city)) return;
+    if (!team || !city || !Simulation::CityTransfer::city_state_origin(queries_.world, *city)) return;
     const auto& game = queries_.world.cities.grants.game;
     if (*team == game.GetTeam(city->GetOwner()) || *team == game.GetTeam(old)) Invalidate();
 }
 
 // Linux XP2 RVA 0x2392060
-void TeamConqueredXCityStates::OnCityConquered(Id old, const City* city) { changed(old, city); }
+void TeamConqueredXCityStates::OnCityConquered(Id old, const Simulation::Requirements::City* city) { changed(old, city); }
 
 // Linux XP2 RVA 0x2392120
-void TeamConqueredXCityStates::OnCityCeded(Id old, const City* city) { changed(old, city); }
+void TeamConqueredXCityStates::OnCityCeded(Id old, const Simulation::Requirements::City* city) { changed(old, city); }
 
 // Linux XP2 RVA 0x23921e0
-void TeamConqueredXCityStates::OnCityReturned(Id old, const City* city) { changed(old, city); }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
+void TeamConqueredXCityStates::OnCityReturned(Id old, const Simulation::Requirements::City* city) { changed(old, city); }
 
 // Linux XP2 RVA 0x237cc60
 void PlayerConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -277,10 +277,6 @@ void PlayerConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString 
     */
     ::xp2::unimplemented(0x237cc70);
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2391a70
 void TeamConqueredXCityStates::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -392,4 +388,4 @@ void TeamConqueredXCityStates::PushTextArguments(GameEffects::LocalizedString & 
     ::xp2::unimplemented(0x2391a80);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

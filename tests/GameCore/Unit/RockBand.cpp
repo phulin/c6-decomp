@@ -8,10 +8,10 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::culture_operations;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::CultureOperations;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 
 constexpr Hash actor_id = 0x10001, city_id = 0x10000, band_type = 0x10101, hall = 0x20202;
 constexpr PlotCoord location{4, 4}, base{4, 2};
@@ -21,39 +21,39 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
-                 movement::Reporter, ops::Effects {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_rng;
-    Map map{10, 9, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects,
+                 Simulation::Movement::Reporter, ops::Effects {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_rng;
+    GameCore::Map::IInstance map{10, 9, true, false};
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
-    builder::World build{cities, yields};
-    unit_lifetime::Manager lifetime{cities};
-    NationalParks parks{build};
-    visibility::Manager sight{game};
-    std::vector<civics::Major> majors;
-    std::optional<civics::TourismWorld> roster;
-    Tourism tourism{parks, lifetime, [&](Id owner) -> const civics::TourismWorld& {
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    GameCore::Unit::Manager lifetime{cities};
+    GameCore::Game::NationalParks parks{build};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    std::vector<Simulation::Civics::Major> majors;
+    std::optional<Simulation::Civics::TourismWorld> roster;
+    CultureOperations::Tourism tourism{parks, lifetime, [&](Id owner) -> const Simulation::Civics::TourismWorld& {
         check(owner == 0, "tourism belongs to performer");
         return *roster;
     }};
-    DesignatePark park{parks};
-    TourismBomb concert{tourism};
+    GameCore::Unit::Operations::DesignatePark park{parks};
+    GameCore::Unit::Operations::XP2::TourismBomb concert{tourism};
     ops::Context context{0, actor_id, 0, -1, 5, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     std::vector<ops::Event> events;
-    std::vector<movement::Event> moves;
-    unit_operations::Definitions rows{{{0x852ce4df}, {0x3d7d2377}}};
+    std::vector<Simulation::Movement::Event> moves;
+    UnitOperations::Definitions rows{{{0x852ce4df}, {0x3d7d2377}}};
     Registry registry{rows};
 
     Fixture() {
@@ -65,7 +65,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         type.base_moves = 2;
         type.park_charges = 1;
         type.formation_class = 0xc2510aa7;
-        grants.plot = [&](const StartingUnit&, const Plot& p) {
+        grants.plot = [&](const GameCore::Unit::Instance&, const Plot& p) {
             return init::PlacementPlot{0, 0, yields.plots.at(p.index).owner};
         };
         for (Id id = 0; id < 3; ++id) {
@@ -80,9 +80,9 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         game.allocation = game.lists.ever_alive = {0, 1, 2};
         sight.Initialize(10, 9, true, false);
         sight.effects.team_visibility = [](const TurnUnit&) { return false; };
-        roster.emplace(civics::TourismWorld{majors.front(), majors, 3});
+        roster.emplace(Simulation::Civics::TourismWorld{majors.front(), majors, 3});
         auto& state = grants.State(0);
-        state.units.emplace(actor_id, StartingUnit{0, 0, actor_id});
+        state.units.emplace(actor_id, GameCore::Unit::Instance{0, 0, actor_id});
         state.movement.units.try_emplace(actor_id);
         grants.InitializeUnit(unit());
         grants.CreateFormation(unit());
@@ -111,7 +111,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         moves.clear();
     }
 
-    found_city::Record& add_city(Id player, Hash id, PlotCoord center) {
+    GameCore::City::Instance& add_city(Id player, Hash id, PlotCoord center) {
         auto& records = cities.players[player].cities;
         auto& record = records.try_emplace(id, WorkerCityID{player, id}, grants.State(player).religion).first->second;
         record.identity.location = record.view.location = center;
@@ -122,10 +122,10 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
         return record;
     }
 
-    found_city::Record& city(Id player) { return cities.players.at(player).cities.at(city_id); }
-    StartingUnit& unit() { return grants.players.at(0).units.at(actor_id); }
-    RockBand& band() { return tourism.bands[{0, actor_id}]; }
-    ops::Manager manager() {
+    GameCore::City::Instance& city(Id player) { return cities.players.at(player).cities.at(city_id); }
+    GameCore::Unit::Instance& unit() { return grants.players.at(0).units.at(actor_id); }
+    GameCore::Unit::RockBand& band() { return tourism.bands[{0, actor_id}]; }
+    GameCore::Unit::Operations::Manager manager() {
         return {grants.players.at(0).movement.units.at(actor_id), unit().operations, &cache, context, *this};
     }
     py::Plot& tile(Id index, Id owner) {
@@ -150,23 +150,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
-    void Send(movement::Event event) override { moves.push_back(event); }
+    void Send(Simulation::Movement::Event event) override { moves.push_back(event); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return true; }
@@ -177,22 +177,22 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects,
 
 void registration() {
     Fixture f;
-    const auto park = DesignatePark::Create(f.parks);
-    const auto concert = TourismBomb::Create(f.tourism);
-    check(park->GetHash() == DesignatePark::GetOperationHash() && park->GetHash() == 0x3d7d2377 &&
-          concert->GetHash() == TourismBomb::GetOperationHash() && concert->GetHash() == 0x852ce4df,
+    const auto park = GameCore::Unit::Operations::DesignatePark::Create(f.parks);
+    const auto concert = GameCore::Unit::Operations::XP2::TourismBomb::Create(f.tourism);
+    check(park->GetHash() == GameCore::Unit::Operations::DesignatePark::GetOperationHash() && park->GetHash() == 0x3d7d2377 &&
+          concert->GetHash() == GameCore::Unit::Operations::XP2::TourismBomb::GetOperationHash() && concert->GetHash() == 0x852ce4df,
           "operation constructors and hashes");
-    check(dynamic_cast<unit_operations::SingleLocation*>(park->MakeParameters().get()) &&
-          dynamic_cast<unit_operations::SingleLocation*>(concert->MakeParameters().get()), "location parameters");
+    check(dynamic_cast<GameCore::SharedParameters::SingleLocation*>(park->MakeParameters().get()) &&
+          dynamic_cast<GameCore::SharedParameters::SingleLocation*>(concert->MakeParameters().get()), "location parameters");
     Registry separate{f.rows};
-    check(DesignatePark::MakeRequest(separate, 1, 1).runtime_id == -1 &&
-          !TourismBomb::MakeRequest(separate, base).parameters, "missing handlers");
-    check(DesignatePark::Register(separate, f.parks) && TourismBomb::Register(separate, f.tourism),
+    check(GameCore::Unit::Operations::DesignatePark::MakeRequest(separate, 1, 1).runtime_id == -1 &&
+          !GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(separate, base).parameters, "missing handlers");
+    check(GameCore::Unit::Operations::DesignatePark::Register(separate, f.parks) && GameCore::Unit::Operations::XP2::TourismBomb::Register(separate, f.tourism),
           "direct registration");
-    check(DesignatePark::GetOperationType(separate) == 1 && TourismBomb::GetOperationType(separate) == 0,
+    check(GameCore::Unit::Operations::DesignatePark::GetOperationType(separate) == 1 && GameCore::Unit::Operations::XP2::TourismBomb::GetOperationType(separate) == 0,
           "operation IDs use definition order");
-    const auto request = DesignatePark::MakeRequest(f.registry, 3, 7);
-    const auto bomb = TourismBomb::MakeRequest(f.registry, location);
+    const auto request = GameCore::Unit::Operations::DesignatePark::MakeRequest(f.registry, 3, 7);
+    const auto bomb = GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(f.registry, location);
     check(request.runtime_id == 1 && request.parameters->target == PlotCoord{3, 7}
           && bomb.runtime_id == 0 && bomb.parameters->target == location, "requests");
     auto manager = f.manager();
@@ -336,7 +336,7 @@ void park_effects() {
     parks.RecordTourismFromParks(0);
     parks.RecordTourismFromParks(1);
     check(f.city(0).growth.amenities.national_parks == 0 && f.majors[0].culture.locations.empty()
-          && f.majors[1].culture.locations == std::vector<civics::TourismLocation>{{24, 18}},
+          && f.majors[1].culture.locations == std::vector<Simulation::Civics::TourismLocation>{{24, 18}},
           "current owner receives tourism using original founder modifier");
     parks.ChangeTourismNationalParksModifier(0, -200);
     check(parks.GetTourismNationalParksModifier(0) == 256, "ignore nonpositive percent");
@@ -345,31 +345,31 @@ void park_effects() {
 void park_reports() {
     Fixture f;
     auto& parks = f.parks;
-    Park source;
+    GameCore::Game::ParkData source;
     source.founder = 3;
     source.turn = 8;
     source.plots = {4, 7, 8, 9};
     source.name = "National Park";
-    Park copied(source);
+    GameCore::Game::ParkData copied(source);
     copied.plots[0] = 1;
-    Park moved(std::move(copied));
+    GameCore::Game::ParkData moved(std::move(copied));
     check(moved.founder == 3 && moved.turn == 8 && moved.name == source.name &&
           moved.plots.front() == 1 && source.plots.front() == 4, "park copy and move");
-    Park empty;
+    GameCore::Game::ParkData empty;
     check(empty.founder == -1 && empty.turn == -1 && empty.plots.empty() && empty.name.empty() &&
-          empty.GetID() == NotificationTarget{-1, 0x48, 0}, "empty park identity");
+          empty.GetID() == GameCore::Player::ComponentID{-1, 0x48, 0}, "empty park identity");
     f.game.local_observer = 1;
     f.processor.local_player = 0;
     auto& view = f.sight.EditVisibility(1);
-    view.SetGroupRevealed(visibility::own, 33, true);
-    view.SetGroupVisibilityCount(visibility::combined, 44, 1);
+    view.SetGroupRevealed(Visibility::own, 33, true);
+    view.SetGroupVisibilityCount(Visibility::combined, 44, 1);
     std::vector<ParkReport> reports;
     bool constructed = false;
     parks.report = [&](ParkReport event) {
         check(constructed, "signal before park reports");
         reports.push_back(event);
     };
-    parks.park_name = [&](Id feature, const found_city::Record* source) {
+    parks.park_name = [&](Id feature, const GameCore::City::Instance* source) {
         check(parks.GetCount() == 0 && feature == -1 && source == &f.city(0), "base city name");
         return "Park";
     };
@@ -380,12 +380,12 @@ void park_reports() {
           parks.RestoreVisibility(nullptr) && reports.empty(), "absent park suppressed");
     parks.DesignatePark(0, base);
     const auto* park = parks.GetAtIndex(0);
-    const NotificationTarget id{0, 0x48, 24};
+    const GameCore::Player::ComponentID id{0, 0x48, 24};
     check(park && park->GetID() == id && parks.GetCount() == 1 && !parks.GetAtIndex(1) &&
           parks.FindParkID(id) == park && parks.GetAtLocation(location) == park &&
           !parks.FindParkID({0, 0, 24}) && !parks.FindParkID({-1, 0x48, 24}) &&
           parks.GetNationalParkName({1, 1}).empty(), "base index and founder identify park");
-    using visibility::State;
+    using Visibility::State;
     const std::vector<ParkReport> expected{
         {ParkEvent::created, base, id, 0},
         {ParkEvent::visibility, base, id, -1, State::unknown},
@@ -402,7 +402,7 @@ void park_reports() {
     reports.clear();
     check(parks.RestoreVisibility(park) && std::ranges::equal(reports, std::span(expected).subspan(1)),
           "visibility only");
-    parks.park_name = [](Id feature, const found_city::Record* city) {
+    parks.park_name = [](Id feature, const GameCore::City::Instance* city) {
         check(feature == 1 && !city, "last natural wonder overrides city name");
         return "Wonder";
     };
@@ -461,7 +461,7 @@ void park_operation() {
     auto m = f.manager();
     auto& unit = f.unit();
     ops::StartData data;
-    const auto request = DesignatePark::MakeRequest(f.registry, 9, 8);
+    const auto request = GameCore::Unit::Operations::DesignatePark::MakeRequest(f.registry, 9, 8);
     ChangeParkCharges(unit, -4, f);
     ChangeParkCharges(unit, 0, f);
     check(unit.park_charges == 0 && f.events == std::vector<ops::Event>{{ops::EventType(0xb2176dc4), 0, 0, 1}}
@@ -504,7 +504,7 @@ void admission() {
     auto& unit = f.unit();
     const auto* p = f.map.GetPlot(location);
     auto& plot = f.venue();
-    auto request = TourismBomb::MakeRequest(f.registry, location);
+    auto request = GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(f.registry, location);
     Requirement why;
     const auto legal = [&] { return rules.CanTourismBomb(p, &unit, why); };
     check(!rules.CanEverTourismBomb(nullptr) && !rules.CanTourismBomb(nullptr, &unit, why)
@@ -611,7 +611,7 @@ void venues() {
 }
 
 void band_modifiers() {
-    RockBand band;
+    GameCore::Unit::RockBand band;
     check(!band.experience && band.GetLevel() == 1 && !band.IsMaxLevel() && !band.IsMaxPromotions()
           && !band.sales && band.concerts.empty() && !band.GetModifiedRockbandLevelDistrict(1)
           && !band.GetModifiedTourismBombValueImprovement(1), "new band with no parent or venue bonuses");
@@ -661,17 +661,17 @@ void activation_plots() {
     auto& sight = f.sight.EditVisibility(0);
     check(&rules.GetRockBand(unit) == &f.band() && &rules.EditRockBand(unit) == &f.band(),
           "read and write the same band");
-    const StartingUnit recycled{0, 0, actor_id + 0x10000};
-    const StartingUnit other{1, 0, actor_id};
+    const GameCore::Unit::Instance recycled{0, 0, actor_id + 0x10000};
+    const GameCore::Unit::Instance other{1, 0, actor_id};
     rules.bands[{0, recycled.id}].ChangeLevel(2);
     rules.bands[{1, other.id}].ChangeLevel(3);
     check(rules.GetRockBand(recycled).GetLevel() == 3 && rules.EditRockBand(other).GetLevel() == 4
           && rules.GetRockBand(unit).GetLevel() == 1, "full unit ID and owner select the band");
     for (Id i : {22, 33, 34, 43, 44, 45, 54}) {
         f.tile(i, 1).improvement = 3;
-        if (i != 34) sight.SetGroupRevealed(visibility::combined, i, true);
+        if (i != 34) sight.SetGroupRevealed(Visibility::combined, i, true);
     }
-    f.sight.EditVisibility(1).SetGroupRevealed(visibility::combined, 34, true);
+    f.sight.EditVisibility(1).SetGroupRevealed(Visibility::combined, 34, true);
     f.processor.local_player = 1;
     rules.EditRockBand(unit).AddConcertPlot(33);
     f.yields.plots[45].pillaged = true;
@@ -699,8 +699,8 @@ void rolls() {
     Fixture f;
     auto& rules = f.tourism;
     auto& unit = f.unit();
-    check(Tourism::GetNumRollsForResult(3, 18) == 216 && Tourism::GetNumRollsForResult(10, 11) == 54
-          && !Tourism::GetNumRollsForResult(7, 6), "inclusive three-dice frequencies");
+    check(CultureOperations::Tourism::GetNumRollsForResult(3, 18) == 216 && CultureOperations::Tourism::GetNumRollsForResult(10, 11) == 54
+          && !CultureOperations::Tourism::GetNumRollsForResult(7, 6), "inclusive three-dice frequencies");
     check(rules.GetResultsArray(unit, location) == std::vector{35, 100, 81}
           && rules.GetProbabilityUnitDies(unit, location) == 37, "death preview truncates Q8");
     f.band().ChangeLevel(1);
@@ -717,9 +717,9 @@ void rolls() {
     rules.results[1].base_probability = 10;
     check(rules.GetConcertResult(unit) == 1 && f.gameplay.calls == 1 && f.gameplay.seed == 1103527590u,
           "one weighted draw with roll 55");
-    check(Tourism::CalculateTourismBonusYield(111, 25) == 138
-          && Tourism::CalculateTourismBonusYield(111, -150) == -55
-          && Tourism::CalculateTourismBonusYield(INT32_MAX, 0) == -1, "signed 32-bit percent product");
+    check(CultureOperations::Tourism::CalculateTourismBonusYield(111, 25) == 138
+          && CultureOperations::Tourism::CalculateTourismBonusYield(111, -150) == -55
+          && CultureOperations::Tourism::CalculateTourismBonusYield(INT32_MAX, 0) == -1, "signed 32-bit percent product");
 }
 
 void band_initialization() {
@@ -729,7 +729,7 @@ void band_initialization() {
     PlayerPromotions player{f.gameplay, 5, types, promotions};
     player.ResetPromotionChoices(f.grants.State(0));
     bool ready = false, notify = false;
-    UnitExperience xp{f.unit(), f.unit().health, player, ready, notify};
+    GameCore::Unit::Experience xp{f.unit(), f.unit().health, player, ready, notify};
     auto& band = f.band();
     band.ChangeLevel(2);
     band.ChangeMaxPromotions(true);
@@ -773,7 +773,7 @@ void additional_effects() {
     const PromotionType definitions[]{{7}, {7}};
     PlayerPromotions player{f.gameplay, 5, types, definitions, {}, {{0, 0}, {1, 0}}};
     bool ready = false, notify = false;
-    UnitExperience experience{unit, unit.health, player, ready, notify};
+    GameCore::Unit::Experience experience{unit, unit.health, player, ready, notify};
     band.experience = &experience;
     rules.LevelUpRockBand(unit);
     check(ready && notify && experience.points == 15 && player.proposed.size() == 1
@@ -793,7 +793,7 @@ void additional_effects() {
     check(band.IsTourismBombConvertCity(), "conversion enabled");
     f.add_city(2, 0x20002, {5, 4});
     f.religions.religions.Edit().push_back({1, 0, {2, 3}});
-    identity::Context identity{&f.map};
+    Identity::Context identity{&f.map};
     f.cities.identities = &identity;
     auto& city = f.city(1);
     city.identity.always_loyal = 1;
@@ -810,7 +810,7 @@ void additional_effects() {
           band.GetModifiedYieldPerTourismBomb(5) == 50, "signed concert modifiers");
     f.game.local_observer = 1000;
     f.processor.local_player = 1;
-    f.sight.EditVisibility(1).SetGroupVisibilityCount(visibility::combined, 44, 1);
+    f.sight.EditVisibility(1).SetGroupVisibilityCount(Visibility::combined, 44, 1);
     rules.ResolveAdditionalTourismBombEffects(-1, unit, location, 100, &f);
     check(band.sales == 12 && !band.max_level, "missing result has no effects");
     rules.ResolveAdditionalTourismBombEffects(0, unit, location, 100, &f);
@@ -848,17 +848,17 @@ void concert_reports() {
     check(&GetLocalPlayerVisibility(f.game, f.sight) == &f.sight.GetVisibility(1),
           "local player takes precedence for unit visibility");
     auto& sight = f.sight.EditVisibility(1);
-    sight.SetGroupVisibilityCount(visibility::combined, 44, 1);
+    sight.SetGroupVisibilityCount(Visibility::combined, 44, 1);
     f.band().yields = {{3, 10}, {4, -100}, {5, -150}};
     f.band().loyalty = 5;
-    identity::Context identity{&f.map};
+    Identity::Context identity{&f.map};
     f.cities.identities = &identity;
     f.city(1).identity.always_loyal = 1;
     f.city(1).identity.loyalty_q8 = 60 * 256;
     auto manager = f.manager();
     ops::StartData data;
     bool signaled = false;
-    f.tourism.performed = [&](StartingUnit&, PlotCoord, Id, Id) {
+    f.tourism.performed = [&](GameCore::Unit::Instance&, PlotCoord, Id, Id) {
         signaled = f.events.size() == 8 && manager.unit.CanMove() && !data.action && !data.remove;
     };
     f.concert.Start(manager, {}, data);
@@ -885,10 +885,10 @@ void concert_reports() {
           "visible loyalty on a plot with an undetected unit, no owner reports");
     f.events.clear();
     f.processor.local_player = 0;
-    f.sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, 44, 1);
+    f.sight.EditVisibility(0).SetGroupVisibilityCount(Visibility::combined, 44, 1);
     f.band().loyalty = 0;
     f.game.game_attached = false;
-    f.tourism.performed = [](StartingUnit&, PlotCoord, Id, Id) {
+    f.tourism.performed = [](GameCore::Unit::Instance&, PlotCoord, Id, Id) {
         throw std::runtime_error("detached game has no performance subscribers");
     };
     f.gameplay.Initialize(1);
@@ -899,7 +899,7 @@ void concert_reports() {
 }
 
 void modified_performance() {
-    using namespace rock_band_effects;
+    using namespace RockBandEffects;
     Fixture f;
     auto manager = f.manager();
     auto& unit = f.unit();
@@ -913,18 +913,18 @@ void modified_performance() {
     auto legal = [&] { return f.concert.CanStart(manager, {}, location, false); };
     check(!legal() && preview.result == Requirement::venue && preview.tourism == 101
           && preview.death_percent == 37, "no improvement permission before effect");
-    AdjustTourismBombValueImprovement venue;
-    AdjustRockBandLevelImprovement level;
+    GameEffects::Effects::AdjustTourismBombValueImprovement venue;
+    GameEffects::Effects::AdjustRockBandLevelImprovement level;
     check(venue.Initialize({.amount_q8 = 10 * 256, .improvement = 3}) && venue.Apply(band)
           && level.Initialize({.amount_q8 = 256, .improvement = 3}) && level.Apply(band)
           && legal() && preview.tourism == 111 && preview.death_percent == 26,
           "live venue effects change admission and preview");
     check(venue.Remove(band) && level.Remove(band) && !legal() && preview.tourism == 101
           && preview.death_percent == 37 && !f.gameplay.calls, "removal restores preview before draw");
-    AdjustPlayerRockBandUnitAlbumSales sales;
-    AdjustRockBandTourismBombValueTargetPeace peace;
-    AdjustTourismBombRange range;
-    AdjustYieldPerTourismBomb gold;
+    GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales sales;
+    GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace peace;
+    GameEffects::Effects::AdjustTourismBombRange range;
+    GameEffects::Effects::AdjustYieldPerTourismBomb gold;
     check(venue.Apply(band) && level.Apply(band)
           && sales.Initialize({.amount_q8 = 5 * 256}) && sales.Apply(owner)
           && peace.Initialize({.amount_q8 = 25 * 256}) && peace.Apply(band)
@@ -975,12 +975,12 @@ void performance() {
     rules.at_war_with_major = [](Id player) { return player != 1; };
     f.culture.tourism_to_move_citizen = 50;
     bool signal = false;
-    rules.performed = [&](StartingUnit& actor, PlotCoord place, Id amount, Id result) {
+    rules.performed = [&](GameCore::Unit::Instance& actor, PlotCoord place, Id amount, Id result) {
         signal = &actor == &unit && place == location && amount == 193 && result == 0
             && f.band().sales == 20 && f.band().GetRockBandPlayedAtPlot(44)
             && m.unit.CanMove() && !data.action && f.majors[0].culture.GetTouristsFrom(1) == 1;
     };
-    f.concert.Start(m, TourismBomb::MakeRequest(f.registry, base), data);
+    f.concert.Start(m, GameCore::Unit::Operations::XP2::TourismBomb::MakeRequest(f.registry, base), data);
     check(signal && data.action && data.remove && !m.unit.CanMove() && !unit.operations.delayed_death
           && f.majors[0].culture.GetTourismOn(1) == 193 * 256 && f.majors[1].culture.staycationers == 19
           && f.gameplay.seed == 12345 && f.gameplay.calls == 1, "two truncations and live tourist changes");
@@ -993,11 +993,11 @@ void performance() {
     death.tourism.at_war_with_major = [](Id) { return true; };
     bool before_death = false, history_signal = false;
     death.game.GetSignals().unit_tourism_bomb.Subscribe(
-        [&](StartingUnit* u, const PlotCoord& place, Id value, Id result) {
+        [&](GameCore::Unit::Instance* u, const PlotCoord& place, Id value, Id result) {
             history_signal = u == &death.unit() && place == location && value == 55 && result == 2 &&
                              !u->operations.delayed_death && death.gameplay.calls == 1;
         });
-    death.tourism.performed = [&](StartingUnit& u, PlotCoord, Id value, Id result) {
+    death.tourism.performed = [&](GameCore::Unit::Instance& u, PlotCoord, Id value, Id result) {
         before_death = value == 55 && result == 2 && !u.operations.delayed_death;
     };
     ops::StartData fatal;
@@ -1056,8 +1056,6 @@ int main() {
 // XP2 test 0x2a0a5e0 ParkData::operator=
 // XP2 test 0x2a0ac30 ParkData::operator=
 // XP2 test 0x2a816a0 ParkData::GetName
-
-
 
 // XP2 test 0x2c2d2e0 RockBand::operator=
 // XP2 test 0x2c3d4b0 RockBand::~RockBand

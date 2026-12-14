@@ -10,7 +10,7 @@ public:
     Variants1();
     Variants1& operator=(const Variants1&);
 
-    c6::FixedPointT<8> m_xGoldBalance;  // 0x0
+    FixedPointT<8> m_xGoldBalance;  // 0x0
     int m_iBuildingMaintenance;  // 0x4
     int m_iDistrictMaintenance;  // 0x8
     int m_iUnitMaintenance;  // 0xc

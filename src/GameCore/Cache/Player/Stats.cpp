@@ -204,7 +204,7 @@ int Stats::GetNumCitiesFollowingReligion() const {
 }
 
 // Linux XP2 RVA 0x27ea6e0
-c6::FixedPointT<8> Stats::GetTourism() const {
+FixedPointT<8> Stats::GetTourism() const {
     return m_Variants.m_xTourism.Value();
 }
 

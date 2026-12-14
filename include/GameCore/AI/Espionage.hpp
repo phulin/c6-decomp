@@ -46,19 +46,19 @@ private:
 public:
     // XP2 declaration 0x20b9ef0
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::c6::FAutoArchive & GetAutoArchive();
+    ::FAutoArchive & GetAutoArchive();
 private:
     static const unsigned int AI_ESPIONAGE_LOGGING = 537919888U;
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::Espionage> m_syncArchive{*this, "AI::Espionage"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::Espionage> m_syncArchive{*this, "AI::Espionage"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0
-    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage> m_priority;  // 0xa8
-    c6::FAutoVariable<std::vector<GameCore::AI::EspionageCityAnalysis>, GameCore::AI::Espionage> m_analyses;  // 0xc0
+    ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage> m_priority;  // 0xa8
+    FAutoVariable<std::vector<GameCore::AI::EspionageCityAnalysis>, GameCore::AI::Espionage> m_analyses;  // 0xc0
     xp2::Type<"GameCore::AI::EspionageAnalyzer"> m_analyzer;  // 0xe8
-    c6::FAutoVariable<std::vector<GameCore::Player::CityID>, GameCore::AI::Espionage> m_citySpyMemoryCityId;  // 0x120
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryCaptures;  // 0x148
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryTurn;  // 0x170
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_spyMissionsAgainstMe;  // 0x198
+    FAutoVariable<std::vector<GameCore::Player::CityID>, GameCore::AI::Espionage> m_citySpyMemoryCityId;  // 0x120
+    FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryCaptures;  // 0x148
+    FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryTurn;  // 0x170
+    FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_spyMissionsAgainstMe;  // 0x198
     GameCore::Message::Handle m_startTurnSignal;  // 0x1c0
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x1d0
     GameCore::Message::Handle m_offTurnSignal;  // 0x1e0
@@ -72,7 +72,7 @@ private:
     GameCore::Message::Handle m_onSpyFomentUnrest;  // 0x260
     GameCore::Message::Handle m_onSpyNeutralizeGovernor;  // 0x270
     GameCore::Message::Handle m_onSpyBreachDam;  // 0x280
-    ::c6::FAutoVariable<bool, GameCore::AI::Espionage> m_doneOffTurn;  // 0x290
+    ::FAutoVariable<bool, GameCore::AI::Espionage> m_doneOffTurn;  // 0x290
 };
 
 } // namespace GameCore::AI

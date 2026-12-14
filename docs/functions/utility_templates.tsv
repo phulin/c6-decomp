@@ -18,9 +18,9 @@ rva	implementation	test	status	limits
 0x2a52ac0	GameCore::Pathfinder::NodeVector::push_back	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
 0x2a52b50	GameCore::Pathfinder::NodeVector::RequestLinearBlock	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation. Reject unsafe capacity truncation and undersized requests.
 0x2a54610	GameCore::Pathfinder::NodeVector::~NodeVector	tests/GameCore/Utilities/Templates.cpp	implemented	Trivial packed coordinates only. Host aligned allocation.
-0x21011c0	GameCore::AI::Lists::Handler<Simulation::FixedPointT<8>>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x21014a0	GameCore::AI::Lists::Handler<Simulation::FixedPointT<8>>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
-0x2103ea0	GameCore::AI::Lists::Handler<Simulation::FixedPointT<8>>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21011c0	GameCore::AI::Lists::Handler<FixedPointT<8>>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x21014a0	GameCore::AI::Lists::Handler<FixedPointT<8>>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
+0x2103ea0	GameCore::AI::Lists::Handler<FixedPointT<8>>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2100f10	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2101690	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::~Handler	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.
 0x2103e00	GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>::Uninitialize	tests/GameCore/Utilities/Templates.cpp	implemented	Host function and vector storage. Query ownership uses database Destroy.

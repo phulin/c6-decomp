@@ -8,14 +8,14 @@ namespace GameCore::Lua {
 
 namespace {
 struct CultureState {
-    const c6::civics::GameCulture& rules;
-    const c6::civics::CultureTurn* turn;
-    c6::policies::PlayerPolicies* policies;
-    const c6::policies::Rules* policyRules;
-    const c6::policies::Observer& signal;
-    const c6::civics::Observer& report;
+    const GameCore::Game::Culture& rules;
+    const Simulation::Civics::CultureTurn* turn;
+    Simulation::Policies::PlayerPolicies* policies;
+    const Simulation::Policies::Rules* policyRules;
+    const Simulation::Policies::Observer& signal;
+    const Simulation::Civics::Observer& report;
 
-    const c6::policies::Context& context(lua_State* L) const {
+    const Simulation::Policies::Context& context(lua_State* L) const {
         if (!turn || !turn->context) luaL_error(L, "Player has no policy context.");
         return *turn->context;
     }
@@ -33,7 +33,7 @@ CultureState cultureState(lua_State* L, Player::Culture* culture) {
     auto& grants = world.build.game.grants;
     for (auto& [id, state] : grants.players) {
         if (&state.culture != culture) continue;
-        static const c6::civics::Observer noReport;
+        static const Simulation::Civics::Observer noReport;
         return {grants.civics, nullptr, &state.policies, &grants.policies, state.policy_observer, noReport};
     }
     luaL_error(L, "Player has no culture state.");
@@ -89,7 +89,7 @@ int32_t IPlayerCulture::lSetProgressingCivic(lua_State* L) {
     auto* culture = GetInstance(L, 1);
     const auto state = cultureState(L, culture);
     const auto mode = [L] {
-        return c6::civics::InsertMode(lua_gettop(L) >= 3 ? int(lua_tointeger(L, 3)) : 0);
+        return Simulation::Civics::InsertMode(lua_gettop(L) >= 3 ? int(lua_tointeger(L, 3)) : 0);
     };
     if (lua_type(L, 2) == detail::table) {
         Utility::NumberOrHashArray values;
@@ -111,14 +111,14 @@ int32_t IPlayerCulture::lGetCultureYield(lua_State* L) {
     auto* culture = GetInstance(L, 1);
     const auto state = cultureState(L, culture);
     if (!state.turn) return luaL_error(L, "Player has no culture inputs.");
-    Args::pushValue(L, c6::FixedPointT<8>{culture->GetCultureYield(state.turn->yield)});
+    Args::pushValue(L, FixedPointT<8>{culture->GetCultureYield(state.turn->yield)});
     return 1;
 }
 
 // Linux XP2 RVA 0x2cd7ca0
 int32_t IPlayerCulture::lChangeCurrentCulturalProgress(lua_State* L) {
     auto* culture = GetInstance(L, 1);
-    const auto value = Args::toValue<c6::FixedPointT<8>>(L, 2).raw;
+    const auto value = Args::toValue<FixedPointT<8>>(L, 2).raw;
     const auto state = cultureState(L, culture);
     Args::pushValue(L, culture->ChangeCurrentCulturalProgress(state.rules, value));
     return 1;
@@ -128,7 +128,7 @@ int32_t IPlayerCulture::lChangeCurrentCulturalProgress(lua_State* L) {
 int32_t IPlayerCulture::lSetCulturalProgress(lua_State* L) {
     auto* culture = GetInstance(L, 1);
     const int id = int(Args::toValue<CivicTypes>(L, 2));
-    const auto value = Args::toValue<c6::FixedPointT<8>>(L, 3).raw;
+    const auto value = Args::toValue<FixedPointT<8>>(L, 3).raw;
     const auto state = cultureState(L, culture);
     Args::pushValue(L, culture->SetCulturalProgress(state.rules, id, value, state.turn ? state.turn->tourism : nullptr, state.report));
     return 1;

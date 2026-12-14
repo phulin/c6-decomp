@@ -4,15 +4,19 @@
 
 #include <algorithm>
 
-namespace c6::yield_monitor {
+namespace Simulation::YieldMonitor {
 
 // Linux XP2 RVA 0x2c66940
-Instance& EditInstance(Context& game) { return game.monitor; }
+GameCore::YieldMonitor::Instance& EditInstance(Context& game) { return game.monitor; }
 
 void Context::Send(Hash hash, const Event& data) {
     for (auto binding : monitor.bindings)
         if (binding.hash == hash) (monitor.*binding.handler)(data);
 }
+
+}
+
+namespace GameCore::YieldMonitor {
 
 // Linux XP2 RVA 0x2c660d0
 void Instance::Initialize() {
@@ -41,7 +45,7 @@ void Instance::InitializePlotYields() {
     const auto count = terrain.map.GetPlotCount();
     const auto observer = turns.local_observer;
     plot_yields.resize(count);
-    for (Hash i = 0; i < count; ++i) {
+    for (Simulation::YieldMonitor::Hash i = 0; i < count; ++i) {
         const auto& plot = *terrain.map.GetPlot(i);
         auto& row = plot_yields[i];
         row.assign(terrain.defs.yields.size(), 0);
@@ -55,7 +59,7 @@ void Instance::CheckForPlotYieldChanges() {
     const auto count = terrain.map.GetPlotCount();
     const auto observer = turns.local_observer;
     bool any = false;
-    for (Hash i = 0; i < count; ++i) {
+    for (Simulation::YieldMonitor::Hash i = 0; i < count; ++i) {
         auto& row = plot_yields.at(i);
         const auto& plot = *terrain.map.GetPlot(i);
         bool changed = false;
@@ -75,12 +79,12 @@ void Instance::CheckForPlotYieldChanges() {
 }
 
 // Linux XP2 RVA 0x2c67050
-Instance::TradeYieldsKey::TradeYieldsKey(CityID from, CityID to) : origin(from), destination(to) {}
+Instance::TradeYieldsKey::TradeYieldsKey(Simulation::YieldMonitor::CityID from, Simulation::YieldMonitor::CityID to) : origin(from), destination(to) {}
 
 // Linux XP2 RVA 0x2c67660
 bool Instance::TradeYieldsKey::operator<(const TradeYieldsKey& rhs) const {
-    const auto bits = [](CityID key) {
-        return NotificationTarget{static_cast<std::int16_t>(key.owner), 2, key.id}.GetBits();
+    const auto bits = [](Simulation::YieldMonitor::CityID key) {
+        return GameCore::Player::ComponentID{static_cast<std::int16_t>(key.owner), 2, key.id}.GetBits();
     };
     if (bits(origin) != bits(rhs.origin)) return bits(origin) < bits(rhs.origin);
     return bits(destination) < bits(rhs.destination);
@@ -94,11 +98,11 @@ bool Instance::TradeYieldsKey::operator!=(const TradeYieldsKey& rhs) const {
 // Linux XP2 RVA 0x2c661f0
 void Instance::InitializeTradeYields() {
     trade_yields.clear();
-    trade.IterateRoutes([this](const trade::Route& route) { OnTradeRouteAdded(route); });
+    trade.IterateRoutes([this](const GameCore::Trade::Route& route) { OnTradeRouteAdded(route); });
 }
 
 // Linux XP2 RVA 0x2c66740
-void Instance::OnTradeRouteAdded(const trade::Route& route) {
+void Instance::OnTradeRouteAdded(const GameCore::Trade::Route& route) {
     TradeYields row{{route.GetOriginCity(), route.GetDestinationCity()}};
     row.destination_yields.resize(trade.yield_count);
     row.origin_yields.resize(trade.yield_count);
@@ -112,7 +116,7 @@ void Instance::OnTradeRouteAdded(const trade::Route& route) {
 
 // Linux XP2 RVA 0x2c668b0
 void Instance::CheckForTradeYieldChanges() {
-    trade.IterateRoutes([this](const trade::Route& route) {
+    trade.IterateRoutes([this](const GameCore::Trade::Route& route) {
         const TradeYieldsKey key{route.GetOriginCity(), route.GetDestinationCity()};
         const auto row = std::lower_bound(trade_yields.begin(), trade_yields.end(), key);
         // The XP2 visitor only checks for end, even if the next key differs.
@@ -136,7 +140,7 @@ void Instance::CheckForTradeYieldChanges() {
 }
 
 // Linux XP2 RVA 0x2c66450
-void Instance::OnTradeRouteActivityChanged(const Event& event) {
+void Instance::OnTradeRouteActivityChanged(const Simulation::YieldMonitor::Event& event) {
     const TradeYieldsKey key{event.origin, event.destination};
     const auto row = std::lower_bound(trade_yields.begin(), trade_yields.end(), key);
     if (row == trade_yields.end() || *row != key) {
@@ -147,28 +151,24 @@ void Instance::OnTradeRouteActivityChanged(const Event& event) {
 }
 
 // Linux XP2 RVA 0x2c66430
-void Instance::OnMessagesProcessed(const Event&) {
+void Instance::OnMessagesProcessed(const Simulation::YieldMonitor::Event&) {
     if (!turns.GetActiveHumanPlayerCount()) return;
     CheckForPlotYieldChanges();
     CheckForTradeYieldChanges();
 }
 
 // Linux XP2 RVA 0x2c665a0
-void Instance::OnTunerRequestUpdate(const Event& event) {
+void Instance::OnTunerRequestUpdate(const Simulation::YieldMonitor::Event& event) {
     if (event.request && event.request != 0xd9a34c75) return;
     CheckForPlotYieldChanges();
     CheckForTradeYieldChanges();
 }
 
 // Linux XP2 RVA 0x2c665d0
-void Instance::OnRandomEventOccurred(const Event&) {
+void Instance::OnRandomEventOccurred(const Simulation::YieldMonitor::Event&) {
     CheckForPlotYieldChanges();
     CheckForTradeYieldChanges();
 }
-
-} // namespace c6::yield_monitor
-
-namespace c6::yield_monitor {
 
 // XP2 pending 0x2c66bc0
 void Instance::Construct() {
@@ -196,4 +196,4 @@ void Instance::Destruct() {
     ::xp2::unimplemented(0x2c66bd0);
 }
 
-} // namespace c6::yield_monitor
+} // namespace GameCore::YieldMonitor

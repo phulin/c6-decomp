@@ -9,7 +9,7 @@ const char* GrantFreeUnitOnPlot::GetTypeName() { return "EFFECT_GRANT_FREE_UNIT_
 void GrantFreeUnitOnPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x236b980
-bool GrantFreeUnitOnPlot::Remove(const c6::modifiers::Object&) {
+bool GrantFreeUnitOnPlot::Remove(const Simulation::Modifiers::Object&) {
     return false;
 }
 
@@ -19,7 +19,7 @@ bool GrantFreeUnitOnPlot::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x24e8710
-GrantFreeUnitOnPlot::GrantFreeUnitOnPlot(c6::modifiers::events::PlotEvents& data)
+GrantFreeUnitOnPlot::GrantFreeUnitOnPlot(Simulation::Modifiers::Events::PlotEvents& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x24345e0
@@ -27,8 +27,8 @@ GrantFreeUnitOnPlot::GrantFreeUnitOnPlot(c6::modifiers::events::PlotEvents& data
 GrantFreeUnitOnPlot::~GrantFreeUnitOnPlot() = default;
 
 // Linux XP2 RVA 0x236b550
-bool GrantFreeUnitOnPlot::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool GrantFreeUnitOnPlot::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_UnitType = data_.UnitType(args);
     m_AllowUniqueOverride = args.GetBooleanValue("AllowUniqueOverride", true);
@@ -37,7 +37,7 @@ bool GrantFreeUnitOnPlot::Initialize(const c6::modifiers::Definition& definition
 }
 
 // Linux XP2 RVA 0x236b670
-bool GrantFreeUnitOnPlot::Apply(const c6::modifiers::Object& object) {
+bool GrantFreeUnitOnPlot::Apply(const Simulation::Modifiers::Object& object) {
     return data_.Spawn(context, object, m_UnitType, m_AllowUniqueOverride, m_AllowAlternative, std::nullopt);
 }
 

@@ -16,32 +16,32 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
-namespace init = initialization;
-using Unit = init::StartingUnit;
+using namespace Simulation;
+using namespace Simulation::History;
+namespace init = Initialization;
+using Unit = GameCore::Unit::Instance;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras eras{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{3};
-    requirements::RelationQueries queries{relations, processor.turn, {}, {}};
-    Manager history{eras, lookup, queries};
-    UnitDispatchers events{{history}};
-    const std::vector<Moment>& list = history.GetMomentList();
-    init::GameSignals& signals = game.GetSignals();
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{3};
+    Requirements::RelationQueries queries{relations, processor.turn, {}, {}};
+    GameCore::Game::History::Manager history{eras, lookup, queries};
+    GameCore::Game::History::UnitCorpsFormedMomentDispatcher events{{history}};
+    const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
+    GameCore::Game::Signals& signals = game.GetSignals();
     std::array<TrainingDefinition, 4> definitions{};
-    congress::Player delegate{};
-    std::array<stats::UnitDefinition, 4> rows{};
-    stats::Stats stats{grants.State(0).treasury, delegate, {}, {}, rows};
+    GameCore::Player::Congress delegate{};
+    std::array<Stats::UnitDefinition, 4> rows{};
+    GameCore::Player::Stats stats{grants.State(0).treasury, delegate, {}, {}, rows};
     CityTraining training{grants, stats, 0, 42, city.GetLocation(), &cities};
     Fixture() {
         config.eras = {{1001, 0}, {1002, 1}};
@@ -59,17 +59,17 @@ struct Fixture : test::ConstructionFixture {
         for (Id i = 0; i < 4; ++i) {
             auto& type = grants.types[i];
             type.domain = definitions[i].domain = i < 3 ? i : 2;
-            type.hash = definitions[i].hash = i == 3 ? init::MakeHash("UNIT_SPY") : 0x10100 + i;
+            type.hash = definitions[i].hash = i == 3 ? GameCore::Utilities::MakeHash("UNIT_SPY") : 0x10100 + i;
             type.base_moves = 2;
         }
         signals.unit_definitions = definitions;
         stats.player = &grants.State(0);
-        grants.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{}; };
+        grants.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{}; };
         game.InitializeLists();
         processor.turn = 9;
         eras.Reset();
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         gameplay.Initialize(17);
         map_rng.Initialize(29);
@@ -180,7 +180,7 @@ void creation_order() {
     f.define({0x1269d6e0});
     VariantKeys keys;
     f.history.Initialize(keys);
-    f.grants.plot = [](const Unit&, const Map::Plot&) { return init::PlacementPlot{.water = true}; };
+    f.grants.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{.water = true}; };
     auto* unit = f.grants.InitUnit(0, {4, 4}, f.grants.types[0].hash);
     check(unit && unit->GetLocation() == PlotCoord{4, 4} && f.list.size() == 1 &&
           !f.list.front().location.IsValid(), "allocation signal precedes placement");
@@ -192,7 +192,7 @@ void promoted() {
     f.define({0x078c91b9, 0xdf3ac57b, 0x382c8608, 0xa91f8d0f});
     auto& d = f.events;
     check(d.InitializeUnitPromoted() && d.spy == 3, "spy lookup");
-    Moment name;
+    GameCore::Game::History::Moment name;
     std::string copied = "Echo";
     name.SetUnitCitizenName(copied);
     copied.clear();
@@ -264,9 +264,9 @@ void formations() {
 }
 
 struct HeroFixture : Fixture {
-    city_transfer::World transfer{cities};
-    heroes::Manager heroes{transfer.pressure};
-    player_effects::Grants projects{game.players[0]};
+    CityTransfer::World transfer{cities};
+    GameCore::Game::HeroesManager heroes{transfer.pressure};
+    PlayerEffects::Grants projects{game.players[0]};
     HeroFixture() {
         grants.hero_manager = &heroes;
         heroes.enabled = true;
@@ -353,32 +353,32 @@ void hero_producers() {
     f.verify();
 }
 
-struct Effects final : skip_turn::Effects, combat::HealthEffects {
+struct Effects final : SkipTurn::Effects, Combat::HealthEffects {
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
-    void Send(Id, Hash, skip_turn::Event) override {}
+    void Send(Id, Hash, SkipTurn::Event) override {}
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
-    void Kill(combat::MeleeUnit&, bool, Id) override {}
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void Kill(Combat::MeleeUnit&, bool, Id) override {}
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
 };
 
 struct Participant {
     Unit unit;
-    movement::Unit mover{};
-    skip_turn::Context context{};
+    Simulation::Movement::Unit mover{};
+    SkipTurn::Context context{};
     Effects effects{};
-    skip_turn::Manager orders{mover, unit.operations, nullptr, context, effects};
+    GameCore::Unit::Operations::Manager orders{mover, unit.operations, nullptr, context, effects};
     TurnUnit turn{mover, unit.health, unit.operations};
     UnitMaintenance upkeep{turn};
     bool ready = true, notify = false;
     PromotionUnitType types[3]{{}, {}, {3, 0}};
     PromotionType choices[1]{{3}};
     PlayerPromotions promotions;
-    UnitExperience xp{unit, unit.health, promotions, ready, notify};
-    ranged_operations::Actor actor{orders, upkeep, {xp}};
+    GameCore::Unit::Experience xp{unit, unit.health, promotions, ready, notify};
+    RangedOperations::Actor actor{orders, upkeep, {xp}};
     Participant(Fixture& f, Id owner) : unit{owner, 2, 8}, promotions{f.gameplay, 5, types, choices} {}
 };
 
@@ -387,9 +387,9 @@ void promotion_command() {
     f.define({0x078c91b9});
     check(f.events.InitializeUnitPromoted(), "command listener");
     Participant p{f, 0};
-    unit_commands::Promotions command{p.xp, p.effects, 0};
+    UnitCommands::Promotions command{p.xp, p.effects, 0};
     command.signals = &f.signals;
-    unit_commands::Actor actor{p.orders, p.unit, &command};
+    UnitCommands::Actor actor{p.orders, p.unit, &command};
     p.xp.level = 4;
     command.Promote(actor, -1);
     check(f.list.empty() && p.ready, "invalid promotion sends no level");
@@ -403,7 +403,7 @@ void hero_results() {
     HeroFixture f;
     check(f.events.InitializeHeroExpired(), "hero result listener");
     Participant a{f, 0}, b{f, 1};
-    ranged_operations::Results result{&a.actor, &b.actor, nullptr, {3, 2}};
+    GameCore::Combat::Results result{&a.actor, &b.actor, nullptr, {3, 2}};
     auto& manager = f.heroes;
     manager.OnCombatOcurred({});
     manager.OnCombatOcurred(result);
@@ -413,8 +413,8 @@ void hero_results() {
     a.unit.hero_class = 6;
     manager.OnCombatOcurred(result);
     f.expect({});
-    result.SetDamageTo(ranged_operations::Slot::defender, 17);
-    result.SetFinalDamageTo(ranged_operations::Slot::defender, 100);
+    result.SetDamageTo(RangedOperations::Slot::defender, 17);
+    result.SetFinalDamageTo(RangedOperations::Slot::defender, 100);
     auto& ability = a.unit.properties[0xf989c41b];
     ability.type = 1;
     ability.bits = 256;

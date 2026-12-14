@@ -43,7 +43,7 @@ struct Engine : GameCore::Interfaces::IEngineUtility1 {
 template<class T>
 void array_value(T first, T second, unsigned type) {
     T source[] = {first, second};
-    Value v(72, source, 2);
+    GameCore::Reporting::Value v(72, source, 2);
     source[0] = second;
     const auto& typed = v.GetValue();
     check(v.GetKey() == 72 && typed.type == type && typed.flags == 0x21000002 &&
@@ -52,12 +52,12 @@ void array_value(T first, T second, unsigned type) {
 }
 
 void values() {
-    check(bool(Value(1, true).GetValue()) && Value(1, -2).GetValue().AsInt() == -2 &&
-          Value(1, UINT32_MAX).GetValue().AsUnsigned() == UINT32_MAX, "scalar kinds");
+    check(bool(Value(1, true).GetValue()) && GameCore::Reporting::Value(1, -2).GetValue().AsInt() == -2 &&
+          GameCore::Reporting::Value(1, UINT32_MAX).GetValue().AsUnsigned() == UINT32_MAX, "scalar kinds");
     check(float(Value(1, -0.25f).GetValue()) == -0.25f &&
           int64_t(Value(1, INT64_MIN).GetValue()) == INT64_MIN &&
           uint64_t(Value(1, UINT64_MAX).GetValue()) == UINT64_MAX, "wide scalar kinds");
-    check(Value(1, "abc").GetValue().bytes == std::string("abc", 4) &&
+    check(GameCore::Reporting::Value(1, "abc").GetValue().bytes == std::string("abc", 4) &&
           bool(Value(1, u"").GetValue()) && !bool(Value(1, static_cast<const char16_t*>(nullptr)).GetValue()),
           "XP2 char16 constructor tests pointer presence");
     array_value(true, false, 1);
@@ -68,15 +68,15 @@ void values() {
     array_value(UINT64_MAX, uint64_t(0), 21);
     Data::TypedVariant source;
     source.Set("a non-inline payload for move and copy");
-    Value copy(1, source);
-    Value moved(2, &source);
+    GameCore::Reporting::Value copy(1, source);
+    GameCore::Reporting::Value moved(2, &source);
     check(!source.type && source.bytes.empty() && moved.value.bytes == copy.value.bytes &&
-          !Value(3, static_cast<Data::TypedVariant*>(nullptr)).value.type, "transfer clears source");
+          !GameCore::Reporting::Value(3, static_cast<Data::TypedVariant*>(nullptr)).value.type, "transfer clears source");
     source.entries = std::make_shared<Data::TypedVariantMap>();
     source.type = 10;
     std::weak_ptr<Data::TypedVariantMap> lifetime = source.entries;
     {
-        Value owner(1, &source);
+        GameCore::Reporting::Value owner(1, &source);
         check(!source.entries && !lifetime.expired(), "move nested map");
     }
     check(lifetime.expired(), "value destructor releases map");
@@ -102,7 +102,7 @@ void decoding() {
     AddLocation({-1, 0}, 20, fields);
     GameCore::Cache::GetEventData(fields, data);
     check(fields.size() == 11 && fields.contains(0xeab69e5a) && fields.contains(0xb4f9542d) &&
-          fields.at(20).type == 0 && data.kLocation == c6::PlotCoord{3, 6}, "component keys and location");
+          fields.at(20).type == 0 && data.kLocation == Simulation::PlotCoord{3, 6}, "component keys and location");
     check(data.kUnit1.id == 3 && data.kUnit2.id == 8 && data.kCity1.id == 9 && data.kCity2.id == 10 &&
           data.kDistrict1.id == 11 && data.kDistrict2.id == 12 && data.kComponentID1.type == 0x46 &&
           data.kComponentID1.id == 13, "repeated component types");
@@ -117,7 +117,7 @@ void decoding() {
           data.kCity1.owner == 5 && data.kCity2.owner == 6 && data.kCity1.id == 7 && data.kCity2.id == 8 &&
           data.kDistrict1.owner == 9 && data.kDistrict2.owner == 10 && data.kDistrict1.id == 11 &&
           data.kDistrict2.id == 12 && data.kComponentID1.owner == 13 && data.kComponentID1.id == 14 &&
-          data.kLocation == c6::PlotCoord{15, 16}, "split owner and id parameters");
+          data.kLocation == Simulation::PlotCoord{15, 16}, "split owner and id parameters");
 }
 
 void listeners() {
@@ -144,8 +144,8 @@ void sends() {
     Engine engine;
     Services::ms_pkEngineUtility = &engine;
     const Type type(42, 7);
-    const c6::NotificationTarget id{2, 2, 25}, other{1, 3, 42};
-    const c6::PlotCoord plot{-3, 8};
+    const GameCore::Player::ComponentID id{2, 2, 25}, other{1, 3, 42};
+    const Simulation::PlotCoord plot{-3, 8};
     Dispatcher::Register(42, [&](unsigned event, const EventData1* data, const Data::TypedVariantMap* map) {
         check(event == 42 && data->hSubType == map->GetVariant(0xa1e5a149).AsUnsigned(), "subtype");
         if (map->contains(0x23739f42)) check(data->kCity1 == id, "city listener");
@@ -185,7 +185,7 @@ void sends() {
     sent(Send(type, id, -1, 2), 4);
     sent(Send(type, id, -1, 2, 3), 5);
     sent(Send(type, id, -1.5f), 3);
-    sent(Send(type, id, c6::FixedPointT<8>{-384}), 3);
+    sent(Send(type, id, FixedPointT<8>{-384}), 3);
     sent(Send(type, plot), 2);
     sent(Send(type, plot, -1), 3);
     sent(Send(type, plot, -1, 2), 4);
@@ -203,7 +203,7 @@ void sends() {
     sent(Send(type, id, plot, message), 4);
     sent(Send(type, id, plot, message, -1, 2), 6);
     sent(Send(type, id, plot, message, -1.5f, 2.5f), 6);
-    const Value a(0xf06a2af2, 4), b(0xd6fcf3e4, UINT32_MAX), c(3, true), d(4, "owned"),
+    const GameCore::Reporting::Value a(0xf06a2af2, 4), b(0xd6fcf3e4, UINT32_MAX), c(3, true), d(4, "owned"),
                 e(5, 2.5f), f(6, id), g(7, plot);
     sent(Send(type, a), 2);
     sent(Send(type, a, b), 3);
@@ -213,7 +213,7 @@ void sends() {
     sent(Send(type, a, b, c, d, e), 6);
     sent(Send(type, a, b, c, d, e, f), 7);
     sent(Send(type, a, b, c, d, e, f, g), 8);
-    sent(Send(type, c, Value(c.key, 9)), 2);
+    sent(Send(type, c, GameCore::Reporting::Value(c.key, 9)), 2);
     check(engine.last.at(3).AsInt() == 9, "later value replaces earlier value");
     Data::TypedVariantMap map;
     Data::TypedVariantVectorMap vector;
@@ -227,14 +227,14 @@ void sends() {
 } // namespace
 
 int main() {
-    using namespace c6;
+    using namespace Simulation;
     {
         GameCore::WorldBuilder::Manager manager;
         check(&manager == &GameCore::WorldBuilder::Manager::GetInstance() && !manager.IsUnserializing() &&
               !Services::IsUnserializing() && !IsSuspended(), "world builder startup");
     }
     check(!GameCore::WorldBuilder::Manager::ms_pkInstance, "world builder detach");
-    test::DefinitionContext fixture;
+    Test::DefinitionContext fixture;
     auto& context = fixture.context;
     context.SetLoadingState(true);
     check(IsSuspended() && Send(GameCore::Reporting::Event::Type(42)) == -1, "loading suspends events");

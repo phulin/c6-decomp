@@ -13,7 +13,7 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 using Int = std::int32_t;
@@ -40,9 +40,9 @@ Int penalty(Int missing, Int demand, Int maximum) {
     return multiply(factor, q8(maximum)) >> 8;
 }
 
-bool blocked(const combat::HealingContext& context) {
-    return (context.territory == combat::Territory::enemy && context.restrictions().IsNoForeignHeal()) ||
-           (context.territory == combat::Territory::neutral && context.restrictions().IsNoNeutralHeal());
+bool blocked(const Combat::HealingContext& context) {
+    return (context.territory == Combat::Territory::enemy && context.restrictions().IsNoForeignHeal()) ||
+           (context.territory == Combat::Territory::neutral && context.restrictions().IsNoNeutralHeal());
 }
 
 }  // namespace
@@ -50,7 +50,7 @@ bool blocked(const combat::HealingContext& context) {
 // Linux XP2 RVA 0x2b32e30
 Int ResourceClimate::GetCO2GenerationReduction(Int player, Int usage) const {
     if (usage < 0 || usage >= 4) return 0;
-    if (roster && static_cast<unsigned>(player) <= initialization::Initializer::scratch_id) {
+    if (roster && static_cast<unsigned>(player) <= Initialization::Initializer::scratch_id) {
         if (const auto* live = roster->GetPlayer(player)) return live->co2_reductions[usage];
     }
     const auto it = reductions.find(player);
@@ -72,7 +72,7 @@ void ResourceClimate::ConsumeResource(Int player, Int resource, Int amount, Int 
         raw = multiply(raw, scale) / 100;
     }
 
-    auto entry = std::find_if(consumed.begin(), consumed.end(), [&](const ResourceConsumed& row) {
+    auto entry = std::find_if(consumed.begin(), consumed.end(), [&](const GameCore::Game::Climate::ResourceConsumed& row) {
         return row.owner == player && row.resource == resource;
     });
     if (entry == consumed.end()) {
@@ -89,7 +89,7 @@ void ResourceClimate::ConsumeResource(Int player, Int resource, Int amount, Int 
     const auto power = multiply(weighted, q8(it->second.power));
     if (power <= 0) return;
     const auto co2 = multiply(power, q8(it->second.co2_per_kwh));
-    const religion::Rules speed{.speed_percent = speed_percent};
+    const Simulation::Religion::Rules speed{.speed_percent = speed_percent};
     add(co2_by_usage[usage], speed.AdjustForGameSpeedInverted(co2) >> 8);
 }
 
@@ -146,7 +146,7 @@ Int UnitActivation::GetResourceDemandPerTurn(Int resource) const {
 }
 
 // Linux XP2 RVA 0x2ba7360
-void UnitActivation::DoTurnActivate(PlayerTurnManager& turn, PlayerResources& resources,
+void UnitActivation::DoTurnActivate(GameCore::Player::TurnManager& turn, GameCore::Player::Resources& resources,
                                     const ResourceEffects& effects) {
     demand.assign(resources.Stock().size(), 0);
     for (const auto id : turn.effects.UnitOrder()) {
@@ -190,23 +190,27 @@ void UnitActivation::DoTurnActivate(PlayerTurnManager& turn, PlayerResources& re
     if (effects.end_change_block) effects.end_change_block();
 }
 
+}
+
+namespace GameCore::Reporting::Notification {
+
 // Linux XP2 RVA 0x2d31c70
-bool PromoteUnit::Register(NotificationManager& manager) {
-    auto pool = std::make_shared<NotificationPool>();
-    manager.pools.try_emplace(DecisionType::PromoteUnit, pool);
-    return manager.Register(DecisionType::PromoteUnit,
-        [pool](const AutoDecision& definition,
-                const PlayerDecisions& player, const NotificationRequest& request) {
+bool PromoteUnit::Register(Manager& manager) {
+    auto pool = std::make_shared<PoolType>();
+    manager.pools.try_emplace(Simulation::DecisionType::PromoteUnit, pool);
+    return manager.Register(Simulation::DecisionType::PromoteUnit,
+        [pool](const Simulation::AutoDecision& definition,
+                const Simulation::PlayerDecisions& player, const Simulation::NotificationRequest& request) {
             return Create(pool, definition, player, request);
         });
 }
 
 // Linux XP2 RVA 0x2d31b70
-Notification PromoteUnit::Create(const std::shared_ptr<NotificationPool>& pool,
-                               const AutoDecision& definition, const PlayerDecisions& player,
-                               const NotificationRequest& request) {
+Instance PromoteUnit::Create(const std::shared_ptr<PoolType>& pool,
+                               const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+                               const Simulation::NotificationRequest& request) {
     // XP2 passes null arguments to Instance::Create even for a typed request.
-    auto record = Notification::Create(pool, definition, player, false, {request.automatic});
+    auto record = Instance::Create(pool, definition, player, false, {request.automatic});
     if (!request.automatic) return record;
 
     if (!player.unit_start || !player.unit_start->roster || !player.unit_start->roster->grants)
@@ -215,38 +219,42 @@ Notification PromoteUnit::Create(const std::shared_ptr<NotificationPool>& pool,
     for (auto it = roster.Begin(); it != roster.End(); ++it) {
         auto& unit = it->second;
         if (roster.grants->GetExperience(unit).can_promote)
-            record.promotion->AddPromotableUnit(unit_lifetime::GetComponentID(unit));
+            record.promotion->AddPromotableUnit(Simulation::UnitLifetime::GetComponentID(unit));
     }
     return record;
 }
 
 // Linux XP2 RVA 0x2cd0300
-const NotificationTarget& PromoteUnit::GetTarget() const noexcept {
+const GameCore::Player::ComponentID& PromoteUnit::GetTarget() const noexcept {
     return target;
 }
 
 // Linux XP2 RVA 0x2d28ff0
-void PromoteUnit::SetTarget(const NotificationTarget& value) noexcept {
+void PromoteUnit::SetTarget(const GameCore::Player::ComponentID& value) noexcept {
     target = value;
 }
 
 // Linux XP2 RVA 0x2d318c0
-void PromoteUnit::AddPromotableUnit(NotificationTarget unit) {
-    if (unit == NotificationTarget{-1, 0, UINT32_MAX} ||
+void PromoteUnit::AddPromotableUnit(GameCore::Player::ComponentID unit) {
+    if (unit == GameCore::Player::ComponentID{-1, 0, UINT32_MAX} ||
         std::find(units.begin(), units.end(), unit) != units.end()) return;
     units.push_back(unit);
     const auto& current = GetTarget();
     if (current.owner == -1 && current.id == UINT32_MAX) SetTarget(unit);
 }
 
-void UnitStart::Bind(city_transfer::Roster& live, TurnEffects& host) {
+} // namespace GameCore::Reporting::Notification
+
+namespace Simulation {
+
+void UnitStart::Bind(CityTransfer::Roster& live, TurnEffects& host) {
     roster = &live.grants;
     effects = &host;
     live.manager.unit_start = this;
     const auto owner = live.player.owner;
     host.managers.at(owner) = &live.manager;
     if (auto* binding = host.notifications.at(owner)) binding->decisions.unit_start = this;
-    find_promotion = [&host](Int player) -> PromoteUnit* {
+    find_promotion = [&host](Int player) -> GameCore::Reporting::Notification::PromoteUnit* {
         auto* binding = host.notifications.at(player);
         if (!binding) throw std::invalid_argument("missing promotion notification manager");
         const auto hash = static_cast<std::uint32_t>(DecisionType::PromoteUnit);
@@ -255,7 +263,7 @@ void UnitStart::Bind(city_transfer::Roster& live, TurnEffects& host) {
     };
 }
 
-const UnitStartActor& UnitStart::Actor(movement::Id id) const {
+const UnitStartActor& UnitStart::Actor(Simulation::Movement::Id id) const {
     const auto& actor = actors.at(id);
     if (roster) {
         const auto& record = roster->units.at(id);
@@ -300,7 +308,7 @@ bool UnitStartActor::CanPromote() const noexcept {
 }
 
 // Linux XP2 RVA 0x2c18a40
-void UnitStart::CheckPromoteNotification(movement::Id id) {
+void UnitStart::CheckPromoteNotification(Simulation::Movement::Id id) {
     if (roster) {
         auto& unit = roster->units.at(id);
         auto& xp = roster->grants->GetExperience(unit);
@@ -310,7 +318,7 @@ void UnitStart::CheckPromoteNotification(movement::Id id) {
         if (!unit.IsHuman(roster->grants->game)) return;
 
         if (auto* existing = find_promotion(unit.owner)) {
-            existing->AddPromotableUnit(unit_lifetime::GetComponentID(unit));
+            existing->AddPromotableUnit(UnitLifetime::GetComponentID(unit));
             return;
         }
         auto* binding = effects ? effects->notifications.at(unit.owner) : nullptr;
@@ -328,7 +336,7 @@ void UnitStart::CheckPromoteNotification(movement::Id id) {
         player.tactical_commands = processor.IsAllowTacticalCommands(unit.owner);
         auto record = manager.Create(defined ? *row : fallback, player, update, {false});
         if (!record) return;
-        record->promotion.value().AddPromotableUnit(unit_lifetime::GetComponentID(unit));
+        record->promotion.value().AddPromotableUnit(UnitLifetime::GetComponentID(unit));
         player.player = unit.owner;
         manager.Send(std::move(record), defined, player, update, binding->effects);
         return;
@@ -367,14 +375,14 @@ bool UnitStartActor::RestRepairCannotHealThisTerritory() const noexcept {
 // Linux XP2 RVA 0x2d9fe90
 bool UnitStartActor::HealTurnStartCheck() {
     if (unit.health.damage > 0 && !HealCannotHealThisTerritory()) return false;
-    operations.SetActivityType(skip_turn::awake);
+    operations.SetActivityType(SkipTurn::awake);
     return true;
 }
 
 // Linux XP2 RVA 0x2dab0c0
 bool UnitStartActor::RestRepairTurnStartCheck() {
     if (unit.health.damage > 0 && !RestRepairCannotHealThisTerritory()) return false;
-    operations.SetActivityType(skip_turn::awake);
+    operations.SetActivityType(SkipTurn::awake);
     return true;
 }
 
@@ -397,12 +405,12 @@ bool UnitStartActor::IsEnemyVisible(const AlertSight& sight) const {
 // Linux XP2 RVA 0x2d959e0
 bool UnitStartActor::AlertTurnStartCheck(UnitStartActor* actor, const AlertSight& sight) {
     if (!actor || !actor->IsEnemyVisible(sight)) return false;
-    actor->operations.SetActivityType(skip_turn::awake);
+    actor->operations.SetActivityType(SkipTurn::awake);
     return true;
 }
 
 // Linux XP2 RVA 0x2da1960
-void UnitStart::TurnStartCheck(movement::Id id) {
+void UnitStart::TurnStartCheck(Simulation::Movement::Id id) {
     auto& manager = Actor(id).operations;
     auto& actor = actors.at(id);
     manager.SetTimer(0);
@@ -419,11 +427,11 @@ void UnitStart::TurnStartCheck(movement::Id id) {
             script->TurnStartCheck(&manager);
             return;
         }
-        if (const auto* spy = dynamic_cast<const spy_operations::SpyBaseHandler*>(handler)) {
+        if (const auto* spy = dynamic_cast<const GameCore::Unit::Operations::SpyBaseHandler*>(handler)) {
             if (roster) {
                 auto current = context;
                 current.turn = roster->grants->game.processor.turn;
-                skip_turn::Manager live{manager.unit, manager.operations, manager.cache, current,
+                GameCore::Unit::Operations::Manager live{manager.unit, manager.operations, manager.cache, current,
                                         manager.effects, manager.formation, manager.moves};
                 if (spy->TurnStartCheck(&live)) live.PopFront();
             } else if (spy->TurnStartCheck(&manager)) manager.PopFront();
@@ -431,8 +439,8 @@ void UnitStart::TurnStartCheck(movement::Id id) {
         }
         hash = handler->GetHash();
     } else if (runtime < 0) throw std::invalid_argument("invalid front operation");
-    else if (runtime == context.skip_id) hash = skip_turn::skip_hash;
-    else if (runtime == context.move_to_id) hash = skip_turn::move_to_hash;
+    else if (runtime == context.skip_id) hash = SkipTurn::skip_hash;
+    else if (runtime == context.move_to_id) hash = SkipTurn::move_to_hash;
     else {
         const auto it = context.handlers.find(runtime);
         if (it == context.handlers.end() || !it->second)
@@ -446,10 +454,10 @@ void UnitStart::TurnStartCheck(movement::Id id) {
 
     bool pop;
     switch (hash) {
-    case skip_turn::skip_hash:
-    case skip_turn::move_to_hash:
+    case SkipTurn::skip_hash:
+    case SkipTurn::move_to_hash:
     case 0xfd89387a: // Sleep
-    case fortify::fortify_hash: pop = actor.BaseTurnStartCheck(); break;
+    case Fortify::fortify_hash: pop = actor.BaseTurnStartCheck(); break;
     case 0x7eb896fb: pop = actor.HealTurnStartCheck(); break;
     case 0x7d63187b: pop = actor.RestRepairTurnStartCheck(); break;
     case 0xe547bc17:
@@ -469,4 +477,4 @@ void UnitStart::TurnStartCheck(movement::Id id) {
     if (pop) manager.PopFront();
 }
 
-}  // namespace c6
+}  // namespace Simulation

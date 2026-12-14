@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace c6::plot_yield { struct Definitions; }
+namespace GameCore::AI { struct ValueManager; }
 
 namespace GameCore::Definition {
 struct Utility {
@@ -41,8 +41,8 @@ struct Utility {
     static Id NameToGreatWorkObjectType(Hash name, const ObjectIds& ids);
 
     static const char* GreatPersonActionAttachmentTargetTypeToName(Id target);
-    static bool IsResourceBonus(Id resource, const c6::plot_yield::Definitions& definitions);
-    static bool IsResourceArtifact(Id resource, const c6::plot_yield::Definitions& definitions);
-    static bool IsResourceLeyline(Id resource, const c6::plot_yield::Definitions& definitions);
+    static bool IsResourceBonus(Id resource, const GameCore::AI::ValueManager& definitions);
+    static bool IsResourceArtifact(Id resource, const GameCore::AI::ValueManager& definitions);
+    static bool IsResourceLeyline(Id resource, const GameCore::AI::ValueManager& definitions);
 };
 }  // namespace GameCore::Definition

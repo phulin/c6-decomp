@@ -17,15 +17,15 @@
 #include <string>
 #include <vector>
 
-namespace c6 { struct CityBuildings; }
-namespace c6::weather { struct Manager; }
-namespace c6::disaster_damage { struct Manager; }
+namespace GameCore::City { struct Buildings; }
+namespace GameCore::Game::Climate { struct ClimateData; }
+namespace GameCore::Game { struct RandomEvents; }
 
-namespace c6::random_events {
+namespace Simulation::RandomEvents {
 
-using world::EventChoices;
-using world::Id;
-using world::PossibleEvent;
+using World::EventChoices;
+using World::Id;
+using World::PossibleEvent;
 using Hash = std::uint32_t;
 
 inline constexpr Hash storm = 0xf927ed0a, drought = 0x949223ba, fire = 0x91b41b84,
@@ -80,17 +80,21 @@ struct Damage : DamageTotals {
     Id fertility = 0;
 };
 
+}
+
+namespace GameCore::Game {
+
 struct HistoricalEvent {
     HistoricalEvent();
     HistoricalEvent(const HistoricalEvent&);
     HistoricalEvent(HistoricalEvent&&) noexcept;
     HistoricalEvent& operator=(const HistoricalEvent&) = default;
     HistoricalEvent& operator=(HistoricalEvent&&) noexcept = default;
-    Id type = -1, river = -1, volcano = -1, feature = -1;
-    Id start_plot = -1, current_plot = -1, direction = -1;
-    Id start_turn = -1, end_turn = -1;
-    DamageTotals damage{};
-    Id fertility_added = 0;
+    Simulation::RandomEvents::Id type = -1, river = -1, volcano = -1, feature = -1;
+    Simulation::RandomEvents::Id start_plot = -1, current_plot = -1, direction = -1;
+    Simulation::RandomEvents::Id start_turn = -1, end_turn = -1;
+    Simulation::RandomEvents::DamageTotals damage{};
+    Simulation::RandomEvents::Id fertility_added = 0;
     std::string name{};
     bool spread = false;
 
@@ -103,32 +107,44 @@ public:
     GameCore::Game::HistoricalEvent & Assign(GameCore::Game::HistoricalEvent &&);
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::RandomEvents {
+
 struct Manager;
 
-struct DamageByPlayer {
-    DamageByPlayer();
-    std::array<std::array<Id, 19>, 64> counts;
-    std::vector<Id> districts{};
+}
+
+namespace GameCore::Game {
+
+struct PlayerRandomDamageArray {
+    PlayerRandomDamageArray();
+    std::array<std::array<Simulation::RandomEvents::Id, 19>, 64> counts;
+    std::vector<Simulation::RandomEvents::Id> districts{};
     // Summary view for existing event consumers and externally supplied damage.
-    std::map<Id, Damage> totals{};
-    Damage& operator[](Id player) { return totals[player]; }
-    const Damage& at(Id player) const { return totals.at(player); }
+    std::map<Simulation::RandomEvents::Id, Simulation::RandomEvents::Damage> totals{};
+    Simulation::RandomEvents::Damage& operator[](Simulation::RandomEvents::Id player) { return totals[player]; }
+    const Simulation::RandomEvents::Damage& at(Simulation::RandomEvents::Id player) const { return totals.at(player); }
     bool empty() const { return totals.empty(); }
 
-    void add_count(Id player, Id slot, Id amount);
-    void SendSignal(const Manager&, Id event) const;
-    [[nodiscard]] Id GetAffectedTilesCount(Id player) const;
-    [[nodiscard]] Id GetKilledPopCount(Id player) const;
-    [[nodiscard]] Id GetKilledUnitsCount(Id player) const;
-    void AdjustFertility(Id player, Id amount);
-    [[nodiscard]] Id GetFertilityAdded(Id player) const;
-    [[nodiscard]] const std::vector<Id>& GetDistrictsPillaged() const;
+    void add_count(Simulation::RandomEvents::Id player, Simulation::RandomEvents::Id slot, Simulation::RandomEvents::Id amount);
+    void SendSignal(const Simulation::RandomEvents::Manager&, Simulation::RandomEvents::Id event) const;
+    [[nodiscard]] Simulation::RandomEvents::Id GetAffectedTilesCount(Simulation::RandomEvents::Id player) const;
+    [[nodiscard]] Simulation::RandomEvents::Id GetKilledPopCount(Simulation::RandomEvents::Id player) const;
+    [[nodiscard]] Simulation::RandomEvents::Id GetKilledUnitsCount(Simulation::RandomEvents::Id player) const;
+    void AdjustFertility(Simulation::RandomEvents::Id player, Simulation::RandomEvents::Id amount);
+    [[nodiscard]] Simulation::RandomEvents::Id GetFertilityAdded(Simulation::RandomEvents::Id player) const;
+    [[nodiscard]] const std::vector<Simulation::RandomEvents::Id>& GetDistrictsPillaged() const;
 
 public:
     // XP2 declaration 0x2974b50
     void Destruct();
 };
-using Trigger = std::function<void(PossibleEvent&, HistoricalEvent&, Random&)>;
+
+} // namespace GameCore::Game
+
+namespace Simulation::RandomEvents {
+using Trigger = std::function<void(PossibleEvent&, GameCore::Game::HistoricalEvent&, GameCore::Random&)>;
 
 // These calls have their own map effects and may consume the same gameplay stream.
 struct MapEffects {
@@ -137,8 +153,8 @@ struct MapEffects {
     std::function<void(Id player, Id river, Id type)> prevention_signal{};
     std::function<bool(Id plot, Id type)> avoids{};
     std::function<void(Id plot, Id type)> notify_avoided{};
-    std::function<void(Id rule, Id plot, DamageByPlayer&, Random&)> deal_damage{};
-    std::function<void(Id type, const DamageByPlayer&)> damage_signal{};
+    std::function<void(Id rule, Id plot, GameCore::Game::PlayerRandomDamageArray&, GameCore::Random&)> deal_damage{};
+    std::function<void(Id type, const GameCore::Game::PlayerRandomDamageArray&)> damage_signal{};
     std::function<void(Id type, Id player, Hash tiles, Hash population, Hash units)> player_damage{};
     std::function<void(Id plot, Id feature)> feature_changed{};
     std::function<bool(Id plot)> visible{};
@@ -149,9 +165,9 @@ struct MapEffects {
 };
 
 struct Manager {
-    climate::Manager& climate;
+    GameCore::Game::Climate::Manager& climate;
     std::vector<Definition> definitions{};
-    std::vector<HistoricalEvent> history{};
+    std::vector<GameCore::Game::HistoricalEvent> history{};
     std::vector<PossibleEvent> triggerable{};
     Chances storms{}, droughts{}, fires{}, floods{}, one_offs{}, eruptions{};
     Economic economic{100};
@@ -164,8 +180,8 @@ struct Manager {
     std::function<Id(Id)> event_index{}, river_index{}, volcano_index{}, feature_index{};
     Trigger trigger_accident{}, trigger_climate{};
 
-    map_turn::RiverManager* rivers = nullptr;
-    map_turn::FeatureManager* features = nullptr;
+    GameCore::Map::River::Manager* rivers = nullptr;
+    GameCore::Map::Feature::Manager* features = nullptr;
     std::set<Id> eruptable_features{};
     bool extra_range = false;
     std::vector<Id> alive_players{};
@@ -173,14 +189,14 @@ struct Manager {
     // Resolved owners by river when the corresponding XP2 definition list is absent.
     std::map<Id, Id> prevention_districts{}, prevention_wonders{};
     MapEffects effects{};
-    disaster_damage::Manager* damage_manager = nullptr;
-    weather::Manager* weather = nullptr;
-    world::Fallout* fallout = nullptr;
-    std::function<CityBuildings*(Id plot)> buildings_at{};
+    GameCore::Game::RandomEvents* damage_manager = nullptr;
+    GameCore::Game::Climate::ClimateData* weather = nullptr;
+    GameCore::Game::Fallout::Manager* fallout = nullptr;
+    std::function<GameCore::City::Buildings*(Id plot)> buildings_at{};
     std::function<void(Id plot, Id building)> pillage_reactor{};
     Id PopulatePossibleNuclearAccidents(Id setting, Id type, EventChoices& out) const;
-    void RollAccidentDamage(const DamageRule&, const Map::Plot&, DamageByPlayer&, Random&) const;
-    void TriggerNuclearAccident(const PossibleEvent&, HistoricalEvent&, Id turn, Random&);
+    void RollAccidentDamage(const DamageRule&, const GameCore::Map::IInstance::Plot&, GameCore::Game::PlayerRandomDamageArray&, GameCore::Random&) const;
+    void TriggerNuclearAccident(const PossibleEvent&, GameCore::Game::HistoricalEvent&, Id turn, GameCore::Random&);
 
     FixedPointT<8> GetStormPercentChance() const;
     FixedPointT<8> GetDroughtPercentChance() const;
@@ -197,60 +213,60 @@ struct Manager {
     [[nodiscard]] Id GetScaledWeightForMap(Id weight) const;
     Id PopulateClimateEvents(Id type, float frequency, EventChoices& out, Id& increase) const;
     Id PopulateRiverEvents(Id type, float frequency, EventChoices& out, Id& increase) const;
-    Id PopulateVolcanoEvents(const world::Volcanoes&, Id type, float frequency,
+    Id PopulateVolcanoEvents(const World::Volcanoes&, Id type, float frequency,
                              EventChoices& out, Id& increase) const;
-    Id PopulatePossibleEventsNaturalWonders(const world::Volcanoes&, Id type, float frequency,
+    Id PopulatePossibleEventsNaturalWonders(const World::Volcanoes&, Id type, float frequency,
                                             EventChoices& out, Id wonder, Id& increase) const;
-    void CompilePossibleEvents(world::RandomEvents&, Id setting, Id turn, Random& gameplay);
+    void CompilePossibleEvents(World::RandomEvents&, Id setting, Id turn, GameCore::Random& gameplay);
 
     void AddPlotYield(Id plot, Id yield, Id amount);
     void RemovePlotYield(Id plot, Id yield, Id amount);
-    Id ComputePlotYieldDrop(Id plot, Id yield, Id chance, Random&) const;
-    Id DropAllYields(Id plot, Id chance, Random&);
-    void SpreadRiverYields(Id river, Id type, bool prevented, Id& fertility, Random&);
-    void SpreadVolcanoYields(const world::Volcanoes&, Id volcano, Id type, Id& fertility, Random&);
-    void SpreadNaturalWondersYields(const world::Volcanoes&, Id wonder, Id type, Id& fertility, Random&);
-    bool FloodRiver(Id river, Id type, Id turn, Id& protector, Damage&, Random& gameplay);
-    void TriggerRiverEvent(const PossibleEvent&, HistoricalEvent&, Random& gameplay);
+    Id ComputePlotYieldDrop(Id plot, Id yield, Id chance, GameCore::Random&) const;
+    Id DropAllYields(Id plot, Id chance, GameCore::Random&);
+    void SpreadRiverYields(Id river, Id type, bool prevented, Id& fertility, GameCore::Random&);
+    void SpreadVolcanoYields(const World::Volcanoes&, Id volcano, Id type, Id& fertility, GameCore::Random&);
+    void SpreadNaturalWondersYields(const World::Volcanoes&, Id wonder, Id type, Id& fertility, GameCore::Random&);
+    bool FloodRiver(Id river, Id type, Id turn, Id& protector, Damage&, GameCore::Random& gameplay);
+    void TriggerRiverEvent(const PossibleEvent&, GameCore::Game::HistoricalEvent&, GameCore::Random& gameplay);
     void RemoveBonusResource(Id plot);
-    void EruptVolcano(world::Volcanoes&, Id volcano, Id type, Id turn, Damage&, Random&);
-    void EruptVolcanoNaturalWonders(world::Volcanoes&, Id wonder, Id type, Id turn, Damage&, Random&);
-    void TriggerVolcanoEvent(world::Volcanoes&, const PossibleEvent&, HistoricalEvent&, Random&);
-    void SendNaturalWonderNotification(const world::Volcanoes&, Id wonder, Id type,
+    void EruptVolcano(World::Volcanoes&, Id volcano, Id type, Id turn, Damage&, GameCore::Random&);
+    void EruptVolcanoNaturalWonders(World::Volcanoes&, Id wonder, Id type, Id turn, Damage&, GameCore::Random&);
+    void TriggerVolcanoEvent(World::Volcanoes&, const PossibleEvent&, GameCore::Game::HistoricalEvent&, GameCore::Random&);
+    void SendNaturalWonderNotification(const World::Volcanoes&, Id wonder, Id type,
                                        Damage, Id fertility) const;
-    void TriggerNaturalWonderEvent(world::Volcanoes&, const PossibleEvent&, HistoricalEvent&, Random&);
-    void ApplyEvent(world::RandomEvents&, const PossibleEvent&, Id turn, Random& gameplay);
+    void TriggerNaturalWonderEvent(World::Volcanoes&, const PossibleEvent&, GameCore::Game::HistoricalEvent&, GameCore::Random&);
+    void ApplyEvent(World::RandomEvents&, const PossibleEvent&, Id turn, GameCore::Random& gameplay);
 
-    [[nodiscard]] std::vector<HistoricalEvent*> GetEventsForTurn(Id turn);
-    [[nodiscard]] HistoricalEvent* GetCurrentTurnEventAtPlot(Id turn, Id plot);
-    [[nodiscard]] HistoricalEvent* GetCurrentTurnEvent(Id turn);
-    [[nodiscard]] std::vector<WorkerCityID> GetCurrentAffectedCities(Id turn, const world::Volcanoes&);
+    [[nodiscard]] std::vector<GameCore::Game::HistoricalEvent*> GetEventsForTurn(Id turn);
+    [[nodiscard]] GameCore::Game::HistoricalEvent* GetCurrentTurnEventAtPlot(Id turn, Id plot);
+    [[nodiscard]] GameCore::Game::HistoricalEvent* GetCurrentTurnEvent(Id turn);
+    [[nodiscard]] std::vector<WorkerCityID> GetCurrentAffectedCities(Id turn, const World::Volcanoes&);
 };
 
 // The world and event manager outlive the component. Other services use
 // those same instances for the active map, climate and turn scheduler.
-struct Component final : components::Component {
-    world::RandomEvents& world;
+struct Component final : Components::Component {
+    World::RandomEvents& world;
     Manager& events;
     std::uint64_t archive_id;
-    Component(world::RandomEvents&, Manager&);
-    static const Component* Get(const components::Game&);
-    static Component* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    static std::unique_ptr<Component> CreateComponent(world::RandomEvents&, Manager&);
+    Component(World::RandomEvents&, Manager&);
+    static const Component* Get(const Components::Game&);
+    static Component* Edit(Components::Game&);
+    static void RegisterComponent(Components::Game&, const char*, Components::Factory);
+    static std::unique_ptr<Component> CreateComponent(World::RandomEvents&, Manager&);
     void Initialize() override;
     void Uninitialize() override;
     void Reset();
-    void SetRealism(Id setting, std::span<const GameCore::Definition::RealismSetting* const> definitions, Id turn, Random&);
+    void SetRealism(Id setting, std::span<const GameCore::Definition::RealismSetting* const> definitions, Id turn, GameCore::Random&);
 };
 
 // Shared local helpers for the event and weather implementations.
-namespace detail {
+namespace Detail {
 const Definition* find_event(const Manager&, Id type);
-plot_yield::Rules& map_rules(const Manager&);
+GameCore::Map::Improvement::Yields& map_rules(const Manager&);
 void accumulate(DamageTotals&, const Damage&);
-void finish_damage(const Manager&, Id type, const DamageByPlayer&, Damage&);
-void roll_damage(const Manager&, Id rule, Id percent, Id plot, DamageByPlayer&, Random&);
+void finish_damage(const Manager&, Id type, const GameCore::Game::PlayerRandomDamageArray&, Damage&);
+void roll_damage(const Manager&, Id rule, Id percent, Id plot, GameCore::Game::PlayerRandomDamageArray&, GameCore::Random&);
 }
 
-} // namespace c6::random_events
+} // namespace Simulation::RandomEvents

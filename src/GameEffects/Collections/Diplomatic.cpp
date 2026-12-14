@@ -3,10 +3,10 @@
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
-namespace c6::modifiers::collections {
+namespace Simulation::Modifiers::Collections {
 namespace {
 template<class Apply>
-void ForParticipants(const Roster& data, const congress::Emergency& event, Apply apply) {
+void ForParticipants(const Roster& data, const GameCore::Emergency::Instance& event, Apply apply) {
     if (event.target != -1) {
         if (auto* player = data.player(event.target)) apply(*player);
     }
@@ -20,8 +20,8 @@ AllianceReference MakeAllianceReference(const Player& a, const Player& b, Id typ
     return {a.id, b.id, type};
 }
 
-void DiplomaticRoster::OnRelationSignal(diplomacy::RelationSignal signal, Id first, Id second, Id value) {
-    using enum diplomacy::RelationSignal;
+void DiplomaticRoster::OnRelationSignal(Diplomacy::RelationSignal signal, Id first, Id second, Id value) {
+    using enum Simulation::Diplomacy::RelationSignal;
     if (signal != alliance_started && signal != alliance_ended) return;
     const auto* a = roster.player(first);
     const auto* b = roster.player(second);
@@ -30,21 +30,21 @@ void DiplomaticRoster::OnRelationSignal(diplomacy::RelationSignal signal, Id fir
 }
 
 std::optional<AllianceReference> DiplomaticRoster::AllianceFor(const Object& object) const {
-    const auto* interface = object ? dynamic_cast<const events::AllianceInterface*>(object.get()) : nullptr;
+    const auto* interface = object ? dynamic_cast<const Events::AllianceInterface*>(object.get()) : nullptr;
     return interface ? std::optional<AllianceReference>{interface->GetAlliance()} : std::nullopt;
 }
 
-std::optional<congress::EmergencyStore::Key> DiplomaticRoster::EmergencyFor(const Object& object) const {
-    const auto* interface = object ? dynamic_cast<const events::EmergencyInterface*>(object.get()) : nullptr;
-    return interface ? std::optional<congress::EmergencyStore::Key>{interface->GetEmergency()} : std::nullopt;
+std::optional<Congress::EmergencyStore::Key> DiplomaticRoster::EmergencyFor(const Object& object) const {
+    const auto* interface = object ? dynamic_cast<const Events::EmergencyInterface*>(object.get()) : nullptr;
+    return interface ? std::optional<Congress::EmergencyStore::Key>{interface->GetEmergency()} : std::nullopt;
 }
 
-const congress::Emergency* DiplomaticCollection::Event() const {
+const GameCore::Emergency::Instance* DiplomaticCollection::Event() const {
     const auto key = groups_.EmergencyFor(GetOwner());
     return key ? groups_.emergencies.GetEmergency(*key) : nullptr;
 }
 
-congress::Emergency* DiplomaticCollection::EditEvent() const {
+GameCore::Emergency::Instance* DiplomaticCollection::EditEvent() const {
     const auto key = groups_.EmergencyFor(GetOwner());
     return key ? groups_.emergencies.EditEmergency(*key) : nullptr;
 }
@@ -55,11 +55,15 @@ std::array<const Player*, 2> DiplomaticCollection::Allies() const {
     return {data_.player(pair->first), data_.player(pair->second)};
 }
 
+}
+
+namespace GameEffects::Collections {
+
 // Linux XP2 RVA 0x2399290
 std::string_view AllianceCities::GetTypeName() { return "COLLECTION_ALLIANCE_CITIES"; }
 
 // Linux XP2 RVA 0x23992b0
-bool AllianceCities::GetItems(Objects& out) {
+bool AllianceCities::GetItems(Simulation::Modifiers::Objects& out) {
     const auto players = Allies();
     std::size_t count = 0;
     for (const auto* p : players)
@@ -78,15 +82,15 @@ bool AllianceCities::OnInitialize() {
     Disconnect();
     handles_[0] = data_.built.Subscribe(
         // Linux XP2 RVA 0x240b020
-        [this](const City& c, bool) { if (!c.transferring) OnCityBuildOrDestroyed(c); });
+        [this](const Simulation::Modifiers::Collections::City& c, bool) { if (!c.transferring) OnCityBuildOrDestroyed(c); });
     handles_[1] = data_.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x240b120
-        [this](const City& c) { if (!c.transferring) OnCityBuildOrDestroyed(c); });
+        [this](const Simulation::Modifiers::Collections::City& c) { if (!c.transferring) OnCityBuildOrDestroyed(c); });
     return true;
 }
 
 // Linux XP2 RVA 0x23996b0
-void AllianceCities::OnCityBuildOrDestroyed(const City& city) {
+void AllianceCities::OnCityBuildOrDestroyed(const Simulation::Modifiers::Collections::City& city) {
     const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(city.key.owner)) Invalidate();
 }
@@ -95,7 +99,7 @@ void AllianceCities::OnCityBuildOrDestroyed(const City& city) {
 std::string_view AllianceDistricts::GetTypeName() { return "COLLECTION_ALLIANCE_DISTRICTS"; }
 
 // Linux XP2 RVA 0x2399ad0
-bool AllianceDistricts::GetItems(Objects& out) {
+bool AllianceDistricts::GetItems(Simulation::Modifiers::Objects& out) {
     for (const auto* p : Allies()) {
         if (!p) continue;
         for (const auto* d : p->districts)
@@ -109,15 +113,15 @@ bool AllianceDistricts::OnInitialize() {
     Disconnect();
     handles_[0] = data_.constructed.Subscribe(
         // Linux XP2 RVA 0x240b300
-        [this](const District& d, bool) { OnDistrictBuiltOrDestroyed(d); });
+        [this](const Simulation::Modifiers::Collections::District& d, bool) { OnDistrictBuiltOrDestroyed(d); });
     handles_[1] = data_.district_destroyed.Subscribe(
         // Linux XP2 RVA 0x240b3e0
-        [this](const District& d) { OnDistrictBuiltOrDestroyed(d); });
+        [this](const Simulation::Modifiers::Collections::District& d) { OnDistrictBuiltOrDestroyed(d); });
     return true;
 }
 
 // Linux XP2 RVA 0x2399e50
-void AllianceDistricts::OnDistrictBuiltOrDestroyed(const District& d) {
+void AllianceDistricts::OnDistrictBuiltOrDestroyed(const Simulation::Modifiers::Collections::District& d) {
     const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(d.city.owner)) Invalidate();
 }
@@ -126,7 +130,7 @@ void AllianceDistricts::OnDistrictBuiltOrDestroyed(const District& d) {
 std::string_view AlliancePlayers::GetTypeName() { return "COLLECTION_ALLIANCE_PLAYERS"; }
 
 // Linux XP2 RVA 0x2399f60
-bool AlliancePlayers::GetItems(Objects& out) {
+bool AlliancePlayers::GetItems(Simulation::Modifiers::Objects& out) {
     out.reserve(2);
     for (const auto* p : Allies())
         if (p && p->alive) out.push_back(p->object);
@@ -137,14 +141,14 @@ bool AlliancePlayers::GetItems(Objects& out) {
 bool AlliancePlayers::OnInitialize() {
     Disconnect();
     // Linux XP2 RVA 0x240b4c0
-    auto changed = [this](const Player& p) { OnPlayerRemovedFromOrAddedToGame(p); };
+    auto changed = [this](const Simulation::Modifiers::Collections::Player& p) { OnPlayerRemovedFromOrAddedToGame(p); };
     handles_[0] = data_.player_destroyed.Subscribe(changed);
     handles_[1] = data_.player_initialized.Subscribe(changed);
     return true;
 }
 
 // Linux XP2 RVA 0x239a1b0
-void AlliancePlayers::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
+void AlliancePlayers::OnPlayerRemovedFromOrAddedToGame(const Simulation::Modifiers::Collections::Player& player) {
     const auto pair = groups_.AllianceFor(GetOwner());
     if (!pair || pair->Contains(player.id)) Invalidate();
 }
@@ -162,17 +166,17 @@ bool AllianceTrainedUnits::OnInitialize() {
     Disconnect();
     if (const auto pair = groups_.AllianceFor(GetOwner())) pair_ = *pair;
     handles_[0] = data_.unit_created.Subscribe(
-        [this](const Unit& u, const City*) { OnUnitCreated(u); });
+        [this](const Simulation::Modifiers::Collections::Unit& u, const Simulation::Modifiers::Collections::City*) { OnUnitCreated(u); });
     return true;
 }
 
 // Linux XP2 RVA 0x239ad60
-void AllianceTrainedUnits::OnUnitCreated(const Unit& unit) {
+void AllianceTrainedUnits::OnUnitCreated(const Simulation::Modifiers::Collections::Unit& unit) {
     if (pair_.Contains(unit.owner)) AddItem(unit.object);
 }
 
 // Linux XP2 RVA 0x239add0
-bool AllianceTrainedUnits::GetItems(Objects&) {
+bool AllianceTrainedUnits::GetItems(Simulation::Modifiers::Objects&) {
     return false;
 }
 
@@ -180,7 +184,7 @@ bool AllianceTrainedUnits::GetItems(Objects&) {
 std::string_view AllianceUnits::GetTypeName() { return "COLLECTION_ALLIANCE_UNITS"; }
 
 // Linux XP2 RVA 0x239ae90
-bool AllianceUnits::GetItems(Objects& out) {
+bool AllianceUnits::GetItems(Simulation::Modifiers::Objects& out) {
     const auto players = Allies();
     if (!players[0] || !players[1]) return true;
     std::size_t count = 0;
@@ -200,10 +204,10 @@ bool AllianceUnits::OnInitialize() {
     Disconnect();
     handles_[0] = data_.unit_created.Subscribe(
         // Linux XP2 RVA 0x240be90
-        [this](const Unit&, const City*) { OnUnitCreatedOrDestroyed(); });
+        [this](const Simulation::Modifiers::Collections::Unit&, const Simulation::Modifiers::Collections::City*) { OnUnitCreatedOrDestroyed(); });
     handles_[1] = data_.unit_destroyed.Subscribe(
         // Linux XP2 RVA 0x240bf70
-        [this](const Unit&) { OnUnitCreatedOrDestroyed(); });
+        [this](const Simulation::Modifiers::Collections::Unit&) { OnUnitCreatedOrDestroyed(); });
     return true;
 }
 
@@ -216,9 +220,9 @@ void AllianceUnits::OnUnitCreatedOrDestroyed() {
 std::string_view EmergencyCapitalCities::GetTypeName() { return "COLLECTION_EMERGENCY_CAPITAL_CITIES"; }
 
 // Linux XP2 RVA 0x239b940
-bool EmergencyCapitalCities::GetItems(Objects& out) {
+bool EmergencyCapitalCities::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* event = EditEvent()) {
-        ForParticipants(data_, *event, [&](const Player& p) {
+        Simulation::Modifiers::Collections::ForParticipants(data_, *event, [&](const Simulation::Modifiers::Collections::Player& p) {
             for (const auto* city : p.cities) {
                 if (!city->capital) continue;
                 out.push_back(city->object);
@@ -234,10 +238,10 @@ bool EmergencyCapitalCities::OnInitialize() {
     Disconnect();
     handles_[0] = data_.capital_changed.Subscribe(
         // Linux XP2 RVA 0x240c4b0
-        [this](const City&) { OnPlayerCapitalCityChanged(); });
+        [this](const Simulation::Modifiers::Collections::City&) { OnPlayerCapitalCityChanged(); });
     handles_[1] = data_.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x240c590
-        [this](const Player&) { OnPlayerRemovedFromGame(); });
+        [this](const Simulation::Modifiers::Collections::Player&) { OnPlayerRemovedFromGame(); });
     return true;
 }
 
@@ -255,9 +259,9 @@ void EmergencyCapitalCities::OnPlayerRemovedFromGame() {
 std::string_view EmergencyCities::GetTypeName() { return "COLLECTION_EMERGENCY_CITIES"; }
 
 // Linux XP2 RVA 0x239bcf0
-bool EmergencyCities::GetItems(Objects& out) {
+bool EmergencyCities::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* event = EditEvent()) {
-        ForParticipants(data_, *event, [&](const Player& p) {
+        Simulation::Modifiers::Collections::ForParticipants(data_, *event, [&](const Simulation::Modifiers::Collections::Player& p) {
             for (const auto* row : p.cities)
                 if (!row->delayed_death) out.push_back(row->object);
         });
@@ -270,28 +274,28 @@ bool EmergencyCities::OnInitialize() {
     Disconnect();
     handles_[0] = data_.built.Subscribe(
         // Linux XP2 RVA 0x240c670
-        [this](const City& row, bool) { if (!row.transferring) OnCityBuilt(&row); });
+        [this](const Simulation::Modifiers::Collections::City& row, bool) { if (!row.transferring) OnCityBuilt(&row); });
     handles_[1] = data_.city_destroyed.Subscribe(
         // Linux XP2 RVA 0x240c770
-        [this](const City& row) { if (!row.transferring) OnCityDestroyed(&row); });
+        [this](const Simulation::Modifiers::Collections::City& row) { if (!row.transferring) OnCityDestroyed(&row); });
     return true;
 }
 
 // Linux XP2 RVA 0x239c0f0
-void EmergencyCities::OnCityBuilt(const City* row) {
+void EmergencyCities::OnCityBuilt(const Simulation::Modifiers::Collections::City* row) {
     if (row && !row->delayed_death && ObjectRelevant(row))
         AddItem(row->object);
 }
 
 // Linux XP2 RVA 0x239c160
-bool EmergencyCities::ObjectRelevant(const City* row) const {
+bool EmergencyCities::ObjectRelevant(const Simulation::Modifiers::Collections::City* row) const {
     if (!row) return false;
     const auto* event = Event();
     return event && event->ContainsPlayerID(row->key.owner);
 }
 
 // Linux XP2 RVA 0x239c1d0
-void EmergencyCities::OnCityDestroyed(const City* row) {
+void EmergencyCities::OnCityDestroyed(const Simulation::Modifiers::Collections::City* row) {
     if (row && ObjectRelevant(row)) RemoveItem(row->object);
 }
 
@@ -299,9 +303,9 @@ void EmergencyCities::OnCityDestroyed(const City* row) {
 std::string_view EmergencyDistricts::GetTypeName() { return "COLLECTION_EMERGENCY_DISTRICTS"; }
 
 // Linux XP2 RVA 0x239c660
-bool EmergencyDistricts::GetItems(Objects& out) {
+bool EmergencyDistricts::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* event = EditEvent()) {
-        ForParticipants(data_, *event, [&](const Player& p) {
+        Simulation::Modifiers::Collections::ForParticipants(data_, *event, [&](const Simulation::Modifiers::Collections::Player& p) {
             for (const auto* row : p.districts)
                 if (!row->marked_for_delete && row->complete) out.push_back(row->object);
         });
@@ -314,28 +318,28 @@ bool EmergencyDistricts::OnInitialize() {
     Disconnect();
     handles_[0] = data_.constructed.Subscribe(
         // Linux XP2 RVA 0x240c950
-        [this](const District& row, bool) { OnDistrictBuilt(&row); });
+        [this](const Simulation::Modifiers::Collections::District& row, bool) { OnDistrictBuilt(&row); });
     handles_[1] = data_.district_destroyed.Subscribe(
         // Linux XP2 RVA 0x240ca30
-        [this](const District& row) { OnDistrictDestroyed(&row); });
+        [this](const Simulation::Modifiers::Collections::District& row) { OnDistrictDestroyed(&row); });
     return true;
 }
 
 // Linux XP2 RVA 0x239ca60
-void EmergencyDistricts::OnDistrictBuilt(const District* row) {
+void EmergencyDistricts::OnDistrictBuilt(const Simulation::Modifiers::Collections::District* row) {
     if (row && !row->marked_for_delete && row->complete && ObjectRelevant(row))
         AddItem(row->object);
 }
 
 // Linux XP2 RVA 0x239cae0
-bool EmergencyDistricts::ObjectRelevant(const District* row) const {
+bool EmergencyDistricts::ObjectRelevant(const Simulation::Modifiers::Collections::District* row) const {
     if (!row) return false;
     const auto* event = Event();
     return event && event->ContainsPlayerID(row->city.owner);
 }
 
 // Linux XP2 RVA 0x239cb50
-void EmergencyDistricts::OnDistrictDestroyed(const District* row) {
+void EmergencyDistricts::OnDistrictDestroyed(const Simulation::Modifiers::Collections::District* row) {
     if (row && ObjectRelevant(row)) RemoveItem(row->object);
 }
 
@@ -343,10 +347,10 @@ void EmergencyDistricts::OnDistrictDestroyed(const District* row) {
 std::string_view EmergencyPlayers::GetTypeName() { return "COLLECTION_EMERGENCY_PLAYERS"; }
 
 // Linux XP2 RVA 0x239cc70
-bool EmergencyPlayers::GetItems(Objects& out) {
+bool EmergencyPlayers::GetItems(Simulation::Modifiers::Objects& out) {
     if (const auto* event = EditEvent()) {
         out.reserve(event->GetNumMembers() + 1);
-        ForParticipants(data_, *event, [&](const Player& p) { out.push_back(p.object); });
+        Simulation::Modifiers::Collections::ForParticipants(data_, *event, [&](const Simulation::Modifiers::Collections::Player& p) { out.push_back(p.object); });
     }
     return true;
 }
@@ -355,14 +359,14 @@ bool EmergencyPlayers::GetItems(Objects& out) {
 bool EmergencyPlayers::OnInitialize() {
     Disconnect();
     // Linux XP2 RVA 0x240cb10
-    auto changed = [this](const Player& p) { OnPlayerRemovedFromOrAddedToGame(p); };
+    auto changed = [this](const Simulation::Modifiers::Collections::Player& p) { OnPlayerRemovedFromOrAddedToGame(p); };
     handles_[0] = data_.player_destroyed.Subscribe(changed);
     handles_[1] = data_.player_initialized.Subscribe(changed);
     return true;
 }
 
 // Linux XP2 RVA 0x239cf10
-void EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
+void EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame(const Simulation::Modifiers::Collections::Player& player) {
     const auto key = groups_.EmergencyFor(GetOwner());
     if (!key) {
         Invalidate();
@@ -376,7 +380,7 @@ void EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
 std::string_view EmergencyUnits::GetTypeName() { return "COLLECTION_EMERGENCY_UNITS"; }
 
 // Linux XP2 RVA 0x239daf0
-bool EmergencyUnits::GetItems(Objects& out) {
+bool EmergencyUnits::GetItems(Simulation::Modifiers::Objects& out) {
     const auto* event = EditEvent();
     if (!event) return true;
     const auto* target = data_.player(event->target);
@@ -386,7 +390,7 @@ bool EmergencyUnits::GetItems(Objects& out) {
         if (p && p->alive) count += p->units.size();
     }
     out.reserve(count);
-    auto append = [&](const Player* p) {
+    auto append = [&](const Simulation::Modifiers::Collections::Player* p) {
         if (!p || !p->alive) return;
         for (const auto* u : p->units)
             if (!u->delayed_death) out.push_back(u->object);
@@ -401,21 +405,21 @@ bool EmergencyUnits::OnInitialize() {
     Disconnect();
     handles_[0] = data_.unit_created.Subscribe(
         // Linux XP2 RVA 0x240d4c0
-        [this](const Unit& u, const City*) { OnUnitCreated(u); });
+        [this](const Simulation::Modifiers::Collections::Unit& u, const Simulation::Modifiers::Collections::City*) { OnUnitCreated(u); });
     handles_[1] = data_.unit_destroyed.Subscribe(
         // Linux XP2 RVA 0x240d5a0
-        [this](const Unit& u) { OnUnitDestroyed(u); });
+        [this](const Simulation::Modifiers::Collections::Unit& u) { OnUnitDestroyed(u); });
     return true;
 }
 
 // Linux XP2 RVA 0x239df90
-void EmergencyUnits::OnUnitCreated(const Unit& u) {
+void EmergencyUnits::OnUnitCreated(const Simulation::Modifiers::Collections::Unit& u) {
     const auto* event = EditEvent();
     if (event && event->ContainsPlayerID(u.owner)) AddItem(u.object);
 }
 
 // Linux XP2 RVA 0x239e030
-void EmergencyUnits::OnUnitDestroyed(const Unit& u) {
+void EmergencyUnits::OnUnitDestroyed(const Simulation::Modifiers::Collections::Unit& u) {
     const auto* event = EditEvent();
     if (event && event->ContainsPlayerID(u.owner)) RemoveItem(u.object);
 }
@@ -424,13 +428,13 @@ void EmergencyUnits::OnUnitDestroyed(const Unit& u) {
 std::string_view PlayerAlliances::GetTypeName() { return "COLLECTION_PLAYER_ALLIANCES"; }
 
 // Linux XP2 RVA 0x239e180
-bool PlayerAlliances::GetItems(Objects& out) {
+bool PlayerAlliances::GetItems(Simulation::Modifiers::Objects& out) {
     const auto* player = OwnerPlayer();
     if (!player) return false;
     for (const auto* other : data_.majors) {
         if (!other || !groups_.relations.IsAllied(player->id, other->id)) continue;
         const auto type = groups_.relations.GetAllianceType(player->id, other->id);
-        out.push_back(groups_.alliance_object(MakeAllianceReference(*player, *other, type)));
+        out.push_back(groups_.alliance_object(Simulation::Modifiers::Collections::MakeAllianceReference(*player, *other, type)));
     }
     return true;
 }
@@ -442,23 +446,27 @@ bool PlayerAlliances::OnInitialize() {
     if (!id) return false;
     handles_[0] = groups_.declared.Subscribe(
         // Linux XP2 RVA 0x240d680
-        [this, owner = *id](const Player& a, const Player& b, Id type) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Player& a, const Simulation::Modifiers::Collections::Player& b, Simulation::Modifiers::Id type) {
             if ((a.id == owner || b.id == owner) && type != -1)
-                AddItem(groups_.alliance_object(MakeAllianceReference(a, b, type)));
+                AddItem(groups_.alliance_object(Simulation::Modifiers::Collections::MakeAllianceReference(a, b, type)));
         });
     handles_[1] = groups_.ended.Subscribe(
         // Linux XP2 RVA 0x240d800
-        [this, owner = *id](const Player& a, const Player& b, Id type) {
+        [this, owner = *id](const Simulation::Modifiers::Collections::Player& a, const Simulation::Modifiers::Collections::Player& b, Simulation::Modifiers::Id type) {
             if (a.id == owner || b.id == owner)
-                RemoveItem(groups_.alliance_object(MakeAllianceReference(a, b, type)));
+                RemoveItem(groups_.alliance_object(Simulation::Modifiers::Collections::MakeAllianceReference(a, b, type)));
         });
     return true;
 }
 
+} // namespace GameEffects::Collections
+
+namespace Simulation::Modifiers::Collections {
+
 namespace {
 template<class T>
 CollectionFactory MakeFactory(DiplomaticRoster& data, std::uint32_t type) {
-    return {type, [&data](const Object& owner) -> std::shared_ptr<SimpleCollection> {
+    return {type, [&data](const Object& owner) -> std::shared_ptr<GameEffects::Collections::SimpleCollection> {
         auto collection = std::make_shared<T>(data);
         return collection->Initialize(owner) ? collection : nullptr;
     }};
@@ -466,26 +474,26 @@ CollectionFactory MakeFactory(DiplomaticRoster& data, std::uint32_t type) {
 }
 
 std::optional<CollectionFactory> DiplomaticRoster::Factory(std::uint32_t type, std::string_view name) {
-    if (name == AllianceCities::GetTypeName()) return MakeFactory<AllianceCities>(*this, type);
-    if (name == AllianceDistricts::GetTypeName()) return MakeFactory<AllianceDistricts>(*this, type);
-    if (name == AlliancePlayers::GetTypeName()) return MakeFactory<AlliancePlayers>(*this, type);
-    if (name == AllianceTrainedUnits::GetTypeName()) return MakeFactory<AllianceTrainedUnits>(*this, type);
-    if (name == AllianceUnits::GetTypeName()) return MakeFactory<AllianceUnits>(*this, type);
-    if (name == EmergencyCapitalCities::GetTypeName()) return MakeFactory<EmergencyCapitalCities>(*this, type);
-    if (name == EmergencyCities::GetTypeName()) return MakeFactory<EmergencyCities>(*this, type);
-    if (name == EmergencyDistricts::GetTypeName()) return MakeFactory<EmergencyDistricts>(*this, type);
-    if (name == EmergencyPlayers::GetTypeName()) return MakeFactory<EmergencyPlayers>(*this, type);
-    if (name == EmergencyUnits::GetTypeName()) return MakeFactory<EmergencyUnits>(*this, type);
-    if (name == PlayerAlliances::GetTypeName()) return MakeFactory<PlayerAlliances>(*this, type);
+    if (name == GameEffects::Collections::AllianceCities::GetTypeName()) return MakeFactory<GameEffects::Collections::AllianceCities>(*this, type);
+    if (name == GameEffects::Collections::AllianceDistricts::GetTypeName()) return MakeFactory<GameEffects::Collections::AllianceDistricts>(*this, type);
+    if (name == GameEffects::Collections::AlliancePlayers::GetTypeName()) return MakeFactory<GameEffects::Collections::AlliancePlayers>(*this, type);
+    if (name == GameEffects::Collections::AllianceTrainedUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::AllianceTrainedUnits>(*this, type);
+    if (name == GameEffects::Collections::AllianceUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::AllianceUnits>(*this, type);
+    if (name == GameEffects::Collections::EmergencyCapitalCities::GetTypeName()) return MakeFactory<GameEffects::Collections::EmergencyCapitalCities>(*this, type);
+    if (name == GameEffects::Collections::EmergencyCities::GetTypeName()) return MakeFactory<GameEffects::Collections::EmergencyCities>(*this, type);
+    if (name == GameEffects::Collections::EmergencyDistricts::GetTypeName()) return MakeFactory<GameEffects::Collections::EmergencyDistricts>(*this, type);
+    if (name == GameEffects::Collections::EmergencyPlayers::GetTypeName()) return MakeFactory<GameEffects::Collections::EmergencyPlayers>(*this, type);
+    if (name == GameEffects::Collections::EmergencyUnits::GetTypeName()) return MakeFactory<GameEffects::Collections::EmergencyUnits>(*this, type);
+    if (name == GameEffects::Collections::PlayerAlliances::GetTypeName()) return MakeFactory<GameEffects::Collections::PlayerAlliances>(*this, type);
     return {};
 }
 
-} // namespace c6::modifiers::collections
+} // namespace Simulation::Modifiers::Collections
 
-namespace c6::modifiers::collections {
+namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2561dc0
-AllianceCities::AllianceCities(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+AllianceCities::AllianceCities(Simulation::Modifiers::Collections::DiplomaticRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster) {}
 
 // Linux XP2 RVA 0x2399200
 // Linux XP2 RVA 0x2399270
@@ -494,12 +502,8 @@ AllianceCities::~AllianceCities() = default;
 // Linux XP2 RVA 0x23992a0
 void AllianceCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x2563120
-AllianceDistricts::AllianceDistricts(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+AllianceDistricts::AllianceDistricts(Simulation::Modifiers::Collections::DiplomaticRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster) {}
 
 // Linux XP2 RVA 0x2399a20
 // Linux XP2 RVA 0x2399a90
@@ -508,12 +512,8 @@ AllianceDistricts::~AllianceDistricts() = default;
 // Linux XP2 RVA 0x2399ac0
 void AllianceDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x25639f0
-AlliancePlayers::AlliancePlayers(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+AlliancePlayers::AlliancePlayers(Simulation::Modifiers::Collections::DiplomaticRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster) {}
 
 // Linux XP2 RVA 0x2399eb0
 // Linux XP2 RVA 0x2399f20
@@ -522,12 +522,8 @@ AlliancePlayers::~AlliancePlayers() = default;
 // Linux XP2 RVA 0x2399f50
 void AlliancePlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x2564e20
-AllianceTrainedUnits::AllianceTrainedUnits(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+AllianceTrainedUnits::AllianceTrainedUnits(Simulation::Modifiers::Collections::DiplomaticRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster) {}
 
 // Linux XP2 RVA 0x239abd0
 // Linux XP2 RVA 0x239ac30
@@ -536,12 +532,8 @@ AllianceTrainedUnits::~AllianceTrainedUnits() = default;
 // Linux XP2 RVA 0x239ac60
 void AllianceTrainedUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // Linux XP2 RVA 0x25657c0
-AllianceUnits::AllianceUnits(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+AllianceUnits::AllianceUnits(Simulation::Modifiers::Collections::DiplomaticRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster) {}
 
 // Linux XP2 RVA 0x239ade0
 // Linux XP2 RVA 0x239ae50
@@ -549,10 +541,6 @@ AllianceUnits::~AllianceUnits() = default;
 
 // Linux XP2 RVA 0x239ae80
 void AllianceUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239b890
 // XP2 pending 0x239b900
@@ -637,10 +625,6 @@ void EmergencyCapitalCities::Construct() {
     ::xp2::unimplemented(0x2567210);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239bc40
 // XP2 pending 0x239bcb0
 void EmergencyCities::Destruct() {
@@ -723,10 +707,6 @@ void EmergencyCities::Construct() {
     */
     ::xp2::unimplemented(0x2567b00);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239c5b0
 // XP2 pending 0x239c620
@@ -811,10 +791,6 @@ void EmergencyDistricts::Construct() {
     ::xp2::unimplemented(0x2568ca0);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239cbc0
 // XP2 pending 0x239cc30
 void EmergencyPlayers::Destruct() {
@@ -897,10 +873,6 @@ void EmergencyPlayers::Construct() {
     */
     ::xp2::unimplemented(0x2569570);
 }
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239da40
 // XP2 pending 0x239dab0
@@ -985,10 +957,6 @@ void EmergencyUnits::Construct() {
     ::xp2::unimplemented(0x256a790);
 }
 
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
-
 // XP2 pending 0x239e0d0
 // XP2 pending 0x239e140
 void PlayerAlliances::Destruct() {
@@ -1072,4 +1040,4 @@ void PlayerAlliances::Construct() {
     ::xp2::unimplemented(0x256b060);
 }
 
-} // namespace c6::modifiers::collections
+} // namespace GameEffects::Collections

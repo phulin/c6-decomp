@@ -65,8 +65,8 @@ public:
     }
 
     // Supply yield hashes in collection order until GetYieldDefinitions is available.
-    static void Serialize(std::ostream&, const SparsePlotData&, c6::message_stream::YieldArrayStream);
-    static void Deserialize(std::istream&, SparsePlotData&, c6::message_stream::YieldArrayStream);
+    static void Serialize(std::ostream&, const SparsePlotData&, Simulation::MessageStream::YieldArrayStream);
+    static void Deserialize(std::istream&, SparsePlotData&, Simulation::MessageStream::YieldArrayStream);
 
 private:
     std::vector<int> m_mapPlotToIndex;  // 0x0

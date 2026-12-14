@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TargetType.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ const char* TargetType::GetTargetType() const {
 // Linux XP2 RVA 0x22193e0
 void TargetType::SetTargetType(const char* targetType) {
     m_TargetType = targetType ? targetType : "";
-    m_TargetTypeHash = targetType ? c6::initialization::MakeHash(targetType) : 0;
+    m_TargetTypeHash = targetType ? GameCore::Utilities::MakeHash(targetType) : 0;
 }
 
 // Linux XP2 RVA 0x2270970

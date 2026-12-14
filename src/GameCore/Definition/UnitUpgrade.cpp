@@ -1,12 +1,12 @@
 #include "GameCore/Definition/UnitUpgrade.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e250
 void UnitUpgrade::SetUnit(const char* unit) {
     m_Unit = unit ? unit : "";
-    m_UnitHash = unit ? c6::initialization::MakeHash(unit) : 0;
+    m_UnitHash = unit ? GameCore::Utilities::MakeHash(unit) : 0;
 }
 
 // Linux XP2 RVA 0x221e290

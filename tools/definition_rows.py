@@ -96,7 +96,7 @@ def text_access(owner, method, body, fields):
         target = fields[int(offset, 16)]
         require(target['name'] == field + 'Hash' and target['type'] == 'uint32' and
                 'xor    eax,eax' in body, owner + field)
-        statements.append(f'{field}Hash = {value} ? Simulation::Initialization::MakeHash({value}) : 0;')
+        statements.append(f'{field}Hash = {value} ? GameCore::Utilities::MakeHash({value}) : 0;')
     return statements
 
 

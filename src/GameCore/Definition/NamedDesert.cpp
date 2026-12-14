@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedDesert.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void NamedDesert::SetName(const char* name) {
 // Linux XP2 RVA 0x2203760
 void NamedDesert::SetNamedDesertType(const char* namedDesertType) {
     m_NamedDesertType = namedDesertType ? namedDesertType : "";
-    m_NamedDesertTypeHash = namedDesertType ? c6::initialization::MakeHash(namedDesertType) : 0;
+    m_NamedDesertTypeHash = namedDesertType ? GameCore::Utilities::MakeHash(namedDesertType) : 0;
 }
 
 // Linux XP2 RVA 0x223f9d0

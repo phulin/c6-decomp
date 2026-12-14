@@ -15,7 +15,7 @@
 
 namespace GameCore::Lua {
 namespace {
-c6::map::Area* scriptArea(lua_State* L, const c6::plot_views::Area* area) {
+GameCore::Map::Area::Instance* scriptArea(lua_State* L, const Simulation::PlotViews::Area* area) {
     return area ? ScriptMapBindings::Get(L).map.world.areas.Get(area->first) : nullptr;
 }
 } // namespace
@@ -183,7 +183,7 @@ int32_t IMapPlot::lIsRiverCrossingFlowClockwise(lua_State* L) {
 // Linux XP2 RVA 0x2cc7db0
 int32_t IMapPlot::lGetResourceType(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    lua_pushinteger(L, view ? c6::GrowthPlots::GetResourceType(view->tile()) : -1);
+    lua_pushinteger(L, view ? Simulation::GrowthPlots::GetResourceType(view->tile()) : -1);
     return 1;
 }
 
@@ -192,7 +192,7 @@ int32_t IMapPlot::lGetResourceTypeHash(lua_State* L) {
     auto* view = GetInstance(L, 1);
     int hash = -1;
     if (view) {
-        const auto resource = c6::GrowthPlots::GetResourceType(view->tile());
+        const auto resource = Simulation::GrowthPlots::GetResourceType(view->tile());
         if (resource != -1)
             hash = int(view->terrain.world.build.yields.defs.resources.at(resource).GetTypeHash());
     }
@@ -203,7 +203,7 @@ int32_t IMapPlot::lGetResourceTypeHash(lua_State* L) {
 // Linux XP2 RVA 0x2cc7e50
 int32_t IMapPlot::lGetFeatureType(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    lua_pushinteger(L, view ? c6::teleport_operations::GetFeatureType(view->tile()) : -1);
+    lua_pushinteger(L, view ? Simulation::TeleportOperations::GetFeatureType(view->tile()) : -1);
     return 1;
 }
 
@@ -1324,7 +1324,7 @@ int32_t IMapPlot::lGetY(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc9560
 int32_t IMapPlot::lIsAt(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsAt);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsAt);
 }
 
 // Linux XP2 RVA 0x2cc9570
@@ -1379,7 +1379,7 @@ int32_t IMapPlot::lIsRoughGround(lua_State* L) {
 // Linux XP2 RVA 0x2cc95e0
 int32_t IMapPlot::lIsMountain(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    Args::pushValue(L, c6::stats::IsMountain(view->tile()));
+    Args::pushValue(L, Simulation::Stats::IsMountain(view->tile()));
     return 1;
 }
 
@@ -1392,7 +1392,7 @@ int32_t IMapPlot::lIsCanyon(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc9600
 int32_t IMapPlot::lIsRiver(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsRiver);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsRiver);
 }
 
 // Linux XP2 RVA 0x2cc9610
@@ -1421,13 +1421,13 @@ int32_t IMapPlot::lIsLake(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc9640
 int32_t IMapPlot::lIsFreshWater(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsFreshWater);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsFreshWater);
 }
 
 // Linux XP2 RVA 0x2cc9650
 int32_t IMapPlot::lIsImpassable(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    Args::pushValue(L, c6::teleport_operations::IsImpassable(view->tile()));
+    Args::pushValue(L, Simulation::TeleportOperations::IsImpassable(view->tile()));
     return 1;
 }
 
@@ -1461,13 +1461,13 @@ int32_t IMapPlot::lIsCity(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc96a0
 int32_t IMapPlot::lIsUnit(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsUnit);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsUnit);
 }
 
 // Linux XP2 RVA 0x2cc96b0
 int32_t IMapPlot::lGetUnitCount(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    Args::pushValue(L, c6::initialization::GetUnitCount(view->terrain.world.build.game.grants, view->plot));
+    Args::pushValue(L, Simulation::Initialization::GetUnitCount(view->terrain.world.build.game.grants, view->plot));
     return 1;
 }
 
@@ -1487,42 +1487,42 @@ int32_t IMapPlot::lIsRiverSide(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc96e0
 int32_t IMapPlot::lIsRiverConnection(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsRiverConnection);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsRiverConnection);
 }
 
 // Linux XP2 RVA 0x2cc96f0
 int32_t IMapPlot::lIsNEOfRiver(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNEOfRiver);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsNEOfRiver);
 }
 
 // Linux XP2 RVA 0x2cc9700
 int32_t IMapPlot::lIsWOfRiver(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsWOfRiver);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsWOfRiver);
 }
 
 // Linux XP2 RVA 0x2cc9710
 int32_t IMapPlot::lIsNWOfRiver(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNWOfRiver);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsNWOfRiver);
 }
 
 // Linux XP2 RVA 0x2cc9720
 int32_t IMapPlot::lGetRiverEFlowDirection(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverEFlowDirection);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::GetRiverEFlowDirection);
 }
 
 // Linux XP2 RVA 0x2cc9730
 int32_t IMapPlot::lGetRiverSEFlowDirection(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverSEFlowDirection);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::GetRiverSEFlowDirection);
 }
 
 // Linux XP2 RVA 0x2cc9740
 int32_t IMapPlot::lGetRiverSWFlowDirection(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverSWFlowDirection);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::GetRiverSWFlowDirection);
 }
 
 // Linux XP2 RVA 0x2cc9750
 int32_t IMapPlot::lGetRiverCrossingCount(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::GetRiverCrossingCount);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::GetRiverCrossingCount);
 }
 
 // Linux XP2 RVA 0x2cc9760
@@ -1535,17 +1535,17 @@ int32_t IMapPlot::lIsRiverCrossing(lua_State* L) {
 
 // Linux XP2 RVA 0x2cc9770
 int32_t IMapPlot::lIsNEOfCliff(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNEOfCliff);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsNEOfCliff);
 }
 
 // Linux XP2 RVA 0x2cc9780
 int32_t IMapPlot::lIsWOfCliff(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsWOfCliff);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsWOfCliff);
 }
 
 // Linux XP2 RVA 0x2cc9790
 int32_t IMapPlot::lIsNWOfCliff(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsNWOfCliff);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsNWOfCliff);
 }
 
 // Linux XP2 RVA 0x2cc97a0
@@ -1593,7 +1593,7 @@ int32_t IMapPlot::lIsRoutePillaged(lua_State* L) {
 // Linux XP2 RVA 0x2cc97f0
 int32_t IMapPlot::lHasFeatureBeenAdded(lua_State* L) {
     auto* view = GetInstance(L, 1);
-    const auto* appeal = c6::appeal::Instance::Get(view->terrain.world.build.game);
+    const auto* appeal = GameCore::Rules::Appeal::Instance::Get(view->terrain.world.build.game);
     if (!appeal) return luaL_error(L, "Missing feature planting context.");
     Args::pushValue(L, appeal->HasFeatureBeenAdded(view->plot));
     return 1;
@@ -1642,12 +1642,12 @@ int32_t IMapPlot::lIsAdjacentToShallowWater(lua_State * L) {
 
 // Linux XP2 RVA 0x2cc9850
 int32_t IMapPlot::lIsAdjacentOwned(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsAdjacentOwned);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsAdjacentOwned);
 }
 
 // Linux XP2 RVA 0x2cc9860
 int32_t IMapPlot::lIsAdjacentPlayer(lua_State* L) {
-    return BasicLuaMethod(L, &c6::plot_views::Instance::IsAdjacentPlayer);
+    return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsAdjacentPlayer);
 }
 
 // Linux XP2 RVA 0x2cc9870

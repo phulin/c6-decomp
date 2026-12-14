@@ -8,13 +8,13 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
 namespace GameCore::Unit::Operations {
-namespace ops = c6::skip_turn;
-namespace wire = c6::message_stream;
-using c6::builder::Id;
-using c6::builder::Hash;
+namespace ops = Simulation::SkipTurn;
+namespace wire = Simulation::MessageStream;
+using Simulation::Builder::Id;
+using Simulation::Builder::Hash;
 
 // Linux XP2 RVA 0x2d968a0
-bool BuildDistrict::Register(c6::unit_operations::Registry& registry, World& sites) {
+bool BuildDistrict::Register(Simulation::UnitOperations::Registry& registry, World& sites) {
     return registry.Register(Create(sites));
 }
 
@@ -29,16 +29,16 @@ Id BuildDistrict::GetOperationType(const ops::Context& context) {
 }
 
 // Linux XP2 RVA 0x2d96a50
-BuildDistrict::BuildDistrict(World& sites) : BaseHandler(0), sites(sites) {}
+BuildDistrict::BuildDistrict(World& sites) : GameCore::Unit::Operations::BaseHandler(0), sites(sites) {}
 
 // Linux XP2 RVA 0x2d96a70
-bool BuildDistrict::CanStart(const ops::Manager& manager, const ops::Operation& request,
-                             std::optional<c6::PlotCoord> location, bool) const {
+bool BuildDistrict::CanStart(const GameCore::Unit::Operations::Manager& manager, const ops::Operation& request,
+                             std::optional<Simulation::PlotCoord> location, bool) const {
     const auto& build = sites.terrain.builder;
     const auto& grants = build.game.grants;
     const auto& player = grants.players.at(manager.context.owner);
     const auto& unit = player.units.at(manager.context.unit_id);
-    if (c6::builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove())
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || unit.IsGreatPerson() || !manager.unit.CanMove())
         return false;
     const auto* params = GetParameters(request.parameters.get());
     if (!params || Hash(params->district) >= sites.definitions.size()) return false;
@@ -50,9 +50,9 @@ bool BuildDistrict::CanStart(const ops::Manager& manager, const ops::Operation& 
 }
 
 // Linux XP2 RVA 0x2d96bd0
-void BuildDistrict::Start(ops::Manager& manager, const Node& node, ops::StartData& data) const {
+void BuildDistrict::Start(GameCore::Unit::Operations::Manager& manager, const Node& node, ops::StartData& data) const {
     const auto* params = GetParameters(node.parameters.get());
-    if (!params || c6::DistrictTypeIndex(sites.definitions, params->district) == -1) return;
+    if (!params || Simulation::DistrictTypeIndex(sites.definitions, params->district) == -1) return;
     const Id type = params->district;
     auto& build = sites.terrain.builder;
     auto& grants = build.game.grants;
@@ -81,8 +81,8 @@ void BuildDistrict::Start(ops::Manager& manager, const Node& node, ops::StartDat
         if (visible) build.plot_report(0xf391d7b3, unit.operations.location, 0);
         build.plot_report(0xb1a27578, unit.operations.location, 0);
     }
-    c6::builder::ChangeBuildCharges(unit, -1, manager.effects);
-    if (c6::builder::GetBuildCharges(unit) > 0) {
+    Simulation::Builder::ChangeBuildCharges(unit, -1, manager.effects);
+    if (Simulation::Builder::GetBuildCharges(unit) > 0) {
         player.movement.FinishUnitMoves(unit.id, grants.reports);
     } else {
         manager.Send({ops::EventType(0xc1300ee7), 0, 0});
@@ -117,9 +117,9 @@ const BuildDistrict::ClassParameters* BuildDistrict::GetParameters(const ops::Pa
 }
 
 namespace {
-using DistrictCodec = c6::city_operations::Types<c6::ProductionKind::district>;
+using DistrictCodec = Simulation::CityOperations::Types<Simulation::ProductionKind::district>;
 
-std::vector<Hash> district_hashes(const c6::district_placement::World& sites) {
+std::vector<Hash> district_hashes(const Simulation::DistrictConstruction::World& sites) {
     std::vector<Hash> hashes;
     hashes.reserve(sites.definitions.size());
     for (const auto& row : sites.definitions) hashes.push_back(row.present ? row.hash : UINT32_MAX);
@@ -143,9 +143,9 @@ void BuildDistrict::ClassParameters::ReadStream(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d969c0
-bool BuildDistrict::ClassParameters::Read(const c6::unit_operations::Arguments& args) {
+bool BuildDistrict::ClassParameters::Read(const Simulation::UnitOperations::Arguments& args) {
     if (const auto it = args.find(0x72206d37); it != args.end())
-        district = c6::DistrictTypeIndex(sites.definitions, Id(it->second));
+        district = Simulation::DistrictTypeIndex(sites.definitions, Id(it->second));
     return true;
 }
 
@@ -165,7 +165,7 @@ BuildDistrict::~BuildDistrict() = default;
 
 // Linux XP2 RVA 0x2d969f0
 std::string BuildDistrict::ClassParameters::toString() const {
-    const Id index = c6::DistrictTypeIndex(sites.definitions, district);
+    const Id index = Simulation::DistrictTypeIndex(sites.definitions, district);
     const auto& rows = sites.definitions;
     const char* name = index != -1 && rows[index].present ? rows[index].type.c_str() : "";
     return "district type: " + std::to_string(district) + " (" + name +

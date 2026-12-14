@@ -1,12 +1,12 @@
 #include "GameCore/Definition/BoostName.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ec570
 void BoostName::SetBoostType(const char* boostType) {
     m_BoostType = boostType ? boostType : "";
-    m_BoostTypeHash = boostType ? c6::initialization::MakeHash(boostType) : 0;
+    m_BoostTypeHash = boostType ? GameCore::Utilities::MakeHash(boostType) : 0;
 }
 
 // Linux XP2 RVA 0x22245e0

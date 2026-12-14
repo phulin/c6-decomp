@@ -10,7 +10,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using Id = std::int32_t;
 
 void check(bool test, const std::string& message) {
@@ -18,11 +18,11 @@ void check(bool test, const std::string& message) {
 }
 
 void definitions() {
-    influence::Government g{3, 100, 1};
+    GameCore::Definition::Government g{3, 100, 1};
     check(g.GetInfluencePointsPerTurn() == 3 && g.GetInfluencePointsThreshold() == 100 &&
           g.GetInfluenceTokensPerThreshold() == 1, "whole government values");
-    policies::UnlockRules rules;
-    rules.speed = policies::UnlockSpeed{71, 33, -7};
+    Policies::UnlockRules rules;
+    rules.speed = GameCore::Definition::GameSpeed{71, 33, -7};
     check(rules.speed->GetCivicUnlockMaxCost() == 71 && rules.speed->GetCivicUnlockMinCost() == 33 &&
           rules.speed->GetCivicUnlockPerTurnDrop() == -7 && !rules.GovernmentUnlockWithFaith(),
           "read signed unlock fields");
@@ -56,7 +56,7 @@ struct Scenario {
         return out.str();
     }
 
-    const policies::PlayerPolicies& state(Id id) const { return *session.player(id).culture_turn.policies; }
+    const Policies::PlayerPolicies& state(Id id) const { return *session.player(id).culture_turn.policies; }
     std::vector<Id> changes(Id id) const {
         std::vector<Id> values;
         for (const auto& row : session.capital(id).yields->effects) values.push_back(row.change);
@@ -112,7 +112,7 @@ void archived(const std::filesystem::path& root, const std::string& checkpoint, 
     std::ifstream in(path.string() + "-player-0-0.bin", std::ios::binary);
     const auto read = [&] {
         Id value;
-        message_stream::Read(in, value);
+        MessageStream::Read(in, value);
         return value;
     };
     in.seekg(1180);
@@ -184,7 +184,7 @@ void hotseat(const std::filesystem::path& archive) {
         s.reject(line);
     s.run("policy 1 1 0");
     s.run("policy 1 2527634200 1");
-    check(q.slots == std::vector<policies::Slot>{{1, 1}, {0, 2}} && !turns.players[1].blocking_state &&
+    check(q.slots == std::vector<Policies::Slot>{{1, 1}, {0, 2}} && !turns.players[1].blocking_state &&
           p.GetNumPolicySlotsOpen() == 2 && s.changes(1) == std::vector<Id>{0, 0, 1, 0, 0, 1},
           "only player one chose Survey and God King");
     s.reject("policy 1 1 0");
@@ -239,7 +239,7 @@ void hotseat(const std::filesystem::path& archive) {
     s.run("government 0 1163285806");
     archived(archive, "autocracy", s);
     check(turns.players[0].turn_updates == updates + 3 && p.current == 1 && p.adopted == turns.turn &&
-          p.slots == std::vector<policies::Slot>{{1, 0}, {0, 3}, {4}, {4}} && p.IsPolicyActive(3) &&
+          p.slots == std::vector<Policies::Slot>{{1, 0}, {0, 3}, {4}, {4}} && p.IsPolicyActive(3) &&
           s.changes(0) == std::vector<Id>(6, 1), "slot restoration did not re-enact Urban Planning");
     check(a.GetPointsEarned() == earned && a.base_points_per_turn_q8 == 768 && a.GetPointsThreshold() == 100 &&
           a.GetTokensPerThreshold() == 1 && b.base_points_per_turn_q8 == 256 && q.current == 0,

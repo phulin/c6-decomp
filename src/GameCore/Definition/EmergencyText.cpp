@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyText.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -42,7 +42,7 @@ void EmergencyText::SetFlavor(const char* flavor) {
 // Linux XP2 RVA 0x21f77b0
 void EmergencyText::SetType(const char* type) {
     m_Type = type ? type : "";
-    m_TypeHash = type ? c6::initialization::MakeHash(type) : 0;
+    m_TypeHash = type ? GameCore::Utilities::MakeHash(type) : 0;
 }
 
 // Linux XP2 RVA 0x2231fb0

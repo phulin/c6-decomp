@@ -5,35 +5,35 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
-    Configuration config;
-    Processor processor;
-    Random gameplay, rng;
-    Map map{10, 6, true, false};
+struct Fixture : Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, rng;
+    GameCore::Map::IInstance map{10, 6, true, false};
     Initializer game{config, processor, gameplay, rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture civics;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture civics;
+    Policies::Rules policies;
+    World::Religion faith;
     StartingGrants grants{game, techs, civics, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
-    builder::World build{cities, yields};
-    visibility::Manager sight{game};
-    harvest::World harvest{build, sight};
-    wonders::World land{build};
-    terrain::Builder terrain{harvest, land};
-    StartRegions starts{terrain};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{build, sight};
+    Wonders::World land{build};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::StartPositioner starts{terrain};
     std::vector<Id> visited;
     Id fresh = -1;
 
@@ -73,7 +73,7 @@ struct Fixture : Effects, religion::FaithEffects, religion::Effects, movement::R
         check(!gameplay.calls && !rng.calls && gameplay.seed == 123 && rng.seed == 456, "unexpected draw");
     }
 
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     void Run(Step, Id, Id) override {}
     bool AIActive() const override { return false; }
     Hash ComponentCount() const override { return 0; }
@@ -86,20 +86,20 @@ struct Fixture : Effects, religion::FaithEffects, religion::Effects, movement::R
     void ReportError(Error, Hash) override { throw std::runtime_error("initialization"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    void ReportReligion(const religion::CityReligion&, Id) override {}
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -107,12 +107,12 @@ struct Fixture : Effects, religion::FaithEffects, religion::Effects, movement::R
 void records() {
     ContinentStartInfo a;
     check(a.continent == -1 && a.landmass == -1 && !a.fertility && !a.plots &&
-          a.bounds == terrain::Boundaries{}, "area defaults");
-    StartRegion r;
+          a.bounds == Terrain::Boundaries{}, "area defaults");
+    GameCore::Map::StartRegion::Instance r;
     check(r.id == -1 && r.GetLandmassID() == -1 && r.GetContinentType() == -1 && !r.plots &&
-          !r.GetFertility() && !r.GetNumDivisions() && !r.used && r.bounds == terrain::Boundaries{},
+          !r.GetFertility() && !r.GetNumDivisions() && !r.used && r.bounds == Terrain::Boundaries{},
           "region defaults");
-    terrain::Boundaries b;
+    Terrain::Boundaries b;
     b.west = 3;
     r.SetBoundaries(b);
     r.ChangePlotCount(7);
@@ -143,7 +143,7 @@ void lifetime() {
     auto& s = f.starts;
     check(&s.GetMajorStartRegions() == &s.majors && &s.GetMinorStartRegions() == &s.minors &&
           &s.map == &f.map && &s.game == &f.game, "manager refers to live map");
-    f.game.SetStartPosition(4, StartPositions::RandomMajor());
+    f.game.SetStartPosition(4, GameCore::Map::StartPosInfo::RandomMajor());
     s.GetMajorStartRegions().emplace_back();
     s.GetMinorStartRegions().emplace_back();
     s.areas.emplace_back();
@@ -157,7 +157,7 @@ void lifetime() {
           s.weights.gold_exchange == -1 && s.weights.tundra_modifier == -2 &&
           s.tundra[0] == 2 && s.snow[0] == -1 && s.ice == -1 && !s.yield_count, "reset exceptions");
     s.parameters.bonus = 21;
-    f.game.SetStartPosition(8, StartPositions::RandomMinor());
+    f.game.SetStartPosition(8, GameCore::Map::StartPosInfo::RandomMinor());
     s.Initialize();
     s.parameters.bonus = 30;
     check(s.weights.bonus == 21 && f.game.starts.positions.empty() && s.ice == 0 &&
@@ -217,8 +217,8 @@ void fertility() {
     f.unchanged();
 }
 
-StartRegion rectangle(Id west, Id east, Id south, Id north, std::uint32_t score) {
-    StartRegion r;
+GameCore::Map::StartRegion::Instance rectangle(Id west, Id east, Id south, Id north, std::uint32_t score) {
+    GameCore::Map::StartRegion::Instance r;
     r.bounds.west = west;
     r.bounds.east = east;
     r.bounds.south = south;
@@ -254,9 +254,9 @@ void penalties() {
     r.bounds.east = 1;
     check(s.GetRegionEdgePenalty(p, 0) == 100, "degenerate region");
     r.bounds.east = 5;
-    f.game.SetStartPosition(20, StartPositions::RandomMajor());
+    f.game.SetStartPosition(20, GameCore::Map::StartPosInfo::RandomMajor());
     check(s.GetTooCloseFertilityPenalty(p, 0) == 50, "exclusion + 1");
-    f.game.SetStartPosition(23, StartPositions::RandomMinor());
+    f.game.SetStartPosition(23, GameCore::Map::StartPosInfo::RandomMinor());
     check(s.GetTooCloseFertilityPenalty(p, 0) == 100 &&
           s.GetTooCloseFertilityPenalty(p, -1) == 50 && s.GetPlotFertility(p, -1, true) == 5,
           "ordered repeated halving and full exclusion");
@@ -342,14 +342,14 @@ void chopping() {
     auto r = rectangle(2, 7, 1, 3, 180);
     r.plots = 18;
     r.north = true;
-    StartRegion next, last;
+    GameCore::Map::StartRegion::Instance next, last;
     s.ChopIntoThreeRegions(false, r, next, last);
     check(r.bounds.east == 3 && next.bounds.west == 4 && next.bounds.east == 5 &&
           last.bounds.west == 6 && r.fertility == 60 && next.fertility == 60 && last.fertility == 60 &&
           r.plots == 18 && next.plots == 0 && last.continent == 3 && last.landmass == 10 &&
           r.east && next.east && next.west && last.west && r.north && !next.north, "33 then 50 percent");
     auto low = rectangle(3, 4, 1, 3, 5);
-    StartRegion high;
+    GameCore::Map::StartRegion::Instance high;
     s.ChopIntoTwoRegions(true, low, high, 50);
     check(low.bounds.north == 1 && high.bounds.south == 2 && low.north && high.south &&
           low.fertility == 20 && high.fertility == 0xfffffff1u, "overshoot wraps remainder");
@@ -390,7 +390,7 @@ void generation() {
           s.majors.front().fertility == 60 && s.majors.front().bounds.east == 2 &&
           s.majors.back().bounds.west == 3 && s.minors.front().fertility == 80, "major creation");
     s.MarkMajorRegionUsed(0);
-    StartPositions{f.game}.SetStartPosition(0, 0);
+    GameCore::Map::StartPosInfo{f.game}.SetStartPosition(0, 0);
     f.visited.clear();
     s.RecomputeRegionFertility();
     check(f.visited == std::vector<Id>{6, 7, 8, 9, 16, 17, 18, 19} &&
@@ -409,7 +409,7 @@ void generation() {
 }
 
 void ocean_moves() {
-    using Candidate = StartRegions::OceanCandidate;
+    using Candidate = GameCore::Map::StartPositioner::OceanCandidate;
     for (auto move : {Candidate::MoveBackward, Candidate::MoveBackwardGeneric,
                       Candidate::MoveBackwardChooser, Candidate::MoveBackwardImpl}) {
         Candidate rows[]{{10, 7}, {20, -2}, {30, 4}, {40, 5}};

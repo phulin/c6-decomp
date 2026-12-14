@@ -1,5 +1,5 @@
 #include "GameCore/Definition/War.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -18,7 +18,7 @@ void War::SetName(const char* name) {
 // Linux XP2 RVA 0x221f670
 void War::SetWarType(const char* warType) {
     m_WarType = warType ? warType : "";
-    m_WarTypeHash = warType ? c6::initialization::MakeHash(warType) : 0;
+    m_WarTypeHash = warType ? GameCore::Utilities::MakeHash(warType) : 0;
 }
 
 // Linux XP2 RVA 0x22779e0

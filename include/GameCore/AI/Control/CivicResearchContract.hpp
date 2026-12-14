@@ -30,8 +30,8 @@ public:
     // XP2 declaration 0x26d16a0
     GameCore::CivicTypes GetCivic() const;
 private:
-    ::c6::FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> m_goalCivic;  // 0x170
-    ::c6::FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> m_nextCivic;  // 0x188
+    ::FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> m_goalCivic;  // 0x170
+    ::FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> m_nextCivic;  // 0x188
 };
 
 } // namespace GameCore::AI::Control

@@ -13,21 +13,21 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::ranged_operations;
+using namespace Simulation;
+using namespace Simulation::RangedOperations;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
 void identity() {
-    Member m;
-    constexpr NotificationTarget empty{-1, 0, UINT32_MAX};
+    GameCore::Combat::Member m;
+    constexpr GameCore::Player::ComponentID empty{-1, 0, UINT32_MAX};
     check(!m.IsValid() && !m.IsUnit() && !m.IsDistrict() && m.GetPlayer() == -1 &&
           m.GetID() == empty && m.GetUnitID() == empty && m.GetDistrictID() == empty &&
           m.GetLocation() == PlotCoord::Default() && m.GetCombatSubType() == UINT32_MAX &&
           m.GetEra() == -1, "new member has an empty component and invalid coordinates");
-    NotificationTarget id{-2, 1, 0xabcdefff};
+    GameCore::Player::ComponentID id{-2, 1, 0xabcdefff};
     PlotCoord location{70000, -5};
     m.SetLocation(location);
     m.SetID(id);
@@ -35,7 +35,7 @@ void identity() {
     id.type = 3;
     location.x = 0;
     check(m.GetPlayer() == -2 && m.IsValid() && m.IsUnit() && !m.IsDistrict() &&
-          m.GetUnitID() == NotificationTarget{-2, 1, 0xabcdefff} && m.GetDistrictID() == empty &&
+          m.GetUnitID() == GameCore::Player::ComponentID{-2, 1, 0xabcdefff} && m.GetDistrictID() == empty &&
           m.GetLocation() == PlotCoord{70000, -5} && m.GetCombatSubType() == 0xff123456,
           "signed owner, full instance ID, copied position and subtype");
     m.SetID(id);
@@ -62,7 +62,7 @@ void identity() {
 }
 
 void statistics() {
-    Member m;
+    GameCore::Combat::Member m;
     check(!m.GetDamageFrom() && !m.GetDamageTo() && !m.GetFinalDamageTo() &&
           !m.GetDefenseDamageTo() && !m.GetFinalDefenseDamageTo() &&
           !m.GetMaxHitPoints() && !m.GetMaxDefenseHitPoints() && !m.GetExperience(),
@@ -88,7 +88,7 @@ void statistics() {
 }
 
 void slots() {
-    Results r;
+    GameCore::Combat::Results r;
     check(!r.GetCombatMember(Slot(4)) && !r.EditCombatMember(Slot(UINT32_MAX)) &&
           r.GetLocation(Slot(4)) == PlotCoord::Default(), "checked lookup and default position");
     const std::array expected{&r.attack, &r.defense, &r.interceptor.hit, &r.anti_air.hit};
@@ -130,10 +130,10 @@ void slots() {
 }
 
 void member_names() {
-    test::DefinitionContext definitions;
+    Test::DefinitionContext definitions;
     definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
-    test::ConstructionFixture f;
-    district_placement::World sites{f.world, {}};
+    Test::ConstructionFixture f;
+    DistrictConstruction::World sites{f.world, {}};
     auto& units = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
     auto unit = std::make_unique<GameCore::Definition::Unit>();
     unit->m_UnitType = "UNIT_TEST";
@@ -142,13 +142,13 @@ void member_names() {
     auto district = std::make_unique<GameCore::Definition::District>();
     district->m_DistrictType = "DISTRICT_TEST";
     districts.push_back(std::move(district));
-    PlayerDistrictProduction player{};
+    GameCore::Player::Districts player{};
     sites.players[0] = &player;
-    plot_yield::DistrictState state{0};
+    PlotYield::DistrictState state{0};
     DistrictWork work{state, 0};
     player.AddAt(0x10005, work);
     f.grants.State(0).units.try_emplace(0x10004, 0, 0, 0x10004);
-    Results r;
+    GameCore::Combat::Results r;
     const auto name = [&](Slot slot) { return std::string_view(r.GetMemberTypeName(slot, sites)); };
     check(name(Slot(77)) == "Unknown" && name(Slot::attacker) == "Unknown", "empty combat slots");
     r.attack.SetID({0, 1, 4});
@@ -162,7 +162,7 @@ void member_names() {
 
 void outcome() {
     using namespace std::string_view_literals;
-    Results r;
+    GameCore::Combat::Results r;
     check(r.GetLocation() == PlotCoord::Default() && r.GetAltSourceLocation() == PlotCoord::Default() &&
           r.GetType() == Type::none && r.GetDefenseType() == UINT32_MAX && r.GetDefenderRetaliates() &&
           !r.GetAttackerAdvances() && !r.GetLocationIsPillaged() && !r.captured &&
@@ -194,10 +194,10 @@ void outcome() {
           "independent outcome flags");
     check(r.GetCombatName() == "Unknown"sv && r.GetDefenseName() == "Unknown"sv &&
           r.GetCombatVsName() == "COMBAT_VS_UNKNOWN"sv &&
-          Results::GetCombatName(Type::air) == "COMBAT_AIR"sv &&
-          Results::GetDefenseName(0x6da56a3d) == "DISTRICT_DEFENSE_OUTER"sv &&
-          Results::GetCombatVsName(0xc2f3d823) == "COMBAT_UNIT_VS_DISTRICT"sv &&
-          Results::GetCombatVsName(0) == "Unknown"sv, "result keys distinguish unknown versus and missing hash");
+          GameCore::Combat::Results::GetCombatName(Type::air) == "COMBAT_AIR"sv &&
+          GameCore::Combat::Results::GetDefenseName(0x6da56a3d) == "DISTRICT_DEFENSE_OUTER"sv &&
+          GameCore::Combat::Results::GetCombatVsName(0xc2f3d823) == "COMBAT_UNIT_VS_DISTRICT"sv &&
+          GameCore::Combat::Results::GetCombatVsName(0) == "Unknown"sv, "result keys distinguish unknown versus and missing hash");
     r.SetDefenderRetaliates(true);
     r.attack.SetID({2, 1, 7});
     r.attack.SetCombatStrength(-12);

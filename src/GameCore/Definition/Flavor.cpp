@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Flavor.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9970
 void Flavor::SetFlavorType(const char* flavorType) {
     m_FlavorType = flavorType ? flavorType : "";
-    m_FlavorTypeHash = flavorType ? c6::initialization::MakeHash(flavorType) : 0;
+    m_FlavorTypeHash = flavorType ? GameCore::Utilities::MakeHash(flavorType) : 0;
 }
 
 // Linux XP2 RVA 0x2235050

@@ -13,23 +13,23 @@ const char* AdjustCityProperty::GetTypeName() { return "EFFECT_ADJUST_CITY_PROPE
 void AdjustCityProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2477300
-AdjustCityProperty::AdjustCityProperty(c6::modifiers::WorldBindings& bindings)
+AdjustCityProperty::AdjustCityProperty(Simulation::Modifiers::WorldBindings& bindings)
     : data_(bindings) {}
 
 // Linux XP2 RVA 0x2431420
 AdjustCityProperty::~AdjustCityProperty() = default;
 
 // Linux XP2 RVA 0x23476d0
-bool AdjustCityProperty::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustCityProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_Amount = args.GetNumericValue("Amount", 0) >> 8;
-    m_Key = c6::initialization::MakeHash(args.GetStringValue("Key", "").c_str());
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x23477c0
-bool AdjustCityProperty::Apply(c6::found_city::Record& city) {
+bool AdjustCityProperty::Apply(GameCore::City::Instance& city) {
     auto& value = city.EditDynamicProperties()[m_Key];
     const int delta = m_Amount;
     value.Set(static_cast<int>(std::uint32_t(value.AsInt()) + delta));
@@ -38,7 +38,7 @@ bool AdjustCityProperty::Apply(c6::found_city::Record& city) {
 }
 
 // Linux XP2 RVA 0x2347830
-bool AdjustCityProperty::Remove(c6::found_city::Record& city) {
+bool AdjustCityProperty::Remove(GameCore::City::Instance& city) {
     auto& value = city.EditDynamicProperties()[m_Key];
     const int delta = static_cast<int>(0u - std::uint32_t(m_Amount));
     value.Set(static_cast<int>(std::uint32_t(value.AsInt()) + delta));

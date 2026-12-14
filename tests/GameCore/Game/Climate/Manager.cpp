@@ -14,24 +14,23 @@
 
 namespace {
 
-using namespace c6;
-using climate::Manager;
+using namespace Simulation;
 
 void check(bool value, const char* what) {
     if (!value) throw std::runtime_error(what);
 }
 
 struct Fixture {
-    Map grid{4, 3, true, false};
-    plot_yield::Definitions definitions{};
-    plot_yield::Rules map{grid, definitions};
-    std::array<movement::Plot, 12> roads{};
+    GameCore::Map::IInstance grid{4, 3, true, false};
+    GameCore::AI::ValueManager definitions{};
+    GameCore::Map::Improvement::Yields map{grid, definitions};
+    std::array<Simulation::Movement::Plot, 12> roads{};
     ResourceClimate resources{};
-    Manager climate{resources, &map, roads};
-    plot_yield::DistrictState center{0}, district{1};
+    GameCore::Game::Climate::Manager climate{resources, &map, roads};
+    PlotYield::DistrictState center{0}, district{1};
 
     Fixture() {
-        definitions.districts = {{plot_yield::city_center}, {13}};
+        definitions.districts = {{PlotYield::city_center}, {13}};
         climate.ever_alive_majors = {2, 4, 7};
         climate.ever_alive = {2, 4, 7, 11};
         resources.definitions[1] = {4, 500};
@@ -39,11 +38,11 @@ struct Fixture {
 };
 
 void climate_storage() {
-    const ResourceConsumed row{2, 3, -1, 512, 401, -259};
+    const GameCore::Game::Climate::ResourceConsumed row{2, 3, -1, 512, 401, -259};
     ResourceClimate fuel;
     fuel.consumed.push_back(row);
     {
-        climate::ClimateData data{fuel};
+        Climate::ClimateData data{fuel};
         check(&data.resources == &fuel && data.sequestered.empty() && data.storms.empty() &&
               data.droughts.empty() && data.one_offs.empty() && data.pending.empty() &&
               data.active_storms.empty() && data.active_droughts.empty() && data.active_one_offs.empty(),
@@ -55,8 +54,8 @@ void climate_storage() {
     }
     check(fuel.consumed.size() == 1 && fuel.consumed.front() == row,
           "climate destruction leaves borrowed fuel intact");
-    climate::ClimateDataHandler handler{fuel};
-    climate::ClimateDataModel model{handler};
+    GameCore::Game::Climate::ClimateDataHandler handler{fuel};
+    GameCore::Game::Climate::ClimateDataModel model{handler};
     check(&handler.EditValues() == &model.GetValues() && handler.storms.empty() &&
           &handler.resources == &fuel, "handler owns one fresh data set");
     handler.SetSeverityForLastSeaLevelEvent(9);
@@ -68,18 +67,18 @@ void climate_archive() {
         std::array<std::string_view, 24> released{};
         std::size_t count = 0;
         bool fail = false;
-        void Register(AutoArchive&, const AutoArchive::Variable& v) override {
+        void Register(FAutoArchive&, const FAutoArchive::Variable& v) override {
             if (fail && v.name == "m_aDroughts") throw std::runtime_error("drought registration");
         }
-        void Release(AutoArchive&, const AutoArchive::Variable& v) noexcept override {
+        void Release(FAutoArchive&, const FAutoArchive::Variable& v) noexcept override {
             if (count < released.size()) released[count++] = v.name;
         }
     } trace;
     ResourceClimate fuel;
-    AutoArchive parent{&fuel, "parent", &trace};
+    FAutoArchive parent{&fuel, "parent", &trace};
     parent.Register("before", &fuel);
     {
-        climate::ClimateData data{fuel, parent};
+        Climate::ClimateData data{fuel, parent};
         const auto& rows = parent.variables;
         check(rows.size() == 25 && rows[1].value == &fuel.consumed &&
               rows[2].value == &fuel.co2_by_usage && rows[10].value == &data.cumulative_points &&
@@ -102,7 +101,7 @@ void climate_archive() {
     trace.fail = true;
     trace.count = 0;
     try {
-        climate::ClimateData failed{fuel, parent};
+        Climate::ClimateData failed{fuel, parent};
     } catch (const std::runtime_error&) {
         check(trace.count == 22 && trace.released.front() == "m_aStorms" &&
               trace.released[21] == "m_aResourcesExpended" && parent.variables.size() == 2,
@@ -116,7 +115,7 @@ void lifecycle() {
     ResourceClimate resources;
     std::weak_ptr<int> listener;
     {
-        Manager standalone{resources};
+        GameCore::Game::Climate::Manager standalone{resources};
         check(!standalone.game && standalone.archive_id == 0x4fffff &&
               standalone.sequestered.empty(), "global climate archive and unbound game");
         auto state = std::make_shared<int>();
@@ -127,20 +126,20 @@ void lifecycle() {
     }
     check(listener.expired(), "ordinary destruction releases manager state");
 
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
-    check(!Manager::Get(game) && !Manager::Edit(game), "no climate before registration");
+    check(!GameCore::Game::Climate::Manager::Get(game) && !GameCore::Game::Climate::Manager::Edit(game), "no climate before registration");
     game.RegisterComponents();
-    check(game.climate_index == 27 && game.climate_hash == initialization::MakeHash("GameClimate") &&
-          !Manager::Get(game), "XP2 climate slot registered before creation");
-    Manager::RegisterComponent(game, "GameClimate", [&] {
-        return Manager::CreateComponent(game, resources);
+    check(game.climate_index == 27 && game.climate_hash == GameCore::Utilities::MakeHash("GameClimate") &&
+          !GameCore::Game::Climate::Manager::Get(game), "XP2 climate slot registered before creation");
+    GameCore::Game::Climate::Manager::RegisterComponent(game, "GameClimate", [&] {
+        return GameCore::Game::Climate::Manager::CreateComponent(game, resources);
     });
     game.CreateComponents();
-    auto* c = Manager::Edit(game);
-    check(c && c == Manager::Get(game) && c == game.GetComponentByIndex(27) &&
+    auto* c = GameCore::Game::Climate::Manager::Edit(game);
+    check(c && c == GameCore::Game::Climate::Manager::Get(game) && c == game.GetComponentByIndex(27) &&
           c->archive_id == 0x4fffff && &c->resources == &resources && game.GetComponentCount() == 34,
           "replacement factory retains the XP2 slot and binds shared resources");
     c->last_severity = 5;
@@ -150,10 +149,10 @@ void lifecycle() {
     values.last_severity = 7;
     c->SequesterCarbon(3, 8, true);
     c->Uninitialize();
-    check(&values == &Manager::Get(game)->GetValues() && c->GetSeverityForLastSeaLevelEvent() == 7 &&
+    check(&values == &GameCore::Game::Climate::Manager::Get(game)->GetValues() && c->GetSeverityForLastSeaLevelEvent() == 7 &&
           c->GetPlayerCarbonSequestered(3) == 8 && c->game == &game && c->archive_id == 0x4fffff,
           "uninitialize leaves values, parent and identity intact");
-    components::Game other{context, {}};
+    Components::Game other{context, {}};
     c->Initialize(&other, nullptr);
     check(c->game == &other && !values.last_severity && values.sequestered.empty(),
           "initialize replaces parent and clears climate state");
@@ -167,7 +166,7 @@ void lifecycle() {
     state.reset();
     check(!listener.expired(), "heap manager holds its listener");
     game.live.at(27).instance.reset();
-    check(listener.expired() && !Manager::Get(game) && !Manager::Edit(game),
+    check(listener.expired() && !GameCore::Game::Climate::Manager::Get(game) && !GameCore::Game::Climate::Manager::Edit(game),
           "deleting through component pointer destroys the live manager");
 }
 
@@ -178,7 +177,7 @@ void models() {
     const auto air = c.GetAtmosphereModel();
     const auto sea = c.GetSeaLevelModel();
     const auto fuel = c.GetResourceModel();
-    climate::ClimateDataHandler& handler = c;
+    GameCore::Game::Climate::ClimateDataHandler& handler = c;
     auto& data = handler.EditValues();
     check(&data == &c.GetValues() && &data == &climate.GetValues() &&
           &fuel.GetCO2ByUsageTypeList() == &f.resources.co2_by_usage &&
@@ -291,7 +290,7 @@ void initialize() {
 
 void consumption() {
     ResourceClimate r{};
-    Manager c{r};
+    GameCore::Game::Climate::Manager c{r};
     r.speed_percent = 150;
     r.definitions = {{1, {4, 280}}, {2, {2, 400}}};
     r.ConsumeResource(3, 1, 1, 0, true);
@@ -368,9 +367,9 @@ void temperature() {
 void deforestation() {
     Fixture f;
     auto& c = f.climate;
-    Treasury treasury{63};
-    congress::Player player{};
-    stats::Stats observer{treasury, player}, other{treasury, player};
+    GameCore::Player::Treasury treasury{63};
+    GameCore::Player::Congress player{};
+    GameCore::Player::Stats observer{treasury, player}, other{treasury, player};
     c.alive_barbarians = {nullptr, &observer, &other};
     auto& seen = observer.history.observations;
     seen.removed[7] = 2;
@@ -456,7 +455,7 @@ void turns() {
 
 void forecast_gates() {
     ResourceClimate resources;
-    Manager c{resources};
+    GameCore::Game::Climate::Manager c{resources};
     resources.definitions[0] = {1, 1000};
     c.events = {{1, 2, 1, 10}};
     c.ever_alive_majors = {4};
@@ -535,13 +534,13 @@ void register_lowland() {
     Fixture f;
     auto& c = f.climate;
     c.coastal_types = {{0, 10, 20, 0x800u}, {1, 30, 40, 0xff001122u}};
-    check(climate::CoastalLowlandTypeIndex(c.coastal_types, 0) == 0 &&
-          climate::CoastalLowlandTypeIndex(c.coastal_types, 0x7ff) == -1 &&
-          climate::CoastalLowlandTypeIndex(c.coastal_types, 0x800) == 0 &&
+    check(Climate::CoastalLowlandTypeIndex(c.coastal_types, 0) == 0 &&
+          Climate::CoastalLowlandTypeIndex(c.coastal_types, 0x7ff) == -1 &&
+          Climate::CoastalLowlandTypeIndex(c.coastal_types, 0x800) == 0 &&
           c.GetCoastalLowlandIndex(1) == 1 && c.GetCoastalLowlandIndex(0xff001122u) == 1 &&
           c.GetCoastalLowlandIndex(0x8001) == -1, "lowland dense indices and hash threshold");
-    std::vector<climate::LowlandChange> changes;
-    c.effects.report_lowland = [&](PlotCoord location, int type, climate::LowlandChange change) {
+    std::vector<Climate::LowlandChange> changes;
+    c.effects.report_lowland = [&](PlotCoord location, int type, Climate::LowlandChange change) {
         check(location == f.grid.GetPlotXY(3) && c.GetCoastalLowlandType(3) == type,
               "lowland report follows map change");
         changes.push_back(change);
@@ -559,7 +558,7 @@ void register_lowland() {
           c.lowlands[0].protected_from_flooding && c.IsFlooded(3), "retyping retains flags and terrain");
     c.AddCoastalLowland(3, 2);
     c.AddCoastalLowland(3, -1);
-    using enum climate::LowlandChange;
+    using enum Simulation::Climate::LowlandChange;
     check(changes == std::vector{added, updated, removed} && c.lowlands.empty() && c.tiles_flooded == 1,
           "unresolved type erases without adjusting counters and repeated erasure is silent");
     f.resources.generating = true;
@@ -572,7 +571,7 @@ void register_lowland() {
 }
 
 void flood_entries() {
-    using Entry = climate::BestPlotEntry;
+    using Entry = Climate::BestPlotEntry;
     Entry rows[4];
     check(rows[0].plot == -1 && !rows[0].priority, "empty flood candidate");
     auto reset = [&] {
@@ -600,7 +599,7 @@ void flood_entries() {
 
 void terrain_lowlands() {
     Fixture f;
-    terrain::Manager m{f.climate};
+    GameCore::Map::Terrain::Manager m{f.climate};
     const auto& model = m.GetCoastalLowlands();
     check(&model == &f.climate && &m.EditCoastalLowlands() == &model, "one lowland component");
     m.EditCoastalLowlands().lowlands = {{3, 0}, {2, 1}};

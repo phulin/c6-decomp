@@ -2,14 +2,14 @@
 
 #include "GameCore/Game/StartingGrants.hpp"
 
-namespace c6 {
+namespace Simulation {
 struct UnitMaintenance;
 struct RandomPromotionSelection;
 struct ProposedPromotion;
 struct TrainingTraits;
 }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Definition hashes in collection order. The unit and operation collections
 // come from StartingGrants. The hero hashes here identify classes, not units.
@@ -21,63 +21,63 @@ struct UnitStreamTypes {
 
 struct UnitStream {
     StartingGrants& grants;
-    const unit_operations::Registry& registry;
+    const UnitOperations::Registry& registry;
     const UnitStreamTypes& types;
 
     // These callees own their stream framing. They must read/write exactly
     // one component at the current cursor. Properties use named keys (option 1).
     enum class Record { combat, rock_band, espionage, attributes, properties };
-    std::function<void(Record, std::ostream&, const StartingUnit&, const movement::Unit&)> write_record{};
-    std::function<void(Record, std::istream&, StartingUnit&, movement::Unit&)> read_record{};
-    std::function<void(StartingUnit&)> subscribe_home{};
-    std::function<void(StartingUnit&)> archive_changed{};
-    std::function<UnitMaintenance*(const StartingUnit&)> maintenance{};
-    std::function<const UnitExperience&(const StartingUnit&)> experience{};
+    std::function<void(Record, std::ostream&, const GameCore::Unit::Instance&, const Simulation::Movement::Unit&)> write_record{};
+    std::function<void(Record, std::istream&, GameCore::Unit::Instance&, Simulation::Movement::Unit&)> read_record{};
+    std::function<void(GameCore::Unit::Instance&)> subscribe_home{};
+    std::function<void(GameCore::Unit::Instance&)> archive_changed{};
+    std::function<UnitMaintenance*(const GameCore::Unit::Instance&)> maintenance{};
+    std::function<const GameCore::Unit::Experience&(const GameCore::Unit::Instance&)> experience{};
 
     // Optional host adapters for Record::properties when the property manager
     // has no registered names. Merge live movement and lifetime fields on save.
-    static void WriteScalarProperties(std::ostream&, const StartingUnit&, const movement::Unit&);
-    static void ReadScalarProperties(std::istream&, StartingUnit&);
+    static void WriteScalarProperties(std::ostream&, const GameCore::Unit::Instance&, const Simulation::Movement::Unit&);
+    static void ReadScalarProperties(std::istream&, GameCore::Unit::Instance&);
 
-    static void WriteHealth(std::ostream&, const StartingUnit&, const movement::Unit&);
-    static void ReadHealth(std::istream&, StartingUnit&, movement::Unit&);
-    static void WriteReligiousHealth(std::ostream&, const StartingUnit&);
-    static void ReadReligiousHealth(std::istream&, StartingUnit&);
-    static void WriteMovement(std::ostream&, const movement::Unit&);
-    static void ReadMovement(std::istream&, movement::Unit&);
-    static void WriteSight(std::ostream&, const StartingUnit&);
-    static void ReadSight(std::istream&, StartingUnit&);
-    static void WriteRange(std::ostream&, const StartingUnit&);
-    static void ReadRange(std::istream&, StartingUnit&);
-    static void WritePlot(std::ostream&, const unit_sight::PlotEntry&);
-    static void ReadPlot(std::istream&, unit_sight::PlotEntry&);
-    void WriteExperience(std::ostream&, const UnitExperience&) const;
-    void ReadExperience(std::istream&, UnitExperience&) const;
-    void WritePerson(std::ostream&, const StartingUnit&) const;
-    void ReadPerson(std::istream&, StartingUnit&) const;
-    static void WritePopulation(std::ostream&, const religious_units::InitiationYieldPopulation&);
-    static void ReadPopulation(std::istream&, religious_units::InitiationYieldPopulation&);
-    void WriteReligion(std::ostream&, const StartingUnit&, const movement::Unit&) const;
-    void ReadReligion(std::istream&, StartingUnit&, movement::Unit&) const;
-    static void WriteTrade(std::ostream&, const trade::Unit&);
-    static void ReadTrade(std::istream&, trade::Unit&);
-    void WriteArchaeology(std::ostream&, const StartingUnit&) const;
-    void ReadArchaeology(std::istream&, StartingUnit&) const;
-    void WriteHero(std::ostream&, const StartingUnit&) const;
-    void ReadHero(std::istream&, StartingUnit&) const;
-    void InitializePostLoad(StartingUnit&, movement::Unit&) const;
+    static void WriteHealth(std::ostream&, const GameCore::Unit::Instance&, const Simulation::Movement::Unit&);
+    static void ReadHealth(std::istream&, GameCore::Unit::Instance&, Simulation::Movement::Unit&);
+    static void WriteReligiousHealth(std::ostream&, const GameCore::Unit::Instance&);
+    static void ReadReligiousHealth(std::istream&, GameCore::Unit::Instance&);
+    static void WriteMovement(std::ostream&, const Simulation::Movement::Unit&);
+    static void ReadMovement(std::istream&, Simulation::Movement::Unit&);
+    static void WriteSight(std::ostream&, const GameCore::Unit::Instance&);
+    static void ReadSight(std::istream&, GameCore::Unit::Instance&);
+    static void WriteRange(std::ostream&, const GameCore::Unit::Instance&);
+    static void ReadRange(std::istream&, GameCore::Unit::Instance&);
+    static void WritePlot(std::ostream&, const GameCore::Unit::Sight::PlotEntry&);
+    static void ReadPlot(std::istream&, GameCore::Unit::Sight::PlotEntry&);
+    void WriteExperience(std::ostream&, const GameCore::Unit::Experience&) const;
+    void ReadExperience(std::istream&, GameCore::Unit::Experience&) const;
+    void WritePerson(std::ostream&, const GameCore::Unit::Instance&) const;
+    void ReadPerson(std::istream&, GameCore::Unit::Instance&) const;
+    static void WritePopulation(std::ostream&, const ReligiousUnits::InitiationYieldPopulation&);
+    static void ReadPopulation(std::istream&, ReligiousUnits::InitiationYieldPopulation&);
+    void WriteReligion(std::ostream&, const GameCore::Unit::Instance&, const Simulation::Movement::Unit&) const;
+    void ReadReligion(std::istream&, GameCore::Unit::Instance&, Simulation::Movement::Unit&) const;
+    static void WriteTrade(std::ostream&, const GameCore::Unit::Trade&);
+    static void ReadTrade(std::istream&, GameCore::Unit::Trade&);
+    void WriteArchaeology(std::ostream&, const GameCore::Unit::Instance&) const;
+    void ReadArchaeology(std::istream&, GameCore::Unit::Instance&) const;
+    void WriteHero(std::ostream&, const GameCore::Unit::Instance&) const;
+    void ReadHero(std::istream&, GameCore::Unit::Instance&) const;
+    void InitializePostLoad(GameCore::Unit::Instance&, Simulation::Movement::Unit&) const;
 
     // Supply both halves of the same preallocated roster slot, with experience
     // and the owner's formations already available. No placement events run.
-    std::ostream& Write(std::ostream&, const StartingUnit&, const movement::Unit&) const;
-    std::istream& Read(std::istream&, StartingUnit&, movement::Unit&) const;
+    std::ostream& Write(std::ostream&, const GameCore::Unit::Instance&, const Simulation::Movement::Unit&) const;
+    std::istream& Read(std::istream&, GameCore::Unit::Instance&, Simulation::Movement::Unit&) const;
 
 private:
     friend struct PlayerUnitStream;
     // Reset the selected slot, then rekey both live entries from the child ID.
     void ReadSlot(std::istream&, GrantPlayer&, Hash slot,
-                  const std::function<void(StartingUnit&, Hash)>& rekey) const;
-    std::istream& read_body(std::istream&, Id version, StartingUnit&, movement::Unit&) const;
+                  const std::function<void(GameCore::Unit::Instance&, Hash)>& rekey) const;
+    std::istream& read_body(std::istream&, Id version, GameCore::Unit::Instance&, Simulation::Movement::Unit&) const;
 };
 
 struct UnitManager;
@@ -89,10 +89,10 @@ struct PlayerUnitStream {
     std::span<const Hash> civics{}, technologies{}, resources{};
     // Release external views before replacing the allocation or dropping a
     // unit with no definition. Occupied slots reused in place keep their views.
-    std::function<void(StartingUnit&)> discard{};
+    std::function<void(GameCore::Unit::Instance&)> discard{};
     // Move host indices from the old ID after both local keys have changed
     // and before the first component reader looks up the new ID.
-    std::function<void(StartingUnit&, Hash old_id)> rekey{};
+    std::function<void(GameCore::Unit::Instance&, Hash old_id)> rekey{};
 
     void WriteSelection(std::ostream&, const RandomPromotionSelection&) const;
     void ReadSelection(std::istream&, RandomPromotionSelection&) const;
@@ -108,4 +108,4 @@ struct PlayerUnitStream {
     std::istream& Read(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

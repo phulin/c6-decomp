@@ -10,27 +10,27 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::diplomacy;
-using c6::modifiers::Object;
+using namespace Simulation::Diplomacy;
+using Simulation::Modifiers::Object;
 
 void Check(bool result, const char* name) {
     if (!result) throw std::runtime_error(name);
 }
 
 struct Game {
-    c6::Random gameplay;
-    Manager sessions;
-    PlayerDiplomacy p[4];
-    DiplomaticRelations relations{4};
-    c6::modifiers::ModifierSystem system;
-    Object owner = std::make_shared<c6::modifiers::ModifierObject>(5);
-    Object subject = std::make_shared<c6::modifiers::ModifierObject>(8);
-    Object invalid = std::make_shared<c6::modifiers::ModifierObject>(9);
-    c6::modifiers::SimpleModifierDefinition definition{};
+    GameCore::Random gameplay;
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Player::Diplomacy p[4];
+    GameCore::Game::DiplomaticRelations relations{4};
+    GameEffects::ModifierSystem system;
+    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(5);
+    Object subject = std::make_shared<GameEffects::Objects::ModifierObject>(8);
+    Object invalid = std::make_shared<GameEffects::Objects::ModifierObject>(9);
+    GameEffects::SimpleModifierDefinition definition{};
     DiplomacyEffectContext game{relations, [this](const Object& o) {
         return o == owner ? p : o == subject ? p + 1 : nullptr;
     }, 10, false, false, &system};
-    DiplomacyBlackboard& board = p[0].EditBlackboard();
+    GameCore::Player::DiplomacyBlackboard& board = p[0].EditBlackboard();
 
     Game() {
         definition.id = "MAKE_PROMISE";
@@ -51,8 +51,8 @@ struct Game {
 
 void Base() {
     Game f;
-    DiplomacySimpleEffect simple;
-    DiplomacyBaseEffect& effect = simple;
+    GameEffects::Effects::DiplomacySimpleEffect simple;
+    GameEffects::Effects::DiplomacyBaseEffect& effect = simple;
     DiplomacyArguments args;
     Check(!effect.owner && !effect.GetGameEffects() && effect.update_while_dead && effect.reason_visibility == 1 &&
           !effect.override_value && !effect.GetMaxValue(), "constructor defaults");
@@ -120,8 +120,8 @@ void Base() {
 
 void Metadata() {
     Game f;
-    DiplomacySimpleEffect simple;
-    DiplomacyBaseEffect& effect = simple;
+    GameEffects::Effects::DiplomacySimpleEffect simple;
+    GameEffects::Effects::DiplomacyBaseEffect& effect = simple;
     effect.Initialize(f.game, f.owner, f.definition, {});
     f.board.Activate(1, 15, -257, -512, -1, 1, 1, 1, "negative", 1);
     Int n = 19;
@@ -139,7 +139,7 @@ void Metadata() {
 
 void Simple() {
     Game f;
-    DiplomacySimpleEffect effect;
+    GameEffects::Effects::DiplomacySimpleEffect effect;
     DiplomacyArguments args;
     Check(!effect.SupportsRemove() && effect.GetMessageThrottleTurns() == 20 &&
           effect.DiplomacySimpleEffect_Initialize(args), "simple defaults");
@@ -205,14 +205,14 @@ void Simple() {
 
 void WarningAndBinding() {
     Game f;
-    DiplomacySimpleEffect effect;
+    GameEffects::Effects::DiplomacySimpleEffect effect;
     DiplomacyArguments args;
     args.diplomacy_key = "WARNING_STOP_SPYING_ON_ME";
     args.initial_value = -256;
     f.p[0].promise_costs = {{0xc298a89c, 5}};
     effect.Initialize(f.game, f.owner, f.definition, args);
-    auto def = std::make_shared<c6::modifiers::SimpleModifierDefinition>(f.definition);
-    c6::modifiers::DynamicModifier modifier(f.subject, def, effect.Bind());
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>(f.definition);
+    GameEffects::Modifiers::DynamicModifier modifier(f.subject, def, effect.Bind());
     modifier.SetInstanceId(89);
     modifier.Activate();
     Check(f.Stamp(89) == 10 && f.sessions.open.empty() && effect.GetCurrentValue(1) == -1,
@@ -237,7 +237,8 @@ void WarningAndBinding() {
 }
 
 template<class Effect>
-void Event(Int expected, Int custom, DiplomacyBlackboard::Slots<Int> DiplomacyBlackboard::*counts,
+void Event(Int expected, Int custom, GameCore::Player::DiplomacyBlackboard::Slots<Int>
+               GameCore::Player::DiplomacyBlackboard::*counts,
            bool broken) {
     Game f;
     auto& count = (f.board.*counts)[1];
@@ -281,18 +282,18 @@ void Event(Int expected, Int custom, DiplomacyBlackboard::Slots<Int> DiplomacyBl
 }
 
 void Events() {
-    Event<DiplomacyBrokenPromise>(-6, -2, &DiplomacyBlackboard::broken_promise_count, true);
-    Event<DiplomacyKeptPromise>(4, 3, &DiplomacyBlackboard::kept_promises, false);
-    Event<DiplomacyNoPromise>(-3, -2, &DiplomacyBlackboard::no_promises, false);
-    Event<DiplomacyBrokenPledge>(-6, -2, &DiplomacyBlackboard::broken_pledge_count, true);
-    Event<DiplomacyKeptPledge>(4, 5, &DiplomacyBlackboard::kept_pledges, false);
-    Event<DiplomacyNoPledge>(-3, -2, &DiplomacyBlackboard::no_pledges, false);
+    Event<GameEffects::Effects::DiplomacyBrokenPromise>(-6, -2, &GameCore::Player::DiplomacyBlackboard::broken_promise_count, true);
+    Event<GameEffects::Effects::DiplomacyKeptPromise>(4, 3, &GameCore::Player::DiplomacyBlackboard::kept_promises, false);
+    Event<GameEffects::Effects::DiplomacyNoPromise>(-3, -2, &GameCore::Player::DiplomacyBlackboard::no_promises, false);
+    Event<GameEffects::Effects::DiplomacyBrokenPledge>(-6, -2, &GameCore::Player::DiplomacyBlackboard::broken_pledge_count, true);
+    Event<GameEffects::Effects::DiplomacyKeptPledge>(4, 5, &GameCore::Player::DiplomacyBlackboard::kept_pledges, false);
+    Event<GameEffects::Effects::DiplomacyNoPledge>(-3, -2, &GameCore::Player::DiplomacyBlackboard::no_pledges, false);
 
     Game f;
-    c6::deals::Context deals;
+    Simulation::Deals::Context deals;
     WarContext war{deals};
     f.p[0].OnPromiseBroken(1, 0xc298a89c, 10, war);
-    DiplomacyBrokenPromise broken;
+    GameEffects::Effects::DiplomacyBrokenPromise broken;
     broken.Initialize(f.game, f.owner, f.definition, {});
     broken.BeforeUpdate(21);
     broken.Apply(1, 21);
@@ -300,7 +301,7 @@ void Events() {
           !broken.GetCurrentValue(1) && !f.gameplay.calls, "instant reduction keeps retribution stamp");
 
     f.p[0].OnPromiseKept(1, 0x9c55a0d8, war);
-    DiplomacyKeptPledge kept;
+    GameEffects::Effects::DiplomacyKeptPledge kept;
     DiplomacyArguments args;
     args.per_kept_pledge = INT32_MIN;
     args.reduction_turns = 256;
@@ -355,13 +356,13 @@ void StatementGate(Id type, bool skip_start) {
 }
 
 void Incursions() {
-    StatementGate<DiplomacyArchaeology>(0x1347b09f, false);
-    StatementGate<DiplomacyEspionage>(0xc298a89c, false);
-    StatementGate<DiplomacySettledCities>(0xfadf5055, true);
+    StatementGate<GameEffects::Effects::DiplomacyArchaeology>(0x1347b09f, false);
+    StatementGate<GameEffects::Effects::DiplomacyEspionage>(0xc298a89c, false);
+    StatementGate<GameEffects::Effects::DiplomacySettledCities>(0xfadf5055, true);
     Game f;
-    DiplomacyArchaeology digs;
-    DiplomacyEspionage spies;
-    DiplomacySettledCities cities;
+    GameEffects::Effects::DiplomacyArchaeology digs;
+    GameEffects::Effects::DiplomacyEspionage spies;
+    GameEffects::Effects::DiplomacySettledCities cities;
     DiplomacyArguments args;
     Check(digs.DiplomacySimpleEffect_Initialize(args) && digs.amount == -5 &&
           spies.DiplomacySimpleEffect_Initialize(args) && spies.amount == -5 &&
@@ -397,7 +398,7 @@ void Incursions() {
 
 void Force() {
     Game f;
-    DiplomacyForceIncursion effect;
+    GameEffects::Effects::DiplomacyForceIncursion effect;
     Int stage = 0, low = 8 * 256, current = 0;
     f.game.first_threshold_q8 = [&](Int owner) {
         Check(owner == 0 && stage == 0, "first diplomatic threshold");
@@ -429,18 +430,18 @@ void Force() {
 
 void Governments() {
     Game f;
-    c6::policies::Rules rules;
+    Simulation::Policies::Rules rules;
     rules.governments.resize(2);
     rules.governments[0].other_government_intolerance = -5;
     rules.governments[1].other_government_intolerance = -3;
     Check(rules.governments[1].GetOtherGovernmentIntolerance() == -3, "government intolerance");
-    c6::policies::PlayerPolicies a(rules), b(rules);
-    c6::civics::GameCulture game;
-    c6::civics::PlayerCulture first(game), second(game);
+    Simulation::Policies::PlayerPolicies a(rules), b(rules);
+    GameCore::Game::Culture game;
+    GameCore::Player::Culture first(game), second(game);
     f.game.government_rules = &rules;
     f.game.governments.emplace(0, DiplomacyGovernment{a, first});
     f.game.governments.emplace(1, DiplomacyGovernment{b, second});
-    DiplomacyGovernments effect;
+    GameEffects::Effects::DiplomacyGovernments effect;
     Check(effect.Initialize(f.game, f.owner, f.definition, {}), "government initialization");
     effect.BeforeUpdate(4);
     a.current = 0;
@@ -460,7 +461,7 @@ void Governments() {
 
 void OneSided() {
     Game f;
-    DiplomacyOneSidedTrades effect;
+    GameEffects::Effects::DiplomacyOneSidedTrades effect;
     DiplomacyArguments args;
     args.max_value = 5 * 256;
     args.reduction_turns = 512;
@@ -488,7 +489,7 @@ void OneSided() {
 
 void ThirdParty() {
     Game f;
-    using Effect = DiplomacyThirdPartyEffects;
+    using Effect = GameEffects::Effects::DiplomacyThirdPartyEffects;
     Effect effect;
     Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
           effect.type == Effect::Type::none && effect.max_magnitude == 10 && effect.amount == 5 &&
@@ -569,7 +570,7 @@ void ThirdParty() {
 
 void FirstImpressions() {
     Game f;
-    DiplomacyRandomEffect effect;
+    GameEffects::Effects::DiplomacyRandomEffect effect;
     Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
           effect.range == 3 && !effect.difficulty_offset, "random defaults");
     DiplomacyArguments args;
@@ -600,16 +601,16 @@ void FirstImpressions() {
 
 void TradeRelations() {
     Game f;
-    c6::Map map{44, 26, true, false};
-    c6::trade::Manager game(map);
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::Trade::Manager game(map);
     f.relations.trade = &game;
-    const c6::trade::CityID a{0, 1}, b{1, 2}, c{1, 3}, d{2, 4};
+    const Simulation::Trade::CityID a{0, 1}, b{1, 2}, c{1, 3}, d{2, 4};
     for (auto city : {a, b, c, d}) game.cities.push_back({city});
     auto& units = game.players[1].units;
     auto& trader = units.emplace_back();
     trader.key = {1, 1};
     trader.SetActiveRoute(b, a, {});
-    DiplomacyTradeRelations effect;
+    GameEffects::Effects::DiplomacyTradeRelations effect;
     Check(!effect.SupportsRemove() && effect.DiplomacySimpleEffect_Initialize({}) &&
           effect.bonus == 2 && !effect.penalty && !effect.per_route && !effect.only_inbound, "trade defaults");
     DiplomacyArguments args;
@@ -623,7 +624,7 @@ void TradeRelations() {
     Check(effect.HasTraderWaitingToRenew(1, 0) && !effect.HasTraderWaitingToRenew(1, 2) &&
           effect.Apply(1, 11) && !effect.GetCurrentValue(1), "idle trader with matching last destination");
     const auto add = [&](auto from, auto to, Id unit) {
-        c6::trade::Route route;
+        GameCore::Trade::Route route;
         route.Initialize(1, 1, {from.owner, unit}, from, to, 1);
         game.graph.AddPath(from, to, {1, 2});
         game.graph.AddRoute(from, to, route);
@@ -637,7 +638,7 @@ void TradeRelations() {
     Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 9, "both directions per route");
     effect.only_inbound = true;
     Check(effect.Apply(1, 11) && effect.GetCurrentValue(1) == 6, "inbound only");
-    c6::trade::CityRouteInfo removed;
+    GameCore::Trade::CityRouteInfo removed;
     game.graph.RemoveRouteByCityPair(b, a, removed);
     game.graph.RemoveRouteByCityPair(c, a, removed);
     trader.SetActiveRoute(b, d, {});
@@ -651,8 +652,8 @@ void TradeRelations() {
 
 void Grievances() {
     Game f;
-    DiplomacyNewWarmonger direct;
-    DiplomacyThirdPartyWarmonger others;
+    GameEffects::Effects::DiplomacyNewWarmonger direct;
+    GameEffects::Effects::DiplomacyThirdPartyWarmonger others;
     Check(!direct.SupportsRemove() && !others.SupportsRemove() &&
           direct.DiplomacySimpleEffect_Initialize({}) && direct.lower_limit == -60 && direct.percent == 10 &&
           others.DiplomacySimpleEffect_Initialize({}) && others.lower_limit == -40 && others.percent == 30,

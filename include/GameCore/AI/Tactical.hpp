@@ -145,13 +145,13 @@ private:
     GameCore::PlotCoord FindNearbyTarget(GameCore::Unit::Instance * pUnit, int iRange, GameCore::AI::AiTargetType eType);
     // XP2 declaration 0x21a1020
     int EstimateDamageToTarget(const GameCore::AI::AiTarget & target, const GameCore::Map::Plot::Instance * plot);
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::Tactical> m_syncArchive{*this, "AI::Tactical"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::Tactical> m_syncArchive{*this, "AI::Tactical"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
     xp2::Type<"FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>"> m_prioritizedMoves;  // 0xa8
-    ::c6::FAutoVariable<unsigned int, GameCore::AI::Tactical> m_controlId;  // 0xe8
+    ::FAutoVariable<unsigned int, GameCore::AI::Tactical> m_controlId;  // 0xe8
     xp2::Type<"GameCore::AI::TacticalAiControlCallbacks"> m_callbacks;  // 0x100
-    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical> m_controlPriority;  // 0x110
+    ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical> m_controlPriority;  // 0x110
     GameCore::Message::Handle m_turnActivateSignal;  // 0x128
     GameCore::Message::Handle m_turnSignal;  // 0x138
     GameCore::Message::Handle m_turnEndSignal;  // 0x148

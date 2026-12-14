@@ -1,6 +1,6 @@
 #include "GameEffects/ProposedCombat.hpp"
 
-namespace c6::combat {
+namespace GameEffects {
 
 // XP2 pending 0x23ca3a0
 void CombatProposals::Destruct() {
@@ -65,9 +65,9 @@ void CombatProposals::Destruct() {
     ::xp2::unimplemented(0x23ca3a0);
 }
 
-} // namespace c6::combat
+} // namespace GameEffects
 
-namespace c6::combat {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2357750
 const char* AdjustUnitFlankingBonusModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_FLANKING_BONUS_MODIFIER"; }
@@ -90,10 +90,6 @@ void AdjustUnitFlankingBonusModifier::Construct() {
     ::xp2::unimplemented(0x24b9270);
 }
 
-} // namespace c6::combat
-
-namespace c6::combat {
-
 // Linux XP2 RVA 0x235b850
 const char* AdjustUnitSupportBonusModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_SUPPORT_BONUS_MODIFIER"; }
 
@@ -115,13 +111,13 @@ void AdjustUnitSupportBonusModifier::Construct() {
     ::xp2::unimplemented(0x24ca070);
 }
 
-} // namespace c6::combat
+} // namespace GameEffects::Effects
 
-namespace c6::combat {
+namespace GameEffects::Objects {
 
 // XP2 pending 0x23ef200
 // XP2 pending 0x23ef250
-void ProposalObject::Destruct() {
+void ProposedCombat::Destruct() {
     /* XP2 assembly
     0x23ef200: push   rbx
     0x23ef201: mov    rbx,rdi
@@ -152,7 +148,7 @@ void ProposalObject::Destruct() {
 }
 
 // XP2 pending 0x23ef400
-std::string ProposalObject::ToString() const {
+std::string ProposedCombat::ToString() const {
     /* XP2 assembly
     0x23ef400: push   r15
     0x23ef402: push   r14
@@ -228,12 +224,12 @@ std::string ProposalObject::ToString() const {
     ::xp2::unimplemented(0x23ef400);
 }
 
-} // namespace c6::combat
+} // namespace GameEffects::Objects
 
-namespace c6::combat {
+namespace GameEffects {
 
 // XP2 pending 0x242ffd0
-void StrengthProposal::Destruct() {
+void ProposedCombat::Destruct() {
     /* XP2 assembly
     0x242ffd0: push   rbx
     0x242ffd1: mov    rbx,rdi
@@ -247,4 +243,4 @@ void StrengthProposal::Destruct() {
     ::xp2::unimplemented(0x242ffd0);
 }
 
-} // namespace c6::combat
+} // namespace GameEffects

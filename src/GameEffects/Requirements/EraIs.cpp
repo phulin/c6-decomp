@@ -9,13 +9,13 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2379700
 void EraIs::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2379710
-bool EraIs::OnInitialize(const Parameters& parameters) {
+bool EraIs::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     Disconnect(handles_);
     const auto args = data_.Arguments(parameters);
     if (!data_.world.transfers.eras || !data_.era_definitions) return false;
@@ -34,9 +34,9 @@ bool EraIs::OnInitialize(const Parameters& parameters) {
 EraIs::~EraIs() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x23798e0
-State EraIs::Test() {
+GameEffects::RequirementState EraIs::Test() {
     const auto* current = data_.era_definitions->At(data_.world.transfers.eras->GetCurrentEra());
-    return current && current->GetChronologyIndex() == m_EraChronologyIndex ? Met : NotMet;
+    return current && current->GetChronologyIndex() == m_EraChronologyIndex ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2379930
@@ -50,4 +50,4 @@ void EraIs::OnGameEraChanged(int, int new_era) {
     if (era && era->GetChronologyIndex() == m_EraChronologyIndex) Invalidate();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

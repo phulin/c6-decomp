@@ -4,9 +4,9 @@
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
 #include "GameCore/Player/UnitID.hpp"
 
-namespace c6::disaster_damage {
+namespace Simulation::DisasterDamage {
 
-StartingUnit* Operations::Actor(const skip_turn::Manager& manager) const {
+GameCore::Unit::Instance* Operations::Actor(const GameCore::Unit::Operations::Manager& manager) const {
     auto* unit = damage.lifetime.EditUnit({manager.context.owner, manager.context.unit_id});
     if (!unit || &unit->operations != &manager.operations) return nullptr;
     const auto& roster = damage.builder.game.grants.players.at(unit->owner).movement;
@@ -27,11 +27,11 @@ void Operations::ProduceCarbon(Id owner, Hash operation) const {
     }
 }
 
-} // namespace c6::disaster_damage
+} // namespace Simulation::DisasterDamage
 
 namespace GameCore::Unit::Operations::XP3 {
-namespace sim = c6::skip_turn;
-namespace runtime = c6::unit_operations;
+namespace sim = Simulation::SkipTurn;
+namespace runtime = Simulation::UnitOperations;
 
 // Linux XP2 RVA 0x2d99400
 bool CauseDisaster::Register(runtime::Registry& registry, Rules& rules) {
@@ -70,8 +70,8 @@ CauseDisaster::CauseDisaster(Rules& rules)
     : PreviewHandler(std::uint32_t(GetOperationHash())), rules(rules) {}
 
 // Linux XP2 RVA 0x2d994d0
-bool CauseDisaster::CanStart(const sim::Manager& actor, const sim::Operation&,
-                             std::optional<c6::PlotCoord> location, bool exclusion,
+bool CauseDisaster::CanStart(const GameCore::Unit::Operations::Manager& actor, const sim::Operation&,
+                             std::optional<Simulation::PlotCoord> location, bool exclusion,
                              runtime::Results* results) const {
     const auto* unit = rules.Actor(actor);
     if (!unit || unit->GetDisasterCharges() <= 0 || !actor.unit.CanMove()) return false;
@@ -92,7 +92,7 @@ bool CauseDisaster::CanStart(const sim::Manager& actor, const sim::Operation&,
 }
 
 // Linux XP2 RVA 0x2d996b0
-void CauseDisaster::Start(sim::Manager& actor, const sim::Node&, sim::StartData&) const {
+void CauseDisaster::Start(GameCore::Unit::Operations::Manager& actor, const GameCore::Unit::Operations::Node&, sim::StartData&) const {
     auto* unit = rules.Actor(actor);
     if (!unit) return;
     auto& damage = rules.damage;
@@ -115,7 +115,7 @@ void CauseDisaster::Start(sim::Manager& actor, const sim::Node&, sim::StartData&
 }
 
 // Linux XP2 RVA 0x2d998d0
-c6::world::PossibleEvent& CauseDisaster::ChooseEvent(std::vector<c6::world::PossibleEvent>& choices) const {
+Simulation::World::PossibleEvent& CauseDisaster::ChooseEvent(std::vector<Simulation::World::PossibleEvent>& choices) const {
     auto& game = rules.damage.builder.game.grants.game;
     return choices[game.GetRandNum(std::uint16_t(choices.size()))];
 }

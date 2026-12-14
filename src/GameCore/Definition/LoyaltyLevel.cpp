@@ -1,5 +1,5 @@
 #include "GameCore/Definition/LoyaltyLevel.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void LoyaltyLevel::SetDescription(const char* description) {
 // Linux XP2 RVA 0x22019b0
 void LoyaltyLevel::SetLoyaltyLevelType(const char* loyaltyLevelType) {
     m_LoyaltyLevelType = loyaltyLevelType ? loyaltyLevelType : "";
-    m_LoyaltyLevelTypeHash = loyaltyLevelType ? c6::initialization::MakeHash(loyaltyLevelType) : 0;
+    m_LoyaltyLevelTypeHash = loyaltyLevelType ? GameCore::Utilities::MakeHash(loyaltyLevelType) : 0;
 }
 
 // Linux XP2 RVA 0x22019f0

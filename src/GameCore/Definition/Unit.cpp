@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void Unit::SetAdvisorType(const char* advisorType) {
 // Linux XP2 RVA 0x221afb0
 void Unit::SetCostProgressionModel(const char* costProgressionModel) {
     m_CostProgressionModel = costProgressionModel ? costProgressionModel : "";
-    m_CostProgressionModelHash = costProgressionModel ? c6::initialization::MakeHash(costProgressionModel) : 0;
+    m_CostProgressionModelHash = costProgressionModel ? GameCore::Utilities::MakeHash(costProgressionModel) : 0;
 }
 
 // Linux XP2 RVA 0x221aff0
@@ -24,7 +24,7 @@ void Unit::SetDescription(const char* description) {
 // Linux XP2 RVA 0x221b060
 void Unit::SetDomain(const char* domain) {
     m_Domain = domain ? domain : "";
-    m_DomainHash = domain ? c6::initialization::MakeHash(domain) : 0;
+    m_DomainHash = domain ? GameCore::Utilities::MakeHash(domain) : 0;
 }
 
 // Linux XP2 RVA 0x221b0a0
@@ -36,7 +36,7 @@ void Unit::SetFlavor(const char* flavor) {
 // Linux XP2 RVA 0x221b110
 void Unit::SetFormationClass(const char* formationClass) {
     m_FormationClass = formationClass ? formationClass : "";
-    m_FormationClassHash = formationClass ? c6::initialization::MakeHash(formationClass) : 0;
+    m_FormationClassHash = formationClass ? GameCore::Utilities::MakeHash(formationClass) : 0;
 }
 
 // Linux XP2 RVA 0x221b150
@@ -96,7 +96,7 @@ void Unit::SetPrereqTech(const char* prereqTech) {
 void Unit::SetPromotionClass(const char* promotionClass) {
     if (promotionClass) m_PromotionClass = promotionClass;
     else m_PromotionClass.reset();
-    m_PromotionClassHash = promotionClass ? c6::initialization::MakeHash(promotionClass) : 0;
+    m_PromotionClassHash = promotionClass ? GameCore::Utilities::MakeHash(promotionClass) : 0;
 }
 
 // Linux XP2 RVA 0x221b570
@@ -109,7 +109,7 @@ void Unit::SetPseudoYieldType(const char* pseudoYieldType) {
 void Unit::SetPurchaseYield(const char* purchaseYield) {
     if (purchaseYield) m_PurchaseYield = purchaseYield;
     else m_PurchaseYield.reset();
-    m_PurchaseYieldHash = purchaseYield ? c6::initialization::MakeHash(purchaseYield) : 0;
+    m_PurchaseYieldHash = purchaseYield ? GameCore::Utilities::MakeHash(purchaseYield) : 0;
 }
 
 // Linux XP2 RVA 0x221b660
@@ -127,7 +127,7 @@ void Unit::SetTraitType(const char* traitType) {
 // Linux XP2 RVA 0x221b740
 void Unit::SetUnitType(const char* unitType) {
     m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
+    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
 }
 
 // Linux XP2 RVA 0x2273330

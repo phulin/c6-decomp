@@ -3,19 +3,19 @@
 
 int main() {
     OwnerFixture f;
-    using modifiers::collections::AllianceReference;
-    ev::AllianceObject object(f.objects, {5, -1, 9});
+    using Modifiers::Collections::AllianceReference;
+    GameEffects::Objects::Alliance object(f.objects, {5, -1, 9});
     check(object.GetAlliance() == AllianceReference{-1, 5, 9} &&
-          object.Equal(ev::AllianceObject(f.objects, {-1, 5, 9})) &&
-          !object.Equal(ev::AllianceObject(f.objects, {5, -1, 8})) &&
-          !object.Equal(ev::AllianceObject(f.objects, {5, 0, 9})), "signed pair ordering and alliance type");
-    check(ev::AllianceObject(f.objects, {5, 5, 2}).GetAlliance() == AllianceReference{5, 5, 2}, "tied IDs");
+          object.Equal(GameEffects::Objects::Alliance(f.objects, {-1, 5, 9})) &&
+          !object.Equal(GameEffects::Objects::Alliance(f.objects, {5, -1, 8})) &&
+          !object.Equal(GameEffects::Objects::Alliance(f.objects, {5, 0, 9})), "signed pair ordering and alliance type");
+    check(GameEffects::Objects::Alliance(f.objects, {5, 5, 2}).GetAlliance() == AllianceReference{5, 5, 2}, "tied IDs");
     check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
-    check(object.GetTypeId().bytes.front() == 0xab && !object.Equal(ev::TeamObject(f.objects, 0)) &&
+    check(object.GetTypeId().bytes.front() == 0xab && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
-    check(object.QueryInterface(ev::IAllianceInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IAllianceInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::AllianceInterface*>(&object), "Alliance interface");
-    check(object.QueryInterface(ev::IGameInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::GameInterface*>(&object), "Game interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {

@@ -189,7 +189,7 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
 }
 
 // XP2 pending 0x201cc00
-::c6::FAutoArchive * Factory::CreateContract(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+::FAutoArchive * Factory::CreateContract(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x201cc00: push   r15
     0x201cc02: push   r14
@@ -245,7 +245,7 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
 }
 
 // XP2 pending 0x201ccb0
-bool Factory::DestroyContract(::c6::FAutoArchiveHeader & destroyArchive) {
+bool Factory::DestroyContract(::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x201ccb0: push   rbp
     0x201ccb1: push   r14

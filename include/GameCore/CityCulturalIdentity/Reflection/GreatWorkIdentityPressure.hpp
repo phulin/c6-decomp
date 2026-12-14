@@ -12,7 +12,7 @@ class GreatWorkIdentityPressure {
 public:
     GameCore::Player::CityID kCityID;  // 0x0
     GameCore::PlayerTypes eGreatWorkOwner;  // 0x8
-    c6::FixedPointT<8> xIdentityPressureFromGreatWork;  // 0xc
+    FixedPointT<8> xIdentityPressureFromGreatWork;  // 0xc
 };
 
 } // namespace GameCore::CityCulturalIdentity::Reflection

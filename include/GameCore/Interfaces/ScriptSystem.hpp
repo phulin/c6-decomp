@@ -10,8 +10,8 @@ namespace GameCore::Lua {
 // Owned typed input for unit script requests. Player orders already have
 // their own insertion-ordered TypedVariantVectorMap.
 struct Parameters {
-    std::map<std::uint32_t, c6::player_operations::Value> values;
-    std::map<std::uint32_t, std::vector<c6::NotificationTarget>> components;
+    std::map<std::uint32_t, Simulation::PlayerOperations::Value> values;
+    std::map<std::uint32_t, std::vector<GameCore::Player::ComponentID>> components;
     std::map<std::uint32_t, std::vector<std::string>> strings;
 };
 
@@ -32,7 +32,7 @@ namespace GameCore::Interfaces {
 // each argument list between CreateArgs and DestroyArgs.
 struct IScriptSystemArgs1 {
     virtual void Push(int) = 0;
-    virtual void Push(const c6::player_operations::Parameters&) = 0;
+    virtual void Push(const Simulation::PlayerOperations::Parameters&) = 0;
     virtual void Push(const Lua::Parameters&) = 0;
 };
 

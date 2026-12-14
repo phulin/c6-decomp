@@ -10,18 +10,18 @@ const char* CombatResultsDefenderIsDistrict::GetTypeName() { return "REQUIREMENT
 void CombatResultsDefenderIsDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x25078e0
-CombatResultsDefenderIsDistrict::CombatResultsDefenderIsDistrict(c6::modifiers::events::PlotEvents& data)
+CombatResultsDefenderIsDistrict::CombatResultsDefenderIsDistrict(Simulation::Modifiers::Events::PlotEvents& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x2435060
 CombatResultsDefenderIsDistrict::~CombatResultsDefenderIsDistrict() = default;
 
 // Linux XP2 RVA 0x2377ff0
-bool CombatResultsDefenderIsDistrict::OnInitialize(const c6::requirements::Parameters&) {
-    auto* view = dynamic_cast<c6::modifiers::events::CombatResultsInterface*>(data_.Resolve(GetSubject()).get());
+bool CombatResultsDefenderIsDistrict::OnInitialize(const Simulation::Requirements::Parameters&) {
+    auto* view = dynamic_cast<Simulation::Modifiers::Events::CombatResultsInterface*>(data_.Resolve(GetSubject()).get());
     const auto* results = view ? view->GetCombatResults() : nullptr;
-    SetState(results && results->GetDistrict(c6::ranged_operations::Slot::defender)
-        ? c6::requirements::AlwaysMet : c6::requirements::NeverMet);
+    SetState(results && results->GetDistrict(Simulation::RangedOperations::Slot::defender)
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 

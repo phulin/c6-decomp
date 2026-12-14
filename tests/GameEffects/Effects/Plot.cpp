@@ -5,8 +5,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::plot_yield;
-using namespace c6::plot_effects;
+using namespace Simulation::PlotYield;
+using namespace Simulation::PlotEffects;
 constexpr auto high = std::numeric_limits<Index>::max();
 constexpr auto low = std::numeric_limits<Index>::min();
 
@@ -15,10 +15,10 @@ void check(bool result, const char* label) {
 }
 
 struct Fixture {
-    c6::Map map{5, 5, true, false};
-    Definitions defs{{0, 1, 2, 3, 4, 5}};
-    Rules rules{map, defs};
-    const c6::Map::Plot& center = *map.GetPlot(0, 2);
+    GameCore::Map::IInstance map{5, 5, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    const GameCore::Map::IInstance::Plot& center = *map.GetPlot(0, 2);
     Plot& plot = rules.plots.at(center.index);
     PlotTarget target{&rules, [&] { return center.location; }};
     Player player;
@@ -67,11 +67,11 @@ void properties() {
     check(f.plot.EditDynamicProperties(root_properties) != &root && root.contains(root_properties),
         "mutable keyed accessor always looks up the key");
 
-    AdjustImprovementProperty effect;
+    GameEffects::Effects::AdjustImprovementProperty effect;
     check(effect.Initialize({.amount_q8 = -1, .key = "Directions"})
         && effect.key == directions && effect.amount == -1, "name hash and negative Q8 floor");
     check(!effect.Apply({}) && !effect.Remove({&f.rules})
-        && !effect.Apply({&f.rules, [] { return c6::PlotCoord::Default(); }})
+        && !effect.Apply({&f.rules, [] { return Simulation::PlotCoord::Default(); }})
         && !root.contains(improvement_properties), "rejected targets allocate nothing");
     f.plot.improvement = -1;
     check(effect.Apply(f.target) && instance.GetDirections() == 0xffffffffu,
@@ -88,10 +88,10 @@ void properties() {
 
 void adjacent_grant() {
     Fixture f;
-    GrantImprovementAdjacentYields grant;
+    GameEffects::Effects::GrantImprovementAdjacentYields grant;
     check(grant.Initialize({}) && grant.scaling_factor == 100, "default scaling factor");
     check(!grant.Apply({}) && !grant.Remove({&f.rules})
-        && !grant.Remove({&f.rules, [] { return c6::PlotCoord::Default(); }})
+        && !grant.Remove({&f.rules, [] { return Simulation::PlotCoord::Default(); }})
         && !f.plot.properties, "missing subject and invalid location");
     check(!grant.Apply({&f.rules, f.target.location, [] { return Property{}; }})
         && f.plot.properties && f.plot.GetImprovement().GetProperties().empty(),
@@ -122,7 +122,7 @@ void adjacent_grant() {
     f.defs.improvements[1].appeal_percent = 100;
     std::vector<Index> visited;
     for (Index dir : {0, 3, 5}) f.rules.plots.at(f.index(dir)).improvement = 1;
-    f.rules.unowned_appeal = [&](const c6::Map::Plot& neighbor) {
+    f.rules.unowned_appeal = [&](const GameCore::Map::IInstance::Plot& neighbor) {
         check(f.get(0) == 2, "old grant readable throughout scan");
         visited.push_back(neighbor.index);
         return 0;
@@ -154,19 +154,19 @@ void city_yields() {
     city.ChangeYieldPerFlood(3, 1);
     check(city.GetYieldPerFlood(-7) == low && city.GetYieldPerFlood(0) == 0,
         "invalid flood indices share the mutable fallback");
-    River river{2, {}, {{1, 1, 0}, {4, 1, 1}}};
+    GameCore::Map::River::Instance river{2, {}, {{1, 1, 0}, {4, 1, 1}}};
     f.plot.floodplain_river = &river;
-    AdjustCityYieldPerFlood flood;
+    GameEffects::Effects::AdjustCityYieldPerFlood flood;
     check(flood.Initialize({.amount_q8 = 767, .yield = 1}) && flood.Apply(city)
         && city.GetYieldPerFlood(1) == 2 && f.get(1) == 4, "flood history uses live amount");
     auto& neighbor = f.rules.plots.at(f.index(1));
     neighbor.improvement = 1;
     neighbor.owner = 0;
     neighbor.pillaged = true;
-    AdjustTerrainYieldFromAdjacentImprovements adjacent;
+    GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements adjacent;
     check(adjacent.Initialize({.amount_q8 = 3 * 256, .yield = 1, .terrain = 0, .improvement = 1})
         && adjacent.Apply(city) && f.get(1) == 7, "terrain bonus on a pillaged neighbor");
-    AdjustCityYieldPerTerrainClassCitiesImprovement classes;
+    GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement classes;
     check(classes.Initialize({.amount_q8 = 4 * 256, .yield = 1, .improvement = 0})
         && classes.Apply(city) && f.get(1) == 15, "two terrain classes");
     check(adjacent.Remove(city) && f.get(1) == 12 && flood.Remove(city) && f.get(1) == 8
@@ -212,7 +212,7 @@ void person_resource() {
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, -1, 3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 0, 0);
     check(p.resource_modifiers.size() == 1, "invalid references rejected, zero is stored");
-    AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource effect;
+    GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource effect;
     check(effect.Initialize({.amount_q8 = 3 * 256, .yield = 2, .person_class = 1, .resource = 0})
         && effect.Apply(p) && f.get(2) == 6 && effect.Remove(p) && f.get(2) == 12,
         "resource effect removal passes the same positive amount as application");
@@ -241,19 +241,19 @@ void district_bonuses() {
     Arguments args{.amount_q8 = 5 * 256 + 1, .yield = 2, .terrain = 0, .improvement = 1,
         .tiles_required_q8 = 2 * 256 + 255, .district = 0, .feature = 3};
     args.description = "LOC_ADJACENCY_DESCRIPTION_TEST";
-    DistrictAdjacency district;
+    GameEffects::Effects::DistrictAdjacency district;
     check(district.Initialize(args) && district.Apply(city) && total() == 2
         && city.dynamic_adjacency.back().adjacent_district, "completed district with divisor");
-    RiverAdjacency river;
+    GameEffects::Effects::RiverAdjacency river;
     check(river.Initialize(args) && river.Apply(city) && total() == 7
         && city.dynamic_adjacency.back().tiles_required == 1, "river always uses one tile");
-    TerrainAdjacency terrain;
+    GameEffects::Effects::TerrainAdjacency terrain;
     check(terrain.Initialize(args) && terrain.Apply(city) && total() == 12,
         "two matching terrain tiles");
-    ImprovementAdjacency improvement;
+    GameEffects::Effects::ImprovementAdjacency improvement;
     check(improvement.Initialize(args) && improvement.Apply(city) && total() == 14,
         "one matching improvement");
-    FeatureAdjacency feature;
+    GameEffects::Effects::FeatureAdjacency feature;
     args.amount_q8 = -257;
     check(feature.Initialize(args) && feature.Apply(city) && total() == 13
         && city.dynamic_adjacency.back().amount == -2, "negative Q8 floor precedes division");
@@ -281,14 +281,14 @@ void permissions() {
     city.RemoveCityValidTerrainImprovement(-1, 4);
     check(city.valid_terrains.size() == 1 && city.HasCityValidTerrainImprovement(3, 4)
         && !city.HasCityValidTerrainImprovement(4, 3), "valid terrain guards and key order");
-    AdjustImprovementValidTerrain terrain;
+    GameEffects::Effects::AdjustImprovementValidTerrain terrain;
     check(terrain.Initialize({.terrain = 5, .improvement = 1}) && terrain.Apply(city)
         && city.HasCityValidTerrainImprovement(1, 5), "terrain permission applied");
     city.AddCityValidTerrainImprovement(2, 6);
     check(terrain.Remove(city) && city.valid_terrains.size() == 1, "terrain permission truncates");
     city.RemoveCityValidTerrainImprovement(9, 4);
     check(city.valid_terrains.empty(), "terrain alone matches");
-    AdjustCityAllowedImprovement allowed;
+    GameEffects::Effects::AdjustCityAllowedImprovement allowed;
     city.AddCityAllowedImprovement(-1);
     city.AddCityAllowedImprovement(2);
     city.AddCityAllowedImprovement(3);

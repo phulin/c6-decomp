@@ -12,9 +12,9 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::governors;
-namespace py = c6::plot_yield;
-namespace identity = c6::identity;
+using namespace Simulation::Governors;
+namespace py = Simulation::PlotYield;
+namespace identity = Simulation::Identity;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -43,8 +43,8 @@ Rules definitions() {
     r.governors[7].foreign_major = true;
     r.governors[educator].name = "Pingala";
     r.governors[educator].hash = 3212767829u;
-    r.modifiers = {{librarian, AdjustCityYieldModifier{{science}, {15}}},
-                   {librarian, AdjustCityYieldModifier{{culture}, {15}}}};
+    r.modifiers = {{librarian, GameEffects::Effects::AdjustCityYieldModifier{{science}, {15}}},
+                   {librarian, GameEffects::Effects::AdjustCityYieldModifier{{culture}, {15}}}};
     return r;
 }
 
@@ -84,24 +84,24 @@ void TestGovernorDefinitions() {
 }
 
 struct Fixture {
-    c6::Map map{44, 26, true, false};
-    c6::City capital{1, 0}, town{1, 0}, rival{1, 0}, state{1, 0};
-    identity::CulturalIdentity a{capital, 0, {20, 12}}, b{town, 0, {21, 12}},
+    GameCore::Map::IInstance map{44, 26, true, false};
+    Simulation::City capital{1, 0}, town{1, 0}, rival{1, 0}, state{1, 0};
+    GameCore::City::CulturalIdentity a{capital, 0, {20, 12}}, b{town, 0, {21, 12}},
         c{rival, 1, {22, 12}}, d{state, 2, {23, 12}};
-    identity::Player players[3]{{.id=0, .met={1, 2}}, {.id=1}, {.id=2, .major=false, .minor=true}};
-    const identity::CulturalIdentity* cities[4]{&a, &b, &c, &d};
+    GameCore::Player::CulturalIdentity players[3]{{.id=0, .met={1, 2}}, {.id=1}, {.id=2, .major=false, .minor=true}};
+    const GameCore::City::CulturalIdentity* cities[4]{&a, &b, &c, &d};
     identity::Context w{.map=&map, .alive=players, .cities=cities};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules plots{map, defs};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields plots{map, defs};
     py::Player owner;
-    c6::CityCitizens citizens;
-    c6::CityBuildings buildings;
-    c6::CityBuildQueue queue;
+    GameCore::City::Citizens citizens;
+    GameCore::City::Buildings buildings;
+    GameCore::City::BuildQueue queue;
     py::CityState local{home, 502, &buildings};
-    c6::CityYields yields{capital, citizens, queue, plots, local};
+    Simulation::CityYields yields{capital, citizens, queue, plots, local};
     Site sites[4]{{home.id, a, &yields}, {second.id, b}, {foreign.id, c}, {minor.id, d}};
     Rules r = definitions();
-    Governors m{players[0], w, r, sites};
+    GameCore::Player::Governors m{players[0], w, r, sites};
     std::vector<Hash> order;
     std::vector<Int> payload;
 
@@ -118,7 +118,7 @@ struct Fixture {
         };
         m.events.notify = [&](Hash event, Int, CityID) { order.push_back(event); };
         m.events.update_blocking = [&] { order.push_back(blocking); };
-        m.events.signal = [&](Signal s, const Instance& g, Site* site, Int promotion) {
+        m.events.signal = [&](Signal s, const GameCore::Governor::Instance& g, Site* site, Int promotion) {
             switch (s) {
             case Signal::promoted:
                 check(g.HasPromotion(promotion), "signal sees promotion");
@@ -170,7 +170,7 @@ void TestCapture() {
     };
     checkpoint(0, false, 0, 640, 332);
     check(!m.AppointGovernor(educator), "no points");
-    check(AdjustPlayerGovernorPoints{1}.Apply(m), "title grant effect");
+    check(GameEffects::Effects::AdjustPlayerGovernorPoints{1}.Apply(m), "title grant effect");
     f.expect({blocking, 0x77af5297, blocking, points}, "grant order");
     checkpoint(1, false, 0, 640, 332);
     check(m.CanAppointGovernor(educator) && m.AppointGovernor(educator), "appointment");
@@ -203,22 +203,22 @@ void TestCapture() {
 
 void TestGovernorComponent() {
     Fixture f;
-    c6::components::PlayerManager manager;
+    Simulation::Components::PlayerManager manager;
     auto& owner = manager.roster[0];
-    check(!Governors::Get(manager, 0) && !Governors::Edit(manager, 0), "unregistered manager");
-    Governors::Register(manager, "Governors", [&] { return std::make_unique<GovernorComponent>(f.m); });
+    check(!GameCore::Player::Governors::Get(manager, 0) && !GameCore::Player::Governors::Edit(manager, 0), "unregistered manager");
+    GameCore::Player::Governors::Register(manager, "Governors", [&] { return std::make_unique<GovernorComponent>(f.m); });
     check(manager.governors_index == 0 && manager.entries[0].name == "Governors", "registered index");
     owner.AddComponent(manager.entries[0].create());
-    check(Governors::Get(manager, 0) == &f.m && Governors::Get(manager, owner) == &f.m &&
-          Governors::Get(manager, &owner) == &f.m && !Governors::Get(manager, 1), "read live governor slot");
-    check(Governors::Edit(manager, 0) == &f.m && Governors::Edit(manager, owner) == &f.m &&
-          Governors::Edit(manager, &owner) == &f.m, "edit same slot");
-    Governors::Edit(manager, &owner)->points = 7;
-    check(Governors::Get(manager, 0)->points == 7, "changes visible through const access");
+    check(GameCore::Player::Governors::Get(manager, 0) == &f.m && GameCore::Player::Governors::Get(manager, owner) == &f.m &&
+          GameCore::Player::Governors::Get(manager, &owner) == &f.m && !GameCore::Player::Governors::Get(manager, 1), "read live governor slot");
+    check(GameCore::Player::Governors::Edit(manager, 0) == &f.m && GameCore::Player::Governors::Edit(manager, owner) == &f.m &&
+          GameCore::Player::Governors::Edit(manager, &owner) == &f.m, "edit same slot");
+    GameCore::Player::Governors::Edit(manager, &owner)->points = 7;
+    check(GameCore::Player::Governors::Get(manager, 0)->points == 7, "changes visible through const access");
     owner.EditComponentByIndex(0)->ResetPlayer();
     check(!f.m.points, "player lifecycle reaches live manager");
     owner.Clear();
-    check(!Governors::Get(manager, &owner) && !Governors::Edit(manager, owner), "slot released");
+    check(!GameCore::Player::Governors::Get(manager, &owner) && !GameCore::Player::Governors::Edit(manager, owner), "slot released");
 }
 
 void TestManager() {
@@ -272,7 +272,7 @@ void TestTitles() {
     m.ChangeGovernorPoints(-9);
     check(m.considered && m.points == 0 && f.payload == std::vector<Int>{0, -9}, "nonpositive");
     f.expect({points, points}, "signed reports");
-    check(AdjustPlayerGovernorPoints{2}.Apply(m) && AdjustPlayerGovernorPoints{2}.Remove(m) &&
+    check(GameEffects::Effects::AdjustPlayerGovernorPoints{2}.Apply(m) && GameEffects::Effects::AdjustPlayerGovernorPoints{2}.Remove(m) &&
         m.points == 2 && f.payload == std::vector<Int>{2, -2}, "removing positive grant only reports");
     check(m.AppointmentExpired(false) && !m.AppointmentExpired(true), "human unspent decision");
     m.SetTitleConsidered(true);
@@ -337,7 +337,7 @@ void TestTitles() {
 void TestInstance() {
     Rules rules;
     rules.promotions.resize(3);
-    Instance g(rules);
+    GameCore::Governor::Instance g(rules);
     check(g.GetID() == 0xffffffffu && g.GetOwner() == -1 && g.GetType() == -1 &&
           g.GetName().empty() && g.GetAssignedCityID() == unassigned &&
           !g.IsEstablished() && !g.IsGovernCityState() && !g.CanAssignToMajorCiv() &&
@@ -364,7 +364,7 @@ void TestInstance() {
     g.ChangeAlliancePoints(11);
     g.ChangePreventStructuralDamage(1);
     {
-        Instance copy(g);
+        GameCore::Governor::Instance copy(g);
         check(copy.GetComponentID() == g.GetComponentID() && copy.GetName() == g.GetName() &&
               copy.assigned == home && copy.turns == g.turns && copy.promotions == g.promotions &&
               copy.grievances == g.grievances && copy.GetAlliancePoints() == 11 &&
@@ -398,7 +398,7 @@ void TestAlliance() {
     auto& g = *f.m.Add();
     constexpr auto max = std::numeric_limits<Int>::max();
     g.ChangeAlliancePoints(max);
-    AdjustGovernorAlliancePoints effect;
+    GameEffects::Effects::AdjustGovernorAlliancePoints effect;
     check(effect.Initialize(511) && effect.amount == 1 && effect.Apply(f.m, g) &&
           g.GetAlliancePoints() == std::numeric_limits<Int>::min() &&
           effect.Remove(f.m, g) && g.GetAlliancePoints() == max, "signed alliance point wrapping");
@@ -411,7 +411,7 @@ void TestAlliance() {
 void TestGrievances() {
     Fixture f;
     auto& g = *f.m.Add();
-    AdjustGovernorGrievenceScore effect;
+    GameEffects::Effects::AdjustGovernorGrievenceScore effect;
     check(effect.Initialize(-257, 767) && effect.score == -2 && effect.turns == 2 &&
           effect.Apply(f.m, g), "signed score and turn interval");
     g.AddModifiedGrievancePoints(5, 2);
@@ -447,7 +447,7 @@ void TestGrievances() {
 void TestPrevention() {
     Fixture f;
     auto& g = *f.m.Add();
-    AdjustPreventStructuralDamage enable, disable;
+    GameEffects::Effects::AdjustPreventStructuralDamage enable, disable;
     check(enable.Initialize(true) && enable.prevent && disable.Initialize({}) && !disable.prevent,
           "optional structural protection");
     check(disable.Apply(f.m, g) && !g.GetPreventStructuralDamage() && g.prevent_structural_damage == -1 &&
@@ -555,19 +555,19 @@ void TestAssignmentReasons() {
     auto& visitor = *m.EditGovernor(7);
     check(g.GetOwner() == 0 && g.IsGovernCityState() && !g.CanAssignToMajorCiv() &&
           !visitor.IsGovernCityState() && visitor.CanAssignToMajorCiv(), "assignment permissions");
-    check(g.GetDefinition(f.r) == &f.r.governors[1] && !Instance{}.GetDefinition(f.r) &&
+    check(g.GetDefinition(f.r) == &f.r.governors[1] && !GameCore::Governor::Instance{}.GetDefinition(f.r) &&
           g.GetDefinition(f.r)->GetGovernorTypeHash() == 1001, "governor type and hash");
     check(f.r.FindGovernor(1) == &f.r.governors[1] && f.r.FindGovernor(1001) == &f.r.governors[1] &&
           !f.r.FindGovernor(45), "ordinal first, then hash lookup");
-    Instance by_hash(f.r);
+    GameCore::Governor::Instance by_hash(f.r);
     by_hash.type = 1001;
     check(!by_hash.GetDefinition(f.r) && m.CanAssignGovernor(&by_hash,&f.sites[0]),
           "assignment finds hash even when ordinal lookup fails");
     check(!m.CanEarnPromotion(&by_hash, 7), "promotion requires an ordinal even when assignment accepts a hash");
-    const GovernorCannotAssign block{1001, true};
+    const GameCore::Definition::GovernorCannotAssign block{1001, true};
     check(block.GetGovernorTypeHash() == 1001 && block.IsCannotAssign(), "restriction row");
-    f.r.assignment_rules = {std::nullopt, GovernorCannotAssign{1000,true}, block,
-                            GovernorCannotAssign{1001,false}};
+    f.r.assignment_rules = {std::nullopt, GameCore::Definition::GovernorCannotAssign{1000,true}, block,
+                            GameCore::Definition::GovernorCannotAssign{1001,false}};
     constexpr Hash reason = 0x87150719;
     AssignmentReasons out{{1,"keep"}};
     f.sites[3].revealed = false;
@@ -611,13 +611,13 @@ void TestAssignmentReasons() {
 }
 
 void TestEnvoys() {
-    namespace inf = c6::influence;
+    namespace inf = Simulation::Influence;
     Fixture f;
     auto& m = f.m;
-    c6::diplomacy::DiplomaticRelations relations(3);
-    c6::diplomacy::PlayerDiplomacy diplomacy[3];
-    c6::dismissal_commands::Player levy[3];
-    inf::PlayerInfluence influence[3];
+    GameCore::Game::DiplomaticRelations relations(3);
+    GameCore::Player::Diplomacy diplomacy[3];
+    Simulation::DismissalCommands::Player levy[3];
+    GameCore::Player::Influence influence[3];
     inf::EnvoyOrders orders(relations);
     for (Int i = 0; i < 3; ++i) {
         diplomacy[i].player = i;
@@ -627,7 +627,7 @@ void TestEnvoys() {
             i == 2 ? inf::Kind::minor : inf::Kind::major});
         orders.alive.push_back(i);
     }
-    c6::visibility::Instance sight;
+    GameCore::Map::Player::Visibility::Instance sight;
     sight.Initialize(nullptr, 0, 44, 26, true, false);
     m.visibility = &sight;
     m.envoys = &orders;
@@ -636,7 +636,7 @@ void TestEnvoys() {
     auto& g = *m.EditGovernor(1);
     AssignmentReasons reasons;
     check(!m.CanAssignGovernor(1, minor, &reasons) && reasons.contains(0x87150719), "live visibility");
-    sight.SetGroupRevealed(c6::visibility::combined, f.map.GetPlotIndex(23,12), true);
+    sight.SetGroupRevealed(Simulation::Visibility::combined, f.map.GetPlotIndex(23,12), true);
     check(!m.CanAssignGovernor(1, minor), "live relations supersede static contact");
     relations.SetHasMet(0, 2, 1);
     auto& target = orders.players.at(2);
@@ -648,10 +648,10 @@ void TestEnvoys() {
     check(!m.CanAssignGovernor(1, minor, &reasons) &&
           reasons.at(0x87150719) == "LOC_DIPLOMACY_AT_WAR_WITH_CS", "live war");
     war = -1;
-    GovernorAdjustCityTokensGranted tokens;
-    GovernorAdjustCityTokensGrantedModifier extra;
-    GovernorAdjustCityCopyLuxuriesForImport luxuries;
-    GovernorAdjustCityCopyStrategicsForImport strategics;
+    GameEffects::Effects::GovernorAdjustCityTokensGranted tokens;
+    GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier extra;
+    GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport luxuries;
+    GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport strategics;
     check(tokens.Initialize({}) && !tokens.amount && tokens.Initialize(767) && tokens.amount == 2 &&
           extra.Initialize({}) && !extra.percent && extra.Initialize(50*256+1) && extra.percent == 50 &&
           luxuries.Initialize() && strategics.Initialize(), "influence arguments");
@@ -784,8 +784,8 @@ void TestPressure() {
     check(!visitor.GetIgnoreIdentityPressure() && !q.CanIgnoreIdentityPressureFromPlayer(1),
         "strictly positive ignore counter");
     for (bool once : {false, true}) {
-        AdjustGovernorIdentityPressure both{2, true, true, once};
-        AdjustGovernorIdentityPressure away{3, false, true, once};
+        GameEffects::Effects::AdjustGovernorIdentityPressure both{2, true, true, once};
+        GameEffects::Effects::AdjustGovernorIdentityPressure away{3, false, true, once};
         check(both.Apply(m, g) && away.Apply(m, g) &&
             f.b.GetIdentityPerTurnFromNearbyGovernors(f.w, 0) == 7 * 256 &&
             f.c.GetIdentityPerTurnFromNearbyGovernors(f.w, 0) == 8 * 256, "domestic priority");
@@ -794,13 +794,13 @@ void TestPressure() {
             f.c.GetIdentityPerTurnFromNearbyGovernors(f.w, 0) == 5 * 256, "pressure removal");
     }
     f.order.clear();
-    check(AdjustGovernorIdentityPressure{3}.Apply(m, g), "empty selection succeeds");
+    check(GameEffects::Effects::AdjustGovernorIdentityPressure{3}.Apply(m, g), "empty selection succeeds");
     f.expect({}, "no selection, no reports");
     check(m.PromoteGovernor(0, 1) && f.a.assigned_governor_pressure == 12, "refresh on promotion");
-    GovernorAdjustIdentityPerTitle title{2};
+    GameEffects::Effects::GovernorAdjustIdentityPerTitle title{2};
     check(title.Apply(m, g) && f.a.assigned_governor_pressure == 16 &&
         title.Remove(m, g) && f.a.assigned_governor_pressure == 12, "per-title effect");
-    AdjustIgnoreIdentityPressure enabled{true}, disabled{false};
+    GameEffects::Effects::AdjustIgnoreIdentityPressure enabled{true}, disabled{false};
     check(enabled.Apply(m, g) && disabled.Apply(m, g) && !g.GetIgnoreIdentityPressure() &&
         disabled.Remove(m, g) && g.GetIgnoreIdentityPressure() &&
         enabled.Remove(m, g) && !g.GetIgnoreIdentityPressure(), "signed ignore stack");
@@ -812,12 +812,12 @@ void TestCityEffects() {
     Fixture f;
     auto& m = f.m;
     Site& site = f.sites[0];
-    c6::AmenitySources growth;
+    Simulation::AmenitySources growth;
     site.amenities = &growth;
-    AdjustGovernorIdentityPressure pressure{};
-    GovernorAdjustIdentityPerTitle per_title{};
-    AdjustIgnoreIdentityPressure ignore{};
-    AdjustPlayerGovernorPoints grant{};
+    GameEffects::Effects::AdjustGovernorIdentityPressure pressure{};
+    GameEffects::Effects::GovernorAdjustIdentityPerTitle per_title{};
+    GameEffects::Effects::AdjustIgnoreIdentityPressure ignore{};
+    GameEffects::Effects::AdjustPlayerGovernorPoints grant{};
     check(pressure.Initialize(-1,true,{},true) && pressure.amount == -1 && pressure.domestic &&
           !pressure.foreign && pressure.once_per_city && pressure.Initialize({}, {}, true, {}) &&
           !pressure.amount && !pressure.domestic && pressure.foreign && !pressure.once_per_city,
@@ -826,16 +826,16 @@ void TestCityEffects() {
           per_title.Initialize(-257) && per_title.amount == -2 && per_title.Initialize({}) && !per_title.amount &&
           grant.Initialize({}) && !grant.amount && grant.Initialize(767) && grant.amount == 2,
           "signed Q8 and default arguments");
-    AdjustCityYieldModifier pair;
+    GameEffects::Effects::AdjustCityYieldModifier pair;
     std::vector<Int> types(35,science), values{-257, 511};
     check(pair.Initialize(types,values) && pair.yields.size() == 32 &&
           pair.amounts == std::vector<Int>{-2,1} && pair.Initialize({},types) &&
           pair.yields.empty() && pair.amounts.size() == 32, "separate 32-entry argument buffers");
-    AdjustCityAmenitiesFromGovernors amenities;
+    GameEffects::Effects::AdjustCityAmenitiesFromGovernors amenities;
     check(amenities.Initialize({}) && !amenities.amount && amenities.Initialize(511) &&
           amenities.Apply(m,site) && growth.GetAmenitiesFromGovernors() == 1 &&
           amenities.Remove(m,site) && !growth.GetAmenitiesFromGovernors(), "governor growth source");
-    AdjustCityYieldModifierPerGovernorTitle titles;
+    GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle titles;
     check(titles.Initialize({}, {}) && titles.yield == -1 && !titles.amount_q8 &&
           titles.Initialize(science,-1) && titles.amount_q8 == -256 &&
           titles.Initialize(science,10*256+255) && titles.amount_q8 == 10*256, "integer before Q8");
@@ -867,10 +867,10 @@ void TestModifiers() {
     m.points = 3;
     check(m.AppointGovernor(educator), "setup");
     auto& g = *m.EditGovernor(educator);
-    f.r.modifiers.push_back({librarian + 1, AdjustGovernorIdentityPressure{4, true}});
+    f.r.modifiers.push_back({librarian + 1, GameEffects::Effects::AdjustGovernorIdentityPressure{4, true}});
     m.AssignGovernor(educator, home);
     city.ChangeYieldModifier(m, science, -2);
-    AdjustCityYieldModifier pair{{science, culture}, {3}};
+    GameEffects::Effects::AdjustCityYieldModifier pair{{science, culture}, {3}};
     check(pair.Apply(m, city) && f.yields.effects[science].modifier_percent == 1 &&
         !f.yields.effects[culture].modifier_percent && pair.Remove(m, city), "short amount list");
     m.OnGovernorPromoted(g, librarian);

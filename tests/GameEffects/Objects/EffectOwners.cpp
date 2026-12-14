@@ -23,8 +23,8 @@ void city_level() {
     check(city.max_unit_level == INT32_MAX, "negative delta wraps back");
     city.max_unit_level = 2;
 
-    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
-    std::unique_ptr<modifiers::CityEffect> level =
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    std::unique_ptr<GameEffects::Effects::CityEffect> level =
         std::make_unique<GameEffects::Effects::AdjustUnitMaxLevel>();
     auto& direct = *level;
     check(direct.Initialize(def) && direct.Apply(city) && city.max_unit_level == 2 &&
@@ -35,7 +35,7 @@ void city_level() {
           city.max_unit_level == 0, "arithmetic Q8 shift and unclamped stacking");
 
     init::MinorCivBonuses bonuses;
-    modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    Modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
     auto factory = bindings.Factory(42, "EFFECT_ADJUST_CITY_UNIT_MAX_LEVEL");
     check(factory && factory->validate(def) == 0, "city level factory");
     auto object = f.objects.MakeObject(&city);
@@ -51,10 +51,10 @@ void city_level() {
 }
 
 void promotion_requirement() {
-    using namespace c6::requirements;
+    using namespace Simulation::Requirements;
     OwnerFixture f;
     const auto calls = f.gameplay.calls;
-    test::DefinitionContext catalog;
+    Test::DefinitionContext catalog;
     catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto& rows = const_cast<GameCore::Definition::UnitPromotionCollection&>(
         GameCore::Definitions::GetUnitPromotionDefinitions());
@@ -66,8 +66,8 @@ void promotion_requirement() {
     }
     PlayerPromotions player{f.gameplay, 5, {}, {}};
     bool ready = false, notify = false;
-    UnitExperience xp{f.unit, f.unit.health, player, ready, notify};
-    f.grants.experience = [&](init::StartingUnit& unit) -> UnitExperience& {
+    GameCore::Unit::Experience xp{f.unit, f.unit.health, player, ready, notify};
+    f.grants.experience = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Experience& {
         check(&unit == &f.unit, "experience of subject");
         return xp;
     };
@@ -78,31 +78,31 @@ void promotion_requirement() {
     plots.unit = [&](const Object& object) { return object == subject ? owner.GetUnit() : nullptr; };
     UnitConditions conditions{plots};
     conditions.has_unit = [&](const Object& object) { return object == subject; };
-    modifiers::RequirementSystem system;
-    auto def = std::make_shared<Definition>();
+    GameEffects::RequirementSystem system;
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->id = "REQUIRES_BATTLECRY";
-    def->type = init::MakeHash("REQUIREMENT_UNIT_HAS_PROMOTION");
+    def->type = GameCore::Utilities::MakeHash("REQUIREMENT_UNIT_HAS_PROMOTION");
     def->arguments = {{"UnitPromotionType", "PROMOTION_BATTLECRY"}};
     check(conditions.Register(system, def->type, "REQUIREMENT_UNIT_HAS_PROMOTION"), "promotion factory");
     system.AddRequirementDefinition(def);
     xp.SetPromotion(0);
     auto leaf = system.GetRequirement(context, subject, def->id);
-    check(leaf && leaf->GetState() == NeverMet && !leaf->IsMet(), "different promotion");
+    check(leaf && leaf->GetState() == GameEffects::RequirementState::NeverMet && !leaf->IsMet(), "different promotion");
     leaf->Activate();
     xp.SetPromotion(1);
-    check(!leaf->IsActive() && leaf->GetOnStateChanged().Empty() && leaf->GetState() == NeverMet &&
+    check(!leaf->IsActive() && leaf->GetOnStateChanged().Empty() && leaf->GetState() == GameEffects::RequirementState::NeverMet &&
           system.GetRequirement(context, subject, def->id) == leaf, "constant cached without observers");
     std::weak_ptr<GameEffects::IRequirement> old = leaf;
     leaf.reset();
     check(old.expired(), "no retained promotion listener");
     leaf = system.GetRequirement(context, subject, def->id);
-    check(leaf && leaf->GetState() == AlwaysMet && leaf->IsMet(), "fresh evaluation reads live promotion");
+    check(leaf && leaf->GetState() == GameEffects::RequirementState::AlwaysMet && leaf->IsMet(), "fresh evaluation reads live promotion");
     std::unique_ptr<GameEffects::IRequirement> requirement =
         std::make_unique<GameEffects::Requirements::UnitHasPromotion>(conditions);
     auto& direct = *requirement;
-    auto other = std::make_shared<Definition>(*def);
+    auto other = std::make_shared<GameEffects::SimpleRequirementDefinition>(*def);
     other->inverse = true;
-    check(direct.Initialize({other, context, subject}) && direct.GetState() == NeverMet,
+    check(direct.Initialize({other, context, subject}) && direct.GetState() == GameEffects::RequirementState::NeverMet,
           "inverse applied by constant base");
     other->inverse = false;
     other->arguments = {{"UnitPromotionType", "UNKNOWN"}};
@@ -130,7 +130,7 @@ void player_owners() {
     auto tech = o.MakeTechnology(player, 9);
     check(civic && government && policy && tech && civic != government && government != policy &&
           policy != tech && !o.MakeCivic(player, -1), "distinct subtypes and invalid lookup");
-    auto& owner = dynamic_cast<ev::PlayerObject&>(*civic);
+    auto& owner = dynamic_cast<GameEffects::Objects::Player&>(*civic);
     check(owner.GetPlayer() == player && owner.GetPlayerId() == 0 && owner.subtype == 1 &&
           owner.hash == 0x80000001 && owner.GetTypeId().bytes[0] == 0x36 &&
           civic->GetPrimaryObject() == primary && o.MakeObject(player, 1, owner.hash) == civic,
@@ -144,14 +144,14 @@ void component_owners() {
     OwnerFixture f;
     auto& o = f.objects;
     auto city = o.MakeObject(&f.city);
-    auto& city_owner = dynamic_cast<ev::CityObject&>(*city);
+    auto& city_owner = dynamic_cast<GameEffects::Objects::City&>(*city);
     check(city_owner.GetCityComponentId() == f.city.GetComponentID() &&
           city_owner.GetCity() == &f.city && city_owner.GetPrimaryObject() == city &&
           city == f.city.GetModifierObject() && o.MakeObject(&f.city, 0, 0) == city &&
           !o.MakeObject(&f.city, 1, 3) && city_owner.GetTypeId().bytes[0] == 0x84, "city identity");
     o.rules[{ev::Source::building, 10}] = {333, {}};
     auto building = o.MakeBuilding(&f.district, 10);
-    auto& district = dynamic_cast<ev::DistrictObject&>(*building);
+    auto& district = dynamic_cast<GameEffects::Objects::District&>(*building);
     auto parent = o.MakeObject(&f.district);
     check(district.GetCityComponentId() == f.city.GetComponentID() &&
           district.GetCity() == &f.city && district.GetDistrict() == &f.district &&
@@ -161,9 +161,9 @@ void component_owners() {
     o.rules[{ev::Source::ability, 8}] = {11, {}};
     o.rules[{ev::Source::promotion, 3}] = {11, {}};
     auto ability = o.MakeAbility(&f.unit, 8);
-    auto& owner = dynamic_cast<ev::UnitObject&>(*ability);
+    auto& owner = dynamic_cast<GameEffects::Objects::Unit&>(*ability);
     check(ability == o.MakePromotion(&f.unit, 3) && owner.GetPlayerId() == 0 &&
-          owner.GetUnitComponentId() == unit_lifetime::GetComponentID(f.unit) &&
+          owner.GetUnitComponentId() == UnitLifetime::GetComponentID(f.unit) &&
           owner.GetUnit() == &f.unit && owner.GetPrimaryObject() == unit &&
           unit == o.MakeObject(&f.unit, 0, 0) && owner.GetTypeId().bytes[0] == 0xa3,
           "unit promotion and ability share a subtype");
@@ -177,60 +177,60 @@ void component_owners() {
 }
 
 void player_improvement() {
-    using namespace c6::requirements;
+    using namespace Simulation::Requirements;
     OwnerFixture f;
     auto context = f.objects.MakeObject(&f.game.players[0]);
-    auto subject = std::make_shared<modifiers::ModifierObject>(81);
+    auto subject = std::make_shared<GameEffects::Objects::ModifierObject>(81);
     const std::string types[]{"IMPROVEMENT_FARM", "IMPROVEMENT_MAHAVIHARA"};
     ImprovementConditions data{f.build, types, [&](const Object& object) {
         return object == context ? context : nullptr;
     }};
-    modifiers::RequirementSystem system;
-    auto def = std::make_shared<Definition>();
+    GameEffects::RequirementSystem system;
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->id = "REQUIRES_PLAYER_HAS_MAHAVIHARA";
-    def->type = init::MakeHash(PlayerHasImprovement::GetTypeName().data());
+    def->type = GameCore::Utilities::MakeHash(GameEffects::Requirements::PlayerHasImprovement::GetTypeName().data());
     def->arguments.emplace_back("ImprovementType", "IMPROVEMENT_MAHAVIHARA");
     data.Register(system, def->type);
     system.AddRequirementDefinition(def);
     auto& signals = f.game.GetSignals();
     signals.build = &f.build;
     f.cities.plots[f.p.index].improvement_owner = -1;
-    auto leaf = std::dynamic_pointer_cast<PlayerHasImprovement>(system.GetRequirement(context, subject, def->id));
-    check(leaf && leaf->Test() == NotMet && leaf->OnInitialize({def, context, subject}),
+    auto leaf = std::dynamic_pointer_cast<GameEffects::Requirements::PlayerHasImprovement>(system.GetRequirement(context, subject, def->id));
+    check(leaf && leaf->Test() == GameEffects::RequirementState::NotMet && leaf->OnInitialize({def, context, subject}),
           "registered requirement starts without a Mahavihara and tolerates rebinding");
     int changes = 0;
-    leaf->GetOnStateChanged().Subscribe([&](const auto* source, State old, State current) {
+    leaf->GetOnStateChanged().Subscribe([&](const auto* source, GameEffects::RequirementState old, GameEffects::RequirementState current) {
         check(source == leaf.get() && old != current, "state change notification");
         ++changes;
     });
-    f.build.SetImprovementType(&f.p, builder::Parameters(1));
-    check(leaf->GetState() == Met && changes == 1, "builder dispatches construction");
+    f.build.SetImprovementType(&f.p, GameCore::ImprovementInitializationParameters(1));
+    check(leaf->GetState() == GameEffects::RequirementState::Met && changes == 1, "builder dispatches construction");
     f.tile.pillaged = true;
     signals.improvement_pillaged.Emit(&f.p, 0);
-    check(leaf->GetState() == Met && leaf->Test() == NotMet && changes == 1, "unrelated type ignored");
+    check(leaf->GetState() == GameEffects::RequirementState::Met && leaf->Test() == GameEffects::RequirementState::NotMet && changes == 1, "unrelated type ignored");
     signals.improvement_pillaged.Emit(&f.p, 1);
-    check(leaf->GetState() == NotMet && changes == 2, "pillaged Mahavihara excluded");
+    check(leaf->GetState() == GameEffects::RequirementState::NotMet && changes == 2, "pillaged Mahavihara excluded");
     f.tile.pillaged = false;
     signals.improvement_repaired.Emit(&f.p, 1);
-    check(leaf->GetState() == Met && changes == 3, "repair reevaluates");
+    check(leaf->GetState() == GameEffects::RequirementState::Met && changes == 3, "repair reevaluates");
     f.processor.players[0].valid = false;
-    check(leaf->Test() == NotMet, "context no longer resolves to a player");
+    check(leaf->Test() == GameEffects::RequirementState::NotMet, "context no longer resolves to a player");
     f.processor.players[0].valid = true;
     f.tile.owner = 2;
-    check(leaf->Test() == NotMet, "foreign Mahavihara excluded");
+    check(leaf->Test() == GameEffects::RequirementState::NotMet, "foreign Mahavihara excluded");
     f.tile.owner = 0;
-    f.build.SetImprovementType(&f.p, builder::Parameters(-1));
-    check(leaf->GetState() == Met && leaf->Test() == NotMet, "destruction ignores old type");
+    f.build.SetImprovementType(&f.p, GameCore::ImprovementInitializationParameters(-1));
+    check(leaf->GetState() == GameEffects::RequirementState::Met && leaf->Test() == GameEffects::RequirementState::NotMet, "destruction ignores old type");
     signals.improvement_destroyed.Emit(&f.p, 1, 0, true);
-    check(leaf->GetState() == NotMet && changes == 4, "destruction compares previous owner as type");
+    check(leaf->GetState() == GameEffects::RequirementState::NotMet && changes == 4, "destruction compares previous owner as type");
     f.tile.improvement = 1;
-    leaf->OnImprovementConstructedOrDestroyed(ev::ImprovementReference(f.cities, &f.p, 1, 9));
-    check(leaf->GetState() == Met && changes == 5, "type matches regardless of improvement owner");
+    leaf->OnImprovementConstructedOrDestroyed(GameEffects::ImprovementReference(f.cities, &f.p, 1, 9));
+    check(leaf->GetState() == GameEffects::RequirementState::Met && changes == 5, "type matches regardless of improvement owner");
     def->arguments.clear();
-    check(leaf->OnInitialize({def, context, subject}) && leaf->Test() == NotMet,
+    check(leaf->OnInitialize({def, context, subject}) && leaf->Test() == GameEffects::RequirementState::NotMet,
           "missing type resolves to the no-improvement index");
     f.tile.improvement = -1;
-    check(leaf->Test() == Met, "no-improvement index matches an unimproved owned plot");
+    check(leaf->Test() == GameEffects::RequirementState::Met, "no-improvement index matches an unimproved owned plot");
     leaf.reset();
     check(signals.improvement_constructed.Empty() && signals.improvement_destroyed.Empty() &&
           signals.improvement_pillaged.Empty() && signals.improvement_repaired.Empty() && !f.gameplay.calls,
@@ -240,23 +240,23 @@ void player_improvement() {
 void other_owners() {
     OwnerFixture f;
     auto& o = f.objects;
-    const builder::Parameters type_only(4);
+    const GameCore::ImprovementInitializationParameters type_only(4);
     check(type_only.type == 4 && type_only.owner == -1 && type_only.direction == -1 && !type_only.flag,
           "type-only improvement parameters");
-    ev::ImprovementReference empty;
-    ev::ImprovementReference live(f.cities, &f.p, 4), previous(f.cities, &f.p, 4, 9);
+    GameEffects::ImprovementReference empty;
+    GameEffects::ImprovementReference live(f.cities, &f.p, 4), previous(f.cities, &f.p, 4, 9);
     check(empty.plot == -1 && empty.owner == -1 && empty.type == -1 && empty.city.IsInvalid() &&
           live.city == f.city.GetComponentID() && live.plot == f.p.index && live.owner == 3 &&
           previous.owner == 9 && !(live == previous), "improvement snapshot and explicit owner");
-    check(ev::ImprovementReference::Create(f.cities, &f.p, {4, 9, 1, true}) == live &&
-          ev::ImprovementReference::Create(f.cities, nullptr, type_only).owner == -1,
+    check(GameEffects::ImprovementReference::Create(f.cities, &f.p, {4, 9, 1, true}) == live &&
+          GameEffects::ImprovementReference::Create(f.cities, nullptr, type_only).owner == -1,
           "creation reads live ownership and only takes type from parameters");
-    ev::ImprovementObject a(o, live), b(o, live), c(o, previous);
+    GameEffects::Objects::Improvement a(o, live), b(o, live), c(o, previous);
     check(a.GetCityComponentId() == live.city && a.Equal(b) && !a.Equal(c) && a.GetTypeId().bytes[0] == 0x3a, "improvement identity");
     auto belief = o.MakeObject(4, 3, 2);
     check(belief == o.MakeObject(4, 3, 2) && belief != o.MakeObject(4, 3, 1) &&
           belief->GetTypeId().bytes[0] == 0x4e && !a.Equal(*belief), "belief identity");
-    ev::TeamObject team(o, 9), same(o, 9), different(o, 8);
+    GameEffects::Objects::Team team(o, 9), same(o, 9), different(o, 8);
     check(team.GetTeam() == 9 && !team.IsTemporary() && team.GetTypeId().bytes[0] == 0x69 &&
           team.Equal(same) && !team.Equal(different) && !team.Equal(a), "team identity");
 }
@@ -269,13 +269,13 @@ void live_owners() {
     members = {0};
     f.city.identity.location = f.unit.operations.location = f.p.location;
 
-    ev::PlayerObject player(o, &f.game.players[0], 0, 0);
-    ev::CityObject city(o, &f.city, 0, 0);
-    ev::UnitObject unit(o, &f.unit, 0, 0);
-    ev::DistrictObject district(o, &f.district, 0, 0);
-    ev::TeamObject team(o, 7);
+    GameEffects::Objects::Player player(o, &f.game.players[0], 0, 0);
+    GameEffects::Objects::City city(o, &f.city, 0, 0);
+    GameEffects::Objects::Unit unit(o, &f.unit, 0, 0);
+    GameEffects::Objects::District district(o, &f.district, 0, 0);
+    GameEffects::Objects::Team team(o, 7);
     ev::BeliefReference value{12, {1, 19}};
-    ev::BeliefObject belief(o, value);
+    GameEffects::Objects::Belief belief(o, value);
     value.second = {4, 2};
     check(belief.GetBelief() == ev::BeliefReference{12, {1, 19}} &&
           belief.GetReligion() == ev::ReligionReference{1, 19} &&
@@ -283,11 +283,11 @@ void live_owners() {
 
     auto foreign = f.city.GetComponentID();
     foreign.SetOwner(8);
-    ev::ImprovementReference snapshot(f.cities, foreign, &f.p, 4);
+    GameEffects::ImprovementReference snapshot(f.cities, foreign, &f.p, 4);
     check(snapshot.city == foreign && snapshot.owner == 3 && snapshot.plot == f.p.index &&
           snapshot.type == 4, "explicit city and plot owner");
     snapshot.owner = 0;
-    ev::ImprovementObject improvement(o, snapshot);
+    GameEffects::Objects::Improvement improvement(o, snapshot);
     snapshot.owner = 8;
     check(improvement.GetCityComponentId() == foreign && improvement.GetCity() == &f.city &&
           improvement.EditCity() == &f.city, "city search uses saved improvement owner and city ID");
@@ -307,7 +307,7 @@ void live_owners() {
     owner(improvement);
     owner(team);
 
-    auto plot = [](auto& subject, const Map::Plot* expected) {
+    auto plot = [](auto& subject, const GameCore::Map::IInstance::Plot* expected) {
         check(subject.GetPlot() == expected && subject.GetPlotIndex() == (expected ? expected->index : -1) &&
               subject.GetPlotLocation() == (expected ? expected->location : PlotCoord::Default()), "plot lookup");
     };
@@ -318,8 +318,8 @@ void live_owners() {
     const auto* next = f.map.GetPlot(2, 4);
     f.unit.operations.location = next->location;
     plot(unit, next);
-    ev::ImprovementReference missing(f.cities, foreign, nullptr, 9);
-    ev::ImprovementObject detached(o, missing);
+    GameEffects::ImprovementReference missing(f.cities, foreign, nullptr, 9);
+    GameEffects::Objects::Improvement detached(o, missing);
     check(missing.owner == 8 && missing.city == foreign && missing.type == 9 &&
           !detached.GetCity() && !detached.EditCity(), "null plot falls back to city owner");
     plot(detached, nullptr);
@@ -356,17 +356,17 @@ void live_owners() {
 
 void interface_queries() {
     OwnerFixture f;
-    ev::PlayerObject player(f.objects, &f.game.players[0], 3, 0xfffffffe);
-    ev::DistrictObject district(f.objects, &f.district, 3, 0xfffffffe);
-    ev::UnitObject unit(f.objects, &f.unit, 3, 0xfffffffe);
-    ev::CityObject city(f.objects, &f.city, 3, 0xfffffffe);
-    ev::TeamObject team(f.objects, 7);
-    ev::BeliefObject belief(f.objects, {12, {1, 19}});
-    ev::ImprovementReference snapshot(f.cities, f.city.GetComponentID(), &f.p, 4);
+    GameEffects::Objects::Player player(f.objects, &f.game.players[0], 3, 0xfffffffe);
+    GameEffects::Objects::District district(f.objects, &f.district, 3, 0xfffffffe);
+    GameEffects::Objects::Unit unit(f.objects, &f.unit, 3, 0xfffffffe);
+    GameEffects::Objects::City city(f.objects, &f.city, 3, 0xfffffffe);
+    GameEffects::Objects::Team team(f.objects, 7);
+    GameEffects::Objects::Belief belief(f.objects, {12, {1, 19}});
+    GameEffects::ImprovementReference snapshot(f.cities, f.city.GetComponentID(), &f.p, 4);
     snapshot.owner = 0;
-    ev::ImprovementObject improvement(f.objects, snapshot);
+    GameEffects::Objects::Improvement improvement(f.objects, snapshot);
     auto id = [](std::uint64_t lo, std::uint64_t hi) {
-        return std::bit_cast<modifiers::ObjectTypeId>(std::array{lo, hi});
+        return std::bit_cast<Modifiers::ObjectTypeId>(std::array{lo, hi});
     };
     const auto city_id = id(0x42451e7fde7bb784, 0x64cbf0027251d595);
     const auto district_id = id(0x461ea2693572089e, 0x4b04cdf63e801bbd);
@@ -374,7 +374,7 @@ void interface_queries() {
     const auto plot_id = id(0x43af121db653a88b, 0x849fd3a2ad2e1789);
     const auto team_id = id(0x4f447dba211ebd46, 0x69d500c7e42cd883);
     const auto game_id = id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5);
-    std::vector<const modifiers::ModifierObject*> reports;
+    std::vector<const GameEffects::Objects::ModifierObject*> reports;
     f.objects.unsupported_interface = [&](const auto& object, auto type) {
         check(type == city_id || type == district.GetTypeId(), "unsupported interface ID");
         reports.push_back(&object);
@@ -465,7 +465,7 @@ void interface_queries() {
     check(!player.QueryInterface(city_id, false) && !district.QueryInterface({}, false) && reports.empty(),
           "quiet unsupported queries");
     check(!player.QueryInterface(city_id, true) && !district.QueryInterface(district.GetTypeId(), true) &&
-          reports == std::vector<const modifiers::ModifierObject*>{&player, &district}, "reported queries");
+          reports == std::vector<const GameEffects::Objects::ModifierObject*>{&player, &district}, "reported queries");
 }
 } // namespace
 

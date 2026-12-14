@@ -6,9 +6,9 @@ void CheckAdjustValidFeaturesWonders() {
     OwnerFixture f;
     f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
     ResourceClimate fuel;
-    climate::Manager climate{fuel, &f.yields};
-    modifiers::WorldBindings bindings{f.b, climate};
-    auto def = std::make_shared<modifiers::SimpleModifierDefinition>();
+    GameCore::Game::Climate::Manager climate{fuel, &f.yields};
+    Simulation::Modifiers::WorldBindings bindings{f.b, climate};
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     GameEffects::Effects::AdjustValidFeaturesWonders effect(bindings);
     f.defs.features[0].name = "FEATURE_FOREST";
     f.defs.features[0].collection_index = 2;

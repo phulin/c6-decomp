@@ -27,15 +27,15 @@ bool PlayerDiscoverHero::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x24f8150
-PlayerDiscoverHero::PlayerDiscoverHero(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+PlayerDiscoverHero::PlayerDiscoverHero(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x2434c80
 PlayerDiscoverHero::~PlayerDiscoverHero() = default;
 
 // Linux XP2 RVA 0x23705e0
-bool PlayerDiscoverHero::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool PlayerDiscoverHero::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     m_eHeroClassType = static_cast<GameCore::HeroClassTypes>(
         args.GetDefinitionIndex("HeroClassType", data_.hero_classes, UINT32_MAX));
     m_bRandomHero = args.GetBooleanValue("RandomHero", true);

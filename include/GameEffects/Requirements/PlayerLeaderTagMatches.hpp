@@ -3,7 +3,7 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::requirements { struct Scenario; }
+namespace Simulation::Requirements { struct Scenario; }
 
 namespace GameEffects::Requirements {
 
@@ -11,11 +11,11 @@ class PlayerLeaderTagMatches : public GameEffects::Requirements::ConstRequiremen
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit PlayerLeaderTagMatches(c6::requirements::Scenario&);
+    explicit PlayerLeaderTagMatches(Simulation::Requirements::Scenario&);
     ~PlayerLeaderTagMatches() override;
-    bool OnInitialize(const c6::requirements::Parameters&) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 private:
-    c6::requirements::Scenario& data_;
+    Simulation::Requirements::Scenario& data_;
 };
 
 } // namespace GameEffects::Requirements

@@ -6,7 +6,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2461720
-OwnerUnit::OwnerUnit(c6::modifiers::collections::Roster& data)
+OwnerUnit::OwnerUnit(Simulation::Modifiers::Collections::Roster& data)
     : RosterCollection(data) {}
 
 // Linux XP2 RVA 0x2430dc0
@@ -23,7 +23,7 @@ void OwnerUnit::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x2340e70
-bool OwnerUnit::GetItems(c6::modifiers::Objects& items) {
+bool OwnerUnit::GetItems(Simulation::Modifiers::Objects& items) {
     if (!m_Object) return false;
     items.reserve(1);
     items.push_back(m_Object);
@@ -32,7 +32,7 @@ bool OwnerUnit::GetItems(c6::modifiers::Objects& items) {
 
 // Linux XP2 RVA 0x2340ed0
 bool OwnerUnit::OnInitialize() {
-    const auto* owner = dynamic_cast<const c6::modifiers::events::UnitInterface*>(GetOwner().get());
+    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::UnitInterface*>(GetOwner().get());
     if (!owner || !data_.team_objects) return false;
     m_Object = data_.team_objects->MakeObject(owner->GetUnit());
     return bool(m_Object);

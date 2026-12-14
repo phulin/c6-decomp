@@ -12,8 +12,8 @@ const char* AdjustDisablePatronage::GetTypeName() { return "EFFECT_ADJUST_DISABL
 void AdjustDisablePatronage::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23a4830
-bool AdjustDisablePatronage::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustDisablePatronage::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_bDisable = args.GetBooleanValue("Disable", false);
     m_Yield = GameCore::YieldTypes(args.GetYieldIndex("YieldType", data_.yield_types, -1));
@@ -47,7 +47,7 @@ bool AdjustDisablePatronage::SupportsRemove() const {
 AdjustDisablePatronage::~AdjustDisablePatronage() = default;
 
 // Linux XP2 RVA 0x25813d0
-AdjustDisablePatronage::AdjustDisablePatronage(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustDisablePatronage::AdjustDisablePatronage(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

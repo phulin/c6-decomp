@@ -5,12 +5,12 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 
 namespace GameCore::Unit::Operations {
-namespace ops = c6::skip_turn;
-using c6::builder::Hash;
-using c6::builder::Id;
+namespace ops = Simulation::SkipTurn;
+using Simulation::Builder::Hash;
+using Simulation::Builder::Id;
 
 // Linux XP2 RVA 0x2da8ad0
-bool RemoveFeature::Register(c6::unit_operations::Registry& registry, World& world) {
+bool RemoveFeature::Register(Simulation::UnitOperations::Registry& registry, World& world) {
     return registry.Register(Create(world));
 }
 
@@ -25,13 +25,13 @@ Id RemoveFeature::GetOperationType(const ops::Context& context) {
 }
 
 // Linux XP2 RVA 0x2da8b70
-RemoveFeature::RemoveFeature(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+RemoveFeature::RemoveFeature(World& world) : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2da8ba0
-bool RemoveFeature::CanStart(const ops::Manager& manager, const ops::Operation&,
-                             std::optional<c6::PlotCoord> location, bool visible_only) const {
+bool RemoveFeature::CanStart(const GameCore::Unit::Operations::Manager& manager, const ops::Operation&,
+                             std::optional<Simulation::PlotCoord> location, bool visible_only) const {
     const auto& unit = world.Actor(manager);
-    if (c6::builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove() || unit.IsGreatPerson()) return false;
+    if (Simulation::Builder::GetBuildCharges(unit) <= 0 || !manager.unit.CanMove() || unit.IsGreatPerson()) return false;
     const auto& rules = world.build.yields;
     const auto* p = location ? rules.map.GetPlot(*location) : nullptr;
     if (!p || rules.plots.at(p->index).owner != unit.owner) return false;
@@ -59,7 +59,7 @@ Id RemoveFeature::ObtainYield(Id player, Id feature, const StartingUnit& unit) c
 
 // Both handlers send the old feature again after terrain removal. A listener
 // can change the added flag before the virtual yield calculation.
-Id RemoveFeature::ClearAndAward(ops::Manager& manager, StartingUnit& unit, Id feature) const {
+Id RemoveFeature::ClearAndAward(GameCore::Unit::Operations::Manager& manager, StartingUnit& unit, Id feature) const {
     manager.Send({ops::EventType::started, hash, 0});
     world.ClearFeature(world.Location(unit));
     world.build.game.grants.game.GetSignals().feature_removed.Emit(&world.Location(unit), feature);
@@ -72,7 +72,7 @@ Id RemoveFeature::ClearAndAward(ops::Manager& manager, StartingUnit& unit, Id fe
 }
 
 // Linux XP2 RVA 0x2da8c30
-void RemoveFeature::Start(ops::Manager& manager, const Node&, ops::StartData& data) const {
+void RemoveFeature::Start(GameCore::Unit::Operations::Manager& manager, const Node&, ops::StartData& data) const {
     auto& unit = world.Actor(manager);
     const Id feature = world.build.yields.plots.at(world.Location(unit).index).feature;
     if (feature == -1) return;

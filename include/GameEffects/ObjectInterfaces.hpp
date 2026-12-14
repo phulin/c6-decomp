@@ -2,12 +2,12 @@
 
 #include "GameCore/Map/IInstance.hpp"
 
-namespace c6::initialization { struct Initializer; }
+namespace Simulation::Initialization { struct Initializer; }
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
 struct Objects;
-using Game = initialization::Initializer;
+using Game = Initialization::Initializer;
 
 struct ObjectInterface {
 protected:
@@ -20,9 +20,9 @@ struct GameInterface : ObjectInterface {
 };
 
 struct PlotInterface : ObjectInterface {
-    virtual const Map::Plot* GetPlot() const = 0;
+    virtual const GameCore::Map::IInstance::Plot* GetPlot() const = 0;
     virtual std::int32_t GetPlotIndex() const = 0;
     virtual PlotCoord GetPlotLocation() const = 0;
 };
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

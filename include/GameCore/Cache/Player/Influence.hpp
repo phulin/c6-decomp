@@ -19,8 +19,8 @@ public:
     void Update(const GameCore::Cache::PlayerInfluence::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     bool CanGiveInfluence() const;
     bool CanGiveTokensToPlayer(GameCore::PlayerTypes eToPlayer) const;
-    c6::FixedPointT<8> GetPointsEarned() const;
-    c6::FixedPointT<8> GetPointsPerTurn() const;
+    FixedPointT<8> GetPointsEarned() const;
+    FixedPointT<8> GetPointsPerTurn() const;
     int GetPointsThreshold() const;
     int GetTokensPerThreshold() const;
     int GetTokensToGive() const;

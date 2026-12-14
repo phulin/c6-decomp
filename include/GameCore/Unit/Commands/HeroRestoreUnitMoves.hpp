@@ -7,13 +7,13 @@ namespace GameCore::Unit::Commands {
 
 class HeroRestoreUnitMoves : public GameCore::Unit::Commands::HeroBaseHandler {
 public:
-    static void Register(c6::unit_commands::Manager& registry, HeroCommands& state);
+    static void Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state);
     static std::unique_ptr<HeroRestoreUnitMoves> Create(HeroCommands& state);
     explicit HeroRestoreUnitMoves(HeroCommands& state);
     bool CanStart(const Actor& actor, const Command& command, bool preview, Values* results) override;
     bool PlotHasValidTarget(const Actor& actor, const HeroPlot& plot) const;
     void Start(Actor& actor, const Command& command) override;
-    std::shared_ptr<c6::unit_commands::Parameters> MakeParameters() const override;
+    std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const override;
     // XP2 declaration 0x2d89bb0
     static bool MakeRequests(const GameCore::PlotCoord & kLocation, GameCore::Unit::Commands::Request * pRequest);
     // XP2 declaration 0x2d89d60

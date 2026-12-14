@@ -9,395 +9,414 @@
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameCore/Player/Resources.hpp"
 
-namespace c6 { struct BarbarianTribe; }
-namespace c6::deals { struct Instance; struct Item; }
-namespace c6::random_events { struct DamageByPlayer; }
-namespace c6::found_city { struct Record; }
-namespace c6::congress { struct Manager; struct Resolution; }
-namespace c6::village { struct Plot; struct GoodyHut; struct SubType; }
-namespace c6::builder { struct World; struct Parameters; struct Routes; }
-namespace c6::ranged_operations { struct Results; }
-namespace c6::harvest { struct World; }
-namespace c6::unit_pillage { struct World; }
-namespace c6::governors { struct Instance; struct Governors; struct Site; }
-namespace c6::influence { struct EnvoyOrders; }
-namespace c6::trade { struct Manager; struct CityTrade; }
+namespace GameCore::Barbarian { struct Instance; }
+namespace GameCore::Diplomacy::Deal { struct Instance; }
+namespace GameCore::Diplomacy::Deal::Item { struct Instance; }
+namespace GameCore::Game { struct PlayerRandomDamageArray; }
+namespace GameCore::City { struct Instance; }
 
-namespace c6::initialization {
+namespace GameCore::Congress {
 
-struct StartingUnit;
+struct Manager;
+
+struct Resolution;
+
+} // namespace GameCore::Congress
+
+namespace Simulation::Village { struct Plot; }
+namespace GameCore::Player { struct Goody_Hut; }
+namespace Simulation::Village { struct SubType; }
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace GameCore { struct ImprovementInitializationParameters; }
+namespace GameCore::Map::Route { struct Builder; }
+namespace GameCore::Combat { struct Results; }
+namespace Simulation::Harvest { struct World; }
+namespace Simulation::UnitPillage { struct World; }
+namespace GameCore::Governor { struct Instance; }
+namespace GameCore::Player { struct Governors; }
+namespace Simulation::Governors { struct Site; }
+namespace Simulation::Influence { struct EnvoyOrders; }
+namespace GameCore::Trade { struct Manager; }
+namespace GameCore::City { struct Trade; }
+namespace GameCore::Unit { struct Instance; }
+
+namespace GameCore::Game {
 
 // Shared by the producers and all players in one game. Player IDs refer to
 // the live manager slots. Callees needing the original object use it directly.
-struct GameSignals {
-    GameSignals();
-    using Plot = Map::Plot;
-    using City = found_city::Record;
-    template<class... Args> using Signal = requirements::Signal<Args...>;
+struct Signals {
+    Signals();
+    using Plot = GameCore::Map::IInstance::Plot;
+    using City = GameCore::City::Instance;
+    template<class... Args> using Signal = Simulation::Requirements::Signal<Args...>;
     // XP2 declaration order. Existing producers use resolved IDs or local
     // objects for some payloads. Unbound channels start with no listeners.
-    Signal<const Player*, Id, Id, Id> anarchy_begins;
-    Signal<const StartingUnit*, const Plot*, Id> artifact_extracted;
-    Signal<BarbarianTribe*> barbarian_tribe_created;
-    Signal<BarbarianTribe*> barbarian_tribe_destroyed;
-    Signal<Id, const City*> barbarian_spotted_city;
-    Signal<Id, const City*> barbarian_raid_started;
-    Signal<Id, const City*> barbarian_invasion_started;
-    Signal<Id, const City*> barbarian_attack_at_city;
-    Signal<StartingUnit*> unit_enter_barbarian_camp;
-    Signal<BarbarianTribe*, Id> barbarian_tribe_conversion_points_changed;
-    Signal<BarbarianTribe*, Id> barbarian_tribe_converted_to_civ;
-    Signal<BarbarianTribe*, Id> barbarian_tribe_claimed_unique_unit;
-    Signal<BarbarianTribe*, Id> barbarian_tribe_stole_tech;
-    Signal<BarbarianTribe*, Id> barbarian_tribe_raided;
-    Signal<BarbarianTribe*, Id, Id> barbarian_tribe_hired;
-    Signal<BarbarianTribe*, Id> barbarian_tribe_bribed;
-    Signal<BarbarianTribe*, Id> barbarian_tribe_bribe_expired;
-    Signal<BarbarianTribe*, StartingUnit*, Id> barbarian_tribe_unit_ransomed;
-    Signal<BarbarianTribe*, Id, Id> barbarian_tribe_incited;
-    Signal<Id, Id, Id> belief_added_to_religion;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> anarchy_begins;
+    Signal<const GameCore::Unit::Instance*, const Plot*, Simulation::Initialization::Id> artifact_extracted;
+    Signal<GameCore::Barbarian::Instance*> barbarian_tribe_created;
+    Signal<GameCore::Barbarian::Instance*> barbarian_tribe_destroyed;
+    Signal<Simulation::Initialization::Id, const City*> barbarian_spotted_city;
+    Signal<Simulation::Initialization::Id, const City*> barbarian_raid_started;
+    Signal<Simulation::Initialization::Id, const City*> barbarian_invasion_started;
+    Signal<Simulation::Initialization::Id, const City*> barbarian_attack_at_city;
+    Signal<GameCore::Unit::Instance*> unit_enter_barbarian_camp;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id> barbarian_tribe_conversion_points_changed;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id> barbarian_tribe_converted_to_civ;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id> barbarian_tribe_claimed_unique_unit;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id> barbarian_tribe_stole_tech;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id> barbarian_tribe_raided;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id> barbarian_tribe_hired;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id> barbarian_tribe_bribed;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id> barbarian_tribe_bribe_expired;
+    Signal<GameCore::Barbarian::Instance*, GameCore::Unit::Instance*, Simulation::Initialization::Id> barbarian_tribe_unit_ransomed;
+    Signal<GameCore::Barbarian::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id> barbarian_tribe_incited;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> belief_added_to_religion;
 
-    Signal<Id, Id, Id> belief_added_to_pantheon;
-    Signal<City*, Id, Id, bool> building_constructed;
-    Signal<City*, Id, Id, bool> building_destroyed;
-    Signal<const City*, Id, bool> building_pillage_changed;
-    Signal<City*, Id> building_themed;
-    Signal<const StartingUnit*, const StartingUnit*> captured_unit_coastal_raid;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> belief_added_to_pantheon;
+    Signal<City*, Simulation::Initialization::Id, Simulation::Initialization::Id, bool> building_constructed;
+    Signal<City*, Simulation::Initialization::Id, Simulation::Initialization::Id, bool> building_destroyed;
+    Signal<const City*, Simulation::Initialization::Id, bool> building_pillage_changed;
+    Signal<City*, Simulation::Initialization::Id> building_themed;
+    Signal<const GameCore::Unit::Instance*, const GameCore::Unit::Instance*> captured_unit_coastal_raid;
     Signal<City*> city_besieged;
     Signal<City*, bool> city_built;
-    Signal<City*, Id> city_founded_new_continent;
-    Signal<Id, const City*, const StartingUnit*> pre_city_conquered;
-    Signal<Id, const City*> city_conquered;
+    Signal<City*, Simulation::Initialization::Id> city_founded_new_continent;
+    Signal<Simulation::Initialization::Id, const City*, const GameCore::Unit::Instance*> pre_city_conquered;
+    Signal<Simulation::Initialization::Id, const City*> city_conquered;
     Signal<const City*> city_destroyed;
-    Signal<Id, const City*> city_liberated;
-    Signal<Id, const City*> city_loyalty_changed;
-    Signal<Id, const City*> city_loyalty_changed_pre_transfer;
+    Signal<Simulation::Initialization::Id, const City*> city_liberated;
+    Signal<Simulation::Initialization::Id, const City*> city_loyalty_changed;
+    Signal<Simulation::Initialization::Id, const City*> city_loyalty_changed_pre_transfer;
     Signal<City*> city_loyalty_score_changed;
-    Signal<Id, const City*> city_occupied;
-    Signal<Id, const City*> last_occupied;
-    Signal<const City*, Id> city_population_changed;
-    Signal<Id, const City*> city_razed;
+    Signal<Simulation::Initialization::Id, const City*> city_occupied;
+    Signal<Simulation::Initialization::Id, const City*> last_occupied;
+    Signal<const City*, Simulation::Initialization::Id> city_population_changed;
+    Signal<Simulation::Initialization::Id, const City*> city_razed;
 
-    Signal<const City*, Id, Hash> city_transferred;
-    Signal<Id, const City*> city_ceded;
-    Signal<Id, const City*> city_returned;
+    Signal<const City*, Simulation::Initialization::Id, Simulation::Initialization::Hash> city_transferred;
+    Signal<Simulation::Initialization::Id, const City*> city_ceded;
+    Signal<Simulation::Initialization::Id, const City*> city_returned;
     Signal<const City*> capital_city_changed;
-    Signal<City*, Id, Id> city_changes_pantheon;
-    Signal<City*, Id, Id> city_changes_religion;
+    Signal<City*, Simulation::Initialization::Id, Simulation::Initialization::Id> city_changes_pantheon;
+    Signal<City*, Simulation::Initialization::Id, Simulation::Initialization::Id> city_changes_religion;
     Signal<const City*, bool> city_power_changed;
-    Signal<const City*, Id> city_power_generated_from_resource;
+    Signal<const City*, Simulation::Initialization::Id> city_power_generated_from_resource;
     Signal<City*> city_lost_to_dark_age;
-    Signal<Id, Id> civic_culturevated;
-    Signal<Player*, Id> civic_boost_triggered;
-    Signal<const ranged_operations::Results&> combat_occurred;
-    Signal<StartingUnit*, const Plot*, Player&> contamination_cleared;
-    Signal<Id, Id, bool> diplomatic_vp_changed;
-    Signal<Id, const City*> disloyal_city_kept;
-    Signal<DistrictWork*, bool> district_constructed;
-    Signal<const DistrictWork*> district_pillaged;
-    Signal<const DistrictWork*> district_repaired;
-    Signal<const DistrictWork*> district_destroyed;
-    Signal<const Player*, const Player*, Id, const deals::Instance&> deal_offered;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> civic_culturevated;
+    Signal<GameCore::Player::Instance*, Simulation::Initialization::Id> civic_boost_triggered;
+    Signal<const GameCore::Combat::Results&> combat_occurred;
+    Signal<GameCore::Unit::Instance*, const Plot*, GameCore::Player::Instance&> contamination_cleared;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, bool> diplomatic_vp_changed;
+    Signal<Simulation::Initialization::Id, const City*> disloyal_city_kept;
+    Signal<Simulation::DistrictWork*, bool> district_constructed;
+    Signal<const Simulation::DistrictWork*> district_pillaged;
+    Signal<const Simulation::DistrictWork*> district_repaired;
+    Signal<const Simulation::DistrictWork*> district_destroyed;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*, Simulation::Initialization::Id, const GameCore::Diplomacy::Deal::Instance&> deal_offered;
 
-    Signal<Id, Id, const deals::Instance&> deal_enacted;
-    Signal<Id, Id, const deals::Item&> deal_item_expired;
-    Signal<Id, Id, const deals::Item&> deal_item_reneged;
-    Signal<Id, Id> encounter_unit;
-    Signal<Id, Id> faith_earned;
-    Signal<Id, Id, Id> check_new_faith_purchases;
-    Signal<const Plot*, Id> feature_placed;
-    Signal<const Plot*, Id> feature_removed;
-    Signal<Id, Id> find_new_continent;
-    Signal<Id, Id, PlotCoord> find_wonder;
-    Signal<const StartingUnit*, Id> unit_find_new_continent;
-    Signal<const StartingUnit*, Id, PlotCoord> unit_find_wonder;
-    Signal<Id, Id> game_era_changed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, const GameCore::Diplomacy::Deal::Instance&> deal_enacted;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, const GameCore::Diplomacy::Deal::Item::Instance&> deal_item_expired;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, const GameCore::Diplomacy::Deal::Item::Instance&> deal_item_reneged;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> encounter_unit;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> faith_earned;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> check_new_faith_purchases;
+    Signal<const Plot*, Simulation::Initialization::Id> feature_placed;
+    Signal<const Plot*, Simulation::Initialization::Id> feature_removed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> find_new_continent;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::PlotCoord> find_wonder;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_find_new_continent;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id, Simulation::PlotCoord> unit_find_wonder;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> game_era_changed;
     Signal<> game_resumed;
     Signal<> game_started;
-    Signal<Hash> turn_started;
-    Signal<Hash, Hash> turn_phase_started;
-    Signal<Hash> turn_phase_ended;
-    Signal<Hash> turn_ended;
-    Signal<Id, Id> government_enacted;
+    Signal<Simulation::Initialization::Hash> turn_started;
+    Signal<Simulation::Initialization::Hash, Simulation::Initialization::Hash> turn_phase_started;
+    Signal<Simulation::Initialization::Hash> turn_phase_ended;
+    Signal<Simulation::Initialization::Hash> turn_ended;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> government_enacted;
 
-    Signal<Id, Id> government_retracted;
-    Signal<great_people::GreatPeoplePoints*, Id, Id, Id> great_person_points;
-    Signal<StartingUnit*, Id, Id, Id> great_person_created;
-    Signal<const StartingUnit*, Id> great_person_activated;
-    Signal<const Player&, Id, Id> import_resource;
-    Signal<const Plot*, const builder::Parameters&> improvement_constructed;
-    Signal<const Plot*, Id> improvement_pillaged;
-    Signal<const Plot*, Id> improvement_repaired;
-    Signal<const Plot*, Id, Id, bool> improvement_destroyed;
-    Signal<Id, const StartingUnit*> improvement_destroyed_by_unit;
-    Signal<Id, Id> inquisition_launched;
-    Signal<Id, PlotCoord> park_constructed;
-    Signal<Id, PlotCoord> national_park_destroyed;
-    Signal<Id, Id> new_majority_religion;
-    Signal<const StartingUnit*, Id, Id, Id, Id> unit_pillaged;
-    Signal<Player*> player_initialized;
-    Signal<Id> player_destroyed;
-    Signal<const Player*> player_revived;
-    Signal<const Player*, Id> player_introduced;
-    Signal<const Player*, Id, Id> player_agenda_added;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> government_retracted;
+    Signal<GameCore::Player::GreatPeoplePoints*, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> great_person_points;
+    Signal<GameCore::Unit::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> great_person_created;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> great_person_activated;
+    Signal<const GameCore::Player::Instance&, Simulation::Initialization::Id, Simulation::Initialization::Id> import_resource;
+    Signal<const Plot*, const GameCore::ImprovementInitializationParameters&> improvement_constructed;
+    Signal<const Plot*, Simulation::Initialization::Id> improvement_pillaged;
+    Signal<const Plot*, Simulation::Initialization::Id> improvement_repaired;
+    Signal<const Plot*, Simulation::Initialization::Id, Simulation::Initialization::Id, bool> improvement_destroyed;
+    Signal<Simulation::Initialization::Id, const GameCore::Unit::Instance*> improvement_destroyed_by_unit;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> inquisition_launched;
+    Signal<Simulation::Initialization::Id, Simulation::PlotCoord> park_constructed;
+    Signal<Simulation::Initialization::Id, Simulation::PlotCoord> national_park_destroyed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> new_majority_religion;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> unit_pillaged;
+    Signal<GameCore::Player::Instance*> player_initialized;
+    Signal<Simulation::Initialization::Id> player_destroyed;
+    Signal<const GameCore::Player::Instance*> player_revived;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id> player_introduced;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id> player_agenda_added;
 
-    Signal<const Player*, Hash, Id> player_property_changed;
-    Signal<Id, Id, Id> player_era_changed;
-    Signal<Id> player_turn_start;
-    Signal<Player*> player_turn_ended;
-    Signal<Player*> player_new_turn_phase_started;
-    Signal<Player*> player_turn_initialization_complete;
-    Signal<Id, Id> player_treasury_changed;
-    Signal<Id, bool> player_dark_age_changed;
-    Signal<Id, bool> player_golden_age_changed;
-    Signal<Id, Id> commemoration_begun;
-    Signal<Id, Id> commemoration_ended;
-    Signal<Id, Id, Id, Id> pride_moment_complimented;
-    Signal<Id, Hash, Id> moment_recorded;
-    Signal<Id, Id, Id> emergency_available;
-    Signal<Id, Id, Id> emergency_started;
-    Signal<Id, Id, Id> emergency_ended;
-    Signal<Id, Id, Id> emergency_rejected;
-    Signal<Id, Id, Id> emergency_member_killed;
-    Signal<congress::Manager&> world_congress_normal_stage_this_phase;
-    Signal<congress::Manager&> world_congress_special_stage_this_phase;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Hash, Simulation::Initialization::Id> player_property_changed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> player_era_changed;
+    Signal<Simulation::Initialization::Id> player_turn_start;
+    Signal<GameCore::Player::Instance*> player_turn_ended;
+    Signal<GameCore::Player::Instance*> player_new_turn_phase_started;
+    Signal<GameCore::Player::Instance*> player_turn_initialization_complete;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> player_treasury_changed;
+    Signal<Simulation::Initialization::Id, bool> player_dark_age_changed;
+    Signal<Simulation::Initialization::Id, bool> player_golden_age_changed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> commemoration_begun;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> commemoration_ended;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> pride_moment_complimented;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Hash, Simulation::Initialization::Id> moment_recorded;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> emergency_available;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> emergency_started;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> emergency_ended;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> emergency_rejected;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> emergency_member_killed;
+    Signal<GameCore::Congress::Manager&> world_congress_normal_stage_this_phase;
+    Signal<GameCore::Congress::Manager&> world_congress_special_stage_this_phase;
 
-    Signal<congress::Manager&> world_congress_ready_for_stage1;
-    Signal<congress::Manager&> world_congress_ready_for_stage2;
-    Signal<congress::Manager&> world_congress_ready_for_stage3;
-    Signal<congress::Manager&, const congress::Resolution&, Id> resolution_bid_successful;
-    Signal<congress::Manager&, const congress::Resolution&> resolution_vote_successful;
-    Signal<congress::Manager&, const congress::Resolution&, Id> world_congress_resolution_apply;
-    Signal<Id, Id, Id> river_flood_mitigated;
-    Signal<WorkerCityID, Id> coastal_flood_mitigated;
-    Signal<Id, Id> team_victorious;
-    Signal<Id, Id> player_defeated;
-    Signal<Id, const random_events::DamageByPlayer&> random_event_damage;
-    Signal<Id, Id, Hash, Hash, Hash> player_hit_by_random_event;
-    Signal<Id> random_event_sea_level;
-    Signal<Id, Id> players_met;
-    Signal<Id, Id, Id, Id, bool> gave_influence_token;
-    Signal<Player*, bool> player_suzerain_unique_bonus_disable_changed;
-    Signal<Id, Id, Hash, bool> war_declared;
-    Signal<Id, Id> peace_declared;
-    Signal<const Player*, const Player*> player_denounced;
-    Signal<const Player*, const Player*> denounce_ended;
+    Signal<GameCore::Congress::Manager&> world_congress_ready_for_stage1;
+    Signal<GameCore::Congress::Manager&> world_congress_ready_for_stage2;
+    Signal<GameCore::Congress::Manager&> world_congress_ready_for_stage3;
+    Signal<GameCore::Congress::Manager&, const GameCore::Congress::Resolution&, Simulation::Initialization::Id> resolution_bid_successful;
+    Signal<GameCore::Congress::Manager&, const GameCore::Congress::Resolution&> resolution_vote_successful;
+    Signal<GameCore::Congress::Manager&, const GameCore::Congress::Resolution&, Simulation::Initialization::Id> world_congress_resolution_apply;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> river_flood_mitigated;
+    Signal<Simulation::WorkerCityID, Simulation::Initialization::Id> coastal_flood_mitigated;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> team_victorious;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> player_defeated;
+    Signal<Simulation::Initialization::Id, const PlayerRandomDamageArray&> random_event_damage;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Hash, Simulation::Initialization::Hash, Simulation::Initialization::Hash> player_hit_by_random_event;
+    Signal<Simulation::Initialization::Id> random_event_sea_level;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> players_met;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id, bool> gave_influence_token;
+    Signal<GameCore::Player::Instance*, bool> player_suzerain_unique_bonus_disable_changed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Hash, bool> war_declared;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> peace_declared;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> player_denounced;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> denounce_ended;
 
-    Signal<Player*, Player*> friendship_declared;
-    Signal<const Player*, const Player*> friendship_ended;
-    Signal<const Player*, const Player*, Id> alliance_declared;
-    Signal<const Player*, const Player*, Id> alliance_ended;
-    Signal<Player&, Player&, Id> alliance_leveled;
-    Signal<const Player*, const Player*> defensive_pact_declared;
-    Signal<const Player*, const Player*> defensive_pact_ended;
-    Signal<const Player*, const Player*> open_borders_declared;
-    Signal<const Player*, const Player*> open_borders_ended;
-    Signal<const Player*, const Player*> research_agreement_declared;
-    Signal<const Player*, const Player*> research_agreement_ended;
-    Signal<const Player*, const Player*> demand_received;
-    Signal<const Player*, const Player*> delegation_established;
-    Signal<const Player*, const Player*> delegation_ended;
-    Signal<const Player*, const Player*> embassy_established;
-    Signal<const Player*, const Player*> embassy_ended;
-    Signal<const Player*, const Player*> diplomatic_visibility_changed;
-    Signal<const Player*, const Player*, Hash> kudo_sent;
-    Signal<const Player*, const Player*, Hash> warning_sent;
-    Signal<Id, City*, bool> spy_captured;
+    Signal<GameCore::Player::Instance*, GameCore::Player::Instance*> friendship_declared;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> friendship_ended;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*, Simulation::Initialization::Id> alliance_declared;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*, Simulation::Initialization::Id> alliance_ended;
+    Signal<GameCore::Player::Instance&, GameCore::Player::Instance&, Simulation::Initialization::Id> alliance_leveled;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> defensive_pact_declared;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> defensive_pact_ended;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> open_borders_declared;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> open_borders_ended;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> research_agreement_declared;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> research_agreement_ended;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> demand_received;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> delegation_established;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> delegation_ended;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> embassy_established;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> embassy_ended;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> diplomatic_visibility_changed;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*, Simulation::Initialization::Hash> kudo_sent;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*, Simulation::Initialization::Hash> warning_sent;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_captured;
 
-    Signal<const Player*, const Player*> spy_detected;
-    Signal<Id, PlotCoord, Id> nuke_used;
-    Signal<const Player*, Id, Id> wmd_count_changed;
-    Signal<Id, City*, bool> spy_disrupt_rocketry;
-    Signal<Id, City*, bool> spy_great_work_heist;
-    Signal<Id, City*, bool> spy_recruit_partisans;
-    Signal<Id, City*, bool> spy_sabotage_production;
-    Signal<Id, City*, bool> spy_siphon_funds;
-    Signal<Id, City*, bool> spy_steal_tech_boost;
-    Signal<Id, City*, bool> spy_fabricate_scandal;
-    Signal<Id, City*, bool> spy_foment_unrest;
-    Signal<Id, City*, bool> spy_neutralize_governor;
-    Signal<Id, City*, bool> spy_breach_dam;
-    Signal<const Player*, const Player*, Id> promise_broken;
-    Signal<const Player*, const Player*, Id> promise_kept;
-    Signal<const Player&, Id> ai_begin_war_preparation;
-    Signal<const Player&, Id, const char*> ai_begin_military_operation;
-    Signal<const Player&, Id, bool> ai_strategy_change;
-    Signal<const Plot*, Id> plot_appeal_changed;
-    Signal<const StartingUnit*, const Plot*> plot_revealed;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*> spy_detected;
+    Signal<Simulation::Initialization::Id, Simulation::PlotCoord, Simulation::Initialization::Id> nuke_used;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id> wmd_count_changed;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_disrupt_rocketry;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_great_work_heist;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_recruit_partisans;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_sabotage_production;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_siphon_funds;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_steal_tech_boost;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_fabricate_scandal;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_foment_unrest;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_neutralize_governor;
+    Signal<Simulation::Initialization::Id, City*, bool> spy_breach_dam;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*, Simulation::Initialization::Id> promise_broken;
+    Signal<const GameCore::Player::Instance*, const GameCore::Player::Instance*, Simulation::Initialization::Id> promise_kept;
+    Signal<const GameCore::Player::Instance&, Simulation::Initialization::Id> ai_begin_war_preparation;
+    Signal<const GameCore::Player::Instance&, Simulation::Initialization::Id, const char*> ai_begin_military_operation;
+    Signal<const GameCore::Player::Instance&, Simulation::Initialization::Id, bool> ai_strategy_change;
+    Signal<const Plot*, Simulation::Initialization::Id> plot_appeal_changed;
+    Signal<const GameCore::Unit::Instance*, const Plot*> plot_revealed;
 
-    Signal<const Player&, City*, Plot*> plot_purchased;
-    Signal<Id, City*, const Plot*, WorkerCityID> plot_annexed;
-    Signal<Id, const PlotCoord&, const PlotCoord&, Id, Id, Id> plot_acquired_from_culture_bomb;
-    Signal<PlotCoord, WorkerCityID, WorkerCityID> plot_city_ownership_changed;
-    Signal<PlotCoord, Hash, Id> plot_property_changed;
-    Signal<PlotCoord, Id, Id> fallout_changed;
-    Signal<PlotCoord, bool> plot_pre_submerged_state_changed;
-    Signal<PlotCoord, bool> plot_submerged_state_changed;
-    Signal<const Player*, Id> policy_enacted;
-    Signal<const Player*, Id> policy_retracted;
-    Signal<const Player*, Id> policy_obsoleted;
-    Signal<const City*, Id> project_started_in_city;
-    Signal<City*, Id> project_advanced_in_city;
-    Signal<Id, Id> player_levy_military;
-    Signal<Id, Id, ResourceOwnership, Id> resources_changed;
-    Signal<Plot*, Id> resource_harvested;
-    Signal<Id, Id> relic_received;
-    Signal<PlotCoord, Id, Id> route_changed;
-    Signal<Player*, Id> player_resource_visibility_changed;
-    Signal<Player*, Id, const Plot*> player_resources_plot_visibility_changed;
+    Signal<const GameCore::Player::Instance&, City*, Plot*> plot_purchased;
+    Signal<Simulation::Initialization::Id, City*, const Plot*, Simulation::WorkerCityID> plot_annexed;
+    Signal<Simulation::Initialization::Id, const Simulation::PlotCoord&, const Simulation::PlotCoord&, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id> plot_acquired_from_culture_bomb;
+    Signal<Simulation::PlotCoord, Simulation::WorkerCityID, Simulation::WorkerCityID> plot_city_ownership_changed;
+    Signal<Simulation::PlotCoord, Simulation::Initialization::Hash, Simulation::Initialization::Id> plot_property_changed;
+    Signal<Simulation::PlotCoord, Simulation::Initialization::Id, Simulation::Initialization::Id> fallout_changed;
+    Signal<Simulation::PlotCoord, bool> plot_pre_submerged_state_changed;
+    Signal<Simulation::PlotCoord, bool> plot_submerged_state_changed;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id> policy_enacted;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id> policy_retracted;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id> policy_obsoleted;
+    Signal<const City*, Simulation::Initialization::Id> project_started_in_city;
+    Signal<City*, Simulation::Initialization::Id> project_advanced_in_city;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> player_levy_military;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::ResourceOwnership, Simulation::Initialization::Id> resources_changed;
+    Signal<Plot*, Simulation::Initialization::Id> resource_harvested;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> relic_received;
+    Signal<Simulation::PlotCoord, Simulation::Initialization::Id, Simulation::Initialization::Id> route_changed;
+    Signal<GameCore::Player::Instance*, Simulation::Initialization::Id> player_resource_visibility_changed;
+    Signal<GameCore::Player::Instance*, Simulation::Initialization::Id, const Plot*> player_resources_plot_visibility_changed;
 
-    Signal<const Player*, Id> tile_resource_visibility_changed;
-    Signal<Id> science_vp_changed;
-    Signal<Id, Id> tech_researched;
-    Signal<Player*, Id> technology_boost_triggered;
-    Signal<Id, WorkerCityID, WorkerCityID> resource_traded;
-    Signal<WorkerCityID, WorkerCityID> route_started;
-    Signal<Id, Id> route_ended;
-    Signal<const StartingUnit*, const StartingUnit*, PlotCoord> trade_route_plundered;
-    Signal<WorkerCityID, WorkerCityID> potential_trade_route_started;
-    Signal<Player*, Player*, WorkerCityID, WorkerCityID> potential_trade_route_ended;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id> tile_resource_visibility_changed;
+    Signal<Simulation::Initialization::Id> science_vp_changed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> tech_researched;
+    Signal<GameCore::Player::Instance*, Simulation::Initialization::Id> technology_boost_triggered;
+    Signal<Simulation::Initialization::Id, Simulation::WorkerCityID, Simulation::WorkerCityID> resource_traded;
+    Signal<Simulation::WorkerCityID, Simulation::WorkerCityID> route_started;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> route_ended;
+    Signal<const GameCore::Unit::Instance*, const GameCore::Unit::Instance*, Simulation::PlotCoord> trade_route_plundered;
+    Signal<Simulation::WorkerCityID, Simulation::WorkerCityID> potential_trade_route_started;
+    Signal<GameCore::Player::Instance*, GameCore::Player::Instance*, Simulation::WorkerCityID, Simulation::WorkerCityID> potential_trade_route_ended;
     Signal<> potential_trade_routes_cleared;
-    Signal<const trade::CityTrade*, Id> trade_post_creating;
-    Signal<WorkerCityID, Id, bool> trading_post_changed;
-    Signal<StartingUnit*, const PlotCoord&> unit_air_lifted;
-    Signal<StartingUnit*, const PlotCoord&> unit_paradropped;
-    Signal<StartingUnit*, const City*> unit_created;
-    Signal<StartingUnit*, const City*> unit_initialized;
-    Signal<StartingUnit*, const City*> unit_created_in_city;
-    Signal<const StartingUnit*> unit_destroyed;
-    Signal<StartingUnit*, Id> unit_discovered_volcano;
+    Signal<const GameCore::City::Trade*, Simulation::Initialization::Id> trade_post_creating;
+    Signal<Simulation::WorkerCityID, Simulation::Initialization::Id, bool> trading_post_changed;
+    Signal<GameCore::Unit::Instance*, const Simulation::PlotCoord&> unit_air_lifted;
+    Signal<GameCore::Unit::Instance*, const Simulation::PlotCoord&> unit_paradropped;
+    Signal<GameCore::Unit::Instance*, const City*> unit_created;
+    Signal<GameCore::Unit::Instance*, const City*> unit_initialized;
+    Signal<GameCore::Unit::Instance*, const City*> unit_created_in_city;
+    Signal<const GameCore::Unit::Instance*> unit_destroyed;
+    Signal<GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_discovered_volcano;
 
-    Signal<const StartingUnit*, const StartingUnit*> unit_killed_in_combat;
-    Signal<StartingUnit*> unit_retreated;
-    Signal<const StartingUnit*, Id> unit_religious_heal;
-    Signal<const StartingUnit*, Id> unit_trigger_goody_hut;
-    Signal<const village::Plot*, Id> plot_trigger_goody_hut;
-    Signal<const StartingUnit*, Id, Id> unit_healed;
-    Signal<const StartingUnit*, const StartingUnit*> unit_sacrificed;
-    Signal<const StartingUnit*, Id, Id> unit_take_defense_damage;
-    Signal<const StartingUnit*, Id> unit_ability_earned;
-    Signal<const StartingUnit*, Id> unit_ability_revoked;
-    Signal<const StartingUnit*, Id> unit_promoted;
-    Signal<City*, const Plot*, Id> city_wmd_strike;
-    Signal<StartingUnit*, const Plot*, Id> unit_wmd_strike;
-    Signal<const Player*, Id> wmd_city_hits_changed;
-    Signal<Player*, Id> wmd_built;
-    Signal<StartingUnit*> unit_named;
-    Signal<StartingUnit*, Hash> unit_property_changed;
-    Signal<const StartingUnit*, Id> unit_promotion_earned;
-    Signal<StartingUnit*, Id> post_unit_promotion_earned;
-    Signal<const StartingUnit*, Id> unit_promotion_revoked;
+    Signal<const GameCore::Unit::Instance*, const GameCore::Unit::Instance*> unit_killed_in_combat;
+    Signal<GameCore::Unit::Instance*> unit_retreated;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_religious_heal;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_trigger_goody_hut;
+    Signal<const Simulation::Village::Plot*, Simulation::Initialization::Id> plot_trigger_goody_hut;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id> unit_healed;
+    Signal<const GameCore::Unit::Instance*, const GameCore::Unit::Instance*> unit_sacrificed;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id> unit_take_defense_damage;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_ability_earned;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_ability_revoked;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_promoted;
+    Signal<City*, const Plot*, Simulation::Initialization::Id> city_wmd_strike;
+    Signal<GameCore::Unit::Instance*, const Plot*, Simulation::Initialization::Id> unit_wmd_strike;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id> wmd_city_hits_changed;
+    Signal<GameCore::Player::Instance*, Simulation::Initialization::Id> wmd_built;
+    Signal<GameCore::Unit::Instance*> unit_named;
+    Signal<GameCore::Unit::Instance*, Simulation::Initialization::Hash> unit_property_changed;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_promotion_earned;
+    Signal<GameCore::Unit::Instance*, Simulation::Initialization::Id> post_unit_promotion_earned;
+    Signal<const GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_promotion_revoked;
 
-    Signal<const StartingUnit*> unit_formation_changed;
-    Signal<const StartingUnit*> unit_army_formed;
-    Signal<const StartingUnit*> unit_corps_formed;
-    Signal<StartingUnit*> unit_levied;
-    Signal<StartingUnit*, const PlotCoord&, const PlotCoord&> unit_moved;
-    Signal<StartingUnit*, const PlotCoord&, Id, Id> unit_tourism_bomb;
-    Signal<City*, Id> wonder_started;
-    Signal<Id, PlotCoord> world_circumnavigated;
-    Signal<Id, Id> pantheon_founded;
-    Signal<Id, Id> religion_founded;
-    Signal<Player*, Player*, const City&> city_converted;
-    Signal<Id, Player&, Id> city_religion_changed;
-    Signal<const governors::Instance*, const City*> governor_established;
-    Signal<const governors::Instance*, const City*> governor_assigned_to_city;
-    Signal<const governors::Instance*, const City*> governor_removed_from_city;
-    Signal<const governors::Instance*, Id> governor_promoted;
-    Signal<const governors::Instance*> governor_appointed;
-    Signal<Id, Id> society_discovered;
-    Signal<Id, Id> society_joined;
-    Signal<Id, Id> society_left;
+    Signal<const GameCore::Unit::Instance*> unit_formation_changed;
+    Signal<const GameCore::Unit::Instance*> unit_army_formed;
+    Signal<const GameCore::Unit::Instance*> unit_corps_formed;
+    Signal<GameCore::Unit::Instance*> unit_levied;
+    Signal<GameCore::Unit::Instance*, const Simulation::PlotCoord&, const Simulation::PlotCoord&> unit_moved;
+    Signal<GameCore::Unit::Instance*, const Simulation::PlotCoord&, Simulation::Initialization::Id, Simulation::Initialization::Id> unit_tourism_bomb;
+    Signal<City*, Simulation::Initialization::Id> wonder_started;
+    Signal<Simulation::Initialization::Id, Simulation::PlotCoord> world_circumnavigated;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> pantheon_founded;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> religion_founded;
+    Signal<GameCore::Player::Instance*, GameCore::Player::Instance*, const City&> city_converted;
+    Signal<Simulation::Initialization::Id, GameCore::Player::Instance&, Simulation::Initialization::Id> city_religion_changed;
+    Signal<const GameCore::Governor::Instance*, const City*> governor_established;
+    Signal<const GameCore::Governor::Instance*, const City*> governor_assigned_to_city;
+    Signal<const GameCore::Governor::Instance*, const City*> governor_removed_from_city;
+    Signal<const GameCore::Governor::Instance*, Simulation::Initialization::Id> governor_promoted;
+    Signal<const GameCore::Governor::Instance*> governor_appointed;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> society_discovered;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> society_joined;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> society_left;
 
-    MapInitializedSignal map_initialized;
-    Signal<Id> player_connected;
-    Signal<Id> player_disconnected;
-    Signal<Id, bool&> initialize_visual_state;
-    Signal<Id, bool&> restore_visual_state;
-    Signal<Hash> map_generation_complete;
+    Simulation::Initialization::MapInitializedSignal map_initialized;
+    Signal<Simulation::Initialization::Id> player_connected;
+    Signal<Simulation::Initialization::Id> player_disconnected;
+    Signal<Simulation::Initialization::Id, bool&> initialize_visual_state;
+    Signal<Simulation::Initialization::Id, bool&> restore_visual_state;
+    Signal<Simulation::Initialization::Hash> map_generation_complete;
     Signal<bool> state_locked;
     Signal<const City&> city_renamed;
-    Signal<const City*, Hash, Id> city_property_changed;
-    Signal<StartingUnit*, Id> hero_created;
-    Signal<StartingUnit*, Id> hero_expired;
-    Signal<const Player*, Id> player_discovered_hero;
-    Signal<Id, Id> resource_monopoly_gained;
-    Signal<Id, Id> resource_monopoly_lost;
-    Signal<const City*, Id> great_work_added;
-    Signal<const City*, Id> great_work_removed;
+    Signal<const City*, Simulation::Initialization::Hash, Simulation::Initialization::Id> city_property_changed;
+    Signal<GameCore::Unit::Instance*, Simulation::Initialization::Id> hero_created;
+    Signal<GameCore::Unit::Instance*, Simulation::Initialization::Id> hero_expired;
+    Signal<const GameCore::Player::Instance*, Simulation::Initialization::Id> player_discovered_hero;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> resource_monopoly_gained;
+    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> resource_monopoly_lost;
+    Signal<const City*, Simulation::Initialization::Id> great_work_added;
+    Signal<const City*, Simulation::Initialization::Id> great_work_removed;
 
     // Simulator completion event, distinct from project start and progress.
-    Signal<const City*, Id> project_completed;
+    Signal<const City*, Simulation::Initialization::Id> project_completed;
     // These effect callbacks require the original manager and resolved row or site.
-    Signal<village::GoodyHut&, StartingUnit*, const village::SubType*> unit_hut_effect;
-    Signal<village::GoodyHut&, const village::Plot*, const village::SubType*> plot_hut_effect;
-    Signal<governors::Governors&, governors::Instance*, governors::Site*> governor_established_effect,
+    Signal<GameCore::Player::Goody_Hut&, GameCore::Unit::Instance*, const Simulation::Village::SubType*> unit_hut_effect;
+    Signal<GameCore::Player::Goody_Hut&, const Simulation::Village::Plot*, const Simulation::Village::SubType*> plot_hut_effect;
+    Signal<GameCore::Player::Governors&, GameCore::Governor::Instance*, Simulation::Governors::Site*> governor_established_effect,
         governor_removed_effect;
-    Signal<governors::Governors&, governors::Instance*, Id> governor_promoted_effect;
+    Signal<GameCore::Player::Governors&, GameCore::Governor::Instance*, Simulation::Initialization::Id> governor_promoted_effect;
 
     // Borrow these worlds for the lifetime of the subscriptions.
-    influence::EnvoyOrders* envoys = nullptr;
-    trade::Manager* trade = nullptr;
-    builder::World* build = nullptr;
-    const builder::Routes* routes = nullptr;
-    unit_pillage::World* pillage = nullptr;
-    harvest::World* harvest = nullptr;
-    std::span<const ZoningDefinition> districts{};
-    std::span<const DistrictTraits::Row> district_traits{};
-    std::span<const BuildingDefinition> buildings{};
-    std::span<const TrainingDefinition> unit_definitions{};
+    Simulation::Influence::EnvoyOrders* envoys = nullptr;
+    GameCore::Trade::Manager* trade = nullptr;
+    GameCore::Map::Improvement::Builder* build = nullptr;
+    const GameCore::Map::Route::Builder* routes = nullptr;
+    Simulation::UnitPillage::World* pillage = nullptr;
+    Simulation::Harvest::World* harvest = nullptr;
+    std::span<const Simulation::ZoningDefinition> districts{};
+    std::span<const Simulation::Initialization::DistrictTraits::Row> district_traits{};
+    std::span<const Simulation::BuildingDefinition> buildings{};
+    std::span<const Simulation::TrainingDefinition> unit_definitions{};
     std::span<const std::string> citizen_names{};
-    Id camp = -1;
-    struct CivicAgenda { Id civic, count; std::vector<Id> tags; Id visibility; };
+    Simulation::Initialization::Id camp = -1;
+    struct CivicAgenda { Simulation::Initialization::Id civic, count; std::vector<Simulation::Initialization::Id> tags; Simulation::Initialization::Id visibility; };
     std::vector<CivicAgenda> agendas{};
     // External component calls. The first argument identifies the listener.
-    std::function<void(Player&, DistrictWork*, bool)> district_grants{};
-    std::function<void(Player&, City*, Id, Id, bool)> building_grants{};
-    std::function<void(Player&, Id, Hash)> project_points{};
-    std::function<void(Player&, StartingUnit*, Id, Id, Id)> person_points{};
-    std::function<void(Player&, Id, Id, Hash, bool)> diplomacy_war{};
-    [[nodiscard]] Id GetEraOfPrereqs(Id building, const Configuration&) const;
+    std::function<void(GameCore::Player::Instance&, Simulation::DistrictWork*, bool)> district_grants{};
+    std::function<void(GameCore::Player::Instance&, City*, Simulation::Initialization::Id, Simulation::Initialization::Id, bool)> building_grants{};
+    std::function<void(GameCore::Player::Instance&, Simulation::Initialization::Id, Simulation::Initialization::Hash)> project_points{};
+    std::function<void(GameCore::Player::Instance&, GameCore::Unit::Instance*, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Id)> person_points{};
+    std::function<void(GameCore::Player::Instance&, Simulation::Initialization::Id, Simulation::Initialization::Id, Simulation::Initialization::Hash, bool)> diplomacy_war{};
+    [[nodiscard]] Simulation::Initialization::Id GetEraOfPrereqs(Simulation::Initialization::Id building, const GameCore::Configuration::Game::Instance&) const;
 
 public:
     // XP2 declaration 0x2695140
     void Destruct();
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::Initialization {
+
 // Player::Resources event methods share the tile and stockpile state of
 // builder::World. The owner is the listener, even for foreign plots.
 struct ResourceEvents {
-    GameSignals& world;
+    GameCore::Game::Signals& world;
     Id owner;
 
-    [[nodiscard]] Id GetResourceExtractableAt(const Map::Plot*, Id district) const;
+    [[nodiscard]] Id GetResourceExtractableAt(const GameCore::Map::IInstance::Plot*, Id district) const;
     void OnDistrictConstructed(const DistrictWork*);
     void OnDistrictPillaged(const DistrictWork*);
     void OnDistrictRepaired(const DistrictWork*);
     void OnDistrictDestroyed(const DistrictWork*);
-    void OnBuildingConstructed(const found_city::Record*, Id, Id, bool);
-    void OnBuildingDestroyed(const found_city::Record*, Id, Id, bool);
-    void OnResourceTraded(PlayerResources&, const ResourceEffects&, Id, WorkerCityID, WorkerCityID);
+    void OnBuildingConstructed(const GameCore::City::Instance*, Id, Id, bool);
+    void OnBuildingDestroyed(const GameCore::City::Instance*, Id, Id, bool);
+    void OnResourceTraded(GameCore::Player::Resources&, const ResourceEffects&, Id, WorkerCityID, WorkerCityID);
 
 private:
-    const Map::Plot* district_plot(const DistrictWork*) const;
-    const Map::Plot* building_plot(const found_city::Record*, Id, Id) const;
-    void change(const Map::Plot&, Id before_district, Id after_district);
+    const GameCore::Map::IInstance::Plot* district_plot(const DistrictWork*) const;
+    const GameCore::Map::IInstance::Plot* building_plot(const GameCore::City::Instance*, Id, Id) const;
+    void change(const GameCore::Map::IInstance::Plot&, Id before_district, Id after_district);
 };
 
-void TechEraChanged(PlayerUpkeep&, Id owner, Id source, Id era, Random&);
-void CivicEraChanged(PlayerUpkeep&, Id owner, Id source, Id era, Random&);
+void TechEraChanged(PlayerUpkeep&, Id owner, Id source, Id era, GameCore::Random&);
+void CivicEraChanged(PlayerUpkeep&, Id owner, Id source, Id era, GameCore::Random&);
 void UnlockBuildingPolicy(PlayerUpkeep&, Id city_owner, Id building);
 void TechBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owner, Id type, bool constructed);
 void CivicBuildingConstructed(PlayerUpkeep&, Initializer&, Id owner, Id city_owner, Id type, bool constructed);
 
 struct EventManager {
-    explicit EventManager(Player* = nullptr);
+    explicit EventManager(GameCore::Player::Instance* = nullptr);
     EventManager(const EventManager&) = delete;
     EventManager& operator=(const EventManager&) = delete;
     ~EventManager();
 
-    Player* owner = nullptr;
-    void Initialize(Player*);
+    GameCore::Player::Instance* owner = nullptr;
+    void Initialize(GameCore::Player::Instance*);
     void Reset();
     void InitializeListeners(Initializer*);
     void Uninitialize(bool game_present);
@@ -408,39 +427,39 @@ struct EventManager {
     void OnPlayerTechResearched(Id, Id);
     void OnPlayerCivicCulturevated(Id, Id);
     void OnPlayerDestroyed(Id);
-    void OnCityLiberated(Id, const found_city::Record*);
+    void OnCityLiberated(Id, const GameCore::City::Instance*);
     void OnDistrictConstructed(DistrictWork*, bool);
     void OnDistrictPillaged(const DistrictWork*);
     void OnDistrictRepaired(const DistrictWork*);
     void OnDistrictDestroyed(const DistrictWork*);
-    void OnBuildingConstructed(found_city::Record*, Id, Id, bool);
-    void OnBuildingDestroyed(found_city::Record*, Id, Id, bool);
+    void OnBuildingConstructed(GameCore::City::Instance*, Id, Id, bool);
+    void OnBuildingDestroyed(GameCore::City::Instance*, Id, Id, bool);
     void OnProjectAdvanced(Id, Hash);
-    void OnCityBuilt(found_city::Record*, bool);
+    void OnCityBuilt(GameCore::City::Instance*, bool);
     void OnPlayerResourcesChanged(Id, Id, ResourceOwnership, Id);
-    void OnImprovementConstructed(const Map::Plot*, const builder::Parameters&);
-    void OnImprovementPillaged(const Map::Plot*, Id);
-    void OnImprovementRepaired(const Map::Plot*, Id);
-    void OnImprovementDestroyed(const Map::Plot*, Id, Id, bool);
-    void OnImprovementDestroyedByUnit(Id, const StartingUnit*);
+    void OnImprovementConstructed(const GameCore::Map::IInstance::Plot*, const GameCore::ImprovementInitializationParameters&);
+    void OnImprovementPillaged(const GameCore::Map::IInstance::Plot*, Id);
+    void OnImprovementRepaired(const GameCore::Map::IInstance::Plot*, Id);
+    void OnImprovementDestroyed(const GameCore::Map::IInstance::Plot*, Id, Id, bool);
+    void OnImprovementDestroyedByUnit(Id, const GameCore::Unit::Instance*);
     void OnResourceTraded(Id, WorkerCityID, WorkerCityID);
-    void OnTradePostToBeCreated(const trade::CityTrade*, Id);
+    void OnTradePostToBeCreated(const GameCore::City::Trade*, Id);
     void OnTradeRouteStarted(WorkerCityID, WorkerCityID);
     void OnPlayersMet(Id, Id);
     void OnWarDeclared(Id, Id, Hash, bool);
     void OnPeaceDeclared(Id, Id);
-    void OnFeatureRemoved(const Map::Plot*, Id);
+    void OnFeatureRemoved(const GameCore::Map::IInstance::Plot*, Id);
     void OnNationalParkConstructed(Id, PlotCoord);
-    void OnFeaturePlaced(const Map::Plot*, Id);
-    void OnGreatPersonCreated(StartingUnit*, Id, Id, Id);
+    void OnFeaturePlaced(const GameCore::Map::IInstance::Plot*, Id);
+    void OnGreatPersonCreated(GameCore::Unit::Instance*, Id, Id, Id);
 
 private:
-    std::array<requirements::Unsubscribe, 31> handles{};
+    std::array<Requirements::Unsubscribe, 31> handles{};
     Initializer* game = nullptr;
-    GameSignals& signals() const;
+    GameCore::Game::Signals& signals() const;
     ResourceEvents resources() const;
-    trade::Manager* trades() const;
-    influence::EnvoyOrders* envoys() const;
+    GameCore::Trade::Manager* trades() const;
+    Influence::EnvoyOrders* envoys() const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

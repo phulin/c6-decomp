@@ -6,15 +6,15 @@ namespace GameEffects::Effects {
 
 class AdjustGameProperty : public GameEffects::Effects::GameEffect {
 public:
-    explicit AdjustGameProperty(c6::modifiers::WorldBindings&);
+    explicit AdjustGameProperty(Simulation::Modifiers::WorldBindings&);
     ~AdjustGameProperty() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(const c6::modifiers::Object&) override;
-    bool Remove(const c6::modifiers::Object&) override;
-    bool Apply(c6::initialization::Initializer&);
-    bool Remove(c6::initialization::Initializer&);
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(const Simulation::Modifiers::Object&) override;
+    bool Remove(const Simulation::Modifiers::Object&) override;
+    bool Apply(Simulation::Initialization::Initializer&);
+    bool Remove(Simulation::Initialization::Initializer&);
     bool Apply(Game&) override;
     bool Remove(Game&) override;
 private:

@@ -13,10 +13,10 @@ const char* AdjustAnyonePlunderFavor::GetTypeName() { return "EFFECT_ADJUST_PLAY
 void AdjustAnyonePlunderFavor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23cdb20
-bool AdjustAnyonePlunderFavor::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustAnyonePlunderFavor::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
-    m_iAmount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
+    m_iAmount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
     return true;
 }
 
@@ -42,7 +42,7 @@ bool AdjustAnyonePlunderFavor::Remove(const Player& subject) {
 AdjustAnyonePlunderFavor::~AdjustAnyonePlunderFavor() = default;
 
 // Linux XP2 RVA 0x25e5990
-AdjustAnyonePlunderFavor::AdjustAnyonePlunderFavor(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustAnyonePlunderFavor::AdjustAnyonePlunderFavor(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

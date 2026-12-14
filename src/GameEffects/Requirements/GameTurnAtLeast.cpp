@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/GameTurnAtLeast.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x237a3d0
 void GameTurnAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -71,4 +71,4 @@ void GameTurnAtLeast::PushTextArguments(GameEffects::LocalizedString & str) cons
     ::xp2::unimplemented(0x237a3e0);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

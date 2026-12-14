@@ -5,14 +5,14 @@
 
 #include <stdexcept>
 
-namespace c6::player_operations {
+namespace Simulation::PlayerOperations {
 namespace {
-using message_stream::Write;
+using MessageStream::Write;
 
 template<class T>
 T read(std::istream& in) {
     T value;
-    message_stream::Read(in, value);
+    MessageStream::Read(in, value);
     return value;
 }
 
@@ -143,69 +143,81 @@ Id ReadMode(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d26c10
-void WriteRequest(std::ostream& out, const Request& request) {
+void WriteRequest(std::ostream& out, const GameCore::Player::Operations::Request& request) {
     WriteOperation(out, request.type);
     WriteMode(out, request.mode);
     writeParameters(out, request.GetParameters());
 }
 
 // Linux XP2 RVA 0x2d26c50
-void ReadRequest(std::istream& in, Request& request) {
+void ReadRequest(std::istream& in, GameCore::Player::Operations::Request& request) {
     request.type = ReadOperation(in);
     request.mode = ReadMode(in);
     readParameters(in, request.EditParameters());
 }
 
+}
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d26ee0
-std::string_view Message::GetInstanceName() { return "PlayerOperation"; }
+std::string_view PlayerOperation::GetInstanceName() { return "PlayerOperation"; }
 
 // Linux XP2 RVA 0x2d26c90
-Message::Message() : name(GetInstanceName()) {}
+PlayerOperation::PlayerOperation() : name(GetInstanceName()) {}
 
 // Linux XP2 RVA 0x203b5f0
 // Linux XP2 RVA 0x2d26f10
-Message::~Message() = default;
+PlayerOperation::~PlayerOperation() = default;
 
 // Linux XP2 RVA 0x2d26ce0
-Message::Message(Id player, const Request& order) : Message() {
+PlayerOperation::PlayerOperation(Simulation::PlayerOperations::Id player, const GameCore::Player::Operations::Request& order) : PlayerOperation() {
     Init(player, order);
 }
 
 // Linux XP2 RVA 0x2d26d60
-void Message::Init(Id player, const Request& order) {
+void PlayerOperation::Init(Simulation::PlayerOperations::Id player, const GameCore::Player::Operations::Request& order) {
     owner = player;
     request = order;
 }
 
 // Linux XP2 RVA 0x2d26f30
-std::unique_ptr<Message> Message::CreateMessage() {
-    return std::make_unique<Message>();
+std::unique_ptr<PlayerOperation> PlayerOperation::CreateMessage() {
+    return std::make_unique<PlayerOperation>();
 }
 
 // Linux XP2 RVA 0x2d26fa0
-bool Message::GetUnreadiesTurn() const { return true; }
+bool PlayerOperation::GetUnreadiesTurn() const { return true; }
 
 // Linux XP2 RVA 0x2d26d80
-void Message::PutInBufferBody(std::ostream& out) const {
-    Write(out, owner);
-    WriteRequest(out, request);
+void PlayerOperation::PutInBufferBody(std::ostream& out) const {
+    Simulation::MessageStream::Write(out, owner);
+    Simulation::PlayerOperations::WriteRequest(out, request);
 }
 
 // Linux XP2 RVA 0x2d26db0
-void Message::SetFromBufferBody(std::istream& in) {
-    owner = read<Id>(in);
-    ReadRequest(in, request);
+void PlayerOperation::SetFromBufferBody(std::istream& in) {
+    owner = Simulation::PlayerOperations::read<Simulation::PlayerOperations::Id>(in);
+    Simulation::PlayerOperations::ReadRequest(in, request);
 }
 
 // Linux XP2 RVA 0x2d26d70
-void Message::Execute(const Manager& manager) const {
+void PlayerOperation::Execute(const Simulation::PlayerOperations::Manager& manager) const {
     if (owner == manager.player) manager.Process(request);
 }
 
+} // namespace GameCore::Messages
+
+namespace GameCore::Cache::Player {
+
 // Linux XP2 RVA 0x271c950
-const CachedTurn* Cache::GetPlayer(Id player) const {
-    return Hash(player) < players.size() ? players[player] : nullptr;
+const Instance* Manager::GetPlayer(Simulation::PlayerOperations::Id player) const {
+    return Simulation::PlayerOperations::Hash(player) < players.size() ? players[player] : nullptr;
 }
+
+} // namespace GameCore::Cache::Player
+
+namespace Simulation::PlayerOperations {
 
 // Linux XP2 RVA 0x2c7e3b0
 bool CanStartPlayerOperation(const Manager& manager, Operation type, const Parameters& parameters,
@@ -214,23 +226,23 @@ bool CanStartPlayerOperation(const Manager& manager, Operation type, const Param
 }
 
 // Linux XP2 RVA 0x2c7e2f0
-void RequestPlayerOperation(const Cache& cache, const Manager& manager, Operation type,
+void RequestPlayerOperation(const GameCore::Cache::Player::Manager& cache, const Manager& manager, Operation type,
                             const Parameters& parameters) {
     if (Hash(manager.player) >= 64) return;
     const auto* player = cache.GetPlayer(manager.player);
     if (!player || (!player->IsTurnActive() && type != Operation::start_observer_mode)) return;
-    Request request;
+    GameCore::Player::Operations::Request request;
     // XP2 constructs and sends the message even after a failed conversion.
     (void)manager.MakeRequest(type, parameters, request);
-    cache.broadcast(Message{manager.player, request});
+    cache.broadcast(GameCore::Messages::PlayerOperation{manager.player, request});
 }
 
-} // namespace c6::player_operations
+} // namespace Simulation::PlayerOperations
 
-namespace c6::player_operations {
+namespace GameCore::Cache::Player {
 
 // XP2 pending 0x2715c90
-const GameCore::Cache::Player::Instance * Cache::GetValidPlayer(GameCore::PlayerTypes ePlayer) const {
+const GameCore::Cache::Player::Instance * Manager::GetValidPlayer(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x2715c90: push   rbp
     0x2715c91: push   rbx
@@ -254,7 +266,7 @@ const GameCore::Cache::Player::Instance * Cache::GetValidPlayer(GameCore::Player
 }
 
 // XP2 pending 0x2715d10
-bool Cache::IsValid(GameCore::PlayerTypes ePlayer) const {
+bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x2715d10: push   rax
     0x2715d11: cmp    esi,0x3f
@@ -272,7 +284,7 @@ bool Cache::IsValid(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x2717a60
-const GameCore::Cache::Player::IDList & Cache::GetAliveIDs() const {
+const GameCore::Cache::Player::IDList & Manager::GetAliveIDs() const {
     /* XP2 assembly
     0x2717a60: lea    rax,[rdi+0x278]
     0x2717a67: ret
@@ -281,7 +293,7 @@ const GameCore::Cache::Player::IDList & Cache::GetAliveIDs() const {
 }
 
 // XP2 pending 0x2722890
-GameCore::PlayerTypes Cache::GetLocalPlayer() const {
+GameCore::PlayerTypes Manager::GetLocalPlayer() const {
     /* XP2 assembly
     0x2722890: mov    eax,DWORD PTR [rdi+0x16c0]
     0x2722896: ret
@@ -290,7 +302,7 @@ GameCore::PlayerTypes Cache::GetLocalPlayer() const {
 }
 
 // XP2 pending 0x27228a0
-GameCore::PlayerTypes Cache::GetLocalObserver() const {
+GameCore::PlayerTypes Manager::GetLocalObserver() const {
     /* XP2 assembly
     0x27228a0: mov    eax,DWORD PTR [rdi+0x16c4]
     0x27228a6: ret
@@ -299,7 +311,7 @@ GameCore::PlayerTypes Cache::GetLocalObserver() const {
 }
 
 // XP2 pending 0x27228b0
-bool Cache::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x27228b0: push   rbp
     0x27228b1: push   rbx
@@ -324,7 +336,7 @@ bool Cache::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x27228e0
-GameCore::Cache::Player::Instance & Cache::EditPlayer(GameCore::PlayerTypes ePlayer) {
+GameCore::Cache::Player::Instance & Manager::EditPlayer(GameCore::PlayerTypes ePlayer) {
     /* XP2 assembly
     0x27228e0: movsxd rax,esi
     0x27228e3: mov    rcx,QWORD PTR [rdi+0x20]
@@ -335,7 +347,7 @@ GameCore::Cache::Player::Instance & Cache::EditPlayer(GameCore::PlayerTypes ePla
 }
 
 // XP2 pending 0x2763c20
-void Cache::Destruct() {
+void Manager::Destruct() {
     /* XP2 assembly
     0x2763c20: push   rbx
     0x2763c21: mov    rbx,rdi
@@ -380,7 +392,7 @@ void Cache::Destruct() {
 }
 
 // XP2 pending 0x278a3d0
-const GameCore::Cache::Player::List & Cache::GetWasEverAlive() const {
+const GameCore::Cache::Player::List & Manager::GetWasEverAlive() const {
     /* XP2 assembly
     0x278a3d0: lea    rax,[rdi+0x3a8]
     0x278a3d7: ret
@@ -389,7 +401,7 @@ const GameCore::Cache::Player::List & Cache::GetWasEverAlive() const {
 }
 
 // XP2 pending 0x278a430
-const GameCore::Cache::Player::List & Cache::GetAlive() const {
+const GameCore::Cache::Player::List & Manager::GetAlive() const {
     /* XP2 assembly
     0x278a430: lea    rax,[rdi+0x50]
     0x278a434: ret
@@ -398,7 +410,7 @@ const GameCore::Cache::Player::List & Cache::GetAlive() const {
 }
 
 // XP2 pending 0x279b5c0
-const GameCore::PlayerTypes * Cache::GetPlayerToID() const {
+const GameCore::PlayerTypes * Manager::GetPlayerToID() const {
     /* XP2 assembly
     0x279b5c0: add    rdi,0x1590
     0x279b5c7: jmp    1e2a010 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::data() const@plt>
@@ -407,7 +419,7 @@ const GameCore::PlayerTypes * Cache::GetPlayerToID() const {
 }
 
 // XP2 pending 0x27a3090
-const GameCore::Cache::Player::IDList & Cache::GetWasEverAliveIDs() const {
+const GameCore::Cache::Player::IDList & Manager::GetWasEverAliveIDs() const {
     /* XP2 assembly
     0x27a3090: lea    rax,[rdi+0x5d0]
     0x27a3097: ret
@@ -416,7 +428,7 @@ const GameCore::Cache::Player::IDList & Cache::GetWasEverAliveIDs() const {
 }
 
 // XP2 pending 0x27a6480
-const GameCore::Cache::Player::List & Cache::GetAliveMajors() const {
+const GameCore::Cache::Player::List & Manager::GetAliveMajors() const {
     /* XP2 assembly
     0x27a6480: lea    rax,[rdi+0x700]
     0x27a6487: ret
@@ -425,7 +437,7 @@ const GameCore::Cache::Player::List & Cache::GetAliveMajors() const {
 }
 
 // XP2 pending 0x27a6490
-const GameCore::Cache::Player::IDList & Cache::GetAliveMajorIDs() const {
+const GameCore::Cache::Player::IDList & Manager::GetAliveMajorIDs() const {
     /* XP2 assembly
     0x27a6490: lea    rax,[rdi+0x928]
     0x27a6497: ret
@@ -434,7 +446,7 @@ const GameCore::Cache::Player::IDList & Cache::GetAliveMajorIDs() const {
 }
 
 // XP2 pending 0x27a64a0
-const GameCore::Cache::Player::List & Cache::GetWasEverAliveMajors() const {
+const GameCore::Cache::Player::List & Manager::GetWasEverAliveMajors() const {
     /* XP2 assembly
     0x27a64a0: lea    rax,[rdi+0xa58]
     0x27a64a7: ret
@@ -443,7 +455,7 @@ const GameCore::Cache::Player::List & Cache::GetWasEverAliveMajors() const {
 }
 
 // XP2 pending 0x27a64b0
-const GameCore::Cache::Player::IDList & Cache::GetWasEverAliveMajorIDs() const {
+const GameCore::Cache::Player::IDList & Manager::GetWasEverAliveMajorIDs() const {
     /* XP2 assembly
     0x27a64b0: lea    rax,[rdi+0xc80]
     0x27a64b7: ret
@@ -452,7 +464,7 @@ const GameCore::Cache::Player::IDList & Cache::GetWasEverAliveMajorIDs() const {
 }
 
 // XP2 pending 0x27a64c0
-const GameCore::Cache::Player::List & Cache::GetAliveMinors() const {
+const GameCore::Cache::Player::List & Manager::GetAliveMinors() const {
     /* XP2 assembly
     0x27a64c0: lea    rax,[rdi+0xdb0]
     0x27a64c7: ret
@@ -461,7 +473,7 @@ const GameCore::Cache::Player::List & Cache::GetAliveMinors() const {
 }
 
 // XP2 pending 0x27a64d0
-const GameCore::Cache::Player::IDList & Cache::GetAliveMinorIDs() const {
+const GameCore::Cache::Player::IDList & Manager::GetAliveMinorIDs() const {
     /* XP2 assembly
     0x27a64d0: lea    rax,[rdi+0xfd8]
     0x27a64d7: ret
@@ -470,7 +482,7 @@ const GameCore::Cache::Player::IDList & Cache::GetAliveMinorIDs() const {
 }
 
 // XP2 pending 0x27a64e0
-const GameCore::Cache::Player::List & Cache::GetAliveBarbarians() const {
+const GameCore::Cache::Player::List & Manager::GetAliveBarbarians() const {
     /* XP2 assembly
     0x27a64e0: lea    rax,[rdi+0x1108]
     0x27a64e7: ret
@@ -479,7 +491,7 @@ const GameCore::Cache::Player::List & Cache::GetAliveBarbarians() const {
 }
 
 // XP2 pending 0x27a64f0
-const GameCore::Cache::Player::IDList & Cache::GetAliveBarbarianIDs() const {
+const GameCore::Cache::Player::IDList & Manager::GetAliveBarbarianIDs() const {
     /* XP2 assembly
     0x27a64f0: lea    rax,[rdi+0x1330]
     0x27a64f7: ret
@@ -488,7 +500,7 @@ const GameCore::Cache::Player::IDList & Cache::GetAliveBarbarianIDs() const {
 }
 
 // XP2 pending 0x27a6560
-int Cache::GetWasEverAliveCount() const {
+int Manager::GetWasEverAliveCount() const {
     /* XP2 assembly
     0x27a6560: add    rdi,0x5d0
     0x27a6567: jmp    1e2e8d0 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::size() const@plt>
@@ -497,7 +509,7 @@ int Cache::GetWasEverAliveCount() const {
 }
 
 // XP2 pending 0x27a6570
-int Cache::GetAliveMajorsCount() const {
+int Manager::GetAliveMajorsCount() const {
     /* XP2 assembly
     0x27a6570: add    rdi,0x700
     0x27a6577: jmp    1e5f200 <eastl::vector<GameCore::Cache::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
@@ -506,7 +518,7 @@ int Cache::GetAliveMajorsCount() const {
 }
 
 // XP2 pending 0x27a6580
-int Cache::GetWasEverAliveMajorsCount() const {
+int Manager::GetWasEverAliveMajorsCount() const {
     /* XP2 assembly
     0x27a6580: add    rdi,0xa58
     0x27a6587: jmp    1e5f200 <eastl::vector<GameCore::Cache::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
@@ -515,7 +527,7 @@ int Cache::GetWasEverAliveMajorsCount() const {
 }
 
 // XP2 pending 0x27a6590
-int Cache::GetAliveMinorsCount() const {
+int Manager::GetAliveMinorsCount() const {
     /* XP2 assembly
     0x27a6590: add    rdi,0xdb0
     0x27a6597: jmp    1e5f200 <eastl::vector<GameCore::Cache::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
@@ -524,7 +536,7 @@ int Cache::GetAliveMinorsCount() const {
 }
 
 // XP2 pending 0x27a65a0
-int Cache::GetAliveBarbariansCount() const {
+int Manager::GetAliveBarbariansCount() const {
     /* XP2 assembly
     0x27a65a0: add    rdi,0x1108
     0x27a65a7: jmp    1e5f200 <eastl::vector<GameCore::Cache::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::size() const@plt>
@@ -533,7 +545,7 @@ int Cache::GetAliveBarbariansCount() const {
 }
 
 // XP2 pending 0x27d3390
-bool Cache::IsInitialized() const {
+bool Manager::IsInitialized() const {
     /* XP2 assembly
     0x27d3390: mov    al,BYTE PTR [rdi]
     0x27d3392: ret
@@ -542,7 +554,7 @@ bool Cache::IsInitialized() const {
 }
 
 // XP2 pending 0x27e36e0
-void Cache::Construct() {
+void Manager::Construct() {
     /* XP2 assembly
     0x27e36e0: push   rbp
     0x27e36e1: push   r15
@@ -685,7 +697,7 @@ void Cache::Construct() {
 }
 
 // XP2 pending 0x27e3910
-void Cache::ClearLists() {
+void Manager::ClearLists() {
     /* XP2 assembly
     0x27e3910: push   rbx
     0x27e3911: mov    rbx,rdi
@@ -720,7 +732,7 @@ void Cache::ClearLists() {
 }
 
 // XP2 pending 0x27e39b0
-void Cache::Initialize(const GameCore::Player::Manager * pkManager, bool bInitializeChildObjects) {
+void Manager::Initialize(const GameCore::Player::Manager * pkManager, bool bInitializeChildObjects) {
     /* XP2 assembly
     0x27e39b0: push   rbp
     0x27e39b1: push   r15
@@ -814,7 +826,7 @@ void Cache::Initialize(const GameCore::Player::Manager * pkManager, bool bInitia
 }
 
 // XP2 pending 0x27e3b10
-GameCore::Cache::Player::Instance * Cache::AllocateInstance(GameCore::PlayerTypes eID) {
+GameCore::Cache::Player::Instance * Manager::AllocateInstance(GameCore::PlayerTypes eID) {
     /* XP2 assembly
     0x27e3b10: push   rbp
     0x27e3b11: push   r15
@@ -938,7 +950,7 @@ GameCore::Cache::Player::Instance * Cache::AllocateInstance(GameCore::PlayerType
 }
 
 // XP2 pending 0x27e3cd0
-void Cache::InitializeLists() {
+void Manager::InitializeLists() {
     /* XP2 assembly
     0x27e3cd0: jmp    1fb5b40 <GameCore::Cache::Player::Manager::UpdateLists()@plt>
     */
@@ -946,7 +958,7 @@ void Cache::InitializeLists() {
 }
 
 // XP2 pending 0x27e3ce0
-void Cache::Uninitialize() {
+void Manager::Uninitialize() {
     /* XP2 assembly
     0x27e3ce0: push   rbp
     0x27e3ce1: push   r15
@@ -1002,7 +1014,7 @@ void Cache::Uninitialize() {
 }
 
 // XP2 pending 0x27e3d80
-void Cache::DeallocateInstance(GameCore::PlayerTypes eID, GameCore::Cache::Player::Instance * pkInstance) {
+void Manager::DeallocateInstance(GameCore::PlayerTypes eID, GameCore::Cache::Player::Instance * pkInstance) {
     /* XP2 assembly
     0x27e3d80: push   rbp
     0x27e3d81: push   r15
@@ -1057,7 +1069,7 @@ void Cache::DeallocateInstance(GameCore::PlayerTypes eID, GameCore::Cache::Playe
 }
 
 // XP2 pending 0x27e3e30
-void Cache::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
+void Manager::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChildObjects, bool bSyncCheck) {
     /* XP2 assembly
     0x27e3e30: push   rbp
     0x27e3e31: push   r15
@@ -1123,7 +1135,7 @@ void Cache::Update(const GameCore::Player::Manager * pkManager, bool bUpdateChil
 }
 
 // XP2 pending 0x27e3f00
-void Cache::UpdateLists() {
+void Manager::UpdateLists() {
     /* XP2 assembly
     0x27e3f00: push   rbp
     0x27e3f01: push   r15
@@ -1250,7 +1262,7 @@ void Cache::UpdateLists() {
 }
 
 // XP2 pending 0x27e4100
-void Cache::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
+void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntry & kEventData, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27e4100: mov    eax,DWORD PTR [rsi]
     0x27e4102: mov    DWORD PTR [rdi+0x16c0],eax
@@ -1262,7 +1274,7 @@ void Cache::Update(const GameCore::Cache::Player::EventStream::PlayerManagerEntr
 }
 
 // XP2 pending 0x27e4120
-void Cache::Update(const GameCore::Cache::Player::EventStream::PlayerInitializationEntry & kEventData, bool bUpdateChildObjects) {
+void Manager::Update(const GameCore::Cache::Player::EventStream::PlayerInitializationEntry & kEventData, bool bUpdateChildObjects) {
     /* XP2 assembly
     0x27e4120: push   rbp
     0x27e4121: push   r15
@@ -1329,7 +1341,7 @@ void Cache::Update(const GameCore::Cache::Player::EventStream::PlayerInitializat
 }
 
 // XP2 pending 0x27e41e0
-bool Cache::IsAlive(GameCore::PlayerTypes ePlayer) const {
+bool Manager::IsAlive(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x27e41e0: push   rbp
     0x27e41e1: push   rbx
@@ -1357,7 +1369,7 @@ bool Cache::IsAlive(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x27e4220
-bool Cache::IsBarbarian(GameCore::PlayerTypes ePlayer) const {
+bool Manager::IsBarbarian(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x27e4220: push   rbp
     0x27e4221: push   rbx
@@ -1385,7 +1397,7 @@ bool Cache::IsBarbarian(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x27e4260
-bool Cache::IsMajor(GameCore::PlayerTypes ePlayer) const {
+bool Manager::IsMajor(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x27e4260: push   rbp
     0x27e4261: push   rbx
@@ -1413,7 +1425,7 @@ bool Cache::IsMajor(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x27e42a0
-bool Cache::IsMinor(GameCore::PlayerTypes ePlayer) const {
+bool Manager::IsMinor(GameCore::PlayerTypes ePlayer) const {
     /* XP2 assembly
     0x27e42a0: push   rbp
     0x27e42a1: push   rbx
@@ -1441,7 +1453,7 @@ bool Cache::IsMinor(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x27e42e0
-GameCore::Cache::Player::Manager & Cache::GetInstance() {
+GameCore::Cache::Player::Manager & Manager::GetInstance() {
     /* XP2 assembly
     0x27e42e0: mov    rax,QWORD PTR [rip+0x141f179]        # 3c03460 <GameCore::Cache::Player::ms_pkInstance>
     0x27e42e7: ret
@@ -1450,7 +1462,7 @@ GameCore::Cache::Player::Manager & Cache::GetInstance() {
 }
 
 // XP2 pending 0x27e44f0
-GameCore::Cache::Player::Instance * Cache::EditValidPlayer(GameCore::PlayerTypes ePlayer) {
+GameCore::Cache::Player::Instance * Manager::EditValidPlayer(GameCore::PlayerTypes ePlayer) {
     /* XP2 assembly
     0x27e44f0: push   rbp
     0x27e44f1: push   rbx
@@ -1474,7 +1486,7 @@ GameCore::Cache::Player::Instance * Cache::EditValidPlayer(GameCore::PlayerTypes
 }
 
 // XP2 pending 0x27f5e50
-const int * Cache::GetPlayerToIndex() const {
+const int * Manager::GetPlayerToIndex() const {
     /* XP2 assembly
     0x27f5e50: add    rdi,0x1460
     0x27f5e57: jmp    1ed6670 <eastl::vector<int, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::data() const@plt>
@@ -1482,12 +1494,12 @@ const int * Cache::GetPlayerToIndex() const {
     ::xp2::unimplemented(0x27f5e50);
 }
 
-} // namespace c6::player_operations
+} // namespace GameCore::Cache::Player
 
-namespace c6::player_operations {
+namespace GameCore::Messages {
 
 // XP2 pending 0x2d26de0
-void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+void PlayerOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
     0x2d26de0: push   rbp
     0x2d26de1: push   r15
@@ -1528,4 +1540,4 @@ void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d26de0);
 }
 
-} // namespace c6::player_operations
+} // namespace GameCore::Messages

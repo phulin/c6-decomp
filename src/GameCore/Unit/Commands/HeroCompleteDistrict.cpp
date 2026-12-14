@@ -6,7 +6,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d84650
-void HeroCompleteDistrict::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroCompleteDistrict::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 

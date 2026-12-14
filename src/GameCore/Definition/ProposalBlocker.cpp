@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ProposalBlocker.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void ProposalBlocker::SetDescription(const char* description) {
 // Linux XP2 RVA 0x2207560
 void ProposalBlocker::SetProposalBlockerType(const char* proposalBlockerType) {
     m_ProposalBlockerType = proposalBlockerType ? proposalBlockerType : "";
-    m_ProposalBlockerTypeHash = proposalBlockerType ? c6::initialization::MakeHash(proposalBlockerType) : 0;
+    m_ProposalBlockerTypeHash = proposalBlockerType ? GameCore::Utilities::MakeHash(proposalBlockerType) : 0;
 }
 
 // Linux XP2 RVA 0x2244070

@@ -12,15 +12,20 @@
 #include <memory>
 #include <vector>
 
-namespace c6::ai_cities {
+namespace Simulation::AICities {
 
 using Int = std::int32_t;
 using Id = std::uint32_t;
-using found_city::Record;
+
 inline constexpr Id none = 0xffffffff;
 inline constexpr Int invalid_value = -9999 * 256; // ValueManager::INVALID_PV
 
+}
+
+namespace GameCore::AI {
+
 struct CityManager;
+
 struct CityBuild;
 
 // The native evaluation job borrows the city's plot evaluators. A missing
@@ -32,7 +37,7 @@ struct CityEvaluationJob {
     void ResetTurn();
     void MarkUpdated();
     [[nodiscard]] bool IsUpdated() const;
-    void Execute(Id worker);
+    void Execute(Simulation::AICities::Id worker);
 
 public:
     // XP2 declaration 0x1fd3bb0
@@ -44,44 +49,52 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::AI
+
+namespace Simulation::AICities {
+
 using Status = OffTurnStatus;
 using CheckTime = std::function<Status()>;
 
 enum class Progress : Int { invalid, claimed, submitted, accepted, failed, active, cancelled, completed };
+}
+
+namespace GameCore::AI::Control {
+
 struct Contract {
     Contract();
     virtual ~Contract();
-    Progress progress = Progress::invalid;
-    Int value_q8 = 0;
-    c6::FAutoArchiveClassContainer<Contract> archive{*this, "Control::Contract"};
+    Simulation::AICities::Progress progress = Simulation::AICities::Progress::invalid;
+    Simulation::AICities::Int value_q8 = 0;
+    FAutoArchiveClassContainer<Contract> archive{*this, "Control::Contract"};
     GameCore::AI::Control::ContractType type{};
-    Id id = none, owner = none, handles = 0;
+    Simulation::AICities::Id id = Simulation::AICities::none, owner = Simulation::AICities::none, handles = 0;
     GameCore::PlayerTypes player{-1};
-    Int priority = 0, time_limit = -1, estimate = -1;
+    Simulation::AICities::Int priority = 0, time_limit = -1, estimate = -1;
     // The game owns the player and the control manager. Manager teardown
     // can precede the final city or tree handle.
-    initialization::Player* instance{};
-    std::weak_ptr<AIControl> registered_control;
-    std::optional<ProductionItem> request{};
+    GameCore::Player::Instance* instance{};
+    std::weak_ptr<Manager> registered_control;
+    std::optional<Simulation::ProductionItem> request{};
     void FailContract();
     void CancelContract();
 
 public:
     // DWARF: GameCore::AI::Control::Contract::ContractProgress GetProgress() const;
-    Progress GetProgress() const;
+    Simulation::AICities::Progress GetProgress() const;
 
-    c6::FixedPointT<8> GetPresentValue() const;
+    FixedPointT<8> GetPresentValue() const;
     int GetPriority() const;
     GameCore::PlayerTypes GetPlayer() const;
     // XP2 declaration 0x200dbd0
     void InitializePostLoad();
 
-    void SetPresentValue(c6::FixedPointT<8> value);
+    void SetPresentValue(FixedPointT<8> value);
     // DWARF: void SetStatus(GameCore::AI::Control::Contract::ContractProgress status);
-    void SetStatus(Progress status);
+    void SetStatus(Simulation::AICities::Progress status);
 
-    Id GetOwner() const;
-    Id GetId() const;
+    Simulation::AICities::Id GetOwner() const;
+    Simulation::AICities::Id GetId() const;
     void SetEstimate(int estimate);
     int GetTimeLimit() const;
     void CompleteContract();
@@ -186,8 +199,7 @@ public:
     // DWARF: void LogContract<GameCore::AI::CityBuild>(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const;
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller, ::xp2::Specialization<"GameCore::AI::CityBuild">) const;
 
-
-    GameCore::AI::Control::Handle InitializeBase(GameCore::PlayerTypes player, Id systemOwner, int priority);
+    GameCore::AI::Control::Handle InitializeBase(GameCore::PlayerTypes player, Simulation::AICities::Id systemOwner, int priority);
     void InitArchive();
     // XP2 declaration 0x2018bd0
     // DWARF: const char * GetStatusString(GameCore::AI::Control::Contract::ContractProgress progress) const;
@@ -199,9 +211,9 @@ public:
     void AddHandle();
     bool RemoveHandle();
 
-    void Claim(Id owner);
+    void Claim(Simulation::AICities::Id owner);
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::c6::FAutoArchive & GetAutoArchive();
+    FAutoArchive & GetAutoArchive();
     void SubmitContract();
     void MarkContractAccepted();
     // XP2 declaration 0x20a8da0
@@ -213,6 +225,10 @@ public:
     int TimeEstimate() const;
     void SetTimeLimit(int limit);
 };
+
+} // namespace GameCore::AI::Control
+
+namespace Simulation::AICities {
 using Handle = GameCore::AI::Control::Handle;
 
 // Extra definition fields absent from the production catalog, in the
@@ -254,7 +270,7 @@ struct Trigger {
     std::optional<ProductionItem> item{};
     Int improvement = -1, wonder_value = 0;
     Int technology = -1, civic = -1;
-    const Map::Plot* plot = nullptr;
+    const GameCore::Map::IInstance::Plot* plot = nullptr;
 };
 
 // Supplied callees operate on the same city, score arrays and event trees.
@@ -263,71 +279,75 @@ enum class Step {
     trade, district_values, terrain, city_plots, food_curve, defenders, best_units
 };
 
+}
+
+namespace GameCore::AI {
+
 struct CityBuild {
     CityManager& manager;
-    Id id;
-    Int priority = 2, threat = -1;
+    Simulation::AICities::Id id;
+    Simulation::AICities::Int priority = 2, threat = -1;
     bool under_attack = false, done_off_turn = false;
-    Int power_surplus_q8 = 0, default_value_q8 = 0;
-    std::vector<Handle> contracts{};
-    Handle working{};
+    Simulation::AICities::Int power_surplus_q8 = 0, default_value_q8 = 0;
+    std::vector<Simulation::AICities::Handle> contracts{};
+    Simulation::AICities::Handle working{};
     GameCore::Message::Handle received_contract;
-    std::vector<Id> trees = std::vector<Id>(6, none);
+    std::vector<Simulation::AICities::Id> trees = std::vector<Simulation::AICities::Id>(6, Simulation::AICities::none);
     std::string production_event{}, district_event{}, threat_event{};
     std::string improvement_event{}, wonder_event{};
-    Int best_improvement = -1;
-    std::vector<PlotEvaluation> plots{};
+    Simulation::AICities::Int best_improvement = -1;
+    std::vector<Simulation::AICities::PlotEvaluation> plots{};
     CityEvaluationJob evaluation{};
-    std::vector<Int> current_q8{}, base_q8{}, working_yields{}, all_yields{}, cached_units_q8{};
+    std::vector<Simulation::AICities::Int> current_q8{}, base_q8{}, working_yields{}, all_yields{}, cached_units_q8{};
     // The first plot evaluation supplies these arrays. Empty means unavailable.
-    std::vector<Int> units_q8{}, buildings_q8{}, projects_q8{};
-    std::vector<Efficiency> efficiencies{};
-    const CityYields* yields = nullptr;
-    const CityPurchase* purchase = nullptr;
+    std::vector<Simulation::AICities::Int> units_q8{}, buildings_q8{}, projects_q8{};
+    std::vector<Simulation::AICities::Efficiency> efficiencies{};
+    const Simulation::CityYields* yields = nullptr;
+    const Simulation::CityPurchase* purchase = nullptr;
     // Shared with the host's worker input provider. In collection order.
-    std::span<WorkerYield> focus{};
-    Int food = 0;
+    std::span<Simulation::WorkerYield> focus{};
+    Simulation::AICities::Int food = 0;
 
-    Record& city() const;
+    GameCore::City::Instance& city() const;
     [[nodiscard]] bool HasAnalyzedSurroundings() const;
     void CalculateYields();
-    Status DoOffTurn(CheckTime);
-    void DoTurnActivate(Int at_priority, bool first, Random&);
-    bool DoTurn(Int at_priority);
-    void DoTurnDeactivate(Int at_priority);
-    bool ReceiveContract(Handle&);
+    Simulation::AICities::Status DoOffTurn(Simulation::AICities::CheckTime);
+    void DoTurnActivate(Simulation::AICities::Int at_priority, bool first, GameCore::Random&);
+    bool DoTurn(Simulation::AICities::Int at_priority);
+    void DoTurnDeactivate(Simulation::AICities::Int at_priority);
+    bool ReceiveContract(Simulation::AICities::Handle&);
     void UpdateWorkingContract();
     [[nodiscard]] bool IsUnderThreat() const;
     [[nodiscard]] bool DefensiveBuildsOnly() const;
     void CheckGrowth();
-    [[nodiscard]] Int UnitValue(Int unit) const;
-    [[nodiscard]] Int BuildingValue(Int building, const Map::Plot*) const;
-    [[nodiscard]] Int DistrictValue(Int district, const Map::Plot*) const;
-    [[nodiscard]] Int ProjectValue(Int project) const;
+    [[nodiscard]] Simulation::AICities::Int UnitValue(Simulation::AICities::Int unit) const;
+    [[nodiscard]] Simulation::AICities::Int BuildingValue(Simulation::AICities::Int building, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] Simulation::AICities::Int DistrictValue(Simulation::AICities::Int district, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] Simulation::AICities::Int ProjectValue(Simulation::AICities::Int project) const;
     void UpdateBuildQueueForThreat();
     void CheckForThreat();
     void CheckForUnitOrBuilding();
-    void CheckForDistrict(Random&);
-    [[nodiscard]] Int GetBestImprovementToMake() const;
-    [[nodiscard]] const Map::Plot* GetBestLocationFor(Int improvement, Int resource, bool check_resource) const;
-    [[nodiscard]] Int ImprovementValue(Int improvement, const Map::Plot*) const;
+    void CheckForDistrict(GameCore::Random&);
+    [[nodiscard]] Simulation::AICities::Int GetBestImprovementToMake() const;
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetBestLocationFor(Simulation::AICities::Int improvement, Simulation::AICities::Int resource, bool check_resource) const;
+    [[nodiscard]] Simulation::AICities::Int ImprovementValue(Simulation::AICities::Int improvement, const GameCore::Map::IInstance::Plot*) const;
     void CheckForImprovement();
     void CheckForWonder();
-    [[nodiscard]] bool IsValidReservation(const Reservation&) const;
-    [[nodiscard]] Int GetBestDistrict(PlotCoord&, Random&) const;
-    [[nodiscard]] Int GetBestBuilding(Int& value, bool production, bool defense) const;
-    [[nodiscard]] Int GetBestUnit(Int& value, bool production, bool defense) const;
-    [[nodiscard]] Int GetBestProject(Int& value) const;
-    [[nodiscard]] Int GetBestUnitToBuild(Int domain) const;
-    bool BuildBuilding(Int building, Int value, PlotCoord location = initialization::invalid);
-    bool BuildUnit(Int unit, Int value);
-    bool BuildProject(Int project, Int value);
+    [[nodiscard]] bool IsValidReservation(const Simulation::AICities::Reservation&) const;
+    [[nodiscard]] Simulation::AICities::Int GetBestDistrict(Simulation::PlotCoord&, GameCore::Random&) const;
+    [[nodiscard]] Simulation::AICities::Int GetBestBuilding(Simulation::AICities::Int& value, bool production, bool defense) const;
+    [[nodiscard]] Simulation::AICities::Int GetBestUnit(Simulation::AICities::Int& value, bool production, bool defense) const;
+    [[nodiscard]] Simulation::AICities::Int GetBestProject(Simulation::AICities::Int& value) const;
+    [[nodiscard]] Simulation::AICities::Int GetBestUnitToBuild(Simulation::AICities::Int domain) const;
+    bool BuildBuilding(Simulation::AICities::Int building, Simulation::AICities::Int value, Simulation::PlotCoord location = Simulation::Initialization::invalid);
+    bool BuildUnit(Simulation::AICities::Int unit, Simulation::AICities::Int value);
+    bool BuildProject(Simulation::AICities::Int project, Simulation::AICities::Int value);
     void QueueNextBuild();
 
 public:
     // XP2 declaration 0x1fd1090
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::c6::FAutoArchive & GetAutoArchive();
+    FAutoArchive & GetAutoArchive();
     // XP2 declaration 0x1fd2fb0
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x1fd3360
@@ -405,7 +425,7 @@ public:
     // XP2 declaration 0x1fdf600
     int TryReservePlot(const GameCore::PlotCoord & location, GameCore::IDType controller, GameCore::FixedPoint value, unsigned int tag);
 
-    PlotCoord GetReservedPlot(Id controller, unsigned int tag) const;
+    Simulation::PlotCoord GetReservedPlot(Simulation::AICities::Id controller, unsigned int tag) const;
     // XP2 declaration 0x1fdf8b0
     void ReleaseReservation(int curHold, GameCore::IDType controller);
     // XP2 declaration 0x1fdf910
@@ -448,12 +468,20 @@ public:
     void CacheCityPseudoYield(GameCore::FixedPoint amount, GameCore::PseudoYieldTypes yield);
 };
 
-[[nodiscard]] Int GetBestFormationFor(const CityBuildQueue&, Int unit);
+} // namespace GameCore::AI
 
-struct EconomicAI {
-    Int balance_q8 = 0;
-    std::vector<Int> savings_q8{0, 0, 0, 0};
-    bool TryPurchaseUnit(CityManager&, const Record* limit, Int unit, Int formation);
+namespace Simulation::AICities {
+
+[[nodiscard]] Int GetBestFormationFor(const GameCore::City::BuildQueue&, Int unit);
+
+}
+
+namespace GameCore::AI {
+
+struct Economic {
+    Simulation::AICities::Int balance_q8 = 0;
+    std::vector<Simulation::AICities::Int> savings_q8{0, 0, 0, 0};
+    bool TryPurchaseUnit(CityManager&, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation);
 
 public:
     // XP2 declaration 0x20a3110
@@ -517,43 +545,43 @@ public:
 };
 
 struct CityManager {
-    city_transfer::Roster& roster;
-    CityOperationManager operations{roster.player.world.cities.grants.game.processor, roster.player.owner};
-    std::vector<Unit> units{};
-    std::vector<Building> buildings{};
-    EconomicAI economy{};
-    Int task_bias = 80;
-    std::vector<std::optional<Int>> district_hp{};
+    Simulation::CityTransfer::Roster& roster;
+    GameCore::City::Operations::Manager operations{roster.player.world.cities.grants.game.processor, roster.player.owner};
+    std::vector<Simulation::AICities::Unit> units{};
+    std::vector<Simulation::AICities::Building> buildings{};
+    Economic economy{};
+    Simulation::AICities::Int task_bias = 80;
+    std::vector<std::optional<Simulation::AICities::Int>> district_hp{};
     bool war_footing = false, yields_calculated = false;
     bool tech_ready = false, policy_ready = false, diplomacy_ready = false;
-    std::map<Id, CityBuild> builds{};
+    std::map<Simulation::AICities::Id, CityBuild> builds{};
     // Bind inputs whenever a new city appears in the live player store.
     std::function<void(CityBuild&)> configure{};
-    std::function<void(Step, CityBuild&)> run{};
-    std::function<Int(CityBuild&)> calculate_threat{};
-    std::function<bool(Id)> tree_exists{};
-    std::function<bool(const Map::Plot*, Int improvement, Int owner, bool)> can_improve{};
-    std::function<bool(Int building, bool)> anyone_building{};
-    std::function<Id(CityBuild&, const std::string&, Int priority)> create_tree{};
-    std::function<void(Id, const Trigger&)> assign_trigger{};
-    std::function<void(Id event, WorkerCityID)> report{};
+    std::function<void(Simulation::AICities::Step, CityBuild&)> run{};
+    std::function<Simulation::AICities::Int(CityBuild&)> calculate_threat{};
+    std::function<bool(Simulation::AICities::Id)> tree_exists{};
+    std::function<bool(const GameCore::Map::IInstance::Plot*, Simulation::AICities::Int improvement, Simulation::AICities::Int owner, bool)> can_improve{};
+    std::function<bool(Simulation::AICities::Int building, bool)> anyone_building{};
+    std::function<Simulation::AICities::Id(CityBuild&, const std::string&, Simulation::AICities::Int priority)> create_tree{};
+    std::function<void(Simulation::AICities::Id, const Simulation::AICities::Trigger&)> assign_trigger{};
+    std::function<void(Simulation::AICities::Id event, Simulation::WorkerCityID)> report{};
     std::function<void(CityEvaluationJob&)> submit{};
-    CheckTime check_time = [] { return Status::more; };
+    Simulation::AICities::CheckTime check_time = [] { return Simulation::AICities::Status::more; };
 
-    enum class Initialization : Int { uninitialized, initializing, initialized };
+    enum class Initialization : Simulation::AICities::Int { uninitialized, initializing, initialized };
     Initialization init_state = Initialization::uninitialized;
     std::shared_ptr<void> receiver_lifetime = std::make_shared<int>();
     std::array<std::function<void()>, 5> disconnect{};
     ~CityManager();
-    void Initialize(AIControl&);
-    CityBuild& state(Id);
+    void Initialize(GameCore::AI::Control::Manager&);
+    CityBuild& state(Simulation::AICities::Id);
     std::vector<CityBuild*> ordered();
-    bool StartTurn(Int priority);
+    bool StartTurn(Simulation::AICities::Int priority);
     [[nodiscard]] bool IsDoneOffTurn() const;
-    Status DoOffTurn(CheckTime);
-    void DoTurnActivate(Int priority, bool first, Random&);
-    bool DoTurn(Int priority);
-    void DoTurnDeactivate(Int priority);
+    Simulation::AICities::Status DoOffTurn(Simulation::AICities::CheckTime);
+    void DoTurnActivate(Simulation::AICities::Int priority, bool first, GameCore::Random&);
+    bool DoTurn(Simulation::AICities::Int priority);
+    void DoTurnDeactivate(Simulation::AICities::Int priority);
 
 public:
     // XP2 declaration 0x1fcf530
@@ -576,12 +604,12 @@ public:
     void Destroy(GameCore::AI::CityBuild * ai);
     // XP2 declaration 0x1fd0030
     // DWARF: static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateCityBuildAi(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x1fd00c0
     // DWARF: static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyCityBuildAi(::c6::FAutoArchiveHeader & destroyArchive);
+    static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x1fd0700
     bool IsInitialized() const;
 };
 
-} // namespace c6::ai_cities
+} // namespace GameCore::AI

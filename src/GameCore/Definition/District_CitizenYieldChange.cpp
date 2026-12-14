@@ -1,5 +1,5 @@
 #include "GameCore/Definition/District_CitizenYieldChange.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void District_CitizenYieldChange::SetDistrictType(const char* districtType) {
 // Linux XP2 RVA 0x21f57f0
 void District_CitizenYieldChange::SetYieldType(const char* yieldType) {
     m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? c6::initialization::MakeHash(yieldType) : 0;
+    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
 }
 
 // Linux XP2 RVA 0x2230690

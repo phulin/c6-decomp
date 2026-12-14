@@ -5,11 +5,11 @@
 
 #include <algorithm>
 
-namespace c6::teleport_operations {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2371c70
-UnitTeleport::UnitTeleport(modifiers::AttachmentBindings& data, const TeleportTo& handler,
-                           const ObjectPairing& pairs, Resolve resolve)
+UnitTeleport::UnitTeleport(Simulation::Modifiers::AttachmentBindings& data, const GameCore::Unit::Operations::TeleportTo& handler,
+                           const GameCore::ObjectPairing::Manager& pairs, Resolve resolve)
     : UnitEffect(data), handler(handler), pairs(pairs), operations(std::move(resolve)),
       min_range(0), max_range(9999), keep_domain(true) {}
 
@@ -20,18 +20,18 @@ std::string_view UnitTeleport::GetTypeName() { return "EFFECT_UNIT_TELEPORT"; }
 void UnitTeleport::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2371cc0
-bool UnitTeleport::Initialize(const modifiers::Definition& def) {
-    modifiers::ArgumentProcessor args(def, context);
+bool UnitTeleport::Initialize(const Simulation::Modifiers::Definition& def) {
+    GameEffects::ArgumentProcessor args(def, context);
     args.functions = data_.functions;
-    min_range = player_effects::AsInt(args.GetNumericValue("MinRange", 0));
-    max_range = player_effects::AsInt(args.GetNumericValue("MaxRange", 9999 * 256));
+    min_range = Simulation::PlayerEffects::AsInt(args.GetNumericValue("MinRange", 0));
+    max_range = Simulation::PlayerEffects::AsInt(args.GetNumericValue("MaxRange", 9999 * 256));
     min_range = std::max(min_range, 0);
     max_range = std::max(max_range, min_range);
     return true;
 }
 
 // Linux XP2 RVA 0x23fcec0
-void UnitTeleport::Destinations::operator()(const Map::Plot* plot) {
+void UnitTeleport::Destinations::operator()(const GameCore::Map::IInstance::Plot* plot) {
     if (!plot || indices.size() > 36 || !handler.IsValidTeleportDestination(&actor, plot)) return;
     indices.push_back(static_cast<std::uint16_t>(plot->index));
 }
@@ -40,11 +40,11 @@ void UnitTeleport::Destinations::operator()(const Map::Plot* plot) {
 bool UnitTeleport::Apply(const Unit& unit) {
     auto* actor = operations(unit);
     if (!handler.CanUnitEverTeleport(actor)) return false;
-    if (pairs.GetParent(unit_lifetime::GetComponentID(unit)).IsValid()) return true;
+    if (pairs.GetParent(Simulation::UnitLifetime::GetComponentID(unit)).IsValid()) return true;
     if (actor->formation) {
         const auto& group = actor->formation->formation;
-        if (formation_commands::GetUnitCount(group) >= 2 &&
-            formation_commands::GetUnitID(group, 0) != unit.id) return true;
+        if (Simulation::FormationCommands::GetUnitCount(group) >= 2 &&
+            Simulation::FormationCommands::GetUnitID(group, 0) != unit.id) return true;
     }
 
     const auto origin = actor->operations.location;
@@ -63,9 +63,9 @@ bool UnitTeleport::Apply(const Unit& unit) {
         const auto choice = data_.grants.game.GetRandNum(static_cast<std::uint16_t>(candidates.indices.size()));
         const auto target = map.GetPlotXY(candidates.indices[choice]);
         if (target.IsValid()) {
-            ops::Request request;
-            if (actor->context.registry) TeleportTo::MakeRequest(*actor->context.registry, target, request);
-            actor->Add(request, ops::InsertMode::append);
+            Simulation::SkipTurn::Request request;
+            if (actor->context.registry) GameCore::Unit::Operations::TeleportTo::MakeRequest(*actor->context.registry, target, request);
+            actor->Add(request, Simulation::SkipTurn::InsertMode::append);
         }
     }
     return true;
@@ -76,4 +76,4 @@ bool UnitTeleport::Remove(const Unit&) {
     return true;
 }
 
-} // namespace c6::teleport_operations
+} // namespace GameEffects::Effects

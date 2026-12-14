@@ -3,16 +3,16 @@
 
 int main() {
     OwnerFixture f;
-    trade::Manager routes(f.map);
-    const trade::CityID start{0, 7}, end{1, 9};
-    trade::Route route;
+    GameCore::Trade::Manager routes(f.map);
+    const Trade::CityID start{0, 7}, end{1, 9};
+    GameCore::Trade::Route route;
     route.Initialize(4, 12, {}, start, end, 6);
     routes.graph.AddPath(start, end, {0, 1});
     routes.graph.AddRoute(start, end, route);
     auto& preview = routes.CreateTempRoute(start, end, -1);
     auto* active = routes.EditRoute(start, end);
     check(active && active != &preview, "distinct active and preview stores");
-    using Owner = ev::PotentialTradeRouteObject;
+    using Owner = GameEffects::Objects::PotentialTradeRoute;
     Owner object(f.objects, routes, start, end);
     check(object.GetOriginCity() == start && object.GetDestinationCity() == end &&
           object.GetPlayerId() == 0 && object.EditPlayer() == &f.game.players[0] &&
@@ -26,13 +26,13 @@ int main() {
     routes.DestroyTempRoute(preview);
     check(!object.EditRoute() && !object.GetRoute(), "removed route has no fallback");
     check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
-    check(object.GetTypeId().bytes.front() == 0x2a && !object.Equal(ev::TeamObject(f.objects, 0)) &&
+    check(object.GetTypeId().bytes.front() == 0x2a && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == true && object.temporary == object.IsTemporary(), "owner type and lifetime");
-    check(object.QueryInterface(ev::ITradeRouteInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::ITradeRouteInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::TradeRouteInterface*>(&object), "TradeRoute interface");
-    check(object.QueryInterface(ev::IGameInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::GameInterface*>(&object), "Game interface");
-    check(object.QueryInterface(ev::IPlayerInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::PlayerInterface*>(&object), "Player interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {

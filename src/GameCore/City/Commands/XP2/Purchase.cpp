@@ -14,15 +14,15 @@ Purchase::Purchase() = default;
 // Linux XP2 RVA 0x2705d10
 Purchase::~Purchase() = default;
 
-bool Purchase::CanStart(const c6::CityCommandManager& manager, const c6::CityCommand& request,
-                        bool preview, c6::CityCommandResults* results) const {
-    const auto* item = std::get_if<c6::PurchaseRequest>(&request.parameters);
+bool Purchase::CanStart(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request,
+                        bool preview, Simulation::CityCommandResults* results) const {
+    const auto* item = std::get_if<Simulation::PurchaseRequest>(&request.parameters);
     return manager.purchase && item && manager.purchase->CanStart(*item, preview,
         results ? &results->plots : nullptr, results ? &results->production : nullptr);
 }
 
-bool Purchase::Start(const c6::CityCommandManager& manager, const c6::CityCommand& request) const {
-    const auto* item = std::get_if<c6::PurchaseRequest>(&request.parameters);
+bool Purchase::Start(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request) const {
+    const auto* item = std::get_if<Simulation::PurchaseRequest>(&request.parameters);
     return manager.purchase && item && manager.purchase->Start(*item, manager.context);
 }
 

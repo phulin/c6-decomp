@@ -7,9 +7,9 @@
 
 #include <span>
 
-namespace c6::modifiers::events { struct Objects; }
+namespace Simulation::Modifiers::Events { struct Objects; }
 
-namespace c6::modifiers::collections {
+namespace Simulation::Modifiers::Collections {
 
 // The owner interfaces and wrappers are shared with the modifier registry.
 // Views remain valid for the duration of enumeration and synchronous dispatch.
@@ -52,22 +52,22 @@ struct Roster {
     // Resolve the unit or city subject via village::UnitNearestOwnerCity::GetItems.
     std::function<Object(const Object&)> nearest_owner_city{};
 
-    requirements::Signal<const Player&> player_initialized, player_destroyed, revived;
-    requirements::Signal<const City&, bool> built;
-    requirements::Signal<const City&> city_destroyed, capital_changed;
-    requirements::Signal<const District&, bool> constructed;
-    requirements::Signal<const District&> district_destroyed;
-    requirements::Signal<const Unit&, const City*> unit_created, unit_initialized;
-    requirements::Signal<const Unit&> unit_destroyed;
-    requirements::Signal<const Governor&> appointed;
-    requirements::Signal<const Player&, const Player&, Id, Id, bool> token;
+    Requirements::Signal<const Player&> player_initialized, player_destroyed, revived;
+    Requirements::Signal<const City&, bool> built;
+    Requirements::Signal<const City&> city_destroyed, capital_changed;
+    Requirements::Signal<const District&, bool> constructed;
+    Requirements::Signal<const District&> district_destroyed;
+    Requirements::Signal<const Unit&, const City*> unit_created, unit_initialized;
+    Requirements::Signal<const Unit&> unit_destroyed;
+    Requirements::Signal<const Governor&> appointed;
+    Requirements::Signal<const Player&, const Player&, Id, Id, bool> token;
 
-    events::Objects* team_objects = nullptr;
+    Events::Objects* team_objects = nullptr;
 
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };
 
-class RosterCollection : public SimpleCollection {
+class RosterCollection : public GameEffects::Collections::SimpleCollection {
 public:
     explicit RosterCollection(Roster& data) : data_(data) {}
     ~RosterCollection() override;
@@ -80,36 +80,40 @@ protected:
     std::array<Unsubscribe, 5> handles_{};
 };
 
-struct AllPlayers final : RosterCollection {
-    explicit AllPlayers(Roster&);
+}
+
+namespace GameEffects::Collections {
+
+struct AllPlayers final : Simulation::Modifiers::Collections::RosterCollection {
+    explicit AllPlayers(Simulation::Modifiers::Collections::Roster&);
     AllPlayers(const AllPlayers&) = delete;
     AllPlayers& operator=(const AllPlayers&) = delete;
     ~AllPlayers() override;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct AllUnits final : RosterCollection {
-    explicit AllUnits(Roster&);
+struct AllUnits final : Simulation::Modifiers::Collections::RosterCollection {
+    explicit AllUnits(Simulation::Modifiers::Collections::Roster&);
     AllUnits(const AllUnits&) = delete;
     AllUnits& operator=(const AllUnits&) = delete;
     ~AllUnits() override;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct MajorPlayers final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct MajorPlayers final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
@@ -121,13 +125,13 @@ public:
     static void Construct();
 };
 
-struct MajorOpposingPlayers final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct MajorOpposingPlayers final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 private:
-    Id team_ = -1;
+    Simulation::Modifiers::Id team_ = -1;
 
 public:
     // XP2 declaration 0x233fc50
@@ -138,12 +142,12 @@ public:
     static void Construct();
 };
 
-struct MajorTeams final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct MajorTeams final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-    void OnPlayerRemovedFromOrAddedToGame(const Player& player);
+    void OnPlayerRemovedFromOrAddedToGame(const Simulation::Modifiers::Collections::Player& player);
 
 public:
     // XP2 declaration 0x2340850
@@ -154,10 +158,10 @@ public:
     static void Construct();
 };
 
-struct TeamPlayers final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct TeamPlayers final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerRemovedFromOrAddedToGame();
 
@@ -170,13 +174,13 @@ public:
     static void Construct();
 };
 
-struct OwnerCity final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct OwnerCity final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 private:
-    Object cached_;
+    Simulation::Modifiers::Object cached_;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -187,13 +191,13 @@ public:
     static void Construct();
 };
 
-struct PlayerCapitalCity final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerCapitalCity final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-    void OnPlayerCapitalCityChanged(const City&);
-    void OnCityDestroyed(const City&);
+    void OnPlayerCapitalCityChanged(const Simulation::Modifiers::Collections::City&);
+    void OnCityDestroyed(const Simulation::Modifiers::Collections::City&);
 
 public:
     // XP2 declaration 0x2340f60
@@ -204,10 +208,10 @@ public:
     static void Construct();
 };
 
-struct PlayerUnits final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerUnits final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
@@ -219,36 +223,36 @@ public:
     static void Construct();
 };
 
-struct AllCities final : RosterCollection {
-    explicit AllCities(Roster&);
+struct AllCities final : Simulation::Modifiers::Collections::RosterCollection {
+    explicit AllCities(Simulation::Modifiers::Collections::Roster&);
     AllCities(const AllCities&) = delete;
     AllCities& operator=(const AllCities&) = delete;
     ~AllCities() override;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct AllDistricts final : RosterCollection {
-    explicit AllDistricts(Roster&);
+struct AllDistricts final : Simulation::Modifiers::Collections::RosterCollection {
+    explicit AllDistricts(Simulation::Modifiers::Collections::Roster&);
     AllDistricts(const AllDistricts&) = delete;
     AllDistricts& operator=(const AllDistricts&) = delete;
     ~AllDistricts() override;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct CityDistricts final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct CityDistricts final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
@@ -260,10 +264,10 @@ public:
     static void Construct();
 };
 
-struct CityTrainedUnits final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct CityTrainedUnits final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     bool IsStreamingCollection() const override;
 
@@ -276,15 +280,15 @@ public:
     static void Construct();
 };
 
-struct PlayerBuiltCities final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerBuiltCities final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     bool IsStreamingCollection() const override;
-    void OnCityCreated(const City&, bool);
+    void OnCityCreated(const Simulation::Modifiers::Collections::City&, bool);
 private:
-    Id owner_ = -1;
+    Simulation::Modifiers::Id owner_ = -1;
 
 public:
     // XP2 declaration 0x239e4d0
@@ -295,10 +299,10 @@ public:
     static void Construct();
 };
 
-struct PlayerCities final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerCities final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
@@ -310,10 +314,10 @@ public:
     static void Construct();
 };
 
-struct PlayerCityStateUnits final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerCityStateUnits final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
@@ -325,10 +329,10 @@ public:
     static void Construct();
 };
 
-struct PlayerDistricts final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerDistricts final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
@@ -340,10 +344,10 @@ public:
     static void Construct();
 };
 
-struct PlayerGovernors final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerGovernors final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
 
 public:
@@ -355,12 +359,12 @@ public:
     static void Construct();
 };
 
-struct UnitNearestOwnerCity final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct UnitNearestOwnerCity final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-    void OnCityBuiltOrDestroyed(const City&);
+    void OnCityBuiltOrDestroyed(const Simulation::Modifiers::Collections::City&);
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
@@ -371,10 +375,10 @@ public:
     static void Construct();
 };
 
-struct PlayerTrainedUnits final : RosterCollection {
-    using RosterCollection::RosterCollection;
+struct PlayerTrainedUnits final : Simulation::Modifiers::Collections::RosterCollection {
+    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
     static std::string_view GetTypeName();
-    bool GetItems(Objects& out) override;
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     bool IsStreamingCollection() const override;
 
@@ -387,4 +391,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::modifiers::collections
+} // namespace GameEffects::Collections

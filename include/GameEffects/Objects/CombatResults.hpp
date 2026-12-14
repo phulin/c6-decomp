@@ -6,32 +6,36 @@
 
 #include <string>
 
-namespace c6::requirements { struct CombatConditions; }
+namespace Simulation::Requirements { struct CombatConditions; }
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
 struct CombatResultsInterface : ObjectInterface {
-    virtual const ranged_operations::Results* GetCombatResults() const = 0;
+    virtual const GameCore::Combat::Results* GetCombatResults() const = 0;
 };
 
+}
+
+namespace GameEffects::Objects {
+
 // The caller keeps the combat record alive for the lifetime of the temporary object.
-struct CombatResultsObject final : ModifierObject, CombatResultsInterface, PlotInterface, RandomInterface {
-    CombatResultsObject(Objects& objects, const ranged_operations::Results* results);
-    ObjectTypeId GetTypeId() const override;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+struct CombatResults final : ModifierObject, Simulation::Modifiers::Events::CombatResultsInterface, Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::RandomInterface {
+    CombatResults(Simulation::Modifiers::Events::Objects& objects, const GameCore::Combat::Results* results);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
     bool Less(const ModifierObject& other) const override;
     bool Equal(const ModifierObject& other) const override;
-    const ranged_operations::Results* GetCombatResults() const override;
-    const Map::Plot* GetPlot() const override;
-    Id GetPlotIndex() const override;
-    PlotCoord GetPlotLocation() const override;
+    const GameCore::Combat::Results* GetCombatResults() const override;
+    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    Simulation::Modifiers::Id GetPlotIndex() const override;
+    Simulation::PlotCoord GetPlotLocation() const override;
     bool IsFixedLocation() const;
-    Id GetRandomValue(Id index) const override;
+    Simulation::Modifiers::Id GetRandomValue(Simulation::Modifiers::Id index) const override;
 private:
-    Objects& objects;
-    const ranged_operations::Results* results;
-    std::array<Id, 3> rolls;
+    Simulation::Modifiers::Events::Objects& objects;
+    const GameCore::Combat::Results* results;
+    std::array<Simulation::Modifiers::Id, 3> rolls;
 
 public:
     // XP2 declaration 0x2372c40
@@ -47,7 +51,11 @@ public:
     std::string ToString() const;
 };
 
-Object MakeObject(Objects& objects, const ranged_operations::Results* results);
-void BindCombatResults(Objects&, requirements::CombatConditions&);
+} // namespace GameEffects::Objects
 
-} // namespace c6::modifiers::events
+namespace Simulation::Modifiers::Events {
+
+Object MakeObject(Objects& objects, const GameCore::Combat::Results* results);
+void BindCombatResults(Objects&, Requirements::CombatConditions&);
+
+} // namespace Simulation::Modifiers::Events

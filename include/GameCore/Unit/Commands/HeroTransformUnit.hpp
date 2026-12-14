@@ -9,7 +9,7 @@ namespace GameCore::Unit::Commands {
 
 class HeroTransformUnit : public GameCore::Unit::Commands::HeroBaseHandler {
 public:
-    static void Register(c6::unit_commands::Manager& registry, HeroCommands& state);
+    static void Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state);
     static std::unique_ptr<HeroTransformUnit> Create(HeroCommands& state);
     explicit HeroTransformUnit(HeroCommands& state);
     bool CanStart(const Actor& actor, const Command& command, bool preview, Values* results) override;
@@ -18,7 +18,7 @@ public:
     // XP2 declaration 0x2d8a650
     // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
     virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
-    std::shared_ptr<c6::unit_commands::Parameters> MakeParameters() const override;
+    std::shared_ptr<Simulation::UnitCommands::Parameters> MakeParameters() const override;
     // XP2 declaration 0x2d8a720
     static bool MakeRequests(const GameCore::PlotCoord & kLocation, GameCore::Unit::Commands::Request * pRequest);
     // XP2 declaration 0x2d8a8d0

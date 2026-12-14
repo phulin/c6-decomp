@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 using Index = std::int32_t;
@@ -22,15 +22,19 @@ void SetDomain(const PillageEffects& effects, Index plot, Index mask, bool valid
 
 } // namespace
 
-Index CityBuildQueue::PillageRepairPercent() const {
+}
+
+namespace GameCore::City {
+
+Simulation::Index BuildQueue::PillageRepairPercent() const {
     if (effects.pillage && effects.pillage->building_repair_percent)
         return *effects.pillage->building_repair_percent;
-    return effects.districts ? effects.districts->repair_percent : DistrictProduction::default_repair_percent;
+    return effects.districts ? effects.districts->repair_percent : Districts::default_repair_percent;
 }
 
 // Linux XP2 RVA 0x2864ba0
-void CityBuildings::SetPillaged(Index index, bool value, bool force, Index player,
-    CityBuildQueue& queue, Index cost) {
+void Buildings::SetPillaged(Simulation::Index index, bool value, bool force, Simulation::Index player,
+    BuildQueue& queue, Simulation::Index cost) {
     if (static_cast<std::size_t>(index) >= entries.size() || (IsPillaged(index) == value && !force)) return;
     const auto* effects = queue.effects.pillage;
     const auto* districts = queue.effects.districts;
@@ -39,11 +43,11 @@ void CityBuildings::SetPillaged(Index index, bool value, bool force, Index playe
     // Unbound production fixtures supply prevalidated locations.
     if ((!effects || effects->editable_map) && (map ? map->GetPlot(plot) != nullptr : plot >= 0)) {
         entries[index].pillaged = value;
-        const auto percent = value ? static_cast<Index>(100LL - queue.PillageRepairPercent()) : 100;
+        const auto percent = value ? static_cast<Simulation::Index>(100LL - queue.PillageRepairPercent()) : 100;
         queue.SetBuildingPercentComplete(index, cost, percent);
         if (value && player != -1 && effects && effects->notify)
-            effects->notify({ProductionKind::building, index}, plot, player);
-        if (effects && effects->bridge && effects->bridge(index)) SetDomain(*effects, plot, 4, !value);
+            effects->notify({Simulation::ProductionKind::building, index}, plot, player);
+        if (effects && effects->bridge && effects->bridge(index)) Simulation::SetDomain(*effects, plot, 4, !value);
     }
     // Even a missing plot reaches the signal. A subscriber can change the reported location.
     if (effects && effects->building_changed) effects->building_changed(index, value);
@@ -53,11 +57,15 @@ void CityBuildings::SetPillaged(Index index, bool value, bool force, Index playe
     else if (districts && districts->update_appeal) districts->update_appeal(location);
 }
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2886dc0
 void DistrictWork::SetPillaged(bool value) noexcept {
     state.pillaged = value;
     if (combat) combat->pillaged = value;
-    if (state.instance) state.defensible = district_placement::IsDefensible(*this);
+    if (state.instance) state.defensible = DistrictConstruction::IsDefensible(*this);
 }
 
 // Linux XP2 RVA 0x291eb20
@@ -71,12 +79,12 @@ Index DistrictWork::GetType() const noexcept {
 }
 
 // Linux XP2 RVA 0x2002c90
-PlotCoord DistrictWork::GetLocation(const Map& map) const {
+PlotCoord DistrictWork::GetLocation(const GameCore::Map::IInstance& map) const {
     return location ? *location : map.GetPlotXY(plot);
 }
 
 // Linux XP2 RVA 0x291e640
-const Map::Plot* DistrictWork::GetPlot(const Map& map) const {
+const GameCore::Map::IInstance::Plot* DistrictWork::GetPlot(const GameCore::Map::IInstance& map) const {
     return map.GetPlot(GetLocation(map));
 }
 
@@ -94,12 +102,20 @@ Index DistrictTypeIndex(std::span<const ZoningDefinition> definitions, Index typ
     return found == definitions.end() ? -1 : static_cast<Index>(found - definitions.begin());
 }
 
-Index PlayerDistrictProduction::GetDistrictIndex(Index type) const {
-    return DistrictTypeIndex(definitions, type);
 }
 
+namespace GameCore::Player {
+
+Simulation::Index Districts::GetDistrictIndex(Simulation::Index type) const {
+    return Simulation::DistrictTypeIndex(definitions, type);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::City {
+
 // Linux XP2 RVA 0x28852f0
-DistrictWork* DistrictProduction::GetDistrict(Index type, bool replacements) const {
+Simulation::DistrictWork* Districts::GetDistrict(Simulation::Index type, bool replacements) const {
     const auto index = player.GetDistrictIndex(type);
     if (index == -1) return nullptr;
     for (auto* district : districts) {
@@ -110,28 +126,28 @@ DistrictWork* DistrictProduction::GetDistrict(Index type, bool replacements) con
 }
 
 // Linux XP2 RVA 0x28858b0
-const DistrictWork* DistrictProduction::GetDistrictAt(PlotCoord location) const {
+const Simulation::DistrictWork* Districts::GetDistrictAt(Simulation::PlotCoord location) const {
     for (const auto* district : districts)
         if (district && district->GetLocation(world.map) == location) return district;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2885940
-bool DistrictProduction::IsPillaged(Index type, PlotCoord location) const {
+bool Districts::IsPillaged(Simulation::Index type, Simulation::PlotCoord location) const {
     if (player.GetDistrictIndex(type) == -1) return false;
     const auto* district = GetDistrictAt(location);
     return district && IsPillaged(district);
 }
 
 // Linux XP2 RVA 0x2885870
-bool DistrictProduction::IsComplete(Index type, PlotCoord location) const {
+bool Districts::IsComplete(Simulation::Index type, Simulation::PlotCoord location) const {
     if (player.GetDistrictIndex(type) == -1) return false;
     const auto* district = GetDistrictAt(location);
     return district && district->state.complete;
 }
 
 // Linux XP2 RVA 0x2885b80
-DistrictWork* DistrictProduction::EditDistrictAt(PlotCoord location) const {
+Simulation::DistrictWork* Districts::EditDistrictAt(Simulation::PlotCoord location) const {
     for (auto* district : districts) {
         if (district && location == district->GetLocation(world.map)) return district;
     }
@@ -139,15 +155,15 @@ DistrictWork* DistrictProduction::EditDistrictAt(PlotCoord location) const {
 }
 
 // Linux XP2 RVA 0x2885b20
-void DistrictProduction::SetPillaged(Index type, PlotCoord location, bool value, Index actor,
-    Index transfer, CityBuildQueue& queue) {
+void Districts::SetPillaged(Simulation::Index type, Simulation::PlotCoord location, bool value, Simulation::Index actor,
+    Simulation::Index transfer, BuildQueue& queue) {
     if (player.GetDistrictIndex(type) == -1) return;
     if (auto* district = EditDistrictAt(location)) SetPillaged(district, value, actor, transfer, queue);
 }
 
 // Linux XP2 RVA 0x2885c00
-void DistrictProduction::SetPillaged(DistrictWork* district, bool value, Index actor,
-    Index transfer, CityBuildQueue& queue) {
+void Districts::SetPillaged(Simulation::DistrictWork* district, bool value, Simulation::Index actor,
+    Simulation::Index transfer, BuildQueue& queue) {
     if (!district) return;
     if (queue.effects.districts != this) throw std::invalid_argument("district queue belongs to another city");
     const auto index = district->GetType();
@@ -157,7 +173,7 @@ void DistrictProduction::SetPillaged(DistrictWork* district, bool value, Index a
     const auto percent = queue.OnDistrictPillagedStateChanged(district);
     const auto* effects = queue.effects.pillage;
     if (canal) {
-        if (effects) SetDomain(*effects, district->plot, 1, !value);
+        if (effects) Simulation::SetDomain(*effects, district->plot, 1, !value);
         if (value && effects && effects->disable_canal) effects->disable_canal(district->plot);
         if (!value && enable_canal) enable_canal(district->plot);
     }
@@ -166,7 +182,7 @@ void DistrictProduction::SetPillaged(DistrictWork* district, bool value, Index a
             sites->world.terrain.builder.game.grants.game.GetSignals().district_pillaged.Emit(district);
         if (transfer == -1 && effects && effects->district_pillaged) effects->district_pillaged(*district);
         if (actor != -1 && defined && effects && effects->notify)
-            effects->notify({ProductionKind::district, index}, district->plot, actor);
+            effects->notify({Simulation::ProductionKind::district, index}, district->plot, actor);
     } else {
         if (district->combat) district->combat->contaminated = false;
         if (const auto* plot = district->GetPlot(world.map)) {
@@ -177,9 +193,9 @@ void DistrictProduction::SetPillaged(DistrictWork* district, bool value, Index a
             sites->world.terrain.builder.game.grants.game.GetSignals().district_repaired.Emit(district);
         if (transfer == -1 && repaired) repaired(*district);
     }
-    if (report) report(DistrictEvent::repair, index, district->plot, percent);
+    if (report) report(Simulation::DistrictEvent::repair, index, district->plot, percent);
     if (effects && effects->update_appeal) effects->update_appeal(district->plot);
     else if (update_appeal) update_appeal(district->plot);
 }
 
-} // namespace c6
+} // namespace GameCore::City

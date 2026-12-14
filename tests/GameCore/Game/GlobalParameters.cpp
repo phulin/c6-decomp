@@ -437,7 +437,7 @@ void defaults(const GlobalParameters& p) {
 }
 
 template<class T>
-void lookup(const GlobalParameters& p, c6::rules::Query& query, T fallback, T expected) {
+void lookup(const GlobalParameters& p, Simulation::Rules::Query& query, T fallback, T expected) {
     T value{};
     if (p.Get(nullptr, "present", &value, fallback) || value != fallback ||
         p.Get(&query, "present", static_cast<T*>(nullptr), fallback) ||
@@ -460,20 +460,20 @@ int main() {
             "INSERT INTO GlobalParameters VALUES ('COMBAT_CORPS_STRENGTH_MODIFIER', '-7'),"
             "('COMBAT_CORPS_STRENGTH_MODIFIER', '23');", nullptr, nullptr, nullptr) || sqlite3_close(writer))
         throw std::runtime_error("write global parameters");
-    c6::rules::Catalog db(path);
+    Simulation::Rules::Catalog db(path);
     unlink(path);
     GlobalParameters loaded(&db);
     if (loaded.COMBAT_CORPS_STRENGTH_MODIFIER() != -7 ||
         loaded.PLOT_UNIT_LIMIT() != p.PLOT_UNIT_LIMIT()) throw std::runtime_error("first row and fallback");
-    c6::rules::Query query(db, "SELECT '-12.75' WHERE ? = 'present'");
+    Simulation::Rules::Query query(db, "SELECT '-12.75' WHERE ? = 'present'");
     lookup(p, query, 42, -12);
     lookup(p, query, 42u, std::uint32_t(-12));
     lookup(p, query, false, true);
     lookup(p, query, 42.0f, -12.75f);
     if (const char* path = std::getenv("C6_XP2_RESEARCH_DB")) {
-        c6::rules::Catalog stock(path);
+        Simulation::Rules::Catalog stock(path);
         p.Initialize(&stock);
-        c6::rules::Query rows(stock, "SELECT CAST(Value AS INTEGER) FROM GlobalParameters WHERE Name='COMBAT_CORPS_STRENGTH_MODIFIER'");
+        Simulation::Rules::Query rows(stock, "SELECT CAST(Value AS INTEGER) FROM GlobalParameters WHERE Name='COMBAT_CORPS_STRENGTH_MODIFIER'");
         if (!rows.Next() || p.COMBAT_CORPS_STRENGTH_MODIFIER() != rows.Integer(0))
             throw std::runtime_error("stock global parameter");
     }

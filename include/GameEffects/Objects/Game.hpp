@@ -7,22 +7,22 @@
 
 #include <string>
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
-struct GameObject final : ModifierObject, GameInterface {
-    GameObject(Objects& objects, Id subtype, Id value);
-    ObjectTypeId GetTypeId() const override;
+struct Game final : ModifierObject, Simulation::Modifiers::Events::GameInterface {
+    Game(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Id value);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    Object GetPrimaryObject() override;
-    Id GetGameSubType() const;
-    Id GetGameSubValue() const;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Object GetPrimaryObject() override;
+    Simulation::Modifiers::Id GetGameSubType() const;
+    Simulation::Modifiers::Id GetGameSubValue() const;
 private:
-    Objects& objects;
-    Id subtype, value;
+    Simulation::Modifiers::Events::Objects& objects;
+    Simulation::Modifiers::Id subtype, value;
 
 public:
     // XP2 declaration 0x23eb660
@@ -40,4 +40,4 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

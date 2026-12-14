@@ -23,32 +23,69 @@
 #include <vector>
 
 namespace GameCore::AI { class Targets; }
-namespace c6::village { struct GoodyHut; }
-namespace c6::components { struct Game; }
-namespace c6::victory { class VictoryManager; }
-namespace c6 { struct CityCommandRegistry; struct CityOperationManager; }
-namespace c6::unit_commands { struct Manager; }
-namespace c6::messages { class Manager; }
-namespace c6::unit_operations { class Registry; struct Worlds; }
-namespace c6::visibility { struct Manager; struct Instance; }
-namespace c6::city_transfer { struct Roster; }
-namespace c6::found_city { struct Player; }
-namespace c6::ai_cities { struct CityManager; }
-namespace c6::identity { struct Player; }
-namespace c6::modifiers { struct ModifierObject; class ModifierSystem; }
-namespace c6::stats { struct Stats; }
-namespace c6::trade { struct Player; }
-namespace c6::quests { struct PlayerQuests; }
-namespace c6::score { struct Scoring; }
-namespace c6::diplomacy { struct PlayerDiplomacy; struct DiplomacyState; struct SessionSetup; }
-namespace c6::religion { struct PlayerReligion; }
-namespace c6::influence { struct PlayerInfluence; }
-namespace c6::great_people { class GreatPeoplePoints; }
-namespace c6 { class Treasury; struct PlayerEspionage; }
-namespace c6::research { struct BoostManager; struct GameTechs; }
-namespace c6::civics { struct GameCulture; }
+namespace GameCore::Player { struct Goody_Hut; }
+namespace Simulation::Components { struct Game; }
+namespace GameCore::Game { class VictoryManager; }
+namespace GameCore::City::Commands { struct Manager; }
+namespace GameCore::City::Operations { struct Manager; }
+namespace GameCore::XP2::Unit::Commands { struct Manager; }
+namespace Simulation::Messages { class Manager; }
+namespace Simulation::UnitOperations { class Registry; struct Worlds; }
+namespace GameCore::Map::Player::Visibility {
 
-namespace c6::initialization {
+struct Manager;
+
+struct Instance;
+
+} // namespace GameCore::Map::Player::Visibility
+
+namespace Simulation::CityTransfer { struct Roster; }
+namespace Simulation::FoundCity { struct Player; }
+namespace GameCore::AI { struct CityManager; }
+namespace GameCore::Player { struct CulturalIdentity; }
+namespace GameEffects::Objects { struct ModifierObject; }
+namespace GameEffects { class ModifierSystem; }
+
+namespace GameCore::Player {
+
+struct Stats;
+
+struct Trade;
+
+struct Quests;
+
+struct Scoring;
+
+struct Diplomacy;
+
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy { struct DiplomacyState; struct SessionSetup; }
+namespace GameCore::Player {
+
+struct Religion;
+
+struct Influence;
+
+class GreatPeoplePoints;
+
+class Treasury;
+
+struct Espionage;
+
+} // namespace GameCore::Player
+
+namespace GameCore::Boost { struct Manager; }
+
+namespace GameCore::Game {
+
+struct Techs;
+
+struct Culture;
+
+} // namespace GameCore::Game
+
+namespace Simulation::Initialization {
 
 using Id = std::int32_t;
 using Hash = std::uint32_t;
@@ -56,7 +93,11 @@ inline constexpr Hash none = 0xffffffffu;
 inline constexpr Hash major = 0x253718b0, barbarian = 0xd959ec24, free_cities = 0x04e6b0a0;
 inline constexpr PlotCoord invalid{-9999, -9999};
 
-struct Configuration;
+}
+
+namespace GameCore::Configuration::Game { struct Instance; }
+
+namespace Simulation::Initialization {
 struct Initializer;
 
 struct SlotValues {
@@ -76,59 +117,63 @@ struct SlotValues {
     std::string description, short_description, display_name, nickname, level_name;
     std::optional<std::string> agenda_name, starting_era_name;
     Hash agenda = 0, color = 0;
-    plot_yield::PropertyMap variants{}; // Retain additional keys from the player record.
+    PlotYield::PropertyMap variants{}; // Retain additional keys from the player record.
 };
 
-struct Slot : SlotValues {
-    Slot();
-    Slot(Id status, Hash civilization = 0, Hash leader = 0, Hash level = 0,
-         Id team = -1, Hash handicap = none, Hash era = 0, bool alive = false,
-         PlotCoord position = invalid);
-    Slot(const Slot&) = default;
-    Slot& operator=(const Slot&);
-    static Slot& Initialize(Configuration& parent, Id id);
-    [[nodiscard]] Id GetID() const noexcept;
-    [[nodiscard]] const SlotValues& GetValues() const noexcept;
-    [[nodiscard]] SlotValues& EditValues() noexcept;
-    [[nodiscard]] Hash GetCivilizationTypeID() const noexcept;
+}
+
+namespace GameCore::Configuration::Player {
+
+struct Instance : Simulation::Initialization::SlotValues {
+    Instance();
+    Instance(Simulation::Initialization::Id status, Simulation::Initialization::Hash civilization = 0, Simulation::Initialization::Hash leader = 0, Simulation::Initialization::Hash level = 0,
+         Simulation::Initialization::Id team = -1, Simulation::Initialization::Hash handicap = Simulation::Initialization::none, Simulation::Initialization::Hash era = 0, bool alive = false,
+         Simulation::PlotCoord position = Simulation::Initialization::invalid);
+    Instance(const Instance&) = default;
+    Instance& operator=(const Instance&);
+    static Instance& Initialize(GameCore::Configuration::Game::Instance& parent, Simulation::Initialization::Id id);
+    [[nodiscard]] Simulation::Initialization::Id GetID() const noexcept;
+    [[nodiscard]] const Simulation::Initialization::SlotValues& GetValues() const noexcept;
+    [[nodiscard]] Simulation::Initialization::SlotValues& EditValues() noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetCivilizationTypeID() const noexcept;
     [[nodiscard]] const char* GetCivilizationTypeName(bool unresolved) const noexcept;
     [[nodiscard]] std::string_view GetCivilizationDescription() const noexcept;
     [[nodiscard]] std::string_view GetCivilizationShortDescription() const noexcept;
-    [[nodiscard]] Hash GetCivilizationLevelTypeID() const noexcept;
-    [[nodiscard]] Hash GetLeaderTypeID() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetCivilizationLevelTypeID() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetLeaderTypeID() const noexcept;
     [[nodiscard]] const char* GetLeaderTypeName(bool unresolved) const noexcept;
     [[nodiscard]] std::string_view GetLeaderName() const noexcept;
-    [[nodiscard]] Hash GetLeaderRandomPoolID() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetLeaderRandomPoolID() const noexcept;
     [[nodiscard]] std::string_view GetNickName() const noexcept;
     [[nodiscard]] std::string_view GetSlotName() const noexcept;
-    [[nodiscard]] std::string_view GetPlayerName(const Configuration&) const noexcept;
-    [[nodiscard]] Hash GetAgendaTypeID() const noexcept;
-    [[nodiscard]] Hash GetHandicapTypeID() const noexcept;
-    [[nodiscard]] Hash GetStartingEraTypeID() const;
-    [[nodiscard]] Id GetSlotStatus() const noexcept;
+    [[nodiscard]] std::string_view GetPlayerName(const GameCore::Configuration::Game::Instance&) const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetAgendaTypeID() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetHandicapTypeID() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetStartingEraTypeID() const;
+    [[nodiscard]] Simulation::Initialization::Id GetSlotStatus() const noexcept;
     [[nodiscard]] bool IsHumanRequired() const noexcept;
-    [[nodiscard]] PlotCoord GetStartingPosition() const noexcept;
+    [[nodiscard]] Simulation::PlotCoord GetStartingPosition() const noexcept;
     void SetHidden(bool) noexcept;
     void SetAlive(bool) noexcept;
     void SetHumanRequired(bool) noexcept;
-    void SetColor(Hash) noexcept;
-    void SetStartingPosition(PlotCoord) noexcept;
+    void SetColor(Simulation::Initialization::Hash) noexcept;
+    void SetStartingPosition(Simulation::PlotCoord) noexcept;
     void SetCivilizationDescription(const char*);
     void SetCivilizationShortDescription(const char*);
     void SetCivilizationAdjective(const char*);
     void SetCivilizationLevelTypeName(const char*);
     void SetAgendaTypeName(const char*);
     void SetLeaderName(const char*);
-    bool SetLeaderDefaults(const Configuration&);
+    bool SetLeaderDefaults(const GameCore::Configuration::Game::Instance&);
 
     void SetLeaderTypeName(const char*);
     void SetCivilizationTypeName(const char*);
-    void SetSlotStatus(Id, Configuration* owner);
-    void SetHandicapTypeID(Hash, const Configuration&);
+    void SetSlotStatus(Simulation::Initialization::Id, GameCore::Configuration::Game::Instance* owner);
+    void SetHandicapTypeID(Simulation::Initialization::Hash, const GameCore::Configuration::Game::Instance&);
     [[nodiscard]] bool IsHidden() const noexcept;
-    void SetTeam(Id) noexcept;
+    void SetTeam(Simulation::Initialization::Id) noexcept;
     [[nodiscard]] std::string_view GetCivilizationAdjective() const;
-    [[nodiscard]] Id GetTeam() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetTeam() const noexcept;
     void SetAsAI() noexcept;
     void SetAsHuman() noexcept;
     [[nodiscard]] bool IsParticipant() const noexcept;
@@ -141,7 +186,7 @@ struct Slot : SlotValues {
     [[nodiscard]] bool IsMajor() const noexcept;
 
 private:
-    Id id_ = -1;
+    Simulation::Initialization::Id id_ = -1;
 
 public:
     // XP2 declaration 0x28eae80
@@ -166,51 +211,55 @@ public:
     bool IsBarbarian() const;
 };
 
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Definition {
+
 struct StartEra {
-    Hash type;
-    Id year;
-    Id district_production_rate = 0;
+    Simulation::Initialization::Hash type;
+    Simulation::Initialization::Id year;
+    Simulation::Initialization::Id district_production_rate = 0;
     bool obsolete_religion = false;
     std::string era_type{};
     bool ignore_goody_hut_turn = false;
-    Id faith = 0;
-    Id gold = 0;
-    Id growth_rate = 0;
-    Id production_rate = 0;
-    Id starting_amenities_capital = 0;
-    Id starting_amenities_other_cities = 0;
-    Id starting_housing_capital = 1;
-    Id starting_housing_other_cities = 1;
-    Id starting_melee_strength_major = 0;
-    Id starting_melee_strength_minor = 0;
-    Id starting_population_capital = 1;
-    Id starting_population_other_cities = 1;
-    Id starting_ranged_strength_major = 0;
-    Id starting_ranged_strength_minor = 0;
-    Id tiles = 0;
+    Simulation::Initialization::Id faith = 0;
+    Simulation::Initialization::Id gold = 0;
+    Simulation::Initialization::Id growth_rate = 0;
+    Simulation::Initialization::Id production_rate = 0;
+    Simulation::Initialization::Id starting_amenities_capital = 0;
+    Simulation::Initialization::Id starting_amenities_other_cities = 0;
+    Simulation::Initialization::Id starting_housing_capital = 1;
+    Simulation::Initialization::Id starting_housing_other_cities = 1;
+    Simulation::Initialization::Id starting_melee_strength_major = 0;
+    Simulation::Initialization::Id starting_melee_strength_minor = 0;
+    Simulation::Initialization::Id starting_population_capital = 1;
+    Simulation::Initialization::Id starting_population_other_cities = 1;
+    Simulation::Initialization::Id starting_ranged_strength_major = 0;
+    Simulation::Initialization::Id starting_ranged_strength_minor = 0;
+    Simulation::Initialization::Id tiles = 0;
 
-    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] Simulation::Initialization::Hash GetTypeHash() const;
     [[nodiscard]] const char* GetEraType() const;
-    [[nodiscard]] Hash GetEraTypeHash() const;
-    [[nodiscard]] Id GetFaith() const;
-    [[nodiscard]] Id GetGold() const;
-    [[nodiscard]] Id GetGrowthRate() const;
+    [[nodiscard]] Simulation::Initialization::Hash GetEraTypeHash() const;
+    [[nodiscard]] Simulation::Initialization::Id GetFaith() const;
+    [[nodiscard]] Simulation::Initialization::Id GetGold() const;
+    [[nodiscard]] Simulation::Initialization::Id GetGrowthRate() const;
     [[nodiscard]] bool IsIgnoreGoodyHutTurn() const;
     [[nodiscard]] bool IsObsoleteReligion() const;
-    [[nodiscard]] Id GetProductionRate() const;
-    [[nodiscard]] Id GetStartingAmenitiesCapital() const;
-    [[nodiscard]] Id GetStartingAmenitiesOtherCities() const;
-    [[nodiscard]] Id GetStartingHousingCapital() const;
-    [[nodiscard]] Id GetStartingHousingOtherCities() const;
-    [[nodiscard]] Id GetStartingMeleeStrengthMajor() const;
-    [[nodiscard]] Id GetStartingMeleeStrengthMinor() const;
-    [[nodiscard]] Id GetStartingPopulationCapital() const;
-    [[nodiscard]] Id GetStartingPopulationOtherCities() const;
-    [[nodiscard]] Id GetStartingRangedStrengthMajor() const;
-    [[nodiscard]] Id GetStartingRangedStrengthMinor() const;
-    [[nodiscard]] Id GetTiles() const;
-    [[nodiscard]] Id GetYear() const;
-    [[nodiscard]] Id GetDistrictProductionRate() const;
+    [[nodiscard]] Simulation::Initialization::Id GetProductionRate() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingAmenitiesCapital() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingAmenitiesOtherCities() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingHousingCapital() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingHousingOtherCities() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingMeleeStrengthMajor() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingMeleeStrengthMinor() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingPopulationCapital() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingPopulationOtherCities() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingRangedStrengthMajor() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartingRangedStrengthMinor() const;
+    [[nodiscard]] Simulation::Initialization::Id GetTiles() const;
+    [[nodiscard]] Simulation::Initialization::Id GetYear() const;
+    [[nodiscard]] Simulation::Initialization::Id GetDistrictProductionRate() const;
 
 public:
     void SetEraType(const char * eraType);
@@ -253,6 +302,10 @@ public:
     std::uint32_t collection_index{};
 };
 
+} // namespace GameCore::Definition
+
+namespace Simulation::Initialization {
+
 struct Era {
     Hash type;
     Id chronology;
@@ -293,20 +346,20 @@ struct GameValues {
     std::optional<Hash> last_turn_phase_type{};
 };
 
-using PlayerSlots = std::array<Slot, 64>;
+using PlayerSlots = std::array<GameCore::Configuration::Player::Instance, 64>;
 
 // The typed views share the simulator's decoded fields. The fallback lives
 // outside the ordinary player keys, just as in the native configuration.
 struct ConfigurationRoot {
     PlayerSlots& players;
-    plot_yield::PropertyMap values{};
-    MapConfiguration map{};
+    PlotYield::PropertyMap values{};
+    GameCore::Configuration::Map::Instance map{};
     GameValues* game = nullptr;
 };
 
 struct ConfigurationState : GameValues {
     PlayerSlots slots{};
-    Slot fallback{};
+    GameCore::Configuration::Player::Instance fallback{};
     std::vector<Id> participants{};
     Id month_count = 12, season_count = 4;
     std::vector<GameSpeed> game_speeds{StandardSpeed()};
@@ -314,7 +367,7 @@ struct ConfigurationState : GameValues {
     std::function<Id(Hash calendar, Id year, Id month, Hash speed, Hash era)> turn_from_date;
     // Optional pre-resolved turn limit input for hosts without full speed rows.
     std::vector<std::optional<Id>> speed_turns;
-    std::vector<StartEra> start_eras;
+    std::vector<GameCore::Definition::StartEra> start_eras;
     std::vector<Era> eras;
     std::vector<RandomAgenda> random_agendas;
     std::map<Hash, Id> difficulties, civilizations, leaders;
@@ -323,69 +376,73 @@ struct ConfigurationState : GameValues {
     // The map values are excluded leader names. Absent pools are different from empty ones.
     std::map<Hash, std::vector<std::string>> leader_pools{};
     std::vector<std::string> exclude_city_states{};
-    std::optional<std::vector<TurnPhase>> phase_definitions{};
+    std::optional<std::vector<GameCore::Definition::TurnPhase>> phase_definitions{};
 };
 
-struct Configuration : ConfigurationState {
-    Configuration();
-    ~Configuration();
-    Configuration(const Configuration&);
-    Configuration& operator=(const Configuration&);
-    Configuration& operator=(const plot_yield::PropertyMap&);
+}
+
+namespace GameCore::Configuration::Game {
+
+struct Instance : Simulation::Initialization::ConfigurationState {
+    Instance();
+    ~Instance();
+    Instance(const Instance&);
+    Instance& operator=(const Instance&);
+    Instance& operator=(const Simulation::PlotYield::PropertyMap&);
     void Initialize();
     void AllocateMap();
     void InitializeGameVariants();
-    [[nodiscard]] ConfigurationRoot& EditRootValues() noexcept;
-    [[nodiscard]] GameValues& EditGameValues() noexcept;
-    [[nodiscard]] const std::vector<const Slot*>& GetParticipants() const noexcept;
-    [[nodiscard]] const GameValues& GetGameValues() const noexcept;
-    [[nodiscard]] const PlayerSlots& GetPlayers() const noexcept;
-    [[nodiscard]] PlayerSlots& EditPlayers() noexcept;
-    [[nodiscard]] const MapConfiguration& GetMapConfiguration() const noexcept;
-    [[nodiscard]] MapConfiguration& EditMapConfiguration() noexcept;
-    [[nodiscard]] const std::vector<Id>& GetParticipantsIDs() const noexcept;
-    [[nodiscard]] Id GetStoredStartYear() const noexcept;
-    [[nodiscard]] Id GetStoredStartTurn() const noexcept;
+    [[nodiscard]] Simulation::Initialization::ConfigurationRoot& EditRootValues() noexcept;
+    [[nodiscard]] Simulation::Initialization::GameValues& EditGameValues() noexcept;
+    [[nodiscard]] const std::vector<const GameCore::Configuration::Player::Instance*>& GetParticipants() const noexcept;
+    [[nodiscard]] const Simulation::Initialization::GameValues& GetGameValues() const noexcept;
+    [[nodiscard]] const Simulation::Initialization::PlayerSlots& GetPlayers() const noexcept;
+    [[nodiscard]] Simulation::Initialization::PlayerSlots& EditPlayers() noexcept;
+    [[nodiscard]] const GameCore::Configuration::Map::Instance& GetMapConfiguration() const noexcept;
+    [[nodiscard]] GameCore::Configuration::Map::Instance& EditMapConfiguration() noexcept;
+    [[nodiscard]] const std::vector<Simulation::Initialization::Id>& GetParticipantsIDs() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetStoredStartYear() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetStoredStartTurn() const noexcept;
     [[nodiscard]] bool HasStartYear() const noexcept;
-    [[nodiscard]] Hash GetTurnLimitType() const noexcept;
-    [[nodiscard]] Id GetMaxTurns() const noexcept;
-    [[nodiscard]] Hash GetStartEra() const noexcept;
-    [[nodiscard]] Hash GetSyncRandomSeed() const noexcept;
-    [[nodiscard]] Id GetRealism() const noexcept;
-    [[nodiscard]] Hash GetHandicapType() const noexcept;
-    [[nodiscard]] Hash GetGameSpeedType() const noexcept;
-    [[nodiscard]] Hash GetCalendarType() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetTurnLimitType() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetMaxTurns() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetStartEra() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetSyncRandomSeed() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetRealism() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetHandicapType() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetGameSpeedType() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetCalendarType() const noexcept;
     [[nodiscard]] bool IsQuickMovement() const noexcept;
     [[nodiscard]] bool IsSynchronousMultiplayer() const noexcept;
     [[nodiscard]] bool IsWorldBuilderEditor() const noexcept;
     [[nodiscard]] bool IsPlayByCloud() const noexcept;
-    [[nodiscard]] bool IsTeamInUse(Id) const noexcept;
+    [[nodiscard]] bool IsTeamInUse(Simulation::Initialization::Id) const noexcept;
     void UpdateMissingTeams();
-    [[nodiscard]] Hash GetParticipatingPlayerCount(bool majors_only) const noexcept;
-    [[nodiscard]] Hash GetHiddenPlayerCount() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetParticipatingPlayerCount(bool majors_only) const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetHiddenPlayerCount() const noexcept;
 
-    [[nodiscard]] const Slot& GetPlayerConfiguration(Hash index) const noexcept;
-    [[nodiscard]] Slot& EditPlayerConfiguration(Hash index);
+    [[nodiscard]] const GameCore::Configuration::Player::Instance& GetPlayerConfiguration(Simulation::Initialization::Hash index) const noexcept;
+    [[nodiscard]] GameCore::Configuration::Player::Instance& EditPlayerConfiguration(Simulation::Initialization::Hash index);
     void UpdatePlayerLists();
-    [[nodiscard]] Id GetFirstAvailablePlayer() const noexcept;
-    [[nodiscard]] Id GetFirstNotInUsePlayer() const noexcept;
-    [[nodiscard]] Id FindMatchingPlayer(const Slot&) const;
+    [[nodiscard]] Simulation::Initialization::Id GetFirstAvailablePlayer() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetFirstNotInUsePlayer() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id FindMatchingPlayer(const GameCore::Configuration::Player::Instance&) const;
 
-    [[nodiscard]] Hash GetLastTurnPhaseType() const noexcept;
-    void SetLastTurnPhaseType(Hash type) noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetLastTurnPhaseType() const noexcept;
+    void SetLastTurnPhaseType(Simulation::Initialization::Hash type) noexcept;
     [[nodiscard]] bool IsNetworkMultiplayer() const noexcept;
-    [[nodiscard]] Hash GetTurnPhaseType() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetTurnPhaseType() const noexcept;
     [[nodiscard]] bool IsHotseat() const noexcept;
     [[nodiscard]] bool IsAnyMultiplayer() const noexcept;
-    void SetStartEra(Hash type);
+    void SetStartEra(Simulation::Initialization::Hash type);
     void ValidateConfiguration();
-    [[nodiscard]] Id GetStartYear() const;
-    [[nodiscard]] Id GetStartTurn() const;
-    [[nodiscard]] Id CalculateMaxTurn() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetStartYear() const;
+    [[nodiscard]] Simulation::Initialization::Id GetStartTurn() const;
+    [[nodiscard]] Simulation::Initialization::Id CalculateMaxTurn() const noexcept;
 
 private:
-    std::optional<ConfigurationRoot> root_;
-    std::vector<const Slot*> participant_slots_;
+    std::optional<Simulation::Initialization::ConfigurationRoot> root_;
+    std::vector<const GameCore::Configuration::Player::Instance*> participant_slots_;
     void bind_participants();
 
 public:
@@ -424,14 +481,24 @@ public:
     // DWARF: std::__1::vector<std::__1::pair<const char *, const char *>, std::__1::allocator<std::__1::pair<const char *, const char *> > > GetEnabledMods() const;
     std::vector<std::pair<const char *, const char *>> GetEnabledMods() const;
     // DWARF: const GameCore::Configuration::Game::Instance::MapType & GetRootValues() const;
-    const ConfigurationRoot& GetRootValues() const;
-    [[nodiscard]] const plot_yield::PropertyMap* GameVariants() const;
+    const Simulation::Initialization::ConfigurationRoot& GetRootValues() const;
+    [[nodiscard]] const Simulation::PlotYield::PropertyMap* GameVariants() const;
 };
 
-std::istream& operator>>(std::istream&, Slot&);
-std::istream& operator>>(std::istream&, Configuration&);
-[[nodiscard]] Configuration& EditInstance(Initializer&) noexcept;
-[[nodiscard]] const Configuration& GetInstance(const Initializer&) noexcept;
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Player {
+std::istream& operator>>(std::istream&, Instance&);
+}
+
+namespace GameCore::Configuration::Game {
+std::istream& operator>>(std::istream&, Instance&);
+}
+
+namespace Simulation::Initialization {
+
+[[nodiscard]] GameCore::Configuration::Game::Instance& EditInstance(Initializer&) noexcept;
+[[nodiscard]] const GameCore::Configuration::Game::Instance& GetInstance(const Initializer&) noexcept;
 
 struct MapParameters {
     Id width, height, top_latitude, bottom_latitude;
@@ -468,7 +535,11 @@ enum class PlayerPostLoad {
     targets, behavior_trees, culture, diplomatic, economic, grand_strategic, religious, research, control
 };
 
-struct Player;
+}
+
+namespace GameCore::Player { struct Instance; }
+
+namespace Simulation::Initialization {
 
 enum class PlayerPart;
 
@@ -486,9 +557,9 @@ struct AgendaRules {
     std::vector<Row> random_rows;
     std::vector<std::vector<Id>> tags;
     std::map<Id, std::vector<Preference>> preferred_by_leader;
-    std::function<Id(const Player&, Id)> preference;
+    std::function<Id(const GameCore::Player::Instance&, Id)> preference;
     bool ai_instanced = false, ai_initialized = false;
-    std::function<void(PlayerPart, Player&, Id)> notify;
+    std::function<void(PlayerPart, GameCore::Player::Instance&, Id)> notify;
     std::function<void(Hash, Id, Id)> report;
 };
 
@@ -497,11 +568,11 @@ struct PlayerLifecycle {
     std::function<void(PlayerManagerKind, const PlayerParameters&)> initialize{};
     std::function<void(PlayerManagerKind, Id)> uninitialize{};
     std::function<void(PlayerSignal, Id, bool subscribe)> signal{};
-    diplomacy::DiplomacyState* diplomacy = nullptr;
+    Diplomacy::DiplomacyState* diplomacy = nullptr;
     std::function<void(PlayerPostLoad, Id)> post_load{}; // External AI lifecycle only.
     // Borrowed managers are bound before the player is published and released
     // before the registered components. Reset keeps the same bindings.
-    using ManagerCall = std::function<void(PlayerManagerKind, Player&)>;
+    using ManagerCall = std::function<void(PlayerManagerKind, GameCore::Player::Instance&)>;
     ManagerCall construct{}, destroy{}, reset{};
 };
 
@@ -522,8 +593,12 @@ struct PlayerModifiers {
 };
 
 struct EventManager;
-struct GameSignals;
-std::shared_ptr<GameSignals> make_signals();
+}
+
+namespace GameCore::Game { struct Signals; }
+
+namespace Simulation::Initialization {
+std::shared_ptr<GameCore::Game::Signals> make_signals();
 
 struct GrantPlayer;
 struct Effects;
@@ -533,156 +608,160 @@ struct MinorCivBonuses {
     std::map<std::string, Id> indices;
 };
 
-struct Player : StartingValues {
-    [[nodiscard]] bool IsAI(const Configuration&) const;
+}
+
+namespace GameCore::Player {
+
+struct Instance : Simulation::Initialization::StartingValues {
+    [[nodiscard]] bool IsAI(const GameCore::Configuration::Game::Instance&) const;
     bool initialized = false, ever_alive = false;
-    Id difficulty = -1, era = -1;
-    Id game_era = -1; // World era at the end of the last Player::Eras activation.
-    std::vector<Id> city_order;
+    Simulation::Initialization::Id difficulty = -1, era = -1;
+    Simulation::Initialization::Id game_era = -1; // World era at the end of the last Player::Eras activation.
+    std::vector<Simulation::Initialization::Id> city_order;
     // External starting objects. The host resolves Units::Find(UNIT_SETTLER).
-    std::optional<PlotCoord> capital, settler, first_unit;
+    std::optional<Simulation::PlotCoord> capital, settler, first_unit;
     std::vector<bool> encountered_units{}, revealed_features{}, found_continents{};
     bool circumnavigated = false;
 
     bool scratch = false, observer = false, in_use = false;
-    Id id = -1, score = 0, move_capital_district = -1, move_capital_project = -1;
+    Simulation::Initialization::Id id = -1, score = 0, move_capital_district = -1, move_capital_project = -1;
     bool military_combat_adjacency = false;
-    std::uint64_t archive_id = none;
-    PlayerModifiers modifiers{};
-    std::vector<Id> terrain_work_impassable, random_event_no_unit_damage, opposing_damage;
-    std::vector<Id> agendas, agenda_visibility, allowed_projects, hut_replacements;
-    std::vector<Id> allowed_improvements, avoided_events, foreign_continent_units, naval_districts;
-    std::array<Id, 4> co2_reductions{};
-    struct Chop { Id feature; bool ban; Id yield, amount; };
-    struct Pillage { Id plunder, improvement, district, amount; };
+    std::uint64_t archive_id = Simulation::Initialization::none;
+    Simulation::Initialization::PlayerModifiers modifiers{};
+    std::vector<Simulation::Initialization::Id> terrain_work_impassable, random_event_no_unit_damage, opposing_damage;
+    std::vector<Simulation::Initialization::Id> agendas, agenda_visibility, allowed_projects, hut_replacements;
+    std::vector<Simulation::Initialization::Id> allowed_improvements, avoided_events, foreign_continent_units, naval_districts;
+    std::array<Simulation::Initialization::Id, 4> co2_reductions{};
+    struct Chop { Simulation::Initialization::Id feature; bool ban; Simulation::Initialization::Id yield, amount; };
+    struct Pillage { Simulation::Initialization::Id plunder, improvement, district, amount; };
     std::vector<Chop> chop_behaviors;
     std::vector<Pillage> additional_pillage;
 
-    mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
-    plot_yield::PropertyMap properties{};
+    mutable std::shared_ptr<GameEffects::Objects::ModifierObject> modifier{};
+    Simulation::PlotYield::PropertyMap properties{};
     // Optional archive view. The host owns the set and clears it between deltas.
-    std::set<const plot_yield::PropertyMap*>* dirty_properties = nullptr;
+    std::set<const Simulation::PlotYield::PropertyMap*>* dirty_properties = nullptr;
     // Borrow the same components used by activation. A missing binding returns
     // null, and read access never constructs a player or fills a manager slot.
-    city_transfer::Roster* roster = nullptr;
-    PlayerDistrictProduction* districts = nullptr;
+    Simulation::CityTransfer::Roster* roster = nullptr;
+    Districts* districts = nullptr;
 
     // When no activation roster exists yet, the host may attach upkeep directly.
-    PlayerUpkeep* upkeep = nullptr;
+    Simulation::PlayerUpkeep* upkeep = nullptr;
     std::unique_ptr<GameCore::Player::Signals> player_signals{};
     GameCore::AI::Control::Manager* ai_control = nullptr;
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     GameCore::AI::Military* military_ai = nullptr;
     GameCore::AI::GrandStrategic* grand_strategic_ai = nullptr;
-    [[nodiscard]] PlayerUpkeep* active_upkeep() const;
-    Initializer* game = nullptr;
-    std::shared_ptr<EventManager> events{};
-    [[nodiscard]] EventManager* EditEvents();
-    void InitializeListeners(Effects&);
+    [[nodiscard]] Simulation::PlayerUpkeep* active_upkeep() const;
+    Simulation::Initialization::Initializer* game = nullptr;
+    std::shared_ptr<Simulation::Initialization::EventManager> events{};
+    [[nodiscard]] Simulation::Initialization::EventManager* EditEvents();
+    void InitializeListeners(Simulation::Initialization::Effects&);
     void InitializePostLoad();
     void InitializeCivilization();
-    [[nodiscard]] Id GetID() const noexcept;
-    [[nodiscard]] Hash GetLevel(const Configuration&) const noexcept;
-    [[nodiscard]] bool IsFreeCities(const Configuration&) const noexcept;
-    [[nodiscard]] Id GetMinorCivBonus(const Configuration&, const MinorCivBonuses&) const;
+    [[nodiscard]] Simulation::Initialization::Id GetID() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Hash GetLevel(const GameCore::Configuration::Game::Instance&) const noexcept;
+    [[nodiscard]] bool IsFreeCities(const GameCore::Configuration::Game::Instance&) const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetMinorCivBonus(const GameCore::Configuration::Game::Instance&, const Simulation::Initialization::MinorCivBonuses&) const;
     [[nodiscard]] bool HasCombatAdjacency() const noexcept;
     [[nodiscard]] bool HasFoundAnyNewContinent() const noexcept;
-    [[nodiscard]] const std::vector<Id>& GetAgendas() const noexcept;
-    [[nodiscard]] Id GetVisibilityForAgenda(Id agenda) const;
-    [[nodiscard]] bool IsAgendaAllowed(Id agenda) const;
-    bool AddAgenda(Id agenda, Id visibility);
-    void InitializeAgenda(Id agenda);
-    [[nodiscard]] const visibility::Instance& GetVisibility(const visibility::Manager&) const;
-    [[nodiscard]] visibility::Instance& EditVisibility(visibility::Manager&);
-    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
-    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
-    [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
-    void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
+    [[nodiscard]] const std::vector<Simulation::Initialization::Id>& GetAgendas() const noexcept;
+    [[nodiscard]] Simulation::Initialization::Id GetVisibilityForAgenda(Simulation::Initialization::Id agenda) const;
+    [[nodiscard]] bool IsAgendaAllowed(Simulation::Initialization::Id agenda) const;
+    bool AddAgenda(Simulation::Initialization::Id agenda, Simulation::Initialization::Id visibility);
+    void InitializeAgenda(Simulation::Initialization::Id agenda);
+    [[nodiscard]] const GameCore::Map::Player::Visibility::Instance& GetVisibility(const GameCore::Map::Player::Visibility::Manager&) const;
+    [[nodiscard]] GameCore::Map::Player::Visibility::Instance& EditVisibility(GameCore::Map::Player::Visibility::Manager&);
+    [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] Simulation::PlotYield::PropertyMap& EditDynamicProperties();
+    [[nodiscard]] std::shared_ptr<GameEffects::Objects::ModifierObject> GetModifierObject() const;
+    void SetModifierObject(std::shared_ptr<GameEffects::Objects::ModifierObject>) const;
 
     GameCore::AI::Targets* external_targets = nullptr; // Borrowed from the external provider.
     [[nodiscard]] GameCore::AI::Targets* EditTargets();
-    [[nodiscard]] village::GoodyHut* EditGoodyHut();
-    [[nodiscard]] const village::GoodyHut* GetGoodyHut() const;
-    [[nodiscard]] identity::Player* EditCulturalIdentity();
-    [[nodiscard]] const identity::Player* GetCulturalIdentity() const;
-    [[nodiscard]] ai_cities::CityManager* GetCityManager();
-    [[nodiscard]] std::string_view GetCivilizationAdjective(const Configuration&) const;
-    [[nodiscard]] const found_city::Player* GetCities() const;
-    [[nodiscard]] found_city::Player* EditCities();
-    [[nodiscard]] const GrantPlayer* GetUnits() const;
-    [[nodiscard]] GrantPlayer* EditUnits();
-    using Formations = movement::Formations;
+    [[nodiscard]] Goody_Hut* EditGoodyHut();
+    [[nodiscard]] const Goody_Hut* GetGoodyHut() const;
+    [[nodiscard]] CulturalIdentity* EditCulturalIdentity();
+    [[nodiscard]] const CulturalIdentity* GetCulturalIdentity() const;
+    [[nodiscard]] GameCore::AI::CityManager* GetCityManager();
+    [[nodiscard]] std::string_view GetCivilizationAdjective(const GameCore::Configuration::Game::Instance&) const;
+    [[nodiscard]] const Simulation::FoundCity::Player* GetCities() const;
+    [[nodiscard]] Simulation::FoundCity::Player* EditCities();
+    [[nodiscard]] const Simulation::Initialization::GrantPlayer* GetUnits() const;
+    [[nodiscard]] Simulation::Initialization::GrantPlayer* EditUnits();
+    using Formations = GameCore::Player::Formations;
     [[nodiscard]] const Formations* GetFormations() const;
     [[nodiscard]] Formations* EditFormations();
-    [[nodiscard]] const PlayerDistrictProduction* GetDistricts() const;
-    [[nodiscard]] PlayerDistrictProduction* EditDistricts();
-    [[nodiscard]] const ImprovementCapture* GetImprovements() const;
-    [[nodiscard]] ImprovementCapture* EditImprovements();
-    [[nodiscard]] PlayerTurnManager* EditTurnManager();
-    [[nodiscard]] const eras::PlayerEras* GetEras() const;
-    [[nodiscard]] eras::PlayerEras* EditEras();
-    [[nodiscard]] Id GetEra() const;
+    [[nodiscard]] const Districts* GetDistricts() const;
+    [[nodiscard]] Districts* EditDistricts();
+    [[nodiscard]] const Simulation::ImprovementCapture* GetImprovements() const;
+    [[nodiscard]] Simulation::ImprovementCapture* EditImprovements();
+    [[nodiscard]] TurnManager* EditTurnManager();
+    [[nodiscard]] const Eras* GetEras() const;
+    [[nodiscard]] Eras* EditEras();
+    [[nodiscard]] Simulation::Initialization::Id GetEra() const;
 
-    [[nodiscard]] const trade::Player* GetTrade() const;
-    [[nodiscard]] trade::Player* EditTrade();
-    [[nodiscard]] const research::PlayerTechs* GetTechs() const;
-    [[nodiscard]] research::PlayerTechs* EditTechs();
-    [[nodiscard]] const PlayerResources* GetResources() const;
-    [[nodiscard]] PlayerResources* EditResources();
-    [[nodiscard]] const stats::Stats* GetStats() const;
-    [[nodiscard]] stats::Stats* EditStats();
-    [[nodiscard]] const civics::PlayerCulture* GetCulture() const;
-    [[nodiscard]] civics::PlayerCulture* EditCulture();
-    [[nodiscard]] const religion::PlayerReligion* GetReligion() const;
-    [[nodiscard]] religion::PlayerReligion* EditReligion();
-    [[nodiscard]] const diplomacy::PlayerDiplomacy* GetDiplomacy() const;
-    [[nodiscard]] diplomacy::PlayerDiplomacy* EditDiplomacy();
-    [[nodiscard]] const PlayerEspionage* GetEspionage() const;
-    [[nodiscard]] PlayerEspionage* EditEspionage();
+    [[nodiscard]] const Trade* GetTrade() const;
+    [[nodiscard]] Trade* EditTrade();
+    [[nodiscard]] const Techs* GetTechs() const;
+    [[nodiscard]] Techs* EditTechs();
+    [[nodiscard]] const Resources* GetResources() const;
+    [[nodiscard]] Resources* EditResources();
+    [[nodiscard]] const Stats* GetStats() const;
+    [[nodiscard]] Stats* EditStats();
+    [[nodiscard]] const Culture* GetCulture() const;
+    [[nodiscard]] Culture* EditCulture();
+    [[nodiscard]] const Religion* GetReligion() const;
+    [[nodiscard]] Religion* EditReligion();
+    [[nodiscard]] const Diplomacy* GetDiplomacy() const;
+    [[nodiscard]] Diplomacy* EditDiplomacy();
+    [[nodiscard]] const Espionage* GetEspionage() const;
+    [[nodiscard]] Espionage* EditEspionage();
     [[nodiscard]] const Treasury* GetTreasury() const;
     [[nodiscard]] Treasury* EditTreasury();
-    [[nodiscard]] const influence::PlayerInfluence* GetInfluence() const;
-    [[nodiscard]] influence::PlayerInfluence* EditInfluence();
-    [[nodiscard]] const great_people::GreatPeoplePoints* GetGreatPeoplePoints() const;
-    [[nodiscard]] great_people::GreatPeoplePoints* EditGreatPeoplePoints();
-    [[nodiscard]] const quests::PlayerQuests* GetQuests() const;
-    [[nodiscard]] quests::PlayerQuests* EditQuests();
-    [[nodiscard]] score::Scoring* EditScoring();
-    [[nodiscard]] Id GetFavor(const congress::Manager&) const;
-    [[nodiscard]] Id GetYieldRate(Hash yield, const plot_yield::Definitions&) const;
-    void ChangeYieldRate(Id yield, Id delta, const plot_yield::YieldTypes&);
+    [[nodiscard]] const Influence* GetInfluence() const;
+    [[nodiscard]] Influence* EditInfluence();
+    [[nodiscard]] const GreatPeoplePoints* GetGreatPeoplePoints() const;
+    [[nodiscard]] GreatPeoplePoints* EditGreatPeoplePoints();
+    [[nodiscard]] const Quests* GetQuests() const;
+    [[nodiscard]] Quests* EditQuests();
+    [[nodiscard]] Scoring* EditScoring();
+    [[nodiscard]] Simulation::Initialization::Id GetFavor(const GameCore::Congress::Manager&) const;
+    [[nodiscard]] Simulation::Initialization::Id GetYieldRate(Simulation::Initialization::Hash yield, const GameCore::AI::ValueManager&) const;
+    void ChangeYieldRate(Simulation::Initialization::Id yield, Simulation::Initialization::Id delta, const Simulation::PlotYield::YieldTypes&);
 
-    [[nodiscard]] const StartingValues& GetStartingValues() const noexcept;
-    [[nodiscard]] StartingValues& EditStartingValues() noexcept;
+    [[nodiscard]] const Simulation::Initialization::StartingValues& GetStartingValues() const noexcept;
+    [[nodiscard]] Simulation::Initialization::StartingValues& EditStartingValues() noexcept;
     [[nodiscard]] bool IsParticipant() const noexcept;
     [[nodiscard]] bool IsInitialized() const noexcept;
     [[nodiscard]] bool IsObserver() const noexcept;
     // Explicit lifetime of a slot in the fixed player table.
-    void Construct(Initializer&, Id);
+    void Construct(Simulation::Initialization::Initializer&, Simulation::Initialization::Id);
     void Destroy();
     bool Reset();
-    void SharedClears(PlayerTurn&);
-    [[nodiscard]] Id GetCivilizationType(const Configuration&) const;
-    [[nodiscard]] bool IsValid(const Configuration&) const;
-    void ChangeTerrainWorkImpassable(Id amount, Id terrain);
-    void ChangeCO2GenerationReduction(Id usage, Id amount);
-    [[nodiscard]] bool GetAvoidedRandomEvents(Id type) const;
-    void SetAvoidedRandomEvents(Id type);
-    void RemoveAvoidedRandomEvents(Id type);
+    void SharedClears(Simulation::PlayerTurn&);
+    [[nodiscard]] Simulation::Initialization::Id GetCivilizationType(const GameCore::Configuration::Game::Instance&) const;
+    [[nodiscard]] bool IsValid(const GameCore::Configuration::Game::Instance&) const;
+    void ChangeTerrainWorkImpassable(Simulation::Initialization::Id amount, Simulation::Initialization::Id terrain);
+    void ChangeCO2GenerationReduction(Simulation::Initialization::Id usage, Simulation::Initialization::Id amount);
+    [[nodiscard]] bool GetAvoidedRandomEvents(Simulation::Initialization::Id type) const;
+    void SetAvoidedRandomEvents(Simulation::Initialization::Id type);
+    void RemoveAvoidedRandomEvents(Simulation::Initialization::Id type);
     // Accept both raw event hashes and already resolved indices.
-    using EventIndex = std::function<Id(Id)>;
-    [[nodiscard]] bool GetRandomEventNoUnitDamage(Id event, const EventIndex& = {}) const;
-    void ChangeRandomEventNoUnitDamage(Id amount, Id event, const EventIndex& = {});
-    [[nodiscard]] Id GetRandomEventModifiedDamageOpposingPlayer(Id event, const EventIndex& = {}) const;
-    void ChangeRandomEventModifiedDamageOpposingPlayer(Id amount, Id event, const EventIndex& = {});
+    using EventIndex = std::function<Simulation::Initialization::Id(Simulation::Initialization::Id)>;
+    [[nodiscard]] bool GetRandomEventNoUnitDamage(Simulation::Initialization::Id event, const EventIndex& = {}) const;
+    void ChangeRandomEventNoUnitDamage(Simulation::Initialization::Id amount, Simulation::Initialization::Id event, const EventIndex& = {});
+    [[nodiscard]] Simulation::Initialization::Id GetRandomEventModifiedDamageOpposingPlayer(Simulation::Initialization::Id event, const EventIndex& = {}) const;
+    void ChangeRandomEventModifiedDamageOpposingPlayer(Simulation::Initialization::Id amount, Simulation::Initialization::Id event, const EventIndex& = {});
     [[nodiscard]] bool WasEverAlive() const noexcept;
     [[nodiscard]] bool IsScratch() const noexcept;
-    [[nodiscard]] bool HasEncountered(Id unit) const;
-    void SetHasEncountered(Id unit, bool value);
-    [[nodiscard]] bool HasFoundContinent(Id continent) const;
-    void SetHasFoundContinent(Id continent, bool value);
-    [[nodiscard]] bool GetRevealedFeature(Id feature) const;
-    void SetRevealedFeature(Id feature, bool value);
+    [[nodiscard]] bool HasEncountered(Simulation::Initialization::Id unit) const;
+    void SetHasEncountered(Simulation::Initialization::Id unit, bool value);
+    [[nodiscard]] bool HasFoundContinent(Simulation::Initialization::Id continent) const;
+    void SetHasFoundContinent(Simulation::Initialization::Id continent, bool value);
+    [[nodiscard]] bool GetRevealedFeature(Simulation::Initialization::Id feature) const;
+    void SetRevealedFeature(Simulation::Initialization::Id feature, bool value);
     [[nodiscard]] bool HasCircumnavigatedWorld() const;
     void SetHasCircumnavigatedWorld(bool value);
 
@@ -756,6 +835,10 @@ public:
     GameCore::Player::PlayerID GetComponentID() const;
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
+
 struct Lists {
     std::vector<Id> alive, majors, minors, barbarians, free;
     std::vector<Id> ever_alive, ever_majors, ever_minors;
@@ -827,8 +910,8 @@ struct MapFiles {
     std::function<std::optional<std::string>(std::string_view)> resolve;
     std::function<bool()> database_open;
     std::function<bool(std::string_view)> open;
-    std::function<void(Configuration&)> read_players;
-    std::function<void(Slot& target, const Slot& source)> copy_values;
+    std::function<void(GameCore::Configuration::Game::Instance&)> read_players;
+    std::function<void(GameCore::Configuration::Player::Instance& target, const GameCore::Configuration::Player::Instance& source)> copy_values;
     std::function<void(std::string_view path, Hash cause, Hash key)> report_open_error;
     std::function<void(std::string_view)> load_state;
 };
@@ -836,14 +919,14 @@ struct MapFiles {
 struct RandomResolution {
     using Pool = std::vector<std::pair<std::string, std::string>>;
     std::function<Pool()> all_leaders;
-    std::function<bool(Id, Configuration&, const Pool&)> resolve_leader;
-    std::function<bool(Configuration&)> city_states;
+    std::function<bool(Id, GameCore::Configuration::Game::Instance&, const Pool&)> resolve_leader;
+    std::function<bool(GameCore::Configuration::Game::Instance&)> city_states;
 };
 
 // Positions in the host's ordered game component vector.
 struct ResearchComponents {
-    civics::GameCulture& culture;
-    research::GameTechs& techs;
+    GameCore::Game::Culture& culture;
+    GameCore::Game::Techs& techs;
     std::uint32_t culture_index, techs_index;
 };
 
@@ -856,12 +939,12 @@ struct PlayerStorage {
     using Table = std::array<Id, 65>;
     Initializer* view = nullptr;
     bool initialized = false;
-    std::array<Player, 64> players{};
-    Player scratch{};
+    std::array<GameCore::Player::Instance, 64> players{};
+    GameCore::Player::Instance scratch{};
     std::vector<Id> allocation;
     Lists lists;
     Table to_index{}, to_id{};
-    plot_yield::PropertyMap defaults;
+    PlotYield::PropertyMap defaults;
 };
 
 // A registry may outlive an external initializer. Revoke the view before
@@ -875,14 +958,14 @@ struct PlayerStorageView {
 };
 
 struct Initializer {
-    [[nodiscard]] static Id GetDistrictProductionRate(const Configuration&);
-    Configuration& config;
-    Processor& processor;
-    Random& gameplay;
-    Random& map_random;
+    [[nodiscard]] static Id GetDistrictProductionRate(const GameCore::Configuration::Game::Instance&);
+    GameCore::Configuration::Game::Instance& config;
+    GameCore::Phase::Processor& processor;
+    GameCore::Random& gameplay;
+    GameCore::Random& map_random;
     Effects& effects;
     // The map generator supplies this before starts are assigned.
-    const Map* map = nullptr;
+    const GameCore::Map::IInstance* map = nullptr;
     StartPositioner starts{};
     std::optional<MapParameters> parameters{};
     bool game_attached = true;
@@ -894,58 +977,58 @@ struct Initializer {
     PlayerStorageView player_view{this};
     bool& manager_initialized = player_view.storage->initialized;
     Id& local_observer = processor.local_observer;
-    std::array<Player, 64>& players = player_view.storage->players;
+    std::array<GameCore::Player::Instance, 64>& players = player_view.storage->players;
     // Lists traverse the first 64 allocation slots. Deallocation leaves a -1 hole.
     std::vector<Id>& allocation = player_view.storage->allocation;
     Lists& lists = player_view.storage->lists;
-    visibility::Manager* visibility = nullptr;
-    victory::VictoryManager* victory = nullptr;
-    capabilities::Manager* capability_manager = nullptr;
-    research::BoostManager* boosts = nullptr;
+    GameCore::Map::Player::Visibility::Manager* visibility = nullptr;
+    GameCore::Game::VictoryManager* victory = nullptr;
+    GameCore::Game::Capabilities::Manager* capability_manager = nullptr;
+    GameCore::Boost::Manager* boosts = nullptr;
     ResearchComponents* graphs = nullptr;
-    unit_commands::Manager* commands = nullptr;
+    GameCore::XP2::Unit::Commands::Manager* commands = nullptr;
     StartingGrants* grants = nullptr; // Optional live player and unit managers.
     // The host initializes these managers in the base component pass.
-    CityCommandRegistry* city_commands = nullptr;
-    CityOperationManager* city_operations = nullptr;
-    unit_operations::Registry* operations = nullptr;
-    const unit_operations::Worlds* operation_worlds = nullptr;
-    messages::Manager* messages = nullptr;
-    diplomacy::SessionSetup* diplomacy_setup = nullptr;
+    GameCore::City::Commands::Manager* city_commands = nullptr;
+    GameCore::City::Operations::Manager* city_operations = nullptr;
+    UnitOperations::Registry* operations = nullptr;
+    const UnitOperations::Worlds* operation_worlds = nullptr;
+    Messages::Manager* messages = nullptr;
+    Diplomacy::SessionSetup* diplomacy_setup = nullptr;
     MapFiles* map_files = nullptr;
     MapScripts* map_scripts = nullptr;
-    components::Game* components = nullptr;
+    Components::Game* components = nullptr;
     PlayerLifecycle player_lifecycle{};
     AgendaRules* agenda_rules = nullptr;
-    map::Instance* map_instance = nullptr;
+    GameCore::Map::Instance* map_instance = nullptr;
     bool uninitializing = false;
-    plot_yield::PropertyMap properties{};
-    modifiers::ModifierSystem* game_effects = nullptr;
-    std::shared_ptr<GameSignals> signals = make_signals();
+    PlotYield::PropertyMap properties{};
+    GameEffects::ModifierSystem* game_effects = nullptr;
+    std::shared_ptr<GameCore::Game::Signals> signals = make_signals();
 
-    [[nodiscard]] GameSignals& GetSignals();
+    [[nodiscard]] GameCore::Game::Signals& GetSignals();
     Hash IncrementGameStateLock();
     Hash DecrementGameStateLock();
     [[nodiscard]] bool IsInstanced() const;
     [[nodiscard]] bool IsUninitializing() const;
     [[nodiscard]] Id GetMaxGameTurns() const;
-    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
-    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
-    [[nodiscard]] modifiers::ModifierSystem* GetGameEffects();
-    [[nodiscard]] const modifiers::ModifierSystem* GetGameEffects() const;
-    [[nodiscard]] map::Instance* GetMap();
-    [[nodiscard]] const map::Instance* GetMap() const;
-    [[nodiscard]] map::Instance* EditMap();
-    [[nodiscard]] victory::VictoryManager* GetVictoryManager();
-    [[nodiscard]] const victory::VictoryManager* GetVictoryManager() const;
-    [[nodiscard]] victory::VictoryManager* EditVictoryManager();
+    [[nodiscard]] const PlotYield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] PlotYield::PropertyMap& EditDynamicProperties();
+    [[nodiscard]] GameEffects::ModifierSystem* GetGameEffects();
+    [[nodiscard]] const GameEffects::ModifierSystem* GetGameEffects() const;
+    [[nodiscard]] GameCore::Map::Instance* GetMap();
+    [[nodiscard]] const GameCore::Map::Instance* GetMap() const;
+    [[nodiscard]] GameCore::Map::Instance* EditMap();
+    [[nodiscard]] GameCore::Game::VictoryManager* GetVictoryManager();
+    [[nodiscard]] const GameCore::Game::VictoryManager* GetVictoryManager() const;
+    [[nodiscard]] GameCore::Game::VictoryManager* EditVictoryManager();
     // The live player manager and the game view share the initializer's roster.
     [[nodiscard]] Initializer& GetPlayerManager();
     [[nodiscard]] const Initializer& GetPlayerManager() const;
     [[nodiscard]] Initializer& EditPlayerManager();
-    [[nodiscard]] Player* GameGetPlayer(Id);
-    [[nodiscard]] const Player* GameGetPlayer(Id) const;
-    [[nodiscard]] Player* EditPlayer(Id);
+    [[nodiscard]] GameCore::Player::Instance* GameGetPlayer(Id);
+    [[nodiscard]] const GameCore::Player::Instance* GameGetPlayer(Id) const;
+    [[nodiscard]] GameCore::Player::Instance* EditPlayer(Id);
     [[nodiscard]] Id GetLocalPlayer() const;
     [[nodiscard]] Id GetLocalObserver() const;
     [[nodiscard]] bool ObserverCanSeePlayer(Id) const;
@@ -958,7 +1041,7 @@ struct Initializer {
     bool ResolveRandomLeaders(const RandomResolution&);
     bool ResolveRandomValues(const RandomResolution&);
 
-    static void InitializeSyncRandomSeed(Random* stream, Id seed) noexcept;
+    static void InitializeSyncRandomSeed(GameCore::Random* stream, Id seed) noexcept;
     [[nodiscard]] Hash GetRandomSeed() const noexcept;
     void SetRandomSeed(Hash seed) noexcept;
     std::uint16_t GetRandNum(std::uint16_t bound) noexcept;
@@ -987,14 +1070,14 @@ struct Initializer {
     PlayerTable& player_to_id = player_view.storage->to_id;
     [[nodiscard]] const Id* GetPlayerToIndex() const noexcept;
     [[nodiscard]] const Id* GetPlayerToID() const noexcept;
-    Player& scratch_player = player_view.storage->scratch;
+    GameCore::Player::Instance& scratch_player = player_view.storage->scratch;
     PlayerTurn scratch_turn{};
     [[nodiscard]] PlayerTurn& turn_state(Id id);
     [[nodiscard]] const PlayerTurn& turn_state(Id id) const;
-    [[nodiscard]] const Slot& GetConfiguration(Id id) const noexcept;
+    [[nodiscard]] const GameCore::Configuration::Player::Instance& GetConfiguration(Id id) const noexcept;
     [[nodiscard]] Id GetTeam(Id id) const noexcept;
-    [[nodiscard]] Player* GetPlayer(Id id);
-    [[nodiscard]] const Player* GetPlayer(Id id) const;
+    [[nodiscard]] GameCore::Player::Instance* GetPlayer(Id id);
+    [[nodiscard]] const GameCore::Player::Instance* GetPlayer(Id id) const;
     [[nodiscard]] const std::vector<Id>& GetAlive() const noexcept;
     [[nodiscard]] const std::vector<Id>& GetAliveMajors() const noexcept;
     [[nodiscard]] const std::vector<Id>& GetAliveMinors() const noexcept;
@@ -1017,30 +1100,30 @@ struct Initializer {
     [[nodiscard]] Hash GetWasEverAliveMajorsCount() const noexcept;
     [[nodiscard]] Hash GetWasEverAliveMinorsCount() const noexcept;
     [[nodiscard]] const std::map<Id, std::vector<Id>>& GetTeamPlayersMap() const noexcept;
-    Player* GetScratchPlayer(bool refresh);
+    GameCore::Player::Instance* GetScratchPlayer(bool refresh);
     void ReleaseScratchPlayer();
-    void DeallocateInstance(Id id, Player* instance);
+    void DeallocateInstance(Id id, GameCore::Player::Instance* instance);
     void UninitializePlayer(Id id);
     void UninitializePlayerManager();
     bool InitializePlayerManager();
     // The manager stream contains the allocation prefix and delegates the player bodies.
-    using PlayerWriter = std::function<void(std::ostream&, const Player&)>;
-    using PlayerReader = std::function<void(std::istream&, Player&)>;
+    using PlayerWriter = std::function<void(std::ostream&, const GameCore::Player::Instance&)>;
+    using PlayerReader = std::function<void(std::istream&, GameCore::Player::Instance&)>;
     std::ostream& WritePlayerManager(std::ostream&, const PlayerWriter&) const;
     std::istream& ReadPlayerManager(std::istream&, const PlayerReader&);
     Hash standalone_player_count = 0;
     Hash& PlayerCount();
     [[nodiscard]] const Hash& PlayerCount() const;
-    [[nodiscard]] Player* ManagerEditPlayer(Id);
-    [[nodiscard]] Player* EditValidPlayer(Id);
+    [[nodiscard]] GameCore::Player::Instance* ManagerEditPlayer(Id);
+    [[nodiscard]] GameCore::Player::Instance* EditValidPlayer(Id);
     [[nodiscard]] Id GetFirstTurnActiveHuman() const;
     void InitializeAliveState(Id id, bool alive);
     bool InitializePlayerInstance(Id id, Id difficulty);
     bool InitializePlayerInstance(const PlayerParameters&);
     void UninitializePlayerInstance(Id id);
-    Player* AllocateInstance(Id id);
-    Player* ManagerInitializePlayer(Id id, Id difficulty);
-    Player* ManagerInitializePlayer(const PlayerParameters&);
+    GameCore::Player::Instance* AllocateInstance(Id id);
+    GameCore::Player::Instance* ManagerInitializePlayer(Id id, Id difficulty);
+    GameCore::Player::Instance* ManagerInitializePlayer(const PlayerParameters&);
     [[nodiscard]] bool IsPlayerManagerInitialized() const noexcept;
     [[nodiscard]] bool IsBarbarian(Id id) const;
     [[nodiscard]] bool IsFreeCities(Id id) const;
@@ -1080,4 +1163,4 @@ struct Initializer {
     bool InitializeNewGame();
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

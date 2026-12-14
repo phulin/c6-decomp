@@ -1,18 +1,18 @@
 #include "GameCore/Definition/BarbarianTribe_ExtraUnit.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ea630
 void BarbarianTribe_ExtraUnit::SetTribeType(const char* tribeType) {
     m_TribeType = tribeType ? tribeType : "";
-    m_TribeTypeHash = tribeType ? c6::initialization::MakeHash(tribeType) : 0;
+    m_TribeTypeHash = tribeType ? GameCore::Utilities::MakeHash(tribeType) : 0;
 }
 
 // Linux XP2 RVA 0x21ea670
 void BarbarianTribe_ExtraUnit::SetUnitType(const char* unitType) {
     m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? c6::initialization::MakeHash(unitType) : 0;
+    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
 }
 
 // Linux XP2 RVA 0x2222910

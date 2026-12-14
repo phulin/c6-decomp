@@ -8,18 +8,18 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
-using namespace c6::victory;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Victory;
+using namespace Simulation::Requirements;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
-    city_transfer::World transfers{cities};
+struct Fixture : Test::ConstructionFixture {
+    CityTransfer::World transfers{cities};
     TeamWorld world{game, transfers};
-    Parameters params{std::make_shared<Definition>()};
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>()};
 
     Fixture() {
         game.lists.alive = {0, 1, 2, 3};
@@ -27,7 +27,7 @@ struct Fixture : test::ConstructionFixture {
         game.lists.ever_majors = {0, 1, 2, 4};
         for (auto p : game.lists.alive) {
             config.slots[p].team = p == 2 ? 0 : p;
-            config.slots[p].level = p == 3 ? initialization::none : initialization::major;
+            config.slots[p].level = p == 3 ? Initialization::none : Initialization::major;
             processor.players[p].valid = processor.players[p].alive = true;
             cities.players[p].peak = 1;
         }
@@ -38,29 +38,29 @@ struct Fixture : test::ConstructionFixture {
 
 void score_filter() {
     std::vector<TeamScore> rows;
-    TeamHasHighestScore::FilterByHighestScore(rows);
-    check(rows.empty() && !TeamHasHighestScore::ContainsTeam(rows, 0), "empty scores");
+    GameEffects::Requirements::TeamHasHighestScore::FilterByHighestScore(rows);
+    check(rows.empty() && !GameEffects::Requirements::TeamHasHighestScore::ContainsTeam(rows, 0), "empty scores");
     rows = {{1, -90}, {4, -5}, {3, -7}, {2, -5}};
-    TeamHasHighestScore::FilterByHighestScore(rows);
+    GameEffects::Requirements::TeamHasHighestScore::FilterByHighestScore(rows);
     check(rows == std::vector<TeamScore>{{4, -5}, {2, -5}} &&
-          TeamHasHighestScore::ContainsTeam(rows, 2) &&
-          !TeamHasHighestScore::ContainsTeam(rows, 1), "stable maximum and membership");
+          GameEffects::Requirements::TeamHasHighestScore::ContainsTeam(rows, 2) &&
+          !GameEffects::Requirements::TeamHasHighestScore::ContainsTeam(rows, 1), "stable maximum and membership");
 }
 
 void team_scores() {
     Fixture f;
-    score::Player a, b, c;
+    Score::Player a, b, c;
     a.scenario1 = 1;
     b.scenario1 = 100;
     c.scenario1 = 3;
-    score::Scoring first(a), second(b), third(c);
+    GameCore::Player::Scoring first(a), second(b), third(c);
     first.cached_turn = second.cached_turn = third.cached_turn = f.processor.turn;
     first.cached_score = 20;
     second.cached_score = 40;
     third.cached_score = 21;
     auto& w = f.world;
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     std::array<std::optional<PlayerUpkeep>, 3> upkeep;
     const std::array components{&first, &second, &third};
     for (Id id : {0, 1, 2}) {
@@ -71,9 +71,9 @@ void team_scores() {
         f.game.players[id].upkeep = &live;
     }
     auto& signals = f.game.GetSignals();
-    const TieBreaker items[] = {{{score::scenario2}, 1}, {{score::scenario1}, 5}};
+    const GameCore::Definition::ScoringLineItem items[] = {{{Score::scenario2}, 1}, {{Score::scenario1}, 5}};
     w.tie_breakers = items;
-    TieBreaker item{{score::cities}, -42};
+    GameCore::Definition::ScoringLineItem item{{Score::cities}, -42};
     check(item.GetTieBreakerPriority() == -42 && items[1].GetTieBreakerPriority() == 5,
           "line priority is a signed definition field");
     bool rejected = false;
@@ -81,13 +81,13 @@ void team_scores() {
     catch (const std::logic_error&) { rejected = true; }
     check(rejected, "a missing scoring component cannot silently supply zero");
     check(&w.GetScoring(1) == &second && w.GetScore(0) == 20, "current-turn scoring component");
-    TeamHasHighestScore zero(w, 0), one(w, 1), minor(w, 3), invalid(w, none), absent(w, 0, false);
-    c6::test::CheckFreshRequirement(zero);
+    GameEffects::Requirements::TeamHasHighestScore zero(w, 0), one(w, 1), minor(w, 3), invalid(w, none), absent(w, 0, false);
+    Simulation::Test::CheckFreshRequirement(zero);
     check(zero.Initialize(f.params) && one.Initialize(f.params) && zero.IsMet() && !one.IsMet(),
           "sum living majors by team");
     check(zero.OnInitialize(f.params) && !signals.player_turn_start.Empty() &&
           !signals.turn_started.Empty() && !signals.turn_ended.Empty(), "rebind all three turn signals");
-    check(minor.Test() == NotMet && invalid.Test() == NotMet && absent.Test() == NotMet,
+    check(minor.Test() == GameEffects::RequirementState::NotMet && invalid.Test() == GameEffects::RequirementState::NotMet && absent.Test() == GameEffects::RequirementState::NotMet,
           "no major, no team or no game interface");
     second.cached_score = 41;
     signals.turn_started.Emit(6);
@@ -103,9 +103,9 @@ void team_scores() {
     check(!zero.IsMet(), "eliminated teammate drops from total");
     first.cached_score = 1 << 23;
     second.cached_score = -1;
-    check(one.Test() == Met, "Q8 accumulation wraps at bit 31");
+    check(one.Test() == GameEffects::RequirementState::Met, "Q8 accumulation wraps at bit 31");
     {
-        TeamHasHighestScore transient(w, 0);
+        GameEffects::Requirements::TeamHasHighestScore transient(w, 0);
         check(transient.Initialize(f.params), "temporary score requirement");
     }
     signals.turn_started.Emit(8);
@@ -127,17 +127,17 @@ void domination() {
     check(&w.GetWasEverAliveMajorIDs() == &f.game.lists.ever_majors && w.HasEverBuiltACity(2),
           "eliminated founders survive and peak outlives the final city");
     Id current = 7, total = 8;
-    TeamDominationVictory empty(w, none);
-    c6::test::CheckFreshRequirement(empty);
-    check(empty.Initialize(f.params) && empty.GetState() == NeverMet &&
+    GameEffects::Requirements::TeamDominationVictory empty(w, none);
+    Simulation::Test::CheckFreshRequirement(empty);
+    check(empty.Initialize(f.params) && empty.GetState() == GameEffects::RequirementState::NeverMet &&
           !empty.GetProgress(current, total) && current == 7 && total == 8, "missing team");
-    TeamDominationVictory rule(w, 0);
-    check(rule.Initialize(f.params) && rule.GetState() == NotMet &&
+    GameEffects::Requirements::TeamDominationVictory rule(w, 0);
+    check(rule.Initialize(f.params) && rule.GetState() == GameEffects::RequirementState::NotMet &&
           rule.GetProgress(current, total) && current == 1 && total == 2,
           "major's original capital held by a rival counts even after elimination");
     auto& state = f.transfers.states[1][50];
     state.destroying = true;
-    check(rule.Test() == NotMet, "destruction started before delayed death still counts");
+    check(rule.Test() == GameEffects::RequirementState::NotMet, "destruction started before delayed death still counts");
     foreign.queue.effects.delayed_death = true;
     w.razed.Emit(1, nullptr);
     foreign.original_capital = false;
@@ -145,7 +145,7 @@ void domination() {
     check(!rule.IsMet(), "ignore null and non-capital razes");
     foreign.original_capital = true;
     w.razed.Emit(1, &foreign);
-    check(rule.GetState() == AlwaysMet && rule.GetProgress(current, total) &&
+    check(rule.GetState() == GameEffects::RequirementState::AlwaysMet && rule.GetProgress(current, total) &&
           current == 1 && total == 1, "exclude a departing capital");
     state.transferring = true;
     w.built.Emit(&foreign, false);
@@ -162,9 +162,9 @@ void domination() {
     check(!rule.IsMet() && rule.GetProgress(current, total) && current == 2 && total == 3,
           "a living major without a first settlement increases the target");
     f.processor.players[3].alive = false;
-    check(rule.Test() == AlwaysMet, "no living opponents bypasses city conditions");
+    check(rule.Test() == GameEffects::RequirementState::AlwaysMet, "no living opponents bypasses city conditions");
     f.game.lists.alive.clear();
-    check(rule.Test() == NeverMet && !rule.GetProgress(current, total) && current == 2 && total == 3,
+    check(rule.Test() == GameEffects::RequirementState::NeverMet && !rule.GetProgress(current, total) && current == 2 && total == 3,
           "empty manager roster preserves output arguments");
 }
 }

@@ -15,16 +15,15 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::congress;
-using c6::world::Congress;
-using c6::Random;
+using namespace Simulation::Congress;
+using Simulation::World::Congress;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-Manager fixture() {
-    Manager m;
+GameCore::Congress::Manager fixture() {
+    GameCore::Congress::Manager m;
     m.alive_majors = {0, 1, 2};
     for (auto id : m.alive_majors) m.players[id].id = id;
     m.current_turn = 121;
@@ -32,46 +31,46 @@ Manager fixture() {
 }
 
 void test_registered_congress() {
-    namespace cc = c6::components;
-    Manager session;
+    namespace cc = Simulation::Components;
+    GameCore::Congress::Manager session;
     check(!session.accumulate_start_votes && !session.established_turns &&
           session.last_regular == -1 && session.last_special == -1 && session.archive_id == 0x55ffff &&
           session.history.empty() && session.discussions.empty() && session.resolutions.empty() &&
           session.resolutions_for_injection.empty() && !session.GetParent(), "initial congress state");
 
     cc::Context context;
-    cc::XP2Game game(context, [&](cc::Group, std::string_view name) -> cc::Factory {
+    GameCore::XP2::Game::Instance game(context, [&](cc::Group, std::string_view name) -> cc::Factory {
         if (name == "Congress") return [&] { return std::make_unique<PlayerBinding>(session); };
         return [] { return std::make_unique<cc::Component>(); };
     });
-    check(!Manager::Get(game), "missing game slot");
+    check(!GameCore::Congress::Manager::Get(game), "missing game slot");
     game.congress_index = 1;
     game.AddComponent(std::make_unique<cc::Component>(), "Other");
     game.AddComponent(std::make_unique<cc::CongressComponent>(session), "WorldCongress");
-    check(Manager::Get(game) == &session, "live world congress");
+    check(GameCore::Congress::Manager::Get(game) == &session, "live world congress");
 
     auto& roster = game.CreatePlayerManager();
     check(roster.congress_index == 2, "XP2 Congress registration order");
-    Player::Register(roster, "Congress", [&] { return std::make_unique<PlayerBinding>(session); });
+    GameCore::Player::Congress::Register(roster, "Congress", [&] { return std::make_unique<PlayerBinding>(session); });
     check(roster.entries.size() == 3 && roster.congress_index == 2, "registration replaces same slot");
     auto& owner = roster.roster[3];
-    check(!Player::Get(roster, 3) && !Player::Edit(roster, &owner), "missing player slot");
+    check(!GameCore::Player::Congress::Get(roster, 3) && !GameCore::Player::Congress::Edit(roster, &owner), "missing player slot");
     for (const auto& row : roster.entries) owner.AddComponent(row.create());
     owner.EditComponentByIndex(roster.congress_index)->InitializePlayer(3);
     auto& ballot = session.players.at(3);
-    check(Player::Get(roster, &owner) == &ballot && Player::Edit(roster, 3) == &ballot &&
+    check(GameCore::Player::Congress::Get(roster, &owner) == &ballot && GameCore::Player::Congress::Edit(roster, 3) == &ballot &&
           ballot.id == 3, "registered player shares the ballot");
-    check(Player::Get(roster, owner) == &ballot && Player::Edit(roster, owner) == &ballot,
+    check(GameCore::Player::Congress::Get(roster, owner) == &ballot && GameCore::Player::Congress::Edit(roster, owner) == &ballot,
           "reference overloads resolve the registered owner");
-    Player::Edit(roster, &owner)->favor = 17;
-    check(Player::Get(roster, 3)->favor == 17 && ballot.favor == 17, "favor updates reach both views");
+    GameCore::Player::Congress::Edit(roster, &owner)->favor = 17;
+    check(GameCore::Player::Congress::Get(roster, 3)->favor == 17 && ballot.favor == 17, "favor updates reach both views");
     owner.EditComponentByIndex(roster.congress_index)->Uninitialize();
-    check(!Player::Get(roster, 3) && !Player::Get(roster, owner) && !Player::Edit(roster, owner),
+    check(!GameCore::Player::Congress::Get(roster, 3) && !GameCore::Player::Congress::Get(roster, owner) && !GameCore::Player::Congress::Edit(roster, owner),
           "unbound player slot");
 }
 
 void test_definition_access() {
-    Manager session;
+    GameCore::Congress::Manager session;
     check(!session.size() && !session.At(0), "empty resolution collection");
     session.definitions = {{0, 0xf0213344}, {1, 7}};
     auto& row = session.definitions.front();
@@ -96,12 +95,12 @@ void test_definition_access() {
           "borrowed names, present empty validator, raw era hashes and effects");
     session.alive_majors = {3};
     Int calls = 0;
-    session.validate_targets = [&](const ResolutionDefinition& definition, Int id, const auto& choices) {
+    session.validate_targets = [&](const GameCore::Definition::Resolution& definition, Int id, const auto& choices) {
         check(&definition == &row && id == 3, "validate the owning row for this voter");
         ++calls;
         return choices;
     };
-    Resolution ballot(0);
+    GameCore::Congress::Resolution ballot(0);
     ballot.FindResolutionOptions(session, row);
     row.validator.reset();
     ballot.FindResolutionOptions(session, row);
@@ -109,32 +108,32 @@ void test_definition_access() {
 }
 
 void test_ballot_construction() {
-    Resolution r(9, TargetKind::building);
+    GameCore::Congress::Resolution r(9, TargetKind::building);
     r.winner = 4;
     r.options[63] = 3;
     r.votes[1] = 14;
-    Resolution copied(r);
+    GameCore::Congress::Resolution copied(r);
     check(copied.type == 9 && copied.winner == 4 && copied.options == r.options &&
           copied.votes == r.votes && copied.target == r.target && r.target.use_count() == 2,
           "resolution copy retains the target");
     copied.votes[1] = 0;
-    Resolution moved(std::move(copied));
+    GameCore::Congress::Resolution moved(std::move(copied));
     check(!copied.target && moved.target == r.target && r.target.use_count() == 2 &&
           moved.type == 9 && moved.winner == 4 && moved.options[63] == 3 && moved.votes[1] == 0 &&
           r.votes[1] == 14, "resolution move transfers ownership and preserves independent votes");
-    Resolution blank;
-    Resolution inactive(blank);
+    GameCore::Congress::Resolution blank;
+    GameCore::Congress::Resolution inactive(blank);
     check(!inactive.target && inactive.type == -1, "copy without a target");
 
-    Discussion d(2, 7, 19, {3, 6}, 11, 1);
+    GameCore::Congress::Discussion d(2, 7, 19, {3, 6}, 11, 1);
     d.votes[63] = -4;
-    Discussion duplicate(d);
+    GameCore::Congress::Discussion duplicate(d);
     check(duplicate.choices == d.choices && duplicate.votes == d.votes &&
           duplicate.proposer == 7 && duplicate.type == 19 && duplicate.target == 2 &&
           duplicate.applied_turn == 11 && duplicate.passed == 1, "discussion copy includes policy");
     duplicate.choices[0] = 8;
     const auto* storage = duplicate.choices.data();
-    Discussion transferred(std::move(duplicate));
+    GameCore::Congress::Discussion transferred(std::move(duplicate));
     check(transferred.choices.data() == storage && transferred.choices.front() == 8 &&
           transferred.votes[63] == -4 && transferred.proposer == 7 && transferred.type == 19 &&
           transferred.target == 2 && transferred.applied_turn == 11 && transferred.passed == 1 &&
@@ -142,7 +141,7 @@ void test_ballot_construction() {
 }
 
 void test_emergency_construction() {
-    Emergency original;
+    GameCore::Emergency::Instance original;
     check(!original.GetNumGoals() && original.members.empty() && original.examined.empty() &&
           original.data.empty() && original.strings.empty(), "empty emergency containers");
     original.target = 5;
@@ -157,7 +156,7 @@ void test_emergency_construction() {
     original.strings = {"test"};
     original.data_type = 12;
     original.data = {77};
-    Emergency copy(original);
+    GameCore::Emergency::Instance copy(original);
     original.members.clear();
     original.goals.clear();
     original.strings.front().clear();
@@ -205,17 +204,17 @@ void test_manager_lifecycle() {
 }
 
 void test_policy() {
-    Policy base;
+    GameCore::Congress::Policy base;
     check(base.GetTarget() == -1 && base.GetPolicyType() == -1 && !base.IsVotingAllowed(Congress::regular) &&
           base.HasPlayerInteractedWith(5, Congress::regular) && base.passed == -1 && base.applied_turn == -1 &&
           base.votes == Slots{}, "base policy defaults");
-    Discussion empty;
+    GameCore::Congress::Discussion empty;
     check(empty.GetDiscussionType() == -1 && empty.GetRequestingPlayer() == -1 &&
           !empty.IsDiscussionAvailable(-1), "empty discussion");
-    Manager m;
+    GameCore::Congress::Manager m;
     m.discussion_definitions = {{0, 0x8111}, {1, 0xf0008888}};
     auto& row = m.discussions.emplace_back(2, 4);
-    const Policy& policy = row;
+    const GameCore::Congress::Policy& policy = row;
     check(row.GetRequestingPlayer() == 4 && row.GetDiscussionType() == -1 &&
           policy.GetTarget() == 2 && policy.GetPolicyType() == 1 && policy.IsVotingAllowed(Congress::special),
           "discussion overrides policy methods");
@@ -234,8 +233,8 @@ void test_activation() {
     Congress world;
     world.segments = {{{Congress::special, 1}}, {false, true}};
     auto m = fixture();
-    c6::diplomacy::Manager people;
-    c6::emergency::Manager events(m, people);
+    GameCore::Diplomacy::Manager people;
+    GameCore::Emergency::Manager events(m, people);
     m.Initialize(&world);
     m.rules.minimum_special_interval = 3;
     m.last_special = 116;
@@ -248,11 +247,11 @@ void test_activation() {
         e.members = {0};
         e.start = 122 - target;
     }
-    Discussion row(1, 0, 0);
+    GameCore::Congress::Discussion row(1, 0, 0);
     auto* e = m.EditDiscussionToEmergency(row);
     check(e && m.DiscussionToEmergency(static_cast<Int>(0x89999999), 1) == e &&
           !m.DiscussionToEmergency(1, 1) && !m.DiscussionToEmergency(-1, 2) &&
-          !m.EditDiscussionToEmergency(Discussion(1, 0)), "discussion definition and emergency identity");
+          !m.EditDiscussionToEmergency(GameCore::Congress::Discussion(1, 0)), "discussion definition and emergency identity");
     std::vector<Hash> trace;
     m.report = [&](Int player, Hash event) { check(!player, "event recipient"); trace.push_back(event); };
     m.notify = [&](Int player, Hash kind) { check(!player, "notice recipient"); trace.push_back(kind); };
@@ -287,14 +286,14 @@ void test_activation() {
 
 void test_emergency_gold() {
     auto m = fixture();
-    c6::diplomacy::Manager people;
-    c6::emergency::Manager manager(m, people);
+    GameCore::Diplomacy::Manager people;
+    GameCore::Emergency::Manager manager(m, people);
     manager.definitions[1].hash = 0x87776666;
     manager.definitions[2].hash = 1;
     check(manager.FindEmergencyIndex(1) == 1 && manager.FindEmergencyIndex(0x87776666) == 1 &&
           manager.FindEmergencyIndex(99) == -1, "definition index before hash");
     auto& rows = m.emergencies.entries;
-    auto add = [&](Int target, Int type, Int end, bool complete = false) -> Emergency& {
+    auto add = [&](Int target, Int type, Int end, bool complete = false) -> GameCore::Emergency::Instance& {
         auto& e = rows.emplace_back();
         e.target = target;
         e.type = type;
@@ -312,13 +311,13 @@ void test_emergency_gold() {
     add(2, 1, 119, true);
     add(2, 1, 127);
     add(1, 1, 120, true);
-    c6::Treasury gold[] = {c6::Treasury(0), c6::Treasury(1), c6::Treasury(2)};
+    GameCore::Player::Treasury gold[] = {GameCore::Player::Treasury(0), GameCore::Player::Treasury(1), GameCore::Player::Treasury(2)};
     std::vector<Int> credited;
-    const auto treasury = [&](Int target) -> c6::Treasury& {
+    const auto treasury = [&](Int target) -> GameCore::Player::Treasury& {
         credited.push_back(target);
         return gold[target];
     };
-    PlayerSendOutGoldToEmergenciesOfType effect;
+    GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType effect;
     auto& player = m.players.at(0);
     check(effect.Initialize() && effect.Apply(player, manager, treasury) && credited.empty(),
           "missing definition does nothing");
@@ -380,11 +379,11 @@ void test_player() {
 }
 
 void test_lifecycle() {
-    c6::influence::PlayerInfluence influence;
-    c6::dismissal_commands::Player levy;
-    c6::influence::EnvoyPlayer envoys{influence, levy, c6::influence::Kind::major};
-    c6::trade_operations::BonusFavor routes;
-    Player p;
+    GameCore::Player::Influence influence;
+    Simulation::DismissalCommands::Player levy;
+    Simulation::Influence::EnvoyPlayer envoys{influence, levy, Simulation::Influence::Kind::major};
+    Simulation::TradeOperations::BonusFavor routes;
+    GameCore::Player::Congress p;
     p.Initialize(7, true, {envoys, routes, 3, 2});
     check(p.id == 7 && p.archive_id == 0x540007 && p.slot_favor.size() == 2 &&
           p.bonus_percent.size() == 3 && routes.by_bonus.size() == 3 &&
@@ -405,17 +404,17 @@ void test_lifecycle() {
     p.ChangeWantsCongressToMeet(false);
     check(meetings == std::vector<bool>{true, true, false}, "report after every write");
 
-    AdjustPlayerSendInfluenceTokenFavorByBonusType token;
+    GameEffects::Effects::AdjustPlayerSendInfluenceTokenFavorByBonusType token;
     envoys.ChangeSendInfluenceTokenFavorByBonusType(1, 3);
     check(token.Initialize(-1, 1) && token.SupportsRemove() && token.Apply(envoys) &&
           envoys.GetSendInfluenceTokenFavorByBonusType(1) == 2 && token.Remove(envoys) &&
           envoys.GetSendInfluenceTokenFavorByBonusType(1) == 3, "envoy table is shared with orders");
-    AdjustPlayerSendTradeRouteFavorByBonusType route;
+    GameEffects::Effects::AdjustPlayerSendTradeRouteFavorByBonusType route;
     routes.ChangeSendTradeRouteFavorByBonusType(1, 4);
     check(route.Initialize(512, 1) && route.SupportsRemove() && route.Apply(routes) &&
           routes.GetSendTradeRouteFavorByBonusType(1) == 6 && route.Remove(routes) &&
           routes.GetSendTradeRouteFavorByBonusType(1) == 4, "route favor is shared with orders");
-    AdjustPlayerTradeRouteByBonusTypeModifier modifier;
+    GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier modifier;
     p.ChangeSendTradeRouteByBonusTypeModifier(1, 17);
     check(modifier.Initialize(10 * 256 + 3, 1) && modifier.SupportsRemove() && modifier.Apply(p) &&
           p.GetSendTradeRouteByBonusTypeModifier(1) == 27 && modifier.Remove(p) &&
@@ -441,7 +440,7 @@ void test_favor_effects() {
     auto m = fixture();
     auto& p = m.players.at(0);
     p.ChangeExtraFavorPerTurn(1);
-    AdjustPlayerExtraFavorPerTurn extra;
+    GameEffects::Effects::AdjustPlayerExtraFavorPerTurn extra;
     check(extra.Initialize(-257) && extra.SupportsRemove() && extra.Apply(p) && p.GetExtraFavorPerTurn() == -1 &&
           p.GetDiplomaticFavorPerTurn(m, false).value_q8 == -256 && extra.Remove(p) &&
           p.GetExtraFavorPerTurn() == 1, "arithmetic shift of a negative favor amount");
@@ -453,24 +452,24 @@ void test_favor_effects() {
     m.alive_influence = {{0, 2}, {0, -1}, {1, 2}};
     p.ChangeSuzerainFavorMultiplier(10);
     p.ChangeSuzerainFavorByBonusType(2, 5);
-    AdjustPlayerSuzerainFavorMultiplier suzerain;
-    AdjustPlayerSuzerainFavorByBonusType bonus;
+    GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier suzerain;
+    GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType bonus;
     check(suzerain.Initialize(15 * 256 + 20) && suzerain.SupportsRemove() && suzerain.Apply(p) &&
           p.GetSuzerainFavorMultiplier() == 25 && bonus.Initialize(20 * 256, 2) &&
           bonus.SupportsRemove() && bonus.Apply(p) && p.GetSuzerainFavorByBonusType(2) == 25 &&
           m.CalculateSuzerainFavor(0) == 5, "bonus applied only to matching minor");
     check(suzerain.Remove(p) && bonus.Remove(p) && p.GetSuzerainFavorMultiplier() == 10 &&
           p.GetSuzerainFavorByBonusType(2) == 5 && m.CalculateSuzerainFavor(0) == 4, "remove both multipliers");
-    AdjustPlayerBidCostModifier bid;
+    GameEffects::Effects::AdjustPlayerBidCostModifier bid;
     p.ChangeBidCostModifier(7);
     check(bid.Initialize(-512) && bid.SupportsRemove() && bid.Apply(p) && p.bid_cost_modifier == 5 &&
           bid.Remove(p) && p.bid_cost_modifier == 7, "bid amount accumulates separately");
 }
 
 void test_culture_effects() {
-    c6::civics::GameCulture game;
-    c6::civics::PlayerCulture culture{game};
-    AdjustPlayerBuildingFavor building;
+    GameCore::Game::Culture game;
+    GameCore::Player::Culture culture{game};
+    GameEffects::Effects::AdjustPlayerBuildingFavor building;
     check(building.Initialize() && building.building == -1 && building.Apply(culture) &&
           culture.building_favor.empty(), "unresolved building does nothing");
     culture.SetFavorPerTurnFromBuilding(2, 6);
@@ -478,24 +477,24 @@ void test_culture_effects() {
           culture.GetFavorPerTurnFromBuilding(2) == 5, "building changes existing rate");
     culture.SetFavorPerTurnFromBuilding(2, 8);
     check(building.Remove(culture) && culture.GetFavorPerTurnFromBuilding(2) == 9, "read again on removal");
-    AdjustPlayerTourismFavor tourism;
+    GameEffects::Effects::AdjustPlayerTourismFavor tourism;
     check(tourism.Initialize(4 * 256 + 1, -257) && tourism.SupportsRemove() && tourism.Apply(culture) &&
           tourism.Apply(culture) && culture.tourism_into_favor == std::vector<std::pair<Int,Int>>{{4,-2},{4,-2}} &&
           tourism.Remove(culture) && culture.tourism_into_favor.empty(), "remove matching conversion pairs");
 
     auto m = fixture();
     auto& p = m.players.at(1);
-    c6::policies::Rules rules;
-    c6::policies::PlayerPolicies policies{rules};
+    Simulation::Policies::Rules rules;
+    Simulation::Policies::PlayerPolicies policies{rules};
     p.current_policies = &policies;
     p.government = policies.current = 2;
     p.slot_counts[1] = 99;
     policies.slots = {{1, 3}, {1, -1}, {0, 2}};
     policies.SetFavorPerTurnFromPolicy(3, 2);
-    AdjustPlayerPolicyFavor policy;
+    GameEffects::Effects::AdjustPlayerPolicyFavor policy;
     check(policy.Initialize(3, 511) && policy.SupportsRemove() && policy.Apply(policies) &&
           policies.GetFavorPerTurnFromPolicy(3) == 3, "add current policy rate");
-    AdjustGovernmentSlotTypeGrantFavor slot;
+    GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor slot;
     p.ChangeFavorFromGovernmentSlots(1, 1);
     check(slot.Initialize(1, 512) && slot.Apply(p) && p.GetFavorFromGovernmentSlots(1) == 3 &&
           p.GetDiplomaticFavorPerTurn(m, false).value_q8 == 9 * 256, "include empty slots in live government");
@@ -506,10 +505,10 @@ void test_culture_effects() {
 }
 
 void test_emergency_favor() {
-    Player p;
+    GameCore::Player::Congress p;
     p.ChangeEmergencyMemberFavorModifier(10);
     p.ChangeEmergencyTargetFavorModifier(-20);
-    AdjustPlayerEmergencyFavorModifier modifier;
+    GameEffects::Effects::AdjustPlayerEmergencyFavorModifier modifier;
     check(modifier.Initialize() && modifier.Apply(p) && modifier.Remove(p) &&
           p.GetEmergencyMemberFavorModifier() == 10 && p.GetEmergencyTargetFavorModifier() == -20,
           "both flags default off");
@@ -517,7 +516,7 @@ void test_emergency_favor() {
           p.GetEmergencyMemberFavorModifier() == 25 && p.GetEmergencyTargetFavorModifier() == -5,
           "member and target independently enabled");
     bool emergency = false;
-    AddFavor grant;
+    GameEffects::Effects::AddFavor grant;
     check(grant.Initialize(10 * 256 + 1, [&] { return emergency; }) && grant.Apply(p) && p.favor == 10,
           "ordinary grant ignores member modifier");
     emergency = true;
@@ -532,15 +531,15 @@ void test_emergency_favor() {
 }
 
 void test_victory_effect() {
-    Player p;
+    GameCore::Player::Congress p;
     p.id = 3;
-    c6::Treasury treasury{3};
-    c6::stats::Stats stats{treasury, p};
-    TooltippedTrackedValue tracked;
+    GameCore::Player::Treasury treasury{3};
+    GameCore::Player::Stats stats{treasury, p};
+    GameEffects::Effects::TooltippedTrackedValue tracked;
     check(tracked.Initialize({-257, 0, -1, "first"}) && tracked.amount == -2 && !tracked.divisor &&
-          tracked.priority == -1 && tracked.source == c6::initialization::MakeHash("first") &&
+          tracked.priority == -1 && tracked.source == GameCore::Utilities::MakeHash("first") &&
           tracked.GetChangeAmount() == -512 && tracked.divisor == 1, "zero divisor repaired on first read");
-    const auto second = c6::initialization::MakeHash("second");
+    const auto second = GameCore::Utilities::MakeHash("second");
     auto& steps = stats.history.diplomatic_steps;
     steps = {{tracked.source, {96}}, {second, {256}}, {tracked.source, {32}}};
     p.victory_points_q8 = 384;
@@ -553,7 +552,7 @@ void test_victory_effect() {
     stats.diplomatic_changed = [&](Int owner, Int amount, bool resolution) {
         events.emplace_back(owner, amount, resolution, stats.GetDiplomaticVictoryPoints());
     };
-    AdjustPlayerDiplomaticVP effect;
+    GameEffects::Effects::AdjustPlayerDiplomaticVP effect;
     check(effect.Initialize({5 * 256 + 7, -512, 512, "first"}, true) && effect.Apply(stats) &&
           steps.back().points.Value() == -320 && steps.back().priority == 2, "integer division before Q8");
     check(effect.Initialize({1, 256, 0, "third"}) && effect.Apply(stats) && steps.size() == 2 &&
@@ -618,15 +617,15 @@ void test_rates() {
     p.government = -1;
     check(p.GetDiplomaticFavorPerTurn(m, true).value_q8 == 23*256, "no government");
 
-    c6::ResourceClimate resources;
-    c6::climate::Manager climate{resources};
+    Simulation::ResourceClimate resources;
+    GameCore::Game::Climate::Manager climate{resources};
     m.climate = &climate;
     climate.average_last_co2 = 60;
     climate.this_co2[0] = 179;
     climate.last_co2[0] = 100;
     check(m.CalculateCO2Favor(0) == -2, "live climate overrides supplied values");
-    c6::policies::Rules definitions;
-    c6::policies::PlayerPolicies policies(definitions);
+    Simulation::Policies::Rules definitions;
+    Simulation::Policies::PlayerPolicies policies(definitions);
     p.current_policies = &policies;
     policies.slots = {{0, 0}, {1, 1}};
     policies.SetFavorPerTurnFromPolicy(0, 5);
@@ -645,14 +644,14 @@ void test_costs() {
           r.GetFavorCostOfVotes(1) == 0 && r.GetFavorCostOfVotes(2) == 10, "vote cost");
     check(r.GetMaxVoteswithFavor(-10) == 1 && r.GetMaxVoteswithFavor(0) == 1 &&
           r.GetMaxVoteswithFavor(29) == 2 && r.GetMaxVoteswithFavor(30) == 3, "vote limits");
-    r.economic = c6::Economic{50};
+    r.economic = Simulation::Economic{50};
     check(r.GetFavorCostOfVotes(3) == 12 && r.GetMaxVoteswithFavor(12) == 3,
           "scale five before multiplication");
 }
 
 void test_resolution() {
     auto m = fixture();
-    Resolution r(2);
+    GameCore::Congress::Resolution r(2);
     check(r.GetSelectedOption() == -1 && r.GetSelectedOption(63) == -1 &&
           r.GetSelectedOption(-1) == -1 && r.winner == -1 && r.type == 2 && r.target,
           "initial resolution");
@@ -665,7 +664,7 @@ void test_resolution() {
     check(r.GetTotalVotes() == -64 && r.options[0] == 2, "inactive reset leaves options");
     r.Reset(false);
     r.SetPlayerVotes(0, 5);
-    Resolution copy;
+    GameCore::Congress::Resolution copy;
     copy.Copy(r);
     r.SetPlayerVotes(0, 1);
     check(copy.GetTotalVotes() == 5 && copy.target == r.target, "independent votes, shared target");
@@ -678,7 +677,7 @@ void test_resolution() {
     t.SetFinalTarget(2);
     check(t.possible[0] == std::vector<Int>{2,0} && t.chosen[2] == -1 &&
           r.DidPlayerChooseWinningTarget(0) && !r.DidPlayerChooseWinningTarget(-1), "target order");
-    ResolutionDefinition d{2,102};
+    GameCore::Definition::Resolution d{2,102};
     d.validator = "validate";
     m.validate_targets = [](const auto& def, Int player, const std::vector<Hash>& possible)
         -> std::optional<std::vector<Hash>> {
@@ -712,13 +711,13 @@ void test_targets() {
     auto m = fixture();
     m.alive_majors = {2, 0, 1};
     m.religions = {2, 1};
-    Resolution empty;
+    GameCore::Congress::Resolution empty;
     check(empty.GetResolutionType() == -1 && empty.GetWinningPlayer() == -1 &&
           !empty.GetResolutionTypeString() && empty.GetTargetTypeString(m).empty() &&
           empty.GetSelectedOption(63) == -1 && empty.GetTotalVotes() == 0, "empty resolution");
     empty.InitializeTarget();
-    check(!empty.target && !Resolution(-1, TargetKind::government).target &&
-          !Resolution(3, static_cast<TargetKind>(0)).target, "no inferred target for missing kind");
+    check(!empty.target && !GameCore::Congress::Resolution(-1, TargetKind::government).target &&
+          !GameCore::Congress::Resolution(3, static_cast<TargetKind>(0)).target, "no inferred target for missing kind");
     empty.InitializeTarget(TargetKind::government);
     auto saved = empty.target;
     empty.InitializeTarget(static_cast<TargetKind>(0x12345678));
@@ -729,7 +728,7 @@ void test_targets() {
         const bool player = kind == TargetKind::player;
         const bool religion = kind == TargetKind::religion;
         m.target_definitions[kind] = {{501, "A"}, {502, "B"}, {0xf1234567, "C"}};
-        Resolution r(3, kind);
+        GameCore::Congress::Resolution r(3, kind);
         check(r.target && r.target->kind == kind && r.GetResolutionType() == 3 &&
               r.GetWinningPlayer() == -1 && r.IsBiddingAllowed(Congress::special) &&
               !r.IsBiddingAllowed(Congress::regular), "typed constructor and bidding");
@@ -892,7 +891,7 @@ void test_decisions() {
 
 void test_target_session() {
     auto m = fixture();
-    Random rng;
+    GameCore::Random rng;
     m.segment = Congress::regular;
     m.definitions = {{7, 3107}, {8, 3108, true}};
     auto& d = m.definitions.front();
@@ -962,18 +961,18 @@ void test_session_queries() {
     m.discussions = {{0,1,3,{},8}, {1,1,4,{},9}, {2,0,3,{},10}};
     m.emergencies[{0,9}] = {0,9,8,15};
     m.emergencies[{1,10}] = {1,10,9,12,true};
-    std::vector<const Discussion*> items{nullptr};
+    std::vector<const GameCore::Congress::Discussion*> items{nullptr};
     std::vector<Int> ids{44};
     m.GetItemsFromLastSession(items, ids);
     check(items.empty() && ids.empty() && m.GetLastCongressTurn() == -1, "no session");
     m.last_regular = 9;
     m.GetItemsFromLastSession(items, ids);
     check(m.GetLastCongressTurn() == 9 && ids == std::vector<Int>{2} &&
-          items == std::vector<const Discussion*>{&m.discussions[1], &m.discussions[2]} &&
+          items == std::vector<const GameCore::Congress::Discussion*>{&m.discussions[1], &m.discussions[2]} &&
           items[0]->IsNew(10) && !items[1]->IsNew(10), "regular threshold and prior-turn test");
     m.last_special = 10;
     m.GetItemsFromLastSession(items, ids);
-    check(ids.empty() && items == std::vector<const Discussion*>{&m.discussions[2]}, "special threshold");
+    check(ids.empty() && items == std::vector<const GameCore::Congress::Discussion*>{&m.discussions[2]}, "special threshold");
     m.last_regular = 10;
     m.GetItemsFromLastSession(items, ids);
     check(items.empty() && ids.empty(), "same-turn tie reports neither");
@@ -983,7 +982,7 @@ void test_session_queries() {
         check(!m.GetActiveDiscussions(items) && items.empty(), "active discussions gated");
     }
     m.segment = 0;
-    check(m.GetActiveDiscussions(items) && items == std::vector<const Discussion*>{&m.discussions[0]},
+    check(m.GetActiveDiscussions(items) && items == std::vector<const GameCore::Congress::Discussion*>{&m.discussions[0]},
           "only discussions with active emergencies");
 }
 
@@ -1004,7 +1003,7 @@ void test_stock_validation() {
     m.players[0].met = {2};
     m.players[2].met = {0};
     m.segment = Congress::regular;
-    Random rng;
+    GameCore::Random rng;
     m.OnNewPhaseStarted(-1, rng);
     check(m.resolutions.size() == 1 && rng.calls == 1 && m.FindResolution(3) &&
           m.FindResolution(3)->target->possible[0] == std::vector<Int>{0,2} &&
@@ -1015,7 +1014,7 @@ void test_stock_validation() {
     stock.diplomatic_victory = true;
     const std::vector<Hash> all{104,102,101,103};
     check(stock.CanUseResolutions(m, all) == all, "live religion, victory and sea luxury");
-    ResolutionDefinition d{4,105};
+    GameCore::Definition::Resolution d{4,105};
     auto validate = [&](const char* validator, Int player = 0) {
         d.validator = validator;
         return stock.Validate(m, d, player, {801,802});
@@ -1113,7 +1112,7 @@ void test_submission() {
 
 void test_winner() {
     auto m = fixture();
-    Resolution r(8);
+    GameCore::Congress::Resolution r(8);
     auto& t = *r.target;
     t.FindResolutionOptions(m);
     t.possible[1] = {2};
@@ -1155,7 +1154,7 @@ void test_winner() {
     r.votes[1] = 3;
     r.votes[2] = 3;
     t.chosen[1] = 1;
-    AdjustPlayerFavorRefundForSuccessfulResolution refund;
+    GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution refund;
     check(refund.Initialize(m) && refund.resolution == -1 && !refund.option && !refund.percent,
           "missing resolution still initializes");
     m.definitions = {{8,108}};
@@ -1165,8 +1164,8 @@ void test_winner() {
           !m.players[0].GetResolutionEffectRefundPercent(8, 3), "unmatched effect still creates refund");
     check(refund.Initialize(m, 8, 2 * 256 + 1, 25 * 256 + 4) && refund.SupportsRemove() &&
           refund.Apply(m.players[0]), "winning option refund modifier");
-    c6::Treasury gold(0);
-    c6::stats::Stats stats{gold, m.players.at(0)};
+    GameCore::Player::Treasury gold(0);
+    GameCore::Player::Stats stats{gold, m.players.at(0)};
     m.players.at(0).statistics = &stats;
     Int signals = 0;
     stats.diplomatic_changed = [&](Int id, Int delta, bool resolution) {
@@ -1181,7 +1180,7 @@ void test_winner() {
           "winning effect, wrong target and wrong option refunds");
     check(signals == 1 && stats.history.diplomatic_steps.size() == 1 &&
           stats.history.diplomatic_steps.front().source ==
-              c6::initialization::MakeHash("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS"), "voting point source");
+              GameCore::Utilities::MakeHash("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS"), "voting point source");
     m.definitions = {{8,108}};
     m.definitions.front().effects = {{2, "first"}, {1, "skip"}, {2, "last"}};
     std::vector<std::string> applied;
@@ -1242,7 +1241,7 @@ void test_sessions() {
     e.expired = false;
     m.SubmitDiscussionDecision(1, 2, 3, world);
 
-    Random rng;
+    GameCore::Random rng;
     m.segment = Congress::special;
     std::vector<Signal> signals;
     m.signal = [&](Signal signal, Int) { signals.push_back(signal); };
@@ -1258,7 +1257,7 @@ void test_sessions() {
                                          Signal::special_ready}, "special callback order");
 
     std::vector<Hash> reasons{123};
-    std::vector<const Discussion*> ballot;
+    std::vector<const GameCore::Congress::Discussion*> ballot;
     check(m.GetDiscussionsToVoteOn(ballot, reasons, 0) && ballot.size() == 1 &&
           reasons == std::vector<Hash>{123, 0x132c85afu}, "unmet restriction and reason append");
     m.players[0].met.insert(2);
@@ -1270,7 +1269,7 @@ void test_sessions() {
     m.GetDiscussionsToVoteOn(ballot, reasons, 2);
     check(reasons == std::vector<Hash>{123,0x132c85afu,0x16032d43u,0x3b9d34a2u,
                                        0xe828215bu,0x40aeebb6u}, "special restrictions");
-    std::vector<Discussion*> apply;
+    std::vector<GameCore::Congress::Discussion*> apply;
     m.GetDiscussionsToApplyThisTurn(apply);
     check(apply.size() == 1 && apply[0] == ballot[0], "pending emergency");
     auto& d = m.discussions[0];
@@ -1293,7 +1292,7 @@ void test_sessions() {
 }
 
 void test_regular() {
-    Random rng;
+    GameCore::Random rng;
     rng.seed = 11;
     std::vector<Int> pool{2,16,7,8};
     check(RemoveAtRandom(pool, rng) == 8 && pool == std::vector<Int>{2,16,7} &&
@@ -1377,7 +1376,7 @@ void test_regular() {
 
 void test_injections() {
     auto m = fixture();
-    Random rng;
+    GameCore::Random rng;
     m.discussion_definitions = {{3,103,9},{4,104,10}};
     m.emergencies[{-1,9}] = {-1,9,10,-1,false,false,{0,1,2},5};
     m.emergencies[{1,10}] = {1,10,10,-1,false,false,{0},5};
@@ -1390,7 +1389,7 @@ void test_injections() {
     m.OnNewPhaseStarted(0, rng);
     check(m.discussions.size() == 2 && m.discussions[0].target == 1 &&
           m.discussions[1].target == -1 && rng.calls == 2, "regular carry over and injection");
-    std::vector<const Discussion*> ballot;
+    std::vector<const GameCore::Congress::Discussion*> ballot;
     std::vector<Hash> reasons;
     check(m.GetDiscussionsToVoteOn(ballot, reasons, 0) && ballot.size() == 1 &&
           ballot[0] == &m.discussions[1] && reasons[0] == 0x16032d43u, "regular discussion ballot");

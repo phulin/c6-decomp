@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BoostHandler.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -30,7 +30,7 @@ void BoostHandler::SetLuaScript(const char* luaScript) {
 void BoostHandler::SetOperationName(const char* operationName) {
     if (operationName) m_OperationName = operationName;
     else m_OperationName.reset();
-    m_OperationNameHash = operationName ? c6::initialization::MakeHash(operationName) : 0;
+    m_OperationNameHash = operationName ? GameCore::Utilities::MakeHash(operationName) : 0;
 }
 
 // Linux XP2 RVA 0x21ec210
@@ -42,14 +42,14 @@ void BoostHandler::SetTechBoostType(const char* techBoostType) {
 void BoostHandler::SetUniquenessTag(const char* uniquenessTag) {
     if (uniquenessTag) m_UniquenessTag = uniquenessTag;
     else m_UniquenessTag.reset();
-    m_UniquenessTagHash = uniquenessTag ? c6::initialization::MakeHash(uniquenessTag) : 0;
+    m_UniquenessTagHash = uniquenessTag ? GameCore::Utilities::MakeHash(uniquenessTag) : 0;
 }
 
 // Linux XP2 RVA 0x21ec2b0
 void BoostHandler::SetWinnowFunction(const char* winnowFunction) {
     if (winnowFunction) m_WinnowFunction = winnowFunction;
     else m_WinnowFunction.reset();
-    m_WinnowFunctionHash = winnowFunction ? c6::initialization::MakeHash(winnowFunction) : 0;
+    m_WinnowFunctionHash = winnowFunction ? GameCore::Utilities::MakeHash(winnowFunction) : 0;
 }
 
 // Linux XP2 RVA 0x22243d0

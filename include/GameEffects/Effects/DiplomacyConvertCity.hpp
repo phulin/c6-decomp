@@ -10,10 +10,10 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 protected:
-    bool DiplomacySimpleEffect_Initialize(const c6::diplomacy::DiplomacyArguments&) override;
+    bool DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) override;
 public:
-    using DiplomacySimpleEffect::Apply;
-    using DiplomacySimpleEffect::Remove;
+    using GameEffects::Effects::DiplomacySimpleEffect::Apply;
+    using GameEffects::Effects::DiplomacySimpleEffect::Remove;
     bool Apply(int other, int id) override;
     bool Remove(int other, int id) override;
     bool SupportsRemove() const override;

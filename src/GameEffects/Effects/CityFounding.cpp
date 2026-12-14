@@ -2,7 +2,7 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-namespace c6::found_city {
+namespace GameEffects::Collections {
 
 // XP2 pending 0x233f7b0
 // XP2 pending 0x233f810
@@ -78,10 +78,6 @@ void CityPlotYields::Construct() {
     ::xp2::unimplemented(0x245c440);
 }
 
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
 // XP2 pending 0x2341d50
 // XP2 pending 0x2341db0
 void PlayerPlotYields::Destruct() {
@@ -153,10 +149,6 @@ void PlayerPlotYields::Construct() {
     */
     ::xp2::unimplemented(0x24640b0);
 }
-
-} // namespace c6::found_city
-
-namespace c6::found_city {
 
 // XP2 pending 0x2342310
 // XP2 pending 0x2342370
@@ -230,9 +222,9 @@ void SinglePlotYields::Construct() {
     ::xp2::unimplemented(0x2465240);
 }
 
-} // namespace c6::found_city
+} // namespace GameEffects::Collections
 
-namespace c6::found_city {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2344dc0
 const char* AdjustBorderExpansion::GetTypeName() { return "EFFECT_ADJUST_CITY_CULTURE_BORDER_EXPANSION"; }
@@ -255,10 +247,6 @@ void AdjustBorderExpansion::Construct() {
     ::xp2::unimplemented(0x246db30);
 }
 
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
 // Linux XP2 RVA 0x2347a60
 const char* AdjustCityReligionOnCapture::GetTypeName() { return "EFFECT_ADJUST_CITY_RELIGION_ON_CAPTURE"; }
 
@@ -280,10 +268,6 @@ void AdjustCityReligionOnCapture::Construct() {
     ::xp2::unimplemented(0x2478490);
 }
 
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
 // Linux XP2 RVA 0x23a4930
 const char* AdjustDisableSettling::GetTypeName() { return "EFFECT_ADJUST_DISABLE_SETTLING"; }
 
@@ -304,10 +288,6 @@ void AdjustDisableSettling::Construct() {
     */
     ::xp2::unimplemented(0x2581930);
 }
-
-} // namespace c6::found_city
-
-namespace c6::found_city {
 
 // Linux XP2 RVA 0x2352ed0
 const char* AdjustPlotYield::GetTypeName() { return "EFFECT_ADJUST_PLOT_YIELD"; }
@@ -346,10 +326,6 @@ void AdjustPlotYield::Construct() {
     ::xp2::unimplemented(0x24a7110);
 }
 
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
 // Linux XP2 RVA 0x236c540
 const char* GrantPlot::GetTypeName() { return "EFFECT_GRANT_PLOT"; }
 
@@ -370,10 +346,6 @@ void GrantPlot::Construct() {
     */
     ::xp2::unimplemented(0x24ec210);
 }
-
-} // namespace c6::found_city
-
-namespace c6::found_city {
 
 // Linux XP2 RVA 0x23dd460
 const char* NoCultureBorderExpansion::GetTypeName() { return "EFFECT_ADJUST_CITY_NO_CULTURE_BORDER_EXPANSION"; }
@@ -396,12 +368,12 @@ void NoCultureBorderExpansion::Construct() {
     ::xp2::unimplemented(0x2620160);
 }
 
-} // namespace c6::found_city
+} // namespace GameEffects::Effects
 
-namespace c6::found_city {
+namespace GameEffects::Objects {
 
 // XP2 pending 0x23ede20
-c6::modifiers::ObjectTypeId PlotYieldObject::GetTypeId(::xp2::NativeCall) const {
+Simulation::Modifiers::ObjectTypeId PlotYields::GetTypeId(::xp2::NativeCall) const {
     /* XP2 assembly
     0x23ede20: movabs rax,0x4003d094d30ce7a4
     0x23ede2a: movabs rdx,0xf7ff8c89c67b0fa9
@@ -411,7 +383,7 @@ c6::modifiers::ObjectTypeId PlotYieldObject::GetTypeId(::xp2::NativeCall) const 
 }
 
 // XP2 pending 0x23ede40
-std::string PlotYieldObject::GetTypeName() const {
+std::string PlotYields::GetTypeName() const {
     /* XP2 assembly
     0x23ede40: push   r14
     0x23ede42: push   rbx
@@ -437,7 +409,7 @@ std::string PlotYieldObject::GetTypeName() const {
 }
 
 // XP2 pending 0x23ede80
-std::string PlotYieldObject::GetName() const {
+std::string PlotYields::GetName() const {
     /* XP2 assembly
     0x23ede80: push   r14
     0x23ede82: push   rbx
@@ -463,7 +435,7 @@ std::string PlotYieldObject::GetName() const {
 }
 
 // XP2 pending 0x23ee010
-std::string PlotYieldObject::ToString() const {
+std::string PlotYields::ToString() const {
     /* XP2 assembly
     0x23ee010: push   r15
     0x23ee012: push   r14
@@ -540,7 +512,7 @@ std::string PlotYieldObject::ToString() const {
 }
 
 // XP2 pending 0x23ee150
-bool PlotYieldObject::operator<(const GameEffects::IModifierObject & rhs) const {
+bool PlotYields::operator<(const GameEffects::IModifierObject & rhs) const {
     /* XP2 assembly
     0x23ee150: push   rbp
     0x23ee151: push   r15
@@ -594,7 +566,7 @@ bool PlotYieldObject::operator<(const GameEffects::IModifierObject & rhs) const 
 
 // XP2 pending 0x2438c80
 // XP2 pending 0x2438d00
-void PlotYieldObject::Destruct() {
+void PlotYields::Destruct() {
     /* XP2 assembly
     0x2438c80: push   rbx
     0x2438c81: mov    rbx,rdi
@@ -630,12 +602,12 @@ void PlotYieldObject::Destruct() {
     ::xp2::unimplemented(0x2438c80);
 }
 
-} // namespace c6::found_city
+} // namespace GameEffects::Objects
 
-namespace c6::found_city {
+namespace GameEffects {
 
 // XP2 pending 0x23f1810
-void PlotYieldBindings::Destruct() {
+void PlotYields::Destruct() {
     /* XP2 assembly
     0x23f1810: push   rbx
     0x23f1811: mov    rbx,rdi
@@ -652,7 +624,7 @@ void PlotYieldBindings::Destruct() {
 }
 
 // XP2 pending 0x23f1b40
-GameEffects::ModifierReferenceList PlotYieldBindings::GetModifiers(::xp2::Type<"GameEffects::PlotYields::Handle"> handle) {
+GameEffects::ModifierReferenceList PlotYields::GetModifiers(::xp2::Type<"GameEffects::PlotYields::Handle"> handle) {
     /* XP2 assembly
     0x23f1b40: push   r14
     0x23f1b42: push   rbx
@@ -712,4 +684,4 @@ GameEffects::ModifierReferenceList PlotYieldBindings::GetModifiers(::xp2::Type<"
     ::xp2::unimplemented(0x23f1b40);
 }
 
-} // namespace c6::found_city
+} // namespace GameEffects

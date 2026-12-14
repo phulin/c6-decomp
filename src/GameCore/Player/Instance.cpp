@@ -32,61 +32,65 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6 {
+namespace Simulation {
 
 // Linux XP2 RVA 0x2003cb0
 bool PlayerTurn::IsAlive() const noexcept {
     return alive;
 }
 
-// The influence-map component belongs to the external AI provider.
-// Linux XP2 RVA 0x2b31a80
-void PlayerTurnManager::UpdateInfluenceMap() {
-    effects.Run(ActivationStep::update_influence_map);
 }
 
-} // namespace c6
+namespace GameCore::Player {
 
-namespace c6::plot_yield {
+// The influence-map component belongs to the external AI provider.
+// Linux XP2 RVA 0x2b31a80
+void TurnManager::UpdateInfluenceMap() {
+    effects.Run(Simulation::ActivationStep::update_influence_map);
+}
+
+} // namespace GameCore::Player
+
+namespace Simulation::PlotYield {
 
 // The simulator uses the dense yield collection with unique type hashes.
 // XP2 also keeps a separate hash-sorted index.
 // Linux XP2 RVA 0x1ff7290
-const Yield* FindYield(const Definitions& defs, Hash key) {
+const Yield* FindYield(const GameCore::AI::ValueManager& defs, Hash key) {
     if (key < defs.yields.size()) return &defs.yields[key];
     const auto it = std::ranges::find(defs.yields, key, &Yield::hash);
     return it == defs.yields.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x2b35520
-Index FindYieldIndex(const Definitions& defs, Hash key) {
+Index FindYieldIndex(const GameCore::AI::ValueManager& defs, Hash key) {
     const auto* row = FindYield(defs, key);
     return row ? static_cast<Index>(row - defs.yields.data()) : -1;
 }
 
-} // namespace c6::plot_yield
+} // namespace Simulation::PlotYield
 
-namespace c6::initialization {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fcc140
-Id Player::GetID() const noexcept { return id; }
+Simulation::Initialization::Id Instance::GetID() const noexcept { return id; }
 
 // Linux XP2 RVA 0x2b315a0
-Hash Player::GetLevel(const Configuration& config) const noexcept {
+Simulation::Initialization::Hash Instance::GetLevel(const GameCore::Configuration::Game::Instance& config) const noexcept {
     return config.GetPlayerConfiguration(GetID()).level;
 }
 
 // Linux XP2 RVA 0x2b315b0
-bool Player::IsFreeCities(const Configuration& config) const noexcept {
-    return GetLevel(config) == free_cities;
+bool Instance::IsFreeCities(const GameCore::Configuration::Game::Instance& config) const noexcept {
+    return GetLevel(config) == Simulation::Initialization::free_cities;
 }
 
 // Linux XP2 RVA 0x2b31610
-Id Player::GetMinorCivBonus(const Configuration& config, const MinorCivBonuses& definitions) const {
+Simulation::Initialization::Id Instance::GetMinorCivBonus(const GameCore::Configuration::Game::Instance& config, const Simulation::Initialization::MinorCivBonuses& definitions) const {
     const auto key = config.GetPlayerConfiguration(GetID()).leader;
-    if (key == none) return -1;
+    if (key == Simulation::Initialization::none) return -1;
     const auto leader = key < config.leaders.size()
-        ? std::ranges::find(config.leaders, static_cast<Id>(key), &std::pair<const Hash, Id>::second)
+        ? std::ranges::find(config.leaders, static_cast<Simulation::Initialization::Id>(key), &std::pair<const Simulation::Initialization::Hash, Simulation::Initialization::Id>::second)
         : config.leaders.find(key);
     if (leader == config.leaders.end()) return -1;
     const auto xp2 = definitions.leader_bonus.find(leader->first);
@@ -96,64 +100,68 @@ Id Player::GetMinorCivBonus(const Configuration& config, const MinorCivBonuses& 
 }
 
 // Linux XP2 RVA 0x2be2330
-bool Player::HasCombatAdjacency() const noexcept { return military_combat_adjacency; }
+bool Instance::HasCombatAdjacency() const noexcept { return military_combat_adjacency; }
 
 // Linux XP2 RVA 0x2b31d70
-bool Player::HasFoundAnyNewContinent() const noexcept {
+bool Instance::HasFoundAnyNewContinent() const noexcept {
     return std::ranges::count(found_continents, true) > 1;
 }
 
 // Linux XP2 RVA 0x21de240
-const std::vector<Id>& Player::GetAgendas() const noexcept { return agendas; }
+const std::vector<Simulation::Initialization::Id>& Instance::GetAgendas() const noexcept { return agendas; }
 
 // Linux XP2 RVA 0x2b31a00
-Id Player::GetVisibilityForAgenda(Id agenda) const {
+Simulation::Initialization::Id Instance::GetVisibilityForAgenda(Simulation::Initialization::Id agenda) const {
     for (std::size_t i = 0; i < agendas.size(); ++i)
         if (agendas[i] == agenda) return agenda_visibility.at(i);
     return -1;
 }
 
 // Linux XP2 RVA 0x2b31ef0
-const visibility::Instance& Player::GetVisibility(const visibility::Manager& manager) const {
+const GameCore::Map::Player::Visibility::Instance& Instance::GetVisibility(const GameCore::Map::Player::Visibility::Manager& manager) const {
     return manager.GetVisibility(GetID());
 }
 
 // Linux XP2 RVA 0x2b31f00
-visibility::Instance& Player::EditVisibility(visibility::Manager& manager) {
+GameCore::Map::Player::Visibility::Instance& Instance::EditVisibility(GameCore::Map::Player::Visibility::Manager& manager) {
     return manager.EditVisibility(GetID());
 }
 
 // Linux XP2 RVA 0x2421a10
-const plot_yield::PropertyMap& Player::GetDynamicProperties() const { return properties; }
+const Simulation::PlotYield::PropertyMap& Instance::GetDynamicProperties() const { return properties; }
 
 // Linux XP2 RVA 0x2421870
-plot_yield::PropertyMap& Player::EditDynamicProperties() { return PlayerPropertyStream{*this}.Edit(); }
+Simulation::PlotYield::PropertyMap& Instance::EditDynamicProperties() { return Simulation::Initialization::PlayerPropertyStream{*this}.Edit(); }
 
 // Linux XP2 RVA 0x2b32de0
-std::shared_ptr<modifiers::ModifierObject> Player::GetModifierObject() const {
+std::shared_ptr<GameEffects::Objects::ModifierObject> Instance::GetModifierObject() const {
     return modifier;
 }
 
 // Linux XP2 RVA 0x2b2f450
-void Player::SetModifierObject(std::shared_ptr<modifiers::ModifierObject> object) const {
+void Instance::SetModifierObject(std::shared_ptr<GameEffects::Objects::ModifierObject> object) const {
     modifier = std::move(object);
 }
 
 // These adapters only borrow existing storage. A roster can be installed
 // before upkeep is attached, and the host may rebind upkeep between turns.
-PlayerUpkeep* Player::active_upkeep() const {
+Simulation::PlayerUpkeep* Instance::active_upkeep() const {
     return roster ? roster->manager.upkeep : upkeep;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
 
 namespace {
 
 // A grant state can predate allocation, survive teardown or be installed
 // through a city roster. Never create a new one during cleanup.
-StartingGrants* grants_for(const Player& player) {
+StartingGrants* grants_for(const GameCore::Player::Instance& player) {
     return player.roster ? &player.roster->player.world.cities.grants : player.game ? player.game->grants : nullptr;
 }
 
-GrantPlayer* grant_state(const Player& player) {
+GrantPlayer* grant_state(const GameCore::Player::Instance& player) {
     // A roster binds its owner's slot even before player initialization sets the ID.
     if (player.roster) return &player.roster->grants;
     auto* grants = grants_for(player);
@@ -162,7 +170,7 @@ GrantPlayer* grant_state(const Player& player) {
     return it == grants->players.end() ? nullptr : &it->second;
 }
 
-UnitManager* units_for(Player& player) {
+UnitManager* units_for(GameCore::Player::Instance& player) {
     auto* state = grant_state(player);
     auto* manager = state ? state->unit_manager : nullptr;
     if (manager && &manager->owner != state)
@@ -170,21 +178,21 @@ UnitManager* units_for(Player& player) {
     return manager;
 }
 
-found_city::Player* city_manager(city_transfer::Roster* roster) {
+FoundCity::Player* city_manager(CityTransfer::Roster* roster) {
     if (!roster) return nullptr;
     auto& cities = roster->player.world.cities.players;
     const auto it = cities.find(roster->player.owner);
     return it == cities.end() ? nullptr : &it->second;
 }
 
-trade::Player* trade_manager(PlayerUpkeep* active) {
+GameCore::Player::Trade* trade_manager(PlayerUpkeep* active) {
     if (!active || !active->trade) return nullptr;
     auto& players = active->trade->manager.players;
     const auto it = players.find(active->trade->player);
     return it == players.end() ? nullptr : &it->second;
 }
 
-village::GoodyHut* village_for(const Player& player) {
+GameCore::Player::Goody_Hut* village_for(const GameCore::Player::Instance& player) {
     const auto* grants = grants_for(player);
     if (!grants || !grants->entry) return nullptr;
     auto& villages = grants->entry->villages;
@@ -193,79 +201,91 @@ village::GoodyHut* village_for(const Player& player) {
 }
 } // namespace
 
-void RecomputeUnitCosts(Player& player) {
+void RecomputeUnitCosts(GameCore::Player::Instance& player) {
     if (auto* units = units_for(player)) units->RecomputeAllCosts();
 }
 
-void UpdateUnitTechs(Player& player) {
+void UpdateUnitTechs(GameCore::Player::Instance& player) {
     if (auto* units = units_for(player)) units->DoTechUpdates(grants_for(player)->reports);
 }
 
-void RecomputeDistrictCosts(Player& player) {
-    if (auto* districts = player.EditDistricts()) found_city::World::RecomputeAllCosts(*districts);
+void RecomputeDistrictCosts(GameCore::Player::Instance& player) {
+    if (auto* districts = player.EditDistricts()) GameCore::City::Placement::RecomputeAllCosts(*districts);
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2020310
-GameCore::AI::Targets* Player::EditTargets() { return external_targets; }
+GameCore::AI::Targets* Instance::EditTargets() { return external_targets; }
 
 // Linux XP2 RVA 0x263d320
-village::GoodyHut* Player::EditGoodyHut() { return village_for(*this); }
+Goody_Hut* Instance::EditGoodyHut() { return Simulation::Initialization::village_for(*this); }
 
 // Linux XP2 RVA 0x2b502f0
-const village::GoodyHut* Player::GetGoodyHut() const { return village_for(*this); }
+const Goody_Hut* Instance::GetGoodyHut() const { return Simulation::Initialization::village_for(*this); }
 
 // Linux XP2 RVA 0x2428ac0
-identity::Player* Player::EditCulturalIdentity() {
+CulturalIdentity* Instance::EditCulturalIdentity() {
     if (!roster) return nullptr;
     auto& world = roster->player.world;
     for (auto* list : {&world.loyalty, &world.inactive}) {
-        auto it = std::ranges::find(*list, roster->player.owner, &identity::Player::id);
+        auto it = std::ranges::find(*list, roster->player.owner, &CulturalIdentity::id);
         if (it != list->end()) return &*it;
     }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x27e3600
-const identity::Player* Player::GetCulturalIdentity() const {
+const CulturalIdentity* Instance::GetCulturalIdentity() const {
     if (!roster) return nullptr;
     const auto& pressure = roster->player.world.pressure;
     const auto owner = roster->player.owner;
     if (const auto* active = pressure.find(owner)) return active;
-    const auto it = std::ranges::find(pressure.inactive, owner, &identity::Player::id);
+    const auto it = std::ranges::find(pressure.inactive, owner, &CulturalIdentity::id);
     return it == pressure.inactive.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x1fd0e40
-ai_cities::CityManager* Player::GetCityManager() { return roster ? roster->city_manager : nullptr; }
+GameCore::AI::CityManager* Instance::GetCityManager() { return roster ? roster->city_manager : nullptr; }
+
+} // namespace GameCore::Player
+
+namespace GameCore::Configuration::Player {
 
 // Linux XP2 RVA 0x28eb270
-std::string_view Slot::GetCivilizationAdjective() const { return civilization_adjective; }
+std::string_view Instance::GetCivilizationAdjective() const { return civilization_adjective; }
+
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b31ad0
-std::string_view Player::GetCivilizationAdjective(const Configuration& config) const {
+std::string_view Instance::GetCivilizationAdjective(const GameCore::Configuration::Game::Instance& config) const {
     return config.GetPlayerConfiguration(GetID()).GetCivilizationAdjective();
 }
 
 // Linux XP2 RVA 0x1fccc20
-const found_city::Player* Player::GetCities() const { return city_manager(roster); }
+const Simulation::FoundCity::Player* Instance::GetCities() const { return Simulation::Initialization::city_manager(roster); }
 
 // Linux XP2 RVA 0x20a8cb0
-found_city::Player* Player::EditCities() { return city_manager(roster); }
+Simulation::FoundCity::Player* Instance::EditCities() { return Simulation::Initialization::city_manager(roster); }
 
 // Linux XP2 RVA 0x1fccc70
-const GrantPlayer* Player::GetUnits() const { return roster ? &roster->grants : nullptr; }
+const Simulation::Initialization::GrantPlayer* Instance::GetUnits() const { return roster ? &roster->grants : nullptr; }
 
 // Linux XP2 RVA 0x1fe4d90
-GrantPlayer* Player::EditUnits() { return roster ? &roster->grants : nullptr; }
+Simulation::Initialization::GrantPlayer* Instance::EditUnits() { return roster ? &roster->grants : nullptr; }
 
 // Linux XP2 RVA 0x2b32be0
-void Player::InitializePostLoad() {
+void Instance::InitializePostLoad() {
     if (!roster) throw std::logic_error("player post-load requires a live roster");
     auto& world = roster->player.world;
     auto& grants = world.cities.grants;
     const auto& post_load = grants.game.player_lifecycle.post_load;
     if (post_load) {
-        using enum PlayerPostLoad;
+        using enum Simulation::Initialization::PlayerPostLoad;
         for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
                           religious, research, control})
             post_load(step, GetID());
@@ -282,173 +302,173 @@ void Player::InitializePostLoad() {
     for (auto it = cities->Begin(), end = cities->End(); it != end; ++it) {
         auto& city = it->second;
         city.EditBuildings().InitializePostLoad(world.GreatWorks(city), world.culture);
-        city.EditCitizens().InitializePostLoad(appeal::Instance::Get(world.cities));
+        city.EditCitizens().InitializePostLoad(GameCore::Rules::Appeal::Instance::Get(world.cities));
     }
 }
 
 // Linux XP2 RVA 0x27ffd10
-const Player::Formations* Player::GetFormations() const {
+const Instance::Formations* Instance::GetFormations() const {
     return roster ? &roster->manager.player.formations : nullptr;
 }
 
 // Linux XP2 RVA 0x26b0d20
-Player::Formations* Player::EditFormations() {
+Instance::Formations* Instance::EditFormations() {
     return roster ? &roster->manager.player.formations : nullptr;
 }
 
 // Linux XP2 RVA 0x1fcccd0
-const PlayerDistrictProduction* Player::GetDistricts() const { return districts; }
+const Districts* Instance::GetDistricts() const { return districts; }
 
 // Linux XP2 RVA 0x24243d0
-PlayerDistrictProduction* Player::EditDistricts() { return districts; }
+Districts* Instance::EditDistricts() { return districts; }
 
 // Linux XP2 RVA 0x20e0980
-const ImprovementCapture* Player::GetImprovements() const {
+const Simulation::ImprovementCapture* Instance::GetImprovements() const {
     return roster ? roster->manager.improvements : nullptr;
 }
 
 // Linux XP2 RVA 0x2b34bd0
-ImprovementCapture* Player::EditImprovements() {
+Simulation::ImprovementCapture* Instance::EditImprovements() {
     return roster ? roster->manager.improvements : nullptr;
 }
 
 // Linux XP2 RVA 0x299e450
-PlayerTurnManager* Player::EditTurnManager() { return roster ? &roster->manager : nullptr; }
+TurnManager* Instance::EditTurnManager() { return roster ? &roster->manager : nullptr; }
 
 // Linux XP2 RVA 0x2036930
-const eras::PlayerEras* Player::GetEras() const { return roster ? roster->manager.player_eras : nullptr; }
+const Eras* Instance::GetEras() const { return roster ? roster->manager.player_eras : nullptr; }
 
 // Linux XP2 RVA 0x263d8e0
-eras::PlayerEras* Player::EditEras() { return roster ? roster->manager.player_eras : nullptr; }
+Eras* Instance::EditEras() { return roster ? roster->manager.player_eras : nullptr; }
 
 // Linux XP2 RVA 0x2b31770
-Id Player::GetEra() const {
+Simulation::Initialization::Id Instance::GetEra() const {
     // PlayerEras references this same field when the turn manager is installed.
     const auto* component = GetEras();
     return component ? component->GetEra() : era;
 }
 
 // Linux XP2 RVA 0x1fcd0f0
-const trade::Player* Player::GetTrade() const { return trade_manager(active_upkeep()); }
+const Trade* Instance::GetTrade() const { return Simulation::Initialization::trade_manager(active_upkeep()); }
 
 // Linux XP2 RVA 0x24204c0
-trade::Player* Player::EditTrade() { return trade_manager(active_upkeep()); }
+Trade* Instance::EditTrade() { return Simulation::Initialization::trade_manager(active_upkeep()); }
 
 // Linux XP2 RVA 0x1fcd110
-const research::PlayerTechs* Player::GetTechs() const {
+const Techs* Instance::GetTechs() const {
     if (auto* active = active_upkeep()) return &active->techs;
-    auto* state = grant_state(*this);
+    auto* state = Simulation::Initialization::grant_state(*this);
     return state ? &state->techs : nullptr;
 }
 
 // Linux XP2 RVA 0x2189e70
-research::PlayerTechs* Player::EditTechs() {
+Techs* Instance::EditTechs() {
     if (auto* active = active_upkeep()) return &active->techs;
-    auto* state = grant_state(*this);
+    auto* state = Simulation::Initialization::grant_state(*this);
     return state ? &state->techs : nullptr;
 }
 
 // Linux XP2 RVA 0x1fcd190
-const PlayerResources* Player::GetResources() const {
+const Resources* Instance::GetResources() const {
     auto* active = active_upkeep();
     return active ? &active->resources : nullptr;
 }
 
 // Linux XP2 RVA 0x2421650
-PlayerResources* Player::EditResources() {
+Resources* Instance::EditResources() {
     auto* active = active_upkeep();
     return active ? &active->resources : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe27b0
-const stats::Stats* Player::GetStats() const {
+const Stats* Instance::GetStats() const {
     if (auto* active = active_upkeep(); active && active->stats) return active->stats;
     return roster ? roster->grants.statistics : nullptr;
 }
 
 // Linux XP2 RVA 0x2423e20
-stats::Stats* Player::EditStats() {
+Stats* Instance::EditStats() {
     if (auto* active = active_upkeep(); active && active->stats) return active->stats;
     return roster ? roster->grants.statistics : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe28b0
-const civics::PlayerCulture* Player::GetCulture() const {
+const Culture* Instance::GetCulture() const {
     if (auto* active = active_upkeep()) return &active->culture;
-    auto* state = grant_state(*this);
+    auto* state = Simulation::Initialization::grant_state(*this);
     return state ? &state->culture : nullptr;
 }
 
 // Linux XP2 RVA 0x2037910
-civics::PlayerCulture* Player::EditCulture() {
+Culture* Instance::EditCulture() {
     if (auto* active = active_upkeep()) return &active->culture;
-    auto* state = grant_state(*this);
+    auto* state = Simulation::Initialization::grant_state(*this);
     return state ? &state->culture : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe51f0
-const religion::PlayerReligion* Player::GetReligion() const {
+const Religion* Instance::GetReligion() const {
     if (auto* active = active_upkeep(); active && active->faith) return &active->faith->player;
     return roster ? &roster->grants.religion : nullptr;
 }
 
 // Linux XP2 RVA 0x241f780
-religion::PlayerReligion* Player::EditReligion() {
+Religion* Instance::EditReligion() {
     if (auto* active = active_upkeep(); active && active->faith) return &active->faith->player;
     return roster ? &roster->grants.religion : nullptr;
 }
 
 // Linux XP2 RVA 0x1fe5670
-const diplomacy::PlayerDiplomacy* Player::GetDiplomacy() const {
+const Diplomacy* Instance::GetDiplomacy() const {
     auto* active = active_upkeep();
     if (active && active->diplomacy) return active->diplomacy;
     auto* state = game ? game->player_lifecycle.diplomacy : nullptr;
     if (!state) return nullptr;
-    if (id == Initializer::scratch_id) return &state->scratch;
+    if (id == Simulation::Initialization::Initializer::scratch_id) return &state->scratch;
     return state->contacts.relations.valid(id) ? &state->contacts.relations.player(id) : nullptr;
 }
 
 // Linux XP2 RVA 0x206da80
-diplomacy::PlayerDiplomacy* Player::EditDiplomacy() {
+Diplomacy* Instance::EditDiplomacy() {
     if (auto* active = active_upkeep(); active && active->diplomacy) return active->diplomacy;
     auto* state = game ? game->player_lifecycle.diplomacy : nullptr;
     if (!state) return nullptr;
-    if (id == Initializer::scratch_id) return &state->scratch;
+    if (id == Simulation::Initialization::Initializer::scratch_id) return &state->scratch;
     return state->contacts.relations.valid(id) ? &state->contacts.relations.player(id) : nullptr;
 }
 
 // Linux XP2 RVA 0x206f260
-const PlayerEspionage* Player::GetEspionage() const {
+const Espionage* Instance::GetEspionage() const {
     auto* active = active_upkeep();
     return active ? active->espionage : nullptr;
 }
 
 // Linux XP2 RVA 0x24215d0
-PlayerEspionage* Player::EditEspionage() {
+Espionage* Instance::EditEspionage() {
     auto* active = active_upkeep();
     return active ? active->espionage : nullptr;
 }
 
 // Linux XP2 RVA 0x206f340
-const Treasury* Player::GetTreasury() const {
+const Treasury* Instance::GetTreasury() const {
     if (auto* active = active_upkeep()) return &active->treasury;
     return roster ? &roster->grants.treasury : nullptr;
 }
 
 // Linux XP2 RVA 0x24212e0
-Treasury* Player::EditTreasury() {
+Treasury* Instance::EditTreasury() {
     if (auto* active = active_upkeep()) return &active->treasury;
     return roster ? &roster->grants.treasury : nullptr;
 }
 
 // Linux XP2 RVA 0x208ec20
-const influence::PlayerInfluence* Player::GetInfluence() const {
+const Influence* Instance::GetInfluence() const {
     auto* active = active_upkeep();
     return active ? &active->influence : nullptr;
 }
 
 // Linux XP2 RVA 0x208ec80
-influence::PlayerInfluence* Player::EditInfluence() {
+Influence* Instance::EditInfluence() {
     auto* active = active_upkeep();
     if (!active) return nullptr;
     active->influence.parent = this;
@@ -456,42 +476,46 @@ influence::PlayerInfluence* Player::EditInfluence() {
 }
 
 // Linux XP2 RVA 0x20a1090
-const great_people::GreatPeoplePoints* Player::GetGreatPeoplePoints() const {
+const GreatPeoplePoints* Instance::GetGreatPeoplePoints() const {
     auto* active = active_upkeep();
     return active && active->great_people ? &active->great_people->points : nullptr;
 }
 
 // Linux XP2 RVA 0x2421350
-great_people::GreatPeoplePoints* Player::EditGreatPeoplePoints() {
+GreatPeoplePoints* Instance::EditGreatPeoplePoints() {
     auto* active = active_upkeep();
     return active && active->great_people ? &active->great_people->points : nullptr;
 }
 
 // Linux XP2 RVA 0x2b50300
-const quests::PlayerQuests* Player::GetQuests() const {
+const Quests* Instance::GetQuests() const {
     auto* active = active_upkeep();
     return active ? active->quests : nullptr;
 }
 
 // Linux XP2 RVA 0x2b34bc0
-quests::PlayerQuests* Player::EditQuests() {
+Quests* Instance::EditQuests() {
     auto* active = active_upkeep();
     return active ? active->quests : nullptr;
 }
 
 // Linux XP2 RVA 0x2907230
-score::Scoring* Player::EditScoring() {
+Scoring* Instance::EditScoring() {
     auto* active = active_upkeep();
     return active ? active->scoring : nullptr;
 }
 
 // Linux XP2 RVA 0x2b32e10
-Id Player::GetFavor(const congress::Manager& manager) const {
-    return stats::GetDiplomaticFavor(manager.players.at(GetID()));
+Simulation::Initialization::Id Instance::GetFavor(const GameCore::Congress::Manager& manager) const {
+    return Simulation::Stats::GetDiplomaticFavor(manager.players.at(GetID()));
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
+
 namespace {
-bool player_yield(Id index, const plot_yield::YieldTypes& types) {
+bool player_yield(Id index, const PlotYield::YieldTypes& types) {
     return index == types.culture || index == types.gold || index == types.science || index == types.faith;
 }
 
@@ -501,11 +525,15 @@ PlayerUpkeep& yield_sources(PlayerUpkeep* active) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b31be0
-Id Player::GetYieldRate(Hash key, const plot_yield::Definitions& defs) const {
-    const auto index = plot_yield::FindYieldIndex(defs, key);
-    if (!player_yield(index, defs.types)) return 0;
-    const auto& active = yield_sources(active_upkeep());
+Simulation::Initialization::Id Instance::GetYieldRate(Simulation::Initialization::Hash key, const GameCore::AI::ValueManager& defs) const {
+    const auto index = Simulation::PlotYield::FindYieldIndex(defs, key);
+    if (!Simulation::Initialization::player_yield(index, defs.types)) return 0;
+    const auto& active = Simulation::Initialization::yield_sources(active_upkeep());
     if (index == defs.types.culture) return GetCulture()->GetCultureYield(active.culture_turn.yield);
     if (index == defs.types.gold) return GetTreasury()->GetGoldYield(active.gold);
     if (index == defs.types.science) return GetTechs()->GetScienceYield(active.science);
@@ -514,11 +542,11 @@ Id Player::GetYieldRate(Hash key, const plot_yield::Definitions& defs) const {
 }
 
 // Linux XP2 RVA 0x2b31c90
-void Player::ChangeYieldRate(Id yield, Id delta, const plot_yield::YieldTypes& types) {
+void Instance::ChangeYieldRate(Simulation::Initialization::Id yield, Simulation::Initialization::Id delta, const Simulation::PlotYield::YieldTypes& types) {
     // The change path takes an index directly, without a definition lookup.
-    if (!player_yield(yield, types)) return;
-    auto& active = yield_sources(active_upkeep());
-    const Id amount = static_cast<Id>(static_cast<Hash>(delta) << 8);
+    if (!Simulation::Initialization::player_yield(yield, types)) return;
+    auto& active = Simulation::Initialization::yield_sources(active_upkeep());
+    const Simulation::Initialization::Id amount = static_cast<Simulation::Initialization::Id>(static_cast<Simulation::Initialization::Hash>(delta) << 8);
     if (yield == types.culture) {
         EditCulture()->ChangeCultureRateChange(amount, active.culture_turn.report);
     } else if (yield == types.gold) {
@@ -530,6 +558,10 @@ void Player::ChangeYieldRate(Id yield, Id delta, const plot_yield::YieldTypes& t
     }
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
+
 PlayerTurn& Initializer::turn_state(Id id) {
     return id == scratch_id ? scratch_turn : processor.players.at(id);
 }
@@ -540,22 +572,22 @@ const PlayerTurn& Initializer::turn_state(Id id) const {
 
 // The valid bit represents an occupied pointer slot, independent of life state.
 // Linux XP2 RVA 0x1fcc1b0
-Player* Initializer::GetPlayer(Id id) {
+GameCore::Player::Instance* Initializer::GetPlayer(Id id) {
     if (!turn_state(id).valid) return nullptr;
     return id == scratch_id ? &scratch_player : &players[id];
 }
 
 // Linux XP2 RVA 0x256d6a0
-const Player* Initializer::GetPlayer(Id id) const {
+const GameCore::Player::Instance* Initializer::GetPlayer(Id id) const {
     if (!turn_state(id).valid) return nullptr;
     return id == scratch_id ? &scratch_player : &players[id];
 }
 
 // Linux XP2 RVA 0x2423430
-Player* Initializer::ManagerEditPlayer(Id id) { return GetPlayer(id); }
+GameCore::Player::Instance* Initializer::ManagerEditPlayer(Id id) { return GetPlayer(id); }
 
 // Linux XP2 RVA 0x2427d30
-Player* Initializer::EditValidPlayer(Id id) {
+GameCore::Player::Instance* Initializer::EditValidPlayer(Id id) {
     return static_cast<Hash>(id) <= scratch_id && GetPlayerToIndex()[id] != -1
         ? ManagerEditPlayer(id) : nullptr;
 }
@@ -570,12 +602,12 @@ Id Initializer::GetFirstTurnActiveHuman() const {
 
 // Linux XP2 RVA 0x2c9aba0
 std::ostream& WritePlayerID(std::ostream& out, Id id) {
-    return message_stream::Write(out, id);
+    return MessageStream::Write(out, id);
 }
 
 // Linux XP2 RVA 0x2c9abd0
 std::istream& ReadPlayerID(std::istream& in, Id& id) {
-    return message_stream::Read(in, id);
+    return MessageStream::Read(in, id);
 }
 
 // Linux XP2 RVA 0x20e92e0
@@ -595,31 +627,31 @@ Id PlayerStream::DifficultyIndex(Hash hash) const {
 
 // Linux XP2 RVA 0x2d4f570
 std::ostream& PlayerStream::WriteDifficulty(std::ostream& out, Id difficulty) const {
-    return message_stream::Write(out, DifficultyHash(difficulty));
+    return MessageStream::Write(out, DifficultyHash(difficulty));
 }
 
 // Linux XP2 RVA 0x2d4f5a0
 std::istream& PlayerStream::ReadDifficulty(std::istream& in, Id& difficulty) const {
     Hash hash;
-    message_stream::Read(in, hash);
+    MessageStream::Read(in, hash);
     difficulty = DifficultyIndex(hash);
     return in;
 }
 
 // Linux XP2 RVA 0x2c9af80
 std::ostream& PlayerStream::WriteBlocking(std::ostream& out, Id state) {
-    return message_stream::Write(out, state);
+    return MessageStream::Write(out, state);
 }
 
 // Linux XP2 RVA 0x2c9afb0
 std::istream& PlayerStream::ReadBlocking(std::istream& in, Id& state) {
-    return message_stream::Read(in, state);
+    return MessageStream::Read(in, state);
 }
 
 // Prefix of WritePlayer, also available for inspecting partial records.
 // Linux XP2 RVA 0x2b4ee00
-std::ostream& PlayerStream::WritePrefix(std::ostream& out, const Player& player) const {
-    using message_stream::Write;
+std::ostream& PlayerStream::WritePrefix(std::ostream& out, const GameCore::Player::Instance& player) const {
+    using MessageStream::Write;
     if (!player.game) throw std::logic_error("unbound player in archive writer");
     const auto& turn = player.game->turn_state(player.id);
     Write(out, Id{47});
@@ -652,8 +684,8 @@ std::ostream& PlayerStream::WritePrefix(std::ostream& out, const Player& player)
 }
 
 // Linux XP2 RVA 0x2b4f490
-Id PlayerStream::ReadPrefix(std::istream& in, Player& player) const {
-    using message_stream::Read;
+Id PlayerStream::ReadPrefix(std::istream& in, GameCore::Player::Instance& player) const {
+    using MessageStream::Read;
     if (!player.game) throw std::logic_error("unbound player in archive reader");
     if (initialize_influence_map) initialize_influence_map(player);
     Id version, owner;
@@ -705,8 +737,8 @@ const Hash& Initializer::PlayerCount() const {
 
 // Linux XP2 RVA 0x2b51060
 std::ostream& Initializer::WritePlayerManager(std::ostream& out, const PlayerWriter& write) const {
-    message_stream::Write(out, Id{1});
-    message_stream::Write(out, PlayerCount());
+    MessageStream::Write(out, Id{1});
+    MessageStream::Write(out, PlayerCount());
     // The writer walks the first count allocation slots, without compacting holes.
     for (Hash i = 0; i < PlayerCount(); ++i) {
         const auto id = allocation.at(i);
@@ -722,8 +754,8 @@ std::ostream& Initializer::WritePlayerManager(std::ostream& out, const PlayerWri
 std::istream& Initializer::ReadPlayerManager(std::istream& in, const PlayerReader& read) {
     Id version;
     Hash count;
-    message_stream::Read(in, version);
-    message_stream::Read(in, count);
+    MessageStream::Read(in, version);
+    MessageStream::Read(in, count);
     PlayerCount() = 0;
     for (Hash i = 0; i < count; ++i) {
         PlayerParameters params;
@@ -754,23 +786,27 @@ void StartingValues::Uninitialize() { location.SetInvalid(); }
 // Linux XP2 RVA 0x2103f10
 PlotCoord StartingValues::GetLocation() const noexcept { return location; }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2103f00
-const StartingValues& Player::GetStartingValues() const noexcept { return *this; }
+const Simulation::Initialization::StartingValues& Instance::GetStartingValues() const noexcept { return *this; }
 
 // Linux XP2 RVA 0x263d8d0
-StartingValues& Player::EditStartingValues() noexcept { return *this; }
+Simulation::Initialization::StartingValues& Instance::EditStartingValues() noexcept { return *this; }
 
 // Linux XP2 RVA 0x2020890
-bool Player::IsParticipant() const noexcept { return ever_alive; }
+bool Instance::IsParticipant() const noexcept { return ever_alive; }
 
 // Linux XP2 RVA 0x2b30480
-bool Player::IsInitialized() const noexcept { return initialized; }
+bool Instance::IsInitialized() const noexcept { return initialized; }
 
 // Linux XP2 RVA 0x21e3b30
-bool Player::IsObserver() const noexcept { return observer; }
+bool Instance::IsObserver() const noexcept { return observer; }
 
 // Linux XP2 RVA 0x2b30a70
-void Player::SharedClears(PlayerTurn& turn) {
+void Instance::SharedClears(Simulation::PlayerTurn& turn) {
     turn.alive = ever_alive = scratch = observer = false;
     score = 0;
     turn.active = false;
@@ -780,6 +816,10 @@ void Player::SharedClears(PlayerTurn& turn) {
     difficulty = move_capital_district = -1;
     modifiers = {};
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
 
 namespace {
 PlayerParameters new_player(Id id, Id difficulty) {
@@ -837,14 +877,14 @@ PlayerDefinitions definition_counts(const Initializer& game) {
     return counts;
 }
 
-void reset_discovery(Player& player) {
+void reset_discovery(GameCore::Player::Instance& player) {
     const auto counts = definition_counts(*player.game);
     player.encountered_units.assign(counts.units, false);
     player.revealed_features.assign(counts.features, false);
     player.found_continents.assign(counts.continents, false);
 }
 
-void clear_permissions(Player& player) {
+void clear_permissions(GameCore::Player::Instance& player) {
     const auto& counts = player.game->player_lifecycle.definitions;
     player.allowed_improvements.clear();
     player.hut_replacements.assign(counts.improvements, -1);
@@ -855,33 +895,33 @@ void clear_permissions(Player& player) {
     player.chop_behaviors.clear();
 }
 
-stats::Stats* stats_for(Player& player) {
+GameCore::Player::Stats* stats_for(GameCore::Player::Instance& player) {
     if (auto* stats = player.EditStats()) return stats;
     if (auto* state = grant_state(player)) return state->statistics;
     return nullptr;
 }
 
-influence::EnvoyPlayer* envoys_for(Player& player) {
+Influence::EnvoyPlayer* envoys_for(GameCore::Player::Instance& player) {
     auto* orders = player.game->signals ? player.game->signals->envoys : nullptr;
     if (!orders) return nullptr;
     auto it = orders->players.find(player.GetID());
     return it == orders->players.end() ? nullptr : &it->second;
 }
 
-movement::Formations* formations_for(Player& player) {
+GameCore::Player::Formations* formations_for(GameCore::Player::Instance& player) {
     if (auto* formations = player.EditFormations()) return formations;
     if (auto* state = grant_state(player)) return &state->movement.formations;
     return nullptr;
 }
 
-Treasury* treasury_for(Player& player) {
+GameCore::Player::Treasury* treasury_for(GameCore::Player::Instance& player) {
     if (auto* treasury = player.EditTreasury()) return treasury;
     if (auto* state = grant_state(player)) return &state->treasury;
     return nullptr;
 }
 
 template<class F>
-bool with_techs(Player& player, F visit) {
+bool with_techs(GameCore::Player::Instance& player, F visit) {
     if (auto* active = player.active_upkeep()) visit(active->techs, active->tech_rules);
     else if (auto* state = grant_state(player)) visit(state->techs, grants_for(player)->techs);
     else return false;
@@ -889,7 +929,7 @@ bool with_techs(Player& player, F visit) {
 }
 
 template<class F>
-bool with_culture(Player& player, F visit) {
+bool with_culture(GameCore::Player::Instance& player, F visit) {
     auto* active = player.active_upkeep();
     if (active && active->culture_turn.policies && active->culture_turn.context) {
         const auto& turn = active->culture_turn;
@@ -901,7 +941,7 @@ bool with_culture(Player& player, F visit) {
     return true;
 }
 
-components::Component* attached_component(components::Game* game, Id id, Kind kind) {
+Components::Component* attached_component(Components::Game* game, Id id, Kind kind) {
     auto* manager = game ? game->ActiveManager() : nullptr;
     if (!manager) return nullptr;
     auto& player = manager->roster.at(id);
@@ -915,11 +955,15 @@ components::Component* attached_component(components::Game* game, Id id, Kind ki
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // The host may attach a roster, district production and upkeep before
 // allocation. Only those borrowed views survive placement in a fresh slot.
 // Linux XP2 RVA 0x2b2c900
-void Player::Construct(Initializer& owner, Id slot) {
-    Player fresh;
+void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulation::Initialization::Id slot) {
+    Instance fresh;
     fresh.roster = roster;
     fresh.districts = districts;
     fresh.upkeep = upkeep;
@@ -932,28 +976,28 @@ void Player::Construct(Initializer& owner, Id slot) {
     turn.alive = turn.active = false;
     turn.simultaneous = true;
     turn.blocking_state = 0;
-    for (Kind kind : manager_order) {
-        if (kind == Kind::events) events = std::make_shared<EventManager>(this);
+    for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
+        if (kind == Simulation::Initialization::Kind::events) events = std::make_shared<Simulation::Initialization::EventManager>(this);
         else {
             if (game->player_lifecycle.construct) game->player_lifecycle.construct(kind, *this);
-            if (kind == Kind::units)
-                if (auto* units = units_for(*this)) units->Construct();
+            if (kind == Simulation::Initialization::Kind::units)
+                if (auto* units = Simulation::Initialization::units_for(*this)) units->Construct();
         }
     }
 }
 
 // The native modifier reference check only logs diagnostics.
 // Linux XP2 RVA 0x2b2e9f0
-void Player::Destroy() {
+void Instance::Destroy() {
     SetModifierObject(nullptr);
-    for (Kind kind : manager_order) {
-        if (kind == Kind::events) {
+    for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
+        if (kind == Simulation::Initialization::Kind::events) {
             if (events.use_count() > 1) events->Uninitialize(true);
             events.reset();
         } else {
-            if (kind == Kind::units) {
-                if (auto* units = units_for(*this)) units->Destroy();
-                else if (auto* state = grant_state(*this)) state->ReleaseUnitSlots();
+            if (kind == Simulation::Initialization::Kind::units) {
+                if (auto* units = Simulation::Initialization::units_for(*this)) units->Destroy();
+                else if (auto* state = Simulation::Initialization::grant_state(*this)) state->ReleaseUnitSlots();
             }
             if (game && game->player_lifecycle.destroy) game->player_lifecycle.destroy(kind, *this);
         }
@@ -964,7 +1008,11 @@ void Player::Destroy() {
     if (manager) manager->roster.at(slot).Clear();
 }
 
-Player* Initializer::ManagerInitializePlayer(Id id, Id difficulty) {
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
+
+GameCore::Player::Instance* Initializer::ManagerInitializePlayer(Id id, Id difficulty) {
     return ManagerInitializePlayer(new_player(id, difficulty));
 }
 
@@ -991,9 +1039,9 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
         player.ever_alive = true;
     }
     player.archive_id = player.IsParticipant() && !player.IsScratch()
-        ? NotificationTarget{static_cast<std::int16_t>(id), 0x12, 0}.GetBits() : none;
+        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(id), 0x12, 0}.GetBits() : none;
     reset_discovery(player);
-    player.player_signals = std::make_unique<PlayerSignals>();
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
     auto initialize = [&](Kind kind) {
         switch (kind) {
         case Kind::stats:
@@ -1020,7 +1068,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
             break;
         case Kind::diplomacy:
             if (auto* state = player_lifecycle.diplomacy) {
-                diplomacy::PlayerDiploInitParameters init;
+                Diplomacy::PlayerDiploInitParameters init;
                 init.scratch = params.scratch;
                 init.serialization = params.serialization;
                 auto& diplomacy = id == scratch_id ? state->scratch : state->contacts.relations.player(id);
@@ -1183,111 +1231,127 @@ void Initializer::UninitializePlayerInstance(Id id) {
     player.EditStartingValues().Uninitialize();
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b30eb0
-void Player::InitializeCivilization() {}
+void Instance::InitializeCivilization() {}
 
 // Linux XP2 RVA 0x2b30ec0
-void Player::InitializeListeners(Effects& effects) {
+void Instance::InitializeListeners(Simulation::Initialization::Effects& effects) {
     if (auto* manager = EditEvents()) manager->InitializeListeners(game && game->IsInstanced() ? game : nullptr);
-    effects.Run(Step::listeners, GetID());
+    effects.Run(Simulation::Initialization::Step::listeners, GetID());
 }
 
 // Reset retains the subscriptions, archive and initialized flag. Managers
 // needing external rules or world state use the lifecycle binding in place.
 // Linux XP2 RVA 0x2b30ef0
-bool Player::Reset() {
+bool Instance::Reset() {
     if (!game) throw std::logic_error("reset requires a bound player");
     SharedClears(game->turn_state(GetID()));
-    reset_discovery(*this);
+    Simulation::Initialization::reset_discovery(*this);
 
-    const auto external = [&](Kind kind) {
+    const auto external = [&](Simulation::Initialization::Kind kind) {
         if (game->player_lifecycle.reset) game->player_lifecycle.reset(kind, *this);
     };
-    if (auto* formations = formations_for(*this)) formations->Reset();
-    else external(Kind::formations);
-    external(Kind::cities);
-    external(Kind::districts);
-    if (auto* units = units_for(*this); units && units->rules) {
+    if (auto* formations = Simulation::Initialization::formations_for(*this)) formations->Reset();
+    else external(Simulation::Initialization::Kind::formations);
+    external(Simulation::Initialization::Kind::cities);
+    external(Simulation::Initialization::Kind::districts);
+    if (auto* units = Simulation::Initialization::units_for(*this); units && units->rules) {
         const auto& rules = *units->rules;
         units->Reset(rules.traits, rules.era, rules.resources, rules.promotion_classes, rules.corps, rules.army);
-    } else if (game->player_lifecycle.reset) external(Kind::units);
-    else if (auto* state = grant_state(*this)) UnitManager::Clear(*state);
-    diplomacy::PlayerDiploInitParameters params;
+    } else if (game->player_lifecycle.reset) external(Simulation::Initialization::Kind::units);
+    else if (auto* state = Simulation::Initialization::grant_state(*this)) Simulation::Initialization::UnitManager::Clear(*state);
+    Simulation::Diplomacy::PlayerDiploInitParameters params;
     params.scratch = IsScratch(); // Read after SharedClears, including for slot 64.
     if (auto* diplomacy = EditDiplomacy(); diplomacy && diplomacy->state) diplomacy->Reset(params);
-    else external(Kind::diplomacy);
-    if (!with_culture(*this, [](auto& culture, const auto& civics, auto& policies, const auto& rules) {
+    else external(Simulation::Initialization::Kind::diplomacy);
+    if (!Simulation::Initialization::with_culture(*this, [](auto& culture, const auto& civics, auto& policies, const auto& rules) {
         culture.Reset(civics, policies, rules);
-    })) external(Kind::culture);
-    external(Kind::religion);
-    if (auto* bonuses = attached_component(game->components, id, Kind::bonuses)) bonuses->ResetPlayer();
-    else external(Kind::bonuses);
-    external(Kind::espionage);
+    })) external(Simulation::Initialization::Kind::culture);
+    external(Simulation::Initialization::Kind::religion);
+    if (auto* bonuses = Simulation::Initialization::attached_component(game->components, id, Simulation::Initialization::Kind::bonuses)) bonuses->ResetPlayer();
+    else external(Simulation::Initialization::Kind::bonuses);
+    external(Simulation::Initialization::Kind::espionage);
     if (auto* resources = EditResources()) resources->Reset();
-    else external(Kind::resources);
-    if (auto* stats = stats_for(*this)) stats->Reset();
-    else external(Kind::stats);
-    if (!with_techs(*this, [](auto& techs, const auto& rules) { techs.Reset(rules); }))
-        external(Kind::techs);
-    if (auto* treasury = treasury_for(*this)) treasury->Reset();
-    else external(Kind::treasury);
+    else external(Simulation::Initialization::Kind::resources);
+    if (auto* stats = Simulation::Initialization::stats_for(*this)) stats->Reset();
+    else external(Simulation::Initialization::Kind::stats);
+    if (!Simulation::Initialization::with_techs(*this, [](auto& techs, const auto& rules) { techs.Reset(rules); }))
+        external(Simulation::Initialization::Kind::techs);
+    if (auto* treasury = Simulation::Initialization::treasury_for(*this)) treasury->Reset();
+    else external(Simulation::Initialization::Kind::treasury);
     if (auto* eras = EditEras()) eras->Reset();
     else {
         era = -1;
-        external(Kind::eras);
+        external(Simulation::Initialization::Kind::eras);
     }
     if (auto* turns = EditTurnManager()) turns->Reset();
-    else external(Kind::turns);
+    else external(Simulation::Initialization::Kind::turns);
     if (auto* manager = EditEvents()) manager->Reset();
-    external(Kind::goody_hut);
+    external(Simulation::Initialization::Kind::goody_hut);
     if (auto* trade = EditTrade()) trade->Reset(trade->definitions);
-    else external(Kind::trade);
+    else external(Simulation::Initialization::Kind::trade);
     if (auto* points = EditGreatPeoplePoints()) points->Reset();
-    else external(Kind::great_people_points);
-    if (auto* envoys = envoys_for(*this))
-        envoys->Reset(static_cast<Hash>(envoys->yield_per_given_token.size()));
-    else external(Kind::influence);
+    else external(Simulation::Initialization::Kind::great_people_points);
+    if (auto* envoys = Simulation::Initialization::envoys_for(*this))
+        envoys->Reset(static_cast<Simulation::Initialization::Hash>(envoys->yield_per_given_token.size()));
+    else external(Simulation::Initialization::Kind::influence);
     if (auto* quests = EditQuests()) quests->Reset();
-    else external(Kind::quests);
-    auto* grants = grants_for(*this);
+    else external(Simulation::Initialization::Kind::quests);
+    auto* grants = Simulation::Initialization::grants_for(*this);
     auto* heroes = grants ? grants->hero_manager : nullptr;
     if (heroes && heroes->players.contains(id)) heroes->players.at(id).Reset();
-    else external(Kind::heroes);
+    else external(Simulation::Initialization::Kind::heroes);
     if (auto* view = EditImprovements(); view && view->improvements) view->improvements->Reset();
-    else external(Kind::improvements);
-    if (auto* governors = attached_component(game->components, id, Kind::governors)) governors->ResetPlayer();
+    else external(Simulation::Initialization::Kind::improvements);
+    if (auto* governors = Simulation::Initialization::attached_component(game->components, id, Simulation::Initialization::Kind::governors)) governors->ResetPlayer();
     else if (auto* active = active_upkeep(); active && active->governors) active->governors->Reset();
-    else external(Kind::governors);
+    else external(Simulation::Initialization::Kind::governors);
     if (auto* identity = EditCulturalIdentity()) identity->Reset();
-    else external(Kind::cultural_identity);
+    else external(Simulation::Initialization::Kind::cultural_identity);
 
-    clear_permissions(*this);
-    terrain_work_impassable.assign(definition_counts(*game).terrain, 0);
+    Simulation::Initialization::clear_permissions(*this);
+    terrain_work_impassable.assign(Simulation::Initialization::definition_counts(*game).terrain, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2103ff0
-bool Player::WasEverAlive() const noexcept {
+bool Instance::WasEverAlive() const noexcept {
     return ever_alive;
 }
 
 // Linux XP2 RVA 0x21e3b40
-bool Player::IsScratch() const noexcept {
+bool Instance::IsScratch() const noexcept {
     return scratch;
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e4ea0
-const Slot& Configuration::GetPlayerConfiguration(Hash index) const noexcept {
+const GameCore::Configuration::Player::Instance& Instance::GetPlayerConfiguration(Simulation::Initialization::Hash index) const noexcept {
     return index < slots.size() ? slots[index] : fallback;
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Player {
+
 // Linux XP2 RVA 0x28ebce0
-Id Slot::GetTeam() const noexcept {
+Simulation::Initialization::Id Instance::GetTeam() const noexcept {
     return team; // Decoded signed variant, -1 for an absent key.
 }
 
+} // namespace GameCore::Configuration::Player
+
+namespace Simulation::Initialization {
+
 // Linux XP2 RVA 0x2b315e0
-const Slot& Initializer::GetConfiguration(Id id) const noexcept {
+const GameCore::Configuration::Player::Instance& Initializer::GetConfiguration(Id id) const noexcept {
     return config.GetPlayerConfiguration(static_cast<Hash>(id));
 }
 
@@ -1417,7 +1481,7 @@ const Id* Initializer::GetPlayerToID() const noexcept {
 }
 
 // Linux XP2 RVA 0x2b529e0
-Player* Initializer::GetScratchPlayer(bool refresh) {
+GameCore::Player::Instance* Initializer::GetScratchPlayer(bool refresh) {
     if (!GetPlayer(scratch_id) || refresh) ManagerInitializePlayer(scratch_id, -1);
     return GetPlayer(scratch_id);
 }
@@ -1428,7 +1492,7 @@ void Initializer::ReleaseScratchPlayer() {
 }
 
 // Linux XP2 RVA 0x2b51910
-void Initializer::DeallocateInstance(Id id, Player* instance) {
+void Initializer::DeallocateInstance(Id id, GameCore::Player::Instance* instance) {
     if (id == -1 || !instance) return;
     const Id index = player_to_index.at(id);
     if (index >= 0) allocation.at(index) = -1;
@@ -1466,15 +1530,15 @@ void Initializer::UninitializePlayerManager() {
     ClearLists();
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization
 
-namespace c6::found_city {
+namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x2a58540
-Player::Player(initialization::Player* parent) : owner(parent) {}
+Player::Player(GameCore::Player::Instance* parent) : owner(parent) {}
 
 // Linux XP2 RVA 0x2a5c5b0
-const initialization::Player& Player::GetPlayer() const {
+const GameCore::Player::Instance& Player::GetPlayer() const {
     if (!owner) throw std::logic_error("missing city manager owner");
     return *owner;
 }
@@ -1501,7 +1565,7 @@ Hash Player::GetPeakCities() const { return peak; }
 Id Player::GetNumOriginalCapitalsCaptured() const {
     Id count = 0;
     for (const auto& [id, city] : GetList()) {
-        if (city.GetOwner() != city_transfer::GetOriginalOwner(city) && city_transfer::IsOriginalCapital(city))
+        if (city.GetOwner() != CityTransfer::GetOriginalOwner(city) && CityTransfer::IsOriginalCapital(city))
             ++count;
     }
     return count;
@@ -1524,9 +1588,9 @@ void Player::ChangeExtraStartingPopulationOffHomeContinent(Id delta) {
 // Linux XP2 RVA 0x287ecd0
 Id Player::GetExtraStartingPopulationOffHomeContinent() const { return extra_off_continent; }
 
-} // namespace c6::found_city
+} // namespace Simulation::FoundCity
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 // Both unit percentage setters multiply in single precision before converting
@@ -1552,87 +1616,107 @@ void PlayerUnitProduction::ChangeFavoredProductionYieldModifier(std::int32_t per
     favored_modifier_q8 = change_percent(favored_modifier_q8, percent);
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ae4310
-const initialization::Player& PlayerDistrictProduction::GetPlayer() const {
+const Instance& Districts::GetPlayer() const {
     if (!owner) throw std::logic_error("missing district manager owner");
     return *owner;
 }
 
 // Linux XP2 RVA 0x20bd0a0
-const PlayerDistrictProduction::List& PlayerDistrictProduction::GetList() const { return districts; }
+const Districts::List& Districts::GetList() const { return districts; }
 
 // Linux XP2 RVA 0x21433b0
-PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::Begin() const {
+Districts::List::const_iterator Districts::Begin() const {
     return districts.begin();
 }
 
 // Linux XP2 RVA 0x21433c0
-PlayerDistrictProduction::List::const_iterator PlayerDistrictProduction::End() const {
+Districts::List::const_iterator Districts::End() const {
     return districts.end();
 }
 
 // Linux XP2 RVA 0x2428160
-std::uint32_t PlayerDistrictProduction::GetCount() const {
+std::uint32_t Districts::GetCount() const {
     return static_cast<std::uint32_t>(districts.size());
 }
 
 // Linux XP2 RVA 0x2ae2300
-void PlayerDistrictProduction::SetDistrictUnlockCivic(std::int32_t district, std::int32_t civic) {
+void Districts::SetDistrictUnlockCivic(std::int32_t district, std::int32_t civic) {
     unlock_civics.emplace_back(district, civic);
 }
 
 // Linux XP2 RVA 0x2ae2410
-void PlayerDistrictProduction::SetDistrictUnlockTech(std::int32_t district, std::int32_t tech) {
+void Districts::SetDistrictUnlockTech(std::int32_t district, std::int32_t tech) {
     unlock_techs.emplace_back(district, tech);
 }
 
 // Linux XP2 RVA 0x2ae2240
-bool PlayerDistrictProduction::HasDistrictUnlockModifiedCivic(std::int32_t district) const {
+bool Districts::HasDistrictUnlockModifiedCivic(std::int32_t district) const {
     for (const auto& [type, civic] : unlock_civics) {
         if (type != district) continue;
         const auto& player = GetPlayer();
         const auto* culture = player.GetCulture();
-        const auto* rules = DistrictCivicRules(player);
+        const auto* rules = Simulation::DistrictCivicRules(player);
         if (culture && rules && culture->HasCivic(*rules, civic)) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2ae2350
-bool PlayerDistrictProduction::HasDistrictUnlockModifiedTech(std::int32_t district) const {
+bool Districts::HasDistrictUnlockModifiedTech(std::int32_t district) const {
     for (const auto& [type, tech] : unlock_techs) {
         if (type != district) continue;
         const auto& player = GetPlayer();
         const auto* techs = player.GetTechs();
-        const auto* rules = DistrictTechRules(player);
+        const auto* rules = Simulation::DistrictTechRules(player);
         if (techs && rules && techs->HasTech(*rules, tech)) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2ae1cd0
-void PlayerDistrictProduction::AddDistrictCreateUnit(std::int32_t district, std::int32_t unit) {
+void Districts::AddDistrictCreateUnit(std::int32_t district, std::int32_t unit) {
     const auto* roster = GetPlayer().roster;
     if (!roster) throw std::logic_error("missing unit definitions for district creation");
     const auto& types = roster->player.world.cities.grants.types;
     creation_units.push_back({district, types.at(unit).hash});
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2ae2fd0
 bool DistrictCreationUnit::MatchesRemoval(std::int32_t type) const { return district == type; }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ae1d60
-void PlayerDistrictProduction::RemoveDistrictCreateUnit(std::int32_t district) {
+void Districts::RemoveDistrictCreateUnit(std::int32_t district) {
     const auto it = std::ranges::find_if(creation_units, [district](const auto& row) {
         return row.MatchesRemoval(district);
     });
     if (it != creation_units.end()) creation_units.erase(it);
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2ae2fe0
 bool DistrictCreationUnit::MatchesCreation(std::int32_t type) const { return district == type; }
 
-std::int32_t PlayerDistrictProduction::ResolveCreationUnit(std::uint32_t unit) const {
+}
+
+namespace GameCore::Player {
+
+std::int32_t Districts::ResolveCreationUnit(std::uint32_t unit) const {
     if (!owner || !owner->roster) return static_cast<std::int32_t>(unit);
     const auto& grants = owner->roster->player.world.cities.grants;
     const auto* definition = grants.FindUnitDefinition(unit);
@@ -1640,9 +1724,9 @@ std::int32_t PlayerDistrictProduction::ResolveCreationUnit(std::uint32_t unit) c
     return static_cast<std::int32_t>(definition - grants.types.data());
 }
 
-} // namespace c6
+} // namespace GameCore::Player
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x20bd020
 const GrantPlayer::List& GrantPlayer::GetList() const { return units; }
@@ -1727,12 +1811,12 @@ void GrantPlayer::ChangeEnableWallAttackWholeGamePromotionClass(Id promotion_cla
 }
 
 // Linux XP2 RVA 0x2ba4e90
-void UnitManager::Initialize(Player& player, const TrainingTraits& traits, const BuildingCosts& era,
+void UnitManager::Initialize(GameCore::Player::Instance& player, const TrainingTraits& traits, const BuildingCosts& era,
                              std::size_t resources, std::size_t classes, FormationUnlock corps,
                              FormationUnlock army) {
     parent = &player;
     archive_id = player.IsParticipant()
-        ? NotificationTarget{static_cast<std::int16_t>(player.GetID()), 0x28, 0}.GetBits() : none;
+        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(player.GetID()), 0x28, 0}.GetBits() : none;
     Reset(traits, era, resources, classes, corps, army);
 }
 
@@ -1746,12 +1830,12 @@ void UnitManager::RecomputeAllCosts() {
 }
 
 // Linux XP2 RVA 0x293d410
-void UnitManager::UpdateTechUnlocks(Hash formation, movement::Reporter& reports) {
+void UnitManager::UpdateTechUnlocks(Hash formation, Simulation::Movement::Reporter& reports) {
     owner.movement.UpdateAttributes(formation, reports);
 }
 
 // Linux XP2 RVA 0x2ba8410
-void UnitManager::DoTechUpdates(movement::Reporter& reports) {
+void UnitManager::DoTechUpdates(Simulation::Movement::Reporter& reports) {
     if (!owner.GetCount()) return;
     for (auto it = owner.Begin(); it != owner.End(); ++it) {
         auto& member = it->second;
@@ -1764,11 +1848,11 @@ void UnitManager::DoTechUpdates(movement::Reporter& reports) {
 }
 
 // Linux XP2 RVA 0x2ae1160
-void DistrictManager::Initialize(Player& player, const DistrictTraits& traits, std::size_t features) {
+void DistrictManager::Initialize(GameCore::Player::Instance& player, const DistrictTraits& traits, std::size_t features) {
     owner = &player;
     player.districts = this;
     archive_id = player.IsParticipant()
-        ? NotificationTarget{static_cast<std::int16_t>(player.GetID()), 0x19, 0}.GetBits() : none;
+        ? GameCore::Player::ComponentID{static_cast<std::int16_t>(player.GetID()), 0x19, 0}.GetBits() : none;
     Reset(traits, features);
 }
 
@@ -1832,4 +1916,4 @@ void DistrictManager::Uninitialize() {
     unlock_civics.clear();
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

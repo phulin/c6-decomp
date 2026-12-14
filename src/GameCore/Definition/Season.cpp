@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Season.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Season::SetDescription(const char* description) {
 // Linux XP2 RVA 0x2217650
 void Season::SetSeasonType(const char* seasonType) {
     m_SeasonType = seasonType ? seasonType : "";
-    m_SeasonTypeHash = seasonType ? c6::initialization::MakeHash(seasonType) : 0;
+    m_SeasonTypeHash = seasonType ? GameCore::Utilities::MakeHash(seasonType) : 0;
 }
 
 // Linux XP2 RVA 0x226e1e0

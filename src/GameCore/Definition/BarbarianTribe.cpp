@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianTribe.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -64,7 +64,7 @@ void BarbarianTribe::SetSupportTag(const char* supportTag) {
 // Linux XP2 RVA 0x21e9bd0
 void BarbarianTribe::SetTribeType(const char* tribeType) {
     m_TribeType = tribeType ? tribeType : "";
-    m_TribeTypeHash = tribeType ? c6::initialization::MakeHash(tribeType) : 0;
+    m_TribeTypeHash = tribeType ? GameCore::Utilities::MakeHash(tribeType) : 0;
 }
 
 // Linux XP2 RVA 0x2221f40

@@ -7,8 +7,8 @@
 
 #include <algorithm>
 
-namespace c6::city_command_requests {
-namespace stream = message_stream;
+namespace Simulation::CityCommandRequests {
+namespace stream = MessageStream;
 namespace {
 
 Id Find(std::span<const Hash> rows, Hash value) {
@@ -19,7 +19,7 @@ Id Find(std::span<const Hash> rows, Hash value) {
 }
 
 bool Location(const Arguments& args, PlotCoord& plot) {
-    return unit_operations::SingleLocation::Read(args, key::x, key::y, plot);
+    return GameCore::SharedParameters::SingleLocation::Read(args, Key::x, Key::y, plot);
 }
 
 void WriteHeader(std::ostream& output, Hash modifiers) {
@@ -42,7 +42,7 @@ const Hash* Definitions::BuildingAt(Hash index) const {
 
 // Linux XP2 RVA 0x2907100
 Id Definitions::FindBuildingByName(const char* name) const {
-    return FindBuilding(initialization::MakeHash(name));
+    return FindBuilding(GameCore::Utilities::MakeHash(name));
 }
 
 // Linux XP2 RVA 0x1fe8280
@@ -62,7 +62,7 @@ const Hash* Definitions::DistrictAt(Hash index) const {
 
 // Linux XP2 RVA 0x29070e0
 Id Definitions::FindDistrictByName(const char* name) const {
-    return FindDistrict(initialization::MakeHash(name));
+    return FindDistrict(GameCore::Utilities::MakeHash(name));
 }
 
 // Linux XP2 RVA 0x1fe8270
@@ -77,12 +77,12 @@ Hash Definitions::GetDistrictCount() const {
 
 // Linux XP2 RVA 0x2907730
 Id Definitions::FindBuildingIndex(const char* name) const {
-    return FindBuildingIndex(initialization::MakeHash(name));
+    return FindBuildingIndex(GameCore::Utilities::MakeHash(name));
 }
 
 // Linux XP2 RVA 0x29ebbb0
 Id Definitions::FindDistrictIndex(const char* name) const {
-    return FindDistrictIndex(initialization::MakeHash(name));
+    return FindDistrictIndex(GameCore::Utilities::MakeHash(name));
 }
 
 // Linux XP2 RVA 0x29ef780
@@ -150,10 +150,10 @@ std::shared_ptr<Parameters> SetFocus::MakeParameters() {
 // Linux XP2 RVA 0x28195d0
 bool SetFocus::Read(const Inputs& in) {
     const auto& a = in.args;
-    const auto mode = a.find(key::flags);
+    const auto mode = a.find(Key::flags);
     focus.mode = mode == a.end() ? 0 : mode->second;
-    if (auto it = a.find(key::yield); it != a.end()) focus.yield = Id(it->second);
-    if (auto it = a.find(key::enabled); it != a.end()) focus.enabled = std::uint8_t(it->second) != 0;
+    if (auto it = a.find(Key::yield); it != a.end()) focus.yield = Id(it->second);
+    if (auto it = a.find(Key::enabled); it != a.end()) focus.enabled = std::uint8_t(it->second) != 0;
     return true;
 }
 
@@ -188,7 +188,7 @@ std::shared_ptr<Parameters> ManageCitizen::MakeParameters() {
 
 // Linux XP2 RVA 0x281a8c0
 bool ManageCitizen::Read(const Inputs& in) {
-    location.kind = in.args.contains(key::citizen) ? 5 : in.args.contains(key::plot) ? 4 : 0;
+    location.kind = in.args.contains(Key::citizen) ? 5 : in.args.contains(Key::plot) ? 4 : 0;
     return Location(in.args, location.plot);
 }
 
@@ -221,7 +221,7 @@ std::shared_ptr<Parameters> SwapTileOwner::MakeParameters() {
 
 // Linux XP2 RVA 0x281ebd0
 bool SwapTileOwner::Read(const Inputs& in) {
-    if (in.args.contains(key::swap)) location.kind = 6;
+    if (in.args.contains(Key::swap)) location.kind = 6;
     return Location(in.args, location.plot);
 }
 
@@ -256,8 +256,8 @@ std::shared_ptr<Parameters> Destroy::MakeParameters() {
 // Linux XP2 RVA 0x2819c00
 bool Destroy::Read(const Inputs& in) {
     directive = 0;
-    if (auto it = in.args.find(key::flags); it != in.args.end()) directive = Id(it->second);
-    else if (auto it = in.args.find(key::directive); it != in.args.end()) directive = Id(it->second);
+    if (auto it = in.args.find(Key::flags); it != in.args.end()) directive = Id(it->second);
+    else if (auto it = in.args.find(Key::directive); it != in.args.end()) directive = Id(it->second);
     return true;
 }
 
@@ -305,26 +305,26 @@ bool PurchaseBase::Read(const Inputs& in) {
 bool PurchaseBase::ReadFields(const Inputs& in, bool districts) {
     const auto& a = in.args;
     const auto& defs = in.definitions;
-    if (auto it = a.find(key::building); it != a.end()) {
+    if (auto it = a.find(Key::building); it != a.end()) {
         kind = 1;
         const auto found = defs.FindBuildingIndex(it->second);
         if (found == -1) return false;
         index = found;
-    } else if (auto it = a.find(key::unit); it != a.end()) {
+    } else if (auto it = a.find(Key::unit); it != a.end()) {
         kind = 0;
         const auto* unit = defs.grants.FindUnitDefinition(it->second);
         if (!unit) return false;
         index = Id(unit - defs.grants.types.data());
-    } else if (a.contains(key::plot)) {
+    } else if (a.contains(Key::plot)) {
         kind = 4;
-    } else if (auto it = a.find(key::district); districts && it != a.end()) {
+    } else if (auto it = a.find(Key::district); districts && it != a.end()) {
         kind = 2;
         const auto found = defs.FindDistrict(it->second);
         if (found == -1) return false;
         index = found;
     }
-    if (auto it = a.find(key::yield); it != a.end()) yield = PurchaseYield(it->second);
-    if (auto it = a.find(key::formation); it != a.end()) formation = Id(it->second);
+    if (auto it = a.find(Key::yield); it != a.end()) yield = PurchaseYield(it->second);
+    if (auto it = a.find(Key::formation); it != a.end()) formation = Id(it->second);
     return Location(a, location);
 }
 
@@ -368,27 +368,43 @@ bool PurchaseBase::ReadFields(std::istream& input, bool districts) {
     return true;
 }
 
-CityCommand::Payload PurchaseBase::Decode(const Map* map) const {
+CityCommand::Payload PurchaseBase::Decode(const GameCore::Map::IInstance* map) const {
     PurchaseRequest out;
     out.yield = yield;
     if (kind == 4) out.SetPlot(location);
     else if (kind >= 0 && kind <= 2) {
         const auto* plot = map ? map->GetPlot(location) : nullptr;
-        out.parameters = BuildQueueNode{{ProductionKind(kind), index}, formation, plot ? plot->index : -1};
+        out.parameters = GameCore::City::BuildQueueNode{{ProductionKind(kind), index}, formation, plot ? plot->index : -1};
     }
     return out;
 }
 
+}
+
+namespace GameCore::City::Commands {
+
 // Linux XP2 RVA 0x1fe6f80
 Command::Command() : type(-1), flags(0) {}
+
+} // namespace GameCore::City::Commands
+
+namespace Simulation::CityCommandRequests {
 
 // Linux XP2 RVA 0x1fe4be0
 Request::Request() : from_user(false) {}
 
-CityCommand Command::Decode(const Map* map) const {
+}
+
+namespace GameCore::City::Commands {
+
+Simulation::CityCommand Command::Decode(const GameCore::Map::IInstance* map) const {
     if (!parameters) return {type, {}, flags};
     return {type, parameters->Decode(map), flags, parameters->modifiers};
 }
+
+} // namespace GameCore::City::Commands
+
+namespace Simulation::CityCommandRequests {
 
 // Linux XP2 RVA 0x2d20f80
 void Request::Write(std::ostream& output) const {
@@ -398,35 +414,39 @@ void Request::Write(std::ostream& output) const {
 }
 
 // Linux XP2 RVA 0x2d20fc0
-void Request::Read(std::istream& input, const CityCommandRegistry& handlers) {
+void Request::Read(std::istream& input, const GameCore::City::Commands::Manager& handlers) {
     stream::Read(input, type);
     stream::Read(input, flags);
     handlers.MakeParameters(type, *this);
     if (parameters) parameters->Read(input);
 }
 
-} // namespace c6::city_command_requests
+} // namespace Simulation::CityCommandRequests
 
-namespace c6 {
-namespace requests = city_command_requests;
+namespace Simulation {
+namespace requests = CityCommandRequests;
+
+}
+
+namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x2819450
-std::shared_ptr<requests::Parameters> CityCommandRegistry::Handler::MakeParameters() {
+std::shared_ptr<Simulation::CityCommandRequests::Parameters> Manager::Handler::MakeParameters() {
     return {};
 }
 
-} // namespace c6
+} // namespace GameCore::City::Commands
 
 namespace GameCore::City::Commands {
-namespace requests = c6::city_command_requests;
+namespace requests = Simulation::CityCommandRequests;
 
 // Linux XP2 RVA 0x2819380
 bool BaseHandler::MakeRequest(const requests::Inputs& in, requests::Request& out) const {
     out.type = GetType();
     out.parameters = NewParameters();
-    if (auto it = in.args.find(requests::key::flags); it != in.args.end()) out.flags = Id(it->second);
+    if (auto it = in.args.find(requests::Key::flags); it != in.args.end()) out.flags = Id(it->second);
     if (out.parameters) {
-        if (auto it = in.args.find(requests::key::modifiers); it != in.args.end())
+        if (auto it = in.args.find(requests::Key::modifiers); it != in.args.end())
             out.parameters->SetModifiers(it->second);
         // Native construction succeeds even if a type lookup stops the reader.
         out.parameters->Read(in);
@@ -434,12 +454,8 @@ bool BaseHandler::MakeRequest(const requests::Inputs& in, requests::Request& out
     return true;
 }
 
-} // namespace GameCore::City::Commands
-
-namespace c6 {
-
 // Linux XP2 RVA 0x281b310
-bool CityCommandRegistry::MakeRequest(Hash hash, const requests::Inputs& in, requests::Request& out) const {
+bool Manager::MakeRequest(Hash hash, const Simulation::CityCommandRequests::Inputs& in, Simulation::CityCommandRequests::Request& out) const {
     out.type = GetHandlerIDFromHash(hash);
     if (out.type == -1) return false;
     const auto* handler = GetHandler(out.type);
@@ -448,7 +464,7 @@ bool CityCommandRegistry::MakeRequest(Hash hash, const requests::Inputs& in, req
 }
 
 // Linux XP2 RVA 0x281b360
-bool CityCommandRegistry::MakeParameters(Id type, requests::Request& out) const {
+bool Manager::MakeParameters(Id type, Simulation::CityCommandRequests::Request& out) const {
     if (type == -1) return false;
     // Lookup uses the existing request type before overwriting it.
     const auto* handler = GetHandler(out.type);
@@ -458,9 +474,9 @@ bool CityCommandRegistry::MakeParameters(Id type, requests::Request& out) const 
     return true;
 }
 
-} // namespace c6
+} // namespace GameCore::City::Commands
 
-namespace c6::city_command_requests {
+namespace Simulation::CityCommandRequests {
 
 std::optional<CityCommandContext> World::Resolve(Target target) const {
     if (Hash(target.owner) > 63) return {};
@@ -485,38 +501,42 @@ CityCommandManager World::Manager(const CityCommandContext& ctx) const {
         transfers.paused, &ctx, handlers};
 }
 
+}
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d213d0
-std::unique_ptr<Message> Message::CreateMessage() { return std::make_unique<Message>(); }
+std::unique_ptr<CityCommand> CityCommand::CreateMessage() { return std::make_unique<CityCommand>(); }
 
 // Linux XP2 RVA 0x2d21010
-Message::Message() : target{-1, 0, UINT32_MAX} {}
+CityCommand::CityCommand() : target{-1, 0, UINT32_MAX} {}
 
 // Linux XP2 RVA 0x2d21070
-Message::Message(Target actor, const Request& command) : Message() {
+CityCommand::CityCommand(Simulation::CityCommandRequests::Target actor, const Simulation::CityCommandRequests::Request& command) : CityCommand() {
     Init(actor, command);
 }
 
 // Linux XP2 RVA 0x2d210e0
-void Message::Init(Target actor, const Request& command) {
+void CityCommand::Init(Simulation::CityCommandRequests::Target actor, const Simulation::CityCommandRequests::Request& command) {
     target = actor;
     request = command;
 }
 
 // Linux XP2 RVA 0x2d21230
-void Message::PutInBufferBody(std::ostream& output) const {
-    stream::Write(output, target);
+void CityCommand::PutInBufferBody(std::ostream& output) const {
+    Simulation::MessageStream::Write(output, target);
     request.Write(output);
 }
 
 // Linux XP2 RVA 0x2d21260
-void Message::SetFromBufferBody(std::istream& input, const CityCommandRegistry& handlers) {
-    stream::Read(input, target);
+void CityCommand::SetFromBufferBody(std::istream& input, const GameCore::City::Commands::Manager& handlers) {
+    Simulation::MessageStream::Read(input, target);
     request.Read(input, handlers);
 }
 
 // Linux XP2 RVA 0x2d21110
-void Message::Execute(const World& world) const {
-    const Id owner = target.owner;
+void CityCommand::Execute(const Simulation::CityCommandRequests::World& world) const {
+    const Simulation::CityCommandRequests::Id owner = target.owner;
     const auto ctx = world.Resolve(target);
     if (!ctx) return;
     const auto manager = world.Manager(*ctx);
@@ -526,6 +546,10 @@ void Message::Execute(const World& world) const {
     // Independent of the handler's blocker query, even if Start retires the city.
     if (auto& update = world.transfers.effects.update_blocking) update(owner);
 }
+
+} // namespace GameCore::Messages
+
+namespace Simulation::CityCommandRequests {
 
 namespace {
 
@@ -544,7 +568,7 @@ void Broadcast(const Cache& cache, Target target, Hash hash, const Arguments& ar
     if (Hash(target.owner) > 63 || !cache.turn_active(target.owner)) return;
     Request request;
     if (!cache.world.handlers.MakeRequest(hash, {args, cache.definitions}, request)) return;
-    Message message;
+    GameCore::Messages::CityCommand message;
     message.Init(target, request);
     cache.broadcast(message);
 }
@@ -562,20 +586,20 @@ void Cache::RequestCommand(Target target, Hash hash, const Arguments& args) cons
     Broadcast(*this, target, hash, args);
 }
 
+}
+
+namespace GameCore::Exports {
+
 // Linux XP2 RVA 0x2c7b310
-bool CityCommands::CanStart(Target target, Hash hash, const Arguments& args,
-    bool preview, CityCommandResults* results) const {
-    return Validate(cache, target, hash, args, preview, results);
+bool CityCommands::CanStart(Simulation::CityCommandRequests::Target target, Simulation::CityCommandRequests::Hash hash, const Simulation::CityCommandRequests::Arguments& args,
+    bool preview, Simulation::CityCommandResults* results) const {
+    return Simulation::CityCommandRequests::Validate(cache, target, hash, args, preview, results);
 }
 
 // Linux XP2 RVA 0x2c7b470
-void CityCommands::Request(Target target, Hash hash, const Arguments& args) const {
-    Broadcast(cache, target, hash, args);
+void CityCommands::Request(Simulation::CityCommandRequests::Target target, Simulation::CityCommandRequests::Hash hash, const Simulation::CityCommandRequests::Arguments& args) const {
+    Simulation::CityCommandRequests::Broadcast(cache, target, hash, args);
 }
-
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
 
 // XP2 pending 0x2c7b250
 void CityCommands::Deallocate(void * p) {
@@ -697,13 +721,13 @@ unsigned int CityCommands::DecrementReference() {
     ::xp2::unimplemented(0x2c7b5a0);
 }
 
-} // namespace c6::city_command_requests
+} // namespace GameCore::Exports
 
-namespace c6::city_command_requests {
+namespace GameCore::Messages {
 
 // XP2 pending 0x271c9a0
 // XP2 pending 0x2d213b0
-void Message::Destruct() {
+void CityCommand::Destruct() {
     /* XP2 assembly
     0x271c9a0: push   rbx
     0x271c9a1: mov    rbx,rdi
@@ -728,7 +752,7 @@ void Message::Destruct() {
 }
 
 // XP2 pending 0x2d21290
-void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+void CityCommand::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
     0x2d21290: push   rbp
     0x2d21291: push   r15
@@ -774,7 +798,7 @@ void Message::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
 }
 
 // XP2 pending 0x2d21350
-const char * Message::GetInstanceName() {
+const char * CityCommand::GetInstanceName() {
     /* XP2 assembly
     0x2d21350: mov    rax,QWORD PTR [rip+0xde6189]        # 3b074e0 <GameCore::Messages::CityCommand::ms_szIntanceName-0xf90c0>
     0x2d21357: mov    rax,QWORD PTR [rax]
@@ -783,9 +807,9 @@ const char * Message::GetInstanceName() {
     ::xp2::unimplemented(0x2d21350);
 }
 
-} // namespace c6::city_command_requests
+} // namespace GameCore::Messages
 
-namespace c6::city_command_requests {
+namespace Simulation::CityCommandRequests {
 
 // XP2 pending 0x281cbd0
 std::string PurchaseBase::toString() const {
@@ -884,10 +908,6 @@ std::string PurchaseBase::toString() const {
     xp2::unimplemented(0x281cbd0);
 }
 
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
-
 // XP2 pending 0x28209d0
 std::string Purchase::toString() const {
     /* XP2 assembly
@@ -941,10 +961,6 @@ std::string Purchase::toString() const {
     xp2::unimplemented(0x28209d0);
 }
 
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
-
 // XP2 pending 0x281ded0
 std::string RangeAttack::toString() const {
     /* XP2 assembly
@@ -977,10 +993,6 @@ std::string RangeAttack::toString() const {
     */
     ::xp2::unimplemented(0x281ded0);
 }
-
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
 
 // XP2 pending 0x281a930
 std::string ManageCitizen::toString() const {
@@ -1016,10 +1028,6 @@ std::string ManageCitizen::toString() const {
     ::xp2::unimplemented(0x281a930);
 }
 
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
-
 // XP2 pending 0x2819660
 std::string SetFocus::toString() const {
     /* XP2 assembly
@@ -1053,10 +1061,6 @@ std::string SetFocus::toString() const {
     */
     ::xp2::unimplemented(0x2819660);
 }
-
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
 
 // XP2 pending 0x281ec20
 std::string SwapTileOwner::toString() const {
@@ -1092,10 +1096,6 @@ std::string SwapTileOwner::toString() const {
     ::xp2::unimplemented(0x281ec20);
 }
 
-} // namespace c6::city_command_requests
-
-namespace c6::city_command_requests {
-
 // XP2 pending 0x2819c60
 std::string Destroy::toString() const {
     /* XP2 assembly
@@ -1128,4 +1128,4 @@ std::string Destroy::toString() const {
     xp2::unimplemented(0x2819c60);
 }
 
-} // namespace c6::city_command_requests
+} // namespace Simulation::CityCommandRequests

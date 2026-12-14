@@ -7,43 +7,51 @@
 #include <iosfwd>
 #include <string_view>
 
-namespace c6 { struct CachedTurn; }
+namespace GameCore::Cache::Player { struct Instance; }
 
-namespace c6::player_operations {
+namespace Simulation::PlayerOperations {
 
 void WriteOperation(std::ostream&, Operation);
 Operation ReadOperation(std::istream&);
 void WriteMode(std::ostream&, Id);
 Id ReadMode(std::istream&);
-void WriteRequest(std::ostream&, const Request&);
-void ReadRequest(std::istream&, Request&);
+void WriteRequest(std::ostream&, const GameCore::Player::Operations::Request&);
+void ReadRequest(std::istream&, GameCore::Player::Operations::Request&);
 
-struct Message {
-    static constexpr Hash type = 0xc45de12f;
+}
+
+namespace GameCore::Messages {
+
+struct PlayerOperation {
+    static constexpr Simulation::PlayerOperations::Hash type = 0xc45de12f;
     std::string_view name;
-    Id owner = -1;
-    Request request{};
+    Simulation::PlayerOperations::Id owner = -1;
+    GameCore::Player::Operations::Request request{};
 
-    Message();
-    ~Message();
-    Message(Id, const Request&);
-    void Init(Id, const Request&);
+    PlayerOperation();
+    ~PlayerOperation();
+    PlayerOperation(Simulation::PlayerOperations::Id, const GameCore::Player::Operations::Request&);
+    void Init(Simulation::PlayerOperations::Id, const GameCore::Player::Operations::Request&);
     static std::string_view GetInstanceName();
-    static std::unique_ptr<Message> CreateMessage();
+    static std::unique_ptr<PlayerOperation> CreateMessage();
     [[nodiscard]] bool GetUnreadiesTurn() const;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    void Execute(const Manager&) const;
+    void Execute(const Simulation::PlayerOperations::Manager&) const;
 
 public:
     // XP2 declaration 0x2d26de0
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
-struct Cache {
-    std::span<const CachedTurn* const> players;
-    std::function<void(const Message&)> broadcast;
-    [[nodiscard]] const CachedTurn* GetPlayer(Id) const;
+} // namespace GameCore::Messages
+
+namespace GameCore::Cache::Player {
+
+struct Manager {
+    std::span<const Instance* const> players;
+    std::function<void(const GameCore::Messages::PlayerOperation&)> broadcast;
+    [[nodiscard]] const Instance* GetPlayer(Simulation::PlayerOperations::Id) const;
 
 public:
     // XP2 declaration 0x2715c90
@@ -136,10 +144,14 @@ public:
     const int * GetPlayerToIndex() const;
 };
 
+} // namespace GameCore::Cache::Player
+
+namespace Simulation::PlayerOperations {
+
 // The player argument is the bound manager's player, including at validation.
 // Submission consults the cache separately from the live manager's gate.
 [[nodiscard]] bool CanStartPlayerOperation(const Manager&, Operation, const Parameters&,
                                            bool visible_only, Parameters* results = nullptr);
-void RequestPlayerOperation(const Cache&, const Manager&, Operation, const Parameters&);
+void RequestPlayerOperation(const GameCore::Cache::Player::Manager&, const Manager&, Operation, const Parameters&);
 
-} // namespace c6::player_operations
+} // namespace Simulation::PlayerOperations

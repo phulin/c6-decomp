@@ -8,55 +8,63 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::skip_turn {
+namespace GameCore::Pathfinder {
 
 // Linux XP2 RVA 0x293d8e0
-void PathCache::ClearPathCache() {
+void ResultNodeArray::ClearPathCache() {
     path.clear();
     location = {-9999, -9999};
 }
 
+} // namespace GameCore::Pathfinder
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da30b0
 Node::Node() = default;
 
-namespace node_queue {
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SkipTurn {
+
+namespace NodeQueue {
 
 // Linux XP2 RVA 0x2702f00
-std::uint32_t GetSize(const std::vector<Node>& nodes) {
-    return GameCore::Utilities::Queue<Node>::GetSize(nodes);
+std::uint32_t GetSize(const std::vector<GameCore::Unit::Operations::Node>& nodes) {
+    return GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::GetSize(nodes);
 }
 
 // Linux XP2 RVA 0x2704a40
-bool IsEmpty(const std::vector<Node>& nodes) {
-    return GameCore::Utilities::Queue<Node>::IsEmpty(nodes);
+bool IsEmpty(const std::vector<GameCore::Unit::Operations::Node>& nodes) {
+    return GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::IsEmpty(nodes);
 }
 
 // Linux XP2 RVA 0x2af4a10
-const Node* Front(const std::vector<Node>& nodes) {
-    return GameCore::Utilities::Queue<Node>::Front(nodes);
+const GameCore::Unit::Operations::Node* Front(const std::vector<GameCore::Unit::Operations::Node>& nodes) {
+    return GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::Front(nodes);
 }
 
 // Linux XP2 RVA 0x2da3150
-Node* Front(std::vector<Node>& nodes) {
-    return GameCore::Utilities::Queue<Node>::Front(nodes);
+GameCore::Unit::Operations::Node* Front(std::vector<GameCore::Unit::Operations::Node>& nodes) {
+    return GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::Front(nodes);
 }
 
 // Linux XP2 RVA 0x2da3140
-void PushBack(std::vector<Node>& nodes, const Node& node) {
-    GameCore::Utilities::Queue<Node>::PushBack(nodes, node);
+void PushBack(std::vector<GameCore::Unit::Operations::Node>& nodes, const GameCore::Unit::Operations::Node& node) {
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::PushBack(nodes, node);
 }
 
 // Linux XP2 RVA 0x2dba400
-void PushFront(std::vector<Node>& nodes, const Node& node) {
-    GameCore::Utilities::Queue<Node>::PushFront(nodes, node);
+void PushFront(std::vector<GameCore::Unit::Operations::Node>& nodes, const GameCore::Unit::Operations::Node& node) {
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::PushFront(nodes, node);
 }
 
 // Linux XP2 RVA 0x2da3170
-void Remove(std::vector<Node>& nodes, const Node* slot) {
-    GameCore::Utilities::Queue<Node>::Remove(nodes, slot);
+void Remove(std::vector<GameCore::Unit::Operations::Node>& nodes, const GameCore::Unit::Operations::Node* slot) {
+    GameCore::Utilities::Queue<GameCore::Unit::Operations::Node>::Remove(nodes, slot);
 }
 
-} // namespace node_queue
+} // namespace NodeQueue
 
 // Linux XP2 RVA 0x2da30a0
 StartData::StartData() : remove(false), action(false) {}
@@ -111,11 +119,15 @@ void FormationState::CompleteMovement() {
     }
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2c42ab0
 void Manager::CompleteMovement() {
     if (operations.GetNeedsMovementCompletion()) {
         operations.SetNeedsMovementCompletion(false);
-        Send({EventType::movement_completed, 0, {}, {}, operations.location});
+        Send({Simulation::SkipTurn::EventType::movement_completed, 0, {}, {}, operations.location});
     }
 }
 
@@ -123,6 +135,10 @@ void Manager::CompleteMovement() {
 std::uint32_t BaseHandler::GetHash() const {
     return hash;
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SkipTurn {
 
 // Linux XP2 RVA 0x2da1720
 std::int32_t Context::GetHandlerIDFromHash(std::uint32_t hash) const {
@@ -136,6 +152,10 @@ std::int32_t Context::GetHandlerIDFromHash(std::uint32_t hash) const {
     return -1;
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 std::uint32_t Manager::FormationFriendlyCount() const {
     if (moves && moves->placement_rules) {
         const auto& rules = *moves->placement_rules;
@@ -147,7 +167,7 @@ std::uint32_t Manager::FormationFriendlyCount() const {
 }
 
 // Linux XP2 RVA 0x2d956c0
-bool BaseHandler::CheckInsert(Manager&, Request&) const {
+bool BaseHandler::CheckInsert(Manager&, Simulation::SkipTurn::Request&) const {
     return true;
 }
 
@@ -157,21 +177,21 @@ bool BaseHandler::CanBeInterrupted() const {
 }
 
 // Linux XP2 RVA 0x2d95690
-void BaseHandler::Start(Manager&, const Node&, StartData&) const {}
+void BaseHandler::Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const {}
 
 // Linux XP2 RVA 0x2d96890
-bool BaseHandler::Update(Manager&, const Node&, ProcessingData&) const {
+bool BaseHandler::Update(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const {
     return false;
 }
 
 // Linux XP2 RVA 0x2d95670
-bool BaseHandler::CheckComplete(Manager&, const Node&, ProcessingData& data) const {
+bool BaseHandler::CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData& data) const {
     data.done = true;
     return false;
 }
 
 // Linux XP2 RVA 0x2d956a0
-bool BaseHandler::TimerComplete(Manager&, const Node&, ProcessingData&) const {
+bool BaseHandler::TimerComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const {
     return false;
 }
 
@@ -183,52 +203,52 @@ std::int32_t BaseHandler::CalculateTimer(const Manager&, const Node&, std::int32
 
 // Linux XP2 RVA 0x2d964c0
 bool BaseHandler::Deactivate(Manager& manager, const Node&) const {
-    manager.Send({EventType::deactivated, 0, static_cast<std::int32_t>(hash),
+    manager.Send({Simulation::SkipTurn::EventType::deactivated, 0, static_cast<std::int32_t>(hash),
                   manager.IsReadyToSelect()});
     return false;
 }
 
 // Linux XP2 RVA 0x2daca50
 std::uint32_t SkipTurn::GetOperationHash() {
-    return skip_hash;
+    return Simulation::SkipTurn::skip_hash;
 }
 
 // Linux XP2 RVA 0x2dac950
-bool SkipTurn::CanStart(const Manager& manager, const Operation&, std::optional<PlotCoord>,
+bool SkipTurn::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>,
                         bool) const {
     const auto& unit = manager.unit;
     const auto& context = manager.context;
     const auto& operations = manager.operations;
     if (context.unit_human) {
-        if (operations.fortify_turns > 0 || unit.activity == hold || unit.activity == sleep) {
+        if (operations.fortify_turns > 0 || unit.activity == Simulation::SkipTurn::hold || unit.activity == Simulation::SkipTurn::sleep) {
             return false;
         }
         if (manager.FormationFriendlyCount() > context.plot_unit_limit) {
             return false;
         }
     }
-    return unit.activity != intercept && operations.espionage_operation == -1;
+    return unit.activity != Simulation::SkipTurn::intercept && operations.espionage_operation == -1;
 }
 
 // Linux XP2 RVA 0x2dac8e0
-void SkipTurn::Start(Manager& manager, const Node&, StartData& data) const {
-    manager.Send({EventType::started, hash, 0});
-    manager.SetActivityType(hold);
+void SkipTurn::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
+    manager.Send({Simulation::SkipTurn::EventType::started, hash, 0});
+    manager.SetActivityType(Simulation::SkipTurn::hold);
     data.remove = true;
 }
 
 // Linux XP2 RVA 0x2da4dc0
 std::uint32_t MoveTo::GetOperationHash() {
-    return move_to_hash;
+    return Simulation::SkipTurn::move_to_hash;
 }
 
 // Linux XP2 RVA 0x2da4b70
-Request MoveTo::MakeRequest(const Context& context, std::int32_t x, std::int32_t y,
+Simulation::SkipTurn::Request MoveTo::MakeRequest(const Simulation::SkipTurn::Context& context, std::int32_t x, std::int32_t y,
                             std::int32_t flags) {
     const auto* handler = context.registry
-        ? context.registry->GetHandlerFromHash(move_to_hash) : nullptr;
+        ? context.registry->GetHandlerFromHash(Simulation::SkipTurn::move_to_hash) : nullptr;
     if (context.registry ? !handler : context.move_to_id < 0) return {};
-    Request request{{GetOperationType(context)}};
+    Simulation::SkipTurn::Request request{{GetOperationType(context)}};
     request.parameters = handler ? handler->MakeParameters() : MoveTo{}.MakeParameters();
     request.parameters->target = {x, y};
     request.parameters->modifiers = request.flags = flags;
@@ -236,7 +256,7 @@ Request MoveTo::MakeRequest(const Context& context, std::int32_t x, std::int32_t
 }
 
 // Linux XP2 RVA 0x2da4970
-const Map::Plot* MoveTo::GetTargetPlot(const Manager& manager, const Node& node) const {
+const GameCore::Map::IInstance::Plot* MoveTo::GetTargetPlot(const Manager& manager, const Node& node) const {
     if (!manager.context.map || !node.parameters) {
         throw std::invalid_argument("Move To requires a map and target parameters");
     }
@@ -244,8 +264,8 @@ const Map::Plot* MoveTo::GetTargetPlot(const Manager& manager, const Node& node)
 }
 
 // Linux XP2 RVA 0x2da4a50
-bool MoveTo::CanStart(const Manager& manager, const Operation& request,
-                      std::optional<PlotCoord> plot, bool visible_only) const {
+bool MoveTo::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& request,
+                      std::optional<Simulation::PlotCoord> plot, bool visible_only) const {
     const auto& context = manager.context;
     if (!plot || (context.immobile && manager.unit.domain != 1)) {
         return false;
@@ -254,28 +274,32 @@ bool MoveTo::CanStart(const Manager& manager, const Operation& request,
         return false;
     }
     return visible_only || *plot != (request.parameters ? request.parameters->target
-                                                        : PlotCoord{-9999, -9999});
+                                                        : Simulation::PlotCoord{-9999, -9999});
 }
 
 // Linux XP2 RVA 0x2da4310
-void MoveTo::Start(Manager& manager, const Node& node, StartData&) const {
+void MoveTo::Start(Manager& manager, const Node& node, Simulation::SkipTurn::StartData&) const {
     const auto* target = GetTargetPlot(manager, node);
     if (target && !manager.context.visible_to_owner(*target)) {
         node.parameters->modifiers &= ~0x10;
     }
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Pathfinder {
+
 // Linux XP2 RVA 0x26b17f0
-void PathNode::Clear() {
+void ResultNode::Clear() {
     x = y = -1;
     data1_q8 = data2 = flags = 0;
 }
 
 // Linux XP2 RVA 0x26b17d0
-PathNode::PathNode() { Clear(); }
+ResultNode::ResultNode() { Clear(); }
 
 // Linux XP2 RVA 0x2a52740
-PathNode& PathNode::operator=(const movement::PathNode& working) {
+ResultNode& ResultNode::operator=(const WorkingNode& working) {
     x = working.x;
     y = working.y;
     data1_q8 = working.remaining_q8;
@@ -285,32 +309,32 @@ PathNode& PathNode::operator=(const movement::PathNode& working) {
 }
 
 // Linux XP2 RVA 0x26b1010
-PlotCoord PathNode::GetLocation() const {
+Simulation::PlotCoord ResultNode::GetLocation() const {
     return {x, y};
 }
 
 // Linux XP2 RVA 0x2da4de0
-std::int32_t PathNode::GetTurn() const {
+std::int32_t ResultNode::GetTurn() const {
     return data2;
 }
 
 // Linux XP2 RVA 0x27b3af0
-std::int32_t PathNode::GetTurns() const {
+std::int32_t ResultNode::GetTurns() const {
     return data2;
 }
 
 // Linux XP2 RVA 0x294ac10
-bool PathNode::GetFlag(std::int32_t mask) const {
+bool ResultNode::GetFlag(std::int32_t mask) const {
     return (flags & mask) != 0;
 }
 
 // Linux XP2 RVA 0x294af90
-void PathNode::SetFlag(std::int32_t mask) {
+void ResultNode::SetFlag(std::int32_t mask) {
     flags |= mask;
 }
 
 // Linux XP2 RVA 0x2a51c90
-void PathCache::CopyPath(const movement::PathNode* last) {
+void ResultNodeArray::CopyPath(const WorkingNode* last) {
     std::size_t length = 0;
     for (auto* n = last; n; n = n->parent) {
         ++length;
@@ -323,21 +347,21 @@ void PathCache::CopyPath(const movement::PathNode* last) {
 }
 
 // Linux XP2 RVA 0x293da30
-const std::vector<PathNode>& PathCache::GetPathNodeArray() const { return path; }
+const std::vector<ResultNode>& ResultNodeArray::GetPathNodeArray() const { return path; }
 
 // Linux XP2 RVA 0x293da00
-const PathNode* PathCache::GetPathLastNode() const {
+const ResultNode* ResultNodeArray::GetPathLastNode() const {
     return path.empty() ? nullptr : &path.front();
 }
 
 // Linux XP2 RVA 0x293d970
-const Map::Plot* PathCache::GetPathLastPlot(const Map& map) const {
+const GameCore::Map::IInstance::Plot* ResultNodeArray::GetPathLastPlot(const GameCore::Map::IInstance& map) const {
     if (path.empty()) return nullptr;
     return map.GetPlot(path.front().x, path.front().y);
 }
 
 // Linux XP2 RVA 0x293d9c0
-const PathNode* PathCache::GetPathFirstNode() const {
+const ResultNode* ResultNodeArray::GetPathFirstNode() const {
     if (path.empty()) {
         return nullptr;
     }
@@ -345,13 +369,13 @@ const PathNode* PathCache::GetPathFirstNode() const {
 }
 
 // Linux XP2 RVA 0x293d910
-const Map::Plot* PathCache::GetPathFirstPlot(const Map& map) const {
+const GameCore::Map::IInstance::Plot* ResultNodeArray::GetPathFirstPlot(const GameCore::Map::IInstance& map) const {
     const auto* node = GetPathFirstNode();
     return node ? map.GetPlot(node->x, node->y) : nullptr;
 }
 
 // Linux XP2 RVA 0x2a51d40
-const PathNode* PathCache::GetTurnDest(std::int32_t turn) const {
+const ResultNode* ResultNodeArray::GetTurnDest(std::int32_t turn) const {
     for (std::size_t i = path.size(); i > 0; --i) {
         if (path[i - 1].data2 == turn && (i == 1 || path[i - 2].data2 > turn)) {
             return &path[i - 1];
@@ -359,6 +383,10 @@ const PathNode* PathCache::GetTurnDest(std::int32_t turn) const {
     }
     return nullptr;
 }
+
+} // namespace GameCore::Pathfinder
+
+namespace Simulation::SkipTurn {
 
 // Linux XP2 RVA 0x2c439a0
 void Operations::SetLocation(PlotCoord value) {
@@ -372,13 +400,13 @@ bool FormationState::IsEvaluatingOperation() const {
 
 namespace {
 
-Manager* first_combat_unit(const FormationState& group) {
+GameCore::Unit::Operations::Manager* first_combat_unit(const FormationState& group) {
     for (auto id : group.formation.members) {
         auto* member = group.find(id);
         if (!member) {
             throw std::invalid_argument("combat lookup requires all formation members");
         }
-        if (fortify::IsCombat(member->unit)) {
+        if (Fortify::IsCombat(member->unit)) {
             return member;
         }
     }
@@ -388,17 +416,17 @@ Manager* first_combat_unit(const FormationState& group) {
 }  // namespace
 
 // Linux XP2 RVA 0x293cc70
-const Manager* FormationState::GetCombatUnit() const {
+const GameCore::Unit::Operations::Manager* FormationState::GetCombatUnit() const {
     return first_combat_unit(*this);
 }
 
 // Linux XP2 RVA 0x293ccf0
-Manager* FormationState::EditCombatUnit() {
+GameCore::Unit::Operations::Manager* FormationState::EditCombatUnit() {
     return first_combat_unit(*this);
 }
 
 // Linux XP2 RVA 0x293cbd0
-std::size_t FormationState::GetUnits(std::vector<Manager*>& out) const {
+std::size_t FormationState::GetUnits(std::vector<GameCore::Unit::Operations::Manager*>& out) const {
     out.clear();
     for (const auto member : formation.members) {
         if (auto* manager = find(member)) {
@@ -410,7 +438,7 @@ std::size_t FormationState::GetUnits(std::vector<Manager*>& out) const {
 
 namespace {
 
-MoveServices& require_services(const Manager& actor) {
+MoveServices& require_services(const GameCore::Unit::Operations::Manager& actor) {
     if (!actor.moves || !actor.context.map || !actor.formation || !actor.cache ||
         !actor.unit.formation) {
         throw std::invalid_argument("Move To requires live formation, cache, map and movement services");
@@ -425,7 +453,7 @@ MoveServices& require_services(const Manager& actor) {
 
 }  // namespace
 
-void MoveServices::BindPlacement(const movement::Placement& rules) {
+void MoveServices::BindPlacement(const GameCore::Rules::Players::Shared::Instance& rules) {
     if (!finder || &rules.units != &player.units) {
         throw std::invalid_argument("placement needs a finder and the same live unit map");
     }
@@ -433,7 +461,7 @@ void MoveServices::BindPlacement(const movement::Placement& rules) {
     placement_rules = &rules;
 }
 
-MoveExecution::MoveExecution(const Manager& actor)
+MoveExecution::MoveExecution(const GameCore::Unit::Operations::Manager& actor)
     : world(require_services(actor)), group(*actor.formation), cache(*actor.cache),
       context(actor.context), id(*actor.unit.formation) {}
 
@@ -452,16 +480,16 @@ SearchResult MoveExecution::GeneratePathTo(PlotCoord dest, std::uint32_t flags, 
     if (!world.finder) {
         throw std::invalid_argument("Move To requires a formation pathfinder");
     }
-    const movement::PathFormation input{&group.formation, world.player.units, context.owner,
+    const Simulation::Movement::PathFormation input{&group.formation, world.player.units, context.owner,
                                         world.tribe, context.player_human, context.plot_unit_limit};
     const bool found = world.finder->GeneratePath(input, group.location, dest, flags, reuse);
     return {found, world.finder->last_node};
 }
 
 // Linux XP2 RVA 0x2948e60
-void MoveExecution::AddPathMetaData(PathCache* output) const {
+void MoveExecution::AddPathMetaData(GameCore::Pathfinder::ResultNodeArray* output) const {
     auto& path = output ? output->path : cache.path;
-    const auto hidden = [&](const PathNode& node) {
+    const auto hidden = [&](const GameCore::Pathfinder::ResultNode& node) {
         return context.map->IsPlot(node.GetLocation()) &&
                !context.visible_to_owner(*context.map->GetPlot(node.GetLocation()));
     };
@@ -493,12 +521,12 @@ std::uint32_t MoveExecution::SearchFlags(std::uint32_t flags) const {
 }
 
 // Linux XP2 RVA 0x2a51d30
-std::int32_t MoveExecution::GetPathTurns(const movement::PathNode* last) {
+std::int32_t MoveExecution::GetPathTurns(const GameCore::Pathfinder::WorkingNode* last) {
     return last ? last->turn : INT32_MAX;
 }
 
 // Linux XP2 RVA 0x2948b90
-bool MoveExecution::GeneratePath(PathCache* output, PlotCoord dest, std::uint32_t flags,
+bool MoveExecution::GeneratePath(GameCore::Pathfinder::ResultNodeArray* output, PlotCoord dest, std::uint32_t flags,
                                  bool reuse, std::int32_t* turns) const {
     const auto result = GeneratePathTo(dest, SearchFlags(flags), reuse);
     if (output) {
@@ -560,12 +588,12 @@ bool MoveExecution::UpdatePathCache(PlotCoord dest, std::uint32_t flags) {
 }
 
 // Linux XP2 RVA 0x26b0db0
-std::int32_t MoveExecution::TestMoveTo(PathCache& output, PlotCoord dest, std::uint32_t flags) const {
+std::int32_t MoveExecution::TestMoveTo(GameCore::Pathfinder::ResultNodeArray& output, PlotCoord dest, std::uint32_t flags) const {
     return TestMoveTo(&output, dest, flags);
 }
 
 // Linux XP2 RVA 0x2948a30
-std::int32_t MoveExecution::TestMoveTo(PathCache* output, PlotCoord dest, std::uint32_t flags) const {
+std::int32_t MoveExecution::TestMoveTo(GameCore::Pathfinder::ResultNodeArray* output, PlotCoord dest, std::uint32_t flags) const {
     if (group.location == dest || !context.map->IsPlot(dest)) {
         return 0;
     }
@@ -586,7 +614,7 @@ std::int32_t MoveExecution::TestMoveTo(PlotCoord dest, std::uint32_t flags) cons
 }
 
 // Linux XP2 RVA 0x21a3bc0
-std::int32_t MoveExecution::TestMoveTo(const Map::Plot* dest, std::uint32_t flags) {
+std::int32_t MoveExecution::TestMoveTo(const GameCore::Map::IInstance::Plot* dest, std::uint32_t flags) {
     return dest ? TestMoveTo(dest->location, flags) : 0;
 }
 
@@ -611,10 +639,10 @@ std::int32_t MoveExecution::TestMoveTo(PlotCoord dest, std::uint32_t flags) {
 }
 
 // Linux XP2 RVA 0x2c41520
-std::int32_t MoveExecution::SetUnit(Manager& member, PlotCoord dest, std::uint32_t options,
+std::int32_t MoveExecution::SetUnit(GameCore::Unit::Operations::Manager& member, PlotCoord dest, std::uint32_t options,
                                    std::uint32_t validate) {
     if (world.placement) return world.placement(member, dest, options, validate);
-    return initialization::UnitPlacement(member, world).Set(dest, options, validate);
+    return Initialization::UnitPlacement(member, world).Set(dest, options, validate);
 }
 
 // Linux XP2 RVA 0x2c42b10
@@ -684,7 +712,7 @@ void MoveExecution::ResolveCaptures(PlotCoord entered, PlotCoord target) {
     const auto& occupants = combat.occupants(entered);
     for (auto i = occupants.size(); i > 0; --i) {
         auto* other = occupants.at(i - 1);
-        if (!other || other->operations.IsDelayedDeath() || fortify::IsCombat(other->unit) ||
+        if (!other || other->operations.IsDelayedDeath() || Fortify::IsCombat(other->unit) ||
             other->context.spy || !combat.at_war(context.owner, other->context.owner)) {
             continue;
         }
@@ -736,7 +764,7 @@ std::int32_t MoveExecution::MoveTo(PlotCoord dest, std::uint32_t flags) {
             formation.IncludesUnitOfDomain(player.units, 0) &&
             !(world.placement_rules ? world.placement_rules->plot(to).water : world.water(to)) &&
             Valid(to, option | 0x80) == 1) {
-            std::vector<Manager*> members;
+            std::vector<GameCore::Unit::Operations::Manager*> members;
             (void)group.GetUnits(members);
             for (auto* member : members) {
                 if (member->unit.domain == 0) {
@@ -750,9 +778,9 @@ std::int32_t MoveExecution::MoveTo(PlotCoord dest, std::uint32_t flags) {
     }
     const auto resume = [&] {
         if (requeue) {
-            std::vector<Manager*> members;
+            std::vector<GameCore::Unit::Operations::Manager*> members;
             if (group.GetUnits(members)) {
-                members.front()->Add(skip_turn::MoveTo::MakeRequest(
+                members.front()->Add(GameCore::Unit::Operations::MoveTo::MakeRequest(
                     context, dest.x, dest.y, static_cast<std::int32_t>(flags)));
             }
         }
@@ -772,7 +800,7 @@ std::int32_t MoveExecution::MoveTo(PlotCoord dest, std::uint32_t flags) {
         resume();
         return -1;
     }
-    auto validation = movement::MoveOptionsToPlacementValidateOptions(flags);
+    auto validation = Simulation::Movement::MoveOptionsToPlacementValidateOptions(flags);
     if (first != target) {
         validation |= 8;
     }
@@ -808,9 +836,13 @@ std::int32_t MoveExecution::MoveTo(PlotCoord dest, std::uint32_t flags) {
     return turns;
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da4380
-bool MoveTo::Update(Manager& manager, const Node& node, ProcessingData& data) const {
-    MoveExecution execution(manager);
+bool MoveTo::Update(Manager& manager, const Node& node, Simulation::SkipTurn::ProcessingData& data) const {
+    Simulation::SkipTurn::MoveExecution execution(manager);
     const auto& context = manager.context;
     auto& world = *manager.moves;
     if (node.push_turn == context.turn) {
@@ -819,7 +851,7 @@ bool MoveTo::Update(Manager& manager, const Node& node, ProcessingData& data) co
         for (auto* member : members) {
             if (&member->unit != &manager.unit) {
                 member->Clear();
-                member->SetActivityType(awake);
+                member->SetActivityType(Simulation::SkipTurn::awake);
             }
         }
     }
@@ -897,7 +929,7 @@ bool MoveTo::Update(Manager& manager, const Node& node, ProcessingData& data) co
 }
 
 // Linux XP2 RVA 0x2da48f0
-bool MoveTo::CheckComplete(Manager& manager, const Node& node, ProcessingData& data) const {
+bool MoveTo::CheckComplete(Manager& manager, const Node& node, Simulation::SkipTurn::ProcessingData& data) const {
     if (!node.parameters) {
         throw std::invalid_argument("Move To requires target parameters");
     }
@@ -908,7 +940,7 @@ bool MoveTo::CheckComplete(Manager& manager, const Node& node, ProcessingData& d
 }
 
 // Linux XP2 RVA 0x2da4950
-bool MoveTo::TimerComplete(Manager&, const Node&, ProcessingData&) const {
+bool MoveTo::TimerComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const {
     return false;
 }
 
@@ -967,7 +999,7 @@ void Manager::CheckQueue() const {
     }
 }
 
-std::optional<PlotCoord> Manager::CurrentPlot() const {
+std::optional<Simulation::PlotCoord> Manager::CurrentPlot() const {
     if (context.has_plot) {
         return operations.location;
     }
@@ -976,22 +1008,22 @@ std::optional<PlotCoord> Manager::CurrentPlot() const {
 
 // Local adapters for the parameter-free Skip Turn API.
 bool Manager::HandlerCanStart() const {
-    return SkipTurn{}.CanStart(*this, Operation{context.skip_id}, CurrentPlot(), false);
+    return SkipTurn{}.CanStart(*this, Simulation::SkipTurn::Operation{context.skip_id}, CurrentPlot(), false);
 }
 
 bool Manager::CanStart(bool visible_only, bool supplied_plot) const {
-    return CanStart(Operation{context.skip_id},
+    return CanStart(Simulation::SkipTurn::Operation{context.skip_id},
                     supplied_plot ? std::optional{operations.location} : std::nullopt, visible_only);
 }
 
-void Manager::Send(Event event) {
+void Manager::Send(Simulation::SkipTurn::Event event) {
     effects.Send(context.owner, context.unit_id, event);
 }
 
 // Linux XP2 RVA 0x2da2a60
 bool Manager::CanCurrentOperationBeInterrupted(std::int32_t requested) const {
     const auto& queue = operations.queue;
-    if (!node_queue::GetSize(queue) || operations.GetAt(0)->runtime_id == requested) {
+    if (!Simulation::SkipTurn::NodeQueue::GetSize(queue) || operations.GetAt(0)->runtime_id == requested) {
         return true;
     }
     const auto* handler = FindHandler(operations.GetAt(0)->runtime_id);
@@ -999,8 +1031,8 @@ bool Manager::CanCurrentOperationBeInterrupted(std::int32_t requested) const {
 }
 
 // Linux XP2 RVA 0x2da20f0
-bool Manager::CanStart(const Operation& request, std::optional<PlotCoord> plot,
-                       bool visible_only, unit_operations::Results* results) const {
+bool Manager::CanStart(const Simulation::SkipTurn::Operation& request, std::optional<Simulation::PlotCoord> plot,
+                       bool visible_only, Simulation::UnitOperations::Results* results) const {
     if (operations.IsBusy()) {
         return false;
     }
@@ -1039,7 +1071,7 @@ bool Manager::CanStart(const Operation& request, std::optional<PlotCoord> plot,
 void Manager::SetActivityType(std::uint32_t activity) {
     if (unit.activity != activity) {
         unit.activity = activity;
-        Send({EventType::activity, 0, static_cast<std::int32_t>(activity)});
+        Send({Simulation::SkipTurn::EventType::activity, 0, static_cast<std::int32_t>(activity)});
     }
 }
 
@@ -1048,7 +1080,7 @@ void Manager::SetAutomateType(std::int32_t automation) {
     if (operations.GetAutomateType() != automation) {
         operations.automation = automation;
         Clear();
-        SetActivityType(awake);
+        SetActivityType(Simulation::SkipTurn::awake);
     }
 }
 
@@ -1056,7 +1088,7 @@ void Manager::SetAutomateType(std::int32_t automation) {
 bool Manager::IsReadyToSelect() const {
     return context.owner == context.local_player && !operations.IsAutomated() &&
         unit.CanMove() && operations.queue.size() <= 1 &&
-        (unit.activity == operation || unit.activity == awake);
+        (unit.activity == Simulation::SkipTurn::operation || unit.activity == Simulation::SkipTurn::awake);
 }
 
 // Linux XP2 RVA 0x2da2ae0
@@ -1094,8 +1126,8 @@ void Manager::Deactivate() {
     if (operations.queue.empty()) {
         return;
     }
-    if (unit.activity == operation) {
-        SetActivityType(awake);
+    if (unit.activity == Simulation::SkipTurn::operation) {
+        SetActivityType(Simulation::SkipTurn::awake);
     }
     SetTimer(0);
 }
@@ -1107,12 +1139,12 @@ void Manager::DeleteNode(std::size_t index) {
     // removes by slot address, which no longer matches anything when empty.
     if (index < queue.size()) {
         const auto* slot = &queue[index];
-        if (slot == node_queue::Front(queue)) Deactivate();
-        node_queue::Remove(queue, slot);
+        if (slot == Simulation::SkipTurn::NodeQueue::Front(queue)) Deactivate();
+        Simulation::SkipTurn::NodeQueue::Remove(queue, slot);
     } else if (index != 0) {
         throw std::out_of_range("expected a queued operation");
     }
-    if (!node_queue::GetSize(queue) && cache) {
+    if (!Simulation::SkipTurn::NodeQueue::GetSize(queue) && cache) {
         cache->ClearPathCache();
     }
 }
@@ -1120,13 +1152,13 @@ void Manager::DeleteNode(std::size_t index) {
 // Linux XP2 RVA 0x2da1cc0
 void Manager::PopFront() {
     const auto& queue = operations.queue;
-    const auto* front = node_queue::Front(queue);
+    const auto* front = Simulation::SkipTurn::NodeQueue::Front(queue);
     if (!front) return;
     if (!FrontHandler().Deactivate(*this, *front)) {
         DeleteNode(0);
     }
-    if (!node_queue::GetSize(queue)) {
-        Send({EventType::emptied});
+    if (!Simulation::SkipTurn::NodeQueue::GetSize(queue)) {
+        Send({Simulation::SkipTurn::EventType::emptied});
     }
 }
 
@@ -1154,19 +1186,19 @@ void Manager::GetPushNodeDefaults(Node& node, bool has_unit) const {
 }
 
 // Linux XP2 RVA 0x2da25e0
-Result Manager::InsertAtEnd(const Node& node, bool activate) {
+Simulation::SkipTurn::Result Manager::InsertAtEnd(const Node& node, bool activate) {
     const auto id = node.runtime_id;
-    node_queue::PushBack(operations.queue, node);
-    Send({EventType::inserted, 0, id});
-    return node_queue::GetSize(operations.queue) == 1 && activate ? Activate() : Result::queued;
+    Simulation::SkipTurn::NodeQueue::PushBack(operations.queue, node);
+    Send({Simulation::SkipTurn::EventType::inserted, 0, id});
+    return Simulation::SkipTurn::NodeQueue::GetSize(operations.queue) == 1 && activate ? Activate() : Simulation::SkipTurn::Result::queued;
 }
 
 // Linux XP2 RVA 0x2da1a20
-Result Manager::Add(const Request& request, InsertMode mode) {
+Simulation::SkipTurn::Result Manager::Add(const Simulation::SkipTurn::Request& request, Simulation::SkipTurn::InsertMode mode) {
     CheckQueue();
     Node node;
-    const bool clear = mode == InsertMode::clear ||
-        (mode == InsertMode::use_request && !request.append);
+    const bool clear = mode == Simulation::SkipTurn::InsertMode::clear ||
+        (mode == Simulation::SkipTurn::InsertMode::use_request && !request.append);
     if (clear) {
         Clear();
     }
@@ -1175,25 +1207,25 @@ Result Manager::Add(const Request& request, InsertMode mode) {
     }
     const auto* handler = FindHandler(request.runtime_id);
     if (!handler) {
-        return Result::missing_handler;
+        return Simulation::SkipTurn::Result::missing_handler;
     }
     auto copy = request;
     if (!handler->CheckInsert(*this, copy)) {
-        return Result::insertion_vetoed;
+        return Simulation::SkipTurn::Result::insertion_vetoed;
     }
-    static_cast<Operation&>(node) = copy;
+    static_cast<Simulation::SkipTurn::Operation&>(node) = copy;
     GetPushNodeDefaults(node);
     const auto result = InsertAtEnd(node, clear);
     if (copy.from_user && context.owner == context.local_player) {
-        Send({EventType::user_operation});
+        Send({Simulation::SkipTurn::EventType::user_operation});
     }
     return result;
 }
 
 // Linux XP2 RVA 0x2da2340
-void Manager::Start(StartData& data) {
+void Manager::Start(Simulation::SkipTurn::StartData& data) {
     const auto origin = operations.location;
-    SetActivityType(unit.CanMove() ? operation : hold);
+    SetActivityType(unit.CanMove() ? Simulation::SkipTurn::operation : Simulation::SkipTurn::hold);
     FrontHandler().Start(*this, operations.queue.front(), data);
     if (!operations.queue.empty() && data.action && context.unit_human && origin.IsValid() &&
         context.visible_to_any_human(origin)) {
@@ -1202,7 +1234,7 @@ void Manager::Start(StartData& data) {
 }
 
 // Linux XP2 RVA 0x2da1d70
-void Manager::Continue(ProcessingData& data) {
+void Manager::Continue(Simulation::SkipTurn::ProcessingData& data) {
     const auto& queue = operations.queue;
     data.steps = 0;
     data.eta = -1;
@@ -1228,21 +1260,21 @@ void Manager::Continue(ProcessingData& data) {
         if (group) {
             group->SetEvaluatingOperation(true);
         }
-        if (node_queue::IsEmpty(queue)) {
-            SetActivityType(awake);
+        if (Simulation::SkipTurn::NodeQueue::IsEmpty(queue)) {
+            SetActivityType(Simulation::SkipTurn::awake);
             break;
         }
         if (data.steps >= 100) {
             break;
         }
         if ((unit.CanMove() || formation_can_move()) && !IsDoingPartialMove() &&
-            FrontHandler().Update(*this, *node_queue::Front(queue), data)) {
+            FrontHandler().Update(*this, *Simulation::SkipTurn::NodeQueue::Front(queue), data)) {
             break;
         }
-        if (!data.done && !data.segment_done && !node_queue::IsEmpty(queue)) {
-            FrontHandler().CheckComplete(*this, *node_queue::Front(queue), data);
+        if (!data.done && !data.segment_done && !Simulation::SkipTurn::NodeQueue::IsEmpty(queue)) {
+            FrontHandler().CheckComplete(*this, *Simulation::SkipTurn::NodeQueue::Front(queue), data);
         }
-        if (node_queue::IsEmpty(queue)) {
+        if (Simulation::SkipTurn::NodeQueue::IsEmpty(queue)) {
             break;
         }
         if (data.action && (data.done || data.segment_done || !formation_can_move()) &&
@@ -1251,7 +1283,7 @@ void Manager::Continue(ProcessingData& data) {
             // ShouldShowMoves always returns false in this build.
         }
         if (data.done) {
-            FrontHandler().TimerComplete(*this, *node_queue::Front(queue), data);
+            FrontHandler().TimerComplete(*this, *Simulation::SkipTurn::NodeQueue::Front(queue), data);
             CompleteMovement();
             break;
         }
@@ -1260,7 +1292,7 @@ void Manager::Continue(ProcessingData& data) {
                 throw std::invalid_argument("segment completion requires the current formation");
             }
             formation->CompleteMovement();
-            Send({EventType::segment_ended, 0, static_cast<std::int32_t>(FrontHandler().hash), 0});
+            Send({Simulation::SkipTurn::EventType::segment_ended, 0, static_cast<std::int32_t>(FrontHandler().hash), 0});
             break;
         }
     }
@@ -1269,17 +1301,25 @@ void Manager::Continue(ProcessingData& data) {
     }
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SkipTurn {
+
 // Linux XP2 RVA 0x2702cd0
 bool Operations::HasPendingOperations() const {
-    return node_queue::GetSize(queue) != 0;
+    return NodeQueue::GetSize(queue) != 0;
 }
+
+}
+
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2c28180
 bool Manager::IsFormationMemberReadyToMove(const Manager* member) {
     if (!member) return true;
     const auto& ops = member->operations;
     return !ops.IsDelayedDeath() && member->unit.CanMove() && !ops.HasPendingOperations() &&
-           member->unit.activity == awake && ops.GetAutomateType() == -1 && !ops.IsBusy();
+           member->unit.activity == Simulation::SkipTurn::awake && ops.GetAutomateType() == -1 && !ops.IsBusy();
 }
 
 // Linux XP2 RVA 0x2c28020
@@ -1317,7 +1357,7 @@ bool Manager::CanCyclePast() const {
 }
 
 // Linux XP2 RVA 0x2d964b0
-bool BaseHandler::CheckAutoStart(Manager&, const Node&, StartData&) const {
+bool BaseHandler::CheckAutoStart(Manager&, const Node&, Simulation::SkipTurn::StartData&) const {
     return true;
 }
 
@@ -1325,7 +1365,7 @@ bool BaseHandler::CheckAutoStart(Manager&, const Node&, StartData&) const {
 void Manager::UpdateAutomation() {
     SetTimer(0);
     if (operations.queue.empty() || operations.IsDelayedDeath()) return;
-    StartData data;
+    Simulation::SkipTurn::StartData data;
     if (FrontHandler().CheckAutoStart(*this, operations.queue.front(), data)) {
         Activate();
     } else if (data.remove) {
@@ -1334,39 +1374,39 @@ void Manager::UpdateAutomation() {
 }
 
 // Linux XP2 RVA 0x2da2790
-Result Manager::Activate() {
+Simulation::SkipTurn::Result Manager::Activate() {
     auto& queue = operations.queue;
     if (queue.empty()) {
-        return Result::empty;
+        return Simulation::SkipTurn::Result::empty;
     }
     if (operations.IsBusy()) {
-        return Result::busy;
+        return Simulation::SkipTurn::Result::busy;
     }
     CheckQueue();
-    Result result;
+    Simulation::SkipTurn::Result result;
     // Only the initial entry tests busy. A successful start can continue immediately.
     do {
         bool pop = true;
-        if (unit.activity == operation) {
-            ProcessingData data;
+        if (unit.activity == Simulation::SkipTurn::operation) {
+            Simulation::SkipTurn::ProcessingData data;
             Continue(data);
-            result = Result::continued;
+            result = Simulation::SkipTurn::Result::continued;
             if (!data.done) {
                 return result;
             }
         } else if (CanStart(queue.front(), CurrentPlot())) {
-            StartData data;
+            Simulation::SkipTurn::StartData data;
             Start(data);
-            result = Result::started;
+            result = Simulation::SkipTurn::Result::started;
             pop = data.remove;
-            if (!pop && unit.activity != operation) {
+            if (!pop && unit.activity != Simulation::SkipTurn::operation) {
                 return result;
             }
         } else {
             if (unit.HasMoved() && queue.front().push_turn >= context.turn) {
-                return Result::rejected_retained;
+                return Simulation::SkipTurn::Result::rejected_retained;
             }
-            result = Result::rejected_removed;
+            result = Simulation::SkipTurn::Result::rejected_removed;
         }
         if (pop) {
             PopFront();
@@ -1375,25 +1415,29 @@ Result Manager::Activate() {
     return result;
 }
 
-Result Manager::Execute() {
+Simulation::SkipTurn::Result Manager::Execute() {
     return Execute(SkipTurn::MakeRequest(context));
 }
 
 // Local convenience for an already resolved actor.
-Result Manager::Execute(const Request& request, InsertMode mode) {
-    return UnitOperation{context.owner, context.unit_id, request, mode}.Execute(
+Simulation::SkipTurn::Result Manager::Execute(const Simulation::SkipTurn::Request& request, Simulation::SkipTurn::InsertMode mode) {
+    return GameCore::Messages::UnitOperation{context.owner, context.unit_id, request, mode}.Execute(
         [](auto) { return true; }, [this](auto, auto) { return this; });
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d28a00
-Result UnitOperation::Execute(const std::function<bool(std::int32_t)>& valid_owner,
-                              const std::function<Manager*(std::int32_t, movement::Id)>& find) const {
+Simulation::SkipTurn::Result UnitOperation::Execute(const std::function<bool(std::int32_t)>& valid_owner,
+                              const std::function<GameCore::Unit::Operations::Manager*(std::int32_t, Simulation::Movement::Id)>& find) const {
     if (!valid_owner(owner)) {
-        return Result::missing_actor;
+        return Simulation::SkipTurn::Result::missing_actor;
     }
     auto* manager = find(owner, unit);
     if (!manager) {
-        return Result::missing_actor;
+        return Simulation::SkipTurn::Result::missing_actor;
     }
     const auto result = manager->Add(request, mode);
     manager->effects.ProcessPending();
@@ -1401,33 +1445,33 @@ Result UnitOperation::Execute(const std::function<bool(std::int32_t)>& valid_own
     return result;
 }
 
-}  // namespace c6::skip_turn
+} // namespace GameCore::Messages
 
-namespace c6 {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d95d10
-skip_turn::Parameters* skip_turn::BaseHandler::EditParameters(skip_turn::Parameters* parameters) {
+Simulation::SkipTurn::Parameters* BaseHandler::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
     return parameters;
 }
 
 // Linux XP2 RVA 0x2d95d20
-const skip_turn::Parameters* skip_turn::BaseHandler::GetParameters(const skip_turn::Parameters* parameters) {
+const Simulation::SkipTurn::Parameters* BaseHandler::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
     return parameters;
 }
 
 // Linux XP2 RVA 0x2d9cb60
-unit_operations::SingleLocation* skip_turn::MoveTo::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* MoveTo::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2d9cb70
-const unit_operations::SingleLocation* skip_turn::MoveTo::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* MoveTo::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
-}  // namespace c6
+} // namespace GameCore::Unit::Operations
 
-namespace c6::skip_turn {
+namespace GameCore::Messages {
 
 // XP2 pending 0x28079d0
 // XP2 pending 0x2d28d70
@@ -1533,9 +1577,9 @@ void UnitOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) const 
     ::xp2::unimplemented(0x2d28b30);
 }
 
-} // namespace c6::skip_turn
+} // namespace GameCore::Messages
 
-namespace c6::skip_turn {
+namespace GameCore::Unit::Operations {
 
 // XP2 pending 0x2d95600
 void BaseHandler::Construct() {
@@ -1586,10 +1630,6 @@ Localization::String BaseHandler::GetOperationDetailText(GameCore::Unit::Instanc
     */
     ::xp2::unimplemented(0x2d96860);
 }
-
-} // namespace c6::skip_turn
-
-namespace c6::skip_turn {
 
 // XP2 pending 0x2da12a0
 void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
@@ -1800,16 +1840,8 @@ void Manager::Destruct() {
     ::xp2::unimplemented(0x2da3230);
 }
 
-} // namespace c6::skip_turn
-
-namespace c6::skip_turn {
-
 // Linux XP2 RVA 0x2da4df0
 MoveTo::~MoveTo() = default;
-
-} // namespace c6::skip_turn
-
-namespace c6::skip_turn {
 
 // XP2 pending 0x2bea5d0
 GameCore::Unit::Operations::Node & Node::Assign(GameCore::Unit::Operations::Node &&) {
@@ -1941,11 +1973,7 @@ GameCore::Unit::Operations::Node & Node::Assign(const GameCore::Unit::Operations
     ::xp2::unimplemented(0x2dba540);
 }
 
-} // namespace c6::skip_turn
-
-namespace c6::skip_turn {
-
 // Linux XP2 RVA 0x2daca60
 SkipTurn::~SkipTurn() = default;
 
-} // namespace c6::skip_turn
+} // namespace GameCore::Unit::Operations

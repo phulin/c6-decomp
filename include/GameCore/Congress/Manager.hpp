@@ -22,24 +22,28 @@
 #include <tuple>
 #include <vector>
 
-namespace c6::stats { struct Stats; }
-namespace c6::world { struct Congress; }
-namespace c6::civics { struct PlayerCulture; }
-namespace c6::climate { struct Manager; }
-namespace c6::policies { struct PlayerPolicies; }
-namespace c6::tourism { struct Player; }
-namespace c6::trade { struct Manager; }
-namespace c6::emergency { struct Manager; }
-namespace c6::diplomacy { struct DiplomaticRelations; }
-namespace c6::influence { struct EnvoyPlayer; }
-namespace c6::trade_operations { struct BonusFavor; }
+namespace GameCore::Player { struct Stats; }
+namespace Simulation::World { struct Congress; }
+namespace GameCore::Player { struct Culture; }
+namespace GameCore::Game::Climate { struct Manager; }
+namespace Simulation::Policies { struct PlayerPolicies; }
+namespace Simulation::Tourism { struct Player; }
+namespace GameCore::Trade { struct Manager; }
+namespace GameCore::Emergency { struct Manager; }
+namespace GameCore::Game { struct DiplomaticRelations; }
+namespace Simulation::Influence { struct EnvoyPlayer; }
+namespace Simulation::TradeOperations { struct BonusFavor; }
 
-namespace c6::congress {
+namespace Simulation::Congress {
 
 using Int = std::int32_t;
 using Hash = std::uint32_t;
 using Slots = std::array<Int, 64>;
-struct Manager;
+}
+
+namespace GameCore::Congress { struct Manager; }
+
+namespace Simulation::Congress {
 
 struct Penalty {
     Int divisor = 1, minimum = 0, maximum = 0;
@@ -71,85 +75,89 @@ struct Minor { Int suzerain, bonus; };
 
 // Envoy and route orders own two of the per-bonus tables in this model.
 struct BonusTables {
-    influence::EnvoyPlayer& envoys;
-    trade_operations::BonusFavor& routes;
+    Influence::EnvoyPlayer& envoys;
+    TradeOperations::BonusFavor& routes;
     Hash minor_bonus_count, government_slot_count;
 };
 
-struct Player {
-    Int id = -1;
-    Int favor = 0, favor_earned = 0, entering_favor = 0;
-    Int victory_points_q8 = 0, reported_points = 0;
-    Int extra_favor = 0, suzerain_multiplier = 0;
-    std::map<Int, Int> bonus_percent, slot_favor;
-    std::vector<Refund> refunds;
+}
+
+namespace GameCore::Player {
+
+struct Congress {
+    Simulation::Congress::Int id = -1;
+    Simulation::Congress::Int favor = 0, favor_earned = 0, entering_favor = 0;
+    Simulation::Congress::Int victory_points_q8 = 0, reported_points = 0;
+    Simulation::Congress::Int extra_favor = 0, suzerain_multiplier = 0;
+    std::map<Simulation::Congress::Int, Simulation::Congress::Int> bonus_percent, slot_favor;
+    std::vector<Simulation::Congress::Refund> refunds;
 
     // Outputs of other player components, in whole units.
-    Int tourism = 0, policies = 0, buildings = 0;
-    Int trade = 0, alliances = 0, delegation = 0, embassy = 0;
-    Int government = -1, government_favor = 0;
+    Simulation::Congress::Int tourism = 0, policies = 0, buildings = 0;
+    Simulation::Congress::Int trade = 0, alliances = 0, delegation = 0, embassy = 0;
+    Simulation::Congress::Int government = -1, government_favor = 0;
     bool anarchy = false;
-    std::map<Int, Int> slot_counts, grievances_from;
-    std::set<Int> met;
-    std::vector<City> cities;
-    Int this_co2 = 0, last_co2 = 0;
-    std::function<void(Int player, Int delta)> notify_points;
-    std::function<void(Int player, Int delta, Int reason)> favor_changed;
+    std::map<Simulation::Congress::Int, Simulation::Congress::Int> slot_counts, grievances_from;
+    std::set<Simulation::Congress::Int> met;
+    std::vector<Simulation::Congress::City> cities;
+    Simulation::Congress::Int this_co2 = 0, last_co2 = 0;
+    std::function<void(Simulation::Congress::Int player, Simulation::Congress::Int delta)> notify_points;
+    std::function<void(Simulation::Congress::Int player, Simulation::Congress::Int delta, Simulation::Congress::Int reason)> favor_changed;
 
     // When bound, these components supply the current value at each favor query.
-    const civics::PlayerCulture* culture = nullptr;
-    const tourism::Player* visitor_stats = nullptr;
-    const policies::PlayerPolicies* current_policies = nullptr;
-    Int building_count = 0;
+    const Culture* culture = nullptr;
+    const Simulation::Tourism::Player* visitor_stats = nullptr;
+    const Simulation::Policies::PlayerPolicies* current_policies = nullptr;
+    Simulation::Congress::Int building_count = 0;
 
-    Hash archive_id = UINT32_MAX;
-    Int alliance_multiplier = 0, emergency_member = 0, emergency_target = 0, bid_cost_modifier = 0;
-    std::vector<Int> trade_route_modifier{};
+    Simulation::Congress::Hash archive_id = UINT32_MAX;
+    Simulation::Congress::Int alliance_multiplier = 0, emergency_member = 0, emergency_target = 0, bid_cost_modifier = 0;
+    std::vector<Simulation::Congress::Int> trade_route_modifier{};
     bool wants_meeting = false;
-    Int last_considered = -1, completed_turn = -1;
-    std::function<void(Hash)> report{};
+    Simulation::Congress::Int last_considered = -1, completed_turn = -1;
+    std::function<void(Simulation::Congress::Hash)> report{};
 
-    stats::Stats* statistics = nullptr; // Borrowed, backed by this player.
+    Stats* statistics = nullptr; // Borrowed, backed by this player.
 
-    static void Register(components::PlayerManager&, const char*, components::Factory);
-    static const Player* Get(const components::PlayerManager&, const components::PlayerComponents&);
-    static Player* Edit(components::PlayerManager&, components::PlayerComponents&);
-    static const Player* Get(const components::PlayerManager&, Int);
-    static const Player* Get(const components::PlayerManager&, const components::PlayerComponents*);
-    static Player* Edit(components::PlayerManager&, Int);
-    static Player* Edit(components::PlayerManager&, components::PlayerComponents*);
-    void Initialize(Int owner, bool participant, BonusTables);
+    static void Register(Simulation::Components::PlayerManager&, const char*, Simulation::Components::Factory);
+    static const Congress* Get(const Simulation::Components::PlayerManager&, const IInstance&);
+    static Congress* Edit(Simulation::Components::PlayerManager&, IInstance&);
+    static const Congress* Get(const Simulation::Components::PlayerManager&, Simulation::Congress::Int);
+    static const Congress* Get(const Simulation::Components::PlayerManager&, const IInstance*);
+    static Congress* Edit(Simulation::Components::PlayerManager&, Simulation::Congress::Int);
+    static Congress* Edit(Simulation::Components::PlayerManager&, IInstance*);
+    void Initialize(Simulation::Congress::Int owner, bool participant, Simulation::Congress::BonusTables);
     void Uninitialize();
-    void Reset(BonusTables);
+    void Reset(Simulation::Congress::BonusTables);
     void ChangeWantsCongressToMeet(bool value);
-    void SetLastTurnConsideredCongress(Int turn);
-    [[nodiscard]] Int GetLastTurnConsideredCongress() const;
-    void SetCongressCompletedTurn(Int turn);
-    [[nodiscard]] Int GetCongressCompletedTurn() const;
-    [[nodiscard]] Int GetDiplomaticFavorEnteringCongress() const;
-    void ChangeBidCostModifier(Int amount);
-    void ChangeExtraFavorPerTurn(Int amount);
-    [[nodiscard]] Int GetExtraFavorPerTurn() const;
-    void ChangeAllianceFavorMultiplier(Int amount);
-    [[nodiscard]] Int GetAllianceFavorMultiplier() const;
-    void ChangeSuzerainFavorMultiplier(Int amount);
-    [[nodiscard]] Int GetSuzerainFavorMultiplier() const;
-    void ChangeSuzerainFavorByBonusType(Int bonus, Int amount);
-    [[nodiscard]] Int GetSuzerainFavorByBonusType(Int bonus) const;
-    void ChangeSendTradeRouteByBonusTypeModifier(Int bonus, Int amount);
-    [[nodiscard]] Int GetSendTradeRouteByBonusTypeModifier(Int bonus) const;
-    void ChangeFavorFromGovernmentSlots(Int amount, Int slot);
-    [[nodiscard]] Int GetFavorFromGovernmentSlots(Int slot) const;
-    void ChangeEmergencyMemberFavorModifier(Int amount);
-    [[nodiscard]] Int GetEmergencyMemberFavorModifier() const;
-    void ChangeEmergencyTargetFavorModifier(Int amount);
-    [[nodiscard]] Int GetEmergencyTargetFavorModifier() const;
+    void SetLastTurnConsideredCongress(Simulation::Congress::Int turn);
+    [[nodiscard]] Simulation::Congress::Int GetLastTurnConsideredCongress() const;
+    void SetCongressCompletedTurn(Simulation::Congress::Int turn);
+    [[nodiscard]] Simulation::Congress::Int GetCongressCompletedTurn() const;
+    [[nodiscard]] Simulation::Congress::Int GetDiplomaticFavorEnteringCongress() const;
+    void ChangeBidCostModifier(Simulation::Congress::Int amount);
+    void ChangeExtraFavorPerTurn(Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetExtraFavorPerTurn() const;
+    void ChangeAllianceFavorMultiplier(Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetAllianceFavorMultiplier() const;
+    void ChangeSuzerainFavorMultiplier(Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetSuzerainFavorMultiplier() const;
+    void ChangeSuzerainFavorByBonusType(Simulation::Congress::Int bonus, Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetSuzerainFavorByBonusType(Simulation::Congress::Int bonus) const;
+    void ChangeSendTradeRouteByBonusTypeModifier(Simulation::Congress::Int bonus, Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetSendTradeRouteByBonusTypeModifier(Simulation::Congress::Int bonus) const;
+    void ChangeFavorFromGovernmentSlots(Simulation::Congress::Int amount, Simulation::Congress::Int slot);
+    [[nodiscard]] Simulation::Congress::Int GetFavorFromGovernmentSlots(Simulation::Congress::Int slot) const;
+    void ChangeEmergencyMemberFavorModifier(Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetEmergencyMemberFavorModifier() const;
+    void ChangeEmergencyTargetFavorModifier(Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetEmergencyTargetFavorModifier() const;
     void DoTurn();
-    [[nodiscard]] Favor GetDiplomaticFavorPerTurn(const Manager&, bool detailed) const;
-    void ChangeDiplomaticFavor(Int amount, Int reason);
+    [[nodiscard]] Simulation::Congress::Favor GetDiplomaticFavorPerTurn(const GameCore::Congress::Manager&, bool detailed) const;
+    void ChangeDiplomaticFavor(Simulation::Congress::Int amount, Simulation::Congress::Int reason);
     void StoreDiplomaticFavorEnteringCongress();
-    [[nodiscard]] Int GetResolutionEffectRefundPercent(Int resolution, Int option) const;
-    void ChangeResolutionEffectRefundPercent(Int resolution, Int option, Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetResolutionEffectRefundPercent(Simulation::Congress::Int resolution, Simulation::Congress::Int option) const;
+    void ChangeResolutionEffectRefundPercent(Simulation::Congress::Int resolution, Simulation::Congress::Int option, Simulation::Congress::Int amount);
 
 public:
     // XP2 declaration 0x2a65ae0
@@ -164,11 +172,15 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::Congress {
+
 // The roster slot borrows the state used for ballots and favor accounting.
-struct PlayerBinding final : components::PlayerComponent {
-    Manager& session;
-    Player* state = nullptr;
-    explicit PlayerBinding(Manager& manager) : session(manager) {}
+struct PlayerBinding final : GameCore::Player::Component::IInstance {
+    GameCore::Congress::Manager& session;
+    GameCore::Player::Congress* state = nullptr;
+    explicit PlayerBinding(GameCore::Congress::Manager& manager) : session(manager) {}
     void InitializePlayer(Int id) override;
     void Uninitialize() override { state = nullptr; }
 };
@@ -190,31 +202,35 @@ struct TargetDefinition {
     std::string type;
 };
 
-struct ResolutionDefinition {
-    Int id;
-    Hash hash;
+}
+
+namespace GameCore::Definition {
+
+struct Resolution {
+    Simulation::Congress::Int id;
+    Simulation::Congress::Hash hash;
     bool injection = false;
-    std::optional<Int> earliest{}, latest{}; // Resolved chronology indices.
+    std::optional<Simulation::Congress::Int> earliest{}, latest{}; // Resolved chronology indices.
     std::optional<std::string> validator{};
-    TargetKind kind = TargetKind::player;
-    std::vector<ResolutionEffect> effects{};
+    Simulation::Congress::TargetKind kind = Simulation::Congress::TargetKind::player;
+    std::vector<Simulation::Congress::ResolutionEffect> effects{};
     std::string type{};
     std::optional<std::string> earliest_name{}, latest_name{};
-    Hash earliest_hash = UINT32_MAX, latest_hash = UINT32_MAX;
+    Simulation::Congress::Hash earliest_hash = UINT32_MAX, latest_hash = UINT32_MAX;
 
-    [[nodiscard]] Hash GetTypeHash() const;
+    [[nodiscard]] Simulation::Congress::Hash GetTypeHash() const;
     [[nodiscard]] const char* GetTypeName() const;
     [[nodiscard]] const char* GetResolutionType() const;
     [[nodiscard]] const char* GetEarliestEra() const;
-    [[nodiscard]] Hash GetEarliestEraHash() const;
+    [[nodiscard]] Simulation::Congress::Hash GetEarliestEraHash() const;
     [[nodiscard]] const char* GetLatestEra() const;
-    [[nodiscard]] Hash GetLatestEraHash() const;
+    [[nodiscard]] Simulation::Congress::Hash GetLatestEraHash() const;
     [[nodiscard]] bool IsInjectionOnly() const;
     [[nodiscard]] const char* GetValidationLua() const;
-    [[nodiscard]] const std::vector<ResolutionEffect>& GetEffects() const;
+    [[nodiscard]] const std::vector<Simulation::Congress::ResolutionEffect>& GetEffects() const;
 
-    [[nodiscard]] Hash GetTargetKindHash() const;
-    [[nodiscard]] Int GetCollectionIndex() const;
+    [[nodiscard]] Simulation::Congress::Hash GetTargetKindHash() const;
+    [[nodiscard]] Simulation::Congress::Int GetCollectionIndex() const;
 
 public:
     std::uint32_t GetAITargetChooserHash() const;
@@ -257,32 +273,40 @@ public:
     std::string target_kind{};
 };
 
+} // namespace GameCore::Definition
+
+namespace Simulation::Congress {
+
 [[nodiscard]] Hash GetTargetTypeHash(std::span<const TargetDefinition>, Hash value);
-[[nodiscard]] Int GetResolutionTypeIndex(std::span<const ResolutionDefinition>, Hash value);
+[[nodiscard]] Int GetResolutionTypeIndex(std::span<const GameCore::Definition::Resolution>, Hash value);
+
+}
+
+namespace GameCore::Congress {
 
 // All 16 native implementations have the same per-player storage. The kind
 // selects the collection and the modifier argument used by the virtual methods.
 struct ResolutionTarget {
-    TargetKind kind;
-    std::array<std::vector<Int>, 64> possible{};
-    Slots chosen{};
-    Int final_target = 0;
+    Simulation::Congress::TargetKind kind;
+    std::array<std::vector<Simulation::Congress::Int>, 64> possible{};
+    Simulation::Congress::Slots chosen{};
+    Simulation::Congress::Int final_target = 0;
 
     void FindResolutionOptions(const Manager&);
-    [[nodiscard]] const std::vector<Int>& GetPossibleResolutionTargetsFor(Int player) const;
-    void GetPossibleResolutionTargetHashesFor(const Manager&, Int player, std::vector<Hash>&) const;
-    void SetPossibleResolutionTargetsByHashFor(const Manager&, Int player, std::span<const Hash>);
-    void SubmitTarget(Int player, Int index);
+    [[nodiscard]] const std::vector<Simulation::Congress::Int>& GetPossibleResolutionTargetsFor(Simulation::Congress::Int player) const;
+    void GetPossibleResolutionTargetHashesFor(const Manager&, Simulation::Congress::Int player, std::vector<Simulation::Congress::Hash>&) const;
+    void SetPossibleResolutionTargetsByHashFor(const Manager&, Simulation::Congress::Int player, std::span<const Simulation::Congress::Hash>);
+    void SubmitTarget(Simulation::Congress::Int player, Simulation::Congress::Int index);
     // The requested overload can differ from the live target's concrete kind.
-    void SubmitTarget(const Manager&, Int player, TargetKind requested, Int value);
-    [[nodiscard]] const std::vector<Int>& GetPossibleResolutionTargetsFor(
-        Int player, TargetKind requested) const;
-    void SubmitTargetFallback(Int player, TargetKind, Hash value);
-    [[nodiscard]] const std::vector<Int>& EmptyTargets(TargetKind) const;
-    void SetPlayerChoiceToDefault(Int player);
-    void SetFinalTarget(Hash index);
-    [[nodiscard]] Hash GetFinalTargetIndex() const;
-    [[nodiscard]] Hash GetChosenTargetIndices(const Manager&, Slots&) const;
+    void SubmitTarget(const Manager&, Simulation::Congress::Int player, Simulation::Congress::TargetKind requested, Simulation::Congress::Int value);
+    [[nodiscard]] const std::vector<Simulation::Congress::Int>& GetPossibleResolutionTargetsFor(
+        Simulation::Congress::Int player, Simulation::Congress::TargetKind requested) const;
+    void SubmitTargetFallback(Simulation::Congress::Int player, Simulation::Congress::TargetKind, Simulation::Congress::Hash value);
+    [[nodiscard]] const std::vector<Simulation::Congress::Int>& EmptyTargets(Simulation::Congress::TargetKind) const;
+    void SetPlayerChoiceToDefault(Simulation::Congress::Int player);
+    void SetFinalTarget(Simulation::Congress::Hash index);
+    [[nodiscard]] Simulation::Congress::Hash GetFinalTargetIndex() const;
+    [[nodiscard]] Simulation::Congress::Hash GetChosenTargetIndices(const Manager&, Simulation::Congress::Slots&) const;
     [[nodiscard]] const char* GetResolutionTypeString() const;
     [[nodiscard]] std::string GetTargetTypeString(const Manager&) const;
 
@@ -290,6 +314,10 @@ public:
     // XP2 declaration 0x2c61860
     static void Construct();
 };
+
+} // namespace GameCore::Congress
+
+namespace Simulation::Congress {
 
 // Inputs to the optional stock expansion script processors. Hash sets represent
 // matching database rows. Dynamic availability and policy checks run per voter.
@@ -308,45 +336,49 @@ struct StockValidation {
     std::function<bool(Int player, Hash policy)> unlocked, obsolete;
     std::function<bool(Int index)> available_class;
 
-    [[nodiscard]] std::vector<Hash> CanUseResolutions(const Manager&, std::span<const Hash>) const;
+    [[nodiscard]] std::vector<Hash> CanUseResolutions(const GameCore::Congress::Manager&, std::span<const Hash>) const;
     [[nodiscard]] std::optional<std::vector<Hash>> Validate(
-        const Manager&, const ResolutionDefinition&, Int player, const std::vector<Hash>&) const;
+        const GameCore::Congress::Manager&, const GameCore::Definition::Resolution&, Int player, const std::vector<Hash>&) const;
 private:
     mutable std::map<std::string, std::vector<Hash>> cache;
 };
 
+}
+
+namespace GameCore::Congress {
+
 struct Resolution {
-    Int type, winner = -1;
-    Slots options{}, votes{};
+    Simulation::Congress::Int type, winner = -1;
+    Simulation::Congress::Slots options{}, votes{};
     std::shared_ptr<ResolutionTarget> target;
-    TargetKind definition_kind = TargetKind::unspecified;
+    Simulation::Congress::TargetKind definition_kind = Simulation::Congress::TargetKind::unspecified;
 
     Resolution();
     Resolution(const Resolution&);
     Resolution(Resolution&&) noexcept;
     Resolution& operator=(const Resolution&) = default;
     Resolution& operator=(Resolution&&) noexcept = default;
-    explicit Resolution(Int type, TargetKind = TargetKind::player);
-    void InitializeTarget(TargetKind kind = TargetKind::unspecified);
-    [[nodiscard]] Int GetResolutionType() const;
-    [[nodiscard]] bool MatchesType(Int index) const;
-    void GetResolutionTargets(Int player, TargetKind, std::vector<Int>& result) const;
-    void SubmitTargetAndOption(const Manager&, Int player, TargetKind, Int value, Int option);
-    [[nodiscard]] Int GetWinningPlayer() const;
+    explicit Resolution(Simulation::Congress::Int type, Simulation::Congress::TargetKind = Simulation::Congress::TargetKind::player);
+    void InitializeTarget(Simulation::Congress::TargetKind kind = Simulation::Congress::TargetKind::unspecified);
+    [[nodiscard]] Simulation::Congress::Int GetResolutionType() const;
+    [[nodiscard]] bool MatchesType(Simulation::Congress::Int index) const;
+    void GetResolutionTargets(Simulation::Congress::Int player, Simulation::Congress::TargetKind, std::vector<Simulation::Congress::Int>& result) const;
+    void SubmitTargetAndOption(const Manager&, Simulation::Congress::Int player, Simulation::Congress::TargetKind, Simulation::Congress::Int value, Simulation::Congress::Int option);
+    [[nodiscard]] Simulation::Congress::Int GetWinningPlayer() const;
     [[nodiscard]] const char* GetResolutionTypeString() const;
     [[nodiscard]] std::string GetTargetTypeString(const Manager&) const;
-    [[nodiscard]] bool IsBiddingAllowed(Hash segment) const;
+    [[nodiscard]] bool IsBiddingAllowed(Simulation::Congress::Hash segment) const;
     void Copy(const Resolution&);
     void Reset(bool inactive);
-    [[nodiscard]] bool IsVotingAllowed(Hash segment) const;
-    [[nodiscard]] Int GetPlayerVotes(Int player) const;
-    bool SetPlayerVotes(Int player, Int amount);
-    [[nodiscard]] Int GetTotalVotes() const;
-    [[nodiscard]] Int GetSelectedOption() const;
-    [[nodiscard]] Int GetSelectedOption(Int player) const;
-    [[nodiscard]] bool DidPlayerChooseWinningTarget(Int player) const;
-    void FindResolutionOptions(const Manager&, const ResolutionDefinition&);
-    Int CalculateWinningPlayer(const Manager&);
+    [[nodiscard]] bool IsVotingAllowed(Simulation::Congress::Hash segment) const;
+    [[nodiscard]] Simulation::Congress::Int GetPlayerVotes(Simulation::Congress::Int player) const;
+    bool SetPlayerVotes(Simulation::Congress::Int player, Simulation::Congress::Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetTotalVotes() const;
+    [[nodiscard]] Simulation::Congress::Int GetSelectedOption() const;
+    [[nodiscard]] Simulation::Congress::Int GetSelectedOption(Simulation::Congress::Int player) const;
+    [[nodiscard]] bool DidPlayerChooseWinningTarget(Simulation::Congress::Int player) const;
+    void FindResolutionOptions(const Manager&, const GameCore::Definition::Resolution&);
+    Simulation::Congress::Int CalculateWinningPlayer(const Manager&);
 
 public:
     // XP2 declaration 0x280cdc0
@@ -375,18 +407,18 @@ public:
 };
 
 struct Policy {
-    Int target = -1, applied_turn = -1, passed = -1;
-    Slots votes{};
+    Simulation::Congress::Int target = -1, applied_turn = -1, passed = -1;
+    Simulation::Congress::Slots votes{};
 
     Policy();
     virtual ~Policy() = default;
-    [[nodiscard]] Int GetTarget() const;
-    [[nodiscard]] virtual Int GetPolicyType() const;
-    [[nodiscard]] virtual bool IsVotingAllowed(Hash segment) const;
-    [[nodiscard]] bool IsNew(Int turn) const;
-    [[nodiscard]] bool HasPlayerInteractedWith(Int player, Hash segment) const;
-    [[nodiscard]] Int GetPlayerVotes(Int player) const;
-    bool SetPlayerVotes(Int player, Int amount);
+    [[nodiscard]] Simulation::Congress::Int GetTarget() const;
+    [[nodiscard]] virtual Simulation::Congress::Int GetPolicyType() const;
+    [[nodiscard]] virtual bool IsVotingAllowed(Simulation::Congress::Hash segment) const;
+    [[nodiscard]] bool IsNew(Simulation::Congress::Int turn) const;
+    [[nodiscard]] bool HasPlayerInteractedWith(Simulation::Congress::Int player, Simulation::Congress::Hash segment) const;
+    [[nodiscard]] Simulation::Congress::Int GetPlayerVotes(Simulation::Congress::Int player) const;
+    bool SetPlayerVotes(Simulation::Congress::Int player, Simulation::Congress::Int amount);
 
 public:
     // XP2 declaration 0x2c4ff30
@@ -396,23 +428,23 @@ public:
 };
 
 struct Discussion : Policy {
-    Int proposer = -1, type = -1;
-    std::vector<Int> choices{};
+    Simulation::Congress::Int proposer = -1, type = -1;
+    std::vector<Simulation::Congress::Int> choices{};
 
     Discussion();
     Discussion(const Discussion&);
     Discussion(Discussion&&) noexcept;
     Discussion& operator=(const Discussion&) = default;
     Discussion& operator=(Discussion&&) noexcept = default;
-    Discussion(Int target, Int proposer);
+    Discussion(Simulation::Congress::Int target, Simulation::Congress::Int proposer);
     // Convenience for fixtures with a prepopulated ballot.
-    Discussion(Int target, Int proposer, Int type, std::vector<Int> options = {},
-               Int applied = -1, Int passed = -1);
-    [[nodiscard]] Int GetPolicyType() const override;
-    [[nodiscard]] bool IsVotingAllowed(Hash segment) const override;
-    [[nodiscard]] Int GetDiscussionType() const;
-    [[nodiscard]] Int GetRequestingPlayer() const;
-    [[nodiscard]] bool IsDiscussionAvailable(Int type) const;
+    Discussion(Simulation::Congress::Int target, Simulation::Congress::Int proposer, Simulation::Congress::Int type, std::vector<Simulation::Congress::Int> options = {},
+               Simulation::Congress::Int applied = -1, Simulation::Congress::Int passed = -1);
+    [[nodiscard]] Simulation::Congress::Int GetPolicyType() const override;
+    [[nodiscard]] bool IsVotingAllowed(Simulation::Congress::Hash segment) const override;
+    [[nodiscard]] Simulation::Congress::Int GetDiscussionType() const;
+    [[nodiscard]] Simulation::Congress::Int GetRequestingPlayer() const;
+    [[nodiscard]] bool IsDiscussionAvailable(Simulation::Congress::Int type) const;
 
 public:
     // XP2 declaration 0x2c4e4d0
@@ -423,62 +455,70 @@ public:
     void LogOptionsChosen(GameCore::Interfaces::ILogFile1 *, GameCore::PlayerTypes, int, int);
 };
 
+} // namespace GameCore::Congress
+
+namespace Simulation::Congress {
+
 struct DiscussionDefinition {
     Int id;
     Hash hash;
     Int emergency = -1;
 };
 
-struct Emergency {
-    Int target = -1, type = -1;
-    Int start = -1, end = -1;
+}
+
+namespace GameCore::Emergency {
+
+struct Instance {
+    Simulation::Congress::Int target = -1, type = -1;
+    Simulation::Congress::Int start = -1, end = -1;
     bool complete = false, expired = false;
-    std::vector<Int> members{};
-    std::optional<Int> adjusted_duration{};
+    std::vector<Simulation::Congress::Int> members{};
+    std::optional<Simulation::Congress::Int> adjusted_duration{};
     std::optional<bool> hostile{};
     bool failed = false;
     std::vector<bool> examined{}, goals{};
-    Int data_type = -1;
-    std::vector<Hash> data{};
-    Slots scores{};
+    Simulation::Congress::Int data_type = -1;
+    std::vector<Simulation::Congress::Hash> data{};
+    Simulation::Congress::Slots scores{};
     std::vector<std::string> strings{};
 
-    Emergency();
-    Emergency(const Emergency&);
-    Emergency& operator=(const Emergency&) = default;
-    Emergency(Int target, Int type, Int start = -1, Int end = -1, bool complete = false,
-              bool expired = false, std::vector<Int> members = {}, std::optional<Int> duration = {});
-    [[nodiscard]] Hash GetNumGoals() const;
-    [[nodiscard]] std::span<const Hash>::iterator GetDataEnd() const;
-    [[nodiscard]] Int GetTarget() const;
+    Instance();
+    Instance(const Instance&);
+    Instance& operator=(const Instance&) = default;
+    Instance(Simulation::Congress::Int target, Simulation::Congress::Int type, Simulation::Congress::Int start = -1, Simulation::Congress::Int end = -1, bool complete = false,
+              bool expired = false, std::vector<Simulation::Congress::Int> members = {}, std::optional<Simulation::Congress::Int> duration = {});
+    [[nodiscard]] Simulation::Congress::Hash GetNumGoals() const;
+    [[nodiscard]] std::span<const Simulation::Congress::Hash>::iterator GetDataEnd() const;
+    [[nodiscard]] Simulation::Congress::Int GetTarget() const;
     [[nodiscard]] bool IsComplete() const;
-    [[nodiscard]] Int GetType() const;
-    [[nodiscard]] std::vector<Int>::const_iterator GetMemberPlayersEnd() const;
-    [[nodiscard]] std::string GetStringData(Hash index) const;
-    [[nodiscard]] std::vector<Int>::const_iterator GetMemberPlayers() const;
-    [[nodiscard]] Int GetStartingTurn() const;
+    [[nodiscard]] Simulation::Congress::Int GetType() const;
+    [[nodiscard]] std::vector<Simulation::Congress::Int>::const_iterator GetMemberPlayersEnd() const;
+    [[nodiscard]] std::string GetStringData(Simulation::Congress::Hash index) const;
+    [[nodiscard]] std::vector<Simulation::Congress::Int>::const_iterator GetMemberPlayers() const;
+    [[nodiscard]] Simulation::Congress::Int GetStartingTurn() const;
     [[nodiscard]] bool IsExpired() const;
-    [[nodiscard]] Int GetEndingTurn() const;
-    using ScoreEntry = std::pair<Int, Int>;
+    [[nodiscard]] Simulation::Congress::Int GetEndingTurn() const;
+    using ScoreEntry = std::pair<Simulation::Congress::Int, Simulation::Congress::Int>;
     [[nodiscard]] static bool HigherTopScore(ScoreEntry a, ScoreEntry b);
     [[nodiscard]] static bool HigherBottomScore(ScoreEntry a, ScoreEntry b);
-    [[nodiscard]] std::span<const Hash> GetData(Int kind) const;
-    [[nodiscard]] Hash GetNumMembers() const;
-    [[nodiscard]] bool ContainsPlayerID(Int player) const;
-    [[nodiscard]] bool HasPlayerExamined(Int player) const;
-    void SetPlayerExamined(Int player, bool value);
+    [[nodiscard]] std::span<const Simulation::Congress::Hash> GetData(Simulation::Congress::Int kind) const;
+    [[nodiscard]] Simulation::Congress::Hash GetNumMembers() const;
+    [[nodiscard]] bool ContainsPlayerID(Simulation::Congress::Int player) const;
+    [[nodiscard]] bool HasPlayerExamined(Simulation::Congress::Int player) const;
+    void SetPlayerExamined(Simulation::Congress::Int player, bool value);
     [[nodiscard]] bool IsGoalCompleted() const;
     [[nodiscard]] bool IsActive() const;
-    [[nodiscard]] Int GetTurnsRemaining(Int turn) const;
-    [[nodiscard]] Int GetPlayerScore(Int player) const;
-    [[nodiscard]] bool IsPlayerInFirstPlace(Int player) const;
-    [[nodiscard]] bool IsPlayerInTopScoreBracket(Int player) const;
-    [[nodiscard]] bool IsPlayerInBottomScoreBracket(Int player) const;
-    [[nodiscard]] Int GetPlayerTier(Int player) const;
+    [[nodiscard]] Simulation::Congress::Int GetTurnsRemaining(Simulation::Congress::Int turn) const;
+    [[nodiscard]] Simulation::Congress::Int GetPlayerScore(Simulation::Congress::Int player) const;
+    [[nodiscard]] bool IsPlayerInFirstPlace(Simulation::Congress::Int player) const;
+    [[nodiscard]] bool IsPlayerInTopScoreBracket(Simulation::Congress::Int player) const;
+    [[nodiscard]] bool IsPlayerInBottomScoreBracket(Simulation::Congress::Int player) const;
+    [[nodiscard]] Simulation::Congress::Int GetPlayerTier(Simulation::Congress::Int player) const;
 
 public:
-    std::vector<Int>::const_iterator begin() const;
-    std::vector<Int>::const_iterator End() const;
+    std::vector<Simulation::Congress::Int>::const_iterator begin() const;
+    std::vector<Simulation::Congress::Int>::const_iterator End() const;
     // XP2 declaration 0x272ecf0
     bool GetStatus(unsigned int uIndex) const;
     // XP2 declaration 0x2938ee0
@@ -487,130 +527,138 @@ public:
     GameCore::Emergency::Instance & Assign(const GameCore::Emergency::Instance &);
 };
 
+} // namespace GameCore::Emergency
+
+namespace Simulation::Congress {
+
 // Shared with the emergency manager. Expired entries retain their history
 // when a new emergency starts for the same target and type.
 struct EmergencyStore {
-    std::list<Emergency> entries{}, evaluating{};
+    std::list<GameCore::Emergency::Instance> entries{}, evaluating{};
 
     using Key = std::tuple<Int, Int, Int>;
-    [[nodiscard]] const Emergency* GetEmergency(Int target, Int type) const;
-    [[nodiscard]] const Emergency* GetEmergency(Int target, Int type, Int start) const;
-    [[nodiscard]] const Emergency* GetEmergency(Key key) const;
-    Emergency* EditEmergency(Int target, Int type);
-    Emergency* EditEmergency(Int target, Int type, Int start);
-    Emergency* EditEmergency(Key key);
-    void EditPlayersEmergencies(std::vector<Emergency*>& result, Int player);
-    void GetPlayersEmergencies(std::vector<const Emergency*>& result, Int player) const;
-    [[nodiscard]] std::vector<const Emergency*> GetPlayersEmergencies(Int player, Int type) const;
-    [[nodiscard]] std::vector<const Emergency*> GetPlayersCompletedEmergencies(Int player, Int type) const;
-    void GetCurrentEmergencies(std::vector<const Emergency*>& result, Int turn) const;
-    void GetPendingEmergencies(std::vector<const Emergency*>& result, Int turn) const;
-    Emergency& operator[](std::pair<Int, Int> key);
+    [[nodiscard]] const GameCore::Emergency::Instance* GetEmergency(Int target, Int type) const;
+    [[nodiscard]] const GameCore::Emergency::Instance* GetEmergency(Int target, Int type, Int start) const;
+    [[nodiscard]] const GameCore::Emergency::Instance* GetEmergency(Key key) const;
+    GameCore::Emergency::Instance* EditEmergency(Int target, Int type);
+    GameCore::Emergency::Instance* EditEmergency(Int target, Int type, Int start);
+    GameCore::Emergency::Instance* EditEmergency(Key key);
+    void EditPlayersEmergencies(std::vector<GameCore::Emergency::Instance*>& result, Int player);
+    void GetPlayersEmergencies(std::vector<const GameCore::Emergency::Instance*>& result, Int player) const;
+    [[nodiscard]] std::vector<const GameCore::Emergency::Instance*> GetPlayersEmergencies(Int player, Int type) const;
+    [[nodiscard]] std::vector<const GameCore::Emergency::Instance*> GetPlayersCompletedEmergencies(Int player, Int type) const;
+    void GetCurrentEmergencies(std::vector<const GameCore::Emergency::Instance*>& result, Int turn) const;
+    void GetPendingEmergencies(std::vector<const GameCore::Emergency::Instance*>& result, Int turn) const;
+    GameCore::Emergency::Instance& operator[](std::pair<Int, Int> key);
 };
 
 enum class Signal { regular_start, regular_ready, special_start, special_ready, special_event,
                     closed, notify_results, remove_effects, resolved, apply_resolution };
 
+}
+
+namespace GameCore::Congress {
+
 struct Manager {
     Manager();
-    static const Manager* Get(const components::Game&);
-    [[nodiscard]] const ResolutionDefinition* At(Hash index) const;
-    [[nodiscard]] Hash size() const;
-    [[nodiscard]] Hash GetCount() const;
+    static const Manager* Get(const Simulation::Components::Game&);
+    [[nodiscard]] const GameCore::Definition::Resolution* At(Simulation::Congress::Hash index) const;
+    [[nodiscard]] Simulation::Congress::Hash size() const;
+    [[nodiscard]] Simulation::Congress::Hash GetCount() const;
 
     std::uint64_t archive_id = 0x55ffff;
-    Int accumulate_start_votes = 0, established_turns = 0;
-    Rules rules{};
+    Simulation::Congress::Int accumulate_start_votes = 0, established_turns = 0;
+    Simulation::Congress::Rules rules{};
     bool has_player_manager = true;
-    std::map<Int, Player> players;
-    std::vector<Int> alive_majors;
-    std::vector<Minor> alive_influence;
-    Int average_last_co2 = 0;
-    const climate::Manager* climate = nullptr;
-    const trade::Manager* routes = nullptr;
-    const diplomacy::DiplomaticRelations* relations = nullptr;
-    Int favor_per_partner = 0;
-    Hash segment = 0;
-    Int current_turn = 0, chronology = 0, last_regular = -1, last_special = -1;
-    std::vector<ResolutionDefinition> definitions;
+    std::map<Simulation::Congress::Int, GameCore::Player::Congress> players;
+    std::vector<Simulation::Congress::Int> alive_majors;
+    std::vector<Simulation::Congress::Minor> alive_influence;
+    Simulation::Congress::Int average_last_co2 = 0;
+    const GameCore::Game::Climate::Manager* climate = nullptr;
+    const GameCore::Trade::Manager* routes = nullptr;
+    const GameCore::Game::DiplomaticRelations* relations = nullptr;
+    Simulation::Congress::Int favor_per_partner = 0;
+    Simulation::Congress::Hash segment = 0;
+    Simulation::Congress::Int current_turn = 0, chronology = 0, last_regular = -1, last_special = -1;
+    std::vector<GameCore::Definition::Resolution> definitions;
     // Dense collection indices are positions in each ordered definition vector.
-    std::map<TargetKind, std::vector<TargetDefinition>> target_definitions;
-    std::vector<Int> religions; // Live religion indices, in founding order.
+    std::map<Simulation::Congress::TargetKind, std::vector<Simulation::Congress::TargetDefinition>> target_definitions;
+    std::vector<Simulation::Congress::Int> religions; // Live religion indices, in founding order.
     std::vector<Resolution> resolutions;
     std::vector<Resolution> resolutions_for_injection;
-    std::map<Int, Resolution> history;
-    std::vector<DiscussionDefinition> discussion_definitions;
+    std::map<Simulation::Congress::Int, Resolution> history;
+    std::vector<Simulation::Congress::DiscussionDefinition> discussion_definitions;
     std::vector<Discussion> discussions;
-    EmergencyStore emergencies{};
-    emergency::Manager* emergency_manager = nullptr; // Borrowed while the manager is attached.
+    Simulation::Congress::EmergencyStore emergencies{};
+    GameCore::Emergency::Manager* emergency_manager = nullptr; // Borrowed while the manager is attached.
 
-    std::optional<StockValidation> stock_validation{};
+    std::optional<Simulation::Congress::StockValidation> stock_validation{};
     // nullopt models a failed processor call. A successful empty result removes every entry.
-    std::function<std::optional<std::vector<Hash>>(const std::vector<Hash>&)> validate_resolutions;
-    std::function<std::optional<std::vector<Hash>>(const ResolutionDefinition&, Int player,
-                                                  const std::vector<Hash>&)> validate_targets;
-    std::function<void(Signal, Int)> signal;
-    std::function<void(Int target, Int type)> prepare_emergency;
-    std::function<void(Int player, Int target, Int type)> reject_emergency;
+    std::function<std::optional<std::vector<Simulation::Congress::Hash>>(const std::vector<Simulation::Congress::Hash>&)> validate_resolutions;
+    std::function<std::optional<std::vector<Simulation::Congress::Hash>>(const GameCore::Definition::Resolution&, Simulation::Congress::Int player,
+                                                  const std::vector<Simulation::Congress::Hash>&)> validate_targets;
+    std::function<void(Simulation::Congress::Signal, Simulation::Congress::Int)> signal;
+    std::function<void(Simulation::Congress::Int target, Simulation::Congress::Int type)> prepare_emergency;
+    std::function<void(Simulation::Congress::Int player, Simulation::Congress::Int target, Simulation::Congress::Int type)> reject_emergency;
     std::function<void(const std::string& modifier, const char* key, const std::string& value,
                        bool)> attach_modifier;
     std::function<void()> destroy_congress_object;
 
-    std::function<void(Int player, Hash event)> report{};
-    std::function<void(Int player, Hash notification)> notify{};
+    std::function<void(Simulation::Congress::Int player, Simulation::Congress::Hash event)> report{};
+    std::function<void(Simulation::Congress::Int player, Simulation::Congress::Hash notification)> notify{};
 
     // Keep the manager and its world at stable addresses until Uninitialize.
-    void Initialize(world::Congress*);
+    void Initialize(Simulation::World::Congress*);
     void Uninitialize();
     void Reset();
-    [[nodiscard]] const world::Congress* GetParent() const;
-    [[nodiscard]] world::Congress* EditParent();
-    void OnPlayerTurnStarted(Int player, const world::Congress&);
-    [[nodiscard]] Int GetLastSpecialCongressTurn() const;
-    [[nodiscard]] Int CalculateSuzerainFavor(Int player) const;
-    [[nodiscard]] Int CalculateGrievancesFavor(Int player) const;
-    [[nodiscard]] Int CalculateCO2Favor(Int player) const;
-    [[nodiscard]] Int CalculateOriginalCapitalFavor(Int player) const;
+    [[nodiscard]] const Simulation::World::Congress* GetParent() const;
+    [[nodiscard]] Simulation::World::Congress* EditParent();
+    void OnPlayerTurnStarted(Simulation::Congress::Int player, const Simulation::World::Congress&);
+    [[nodiscard]] Simulation::Congress::Int GetLastSpecialCongressTurn() const;
+    [[nodiscard]] Simulation::Congress::Int CalculateSuzerainFavor(Simulation::Congress::Int player) const;
+    [[nodiscard]] Simulation::Congress::Int CalculateGrievancesFavor(Simulation::Congress::Int player) const;
+    [[nodiscard]] Simulation::Congress::Int CalculateCO2Favor(Simulation::Congress::Int player) const;
+    [[nodiscard]] Simulation::Congress::Int CalculateOriginalCapitalFavor(Simulation::Congress::Int player) const;
     void StoreFavorEnteringCongress();
     [[nodiscard]] bool GetWorldCongressHasDiscussions() const;
-    [[nodiscard]] bool CanCallSpecialSession(const world::Congress&) const;
-    [[nodiscard]] Int GetLastCongressTurn() const;
-    [[nodiscard]] Int GetTurnsUntilNextNormalSession(const world::Congress&) const;
+    [[nodiscard]] bool CanCallSpecialSession(const Simulation::World::Congress&) const;
+    [[nodiscard]] Simulation::Congress::Int GetLastCongressTurn() const;
+    [[nodiscard]] Simulation::Congress::Int GetTurnsUntilNextNormalSession(const Simulation::World::Congress&) const;
     [[nodiscard]] bool IsInSession() const;
-    void OnNewPhaseStarted(Int previous, Random& gameplay);
+    void OnNewPhaseStarted(Simulation::Congress::Int previous, GameCore::Random& gameplay);
     void OnPhaseEnded();
-    void FindDiscussionInjections(Random&);
+    void FindDiscussionInjections(GameCore::Random&);
     void FindResolutionOptions();
-    [[nodiscard]] Hash GetTargetHash(TargetKind, Int value) const;
-    [[nodiscard]] const ResolutionDefinition* FindResolutionDefinition(Hash value) const;
-    [[nodiscard]] Int GetResolutionIndex(Int value) const;
-    [[nodiscard]] const Resolution* FindResolution(Int type) const;
-    [[nodiscard]] const Resolution* FindOldResolution(Int type) const;
-    [[nodiscard]] const char* GetResolutionTypeString(Int type) const;
+    [[nodiscard]] Simulation::Congress::Hash GetTargetHash(Simulation::Congress::TargetKind, Simulation::Congress::Int value) const;
+    [[nodiscard]] const GameCore::Definition::Resolution* FindResolutionDefinition(Simulation::Congress::Hash value) const;
+    [[nodiscard]] Simulation::Congress::Int GetResolutionIndex(Simulation::Congress::Int value) const;
+    [[nodiscard]] const Resolution* FindResolution(Simulation::Congress::Int type) const;
+    [[nodiscard]] const Resolution* FindOldResolution(Simulation::Congress::Int type) const;
+    [[nodiscard]] const char* GetResolutionTypeString(Simulation::Congress::Int type) const;
     bool GetActiveDiscussions(std::vector<const Discussion*>& result) const;
-    void GetItemsFromLastSession(std::vector<const Discussion*>&, std::vector<Int>&) const;
+    void GetItemsFromLastSession(std::vector<const Discussion*>&, std::vector<Simulation::Congress::Int>&) const;
     void RemoveEffects();
 
-    bool GetResolutionsToVoteOn(std::vector<Int>& result, Int player) const;
-    bool GetResolutionsToDecideOn(std::vector<Int>& result, Int player) const;
-    bool GetActiveResolutions(std::vector<Int>& result) const;
-    void GetPossibleResolutionTargets(Int player, Int resolution, TargetKind, std::vector<Int>& result) const;
-    bool SubmitResolutionDecision(Int player, Int resolution, TargetKind, Int value, Int option);
-    bool SubmitResolutionDecisionFromUi(Int player, Int resolution, TargetKind, Int selection, Int option);
-    bool SubmitResolutionVotes(Int player, Int resolution, Int votes);
+    bool GetResolutionsToVoteOn(std::vector<Simulation::Congress::Int>& result, Simulation::Congress::Int player) const;
+    bool GetResolutionsToDecideOn(std::vector<Simulation::Congress::Int>& result, Simulation::Congress::Int player) const;
+    bool GetActiveResolutions(std::vector<Simulation::Congress::Int>& result) const;
+    void GetPossibleResolutionTargets(Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::TargetKind, std::vector<Simulation::Congress::Int>& result) const;
+    bool SubmitResolutionDecision(Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::TargetKind, Simulation::Congress::Int value, Simulation::Congress::Int option);
+    bool SubmitResolutionDecisionFromUi(Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::TargetKind, Simulation::Congress::Int selection, Simulation::Congress::Int option);
+    bool SubmitResolutionVotes(Simulation::Congress::Int player, Simulation::Congress::Int resolution, Simulation::Congress::Int votes);
     [[nodiscard]] Policy* EditPolicy(const Policy&);
-    bool SubmitVotes(Int player, const Policy&, Int votes);
-    bool SubmitDiscussionDecision(Int player, Int target, Int discussion, const world::Congress&);
-    [[nodiscard]] const Discussion* FindDiscussion(Int player, Int target) const;
-    [[nodiscard]] const Emergency* DiscussionToEmergency(const Discussion&) const;
-    [[nodiscard]] const Emergency* DiscussionToEmergency(Int type, Int target) const;
-    [[nodiscard]] Emergency* EditDiscussionToEmergency(const Discussion&);
+    bool SubmitVotes(Simulation::Congress::Int player, const Policy&, Simulation::Congress::Int votes);
+    bool SubmitDiscussionDecision(Simulation::Congress::Int player, Simulation::Congress::Int target, Simulation::Congress::Int discussion, const Simulation::World::Congress&);
+    [[nodiscard]] const Discussion* FindDiscussion(Simulation::Congress::Int player, Simulation::Congress::Int target) const;
+    [[nodiscard]] const GameCore::Emergency::Instance* DiscussionToEmergency(const Discussion&) const;
+    [[nodiscard]] const GameCore::Emergency::Instance* DiscussionToEmergency(Simulation::Congress::Int type, Simulation::Congress::Int target) const;
+    [[nodiscard]] GameCore::Emergency::Instance* EditDiscussionToEmergency(const Discussion&);
     void FilterDiscussionOptions();
-    void FindDiscussionOptions(Int player, Int target, std::vector<Hash>& result) const;
-    bool GetDiscussionsToDecideOn(std::vector<Hash>& types, std::vector<Int>& targets,
-                                  std::vector<Hash>& reasons, Int player, const world::Congress&) const;
+    void FindDiscussionOptions(Simulation::Congress::Int player, Simulation::Congress::Int target, std::vector<Simulation::Congress::Hash>& result) const;
+    bool GetDiscussionsToDecideOn(std::vector<Simulation::Congress::Hash>& types, std::vector<Simulation::Congress::Int>& targets,
+                                  std::vector<Simulation::Congress::Hash>& reasons, Simulation::Congress::Int player, const Simulation::World::Congress&) const;
     bool GetDiscussionsToVoteOn(std::vector<const Discussion*>& result,
-                                std::vector<Hash>& reasons, Int player) const;
+                                std::vector<Simulation::Congress::Hash>& reasons, Simulation::Congress::Int player) const;
     void GetDiscussionsToApplyThisTurn(std::vector<Discussion*>& result);
     void ApplyDiscussion(Discussion&);
     void ApplyResolution(const Resolution&);
@@ -618,7 +666,7 @@ struct Manager {
     void RefundVotes(const Resolution&);
 
 private:
-    world::Congress* parent = nullptr;
+    Simulation::World::Congress* parent = nullptr;
 
 public:
     // XP2 declaration 0x2c49d80
@@ -634,6 +682,10 @@ public:
     void GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
 };
 
-Int RemoveAtRandom(std::vector<Int>& pool, Random& gameplay);
+} // namespace GameCore::Congress
 
-} // namespace c6::congress
+namespace Simulation::Congress {
+
+Int RemoveAtRandom(std::vector<Int>& pool, GameCore::Random& gameplay);
+
+} // namespace Simulation::Congress

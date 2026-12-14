@@ -22,7 +22,7 @@ public:
     int CalcFavorPerTurnFromTradePartners() const;
     int GetLandRangeRefuel() const;
     int GetWaterRangeRefuel() const;
-    c6::FixedPointT<8> GetInternationalYieldModifier(GameCore::YieldTypes eYield) const;
+    FixedPointT<8> GetInternationalYieldModifier(GameCore::YieldTypes eYield) const;
 private:
     GameCore::Cache::Player::Instance * m_pkPlayer;  // 0x0
     GameCore::PlayerTrade::Reflection::Variants1 m_Variants;  // 0x8

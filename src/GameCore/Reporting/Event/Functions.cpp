@@ -72,12 +72,12 @@ void AddIDs(const Player::ComponentID& first, const Player::ComponentID& second,
 }
 
 // Linux XP2 RVA 0x2d493f0
-void AddLocation(const c6::PlotCoord& plot, unsigned key, Data::TypedVariantMap& map) {
+void AddLocation(const Simulation::PlotCoord& plot, unsigned key, Data::TypedVariantMap& map) {
     map.SetOwnedBuffer(key, Data::VariantValueType::dvt_None, &plot, sizeof(plot), 1);
 }
 
 // Linux XP2 RVA 0x2d49410
-void AddLocation(const c6::PlotCoord& plot, Data::TypedVariantMap& map) {
+void AddLocation(const Simulation::PlotCoord& plot, Data::TypedVariantMap& map) {
     AddLocation(plot, 0x8c468e3c, map);
 }
 
@@ -147,12 +147,12 @@ int Send(Type type, const Player::ComponentID& id, float data1) {
 }
 
 // Linux XP2 RVA 0x2d498f0
-int Send(Type type, const Player::ComponentID& id, c6::FixedPointT<8> value) {
+int Send(Type type, const Player::ComponentID& id, FixedPointT<8> value) {
     return Send(type, id, float(value.raw) / 256.0f);
 }
 
 // Linux XP2 RVA 0x2d49920
-int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot) {
+int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& plot) {
     return send_parameters(type, [&](auto& map) {
         AddID(id, map);
         AddLocation(plot, map);
@@ -186,7 +186,7 @@ int Send(Type type, const Player::ComponentID& id, const Player::ComponentID& ot
 }
 
 // Linux XP2 RVA 0x2d49ca0
-int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, int data1, int data2) {
+int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& plot, int data1, int data2) {
     return send_parameters(type, [&](auto& map) {
         AddID(id, map);
         AddLocation(plot, map);
@@ -196,7 +196,7 @@ int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, in
 }
 
 // Linux XP2 RVA 0x2d49d90
-int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, int data1, int data2, int data3) {
+int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& plot, int data1, int data2, int data3) {
     return send_parameters(type, [&](auto& map) {
         AddID(id, map);
         AddLocation(plot, map);
@@ -231,14 +231,14 @@ int Send(Type type, int data1, int data2, int data3) {
 }
 
 // Linux XP2 RVA 0x2d4a120
-int Send(Type type, const c6::PlotCoord& plot) {
+int Send(Type type, const Simulation::PlotCoord& plot) {
     return send_parameters(type, [&](auto& map) {
         AddLocation(plot, map);
     });
 }
 
 // Linux XP2 RVA 0x2d4a1d0
-int Send(Type type, const c6::PlotCoord& plot, int data1) {
+int Send(Type type, const Simulation::PlotCoord& plot, int data1) {
     return send_parameters(type, [&](auto& map) {
         AddLocation(plot, map);
         map.SetVariant(0xd6fcf3e4, data1);
@@ -246,7 +246,7 @@ int Send(Type type, const c6::PlotCoord& plot, int data1) {
 }
 
 // Linux XP2 RVA 0x2d4a2b0
-int Send(Type type, const c6::PlotCoord& plot, int data1, int data2) {
+int Send(Type type, const Simulation::PlotCoord& plot, int data1, int data2) {
     return send_parameters(type, [&](auto& map) {
         AddLocation(plot, map);
         map.SetVariant(0xd6fcf3e4, data1);
@@ -255,7 +255,7 @@ int Send(Type type, const c6::PlotCoord& plot, int data1, int data2) {
 }
 
 // Linux XP2 RVA 0x2d4a3a0
-int Send(Type type, const c6::PlotCoord& plot, int data1, int data2, int data3) {
+int Send(Type type, const Simulation::PlotCoord& plot, int data1, int data2, int data3) {
     return send_parameters(type, [&](auto& map) {
         AddLocation(plot, map);
         map.SetVariant(0xd6fcf3e4, data1);
@@ -279,7 +279,7 @@ int Send(unsigned event, const Data::TypedVariantVectorMap& parameters) {
 }
 
 // Linux XP2 RVA 0x2d4a590
-int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, Localization::String& message) {
+int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& plot, Localization::String& message) {
     /* XP2 assembly
     0x2d4a590: push   rbp
     0x2d4a591: push   r15
@@ -359,7 +359,7 @@ int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, Lo
 }
 
 // Linux XP2 RVA 0x2d4a680
-int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, Localization::String& message, int data1, int data2) {
+int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& plot, Localization::String& message, int data1, int data2) {
     /* XP2 assembly
     0x2d4a680: push   rbp
     0x2d4a681: push   r15
@@ -452,7 +452,7 @@ int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, Lo
 }
 
 // Linux XP2 RVA 0x2d4a7b0
-int Send(Type type, const Player::ComponentID& id, const c6::PlotCoord& plot, Localization::String& message, float data1, float data2) {
+int Send(Type type, const Player::ComponentID& id, const Simulation::PlotCoord& plot, Localization::String& message, float data1, float data2) {
     /* XP2 assembly
     0x2d4a7b0: push   rbp
     0x2d4a7b1: push   r15

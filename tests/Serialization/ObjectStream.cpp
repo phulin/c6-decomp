@@ -20,7 +20,7 @@
 #include <sstream>
 
 namespace {
-namespace col = modifiers::collections;
+namespace col = Modifiers::Collections;
 using Stream = ev::ObjectStream;
 
 std::string words(std::initializer_list<std::uint32_t> values) {
@@ -50,15 +50,15 @@ void component_streams() {
     Streams f;
     f.game.player_to_index[0] = 0;
     f.config.slots[0].team = 4;
-    std::shared_ptr<ev::CongressObject> congress;
+    std::shared_ptr<GameEffects::Objects::Congress> congress;
     f.read(congress, words({1}));
     check(congress == ev::MakeCongressObject(f.objects), "congress pool");
     f.write(congress, words({1}));
-    std::shared_ptr<ev::GameObject> game;
+    std::shared_ptr<GameEffects::Objects::Game> game;
     f.read(game, words({2, 9, 0xfffffff0}));
     check(game == ev::MakeGameObject(f.objects, 9, -16), "game subtype");
     f.write(game, words({2, 9, 0xfffffff0}));
-    std::shared_ptr<ev::TeamObject> team;
+    std::shared_ptr<GameEffects::Objects::Team> team;
     f.game.lists.alive.clear();
     f.read(team, words({1, 4}));
     check(team == ev::MakeObject(f.objects, 4), "ever alive team");
@@ -66,9 +66,9 @@ void component_streams() {
     f.read(team, words({1, 3}));
     check(!team, "unknown team clears destination");
 
-    std::shared_ptr<ev::PlayerObject> player;
-    std::shared_ptr<ev::UnitObject> unit;
-    std::shared_ptr<ev::DistrictObject> district;
+    std::shared_ptr<GameEffects::Objects::Player> player;
+    std::shared_ptr<GameEffects::Objects::Unit> unit;
+    std::shared_ptr<GameEffects::Objects::District> district;
     constexpr unsigned hash = 0x87654321;
     f.read(player, words({2, 0, 3, hash}));
     f.read(unit, words({2, 0, 42, 5, hash}));
@@ -102,7 +102,7 @@ void catalogs() {
     auto a = std::make_unique<Alliance>();
     auto e = std::make_unique<EmergencyAlliance>();
     auto b = std::make_unique<Belief>();
-    auto r = std::make_unique<Religion>();
+    auto r = std::make_unique<GameCore::Definition::Religion>();
     a->m_AllianceTypeHash = 0xa1234567;
     e->m_EmergencyTypeHash = 0xb1234567;
     b->m_BeliefTypeHash = 0xc1234567;
@@ -112,7 +112,7 @@ void catalogs() {
     beliefs.push_back(std::move(b));
     religions.push_back(std::move(r));
 
-    std::shared_ptr<ev::AllianceObject> alliance;
+    std::shared_ptr<GameEffects::Objects::Alliance> alliance;
     f.read(alliance, words({1, 8, 1, 0xa1234567}), alliances);
     check(alliance->GetAlliance() == col::AllianceReference{1, 8, 0}, "normalized alliance");
     f.write(alliance, words({1, 1, 8, 0xa1234567}), alliances);
@@ -120,18 +120,18 @@ void catalogs() {
     check(alliance->GetAlliance().type == -1, "unknown alliance");
     f.write(alliance, words({1, 1, 8, UINT32_MAX}), alliances);
 
-    std::shared_ptr<ev::BeliefObject> belief;
+    std::shared_ptr<GameEffects::Objects::Belief> belief;
     const auto faith = words({1, 0xc1234567, 2, 0xd1234567});
     f.read(belief, faith, beliefs, religions);
     check(belief->GetBelief() == ev::BeliefReference{0, {2, 0}}, "belief and founder");
     f.write(belief, faith, beliefs, religions);
 
-    map::Instance world(f.map, f.b);
-    congress::EmergencyStore store;
-    std::shared_ptr<ev::EmergencyObject> emergency;
+    GameCore::Map::Instance world(f.map, f.b);
+    Congress::EmergencyStore store;
+    std::shared_ptr<GameEffects::Objects::Emergency> emergency;
     const auto event = words({1, 9, 0xb1234567, 85});
-    f.read(emergency, event, emergencies, store, map::CityManager{world});
-    check(emergency->GetEmergency() == congress::EmergencyStore::Key{9, 0, 85}, "emergency without live event");
+    f.read(emergency, event, emergencies, store, GameCore::City::CManager{world});
+    check(emergency->GetEmergency() == Congress::EmergencyStore::Key{9, 0, 85}, "emergency without live event");
     f.write(emergency, event, emergencies);
 }
 
@@ -140,7 +140,7 @@ void snapshots() {
     f.gameplay.Reset(412);
     auto expected = f.gameplay;
     const auto roll = expected.Get(100);
-    std::shared_ptr<ev::ArtifactExtractionObject> extraction;
+    std::shared_ptr<GameEffects::Objects::ArtifactExtraction> extraction;
     f.read(extraction, words({1, 31, 5, 6}));
     check(extraction->GetPlotLocation() == PlotCoord{5, 6} && extraction->GetRandomValue(0) == roll &&
           f.gameplay == expected, "turn before plot, one roll");
@@ -153,7 +153,7 @@ void snapshots() {
     const std::uint32_t types[]{0xaabbccdd, 0x98989898}, sites[]{0xfedcba98};
     Stream::Units units{types};
     Stream::Districts districts{sites};
-    std::shared_ptr<ev::UnitDeathObject> death;
+    std::shared_ptr<GameEffects::Objects::UnitDeath> death;
     const auto bytes = words({1, 1234, types[1], 4, 9, types[0], sites[0], 5, 6, 31});
     f.read(death, bytes, units, districts);
     check(death == ev::MakeObject(f.objects, nullptr, 1234) && death->GetVictimUnitType() == 1 &&
@@ -175,45 +175,45 @@ void snapshots() {
 
 void improvement() {
     Streams f;
-    unit_operations::Improvements rows{f.build};
+    UnitOperations::Improvements rows{f.build};
     f.defs.improvements.resize(1);
     f.defs.improvements[0].hash = 0xf0123456;
-    std::shared_ptr<ev::ImprovementObject> object;
+    std::shared_ptr<GameEffects::Objects::Improvement> object;
     const auto bytes = words({3, unsigned(f.p.index), 0xf0123456, 0x00020007, 0x88776655, 8});
     f.read(object, bytes, rows);
-    const ev::ImprovementReference key({7, 2, 0x88776655}, &f.p, 0, 8);
+    const GameEffects::ImprovementReference key({7, 2, 0x88776655}, &f.p, 0, 8);
     check(object->reference == key && key.plot == f.p.index && key.owner == 8, "explicit city and owner");
     f.write(object, bytes, rows);
     f.read(object, words({3, UINT32_MAX, 0xf0123456, 0x00020007, 0x88776655, 8}), rows);
     check(!object, "missing plot consumes owner and clears");
-    const ev::ImprovementReference missing({-1, 2, UINT32_MAX}, nullptr, 0, 4);
-    f.write(std::make_shared<ev::ImprovementObject>(f.objects, missing),
+    const GameEffects::ImprovementReference missing({-1, 2, UINT32_MAX}, nullptr, 0, 4);
+    f.write(std::make_shared<GameEffects::Objects::Improvement>(f.objects, missing),
             words({3, UINT32_MAX, 0xf0123456, 0x0002ffff, UINT32_MAX, 4}), rows);
 }
 
 void route_streams() {
     Streams f;
-    trade::Manager manager(f.map);
+    GameCore::Trade::Manager manager(f.map);
     col::Roster roster;
-    congress::EmergencyStore store;
-    diplomacy::DiplomaticRelations diplomacy{4};
+    Congress::EmergencyStore store;
+    GameCore::Game::DiplomaticRelations diplomacy{4};
     col::DiplomaticRoster groups{roster, store, diplomacy};
     col::TradeRoster routes{groups, manager};
     ev::BindRouteObjects(f.objects, routes, manager);
-    const trade::CityID from{1, 0x10001}, to{2, 0x20003};
+    const Trade::CityID from{1, 0x10001}, to{2, 0x20003};
     const auto bytes = words({1, 0x20001, from.id, 0x20002, to.id});
-    auto preview = std::static_pointer_cast<ev::PotentialTradeRouteObject>(routes.MakePotentialTradeRouteObject(from, to));
+    auto preview = std::static_pointer_cast<GameEffects::Objects::PotentialTradeRoute>(routes.MakePotentialTradeRouteObject(from, to));
     f.write(preview, bytes);
     manager.CreateTempRoute(from, to, -1);
-    std::shared_ptr<ev::TradeRouteObject> active;
+    std::shared_ptr<GameEffects::Objects::TradeRoute> active;
     f.read(active, bytes, routes);
     check(!active, "preview absent from active store");
-    modifiers::Object restored;
+    Modifiers::Object restored;
     std::istringstream in(bytes + "!");
     f.codec.ReadPotentialTradeRoute(in, restored, routes);
     check(restored && restored == routes.MakeTradeRouteObject(from, to) && restored != preview && in.get() == '!',
           "preview lookup uses active factory");
-    trade::Route route;
+    GameCore::Trade::Route route;
     route.Initialize(4, 12, {}, from, to, 6);
     manager.graph.AddPath(from, to, {0, 1});
     manager.graph.AddRoute(from, to, route);

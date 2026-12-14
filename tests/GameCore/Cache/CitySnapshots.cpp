@@ -12,7 +12,7 @@ namespace {
 using namespace GameCore::Cache;
 using GameCore::PlayerTypes;
 using City::EventStream::Command;
-using Q8 = c6::FixedPointT<8>;
+using Q8 = FixedPointT<8>;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
@@ -38,7 +38,7 @@ void live_buildings() {
         using City::Buildings::Fill;
     };
     Buildings cached(nullptr);
-    c6::CityBuildings source = c6::CityBuildings::Construct();
+    GameCore::City::Buildings source = GameCore::City::Buildings::Construct();
     source.entries = {{-1}, {32767, 2, true}, {-2, 1, true}, {32767}};
     Buildings::Values values;
     Buildings::Fill(&source, values);
@@ -61,14 +61,14 @@ void live_buildings() {
           && cached.GetNumBuildingsAtLocation(32767) == 0, "empty building refresh");
 }
 
-void live_districts(c6::test::ConstructionFixture& f) {
+void live_districts(Simulation::Test::ConstructionFixture& f) {
     auto& city = f.city;
-    std::array<c6::ZoningDefinition, 3> zones{};
+    std::array<Simulation::ZoningDefinition, 3> zones{};
     zones[0].internal = zones[0].requires_population = zones[1].requires_population = true;
-    c6::PlayerDistrictProduction owner{zones, {0, 0, 0}};
-    c6::DistrictProduction roster{owner, f.yields, {}};
-    c6::plot_yield::DistrictState center{0}, campus{1}, free{2};
-    c6::DistrictWork first{center, 12}, second{campus, 32}, third{free, 42};
+    GameCore::Player::Districts owner{zones, {0, 0, 0}};
+    GameCore::City::Districts roster{owner, f.yields, {}};
+    Simulation::PlotYield::DistrictState center{0}, campus{1}, free{2};
+    Simulation::DistrictWork first{center, 12}, second{campus, 32}, third{free, 42};
     roster.districts = {&first, &second, &third};
     roster.extra_districts = 2;
     city.queue.effects.districts = &roster;
@@ -94,16 +94,16 @@ void live_districts(c6::test::ConstructionFixture& f) {
     city.districts.ids.clear();
 }
 
-void live_instance(c6::test::ConstructionFixture& f) {
+void live_instance(Simulation::Test::ConstructionFixture& f) {
     auto& city = f.city;
-    c6::city_transfer::World transfers{f.cities};
+    Simulation::CityTransfer::World transfers{f.cities};
     city.name = std::string(100, 'Q');
     city.identity.original_owner = 3;
     city.identity.owner_before_occupation = 4;
     city.identity.capital = city.identity.occupied = city.original_capital = true;
     city.queue.effects.delayed_death = true;
     city.city.population = 5;
-    city.yields.emplace(c6::CityYields{city.city, city.citizens, city.queue, f.yields, city.plot_state});
+    city.yields.emplace(Simulation::CityYields{city.city, city.citizens, city.queue, f.yields, city.plot_state});
     auto& rates = *city.yields;
     city.buildings.entries = {{12}, {-1}};
     rates.buildings.resize(2);
@@ -114,7 +114,7 @@ void live_instance(c6::test::ConstructionFixture& f) {
     City::Instance::Fill(&city, values, transfers);
     const auto& constants = values.m_kConstants;
     auto& variants = values.m_kVariants;
-    check(constants.m_id == 42 && constants.m_kLocation == c6::PlotCoord{5, 6}
+    check(constants.m_id == 42 && constants.m_kLocation == Simulation::PlotCoord{5, 6}
           && constants.m_eOriginalOwner == PlayerTypes{3} && constants.m_bOriginalCapital
           && variants.m_eOwner == PlayerTypes{0} && variants.m_eOwnerBeforeOccupation == PlayerTypes{4}
           && variants.m_bCapital && variants.m_bDelayedDeath && !variants.m_bTransferring
@@ -136,17 +136,17 @@ void live_instance(c6::test::ConstructionFixture& f) {
           "only-changed refresh still applies occupation penalty exemption");
 }
 
-void live_trade(c6::test::ConstructionFixture& f) {
-    c6::trade::Manager trade{f.map};
+void live_trade(Simulation::Test::ConstructionFixture& f) {
+    GameCore::Trade::Manager trade{f.map};
     auto& source = f.city.trade;
     const auto home = f.city.key;
-    const c6::WorkerCityID away{1, 7};
+    const Simulation::WorkerCityID away{1, 7};
     trade.cities = {{home, 0}, {away, 4}};
     for (int id : {0, 1}) trade.players[id].Initialize(id, true, {trade.yield_count, 10, 9});
     trade.players[0].rates[1].flat = 40;
     trade.cities[0].rates[1].receive_foreign = 20;
     auto add = [&](auto from, auto to, int id) {
-        c6::trade::Route route;
+        GameCore::Trade::Route route;
         route.Initialize(id, 1, {from.owner, 262147}, from, to, trade.yield_count);
         route.AdjustOriginYieldAmount(1, id);
         trade.graph.AddPath(from, to, {1, 3});
@@ -216,7 +216,7 @@ void snapshots() {
           && event.m_kGold.m_eCommand == Command::INVALID && event.m_kCulture.m_eCommand == Command::INVALID
           && event.m_kGrowth.m_eCommand == Command::INVALID, "default commands");
     auto& common = event.m_kCommon.m_kValues;
-    check(common.m_kConstants.m_kLocation == c6::PlotCoord::Default() && common.m_kVariants.m_szName.empty(),
+    check(common.m_kConstants.m_kLocation == Simulation::PlotCoord::Default() && common.m_kVariants.m_szName.empty(),
           "default city name and location");
     const std::string name(120, 'C');
     common.m_kConstants = {id, {9, -7}, owner, true};
@@ -304,7 +304,7 @@ void snapshots() {
     faith.m_vkReligionsInCity.clear();
     ai.BuildUnitHashes = {};
     check(city->GetComponentID().GetOwner() == 4 && city->GetComponentID().GetID() == id
-          && city->GetX() == 9 && city->GetY() == -7 && city->GetLocation() == c6::PlotCoord{9, -7}
+          && city->GetX() == 9 && city->GetY() == -7 && city->GetLocation() == Simulation::PlotCoord{9, -7}
           && city->GetName() == name && city->GetPopulation() == 17 && city->IsOccupied()
           && city->GetProperties().at(12).AsString() == name, "common snapshot");
     check(city->GetCulture().GetTourism() == 29 && city->GetGrowth().GetHousing() == 14
@@ -359,7 +359,7 @@ void snapshots() {
 int main() {
     snapshots();
     live_buildings();
-    c6::test::ConstructionFixture f;
+    Simulation::Test::ConstructionFixture f;
     live_districts(f);
     live_instance(f);
     live_trade(f);

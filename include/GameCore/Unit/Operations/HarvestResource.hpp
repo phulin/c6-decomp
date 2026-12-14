@@ -6,18 +6,16 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 
-namespace c6::builder { struct Routes; }
-namespace c6::culture_operations { struct NationalParks; }
-namespace c6::unit_lifetime { struct Manager; }
+namespace GameCore::Map::Route { struct Builder; }
+namespace GameCore::Game { struct NationalParks; }
+namespace GameCore::Unit { struct Manager; }
 
-namespace c6::harvest {
+namespace Simulation::Harvest {
 
 using BaseRemoveFeature = GameCore::Unit::Operations::RemoveFeature;
-using builder::Hash;
-using builder::Id;
-using builder::Plot;
-using builder::StartingUnit;
-using found_city::Record;
+using Builder::Hash;
+using Builder::Id;
+using Builder::Plot;
 
 struct ResourceYield {
     Hash yield;
@@ -26,7 +24,7 @@ struct ResourceYield {
 
 struct Feature {
     Id tech = -1;
-    std::vector<plot_yield::Change> yields{};
+    std::vector<PlotYield::Change> yields{};
 };
 
 struct ChopBehavior {
@@ -38,7 +36,7 @@ struct ChopBehavior {
 struct Player {
     Id prevent_harvest = 0;
     std::vector<ChopBehavior> behavior{};
-    const initialization::Player* live = nullptr;
+    const GameCore::Player::Instance* live = nullptr;
     [[nodiscard]] bool IsPreventHarvestResource() const;
     [[nodiscard]] bool IsChopBanned(Id feature) const;
     [[nodiscard]] Id GetChopExtraYield(Id feature, Id yield) const;
@@ -56,15 +54,15 @@ struct FeaturePlot {
 struct Preview {
     Id feature = -1, missing_tech = -1;
     bool banned = false, added = false;
-    std::vector<plot_yield::Change> yields{};
+    std::vector<PlotYield::Change> yields{};
 };
 
-void GetConstructionsAtLocation(const CityBuildQueue&, Id plot, std::vector<Id>& out);
-[[nodiscard]] bool IsCityCenter(const Record*, const DistrictWork&, const Map&);
+void GetConstructionsAtLocation(const GameCore::City::BuildQueue&, Id plot, std::vector<Id>& out);
+[[nodiscard]] bool IsCityCenter(const GameCore::City::Instance*, const DistrictWork&, const GameCore::Map::IInstance&);
 
 struct World {
-    builder::World& build;
-    visibility::Manager& visibility;
+    GameCore::Map::Improvement::Builder& build;
+    GameCore::Map::Player::Visibility::Manager& visibility;
     std::map<Id, Player> players{};
     std::map<Id, std::vector<ResourceYield>> resources{};
     std::map<Id, Feature> features{};
@@ -80,32 +78,32 @@ struct World {
     std::function<void(const Plot&)> became_impassable{}, update_appeal{};
     std::function<void(Hash, PlotCoord, Id)> terrain_report{};
     std::function<void(const Plot&, Id)> feature_changed{}, feature_removed{}, resource_removed{};
-    resource_reveal::Builder reveal{build.game.grants.game, visibility, build.yields};
-    std::function<const PopulationEffects*(Record&)> population_effects{};
-    std::function<const BuildingCompletion*(Record&)> completion{};
+    GameCore::Map::Resource::Builder reveal{build.game.grants.game, visibility, build.yields};
+    std::function<const PopulationEffects*(GameCore::City::Instance&)> population_effects{};
+    std::function<const BuildingCompletion*(GameCore::City::Instance&)> completion{};
 
-    culture_operations::NationalParks* parks = nullptr;
-    builder::Routes* routes = nullptr;
-    unit_lifetime::Manager* lifetime = nullptr;
+    GameCore::Game::NationalParks* parks = nullptr;
+    GameCore::Map::Route::Builder* routes = nullptr;
+    GameCore::Unit::Manager* lifetime = nullptr;
     std::function<void(PlotCoord)> remove_portals{};
     // Destruction marks delayed death. The city record survives this call.
-    std::function<void(Record&, bool)> destroy_city_and_move_capital{};
-    std::function<void(Record&, DistrictWork&)> remove_district{};
-    std::function<void(Record&, Id)> dequeue_district{}, remove_building{};
-    std::function<Id(const CityBuildings&, Id)> wonder_at{};
+    std::function<void(GameCore::City::Instance&, bool)> destroy_city_and_move_capital{};
+    std::function<void(GameCore::City::Instance&, DistrictWork&)> remove_district{};
+    std::function<void(GameCore::City::Instance&, Id)> dequeue_district{}, remove_building{};
+    std::function<Id(const GameCore::City::Buildings&, Id)> wonder_at{};
 
-    [[nodiscard]] Id GetDistrictZonedAtLocation(const CityBuildQueue&, Id plot) const;
-    [[nodiscard]] Record* Find(Id player, Hash city) const;
-    [[nodiscard]] Record* FindClosest(Id player, const Plot&, bool prefer_owner, Id owner) const;
+    [[nodiscard]] Id GetDistrictZonedAtLocation(const GameCore::City::BuildQueue&, Id plot) const;
+    [[nodiscard]] GameCore::City::Instance* Find(Id player, Hash city) const;
+    [[nodiscard]] GameCore::City::Instance* FindClosest(Id player, const Plot&, bool prefer_owner, Id owner) const;
     [[nodiscard]] bool IsPreventHarvestResource(Id player) const;
     [[nodiscard]] Id CalculateHarvestYield(Id amount, Id player, const Plot&) const;
     [[nodiscard]] bool CanPlayerHarvestResource(const Plot*, Id player, bool visible_only,
                                               bool allow_improved, Preview* = nullptr) const;
-    [[nodiscard]] bool CanUnitHarvestResource(const Plot*, const StartingUnit*, bool visible_only,
+    [[nodiscard]] bool CanUnitHarvestResource(const Plot*, const GameCore::Unit::Instance*, bool visible_only,
                                             Preview* = nullptr) const;
     [[nodiscard]] bool CanPlayerRemoveFeature(const Plot*, Id player, bool visible_only,
                                             Preview* = nullptr) const;
-    [[nodiscard]] bool CanUnitRemoveFeature(const Plot*, const StartingUnit*, bool visible_only,
+    [[nodiscard]] bool CanUnitRemoveFeature(const Plot*, const GameCore::Unit::Instance*, bool visible_only,
                                           Preview* = nullptr) const;
     bool SetResourceCount(const Plot&, Id count);
     bool ChangeResourceCount(const Plot&, Id delta);
@@ -115,46 +113,54 @@ struct World {
     bool ClearFeature(const Plot&);
 
 private:
-    friend struct HarvestResource;
+    friend struct GameCore::Unit::Operations::HarvestResource;
     friend BaseRemoveFeature;
-    friend struct RemoveFeature;
+    friend struct GameCore::Unit::Operations::XP2::RemoveFeature;
     [[nodiscard]] const Player& State(Id player) const;
     [[nodiscard]] Id Escalate(Id amount, Id player) const;
-    [[nodiscard]] Id ApplyBonus(Id amount, const Record* city) const;
+    [[nodiscard]] Id ApplyBonus(Id amount, const GameCore::City::Instance* city) const;
     [[nodiscard]] bool Permitted(Id player, const Plot&) const;
-    [[nodiscard]] StartingUnit& Actor(const skip_turn::Manager&) const;
-    [[nodiscard]] const Plot& Location(const StartingUnit&) const;
-    void Award(Id player, Record* city, Id yield, Id amount) const;
+    [[nodiscard]] GameCore::Unit::Instance& Actor(const GameCore::Unit::Operations::Manager&) const;
+    [[nodiscard]] const Plot& Location(const GameCore::Unit::Instance&) const;
+    void Award(Id player, GameCore::City::Instance* city, Id yield, Id amount) const;
     void BonusFaith(Id player, Id amount) const;
-    void Consume(skip_turn::Manager&, StartingUnit&, bool retain_combat) const;
+    void Consume(GameCore::Unit::Operations::Manager&, GameCore::Unit::Instance&, bool retain_combat) const;
 };
 
 [[nodiscard]] Id NameToFormationClassType(Hash);
-[[nodiscard]] Id GetFormationClass(const initialization::StartingGrants&, const StartingUnit&);
+[[nodiscard]] Id GetFormationClass(const Initialization::StartingGrants&, const GameCore::Unit::Instance&);
 
-struct HarvestResource : skip_turn::BaseHandler {
-    static std::unique_ptr<HarvestResource> Create(World& world);
-    static bool Register(unit_operations::Registry&, World& world);
-    World& world;
-    explicit HarvestResource(World&);
-    [[nodiscard]] static Hash GetOperationHash();
-    bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
-                  std::optional<PlotCoord>, bool visible_only) const override;
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+}
 
-    static Id GetOperationType(const skip_turn::Context&);
-    static skip_turn::Request MakeRequest(const skip_turn::Context&);
+namespace GameCore::Unit::Operations {
+
+struct HarvestResource : BaseHandler {
+    static std::unique_ptr<HarvestResource> Create(Simulation::Harvest::World& world);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::Harvest::World& world);
+    Simulation::Harvest::World& world;
+    explicit HarvestResource(Simulation::Harvest::World&);
+    [[nodiscard]] static Simulation::Harvest::Hash GetOperationHash();
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&,
+                  std::optional<Simulation::PlotCoord>, bool visible_only) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
+
+    static Simulation::Harvest::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
     ~HarvestResource() override;
 };
 
-struct RemoveFeature : BaseRemoveFeature {
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
+struct RemoveFeature : Simulation::Harvest::BaseRemoveFeature {
     static std::unique_ptr<RemoveFeature> Create(World& world);
-    static bool Register(unit_operations::Registry&, World& world);
+    static bool Register(Simulation::UnitOperations::Registry&, World& world);
     explicit RemoveFeature(World&);
-    [[nodiscard]] static Hash GetOperationHash();
-    static Id GetOperationType(const skip_turn::Context&);
-    void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
+    [[nodiscard]] static Simulation::Harvest::Hash GetOperationHash();
+    static Simulation::Harvest::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
     ~RemoveFeature() override;
 };
 
-} // namespace c6::harvest
+} // namespace GameCore::Unit::Operations::XP2

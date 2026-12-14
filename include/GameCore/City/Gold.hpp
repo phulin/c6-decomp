@@ -4,27 +4,28 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Treasury.hpp"
 
-namespace c6::city_command_requests { struct Parameters; struct Purchase; }
+namespace Simulation::CityCommandRequests { struct Parameters; struct Purchase; }
+namespace GameCore::City { struct Placement; }
+namespace GameCore::Player { struct Governors; }
+namespace GameCore::Governor { struct Instance; }
 
-namespace c6 {
-namespace found_city { struct World; }
-namespace governors { struct Governors; struct Instance; }
+namespace Simulation {
 
 // Bind one city, its owner and the current turn's faith inputs. The three
 // modifier lists are indexed by definition. Empty lists mean all zeroes.
 struct CityPurchase {
-    static void SetBuildingParameters(std::int32_t index, city_command_requests::Parameters* parameters);
-    static void SetUnitParameters(std::int32_t index, std::int32_t formation, city_command_requests::Parameters* parameters);
-    static void SetDistrictParameters(std::int32_t index, city_command_requests::Parameters* parameters);
-    static void SetDistrictParameters(std::int32_t index, const PlotCoord& location, city_command_requests::Parameters* parameters);
-    static const city_command_requests::Purchase* GetParameters(const city_command_requests::Parameters*);
-    static city_command_requests::Purchase* EditParameters(city_command_requests::Parameters*);
-    CityBuildQueue& queue;
+    static void SetBuildingParameters(std::int32_t index, CityCommandRequests::Parameters* parameters);
+    static void SetUnitParameters(std::int32_t index, std::int32_t formation, CityCommandRequests::Parameters* parameters);
+    static void SetDistrictParameters(std::int32_t index, CityCommandRequests::Parameters* parameters);
+    static void SetDistrictParameters(std::int32_t index, const PlotCoord& location, CityCommandRequests::Parameters* parameters);
+    static const CityCommandRequests::Purchase* GetParameters(const CityCommandRequests::Parameters*);
+    static CityCommandRequests::Purchase* EditParameters(CityCommandRequests::Parameters*);
+    GameCore::City::BuildQueue& queue;
     std::uint32_t city;
-    Treasury& treasury;
-    religion::PlayerReligion& owner;
-    const religion::FaithInputs& faith;
-    religion::FaithEffects& faith_effects;
+    GameCore::Player::Treasury& treasury;
+    GameCore::Player::Religion& owner;
+    const Simulation::Religion::FaithInputs& faith;
+    Simulation::Religion::FaithEffects& faith_effects;
 
     std::vector<std::int32_t> unit_discount{}, building_discount{}, district_discount{};
     // Owner bonuses 0x7530bd65 and 0xc25143f9, in percentage points.
@@ -37,8 +38,8 @@ struct CityPurchase {
     bool level_ignores_strategic = false;
     std::int32_t minimum_anywhere = 2, minimum_with_district = 1;
     bool purchase_districts = false;
-    const governors::Governors* governors = nullptr;
-    std::function<std::int32_t(const governors::Instance&)> faith_district_grants{};
+    const GameCore::Player::Governors* governors = nullptr;
+    std::function<std::int32_t(const GameCore::Governor::Instance&)> faith_district_grants{};
 
     std::int32_t center = -1;
     std::function<bool(std::int32_t unit)> hero_at_holy_site{};
@@ -51,22 +52,22 @@ struct CityPurchase {
     std::function<void()> base_start{}; // Local command completion.
 
     // The territory owns the city record, plots, research graphs and speed.
-    found_city::World* territory = nullptr;
+    GameCore::City::Placement* territory = nullptr;
     bool plot_purchase_enabled = false; // Capability 0x44f5fe2a.
     std::int32_t plot_cost_modifier = 0;
     std::vector<std::int32_t> terrain_modifiers{};
     std::function<void(PlotCoord)> plot_report{}; // Event 0x418bc436 / 0x77d19dc2.
-    std::function<void(const Map::Plot&)> plot_signal{}; // Game +0x10e0.
+    std::function<void(const GameCore::Map::IInstance::Plot&)> plot_signal{}; // Game +0x10e0.
     // City queues borrow their record's modifiers. Standalone queues may supply a binding.
-    static CityGold* QueueGold(CityBuildQueue&) noexcept;
-    CityGold* gold = QueueGold(queue);
+    static GameCore::City::Gold* QueueGold(GameCore::City::BuildQueue&) noexcept;
+    GameCore::City::Gold* gold = QueueGold(queue);
 
     void ChangePlotCostModifier(std::int32_t delta) noexcept;
     void ChangePlotCostTerrainModifier(std::int32_t terrain, std::int32_t delta);
     [[nodiscard]] std::int32_t GetPlotCostModifier() const noexcept;
     [[nodiscard]] std::int32_t GetPlotCostTerrainModifier(std::int32_t terrain) const;
     [[nodiscard]] std::int32_t GetPlotPurchaseCost(PlotCoord, bool ignore_adjacency = false) const;
-    void CheckOwningCity(const Map::Plot*, bool& found) const;
+    void CheckOwningCity(const GameCore::Map::IInstance::Plot*, bool& found) const;
     [[nodiscard]] std::vector<std::uint32_t> GetPurchasablePlots() const;
     // Optional output corresponds to typed result key 0x7341ab55.
     [[nodiscard]] bool CanPurchasePlots(std::vector<std::uint32_t>* results = nullptr) const;
@@ -82,7 +83,7 @@ struct CityPurchase {
     [[nodiscard]] std::int32_t GetDistrictPurchaseCost(PurchaseYield, std::int32_t index) const;
     void SetCanPurchaseDistricts(bool value) noexcept;
     [[nodiscard]] bool CanPurchaseDistricts() const noexcept;
-    [[nodiscard]] bool GetCanFaithPurchaseDistricts(const governors::Instance&) const;
+    [[nodiscard]] bool GetCanFaithPurchaseDistricts(const GameCore::Governor::Instance&) const;
     [[nodiscard]] bool CanPlaceAtLocation(std::int32_t unit, std::int32_t plot) const;
     [[nodiscard]] bool CanPlaceUnit(std::int32_t unit) const;
 
@@ -102,4 +103,4 @@ struct CityPurchase {
     [[nodiscard]] bool UpdatesEndTurnBlockingState() const noexcept;
 };
 
-} // namespace c6
+} // namespace Simulation

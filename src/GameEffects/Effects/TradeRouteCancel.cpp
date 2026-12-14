@@ -11,12 +11,12 @@ const char* TradeRouteCancel::GetTypeName() { return "EFFECT_TRADE_ROUTE_CANCEL"
 void TradeRouteCancel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23af630
-bool TradeRouteCancel::Initialize(const c6::modifiers::Definition&) {
+bool TradeRouteCancel::Initialize(const Simulation::Modifiers::Definition&) {
     return true;
 }
 
 // Linux XP2 RVA 0x23af640
-bool TradeRouteCancel::Apply(c6::trade::Route& subject) {
+bool TradeRouteCancel::Apply(GameCore::Trade::Route& subject) {
     auto* manager = data_.trade;
     if (!manager) return false;
     const auto origin = subject.GetOriginCity();
@@ -27,7 +27,7 @@ bool TradeRouteCancel::Apply(c6::trade::Route& subject) {
 }
 
 // Linux XP2 RVA 0x23af6a0
-bool TradeRouteCancel::Remove(c6::trade::Route&) {
+bool TradeRouteCancel::Remove(GameCore::Trade::Route&) {
     return true;
 }
 
@@ -35,7 +35,7 @@ bool TradeRouteCancel::Remove(c6::trade::Route&) {
 TradeRouteCancel::~TradeRouteCancel() = default;
 
 // Linux XP2 RVA 0x25a3b00
-TradeRouteCancel::TradeRouteCancel(c6::modifiers::WorldBindings& bindings)
+TradeRouteCancel::TradeRouteCancel(Simulation::Modifiers::WorldBindings& bindings)
     : data_(bindings) {}
 
 } // namespace GameEffects::Effects

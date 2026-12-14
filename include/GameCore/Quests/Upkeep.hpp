@@ -12,79 +12,94 @@
 #include <optional>
 #include <span>
 
-namespace c6 {
+namespace GameCore::Player { struct Quests; }
+namespace Simulation::DismissalCommands { struct State; }
+namespace GameCore::Diplomacy::Deal { class Manager; }
 
-namespace quests { struct PlayerQuests; }
-namespace dismissal_commands { struct State; }
-namespace deals { class Manager; }
-namespace diplomacy { struct PlayerDiplomacy; }
-namespace congress { struct Player; }
-namespace stats { struct Stats; }
-namespace score { struct Scoring; }
-namespace governors { struct Governors; }
-namespace trade { struct Manager; }
+namespace GameCore::Player {
+
+struct Diplomacy;
+
+struct Congress;
+
+struct Stats;
+
+struct Scoring;
+
+struct Governors;
+
+} // namespace GameCore::Player
+
+namespace GameCore::Trade { struct Manager; }
+
+namespace Simulation {
+
 struct UnitActivation;
-struct PlayerEspionage;
+}
+
+namespace GameCore::Player { struct Espionage; }
+
+namespace Simulation {
 
 struct TradeUpkeep {
-    trade::Manager& manager;
+    GameCore::Trade::Manager& manager;
     std::int32_t player;
 };
 
 struct DealUpkeep {
-    deals::Manager& manager;
+    GameCore::Diplomacy::Deal::Manager& manager;
     std::int32_t player;
 };
 
 struct GreatPeopleUpkeep {
-    great_people::GreatPeoplePoints& points;
-    plot_yield::YieldTypes types;
+    GameCore::Player::GreatPeoplePoints& points;
+    PlotYield::YieldTypes types;
 };
 
 struct FaithUpkeep {
-    religion::PlayerReligion& player;
-    const religion::GameReligion& game;
-    religion::FaithInputs inputs;
-    religion::FaithEffects& effects;
+    GameCore::Player::Religion& player;
+    const GameCore::Game::Religion& game;
+    Simulation::Religion::FaithInputs inputs;
+    Simulation::Religion::FaithEffects& effects;
 };
 
 // Bound to one player. The referenced managers, definitions and spans must
 // remain live through activation. Inputs are read at each manager's call site,
 // so earlier steps can change a later step's inputs (e.g. building upkeep).
 struct PlayerUpkeep {
-    const research::GameTechs& tech_rules;
-    research::PlayerTechs& techs;
-    Treasury& treasury;
-    const civics::GameCulture& civic_rules;
-    civics::PlayerCulture& culture;
-    influence::PlayerInfluence& influence;
-    PlayerResources& resources;
+    const GameCore::Game::Techs& tech_rules;
+    GameCore::Player::Techs& techs;
+    GameCore::Player::Treasury& treasury;
+    const GameCore::Game::Culture& civic_rules;
+    GameCore::Player::Culture& culture;
+    GameCore::Player::Influence& influence;
+    GameCore::Player::Resources& resources;
 
     std::int32_t turn = 0;
-    score::Scoring* scoring = nullptr;
-    research::ScienceInputs science{};
-    research::ResearchEffects research_effects{};
+    GameCore::Player::Scoring* scoring = nullptr;
+    Research::ScienceInputs science{};
+    Research::ResearchEffects research_effects{};
     TreasuryInputs gold{};
     std::function<void()> disband{};
     std::optional<DealUpkeep> deals{};
     std::optional<FaithUpkeep> faith{};
     std::optional<GreatPeopleUpkeep> great_people{};
-    civics::CultureTurn culture_turn{};
-    influence::Context influence_context{};
-    influence::Observer observe_influence{};
+    Simulation::Civics::CultureTurn culture_turn{};
+    Influence::Context influence_context{};
+    Influence::Observer observe_influence{};
     std::span<const ResourceCity> resource_cities{};
     std::span<const BuildingResourceCost> building_costs{};
     ResourceEffects resource_effects{};
-    diplomacy::PlayerDiplomacy* diplomacy = nullptr;
-    congress::Player* congress = nullptr;
+    GameCore::Player::Diplomacy* diplomacy = nullptr;
+    GameCore::Player::Congress* congress = nullptr;
     UnitActivation* unit_activation = nullptr;
-    governors::Governors* governors = nullptr;
+    GameCore::Player::Governors* governors = nullptr;
     std::optional<TradeUpkeep> trade{};
-    quests::PlayerQuests* quests = nullptr;
-    PlayerEspionage* espionage = nullptr;
-    stats::Stats* stats = nullptr;
+    GameCore::Player::Quests* quests = nullptr;
+    GameCore::Player::Espionage* espionage = nullptr;
+    GameCore::Player::Stats* stats = nullptr;
     const PowerNetwork* power = nullptr;
-    dismissal_commands::State* levies = nullptr;
+    DismissalCommands::State* levies = nullptr;
 };
 
-} // namespace c6
+} // namespace Simulation

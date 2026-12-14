@@ -3,14 +3,14 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::plot_yield {
+namespace Simulation::PlotYield {
 namespace {
 
 Index add(Index a, Index b) {
     return static_cast<Index>(static_cast<Hash>(a) + b);
 }
 
-Index adjacent_matches(const Rules& rules, const Map::Plot& plot, std::int16_t Plot::*field,
+Index adjacent_matches(const GameCore::Map::Improvement::Yields& rules, const GameCore::Map::IInstance::Plot& plot, std::int16_t Plot::*field,
     Index type, Index amount) {
     Index total = 0;
     for (Index direction = 0; direction < 6; ++direction) {
@@ -69,7 +69,7 @@ void CityState::RemoveImprovementAdjacencyBonus(Index district, Index improvemen
 
 // Linux XP2 RVA 0x2898c80
 std::vector<DynamicAdjacencyBonus> CityState::GetDynamicAdjacencyBonuses(
-    const Definitions& defs, Index district, Index yield) const {
+    const GameCore::AI::ValueManager& defs, Index district, Index yield) const {
     std::vector<DynamicAdjacencyBonus> result;
     for (const auto& row : dynamic_adjacency) {
         if (defs.AreSameOrReplacement(row.district, district)
@@ -80,29 +80,41 @@ std::vector<DynamicAdjacencyBonus> CityState::GetDynamicAdjacencyBonuses(
     return result;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2a3f9c0
-Index Rules::GetYieldFromTerrain(Index terrain, Index amount, const Map::Plot& plot) const {
-    return adjacent_matches(*this, plot, &Plot::terrain, terrain, amount);
+Simulation::PlotYield::Index Yields::GetYieldFromTerrain(Simulation::PlotYield::Index terrain, Simulation::PlotYield::Index amount, const GameCore::Map::IInstance::Plot& plot) const {
+    return Simulation::PlotYield::adjacent_matches(*this, plot, &Simulation::PlotYield::Plot::terrain, terrain, amount);
 }
 
 // Linux XP2 RVA 0x2a3fa50
-Index Rules::GetYieldFromFeature(Index feature, Index amount, const Map::Plot& plot) const {
-    return adjacent_matches(*this, plot, &Plot::feature, feature, amount);
+Simulation::PlotYield::Index Yields::GetYieldFromFeature(Simulation::PlotYield::Index feature, Simulation::PlotYield::Index amount, const GameCore::Map::IInstance::Plot& plot) const {
+    return Simulation::PlotYield::adjacent_matches(*this, plot, &Simulation::PlotYield::Plot::feature, feature, amount);
 }
 
 // Linux XP2 RVA 0x2a3fae0
-Index Rules::GetYieldFromImprovement(Index improvement, Index amount, const Map::Plot& plot) const {
-    return adjacent_matches(*this, plot, &Plot::improvement, improvement, amount);
+Simulation::PlotYield::Index Yields::GetYieldFromImprovement(Simulation::PlotYield::Index improvement, Simulation::PlotYield::Index amount, const GameCore::Map::IInstance::Plot& plot) const {
+    return Simulation::PlotYield::adjacent_matches(*this, plot, &Simulation::PlotYield::Plot::improvement, improvement, amount);
 }
 
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::PlotYield {
+
 // Linux XP2 RVA 0x2a41270
-bool MapChange::MatchesPlot(const Map::Plot& target) const {
+bool MapChange::MatchesPlot(const GameCore::Map::IInstance::Plot& target) const {
     return plot == target.index;
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2a41190
-void Rules::AccumulateAdjacentDistrict(Index player, Index amount, const Map::Plot& neighbor,
-    std::span<const MapChange> changes, Index& total) const {
+void Yields::AccumulateAdjacentDistrict(Simulation::PlotYield::Index player, Simulation::PlotYield::Index amount, const GameCore::Map::IInstance::Plot& neighbor,
+    std::span<const Simulation::PlotYield::MapChange> changes, Simulation::PlotYield::Index& total) const {
     const auto found = std::ranges::find_if(changes, [&](const auto& change) {
         return change.MatchesPlot(neighbor);
     });
@@ -113,15 +125,15 @@ void Rules::AccumulateAdjacentDistrict(Index player, Index amount, const Map::Pl
             return;
         }
     }
-    total = add(total, amount);
+    total = Simulation::PlotYield::add(total, amount);
 }
 
 // Linux XP2 RVA 0x2a3fb70
-Index Rules::GetYieldFromAdjacentDistrict(Index amount, const Map::Plot* plot,
-    std::span<const MapChange> changes) const {
-    const Index owner = plot ? plots.at(plot->index).owner : -1;
+Simulation::PlotYield::Index Yields::GetYieldFromAdjacentDistrict(Simulation::PlotYield::Index amount, const GameCore::Map::IInstance::Plot* plot,
+    std::span<const Simulation::PlotYield::MapChange> changes) const {
+    const Simulation::PlotYield::Index owner = plot ? plots.at(plot->index).owner : -1;
     if (!players.IsValid(owner)) return 0;
-    Index total = 0;
+    Simulation::PlotYield::Index total = 0;
     map.IterateRing(plot->location.x, plot->location.y, 1, [&](const auto* neighbor) {
         AccumulateAdjacentDistrict(owner, amount, *neighbor, changes, total);
     });
@@ -129,14 +141,14 @@ Index Rules::GetYieldFromAdjacentDistrict(Index amount, const Map::Plot* plot,
 }
 
 // Linux XP2 RVA 0x2a3ea80
-Index Rules::GetPlayerDistrictYieldFrom(Index player, Hash city, Index district,
-    Index yield, const Map::Plot* plot, std::span<const MapChange> changes) const {
-    if (static_cast<Hash>(district) >= defs.districts.size()) return 0;
-    Index total = 0;
+Simulation::PlotYield::Index Yields::GetPlayerDistrictYieldFrom(Simulation::PlotYield::Index player, Simulation::PlotYield::Hash city, Simulation::PlotYield::Index district,
+    Simulation::PlotYield::Index yield, const GameCore::Map::IInstance::Plot* plot, std::span<const Simulation::PlotYield::MapChange> changes) const {
+    if (static_cast<Simulation::PlotYield::Hash>(district) >= defs.districts.size()) return 0;
+    Simulation::PlotYield::Index total = 0;
     for (const auto index : defs.districts[district].adjacency) {
         const auto* row = index == -1 ? nullptr : &defs.adjacency.at(index);
         // Native call at 0x2a3eb24 clears both map changes and contribution output.
-        total = add(total, GetPlayerYieldFrom(player, row, yield, plot));
+        total = Simulation::PlotYield::add(total, GetPlayerYieldFrom(player, row, yield, plot));
     }
 
     if (!players.IsValid(player)) return total;
@@ -144,7 +156,7 @@ Index Rules::GetPlayerDistrictYieldFrom(Index player, Hash city, Index district,
     if (!found) return total;
     for (const auto& row : found->GetDynamicAdjacencyBonuses(defs, district, yield)) {
         if (!plot) throw std::invalid_argument("dynamic adjacency requires a plot");
-        Index value = 0;
+        Simulation::PlotYield::Index value = 0;
         // A terrain, feature or improvement must be the sole selector. The
         // three other checks below can each pay on the same bonus.
         if (!row.adjacent_district && row.minimum_appeal < 0 && !row.river) {
@@ -152,29 +164,29 @@ Index Rules::GetPlayerDistrictYieldFrom(Index player, Hash city, Index district,
                 value = GetYieldFromTerrain(row.terrain, row.amount, *plot);
             }
             if (row.terrain == -1 && row.improvement == -1) {
-                value = add(value, GetYieldFromFeature(row.feature, row.amount, *plot));
+                value = Simulation::PlotYield::add(value, GetYieldFromFeature(row.feature, row.amount, *plot));
             }
             if (row.terrain == -1 && row.feature == -1) {
-                value = add(value, GetYieldFromImprovement(row.improvement, row.amount, *plot));
+                value = Simulation::PlotYield::add(value, GetYieldFromImprovement(row.improvement, row.amount, *plot));
             }
         }
         const auto& center = plots.at(plot->index);
         if (center.owner == player && row.adjacent_district) {
-            value = add(value, GetYieldFromAdjacentDistrict(row.amount, plot, changes));
+            value = Simulation::PlotYield::add(value, GetYieldFromAdjacentDistrict(row.amount, plot, changes));
         }
         if (row.minimum_appeal >= 0 && GetAppeal(*plot) >= row.minimum_appeal) {
-            value = add(value, row.amount);
+            value = Simulation::PlotYield::add(value, row.amount);
         }
-        if (row.river && center.river) value = add(value, row.amount);
+        if (row.river && center.river) value = Simulation::PlotYield::add(value, row.amount);
         if (row.tiles_required > 1) value /= row.tiles_required;
-        total = add(total, value);
+        total = Simulation::PlotYield::add(total, value);
     }
     return total;
 }
 
 // Linux XP2 RVA 0x2a3e980
-Index Rules::GetDistrictYieldFrom(Index district, Index yield, const Map::Plot* plot,
-    std::span<const MapChange> changes) const {
+Simulation::PlotYield::Index Yields::GetDistrictYieldFrom(Simulation::PlotYield::Index district, Simulation::PlotYield::Index yield, const GameCore::Map::IInstance::Plot* plot,
+    std::span<const Simulation::PlotYield::MapChange> changes) const {
     if (district == -1 || !plot) return 0;
     const auto& center = plots.at(plot->index);
     if (center.owner == -1) return 0;
@@ -182,10 +194,10 @@ Index Rules::GetDistrictYieldFrom(Index district, Index yield, const Map::Plot* 
 }
 
 // Linux XP2 RVA 0x2a3ea20
-Index Rules::GetDistrictYieldFrom(Index district, Index yield, PlotCoord location,
-    std::span<const MapChange> changes) const {
+Simulation::PlotYield::Index Yields::GetDistrictYieldFrom(Simulation::PlotYield::Index district, Simulation::PlotYield::Index yield, Simulation::PlotCoord location,
+    std::span<const Simulation::PlotYield::MapChange> changes) const {
     const auto* plot = map.GetPlot(location);
     return plot ? GetDistrictYieldFrom(district, yield, plot, changes) : 0;
 }
 
-} // namespace c6::plot_yield
+} // namespace GameCore::Map::Improvement

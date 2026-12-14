@@ -16,27 +16,34 @@
 #include <optional>
 #include <vector>
 
-namespace c6::unit_operations { struct SingleLocation; }
+namespace GameCore::SharedParameters { struct SingleLocation; }
+namespace Simulation::Initialization { struct StartingGrants; struct PlacementReport; }
+namespace Simulation::Visibility { struct Discovery; }
+namespace GameCore::Unit::Sight { struct Manager; }
+namespace Simulation::ImprovementEntry { struct Rules; }
+namespace Simulation::Fortify { struct ProcessingData; }
 
-namespace c6::initialization { struct StartingGrants; struct PlacementReport; }
-namespace c6::visibility { struct Discovery; }
-namespace c6::unit_sight { struct Manager; }
-namespace c6::improvement_entry { struct Rules; }
-namespace c6::fortify { struct ProcessingData; }
-
-namespace c6::unit_operations {
+namespace Simulation::UnitOperations {
 class Registry;
 struct Disabled;
 struct Results;
 using Arguments = std::map<std::uint32_t, std::uint32_t>;
 }
 
-namespace c6::skip_turn {
+namespace Simulation::SkipTurn {
 
-using ProcessingData = fortify::ProcessingData;
-struct Manager;
+using ProcessingData = Fortify::ProcessingData;
+}
+
+namespace GameCore::Unit::Operations { struct Manager; }
+
+namespace Simulation::SkipTurn {
 struct MoveServices;
-struct BaseHandler;
+}
+
+namespace GameCore::Unit::Operations { struct BaseHandler; }
+
+namespace Simulation::SkipTurn {
 
 inline constexpr std::uint32_t awake = 0x6b25012e;
 inline constexpr std::uint32_t operation = 0x490cc8e1;
@@ -55,7 +62,7 @@ struct Parameters {
     virtual ~Parameters() = default;
     virtual void WriteStream(std::ostream&) const;
     virtual void ReadStream(std::istream&);
-    virtual bool Read(const unit_operations::Arguments&) = 0;
+    virtual bool Read(const UnitOperations::Arguments&) = 0;
 };
 
 struct Operation {
@@ -73,18 +80,22 @@ struct Request : Operation {
 
 enum class InsertMode : std::int32_t { use_request, clear, append, prepend };
 
-struct Node : Operation {
+}
+
+namespace GameCore::Unit::Operations {
+
+struct Node : Simulation::SkipTurn::Operation {
     std::int32_t push_turn = 0;
     std::uint32_t previous_activity = UINT32_MAX;
     std::int32_t previous_automation = -1;
     Node();
     // Local constructors for supplying existing state.
-    Node(const Operation& value, std::int32_t turn = 0, std::uint32_t activity = UINT32_MAX,
+    Node(const Simulation::SkipTurn::Operation& value, std::int32_t turn = 0, std::uint32_t activity = UINT32_MAX,
          std::int32_t automation = -1)
-        : Operation(value), push_turn(turn), previous_activity(activity),
+        : Simulation::SkipTurn::Operation(value), push_turn(turn), previous_activity(activity),
           previous_automation(automation) {}
     Node(std::int32_t id, std::int32_t turn, std::uint32_t activity, std::int32_t automation)
-        : Node(Operation{id}, turn, activity, automation) {}
+        : Node(Simulation::SkipTurn::Operation{id}, turn, activity, automation) {}
     bool operator==(const Node&) const = default;
 
 public:
@@ -101,17 +112,21 @@ public:
     GameCore::Unit::Operations::Node & Assign(const GameCore::Unit::Operations::Node &);
 };
 
-namespace node_queue {
+} // namespace GameCore::Unit::Operations
 
-[[nodiscard]] std::uint32_t GetSize(const std::vector<Node>&);
-[[nodiscard]] bool IsEmpty(const std::vector<Node>&);
-[[nodiscard]] const Node* Front(const std::vector<Node>&);
-[[nodiscard]] Node* Front(std::vector<Node>&);
-void PushBack(std::vector<Node>&, const Node&);
-void PushFront(std::vector<Node>&, const Node&);
-void Remove(std::vector<Node>&, const Node*);
+namespace Simulation::SkipTurn {
 
-} // namespace node_queue
+namespace NodeQueue {
+
+[[nodiscard]] std::uint32_t GetSize(const std::vector<GameCore::Unit::Operations::Node>&);
+[[nodiscard]] bool IsEmpty(const std::vector<GameCore::Unit::Operations::Node>&);
+[[nodiscard]] const GameCore::Unit::Operations::Node* Front(const std::vector<GameCore::Unit::Operations::Node>&);
+[[nodiscard]] GameCore::Unit::Operations::Node* Front(std::vector<GameCore::Unit::Operations::Node>&);
+void PushBack(std::vector<GameCore::Unit::Operations::Node>&, const GameCore::Unit::Operations::Node&);
+void PushFront(std::vector<GameCore::Unit::Operations::Node>&, const GameCore::Unit::Operations::Node&);
+void Remove(std::vector<GameCore::Unit::Operations::Node>&, const GameCore::Unit::Operations::Node*);
+
+} // namespace NodeQueue
 
 struct StartData {
     bool remove;
@@ -121,7 +136,7 @@ struct StartData {
 };
 
 struct Operations {
-    std::vector<Node> queue;
+    std::vector<GameCore::Unit::Operations::Node> queue;
     std::int32_t timer = 0;
     std::int32_t automation = -1;
     std::int32_t fortify_turns = 0;
@@ -130,7 +145,7 @@ struct Operations {
     bool delayed_death = false;
     PlotCoord location{-9999, -9999};
 
-    [[nodiscard]] const Node* GetAt(std::uint32_t index) const;
+    [[nodiscard]] const GameCore::Unit::Operations::Node* GetAt(std::uint32_t index) const;
     [[nodiscard]] std::int32_t GetOperationTimer() const;
     [[nodiscard]] std::int32_t GetAutomateType() const;
     [[nodiscard]] bool GetNeedsMovementCompletion() const;
@@ -144,27 +159,27 @@ struct Operations {
 
 // Formation state shared by all its members. Missing units resolve to null.
 struct FormationState {
-    movement::Formation& formation;
+    GameCore::Formation::Instance& formation;
     PlotCoord& location;
-    std::function<Manager*(movement::Id)> find;
+    std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> find;
     bool& evaluating = formation.evaluating;
 
-    FormationState(movement::Formation& group, PlotCoord position,
-                   std::function<Manager*(movement::Id)> lookup)
+    FormationState(GameCore::Formation::Instance& group, PlotCoord position,
+                   std::function<GameCore::Unit::Operations::Manager*(Simulation::Movement::Id)> lookup)
         : formation(group), location(group.location), find(std::move(lookup)) { location = position; }
 
     void SetEvaluatingOperation(bool);
     [[nodiscard]] bool IsEvaluatingOperation() const;
-    [[nodiscard]] const Manager* GetCombatUnit() const;
-    [[nodiscard]] Manager* EditCombatUnit();
-    [[nodiscard]] std::size_t GetUnits(std::vector<Manager*>& out) const;
+    [[nodiscard]] const GameCore::Unit::Operations::Manager* GetCombatUnit() const;
+    [[nodiscard]] GameCore::Unit::Operations::Manager* EditCombatUnit();
+    [[nodiscard]] std::size_t GetUnits(std::vector<GameCore::Unit::Operations::Manager*>& out) const;
     void CompleteMovement();
 };
 
 // Resolved player, game, registry and placement queries for one unit.
 struct Context {
     std::int32_t owner;
-    movement::Id unit_id;
+    Simulation::Movement::Id unit_id;
     std::int32_t local_player;
     std::int32_t automation_player;
     std::int32_t turn;
@@ -183,17 +198,17 @@ struct Context {
     bool spy = false;
     bool makes_trade_routes = false;
     bool move_disabled = false;
-    const Map* map = nullptr;
-    std::function<bool(const Map::Plot&)> visible_to_owner{};
+    const GameCore::Map::IInstance* map = nullptr;
+    std::function<bool(const GameCore::Map::IInstance::Plot&)> visible_to_owner{};
     std::function<bool(PlotCoord)> visible_to_any_human{};
     // Optional additional runtime registrations. Built-ins use skip_id and move_to_id.
-    std::map<std::int32_t, const BaseHandler*> handlers{};
+    std::map<std::int32_t, const GameCore::Unit::Operations::BaseHandler*> handlers{};
     // A legal adjacent location returns its integer plot movement cost.
-    std::function<std::optional<std::int32_t>(const Map::Plot&)> adjacent_cost{};
+    std::function<std::optional<std::int32_t>(const GameCore::Map::IInstance::Plot&)> adjacent_cost{};
     std::function<bool()> command_holds_cycling{}, operation_holds_cycling{};
 
-    const unit_operations::Registry* registry = nullptr;
-    const unit_operations::Disabled* disabled_operations = nullptr;
+    const UnitOperations::Registry* registry = nullptr;
+    const UnitOperations::Disabled* disabled_operations = nullptr;
 
     [[nodiscard]] std::int32_t GetHandlerIDFromHash(std::uint32_t hash) const;
 };
@@ -223,14 +238,18 @@ struct Effects {
     // No result includes an absent script system and an unsuccessful CallTestAll.
     virtual std::optional<bool> CanStartOperation(std::int32_t owner, std::int32_t unit,
                                                   std::int32_t operation_id) = 0;
-    virtual void Send(std::int32_t owner, movement::Id unit, Event event) = 0;
+    virtual void Send(std::int32_t owner, Simulation::Movement::Id unit, Event event) = 0;
     virtual void ProcessPending() = 0;
     virtual void UpdateEndTurnBlockingState(std::int32_t owner) = 0;
 };
 
+}
+
+namespace GameCore::Unit::Operations {
+
 struct BaseHandler {
-    static skip_turn::Parameters* EditParameters(skip_turn::Parameters*);
-    static const skip_turn::Parameters* GetParameters(const skip_turn::Parameters*);
+    static Simulation::SkipTurn::Parameters* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const Simulation::SkipTurn::Parameters* GetParameters(const Simulation::SkipTurn::Parameters*);
     // Local registration helper for built-in and supplied handlers.
     explicit BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
     virtual ~BaseHandler();
@@ -241,24 +260,24 @@ struct BaseHandler {
 
     [[nodiscard]] std::int32_t GetType() const;
     void Register(std::int32_t id);
-    [[nodiscard]] virtual std::shared_ptr<Parameters> MakeParameters() const;
-    virtual bool MakeRequestFromArguments(const unit_operations::Arguments&, Request&) const;
-    virtual const Map::Plot* GetTargetPlot(const Manager&, const Node&) const;
+    [[nodiscard]] virtual std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const;
+    virtual bool MakeRequestFromArguments(const Simulation::UnitOperations::Arguments&, Simulation::SkipTurn::Request&) const;
+    virtual const GameCore::Map::IInstance::Plot* GetTargetPlot(const Manager&, const Node&) const;
     virtual std::int32_t GetTimeToComplete(const Manager&) const;
-    virtual bool CheckInsert(Manager&, Request&) const;
+    virtual bool CheckInsert(Manager&, Simulation::SkipTurn::Request&) const;
     virtual bool CanBeInterrupted() const;
-    virtual bool CheckAutoStart(Manager&, const Node&, StartData&) const;
-    virtual bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord> plot,
+    virtual bool CheckAutoStart(Manager&, const Node&, Simulation::SkipTurn::StartData&) const;
+    virtual bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> plot,
                           bool visible_only) const;
     // Local adapter for handlers that ignore the optional output.
-    virtual bool CanStart(const Manager& actor, const Operation& order, std::optional<PlotCoord> plot,
-                          bool visible_only, unit_operations::Results*) const {
+    virtual bool CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order, std::optional<Simulation::PlotCoord> plot,
+                          bool visible_only, Simulation::UnitOperations::Results*) const {
         return CanStart(actor, order, plot, visible_only);
     }
-    virtual void Start(Manager&, const Node&, StartData&) const;
-    virtual bool Update(Manager&, const Node&, ProcessingData&) const;
-    virtual bool CheckComplete(Manager&, const Node&, ProcessingData&) const;
-    virtual bool TimerComplete(Manager&, const Node&, ProcessingData&) const;
+    virtual void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const;
+    virtual bool Update(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const;
+    virtual bool CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const;
+    virtual bool TimerComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const;
     virtual std::int32_t CalculateTimer(const Manager&, const Node&, std::int32_t base,
                                         std::int32_t steps) const;
     virtual bool Deactivate(Manager&, const Node&) const;
@@ -282,20 +301,20 @@ struct SkipTurn : BaseHandler {
     // Linux XP2 RVA 0x2dac8b0
     SkipTurn() : BaseHandler(GetOperationHash()) {}
     static std::unique_ptr<SkipTurn> Create();
-    static bool Register(unit_operations::Registry&);
-    static std::int32_t GetOperationType(const Context&);
-    static Request MakeRequest(const Context&);
+    static bool Register(Simulation::UnitOperations::Registry&);
+    static std::int32_t GetOperationType(const Simulation::SkipTurn::Context&);
+    static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&);
     static std::uint32_t GetOperationHash();
-    bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(Manager&, const Node&, StartData&) const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~SkipTurn() override;
 };
 
 struct MoveTo : BaseHandler {
-    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
-    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
+    static GameCore::SharedParameters::SingleLocation* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*);
 protected:
     // The shore operation subclasses replace the native Move To hash.
     explicit MoveTo(std::uint32_t derived_hash) : BaseHandler(derived_hash) {}
@@ -304,18 +323,18 @@ public:
     // Linux XP2 RVA 0x2da42e0
     MoveTo() : BaseHandler(GetOperationHash()) {}
     static std::unique_ptr<MoveTo> Create();
-    static bool Register(unit_operations::Registry&);
-    static std::int32_t GetOperationType(const Context&);
-    static bool MakeRequest(const unit_operations::Registry&, PlotCoord, Request&);
-    std::shared_ptr<Parameters> MakeParameters() const override;
+    static bool Register(Simulation::UnitOperations::Registry&);
+    static std::int32_t GetOperationType(const Simulation::SkipTurn::Context&);
+    static bool MakeRequest(const Simulation::UnitOperations::Registry&, Simulation::PlotCoord, Simulation::SkipTurn::Request&);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
     static std::uint32_t GetOperationHash();
-    static Request MakeRequest(const Context&, std::int32_t x, std::int32_t y, std::int32_t flags);
-    const Map::Plot* GetTargetPlot(const Manager&, const Node&) const override;
-    bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(Manager&, const Node&, StartData&) const override;
-    bool Update(Manager&, const Node&, ProcessingData&) const override;
-    bool CheckComplete(Manager&, const Node&, ProcessingData&) const override;
-    bool TimerComplete(Manager&, const Node&, ProcessingData&) const override;
+    static Simulation::SkipTurn::Request MakeRequest(const Simulation::SkipTurn::Context&, std::int32_t x, std::int32_t y, std::int32_t flags);
+    const GameCore::Map::IInstance::Plot* GetTargetPlot(const Manager&, const Node&) const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
+    bool Update(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;
+    bool CheckComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;
+    bool TimerComplete(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;
     std::int32_t CalculateTimer(const Manager&, const Node&, std::int32_t base,
                                 std::int32_t steps) const override;
     bool Deactivate(Manager&, const Node&) const override;
@@ -324,9 +343,17 @@ public:
     ~MoveTo() override;
 };
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SkipTurn {
+
 // Diagnostics for the last branch taken. The native message returns void.
 enum class Result { empty, missing_actor, missing_handler, insertion_vetoed, queued, started,
                     continued, busy, rejected_retained, rejected_removed };
+
+}
+
+namespace GameCore::Messages {
 
 // The actor lookup stays separate from the operation manager for undeliverable messages.
 struct UnitOperation {
@@ -334,19 +361,19 @@ struct UnitOperation {
     std::string_view name;
     std::int32_t owner = -1;
     std::int16_t component_type = 0;
-    movement::Id unit = UINT32_MAX;
-    Request request;
-    InsertMode mode = InsertMode::use_request;
+    Simulation::Movement::Id unit = UINT32_MAX;
+    Simulation::SkipTurn::Request request;
+    Simulation::SkipTurn::InsertMode mode = Simulation::SkipTurn::InsertMode::use_request;
 
     UnitOperation();
-    UnitOperation(std::int32_t player, movement::Id id, const Request& order, InsertMode insert)
+    UnitOperation(std::int32_t player, Simulation::Movement::Id id, const Simulation::SkipTurn::Request& order, Simulation::SkipTurn::InsertMode insert)
         : UnitOperation() { Init(player, id, order, insert); }
     static std::string_view GetInstanceName();
     static std::unique_ptr<UnitOperation> CreateMessage();
-    void Init(std::int32_t owner, movement::Id, const Request&, InsertMode);
+    void Init(std::int32_t owner, Simulation::Movement::Id, const Simulation::SkipTurn::Request&, Simulation::SkipTurn::InsertMode);
     [[nodiscard]] bool GetUnreadiesTurn() const;
-    Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
-                   const std::function<Manager*(std::int32_t, movement::Id)>& find) const;
+    Simulation::SkipTurn::Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
+                   const std::function<GameCore::Unit::Operations::Manager*(std::int32_t, Simulation::Movement::Id)>& find) const;
 
 public:
     // XP2 declaration 0x28079d0
@@ -356,16 +383,20 @@ public:
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
-struct Manager {
-    movement::Unit& unit;
-    Operations& operations;
-    PathCache* cache;
-    const Context& context;
-    Effects& effects;
-    FormationState* formation = nullptr;
-    MoveServices* moves = nullptr;
+} // namespace GameCore::Messages
 
-    [[nodiscard]] const Map::Plot* GetTargetPlot() const;
+namespace GameCore::Unit::Operations {
+
+struct Manager {
+    Simulation::Movement::Unit& unit;
+    Simulation::SkipTurn::Operations& operations;
+    GameCore::Pathfinder::ResultNodeArray* cache;
+    const Simulation::SkipTurn::Context& context;
+    Simulation::SkipTurn::Effects& effects;
+    Simulation::SkipTurn::FormationState* formation = nullptr;
+    Simulation::SkipTurn::MoveServices* moves = nullptr;
+
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetTargetPlot() const;
     [[nodiscard]] const Node* GetNodeData(std::int32_t index) const;
     [[nodiscard]] std::vector<Node>& GetQueue();
     [[nodiscard]] const std::vector<Node>& GetQueue() const;
@@ -376,23 +407,23 @@ struct Manager {
     // Convenience entry points for a parameter-free Skip Turn.
     [[nodiscard]] bool HandlerCanStart() const;
     [[nodiscard]] bool CanStart(bool visible_only = false, bool supplied_plot = false) const;
-    Result Execute();
+    Simulation::SkipTurn::Result Execute();
 
     [[nodiscard]] bool CanCurrentOperationBeInterrupted(std::int32_t requested) const;
-    [[nodiscard]] bool CanStart(const Operation&, std::optional<PlotCoord> plot = {},
-                                bool visible_only = false, unit_operations::Results* = nullptr) const;
-    Result Execute(const Request&, InsertMode = InsertMode::use_request);
-    Result Add(const Request&, InsertMode = InsertMode::use_request);
+    [[nodiscard]] bool CanStart(const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> plot = {},
+                                bool visible_only = false, Simulation::UnitOperations::Results* = nullptr) const;
+    Simulation::SkipTurn::Result Execute(const Simulation::SkipTurn::Request&, Simulation::SkipTurn::InsertMode = Simulation::SkipTurn::InsertMode::use_request);
+    Simulation::SkipTurn::Result Add(const Simulation::SkipTurn::Request&, Simulation::SkipTurn::InsertMode = Simulation::SkipTurn::InsertMode::use_request);
     void GetPushNodeDefaults(Node&, bool has_unit = true) const;
-    Result InsertAtEnd(const Node&, bool activate);
-    Result Activate();
+    Simulation::SkipTurn::Result InsertAtEnd(const Node&, bool activate);
+    Simulation::SkipTurn::Result Activate();
     void UpdateAutomation();
     [[nodiscard]] static bool IsFormationMemberReadyToMove(const Manager* member);
     [[nodiscard]] bool IsReadyToMove() const;
     [[nodiscard]] bool HasAdjacentMove() const;
     [[nodiscard]] bool CanCyclePast() const;
-    void Start(StartData&);
-    void Continue(ProcessingData&);
+    void Start(Simulation::SkipTurn::StartData&);
+    void Continue(Simulation::SkipTurn::ProcessingData&);
     void PopFront();
     void DeleteNode(std::size_t index);
     void Clear();
@@ -407,13 +438,13 @@ struct Manager {
     [[nodiscard]] std::int32_t CalculateTimer(std::int32_t steps) const;
     void UpdateTimer(std::int32_t steps);
     void SetTimer(std::int32_t timer);
-    void Send(Event event);
+    void Send(Simulation::SkipTurn::Event event);
 
     [[nodiscard]] const BaseHandler* FindHandler(std::int32_t id) const;
 
 private:
     [[nodiscard]] const BaseHandler& FrontHandler() const;
-    [[nodiscard]] std::optional<PlotCoord> CurrentPlot() const;
+    [[nodiscard]] std::optional<Simulation::PlotCoord> CurrentPlot() const;
     void CheckQueue() const;
 
 public:
@@ -434,93 +465,97 @@ public:
     void Destruct();
 };
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::SkipTurn {
+
 // The search owns the linked working nodes until CopyPath has read them.
 struct SearchResult {
     bool found;
-    const movement::PathNode* last;
+    const GameCore::Pathfinder::WorkingNode* last;
 };
 
 struct Child {
     std::uint32_t type;
-    movement::Id id;
+    Simulation::Movement::Id id;
 };
 
 // Operation-side bindings for Unit::Placement::Set.
 // Subscribers must operate on the live objects and keep their identities valid.
 struct PlacementEffects {
-    std::function<void(Manager&, PlotCoord)> remove, add, report_move, update_sight,
+    std::function<void(GameCore::Unit::Operations::Manager&, PlotCoord)> remove, add, report_move, update_sight,
         improvement_moved;
-    std::function<void(Manager&, PlotCoord, PlotCoord)> aftermath;
+    std::function<void(GameCore::Unit::Operations::Manager&, PlotCoord, PlotCoord)> aftermath;
     std::function<std::vector<std::int32_t>(PlotCoord)> fortification_grants;
-    visibility::Discovery* discovery = nullptr;
-    improvement_entry::Rules* entry = nullptr;
-    unit_sight::Manager* unit_sight = nullptr;
+    Visibility::Discovery* discovery = nullptr;
+    ImprovementEntry::Rules* entry = nullptr;
+    GameCore::Unit::Sight::Manager* unit_sight = nullptr;
     // Bind the live roster to share map membership, sight, city and rule listeners.
-    initialization::StartingGrants* grants = nullptr;
+    Initialization::StartingGrants* grants = nullptr;
     // Standalone managers can supply the local visibility state and typed reports.
-    std::function<std::int32_t(const Manager&, PlotCoord, bool arriving)> visibility_state{};
-    std::function<void(Manager&, const initialization::PlacementReport&)> report{};
-    std::function<void(Manager&, bool embarked, bool was_placed)> embark_changed{};
+    std::function<std::int32_t(const GameCore::Unit::Operations::Manager&, PlotCoord, bool arriving)> visibility_state{};
+    std::function<void(GameCore::Unit::Operations::Manager&, const Initialization::PlacementReport&)> report{};
+    std::function<void(GameCore::Unit::Operations::Manager&, bool embarked, bool was_placed)> embark_changed{};
 };
 
 // Occupants for the formation's layer at the entered plot, in map order.
 // A null slot represents a component ID with no live unit.
 struct CaptureServices {
-    std::function<const std::vector<Manager*>&(PlotCoord)> occupants;
+    std::function<const std::vector<GameCore::Unit::Operations::Manager*>&(PlotCoord)> occupants;
     std::function<bool(std::int32_t, std::int32_t)> at_war;
-    std::function<std::int32_t(Manager&, Manager&, PlotCoord)> try_capture;
-    std::function<void(Manager&, bool, std::int32_t)> kill;
-    std::function<void(Manager&, Manager&, std::uint32_t, PlotCoord)> notify;
+    std::function<std::int32_t(GameCore::Unit::Operations::Manager&, GameCore::Unit::Operations::Manager&, PlotCoord)> try_capture;
+    std::function<void(GameCore::Unit::Operations::Manager&, bool, std::int32_t)> kill;
+    std::function<void(GameCore::Unit::Operations::Manager&, GameCore::Unit::Operations::Manager&, std::uint32_t, PlotCoord)> notify;
     std::function<void(std::int32_t, std::int32_t, PlotCoord, std::int32_t, bool)> impact;
 };
 
 // Services are owner-specific. Each reached query or effect must be supplied.
 struct MoveServices {
-    movement::Player& player;
-    movement::Reporter& reports;
-    movement::UnitPlacement validate{};
-    movement::TwoLayer* finder = nullptr;
+    Simulation::Movement::Player& player;
+    Simulation::Movement::Reporter& reports;
+    Simulation::Movement::UnitPlacement validate{};
+    GameCore::Pathfinder::TwoLayer* finder = nullptr;
     std::int32_t tribe = -1;
-    std::function<movement::Step(PlotCoord, PlotCoord)> edge{};
+    std::function<GameCore::Rules::Movement::Instance(PlotCoord, PlotCoord)> edge{};
     std::function<bool(PlotCoord, PlotCoord, PlotCoord)> slowed_by_zoc{};
-    std::function<void(Manager&)> remove_unit{}, create_formation{};
+    std::function<void(GameCore::Unit::Operations::Manager&)> remove_unit{}, create_formation{};
     std::function<bool(PlotCoord)> water{}, in_zoc{}, best_defender{}, enemy_city{};
-    std::function<std::uint32_t(const Manager&)> friendly_count{};
-    std::function<bool(const Manager&, const Map::Plot&)> test_target_attack{};
-    std::function<bool(const Manager&, PlotCoord)> test_attack{}, enemy_at{};
-    std::function<void(Manager&, PlotCoord, bool&)> attack{};
-    std::function<std::int32_t(Manager&, PlotCoord)> tutorial{};
+    std::function<std::uint32_t(const GameCore::Unit::Operations::Manager&)> friendly_count{};
+    std::function<bool(const GameCore::Unit::Operations::Manager&, const GameCore::Map::IInstance::Plot&)> test_target_attack{};
+    std::function<bool(const GameCore::Unit::Operations::Manager&, PlotCoord)> test_attack{}, enemy_at{};
+    std::function<void(GameCore::Unit::Operations::Manager&, PlotCoord, bool&)> attack{};
+    std::function<std::int32_t(GameCore::Unit::Operations::Manager&, PlotCoord)> tutorial{};
     CaptureServices captures{};
-    std::function<std::vector<Child>(const Manager&)> children{};
-    std::function<void(Manager&, PlotCoord, PlotCoord, bool)> rebase_unit{};
+    std::function<std::vector<Child>(const GameCore::Unit::Operations::Manager&)> children{};
+    std::function<void(GameCore::Unit::Operations::Manager&, PlotCoord, PlotCoord, bool)> rebase_unit{};
     // Optional override for a specialized placement adapter.
-    std::function<std::int32_t(Manager&, PlotCoord, std::uint32_t, std::uint32_t)> placement{};
+    std::function<std::int32_t(GameCore::Unit::Operations::Manager&, PlotCoord, std::uint32_t, std::uint32_t)> placement{};
     PlacementEffects ordinary{};
-    std::function<std::uint32_t(const Manager&)> formation_friendly_count{};
+    std::function<std::uint32_t(const GameCore::Unit::Operations::Manager&)> formation_friendly_count{};
 
-    const movement::Placement* placement_rules = nullptr;
+    const GameCore::Rules::Players::Shared::Instance* placement_rules = nullptr;
     // Install a common borrowed placement world for the finder and this manager.
-    void BindPlacement(const movement::Placement&);
+    void BindPlacement(const GameCore::Rules::Players::Shared::Instance&);
 };
 
 struct MoveExecution {
-    explicit MoveExecution(const Manager&);
+    explicit MoveExecution(const GameCore::Unit::Operations::Manager&);
     [[nodiscard]] SearchResult GeneratePathTo(PlotCoord, std::uint32_t flags, bool reuse) const;
-    [[nodiscard]] static std::int32_t GetPathTurns(const movement::PathNode*);
-    bool GeneratePath(PathCache* output, PlotCoord, std::uint32_t flags, bool reuse,
+    [[nodiscard]] static std::int32_t GetPathTurns(const GameCore::Pathfinder::WorkingNode*);
+    bool GeneratePath(GameCore::Pathfinder::ResultNodeArray* output, PlotCoord, std::uint32_t flags, bool reuse,
                       std::int32_t* turns) const;
     bool GeneratePath(PlotCoord, std::uint32_t flags, bool reuse = false,
                       std::int32_t* turns = nullptr);
-    void AddPathMetaData(PathCache* output = nullptr) const;
+    void AddPathMetaData(GameCore::Pathfinder::ResultNodeArray* output = nullptr) const;
     bool UpdatePathCache(PlotCoord, std::uint32_t flags);
     // Const overloads leave the formation operation cache alone.
-    std::int32_t TestMoveTo(PathCache& output, PlotCoord, std::uint32_t flags) const;
-    std::int32_t TestMoveTo(PathCache* output, PlotCoord, std::uint32_t flags) const;
+    std::int32_t TestMoveTo(GameCore::Pathfinder::ResultNodeArray& output, PlotCoord, std::uint32_t flags) const;
+    std::int32_t TestMoveTo(GameCore::Pathfinder::ResultNodeArray* output, PlotCoord, std::uint32_t flags) const;
     std::int32_t TestMoveTo(PlotCoord, std::uint32_t flags) const;
-    std::int32_t TestMoveTo(const Map::Plot*, std::uint32_t flags);
+    std::int32_t TestMoveTo(const GameCore::Map::IInstance::Plot*, std::uint32_t flags);
     std::int32_t TestMoveTo(PlotCoord, std::uint32_t flags);
     std::int32_t MoveTo(PlotCoord, std::uint32_t flags);
-    std::int32_t SetUnit(Manager&, PlotCoord, std::uint32_t options, std::uint32_t validate);
+    std::int32_t SetUnit(GameCore::Unit::Operations::Manager&, PlotCoord, std::uint32_t options, std::uint32_t validate);
     std::int32_t SetFormation(PlotCoord, std::uint32_t options, std::uint32_t validate);
     bool MoveChildren(PlotCoord from, PlotCoord to, bool complete);
     [[nodiscard]] bool IsInZOC() const;
@@ -528,13 +563,13 @@ struct MoveExecution {
 private:
     MoveServices& world;
     FormationState& group;
-    PathCache& cache;
+    GameCore::Pathfinder::ResultNodeArray& cache;
     const Context& context;
-    movement::Id id;
+    Simulation::Movement::Id id;
 
     void ResolveCaptures(PlotCoord entered, PlotCoord target);
     [[nodiscard]] std::uint32_t SearchFlags(std::uint32_t flags) const;
     [[nodiscard]] std::int32_t Valid(PlotCoord, std::uint32_t options) const;
 };
 
-}  // namespace c6::skip_turn
+}  // namespace Simulation::SkipTurn

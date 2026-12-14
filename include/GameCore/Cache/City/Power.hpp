@@ -9,7 +9,7 @@
 #include <EASTL/vector.h>
 #include "GameCore/CityPower/Reflection/Variants1.hpp"
 
-namespace c6 { struct PowerContext; }
+namespace Simulation { struct PowerContext; }
 
 namespace GameCore::Cache::City {
 
@@ -36,20 +36,20 @@ public:
 
     ~Power();
     Power(GameCore::Cache::City::Instance * pkParent);
-    void Initialize(const GameCore::City::Power* power, bool, const c6::PowerContext& context);
+    void Initialize(const GameCore::City::Power* power, bool, const Simulation::PowerContext& context);
     // DWARF: static void Fill(const GameCore::City::Power * pkPower, GameCore::Cache::City::Power::Values & kValues);
-    static void Fill(const GameCore::City::Power* power, Values& values, const c6::PowerContext& context);
-    void Update(const GameCore::City::Power* power, bool, bool syncCheck, const c6::PowerContext& context);
+    static void Fill(const GameCore::City::Power* power, Values& values, const Simulation::PowerContext& context);
+    void Update(const GameCore::City::Power* power, bool, bool syncCheck, const Simulation::PowerContext& context);
     // DWARF: static void Check(const GameCore::City::Power * pkPower, const GameCore::Cache::City::Power::Values & kValues);
-    static void Check(const GameCore::City::Power* power, const Values&, const c6::PowerContext& context);
-    c6::FixedPointT<8> CountFreePowerBySource(GameCore::FreePowerSourceTypes eSource) const;
+    static void Check(const GameCore::City::Power* power, const Values&, const Simulation::PowerContext& context);
+    FixedPointT<8> CountFreePowerBySource(GameCore::FreePowerSourceTypes eSource) const;
     // DWARF: uint CountFreePowerByPlots(GameCore::Cache::City::Power::FreePowerSourceFixedList & vFreePowerPlots) const;
     unsigned int CountFreePowerByPlots(FreePowerSourceFixedList & vFreePowerPlots) const;
     // DWARF: uint CountGeneratedPowerByPlots(GameCore::Cache::City::Power::GeneratedPowerSourceFixedList & vGeneratedPowerPlots) const;
     unsigned int CountGeneratedPowerByPlots(GeneratedPowerSourceFixedList & vGeneratedPowerPlots) const;
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     bool IsFullyPoweredByActiveProject() const;
-    c6::FixedPointT<8> GetRequiredPower() const;
+    FixedPointT<8> GetRequiredPower() const;
     // DWARF: const GameCore::Cache::City::Power::TemporaryPowerSourceList & GetTemporaryPowerSources() const;
     const TemporaryPowerSourceList & GetTemporaryPowerSources() const;
     GameCore::Cache::City::Instance * GetCity() const;
@@ -57,14 +57,13 @@ public:
     const RequiredPowerSourceList & GetRequiredPowerSources() const;
     // DWARF: const GameCore::Cache::City::Power::GeneratedPowerSourceList & GetGeneratedPowerSources() const;
     const GeneratedPowerSourceList & GetGeneratedPowerSources() const;
-    c6::FixedPointT<8> GetFreePower() const;
-    c6::FixedPointT<8> GetTemporaryPower() const;
-    c6::FixedPointT<8> GetMissingPower() const;
+    FixedPointT<8> GetFreePower() const;
+    FixedPointT<8> GetTemporaryPower() const;
+    FixedPointT<8> GetMissingPower() const;
     bool IsFullyPowered() const;
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
     Values m_kValues;  // 0x8
 };
-
 
 } // namespace GameCore::Cache::City

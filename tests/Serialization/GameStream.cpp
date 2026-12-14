@@ -32,31 +32,32 @@
 #include <sstream>
 
 namespace {
-using namespace c6;
-using namespace c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Initialization;
+using GameCore::Utilities::MakeHash;
 using R = GameRecord;
 using S = RestoreStep;
-using message_stream::Write;
+using MessageStream::Write;
 
 void check(bool value, const char* what) {
     if (!value) throw std::runtime_error(what);
 }
 
-auto rng(const Random& r) { return std::tuple(r.seed, r.calls, r.resets, r.sync, r.locks); }
+auto rng(const GameCore::Random& r) { return std::tuple(r.seed, r.calls, r.resets, r.sync, r.locks); }
 
-struct Fixture : test::ConstructionFixture, TurnEffects {
-    using test::ConstructionFixture::world;
-    messages::Manager messages;
-    messages::Context queue_context{messages, processor, *this};
-    messages::PauseState pause;
-    deals::Context deal_context{};
-    deals::Manager deals{deal_context};
+struct Fixture : Test::ConstructionFixture, TurnEffects {
+    using Test::ConstructionFixture::world;
+    Messages::Manager messages;
+    GameCore::Exports::Context queue_context{messages, processor, *this};
+    Messages::PauseState pause;
+    Deals::Context deal_context{};
+    GameCore::Diplomacy::Deal::Manager deals{deal_context};
     PlayerStream players{config};
     GameStream stream{game, *this, pause, deals};
-    ContextStream context{stream};
-    city_transfer::World transfers{cities};
-    std::map<Id, city_transfer::Player> owners;
-    std::map<Id, city_transfer::Roster> rosters;
+    GameCore::Context::Instance context{stream};
+    CityTransfer::World transfers{cities};
+    std::map<Id, CityTransfer::Player> owners;
+    std::map<Id, CityTransfer::Roster> rosters;
     std::vector<R> records;
     std::vector<S> steps;
     std::vector<Id> order, activated;
@@ -65,14 +66,14 @@ struct Fixture : test::ConstructionFixture, TurnEffects {
 
     Fixture() {
         game.messages = &messages;
-        for (auto id : {0, 1, 4}) config.slots[id] = Slot{3, 123, 345, initialization::major};
+        for (auto id : {0, 1, 4}) config.slots[id] = GameCore::Configuration::Player::Instance{3, 123, 345, Initialization::major};
         queue_context.broadcast = [&](std::string_view bytes) {
             queue_context.QueueMessage(processor.local_player, bytes);
         };
-        stream.write_player = [&](std::ostream& out, const initialization::Player& player) {
+        stream.write_player = [&](std::ostream& out, const GameCore::Player::Instance& player) {
             players.WritePrefix(out, player);
         };
-        stream.read_player = [&](std::istream& in, initialization::Player& player) {
+        stream.read_player = [&](std::istream& in, GameCore::Player::Instance& player) {
             check(players.ReadPrefix(in, player) == 47, "player prefix");
             auto& owner = owners.try_emplace(player.id, transfers, player.id).first->second;
             rosters.erase(player.id);
@@ -96,7 +97,7 @@ struct Fixture : test::ConstructionFixture, TurnEffects {
         game.player_lifecycle.post_load = [&](PlayerPostLoad step, Id id) {
             if (step == PlayerPostLoad::targets) order.push_back(id);
         };
-        stream.leader_type = [&](const initialization::Player& player) {
+        stream.leader_type = [&](const GameCore::Player::Instance& player) {
             order.push_back(100 + player.id);
             return 1;
         };
@@ -118,7 +119,7 @@ struct Fixture : test::ConstructionFixture, TurnEffects {
             messages.BindTurns(processor, *this, [&] { return pause.IsPaused(); });
     }
     void WaitForJobs() override { ++waits; }
-    void ReportLastTurnPhaseType(Hash, Configuration&) override {
+    void ReportLastTurnPhaseType(Hash, GameCore::Configuration::Game::Instance&) override {
         order.push_back(-40);
         phase_report = true;
     }
@@ -141,7 +142,7 @@ struct Fixture : test::ConstructionFixture, TurnEffects {
     void StartEndTurnTimer() override {}
     double EndTurnSeconds() const override { return 0; }
     void ReportRound(RoundReport) override {}
-    void BroadcastGameTurnComplete(GameTurnComplete) override {}
+    void BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete) override {}
     void EndWorldTurn(Id) override {}
     bool TestAutoPlayEndTurn() override { return false; }
     void ProcessPendingDiplomacy() override {}
@@ -189,7 +190,7 @@ struct InstanceHost : Fixture {
     }
 };
 
-struct Envoys final : influence::EnvoyEffects {
+struct Envoys final : Influence::EnvoyEffects {
     Id GetSuzerain(Id) const override { return -1; }
     Id GetTokensReceived(Id, Id) const override { return 0; }
     Id GetVirtualTokensReceived(Id, Id) const override { return 0; }
@@ -201,10 +202,10 @@ struct Envoys final : influence::EnvoyEffects {
 };
 
 void world_registry() {
-    namespace cc = components;
+    namespace cc = Components;
     InstanceHost f;
-    cc::XP2Context parent;
-    cc::XP2Game owner(parent, [](cc::Group, std::string_view) -> cc::Factory {
+    GameCore::XP2::Context::Instance parent;
+    GameCore::XP2::Game::Instance owner(parent, [](cc::Group, std::string_view) -> cc::Factory {
         return [] { return std::make_unique<cc::Component>(); };
     }, f.config, f.map_rng, f);
     auto& state = *owner.state;
@@ -218,17 +219,17 @@ void world_registry() {
     owner.RegisterComponents();
     const auto registered = owner.factories.size();
     Envoys envoys;
-    trade::Manager routes{f.map};
-    world::Quests records;
-    quests::Manager quests{records, state.gameplay, envoys};
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras eras{game, people, f.techs, f.culture, scores};
-    congress::Manager session;
-    diplomacy::Manager diplomacy;
-    emergency::Manager emergencies{session, diplomacy};
-    identity::Context identity;
-    heroes::Manager heroes{identity};
+    GameCore::Trade::Manager routes{f.map};
+    World::Quests records;
+    GameCore::Quests::Manager quests{records, state.gameplay, envoys};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{game, people, f.techs, f.culture, scores};
+    GameCore::Congress::Manager session;
+    GameCore::Diplomacy::Manager diplomacy;
+    GameCore::Emergency::Manager emergencies{session, diplomacy};
+    Identity::Context identity;
+    GameCore::Game::HeroesManager heroes{identity};
     auto bind = [&]<class Component>(const char* name, auto& manager, Hash& index, Hash& hash) {
         check(!Component::Edit(owner), "no live manager before creation");
         const auto expected = index;
@@ -245,7 +246,7 @@ void world_registry() {
                                            owner.emergency_index, owner.emergency_hash);
     bind.operator()<cc::CongressComponent>("WorldCongress", session, owner.congress_index, owner.congress_hash);
     bind.operator()<cc::HeroesComponent>("HeroesManager", heroes, owner.heroes_index, owner.heroes_hash);
-    using Faith = religion::GameReligionComponent;
+    using Faith = Simulation::Religion::GameReligionComponent;
     check(!Faith::Edit(owner), "no religion before creation");
     Faith::RegisterComponent(owner, "GameReligion", [&] { return std::make_unique<Faith>(f.religions, f.faith); });
     check(owner.religion_index == 10 && owner.religion_hash == MakeHash("GameReligion") &&
@@ -254,19 +255,19 @@ void world_registry() {
         return cc::GreatPeopleComponent::CreateComponent(game, people);
     });
     ResourceClimate fuel;
-    climate::Manager::RegisterComponent(owner, "GameClimate", [&] {
-        return climate::Manager::CreateComponent(owner, fuel);
+    GameCore::Game::Climate::Manager::RegisterComponent(owner, "GameClimate", [&] {
+        return GameCore::Game::Climate::Manager::CreateComponent(owner, fuel);
     });
-    world::RandomEvents event_state;
-    std::unique_ptr<random_events::Manager> events;
-    random_events::Component::RegisterComponent(owner, "RandomEvents", [&] {
-        events = std::make_unique<random_events::Manager>(*climate::Manager::Edit(owner));
-        return random_events::Component::CreateComponent(event_state, *events);
+    World::RandomEvents event_state;
+    std::unique_ptr<Simulation::RandomEvents::Manager> events;
+    Simulation::RandomEvents::Component::RegisterComponent(owner, "RandomEvents", [&] {
+        events = std::make_unique<Simulation::RandomEvents::Manager>(*GameCore::Game::Climate::Manager::Edit(owner));
+        return Simulation::RandomEvents::Component::CreateComponent(event_state, *events);
     });
-    diplomacy::DiplomaticRelations::RegisterComponent(owner, "DiplomaticRelations",
-                                                      diplomacy::DiplomaticRelations::CreateComponent);
-    monopolies::Manager::RegisterComponent(owner, "GameEconomic", [&] {
-        auto manager = monopolies::Manager::CreateComponent();
+    GameCore::Game::DiplomaticRelations::RegisterComponent(owner, "DiplomaticRelations",
+                                                      GameCore::Game::DiplomaticRelations::CreateComponent);
+    GameCore::Game::Economic::Manager::RegisterComponent(owner, "GameEconomic", [&] {
+        auto manager = GameCore::Game::Economic::Manager::CreateComponent();
         manager->world = &f.builder;
         return manager;
     });
@@ -276,20 +277,20 @@ void world_registry() {
     check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
     empty.CreateComponents();
     check(empty.GetComponentCount() == 1 && !empty.EditComponentByIndex(0), "null map slot retains its index");
-    map_turn::FeatureManager features{f.yields};
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::Feature::Manager features{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     owner.resolve_map = [&](std::string_view name) -> cc::MapFactory {
         if (name == "Feature") return [&](cc::Map&) { return std::make_unique<cc::FeatureComponent>(features); };
         if (name == "River") return [&](cc::Map&) { return std::make_unique<cc::RiverComponent>(rivers); };
-        return [](cc::Map&) { return std::make_unique<cc::MapComponent>(); };
+        return [](cc::Map&) { return std::make_unique<GameCore::Map::Component::IInstance>(); };
     };
     owner.CreateComponents();
-    check(owner.map->feature_index == 1 && map_turn::FeatureManager::Get(owner) == &features &&
-          map_turn::FeatureManager::Edit(owner) == &features, "XP2 feature slot follows route");
+    check(owner.map->feature_index == 1 && GameCore::Map::Feature::Manager::Get(owner) == &features &&
+          GameCore::Map::Feature::Manager::Edit(owner) == &features, "XP2 feature slot follows route");
     check(owner.map->GetComponentCount() == 6 && owner.map->EditComponentByIndex(1) ==
           owner.map->entries[1].instance.get() && !owner.map->EditComponentByIndex(6) &&
           !owner.map->EditComponentByIndex(UINT32_MAX), "exact map count and unsigned bounds");
-    auto* route = dynamic_cast<cc::MapComponent*>(owner.map->EditComponentByIndex(0));
+    auto* route = dynamic_cast<GameCore::Map::Component::IInstance*>(owner.map->EditComponentByIndex(0));
     check(route && route == owner.map->entries[0].instance.get(), "base map turn receiver");
     route->DoTurn();
     check(owner.map->GetComponentCount() == 6 && rng(state.gameplay) == untouched, "inert base map turn");
@@ -318,8 +319,8 @@ void world_registry() {
     f.config.eras = {{0x10000, 0}};
     f.config.start_eras = {{0x10000, -4000}};
     f.config.sync_seed = 3;
-    capabilities::Manager capabilities;
-    capabilities.Initialize(capabilities::Rules{{0x7237dec9u, 0x72ce2afbu}});
+    GameCore::Game::Capabilities::Manager capabilities;
+    capabilities.Initialize(Capabilities::Rules{{0x7237dec9u, 0x72ce2afbu}});
     game.capability_manager = &capabilities;
     people.eras = {{0, 50}};
     people.classes.resize(1);
@@ -334,9 +335,9 @@ void world_registry() {
     world.congress.turns_between_sessions = 20;
     session.rules.baseline = 2;
     for (Id id : game.GetAliveMajors()) session.players[id].id = id;
-    emergencies.signals.emplace_back(0, congress::Emergency{}, 1);
-    auto& relations = *diplomacy::DiplomaticRelations::Edit(owner);
-    diplomacy::PlayerDiplomacy a, b;
+    emergencies.signals.emplace_back(0, GameCore::Emergency::Instance{}, 1);
+    auto& relations = *GameCore::Game::DiplomaticRelations::Edit(owner);
+    GameCore::Player::Diplomacy a, b;
     a.player = 0;
     b.player = 1;
     relations.players[0] = &a;
@@ -346,19 +347,19 @@ void world_registry() {
     relations.ChangeGrievanceScore(0, 1, 11, 0);
     fuel.definitions[0] = {4, 500};
     fuel.ConsumeResource(0, 0, 2, 3, true);
-    auto& climate = *climate::Manager::Edit(owner);
+    auto& climate = *GameCore::Game::Climate::Manager::Edit(owner);
     routes.temporary.emplace_back();
     records.current = {{2, 1, 0, 3, 4, 1, 7, -1, -1}, {3, 1, 0, 3, 5, 2, 7, -1, -1}};
-    plot_yield::River river{7, {3}, {{7, 1, 2, true}}};
+    GameCore::Map::River::Instance river{7, {3}, {{7, 1, 2, true}}};
     rivers.rivers = {&river};
     event_state.volcanoes.normal = {{2, 6, 5, {1}, {{6, 2, 1}}}};
     event_state.configured_realism = 3;
     event_state.choices.events = {{17}};
     std::vector<std::string> log;
     features.reports.revealed_state = [](int, int) { return 2; };
-    features.reports.send = [&](const map_turn::Report& report) {
+    features.reports.send = [&](const MapTurn::Report& report) {
         check(!report.active && climate.first_resource_turn == -1, "map expiry before climate");
-        log.emplace_back(report.type == map_turn::Report::Type::eruption ? "eruption" : "flood");
+        log.emplace_back(report.type == MapTurn::Report::Type::eruption ? "eruption" : "flood");
     };
     rivers.reports = features.reports;
     people.report_timeline = [&] {
@@ -373,8 +374,8 @@ void world_registry() {
               "religion, quests, events and grievance decay precede eras and emergency");
         log.emplace_back("era");
     };
-    auto& economy = *monopolies::Manager::Edit(owner);
-    heroes::Manager next_heroes{identity};
+    auto& economy = *GameCore::Game::Economic::Manager::Edit(owner);
+    GameCore::Game::HeroesManager next_heroes{identity};
     economy.capability = [&](Hash) {
         check(emergencies.signals.empty() && session.players[1].favor == 2 &&
               session.players[0].this_co2 == 2 && session.average_last_co2 == 1,
@@ -428,14 +429,14 @@ void world_registry() {
     next_heroes.track = {};
     economy.capability = {};
     event_state.choices.events = {{9}};
-    weather::Manager weather{*events};
+    GameCore::Game::Climate::ClimateData weather{*events};
     events->weather = &weather;
     climate.weather = &weather;
     climate.map = &f.yields;
-    events->definitions = {{.type = 0, .effect_operator = random_events::drought, .frequencies = {{3, 1.f}}}};
+    events->definitions = {{.type = 0, .effect_operator = Simulation::RandomEvents::drought, .frequencies = {{3, 1.f}}}};
     climate.droughts.emplace_back(0, 7, 3, 9, 3, 1, std::vector<Id>{3});
     climate.InitializeLists(8);
-    capabilities.Initialize(capabilities::Rules{});
+    capabilities.Initialize(Capabilities::Rules{});
     world.DoBeginTurn(9);
     check(routes.temporary.empty() && quests.turn == 9 && session.alive_majors == std::vector<Id>{0} &&
           session.players[0].favor == 2 && event_state.choices.events.size() == 1 &&
@@ -444,7 +445,7 @@ void world_registry() {
           "changed roster, disabled capabilities and initialized timeline consume no RNG");
     check(climate.GetDroughtModel().HaveActiveDrought() && f.yields.climate.droughts[0]->active,
           "disabled random events defer drought expiry");
-    capabilities.Initialize(capabilities::Rules{{0x72ce2afbu}});
+    capabilities.Initialize(Capabilities::Rules{{0x72ce2afbu}});
     world.DoBeginTurn(10);
     check(!weather.HaveActiveDrought() && !climate.EditDroughtByID(0)->active &&
           !f.yields.climate.droughts[0]->active && events->features == &features,
@@ -460,22 +461,22 @@ void world_registry() {
 
 void instance_lifetime() {
     InstanceHost f;
-    components::XP2Context parent;
+    GameCore::XP2::Context::Instance parent;
     f.map_rng.Initialize(193);
     f.map_rng.Get(7);
     const auto map_state = rng(f.map_rng);
     f.config.sync_seed = 813;
-    auto factory = [](components::Group, std::string_view) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    auto factory = [](Components::Group, std::string_view) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     };
     {
-        components::Game owner(parent, factory, f.config, f.map_rng, f);
+        Components::Game owner(parent, factory, f.config, f.map_rng, f);
         auto& state = *owner.state;
         auto& game = state.game;
-        check(components::Game::IsInstanced(game) && &components::Game::Get(game) == &owner &&
-              &components::Game::Edit(game) == &owner, "context accesses its live game");
+        check(Components::Game::IsInstanced(game) && &Components::Game::Get(game) == &owner &&
+              &Components::Game::Edit(game) == &owner, "context accesses its live game");
         game.components = nullptr;
-        check(!components::Game::IsInstanced(game), "detached game context");
+        check(!Components::Game::IsInstanced(game), "detached game context");
         game.components = &owner;
         check(game.components == &owner && &owner.GetParent() == &parent &&
               &game.processor == &state.processor && &game.gameplay == &state.gameplay &&
@@ -489,7 +490,7 @@ void instance_lifetime() {
         check(state.gameplay_changed && rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u} &&
               rng(f.map_rng) == map_state, "constructor marks synchronous RNG without a draw");
         auto registry = owner.CreateMap();
-        c6::Map grid(4, 3, true, false);
+        GameCore::Map::IInstance grid(4, 3, true, false);
         check(!registry->Geometry().GetPlotCount(), "map interface before binding");
         game.map = &grid;
         check(&registry->Geometry() == &grid && registry->Geometry().GetPlotCount() == 12,
@@ -502,7 +503,7 @@ void instance_lifetime() {
               !game.signals && rng(state.gameplay) == untouched, "map callback and rejected registration");
     }
 
-    components::XP2Game owner(parent, factory, f.config, f.map_rng, f);
+    GameCore::XP2::Game::Instance owner(parent, factory, f.config, f.map_rng, f);
     auto& state = *owner.state;
     auto& game = state.game;
     check(&owner.GetParent() == &parent && game.components == &owner && state.archive_id == 0x4ffff &&
@@ -578,11 +579,11 @@ void instance_lifetime() {
 
 void owned_parameters() {
     InstanceHost f;
-    components::Context parent;
-    auto factory = [](components::Group, std::string_view) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context parent;
+    auto factory = [](Components::Group, std::string_view) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     };
-    components::Game owner(parent, factory, f.config, f.map_rng, f);
+    Components::Game owner(parent, factory, f.config, f.map_rng, f);
     owner.CreateComponents();
     auto& state = *owner.state;
     f.Attach(state);
@@ -618,23 +619,23 @@ void owned_parameters() {
 
 void instance_destruction() {
     InstanceHost f;
-    components::Context parent;
+    Components::Context parent;
     using Log = std::vector<std::string>;
     Log log;
-    struct Release final : components::Component {
+    struct Release final : Components::Component {
         Log& log;
         std::string name;
         Release(Log& trace, std::string name) : log(trace), name(std::move(name)) {}
         ~Release() override { log.push_back(name); }
         void Uninitialize() override { log.push_back("shutdown"); }
     };
-    auto resolve = [&](components::Group, std::string_view name) -> components::Factory {
+    auto resolve = [&](Components::Group, std::string_view name) -> Components::Factory {
         return [&, text = std::string(name)] { return std::make_unique<Release>(log, text); };
     };
     const auto before = rng(f.map_rng);
-    std::shared_ptr<GameSignals> signals;
+    std::shared_ptr<GameCore::Game::Signals> signals;
     {
-        components::Game owner(parent, resolve, f.config, f.map_rng, f);
+        Components::Game owner(parent, resolve, f.config, f.map_rng, f);
         for (const auto* name : {"one", "two"}) {
             auto held = std::make_shared<Release>(log, std::string("factory ") + name);
             owner.RegisterComponent(name, [&, name, held] { return std::make_unique<Release>(log, name); });
@@ -645,8 +646,8 @@ void instance_destruction() {
         game.InitializeGame();
         owner.ActiveManager()->roster[0].AddComponent(std::make_unique<Release>(log, "player"));
         signals = game.signals;
-        game.properties[1].entries = std::shared_ptr<plot_yield::PropertyMap>(
-            new plot_yield::PropertyMap, [&](auto* values) { delete values; log.push_back("properties"); });
+        game.properties[1].entries = std::shared_ptr<PlotYield::PropertyMap>(
+            new PlotYield::PropertyMap, [&](auto* values) { delete values; log.push_back("properties"); });
         check(signals->map_initialized.count == 1 && log.empty() &&
               rng(game.gameplay) == std::tuple{0u, 0u, 1u, 1u, 0u}, "direct destruction with services live");
     }
@@ -657,9 +658,9 @@ void instance_destruction() {
     log.clear();
     struct Rejected {};
     try {
-        components::Game owner(parent, resolve, f.config, f.map_rng, f);
-        owner.RegisterComponent("first", resolve(components::Group::game, "first"));
-        owner.RegisterComponent("reject", []() -> std::unique_ptr<components::Component> { throw Rejected{}; });
+        Components::Game owner(parent, resolve, f.config, f.map_rng, f);
+        owner.RegisterComponent("first", resolve(Components::Group::game, "first"));
+        owner.RegisterComponent("reject", []() -> std::unique_ptr<Components::Component> { throw Rejected{}; });
         owner.CreateComponents();
         throw std::runtime_error("component factory failure ignored");
     } catch (Rejected) {}
@@ -686,7 +687,7 @@ void lifecycle() {
     owner->InitializeListeners(f);
     owner->score = 237;
     owner->additional_pillage.push_back({1, 2, 3, 4});
-    std::weak_ptr<initialization::EventManager> events = owner->events;
+    std::weak_ptr<Initialization::EventManager> events = owner->events;
     check(!previous->players_met.Empty(), "previous game listeners active");
     game.game_state_locks = 7;
     f.processor.turn = 18;
@@ -801,8 +802,8 @@ void index_initialization() {
     auto& indices = f.context.indices;
     indices.SetNoVersion();
     auto& defs = f.defs;
-    defs.yields = {{plot_yield::gold}, {42}, {plot_yield::food}, {plot_yield::culture},
-                   {plot_yield::faith}, {plot_yield::science}, {plot_yield::production}};
+    defs.yields = {{PlotYield::gold}, {42}, {PlotYield::food}, {PlotYield::culture},
+                   {PlotYield::faith}, {PlotYield::science}, {PlotYield::production}};
     indices.Initialize(defs);
     const auto& types = defs.types;
     check(indices.GetVersion() == 1 && indices.yield_count == 7 && types.faith == 4 &&
@@ -882,13 +883,13 @@ void context() {
               target.queue_context.PlayerDecisionReady(0) && in.tellg() == (offset ? 101 : 4),
               "reject context before index, reset, players or RNG");
     }
-    plot_yield::PropertyMap fields;
+    PlotYield::PropertyMap fields;
     fields[0xf4e540d8].Set("bad-guid");
     fields[0x12345678].Set("unknown property");
     auto metadata_input = [&] {
         std::stringstream bytes;
         Write(bytes, 5);
-        message_stream::WriteProperties(bytes, fields, message_stream::PropertyKeys::hashes);
+        MessageStream::WriteProperties(bytes, fields, MessageStream::PropertyKeys::hashes);
         bytes << raw.substr(101);
         return bytes;
     };
@@ -959,21 +960,21 @@ void context() {
 
 void manager_history() {
     Fixture f;
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{f.game, people, f.techs, f.culture, scores};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{f.game, people, f.techs, f.culture, scores};
     TrainingDistricts districts{f.map, {}};
-    teleport_operations::World lookup{f.world, districts};
-    diplomacy::DiplomaticRelations relations{5};
-    requirements::RelationQueries queries{relations, f.processor.turn, {}, {}};
-    capabilities::Manager caps;
-    caps.Initialize(capabilities::Rules{{history::capability}});
+    TeleportOperations::World lookup{f.world, districts};
+    GameCore::Game::DiplomaticRelations relations{5};
+    Requirements::RelationQueries queries{relations, f.processor.turn, {}, {}};
+    GameCore::Game::Capabilities::Manager caps;
+    caps.Initialize(Capabilities::Rules{{History::capability}});
     f.game.capability_manager = &caps;
     VariantKeys keys;
-    components::Context context;
-    components::Game registry{context, {}};
-    history::Manager::RegisterComponent(registry, "HistoryManager", [&] {
-        return history::Manager::CreateComponent(ages, lookup, queries, keys);
+    Components::Context context;
+    Components::Game registry{context, {}};
+    GameCore::Game::History::Manager::RegisterComponent(registry, "HistoryManager", [&] {
+        return GameCore::Game::History::Manager::CreateComponent(ages, lookup, queries, keys);
     });
     auto& entry = registry.factories.front();
     registry.live.push_back({entry.hash, entry.name, {}, entry.create()});
@@ -982,9 +983,9 @@ void manager_history() {
     f.start();
     ages.Reset();
     people.current_era = 1;
-    auto& manager = *history::Manager::Edit(registry);
+    auto& manager = *GameCore::Game::History::Manager::Edit(registry);
     manager.definitions[55].era_score = 3;
-    history::Moment m(55, 0, PlotCoord::Default());
+    GameCore::Game::History::Moment m(55, 0, PlotCoord::Default());
     manager.HandleMoment(m);
     check(m.id == 0 && m.turn == 333 && m.era == 1, "recorded before saving");
     std::stringstream bytes;
@@ -1024,7 +1025,7 @@ void version_history() {
         record(R::map);
         if (version >= 9) record(R::religion);
         if (version == 14) {
-            f.config.slots[3] = Slot{1, 10, 20, initialization::free_cities};
+            f.config.slots[3] = GameCore::Configuration::Player::Instance{1, 10, 20, Initialization::free_cities};
             f.game.ManagerInitializePlayer(3, -1);
         }
         f.game.WritePlayerManager(in, f.stream.write_player);
@@ -1074,7 +1075,7 @@ void version_history() {
             f.stream.run = [&, run](S step) {
                 run(step);
                 if (step == S::resolve_free_cities)
-                    f.config.slots[3] = Slot{1, 10, 20, initialization::free_cities};
+                    f.config.slots[3] = GameCore::Configuration::Player::Instance{1, 10, 20, Initialization::free_cities};
             };
         }
         f.gameplay.Initialize(100);
@@ -1105,11 +1106,11 @@ void post_load() {
     std::stringstream in;
     in << source.stream;
     f.stream.plots = &f.world;
-    trade::Manager routes{f.map};
-    yield_monitor::Context observer{{f.yields, routes, f.processor}};
+    GameCore::Trade::Manager routes{f.map};
+    YieldMonitor::Context observer{{f.yields, routes, f.processor}};
     f.stream.monitor = &observer;
-    f.defs.yields = {{plot_yield::food}, {plot_yield::production}, {plot_yield::gold},
-                     {plot_yield::science}, {plot_yield::culture}, {plot_yield::faith}};
+    f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                     {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
     f.cities.BindPlotYields(f.yields);
     f.defs.districts[2].internal_only = true;
     const ZoningDefinition zone{.hash = 301, .canal = true};
@@ -1117,8 +1118,8 @@ void post_load() {
     f.world.definitions[0].bridge = true;
     f.world.definitions[1].canal = true;
     f.city.buildings.entries[0].location = 60;
-    const plot_yield::DistrictState canal{1, true}, work{1, false}, internal{2, true}, center{0, true};
-    auto place = [&](Id i, const plot_yield::DistrictState& district, Id wonder = -1) {
+    const PlotYield::DistrictState canal{1, true}, work{1, false}, internal{2, true}, center{0, true};
+    auto place = [&](Id i, const PlotYield::DistrictState& district, Id wonder = -1) {
         auto& tile = f.cities.EditCityAttributes(*f.map.GetPlot(i));
         tile.owner = 0;
         tile.valid_domains = 0;
@@ -1138,16 +1139,16 @@ void post_load() {
     auto& owner = f.cities.players[1];
     for (Hash id : {3, 2}) owner.cities.try_emplace(id, WorkerCityID{1, id}, f.grants.State(1).religion);
     std::vector<Hash> removed;
-    f.transfers.effects.signal = [&](city_transfer::Step step, found_city::Record& city, Id) {
-        if (step == city_transfer::Step::destroying) {
+    f.transfers.effects.signal = [&](CityTransfer::Step step, GameCore::City::Instance& city, Id) {
+        if (step == CityTransfer::Step::destroying) {
             check(f.processor.players[1].alive && f.transfers.state(city).IsTransferring(),
                   "destroy cities while their owner is alive");
             removed.push_back(city.key.id);
         }
     };
-    elimination::World deaths{f.transfers, f};
+    Elimination::World deaths{f.transfers, f};
     f.stream.elimination = &deaths;
-    f.stream.leader_type = [](const initialization::Player& player) { return player.id == 1 ? -1 : 4; };
+    f.stream.leader_type = [](const GameCore::Player::Instance& player) { return player.id == 1 ? -1 : 4; };
     in >> f.stream;
     auto valid = [&](Id i, Id mask) { return f.cities.plots[i].AreAllDomainsValid(mask); };
     check(valid(20, 1) && valid(21, 1) && !valid(25, 1) && valid(30, 1) && valid(60, 4) &&
@@ -1165,8 +1166,8 @@ void graph_rng() {
     Fixture source, target;
     source.start();
     source.gameplay.Initialize(2);
-    relics::Rules rules;
-    relics::Culture works{target.gameplay, rules};
+    Relics::Rules rules;
+    Relics::Culture works{target.gameplay, rules};
     target.culture.works = &works;
     target.techs.Initialize(&target.gameplay);
     target.techs.definitions = {{12}};

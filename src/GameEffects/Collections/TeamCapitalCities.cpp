@@ -6,7 +6,7 @@
 namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x2465b10
-TeamCapitalCities::TeamCapitalCities(c6::modifiers::collections::Roster& data)
+TeamCapitalCities::TeamCapitalCities(Simulation::Modifiers::Collections::Roster& data)
     : RosterCollection(data) {}
 
 // Linux XP2 RVA 0x23425a0
@@ -22,12 +22,12 @@ const char* TeamCapitalCities::GetTypeName() { return "COLLECTION_TEAM_CAPITAL_C
 void TeamCapitalCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2342650
-bool TeamCapitalCities::GetItems(c6::modifiers::Objects& items) {
+bool TeamCapitalCities::GetItems(Simulation::Modifiers::Objects& items) {
     if (!data_.team_objects) return false;
     auto& objects = *data_.team_objects;
     auto& game = objects.world.grants.game;
     const auto& players = game.GetAlive();
-    const auto* owner = dynamic_cast<const c6::modifiers::events::TeamInterface*>(GetOwner().get());
+    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::TeamInterface*>(GetOwner().get());
     if (!owner) return true;
     const auto team = owner->GetTeam();
     items.reserve(players.size());
@@ -54,7 +54,7 @@ bool TeamCapitalCities::OnInitialize() {
         [this](const auto*) { OnPlayerCapitalCityChanged(); });
     handles_[1] = signals.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x23fc640
-        [this](c6::modifiers::Id) { OnPlayerRemovedFromGame(); });
+        [this](Simulation::Modifiers::Id) { OnPlayerRemovedFromGame(); });
     return true;
 }
 

@@ -2,78 +2,74 @@
 
 #include <bit>
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23effa0
-TradeRouteObject::TradeRouteObject(Objects& objects, trade::Manager& routes, const trade::Route& route)
+TradeRoute::TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes, const GameCore::Trade::Route& route)
     : ModifierObject(0), objects(objects), routes(routes),
       origin(route.GetOriginCity()), destination(route.GetDestinationCity()) {}
 
 // Linux XP2 RVA 0x23f0080
-TradeRouteObject::TradeRouteObject(Objects& objects, trade::Manager& routes,
-                     trade::CityID origin, trade::CityID destination)
+TradeRoute::TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes,
+                     Simulation::Trade::CityID origin, Simulation::Trade::CityID destination)
     : ModifierObject(0), objects(objects), routes(routes), origin(origin), destination(destination) {}
 
 // Linux XP2 RVA 0x23f0170
-ObjectTypeId TradeRouteObject::GetTypeId() const {
-    return std::bit_cast<ObjectTypeId>(std::array{0x4d1cf52e47106d84ULL, 0xd6f8a74e1fb9e8a8ULL});
+Simulation::Modifiers::ObjectTypeId TradeRoute::GetTypeId() const {
+    return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(std::array{0x4d1cf52e47106d84ULL, 0xd6f8a74e1fb9e8a8ULL});
 }
 
 // Linux XP2 RVA 0x23f0720
-bool TradeRouteObject::Equal(const ModifierObject& other) const {
-    const auto* rhs = dynamic_cast<const TradeRouteObject*>(&other);
+bool TradeRoute::Equal(const ModifierObject& other) const {
+    const auto* rhs = dynamic_cast<const TradeRoute*>(&other);
     return rhs && origin == rhs->origin && destination == rhs->destination;
 }
 
 // Linux XP2 RVA 0x23f0640
-bool TradeRouteObject::IsTemporary() const { return false; }
+bool TradeRoute::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23f07a0
-Game* TradeRouteObject::EditGame() { return &objects.world.grants.game; }
+Simulation::Modifiers::Events::Game* TradeRoute::EditGame() { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23f07c0
-const Game* TradeRouteObject::GetGame() const { return &objects.world.grants.game; }
+const Simulation::Modifiers::Events::Game* TradeRoute::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23f07e0
-trade::Route* TradeRouteObject::EditRoute() {
+GameCore::Trade::Route* TradeRoute::EditRoute() {
     return routes.EditRoute(origin, destination);
 }
 
 // Linux XP2 RVA 0x23f0850
-const trade::Route* TradeRouteObject::GetRoute() const {
+const GameCore::Trade::Route* TradeRoute::GetRoute() const {
     return routes.GetRoute(origin, destination);
 }
 
 // Linux XP2 RVA 0x23f08c0
-trade::CityID TradeRouteObject::GetOriginCity() const { return origin; }
+Simulation::Trade::CityID TradeRoute::GetOriginCity() const { return origin; }
 
 // Linux XP2 RVA 0x23f0900
-trade::CityID TradeRouteObject::GetDestinationCity() const { return destination; }
+Simulation::Trade::CityID TradeRoute::GetDestinationCity() const { return destination; }
 
 // Linux XP2 RVA 0x23f0940
-Player* TradeRouteObject::EditPlayer() { return EditGame()->EditPlayer(origin.owner); }
+Simulation::Modifiers::Events::Player* TradeRoute::EditPlayer() { return EditGame()->EditPlayer(origin.owner); }
 
 // Linux XP2 RVA 0x23f0980
-const Player* TradeRouteObject::GetPlayer() const { return GetGame()->GameGetPlayer(origin.owner); }
+const Simulation::Modifiers::Events::Player* TradeRoute::GetPlayer() const { return GetGame()->GameGetPlayer(origin.owner); }
 
 // Linux XP2 RVA 0x23f09c0
-Id TradeRouteObject::GetPlayerId() const { return origin.owner; }
+Simulation::Modifiers::Id TradeRoute::GetPlayerId() const { return origin.owner; }
 
 // Linux XP2 RVA 0x23f0370
-ObjectInterface* TradeRouteObject::QueryInterface(const ObjectTypeId& type, bool report) {
-    if (type == ITradeRouteInterface::GetInterfaceTypeId()) return static_cast<TradeRouteInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId()) return static_cast<PlayerInterface*>(this);
+Simulation::Modifiers::Events::ObjectInterface* TradeRoute::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
+    if (type == GameEffects::ITradeRouteInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TradeRouteInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
 
-} // namespace c6::modifiers::events
-
-namespace c6::modifiers::events {
-
 // XP2 pending 0x23f0150
-void TradeRouteObject::Destruct() {
+void TradeRoute::Destruct() {
     /* XP2 assembly
     0x23f0150: push   rbx
     0x23f0151: mov    rbx,rdi
@@ -86,7 +82,7 @@ void TradeRouteObject::Destruct() {
 }
 
 // XP2 pending 0x23f0190
-std::string TradeRouteObject::GetTypeName() const {
+std::string TradeRoute::GetTypeName() const {
     /* XP2 assembly
     0x23f0190: push   r14
     0x23f0192: push   rbx
@@ -112,7 +108,7 @@ std::string TradeRouteObject::GetTypeName() const {
 }
 
 // XP2 pending 0x23f01d0
-std::string TradeRouteObject::GetName() const {
+std::string TradeRoute::GetName() const {
     /* XP2 assembly
     0x23f01d0: push   r15
     0x23f01d2: push   r14
@@ -220,7 +216,7 @@ std::string TradeRouteObject::GetName() const {
 }
 
 // XP2 pending 0x23f0460
-std::string TradeRouteObject::ToString() const {
+std::string TradeRoute::ToString() const {
     /* XP2 assembly
     0x23f0460: push   rbp
     0x23f0461: push   r15
@@ -337,7 +333,7 @@ std::string TradeRouteObject::ToString() const {
 }
 
 // XP2 pending 0x23f0650
-bool TradeRouteObject::operator<(const GameEffects::IModifierObject & rhs) const {
+bool TradeRoute::operator<(const GameEffects::IModifierObject & rhs) const {
     /* XP2 assembly
     0x23f0650: push   r15
     0x23f0652: push   r14
@@ -406,4 +402,4 @@ bool TradeRouteObject::operator<(const GameEffects::IModifierObject & rhs) const
     ::xp2::unimplemented(0x23f0650);
 }
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

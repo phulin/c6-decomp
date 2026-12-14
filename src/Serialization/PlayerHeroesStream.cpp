@@ -5,10 +5,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 constexpr Id current_version = 6;
 
 void write_count(std::ostream& out, std::size_t count) {
@@ -80,14 +80,14 @@ bool PlayerHeroesStream::ReadIndexHashArray(std::istream& in, std::vector<bool>&
 }
 
 // Linux XP2 RVA 0x269b4c0
-std::ostream& PlayerHeroesStream::WriteWeight(std::ostream& out, const heroes::Weight& row) const {
+std::ostream& PlayerHeroesStream::WriteWeight(std::ostream& out, const Heroes::Weight& row) const {
     Write(out, current_version);
     WriteClass(out, row.hero);
     return Write(out, row.weight);
 }
 
 // Linux XP2 RVA 0x269b500
-std::istream& PlayerHeroesStream::ReadWeight(std::istream& in, heroes::Weight& row) const {
+std::istream& PlayerHeroesStream::ReadWeight(std::istream& in, Heroes::Weight& row) const {
     Id version;
     Read(in, version);
     ReadClass(in, row.hero);
@@ -95,7 +95,7 @@ std::istream& PlayerHeroesStream::ReadWeight(std::istream& in, heroes::Weight& r
 }
 
 // Linux XP2 RVA 0x269b540
-std::ostream& PlayerHeroesStream::WriteClaim(std::ostream& out, const heroes::Claim& row) const {
+std::ostream& PlayerHeroesStream::WriteClaim(std::ostream& out, const GameCore::Player::HeroClaimData& row) const {
     Write(out, current_version);
     WriteClass(out, row.hero);
     eras.WriteEra(out, row.era);
@@ -104,7 +104,7 @@ std::ostream& PlayerHeroesStream::WriteClaim(std::ostream& out, const heroes::Cl
 }
 
 // Linux XP2 RVA 0x269b5a0
-std::istream& PlayerHeroesStream::ReadClaim(std::istream& in, heroes::Claim& row) const {
+std::istream& PlayerHeroesStream::ReadClaim(std::istream& in, GameCore::Player::HeroClaimData& row) const {
     Id version;
     Read(in, version);
     ReadClass(in, row.hero);
@@ -115,27 +115,27 @@ std::istream& PlayerHeroesStream::ReadClaim(std::istream& in, heroes::Claim& row
 }
 
 // Linux XP2 RVA 0x26a2af0
-std::ostream& PlayerHeroesStream::WriteWeights(std::ostream& out, const std::vector<heroes::Weight>& rows) const {
+std::ostream& PlayerHeroesStream::WriteWeights(std::ostream& out, const std::vector<Heroes::Weight>& rows) const {
     write_count(out, rows.size());
     for (const auto& row : rows) WriteWeight(out, row);
     return out;
 }
 
 // Linux XP2 RVA 0x269f2d0
-void PlayerHeroesStream::ReadWeights(std::istream& in, std::vector<heroes::Weight>& rows) const {
+void PlayerHeroesStream::ReadWeights(std::istream& in, std::vector<Heroes::Weight>& rows) const {
     rows.clear();
     for (auto n = read_count(in); n; --n) ReadWeight(in, rows.emplace_back());
 }
 
 // Linux XP2 RVA 0x26a39e0
-std::ostream& PlayerHeroesStream::WriteClaims(std::ostream& out, const std::vector<heroes::Claim>& rows) const {
+std::ostream& PlayerHeroesStream::WriteClaims(std::ostream& out, const std::vector<GameCore::Player::HeroClaimData>& rows) const {
     write_count(out, rows.size());
     for (const auto& row : rows) WriteClaim(out, row);
     return out;
 }
 
 // Linux XP2 RVA 0x269fa60
-void PlayerHeroesStream::ReadClaims(std::istream& in, std::vector<heroes::Claim>& rows) const {
+void PlayerHeroesStream::ReadClaims(std::istream& in, std::vector<GameCore::Player::HeroClaimData>& rows) const {
     rows.clear();
     for (auto n = read_count(in); n; --n) ReadClaim(in, rows.emplace_back());
 }
@@ -171,4 +171,4 @@ std::istream& PlayerHeroesStream::ReadHeroes(std::istream& in) const {
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

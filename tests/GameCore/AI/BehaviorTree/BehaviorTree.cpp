@@ -50,12 +50,12 @@ void check(bool ok, std::source_location location = std::source_location::curren
     if (!ok) throw std::runtime_error("tree check failed at line " + std::to_string(location.line()));
 }
 
-struct World : c6::test::ConstructionFixture {
-    c6::AIControl control;
-    c6::initialization::PlayerSignals& signals =
-        *(game.players[0].player_signals = std::make_unique<c6::initialization::PlayerSignals>());
-    c6::BarbarianManager barbarians;
-    c6::initialization::Player& player = game.players[0];
+struct World : Simulation::Test::ConstructionFixture {
+    GameCore::AI::Control::Manager control;
+    GameCore::Player::Signals& signals =
+        *(game.players[0].player_signals = std::make_unique<GameCore::Player::Signals>());
+    GameCore::Barbarian::Manager barbarians;
+    GameCore::Player::Instance& player = game.players[0];
     GameCore::AI::Military military;
     Manager trees;
     World() {
@@ -97,7 +97,7 @@ void Creation(World& w) {
     auto& manager = w.trees;
     manager.factory = factory.get();
     auto& slot = w.config.slots[0];
-    slot.level = c6::initialization::barbarian;
+    slot.level = Simulation::Initialization::barbarian;
     auto prototypes = factory->configure(rows);
     auto& source = prototypes[2];
     source.Initialize(3, factory->prototypeManager(), true);
@@ -132,9 +132,9 @@ void Creation(World& w) {
     slot.status = 3;
     check(!manager.CreateOneUseBehaviorTree("notify", ""));
     slot.status = 1;
-    slot.level = c6::initialization::major;
+    slot.level = Simulation::Initialization::major;
     check(!manager.CreateOneUseBehaviorTree("notify", ""));
-    slot.level = c6::religion::minor_level;
+    slot.level = Simulation::Religion::minor_level;
     check(!manager.CreateOneUseBehaviorTree("missing", "") && !manager.CreateOneUseBehaviorTree("empty", ""));
     check(!w.signals.request_units.count && w.control.controllers.empty());
     auto* permanent = manager.CreateBehaviorTree("notify", "City", nullptr, nullptr);
@@ -279,7 +279,7 @@ void Control(World& w) {
     check(&p.GetSignals() == &w.signals && w.control.IsInitialized());
     GameCore::AI::Control::Callbacks base;
     check(base.GetName().empty());
-    c6::AIController item{11};
+    GameCore::AI::Control::Instance item{11};
     check(!item.Initialize(UINT32_MAX, &base) && !item.Initialize(3, nullptr) && item.id == 11);
     check(item.Initialize(9, &base) && &item.GetCallbacks() == &base);
     item.SetRunPriority(high);
@@ -315,13 +315,13 @@ void Control(World& w) {
     t.AssignTrigger(trigger);
     trigger.UnitList.clear();
     check(t.GetTrigger().UnitList.size() == 2);
-    c6::initialization::StartingUnit a{0, 1, 8}, b{0, 1, 9};
+    GameCore::Unit::Instance a{0, 1, 8}, b{0, 1, 9};
     auto& roster = w.grants.State(0).movement;
     roster.units[8].formation = 7;
     roster.units[9].formation = 6;
     roster.formations[7].members = {8};
     roster.formations[6].members = {9, 10};
-    c6::NpcUnit first{t.GetControlId()}, second{t.GetControlId()};
+    Simulation::NpcUnit first{t.GetControlId()}, second{t.GetControlId()};
     first.record = &a;
     second.record = &b;
     w.control.units = {&first, &second};
@@ -378,7 +378,7 @@ void Nodes(World& w) {
     check(NotNode::ParentUpdate(state, BT_FAILURE, 2, data, d, m) == 9 && state == BT_SUCCESS);
     auto& range = data.value.emplace<InDifficultyData>();
     GameCore::Definition::Difficulty difficulty;
-    difficulty.m_DifficultyTypeHash = c6::initialization::MakeHash("DIFFICULTY_KING");
+    difficulty.m_DifficultyTypeHash = GameCore::Utilities::MakeHash("DIFFICULTY_KING");
     difficulty.SetCollectionIndex(4);
     m.difficulties = {&difficulty, 1};
     w.bind(range.LowEndDifficulty, STRING_DATA, "DIFFICULTY_KING");
@@ -399,7 +399,7 @@ void Nodes(World& w) {
     w.processor.turn = 4;
     w.bind(timer.TurnLimit, INT_DATA, 2);
     check(TurnLimitDecorator::Update(d, data, p, t) == BT_READY && timer.NumTurns == 4);
-    w.grants.economic = c6::Economic{150};
+    w.grants.economic = Simulation::Economic{150};
     auto limit = [&](ACTION_STATE s) { return TurnLimitDecorator::ParentUpdate(state, s, 2, data, d, m); };
     w.processor.turn = 6;
     check(limit(BT_RUNNING) == 9 && state == BT_RUNNING);
@@ -480,17 +480,17 @@ void Execution(World& w) {
 }
 
 void Recruitment(World& w, bool assigned) {
-    using Unit = c6::initialization::StartingUnit;
+    using Unit = GameCore::Unit::Instance;
     using GameCore::HandicapTypes;
     using GameCore::Definition::BarbarianAttackForce;
     static_assert(sizeof(BarbarianRecruitData) == 96 && sizeof(BarbarianSpawnRateData) == 48);
     BehaviorTree::InitializeUpdateFunctions();
     auto& m = w.barbarians;
-    const std::vector<c6::NpcUnitDefinition> definitions{
+    const std::vector<Simulation::NpcUnitDefinition> definitions{
         {"M", {"M"}, 10}, {"Z", {"M", "R", "CLASS_ZOMBIE"}, 15},
         {"S", {"S"}, 5}, {"U", {"S", "U"}, 3, 1, false}, {"M2", {"M", "R"}, 11}
     };
-    c6::NpcPlayer player{0, w.yields, definitions};
+    Simulation::NpcPlayer player{0, w.yields, definitions};
     m.player = &player;
     m.names = {{0}};
     auto& type = m.types.emplace_back();
@@ -506,7 +506,7 @@ void Recruitment(World& w, bool assigned) {
     auto &a = add(31, 0), &b = add(30, 0), &c = add(32, 0), &zombie = add(33, 1);
     auto &siege = add(34, 2), &support = add(35, 3), &other = add(36, 0), &multi = add(37, 4);
     std::vector<Unit*> units{&other, &a, &b, &c, &zombie, &support, &siege, &multi};
-    std::vector<c6::NpcUnit> views(units.size());
+    std::vector<Simulation::NpcUnit> views(units.size());
     auto& roster = w.grants.State(0).movement;
     for (unsigned i = 0; i < units.size(); ++i) {
         auto& view = views[i];
@@ -579,7 +579,7 @@ void Recruitment(World& w, bool assigned) {
     w.bind(spawn.TribeNumber, INT_DATA, 0);
     w.bind(spawn.RaidingForce, BOOL_DATA, true);
     m.names[0].interval = 12;
-    m.economic = c6::Economic{150};
+    m.economic = Simulation::Economic{150};
     check(update(0) == BT_SUCCESS && tribe.interval == 15);
     BarbarianSpawnRateNode::Execute(rate.Data, tree, w.trees, w.player);
     check(tribe.interval == 18);

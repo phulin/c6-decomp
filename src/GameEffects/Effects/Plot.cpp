@@ -5,7 +5,7 @@
 
 #include <algorithm>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 
 std::int32_t negate_amount(std::int32_t amount) {
@@ -21,7 +21,7 @@ void retain_prefix(std::vector<Row>& rows, Match matches) {
 
 } // namespace
 
-namespace plot_yield {
+namespace PlotYield {
 
 // Linux XP2 RVA 0x242b550
 void CityState::ChangeYieldPerFlood(Index yield, Index amount) {
@@ -107,18 +107,18 @@ void Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
     }
 }
 
-} // namespace plot_yield
+} // namespace PlotYield
 
-namespace plot_effects {
+namespace PlotEffects {
 namespace {
 
-plot_yield::ImprovementInstance resolve(const PlotTarget& target) {
+GameCore::Map::Improvement::Instance resolve(const PlotTarget& target) {
     if (target.rules && target.location && target.location().IsValid()) {
         if (const auto* plot = target.rules->map.GetPlot(target.location())) {
             return target.rules->plots.at(plot->index).EditImprovement();
         }
     }
-    return plot_yield::ImprovementInstance(nullptr);
+    return GameCore::Map::Improvement::Instance(nullptr);
 }
 
 bool adjust(const PlotTarget& target, Hash key, Index amount) {
@@ -135,89 +135,94 @@ bool adjust(const PlotTarget& target, Hash key, Index amount) {
 
 } // namespace
 
+} // namespace PlotEffects
+} // namespace Simulation
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x234d830
-bool AdjustImprovementProperty::Initialize(const Arguments& args) {
-    amount = player_effects::AsInt(args.amount_q8);
-    key = initialization::MakeHash(args.key.c_str());
+bool AdjustImprovementProperty::Initialize(const Simulation::PlotEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+    key = GameCore::Utilities::MakeHash(args.key.c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x234d920
-bool AdjustImprovementProperty::Apply(const PlotTarget& target) const {
-    return adjust(target, key, amount);
+bool AdjustImprovementProperty::Apply(const Simulation::PlotEffects::PlotTarget& target) const {
+    return Simulation::PlotEffects::adjust(target, key, amount);
 }
 
 // Linux XP2 RVA 0x234da10
-bool AdjustImprovementProperty::Remove(const PlotTarget& target) const {
-    return adjust(target, key, negate_amount(amount));
+bool AdjustImprovementProperty::Remove(const Simulation::PlotEffects::PlotTarget& target) const {
+    return Simulation::PlotEffects::adjust(target, key, Simulation::negate_amount(amount));
 }
 
 // Linux XP2 RVA 0x23ae210
-bool GrantImprovementAdjacentYields::Initialize(const Arguments& args) {
-    scaling_factor = player_effects::AsInt(args.scaling_factor_q8);
+bool GrantImprovementAdjacentYields::Initialize(const Simulation::PlotEffects::Arguments& args) {
+    scaling_factor = Simulation::PlayerEffects::AsInt(args.scaling_factor_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23ae2a0
-bool GrantImprovementAdjacentYields::Apply(const PlotTarget& target) const {
-    auto instance = resolve(target);
+bool GrantImprovementAdjacentYields::Apply(const Simulation::PlotEffects::PlotTarget& target) const {
+    auto instance = Simulation::PlotEffects::resolve(target);
     if (!instance.IsValid() || !instance.EditProperties()) return false;
-    Property changes = target.create_map ? target.create_map()
-        : Property{.type = 10, .entries = std::make_shared<plot_yield::PropertyMap>()};
+    Simulation::PlotEffects::Property changes = target.create_map ? target.create_map()
+        : Simulation::PlotEffects::Property{.type = 10, .entries = std::make_shared<Simulation::PlotYield::PropertyMap>()};
     if ((changes.type != 10 && changes.type != 22) || !changes.entries) return false;
     const auto& rules = *target.rules;
-    for (Index direction = 0; direction < 6; ++direction) {
+    for (Simulation::PlotEffects::Index direction = 0; direction < 6; ++direction) {
         const auto* neighbor = rules.map.GetAdjacentPlot(target.location(), direction);
         if (!neighbor) continue;
-        for (Index yield = 0; static_cast<Hash>(yield) < rules.defs.yields.size(); ++yield) {
+        for (Simulation::PlotEffects::Index yield = 0; static_cast<Simulation::PlotEffects::Hash>(yield) < rules.defs.yields.size(); ++yield) {
             const auto hash = rules.defs.yields[yield].hash;
             const auto found = changes.entries->find(hash);
             const auto previous = found == changes.entries->end() ? 0 : found->second.AsInt();
             const auto value = rules.GetPlotYield(*neighbor, yield);
             const auto delta = std::int64_t{value} * scaling_factor / 100;
-            (*changes.entries)[hash].Set(static_cast<Index>(previous + delta));
+            (*changes.entries)[hash].Set(static_cast<Simulation::PlotEffects::Index>(previous + delta));
         }
     }
     // Commit only after the entire scan. Neighbor queries can still see the old grant.
     auto* properties = instance.EditProperties();
     if (!properties) return false;
-    (*properties)[plot_yield::yield_changes] = std::move(changes);
+    (*properties)[Simulation::PlotYield::yield_changes] = std::move(changes);
     return true;
 }
 
 // Linux XP2 RVA 0x23ae500
-bool GrantImprovementAdjacentYields::Remove(const PlotTarget& target) const {
-    auto instance = resolve(target);
+bool GrantImprovementAdjacentYields::Remove(const Simulation::PlotEffects::PlotTarget& target) const {
+    auto instance = Simulation::PlotEffects::resolve(target);
     if (!instance.IsValid()) return false;
     auto* properties = instance.EditProperties();
     if (!properties) return false;
-    const auto found = properties->find(plot_yield::yield_changes);
+    const auto found = properties->find(Simulation::PlotYield::yield_changes);
     if (found != properties->end()) found->second.Clear();
     return true;
 }
 
 // Linux XP2 RVA 0x23cf710
-bool AdjustCityYieldPerFlood::Initialize(const Arguments& args) {
-    amount = player_effects::AsInt(args.amount_q8);
+bool AdjustCityYieldPerFlood::Initialize(const Simulation::PlotEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x23cf7d0
-bool AdjustCityYieldPerFlood::Apply(CityState& city) const {
+bool AdjustCityYieldPerFlood::Apply(Simulation::PlotYield::CityState& city) const {
     city.ChangeYieldPerFlood(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf7f0
-bool AdjustCityYieldPerFlood::Remove(CityState& city) const {
-    city.ChangeYieldPerFlood(yield, negate_amount(amount));
+bool AdjustCityYieldPerFlood::Remove(Simulation::PlotYield::CityState& city) const {
+    city.ChangeYieldPerFlood(yield, Simulation::negate_amount(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6e30
-bool AdjustTerrainYieldFromAdjacentImprovements::Initialize(const Arguments& args) {
-    amount = player_effects::AsInt(args.amount_q8);
+bool AdjustTerrainYieldFromAdjacentImprovements::Initialize(const Simulation::PlotEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     terrain = args.terrain;
     improvement = args.improvement;
     yield = args.yield;
@@ -225,40 +230,40 @@ bool AdjustTerrainYieldFromAdjacentImprovements::Initialize(const Arguments& arg
 }
 
 // Linux XP2 RVA 0x23d6f60
-bool AdjustTerrainYieldFromAdjacentImprovements::Apply(CityState& city) const {
+bool AdjustTerrainYieldFromAdjacentImprovements::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddCityTerrainModifier(terrain, improvement, yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6f80
-bool AdjustTerrainYieldFromAdjacentImprovements::Remove(CityState& city) const {
+bool AdjustTerrainYieldFromAdjacentImprovements::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveCityTerrainModifier(terrain, improvement, yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf950
-bool AdjustCityYieldPerTerrainClassCitiesImprovement::Initialize(const Arguments& args) {
-    amount = player_effects::AsInt(args.amount_q8);
+bool AdjustCityYieldPerTerrainClassCitiesImprovement::Initialize(const Simulation::PlotEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     yield = args.yield;
     improvement = args.improvement;
     return true;
 }
 
 // Linux XP2 RVA 0x23cfa40
-bool AdjustCityYieldPerTerrainClassCitiesImprovement::Apply(CityState& city) const {
+bool AdjustCityYieldPerTerrainClassCitiesImprovement::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddYieldPerTerrainClassCitiesImprovement(yield, improvement, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cfa60
-bool AdjustCityYieldPerTerrainClassCitiesImprovement::Remove(CityState& city) const {
-    city.RemoveYieldPerTerrainClassCitiesImprovement(yield, improvement, negate_amount(amount));
+bool AdjustCityYieldPerTerrainClassCitiesImprovement::Remove(Simulation::PlotYield::CityState& city) const {
+    city.RemoveYieldPerTerrainClassCitiesImprovement(yield, improvement, Simulation::negate_amount(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2352660
-bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize(const Arguments& args) {
-    amount = player_effects::AsInt(args.amount_q8);
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize(const Simulation::PlotEffects::Arguments& args) {
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     person_class = args.person_class;
     resource = args.resource;
     yield = args.yield;
@@ -266,60 +271,60 @@ bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize(cons
 }
 
 // Linux XP2 RVA 0x2352790
-bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply(Player& player) const {
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply(Simulation::PlotYield::Player& player) const {
     player.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(yield, person_class, resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23527c0
-bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove(Player& player) const {
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove(Simulation::PlotYield::Player& player) const {
     // 0x23527d5 reloads the same signed amount as Apply.
     player.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(yield, person_class, resource, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1bf0
-bool AdjustImprovementValidTerrain::Initialize(const Arguments& args) {
+bool AdjustImprovementValidTerrain::Initialize(const Simulation::PlotEffects::Arguments& args) {
     improvement = args.improvement;
     terrain = args.terrain;
     return true;
 }
 
 // Linux XP2 RVA 0x23d1ca0
-bool AdjustImprovementValidTerrain::Apply(CityState& city) const {
+bool AdjustImprovementValidTerrain::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddCityValidTerrainImprovement(improvement, terrain);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1cc0
-bool AdjustImprovementValidTerrain::Remove(CityState& city) const {
+bool AdjustImprovementValidTerrain::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveCityValidTerrainImprovement(improvement, terrain);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2760
-bool AdjustCityAllowedImprovement::Initialize(const Arguments& args) {
+bool AdjustCityAllowedImprovement::Initialize(const Simulation::PlotEffects::Arguments& args) {
     improvement = args.improvement;
     return true;
 }
 
 // Linux XP2 RVA 0x23a27d0
-bool AdjustCityAllowedImprovement::Apply(CityState& city) const {
+bool AdjustCityAllowedImprovement::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddCityAllowedImprovement(improvement);
     return true;
 }
 
 // Linux XP2 RVA 0x23a27f0
-bool AdjustCityAllowedImprovement::Remove(CityState& city) const {
+bool AdjustCityAllowedImprovement::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveCityAllowedImprovement(improvement);
     return true;
 }
 
 // Linux XP2 RVA 0x236f6b0
-bool ImprovementAdjacency::Initialize(const Arguments& args) {
+bool ImprovementAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
     description = args.description;
-    tiles_required = player_effects::AsInt(args.tiles_required_q8);
-    amount = player_effects::AsInt(args.amount_q8);
+    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     improvement = args.improvement;
     district = args.district;
     yield = args.yield;
@@ -327,44 +332,44 @@ bool ImprovementAdjacency::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x236f8a0
-bool ImprovementAdjacency::Apply(CityState& city) const {
+bool ImprovementAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddImprovementAdjacencyBonus(district, improvement, yield, tiles_required, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x236f920
-bool ImprovementAdjacency::Remove(CityState& city) const {
+bool ImprovementAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveImprovementAdjacencyBonus(district, improvement, yield);
     return true;
 }
 
 // Linux XP2 RVA 0x23ad470
-bool DistrictAdjacency::Initialize(const Arguments& args) {
+bool DistrictAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
     description = args.description;
-    tiles_required = player_effects::AsInt(args.tiles_required_q8);
-    amount = player_effects::AsInt(args.amount_q8);
+    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     district = args.district;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x23ad620
-bool DistrictAdjacency::Apply(CityState& city) const {
+bool DistrictAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddDynamicAdjacencyBonus(district, -1, -1, false, -1, true, yield, tiles_required, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ad6b0
-bool DistrictAdjacency::Remove(CityState& city) const {
+bool DistrictAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveDynamicAdjacencyBonus(district, -1, -1, false, -1, true, yield);
     return true;
 }
 
 // Linux XP2 RVA 0x23ad710
-bool FeatureAdjacency::Initialize(const Arguments& args) {
+bool FeatureAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
     description = args.description;
-    tiles_required = player_effects::AsInt(args.tiles_required_q8);
-    amount = player_effects::AsInt(args.amount_q8);
+    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     feature = args.feature;
     district = args.district;
     yield = args.yield;
@@ -372,43 +377,43 @@ bool FeatureAdjacency::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x23ad900
-bool FeatureAdjacency::Apply(CityState& city) const {
+bool FeatureAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddDynamicAdjacencyBonus(district, -1, feature, false, -1, false, yield, tiles_required, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ad990
-bool FeatureAdjacency::Remove(CityState& city) const {
+bool FeatureAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveDynamicAdjacencyBonus(district, -1, feature, false, -1, false, yield);
     return true;
 }
 
 // Linux XP2 RVA 0x23af010
-bool RiverAdjacency::Initialize(const Arguments& args) {
+bool RiverAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
     description = args.description;
-    amount = player_effects::AsInt(args.amount_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     district = args.district;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x23af170
-bool RiverAdjacency::Apply(CityState& city) const {
+bool RiverAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddDynamicAdjacencyBonus(district, -1, -1, true, -1, false, yield, 1, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23af200
-bool RiverAdjacency::Remove(CityState& city) const {
+bool RiverAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveDynamicAdjacencyBonus(district, -1, -1, true, -1, false, yield);
     return true;
 }
 
 // Linux XP2 RVA 0x23af350
-bool TerrainAdjacency::Initialize(const Arguments& args) {
+bool TerrainAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
     description = args.description;
-    tiles_required = player_effects::AsInt(args.tiles_required_q8);
-    amount = player_effects::AsInt(args.amount_q8);
+    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
+    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
     district = args.district;
     terrain = args.terrain;
     yield = args.yield;
@@ -416,21 +421,16 @@ bool TerrainAdjacency::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x23af540
-bool TerrainAdjacency::Apply(CityState& city) const {
+bool TerrainAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
     city.AddDynamicAdjacencyBonus(district, terrain, -1, false, -1, false, yield, tiles_required, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23af5d0
-bool TerrainAdjacency::Remove(CityState& city) const {
+bool TerrainAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
     city.RemoveDynamicAdjacencyBonus(district, terrain, -1, false, -1, false, yield);
     return true;
 }
-
-} // namespace plot_effects
-} // namespace c6
-
-namespace c6::plot_effects {
 
 // Linux XP2 RVA 0x23a2740
 const char* AdjustCityAllowedImprovement::GetTypeName() { return "EFFECT_ADJUST_CITY_ALLOWED_IMPROVEMENT"; }
@@ -453,10 +453,6 @@ void AdjustCityAllowedImprovement::Construct() {
     ::xp2::unimplemented(0x25771f0);
 }
 
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
-
 // Linux XP2 RVA 0x23cf6f0
 const char* AdjustCityYieldPerFlood::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_FLOOD"; }
 
@@ -477,10 +473,6 @@ void AdjustCityYieldPerFlood::Construct() {
     */
     ::xp2::unimplemented(0x25eea80);
 }
-
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
 
 // Linux XP2 RVA 0x23cf930
 const char* AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT"; }
@@ -503,10 +495,6 @@ void AdjustCityYieldPerTerrainClassCitiesImprovement::Construct() {
     ::xp2::unimplemented(0x25ef540);
 }
 
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
-
 // Linux XP2 RVA 0x234d810
 const char* AdjustImprovementProperty::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_PROPERTY"; }
 
@@ -527,10 +515,6 @@ void AdjustImprovementProperty::Construct() {
     */
     ::xp2::unimplemented(0x2490b80);
 }
-
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
 
 // Linux XP2 RVA 0x23d1bd0
 const char* AdjustImprovementValidTerrain::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_VALID_TERRAIN"; }
@@ -553,10 +537,6 @@ void AdjustImprovementValidTerrain::Construct() {
     ::xp2::unimplemented(0x25f7930);
 }
 
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
-
 // Linux XP2 RVA 0x2352640
 const char* AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_GREAT_PERSON_CLASS_ON_RESOURCE"; }
 
@@ -578,10 +558,6 @@ void AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Construct() {
     ::xp2::unimplemented(0x24a50b0);
 }
 
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
-
 // Linux XP2 RVA 0x23d6e10
 const char* AdjustTerrainYieldFromAdjacentImprovements::GetTypeName() { return "EFFECT_ADJUST_TERRAIN_YIELD_FROM_ADJACENT_IMPROVEMENTS"; }
 
@@ -602,10 +578,6 @@ void AdjustTerrainYieldFromAdjacentImprovements::Construct() {
     */
     ::xp2::unimplemented(0x260d7e0);
 }
-
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
 
 // Linux XP2 RVA 0x23ad3a0
 const char* DistrictAdjacency::GetTypeName() { return "EFFECT_DISTRICT_ADJACENCY"; }
@@ -654,10 +626,6 @@ void DistrictAdjacency::Construct() {
     ::xp2::unimplemented(0x259e900);
 }
 
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
-
 // Linux XP2 RVA 0x23ad6f0
 const char* FeatureAdjacency::GetTypeName() { return "EFFECT_FEATURE_ADJACENCY"; }
 
@@ -690,10 +658,6 @@ void FeatureAdjacency::Construct() {
     ::xp2::unimplemented(0x259eed0);
 }
 
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
-
 // Linux XP2 RVA 0x23ae1f0
 const char* GrantImprovementAdjacentYields::GetTypeName() { return "EFFECT_GRANT_IMPROVEMENT_ADJACENT_YIELDS"; }
 
@@ -714,10 +678,6 @@ void GrantImprovementAdjacentYields::Construct() {
     */
     ::xp2::unimplemented(0x25a14b0);
 }
-
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
 
 // Linux XP2 RVA 0x236f690
 const char* ImprovementAdjacency::GetTypeName() { return "EFFECT_IMPROVEMENT_ADJACENCY"; }
@@ -750,10 +710,6 @@ void ImprovementAdjacency::Construct() {
     */
     ::xp2::unimplemented(0x24f4630);
 }
-
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
 
 // Linux XP2 RVA 0x23aef40
 const char* RiverAdjacency::GetTypeName() { return "EFFECT_RIVER_ADJACENCY"; }
@@ -801,10 +757,6 @@ void RiverAdjacency::Construct() {
     */
     ::xp2::unimplemented(0x25a2fd0);
 }
-
-} // namespace c6::plot_effects
-
-namespace c6::plot_effects {
 
 // Linux XP2 RVA 0x23af240
 const char* TerrainAdjacency::GetTypeName() { return "EFFECT_TERRAIN_ADJACENCY"; }
@@ -857,4 +809,4 @@ void TerrainAdjacency::Construct() {
     ::xp2::unimplemented(0x25a35a0);
 }
 
-} // namespace c6::plot_effects
+} // namespace GameEffects::Effects

@@ -7,7 +7,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::score;
+using namespace Simulation::Score;
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -52,14 +52,14 @@ void TestLineItems() {
 }
 
 struct Fixture {
-    c6::civics::GameCulture rules;
-    c6::civics::PlayerCulture culture{rules};
-    c6::research::GameTechs science;
-    c6::research::PlayerTechs research{science};
+    GameCore::Game::Culture rules;
+    GameCore::Player::Culture culture{rules};
+    GameCore::Game::Techs science;
+    GameCore::Player::Techs research{science};
     Eras eras;
     Player player{.id = 2, .eras = &eras, .game_culture = &rules,
                   .culture = &culture, .techs = &research};
-    Scoring scoring{player};
+    GameCore::Player::Scoring scoring{player};
 
     Fixture() {
         eras.current.resize(3);
@@ -76,8 +76,8 @@ void TestOpening() {
     Check(s.GetScore(1) == 4 && s.cached_turn == -1, "preview without cache write");
     Check(s.CalculateScore(1, false) == 4 && s.cached_turn == 1, "turn 1 total");
 
-    c6::City city{1, 0};
-    c6::CityBuildings local{{{7}}};
+    Simulation::City city{1, 0};
+    GameCore::City::Buildings local{{{7}}};
     CityView owned[]{{city, local}};
     BuildingDefinition types[]{{false}};
     f.player.cities = owned;
@@ -100,7 +100,7 @@ void TestOpening() {
 
 void TestWeights() {
     Player p;
-    Scoring score{p};
+    GameCore::Player::Scoring score{p};
     p.scenario1 = 3;
     p.scenario2 = -3;
     Category categories[] = {
@@ -136,11 +136,11 @@ void TestWeights() {
 
 void TestEmpire() {
     Player p;
-    Scoring score{p};
+    GameCore::Player::Scoring score{p};
     Check(p.GetNumCities() == 0 && p.GetPopulation() == 0 && p.GetNumWonders() == 0,
           "empty empire");
-    c6::City a{3, 0}, b{5, 0};
-    c6::CityBuildings first{{{0}, {1, 0, true}}}, second{{{2}, {}, {4}}};
+    Simulation::City a{3, 0}, b{5, 0};
+    GameCore::City::Buildings first{{{0}, {1, 0, true}}}, second{{{2}, {}, {4}}};
     CityView owned[]{{a, first}, {b, second}};
     BuildingDefinition types[]{{false}, {true}, {false}};
     p.cities = owned;
@@ -172,8 +172,8 @@ void TestEmpire() {
 }
 
 void TestDistrictAvailability() {
-    c6::PlayerDistrictProduction player{};
-    c6::test::ConstructionFixture owner_fixture;
+    GameCore::Player::Districts player{};
+    Simulation::Test::ConstructionFixture owner_fixture;
     owner_fixture.game.grants = &owner_fixture.grants;
     auto& grant = owner_fixture.grants.State(0);
     auto& owner = owner_fixture.game.players[0];
@@ -183,7 +183,7 @@ void TestDistrictAvailability() {
     Player stats{.zoning = &player};
     Check(!stats.GetNumUniqueDistrictsAvailable(false) && !stats.GetAverageNumConstructableDistricts(),
           "empty collection");
-    c6::ZoningDefinition definitions[6]{};
+    Simulation::ZoningDefinition definitions[6]{};
     player.definitions = definitions;
     const Int replacements[]{0, 2, 2, 3, 4, 5};
     player.build_districts = replacements;
@@ -202,8 +202,8 @@ void TestDistrictAvailability() {
     grant.culture.acquired[9] = true;
     Check(stats.GetNumUniqueDistrictsAvailable(true) == 2 &&
           stats.GetNumUniqueDistrictsAvailable(false) == 3, "prerequisites before replacement and both unlocks");
-    c6::plot_yield::DistrictState a{2, true, true}, b{2, true}, c{3, false}, d{1, true};
-    c6::DistrictWork first{a, 0}, second{b, 1}, third{c, 2}, fourth{d, 3};
+    Simulation::PlotYield::DistrictState a{2, true, true}, b{2, true}, c{3, false}, d{1, true};
+    Simulation::DistrictWork first{a, 0}, second{b, 1}, third{c, 2}, fourth{d, 3};
     Check(player.Add(first) && player.Add(second) && player.Add(third) && player.Add(fourth), "bind districts");
     Check(stats.GetNumDistrictsOfType(1, false, true, false) == 2 &&
           stats.GetNumDistrictsCompleted(true, false) == 3 &&
@@ -228,7 +228,7 @@ void TestKnowledge() {
     f.culture.repeated = 2;
     f.research.acquired = {true, false, true};
     f.research.repeated = 3;
-    c6::plot_yield::GreatPeople history{{{3, 1}, {1, 2}, {3, 2}, {1, 2}}};
+    Simulation::PlotYield::GreatPeople history{{{3, 1}, {1, 2}, {3, 2}, {1, 2}}};
     f.player.great_people = &history;
     Check(GetNumPeopleReceived(history, 1) == 1 &&
           f.player.GetNumGreatPeopleEarned() == 3, "filter timeline by class and recipient");
@@ -238,8 +238,8 @@ void TestKnowledge() {
           f.scoring.GetCategoryScore(4) == 10 && f.scoring.GetScore(0) == 34, "knowledge weights");
 }
 
-struct NoReligionChanges : c6::religion::Effects {
-    using City = c6::religion::CityReligion;
+struct NoReligionChanges : Simulation::Religion::Effects {
+    using City = GameCore::City::Religion;
     void GiveFreeTokenToPlayer(Int, Int) override {}
     void CityChangedReligion(City&, Int, Int) override {}
     void ReportReligion(const City&, Int) override {}
@@ -252,22 +252,22 @@ struct NoReligionChanges : c6::religion::Effects {
 
 void TestReligion() {
     Player p{.id = 2};
-    Scoring score{p};
-    c6::City city{2, 0};
-    c6::religion::PlayerReligion a{2}, b{3};
-    c6::religion::CityView owner{city, a, {0, 0}}, other{city, b, {1, 1}};
-    c6::religion::CityReligion own{&owner}, foreign{&other}, another{&other};
+    GameCore::Player::Scoring score{p};
+    Simulation::City city{2, 0};
+    GameCore::Player::Religion a{2}, b{3};
+    Simulation::Religion::CityView owner{city, a, {0, 0}}, other{city, b, {1, 1}};
+    GameCore::City::Religion own{&owner}, foreign{&other}, another{&other};
     own.majority = foreign.majority = another.majority = 1;
-    c6::religion::CityReligion* world[]{&own, &foreign, &another};
-    c6::Map map{4, 4, false, false};
+    GameCore::City::Religion* world[]{&own, &foreign, &another};
+    GameCore::Map::IInstance map{4, 4, false, false};
     NoReligionChanges effects;
-    c6::religion::GameReligion game{map, effects};
+    GameCore::Game::Religion game{map, effects};
     game.ever_alive_cities = world;
-    c6::religion::ReligionStats stats{a, game};
+    Simulation::Religion::ReligionStats stats{a, game};
     p.faith = &stats;
     Check(!a.GetReligionCreated(game) && stats.GetNumBeliefsInReligion() == 0 &&
           score.GetRawScore({converted}) == 0, "own majority alone gives no score");
-    c6::religion::ReligionData founded[]{{3, 3, {1, 1}}, {1, 2, {0, 0}}};
+    GameCore::Game::ReligionData founded[]{{3, 3, {1, 1}}, {1, 2, {0, 0}}};
     game.religions = founded;
     founded[1].beliefs = {2, 4, 6};
     Check(a.GetReligionCreated(game) == &founded[1] && stats.GetNumBeliefsInReligion() == 3,
@@ -280,7 +280,7 @@ void TestReligion() {
 
 void TestScenario() {
     Player p{.id = 6};
-    Scoring score{p};
+    GameCore::Player::Scoring score{p};
     p.ChangeScoringScenario1(6);
     p.ChangeScoringScenario1(-4);
     p.ChangeScoringScenario2(-9);
@@ -302,9 +302,9 @@ void TestScenario() {
     Check(reports == 1 && p.GetNumtTilesPillaged() == 8 && score.GetRawScore({pillage}) == 8 &&
           score.GetRawScore({trade | pillage}) == -2, "capacity and pillage priority");
 
-    c6::Treasury treasury{6};
-    c6::TreasuryInputs gold;
-    c6::WmdUpkeep upkeep[]{{3, 1}};
+    GameCore::Player::Treasury treasury{6};
+    Simulation::TreasuryInputs gold;
+    Simulation::WmdUpkeep upkeep[]{{3, 1}};
     gold.wmds = upkeep;
     gold.beliefs_q8 = 2 * 256 + 1;
     treasury.wmd_maintenance_modifier = 50;
@@ -371,8 +371,8 @@ void TestEraState() {
           e.current[2].points[0] == -2 && e.current[2].points[1] == 3, "era isolation");
     Check(f.scoring.GetRawScore({era_score | buildings}) == 21, "major uses current points");
     f.player.major = false;
-    c6::City city{1, 0};
-    c6::CityBuildings local{{{7}}};
+    Simulation::City city{1, 0};
+    GameCore::City::Buildings local{{{7}}};
     CityView owned[]{{city, local}};
     BuildingDefinition types[]{{false}};
     f.player.cities = owned;

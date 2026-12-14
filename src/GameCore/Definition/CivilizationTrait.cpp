@@ -1,18 +1,18 @@
 #include "GameCore/Definition/CivilizationTrait.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0130
 void CivilizationTrait::SetCivilizationType(const char* civilizationType) {
     m_CivilizationType = civilizationType ? civilizationType : "";
-    m_CivilizationTypeHash = civilizationType ? c6::initialization::MakeHash(civilizationType) : 0;
+    m_CivilizationTypeHash = civilizationType ? GameCore::Utilities::MakeHash(civilizationType) : 0;
 }
 
 // Linux XP2 RVA 0x21f0170
 void CivilizationTrait::SetTraitType(const char* traitType) {
     m_TraitType = traitType ? traitType : "";
-    m_TraitTypeHash = traitType ? c6::initialization::MakeHash(traitType) : 0;
+    m_TraitTypeHash = traitType ? GameCore::Utilities::MakeHash(traitType) : 0;
 }
 
 // Linux XP2 RVA 0x222a7f0

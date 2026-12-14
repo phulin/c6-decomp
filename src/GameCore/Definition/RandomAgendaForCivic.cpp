@@ -1,12 +1,12 @@
 #include "GameCore/Definition/RandomAgendaForCivic.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22080b0
 void RandomAgendaForCivic::SetCivicType(const char* civicType) {
     m_CivicType = civicType ? civicType : "";
-    m_CivicTypeHash = civicType ? c6::initialization::MakeHash(civicType) : 0;
+    m_CivicTypeHash = civicType ? GameCore::Utilities::MakeHash(civicType) : 0;
 }
 
 // Linux XP2 RVA 0x22080f0

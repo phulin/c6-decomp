@@ -7,9 +7,9 @@
 #include <memory>
 #include <string>
 
-namespace c6::player_operations {
+namespace Simulation::PlayerOperations {
 enum class Operation : std::uint32_t;
-using Handler = std::unique_ptr<BaseHandler>;
+using Handler = std::unique_ptr<GameCore::Player::Operations::BaseHandler>;
 using Factory = std::function<Handler()>;
 }
 
@@ -23,9 +23,9 @@ public:
     ~HandlerEntry();
 
     // Registration fills the ID before copying the entry into the table.
-    c6::player_operations::Operation type;
+    Simulation::PlayerOperations::Operation type;
     std::string name;
-    c6::player_operations::Factory factory;
+    Simulation::PlayerOperations::Factory factory;
 };
 
 } // namespace GameCore::Player::Operations

@@ -6,23 +6,23 @@
 
 #include "GameCore/Barbarian/ClansManager.hpp"
 
-namespace c6::harvest { struct World; }
-namespace c6::unit_lifetime { struct Manager; }
+namespace Simulation::Harvest { struct World; }
+namespace GameCore::Unit { struct Manager; }
 
-namespace c6::initialization {
-[[nodiscard]] std::int32_t GetUnitCount(const StartingGrants&, const Map::Plot&);
+namespace Simulation::Initialization {
+[[nodiscard]] std::int32_t GetUnitCount(const StartingGrants&, const GameCore::Map::IInstance::Plot&);
 }
 
-namespace c6::player_operations {
+namespace Simulation::PlayerOperations {
 
 // Bind these managers to the same builder world, unit roster and player IDs.
 // Signals are synchronous. Keep the actor, tribe and returned unit alive.
 struct ClanActions {
-    using Unit = initialization::StartingUnit;
+    using Unit = GameCore::Unit::Instance;
     ClanOperations& rules;
-    const harvest::World& cities;
-    unit_lifetime::Manager& lifetime;
-    const diplomacy::DiplomaticRelations& relations;
+    const Harvest::World& cities;
+    GameCore::Unit::Manager& lifetime;
+    const GameCore::Game::DiplomaticRelations& relations;
     std::function<bool(Id)> is_ai{};
     std::function<Hash(const Unit&)> controller{};
     std::function<void(Unit&)> processed{}, unit_signal{};
@@ -33,13 +33,17 @@ struct ClanActions {
     void Bind(Factories&);
 };
 
+}
+
+namespace GameCore::Player::Operations {
+
 struct HireClan final : BaseHandler {
-    ClanActions& actions;
-    explicit HireClan(ClanActions&);
-    [[nodiscard]] static Handler Create(ClanActions&);
-    bool MakeRequest(Id, const Parameters&, Request*) const override;
-    bool CanStart(bool preview, Parameters*) const override;
-    [[nodiscard]] const Map::Plot* FindSpawnPlot(const BarbarianTribe&, const initialization::StartingUnit*) const;
+    Simulation::PlayerOperations::ClanActions& actions;
+    explicit HireClan(Simulation::PlayerOperations::ClanActions&);
+    [[nodiscard]] static Simulation::PlayerOperations::Handler Create(Simulation::PlayerOperations::ClanActions&);
+    bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const override;
+    bool CanStart(bool preview, Simulation::PlayerOperations::Parameters*) const override;
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* FindSpawnPlot(const GameCore::Barbarian::Instance&, const GameCore::Unit::Instance*) const;
     void Start() override;
 
 public:
@@ -52,12 +56,12 @@ public:
 };
 
 struct InciteClan final : BaseHandler {
-    ClanActions& actions;
-    explicit InciteClan(ClanActions&);
-    [[nodiscard]] static Handler Create(ClanActions&);
-    bool MakeRequest(Id, const Parameters&, Request*) const override;
-    [[nodiscard]] Id GetAgainstPlayer(const BarbarianTribe&) const;
-    bool CanStart(bool preview, Parameters*) const override;
+    Simulation::PlayerOperations::ClanActions& actions;
+    explicit InciteClan(Simulation::PlayerOperations::ClanActions&);
+    [[nodiscard]] static Simulation::PlayerOperations::Handler Create(Simulation::PlayerOperations::ClanActions&);
+    bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const override;
+    [[nodiscard]] Simulation::PlayerOperations::Id GetAgainstPlayer(const GameCore::Barbarian::Instance&) const;
+    bool CanStart(bool preview, Simulation::PlayerOperations::Parameters*) const override;
     void Start() override;
 
 public:
@@ -70,11 +74,11 @@ public:
 };
 
 struct RansomClan final : BaseHandler {
-    ClanActions& actions;
-    explicit RansomClan(ClanActions&);
-    [[nodiscard]] static Handler Create(ClanActions&);
-    bool MakeRequest(Id, const Parameters&, Request*) const override;
-    bool CanStart(bool preview, Parameters*) const override;
+    Simulation::PlayerOperations::ClanActions& actions;
+    explicit RansomClan(Simulation::PlayerOperations::ClanActions&);
+    [[nodiscard]] static Simulation::PlayerOperations::Handler Create(Simulation::PlayerOperations::ClanActions&);
+    bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const override;
+    bool CanStart(bool preview, Simulation::PlayerOperations::Parameters*) const override;
     void Start() override;
 
 public:
@@ -86,4 +90,4 @@ public:
     ~RansomClan() override;
 };
 
-} // namespace c6::player_operations
+} // namespace GameCore::Player::Operations

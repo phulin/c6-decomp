@@ -16,7 +16,7 @@ public:
     enum class CollectionType : unsigned int {
         NO_COLLECTION = 0, DATA_TOTAL = 1, DATA_DELTA = 2
     };
-    using DataSet = std::vector<std::tuple<unsigned int, unsigned int, c6::FixedPointT<8>>>;
+    using DataSet = std::vector<std::tuple<unsigned int, unsigned int, FixedPointT<8>>>;
     enum class MomentType : unsigned int {
         None = 0x00000000U,
         CityFounded = 0xc1494d39U,

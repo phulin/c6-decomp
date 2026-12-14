@@ -9,20 +9,20 @@ const char* PlayerIsBarbarian::GetTypeName() { return "REQUIREMENT_PLAYER_IS_BAR
 void PlayerIsBarbarian::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x252cd20
-PlayerIsBarbarian::PlayerIsBarbarian(c6::modifiers::events::PlotEvents& data)
+PlayerIsBarbarian::PlayerIsBarbarian(Simulation::Modifiers::Events::PlotEvents& data)
     : data_(data) {}
 
 // Linux XP2 RVA 0x2435260
 PlayerIsBarbarian::~PlayerIsBarbarian() = default;
 
 // Linux XP2 RVA 0x2385eb0
-bool PlayerIsBarbarian::OnInitialize(const c6::requirements::Parameters&) {
-    using c6::modifiers::events::PlayerInterface;
+bool PlayerIsBarbarian::OnInitialize(const Simulation::Requirements::Parameters&) {
+    using Simulation::Modifiers::Events::PlayerInterface;
     auto* view = dynamic_cast<PlayerInterface*>(data_.Resolve(GetSubject()).get());
     if (!view) view = dynamic_cast<PlayerInterface*>(data_.Resolve(GetContext()).get());
     const auto* player = view ? view->GetPlayer() : nullptr;
     SetState(player && data_.Grants().game.IsBarbarian(player->GetID())
-        ? c6::requirements::AlwaysMet : c6::requirements::NeverMet);
+        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 

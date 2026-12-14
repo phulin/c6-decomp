@@ -10,28 +10,32 @@
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
-namespace c6::unit_pillage { struct Route; }
-namespace c6::wonders { struct World; }
+namespace Simulation::UnitPillage { struct Route; }
+namespace Simulation::Wonders { struct World; }
 
-namespace c6::archaeology {
+namespace Simulation::Archaeology {
 
-using initialization::Hash;
-using initialization::Id;
-using initialization::StartingUnit;
-using unit_operations::Registry;
-using Unit = player_operations::Archaeology;
-using Plot = Map::Plot;
-namespace ops = skip_turn;
+using Initialization::Hash;
+using Initialization::Id;
+
+using UnitOperations::Registry;
+using Unit = GameCore::Unit::Archaeology;
+using Plot = GameCore::Map::IInstance::Plot;
+namespace ops = SkipTurn;
 
 inline constexpr Hash choose_artifact = 0x6819cf98, archaeology_changed = 0x9d4424f5,
                       dig_promise = 0x1347b09f;
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2432f70
 struct AdjustUnitExtractSeaArtifacts {
     bool extract = false;
     bool Initialize(std::optional<bool> argument);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::Archaeology::Unit&) const;
+    bool Remove(Simulation::Archaeology::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -40,7 +44,9 @@ public:
     static void Construct();
 };
 
-using history::Moment;
+} // namespace GameEffects::Effects
+
+namespace Simulation::Archaeology {
 
 struct Site {
     Id plot, priority, moment;
@@ -49,16 +55,20 @@ struct Site {
 
 };
 
-struct Record {
-    Id type;
-    PlotCoord location;
-    Id first_player, first_era, second_player, second_era;
-    Record();
-    Record(const Record&);
-    Record(Record&&) noexcept;
-    Record& operator=(const Record&) = default;
-    Record& operator=(Record&&) noexcept = default;
-    Record(Id, PlotCoord, Id, Id, Id, Id);
+}
+
+namespace GameCore::Game {
+
+struct ArchaeologicalRecord {
+    Simulation::Archaeology::Id type;
+    Simulation::PlotCoord location;
+    Simulation::Archaeology::Id first_player, first_era, second_player, second_era;
+    ArchaeologicalRecord();
+    ArchaeologicalRecord(const ArchaeologicalRecord&);
+    ArchaeologicalRecord(ArchaeologicalRecord&&) noexcept;
+    ArchaeologicalRecord& operator=(const ArchaeologicalRecord&) = default;
+    ArchaeologicalRecord& operator=(ArchaeologicalRecord&&) noexcept = default;
+    ArchaeologicalRecord(Simulation::Archaeology::Id, Simulation::PlotCoord, Simulation::Archaeology::Id, Simulation::Archaeology::Id, Simulation::Archaeology::Id, Simulation::Archaeology::Id);
 
 public:
     // XP2 declaration 0x295ec30
@@ -66,37 +76,45 @@ public:
     AutoVariableString toString() const;
 };
 
-[[nodiscard]] Id ChooseAtRandom(std::span<const Id> candidates, Random& gameplay);
+} // namespace GameCore::Game
+
+namespace Simulation::Archaeology {
+
+[[nodiscard]] Id ChooseAtRandom(std::span<const Id> candidates, GameCore::Random& gameplay);
 
 using GreatWorks = GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>;
 
-struct World {
-    World(harvest::World&, relics::Culture&, Id artifact_object);
-    const GreatWorks* work_definitions = nullptr;
-    harvest::World& harvest;
-    relics::Culture& culture;
-    Id artifact_object;
-    std::vector<Record> records{};
-    std::map<Id, Hash> plot_override{}; // Plot property 0x311d2410.
-    std::map<Hash, Id> work_indices{}; // Great Work type hash to collection index.
-    std::function<std::string(const StartingUnit&)> unit_name{};
-    std::function<void(Id owner, Hash notice)> notify{};
-    std::function<bool(Id plot_owner, Id player)> at_war{};
-    std::function<void(Id plot_owner, Id player, Hash promise, Id turn)> add_incursion{};
-    std::function<void(Id plot_owner, Id player, Hash promise)> update_promise{};
-    std::function<void(StartingUnit&, const Plot&, Id type)> extracted{};
-    std::function<relics::Buildings&(Id owner, Hash city)> buildings{};
+}
+
+namespace GameCore::Game {
+
+struct Archaeology {
+    Archaeology(Simulation::Harvest::World&, Simulation::Relics::Culture&, Simulation::Archaeology::Id artifact_object);
+    const Simulation::Archaeology::GreatWorks* work_definitions = nullptr;
+    Simulation::Harvest::World& harvest;
+    Simulation::Relics::Culture& culture;
+    Simulation::Archaeology::Id artifact_object;
+    std::vector<ArchaeologicalRecord> records{};
+    std::map<Simulation::Archaeology::Id, Simulation::Archaeology::Hash> plot_override{}; // Plot property 0x311d2410.
+    std::map<Simulation::Archaeology::Hash, Simulation::Archaeology::Id> work_indices{}; // Great Work type hash to collection index.
+    std::function<std::string(const GameCore::Unit::Instance&)> unit_name{};
+    std::function<void(Simulation::Archaeology::Id owner, Simulation::Archaeology::Hash notice)> notify{};
+    std::function<bool(Simulation::Archaeology::Id plot_owner, Simulation::Archaeology::Id player)> at_war{};
+    std::function<void(Simulation::Archaeology::Id plot_owner, Simulation::Archaeology::Id player, Simulation::Archaeology::Hash promise, Simulation::Archaeology::Id turn)> add_incursion{};
+    std::function<void(Simulation::Archaeology::Id plot_owner, Simulation::Archaeology::Id player, Simulation::Archaeology::Hash promise)> update_promise{};
+    std::function<void(GameCore::Unit::Instance&, const Simulation::Archaeology::Plot&, Simulation::Archaeology::Id type)> extracted{};
+    std::function<Simulation::Relics::Buildings&(Simulation::Archaeology::Id owner, Simulation::Archaeology::Hash city)> buildings{};
 
     // Borrow the ordered history and live route/landmass data for site generation.
-    std::span<const Moment> history{};
-    const c6::history::Manager* live_history = nullptr;
-    std::span<const unit_pillage::Route> routes{};
-    const wonders::World* landmasses = nullptr;
-    std::vector<Id> terrain_priority{}, feature_priority{};
-    Id land_per_civ = 0, sea_per_civ = 0, max_era = INT32_MAX;
+    std::span<const GameCore::Game::History::Moment> history{};
+    const GameCore::Game::History::Manager* live_history = nullptr;
+    std::span<const Simulation::UnitPillage::Route> routes{};
+    const Simulation::Wonders::World* landmasses = nullptr;
+    std::vector<Simulation::Archaeology::Id> terrain_priority{}, feature_priority{};
+    Simulation::Archaeology::Id land_per_civ = 0, sea_per_civ = 0, max_era = INT32_MAX;
     bool land_generated = false, sea_generated = false;
-    std::map<Id, Site> candidates{};
-    std::vector<Id> usage{};
+    std::map<Simulation::Archaeology::Id, Simulation::Archaeology::Site> candidates{};
+    std::vector<Simulation::Archaeology::Id> usage{};
 
     void Initialize();
     void Uninitialize();
@@ -104,30 +122,30 @@ struct World {
     void DoTurn();
     void GenerateLandSites();
     void GenerateNavalSites();
-    void GenerateAntiquitySites(bool sea, Id count);
-    [[nodiscard]] bool CanHaveAntiquitySite(Id plot, bool land, bool sea) const;
-    [[nodiscard]] Id GetAntiquitySitePriority(Id plot) const;
-    [[nodiscard]] bool HavePlot(Id plot) const;
-    [[nodiscard]] bool HaveAdjacentPlot(Id plot) const;
-    [[nodiscard]] bool ClearWithinOneHex(Id plot) const;
-    void TrackPlayerUsage(std::span<const Site>, Id count);
-    [[nodiscard]] Id GetPlayerCount(Id player) const;
-    [[nodiscard]] Id GetBestFakePlayer(Id plot, Id except) const;
-    [[nodiscard]] Id GetRandomEra(Id era) const;
-    void RecordSite(const Site&, Id land_resource, Id sea_resource);
-    bool CreateCustomAntiquitySite(Id type, Id player, PlotCoord);
-    void WriteRecord(Id type, PlotCoord, Id player, Id era);
-    void WriteRecord(Id type, PlotCoord, Id first_player, Id first_era, Id second_player, Id second_era);
-    [[nodiscard]] const std::vector<Record>& GetArchaeologyList() const;
-    [[nodiscard]] Id GetObjectAtPlot(Id index) const;
-    [[nodiscard]] const std::vector<relics::GreatWork>& GetGreatWorks() const;
-    [[nodiscard]] Id FindGreatWork(Hash) const;
-    [[nodiscard]] Id AssignArtifactType(const Plot&) const;
-    Id AddArtifactToArchaeologist(const StartingUnit&, bool first, Id type);
-    [[nodiscard]] Hash GetNextExtractingArchaeologistID(Id owner) const;
-    void SetGreatWorkPlayer(Id work, Id player);
-    void AddArtifactToBuilding(StartingUnit&);
-    [[nodiscard]] player_operations::Artifacts Choices(Id owner, ops::Effects&);
+    void GenerateAntiquitySites(bool sea, Simulation::Archaeology::Id count);
+    [[nodiscard]] bool CanHaveAntiquitySite(Simulation::Archaeology::Id plot, bool land, bool sea) const;
+    [[nodiscard]] Simulation::Archaeology::Id GetAntiquitySitePriority(Simulation::Archaeology::Id plot) const;
+    [[nodiscard]] bool HavePlot(Simulation::Archaeology::Id plot) const;
+    [[nodiscard]] bool HaveAdjacentPlot(Simulation::Archaeology::Id plot) const;
+    [[nodiscard]] bool ClearWithinOneHex(Simulation::Archaeology::Id plot) const;
+    void TrackPlayerUsage(std::span<const Simulation::Archaeology::Site>, Simulation::Archaeology::Id count);
+    [[nodiscard]] Simulation::Archaeology::Id GetPlayerCount(Simulation::Archaeology::Id player) const;
+    [[nodiscard]] Simulation::Archaeology::Id GetBestFakePlayer(Simulation::Archaeology::Id plot, Simulation::Archaeology::Id except) const;
+    [[nodiscard]] Simulation::Archaeology::Id GetRandomEra(Simulation::Archaeology::Id era) const;
+    void RecordSite(const Simulation::Archaeology::Site&, Simulation::Archaeology::Id land_resource, Simulation::Archaeology::Id sea_resource);
+    bool CreateCustomAntiquitySite(Simulation::Archaeology::Id type, Simulation::Archaeology::Id player, Simulation::PlotCoord);
+    void WriteRecord(Simulation::Archaeology::Id type, Simulation::PlotCoord, Simulation::Archaeology::Id player, Simulation::Archaeology::Id era);
+    void WriteRecord(Simulation::Archaeology::Id type, Simulation::PlotCoord, Simulation::Archaeology::Id first_player, Simulation::Archaeology::Id first_era, Simulation::Archaeology::Id second_player, Simulation::Archaeology::Id second_era);
+    [[nodiscard]] const std::vector<ArchaeologicalRecord>& GetArchaeologyList() const;
+    [[nodiscard]] Simulation::Archaeology::Id GetObjectAtPlot(Simulation::Archaeology::Id index) const;
+    [[nodiscard]] const std::vector<GreatWork>& GetGreatWorks() const;
+    [[nodiscard]] Simulation::Archaeology::Id FindGreatWork(Simulation::Archaeology::Hash) const;
+    [[nodiscard]] Simulation::Archaeology::Id AssignArtifactType(const Simulation::Archaeology::Plot&) const;
+    Simulation::Archaeology::Id AddArtifactToArchaeologist(const GameCore::Unit::Instance&, bool first, Simulation::Archaeology::Id type);
+    [[nodiscard]] Simulation::Archaeology::Hash GetNextExtractingArchaeologistID(Simulation::Archaeology::Id owner) const;
+    void SetGreatWorkPlayer(Simulation::Archaeology::Id work, Simulation::Archaeology::Id player);
+    void AddArtifactToBuilding(GameCore::Unit::Instance&);
+    [[nodiscard]] Simulation::PlayerOperations::Artifacts Choices(Simulation::Archaeology::Id owner, Simulation::SkipTurn::Effects&);
 
 public:
     // XP2 declaration 0x29614c0
@@ -135,19 +153,27 @@ public:
     void Destruct();
 };
 
-struct ExtractArtifact final : ops::BaseHandler {
-    World& world;
-    explicit ExtractArtifact(World&);
-    static std::unique_ptr<ExtractArtifact> Create(World&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const Registry&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+} // namespace GameCore::Game
+
+namespace GameCore::Unit::Operations {
+
+struct ExtractArtifact final : BaseHandler {
+    GameCore::Game::Archaeology& world;
+    explicit ExtractArtifact(GameCore::Game::Archaeology&);
+    static std::unique_ptr<ExtractArtifact> Create(GameCore::Game::Archaeology&);
+    static Simulation::Archaeology::Hash GetOperationHash();
+    static Simulation::Archaeology::Id GetOperationType(const Simulation::UnitOperations::Registry&);
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~ExtractArtifact() override;
 };
 
-bool Register(Registry&, World&);
+} // namespace GameCore::Unit::Operations
 
-} // namespace c6::archaeology
+namespace Simulation::Archaeology {
+
+bool Register(Registry&, GameCore::Game::Archaeology&);
+
+} // namespace Simulation::Archaeology

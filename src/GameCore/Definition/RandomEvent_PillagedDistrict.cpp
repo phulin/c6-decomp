@@ -1,18 +1,18 @@
 #include "GameCore/Definition/RandomEvent_PillagedDistrict.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209900
 void RandomEvent_PillagedDistrict::SetDistrictType(const char* districtType) {
     m_DistrictType = districtType ? districtType : "";
-    m_DistrictTypeHash = districtType ? c6::initialization::MakeHash(districtType) : 0;
+    m_DistrictTypeHash = districtType ? GameCore::Utilities::MakeHash(districtType) : 0;
 }
 
 // Linux XP2 RVA 0x2209940
 void RandomEvent_PillagedDistrict::SetRandomEventType(const char* randomEventType) {
     m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? c6::initialization::MakeHash(randomEventType) : 0;
+    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
 }
 
 // Linux XP2 RVA 0x2246040

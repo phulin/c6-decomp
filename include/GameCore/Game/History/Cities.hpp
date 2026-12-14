@@ -4,11 +4,11 @@
 
 #include "GameCore/Game/History/Manager.hpp"
 
-namespace c6::history {
+namespace GameCore::Game::History {
 
-struct CityPopulationChangedMomentDispatcher : Dispatcher {
+struct CityPopulationChangedMomentDispatcher : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(const found_city::Record*, Id delta) const;
+    void OnSignal(const GameCore::City::Instance*, Simulation::History::Id delta) const;
 
 public:
     // XP2 declaration 0x29ed610
@@ -17,9 +17,9 @@ public:
     static void Construct();
 };
 
-struct CityTransferredMomentDispatcher : Dispatcher {
+struct CityTransferredMomentDispatcher : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(const found_city::Record*, Id recipient, Hash transfer) const;
+    void OnSignal(const GameCore::City::Instance*, Simulation::History::Id recipient, Simulation::History::Hash transfer) const;
 
 public:
     // XP2 declaration 0x29ed650
@@ -28,9 +28,9 @@ public:
     static void Construct();
 };
 
-struct DisloyalCityKeptMomentDispatcher : Dispatcher {
+struct DisloyalCityKeptMomentDispatcher : IHistoricMomentDispatcher {
     bool Initialize();
-    void OnSignal(Id player, const found_city::Record*) const;
+    void OnSignal(Simulation::History::Id player, const GameCore::City::Instance*) const;
 
 public:
     // XP2 declaration 0x29ed6f0
@@ -39,13 +39,13 @@ public:
     static void Construct();
 };
 
-struct CityBuiltMomentDispatcher : Dispatcher {
+struct CityBuiltMomentDispatcher : IHistoricMomentDispatcher {
     bool Initialize();
-    void VisitWonder(const Map::Plot*, Id& feature) const;
-    void VisitCity(const Map::Plot*, Id owner, NotificationTarget& nearby) const;
-    void VisitRiver(const Map::Plot*, Id& river) const;
-    void VisitVolcano(const Map::Plot*, Id& volcano) const;
-    void OnSignal(const found_city::Record*, bool transfer) const;
+    void VisitWonder(const GameCore::Map::IInstance::Plot*, Simulation::History::Id& feature) const;
+    void VisitCity(const GameCore::Map::IInstance::Plot*, Simulation::History::Id owner, GameCore::Player::ComponentID& nearby) const;
+    void VisitRiver(const GameCore::Map::IInstance::Plot*, Simulation::History::Id& river) const;
+    void VisitVolcano(const GameCore::Map::IInstance::Plot*, Simulation::History::Id& volcano) const;
+    void OnSignal(const GameCore::City::Instance*, bool transfer) const;
 
 public:
     // XP2 declaration 0x29ed5d0
@@ -54,4 +54,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

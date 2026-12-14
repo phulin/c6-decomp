@@ -4,26 +4,30 @@
 
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct GameConditions;
+
+}
+
+namespace GameEffects::Requirements {
 
 class GameEraAtLeast : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x250ebd0
-    explicit GameEraAtLeast(GameConditions& data) : data_(&data) {}
+    explicit GameEraAtLeast(Simulation::Requirements::GameConditions& data) : data_(&data) {}
     // Linux XP2 RVA 0x237a240
     // Linux XP2 RVA 0x237a2a0
     ~GameEraAtLeast() override { if (m_OnPlayerChangeEraEventHandle) m_OnPlayerChangeEraEventHandle(); }
     // Linux XP2 RVA 0x2379ff0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_GAME_ERA_ATLEAST"; }
-    bool OnInitialize(const Parameters& p) override;
+    bool OnInitialize(const Simulation::Requirements::Parameters& p) override;
     bool IsEraReached() const;
-    State Test() override;
+    GameEffects::RequirementState Test() override;
     void OnPlayerChangeEra(std::int32_t, std::int32_t, std::int32_t next);
 private:
-    GameConditions* data_;
-    Unsubscribe m_OnPlayerChangeEraEventHandle{};
+    Simulation::Requirements::GameConditions* data_;
+    Simulation::Requirements::Unsubscribe m_OnPlayerChangeEraEventHandle{};
     std::int32_t m_eraDefIndex{};
     std::int32_t m_minGameEraChronIndex{};
 
@@ -33,4 +37,4 @@ public:
     void PushTextArguments(GameEffects::LocalizedString & str) const;
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

@@ -33,7 +33,7 @@ void copy_era_list(eastl::vector<T>& out, const std::vector<int>& values) {
 }
 
 void fill_scores(std::array<Reflection::PlayerScores1, 64>& rows,
-                 const std::vector<c6::score::PlayerScores>& scores, bool current) {
+                 const std::vector<Simulation::Score::PlayerScores>& scores, bool current) {
     for (std::size_t i = 0; i < rows.size(); ++i) {
         Reflection::PlayerScores1 row{};
         if (i < scores.size()) {
@@ -69,7 +69,7 @@ void fill_scores(std::array<Reflection::PlayerScores1, 64>& rows,
 }
 
 void fill_thresholds(std::array<Reflection::PlayerThresholds1, 64>& rows,
-                     const std::vector<c6::eras::PlayerThresholds>& thresholds) {
+                     const std::vector<Simulation::Eras::PlayerThresholds>& thresholds) {
     for (std::size_t i = 0; i < rows.size(); ++i) {
         Reflection::PlayerThresholds1 row{};
         if (i < thresholds.size()) {

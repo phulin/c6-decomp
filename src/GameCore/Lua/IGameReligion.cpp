@@ -56,9 +56,9 @@ int32_t IGameReligion::lGetReligions(lua_State* L) {
 }
 
 namespace {
-c6::religion::FoundingEffects& foundingEffects(lua_State* L) {
+Simulation::Religion::FoundingEffects& foundingEffects(lua_State* L) {
     auto& grants = ScriptMapBindings::Get(L).map.world.build.game.grants;
-    auto* effects = dynamic_cast<c6::religion::FoundingEffects*>(&grants.faith_effects);
+    auto* effects = dynamic_cast<Simulation::Religion::FoundingEffects*>(&grants.faith_effects);
     if (!effects) luaL_error(L, "Religion founding effects are unavailable.");
     return *effects;
 }

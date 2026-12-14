@@ -1,12 +1,12 @@
 #include "GameCore/Definition/RandomAgendaInEra.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2208230
 void RandomAgendaInEra::SetEraType(const char* eraType) {
     m_EraType = eraType ? eraType : "";
-    m_EraTypeHash = eraType ? c6::initialization::MakeHash(eraType) : 0;
+    m_EraTypeHash = eraType ? GameCore::Utilities::MakeHash(eraType) : 0;
 }
 
 // Linux XP2 RVA 0x2208270

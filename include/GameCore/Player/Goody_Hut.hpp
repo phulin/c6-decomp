@@ -14,36 +14,41 @@
 #include <string_view>
 #include <vector>
 
-namespace c6 {
+namespace Simulation {
 struct CityTraining;
-struct DistrictProduction;
-struct UnitTraining;
-namespace builder { struct World; }
-namespace congress { struct Player; }
-namespace found_city { struct Record; }
-namespace harvest { struct World; }
-namespace plot_yield { struct Rules; }
-namespace player_effects { struct Bonuses; }
-namespace relics { struct Player; }
-namespace stats { struct Training; }
-namespace trade { struct Manager; }
-namespace unit_lifetime { struct Manager; }
 }
 
-namespace c6::village {
+namespace GameCore::City { struct Districts; }
+
+namespace Simulation {
+struct UnitTraining;
+}
+
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace GameCore::Player { struct Congress; }
+namespace GameCore::City { struct Instance; }
+namespace Simulation::Harvest { struct World; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace Simulation::PlayerEffects { struct Bonuses; }
+namespace Simulation::Relics { struct Player; }
+namespace Simulation::Stats { struct Training; }
+namespace GameCore::Trade { struct Manager; }
+namespace GameCore::Unit { struct Manager; }
+
+namespace Simulation::Village {
 
 using Int = std::int32_t;
 using Hash = std::uint32_t;
-using Unit = initialization::StartingUnit;
+using Unit = GameCore::Unit::Instance;
 
 struct Experience {
-    UnitExperience& state;
+    GameCore::Unit::Experience& state;
     bool can_earn = true;
     std::optional<bool> xp2_can_earn{};
     Int& general_q8 = state.general_q8;
     Int& attacking_percent_q8 = state.attacking_q8;
     Int government_bonus = 0;
-    const player_effects::Bonuses* bonuses = nullptr;
+    const PlayerEffects::Bonuses* bonuses = nullptr;
 
     [[nodiscard]] bool CanEarnExperience() const;
     [[nodiscard]] Int GetExperienceModifier(bool attacking) const;
@@ -52,28 +57,36 @@ struct Experience {
 struct Plot {
     PlotCoord location;
     Int owner = -1;
-    Hash city_id = initialization::none;
+    Hash city_id = Initialization::none;
 };
 
-struct GoodyHut;
+}
+
+namespace GameCore::Player { struct Goody_Hut; }
+
+namespace Simulation::Village {
 struct Subject {
     Int player;
     Unit* unit = nullptr;
-    Hash city = initialization::none;
-    PlotCoord location = initialization::invalid;
+    Hash city = Initialization::none;
+    PlotCoord location = Initialization::invalid;
 };
 
 // One resolved modifier per entry, in definition order. Each attachment
 // creates a fresh effect instance and discards its return value.
-using Modifier = std::function<bool(GoodyHut&, const Subject&)>;
+using Modifier = std::function<bool(GameCore::Player::Goody_Hut&, const Subject&)>;
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2434a30
 struct GrantYield {
-    Int yield = -1, amount = 0;
+    Simulation::Village::Int yield = -1, amount = 0;
     bool scale = false;
-    bool Initialize(Int amount_q8 = 0, bool scale_amount = false, Int yield_type = -1);
+    bool Initialize(Simulation::Village::Int amount_q8 = 0, bool scale_amount = false, Simulation::Village::Int yield_type = -1);
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
-    bool operator()(GoodyHut&, const Subject&);
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&);
 
 public:
     static const char * GetTypeName();
@@ -84,9 +97,9 @@ public:
 
 // Linux XP2 RVA 0x2434a50
 struct GrantYieldBasedOnCurrentYieldRate {
-    Int grant = -1, base = -1, multiplier_q8 = 0;
-    bool Initialize(Int yield_to_grant = -1, Int yield_to_base_on = -1, Int multiplier = 0);
-    bool operator()(GoodyHut&, const Subject&) const;
+    Simulation::Village::Int grant = -1, base = -1, multiplier_q8 = 0;
+    bool Initialize(Simulation::Village::Int yield_to_grant = -1, Simulation::Village::Int yield_to_base_on = -1, Simulation::Village::Int multiplier = 0);
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -97,16 +110,24 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Village {
+
 struct AdjustUnitHeal {
     Int amount;
-    bool operator()(GoodyHut&, const Subject&) const;
+    bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433060
 struct AdjustUnitGrantExperience {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool operator()(GoodyHut&, const Subject&) const;
+    Simulation::Village::Int amount = 0;
+    bool Initialize(Simulation::Village::Int amount_q8 = 0);
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -119,11 +140,11 @@ public:
 
 // Linux XP2 RVA 0x2434860
 struct GrantRelic {
-    Int count = 0;
-    Hash source = initialization::none;
-    bool Initialize(Int amount_q8 = 0, const char* relic_source = "");
-    bool Apply(const initialization::Player*, const relics::Player*) const;
-    bool operator()(GoodyHut&, const Subject&) const;
+    Simulation::Village::Int count = 0;
+    Simulation::Village::Hash source = Simulation::Initialization::none;
+    bool Initialize(Simulation::Village::Int amount_q8 = 0, const char* relic_source = "");
+    bool Apply(const GameCore::Player::Instance*, const Simulation::Relics::Player*) const;
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -136,10 +157,10 @@ public:
 
 // Linux XP2 RVA 0x2432310
 struct AdjustPlayerRandomTechnologyBoostGoodyHut {
-    Int count = 0;
-    Int source = 1;
-    bool Initialize(Int amount_q8 = 0, std::string_view source_name = {});
-    bool operator()(GoodyHut&, const Subject&) const;
+    Simulation::Village::Int count = 0;
+    Simulation::Village::Int source = 1;
+    bool Initialize(Simulation::Village::Int amount_q8 = 0, std::string_view source_name = {});
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -152,10 +173,10 @@ public:
 
 // Linux XP2 RVA 0x24322f0
 struct AdjustPlayerRandomCivicBoostGoodyHut {
-    Int count = 0;
-    Int source = 1;
-    bool Initialize(Int amount_q8 = 0, std::string_view source_name = {});
-    bool operator()(GoodyHut&, const Subject&) const;
+    Simulation::Village::Int count = 0;
+    Simulation::Village::Int source = 1;
+    bool Initialize(Simulation::Village::Int amount_q8 = 0, std::string_view source_name = {});
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -168,11 +189,11 @@ public:
 
 // Linux XP2 RVA 0x2434650
 struct GrantInfluenceToken {
-    influence::PlayerInfluence& player;
-    Int amount = 0;
-    influence::Observer observer{};
-    bool Initialize(Int amount_q8 = 0);
-    bool operator()(GoodyHut&, const Subject&) const;
+    GameCore::Player::Influence& player;
+    Simulation::Village::Int amount = 0;
+    Simulation::Influence::Observer observer{};
+    bool Initialize(Simulation::Village::Int amount_q8 = 0);
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -183,26 +204,34 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Village {
+
 struct AddFavor {
-    congress::Player& player;
+    GameCore::Player::Congress& player;
     Int amount;
     bool emergency = false;
-    bool operator()(GoodyHut&, const Subject&) const;
+    bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
 };
 
 struct GrantPlayerRandomTechnology {
     Int count;
-    bool operator()(GoodyHut&, const Subject&) const;
+    bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2437b80
 struct AdjustMostAdvancedStrategicResourceCount {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
+    Simulation::Village::Int amount = 0;
+    bool Initialize(Simulation::Village::Int amount_q8 = 0);
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
-    ResourceEffects effects{};
-    bool operator()(GoodyHut&, const Subject&) const;
+    Simulation::ResourceEffects effects{};
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
 
 public:
     static const char * GetTypeName();
@@ -211,21 +240,29 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Village {
+
 struct Upgrade {
-    builder::World& build;
-    unit_lifetime::Manager& lifetime;
-    skip_turn::Effects* operations = nullptr;
+    GameCore::Map::Improvement::Builder& build;
+    GameCore::Unit::Manager& lifetime;
+    SkipTurn::Effects* operations = nullptr;
     std::function<void(Unit&, bool)> set_embarked{};
     std::function<void(Unit&)> processed{};
-    Unit* GoodyHutUpgradeUnit(GoodyHut&, Unit*) const;
+    Unit* GoodyHutUpgradeUnit(GameCore::Player::Goody_Hut&, Unit*) const;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24337e0
 struct AdjustUnitUpgradeGoodyHut {
-    const Upgrade& manager;
-    Int count = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool operator()(GoodyHut&, const Subject&) const;
+    const Simulation::Village::Upgrade& manager;
+    Simulation::Village::Int count = 0;
+    bool Initialize(Simulation::Village::Int amount_q8 = 0);
+    bool operator()(GameCore::Player::Goody_Hut&, const Simulation::Village::Subject&) const;
     bool Remove() const;
     [[nodiscard]] bool SupportsRemove() const;
 
@@ -236,21 +273,29 @@ public:
     static void Construct();
 };
 
-using CityRecord = found_city::Record;
+} // namespace GameEffects::Effects
+
+namespace Simulation::Village {
+
+using CityRecord = GameCore::City::Instance;
 struct UnitNearestOwnerCity {
-    harvest::World& cities;
+    Harvest::World& cities;
     std::function<bool(CityRecord&)> apply;
     bool GetItems(const Subject&, std::vector<CityRecord*>&) const;
-    bool operator()(GoodyHut&, const Subject&) const;
+    bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24313a0
 struct AdjustCityPopulation {
-    Int amount = 0;
-    std::function<const PopulationEffects*(CityRecord&)> effects{};
-    bool Initialize(Int amount_q8 = 0);
-    bool operator()(CityRecord&) const;
-    bool Remove(CityRecord&) const;
+    Simulation::Village::Int amount = 0;
+    std::function<const Simulation::PopulationEffects*(Simulation::Village::CityRecord&)> effects{};
+    bool Initialize(Simulation::Village::Int amount_q8 = 0);
+    bool operator()(Simulation::Village::CityRecord&) const;
+    bool Remove(Simulation::Village::CityRecord&) const;
 
 public:
     static const char * GetTypeName();
@@ -259,21 +304,29 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Village {
+
 struct TrainingView {
     CityTraining& live;
     const UnitTraining* units;
-    const DistrictProduction* districts = nullptr;
+    const GameCore::City::Districts* districts = nullptr;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24345c0
 struct GrantFreeUnitInCity {
-    std::function<TrainingView(CityRecord&)> training;
-    Int type = -1, count = 0;
+    std::function<Simulation::Village::TrainingView(Simulation::Village::CityRecord&)> training;
+    Simulation::Village::Int type = -1, count = 0;
     bool use_replacement = true;
-    bool Initialize(Int unit_type = -1, Int amount_q8 = 0, bool allow_unique_override = true);
-    bool Remove(CityRecord&) const;
+    bool Initialize(Simulation::Village::Int unit_type = -1, Simulation::Village::Int amount_q8 = 0, bool allow_unique_override = true);
+    bool Remove(Simulation::Village::CityRecord&) const;
     [[nodiscard]] bool SupportsRemove() const;
-    bool operator()(CityRecord&) const;
+    bool operator()(Simulation::Village::CityRecord&) const;
 
 public:
     static const char * GetTypeName();
@@ -284,13 +337,13 @@ public:
 
 // Linux XP2 RVA 0x2434550
 struct GrantFreeUnitByClass {
-    std::function<TrainingView(CityRecord&)> training;
-    const stats::Training& rules;
-    Int promotion_class = -1;
-    bool Initialize(Int unit_promotion_class = -1);
-    bool Remove(CityRecord&) const;
+    std::function<Simulation::Village::TrainingView(Simulation::Village::CityRecord&)> training;
+    const Simulation::Stats::Training& rules;
+    Simulation::Village::Int promotion_class = -1;
+    bool Initialize(Simulation::Village::Int unit_promotion_class = -1);
+    bool Remove(Simulation::Village::CityRecord&) const;
     [[nodiscard]] bool SupportsRemove() const;
-    bool operator()(CityRecord&) const;
+    bool operator()(Simulation::Village::CityRecord&) const;
 
 public:
     static const char * GetTypeName();
@@ -298,6 +351,10 @@ public:
     // XP2 declaration 0x24e75b0
     static void Construct();
 };
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Village {
 
 struct SubType {
     Int index, weight; // Global collection index and weight within the parent.
@@ -321,49 +378,53 @@ struct Report {
     Hash type_hash, subtype_hash;
 };
 
-struct GoodyHut {
-    GoodyHut(initialization::StartingGrants&, initialization::Player* parent = nullptr);
-    initialization::Player* parent;
-    initialization::StartingGrants& grants;
-    std::vector<Type> types{}; // In GoodyHut collection order.
-    std::vector<bool> ignore_turn{}; // StartEra flags by collection index.
-    Int owner = -1;
-    Hash archive_id = initialization::none;
-    bool applying = false;
-    std::vector<Int> player_goodies{};
+}
 
-    Int max_hit_points = 100, activation_experience = 5;
-    std::set<Int> recon_types{}; // Types whose promotion class is PROMOTION_CLASS_RECON.
-    UnitStart* unit_start = nullptr;
-    combat::HealthEffects* health_effects = nullptr;
-    const relics::Player* relics = nullptr;
-    const trade::Manager* trade = nullptr;
-    const diplomacy::DiplomaticRelations* relations = nullptr;
-    const plot_yield::Rules* plots = nullptr;
-    std::map<Int, PlayerResources*> resources{};
-    std::function<Experience&(const Unit&)> experience{};
-    std::function<void(Unit&)> complete_movement{};
-    std::function<void(Unit&, const SubType&)> unit_triggered{};
-    std::function<void(const Plot&, const SubType&)> plot_triggered{};
-    std::function<void(Report)> report{};
+namespace GameCore::Player {
+
+struct Goody_Hut {
+    Goody_Hut(Simulation::Initialization::StartingGrants&, Instance* parent = nullptr);
+    Instance* parent;
+    Simulation::Initialization::StartingGrants& grants;
+    std::vector<Simulation::Village::Type> types{}; // In GoodyHut collection order.
+    std::vector<bool> ignore_turn{}; // StartEra flags by collection index.
+    Simulation::Village::Int owner = -1;
+    Simulation::Village::Hash archive_id = Simulation::Initialization::none;
+    bool applying = false;
+    std::vector<Simulation::Village::Int> player_goodies{};
+
+    Simulation::Village::Int max_hit_points = 100, activation_experience = 5;
+    std::set<Simulation::Village::Int> recon_types{}; // Types whose promotion class is PROMOTION_CLASS_RECON.
+    Simulation::UnitStart* unit_start = nullptr;
+    Simulation::Combat::HealthEffects* health_effects = nullptr;
+    const Simulation::Relics::Player* relics = nullptr;
+    const GameCore::Trade::Manager* trade = nullptr;
+    const GameCore::Game::DiplomaticRelations* relations = nullptr;
+    const GameCore::Map::Improvement::Yields* plots = nullptr;
+    std::map<Simulation::Village::Int, Resources*> resources{};
+    std::function<Simulation::Village::Experience&(const Simulation::Village::Unit&)> experience{};
+    std::function<void(Simulation::Village::Unit&)> complete_movement{};
+    std::function<void(Simulation::Village::Unit&, const Simulation::Village::SubType&)> unit_triggered{};
+    std::function<void(const Simulation::Village::Plot&, const Simulation::Village::SubType&)> plot_triggered{};
+    std::function<void(Simulation::Village::Report)> report{};
 
     // Supply the live participant flag if it differs from the configured slot.
-    void Initialize(Int player, std::optional<bool> participant = {});
+    void Initialize(Simulation::Village::Int player, std::optional<bool> participant = {});
     void Reset();
     void Uninitialize();
     [[nodiscard]] bool GetIgnoreGoodyHutTurn() const;
-    [[nodiscard]] Int GetUpgradeUnitTypeForGoodyHut(const Unit*) const;
-    [[nodiscard]] bool CanUpgradeUnitWithGoodyHut(const Unit*) const;
-    [[nodiscard]] bool IsValid(const SubType&, const Unit*, const Plot*) const;
-    [[nodiscard]] const SubType* GetNewType(const Unit*, const Plot*, Int improvement);
-    void OnUnitGoodyHutTriggered_AttachGameEffects(Unit*, const SubType*);
-    void OnPlotGoodyHutTriggered_AttachGameEffects(const Plot*, const SubType*);
-    void GrantRandomTechs(Int player, Int count);
-    void ApplyGoodyHut(Unit*, const Plot*, Int improvement);
+    [[nodiscard]] Simulation::Village::Int GetUpgradeUnitTypeForGoodyHut(const Simulation::Village::Unit*) const;
+    [[nodiscard]] bool CanUpgradeUnitWithGoodyHut(const Simulation::Village::Unit*) const;
+    [[nodiscard]] bool IsValid(const Simulation::Village::SubType&, const Simulation::Village::Unit*, const Simulation::Village::Plot*) const;
+    [[nodiscard]] const Simulation::Village::SubType* GetNewType(const Simulation::Village::Unit*, const Simulation::Village::Plot*, Simulation::Village::Int improvement);
+    void OnUnitGoodyHutTriggered_AttachGameEffects(Simulation::Village::Unit*, const Simulation::Village::SubType*);
+    void OnPlotGoodyHutTriggered_AttachGameEffects(const Simulation::Village::Plot*, const Simulation::Village::SubType*);
+    void GrantRandomTechs(Simulation::Village::Int player, Simulation::Village::Int count);
+    void ApplyGoodyHut(Simulation::Village::Unit*, const Simulation::Village::Plot*, Simulation::Village::Int improvement);
 
 public:
     // XP2 declaration 0x2b06290
     void Destruct();
 };
 
-} // namespace c6::village
+} // namespace GameCore::Player

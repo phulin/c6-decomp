@@ -11,8 +11,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 using Int = std::int32_t;
 
 void check(bool value, const char* why) {
@@ -20,13 +20,13 @@ void check(bool value, const char* why) {
 }
 
 struct Side {
-    initialization::Player player;
-    score::Player score;
+    GameCore::Player::Instance player;
+    Score::Player score;
     PlayerView view{.player = player, .stats = &score};
-    congress::Player congress;
-    Treasury treasury;
-    stats::Stats stats{treasury, congress};
-    visibility::Instance visibility;
+    GameCore::Player::Congress congress;
+    GameCore::Player::Treasury treasury;
+    GameCore::Player::Stats stats{treasury, congress};
+    GameCore::Map::Player::Visibility::Instance visibility;
     Int tourism = 0;
 
     explicit Side(Int id) : treasury(id) {
@@ -37,11 +37,11 @@ struct Side {
 
 struct Fixture {
     Side context{0}, subject{1};
-    diplomacy::DiplomaticRelations relations{2};
+    GameCore::Game::DiplomaticRelations relations{2};
     Int turn = 0;
     RelationQueries world{relations, turn, {}, [](Int) { return true; }};
     PlayerSignals signals;
-    Parameters parameters{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    Parameters parameters{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                           std::make_shared<ModifierObject>(1)};
     Side& side(Int id) { return id == 0 ? context : subject; }
     PlayerQueries players{signals,
@@ -51,8 +51,8 @@ struct Fixture {
         },
         [this](Int id) { return &side(id).view; }};
     StandingQueries data{world,
-        [this](Int id) -> const stats::Stats& { return side(id).stats; },
-        [this](Int id) -> visibility::Instance& { return side(id).visibility; },
+        [this](Int id) -> const GameCore::Player::Stats& { return side(id).stats; },
+        [this](Int id) -> GameCore::Map::Player::Visibility::Instance& { return side(id).visibility; },
         [this](Int id) { return side(id).tourism; }};
 
     void refresh() { world.started.Emit(&context.view); }
@@ -62,12 +62,12 @@ void standings() {
     Fixture f;
     auto& a = f.context;
     auto& b = f.subject;
-    PlayerDiploVPLead victory(f.players, f.data);
-    PlayerFavorLead favor(f.players, f.data);
-    PlayerPillageLead pillage(f.players, f.data);
-    PlayerTourismLead tourism(f.players, f.data);
-    PlayerExplorationLead exploration(f.players, f.data, {.ratio_q8 = 512});
-    for (SimpleRequirement* rule : std::array<SimpleRequirement*, 5>{
+    GameEffects::Requirements::PlayerDiploVPLead victory(f.players, f.data);
+    GameEffects::Requirements::PlayerFavorLead favor(f.players, f.data);
+    GameEffects::Requirements::PlayerPillageLead pillage(f.players, f.data);
+    GameEffects::Requirements::PlayerTourismLead tourism(f.players, f.data);
+    GameEffects::Requirements::PlayerExplorationLead exploration(f.players, f.data, {.ratio_q8 = 512});
+    for (GameEffects::Requirements::SimpleRequirement* rule : std::array<GameEffects::Requirements::SimpleRequirement*, 5>{
              &victory, &favor, &pillage, &tourism, &exploration}) {
         check(rule->Initialize(f.parameters) && !rule->IsMet(), "zero standings");
     }
@@ -80,8 +80,8 @@ void standings() {
     a.tourism = 300 * 256 + 255;
     b.tourism = 400 * 256;
     for (unsigned i = 0; i < 10; ++i) {
-        if (i < 5) a.visibility.SetGroupRevealed(visibility::combined, i, true);
-        b.visibility.SetGroupRevealed(visibility::combined, i, true);
+        if (i < 5) a.visibility.SetGroupRevealed(Visibility::combined, i, true);
+        b.visibility.SetGroupRevealed(Visibility::combined, i, true);
     }
     f.world.started.Emit(&b.view);
     check(!favor.IsMet() && !pillage.IsMet() && !victory.IsMet() && !tourism.IsMet() &&
@@ -93,37 +93,37 @@ void standings() {
     b.score.tiles_pillaged = 25;
     b.congress.victory_points_q8--;
     b.tourism--;
-    b.visibility.SetGroupRevealed(visibility::combined, 9, false);
+    b.visibility.SetGroupRevealed(Visibility::combined, 9, false);
     f.refresh();
     check(!favor.IsMet() && !pillage.IsMet() && !victory.IsMet() && !tourism.IsMet() &&
           !exploration.IsMet(), "Q8 defaults and integer thresholds");
-    PlayerPillageLead reversed(f.players, f.data, {.ratio_q8 = -512});
+    GameEffects::Requirements::PlayerPillageLead reversed(f.players, f.data, {.ratio_q8 = -512});
     a.score.tiles_pillaged = 50;
     check(reversed.Initialize(f.parameters) && reversed.IsMet(), "negative ratio swaps sides");
     a.score.tiles_pillaged = -10;
     b.score.tiles_pillaged = 0;
-    check(reversed.Test() == NotMet, "neither count is positive");
-    PlayerTourismLead ratio(f.players, f.data, {.ratio_q8 = 512});
+    check(reversed.Test() == GameEffects::RequirementState::NotMet, "neither count is positive");
+    GameEffects::Requirements::PlayerTourismLead ratio(f.players, f.data, {.ratio_q8 = 512});
     a.tourism = 150 * 256 + 1;
     b.tourism = 300 * 256;
     check(ratio.Initialize(f.parameters) && !ratio.IsMet(), "tourism ratio retains fractions");
     b.tourism += 2;
-    check(ratio.Test() == Met, "tourism ratio equality");
+    check(ratio.Test() == GameEffects::RequirementState::Met, "tourism ratio equality");
 }
 
 void live_tourism() {
     Fixture f;
-    test::ConstructionFixture cities;
+    Test::ConstructionFixture cities;
     cities.cities.BindPlotYields(cities.yields);
-    tourism::Rules rules{cities.cities};
+    Tourism::Rules rules{cities.cities};
     auto& record = cities.cities.players[1].cities.try_emplace(45, WorkerCityID{1, 45},
         cities.grants.State(1).religion).first->second;
-    tourism::City city{record, rules};
+    Tourism::City city{record, rules};
     record.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     record.turn.power.free_q8 = 100 * 256;
-    tourism::Player home{0}, away{1, {&city, 1}};
+    Tourism::Player home{0}, away{1, {&city, 1}};
     f.data.tourism = {&home, &away};
-    PlayerTourismLead lead(f.players, f.data);
+    GameEffects::Requirements::PlayerTourismLead lead(f.players, f.data);
     check(lead.Initialize(f.parameters) && lead.IsMet(), "live green power reaches tourism threshold");
     record.queue.effects.delayed_death = true;
     f.refresh();
@@ -134,9 +134,9 @@ void economy() {
     Fixture f;
     auto& a = f.context;
     auto& b = f.subject;
-    PlayerIncomeLead income(f.players, f.data, {.ratio_q8 = 512});
-    PlayerYieldLead yield(f.players, f.data, {.ratio_q8 = 512, .type = 2});
-    PlayerMilitaryStrengthLead military(f.players, f.data, {.ratio_q8 = -384, .type = 1});
+    GameEffects::Requirements::PlayerIncomeLead income(f.players, f.data, {.ratio_q8 = 512});
+    GameEffects::Requirements::PlayerYieldLead yield(f.players, f.data, {.ratio_q8 = 512, .type = 2});
+    GameEffects::Requirements::PlayerMilitaryStrengthLead military(f.players, f.data, {.ratio_q8 = -384, .type = 1});
     check(income.Initialize(f.parameters) && yield.Initialize(f.parameters) &&
           military.Initialize(f.parameters) && !income.IsMet() && !yield.IsMet() &&
           !military.IsMet(), "empty economy");
@@ -157,31 +157,31 @@ void economy() {
     (void)b.treasury.DoTaxForGold({.tokens_q8 = 10 * 256 - 1});
     f.refresh();
     check(!income.IsMet() && !military.IsMet() && !yield.IsMet(), "thresholds fail by one");
-    PlayerIncomeLead zero(f.players, f.data);
-    PlayerIncomeLead reversed(f.players, f.data, {.ratio_q8 = -512});
+    GameEffects::Requirements::PlayerIncomeLead zero(f.players, f.data);
+    GameEffects::Requirements::PlayerIncomeLead reversed(f.players, f.data, {.ratio_q8 = -512});
     (void)b.treasury.DoTaxForGold({.tokens_q8 = -256});
     check(zero.Initialize(f.parameters) && !zero.IsMet() &&
           reversed.Initialize(f.parameters) && reversed.IsMet(), "negative income opposite a gain");
     a.stats.history.military = 35;
     a.stats.history.gold_strength = 10;
     b.stats.history.military = 30;
-    PlayerMilitaryStrengthLead total(f.players, f.data, {.ratio_q8 = 307});
+    GameEffects::Requirements::PlayerMilitaryStrengthLead total(f.players, f.data, {.ratio_q8 = 307});
     check(total.Initialize(f.parameters) && total.IsMet(), "total military excludes gold strength");
-    PlayerYieldLead bad(f.players, f.data);
+    GameEffects::Requirements::PlayerYieldLead bad(f.players, f.data);
     check(bad.Initialize(f.parameters) && !bad.IsMet(), "missing yield row");
 }
 
 struct Town {
-    Map map{8, 6, true, false};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules rules{map, defs};
+    GameCore::Map::IInstance map{8, 6, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     City city{1, 0};
-    CityCitizens citizens;
-    CityBuildings buildings{{{0}}};
-    CityBuildQueue queue;
-    plot_yield::CityState state{{1, 9}, 0, &buildings};
+    GameCore::City::Citizens citizens;
+    GameCore::City::Buildings buildings{{{0}}};
+    GameCore::City::BuildQueue queue;
+    PlotYield::CityState state{{1, 9}, 0, &buildings};
     CityYields yields{city, citizens, queue, rules, state};
-    score::CityView view{city, buildings};
+    Score::CityView view{city, buildings};
     const CityYields* ptr = &yields;
 
     void bind(Side& side) {
@@ -195,12 +195,12 @@ void achievements() {
     Town a, b;
     a.bind(f.context);
     b.bind(f.subject);
-    score::BuildingDefinition defs[]{{true}, {true}, {false}};
+    Score::BuildingDefinition defs[]{{true}, {true}, {false}};
     f.context.score.building_definitions = f.subject.score.building_definitions = defs;
     a.buildings.entries = {{0}, {}, {2}};
     b.buildings.entries = {{0}, {}, {2}};
-    PlayerBuiltWonder wonder(f.players, f.data, {.ratio_q8 = 512});
-    PlayerBuiltWonder reversed(f.players, f.data, {.ratio_q8 = -256});
+    GameEffects::Requirements::PlayerBuiltWonder wonder(f.players, f.data, {.ratio_q8 = 512});
+    GameEffects::Requirements::PlayerBuiltWonder reversed(f.players, f.data, {.ratio_q8 = -256});
     check(wonder.GetTypeName() == "REQUIREMENT_PLAYER_BUILT_WONDER" &&
           wonder.Initialize(f.parameters) && !wonder.IsMet() &&
           reversed.Initialize(f.parameters) && reversed.IsMet(), "wonder ratio directions");
@@ -210,7 +210,7 @@ void achievements() {
     f.signals.building.Emit(&own, 1, 256, true);
     f.signals.building.Emit(&own, 2, 1, true);
     f.signals.building.Emit(&other, 1, 1, true);
-    check(!wonder.IsMet() && wonder.Test() == Met, "owner, wonder and low count byte");
+    check(!wonder.IsMet() && wonder.Test() == GameEffects::RequirementState::Met, "owner, wonder and low count byte");
     f.signals.building.Emit(&own, 1, 1, false);
     check(wonder.IsMet() && !reversed.IsMet(), "exact double");
     a.buildings.entries.clear();
@@ -218,18 +218,18 @@ void achievements() {
     wonder.OnBuildingCompleted(own);
     check(!wonder.IsMet(), "neither side has a wonder");
 
-    great_people::GreatPeople game;
+    GameCore::Game::GreatPeople game;
     game.classes.resize(1);
     game.individuals = {{-1, 2}, {0, 2}};
     game.present = {{0, -1, 1, 2, 17}};
-    great_people::Player owner{.id = 0, .alive = true, .can_earn_great_people = true,
+    GreatPeople::Player owner{.id = 0, .alive = true, .can_earn_great_people = true,
         .has_spawn_location = [](Int) { return true; }};
-    great_people::GreatPeoplePoints points(game, &owner);
+    GameCore::Player::GreatPeoplePoints points(game, &owner);
     f.data.people = &game;
     f.data.points[0] = &points;
-    PlayerCanEverEarnGreatPersonClass eligible(f.players, f.data, {.type = 0});
-    PlayerGotGreatPerson count(f.players, f.data, {.minimum_q8 = 511, .ratio_q8 = 512});
-    PlayerGotGreatPerson negative(f.players, f.data, {.ratio_q8 = -256});
+    GameEffects::Requirements::PlayerCanEverEarnGreatPersonClass eligible(f.players, f.data, {.type = 0});
+    GameEffects::Requirements::PlayerGotGreatPerson count(f.players, f.data, {.minimum_q8 = 511, .ratio_q8 = 512});
+    GameEffects::Requirements::PlayerGotGreatPerson negative(f.players, f.data, {.ratio_q8 = -256});
     f.context.score.great_people = f.subject.score.great_people = &game.past;
     check(eligible.GetTypeName() == "REQUIREMENT_PLAYER_CAN_EVER_EARN_GREAT_PERSON_CLASS" &&
           count.GetTypeName() == "REQUIREMENT_PLAYER_GOT_GREAT_PERSON" &&
@@ -237,14 +237,14 @@ void achievements() {
           count.Initialize(f.parameters) && !count.IsMet() &&
           negative.Initialize(f.parameters) && !negative.IsMet(), "availability and empty timeline");
     game.past.timeline = {{0, 0}, {0, 1}};
-    check(negative.Test() == NotMet, "default minimum delta one");
+    check(negative.Test() == GameEffects::RequirementState::NotMet, "default minimum delta one");
     game.past.timeline.push_back({0, 1});
     owner.has_spawn_location = [](Int) { return false; };
     StandingUnit foreign{2, false, 0}, unit{1, false, 1};
     f.data.great_person.Emit(nullptr, 0, 0, 0);
     check(eligible.IsMet() && !count.IsMet(), "null creation");
     f.data.great_person.Emit(&unit, 0, 0, 0);
-    check(eligible.IsMet() && eligible.Test() == NotMet && count.IsMet(), "class from unit, count from history");
+    check(eligible.IsMet() && eligible.Test() == GameEffects::RequirementState::NotMet && count.IsMet(), "class from unit, count from history");
     game.past.timeline = {{0, 0}, {0, 0}, {0, 1}};
     f.data.great_person.Emit(&foreign, 0, 0, 0);
     check(!eligible.IsMet() && count.IsMet() && !negative.IsMet(), "any owner triggers class availability only");
@@ -255,17 +255,17 @@ void achievements() {
     eligible.OnGreatPersonCreated(&foreign);
     check(eligible.IsMet(), "spawn restored");
 
-    PlayerHasAtLeastNumMilitaryUnits troops(f.players, f.data, {.minimum_q8 = 511});
+    GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits troops(f.players, f.data, {.minimum_q8 = 511});
     check(troops.GetTypeName() == "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS" &&
           troops.Initialize(f.parameters) && !troops.IsMet(), "military threshold");
-    combat::MeleeUnit melee;
-    stats::Unit roster[]{{melee, 0, 2, 5}};
+    Combat::MeleeUnit melee;
+    Stats::Unit roster[]{{melee, 0, 2, 5}};
     f.context.stats.units = roster;
     StandingUnit military{0, true}, civilian{0, false}, opponent{1, true};
     f.data.created.Emit(nullptr, nullptr);
     f.data.created.Emit(&civilian, nullptr);
     f.data.created.Emit(&opponent, &own);
-    check(!troops.IsMet() && troops.Test() == Met, "combat and context owner filters");
+    check(!troops.IsMet() && troops.Test() == GameEffects::RequirementState::Met, "combat and context owner filters");
     f.data.created.Emit(&military, nullptr);
     check(troops.IsMet(), "ranged unit counted");
     melee.delayed_death = true;
@@ -281,14 +281,14 @@ void walls() {
     Town town;
     town.bind(f.subject);
     town.buildings.entries = {{0, 0, true}, {}, {0}, {0}};
-    research::GameTechs techs;
-    civics::GameCulture civics;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture civics;
     techs.definitions = {{1}};
     civics.definitions = {{1}};
     techs.nodes = {{0}};
     civics.nodes = {{0}};
-    research::PlayerTechs tech(techs);
-    civics::PlayerCulture culture(civics);
+    GameCore::Player::Techs tech(techs);
+    GameCore::Player::Culture culture(civics);
     tech.acquired = {true};
     culture.acquired = {false};
     f.context.view.techs = &tech;
@@ -296,17 +296,17 @@ void walls() {
     f.players.technologies = &techs;
     f.players.civics = &civics;
     WallDefinition defs[]{{0, 100}, {1, 50, 0, 0}, {2, 0}, {3, {}}};
-    auto high = std::make_shared<PlayerWallThreshold>(f.players, f.data, 384);
-    auto low = std::make_shared<PlayerWallThreshold>(f.players, f.data, 384, false);
-    auto equal = std::make_shared<PlayerWallThreshold>(f.players, f.data, 512);
-    auto below = std::make_shared<PlayerWallThreshold>(f.players, f.data, 512, false);
+    auto high = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 384);
+    auto low = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 384, false);
+    auto equal = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 512);
+    auto below = std::make_shared<GameEffects::Requirements::PlayerWallThreshold>(f.players, f.data, 512, false);
     check(high->GetTypeName() == "REQUIREMENT_PLAYER_AVERAGE_WALL_LEVEL_THRESHOLD" &&
           high->Initialize(f.parameters) && !high->IsMet() && low->Initialize(f.parameters) &&
           !low->IsMet(), "empty definitions");
     f.data.walls = defs;
     WorkerCityID subject{1, 1}, context{0, 1};
     f.signals.built.Emit(&context, true);
-    check(!high->IsMet() && high->Test() == Met, "context city does not invalidate");
+    check(!high->IsMet() && high->Test() == GameEffects::RequirementState::Met, "context city does not invalidate");
     f.signals.built.Emit(&subject, false);
     check(high->IsMet() && !low->IsMet() && equal->Initialize(f.parameters) && !equal->IsMet() &&
           below->Initialize(f.parameters) && !below->IsMet(), "one unlocked type, strict equality");
@@ -329,7 +329,7 @@ void walls() {
     check(!equal->IsMet() && high->IsMet(), "removal recount");
     defs[0].hit_points = -1;
     high->OnBuildingPillageChanged(&subject, 1, false);
-    check(!high->IsMet() && low->Test() == NotMet, "no available type");
+    check(!high->IsMet() && low->Test() == GameEffects::RequirementState::NotMet, "no available type");
     defs[0].hit_points = 100;
     high->OnBuildingConstructed(&subject, 0, 1, true);
     check(high->IsMet(), "direct construction");
@@ -351,8 +351,8 @@ void cities() {
     Fixture f;
     Town a, b;
     WorkerCityID own{0, 11}, other{1, 23}, foreign{2, 9};
-    PlayerHappinessLead happiness(f.players, f.data, {.ratio_q8 = 384});
-    PlayerPopulationLead population(f.players, f.data, {.ratio_q8 = -512});
+    GameEffects::Requirements::PlayerHappinessLead happiness(f.players, f.data, {.ratio_q8 = 384});
+    GameEffects::Requirements::PlayerPopulationLead population(f.players, f.data, {.ratio_q8 = -512});
     check(happiness.Initialize(f.parameters) && population.Initialize(f.parameters) &&
           !happiness.IsMet() && !population.IsMet(), "unsettled players");
     a.bind(f.context);
@@ -386,27 +386,27 @@ void cities() {
     check(happiness.IsMet(), "district destruction");
     std::array views{b.view, b.view};
     f.subject.score.cities = views;
-    check(happiness.Test() == NotMet, "happiness uses per-city averages");
+    check(happiness.Test() == GameEffects::RequirementState::NotMet, "happiness uses per-city averages");
 }
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlayerBuiltWonder(f.players, f.data));
-    CheckFreshRequirement(PlayerExplorationLead(f.players, f.data));
-    CheckFreshRequirement(PlayerHasAtLeastNumMilitaryUnits(f.players, f.data));
-    CheckFreshRequirement(PlayerIncomeLead(f.players, f.data));
-    CheckFreshRequirement(PlayerMilitaryStrengthLead(f.players, f.data));
-    CheckFreshRequirement(PlayerYieldLead(f.players, f.data));
-    CheckFreshRequirement(PlayerCanEverEarnGreatPersonClass(f.players, f.data));
-    CheckFreshRequirement(PlayerGotGreatPerson(f.players, f.data));
-    CheckFreshRequirement(PlayerHappinessLead(f.players, f.data));
-    CheckFreshRequirement(PlayerPillageLead(f.players, f.data));
-    CheckFreshRequirement(PlayerPopulationLead(f.players, f.data));
-    CheckFreshRequirement(PlayerTourismLead(f.players, f.data));
-    CheckFreshRequirement(PlayerWallThreshold(f.players, f.data));
-    CheckFreshRequirement(PlayerDiploVPLead(f.players, f.data));
-    CheckFreshRequirement(PlayerFavorLead(f.players, f.data));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlayerBuiltWonder(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerExplorationLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIncomeLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerMilitaryStrengthLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerYieldLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerCanEverEarnGreatPersonClass(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerGotGreatPerson(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHappinessLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerPillageLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerPopulationLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerTourismLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerWallThreshold(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerDiploVPLead(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerFavorLead(f.players, f.data));
 }
 
 }

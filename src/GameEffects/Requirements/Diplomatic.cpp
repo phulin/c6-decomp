@@ -8,7 +8,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/Requirements/Treaty.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 DiplomaticRequirement::DiplomaticRequirement(DiplomaticConditions& data)
     : RelationRequirement(data.cities.players, data.cities.world), data_(data) {}
@@ -17,29 +17,33 @@ DiplomaticArguments DiplomaticRequirement::Arguments(const Parameters& params) c
     return data_.arguments ? data_.arguments(params) : DiplomaticArguments{};
 }
 
-bool DiplomaticConditions::Register(modifiers::RequirementSystem& system, std::uint32_t type,
+bool DiplomaticConditions::Register(GameEffects::RequirementSystem& system, std::uint32_t type,
                                     std::string_view name) {
-    modifiers::RequirementSystem::Factory factory;
-    if (name == PlayerCivilized::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerCivilized>(*this); };
-    else if (name == PlayerIsNotWarmonger::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerIsNotWarmonger>(*this); };
-    else if (name == NearCultureBorder::GetTypeName())
-        factory.create = [this] { return std::make_shared<NearCultureBorder>(*this); };
-    else if (name == PlayerIsSameReligion::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerIsSameReligion>(*this); };
-    else if (name == PlayerIsSharingInfo::GetTypeName())
-        factory.create = [this] { return std::make_shared<PlayerIsSharingInfo>(*this); };
+    GameEffects::RequirementSystem::Factory factory;
+    if (name == GameEffects::Requirements::PlayerCivilized::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerCivilized>(*this); };
+    else if (name == GameEffects::Requirements::PlayerIsNotWarmonger::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerIsNotWarmonger>(*this); };
+    else if (name == GameEffects::Requirements::NearCultureBorder::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::NearCultureBorder>(*this); };
+    else if (name == GameEffects::Requirements::PlayerIsSameReligion::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerIsSameReligion>(*this); };
+    else if (name == GameEffects::Requirements::PlayerIsSharingInfo::GetTypeName())
+        factory.create = [this] { return std::make_shared<GameEffects::Requirements::PlayerIsSharingInfo>(*this); };
     else return false;
     system.leaf_types[type] = std::move(factory);
     return true;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x237c6f0
 std::string_view PlayerCivilized::GetTypeName() { return "REQUIREMENT_PLAYER_CIVILIZED"; }
 
 // Linux XP2 RVA 0x237c710
-bool PlayerCivilized::OnInitialize(const Parameters& params) {
+bool PlayerCivilized::OnInitialize(const Simulation::Requirements::Parameters& params) {
     Disconnect();
     const auto args = Arguments(params);
     cleared_ = args.cleared_camp_q8 >> 8;
@@ -49,15 +53,15 @@ bool PlayerCivilized::OnInitialize(const Parameters& params) {
     below_ = args.below_threshold;
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x2400270
-        [this](const PlayerView* player) { OnTurnStarted(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnTurnStarted(player); });
     return true;
 }
 
 // Linux XP2 RVA 0x237ca00
-State PlayerCivilized::Test() {
+GameEffects::RequirementState PlayerCivilized::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject || context->player.id == subject->player.id) return NotMet;
+    if (!context || !subject || context->player.id == subject->player.id) return GameEffects::RequirementState::NotMet;
     const Int observer = context->player.id, other = subject->player.id;
     const auto cleared = data_.stats(observer).GetMetOtherPlayerClearedBanditCampCount(other);
     std::uint32_t ignored = 0;
@@ -70,11 +74,11 @@ State PlayerCivilized::Test() {
     const Int score = static_cast<Int>(ignored) > 0
         ? static_cast<Int>((0u - ignored) * ignored_)
         : static_cast<Int>(std::uint32_t(cleared) * cleared_);
-    return (below_ ? score < threshold_ : score > threshold_) ? Met : NotMet;
+    return (below_ ? score < threshold_ : score > threshold_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237cc00
-void PlayerCivilized::OnTurnStarted(const PlayerView* player) {
+void PlayerCivilized::OnTurnStarted(const Simulation::Requirements::PlayerView* player) {
     const auto* observer = ResolvePlayer(GetContext());
     if (observer && player && observer->player.id == player->player.id) Invalidate();
 }
@@ -83,32 +87,32 @@ void PlayerCivilized::OnTurnStarted(const PlayerView* player) {
 std::string_view PlayerIsNotWarmonger::GetTypeName() { return "REQUIREMENT_PLAYER_IS_NOT_WARMONGER"; }
 
 // Linux XP2 RVA 0x2386840
-bool PlayerIsNotWarmonger::OnInitialize(const Parameters&) {
+bool PlayerIsNotWarmonger::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     const auto weak = weak_from_this();
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x2404680
-        [weak](const PlayerView* player) {
+        [weak](const Simulation::Requirements::PlayerView* player) {
             if (auto self = weak.lock()) static_cast<PlayerIsNotWarmonger&>(*self).OnPlayerTurnStart(player);
         });
     return true;
 }
 
 // Linux XP2 RVA 0x2386a90
-State PlayerIsNotWarmonger::Test() {
+GameEffects::RequirementState PlayerIsNotWarmonger::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.relations;
     const auto& observer = game.player(context->player.id);
     for (Int major : world_.majors)
         if (world_.alive(major) && observer.HasMet(major, game) &&
-            game.player(major).GetWarmongerModifierWith(subject->player.id, game) != 0) return NotMet;
-    return Met;
+            game.player(major).GetWarmongerModifierWith(subject->player.id, game) != 0) return GameEffects::RequirementState::NotMet;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x2386b70
-void PlayerIsNotWarmonger::OnPlayerTurnStart(const PlayerView* player) {
+void PlayerIsNotWarmonger::OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player) {
     const auto* subject = ResolvePlayer(GetSubject());
     if (subject && player && subject->player.id == player->player.id) Invalidate();
 }
@@ -117,7 +121,7 @@ void PlayerIsNotWarmonger::OnPlayerTurnStart(const PlayerView* player) {
 std::string_view NearCultureBorder::GetTypeName() { return "REQUIREMENT_NEAR_CULTURE_BORDER"; }
 
 // Linux XP2 RVA 0x23b5ad0
-bool NearCultureBorder::OnInitialize(const Parameters& params) {
+bool NearCultureBorder::OnInitialize(const Simulation::Requirements::Parameters& params) {
     Disconnect();
     const auto args = Arguments(params);
     distance_ = args.allowed_distance_q8 >> 8;
@@ -125,21 +129,21 @@ bool NearCultureBorder::OnInitialize(const Parameters& params) {
     lookback_ = args.lookback_q8 >> 8;
     handles_[0] = world_.started.Subscribe(
         // Linux XP2 RVA 0x24115a0
-        [this](const PlayerView* player) { OnPlayerTurnStart(player); });
+        [this](const Simulation::Requirements::PlayerView* player) { OnPlayerTurnStart(player); });
     return true;
 }
 
 // Linux XP2 RVA 0x23b5d20
-State NearCultureBorder::Test() {
+GameEffects::RequirementState NearCultureBorder::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
-    if (&context->player == &subject->player) return NeverMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
+    if (&context->player == &subject->player) return GameEffects::RequirementState::NeverMet;
     const Int observer = context->player.id, other = subject->player.id;
     const Int since = std::max(0, static_cast<Int>(std::uint32_t(world_.turn) - lookback_));
     auto& history = world_.relations.player(observer);
-    if (history.GetIncursionsSince(other, 0x626c7a34, since) > 0) return NeverMet;
-    if (distance_ < 0) return NotMet;
+    if (history.GetIncursionsSince(other, 0x626c7a34, since) > 0) return GameEffects::RequirementState::NeverMet;
+    if (distance_ < 0) return GameEffects::RequirementState::NotMet;
     const auto& plots = data_.plots;
     std::uint32_t domestic = 0, foreign = 0;
     for (const auto& type : data_.known_units(observer, other)) {
@@ -148,11 +152,11 @@ State NearCultureBorder::Test() {
             if (unit.age > 2) continue;
             bool close = false;
             // Linux XP2 RVA 0x24115b0
-            const auto visit = [&](PlotCoord coord) {
+            const auto visit = [&](Simulation::PlotCoord coord) {
                 const auto* plot = plots.map.GetPlot(coord);
                 close |= plot && plots.plots.at(plot->index).GetOwner() == observer;
             };
-            Hexspace::EnumerateNeighborhood(unit.location, distance_, visit);
+            Simulation::Hexspace::EnumerateNeighborhood(unit.location, distance_, visit);
             if (!close) continue;
             const auto* plot = plots.map.GetPlot(unit.location);
             if (!plot) continue;
@@ -160,13 +164,13 @@ State NearCultureBorder::Test() {
             else ++foreign;
         }
     }
-    if (static_cast<Int>(foreign + static_cast<Int>(domestic) / 4) < units_) return NotMet;
+    if (static_cast<Int>(foreign + static_cast<Int>(domestic) / 4) < units_) return GameEffects::RequirementState::NotMet;
     history.UpdatePromise(other, 0x9c55a0d8, data_.cities.promises);
-    return Met;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23b61d0
-void NearCultureBorder::OnPlayerTurnStart(const PlayerView* player) {
+void NearCultureBorder::OnPlayerTurnStart(const Simulation::Requirements::PlayerView* player) {
     const auto* subject = ResolvePlayer(GetSubject());
     if (subject && player && subject->player.id == player->player.id) Invalidate();
 }
@@ -175,20 +179,20 @@ void NearCultureBorder::OnPlayerTurnStart(const PlayerView* player) {
 std::string_view PlayerIsSameReligion::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SAME_RELIGION"; }
 
 // Linux XP2 RVA 0x23bf750
-bool PlayerIsSameReligion::OnInitialize(const Parameters&) {
+bool PlayerIsSameReligion::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = data_.cities.converted.Subscribe(
         // Linux XP2 RVA 0x2415040
-        [this](View actor, View recipient, const WorkerCityID&) { OnCityConverted(actor, recipient); });
+        [this](View actor, View recipient, const Simulation::WorkerCityID&) { OnCityConverted(actor, recipient); });
     return true;
 }
 
 // Linux XP2 RVA 0x23bf880
-State PlayerIsSameReligion::Test() {
+GameEffects::RequirementState PlayerIsSameReligion::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
     return context && subject && ArePlayersFollowingSameReligion(context->player.id, subject->player.id)
-        ? Met : NotMet;
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bf900
@@ -213,7 +217,7 @@ void PlayerIsSameReligion::OnCityConverted(View, View recipient) {
 std::string_view PlayerIsSharingInfo::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SHARING_INFO"; }
 
 // Linux XP2 RVA 0x23bfe30
-bool PlayerIsSharingInfo::OnInitialize(const Parameters& params) {
+bool PlayerIsSharingInfo::OnInitialize(const Simulation::Requirements::Parameters& params) {
     Disconnect();
     well_ = Arguments(params).sharing_well;
     // Linux XP2 RVA 0x2415200
@@ -231,10 +235,10 @@ bool PlayerIsSharingInfo::OnInitialize(const Parameters& params) {
 }
 
 // Linux XP2 RVA 0x23c03d0
-State PlayerIsSharingInfo::Test() {
+GameEffects::RequirementState PlayerIsSharingInfo::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     const Int a = context->player.id, b = subject->player.id;
     const auto& game = world_.relations;
     const auto& first = game.player(a);
@@ -244,7 +248,7 @@ State PlayerIsSharingInfo::Test() {
     const Int count = first.HasDeclaredFriendship(b, game) + borders +
         first.HasDelegationAt(b) + first.HasEmbassyAt(b) +
         second.HasDelegationAt(a) + second.HasEmbassyAt(a);
-    return (well_ ? count > 2 : count <= 1) ? Met : NotMet;
+    return (well_ ? count > 2 : count <= 1) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c0550
@@ -257,39 +261,19 @@ void PlayerIsSharingInfo::OnUpdate(View first, View second) {
         (a == second.player.id && b == first.player.id)) Invalidate();
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23b5ac0
 void NearCultureBorder::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x237c700
 void PlayerCivilized::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2386830
 void PlayerIsNotWarmonger::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23bf740
 void PlayerIsSameReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23bfe20
 void PlayerIsSharingInfo::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

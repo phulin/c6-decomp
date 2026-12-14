@@ -11,25 +11,25 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::coastal_raid {
+namespace Simulation::CoastalRaid {
 namespace {
 Id whole(Id amount) { return Id(Hash(amount) << 8); }
 
-movement::Unit& mover(initialization::StartingGrants& grants, const Unit& unit) {
+Simulation::Movement::Unit& mover(Initialization::StartingGrants& grants, const Unit& unit) {
     return grants.players.at(unit.owner).movement.units.at(unit.id);
 }
 
 PlotCoord destination(const ops::Operation& operation) {
-    if (!operation.parameters) return initialization::invalid;
-    return CoastalRaid::GetParameters(operation.parameters.get())->AsLocation();
+    if (!operation.parameters) return Initialization::invalid;
+    return GameCore::Unit::Operations::CoastalRaid::GetParameters(operation.parameters.get())->AsLocation();
 }
 
-bool defended(const plot_yield::Plot& tile, const plot_yield::Definitions& defs) {
+bool defended(const PlotYield::Plot& tile, const GameCore::AI::ValueManager& defs) {
     return tile.district && (tile.district->defensible || tile.IsCity(defs));
 }
 
 template<class Predicate>
-bool any_neighbor(const Map& map, const Plot& origin, Predicate match) {
+bool any_neighbor(const GameCore::Map::IInstance& map, const Plot& origin, Predicate match) {
     for (Id d = 0; d != 6; ++d) {
         const auto* p = map.GetAdjacentPlot(origin.location, d);
         if (p && match(*p)) return true;
@@ -61,24 +61,28 @@ void Modifiers::ChangeAdvancedCoastalRaid(Id delta) {
 // Linux XP2 RVA 0x28e1430
 bool Modifiers::CanCaptureCombatUnits() const { return capture_combat; }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x235ae60
-bool AdjustUnitRaiding::Initialize(bool can_raid, Id bonus_q8) {
+bool AdjustUnitRaiding::Initialize(bool can_raid, Simulation::CoastalRaid::Id bonus_q8) {
     enabled = can_raid;
     bonus = bonus_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x235af10
-bool AdjustUnitRaiding::Apply(Modifiers& unit) const {
+bool AdjustUnitRaiding::Apply(Simulation::CoastalRaid::Modifiers& unit) const {
     unit.SetConductRaid(enabled);
     unit.ChangeRaidBonus(bonus);
     return true;
 }
 
 // Linux XP2 RVA 0x235af50
-bool AdjustUnitRaiding::Remove(Modifiers& unit) const {
+bool AdjustUnitRaiding::Remove(Simulation::CoastalRaid::Modifiers& unit) const {
     unit.SetConductRaid(!enabled);
-    unit.ChangeRaidBonus(Id(0u - Hash(bonus)));
+    unit.ChangeRaidBonus(Simulation::CoastalRaid::Id(0u - Simulation::CoastalRaid::Hash(bonus)));
     return true;
 }
 
@@ -89,16 +93,20 @@ bool AdjustUnitAdvancedCoastalRaid::Initialize(bool use_advanced) {
 }
 
 // Linux XP2 RVA 0x23d7670
-bool AdjustUnitAdvancedCoastalRaid::Apply(Modifiers& unit) const {
+bool AdjustUnitAdvancedCoastalRaid::Apply(Simulation::CoastalRaid::Modifiers& unit) const {
     unit.ChangeAdvancedCoastalRaid(enabled ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d76a0
-bool AdjustUnitAdvancedCoastalRaid::Remove(Modifiers& unit) const {
+bool AdjustUnitAdvancedCoastalRaid::Remove(Simulation::CoastalRaid::Modifiers& unit) const {
     unit.ChangeAdvancedCoastalRaid(enabled ? -1 : 1);
     return true;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::CoastalRaid {
 
 const Modifiers& Capture::Effects(const Unit& unit) const {
     static const Modifiers empty{};
@@ -138,7 +146,7 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     if (grants.types.at(victim->type).spy) return 0;
     if (retreat_types.contains(victim->type)) {
         const auto retreat = best_retreat ? best_retreat(*victim, city)
-            : components::MovementRules::GetBestRetreatLocation(lifetime.world, victim, city);
+            : Components::MovementRules::GetBestRetreatLocation(lifetime.world, victim, city);
         if (!retreat.IsValid() || grants.Set(*victim, retreat, false) != 1) return 0;
         grants.players.at(victim->owner).movement.FinishUnitMoves(victim->id, grants.reports);
         operations(*victim).Clear();
@@ -147,14 +155,14 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     }
     const auto& actor = mover(grants, *attacker);
     const auto& roster = grants.players.at(attacker->owner).movement;
-    if (actor.formation && formation_commands::GetUnitCount(roster.formations.at(*actor.formation)) >= 2) {
-        formation_commands::State groups{lifetime, {}, {}, {}};
+    if (actor.formation && FormationCommands::GetUnitCount(roster.formations.at(*actor.formation)) >= 2) {
+        FormationCommands::State groups{lifetime, {}, {}, {}};
         if (!groups.CanAddUnit(attacker->owner, *actor.formation, victim)) return 0;
     }
     auto it = become.find(victim->type);
     Id type = it == become.end() ? -1 : it->second;
     const auto& source = mover(grants, *victim);
-    if (fortify::IsCombat(source) && source.domain == actor.domain) {
+    if (Fortify::IsCombat(source) && source.domain == actor.domain) {
         if ((!Effects(*attacker).CanCaptureCombatUnits() && !allow_capture) ||
             victim->IsBarbarian(grants.game)) return 0;
         const Id chance = GetCaptureChance(*victim, *attacker);
@@ -166,11 +174,11 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     if (type == -1) return 0;
 
     const Id owner = victim->owner;
-    const Id charges = builder::GetBuildCharges(*victim);
+    const Id charges = Builder::GetBuildCharges(*victim);
     const Id damage = victim->health.damage;
     const bool embarked = source.embarked;
     lifetime.Kill(victim, true, -1);
-    auto* next = grants.InitUnit(attacker->owner, type, initialization::invalid);
+    auto* next = grants.InitUnit(attacker->owner, type, Initialization::invalid);
     // Once the victim is removed even allocation or placement failure returns 1.
     if (!next) return 1;
     auto& movement = mover(grants, *next);
@@ -184,7 +192,7 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     }
     grants.Set(*next, location, true);
     if (charges > 0) {
-        builder::ChangeBuildCharges(*next, Id(Hash(charges) - Hash(builder::GetBuildCharges(*next))), effects);
+        Builder::ChangeBuildCharges(*next, Id(Hash(charges) - Hash(Builder::GetBuildCharges(*next))), effects);
     }
     next->health.SetDamage(damage, health);
     next->health.embarked = movement.embarked = embarked;
@@ -196,45 +204,57 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     return 1;
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d9af30
-Hash CoastalRaid::GetOperationHash() { return 0xcfb9b561; }
+Simulation::CoastalRaid::Hash CoastalRaid::GetOperationHash() { return 0xcfb9b561; }
 
 // Linux XP2 RVA 0x2d9a110
-CoastalRaid::CoastalRaid(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+CoastalRaid::CoastalRaid(Simulation::CoastalRaid::World& world) : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2d9a0a0
-std::unique_ptr<CoastalRaid> CoastalRaid::Create(World& world) {
+std::unique_ptr<CoastalRaid> CoastalRaid::Create(Simulation::CoastalRaid::World& world) {
     return std::make_unique<CoastalRaid>(world);
 }
 
 // Linux XP2 RVA 0x2d9a070
-bool CoastalRaid::Register(Registry& registry, World& world) {
+bool CoastalRaid::Register(Simulation::CoastalRaid::Registry& registry, Simulation::CoastalRaid::World& world) {
     return registry.Register(Create(world));
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc68d0
-Hash xp2::CoastalRaid::GetOperationHash() { return 0xcfb9b561; }
+Simulation::CoastalRaid::Hash CoastalRaid::GetOperationHash() { return 0xcfb9b561; }
 
 // Linux XP2 RVA 0x2dc5e90
-xp2::CoastalRaid::CoastalRaid(World& world) : coastal_raid::CoastalRaid(world) {}
+CoastalRaid::CoastalRaid(Simulation::CoastalRaid::World& world) : GameCore::Unit::Operations::CoastalRaid(world) {}
 
 // Linux XP2 RVA 0x2dc5df0
-std::unique_ptr<xp2::CoastalRaid> xp2::CoastalRaid::Create(World& world) {
+std::unique_ptr<CoastalRaid> CoastalRaid::Create(Simulation::CoastalRaid::World& world) {
     return std::make_unique<CoastalRaid>(world);
 }
 
 // Linux XP2 RVA 0x2dc5dc0
-bool xp2::CoastalRaid::Register(Registry& registry, World& world) {
+bool CoastalRaid::Register(Simulation::CoastalRaid::Registry& registry, Simulation::CoastalRaid::World& world) {
     return registry.Register(Create(world));
 }
 
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d9ade0
-std::shared_ptr<ops::Parameters> CoastalRaid::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> CoastalRaid::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2d9ae70
-bool CoastalRaid::MakeRequest(const Registry& registry, PlotCoord at, ops::Request& out) {
+bool CoastalRaid::MakeRequest(const Simulation::CoastalRaid::Registry& registry, Simulation::PlotCoord at, Simulation::SkipTurn::Request& out) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     out.runtime_id = handler->GetType();
@@ -243,7 +263,11 @@ bool CoastalRaid::MakeRequest(const Registry& registry, PlotCoord at, ops::Reque
     return true;
 }
 
-Unit& World::Actor(const ops::Manager& manager) const {
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::CoastalRaid {
+
+Unit& World::Actor(const GameCore::Unit::Operations::Manager& manager) const {
     if (&capture.lifetime.world != &pillage.build.game || &entry.build != &pillage.build)
         throw std::invalid_argument("Coastal Raid requires a shared map and unit roster");
     return pillage.Actor(manager);
@@ -257,27 +281,31 @@ Id World::GetMinimumCoastalRaidMovement(const Unit& unit) const {
     return cost == INT32_MAX ? mover(pillage.build.game.grants, unit).GetMaxMoves() : cost;
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d9ab50
-bool CoastalRaid::CanRaidPlot(const ops::Manager& manager, const Plot* plot) const {
+bool CoastalRaid::CanRaidPlot(const Manager& manager, const Simulation::CoastalRaid::Plot* plot) const {
     if (!plot || !manager.context.has_plot) return false;
     const auto& build = world.pillage.build;
     auto& grants = build.game.grants;
     const auto& yields = build.yields;
     const auto* origin = yields.map.GetPlot(manager.operations.location);
-    const auto land = [&](const Plot& p) { return !yields.plots.at(p.index).IsWater(yields.defs); };
+    const auto land = [&](const Simulation::CoastalRaid::Plot& p) { return !yields.plots.at(p.index).IsWater(yields.defs); };
     const auto& tile = yields.plots.at(plot->index);
     if (!origin || !land(*plot) || tile.impassable || land(*origin) ||
-        !any_neighbor(yields.map, *origin, land) || defended(tile, yields.defs)) return false;
+        !Simulation::CoastalRaid::any_neighbor(yields.map, *origin, land) || Simulation::CoastalRaid::defended(tile, yields.defs)) return false;
     const auto& unit = world.Actor(manager);
-    const auto hostile = [&](Id owner) { return world.pillage.at_war(unit.owner, owner); };
+    const auto hostile = [&](Simulation::CoastalRaid::Id owner) { return world.pillage.at_war(unit.owner, owner); };
     bool civilian = false;
     for (const auto key : grants.occupants.GetUnits(plot->location, unit.layer)) {
         const auto* other = world.capture.lifetime.EditUnit(key);
         if (!other) continue;
         if (!hostile(other->owner)) return false;
-        const auto& state = mover(grants, *other);
-        if (fortify::IsCombat(state)) return false;
-        if (!religious_units::UnitReligion::GetReligiousStrength(state)) civilian = true;
+        const auto& state = Simulation::CoastalRaid::mover(grants, *other);
+        if (Simulation::Fortify::IsCombat(state)) return false;
+        if (!GameCore::Unit::Religion::GetReligiousStrength(state)) civilian = true;
     }
     if (civilian) return true;
     if (tile.GetImprovementType() != -1) {
@@ -286,69 +314,85 @@ bool CoastalRaid::CanRaidPlot(const ops::Manager& manager, const Plot* plot) con
                (tile.owner == -1 || hostile(tile.owner));
     }
     if (!tile.district) return false;
-    const Id owner = world.district_owner ? world.district_owner(*plot) : tile.owner;
+    const Simulation::CoastalRaid::Id owner = world.district_owner ? world.district_owner(*plot) : tile.owner;
     return (owner == -1 || hostile(owner)) &&
-           !defended(tile, yields.defs) && !tile.IsDistrictPillaged() && tile.IsDistrictComplete() &&
+           !Simulation::CoastalRaid::defended(tile, yields.defs) && !tile.IsDistrictPillaged() && tile.IsDistrictComplete() &&
            !yields.defs.districts.at(tile.GetDistrictType()).internal_only;
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::CoastalRaid {
 
 Id World::RaidCost(const Unit& unit, bool expansion) const {
     return expansion ? GetMinimumCoastalRaidMovement(unit) : pillage.Cost(unit);
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // The separate plot argument is unused. Both handlers read the request location.
-bool CoastalRaid::CanStart(const ops::Manager& manager, const ops::Operation& operation,
-                            std::optional<PlotCoord>, bool visible_only) const {
+bool CoastalRaid::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& operation,
+                            std::optional<Simulation::PlotCoord>, bool visible_only) const {
     return CanStart(manager, operation, visible_only, nullptr);
 }
 
 // Linux XP2 RVA 0x2d9a7c0
-bool CoastalRaid::CanStart(const ops::Manager& manager, const ops::Operation& operation,
-                            bool visible_only, Preview* preview) const {
+bool CoastalRaid::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation& operation,
+                            bool visible_only, Simulation::CoastalRaid::Preview* preview) const {
     return CheckRaid(manager, operation, visible_only, preview, false);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // The separate plot argument is unused. Both handlers read the request location.
-bool xp2::CoastalRaid::CanStart(const ops::Manager& manager, const ops::Operation& operation,
-                                 std::optional<PlotCoord>, bool visible_only) const {
+bool CoastalRaid::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& operation,
+                                 std::optional<Simulation::PlotCoord>, bool visible_only) const {
     return CanStart(manager, operation, visible_only, nullptr);
 }
 
 // Linux XP2 RVA 0x2dc6550
-bool xp2::CoastalRaid::CanStart(const ops::Manager& manager, const ops::Operation& operation,
-                                 bool visible_only, Preview* preview) const {
+bool CoastalRaid::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& operation,
+                                 bool visible_only, Simulation::CoastalRaid::Preview* preview) const {
     return CheckRaid(manager, operation, visible_only, preview, true);
 }
 
-bool CoastalRaid::CheckRaid(const ops::Manager& manager, const ops::Operation& operation, bool visible_only,
-                            Preview* preview, bool expansion) const {
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Unit::Operations {
+
+bool CoastalRaid::CheckRaid(const Manager& manager, const Simulation::SkipTurn::Operation& operation, bool visible_only,
+                            Simulation::CoastalRaid::Preview* preview, bool expansion) const {
     const auto& yields = world.pillage.build.yields;
     const auto& state = manager.unit;
     const auto* origin = yields.map.GetPlot(manager.operations.location);
-    if (!fortify::IsCombat(state) || !manager.context.has_plot || !origin || state.domain != 0)
+    if (!Simulation::Fortify::IsCombat(state) || !manager.context.has_plot || !origin || state.domain != 0)
         return false;
     const auto& unit = world.Actor(manager);
     if (!world.capture.Effects(unit).CanConductRaid()) return false;
     if (visible_only) return true;
-    const Id cost = world.RaidCost(unit, expansion);
-    if (state.GetMovesRemaining() < whole(state.GetMaxMoves()) && state.GetMovesRemaining() < whole(cost)) {
+    const Simulation::CoastalRaid::Id cost = world.RaidCost(unit, expansion);
+    if (state.GetMovesRemaining() < Simulation::CoastalRaid::whole(state.GetMaxMoves()) && state.GetMovesRemaining() < Simulation::CoastalRaid::whole(cost)) {
         if (preview) preview->insufficient_moves = true;
         return false;
     }
 
-    const auto at = destination(operation);
+    const auto at = Simulation::CoastalRaid::destination(operation);
     if (at.IsValid()) {
         const auto* p = yields.map.GetPlot(at);
         return p && yields.plots.at(p->index).owner != unit.owner &&
-               any_neighbor(yields.map, *p, [&](const Plot& neighbor) { return &neighbor == origin; }) &&
+               Simulation::CoastalRaid::any_neighbor(yields.map, *p, [&](const Simulation::CoastalRaid::Plot& neighbor) { return &neighbor == origin; }) &&
                CanRaidPlot(manager, p);
     }
     if (!preview) return false;
-    std::vector<Hash> plots;
-    for (Id d = 0; d < 6; ++d) {
+    std::vector<Simulation::CoastalRaid::Hash> plots;
+    for (Simulation::CoastalRaid::Id d = 0; d < 6; ++d) {
         const auto* p = yields.map.GetAdjacentPlot(origin->location, d);
         if (!p) continue;
-        const Id owner = yields.plots.at(p->index).owner;
+        const Simulation::CoastalRaid::Id owner = yields.plots.at(p->index).owner;
         if (owner != -1 && (owner == unit.owner || !world.pillage.at_war(unit.owner, owner))) continue;
         if (CanRaidPlot(manager, p)) plots.push_back(p->index);
     }
@@ -356,6 +400,10 @@ bool CoastalRaid::CheckRaid(const ops::Manager& manager, const ops::Operation& o
     preview->plots = std::move(plots);
     return true;
 }
+
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::CoastalRaid {
 
 // Non-unit branch of Start. Keep the improvement identity across
 // activation, but look up the plot again for the actual plunder.
@@ -405,29 +453,41 @@ void World::RaidSite(Unit& actor, const Plot& site, bool expansion) const {
     if (pillage.on_pillage) pillage.on_pillage(actor, improvement, building, district, site.index);
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2d9a140
-void CoastalRaid::Start(ops::Manager& manager, const ops::Node& node, ops::StartData& data) const {
+void CoastalRaid::Start(Manager& manager, const Node& node, Simulation::SkipTurn::StartData& data) const {
     ExecuteRaid(manager, node, data, false);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc5ec0
-void xp2::CoastalRaid::Start(ops::Manager& manager, const ops::Node& node, ops::StartData& data) const {
+void CoastalRaid::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node& node, Simulation::SkipTurn::StartData& data) const {
     ExecuteRaid(manager, node, data, true);
 }
 
-void CoastalRaid::ExecuteRaid(ops::Manager& manager, const ops::Node& node, ops::StartData& data,
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Unit::Operations {
+
+void CoastalRaid::ExecuteRaid(Manager& manager, const Node& node, Simulation::SkipTurn::StartData& data,
                               bool expansion) const {
-    const auto at = destination(node);
+    const auto at = Simulation::CoastalRaid::destination(node);
     if (!at.IsValid()) return;
     const auto* plot = world.pillage.build.yields.map.GetPlot(at);
     if (!plot) return;
     auto& actor = world.Actor(manager);
     auto& grants = world.pillage.build.game.grants;
     auto& capture = world.capture;
-    Unit* victim = nullptr;
+    Simulation::CoastalRaid::Unit* victim = nullptr;
     for (const auto key : grants.occupants.GetUnits(at, actor.layer)) {
         auto* other = capture.lifetime.EditUnit(key);
-        if (other && !fortify::IsCombat(mover(grants, *other)) && !other->operations.IsDelayedDeath() &&
+        if (other && !Simulation::Fortify::IsCombat(Simulation::CoastalRaid::mover(grants, *other)) && !other->operations.IsDelayedDeath() &&
             world.pillage.at_war(other->owner, actor.owner)) {
             victim = other;
             break;
@@ -442,55 +502,47 @@ void CoastalRaid::ExecuteRaid(ops::Manager& manager, const ops::Node& node, ops:
             capture.operations(*victim).CompleteMovement();
         }
         if (world.on_capture) world.on_capture(actor, *victim);
-    } else if (harvest::GetFormationClass(grants, *victim) == 1) {
-        combat::ChangeDamage(victim->health, victim->health.max_damage, actor.owner, world.pillage.health);
+    } else if (Simulation::Harvest::GetFormationClass(grants, *victim) == 1) {
+        Simulation::Combat::ChangeDamage(victim->health, victim->health.max_damage, actor.owner, world.pillage.health);
     }
     if (!expansion || !capture.Effects(actor).GetAdvancedCoastalRaid())
         grants.players.at(actor.owner).movement.FinishUnitMoves(actor.id, grants.reports);
     data.remove = data.action = true;
 }
 
-} // namespace c6::coastal_raid
-
-namespace c6 {
-
 // Linux XP2 RVA 0x2d9b060
-unit_operations::SingleLocation* coastal_raid::CoastalRaid::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* CoastalRaid::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2d9b070
-const unit_operations::SingleLocation* coastal_raid::CoastalRaid::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* CoastalRaid::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
-}  // namespace c6
-
-namespace c6::coastal_raid {
-
 // Linux XP2 RVA 0x2d9a0e0
-Id CoastalRaid::GetOperationType(const ops::Context& context) {
+Simulation::CoastalRaid::Id CoastalRaid::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d9b040
 CoastalRaid::~CoastalRaid() = default;
 
-} // namespace c6::coastal_raid
+} // namespace GameCore::Unit::Operations
 
-namespace c6::coastal_raid::xp2 {
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc5e60
-Id CoastalRaid::GetOperationType(const ops::Context& context) {
+Simulation::CoastalRaid::Id CoastalRaid::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc68e0
 CoastalRaid::~CoastalRaid() = default;
 
-} // namespace c6::coastal_raid::xp2
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::coastal_raid {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d75f0
 const char* AdjustUnitAdvancedCoastalRaid::GetTypeName() { return "EFFECT_ADJUST_UNIT_ADVANCED_COASTAL_RAID"; }
@@ -513,10 +565,6 @@ void AdjustUnitAdvancedCoastalRaid::Construct() {
     ::xp2::unimplemented(0x260fd80);
 }
 
-} // namespace c6::coastal_raid
-
-namespace c6::coastal_raid {
-
 // Linux XP2 RVA 0x235ae40
 const char* AdjustUnitRaiding::GetTypeName() { return "EFFECT_ADJUST_UNIT_RAIDING"; }
 
@@ -538,4 +586,4 @@ void AdjustUnitRaiding::Construct() {
     ::xp2::unimplemented(0x24c7010);
 }
 
-} // namespace c6::coastal_raid
+} // namespace GameEffects::Effects

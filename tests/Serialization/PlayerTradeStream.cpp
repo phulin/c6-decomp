@@ -10,15 +10,15 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Hash;
 using init::Id;
 using Stream = init::PlayerTradeStream;
-using Rates = trade::PlayerRates;
-using trade::Amounts;
-using message_stream::Read;
-using message_stream::Write;
+using Rates = Trade::PlayerRates;
+using Trade::Amounts;
+using MessageStream::Read;
+using MessageStream::Write;
 
 constexpr Hash yields[]{0xc0000011, 0x80000022};
 constexpr Hash improvements[]{91, 92};
@@ -37,19 +37,19 @@ void reject(auto operation) {
 
 void put(std::ostream& out, auto... values) { (Write(out, values), ...); }
 
-struct Fixture : test::ConstructionFixture {
-    init::Player& owner = game.players[0];
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Instance& owner = game.players[0];
     init::GrantPlayer& roster = grants.State(0);
-    influence::PlayerInfluence influence;
-    PlayerResources stock{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
     PlayerUpkeep active{techs, roster.techs, roster.treasury, culture, roster.culture, influence, stock};
-    trade::Manager manager{map};
-    trade::Player& state = manager.players[0];
+    GameCore::Trade::Manager manager{map};
+    GameCore::Player::Trade& state = manager.players[0];
     Stream stream{owner, state, ::yields, improvements, terrains};
 
     Fixture() {
         game.InitializePlayerManager();
-        config.slots[0] = init::Slot{3, 20, 30, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 20, 30, init::major};
         game.ManagerInitializePlayer(0, -1);
         owner.upkeep = &active;
         active.trade.emplace(manager, 0);
@@ -292,8 +292,8 @@ void failures() {
 void player_body() {
     Fixture f;
     init::PlayerStream player{f.config};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses bonuses{f.owner};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses bonuses{f.owner};
     std::vector<Id> goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.trade_stream = &f.stream;
@@ -314,7 +314,7 @@ void player_body() {
     f.state.Reset({});
     player.ReadPlayer(wire, f.owner, records, read);
     check(wire.peek() == EOF && f.owner.GetTrade()->GetFlatYieldBonus(1) == -513, "embedded player trade");
-    trade::Player other;
+    GameCore::Player::Trade other;
     other.Initialize(0, true, {2, 2, 2});
     Stream mismatch{f.owner, other, yields, improvements, terrains};
     records.trade_stream = &mismatch;
@@ -353,7 +353,7 @@ void archived(std::istream& input) {
                 terrains = catalog(11748, 17, 52);
                 in.seekg(0);
             }
-            init::Player player;
+            GameCore::Player::Instance player;
             player.id = id;
             player.ever_alive = true;
             Stream stream{player, f.manager.players[id], y, improvements, terrains};

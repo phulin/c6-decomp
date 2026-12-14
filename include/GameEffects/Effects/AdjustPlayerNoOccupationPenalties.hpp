@@ -9,13 +9,13 @@ class AdjustPlayerNoOccupationPenalties : public GameEffects::Effects::PlayerEff
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
+    using GameEffects::Effects::PlayerEffect::Apply;
+    using GameEffects::Effects::PlayerEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;
     ~AdjustPlayerNoOccupationPenalties() override;
-    explicit AdjustPlayerNoOccupationPenalties(c6::modifiers::WorldBindings&);
+    explicit AdjustPlayerNoOccupationPenalties(Simulation::Modifiers::WorldBindings&);
 private:
     bool m_bNoPenalties;  // 0x8
 };

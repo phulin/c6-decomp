@@ -35,8 +35,8 @@ struct Progression : Fixture {
         check(id == 2 && faith.players[2].GetFaithBalance() == amount, "faith before signal");
         balances += 'F';
     }
-    void Report(Id id, religion::FaithReport report) override {
-        check(id == 2 && report == religion::FaithReport::balance, "faith report");
+    void Report(Id id, Simulation::Religion::FaithReport report) override {
+        check(id == 2 && report == Simulation::Religion::FaithReport::balance, "faith report");
         balances += 'f';
     }
 };
@@ -57,8 +57,8 @@ void exercise() {
     f.game.AllocateInstance(3);
     f.game.grants = &f.grants;
     auto& state = f.grants.State(2);
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep active{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, resources};
     f.game.GetPlayer(2)->upkeep = &active;
     active.science.tokens_q8 = 512;
@@ -66,16 +66,16 @@ void exercise() {
     active.faith.emplace(FaithUpkeep{state.religion, f.religions, {f.faith}, f});
     active.faith->inputs.tokens = 192;
     f.faith.pantheon_player = 2;
-    policies::Context context{f.policies, f.culture, state.culture, f.techs, state.techs, 17};
+    Policies::Context context{f.policies, f.culture, state.culture, f.techs, state.techs, 17};
     auto& turn = active.culture_turn;
     turn.policies = &state.policies;
     turn.context = &context;
     turn.yield.tokens_q8 = 512;
-    std::vector<policies::Signal> changes;
+    std::vector<Policies::Signal> changes;
     turn.policy_signal = [&](const auto&, auto signal, int) { changes.push_back(signal); };
-    std::vector<civics::Report> reports;
+    std::vector<Simulation::Civics::Report> reports;
     turn.report = [&](auto report, int) { reports.push_back(report); };
-    std::vector<research::Report> science;
+    std::vector<Research::Report> science;
     active.research_effects.report = [&](auto report, int) { science.push_back(report); };
     std::vector<int> boosts;
     active.research_effects.boost = [&](auto, int, int, int source) { boosts.push_back(source); };
@@ -89,7 +89,7 @@ void exercise() {
         f.balances += 'G';
         gold.push_back(whole);
     };
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
     auto* L = vm.get();
@@ -114,8 +114,8 @@ void exercise() {
         local rows = {0, true, '1', {}, 1, [7] = 99}
         assert(t:SetResearchingTech(rows) == rows)
     )");
-    check(state.techs.queue == std::vector<int>{0, int(init::MakeHash("1")), 1}, "number or hash array");
-    check(science == std::vector{research::Report::progress_changed, research::Report::queue_changed},
+    check(state.techs.queue == std::vector<int>{0, int(GameCore::Utilities::MakeHash("1")), 1}, "number or hash array");
+    check(science == std::vector{Research::Report::progress_changed, Research::Report::queue_changed},
           "queue report order");
     lua::Utility::NumberOrHashArray values{42};
     lua_pushinteger(L, 3);
@@ -167,7 +167,7 @@ void exercise() {
         assert(c:SetCurrentGovernment(0) and c:GetNumPolicySlots() == 1 and c:GetAnarchyTurns(0) == 3)
     )");
     check(boosts == std::vector<int>{7, 7}, "technology boost source");
-    check(changes == std::vector{policies::Signal::SlotsBuilt, policies::Signal::GovernmentAdded}
+    check(changes == std::vector{Policies::Signal::SlotsBuilt, Policies::Signal::GovernmentAdded}
           && state.policies.adopted == 17, "government signal and adoption");
     check(state.policies.SlotPolicy(context, 0, 0), "prepare active policy");
     f.policies.governments[0].policy_to_unlock = 0;
@@ -198,7 +198,7 @@ void exercise() {
         assert(g:GetGoldBalance() == 13 and r:GetFaithBalance() == 27 and t:GetResearchProgress(0) == 3.75)
     )");
     check(state.culture.GetCulturalProgress(f.culture, 0) == 960, "civic progress and grant");
-    check(changes.back() == policies::Signal::PolicyRemoved && reports.back() == civics::Report::policy_changed,
+    check(changes.back() == Policies::Signal::PolicyRemoved && reports.back() == Simulation::Civics::Report::policy_changed,
           "policy removal signal and report");
     check(f.balances == "gGgGgGFfFfgGFf" && gold == std::vector<int>{9,10,15,13}, "balance signal order");
     run(L, R"(
@@ -212,7 +212,7 @@ void exercise() {
         assert(not pcall(r.SetHolyCity, r, nil))
     )");
     struct Founding : owner_tests::Fixture {
-        void ReportHolyCity(const religion::CityReligion&) override { trace += "holy "; }
+        void ReportHolyCity(const GameCore::City::Religion&) override { trace += "holy "; }
     } founding;
     active.faith.emplace(FaithUpkeep{state.religion, f.religions, {f.faith}, founding});
     py::Player mapped;

@@ -3,12 +3,20 @@
 #include "FixedPointT.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2387690
 void PlayerMeetsScoreThreshold::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-namespace scenario_events = c6::modifiers::events;
+} // namespace GameEffects::Requirements
+
+namespace Simulation::Requirements {
+
+namespace scenario_events = Simulation::Modifiers::Events;
+
+}
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2387870
 // Linux XP2 RVA 0x23878d0
@@ -25,7 +33,7 @@ int PlayerMeetsScoreThreshold::GetRequiredScoreThisDifficulty(int handicap) {
 }
 
 // Linux XP2 RVA 0x23876a0
-bool PlayerMeetsScoreThreshold::OnInitialize(const c6::requirements::Parameters& parameters) {
+bool PlayerMeetsScoreThreshold::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     if (!data_) return false;
     const auto args = data_->Arguments(parameters);
     m_iScoreLowestDifficulty = FixedPointT<8>::AsInt(args.GetNumericValue("ScoreLowestDifficulty", 100 * 256));
@@ -41,15 +49,15 @@ bool PlayerMeetsScoreThreshold::OnInitialize(const c6::requirements::Parameters&
 }
 
 // Linux XP2 RVA 0x23878f0
-c6::requirements::State PlayerMeetsScoreThreshold::Test() {
-    auto* view = data_->Query<scenario_events::GameInterface>(GetContext());
+GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
+    auto* view = data_->Query<Simulation::Modifiers::Events::GameInterface>(GetContext());
     const auto* game = view ? view->GetGame() : nullptr;
-    auto* subject = data_->Query<scenario_events::PlayerInterface>(GetSubject());
-    if (!game || !subject) return NotMet;
+    auto* subject = data_->Query<Simulation::Modifiers::Events::PlayerInterface>(GetSubject());
+    if (!game || !subject) return GameEffects::RequirementState::NotMet;
     const auto& majors = game->GetPlayerManager().GetAliveMajors();
-    if (std::ranges::find(majors, subject->GetPlayerId()) == majors.end()) return NotMet;
+    if (std::ranges::find(majors, subject->GetPlayerId()) == majors.end()) return GameEffects::RequirementState::NotMet;
     const auto* player = subject->GetPlayer();
-    return player && player->score >= GetRequiredScoreThisDifficulty(player->difficulty) ? Met : NotMet;
+    return player && player->score >= GetRequiredScoreThisDifficulty(player->difficulty) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2387a60
@@ -57,4 +65,4 @@ void PlayerMeetsScoreThreshold::OnGameTurnIncremented() {
     Invalidate();
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

@@ -423,7 +423,7 @@ int32_t ICityBuildQueue::lCreateIncompleteBuilding(lua_State * L) {
 int32_t ICityBuildQueue::lCreateDistrict(lua_State* L) {
     auto* queue = GetInstance(L, 1);
     const int type = int(lua_tointeger(L, 2));
-    auto location = c6::PlotCoord::Default();
+    auto location = Simulation::PlotCoord::Default();
     Utility::GetPlotLocation(L, &location, 3, 0, nullptr);
     const auto& grid = ScriptMapBindings::Get(L).map.world.grid;
     const auto* plot = grid.GetPlot(location);

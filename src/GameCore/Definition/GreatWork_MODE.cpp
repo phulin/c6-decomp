@@ -1,19 +1,19 @@
 #include "GameCore/Definition/GreatWork_MODE.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fdf80
 void GreatWork_MODE::SetGreatWorkType(const char* greatWorkType) {
     m_GreatWorkType = greatWorkType ? greatWorkType : "";
-    m_GreatWorkTypeHash = greatWorkType ? c6::initialization::MakeHash(greatWorkType) : 0;
+    m_GreatWorkTypeHash = greatWorkType ? GameCore::Utilities::MakeHash(greatWorkType) : 0;
 }
 
 // Linux XP2 RVA 0x21fdfc0
 void GreatWork_MODE::SetRequiredGovernor(const char* requiredGovernor) {
     if (requiredGovernor) m_RequiredGovernor = requiredGovernor;
     else m_RequiredGovernor.reset();
-    m_RequiredGovernorHash = requiredGovernor ? c6::initialization::MakeHash(requiredGovernor) : 0;
+    m_RequiredGovernorHash = requiredGovernor ? GameCore::Utilities::MakeHash(requiredGovernor) : 0;
 }
 
 // Linux XP2 RVA 0x2239360

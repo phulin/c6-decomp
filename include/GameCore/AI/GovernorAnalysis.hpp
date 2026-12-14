@@ -37,7 +37,7 @@ private:
     const GameCore::Player::Instance * m_player;  // 0x0
     GameCore::GovernorTypes m_governor;  // 0x8
     std::vector<GameCore::Player::CityID> m_cityIds;  // 0x10
-    std::vector<c6::FixedPointT<8>> m_values;  // 0x28
+    std::vector<FixedPointT<8>> m_values;  // 0x28
 };
 
 } // namespace GameCore::AI

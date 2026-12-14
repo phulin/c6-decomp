@@ -46,7 +46,7 @@
 #include "GameCore/Rules/Religions/Instance.hpp"
 #include "GameCore/Rules/Techs/Instance.hpp"
 
-namespace c6::components {
+namespace Simulation::Components {
 namespace {
 template<class T>
 struct RuleService final : Component {
@@ -57,29 +57,29 @@ struct RuleService final : Component {
 };
 
 Factory builtin_rule(std::string_view name) {
-    if (name == "PLAYERS") return [] { return std::make_unique<elimination::PlayerRules>(); };
-    if (name == "COMBAT") return [] { return std::make_unique<combat::StrengthRules>(); };
-    if (name == "DISTRICTS") return [] { return std::make_unique<DistrictRules>(); };
+    if (name == "PLAYERS") return [] { return std::make_unique<GameCore::Rules::Players::Instance>(); };
+    if (name == "COMBAT") return [] { return std::make_unique<Combat::StrengthRules>(); };
+    if (name == "DISTRICTS") return [] { return std::make_unique<GameCore::Rules::Districts::Instance>(); };
     if (name == "MOVEMENT") return [] { return std::make_unique<MovementRules>(); };
-    if (name == "ESPIONAGE") return [] { return std::make_unique<spy_operations::EspionageRules>(); };
-    if (name == "ECONOMIC") return [] { return std::make_unique<EconomicRules>(); };
-    if (name == "IMPROVEMENT") return [] { return std::make_unique<ImprovementRules>(); };
-    if (name == "UNITS") return [] { return std::make_unique<UnitRules>(); };
-    if (name == "YIELDS") return [] { return std::make_unique<YieldRules>(); };
-    if (name == "BUILDINGS") return [] { return std::make_unique<RuleService<rules::buildings::Instance>>(); };
-    if (name == "CIVICS") return [] { return std::make_unique<RuleService<rules::civics::Instance>>(); };
-    if (name == "CIVILIZATIONS") return [] { return std::make_unique<RuleService<rules::civilizations::Instance>>(); };
-    if (name == "ERA") return [] { return std::make_unique<RuleService<rules::era::Instance>>(); };
-    if (name == "GOVERNMENTS") return [] { return std::make_unique<RuleService<rules::governments::Instance>>(); };
-    if (name == "RELIGIONS") return [] { return std::make_unique<RuleService<rules::religions::Instance>>(); };
-    if (name == "TECHS") return [] { return std::make_unique<RuleService<rules::techs::Instance>>(); };
+    if (name == "ESPIONAGE") return [] { return std::make_unique<SpyOperations::EspionageRules>(); };
+    if (name == "ECONOMIC") return [] { return std::make_unique<GameCore::Rules::Economic::Instance>(); };
+    if (name == "IMPROVEMENT") return [] { return std::make_unique<GameCore::Rules::Improvements::Instance>(); };
+    if (name == "UNITS") return [] { return std::make_unique<GameCore::Rules::Units::Instance>(); };
+    if (name == "YIELDS") return [] { return std::make_unique<GameCore::Rules::Yields::Instance>(); };
+    if (name == "BUILDINGS") return [] { return std::make_unique<RuleService<GameCore::Rules::Buildings::Instance>>(); };
+    if (name == "CIVICS") return [] { return std::make_unique<RuleService<GameCore::Rules::Civics::Instance>>(); };
+    if (name == "CIVILIZATIONS") return [] { return std::make_unique<RuleService<GameCore::Rules::Civilizations::Instance>>(); };
+    if (name == "ERA") return [] { return std::make_unique<RuleService<GameCore::Rules::Era::Instance>>(); };
+    if (name == "GOVERNMENTS") return [] { return std::make_unique<RuleService<GameCore::Rules::Governments::Instance>>(); };
+    if (name == "RELIGIONS") return [] { return std::make_unique<RuleService<GameCore::Rules::Religions::Instance>>(); };
+    if (name == "TECHS") return [] { return std::make_unique<RuleService<GameCore::Rules::Techs::Instance>>(); };
     return {};
 }
 
 template<class Row, class Creator>
 Id Install(std::vector<Row>& entries, const char* name, Creator create) {
     if (!name) return -1;
-    const auto hash = initialization::MakeHash(name);
+    const auto hash = GameCore::Utilities::MakeHash(name);
     for (std::size_t i = 0; i < entries.size(); ++i) {
         auto& entry = entries[i];
         if (entry.hash != hash) continue;
@@ -92,144 +92,204 @@ Id Install(std::vector<Row>& entries, const char* name, Creator create) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Rules {
+
 // Linux XP2 RVA 0x2bec6a0
-RuleManager& RuleManager::Get(Game& game) { return *game.rules; }
+Manager& Manager::Get(Simulation::Components::Game& game) { return *game.rules; }
 
 // Linux XP2 RVA 0x2bec6b0
-void RuleManager::Set(Game& game, RuleManager* owned) {
+void Manager::Set(Simulation::Components::Game& game, Manager* owned) {
     if (game.rules.get() == owned) return;
     game.rules.reset();
     game.rules.reset(owned);
 }
 
+} // namespace GameCore::Rules
+
+namespace GameCore::Rules::Districts {
+
 // Linux XP2 RVA 0x2be2c10
-DistrictRules* DistrictRules::Get(const RuleManager& rules) {
-    return dynamic_cast<DistrictRules*>(rules.GetRules(initialization::MakeHash("DISTRICTS")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("DISTRICTS")));
 }
+
+} // namespace GameCore::Rules::Districts
+
+namespace GameCore::Rules::Economic {
 
 // Linux XP2 RVA 0x2be2dd0
-EconomicRules* EconomicRules::Get(const RuleManager& rules) {
-    return dynamic_cast<EconomicRules*>(rules.GetRules(initialization::MakeHash("ECONOMIC")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("ECONOMIC")));
 }
+
+} // namespace GameCore::Rules::Economic
+
+namespace GameCore::Rules::Improvements {
 
 // Linux XP2 RVA 0x2bea8b0
-ImprovementRules* ImprovementRules::Get(const RuleManager& rules) {
-    return dynamic_cast<ImprovementRules*>(rules.GetRules(initialization::MakeHash("IMPROVEMENT")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("IMPROVEMENT")));
 }
+
+} // namespace GameCore::Rules::Improvements
+
+namespace GameCore::Rules::Units {
 
 // Linux XP2 RVA 0x2bf3fa0
-UnitRules* UnitRules::Get(const RuleManager& rules) {
-    return dynamic_cast<UnitRules*>(rules.GetRules(initialization::MakeHash("UNITS")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("UNITS")));
 }
+
+} // namespace GameCore::Rules::Units
+
+namespace GameCore::Rules::Yields {
 
 // Linux XP2 RVA 0x2bf59f0
-YieldRules* YieldRules::Get(const RuleManager& rules) {
-    return dynamic_cast<YieldRules*>(rules.GetRules(initialization::MakeHash("YIELDS")));
+Instance* Instance::Get(const GameCore::Rules::Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("YIELDS")));
 }
+
+} // namespace GameCore::Rules::Yields
+
+namespace GameCore::Rules::Districts {
 
 // Linux XP2 RVA 0x2be2ca0
-void DistrictRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
 
 // Linux XP2 RVA 0x2be2cb0
-void DistrictRules::InitializePostLoad() {}
+void Instance::InitializePostLoad() {}
+
+} // namespace GameCore::Rules::Districts
+
+namespace GameCore::Rules::Improvements {
 
 // Linux XP2 RVA 0x2bea940
-void ImprovementRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
 
 // Linux XP2 RVA 0x2bea950
-void ImprovementRules::InitializePostLoad() {}
+void Instance::InitializePostLoad() {}
+
+} // namespace GameCore::Rules::Improvements
+
+namespace GameCore::Rules::Yields {
 
 // Linux XP2 RVA 0x2bf5a80
-void YieldRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
 
 // Linux XP2 RVA 0x2bf5a90
-void YieldRules::InitializePostLoad() {}
+void Instance::InitializePostLoad() {}
+
+} // namespace GameCore::Rules::Yields
+
+namespace GameCore::Rules::Economic {
 
 // Linux XP2 RVA 0x2be2e50
-void EconomicRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
+
+} // namespace GameCore::Rules::Economic
+
+namespace GameCore::Rules::Units {
 
 // Linux XP2 RVA 0x2bf4030
-void UnitRules::Initialize() { last_read_version = 0; }
+void Instance::Initialize() { last_read_version = 0; }
+
+} // namespace GameCore::Rules::Units
+
+namespace GameCore::Rules::Economic {
 
 // Linux XP2 RVA 0x2be2e60
-void EconomicRules::InitializePostLoad() {}
+void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2be51e0
-Id EconomicRules::GetGoldPerPlayerForEmergency(const eras::GameEras& eras, Id gold_per_member_per_era) const {
+Simulation::Components::Id Instance::GetGoldPerPlayerForEmergency(const GameCore::Game::Eras& eras, Simulation::Components::Id gold_per_member_per_era) const {
     const auto era = eras.GetCurrentEra();
-    if (static_cast<Hash>(era) >= eras.people.eras.size()) return 0;
-    const auto whole = static_cast<Hash>(eras.people.eras[era].chronology) * gold_per_member_per_era;
-    return static_cast<Id>(whole << 8);
+    if (static_cast<Simulation::Components::Hash>(era) >= eras.people.eras.size()) return 0;
+    const auto whole = static_cast<Simulation::Components::Hash>(eras.people.eras[era].chronology) * gold_per_member_per_era;
+    return static_cast<Simulation::Components::Id>(whole << 8);
 }
 
+} // namespace GameCore::Rules::Economic
+
+namespace GameCore::Rules {
+
 // Linux XP2 RVA 0x2bec560
-void RuleManager::Register(const char* name, Factory create) {
-    if (name && !create) create = builtin_rule(name);
-    Install(entries, name, std::move(create));
+void Manager::Register(const char* name, Simulation::Components::Factory create) {
+    if (name && !create) create = Simulation::Components::builtin_rule(name);
+    Simulation::Components::Install(entries, name, std::move(create));
 }
 
 // Linux XP2 RVA 0x2bec430
-Component* RuleManager::GetRules(Hash hash) const {
+Simulation::Components::Component* Manager::GetRules(Simulation::Components::Hash hash) const {
     for (const auto& entry : entries)
         if (entry.hash == hash) return entry.instance.get();
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2bec2f0
-void RuleManager::CreateRules() {
+void Manager::CreateRules() {
     for (auto& entry : entries) entry.instance = entry.create();
 }
 
 // Linux XP2 RVA 0x2bec330
-void RuleManager::InitializeRules() {
+void Manager::InitializeRules() {
     for (const auto& entry : entries)
         if (entry.instance) entry.instance->Initialize();
 }
 
 // Linux XP2 RVA 0x2bec370
-void RuleManager::InitializePostLoad() {
+void Manager::InitializePostLoad() {
     for (const auto& entry : entries)
         if (entry.instance) entry.instance->InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x2bec3b0
-void RuleManager::UninitializeRules() {
+void Manager::UninitializeRules() {
     for (const auto& entry : entries)
         if (entry.instance) entry.instance->Uninitialize();
     while (!entries.empty()) entries.pop_back();
 }
 
 // Linux XP2 RVA 0x2bec2c0
-void RuleManager::Initialize() {
+void Manager::Initialize() {
     CreateRules();
     InitializeRules();
 }
 
 // Linux XP2 RVA 0x2bec2e0
-void RuleManager::Uninitialize() {
+void Manager::Uninitialize() {
     UninitializeRules();
 }
 
+} // namespace GameCore::Rules
+
+namespace GameCore::Player::Component {
+
 // Linux XP2 RVA 0x2a65360
-PlayerComponent::PlayerComponent() = default;
+IInstance::IInstance() = default;
 
 // Linux XP2 RVA 0x2a65380
-PlayerComponent::~PlayerComponent() = default;
+IInstance::~IInstance() = default;
+
+} // namespace GameCore::Player::Component
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b1c5e0
-PlayerComponents::PlayerComponents() = default;
+IInstance::IInstance() = default;
 
 // Linux XP2 RVA 0x2b1c600
-PlayerComponents::~PlayerComponents() { Clear(); }
+IInstance::~IInstance() { Clear(); }
 
 // Release the two arrays in XP2 order, including reverse element destruction
 // within each array. Reused simulator slots remain constructed after release.
-void PlayerComponents::Clear() {
+void IInstance::Clear() {
     while (!ai.empty()) ai.pop_back();
     while (!regular.empty()) regular.pop_back();
 }
 
-PlayerComponents& PlayerComponents::operator=(PlayerComponents&& source) noexcept {
+IInstance& IInstance::operator=(IInstance&& source) noexcept {
     if (this != &source) {
         Clear();
         regular = std::move(source.regular);
@@ -239,40 +299,44 @@ PlayerComponents& PlayerComponents::operator=(PlayerComponents&& source) noexcep
 }
 
 // Linux XP2 RVA 0x2b1c650
-const Component* PlayerComponents::GetComponentByIndex(Hash index) const {
+const Simulation::Components::Component* IInstance::GetComponentByIndex(Simulation::Components::Hash index) const {
     return index < regular.size() ? regular[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c670
-Component* PlayerComponents::EditComponentByIndex(Hash index) {
+Simulation::Components::Component* IInstance::EditComponentByIndex(Simulation::Components::Hash index) {
     return index < regular.size() ? regular[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c690
-Hash PlayerComponents::GetComponentCount() const { return static_cast<Hash>(regular.size()); }
+Simulation::Components::Hash IInstance::GetComponentCount() const { return static_cast<Simulation::Components::Hash>(regular.size()); }
 
 // Linux XP2 RVA 0x2b1c6a0
-void PlayerComponents::AddComponent(std::unique_ptr<Component> entry) {
+void IInstance::AddComponent(std::unique_ptr<Simulation::Components::Component> entry) {
     regular.push_back(std::move(entry));
 }
 
 // Linux XP2 RVA 0x2b1c720
-const Component* PlayerComponents::GetAIComponentByIndex(Hash index) const {
+const Simulation::Components::Component* IInstance::GetAIComponentByIndex(Simulation::Components::Hash index) const {
     return index < ai.size() ? ai[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c740
-Component* PlayerComponents::EditAIComponentByIndex(Hash index) {
+Simulation::Components::Component* IInstance::EditAIComponentByIndex(Simulation::Components::Hash index) {
     return index < ai.size() ? ai[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c760
-Hash PlayerComponents::GetAIComponentCount() const { return static_cast<Hash>(ai.size()); }
+Simulation::Components::Hash IInstance::GetAIComponentCount() const { return static_cast<Simulation::Components::Hash>(ai.size()); }
 
 // Linux XP2 RVA 0x2b1c770
-void PlayerComponents::AddAIComponent(std::unique_ptr<Component> entry) {
+void IInstance::AddAIComponent(std::unique_ptr<Simulation::Components::Component> entry) {
     ai.push_back(std::move(entry));
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Components {
 
 PlayerManager* Game::ActiveManager() const {
     if (auto* current = players.GetInstance()) return current;
@@ -280,11 +344,11 @@ PlayerManager* Game::ActiveManager() const {
 }
 
 // Linux XP2 RVA 0x2b51210
-PlayerManager::PlayerManager() : storage(std::make_shared<initialization::PlayerStorage>()) {
+PlayerManager::PlayerManager() : storage(std::make_shared<Initialization::PlayerStorage>()) {
     storage->lists = {};
 }
 
-void PlayerManager::Bind(initialization::Initializer& game) {
+void PlayerManager::Bind(Initialization::Initializer& game) {
     if (storage == game.player_view.storage) return;
     // An external registry can collect defaults before its first initialization.
     game.player_view.storage->defaults = std::move(storage->defaults);
@@ -306,7 +370,7 @@ PlayerManager::~PlayerManager() {
     for (auto it = storage->allocation.rbegin(); it != storage->allocation.rend(); ++it) {
         const Id id = *it;
         if (id == -1) continue;
-        auto& player = id == initialization::Initializer::scratch_id ? storage->scratch : storage->players.at(id);
+        auto& player = id == Initialization::Initializer::scratch_id ? storage->scratch : storage->players.at(id);
         if (owner && player.game == owner) {
             auto& game = *player.game;
             player.Destroy();
@@ -361,15 +425,23 @@ PlayerManager* PlayerSlot::Edit() { return current; }
 // Linux XP2 RVA 0x290d760
 void Context::RegisterComponents(Hash) {}
 
+}
+
+namespace GameCore::XP2::Context {
+
 // Linux XP2 RVA 0x2d76ac0
-void XP2Context::RegisterComponents(Hash) {}
+void Instance::RegisterComponents(Simulation::Components::Hash) {}
+
+} // namespace GameCore::XP2::Context
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2a44360
 Map::Map(Game& game) : parent(game) {}
 
-const c6::Map& Map::Geometry() const {
+const GameCore::Map::IInstance& Map::Geometry() const {
     // A registry can outlive the grid. Consult the owning game on every access.
-    static const c6::Map empty;
+    static const GameCore::Map::IInstance empty;
     const auto* grid = parent.state ? parent.state->game.map : nullptr;
     return grid ? *grid : empty;
 }
@@ -408,21 +480,29 @@ MapFactory ResolveMap(Game& game, const char* name) {
 
 // Linux XP2 RVA 0x2a488e0
 void Map::RegisterComponents() {
-    routes::Manager::RegisterComponent(*this, "Route", ResolveMap(parent, "Route"));
+    GameCore::Map::Route::Manager::RegisterComponent(*this, "Route", ResolveMap(parent, "Route"));
     parent.EditParent().RegisterComponents(0x9946ba81);
 }
 
+}
+
+namespace GameCore::XP2::Map {
+
 // Linux XP2 RVA 0x2d7b570
-XP2Map::XP2Map(Game& game) : Map(game) {}
+Instance::Instance(Simulation::Components::Game& game) : Simulation::Components::Map(game) {}
 
 // Linux XP2 RVA 0x2d7b590
-void XP2Map::RegisterComponents() {
-    Map::RegisterComponents();
-    map_turn::FeatureManager::RegisterComponent(*this, "Feature", ResolveMap(parent, "Feature"));
-    map_turn::RiverManager::RegisterComponent(*this, "River", ResolveMap(parent, "River"));
+void Instance::RegisterComponents() {
+    Simulation::Components::Map::RegisterComponents();
+    GameCore::Map::Feature::Manager::RegisterComponent(*this, "Feature", Simulation::Components::ResolveMap(parent, "Feature"));
+    GameCore::Map::River::Manager::RegisterComponent(*this, "River", Simulation::Components::ResolveMap(parent, "River"));
     for (const char* name : {"Terrain", "Territories", "TerritoryBuilder"})
-        RegisterComponent(name, ResolveMap(parent, name));
+        RegisterComponent(name, Simulation::Components::ResolveMap(parent, name));
 }
+
+} // namespace GameCore::XP2::Map
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2a44520
 void Map::CreateComponents() {
@@ -444,7 +524,7 @@ GameComponents::~GameComponents() {
 // Linux XP2 RVA 0x2662330
 void GameComponents::AddComponent(std::unique_ptr<Component> instance, const char* name) {
     CoreComponentContainer<LiveEntry>::Add(live, std::move(instance), name,
-                                            name ? initialization::MakeHash(name) : 0);
+                                            name ? GameCore::Utilities::MakeHash(name) : 0);
 }
 
 // Linux XP2 RVA 0x26a8de0
@@ -453,13 +533,13 @@ const Component* GameComponents::GetComponentByName(const char* name) const {
 }
 
 // Linux XP2 RVA 0x2660620
-const Game& Game::Get(const initialization::Initializer& context) { return *context.components; }
+const Game& Game::Get(const Initialization::Initializer& context) { return *context.components; }
 
 // Linux XP2 RVA 0x2660630
-Game& Game::Edit(initialization::Initializer& context) { return *context.components; }
+Game& Game::Edit(Initialization::Initializer& context) { return *context.components; }
 
 // Linux XP2 RVA 0x2660660
-bool Game::IsInstanced(const initialization::Initializer& context) { return context.components != nullptr; }
+bool Game::IsInstanced(const Initialization::Initializer& context) { return context.components != nullptr; }
 
 // Linux XP2 RVA 0x2667830
 Component& Game::EditAnalysisManager() { return *analysis; }
@@ -476,13 +556,13 @@ Id Game::RegisterComponent(const char* name, Factory create) {
 }
 
 // Linux XP2 RVA 0x29ce140
-const great_people::GreatPeople* GreatPeopleComponent::Get(const Game& game) {
+const GameCore::Game::GreatPeople* GreatPeopleComponent::Get(const Game& game) {
     const auto* component = dynamic_cast<const GreatPeopleComponent*>(game.GetComponentByIndex(game.great_people_index));
     return component ? &component->people : nullptr;
 }
 
 // Linux XP2 RVA 0x29ce160
-great_people::GreatPeople* GreatPeopleComponent::Edit(Game& game) {
+GameCore::Game::GreatPeople* GreatPeopleComponent::Edit(Game& game) {
     auto* component = dynamic_cast<GreatPeopleComponent*>(game.EditComponentByIndex(game.great_people_index));
     return component ? &component->people : nullptr;
 }
@@ -490,12 +570,12 @@ great_people::GreatPeople* GreatPeopleComponent::Edit(Game& game) {
 // Linux XP2 RVA 0x29ce180
 void GreatPeopleComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
     game.great_people_index = game.RegisterComponent(name, std::move(factory));
-    game.great_people_hash = initialization::MakeHash(name);
+    game.great_people_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x29ce200
 std::unique_ptr<GreatPeopleComponent> GreatPeopleComponent::CreateComponent(
-        initialization::Initializer& game, great_people::GreatPeople& people) {
+        Initialization::Initializer& game, GameCore::Game::GreatPeople& people) {
     return std::make_unique<GreatPeopleComponent>(game, people);
 }
 
@@ -504,9 +584,13 @@ void Game::RegisterComponents() {
     EditParent().RegisterComponents(0xbd0269dd);
 }
 
+}
+
+namespace GameCore::XP2::Game {
+
 // Linux XP2 RVA 0x2d76d20
-void XP2Game::RegisterComponents() {
-    Game::RegisterComponents();
+void Instance::RegisterComponents() {
+    Simulation::Components::Game::RegisterComponents();
     for (const char* name : {
         "UnitManager", "Notifications", "ObjectPairing", "UnitCommands", "UnitOperations",
         "UnitUpgrade", "CityCommands", "CityOperations", "FalloutManager", "Culture",
@@ -516,80 +600,84 @@ void XP2Game::RegisterComponents() {
         "GameStats", "Techs", "HeroesManager", "GameClimate", "RandomEvents", "WorldCongress",
         "BehaviorTreeFactory", "GameEconomic", "GameQuests", "BoostManager"}) {
         if (std::string_view{name} == "Culture")
-            civics::GameCulture::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::Culture::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "NameManager")
-            NameManager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::NameManager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "BoostManager")
-            research::BoostManager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Boost::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "Techs")
-            research::GameTechs::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::Techs::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "DiplomaticRelations")
-            diplomacy::DiplomaticRelations::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::DiplomaticRelations::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "FreeCitiesManager")
-            free_cities_index = RegisterComponent(name, resolve(Group::game, name));
+            free_cities_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameStats") {
-            stats_index = RegisterComponent(name, [this, create = resolve(Group::game, name)] {
+            stats_index = RegisterComponent(name, [this, create = resolve(Simulation::Components::Group::game, name)] {
                 auto component = create();
-                if (auto* stats = dynamic_cast<stats::GameStats*>(component.get())) stats->parent = this;
+                if (auto* stats = dynamic_cast<GameCore::Game::Stats*>(component.get())) stats->parent = this;
                 return component;
             });
         }
         else if (std::string_view{name} == "BarbarianManager")
-            BarbarianManager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Barbarian::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "UnitManager")
-            unit_lifetime::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Unit::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "UnitCommands")
-            unit_commands_index = RegisterComponent(name, resolve(Group::game, name));
+            unit_commands_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "UnitOperations")
-            unit_operations_index = RegisterComponent(name, resolve(Group::game, name));
+            unit_operations_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "ObjectPairing")
-            pairing_index = RegisterComponent(name, resolve(Group::game, name));
+            pairing_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "UnitUpgrade")
-            unit_upgrade_index = RegisterComponent(name, resolve(Group::game, name));
+            unit_upgrade_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameArchaeology")
-            GameArchaeologyComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Components::GameArchaeologyComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GreatPeople")
-            GreatPeopleComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Components::GreatPeopleComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "CityOperations")
-            CityOperationManager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::City::Operations::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "Notifications")
-            NotificationManager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Reporting::Notification::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "CityCommands")
-            CityCommandRegistry::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::City::Commands::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "FalloutManager")
-            world::Fallout::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::Fallout::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameClimate")
-            climate::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::Climate::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "RandomEvents")
-            random_events::Component::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::RandomEvents::Component::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "HistoryManager")
-            history::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::History::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "SecretSocietyManager")
-            secret_societies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::SecretSocietyManager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameEconomic")
-            monopolies::Manager::RegisterComponent(*this, name, resolve(Group::game, name));
+            GameCore::Game::Economic::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "TradeManager")
-            TradeComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Components::TradeComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameReligion")
-            religion::GameReligionComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Religion::GameReligionComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameQuests")
-            QuestsComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Components::QuestsComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameEras")
-            ErasComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Components::ErasComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "EmergencyManager")
-            EmergencyComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Components::EmergencyComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "WorldCongress")
-            CongressComponent::RegisterComponent(*this, name, resolve(Group::game, name));
+            Simulation::Components::CongressComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "HeroesManager")
-            HeroesComponent::RegisterComponent(*this, name, resolve(Group::game, name));
-        else RegisterComponent(name, resolve(Group::game, name));
+            Simulation::Components::HeroesComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
     }
     for (const char* name : {
         "APPEAL", "BUILDINGS", "CITIES", "CIVICS", "CIVILIZATIONS", "COMBAT", "DIPLOMACY",
         "DISTRICTS", "ECONOMIC", "ERA", "ESPIONAGE", "GOVERNMENTS", "IMPROVEMENT", "MOVEMENT",
         "PLACEMENT", "PLAYERS", "RELIGIONS", "TECHS", "UNITS", "YIELDS"})
-        rules->Register(name, resolve(Group::rule, name));
+        rules->Register(name, resolve(Simulation::Components::Group::rule, name));
 }
+
+} // namespace GameCore::XP2::Game
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x26615a0
 PlayerManager& Game::CreatePlayerManager() {
@@ -598,27 +686,43 @@ PlayerManager& Game::CreatePlayerManager() {
     return *base_player_manager;
 }
 
+}
+
+namespace GameCore::XP2::Game {
+
 // Linux XP2 RVA 0x2d76b90
-PlayerManager& XP2Game::CreatePlayerManager() {
-    players.SetInstance(new PlayerManager);
+Simulation::Components::PlayerManager& Instance::CreatePlayerManager() {
+    players.SetInstance(new Simulation::Components::PlayerManager);
     auto& manager = *players.GetInstance();
     if (state) manager.Bind(state->game);
-    player_effects::BonusComponent::Register(manager, "Bonuses", resolve(Group::player, "Bonuses"));
-    governors::Governors::Register(manager, "Governors", resolve(Group::player, "Governors"));
-    congress::Player::Register(manager, "Congress", resolve(Group::player, "Congress"));
-    manager.RegisterAIComponent("AIGovernors", resolve(Group::player_ai, "AIGovernors"));
+    GameCore::Player::Bonuses::Register(manager, "Bonuses", resolve(Simulation::Components::Group::player, "Bonuses"));
+    GameCore::Player::Governors::Register(manager, "Governors", resolve(Simulation::Components::Group::player, "Governors"));
+    GameCore::Player::Congress::Register(manager, "Congress", resolve(Simulation::Components::Group::player, "Congress"));
+    manager.RegisterAIComponent("AIGovernors", resolve(Simulation::Components::Group::player_ai, "AIGovernors"));
     return manager;
 }
+
+} // namespace GameCore::XP2::Game
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2661610
 std::unique_ptr<Map> Game::CreateMap() {
     return std::make_unique<Map>(*this);
 }
 
-// Linux XP2 RVA 0x2d77f20
-std::unique_ptr<Map> XP2Game::CreateMap() {
-    return std::make_unique<XP2Map>(*this);
 }
+
+namespace GameCore::XP2::Game {
+
+// Linux XP2 RVA 0x2d77f20
+std::unique_ptr<Simulation::Components::Map> Instance::CreateMap() {
+    return std::make_unique<GameCore::XP2::Map::Instance>(*this);
+}
+
+} // namespace GameCore::XP2::Game
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2660c10
 void Game::CreateComponents() {
@@ -657,24 +761,24 @@ void Game::UninitializeComponents() {
         EditComponentByIndex(count - 1)->Uninitialize();
 }
 
-} // namespace c6::components
+} // namespace Simulation::Components
 
-namespace c6::components {
+namespace GameCore::Player::Component {
 
 // XP2 pending 0x2a65390
-void PlayerComponent::Destruct() {
+void IInstance::Destruct() {
     /* XP2 assembly
     0x2a65390: ud2
     */
     ::xp2::unimplemented(0x2a65390);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Player::Component
 
-namespace c6::components {
+namespace GameCore::Player {
 
 // XP2 pending 0x2b1c630
-void PlayerComponents::Destruct() {
+void IInstance::Destruct() {
     /* XP2 assembly
     0x2b1c630: push   rbx
     0x2b1c631: mov    rbx,rdi
@@ -686,12 +790,12 @@ void PlayerComponents::Destruct() {
     ::xp2::unimplemented(0x2b1c630);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Player
 
-namespace c6::components {
+namespace GameCore::Rules::Districts {
 
 // XP2 pending 0x2be2c20
-bool DistrictRules::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2be2c20: mov    al,0x1
     0x2be2c22: cmp    esi,0xd3def9cc
@@ -706,7 +810,7 @@ bool DistrictRules::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2be2c40
-bool DistrictRules::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2be2c40: cmp    esi,0xd3def9cc
     0x2be2c46: sete   al
@@ -716,7 +820,7 @@ bool DistrictRules::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2be2c50
-void DistrictRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2be2c50: push   rbx
     0x2be2c51: mov    rbx,rdi
@@ -734,7 +838,7 @@ void DistrictRules::Construct() {
 }
 
 // XP2 pending 0x2be2c80
-void DistrictRules::Read(Serialization::IStream & stream) {
+void Instance::Read(Serialization::IStream & stream) {
     /* XP2 assembly
     0x2be2c80: lea    rax,[rdi+0x8]
     0x2be2c84: mov    rdi,rsi
@@ -745,7 +849,7 @@ void DistrictRules::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x2be2c90
-void DistrictRules::Write(Serialization::OStream & stream) {
+void Instance::Write(Serialization::OStream & stream) {
     /* XP2 assembly
     0x2be2c90: ret
     */
@@ -753,7 +857,7 @@ void DistrictRules::Write(Serialization::OStream & stream) {
 }
 
 // XP2 pending 0x2be2cc0
-void DistrictRules::Uninitialize(::xp2::NativeCall) {
+void Instance::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2be2cc0: mov    rdi,QWORD PTR [rip+0x1023aa9]        # 3c06770 <GameCore::Rules::Districts::ms_pkInstance>
     0x2be2cc7: test   rdi,rdi
@@ -769,7 +873,7 @@ void DistrictRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x2be2d50
-void DistrictRules::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2be2d50: push   rbx
     0x2be2d51: mov    rbx,rdi
@@ -782,7 +886,7 @@ void DistrictRules::Destruct() {
 }
 
 // XP2 pending 0x2be2d70
-unsigned int DistrictRules::GetID() const {
+unsigned int Instance::GetID() const {
     /* XP2 assembly
     0x2be2d70: mov    eax,0xd3def9cc
     0x2be2d75: ret
@@ -790,12 +894,12 @@ unsigned int DistrictRules::GetID() const {
     ::xp2::unimplemented(0x2be2d70);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Rules::Districts
 
-namespace c6::components {
+namespace GameCore::Rules::Economic {
 
 // XP2 pending 0x2be2de0
-bool EconomicRules::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2be2de0: mov    al,0x1
     0x2be2de2: cmp    esi,0xe2d56ff4
@@ -810,7 +914,7 @@ bool EconomicRules::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2be2e00
-bool EconomicRules::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2be2e00: cmp    esi,0xe2d56ff4
     0x2be2e06: sete   al
@@ -820,7 +924,7 @@ bool EconomicRules::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2be2e10
-void EconomicRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2be2e10: push   rbx
     0x2be2e11: mov    rbx,rdi
@@ -836,7 +940,7 @@ void EconomicRules::Construct() {
 }
 
 // XP2 pending 0x2be2e30
-void EconomicRules::Read(Serialization::IStream & stream) {
+void Instance::Read(Serialization::IStream & stream) {
     /* XP2 assembly
     0x2be2e30: lea    rax,[rdi+0x8]
     0x2be2e34: mov    rdi,rsi
@@ -847,7 +951,7 @@ void EconomicRules::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x2be2e40
-void EconomicRules::Write(Serialization::OStream & stream) {
+void Instance::Write(Serialization::OStream & stream) {
     /* XP2 assembly
     0x2be2e40: ret
     */
@@ -855,7 +959,7 @@ void EconomicRules::Write(Serialization::OStream & stream) {
 }
 
 // XP2 pending 0x2be2e70
-void EconomicRules::Uninitialize(::xp2::NativeCall) {
+void Instance::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2be2e70: mov    rdi,QWORD PTR [rip+0x1023901]        # 3c06778 <GameCore::Rules::Economic::ms_pkInstance>
     0x2be2e77: test   rdi,rdi
@@ -871,13 +975,13 @@ void EconomicRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // Linux XP2 RVA 0x2be36f0
-bool EconomicRules::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
+bool Instance::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
     const auto* row = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     return row && (row->GetHousing() > 0 || row->IsAqueduct() || row->IsCityCenter());
 }
 
 // Linux XP2 RVA 0x2be3930
-int EconomicRules::AdjustForGameSpeedInverted(int iStandardSpeedValue) {
+int Instance::AdjustForGameSpeedInverted(int iStandardSpeedValue) {
     const auto speed = GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType();
     const auto index = GameCore::Types::GetIndex(static_cast<GameCore::GameSpeedTypes>(speed));
     const auto* row = GameCore::Definitions::GetGameSpeedDefinitions().At(static_cast<unsigned>(index));
@@ -887,9 +991,13 @@ int EconomicRules::AdjustForGameSpeedInverted(int iStandardSpeedValue) {
 }
 
 // Linux XP2 RVA 0x2be52f0
-int EconomicRules::GetFavorForEmergency() {
+int Instance::GetFavorForEmergency() {
     return GameCore::Context::Globals::GetParameters()->EMERGENCY_FAVOR();
 }
+
+} // namespace GameCore::Rules::Economic
+
+namespace Simulation::Components {
 
 namespace {
 const PlayerManager* emergency_players() {
@@ -904,25 +1012,29 @@ Id scaled_favor(Id base, Id modifier) {
 }
 }
 
+}
+
+namespace GameCore::Rules::Economic {
+
 // Linux XP2 RVA 0x2be5300
-int EconomicRules::GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes player) {
+int Instance::GetPlayerFavorForMemberSucceedEmergency(GameCore::PlayerTypes player) {
     const auto base = GetFavorForEmergency();
-    const auto* players = emergency_players();
+    const auto* players = Simulation::Components::emergency_players();
     if (!players) return base;
-    return scaled_favor(base, congress::Player::Get(*players, Id(player))->GetEmergencyMemberFavorModifier());
+    return Simulation::Components::scaled_favor(base, GameCore::Player::Congress::Get(*players, Simulation::Components::Id(player))->GetEmergencyMemberFavorModifier());
 }
 
 // Linux XP2 RVA 0x2be5350
-int EconomicRules::GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes player) {
-    if (Id(player) == -1) return 0;
+int Instance::GetPlayerFavorForTargetSucceedEmergency(GameCore::PlayerTypes player) {
+    if (Simulation::Components::Id(player) == -1) return 0;
     const auto base = GetFavorForEmergency();
-    const auto* players = emergency_players();
+    const auto* players = Simulation::Components::emergency_players();
     if (!players) return base;
-    return scaled_favor(base, congress::Player::Get(*players, Id(player))->GetEmergencyTargetFavorModifier());
+    return Simulation::Components::scaled_favor(base, GameCore::Player::Congress::Get(*players, Simulation::Components::Id(player))->GetEmergencyTargetFavorModifier());
 }
 
 // XP2 pending 0x2be5c70
-void EconomicRules::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2be5c70: push   rbx
     0x2be5c71: mov    rbx,rdi
@@ -935,7 +1047,7 @@ void EconomicRules::Destruct() {
 }
 
 // XP2 pending 0x2be5c90
-unsigned int EconomicRules::GetID() const {
+unsigned int Instance::GetID() const {
     /* XP2 assembly
     0x2be5c90: mov    eax,0xe2d56ff4
     0x2be5c95: ret
@@ -943,12 +1055,12 @@ unsigned int EconomicRules::GetID() const {
     ::xp2::unimplemented(0x2be5c90);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Rules::Economic
 
-namespace c6::components {
+namespace GameCore::Rules::Improvements {
 
 // XP2 pending 0x2bea8c0
-bool ImprovementRules::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bea8c0: mov    al,0x1
     0x2bea8c2: cmp    esi,0xd23c514a
@@ -963,7 +1075,7 @@ bool ImprovementRules::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bea8e0
-bool ImprovementRules::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bea8e0: cmp    esi,0xd23c514a
     0x2bea8e6: sete   al
@@ -973,7 +1085,7 @@ bool ImprovementRules::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bea8f0
-void ImprovementRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2bea8f0: push   rbx
     0x2bea8f1: mov    rbx,rdi
@@ -991,7 +1103,7 @@ void ImprovementRules::Construct() {
 }
 
 // XP2 pending 0x2bea920
-void ImprovementRules::Read(Serialization::IStream & stream) {
+void Instance::Read(Serialization::IStream & stream) {
     /* XP2 assembly
     0x2bea920: lea    rax,[rdi+0x8]
     0x2bea924: mov    rdi,rsi
@@ -1002,7 +1114,7 @@ void ImprovementRules::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x2bea930
-void ImprovementRules::Write(Serialization::OStream & stream) {
+void Instance::Write(Serialization::OStream & stream) {
     /* XP2 assembly
     0x2bea930: ret
     */
@@ -1010,7 +1122,7 @@ void ImprovementRules::Write(Serialization::OStream & stream) {
 }
 
 // XP2 pending 0x2bea960
-void ImprovementRules::Uninitialize(::xp2::NativeCall) {
+void Instance::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2bea960: mov    rdi,QWORD PTR [rip+0x101be31]        # 3c06798 <GameCore::Rules::Improvements::ms_pkInstance>
     0x2bea967: test   rdi,rdi
@@ -1026,7 +1138,7 @@ void ImprovementRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x2bec190
-void ImprovementRules::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2bec190: push   rbx
     0x2bec191: mov    rbx,rdi
@@ -1039,7 +1151,7 @@ void ImprovementRules::Destruct() {
 }
 
 // XP2 pending 0x2bec1b0
-unsigned int ImprovementRules::GetID() const {
+unsigned int Instance::GetID() const {
     /* XP2 assembly
     0x2bec1b0: mov    eax,0xd23c514a
     0x2bec1b5: ret
@@ -1047,13 +1159,13 @@ unsigned int ImprovementRules::GetID() const {
     ::xp2::unimplemented(0x2bec1b0);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Rules::Improvements
 
-namespace c6::components {
+namespace GameCore::Rules {
 
 // XP2 pending 0x2bec250
 // XP2 pending 0x2bec2a0
-void RuleManager::Destruct() {
+void Manager::Destruct() {
     /* XP2 assembly
     0x2bec250: push   r14
     0x2bec252: push   rbx
@@ -1088,7 +1200,7 @@ void RuleManager::Destruct() {
 }
 
 // XP2 pending 0x2bec650
-void RuleManager::Create() {
+void Manager::Create() {
     /* XP2 assembly
     0x2bec650: push   rbx
     0x2bec651: cmp    QWORD PTR [rip+0x101a147],0x0        # 3c067a0 <GameCore::Rules::ms_pkInstance>
@@ -1114,7 +1226,7 @@ void RuleManager::Create() {
 }
 
 // XP2 pending 0x2bec830
-void RuleManager::Construct() {
+void Manager::Construct() {
     /* XP2 assembly
     0x2bec830: mov    rax,QWORD PTR [rip+0xf1b421]        # 3b07c58 <vtable for GameCore::Rules::Manager+0x24450>
     0x2bec837: add    rax,0x10
@@ -1128,7 +1240,7 @@ void RuleManager::Construct() {
 }
 
 // XP2 pending 0x2bec7e0
-RuleManager::Entry::Entry() {
+Manager::Entry::Entry() {
     /* XP2 assembly
     0x2bec7e0: push   rbx
     0x2bec7e1: mov    rbx,rdi
@@ -1144,7 +1256,7 @@ RuleManager::Entry::Entry() {
 }
 
 // XP2 pending 0x2bec810
-RuleManager::Entry::~Entry() {
+Manager::Entry::~Entry() {
     /* XP2 assembly
     0x2bec810: push   rbx
     0x2bec811: mov    rbx,rdi
@@ -1159,7 +1271,7 @@ RuleManager::Entry::~Entry() {
 }
 
 // XP2 pending 0x2becb40
-RuleManager::Entry::Entry(RuleManager::Entry &&) {
+Manager::Entry::Entry(Manager::Entry &&) {
     /* XP2 assembly
     0x2becb40: push   r14
     0x2becb42: push   rbx
@@ -1185,12 +1297,12 @@ RuleManager::Entry::Entry(RuleManager::Entry &&) {
     ::xp2::unimplemented(0x2becb40);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Rules
 
-namespace c6::components {
+namespace GameCore::Rules::Units {
 
 // XP2 pending 0x2bf3fb0
-bool UnitRules::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bf3fb0: mov    al,0x1
     0x2bf3fb2: cmp    esi,0xe11b4906
@@ -1205,7 +1317,7 @@ bool UnitRules::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bf3fd0
-bool UnitRules::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bf3fd0: cmp    esi,0xe11b4906
     0x2bf3fd6: sete   al
@@ -1215,7 +1327,7 @@ bool UnitRules::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bf3fe0
-void UnitRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2bf3fe0: push   rbx
     0x2bf3fe1: mov    rbx,rdi
@@ -1233,7 +1345,7 @@ void UnitRules::Construct() {
 }
 
 // XP2 pending 0x2bf4010
-void UnitRules::Read(Serialization::IStream & stream) {
+void Instance::Read(Serialization::IStream & stream) {
     /* XP2 assembly
     0x2bf4010: lea    rax,[rdi+0x8]
     0x2bf4014: mov    rdi,rsi
@@ -1244,7 +1356,7 @@ void UnitRules::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x2bf4020
-void UnitRules::Write(Serialization::OStream & stream) {
+void Instance::Write(Serialization::OStream & stream) {
     /* XP2 assembly
     0x2bf4020: ret
     */
@@ -1252,7 +1364,7 @@ void UnitRules::Write(Serialization::OStream & stream) {
 }
 
 // XP2 pending 0x2bf4040
-void UnitRules::InitializePostLoad(::xp2::NativeCall) {
+void Instance::InitializePostLoad(::xp2::NativeCall) {
     /* XP2 assembly
     0x2bf4040: ret
     */
@@ -1260,7 +1372,7 @@ void UnitRules::InitializePostLoad(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x2bf4050
-void UnitRules::Uninitialize(::xp2::NativeCall) {
+void Instance::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2bf4050: mov    rdi,QWORD PTR [rip+0x1012779]        # 3c067d0 <GameCore::Rules::Units::ms_pkInstance>
     0x2bf4057: test   rdi,rdi
@@ -1276,7 +1388,7 @@ void UnitRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // XP2 pending 0x2bf56c0
-void UnitRules::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2bf56c0: push   rbx
     0x2bf56c1: mov    rbx,rdi
@@ -1289,7 +1401,7 @@ void UnitRules::Destruct() {
 }
 
 // XP2 pending 0x2bf56e0
-unsigned int UnitRules::GetID() const {
+unsigned int Instance::GetID() const {
     /* XP2 assembly
     0x2bf56e0: mov    eax,0xe11b4906
     0x2bf56e5: ret
@@ -1297,12 +1409,12 @@ unsigned int UnitRules::GetID() const {
     ::xp2::unimplemented(0x2bf56e0);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Rules::Units
 
-namespace c6::components {
+namespace GameCore::Rules::Yields {
 
 // XP2 pending 0x2bf5a00
-bool YieldRules::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bf5a00: mov    al,0x1
     0x2bf5a02: cmp    esi,0x83626bbf
@@ -1317,7 +1429,7 @@ bool YieldRules::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bf5a20
-bool YieldRules::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bf5a20: cmp    esi,0x83626bbf
     0x2bf5a26: sete   al
@@ -1327,7 +1439,7 @@ bool YieldRules::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bf5a30
-void YieldRules::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2bf5a30: push   rbx
     0x2bf5a31: mov    rbx,rdi
@@ -1345,7 +1457,7 @@ void YieldRules::Construct() {
 }
 
 // XP2 pending 0x2bf5a60
-void YieldRules::Read(Serialization::IStream & stream) {
+void Instance::Read(Serialization::IStream & stream) {
     /* XP2 assembly
     0x2bf5a60: lea    rax,[rdi+0x8]
     0x2bf5a64: mov    rdi,rsi
@@ -1356,7 +1468,7 @@ void YieldRules::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x2bf5a70
-void YieldRules::Write(Serialization::OStream & stream) {
+void Instance::Write(Serialization::OStream & stream) {
     /* XP2 assembly
     0x2bf5a70: ret
     */
@@ -1364,7 +1476,7 @@ void YieldRules::Write(Serialization::OStream & stream) {
 }
 
 // XP2 pending 0x2bf5aa0
-void YieldRules::Uninitialize(::xp2::NativeCall) {
+void Instance::Uninitialize(::xp2::NativeCall) {
     /* XP2 assembly
     0x2bf5aa0: mov    rdi,QWORD PTR [rip+0x1010d31]        # 3c067d8 <GameCore::Rules::Yields::ms_pkInstance>
     0x2bf5aa7: test   rdi,rdi
@@ -1380,14 +1492,14 @@ void YieldRules::Uninitialize(::xp2::NativeCall) {
 }
 
 // Linux XP2 RVA 0x2bf6880
-Id YieldRules::GetAdjacencyYield(const map::Instance& owner, plot_yield::PlotInput input,
-    Id player, Hash city, Id district, Id yield) {
+Simulation::Components::Id Instance::GetAdjacencyYield(const GameCore::Map::Instance& owner, Simulation::PlotYield::PlotInput input,
+    Simulation::Components::Id player, Simulation::Components::Hash city, Simulation::Components::Id district, Simulation::Components::Id yield) {
     const auto* plot = input.is_final_kind_of(0) ? &input.plot : owner.grid.GetPlot(input.plot.GetLocation());
     return owner.GetImprovementYields().GetPlayerDistrictYieldFrom(player, city, district, yield, plot);
 }
 
 // XP2 pending 0x2bf6ba0
-void YieldRules::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2bf6ba0: push   rbx
     0x2bf6ba1: mov    rbx,rdi
@@ -1400,7 +1512,7 @@ void YieldRules::Destruct() {
 }
 
 // XP2 pending 0x2bf6bc0
-unsigned int YieldRules::GetID() const {
+unsigned int Instance::GetID() const {
     /* XP2 assembly
     0x2bf6bc0: mov    eax,0x83626bbf
     0x2bf6bc5: ret
@@ -1408,12 +1520,12 @@ unsigned int YieldRules::GetID() const {
     ::xp2::unimplemented(0x2bf6bc0);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Rules::Yields
 
-namespace c6::components {
+namespace GameCore::XP2::Context {
 
 // XP2 pending 0x2d769b0
-void XP2Context::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2d769b0: push   rbx
     0x2d769b1: mov    rbx,rdi
@@ -1428,7 +1540,7 @@ void XP2Context::Construct() {
 }
 
 // XP2 pending 0x2d769d0
-GameCore::Game::Instance * XP2Context::CreateGame() {
+GameCore::Game::Instance * Instance::CreateGame() {
     /* XP2 assembly
     0x2d769d0: push   rbp
     0x2d769d1: push   r14
@@ -1467,7 +1579,7 @@ GameCore::Game::Instance * XP2Context::CreateGame() {
 }
 
 // XP2 pending 0x2d76a50
-GameCore::Cache::Context::Instance * XP2Context::CreateCacheContext() {
+GameCore::Cache::Context::Instance * Instance::CreateCacheContext() {
     /* XP2 assembly
     0x2d76a50: push   rbp
     0x2d76a51: push   r14
@@ -1506,7 +1618,7 @@ GameCore::Cache::Context::Instance * XP2Context::CreateCacheContext() {
 }
 
 // XP2 pending 0x2d76ad0
-::Types::GUID XP2Context::GetDLLGUID() const {
+::Types::GUID Instance::GetDLLGUID() const {
     /* XP2 assembly
     0x2d76ad0: mov    rcx,QWORD PTR [rip+0xd94329]        # 3b0ae00 <GameCore::XP2::Context::CIV6_DLL_GUID-0xf5858>
     0x2d76ad7: mov    rax,QWORD PTR [rcx]
@@ -1517,7 +1629,7 @@ GameCore::Cache::Context::Instance * XP2Context::CreateCacheContext() {
 }
 
 // XP2 pending 0x2d76ae0
-const char * XP2Context::GetDLLVersion() const {
+const char * Instance::GetDLLVersion() const {
     /* XP2 assembly
     0x2d76ae0: mov    rax,QWORD PTR [rip+0xd9ecd1]        # 3b157b8 <GameCore::XP2::Context::CIV6_DLL_VERSION-0xeaeb0>
     0x2d76ae7: mov    rax,QWORD PTR [rax]
@@ -1527,7 +1639,7 @@ const char * XP2Context::GetDLLVersion() const {
 }
 
 // XP2 pending 0x2d76af0
-void XP2Context::GetSerializationVersion(unsigned int * puiMajor, unsigned int * puiMinor, const char ** ppszExtended) const {
+void Instance::GetSerializationVersion(unsigned int * puiMajor, unsigned int * puiMinor, const char ** ppszExtended) const {
     /* XP2 assembly
     0x2d76af0: test   rsi,rsi
     0x2d76af3: je     2d76b00
@@ -1550,7 +1662,7 @@ void XP2Context::GetSerializationVersion(unsigned int * puiMajor, unsigned int *
 }
 
 // XP2 pending 0x2d76b50
-void XP2Context::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2d76b50: push   rbx
     0x2d76b51: mov    rbx,rdi
@@ -1562,12 +1674,12 @@ void XP2Context::Destruct() {
     ::xp2::unimplemented(0x2d76b50);
 }
 
-} // namespace c6::components
+} // namespace GameCore::XP2::Context
 
-namespace c6::components {
+namespace GameCore::XP2::Game {
 
 // XP2 pending 0x2d787c0
-void XP2Game::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2d787c0: push   rbx
     0x2d787c1: mov    rbx,rdi
@@ -1579,12 +1691,12 @@ void XP2Game::Destruct() {
     ::xp2::unimplemented(0x2d787c0);
 }
 
-} // namespace c6::components
+} // namespace GameCore::XP2::Game
 
-namespace c6::components {
+namespace GameCore::XP2::Map {
 
 // XP2 pending 0x2d7b7c0
-void XP2Map::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2d7b7c0: push   rbx
     0x2d7b7c1: mov    rbx,rdi
@@ -1596,4 +1708,4 @@ void XP2Map::Destruct() {
     ::xp2::unimplemented(0x2d7b7c0);
 }
 
-} // namespace c6::components
+} // namespace GameCore::XP2::Map

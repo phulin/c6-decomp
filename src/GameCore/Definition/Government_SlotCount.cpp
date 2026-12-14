@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Government_SlotCount.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Government_SlotCount::SetGovernmentSlotType(const char* governmentSlotType)
 // Linux XP2 RVA 0x21fb1a0
 void Government_SlotCount::SetGovernmentType(const char* governmentType) {
     m_GovernmentType = governmentType ? governmentType : "";
-    m_GovernmentTypeHash = governmentType ? c6::initialization::MakeHash(governmentType) : 0;
+    m_GovernmentTypeHash = governmentType ? GameCore::Utilities::MakeHash(governmentType) : 0;
 }
 
 // Linux XP2 RVA 0x2236570

@@ -11,20 +11,24 @@
 #include <cstring>
 #include <stdexcept>
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 namespace {
 Int Fixed(Int n) { return Int(Id(n) << 8); }
 Int Multiply(Int a, Int b) { return Int(Id(a) * Id(b)); }
 Int Negate(Int n) { return Int(0u - Id(n)); }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2365e90
 DiplomacyBaseEffect::DiplomacyBaseEffect() = default;
 
 // Linux XP2 RVA 0x2365ee0
-bool DiplomacyBaseEffect::Initialize(DiplomacyEffectContext& game, const modifiers::Object& source,
-                                     const modifiers::SimpleModifierDefinition& definition,
-                                     const DiplomacyArguments& args) {
+bool DiplomacyBaseEffect::Initialize(Simulation::Diplomacy::DiplomacyEffectContext& game, const Simulation::Modifiers::Object& source,
+                                     const GameEffects::SimpleModifierDefinition& definition,
+                                     const Simulation::Diplomacy::DiplomacyArguments& args) {
     context = &game;
     auto* player = source ? game.player(source) : nullptr;
     if (!player) return false;
@@ -32,67 +36,67 @@ bool DiplomacyBaseEffect::Initialize(DiplomacyEffectContext& game, const modifie
     score_visibility = args.score_visibility >> 8;
     reason_visibility = args.reason_visibility >> 8;
     initial_value = args.initial_value >> 8;
-    max_value = args.max_value.value_or(Fixed(initial_value)) >> 8;
+    max_value = args.max_value.value_or(Simulation::Diplomacy::Fixed(initial_value)) >> 8;
     increment_turns = args.increment_turns >> 8;
     increment_value = args.increment_value >> 8;
-    if (Multiply(Int(Id(max_value) - Id(initial_value)), increment_value) < 0)
-        increment_value = Negate(increment_value);
+    if (Simulation::Diplomacy::Multiply(Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(max_value) - Simulation::Diplomacy::Id(initial_value)), increment_value) < 0)
+        increment_value = Simulation::Diplomacy::Negate(increment_value);
     reduction_turns = args.reduction_turns >> 8;
     reduction_value = args.reduction_value >> 8;
-    if (Multiply(max_value, reduction_value) > 0) reduction_value = Negate(reduction_value);
+    if (Simulation::Diplomacy::Multiply(max_value, reduction_value) > 0) reduction_value = Simulation::Diplomacy::Negate(reduction_value);
     accumulates = args.accumulates;
     update_while_dead = args.update_while_dead;
     return DiplomacyBaseEffect_Initialize(definition, args);
 }
 
 // Linux XP2 RVA 0x2366280
-bool DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize(const modifiers::SimpleModifierDefinition&,
-                                                         const DiplomacyArguments&) { return true; }
+bool DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize(const GameEffects::SimpleModifierDefinition&,
+                                                         const Simulation::Diplomacy::DiplomacyArguments&) { return true; }
 
 // Linux XP2 RVA 0x2366290
-void DiplomacyBaseEffect::BeforeUpdate(Int id) { modifier = id; }
+void DiplomacyBaseEffect::BeforeUpdate(Simulation::Diplomacy::Int id) { modifier = id; }
 
 // Linux XP2 RVA 0x23662a0
-void DiplomacyBaseEffect::AfterUpdate(Int) {}
+void DiplomacyBaseEffect::AfterUpdate(Simulation::Diplomacy::Int) {}
 
 // Linux XP2 RVA 0x2423570
-PlayerDiplomacy& DiplomacyBaseEffect::GetOwner() const { return *owner; }
+GameCore::Player::Diplomacy& DiplomacyBaseEffect::GetOwner() const { return *owner; }
 
 // Linux XP2 RVA 0x23667f0
-modifiers::ModifierSystem* DiplomacyBaseEffect::GetGameEffects() const { return context ? context->effects : nullptr; }
+GameEffects::ModifierSystem* DiplomacyBaseEffect::GetGameEffects() const { return context ? context->effects : nullptr; }
 
 // Linux XP2 RVA 0x24236f0
-void DiplomacyBaseEffect::SetMaxValue(Int value) { max_value = value; }
+void DiplomacyBaseEffect::SetMaxValue(Simulation::Diplomacy::Int value) { max_value = value; }
 
 // Linux XP2 RVA 0x24239d0
-Int DiplomacyBaseEffect::GetMaxValue() const { return max_value; }
+Simulation::Diplomacy::Int DiplomacyBaseEffect::GetMaxValue() const { return max_value; }
 
 // Linux XP2 RVA 0x2423700
-void DiplomacyBaseEffect::SetInitialValue(Int value) { initial_value = value; }
+void DiplomacyBaseEffect::SetInitialValue(Simulation::Diplomacy::Int value) { initial_value = value; }
 
 // Linux XP2 RVA 0x2423710
-void DiplomacyBaseEffect::SetIncrementValue(Int value) { increment_value = value; }
+void DiplomacyBaseEffect::SetIncrementValue(Simulation::Diplomacy::Int value) { increment_value = value; }
 
 // Linux XP2 RVA 0x2423720
-void DiplomacyBaseEffect::SetIncrementTurns(Int value) { increment_turns = value; }
+void DiplomacyBaseEffect::SetIncrementTurns(Simulation::Diplomacy::Int value) { increment_turns = value; }
 
 // Linux XP2 RVA 0x235f5b0
-void DiplomacyBaseEffect::SetModifierValue(Int value) { override_value = value; }
+void DiplomacyBaseEffect::SetModifierValue(Simulation::Diplomacy::Int value) { override_value = value; }
 
 // Linux XP2 RVA 0x235f7d0
-Int DiplomacyBaseEffect::GetCurrentValue(Int other) const {
-    return GetOwner().GetBlackboard().GetDiplomaticModifierFrom(other, -1, Id(modifier)) >> 8;
+Simulation::Diplomacy::Int DiplomacyBaseEffect::GetCurrentValue(Simulation::Diplomacy::Int other) const {
+    return GetOwner().GetBlackboard().GetDiplomaticModifierFrom(other, -1, Simulation::Diplomacy::Id(modifier)) >> 8;
 }
 
 // Linux XP2 RVA 0x2366500
-void DiplomacyBaseEffect::AccumulateExtraValue(Int amount, Int other) {
-    override_value = Int(Id(GetCurrentValue(other)) + Id(amount));
-    if (Multiply(*override_value, increment_value) < 0) increment_value = Negate(increment_value);
-    if (Multiply(*override_value, reduction_value) > 0) reduction_value = Negate(reduction_value);
+void DiplomacyBaseEffect::AccumulateExtraValue(Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int other) {
+    override_value = Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(GetCurrentValue(other)) + Simulation::Diplomacy::Id(amount));
+    if (Simulation::Diplomacy::Multiply(*override_value, increment_value) < 0) increment_value = Simulation::Diplomacy::Negate(increment_value);
+    if (Simulation::Diplomacy::Multiply(*override_value, reduction_value) > 0) reduction_value = Simulation::Diplomacy::Negate(reduction_value);
 }
 
 // Linux XP2 RVA 0x23662b0
-bool DiplomacyBaseEffect::Apply(const modifiers::Object& subject, Int id) {
+bool DiplomacyBaseEffect::Apply(const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id) {
     auto* player = context->player(subject);
     if (!player) return false;
     if (!player->manager->players.at(player->player).alive && !update_while_dead) return true;
@@ -100,7 +104,7 @@ bool DiplomacyBaseEffect::Apply(const modifiers::Object& subject, Int id) {
 }
 
 // Linux XP2 RVA 0x2366320
-bool DiplomacyBaseEffect::Remove(const modifiers::Object& subject, Int id) {
+bool DiplomacyBaseEffect::Remove(const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id) {
     auto* player = context->player(subject);
     if (!player) return false;
     if (!player->manager->players.at(player->player).alive && !update_while_dead) return true;
@@ -108,15 +112,15 @@ bool DiplomacyBaseEffect::Remove(const modifiers::Object& subject, Int id) {
 }
 
 // Linux XP2 RVA 0x2366390
-bool DiplomacyBaseEffect::Apply(Int other, Int id) {
+bool DiplomacyBaseEffect::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     // The accumulating path adds the current value here and again in the callee.
     if (accumulates && !override_value)
-        AccumulateExtraValue(Int(Id(initial_value) + Id(GetCurrentValue(other))), other);
-    const Int start = override_value.value_or(initial_value);
-    const Int limit = override_value.value_or(max_value);
+        AccumulateExtraValue(Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(initial_value) + Simulation::Diplomacy::Id(GetCurrentValue(other))), other);
+    const Simulation::Diplomacy::Int start = override_value.value_or(initial_value);
+    const Simulation::Diplomacy::Int limit = override_value.value_or(max_value);
     if (start != GetCurrentValue(other))
-        GetOwner().EditBlackboard().Activate(other, Id(id), Fixed(start), Fixed(limit), Fixed(increment_value),
-                                             increment_turns, reduction_turns, Fixed(reduction_value),
+        GetOwner().EditBlackboard().Activate(other, Simulation::Diplomacy::Id(id), Simulation::Diplomacy::Fixed(start), Simulation::Diplomacy::Fixed(limit), Simulation::Diplomacy::Fixed(increment_value),
+                                             increment_turns, reduction_turns, Simulation::Diplomacy::Fixed(reduction_value),
                                              Description(), score_visibility);
     if (accumulates) Remove(other, id);
     override_value.reset();
@@ -124,24 +128,24 @@ bool DiplomacyBaseEffect::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x2366540
-bool DiplomacyBaseEffect::Remove(Int other, Int id) {
-    GetOwner().EditBlackboard().Deactivate(other, Id(id));
+bool DiplomacyBaseEffect::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    GetOwner().EditBlackboard().Deactivate(other, Simulation::Diplomacy::Id(id));
     return true;
 }
 
 // Linux XP2 RVA 0x2366700
-bool DiplomacyBaseEffect::GetMetaDataValue(std::string_view key, const modifiers::Object& subject,
-                                          Int id, Int& out_q8) const {
+bool DiplomacyBaseEffect::GetMetaDataValue(std::string_view key, const Simulation::Modifiers::Object& subject,
+                                          Simulation::Diplomacy::Int id, Simulation::Diplomacy::Int& out_q8) const {
     if (!subject || key != "DiplomaticValue") return false;
     const auto* player = context->player(subject);
     if (!player) return false;
     const auto& board = GetOwner().GetBlackboard();
-    out_q8 = Fixed(board.GetDiplomaticModifierFrom(player->player, score_visibility, Id(id)) >> 8);
+    out_q8 = Simulation::Diplomacy::Fixed(board.GetDiplomaticModifierFrom(player->player, score_visibility, Simulation::Diplomacy::Id(id)) >> 8);
     return true;
 }
 
 // Linux XP2 RVA 0x23667e0
-bool DiplomacyBaseEffect::GetMetaDataValue(std::string_view, const modifiers::Object&, Int, std::string&) const {
+bool DiplomacyBaseEffect::GetMetaDataValue(std::string_view, const Simulation::Modifiers::Object&, Simulation::Diplomacy::Int, std::string&) const {
     return false;
 }
 
@@ -149,12 +153,12 @@ bool DiplomacyBaseEffect::GetMetaDataValue(std::string_view, const modifiers::Ob
 DiplomacySimpleEffect::DiplomacySimpleEffect() = default;
 
 // Linux XP2 RVA 0x2367d90
-bool DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize(const modifiers::SimpleModifierDefinition& definition,
-                                                         const DiplomacyArguments& args) {
+bool DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize(const GameEffects::SimpleModifierDefinition& definition,
+                                                         const Simulation::Diplomacy::DiplomacyArguments& args) {
     diplomacy_key = args.diplomacy_key;
     throttle = args.message_throttle >> 8;
     threshold = args.message_threshold >> 8;
-    reason = initialization::MakeHash(definition.GetId().c_str());
+    reason = GameCore::Utilities::MakeHash(definition.GetId().c_str());
     statement_key = args.statement_key;
     hidden_agenda = args.hidden_agenda;
     description = args.description;
@@ -163,36 +167,36 @@ bool DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize(const modifiers::Simp
 }
 
 // Linux XP2 RVA 0x2368030
-bool DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize(const DiplomacyArguments&) { return true; }
+bool DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments&) { return true; }
 
 // Linux XP2 RVA 0x2368040
-void DiplomacySimpleEffect::AttachModifier(Int) {}
+void DiplomacySimpleEffect::AttachModifier(Simulation::Diplomacy::Int) {}
 
 // Linux XP2 RVA 0x2368050
-void DiplomacySimpleEffect::DetachModifier(Int) {}
+void DiplomacySimpleEffect::DetachModifier(Simulation::Diplomacy::Int) {}
 
 // Linux XP2 RVA 0x24237f0
-Int DiplomacySimpleEffect::GetMessageThrottleTurns() const { return throttle; }
+Simulation::Diplomacy::Int DiplomacySimpleEffect::GetMessageThrottleTurns() const { return throttle; }
 
 // Linux XP2 RVA 0x2368060
-bool DiplomacySimpleEffect::CanSendStatement(Int other, Int id) const {
+bool DiplomacySimpleEffect::CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const {
     const auto& sender = GetOwner();
-    const Id last = sender.GetBlackboard().GetUnsigned(Id(id), message_sent_turn, other);
+    const Simulation::Diplomacy::Id last = sender.GetBlackboard().GetUnsigned(Simulation::Diplomacy::Id(id), message_sent_turn, other);
     const auto& participant = sender.manager->players.at(sender.player);
     if (!participant.ai || !participant.alive || !sender.HasMet(other, context->relations)) return false;
-    if (last && Int(Id(context->turn) - last) <= throttle) return false;
-    const Int value = GetCurrentValue(other);
+    if (last && Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(context->turn) - last) <= throttle) return false;
+    const Simulation::Diplomacy::Int value = GetCurrentValue(other);
     return (threshold >= 0 && value > threshold) || (threshold <= 0 && value < threshold);
 }
 
 // Linux XP2 RVA 0x235f5c0
-bool DiplomacySimpleEffect::Apply(Int other, Int id) {
-    const Int turn = context->turn;
-    const Int previous = GetCurrentValue(other);
+bool DiplomacySimpleEffect::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int turn = context->turn;
+    const Simulation::Diplomacy::Int previous = GetCurrentValue(other);
     DiplomacyBaseEffect::Apply(other, id);
     if (!CanSendStatement(other, id) || context->unserializing || context->generating ||
         (statement_key.empty() && diplomacy_key.empty())) return true;
-    const Int current = GetCurrentValue(other);
+    const Simulation::Diplomacy::Int current = GetCurrentValue(other);
     if (previous == current) return true;
     auto& sender = GetOwner();
     if (current >= 0 && current > previous) {
@@ -200,17 +204,17 @@ bool DiplomacySimpleEffect::Apply(Int other, Int id) {
     } else if (current < 0 && current < previous) {
         if (!statement_key.empty()) sender.SendWarningTo(other, reason, hidden_agenda);
         else {
-            const Id warning = initialization::MakeHash(diplomacy_key.c_str());
+            const Simulation::Diplomacy::Id warning = GameCore::Utilities::MakeHash(diplomacy_key.c_str());
             if (sender.HasFavorFor(warning))
-                sender.manager->RequestSession(Warning::Create(warning, sender.player, other, nullptr));
+                sender.manager->RequestSession(GameCore::Diplomacy::Statement::Warning::Create(warning, sender.player, other, nullptr));
         }
     }
-    sender.EditBlackboard().SetUnsigned(Id(id), message_sent_turn, other, Id(turn));
+    sender.EditBlackboard().SetUnsigned(Simulation::Diplomacy::Id(id), message_sent_turn, other, Simulation::Diplomacy::Id(turn));
     return true;
 }
 
 // Linux XP2 RVA 0x235fda0
-bool DiplomacySimpleEffect::Remove(Int other, Int id) {
+bool DiplomacySimpleEffect::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacyBaseEffect::Remove(other, id);
     return true;
 }
@@ -218,14 +222,14 @@ bool DiplomacySimpleEffect::Remove(Int other, Int id) {
 // Linux XP2 RVA 0x2368150
 bool DiplomacySimpleEffect::SupportsRemove() const { return false; }
 
-modifiers::Effect DiplomacySimpleEffect::Bind() {
+Simulation::Modifiers::Effect DiplomacySimpleEffect::Bind() {
     return {
-        [this](Int id) { AttachModifier(id); },
-        [this](Int id) { DetachModifier(id); },
-        [this](Int id) { BeforeUpdate(id); },
-        [this](Int id) { AfterUpdate(id); },
-        [this](const modifiers::Object& subject, Int id) { return Apply(subject, id); },
-        [this](const modifiers::Object& subject, Int id) { return Remove(subject, id); }
+        [this](Simulation::Diplomacy::Int id) { AttachModifier(id); },
+        [this](Simulation::Diplomacy::Int id) { DetachModifier(id); },
+        [this](Simulation::Diplomacy::Int id) { BeforeUpdate(id); },
+        [this](Simulation::Diplomacy::Int id) { AfterUpdate(id); },
+        [this](const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id) { return Apply(subject, id); },
+        [this](const Simulation::Modifiers::Object& subject, Simulation::Diplomacy::Int id) { return Remove(subject, id); }
     };
 }
 
@@ -233,16 +237,16 @@ modifiers::Effect DiplomacySimpleEffect::Bind() {
 DiplomacyBrokenPromise::DiplomacyBrokenPromise() = default;
 
 // Linux XP2 RVA 0x2366820
-bool DiplomacyBrokenPromise::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyBrokenPromise::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_transgression.value_or(-6 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23668b0
-bool DiplomacyBrokenPromise::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetBlackboard().GetBrokenPromisesOn(other);
+bool DiplomacyBrokenPromise::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetBlackboard().GetBrokenPromisesOn(other);
     if (count > 0) {
-        AccumulateExtraValue(Multiply(count, amount), other);
+        AccumulateExtraValue(Simulation::Diplomacy::Multiply(count, amount), other);
         GetOwner().EditBlackboard().ResetBrokenPromisesOn(other);
         DiplomacySimpleEffect::Apply(other, id);
         Remove(other, id);
@@ -251,7 +255,7 @@ bool DiplomacyBrokenPromise::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x2366970
-bool DiplomacyBrokenPromise::Remove(Int other, Int id) {
+bool DiplomacyBrokenPromise::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
@@ -263,16 +267,16 @@ bool DiplomacyBrokenPromise::SupportsRemove() const { return false; }
 DiplomacyKeptPromise::DiplomacyKeptPromise() = default;
 
 // Linux XP2 RVA 0x2367370
-bool DiplomacyKeptPromise::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyKeptPromise::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_kept_promise.value_or(4 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2367400
-bool DiplomacyKeptPromise::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetBlackboard().GetKeptPromisesOn(other);
+bool DiplomacyKeptPromise::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetBlackboard().GetKeptPromisesOn(other);
     if (count > 0) {
-        AccumulateExtraValue(Multiply(count, amount), other);
+        AccumulateExtraValue(Simulation::Diplomacy::Multiply(count, amount), other);
         GetOwner().EditBlackboard().ChangeKeptPromisesOn(other, -count);
         DiplomacySimpleEffect::Apply(other, id);
         DiplomacySimpleEffect::Remove(other, id);
@@ -281,7 +285,7 @@ bool DiplomacyKeptPromise::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23674c0
-bool DiplomacyKeptPromise::Remove(Int, Int) { return true; }
+bool DiplomacyKeptPromise::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x23674d0
 bool DiplomacyKeptPromise::SupportsRemove() const { return false; }
@@ -290,16 +294,16 @@ bool DiplomacyKeptPromise::SupportsRemove() const { return false; }
 DiplomacyNoPromise::DiplomacyNoPromise() = default;
 
 // Linux XP2 RVA 0x2367550
-bool DiplomacyNoPromise::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyNoPromise::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_transgression.value_or(-3 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23675e0
-bool DiplomacyNoPromise::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetBlackboard().GetNoPromisesOn(other);
+bool DiplomacyNoPromise::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetBlackboard().GetNoPromisesOn(other);
     if (count > 0) {
-        AccumulateExtraValue(Multiply(count, amount), other);
+        AccumulateExtraValue(Simulation::Diplomacy::Multiply(count, amount), other);
         GetOwner().EditBlackboard().ChangeNoPromisesOn(other, -count);
         DiplomacySimpleEffect::Apply(other, id);
         DiplomacySimpleEffect::Remove(other, id);
@@ -308,7 +312,7 @@ bool DiplomacyNoPromise::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23676a0
-bool DiplomacyNoPromise::Remove(Int, Int) { return true; }
+bool DiplomacyNoPromise::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x23676b0
 bool DiplomacyNoPromise::SupportsRemove() const { return false; }
@@ -317,16 +321,16 @@ bool DiplomacyNoPromise::SupportsRemove() const { return false; }
 DiplomacyBrokenPledge::DiplomacyBrokenPledge() = default;
 
 // Linux XP2 RVA 0x23ac790
-bool DiplomacyBrokenPledge::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyBrokenPledge::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_transgression.value_or(-6 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23ac820
-bool DiplomacyBrokenPledge::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetBlackboard().GetBrokenPledgesOn(other);
+bool DiplomacyBrokenPledge::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetBlackboard().GetBrokenPledgesOn(other);
     if (count > 0) {
-        AccumulateExtraValue(Multiply(count, amount), other);
+        AccumulateExtraValue(Simulation::Diplomacy::Multiply(count, amount), other);
         GetOwner().EditBlackboard().ResetBrokenPledgesOn(other);
         DiplomacySimpleEffect::Apply(other, id);
         Remove(other, id);
@@ -335,7 +339,7 @@ bool DiplomacyBrokenPledge::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23ac8e0
-bool DiplomacyBrokenPledge::Remove(Int other, Int id) {
+bool DiplomacyBrokenPledge::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
@@ -347,16 +351,16 @@ bool DiplomacyBrokenPledge::SupportsRemove() const { return false; }
 DiplomacyKeptPledge::DiplomacyKeptPledge() = default;
 
 // Linux XP2 RVA 0x23ac970
-bool DiplomacyKeptPledge::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyKeptPledge::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_kept_pledge.value_or(4 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23aca00
-bool DiplomacyKeptPledge::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetBlackboard().GetKeptPledgesOn(other);
+bool DiplomacyKeptPledge::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetBlackboard().GetKeptPledgesOn(other);
     if (count > 0) {
-        AccumulateExtraValue(Multiply(count, amount), other);
+        AccumulateExtraValue(Simulation::Diplomacy::Multiply(count, amount), other);
         GetOwner().EditBlackboard().ChangeKeptPledgesOn(other, -count);
         DiplomacySimpleEffect::Apply(other, id);
         DiplomacySimpleEffect::Remove(other, id);
@@ -365,7 +369,7 @@ bool DiplomacyKeptPledge::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23acac0
-bool DiplomacyKeptPledge::Remove(Int, Int) { return true; }
+bool DiplomacyKeptPledge::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x23acad0
 bool DiplomacyKeptPledge::SupportsRemove() const { return false; }
@@ -374,16 +378,16 @@ bool DiplomacyKeptPledge::SupportsRemove() const { return false; }
 DiplomacyNoPledge::DiplomacyNoPledge() = default;
 
 // Linux XP2 RVA 0x23acb50
-bool DiplomacyNoPledge::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyNoPledge::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_transgression.value_or(-3 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23acbe0
-bool DiplomacyNoPledge::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetBlackboard().GetNoPledgesOn(other);
+bool DiplomacyNoPledge::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetBlackboard().GetNoPledgesOn(other);
     if (count > 0) {
-        AccumulateExtraValue(Multiply(count, amount), other);
+        AccumulateExtraValue(Simulation::Diplomacy::Multiply(count, amount), other);
         GetOwner().EditBlackboard().ChangeNoPledgesOn(other, -count);
         DiplomacySimpleEffect::Apply(other, id);
         DiplomacySimpleEffect::Remove(other, id);
@@ -392,10 +396,14 @@ bool DiplomacyNoPledge::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23acca0
-bool DiplomacyNoPledge::Remove(Int, Int) { return true; }
+bool DiplomacyNoPledge::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x23accb0
 bool DiplomacyNoPledge::SupportsRemove() const { return false; }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::Diplomacy {
 
 namespace {
 constexpr Id archaeology = 0x1347b09f, espionage = 0xc298a89c, settled_cities = 0xfadf5055;
@@ -415,35 +423,39 @@ bool CanReportIncursion(const Effect& effect, Int other, Int id, bool skip_start
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24dbf90
 DiplomacyArchaeology::DiplomacyArchaeology() = default;
 
 // Linux XP2 RVA 0x2365c00
-bool DiplomacyArchaeology::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyArchaeology::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_transgression.value_or(-5 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2365c90
-bool DiplomacyArchaeology::HasNewIncursions(Int other, Id since) const {
-    return GetOwner().GetIncursionsSince(other, archaeology, Int(since)) > 0;
+bool DiplomacyArchaeology::HasNewIncursions(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id since) const {
+    return GetOwner().GetIncursionsSince(other, Simulation::Diplomacy::archaeology, Simulation::Diplomacy::Int(since)) > 0;
 }
 
 // Linux XP2 RVA 0x2365ce0
-bool DiplomacyArchaeology::CanSendStatement(Int other, Int id) const {
-    return CanReportIncursion(*this, other, id, false);
+bool DiplomacyArchaeology::CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const {
+    return Simulation::Diplomacy::CanReportIncursion(*this, other, id, false);
 }
 
 // Linux XP2 RVA 0x2365da0
-bool DiplomacyArchaeology::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetIncursionsSince(other, archaeology, 0);
-    if (count > 0) SetModifierValue(Multiply(count, amount));
+bool DiplomacyArchaeology::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetIncursionsSince(other, Simulation::Diplomacy::archaeology, 0);
+    if (count > 0) SetModifierValue(Simulation::Diplomacy::Multiply(count, amount));
     DiplomacySimpleEffect::Apply(other, id);
     return true;
 }
 
 // Linux XP2 RVA 0x2365e20
-bool DiplomacyArchaeology::Remove(Int, Int) { return true; }
+bool DiplomacyArchaeology::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x2365e30
 bool DiplomacyArchaeology::SupportsRemove() const { return false; }
@@ -452,24 +464,24 @@ bool DiplomacyArchaeology::SupportsRemove() const { return false; }
 DiplomacyEspionage::DiplomacyEspionage() = default;
 
 // Linux XP2 RVA 0x2366c10
-bool DiplomacyEspionage::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyEspionage::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     amount = args.per_transgression.value_or(-5 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2366ca0
-bool DiplomacyEspionage::HasNewIncursions(Int other, Id since) const {
-    return GetOwner().GetIncursionsSince(other, espionage, Int(since)) > 0;
+bool DiplomacyEspionage::HasNewIncursions(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id since) const {
+    return GetOwner().GetIncursionsSince(other, Simulation::Diplomacy::espionage, Simulation::Diplomacy::Int(since)) > 0;
 }
 
 // Linux XP2 RVA 0x2366cf0
-bool DiplomacyEspionage::CanSendStatement(Int other, Int id) const {
-    return CanReportIncursion(*this, other, id, false);
+bool DiplomacyEspionage::CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const {
+    return Simulation::Diplomacy::CanReportIncursion(*this, other, id, false);
 }
 
 // Linux XP2 RVA 0x2366db0
-bool DiplomacyEspionage::Apply(Int other, Int id) {
-    if (GetOwner().GetIncursionsSince(other, espionage, 0) > 0) {
+bool DiplomacyEspionage::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    if (GetOwner().GetIncursionsSince(other, Simulation::Diplomacy::espionage, 0) > 0) {
         AccumulateExtraValue(amount, other);
         DiplomacySimpleEffect::Apply(other, id);
         DiplomacySimpleEffect::Remove(other, id);
@@ -478,7 +490,7 @@ bool DiplomacyEspionage::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x2366e40
-bool DiplomacyEspionage::Remove(Int, Int) { return true; }
+bool DiplomacyEspionage::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x2366e50
 bool DiplomacyEspionage::SupportsRemove() const { return false; }
@@ -487,15 +499,15 @@ bool DiplomacyEspionage::SupportsRemove() const { return false; }
 DiplomacyForceIncursion::DiplomacyForceIncursion() = default;
 
 // Linux XP2 RVA 0x2366ed0
-bool DiplomacyForceIncursion::Apply(Int other, Int id) {
-    const Int low = context->first_threshold_q8(GetOwner().player);
-    const Int high = context->second_threshold_q8(GetOwner().player);
-    const Int value = Fixed(context->regional_strength(GetOwner().player, other));
-    Int score = 0;
-    if (value >= ProductQ8(128, low)) {
+bool DiplomacyForceIncursion::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int low = context->first_threshold_q8(GetOwner().player);
+    const Simulation::Diplomacy::Int high = context->second_threshold_q8(GetOwner().player);
+    const Simulation::Diplomacy::Int value = Simulation::Diplomacy::Fixed(context->regional_strength(GetOwner().player, other));
+    Simulation::Diplomacy::Int score = 0;
+    if (value >= Simulation::Diplomacy::ProductQ8(128, low)) {
         if (value < low) score = -1;
         else if (value < high) score = -2;
-        else score = value < ProductQ8(512, high) ? -3 : -4;
+        else score = value < Simulation::Diplomacy::ProductQ8(512, high) ? -3 : -4;
     }
     SetModifierValue(score);
     DiplomacySimpleEffect::Apply(other, id);
@@ -503,7 +515,7 @@ bool DiplomacyForceIncursion::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x2367030
-bool DiplomacyForceIncursion::Remove(Int other, Int id) {
+bool DiplomacyForceIncursion::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
@@ -515,22 +527,22 @@ bool DiplomacyForceIncursion::SupportsRemove() const { return false; }
 DiplomacyGovernments::DiplomacyGovernments() = default;
 
 // Linux XP2 RVA 0x23670c0
-bool DiplomacyGovernments::Apply(Int other, Int id) {
+bool DiplomacyGovernments::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     const auto& a = context->governments.at(GetOwner().player);
     const auto& b = context->governments.at(other);
-    const Int first = a.policies.current, second = b.policies.current;
-    Int value = 0;
+    const Simulation::Diplomacy::Int first = a.policies.current, second = b.policies.current;
+    Simulation::Diplomacy::Int value = 0;
     if (first != -1 && second != -1) {
         const auto& rules = *context->government_rules;
-        const auto intolerance = [&](const DiplomacyGovernment& side, Int own, Int opposite) {
-            const Int base = rules.governments.at(own).GetOtherGovernmentIntolerance();
-            const Int scaled = ProductQ8(Fixed(base), side.culture.GetOtherGovernmentIntoleranceMultiplier()) >> 8;
-            if (own == opposite) return Id(scaled);
-            return Id(scaled) + Id(side.culture.GetOtherGovernmentIntoleranceModifier(rules, own, opposite));
+        const auto intolerance = [&](const Simulation::Diplomacy::DiplomacyGovernment& side, Simulation::Diplomacy::Int own, Simulation::Diplomacy::Int opposite) {
+            const Simulation::Diplomacy::Int base = rules.governments.at(own).GetOtherGovernmentIntolerance();
+            const Simulation::Diplomacy::Int scaled = Simulation::Diplomacy::ProductQ8(Simulation::Diplomacy::Fixed(base), side.culture.GetOtherGovernmentIntoleranceMultiplier()) >> 8;
+            if (own == opposite) return Simulation::Diplomacy::Id(scaled);
+            return Simulation::Diplomacy::Id(scaled) + Simulation::Diplomacy::Id(side.culture.GetOtherGovernmentIntoleranceModifier(rules, own, opposite));
         };
-        const Id left = intolerance(a, first, second);
-        const Id total = left + intolerance(b, second, first);
-        value = first == second ? Int(0u - total) / 2 : Int(total);
+        const Simulation::Diplomacy::Id left = intolerance(a, first, second);
+        const Simulation::Diplomacy::Id total = left + intolerance(b, second, first);
+        value = first == second ? Simulation::Diplomacy::Int(0u - total) / 2 : Simulation::Diplomacy::Int(total);
     }
     SetModifierValue(value);
     DiplomacySimpleEffect::Apply(other, id);
@@ -538,7 +550,7 @@ bool DiplomacyGovernments::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23672f0
-bool DiplomacyGovernments::Remove(Int other, Int id) {
+bool DiplomacyGovernments::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
@@ -547,18 +559,18 @@ bool DiplomacyGovernments::Remove(Int other, Int id) {
 DiplomacyOneSidedTrades::DiplomacyOneSidedTrades() = default;
 
 // Linux XP2 RVA 0x2367730
-bool DiplomacyOneSidedTrades::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
-    trade_per_point = Id(args.trade_value_per_modifier_point >> 8);
+bool DiplomacyOneSidedTrades::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
+    trade_per_point = Simulation::Diplomacy::Id(args.trade_value_per_modifier_point >> 8);
     return true;
 }
 
 // Linux XP2 RVA 0x23677c0
-bool DiplomacyOneSidedTrades::Apply(Int other, Int id) {
+bool DiplomacyOneSidedTrades::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     const auto& subject = context->relations.player(other);
-    const Int value = subject.GetBlackboard().GetOneSidedTradeValueTo(GetOwner().player);
+    const Simulation::Diplomacy::Int value = subject.GetBlackboard().GetOneSidedTradeValueTo(GetOwner().player);
     if (value > 0 && trade_per_point) {
-        const Int previous = GetOwner().GetBlackboard().GetDiplomaticModifierFrom(other, -1, Id(id)) >> 8;
-        SetModifierValue(std::min(Int(Id(GetMaxValue()) - Id(previous)), Int(Id(value) / trade_per_point)));
+        const Simulation::Diplomacy::Int previous = GetOwner().GetBlackboard().GetDiplomaticModifierFrom(other, -1, Simulation::Diplomacy::Id(id)) >> 8;
+        SetModifierValue(std::min(Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(GetMaxValue()) - Simulation::Diplomacy::Id(previous)), Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(value) / trade_per_point)));
         DiplomacySimpleEffect::Apply(other, id);
         DiplomacySimpleEffect::Remove(other, id);
     }
@@ -566,7 +578,7 @@ bool DiplomacyOneSidedTrades::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23678b0
-bool DiplomacyOneSidedTrades::Remove(Int, Int) { return true; }
+bool DiplomacyOneSidedTrades::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x23678c0
 bool DiplomacyOneSidedTrades::SupportsRemove() const { return false; }
@@ -575,42 +587,46 @@ bool DiplomacyOneSidedTrades::SupportsRemove() const { return false; }
 DiplomacySettledCities::DiplomacySettledCities() = default;
 
 // Linux XP2 RVA 0x2367940
-bool DiplomacySettledCities::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacySettledCities::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     penalty = args.penalty >> 8;
     include_capital = args.include_capital;
-    const Int distance = args.range >> 8;
+    const Simulation::Diplomacy::Int distance = args.range >> 8;
     range = distance < 0 ? -distance : distance;
     return true;
 }
 
 // Linux XP2 RVA 0x2367a50
-bool DiplomacySettledCities::HasNewIncursions(Int other, Id since) const {
-    return GetOwner().GetIncursionsSince(other, settled_cities, Int(since)) > 0;
+bool DiplomacySettledCities::HasNewIncursions(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id since) const {
+    return GetOwner().GetIncursionsSince(other, Simulation::Diplomacy::settled_cities, Simulation::Diplomacy::Int(since)) > 0;
 }
 
 // Linux XP2 RVA 0x2367aa0
-bool DiplomacySettledCities::CanSendStatement(Int other, Int id) const {
-    return CanReportIncursion(*this, other, id, true);
+bool DiplomacySettledCities::CanSendStatement(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) const {
+    return Simulation::Diplomacy::CanReportIncursion(*this, other, id, true);
 }
 
 // Linux XP2 RVA 0x2367b80
-bool DiplomacySettledCities::Apply(Int other, Int id) {
-    const Int count = GetOwner().GetIncursionsSince(other, settled_cities, 0);
-    SetModifierValue(count > 0 ? Multiply(-count, penalty) : 0);
+bool DiplomacySettledCities::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int count = GetOwner().GetIncursionsSince(other, Simulation::Diplomacy::settled_cities, 0);
+    SetModifierValue(count > 0 ? Simulation::Diplomacy::Multiply(-count, penalty) : 0);
     DiplomacySimpleEffect::Apply(other, id);
     return true;
 }
 
 // Linux XP2 RVA 0x2367c00
-bool DiplomacySettledCities::Remove(Int, Int) { return true; }
+bool DiplomacySettledCities::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x2367c10
 bool DiplomacySettledCities::SupportsRemove() const { return false; }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::Diplomacy {
+
 namespace {
 enum class Incident { war, denouncement, friendship, alliance };
 
-Int FadedAmount(const DiplomacyThirdPartyEffects& effect, Int turn) {
+Int FadedAmount(const GameEffects::Effects::DiplomacyThirdPartyEffects& effect, Int turn) {
     const Int age = std::max(0, Int(Id(effect.context->turn) - Id(turn)));
     const Int remaining = effect.turns - std::min(effect.turns, age);
     if (!effect.turns) throw std::domain_error("zero diplomacy incident duration");
@@ -619,7 +635,7 @@ Int FadedAmount(const DiplomacyThirdPartyEffects& effect, Int turn) {
     return (value >> 8) + (value >= 0 && (value & 255));
 }
 
-Int Incidents(const DiplomacyThirdPartyEffects& effect, Int first, Int second, bool friendly, Incident kind) {
+Int Incidents(const GameEffects::Effects::DiplomacyThirdPartyEffects& effect, Int first, Int second, bool friendly, Incident kind) {
     const auto& game = effect.context->relations;
     const auto& observer = game.player(first);
     const auto& subject = game.player(second);
@@ -654,6 +670,10 @@ Int Incidents(const DiplomacyThirdPartyEffects& effect, Int first, Int second, b
 }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24dfed0
 DiplomacyThirdPartyEffects::DiplomacyThirdPartyEffects() = default;
 
@@ -663,13 +683,13 @@ DiplomacyThirdPartyEffects::Type DiplomacyThirdPartyEffects::ConvertTPETNameToEn
         "DeclaredSurpriseWarOnFriend", "DenoucedFriend", "DeclaredFriendshipWithFriend", "AlliedWithFriend",
         "DeclaredSurpriseWarOnEnemy", "DenouncedEnemy", "DeclaredFriendshipWithEnemy", "AlliedWithEnemy"
     };
-    for (Int i = 0; i < 8; ++i)
+    for (Simulation::Diplomacy::Int i = 0; i < 8; ++i)
         if (!std::strcmp(name, names[i])) return Type(i + 1);
     return Type::none;
 }
 
 // Linux XP2 RVA 0x2368280
-bool DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     type = ConvertTPETNameToEnum(args.effect_type.c_str());
     max_magnitude = args.max_effect_magnitude >> 8;
     amount = args.amount_per_incident >> 8;
@@ -678,9 +698,9 @@ bool DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize(const Diplomac
 }
 
 // Linux XP2 RVA 0x2368400
-bool DiplomacyThirdPartyEffects::Apply(Int other, Int id) {
-    const Int first = GetOwner().player;
-    Int value = 0;
+bool DiplomacyThirdPartyEffects::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int first = GetOwner().player;
+    Simulation::Diplomacy::Int value = 0;
     switch (type) {
     case Type::war_friend: value = CalculateDeclaredSurpriseWarOnFriend(first, other); break;
     case Type::denounce_friend: value = CalculateDenoucedFriend(first, other); break;
@@ -698,47 +718,47 @@ bool DiplomacyThirdPartyEffects::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23684f0
-Int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnFriend(Int first, Int second) const {
-    return Incidents(*this, first, second, true, Incident::war);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, true, Simulation::Diplomacy::Incident::war);
 }
 
 // Linux XP2 RVA 0x2368710
-Int DiplomacyThirdPartyEffects::CalculateDenoucedFriend(Int first, Int second) const {
-    return Incidents(*this, first, second, true, Incident::denouncement);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateDenoucedFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, true, Simulation::Diplomacy::Incident::denouncement);
 }
 
 // Linux XP2 RVA 0x23688d0
-Int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithFriend(Int first, Int second) const {
-    return Incidents(*this, first, second, true, Incident::friendship);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, true, Simulation::Diplomacy::Incident::friendship);
 }
 
 // Linux XP2 RVA 0x2368aa0
-Int DiplomacyThirdPartyEffects::CalculateAlliedWithFriend(Int first, Int second) const {
-    return Incidents(*this, first, second, true, Incident::alliance);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateAlliedWithFriend(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, true, Simulation::Diplomacy::Incident::alliance);
 }
 
 // Linux XP2 RVA 0x2368c70
-Int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnEnemy(Int first, Int second) const {
-    return Incidents(*this, first, second, false, Incident::war);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, false, Simulation::Diplomacy::Incident::war);
 }
 
 // Linux XP2 RVA 0x2368e90
-Int DiplomacyThirdPartyEffects::CalculateDenouncedEnemy(Int first, Int second) const {
-    return Incidents(*this, first, second, false, Incident::denouncement);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateDenouncedEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, false, Simulation::Diplomacy::Incident::denouncement);
 }
 
 // Linux XP2 RVA 0x2369050
-Int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithEnemy(Int first, Int second) const {
-    return Incidents(*this, first, second, false, Incident::friendship);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, false, Simulation::Diplomacy::Incident::friendship);
 }
 
 // Linux XP2 RVA 0x2369220
-Int DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy(Int first, Int second) const {
-    return Incidents(*this, first, second, false, Incident::alliance);
+Simulation::Diplomacy::Int DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
+    return Simulation::Diplomacy::Incidents(*this, first, second, false, Simulation::Diplomacy::Incident::alliance);
 }
 
 // Linux XP2 RVA 0x23693f0
-bool DiplomacyThirdPartyEffects::Remove(Int, Int) { return true; }
+bool DiplomacyThirdPartyEffects::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x2369400
 bool DiplomacyThirdPartyEffects::SupportsRemove() const { return false; }
@@ -747,22 +767,22 @@ bool DiplomacyThirdPartyEffects::SupportsRemove() const { return false; }
 DiplomacyRandomEffect::DiplomacyRandomEffect() = default;
 
 // Linux XP2 RVA 0x23acd30
-bool DiplomacyRandomEffect::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyRandomEffect::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     range = args.random_range >> 8;
     difficulty_offset = args.difficulty_offset >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23ace00
-bool DiplomacyRandomEffect::Apply(Int other, Int id) {
-    auto& set = GetOwner().EditBlackboard().GetBool(Id(id), relationship_set, other);
+bool DiplomacyRandomEffect::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    auto& set = GetOwner().EditBlackboard().GetBool(Simulation::Diplomacy::Id(id), relationship_set, other);
     if (!set) {
         set = true;
         const float roll = float(GetOwner().GetBlackboard().GetFirstImpression(other)) * 0.01f;
-        const Int fraction = Int(std::floor(roll * 256.0f));
-        const Int scaled = ProductQ8(fraction, Fixed(2 * range + 1));
-        Int value = Int(Id(scaled) - Id(Fixed(range))) >> 8;
-        if (!GetOwner().manager->players.at(other).ai) value = Int(Id(value) + Id(difficulty_offset));
+        const Simulation::Diplomacy::Int fraction = Simulation::Diplomacy::Int(std::floor(roll * 256.0f));
+        const Simulation::Diplomacy::Int scaled = Simulation::Diplomacy::ProductQ8(fraction, Simulation::Diplomacy::Fixed(2 * range + 1));
+        Simulation::Diplomacy::Int value = Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(scaled) - Simulation::Diplomacy::Id(Simulation::Diplomacy::Fixed(range))) >> 8;
+        if (!GetOwner().manager->players.at(other).ai) value = Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(value) + Simulation::Diplomacy::Id(difficulty_offset));
         SetModifierValue(value);
     }
     DiplomacySimpleEffect::Apply(other, id);
@@ -771,7 +791,7 @@ bool DiplomacyRandomEffect::Apply(Int other, Int id) {
 }
 
 // Linux XP2 RVA 0x23acf30
-bool DiplomacyRandomEffect::Remove(Int, Int) { return true; }
+bool DiplomacyRandomEffect::Remove(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int) { return true; }
 
 // Linux XP2 RVA 0x23acf40
 bool DiplomacyRandomEffect::SupportsRemove() const { return false; }
@@ -780,7 +800,7 @@ bool DiplomacyRandomEffect::SupportsRemove() const { return false; }
 DiplomacyTradeRelations::DiplomacyTradeRelations() = default;
 
 // Linux XP2 RVA 0x23acfc0
-bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     bonus = args.trade_bonus >> 8;
     penalty = args.no_trade_penalty >> 8;
     per_route = args.bonus_per_route;
@@ -789,33 +809,33 @@ bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const DiplomacyAr
 }
 
 // Linux XP2 RVA 0x23ad0f0
-bool DiplomacyTradeRelations::Apply(Int other, Int id) {
+bool DiplomacyTradeRelations::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     const auto& trade = *context->relations.trade;
-    const Int first = GetOwner().player;
-    const Int out = CountOutgoingRoutesTo(trade, first, other);
-    const Int in = CountOutgoingRoutesTo(trade, other, first);
-    Id value = in > 0 ? Id(Multiply(per_route ? in : 1, bonus)) : 0;
+    const Simulation::Diplomacy::Int first = GetOwner().player;
+    const Simulation::Diplomacy::Int out = Simulation::Diplomacy::CountOutgoingRoutesTo(trade, first, other);
+    const Simulation::Diplomacy::Int in = Simulation::Diplomacy::CountOutgoingRoutesTo(trade, other, first);
+    Simulation::Diplomacy::Id value = in > 0 ? Simulation::Diplomacy::Id(Simulation::Diplomacy::Multiply(per_route ? in : 1, bonus)) : 0;
     if (!only_inbound && out > 0 && (per_route || !in))
-        value += Id(Multiply(per_route ? out : 1, bonus));
+        value += Simulation::Diplomacy::Id(Simulation::Diplomacy::Multiply(per_route ? out : 1, bonus));
     const bool waiting = HasTraderWaitingToRenew(other, first);
-    const Int routes = trade.CountOutgoingRoutes(other);
-    if ((only_inbound ? routes > 0 && !in : !out && !in) && !waiting) value -= Id(penalty);
-    SetModifierValue(Int(value));
+    const Simulation::Diplomacy::Int routes = trade.CountOutgoingRoutes(other);
+    if ((only_inbound ? routes > 0 && !in : !out && !in) && !waiting) value -= Simulation::Diplomacy::Id(penalty);
+    SetModifierValue(Simulation::Diplomacy::Int(value));
     DiplomacySimpleEffect::Apply(other, id);
     return true;
 }
 
 // Linux XP2 RVA 0x23ad280
-bool DiplomacyTradeRelations::HasTraderWaitingToRenew(Int first, Int second) const {
+bool DiplomacyTradeRelations::HasTraderWaitingToRenew(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
     const auto* game = context->relations.trade;
-    return game->players.at(first).AnyUnit([&](const trade::Unit& unit) {
+    return game->players.at(first).AnyUnit([&](const GameCore::Unit::Trade& unit) {
         return unit.type_hash == 0xe2be9ece /* UNIT_TRADER */ && !unit.IsOnActiveRoute(game) &&
             unit.GetLastDestinationTradeCity().owner == second;
     });
 }
 
 // Linux XP2 RVA 0x23ad380
-bool DiplomacyTradeRelations::Remove(Int other, Int id) {
+bool DiplomacyTradeRelations::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
@@ -827,22 +847,22 @@ bool DiplomacyTradeRelations::SupportsRemove() const { return false; }
 DiplomacyNewWarmonger::DiplomacyNewWarmonger() = default;
 
 // Linux XP2 RVA 0x23dc190
-bool DiplomacyNewWarmonger::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyNewWarmonger::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     lower_limit = args.lower_limit.value_or(-60 * 256) >> 8;
     percent = args.percent_of_grievances >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23dc260
-bool DiplomacyNewWarmonger::Apply(Int other, Int id) {
-    const Int grievances = GetOwner().GetGrievancesFromPlayer(other, context->relations);
-    SetModifierValue(grievances > 0 ? std::max(lower_limit, Multiply(grievances, percent) / -100) : 0);
+bool DiplomacyNewWarmonger::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int grievances = GetOwner().GetGrievancesFromPlayer(other, context->relations);
+    SetModifierValue(grievances > 0 ? std::max(lower_limit, Simulation::Diplomacy::Multiply(grievances, percent) / -100) : 0);
     DiplomacySimpleEffect::Apply(other, id);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc2e0
-bool DiplomacyNewWarmonger::Remove(Int other, Int id) {
+bool DiplomacyNewWarmonger::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
@@ -854,45 +874,41 @@ bool DiplomacyNewWarmonger::SupportsRemove() const { return false; }
 DiplomacyThirdPartyWarmonger::DiplomacyThirdPartyWarmonger() = default;
 
 // Linux XP2 RVA 0x23dc480
-bool DiplomacyThirdPartyWarmonger::DiplomacySimpleEffect_Initialize(const DiplomacyArguments& args) {
+bool DiplomacyThirdPartyWarmonger::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     lower_limit = args.lower_limit.value_or(-40 * 256) >> 8;
     percent = args.percent_of_grievances_delta >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23dc550
-bool DiplomacyThirdPartyWarmonger::Apply(Int other, Int id) {
-    const Int first = GetOwner().player;
-    const Int ours = GetTotalGrievancesAgainst(first, other);
-    const Int theirs = GetTotalGrievancesAgainst(other, first);
-    const Int delta = Int(Id(ours) - Id(theirs));
-    SetModifierValue(delta < 0 ? std::max(lower_limit, Multiply(delta, percent) / 100) : 0);
+bool DiplomacyThirdPartyWarmonger::Apply(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
+    const Simulation::Diplomacy::Int first = GetOwner().player;
+    const Simulation::Diplomacy::Int ours = GetTotalGrievancesAgainst(first, other);
+    const Simulation::Diplomacy::Int theirs = GetTotalGrievancesAgainst(other, first);
+    const Simulation::Diplomacy::Int delta = Simulation::Diplomacy::Int(Simulation::Diplomacy::Id(ours) - Simulation::Diplomacy::Id(theirs));
+    SetModifierValue(delta < 0 ? std::max(lower_limit, Simulation::Diplomacy::Multiply(delta, percent) / 100) : 0);
     DiplomacySimpleEffect::Apply(other, id);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc600
-Int DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst(Int first, Int second) const {
+Simulation::Diplomacy::Int DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst(Simulation::Diplomacy::Int first, Simulation::Diplomacy::Int second) const {
     const auto& game = context->relations;
-    Id result = 0;
-    for (Int third : GetOwner().alive_majors)
+    Simulation::Diplomacy::Id result = 0;
+    for (Simulation::Diplomacy::Int third : GetOwner().alive_majors)
         if (third != first && third != second)
-            result += Id(game.player(third).GetGrievancesFromPlayer(first, game));
-    return std::max(0, Int(result));
+            result += Simulation::Diplomacy::Id(game.player(third).GetGrievancesFromPlayer(first, game));
+    return std::max(0, Simulation::Diplomacy::Int(result));
 }
 
 // Linux XP2 RVA 0x23dc6a0
-bool DiplomacyThirdPartyWarmonger::Remove(Int other, Int id) {
+bool DiplomacyThirdPartyWarmonger::Remove(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int id) {
     DiplomacySimpleEffect::Remove(other, id);
     return true;
 }
 
 // Linux XP2 RVA 0x23dc6b0
 bool DiplomacyThirdPartyWarmonger::SupportsRemove() const { return false; }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x2365be0
 const char* DiplomacyArchaeology::GetTypeName() { return "EFFECT_DIPLOMACY_ARCHAEOLOGY"; }
@@ -936,10 +952,6 @@ const char * DiplomacyArchaeology::GetEffectNameTextKey(GameCore::PlayerTypes ot
     */
     ::xp2::unimplemented(0x2434040);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // XP2 pending 0x2366580
 void DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -1057,10 +1069,6 @@ void DiplomacyBaseEffect::PushTextArguments(GameEffects::LocalizedString & str, 
     ::xp2::unimplemented(0x2366580);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x23ac770
 const char* DiplomacyBrokenPledge::GetTypeName() { return "EFFECT_DIPLOMACY_BROKEN_PLEDGE"; }
 
@@ -1103,10 +1111,6 @@ const char * DiplomacyBrokenPledge::GetEffectNameTextKey(GameCore::PlayerTypes o
     */
     ::xp2::unimplemented(0x2436b10);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x2366800
 const char* DiplomacyBrokenPromise::GetTypeName() { return "EFFECT_DIPLOMACY_BROKEN_PROMISE"; }
@@ -1151,10 +1155,6 @@ const char * DiplomacyBrokenPromise::GetEffectNameTextKey(GameCore::PlayerTypes 
     ::xp2::unimplemented(0x2434090);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x2366bf0
 const char* DiplomacyEspionage::GetTypeName() { return "EFFECT_DIPLOMACY_ESPIONAGE"; }
 
@@ -1197,10 +1197,6 @@ const char * DiplomacyEspionage::GetEffectNameTextKey(GameCore::PlayerTypes othe
     */
     ::xp2::unimplemented(0x24340f0);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x2366eb0
 const char* DiplomacyForceIncursion::GetTypeName() { return "EFFECT_DIPLOMACY_FORCE_INCURSION"; }
@@ -1245,10 +1241,6 @@ const char * DiplomacyForceIncursion::GetEffectNameTextKey(GameCore::PlayerTypes
     ::xp2::unimplemented(0x2434120);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x23670a0
 const char* DiplomacyGovernments::GetTypeName() { return "EFFECT_DIPLOMACY_GOVERNMENTS"; }
 
@@ -1282,10 +1274,6 @@ void DiplomacyGovernments::PushTextArguments(GameEffects::LocalizedString & str,
     */
     ::xp2::unimplemented(0x2367300);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x23ac950
 const char* DiplomacyKeptPledge::GetTypeName() { return "EFFECT_DIPLOMACY_KEPT_PLEDGE"; }
@@ -1330,10 +1318,6 @@ const char * DiplomacyKeptPledge::GetEffectNameTextKey(GameCore::PlayerTypes oth
     ::xp2::unimplemented(0x2436b40);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x2367350
 const char* DiplomacyKeptPromise::GetTypeName() { return "EFFECT_DIPLOMACY_KEPT_PROMISE"; }
 
@@ -1376,10 +1360,6 @@ const char * DiplomacyKeptPromise::GetEffectNameTextKey(GameCore::PlayerTypes ot
     */
     ::xp2::unimplemented(0x2434180);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x23dc170
 const char* DiplomacyNewWarmonger::GetTypeName() { return "EFFECT_DIPLOMACY_NEW_WARMONGER"; }
@@ -1424,10 +1404,6 @@ const char * DiplomacyNewWarmonger::GetEffectNameTextKey(GameCore::PlayerTypes o
     ::xp2::unimplemented(0x2438a70);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x23acb30
 const char* DiplomacyNoPledge::GetTypeName() { return "EFFECT_DIPLOMACY_NO_PLEDGE"; }
 
@@ -1470,10 +1446,6 @@ const char * DiplomacyNoPledge::GetEffectNameTextKey(GameCore::PlayerTypes other
     */
     ::xp2::unimplemented(0x2436b70);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x2367530
 const char* DiplomacyNoPromise::GetTypeName() { return "EFFECT_DIPLOMACY_NO_PROMISE"; }
@@ -1518,10 +1490,6 @@ const char * DiplomacyNoPromise::GetEffectNameTextKey(GameCore::PlayerTypes othe
     ::xp2::unimplemented(0x24341b0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x2367710
 const char* DiplomacyOneSidedTrades::GetTypeName() { return "EFFECT_DIPLOMACY_ONE_SIDED_TRADES"; }
 
@@ -1565,10 +1533,6 @@ const char * DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes
     ::xp2::unimplemented(0x24341e0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x23acd10
 const char* DiplomacyRandomEffect::GetTypeName() { return "EFFECT_DIPLOMACY_RANDOM"; }
 
@@ -1611,10 +1575,6 @@ const char * DiplomacyRandomEffect::GetEffectNameTextKey(GameCore::PlayerTypes o
     */
     ::xp2::unimplemented(0x2436ba0);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // Linux XP2 RVA 0x2367920
 const char* DiplomacySettledCities::GetTypeName() { return "EFFECT_DIPLOMACY_SETTLED_CITIES"; }
@@ -1683,10 +1643,6 @@ const char * DiplomacySettledCities::GetEffectNameTextKey(GameCore::PlayerTypes 
     ::xp2::unimplemented(0x2434210);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x235f870
 void DiplomacySimpleEffect::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
     /* XP2 assembly
@@ -1748,10 +1704,6 @@ const char * DiplomacySimpleEffect::GetEffectNameTextKey(GameCore::PlayerTypes o
     ::xp2::unimplemented(0x2434150);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x2368240
 const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
     /* XP2 assembly
@@ -1803,10 +1755,6 @@ void DiplomacyThirdPartyEffects::PushTextArguments(GameEffects::LocalizedString 
     ::xp2::unimplemented(0x2369410);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x23dc460
 const char* DiplomacyThirdPartyWarmonger::GetTypeName() { return "EFFECT_DIPLOMACY_THIRD_PARTY_WARMONGER"; }
 
@@ -1850,10 +1798,6 @@ const char * DiplomacyThirdPartyWarmonger::GetEffectNameTextKey(GameCore::Player
     ::xp2::unimplemented(0x2438ad0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // Linux XP2 RVA 0x23acfa0
 const char* DiplomacyTradeRelations::GetTypeName() { return "EFFECT_DIPLOMACY_TRADE_RELATIONS"; }
 
@@ -1869,4 +1813,4 @@ const char * DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes
     ::xp2::unimplemented(0x2436bd0);
 }
 
-} // namespace c6::diplomacy
+} // namespace GameEffects::Effects

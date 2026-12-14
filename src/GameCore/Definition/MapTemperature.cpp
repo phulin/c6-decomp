@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MapTemperature.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void MapTemperature::SetDescription(const char* description) {
 // Linux XP2 RVA 0x2202210
 void MapTemperature::SetMapTemperatureType(const char* mapTemperatureType) {
     m_MapTemperatureType = mapTemperatureType ? mapTemperatureType : "";
-    m_MapTemperatureTypeHash = mapTemperatureType ? c6::initialization::MakeHash(mapTemperatureType) : 0;
+    m_MapTemperatureTypeHash = mapTemperatureType ? GameCore::Utilities::MakeHash(mapTemperatureType) : 0;
 }
 
 // Linux XP2 RVA 0x2202250

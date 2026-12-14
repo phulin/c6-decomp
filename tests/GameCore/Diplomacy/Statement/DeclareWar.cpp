@@ -15,7 +15,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::diplomacy;
+using namespace Simulation::Diplomacy;
 using Reason = WarFailure::Reason;
 
 void check(bool value, const char* description) {
@@ -23,16 +23,16 @@ void check(bool value, const char* description) {
 }
 
 struct Game {
-    c6::Treasury money{0};
-    c6::TreasuryInputs gold;
-    c6::PlayerResources stock{c6::Economic{100}, {}};
-    PlayerDiplomacy p[5];
-    DiplomaticRelations relations{5};
+    GameCore::Player::Treasury money{0};
+    Simulation::TreasuryInputs gold;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    GameCore::Player::Diplomacy p[5];
+    GameCore::Game::DiplomaticRelations relations{5};
     std::array<Int, 5> alive{2, 0, 3, 1, 4};
-    c6::deals::Treaties terms{relations, {}, {}, alive};
-    c6::deals::Context context;
+    Simulation::Deals::Treaties terms{relations, {}, {}, alive};
+    Simulation::Deals::Context context;
     WarContext world{context};
-    Manager sessions;
+    GameCore::Diplomacy::Manager sessions;
 
     Game() {
         context.turn = 20;
@@ -40,7 +40,7 @@ struct Game {
         for (Int id : alive) {
             p[id].player = id;
             relations.players[id] = &p[id];
-            context.players.emplace(id, c6::deals::Player{money, gold, stock});
+            context.players.emplace(id, Simulation::Deals::Player{money, gold, stock});
             sessions.players[id] = {};
         }
         sessions.local_player = 0;
@@ -72,32 +72,32 @@ void JointWarTypes() {
           "notification wrapper");
     world.rules[0x1379da9e] = {7};
     world.rules[0x254de4ea] = {9};
-    check(owner.IsJointWarTypeAllowed(war::holy, 1, 2, world) && actors == std::vector<Int>{0, 1},
+    check(owner.IsJointWarTypeAllowed(War::holy, 1, 2, world) && actors == std::vector<Int>{0, 1},
           "try partner after owner");
     actors.clear();
     check(g.terms.actions == &world &&
-          g.relations.player(1).IsJointWarTypeAllowed(war::holy, 0, 2, world) &&
+          g.relations.player(1).IsJointWarTypeAllowed(War::holy, 0, 2, world) &&
           actors == std::vector<Int>{1}, "treaties bind the live WarContext for direct validation");
     actors.clear();
-    check(!owner.IsJointWarTypeAllowed(war::surprise, 1, 2, world) &&
-          !owner.IsJointWarTypeAllowed(war::joint, 1, 2, world) &&
-          !owner.IsJointWarTypeAllowed(war::holy, -1, 2, world), "unsupported types or invalid partner");
+    check(!owner.IsJointWarTypeAllowed(War::surprise, 1, 2, world) &&
+          !owner.IsJointWarTypeAllowed(War::joint, 1, 2, world) &&
+          !owner.IsJointWarTypeAllowed(War::holy, -1, 2, world), "unsupported types or invalid partner");
     g.context.players.at(2).alive = false;
-    check(!owner.IsJointWarTypeAllowed(war::holy, 1, 2, world), "dead target");
+    check(!owner.IsJointWarTypeAllowed(War::holy, 1, 2, world), "dead target");
     g.context.players.at(2).alive = true;
     g.context.players.at(1).major = false;
-    check(!owner.IsThirdPartyWarTypeAllowed(war::holy, 1, 2, world), "minor partner");
+    check(!owner.IsThirdPartyWarTypeAllowed(War::holy, 1, 2, world), "minor partner");
     g.context.players.at(1).major = true;
     auto& type = g.relations.war_types[g.relations.index(1, 2)];
-    type = Int(war::surprise);
-    check(!owner.IsThirdPartyWarTypeAllowed(war::surprise, 1, 2, world), "surprise disallowed even if current");
-    type = Int(war::emergency);
-    check(owner.IsThirdPartyWarTypeAllowed(war::emergency, 1, 2, world) && actors.empty(),
+    type = Int(War::surprise);
+    check(!owner.IsThirdPartyWarTypeAllowed(War::surprise, 1, 2, world), "surprise disallowed even if current");
+    type = Int(War::emergency);
+    check(owner.IsThirdPartyWarTypeAllowed(War::emergency, 1, 2, world) && actors.empty(),
           "other matching war bypasses cause lookup");
-    check(!owner.IsThirdPartyWarTypeAllowed(war::holy, 1, 2, world) && actors == std::vector<Int>{0},
+    check(!owner.IsThirdPartyWarTypeAllowed(War::holy, 1, 2, world) && actors == std::vector<Int>{0},
           "third-party uses only owner");
     expect_formal = true;
-    check(owner.IsThirdPartyWarTypeAllowed(war::formal, 1, 2, world), "formal third-party exception");
+    check(owner.IsThirdPartyWarTypeAllowed(War::formal, 1, 2, world), "formal third-party exception");
 }
 
 void WarmongerPoints() {
@@ -108,14 +108,14 @@ void WarmongerPoints() {
     w.rules[0x1379da9e].warmonger_percent = 50;
     w.rules[0x236dda8a] = {2};
     w.rules[0x236dda8a].warmonger_percent = 90;
-    check(a.ComputeDOWWarmongerPoints(1, war::formal, w) == 50 &&
-          a.ComputeDOWWarmongerPoints(1, war::joint, w) == 90 &&
-          !a.ComputeDOWWarmongerPoints(1, war::holy, w) && !a.ComputeDOWWarmongerPoints(1, war::pact, w),
+    check(a.ComputeDOWWarmongerPoints(1, War::formal, w) == 50 &&
+          a.ComputeDOWWarmongerPoints(1, War::joint, w) == 90 &&
+          !a.ComputeDOWWarmongerPoints(1, War::holy, w) && !a.ComputeDOWWarmongerPoints(1, War::pact, w),
           "dedicated joint action and missing definitions");
     a.SetMaxWarmongerPercent(65);
-    check(a.ComputeDOWWarmongerPoints(2, war::joint, w) == 65, "cap after lookup");
+    check(a.ComputeDOWWarmongerPoints(2, War::joint, w) == 65, "cap after lookup");
     a.SetMaxWarmongerPercent(-3);
-    check(a.ComputeDOWWarmongerPoints(2, war::emergency, w) == -3, "cap applies to fallback zero");
+    check(a.ComputeDOWWarmongerPoints(2, War::emergency, w) == -3, "cap applies to fallback zero");
     w.reduction_denounced = 30;
     w.reduction_at_war = 75;
     check(a.AdjustAnyWarmongerByFriendship(19, 1, w) == 19, "neutral");
@@ -124,13 +124,13 @@ void WarmongerPoints() {
     g.p[1].ResetDenouncement(0);
     a.denounced_turn[1] = 1;
     check(a.AdjustAnyWarmongerByFriendship(-19, 1, w) == -14, "negative truncation");
-    g.relations.war_types[g.relations.index(0, 1)] = Int(war::formal);
+    g.relations.war_types[g.relations.index(0, 1)] = Int(War::formal);
     check(a.AdjustAnyWarmongerByFriendship(19, 1, w) == 5, "war takes precedence");
 }
 
 void CombatBindings() {
-    struct Health : c6::combat::HealthEffects {
-        using Unit = c6::combat::MeleeUnit;
+    struct Health : Simulation::Combat::HealthEffects {
+        using Unit = Simulation::Combat::MeleeUnit;
         void Kill(Unit&, bool, Int) override {}
         void DamageChanged(const Unit&, Int, Int, Int) override {}
         bool HealOperationAtFront(const Unit&) override { return false; }
@@ -138,19 +138,19 @@ void CombatBindings() {
         void UnitHealed(const Unit&, Int, Int) override {}
     } health;
     Game g;
-    c6::test::ConstructionFixture live;
-    c6::visibility::Manager visibility{live.game};
-    c6::unit_sight::Manager sight{live.grants, live.yields, visibility};
-    c6::movement::Formation formation{};
-    c6::movement::Placement placement{live.map, formation, live.grants.State(0).movement.units, 0, 0};
-    c6::city_range_attack::Manager combat{sight, placement, health, {}, {}, {}};
+    Simulation::Test::ConstructionFixture live;
+    GameCore::Map::Player::Visibility::Manager visibility{live.game};
+    GameCore::Unit::Sight::Manager sight{live.grants, live.yields, visibility};
+    GameCore::Formation::Instance formation{};
+    GameCore::Rules::Players::Shared::Instance placement{live.map, formation, live.grants.State(0).movement.units, 0, 0};
+    Simulation::CityRangeAttack::Manager combat{sight, placement, health, {}, {}, {}};
     g.world.BindCombat(combat);
     live.game.lists.majors = {0, 2, 3};
-    live.config.slots[1].level = c6::initialization::major;
+    live.config.slots[1].level = Simulation::Initialization::major;
     live.processor.players[1].valid = true;
     placement.players[1] = {&live.grants.State(1).movement, true, true};
-    g.relations.war_types[g.relations.index(0, 1)] = Int(war::formal);
-    g.relations.war_types[g.relations.index(3, 1)] = Int(war::formal);
+    g.relations.war_types[g.relations.index(0, 1)] = Int(War::formal);
+    g.relations.war_types[g.relations.index(3, 1)] = Int(War::formal);
     g.relations.SetIsAllied(0, 3, 0, 1);
     g.relations.SetIsAllied(2, 3, 0, 1);
     placement.relations = g.relations;
@@ -173,36 +173,36 @@ void CombatBindings() {
 }
 
 void Statements() {
-    auto empty = DeclareWar::Create(0xeabd49ad);
+    auto empty = GameCore::Diplomacy::Statement::DeclareWar::Create(0xeabd49ad);
     check(empty.from == -1 && empty.to == -1 && empty.session == UINT32_MAX &&
-          empty.initiator == -1 && DeclareWar::IsValid() && !DeclareWar::ActionRequiresResponse() &&
-          DeclareWar::GetActionType() == 0x44001a67, "declaration defaults and notification metadata");
+          empty.initiator == -1 && GameCore::Diplomacy::Statement::DeclareWar::IsValid() && !GameCore::Diplomacy::Statement::DeclareWar::ActionRequiresResponse() &&
+          GameCore::Diplomacy::Statement::DeclareWar::GetActionType() == 0x44001a67, "declaration defaults and notification metadata");
     Game g;
     auto& m = g.sessions;
     m.players[1].ai = true;
-    std::vector<Action> sent;
-    m.broadcast_action = [&](const Action& action, Id flags) {
+    std::vector<GameCore::Diplomacy::Action::Instance> sent;
+    m.broadcast_action = [&](const GameCore::Diplomacy::Action::Instance& action, Id flags) {
         check(flags == 1 && action.flags == 1 && !action.alternate, "declaration action flags");
         sent.push_back(action);
     };
     const std::pair<Id, Id> cases[] = {
-        {0xeabd49ad, war::surprise}, {0x91baad6d, war::formal}, {0xc7cc3e5a, war::holy},
-        {0x919f99e7, war::reconquest}, {0x1b1a5925, war::liberation}, {0x1751f19f, war::protectorate},
-        {0x88f8e160, war::colonial}, {0xe9c1ba7a, war::territorial}, {0x33b505c6, war::golden},
-        {0xe23efec9, war::emergency}, {0x05a47df8, war::retribution}, {0x0701fca9, war::ideological},
-        {0x42922e43, war::surprise}
+        {0xeabd49ad, War::surprise}, {0x91baad6d, War::formal}, {0xc7cc3e5a, War::holy},
+        {0x919f99e7, War::reconquest}, {0x1b1a5925, War::liberation}, {0x1751f19f, War::protectorate},
+        {0x88f8e160, War::colonial}, {0xe9c1ba7a, War::territorial}, {0x33b505c6, War::golden},
+        {0xe23efec9, War::emergency}, {0x05a47df8, War::retribution}, {0x0701fca9, War::ideological},
+        {0x42922e43, War::surprise}
     };
     for (const auto& [type, cause] : cases) {
-        auto statement = DeclareWar::Create(type, 0, 1);
+        auto statement = GameCore::Diplomacy::Statement::DeclareWar::Create(type, 0, 1);
         statement.initiator = 0;
         statement.response = initial;
         check(IsValidStatementType(type) && statement.from == 0 && statement.to == 1 &&
               statement.session == UINT32_MAX, "declaration factory");
-        DeclareWar::Process(statement, nullptr, m, g.world);
+        GameCore::Diplomacy::Statement::DeclareWar::Process(statement, nullptr, m, g.world);
         check(Id(sent.back().parameter) == cause, "statement to war type");
     }
     sent.clear();
-    m.valid = [](const Statement&) { return false; };
+    m.valid = [](const GameCore::Diplomacy::Statement::Instance&) { return false; };
     check(m.RequestSession(0, 1, 0xeabd49ad), "request registered statement");
     m.ValidatePending(0);
     check(m.open.size() == 1, "declaration uses its own validity predicate");
@@ -212,95 +212,95 @@ void Statements() {
     check(session.pending.size() == 1 && session.pending.front().from == 1 &&
           session.pending.front().response == 0 && session.pending.front().subtype == 0xb6fa1284,
           "automatic recipient acknowledgement");
-    m.ProcessAction(0, 1, c6::messages::DiplomacyAction{sent.back()}.fields);
+    m.ProcessAction(0, 1, GameCore::Messages::DiplomacyAction{sent.back()}.fields);
     check(g.relations.IsAtWar(0, 1), "serialized action reaches the treaty state");
     Int reported = 0;
     g.world.report_statement = [&](Id event, const Fields&) { if (event == 0xfc731e25) ++reported; };
     m.ProcessPending();
     check(sent.size() == 1 && reported == 1 && session.pending.empty(), "acknowledgement uses base process");
-    auto reply = DeclareWar::Create(0xeabd49ad, 1, 0);
+    auto reply = GameCore::Diplomacy::Statement::DeclareWar::Create(0xeabd49ad, 1, 0);
     reply.response = initial;
     reply.initiator = 1;
-    DeclareWar::Process(reply, nullptr, m, g.world);
+    GameCore::Diplomacy::Statement::DeclareWar::Process(reply, nullptr, m, g.world);
     check(reported == 2 && sent.size() == 1, "nonlocal initiator does not send action");
 }
 
 void PeaceFactories() {
     constexpr Id type = 0x19a71b70;
-    const auto [key, create] = MakePeace::Register();
+    const auto [key, create] = GameCore::Diplomacy::Statement::MakePeace::Register();
     check(key == type && IsValidStatementType(key) && create(13).type == 13,
           "peace registration supplies the type-only factory");
-    ProposeAction proposal{type};
+    GameCore::Diplomacy::Statement::ProposeAction proposal{type};
     check(proposal.from == -1 && proposal.to == -1 && proposal.session == UINT32_MAX &&
           !proposal.proposed_action && !proposal.second_action && proposal.response == 0,
           "empty base proposal");
-    ProposeAction participants{type, 4, 2};
+    GameCore::Diplomacy::Statement::ProposeAction participants{type, 4, 2};
     check(participants.GetInitiator() == 4 && participants.GetOtherPlayer(4) == 2 &&
           participants.GetOtherPlayer(2) == 4 && participants.GetOtherPlayer(3) == 4 &&
           !participants.proposed_action, "base proposal assigns sender and resolves counterpart");
     participants.SetInitiator(2);
     check(participants.GetInitiator() == 2 && participants.from == 4, "initiator is independent");
-    MakePeace blank{type};
-    auto empty = MakePeace::Create(type);
+    GameCore::Diplomacy::Statement::MakePeace blank{type};
+    auto empty = GameCore::Diplomacy::Statement::MakePeace::Create(type);
     check(!blank.proposed_action && blank.initiator == -1 && !empty.proposed_action &&
           empty.type == type && !CreateStatement(key, 4, 2)->proposed_action,
           "type-only creation leaves action empty, even after generic player setters");
-    MakePeace direct{type, 4, 2};
-    auto peace = MakePeace::Create(4, 2);
-    const auto action = SetWarState::Create(4, 2, war::peace, false);
+    GameCore::Diplomacy::Statement::MakePeace direct{type, 4, 2};
+    auto peace = GameCore::Diplomacy::Statement::MakePeace::Create(4, 2);
+    const auto action = GameCore::Diplomacy::Action::SetWarState::Create(4, 2, War::peace, false);
     check(direct.proposed_action == action && peace.proposed_action == action &&
           peace.session == UINT32_MAX && peace.initiator == 4 && !peace.second_action,
           "direct peace owns original directed action");
-    Manager game;
+    GameCore::Diplomacy::Manager game;
     game.valid = [](const auto&) { return false; };
-    check(ProposeAction::GetActionType(blank) == UINT32_MAX && ProposeAction::IsValid(blank, game) &&
-          ProposeAction::GetActionType(peace) == SetWarState::type && ProposeAction::IsValid(peace, game) &&
-          !ProposeAction::ActionRequiresResponse(peace), "proposal validity delegates to its action");
+    check(GameCore::Diplomacy::Statement::ProposeAction::GetActionType(blank) == UINT32_MAX && GameCore::Diplomacy::Statement::ProposeAction::IsValid(blank, game) &&
+          GameCore::Diplomacy::Statement::ProposeAction::GetActionType(peace) == GameCore::Diplomacy::Action::SetWarState::type && GameCore::Diplomacy::Statement::ProposeAction::IsValid(peace, game) &&
+          !GameCore::Diplomacy::Statement::ProposeAction::ActionRequiresResponse(peace), "proposal validity delegates to its action");
     peace.response = initial;
-    check(ProposeAction::ActionRequiresResponse(peace), "only the initial statement requires a reply");
-    peace.proposed_action = Action{4, 2, 0xc08d3473};
-    check(!ProposeAction::IsValid(peace, game), "other action validity uses supplied predicate");
+    check(GameCore::Diplomacy::Statement::ProposeAction::ActionRequiresResponse(peace), "only the initial statement requires a reply");
+    peace.proposed_action = GameCore::Diplomacy::Action::Instance{4, 2, 0xc08d3473};
+    check(!GameCore::Diplomacy::Statement::ProposeAction::IsValid(peace, game), "other action validity uses supplied predicate");
 }
 
 void PeaceVariants() {
-    auto peace = MakePeace::Create(4, 2);
+    auto peace = GameCore::Diplomacy::Statement::MakePeace::Create(4, 2);
     peace.session = MakeID(4, 2);
     peace.response = initial;
-    Session owner{4, 2};
+    GameCore::Diplomacy::Session::Instance owner{4, 2};
     Fields fields;
-    ProposeAction::ToVariants(peace, fields, &owner);
-    const auto action = c6::messages::DiplomacyAction{*peace.proposed_action}.fields;
+    GameCore::Diplomacy::Statement::ProposeAction::ToVariants(peace, fields, &owner);
+    const auto action = GameCore::Messages::DiplomacyAction{*peace.proposed_action}.fields;
     check(fields.size() == 14 && fields.back() == Fields::value_type{0x88916b23, action} &&
           CreateAction(action) == peace.proposed_action && !CreateAction(ActionFields{{0xecdf8382, 7u}}),
           "ordered embedded map after report metadata and registered action reconstruction");
-    auto copy = MakePeace::Create(peace.type);
-    ProposeAction::FromVariants(copy, fields);
+    auto copy = GameCore::Diplomacy::Statement::MakePeace::Create(peace.type);
+    GameCore::Diplomacy::Statement::ProposeAction::FromVariants(copy, fields);
     check(copy.proposed_action == peace.proposed_action && copy.session == peace.session &&
           copy.response == initial && !copy.second_action, "base proposal decodes primary action");
-    const auto alternate = SetWarState::Create(3, 1, 0, true);
-    const auto second = c6::messages::DiplomacyAction{alternate}.fields;
-    const Id wars[]{war::formal};
+    const auto alternate = GameCore::Diplomacy::Action::SetWarState::Create(3, 1, 0, true);
+    const auto second = GameCore::Messages::DiplomacyAction{alternate}.fields;
+    const Id wars[]{War::formal};
     fields.push_back({0x5540a810, second});
-    MakePeace::FromVariants(copy, fields, wars);
+    GameCore::Diplomacy::Statement::MakePeace::FromVariants(copy, fields, wars);
     check(copy.proposed_action == peace.proposed_action &&
-          copy.second_action == SetWarState::Create(3, 1, war::formal, true),
+          copy.second_action == GameCore::Diplomacy::Action::SetWarState::Create(3, 1, War::formal, true),
           "two distinct input keys and loaded war index");
     Fields duplicate;
-    ProposeAction::ToVariants(copy, duplicate);
+    GameCore::Diplomacy::Statement::ProposeAction::ToVariants(copy, duplicate);
     auto decoded = CreateNoticeStatement(duplicate);
     check(duplicate.size() == 12 && decoded && decoded->proposed_action == copy.second_action &&
           !decoded->second_action, "native second write replaces the first under the same key");
-    MakePeace::FromVariants(*decoded, {{0x88916b23, false}});
+    GameCore::Diplomacy::Statement::MakePeace::FromVariants(*decoded, {{0x88916b23, false}});
     check(decoded->proposed_action == copy.second_action, "wrong field type leaves action intact");
-    MakePeace::FromVariants(*decoded, {{0x88916b23, ActionFields{}}});
+    GameCore::Diplomacy::Statement::MakePeace::FromVariants(*decoded, {{0x88916b23, ActionFields{}}});
     check(decoded->proposed_action == peace.proposed_action, "failed action creation triggers peace fallback");
 
     auto reply = peace.MakeResponse(positive);
     check(!reply.proposed_action && reply.from == 2 && reply.to == 4 && reply.initiator == 4,
           "base response builder reverses endpoints without copying the proposal");
-    const auto payload = c6::messages::DiplomacyStatement{reply}.fields;
-    MakePeace::FromVariants(reply, payload);
-    check(reply.proposed_action == peace.proposed_action && !ProposeAction::ActionRequiresResponse(reply),
+    const auto payload = GameCore::Messages::DiplomacyStatement{reply}.fields;
+    GameCore::Diplomacy::Statement::MakePeace::FromVariants(reply, payload);
+    check(reply.proposed_action == peace.proposed_action && !GameCore::Diplomacy::Statement::ProposeAction::ActionRequiresResponse(reply),
           "reply decode rebuilds action in the initiator's direction");
     check(NoticeSender(payload) == 2 && NoticeSender({}) == -1 &&
           NoticeOtherPlayer(payload, 4) == 2 && NoticeOtherPlayer(payload, 2) == 4 &&
@@ -308,16 +308,16 @@ void PeaceVariants() {
     Game g;
     auto& m = g.sessions;
     auto& player = m.players.at(2);
-    c6::PlayerNotifications records;
+    GameCore::Reporting::Notification::PlayerNotifications records;
     records.records.push_back({.type=0xe661da67, .id=9});
     player.notifications = &records;
     player.notices[9] = {-1, UINT32_MAX};
     player.notice_statements[9] = payload;
-    check(!m.HasPendingNotificationForAction(c6::deals::Agreements::peace, 2, 4), "no reply blocker");
+    check(!m.HasPendingNotificationForAction(GameCore::Diplomacy::Deal::Item::Agreements::peace, 2, 4), "no reply blocker");
     player.notice_statements[9] = fields;
-    check(m.HasPendingNotificationForAction(c6::deals::Agreements::peace, 2, 4),
+    check(m.HasPendingNotificationForAction(GameCore::Diplomacy::Deal::Item::Agreements::peace, 2, 4),
           "typed peace notification resolves its action from the original parameters");
-    m.RemovePendingNotificationsForAction(c6::deals::Agreements::peace, 4, 2);
+    m.RemovePendingNotificationsForAction(GameCore::Diplomacy::Deal::Item::Agreements::peace, 4, 2);
     check(records.Find(9)->dismissed, "removal uses restored proposal metadata");
 }
 
@@ -327,23 +327,23 @@ void PeaceResponses() {
         auto& m = g.sessions;
         m.players[1].ai = true;
         m.valid = [](const auto&) { return false; };
-        auto proposal = MakePeace::Create(0, 1);
+        auto proposal = GameCore::Diplomacy::Statement::MakePeace::Create(0, 1);
         check(m.RequestSession(proposal), "human to external controller");
         m.ValidatePending(0);
         check(m.HasOpenSession(0, 1), "pending proposal validates through its action");
         auto& session = m.open.front();
         proposal = session.pending.front();
         session.pending.clear();
-        std::vector<Action> sent;
-        m.broadcast_action = [&](Action action, Id flags) {
+        std::vector<GameCore::Diplomacy::Action::Instance> sent;
+        m.broadcast_action = [&](GameCore::Diplomacy::Action::Instance action, Id flags) {
             check(flags == 1 && session.pending.empty(), "action before positive reply");
             sent.push_back(action);
         };
-        g.world.peace_response = [&](const Action& a, Int sender) {
+        g.world.peace_response = [&](const GameCore::Diplomacy::Action::Instance& a, Int sender) {
             check(sender == 0 && a == proposal.proposed_action, "external choice receives the proposal");
             return choice;
         };
-        ProposeAction::Process(proposal, &session, m, g.world);
+        GameCore::Diplomacy::Statement::ProposeAction::Process(proposal, &session, m, g.world);
         check(session.pending.size() == 1 && session.pending.front().from == 1 &&
               session.pending.front().response == (choice == 1 ? positive : 0x164480cd) &&
               session.pending.front().subtype == (choice == 1 ? 0x988a4fb4 : 0x6dce22fe) &&
@@ -354,20 +354,20 @@ void PeaceResponses() {
         Game g;
         auto& m = g.sessions;
         m.players[1].ai = true;
-        auto& session = m.open.emplace_back(Session{1, 0});
-        auto s = MakePeace::Create(0, 1);
+        auto& session = m.open.emplace_back(GameCore::Diplomacy::Session::Instance{1, 0});
+        auto s = GameCore::Diplomacy::Statement::MakePeace::Create(0, 1);
         s.initiator = 1;
         s.session = session.id;
         s.response = reply;
-        s.proposed_action = SetWarState::Create(1, 0, war::peace, false);
+        s.proposed_action = GameCore::Diplomacy::Action::SetWarState::Create(1, 0, War::peace, false);
         Int count = 0;
-        m.broadcast_action = [&](Action a, Id flags) {
+        m.broadcast_action = [&](GameCore::Diplomacy::Action::Instance a, Id flags) {
             check(a.from == 1 && a.to == 0 && flags == 3 &&
                   session.pending.size() == Id(reply != positive),
                   "external initiator receives acknowledgement before rejection send, after acceptance send");
             ++count;
         };
-        ProposeAction::Process(s, &session, m, g.world);
+        GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
         check(count == 1 && !s.proposed_action && session.pending.size() == 1 &&
               session.pending.front().response == reply &&
               session.pending.front().subtype == (reply == positive ? 0xc20ef7ff : 0x374a9ab5),
@@ -376,8 +376,8 @@ void PeaceResponses() {
 
     Game g;
     auto& m = g.sessions;
-    auto& session = m.open.emplace_back(Session{0, 1});
-    auto s = MakePeace::Create(1, 0);
+    auto& session = m.open.emplace_back(GameCore::Diplomacy::Session::Instance{0, 1});
+    auto s = GameCore::Diplomacy::Statement::MakePeace::Create(1, 0);
     s.session = session.id;
     s.response = positive;
     Int closes = 0, reports = 0;
@@ -386,69 +386,69 @@ void PeaceResponses() {
         ++closes;
     };
     g.world.report_statement = [&](Id, const Fields&) { ++reports; };
-    m.broadcast_action = [](Action, Id) { throw std::runtime_error("unexpected action"); };
-    ProposeAction::Process(s, &session, m, g.world);
+    m.broadcast_action = [](GameCore::Diplomacy::Action::Instance, Id) { throw std::runtime_error("unexpected action"); };
+    GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
     s.initiator = 0;
-    ProposeAction::Process(s, &session, m, g.world);
+    GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
     s.response = 99;
-    ProposeAction::Process(s, &session, m, g.world);
+    GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
     m.players[1].ai = true;
     s.response = positive;
-    ProposeAction::Process(s, &session, m, g.world);
+    GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
     check(closes == 2 && reports == 2 && s.proposed_action, "initiator and remote human close, others report");
 }
 
 void Actions() {
     Game g;
     auto& m = g.sessions;
-    auto peace = SetWarState::Create(SetWarState::type);
+    auto peace = GameCore::Diplomacy::Action::SetWarState::Create(GameCore::Diplomacy::Action::SetWarState::type);
     check(peace.parameter == -1 && !peace.alternate && peace.from == -1 && peace.to == -1 &&
-          SetWarState::IsValid() && SetWarState::ShowUI(peace), "default action");
-    auto a = SetWarState::Create(0, 1, war::holy, true);
+          GameCore::Diplomacy::Action::SetWarState::IsValid() && GameCore::Diplomacy::Action::SetWarState::ShowUI(peace), "default action");
+    auto a = GameCore::Diplomacy::Action::SetWarState::Create(0, 1, War::holy, true);
     std::vector<Id> keys;
-    check(!SetWarState::TestProcess(a, nullptr) && SetWarState::TestProcess(peace, &keys) &&
-          keys.empty() && SetWarState::TestProcess(a, &keys) &&
+    check(!GameCore::Diplomacy::Action::SetWarState::TestProcess(a, nullptr) && GameCore::Diplomacy::Action::SetWarState::TestProcess(peace, &keys) &&
+          keys.empty() && GameCore::Diplomacy::Action::SetWarState::TestProcess(a, &keys) &&
           keys == std::vector<Id>{0x9e3cae9f, 0x90d3d457}, "war test requires output, peace has no keys");
-    SetWarState::Process(SetWarState::Create(0, 0, war::surprise, false), m, g.world);
-    SetWarState::Process(SetWarState::Create(0, 1, war::holy, false), m, g.world);
+    GameCore::Diplomacy::Action::SetWarState::Process(GameCore::Diplomacy::Action::SetWarState::Create(0, 0, War::surprise, false), m, g.world);
+    GameCore::Diplomacy::Action::SetWarState::Process(GameCore::Diplomacy::Action::SetWarState::Create(0, 1, War::holy, false), m, g.world);
     check(m.open.empty() && !g.relations.IsAtWar(0, 1), "same actor and rejected cause");
-    SetWarState::Process(a, m, g.world);
+    GameCore::Diplomacy::Action::SetWarState::Process(a, m, g.world);
     check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front().type == 0x64022fc2,
           "joint bypass and joint human notice");
     m.open.clear();
     peace.from = 0;
     peace.to = 1;
-    SetWarState::Process(peace, m, g.world);
+    GameCore::Diplomacy::Action::SetWarState::Process(peace, m, g.world);
     check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front().type == 0x19a71b70,
           "human peace proposal deferred");
     peace.flags = 1;
-    SetWarState::Process(peace, m, g.world);
-    check(!SetWarState::ShowUI(peace) && g.relations.IsAtWar(0, 1), "peace refused during minimum");
+    GameCore::Diplomacy::Action::SetWarState::Process(peace, m, g.world);
+    check(!GameCore::Diplomacy::Action::SetWarState::ShowUI(peace) && g.relations.IsAtWar(0, 1), "peace refused during minimum");
     g.context.turn += 10;
     m.players[0].ai = m.players[1].ai = true;
     Int answer = 2, result = -1;
-    g.world.peace_response = [&](const Action& action, Int sender) {
+    g.world.peace_response = [&](const GameCore::Diplomacy::Action::Instance& action, Int sender) {
         check(sender == 0 && action == peace, "external decision arguments");
         return answer;
     };
-    g.world.peace_result = [&](const Action&, Int other, Int reply) {
+    g.world.peace_result = [&](const GameCore::Diplomacy::Action::Instance&, Int other, Int reply) {
         check(other == 1, "response target");
         result = reply;
     };
-    SetWarState::Process(peace, m, g.world);
+    GameCore::Diplomacy::Action::SetWarState::Process(peace, m, g.world);
     check(result == 2 && g.relations.IsAtWar(0, 1), "peace rejected externally");
     answer = 1;
-    SetWarState::Process(peace, m, g.world);
+    GameCore::Diplomacy::Action::SetWarState::Process(peace, m, g.world);
     check(result == 1 && !g.relations.IsAtWar(0, 1), "accepted peace applied");
     m.open.clear();
     m.players[0].ai = m.players[1].ai = false;
-    SetWarState::Process(a, m, g.world);
+    GameCore::Diplomacy::Action::SetWarState::Process(a, m, g.world);
     check(!g.relations.IsAtWar(0, 1) && m.open.empty(), "joint action still checks peace duration");
     g.context.turn += 10;
-    g.terms.send_war_action(0, 1, war::surprise, true);
+    g.terms.send_war_action(0, 1, War::surprise, true);
     check(!g.relations.IsAtWar(0, 1), "human action waits for delivery");
     m.players[0].ai = true;
-    g.terms.send_war_action(0, 1, war::surprise, true);
+    g.terms.send_war_action(0, 1, War::surprise, true);
     check(g.relations.IsAtWar(0, 1) && m.open.front().pending.front().type == 0xeabd49ad,
           "treaty action dispatch");
 }
@@ -462,50 +462,50 @@ void Legality() {
     auto can = [&](Id type, Int delay = -1) {
         return p.CanDeclareWarOn(1, type, false, false, delay, w, &failure);
     };
-    for (Id type : {war::joint, war::peace, war::surprise, war::suzerain, war::pact, war::emergency})
+    for (Id type : {War::joint, War::peace, War::surprise, War::suzerain, War::pact, War::emergency})
         check(!WarTypeNeedsDenouncement(type), "exempt causes");
-    check(WarTypeNeedsDenouncement(war::formal) && WarTypeNeedsDenouncement(42), "default denouncement");
-    check(!p.CanDeclareWarOn(0, war::surprise, false, false, -1, w) &&
-          !p.CanDeclareWarOn(-1, war::surprise, false, false, -1, w), "invalid and self");
+    check(WarTypeNeedsDenouncement(War::formal) && WarTypeNeedsDenouncement(42), "default denouncement");
+    check(!p.CanDeclareWarOn(0, War::surprise, false, false, -1, w) &&
+          !p.CanDeclareWarOn(-1, War::surprise, false, false, -1, w), "invalid and self");
     w.earliest_major_turn = 21;
-    check(!can(war::surprise) && failure.reason == Reason::earliest, "earliest major turn");
+    check(!can(War::surprise) && failure.reason == Reason::earliest, "earliest major turn");
     g.context.players.at(1).major = false;
-    check(!can(war::surprise), "minor action missing");
+    check(!can(War::surprise), "minor action missing");
     w.minor_action_index = 0;
-    check(can(war::surprise), "minor ignores earliest major turn");
+    check(can(War::surprise), "minor ignores earliest major turn");
     g.context.players.at(1).major = true;
     g.context.turn = 21;
-    check(!can(war::formal) && failure.reason == Reason::denounce, "no declaration without denouncing");
+    check(!can(War::formal) && failure.reason == Reason::denounce, "no declaration without denouncing");
     p.denounced_turn[1] = 15;
     r.speed.cost_percent = 200;
-    check(!can(war::formal) && failure.reason == Reason::delay && failure.remaining == 4,
+    check(!can(War::formal) && failure.reason == Reason::delay && failure.remaining == 4,
           "global denouncement delay scaled");
     constexpr Id formal = 0x1379da9e;
     w.rules[formal] = {1, 6};
-    check(can(war::formal) && !can(war::formal, 7) && failure.remaining == 1,
+    check(can(War::formal) && !can(War::formal, 7) && failure.remaining == 1,
           "unscaled definition and explicit override");
     p.ResetDenouncement(1);
     g.p[1].denounced_turn[0] = 21;
-    check(p.HasBeenDenouncedBy(1, r) && can(war::formal), "reverse denouncement immediate");
+    check(p.HasBeenDenouncedBy(1, r) && can(War::formal), "reverse denouncement immediate");
     r.SetIsInDefensivePact(0, 1, true, 21);
-    check(p.HasDefensivePact(1, r) && !can(war::formal) && failure.reason == Reason::pact, "pact");
+    check(p.HasDefensivePact(1, r) && !can(War::formal) && failure.reason == Reason::pact, "pact");
     r.SetIsInDefensivePact(0, 1, false, 21);
     auto& actor = w.players[0];
     actor.banned = {-1, 1};
     check(actor.GetBannedDiploActions(formal, w) && !actor.GetBannedDiploActions(9, w) &&
-          !can(war::formal) && !can(war::joint), "joint and formal share a ban");
+          !can(War::formal) && !can(War::joint), "joint and formal share a ban");
     actor.banned[1] = -1;
     actor.banned_for = {{1, 5}};
     check(actor.GetBannedDiploActionsSpecificCivilizations(formal, 5, w) &&
-          !actor.GetBannedDiploActionsSpecificCivilizations(formal, -1, w) && can(war::formal),
+          !actor.GetBannedDiploActionsSpecificCivilizations(formal, -1, w) && can(War::formal),
           "civilization definition resolution");
     w.players[1].civilization = 5;
-    check(!can(war::formal), "civilization ban");
+    check(!can(War::formal), "civilization ban");
     r.pairs.at(r.index(0, 1)).war_turn = 2;
-    check(!can(war::surprise) && failure.reason == Reason::peace && failure.remaining == 1,
+    check(!can(War::surprise) && failure.reason == Reason::peace && failure.remaining == 1,
           "scaled minimum peace length");
     ++g.context.turn;
-    check(can(war::surprise) && !can(0x42) && failure.reason == Reason::cause, "inclusive peace cutoff");
+    check(can(War::surprise) && !can(0x42) && failure.reason == Reason::cause, "inclusive peace cutoff");
 }
 
 void Causes() {
@@ -514,11 +514,11 @@ void Causes() {
     auto& actor = w.players[0];
     auto& target = w.players[1];
     const auto can = [&](Id type) { return g.p[0].CanDeclareWarOn(1, type, true, false, -1, w); };
-    for (Id type : {war::holy, war::reconquest, war::liberation, war::protectorate, war::colonial,
-                    war::territorial, war::golden, war::retribution, war::ideological, war::suzerain})
+    for (Id type : {War::holy, War::reconquest, War::liberation, War::protectorate, War::colonial,
+                    War::territorial, War::golden, War::retribution, War::ideological, War::suzerain})
         check(!can(type), "missing cause rejected");
     actor.converted_by[1] = true;
-    c6::city_transfer::Diplomacy occupation;
+    GameCore::AI::Diplomatic occupation;
     g.relations.sources[1].occupation = &occupation;
     occupation.SetOccupyingOriginalCity(0, true);
     occupation.SetOccupyingOriginalCity(3, true);
@@ -526,36 +526,36 @@ void Causes() {
     check(!w.IsOccupyingOriginalFriendCity(1, 0), "no occupied friend");
     g.relations.SetHasDeclaredFriendship(0, 3, true, 1);
     check(actor.HasCityConvertedBy(1) && w.IsOccupyingOriginalFriendCity(1, 0) &&
-          can(war::holy) && can(war::reconquest) && can(war::liberation), "occupied friend and own cities");
+          can(War::holy) && can(War::reconquest) && can(War::liberation), "occupied friend and own cities");
     w.rules[0x79083542] = {0, -1, 2};
     actor.chronology = 4;
     target.chronology = 2;
-    check(actor.GetEraLeadOver(target) == 2 && can(war::colonial), "colonial lead inclusive");
+    check(actor.GetEraLeadOver(target) == 2 && can(War::colonial), "colonial lead inclusive");
     target.chronology = 3;
-    check(!can(war::colonial), "colonial insufficient lead");
+    check(!can(War::colonial), "colonial insufficient lead");
     actor.government = 12;
     target.government = 13;
     w.tier_three = {12, 13};
-    check(can(war::ideological), "distinct tier three governments");
+    check(can(War::ideological), "distinct tier three governments");
     target.government = 12;
-    check(!can(war::ideological), "identical governments");
+    check(!can(War::ideological), "identical governments");
     w.rules[0x01d50f1c] = {0, -1, 0, 5};
     check(g.p[0].blackboard.GetBrokenPromiseTurn(1) == -1, "unset promise");
     g.p[0].blackboard.broken_promises[1] = 16;
-    check(g.p[0].blackboard.GetBrokenPromiseTurn(1) == 16 && can(war::retribution), "broken promise in window");
+    check(g.p[0].blackboard.GetBrokenPromiseTurn(1) == 16 && can(War::retribution), "broken promise in window");
     ++g.context.turn;
-    check(!can(war::retribution), "duration exclusive");
+    check(!can(War::retribution), "duration exclusive");
     g.context.players.at(2).suzerain = 0;
     w.alive_minors = {2};
-    g.terms.SetAtWar(g.context, 1, 2, Int(war::surprise));
-    check(g.p[0].IsWarOnAlliedCityState(1, w) && can(war::protectorate), "protected minor at war");
+    g.terms.SetAtWar(g.context, 1, 2, Int(War::surprise));
+    check(g.p[0].IsWarOnAlliedCityState(1, w) && can(War::protectorate), "protected minor at war");
     g.context.players.at(0).suzerain = 2;
     g.relations.pairs.at(g.relations.index(0, 1)).war_turn = g.context.turn;
-    check(can(war::suzerain), "suzerain war zeroes peace duration");
-    g.terms.SetAtWar(g.context, 0, 1, Int(war::surprise));
-    check(can(war::suzerain) && !can(war::surprise), "suzerain war can replace existing war");
+    check(can(War::suzerain), "suzerain war zeroes peace duration");
+    g.terms.SetAtWar(g.context, 0, 1, Int(War::surprise));
+    check(can(War::suzerain) && !can(War::surprise), "suzerain war can replace existing war");
     target.free_cities = true;
-    check(!can(war::suzerain), "suzerain war excludes Free Cities");
+    check(!can(War::suzerain), "suzerain war excludes Free Cities");
 }
 
 void Teams() {
@@ -569,25 +569,25 @@ void Teams() {
     r.SetHasDeclaredFriendship(0, 1, false, 10);
     std::vector<std::pair<Int, Int>> order;
     w.declared = [&](Int a, Int b, Id type, bool joint) {
-        check(type == war::formal && joint, "team member arguments");
+        check(type == War::formal && joint, "team member arguments");
         order.emplace_back(a, b);
     };
-    actor.DeclareWarOn(-1, war::formal, true, true, true, w);
-    actor.DeclareWarOn(1, war::formal, false, true, true, w);
+    actor.DeclareWarOn(-1, War::formal, true, true, true, w);
+    actor.DeclareWarOn(1, War::formal, false, true, true, w);
     check(order.empty(), "unteamed individual rechecks denouncement");
     players.at(0).team = players.at(2).team = 7;
     players.at(1).team = players.at(3).team = 9;
-    check(!actor.CanDeclareWarOn(2, war::surprise, false, false, -1, w), "same team");
+    check(!actor.CanDeclareWarOn(2, War::surprise, false, false, -1, w), "same team");
     r.SetPermanentAlliance(2, 3, 11);
     r.SetHasDeclaredFriendship(2, 3, false, 11);
     check(actor.AreTeamsFriendly(1, w), "permanent alliance between teammates");
-    actor.DeclareWarOn(1, war::formal, false, true, true, w);
+    actor.DeclareWarOn(1, War::formal, false, true, true, w);
     check(order.empty(), "team alliance blocks declaration");
     r.permanent[r.index(2, 3)] = false;
     r.alliance_types[r.index(2, 3)] = 2;
     check(actor.AreTeamsFriendly(1, w), "temporary alliance between teammates");
     r.alliance_types[r.index(2, 3)] = -1;
-    actor.DeclareWarOn(1, war::formal, false, true, true, w);
+    actor.DeclareWarOn(1, War::formal, false, true, true, w);
     check(order == std::vector<std::pair<Int, Int>>{{2, 3}, {2, 1}, {0, 3}, {0, 1}} &&
           !r.IsAtWar(0, 4), "living roster order, forced individual declarations");
 }
@@ -621,7 +621,7 @@ void Individual() {
         order.push_back(40);
     };
     w.declared = [&](Int a, Int b, Id type, bool joint) {
-        check(a == 0 && b == 1 && type == war::formal && !joint, "signal payload");
+        check(a == 0 && b == 1 && type == War::formal && !joint, "signal payload");
         order.push_back(50);
     };
     w.notify = [&](Id type, Int recipient, Int a, Int b) {
@@ -632,10 +632,10 @@ void Individual() {
         check(type == 0x7dddaff1 && a == 0 && b == 1, "war report");
         order.push_back(70);
     };
-    p.IndividualDeclareWarOn(1, war::formal, false, false, w);
+    p.IndividualDeclareWarOn(1, War::formal, false, false, w);
     check(order.empty() && !r.HasMet(0, 1) && p.HasDelegationAt(1), "rejection before effects");
     p.denounced_turn[1] = 1;
-    p.IndividualDeclareWarOn(1, war::formal, false, false, w);
+    p.IndividualDeclareWarOn(1, War::formal, false, false, w);
     check(order == std::vector<Int>{0,1,10,11,20,21,30,31,40,50,62,60,61,70} &&
           r.HasMet(0, 1) && !p.HasDenounced(1) && r.StartedWarWith(0, 1),
           "ordered writes, unchanged mission signals, contacts, notifications and report");
@@ -643,10 +643,10 @@ void Individual() {
 
 void BoundManagers() {
     Game g;
-    c6::test::ConstructionFixture f;
-    c6::great_people::GreatPeople people;
-    c6::score::Eras scores;
-    c6::eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    Simulation::Test::ConstructionFixture f;
+    GameCore::Game::GreatPeople people;
+    Simulation::Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     auto& w = g.world;
     w.eras = &eras;
     w.golden_commemoration = 7;
@@ -654,8 +654,8 @@ void BoundManagers() {
     w.adjacent_range = 2;
     g.relations.sources[0].cities = &f.cities.players[0];
     g.relations.sources[1].cities = &f.cities.players[1];
-    auto add_city = [&](Int owner, Id id, c6::PlotCoord location) {
-        auto& entry = f.cities.players[owner].cities.try_emplace(id, c6::WorkerCityID{owner, id},
+    auto add_city = [&](Int owner, Id id, Simulation::PlotCoord location) {
+        auto& entry = f.cities.players[owner].cities.try_emplace(id, Simulation::WorkerCityID{owner, id},
             f.grants.State(owner).religion).first->second;
         entry.identity.location = location;
     };
@@ -663,33 +663,33 @@ void BoundManagers() {
     add_city(1, 5, {7, 6});
     check(!w.AreAdjacentEmpires(0, 1) && w.AreAdjacentEmpires(1, 0), "count each source city once");
     add_city(0, 9, {9, 6});
-    check(w.AreAdjacentEmpires(0, 1) && g.p[0].CanDeclareWarOn(1, war::territorial, true, false, -1, w),
+    check(w.AreAdjacentEmpires(0, 1) && g.p[0].CanDeclareWarOn(1, War::territorial, true, false, -1, w),
           "territorial war includes cities exactly in range");
     eras.golden = {true};
     eras.choices.resize(1);
-    check(!g.p[0].CanDeclareWarOn(1, war::golden, true, false, -1, w), "missing commemoration");
+    check(!g.p[0].CanDeclareWarOn(1, War::golden, true, false, -1, w), "missing commemoration");
     eras.choices[0].active = {7};
     check(w.HasGoldenAgeWithCommemorationType(0, 7) &&
-          g.p[0].CanDeclareWarOn(1, war::golden, true, false, -1, w), "active golden commemoration");
-    c6::influence::EnvoyOrders envoys{g.relations};
-    c6::influence::PlayerInfluence influence[2];
-    c6::dismissal_commands::Player levy[2];
+          g.p[0].CanDeclareWarOn(1, War::golden, true, false, -1, w), "active golden commemoration");
+    Simulation::Influence::EnvoyOrders envoys{g.relations};
+    GameCore::Player::Influence influence[2];
+    Simulation::DismissalCommands::Player levy[2];
     for (Int i : {0, 1}) {
-        levy[i].level = c6::influence::CivilizationLevel{i == 0, i == 1};
-        envoys.players.emplace(i, c6::influence::EnvoyPlayer{influence[i], levy[i],
-            i ? c6::influence::Kind::minor : c6::influence::Kind::major});
+        levy[i].level = Simulation::Influence::CivilizationLevel{i == 0, i == 1};
+        envoys.players.emplace(i, Simulation::Influence::EnvoyPlayer{influence[i], levy[i],
+            i ? Simulation::Influence::Kind::minor : Simulation::Influence::Kind::major});
     }
     envoys.alive = {0, 1};
     w.envoys = &envoys;
     g.context.players.at(1).major = false;
     w.minor_action_index = 1;
-    c6::identity::Player owners[]{{.id=0}, {.id=1}};
-    c6::identity::Context context{.map=&f.map, .alive=owners};
-    c6::governors::Rules rules;
-    c6::City city{1, 0};
-    c6::identity::CulturalIdentity foreign{city, 1, {3, 3}};
-    c6::governors::Site cities[]{{12, foreign}};
-    c6::governors::Governors governors{owners[0], context, rules, cities};
+    GameCore::Player::CulturalIdentity owners[]{{.id=0}, {.id=1}};
+    Simulation::Identity::Context context{.map=&f.map, .alive=owners};
+    Simulation::Governors::Rules rules;
+    Simulation::City city{1, 0};
+    GameCore::City::CulturalIdentity foreign{city, 1, {3, 3}};
+    Simulation::Governors::Site cities[]{{12, foreign}};
+    GameCore::Player::Governors governors{owners[0], context, rules, cities};
     auto& governor = governors.instances[0];
     governor.owner = 0;
     governor.assigned = {1, 12};
@@ -697,8 +697,8 @@ void BoundManagers() {
     w.Bind(g.sessions);
     Int notices = 0;
     w.notify = [&](Id type, Int, Int, Int) { check(type == 0xb3eff359, "minor notice"); ++notices; };
-    envoys.declare_war(0, 1, war::surprise, false, false, false);
-    check(governor.assigned == c6::governors::unassigned &&
+    envoys.declare_war(0, 1, War::surprise, false, false, false);
+    check(governor.assigned == Simulation::Governors::unassigned &&
           envoys.players.at(1).blocked_from[0] && notices == 2, "governor and envoy bindings");
     envoys.make_peace(0, 1, true);
     check(!g.relations.IsAtWar(0, 1) && !envoys.players.at(1).blocked_from[0], "envoy peace binding");
@@ -707,9 +707,9 @@ void BoundManagers() {
 void ArchivedSurprise() {
     // Both linux-small-declare-war result files record the same scalar outcomes.
     Game g;
-    c6::test::ConstructionFixture f;
-    c6::contact::Manager contacts{f.game, g.relations, g.sessions, 6};
-    f.config.slots[0].level = f.config.slots[1].level = c6::initialization::major;
+    Simulation::Test::ConstructionFixture f;
+    Simulation::Contact::Manager contacts{f.game, g.relations, g.sessions, 6};
+    f.config.slots[0].level = f.config.slots[1].level = Simulation::Initialization::major;
     f.processor.players[0].alive = f.processor.players[1].alive = true;
     f.processor.turn = 1;
     g.world.contacts = &contacts;

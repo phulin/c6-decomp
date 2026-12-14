@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Policy.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -22,7 +22,7 @@ void Policy::SetName(const char* name) {
 // Linux XP2 RVA 0x22053c0
 void Policy::SetPolicyType(const char* policyType) {
     m_PolicyType = policyType ? policyType : "";
-    m_PolicyTypeHash = policyType ? c6::initialization::MakeHash(policyType) : 0;
+    m_PolicyTypeHash = policyType ? GameCore::Utilities::MakeHash(policyType) : 0;
 }
 
 // Linux XP2 RVA 0x2205400

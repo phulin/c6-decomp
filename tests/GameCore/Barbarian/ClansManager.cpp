@@ -10,20 +10,20 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 
 void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
 void entry() {
-    Map map{32, 4, true, false};
+    GameCore::Map::IInstance map{32, 4, true, false};
     const auto* plot = map.GetPlot(0, 1);
     ClanEntry rules{map};
-    movement::Unit movement;
+    Simulation::Movement::Unit movement;
     movement.owner = 3;
-    combat::MeleeUnit health{};
-    skip_turn::Operations operations;
+    Combat::MeleeUnit health{};
+    SkipTurn::Operations operations;
     TurnUnit unit{movement, health, operations};
     std::string calls;
     std::vector<PlotCoord> cities;
@@ -77,14 +77,14 @@ void entry() {
     run("EPrdB");
 }
 
-struct ReportFixture : test::ConstructionFixture {
-    diplomacy::DiplomaticRelations relations{5};
-    diplomacy::PlayerDiplomacy diplomacy[5];
-    visibility::Manager sight{game};
+struct ReportFixture : Test::ConstructionFixture {
+    GameCore::Game::DiplomaticRelations relations{5};
+    GameCore::Player::Diplomacy diplomacy[5];
+    GameCore::Map::Player::Visibility::Manager sight{game};
     ClanReports reports{game, relations};
     std::vector<ClanNotice> notices;
     std::vector<ClanLog> logs;
-    BarbarianTribe tribe;
+    GameCore::Barbarian::Instance tribe;
 
     ReportFixture() {
         game.visibility = &sight;
@@ -96,8 +96,8 @@ struct ReportFixture : test::ConstructionFixture {
             p.human = id != 3;
             relations.players[id] = &diplomacy[id];
             diplomacy[id].player = id;
-            sight.EditVisibility(id).SetGroupVisibilityCount(visibility::combined, 17, id != 2);
-            sight.EditVisibility(id).SetGroupVisibilityCount(visibility::combined, 18, 1);
+            sight.EditVisibility(id).SetGroupVisibilityCount(Visibility::combined, 17, id != 2);
+            sight.EditVisibility(id).SetGroupVisibilityCount(Visibility::combined, 18, 1);
         }
         for (int id : {1, 2, 3}) relations.SetHasMet(id, 0, 9);
         tribe.index = 8;
@@ -138,9 +138,9 @@ void reports() {
     check(f.logs.size() == 3 && f.notices.size() == 3 &&
           f.notices.back() == ClanNotice{0xe441a24b, 1, 6, {1, 1}}, "expiry human only");
     f.notices.clear();
-    movement::Unit movement;
-    combat::MeleeUnit health{};
-    skip_turn::Operations operations;
+    Simulation::Movement::Unit movement;
+    Combat::MeleeUnit health{};
+    SkipTurn::Operations operations;
     TurnUnit unit{movement, health, operations};
     unit.location = {2, 1};
     unit.type = 7;
@@ -165,10 +165,10 @@ void reports() {
 }
 
 struct OperationsFixture : ReportFixture {
-    Clans clans{100, 10, 2};
+    GameCore::Barbarian::ClansManager clans{100, 10, 2};
     std::vector<NpcUnitDefinition> definitions{};
     NpcPlayer npc{63, yields, definitions};
-    BarbarianManager manager;
+    GameCore::Barbarian::Manager manager;
     ClanOperations rules{manager, builder};
     PlayerUnitProduction production;
     OperationsFixture() {
@@ -229,9 +229,9 @@ void prices() {
           rules.GetHireClanGoldCost(0, 0, -1) == -1, "hire scalar truncated to Q8 before multiplication");
     check(!rules.GetBribeClanGoldCost(-1, 0) && rules.GetBribeClanGoldCost(0, 0) == 21 &&
           rules.GetBribeClanGoldCost(0, 1) == 16, "per city plus base and game speed");
-    movement::Unit movement;
-    combat::MeleeUnit health{};
-    skip_turn::Operations operations;
+    Simulation::Movement::Unit movement;
+    Combat::MeleeUnit health{};
+    SkipTurn::Operations operations;
     TurnUnit unit{movement, health, operations};
     unit.type = 1;
     check(rules.GetRansomClanGoldCost(-1, 0, unit) == 34, "ransom type cost");
@@ -284,7 +284,7 @@ void state() {
     check(t.bribes[1] == 0 && t.bribes[2] == 5, "bribe lower bound");
 }
 
-namespace ops = c6::player_operations;
+namespace ops = Simulation::PlayerOperations;
 
 struct OperationEffects : ops::Effects {
     std::string events;
@@ -303,21 +303,21 @@ void bribe() {
     auto& r = f.rules;
     auto& t = f.manager.tribes[0];
     const auto plot = f.p->index;
-    ops::BribeClan handler{r};
-    ops::Request request;
-    const ops::Parameters params{{ops::BribeClan::plot_key, unsigned(plot)}, {42, 11u}};
+    GameCore::Player::Operations::BribeClan handler{r};
+    GameCore::Player::Operations::Request request;
+    const ops::Parameters params{{GameCore::Player::Operations::BribeClan::plot_key, unsigned(plot)}, {42, 11u}};
     check(handler.type == ops::Operation::bribe_clan && !handler.MakeRequest(0, params, nullptr) &&
           handler.MakeRequest(0, params, &request) && request.type == handler.type &&
           request.parameters == params, "bribe request preserves parameters");
     handler.Initialize(0, request);
     auto& gold = f.grants.players.at(0).treasury;
-    capabilities::Manager caps;
+    GameCore::Game::Capabilities::Manager caps;
     f.game.capability_manager = &caps;
     check(!handler.CanStart(true, nullptr), "disabled clans");
-    caps.Initialize(capabilities::Rules{{0x6e293fcc}});
+    caps.Initialize(Capabilities::Rules{{0x6e293fcc}});
     handler.parameters.clear();
     check(!handler.CanStart(true, nullptr), "missing plot");
-    handler.parameters[ops::BribeClan::plot_key] = 0u;
+    handler.parameters[GameCore::Player::Operations::BribeClan::plot_key] = 0u;
     check(!handler.CanStart(true, nullptr), "missing tribe");
     handler.Start();
     handler.Initialize(0, request);
@@ -364,7 +364,7 @@ void bribe() {
     NpcKnowledge knowledge{f.techs, f.culture, state.techs, state.culture};
     f.manager.knowledge = &knowledge;
     f.gameplay.Initialize(81);
-    Random expected = f.gameplay;
+    GameCore::Random expected = f.gameplay;
     for (int i = 0; i < 10; ++i) {
         t.OnTurnActivate(f.manager, f.gameplay);
         expected.Get(100);
@@ -376,15 +376,15 @@ void bribe() {
 
 void dispatch() {
     OperationsFixture f;
-    ops::Registry registry;
-    registry.Initialize({.bribe = [&] { return ops::BribeClan::Create(f.rules); }});
+    GameCore::Player::Operations::Manager registry;
+    registry.Initialize({.bribe = [&] { return GameCore::Player::Operations::BribeClan::Create(f.rules); }});
     OperationEffects effects;
     ops::Manager player{registry, effects, 0, true, true, true, false};
-    ops::Request request;
-    const ops::Parameters params{{ops::BribeClan::plot_key, unsigned(f.p->index)}};
+    GameCore::Player::Operations::Request request;
+    const ops::Parameters params{{GameCore::Player::Operations::BribeClan::plot_key, unsigned(f.p->index)}};
     check(player.MakeRequest(ops::Operation::bribe_clan, params, request), "registered request");
     f.rules.expel = [&](auto&, auto) { effects.events += 'E'; };
-    auto received = test::RoundTripPlayerOrder(player, request);
+    auto received = Test::RoundTripPlayerOrder(player, request);
     request.parameters.clear();
     received->Execute(player);
     check(effects.events.empty(), "insufficient gold rejected without common report");
@@ -407,7 +407,7 @@ void raid() {
     f.builder.definitions[0].dispersal_gold = 20;
     tribe.conversion = 8;
     auto& owner = f.grants.players.at(0);
-    auto& record = owner.units.emplace(6, initialization::StartingUnit{0, 1, 6}).first->second;
+    auto& record = owner.units.emplace(6, GameCore::Unit::Instance{0, 1, 6}).first->second;
     auto& movement = owner.movement.units[6];
     movement.owner = 0;
     movement.formation = 2;

@@ -4,27 +4,28 @@
 
 #include "GameEffects/Effects/Player.hpp"
 
-namespace c6 {
-struct CityBuildQueue;
+namespace GameCore::City { struct BuildQueue; }
+
+namespace Simulation {
 struct ProjectProduction;
 }
 
-namespace c6::player_effects {
+namespace Simulation::PlayerEffects {
 
 struct Grants {
-    Player& player;
+    GameCore::Player::Instance& player;
     // Borrow the live queue for each entry in player.city_order.
-    std::function<CityBuildQueue&(Id)> city{};
+    std::function<GameCore::City::BuildQueue&(Id)> city{};
     std::function<Id(Id)> project_index{};
     // Event 0x2842ce14, order type, removed item sentinel.
-    std::function<void(CityBuildQueue&, Id, Id)> report_order{};
+    std::function<void(GameCore::City::BuildQueue&, Id, Id)> report_order{};
 
     void Bind(ProjectProduction&);
     void AddSpecialAllowedProject(Id);
     void RemoveSpecialAllowedProject(Id);
     [[nodiscard]] bool GetSpecialAllowedProject(Id) const;
-    bool JustRemoveProject(CityBuildQueue&, Id);
-    bool RemoveProject(CityBuildQueue&, Id);
+    bool JustRemoveProject(GameCore::City::BuildQueue&, Id);
+    bool RemoveProject(GameCore::City::BuildQueue&, Id);
     void AddSpecialAllowedImprovement(Id);
     void RemoveSpecialAllowedImprovement(Id);
     [[nodiscard]] bool GetSpecialAllowedImprovement(Id) const;
@@ -46,12 +47,16 @@ struct GrantArguments {
     std::vector<Id> improvements{};
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2430ed0
 struct AddPlayerProjectAvailability {
-    Id project = -1;
-    bool Initialize(const GrantArguments&);
-    bool Apply(Grants&) const;
-    bool Remove(Grants&) const;
+    Simulation::PlayerEffects::Id project = -1;
+    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
+    bool Apply(Simulation::PlayerEffects::Grants&) const;
+    bool Remove(Simulation::PlayerEffects::Grants&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -63,10 +68,10 @@ public:
 
 // Linux XP2 RVA 0x2432630 0x2432660
 struct AdjustPlayerValidImprovement {
-    std::vector<Id> improvements;
-    bool Initialize(const GrantArguments&);
-    bool Apply(Grants&) const;
-    bool Remove(Grants&) const;
+    std::vector<Simulation::PlayerEffects::Id> improvements;
+    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
+    bool Apply(Simulation::PlayerEffects::Grants&) const;
+    bool Remove(Simulation::PlayerEffects::Grants&) const;
 
 public:
     static const char * GetTypeName();
@@ -77,10 +82,10 @@ public:
 
 // Linux XP2 RVA 0x2431ea0
 struct AdjustImprovementGoodyHut {
-    Id improvement = -1, hut = -1;
-    bool Initialize(const GrantArguments&);
-    bool Apply(Grants&) const;
-    bool Remove(Grants&) const;
+    Simulation::PlayerEffects::Id improvement = -1, hut = -1;
+    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
+    bool Apply(Simulation::PlayerEffects::Grants&) const;
+    bool Remove(Simulation::PlayerEffects::Grants&) const;
 
 public:
     static const char * GetTypeName();
@@ -91,10 +96,10 @@ public:
 
 // Linux XP2 RVA 0x2437c00
 struct AdjustPlayerAddChopYield {
-    Id amount = 0, yield = -1, feature = -1;
-    bool Initialize(const GrantArguments&);
-    bool Apply(Grants&) const;
-    bool Remove(Grants&) const;
+    Simulation::PlayerEffects::Id amount = 0, yield = -1, feature = -1;
+    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
+    bool Apply(Simulation::PlayerEffects::Grants&) const;
+    bool Remove(Simulation::PlayerEffects::Grants&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -106,10 +111,10 @@ public:
 
 // Linux XP2 RVA 0x2437c60
 struct AdjustPlayerBanChop {
-    Id feature = -1;
-    bool Initialize(const GrantArguments&);
-    bool Apply(Grants&) const;
-    bool Remove(Grants&) const;
+    Simulation::PlayerEffects::Id feature = -1;
+    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
+    bool Apply(Simulation::PlayerEffects::Grants&) const;
+    bool Remove(Simulation::PlayerEffects::Grants&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -121,10 +126,10 @@ public:
 
 // Linux XP2 RVA 0x2437300
 struct AdjustAdditionalPillaging {
-    Id amount = 0, district = -1, improvement = -1, plunder = -1;
-    bool Initialize(const GrantArguments&);
-    bool Apply(Grants&) const;
-    bool Remove(Grants&) const;
+    Simulation::PlayerEffects::Id amount = 0, district = -1, improvement = -1, plunder = -1;
+    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
+    bool Apply(Simulation::PlayerEffects::Grants&) const;
+    bool Remove(Simulation::PlayerEffects::Grants&) const;
 
 public:
     static const char * GetTypeName();
@@ -133,4 +138,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::player_effects
+} // namespace GameEffects::Effects

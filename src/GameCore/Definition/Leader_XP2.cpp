@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Leader_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22017b0
 void Leader_XP2::SetLeaderType(const char* leaderType) {
     m_LeaderType = leaderType ? leaderType : "";
-    m_LeaderTypeHash = leaderType ? c6::initialization::MakeHash(leaderType) : 0;
+    m_LeaderTypeHash = leaderType ? GameCore::Utilities::MakeHash(leaderType) : 0;
 }
 
 // Linux XP2 RVA 0x22017f0

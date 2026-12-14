@@ -13,7 +13,7 @@ DataEntry::DataEntry() : DataEntry(UINT32_MAX) {}
 
 // Linux XP2 RVA 0x26c3700
 void DataEntry::Write(std::ostream& out) const {
-    using c6::message_stream::Write;
+    using Simulation::MessageStream::Write;
     Write(out, 1u);
     Write(out, LabelHash);
     Write(out, DataTypes::NUM_TREE_DATA_TYPES);
@@ -22,7 +22,7 @@ void DataEntry::Write(std::ostream& out) const {
 
 // Linux XP2 RVA 0x26c3790
 void DataEntry::Read(std::istream& in) {
-    using c6::message_stream::Read;
+    using Simulation::MessageStream::Read;
     unsigned version;
     int count, discarded;
     Read(in, version);

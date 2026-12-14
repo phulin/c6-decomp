@@ -5,24 +5,28 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 
-namespace c6::great_people {
+namespace Simulation::GreatPeople {
 
-using ActionUnit = initialization::StartingUnit;
-using ActionCity = found_city::Record;
-using ActionObjects = modifiers::events::Objects;
+using ActionUnit = GameCore::Unit::Instance;
+using ActionCity = GameCore::City::Instance;
+using ActionObjects = Modifiers::Events::Objects;
 
 // The player slots in EnvoyOrders identify valid major and minor players.
 // Plot ownership and city keys come from the same map as the modifier objects.
 struct CityStateAction {
     ActionObjects& objects;
-    influence::EnvoyOrders& orders;
+    Influence::EnvoyOrders& orders;
 };
+
+}
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433b40
 struct BecomeCitySuzerain {
     bool remove_others = false;
     bool Initialize(bool remove = false);
-    bool Apply(CityStateAction, const ActionUnit*) const;
+    bool Apply(Simulation::GreatPeople::CityStateAction, const Simulation::GreatPeople::ActionUnit*) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -37,7 +41,7 @@ public:
 struct GrantFreeEnvoysHere {
     std::int32_t amount = 0;
     bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(CityStateAction, const ActionUnit*) const;
+    bool Apply(Simulation::GreatPeople::CityStateAction, const Simulation::GreatPeople::ActionUnit*) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -51,12 +55,12 @@ public:
 // Linux XP2 RVA 0x2434920 0x2434950
 struct GrantUnitByClassAndApplyAbility {
     std::int32_t promotion_class = -1;
-    modifiers::ModifierSystem* system = nullptr;
-    modifiers::Object owner{};
+    GameEffects::ModifierSystem* system = nullptr;
+    Simulation::Modifiers::Object owner{};
     std::string modifier_id{};
-    bool Initialize(modifiers::ModifierSystem&, modifiers::Object context = {},
+    bool Initialize(GameEffects::ModifierSystem&, Simulation::Modifiers::Object context = {},
                     std::int32_t type = -1, std::string modifier = {});
-    bool Apply(ActionObjects&, const modifiers::Object&) const;
+    bool Apply(Simulation::GreatPeople::ActionObjects&, const Simulation::Modifiers::Object&) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -67,6 +71,10 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::GreatPeople {
+
 struct DistrictGrant {
     ActionObjects& objects;
     std::function<bool(const DistrictWork&)> garrisoned;
@@ -74,12 +82,16 @@ struct DistrictGrant {
     std::function<void(std::int32_t, ActionUnit*)> unit_constructed;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2434990
 struct GrantUnitInEachDistrict {
     std::int32_t unit_type = -1;
     bool ignore_defensible = true, unique_override = false;
     bool Initialize(std::int32_t type = -1, bool ignore = true, bool unique = false);
-    bool Apply(const DistrictGrant&, const ActionUnit&) const;
+    bool Apply(const Simulation::GreatPeople::DistrictGrant&, const Simulation::GreatPeople::ActionUnit&) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -92,11 +104,11 @@ public:
 
 // Linux XP2 RVA 0x2434e60 0x2434e90
 struct UnitTransferCityAsGiftAndApplyModifier {
-    using Transfer = std::function<ActionCity*(ActionCity&, std::int32_t, std::uint32_t)>;
-    modifiers::ModifierSystem* system = nullptr;
+    using Transfer = std::function<Simulation::GreatPeople::ActionCity*(Simulation::GreatPeople::ActionCity&, std::int32_t, std::uint32_t)>;
+    GameEffects::ModifierSystem* system = nullptr;
     std::string modifier_id{};
-    bool Initialize(modifiers::ModifierSystem* effects = nullptr, std::string modifier = {});
-    bool Apply(CityStateAction, const ActionUnit*, const Transfer& transfer = {}) const;
+    bool Initialize(GameEffects::ModifierSystem* effects = nullptr, std::string modifier = {});
+    bool Apply(Simulation::GreatPeople::CityStateAction, const Simulation::GreatPeople::ActionUnit*, const Transfer& transfer = {}) const;
     bool Remove() const;
     bool SupportsRemove() const;
 
@@ -107,4 +119,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::great_people
+} // namespace GameEffects::Effects

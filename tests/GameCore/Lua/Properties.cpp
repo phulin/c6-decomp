@@ -97,7 +97,7 @@ void stackValues(lua_State* L) {
           lua_type(L, 7) == lua::detail::nil && !Get<const char*>(L, 7) &&
           lua_type(L, 8) == 4 && std::string_view(Get<const char*>(L, 8)) == "ab", "scalar tags and values");
     check(Get<Key>(L, 7).GetBits() == 0xffffffff0000ffffULL &&
-          Get<c6::PlotCoord>(L, 1) == c6::PlotCoord{0, 0}, "invalid table defaults");
+          Get<Simulation::PlotCoord>(L, 1) == Simulation::PlotCoord{0, 0}, "invalid table defaults");
     lua_settop(L, 1);
 
     constexpr double inf = std::numeric_limits<double>::infinity();
@@ -117,11 +117,11 @@ void stackValues(lua_State* L) {
     check(lua_tonumber(L, -1) == -19088744, "signed component id");
     lua_settop(L, 2);
     check(Get<Key>(L, -1).GetBits() == key.GetBits(), "component round trip");
-    Push(L, c6::PlotCoord{13, -5});
-    check(Get<c6::PlotCoord>(L, -1) == c6::PlotCoord{13, -5}, "coordinate round trip");
+    Push(L, Simulation::PlotCoord{13, -5});
+    check(Get<Simulation::PlotCoord>(L, -1) == Simulation::PlotCoord{13, -5}, "coordinate round trip");
     Push(L, "4294967295");
     lua_setfield(L, -2, "x");
-    check(Get<c6::PlotCoord>(L, 3) == c6::PlotCoord{-1, -5} && lua_gettop(L) == 3 &&
+    check(Get<Simulation::PlotCoord>(L, 3) == Simulation::PlotCoord{-1, -5} && lua_gettop(L) == 3 &&
           std::string_view(Get<const char*>(L, 1)) == "keep", "coordinate decode and stack balance");
     lua_settop(L, 0);
 }
@@ -135,7 +135,7 @@ void configuration() {
     Fixture f{6, 3};
     f.world.Initialize();
     auto& config = f.game.config;
-    using init::MakeHash;
+    using GameCore::Utilities::MakeHash;
     using namespace std::string_view_literals;
 
     check(!config.GetRuleSet() && !int(config.GetTurnTimerType()) && !config.IsLAN(),
@@ -205,27 +205,27 @@ void configuration() {
     map.SetMapImportFilename(u"北🌊.tmx");
     check(map.GetMapImportFilename(path, sizeof path) && path == "北🌊.tmx"sv, "UTF-16 import");
     const auto& starts = f.world.GetStartPositioner();
-    const auto missing = init::StartPositions::None();
+    const auto missing = GameCore::Map::StartPosInfo::None();
     check(missing.type == init::StartType::empty && missing.index == -1 &&
           starts.GetStartPosInfo(-1) == missing && int(starts.GetStartPosType(-1)) == 0 &&
           f.game.starts.positions.empty(), "absent start does not insert");
-    f.game.starts.positions[8] = init::StartPositions::PlayerInfo(3);
+    f.game.starts.positions[8] = GameCore::Map::StartPosInfo::PlayerInfo(3);
     check(starts.GetStartPosInfo(8).index == 3 && int(starts.GetStartPosType(8)) == 1, "player start");
     f.game.starts.positions[9] = {init::StartType::leader, 7};
     f.game.starts.positions[10] = {init::StartType::civilization, 4};
-    f.game.starts.positions[11] = init::StartPositions::RandomMajor();
-    f.game.starts.positions[12] = init::StartPositions::RandomMinor();
+    f.game.starts.positions[11] = GameCore::Map::StartPosInfo::RandomMajor();
+    f.game.starts.positions[12] = GameCore::Map::StartPosInfo::RandomMinor();
     GameCore::Player::UnitID id;
     id.Set(GameCore::Player::ComponentID{-3, 7, 0xfedcba98u});
     id.Set(id);
     check(id.GetOwner() == -3 && id.GetID() == 0xfedcba98u && id.GetType() == 1, "unit type preserved");
 
-    FreeCity city;
+    GameCore::FreeCities::Instance city;
     city.index = 12;
     city.location = {2, 1};
     city.urban_defenses = 75;
     check(&city.GetLocation() == &city.location, "borrowed coordinates");
-    map_turn::RiverManager rivers{f.yields};
+    GameCore::Map::River::Manager rivers{f.yields};
     lua::ScriptMapBindings host{{f.world}, rivers};
     std::unique_ptr<lua_State, decltype(&lua_close)> vm(luaL_newstate(), lua_close);
     auto* L = vm.get();
@@ -298,15 +298,15 @@ void exercise() {
     f.game.AllocateInstance(0);
     py::Player view;
     f.yields.players.slots[0] = {0, &view};
-    map_turn::RiverManager rivers{f.yields};
-    world::Fallout fallout{f.map};
-    visibility::Instance visibility;
-    cleanup_orders::World manager{f.build, fallout, visibility};
+    GameCore::Map::River::Manager rivers{f.yields};
+    GameCore::Game::Fallout::Manager fallout{f.map};
+    GameCore::Map::Player::Visibility::Instance visibility;
+    CleanupOrders::World manager{f.build, fallout, visibility};
     lua::ScriptMapBindings host{{f.world}, rivers};
     host.playerProperties = &manager;
-    religion::PlayerReligion owner{0};
-    found_city::Record city{{0, 65537}, owner};
-    init::StartingUnit unit{0, 1, 7};
+    GameCore::Player::Religion owner{0};
+    GameCore::City::Instance city{{0, 65537}, owner};
+    GameCore::Unit::Instance unit{0, 1, 7};
     py::DistrictState state{};
     DistrictWork district{state, 1};
     district.id = 19;
@@ -482,17 +482,17 @@ void exercise() {
         assert(count(m.GetProperty(0,"other")) == 0 and count(m.GetDefaultProperty("default")) == 0)
     )");
     disconnect();
-    auto key = init::MakeHash("test");
+    auto key = GameCore::Utilities::MakeHash("test");
     check(changes == decltype(changes){{key, 3}, {key, 3}, {21, 3}, {21, 4}},
           "plot sends repeated updates, successful deletion and no rejected writes");
     const std::vector<unsigned> updates{key, key, 21, 21};
     for (auto hash : {0x30fbf8d2u, 0xbba42db5u, 0x9ef8f3e7u, 0x6195d70fu})
         check(reports[hash] == updates, "only updates and successful removals reported");
-    auto other = init::MakeHash("other");
+    auto other = GameCore::Utilities::MakeHash("other");
     check(reports[0x153e72c2] == std::vector<unsigned>{key, key, 21, 21, other, other},
           "player and manager report on the same channel");
-    auto name = init::MakeHash("name");
-    check(reports[0x4082a91e] == std::vector<unsigned>{8, 8, name, init::MakeHash("flags"), name,
+    auto name = GameCore::Utilities::MakeHash("name");
+    check(reports[0x4082a91e] == std::vector<unsigned>{8, 8, name, GameCore::Utilities::MakeHash("flags"), name,
           UINT32_MAX - 1, UINT32_MAX - 1, 9, 9}, "game reports");
     int expected = 0;
     for (auto* properties : {&city.GetDynamicProperties(), &unit.GetDynamicProperties(),
@@ -500,7 +500,7 @@ void exercise() {
                              &f.yields.plots.at(2).GetDynamicProperties()}) {
         check(properties->size() == 1 && properties->at(key).AsInt() == ++expected, "live owner");
     }
-    check(f.game.GetDynamicProperties().at(init::MakeHash("flags")).type == 10 &&
+    check(f.game.GetDynamicProperties().at(GameCore::Utilities::MakeHash("flags")).type == 10 &&
           manager.defaults.empty() && !f.gameplay.calls && !f.map_rng.calls, "state and RNG");
 }
 } // namespace

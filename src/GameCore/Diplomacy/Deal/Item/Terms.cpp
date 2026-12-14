@@ -15,8 +15,8 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::deals {
-namespace wire = message_stream;
+namespace Simulation::Deals {
+namespace wire = MessageStream;
 namespace {
 
 template<typename T>
@@ -27,40 +27,44 @@ T& Require(T* binding) {
 
 } // namespace
 
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
 // Linux XP2 RVA 0x2c6feb0
-Favor::Favor(Context& context) : Item(context) {}
+Favor::Favor(Simulation::Deals::Context& context) : Instance(context) {}
 
 // Linux XP2 RVA 0x2c70150
-std::unique_ptr<Favor> Favor::Create(Context& context) {
+std::unique_ptr<Favor> Favor::Create(Simulation::Deals::Context& context) {
     return std::make_unique<Favor>(context);
 }
 
 // Linux XP2 RVA 0x2c70470
-Id Favor::GetType() const { return type; }
+Simulation::Deals::Id Favor::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2c70080
-Favor& Favor::Assign(const Item& source) {
+Favor& Favor::Assign(const Instance& source) {
     if (this != &source && GetType() == source.GetType()) {
-        Item::Assign(source);
+        Instance::Assign(source);
         amount = source.amount;
     }
     return *this;
 }
 
 // Linux XP2 RVA 0x2c70320
-bool Favor::IsEquivalent(const Item& other) const {
-    return Item::IsEquivalent(other) && amount == other.amount;
+bool Favor::IsEquivalent(const Instance& other) const {
+    return Instance::IsEquivalent(other) && amount == other.amount;
 }
 
 // Linux XP2 RVA 0x2c703c0
-Int Favor::GetMaxAmount() const {
-    return context.Valid(from) ? Require(context.players.at(from).congress).favor : 0;
+Simulation::Deals::Int Favor::GetMaxAmount() const {
+    return context.Valid(from) ? Simulation::Deals::Require(context.players.at(from).congress).favor : 0;
 }
 
 // Linux XP2 RVA 0x2c6fff0
-Int Favor::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
-    if (Item::IsValid(proposal, results) == 1 && GetMaxAmount() < amount)
-        return context.Reject(results, Reason::favor);
+Simulation::Deals::Int Favor::IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results) const {
+    if (Instance::IsValid(proposal, results) == 1 && GetMaxAmount() < amount)
+        return context.Reject(results, Simulation::Deals::Reason::favor);
     return 1;
 }
 
@@ -68,125 +72,137 @@ Int Favor::IsValid(const Instance* proposal, Data::TypedVariantMap* results) con
 void Favor::DoTransfer() {
     if (!context.Alive(from) || !context.Alive(to)) return;
     auto& sender = context.players.at(from);
-    auto& debit = Require(sender.congress);
-    auto& credit = Require(context.players.at(to).congress);
-    const Int payment = std::min(amount, debit.favor);
-    debit.ChangeDiplomaticFavor(Int(0u - Id(payment)), 11);
+    auto& debit = Simulation::Deals::Require(sender.congress);
+    auto& credit = Simulation::Deals::Require(context.players.at(to).congress);
+    const Simulation::Deals::Int payment = std::min(amount, debit.favor);
+    debit.ChangeDiplomaticFavor(Simulation::Deals::Int(0u - Simulation::Deals::Id(payment)), 11);
     credit.ChangeDiplomaticFavor(payment, 11);
-    sender.traded_favor = Int(Id(sender.traded_favor) + Id(payment));
+    sender.traded_favor = Simulation::Deals::Int(Simulation::Deals::Id(sender.traded_favor) + Simulation::Deals::Id(payment));
 }
 
 // Linux XP2 RVA 0x2c6fef0
-void Favor::Enact(Id deal_id) {
-    Item::Enact(deal_id);
+void Favor::Enact(Simulation::Deals::Id deal_id) {
+    Instance::Enact(deal_id);
     DoTransfer();
 }
 
 // Linux XP2 RVA 0x2c6fee0
-void Favor::DoTurn(Id) {}
+void Favor::DoTurn(Simulation::Deals::Id) {}
 
 // Linux XP2 RVA 0x2c70110
 void Favor::Write(std::ostream& out) const {
-    Item::Write(out);
-    wire::Write(out, 1);
-    wire::Write(out, amount);
+    Instance::Write(out);
+    Simulation::MessageStream::Write(out, 1);
+    Simulation::MessageStream::Write(out, amount);
 }
 
 // Linux XP2 RVA 0x2c700d0
 void Favor::Read(std::istream& in) {
-    Item::Read(in);
-    Int version;
-    wire::Read(in, version);
-    wire::Read(in, amount);
+    Instance::Read(in);
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
+    Simulation::MessageStream::Read(in, amount);
 }
 
 // Linux XP2 RVA 0x2c6dba0
-Captive::Captive(Context& context) : Item(context) { SetCapturedSpyIndex(-1); }
+Captive::Captive(Simulation::Deals::Context& context) : Instance(context) { SetCapturedSpyIndex(-1); }
 
 // Linux XP2 RVA 0x2c6e090
-std::unique_ptr<Captive> Captive::Create(Context& context) {
+std::unique_ptr<Captive> Captive::Create(Simulation::Deals::Context& context) {
     return std::make_unique<Captive>(context);
 }
 
 // Linux XP2 RVA 0x2c6e4c0
-Id Captive::GetType() const { return type; }
+Simulation::Deals::Id Captive::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2c6dbf0
-void Captive::SetCapturedSpyIndex(Int name) {
-    parameters[value_key] = {2, Id(name)};
+void Captive::SetCapturedSpyIndex(Simulation::Deals::Int name) {
+    parameters[value_key] = {2, Simulation::Deals::Id(name)};
 }
 
 // Linux XP2 RVA 0x2c6e490
-Int Captive::GetCapturedSpyIndex() const { return GetValueType().AsInt(); }
+Simulation::Deals::Int Captive::GetCapturedSpyIndex() const { return GetValueType().AsInt(); }
 
 // Linux XP2 RVA 0x2c6df50
-Captive& Captive::Assign(const Item& source) {
-    if (this != &source && GetType() == source.GetType()) Item::Assign(source);
+Captive& Captive::Assign(const Instance& source) {
+    if (this != &source && GetType() == source.GetType()) Instance::Assign(source);
     return *this;
 }
 
 // Linux XP2 RVA 0x2c6df90
-bool Captive::IsEquivalent(const Item& other) const {
-    return Item::IsEquivalent(other) &&
+bool Captive::IsEquivalent(const Instance& other) const {
+    return Instance::IsEquivalent(other) &&
            GetCapturedSpyIndex() == static_cast<const Captive&>(other).GetCapturedSpyIndex();
 }
 
 // Linux XP2 RVA 0x2c6de20
-Int Captive::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
-    if (Item::IsValid(proposal, results) == 1) {
-        for (const auto& spy : Require(context.players.at(from).captivity).spies)
+Simulation::Deals::Int Captive::IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results) const {
+    if (Instance::IsValid(proposal, results) == 1) {
+        for (const auto& spy : Simulation::Deals::Require(context.players.at(from).captivity).spies)
             if (spy.name == GetCapturedSpyIndex() && spy.owner == to) return 1;
     }
-    return context.Reject(results, Reason::captive);
+    return context.Reject(results, Simulation::Deals::Reason::captive);
 }
 
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace Simulation::Deals {
+
 // Linux XP2 RVA 0x2af29b0
-void RemoveOffMapSpy(PlayerEspionage& player, const OffMapSpy& returning) {
+void RemoveOffMapSpy(GameCore::Player::Espionage& player, const GameCore::Player::OffMapSpy& returning) {
     std::erase_if(player.off_map, [name = returning.name](const auto& spy) { return name == spy.name; });
 }
 
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
 // Linux XP2 RVA 0x2c6dc90
-void Captive::Enact(Id deal_id) {
-    Item::Enact(deal_id);
+void Captive::Enact(Simulation::Deals::Id deal_id) {
+    Instance::Enact(deal_id);
     if (!context.Alive(from) || !context.Alive(to) || GetCapturedSpyIndex() == -1) return;
-    auto& prison = Require(context.players.at(from).captivity);
-    auto& receiver = Require(context.players.at(to).espionage);
+    auto& prison = Simulation::Deals::Require(context.players.at(from).captivity);
+    auto& receiver = Simulation::Deals::Require(context.players.at(to).espionage);
     const auto* spy = prison.GetCapturedSpy(to, GetCapturedSpyIndex());
     const auto home = receiver.capital();
     if (!spy || !home) return;
-    OffMapSpy returning{spy->type, spy->name, spy->level};
+    GameCore::Player::OffMapSpy returning{spy->type, spy->name, spy->level};
     returning.promotions = spy->promotions;
     returning.destination = *home;
     returning.controller = UINT32_MAX;
     receiver.AddReturningSpy(returning);
-    RemoveOffMapSpy(receiver, returning);
+    Simulation::Deals::RemoveOffMapSpy(receiver, returning);
     prison.RemoveCapturedSpy(to, returning.name);
     SetCapturedSpyIndex(-1);
 }
 
 // Linux XP2 RVA 0x2c6dc80
-void Captive::DoTurn(Id) {}
+void Captive::DoTurn(Simulation::Deals::Id) {}
 
 // Linux XP2 RVA 0x2c6e070
 void Captive::Write(std::ostream& out) const {
-    Item::Write(out);
-    wire::Write(out, 2);
+    Instance::Write(out);
+    Simulation::MessageStream::Write(out, 2);
 }
 
 // Linux XP2 RVA 0x2c6dfe0
 void Captive::Read(std::istream& in) {
-    Item::Read(in);
-    Int version;
-    wire::Read(in, version);
+    Instance::Read(in);
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
     if (version == 1 && context.Valid(from)) {
-        const auto& spies = Require(context.players.at(from).captivity).spies;
-        const Id index = Id(GetCapturedSpyIndex());
+        const auto& spies = Simulation::Deals::Require(context.players.at(from).captivity).spies;
+        const Simulation::Deals::Id index = Simulation::Deals::Id(GetCapturedSpyIndex());
         SetCapturedSpyIndex(index < spies.size() ? spies[index].name : -1);
     }
 }
 
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace Simulation::Deals {
+
 // Linux XP2 RVA 0x2866b00
-bool IsInCity(const relics::Buildings& city, Int work) {
+bool IsInCity(const Relics::Buildings& city, Int work) {
     for (const auto& row : city.works)
         for (const auto& slot : row.slots)
             if (slot.work == work) return true;
@@ -194,9 +210,9 @@ bool IsInCity(const relics::Buildings& city, Int work) {
 }
 
 // Linux XP2 RVA 0x2a7c160
-bool HasSlotsForGreatWorks(const relics::Player& player, std::span<const Int> incoming,
+bool HasSlotsForGreatWorks(const Relics::Player& player, std::span<const Int> incoming,
                           std::span<const Int> outgoing, Int candidate) {
-    std::vector<relics::Slot> available;
+    std::vector<Relics::Slot> available;
     for (const auto& city : player.cities)
         for (const auto& row : city.works)
             for (const auto& slot : row.slots)
@@ -221,7 +237,7 @@ bool HasSlotsForGreatWorks(const relics::Player& player, std::span<const Int> in
 }
 
 // Linux XP2 RVA 0x2a7c4f0
-bool ReceiveGreatWork(relics::Player& player, Int work) {
+bool ReceiveGreatWork(Relics::Player& player, Int work) {
     for (auto& city : player.cities) {
         if (!city.CanAddGreatWork(work, player.culture)) continue;
         city.AddGreatWork(work, player.culture);
@@ -230,167 +246,171 @@ bool ReceiveGreatWork(relics::Player& player, Int work) {
     return false;
 }
 
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
 // Linux XP2 RVA 0x2c71060
-GreatWork::GreatWork(Context& context) : Item(context) { SetGreatWorkIndex(-1); }
+GreatWork::GreatWork(Simulation::Deals::Context& context) : Instance(context) { SetGreatWorkIndex(-1); }
 
 // Linux XP2 RVA 0x2c71780
-std::unique_ptr<GreatWork> GreatWork::Create(Context& context) {
+std::unique_ptr<GreatWork> GreatWork::Create(Simulation::Deals::Context& context) {
     return std::make_unique<GreatWork>(context);
 }
 
 // Linux XP2 RVA 0x2c71cd0
-Id GreatWork::GetType() const { return type; }
+Simulation::Deals::Id GreatWork::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2c710b0
-void GreatWork::SetGreatWorkIndex(Int work) {
-    parameters[value_key] = {2, Id(work)};
+void GreatWork::SetGreatWorkIndex(Simulation::Deals::Int work) {
+    parameters[value_key] = {2, Simulation::Deals::Id(work)};
 }
 
 // Linux XP2 RVA 0x2c71c60
-Int GreatWork::GetGreatWorkIndex() const { return GetValueType().AsInt(); }
+Simulation::Deals::Int GreatWork::GetGreatWorkIndex() const { return GetValueType().AsInt(); }
 
 // Linux XP2 RVA 0x2c716b0
-GreatWork& GreatWork::Assign(const Item& source) {
-    if (this != &source && GetType() == source.GetType()) Item::Assign(source);
+GreatWork& GreatWork::Assign(const Instance& source) {
+    if (this != &source && GetType() == source.GetType()) Instance::Assign(source);
     return *this;
 }
 
 // Linux XP2 RVA 0x2c716f0
-bool GreatWork::IsEquivalent(const Item& other) const {
-    return Item::IsEquivalent(other) &&
+bool GreatWork::IsEquivalent(const Instance& other) const {
+    return Instance::IsEquivalent(other) &&
            GetGreatWorkIndex() == static_cast<const GreatWork&>(other).GetGreatWorkIndex();
 }
 
 // Linux XP2 RVA 0x2c71350
-Int GreatWork::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
-    if (Item::IsValid(proposal, results) != 1) return 1;
-    const auto& sender = Require(context.players.at(from).culture);
-    const Int work = GetGreatWorkIndex();
-    if (std::ranges::none_of(sender.cities, [work](const auto& city) { return IsInCity(city, work); }))
-        return context.Reject(results, Reason::great_work);
+Simulation::Deals::Int GreatWork::IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results) const {
+    if (Instance::IsValid(proposal, results) != 1) return 1;
+    const auto& sender = Simulation::Deals::Require(context.players.at(from).culture);
+    const Simulation::Deals::Int work = GetGreatWorkIndex();
+    if (std::ranges::none_of(sender.cities, [work](const auto& city) { return Simulation::Deals::IsInCity(city, work); }))
+        return context.Reject(results, Simulation::Deals::Reason::great_work);
     if (GetParentType() == Cities::type) return 1;
-    std::vector<Int> incoming, outgoing;
+    std::vector<Simulation::Deals::Int> incoming, outgoing;
     if (proposal) {
         for (const auto& item : proposal->items) {
             if (item->GetType() != type || item->IsEquivalent(*this)) continue;
             (item->to == to ? incoming : outgoing).push_back(item->GetValueType().AsInt());
         }
     }
-    if (HasSlotsForGreatWorks(Require(context.players.at(to).culture), incoming, outgoing, work))
+    if (Simulation::Deals::HasSlotsForGreatWorks(Simulation::Deals::Require(context.players.at(to).culture), incoming, outgoing, work))
         return 1;
-    return context.Reject(results, Reason::slots, 2);
+    return context.Reject(results, Simulation::Deals::Reason::slots, 2);
 }
 
 // Linux XP2 RVA 0x2c71150
-void GreatWork::Enact(Id deal_id) {
-    Item::Enact(deal_id);
+void GreatWork::Enact(Simulation::Deals::Id deal_id) {
+    Instance::Enact(deal_id);
     if (GetParentType() == Cities::type || !context.Alive(from) || !context.Alive(to)) return;
-    const Int work = GetGreatWorkIndex();
+    const Simulation::Deals::Int work = GetGreatWorkIndex();
     if (work == -1) return;
-    auto& sender = Require(context.players.at(from).culture);
+    auto& sender = Simulation::Deals::Require(context.players.at(from).culture);
     for (auto& city : sender.cities) {
-        if (!IsInCity(city, work)) continue;
-        spy_operations::RemoveGreatWork(city, work, sender.culture);
-        if (!ReceiveGreatWork(Require(context.players.at(to).culture), work)) retry = work;
+        if (!Simulation::Deals::IsInCity(city, work)) continue;
+        Simulation::SpyOperations::RemoveGreatWork(city, work, sender.culture);
+        if (!Simulation::Deals::ReceiveGreatWork(Simulation::Deals::Require(context.players.at(to).culture), work)) retry = work;
         break;
     }
     SetGreatWorkIndex(-1);
 }
 
 // Linux XP2 RVA 0x2c71300
-void GreatWork::PostEnact(Id deal_id) {
-    Item::PostEnact(deal_id);
+void GreatWork::PostEnact(Simulation::Deals::Id deal_id) {
+    Instance::PostEnact(deal_id);
     if (GetParentType() != Cities::type && retry != -1)
-        ReceiveGreatWork(Require(context.players.at(to).culture), retry);
+        Simulation::Deals::ReceiveGreatWork(Simulation::Deals::Require(context.players.at(to).culture), retry);
 }
 
 // Linux XP2 RVA 0x2c71140
-void GreatWork::DoTurn(Id) {}
+void GreatWork::DoTurn(Simulation::Deals::Id) {}
 
 // Linux XP2 RVA 0x2c71760
 void GreatWork::Write(std::ostream& out) const {
-    Item::Write(out);
-    wire::Write(out, 1);
+    Instance::Write(out);
+    Simulation::MessageStream::Write(out, 1);
 }
 
 // Linux XP2 RVA 0x2c71740
 void GreatWork::Read(std::istream& in) {
-    Item::Read(in);
-    Int version;
-    wire::Read(in, version);
+    Instance::Read(in);
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
 }
 
 // Linux XP2 RVA 0x2c6e510
-Cities::Cities(Context& context) : Item(context) { SetCityID(UINT32_MAX); }
+Cities::Cities(Simulation::Deals::Context& context) : Instance(context) { SetCityID(UINT32_MAX); }
 
 // Linux XP2 RVA 0x2c6ed00
-std::unique_ptr<Cities> Cities::Create(Context& context) {
+std::unique_ptr<Cities> Cities::Create(Simulation::Deals::Context& context) {
     return std::make_unique<Cities>(context);
 }
 
 // Linux XP2 RVA 0x2c6fe70
-Id Cities::GetType() const { return type; }
+Simulation::Deals::Id Cities::GetType() const { return type; }
 
 // Linux XP2 RVA 0x2c6e560
-void Cities::SetCityID(Id city) { parameters[value_key] = {3, city}; }
+void Cities::SetCityID(Simulation::Deals::Id city) { parameters[value_key] = {3, city}; }
 
 // Linux XP2 RVA 0x2c6fe40
-Id Cities::GetCityID() const { return GetValueType().AsUnsigned(); }
+Simulation::Deals::Id Cities::GetCityID() const { return GetValueType().AsUnsigned(); }
 
 // Linux XP2 RVA 0x2c6f660
-WorkerCityID Cities::GetCityComponentID() const {
+Simulation::WorkerCityID Cities::GetCityComponentID() const {
     if ((subtype == 0 || subtype == 2) && context.Valid(from)) return {from, GetCityID()};
     if (subtype == cede && context.Valid(to)) return {to, GetCityID()};
     return {-1, UINT32_MAX};
 }
 
 // Linux XP2 RVA 0x2c6ea00
-const found_city::Record* Cities::GetCity() const {
+const GameCore::City::Instance* Cities::GetCity() const {
     const auto key = GetCityComponentID();
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
-    return Require(context.city_trade).world.Find(key);
+    return Simulation::Deals::Require(context.city_trade).world.Find(key);
 }
 
 // Linux XP2 RVA 0x2c6e8d0
-found_city::Record* Cities::EditCity() {
+GameCore::City::Instance* Cities::EditCity() {
     const auto key = GetCityComponentID();
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
-    return Require(context.city_trade).world.Find(key);
+    return Simulation::Deals::Require(context.city_trade).world.Find(key);
 }
 
 // Linux XP2 RVA 0x2c6ec80
-Cities& Cities::Assign(const Item& source) {
-    if (this != &source && GetType() == source.GetType()) Item::Assign(source);
+Cities& Cities::Assign(const Instance& source) {
+    if (this != &source && GetType() == source.GetType()) Instance::Assign(source);
     return *this;
 }
 
 // Linux XP2 RVA 0x2c6f600
-bool Cities::IsEquivalent(const Item& other) const {
+bool Cities::IsEquivalent(const Instance& other) const {
     return GetType() == other.GetType() &&
            GetCityComponentID() == static_cast<const Cities&>(other).GetCityComponentID();
 }
 
 // Linux XP2 RVA 0x2c6eaa0
-Int Cities::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
-    const Int status = Item::IsValid(proposal, results);
+Simulation::Deals::Int Cities::IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results) const {
+    const Simulation::Deals::Int status = Instance::IsValid(proposal, results);
     if (status != 1) return status;
     const auto* city = GetCity();
-    if (!city) return context.Reject(results, Reason::city);
-    if (city_transfer::IsOriginalCapital(*city) && !context.city_trade->world.IsOccupied(*city, true) &&
-        context.players.at(city_transfer::GetOriginalOwner(*city)).major) return 0;
-    if (subtype == cede && city_transfer::GetOwnerBeforeOccupation(*city) != from) return 0;
+    if (!city) return context.Reject(results, Simulation::Deals::Reason::city);
+    if (Simulation::CityTransfer::IsOriginalCapital(*city) && !context.city_trade->world.IsOccupied(*city, true) &&
+        context.players.at(Simulation::CityTransfer::GetOriginalOwner(*city)).major) return 0;
+    if (subtype == cede && Simulation::CityTransfer::GetOwnerBeforeOccupation(*city) != from) return 0;
     if (proposal) {
         for (const auto& term : proposal->items)
             if (term.get() != this && term->GetType() == type &&
                 static_cast<const Cities&>(*term).GetCity() == city)
-                return context.Reject(results, Reason::duplicate_city);
+                return context.Reject(results, Simulation::Deals::Reason::duplicate_city);
     }
     return 1;
 }
 
 // Linux XP2 RVA 0x2c6e600
-void Cities::Enact(Id deal_id) {
-    Item::Enact(deal_id);
+void Cities::Enact(Simulation::Deals::Id deal_id) {
+    Instance::Enact(deal_id);
     if (!context.Alive(from) || !context.Alive(to)) return;
     auto* city = EditCity();
     if (!city) return;
@@ -403,35 +423,35 @@ void Cities::Enact(Id deal_id) {
         return;
     }
     const auto& majors = world.cities.grants.game.lists.majors;
-    std::array<Int, 64> penalties{};
-    for (Int player : majors)
-        penalties.at(player) = trade.penalty ? trade.penalty(*city, player) : diplomacy::GetLastWarmongerPenalty(*city, player);
+    std::array<Simulation::Deals::Int, 64> penalties{};
+    for (Simulation::Deals::Int player : majors)
+        penalties.at(player) = trade.penalty ? trade.penalty(*city, player) : Simulation::Diplomacy::GetLastWarmongerPenalty(*city, player);
 
-    const bool conquered = city->key.owner != city_transfer::GetOriginalOwner(*city) ||
-                           city->key.owner != city_transfer::GetOwnerBeforeOccupation(*city);
-    city = world.Transfer(*city, to, city_transfer::rejected);
+    const bool conquered = city->key.owner != Simulation::CityTransfer::GetOriginalOwner(*city) ||
+                           city->key.owner != Simulation::CityTransfer::GetOwnerBeforeOccupation(*city);
+    city = world.Transfer(*city, to, Simulation::CityTransfer::rejected);
     if (!city) throw std::logic_error("city deal transfer failed");
     if (conquered) {
         world.state(*city).activation.SetJustConqueredFrom(from);
         if (world.effects.notify) world.effects.notify(to, 0xdac0133b, *city);
     }
-    const auto set_penalty = [&](Int player, Int amount) {
-        diplomacy::SetLastWarmongerPenalty(*city, player, amount);
+    const auto set_penalty = [&](Simulation::Deals::Int player, Simulation::Deals::Int amount) {
+        Simulation::Diplomacy::SetLastWarmongerPenalty(*city, player, amount);
         if (trade.set_penalty) trade.set_penalty(*city, player, amount);
     };
-    for (Int player : majors) set_penalty(player, penalties.at(player));
+    for (Simulation::Deals::Int player : majors) set_penalty(player, penalties.at(player));
     if (world.effects.placement) world.effects.placement(city->key, 5);
     world.cities.grants.game.GetSignals().city_returned.Emit(from, city);
     if (trade.transferred) trade.transferred(from, *city);
-    for (Int player : majors) set_penalty(player, 0);
+    for (Simulation::Deals::Int player : majors) set_penalty(player, 0);
     SetCityID(UINT32_MAX);
 }
 
 // Linux XP2 RVA 0x2c6e5f0
-void Cities::DoTurn(Id) {}
+void Cities::DoTurn(Simulation::Deals::Id) {}
 
 // Linux XP2 RVA 0x2c6f700
-void Cities::OnRemoveFromDeal(Instance& owner) {
+void Cities::OnRemoveFromDeal(GameCore::Diplomacy::Deal::Instance& owner) {
     const auto* city = GetCity();
     if (!city || !context.city_trade->world.IsOccupied(*city, true) || owner.FindEquivalent(*this))
         return;
@@ -444,28 +464,28 @@ void Cities::OnRemoveFromDeal(Instance& owner) {
 }
 
 // Linux XP2 RVA 0x2c6fe00
-bool Cities::ValidateAssociated(Item& child) const {
+bool Cities::ValidateAssociated(Instance& child) const {
     if (child.parent_id != id) return false;
     child.locked = true;
     return true;
 }
 
 // Linux XP2 RVA 0x2c73650
-bool Resources::CanTrade(const plot_yield::Definitions& definitions, Id resource) {
-    const Int index = trade_operations::Resources{definitions}.GetIndex(resource);
+bool Resources::CanTrade(const GameCore::AI::ValueManager& definitions, Simulation::Deals::Id resource) {
+    const Simulation::Deals::Int index = Simulation::TradeOperations::Resources{definitions}.GetIndex(resource);
     if (index == -1) return false;
     const auto kind = definitions.resources.at(index).class_hash;
     return kind == 0xa9f06a65 || kind == 0xc163880a;
 }
 
 // Linux XP2 RVA 0x2c6fa20
-void Cities::MakeAssociated(std::vector<std::unique_ptr<Item>>& result) const {
+void Cities::MakeAssociated(std::vector<std::unique_ptr<Instance>>& result) const {
     if (subtype == cede) return;
-    const auto& trade = Require(context.city_trade);
-    const WorkerCityID key{from, GetCityID()};
+    const auto& trade = Simulation::Deals::Require(context.city_trade);
+    const Simulation::WorkerCityID key{from, GetCityID()};
     for (const auto& [resource, amount] : trade.extraction(key)) {
-        if (!Resources::CanTrade(Require(context.definitions), Id(resource))) continue;
-        auto term = Manager::CreateDealItem(context, Resources::type);
+        if (!Resources::CanTrade(Simulation::Deals::Require(context.definitions), Simulation::Deals::Id(resource))) continue;
+        auto term = GameCore::Diplomacy::Deal::Manager::CreateDealItem(context, Resources::type);
         term->from = from;
         term->to = to;
         term->locked = true;
@@ -475,8 +495,8 @@ void Cities::MakeAssociated(std::vector<std::unique_ptr<Item>>& result) const {
         ValidateAssociated(*term);
         result.push_back(std::move(term));
     }
-    for (Int work : trade.works(key)) {
-        auto term = Manager::CreateDealItem(context, GreatWork::type);
+    for (Simulation::Deals::Int work : trade.works(key)) {
+        auto term = GameCore::Diplomacy::Deal::Manager::CreateDealItem(context, GreatWork::type);
         term->from = from;
         term->to = to;
         term->locked = true;
@@ -489,32 +509,32 @@ void Cities::MakeAssociated(std::vector<std::unique_ptr<Item>>& result) const {
 
 // Linux XP2 RVA 0x2c6ece0
 void Cities::Write(std::ostream& out) const {
-    Item::Write(out);
-    wire::Write(out, 1);
+    Instance::Write(out);
+    Simulation::MessageStream::Write(out, 1);
 }
 
 // Linux XP2 RVA 0x2c6ecc0
 void Cities::Read(std::istream& in) {
-    Item::Read(in);
-    Int version;
-    wire::Read(in, version);
+    Instance::Read(in);
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
 }
 
 // Linux XP2 RVA 0x2c701c0
-void Favor::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+void Favor::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id, Simulation::Deals::Items& out) {
     auto& c = manager.GetContext();
     if (!c.Alive(from) || !c.Alive(to)) return;
     auto term = Create(c);
     term->SetPlayers(from, to);
-    term->amount = Require(c.players.at(from).congress).favor;
+    term->amount = Simulation::Deals::Require(c.players.at(from).congress).favor;
     out.push_back(std::move(term));
 }
 
 // Linux XP2 RVA 0x2c6e100
-void Captive::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+void Captive::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id, Simulation::Deals::Items& out) {
     auto& c = manager.GetContext();
     if (!c.Alive(from) || !c.Alive(to)) return;
-    for (const auto& spy : Require(c.players.at(from).captivity).spies) {
+    for (const auto& spy : Simulation::Deals::Require(c.players.at(from).captivity).spies) {
         if (spy.owner != to) continue;
         auto term = Create(c);
         term->SetPlayers(from, to);
@@ -524,12 +544,12 @@ void Captive::CreatePossible(const Manager& manager, const Instance*, Int from, 
 }
 
 // Linux XP2 RVA 0x2c6e250
-void Captive::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
-    Item::SetPossibleTableItems(row, viewer);
-    row.SetForType(Id(GetCapturedSpyIndex()));
+void Captive::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Simulation::Deals::Int viewer) const {
+    Instance::SetPossibleTableItems(row, viewer);
+    row.SetForType(Simulation::Deals::Id(GetCapturedSpyIndex()));
     row.for_type_name.reset();
     if (context.Valid(from)) {
-        const auto& prison = Require(context.players.at(from).captivity);
+        const auto& prison = Simulation::Deals::Require(context.players.at(from).captivity);
         const auto* spy = prison.GetCapturedSpy(to, GetCapturedSpyIndex());
         if (spy && spy->name != -1) row.for_type_name = row.citizen_name(to, spy->name);
     }
@@ -537,10 +557,10 @@ void Captive::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
 }
 
 // Linux XP2 RVA 0x2c717f0
-void GreatWork::CreatePossible(const Manager& manager, const Instance*, Int from, Int to, Id, Items& out) {
+void GreatWork::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id, Simulation::Deals::Items& out) {
     auto& c = manager.GetContext();
     if (!c.Alive(from) || !c.Alive(to)) return;
-    for (const auto& city : Require(c.players.at(from).culture).cities) {
+    for (const auto& city : Simulation::Deals::Require(c.players.at(from).culture).cities) {
         for (const auto& building : city.works) {
             for (const auto& slot : building.slots) {
                 if (slot.work == -1) continue;
@@ -554,17 +574,21 @@ void GreatWork::CreatePossible(const Manager& manager, const Instance*, Int from
 }
 
 // Linux XP2 RVA 0x2c71a30
-void GreatWork::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
-    Item::SetPossibleTableItems(row, viewer);
-    row.SetForType(Id(GetGreatWorkIndex()));
-    const auto& culture = row.culture ? *row.culture : Require(context.players.at(from).culture).culture;
-    const Int definition = culture.works.at(GetGreatWorkIndex()).type;
+void GreatWork::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Simulation::Deals::Int viewer) const {
+    Instance::SetPossibleTableItems(row, viewer);
+    row.SetForType(Simulation::Deals::Id(GetGreatWorkIndex()));
+    const auto& culture = row.culture ? *row.culture : Simulation::Deals::Require(context.players.at(from).culture).culture;
+    const Simulation::Deals::Int definition = culture.works.at(GetGreatWorkIndex()).type;
     row.for_type_name.reset();
     if (definition != -1) row.for_type_name = row.work_name(definition);
     row.WriteText("ForTypeName", row.for_type_name);
     row.description_id = definition;
     row.Write("ForTypeDescriptionID", definition);
 }
+
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace Simulation::Deals {
 
 namespace {
 bool Damaged(const DistrictWork& district, bool center) {
@@ -578,16 +602,20 @@ bool Damaged(const DistrictWork& district, bool center) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
 // Linux XP2 RVA 0x2c6ed70
-void Cities::CreatePossible(const Manager& manager, const Instance* proposal, Int from, Int to, Id, Items& out) {
+void Cities::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, const GameCore::Diplomacy::Deal::Instance* proposal, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id, Simulation::Deals::Items& out) {
     auto& c = manager.GetContext();
     if (!c.Alive(from) || !c.Alive(to)) return;
-    auto& trade = Require(c.city_trade);
+    auto& trade = Simulation::Deals::Require(c.city_trade);
     auto& world = trade.world;
     const auto* peace = proposal ? proposal->FindItemByType(from, to, Agreements::type, Agreements::peace)
                                  : nullptr;
     const bool locked_peace = peace && peace->IsLocked();
-    const auto append = [&](const found_city::Record& city, Id subtype) {
+    const auto append = [&](const GameCore::City::Instance& city, Simulation::Deals::Id subtype) {
         auto term = Create(c);
         term->SetPlayers(from, to);
         term->SetCityID(city.GetID());
@@ -595,44 +623,44 @@ void Cities::CreatePossible(const Manager& manager, const Instance* proposal, In
         out.push_back(std::move(term));
     };
     const auto& roster = world.cities.grants.game.players;
-    for (Id key : roster.at(from).city_order) {
+    for (Simulation::Deals::Id key : roster.at(from).city_order) {
         const auto& city = world.cities.players.at(from).cities.at(key);
         if (trade.delayed_death && trade.delayed_death(city)) continue;
         const auto& states = world.states.at(from);
         const auto existing = states.find(key);
-        const city_transfer::State empty;
+        const Simulation::CityTransfer::State empty;
         const auto& state = existing == states.end() ? empty : existing->second;
         if (state.IsTransferring()) continue;
         const auto* districts = city.GetDistricts().production;
         if (!districts || !districts->GetNumDistricts(false, false, false, false, false)) continue;
         const auto* center = city.GetDistrict();
         bool damaged = center && (center->combat || center->defenses)
-            ? Damaged(*center, true) : state.garrison_damage > 0 || state.outer_damage > 0;
+            ? Simulation::Deals::Damaged(*center, true) : state.garrison_damage > 0 || state.outer_damage > 0;
         if (!damaged) {
             for (const auto* district : districts->districts) {
                 if (!district || district == center || district->GetType() == districts->center) continue;
-                damaged |= Damaged(*district, false);
+                damaged |= Simulation::Deals::Damaged(*district, false);
             }
         }
         const bool occupied = world.IsOccupied(city, true);
-        const bool previous = city_transfer::GetOwnerBeforeOccupation(city) == to;
+        const bool previous = Simulation::CityTransfer::GetOwnerBeforeOccupation(city) == to;
         if (city.IsCapital() && !(occupied && previous)) continue;
         if (((damaged && !locked_peace) || occupied) && !previous) continue;
         append(city, 2);
     }
-    for (Id key : roster.at(to).city_order) {
+    for (Simulation::Deals::Id key : roster.at(to).city_order) {
         const auto& city = world.cities.players.at(to).cities.at(key);
-        if (world.IsOccupied(city, true) && city_transfer::GetOwnerBeforeOccupation(city) == from)
+        if (world.IsOccupied(city, true) && Simulation::CityTransfer::GetOwnerBeforeOccupation(city) == from)
             append(city, cede);
     }
 }
 
 // Linux XP2 RVA 0x2c6f270
-void Cities::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
+void Cities::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Simulation::Deals::Int viewer) const {
     if (!context.Valid(from) || !context.Valid(to)) return;
     const auto* city = GetCity();
     if (!city) return;
-    Item::SetPossibleTableItems(row, viewer);
+    Instance::SetPossibleTableItems(row, viewer);
     row.SetForType(GetCityID());
 
     std::string name, tooltip;
@@ -651,15 +679,11 @@ void Cities::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     } else if (GetSubType() == cede) {
         format("LOC_DIPLOMACY_DEAL_CEDE_CITY", "LOC_DIPLOMACY_DEAL_CEDE_CITY_TOOLTIP");
     }
-    row.for_type_name = name.empty() ? std::nullopt : PossibleTable::Text{std::move(name)};
+    row.for_type_name = name.empty() ? std::nullopt : Simulation::Deals::PossibleTable::Text{std::move(name)};
     row.WriteText("ForTypeName", row.for_type_name);
-    row.tooltip = tooltip.empty() ? std::nullopt : PossibleTable::Text{std::move(tooltip)};
+    row.tooltip = tooltip.empty() ? std::nullopt : Simulation::Deals::PossibleTable::Text{std::move(tooltip)};
     row.WriteText("ForTypeNameToolTip", row.tooltip);
 }
-
-} // namespace c6::deals
-
-namespace c6::deals {
 
 // XP2 pending 0x2c6dc50
 // XP2 pending 0x2c6dc60
@@ -770,10 +794,6 @@ const char * Captive::ItemDescription(char * pszBuffer, size_t uiBufferSize) con
     */
     ::xp2::unimplemented(0x2c6e460);
 }
-
-} // namespace c6::deals
-
-namespace c6::deals {
 
 // XP2 pending 0x2c6e5c0
 // XP2 pending 0x2c6e5d0
@@ -996,10 +1016,6 @@ const char * Cities::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
     ::xp2::unimplemented(0x2c6f830);
 }
 
-} // namespace c6::deals
-
-namespace c6::deals {
-
 // XP2 pending 0x2c702b0
 const char * Favor::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
     /* XP2 assembly
@@ -1070,10 +1086,6 @@ void Favor::Destruct() {
     */
     ::xp2::unimplemented(0x2c70450);
 }
-
-} // namespace c6::deals
-
-namespace c6::deals {
 
 // XP2 pending 0x2c71110
 // XP2 pending 0x2c71120
@@ -1200,4 +1212,4 @@ const char * GreatWork::ItemDescription(char * pszBuffer, size_t uiBufferSize) c
     ::xp2::unimplemented(0x2c71c30);
 }
 
-} // namespace c6::deals
+} // namespace GameCore::Diplomacy::Deal::Item

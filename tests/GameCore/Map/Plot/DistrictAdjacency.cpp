@@ -5,8 +5,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+namespace py = Simulation::PlotYield;
 using Index = py::Index;
 constexpr py::YieldTypes types{0, 1, 2, 3, 4, 5};
 constexpr Index production = types.production, gold = types.gold, science = types.science;
@@ -21,11 +21,11 @@ void Check(bool value, const char* reason) {
 }
 
 struct Fixture {
-    Map map{8, 6, true, false};
-    py::Definitions defs{types};
-    py::Rules rules{map, defs};
+    GameCore::Map::IInstance map{8, 6, true, false};
+    GameCore::AI::ValueManager defs{types};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player owner;
-    const Map::Plot* center = map.GetPlot(0, 2);
+    const GameCore::Map::IInstance::Plot* center = map.GetPlot(0, 2);
     py::Plot& plot = rules.plots[center->index];
 
     Fixture() {
@@ -38,7 +38,7 @@ struct Fixture {
         plot.city_id = city_id;
     }
 
-    const Map::Plot& tile(Index direction) const {
+    const GameCore::Map::IInstance::Plot& tile(Index direction) const {
         return *map.GetAdjacentPlot(center->location, direction);
     }
 

@@ -6,14 +6,14 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
 
-namespace c6::rules::era {
+namespace GameCore::Rules::Era {
 
 // Linux XP2 RVA 0x26adc10
-shared::Instance::Instance() = default;
+Shared::Instance::Instance() = default;
 
 namespace {
 template<class Row>
-std::int32_t latest(const Row* row, const shared::Instance::Eras& eras) {
+std::int32_t latest(const Row* row, const Shared::Instance::Eras& eras) {
     if (!row) return -1;
     std::int32_t result = -1, chronology = INT32_MIN;
     const auto consider = [&](const auto* prerequisite) {
@@ -31,14 +31,14 @@ std::int32_t latest(const Row* row, const shared::Instance::Eras& eras) {
 } // namespace
 
 // Linux XP2 RVA 0x26adfb0
-std::int32_t shared::Instance::GetEraOfPrereqs(
+std::int32_t Shared::Instance::GetEraOfPrereqs(
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>& rows,
     const Eras& eras, std::uint32_t index) {
     return latest(rows.At(index), eras);
 }
 
 // Linux XP2 RVA 0x26ae150
-std::int32_t shared::Instance::GetEraOfPrereqs(
+std::int32_t Shared::Instance::GetEraOfPrereqs(
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>& rows,
     const Eras& eras, std::uint32_t index) {
     return latest(rows.At(index), eras);
@@ -72,9 +72,9 @@ void Instance::InitializePostLoad() {}
 void Instance::Uninitialize(std::unique_ptr<Instance>& owner) { owner.reset(); }
 
 // Linux XP2 RVA 0x2be6150
-void Instance::Read(std::istream& input) { message_stream::Read(input, last_read_version); }
+void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }
 
 // Linux XP2 RVA 0x2be6160
 void Instance::Write(std::ostream&) {}
 
-} // namespace c6::rules::era
+} // namespace GameCore::Rules::Era

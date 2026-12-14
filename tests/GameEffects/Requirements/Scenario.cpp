@@ -13,17 +13,17 @@
 #include "GameCore/Definition/UnitAbility.hpp"
 
 namespace {
-namespace req = c6::requirements;
+namespace req = Simulation::Requirements;
 namespace def = GameCore::Definition;
-using modifiers::Object;
+using Modifiers::Object;
 
 struct Rules : OwnerFixture {
-    city_transfer::World transfer{cities};
-    city_transfer::Player owner{transfer, 0};
-    city_transfer::Roster roster{owner};
-    modifiers::GameEventHandler::Movement moved;
-    modifiers::GameEventHandler handler;
-    TagRepository tags;
+    CityTransfer::World transfer{cities};
+    CityTransfer::Player owner{transfer, 0};
+    CityTransfer::Roster roster{owner};
+    Modifiers::GameEventHandler::Movement moved;
+    Modifiers::GameEventHandler handler;
+    GameCore::Tag::Repository tags;
     def::LeaderCollection leaders;
     def::DifficultyCollection difficulties;
     def::BuildingCollection buildings;
@@ -31,10 +31,10 @@ struct Rules : OwnerFixture {
     def::GreatPersonClassCollection classes;
     def::UnitAbilityCollection abilities;
     req::Scenario scenario{objects, handler, tags, leaders, difficulties, buildings, individuals, classes, abilities};
-    modifiers::RequirementSystem registry;
+    GameEffects::RequirementSystem registry;
     Object player, soldier, capital;
     int serial = 0;
-    init::GameSignals& signals = game.GetSignals();
+    GameCore::Game::Signals& signals = game.GetSignals();
 
     Rules() {
         handler.BindMovement(moved);
@@ -48,10 +48,10 @@ struct Rules : OwnerFixture {
         check(!scenario.Register(registry, 123, "UNKNOWN"), "unknown requirement");
     }
 
-    req::Leaf make(const Object& subject, const char* type, modifiers::ModifierArguments args = {}) {
-        auto row = std::make_shared<req::Definition>();
+    req::Leaf make(const Object& subject, const char* type, Modifiers::ModifierArguments args = {}) {
+        auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>();
         row->id = type + std::to_string(++serial);
-        row->type = init::MakeHash(type);
+        row->type = GameCore::Utilities::MakeHash(type);
         row->arguments.assign(args.begin(), args.end());
         check(scenario.Register(registry, row->type, type), "registration");
         registry.AddRequirementDefinition(row);
@@ -61,7 +61,7 @@ struct Rules : OwnerFixture {
     void leader(const char* type) {
         auto row = std::make_unique<def::Leader>();
         row->m_LeaderType = type;
-        row->m_LeaderTypeHash = init::MakeHash(type);
+        row->m_LeaderTypeHash = GameCore::Utilities::MakeHash(type);
         config.slots[0].leader_name = type;
         config.slots[0].leader = row->GetLeaderTypeHash();
         leaders.push_back(std::move(row));
@@ -70,39 +70,39 @@ struct Rules : OwnerFixture {
 
 void constants() {
     Rules f;
-    check(f.make(f.player, "REQUIREMENT_MET")->GetState() == req::Met &&
-          f.make(f.player, "REQUIREMENT_NOT_MET")->GetState() == req::NotMet, "ordinary constant states");
+    check(f.make(f.player, "REQUIREMENT_MET")->GetState() == GameEffects::RequirementState::Met &&
+          f.make(f.player, "REQUIREMENT_NOT_MET")->GetState() == GameEffects::RequirementState::NotMet, "ordinary constant states");
     f.city.original_capital = true;
     auto original = f.make(f.capital, "REQUIREMENT_CITY_IS_ORIGINAL_CAPITAL");
-    check(original->GetState() == req::AlwaysMet, "original capital");
-    auto row = std::make_shared<req::Definition>();
+    check(original->GetState() == GameEffects::RequirementState::AlwaysMet, "original capital");
+    auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     check(original->Initialize({row, f.capital, f.player}) && original->IsMet(), "city context fallback");
     f.city.original_capital = false;
     check(original->IsMet() && original->Initialize({row, f.player, f.capital}) &&
-          original->GetState() == req::NeverMet, "constant until reinitialized");
+          original->GetState() == GameEffects::RequirementState::NeverMet, "constant until reinitialized");
     row->inverse = true;
-    check(original->Initialize({row}) && original->GetState() == req::AlwaysMet, "inverted absent city");
+    check(original->Initialize({row}) && original->GetState() == GameEffects::RequirementState::AlwaysMet, "inverted absent city");
     f.leader("LEADER_CLEOPATRA");
     f.tags.tag_names = {"PIRATE_CIVILIZATION"};
     f.tags.hash_types = {{f.config.slots[0].leader, 0}};
     f.tags.type_tags = {{0, 0}};
     check(f.make(f.player, "REQUIREMENT_PLAYER_LEADER_TAG_MATCHES",
-                 {{"Tag", "PIRATE_CIVILIZATION"}})->GetState() == req::AlwaysMet, "leader tag");
+                 {{"Tag", "PIRATE_CIVILIZATION"}})->GetState() == GameEffects::RequirementState::AlwaysMet, "leader tag");
     check(f.make(f.player, "REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES",
                  {{"LeaderType", "LEADER_CLEOPATRA"}})->IsMet(), "leader name");
     f.config.slots[0].leader_name = "LEADER_AMANITORE";
     check(!f.make(f.soldier, "REQUIREMENT_PLAYER_LEADER_TYPE_MATCHES",
                   {{"LeaderType", "LEADER_CLEOPATRA"}})->IsMet(), "mismatch");
-    const modifiers::ModifierArguments paris{{"X", "9"}, {"Y", "14"}};
+    const Modifiers::ModifierArguments paris{{"X", "9"}, {"Y", "14"}};
     check(f.make(f.capital, "REQUIREMENT_CITY_LOCATION_MATCHES", paris)->IsMet(), "Paris");
     check(!f.make(f.player, "REQUIREMENT_CITY_LOCATION_MATCHES", paris), "requires city");
     check(!f.make(f.capital, "REQUIREMENT_CITY_LOCATION_MATCHES", {{"X", "-9999"}}), "invalid coordinate");
     f.config.game_mode = 0xe9685ee7;
     auto mode = f.make(f.player, "REQUIREMENT_GAME_IS_MULTIPLAYER");
-    check(mode->GetState() == req::NeverMet, "single player");
+    check(mode->GetState() == GameEffects::RequirementState::NeverMet, "single player");
     f.config.game_mode = 0x0c67cee3;
-    static_cast<req::SimpleRequirement&>(*mode).Invalidate();
-    check(mode->GetState() == req::AlwaysMet, "hotseat");
+    static_cast<GameEffects::Requirements::SimpleRequirement&>(*mode).Invalidate();
+    check(mode->GetState() == GameEffects::RequirementState::AlwaysMet, "hotseat");
 }
 
 void turns() {
@@ -126,7 +126,7 @@ void turns() {
     p.score = 399;
     f.processor.players[0].alive = false;
     f.signals.player_turn_start.Emit(0);
-    check(!score->IsMet() && leader->GetState() == req::AlwaysMet, "threshold and elimination");
+    check(!score->IsMet() && leader->GetState() == GameEffects::RequirementState::AlwaysMet, "threshold and elimination");
     score.reset();
     leader.reset();
     check(f.signals.player_turn_start.Empty(), "turn subscriptions released");
@@ -150,7 +150,7 @@ void alexander() {
                           {{"GreatPersonIndividual", "GREAT_PERSON_INDIVIDUAL_ALEXANDER"}});
     auto strength = f.make(f.soldier, "REQUIREMENT_UNIT_HAS_ABILITY",
                            {{"UnitAbilityType", "ABILITY_GREAT_GENERAL_SINGLE_STRENGTH"}});
-    init::StartingUnit other{1, 3, 42};
+    GameCore::Unit::Instance other{1, 3, 42};
     f.unit.great_person_individual = 0;
     f.unit.great_person_class = 2;
     f.unit.veteran.abilities = {1};
@@ -184,13 +184,13 @@ void temples() {
     auto row = std::make_unique<def::Building>();
     row->m_BuildingType = "BUILDING_TEMPLE_AMUN";
     f.buildings.push_back(std::move(row));
-    congress::Player voter;
-    stats::Stats stats{f.grants.State(0).treasury, voter};
-    score::Player score;
+    GameCore::Player::Congress voter;
+    GameCore::Player::Stats stats{f.grants.State(0).treasury, voter};
+    Score::Player score;
     stats.score = &score;
     f.grants.State(0).statistics = &stats;
-    CityBuildings temples{{{0}}};
-    std::vector<score::CityView> cities(7, {f.city.city, temples});
+    GameCore::City::Buildings temples{{{0}}};
+    std::vector<Score::CityView> cities(7, {f.city.city, temples});
     auto leaf = f.make(f.player, "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS",
                        {{"BuildingType", "BUILDING_TEMPLE_AMUN"}, {"Amount", "7"}});
     score.cities = cities;
@@ -212,10 +212,10 @@ void temples() {
 
 void properties() {
     Rules f;
-    const modifiers::ModifierArguments args{{"PropertyName", "EdgeLordZone"}, {"PropertyMinimum", "1"}};
+    const Modifiers::ModifierArguments args{{"PropertyName", "EdgeLordZone"}, {"PropertyMinimum", "1"}};
     check(!f.make(f.player, "REQUIREMENT_PLOT_PROPERTY_MATCHES", args), "plot required");
     auto leaf = f.make(f.soldier, "REQUIREMENT_PLOT_PROPERTY_MATCHES", args);
-    f.tile.EditDynamicProperties().SetVariant(init::MakeHash("EdgeLordZone"), 1);
+    f.tile.EditDynamicProperties().SetVariant(GameCore::Utilities::MakeHash("EdgeLordZone"), 1);
     auto& signal = f.signals.plot_property_changed;
     signal.Emit({1, 6}, 0, 0);
     check(!leaf->IsMet(), "other plot");

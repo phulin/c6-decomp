@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -22,16 +22,16 @@
 #include <deque>
 #include <string>
 
-namespace c6 { struct UnitExperience; struct BarbarianManager; }
-namespace c6::heroes { struct Manager; }
-namespace c6::formation_commands { struct State; }
-namespace c6::stats { struct Stats; }
-namespace c6::plot_yield { struct YieldTypes; }
-
-namespace c6::eras { struct Speed; }
-namespace c6::unit_upgrade {
-using initialization::Id;
-using initialization::Hash;
+namespace GameCore::Unit { struct Experience; }
+namespace GameCore::Barbarian { struct Manager; }
+namespace GameCore::Game { struct HeroesManager; }
+namespace Simulation::FormationCommands { struct State; }
+namespace GameCore::Player { struct Stats; }
+namespace Simulation::PlotYield { struct YieldTypes; }
+namespace Simulation::Eras { struct Speed; }
+namespace Simulation::UnitUpgrade {
+using Initialization::Id;
+using Initialization::Hash;
 
 struct Ability {
     bool permanent = false, all_units = false, all_combat_units = false;
@@ -48,9 +48,9 @@ struct Veteran {
     [[nodiscard]] bool HasAbility(Id index) const;
 };
 
-} // namespace c6::unit_upgrade
+} // namespace Simulation::UnitUpgrade
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 struct UnitGrant {
     Id unit = -1, quantity = 1;
@@ -100,16 +100,24 @@ struct UnitParameters {
     bool do_not_name = false, starts_levied = false;
 };
 
-struct UnitContainer;
+}
+
+namespace GameCore::Map { struct UnitContainer; }
+
+namespace GameCore {
 
 struct LayeredPlotCoord {
-    PlotCoord location;
-    Hash layer;
+    Simulation::PlotCoord location;
+    Simulation::Initialization::Hash layer;
     // Linux XP2 RVA 0x2807b20
     LayeredPlotCoord(const LayeredPlotCoord&) = default;
-    LayeredPlotCoord(const PlotCoord&, Hash layer);
-    [[nodiscard]] Hash GetLayerID() const;
+    LayeredPlotCoord(const Simulation::PlotCoord&, Simulation::Initialization::Hash layer);
+    [[nodiscard]] Simulation::Initialization::Hash GetLayerID() const;
 };
+
+} // namespace GameCore
+
+namespace Simulation::Initialization {
 
 // Read-only view of the unit's three Great Person fields.
 struct GreatPerson {
@@ -125,131 +133,135 @@ struct EditableGreatPerson {
     Id& charges;
 };
 
-struct UnitValidation;
+}
 
-struct StartingUnit {
-    Id owner, type;
-    movement::Id id;
-    Id layer = -1, military_formation = -1;
-    Id sight = 0, range = 0, build_charges = 0, park_charges = 0;
-    Id disaster_charges = 0, action_charges = 0, citizen_name = -1;
-    Id stored_promotions = 0;
-    player_operations::Archaeology archaeology{id, none, -1, -1, -1, false};
+namespace GameEffects { struct Validation; }
+
+namespace GameCore::Unit {
+
+struct Instance {
+    Simulation::Initialization::Id owner, type;
+    Simulation::Movement::Id id;
+    Simulation::Initialization::Id layer = -1, military_formation = -1;
+    Simulation::Initialization::Id sight = 0, range = 0, build_charges = 0, park_charges = 0;
+    Simulation::Initialization::Id disaster_charges = 0, action_charges = 0, citizen_name = -1;
+    Simulation::Initialization::Id stored_promotions = 0;
+    Archaeology archaeology{id, Simulation::Initialization::none, -1, -1, -1, false};
     bool levied = false;
     bool zoc = false;
-    std::set<Id> promotions{};
-    skip_turn::Operations operations{};
-    combat::MeleeUnit health{.owner = owner, .id = id};
+    std::set<Simulation::Initialization::Id> promotions{};
+    Simulation::SkipTurn::Operations operations{};
+    Simulation::Combat::MeleeUnit health{.owner = owner, .id = id};
     bool processed_turn = false;
-    religious_units::UnitReligion religion{};
-    Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
+    Religion religion{};
+    Simulation::Initialization::Id great_person_individual = -1, great_person_class = -1, great_person_charges = 0;
 
     std::optional<std::uint64_t> archive_id{};
     [[nodiscard]] std::optional<std::uint64_t>& GetAutoArchive();
-    void PostAutoArchiveCreate(StartingGrants&);
-    trade::Unit trade{{owner, id}};
-    [[nodiscard]] const trade::Unit& GetTrade() const;
-    [[nodiscard]] player_operations::Archaeology& EditArchaeology();
-    [[nodiscard]] skip_turn::Operations& EditEspionage();
-    [[nodiscard]] trade::Unit& EditTrade();
-    [[nodiscard]] combat::MeleeUnit& EditCombatModifiers();
-    [[nodiscard]] combat::HealingModifiers& EditHealthModifiers();
-    [[nodiscard]] movement::MovementModifiers& EditMovementModifiers(StartingGrants&);
-    [[nodiscard]] movement::Formation* EditFormation(StartingGrants&);
-    [[nodiscard]] EditableGreatPerson EditGreatPerson();
-    Id barbarian_tribe = -1;
-    unit_sight::State vision{};
+    void PostAutoArchiveCreate(Simulation::Initialization::StartingGrants&);
+    Trade trade{{owner, id}};
+    [[nodiscard]] const Trade& GetTrade() const;
+    [[nodiscard]] Archaeology& EditArchaeology();
+    [[nodiscard]] Simulation::SkipTurn::Operations& EditEspionage();
+    [[nodiscard]] Trade& EditTrade();
+    [[nodiscard]] Simulation::Combat::MeleeUnit& EditCombatModifiers();
+    [[nodiscard]] HealthModifiers& EditHealthModifiers();
+    [[nodiscard]] MovementModifiers& EditMovementModifiers(Simulation::Initialization::StartingGrants&);
+    [[nodiscard]] GameCore::Formation::Instance* EditFormation(Simulation::Initialization::StartingGrants&);
+    [[nodiscard]] Simulation::Initialization::EditableGreatPerson EditGreatPerson();
+    Simulation::Initialization::Id barbarian_tribe = -1;
+    Simulation::UnitSight::State vision{};
     // Optional unit properties 0xa61b2d8c and 0x22d3a66a for individual levies.
-    std::optional<Id> levy_start{}, levy_duration{};
+    std::optional<Simulation::Initialization::Id> levy_start{}, levy_duration{};
 
     bool attack_after_moving = false;
-    Id hero_class = -1, hero_ranged_modifier = 0;
-    NotificationTarget hero_origin{};
-    std::optional<Id> lifespan{}; // property 0xb16c65f9
-    Id barbarian_target = -1;
+    Simulation::Initialization::Id hero_class = -1, hero_ranged_modifier = 0;
+    GameCore::Player::ComponentID hero_origin{};
+    std::optional<Simulation::Initialization::Id> lifespan{}; // property 0xb16c65f9
+    Simulation::Initialization::Id barbarian_target = -1;
     bool dominant_on_conquer = false;
-    plot_yield::PropertyMap properties{};
-    [[nodiscard]] const plot_yield::PropertyMap& GetDynamicProperties() const;
-    [[nodiscard]] plot_yield::PropertyMap& EditDynamicProperties();
+    Simulation::PlotYield::PropertyMap properties{};
+    [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetDynamicProperties() const;
+    [[nodiscard]] Simulation::PlotYield::PropertyMap& EditDynamicProperties();
 
     // The collection index identifies the retained definition. Resolve it against
     // the same roster even if the host has moved its definition storage.
-    bool InitializeInstance(const StartingGrants&, Hash key);
-    bool InitializeCommon(const StartingGrants&, Hash key, movement::Unit&);
-    void InitializeDomain(const StartingGrants&, movement::Unit&) const;
-    void InitializeDefinition(const StartingGrants&, Hash key);
-    void InitializePostLoad(const StartingGrants&);
-    bool RestoreVisibility(StartingGrants&);
-    [[nodiscard]] const UnitType* GetDefinition(const StartingGrants&) const;
-    [[nodiscard]] Id GetType() const;
-    int GetFormationID(const StartingGrants& grants) const;
-    [[nodiscard]] Hash GetID() const;
-    [[nodiscard]] Id GetOwner() const;
+    bool InitializeInstance(const Simulation::Initialization::StartingGrants&, Simulation::Initialization::Hash key);
+    bool InitializeCommon(const Simulation::Initialization::StartingGrants&, Simulation::Initialization::Hash key, Simulation::Movement::Unit&);
+    void InitializeDomain(const Simulation::Initialization::StartingGrants&, Simulation::Movement::Unit&) const;
+    void InitializeDefinition(const Simulation::Initialization::StartingGrants&, Simulation::Initialization::Hash key);
+    void InitializePostLoad(const Simulation::Initialization::StartingGrants&);
+    bool RestoreVisibility(Simulation::Initialization::StartingGrants&);
+    [[nodiscard]] const Simulation::Initialization::UnitType* GetDefinition(const Simulation::Initialization::StartingGrants&) const;
+    [[nodiscard]] Simulation::Initialization::Id GetType() const;
+    int GetFormationID(const Simulation::Initialization::StartingGrants& grants) const;
+    [[nodiscard]] Simulation::Initialization::Hash GetID() const;
+    [[nodiscard]] Simulation::Initialization::Id GetOwner() const;
     [[nodiscard]] bool HasProcessedTurn() const;
-    [[nodiscard]] const PlotCoord& GetLocation() const;
-    [[nodiscard]] Id GetX() const;
-    [[nodiscard]] Id GetY() const;
-    [[nodiscard]] const Map::Plot* GetPlot(const Map&) const;
-    [[nodiscard]] Id GetLocationLayer(const UnitContainer&) const;
-    [[nodiscard]] LayeredPlotCoord GetLayeredLocation(const UnitContainer&) const;
-    [[nodiscard]] const std::vector<skip_turn::Node>& GetOperationQueue() const;
-    [[nodiscard]] const religious_units::UnitReligion& GetReligion() const;
-    [[nodiscard]] Id GetDisasterCharges() const;
-    void SetActionCharges(Id count);
+    [[nodiscard]] const Simulation::PlotCoord& GetLocation() const;
+    [[nodiscard]] Simulation::Initialization::Id GetX() const;
+    [[nodiscard]] Simulation::Initialization::Id GetY() const;
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetPlot(const GameCore::Map::IInstance&) const;
+    [[nodiscard]] Simulation::Initialization::Id GetLocationLayer(const GameCore::Map::UnitContainer&) const;
+    [[nodiscard]] GameCore::LayeredPlotCoord GetLayeredLocation(const GameCore::Map::UnitContainer&) const;
+    [[nodiscard]] const std::vector<GameCore::Unit::Operations::Node>& GetOperationQueue() const;
+    [[nodiscard]] const Religion& GetReligion() const;
+    [[nodiscard]] Simulation::Initialization::Id GetDisasterCharges() const;
+    void SetActionCharges(Simulation::Initialization::Id count);
     void SetExertsZOC(bool value);
     void SetCanAttackAfterMoving(bool value);
-    void SetBarbarianTargetPlayer(Id player);
+    void SetBarbarianTargetPlayer(Simulation::Initialization::Id player);
     void SetDominantOnConquer(bool value);
     [[nodiscard]] bool IsDominantOnConquer() const;
-    void ChangeAttackRange(Id delta);
+    void ChangeAttackRange(Simulation::Initialization::Id delta);
     void ChangeEraStrengthModifier(int delta);
     // The mission index is stored on the unit's live operations component.
-    [[nodiscard]] const skip_turn::Operations& GetEspionage() const;
-    [[nodiscard]] bool IsHuman(const Initializer&) const;
-    [[nodiscard]] bool IsBarbarian(const Initializer&) const;
-    [[nodiscard]] Id GetBarbarianTribeIndex() const;
-    [[nodiscard]] Id GetSightRange() const;
+    [[nodiscard]] const Simulation::SkipTurn::Operations& GetEspionage() const;
+    [[nodiscard]] bool IsHuman(const Simulation::Initialization::Initializer&) const;
+    [[nodiscard]] bool IsBarbarian(const Simulation::Initialization::Initializer&) const;
+    [[nodiscard]] Simulation::Initialization::Id GetBarbarianTribeIndex() const;
+    [[nodiscard]] Simulation::Initialization::Id GetSightRange() const;
     [[nodiscard]] bool CanSeeThroughFeatures() const;
     [[nodiscard]] bool CanSeeThroughTerrain() const;
-    [[nodiscard]] const std::vector<unit_sight::PlotEntry>& GetSightPlots() const;
+    [[nodiscard]] const std::vector<GameCore::Unit::Sight::PlotEntry>& GetSightPlots() const;
     [[nodiscard]] bool IsGreatPerson() const;
-    [[nodiscard]] GreatPerson GetGreatPerson() const;
-    [[nodiscard]] const player_operations::Archaeology& GetArchaeology() const;
-    [[nodiscard]] Id GetActionCharges() const;
-    [[nodiscard]] Id GetGreatPersonActionCharges() const;
-    mutable std::shared_ptr<modifiers::ModifierObject> modifier{};
-    [[nodiscard]] std::shared_ptr<modifiers::ModifierObject> GetModifierObject() const;
-    void SetModifierObject(std::shared_ptr<modifiers::ModifierObject>) const;
+    [[nodiscard]] Simulation::Initialization::GreatPerson GetGreatPerson() const;
+    [[nodiscard]] const Archaeology& GetArchaeology() const;
+    [[nodiscard]] Simulation::Initialization::Id GetActionCharges() const;
+    [[nodiscard]] Simulation::Initialization::Id GetGreatPersonActionCharges() const;
+    mutable std::shared_ptr<GameEffects::Objects::ModifierObject> modifier{};
+    [[nodiscard]] std::shared_ptr<GameEffects::Objects::ModifierObject> GetModifierObject() const;
+    void SetModifierObject(std::shared_ptr<GameEffects::Objects::ModifierObject>) const;
 
-    Id direction = -1, ai_type = -1;
+    Simulation::Initialization::Id direction = -1, ai_type = -1;
     const void* ai_planner = nullptr; // opaque, non-owning
     void SetAiPlanner(const void*);
-    [[nodiscard]] const combat::MeleeUnit& GetCombatModifiers() const;
-    [[nodiscard]] const unit_sight::State& GetSightModifiers() const;
+    [[nodiscard]] const Simulation::Combat::MeleeUnit& GetCombatModifiers() const;
+    [[nodiscard]] const Simulation::UnitSight::State& GetSightModifiers() const;
     void ResetGreatPerson();
     void InitializeGreatPerson();
-    unit_upgrade::Veteran veteran{};
-    std::vector<Id> points_per_kill{}, points_per_strength{};
-    std::map<Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
-    std::optional<unit_operations::Disabled> disabled_operations{};
+    Simulation::UnitUpgrade::Veteran veteran{};
+    std::vector<Simulation::Initialization::Id> points_per_kill{}, points_per_strength{};
+    std::map<Simulation::Initialization::Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
+    std::optional<Simulation::UnitOperations::Disabled> disabled_operations{};
 
     // Saved by the unit stream separately from the planner pointer.
-    Hash controller = none;
-    PlotCoord goal{-9999, -9999};
-    Id air_slot_modifier = 0;
+    Simulation::Initialization::Hash controller = Simulation::Initialization::none;
+    Simulation::PlotCoord goal{-9999, -9999};
+    Simulation::Initialization::Id air_slot_modifier = 0;
     bool religious_heal_after_action = false;
     bool ignore_resource_maintenance = false, hidden_visibility_forfeited = false;
     bool hidden_before_forfeit = false;
     std::string veteran_name{};
     // A serialized formation ID can outlive its resolved link during load.
-    std::optional<Hash> unresolved_formation{};
-    std::vector<Hash> bypass_order{}, wall_attack_order{};
+    std::optional<Simulation::Initialization::Hash> unresolved_formation{};
+    std::vector<Simulation::Initialization::Hash> bypass_order{}, wall_attack_order{};
 
     // The header is configured at construction, before the ID is assigned.
     struct Archive {
         std::uint8_t priority = 0;
         bool full_payload_delta_union = false;
-        void (*formation_changed)(StartingUnit&, StartingGrants&, Hash) = nullptr;
+        void (*formation_changed)(Instance&, Simulation::Initialization::StartingGrants&, Simulation::Initialization::Hash) = nullptr;
     } archive{};
 
 public:
@@ -276,14 +288,18 @@ public:
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2c27370
     void SetImmobile(bool bValue);
-    void ChangeDisasterCharges(int change, skip_turn::Effects* reports = nullptr);
+    void ChangeDisasterCharges(int change, Simulation::SkipTurn::Effects* reports = nullptr);
     const char * GetName() const;
     int GetNoDefensiveBonusCount() const;
     void ChangeUpgradeDiscount(int iDiscount);
-    [[nodiscard]] Id GetAbilityCount(const StartingGrants&, Id ability) const;
+    [[nodiscard]] Simulation::Initialization::Id GetAbilityCount(const Simulation::Initialization::StartingGrants&, Simulation::Initialization::Id ability) const;
     // XP2 declaration 0x2c29880
     bool RestoreVisualState();
 };
+
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
 
 struct BasePromotion {
     Id type, promotion, count;
@@ -300,16 +316,16 @@ struct WeightedChoice {
 struct UnitManager;
 
 struct GrantPlayer {
-    Treasury treasury;
-    religion::PlayerReligion religion;
-    research::PlayerTechs techs;
-    civics::PlayerCulture culture;
-    policies::PlayerPolicies policies;
-    research::ResearchEffects research_effects{};
-    policies::Observer policy_observer{};
-    movement::Player movement{};
+    GameCore::Player::Treasury treasury;
+    GameCore::Player::Religion religion;
+    GameCore::Player::Techs techs;
+    GameCore::Player::Culture culture;
+    Policies::PlayerPolicies policies;
+    Research::ResearchEffects research_effects{};
+    Policies::Observer policy_observer{};
+    Simulation::Movement::Player movement{};
     ComponentSlots unit_slots{};
-    using List = std::map<movement::Id, StartingUnit, SlotOrder>;
+    using List = std::map<Simulation::Movement::Id, GameCore::Unit::Instance, SlotOrder>;
     List units{};
     std::vector<Id> build_units{};
     std::vector<BasePromotion> base_promotions{};
@@ -322,7 +338,7 @@ struct GrantPlayer {
     Id dispersal_healing = 0;
     // Indexed by non-naval domain and corps rank respectively.
     Id formation_strength[2][2]{};
-    stats::Stats* statistics = nullptr;
+    GameCore::Player::Stats* statistics = nullptr;
     bool no_settling = false;
     Id embarked_modifier = 0, upgrade_cost_q8 = 0, album_sales_modifier = 0;
     std::vector<Id> extra_build_by_type{}, wall_attack_by_class{};
@@ -351,7 +367,7 @@ struct GrantPlayer {
     void ChangeEnableWallAttackWholeGamePromotionClass(Id promotion_class, Id delta);
 
     void SetModifiedArmyCorpsStrength(bool non_naval, bool corps, Id delta);
-    void RefreshFormationStrength(StartingUnit&) const;
+    void RefreshFormationStrength(GameCore::Unit::Instance&) const;
     [[nodiscard]] Id GetModifiedArmyCorpsStrength(bool non_naval, bool corps) const;
     [[nodiscard]] bool HasBasePromotion(Id type, Id promotion) const;
     // Address order of the XP2 stack temporary relative to vector storage.
@@ -362,20 +378,20 @@ struct GrantPlayer {
     [[nodiscard]] Id GetModifiedGoody(Id improvement) const;
     [[nodiscard]] Id GetHealingFromDispersal() const;
 
-    [[nodiscard]] static bool MatchesType(const StartingUnit&, Id type);
-    [[nodiscard]] const StartingUnit* Find(Id type) const;
+    [[nodiscard]] static bool MatchesType(const GameCore::Unit::Instance&, Id type);
+    [[nodiscard]] const GameCore::Unit::Instance* Find(Id type) const;
     // Recycled container operations only. No placement, signals or promotion work.
     void ConstructUnitSlots();
     void DestroyUnitSlots();
     void ReleaseUnitSlots();
     [[nodiscard]] Hash UnitCapacity() const;
-    [[nodiscard]] StartingUnit* FindUnitSlot(Hash id);
-    [[nodiscard]] StartingUnit* AddUnitSlot();
-    [[nodiscard]] StartingUnit* AddUnitSlotAt(Hash id);
+    [[nodiscard]] GameCore::Unit::Instance* FindUnitSlot(Hash id);
+    [[nodiscard]] GameCore::Unit::Instance* AddUnitSlot();
+    [[nodiscard]] GameCore::Unit::Instance* AddUnitSlotAt(Hash id);
     List::iterator RemoveUnitSlot(Hash id);
     List::iterator RemoveUnitSlot(List::iterator);
-    [[nodiscard]] StartingUnit* FindByID(movement::Id id);
-    [[nodiscard]] StartingUnit* CreateAt(movement::Id id);
+    [[nodiscard]] GameCore::Unit::Instance* FindByID(Simulation::Movement::Id id);
+    [[nodiscard]] GameCore::Unit::Instance* CreateAt(Simulation::Movement::Id id);
     [[nodiscard]] Id GetBuildUnit(Id type) const;
     void ChangeAddOnDistrictFounding(Hash district, Hash unit, Id delta);
     [[nodiscard]] const std::map<Hash, Hash>* GetAddOnDistrictFounding(Hash district, Hash* matched,
@@ -396,12 +412,12 @@ struct PlacementPlot {
     bool improvement = false, improvement_pillaged = false;
     std::vector<Id> building_fortification{};
     bool city = false;
-    NotificationTarget owning_city{}, district_id{};
+    GameCore::Player::ComponentID owning_city{}, district_id{};
 };
 
 struct Occupant {
     Id owner;
-    movement::Id id;
+    Simulation::Movement::Id id;
     bool operator==(const Occupant&) const = default;
 };
 
@@ -409,29 +425,33 @@ Occupant* FindOccupant(std::vector<Occupant>&, Occupant);
 const Occupant* FindOccupant(const std::vector<Occupant>&, Occupant);
 bool RemoveOccupant(std::vector<Occupant>&, Occupant);
 
-struct UnitLayer {
-    Id id;
-    Hash width, height, grid_size;
-    UnitLayer(Id layer, Hash columns, Hash rows);
-    [[nodiscard]] Hash GetGridSize() const;
-    std::map<Hash, std::vector<Occupant>> plots{};
-    Hash allocations = 0;
+}
 
-    [[nodiscard]] Id GetID() const;
-    [[nodiscard]] const UnitLayer* GetGrid() const;
+namespace GameCore::Map {
+
+struct SparseComponentIDGridEntry {
+    Simulation::Initialization::Id id;
+    Simulation::Initialization::Hash width, height, grid_size;
+    SparseComponentIDGridEntry(Simulation::Initialization::Id layer, Simulation::Initialization::Hash columns, Simulation::Initialization::Hash rows);
+    [[nodiscard]] Simulation::Initialization::Hash GetGridSize() const;
+    std::map<Simulation::Initialization::Hash, std::vector<Simulation::Initialization::Occupant>> plots{};
+    Simulation::Initialization::Hash allocations = 0;
+
+    [[nodiscard]] Simulation::Initialization::Id GetID() const;
+    [[nodiscard]] const SparseComponentIDGridEntry* GetGrid() const;
     void Destroy();
-    [[nodiscard]] Hash GetAllocationCount() const;
-    [[nodiscard]] Hash GetWidth() const;
-    [[nodiscard]] Hash GetHeight() const;
-    [[nodiscard]] bool Contains(Occupant, Id x, Id y) const;
-    void Clear(Id x, Id y);
+    [[nodiscard]] Simulation::Initialization::Hash GetAllocationCount() const;
+    [[nodiscard]] Simulation::Initialization::Hash GetWidth() const;
+    [[nodiscard]] Simulation::Initialization::Hash GetHeight() const;
+    [[nodiscard]] bool Contains(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y) const;
+    void Clear(Simulation::Initialization::Id x, Simulation::Initialization::Id y);
     void Clear();
 
-    [[nodiscard]] const std::vector<Occupant>* Get(Hash index) const;
-    [[nodiscard]] const std::vector<Occupant>* Get(PlotCoord) const;
-    bool Add(Occupant, Hash index);
-    bool Add(Occupant, PlotCoord);
-    bool Remove(Occupant, PlotCoord);
+    [[nodiscard]] const std::vector<Simulation::Initialization::Occupant>* Get(Simulation::Initialization::Hash index) const;
+    [[nodiscard]] const std::vector<Simulation::Initialization::Occupant>* Get(Simulation::PlotCoord) const;
+    bool Add(Simulation::Initialization::Occupant, Simulation::Initialization::Hash index);
+    bool Add(Simulation::Initialization::Occupant, Simulation::PlotCoord);
+    bool Remove(Simulation::Initialization::Occupant, Simulation::PlotCoord);
 
 public:
     // XP2 declaration 0x2a4f050
@@ -440,38 +460,38 @@ public:
 
 struct UnitContainer {
     UnitContainer();
-    std::deque<UnitLayer> layers{};
-    Hash width = 0, height = 0;
-    void Initialize(Hash columns, Hash rows);
+    std::deque<SparseComponentIDGridEntry> layers{};
+    Simulation::Initialization::Hash width = 0, height = 0;
+    void Initialize(Simulation::Initialization::Hash columns, Simulation::Initialization::Hash rows);
     void Uninitialize();
     void Clear();
     void DestroyLayers();
-    [[nodiscard]] Id GetLayerIDIndex(Id layer) const;
-    [[nodiscard]] Id GetLayerIndexID(Id index) const;
-    UnitLayer* FindLayer(Id layer);
-    [[nodiscard]] const UnitLayer* FindLayer(Id layer) const;
-    [[nodiscard]] bool IsUnitAt(Occupant, Id x, Id y, Id layer) const;
-    [[nodiscard]] Id GetUnitLayerID(Occupant, Id x, Id y) const;
-    [[nodiscard]] std::span<const Occupant> GetUnits(Id x, Id y, const UnitLayer*) const;
-    [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord, const UnitLayer*) const;
-    [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord) const;
-    [[nodiscard]] std::span<const Occupant> GetUnits(const LayeredPlotCoord&) const;
-    [[nodiscard]] std::span<const Occupant> GetUnits(Id x, Id y, Id layer) const;
-    [[nodiscard]] Id GetUnitCount(Id x, Id y, Id layer) const;
-    [[nodiscard]] Id GetUnitCount(PlotCoord, Id layer) const;
-    [[nodiscard]] Id GetUnitCount(Id x, Id y) const;
-    [[nodiscard]] Id GetUnitCount(PlotCoord) const;
-    [[nodiscard]] Id GetUnitCountByIndex(Id x, Id y, Id index) const;
-    [[nodiscard]] Id GetUnitCountByIndex(PlotCoord, Id index) const;
-    UnitLayer& AddLayer(Id layer, const Map& map);
-    [[nodiscard]] std::span<const Occupant> GetUnits(PlotCoord, Id layer) const;
-    [[nodiscard]] Id GetLayerCount() const;
-    [[nodiscard]] std::span<const Occupant> GetUnitsByIndex(PlotCoord, Id index) const;
-    [[nodiscard]] std::span<const Occupant> GetUnitsByIndex(Id x, Id y, Id index) const;
-    void AddUnit(Occupant, Id x, Id y, Id layer, const Map& map);
-    Id RemoveUnit(Occupant, Id x, Id y, Id layer);
-    void AddUnit(Occupant, PlotCoord, Id layer, const Map& map);
-    Id RemoveUnit(Occupant, PlotCoord, Id layer);
+    [[nodiscard]] Simulation::Initialization::Id GetLayerIDIndex(Simulation::Initialization::Id layer) const;
+    [[nodiscard]] Simulation::Initialization::Id GetLayerIndexID(Simulation::Initialization::Id index) const;
+    SparseComponentIDGridEntry* FindLayer(Simulation::Initialization::Id layer);
+    [[nodiscard]] const SparseComponentIDGridEntry* FindLayer(Simulation::Initialization::Id layer) const;
+    [[nodiscard]] bool IsUnitAt(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const;
+    [[nodiscard]] Simulation::Initialization::Id GetUnitLayerID(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y) const;
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::Initialization::Id x, Simulation::Initialization::Id y, const SparseComponentIDGridEntry*) const;
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::PlotCoord, const SparseComponentIDGridEntry*) const;
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::PlotCoord) const;
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(const GameCore::LayeredPlotCoord&) const;
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const;
+    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer) const;
+    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::PlotCoord, Simulation::Initialization::Id layer) const;
+    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::Initialization::Id x, Simulation::Initialization::Id y) const;
+    [[nodiscard]] Simulation::Initialization::Id GetUnitCount(Simulation::PlotCoord) const;
+    [[nodiscard]] Simulation::Initialization::Id GetUnitCountByIndex(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id index) const;
+    [[nodiscard]] Simulation::Initialization::Id GetUnitCountByIndex(Simulation::PlotCoord, Simulation::Initialization::Id index) const;
+    SparseComponentIDGridEntry& AddLayer(Simulation::Initialization::Id layer, const IInstance& map);
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnits(Simulation::PlotCoord, Simulation::Initialization::Id layer) const;
+    [[nodiscard]] Simulation::Initialization::Id GetLayerCount() const;
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnitsByIndex(Simulation::PlotCoord, Simulation::Initialization::Id index) const;
+    [[nodiscard]] std::span<const Simulation::Initialization::Occupant> GetUnitsByIndex(Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id index) const;
+    void AddUnit(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer, const IInstance& map);
+    Simulation::Initialization::Id RemoveUnit(Simulation::Initialization::Occupant, Simulation::Initialization::Id x, Simulation::Initialization::Id y, Simulation::Initialization::Id layer);
+    void AddUnit(Simulation::Initialization::Occupant, Simulation::PlotCoord, Simulation::Initialization::Id layer, const IInstance& map);
+    Simulation::Initialization::Id RemoveUnit(Simulation::Initialization::Occupant, Simulation::PlotCoord, Simulation::Initialization::Id layer);
 
 public:
     // XP2 declaration 0x2a4e240
@@ -485,7 +505,11 @@ public:
     AutoVariableString toString() const;
 };
 
-using LocationFilter = std::function<bool(const Map::Plot*, const StartingUnit*, const UnitType*)>;
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
+
+using LocationFilter = std::function<bool(const GameCore::Map::IInstance::Plot*, const GameCore::Unit::Instance*, const UnitType*)>;
 
 enum class UnitComponent { reset, rock_band, hero, archaeology, espionage, set_hero };
 
@@ -496,20 +520,20 @@ struct PlacementReport {
     bool visible = false, was_visible = false;
     Id charges = 0, visibility_state = 0;
     bool first_placement = false, team_visible = false;
-    std::optional<NotificationTarget> parent{};
-    NotificationTarget target{};
-    std::optional<reporting::UnitMoved> moved{};
+    std::optional<GameCore::Player::ComponentID> parent{};
+    GameCore::Player::ComponentID target{};
+    std::optional<GameCore::Reporting::Event::UnitMoved> moved{};
     Id damage = 0, previous = 0, max_damage = 0;
     Hash activity = none;
 };
 
 struct PlacementEffects {
-    std::function<void(const StartingUnit&, const PlacementReport&)> report{};
+    std::function<void(const GameCore::Unit::Instance&, const PlacementReport&)> report{};
     std::function<Id(PlotCoord)> revealed_state{};
-    std::function<NotificationTarget(Occupant)> parent{};
-    std::function<void(NotificationTarget)> city_unit_changed{};
+    std::function<GameCore::Player::ComponentID(Occupant)> parent{};
+    std::function<void(GameCore::Player::ComponentID)> city_unit_changed{};
     // Placement rules vtable slots 0x60 and 0x68, followed by the two movement listeners.
-    std::function<void(StartingUnit&, PlotCoord)> rule_60{}, rule_68{}, diplomacy{}, units{};
+    std::function<void(GameCore::Unit::Instance&, PlotCoord)> rule_60{}, rule_68{}, diplomacy{}, units{};
 };
 
 enum class GrantStep {
@@ -522,64 +546,64 @@ enum class GrantStep {
 // replacement map and build both graphs before running the starting-state pass.
 struct StartingGrants {
     Initializer& game;
-    const research::GameTechs& techs;
-    const civics::GameCulture& civics;
-    const policies::Rules& policies;
-    world::Religion& faith;
-    religion::FaithEffects& faith_effects;
-    movement::Reporter& reports;
+    const GameCore::Game::Techs& techs;
+    const GameCore::Game::Culture& civics;
+    const Policies::Rules& policies;
+    World::Religion& faith;
+    Simulation::Religion::FaithEffects& faith_effects;
+    Simulation::Movement::Reporter& reports;
     Economic economic{100};
     std::vector<EraGrants> eras{};
     std::vector<UnitType> types{};
     std::size_t terrain_count = 17;
     std::map<Id, GrantPlayer> players{};
-    UnitContainer occupants{};
+    GameCore::Map::UnitContainer occupants{};
     std::map<Id, std::uint8_t> layer_zero_counts{};
-    improvement_entry::Rules* entry = nullptr;
-    unit_sight::Manager* unit_sight = nullptr;
-    std::function<PlacementPlot(const StartingUnit&, const Map::Plot&)> plot{};
+    ImprovementEntry::Rules* entry = nullptr;
+    GameCore::Unit::Sight::Manager* unit_sight = nullptr;
+    std::function<PlacementPlot(const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot&)> plot{};
     std::function<PlotCoord(PlotCoord, Id, Id)> closest_water{};
     // Resolved local visibility before removal and after insertion, respectively.
-    std::function<bool(const StartingUnit&, PlotCoord, bool arriving)> locally_visible{};
-    std::function<void(StartingUnit&, bool embarked, bool was_placed)> embark_changed{};
+    std::function<bool(const GameCore::Unit::Instance&, PlotCoord, bool arriving)> locally_visible{};
+    std::function<void(GameCore::Unit::Instance&, bool embarked, bool was_placed)> embark_changed{};
     std::function<void(PlotCoord, Id)> check_siege{};
     // Arguments are step, player, unit (when applicable), and step-specific
     // civic, promotion, previous plot, originating city ID or points delta. No invalidation of active traversals.
-    std::function<void(GrantStep, Id, StartingUnit*, Id)> dispatch{};
+    std::function<void(GrantStep, Id, GameCore::Unit::Instance*, Id)> dispatch{};
 
     // Bind before creating players. Use FindBoostPlayer for BoostWorld::player.
-    research::BoostManager* boost_manager = nullptr;
+    GameCore::Boost::Manager* boost_manager = nullptr;
     // When bound, allocate on first access and retain the view for the unit's lifetime.
-    std::function<UnitExperience&(StartingUnit&)> experience{};
-    [[nodiscard]] UnitExperience& GetExperience(StartingUnit&) const;
-    formation_commands::State* formations = nullptr;
+    std::function<GameCore::Unit::Experience&(GameCore::Unit::Instance&)> experience{};
+    [[nodiscard]] GameCore::Unit::Experience& GetExperience(GameCore::Unit::Instance&) const;
+    FormationCommands::State* formations = nullptr;
     // Hero class unit hashes in definition order.
     std::vector<Hash> hero_types{};
-    heroes::Manager* hero_manager = nullptr;
+    GameCore::Game::HeroesManager* hero_manager = nullptr;
     std::size_t feature_count = 0;
     std::size_t person_class_count = 0;
-    const eras::Speed* duration_speed = nullptr;
-    const unit_operations::Definitions* operation_definitions = nullptr;
+    const Eras::Speed* duration_speed = nullptr;
+    const UnitOperations::Definitions* operation_definitions = nullptr;
     std::vector<std::pair<Hash, bool>> operation_overrides{};
-    std::vector<unit_upgrade::Ability> abilities{};
+    std::vector<UnitUpgrade::Ability> abilities{};
     std::map<Id, std::vector<Hash>> unit_tags{};
-    std::function<void(StartingUnit&, Id, bool)> ability_signal{};
+    std::function<void(GameCore::Unit::Instance&, Id, bool)> ability_signal{};
     [[nodiscard]] Id AbilityIndex(Hash key) const;
-    [[nodiscard]] bool CanHaveAbility(const StartingUnit&, Id index) const;
-    void AddInitialAbilities(StartingUnit&);
-    void ResetUnit(StartingUnit&);
+    [[nodiscard]] bool CanHaveAbility(const GameCore::Unit::Instance&, Id index) const;
+    void AddInitialAbilities(GameCore::Unit::Instance&);
+    void ResetUnit(GameCore::Unit::Instance&);
     [[nodiscard]] Id GetUnitBaseLifespan(Id type) const;
     [[nodiscard]] bool AreSameOrReplacement(Id first, Id second) const;
-    std::function<void(UnitComponent, StartingUnit&)> component{};
+    std::function<void(UnitComponent, GameCore::Unit::Instance&)> component{};
     // Nullopt means no defender, otherwise the selected defender's embarkation.
-    std::function<std::optional<bool>(const StartingUnit&, PlotCoord, Hash)> defender{};
-    const BarbarianManager* barbarians = nullptr;
+    std::function<std::optional<bool>(const GameCore::Unit::Instance&, PlotCoord, Hash)> defender{};
+    const GameCore::Barbarian::Manager* barbarians = nullptr;
     bool clans_active = false;
     PlacementEffects placement{};
     // External espionage and rock band components attach before gameplay initialization.
-    std::function<void(UnitComponent, StartingUnit&)> construct_component{};
-    const UnitValidation* unit_validation = nullptr;
-    [[nodiscard]] std::optional<research::BoostPlayer> FindBoostPlayer(Id owner);
+    std::function<void(UnitComponent, GameCore::Unit::Instance&)> construct_component{};
+    const GameEffects::Validation* unit_validation = nullptr;
+    [[nodiscard]] std::optional<Research::BoostPlayer> FindBoostPlayer(Id owner);
     GrantPlayer& State(Id owner);
     [[nodiscard]] const UnitType* At(Hash index) const;
     [[nodiscard]] const UnitType* Find(const char* name) const;
@@ -589,7 +613,7 @@ struct StartingGrants {
     [[nodiscard]] Id FindIndex(const char* name) const;
     [[nodiscard]] const UnitType* FindUnitDefinition(Hash key) const;
     [[nodiscard]] Id AdjustForGameSpeed(Id value) const;
-    void GrantYield(Id owner, Id yield, Id amount_q8, const plot_yield::YieldTypes& indices);
+    void GrantYield(Id owner, Id yield, Id amount_q8, const PlotYield::YieldTypes& indices);
     void BoostCivics(Id owner);
     void BoostTechs(Id owner);
     void SetAllTechsByPreviousEra(Id owner, Id era);
@@ -601,36 +625,36 @@ struct StartingGrants {
     [[nodiscard]] Id GetAvailableUpgrade(Id owner, const UnitType& type);
     [[nodiscard]] static bool AreSameFormationClass(const UnitType* a, const UnitType* b);
     [[nodiscard]] bool AreTheSameType(Id a, Id b) const;
-    [[nodiscard]] bool AreUnitsOfSameType(const StartingUnit&, const StartingUnit&, bool) const;
-    [[nodiscard]] static bool GetInvalidTerrain(const movement::Unit&, Id terrain);
-    static void SetInvalidTerrain(movement::Unit&, Id terrain);
-    [[nodiscard]] const Map::Plot* FindAlternateLocation(const StartingUnit&, PlotCoord, Id range,
+    [[nodiscard]] bool AreUnitsOfSameType(const GameCore::Unit::Instance&, const GameCore::Unit::Instance&, bool) const;
+    [[nodiscard]] static bool GetInvalidTerrain(const Simulation::Movement::Unit&, Id terrain);
+    static void SetInvalidTerrain(Simulation::Movement::Unit&, Id terrain);
+    [[nodiscard]] const GameCore::Map::IInstance::Plot* FindAlternateLocation(const GameCore::Unit::Instance&, PlotCoord, Id range,
                                                          bool skip_center, LocationFilter filter = {}) const;
-    [[nodiscard]] Id IsValidLocation(const StartingUnit&, PlotCoord, Hash flags,
+    [[nodiscard]] Id IsValidLocation(const GameCore::Unit::Instance&, PlotCoord, Hash flags,
                                      PlotCoord* result, Id range, LocationFilter filter = {}) const;
-    Id Set(StartingUnit&, PlotCoord, Hash options, Hash validation = 0);
-    Id Set(StartingUnit&, Id x, Id y, Hash options, Hash validation);
+    Id Set(GameCore::Unit::Instance&, PlotCoord, Hash options, Hash validation = 0);
+    Id Set(GameCore::Unit::Instance&, Id x, Id y, Hash options, Hash validation);
     static Id GetTotalWeight(std::span<const WeightedChoice> choices);
     Id ChooseByWeight(std::span<const WeightedChoice> choices);
     Id GetNextCitizenNameIndex(Id owner, Id source);
     [[nodiscard]] std::vector<Id> GetUnitBasePromotions(Id owner, Id type);
     void AssignBasePromotionsToUnits(Id owner);
-    void AssignBasePromotions(StartingUnit*);
-    bool InitializeUnit(StartingUnit&, bool starts_levied = false, bool scratch = false);
-    void CreateFormation(StartingUnit&);
-    StartingUnit* Create(Id owner, Hash hash, Hash city = none, UnitParameters params = {});
-    StartingUnit* InitUnit(Id owner, PlotCoord location, Hash hash, Hash city = none);
-    StartingUnit* InitUnit(Id owner, Id type, PlotCoord location);
-    StartingUnit* InitUnitByName(Id owner, const char* name, PlotCoord location);
+    void AssignBasePromotions(GameCore::Unit::Instance*);
+    bool InitializeUnit(GameCore::Unit::Instance&, bool starts_levied = false, bool scratch = false);
+    void CreateFormation(GameCore::Unit::Instance&);
+    GameCore::Unit::Instance* Create(Id owner, Hash hash, Hash city = none, UnitParameters params = {});
+    GameCore::Unit::Instance* InitUnit(Id owner, PlotCoord location, Hash hash, Hash city = none);
+    GameCore::Unit::Instance* InitUnit(Id owner, Id type, PlotCoord location);
+    GameCore::Unit::Instance* InitUnitByName(Id owner, const char* name, PlotCoord location);
     void InitializeStartingState(Id owner);
 
 private:
-    friend struct StartingUnit;
+    friend struct GameCore::Unit::Instance;
     [[nodiscard]] const UnitType* Definition(Id index) const;
     [[nodiscard]] Id ConfiguredEra() const;
-    [[nodiscard]] bool Conflict(const StartingUnit&, PlotCoord, Id layer) const;
-    void Signal(GrantStep step, Id owner, StartingUnit* unit = nullptr, Id value = -1);
+    [[nodiscard]] bool Conflict(const GameCore::Unit::Instance&, PlotCoord, Id layer) const;
+    void Signal(GrantStep step, Id owner, GameCore::Unit::Instance* unit = nullptr, Id value = -1);
 
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

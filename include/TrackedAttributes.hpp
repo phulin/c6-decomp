@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <optional>
 
-namespace c6 {
+namespace Simulation {
 
 // Arithmetic of a tracked Q8 value. The localized breakdown is presentation.
 struct TrackedValue {
@@ -34,4 +34,4 @@ struct GameAttribute {
     }
 };
 
-} // namespace c6
+} // namespace Simulation

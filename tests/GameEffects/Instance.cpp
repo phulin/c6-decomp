@@ -14,7 +14,7 @@ int sqlite3_close(sqlite3*);
 }
 
 namespace {
-using namespace c6::modifiers;
+using namespace Simulation::Modifiers;
 void check(bool value, const char* name) {
     if (!value) throw std::runtime_error(name);
 }
@@ -23,7 +23,7 @@ void catalog() {
     sqlite3* raw = nullptr;
     check(!sqlite3_open(":memory:", &raw), "open catalog");
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
-    c6::test::DefinitionContext fixture;
+    Simulation::Test::DefinitionContext fixture;
     fixture.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
     auto execute = [&](const char* sql) {
         check(!sqlite3_exec(raw, sql, nullptr, nullptr, nullptr), sql);
@@ -44,8 +44,8 @@ void catalog() {
         CREATE TABLE RequirementSets(RequirementSetId, RequirementSetType);
         INSERT INTO RequirementSets VALUES ('set','S'), ('own','S'), ('','S');
     )");
-    ObjectPool pool;
-    Instance incomplete(pool);
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance incomplete(pool);
     check(!incomplete.GetModifierSystem().GetModifierDefinition("Z") &&
           !incomplete.GetRequirementSystem().GetRequirementDefinition("r1") &&
           !incomplete.GetRequirementSystem().GetRequirementSetDefinition("set"), "missing companion queries");
@@ -71,7 +71,7 @@ void catalog() {
     effect->type = 55;
     bindings.modifiers.collections.push_back(collection);
     bindings.modifiers.effects.push_back(effect);
-    Instance game(pool, std::move(bindings));
+    GameEffects::Instance game(pool, std::move(bindings));
     auto& utility = game.GetDatabaseUtility();
     auto& system = game.GetModifierSystem();
     auto& requirements = game.GetRequirementSystem();
@@ -107,7 +107,7 @@ void catalog() {
     check(registrations == std::vector<std::string>{"r1","r3","r2"} && z == system.GetModifierDefinition("Z"),
           "equivalent definitions register together, existing modifiers retained");
 
-    using List = DatabaseUtility::DefinitionList;
+    using List = GameEffects::DatabaseUtility::DefinitionList;
     check(utility.GetModifierDefinitions(utility.GetGameModifiersSql()) == List{a,a,z} &&
           utility.GetModifierDefinitions(utility.GetBuildingModifiersSql(), "B") == List{z} &&
           utility.GetModifierDefinitions(utility.GetAllianceModifiersSql(), "X", "2") == List{a,z} &&
@@ -125,38 +125,38 @@ void catalog() {
 
     struct QueryCheck { std::string_view sql, clause; };
     const QueryCheck queries[] = {
-        {DatabaseUtility::GetAllianceModifiersSingleLevelSql(), "LevelRequirement = ?"},
-        {DatabaseUtility::GetAllianceModifiersSql(), "LevelRequirement <= ?"},
-        {DatabaseUtility::GetBuildingModifiersSql(), "BuildingModifiers where BuildingType = ?"},
-        {DatabaseUtility::GetCivicModifiersSql(), "CivicModifiers where CivicType = ?"},
-        {DatabaseUtility::GetDistrictModifiersSql(), "DistrictModifiers where DistrictType = ?"},
-        {DatabaseUtility::GetGameModifiersSql(), "GameModifiers ORDER BY ModifierId"},
-        {DatabaseUtility::GetImprovementModifiersSql(), "ImprovementModifiers where ImprovementType = ?"},
-        {DatabaseUtility::GetPlayerTraitModifiersSql(),
+        {GameEffects::DatabaseUtility::GetAllianceModifiersSingleLevelSql(), "LevelRequirement = ?"},
+        {GameEffects::DatabaseUtility::GetAllianceModifiersSql(), "LevelRequirement <= ?"},
+        {GameEffects::DatabaseUtility::GetBuildingModifiersSql(), "BuildingModifiers where BuildingType = ?"},
+        {GameEffects::DatabaseUtility::GetCivicModifiersSql(), "CivicModifiers where CivicType = ?"},
+        {GameEffects::DatabaseUtility::GetDistrictModifiersSql(), "DistrictModifiers where DistrictType = ?"},
+        {GameEffects::DatabaseUtility::GetGameModifiersSql(), "GameModifiers ORDER BY ModifierId"},
+        {GameEffects::DatabaseUtility::GetImprovementModifiersSql(), "ImprovementModifiers where ImprovementType = ?"},
+        {GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql(),
          "LeaderTraits.LeaderType IN Leader_Tree OR CivilizationTraits.CivilizationType = ?"},
-        {DatabaseUtility::GetProjectModifiersSql(), "ProjectCompletionModifiers where ProjectType = ?"},
-        {DatabaseUtility::GetAgendaTraitModifiersSql(), "AgendaTraits.AgendaType = ?"},
-        {DatabaseUtility::GetPolicyModifiersSql(), "PolicyModifiers where PolicyType = ?"},
-        {DatabaseUtility::GetGovernmentModifiersSql(), "GovernmentModifiers where GovernmentType = ?"},
-        {DatabaseUtility::GetBeliefModifiersSql(), "BeliefModifiers where BeliefType = ?"},
-        {DatabaseUtility::GetTechModifiersSql(), "TechnologyModifiers where TechnologyType = ?"},
-        {DatabaseUtility::GetUnitAbilityModifiersSql(), "UnitAbilityModifiers where UnitAbilityType = ?"},
-        {DatabaseUtility::GetUnitAbilityModifiersForUnitSql(), "Abilities.Inactive = 0 AND AbilityTags.Tag IN"},
-        {DatabaseUtility::GetUnitPromotionModifiersSql(), "UnitPromotionModifiers where UnitPromotionType = ?"},
-        {DatabaseUtility::GetGoodyHutSql(), "GoodyHutSubTypes where SubTypeGoodyHut = ?"},
-        {DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
+        {GameEffects::DatabaseUtility::GetProjectModifiersSql(), "ProjectCompletionModifiers where ProjectType = ?"},
+        {GameEffects::DatabaseUtility::GetAgendaTraitModifiersSql(), "AgendaTraits.AgendaType = ?"},
+        {GameEffects::DatabaseUtility::GetPolicyModifiersSql(), "PolicyModifiers where PolicyType = ?"},
+        {GameEffects::DatabaseUtility::GetGovernmentModifiersSql(), "GovernmentModifiers where GovernmentType = ?"},
+        {GameEffects::DatabaseUtility::GetBeliefModifiersSql(), "BeliefModifiers where BeliefType = ?"},
+        {GameEffects::DatabaseUtility::GetTechModifiersSql(), "TechnologyModifiers where TechnologyType = ?"},
+        {GameEffects::DatabaseUtility::GetUnitAbilityModifiersSql(), "UnitAbilityModifiers where UnitAbilityType = ?"},
+        {GameEffects::DatabaseUtility::GetUnitAbilityModifiersForUnitSql(), "Abilities.Inactive = 0 AND AbilityTags.Tag IN"},
+        {GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql(), "UnitPromotionModifiers where UnitPromotionType = ?"},
+        {GameEffects::DatabaseUtility::GetGoodyHutSql(), "GoodyHutSubTypes where SubTypeGoodyHut = ?"},
+        {GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
          "GreatPersonIndividualBirthModifiers where GreatPersonIndividualType = ?"},
-        {DatabaseUtility::GetGreatPersonIndividualActionModifiersSql(),
+        {GameEffects::DatabaseUtility::GetGreatPersonIndividualActionModifiersSql(),
          "GreatPersonIndividualActionModifiers where GreatPersonIndividualType = ?"},
-        {DatabaseUtility::GetGreatPersonIndividualActionModifiersWithTargetSql(), "AND AttachmentTargetType = ?"},
-        {DatabaseUtility::GetProjectCompletionModifiersSql(), "ProjectCompletionModifiers where ProjectType = ?"},
-        {DatabaseUtility::GetGovernorModifiersSql(), "gps.GovernorType = ? and gp.BaseAbility = 1"},
-        {DatabaseUtility::GetGovernorPromotionsModifiersSql(),
+        {GameEffects::DatabaseUtility::GetGreatPersonIndividualActionModifiersWithTargetSql(), "AND AttachmentTargetType = ?"},
+        {GameEffects::DatabaseUtility::GetProjectCompletionModifiersSql(), "ProjectCompletionModifiers where ProjectType = ?"},
+        {GameEffects::DatabaseUtility::GetGovernorModifiersSql(), "gps.GovernorType = ? and gp.BaseAbility = 1"},
+        {GameEffects::DatabaseUtility::GetGovernorPromotionsModifiersSql(),
          "GovernorPromotionModifiers where GovernorPromotionType = ?"},
-        {DatabaseUtility::GetCommemorationModifiersSql(), "CommemorationModifiers where CommemorationType = ?"},
-        {DatabaseUtility::GetComplimentModifiersSql(), "ComplimentModifiers where CommemorationType = ?"},
-        {DatabaseUtility::GetCongressResolutionModifiersSql(), "ResolutionType = ? AND WhichEffect = ?"},
-        {DatabaseUtility::GetGreatWorkModifiersSql(), "GreatWorkModifiers where GreatWorkType = ?"},
+        {GameEffects::DatabaseUtility::GetCommemorationModifiersSql(), "CommemorationModifiers where CommemorationType = ?"},
+        {GameEffects::DatabaseUtility::GetComplimentModifiersSql(), "ComplimentModifiers where CommemorationType = ?"},
+        {GameEffects::DatabaseUtility::GetCongressResolutionModifiersSql(), "ResolutionType = ? AND WhichEffect = ?"},
+        {GameEffects::DatabaseUtility::GetGreatWorkModifiersSql(), "GreatWorkModifiers where GreatWorkType = ?"},
     };
     for (const auto& [sql, clause] : queries)
         check(sql.find(clause) != std::string_view::npos, "modifier query filter");
@@ -165,14 +165,14 @@ void catalog() {
 
 int main() {
     catalog();
-    using c6::initialization::MakeHash;
-    ObjectPool pool;
-    auto object = std::make_shared<ModifierObject>(1);
+    using GameCore::Utilities::MakeHash;
+    GameEffects::ObjectPool pool;
+    auto object = std::make_shared<GameEffects::Objects::ModifierObject>(1);
     pool.Append(object);
     EffectBindings bindings;
     std::vector<int> trace;
-    auto first = [&] { trace.push_back(1); return c6::requirements::Leaf{}; };
-    auto second = [&] { trace.push_back(2); return c6::requirements::Leaf{}; };
+    auto first = [&] { trace.push_back(1); return Simulation::Requirements::Leaf{}; };
+    auto second = [&] { trace.push_back(2); return Simulation::Requirements::Leaf{}; };
     auto set = [&] { trace.push_back(3); return Set{}; };
     bindings.requirements.leaves = {{"A", {first}}, {"A", {second}}};
     bindings.requirements.sets = {{"A", set}};
@@ -184,7 +184,7 @@ int main() {
         trace.push_back(6);
     };
     bindings.after_load = [&](auto&) { trace.push_back(10); };
-    Instance game(pool, std::move(bindings));
+    GameEffects::Instance game(pool, std::move(bindings));
     check(trace == std::vector<int>{4, 5, 6, 10}, "initialization order");
     const auto& view = game;
     check(&game.GetModifierSystem() == &view.GetModifierSystem(), "ModifierSystem identity");

@@ -15,21 +15,23 @@
 #include <string>
 #include <vector>
 
-namespace c6::diplomacy { struct PlayerDiplomacy; }
-namespace c6::deals { struct Treaties; }
-namespace c6 {
+namespace GameCore::Player { struct Diplomacy; }
+namespace Simulation::Deals { struct Treaties; }
+namespace Simulation {
 struct CityYields;
 struct WorshipModifier {
     std::int32_t yield, percent;
     bool founder_only;
 };
 }
-namespace c6::initialization { struct Initializer; struct Player; struct StartingUnit; }
-namespace c6::ranged_operations { struct PlayerWalls; }
-namespace c6::religious_actions { struct Rules; }
-namespace c6::world { struct Religion; }
+namespace Simulation::Initialization { struct Initializer; }
+namespace GameCore::Player { struct Instance; }
+namespace GameCore::Unit { struct Instance; }
+namespace Simulation::RangedOperations { struct PlayerWalls; }
+namespace Simulation::ReligiousActions { struct Rules; }
+namespace Simulation::World { struct Religion; }
 
-namespace c6::religion {
+namespace Simulation::Religion {
 
 using Id = std::int32_t;
 using Q8 = std::int32_t;
@@ -50,40 +52,44 @@ using List = std::vector<ReligionInCity>;
 struct BeliefDefinitions;
 struct FoundingEffects;
 
-struct ReligionData {
-    Id type = none;
-    Id founder = none;
-    PlotCoord holy_city = PlotCoord::Default();
-    bool awards_envoy = false;
-    Id founded_turn = none;
-    std::string custom_name{};
-    std::vector<Id> beliefs{};
-    std::vector<Id> enabled_buildings{};
+}
 
-    Id anyone_condemns_favor = 0;
+namespace GameCore::Game {
+
+struct ReligionData {
+    Simulation::Religion::Id type = Simulation::Religion::none;
+    Simulation::Religion::Id founder = Simulation::Religion::none;
+    Simulation::PlotCoord holy_city = Simulation::PlotCoord::Default();
+    bool awards_envoy = false;
+    Simulation::Religion::Id founded_turn = Simulation::Religion::none;
+    std::string custom_name{};
+    std::vector<Simulation::Religion::Id> beliefs{};
+    std::vector<Simulation::Religion::Id> enabled_buildings{};
+
+    Simulation::Religion::Id anyone_condemns_favor = 0;
     bool condemn_prohibited = false;
     bool auto_spreads = false;
-    std::vector<Id> enabled_units{};
-    Id envoy_pressure = 0;
+    std::vector<Simulation::Religion::Id> enabled_units{};
+    Simulation::Religion::Id envoy_pressure = 0;
 
     [[nodiscard]] static ReligionData Default();
-    [[nodiscard]] static ReligionData Founded(Id type, Id founder, bool pantheon, Id turn);
+    [[nodiscard]] static ReligionData Founded(Simulation::Religion::Id type, Simulation::Religion::Id founder, bool pantheon, Simulation::Religion::Id turn);
     [[nodiscard]] static ReligionData Copy(const ReligionData&);
     [[nodiscard]] static ReligionData Move(ReligionData&&);
-    void SetAwardsEnvoyReligiousPressure(Id delta);
-    [[nodiscard]] Id GetAwardsEnvoyReligiousPressure() const;
+    void SetAwardsEnvoyReligiousPressure(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetAwardsEnvoyReligiousPressure() const;
     [[nodiscard]] bool IsAutoSpreadsToNewCities() const;
     void SetAutoSpreadsToNewCities(bool);
     [[nodiscard]] bool IsAwardsEnvoy() const;
     void SetAwardsEnvoy(bool);
     [[nodiscard]] bool IsAnyoneCondemns() const;
-    [[nodiscard]] Id GetAnyoneCondemnsFavor() const;
-    void ChangeAnyoneCondemnsFavor(Id);
+    [[nodiscard]] Simulation::Religion::Id GetAnyoneCondemnsFavor() const;
+    void ChangeAnyoneCondemnsFavor(Simulation::Religion::Id);
     [[nodiscard]] bool IsCondemnProhibited() const;
     void SetCondemnProhibited(bool);
     void SetCustomName(std::string name);
-    [[nodiscard]] bool HasBelief(std::uint32_t index_or_hash, const BeliefDefinitions&) const;
-    [[nodiscard]] Id GetNumBeliefs() const;
+    [[nodiscard]] bool HasBelief(std::uint32_t index_or_hash, const Simulation::Religion::BeliefDefinitions&) const;
+    [[nodiscard]] Simulation::Religion::Id GetNumBeliefs() const;
 
 public:
     // XP2 declaration 0x28c56a0
@@ -99,25 +105,33 @@ public:
     GameCore::Game::ReligionData & Assign(const GameCore::Game::ReligionData &);
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::Religion {
+
 // Existing read-only scenarios can borrow their initial rows. A game that
 // starts editing takes its own copy so that additions preserve manager order.
 class ReligionStore {
 public:
     ReligionStore() = default;
-    ReligionStore(std::span<const ReligionData> rows) : initial(rows) {}
-    ReligionStore(const ReligionData* rows, std::size_t count) : initial(rows, count) {}
+    ReligionStore(std::span<const GameCore::Game::ReligionData> rows) : initial(rows) {}
+    ReligionStore(const GameCore::Game::ReligionData* rows, std::size_t count) : initial(rows, count) {}
     template<std::size_t N>
-    ReligionStore(const ReligionData (&rows)[N]) : initial(rows) {}
-    [[nodiscard]] std::span<const ReligionData> Rows() const;
-    std::vector<ReligionData>& Edit();
+    ReligionStore(const GameCore::Game::ReligionData (&rows)[N]) : initial(rows) {}
+    [[nodiscard]] std::span<const GameCore::Game::ReligionData> Rows() const;
+    std::vector<GameCore::Game::ReligionData>& Edit();
 
 private:
-    std::span<const ReligionData> initial{};
-    std::vector<ReligionData> owned{};
+    std::span<const GameCore::Game::ReligionData> initial{};
+    std::vector<GameCore::Game::ReligionData> owned{};
 };
 
-struct CityReligion;
-struct GameReligion;
+}
+
+namespace GameCore::City { struct Religion; }
+namespace GameCore::Game { struct Religion; }
+
+namespace Simulation::Religion {
 
 enum class BeliefYieldType : Id {
     cities, followers, foreign_cities, foreign_followers, districts, cities_with_wonders
@@ -151,7 +165,7 @@ struct MajorDiplomacy {
 // One player's inputs. Share the world turn manager's balance and pantheon
 // state. City and major lists follow player and manager iteration order.
 struct FaithInputs {
-    world::Religion& world;
+    World::Religion& world;
     bool is_human = false;
     bool accepts_notifications = false;
     bool in_anarchy = false;
@@ -207,12 +221,16 @@ struct BeliefDefinitions {
 
 struct PantheonEffects : FaithEffects {
     virtual void BeliefAdded(Id player, Id religion, Id belief) = 0;
-    virtual void CityPantheonChanged(CityReligion&, Id previous, Id belief) = 0;
+    virtual void CityPantheonChanged(GameCore::City::Religion&, Id previous, Id belief) = 0;
     virtual void ReportPantheon(Id player, Id belief) = 0; // 0x565abe26
     virtual void PantheonFounded(Id player, Id belief) = 0;
 };
 
-struct ReligiousAI {
+}
+
+namespace GameCore::AI {
+
+struct Religious {
     bool pantheon_pending = false;
     void ChoosePantheon();
 
@@ -274,158 +292,170 @@ public:
     void PostAutoArchiveCreate(GameCore::Player::Instance * owner);
     // XP2 declaration 0x2183460
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::c6::FAutoArchive & GetAutoArchive();
+    FAutoArchive & GetAutoArchive();
     // XP2 declaration 0x21d6410
     bool IsReligionComplete() const;
     // XP2 declaration 0x2ca03e0
     void SetFavoredReligion(GameCore::ReligionTypes rel);
 };
 
-using GreatPersonActivated = requirements::Signal<const initialization::StartingUnit*, Id>;
+} // namespace GameCore::AI
 
-struct PlayerReligion {
-    [[nodiscard]] static PlayerReligion Construct(initialization::Player*);
-    Id id;
+namespace Simulation::Religion {
+
+using GreatPersonActivated = Requirements::Signal<const GameCore::Unit::Instance*, Id>;
+
+}
+
+namespace GameCore::Player {
+
+struct Religion {
+    [[nodiscard]] static Religion Construct(Instance*);
+    Simulation::Religion::Id id;
     std::uint32_t level = 0;
     bool is_major = true;
-    Id suzerain = none;
-    Id adopts_ally_religions = 0;
-    Id ally_capital_as_holy_city = 0;
-    Id holy_sites_as_holy_cities = 0;
+    Simulation::Religion::Id suzerain = Simulation::Religion::none;
+    Simulation::Religion::Id adopts_ally_religions = 0;
+    Simulation::Religion::Id ally_capital_as_holy_city = 0;
+    Simulation::Religion::Id holy_sites_as_holy_cities = 0;
     std::int32_t spread_distance = 10;
     std::int32_t spread_modifier = 0;
-    Id spread_tech = none;
+    Simulation::Religion::Id spread_tech = Simulation::Religion::none;
     std::int32_t tech_modifier = 0;
     bool has_spread_tech = false;
 
-    Q8 faith_rate_change = 0;
+    Simulation::Religion::Q8 faith_rate_change = 0;
     std::int32_t faith_per_peaceful_founder = 0;
-    std::vector<BeliefYield> belief_yields{};
-    ReligiousAI ai{};
-    PlotCoord holy_city{-9999, -9999};
-    Id great_person_founder = none;
-    Id beliefs_earned = 0;
-    Id natural_wonder_relic = 0;
-    Id dispersal_faith = 0;
-    Id launched_inquisition = 0;
-    Id start_inquisition_charges = -1;
-    Id combat_loss = 0;
-    std::vector<Id> strength_by_religion{}; // Indexed by the religion definition collection.
+    std::vector<Simulation::Religion::BeliefYield> belief_yields{};
+    GameCore::AI::Religious ai{};
+    Simulation::PlotCoord holy_city{-9999, -9999};
+    Simulation::Religion::Id great_person_founder = Simulation::Religion::none;
+    Simulation::Religion::Id beliefs_earned = 0;
+    Simulation::Religion::Id natural_wonder_relic = 0;
+    Simulation::Religion::Id dispersal_faith = 0;
+    Simulation::Religion::Id launched_inquisition = 0;
+    Simulation::Religion::Id start_inquisition_charges = -1;
+    Simulation::Religion::Id combat_loss = 0;
+    std::vector<Simulation::Religion::Id> strength_by_religion{}; // Indexed by the religion definition collection.
     bool all_follower_beliefs = false;
     bool majority_founder_belief = false;
-    Id faith_harvest = 0, faith_chop = 0, faith_barbarian_plunder = 0;
-    Id building_discount = 0, trade_destination = 0, trade_origin = 0;
-    Id great_person_pressure = 0;
-    std::vector<WorshipModifier> worship_modifiers{};
+    Simulation::Religion::Id faith_harvest = 0, faith_chop = 0, faith_barbarian_plunder = 0;
+    Simulation::Religion::Id building_discount = 0, trade_destination = 0, trade_origin = 0;
+    Simulation::Religion::Id great_person_pressure = 0;
+    std::vector<Simulation::WorshipModifier> worship_modifiers{};
 
-    initialization::Player* parent = nullptr;
-    const religious_actions::Rules* actions = nullptr;
+    Instance* parent = nullptr;
+    const Simulation::ReligiousActions::Rules* actions = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
     std::function<void()> unsubscribe{};
 
     // The player and its action world stay bound until Uninitialize.
-    void Initialize(initialization::Player&, const religious_actions::Rules&, GreatPersonActivated&,
-                    ranged_operations::PlayerWalls&, std::size_t promotion_classes);
+    void Initialize(Instance&, const Simulation::ReligiousActions::Rules&, Simulation::Religion::GreatPersonActivated&,
+                    Simulation::RangedOperations::PlayerWalls&, std::size_t promotion_classes);
     void Uninitialize();
-    void Reset(ranged_operations::PlayerWalls&, std::size_t promotion_classes);
-    [[nodiscard]] const initialization::Player& GetPlayer() const;
-    [[nodiscard]] initialization::Player& EditPlayer();
+    void Reset(Simulation::RangedOperations::PlayerWalls&, std::size_t promotion_classes);
+    [[nodiscard]] const Instance& GetPlayer() const;
+    [[nodiscard]] Instance& EditPlayer();
     [[nodiscard]] bool HasReligiousFoundingUnit(std::span<const bool> can_found) const;
-    [[nodiscard]] Id GetGreatPersonFounder() const;
-    void ChangeReligiousPressurePerGreatPersonActivated(Id delta);
-    [[nodiscard]] Id GetReligiousPressurePerGreatPersonActivated() const;
-    void OnGreatPersonActivated(const initialization::StartingUnit*, Id person) const;
+    [[nodiscard]] Simulation::Religion::Id GetGreatPersonFounder() const;
+    void ChangeReligiousPressurePerGreatPersonActivated(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetReligiousPressurePerGreatPersonActivated() const;
+    void OnGreatPersonActivated(const GameCore::Unit::Instance*, Simulation::Religion::Id person) const;
 
-    void ChangeFaithFromDispersal(Id delta);
-    void ChangeFaithHarvestModifier(Id delta);
-    [[nodiscard]] Id GetFaithHarvestModifier() const;
-    void ChangeFaithChopModifier(Id delta);
-    void SetNaturalWonderRelic(Id delta);
-    void ChangeReligionBuildingDiscount(Id delta);
-    [[nodiscard]] Id GetReligionBuildingDiscount() const;
-    [[nodiscard]] Id GetWorshipBuilding(const GameReligion&) const;
-    void AddReligiousBuildingModifier(Id yield, Id percent, bool founder_only);
+    void ChangeFaithFromDispersal(Simulation::Religion::Id delta);
+    void ChangeFaithHarvestModifier(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetFaithHarvestModifier() const;
+    void ChangeFaithChopModifier(Simulation::Religion::Id delta);
+    void SetNaturalWonderRelic(Simulation::Religion::Id delta);
+    void ChangeReligionBuildingDiscount(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetReligionBuildingDiscount() const;
+    [[nodiscard]] Simulation::Religion::Id GetWorshipBuilding(const GameCore::Game::Religion&) const;
+    void AddReligiousBuildingModifier(Simulation::Religion::Id yield, Simulation::Religion::Id percent, bool founder_only);
     void SetTreatHolySitesAsHolyCities(bool);
     [[nodiscard]] bool TreatHolySitesAsHolyCities() const;
     void SetTreatAllyCapitalAsHolyCity(bool);
     [[nodiscard]] bool TreatAllyCapitalAsHolyCity() const;
-    void ChangeSpreadTradeRoutePressureDestinationModifier(Id delta);
-    void ChangeSpreadTradeRoutePressureOriginModifier(Id delta);
-    [[nodiscard]] Id GetSpreadTradeRoutePressureDestinationModifier() const;
-    [[nodiscard]] Id GetSpreadTradeRoutePressureOriginModifier() const;
+    void ChangeSpreadTradeRoutePressureDestinationModifier(Simulation::Religion::Id delta);
+    void ChangeSpreadTradeRoutePressureOriginModifier(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetSpreadTradeRoutePressureDestinationModifier() const;
+    [[nodiscard]] Simulation::Religion::Id GetSpreadTradeRoutePressureOriginModifier() const;
     [[nodiscard]] bool GainsAllFollowerBeliefs() const;
     void SetGainsAllFollowerBeliefs(bool);
     [[nodiscard]] bool GainsFounderBeliefOfMajorityReligion() const;
     void SetFounderBeliefOfMajorityReligion(bool);
     [[nodiscard]] bool AdoptsAllyFoundedReligions() const;
     void SetAdoptsAllyFoundedReligions(bool);
-    [[nodiscard]] bool IsReligionCreatedBy(Id type, Id founder, const GameReligion&) const;
-    void SetSpreadModifier(Id amount, Id technology, Id extra);
-    void ChangeSpreadDistance(Id delta);
-    [[nodiscard]] Id GetSpreadDistance() const;
-    void ChangeUnitsReligionStrengthByReligion(Id index, Id delta);
-    [[nodiscard]] Id GetUnitsReligionStrengthByReligion(Id type, Id index) const;
-    [[nodiscard]] Id GetCombatLoss() const;
-    void ChangeCombatLoss(Id);
+    [[nodiscard]] bool IsReligionCreatedBy(Simulation::Religion::Id type, Simulation::Religion::Id founder, const GameCore::Game::Religion&) const;
+    void SetSpreadModifier(Simulation::Religion::Id amount, Simulation::Religion::Id technology, Simulation::Religion::Id extra);
+    void ChangeSpreadDistance(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetSpreadDistance() const;
+    void ChangeUnitsReligionStrengthByReligion(Simulation::Religion::Id index, Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetUnitsReligionStrengthByReligion(Simulation::Religion::Id type, Simulation::Religion::Id index) const;
+    [[nodiscard]] Simulation::Religion::Id GetCombatLoss() const;
+    void ChangeCombatLoss(Simulation::Religion::Id);
     [[nodiscard]] bool HasLaunchedInquisition() const;
     void SetLaunchedInquisition(bool);
-    [[nodiscard]] Id GetStartInquisitionCharges() const;
-    void SetStartInquisitionCharges(Id);
-    [[nodiscard]] Id GetFaithFromDispersal() const;
+    [[nodiscard]] Simulation::Religion::Id GetStartInquisitionCharges() const;
+    void SetStartInquisitionCharges(Simulation::Religion::Id);
+    [[nodiscard]] Simulation::Religion::Id GetFaithFromDispersal() const;
 
-    [[nodiscard]] Id GetNaturalWonderRelic() const;
+    [[nodiscard]] Simulation::Religion::Id GetNaturalWonderRelic() const;
 
-    [[nodiscard]] CityReligion* GetHolyCity(const GameReligion&) const;
-    void SetHolyCity(CityReligion*, FoundingEffects&);
-    void SetGreatPersonFounder(Id individual);
-    [[nodiscard]] Id GetNumBeliefsEarned() const;
-    void ChangeNumBeliefsEarned(Id delta, const GameReligion&, FoundingEffects&);
+    [[nodiscard]] GameCore::City::Religion* GetHolyCity(const GameCore::Game::Religion&) const;
+    void SetHolyCity(GameCore::City::Religion*, Simulation::Religion::FoundingEffects&);
+    void SetGreatPersonFounder(Simulation::Religion::Id individual);
+    [[nodiscard]] Simulation::Religion::Id GetNumBeliefsEarned() const;
+    void ChangeNumBeliefsEarned(Simulation::Religion::Id delta, const GameCore::Game::Religion&, Simulation::Religion::FoundingEffects&);
 
-    void DoReligion(const GameReligion&, const FaithInputs&, FaithEffects&);
-    void SetFaithBalance(Q8 balance, world::Religion&, FaithEffects&);
-    void ChangeFaithBalance(Q8 delta, world::Religion&, FaithEffects&);
-    [[nodiscard]] Q8 GetFaithRateChange() const;
-    void SetFaithRateChange(Q8 rate, FaithEffects&);
-    void ChangeFaithRateChange(Q8 delta, FaithEffects&);
-    void SetPantheon(Id belief, world::Religion&);
-    [[nodiscard]] bool CanCreatePantheon(bool check_faith, const GameReligion&,
-        const world::Religion&) const;
-    void CheckNotifications(const GameReligion&, FaithEffects&) const;
-    void CheckNewPurchases(Q8 delta, const FaithInputs&, FaithEffects&) const;
-    [[nodiscard]] bool CanAffordUnit(std::uint32_t city, Id unit, Id formation,
-        const FaithInputs&, FaithEffects&) const;
-    [[nodiscard]] bool CanAffordBuilding(std::uint32_t city, Id building,
-        const FaithInputs&, FaithEffects&) const;
-    [[nodiscard]] bool CanAffordDistrict(std::uint32_t city, Id district,
-        const FaithInputs&, FaithEffects&) const;
-    [[nodiscard]] bool CanAffordPlot(std::uint32_t city, PlotCoord&) const;
-    [[nodiscard]] FaithYield CalculateFaithYield(const GameReligion&, const FaithInputs&) const;
-    [[nodiscard]] Q8 GetFaithYield(const GameReligion&, const FaithInputs&) const;
-    void AddBeliefYield(BeliefYieldType, Id yield, std::int32_t amount,
-        std::int32_t divisor, Id district = none);
-    [[nodiscard]] Q8 GetYieldFromBeliefs(Id yield, const GameReligion&) const;
+    void DoReligion(const GameCore::Game::Religion&, const Simulation::Religion::FaithInputs&, Simulation::Religion::FaithEffects&);
+    void SetFaithBalance(Simulation::Religion::Q8 balance, Simulation::World::Religion&, Simulation::Religion::FaithEffects&);
+    void ChangeFaithBalance(Simulation::Religion::Q8 delta, Simulation::World::Religion&, Simulation::Religion::FaithEffects&);
+    [[nodiscard]] Simulation::Religion::Q8 GetFaithRateChange() const;
+    void SetFaithRateChange(Simulation::Religion::Q8 rate, Simulation::Religion::FaithEffects&);
+    void ChangeFaithRateChange(Simulation::Religion::Q8 delta, Simulation::Religion::FaithEffects&);
+    void SetPantheon(Simulation::Religion::Id belief, Simulation::World::Religion&);
+    [[nodiscard]] bool CanCreatePantheon(bool check_faith, const GameCore::Game::Religion&,
+        const Simulation::World::Religion&) const;
+    void CheckNotifications(const GameCore::Game::Religion&, Simulation::Religion::FaithEffects&) const;
+    void CheckNewPurchases(Simulation::Religion::Q8 delta, const Simulation::Religion::FaithInputs&, Simulation::Religion::FaithEffects&) const;
+    [[nodiscard]] bool CanAffordUnit(std::uint32_t city, Simulation::Religion::Id unit, Simulation::Religion::Id formation,
+        const Simulation::Religion::FaithInputs&, Simulation::Religion::FaithEffects&) const;
+    [[nodiscard]] bool CanAffordBuilding(std::uint32_t city, Simulation::Religion::Id building,
+        const Simulation::Religion::FaithInputs&, Simulation::Religion::FaithEffects&) const;
+    [[nodiscard]] bool CanAffordDistrict(std::uint32_t city, Simulation::Religion::Id district,
+        const Simulation::Religion::FaithInputs&, Simulation::Religion::FaithEffects&) const;
+    [[nodiscard]] bool CanAffordPlot(std::uint32_t city, Simulation::PlotCoord&) const;
+    [[nodiscard]] Simulation::Religion::FaithYield CalculateFaithYield(const GameCore::Game::Religion&, const Simulation::Religion::FaithInputs&) const;
+    [[nodiscard]] Simulation::Religion::Q8 GetFaithYield(const GameCore::Game::Religion&, const Simulation::Religion::FaithInputs&) const;
+    void AddBeliefYield(Simulation::Religion::BeliefYieldType, Simulation::Religion::Id yield, std::int32_t amount,
+        std::int32_t divisor, Simulation::Religion::Id district = Simulation::Religion::none);
+    [[nodiscard]] Simulation::Religion::Q8 GetYieldFromBeliefs(Simulation::Religion::Id yield, const GameCore::Game::Religion&) const;
     void ChangeFaithPerPeacefulReligionFounder(std::int32_t delta);
     [[nodiscard]] std::int32_t GetFaithFromPeacefulReligionFounders(
-        const GameReligion&, std::span<const MajorDiplomacy> alive_majors) const;
-    [[nodiscard]] Id GetReligionInMajorityOfCities(const GameReligion&) const;
-    void SpreadReligionFromOneCity(Id type, const CityReligion* source, const GameReligion&) const;
-    void SpreadMyReligion(const GameReligion&) const;
+        const GameCore::Game::Religion&, std::span<const Simulation::Religion::MajorDiplomacy> alive_majors) const;
+    [[nodiscard]] Simulation::Religion::Id GetReligionInMajorityOfCities(const GameCore::Game::Religion&) const;
+    void SpreadReligionFromOneCity(Simulation::Religion::Id type, const GameCore::City::Religion* source, const GameCore::Game::Religion&) const;
+    void SpreadMyReligion(const GameCore::Game::Religion&) const;
 
-    [[nodiscard]] const ReligionData* GetReligionCreated(const GameReligion&) const;
-    [[nodiscard]] bool HasCreatedReligion(const GameReligion&) const;
-    [[nodiscard]] Id GetReligionTypeCreated(const GameReligion&) const;
+    [[nodiscard]] const GameCore::Game::ReligionData* GetReligionCreated(const GameCore::Game::Religion&) const;
+    [[nodiscard]] bool HasCreatedReligion(const GameCore::Game::Religion&) const;
+    [[nodiscard]] Simulation::Religion::Id GetReligionTypeCreated(const GameCore::Game::Religion&) const;
     [[nodiscard]] std::int32_t GetSpreadModifier() const;
-    [[nodiscard]] Q8 GetAdjacentCityReligiousPressure(Id type, const CityReligion& source,
-        const CityReligion& target, const GameReligion&) const;
+    [[nodiscard]] Simulation::Religion::Q8 GetAdjacentCityReligiousPressure(Simulation::Religion::Id type, const GameCore::City::Religion& source,
+        const GameCore::City::Religion& target, const GameCore::Game::Religion&) const;
 
 public:
     // XP2 declaration 0x2b5e670
     void Destruct();
 };
 
+} // namespace GameCore::Player
+
+namespace Simulation::Religion {
+
 struct ReligionStats {
-    const PlayerReligion& owner;
-    const GameReligion& game;
+    const GameCore::Player::Religion& owner;
+    const GameCore::Game::Religion& game;
 
     [[nodiscard]] Id GetNumBeliefsInReligion() const;
     [[nodiscard]] std::int32_t GetNumCitiesFollowingReligion(bool founded_only) const;
@@ -444,7 +474,7 @@ struct Site {
 // The parent and its referenced city and player must outlive the component.
 struct CityView {
     const City& city;
-    const PlayerReligion& owner;
+    const GameCore::Player::Religion& owner;
     PlotCoord location;
     std::span<const Site> districts{};
     std::span<const Site> buildings{};
@@ -457,17 +487,17 @@ struct CityView {
 struct Effects {
     virtual ~Effects() = default;
     virtual void GiveFreeTokenToPlayer(Id sender, Id recipient) = 0;
-    virtual void CityChangedReligion(CityReligion&, Id previous, Id current) = 0;
-    virtual void ReportReligion(const CityReligion&, Id current) = 0; // 0x51c84cba
+    virtual void CityChangedReligion(GameCore::City::Religion&, Id previous, Id current) = 0;
+    virtual void ReportReligion(const GameCore::City::Religion&, Id current) = 0; // 0x51c84cba
     virtual void PlayerSignal(Id responsible, Id owner, Id current) = 0;
-    virtual void SetHasCityConvertedBy(Id owner, Id responsible, const CityReligion&) = 0;
-    virtual void ReportFollowers(const CityReligion&) = 0; // 0x99e85ec6
+    virtual void SetHasCityConvertedBy(Id owner, Id responsible, const GameCore::City::Religion&) = 0;
+    virtual void ReportFollowers(const GameCore::City::Religion&) = 0; // 0x99e85ec6
 
     // True on a matching alliance definition (hash 0xd71225de) between founders.
     virtual bool ReligiousAlliance(Id first, Id second) const = 0;
     // Pressure from source to target. A reverse route originates at the target.
     // Return zero if the requested directed route does not exist.
-    virtual Q8 TradePressure(const CityReligion& source, const CityReligion& target,
+    virtual Q8 TradePressure(const GameCore::City::Religion& source, const GameCore::City::Religion& target,
         Id type, bool reverse) const = 0;
 };
 
@@ -487,58 +517,62 @@ struct Rules {
     [[nodiscard]] Q8 AdjustForGameSpeedInverted(Q8 amount) const;
 };
 
-struct GameReligion {
-    const Map& map;
-    Effects& effects;
-    Rules rules{};
-    ReligionStore religions{};
+}
+
+namespace GameCore::Game {
+
+struct Religion {
+    const GameCore::Map::IInstance& map;
+    Simulation::Religion::Effects& effects;
+    Simulation::Religion::Rules rules{};
+    Simulation::Religion::ReligionStore religions{};
     // Player order, then city order, for each manager query.
-    std::span<CityReligion* const> alive_cities{};
-    std::span<CityReligion* const> ever_alive_cities{};
+    std::span<GameCore::City::Religion* const> alive_cities{};
+    std::span<GameCore::City::Religion* const> ever_alive_cities{};
     std::int32_t minimum_faith_next_pantheon = 25;
-    std::span<const Id> ever_alive_players{};
-    BeliefDefinitions beliefs{};
+    std::span<const Simulation::Religion::Id> ever_alive_players{};
+    Simulation::Religion::BeliefDefinitions beliefs{};
     std::span<const std::uint32_t> religion_hashes{};
 
     // Binds the pantheon selector owned by the world turn manager.
-    world::Religion* world = nullptr;
-    requirements::Signal<Id, Id> pantheon_founded{};
-    requirements::Signal<Id, Id, Id> belief_added{};
-    requirements::Signal<Id, Id> inquisition_launched{}, religion_founded{};
-    requirements::Signal<const CityReligion*, Id, Id> city_changed_religion{};
+    Simulation::World::Religion* world = nullptr;
+    Simulation::Requirements::Signal<Simulation::Religion::Id, Simulation::Religion::Id> pantheon_founded{};
+    Simulation::Requirements::Signal<Simulation::Religion::Id, Simulation::Religion::Id, Simulation::Religion::Id> belief_added{};
+    Simulation::Requirements::Signal<Simulation::Religion::Id, Simulation::Religion::Id> inquisition_launched{}, religion_founded{};
+    Simulation::Requirements::Signal<const GameCore::City::Religion*, Simulation::Religion::Id, Simulation::Religion::Id> city_changed_religion{};
     std::uint64_t archive_id = UINT32_MAX;
-    [[nodiscard]] static GameReligion Construct(const Map&, Effects&, world::Religion&);
-    [[nodiscard]] static const GameReligion* Get(const components::Game&);
-    void Initialize(world::Religion&);
+    [[nodiscard]] static Religion Construct(const GameCore::Map::IInstance&, Simulation::Religion::Effects&, Simulation::World::Religion&);
+    [[nodiscard]] static const Religion* Get(const Simulation::Components::Game&);
+    void Initialize(Simulation::World::Religion&);
     void Reset();
     void Uninitialize();
 
     [[nodiscard]] std::span<const ReligionData> GetReligions() const;
-    [[nodiscard]] ReligionData* EditReligionCreatedByPlayer(Id player);
-    void FoundReligion(const PlayerReligion&, std::uint32_t religion, const char* name,
-                       Id turn, FoundingEffects&);
-    void AddBelief(Id player, std::uint32_t belief, FoundingEffects&);
-    void UpdateCitiesInReligion(Id type) const;
-    void AddBuilding(Id type, Id building);
-    void AddUnit(Id type, Id unit);
-    [[nodiscard]] bool IsEnabledByThisReligion(Id type, Id building) const;
-    [[nodiscard]] bool IsUnitEnabledByThisReligion(Id type, Id unit) const;
-    [[nodiscard]] bool IsInSomeReligion(Id belief) const;
-    [[nodiscard]] bool HasBeliefEachType(Id type, const PlayerReligion&) const;
-    [[nodiscard]] bool HasBeliefOfClass(std::uint32_t class_hash, Id type) const;
-    [[nodiscard]] bool IsNewTypeForReligion(Id belief, Id type) const;
+    [[nodiscard]] ReligionData* EditReligionCreatedByPlayer(Simulation::Religion::Id player);
+    void FoundReligion(const GameCore::Player::Religion&, std::uint32_t religion, const char* name,
+                       Simulation::Religion::Id turn, Simulation::Religion::FoundingEffects&);
+    void AddBelief(Simulation::Religion::Id player, std::uint32_t belief, Simulation::Religion::FoundingEffects&);
+    void UpdateCitiesInReligion(Simulation::Religion::Id type) const;
+    void AddBuilding(Simulation::Religion::Id type, Simulation::Religion::Id building);
+    void AddUnit(Simulation::Religion::Id type, Simulation::Religion::Id unit);
+    [[nodiscard]] bool IsEnabledByThisReligion(Simulation::Religion::Id type, Simulation::Religion::Id building) const;
+    [[nodiscard]] bool IsUnitEnabledByThisReligion(Simulation::Religion::Id type, Simulation::Religion::Id unit) const;
+    [[nodiscard]] bool IsInSomeReligion(Simulation::Religion::Id belief) const;
+    [[nodiscard]] bool HasBeliefEachType(Simulation::Religion::Id type, const GameCore::Player::Religion&) const;
+    [[nodiscard]] bool HasBeliefOfClass(std::uint32_t class_hash, Simulation::Religion::Id type) const;
+    [[nodiscard]] bool IsNewTypeForReligion(Simulation::Religion::Id belief, Simulation::Religion::Id type) const;
 
-    [[nodiscard]] bool IsInSomePantheon(Id belief, const world::Religion&) const;
-    void UpdatePlayerCities(Id player) const;
-    void FoundPantheon(PlayerReligion&, std::uint32_t belief, world::Religion&, PantheonEffects&) const;
+    [[nodiscard]] bool IsInSomePantheon(Simulation::Religion::Id belief, const Simulation::World::Religion&) const;
+    void UpdatePlayerCities(Simulation::Religion::Id player) const;
+    void FoundPantheon(GameCore::Player::Religion&, std::uint32_t belief, Simulation::World::Religion&, Simulation::Religion::PantheonEffects&) const;
 
     [[nodiscard]] std::int32_t GetMinimumFaithNextPantheon() const;
     void UpdateNextReligionForCities() const;
 
-    [[nodiscard]] ReligionData* EditReligion(Id type);
-    [[nodiscard]] const ReligionData* GetReligion(Id type) const;
-    [[nodiscard]] const ReligionData* GetReligionCreatedByPlayer(Id player) const;
-    void MarkNearbyCitiesDirty(PlotCoord location) const;
+    [[nodiscard]] ReligionData* EditReligion(Simulation::Religion::Id type);
+    [[nodiscard]] const ReligionData* GetReligion(Simulation::Religion::Id type) const;
+    [[nodiscard]] const ReligionData* GetReligionCreatedByPlayer(Simulation::Religion::Id player) const;
+    void MarkNearbyCitiesDirty(Simulation::PlotCoord location) const;
 
 public:
     // XP2 declaration 0x2a15cf0
@@ -551,83 +585,91 @@ public:
     int GetNumBeliefsOfClass(unsigned int uiClassHash, GameCore::ReligionTypes eReligion) const;
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::Religion {
+
 // Local factory binding for the GameReligion entry in components::Game.
-struct GameReligionComponent final : components::Component {
-    GameReligion& game;
-    world::Religion& world;
-    static GameReligionComponent* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    GameReligionComponent(GameReligion& game, world::Religion& world) : game(game), world(world) {}
+struct GameReligionComponent final : Components::Component {
+    GameCore::Game::Religion& game;
+    World::Religion& world;
+    static GameReligionComponent* Edit(Components::Game&);
+    static void RegisterComponent(Components::Game&, const char*, Components::Factory);
+    GameReligionComponent(GameCore::Game::Religion& game, World::Religion& world) : game(game), world(world) {}
     void Initialize() override { game.Initialize(world); }
     void Uninitialize() override { game.Uninitialize(); }
 };
 
-struct CityReligion {
-    const CityView* parent = nullptr;
-    List entries{};
-    Id majority = none;
-    Id previous_majority = none;
-    Id next = none;
+}
+
+namespace GameCore::City {
+
+struct Religion {
+    const Simulation::Religion::CityView* parent = nullptr;
+    Simulation::Religion::List entries{};
+    Simulation::Religion::Id majority = Simulation::Religion::none;
+    Simulation::Religion::Id previous_majority = Simulation::Religion::none;
+    Simulation::Religion::Id next = Simulation::Religion::none;
     std::int32_t turns = 0;
     std::int32_t pressure_modifier = 0;
     bool ignore_pressure = false;
     bool ignore_combat = false;
-    Id religious_combat_bonus = 0;
-    Id extra_religious_heal = 0;
-    Id extra_promotions = 0;
-    void ChangeNumExtraPromotions(Id delta);
-    [[nodiscard]] Id GetNumExtraPromotions() const;
-    void ChangeExtraReligiousHeal(Id delta);
-    [[nodiscard]] Id GetExtraReligiousHeal() const;
-    void ChangeReligiousCombatBonus(Id delta);
-    [[nodiscard]] Id GetReligiousCombatBonus() const;
+    Simulation::Religion::Id religious_combat_bonus = 0;
+    Simulation::Religion::Id extra_religious_heal = 0;
+    Simulation::Religion::Id extra_promotions = 0;
+    void ChangeNumExtraPromotions(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetNumExtraPromotions() const;
+    void ChangeExtraReligiousHeal(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetExtraReligiousHeal() const;
+    void ChangeReligiousCombatBonus(Simulation::Religion::Id delta);
+    [[nodiscard]] Simulation::Religion::Id GetReligiousCombatBonus() const;
     [[nodiscard]] bool IsReligionIgnoreCombat() const;
     void SetReligionIgnoreCombat(bool);
 
-    [[nodiscard]] static CityReligion Default();
-    [[nodiscard]] static CityReligion Copy(const CityReligion&);
-    [[nodiscard]] initialization::Player& EditPlayer(initialization::Initializer&);
-    [[nodiscard]] Id GetLastRealReligion() const;
-    void Initialize(const CityView&);
+    [[nodiscard]] static Religion Default();
+    [[nodiscard]] static Religion Copy(const Religion&);
+    [[nodiscard]] GameCore::Player::Instance& EditPlayer(Simulation::Initialization::Initializer&);
+    [[nodiscard]] Simulation::Religion::Id GetLastRealReligion() const;
+    void Initialize(const Simulation::Religion::CityView&);
     void Uninitialize();
-    [[nodiscard]] const CityView& GetCity() const;
-    [[nodiscard]] const PlayerReligion& GetPlayer() const;
-    void DoConquest(Id previous, Id responsible, const CityView&, const GameReligion&);
-    [[nodiscard]] Id GetActivePantheon(const world::Religion&) const;
-    [[nodiscard]] Id GetMajorityReligion() const;
-    void SetMajorityReligion(Id type);
-    [[nodiscard]] std::int32_t GetNumFollowers(Id type) const;
-    static bool MatchesInitiationQuery(Id type, const ReligionInCity&);
-    static bool MatchesInitiationUpdate(Id type, const ReligionInCity&);
-    [[nodiscard]] bool HasBeenInitiated(Id type) const;
-    void SetInitiated(Id type, bool initiated);
-    [[nodiscard]] bool CanConvert(const GameReligion&) const;
-    [[nodiscard]] Id ComputeReligiousMajority(const GameReligion&, const List* list = nullptr) const;
+    [[nodiscard]] const Simulation::Religion::CityView& GetCity() const;
+    [[nodiscard]] const GameCore::Player::Religion& GetPlayer() const;
+    void DoConquest(Simulation::Religion::Id previous, Simulation::Religion::Id responsible, const Simulation::Religion::CityView&, const GameCore::Game::Religion&);
+    [[nodiscard]] Simulation::Religion::Id GetActivePantheon(const Simulation::World::Religion&) const;
+    [[nodiscard]] Simulation::Religion::Id GetMajorityReligion() const;
+    void SetMajorityReligion(Simulation::Religion::Id type);
+    [[nodiscard]] std::int32_t GetNumFollowers(Simulation::Religion::Id type) const;
+    static bool MatchesInitiationQuery(Simulation::Religion::Id type, const Simulation::Religion::ReligionInCity&);
+    static bool MatchesInitiationUpdate(Simulation::Religion::Id type, const Simulation::Religion::ReligionInCity&);
+    [[nodiscard]] bool HasBeenInitiated(Simulation::Religion::Id type) const;
+    void SetInitiated(Simulation::Religion::Id type, bool initiated);
+    [[nodiscard]] bool CanConvert(const GameCore::Game::Religion&) const;
+    [[nodiscard]] Simulation::Religion::Id ComputeReligiousMajority(const GameCore::Game::Religion&, const Simulation::Religion::List* list = nullptr) const;
     // The population on parent->city must already include the change.
-    void DoPopulationChange(std::int32_t delta, const GameReligion&);
-    void RecomputeFollowers(Id previous, Id responsible, const GameReligion&);
-    void OnPlayerGaveInfluenceToken(const GameReligion&);
-    static void AddReligiousPressureToList(Id type, Q8 amount, List&);
-    static void RemoveOtherReligionsFromList(Id keep, std::int32_t percent, List&);
-    void AddReligiousPressure(Id type, Q8 amount, Id responsible, const GameReligion&);
-    void RemoveOtherReligions(Id keep, std::int32_t percent);
-    void RemovePressureOneReligion(Id type, Q8 amount, Id responsible, const GameReligion&);
-    [[nodiscard]] Q8 PressureNeededForMajority(Id type) const;
-    void DoReligionFounded(Id type, const GameReligion&);
-    void AddOneFollower(Id type, const GameReligion&);
-    void SetAllCityToReligion(Id type, const GameReligion&);
-    void RecomputeFollowersForList(List&) const;
-    void SimulateSpreadReligion(Id type, std::int32_t remove_percent, Q8 amount,
-        Id& projected_majority, std::int32_t& followers, const GameReligion&) const;
+    void DoPopulationChange(std::int32_t delta, const GameCore::Game::Religion&);
+    void RecomputeFollowers(Simulation::Religion::Id previous, Simulation::Religion::Id responsible, const GameCore::Game::Religion&);
+    void OnPlayerGaveInfluenceToken(const GameCore::Game::Religion&);
+    static void AddReligiousPressureToList(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::List&);
+    static void RemoveOtherReligionsFromList(Simulation::Religion::Id keep, std::int32_t percent, Simulation::Religion::List&);
+    void AddReligiousPressure(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::Id responsible, const GameCore::Game::Religion&);
+    void RemoveOtherReligions(Simulation::Religion::Id keep, std::int32_t percent);
+    void RemovePressureOneReligion(Simulation::Religion::Id type, Simulation::Religion::Q8 amount, Simulation::Religion::Id responsible, const GameCore::Game::Religion&);
+    [[nodiscard]] Simulation::Religion::Q8 PressureNeededForMajority(Simulation::Religion::Id type) const;
+    void DoReligionFounded(Simulation::Religion::Id type, const GameCore::Game::Religion&);
+    void AddOneFollower(Simulation::Religion::Id type, const GameCore::Game::Religion&);
+    void SetAllCityToReligion(Simulation::Religion::Id type, const GameCore::Game::Religion&);
+    void RecomputeFollowersForList(Simulation::Religion::List&) const;
+    void SimulateSpreadReligion(Simulation::Religion::Id type, std::int32_t remove_percent, Simulation::Religion::Q8 amount,
+        Simulation::Religion::Id& projected_majority, std::int32_t& followers, const GameCore::Game::Religion&) const;
 
     void ChangePressureModifier(std::int32_t delta);
     void SetReligionIgnorePressure(bool value);
     [[nodiscard]] bool IsReligionIgnorePressure() const;
     [[nodiscard]] bool HasHolySite() const;
-    [[nodiscard]] Q8 GetPressureFromCity(const GameReligion&) const;
-    [[nodiscard]] Q8 GetTotalPressureOnCity(Id type, const GameReligion&) const;
+    [[nodiscard]] Simulation::Religion::Q8 GetPressureFromCity(const GameCore::Game::Religion&) const;
+    [[nodiscard]] Simulation::Religion::Q8 GetTotalPressureOnCity(Simulation::Religion::Id type, const GameCore::Game::Religion&) const;
     void SetNextReligionDirty();
-    void RecomputeNextReligion(const GameReligion&);
+    void RecomputeNextReligion(const GameCore::Game::Religion&);
 
 public:
     GameCore::ReligionTypes GetNextReligion() const;
@@ -638,14 +680,14 @@ public:
     void Destruct();
     void DoFoundCity();
 
-    Q8 GetAdjacentCityReligiousPressure(Id type, const CityReligion& source, const GameReligion& game,
-        std::span<const diplomacy::PlayerDiplomacy> players, const deals::Treaties* treaties) const;
+    Simulation::Religion::Q8 GetAdjacentCityReligiousPressure(Simulation::Religion::Id type, const Religion& source, const GameCore::Game::Religion& game,
+        std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) const;
 
-    void GetReligiousPressureBreakdown(eastl::vector<GameCore::City::CityReligiousPressure>& sources, const GameReligion& game,
-        std::span<const diplomacy::PlayerDiplomacy> players, const deals::Treaties* treaties) const;
+    void GetReligiousPressureBreakdown(eastl::vector<GameCore::City::CityReligiousPressure>& sources, const GameCore::Game::Religion& game,
+        std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) const;
     // XP2 declaration 0x28c4dc0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
 
-} // namespace c6::religion
+} // namespace GameCore::City

@@ -2,7 +2,7 @@
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
 
 namespace GameEffects::Effects {
@@ -14,22 +14,22 @@ const char* AdjustGameProperty::GetTypeName() { return "EFFECT_ADJUST_GAME_PROPE
 void AdjustGameProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x248d000
-AdjustGameProperty::AdjustGameProperty(c6::modifiers::WorldBindings& data)
-    : GameEffect(data) {}
+AdjustGameProperty::AdjustGameProperty(Simulation::Modifiers::WorldBindings& data)
+    : GameEffects::Effects::GameEffect(data) {}
 
 // Linux XP2 RVA 0x2431d80
 AdjustGameProperty::~AdjustGameProperty() = default;
 
 // Linux XP2 RVA 0x234cb90
-bool AdjustGameProperty::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
-    m_Amount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 0));
-    m_Key = c6::initialization::MakeHash(args.GetStringValue("Key", "").c_str());
+bool AdjustGameProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
+    m_Amount = FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 0));
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
     return true;
 }
 
-bool AdjustGameProperty::Apply(const c6::modifiers::Object& object) {
-    auto* view = dynamic_cast<c6::modifiers::events::GameInterface*>(object.get());
+bool AdjustGameProperty::Apply(const Simulation::Modifiers::Object& object) {
+    auto* view = dynamic_cast<Simulation::Modifiers::Events::GameInterface*>(object.get());
     auto* game = view ? view->EditGame() : nullptr;
     return game && Apply(*game);
 }
@@ -37,15 +37,15 @@ bool AdjustGameProperty::Apply(const c6::modifiers::Object& object) {
 bool AdjustGameProperty::Apply(Game& game) { return Apply(game.harvest.build.game.grants.game); }
 
 // Linux XP2 RVA 0x234cc80
-bool AdjustGameProperty::Apply(c6::initialization::Initializer& game) {
+bool AdjustGameProperty::Apply(Simulation::Initialization::Initializer& game) {
     auto& properties = game.EditDynamicProperties();
     const auto value = std::uint32_t(properties.GetVariant(m_Key).AsInt());
     properties.SetVariant(m_Key, std::int32_t(value + std::uint32_t(m_Amount)));
     return true;
 }
 
-bool AdjustGameProperty::Remove(const c6::modifiers::Object& object) {
-    auto* view = dynamic_cast<c6::modifiers::events::GameInterface*>(object.get());
+bool AdjustGameProperty::Remove(const Simulation::Modifiers::Object& object) {
+    auto* view = dynamic_cast<Simulation::Modifiers::Events::GameInterface*>(object.get());
     auto* game = view ? view->EditGame() : nullptr;
     return game && Remove(*game);
 }
@@ -53,7 +53,7 @@ bool AdjustGameProperty::Remove(const c6::modifiers::Object& object) {
 bool AdjustGameProperty::Remove(Game& game) { return Remove(game.harvest.build.game.grants.game); }
 
 // Linux XP2 RVA 0x234ccd0
-bool AdjustGameProperty::Remove(c6::initialization::Initializer& game) {
+bool AdjustGameProperty::Remove(Simulation::Initialization::Initializer& game) {
     auto& properties = game.EditDynamicProperties();
     const auto value = std::uint32_t(properties.GetVariant(m_Key).AsInt());
     properties.SetVariant(m_Key, std::int32_t(value - std::uint32_t(m_Amount)));

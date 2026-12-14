@@ -6,13 +6,13 @@
 
 #include <stdexcept>
 
-namespace c6::initialization {
-using message_stream::Read;
-using message_stream::Write;
+namespace Simulation::Initialization {
+using MessageStream::Read;
+using MessageStream::Write;
 
 // The supplied game is the current context.
 // Linux XP2 RVA 0x290b930
-const Player* PlayerQuestsStream::GetPlayer(Id id) const {
+const GameCore::Player::Instance* PlayerQuestsStream::GetPlayer(Id id) const {
     return game.GameGetPlayer(id);
 }
 
@@ -67,4 +67,4 @@ std::istream& PlayerImprovementsStream::ReadImprovements(std::istream& in) const
     return Read(in, state.improvement_array_size);
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

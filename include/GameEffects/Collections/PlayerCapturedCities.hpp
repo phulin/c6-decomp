@@ -2,26 +2,26 @@
 
 #include "GameEffects/Collections/Roster.hpp"
 
-namespace c6::found_city { struct Record; }
+namespace GameCore::City { struct Instance; }
 
 namespace GameEffects::Collections {
 
-class PlayerCapturedCities final : public c6::modifiers::collections::RosterCollection {
+class PlayerCapturedCities final : public Simulation::Modifiers::Collections::RosterCollection {
 public:
-    explicit PlayerCapturedCities(c6::modifiers::collections::Roster&);
+    explicit PlayerCapturedCities(Simulation::Modifiers::Collections::Roster&);
     PlayerCapturedCities(const PlayerCapturedCities&) = delete;
     PlayerCapturedCities& operator=(const PlayerCapturedCities&) = delete;
     ~PlayerCapturedCities() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     bool IsStreamingCollection() const override;
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
 
 private:
-    void OnCityConquered(c6::modifiers::Id, const c6::found_city::Record*);
-    void OnCityOccupied(c6::modifiers::Id, const c6::found_city::Record*);
-    c6::modifiers::Id player_{};
+    void OnCityConquered(Simulation::Modifiers::Id, const GameCore::City::Instance*);
+    void OnCityOccupied(Simulation::Modifiers::Id, const GameCore::City::Instance*);
+    Simulation::Modifiers::Id player_{};
 };
 
 } // namespace GameEffects::Collections

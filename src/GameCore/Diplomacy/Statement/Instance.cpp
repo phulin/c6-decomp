@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 namespace {
 constexpr Id statement_type = 0xbaef29be, action_type = 0xecdf8382;
 constexpr Id from_player = 0x9c594aff, to_player = 0x18383f56;
@@ -42,34 +42,34 @@ void Load(const Collection& fields, Id key, T& destination) {
     }
 }
 
-using Reader = void (*)(Statement&, const Fields&, std::span<const Id>);
+using Reader = void (*)(GameCore::Diplomacy::Statement::Instance&, const Fields&, std::span<const Id>);
 
 Reader ProposalReader(Id type) {
     switch (type) {
-    case DeclareFriend::statement_type: return DeclareFriend::FromVariants;
-    case Delegation::statement_type: return Delegation::FromVariants;
-    case Embassy::statement_type: return Embassy::FromVariants;
-    case MakeAlliance::statement_type: return MakeAlliance::FromVariants;
-    case MakePeace::statement_type: return MakePeace::FromVariants;
-    case OpenBorders::statement_type: return OpenBorders::FromVariants;
-    case RenewAlliance::statement_type: return RenewAlliance::FromVariants;
+    case GameCore::Diplomacy::Action::SetFriend::statement_type: return GameCore::Diplomacy::Action::SetFriend::FromVariants;
+    case GameCore::Diplomacy::Action::SetDelegation::statement_type: return GameCore::Diplomacy::Action::SetDelegation::FromVariants;
+    case GameCore::Diplomacy::Action::SetEmbassy::statement_type: return GameCore::Diplomacy::Action::SetEmbassy::FromVariants;
+    case GameCore::Diplomacy::Action::SetAllied::statement_type: return GameCore::Diplomacy::Action::SetAllied::FromVariants;
+    case GameCore::Diplomacy::Statement::MakePeace::statement_type: return GameCore::Diplomacy::Statement::MakePeace::FromVariants;
+    case GameCore::Diplomacy::Action::SetOpenBorders::statement_type: return GameCore::Diplomacy::Action::SetOpenBorders::FromVariants;
+    case GameCore::Diplomacy::Action::RenewAlliance::statement_type: return GameCore::Diplomacy::Action::RenewAlliance::FromVariants;
     default: return nullptr;
     }
 }
 
-void WriteStatement(const Statement& s, Fields& fields, const Session* session = nullptr) {
+void WriteStatement(const GameCore::Diplomacy::Statement::Instance& s, Fields& fields, const GameCore::Diplomacy::Session::Instance* session = nullptr) {
     if (s.meeting_instance || IsMeeting(s.type)) s.MeetingToVariants(fields, session);
-    else if (deal_messages::IsDeal(s.type)) s.DealToVariants(fields, session);
-    else if (IsProposal(s.type)) ProposeAction::ToVariants(s, fields, session);
-    else if (s.type == Greeting::statement_type) Greeting::ToVariants(s, fields, session);
+    else if (DealMessages::IsDeal(s.type)) s.DealToVariants(fields, session);
+    else if (IsProposal(s.type)) GameCore::Diplomacy::Statement::ProposeAction::ToVariants(s, fields, session);
+    else if (s.type == GameCore::Diplomacy::Statement::Greeting::statement_type) GameCore::Diplomacy::Statement::Greeting::ToVariants(s, fields, session);
     else s.ToVariants(fields, session);
 }
 
-void ReadStatement(Statement& s, const Fields& fields, std::span<const Id> wars) {
+void ReadStatement(GameCore::Diplomacy::Statement::Instance& s, const Fields& fields, std::span<const Id> wars) {
     if (s.meeting_instance || IsMeeting(s.type)) s.MeetingFromVariants(fields);
-    else if (deal_messages::IsDeal(s.type)) s.DealFromVariants(fields);
+    else if (DealMessages::IsDeal(s.type)) s.DealFromVariants(fields);
     else if (auto read = ProposalReader(s.type)) read(s, fields, wars);
-    else if (s.type == Greeting::statement_type) Greeting::FromVariants(s, fields);
+    else if (s.type == GameCore::Diplomacy::Statement::Greeting::statement_type) GameCore::Diplomacy::Statement::Greeting::FromVariants(s, fields);
     else s.FromVariants(fields);
 }
 
@@ -82,7 +82,7 @@ bool IsMeeting(Id type) {
 bool IsProposal(Id type) { return ProposalReader(type) != nullptr; }
 
 // Linux XP2 RVA 0x2d2bed0
-std::optional<Statement> CreateNoticeStatement(const Fields& fields, std::span<const Id> wars) {
+std::optional<GameCore::Diplomacy::Statement::Instance> CreateNoticeStatement(const Fields& fields, std::span<const Id> wars) {
     Id type = 0;
     Load(fields, statement_type, type);
     auto statement = CreateStatement(type);
@@ -111,17 +111,17 @@ Int NoticeRecipient(const Fields& fields) {
 }
 
 // Linux XP2 RVA 0x2d2c060
-void ActivateStatement(const Fields& fields, messages::Manager& queue, Int local,
+void ActivateStatement(const Fields& fields, Messages::Manager& queue, Int local,
                        std::span<const Id> wars) {
     if (const auto source = CreateNoticeStatement(fields, wars)) {
-        messages::DiplomacySession restore{restore_command, *source};
-        queue.QueueMessage(local, messages::Encode(restore));
+        GameCore::Messages::DiplomacySession restore{restore_command, *source};
+        queue.QueueMessage(local, Simulation::Messages::Encode(restore));
     }
 }
 
 // Linux XP2 RVA 0x2d2bfd0
-void ActivateNotice(Notice& notice, const Fields& fields, const Manager& game,
-                    messages::Manager& queue, bool paused) {
+void ActivateNotice(Notice& notice, const Fields& fields, const GameCore::Diplomacy::Manager& game,
+                    Messages::Manager& queue, bool paused) {
     if (notice.expired) return;
     const auto it = game.players.find(NoticeRecipient(fields));
     if (it == game.players.end() || !it->second.alive || (!it->second.ai && paused) ||
@@ -136,359 +136,379 @@ Int GetPlayer1FromID(Id id) { return static_cast<std::uint16_t>(id); }
 // Linux XP2 RVA 0x2917b70
 Int GetPlayer2FromID(Id id) { return id >> 16; }
 
+}
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x2913fc0
-Int Manager::GetSessionMemberType(Id id) const {
-    const Int first = GetPlayer1FromID(id), second = GetPlayer2FromID(id);
+Simulation::Diplomacy::Int Manager::GetSessionMemberType(Simulation::Diplomacy::Id id) const {
+    const Simulation::Diplomacy::Int first = Simulation::Diplomacy::GetPlayer1FromID(id), second = Simulation::Diplomacy::GetPlayer2FromID(id);
     if (!players.contains(first) || !players.contains(second)) return -1;
     return !IsAI(first) + !IsAI(second);
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Session {
+
 // Linux XP2 RVA 0x2917860
-const Statement* Session::GetResponseStatement(Int player) const {
+const GameCore::Diplomacy::Statement::Instance* Instance::GetResponseStatement(Simulation::Diplomacy::Int player) const {
     for (auto it = history.rbegin(); it != history.rend(); ++it)
         if (it->to == player) return &*it;
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2916f00
-Id Session::GetStatementCount(Int player, Int direction) const {
-    if (direction == either) return history.size();
-    return std::ranges::count(history, player, direction == outgoing ? &Statement::from : &Statement::to);
+Simulation::Diplomacy::Id Instance::GetStatementCount(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const {
+    if (direction == Simulation::Diplomacy::either) return history.size();
+    return std::ranges::count(history, player, direction == Simulation::Diplomacy::outgoing ? &GameCore::Diplomacy::Statement::Instance::from : &GameCore::Diplomacy::Statement::Instance::to);
 }
 
+} // namespace GameCore::Diplomacy::Session
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x2915180
-Id Statement::GetResponseType() const { return response; }
+Simulation::Diplomacy::Id Instance::GetResponseType() const { return response; }
 
 // Linux XP2 RVA 0x2915190
-void Statement::SetResponseType(Id value) { response = value; }
+void Instance::SetResponseType(Simulation::Diplomacy::Id value) { response = value; }
 
 // Linux XP2 RVA 0x291b2a0
-void Statement::SetSubType(Id value) { subtype = value; }
+void Instance::SetSubType(Simulation::Diplomacy::Id value) { subtype = value; }
 
 // Linux XP2 RVA 0x2915470
-void Statement::SetFromPlayer(Int player) { from = player; }
+void Instance::SetFromPlayer(Simulation::Diplomacy::Int player) { from = player; }
 
 // Linux XP2 RVA 0x2915480
-void Statement::SetToPlayer(Int player) { to = player; }
+void Instance::SetToPlayer(Simulation::Diplomacy::Int player) { to = player; }
 
 // Linux XP2 RVA 0x29156c0
-Int Statement::GetInitiator() const { return initiator; }
+Simulation::Diplomacy::Int Instance::GetInitiator() const { return initiator; }
 
 // Linux XP2 RVA 0x2917d10
-void Statement::SetInitiator(Int player) { initiator = player; }
+void Instance::SetInitiator(Simulation::Diplomacy::Int player) { initiator = player; }
 
 // Linux XP2 RVA 0x2918130
-Int Statement::GetOtherPlayer(Int player) const { return player == from ? to : from; }
+Simulation::Diplomacy::Int Instance::GetOtherPlayer(Simulation::Diplomacy::Int player) const { return player == from ? to : from; }
 
 // Linux XP2 RVA 0x2918160
-Id Statement::GetInitiatorType(const Manager& game) const {
+Simulation::Diplomacy::Id Instance::GetInitiatorType(const GameCore::Diplomacy::Manager& game) const {
     if (!game.players.contains(GetInitiator())) return UINT32_MAX;
     return game.IsAI(GetInitiator()) ? 0x58446a70 : 0xadc9e8ba;
 }
 
 // Linux XP2 RVA 0x291ac50
-void Statement::DealToVariants(Fields& fields, const Session* owner) const {
+void Instance::DealToVariants(Simulation::Diplomacy::Fields& fields, const GameCore::Diplomacy::Session::Instance* owner) const {
     ToVariants(fields, owner);
-    Set(fields, 0x26f0905f, terms);
-    Set(fields, 0x3c255a0b, deal_action);
-    Set(fields, 0xfe1e2e5d, responding_to);
+    Simulation::Diplomacy::Set(fields, 0x26f0905f, terms);
+    Simulation::Diplomacy::Set(fields, 0x3c255a0b, deal_action);
+    Simulation::Diplomacy::Set(fields, 0xfe1e2e5d, responding_to);
 }
 
 // Linux XP2 RVA 0x291ad10
-void Statement::DealFromVariants(const Fields& fields) {
+void Instance::DealFromVariants(const Simulation::Diplomacy::Fields& fields) {
     FromVariants(fields);
-    Load(fields, 0x26f0905f, terms);
-    Load(fields, 0x3c255a0b, deal_action);
-    Load(fields, 0xfe1e2e5d, responding_to);
+    Simulation::Diplomacy::Load(fields, 0x26f0905f, terms);
+    Simulation::Diplomacy::Load(fields, 0x3c255a0b, deal_action);
+    Simulation::Diplomacy::Load(fields, 0xfe1e2e5d, responding_to);
 }
 
 // Linux XP2 RVA 0x2918290
-void Statement::ToVariants(Fields& fields, const Session* owner) const {
-    Set(fields, statement_type, type);
-    Set(fields, 0x1226a98f, subtype);
-    Set(fields, 0x381588cb, initiator);
-    Set(fields, from_player, from);
-    Set(fields, to_player, to);
-    Set(fields, 0x7f30e862, session);
-    Set(fields, 0xb387e941, from_mood);
-    Set(fields, 0x47ed08aa, to_mood);
-    Set(fields, 0x9bba1fc1, response);
-    Set(fields, 0xec12c74a, Id(ai_state));
-    Set(fields, 0xaa26a82a, reason);
+void Instance::ToVariants(Simulation::Diplomacy::Fields& fields, const GameCore::Diplomacy::Session::Instance* owner) const {
+    Simulation::Diplomacy::Set(fields, Simulation::Diplomacy::statement_type, type);
+    Simulation::Diplomacy::Set(fields, 0x1226a98f, subtype);
+    Simulation::Diplomacy::Set(fields, 0x381588cb, initiator);
+    Simulation::Diplomacy::Set(fields, Simulation::Diplomacy::from_player, from);
+    Simulation::Diplomacy::Set(fields, Simulation::Diplomacy::to_player, to);
+    Simulation::Diplomacy::Set(fields, 0x7f30e862, session);
+    Simulation::Diplomacy::Set(fields, 0xb387e941, from_mood);
+    Simulation::Diplomacy::Set(fields, 0x47ed08aa, to_mood);
+    Simulation::Diplomacy::Set(fields, 0x9bba1fc1, response);
+    Simulation::Diplomacy::Set(fields, 0xec12c74a, Simulation::Diplomacy::Id(ai_state));
+    Simulation::Diplomacy::Set(fields, 0xaa26a82a, reason);
     if (owner) {
         const auto* previous = owner->GetResponseStatement(to);
-        Set(fields, 0x27035944, !previous || previous->type != type);
-        Set(fields, 0x9ec5f4e8, owner->GetStatementCount(to, either));
+        Simulation::Diplomacy::Set(fields, 0x27035944, !previous || previous->type != type);
+        Simulation::Diplomacy::Set(fields, 0x9ec5f4e8, owner->GetStatementCount(to, Simulation::Diplomacy::either));
     }
 }
 
 // Linux XP2 RVA 0x2918420
-void Statement::FromVariants(const Fields& fields) {
-    Load(fields, statement_type, type);
-    Load(fields, 0x1226a98f, subtype);
-    Load(fields, 0x381588cb, initiator);
-    Load(fields, from_player, from);
-    Load(fields, to_player, to);
-    Load(fields, 0x7f30e862, session);
-    Load(fields, 0xb387e941, from_mood);
-    Load(fields, 0x47ed08aa, to_mood);
-    Load(fields, 0x9bba1fc1, response);
-    Load(fields, 0xec12c74a, ai_state);
-    Load(fields, 0xaa26a82a, reason);
+void Instance::FromVariants(const Simulation::Diplomacy::Fields& fields) {
+    Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::statement_type, type);
+    Simulation::Diplomacy::Load(fields, 0x1226a98f, subtype);
+    Simulation::Diplomacy::Load(fields, 0x381588cb, initiator);
+    Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::from_player, from);
+    Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::to_player, to);
+    Simulation::Diplomacy::Load(fields, 0x7f30e862, session);
+    Simulation::Diplomacy::Load(fields, 0xb387e941, from_mood);
+    Simulation::Diplomacy::Load(fields, 0x47ed08aa, to_mood);
+    Simulation::Diplomacy::Load(fields, 0x9bba1fc1, response);
+    Simulation::Diplomacy::Load(fields, 0xec12c74a, ai_state);
+    Simulation::Diplomacy::Load(fields, 0xaa26a82a, reason);
 }
 
 // Linux XP2 RVA 0x291a0a0
-void Statement::MeetingToVariants(Fields& fields, const Session* owner) const {
+void Instance::MeetingToVariants(Simulation::Diplomacy::Fields& fields, const GameCore::Diplomacy::Session::Instance* owner) const {
     ToVariants(fields, owner);
-    Set(fields, 0xa005ae08, hospitality_city);
+    Simulation::Diplomacy::Set(fields, 0xa005ae08, hospitality_city);
 }
 
 // Linux XP2 RVA 0x291a0e0
-void Statement::MeetingFromVariants(const Fields& fields) {
+void Instance::MeetingFromVariants(const Simulation::Diplomacy::Fields& fields) {
     FromVariants(fields);
-    Load(fields, 0xa005ae08, hospitality_city);
+    Simulation::Diplomacy::Load(fields, 0xa005ae08, hospitality_city);
 }
 
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Action {
+
 // Linux XP2 RVA 0x290e1f0
-void Action::ToVariants(ActionFields& fields) const {
-    fields[action_type] = type;
+void Instance::ToVariants(Simulation::Diplomacy::ActionFields& fields) const {
+    fields[Simulation::Diplomacy::action_type] = type;
     fields[0x4d66d1e2] = subtype;
-    fields[from_player] = from;
-    fields[to_player] = to;
+    fields[Simulation::Diplomacy::from_player] = from;
+    fields[Simulation::Diplomacy::to_player] = to;
     fields[0x068cc46e] = flags;
-    fields[0xec12c74a] = Id(ai_state);
+    fields[0xec12c74a] = Simulation::Diplomacy::Id(ai_state);
     fields[0xaa26a82a] = reason;
 }
 
 // Linux XP2 RVA 0x290e2a0
-void Action::FromVariants(const ActionFields& fields) {
-    Load(fields, action_type, type);
-    Load(fields, 0x4d66d1e2, subtype);
-    Load(fields, from_player, from);
-    Load(fields, to_player, to);
-    Load(fields, 0x068cc46e, flags);
-    Load(fields, 0xec12c74a, ai_state);
-    Load(fields, 0xaa26a82a, reason);
+void Instance::FromVariants(const Simulation::Diplomacy::ActionFields& fields) {
+    Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::action_type, type);
+    Simulation::Diplomacy::Load(fields, 0x4d66d1e2, subtype);
+    Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::from_player, from);
+    Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::to_player, to);
+    Simulation::Diplomacy::Load(fields, 0x068cc46e, flags);
+    Simulation::Diplomacy::Load(fields, 0xec12c74a, ai_state);
+    Simulation::Diplomacy::Load(fields, 0xaa26a82a, reason);
 }
 
 // Linux XP2 RVA 0x2910c60
-void Action::ResultToVariants(ActionFields& fields) const {
+void Instance::ResultToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     ToVariants(fields);
     fields[0x99a197ee] = result;
 }
 
 // Linux XP2 RVA 0x2910cf0
-void Action::ResultFromVariants(const ActionFields& fields) {
+void Instance::ResultFromVariants(const Simulation::Diplomacy::ActionFields& fields) {
     FromVariants(fields);
-    Load(fields, 0x99a197ee, result);
+    Simulation::Diplomacy::Load(fields, 0x99a197ee, result);
 }
 
 // Linux XP2 RVA 0x2910e80
-Action Action::CreateResult(const Statement& source) {
-    Action action{source.from, source.to, statement_result};
-    WriteStatement(source, action.result);
+Instance Instance::CreateResult(const GameCore::Diplomacy::Statement::Instance& source) {
+    Instance action{source.from, source.to, Simulation::Diplomacy::statement_result};
+    Simulation::Diplomacy::WriteStatement(source, action.result);
     return action;
 }
 
 // Linux XP2 RVA 0x290fba0
-Action DeclareFriend::CreateAction(Int from, Int to, bool enabled, bool ignored) {
-    Action action{from, to, action_type};
+Instance SetFriend::CreateAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, bool enabled, bool ignored) {
+    GameCore::Diplomacy::Action::Instance action{from, to, action_type};
     action.enabled = enabled;
     action.alternate = ignored;
     return action;
 }
 
 // Linux XP2 RVA 0x2918c10
-DeclareFriend::DeclareFriend(Id id) : ProposeAction(id) {}
+SetFriend::SetFriend(Simulation::Diplomacy::Id id) : GameCore::Diplomacy::Statement::ProposeAction(id) {}
 
 // Linux XP2 RVA 0x2918c30
-DeclareFriend::DeclareFriend(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+SetFriend::SetFriend(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : GameCore::Diplomacy::Statement::ProposeAction(id, sender, recipient) {
     proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true, false);
 }
 
 // Linux XP2 RVA 0x2918cc0
-void DeclareFriend::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
-    ProposeAction::FromVariants(s, fields, wars);
+void SetFriend::FromVariants(GameCore::Diplomacy::Statement::Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    GameCore::Diplomacy::Statement::ProposeAction::FromVariants(s, fields, wars);
     if (!s.proposed_action)
         s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator),
                                          s.response != 0x164480cd, s.response == 0x8fb405fd);
 }
 
 // Linux XP2 RVA 0x2918d40
-Statement DeclareFriend::Create(Id id) { return DeclareFriend{id}; }
+GameCore::Diplomacy::Statement::Instance SetFriend::Create(Simulation::Diplomacy::Id id) { return SetFriend{id}; }
 
 // Linux XP2 RVA 0x2918db0
-Statement DeclareFriend::Create(Int from, Int to) { return DeclareFriend{statement_type, from, to}; }
+GameCore::Diplomacy::Statement::Instance SetFriend::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return SetFriend{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x2918e40
-void DeclareFriend::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, &Create);
+void SetFriend::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
 }
 
 // Linux XP2 RVA 0x290ef10
-Action Delegation::CreateAction(Int from, Int to, bool enabled) {
-    Action action{from, to, action_type};
+Instance SetDelegation::CreateAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, bool enabled) {
+    GameCore::Diplomacy::Action::Instance action{from, to, action_type};
     action.enabled = enabled;
     return action;
 }
 
 // Linux XP2 RVA 0x29194e0
-Delegation::Delegation(Id id) : ProposeAction(id) {}
+SetDelegation::SetDelegation(Simulation::Diplomacy::Id id) : GameCore::Diplomacy::Statement::ProposeAction(id) {}
 
 // Linux XP2 RVA 0x2919500
-Delegation::Delegation(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+SetDelegation::SetDelegation(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : GameCore::Diplomacy::Statement::ProposeAction(id, sender, recipient) {
     proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
 }
 
 // Linux XP2 RVA 0x2919590
-void Delegation::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
-    ProposeAction::FromVariants(s, fields, wars);
+void SetDelegation::FromVariants(GameCore::Diplomacy::Statement::Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    GameCore::Diplomacy::Statement::ProposeAction::FromVariants(s, fields, wars);
     if (!s.proposed_action)
         s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
 }
 
 // Linux XP2 RVA 0x29195e0
-Statement Delegation::Create(Id id) { return Delegation{id}; }
+GameCore::Diplomacy::Statement::Instance SetDelegation::Create(Simulation::Diplomacy::Id id) { return SetDelegation{id}; }
 
 // Linux XP2 RVA 0x2919650
-Statement Delegation::Create(Int from, Int to) { return Delegation{statement_type, from, to}; }
+GameCore::Diplomacy::Statement::Instance SetDelegation::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return SetDelegation{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x29196e0
-void Delegation::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, &Create);
+void SetDelegation::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
 }
 
 // Linux XP2 RVA 0x290f720
-Action Embassy::CreateAction(Int from, Int to, bool enabled) {
-    Action action{from, to, action_type};
+Instance SetEmbassy::CreateAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, bool enabled) {
+    GameCore::Diplomacy::Action::Instance action{from, to, action_type};
     action.enabled = enabled;
     return action;
 }
 
 // Linux XP2 RVA 0x29199e0
-Embassy::Embassy(Id id) : ProposeAction(id) {}
+SetEmbassy::SetEmbassy(Simulation::Diplomacy::Id id) : GameCore::Diplomacy::Statement::ProposeAction(id) {}
 
 // Linux XP2 RVA 0x2919a00
-Embassy::Embassy(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+SetEmbassy::SetEmbassy(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : GameCore::Diplomacy::Statement::ProposeAction(id, sender, recipient) {
     proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
 }
 
 // Linux XP2 RVA 0x2919a90
-void Embassy::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
-    ProposeAction::FromVariants(s, fields, wars);
+void SetEmbassy::FromVariants(GameCore::Diplomacy::Statement::Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    GameCore::Diplomacy::Statement::ProposeAction::FromVariants(s, fields, wars);
     if (!s.proposed_action)
         s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
 }
 
 // Linux XP2 RVA 0x2919ae0
-Statement Embassy::Create(Id id) { return Embassy{id}; }
+GameCore::Diplomacy::Statement::Instance SetEmbassy::Create(Simulation::Diplomacy::Id id) { return SetEmbassy{id}; }
 
 // Linux XP2 RVA 0x2919b50
-Statement Embassy::Create(Int from, Int to) { return Embassy{statement_type, from, to}; }
+GameCore::Diplomacy::Statement::Instance SetEmbassy::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return SetEmbassy{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x2919be0
-void Embassy::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, &Create);
+void SetEmbassy::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
 }
 
 // Linux XP2 RVA 0x290ea20
-Action MakeAlliance::CreateAction(Int from, Int to, bool enabled) {
-    Action action{from, to, action_type};
+Instance SetAllied::CreateAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, bool enabled) {
+    GameCore::Diplomacy::Action::Instance action{from, to, action_type};
     action.enabled = enabled;
     return action;
 }
 
 // Linux XP2 RVA 0x291a6f0
-MakeAlliance::MakeAlliance(Id id) : ProposeAction(id) {}
+SetAllied::SetAllied(Simulation::Diplomacy::Id id) : GameCore::Diplomacy::Statement::ProposeAction(id) {}
 
 // Linux XP2 RVA 0x291a710
-MakeAlliance::MakeAlliance(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+SetAllied::SetAllied(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : GameCore::Diplomacy::Statement::ProposeAction(id, sender, recipient) {
     proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
 }
 
 // Linux XP2 RVA 0x291a7a0
-void MakeAlliance::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
-    ProposeAction::FromVariants(s, fields, wars);
+void SetAllied::FromVariants(GameCore::Diplomacy::Statement::Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    GameCore::Diplomacy::Statement::ProposeAction::FromVariants(s, fields, wars);
     if (!s.proposed_action)
         s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
 }
 
 // Linux XP2 RVA 0x291a7f0
-Statement MakeAlliance::Create(Id id) { return MakeAlliance{id}; }
+GameCore::Diplomacy::Statement::Instance SetAllied::Create(Simulation::Diplomacy::Id id) { return SetAllied{id}; }
 
 // Linux XP2 RVA 0x291a860
-Statement MakeAlliance::Create(Int from, Int to) { return MakeAlliance{statement_type, from, to}; }
+GameCore::Diplomacy::Statement::Instance SetAllied::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return SetAllied{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x291a8f0
-void MakeAlliance::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, &Create);
+void SetAllied::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
 }
 
 // Linux XP2 RVA 0x2910070
-Action OpenBorders::CreateAction(Int from, Int to, bool enabled) {
-    Action action{from, to, action_type};
+Instance SetOpenBorders::CreateAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, bool enabled) {
+    GameCore::Diplomacy::Action::Instance action{from, to, action_type};
     action.enabled = enabled;
     return action;
 }
 
 // Linux XP2 RVA 0x291b6c0
-OpenBorders::OpenBorders(Id id) : ProposeAction(id) {}
+SetOpenBorders::SetOpenBorders(Simulation::Diplomacy::Id id) : GameCore::Diplomacy::Statement::ProposeAction(id) {}
 
 // Linux XP2 RVA 0x291b6e0
-OpenBorders::OpenBorders(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+SetOpenBorders::SetOpenBorders(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : GameCore::Diplomacy::Statement::ProposeAction(id, sender, recipient) {
     proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
 }
 
 // Linux XP2 RVA 0x291b770
-void OpenBorders::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
-    ProposeAction::FromVariants(s, fields, wars);
+void SetOpenBorders::FromVariants(GameCore::Diplomacy::Statement::Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    GameCore::Diplomacy::Statement::ProposeAction::FromVariants(s, fields, wars);
     if (!s.proposed_action)
         s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
 }
 
 // Linux XP2 RVA 0x291b7c0
-Statement OpenBorders::Create(Id id) { return OpenBorders{id}; }
+GameCore::Diplomacy::Statement::Instance SetOpenBorders::Create(Simulation::Diplomacy::Id id) { return SetOpenBorders{id}; }
 
 // Linux XP2 RVA 0x291b830
-Statement OpenBorders::Create(Int from, Int to) { return OpenBorders{statement_type, from, to}; }
+GameCore::Diplomacy::Statement::Instance SetOpenBorders::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return SetOpenBorders{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x291b8c0
-void OpenBorders::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, &Create);
+void SetOpenBorders::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
 }
 
 // Linux XP2 RVA 0x290e7e0
-Action RenewAlliance::CreateAction(Int from, Int to, bool enabled) {
-    Action action{from, to, action_type};
+Instance RenewAlliance::CreateAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, bool enabled) {
+    GameCore::Diplomacy::Action::Instance action{from, to, action_type};
     action.enabled = enabled;
     return action;
 }
 
 // Linux XP2 RVA 0x291be00
-RenewAlliance::RenewAlliance(Id id) : ProposeAction(id) {}
+RenewAlliance::RenewAlliance(Simulation::Diplomacy::Id id) : GameCore::Diplomacy::Statement::ProposeAction(id) {}
 
 // Linux XP2 RVA 0x291be20
-RenewAlliance::RenewAlliance(Id id, Int sender, Int recipient) : ProposeAction(id, sender, recipient) {
+RenewAlliance::RenewAlliance(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : GameCore::Diplomacy::Statement::ProposeAction(id, sender, recipient) {
     proposed_action = CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
 }
 
 // Linux XP2 RVA 0x291beb0
-void RenewAlliance::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
-    ProposeAction::FromVariants(s, fields, wars);
+void RenewAlliance::FromVariants(GameCore::Diplomacy::Statement::Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    GameCore::Diplomacy::Statement::ProposeAction::FromVariants(s, fields, wars);
     if (!s.proposed_action)
         s.proposed_action = CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
 }
 
 // Linux XP2 RVA 0x291bf00
-Statement RenewAlliance::Create(Id id) { return RenewAlliance{id}; }
+GameCore::Diplomacy::Statement::Instance RenewAlliance::Create(Simulation::Diplomacy::Id id) { return RenewAlliance{id}; }
 
 // Linux XP2 RVA 0x291bf70
-Statement RenewAlliance::Create(Int from, Int to) { return RenewAlliance{statement_type, from, to}; }
+GameCore::Diplomacy::Statement::Instance RenewAlliance::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return RenewAlliance{statement_type, from, to}; }
 
 // Linux XP2 RVA 0x291c000
-void RenewAlliance::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, &Create);
+void RenewAlliance::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
 }
+
+} // namespace GameCore::Diplomacy::Action
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x29135d0
 bool RegisterStatement(StatementRegistry& registry, Id type, StatementFactory factory) {
@@ -496,14 +516,22 @@ bool RegisterStatement(StatementRegistry& registry, Id type, StatementFactory fa
     return true;
 }
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x2918640
-void Statement::SendNotification(const Session* owner, bool delivered, Manager& game) const {
+void Instance::SendNotification(const GameCore::Diplomacy::Session::Instance* owner, bool delivered, GameCore::Diplomacy::Manager& game) const {
     if (delivered) return;
-    Fields fields;
-    WriteStatement(*this, fields, owner);
+    Simulation::Diplomacy::Fields fields;
+    Simulation::Diplomacy::WriteStatement(*this, fields, owner);
     if (game.send_notice) game.send_notice(GetToPlayer(), 0xe661da67, fields);
     if (game.after_notice) game.after_notice(GetToPlayer());
 }
+
+} // namespace GameCore::Diplomacy::Statement
+
+namespace Simulation::Diplomacy {
 
 namespace {
 constexpr Id warning_types[] = {
@@ -511,7 +539,7 @@ constexpr Id warning_types[] = {
     0x3bde59e3, 0x379ac48b, 0x601660d6, 0x8e012493
 };
 
-Statement Directed(Statement s, Int from, Int to, const AiStateInformation* info = nullptr) {
+GameCore::Diplomacy::Statement::Instance Directed(GameCore::Diplomacy::Statement::Instance s, Int from, Int to, const AiStateInformation* info = nullptr) {
     s.SetFromPlayer(from);
     s.SetToPlayer(to);
     if (info) s.SetAiInformation(*info);
@@ -519,11 +547,15 @@ Statement Directed(Statement s, Int from, Int to, const AiStateInformation* info
 }
 } // namespace
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x2919280
-Defeat::Defeat(Id kind) : Statement(Statement::Construct(kind)) {}
+Defeat::Defeat(Simulation::Diplomacy::Id kind) : Instance(Instance::Construct(kind)) {}
 
 // Linux XP2 RVA 0x2919350
-Id Defeat::GetActionType() { return UINT32_MAX; }
+Simulation::Diplomacy::Id Defeat::GetActionType() { return UINT32_MAX; }
 
 // Linux XP2 RVA 0x2919360
 bool Defeat::ActionRequiresResponse() { return false; }
@@ -532,25 +564,25 @@ bool Defeat::ActionRequiresResponse() { return false; }
 bool Defeat::IsValid() { return true; }
 
 // Linux XP2 RVA 0x2919380
-Statement Defeat::Create(Id kind) { return Defeat{kind}; }
+Instance Defeat::Create(Simulation::Diplomacy::Id kind) { return Defeat{kind}; }
 
 // Linux XP2 RVA 0x29193f0
-Statement Defeat::Create(Int sender, Int recipient, const AiStateInformation* info) {
-    auto s = Directed(Defeat{statement_type}, sender, recipient, info);
+Instance Defeat::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, const Simulation::Diplomacy::AiStateInformation* info) {
+    auto s = Simulation::Diplomacy::Directed(Defeat{statement_type}, sender, recipient, info);
     s.SetInitiator(sender);
     return s;
 }
 
 // Linux XP2 RVA 0x29194a0
-void Defeat::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, Create);
+void Defeat::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, Create);
 }
 
 // Linux XP2 RVA 0x2919720
-Denounce::Denounce(Id kind) : Statement(Statement::Construct(kind)) {}
+Denounce::Denounce(Simulation::Diplomacy::Id kind) : Instance(Instance::Construct(kind)) {}
 
 // Linux XP2 RVA 0x2919840
-Id Denounce::GetActionType() { return statement_type; }
+Simulation::Diplomacy::Id Denounce::GetActionType() { return statement_type; }
 
 // Linux XP2 RVA 0x2919850
 bool Denounce::ActionRequiresResponse() { return false; }
@@ -559,56 +591,56 @@ bool Denounce::ActionRequiresResponse() { return false; }
 bool Denounce::IsValid() { return true; }
 
 // Linux XP2 RVA 0x2919870
-Statement Denounce::Create(Id kind) { return Denounce{kind}; }
+Instance Denounce::Create(Simulation::Diplomacy::Id kind) { return Denounce{kind}; }
 
 // Linux XP2 RVA 0x29198e0
-Statement Denounce::Create(Int sender, Int recipient, const AiStateInformation* info) {
-    auto s = Directed(Denounce{statement_type}, sender, recipient, info);
+Instance Denounce::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, const Simulation::Diplomacy::AiStateInformation* info) {
+    auto s = Simulation::Diplomacy::Directed(Denounce{statement_type}, sender, recipient, info);
     s.SetInitiator(sender);
     return s;
 }
 
 // Linux XP2 RVA 0x2919990
-void Denounce::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, Create);
+void Denounce::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, Create);
 }
 
 // Linux XP2 RVA 0x2919c20
-MeetingStatement::MeetingStatement(Id kind) : Statement(Statement::Construct(kind)) {
+FirstMeeting::FirstMeeting(Simulation::Diplomacy::Id kind) : Instance(Instance::Construct(kind)) {
     meeting_instance = true;
 }
 
 // Linux XP2 RVA 0x291a150
-Id MeetingStatement::GetActionType() { return UINT32_MAX; }
+Simulation::Diplomacy::Id FirstMeeting::GetActionType() { return UINT32_MAX; }
 
 // Linux XP2 RVA 0x291a160
-bool MeetingStatement::ActionRequiresResponse() { return false; }
+bool FirstMeeting::ActionRequiresResponse() { return false; }
 
 // Linux XP2 RVA 0x291a170
-bool MeetingStatement::IsValid() { return true; }
+bool FirstMeeting::IsValid() { return true; }
 
 // Linux XP2 RVA 0x291a240
-Statement MeetingStatement::Create(Id kind) { return MeetingStatement{kind}; }
+Instance FirstMeeting::Create(Simulation::Diplomacy::Id kind) { return FirstMeeting{kind}; }
 
 // The endpoint-only factory uses the greeting type with the meeting constructor.
 // Linux XP2 RVA 0x291a2b0
-Statement MeetingStatement::Create(Int sender, Int recipient) {
-    return Directed(Create(Greeting::statement_type), sender, recipient);
+Instance FirstMeeting::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) {
+    return Simulation::Diplomacy::Directed(Create(Greeting::statement_type), sender, recipient);
 }
 
 // Linux XP2 RVA 0x291a350
-PlotCoord MeetingStatement::GetHospitalityCityLocation(const Statement& s) { return s.hospitality_city; }
+Simulation::PlotCoord FirstMeeting::GetHospitalityCityLocation(const Instance& s) { return s.hospitality_city; }
 
 // Linux XP2 RVA 0x291a2f0
-void MeetingStatement::Register(StatementRegistry& registry) {
-    for (Id kind : {hospitality, neutral, exchange, invite, visit}) RegisterStatement(registry, kind, Create);
+void FirstMeeting::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    for (Simulation::Diplomacy::Id kind : {Simulation::Diplomacy::hospitality, Simulation::Diplomacy::neutral, Simulation::Diplomacy::exchange, Simulation::Diplomacy::invite, Simulation::Diplomacy::visit}) Simulation::Diplomacy::RegisterStatement(registry, kind, Create);
 }
 
 // Linux XP2 RVA 0x291a3c0
-Greeting::Greeting(Id kind) : Statement(Statement::Construct(kind)) {}
+Greeting::Greeting(Simulation::Diplomacy::Id kind) : Instance(Instance::Construct(kind)) {}
 
 // Linux XP2 RVA 0x291a590
-Id Greeting::GetActionType() { return UINT32_MAX; }
+Simulation::Diplomacy::Id Greeting::GetActionType() { return UINT32_MAX; }
 
 // Linux XP2 RVA 0x291a5a0
 bool Greeting::ActionRequiresResponse() { return false; }
@@ -617,73 +649,73 @@ bool Greeting::ActionRequiresResponse() { return false; }
 bool Greeting::IsValid() { return true; }
 
 // Linux XP2 RVA 0x291a5d0
-Statement Greeting::Create(Id kind) { return Greeting{kind}; }
+Instance Greeting::Create(Simulation::Diplomacy::Id kind) { return Greeting{kind}; }
 
 // Linux XP2 RVA 0x291a640
-Statement Greeting::Create(Int sender, Int recipient) {
-    return Directed(Create(statement_type), sender, recipient);
+Instance Greeting::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) {
+    return Simulation::Diplomacy::Directed(Create(statement_type), sender, recipient);
 }
 
 // Linux XP2 RVA 0x291a680
-Statement Greeting::Create(Id kind, Int sender, Int recipient) {
-    return Directed(Create(kind), sender, recipient);
+Instance Greeting::Create(Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) {
+    return Simulation::Diplomacy::Directed(Create(kind), sender, recipient);
 }
 
 // Linux XP2 RVA 0x291a560
-void Greeting::ToVariants(const Statement& s, Fields& fields, const Session* owner) {
+void Greeting::ToVariants(const Instance& s, Simulation::Diplomacy::Fields& fields, const GameCore::Diplomacy::Session::Instance* owner) {
     s.ToVariants(fields, owner);
 }
 
 // Linux XP2 RVA 0x291a570
-void Greeting::FromVariants(Statement& s, const Fields& fields) {
+void Greeting::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fields) {
     s.FromVariants(fields);
 }
 
 // Linux XP2 RVA 0x291a580
-Statement Greeting::MakeResponse(const Statement& s, Id reply, Id sub, std::optional<Statement> target) {
+Instance Greeting::MakeResponse(const Instance& s, Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) {
     return s.MakeResponse(reply, sub, std::move(target));
 }
 
 // Linux XP2 RVA 0x291a6b0
-void Greeting::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, Create);
+void Greeting::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, Create);
 }
 
 // Linux XP2 RVA 0x291c040
-GenericResponse::GenericResponse(Id kind) : Statement(Statement::Construct(kind)) {}
+Response::Response(Simulation::Diplomacy::Id kind) : Instance(Instance::Construct(kind)) {}
 
 // Linux XP2 RVA 0x291c070
-Id GenericResponse::GetActionType() { return UINT32_MAX; }
+Simulation::Diplomacy::Id Response::GetActionType() { return UINT32_MAX; }
 
 // Linux XP2 RVA 0x291c080
-bool GenericResponse::ActionRequiresResponse() { return false; }
+bool Response::ActionRequiresResponse() { return false; }
 
 // Linux XP2 RVA 0x291c090
-bool GenericResponse::IsValid() { return true; }
+bool Response::IsValid() { return true; }
 
 // Linux XP2 RVA 0x291c0b0
-Statement GenericResponse::Create(Id kind) { return GenericResponse{kind}; }
+Instance Response::Create(Simulation::Diplomacy::Id kind) { return Response{kind}; }
 
 // Linux XP2 RVA 0x291c120
-Statement GenericResponse::Create(Int sender, Int recipient) {
-    return Directed(Create(statement_type), sender, recipient);
+Instance Response::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) {
+    return Simulation::Diplomacy::Directed(Create(statement_type), sender, recipient);
 }
 
 // Linux XP2 RVA 0x291c1c0
-void GenericResponse::Register(StatementRegistry& registry) {
-    RegisterStatement(registry, statement_type, Create);
+void Response::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, Create);
 }
 
 // Linux XP2 RVA 0x291c200
-Warning::Warning(Id kind) : Statement(Statement::Construct(kind)) {}
+Warning::Warning(Simulation::Diplomacy::Id kind) : Instance(Instance::Construct(kind)) {}
 
-bool Warning::Registered(Id kind) {
-    return std::ranges::find(warning_types, kind) != std::end(warning_types);
+bool Warning::Registered(Simulation::Diplomacy::Id kind) {
+    return std::ranges::find(Simulation::Diplomacy::warning_types, kind) != std::end(Simulation::Diplomacy::warning_types);
 }
 
 // Linux XP2 RVA 0x291c8b0
-Id Warning::GetActionType(Id kind) {
-    return GetPromiseType(kind) == UINT32_MAX ? UINT32_MAX : SetPromise::action_type;
+Simulation::Diplomacy::Id Warning::GetActionType(Simulation::Diplomacy::Id kind) {
+    return Simulation::Diplomacy::GetPromiseType(kind) == UINT32_MAX ? UINT32_MAX : GameCore::Diplomacy::Action::SetPromise::action_type;
 }
 
 // Linux XP2 RVA 0x291c910
@@ -693,30 +725,34 @@ bool Warning::ActionRequiresResponse() { return false; }
 bool Warning::IsValid() { return true; }
 
 // Linux XP2 RVA 0x291c930
-Statement Warning::Create(Id kind) { return Warning{kind}; }
+Instance Warning::Create(Simulation::Diplomacy::Id kind) { return Warning{kind}; }
 
 // Linux XP2 RVA 0x291c9a0
-Statement Warning::Create(Id kind, Int sender, Int recipient, const AiStateInformation* info) {
-    return Directed(Warning{kind}, sender, recipient, info);
+Instance Warning::Create(Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, const Simulation::Diplomacy::AiStateInformation* info) {
+    return Simulation::Diplomacy::Directed(Warning{kind}, sender, recipient, info);
 }
 
 // Linux XP2 RVA 0x291ca50
-void Warning::Register(StatementRegistry& registry) {
-    for (Id kind : warning_types) RegisterStatement(registry, kind, Create);
+void Warning::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    for (Simulation::Diplomacy::Id kind : Simulation::Diplomacy::warning_types) Simulation::Diplomacy::RegisterStatement(registry, kind, Create);
 }
 
 // Linux XP2 RVA 0x291c060
-void GenericResponse::Process(const Statement&, Session*) {}
+void Response::Process(const Instance&, GameCore::Diplomacy::Session::Instance*) {}
+
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy::Action {
 
 // Linux XP2 RVA 0x290eff0
-SetDenounced::SetDenounced(Id kind) : Action(kind) {}
+SetDenounced::SetDenounced(Simulation::Diplomacy::Id kind) : Instance(kind) {}
 
 // Linux XP2 RVA 0x290f220
-Action SetDenounced::Create(Id kind) { return SetDenounced{kind}; }
+Instance SetDenounced::Create(Simulation::Diplomacy::Id kind) { return SetDenounced{kind}; }
 
 // Linux XP2 RVA 0x290f290
-Action SetDenounced::Create(Int sender, Int recipient, bool value, const AiStateInformation* info) {
-    SetDenounced a{Denounce::statement_type};
+Instance SetDenounced::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, bool value, const Simulation::Diplomacy::AiStateInformation* info) {
+    SetDenounced a{GameCore::Diplomacy::Statement::Denounce::statement_type};
     a.SetFromPlayer(sender);
     a.SetToPlayer(recipient);
     if (info) a.SetAiState(*info);
@@ -725,18 +761,18 @@ Action SetDenounced::Create(Int sender, Int recipient, bool value, const AiState
 }
 
 // Linux XP2 RVA 0x2910150
-SetPromise::SetPromise(Id kind) : Action(kind) {}
+SetPromise::SetPromise(Simulation::Diplomacy::Id kind) : Instance(kind) {}
 
 // Linux XP2 RVA 0x29103c0
-Action SetPromise::Create(Id kind) { return SetPromise{kind}; }
+Instance SetPromise::Create(Simulation::Diplomacy::Id kind) { return SetPromise{kind}; }
 
 // Linux XP2 RVA 0x2910430
-Action SetPromise::Create(Int sender, Int recipient, Id promise, Int turn, bool refused) {
+Instance SetPromise::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id promise, Simulation::Diplomacy::Int turn, bool refused) {
     SetPromise a{action_type};
     a.SetFromPlayer(sender);
     a.SetToPlayer(recipient);
     a.SetSubType(promise);
-    a.parameter = Int(promise);
+    a.parameter = Simulation::Diplomacy::Int(promise);
     a.duration = turn;
     a.enabled = refused;
     return a;
@@ -746,19 +782,19 @@ Action SetPromise::Create(Int sender, Int recipient, Id promise, Int turn, bool 
 bool SetPromise::IsValid() { return true; }
 
 // Linux XP2 RVA 0x29103b0
-bool SetPromise::TestProcess(std::vector<Id>*) { return true; }
+bool SetPromise::TestProcess(std::vector<Simulation::Diplomacy::Id>*) { return true; }
 
 // Linux XP2 RVA 0x2910c20
-StatementResult::StatementResult(Id kind) : Action(kind) {}
+StatementResult::StatementResult(Simulation::Diplomacy::Id kind) : Instance(kind) {}
 
 // Linux XP2 RVA 0x2910e10
-Action StatementResult::Create(Id kind) { return StatementResult{kind}; }
+Instance StatementResult::Create(Simulation::Diplomacy::Id kind) { return StatementResult{kind}; }
 
 // Linux XP2 RVA 0x2910f30
-Action StatementResult::Create(const Fields& source) {
-    StatementResult action{statement_result};
-    Load(source, from_player, action.from);
-    Load(source, to_player, action.to);
+Instance StatementResult::Create(const Simulation::Diplomacy::Fields& source) {
+    StatementResult action{Simulation::Diplomacy::statement_result};
+    Simulation::Diplomacy::Load(source, Simulation::Diplomacy::from_player, action.from);
+    Simulation::Diplomacy::Load(source, Simulation::Diplomacy::to_player, action.to);
     action.result = source;
     return action;
 }
@@ -767,11 +803,15 @@ Action StatementResult::Create(const Fields& source) {
 bool StatementResult::IsValid() { return true; }
 
 // Linux XP2 RVA 0x2910e00
-bool StatementResult::TestProcess(std::vector<Id>*) { return true; }
+bool StatementResult::TestProcess(std::vector<Simulation::Diplomacy::Id>*) { return true; }
+
+} // namespace GameCore::Diplomacy::Action
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x2911110
 void MessageRegistry::RegisterName(const char* name) {
-    if (name) names.try_emplace(initialization::MakeHash(name), name);
+    if (name) names.try_emplace(GameCore::Utilities::MakeHash(name), name);
 }
 
 // Linux XP2 RVA 0x2913950
@@ -803,69 +843,69 @@ void MessageRegistry::RegisterStatementKeys() {
 
 // Linux XP2 RVA 0x291b230
 void MessageRegistry::RegisterMakeDeal() {
-    RegisterStatement(statements, deal_messages::make_deal, deal_messages::MakeDeal::Create);
+    RegisterStatement(statements, DealMessages::make_deal, GameCore::Diplomacy::Statement::MakeDeal::Create);
     keys.insert(keys.end(), {{0x3c255a0b, 3}, {0xfe1e2e5d, 3}, {0x26f0905f, 5}});
 }
 
 namespace {
-Action PlainAction(Id kind) { return Action{kind}; }
+GameCore::Diplomacy::Action::Instance PlainAction(Id kind) { return GameCore::Diplomacy::Action::Instance{kind}; }
 } // namespace
 
 // Linux XP2 RVA 0x2910bc0
 void MessageRegistry::RegisterWar() {
     RegisterName("SET_WAR_STATE");
-    RegisterAction(SetWarState::type, SetWarState::Create);
+    RegisterAction(GameCore::Diplomacy::Action::SetWarState::type, GameCore::Diplomacy::Action::SetWarState::Create);
     GetVariantManager().emplace_back(0x0a653b30, 2);
 }
 
 // Linux XP2 RVA 0x290efb0
 void MessageRegistry::RegisterDelegation() {
     RegisterName("SET_DELEGATION");
-    RegisterAction(Delegation::action_type, PlainAction);
+    RegisterAction(GameCore::Diplomacy::Action::SetDelegation::action_type, PlainAction);
 }
 
 // Linux XP2 RVA 0x290f7c0
 void MessageRegistry::RegisterEmbassy() {
     RegisterName("SET_EMBASSY");
-    RegisterAction(Embassy::action_type, PlainAction);
+    RegisterAction(GameCore::Diplomacy::Action::SetEmbassy::action_type, PlainAction);
 }
 
 // Linux XP2 RVA 0x2910110
 void MessageRegistry::RegisterOpenBorders() {
     RegisterName("SET_OPEN_BORDERS");
-    RegisterAction(OpenBorders::action_type, PlainAction);
+    RegisterAction(GameCore::Diplomacy::Action::SetOpenBorders::action_type, PlainAction);
 }
 
 // Linux XP2 RVA 0x290fc50
 void MessageRegistry::RegisterFriendship() {
     RegisterName("DECLARE_FRIEND");
-    RegisterAction(DeclareFriend::action_type, PlainAction);
+    RegisterAction(GameCore::Diplomacy::Action::SetFriend::action_type, PlainAction);
     GetVariantManager().emplace_back(0xff452b8e, 2);
 }
 
 // Linux XP2 RVA 0x290f350
 void MessageRegistry::RegisterDenouncement() {
     RegisterName("DENOUNCE");
-    RegisterAction(Denounce::statement_type, SetDenounced::Create);
+    RegisterAction(GameCore::Diplomacy::Statement::Denounce::statement_type, GameCore::Diplomacy::Action::SetDenounced::Create);
 }
 
 // Linux XP2 RVA 0x290eac0
 void MessageRegistry::RegisterAlliance() {
     RegisterName("ALLY");
-    RegisterAction(MakeAlliance::action_type, PlainAction);
+    RegisterAction(GameCore::Diplomacy::Action::SetAllied::action_type, PlainAction);
 }
 
 // Linux XP2 RVA 0x2911000
 void MessageRegistry::RegisterResult() {
     RegisterName("STATEMENT_RESULT");
-    RegisterAction(statement_result, StatementResult::Create);
+    RegisterAction(statement_result, GameCore::Diplomacy::Action::StatementResult::Create);
     GetVariantManager().emplace_back(0xdb0ea53b, 2);
 }
 
 // Linux XP2 RVA 0x29104f0
 void MessageRegistry::RegisterPromise() {
     RegisterName("MAKE_PROMISE");
-    RegisterAction(SetPromise::action_type, SetPromise::Create);
+    RegisterAction(GameCore::Diplomacy::Action::SetPromise::action_type, GameCore::Diplomacy::Action::SetPromise::Create);
     GetVariantManager().emplace_back(0x19ac94e2, 2);
     GetVariantManager().emplace_back(0xee611ffb, 2);
     GetVariantManager().emplace_back(0x64540af5, 2);
@@ -874,7 +914,7 @@ void MessageRegistry::RegisterPromise() {
 // Linux XP2 RVA 0x290e880
 void MessageRegistry::RegisterRenewal() {
     RegisterName("RENEW_ALLIANCE");
-    RegisterAction(RenewAlliance::action_type, PlainAction);
+    RegisterAction(GameCore::Diplomacy::Action::RenewAlliance::action_type, PlainAction);
 }
 
 // Linux XP2 RVA 0x29111a0
@@ -883,8 +923,12 @@ const char* MessageRegistry::GetKeyName(Id key) const {
     return it == names.end() ? nullptr : it->second.c_str();
 }
 
+}
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x29112c0
-void Manager::Initialize(MessageRegistry& m, const NameRows& rows, TurnEffects* game) {
+void Manager::Initialize(Simulation::Diplomacy::MessageRegistry& m, const Simulation::Diplomacy::NameRows& rows, Simulation::TurnEffects* game) {
     for (auto* group : {&rows.moods, &rows.statements, &rows.subtypes, &rows.modifiers})
         for (const auto& name : *group) m.RegisterName(name.c_str());
     for (const char* name : {"AI", "HUMAN", "CLOSE", "RESTORE", "INITIAL", "ACKNOWLEDGE",
@@ -892,22 +936,22 @@ void Manager::Initialize(MessageRegistry& m, const NameRows& rows, TurnEffects* 
         m.RegisterName(name);
     auto& statements = m.statements;
     m.RegisterStatementKeys();
-    MeetingStatement::Register(statements);
-    Greeting::Register(statements);
-    GenericResponse::Register(statements);
-    DeclareWar::Register(statements);
-    statements.insert(MakePeace::Register());
-    Warning::Register(statements);
-    Delegation::Register(statements);
-    Embassy::Register(statements);
-    OpenBorders::Register(statements);
-    DeclareFriend::Register(statements);
-    Denounce::Register(statements);
-    MakeAlliance::Register(statements);
+    GameCore::Diplomacy::Statement::FirstMeeting::Register(statements);
+    GameCore::Diplomacy::Statement::Greeting::Register(statements);
+    GameCore::Diplomacy::Statement::Response::Register(statements);
+    GameCore::Diplomacy::Statement::DeclareWar::Register(statements);
+    statements.insert(GameCore::Diplomacy::Statement::MakePeace::Register());
+    GameCore::Diplomacy::Statement::Warning::Register(statements);
+    GameCore::Diplomacy::Action::SetDelegation::Register(statements);
+    GameCore::Diplomacy::Action::SetEmbassy::Register(statements);
+    GameCore::Diplomacy::Action::SetOpenBorders::Register(statements);
+    GameCore::Diplomacy::Action::SetFriend::Register(statements);
+    GameCore::Diplomacy::Statement::Denounce::Register(statements);
+    GameCore::Diplomacy::Action::SetAllied::Register(statements);
     m.RegisterMakeDeal();
-    deal_messages::MakeDemand::Register(statements);
-    Defeat::Register(statements);
-    RenewAlliance::Register(statements);
+    GameCore::Diplomacy::Statement::MakeDemand::Register(statements);
+    GameCore::Diplomacy::Statement::Defeat::Register(statements);
+    GameCore::Diplomacy::Action::RenewAlliance::Register(statements);
     m.RegisterActionKeys();
     m.RegisterWar();
     m.RegisterDelegation();
@@ -922,13 +966,21 @@ void Manager::Initialize(MessageRegistry& m, const NameRows& rows, TurnEffects* 
     if (game) game->diplomacy = this;
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace Simulation::Diplomacy {
+
 // Linux XP2 RVA 0x2914d10
 void SessionSetup::TurnEnded::operator()(Id turn) const {
     sessions.OnGameTurnEnded(turn);
 }
 
+}
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x29115f0
-void Manager::Uninitialize(MessageRegistry& m, TurnEffects* game) {
+void Manager::Uninitialize(Simulation::Diplomacy::MessageRegistry& m, Simulation::TurnEffects* game) {
     m.names.clear();
     m.statements.clear();
     m.actions.clear();
@@ -939,10 +991,14 @@ void Manager::Uninitialize(MessageRegistry& m, TurnEffects* game) {
     if (game && game->diplomacy == this) game->diplomacy = nullptr;
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace Simulation::Diplomacy {
+
 const MessageRegistry& StockMessages() {
     static const auto registry = [] {
         MessageRegistry m;
-        Manager{}.Initialize(m, {}, nullptr);
+        GameCore::Diplomacy::Manager{}.Initialize(m, {}, nullptr);
         return m;
     }();
     return registry;
@@ -956,24 +1012,32 @@ bool IsValidStatementType(Id type, const StatementRegistry& registry) {
 }
 
 // Linux XP2 RVA 0x2912ba0
-std::optional<Statement> CreateStatement(Id type, const StatementRegistry& registry) {
+std::optional<GameCore::Diplomacy::Statement::Instance> CreateStatement(Id type, const StatementRegistry& registry) {
     auto it = registry.find(type);
     if (it == registry.end() || !it->second) return {};
     return it->second(type);
 }
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x2915490
-void Statement::SetAiInformation(const AiStateInformation& info) {
+void Instance::SetAiInformation(const Simulation::Diplomacy::AiStateInformation& info) {
     ai_auxiliary = info.auxiliary;
     ai_state = info.state;
     reason = info.reason;
 }
 
 // Linux XP2 RVA 0x29199b0
-AiStateInformation Statement::GetAiInformation() const { return {ai_state, reason, ai_auxiliary}; }
+Simulation::Diplomacy::AiStateInformation Instance::GetAiInformation() const { return {ai_state, reason, ai_auxiliary}; }
+
+} // namespace GameCore::Diplomacy::Statement
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x2912940
-std::optional<Statement> CreateStatement(Id type, Int from, Int to, const AiStateInformation* info) {
+std::optional<GameCore::Diplomacy::Statement::Instance> CreateStatement(Id type, Int from, Int to, const AiStateInformation* info) {
     auto statement = CreateStatement(type);
     if (statement) {
         statement->SetFromPlayer(from);
@@ -983,9 +1047,13 @@ std::optional<Statement> CreateStatement(Id type, Int from, Int to, const AiStat
     return statement;
 }
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x29185d0
-Statement Statement::MakeResponse(Id reply, Id sub, std::optional<Statement> target) const {
-    if (!target) target = CreateStatement(type);
+Instance Instance::MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const {
+    if (!target) target = Simulation::Diplomacy::CreateStatement(type);
     auto& next = target.value();
     next.subtype = sub;
     next.initiator = initiator;
@@ -999,105 +1067,149 @@ Statement Statement::MakeResponse(Id reply, Id sub, std::optional<Statement> tar
 }
 
 // Linux XP2 RVA 0x291a130
-Statement Statement::MeetingResponse(Id reply, Id sub, std::optional<Statement> target) const {
+Instance Instance::MeetingResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub, std::optional<Instance> target) const {
     auto next = MakeResponse(reply, sub, target);
     next.hospitality_city = hospitality_city;
     return next;
 }
 
 // Linux XP2 RVA 0x29185b0
-Statement Statement::MakeResponse(Id reply) const {
-    if (meeting_instance || IsMeeting(type)) return MeetingResponse(reply, subtype, {});
+Instance Instance::MakeResponse(Simulation::Diplomacy::Id reply) const {
+    if (meeting_instance || Simulation::Diplomacy::IsMeeting(type)) return MeetingResponse(reply, subtype, {});
     if (type == Greeting::statement_type) return Greeting::MakeResponse(*this, reply, subtype, {});
     return MakeResponse(reply, subtype, {});
 }
 
 // Linux XP2 RVA 0x29185c0
-Statement Statement::MakeResponse(Id reply, Id sub) const {
-    if (meeting_instance || IsMeeting(type)) return MeetingResponse(reply, sub, {});
+Instance Instance::MakeResponse(Simulation::Diplomacy::Id reply, Simulation::Diplomacy::Id sub) const {
+    if (meeting_instance || Simulation::Diplomacy::IsMeeting(type)) return MeetingResponse(reply, sub, {});
     if (type == Greeting::statement_type) return Greeting::MakeResponse(*this, reply, sub, {});
     return MakeResponse(reply, sub, {});
 }
 
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x29126f0
-bool Manager::RequestSession(Int from, Int to, Id type, const Fields* fields) {
+bool Manager::RequestSession(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::Fields* fields) {
     if (!players.contains(to) || !players.at(to).alive || !IsDiplomacyAllowed(0) ||
-        !players.at(from).major || !players.at(to).major || !IsValidStatementType(type) ||
-        HasOpenSession(MakeID(from, to))) return false;
-    auto& session = open.emplace_back(Session{from, to});
-    auto statement = CreateStatement(type, from, to).value();
-    statement.response = initial;
-    if (fields) ReadStatement(statement, *fields, war_types);
+        !players.at(from).major || !players.at(to).major || !Simulation::Diplomacy::IsValidStatementType(type) ||
+        HasOpenSession(Simulation::Diplomacy::MakeID(from, to))) return false;
+    auto& session = open.emplace_back(GameCore::Diplomacy::Session::Instance{from, to});
+    auto statement = Simulation::Diplomacy::CreateStatement(type, from, to).value();
+    statement.response = Simulation::Diplomacy::initial;
+    if (fields) Simulation::Diplomacy::ReadStatement(statement, *fields, war_types);
     session.Add(statement, *this);
     return true;
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Session {
+
 // Linux XP2 RVA 0x29177b0
-bool Session::AddStatement(Int actor, Id type, const Fields* fields, Manager& manager) {
-    auto statement = CreateStatement(type, actor, actor == from ? to : from);
+bool Instance::AddStatement(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::Fields* fields, GameCore::Diplomacy::Manager& manager) {
+    auto statement = Simulation::Diplomacy::CreateStatement(type, actor, actor == from ? to : from);
     if (!statement) throw std::invalid_argument("unsupported diplomacy statement");
-    if (fields) ReadStatement(*statement, *fields, manager.war_types);
+    if (fields) Simulation::Diplomacy::ReadStatement(*statement, *fields, manager.war_types);
     Add(*statement, manager);
     return true;
 }
 
+} // namespace GameCore::Diplomacy::Session
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x2912ab0
-bool Manager::AddStatement(Id id, Int actor, Id type, const Fields* fields) {
+bool Manager::AddStatement(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::Fields* fields) {
     auto* session = FindOpenSession(id);
     if (!session) return false;
     session->AddStatement(actor, type, fields, *this);
     return true;
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Session {
+
 // Linux XP2 RVA 0x2917800
-bool Session::AddResponse(Int actor, Id reply, const Fields*, Manager& manager) {
+bool Instance::AddResponse(Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id reply, const Simulation::Diplomacy::Fields*, GameCore::Diplomacy::Manager& manager) {
     if (const auto* source = GetResponseStatement(actor)) {
         Add(source->MakeResponse(reply), manager);
     } else {
-        auto next = GenericResponse::Create(actor, actor == from ? to : from);
+        auto next = GameCore::Diplomacy::Statement::Response::Create(actor, actor == from ? to : from);
         next.response = reply;
         Add(next, manager);
     }
     return true;
 }
 
+} // namespace GameCore::Diplomacy::Session
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x2912ae0
-bool Manager::AddResponse(Id id, Int actor, Id reply, const Fields* fields) {
+bool Manager::AddResponse(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor, Simulation::Diplomacy::Id reply, const Simulation::Diplomacy::Fields* fields) {
     auto* session = FindOpenSession(id);
     return session && session->AddResponse(actor, reply, fields, *this);
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Session {
+
 // Linux XP2 RVA 0x2917910
-bool Session::AddCommand(Id command, Int actor, const Fields*, Manager& manager) {
+bool Instance::AddCommand(Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields*, GameCore::Diplomacy::Manager& manager) {
     if (manager.broadcast_command) manager.broadcast_command(id, command, actor);
     return true;
 }
 
+} // namespace GameCore::Diplomacy::Session
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x2912b10
-bool Manager::AddCommand(Id id, Id command, Int actor, const Fields* fields) {
+bool Manager::AddCommand(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields* fields) {
     auto* session = FindOpenSession(id);
     return session && session->AddCommand(command, actor, fields, *this);
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Session {
+
 // Linux XP2 RVA 0x2917b30
-bool Session::Close(Int actor, Manager& manager) {
-    return AddCommand(close_command, actor, nullptr, manager);
+bool Instance::Close(Simulation::Diplomacy::Int actor, GameCore::Diplomacy::Manager& manager) {
+    return AddCommand(Simulation::Diplomacy::close_command, actor, nullptr, manager);
 }
 
+} // namespace GameCore::Diplomacy::Session
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x29132a0
-bool Manager::CloseSession(Id id) {
+bool Manager::CloseSession(Simulation::Diplomacy::Id id) {
     auto* session = FindOpenSession(id);
     if (!session) return false;
     session->Close(local_player, *this);
     return true;
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Diplomacy::Session {
+
 // Linux XP2 RVA 0x2917ab0
-void Session::Process(Id, Int, const Fields&) {}
+void Instance::Process(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int, const Simulation::Diplomacy::Fields&) {}
+
+} // namespace GameCore::Diplomacy::Session
+
+namespace GameCore::Diplomacy {
 
 // Linux XP2 RVA 0x2912d20
-bool Manager::ProcessSession(Id id, Id command, Int actor, const Fields& fields) {
-    if (command == close_command) return HandleCloseSession(id, actor);
+bool Manager::ProcessSession(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Id command, Simulation::Diplomacy::Int actor, const Simulation::Diplomacy::Fields& fields) {
+    if (command == Simulation::Diplomacy::close_command) return HandleCloseSession(id, actor);
     auto* session = FindOpenSession(id);
     if (!session) return false;
     session->Process(command, actor, fields);
@@ -1105,12 +1217,12 @@ bool Manager::ProcessSession(Id id, Id command, Int actor, const Fields& fields)
 }
 
 // Linux XP2 RVA 0x2912b40
-bool Manager::ProcessStatement(Int, Int, const Fields& fields) {
-    return IsDiplomacyAllowed(0) && ProcessStatement(CreateNoticeStatement(fields, war_types));
+bool Manager::ProcessStatement(Simulation::Diplomacy::Int, Simulation::Diplomacy::Int, const Simulation::Diplomacy::Fields& fields) {
+    return IsDiplomacyAllowed(0) && ProcessStatement(Simulation::Diplomacy::CreateNoticeStatement(fields, war_types));
 }
 
 // Linux XP2 RVA 0x29124f0
-bool Manager::RestoreSession(Statement statement) {
+bool Manager::RestoreSession(GameCore::Diplomacy::Statement::Instance statement) {
     // Both native IsMajor calls test the sender.
     if (!IsDiplomacyAllowed(0) || !players.at(statement.from).major ||
         (IsAI(statement.from) && IsAI(statement.to))) return false;
@@ -1124,16 +1236,16 @@ bool Manager::RestoreSession(Statement statement) {
 }
 
 // Linux XP2 RVA 0x2d2c1c0
-void Manager::DismissMatching(Int player, const Statement& statement) {
+void Manager::DismissMatching(Simulation::Diplomacy::Int player, const GameCore::Diplomacy::Statement::Instance& statement) {
     auto it = players.find(player);
     if (it == players.end() || !it->second.notifications) return;
     auto& p = it->second;
-    std::vector<Id> matches;
+    std::vector<Simulation::Diplomacy::Id> matches;
     for (const auto& record : p.notifications->records) {
         if (record.type != 0xe661da67) continue;
         auto entry = p.notice_statements.find(record.id);
         if (entry == p.notice_statements.end()) continue;
-        const auto candidate = CreateNoticeStatement(entry->second, war_types);
+        const auto candidate = Simulation::Diplomacy::CreateNoticeStatement(entry->second, war_types);
         if (candidate && candidate->from == statement.from && candidate->to == statement.to &&
             candidate->type == statement.type && candidate->subtype == statement.subtype)
             matches.push_back(record.id);
@@ -1146,10 +1258,14 @@ void Manager::DismissMatching(Int player, const Statement& statement) {
 }
 
 // Linux XP2 RVA 0x2d2c190
-void Manager::DismissMatching(const Statement& statement) {
+void Manager::DismissMatching(const GameCore::Diplomacy::Statement::Instance& statement) {
     DismissMatching(statement.from, statement);
     DismissMatching(statement.to, statement);
 }
+
+} // namespace GameCore::Diplomacy
+
+namespace Simulation::Diplomacy {
 
 // Linux XP2 RVA 0x29590d0
 Id WarTypeHash(Int type, std::span<const Id> wars) {
@@ -1157,84 +1273,92 @@ Id WarTypeHash(Int type, std::span<const Id> wars) {
     return IsHash(type) ? Id(type) : UINT32_MAX;
 }
 
+}
+
+namespace GameCore::Diplomacy::Action {
+
 // The other single-boolean payloads use this same key and base-class order.
 // Linux XP2 RVA 0x290eb20
-void Action::DelegationToVariants(ActionFields& fields) const {
+void Instance::DelegationToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     ToVariants(fields);
     fields[0x0a653b30] = enabled;
 }
 
 // Linux XP2 RVA 0x290eb50
-void Action::DelegationFromVariants(const ActionFields& fields) {
+void Instance::DelegationFromVariants(const Simulation::Diplomacy::ActionFields& fields) {
     FromVariants(fields);
-    Load(fields, 0x0a653b30, enabled);
+    Simulation::Diplomacy::Load(fields, 0x0a653b30, enabled);
 }
 
 // Linux XP2 RVA 0x290f820
-void Action::FriendToVariants(ActionFields& fields) const {
+void Instance::FriendToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     ToVariants(fields);
     fields[0x0a653b30] = enabled;
     fields[0xff452b8e] = alternate;
 }
 
 // Linux XP2 RVA 0x290f870
-void Action::FriendFromVariants(const ActionFields& fields) {
+void Instance::FriendFromVariants(const Simulation::Diplomacy::ActionFields& fields) {
     FromVariants(fields);
-    Load(fields, 0x0a653b30, enabled);
-    Load(fields, 0xff452b8e, alternate);
+    Simulation::Diplomacy::Load(fields, 0x0a653b30, enabled);
+    Simulation::Diplomacy::Load(fields, 0xff452b8e, alternate);
 }
 
 // Linux XP2 RVA 0x2910180
-void Action::PromiseToVariants(ActionFields& fields) const {
+void Instance::PromiseToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     ToVariants(fields);
     fields[0x19ac94e2] = parameter;
     fields[0xee611ffb] = duration;
-    fields[0x64540af5] = Int(enabled);
+    fields[0x64540af5] = Simulation::Diplomacy::Int(enabled);
 }
 
 // Linux XP2 RVA 0x29101e0
-void Action::PromiseFromVariants(const ActionFields& fields) {
+void Instance::PromiseFromVariants(const Simulation::Diplomacy::ActionFields& fields) {
     FromVariants(fields);
-    Load(fields, 0x19ac94e2, parameter);
-    Load(fields, 0xee611ffb, duration);
-    Load(fields, 0x64540af5, enabled);
+    Simulation::Diplomacy::Load(fields, 0x19ac94e2, parameter);
+    Simulation::Diplomacy::Load(fields, 0xee611ffb, duration);
+    Simulation::Diplomacy::Load(fields, 0x64540af5, enabled);
 }
 
 // Linux XP2 RVA 0x29105d0
-void Action::WarToVariants(ActionFields& fields) const {
+void Instance::WarToVariants(Simulation::Diplomacy::ActionFields& fields) const {
     ToVariants(fields);
     fields[0x0a653b30] = parameter;
     fields[0x34ed746c] = alternate;
 }
 
 // Linux XP2 RVA 0x2910620
-void Action::WarFromVariants(const ActionFields& fields, std::span<const Id> wars) {
+void Instance::WarFromVariants(const Simulation::Diplomacy::ActionFields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
     FromVariants(fields);
     if (fields.contains(0x0a653b30)) {
-        Load(fields, 0x0a653b30, parameter);
-        parameter = Int(WarTypeHash(parameter, wars));
+        Simulation::Diplomacy::Load(fields, 0x0a653b30, parameter);
+        parameter = Simulation::Diplomacy::Int(Simulation::Diplomacy::WarTypeHash(parameter, wars));
     }
-    Load(fields, 0x34ed746c, alternate);
+    Simulation::Diplomacy::Load(fields, 0x34ed746c, alternate);
 }
+
+} // namespace GameCore::Diplomacy::Action
+
+namespace Simulation::Diplomacy {
 
 namespace {
 struct ActionCodec {
     Id type;
-    void (Action::*write)(ActionFields&) const;
-    void (Action::*read)(const ActionFields&);
+    void (GameCore::Diplomacy::Action::Instance::*write)(ActionFields&) const;
+    void (GameCore::Diplomacy::Action::Instance::*read)(const ActionFields&);
 };
 
 constexpr ActionCodec Toggle(Id type) {
-    return {type, &Action::DelegationToVariants, &Action::DelegationFromVariants};
+    return {type, &GameCore::Diplomacy::Action::Instance::DelegationToVariants, &GameCore::Diplomacy::Action::Instance::DelegationFromVariants};
 }
 
 constexpr ActionCodec codecs[] = {
     Toggle(0x0f46727f), Toggle(0xcae88246), Toggle(0xc08d3473), Toggle(0x95fde458),
     Toggle(0xe7bac8f1), Toggle(0xb4f9542d),
-    {0xc0b4a8bf, &Action::FriendToVariants, &Action::FriendFromVariants},
-    {0x7a5c1020, &Action::PromiseToVariants, &Action::PromiseFromVariants},
-    {0x44001a67, &Action::WarToVariants, nullptr},
-    {statement_result, &Action::ResultToVariants, &Action::ResultFromVariants},
+    {0xc0b4a8bf, &GameCore::Diplomacy::Action::Instance::FriendToVariants, &GameCore::Diplomacy::Action::Instance::FriendFromVariants},
+    {0x7a5c1020, &GameCore::Diplomacy::Action::Instance::PromiseToVariants, &GameCore::Diplomacy::Action::Instance::PromiseFromVariants},
+    {0x44001a67, &GameCore::Diplomacy::Action::Instance::WarToVariants, nullptr},
+    {statement_result, &GameCore::Diplomacy::Action::Instance::ResultToVariants, &GameCore::Diplomacy::Action::Instance::ResultFromVariants},
 };
 
 const ActionCodec* CodecFor(Id type) {
@@ -1242,13 +1366,13 @@ const ActionCodec* CodecFor(Id type) {
     return nullptr;
 }
 
-void ReadAction(Action& action, const ActionFields& fields, std::span<const Id> wars) {
+void ReadAction(GameCore::Diplomacy::Action::Instance& action, const ActionFields& fields, std::span<const Id> wars) {
     auto read = CodecFor(action.type)->read;
     if (read) (action.*read)(fields);
     else action.WarFromVariants(fields, wars);
 }
 
-void WriteAction(const Action& action, ActionFields& fields) {
+void WriteAction(const GameCore::Diplomacy::Action::Instance& action, ActionFields& fields) {
     if (auto* codec = CodecFor(action.type)) (action.*codec->write)(fields);
     else action.ToVariants(fields);
 }
@@ -1257,28 +1381,36 @@ void WriteAction(const Action& action, ActionFields& fields) {
 // Linux XP2 RVA 0x2913aa0
 bool IsValidActionType(Id type) { return StockMessages().actions.contains(type); }
 
+}
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x2913e40
-bool Manager::TestAction(const Action* action, std::vector<Id>* report_keys) const {
+bool Manager::TestAction(const GameCore::Diplomacy::Action::Instance* action, std::vector<Simulation::Diplomacy::Id>* report_keys) const {
     if (!IsDiplomacyAllowed(0) || !action) return false;
     switch (action->type) {
-    case SetWarState::type: return SetWarState::TestProcess(*action, report_keys);
-    case SetPromise::action_type: return SetPromise::TestProcess(report_keys);
-    case statement_result: return StatementResult::TestProcess(report_keys);
+    case GameCore::Diplomacy::Action::SetWarState::type: return GameCore::Diplomacy::Action::SetWarState::TestProcess(*action, report_keys);
+    case GameCore::Diplomacy::Action::SetPromise::action_type: return GameCore::Diplomacy::Action::SetPromise::TestProcess(report_keys);
+    case Simulation::Diplomacy::statement_result: return GameCore::Diplomacy::Action::StatementResult::TestProcess(report_keys);
     default: return action->TestProcess(report_keys);
     }
 }
 
 // Linux XP2 RVA 0x2913e80
-bool Manager::TestAction(Int from, Int to, Id type, const ActionFields* fields, std::vector<Id>* report_keys) const {
-    if (auto action = CreateAction(type, from, to)) {
-        if (fields) ReadAction(*action, *fields, war_types);
+bool Manager::TestAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ActionFields* fields, std::vector<Simulation::Diplomacy::Id>* report_keys) const {
+    if (auto action = Simulation::Diplomacy::CreateAction(type, from, to)) {
+        if (fields) Simulation::Diplomacy::ReadAction(*action, *fields, war_types);
         TestAction(&*action, report_keys);
     }
     return false;
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace Simulation::Diplomacy {
+
 // Linux XP2 RVA 0x29139a0
-std::optional<Action> CreateAction(Id type) {
+std::optional<GameCore::Diplomacy::Action::Instance> CreateAction(Id type) {
     const auto& actions = StockMessages().actions;
     auto it = actions.find(type);
     if (it == actions.end() || !it->second) return {};
@@ -1286,7 +1418,7 @@ std::optional<Action> CreateAction(Id type) {
 }
 
 // Linux XP2 RVA 0x2912fa0
-std::optional<Action> CreateAction(Id type, Int from, Int to) {
+std::optional<GameCore::Diplomacy::Action::Instance> CreateAction(Id type, Int from, Int to) {
     auto action = CreateAction(type);
     if (action) {
         action->SetFromPlayer(from);
@@ -1296,7 +1428,7 @@ std::optional<Action> CreateAction(Id type, Int from, Int to) {
 }
 
 // Linux XP2 RVA 0x2913a20
-std::optional<Action> CreateAction(const ActionFields& fields, std::span<const Id> wars) {
+std::optional<GameCore::Diplomacy::Action::Instance> CreateAction(const ActionFields& fields, std::span<const Id> wars) {
     Id type = 0;
     Int from = 0, to = 0;
     Load(fields, action_type, type);
@@ -1307,25 +1439,29 @@ std::optional<Action> CreateAction(const ActionFields& fields, std::span<const I
     return action;
 }
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x291bc70
-void ProposeAction::ToVariants(const Statement& s, Fields& fields, const Session* owner) {
+void ProposeAction::ToVariants(const Instance& s, Simulation::Diplomacy::Fields& fields, const GameCore::Diplomacy::Session::Instance* owner) {
     s.ToVariants(fields, owner);
     // Both native writes use the primary key. SetVariant replaces an existing entry.
     for (const auto* slot : {&s.proposed_action, &s.second_action}) {
         if (!*slot) continue;
-        ActionFields action;
-        WriteAction(**slot, action);
-        Set(fields, 0x88916b23, std::move(action));
+        Simulation::Diplomacy::ActionFields action;
+        Simulation::Diplomacy::WriteAction(**slot, action);
+        Simulation::Diplomacy::Set(fields, 0x88916b23, std::move(action));
     }
 }
 
 // Linux XP2 RVA 0x291bd90
-void ProposeAction::FromVariants(Statement& s, const Fields& fields, std::span<const Id> wars) {
+void ProposeAction::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
     s.FromVariants(fields);
-    const auto read = [&](Id key, std::optional<Action>& slot) {
+    const auto read = [&](Simulation::Diplomacy::Id key, std::optional<GameCore::Diplomacy::Action::Instance>& slot) {
         for (const auto& [id, field] : fields) {
             if (id != key) continue;
-            if (const auto* map = std::get_if<ActionFields>(&field)) slot = CreateAction(*map, wars);
+            if (const auto* map = std::get_if<Simulation::Diplomacy::ActionFields>(&field)) slot = Simulation::Diplomacy::CreateAction(*map, wars);
             break;
         }
     };
@@ -1333,76 +1469,84 @@ void ProposeAction::FromVariants(Statement& s, const Fields& fields, std::span<c
     read(0x5540a810, s.second_action);
 }
 
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy {
+
 // Linux XP2 RVA 0x2913b00
-bool Manager::SendAction(Int from, Int to, Id type, const ActionFields* fields) {
-    auto action = CreateAction(type);
+bool Manager::SendAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ActionFields* fields) {
+    auto action = Simulation::Diplomacy::CreateAction(type);
     if (!action) return false;
     action->SetFromPlayer(from);
     action->SetToPlayer(to);
-    if (fields) ReadAction(*action, *fields, war_types);
+    if (fields) Simulation::Diplomacy::ReadAction(*action, *fields, war_types);
     return SendAction(action);
 }
 
 // Linux XP2 RVA 0x2913dd0
-bool Manager::SendAction(std::optional<Action> action, Id flags) {
+bool Manager::SendAction(std::optional<GameCore::Diplomacy::Action::Instance> action, Simulation::Diplomacy::Id flags) {
     if (!action) return false;
     action->SetFlags(action->GetFlags() | flags);
     return SendAction(action);
 }
 
 // Linux XP2 RVA 0x2913e10
-bool Manager::SendActionFrom(Int sender, Action action, Id flags) {
+bool Manager::SendActionFrom(Simulation::Diplomacy::Int sender, GameCore::Diplomacy::Action::Instance action, Simulation::Diplomacy::Id flags) {
     if (sender != action.from) flags |= 2;
     return SendAction(action, flags);
 }
 
 // Linux XP2 RVA 0x2912f20
-bool Manager::ProcessAction(Int from, Int to, const ActionFields& fields) {
-    Id type = 0;
-    Load(fields, action_type, type);
-    auto action = CreateAction(type, from, to);
+bool Manager::ProcessAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, const Simulation::Diplomacy::ActionFields& fields) {
+    Simulation::Diplomacy::Id type = 0;
+    Simulation::Diplomacy::Load(fields, Simulation::Diplomacy::action_type, type);
+    auto action = Simulation::Diplomacy::CreateAction(type, from, to);
     if (!action) return false;
-    ReadAction(*action, fields, war_types);
+    Simulation::Diplomacy::ReadAction(*action, fields, war_types);
     return ProcessAction(action);
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace Simulation::Diplomacy {
+
 namespace {
-bool DistinctPlayers(const deals::Context& game, const Action& a) {
+bool DistinctPlayers(const Deals::Context& game, const GameCore::Diplomacy::Action::Instance& a) {
     return game.Valid(a.from) && game.Valid(a.to) && a.from != a.to;
 }
 
-Int Response(const ProposalEffects& effects, const Action& a) {
+Int Response(const ProposalEffects& effects, const GameCore::Diplomacy::Action::Instance& a) {
     if (!effects.response) throw std::logic_error("missing external action response");
     return effects.response(a, a.from);
 }
 
-void ReportResult(const ProposalEffects& effects, const Action& a, Manager& game, Int value) {
+void ReportResult(const ProposalEffects& effects, const GameCore::Diplomacy::Action::Instance& a, GameCore::Diplomacy::Manager& game, Int value) {
     if (game.IsAI(a.from) && effects.result) effects.result(a, a.to, value);
 }
 
-void SetMission(WarContext& world, const Action& a) {
+void SetMission(WarContext& world, const GameCore::Diplomacy::Action::Instance& a) {
     auto& actor = world.treaties().relations.player(a.from);
-    if (a.type == Delegation::action_type) actor.SetHasDelegationAt(a.to, a.enabled, world);
+    if (a.type == GameCore::Diplomacy::Action::SetDelegation::action_type) actor.SetHasDelegationAt(a.to, a.enabled, world);
     else actor.SetHasEmbassyAt(a.to, a.enabled, world);
     if (world.contacts) actor.RecheckVisibilityOn(a.to, *world.contacts);
     else if (world.game.recheck_visibility) world.game.recheck_visibility(a.from, a.to);
 }
 
-void ChangeAccess(WarContext& world, const Action& a) {
-    if (a.type != OpenBorders::action_type) return SetMission(world, a);
+void ChangeAccess(WarContext& world, const GameCore::Diplomacy::Action::Instance& a) {
+    if (a.type != GameCore::Diplomacy::Action::SetOpenBorders::action_type) return SetMission(world, a);
     auto& relations = world.treaties().relations;
     relations.player(a.from).SetHasOpenBordersFrom(a.to, a.enabled, relations, world.game.turn);
 }
 
 // Delegations, embassies and open borders check affordability only after
 // getting a response. Insufficient funds still leave the result at one.
-void PaidAction(const ProposalEffects& effects, const Action& a, Manager& game,
-                Statement (*proposal)(Int, Int), const std::optional<Int>& price) {
+void PaidAction(const ProposalEffects& effects, const GameCore::Diplomacy::Action::Instance& a, GameCore::Diplomacy::Manager& game,
+                GameCore::Diplomacy::Statement::Instance (*proposal)(Int, Int), const std::optional<Int>& price) {
     if (a.from == a.to) return;
     auto& world = effects.world;
     if (!a.enabled) return ChangeAccess(world, a);
     const bool human = !game.IsAI(a.to);
-    if (human && SetWarState::ShowUI(a)) {
+    if (human && GameCore::Diplomacy::Action::SetWarState::ShowUI(a)) {
         game.RequestSession(proposal(a.from, a.to));
         return;
     }
@@ -1422,41 +1566,49 @@ void PaidAction(const ProposalEffects& effects, const Action& a, Manager& game,
 } // namespace
 
 // Linux XP2 RVA 0x290eb90
-void ProposalEffects::SetDelegation(const Action& a, Manager& game) const {
-    PaidAction(*this, a, game, Delegation::Create, delegation_cost);
+void ProposalEffects::SetDelegation(const GameCore::Diplomacy::Action::Instance& a, GameCore::Diplomacy::Manager& game) const {
+    PaidAction(*this, a, game, GameCore::Diplomacy::Action::SetDelegation::Create, delegation_cost);
 }
 
 // Linux XP2 RVA 0x290edf0
-bool ProposalEffects::ValidDelegation(const Action& a) const {
+bool ProposalEffects::ValidDelegation(const GameCore::Diplomacy::Action::Instance& a) const {
     return DistinctPlayers(world.game, a) && (!a.enabled || !world.game.AtWar(a.from, a.to));
 }
 
 // Linux XP2 RVA 0x290f440
-void ProposalEffects::SetEmbassy(const Action& a, Manager& game) const {
-    PaidAction(*this, a, game, Embassy::Create, embassy_cost);
+void ProposalEffects::SetEmbassy(const GameCore::Diplomacy::Action::Instance& a, GameCore::Diplomacy::Manager& game) const {
+    PaidAction(*this, a, game, GameCore::Diplomacy::Action::SetEmbassy::Create, embassy_cost);
 }
 
 // Linux XP2 RVA 0x290f6a0
 bool ProposalEffects::ValidEmbassy() const { return true; }
 
 // Linux XP2 RVA 0x290fd40
-void ProposalEffects::SetOpenBorders(const Action& a, Manager& game) const {
-    PaidAction(*this, a, game, OpenBorders::Create, open_borders_cost);
+void ProposalEffects::SetOpenBorders(const GameCore::Diplomacy::Action::Instance& a, GameCore::Diplomacy::Manager& game) const {
+    PaidAction(*this, a, game, GameCore::Diplomacy::Action::SetOpenBorders::Create, open_borders_cost);
 }
 
 // Linux XP2 RVA 0x290ff50
-bool ProposalEffects::ValidOpenBorders(const Action& a) const {
+bool ProposalEffects::ValidOpenBorders(const GameCore::Diplomacy::Action::Instance& a) const {
     return DistinctPlayers(world.game, a) && (!a.enabled || !world.game.AtWar(a.from, a.to));
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aacdc0
-void PlayerDiplomacy::SetHasDeclaredFriendship(Int other, bool value, DiplomaticRelations& relations, Int turn) {
+void Diplomacy::SetHasDeclaredFriendship(Simulation::Diplomacy::Int other, bool value, GameCore::Game::DiplomaticRelations& relations, Simulation::Diplomacy::Int turn) {
     relations.SetHasDeclaredFriendship(player, other, value, turn);
     if (value && relations.effects.report) relations.effects.report(0x04d49a86, player, other, -1);
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
+
 // Linux XP2 RVA 0x290f8d0
-void ProposalEffects::SetFriend(const Action& a, Manager& game) const {
+void ProposalEffects::SetFriend(const GameCore::Diplomacy::Action::Instance& a, GameCore::Diplomacy::Manager& game) const {
     if (a.from == a.to) return;
     const auto set = [&] {
         auto& r = world.treaties().relations;
@@ -1465,8 +1617,8 @@ void ProposalEffects::SetFriend(const Action& a, Manager& game) const {
     };
     if (!a.enabled) return set();
     const bool human = !game.IsAI(a.to);
-    if (human && SetWarState::ShowUI(a)) {
-        game.RequestSession(DeclareFriend::Create(a.from, a.to));
+    if (human && GameCore::Diplomacy::Action::SetWarState::ShowUI(a)) {
+        game.RequestSession(GameCore::Diplomacy::Action::SetFriend::Create(a.from, a.to));
         return;
     }
     const Int value = human ? (a.alternate ? 12 : 1) : Response(*this, a);
@@ -1475,7 +1627,7 @@ void ProposalEffects::SetFriend(const Action& a, Manager& game) const {
 }
 
 // Linux XP2 RVA 0x290fa70
-bool ProposalEffects::ValidFriend(const Action& a) const {
+bool ProposalEffects::ValidFriend(const GameCore::Diplomacy::Action::Instance& a) const {
     if (!DistinctPlayers(world.game, a)) return false;
     if (!a.enabled) return true;
     if (!valid_action) throw std::logic_error("missing diplomatic action validity");
@@ -1488,17 +1640,25 @@ void ProposalEffects::SetAllied() const {}
 // Linux XP2 RVA 0x290e9a0
 bool ProposalEffects::ValidAllied() const { return true; }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aab140
-void PlayerDiplomacy::RenewAlliance(Int other, DiplomaticRelations& relations, Int turn) {
+void Diplomacy::RenewAlliance(Simulation::Diplomacy::Int other, GameCore::Game::DiplomaticRelations& relations, Simulation::Diplomacy::Int turn) {
     relations.ResetAllianceDuration(player, other, turn);
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
+
 // Linux XP2 RVA 0x290e4e0
-void ProposalEffects::Renew(const Action& a, Manager& game) const {
+void ProposalEffects::Renew(const GameCore::Diplomacy::Action::Instance& a, GameCore::Diplomacy::Manager& game) const {
     if (a.from == a.to || !a.enabled) return;
     const bool human = !game.IsAI(a.to);
-    if (human && SetWarState::ShowUI(a)) {
-        game.RequestSession(RenewAlliance::Create(a.from, a.to));
+    if (human && GameCore::Diplomacy::Action::SetWarState::ShowUI(a)) {
+        game.RequestSession(GameCore::Diplomacy::Action::RenewAlliance::Create(a.from, a.to));
         return;
     }
     const Int value = human ? 1 : Response(*this, a);
@@ -1510,7 +1670,7 @@ void ProposalEffects::Renew(const Action& a, Manager& game) const {
 }
 
 // Linux XP2 RVA 0x290e610
-bool ProposalEffects::ValidRenewal(const Action& a) const {
+bool ProposalEffects::ValidRenewal(const GameCore::Diplomacy::Action::Instance& a) const {
     if (!DistinctPlayers(world.game, a)) return false;
     if (!a.enabled) return true;
     const Int type = world.treaties().relations.GetAllianceType(a.from, a.to);
@@ -1525,45 +1685,49 @@ bool ProposalEffects::ValidRenewal(const Action& a) const {
     return false;
 }
 
+}
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x29192a0
-void Defeat::Process(const Statement& s, const Session* owner, Manager& game, const ProposalEffects& effects) {
-    if (s.GetResponseType() == initial && game.IsAI(s.GetToPlayer())) {
+void Defeat::Process(const Instance& s, const GameCore::Diplomacy::Session::Instance* owner, GameCore::Diplomacy::Manager& game, const Simulation::Diplomacy::ProposalEffects& effects) {
+    if (s.GetResponseType() == Simulation::Diplomacy::initial && game.IsAI(s.GetToPlayer())) {
         game.AddStatement(s.GetSessionID(), s.MakeResponse(0, 0xb6fa1284));
         return;
     }
-    ProcessBase(s, owner, game, effects.world.report_statement);
+    Simulation::Diplomacy::ProcessBase(s, owner, game, effects.world.report_statement);
 }
 
 // Linux XP2 RVA 0x2919740
-void Denounce::Process(const Statement& s, const Session* owner, Manager& game, const ProposalEffects& effects) {
-    if (s.GetResponseType() == initial) {
+void Denounce::Process(const Instance& s, const GameCore::Diplomacy::Session::Instance* owner, GameCore::Diplomacy::Manager& game, const Simulation::Diplomacy::ProposalEffects& effects) {
+    if (s.GetResponseType() == Simulation::Diplomacy::initial) {
         if (s.GetInitiator() == game.local_player) {
             const auto info = s.GetAiInformation();
-            game.SendAction(SetDenounced::Create(s.from, s.to, true, &info), 1);
+            game.SendAction(GameCore::Diplomacy::Action::SetDenounced::Create(s.from, s.to, true, &info), 1);
         }
         if (game.IsAI(s.to)) {
             game.AddStatement(s.session, s.MakeResponse(0, 0xb6fa1284));
             return;
         }
     }
-    ProcessBase(s, owner, game, effects.world.report_statement);
+    Simulation::Diplomacy::ProcessBase(s, owner, game, effects.world.report_statement);
 }
 
 // Linux XP2 RVA 0x291a3e0
-void Greeting::Process(const Statement& s, const Session* owner, Manager& game, const ProposalEffects& effects) {
-    if (s.to == game.local_player) return ProcessBase(s, owner, game, effects.world.report_statement);
+void Greeting::Process(const Instance& s, const GameCore::Diplomacy::Session::Instance* owner, GameCore::Diplomacy::Manager& game, const Simulation::Diplomacy::ProposalEffects& effects) {
+    if (s.to == game.local_player) return Simulation::Diplomacy::ProcessBase(s, owner, game, effects.world.report_statement);
     if (s.from != game.local_player) return;
-    if (s.response == initial) {
+    if (s.response == Simulation::Diplomacy::initial) {
         game.AddStatement(s.session, s.MakeResponse(0));
         return;
     }
-    static const std::pair<Id, Id> choices[] = {
-        {initialization::MakeHash("CHOICE_DECLARE_FRIENDSHIP"), DeclareFriend::statement_type},
-        {initialization::MakeHash("CHOICE_DIPLOMATIC_DELEGATION"), Delegation::statement_type},
-        {initialization::MakeHash("CHOICE_RESIDENT_EMBASSY"), Embassy::statement_type},
-        {initialization::MakeHash("CHOICE_OPEN_BORDERS"), OpenBorders::statement_type},
-        {initialization::MakeHash("CHOICE_DENOUNCE"), Denounce::statement_type},
-        {initialization::MakeHash("CHOICE_RENEW_ALLIANCE"), RenewAlliance::statement_type}
+    static const std::pair<Simulation::Diplomacy::Id, Simulation::Diplomacy::Id> choices[] = {
+        {GameCore::Utilities::MakeHash("CHOICE_DECLARE_FRIENDSHIP"), GameCore::Diplomacy::Action::SetFriend::statement_type},
+        {GameCore::Utilities::MakeHash("CHOICE_DIPLOMATIC_DELEGATION"), GameCore::Diplomacy::Action::SetDelegation::statement_type},
+        {GameCore::Utilities::MakeHash("CHOICE_RESIDENT_EMBASSY"), GameCore::Diplomacy::Action::SetEmbassy::statement_type},
+        {GameCore::Utilities::MakeHash("CHOICE_OPEN_BORDERS"), GameCore::Diplomacy::Action::SetOpenBorders::statement_type},
+        {GameCore::Utilities::MakeHash("CHOICE_DENOUNCE"), Denounce::statement_type},
+        {GameCore::Utilities::MakeHash("CHOICE_RENEW_ALLIANCE"), GameCore::Diplomacy::Action::RenewAlliance::statement_type}
     };
     for (auto [reply, kind] : choices) {
         if (s.response != reply) continue;
@@ -1572,9 +1736,13 @@ void Greeting::Process(const Statement& s, const Session* owner, Manager& game, 
     }
 }
 
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Player {
+
 // The bool is ignored in the native player setter, including on the false path.
 // Linux XP2 RVA 0x2aaabf0
-void PlayerDiplomacy::SetHasDenounced(Int other, bool, const ProposalEffects& effects) {
+void Diplomacy::SetHasDenounced(Simulation::Diplomacy::Int other, bool, const Simulation::Diplomacy::ProposalEffects& effects) {
     if (!effects.grievances_for_denouncement) throw std::logic_error("missing denouncement grievances");
     denounced_turn.at(other) = effects.world.game.turn;
     if (effects.denounced) effects.denounced(player, other);
@@ -1583,29 +1751,41 @@ void PlayerDiplomacy::SetHasDenounced(Int other, bool, const ProposalEffects& ef
         effects.world.game.turn, "LOC_DIPLO_GRIEVANCE_LOG_DENOUNCED");
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Diplomacy::Action {
+
 // Linux XP2 RVA 0x290f080
-void SetDenounced::Process(const Action& a, Manager& game, const ProposalEffects& effects) {
+void SetDenounced::Process(const Instance& a, GameCore::Diplomacy::Manager& game, const Simulation::Diplomacy::ProposalEffects& effects) {
     if (a.from == a.to) return;
     auto& sender = effects.world.treaties().relations.player(a.from);
     sender.SetHasDenounced(a.to, a.enabled, effects);
     if (a.enabled && !game.IsAI(a.to) && SetWarState::ShowUI(a)) {
         const auto info = a.GetAiState();
-        game.RequestSession(Denounce::Create(a.from, a.to, &info));
+        game.RequestSession(GameCore::Diplomacy::Statement::Denounce::Create(a.from, a.to, &info));
     }
 }
 
 // Linux XP2 RVA 0x290f160
-bool SetDenounced::IsValid(const Action& a, const ProposalEffects& effects) {
-    if (!DistinctPlayers(effects.world.game, a)) return false;
+bool SetDenounced::IsValid(const Instance& a, const Simulation::Diplomacy::ProposalEffects& effects) {
+    if (!Simulation::Diplomacy::DistinctPlayers(effects.world.game, a)) return false;
     if (!a.enabled) return true;
     if (!effects.valid_action) throw std::logic_error("missing diplomatic action validity");
     return effects.valid_action(a.from, 0xa9b9dcbf, a.to);
 }
 
+} // namespace GameCore::Diplomacy::Action
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aaef30
-void PlayerDiplomacy::RecordLastPromiseData(Int other, Id kind, Int turn) {
+void Diplomacy::RecordLastPromiseData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Int turn) {
     last_promises[other][kind].turn = turn;
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
 
 namespace {
 void ChangeFavor(const ProposalEffects& effects, Int player, Int amount, Int reason) {
@@ -1615,29 +1795,37 @@ void ChangeFavor(const ProposalEffects& effects, Int player, Int amount, Int rea
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aaec60
-void PlayerDiplomacy::AddPromiseData(Int other, Id kind, Int turn, bool refused, const ProposalEffects& effects) {
+void Diplomacy::AddPromiseData(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Int turn, bool refused, const Simulation::Diplomacy::ProposalEffects& effects) {
     auto& data = promises[other][kind];
     data.turn = turn;
     data.refused = refused;
     for (auto rule : effects.promise_rules) {
         if (rule.type != kind) continue;
         if (refused) {
-            ChangeFavor(effects, player, rule.cost, 9);
+            Simulation::Diplomacy::ChangeFavor(effects, player, rule.cost, 9);
             if (rule.grievances_for_refusal)
                 ApplyGrievancesFromPlayer(other, rule.grievances_for_refusal, effects.world.treaties().relations,
                     effects.world.game.turn, "LOC_DIPLO_GRIEVANCE_LOG_PROMISE_REFUSED");
         } else {
-            ChangeFavor(effects, other, rule.cost, 10);
+            Simulation::Diplomacy::ChangeFavor(effects, other, rule.cost, 10);
         }
         break;
     }
     RecordLastPromiseData(other, kind, turn);
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Diplomacy::Action {
+
 // Linux XP2 RVA 0x2910260
-void SetPromise::Process(const Action& a, const Manager& game, const ProposalEffects& effects) {
-    const Id kind = Id(a.parameter);
+void SetPromise::Process(const Instance& a, const GameCore::Diplomacy::Manager& game, const Simulation::Diplomacy::ProposalEffects& effects) {
+    const Simulation::Diplomacy::Id kind = Simulation::Diplomacy::Id(a.parameter);
     if (a.from == a.to || kind == UINT32_MAX) return;
     auto& sender = effects.world.treaties().relations.player(a.from);
     if (a.enabled) {
@@ -1653,49 +1841,53 @@ void SetPromise::Process(const Action& a, const Manager& game, const ProposalEff
     sender.AddPromiseData(a.to, kind, a.duration, a.enabled, effects);
 }
 
+} // namespace GameCore::Diplomacy::Action
+
+namespace GameCore::Diplomacy::Statement {
+
 // Linux XP2 RVA 0x291c280
-void Warning::Process(const Statement& s, const Session* owner, Manager& game, const ProposalEffects& effects) {
-    constexpr Id negative = 0x164480cd, decline_and_close = 0x355c730d;
-    const auto promise = GetPromiseType(s.type);
-    const auto reply = [&](Id value) {
+void Warning::Process(const Instance& s, const GameCore::Diplomacy::Session::Instance* owner, GameCore::Diplomacy::Manager& game, const Simulation::Diplomacy::ProposalEffects& effects) {
+    constexpr Simulation::Diplomacy::Id negative = 0x164480cd, decline_and_close = 0x355c730d;
+    const auto promise = Simulation::Diplomacy::GetPromiseType(s.type);
+    const auto reply = [&](Simulation::Diplomacy::Id value) {
         game.AddStatement(s.session, s.MakeResponse(value, value));
     };
-    const auto action = [&](Int from, Int to, bool refused) {
-        return SetPromise::Create(from, to, promise, effects.world.game.turn, refused);
+    const auto action = [&](Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, bool refused) {
+        return GameCore::Diplomacy::Action::SetPromise::Create(from, to, promise, effects.world.game.turn, refused);
     };
 
-    if (s.response == initial) {
+    if (s.response == Simulation::Diplomacy::initial) {
         for (auto rule : effects.promise_rules) {
             if (rule.type != promise) continue;
-            ChangeFavor(effects, s.from, Int(0u - Id(rule.cost)), 10);
+            Simulation::Diplomacy::ChangeFavor(effects, s.from, Simulation::Diplomacy::Int(0u - Simulation::Diplomacy::Id(rule.cost)), 10);
             break;
         }
-        if (!game.IsAI(s.to)) return ProcessBase(s, owner, game, effects.world.report_statement);
-        const bool refused = Response(effects, action(s.from, s.to, false)) != 1;
-        reply(refused ? negative : positive);
+        if (!game.IsAI(s.to)) return Simulation::Diplomacy::ProcessBase(s, owner, game, effects.world.report_statement);
+        const bool refused = Simulation::Diplomacy::Response(effects, action(s.from, s.to, false)) != 1;
+        reply(refused ? negative : Simulation::Diplomacy::positive);
         game.SendAction(action(s.from, s.to, refused), 1);
         return;
     }
 
-    if (game.IsAI(s.from)) return ProcessBase(s, owner, game, effects.world.report_statement);
+    if (game.IsAI(s.from)) return Simulation::Diplomacy::ProcessBase(s, owner, game, effects.world.report_statement);
     if (s.from == s.initiator) {
         game.CloseSession(s.session);
         return;
     }
-    if (s.response != positive && s.response != negative && s.response != decline_and_close) return;
+    if (s.response != Simulation::Diplomacy::positive && s.response != negative && s.response != decline_and_close) return;
     if (s.GetInitiatorType(game) != 0x58446a70) {
         game.CloseSession(s.session);
         return;
     }
-    if (s.response == positive) {
-        reply(positive);
+    if (s.response == Simulation::Diplomacy::positive) {
+        reply(Simulation::Diplomacy::positive);
         game.SendActionFrom(s.from, action(s.to, s.from, false), 1);
     } else if (s.response == decline_and_close) {
         game.SendActionFrom(s.from, action(s.to, s.from, true), 1);
         game.CloseSession(s.session);
     } else if (s.type == 0xfd477c47) {
         auto declaration = DeclareWar::Create(0xeabd49ad, s.from, s.to);
-        declaration.SetResponseType(initial);
+        declaration.SetResponseType(Simulation::Diplomacy::initial);
         declaration.SetInitiator(s.from);
         game.AddStatement(s.session, declaration);
     } else {
@@ -1705,59 +1897,71 @@ void Warning::Process(const Statement& s, const Session* owner, Manager& game, c
     }
 }
 
-void Manager::Dispatch(Statement& statement, Session* owner) {
-    if (statement.meeting_instance || IsMeeting(statement.type)) {
+} // namespace GameCore::Diplomacy::Statement
+
+namespace GameCore::Diplomacy {
+
+void Manager::Dispatch(GameCore::Diplomacy::Statement::Instance& statement, GameCore::Diplomacy::Session::Instance* owner) {
+    if (statement.meeting_instance || Simulation::Diplomacy::IsMeeting(statement.type)) {
         if (meetings) return meetings->ProcessMeeting(statement, owner, *this);
         if (process_statement) process_statement(statement, owner);
         return;
     }
-    if (statement.type == GenericResponse::statement_type) return GenericResponse::Process(statement, owner);
+    if (statement.type == GameCore::Diplomacy::Statement::Response::statement_type) return GameCore::Diplomacy::Statement::Response::Process(statement, owner);
     if (proposals) {
-        if (statement.type == Defeat::statement_type) return Defeat::Process(statement, owner, *this, *proposals);
-        if (statement.type == Denounce::statement_type) return Denounce::Process(statement, owner, *this, *proposals);
-        if (statement.type == Greeting::statement_type) return Greeting::Process(statement, owner, *this, *proposals);
-        if (Warning::Registered(statement.type)) return Warning::Process(statement, owner, *this, *proposals);
+        if (statement.type == GameCore::Diplomacy::Statement::Defeat::statement_type) return GameCore::Diplomacy::Statement::Defeat::Process(statement, owner, *this, *proposals);
+        if (statement.type == GameCore::Diplomacy::Statement::Denounce::statement_type) return GameCore::Diplomacy::Statement::Denounce::Process(statement, owner, *this, *proposals);
+        if (statement.type == GameCore::Diplomacy::Statement::Greeting::statement_type) return GameCore::Diplomacy::Statement::Greeting::Process(statement, owner, *this, *proposals);
+        if (GameCore::Diplomacy::Statement::Warning::Registered(statement.type)) return GameCore::Diplomacy::Statement::Warning::Process(statement, owner, *this, *proposals);
     }
-    if (wars && DeclareWar::Registered(statement.type)) DeclareWar::Process(statement, owner, *this, *wars);
-    else if (wars && statement.type == MakePeace::statement_type)
-        ProposeAction::Process(statement, owner, *this, *wars);
-    else if (proposals && IsProposal(statement.type) && statement.type != MakePeace::statement_type)
-        ProposeAction::Process(statement, owner, *this, proposals->world);
-    else if (deal_manager && deal_messages::IsDeal(statement.type))
-        deal_messages::Process(statement, owner, *this, *deal_manager);
+    if (wars && GameCore::Diplomacy::Statement::DeclareWar::Registered(statement.type)) GameCore::Diplomacy::Statement::DeclareWar::Process(statement, owner, *this, *wars);
+    else if (wars && statement.type == GameCore::Diplomacy::Statement::MakePeace::statement_type)
+        GameCore::Diplomacy::Statement::ProposeAction::Process(statement, owner, *this, *wars);
+    else if (proposals && Simulation::Diplomacy::IsProposal(statement.type) && statement.type != GameCore::Diplomacy::Statement::MakePeace::statement_type)
+        GameCore::Diplomacy::Statement::ProposeAction::Process(statement, owner, *this, proposals->world);
+    else if (deal_manager && Simulation::DealMessages::IsDeal(statement.type))
+        Simulation::DealMessages::Process(statement, owner, *this, *deal_manager);
     else if (process_statement) process_statement(statement, owner);
 }
 
-void Manager::Dispatch(const Action& action) {
+void Manager::Dispatch(const GameCore::Diplomacy::Action::Instance& action) {
     if (proposals) {
         switch (action.type) {
-        case Denounce::statement_type: return SetDenounced::Process(action, *this, *proposals);
-        case SetPromise::action_type: return SetPromise::Process(action, *this, *proposals);
-        case DeclareFriend::action_type: return proposals->SetFriend(action, *this);
-        case Delegation::action_type: return proposals->SetDelegation(action, *this);
-        case Embassy::action_type: return proposals->SetEmbassy(action, *this);
-        case MakeAlliance::action_type: return proposals->SetAllied();
-        case OpenBorders::action_type: return proposals->SetOpenBorders(action, *this);
-        case RenewAlliance::action_type: return proposals->Renew(action, *this);
+        case GameCore::Diplomacy::Statement::Denounce::statement_type: return GameCore::Diplomacy::Action::SetDenounced::Process(action, *this, *proposals);
+        case GameCore::Diplomacy::Action::SetPromise::action_type: return GameCore::Diplomacy::Action::SetPromise::Process(action, *this, *proposals);
+        case GameCore::Diplomacy::Action::SetFriend::action_type: return proposals->SetFriend(action, *this);
+        case GameCore::Diplomacy::Action::SetDelegation::action_type: return proposals->SetDelegation(action, *this);
+        case GameCore::Diplomacy::Action::SetEmbassy::action_type: return proposals->SetEmbassy(action, *this);
+        case GameCore::Diplomacy::Action::SetAllied::action_type: return proposals->SetAllied();
+        case GameCore::Diplomacy::Action::SetOpenBorders::action_type: return proposals->SetOpenBorders(action, *this);
+        case GameCore::Diplomacy::Action::RenewAlliance::action_type: return proposals->Renew(action, *this);
         }
     }
-    if (wars && action.type == SetWarState::type) SetWarState::Process(action, *this, *wars);
-    else if (meetings && action.type == statement_result) meetings->ProcessResult(action);
+    if (wars && action.type == GameCore::Diplomacy::Action::SetWarState::type) GameCore::Diplomacy::Action::SetWarState::Process(action, *this, *wars);
+    else if (meetings && action.type == Simulation::Diplomacy::statement_result) meetings->ProcessResult(action);
     else if (process_action) process_action(action);
 }
 
+} // namespace GameCore::Diplomacy
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2aaa100
-bool PlayerDiplomacy::HadFriendlyMeeting(Int other) const {
+bool Diplomacy::HadFriendlyMeeting(Simulation::Diplomacy::Int other) const {
     return friendly_meeting.at(other);
 }
 
 // Linux XP2 RVA 0x2aaa120
-void PlayerDiplomacy::SetHadFriendlyMeeting(Int other, bool value) {
+void Diplomacy::SetHadFriendlyMeeting(Simulation::Diplomacy::Int other, bool value) {
     friendly_meeting.at(other) = value;
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Diplomacy {
+
 // Linux XP2 RVA 0x29181c0
-void ProcessBase(const Statement& s, const Session* owner, Manager& game,
+void ProcessBase(const GameCore::Diplomacy::Statement::Instance& s, const GameCore::Diplomacy::Session::Instance* owner, GameCore::Diplomacy::Manager& game,
                  const std::function<void(Id, const Fields&)>& report) {
     if (s.response == initial && !game.players.at(s.to).ai && s.from == game.local_player) {
         game.CloseSession(s.session);
@@ -1771,20 +1975,20 @@ void ProcessBase(const Statement& s, const Session* owner, Manager& game,
 }
 
 // Linux XP2 RVA 0x2918630
-void MeetingEffects::SendResultAction(const Statement& s, Manager& game) const {
-    game.SendAction(Action::CreateResult(s));
+void MeetingEffects::SendResultAction(const GameCore::Diplomacy::Statement::Instance& s, GameCore::Diplomacy::Manager& game) const {
+    game.SendAction(GameCore::Diplomacy::Action::Instance::CreateResult(s));
 }
 
 // Linux XP2 RVA 0x2919c60
-void MeetingEffects::ProcessMeeting(const Statement& s, const Session* owner, Manager& game) const {
+void MeetingEffects::ProcessMeeting(const GameCore::Diplomacy::Statement::Instance& s, const GameCore::Diplomacy::Session::Instance* owner, GameCore::Diplomacy::Manager& game) const {
     if (s.response == initial || s.from != game.local_player) {
         ProcessBase(s, owner, game, report);
         return;
     }
     if (s.response != positive) return;
     if (s.type == invite || s.type == neutral) {
-        auto next = contact::FirstMeeting::Create(s.type == invite ? visit : exchange, s.to, s.from);
-        contact::FirstMeeting::SetHospitalityCityLocation(next, MeetingStatement::GetHospitalityCityLocation(s));
+        auto next = Contact::FirstMeeting::Create(s.type == invite ? visit : exchange, s.to, s.from);
+        Contact::FirstMeeting::SetHospitalityCityLocation(next, GameCore::Diplomacy::Statement::FirstMeeting::GetHospitalityCityLocation(s));
         game.AddStatement(s.session, next);
     } else if (s.type == visit || s.type == exchange) {
         SendResultAction(s, game);
@@ -1796,7 +2000,7 @@ void MeetingEffects::ProcessMeeting(const Statement& s, const Session* owner, Ma
 }
 
 // Linux XP2 RVA 0x2910d40
-void MeetingEffects::ProcessResult(const Action& action) const {
+void MeetingEffects::ProcessResult(const GameCore::Diplomacy::Action::Instance& action) const {
     if (action.from == action.to) return;
     const auto source = CreateNoticeStatement(action.result);
     if (!source) return;
@@ -1808,7 +2012,7 @@ void MeetingEffects::ProcessResult(const Action& action) const {
 }
 
 // Linux XP2 RVA 0x2919e40
-void MeetingEffects::ProcessMeetingResult(const Statement& s) const {
+void MeetingEffects::ProcessMeetingResult(const GameCore::Diplomacy::Statement::Instance& s) const {
     if (s.response != positive) return;
     if (s.type == visit || s.type == hospitality) {
         const bool visiting = s.type == visit;
@@ -1823,14 +2027,14 @@ void MeetingEffects::ProcessMeetingResult(const Statement& s) const {
     }
 }
 
-} // namespace c6::diplomacy
+} // namespace Simulation::Diplomacy
 
-namespace c6::messages {
+namespace Simulation::Messages {
 namespace {
-using diplomacy::ActionFields;
-using diplomacy::DealFields;
-using diplomacy::Fields;
-namespace wire = message_stream;
+using Diplomacy::ActionFields;
+using Diplomacy::DealFields;
+using Diplomacy::Fields;
+namespace wire = MessageStream;
 
 // Host map streams with serialization options zero. The two 16-bit type
 // words are packed together below. The supported values have no modifiers.
@@ -1884,7 +2088,7 @@ void ReadFields(std::istream& in, Collection& fields) {
         wire::Read(in, flags);
         wire::Read(in, width);
         const auto put = [&](auto value) {
-            if constexpr (std::is_same_v<Collection, Fields>) diplomacy::Set(fields, key, value);
+            if constexpr (std::is_same_v<Collection, Fields>) Diplomacy::Set(fields, key, value);
             else if constexpr (std::is_same_v<Collection, DealFields>) {
                 for (auto& [id, field] : fields) {
                     if (id == key) { field = value; return; }
@@ -1938,47 +2142,51 @@ void ReadFields(std::istream& in, Collection& fields) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Messages {
+
 // Linux XP2 RVA 0x2d22d70
 DiplomacyStatement::DiplomacyStatement() = default;
 
 // Linux XP2 RVA 0x2d22dc0
-DiplomacyStatement::DiplomacyStatement(Id a, Id b, const Fields& input) { Init(a, b, input); }
+DiplomacyStatement::DiplomacyStatement(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::Fields& input) { Init(a, b, input); }
 
 // Linux XP2 RVA 0x2d22e40
-void DiplomacyStatement::Init(Id a, Id b, const Fields& input) {
+void DiplomacyStatement::Init(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::Fields& input) {
     from = a;
     to = b;
     fields = input;
 }
 
 // Linux XP2 RVA 0x2d22e60
-DiplomacyStatement::DiplomacyStatement(const diplomacy::Statement& s) { Init(s); }
+DiplomacyStatement::DiplomacyStatement(const GameCore::Diplomacy::Statement::Instance& s) { Init(s); }
 
 // Linux XP2 RVA 0x2d22ed0
-void DiplomacyStatement::Init(const diplomacy::Statement& s) {
+void DiplomacyStatement::Init(const GameCore::Diplomacy::Statement::Instance& s) {
     from = s.from;
     to = s.to;
-    diplomacy::WriteStatement(s, fields);
+    Simulation::Diplomacy::WriteStatement(s, fields);
 }
 
 // Linux XP2 RVA 0x2d22f10
-void DiplomacyStatement::Execute(diplomacy::Manager& game) const {
+void DiplomacyStatement::Execute(GameCore::Diplomacy::Manager& game) const {
     game.ProcessStatement(from, to, fields);
     game.ProcessPending();
 }
 
 // Linux XP2 RVA 0x2d22f30
 void DiplomacyStatement::PutInBufferBody(std::ostream& out) const {
-    wire::Write(out, from);
-    wire::Write(out, to);
-    WriteFields(out, fields);
+    Simulation::MessageStream::Write(out, from);
+    Simulation::MessageStream::Write(out, to);
+    Simulation::Messages::WriteFields(out, fields);
 }
 
 // Linux XP2 RVA 0x2d22f70
 void DiplomacyStatement::SetFromBufferBody(std::istream& in) {
-    wire::Read(in, from);
-    wire::Read(in, to);
-    ReadFields(in, fields);
+    Simulation::MessageStream::Read(in, from);
+    Simulation::MessageStream::Read(in, to);
+    Simulation::Messages::ReadFields(in, fields);
 }
 
 // Linux XP2 RVA 0x2d23020
@@ -1996,43 +2204,43 @@ bool DiplomacyStatement::GetUnreadiesTurn() const { return false; }
 DiplomacyAction::DiplomacyAction() = default;
 
 // Linux XP2 RVA 0x2d22250
-DiplomacyAction::DiplomacyAction(Id a, Id b, const ActionFields& input) { Init(a, b, input); }
+DiplomacyAction::DiplomacyAction(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::ActionFields& input) { Init(a, b, input); }
 
 // Linux XP2 RVA 0x2d222d0
-void DiplomacyAction::Init(Id a, Id b, const ActionFields& input) {
+void DiplomacyAction::Init(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::ActionFields& input) {
     from = a;
     to = b;
     fields = input;
 }
 
 // Linux XP2 RVA 0x2d222f0
-DiplomacyAction::DiplomacyAction(const diplomacy::Action& action) { Init(action); }
+DiplomacyAction::DiplomacyAction(const GameCore::Diplomacy::Action::Instance& action) { Init(action); }
 
 // Linux XP2 RVA 0x2d22360
-void DiplomacyAction::Init(const diplomacy::Action& action) {
+void DiplomacyAction::Init(const GameCore::Diplomacy::Action::Instance& action) {
     from = action.from;
     to = action.to;
-    diplomacy::WriteAction(action, fields);
+    Simulation::Diplomacy::WriteAction(action, fields);
 }
 
 // Linux XP2 RVA 0x2d223a0
-void DiplomacyAction::Execute(diplomacy::Manager& game, Processor& processor, TurnEffects& effects) const {
+void DiplomacyAction::Execute(GameCore::Diplomacy::Manager& game, GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const {
     game.ProcessAction(from, to, fields);
     processor.GameUpdate(effects);
 }
 
 // Linux XP2 RVA 0x2d223c0
 void DiplomacyAction::PutInBufferBody(std::ostream& out) const {
-    wire::Write(out, from);
-    wire::Write(out, to);
-    WriteFields(out, fields);
+    Simulation::MessageStream::Write(out, from);
+    Simulation::MessageStream::Write(out, to);
+    Simulation::Messages::WriteFields(out, fields);
 }
 
 // Linux XP2 RVA 0x2d22400
 void DiplomacyAction::SetFromBufferBody(std::istream& in) {
-    wire::Read(in, from);
-    wire::Read(in, to);
-    ReadFields(in, fields);
+    Simulation::MessageStream::Read(in, from);
+    Simulation::MessageStream::Read(in, to);
+    Simulation::Messages::ReadFields(in, fields);
 }
 
 // Linux XP2 RVA 0x2d224b0
@@ -2050,38 +2258,38 @@ bool DiplomacyAction::GetUnreadiesTurn() const { return true; }
 DiplomacySession::DiplomacySession() = default;
 
 // Linux XP2 RVA 0x2d228d0
-DiplomacySession::DiplomacySession(Hash session) { Init(session, 0x3dc84696, -1); }
+DiplomacySession::DiplomacySession(Simulation::Messages::Hash session) { Init(session, 0x3dc84696, -1); }
 
 // Linux XP2 RVA 0x2d22950
-void DiplomacySession::Init(Hash session, Hash operation, Id player) {
+void DiplomacySession::Init(Simulation::Messages::Hash session, Simulation::Messages::Hash operation, Simulation::Messages::Id player) {
     id = session;
     command = operation;
     actor = player;
 }
 
 // Linux XP2 RVA 0x2d22960
-DiplomacySession::DiplomacySession(Hash session, Hash operation, Id player) {
+DiplomacySession::DiplomacySession(Simulation::Messages::Hash session, Simulation::Messages::Hash operation, Simulation::Messages::Id player) {
     Init(session, operation, player);
 }
 
 // Linux XP2 RVA 0x2d229f0
-DiplomacySession::DiplomacySession(Hash operation, const diplomacy::Statement& source) {
+DiplomacySession::DiplomacySession(Simulation::Messages::Hash operation, const GameCore::Diplomacy::Statement::Instance& source) {
     Init(operation, source);
 }
 
 // Linux XP2 RVA 0x2d22a80
-void DiplomacySession::Init(Hash operation, const diplomacy::Statement& source) {
+void DiplomacySession::Init(Simulation::Messages::Hash operation, const GameCore::Diplomacy::Statement::Instance& source) {
     id = source.session;
     command = operation;
     actor = source.from;
-    diplomacy::WriteStatement(source, statement);
+    Simulation::Diplomacy::WriteStatement(source, statement);
 }
 
 // Linux XP2 RVA 0x2d22ac0
-void DiplomacySession::Execute(diplomacy::Manager& game, Processor& processor, TurnEffects& effects) const {
+void DiplomacySession::Execute(GameCore::Diplomacy::Manager& game, GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const {
     const auto members = game.GetSessionMemberType(id);
-    if (command == diplomacy::restore_command) {
-        auto decoded = diplomacy::CreateNoticeStatement(statement, game.war_types);
+    if (command == Simulation::Diplomacy::restore_command) {
+        auto decoded = Simulation::Diplomacy::CreateNoticeStatement(statement, game.war_types);
         if (!decoded) return;
         game.DismissMatching(*decoded);
         if (decoded->to == game.local_player) {
@@ -2091,26 +2299,26 @@ void DiplomacySession::Execute(diplomacy::Manager& game, Processor& processor, T
         return;
     }
     game.ProcessSession(id, command, actor, parameters);
-    if (members != 2 && command == diplomacy::close_command && !processor.GetActiveHumanPlayerCount())
+    if (members != 2 && command == Simulation::Diplomacy::close_command && !processor.GetActiveHumanPlayerCount())
         processor.GameUpdate(effects);
 }
 
 // Linux XP2 RVA 0x2d22b90
 void DiplomacySession::PutInBufferBody(std::ostream& out) const {
-    wire::Write(out, id);
-    wire::Write(out, command);
-    wire::Write(out, actor);
-    WriteFields(out, parameters);
-    WriteFields(out, statement);
+    Simulation::MessageStream::Write(out, id);
+    Simulation::MessageStream::Write(out, command);
+    Simulation::MessageStream::Write(out, actor);
+    Simulation::Messages::WriteFields(out, parameters);
+    Simulation::Messages::WriteFields(out, statement);
 }
 
 // Linux XP2 RVA 0x2d22be0
 void DiplomacySession::SetFromBufferBody(std::istream& in) {
-    wire::Read(in, id);
-    wire::Read(in, command);
-    wire::Read(in, actor);
-    ReadFields(in, parameters);
-    ReadFields(in, statement);
+    Simulation::MessageStream::Read(in, id);
+    Simulation::MessageStream::Read(in, command);
+    Simulation::MessageStream::Read(in, actor);
+    Simulation::Messages::ReadFields(in, parameters);
+    Simulation::Messages::ReadFields(in, statement);
 }
 
 // Linux XP2 RVA 0x2d22c80
@@ -2124,32 +2332,36 @@ std::unique_ptr<DiplomacySession> DiplomacySession::CreateMessage() {
 // Linux XP2 RVA 0x2d22d60
 bool DiplomacySession::GetUnreadiesTurn() const { return false; }
 
-void BindDiplomacy(Manager& queue, diplomacy::Manager& game, Processor& processor,
+} // namespace GameCore::Messages
+
+namespace Simulation::Messages {
+
+void BindDiplomacy(Manager& queue, GameCore::Diplomacy::Manager& game, GameCore::Phase::Processor& processor,
                    TurnEffects& effects, bool loopback) {
     effects.diplomacy = &game;
-    queue.BindMessage<DiplomacyStatement>(DiplomacyStatement::type, Codec{},
+    queue.BindMessage<GameCore::Messages::DiplomacyStatement>(GameCore::Messages::DiplomacyStatement::type, Codec{},
         [&](const auto& message) { message.Execute(game); });
-    queue.BindMessage<DiplomacyAction>(DiplomacyAction::type, Codec{},
+    queue.BindMessage<GameCore::Messages::DiplomacyAction>(GameCore::Messages::DiplomacyAction::type, Codec{},
         [&](const auto& message) { message.Execute(game, processor, effects); });
-    queue.BindMessage<DiplomacySession>(DiplomacySession::type, Codec{},
+    queue.BindMessage<GameCore::Messages::DiplomacySession>(GameCore::Messages::DiplomacySession::type, Codec{},
         [&](const auto& message) { message.Execute(game, processor, effects); });
     if (!loopback) return;
     auto broadcast = [&](const auto& message) {
-        processor.HandleSendTurnUnready(message.GetUnreadiesTurn(), effects, [&](PlayerTurnUnready unready) {
+        processor.HandleSendTurnUnready(message.GetUnreadiesTurn(), effects, [&](GameCore::Messages::PlayerTurnUnready unready) {
             queue.QueueMessage(processor.local_player, Encode(unready));
         });
         queue.QueueMessage(processor.local_player, Encode(message));
     };
-    game.broadcast_statement = [broadcast](const auto& s) { broadcast(DiplomacyStatement{s}); };
-    game.broadcast_action = [broadcast](const auto& a, Hash) { broadcast(DiplomacyAction{a}); };
+    game.broadcast_statement = [broadcast](const auto& s) { broadcast(GameCore::Messages::DiplomacyStatement{s}); };
+    game.broadcast_action = [broadcast](const auto& a, Hash) { broadcast(GameCore::Messages::DiplomacyAction{a}); };
     game.broadcast_command = [broadcast](Hash id, Hash command, Id actor) {
-        broadcast(DiplomacySession{id, command, actor});
+        broadcast(GameCore::Messages::DiplomacySession{id, command, actor});
     };
 }
 
-} // namespace c6::messages
+} // namespace Simulation::Messages
 
-namespace c6::diplomacy {
+namespace GameCore::Diplomacy::Action {
 
 // XP2 pending 0x290e450
 void RenewAlliance::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
@@ -2267,12 +2479,8 @@ void RenewAlliance::Destruct() {
     ::xp2::unimplemented(0x290e8e0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x290e900
-void MakeAlliance::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
+void SetAllied::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
     /* XP2 assembly
     0x290e900: push   rbx
     0x290e901: mov    rbx,rdi
@@ -2288,7 +2496,7 @@ void MakeAlliance::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290e920
-void MakeAlliance::ToVariants(::Data::TypedVariantMap & kMap) const {
+void SetAllied::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290e920: push   r14
     0x290e922: push   rbx
@@ -2310,7 +2518,7 @@ void MakeAlliance::ToVariants(::Data::TypedVariantMap & kMap) const {
 }
 
 // XP2 pending 0x290e950
-void MakeAlliance::FromVariants(const ::Data::TypedVariantMap & kMap) {
+void SetAllied::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290e950: push   r14
     0x290e952: push   rbx
@@ -2336,7 +2544,7 @@ void MakeAlliance::FromVariants(const ::Data::TypedVariantMap & kMap) {
 }
 
 // XP2 pending 0x290e9b0
-GameCore::Diplomacy::Action::Instance * MakeAlliance::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * SetAllied::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     /* XP2 assembly
     0x290e9b0: push   rbp
     0x290e9b1: push   r14
@@ -2375,7 +2583,7 @@ GameCore::Diplomacy::Action::Instance * MakeAlliance::Create(GameCore::Diplomacy
 }
 
 // XP2 pending 0x290eae0
-void MakeAlliance::Destruct() {
+void SetAllied::Destruct() {
     /* XP2 assembly
     0x290eae0: push   rbx
     0x290eae1: mov    rbx,rdi
@@ -2387,12 +2595,8 @@ void MakeAlliance::Destruct() {
     ::xp2::unimplemented(0x290eae0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x290eb00
-void Delegation::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
+void SetDelegation::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
     /* XP2 assembly
     0x290eb00: push   rbx
     0x290eb01: mov    rbx,rdi
@@ -2408,7 +2612,7 @@ void Delegation::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290eea0
-GameCore::Diplomacy::Action::Instance * Delegation::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * SetDelegation::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     /* XP2 assembly
     0x290eea0: push   rbp
     0x290eea1: push   r14
@@ -2447,7 +2651,7 @@ GameCore::Diplomacy::Action::Instance * Delegation::Create(GameCore::Diplomacy::
 }
 
 // XP2 pending 0x290efd0
-void Delegation::Destruct() {
+void SetDelegation::Destruct() {
     /* XP2 assembly
     0x290efd0: push   rbx
     0x290efd1: mov    rbx,rdi
@@ -2458,10 +2662,6 @@ void Delegation::Destruct() {
     */
     ::xp2::unimplemented(0x290efd0);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // XP2 pending 0x290f010
 void SetDenounced::ToVariants(::Data::TypedVariantMap & kMap) const {
@@ -2524,12 +2724,8 @@ void SetDenounced::Destruct() {
     ::xp2::unimplemented(0x290f390);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x290f3b0
-void Embassy::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
+void SetEmbassy::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
     /* XP2 assembly
     0x290f3b0: push   rbx
     0x290f3b1: mov    rbx,rdi
@@ -2545,7 +2741,7 @@ void Embassy::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290f3d0
-void Embassy::ToVariants(::Data::TypedVariantMap & kMap) const {
+void SetEmbassy::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290f3d0: push   r14
     0x290f3d2: push   rbx
@@ -2567,7 +2763,7 @@ void Embassy::ToVariants(::Data::TypedVariantMap & kMap) const {
 }
 
 // XP2 pending 0x290f400
-void Embassy::FromVariants(const ::Data::TypedVariantMap & kMap) {
+void SetEmbassy::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290f400: push   r14
     0x290f402: push   rbx
@@ -2593,7 +2789,7 @@ void Embassy::FromVariants(const ::Data::TypedVariantMap & kMap) {
 }
 
 // XP2 pending 0x290f6b0
-GameCore::Diplomacy::Action::Instance * Embassy::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * SetEmbassy::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     /* XP2 assembly
     0x290f6b0: push   rbp
     0x290f6b1: push   r14
@@ -2632,7 +2828,7 @@ GameCore::Diplomacy::Action::Instance * Embassy::Create(GameCore::Diplomacy::Act
 }
 
 // XP2 pending 0x290f7e0
-void Embassy::Destruct() {
+void SetEmbassy::Destruct() {
     /* XP2 assembly
     0x290f7e0: push   rbx
     0x290f7e1: mov    rbx,rdi
@@ -2644,12 +2840,8 @@ void Embassy::Destruct() {
     ::xp2::unimplemented(0x290f7e0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x290f800
-void DeclareFriend::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
+void SetFriend::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
     /* XP2 assembly
     0x290f800: push   rbx
     0x290f801: mov    rbx,rdi
@@ -2665,7 +2857,7 @@ void DeclareFriend::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290fb30
-GameCore::Diplomacy::Action::Instance * DeclareFriend::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * SetFriend::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     /* XP2 assembly
     0x290fb30: push   rbp
     0x290fb31: push   r14
@@ -2704,7 +2896,7 @@ GameCore::Diplomacy::Action::Instance * DeclareFriend::Create(GameCore::Diplomac
 }
 
 // XP2 pending 0x290fc90
-void DeclareFriend::Destruct() {
+void SetFriend::Destruct() {
     /* XP2 assembly
     0x290fc90: push   rbx
     0x290fc91: mov    rbx,rdi
@@ -2716,12 +2908,8 @@ void DeclareFriend::Destruct() {
     ::xp2::unimplemented(0x290fc90);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x290fcb0
-void OpenBorders::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
+void SetOpenBorders::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
     /* XP2 assembly
     0x290fcb0: push   rbx
     0x290fcb1: mov    rbx,rdi
@@ -2737,7 +2925,7 @@ void OpenBorders::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
 }
 
 // XP2 pending 0x290fcd0
-void OpenBorders::ToVariants(::Data::TypedVariantMap & kMap) const {
+void SetOpenBorders::ToVariants(::Data::TypedVariantMap & kMap) const {
     /* XP2 assembly
     0x290fcd0: push   r14
     0x290fcd2: push   rbx
@@ -2759,7 +2947,7 @@ void OpenBorders::ToVariants(::Data::TypedVariantMap & kMap) const {
 }
 
 // XP2 pending 0x290fd00
-void OpenBorders::FromVariants(const ::Data::TypedVariantMap & kMap) {
+void SetOpenBorders::FromVariants(const ::Data::TypedVariantMap & kMap) {
     /* XP2 assembly
     0x290fd00: push   r14
     0x290fd02: push   rbx
@@ -2785,7 +2973,7 @@ void OpenBorders::FromVariants(const ::Data::TypedVariantMap & kMap) {
 }
 
 // XP2 pending 0x2910000
-GameCore::Diplomacy::Action::Instance * OpenBorders::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+GameCore::Diplomacy::Action::Instance * SetOpenBorders::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
     /* XP2 assembly
     0x2910000: push   rbp
     0x2910001: push   r14
@@ -2824,7 +3012,7 @@ GameCore::Diplomacy::Action::Instance * OpenBorders::Create(GameCore::Diplomacy:
 }
 
 // XP2 pending 0x2910130
-void OpenBorders::Destruct() {
+void SetOpenBorders::Destruct() {
     /* XP2 assembly
     0x2910130: push   rbx
     0x2910131: mov    rbx,rdi
@@ -2835,10 +3023,6 @@ void OpenBorders::Destruct() {
     */
     ::xp2::unimplemented(0x2910130);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // XP2 pending 0x2910580
 void SetPromise::Destruct() {
@@ -2852,10 +3036,6 @@ void SetPromise::Destruct() {
     */
     ::xp2::unimplemented(0x2910580);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // XP2 pending 0x29110c0
 // XP2 pending 0x29110f0
@@ -2883,9 +3063,9 @@ void StatementResult::Destruct() {
     ::xp2::unimplemented(0x29110c0);
 }
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Diplomacy::Action
 
-namespace c6::diplomacy {
+namespace GameCore::Diplomacy::Statement {
 
 // XP2 pending 0x2919330
 bool Defeat::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -2915,10 +3095,6 @@ void Defeat::Destruct() {
     ::xp2::unimplemented(0x29194c0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x2919820
 bool Denounce::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
@@ -2947,12 +3123,8 @@ void Denounce::Destruct() {
     ::xp2::unimplemented(0x29199c0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x291a180
-bool MeetingStatement::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+bool FirstMeeting::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291a180: push   r15
     0x291a182: push   r14
@@ -3010,7 +3182,7 @@ bool MeetingStatement::GetNotificationText(Localization::String & kMessage, Loca
 }
 
 // XP2 pending 0x291a3a0
-void MeetingStatement::Destruct() {
+void FirstMeeting::Destruct() {
     /* XP2 assembly
     0x291a3a0: push   rbx
     0x291a3a1: mov    rbx,rdi
@@ -3021,10 +3193,6 @@ void MeetingStatement::Destruct() {
     */
     ::xp2::unimplemented(0x291a3a0);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // XP2 pending 0x291a5c0
 bool Greeting::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -3048,12 +3216,8 @@ void Greeting::Destruct() {
     ::xp2::unimplemented(0x291a6d0);
 }
 
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
-
 // XP2 pending 0x291c0a0
-bool GenericResponse::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+bool Response::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
     /* XP2 assembly
     0x291c0a0: xor    eax,eax
     0x291c0a2: ret
@@ -3062,7 +3226,7 @@ bool GenericResponse::GetNotificationText(Localization::String & kMessage, Local
 }
 
 // XP2 pending 0x291c1e0
-void GenericResponse::Destruct() {
+void Response::Destruct() {
     /* XP2 assembly
     0x291c1e0: push   rbx
     0x291c1e1: mov    rbx,rdi
@@ -3073,10 +3237,6 @@ void GenericResponse::Destruct() {
     */
     ::xp2::unimplemented(0x291c1e0);
 }
-
-} // namespace c6::diplomacy
-
-namespace c6::diplomacy {
 
 // XP2 pending 0x291c7d0
 bool Warning::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -3161,9 +3321,9 @@ void Warning::Destruct() {
     ::xp2::unimplemented(0x291cb10);
 }
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Diplomacy::Statement
 
-namespace c6::messages {
+namespace GameCore::Messages {
 
 // XP2 pending 0x29155b0
 // XP2 pending 0x2d224c0
@@ -3231,10 +3391,6 @@ void DiplomacyAction::DebugPrintBody(char * szAddendum, size_t lenAddendum) cons
     ::xp2::unimplemented(0x2d22440);
 }
 
-} // namespace c6::messages
-
-namespace c6::messages {
-
 // XP2 pending 0x2917d60
 // XP2 pending 0x2d22cd0
 void DiplomacySession::Destruct() {
@@ -3290,10 +3446,6 @@ void DiplomacySession::DebugPrintBody(char * szAddendum, size_t lenAddendum) con
     */
     ::xp2::unimplemented(0x2d22c30);
 }
-
-} // namespace c6::messages
-
-namespace c6::messages {
 
 // XP2 pending 0x2917d30
 // XP2 pending 0x2d23030
@@ -3361,4 +3513,4 @@ void DiplomacyStatement::DebugPrintBody(char * szAddendum, size_t lenAddendum) c
     ::xp2::unimplemented(0x2d22fb0);
 }
 
-} // namespace c6::messages
+} // namespace GameCore::Messages

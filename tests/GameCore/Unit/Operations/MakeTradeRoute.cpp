@@ -8,38 +8,38 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::trade_operations;
-namespace init = initialization;
+using namespace Simulation;
+using namespace Simulation::TradeOperations;
+namespace init = Initialization;
 constexpr Hash id = 262147;
-constexpr trade::CityID home{0, 7}, local{0, 9}, foreign{1, 7};
+constexpr Trade::CityID home{0, 7}, local{0, 9}, foreign{1, 7};
 constexpr PlotCoord from{18,11}, mid{18,10}, to{16,7}, abroad{20,11};
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture, ops::Effects {
-    Map geometry{44, 26, true, false};
-    trade::Manager routes{geometry};
-    congress::Manager congress;
-    World state{routes, cities, congress, defs};
-    unit_operations::Definitions operations{{{ops::skip_hash}, {make_route, true}}};
+struct Fixture : Test::ConstructionFixture, ops::Effects {
+    GameCore::Map::IInstance geometry{44, 26, true, false};
+    GameCore::Trade::Manager routes{geometry};
+    GameCore::Congress::Manager congress;
+    TradeOperations::World state{routes, cities, congress, defs};
+    UnitOperations::Definitions operations{{{ops::skip_hash}, {make_route, true}}};
     Registry registry{operations};
-    commands::Manager commands;
+    GameCore::XP2::Unit::Commands::Manager commands;
     init::GrantPlayer& player = grants.State(0);
-    init::StartingUnit& unit = player.units.emplace(id, init::StartingUnit{0, 0, id}).first->second;
-    movement::Unit& mover = player.movement.units[id];
+    GameCore::Unit::Instance& unit = player.units.emplace(id, GameCore::Unit::Instance{0, 0, id}).first->second;
+    Simulation::Movement::Unit& mover = player.movement.units[id];
     ops::Context context{0, id, 0, -1, 1, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::FormationState group{player.movement.formations[id], from, {}};
-    ops::Manager actor{mover, unit.operations, &cache, context, *this, &group};
+    GameCore::Unit::Operations::Manager actor{mover, unit.operations, &cache, context, *this, &group};
     commands::Actor command_actor{actor, unit};
-    trade::Player& source = routes.players[0];
-    trade::Player& other_player = routes.players[1];
+    GameCore::Player::Trade& source = routes.players[0];
+    GameCore::Player::Trade& other_player = routes.players[1];
     std::vector<ops::Event> events;
     std::vector<int> order;
-    trade::Path path;
+    Trade::Path path;
 
     Fixture() {
         gameplay.Initialize(403);
@@ -49,7 +49,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         grants.types[0].trader = true;
         grants.types[0].layer = 1;
         grants.plot = [](const auto&, const auto&) { return init::PlacementPlot{}; };
-        group.find = [&](Hash key) -> ops::Manager* { return key == id ? &actor : nullptr; };
+        group.find = [&](Hash key) -> GameCore::Unit::Operations::Manager* { return key == id ? &actor : nullptr; };
         group.formation.members = {id};
         mover.formation = id;
         mover.base_moves = 1;
@@ -79,10 +79,10 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         congress.players[0].id = 0;
         registry.Initialize();
         registry.RegisterAvailable({.trade = &state});
-        check(dynamic_cast<XP2MakeTradeRoute*>(registry.GetHandler(1)), "automatic trade registration");
+        check(dynamic_cast<GameCore::Unit::Operations::XP2::MakeTradeRoute*>(registry.GetHandler(1)), "automatic trade registration");
         commands.worlds.trade = &state;
         commands.Initialize();
-        check(dynamic_cast<XP2PlunderTradeRoute*>(commands.GetHandlerFromHash(plunder_route)),
+        check(dynamic_cast<GameCore::Unit::Commands::XP2::PlunderTradeRoute*>(commands.GetHandlerFromHash(plunder_route)),
               "automatic XP2 plunder command");
         check(state.Register(registry, commands), "live XP2 registration");
         registry.Bind(context);
@@ -95,9 +95,9 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         grants.occupants.RemoveUnit({0, id}, from, 1);
         grants.Set(unit, from, false);
     }
-    init::StartingUnit& target(int owner, Hash key) {
+    GameCore::Unit::Instance& target(int owner, Hash key) {
         auto& resident = grants.State(owner);
-        auto& trader = resident.units.emplace(key, init::StartingUnit{owner, 0, key}).first->second;
+        auto& trader = resident.units.emplace(key, GameCore::Unit::Instance{owner, 0, key}).first->second;
         resident.movement.units[key].base_moves = 1;
         grants.Set(trader, from, false);
         routes.players[owner].roster = &resident;
@@ -114,14 +114,14 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
     void UpdateEndTurnBlockingState(int) override {}
     ops::Request request(PlotCoord destination = to) {
         ops::Request request;
-        check(MakeTradeRoute::MakeRequest(registry, from, destination, -1, request), "typed request");
+        check(GameCore::Unit::Operations::MakeTradeRoute::MakeRequest(registry, from, destination, -1, request), "typed request");
         return request;
     }
-    XP2MakeTradeRoute& handler() {
-        return dynamic_cast<XP2MakeTradeRoute&>(*registry.GetHandlerFromHash(make_route));
+    GameCore::Unit::Operations::XP2::MakeTradeRoute& handler() {
+        return dynamic_cast<GameCore::Unit::Operations::XP2::MakeTradeRoute&>(*registry.GetHandlerFromHash(make_route));
     }
-    XP2PlunderTradeRoute& plunder() {
-        return dynamic_cast<XP2PlunderTradeRoute&>(*commands.GetHandlerFromHash(plunder_route));
+    GameCore::Unit::Commands::XP2::PlunderTradeRoute& plunder() {
+        return dynamic_cast<GameCore::Unit::Commands::XP2::PlunderTradeRoute&>(*commands.GetHandlerFromHash(plunder_route));
     }
 };
 
@@ -129,34 +129,34 @@ void registration() {
     Fixture f;
     auto& state = f.state;
     const auto& context = f.context;
-    check(MakeTradeRoute::GetOperationHash() == make_route && XP2MakeTradeRoute::GetOperationHash() == make_route &&
-          MakeTradeRoute::GetOperationType(context) == 1 && XP2MakeTradeRoute::GetOperationType(context) == 1,
+    check(GameCore::Unit::Operations::MakeTradeRoute::GetOperationHash() == make_route && GameCore::Unit::Operations::XP2::MakeTradeRoute::GetOperationHash() == make_route &&
+          GameCore::Unit::Operations::MakeTradeRoute::GetOperationType(context) == 1 && GameCore::Unit::Operations::XP2::MakeTradeRoute::GetOperationType(context) == 1,
           "base and XP2 share the definition index");
-    MakeTradeRoute base(state);
-    XP2MakeTradeRoute xp2(state);
+    GameCore::Unit::Operations::MakeTradeRoute base(state);
+    GameCore::Unit::Operations::XP2::MakeTradeRoute xp2(state);
     check(base.GetHash() == xp2.GetHash() && base.GetType() == -1 &&
-          MakeTradeRoute::Create(state)->hash == make_route && XP2MakeTradeRoute::Create(state)->hash == make_route,
+          GameCore::Unit::Operations::MakeTradeRoute::Create(state)->hash == make_route && GameCore::Unit::Operations::XP2::MakeTradeRoute::Create(state)->hash == make_route,
           "operation factories");
-    unit_operations::Definitions absent{{{ops::skip_hash}}};
+    UnitOperations::Definitions absent{{{ops::skip_hash}}};
     Registry empty{absent};
     ops::Request unchanged{{3}};
-    check(!XP2MakeTradeRoute::Register(empty, state) && !MakeTradeRoute::MakeRequest(empty, from, to, 4, unchanged)
+    check(!GameCore::Unit::Operations::XP2::MakeTradeRoute::Register(empty, state) && !GameCore::Unit::Operations::MakeTradeRoute::MakeRequest(empty, from, to, 4, unchanged)
           && unchanged.runtime_id == 3, "requires loaded operation row");
-    check(MakeTradeRoute::Register(f.registry, state) &&
-          !dynamic_cast<XP2MakeTradeRoute*>(f.registry.GetHandler(1)) &&
-          XP2MakeTradeRoute::Register(f.registry, state) && f.handler().GetType() == 1, "operation replacement");
+    check(GameCore::Unit::Operations::MakeTradeRoute::Register(f.registry, state) &&
+          !dynamic_cast<GameCore::Unit::Operations::XP2::MakeTradeRoute*>(f.registry.GetHandler(1)) &&
+          GameCore::Unit::Operations::XP2::MakeTradeRoute::Register(f.registry, state) && f.handler().GetType() == 1, "operation replacement");
     f.registry.Bind(f.context);
-    PlunderTradeRoute basic(state);
-    XP2PlunderTradeRoute expanded(state);
-    check(PlunderTradeRoute::Create(state)->hash == plunder_route &&
-          XP2PlunderTradeRoute::Create(state)->hash == plunder_route && basic.hash == expanded.hash &&
+    GameCore::Unit::Commands::PlunderTradeRoute basic(state);
+    GameCore::Unit::Commands::XP2::PlunderTradeRoute expanded(state);
+    check(GameCore::Unit::Commands::PlunderTradeRoute::Create(state)->hash == plunder_route &&
+          GameCore::Unit::Commands::XP2::PlunderTradeRoute::Create(state)->hash == plunder_route && basic.hash == expanded.hash &&
           expanded.runtime_id == -1, "command factories");
-    commands::Manager missing;
-    check(PlunderTradeRoute::MakeRequest(missing).runtime_id == -1, "absent command");
-    PlunderTradeRoute::Register(f.commands, state);
-    check(!dynamic_cast<XP2PlunderTradeRoute*>(f.commands.GetHandler(39)), "base command registration");
-    XP2PlunderTradeRoute::Register(f.commands, state);
-    auto cmd = PlunderTradeRoute::MakeRequest(f.commands);
+    GameCore::XP2::Unit::Commands::Manager missing;
+    check(GameCore::Unit::Commands::PlunderTradeRoute::MakeRequest(missing).runtime_id == -1, "absent command");
+    GameCore::Unit::Commands::PlunderTradeRoute::Register(f.commands, state);
+    check(!dynamic_cast<GameCore::Unit::Commands::XP2::PlunderTradeRoute*>(f.commands.GetHandler(39)), "base command registration");
+    GameCore::Unit::Commands::XP2::PlunderTradeRoute::Register(f.commands, state);
+    auto cmd = GameCore::Unit::Commands::PlunderTradeRoute::MakeRequest(f.commands);
     check(cmd.runtime_id == 39 && !cmd.parameters && !cmd.from_user && f.plunder().runtime_id == 39,
           "XP2 replaces command in place");
     check(f.commands.MakeRequest(plunder_route, {}, cmd) && !cmd.parameters, "untyped command packet");
@@ -169,7 +169,7 @@ void parameters() {
     check(rows.GetTypeIndex(1) == 1 && rows.GetIndex(0xf0001234) == 1 && rows.GetIndex(400) == -1 &&
           rows.GetTypeIndex(0xbeef) == -1, "resource index, hash, short and unknown values");
     auto& handler = f.handler();
-    MakeTradeRoute::ClassParameters params(rows);
+    GameCore::Unit::Operations::MakeTradeRoute::ClassParameters params(rows);
     check(!params.AsLocation0().IsValid() && !params.AsLocation1().IsValid() && params.GetResource() == -1,
           "empty route parameters");
     params.SetAsLocation0(to);
@@ -177,7 +177,7 @@ void parameters() {
     params.SetResource(9);
     check(params.AsLocation0() == to && params.AsLocation1() == from && params.GetResource() == 9,
           "parameter accessors");
-    check(params.Read({{unit_operations::key::x, 1}}) && params.GetResource() == -1 &&
+    check(params.Read({{UnitOperations::Key::x, 1}}) && params.GetResource() == -1 &&
           !params.target.IsValid() && !params.origin.IsValid(), "missing coordinate pairs");
     auto made = handler.MakeParameters();
     check(handler.GetParameters(made.get()) && handler.EditParameters(made.get()) == handler.GetParameters(made.get())
@@ -185,20 +185,20 @@ void parameters() {
     ops::Request request;
     request.flags = 12;
     request.append = true;
-    check(MakeTradeRoute::MakeRequest(f.registry, from, to, 3, request), "typed factory");
+    check(GameCore::Unit::Operations::MakeTradeRoute::MakeRequest(f.registry, from, to, 3, request), "typed factory");
     const auto* first = handler.GetParameters(request.parameters.get());
     check(first->origin == from && first->target == to && first->attached == 3 &&
           request.flags == 12 && request.append, "origin first, destination stored in location zero");
-    namespace key = unit_operations::key;
+    namespace key = UnitOperations::Key;
     check(f.registry.MakeRequest(make_route, {{key::x, 16}, {key::y, 7}, {origin_x, 18}, {origin_y, 11},
           {resource, 0xf0001234}, {key::modifiers, 42}}, request), "typed map dispatch");
     const auto* next = handler.GetParameters(request.parameters.get());
     check(next->origin == from && next->target == to && next->GetResource() == 1 && next->modifiers == 42,
           "both coordinates and resolved resource");
     std::stringstream saved;
-    const unit_operations::Codec codec{f.registry};
+    const UnitOperations::Codec codec{f.registry};
     codec.WriteQueue(saved, {{request, 25, ops::awake, -1}});
-    std::vector<ops::Node> restored;
+    std::vector<GameCore::Unit::Operations::Node> restored;
     codec.ReadQueue(saved, restored);
     const auto* loaded = handler.GetParameters(restored.at(0).parameters.get());
     check(saved.str().size() == 64 && saved.str().substr(60) == std::string("\x34\x12\0\xf0", 4) &&
@@ -240,7 +240,7 @@ void admission() {
     trader.plot = f.path.front();
     const ops::Operation query{1};
     check(f.actor.CanStart(query) && !f.registry.HoldCycling(f.actor), "cycling uses a fresh result map");
-    unit_operations::Results results;
+    UnitOperations::Results results;
     check(!f.actor.CanStart(query, {}, false, &results) && results.arrays.empty(),
           "results branch follows collector return");
     results.scalars[result_mode] = 2;
@@ -268,9 +268,9 @@ void starts() {
         f.order.push_back(2);
     };
     ops::StartData data;
-    f.handler().Start(f.actor, ops::Node(f.request(mid)), data);
+    f.handler().Start(f.actor, GameCore::Unit::Operations::Node(f.request(mid)), data);
     check(!data.action && f.order.empty(), "missing city");
-    ops::Node node(f.request(abroad), 1);
+    GameCore::Unit::Operations::Node node(f.request(abroad), 1);
     f.handler().Start(f.actor, node, data);
     check(data.action && !data.remove && f.routes.HasOutgoingRoute(home, foreign) &&
           f.order == std::vector{1,2,3}, "route before favor before event");
@@ -282,7 +282,7 @@ void starts() {
     check(f.congress.players[0].favor == 8, "nonpositive favor ignored");
     Fixture base;
     base.other_player.ChangeAnyoneTradeToFavor(20);
-    MakeTradeRoute(base.state).Start(base.actor, ops::Node(base.request(abroad)), data);
+    GameCore::Unit::Operations::MakeTradeRoute(base.state).Start(base.actor, GameCore::Unit::Operations::Node(base.request(abroad)), data);
     check(base.routes.HasOutgoingRoute(home, foreign) && base.congress.players[0].favor == 0 &&
           base.events.back() == ops::Event{ops::EventType::started, make_route, 0}, "base start omits XP2 favor");
 }
@@ -290,7 +290,7 @@ void starts() {
 void continuation() {
     Fixture f;
     auto& handler = f.handler();
-    ops::Node node(f.request(), 1);
+    GameCore::Unit::Operations::Node node(f.request(), 1);
     ops::StartData start;
     handler.Start(f.actor, node, start);
     ops::ProcessingData data;
@@ -309,7 +309,7 @@ void continuation() {
           !f.mover.CanMove() && f.unit.operations.location == from && f.group.location == from &&
           !f.routes.cities.front().posts[0], "cancellation at a non-city");
     f.restore();
-    trade::Unit replacement{{0, 42}, f.path.front()};
+    GameCore::Unit::Trade replacement{{0, 42}, f.path.front()};
     check(f.routes.StartRoute(replacement, home, local, -1), "new trader");
     check(!handler.CheckComplete(f.actor, node, data) && data.done &&
           !handler.Deactivate(f.actor, node) && f.routes.HasOutgoingRoute(home, local, replacement.key) &&
@@ -350,7 +350,7 @@ void plunder_admission() {
     Fixture f;
     f.soldier();
     auto& handler = f.plunder();
-    const auto request = PlunderTradeRoute::MakeRequest(f.commands);
+    const auto request = GameCore::Unit::Commands::PlunderTradeRoute::MakeRequest(f.commands);
     commands::Values out;
     const auto can = [&](bool preview = false) {
         return handler.CanStart(f.command_actor, request, preview, &out);
@@ -382,7 +382,7 @@ void plunder_admission() {
     f.mover.embarked = true;
     check(!can(true), "embarked without modifier");
     f.mover.fight_while_embarked = true;
-    check(can() && !PlunderTradeRoute(f.state).CanStart(f.command_actor, request, true, nullptr),
+    check(can() && !GameCore::Unit::Commands::PlunderTradeRoute(f.state).CanStart(f.command_actor, request, true, nullptr),
           "only XP2 supports embarked modifier");
     f.mover.domain = 1;
     check(!can(true), "air domain");
@@ -427,7 +427,7 @@ void plunder_gold() {
         f.order.push_back(3);
     };
     game.effects.plundered = [&](auto actor, auto target, int plot) {
-        check(actor == trade::UnitID{0, id} && target == victim.key && plot == f.path.front(),
+        check(actor == Trade::UnitID{0, id} && target == victim.key && plot == f.path.front(),
               "plunder signal retains location");
         f.order.push_back(4);
     };
@@ -458,9 +458,9 @@ void plunder_execution() {
     f.other_player.ChangeAnyonePlunderFavor(4);
     check(f.other_player.IsAnyonePlunder() && f.other_player.GetAnyonePlunderFavor() == 3,
           "positive favor enables plunder");
-    const auto request = PlunderTradeRoute::MakeRequest(f.commands);
+    const auto request = GameCore::Unit::Commands::PlunderTradeRoute::MakeRequest(f.commands);
     f.cities.dispatch = [&](auto step, auto*, auto* unit, int) {
-        if (step == found_city::Step::delayed_death) f.order.push_back(unit->id);
+        if (step == FoundCity::Step::delayed_death) f.order.push_back(unit->id);
     };
     f.congress.players[0].favor_changed = [&](int who, int amount, int reason) {
         check(!f.grants.occupants.IsUnitAt({1, Hash(f.order.back())}, from.x, from.y, 1) &&
@@ -490,7 +490,7 @@ void plunder_execution() {
     base.soldier();
     auto& target = base.target(1, 17);
     base.other_player.ChangeAnyonePlunderFavor(5);
-    PlunderTradeRoute basic(base.state);
+    GameCore::Unit::Commands::PlunderTradeRoute basic(base.state);
     check(!basic.CanStart(base.command_actor, request, false, nullptr), "base requires war");
     base.source.war.insert(1);
     check(basic.CanStart(base.command_actor, request, false, nullptr), "base war plunder");
@@ -517,8 +517,6 @@ int main() {
         return 1;
     }
 }
-
-
 
 // XP2 test 0x2da05f0 ClassParameters::toString
 // XP2 test 0x2da1180 ClassParameters::~ClassParameters

@@ -11,38 +11,38 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::diplomacy {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2aa6f90
-Int PlayerDiplomacy::GetAtWarChangeTurn(Int other, const DiplomaticRelations& relations) const {
+Simulation::Diplomacy::Int Diplomacy::GetAtWarChangeTurn(Simulation::Diplomacy::Int other, const GameCore::Game::DiplomaticRelations& relations) const {
     return relations.GetWarChangedTurn(player, other);
 }
 
 // Linux XP2 RVA 0x2aa6dd0
-void PlayerDiplomacy::ResetOccupiedCities(Int other, city_transfer::World& transfers) const {
+void Diplomacy::ResetOccupiedCities(Simulation::Diplomacy::Int other, Simulation::CityTransfer::World& transfers) const {
     auto& cities = transfers.cities;
-    for (Int id : cities.grants.game.players.at(player).city_order) {
+    for (Simulation::Diplomacy::Int id : cities.grants.game.players.at(player).city_order) {
         auto& city = cities.players.at(player).cities.at(id);
-        if (transfers.IsOccupied(city, true) && city_transfer::GetOwnerBeforeOccupation(city) == other)
+        if (transfers.IsOccupied(city, true) && Simulation::CityTransfer::GetOwnerBeforeOccupation(city) == other)
             transfers.SetOccupied(city, false);
     }
 }
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Player
 
-namespace c6::deals {
+namespace Simulation::Deals {
 
 bool Context::AtWar(Int first, Int second) const {
     return treaties && treaties->relations.IsAtWar(first, second);
 }
 
 namespace {
-const research::GameTechs& Graph(const diplomacy::DiplomaticRelations& game) {
+const GameCore::Game::Techs& Graph(const GameCore::Game::DiplomaticRelations& game) {
     if (!game.technologies) throw std::logic_error("missing treaty technologies");
     return *game.technologies;
 }
 
-research::PlayerTechs& Research(const diplomacy::DiplomaticRelations& game, Int player) {
+GameCore::Player::Techs& Research(const GameCore::Game::DiplomaticRelations& game, Int player) {
     auto* techs = game.sources.at(player).techs;
     if (!techs) throw std::logic_error("missing treaty player research");
     return *techs;
@@ -89,19 +89,19 @@ Int Treaties::ComputeResearchAgreementTurns(Int a, Int b, Int tech) const {
 }
 
 // Linux XP2 RVA 0x2aa9390
-bool Treaties::IsDealItemValid(Int actor, const Item& item) const {
+bool Treaties::IsDealItemValid(Int actor, const GameCore::Diplomacy::Deal::Item::Instance& item) const {
     const auto& context = item.context;
-    if (item.GetType() != Agreements::type || !context.Valid(item.to)) return false;
-    const auto& agreement = dynamic_cast<const Agreements&>(item);
+    if (item.GetType() != GameCore::Diplomacy::Deal::Item::Agreements::type || !context.Valid(item.to)) return false;
+    const auto& agreement = dynamic_cast<const GameCore::Diplomacy::Deal::Item::Agreements&>(item);
     const Int other = item.to;
     const Id action = agreement.GetAgreementType();
     const Int value = Int(agreement.Value());
-    if (action == Agreements::alliance) {
+    if (action == GameCore::Diplomacy::Deal::Item::Agreements::alliance) {
         // This player-level check receives the raw alliance index, unlike IsValid.
         return !relations.IsAllied(actor, other) && GetPlayerWithAllianceType(actor, value) == -1 &&
                GetPlayerWithAllianceType(other, value) == -1;
     }
-    if (action == Agreements::research) {
+    if (action == GameCore::Diplomacy::Deal::Item::Agreements::research) {
         const Int tech = TechIndex(value);
         const auto& graph = Graph(relations);
         const auto& receiver = Research(relations, other);
@@ -113,8 +113,8 @@ bool Treaties::IsDealItemValid(Int actor, const Item& item) const {
             if (relations.GetResearchAgreementTech(actor, player) == tech) return false;
         return true;
     }
-    const bool joint = action == Agreements::joint_war;
-    if (!joint && action != Agreements::third_party_war) return false;
+    const bool joint = action == GameCore::Diplomacy::Deal::Item::Agreements::joint_war;
+    if (!joint && action != GameCore::Diplomacy::Deal::Item::Agreements::third_party_war) return false;
     const Int target = value;
     if (!actions) throw std::logic_error("missing war context for deal validation");
     const auto allowed = [&](Id war) {
@@ -123,7 +123,7 @@ bool Treaties::IsDealItemValid(Int actor, const Item& item) const {
                      : owner.IsThirdPartyWarTypeAllowed(war, other, target, *actions);
     };
     Id war = allowed(0xd75800ed) ? 0xd75800ed : 0x73b8c966;
-    if (auto it = item.parameters.find(Agreements::war_type_key); it != item.parameters.end())
+    if (auto it = item.parameters.find(GameCore::Diplomacy::Deal::Item::Agreements::war_type_key); it != item.parameters.end())
         war = it->second.AsUnsigned();
     if (!context.Valid(target) || !context.Alive(target) || !context.players.at(target).major)
         return false;
@@ -215,7 +215,7 @@ void Treaties::IndividualMakePeaceWith(Context& context, Int a, Int b, bool igno
     relations.player(a).ChangeWarWearinessFrom(b, Int(0u - Id(peace_decay)));
     relations.player(b).ChangeWarWearinessFrom(a, Int(0u - Id(peace_decay)));
     const auto& effects = relations.effects;
-    if (effects.signal) effects.signal(diplomacy::RelationSignal::peace, a, b, 0);
+    if (effects.signal) effects.signal(Diplomacy::RelationSignal::peace, a, b, 0);
     for (Int recipient : alive) {
         if (recipient != a && recipient != b &&
             (!relations.HasMet(recipient, a) || !relations.HasMet(recipient, b))) continue;
@@ -241,8 +241,12 @@ void Treaties::MakePeaceWith(Context& context, Int a, Int b, bool ignore_duratio
     }
 }
 
+}
+
+namespace GameCore::Diplomacy::Deal {
+
 // Linux XP2 RVA 0x2c68a70
-const Item* Instance::FindItemByType(Int from, Int to, Id type, Id subtype) const {
+const GameCore::Diplomacy::Deal::Item::Instance* Instance::FindItemByType(Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Id type, Simulation::Deals::Id subtype) const {
     for (const auto& item : items) {
         if (item->GetType() != type) continue;
         if ((item->from != from || item->to != to) &&
@@ -252,6 +256,10 @@ const Item* Instance::FindItemByType(Int from, Int to, Id type, Id subtype) cons
     return nullptr;
 }
 
+} // namespace GameCore::Diplomacy::Deal
+
+namespace Simulation::Deals {
+
 // Linux XP2 RVA 0x2c6da40
 bool IsActionTypeAlliance(Id action) {
     switch (action) {
@@ -260,37 +268,41 @@ bool IsActionTypeAlliance(Id action) {
     case 0x0c2ac2e9:
     case 0x19af6f33:
     case 0x55d1522d:
-    case Agreements::alliance: return true;
+    case GameCore::Diplomacy::Deal::Item::Agreements::alliance: return true;
     default: return false;
     }
 }
 
-// Linux XP2 RVA 0x2c6b0a0
-Agreements::Agreements(Context& context) : Item(context) { subtype = UINT32_MAX; }
+}
 
-Agreements::Agreements(Context& context, Int from, Int to, Int duration, Id action)
-    : Item(context, from, to, duration, 0) { SetAgreementType(action); }
+namespace GameCore::Diplomacy::Deal::Item {
+
+// Linux XP2 RVA 0x2c6b0a0
+Agreements::Agreements(Simulation::Deals::Context& context) : Instance(context) { subtype = UINT32_MAX; }
+
+Agreements::Agreements(Simulation::Deals::Context& context, Simulation::Deals::Int from, Simulation::Deals::Int to, Simulation::Deals::Int duration, Simulation::Deals::Id action)
+    : Instance(context, from, to, duration, 0) { SetAgreementType(action); }
 
 // Linux XP2 RVA 0x2c6bf60
-std::unique_ptr<Agreements> Agreements::Create(Context& context) {
+std::unique_ptr<Agreements> Agreements::Create(Simulation::Deals::Context& context) {
     return std::make_unique<Agreements>(context);
 }
 
 // Linux XP2 RVA 0x2c6db20
-Id Agreements::GetType() const { return type; }
+Simulation::Deals::Id Agreements::GetType() const { return type; }
 
 // Linux XP2 RVA 0x206f6f0
-Id Agreements::GetAgreementType() const { return subtype; }
+Simulation::Deals::Id Agreements::GetAgreementType() const { return subtype; }
 
 // Linux XP2 RVA 0x2c6bf10
-void Agreements::SetAgreementType(Id action) { subtype = action; }
+void Agreements::SetAgreementType(Simulation::Deals::Id action) { subtype = action; }
 
-Id Agreements::Value() const {
+Simulation::Deals::Id Agreements::Value() const {
     const auto it = parameters.find(value_key);
     return it != parameters.end() ? it->second.AsUnsigned() : UINT32_MAX;
 }
 
-Treaties& Agreements::State() const {
+Simulation::Deals::Treaties& Agreements::State() const {
     if (!context.treaties) throw std::logic_error("missing treaty bindings");
     return *context.treaties;
 }
@@ -301,35 +313,43 @@ bool Agreements::IsBidirectional() const {
 }
 
 // Linux XP2 RVA 0x2c6bcc0
-bool Agreements::IsEquivalent(const Item& other) const {
-    return Item::IsEquivalent(other) ||
+bool Agreements::IsEquivalent(const Instance& other) const {
+    return Instance::IsEquivalent(other) ||
         (IsBidirectional() && GetType() == other.GetType() && subtype == other.subtype);
 }
 
 // Linux XP2 RVA 0x2c6bd30
-bool Agreements::IsMutuallyExclusiveWith(const Item& other) const {
+bool Agreements::IsMutuallyExclusiveWith(const Instance& other) const {
     return IsBidirectional() && IsEquivalent(other) && other.subtype != peace;
 }
 
+} // namespace GameCore::Diplomacy::Deal::Item
+
+namespace Simulation::Deals {
+
 namespace {
-bool OccupiedCity(const Item& term) {
-    const auto* city = dynamic_cast<const Cities*>(&term);
+bool OccupiedCity(const GameCore::Diplomacy::Deal::Item::Instance& term) {
+    const auto* city = dynamic_cast<const GameCore::Diplomacy::Deal::Item::Cities*>(&term);
     if (!city) return false;
     const auto* record = city->GetCity();
     return record && term.context.city_trade->world.IsOccupied(*record, true);
 }
 } // namespace
 
+}
+
+namespace GameCore::Diplomacy::Deal::Item {
+
 // Linux XP2 RVA 0x2c6d840
-bool Agreements::IsAssociatedWith(const Item& other) const {
+bool Agreements::IsAssociatedWith(const Instance& other) const {
     if (other.GetType() == type && other.IsBidirectional() &&
         other.to == from && other.from == to && other.subtype == GetAgreementType()) return true;
-    return GetAgreementType() == peace && OccupiedCity(other);
+    return GetAgreementType() == peace && Simulation::Deals::OccupiedCity(other);
 }
 
 // Linux XP2 RVA 0x2c6d900
-bool Agreements::ValidateAssociated(Item& other) const {
-    if (other.GetType() != type) return GetAgreementType() == peace && OccupiedCity(other);
+bool Agreements::ValidateAssociated(Instance& other) const {
+    if (other.GetType() != type) return GetAgreementType() == peace && Simulation::Deals::OccupiedCity(other);
     auto& reverse = dynamic_cast<Agreements&>(other);
     reverse.from = to;
     reverse.to = from;
@@ -342,9 +362,9 @@ bool Agreements::ValidateAssociated(Item& other) const {
 }
 
 // Linux XP2 RVA 0x2c6d460
-void Agreements::MakeAssociated(std::vector<std::unique_ptr<Item>>& out) const {
+void Agreements::MakeAssociated(std::vector<std::unique_ptr<Instance>>& out) const {
     if (IsBidirectional()) {
-        if (auto reverse = Manager::CreateDealItem(context, GetType())) {
+        if (auto reverse = GameCore::Diplomacy::Deal::Manager::CreateDealItem(context, GetType())) {
             reverse->from = to;
             reverse->to = from;
             ValidateAssociated(*reverse);
@@ -353,10 +373,10 @@ void Agreements::MakeAssociated(std::vector<std::unique_ptr<Item>>& out) const {
     }
     if (GetAgreementType() != peace || !context.city_trade) return;
     auto& world = context.city_trade->world;
-    const auto append = [&](Int owner, Int previous) {
-        for (Int id : world.cities.grants.game.players.at(owner).city_order) {
+    const auto append = [&](Simulation::Deals::Int owner, Simulation::Deals::Int previous) {
+        for (Simulation::Deals::Int id : world.cities.grants.game.players.at(owner).city_order) {
             const auto& city = world.cities.players.at(owner).cities.at(id);
-            if (!world.IsOccupied(city, true) || city_transfer::GetOwnerBeforeOccupation(city) != previous)
+            if (!world.IsOccupied(city, true) || Simulation::CityTransfer::GetOwnerBeforeOccupation(city) != previous)
                 continue;
             auto cession = Cities::Create(context);
             cession->from = previous;
@@ -371,13 +391,13 @@ void Agreements::MakeAssociated(std::vector<std::unique_ptr<Item>>& out) const {
 }
 
 // Linux XP2 RVA 0x2c6bf20
-Agreements& Agreements::Assign(const Item& other) {
-    if (this != &other && GetType() == other.GetType()) Item::Assign(other);
+Agreements& Agreements::Assign(const Instance& other) {
+    if (this != &other && GetType() == other.GetType()) Instance::Assign(other);
     return *this;
 }
 
 // Linux XP2 RVA 0x2c6bfd0
-const Agreements* Agreements::Find(const Manager& manager, Int a, Int b, Id action) {
+const Agreements* Agreements::Find(const GameCore::Diplomacy::Deal::Manager& manager, Simulation::Deals::Int a, Simulation::Deals::Int b, Simulation::Deals::Id action) {
     for (const auto* deal : manager.GetPlayerDeals(a)) {
         for (const auto& term : deal->items) {
             if (term->GetType() != type || !term->IsEnacted() || term->IsExpired()) continue;
@@ -391,48 +411,48 @@ const Agreements* Agreements::Find(const Manager& manager, Int a, Int b, Id acti
 
 // Linux XP2 RVA 0x2c6bde0
 void Agreements::ReadParameters(std::istream& in) {
-    Item::ReadParameters(in);
-    if (GetAgreementType() == research) parameters[value_key] = {2, Id(State().TechIndex(Value()))};
+    Instance::ReadParameters(in);
+    if (GetAgreementType() == research) parameters[value_key] = {2, Simulation::Deals::Id(State().TechIndex(Value()))};
 }
 
 // Linux XP2 RVA 0x2c6be80
 void Agreements::WriteParameters(std::ostream& out) const {
-    if (GetAgreementType() != research) return Item::WriteParameters(out);
+    if (GetAgreementType() != research) return Instance::WriteParameters(out);
     Agreements copy{context};
     copy.parameters.Copy(parameters);
     copy.parameters[value_key] = {2, State().TechHash(Value())};
-    copy.Item::WriteParameters(out);
+    copy.Instance::WriteParameters(out);
 }
 
 // Linux XP2 RVA 0x2c6bd80
 void Agreements::Read(std::istream& in) {
-    Item::Read(in);
-    Int version;
-    message_stream::Read(in, version);
-    if (version == 1) message_stream::Read(in, subtype);
+    Instance::Read(in);
+    Simulation::Deals::Int version;
+    Simulation::MessageStream::Read(in, version);
+    if (version == 1) Simulation::MessageStream::Read(in, subtype);
 }
 
 // Linux XP2 RVA 0x2c6bdc0
 void Agreements::Write(std::ostream& out) const {
-    Item::Write(out);
-    message_stream::Write(out, 2);
+    Instance::Write(out);
+    Simulation::MessageStream::Write(out, 2);
 }
 
 // Linux XP2 RVA 0x2c6b7c0
-Int Agreements::IsValid(const Instance* proposal, Data::TypedVariantMap* results) const {
-    const Int result = Item::IsValid(proposal, results);
+Simulation::Deals::Int Agreements::IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results) const {
+    const Simulation::Deals::Int result = Instance::IsValid(proposal, results);
     if (result != 1) return result;
-    const Id action = GetAgreementType();
+    const Simulation::Deals::Id action = GetAgreementType();
     if (action == research) return State().TechIndex(Value()) == -1 ? 2 : 1;
-    if (IsActionTypeAlliance(action)) {
-        const Int kind = State().AllianceIndex(Value());
+    if (Simulation::Deals::IsActionTypeAlliance(action)) {
+        const Simulation::Deals::Int kind = State().AllianceIndex(Value());
         if (kind == -1) return 2;
         if (State().GetPlayerWithAllianceType(from, kind) != -1 ||
             State().GetPlayerWithAllianceType(to, kind) != -1) return 0;
         return State().relations.HasDeclaredFriendship(from, to);
     }
     if (action == joint_war || action == third_party_war) {
-        const Int target = Int(Value());
+        const Simulation::Deals::Int target = Simulation::Deals::Int(Value());
         if (!context.Valid(target) || !context.Alive(target) || !context.players.at(target).major) return 2;
         if (context.AtWar(from, target) || context.AtWar(to, target) != (action == third_party_war))
             return 0;
@@ -443,17 +463,17 @@ Int Agreements::IsValid(const Instance* proposal, Data::TypedVariantMap* results
 
 // Linux XP2 RVA 0x2c6bad0
 bool Agreements::IsStillValid() const {
-    const Id action = GetAgreementType();
+    const Simulation::Deals::Id action = GetAgreementType();
     if (action == research) {
         const auto& game = State().relations;
-        const Int tech = State().TechIndex(Value());
-        for (Int player : {from, to}) {
-            const auto& techs = Research(game, player);
-            if (techs.HasBoostBeenTriggered(Graph(game), tech) ||
-                techs.HasTech(Graph(game), tech)) return false;
+        const Simulation::Deals::Int tech = State().TechIndex(Value());
+        for (Simulation::Deals::Int player : {from, to}) {
+            const auto& techs = Simulation::Deals::Research(game, player);
+            if (techs.HasBoostBeenTriggered(Simulation::Deals::Graph(game), tech) ||
+                techs.HasTech(Simulation::Deals::Graph(game), tech)) return false;
         }
     } else if (action == joint_war || action == third_party_war) {
-        const Int target = Int(Value());
+        const Simulation::Deals::Int target = Simulation::Deals::Int(Value());
         return context.Valid(target) && context.Alive(target) &&
                context.AtWar(from, target) && context.AtWar(to, target);
     }
@@ -461,8 +481,8 @@ bool Agreements::IsStillValid() const {
 }
 
 // Linux XP2 RVA 0x2c6b380
-void Agreements::Enact(Id deal_id) {
-    const Id action = GetAgreementType();
+void Agreements::Enact(Simulation::Deals::Id deal_id) {
+    const Simulation::Deals::Id action = GetAgreementType();
     switch (action) {
     case open_borders: {
         auto& game = State().relations;
@@ -482,27 +502,27 @@ void Agreements::Enact(Id deal_id) {
         break;
     }
     case research: {
-        const Int tech = State().TechIndex(Value());
+        const Simulation::Deals::Int tech = State().TechIndex(Value());
         State().relations.SetResearchAgreementTech(from, to, tech, context.turn);
         duration = State().ComputeResearchAgreementTurns(from, to, tech);
         break;
     }
     case joint_war:
     case third_party_war: {
-        const Int target = Int(Value());
+        const Simulation::Deals::Int target = Simulation::Deals::Int(Value());
         if (action == joint_war) {
             State().relations.SetJointWarTarget(from, to, target, context.turn);
             State().relations.SetJointWarTarget(to, from, target, context.turn);
         }
         const auto it = parameters.find(war_type_key);
-        const Id war = it != parameters.end() ? it->second.AsUnsigned() :
+        const Simulation::Deals::Id war = it != parameters.end() ? it->second.AsUnsigned() :
                        action == joint_war ? 0x1d3fe969 : 0x4396d725;
         State().send_war_action(from, target, war, true);
         if (action == joint_war) State().send_war_action(to, target, war, true);
         break;
     }
     }
-    Item::Enact(deal_id);
+    Instance::Enact(deal_id);
 }
 
 // Linux XP2 RVA 0x2c6b100
@@ -522,25 +542,25 @@ void Agreements::Revoke() {
         State().relations.SetResearchAgreementTech(to, from, -1, context.turn);
         break;
     case third_party_war:
-        State().relations.SetJointWarTarget(from, -1, Int(Value()), context.turn);
+        State().relations.SetJointWarTarget(from, -1, Simulation::Deals::Int(Value()), context.turn);
         [[fallthrough]];
     case joint_war:
-        State().relations.SetJointWarTarget(to, -1, Int(Value()), context.turn);
+        State().relations.SetJointWarTarget(to, -1, Simulation::Deals::Int(Value()), context.turn);
         break;
     }
 }
 
 // Linux XP2 RVA 0x2c6b280
-void Agreements::DoTurn(Id) {
+void Agreements::DoTurn(Simulation::Deals::Id) {
     if (IsStillValid()) {
         if (!IsExpired()) return;
         if (GetAgreementType() == research) {
             const auto& game = State().relations;
-            const Int tech = State().TechIndex(Value());
-            for (Int player : {from, to}) {
-                auto& techs = Research(game, player);
-                if (!techs.HasBoostBeenTriggered(Graph(game), tech))
-                    techs.TriggerBoost(Graph(game), tech, 5, game.sources.at(player).research_effects);
+            const Simulation::Deals::Int tech = State().TechIndex(Value());
+            for (Simulation::Deals::Int player : {from, to}) {
+                auto& techs = Simulation::Deals::Research(game, player);
+                if (!techs.HasBoostBeenTriggered(Simulation::Deals::Graph(game), tech))
+                    techs.TriggerBoost(Simulation::Deals::Graph(game), tech, 5, game.sources.at(player).research_effects);
             }
         }
     }
@@ -551,8 +571,8 @@ void Agreements::DoTurn(Id) {
 Agreements::~Agreements() { Revoke(); }
 
 // Linux XP2 RVA 0x2c6c0f0
-void Agreements::CreatePossible(const Manager& manager, const Instance*, Int from, Int to,
-                                 Id subtype, Items& out) {
+void Agreements::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, const GameCore::Diplomacy::Deal::Instance*, Simulation::Deals::Int from, Simulation::Deals::Int to,
+                                 Simulation::Deals::Id subtype, Simulation::Deals::Items& out) {
     auto& c = manager.GetContext();
     if (!c.Alive(from) || !c.Alive(to)) return;
     if (subtype && subtype != research && subtype != alliance &&
@@ -561,7 +581,7 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
     auto& treaties = *c.treaties;
     const auto& actions = *treaties.actions;
     auto& actor = treaties.relations.player(from);
-    const auto candidate = [&](Id kind) {
+    const auto candidate = [&](Simulation::Deals::Id kind) {
         auto item = Create(c);
         item->SetPlayers(from, to);
         item->duration = treaties.relations.speed.AdjustForGameSpeed(actions.rules.at(kind).duration,
@@ -569,13 +589,13 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
         item->SetAgreementType(kind);
         return item;
     };
-    const auto eligible = [&](Agreements& trial, Id value) {
+    const auto eligible = [&](Agreements& trial, Simulation::Deals::Id value) {
         trial.SetValueType({3, value});
         return treaties.IsDealItemValid(from, trial);
     };
 
     if (!subtype) {
-        for (Id kind : treaties.agreement_actions) {
+        for (Simulation::Deals::Id kind : treaties.agreement_actions) {
             if (manager.FindDealItemByType(from, to, type, kind)) continue;
             const auto& rule = actions.rules.at(kind);
             const bool human = actor.manager && !actor.manager->IsAI(from);
@@ -585,12 +605,12 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
                 Agreements trial{c, from, to, 0, kind};
                 bool found = false;
                 if (kind == research) {
-                    for (Id index = 0; index < treaties.technologies.size(); ++index) {
+                    for (Simulation::Deals::Id index = 0; index < treaties.technologies.size(); ++index) {
                         if (eligible(trial, index)) { found = true; break; }
                     }
                 } else {
-                    for (Int target : actor.alive_majors) {
-                        if (target != from && target != to && eligible(trial, Id(target))) {
+                    for (Simulation::Deals::Int target : actor.alive_majors) {
+                        if (target != from && target != to && eligible(trial, Simulation::Deals::Id(target))) {
                             found = true;
                             break;
                         }
@@ -606,7 +626,7 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
     Agreements trial{c, from, to, 0, subtype};
     if (subtype == alliance || subtype == research) {
         const auto hashes = subtype == alliance ? treaties.alliances : treaties.technologies;
-        for (Id index = 0; index < hashes.size(); ++index) {
+        for (Simulation::Deals::Id index = 0; index < hashes.size(); ++index) {
             if (!eligible(trial, index)) continue;
             auto item = candidate(subtype);
             item->SetValueType({3, hashes[index]});
@@ -614,14 +634,14 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
         }
         return;
     }
-    for (Int target : actor.alive_majors) {
+    for (Simulation::Deals::Int target : actor.alive_majors) {
         if (target == from || target == to) continue;
-        trial.SetValueType({3, Id(target)});
-        for (Id war : treaties.wars) {
+        trial.SetValueType({3, Simulation::Deals::Id(target)});
+        for (Simulation::Deals::Id war : treaties.wars) {
             trial.EditParameters()[war_type_key] = {3, war};
             if (!treaties.IsDealItemValid(from, trial)) continue;
             auto item = candidate(subtype);
-            item->SetValueType({3, Id(target)});
+            item->SetValueType({3, Simulation::Deals::Id(target)});
             item->EditParameters()[war_type_key] = {3, war};
             out.push_back(std::move(item));
         }
@@ -629,15 +649,15 @@ void Agreements::CreatePossible(const Manager& manager, const Instance*, Int fro
 }
 
 // Linux XP2 RVA 0x2c6cf40
-void Agreements::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
-    Item::SetPossibleTableItems(row, viewer);
+void Agreements::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Simulation::Deals::Int viewer) const {
+    Instance::SetPossibleTableItems(row, viewer);
     row.subtype_name = row.action_name(GetSubType());
     row.WriteText("SubTypeName", row.subtype_name);
     const auto value = GetValueType();
-    row.SetForType(Id(value.AsInt()));
+    row.SetForType(Simulation::Deals::Id(value.AsInt()));
 
     char buffer[512]{};
-    const auto read = [&](const auto& resolve) -> PossibleTable::Text {
+    const auto read = [&](const auto& resolve) -> Simulation::Deals::PossibleTable::Text {
         const char* text = resolve(*this, buffer);
         if (!text || !*text) return std::nullopt;
         return std::string(text);
@@ -648,12 +668,8 @@ void Agreements::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
     row.WriteText("ForTypeDisplayName", row.display_name);
     const auto& values = GetParameters();
     row.parameters.Copy(values);
-    row.Write("Parameters", PossibleTable::ParameterTable{values, true});
+    row.Write("Parameters", Simulation::Deals::PossibleTable::ParameterTable{values, true});
 }
-
-} // namespace c6::deals
-
-namespace c6::deals {
 
 // XP2 pending 0x2c6b260
 void Agreements::Destruct() {
@@ -941,4 +957,4 @@ const char * Agreements::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSiz
     ::xp2::unimplemented(0x2c6d2d0);
 }
 
-} // namespace c6::deals
+} // namespace GameCore::Diplomacy::Deal::Item

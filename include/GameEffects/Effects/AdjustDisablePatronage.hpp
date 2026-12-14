@@ -9,14 +9,14 @@ class AdjustDisablePatronage : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    using PlayerEffect::Apply;
-    using PlayerEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
+    using GameEffects::Effects::PlayerEffect::Apply;
+    using GameEffects::Effects::PlayerEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Player&) override;
     bool Remove(const Player&) override;
     bool SupportsRemove() const override;
     ~AdjustDisablePatronage() override;
-    explicit AdjustDisablePatronage(c6::modifiers::WorldBindings&);
+    explicit AdjustDisablePatronage(Simulation::Modifiers::WorldBindings&);
 private:
     bool m_bDisable;  // 0x8
     GameCore::YieldTypes m_Yield;  // 0xc

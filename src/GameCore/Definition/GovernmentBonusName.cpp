@@ -1,12 +1,12 @@
 #include "GameCore/Definition/GovernmentBonusName.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fae50
 void GovernmentBonusName::SetGovernmentBonusType(const char* governmentBonusType) {
     m_GovernmentBonusType = governmentBonusType ? governmentBonusType : "";
-    m_GovernmentBonusTypeHash = governmentBonusType ? c6::initialization::MakeHash(governmentBonusType) : 0;
+    m_GovernmentBonusTypeHash = governmentBonusType ? GameCore::Utilities::MakeHash(governmentBonusType) : 0;
 }
 
 // Linux XP2 RVA 0x2236300

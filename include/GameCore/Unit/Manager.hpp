@@ -7,21 +7,20 @@
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
 
-namespace c6::routes { class Manager; }
-namespace c6::terrain { struct Edges; }
-namespace c6::unit_lifetime {
+namespace GameCore::Map::Route { class Manager; }
+namespace Simulation::Terrain { struct Edges; }
+namespace Simulation::UnitLifetime {
 
-using initialization::Id;
-using initialization::Occupant;
-using initialization::StartingUnit;
+using Initialization::Id;
+using Initialization::Occupant;
 
 // Reuse the signed 16-bit player and component type and unsigned 32-bit ID.
-using Component = NotificationTarget;
+using Component = GameCore::Player::ComponentID;
 inline constexpr Component empty{-1, 0, UINT32_MAX};
-[[nodiscard]] Component GetComponentID(const StartingUnit&);
-void RemovePromotableUnit(PromoteUnit&, Component);
+[[nodiscard]] Component GetComponentID(const GameCore::Unit::Instance&);
+void RemovePromotableUnit(GameCore::Reporting::Notification::PromoteUnit&, Component);
 
-using Pairings = ObjectPairing;
+using Pairings = GameCore::ObjectPairing::Manager;
 
 struct District {
     WorkerCityID city;
@@ -29,69 +28,81 @@ struct District {
     bool siege_protection = false;
 };
 
+}
+
+namespace GameCore::Unit {
+
 struct MovementNode {
-    skip_turn::PathNode result;
+    GameCore::Pathfinder::ResultNode result;
     std::int16_t exit_source = -1, entry_source = -1;
     MovementNode();
-    void Copy(const skip_turn::PathNode&);
+    void Copy(const GameCore::Pathfinder::ResultNode&);
 
 public:
     // XP2 declaration 0x26b1700
     static void Construct(GameCore::Unit::MovementNode &&);
 };
 
+} // namespace GameCore::Unit
+
+namespace Simulation::UnitLifetime {
+
 struct PathInputs {
-    const visibility::Instance& sight;
-    std::span<const terrain::Edges> edges;
-    const routes::Manager& routes;
+    const GameCore::Map::Player::Visibility::Instance& sight;
+    std::span<const Terrain::Edges> edges;
+    const GameCore::Map::Route::Manager& routes;
     // Bind the actor's const MoveExecution::TestMoveTo overload.
-    std::function<Id(skip_turn::PathCache*, PlotCoord, std::uint32_t)> test_move;
+    std::function<Id(GameCore::Pathfinder::ResultNodeArray*, PlotCoord, std::uint32_t)> test_move;
 };
+
+}
+
+namespace GameCore::Unit {
 
 // One per game. Bind the same player, placement and formation stores used
 // by founding. Immediate destruction invalidates the unit and its components.
-struct Manager : combat::DeathEffects, components::Component {
-    found_city::World& world;
-    Pairings pairings{};
+struct Manager : Simulation::Combat::DeathEffects, Simulation::Components::Component {
+    GameCore::City::Placement& world;
+    Simulation::UnitLifetime::Pairings pairings{};
     // City-center plot index -> resolved valid district component.
-    std::map<Id, District> districts{};
-    std::function<bool(Id owner, movement::Id formation, PlotCoord)> in_zoc{};
-    std::function<bool(Id owner, PlotCoord)> best_defender{}, enemy_or_zoc{};
-    std::function<bool(const StartingUnit&)> auto_siege{};
-    std::function<bool(Id owner, Id other)> at_war{};
-    std::function<void(WorkerCityID, bool)> report_siege{};
+    std::map<Simulation::UnitLifetime::Id, Simulation::UnitLifetime::District> districts{};
+    std::function<bool(Simulation::UnitLifetime::Id owner, Simulation::Movement::Id formation, Simulation::PlotCoord)> in_zoc{};
+    std::function<bool(Simulation::UnitLifetime::Id owner, Simulation::PlotCoord)> best_defender{}, enemy_or_zoc{};
+    std::function<bool(const Instance&)> auto_siege{};
+    std::function<bool(Simulation::UnitLifetime::Id owner, Simulation::UnitLifetime::Id other)> at_war{};
+    std::function<void(Simulation::WorkerCityID, bool)> report_siege{};
 
-    explicit Manager(found_city::World&);
-    static const Manager* Get(const components::Game&);
-    static Manager* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
-    static std::unique_ptr<Manager> CreateComponent(found_city::World&);
-    components::Game* game = nullptr;
-    void Initialize(components::Game*);
+    explicit Manager(GameCore::City::Placement&);
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent(GameCore::City::Placement&);
+    Simulation::Components::Game* game = nullptr;
+    void Initialize(Simulation::Components::Game*);
     void Initialize() override { Initialize(world.grants.game.components); }
     void Uninitialize() override;
     void Reset();
-    void ChangeMovesRemaining(const StartingUnit&, Id whole_moves);
-    void FinishMoves(const StartingUnit&);
+    void ChangeMovesRemaining(const Instance&, Simulation::UnitLifetime::Id whole_moves);
+    void FinishMoves(const Instance&);
     // Header IDs and decoded member values stand in for the binary archive.
-    StartingUnit* CreateUnit(NotificationTarget, const std::function<void(StartingUnit&, movement::Unit&)>& load);
-    bool DestroyUnit(NotificationTarget);
-    movement::Formation* CreateFormation(NotificationTarget, const std::function<void(movement::Formation&)>& load);
-    bool DestroyFormation(NotificationTarget);
-    bool GetMoveToPath(NotificationTarget, std::uint32_t destination, std::vector<MovementNode>& nodes,
-                       std::vector<Id>& crossings, const PathInputs&) const;
+    Instance* CreateUnit(GameCore::Player::ComponentID, const std::function<void(Instance&, Simulation::Movement::Unit&)>& load);
+    bool DestroyUnit(GameCore::Player::ComponentID);
+    GameCore::Formation::Instance* CreateFormation(GameCore::Player::ComponentID, const std::function<void(GameCore::Formation::Instance&)>& load);
+    bool DestroyFormation(GameCore::Player::ComponentID);
+    bool GetMoveToPath(GameCore::Player::ComponentID, std::uint32_t destination, std::vector<MovementNode>& nodes,
+                       std::vector<Simulation::UnitLifetime::Id>& crossings, const Simulation::UnitLifetime::PathInputs&) const;
 
-    [[nodiscard]] StartingUnit* Create(Id owner, initialization::Hash type, Id x, Id y,
-                                       initialization::Hash city = initialization::none);
-    [[nodiscard]] StartingUnit* EditUnit(Occupant) const;
-    [[nodiscard]] bool IsBesieged(const District&, PlotCoord) const;
-    void SetSiegeStatus(District&, bool);
-    void CheckSiegePlot(PlotCoord center, Id owner, const Map::Plot&);
-    void CheckForSiegeNear(PlotCoord center, Id owner);
-    bool DestroyUnit(StartingUnit*, bool delay);
-    bool Kill(StartingUnit*, bool delay, Id player);
-    void Kill(combat::MeleeUnit&, bool delay, Id player) override;
-    bool DoDelayedDeath(StartingUnit&);
+    [[nodiscard]] Instance* Create(Simulation::UnitLifetime::Id owner, Simulation::Initialization::Hash type, Simulation::UnitLifetime::Id x, Simulation::UnitLifetime::Id y,
+                                       Simulation::Initialization::Hash city = Simulation::Initialization::none);
+    [[nodiscard]] Instance* EditUnit(Simulation::Initialization::Occupant) const;
+    [[nodiscard]] bool IsBesieged(const Simulation::UnitLifetime::District&, Simulation::PlotCoord) const;
+    void SetSiegeStatus(Simulation::UnitLifetime::District&, bool);
+    void CheckSiegePlot(Simulation::PlotCoord center, Simulation::UnitLifetime::Id owner, const GameCore::Map::IInstance::Plot&);
+    void CheckForSiegeNear(Simulation::PlotCoord center, Simulation::UnitLifetime::Id owner);
+    bool DestroyUnit(Instance*, bool delay);
+    bool Kill(Instance*, bool delay, Simulation::UnitLifetime::Id player);
+    void Kill(Simulation::Combat::MeleeUnit&, bool delay, Simulation::UnitLifetime::Id player) override;
+    bool DoDelayedDeath(Instance&);
 
 public:
     // XP2 declaration 0x26aee30
@@ -99,4 +110,4 @@ public:
     void Destruct();
 };
 
-} // namespace c6::unit_lifetime
+} // namespace GameCore::Unit

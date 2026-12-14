@@ -5,28 +5,28 @@
 
 #include <algorithm>
 
-namespace c6::components {
+namespace Simulation::Components {
 
 // Local factory bindings for managers also borrowed by the turn and unit systems.
 struct GameArchaeologyComponent final : Component {
-    archaeology::World& world;
-    static const archaeology::World* Get(const Game&);
-    static archaeology::World* Edit(Game&);
+    GameCore::Game::Archaeology& world;
+    static const GameCore::Game::Archaeology* Get(const Game&);
+    static GameCore::Game::Archaeology* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
-    static std::unique_ptr<GameArchaeologyComponent> CreateComponent(archaeology::World&);
-    explicit GameArchaeologyComponent(archaeology::World& world) : world(world) {}
+    static std::unique_ptr<GameArchaeologyComponent> CreateComponent(GameCore::Game::Archaeology&);
+    explicit GameArchaeologyComponent(GameCore::Game::Archaeology& world) : world(world) {}
     void Initialize() override { world.Initialize(); }
     void Uninitialize() override { world.Uninitialize(); }
 };
 
 struct GreatPeopleComponent final : Component {
-    initialization::Initializer& game;
-    great_people::GreatPeople& people;
-    static const great_people::GreatPeople* Get(const Game&);
-    static great_people::GreatPeople* Edit(Game&);
+    Initialization::Initializer& game;
+    GameCore::Game::GreatPeople& people;
+    static const GameCore::Game::GreatPeople* Get(const Game&);
+    static GameCore::Game::GreatPeople* Edit(Game&);
     static void RegisterComponent(Game&, const char*, Factory);
-    static std::unique_ptr<GreatPeopleComponent> CreateComponent(initialization::Initializer&, great_people::GreatPeople&);
-    GreatPeopleComponent(initialization::Initializer& game, great_people::GreatPeople& people)
+    static std::unique_ptr<GreatPeopleComponent> CreateComponent(Initialization::Initializer&, GameCore::Game::GreatPeople&);
+    GreatPeopleComponent(Initialization::Initializer& game, GameCore::Game::GreatPeople& people)
         : game(game), people(people) {}
     void Initialize() override {
         const bool has_game_eras = Game::IsInstanced(game) &&
@@ -38,4 +38,4 @@ struct GreatPeopleComponent final : Component {
     void Uninitialize() override { people.Uninitialize(); }
 };
 
-} // namespace c6::components
+} // namespace Simulation::Components

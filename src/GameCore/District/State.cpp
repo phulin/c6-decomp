@@ -8,18 +8,17 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 using Id = std::int32_t;
 using Hash = std::uint32_t;
-using district_placement::World;
 
 Id add(Id value, Id delta) {
     return static_cast<Id>(static_cast<Hash>(value) + delta);
 }
 
-void grant_unit(World& world, found_city::Record& city, const DistrictWork& district,
-                const initialization::GrantPlayer& player, Hash unit) {
+void grant_unit(DistrictConstruction::World& world, GameCore::City::Instance& city, const DistrictWork& district,
+                const Initialization::GrantPlayer& player, Hash unit) {
     const auto person_class = world.GreatPersonClassTypeForUnitHash(unit);
     if (person_class != -1) {
         if (world.award_person) world.award_person(city.GetOwner(), person_class);
@@ -51,7 +50,7 @@ void grant_unit(World& world, found_city::Record& city, const DistrictWork& dist
 } // namespace
 
 // Linux XP2 RVA 0x291d4b0
-district_placement::Placed::Placed(const plot_yield::Rules& rules, const Plot& p, std::size_t classes)
+DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& rules, const Plot& p, std::size_t classes)
     : state{-1}, work{state, -1}, yields{rules, state, p} {
     state.instance = &work;
     work.yields = &yields;
@@ -60,10 +59,18 @@ district_placement::Placed::Placed(const plot_yield::Rules& rules, const Plot& p
     work.Initialize(yields.changes.values.size(), classes);
 }
 
+}
+
+namespace GameCore::District {
+
 // Linux XP2 RVA 0x291cb30
-void DistrictCombat::Initialize(DistrictWork* district) {
+void Combat::Initialize(Simulation::DistrictWork* district) {
     parent = district;
 }
+
+} // namespace GameCore::District
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2420e20
 ::Data::TypedVariantMap& DistrictWork::EditDynamicProperties() { return properties; }
@@ -118,38 +125,38 @@ Hash DistrictWork::GetCityID() const { return city_id; }
 void DistrictWork::SetCityID(Hash value) { city_id = value; }
 
 // Linux XP2 RVA 0x2920ab0
-void DistrictWork::SetCity(const found_city::Record& city) { city_id = city.GetID(); }
+void DistrictWork::SetCity(const GameCore::City::Instance& city) { city_id = city.GetID(); }
 
 // Linux XP2 RVA 0x2ae3f10
-void DistrictWork::SetLocation(const Map& map, Id x, Id y) {
+void DistrictWork::SetLocation(const GameCore::Map::IInstance& map, Id x, Id y) {
     location = PlotCoord{x, y};
     const auto* p = map.GetPlot(*location);
     plot = p ? p->index : -1;
 }
 
 // Linux XP2 RVA 0x2c9f260
-Id DistrictWork::GetX(const Map& map) const { return GetLocation(map).x; }
+Id DistrictWork::GetX(const GameCore::Map::IInstance& map) const { return GetLocation(map).x; }
 
 // Linux XP2 RVA 0x2c9f270
-Id DistrictWork::GetY(const Map& map) const { return GetLocation(map).y; }
+Id DistrictWork::GetY(const GameCore::Map::IInstance& map) const { return GetLocation(map).y; }
 
 // Linux XP2 RVA 0x2ae3f40
 void DistrictWork::SetType(Id type) { state.type = type; }
 
 // Linux XP2 RVA 0x291e670
-Id DistrictWork::GetOwner(const plot_yield::Rules& rules) const {
+Id DistrictWork::GetOwner(const GameCore::Map::Improvement::Yields& rules) const {
     const auto* p = GetPlot(rules.map);
     if (!p) throw std::logic_error("district owner requires a placed district");
     return rules.plots.at(p->index).owner;
 }
 
 // Linux XP2 RVA 0x291d3b0
-NotificationTarget DistrictWork::GetComponentID(const plot_yield::Rules& rules) const {
+GameCore::Player::ComponentID DistrictWork::GetComponentID(const GameCore::Map::Improvement::Yields& rules) const {
     return {static_cast<std::int16_t>(GetOwner(rules)), 3, id};
 }
 
 // Linux XP2 RVA 0x291e6a0
-bool DistrictWork::IsCityCenter(const World& world) const {
+bool DistrictWork::IsCityCenter(const DistrictConstruction::World& world) const {
     const auto* city = GetCity(world);
     return city && GetLocation(world.terrain.builder.yields.map) == city->GetLocation();
 }
@@ -167,10 +174,10 @@ Hash DistrictWork::GetTypeHash(std::span<const ZoningDefinition> definitions) co
 }
 
 // Linux XP2 RVA 0x28602a0
-DistrictCombat* DistrictWork::GetCombat() { return defenses; }
+GameCore::District::Combat* DistrictWork::GetCombat() { return defenses; }
 
 // Linux XP2 RVA 0x2ba6af0
-const std::map<Hash, Hash>* initialization::GrantPlayer::GetAddOnDistrictFounding(
+const std::map<Hash, Hash>* Initialization::GrantPlayer::GetAddOnDistrictFounding(
     Hash district, Hash* matched, std::optional<Hash> replaces) const {
     auto it = on_district.find(district);
     if (it == on_district.end() && replaces) it = on_district.find(*replaces);
@@ -179,22 +186,22 @@ const std::map<Hash, Hash>* initialization::GrantPlayer::GetAddOnDistrictFoundin
 }
 
 // Linux XP2 RVA 0x29d2450
-Id district_placement::World::GreatPersonClassTypeForUnitHash(Hash unit) const {
+Id DistrictConstruction::World::GreatPersonClassTypeForUnitHash(Hash unit) const {
     const auto it = std::ranges::find(person_unit_hashes, unit);
     return it == person_unit_hashes.end() ? -1 : static_cast<Id>(it - person_unit_hashes.begin());
 }
 
 // Linux XP2 RVA 0x291f660
-bool district_placement::IsDefensible(const DistrictWork& district) {
+bool DistrictConstruction::IsDefensible(const DistrictWork& district) {
     const auto& combat = *district.combat;
     return combat.city_center ||
         (combat.garrison_max > 0 && district.IsComplete() && !district.IsPillaged());
 }
 
 // Linux XP2 RVA 0x291e780
-void DistrictWork::SetComplete(bool complete, bool notify, World* game) {
+void DistrictWork::SetComplete(bool complete, bool notify, DistrictConstruction::World* game) {
     state.complete = complete;
-    if (state.instance) state.defensible = district_placement::IsDefensible(*this);
+    if (state.instance) state.defensible = DistrictConstruction::IsDefensible(*this);
     if (!complete || !game || !GetCity(*game)) return;
     auto& builder = game->terrain.builder;
     const Id owner = GetOwner(builder.yields);
@@ -223,7 +230,7 @@ void DistrictWork::SetComplete(bool complete, bool notify, World* game) {
 }
 
 // Linux XP2 RVA 0x28b9400
-void district_placement::World::SetComplete(DistrictWork* district, bool complete, bool notify) {
+void DistrictConstruction::World::SetComplete(DistrictWork* district, bool complete, bool notify) {
     if (!district) return;
     district->SetComplete(complete, notify, this);
     if (!routes) return;
@@ -284,4 +291,4 @@ void DistrictWork::ChangeExtraRegionalYield(Id yield, Id delta) {
 Id DistrictWork::GetExtraRegionalYield(Id yield) const {
     return static_cast<Hash>(yield) < regional_yields.size() ? regional_yields[yield] : 0;
 }
-} // namespace c6
+} // namespace Simulation

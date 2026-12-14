@@ -2,24 +2,24 @@
 
 #include "GameEffects/Collections/Roster.hpp"
 
-namespace c6::found_city { struct Record; }
+namespace GameCore::City { struct Instance; }
 
 namespace GameEffects::Collections {
 
-class AllCapturedCities final : public c6::modifiers::collections::RosterCollection {
+class AllCapturedCities final : public Simulation::Modifiers::Collections::RosterCollection {
 public:
-    explicit AllCapturedCities(c6::modifiers::collections::Roster&);
+    explicit AllCapturedCities(Simulation::Modifiers::Collections::Roster&);
     AllCapturedCities(const AllCapturedCities&) = delete;
     AllCapturedCities& operator=(const AllCapturedCities&) = delete;
     ~AllCapturedCities() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     bool IsStreamingCollection() const override;
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
 
 private:
-    void OnCityConquered(c6::modifiers::Id, const c6::found_city::Record*);
+    void OnCityConquered(Simulation::Modifiers::Id, const GameCore::City::Instance*);
 };
 
 } // namespace GameEffects::Collections

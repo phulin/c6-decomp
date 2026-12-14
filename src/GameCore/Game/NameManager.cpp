@@ -6,31 +6,35 @@
 
 #include <algorithm>
 
-namespace c6::components {
+namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29ff9a0
-NameManager::NameManager(found_city::World& owner, const NameCatalog& rows)
-    : archive_id(NotificationTarget{-1, 0x47, 0}.GetBits()), world(owner), catalog(rows) {}
+NameManager::NameManager(GameCore::City::Placement& owner, const Simulation::Components::NameCatalog& rows)
+    : archive_id(GameCore::Player::ComponentID{-1, 0x47, 0}.GetBits()), world(owner), catalog(rows) {}
 
-NameCatalog LoadNameCatalog(const rules::Catalog& db) {
+} // namespace GameCore::Game
+
+namespace Simulation::Components {
+
+NameCatalog LoadNameCatalog(const Rules::Catalog& db) {
     NameCatalog result;
-    rules::Query cities(db, "SELECT CivilizationType IS NULL, CivilizationType, LeaderType IS NULL, "
+    Rules::Query cities(db, "SELECT CivilizationType IS NULL, CivilizationType, LeaderType IS NULL, "
         "LeaderType, ContinentType IS NULL, ContinentType, CityName FROM CityNames ORDER BY SortIndex");
-    const auto key = [](const rules::Query& rows, int column) -> NameCatalog::Key {
+    const auto key = [](const Rules::Query& rows, int column) -> NameCatalog::Key {
         if (rows.Boolean(column)) return std::nullopt;
         return rows.Text(column + 1);
     };
     while (cities.Next())
         result.cities.push_back({key(cities, 0), key(cities, 2), key(cities, 4), cities.Text(6)});
-    rules::Query capitals(db, "SELECT CivilizationType, LeaderType, COALESCE(CapitalName, '') "
+    Rules::Query capitals(db, "SELECT CivilizationType, LeaderType, COALESCE(CapitalName, '') "
         "FROM CivilizationLeaders ORDER BY rowid");
     while (capitals.Next())
         result.capitals.push_back({capitals.Text(0), capitals.Text(1), capitals.Text(2)});
-    rules::Query civs(db, "SELECT CivilizationType, RandomCityNameDepth FROM Civilizations ORDER BY rowid");
+    Rules::Query civs(db, "SELECT CivilizationType, RandomCityNameDepth FROM Civilizations ORDER BY rowid");
     while (civs.Next()) result.civilizations.push_back({civs.Text(0), civs.Integer(1)});
-    rules::Query continents(db, "SELECT ContinentType FROM Continents ORDER BY rowid");
+    Rules::Query continents(db, "SELECT ContinentType FROM Continents ORDER BY rowid");
     while (continents.Next()) result.continents.push_back(continents.Text(0));
-    rules::Query units(db, "SELECT NameType IS NULL, NameType, TextKey IS NULL, TextKey FROM UnitNames ORDER BY ID");
+    Rules::Query units(db, "SELECT NameType IS NULL, NameType, TextKey IS NULL, TextKey FROM UnitNames ORDER BY ID");
     while (units.Next()) result.unit_names.emplace_back(key(units, 0), key(units, 2));
     return result;
 }
@@ -99,6 +103,10 @@ void sort_parts(std::span<Part> rows, std::size_t budget) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x29ffad0
 void NameManager::Initialize() {
     skip_continent_searches = std::ranges::none_of(catalog.cities, [](const auto& row) {
@@ -106,8 +114,8 @@ void NameManager::Initialize() {
     });
     used.clear();
     for (const auto& [type, key] : catalog.unit_names)
-        if (type && key) unit_parts.emplace_back(initialization::MakeHash(type->c_str()), *key);
-    sort_parts(unit_parts, unit_parts.size());
+        if (type && key) unit_parts.emplace_back(GameCore::Utilities::MakeHash(type->c_str()), *key);
+    Simulation::Components::sort_parts(unit_parts, unit_parts.size());
 }
 
 // Linux XP2 RVA 0x29ffca0
@@ -125,7 +133,7 @@ void NameManager::Reset() {
 
 void NameManager::BindFounding() {
     world.mark_name = [this](const std::string& name) { MarkCityNamedAsUsed(name); };
-    world.generate_name = [this](Id owner, bool capital, PlotCoord location) {
+    world.generate_name = [this](Simulation::Components::Id owner, bool capital, Simulation::PlotCoord location) {
         std::string name;
         GenerateCityName(owner, capital, location, name);
         return name;
@@ -133,18 +141,18 @@ void NameManager::BindFounding() {
 }
 
 // Linux XP2 RVA 0x29ffd40
-void NameManager::GenerateCityName(Id owner, bool capital, PlotCoord location, std::string& name) {
+void NameManager::GenerateCityName(Simulation::Components::Id owner, bool capital, Simulation::PlotCoord location, std::string& name) {
     auto& game = world.grants.game;
     const auto& slot = game.GetConfiguration(owner);
     Key continent;
     if (const auto* plot = game.map ? game.map->GetPlot(location) : nullptr) {
-        const Id index = world.plots.at(plot->index).continent;
+        const Simulation::Components::Id index = world.plots.at(plot->index).continent;
         if (index >= 0 && static_cast<std::size_t>(index) < catalog.continents.size())
             continent = catalog.continents[index];
     }
-    Id depth = 10;
+    Simulation::Components::Id depth = 10;
     for (const auto& civ : catalog.civilizations) {
-        if (initialization::MakeHash(civ.type.c_str()) == slot.civilization) {
+        if (GameCore::Utilities::MakeHash(civ.type.c_str()) == slot.civilization) {
             depth = civ.random_depth;
             break;
         }
@@ -155,7 +163,7 @@ void NameManager::GenerateCityName(Id owner, bool capital, PlotCoord location, s
 
 // Linux XP2 RVA 0x29ffe40
 bool NameManager::GenerateCityName(const Key& civilization, const Key& leader, const Key& continent,
-                                   bool capital, Id depth, std::string& name) {
+                                   bool capital, Simulation::Components::Id depth, std::string& name) {
     if (!FindCapitalCityName(capital, civilization, leader, name)) {
         Names names;
         GetPossibleCityNames(civilization, leader, continent, names);
@@ -226,7 +234,7 @@ void NameManager::RemoveCityNamesInUse(Names& names) const {
 }
 
 // Linux XP2 RVA 0x2a00500
-bool NameManager::PickWeightedRandomName(Names& names, Id depth, std::string& name) {
+bool NameManager::PickWeightedRandomName(Names& names, Simulation::Components::Id depth, std::string& name) {
     if (depth <= 0) return false;
     if (names.size() > static_cast<std::size_t>(depth)) names.resize(depth);
     return PickWeightedRandomName(names, name);
@@ -249,10 +257,10 @@ bool NameManager::GetFirstUnusedCivilizationCityName(const Key& continent, std::
     if (!skip_continent_searches && continent &&
         first([&](const auto& row) { return row.continent == continent; })) return true;
     const auto& game = world.grants.game;
-    std::vector<Hash> majors;
-    for (Id owner : game.GetWasEverAliveMajors()) majors.push_back(game.GetConfiguration(owner).civilization);
+    std::vector<Simulation::Components::Hash> majors;
+    for (Simulation::Components::Id owner : game.GetWasEverAliveMajors()) majors.push_back(game.GetConfiguration(owner).civilization);
     for (const auto& civ : catalog.civilizations) {
-        const Hash hash = initialization::MakeHash(civ.type.c_str());
+        const Simulation::Components::Hash hash = GameCore::Utilities::MakeHash(civ.type.c_str());
         if (std::ranges::find(majors, hash) != majors.end()) continue;
         if (first([&](const auto& row) { return row.civilization == civ.type; })) return true;
     }
@@ -274,7 +282,7 @@ void NameManager::MarkCityNamedAsUnused(const std::string& name) {
 // Linux XP2 RVA 0x2a00b40
 bool NameManager::PickWeightedRandomName(const Names& names, std::string& name) {
     if (names.empty()) return false;
-    weighted::WeightedVector<std::uint32_t, 25> choices;
+    GameCore::Utilities::WeightedVector<std::uint32_t, 25> choices;
     const auto count = static_cast<std::uint32_t>(names.size());
     choices.items.reserve(count);
     for (std::uint32_t i = 0; i < count; ++i)
@@ -286,28 +294,28 @@ bool NameManager::PickWeightedRandomName(const Names& names, std::string& name) 
 }
 
 // Linux XP2 RVA 0x29ff870
-const NameManager* NameManager::Get(const Game& game) {
+const NameManager* NameManager::Get(const Simulation::Components::Game& game) {
     return dynamic_cast<const NameManager*>(game.GetComponentByIndex(game.name_manager_index));
 }
 
 // Linux XP2 RVA 0x29ff890
-NameManager* NameManager::Edit(Game& game) {
+NameManager* NameManager::Edit(Simulation::Components::Game& game) {
     return dynamic_cast<NameManager*>(game.EditComponentByIndex(game.name_manager_index));
 }
 
 // Linux XP2 RVA 0x29ff8b0
-void NameManager::RegisterComponent(Game& game, const char* name, Factory factory) {
+void NameManager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
     game.name_manager_index = game.RegisterComponent(name, std::move(factory));
-    game.name_manager_hash = initialization::MakeHash(name);
+    game.name_manager_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x29ff930
-std::unique_ptr<NameManager> NameManager::CreateComponent(found_city::World& world, const NameCatalog& rows) {
+std::unique_ptr<NameManager> NameManager::CreateComponent(GameCore::City::Placement& world, const Simulation::Components::NameCatalog& rows) {
     return std::make_unique<NameManager>(world, rows);
 }
 
 // Linux XP2 RVA 0x2a00c30
-bool NameManager::GetUnitNamePart(const Unit&, Hash part, std::string& out, weighted::Roll roll) {
+bool NameManager::GetUnitNamePart(const Unit&, Simulation::Components::Hash part, std::string& out, Simulation::Weighted::Roll roll) {
     const auto range = std::ranges::equal_range(unit_parts, part, {}, &decltype(unit_parts)::value_type::first);
     const auto count = static_cast<std::uint16_t>(range.size());
     if (!count) return false;
@@ -315,53 +323,61 @@ bool NameManager::GetUnitNamePart(const Unit&, Hash part, std::string& out, weig
     return true;
 }
 
+} // namespace GameCore::Game
+
+namespace Simulation::Components {
+
 namespace {
 constexpr Hash rock_band = 0xf3d8b4e2, monk = 0xf8a352ea, vampire = 0x0d3ca786, gdr = 0x7c2e488b;
 constexpr Hash ranged = 0x99e11a9f, siege = 0x1ccacbf9, recon = 0x30fa72c3;
 constexpr Hash light_cavalry = 0xf056b486, heavy_cavalry = 0x15780fde;
 
-Hash promotion_class(const initialization::UnitType* type) {
-    return type ? initialization::MakeHash(type->promotion_class.c_str()) : initialization::none;
+Hash promotion_class(const Initialization::UnitType* type) {
+    return type ? GameCore::Utilities::MakeHash(type->promotion_class.c_str()) : Initialization::none;
 }
 } // namespace
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2a00d20
-Hash NameManager::GetUnitNamePrefix(const Unit& unit) {
-    switch (promotion_class(world.grants.FindUnitDefinition(unit.GetType()))) {
-    case rock_band: return 0x5bf076e1;
-    case monk: return 0x3c911ac4;
-    case vampire: return 0xcf985825;
-    case gdr: return 0x689c153d;
+Simulation::Components::Hash NameManager::GetUnitNamePrefix(const Unit& unit) {
+    switch (Simulation::Components::promotion_class(world.grants.FindUnitDefinition(unit.GetType()))) {
+    case Simulation::Components::rock_band: return 0x5bf076e1;
+    case Simulation::Components::monk: return 0x3c911ac4;
+    case Simulation::Components::vampire: return 0xcf985825;
+    case Simulation::Components::gdr: return 0x689c153d;
     default: return 0x5ec7dee4;
     }
 }
 
 // Linux XP2 RVA 0x2a00da0
-Hash NameManager::GetUnitNameSuffix(const Unit& unit) {
+Simulation::Components::Hash NameManager::GetUnitNameSuffix(const Unit& unit) {
     const auto* type = world.grants.FindUnitDefinition(unit.GetType());
-    constexpr Hash all = 0x5f1e0fcd;
+    constexpr Simulation::Components::Hash all = 0x5f1e0fcd;
     if (!type) return all;
     if (type->domain == 0) return 0x1968f1d9; // Naval
     if (type->domain == 1) return 0xd866c6eb; // Air
     if (type->domain != 2) return all;
-    switch (promotion_class(type)) {
-    case rock_band: return 0x9558e8d2;
-    case monk: return 0x7e225b79;
-    case vampire: return 0xb914a956;
-    case gdr: return 0x6945c414;
-    case ranged:
-    case siege: return 0xba51fd63;
-    case recon: return 0x597a3134;
-    case light_cavalry:
-    case heavy_cavalry: return 0x61ad12f2;
+    switch (Simulation::Components::promotion_class(type)) {
+    case Simulation::Components::rock_band: return 0x9558e8d2;
+    case Simulation::Components::monk: return 0x7e225b79;
+    case Simulation::Components::vampire: return 0xb914a956;
+    case Simulation::Components::gdr: return 0x6945c414;
+    case Simulation::Components::ranged:
+    case Simulation::Components::siege: return 0xba51fd63;
+    case Simulation::Components::recon: return 0x597a3134;
+    case Simulation::Components::light_cavalry:
+    case Simulation::Components::heavy_cavalry: return 0x61ad12f2;
     default: return all;
     }
 }
 
 // Linux XP2 RVA 0x2a00eb0
-bool NameManager::GenerateUnitName(const Unit& unit, Hash prefix, Hash suffix,
-                                   std::string& out, weighted::Roll roll) {
-    const bool band = promotion_class(world.grants.FindUnitDefinition(unit.GetType())) == rock_band;
+bool NameManager::GenerateUnitName(const Unit& unit, Simulation::Components::Hash prefix, Simulation::Components::Hash suffix,
+                                   std::string& out, Simulation::Weighted::Roll roll) {
+    const bool band = Simulation::Components::promotion_class(world.grants.FindUnitDefinition(unit.GetType())) == Simulation::Components::rock_band;
     std::string first, last;
     if (!GetUnitNamePart(unit, prefix, first, roll) || !GetUnitNamePart(unit, suffix, last, roll))
         return false;
@@ -371,13 +387,13 @@ bool NameManager::GenerateUnitName(const Unit& unit, Hash prefix, Hash suffix,
 }
 
 // Linux XP2 RVA 0x2a01040
-bool NameManager::GenerateUnitName(const Unit& unit, std::string& out, weighted::Roll roll) {
+bool NameManager::GenerateUnitName(const Unit& unit, std::string& out, Simulation::Weighted::Roll roll) {
     const auto prefix = GetUnitNamePrefix(unit);
     const auto suffix = GetUnitNameSuffix(unit);
     return GenerateUnitName(unit, prefix, suffix, out, roll);
 }
 
-bool NameManager::NameUnnamedVeteran(UnitExperience& xp) {
+bool NameManager::NameUnnamedVeteran(GameCore::Unit::Experience& xp) {
     if (xp.GetVeteranName() != -1 || !xp.unit.veteran_name.empty()) return false;
     std::string name;
     if (!GenerateUnitName(xp.unit, name, [this](std::uint16_t bound, const char*) {
@@ -393,4 +409,4 @@ bool NameManager::NameUnnamedVeteran(UnitExperience& xp) {
 // Linux XP2 RVA 0x2a025b0
 NameManager::~NameManager() = default;
 
-} // namespace c6::components
+} // namespace GameCore::Game

@@ -24,8 +24,8 @@ IPlayerTrade::IPlayerTrade() = default;
 int32_t IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State* L) {
     const auto* player = GetInstance(L, 1);
     const auto* game = ScriptMapBindings::Get(L).map.world.game.components;
-    const auto* routes = game ? c6::components::TradeComponent::Get(*game) : nullptr;
-    const auto* congress = game ? c6::congress::Manager::Get(*game) : nullptr;
+    const auto* routes = game ? Simulation::Components::TradeComponent::Get(*game) : nullptr;
+    const auto* congress = game ? GameCore::Congress::Manager::Get(*game) : nullptr;
     const int favor = routes && congress
         ? player->CalcFavorPerTurnFromTradePartners(*routes, congress->favor_per_partner) : 0;
     Args::pushValue(L, favor);

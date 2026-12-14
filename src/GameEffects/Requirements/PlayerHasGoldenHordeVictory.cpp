@@ -7,7 +7,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Stats.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2381f90
 void PlayerHasGoldenHordeVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -225,17 +225,17 @@ void PlayerHasGoldenHordeVictory::PushTextArguments(GameEffects::LocalizedString
 }
 
 // Linux XP2 RVA 0x23822c0
-int PlayerHasGoldenHordeVictory::GetBarbariansKilledNum(const ScenarioBindings& data, int player) {
+int PlayerHasGoldenHordeVictory::GetBarbariansKilledNum(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.Stats(player).GetBarbariansKilled();
 }
 
 // Linux XP2 RVA 0x23822d0
-int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedNum(const ScenarioBindings& data, int player) {
+int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedNum(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.Stats(player).GetBarbarianCampsCleared();
 }
 
 // Linux XP2 RVA 0x23822e0
-int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementNum(const ScenarioBindings& data, int player) {
+int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementNum(const Simulation::Requirements::ScenarioBindings& data, int player) {
     const auto* builder = data.world.transfers.improvements;
     if (!builder) throw std::logic_error("missing improvements manager");
     const auto it = builder->players.find(player);
@@ -313,39 +313,39 @@ void PlayerHasGoldenHordeVictory::AddStatusIcon(const char * statusName, GameCor
 }
 
 // Linux XP2 RVA 0x23823c0
-int PlayerHasGoldenHordeVictory::GetBarbariansKilledScore(const ScenarioBindings& data, int player) {
+int PlayerHasGoldenHordeVictory::GetBarbariansKilledScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return GetBarbariansKilledNum(data, player);
 }
 
 // Linux XP2 RVA 0x23823d0
-int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedScore(const ScenarioBindings& data, int player) {
+int PlayerHasGoldenHordeVictory::GetBarbariansCampsClearedScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return static_cast<int>(3u * GetBarbariansCampsClearedNum(data, player));
 }
 
 // Linux XP2 RVA 0x23823e0
-int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementScore(const ScenarioBindings& data, int player) {
+int PlayerHasGoldenHordeVictory::GetUnpillagedImprovementScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return static_cast<int>(5u * GetUnpillagedImprovementNum(data, player));
 }
 
 // Linux XP2 RVA 0x23823f0
-void PlayerHasGoldenHordeVictory::CalculatePoints(PlayerStandings& points,
-    std::span<const int> players, PlayerMetric metric) const {
+void PlayerHasGoldenHordeVictory::CalculatePoints(Simulation::Requirements::PlayerStandings& points,
+    std::span<const int> players, Simulation::Requirements::PlayerMetric metric) const {
     const auto scores = Measure(data_, players, metric);
     AwardPoints(points, scores);
 }
 
 // Linux XP2 RVA 0x23824e0
-void PlayerHasGoldenHordeVictory::FilterByHighestScore(PlayerStandings& scores) const {
+void PlayerHasGoldenHordeVictory::FilterByHighestScore(Simulation::Requirements::PlayerStandings& scores) const {
     KeepLeaders(scores);
 }
 
 // Linux XP2 RVA 0x2382580
-bool PlayerHasGoldenHordeVictory::ContainsPlayer(const PlayerStandings& scores, int player) const {
+bool PlayerHasGoldenHordeVictory::ContainsPlayer(const Simulation::Requirements::PlayerStandings& scores, int player) const {
     return Includes(scores, player);
 }
 
 // Linux XP2 RVA 0x23825d0
-bool PlayerHasGoldenHordeVictory::OnInitialize(const Parameters&) {
+bool PlayerHasGoldenHordeVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.turn_started.Subscribe(
@@ -359,29 +359,29 @@ bool PlayerHasGoldenHordeVictory::OnInitialize(const Parameters&) {
 PlayerHasGoldenHordeVictory::~PlayerHasGoldenHordeVictory() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x2382700
-State PlayerHasGoldenHordeVictory::Test() {
-    if (!data_.IsGame(GetContext())) return NotMet;
+GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
+    if (!data_.IsGame(GetContext())) return GameEffects::RequirementState::NotMet;
     const auto owner = data_.Player(GetSubject());
-    if (!owner) return NotMet;
+    if (!owner) return GameEffects::RequirementState::NotMet;
     const auto& majors = data_.world.game.GetAliveMajors();
-    if (std::ranges::find(majors, *owner) == majors.end()) return NotMet;
-    PlayerStandings points;
+    if (std::ranges::find(majors, *owner) == majors.end()) return GameEffects::RequirementState::NotMet;
+    Simulation::Requirements::PlayerStandings points;
     CalculatePoints(points, majors, GetBarbariansKilledScore);
     CalculatePoints(points, majors, GetBarbariansCampsClearedScore);
     CalculatePoints(points, majors, GetUnpillagedImprovementScore);
     FilterByHighestScore(points);
-    if (!ContainsPlayer(points, *owner)) return NotMet;
-    if (points.size() == 1) return Met;
+    if (!ContainsPlayer(points, *owner)) return GameEffects::RequirementState::NotMet;
+    if (points.size() == 1) return GameEffects::RequirementState::Met;
     std::vector<int> tied;
     for (auto row : points) tied.push_back(row.player);
-    PlayerStandings scores;
+    Simulation::Requirements::PlayerStandings scores;
     CalculatePoints(scores, tied, GetPlayerScore);
     // XP2 does not filter the second vector before the ID comparison.
-    return ContainsPlayer(scores, *owner) && LowestId(scores) == *owner ? Met : NotMet;
+    return ContainsPlayer(scores, *owner) && LowestId(scores) == *owner ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2382a50
-int PlayerHasGoldenHordeVictory::GetPlayerScore(const ScenarioBindings& data, int player) {
+int PlayerHasGoldenHordeVictory::GetPlayerScore(const Simulation::Requirements::ScenarioBindings& data, int player) {
     return data.world.GetScore(player);
 }
 
@@ -389,9 +389,9 @@ int PlayerHasGoldenHordeVictory::GetPlayerScore(const ScenarioBindings& data, in
 void PlayerHasGoldenHordeVictory::OnGameTurnStarted() { Invalidate(); }
 
 // Linux XP2 RVA 0x2382b00
-void PlayerHasGoldenHordeVictory::AwardPoints(PlayerStandings& points,
-    const PlayerStandings& scores) const {
+void PlayerHasGoldenHordeVictory::AwardPoints(Simulation::Requirements::PlayerStandings& points,
+    const Simulation::Requirements::PlayerStandings& scores) const {
     Accumulate(points, scores);
 }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

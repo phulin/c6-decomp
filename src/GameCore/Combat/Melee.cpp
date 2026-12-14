@@ -14,11 +14,11 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::melee_operations {
+namespace Simulation::MeleeOperations {
 
 namespace {
 
-const found_city::Record* owning_city(const found_city::World& world, const Map::Plot& plot) {
+const GameCore::City::Instance* owning_city(const GameCore::City::Placement& world, const GameCore::Map::IInstance::Plot& plot) {
     const auto& key = world.plots.at(plot.index).purchased;
     if (!key || key->owner == -1 || key->id == UINT32_MAX) return nullptr;
     const auto player = world.players.find(key->owner);
@@ -28,7 +28,7 @@ const found_city::Record* owning_city(const found_city::World& world, const Map:
 }
 
 // Occupants are pointers into the live roster. Each component ID has one mover.
-Id religious_neighbors(const movement::Placement& rules, const Unit& unit, PlotCoord target, Id percent) {
+Id religious_neighbors(const GameCore::Rules::Players::Shared::Instance& rules, const Unit& unit, PlotCoord target, Id percent) {
     Hash count = 0;
     for (Id direction = 0; direction < 6; ++direction) {
         const auto* adjacent = rules.map.GetAdjacentPlot(target, direction);
@@ -43,20 +43,20 @@ Id religious_neighbors(const movement::Placement& rules, const Unit& unit, PlotC
 } // namespace
 
 // Linux XP2 RVA 0x2bdb630
-Id GetReligiousSupportBonus(const movement::Placement& rules, const Actor& unit) {
+Id GetReligiousSupportBonus(const GameCore::Rules::Players::Shared::Instance& rules, const Actor& unit) {
     return religious_neighbors(rules, unit.orders.unit, unit.orders.operations.location,
                                unit.maintenance.unit.health.support_percent);
 }
 
 // Linux XP2 RVA 0x2bdde00
-Id GetReligiousFlankingBonus(const movement::Placement& rules, const Actor& unit, const Map::Plot* target) {
+Id GetReligiousFlankingBonus(const GameCore::Rules::Players::Shared::Instance& rules, const Actor& unit, const GameCore::Map::IInstance::Plot* target) {
     if (!target) return 0;
     return religious_neighbors(rules, unit.orders.unit, target->location,
                                unit.maintenance.unit.health.flanking_percent);
 }
 
 // Linux XP2 RVA 0x2bdd6b0
-Id ReligiousCombat::GetReligiousTerrainBonus(const movement::Placement& rules, const Map::Plot* plot,
+Id ReligiousCombat::GetReligiousTerrainBonus(const GameCore::Rules::Players::Shared::Instance& rules, const GameCore::Map::IInstance::Plot* plot,
                                              std::span<const Id> layers) const {
     if (!plot) return 0;
     Id type = -1;
@@ -79,7 +79,7 @@ Id ReligiousCombat::GetReligiousTerrainBonus(const movement::Placement& rules, c
     // The last definition allowing a holy city wins. The site's own city
     // determines eligibility, independently of the target's owning city.
     if (holy_city_districts.empty() || holy_city_districts.back() == -1) return bonus;
-    const auto faith = [&](const Map::Plot* p) -> std::optional<Id> {
+    const auto faith = [&](const GameCore::Map::IInstance::Plot* p) -> std::optional<Id> {
         if (!p) return {};
         const auto site = district(p->location);
         if (!site || site->type != holy_city_districts.back() || site->city.GetMajorityReligion() != type)
@@ -95,14 +95,14 @@ Id ReligiousCombat::GetReligiousTerrainBonus(const movement::Placement& rules, c
 }
 
 // Linux XP2 RVA 0x2bdadd0
-Id ReligiousCombat::GetTerritoryBonus(const Actor& actor, const Map::Plot* plot, ranged_operations::Type type) const {
+Id ReligiousCombat::GetTerritoryBonus(const Actor& actor, const GameCore::Map::IInstance::Plot* plot, RangedOperations::Type type) const {
     const auto& unit = actor.orders.unit;
     if (!plot) return 0;
     const auto& world = actions.lifetime.world;
     Hash bonus = 0;
-    if (type != ranged_operations::Type::air && world.plots.at(plot->index).owner == unit.owner)
+    if (type != RangedOperations::Type::air && world.plots.at(plot->index).owner == unit.owner)
         bonus = Hash(actor.maintenance.unit.health.GetFriendlyTerritoryCombatMod());
-    if (type == ranged_operations::Type::religious) {
+    if (type == RangedOperations::Type::religious) {
         const auto* city = owning_city(world, *plot);
         if (city && unit.religion == city->faith.GetMajorityReligion())
             bonus += Hash(city->faith.GetReligiousCombatBonus());
@@ -111,8 +111,8 @@ Id ReligiousCombat::GetTerritoryBonus(const Actor& actor, const Map::Plot* plot,
 }
 
 // Linux XP2 RVA 0x2bdc740
-Id ReligiousCombat::GetPlayerReligionSpecificReligionCombatBonus(const Unit& unit, ranged_operations::Type type) const {
-    if ((type != ranged_operations::Type::religious && unit.religious_strength > 0) || unit.owner == -1)
+Id ReligiousCombat::GetPlayerReligionSpecificReligionCombatBonus(const Unit& unit, RangedOperations::Type type) const {
+    if ((type != RangedOperations::Type::religious && unit.religious_strength > 0) || unit.owner == -1)
         return 0;
     const auto& player = actions.lifetime.world.grants.players.at(unit.owner).religion;
     if (player.strength_by_religion.empty() || unit.religion == -1) return 0;
@@ -144,7 +144,7 @@ bool IsBetterReligiousDefenderThan(const Unit* candidate, const Unit* current, c
 }
 
 // Linux XP2 RVA 0x28cf0a0
-bool IsEnemyDefensibleDistrict(const movement::Placement& rules, PlotCoord target, Id player) {
+bool IsEnemyDefensibleDistrict(const GameCore::Rules::Players::Shared::Instance& rules, PlotCoord target, Id player) {
     if (!target.IsValid() || player == -1) return false;
     const auto* site = rules.GetEnemyDistrict(target, player);
     return site && site->defensible;
@@ -152,27 +152,27 @@ bool IsEnemyDefensibleDistrict(const movement::Placement& rules, PlotCoord targe
 
 // The player argument is unused. XP2 walks all map layers in index order.
 // Linux XP2 RVA 0x28ceba0
-Hash GetDefenderCount(const movement::Placement& rules, PlotCoord target, Id, bool religious,
+Hash GetDefenderCount(const GameCore::Rules::Players::Shared::Instance& rules, PlotCoord target, Id, bool religious,
                       std::span<const Id> layers) {
     if (!target.IsValid()) return 0;
     Hash count = 0;
     for (const auto layer : layers) {
         for (const auto* unit : rules.occupants(target, layer)) {
             if (unit && !rules.delayed_death(*unit) &&
-                (fortify::IsCombat(*unit) || (religious && unit->religious_strength > 0))) ++count;
+                (Fortify::IsCombat(*unit) || (religious && unit->religious_strength > 0))) ++count;
         }
     }
     return count;
 }
 
 // Linux XP2 RVA 0x28dfc30
-void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Id captor, Actor* a,
+void Conquest::KillCaptureGarrisonUnits(const GameCore::Combat::Manager& world, District& d, Id captor, Actor* a,
                                         std::optional<WorkerCityID> city, Id layer) const {
     const auto owner = d.site.owner;
     auto& grants = world.sight.units;
     const auto occupants = grants.occupants.GetUnits(d.location, layer);
     // Each capture can remove and replace entries in the live layer.
-    const std::vector<initialization::Occupant> ids(occupants.begin(), occupants.end());
+    const std::vector<Initialization::Occupant> ids(occupants.begin(), occupants.end());
     for (auto it = ids.rbegin(); it != ids.rend(); ++it) {
         const auto player = grants.players.find(it->owner);
         if (player == grants.players.end()) continue;
@@ -193,7 +193,7 @@ void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Id capt
 }
 
 // Linux XP2 RVA 0x28df930
-void Conquest::KillCaptureGarrisonUnits(const World& world, District& d, Id captor, Actor* a,
+void Conquest::KillCaptureGarrisonUnits(const GameCore::Combat::Manager& world, District& d, Id captor, Actor* a,
                                         std::optional<WorkerCityID> city) const {
     for (const Id layer : {0, 3, 1}) KillCaptureGarrisonUnits(world, d, captor, a, city, layer);
 }
@@ -240,7 +240,7 @@ Id GetMilitaryFormation(const Actor& unit) {
 
 // Bind placement, signal subscribers and external disposition decisions.
 // Linux XP2 RVA 0x28d8380
-District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a) const {
+District* Conquest::Capture(const GameCore::Combat::Manager& world, District& d, Id owner, Actor* a) const {
     auto& game = transfers.cities.grants.game;
     const auto index = game.map->GetPlotIndex(d.location);
     const auto key = transfers.cities.plots.at(index).purchased;
@@ -269,15 +269,15 @@ District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a)
         }
     }
     const bool occupied = transfers.IsOccupied(*city, true);
-    const auto previous = city_transfer::GetOwnerBeforeOccupation(*city);
-    const auto original = city_transfer::GetOriginalOwner(*city);
+    const auto previous = CityTransfer::GetOwnerBeforeOccupation(*city);
+    const auto original = CityTransfer::GetOriginalOwner(*city);
     const auto& player = game.processor.players.at(owner);
     if (!player.major) {
         transfers.DestroyCity(city, false);
         return nullptr;
     }
     if (before_transfer) before_transfer(owner, *city, a);
-    city = transfers.Transfer(*city, owner, city_transfer::combat);
+    city = transfers.Transfer(*city, owner, CityTransfer::combat);
     if (!city) return nullptr;
     game.GetSignals().city_conquered.Emit(from, city);
     if (after_transfer) after_transfer(from, *city);
@@ -290,13 +290,13 @@ District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a)
                 throw std::logic_error("missing formation training managers");
             auto& unit = a->xp.state.unit;
             const auto& mover = a->orders.unit;
-            FormationUnit query{unit.type, mover.domain, rank, fortify::IsCombat(mover),
+            FormationUnit query{unit.type, mover.domain, rank, Fortify::IsCombat(mover),
                                 rules.air_slots ? rules.air_slots(*a) : 0, mover.CanMove(), unit.levied};
             if (rules.training->CanFormMilitaryFormation(mover.domain, rank + 1, &query))
                 rules.training->creation->SetMilitaryFormation(unit, rank + 1);
         }
     }
-    city_transfer::SetOwnerBeforeOccupation(*city, previous);
+    CityTransfer::SetOwnerBeforeOccupation(*city, previous);
     const Id choices = keep_all ? 1 : 2 + (original != owner) - (previous == owner) + transfers.CanRaze(*city, owner);
     CityCommandContext context{transfers, *city};
     CityCommandManager commands{game.processor, nullptr, transfers.paused, &context};
@@ -308,8 +308,8 @@ District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a)
             if (transfers.effects.notify) transfers.effects.notify(owner, 0xdac0133b, *city);
         } else if (disposition) {
             if (const auto directive = disposition(*city); directive && Hash(*directive) <= 3) {
-                city_transfer::Destroy destroy{transfers, commands.handlers.GetHandlerIDFromHash(CityCommand::destroy)};
-                city_transfer::Destroy::Request request;
+                CityTransfer::Destroy destroy{transfers, commands.handlers.GetHandlerIDFromHash(CityCommand::destroy)};
+                CityTransfer::Destroy::Request request;
                 if (destroy.MakeRequest(*directive, request)) {
                     command.type = request.type;
                     command.parameters = *directive;
@@ -318,9 +318,9 @@ District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a)
         }
     } else if (keep_all) {
         transfers.diplomacy.at(owner).SetOccupyingOriginalCity(previous, true);
-        transfers.Signal(city_transfer::Step::occupied, *city, previous);
+        transfers.Signal(CityTransfer::Step::occupied, *city, previous);
     }
-    if (!occupied) city_transfer::SetOwnerBeforeOccupation(*city, from);
+    if (!occupied) CityTransfer::SetOwnerBeforeOccupation(*city, from);
     else if (previous == owner) transfers.SetOccupied(*city, false);
     transfers.CheckIfOccupyingCities(owner, previous);
     if (commands.CanStart(command)) {
@@ -337,10 +337,10 @@ District* Conquest::Capture(const World& world, District& d, Id owner, Actor* a)
 }
 
 // Linux XP2 RVA 0x28d5eb0
-void War::ApplyWarWeariness(const Results& r, const movement::Placement& rules,
-                            const initialization::Initializer* game) const {
-    using ranged_operations::Type;
-    const auto side = [](const Actor* unit) -> city_combat::Side {
+void War::ApplyWarWeariness(const GameCore::Combat::Results& r, const GameCore::Rules::Players::Shared::Instance& rules,
+                            const Initialization::Initializer* game) const {
+    using RangedOperations::Type;
+    const auto side = [](const Actor* unit) -> CityCombat::Side {
         if (!unit) return {};
         const auto& health = unit->maintenance.unit.health;
         return {health.owner, health.major, &health};
@@ -349,15 +349,15 @@ void War::ApplyWarWeariness(const Results& r, const movement::Placement& rules,
     if (!r.attacker && r.attacking_district)
         a = {r.attacking_district->site.owner, game && game->IsMajor(r.attacking_district->site.owner)};
     if (r.district)
-        d = r.type == Type::melee ? city_combat::Side{r.defense.GetPlayer(), r.district_major}
-            : city_combat::Side{r.district->site.owner, game ? game->IsMajor(r.district->site.owner) : r.district_major};
-    city_combat::ApplyWarWeariness(weariness, era_warmonger_points, rules, r.location, r.type,
+        d = r.type == Type::melee ? CityCombat::Side{r.defense.GetPlayer(), r.district_major}
+            : CityCombat::Side{r.district->site.owner, game ? game->IsMajor(r.district->site.owner) : r.district_major};
+    CityCombat::ApplyWarWeariness(weariness, era_warmonger_points, rules, r.location, r.type,
         r.GetVersusType(), r.wmd != UINT32_MAX, a, d, [&](Id id) { return game && game->IsMajor(id); });
 }
 
-} // namespace c6::melee_operations
+} // namespace Simulation::MeleeOperations
 
-namespace c6::ranged_operations {
+namespace Simulation::RangedOperations {
 
 // Linux XP2 RVA 0x213ceb0
 bool Actor::IsCannotAttack() const {
@@ -366,7 +366,7 @@ bool Actor::IsCannotAttack() const {
 
 // Linux XP2 RVA 0x2182390
 bool Actor::CanAttack() const {
-    return (fortify::IsCombat(orders.unit) || orders.unit.religious_strength > 0) && !IsCannotAttack();
+    return (Fortify::IsCombat(orders.unit) || orders.unit.religious_strength > 0) && !IsCannotAttack();
 }
 
 // Linux XP2 RVA 0x28e09a0
@@ -379,8 +379,12 @@ Id Actor::GetPostCombatHeal() const {
     return post_combat_heal;
 }
 
+}
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x28e32b0
-Hash Results::GetVersusType() const {
+Simulation::RangedOperations::Hash Results::GetVersusType() const {
     if (attacker) {
         if (district) return 0xc2f3d823;
         return defender ? 0x58e7998b : 0xadac056f;
@@ -395,48 +399,48 @@ bool Results::GetAttackerAdvances() const {
     return advances;
 }
 
-void World::BindMoveTo(ops::MoveServices& moves) const {
-    moves.test_target_attack = [this](const ops::Manager& m, const Map::Plot& p) {
+void Manager::BindMoveTo(Simulation::SkipTurn::MoveServices& moves) const {
+    moves.test_target_attack = [this](const GameCore::Unit::Operations::Manager& m, const GameCore::Map::IInstance::Plot& p) {
         return TestAttackInto(actor(m.unit), &p);
     };
-    moves.test_attack = [this](const ops::Manager& m, PlotCoord p) {
+    moves.test_attack = [this](const GameCore::Unit::Operations::Manager& m, Simulation::PlotCoord p) {
         return TestAttackInto(actor(m.unit), p);
     };
-    moves.attack = [this](ops::Manager& m, PlotCoord p, bool& teleported) {
+    moves.attack = [this](GameCore::Unit::Operations::Manager& m, Simulation::PlotCoord p, bool& teleported) {
         AttackInto(actor(m.unit), p, &teleported);
     };
 }
 
 // Linux XP2 RVA 0x28ceef0
-const Unit* World::GetBestReligiousDefender(const movement::Placement& rules, movement::Occupants units,
-                                           Id owner, Id player, const Unit* a, Hash flags) const {
+const Simulation::RangedOperations::Unit* Manager::GetBestReligiousDefender(const GameCore::Rules::Players::Shared::Instance& rules, Simulation::Movement::Occupants units,
+                                           Simulation::RangedOperations::Id owner, Simulation::RangedOperations::Id player, const Simulation::RangedOperations::Unit* a, Simulation::RangedOperations::Hash flags) const {
     const auto* view = player != -1 && rules.players.at(player).visibility
         ? &sight.visibility.GetVisibility(player) : nullptr;
-    const Unit* best = nullptr;
+    const Simulation::RangedOperations::Unit* best = nullptr;
     for (const auto* other : units) {
         if (!other || rules.delayed_death(*other) || other->owner == player ||
-            (owner != -1 && other->owner != owner) || (!(flags & 8) && !fortify::IsCombat(*other)) ||
+            (owner != -1 && other->owner != owner) || (!(flags & 8) && !Simulation::Fortify::IsCombat(*other)) ||
             (view && !view->IsVisible(&actor(*other).maintenance.unit)) ||
             ((flags & 4) && (!other->CanMove() || other->IsCargo()))) continue;
-        if (melee_operations::IsBetterReligiousDefenderThan(other, best, a)) best = other;
+        if (Simulation::MeleeOperations::IsBetterReligiousDefenderThan(other, best, a)) best = other;
     }
     return best;
 }
 
 // Linux XP2 RVA 0x28c9d30
-const Unit* World::GetBestReligiousDefender(const movement::Placement& rules, PlotCoord p,
-                                           Id owner, Id player, const Unit* a, Hash flags) const {
+const Simulation::RangedOperations::Unit* Manager::GetBestReligiousDefender(const GameCore::Rules::Players::Shared::Instance& rules, Simulation::PlotCoord p,
+                                           Simulation::RangedOperations::Id owner, Simulation::RangedOperations::Id player, const Simulation::RangedOperations::Unit* a, Simulation::RangedOperations::Hash flags) const {
     return GetBestReligiousDefender(rules, rules.occupants(p, a ? a->layer : 3), owner, player, a, flags);
 }
 
-const Unit* World::melee_defender(const Actor& a, PlotCoord target) const {
+const Simulation::RangedOperations::Unit* Manager::melee_defender(const Simulation::RangedOperations::Actor& a, Simulation::PlotCoord target) const {
     const auto& unit = a.orders.unit;
-    const Hash flags = CanAttackDomain(unit, 1) ? 9 : 0x19;
+    const Simulation::RangedOperations::Hash flags = Simulation::RangedOperations::CanAttackDomain(unit, 1) ? 9 : 0x19;
     return placement(a).GetBestDefender(target, -1, unit.owner, &unit, flags);
 }
 
 // Linux XP2 RVA 0x28cc330
-bool World::TestAttackInto(const Actor& a, PlotCoord target) const {
+bool Manager::TestAttackInto(const Simulation::RangedOperations::Actor& a, Simulation::PlotCoord target) const {
     if (a.GetAttacksRemaining() <= 0 || !a.CanAttack()) return false;
     const auto& m = a.orders;
     if (!m.formation || !m.moves) return false;
@@ -448,27 +452,31 @@ bool World::TestAttackInto(const Actor& a, PlotCoord target) const {
     const auto& unit = m.unit;
     if (unit.religious_strength > 0) {
         if (auto* d = GetBestReligiousDefender(rules, target, -1, unit.owner, &unit, 8))
-            return CanAttackTarget(a, actor(*d), Type::religious);
+            return CanAttackTarget(a, actor(*d), Simulation::RangedOperations::Type::religious);
     }
     if (const auto* site = rules.GetEnemyDistrict(target, unit.owner); site && site->defensible)
-        return CanAttackTarget(a, *site, Type::melee);
+        return CanAttackTarget(a, *site, Simulation::RangedOperations::Type::melee);
     const auto* defender = melee_defender(a, target);
-    return defender && CanAttackTarget(a, actor(*defender), Type::melee);
+    return defender && CanAttackTarget(a, actor(*defender), Simulation::RangedOperations::Type::melee);
 }
 
 // Linux XP2 RVA 0x28cc530
-bool World::TestAttackInto(const Actor& a, Id x, Id y) const {
-    return TestAttackInto(a, PlotCoord{x, y});
+bool Manager::TestAttackInto(const Simulation::RangedOperations::Actor& a, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y) const {
+    return TestAttackInto(a, Simulation::PlotCoord{x, y});
 }
 
 // Linux XP2 RVA 0x28cc560
-bool World::TestAttackInto(const Actor& a, const Map::Plot* plot) const {
+bool Manager::TestAttackInto(const Simulation::RangedOperations::Actor& a, const GameCore::Map::IInstance::Plot* plot) const {
     return plot && TestAttackInto(a, plot->location.x, plot->location.y);
 }
 
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
+
 namespace {
 
-combat::MeleeUnit member(const Actor& actor) {
+Combat::MeleeUnit member(const Actor& actor) {
     auto data = actor.maintenance.unit.health;
     const auto& unit = actor.orders.unit;
     data.remaining_moves_q8 = unit.GetMovesRemaining();
@@ -476,27 +484,31 @@ combat::MeleeUnit member(const Actor& actor) {
     data.can_fight_embarked = unit.fight_while_embarked;
     data.ignore_rivers = unit.ignore_rivers;
     data.ignore_shores = unit.ignore_shores;
-    data.fortify_turns = fortify::GetFortifyTurns(actor.orders.operations);
+    data.fortify_turns = Fortify::GetFortifyTurns(actor.orders.operations);
     data.delayed_death |= actor.orders.operations.IsDelayedDeath();
     return data;
 }
 
 void prepare(Actor& a) {
-    fortify::SetFortifyTurns(a.orders.operations, 0);
+    Fortify::SetFortifyTurns(a.orders.operations, 0);
     a.maintenance.unit.health.fortify_turns = 0;
     a.orders.SetAutomateType(-1);
 }
 
 } // namespace
 
+}
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x28cf3f0
-bool World::GenerateReligiousCombatResults(Results* r, Random* random, bool execution) const {
+bool Manager::GenerateReligiousCombatResults(Results* r, GameCore::Random* random, bool execution) const {
     if (!r || r->GetVersusType() != 0x58e7998b) return false;
     return GenerateReligiousUnitVsUnitCombatResults(*r, random, execution);
 }
 
 // Linux XP2 RVA 0x28d5000
-bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random, bool execution) const {
+bool Manager::GenerateReligiousUnitVsUnitCombatResults(Results& r, GameCore::Random* random, bool execution) const {
     if (!religious) throw std::invalid_argument("missing religious combat rules");
     const auto& rules = placement(*r.attacker);
     const auto ids = layers.empty() ? std::span(&rules.layer, 1) : std::span(layers);
@@ -504,16 +516,16 @@ bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random,
     const auto& defender = r.defender->orders.unit;
     const auto* target = rules.map.GetPlot(r.location);
     const auto* occupied = rules.map.GetPlot(r.defender->orders.operations.location);
-    combat::MemberDamage a{{Id(Hash(attacker.religious_strength) << 8)}};
-    combat::MemberDamage d{{Id(Hash(defender.religious_strength) << 8)}};
-    r.type = Type::religious;
-    emit(Step::propose, r);
-    auto attacking = member(*r.attacker);
-    auto defending = member(*r.defender);
+    Simulation::Combat::MemberDamage a{{Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(attacker.religious_strength) << 8)}};
+    Simulation::Combat::MemberDamage d{{Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(defender.religious_strength) << 8)}};
+    r.type = Simulation::RangedOperations::Type::religious;
+    emit(Simulation::RangedOperations::Step::propose, r);
+    auto attacking = Simulation::RangedOperations::member(*r.attacker);
+    auto defending = Simulation::RangedOperations::member(*r.defender);
     // Reuse common wounds, fuel and unit bonuses. Physical terrain, river,
     // amphibious and adjacency calculations do not enter this exchange.
     attacking.combat_adjacency = defending.combat_adjacency = false;
-    combat::MeleeContext context;
+    Simulation::Combat::MeleeContext context;
     context.pass_results_to_modifiers = !execution;
     if (modifiers) {
         const auto extra = modifiers(r);
@@ -521,35 +533,35 @@ bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random,
         context.other_defense_q8 = extra.other_defense_q8;
     }
     if (!attacking.delayed_death && !defending.delayed_death) {
-        Hash bonus = religious->GetTerritoryBonus(*r.attacker, occupied, r.type);
-        bonus += melee_operations::GetReligiousFlankingBonus(rules, *r.attacker, occupied);
+        Simulation::RangedOperations::Hash bonus = religious->GetTerritoryBonus(*r.attacker, occupied, r.type);
+        bonus += Simulation::MeleeOperations::GetReligiousFlankingBonus(rules, *r.attacker, occupied);
         bonus += religious->GetPlayerReligionSpecificReligionCombatBonus(attacker, r.type);
-        context.other_attack_q8 = Id(Hash(context.other_attack_q8) + bonus);
+        context.other_attack_q8 = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(context.other_attack_q8) + bonus);
     }
-    a.strength.modifier_q8 = combat::GetAttackStrengthModifier(attacking, defending, context);
-    if (!(defending.formation_class == combat::FormationClass::support && !defending.GetCombat() &&
+    a.strength.modifier_q8 = Simulation::Combat::GetAttackStrengthModifier(attacking, defending, context);
+    if (!(defending.formation_class == Simulation::Combat::FormationClass::support && !defending.GetCombat() &&
           !defending.anti_air_combat) && !(defending.embarked && !defending.can_fight_embarked && !execution)) {
-        Hash bonus = religious->GetTerritoryBonus(*r.defender, occupied, r.type);
+        Simulation::RangedOperations::Hash bonus = religious->GetTerritoryBonus(*r.defender, occupied, r.type);
         context.plot_defense = religious->GetReligiousTerrainBonus(rules, target, ids);
-        bonus += melee_operations::GetReligiousSupportBonus(rules, *r.defender);
+        bonus += Simulation::MeleeOperations::GetReligiousSupportBonus(rules, *r.defender);
         bonus += religious->GetPlayerReligionSpecificReligionCombatBonus(defender, r.type);
-        context.other_defense_q8 = Id(Hash(context.other_defense_q8) + bonus);
+        context.other_defense_q8 = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(context.other_defense_q8) + bonus);
     }
-    d.strength.modifier_q8 = combat::GetDefenseStrengthModifier(defending, attacking, context);
-    emit(Step::forget, r);
-    d.damage_to = combat::CalculateUnitVsUnitDamage(d.strength, a.strength, random);
-    a.damage_to = combat::CalculateUnitVsUnitDamage(a.strength, d.strength, random);
+    d.strength.modifier_q8 = Simulation::Combat::GetDefenseStrengthModifier(defending, attacking, context);
+    emit(Simulation::RangedOperations::Step::forget, r);
+    d.damage_to = Simulation::Combat::CalculateUnitVsUnitDamage(d.strength, a.strength, random);
+    a.damage_to = Simulation::Combat::CalculateUnitVsUnitDamage(a.strength, d.strength, random);
     const auto& ah = r.attacker->maintenance.unit.health;
     const auto& dh = r.defender->maintenance.unit.health;
-    d.final_damage_to = Id(Hash(dh.damage) + Hash(d.damage_to));
-    a.final_damage_to = Id(Hash(ah.damage) + Hash(a.damage_to));
+    d.final_damage_to = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(dh.damage) + Simulation::RangedOperations::Hash(d.damage_to));
+    a.final_damage_to = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(ah.damage) + Simulation::RangedOperations::Hash(a.damage_to));
     if (d.final_damage_to >= dh.max_damage && a.final_damage_to >= ah.max_damage) {
-        const bool save_defender = Id(Hash(a.final_damage_to) - Hash(ah.max_damage)) >
-                                   Id(Hash(d.final_damage_to) - Hash(dh.max_damage));
+        const bool save_defender = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(a.final_damage_to) - Simulation::RangedOperations::Hash(ah.max_damage)) >
+                                   Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(d.final_damage_to) - Simulation::RangedOperations::Hash(dh.max_damage));
         auto& saved = save_defender ? d : a;
         const auto& health = save_defender ? dh : ah;
-        saved.final_damage_to = Id(Hash(health.max_damage) - 1);
-        saved.damage_to = Id(Hash(saved.final_damage_to) - Hash(health.damage));
+        saved.final_damage_to = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(health.max_damage) - 1);
+        saved.damage_to = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(saved.final_damage_to) - Simulation::RangedOperations::Hash(health.damage));
     }
     // Both rolls use the full Q8 modifier. The stored member gets AsInt.
     a.strength.modifier_q8 &= ~255;
@@ -558,18 +570,18 @@ bool World::GenerateReligiousUnitVsUnitCombatResults(Results& r, Random* random,
     r.defense.StoreHit(d);
     r.attack.maximum = ah.max_damage;
     r.defense.maximum = dh.max_damage;
-    r.advances = melee_operations::GetDefenderCount(rules, r.location, defender.owner, true, ids) < 2;
+    r.advances = Simulation::MeleeOperations::GetDefenderCount(rules, r.location, defender.owner, true, ids) < 2;
     r.retaliates = true;
     return true;
 }
 
 // Linux XP2 RVA 0x28d56a0
-void World::ResolveReligiousCombat(const Results& r) const {
+void Manager::ResolveReligiousCombat(const Results& r) const {
     if (r.GetVersusType() == 0x58e7998b) ResolveReligiousUnitVsUnitCombat(r);
 }
 
 // Linux XP2 RVA 0x28ddac0
-void World::ResolveReligiousUnitVsUnitCombat(const Results& r) const {
+void Manager::ResolveReligiousUnitVsUnitCombat(const Results& r) const {
     auto* a = r.attacker;
     auto* d = r.defender;
     const auto& map = *sight.units.game.map;
@@ -580,20 +592,20 @@ void World::ResolveReligiousUnitVsUnitCombat(const Results& r) const {
         const auto target = d->orders.operations.location;
         auto& attacker = a->maintenance.unit.health;
         auto& defender = d->maintenance.unit.health;
-        combat::ChangeDamage(defender, r.defense.damage_to, a->orders.unit.owner, health);
-        combat::ChangeDamage(attacker, r.attack.damage_to, d->orders.unit.owner, health);
+        Simulation::Combat::ChangeDamage(defender, r.defense.damage_to, a->orders.unit.owner, health);
+        Simulation::Combat::ChangeDamage(attacker, r.attack.damage_to, d->orders.unit.owner, health);
         const bool lost = attacker.IsDead();
         if (lost || defender.IsDead()) {
             const auto& victim = (lost ? a : d)->xp.state.unit;
-            if (Hash(victim.religion.IsRelicUponDeath()) == relics::martyred_apostle) {
+            if (Simulation::RangedOperations::Hash(victim.religion.IsRelicUponDeath()) == Simulation::Relics::martyred_apostle) {
                 if (religious && religious->actions.relics)
-                    religious->actions.relics(victim.owner).CreateRelic(lost ? source : target, relics::martyred_apostle);
-                else emit(Step::create_relic, r);
+                    religious->actions.relics(victim.owner).CreateRelic(lost ? source : target, Simulation::Relics::martyred_apostle);
+                else emit(Simulation::RangedOperations::Step::create_relic, r);
             }
-            emit(lost ? Step::attacker_defeated : Step::defeated, r);
-            emit(lost ? Step::attacker_death_notice : Step::death_notice, r);
+            emit(lost ? Simulation::RangedOperations::Step::attacker_defeated : Simulation::RangedOperations::Step::defeated, r);
+            emit(lost ? Simulation::RangedOperations::Step::attacker_death_notice : Simulation::RangedOperations::Step::death_notice, r);
         } else if (sight.units.game.config.IsAnyMultiplayer()) {
-            emit(Step::multiplayer_notice, r);
+            emit(Simulation::RangedOperations::Step::multiplayer_notice, r);
         }
     }
     if (a) a->orders.Clear();
@@ -604,14 +616,14 @@ void World::ResolveReligiousUnitVsUnitCombat(const Results& r) const {
         auto& moves = *m.moves;
         auto& group = *m.formation;
         const auto target = plot->location;
-        const auto delta = Id(0u - Hash(melee_move_cost(*a, target)));
+        const auto delta = Simulation::RangedOperations::Id(0u - Simulation::RangedOperations::Hash(melee_move_cost(*a, target)));
         moves.player.ChangeFormationMovesRemaining(m.unit.formation.value(), delta, moves.reports);
         const auto& rules = placement(*a);
         bool obstructs = false;
         const auto units = rules.occupants(target, m.unit.layer);
         if (!rules.HasVisibleEnemyUnit(&group.formation, units, &obstructs) && r.GetAttackerAdvances() &&
-            !melee_operations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) {
-            ops::MoveExecution execution(m);
+            !Simulation::MeleeOperations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) {
+            Simulation::SkipTurn::MoveExecution execution(m);
             if (r.individual_placement) execution.SetFormation(target, 1, 0);
             else {
                 execution.SetFormation(target, 3, 1);
@@ -622,29 +634,37 @@ void World::ResolveReligiousUnitVsUnitCombat(const Results& r) const {
     a->maintenance.unit.SetEligibleToHeal(m.unit.can_heal_after_action);
 }
 
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
+
 // Linux XP2 RVA 0x2bc95d0
-Id PlotDefense::GetDefenseModifier(const plot_yield::Plot& plot) const {
+Id PlotDefense::GetDefenseModifier(const PlotYield::Plot& plot) const {
     if (plot.terrain == -1) return 0;
     const auto base = terrains.at(plot.terrain);
     return plot.feature == -1 ? base : Id(Hash(base) + Hash(features.at(plot.feature)));
 }
 
+}
+
+namespace GameCore::Combat {
+
 // The capture chance query only supplies localized preview text.
 // Linux XP2 RVA 0x28cf960
-void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) const {
-    r.type = Type::melee;
-    auto a = member(*r.attacker);
-    auto d = member(*r.defender);
+void Manager::GenerateMeleeUnitVsUnitCombatResults(Results& r, GameCore::Random* random) const {
+    r.type = Simulation::RangedOperations::Type::melee;
+    auto a = Simulation::RangedOperations::member(*r.attacker);
+    auto d = Simulation::RangedOperations::member(*r.defender);
     a.domain = r.attacker->orders.unit.GetDomain();
     d.domain = r.defender->orders.unit.GetDomain();
-    const bool civilian = d.formation_class == combat::FormationClass::civilian;
+    const bool civilian = d.formation_class == Simulation::Combat::FormationClass::civilian;
     const auto& rules = placement(*r.attacker);
     auto& units = sight.units;
-    combat::CombatMap live{rules.map, units.occupants, units,
+    Simulation::Combat::CombatMap live{rules.map, units.occupants, units,
         r.attacker->orders.operations.location, r.defender->orders.operations.location, r.location};
     const auto* target = rules.map.GetPlot(r.location);
-    if (!civilian) emit(Step::propose, r);
-    auto context = !civilian && modifiers ? modifiers(r) : combat::MeleeContext{};
+    if (!civilian) emit(Simulation::RangedOperations::Step::propose, r);
+    auto context = !civilian && modifiers ? modifiers(r) : Simulation::Combat::MeleeContext{};
     context.pass_results_to_modifiers = !r.execution;
     context.has_target_plot = target != nullptr;
     context.has_attacker_plot = rules.map.IsPlot(live.attacker);
@@ -659,36 +679,36 @@ void World::GenerateMeleeUnitVsUnitCombatResults(Results& r, Random* random) con
     if (target && !civilian) {
         if (plot_defense) context.plot_defense = plot_defense->GetDefenseModifier(sight.tiles.plots.at(target->index));
         if (context.has_attacker_plot && !context.river_crossing) {
-            const terrain::Edges edges{.river_crossings = rules.plot(r.location).river_crossings};
+            const Simulation::Terrain::Edges edges{.river_crossings = rules.plot(r.location).river_crossings};
             context.river_crossing = edges.IsRiverCrossing(rules.map.GetDirectionToPlot(r.location, live.attacker));
         }
     }
 
     // The operation writes the damage fields before XP and the occupant query.
-    const auto damage = combat::GenerateMeleeDamage(a, d, context, random);
-    if (!civilian) emit(Step::forget, r);
-    r.SetDamageTo(Slot::defender, damage.defender.damage_to);
-    r.SetDamageFrom(Slot::defender, damage.attacker.damage_to);
-    r.SetFinalDamageTo(Slot::defender, damage.defender.final_damage_to);
-    r.SetDamageTo(Slot::attacker, damage.attacker.damage_to);
-    r.SetFinalDamageTo(Slot::attacker, damage.attacker.final_damage_to);
-    r.SetCombatStrength(Slot::attacker, damage.attacker.strength.base_q8 >> 8);
-    r.SetCombatStrength(Slot::defender, damage.defender.strength.base_q8 >> 8);
-    r.SetStrengthModifier(Slot::attacker, damage.attacker.strength.modifier_q8 >> 8);
-    r.SetStrengthModifier(Slot::defender, damage.defender.strength.modifier_q8 >> 8);
-    r.SetMaxHitPoints(Slot::attacker, damage.attacker_max);
-    r.SetMaxHitPoints(Slot::defender, damage.defender_max);
+    const auto damage = Simulation::Combat::GenerateMeleeDamage(a, d, context, random);
+    if (!civilian) emit(Simulation::RangedOperations::Step::forget, r);
+    r.SetDamageTo(Simulation::RangedOperations::Slot::defender, damage.defender.damage_to);
+    r.SetDamageFrom(Simulation::RangedOperations::Slot::defender, damage.attacker.damage_to);
+    r.SetFinalDamageTo(Simulation::RangedOperations::Slot::defender, damage.defender.final_damage_to);
+    r.SetDamageTo(Simulation::RangedOperations::Slot::attacker, damage.attacker.damage_to);
+    r.SetFinalDamageTo(Simulation::RangedOperations::Slot::attacker, damage.attacker.final_damage_to);
+    r.SetCombatStrength(Simulation::RangedOperations::Slot::attacker, damage.attacker.strength.base_q8 >> 8);
+    r.SetCombatStrength(Simulation::RangedOperations::Slot::defender, damage.defender.strength.base_q8 >> 8);
+    r.SetStrengthModifier(Simulation::RangedOperations::Slot::attacker, damage.attacker.strength.modifier_q8 >> 8);
+    r.SetStrengthModifier(Simulation::RangedOperations::Slot::defender, damage.defender.strength.modifier_q8 >> 8);
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::attacker, damage.attacker_max);
+    r.SetMaxHitPoints(Simulation::RangedOperations::Slot::defender, damage.defender_max);
     // Both checks at 0x28cffee and 0x28d003d use the defender's full cumulative damage.
     const bool kill = damage.defender.final_damage_to >= 100;
-    r.SetExperience(Slot::defender, CalculateExperienceEarned(r, false, kill));
-    r.SetExperience(Slot::attacker, CalculateExperienceEarned(r, true, kill));
+    r.SetExperience(Simulation::RangedOperations::Slot::defender, Simulation::RangedOperations::CalculateExperienceEarned(r, false, kill));
+    r.SetExperience(Simulation::RangedOperations::Slot::attacker, Simulation::RangedOperations::CalculateExperienceEarned(r, true, kill));
     const auto ids = layers.empty() ? std::span(&rules.layer, 1) : std::span(layers);
-    r.SetAttackerAdvances(melee_operations::GetDefenderCount(rules, r.location, d.owner, false, ids) < 2);
+    r.SetAttackerAdvances(Simulation::MeleeOperations::GetDefenderCount(rules, r.location, d.owner, false, ids) < 2);
     r.SetDefenderRetaliates(damage.retaliates);
 }
 
 // Linux XP2 RVA 0x28cf1c0
-bool World::GenerateMeleeCombatResults(Results* r, Random* random) const {
+bool Manager::GenerateMeleeCombatResults(Results* r, GameCore::Random* random) const {
     if (!r) return false;
     const auto versus = r->GetVersusType();
     if (versus == 0xc2f3d823) GenerateMeleeUnitVsDistrictCombatResults(*r, random);
@@ -696,6 +716,10 @@ bool World::GenerateMeleeCombatResults(Results* r, Random* random) const {
     else return false;
     return true;
 }
+
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
 
 // Linux XP2 RVA 0x2c29090
 Id Actor::GetBonusPointsPerKill(Id type) const {
@@ -708,12 +732,12 @@ Id Actor::GetBonusPointsPerKillStrength(Id type) const {
 }
 
 // Linux XP2 RVA 0x2c28450
-Id Actor::GetEra(const initialization::StartingGrants& units) const {
+Id Actor::GetEra(const Initialization::StartingGrants& units) const {
     return UnitEra(units, xp.state.unit.type, orders.unit.owner);
 }
 
 // Linux XP2 RVA 0x26adee0
-Id GetEraOfPrereqs(const initialization::StartingGrants& units, Id type) {
+Id GetEraOfPrereqs(const Initialization::StartingGrants& units, Id type) {
     if (Hash(type) >= units.types.size()) return -1;
     const auto& definition = units.types[type];
     const auto& eras = units.techs.eras;
@@ -731,7 +755,7 @@ Id GetEraOfPrereqs(const initialization::StartingGrants& units, Id type) {
     return result;
 }
 
-Id UnitEra(const initialization::StartingGrants& units, Id type, Id owner) {
+Id UnitEra(const Initialization::StartingGrants& units, Id type, Id owner) {
     if (Hash(type) >= units.types.size()) return -1;
     auto result = GetEraOfPrereqs(units, type);
     if (result != -1) return result;
@@ -751,30 +775,34 @@ Id UnitEra(const initialization::StartingGrants& units, Id type, Id owner) {
     return result;
 }
 
+}
+
+namespace GameCore::Combat {
+
 // Linux XP2 RVA 0x28ca910
-void World::AwardPostCombatEffects(const Results& r) const {
+void Manager::AwardPostCombatEffects(const Results& r) const {
     auto& units = sight.units;
-    const bool eligible = r.type == Type::melee || r.type == Type::ranged || r.type == Type::air ||
-                        r.type == Type::bombard || r.type == Type::religious;
+    const bool eligible = r.type == Simulation::RangedOperations::Type::melee || r.type == Simulation::RangedOperations::Type::ranged || r.type == Simulation::RangedOperations::Type::air ||
+                        r.type == Simulation::RangedOperations::Type::bombard || r.type == Simulation::RangedOperations::Type::religious;
     const bool pair = eligible && r.GetVersusType() == 0x58e7998b;
-    const auto dead = [](const Actor* actor) { return actor->maintenance.unit.health.IsDead(); };
+    const auto dead = [](const Simulation::RangedOperations::Actor* actor) { return actor->maintenance.unit.health.IsDead(); };
     auto* winner = pair && dead(r.attacker) ? r.defender : pair && dead(r.defender) ? r.attacker : nullptr;
     if (winner) {
         auto* loser = winner == r.attacker ? r.defender : r.attacker;
         const auto origin = winner->orders.operations.location;
-        Id strength = member(*loser).GetCombat();
-        const Id faith = loser->orders.unit.religious_strength;
-        const Id owner = winner->orders.unit.owner;
-        const Id defeated = loser->orders.unit.owner;
+        Simulation::RangedOperations::Id strength = Simulation::RangedOperations::member(*loser).GetCombat();
+        const Simulation::RangedOperations::Id faith = loser->orders.unit.religious_strength;
+        const Simulation::RangedOperations::Id owner = winner->orders.unit.owner;
+        const Simulation::RangedOperations::Id defeated = loser->orders.unit.owner;
         const auto bonuses = victory.find(owner);
         const auto* bonus = bonuses == victory.end() ? nullptr : &bonuses->second;
-        const auto scaled = [&](Id percent) {
-            return units.AdjustForGameSpeed(Id(Hash(strength) * Hash(percent)) / 100);
+        const auto scaled = [&](Simulation::RangedOperations::Id percent) {
+            return units.AdjustForGameSpeed(Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(strength) * Simulation::RangedOperations::Hash(percent)) / 100);
         };
-        const auto whole = [](Id amount) { return Id(Hash(amount) << 8); };
+        const auto whole = [](Simulation::RangedOperations::Id amount) { return Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(amount) << 8); };
         if (people && bonus && bonus->points) {
             auto& points = *bonus->points;
-            for (Id i = 0; i < Id(people->classes.size()); ++i) {
+            for (Simulation::RangedOperations::Id i = 0; i < Simulation::RangedOperations::Id(people->classes.size()); ++i) {
                 const auto flat = points.IsGreatPersonClassNoPoints(i) ? 0 : winner->GetBonusPointsPerKill(i);
                 // The defender's flat award allows negative values and skips the spawn check.
                 if (winner == r.defender ? flat != 0 :
@@ -786,7 +814,7 @@ void World::AwardPostCombatEffects(const Results& r) const {
                     points.ChangePointsTotal(i, whole(extra));
             }
         }
-        emit(Step::kill_points, r);
+        emit(Simulation::RangedOperations::Step::kill_points, r);
         if (const auto heal = winner->GetPostCombatHeal(); heal > 0)
             winner->maintenance.unit.health.ChangeDamage(-heal, health);
 
@@ -796,33 +824,33 @@ void World::AwardPostCombatEffects(const Results& r) const {
         if (loyalty && plot) {
             const auto key = cities->cities.plots.at(plot->index).purchased;
             if (auto* city = key ? cities->Find(*key) : nullptr) {
-                Id amount = city->key.owner == owner ? loyalty->GetPostCombatLocalLoyalty() :
+                Simulation::RangedOperations::Id amount = city->key.owner == owner ? loyalty->GetPostCombatLocalLoyalty() :
                     city->key.owner == defeated ? loyalty->GetPostCombatForeignLoyalty() : 0;
-                if (amount && cities->eras && eras::PlayerEras{*cities->eras, defeated}.HasGoldenAge())
-                    amount = Id(Hash(amount) + Hash(loyalty->GetAdditionalGoldenAgePostCombatLoyalty()));
+                if (amount && cities->eras && GameCore::Player::Eras{*cities->eras, defeated}.HasGoldenAge())
+                    amount = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(amount) + Simulation::RangedOperations::Hash(loyalty->GetAdditionalGoldenAgePostCombatLoyalty()));
                 if (amount) city->identity.ChangeLoyalty(cities->pressure, whole(amount));
             }
         }
         if (dead(r.attacker) || dead(r.defender)) {
-            if (religious && (r.type == Type::religious || r.defender->orders.unit.religious_strength > 0 ||
+            if (religious && (r.type == Simulation::RangedOperations::Type::religious || r.defender->orders.unit.religious_strength > 0 ||
                               winner->xp.state.unit.religion.IsLandVictorySpread()))
                 religious->spread(*winner, *loser, origin);
             if (proposals) {
                 const auto id = proposals->ProposeCombat({r.attacker->maintenance.unit.health,
                     r.defender->maintenance.unit.health, units.game.map->GetPlot(r.location),
-                    combat::CombatType(r.type)});
+                    Simulation::Combat::CombatType(r.type)});
                 if (const auto* proposal = proposals->GetCombatInfo(id)) {
                     const auto& eras = units.techs.eras;
-                    const auto chronology = [&](const Actor& a) {
-                        const Id era = a.GetEra(units);
-                        return Hash(era) < eras.size() ? eras[era].chronology : INT32_MIN;
+                    const auto chronology = [&](const Simulation::RangedOperations::Actor& a) {
+                        const Simulation::RangedOperations::Id era = a.GetEra(units);
+                        return Simulation::RangedOperations::Hash(era) < eras.size() ? eras[era].chronology : INT32_MIN;
                     };
                     const bool earlier = chronology(*winner) > chronology(*loser);
                     for (const auto& reward : proposal->GetPostCombatYields(owner)) {
                         // XP2 overwrites the running strength before even testing the era.
                         if (reward.religious) strength = faith > 0 ? faith : -100;
                         if (reward.earlier_era_only && !earlier) continue;
-                        const Id amount = scaled(reward.percent_defeated_strength);
+                        const Simulation::RangedOperations::Id amount = scaled(reward.percent_defeated_strength);
                         if (amount > 0) units.GrantYield(owner, reward.yield, whole(amount), sight.tiles.defs.types);
                     }
                 }
@@ -831,7 +859,7 @@ void World::AwardPostCombatEffects(const Results& r) const {
         }
     }
     // Member flag zero requests a second, non-preview search, including air support.
-    const auto retreat = [&](Actor* actor, bool flag) {
+    const auto retreat = [&](Simulation::RangedOperations::Actor* actor, bool flag) {
         if (!actor || !flag) return;
         const auto& key = actor->xp.state.unit;
         auto* unit = units.players.at(key.owner).FindByID(key.id);
@@ -840,12 +868,12 @@ void World::AwardPostCombatEffects(const Results& r) const {
                                               : FindRetreatWhenKilledPlot(actor, false);
         if (destination.IsValid()) units.Set(*unit, destination, 0, 0);
     };
-    for (Slot slot : {Slot::attacker, Slot::defender, Slot::interceptor, Slot::anti_air})
+    for (Simulation::RangedOperations::Slot slot : {Simulation::RangedOperations::Slot::attacker, Simulation::RangedOperations::Slot::defender, Simulation::RangedOperations::Slot::interceptor, Simulation::RangedOperations::Slot::anti_air})
         retreat(r.GetUnit(slot), r.GetCombatMember(slot)->GetFlag(0));
-    emit(Step::post_combat, r);
+    emit(Simulation::RangedOperations::Step::post_combat, r);
 }
 
-Id World::melee_move_cost(Actor& a, PlotCoord target) const {
+Simulation::RangedOperations::Id Manager::melee_move_cost(Simulation::RangedOperations::Actor& a, Simulation::PlotCoord target) const {
     auto& m = a.orders;
     auto& moves = *m.moves;
     auto& group = *m.formation;
@@ -853,26 +881,26 @@ Id World::melee_move_cost(Actor& a, PlotCoord target) const {
     const auto from = m.operations.location;
     auto step = moves.edge(from, target);
     step.moves = {group.formation.GetBaseMoves(player.units, step.to.water ? 0 : -1),
-                  Id(Hash(group.formation.GetMaxMoves(player.units)) << 8), 0};
+                  Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(group.formation.GetMaxMoves(player.units)) << 8), 0};
     return step.MovementCost(moves.slowed_by_zoc(from, target, target));
 }
 
 // Placement portion of ResolveMeleeUnitVsUnitCombat. The movement cost is
 // evaluated even if the destination remains occupied by another defender.
-void World::advance(const Results& r, PlotCoord target, bool captured) const {
+void Manager::advance(const Results& r, Simulation::PlotCoord target, bool captured) const {
     auto& a = *r.attacker;
     auto& m = a.orders;
-    ops::MoveExecution execution(m);
+    Simulation::SkipTurn::MoveExecution execution(m);
     auto& moves = *m.moves;
     auto& group = *m.formation;
     auto& player = moves.player;
     const auto from = m.operations.location;
-    const auto delta = Id(0u - Hash(melee_move_cost(a, target)));
+    const auto delta = Simulation::RangedOperations::Id(0u - Simulation::RangedOperations::Hash(melee_move_cost(a, target)));
     const auto& rules = placement(a);
     const auto list = rules.occupants(target, rules.layer);
     bool obstructs = false;
     if (!r.GetAttackerAdvances() || (rules.HasVisibleEnemyUnit(&group.formation, list, &obstructs) && obstructs) ||
-        melee_operations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) {
+        Simulation::MeleeOperations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) {
         player.ChangeUnitMovesRemaining(m.context.unit_id, delta, moves.reports);
         a.SyncMovesRemaining(player, moves.reports);
         return;
@@ -885,7 +913,7 @@ void World::advance(const Results& r, PlotCoord target, bool captured) const {
         if (i > occupants.size()) continue;
         const auto* other = occupants[i - 1];
         if (!other) continue;
-        if (!rules.delayed_death(*other) && !fortify::IsCombat(*other) &&
+        if (!rules.delayed_death(*other) && !Simulation::Fortify::IsCombat(*other) &&
             rules.IsAtWarWith(m.unit.owner, other->owner)) {
             auto& victim = actor(*other).orders;
             auto& effects = moves.captures;
@@ -896,13 +924,13 @@ void World::advance(const Results& r, PlotCoord target, bool captured) const {
                     effects.impact(-1, other->religion, target, m.unit.owner, true);
             }
         }
-        if (captured && fortify::IsCombat(*other)) stay = true;
+        if (captured && Simulation::Fortify::IsCombat(*other)) stay = true;
     }
     if (stay || !r.individual_placement) {
         execution.SetFormation(stay ? from : target, 3, 1);
         group.CompleteMovement();
     } else {
-        std::vector<ops::Manager*> members;
+        std::vector<GameCore::Unit::Operations::Manager*> members;
         (void)group.GetUnits(members);
         for (auto* unit : members) {
             if (unit == &m) execution.SetUnit(m, target, 1, 0);
@@ -915,20 +943,20 @@ void World::advance(const Results& r, PlotCoord target, bool captured) const {
 }
 
 // Linux XP2 RVA 0x28d63e0
-void World::ResolveMeleeUnitVsUnitCombat(const Results& r) const {
+void Manager::ResolveMeleeUnitVsUnitCombat(const Results& r) const {
     auto* a = r.attacker;
     auto* d = r.defender;
     const auto& map = *sight.units.game.map;
     const auto* plot = map.GetPlot(r.location);
     if (!plot && d) plot = map.GetPlot(d->orders.operations.location);
     bool captured = false;
-    if (a && d && plot && fortify::IsCombat(d->orders.unit)) {
+    if (a && d && plot && Simulation::Fortify::IsCombat(d->orders.unit)) {
         auto& attacker = a->maintenance.unit.health;
         auto& defender = d->maintenance.unit.health;
         const auto owner = a->orders.unit.owner;
         const auto enemy = d->orders.unit.owner;
-        combat::ChangeDamage(defender, r.defense.damage_to, owner, health);
-        combat::ChangeDamage(attacker, r.attack.damage_to, enemy, health);
+        Simulation::Combat::ChangeDamage(defender, r.defense.damage_to, owner, health);
+        Simulation::Combat::ChangeDamage(attacker, r.attack.damage_to, enemy, health);
         d->xp.state.ChangeExperience(r.defense.xp);
         a->xp.state.ChangeExperience(r.attack.xp);
         if (joint_war_xp) {
@@ -936,21 +964,21 @@ void World::ResolveMeleeUnitVsUnitCombat(const Results& r) const {
             joint_war_xp(owner, enemy, r.location, r.attack.xp);
         }
         if (attacker.IsDead()) {
-            if (Hash(a->xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
-                emit(Step::create_relic, r);
-            emit(Step::attacker_defeated, r);
-            emit(Step::attacker_death_notice, r);
+            if (Simulation::RangedOperations::Hash(a->xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
+                emit(Simulation::RangedOperations::Step::create_relic, r);
+            emit(Simulation::RangedOperations::Step::attacker_defeated, r);
+            emit(Simulation::RangedOperations::Step::attacker_death_notice, r);
         } else if (defender.IsDead()) {
-            if (Hash(d->xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
-                emit(Step::create_relic, r);
-            emit(Step::defeated, r);
-            emit(Step::propose_melee, r);
+            if (Simulation::RangedOperations::Hash(d->xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
+                emit(Simulation::RangedOperations::Step::create_relic, r);
+            emit(Simulation::RangedOperations::Step::defeated, r);
+            emit(Simulation::RangedOperations::Step::propose_melee, r);
             captured = capture_allowed && capture_allowed(r) &&
                 d->orders.unit.domain == a->orders.unit.domain && try_capture(r) == 1;
-            if (!captured) emit(Step::death_notice, r);
-            emit(Step::forget_melee, r);
+            if (!captured) emit(Simulation::RangedOperations::Step::death_notice, r);
+            emit(Simulation::RangedOperations::Step::forget_melee, r);
         } else if (sight.units.game.config.IsAnyMultiplayer()) {
-            emit(Step::multiplayer_notice, r);
+            emit(Simulation::RangedOperations::Step::multiplayer_notice, r);
         }
     }
     if (a) a->orders.Clear();
@@ -962,7 +990,7 @@ void World::ResolveMeleeUnitVsUnitCombat(const Results& r) const {
 }
 
 // Linux XP2 RVA 0x28d75d0
-void World::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
+void Manager::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
     if (!r.attacker) return;
     auto& a = *r.attacker;
     auto& m = a.orders;
@@ -974,18 +1002,18 @@ void World::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
     if (d && plot) {
         const auto owner = m.unit.owner;
         const auto enemy = d->site.owner;
-        combat::ChangeDamage(unit, r.attack.damage_to, enemy, health);
+        Simulation::Combat::ChangeDamage(unit, r.attack.damage_to, enemy, health);
         if (r.defense.outer > 0 && d->damage.outer_max > 0)
-            ChangeDamage(d, r.defense.outer, TurnDistrict::outer, owner, m.context.turn);
-        ChangeDamage(d, r.defense.damage_to, TurnDistrict::garrison, owner, m.context.turn);
+            Simulation::RangedOperations::ChangeDamage(d, r.defense.outer, Simulation::TurnDistrict::outer, owner, m.context.turn);
+        Simulation::RangedOperations::ChangeDamage(d, r.defense.damage_to, Simulation::TurnDistrict::garrison, owner, m.context.turn);
         a.xp.state.ChangeExperience(r.attack.xp);
         // The award at 0x28d79f5 passes member one even though the attacker earned XP.
         if (joint_war_xp) joint_war_xp(enemy, owner, r.location, r.defense.xp);
         if (unit.IsDead()) {
-            if (Hash(a.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
-                emit(Step::create_relic, r);
-            emit(Step::attacker_defeated, r);
-            emit(Step::attacker_death_notice, r);
+            if (Simulation::RangedOperations::Hash(a.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
+                emit(Simulation::RangedOperations::Step::create_relic, r);
+            emit(Simulation::RangedOperations::Step::attacker_defeated, r);
+            emit(Simulation::RangedOperations::Step::attacker_death_notice, r);
         } else if (d->HasMaxDamage()) {
             if (!conquest) throw std::logic_error("missing district capture manager");
             conquest->Capture(*this, *d, owner, &a);
@@ -1000,14 +1028,14 @@ void World::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
     if (!plot) return;
     const auto target = plot->location;
     auto& moves = *m.moves;
-    const auto delta = Id(0u - Hash(melee_move_cost(a, target)));
+    const auto delta = Simulation::RangedOperations::Id(0u - Simulation::RangedOperations::Hash(melee_move_cost(a, target)));
     moves.player.ChangeFormationMovesRemaining(m.unit.formation.value(), delta, moves.reports);
     const auto& rules = placement(a);
     auto& group = *m.formation;
     const auto list = rules.occupants(target, rules.layer);
     if (!r.GetAttackerAdvances() || rules.HasVisibleEnemyUnit(&group.formation, list) ||
-        melee_operations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) return;
-    ops::MoveExecution execution(m);
+        Simulation::MeleeOperations::IsEnemyDefensibleDistrict(rules, target, m.unit.owner)) return;
+    Simulation::SkipTurn::MoveExecution execution(m);
     if (r.individual_placement) execution.SetFormation(target, 1, 0);
     else {
         execution.SetFormation(target, 3, 1);
@@ -1016,14 +1044,14 @@ void World::ResolveMeleeUnitVsDistrictCombat(const Results& r) const {
 }
 
 // Linux XP2 RVA 0x28d5540
-void World::ResolveMeleeCombat(const Results& r) const {
+void Manager::ResolveMeleeCombat(const Results& r) const {
     const auto versus = r.GetVersusType();
     if (versus == 0xc2f3d823) ResolveMeleeUnitVsDistrictCombat(r);
     else if (versus == 0x58e7998b) ResolveMeleeUnitVsUnitCombat(r);
 }
 
 // Linux XP2 RVA 0x28c9790
-bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
+bool Manager::AttackInto(Simulation::RangedOperations::Actor& a, Simulation::PlotCoord target, bool* teleported) const {
     auto& m = a.orders;
     const auto& rules = placement(a);
     const bool theology = m.unit.religious_strength > 0;
@@ -1032,28 +1060,28 @@ bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
     const auto* defender = theology ? GetBestReligiousDefender(rules, target, -1, m.unit.owner, &m.unit, 8)
                                    : (defensible ? nullptr : melee_defender(a, target));
     if (!defensible && !defender) return false;
-    if (theology && other_attack) return other_attack(a, target, Type::religious, teleported);
+    if (theology && other_attack) return other_attack(a, target, Simulation::RangedOperations::Type::religious, teleported);
     if (theology && !religious) throw std::invalid_argument("missing religious combat rules");
     if (!m.moves || !m.formation)
         throw std::invalid_argument("melee attack needs the attacker's movement services and formation");
     Results r;
     if (defensible) {
         if (!district) throw std::invalid_argument("missing melee district binding");
-        if (!GenerateCombatResults(Type::melee, &a, &district(*site), r)) return false;
+        if (!GenerateCombatResults(Simulation::RangedOperations::Type::melee, &a, &district(*site), r)) return false;
     } else {
         auto& d = actor(*defender);
         d.orders.SetAutomateType(-1);
-        if (!GenerateCombatResults(theology ? Type::religious : Type::melee, &a, &d, r)) return false;
+        if (!GenerateCombatResults(theology ? Simulation::RangedOperations::Type::religious : Simulation::RangedOperations::Type::melee, &a, &d, r)) return false;
     }
-    prepare(a);
-    if (!theology && defender && !fortify::IsCombat(*defender)) {
+    Simulation::RangedOperations::prepare(a);
+    if (!theology && defender && !Simulation::Fortify::IsCombat(*defender)) {
         auto& d = *r.defender;
         if (!m.moves->captures.try_capture(d.orders, m, target)) {
-            if (Hash(d.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
-                emit(Step::create_relic, r);
-            combat::ChangeDamage(d.maintenance.unit.health, 100, m.unit.owner, health);
-            emit(Step::defeated, r);
-            emit(Step::death_notice, r);
+            if (Simulation::RangedOperations::Hash(d.xp.state.unit.religion.IsRelicUponDeath()) == 0xb8cd57a7)
+                emit(Simulation::RangedOperations::Step::create_relic, r);
+            Simulation::Combat::ChangeDamage(d.maintenance.unit.health, 100, m.unit.owner, health);
+            emit(Simulation::RangedOperations::Step::defeated, r);
+            emit(Simulation::RangedOperations::Step::death_notice, r);
             AwardPostCombatEffects(r);
         }
         const auto& validator = m.moves->placement_rules
@@ -1061,7 +1089,7 @@ bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
         (void)m.formation->formation.IsValidLocation(m.moves->player.units, target, 1, nullptr,
                                                      INT32_MAX, {}, validator);
         if (!rules.HasVisibleEnemyUnit(&m.formation->formation, rules.occupants(target, m.unit.layer)))
-            ops::MoveExecution(m).MoveTo(target, 0);
+            Simulation::SkipTurn::MoveExecution(m).MoveTo(target, 0);
         return true;
     }
     m.CompleteMovement();
@@ -1071,13 +1099,13 @@ bool World::AttackInto(Actor& a, PlotCoord target, bool* teleported) const {
 }
 
 // Linux XP2 RVA 0x28cc2b0
-bool World::AttackInto(Actor& a, Id x, Id y, bool* teleported) const {
-    return AttackInto(a, PlotCoord{x, y}, teleported);
+bool Manager::AttackInto(Simulation::RangedOperations::Actor& a, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y, bool* teleported) const {
+    return AttackInto(a, Simulation::PlotCoord{x, y}, teleported);
 }
 
 // Linux XP2 RVA 0x28cc2f0
-bool World::AttackInto(Actor& a, const Map::Plot* plot, bool* teleported) const {
+bool Manager::AttackInto(Simulation::RangedOperations::Actor& a, const GameCore::Map::IInstance::Plot* plot, bool* teleported) const {
     return plot && AttackInto(a, plot->location, teleported);
 }
 
-} // namespace c6::ranged_operations
+} // namespace GameCore::Combat

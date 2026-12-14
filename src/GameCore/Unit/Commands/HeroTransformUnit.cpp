@@ -8,7 +8,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d89da0
-void HeroTransformUnit::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroTransformUnit::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -20,7 +20,7 @@ std::unique_ptr<HeroTransformUnit> HeroTransformUnit::Create(HeroCommands& state
 // Linux XP2 RVA 0x2d89e90
 HeroTransformUnit::HeroTransformUnit(HeroCommands& state)
     : HeroBaseHandler(state, 0xa46efbb1) {
-    m_uiTargetUnitTypeHash = c6::initialization::MakeHash("UNIT_QUESTING_KNIGHT");
+    m_uiTargetUnitTypeHash = GameCore::Utilities::MakeHash("UNIT_QUESTING_KNIGHT");
     const int type = units().FindIndex(m_uiTargetUnitTypeHash);
     m_iTargetUnitLifespan = type == -1 ? 10 : units().GetUnitBaseLifespan(type);
     m_bEndsTurn = false;
@@ -48,12 +48,12 @@ bool HeroTransformUnit::PlotHasValidTarget(const Actor& actor, const HeroPlot& p
         if (!unit) continue;
         const auto& moving = movement(*unit).units.at(id.id);
         const auto* type = unit->GetDefinition(units());
-        if (!type || type->hash == m_uiTargetUnitTypeHash || !c6::fortify::IsCombat(moving) ||
+        if (!type || type->hash == m_uiTargetUnitTypeHash || !Simulation::Fortify::IsCombat(moving) ||
             moving.domain != 2) continue;
         const auto* formation = movement(*unit).GetFormation(id.id);
-        if (!formation || c6::formation_commands::GetUnitCount(*formation) > 1) continue;
+        if (!formation || Simulation::FormationCommands::GetUnitCount(*formation) > 1) continue;
         // The first qualifying formation decides the result, even on rejection.
-        return !c6::heroes::RosterHero{unit}.IsHero() && c6::initialization::MakeHash(type->promotion_class.c_str()) != 0x0d3ca786;
+        return !GameCore::Unit::Hero{unit}.IsHero() && GameCore::Utilities::MakeHash(type->promotion_class.c_str()) != 0x0d3ca786;
     }
     return false;
 }
@@ -109,8 +109,8 @@ Localization::String HeroTransformUnit::GetCommandHelpText(GameCore::PlayerTypes
 }
 
 // Linux XP2 RVA 0x2d8a690
-std::shared_ptr<c6::unit_commands::Parameters> HeroTransformUnit::MakeParameters() const {
-    return std::make_shared<c6::unit_commands::Upgrade::Location>();
+std::shared_ptr<Simulation::UnitCommands::Parameters> HeroTransformUnit::MakeParameters() const {
+    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
 }
 
 // XP2 pending 0x2d8a720

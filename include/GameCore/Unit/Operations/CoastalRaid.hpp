@@ -6,15 +6,15 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
-namespace c6 { struct ClanDispersal; }
+namespace Simulation { struct ClanDispersal; }
 
-namespace c6::coastal_raid {
-namespace ops = skip_turn;
-using initialization::Hash;
-using initialization::Id;
-using Unit = initialization::StartingUnit;
-using Registry = unit_operations::Registry;
-using Plot = Map::Plot;
+namespace Simulation::CoastalRaid {
+namespace ops = SkipTurn;
+using Initialization::Hash;
+using Initialization::Id;
+using Unit = GameCore::Unit::Instance;
+using Registry = UnitOperations::Registry;
+using Plot = GameCore::Map::IInstance::Plot;
 
 struct Modifiers {
     bool conduct = false, capture_combat = false;
@@ -28,13 +28,17 @@ struct Modifiers {
     [[nodiscard]] bool CanCaptureCombatUnits() const;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2433600
 struct AdjustUnitRaiding {
     bool enabled = false;
-    Id bonus = 0;
-    bool Initialize(bool can_raid = false, Id bonus_q8 = 0);
-    bool Apply(Modifiers&) const;
-    bool Remove(Modifiers&) const;
+    Simulation::CoastalRaid::Id bonus = 0;
+    bool Initialize(bool can_raid = false, Simulation::CoastalRaid::Id bonus_q8 = 0);
+    bool Apply(Simulation::CoastalRaid::Modifiers&) const;
+    bool Remove(Simulation::CoastalRaid::Modifiers&) const;
 
 public:
     static const char * GetTypeName();
@@ -47,8 +51,8 @@ public:
 struct AdjustUnitAdvancedCoastalRaid {
     bool enabled = false;
     bool Initialize(bool use_advanced = false);
-    bool Apply(Modifiers&) const;
-    bool Remove(Modifiers&) const;
+    bool Apply(Simulation::CoastalRaid::Modifiers&) const;
+    bool Remove(Simulation::CoastalRaid::Modifiers&) const;
 
 public:
     static const char * GetTypeName();
@@ -57,18 +61,22 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::CoastalRaid {
+
 // The combat manager also accepts ordinary melee/ranged captures. Bind the
 // first UnitCaptures row per victim type and any retreat-enabled definitions.
 struct Capture {
-    unit_lifetime::Manager& lifetime;
-    combat::HealthEffects& health;
+    GameCore::Unit::Manager& lifetime;
+    Combat::HealthEffects& health;
     ops::Effects& effects;
     std::map<std::pair<Id, Hash>, Modifiers> modifiers{};
     std::map<Id, Id> become{};
     std::set<Id> retreat_types{};
     Id base_difference = 20, max_hit_points = 100;
     std::function<PlotCoord(Unit&, WorkerCityID)> best_retreat{};
-    std::function<ops::Manager&(Unit&)> operations{};
+    std::function<GameCore::Unit::Operations::Manager&(Unit&)> operations{};
     std::function<void(Unit&)> retreated{}, captured{};
     std::function<void(const Unit&, const Unit&)> notify{};
 
@@ -86,8 +94,8 @@ struct Preview {
 };
 
 struct World {
-    unit_pillage::World& pillage;
-    improvement_entry::Rules& entry;
+    UnitPillage::World& pillage;
+    ImprovementEntry::Rules& entry;
     Capture& capture;
     ClanDispersal* clans = nullptr;
     Id advanced_cost = 0;
@@ -96,49 +104,56 @@ struct World {
     std::function<Id(const Plot&)> district_owner{};
 
     [[nodiscard]] Id GetMinimumCoastalRaidMovement(const Unit&) const;
-    [[nodiscard]] Unit& Actor(const ops::Manager&) const;
+    [[nodiscard]] Unit& Actor(const GameCore::Unit::Operations::Manager&) const;
     [[nodiscard]] Id RaidCost(const Unit&, bool expansion) const;
     void RaidSite(Unit&, const Plot&, bool expansion) const;
 };
 
-struct CoastalRaid : ops::BaseHandler {
-    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
-    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
-    World& world;
-    explicit CoastalRaid(World&);
-    static Hash GetOperationHash();
-    static std::unique_ptr<CoastalRaid> Create(World&);
-    static bool Register(Registry&, World&);
-    std::shared_ptr<ops::Parameters> MakeParameters() const override;
-    static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
-    [[nodiscard]] bool CanRaidPlot(const ops::Manager&, const Plot*) const;
-    static Id GetOperationType(const ops::Context&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
+}
+
+namespace GameCore::Unit::Operations {
+
+struct CoastalRaid : BaseHandler {
+    static GameCore::SharedParameters::SingleLocation* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*);
+    Simulation::CoastalRaid::World& world;
+    explicit CoastalRaid(Simulation::CoastalRaid::World&);
+    static Simulation::CoastalRaid::Hash GetOperationHash();
+    static std::unique_ptr<CoastalRaid> Create(Simulation::CoastalRaid::World&);
+    static bool Register(Simulation::CoastalRaid::Registry&, Simulation::CoastalRaid::World&);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    static bool MakeRequest(const Simulation::CoastalRaid::Registry&, Simulation::PlotCoord, Simulation::SkipTurn::Request&);
+    [[nodiscard]] bool CanRaidPlot(const Manager&, const Simulation::CoastalRaid::Plot*) const;
+    static Simulation::CoastalRaid::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>,
                   bool visible_only) const override;
-    [[nodiscard]] bool CanStart(const ops::Manager&, const ops::Operation&,
-                                bool visible_only, Preview*) const;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    [[nodiscard]] bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&,
+                                bool visible_only, Simulation::CoastalRaid::Preview*) const;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
     ~CoastalRaid() override;
 
 protected:
-    bool CheckRaid(const ops::Manager&, const ops::Operation&, bool visible_only,
-                   Preview*, bool expansion) const;
-    void ExecuteRaid(ops::Manager&, const ops::Node&, ops::StartData&, bool expansion) const;
+    bool CheckRaid(const Manager&, const Simulation::SkipTurn::Operation&, bool visible_only,
+                   Simulation::CoastalRaid::Preview*, bool expansion) const;
+    void ExecuteRaid(Manager&, const Node&, Simulation::SkipTurn::StartData&, bool expansion) const;
 };
 
-namespace xp2 {
-struct CoastalRaid final : coastal_raid::CoastalRaid {
-    explicit CoastalRaid(World&);
-    static Hash GetOperationHash();
-    static std::unique_ptr<CoastalRaid> Create(World&);
-    static bool Register(Registry&, World&);
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>,
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP2 {
+
+struct CoastalRaid final : GameCore::Unit::Operations::CoastalRaid {
+    explicit CoastalRaid(Simulation::CoastalRaid::World&);
+    static Simulation::CoastalRaid::Hash GetOperationHash();
+    static std::unique_ptr<CoastalRaid> Create(Simulation::CoastalRaid::World&);
+    static bool Register(Simulation::CoastalRaid::Registry&, Simulation::CoastalRaid::World&);
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>,
                   bool visible_only) const override;
-    [[nodiscard]] bool CanStart(const ops::Manager&, const ops::Operation&,
-                                bool visible_only, Preview*) const;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
-    static Id GetOperationType(const ops::Context&);
+    [[nodiscard]] bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&,
+                                bool visible_only, Simulation::CoastalRaid::Preview*) const;
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
+    static Simulation::CoastalRaid::Id GetOperationType(const Simulation::SkipTurn::Context&);
     ~CoastalRaid() override;
 };
-} // namespace xp2
-} // namespace c6::coastal_raid
+
+} // namespace GameCore::Unit::Operations::XP2

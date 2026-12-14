@@ -14,31 +14,31 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::unit_sight;
-namespace init = c6::initialization;
+using namespace Simulation;
+using namespace Simulation::UnitSight;
+namespace init = Simulation::Initialization;
 using init::Hash;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
-    init::Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{11, 11, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{11, 11, true, false};
     init::Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants units{game, techs, culture, policies, faith, *this, *this};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules tiles{map, defs};
-    visibility::Manager visibility{game};
-    visibility::Discovery discovery{units, tiles, 2};
-    Manager sight{units, tiles, visibility};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields tiles{map, defs};
+    GameCore::Map::Player::Visibility::Manager visibility{game};
+    Visibility::Discovery discovery{units, tiles, 2};
+    GameCore::Unit::Sight::Manager sight{units, tiles, visibility};
 
     Fixture() {
         defs.terrains = {{0}, {1, false, {}, 1, 1}, {2, true}, {3, false, {}, 3, 4}};
@@ -67,23 +67,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
 };
@@ -92,11 +92,11 @@ void modifiers() {
     Fixture f;
     auto& m = f.sight;
     auto& tile = f.tiles.plots[60];
-    check(Manager::GetSightPlotBufferSize(0) == 1 && Manager::GetSightPlotBufferSize(1) == 7 &&
-          Manager::GetSightPlotBufferSize(4) == 61, "hex disk capacity");
+    check(GameCore::Unit::Sight::Manager::GetSightPlotBufferSize(0) == 1 && GameCore::Unit::Sight::Manager::GetSightPlotBufferSize(1) == 7 &&
+          GameCore::Unit::Sight::Manager::GetSightPlotBufferSize(4) == 61, "hex disk capacity");
     bool rejected = false;
     try {
-        Manager::GetSightPlotBufferSize(-1);
+        GameCore::Unit::Sight::Manager::GetSightPlotBufferSize(-1);
     } catch (const std::invalid_argument&) {
         rejected = true;
     }
@@ -114,22 +114,22 @@ void modifiers() {
           m.GetSightThroughDistanceModifer(5, 5, true, false) == 2 &&
           m.GetSightThroughDistanceModifer(5, 5, false, true) == 4 &&
           m.GetSightThroughDistanceModifer(5, 5, false, false) == 0, "independent contributions");
-    plot_yield::DistrictState district{0};
+    PlotYield::DistrictState district{0};
     tile.district = &district;
     check(m.GetSightDistanceModifier(0, 5, 5) == 3, "ordinary district");
     district.defensible = true;
     check(m.GetSightDistanceModifier(0, 5, 5) == 1, "defensible district replaces origin height");
 
     Unit u{0, 1, 2};
-    SightModifiers::SetSightRange(u, 3);
-    SightModifiers::SetSeeHiddenType(u, 0);
+    GameCore::Unit::SightModifiers::SetSightRange(u, 3);
+    GameCore::Unit::SightModifiers::SetSeeHiddenType(u, 0);
     u.vision.through_terrain = true;
     u.vision.plots.emplace_back(0x80000001, 3);
-    check(SightModifiers::GetSightRange(u) == 3 && SightModifiers::GetSeeHiddenType(u) == 0 &&
+    check(GameCore::Unit::SightModifiers::GetSightRange(u) == 3 && GameCore::Unit::SightModifiers::GetSeeHiddenType(u) == 0 &&
           u.GetSightRange() == 3 && !u.CanSeeThroughFeatures() && u.CanSeeThroughTerrain(),
           "range, hidden type and independent flags");
-    SightModifiers::Reset(u);
-    const PlotEntry p{0x80000001, 3};
+    GameCore::Unit::SightModifiers::Reset(u);
+    const GameCore::Unit::Sight::PlotEntry p{0x80000001, 3};
     check(u.sight == 0 && u.vision.see_hidden == -1 && u.CanSeeThroughTerrain() &&
           p.plot == 0x80000001 && p.distance == 3 && u.GetSightPlots().at(0) == p,
           "reset leaves cache and flags intact");
@@ -138,22 +138,22 @@ void modifiers() {
 void plots() {
     Fixture f;
     auto& m = f.sight;
-    std::vector<PlotEntry> out{{99, -1}};
+    std::vector<GameCore::Unit::Sight::PlotEntry> out{{99, -1}};
     m.GetSightPlots(0, 2, 5, 5, false, false, out);
-    const std::vector<PlotEntry> disk{
+    const std::vector<GameCore::Unit::Sight::PlotEntry> disk{
         {60, 0}, {72, 1}, {61, 1}, {50, 1}, {49, 1}, {59, 1}, {71, 1},
         {82, 2}, {83, 2}, {73, 2}, {62, 2}, {51, 2}, {39, 2},
         {38, 2}, {37, 2}, {48, 2}, {58, 2}, {70, 2}, {81, 2}};
     check(out == disk, "ordered spiral, odd origin");
     m.GetSightPlots(0, 1, 0, 0, false, false, out);
-    check(out == std::vector<PlotEntry>{{0, 0}, {11, 1}, {1, 1}, {10, 1}, {21, 1}},
+    check(out == std::vector<GameCore::Unit::Sight::PlotEntry>{{0, 0}, {11, 1}, {1, 1}, {10, 1}, {21, 1}},
           "clip south edge, wrap west");
     m.GetSightPlots(0, -1, 5, 5, false, false, out);
-    check(out == std::vector<PlotEntry>{{60, 0}}, "minus one visits just the center");
+    check(out == std::vector<GameCore::Unit::Sight::PlotEntry>{{60, 0}}, "minus one visits just the center");
     m.GetSightPlots(0, -2, 5, 5, false, false, out);
     check(out.empty(), "clear before early return");
 
-    auto has = [&](Index i) { return std::ranges::find(out, i, &PlotEntry::plot) != out.end(); };
+    auto has = [&](Index i) { return std::ranges::find(out, i, &GameCore::Unit::Sight::PlotEntry::plot) != out.end(); };
     f.tiles.plots[73].terrain = 1;
     m.GetSightPlots(0, 3, 5, 5, false, false, out);
     check(!has(74) && !has(84), "nearer inward tile blocks two off-axis rays");
@@ -197,7 +197,7 @@ void queries() {
     m.PolulateSight(u, {0, 0});
     check(initial.size() == 19 && initial == u.GetSightPlots() && !f.visibility.GetVisibility(0).IsRevealed(60),
           "restore cache once without changing visibility");
-    check(Manager::MatchesPlot(60, initial[0]) && !Manager::MatchesPlot(60, initial[1]) &&
+    check(GameCore::Unit::Sight::Manager::MatchesPlot(60, initial[0]) && !GameCore::Unit::Sight::Manager::MatchesPlot(60, initial[1]) &&
           m.CanSeePlot(&u, 1, 1, origin, east), "cached match ignores entry distance");
     f.tiles.plots[61].feature = 0;
     check(!m.IsInSightPlots(0, 2, 5, 5, false, 62) && m.IsInSightPlots(0, 2, 5, 5, true, 62) &&
@@ -223,7 +223,7 @@ void apply() {
     f.tiles.plots[61].terrain = f.tiles.plots[62].terrain = 2;
     const auto& view = f.visibility.GetVisibility(0);
     const auto hidden = f.visibility.GetHiddenVisibilityLayerID(0);
-    const std::vector<PlotEntry> entries{{60, 0}, {61, 1}, {62, 2}, {58, 2}};
+    const std::vector<GameCore::Unit::Sight::PlotEntry> entries{{60, 0}, {61, 1}, {62, 2}, {58, 2}};
     constexpr PlotCoord origin{5, 5};
     unit.vision.see_hidden = ship.vision.see_hidden = 0;
     f.visibility.AddOutgoingVisibility(0, 1);
@@ -231,7 +231,7 @@ void apply() {
     const auto& shared = f.visibility.GetVisibility(1);
     check(view.IsLayerVisible(60, hidden) && view.IsLayerVisible(61, hidden) &&
           !view.IsLayerVisible(62, hidden) && view.IsLayerVisible(58, hidden) &&
-          shared.IsLayerVisible(58, hidden) && !shared.IsGroupLayerVisible(visibility::own, 58, hidden),
+          shared.IsLayerVisible(58, hidden) && !shared.IsGroupLayerVisible(Visibility::own, 58, hidden),
           "land detection, universal adjacent detection and sight sharing");
     m.DoUpdateMap(ship, origin, entries, true);
     check(view.GetVisibilityCount(62) == 2 && view.IsLayerVisible(62, hidden), "sea detection");
@@ -256,12 +256,12 @@ void discovery() {
     const PromotionUnitType types[]{{4, 0}};
     PlayerPromotions promotions{f.gameplay, 10, types, {}};
     bool promote = false, notify = false;
-    UnitExperience xp{unit, unit.health, promotions, promote, notify};
+    GameCore::Unit::Experience xp{unit, unit.health, promotions, promote, notify};
     std::string trace;
     xp.report = [&](Index, Id) { trace += 'X'; };
     m.reveal_wonder_xp = 5;
     m.experience_modifier_q8 = [](const Unit&) { return 384; };
-    m.experience = [&](Unit& source) -> UnitExperience& {
+    m.experience = [&](Unit& source) -> GameCore::Unit::Experience& {
         check(&unit == &source, "experience recipient");
         return xp;
     };
@@ -271,17 +271,17 @@ void discovery() {
         trace += 'W';
     };
     bool expected_first = true;
-    m.visibility_changed = [&](const Map::Plot& p, Id player, NotificationTarget source, Id other, bool first) {
-        check(player == 0 && other == -1 && source == NotificationTarget{0, 1, unit.id} &&
+    m.visibility_changed = [&](const GameCore::Map::IInstance::Plot& p, Id player, GameCore::Player::ComponentID source, Id other, bool first) {
+        check(player == 0 && other == -1 && source == GameCore::Player::ComponentID{0, 1, unit.id} &&
               first == expected_first && f.visibility.GetVisibility(0).IsVisible(p.index),
               "source and first reveal reported after discovery");
         trace += 'V';
     };
-    m.unit_saw_plot = [&](const Unit& u, const Map::Plot& p) {
+    m.unit_saw_plot = [&](const Unit& u, const GameCore::Map::IInstance::Plot& p) {
         check(&u == &unit && (p.index == 61 || p.index == 62), "unit and plot signal");
         trace += 'S';
     };
-    const std::vector<PlotEntry> entries{{61, 1}, {62, 2}};
+    const std::vector<GameCore::Unit::Sight::PlotEntry> entries{{61, 1}, {62, 2}};
     m.DoUpdateMap(unit, {5, 5}, entries, true);
     m.DoUpdateMap(unit, {5, 5}, entries, true);
     m.DoUpdateMap(unit, {5, 5}, entries, false);
@@ -300,7 +300,7 @@ void scout_discovery() {
     scout.SetBarbarianTribeIndex(0);
     std::vector<NpcUnitDefinition> definitions;
     NpcPlayer npc{0, f.tiles, definitions, {&scout}};
-    BarbarianManager m;
+    GameCore::Barbarian::Manager m;
     m.player = &npc;
     m.names = {{0}};
     m.types.resize(1);
@@ -322,15 +322,15 @@ void scout_discovery() {
     f.tiles.cities.push_back({{1,21},62});
     std::string trace;
     f.sight.visibility_changed = [&](const auto&, auto...) { trace += 'V'; };
-    f.sight.unit_saw_plot = [&](const Unit& u, const Map::Plot& p) { m.UnitSawPlot(u, p); };
-    religion::GameReligion religion{f.map, f};
-    found_city::World cities{f.units, religion};
+    f.sight.unit_saw_plot = [&](const Unit& u, const GameCore::Map::IInstance::Plot& p) { m.UnitSawPlot(u, p); };
+    GameCore::Game::Religion religion{f.map, f};
+    GameCore::City::Placement cities{f.units, religion};
     auto& target = cities.players[1].cities.try_emplace(21, WorkerCityID{1, 21}, state.religion).first->second;
-    builder::World build{cities, f.tiles};
-    wonders::World land{build};
-    harvest::World harvest{build, f.visibility};
-    terrain::Builder terrain{harvest, land};
-    const plot_views::Instance camp{terrain, *f.map.GetPlot(tribe.camp)};
+    GameCore::Map::Improvement::Builder build{cities, f.tiles};
+    Wonders::World land{build};
+    Harvest::World harvest{build, f.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    const GameCore::Map::Plot::Instance camp{terrain, *f.map.GetPlot(tribe.camp)};
     m.build = &build;
     m.campPlots = {&camp, 1};
     GameCore::Definition::BehaviorTreeCollection rows;
@@ -344,7 +344,7 @@ void scout_discovery() {
     using namespace GameCore::AI::BehaviorTree;
     prototype.m_definitions[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
     prototype.m_decisionStates[0].Jump = 1;
-    AIControl control;
+    GameCore::AI::Control::Manager control;
     control.initialized = true;
     m.control = &control;
     GameCore::AI::BehaviorTree::Manager trees;
@@ -352,7 +352,7 @@ void scout_discovery() {
     f.config.slots[0].level = init::barbarian;
     player.game = &f.game;
     player.id = 0;
-    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
     player.ai_control = &control;
     player.behavior_trees = &trees;
     trees.factory = &factory;
@@ -371,7 +371,7 @@ void scout_discovery() {
               trigger.UnitList == std::vector<unsigned>{unit.id}, "scouting trigger identity");
         trace += 'S';
     };
-    const std::vector<PlotEntry> entries{{61,1}};
+    const std::vector<GameCore::Unit::Sight::PlotEntry> entries{{61,1}};
     f.sight.DoUpdateMap(unit, {5,5}, entries, true);
     f.sight.DoUpdateMap(unit, {5,5}, entries, false);
     f.sight.DoUpdateMap(unit, {5,5}, entries, true);
@@ -398,11 +398,11 @@ void movement_updates() {
     check(unit.GetSightPlots().size() == 19 && view.IsVisible(58) && !view.IsVisible(63) &&
           view.IsLayerVisible(59, hidden) && !view.IsLayerVisible(62, hidden), "initial sight");
     std::vector<Id> changes;
-    f.visibility.effects.propagate = [&](Id, Id p, visibility::State state, Index mask, bool,
-                                          Id origin, Id range, NotificationTarget source) {
-        check(range == 2 && source == NotificationTarget{0, 1, unit.id}, "movement source and range");
+    f.visibility.effects.propagate = [&](Id, Id p, Visibility::State state, Index mask, bool,
+                                          Id origin, Id range, GameCore::Player::ComponentID source) {
+        check(range == 2 && source == GameCore::Player::ComponentID{0, 1, unit.id}, "movement source and range");
         if (mask != 0xff) return;
-        if (state == visibility::State::visible) {
+        if (state == Visibility::State::visible) {
             check(origin == 61 && view.IsVisible(58), "new sight granted before old sight withdrawn");
             changes.push_back(p);
         } else {

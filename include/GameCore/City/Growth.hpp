@@ -22,7 +22,7 @@ class ProjectPrereq;
 class Project_YieldConversion;
 }
 
-namespace c6 {
+namespace Simulation {
 
 enum class Happiness : std::int32_t {
     None = -1, Revolt, Unrest, Unhappy, Displeased, Content, Happy, Ecstatic
@@ -51,22 +51,38 @@ private:
 };
 
 struct City;
-struct CityBuildQueue;
-namespace initialization { struct Configuration; struct StartEra; }
-class PlayerResources;
+}
+
+namespace GameCore::City { struct BuildQueue; }
+namespace GameCore::Configuration::Game { struct Instance; }
+namespace GameCore::Definition { struct StartEra; }
+
+namespace GameCore::Player {
+
+class Resources;
+
 class Treasury;
-namespace found_city { struct Plot; struct Record; }
-namespace appeal { struct Instance; }
-namespace plot_yield { struct CityState; struct Plot; struct Resource; struct Rules; }
-namespace religion { struct CityReligion; struct GameReligion; }
+
+} // namespace GameCore::Player
+
+namespace GameCore::Map::Plot { struct CityAttributes; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Rules::Appeal { struct Instance; }
+namespace Simulation::PlotYield { struct CityState; struct Plot; }
+namespace GameCore::Definition { struct Resource; }
+namespace GameCore::Map::Improvement { struct Yields; }
+namespace GameCore::City { struct Religion; }
+namespace GameCore::Game { struct Religion; }
+
+namespace Simulation {
 
 struct GrowthRates {
-    const initialization::Configuration& configuration;
+    const GameCore::Configuration::Game::Instance& configuration;
     std::span<const std::int32_t> rates; // GrowthRate in StartEras collection order.
 
     [[nodiscard]] const std::int32_t* FindStartEra(std::uint32_t key) const;
     [[nodiscard]] std::int32_t GetGrowthRate() const;
-    [[nodiscard]] const initialization::StartEra* At(std::uint32_t index) const noexcept;
+    [[nodiscard]] const GameCore::Definition::StartEra* At(std::uint32_t index) const noexcept;
     [[nodiscard]] std::uint32_t size() const noexcept;
     [[nodiscard]] std::uint32_t GetCount() const noexcept;
 
@@ -100,22 +116,26 @@ struct BuildingFood {
     std::int32_t city_states = 0;
 };
 
-struct GrowthBuilding {
+}
+
+namespace GameCore::Definition {
+
+struct Building_XP2 {
     std::int32_t housing = 0;
     std::int32_t entertainment = 0;
     bool present = false;
     bool pillaged = false;
     std::int32_t power_bonus = 0;
     std::int32_t regional_range = 0;
-    std::span<const RegionalBuilding> regional_copies{};
-    BuildingFood food{};
+    std::span<const Simulation::RegionalBuilding> regional_copies{};
+    Simulation::BuildingFood food{};
 
     // Building_XP2 definition flags are independent of local damage.
     std::uint32_t building_type_hash = 0;
     bool blocks_coastal_flooding = false, bridge = false, canal_wonder = false;
     bool nuclear_reactor = false, pillage = false, prevents_floods = false;
     std::int32_t cost_per_sea_level = 0, cost_per_tile = 0, required_power = 0;
-    const plot_yield::Resource* resource_converted_to_power = nullptr;
+    const Resource* resource_converted_to_power = nullptr;
 
     [[nodiscard]] std::int32_t GetEntertainmentBonusWithPower() const noexcept;
     [[nodiscard]] std::uint32_t GetTypeHash() const noexcept;
@@ -169,6 +189,10 @@ public:
     std::uint32_t collection_index{};
 };
 
+} // namespace GameCore::Definition
+
+namespace Simulation {
+
 struct WorkerCityID {
     std::int32_t owner;
     std::uint32_t id;
@@ -185,17 +209,17 @@ struct ImprovementHousingRule {
 // Plot ownership comes from the city manager. Resources, improvements, pillage,
 // cities and player visibility use the same map and layers as plot yields.
 struct GrowthPlots {
-    const found_city::Record& city;
-    const plot_yield::Rules& rules;
-    std::span<const found_city::Plot> plots;
+    const GameCore::City::Instance& city;
+    const GameCore::Map::Improvement::Yields& rules;
+    std::span<const GameCore::Map::Plot::CityAttributes> plots;
     std::span<const ImprovementHousingRule> improvements{}; // By improvement type.
 
-    [[nodiscard]] const found_city::Record& GetCity() const noexcept;
-    [[nodiscard]] static WorkerCityID GetWorkingCity(const found_city::Plot& plot) noexcept;
-    [[nodiscard]] const plot_yield::CityState* GetWorkingCity(PlotCoord location) const;
-    [[nodiscard]] static std::int32_t GetResourceType(const plot_yield::Plot& plot) noexcept;
-    [[nodiscard]] static std::uint32_t GetResourceClassTypeHash(const plot_yield::Resource& row) noexcept;
-    [[nodiscard]] const plot_yield::Resource* FindResource(std::uint32_t key) const noexcept;
+    [[nodiscard]] const GameCore::City::Instance& GetCity() const noexcept;
+    [[nodiscard]] static WorkerCityID GetWorkingCity(const GameCore::Map::Plot::CityAttributes& plot) noexcept;
+    [[nodiscard]] const PlotYield::CityState* GetWorkingCity(PlotCoord location) const;
+    [[nodiscard]] static std::int32_t GetResourceType(const PlotYield::Plot& plot) noexcept;
+    [[nodiscard]] static std::uint32_t GetResourceClassTypeHash(const GameCore::Definition::Resource& row) noexcept;
+    [[nodiscard]] const GameCore::Definition::Resource* FindResource(std::uint32_t key) const noexcept;
     [[nodiscard]] std::int32_t CountLocalResourceTypes(std::int32_t type, bool improved) const;
     [[nodiscard]] const GameCore::Definition::Resource* At(std::uint32_t index) const noexcept;
     [[nodiscard]] std::int32_t FindIndex(std::uint32_t key) const noexcept;
@@ -207,7 +231,7 @@ struct GrowthPlots {
 struct AdjacentLuxuryVisitor {
     std::int32_t& count;
     const GrowthPlots& area;
-    void operator()(const Map::Plot* plot) const;
+    void operator()(const GameCore::Map::IInstance::Plot* plot) const;
 };
 
 struct ImprovementHousing {
@@ -293,19 +317,23 @@ struct ProjectRequirement {
     std::int32_t project, minimum;
 };
 
+}
+
+namespace GameCore::Definition {
+
 // Growth and production share the same base project definition.
-struct ProjectAmenities {
+struct Project {
     std::string type{};
     std::uint32_t hash = 0;
     std::int32_t cost = 0, parameter = 0;
     std::int32_t visual_building = -1, create_building = -1;
-    std::span<const ProjectConversion> conversions{};
+    std::span<const Simulation::ProjectConversion> conversions{};
     std::span<const std::int32_t> consumed_buildings{};
     bool outer_repair = false, unlocks_from_effect = false;
     bool xp1_unlocks_from_effect = false, xp2_unlocks_from_effect = false;
     bool hero = false;
     std::optional<std::int32_t> simultaneous_limit{}, player_limit{};
-    std::span<const ProjectRequirement> prerequisites{};
+    std::span<const Simulation::ProjectRequirement> prerequisites{};
     std::int32_t technology = -1, civic = -1, required_building = -1;
     std::int32_t prerequisite_district = -1;
     std::span<const std::int32_t> replacements{};
@@ -418,6 +446,10 @@ public:
     bool wmd{};
 };
 
+} // namespace GameCore::Definition
+
+namespace Simulation {
+
 // Owner's diplomacy rows. The same city can appear more than once.
 struct CityWarWeariness {
     struct Entry {
@@ -454,8 +486,8 @@ struct AmenitySources : AmenityModifiers {
     std::span<const std::int32_t> local_luxury_counts{};  // Per luxury type.
     bool fully_powered = false;
     std::span<const DistrictEntertainment> district_entertainment{};  // Per type.
-    const CityBuildQueue* queue = nullptr;
-    std::span<const ProjectAmenities> projects{}; // By project index.
+    const GameCore::City::BuildQueue* queue = nullptr;
+    std::span<const GameCore::Definition::Project> projects{}; // By project index.
     std::span<const std::int32_t> followers{};  // Per religion.
     std::int32_t war_weariness = 0;
     std::int32_t bankruptcy = 0;
@@ -463,10 +495,10 @@ struct AmenitySources : AmenityModifiers {
     // Optional live bindings replace the corresponding resolved numbers.
     const GrowthPlots* area = nullptr;
     std::uint32_t city_id = UINT32_MAX; // Owner's resources and diplomacy use the full ID.
-    const PlayerResources* resources = nullptr;
+    const GameCore::Player::Resources* resources = nullptr;
     const CityWarWeariness* diplomacy = nullptr;
-    const Treasury* treasury = nullptr;
-    const religion::CityReligion* faith = nullptr;
+    const GameCore::Player::Treasury* treasury = nullptr;
+    const GameCore::City::Religion* faith = nullptr;
     std::span<const std::int32_t> religion_types{}; // Definition order for faith.
 
     [[nodiscard]] std::int32_t GetAmenitiesFromEntertainmentModified() const noexcept;
@@ -555,10 +587,10 @@ struct WorkerInputs {
     std::int32_t normal_capacity = 1;
     // The owner supplies food surplus. Yield reads use the live plot rules directly.
     std::function<std::int32_t()> food_surplus_q8{};
-    const plot_yield::Rules* yield_rules = nullptr;
+    const GameCore::Map::Improvement::Yields* yield_rules = nullptr;
     std::function<void(WorkerCityID, PlotCoord, std::int32_t count, std::int32_t)> report_workers{};
     std::function<void(PlotCoord, ImprovementWork)> report_improvement{};
-    appeal::Instance* appeal = nullptr;
+    GameCore::Rules::Appeal::Instance* appeal = nullptr;
 };
 
 struct SimpleScoring {
@@ -584,53 +616,57 @@ struct SimpleScoring {
 [[nodiscard]] std::size_t SelectWorkers(std::span<SimpleScoring> candidates,
     std::uint32_t available, std::int32_t deficit);
 
-struct CityCitizens {
-    std::vector<PlotWorkers> plots{};  // City index order, center first.
+}
+
+namespace GameCore::City {
+
+struct Citizens {
+    std::vector<Simulation::PlotWorkers> plots{};  // City index order, center first.
     std::int32_t unassigned = 0;
     std::int32_t assigned = 0;
-    std::vector<WorkerYield> focus{};
+    std::vector<Simulation::WorkerYield> focus{};
     bool pending_post_load = false;
-    const found_city::Record* parent = nullptr;
+    const Instance* parent = nullptr;
 
     // The in-place constructor keeps short, aggregate worker fixtures usable.
     void Construct(std::size_t yield_count);
-    void Initialize(const found_city::Record*, std::size_t yield_count);
-    void Initialize(const found_city::Record& city, std::size_t yield_count) {
+    void Initialize(const Instance*, std::size_t yield_count);
+    void Initialize(const Instance& city, std::size_t yield_count) {
         Initialize(&city, yield_count);
     }
     // The paired focus and plot vectors are destroyed in reverse declaration
     // order. The borrowed city has no teardown.
     // Linux XP2 RVA 0x286eb20
-    ~CityCitizens() = default;
-    CityCitizens& operator=(const CityCitizens&);
+    ~Citizens() = default;
+    Citizens& operator=(const Citizens&);
     void ResetVariable(std::size_t yield_count);
-    void InitializePostLoad(appeal::Instance*);
-    [[nodiscard]] const found_city::Record& GetCity() const;
+    void InitializePostLoad(GameCore::Rules::Appeal::Instance*);
+    [[nodiscard]] const Instance& GetCity() const;
     [[nodiscard]] std::int32_t GetNumUnassignedCitizens() const noexcept;
 
-    [[nodiscard]] bool IsPlotWorked(const Map&, const PlotCoord&) const;
-    [[nodiscard]] std::int32_t GetPlotWorkers(const Map&, const PlotCoord&) const;
-    [[nodiscard]] bool IsPlotWorked(const Map&, const Map::Plot*) const;
-    [[nodiscard]] std::int32_t GetPlotWorkers(const Map&, const Map::Plot*) const;
-    [[nodiscard]] bool IsPlotForceWorked(const Map&, const Map::Plot*) const;
-    [[nodiscard]] std::int32_t GetPlotForcedWorkers(const Map&, const Map::Plot*) const;
+    [[nodiscard]] bool IsPlotWorked(const GameCore::Map::IInstance&, const Simulation::PlotCoord&) const;
+    [[nodiscard]] std::int32_t GetPlotWorkers(const GameCore::Map::IInstance&, const Simulation::PlotCoord&) const;
+    [[nodiscard]] bool IsPlotWorked(const GameCore::Map::IInstance&, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] std::int32_t GetPlotWorkers(const GameCore::Map::IInstance&, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] bool IsPlotForceWorked(const GameCore::Map::IInstance&, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] std::int32_t GetPlotForcedWorkers(const GameCore::Map::IInstance&, const GameCore::Map::IInstance::Plot*) const;
     [[nodiscard]] std::int32_t GetPlotIndexWorkers(std::int32_t index) const noexcept;
     [[nodiscard]] std::int32_t GetPlotForcedWorkers(std::int32_t index) const noexcept;
     [[nodiscard]] static std::int32_t GetPlotWorkerCapacity(
-        std::int32_t index, const WorkerInputs& inputs);
-    [[nodiscard]] static bool CanWork(std::int32_t index, const WorkerInputs& inputs);
+        std::int32_t index, const Simulation::WorkerInputs& inputs);
+    [[nodiscard]] static bool CanWork(std::int32_t index, const Simulation::WorkerInputs& inputs);
     void SendPlotIndexWorkerChange(std::int32_t index, std::int32_t before,
-        const WorkerInputs& inputs) const;
+        const Simulation::WorkerInputs& inputs) const;
     // Supply the selected index and capacity. A non-null notify enables reports.
     void AssignCitizenToWorkPlot(std::int32_t index, std::int32_t capacity,
-        bool use_unassigned = true, const WorkerInputs* notify = nullptr);
-    void RemoveAllCitizenWorkers(const City& city, bool notify, const WorkerInputs& inputs);
-    bool TryAssignAllWorkers(bool notify, const WorkerInputs& inputs);
-    void ForceWorkerToPlot(std::int32_t index, const City& city, const WorkerInputs& inputs);
-    void ReallocateCitizens(const City& city, const WorkerInputs& inputs);
-    void AssignCitizens(const City& city, const WorkerInputs& inputs);
-    void DoFoundCity(const City& city, const WorkerInputs& inputs);
-    void ChangeNumCitizens(const City& city, std::int32_t delta, const WorkerInputs& inputs);
+        bool use_unassigned = true, const Simulation::WorkerInputs* notify = nullptr);
+    void RemoveAllCitizenWorkers(const Simulation::City& city, bool notify, const Simulation::WorkerInputs& inputs);
+    bool TryAssignAllWorkers(bool notify, const Simulation::WorkerInputs& inputs);
+    void ForceWorkerToPlot(std::int32_t index, const Simulation::City& city, const Simulation::WorkerInputs& inputs);
+    void ReallocateCitizens(const Simulation::City& city, const Simulation::WorkerInputs& inputs);
+    void AssignCitizens(const Simulation::City& city, const Simulation::WorkerInputs& inputs);
+    void DoFoundCity(const Simulation::City& city, const Simulation::WorkerInputs& inputs);
+    void ChangeNumCitizens(const Simulation::City& city, std::int32_t delta, const Simulation::WorkerInputs& inputs);
 
 public:
     // XP2 declaration 0x286fd20
@@ -638,13 +674,17 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 // No borrowed state is retained by City. The caller binds its citizen component
 // and the external religion, signal and reporting subscribers for this step.
 struct PopulationEffects {
-    CityCitizens& citizens;
+    GameCore::City::Citizens& citizens;
     WorkerInputs workers{};
-    religion::CityReligion* faith = nullptr;
-    const religion::GameReligion* religions = nullptr;
+    GameCore::City::Religion* faith = nullptr;
+    const GameCore::Game::Religion* religions = nullptr;
     std::function<void(const City&, std::int32_t delta)> signal{};
     std::function<void(WorkerCityID, std::int32_t population)> report_population{};
 };
@@ -659,7 +699,7 @@ struct FoodSources {
 };
 
 struct GrowthSources {
-    std::span<const GrowthBuilding> buildings{};
+    std::span<const GameCore::Definition::Building_XP2> buildings{};
     HousingSources housing{};
     AmenitySources amenities{};
     FoodSources food{};
@@ -690,11 +730,15 @@ struct GrowthTurn {
     std::function<std::int32_t()> housing{}, amenities{};
 };
 
-struct CityGrowth {
-    found_city::Record* parent = nullptr;
+}
+
+namespace GameCore::City {
+
+struct Growth {
+    Instance* parent = nullptr;
     struct FeatureAppeal { std::int32_t feature, amount; };
     std::vector<FeatureAppeal> feature_appeal{};
-    GrowthSources sources{}; // Only the housing and amenity modifiers are Growth state.
+    Simulation::GrowthSources sources{}; // Only the housing and amenity modifiers are Growth state.
     std::int32_t extra_appeal = 0;
     bool universal_fresh_water = false;
     std::int32_t food_q8 = 0;
@@ -703,15 +747,15 @@ struct CityGrowth {
     std::int32_t last_housing = INT32_MIN, last_low_amenities = INT32_MIN;
 
     // Linux XP2 RVA 0x288a180
-    CityGrowth() noexcept = default;
-    ~CityGrowth() noexcept;
-    CityGrowth(const CityGrowth& other);
-    CityGrowth& operator=(const CityGrowth& other);
+    Growth() noexcept = default;
+    ~Growth() noexcept;
+    Growth(const Growth& other);
+    Growth& operator=(const Growth& other);
 
-    void Initialize(found_city::Record&);
-    [[nodiscard]] found_city::Record& EditCity();
+    void Initialize(Instance&);
+    [[nodiscard]] Instance& EditCity();
     void BroadcastPopulationChange() const;
-    [[nodiscard]] const found_city::Record& GetCity() const;
+    [[nodiscard]] const Instance& GetCity() const;
     void DoFoundCity();
     void ChangeOtherGrowthModifier(std::int32_t delta_q8) noexcept;
 
@@ -726,50 +770,50 @@ struct CityGrowth {
     void RemoveFeatureAppealModifier(std::int32_t feature);
 
     [[nodiscard]] std::int32_t GetFood() const noexcept;
-    [[nodiscard]] static GrowthInputs ResolveInputs(
-        const City& city, const GrowthSources& sources, const CityCitizens& citizens,
-        const Economic& economic);
+    [[nodiscard]] static Simulation::GrowthInputs ResolveInputs(
+        const Simulation::City& city, const Simulation::GrowthSources& sources, const Citizens& citizens,
+        const Simulation::Economic& economic);
     [[nodiscard]] static std::int32_t GetFoodSurplus(
-        const City& city, std::int32_t yield_q8, const Economic& economic);
-    [[nodiscard]] static bool HasAqueduct(const HousingSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetHousingFromWater(const HousingSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetHousingFromBuildings(const GrowthSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetHousingFromImprovements(const HousingSources& sources);
-    [[nodiscard]] static std::int32_t AdjustHousingForAppeal(const DistrictHousing& district) noexcept;
-    [[nodiscard]] static std::int32_t GetHousingFromDistricts(const HousingSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetHousing(const GrowthSources& sources);
-    [[nodiscard]] static std::int32_t GetAmenitiesFromLuxuries(const AmenitySources& sources);
-    [[nodiscard]] static std::int32_t GetAmenitiesFromEntertainment(const GrowthSources& sources) noexcept;
-    [[nodiscard]] static std::int32_t GetAmenitiesFromReligion(const AmenitySources& sources) noexcept;
+        const Simulation::City& city, std::int32_t yield_q8, const Simulation::Economic& economic);
+    [[nodiscard]] static bool HasAqueduct(const Simulation::HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromWater(const Simulation::HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromBuildings(const Simulation::GrowthSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromImprovements(const Simulation::HousingSources& sources);
+    [[nodiscard]] static std::int32_t AdjustHousingForAppeal(const Simulation::DistrictHousing& district) noexcept;
+    [[nodiscard]] static std::int32_t GetHousingFromDistricts(const Simulation::HousingSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetHousing(const Simulation::GrowthSources& sources);
+    [[nodiscard]] static std::int32_t GetAmenitiesFromLuxuries(const Simulation::AmenitySources& sources);
+    [[nodiscard]] static std::int32_t GetAmenitiesFromEntertainment(const Simulation::GrowthSources& sources) noexcept;
+    [[nodiscard]] static std::int32_t GetAmenitiesFromReligion(const Simulation::AmenitySources& sources) noexcept;
     [[nodiscard]] static std::int32_t GetAmenitiesLostFromWarWeariness(
-        const AmenitySources& sources) noexcept;
+        const Simulation::AmenitySources& sources) noexcept;
     [[nodiscard]] static std::int32_t GetAmenities(
-        const GrowthSources& sources, const Economic& economic);
-    [[nodiscard]] static std::int32_t GetAmenitiesNeeded(const City& city, const Economic& economic);
-    [[nodiscard]] static Happiness GetHappiness(
-        const City& city, std::int32_t amenities, const Economic& economic);
+        const Simulation::GrowthSources& sources, const Simulation::Economic& economic);
+    [[nodiscard]] static std::int32_t GetAmenitiesNeeded(const Simulation::City& city, const Simulation::Economic& economic);
+    [[nodiscard]] static Simulation::Happiness GetHappiness(
+        const Simulation::City& city, std::int32_t amenities, const Simulation::Economic& economic);
     [[nodiscard]] static std::int32_t GetHappinessGrowthModifier(
-        const City& city, std::int32_t amenities, const Economic& economic);
+        const Simulation::City& city, std::int32_t amenities, const Simulation::Economic& economic);
     // These modifiers are Q8 fractions. An overall multiplier of 256 means full growth.
     [[nodiscard]] static std::int32_t GetHousingGrowthModifier(
-        const City& city, std::int32_t housing, const Economic& economic);
+        const Simulation::City& city, std::int32_t housing, const Simulation::Economic& economic);
     [[nodiscard]] static std::int32_t GetLoyaltyLevel(std::int32_t loyalty_q8) noexcept;
     [[nodiscard]] static std::int32_t GetLoyaltyGrowthModifier(std::int32_t loyalty_q8) noexcept;
     [[nodiscard]] static std::int32_t GetOccupationGrowthModifier(float multiplier = 0.0f) noexcept;
     [[nodiscard]] static std::int32_t GetOtherGrowthModifier(
-        const GrowthInputs& inputs, std::int32_t stored_q8 = 0);
+        const Simulation::GrowthInputs& inputs, std::int32_t stored_q8 = 0);
     [[nodiscard]] static std::int32_t GetOverallGrowthModifier(
-        const City& city, const GrowthInputs& inputs, const Economic& economic);
+        const Simulation::City& city, const Simulation::GrowthInputs& inputs, const Simulation::Economic& economic);
     // Forecasts return -1 if the current food change cannot cause the event.
     [[nodiscard]] static std::int32_t GetTurnsUntilGrowth(
-        const City& city, const GrowthInputs& inputs, const Economic& economic);
+        const Simulation::City& city, const Simulation::GrowthInputs& inputs, const Simulation::Economic& economic);
     [[nodiscard]] static std::int32_t GetTurnsUntilStarvation(
-        const City& city, std::int32_t yield_q8, const Economic& economic);
+        const Simulation::City& city, std::int32_t yield_q8, const Simulation::Economic& economic);
     // Omit effects for the isolated food/population calculation used by the CLI.
-    static void DoCityGrowth(City& city, const GrowthInputs& inputs, const Economic& economic,
-        const PopulationEffects* effects = nullptr, const GrowthTurn& turn = {});
-    static void AddGrowth(City& city, std::int32_t delta_q8, const Economic& economic,
-        const PopulationEffects* effects = nullptr);
+    static void DoCityGrowth(Simulation::City& city, const Simulation::GrowthInputs& inputs, const Simulation::Economic& economic,
+        const Simulation::PopulationEffects* effects = nullptr, const Simulation::GrowthTurn& turn = {});
+    static void AddGrowth(Simulation::City& city, std::int32_t delta_q8, const Simulation::Economic& economic,
+        const Simulation::PopulationEffects* effects = nullptr);
 
 public:
     // XP2 declaration 0x288c220
@@ -779,31 +823,35 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::City
+
+namespace Simulation {
+
 struct City {
     City(std::int32_t population, std::int32_t food_q8) noexcept
         : population(population) { growth.food_q8 = food_q8; }
 
     std::int32_t population;
-    CityGrowth growth;
+    GameCore::City::Growth growth;
 
     [[nodiscard]] std::int32_t GetPopulation() const noexcept;
     void ChangePopulation(std::int32_t delta, const PopulationEffects* effects = nullptr);
 
     // Food-specific paths of the city yield queries. Results are signed Q8.
     [[nodiscard]] static std::int32_t GetFoodFromTiles(
-        const FoodSources& food, const CityCitizens& citizens) noexcept;
+        const FoodSources& food, const GameCore::City::Citizens& citizens) noexcept;
     [[nodiscard]] static std::int32_t CalculateFoodFromBuildingType(
         const BuildingFood& food, bool fully_powered, std::int32_t powered_row_bonus) noexcept;
     [[nodiscard]] static std::int32_t ApplyBuildingFoodModifiers(
         std::int32_t base_q8, const BuildingFood& food) noexcept;
     [[nodiscard]] static std::int32_t CalculateFoodFromOwnedBuilding(
-        const GrowthBuilding& building, const GrowthSources& sources);
+        const GameCore::Definition::Building_XP2& building, const GrowthSources& sources);
     [[nodiscard]] static std::int32_t CalculateFoodFromBuildings(const GrowthSources& sources);
     [[nodiscard]] std::int32_t GetFoodFromPopulation(const FoodSources& food) const noexcept;
     [[nodiscard]] std::int32_t GetFoodYield(
-        const GrowthSources& sources, const CityCitizens& citizens) const;
+        const GrowthSources& sources, const GameCore::City::Citizens& citizens) const;
 };
 
 void growth_command(std::istream& input, std::ostream& output);
 
-}  // namespace c6
+}  // namespace Simulation

@@ -20,11 +20,11 @@ public:
     // XP2 declaration 0x27e5790
     static void Fill(const GameCore::Player::Religion * pkReligion, GameCore::PlayerReligion::Reflection::Variants1 * pkBuffer);
     void Update(const GameCore::Cache::PlayerReligion::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    c6::FixedPointT<8> GetFaithYield() const;
+    FixedPointT<8> GetFaithYield() const;
     // XP2 declaration 0x27e58e0
     // DWARF: std::__1::string GetFaithYieldToolTip() const;
     std::string GetFaithYieldToolTip() const;
-    c6::FixedPointT<8> GetFaithBalance() const;
+    FixedPointT<8> GetFaithBalance() const;
     GameCore::ReligionTypes GetReligionTypeCreated() const;
     GameCore::BeliefTypes GetPantheon() const;
     bool CanCreatePantheon() const;

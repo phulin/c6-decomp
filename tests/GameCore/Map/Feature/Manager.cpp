@@ -11,23 +11,22 @@
 
 namespace {
 
-using namespace c6;
-using map_turn::Report;
-using plot_yield::Flood;
-using plot_yield::River;
-using world::Eruption;
+using namespace Simulation;
+using MapTurn::Report;
+using PlotYield::Flood;
+using World::Eruption;
 
 void check(bool success, const char* message) {
     if (!success) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    Map grid{5, 4, true, false};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules rules{grid, defs};
-    map_turn::FeatureManager features{rules};
-    map_turn::RiverManager rivers{rules};
-    world::Volcanoes volcanoes{};
+    GameCore::Map::IInstance grid{5, 4, true, false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields rules{grid, defs};
+    GameCore::Map::Feature::Manager features{rules};
+    GameCore::Map::River::Manager rivers{rules};
+    World::Volcanoes volcanoes{};
     std::vector<Report> reports;
 
     Fixture() {
@@ -41,63 +40,62 @@ struct Fixture {
 };
 
 void feature_slot() {
-    using map_turn::FeatureManager;
     Fixture f;
     check(&f.features.rules == &f.rules && f.features.susceptible.empty() &&
-          !f.features.generating && FeatureManager::natural_wonder_flag == 0x80000000u,
+          !f.features.generating && GameCore::Map::Feature::Manager::natural_wonder_flag == 0x80000000u,
           "feature manager borrows the plot rules and starts without affected tiles");
-    components::Context context;
-    components::XP2Game game{context, [](auto, auto) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
-    check(!FeatureManager::Get(game) && !FeatureManager::Edit(game), "missing game map");
+    check(!GameCore::Map::Feature::Manager::Get(game) && !GameCore::Map::Feature::Manager::Edit(game), "missing game map");
     game.map = game.CreateMap();
     auto& map = *game.map;
-    map.RegisterComponent("first", [](auto&) { return std::make_unique<components::MapComponent>(); });
-    map.RegisterComponent("null", [](auto&) { return std::unique_ptr<components::Component>{}; });
-    FeatureManager::RegisterComponent(map, "test feature", [&](auto& owner) {
+    map.RegisterComponent("first", [](auto&) { return std::make_unique<GameCore::Map::Component::IInstance>(); });
+    map.RegisterComponent("null", [](auto&) { return std::unique_ptr<Components::Component>{}; });
+    GameCore::Map::Feature::Manager::RegisterComponent(map, "test feature", [&](auto& owner) {
         check(&owner == &map, "feature factory receives the live map");
-        return std::make_unique<components::FeatureComponent>(f.features);
+        return std::make_unique<Components::FeatureComponent>(f.features);
     });
     check(map.feature_index == 2 && !map.GetComponentByIndex(2) &&
-          !FeatureManager::Get(game) && !FeatureManager::Edit(game), "uncreated feature slot");
+          !GameCore::Map::Feature::Manager::Get(game) && !GameCore::Map::Feature::Manager::Edit(game), "uncreated feature slot");
     map.CreateComponents();
-    auto* base = dynamic_cast<components::MapComponent*>(map.EditComponentByIndex(0));
+    auto* base = dynamic_cast<GameCore::Map::Component::IInstance*>(map.EditComponentByIndex(0));
     check(base != nullptr, "map component factory");
     base->Update();
     check(map.GetComponentByIndex(0) == base && map.GetComponentCount() == 3,
           "default update leaves the map component table intact");
-    components::Map::ComponentEntry copy{map.entries[2]};
+    Components::Map::ComponentEntry copy{map.entries[2]};
     check(copy.hash == map.entries[2].hash && copy.name == "test feature" &&
           !copy.instance && map.entries[2].instance, "copy registration without live component");
     copy.name.clear();
     auto fresh = copy.create(map);
     check(map.entries[2].name == "test feature" && fresh.get() != map.entries[2].instance.get() &&
-          &dynamic_cast<components::FeatureComponent&>(*fresh).manager == &f.features,
+          &dynamic_cast<Components::FeatureComponent&>(*fresh).manager == &f.features,
           "independent name and callable create another binding to the same manager");
     check(map.GetComponentByIndex(0) == map.entries[0].instance.get() &&
           !map.GetComponentByIndex(1) && !map.GetComponentByIndex(3) &&
           !map.GetComponentByIndex(UINT32_MAX), "map component const lookup bounds");
-    check(FeatureManager::Get(game) == &f.features && FeatureManager::Edit(game) == &f.features,
+    check(GameCore::Map::Feature::Manager::Get(game) == &f.features && GameCore::Map::Feature::Manager::Edit(game) == &f.features,
           "registered slot resolves the shared feature manager");
-    check(&FeatureManager::Get(map) == &f.features && &FeatureManager::Edit(&map) == &f.features,
+    check(&GameCore::Map::Feature::Manager::Get(map) == &f.features && &GameCore::Map::Feature::Manager::Edit(&map) == &f.features,
           "map and game share the same feature component");
-    FeatureManager::Edit(map).susceptible = {3, 7, 3};
-    check(FeatureManager::Get(&map).susceptible == std::vector<int>{3, 7, 3},
+    GameCore::Map::Feature::Manager::Edit(map).susceptible = {3, 7, 3};
+    check(GameCore::Map::Feature::Manager::Get(&map).susceptible == std::vector<int>{3, 7, 3},
           "map pointer lookup preserves affected plot order");
-    check(FeatureManager::Get(game)->susceptible == std::vector<int>{3, 7, 3},
+    check(GameCore::Map::Feature::Manager::Get(game)->susceptible == std::vector<int>{3, 7, 3},
           "read sees latest map edits");
     map.feature_index = 0;
-    check(!FeatureManager::Get(game) && !FeatureManager::Edit(game), "wrong component type");
+    check(!GameCore::Map::Feature::Manager::Get(game) && !GameCore::Map::Feature::Manager::Edit(game), "wrong component type");
 }
 
 void volcano_records() {
-    world::Volcano empty;
+    GameCore::Map::Feature::Volcano empty;
     check(empty.custom_name.empty() && empty.affected_plots.empty() && empty.eruptions.empty() &&
           empty.periods_q8.empty() && empty.chances_q8.empty(), "normal volcano containers");
-    world::Volcano source{4, 3, 7, {2, 2, 8}, {{3, 4, 5}}, 0xf0000001u, {-256, 2}, {0, 3}};
+    GameCore::Map::Feature::Volcano source{4, 3, 7, {2, 2, 8}, {{3, 4, 5}}, 0xf0000001u, {-256, 2}, {0, 3}};
     source.custom_name = "An unusually long custom volcano name";
-    world::Volcano copy{source};
+    GameCore::Map::Feature::Volcano copy{source};
     copy.affected_plots[0] = 9;
     copy.eruptions[0].start = 8;
     copy.periods_q8[0] = -12;
@@ -106,20 +104,20 @@ void volcano_records() {
     check(source.affected_plots[0] == 2 && source.eruptions[0].start == 3 &&
           source.periods_q8[0] == -256 && source.chances_q8[1] == 3 && source.custom_name[0] == 'A',
           "volcano copy owns independent vectors and name");
-    world::Volcano moved{std::move(copy)};
+    GameCore::Map::Feature::Volcano moved{std::move(copy)};
     check(moved.type == 4 && moved.plot == 3 && moved.active_since == 7 &&
           moved.discovering_civ == 0xf0000001u && moved.affected_plots == std::vector<int>{9, 2, 8} &&
           moved.eruptions == std::vector<Eruption>{{8, 4, 5}} && moved.periods_q8[0] == -12 &&
           moved.chances_q8[1] == 4 && moved.custom_name == "Bn unusually long custom volcano name",
           "volcano move retains site, discovery and risk");
-    world::NaturalWonderVolcano wonder;
+    GameCore::Map::Feature::NaturalWonderVolcano wonder;
     check(wonder.plots.empty() && wonder.eruptions.empty(), "empty natural wonder volcano");
     wonder = {6, {3, 4}, {{5, 2, 1}}};
-    world::NaturalWonderVolcano second{wonder};
+    GameCore::Map::Feature::NaturalWonderVolcano second{wonder};
     second.plots[0] = 5;
     second.eruptions[0].duration = 3;
     check(wonder.plots[0] == 3 && wonder.eruptions[0].duration == 2, "independent wonder copy");
-    world::NaturalWonderVolcano last{std::move(second)};
+    GameCore::Map::Feature::NaturalWonderVolcano last{std::move(second)};
     check(last.feature == 6 && last.plots == std::vector<int>{5, 4} &&
           last.eruptions == std::vector<Eruption>{{5, 3, 1}}, "wonder move retains footprint and history");
 }
@@ -127,7 +125,7 @@ void volcano_records() {
 void volcano() {
     Fixture f;
     auto& manager = f.features;
-    world::Volcano v{5, 8, -1, {10, 3, 10}};
+    GameCore::Map::Feature::Volcano v{5, 8, -1, {10, 3, 10}};
     check(&v.GetAffectedPlots() == &v.affected_plots, "affected plot list belongs to the volcano");
     int severity = -2, remaining = -3;
     v.DoTurn(8, manager);
@@ -166,7 +164,7 @@ void volcano() {
 void wonder() {
     Fixture f;
     auto& manager = f.features;
-    world::NaturalWonderVolcano v{7};
+    GameCore::Map::Feature::NaturalWonderVolcano v{7};
     v.DoTurn(2, manager);
     check(!v.IsErupting(1), "empty wonder history");
     v.SetErupting({2, 1, 0}, manager);
@@ -195,24 +193,24 @@ void wonder() {
 void volcano_data() {
     Fixture f;
     ResourceClimate resources{};
-    climate::Manager climate{resources, &f.rules};
-    random_events::Manager events{climate};
-    world::RandomEvents game;
+    GameCore::Game::Climate::Manager climate{resources, &f.rules};
+    Simulation::RandomEvents::Manager events{climate};
+    World::RandomEvents game;
     game.configured_realism = 4;
     game.realism = 3;
     game.speed_turns = {125, std::nullopt, 75};
-    events.definitions = {{0, random_events::volcano, 0}, {1, random_events::floodplain, 4},
-                          {2, random_events::volcano, 2}, {3, random_events::volcano, 1}};
+    events.definitions = {{0, Simulation::RandomEvents::volcano, 0}, {1, Simulation::RandomEvents::floodplain, 4},
+                          {2, Simulation::RandomEvents::volcano, 2}, {3, Simulation::RandomEvents::volcano, 1}};
     events.definitions[0].frequencies = {{3, 100}, {4, 2.501f}};
     events.definitions[2].frequencies = {{4, 4}};
     events.definitions[3].frequencies = {{4, 0}};
-    world::Volcano site{-1, -1};
+    GameCore::Map::Feature::Volcano site{-1, -1};
     site.StoreVolcanoData(f.grid, game, events);
     check(site.GetAffectedPlots().empty() && site.GetEruptionPeriods().empty(), "unset volcano");
     site.plot = 8;
     const auto* center = f.grid.GetPlot(site.plot);
     std::vector<int> order;
-    const map_turn::StoreVolcanoPlot visit{order};
+    const MapTurn::StoreVolcanoPlot visit{order};
     visit(center);
     check(order == std::vector<int>{8}, "visitor appends plot index");
     for (int d : {0, 4, 2, 3, 1, 5})
@@ -235,7 +233,7 @@ void volcano_data() {
           "normal and natural wonder dispatch");
     check(v.GetNumVolcanoes() == 4 && v.GetNumNaturalWonderVolcanoes() == 2 &&
           v.GetTotalVolcanoes() == 6, "site counts include unnamed, inactive and multi-tile wonders");
-    const map_turn::NamedVolcano match{5};
+    const MapTurn::NamedVolcano match{5};
     check(!match(site) && match(v.normal[1]), "named site predicate");
     check(v.GetVolcano(-1) == &v.normal.front() && !v.GetVolcano(3), "first matching site");
     check(v.GetVolcanoTypeAtIndex(1) == 5 && v.GetVolcanoTypeAtIndex(4) == -1 &&
@@ -329,11 +327,11 @@ void susceptible_tiles() {
 void river() {
     Fixture f;
     auto& m = f.rivers;
-    River r{-1, {6, 15, 6}};
+    GameCore::Map::River::Instance r{-1, {6, 15, 6}};
     check(!r.IsFloodable() && r.IsPlotInFloodplain(15) && !r.IsPlotInFloodplain(9),
           "floodplain membership is independent of the river name");
     r.type = 2;
-    check(r.IsFloodable() && !River{2}.IsFloodable(), "name and footprint required");
+    check(r.IsFloodable() && !GameCore::Map::River::Instance{2}.IsFloodable(), "name and footprint required");
     Flood out{99, 1, 4};
     r.DoTurn(5, m);
     check(!r.IsFlooded(5, &out) && out.start == 99 && f.reports.empty(), "empty river history");
@@ -361,14 +359,14 @@ void river() {
 
 void river_types() {
     Fixture f;
-    River first{7}, second{8}, duplicate{9};
+    GameCore::Map::River::Instance first{7}, second{8}, duplicate{9};
     first.id = 11;
     second.id = 4;
     duplicate.id = 11;
     auto& manager = f.rivers;
     manager.rivers = {&first, &second, &duplicate};
     manager.plot_river_ids = {{4, 22, 11, 4}, {}, {11}};
-    map_turn::RiverDataModel model{manager.rivers, manager.plot_river_ids};
+    GameCore::Map::River::RiverDataModel model{manager.rivers, manager.plot_river_ids};
     check(first.GetID() == 11 && first.GetType() == 7 && model.GetRiverByID(11) == &first &&
           !model.GetRiverByID(7), "first matching instance ID, distinct from named river type");
     check(model.GetRiverTypes(0) == std::vector<int>{8, 7, 8} &&
@@ -381,9 +379,9 @@ void river_types() {
 void river_manager() {
     Fixture f;
     auto& m = f.rivers;
-    River empty{5}, first{5, {8}}, second{3, {8, 9}}, last{5, {2}};
+    GameCore::Map::River::Instance empty{5}, first{5, {8}}, second{3, {8, 9}}, last{5, {2}};
     m.rivers = {&empty, &first, &second, &last};
-    map_turn::RiverDataModel model{m.rivers};
+    GameCore::Map::River::RiverDataModel model{m.rivers};
     check(model.GetRiver(5) == &empty && m.GetRiver(5) == &empty &&
           !model.GetRiver(1) && !m.GetRiver(1), "first matching river even without floodplains");
     check(model.GetFloodplainLocation(5, f.grid) == PlotCoord{3, 1} &&

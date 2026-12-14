@@ -19,10 +19,10 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::ai_cities;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::AICities;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 using Hash = init::Hash;
 using Kind = ProductionKind;
 constexpr PlotCoord center{12, 8};
@@ -34,31 +34,31 @@ void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
-    init::Configuration config;
-    Processor turns;
-    Random gameplay, map_random;
-    Map map{44, 26, true, false};
+struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::Religion::Effects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor turns;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{44, 26, true, false};
     init::Initializer game{config, turns, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    city_transfer::World world{cities};
-    city_transfer::Player player{world, 0};
-    city_transfer::Roster roster{player};
-    AIControl control;
-    CityManager manager{roster};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules rules{map, defs};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    CityTransfer::World world{cities};
+    CityTransfer::Player player{world, 0};
+    CityTransfer::Roster roster{player};
+    GameCore::AI::Control::Manager control;
+    GameCore::AI::CityManager manager{roster};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
     py::Player plot_player{};
     WorkerYield focus[2]{{0}, {1}};
     WorkerPlot workers[3]{{center}, {{13, 8}}, {{11, 8}}};
-    Record& record = add(first, center);
-    CityBuildQueue& queue = record.queue;
+    GameCore::City::Instance& record = add(first, center);
+    GameCore::City::BuildQueue& queue = record.queue;
     py::CityState local{record.key, map.GetPlotIndex(center), &record.buildings};
     CityYields rates{record.city, record.citizens, queue, rules, local};
     TrainingDefinition unit_defs[5]{};
@@ -72,15 +72,15 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     ProjectStats stats{};
     ProjectProduction projects{project_defs, stats};
     ZoningDefinition zones[2]{};
-    PlayerDistrictProduction zone_player{zones, {30, 40}};
-    DistrictProduction zoning{zone_player, rules, {}};
-    religion::FaithInputs faith_inputs{faith};
+    GameCore::Player::Districts zone_player{zones, {30, 40}};
+    GameCore::City::Districts zoning{zone_player, rules, {}};
+    Simulation::Religion::FaithInputs faith_inputs{faith};
     CityPurchase purchase{queue, first, roster.grants.treasury, roster.grants.religion, faith_inputs, *this};
-    CityEvaluationJob::Evaluators evaluations{};
+    GameCore::AI::CityEvaluationJob::Evaluators evaluations{};
     std::vector<Step> steps{};
     std::vector<Int> purchased{};
 
-    Record& add(Id id, PlotCoord location) {
+    GameCore::City::Instance& add(Id id, PlotCoord location) {
         game.players[0].city_order.push_back(id);
         auto& city = cities.players[0].cities.try_emplace(id, WorkerCityID{0, id}, roster.grants.religion).first->second;
         city.identity.location = location;
@@ -93,7 +93,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         config.slots[0].level = init::major;
         turns.players[0].active = turns.players[0].major = true;
         cities.plots.resize(map.GetPlotCount());
-        cities.workers = [&](Record& city) {
+        cities.workers = [&](GameCore::City::Instance& city) {
             WorkerInputs inputs{city.key, workers, focus};
             inputs.food_surplus_q8 = [] { return 0; };
             inputs.yield_rules = &rules;
@@ -140,18 +140,18 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
         manager.buildings.resize(3);
         manager.units.resize(5);
         for (auto& row : manager.units) row.promotion_class = true;
-        manager.configure = [&](CityBuild& build) {
+        manager.configure = [&](GameCore::AI::CityBuild& build) {
             build.focus = focus;
             build.yields = &rates;
             build.purchase = &purchase;
             build.evaluation.plots = &evaluations;
         };
-        manager.calculate_threat = [](CityBuild&) { return -1; };
-        manager.run = [&](Step step, CityBuild&) { steps.push_back(step); };
+        manager.calculate_threat = [](GameCore::AI::CityBuild&) { return -1; };
+        manager.run = [&](Step step, GameCore::AI::CityBuild&) { steps.push_back(step); };
         manager.Initialize(control);
     }
 
-    CityBuild& ai() { return manager.state(first); }
+    GameCore::AI::CityBuild& ai() { return manager.state(first); }
 
     void Run(init::Step, Int, Int) override {}
     bool AIActive() const override { return false; }
@@ -163,23 +163,23 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movem
     bool GenerateRandomMap() override { return false; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(init::Error, Hash) override {}
-    void Send(movement::Event) override {}
+    void Send(Simulation::Movement::Event) override {}
     bool CanTrain(Hash, Int) override { return false; }
     bool CanConstruct(Hash, Int) override { return false; }
-    Int PurchaseCost(Hash, religion::FaithItem, Int, Int) override { return 0; }
-    void NotifyPurchase(Int, religion::FaithItem, Int) override {}
-    void Notify(Int, religion::FaithNotice) override {}
+    Int PurchaseCost(Hash, Simulation::Religion::FaithItem, Int, Int) override { return 0; }
+    void NotifyPurchase(Int, Simulation::Religion::FaithItem, Int) override {}
+    void Notify(Int, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Int, Int, Int) override {}
     void BalanceSignal(Int, Int) override {}
-    void Report(Int, religion::FaithReport) override {}
+    void Report(Int, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Int, Int) override {}
-    void CityChangedReligion(religion::CityReligion&, Int, Int) override {}
-    void ReportReligion(const religion::CityReligion&, Int) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Int, Int) override {}
+    void ReportReligion(const GameCore::City::Religion&, Int) override {}
     void PlayerSignal(Int, Int, Int) override {}
-    void SetHasCityConvertedBy(Int, Int, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Int, Int, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Int, Int) const override { return false; }
-    Int TradePressure(const religion::CityReligion&, const religion::CityReligion&, Int, bool) const override {
+    Int TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Int, bool) const override {
         return 0;
     }
 };
@@ -218,8 +218,8 @@ void jobs() {
           "live city rate, zero modifier, radius three, owner plus ID and unit snapshot");
     auto& other = f.add(131073, {22, 6});
     auto& b = m.state(other.key.id);
-    std::vector<CityEvaluationJob*> submitted;
-    m.submit = [&](CityEvaluationJob& pending) {
+    std::vector<GameCore::AI::CityEvaluationJob*> submitted;
+    m.submit = [&](GameCore::AI::CityEvaluationJob& pending) {
         check(m.yields_calculated && !b.current_q8.empty(), "all city yields precede job submission");
         submitted.push_back(&pending);
     };
@@ -342,11 +342,11 @@ void orders() {
 }
 
 // Existing project selection checks supply the three virtual results directly.
-struct ProjectRequest final : Contract {
+struct ProjectRequest final : GameCore::AI::Control::Contract {
     bool valid = true, continuing = true, allowed = true;
-    bool Validate(const CityBuild&) const override { return valid; }
-    bool Update(const CityBuild&) override { return continuing; }
-    bool Execute(CityBuild& build) override { return allowed && build.BuildProject(1, 17); }
+    bool Validate(const GameCore::AI::CityBuild&) const override { return valid; }
+    bool Update(const GameCore::AI::CityBuild&) override { return continuing; }
+    bool Execute(GameCore::AI::CityBuild& build) override { return allowed && build.BuildProject(1, 17); }
 };
 
 ProjectRequest& projectRequest(Handle& handle) {
@@ -421,12 +421,12 @@ void buildRequests(bool naval) {
     constexpr auto asUnit = xp2::Specialization<"GameCore::AI::Control::UnitRequestContract">{};
     constexpr control::ControlPriority normal{2};
     Fixture f;
-    f.config.slots[0].level = religion::minor_level;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     auto& player = f.game.players[0];
     player.id = 0;
     player.game = &f.game;
-    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
     player.ai_control = &f.control;
     f.control.initialized = true;
     GameCore::AI::Military military;
@@ -434,15 +434,15 @@ void buildRequests(bool naval) {
     player.military_ai = &military;
     player.grand_strategic_ai = &strategic;
     strategic.unitPriorityBoosts() = {4, -3};
-    builder::World build{f.cities, f.rules};
-    wonders::World land{build};
-    visibility::Manager sight{f.game};
-    harvest::World harvest{build, sight};
-    terrain::Builder terrain{harvest, land};
+    GameCore::Map::Improvement::Builder build{f.cities, f.rules};
+    Wonders::World land{build};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{build, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
     f.cities.terrain_builder = &terrain;
-    congress::Player congress;
-    stats::UnitDefinition definitions[5]{};
-    stats::Stats stats{f.roster.grants.treasury, congress, {}, {}, definitions};
+    GameCore::Player::Congress congress;
+    Stats::UnitDefinition definitions[5]{};
+    GameCore::Player::Stats stats{f.roster.grants.treasury, congress, {}, {}, definitions};
     stats.player = &f.roster.grants;
     CityTraining live{f.grants, stats, 0, first, center, &f.cities};
     f.training.creation = &live;
@@ -457,7 +457,7 @@ void buildRequests(bool naval) {
     type.combat = f.unit_defs[1].combat;
     type.formation_class = 2;
     f.unit_defs[1].cost = 30;
-    f.grants.plot = [&](const init::StartingUnit&, const Map::Plot& plot) {
+    f.grants.plot = [&](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot& plot) {
         return init::PlacementPlot{.water = f.rules.plots.at(plot.index).IsWater(f.defs)};
     };
     constexpr PlotCoord port{14, 8};
@@ -570,7 +570,7 @@ void buildRequests(bool naval) {
     NpcUnit view;
     std::string trace;
     auto gameStop = f.game.GetSignals().unit_created_in_city.Subscribe(
-        [&](init::StartingUnit* produced, const Record* origin) {
+        [&](GameCore::Unit::Instance* produced, const GameCore::City::Instance* origin) {
             check(origin == &f.record && f.queue.Front() && stats.GetNumUnitsConstructed(1) == 1 &&
                   request->GetProgress() == Progress::active && produced->controller == none &&
                   produced == f.roster.grants.FindByID(produced->GetID()), "game signal after live creation");
@@ -578,7 +578,7 @@ void buildRequests(bool naval) {
             f.control.units.push_back(&view);
             trace += 'G';
         });
-    auto playerStop = signals.unit_created_in_city.Subscribe([&](init::StartingUnit* produced, Id source) {
+    auto playerStop = signals.unit_created_in_city.Subscribe([&](GameCore::Unit::Instance* produced, Id source) {
         check(source == first && produced == view.record && request->GetProgress() == Progress::completed,
               "player signal completes request before queue removal");
         trace += 'P';
@@ -621,12 +621,12 @@ void requestPrototype() {
     using enum bt::ACTION_STATE;
     constexpr control::ControlPriority normal{2};
     Fixture f;
-    f.config.slots[0].level = religion::minor_level;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     auto& player = f.game.players[0];
     player.id = 0;
     player.game = &f.game;
-    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
     player.ai_control = &f.control;
     f.control.initialized = true;
     GameCore::AI::Military military;
@@ -747,7 +747,7 @@ void trees() {
     factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
     GameCore::AI::BehaviorTree::Manager manager;
     auto& player = f.game.players[0];
-    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
     player.id = 0;
     player.game = &f.game;
     player.ai_control = &f.control;
@@ -762,7 +762,7 @@ void trees() {
     f.building_defs[0].technology = 3;
     a.CheckForUnitOrBuilding();
     check(a.trees[1] == none, "major decisions remain external");
-    f.config.slots[0].level = religion::minor_level;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     a.CheckForUnitOrBuilding();
     a.CheckForUnitOrBuilding();
@@ -783,7 +783,7 @@ void trees() {
           next->GetTrigger().Building == GameCore::BuildingTypes{-1} &&
           next->GetTrigger().Civic == GameCore::CivicTypes{9} && !f.gameplay.calls, "missing unit civic");
     manager.DestroyTree(a.trees[1], none);
-    m.create_tree = [&](CityBuild& src, const std::string& name, Int priority) {
+    m.create_tree = [&](GameCore::AI::CityBuild& src, const std::string& name, Int priority) {
         check(&src == &a && priority == 2 && name == "zone", "district tree at city priority");
         return 11u;
     };
@@ -906,13 +906,13 @@ void threats() {
     GameCore::AI::BehaviorTree::Manager trees;
     GameCore::AI::Targets targets;
     GameCore::AI::Operation::OperationDef def;
-    def.NameHash = static_cast<int>(init::MakeHash("defend"));
+    def.NameHash = static_cast<int>(GameCore::Utilities::MakeHash("defend"));
     def.BehaviorTreeName = "defend city";
     def.Priority = GameCore::AI::Control::ControlPriority{2};
     def.OpType = 0;
     GameCore::AI::Military military;
     auto& player = f.game.players[0];
-    player.player_signals = std::make_unique<init::PlayerSignals>();
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
     player.id = 0;
     player.game = &f.game;
     player.ai_control = &f.control;
@@ -929,7 +929,7 @@ void threats() {
     a.CheckForThreat();
     check(!q.Front() && a.working->progress == Progress::failed && a.trees[5] == none,
           "threat clears the queue, major orders stay external");
-    f.config.slots[0].level = religion::minor_level;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
     a.CheckForThreat();
     auto* tree = trees.FindById(a.trees[5]);
@@ -961,7 +961,7 @@ void sites() {
     auto& a = f.ai();
     auto& m = f.manager;
     std::vector<Trigger> triggers;
-    m.create_tree = [](CityBuild&, const std::string& name, Int) { return name == "mine" ? 15u : 16u; };
+    m.create_tree = [](GameCore::AI::CityBuild&, const std::string& name, Int) { return name == "mine" ? 15u : 16u; };
     m.assign_trigger = [&](Id, const Trigger& trigger) { triggers.push_back(trigger); };
     f.control.controllers.push_back({8});
     a.plots = {{{13, 8}, false, true, false, {}, {8, 1}, {0, 3000, 3000}, {200}, true, true, 1},
@@ -973,7 +973,7 @@ void sites() {
     a.improvement_event = "mine";
     check(a.GetBestImprovementToMake() == 0 && a.GetBestLocationFor(0, 2, false) == second &&
           a.GetBestLocationFor(0, -1, false) == third, "first legal negative and highest unreserved value");
-    m.can_improve = [&](const Map::Plot* p, Int kind, Int owner, bool flag) {
+    m.can_improve = [&](const GameCore::Map::IInstance::Plot* p, Int kind, Int owner, bool flag) {
         return p == second && !kind && !owner && !flag;
     };
     check(a.GetBestLocationFor(0, -1, true) == second && !a.GetBestLocationFor(-1, -1, true) &&
@@ -1001,29 +1001,29 @@ void registration() {
     Fixture f;
     auto& m = f.manager;
     auto& control = f.control;
-    auto count = [](const AIControl& ai, std::size_t n) {
+    auto count = [](const GameCore::AI::Control::Manager& ai, std::size_t n) {
         return ai.listeners.size() == n && ai.update.size() == n && ai.finish.size() == n &&
                ai.begin.size() == n && ai.off_turn.size() == n;
     };
     bool initializing = false;
-    struct ObserveRelease final : Contract {
-        CityManager& manager;
+    struct ObserveRelease final : GameCore::AI::Control::Contract {
+        GameCore::AI::CityManager& manager;
         bool& released;
-        ObserveRelease(CityManager& manager, bool& released) : manager(manager), released(released) {}
+        ObserveRelease(GameCore::AI::CityManager& manager, bool& released) : manager(manager), released(released) {}
         ~ObserveRelease() override {
-            released = manager.init_state == CityManager::Initialization::initializing;
+            released = manager.init_state == GameCore::AI::CityManager::Initialization::initializing;
         }
     };
     f.ai().working.Subscribe(new ObserveRelease(m, initializing));
     m.yields_calculated = true;
     f.turns.players[0].human = true;
     m.Initialize(control);
-    check(initializing && m.init_state == CityManager::Initialization::initialized && m.builds.empty() &&
+    check(initializing && m.init_state == GameCore::AI::CityManager::Initialization::initialized && m.builds.empty() &&
           !m.yields_calculated && control.player == 0 && control.human && count(control, 2),
           "initialization clears the pool and overwrites handles without unsubscribing");
 
     {
-        AIControl other;
+        GameCore::AI::Control::Manager other;
         std::string order;
         other.begin_signal = [&](Int p) { check(p == -1, "start priority"); order += 'b'; return true; };
         other.off_turn.emplace_back([&](CheckTime) { order += 'a'; return Status::more; });
@@ -1043,7 +1043,7 @@ void registration() {
     }
     m.Initialize(control);
     {
-        CityManager second{f.roster};
+        GameCore::AI::CityManager second{f.roster};
         second.Initialize(control);
         check(count(control, 4), "distinct managers coexist");
         second.Initialize(control);
@@ -1081,11 +1081,11 @@ void activation() {
     f.turns.players[0].human = false;
     f.steps.clear();
     f.config.slots[0].level = init::free_cities;
-    m.calculate_threat = [](CityBuild&) { return 3; };
+    m.calculate_threat = [](GameCore::AI::CityBuild&) { return 3; };
     a.DoTurnActivate(2, true, f.gameplay);
     check(a.threat == 3 && f.steps.empty() && !f.queue.Front(), "free cities only update threat");
     f.config.slots[0].level = init::major;
-    m.calculate_threat = [](CityBuild&) { return -1; };
+    m.calculate_threat = [](GameCore::AI::CityBuild&) { return -1; };
     m.tech_ready = m.policy_ready = m.diplomacy_ready = true;
     ai.BeginTurn();
     check(ai.HasOutOfTurnProcessing() && !m.yields_calculated, "begin listener");
@@ -1247,7 +1247,6 @@ int main() {
 // XP2 test 0x2018cc0 Contract::Write
 // XP2 test 0x20a8da0 Contract::LogContract
 // XP2 test 0x217a5c0 Contract::LogContract
-
 
 // XP2 test 0x20a3110 Economic::Write
 // XP2 test 0x20a3260 Economic::Read

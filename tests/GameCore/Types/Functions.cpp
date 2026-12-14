@@ -264,7 +264,7 @@ void descriptions() {
 } // namespace
 
 int main() {
-    c6::test::DefinitionContext fixture;
+    Simulation::Test::DefinitionContext fixture;
     fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
     catalogs();
     units();

@@ -9,7 +9,7 @@
 
 #include <stdexcept>
 
-namespace c6::components {
+namespace Simulation::Components {
 
 void HeroesComponent::Initialize() {
     if (manager.world) manager.Initialize(*manager.world);
@@ -22,16 +22,24 @@ void HeroesComponent::InitializePostLoad() {
 void HeroesComponent::Uninitialize() { manager.Uninitialize(); }
 
 // Linux XP2 RVA 0x2c051d0
-const trade::Manager* TradeComponent::Get(const Game& game) {
+const GameCore::Trade::Manager* TradeComponent::Get(const Game& game) {
     const auto* slot = dynamic_cast<const TradeComponent*>(game.GetComponentByIndex(game.trade_index));
     return slot ? &slot->manager : nullptr;
 }
 
+}
+
+namespace GameCore::Map::Component {
+
 // Linux XP2 RVA 0x2a426a0
-void MapComponent::DoTurn() {}
+void IInstance::DoTurn() {}
 
 // Linux XP2 RVA 0x2a426b0
-void MapComponent::Update() {}
+void IInstance::Update() {}
+
+} // namespace GameCore::Map::Component
+
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x27c4170
 Hash Map::GetComponentCount() const { return live_count; }
@@ -47,7 +55,7 @@ Component* Map::EditComponentByIndex(Hash index) {
 }
 
 // Linux XP2 RVA 0x2c051f0
-trade::Manager* TradeComponent::Edit(Game& game) {
+GameCore::Trade::Manager* TradeComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<TradeComponent*>(game.EditComponentByIndex(game.trade_index));
     return slot ? &slot->manager : nullptr;
 }
@@ -55,31 +63,31 @@ trade::Manager* TradeComponent::Edit(Game& game) {
 // Linux XP2 RVA 0x2c05210
 void TradeComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
     game.trade_index = game.RegisterComponent(name, std::move(factory));
-    game.trade_hash = initialization::MakeHash(name);
+    game.trade_hash = GameCore::Utilities::MakeHash(name);
 }
 
-} // namespace c6::components
+} // namespace Simulation::Components
 
-namespace c6::religion {
+namespace Simulation::Religion {
 
 // Linux XP2 RVA 0x2a15c50
-GameReligionComponent* GameReligionComponent::Edit(components::Game& game) {
+GameReligionComponent* GameReligionComponent::Edit(Components::Game& game) {
     return dynamic_cast<GameReligionComponent*>(game.EditComponentByIndex(game.religion_index));
 }
 
 // Linux XP2 RVA 0x2a15c70
-void GameReligionComponent::RegisterComponent(components::Game& game, const char* name,
-                                              components::Factory factory) {
+void GameReligionComponent::RegisterComponent(Components::Game& game, const char* name,
+                                              Components::Factory factory) {
     game.religion_index = game.RegisterComponent(name, std::move(factory));
-    game.religion_hash = initialization::MakeHash(name);
+    game.religion_hash = GameCore::Utilities::MakeHash(name);
 }
 
-} // namespace c6::religion
+} // namespace Simulation::Religion
 
-namespace c6::components {
+namespace Simulation::Components {
 
 // Linux XP2 RVA 0x26a6e70
-quests::Manager* QuestsComponent::Edit(Game& game) {
+GameCore::Quests::Manager* QuestsComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<QuestsComponent*>(game.EditComponentByIndex(game.quests_index));
     return slot ? &slot->manager : nullptr;
 }
@@ -91,7 +99,7 @@ void QuestsComponent::RegisterComponent(Game& game, const char* name, Factory fa
         if (auto* slot = dynamic_cast<QuestsComponent*>(component.get())) slot->owner = &game;
         return component;
     });
-    game.quests_hash = initialization::MakeHash(name);
+    game.quests_hash = GameCore::Utilities::MakeHash(name);
 }
 
 void QuestsComponent::Initialize() {
@@ -103,7 +111,7 @@ void QuestsComponent::Uninitialize() {
 }
 
 // Linux XP2 RVA 0x29948d0
-eras::GameEras* ErasComponent::Edit(Game& game) {
+GameCore::Game::Eras* ErasComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<ErasComponent*>(game.EditComponentByIndex(game.eras_index));
     return slot ? &slot->manager : nullptr;
 }
@@ -113,11 +121,11 @@ void ErasComponent::Uninitialize() { manager.UnsubscribeFromSignals(); }
 // Linux XP2 RVA 0x29948f0
 void ErasComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
     game.eras_index = game.RegisterComponent(name, std::move(factory));
-    game.eras_hash = initialization::MakeHash(name);
+    game.eras_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x292a3b0
-emergency::Manager* EmergencyComponent::Edit(Game& game) {
+GameCore::Emergency::Manager* EmergencyComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<EmergencyComponent*>(game.EditComponentByIndex(game.emergency_index));
     return slot ? &slot->manager : nullptr;
 }
@@ -125,11 +133,11 @@ emergency::Manager* EmergencyComponent::Edit(Game& game) {
 // Linux XP2 RVA 0x292a3d0
 void EmergencyComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
     game.emergency_index = game.RegisterComponent(name, std::move(factory));
-    game.emergency_hash = initialization::MakeHash(name);
+    game.emergency_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x2c49ce0
-congress::Manager* CongressComponent::Edit(Game& game) {
+GameCore::Congress::Manager* CongressComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<CongressComponent*>(game.EditComponentByIndex(game.congress_index));
     return slot ? &slot->manager : nullptr;
 }
@@ -137,11 +145,11 @@ congress::Manager* CongressComponent::Edit(Game& game) {
 // Linux XP2 RVA 0x2c49d00
 void CongressComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
     game.congress_index = game.RegisterComponent(name, std::move(factory));
-    game.congress_hash = initialization::MakeHash(name);
+    game.congress_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x2654b80
-heroes::Manager* HeroesComponent::Edit(Game& game) {
+GameCore::Game::HeroesManager* HeroesComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<HeroesComponent*>(game.EditComponentByIndex(game.heroes_index));
     return slot ? &slot->manager : nullptr;
 }
@@ -149,20 +157,20 @@ heroes::Manager* HeroesComponent::Edit(Game& game) {
 // Linux XP2 RVA 0x2654ba0
 void HeroesComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
     game.heroes_index = game.RegisterComponent(name, std::move(factory));
-    game.heroes_hash = initialization::MakeHash(name);
+    game.heroes_hash = GameCore::Utilities::MakeHash(name);
 }
 
-} // namespace c6::components
+} // namespace Simulation::Components
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
-void GameState::BindWorldTurn(TurnEffects& turns, world::Effects* host) {
+void GameState::BindWorldTurn(TurnEffects& turns, World::Effects* host) {
     if (host == &world_effects) throw std::invalid_argument("recursive world callbacks");
     world_effects.host = host;
     turns.world = &world;
 }
 
-void WorldEffects::Run(world::Step step) {
+void WorldEffects::Run(World::Step step) {
     if (host) host->Run(step);
 }
 
@@ -197,7 +205,7 @@ void WorldEffects::NotifyVolcano(Id player, Id plot, Hash type) {
     if (host) host->NotifyVolcano(player, plot, type);
 }
 
-void WorldEffects::CompilePossibleEvents(Id setting, world::EventChoices& choices) {
+void WorldEffects::CompilePossibleEvents(Id setting, World::EventChoices& choices) {
     if (host) host->CompilePossibleEvents(setting, choices);
     else choices = {};
 }
@@ -206,7 +214,7 @@ void WorldEffects::LogPossibleEvents(Id setting) {
     if (host) host->LogPossibleEvents(setting);
 }
 
-void WorldEffects::ApplyEvent(const world::PossibleEvent& event) {
+void WorldEffects::ApplyEvent(const World::PossibleEvent& event) {
     if (host) host->ApplyEvent(event);
 }
 
@@ -220,12 +228,12 @@ void WorldEffects::ChangeDiplomaticFavor(Id player, Id amount, Id reason) {
 
 bool WorldEffects::HasDiscussions() const { return host && host->HasDiscussions(); }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization
 
-namespace c6::components {
+namespace GameCore::Map::Component {
 
 // XP2 pending 0x2a42660
-void MapComponent::Construct(GameCore::Map::IInstance * pkParent) {
+void IInstance::Construct(GameCore::Map::IInstance * pkParent) {
     /* XP2 assembly
     0x2a42660: push   rbx
     0x2a42661: mov    rbx,rdi
@@ -241,7 +249,7 @@ void MapComponent::Construct(GameCore::Map::IInstance * pkParent) {
 
 // XP2 pending 0x2a42680
 // XP2 pending 0x2a42690
-void MapComponent::Destruct() {
+void IInstance::Destruct() {
     /* XP2 assembly
     0x2a42680: jmp    1ed2820 <CoreComponent<GameCore::Map::IInstance>::~CoreComponent()@plt>
     */
@@ -252,7 +260,7 @@ void MapComponent::Destruct() {
 }
 
 // XP2 pending 0x2a426c0
-bool MapComponent::RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {
+bool IInstance::RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {
     /* XP2 assembly
     0x2a426c0: mov    al,0x1
     0x2a426c2: ret
@@ -261,7 +269,7 @@ bool MapComponent::RestoreVisualState(GameCore::Map::Component::VisualStateSeque
 }
 
 // XP2 pending 0x2a426d0
-bool MapComponent::InitializeVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {
+bool IInstance::InitializeVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {
     /* XP2 assembly
     0x2a426d0: mov    al,0x1
     0x2a426d2: ret
@@ -270,7 +278,7 @@ bool MapComponent::InitializeVisualState(GameCore::Map::Component::VisualStateSe
 }
 
 // XP2 pending 0x2a426e0
-bool MapComponent::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {
+bool IInstance::Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize) {
     /* XP2 assembly
     0x2a426e0: mov    al,0x1
     0x2a426e2: ret
@@ -279,7 +287,7 @@ bool MapComponent::Read(Serialization::IStream & loadFrom, unsigned int uiBlockS
 }
 
 // XP2 pending 0x2a426f0
-bool MapComponent::Write(Serialization::OStream & saveTo) const {
+bool IInstance::Write(Serialization::OStream & saveTo) const {
     /* XP2 assembly
     0x2a426f0: mov    al,0x1
     0x2a426f2: ret
@@ -287,4 +295,4 @@ bool MapComponent::Write(Serialization::OStream & saveTo) const {
     ::xp2::unimplemented(0x2a426f0);
 }
 
-} // namespace c6::components
+} // namespace GameCore::Map::Component

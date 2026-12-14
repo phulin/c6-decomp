@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -39,7 +39,7 @@ void DiplomaticVisibilitySource::SetTraitType(const char* traitType) {
 // Linux XP2 RVA 0x21f4140
 void DiplomaticVisibilitySource::SetVisibilitySourceType(const char* visibilitySourceType) {
     m_VisibilitySourceType = visibilitySourceType ? visibilitySourceType : "";
-    m_VisibilitySourceTypeHash = visibilitySourceType ? c6::initialization::MakeHash(visibilitySourceType) : 0;
+    m_VisibilitySourceTypeHash = visibilitySourceType ? GameCore::Utilities::MakeHash(visibilitySourceType) : 0;
 }
 
 // Linux XP2 RVA 0x222db90

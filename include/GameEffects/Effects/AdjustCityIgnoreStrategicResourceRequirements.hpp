@@ -11,11 +11,11 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     AdjustCityIgnoreStrategicResourceRequirements();
     ~AdjustCityIgnoreStrategicResourceRequirements() override;
-    using CityEffect::Apply;
-    using CityEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::found_city::Record&) override;
-    bool Remove(c6::found_city::Record&) override;
+    using GameEffects::Effects::CityEffect::Apply;
+    using GameEffects::Effects::CityEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(GameCore::City::Instance&) override;
+    bool Remove(GameCore::City::Instance&) override;
 private:
     bool m_Ignore;  // 0x8
 };

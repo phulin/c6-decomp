@@ -8,86 +8,94 @@
 #include <algorithm>
 #include <iterator>
 
-namespace c6::world {
+namespace GameCore::Game::Fallout {
 
 // Linux XP2 RVA 0x2752880
-FalloutPlot::FalloutPlot() : turns(0), prevents_work(true) {}
+Instance::Instance() : turns(0), prevents_work(true) {}
+
+} // namespace GameCore::Game::Fallout
+
+namespace Simulation::World {
 
 // Linux XP2 RVA 0x29aaae0
 Reactor::Reactor() : plot(-1), owner(-1), age(0), last_accident(-1) {}
 
+}
+
+namespace GameCore::Game::Fallout {
+
 // Linux XP2 RVA 0x29a8210
-const Fallout* Fallout::Get(const components::Game& game) {
-    return dynamic_cast<const Fallout*>(game.GetComponentByIndex(game.fallout_index));
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.fallout_index));
 }
 
 // Linux XP2 RVA 0x29a8230
-Fallout* Fallout::Edit(components::Game& game) {
-    return dynamic_cast<Fallout*>(game.EditComponentByIndex(game.fallout_index));
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.fallout_index));
 }
 
 // Linux XP2 RVA 0x29a8660
-Fallout* Fallout::GetInstance(components::Game& game) {
+Manager* Manager::GetInstance(Simulation::Components::Game& game) {
     return Edit(game);
 }
 
 // Linux XP2 RVA 0x29a8250
-void Fallout::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
     game.fallout_index = game.RegisterComponent(name, std::move(factory));
-    game.fallout_hash = initialization::MakeHash(name);
+    game.fallout_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x29a82d0
-std::unique_ptr<Fallout> Fallout::CreateComponent(const Map& grid, initialization::Initializer& game) {
-    auto manager = std::make_unique<Fallout>(grid);
+std::unique_ptr<Manager> Manager::CreateComponent(const GameCore::Map::IInstance& grid, Simulation::Initialization::Initializer& game) {
+    auto manager = std::make_unique<Manager>(grid);
     manager->parent = &game;
     return manager;
 }
 
 // Linux XP2 RVA 0x29a8340
-Fallout::Fallout(const Map& grid) : map(grid) {}
+Manager::Manager(const GameCore::Map::IInstance& grid) : map(grid) {}
 
 // Linux XP2 RVA 0x29a84b0
-Fallout::~Fallout() = default;
+Manager::~Manager() = default;
 
 // Linux XP2 RVA 0x29a8510
-void Fallout::operator delete(Fallout* manager, std::destroying_delete_t) noexcept {
+void Manager::operator delete(Manager* manager, std::destroying_delete_t) noexcept {
     std::destroy_at(manager);
     ::operator delete(manager);
 }
 
 // Linux XP2 RVA 0x29a8530
-void Fallout::Initialize() {
+void Manager::Initialize() {
     signals = parent->signals;
     map_initialized = parent->GetSignals().map_initialized.Subscribe(
-        [this](map::Instance* initialized) { OnMapInitialized(initialized); });
+        [this](GameCore::Map::Instance* initialized) { OnMapInitialized(initialized); });
 }
 
 // Linux XP2 RVA 0x29a85d0
-void Fallout::OnMapInitialized(const map::Instance* initialized) {
+void Manager::OnMapInitialized(const GameCore::Map::Instance* initialized) {
     plots.clear();
     plots.resize((initialized ? initialized->grid : map).GetPlotCount());
 }
 
 // Linux XP2 RVA 0x29a8620
-void Fallout::Uninitialize() {
+void Manager::Uninitialize() {
     plots.clear();
     map_initialized.Unsubscribe();
     signals.reset();
 }
 
 // Linux XP2 RVA 0x29a8650
-void Fallout::Reset() {
+void Manager::Reset() {
     reactors.clear();
 }
 
-void Fallout::changed(PlotCoord location, FalloutPlot value) const {
+void Manager::changed(Simulation::PlotCoord location, Instance value) const {
     if (signal) signal(location, value.turns, value.prevents_work);
     if (report_change) report_change(location, value.turns, value.prevents_work);
 }
 
 // Linux XP2 RVA 0x29a8690
-void Fallout::UpdateFallout() {
+void Manager::UpdateFallout() {
     const auto count = std::ssize(plots);
     for (Int i = 0; i < count; ++i) {
         if (plots.at(i).turns <= 0) continue;
@@ -100,12 +108,12 @@ void Fallout::UpdateFallout() {
 }
 
 // Linux XP2 RVA 0x29a8830
-void Fallout::UpdateNuclearReactorStatus() {
+void Manager::UpdateNuclearReactorStatus() {
     for (auto& reactor : reactors) reactor.age = static_cast<Int>(reactor.age + 1u);
 }
 
 // Linux XP2 RVA 0x29a8870
-bool Fallout::AddFallout(Int plot, Int turns) {
+bool Manager::AddFallout(Int plot, Int turns) {
     if (plot < 0 || plot >= std::ssize(plots)) return false;
     const auto* tile = map.GetPlot(plot);
     if (!tile) return false;
@@ -117,19 +125,19 @@ bool Fallout::AddFallout(Int plot, Int turns) {
 }
 
 // Linux XP2 RVA 0x29a89f0
-void Fallout::RemoveFallout(Int plot) {
+void Manager::RemoveFallout(Int plot) {
     if (plot < 0 || plot >= std::ssize(plots)) return;
     plots[plot].turns = 0;
     changed(map.GetPlotXY(plot), plots[plot]);
 }
 
 // Linux XP2 RVA 0x29a8ac0
-Fallout::Int Fallout::GetFalloutTurnsRemaining(Int plot) const {
+Manager::Int Manager::GetFalloutTurnsRemaining(Int plot) const {
     return plot >= 0 && plot < std::ssize(plots) ? plots[plot].turns : -1;
 }
 
 // Linux XP2 RVA 0x29a8b00
-void Fallout::SetFalloutTurnsRemaining(Int plot, Int turns) {
+void Manager::SetFalloutTurnsRemaining(Int plot, Int turns) {
     if (plot < 0 || plot >= std::ssize(plots)) return;
     if (turns <= 0) return RemoveFallout(plot);
     plots[plot].turns = turns;
@@ -137,46 +145,46 @@ void Fallout::SetFalloutTurnsRemaining(Int plot, Int turns) {
 }
 
 // Linux XP2 RVA 0x29a8c00
-bool Fallout::GetFalloutPreventsWork(Int plot) const {
+bool Manager::GetFalloutPreventsWork(Int plot) const {
     return plot >= 0 && plot < std::ssize(plots) && plots[plot].turns > 0 && plots[plot].prevents_work;
 }
 
 // Linux XP2 RVA 0x29a8c40
-void Fallout::SetFalloutPreventsWork(Int plot, bool value) {
+void Manager::SetFalloutPreventsWork(Int plot, bool value) {
     if (plot < 0 || plot >= std::ssize(plots) || plots[plot].prevents_work == value) return;
     plots[plot].prevents_work = value;
     changed(map.GetPlotXY(plot), plots[plot]);
 }
 
 // Linux XP2 RVA 0x29a8d40
-bool Fallout::HasFallout(Int plot) const {
+bool Manager::HasFallout(Int plot) const {
     return plot >= 0 && plot < std::ssize(plots) && plots[plot].turns > 0;
 }
 
 // Linux XP2 RVA 0x29a8d80
-bool Fallout::HasFallout(PlotCoord location) const {
+bool Manager::HasFallout(Simulation::PlotCoord location) const {
     const auto* plot = map.GetPlot(location);
     return plot && HasFallout(plot->index);
 }
 
 // Linux XP2 RVA 0x29a8dd0
-Fallout::Int Fallout::GetFalloutDamage() const {
+Manager::Int Manager::GetFalloutDamage() const {
     const auto damage = GetFalloutDamageOverride();
     return damage == -1 ? base_damage : damage;
 }
 
 // Linux XP2 RVA 0x27526c0
-Fallout::Int Fallout::GetFalloutDamageOverride() const {
+Manager::Int Manager::GetFalloutDamageOverride() const {
     return damage_override;
 }
 
 // Linux XP2 RVA 0x2cb1c30
-void Fallout::SetFalloutDamageOverride(Int value) {
+void Manager::SetFalloutDamageOverride(Int value) {
     damage_override = value;
 }
 
 // Linux XP2 RVA 0x29a8e10
-void Fallout::AddNuclearReactor(Int plot, Int owner) {
+void Manager::AddNuclearReactor(Int plot, Int owner) {
     if (plot < 0 || owner == -1) return;
     auto& entry = reactors.emplace_back();
     entry.plot = plot;
@@ -184,18 +192,18 @@ void Fallout::AddNuclearReactor(Int plot, Int owner) {
 }
 
 // Linux XP2 RVA 0x29a8e70
-void Fallout::RemoveNuclearReactor(Int plot) {
+void Manager::RemoveNuclearReactor(Int plot) {
     if (plot < 0) return;
-    const auto entry = std::ranges::find(reactors, plot, &Reactor::plot);
+    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
     if (entry != reactors.end()) reactors.erase(entry);
 }
 
 // Linux XP2 RVA 0x29a8ed0
-bool Fallout::HasNuclearReactor(Int plot) const {
-    return plot >= 0 && std::ranges::find(reactors, plot, &Reactor::plot) != reactors.end();
+bool Manager::HasNuclearReactor(Int plot) const {
+    return plot >= 0 && std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot) != reactors.end();
 }
 
-Fallout::Int Fallout::reactor_building() const {
+Manager::Int Manager::reactor_building() const {
     for (const auto& building : buildings) {
         if (building.reactor && building.index) return *building.index;
     }
@@ -203,9 +211,9 @@ Fallout::Int Fallout::reactor_building() const {
 }
 
 // Linux XP2 RVA 0x29a8f30
-void Fallout::ResetReactorAge(Int plot) {
+void Manager::ResetReactorAge(Int plot) {
     if (plot < 0) return;
-    const auto entry = std::ranges::find(reactors, plot, &Reactor::plot);
+    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
     if (entry == reactors.end()) return;
     entry->age = 0;
     if (map.GetPlot(plot)) {
@@ -217,14 +225,14 @@ void Fallout::ResetReactorAge(Int plot) {
 }
 
 // Linux XP2 RVA 0x29a90b0
-Fallout::Int Fallout::GetReactorAge(Int plot) const {
+Manager::Int Manager::GetReactorAge(Int plot) const {
     if (plot < 0) return 0;
-    const auto entry = std::ranges::find(reactors, plot, &Reactor::plot);
+    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
     return entry == reactors.end() ? 0 : entry->age;
 }
 
 // Linux XP2 RVA 0x29a9110
-Fallout::Int Fallout::GetReactorAge(const found_city::Record* city) const {
+Manager::Int Manager::GetReactorAge(const GameCore::City::Instance* city) const {
     if (!city) return 0;
     for (Int i = 0; i < std::ssize(city->buildings.entries); ++i) {
         const auto row = std::ranges::find(buildings, i, &Building::index);
@@ -236,20 +244,20 @@ Fallout::Int Fallout::GetReactorAge(const found_city::Record* city) const {
 }
 
 // Linux XP2 RVA 0x29a94b0
-Fallout::Int Fallout::GetChanceOfNuclearAccident(const found_city::Record* city, Int minimum_severity,
-    std::span<const random_events::Definition> events, Int setting, const religion::Rules& speed) const {
+Manager::Int Manager::GetChanceOfNuclearAccident(const GameCore::City::Instance* city, Int minimum_severity,
+    std::span<const Simulation::RandomEvents::Definition> events, Int setting, const Simulation::Religion::Rules& speed) const {
     const auto age = GetReactorAge(city);
     if (age <= 0) return 0;
     Int chance = 0;
     for (const auto& event : events) {
-        if (event.effect_operator != random_events::nuclear_accident ||
+        if (event.effect_operator != Simulation::RandomEvents::nuclear_accident ||
             event.severity < minimum_severity || age <= event.min_turn_at_risk) continue;
         for (const auto& row : event.frequencies) {
             if (row.setting != setting) continue;
             const auto scale = speed.AdjustForGameSpeedInverted(256);
             const Int turns = Int((std::uint32_t(age) - event.min_turn_at_risk) << 8);
             const Int adjusted = Int((std::int64_t(scale) * turns) >> 8);
-            const auto frequency = modifiers::LexicalConversion::ToQ8(row.occurrences);
+            const auto frequency = Simulation::Modifiers::LexicalConversion::ToQ8(row.occurrences);
             chance = std::max(chance, Int((std::int64_t(adjusted) * frequency) >> 8));
             break;
         }
@@ -258,40 +266,36 @@ Fallout::Int Fallout::GetChanceOfNuclearAccident(const found_city::Record* city,
 }
 
 // Linux XP2 RVA 0x29a9c20
-void Fallout::SetReactorAccidentTurn(Int plot, Int turn) {
+void Manager::SetReactorAccidentTurn(Int plot, Int turn) {
     if (plot < 0) return;
-    const auto entry = std::ranges::find(reactors, plot, &Reactor::plot);
+    const auto entry = std::ranges::find(reactors, plot, &Simulation::World::Reactor::plot);
     if (entry != reactors.end()) entry->last_accident = turn;
 }
 
 // Linux XP2 RVA 0x2ceb110
-Fallout::Int Fallout::GetReactorCount() const {
+Manager::Int Manager::GetReactorCount() const {
     return static_cast<Int>(reactors.size());
 }
 
 // Linux XP2 RVA 0x29aa4e0
-const Reactor* Fallout::GetReactorByIndex(Int index) const {
+const Simulation::World::Reactor* Manager::GetReactorByIndex(Int index) const {
     return index >= 0 && index < std::ssize(reactors) ? &reactors[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x29aa450
-void Fallout::GetFalloutData(FalloutPlot* buffer, std::uint32_t size) const {
+void Manager::GetFalloutData(Instance* buffer, std::uint32_t size) const {
     if (!buffer) return;
     const auto count = std::min(size, static_cast<std::uint32_t>(plots.size()));
     for (std::uint32_t i = 0; i < count; ++i) buffer[i] = plots[i];
 }
 
 // Linux XP2 RVA 0x29aa4c0
-void Fallout::GetReactorData(std::vector<Reactor>& data) const {
+void Manager::GetReactorData(std::vector<Simulation::World::Reactor>& data) const {
     data = reactors;
 }
 
-} // namespace c6::world
-
-namespace c6::world {
-
 // XP2 pending 0x29aacc0
-AutoVariableString FalloutPlot::toString() const {
+AutoVariableString Instance::toString() const {
     /* XP2 assembly
     0x29aacc0: push   r14
     0x29aacc2: push   rbx
@@ -322,12 +326,8 @@ AutoVariableString FalloutPlot::toString() const {
     ::xp2::unimplemented(0x29aacc0);
 }
 
-} // namespace c6::world
-
-namespace c6::world {
-
 // XP2 pending 0x29a9cc0
-void Fallout::SendNotification(const GameCore::City::Instance * pkCity, const GameCore::PlotCoord & kLocation, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost) {
+void Manager::SendNotification(const GameCore::City::Instance * pkCity, const GameCore::PlotCoord & kLocation, GameCore::RandomEventTypes eEvent, int iTilesDamaged, int iPopLost, int iUnitsLost) {
     /* XP2 assembly
     0x29a9cc0: push   rbp
     0x29a9cc1: push   r15
@@ -683,7 +683,7 @@ void Fallout::SendNotification(const GameCore::City::Instance * pkCity, const Ga
 }
 
 // XP2 pending 0x29aa2c0
-bool Fallout::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+bool Manager::RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
     /* XP2 assembly
     0x29aa2c0: push   rbp
     0x29aa2c1: push   r15
@@ -792,7 +792,7 @@ bool Fallout::RestoreVisualState(GameCore::Game::Component::VisualStateSequence 
 }
 
 // XP2 pending 0x29aa440
-bool Fallout::InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
+bool Manager::InitializeVisualState(GameCore::Game::Component::VisualStateSequence eSequence) {
     /* XP2 assembly
     0x29aa440: mov    rax,QWORD PTR [rdi]
     0x29aa443: mov    rax,QWORD PTR [rax+0x38]
@@ -802,7 +802,7 @@ bool Fallout::InitializeVisualState(GameCore::Game::Component::VisualStateSequen
 }
 
 // XP2 pending 0x29aa510
-AutoVariableString Fallout::toString() const {
+AutoVariableString Manager::toString() const {
     /* XP2 assembly
     0x29aa510: push   rbx
     0x29aa511: mov    rbx,rdi
@@ -814,4 +814,4 @@ AutoVariableString Fallout::toString() const {
     ::xp2::unimplemented(0x29aa510);
 }
 
-} // namespace c6::world
+} // namespace GameCore::Game::Fallout

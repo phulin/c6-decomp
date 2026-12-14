@@ -132,7 +132,7 @@ void Instance::SetRevealed(unsigned int uiPlotIndex, bool bState) {
 // Linux XP2 RVA 0x27f4a10
 void Instance::Initialize(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool bInitailizeChildObjects) {
     m_eOwner = GameCore::PlayerTypes(pkVisibility->GetPlayerID());
-    const auto group = GameCore::Map::Player::Visibility::VisibilityGroup(c6::visibility::combined);
+    const auto group = GameCore::Map::Player::Visibility::VisibilityGroup(Simulation::Visibility::combined);
     FillRevealedCache(pkVisibility, group, m_pbRevealed, m_uiPlotCount);
     for (unsigned i = 0; i < m_aLayers.size(); ++i)
         FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);
@@ -140,24 +140,24 @@ void Instance::Initialize(const GameCore::Map::Player::Visibility::Instance * pk
 
 // Linux XP2 RVA 0x27f4aa0
 void Instance::FillRevealedCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, bool * pkBuffer, unsigned int uiBufferElementSize) {
-    const auto& source = pkVisibility->GetGroupRevealedStateArray(c6::visibility::Group(eGroup));
+    const auto& source = pkVisibility->GetGroupRevealedStateArray(Simulation::Visibility::Group(eGroup));
     std::copy_n(source.begin(), std::min<std::size_t>(source.size(), uiBufferElementSize), pkBuffer);
 }
 
 // Linux XP2 RVA 0x27f4ae0
 void Instance::FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, unsigned int uiLayerIndex, Instance::Layer::EntryType * pkBuffer, unsigned int uiBufferSize) {
     if (!pkBuffer) return;
-    auto group = c6::visibility::Group(eGroup);
+    auto group = Simulation::Visibility::Group(eGroup);
     auto* layer = pkVisibility->GetLayerIndex(group, uiLayerIndex);
-    if (group == c6::visibility::combined && (!layer || !layer->IsInitialized()))
-        layer = pkVisibility->GetLayerIndex(c6::visibility::own, uiLayerIndex);
+    if (group == Simulation::Visibility::combined && (!layer || !layer->IsInitialized()))
+        layer = pkVisibility->GetLayerIndex(Simulation::Visibility::own, uiLayerIndex);
     if (layer && layer->IsInitialized())
         std::copy_n(layer->counts.get(), std::min(layer->GetSize(), uiBufferSize), pkBuffer);
 }
 
 // Linux XP2 RVA 0x27f4ba0
 void Instance::Update(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool bUpdateChildObjects) {
-    const auto group = GameCore::Map::Player::Visibility::VisibilityGroup(c6::visibility::combined);
+    const auto group = GameCore::Map::Player::Visibility::VisibilityGroup(Simulation::Visibility::combined);
     FillRevealedCache(pkVisibility, group, m_pbRevealed, m_uiPlotCount);
     for (unsigned i = 0; i < m_aLayers.size(); ++i)
         FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);

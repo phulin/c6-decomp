@@ -6,7 +6,7 @@
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d87420
-void HeroKillWeakerUnit::Register(c6::unit_commands::Manager& registry, HeroCommands& state) {
+void HeroKillWeakerUnit::Register(GameCore::XP2::Unit::Commands::Manager& registry, HeroCommands& state) {
     registry.Register(Create(state));
 }
 
@@ -43,7 +43,7 @@ bool HeroKillWeakerUnit::PlotHasValidTarget(const Actor& actor, const HeroPlot& 
         const auto* unit = find(id);
         if (!unit) continue;
         const auto& moving = movement(*unit).units.at(id.id);
-        if (c6::fortify::IsCombat(moving) && unit->health.GetCombat(true) < hero.health.GetCombat(true))
+        if (Simulation::Fortify::IsCombat(moving) && unit->health.GetCombat(true) < hero.health.GetCombat(true))
             return true;
     }
     return false;
@@ -61,7 +61,7 @@ void HeroKillWeakerUnit::Start(Actor& actor, const Command& command) {
         auto* other = find(id);
         if (!other) continue;
         const auto& moving = movement(*other).units.at(id.id);
-        if (!c6::fortify::IsCombat(moving) || other->health.GetCombat(true) >= hero.health.GetCombat(true))
+        if (!Simulation::Fortify::IsCombat(moving) || other->health.GetCombat(true) >= hero.health.GetCombat(true))
             continue;
         if (!selected) selected = other;
         if (moving.domain == actor.operations.unit.domain) {
@@ -71,14 +71,14 @@ void HeroKillWeakerUnit::Start(Actor& actor, const Command& command) {
     }
     if (!selected) return;
     const auto source = hero.GetLocation();
-    actor.operations.Send({c6::skip_turn::EventType(0x58692e31), 0, source.x, source.y, selected->GetLocation()});
+    actor.operations.Send({Simulation::SkipTurn::EventType(0x58692e31), 0, source.x, source.y, selected->GetLocation()});
     state.manager.world->cities.DelayedDestroy(selected);
     finish(actor, command);
 }
 
 // Linux XP2 RVA 0x2d87c80
-std::shared_ptr<c6::unit_commands::Parameters> HeroKillWeakerUnit::MakeParameters() const {
-    return std::make_shared<c6::unit_commands::Upgrade::Location>();
+std::shared_ptr<Simulation::UnitCommands::Parameters> HeroKillWeakerUnit::MakeParameters() const {
+    return std::make_shared<GameCore::Unit::Commands::Upgrade::Location>();
 }
 
 // XP2 pending 0x2d87d10

@@ -16,13 +16,13 @@ public:
 protected:
     virtual void InitializePostLoad();
 private:
-    ::c6::FAutoArchiveClassContainer<GameCore::City::IInstance> m_syncArchive{*this, "City"};  // 0x8
-    ::c6::FAutoVariable<unsigned int, GameCore::City::IInstance> m_id;  // 0xa0
+    ::FAutoArchiveClassContainer<GameCore::City::IInstance> m_syncArchive{*this, "City"};  // 0x8
+    ::FAutoVariable<unsigned int, GameCore::City::IInstance> m_id;  // 0xa0
     xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::City::IInstance>"> m_kLocation;  // 0xb8
-    ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOwner;  // 0xd0
-    ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOriginalOwner;  // 0xe8
+    ::FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOwner;  // 0xd0
+    ::FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOriginalOwner;  // 0xe8
     xp2::Type<"FAutoVariable<Data::VariantMap, GameCore::City::IInstance>"> m_kAttributes;  // 0x100
-    ::c6::FAutoVariable<::Data::TypedVariantMap, GameCore::City::IInstance> m_kProperties;  // 0x198
+    ::FAutoVariable<::Data::TypedVariantMap, GameCore::City::IInstance> m_kProperties;  // 0x198
 };
 
 } // namespace GameCore::City

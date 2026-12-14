@@ -6,10 +6,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::research::stream {
+namespace Simulation::Research::Stream {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 using Int = std::int32_t;
 using Hash = std::uint32_t;
 
@@ -61,34 +61,34 @@ bool ReadIndexed(std::istream& in, std::vector<T>& values, Lookup lookup) {
 } // namespace
 
 // Linux XP2 RVA 0x2b8f680
-std::ostream& WriteTechQueue(std::ostream& out, const GameTechs& game, std::span<const TechId> queue) {
+std::ostream& WriteTechQueue(std::ostream& out, const GameCore::Game::Techs& game, std::span<const TechId> queue) {
     WriteList(out, queue, [&](TechId id) { WriteTechnology(out, game, id); });
     return out;
 }
 
 // Linux XP2 RVA 0x2b8f610
-std::istream& ReadTechQueue(std::istream& in, const GameTechs& game, std::vector<TechId>& queue) {
+std::istream& ReadTechQueue(std::istream& in, const GameCore::Game::Techs& game, std::vector<TechId>& queue) {
     ReadList(in, queue, [&](TechId& id) { ReadTechnology(in, game, id); });
     return in;
 }
 
 // Linux XP2 RVA 0x218fe50
-bool WriteTechFlags(std::ostream& out, const GameTechs& game, const std::vector<bool>& flags) {
+bool WriteTechFlags(std::ostream& out, const GameCore::Game::Techs& game, const std::vector<bool>& flags) {
     return WriteIndexed(out, game.definitions.size(), flags, [&](TechId id) { return IndexToHash(game, id); });
 }
 
 // Linux XP2 RVA 0x218fd60
-bool ReadTechFlags(std::istream& in, const GameTechs& game, std::vector<bool>& flags) {
+bool ReadTechFlags(std::istream& in, const GameCore::Game::Techs& game, std::vector<bool>& flags) {
     return ReadIndexed(in, flags, [&](Hash h) { return HashToIndex(game, h); });
 }
 
 // Linux XP2 RVA 0x2b8dd50
-bool WriteTechProgress(std::ostream& out, const GameTechs& game, const std::vector<Int>& progress) {
+bool WriteTechProgress(std::ostream& out, const GameCore::Game::Techs& game, const std::vector<Int>& progress) {
     return WriteIndexed(out, game.definitions.size(), progress, [&](TechId id) { return IndexToHash(game, id); });
 }
 
 // Linux XP2 RVA 0x2b8de60
-bool ReadTechProgress(std::istream& in, const GameTechs& game, std::vector<Int>& progress) {
+bool ReadTechProgress(std::istream& in, const GameCore::Game::Techs& game, std::vector<Int>& progress) {
     return ReadIndexed(in, progress, [&](Hash h) { return HashToIndex(game, h); });
 }
 
@@ -100,7 +100,7 @@ std::istream& ReadTreeManagement(std::istream& in, Int& completed) {
 }
 
 // Linux XP2 RVA 0x2b89f90
-std::ostream& WritePlayerTechs(std::ostream& out, const GameTechs& game, const PlayerTechs& player) {
+std::ostream& WritePlayerTechs(std::ostream& out, const GameCore::Game::Techs& game, const GameCore::Player::Techs& player) {
     Write(out, 6);
     WriteTechQueue(out, game, player.queue);
     Write(out, player.overflow_q8);
@@ -115,7 +115,7 @@ std::ostream& WritePlayerTechs(std::ostream& out, const GameTechs& game, const P
 }
 
 // Linux XP2 RVA 0x2b8a090
-std::istream& ReadPlayerTechs(std::istream& in, const GameTechs& game, PlayerTechs& player) {
+std::istream& ReadPlayerTechs(std::istream& in, const GameCore::Game::Techs& game, GameCore::Player::Techs& player) {
     Int version;
     Read(in, version);
     player.Reset(game);
@@ -137,15 +137,14 @@ std::istream& ReadPlayerTechs(std::istream& in, const GameTechs& game, PlayerTec
 }
 
 namespace {
-using civics::GameCulture;
-using civics::CivicId;
-using policies::Rules;
+using Simulation::Civics::CivicId;
+using Policies::Rules;
 constexpr Int culture_version = 6;
 constexpr Int player_version = 45;
 
 Hash Key(Hash hash) { return hash; }
-Hash Key(const policies::Government& row) { return row.hash; }
-Hash Key(const policies::Policy& row) { return row.hash; }
+Hash Key(const Policies::Government& row) { return row.hash; }
+Hash Key(const Policies::Policy& row) { return row.hash; }
 
 template<class Rows>
 Int Find(const Rows& rows, Hash hash) {
@@ -168,23 +167,23 @@ void ReadId(std::istream& in, const Rows& rows, Int& id) {
     id = Find(rows, hash);
 }
 
-void WriteCivicList(std::ostream& out, const GameCulture& game, std::span<const CivicId> list) {
+void WriteCivicList(std::ostream& out, const GameCore::Game::Culture& game, std::span<const CivicId> list) {
     WriteList(out, list, [&](CivicId id) { WriteCivic(out, game, id); });
 }
 
-void ReadCivicList(std::istream& in, const GameCulture& game, std::vector<CivicId>& list) {
+void ReadCivicList(std::istream& in, const GameCore::Game::Culture& game, std::vector<CivicId>& list) {
     ReadList(in, list, [&](CivicId& id) { ReadCivic(in, game, id); });
 }
 } // namespace
 
 // Linux XP2 RVA 0x2017150
-CivicId HashToIndex(const GameCulture& game, Hash hash) {
+CivicId HashToIndex(const GameCore::Game::Culture& game, Hash hash) {
     const auto* row = game.FindCivic(hash);
-    return row ? static_cast<CivicId>(row - game.definitions.data()) : civics::no_civic;
+    return row ? static_cast<CivicId>(row - game.definitions.data()) : Simulation::Civics::no_civic;
 }
 
 // Linux XP2 RVA 0x20173b0
-Hash IndexToHash(const GameCulture& game, CivicId id) {
+Hash IndexToHash(const GameCore::Game::Culture& game, CivicId id) {
     const auto key = static_cast<Hash>(id);
     if (key < game.definitions.size()) {
         if (!game.definitions[key].present) throw std::invalid_argument("missing civic definition");
@@ -194,12 +193,12 @@ Hash IndexToHash(const GameCulture& game, CivicId id) {
 }
 
 // Linux XP2 RVA 0x2d4eb70
-std::ostream& WriteCivic(std::ostream& out, const GameCulture& game, CivicId id) {
+std::ostream& WriteCivic(std::ostream& out, const GameCore::Game::Culture& game, CivicId id) {
     return Write(out, IndexToHash(game, id));
 }
 
 // Linux XP2 RVA 0x2d4eba0
-std::istream& ReadCivic(std::istream& in, const GameCulture& game, CivicId& id) {
+std::istream& ReadCivic(std::istream& in, const GameCore::Game::Culture& game, CivicId& id) {
     Hash hash;
     Read(in, hash);
     id = HashToIndex(game, hash);
@@ -207,7 +206,7 @@ std::istream& ReadCivic(std::istream& in, const GameCulture& game, CivicId& id) 
 }
 
 // Linux XP2 RVA 0x2976e00
-std::ostream& WriteCivicNode(std::ostream& out, const GameCulture& game, const civics::CivicNode& node) {
+std::ostream& WriteCivicNode(std::ostream& out, const GameCore::Game::Culture& game, const GameCore::Game::CivicNode& node) {
     Write(out, culture_version);
     WriteCivic(out, game, node.type);
     Write(out, node.active);
@@ -217,7 +216,7 @@ std::ostream& WriteCivicNode(std::ostream& out, const GameCulture& game, const c
 }
 
 // Linux XP2 RVA 0x2976e60
-std::istream& ReadCivicNode(std::istream& in, const GameCulture& game, civics::CivicNode& node) {
+std::istream& ReadCivicNode(std::istream& in, const GameCore::Game::Culture& game, GameCore::Game::CivicNode& node) {
     Int version;
     Read(in, version);
     ReadCivic(in, game, node.type);
@@ -229,7 +228,7 @@ std::istream& ReadCivicNode(std::istream& in, const GameCulture& game, civics::C
 }
 
 // Linux XP2 RVA 0x2976ee0
-std::ostream& WriteGreatWork(std::ostream& out, Hashes hashes, const relics::GreatWork& work) {
+std::ostream& WriteGreatWork(std::ostream& out, Hashes hashes, const GameCore::Game::GreatWork& work) {
     Write(out, culture_version);
     WriteId(out, hashes, work.type);
     Write(out, work.player);
@@ -240,7 +239,7 @@ std::ostream& WriteGreatWork(std::ostream& out, Hashes hashes, const relics::Gre
 }
 
 // Linux XP2 RVA 0x2976f40
-std::istream& ReadGreatWork(std::istream& in, Hashes hashes, relics::GreatWork& work) {
+std::istream& ReadGreatWork(std::istream& in, Hashes hashes, GameCore::Game::GreatWork& work) {
     Int version;
     Read(in, version);
     ReadId(in, hashes, work.type);
@@ -268,7 +267,7 @@ std::istream& ReadGreatWork(std::istream& in, Hashes hashes, relics::GreatWork& 
 }
 
 // Linux XP2 RVA 0x2977030
-std::ostream& WriteCulture(std::ostream& out, const GameCulture& game, Hashes hashes) {
+std::ostream& WriteCulture(std::ostream& out, const GameCore::Game::Culture& game, Hashes hashes) {
     Write(out, culture_version);
     WriteList(out, game.nodes, [&](const auto& node) { WriteCivicNode(out, game, node); });
     WriteCivicList(out, game, game.iteration);
@@ -279,7 +278,7 @@ std::ostream& WriteCulture(std::ostream& out, const GameCulture& game, Hashes ha
 }
 
 // Linux XP2 RVA 0x2977090
-std::istream& ReadCulture(std::istream& in, GameCulture& game, Hashes hashes) {
+std::istream& ReadCulture(std::istream& in, GameCore::Game::Culture& game, Hashes hashes) {
     Int version;
     Read(in, version);
     game.ClearCivics();
@@ -295,65 +294,65 @@ std::istream& ReadCulture(std::istream& in, GameCulture& game, Hashes hashes) {
 }
 
 // Linux XP2 RVA 0x2a8a7e0
-std::ostream& WriteCivicQueue(std::ostream& out, const GameCulture& game, std::span<const CivicId> queue) {
+std::ostream& WriteCivicQueue(std::ostream& out, const GameCore::Game::Culture& game, std::span<const CivicId> queue) {
     WriteCivicList(out, game, queue);
     return out;
 }
 
 // Linux XP2 RVA 0x2a8a770
-std::istream& ReadCivicQueue(std::istream& in, const GameCulture& game, std::vector<CivicId>& queue) {
+std::istream& ReadCivicQueue(std::istream& in, const GameCore::Game::Culture& game, std::vector<CivicId>& queue) {
     ReadCivicList(in, game, queue);
     return in;
 }
 
 // Linux XP2 RVA 0x2a7e1d0
-bool WriteCivicFlags(std::ostream& out, const GameCulture& game, const std::vector<bool>& flags) {
+bool WriteCivicFlags(std::ostream& out, const GameCore::Game::Culture& game, const std::vector<bool>& flags) {
     return WriteIndexed(out, game.definitions.size(), flags, [&](CivicId id) { return IndexToHash(game, id); });
 }
 
 // Linux XP2 RVA 0x2a7ead0
-bool ReadCivicFlags(std::istream& in, const GameCulture& game, std::vector<bool>& flags) {
+bool ReadCivicFlags(std::istream& in, const GameCore::Game::Culture& game, std::vector<bool>& flags) {
     return ReadIndexed(in, flags, [&](Hash h) { return HashToIndex(game, h); });
 }
 
 // Linux XP2 RVA 0x2a7e260
-bool WriteCivicProgress(std::ostream& out, const GameCulture& game, const std::vector<Int>& progress) {
+bool WriteCivicProgress(std::ostream& out, const GameCore::Game::Culture& game, const std::vector<Int>& progress) {
     return WriteIndexed(out, game.definitions.size(), progress, [&](CivicId id) { return IndexToHash(game, id); });
 }
 
 // Linux XP2 RVA 0x2a7eb70
-bool ReadCivicProgress(std::istream& in, const GameCulture& game, std::vector<Int>& progress) {
+bool ReadCivicProgress(std::istream& in, const GameCore::Game::Culture& game, std::vector<Int>& progress) {
     return ReadIndexed(in, progress, [&](Hash h) { return HashToIndex(game, h); });
 }
 
 // Linux XP2 RVA 0x2a6dd30
-std::ostream& WriteSlot(std::ostream& out, const Rules& rules, const policies::Slot& slot) {
+std::ostream& WriteSlot(std::ostream& out, const Rules& rules, const Policies::Slot& slot) {
     WriteId(out, rules.policies, slot.policy);
     return Write(out, slot.type);
 }
 
 // Linux XP2 RVA 0x2a6dd60
-std::istream& ReadSlot(std::istream& in, const Rules& rules, policies::Slot& slot) {
+std::istream& ReadSlot(std::istream& in, const Rules& rules, Policies::Slot& slot) {
     ReadId(in, rules.policies, slot.policy);
     return Read(in, slot.type);
 }
 
 // Linux XP2 RVA 0x2a7e160
-bool WriteSlots(std::ostream& out, const Rules& rules, std::span<const policies::Slot> slots) {
+bool WriteSlots(std::ostream& out, const Rules& rules, std::span<const Policies::Slot> slots) {
     WriteList(out, slots, [&](const auto& slot) { WriteSlot(out, rules, slot); });
     return true;
 }
 
 // Linux XP2 RVA 0x2a7ea50
-Int ReadSlots(std::istream& in, const Rules& rules, std::span<policies::Slot> slots) {
+Int ReadSlots(std::istream& in, const Rules& rules, std::span<Policies::Slot> slots) {
     const auto count = ReadCount(in);
-    policies::Slot discarded;
+    Policies::Slot discarded;
     for (Hash i = 0; i < count; ++i) ReadSlot(in, rules, i < slots.size() ? slots[i] : discarded);
     return static_cast<Int>(count);
 }
 
 // Linux XP2 RVA 0x2a6dd90
-std::ostream& WriteReplacement(std::ostream& out, const policies::SlotReplacement& row) {
+std::ostream& WriteReplacement(std::ostream& out, const Policies::SlotReplacement& row) {
     Write(out, player_version);
     Write(out, row.from);
     Write(out, row.to);
@@ -361,7 +360,7 @@ std::ostream& WriteReplacement(std::ostream& out, const policies::SlotReplacemen
 }
 
 // Linux XP2 RVA 0x2a6dde0
-std::istream& ReadReplacement(std::istream& in, policies::SlotReplacement& row) {
+std::istream& ReadReplacement(std::istream& in, Policies::SlotReplacement& row) {
     Int version;
     Read(in, version);
     Read(in, row.from);
@@ -372,7 +371,7 @@ std::istream& ReadReplacement(std::istream& in, policies::SlotReplacement& row) 
 }
 
 // Linux XP2 RVA 0x2a6de50
-std::ostream& WriteSlotModifier(std::ostream& out, const Rules& rules, const policies::SlotModifier& row) {
+std::ostream& WriteSlotModifier(std::ostream& out, const Rules& rules, const Policies::SlotModifier& row) {
     Write(out, player_version);
     WriteId(out, rules.governments, row.government);
     Write(out, row.type);
@@ -380,7 +379,7 @@ std::ostream& WriteSlotModifier(std::ostream& out, const Rules& rules, const pol
 }
 
 // Linux XP2 RVA 0x2a6dea0
-std::istream& ReadSlotModifier(std::istream& in, const Rules& rules, policies::SlotModifier& row) {
+std::istream& ReadSlotModifier(std::istream& in, const Rules& rules, Policies::SlotModifier& row) {
     Int version;
     Read(in, version);
     ReadId(in, rules.governments, row.government);
@@ -401,7 +400,7 @@ std::istream& ReadTourists(std::istream& in, Pair& row) {
 }
 
 // Linux XP2 RVA 0x2a6df50
-std::ostream& WriteLocation(std::ostream& out, const civics::TourismLocation& row) {
+std::ostream& WriteLocation(std::ostream& out, const Simulation::Civics::TourismLocation& row) {
     Write(out, row.plot);
     Write(out, row.tourism);
     Write(out, static_cast<Hash>(row.other_visitors.size() + row.visitors.has_value()));
@@ -411,7 +410,7 @@ std::ostream& WriteLocation(std::ostream& out, const civics::TourismLocation& ro
 }
 
 // Linux XP2 RVA 0x2a6df90
-std::istream& ReadLocation(std::istream& in, civics::TourismLocation& row) {
+std::istream& ReadLocation(std::istream& in, Simulation::Civics::TourismLocation& row) {
     Read(in, row.plot);
     Read(in, row.tourism);
     row.visitors.reset();
@@ -428,7 +427,7 @@ std::istream& ReadLocation(std::istream& in, civics::TourismLocation& row) {
 }
 
 // Linux XP2 RVA 0x2a6dfd0
-std::ostream& WriteTrigger(std::ostream& out, const CultureCatalog& defs, const civics::CultureBombTrigger& row) {
+std::ostream& WriteTrigger(std::ostream& out, const CultureCatalog& defs, const Simulation::Civics::CultureBombTrigger& row) {
     Write(out, player_version);
     WriteId(out, defs.buildings, row.building);
     WriteId(out, defs.districts, row.district);
@@ -437,7 +436,7 @@ std::ostream& WriteTrigger(std::ostream& out, const CultureCatalog& defs, const 
 }
 
 // Linux XP2 RVA 0x2a6e030
-std::istream& ReadTrigger(std::istream& in, const CultureCatalog& defs, civics::CultureBombTrigger& row) {
+std::istream& ReadTrigger(std::istream& in, const CultureCatalog& defs, Simulation::Civics::CultureBombTrigger& row) {
     Int version;
     Read(in, version);
     ReadId(in, defs.buildings, row.building);
@@ -479,7 +478,7 @@ std::istream& ReadTourismFavor(std::istream& in, Pair& row) {
 }
 
 // Linux XP2 RVA 0x2a6e190
-std::ostream& WriteTourismModifier(std::ostream& out, const civics::GreatWorkObjectTourismModifier& row) {
+std::ostream& WriteTourismModifier(std::ostream& out, const GameCore::Player::GreatWorkObjectTourismModifier& row) {
     Write(out, player_version);
     Write(out, row.type);
     Write(out, row.modifier);
@@ -487,7 +486,7 @@ std::ostream& WriteTourismModifier(std::ostream& out, const civics::GreatWorkObj
 }
 
 // Linux XP2 RVA 0x2a6e1e0
-std::istream& ReadTourismModifier(std::istream& in, civics::GreatWorkObjectTourismModifier& row) {
+std::istream& ReadTourismModifier(std::istream& in, GameCore::Player::GreatWorkObjectTourismModifier& row) {
     Int version;
     Read(in, version);
     Read(in, row.type);
@@ -526,19 +525,19 @@ std::istream& ReadBuildingFavor(std::istream& in, Hashes buildings, Pair& row) {
 }
 
 namespace {
-void WriteSlotList(std::ostream& out, const Rules& rules, std::span<const policies::Slot> slots) {
+void WriteSlotList(std::ostream& out, const Rules& rules, std::span<const Policies::Slot> slots) {
     // The outer size reserves the destination. WriteArray supplies its own count.
     Write(out, static_cast<Int>(slots.size()));
     WriteSlots(out, rules, slots);
 }
 
 void WriteSlotChanges(std::ostream& out, const Rules& rules, std::span<const Int> changes) {
-    std::vector<policies::Slot> slots;
-    for (auto type : changes) slots.push_back({type, policies::none});
+    std::vector<Policies::Slot> slots;
+    for (auto type : changes) slots.push_back({type, Policies::none});
     WriteSlotList(out, rules, slots);
 }
 
-void ReadSlotList(std::istream& in, const Rules& rules, std::vector<policies::Slot>& slots) {
+void ReadSlotList(std::istream& in, const Rules& rules, std::vector<Policies::Slot>& slots) {
     Int count;
     Read(in, count);
     if (count < 0) throw std::invalid_argument("negative policy slot count");
@@ -547,7 +546,7 @@ void ReadSlotList(std::istream& in, const Rules& rules, std::vector<policies::Sl
 }
 
 void ReadSlotChanges(std::istream& in, const Rules& rules, std::vector<Int>& changes) {
-    std::vector<policies::Slot> slots;
+    std::vector<Policies::Slot> slots;
     ReadSlotList(in, rules, slots);
     changes.clear();
     for (auto slot : slots) changes.push_back(slot.type);
@@ -567,7 +566,7 @@ void ReadPlayers(std::istream& in, std::array<T, 64>& values) {
 
 // Linux XP2 RVA 0x2a6e330
 std::ostream& WritePlayerCulture(std::ostream& out, const CultureCatalog& defs,
-                                 const civics::PlayerCulture& p, const policies::PlayerPolicies& state) {
+                                 const GameCore::Player::Culture& p, const Policies::PlayerPolicies& state) {
     const auto& rules = defs.rules;
     const auto& game = defs.game;
     Write(out, player_version);
@@ -645,7 +644,7 @@ std::ostream& WritePlayerCulture(std::ostream& out, const CultureCatalog& defs,
 
 // Linux XP2 RVA 0x2a6e880
 std::istream& ReadPlayerCulture(std::istream& in, const CultureCatalog& defs,
-                                civics::PlayerCulture& p, policies::PlayerPolicies& state) {
+                                GameCore::Player::Culture& p, Policies::PlayerPolicies& state) {
     const auto& rules = defs.rules;
     const auto& game = defs.game;
     Int version;
@@ -744,4 +743,4 @@ std::istream& ReadPlayerCulture(std::istream& in, const CultureCatalog& defs,
     return in;
 }
 
-} // namespace c6::research::stream
+} // namespace Simulation::Research::Stream

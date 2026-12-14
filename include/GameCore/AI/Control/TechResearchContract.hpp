@@ -32,9 +32,9 @@ public:
     // XP2 declaration 0x26d1680
     GameCore::TechTypes GetTech() const;
 private:
-    ::c6::FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract> m_goalTech;  // 0x170
-    ::c6::FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract> m_nextTech;  // 0x188
-    ::c6::FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract> m_bestController;  // 0x1a0
+    ::FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract> m_goalTech;  // 0x170
+    ::FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract> m_nextTech;  // 0x188
+    ::FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract> m_bestController;  // 0x1a0
 };
 
 } // namespace GameCore::AI::Control

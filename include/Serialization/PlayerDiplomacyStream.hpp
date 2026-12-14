@@ -5,10 +5,10 @@
 
 #include <iosfwd>
 
-namespace c6::city_transfer { struct Diplomacy; }
-namespace c6::tourism { struct Player; }
+namespace GameCore::AI { struct Diplomatic; }
+namespace Simulation::Tourism { struct Player; }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // An initialized player's DiplomacyState provides the war rules, conversion
 // and action bans, and the game RNG. City effects also live in other managers.
@@ -17,18 +17,18 @@ struct PlayerDiplomacyStream {
     using Ban = std::pair<std::int32_t, std::int32_t>;
     using Causes = std::array<bool, 9>;
     using Gossip = std::map<std::uint32_t, std::uint32_t>;
-    using Promises = std::map<std::uint32_t, diplomacy::PromiseData>;
-    using Incursions = std::map<std::uint32_t, std::vector<diplomacy::IncursionData>>;
+    using Promises = std::map<std::uint32_t, GameCore::Player::PromiseData>;
+    using Incursions = std::map<std::uint32_t, std::vector<GameCore::Player::IncursionData>>;
     struct OldPromise {
         std::int32_t turn;
         bool refused, broken;
     };
     using OldPromises = std::map<std::uint32_t, OldPromise>;
 
-    diplomacy::PlayerDiplomacy& player;
-    city_transfer::Diplomacy& occupation;
+    GameCore::Player::Diplomacy& player;
+    GameCore::AI::Diplomatic& occupation;
     CityWarWeariness& weariness;
-    tourism::Player& tourism;
+    Tourism::Player& tourism;
     Hashes yields, units, actions, visibility_sources;
     Hashes civics{}, technologies{}, civilizations{};
     struct LegacyDiscussions {
@@ -37,28 +37,28 @@ struct PlayerDiplomacyStream {
     };
     LegacyDiscussions* legacy = nullptr; // Versions 40 and 41 only.
 
-    std::ostream& WriteVisibility(std::ostream&, const diplomacy::VisibilityAddition&) const;
-    std::istream& ReadVisibility(std::istream&, diplomacy::VisibilityAddition&) const;
+    std::ostream& WriteVisibility(std::ostream&, const Diplomacy::VisibilityAddition&) const;
+    std::istream& ReadVisibility(std::istream&, Diplomacy::VisibilityAddition&) const;
     static std::ostream& WriteWeariness(std::ostream&, const CityWarWeariness::Entry&);
     static std::istream& ReadWeariness(std::istream&, CityWarWeariness::Entry&);
     static std::ostream& WriteOldPromise(std::ostream&, const OldPromise&);
     static std::istream& ReadOldPromise(std::istream&, OldPromise&);
-    static std::ostream& WritePromise(std::ostream&, const diplomacy::PromiseData&);
-    static std::istream& ReadPromise(std::istream&, diplomacy::PromiseData&);
-    static std::ostream& WriteIncursion(std::ostream&, const diplomacy::IncursionData&);
-    static std::istream& ReadIncursion(std::istream&, diplomacy::IncursionData&);
+    static std::ostream& WritePromise(std::ostream&, const GameCore::Player::PromiseData&);
+    static std::istream& ReadPromise(std::istream&, GameCore::Player::PromiseData&);
+    static std::ostream& WriteIncursion(std::ostream&, const GameCore::Player::IncursionData&);
+    static std::istream& ReadIncursion(std::istream&, GameCore::Player::IncursionData&);
     static std::ostream& WriteCauses(std::ostream&, const Causes&);
     static std::istream& ReadCauses(std::istream&, Causes&);
-    static std::ostream& WriteMessage(std::ostream&, const diplomacy::Message&);
-    static std::istream& ReadMessage(std::istream&, diplomacy::Message&);
-    std::ostream& WriteYield(std::ostream&, const diplomacy::DiplomaticYieldModifier&) const;
-    std::istream& ReadYield(std::istream&, diplomacy::DiplomaticYieldModifier&) const;
-    static std::ostream& WriteMovement(std::ostream&, const diplomacy::DiplomaticMovementModifier&);
-    static std::istream& ReadMovement(std::istream&, diplomacy::DiplomaticMovementModifier&);
-    static std::ostream& WriteCombat(std::ostream&, const diplomacy::DiplomaticCombatModifier&);
-    static std::istream& ReadCombat(std::istream&, diplomacy::DiplomaticCombatModifier&);
-    std::ostream& WriteOverride(std::ostream&, const diplomacy::DiploActionPrereqOverride&) const;
-    std::istream& ReadOverride(std::istream&, diplomacy::DiploActionPrereqOverride&) const;
+    static std::ostream& WriteMessage(std::ostream&, const Diplomacy::Message&);
+    static std::istream& ReadMessage(std::istream&, Diplomacy::Message&);
+    std::ostream& WriteYield(std::ostream&, const Diplomacy::DiplomaticYieldModifier&) const;
+    std::istream& ReadYield(std::istream&, Diplomacy::DiplomaticYieldModifier&) const;
+    static std::ostream& WriteMovement(std::ostream&, const Diplomacy::DiplomaticMovementModifier&);
+    static std::istream& ReadMovement(std::istream&, Diplomacy::DiplomaticMovementModifier&);
+    static std::ostream& WriteCombat(std::ostream&, const Diplomacy::DiplomaticCombatModifier&);
+    static std::istream& ReadCombat(std::istream&, Diplomacy::DiplomaticCombatModifier&);
+    std::ostream& WriteOverride(std::ostream&, const Diplomacy::DiploActionPrereqOverride&) const;
+    std::istream& ReadOverride(std::istream&, Diplomacy::DiploActionPrereqOverride&) const;
     std::ostream& WriteBan(std::ostream&, const Ban&) const;
     std::istream& ReadBan(std::istream&, Ban&) const;
 
@@ -79,13 +79,13 @@ struct PlayerDiplomacyStream {
     static std::ostream& WriteIncursions(std::ostream&, const Incursions&);
     static std::istream& ReadIncursions(std::istream&, Incursions&);
 
-    static std::ostream& WriteTracker(std::ostream&, const diplomacy::DiplomaticModifierTracker&);
-    static std::istream& ReadTracker(std::istream&, diplomacy::DiplomaticModifierTracker&);
-    static std::ostream& WriteBlackboard(std::ostream&, const diplomacy::DiplomacyBlackboard&);
-    static std::istream& ReadBlackboard(std::istream&, diplomacy::DiplomacyBlackboard&, Random&);
+    static std::ostream& WriteTracker(std::ostream&, const GameCore::Player::DiplomaticModifierTracker&);
+    static std::istream& ReadTracker(std::istream&, GameCore::Player::DiplomaticModifierTracker&);
+    static std::ostream& WriteBlackboard(std::ostream&, const GameCore::Player::DiplomacyBlackboard&);
+    static std::istream& ReadBlackboard(std::istream&, GameCore::Player::DiplomacyBlackboard&, GameCore::Random&);
     static void ClampVisibility(std::int32_t&);
     std::ostream& WriteDiplomacy(std::ostream&) const;
     std::istream& ReadDiplomacy(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

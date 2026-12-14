@@ -1,26 +1,26 @@
 #include "GameCore/Definition/DiplomaticAction_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2fe0
 void DiplomaticAction_XP2::SetDiplomaticActionType(const char* diplomaticActionType) {
     m_DiplomaticActionType = diplomaticActionType ? diplomaticActionType : "";
-    m_DiplomaticActionTypeHash = diplomaticActionType ? c6::initialization::MakeHash(diplomaticActionType) : 0;
+    m_DiplomaticActionTypeHash = diplomaticActionType ? GameCore::Utilities::MakeHash(diplomaticActionType) : 0;
 }
 
 // Linux XP2 RVA 0x21f3020
 void DiplomaticAction_XP2::SetPromiseType(const char* promiseType) {
     if (promiseType) m_PromiseType = promiseType;
     else m_PromiseType.reset();
-    m_PromiseTypeHash = promiseType ? c6::initialization::MakeHash(promiseType) : 0;
+    m_PromiseTypeHash = promiseType ? GameCore::Utilities::MakeHash(promiseType) : 0;
 }
 
 // Linux XP2 RVA 0x21f30a0
 void DiplomaticAction_XP2::SetRequiredPromise(const char* requiredPromise) {
     if (requiredPromise) m_RequiredPromise = requiredPromise;
     else m_RequiredPromise.reset();
-    m_RequiredPromiseHash = requiredPromise ? c6::initialization::MakeHash(requiredPromise) : 0;
+    m_RequiredPromiseHash = requiredPromise ? GameCore::Utilities::MakeHash(requiredPromise) : 0;
 }
 
 // Linux XP2 RVA 0x222c580

@@ -3,14 +3,12 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::rest_repair {
+namespace Simulation::RestRepair {
 namespace {
 
 using Int = std::int32_t;
-using combat::Territory;
+using Combat::Territory;
 using ops::Context;
-using ops::Manager;
-using ops::Node;
 using ops::Operation;
 using ops::ProcessingData;
 using ops::Request;
@@ -20,7 +18,7 @@ Int add(Int a, Int b) {
     return static_cast<Int>(static_cast<std::int64_t>(a) + b);
 }
 
-Int modifier(const combat::HealingModifiers& values, Territory territory) {
+Int modifier(const GameCore::Unit::HealthModifiers& values, Territory territory) {
     switch (territory) {
     case Territory::friendly: return values.friendly;
     case Territory::neutral: return values.neutral;
@@ -29,19 +27,19 @@ Int modifier(const combat::HealingModifiers& values, Territory territory) {
     }
 }
 
-bool crowded(const Manager& manager) {
-    return manager.context.unit_human && fortify::GetFortifyTurns(manager.operations) == 0 &&
+bool crowded(const GameCore::Unit::Operations::Manager& manager) {
+    return manager.context.unit_human && Fortify::GetFortifyTurns(manager.operations) == 0 &&
            manager.FormationFriendlyCount() > manager.context.plot_unit_limit;
 }
 
-UnitStartActor& actor(const Rules& rules, const Manager& manager) {
+UnitStartActor& actor(const Rules& rules, const GameCore::Unit::Operations::Manager& manager) {
     return rules.start.actors.at(manager.context.unit_id);
 }
 
-void increment(const Rules& rules, Manager& manager) {
+void increment(const Rules& rules, GameCore::Unit::Operations::Manager& manager) {
     auto& health = actor(rules, manager).unit.health;
-    fortify::SetFortifyTurns(manager.operations, add(fortify::GetFortifyTurns(manager.operations), 1));
-    health.fortify_turns = fortify::GetFortifyTurns(manager.operations);
+    Fortify::SetFortifyTurns(manager.operations, add(Fortify::GetFortifyTurns(manager.operations), 1));
+    health.fortify_turns = Fortify::GetFortifyTurns(manager.operations);
 }
 
 const AlertSight& sight(const Rules& rules) {
@@ -49,7 +47,7 @@ const AlertSight& sight(const Rules& rules) {
     return *rules.start.sight;
 }
 
-fortify::Handler fortification(const Rules& rules, const Manager& manager) {
+Fortify::Handler fortification(const Rules& rules, const GameCore::Unit::Operations::Manager& manager) {
     return {manager.unit, manager.operations, manager.context, manager.effects, &manager,
             &actor(rules, manager).unit.health.fortify_turns};
 }
@@ -74,7 +72,7 @@ Int District::GetYieldIncludingBuildings(Int yield) const {
 }
 
 // Linux XP2 RVA 0x2ae2900
-Int GetReligionHealRate(const Map& map, std::span<const District> districts,
+Int GetReligionHealRate(const GameCore::Map::IInstance& map, std::span<const District> districts,
                         PlotCoord plot, Int multiplier) {
     Int best = 0;
     for (const auto& district : districts) {
@@ -87,36 +85,40 @@ Int GetReligionHealRate(const Map& map, std::span<const District> districts,
     return best;
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2dab1c0
 std::uint32_t RestRepair::GetOperationHash() {
     return 0x7d63187b;
 }
 
 // Linux XP2 RVA 0x2daaaf0
-Int RestRepair::GetOperationType(const Context& context) {
+Simulation::RestRepair::Int RestRepair::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dab110
-Request RestRepair::MakeRequest(const Context& context) {
-    return Request{Operation{GetOperationType(context)}};
+Simulation::SkipTurn::Request RestRepair::MakeRequest(const Simulation::SkipTurn::Context& context) {
+    return Simulation::SkipTurn::Request{Simulation::SkipTurn::Operation{GetOperationType(context)}};
 }
 
 // Linux XP2 RVA 0x2daab50
-bool RestRepair::CanStart(const Manager& manager, const Operation&, std::optional<PlotCoord> plot,
+bool RestRepair::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord> plot,
                           bool visible_only) const {
     const auto it = rules.start.actors.find(manager.context.unit_id);
     if (it == rules.start.actors.end()) return false;
     const auto& subject = it->second;
     const auto& unit = manager.unit;
     const auto& health = subject.unit.health;
-    if (rules.is_great_person(subject.unit) || health.damage == 0 || fortify::IsWaiting(unit))
+    if (rules.is_great_person(subject.unit) || health.damage == 0 || Simulation::Fortify::IsWaiting(unit))
         return false;
     if (unit.domain == 2 && !unit.embarked && unit.combat > 0) return false;
     if (visible_only) return true;
 
     const auto& current = subject.unit.healing;
-    if (current.strategic_resource && !combat::CanAccessResourceForUnitHealing(*current.strategic_resource))
+    if (current.strategic_resource && !Simulation::Combat::CanAccessResourceForUnitHealing(*current.strategic_resource))
         return false;
     if (subject.RestRepairCannotHealThisTerritory()) return false;
     const auto territory = current.territory;
@@ -126,20 +128,20 @@ bool RestRepair::CanStart(const Manager& manager, const Operation&, std::optiona
         const auto target = rules.religious_plot ? rules.religious_plot(*plot) : current;
         return target.religious_rate(health, territory) > 0;
     }
-    if ((territory == Territory::enemy || territory == Territory::neutral) && unit.embarked)
+    if ((territory == Simulation::Combat::Territory::enemy || territory == Simulation::Combat::Territory::neutral) && unit.embarked)
         return false;
     const auto& base = unit.domain == 0 ? rules.naval : rules.land;
-    return add(modifier(base, territory), modifier(health.healing, territory)) > 0;
+    return Simulation::RestRepair::add(Simulation::RestRepair::modifier(base, territory), Simulation::RestRepair::modifier(health.healing, territory)) > 0;
 }
 
 // Linux XP2 RVA 0x2daafe0
-void RestRepair::Start(Manager& manager, const Node&, StartData&) const {
-    manager.Send({ops::EventType::started, GetHash()});
+void RestRepair::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData&) const {
+    manager.Send({Simulation::SkipTurn::EventType::started, GetHash()});
 }
 
 // Linux XP2 RVA 0x2dab030
-bool RestRepair::Update(Manager& manager, const Node&, ProcessingData& data) const {
-    if (actor(rules, manager).unit.health.damage > 0) {
+bool RestRepair::Update(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
+    if (Simulation::RestRepair::actor(rules, manager).unit.health.damage > 0) {
         if (!manager.moves) throw std::invalid_argument("missing movement for Rest/Repair");
         manager.moves->player.FinishUnitMoves(manager.context.unit_id, manager.moves->reports);
     }
@@ -148,14 +150,14 @@ bool RestRepair::Update(Manager& manager, const Node&, ProcessingData& data) con
 }
 
 // Linux XP2 RVA 0x2dab060
-bool RestRepair::CheckComplete(Manager& manager, const Node&, ProcessingData& data) const {
-    const auto& subject = actor(rules, manager);
+bool RestRepair::CheckComplete(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
+    const auto& subject = Simulation::RestRepair::actor(rules, manager);
     if (subject.unit.health.damage > 0 && !subject.RestRepairCannotHealThisTerritory()) {
         data.done = false;
         return true;
     }
     data.done = true;
-    manager.SetActivityType(ops::awake);
+    manager.SetActivityType(Simulation::SkipTurn::awake);
     return false;
 }
 
@@ -165,40 +167,40 @@ std::uint32_t Heal::GetOperationHash() {
 }
 
 // Linux XP2 RVA 0x2d9fc10
-Int Heal::GetOperationType(const Context& context) {
+Simulation::RestRepair::Int Heal::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d9fc70
-bool Heal::CanStart(const Manager& manager, const Operation&, std::optional<PlotCoord>,
+bool Heal::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>,
                     bool visible_only) const {
-    const auto& subject = actor(rules, manager);
+    const auto& subject = Simulation::RestRepair::actor(rules, manager);
     const auto& unit = manager.unit;
-    if (subject.unit.health.damage <= 0 || !unit.formation || crowded(manager)) return false;
-    if (!fortify::IsFortifyable(unit) || fortify::IsWaiting(unit) || unit.embarked) return false;
+    if (subject.unit.health.damage <= 0 || !unit.formation || Simulation::RestRepair::crowded(manager)) return false;
+    if (!Simulation::Fortify::IsFortifyable(unit) || Simulation::Fortify::IsWaiting(unit) || unit.embarked) return false;
     return visible_only || !subject.HealCannotHealThisTerritory();
 }
 
 // Linux XP2 RVA 0x2d9fdd0
-bool Heal::Update(Manager& manager, const Node&, ProcessingData& data) const {
-    if (!manager.unit.HasMoved() && fortify::IsFortifyable(manager.unit) &&
-        fortify::GetFortifyTurns(manager.operations) < rules.fortify_max) {
-        increment(rules, manager);
+bool Heal::Update(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
+    if (!manager.unit.HasMoved() && Simulation::Fortify::IsFortifyable(manager.unit) &&
+        Simulation::Fortify::GetFortifyTurns(manager.operations) < rules.fortify_max) {
+        Simulation::RestRepair::increment(rules, manager);
     }
     data.done = false;
     return false;
 }
 
 // Linux XP2 RVA 0x2d9fe30
-bool Heal::CheckComplete(Manager& manager, const Node&, ProcessingData& data) const {
-    const auto& subject = actor(rules, manager);
+bool Heal::CheckComplete(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
+    const auto& subject = Simulation::RestRepair::actor(rules, manager);
     if (subject.unit.health.damage > 0 && !subject.HealCannotHealThisTerritory()) {
         data.done = false;
         data.segment_done = true;
         return true;
     }
     data.done = true;
-    manager.SetActivityType(ops::awake);
+    manager.SetActivityType(Simulation::SkipTurn::awake);
     return false;
 }
 
@@ -208,23 +210,23 @@ std::uint32_t Sleep::GetOperationHash() {
 }
 
 // Linux XP2 RVA 0x2dacaf0
-Int Sleep::GetOperationType(const Context& context) {
+Simulation::RestRepair::Int Sleep::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dacbc0
-bool Sleep::CanStart(const Manager& manager, const Operation&, std::optional<PlotCoord>, bool) const {
+bool Sleep::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const {
     const auto& unit = manager.unit;
-    if (!fortify::NoDefensiveBonus(unit) && fortify::IsCombat(unit) &&
+    if (!Simulation::Fortify::NoDefensiveBonus(unit) && Simulation::Fortify::IsCombat(unit) &&
         !unit.embarked && unit.domain != 1) return false;
-    if (crowded(manager) || (fortify::IsFortifyable(unit) && !unit.embarked)) return false;
-    return !fortify::IsWaiting(unit) && manager.operations.espionage_operation == -1;
+    if (Simulation::RestRepair::crowded(manager) || (Simulation::Fortify::IsFortifyable(unit) && !unit.embarked)) return false;
+    return !Simulation::Fortify::IsWaiting(unit) && manager.operations.espionage_operation == -1;
 }
 
 // Linux XP2 RVA 0x2dacb50
-void Sleep::Start(Manager& manager, const Node&, StartData& data) const {
-    manager.Send({ops::EventType::started, GetHash(), 0});
-    manager.SetActivityType(ops::sleep);
+void Sleep::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData& data) const {
+    manager.Send({Simulation::SkipTurn::EventType::started, GetHash(), 0});
+    manager.SetActivityType(Simulation::SkipTurn::sleep);
     data.remove = true;
 }
 
@@ -234,36 +236,36 @@ std::uint32_t Alert::GetOperationHash() {
 }
 
 // Linux XP2 RVA 0x2d95770
-Int Alert::GetOperationType(const Context& context) {
+Simulation::RestRepair::Int Alert::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d95c70
-Request Alert::MakeRequest(const Context& context) {
-    return Request{Operation{GetOperationType(context)}};
+Simulation::SkipTurn::Request Alert::MakeRequest(const Simulation::SkipTurn::Context& context) {
+    return Simulation::SkipTurn::Request{Simulation::SkipTurn::Operation{GetOperationType(context)}};
 }
 
 // Linux XP2 RVA 0x2d957d0
-bool Alert::CanStart(const Manager& manager, const Operation&, std::optional<PlotCoord>,
+bool Alert::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>,
                      bool visible_only) const {
     const auto& unit = manager.unit;
-    if (!unit.formation || crowded(manager) || !fortify::IsCombat(unit) || unit.embarked ||
-        unit.activity == ops::intercept) return false;
-    return visible_only || !actor(rules, manager).IsEnemyVisible(sight(rules));
+    if (!unit.formation || Simulation::RestRepair::crowded(manager) || !Simulation::Fortify::IsCombat(unit) || unit.embarked ||
+        unit.activity == Simulation::SkipTurn::intercept) return false;
+    return visible_only || !Simulation::RestRepair::actor(rules, manager).IsEnemyVisible(Simulation::RestRepair::sight(rules));
 }
 
 // Linux XP2 RVA 0x2d958d0
-void Alert::Start(Manager& manager, const Node&, StartData&) const {
-    manager.Send({ops::EventType::started, GetHash()});
+void Alert::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData&) const {
+    manager.Send({Simulation::SkipTurn::EventType::started, GetHash()});
 }
 
 // Linux XP2 RVA 0x2d95920
-bool Alert::Update(Manager& manager, const Node&, ProcessingData& data) const {
-    if (fortify::IsFortifyable(manager.unit)) {
-        if (fortify::GetFortifyTurns(manager.operations) < rules.fortify_max) {
-            increment(rules, manager);
+bool Alert::Update(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
+    if (Simulation::Fortify::IsFortifyable(manager.unit)) {
+        if (Simulation::Fortify::GetFortifyTurns(manager.operations) < rules.fortify_max) {
+            Simulation::RestRepair::increment(rules, manager);
         } else {
-            manager.SetActivityType(fortify::sentry);
+            manager.SetActivityType(Simulation::Fortify::sentry);
         }
     }
     data.done = false;
@@ -271,11 +273,11 @@ bool Alert::Update(Manager& manager, const Node&, ProcessingData& data) const {
 }
 
 // Linux XP2 RVA 0x2d95990
-bool Alert::CheckComplete(Manager& manager, const Node&, ProcessingData& data) const {
+bool Alert::CheckComplete(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
     const auto it = rules.start.actors.find(manager.context.unit_id);
-    if (it != rules.start.actors.end() && it->second.IsEnemyVisible(sight(rules))) {
+    if (it != rules.start.actors.end() && it->second.IsEnemyVisible(Simulation::RestRepair::sight(rules))) {
         data.done = true;
-        manager.SetActivityType(ops::awake);
+        manager.SetActivityType(Simulation::SkipTurn::awake);
     } else {
         data.done = false;
         data.segment_done = true;
@@ -285,85 +287,73 @@ bool Alert::CheckComplete(Manager& manager, const Node&, ProcessingData& data) c
 
 // Linux XP2 RVA 0x2d95a20
 bool Alert::Deactivate(Manager& manager, const Node& node) const {
-    if (manager.unit.activity == fortify::sentry) manager.SetActivityType(ops::awake);
+    if (manager.unit.activity == Simulation::Fortify::sentry) manager.SetActivityType(Simulation::SkipTurn::awake);
     return BaseHandler::Deactivate(manager, node);
 }
 
 // Linux XP2 RVA 0x2d9e0a0
 std::uint32_t Fortify::GetOperationHash() {
-    return fortify::fortify_hash;
+    return Simulation::Fortify::fortify_hash;
 }
 
 // Linux XP2 RVA 0x2d9de60
-Int Fortify::GetOperationType(const Context& context) {
+Simulation::RestRepair::Int Fortify::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2d9e080
-Request Fortify::MakeRequest(const Context& context) {
-    return Request{Operation{GetOperationType(context)}};
+Simulation::SkipTurn::Request Fortify::MakeRequest(const Simulation::SkipTurn::Context& context) {
+    return Simulation::SkipTurn::Request{Simulation::SkipTurn::Operation{GetOperationType(context)}};
 }
 
 // Local queue adapters. The reconstructed methods are in fortify.cpp.
-bool Fortify::CanStart(const Manager& manager, const Operation&, std::optional<PlotCoord>, bool) const {
-    return fortification(rules, manager).CanStart();
+bool Fortify::CanStart(const Manager& manager, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const {
+    return Simulation::RestRepair::fortification(rules, manager).CanStart();
 }
 
-void Fortify::Start(Manager& manager, const Node&, StartData&) const {
-    fortification(rules, manager).Start();
+void Fortify::Start(Manager& manager, const Node&, Simulation::SkipTurn::StartData&) const {
+    Simulation::RestRepair::fortification(rules, manager).Start();
 }
 
-bool Fortify::Update(Manager& manager, const Node&, ProcessingData& data) const {
-    return fortification(rules, manager).Update(data);
+bool Fortify::Update(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
+    return Simulation::RestRepair::fortification(rules, manager).Update(data);
 }
 
-bool Fortify::CheckComplete(Manager& manager, const Node&, ProcessingData& data) const {
-    return fortification(rules, manager).CheckComplete(data, rules.fortify_max);
+bool Fortify::CheckComplete(Manager& manager, const Node&, Simulation::Fortify::ProcessingData& data) const {
+    return Simulation::RestRepair::fortification(rules, manager).CheckComplete(data, rules.fortify_max);
 }
 
-bool QueueHealth::HealOperationAtFront(const combat::MeleeUnit& unit) {
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::RestRepair {
+
+bool QueueHealth::HealOperationAtFront(const Combat::MeleeUnit& unit) {
     const auto& manager = start.actors.at(unit.id).operations;
     const auto& queue = manager.operations.queue;
-    return !queue.empty() && queue.front().runtime_id == Heal::GetOperationType(manager.context);
+    return !queue.empty() && queue.front().runtime_id == GameCore::Unit::Operations::Heal::GetOperationType(manager.context);
 }
 
-void QueueHealth::ClearOperations(combat::MeleeUnit& unit) {
+void QueueHealth::ClearOperations(Combat::MeleeUnit& unit) {
     start.actors.at(unit.id).operations.Clear();
 }
 
-}  // namespace c6::rest_repair
+}  // namespace Simulation::RestRepair
 
-namespace c6::rest_repair {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d95cf0
 Alert::~Alert() = default;
 
-} // namespace c6::rest_repair
-
-namespace c6::rest_repair {
-
 // Linux XP2 RVA 0x2d9e0b0
 Fortify::~Fortify() = default;
-
-} // namespace c6::rest_repair
-
-namespace c6::rest_repair {
 
 // Linux XP2 RVA 0x2d9ff80
 Heal::~Heal() = default;
 
-} // namespace c6::rest_repair
-
-namespace c6::rest_repair {
-
 // Linux XP2 RVA 0x2dab1d0
 RestRepair::~RestRepair() = default;
-
-} // namespace c6::rest_repair
-
-namespace c6::rest_repair {
 
 // Linux XP2 RVA 0x2daccd0
 Sleep::~Sleep() = default;
 
-} // namespace c6::rest_repair
+} // namespace GameCore::Unit::Operations

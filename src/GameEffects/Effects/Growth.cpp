@@ -8,10 +8,10 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6::growth_effects {
+namespace Simulation::GrowthEffects {
 namespace {
 
-Record& owner(DistrictWork& district, district_placement::World& world) {
+GameCore::City::Instance& owner(DistrictWork& district, DistrictConstruction::World& world) {
     auto* record = district.EditCity(world);
     if (!record) throw std::logic_error("district effect requires an owning city");
     return *record;
@@ -25,6 +25,10 @@ Id fraction_q8(float value) {
 
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2344850
 bool AdjustAddAmenityPerAdjacentLuxury::Initialize(bool add_amenity) {
     add = add_amenity;
@@ -32,31 +36,31 @@ bool AdjustAddAmenityPerAdjacentLuxury::Initialize(bool add_amenity) {
 }
 
 // Linux XP2 RVA 0x23448b0
-bool AdjustAddAmenityPerAdjacentLuxury::Apply(Record& city) const {
+bool AdjustAddAmenityPerAdjacentLuxury::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAddAmenityPerAdjacentLuxury(add ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23448e0
-bool AdjustAddAmenityPerAdjacentLuxury::Remove(Record& city) const {
+bool AdjustAddAmenityPerAdjacentLuxury::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAddAmenityPerAdjacentLuxury(add ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x2344ec0
-bool AdjustBuildingHousing::Initialize(Id amount_q8) {
+bool AdjustBuildingHousing::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2344f40
-bool AdjustBuildingHousing::Apply(Record& city) const {
+bool AdjustBuildingHousing::Apply(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromBuildingsModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2344f60
-bool AdjustBuildingHousing::Remove(Record& city) const {
+bool AdjustBuildingHousing::Remove(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromBuildingsModifier(-amount);
     return true;
 }
@@ -68,84 +72,84 @@ bool AdjustCitiesFreshWaterBonus::Initialize(bool has_bonus) {
 }
 
 // Linux XP2 RVA 0x2345890
-bool AdjustCitiesFreshWaterBonus::Apply(found_city::Player& player) const {
+bool AdjustCitiesFreshWaterBonus::Apply(Simulation::FoundCity::Player& player) const {
     player.SetCitiesFreshWaterHousingBonus(bonus);
     return true;
 }
 
 // Linux XP2 RVA 0x23458b0
-bool AdjustCitiesFreshWaterBonus::Remove(found_city::Player& player) const {
+bool AdjustCitiesFreshWaterBonus::Remove(Simulation::FoundCity::Player& player) const {
     player.SetCitiesFreshWaterHousingBonus(!bonus);
     return true;
 }
 
 // Linux XP2 RVA 0x2346040
-bool AdjustCityAmenitiesFromCityStates::Initialize(Id amount_q8) {
+bool AdjustCityAmenitiesFromCityStates::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23460c0
-bool AdjustCityAmenitiesFromCityStates::Apply(Record& city) const {
+bool AdjustCityAmenitiesFromCityStates::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromCityStates(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23460e0
-bool AdjustCityAmenitiesFromCityStates::Remove(Record& city) const {
+bool AdjustCityAmenitiesFromCityStates::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromCityStates(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2346120
-bool AdjustCityAmenitiesFromGreatPeople::Initialize(Id amount_q8) {
+bool AdjustCityAmenitiesFromGreatPeople::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23461a0
-bool AdjustCityAmenitiesFromGreatPeople::Apply(Record& city) const {
+bool AdjustCityAmenitiesFromGreatPeople::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromGreatPeople(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23461c0
-bool AdjustCityAmenitiesFromGreatPeople::Remove(Record& city) const {
+bool AdjustCityAmenitiesFromGreatPeople::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromGreatPeople(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2346200
-bool AdjustCityAmenitiesFromReligion::Initialize(Id amount_q8) {
+bool AdjustCityAmenitiesFromReligion::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2346280
-bool AdjustCityAmenitiesFromReligion::Apply(Record& city) const {
+bool AdjustCityAmenitiesFromReligion::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromReligion(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23462a0
-bool AdjustCityAmenitiesFromReligion::Remove(Record& city) const {
+bool AdjustCityAmenitiesFromReligion::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromReligion(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2346720
-bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize(Id building_type) {
+bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize(Simulation::GrowthEffects::Id building_type) {
     building = building_type;
     return building != -1;
 }
 
 // Linux XP2 RVA 0x23467b0
-bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply(Record& city, const wonders::World& world) const {
+bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply(GameCore::City::Instance& city, const Simulation::Wonders::World& world) const {
     const auto& map = world.builder.yields.map;
     const auto* site = map.GetPlot(city.GetBuildings().GetBuildingLocation(building));
     if (!site) return false;
-    Id count = world.IsLake(*site);
-    for (Id direction = 0; direction < 6; ++direction) {
+    Simulation::GrowthEffects::Id count = world.IsLake(*site);
+    for (Simulation::GrowthEffects::Id direction = 0; direction < 6; ++direction) {
         const auto* plot = map.GetAdjacentPlot(site->location, direction);
         if (plot && world.IsLake(*plot)) ++count;
     }
@@ -154,7 +158,7 @@ bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply(Record& city, co
 }
 
 // Linux XP2 RVA 0x2346880
-bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove(Record&) const {
+bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove(GameCore::City::Instance&) const {
     return false;
 }
 
@@ -164,26 +168,26 @@ bool AdjustCityEntertainmentFromWonderAdjacentNextToLake::SupportsRemove() const
 }
 
 // Linux XP2 RVA 0x2346bd0
-bool AdjustCityGrowth::Initialize(Id amount_q8) {
+bool AdjustCityGrowth::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2346c50
-bool AdjustCityGrowth::Apply(Record& city) const {
-    city.city.growth.ChangeOtherGrowthModifier(fraction_q8(static_cast<float>(amount) * 0.01f));
+bool AdjustCityGrowth::Apply(GameCore::City::Instance& city) const {
+    city.city.growth.ChangeOtherGrowthModifier(Simulation::GrowthEffects::fraction_q8(static_cast<float>(amount) * 0.01f));
     return true;
 }
 
 // Convert the negative percentage independently. Rounding can leave a Q8 remainder.
 // Linux XP2 RVA 0x2346c90
-bool AdjustCityGrowth::Remove(Record& city) const {
-    city.city.growth.ChangeOtherGrowthModifier(fraction_q8(static_cast<float>(amount) * -0.01f));
+bool AdjustCityGrowth::Remove(GameCore::City::Instance& city) const {
+    city.city.growth.ChangeOtherGrowthModifier(Simulation::GrowthEffects::fraction_q8(static_cast<float>(amount) * -0.01f));
     return true;
 }
 
 // Linux XP2 RVA 0x2346e60
-bool AdjustCityHappinessYield::Initialize(Happiness level, Id yield_type, Id amount_q8) {
+bool AdjustCityHappinessYield::Initialize(Simulation::Happiness level, Simulation::GrowthEffects::Id yield_type, Simulation::GrowthEffects::Id amount_q8) {
     happiness = level;
     yield = yield_type;
     amount = amount_q8 >> 8;
@@ -191,157 +195,157 @@ bool AdjustCityHappinessYield::Initialize(Happiness level, Id yield_type, Id amo
 }
 
 // Linux XP2 RVA 0x2346f50
-bool AdjustCityHappinessYield::Apply(Record& city) const {
+bool AdjustCityHappinessYield::Apply(GameCore::City::Instance& city) const {
     city.yields.value().AddCityHappinessModifier(happiness, yield, -1, amount, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2346f80
-bool AdjustCityHappinessYield::Remove(Record& city) const {
+bool AdjustCityHappinessYield::Remove(GameCore::City::Instance& city) const {
     city.yields.value().RemoveCityHappinessModifier(happiness, yield, -1, amount, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2346fd0
-bool AdjustCityHousingFromGreatPeople::Initialize(Id amount_q8) {
+bool AdjustCityHousingFromGreatPeople::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2347050
-bool AdjustCityHousingFromGreatPeople::Apply(Record& city) const {
+bool AdjustCityHousingFromGreatPeople::Apply(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromGreatPeopleModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347070
-bool AdjustCityHousingFromGreatPeople::Remove(Record& city) const {
+bool AdjustCityHousingFromGreatPeople::Remove(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromGreatPeopleModifier(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23470b0
-bool AdjustCityHousingFromGreatWorks::Initialize(Id amount_q8) {
+bool AdjustCityHousingFromGreatWorks::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x2347130
-bool AdjustCityHousingFromGreatWorks::Apply(Record& city) const {
+bool AdjustCityHousingFromGreatWorks::Apply(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromGreatWorksModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347150
-bool AdjustCityHousingFromGreatWorks::Remove(Record& city) const {
+bool AdjustCityHousingFromGreatWorks::Remove(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromGreatWorksModifier(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a1c0
-bool AdjustDistrictAmenity::Initialize(Id amount_q8) {
+bool AdjustDistrictAmenity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234a240
-bool AdjustDistrictAmenity::Apply(DistrictWork& district, district_placement::World& world) const {
-    owner(district, world).growth.amenities.ChangeAmenitiesFromDistricts(amount);
+bool AdjustDistrictAmenity::Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
+    Simulation::GrowthEffects::owner(district, world).growth.amenities.ChangeAmenitiesFromDistricts(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a270
-bool AdjustDistrictAmenity::Remove(DistrictWork& district, district_placement::World& world) const {
-    owner(district, world).growth.amenities.ChangeAmenitiesFromDistricts(-amount);
+bool AdjustDistrictAmenity::Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
+    Simulation::GrowthEffects::owner(district, world).growth.amenities.ChangeAmenitiesFromDistricts(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a3e0
-bool AdjustDistrictExtraEntertainment::Initialize(Id amount_q8) {
+bool AdjustDistrictExtraEntertainment::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234a460
-bool AdjustDistrictExtraEntertainment::Apply(DistrictWork& district) const {
+bool AdjustDistrictExtraEntertainment::Apply(Simulation::DistrictWork& district) const {
     district.ChangeExtraEntertainment(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a480
-bool AdjustDistrictExtraEntertainment::Remove(DistrictWork& district) const {
+bool AdjustDistrictExtraEntertainment::Remove(Simulation::DistrictWork& district) const {
     district.ChangeExtraEntertainment(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a4c0
-bool AdjustDistrictExtraRegionalEntertainment::Initialize(Id amount_q8) {
+bool AdjustDistrictExtraRegionalEntertainment::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234a540
-bool AdjustDistrictExtraRegionalEntertainment::Apply(DistrictWork& district) const {
+bool AdjustDistrictExtraRegionalEntertainment::Apply(Simulation::DistrictWork& district) const {
     district.ChangeExtraRegionalEntertainment(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a560
-bool AdjustDistrictExtraRegionalEntertainment::Remove(DistrictWork& district) const {
+bool AdjustDistrictExtraRegionalEntertainment::Remove(Simulation::DistrictWork& district) const {
     district.ChangeExtraRegionalEntertainment(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a5a0
-bool AdjustDistrictExtraRegionalRange::Initialize(Id amount_q8) {
+bool AdjustDistrictExtraRegionalRange::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234a620
-bool AdjustDistrictExtraRegionalRange::Apply(DistrictWork& district) const {
+bool AdjustDistrictExtraRegionalRange::Apply(Simulation::DistrictWork& district) const {
     district.ChangeExtraRegionalRange(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a640
-bool AdjustDistrictExtraRegionalRange::Remove(DistrictWork& district) const {
+bool AdjustDistrictExtraRegionalRange::Remove(Simulation::DistrictWork& district) const {
     district.ChangeExtraRegionalRange(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a7a0
-bool AdjustDistrictHousing::Initialize(Id amount_q8) {
+bool AdjustDistrictHousing::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234a820
-bool AdjustDistrictHousing::Apply(DistrictWork& district, district_placement::World& world) const {
-    owner(district, world).growth.housing.ChangeHousingFromDistrictsModifier(amount);
+bool AdjustDistrictHousing::Apply(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
+    Simulation::GrowthEffects::owner(district, world).growth.housing.ChangeHousingFromDistrictsModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a850
-bool AdjustDistrictHousing::Remove(DistrictWork& district, district_placement::World& world) const {
-    owner(district, world).growth.housing.ChangeHousingFromDistrictsModifier(-amount);
+bool AdjustDistrictHousing::Remove(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& world) const {
+    Simulation::GrowthEffects::owner(district, world).growth.housing.ChangeHousingFromDistrictsModifier(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234d750
-bool AdjustImprovementHousing::Initialize(Id amount_q8) {
+bool AdjustImprovementHousing::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x234d7d0
-bool AdjustImprovementHousing::Apply(Record& city) const {
+bool AdjustImprovementHousing::Apply(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromImprovementsModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234d7f0
-bool AdjustImprovementHousing::Remove(Record& city) const {
+bool AdjustImprovementHousing::Remove(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromImprovementsModifier(-amount);
     return true;
 }
@@ -353,84 +357,92 @@ bool AdjustNoFreshWaterHousing::Initialize(bool value) {
 }
 
 // Linux XP2 RVA 0x234ddb0
-bool AdjustNoFreshWaterHousing::Apply(Record& city) const {
+bool AdjustNoFreshWaterHousing::Apply(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeNoFreshWaterHousing(no_housing ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x234dde0
-bool AdjustNoFreshWaterHousing::Remove(Record& city) const {
+bool AdjustNoFreshWaterHousing::Remove(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeNoFreshWaterHousing(no_housing ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x2353340
-bool AdjustPolicyAmenity::Initialize(Id amount_q8) {
+bool AdjustPolicyAmenity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23533c0
-bool AdjustPolicyAmenity::Apply(Record& city) const {
+bool AdjustPolicyAmenity::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromCivics(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23533e0
-bool AdjustPolicyAmenity::Remove(Record& city) const {
+bool AdjustPolicyAmenity::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromCivics(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2353420
-bool AdjustPolicyHousing::Initialize(Id amount_q8) {
+bool AdjustPolicyHousing::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23534a0
-bool AdjustPolicyHousing::Apply(Record& city) const {
+bool AdjustPolicyHousing::Apply(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromCivicsModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23534c0
-bool AdjustPolicyHousing::Remove(Record& city) const {
+bool AdjustPolicyHousing::Remove(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromCivicsModifier(-amount);
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::GrowthEffects {
+
 // Linux XP2 RVA 0x286df40
-Record* EditCity(const builder::World& world, Id player, std::uint32_t id) {
+GameCore::City::Instance* EditCity(const GameCore::Map::Improvement::Builder& world, Id player, std::uint32_t id) {
     if (!world.yields.players.GetValidPlayer(player)) return nullptr;
     const auto it = world.game.players.find(player);
     if (it == world.game.players.end()) return nullptr;
     // FindCity returns a read-only view, even when the owning roster is mutable.
-    return const_cast<Record*>(teleport_operations::FindCity(it->second, id));
+    return const_cast<GameCore::City::Instance*>(TeleportOperations::FindCity(it->second, id));
 }
 
 // Linux XP2 RVA 0x286df80
-Record* EditCity(const builder::World& world, NotificationTarget city) {
+GameCore::City::Instance* EditCity(const GameCore::Map::Improvement::Builder& world, GameCore::Player::ComponentID city) {
     if (!city.IsValid()) return nullptr;
     return EditCity(world, city.GetOwner(), city.GetID());
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2353500
-bool AdjustPopulationFromPlot::Initialize(Id amount_q8, std::shared_ptr<modifiers::ModifierObject> object) {
+bool AdjustPopulationFromPlot::Initialize(Simulation::GrowthEffects::Id amount_q8, std::shared_ptr<GameEffects::Objects::ModifierObject> object) {
     amount = amount_q8 >> 8;
     owner = std::move(object);
     return true;
 }
 
 // Linux XP2 RVA 0x23535d0
-bool AdjustPopulationFromPlot::Apply(const builder::World& world, std::optional<PlotCoord> location,
-    const std::function<const PopulationEffects*(Record&)>& effects) const {
+bool AdjustPopulationFromPlot::Apply(const GameCore::Map::Improvement::Builder& world, std::optional<Simulation::PlotCoord> location,
+    const std::function<const Simulation::PopulationEffects*(GameCore::City::Instance&)>& effects) const {
     if (!location) return false;
     if (!location->IsValid()) return true;
     const auto* plot = world.yields.map.GetPlot(*location);
     if (!plot) return true;
     const auto& tile = world.yields.plots.at(plot->index);
-    auto* record = EditCity(world, teleport_operations::GetOwningCity(tile));
+    auto* record = Simulation::GrowthEffects::EditCity(world, Simulation::TeleportOperations::GetOwningCity(tile));
     if (record && std::int64_t{record->city.GetPopulation()} + amount > 0)
         record->city.ChangePopulation(amount, effects ? effects(*record) : nullptr);
     return true;
@@ -447,37 +459,37 @@ bool AdjustPopulationFromPlot::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x235c640
-bool AdjustWaterHousing::Initialize(Id amount_q8) {
+bool AdjustWaterHousing::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x235c6c0
-bool AdjustWaterHousing::Apply(Record& city) const {
+bool AdjustWaterHousing::Apply(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromWaterModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235c6e0
-bool AdjustWaterHousing::Remove(Record& city) const {
+bool AdjustWaterHousing::Remove(GameCore::City::Instance& city) const {
     city.growth.housing.ChangeHousingFromWaterModifier(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2f30
-bool AdjustCityHousingPerDistrict::Initialize(Id amount_q8) {
+bool AdjustCityHousingPerDistrict::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a2fb0
-bool AdjustCityHousingPerDistrict::Apply(Record& city) const {
+bool AdjustCityHousingPerDistrict::Apply(GameCore::City::Instance& city) const {
     city.ChangeHousingPerDistrict(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2fd0
-bool AdjustCityHousingPerDistrict::Remove(Record& city) const {
+bool AdjustCityHousingPerDistrict::Remove(GameCore::City::Instance& city) const {
     city.ChangeHousingPerDistrict(-amount);
     return true;
 }
@@ -489,85 +501,85 @@ bool AdjustCitySettlerConsumePop::Initialize(bool value) {
 }
 
 // Linux XP2 RVA 0x23a3b00
-bool AdjustCitySettlerConsumePop::Apply(Record& city) const {
+bool AdjustCitySettlerConsumePop::Apply(GameCore::City::Instance& city) const {
     city.SetSettlerConsumePop(enabled);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3b20
-bool AdjustCitySettlerConsumePop::Remove(Record& city) const {
+bool AdjustCitySettlerConsumePop::Remove(GameCore::City::Instance& city) const {
     city.SetSettlerConsumePop(!enabled);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5060
-bool AdjustExtraStartingPopulationOffHomeContinent::Initialize(Id amount_q8) {
+bool AdjustExtraStartingPopulationOffHomeContinent::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a50e0
-bool AdjustExtraStartingPopulationOffHomeContinent::Apply(found_city::Player& player) const {
+bool AdjustExtraStartingPopulationOffHomeContinent::Apply(Simulation::FoundCity::Player& player) const {
     player.ChangeExtraStartingPopulationOffHomeContinent(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5100
-bool AdjustExtraStartingPopulationOffHomeContinent::Remove(found_city::Player& player) const {
+bool AdjustExtraStartingPopulationOffHomeContinent::Remove(Simulation::FoundCity::Player& player) const {
     player.ChangeExtraStartingPopulationOffHomeContinent(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5440
-bool AdjustImprovementAmenity::Initialize(Id amount_q8) {
+bool AdjustImprovementAmenity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a54c0
-bool AdjustImprovementAmenity::Apply(Record& city) const {
+bool AdjustImprovementAmenity::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromImprovements(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a54e0
-bool AdjustImprovementAmenity::Remove(Record& city) const {
+bool AdjustImprovementAmenity::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromImprovements(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a8f50
-bool AdjustTraitAmenity::Initialize(Id amount_q8) {
+bool AdjustTraitAmenity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a8fd0
-bool AdjustTraitAmenity::Apply(Record& city) const {
+bool AdjustTraitAmenity::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromTraits(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a8ff0
-bool AdjustTraitAmenity::Remove(Record& city) const {
+bool AdjustTraitAmenity::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromTraits(-amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce620
-bool AdjustCityEntertainment::Initialize(Id amount_q8) {
+bool AdjustCityEntertainment::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23ce6a0
-bool AdjustCityEntertainment::Apply(Record& city) const {
+bool AdjustCityEntertainment::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromEntertainmentModified(amount);
     return false;
 }
 
 // Linux XP2 RVA 0x23ce6c0
-bool AdjustCityEntertainment::Remove(Record& city) const {
+bool AdjustCityEntertainment::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromEntertainmentModified(-amount);
     return false;
 }
@@ -576,6 +588,10 @@ bool AdjustCityEntertainment::Remove(Record& city) const {
 bool AdjustCityEntertainment::SupportsRemove() const {
     return false;
 }
+
+} // namespace GameEffects::Effects
+
+namespace Simulation::GrowthEffects {
 
 // Linux XP2 RVA 0x21f1620
 Id NameToFreePowerSourceType(std::uint32_t hash) {
@@ -589,82 +605,86 @@ Id NameToFreePowerSourceType(std::uint32_t hash) {
     }
 }
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23cead0
-bool AdjustCityFreePower::Initialize(Id amount_q8, const std::string& source_type) {
+bool AdjustCityFreePower::Initialize(Simulation::GrowthEffects::Id amount_q8, const std::string& source_type) {
     amount = amount_q8 >> 8;
-    source = NameToFreePowerSourceType(initialization::MakeHash(source_type.c_str()));
+    source = Simulation::GrowthEffects::NameToFreePowerSourceType(GameCore::Utilities::MakeHash(source_type.c_str()));
     return true;
 }
 
 // Linux XP2 RVA 0x23cebc0
-bool AdjustCityFreePower::Apply(const PowerTarget& target, const PowerRules& rules) const {
+bool AdjustCityFreePower::Apply(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const {
     auto* city = target.city;
     if (!city) return false;
-    const auto plot = target.location.value_or(PlotCoord::Default());
+    const auto plot = target.location.value_or(Simulation::PlotCoord::Default());
     city->turn.power.ChangeFreePower(amount << 8, source, plot, {city->buildings, city->queue, rules});
     return true;
 }
 
 // Linux XP2 RVA 0x23cec90
-bool AdjustCityFreePower::Remove(const PowerTarget& target, const PowerRules& rules) const {
+bool AdjustCityFreePower::Remove(const Simulation::GrowthEffects::PowerTarget& target, const Simulation::PowerRules& rules) const {
     auto* city = target.city;
     if (!city) return false;
-    const auto plot = target.location.value_or(PlotCoord::Default());
+    const auto plot = target.location.value_or(Simulation::PlotCoord::Default());
     city->turn.power.ChangeFreePower(-amount << 8, source, plot, {city->buildings, city->queue, rules});
     return true;
 }
 
 // Linux XP2 RVA 0x23cf100
-bool AdjustCityPopulationCreateUnit::Initialize(Id amount_q8, Id unit_type) {
+bool AdjustCityPopulationCreateUnit::Initialize(Simulation::GrowthEffects::Id amount_q8, Simulation::GrowthEffects::Id unit_type) {
     amount = amount_q8 >> 8;
     unit = unit_type;
     return true;
 }
 
 // Linux XP2 RVA 0x23cf1c0
-bool AdjustCityPopulationCreateUnit::Apply(Record& city) const {
+bool AdjustCityPopulationCreateUnit::Apply(GameCore::City::Instance& city) const {
     city.ChangePopulationUnitCreated(amount, unit);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf1e0
-bool AdjustCityPopulationCreateUnit::Remove(Record& city) const {
+bool AdjustCityPopulationCreateUnit::Remove(GameCore::City::Instance& city) const {
     city.ChangePopulationUnitCreated(-amount, unit);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf2c0
-bool AdjustCityRequiredPower::Initialize(Id amount_q8) {
+bool AdjustCityRequiredPower::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23cf340
-bool AdjustCityRequiredPower::Apply(Record& city, const PowerRules& rules) const {
+bool AdjustCityRequiredPower::Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
     city.turn.power.ChangeRequiredPowerFromModifiers(amount << 8, {city.buildings, city.queue, rules});
     return true;
 }
 
 // Linux XP2 RVA 0x23cf380
-bool AdjustCityRequiredPower::Remove(Record& city, const PowerRules& rules) const {
+bool AdjustCityRequiredPower::Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
     city.turn.power.ChangeRequiredPowerFromModifiers(-amount << 8, {city.buildings, city.queue, rules});
     return true;
 }
 
 // Linux XP2 RVA 0x23d1de0
-bool AdjustModifiedFreePowerInCity::Initialize(Id amount_q8) {
+bool AdjustModifiedFreePowerInCity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d1e60
-bool AdjustModifiedFreePowerInCity::Apply(Record& city, const PowerRules& rules) const {
+bool AdjustModifiedFreePowerInCity::Apply(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
     city.turn.power.ChangeModifiedFreePower(amount, {city.buildings, city.queue, rules});
     return true;
 }
 
 // Linux XP2 RVA 0x23d1e80
-bool AdjustModifiedFreePowerInCity::Remove(Record& city, const PowerRules& rules) const {
+bool AdjustModifiedFreePowerInCity::Remove(GameCore::City::Instance& city, const Simulation::PowerRules& rules) const {
     city.turn.power.ChangeModifiedFreePower(-amount, {city.buildings, city.queue, rules});
     return true;
 }
@@ -675,19 +695,19 @@ bool AdjustModifiedFreePowerInCity::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23d21c0
-bool AdjustNaturalWonderAmenity::Initialize(Id amount_q8) {
+bool AdjustNaturalWonderAmenity::Initialize(Simulation::GrowthEffects::Id amount_q8) {
     amount = amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d2240
-bool AdjustNaturalWonderAmenity::Apply(Record& city) const {
+bool AdjustNaturalWonderAmenity::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromNaturalWonders(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2260
-bool AdjustNaturalWonderAmenity::Remove(Record& city) const {
+bool AdjustNaturalWonderAmenity::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromNaturalWonders(-amount);
     return true;
 }
@@ -698,47 +718,43 @@ bool AdjustNaturalWonderAmenity::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23d6110
-bool AdjustPopulationAfterConquest::Initialize(Id percent_q8) {
+bool AdjustPopulationAfterConquest::Initialize(Simulation::GrowthEffects::Id percent_q8) {
     percent = percent_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6190
-bool AdjustPopulationAfterConquest::Apply(city_transfer::CityRules& rules) const {
+bool AdjustPopulationAfterConquest::Apply(Simulation::CityTransfer::CityRules& rules) const {
     rules.SetPopulationAfterConquest(percent);
     return true;
 }
 
 // Linux XP2 RVA 0x23d61b0
-bool AdjustPopulationAfterConquest::Remove(city_transfer::CityRules& rules) const {
+bool AdjustPopulationAfterConquest::Remove(Simulation::CityTransfer::CityRules& rules) const {
     rules.SetPopulationAfterConquest(0);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6510
-bool AdjustReligionAmenitiesForMinimumFollowers::Initialize(Id amenities_q8, Id followers_q8) {
+bool AdjustReligionAmenitiesForMinimumFollowers::Initialize(Simulation::GrowthEffects::Id amenities_q8, Simulation::GrowthEffects::Id followers_q8) {
     amenities = amenities_q8 >> 8;
     followers = followers_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d65e0
-bool AdjustReligionAmenitiesForMinimumFollowers::Apply(Record& city) const {
+bool AdjustReligionAmenitiesForMinimumFollowers::Apply(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromReligionAmenitiesFollowers(amenities);
     city.growth.amenities.ChangeAmenitiesFromReligionMinimumFollowers(followers);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6620
-bool AdjustReligionAmenitiesForMinimumFollowers::Remove(Record& city) const {
+bool AdjustReligionAmenitiesForMinimumFollowers::Remove(GameCore::City::Instance& city) const {
     city.growth.amenities.ChangeAmenitiesFromReligionAmenitiesFollowers(-amenities);
     city.growth.amenities.ChangeAmenitiesFromReligionMinimumFollowers(-followers);
     return true;
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x2344830
 const char* AdjustAddAmenityPerAdjacentLuxury::GetTypeName() { return "EFFECT_ADJUST_ADD_AMENITY_PER_ADJACENT_LUXURY"; }
@@ -761,10 +777,6 @@ void AdjustAddAmenityPerAdjacentLuxury::Construct() {
     ::xp2::unimplemented(0x246c5b0);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x2344ea0
 const char* AdjustBuildingHousing::GetTypeName() { return "EFFECT_ADJUST_BUILDING_HOUSING"; }
 
@@ -785,10 +797,6 @@ void AdjustBuildingHousing::Construct() {
     */
     ::xp2::unimplemented(0x246e090);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x2345810
 const char* AdjustCitiesFreshWaterBonus::GetTypeName() { return "EFFECT_ADJUST_CITIES_FRESHWATER_HOUSING_BONUS"; }
@@ -811,10 +819,6 @@ void AdjustCitiesFreshWaterBonus::Construct() {
     ::xp2::unimplemented(0x246fc40);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x2346020
 const char* AdjustCityAmenitiesFromCityStates::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_CITY_STATES"; }
 
@@ -835,10 +839,6 @@ void AdjustCityAmenitiesFromCityStates::Construct() {
     */
     ::xp2::unimplemented(0x2470c80);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x2346100
 const char* AdjustCityAmenitiesFromGreatPeople::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_GREAT_PEOPLE"; }
@@ -861,10 +861,6 @@ void AdjustCityAmenitiesFromGreatPeople::Construct() {
     ::xp2::unimplemented(0x24711e0);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x23461e0
 const char* AdjustCityAmenitiesFromReligion::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_RELIGION"; }
 
@@ -885,10 +881,6 @@ void AdjustCityAmenitiesFromReligion::Construct() {
     */
     ::xp2::unimplemented(0x2471740);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23ce600
 const char* AdjustCityEntertainment::GetTypeName() { return "EFFECT_ADJUST_CITY_ENTERTAINMENT"; }
@@ -911,10 +903,6 @@ void AdjustCityEntertainment::Construct() {
     ::xp2::unimplemented(0x25e8f60);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x2346700
 const char* AdjustCityEntertainmentFromWonderAdjacentNextToLake::GetTypeName() { return "EFFECT_ADJUST_CITY_ENTERTAINMENT_FROM_WONDER_ADJACENT_TO_LAKE"; }
 
@@ -935,10 +923,6 @@ void AdjustCityEntertainmentFromWonderAdjacentNextToLake::Construct() {
     */
     ::xp2::unimplemented(0x2472790);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23ceab0
 const char* AdjustCityFreePower::GetTypeName() { return "EFFECT_ADJUST_CITY_FREE_POWER"; }
@@ -961,10 +945,6 @@ void AdjustCityFreePower::Construct() {
     ::xp2::unimplemented(0x25eaa40);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x2346bb0
 const char* AdjustCityGrowth::GetTypeName() { return "EFFECT_ADJUST_CITY_GROWTH"; }
 
@@ -985,10 +965,6 @@ void AdjustCityGrowth::Construct() {
     */
     ::xp2::unimplemented(0x24737b0);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x2346e40
 const char* AdjustCityHappinessYield::GetTypeName() { return "EFFECT_ADJUST_CITY_HAPPINESS_YIELD"; }
@@ -1011,10 +987,6 @@ void AdjustCityHappinessYield::Construct() {
     ::xp2::unimplemented(0x24742a0);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x2346fb0
 const char* AdjustCityHousingFromGreatPeople::GetTypeName() { return "EFFECT_ADJUST_CITY_HOUSING_FROM_GREAT_PEOPLE"; }
 
@@ -1035,10 +1007,6 @@ void AdjustCityHousingFromGreatPeople::Construct() {
     */
     ::xp2::unimplemented(0x2474800);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x2347090
 const char* AdjustCityHousingFromGreatWorks::GetTypeName() { return "EFFECT_ADJUST_CITY_HOUSING_FROM_GREAT_WORKS"; }
@@ -1061,10 +1029,6 @@ void AdjustCityHousingFromGreatWorks::Construct() {
     ::xp2::unimplemented(0x2474d60);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x23a2f10
 const char* AdjustCityHousingPerDistrict::GetTypeName() { return "EFFECT_ADJUST_CITY_HOUSING_PER_DISTRICT"; }
 
@@ -1085,10 +1049,6 @@ void AdjustCityHousingPerDistrict::Construct() {
     */
     ::xp2::unimplemented(0x257a250);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23cf0e0
 const char* AdjustCityPopulationCreateUnit::GetTypeName() { return "EFFECT_ADJUST_CITY_POPULATION_UNIT_CREATED"; }
@@ -1111,10 +1071,6 @@ void AdjustCityPopulationCreateUnit::Construct() {
     ::xp2::unimplemented(0x25ec520);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x23cf2a0
 const char* AdjustCityRequiredPower::GetTypeName() { return "EFFECT_ADJUST_CITY_REQUIRED_POWER"; }
 
@@ -1135,10 +1091,6 @@ void AdjustCityRequiredPower::Construct() {
     */
     ::xp2::unimplemented(0x25ed500);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23a3a80
 const char* AdjustCitySettlerConsumePop::GetTypeName() { return "EFFECT_ADJUST_CITY_SETTLER_CONSUME_POP"; }
@@ -1161,10 +1113,6 @@ void AdjustCitySettlerConsumePop::Construct() {
     ::xp2::unimplemented(0x257e310);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x234a1a0
 const char* AdjustDistrictAmenity::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_AMENITY"; }
 
@@ -1185,10 +1133,6 @@ void AdjustDistrictAmenity::Construct() {
     */
     ::xp2::unimplemented(0x24813b0);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x234a3c0
 const char* AdjustDistrictExtraEntertainment::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_ENTERTAINMENT"; }
@@ -1211,10 +1155,6 @@ void AdjustDistrictExtraEntertainment::Construct() {
     ::xp2::unimplemented(0x2481e70);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x234a4a0
 const char* AdjustDistrictExtraRegionalEntertainment::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_ENTERTAINMENT"; }
 
@@ -1235,10 +1175,6 @@ void AdjustDistrictExtraRegionalEntertainment::Construct() {
     */
     ::xp2::unimplemented(0x24823d0);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x234a580
 const char* AdjustDistrictExtraRegionalRange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_RANGE"; }
@@ -1261,10 +1197,6 @@ void AdjustDistrictExtraRegionalRange::Construct() {
     ::xp2::unimplemented(0x2482930);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x234a780
 const char* AdjustDistrictHousing::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_HOUSING"; }
 
@@ -1285,10 +1217,6 @@ void AdjustDistrictHousing::Construct() {
     */
     ::xp2::unimplemented(0x24833f0);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23a5040
 const char* AdjustExtraStartingPopulationOffHomeContinent::GetTypeName() { return "EFFECT_ADJUST_EXTRA_STARTING_POPULATION_OFF_HOME_CONTINENT"; }
@@ -1311,10 +1239,6 @@ void AdjustExtraStartingPopulationOffHomeContinent::Construct() {
     ::xp2::unimplemented(0x2582f70);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x23a5420
 const char* AdjustImprovementAmenity::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_AMENITY"; }
 
@@ -1335,10 +1259,6 @@ void AdjustImprovementAmenity::Construct() {
     */
     ::xp2::unimplemented(0x2583a70);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x234d730
 const char* AdjustImprovementHousing::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_HOUSING"; }
@@ -1361,10 +1281,6 @@ void AdjustImprovementHousing::Construct() {
     ::xp2::unimplemented(0x2490620);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x23d1dc0
 const char* AdjustModifiedFreePowerInCity::GetTypeName() { return "EFFECT_ADJUST_MODIFIED_FREE_POWER_IN_CITY"; }
 
@@ -1385,10 +1301,6 @@ void AdjustModifiedFreePowerInCity::Construct() {
     */
     ::xp2::unimplemented(0x25f83f0);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23d21a0
 const char* AdjustNaturalWonderAmenity::GetTypeName() { return "EFFECT_ADJUST_NATURAL_WONDER_AMENITY"; }
@@ -1411,10 +1323,6 @@ void AdjustNaturalWonderAmenity::Construct() {
     ::xp2::unimplemented(0x25f8eb0);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x234dd30
 const char* AdjustNoFreshWaterHousing::GetTypeName() { return "EFFECT_ADJUST_NO_FRESH_WATER_HOUSING"; }
 
@@ -1435,10 +1343,6 @@ void AdjustNoFreshWaterHousing::Construct() {
     */
     ::xp2::unimplemented(0x2491be0);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x2353320
 const char* AdjustPolicyAmenity::GetTypeName() { return "EFFECT_ADJUST_POLICY_AMENITY"; }
@@ -1461,10 +1365,6 @@ void AdjustPolicyAmenity::Construct() {
     ::xp2::unimplemented(0x24a7960);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x2353400
 const char* AdjustPolicyHousing::GetTypeName() { return "EFFECT_ADJUST_POLICY_HOUSING"; }
 
@@ -1486,10 +1386,6 @@ void AdjustPolicyHousing::Construct() {
     ::xp2::unimplemented(0x24a7ec0);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x23d60f0
 const char* AdjustPopulationAfterConquest::GetTypeName() { return "EFFECT_ADJUST_POPULATION_AFTER_CONQUEST"; }
 
@@ -1510,10 +1406,6 @@ void AdjustPopulationAfterConquest::Construct() {
     */
     ::xp2::unimplemented(0x2609200);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23534e0
 const char* AdjustPopulationFromPlot::GetTypeName() { return "EFFECT_ADJUST_POPULATION_FROM_PLOT"; }
@@ -1538,10 +1430,6 @@ void AdjustPopulationFromPlot::Construct() {
     ::xp2::unimplemented(0x24a8420);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x23d64f0
 const char* AdjustReligionAmenitiesForMinimumFollowers::GetTypeName() { return "EFFECT_ADJUST_RELIGION_AMENITIES_FOR_MINIMUM_FOLLOWERS"; }
 
@@ -1562,10 +1450,6 @@ void AdjustReligionAmenitiesForMinimumFollowers::Construct() {
     */
     ::xp2::unimplemented(0x260a780);
 }
-
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
 
 // Linux XP2 RVA 0x23a8f30
 const char* AdjustTraitAmenity::GetTypeName() { return "EFFECT_ADJUST_TRAIT_AMENITY"; }
@@ -1588,10 +1472,6 @@ void AdjustTraitAmenity::Construct() {
     ::xp2::unimplemented(0x2593840);
 }
 
-} // namespace c6::growth_effects
-
-namespace c6::growth_effects {
-
 // Linux XP2 RVA 0x235c620
 const char* AdjustWaterHousing::GetTypeName() { return "EFFECT_ADJUST_WATER_HOUSING"; }
 
@@ -1613,4 +1493,4 @@ void AdjustWaterHousing::Construct() {
     ::xp2::unimplemented(0x24cd100);
 }
 
-} // namespace c6::growth_effects
+} // namespace GameEffects::Effects

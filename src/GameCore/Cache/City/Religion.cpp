@@ -10,15 +10,15 @@ Religion::Religion(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkPa
 
 // Linux XP2 RVA 0x271f680
 void Religion::Initialize(const GameCore::City::Religion * pkCityReligion, bool,
-    const c6::world::Religion& world, const c6::religion::GameReligion& game,
-    std::span<const c6::diplomacy::PlayerDiplomacy> players, const c6::deals::Treaties* treaties) {
+    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
+    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
     Fill(pkCityReligion, m_kValues, world, game, players, treaties);
 }
 
 // Linux XP2 RVA 0x271f690
 void Religion::Fill(const GameCore::City::Religion * pkCityReligion, GameCore::Cache::City::Religion::Values & kValues,
-    const c6::world::Religion& world, const c6::religion::GameReligion& game,
-    std::span<const c6::diplomacy::PlayerDiplomacy> players, const c6::deals::Treaties* treaties) {
+    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
+    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
     auto& v = kValues.m_kVariants;
     v.m_eMajorityReligion = ReligionTypes(pkCityReligion->GetMajorityReligion());
     v.m_eActivePantheon = BeliefTypes(pkCityReligion->GetActivePantheon(world));
@@ -39,16 +39,16 @@ void Religion::Fill(const GameCore::City::Religion * pkCityReligion, GameCore::C
 
 // Linux XP2 RVA 0x271f860
 void Religion::Update(const GameCore::City::Religion * pkCityReligion, bool, bool bSyncCheck,
-    const c6::world::Religion& world, const c6::religion::GameReligion& game,
-    std::span<const c6::diplomacy::PlayerDiplomacy> players, const c6::deals::Treaties* treaties) {
+    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
+    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
     if (bSyncCheck) Check(pkCityReligion, m_kValues, world, game, players, treaties);
     Fill(pkCityReligion, m_kValues, world, game, players, treaties);
 }
 
 // Linux XP2 RVA 0x271f890
 void Religion::Check(const GameCore::City::Religion * pkCityReligion, const GameCore::Cache::City::Religion::Values &,
-    const c6::world::Religion& world, const c6::religion::GameReligion& game,
-    std::span<const c6::diplomacy::PlayerDiplomacy> players, const c6::deals::Treaties* treaties) {
+    const Simulation::World::Religion& world, const GameCore::Game::Religion& game,
+    std::span<const GameCore::Player::Diplomacy> players, const Simulation::Deals::Treaties* treaties) {
     Values scratch;
     Fill(pkCityReligion, scratch, world, game, players, treaties);
 }
@@ -80,12 +80,12 @@ void Religion::GetReligionsInCity(Religion::ReligionInCityVector & kReligionsInC
 }
 
 // Linux XP2 RVA 0x271f940
-c6::FixedPointT<8> Religion::GetPressureFromCity() const {
+FixedPointT<8> Religion::GetPressureFromCity() const {
     return m_kValues.m_kVariants.m_xPressureFromCity;
 }
 
 // Linux XP2 RVA 0x271f960
-c6::FixedPointT<8> Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eReligion) const {
+FixedPointT<8> Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eReligion) const {
     unsigned total = 0;
     for (const auto& row : m_kValues.m_vkReligiousPressureSources)
         if (row.eReligionType == eReligion) total += row.xReligiousPressureTotal.raw;
@@ -93,7 +93,7 @@ c6::FixedPointT<8> Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eRel
 }
 
 // Linux XP2 RVA 0x271f9d0
-c6::FixedPointT<8> Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const {
+FixedPointT<8> Religion::GetAdjacentCityReligiousPressure(GameCore::ReligionTypes eReligion, const GameCore::Player::ComponentID & kSourceCityID) const {
     unsigned total = 0;
     for (const auto& row : m_kValues.m_vkReligiousPressureSources)
         if (row.kCityID == kSourceCityID && row.eReligionType == eReligion) total += row.xReligiousPressureTotal.raw;

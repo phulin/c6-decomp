@@ -9,15 +9,15 @@
 
 #include <algorithm>
 
-namespace c6::history {
+namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e5580
 bool CombatOccurredMomentDispatcher::Initialize() {
     const auto& grants = manager.cities.terrain.builder.game.grants;
-    const auto find = [](const auto& rows, const char* name) -> Id {
-        const auto hash = initialization::MakeHash(name);
+    const auto find = [](const auto& rows, const char* name) -> Simulation::History::Id {
+        const auto hash = GameCore::Utilities::MakeHash(name);
         const auto it = std::ranges::find_if(rows, [hash](const auto& row) { return row.hash == hash; });
-        return it == rows.end() ? -1 : Id(it - rows.begin());
+        return it == rows.end() ? -1 : Simulation::History::Id(it - rows.begin());
     };
     general.unit = find(grants.types, "UNIT_GREAT_GENERAL");
     admiral.unit = find(grants.types, "UNIT_GREAT_ADMIRAL");
@@ -28,55 +28,55 @@ bool CombatOccurredMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
         manager.dispatcher_listeners.push_back(game.GetSignals().combat_occurred.Subscribe(
-            [dispatcher = *this](const ranged_operations::Results& results) {
+            [dispatcher = *this](const GameCore::Combat::Results& results) {
                 dispatcher.OnSignal(results);
             }));
     return true;
 }
 
 // Linux XP2 RVA 0x29e92b0
-void CombatOccurredMomentDispatcher::OnSignal(const ranged_operations::Results& results) const {
-    using ranged_operations::Slot;
-    const auto* attack = results.GetCombatMember(Slot::attacker);
-    const auto* defense = results.GetCombatMember(Slot::defender);
+void CombatOccurredMomentDispatcher::OnSignal(const GameCore::Combat::Results& results) const {
+    using Simulation::RangedOperations::Slot;
+    const auto* attack = results.GetCombatMember(Simulation::RangedOperations::Slot::attacker);
+    const auto* defense = results.GetCombatMember(Simulation::RangedOperations::Slot::defender);
     if (!attack || !defense) return;
     const auto& game = manager.eras.game;
-    const Id opponent = defense->GetPlayer();
-    if (Hash(opponent) >= game.player_to_index.size() || game.GetPlayerToIndex()[opponent] == -1) return;
+    const Simulation::History::Id opponent = defense->GetPlayer();
+    if (Simulation::History::Hash(opponent) >= game.player_to_index.size() || game.GetPlayerToIndex()[opponent] == -1) return;
     // The native signal also requires both live player objects.
-    if (Hash(attack->GetPlayer()) >= game.player_to_index.size()) return;
+    if (Simulation::History::Hash(attack->GetPlayer()) >= game.player_to_index.size()) return;
     const auto* first = game.GetPlayer(attack->GetPlayer());
     const auto* second = game.GetPlayer(opponent);
     if (!first || !second) return;
 
-    const auto* a = results.GetUnit(Slot::attacker);
-    const auto* d = results.GetUnit(Slot::defender);
+    const auto* a = results.GetUnit(Simulation::RangedOperations::Slot::attacker);
+    const auto* d = results.GetUnit(Simulation::RangedOperations::Slot::defender);
     if (a && d && defense->GetFinalDamageTo() >= 100) {
-        const Id source = melee_operations::GetMilitaryFormation(*a);
-        const Id target = melee_operations::GetMilitaryFormation(*d);
-        Hash award = UINT32_MAX;
+        const Simulation::History::Id source = Simulation::MeleeOperations::GetMilitaryFormation(*a);
+        const Simulation::History::Id target = Simulation::MeleeOperations::GetMilitaryFormation(*d);
+        Simulation::History::Hash award = UINT32_MAX;
         if (source != -1 && target != -1 &&
             ((source == 0 && target != 0) || (source == 1 && target == 2)))
             award = 0xa70fb69d;
-        if (Id(Hash(a->xp.state.GetLevel()) + 2u) <= d->xp.state.GetLevel())
+        if (Simulation::History::Id(Simulation::History::Hash(a->xp.state.GetLevel()) + 2u) <= d->xp.state.GetLevel())
             award = 0xb4184046;
 
         const auto& unit = a->xp.state.unit;
-        const PlotCoord location = unit.GetLocation();
-        const Id owner = unit.GetOwner();
-        const Id other = d->xp.state.unit.GetOwner();
-        constexpr Hash individual = 0xe6d72764;
-        Id person = -1;
+        const Simulation::PlotCoord location = unit.GetLocation();
+        const Simulation::History::Id owner = unit.GetOwner();
+        const Simulation::History::Id other = d->xp.state.unit.GetOwner();
+        constexpr Simulation::History::Hash individual = 0xe6d72764;
+        Simulation::History::Id person = -1;
         if (game.map && location.IsValid()) {
             const auto& players = manager.cities.terrain.builder.game.grants.players;
-            const auto scan = [&](Support support, Hash type) {
+            const auto scan = [&](Support support, Simulation::History::Hash type) {
                 const auto player = players.find(owner);
-                Id nearest = 3;
+                Simulation::History::Id nearest = 3;
                 if (player != players.end()) {
                     for (const auto& [id, candidate] : player->second.GetList()) {
                         if (candidate.GetType() != support.unit || !candidate.GetLocation().IsValid()) continue;
-                        const Id distance = game.map->GetPlotDistance(location, candidate.GetLocation());
-                        const Id value = great_people::GreatActivation::GetIndividual(candidate);
+                        const Simulation::History::Id distance = game.map->GetPlotDistance(location, candidate.GetLocation());
+                        const Simulation::History::Id value = Simulation::GreatPeople::GreatActivation::GetIndividual(candidate);
                         if (distance < nearest && !HasMomentWithData(type, individual, value, owner)) {
                             nearest = distance;
                             person = value;
@@ -94,7 +94,7 @@ void CombatOccurredMomentDispatcher::OnSignal(const ranged_operations::Results& 
         if (award != UINT32_MAX) {
             Moment moment(award, owner, location);
             moment.SetExtraData(0xa136e882, unit.GetType());
-            moment.SetExtraData(other_player, other);
+            moment.SetExtraData(Simulation::History::other_player, other);
             if (person != -1) moment.SetExtraData(individual, person);
             HandleMoment(moment);
         }
@@ -106,15 +106,11 @@ void CombatOccurredMomentDispatcher::OnSignal(const ranged_operations::Results& 
     const bool at_sea = rules.plots.at(plot->index).IsWater(rules.defs) &&
         (defense->GetFinalDamageTo() >= 100 || attack->GetFinalDamageTo() >= 100);
     Moment moment(at_sea ? 0x4f0a785e : 0xba979044, first->GetID(), results.GetLocation());
-    moment.SetExtraData(player_era, first->GetEra());
-    moment.SetExtraData(other_player, second->GetID());
+    moment.SetExtraData(Simulation::History::player_era, first->GetEra());
+    moment.SetExtraData(Simulation::History::other_player, second->GetID());
     moment.SetExtraData(0x569de29b, second->GetEra());
     HandleMoment(moment);
 }
-
-} // namespace c6::history
-
-namespace c6::history {
 
 // XP2 pending 0x29ed6b0
 void CombatOccurredMomentDispatcher::Destruct() {
@@ -144,4 +140,4 @@ void CombatOccurredMomentDispatcher::Construct() {
     ::xp2::unimplemented(0x29f1050);
 }
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

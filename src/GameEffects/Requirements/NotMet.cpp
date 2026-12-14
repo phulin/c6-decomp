@@ -13,8 +13,8 @@ void NotMet::GetTypeInfo(GameEffects::TypeInfo& info) {
 }
 
 // Linux XP2 RVA 0x233aad0
-bool NotMet::OnInitialize(const c6::requirements::Parameters&) {
-    SetState(c6::requirements::NotMet);
+bool NotMet::OnInitialize(const Simulation::Requirements::Parameters&) {
+    SetState(GameEffects::RequirementState::NotMet);
     return true;
 }
 

@@ -20,15 +20,15 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 void test_allowance() {
-    identity::Context context;
-    heroes::Manager m{context};
+    Identity::Context context;
+    GameCore::Game::HeroesManager m{context};
     check(!m.IsActive() && !m.IsAllowedToUse(1), "capability disabled");
     m.enabled = true;
     check(m.IsActive() && m.IsAllowedToUse(1), "no local player");
@@ -43,24 +43,24 @@ void test_allowance() {
 }
 
 void test_hero() {
-    Map map{44, 26, true, false};
+    GameCore::Map::IInstance map{44, 26, true, false};
     City local{3, 0}, foreign{3, 0}, capital{3, 0};
-    identity::CulturalIdentity a{local, 0, {2, 12}, 0}, b{foreign, 1, {43, 12}, 1},
+    GameCore::City::CulturalIdentity a{local, 0, {2, 12}, 0}, b{foreign, 1, {43, 12}, 1},
                                c{capital, 1, {1, 12}, 1};
-    identity::Player owners[]{{.id=1}, {.id=0}};
-    const identity::CulturalIdentity* cities[]{&a, &b, &c};
-    identity::Context ctx{.map=&map, .alive=owners, .cities=cities};
-    heroes::Manager m{ctx};
+    GameCore::Player::CulturalIdentity owners[]{{.id=1}, {.id=0}};
+    const GameCore::City::CulturalIdentity* cities[]{&a, &b, &c};
+    Identity::Context ctx{.map=&map, .alive=owners, .cities=cities};
+    GameCore::Game::HeroesManager m{ctx};
     m.enabled = true;
     m.cities = {{0, {&a}}, {1, {&b, &c}}};
-    movement::Unit unit{};
-    combat::MeleeUnit health{};
-    skip_turn::Operations operations{};
+    Simulation::Movement::Unit unit{};
+    Combat::MeleeUnit health{};
+    SkipTurn::Operations operations{};
     TurnUnit state{unit, health, operations};
     state.location = {0, 12};
     state.hero_class = 3;
-    heroes::Hero hero{&state, m};
-    heroes::Hero{nullptr, m}.DoEndTurn();
+    Heroes::Hero hero{&state, m};
+    Heroes::Hero{nullptr, m}.DoEndTurn();
     check(hero.GetClass() == 3 && !hero.GetClassDefinition() &&
           !m.CalculateLoyaltyChangePerTurn(a, nullptr), "absent parent or definition");
     m.classes[3] = {1, -3};
@@ -106,17 +106,17 @@ void test_hero() {
           health.combat_modifier == 6 && state.ranged_modifier == -1 &&
           operations.fortify_turns == 2, "clamp, ranged change and fortification");
 }
-struct Fixture : test::ConstructionFixture {
-    city_transfer::World transfer{cities};
-    heroes::Manager m{transfer.pressure};
-    player_effects::Grants projects{game.players[0]}, other_projects{game.players[1]};
-    congress::Player congress{};
-    std::array<stats::UnitDefinition, 4> definitions{};
-    stats::Stats stats{grants.State(0).treasury, congress, {}, {}, definitions};
-    stats::Stats other_stats{grants.State(1).treasury, congress, {}, {}, definitions};
-    heroes::Player& owner = m.players.try_emplace(0, m, 0, projects, stats).first->second;
-    heroes::Player& other_player = m.players.try_emplace(1, m, 1, other_projects, other_stats).first->second;
-    found_city::Record& rival = cities.players[1].cities.try_emplace(45, WorkerCityID{1, 45},
+struct Fixture : Test::ConstructionFixture {
+    CityTransfer::World transfer{cities};
+    GameCore::Game::HeroesManager m{transfer.pressure};
+    PlayerEffects::Grants projects{game.players[0]}, other_projects{game.players[1]};
+    GameCore::Player::Congress congress{};
+    std::array<Stats::UnitDefinition, 4> definitions{};
+    GameCore::Player::Stats stats{grants.State(0).treasury, congress, {}, {}, definitions};
+    GameCore::Player::Stats other_stats{grants.State(1).treasury, congress, {}, {}, definitions};
+    GameCore::Player::Heroes& owner = m.players.try_emplace(0, m, 0, projects, stats).first->second;
+    GameCore::Player::Heroes& other_player = m.players.try_emplace(1, m, 1, other_projects, other_stats).first->second;
+    GameCore::City::Instance& rival = cities.players[1].cities.try_emplace(45, WorkerCityID{1, 45},
         grants.State(1).religion).first->second;
     PlayerUnitProduction costs;
     std::array<TrainingDefinition, 4> units{};
@@ -125,8 +125,8 @@ struct Fixture : test::ConstructionFixture {
     std::array<BuildingDefinition, 2> buildings{};
     BuildingProduction production{buildings};
     PlayerBuildingProduction replacements{};
-    relics::Rules slots{};
-    relics::Culture works{gameplay, slots};
+    Relics::Rules slots{};
+    Relics::Culture works{gameplay, slots};
 
     Fixture() {
         config.eras = {{100, 3}, {101, 0}, {102, 2}, {103, 2}};
@@ -134,15 +134,15 @@ struct Fixture : test::ConstructionFixture {
         game.lists.minors = {2};
         for (int id : game.lists.majors) {
             game.players[id].id = id;
-            config.slots[id] = {3, 1, 2, initialization::major};
+            config.slots[id] = {3, 1, 2, Initialization::major};
             processor.players[id].valid = true;
             game.players[id].allowed_projects.resize(5);
             game.players[id].encountered_units.resize(4);
         }
         game.players[0].city_order = {42};
         game.players[1].city_order = {45};
-        projects.city = [&](Id id) -> CityBuildQueue& { return cities.players.at(0).cities.at(id).queue; };
-        other_projects.city = [&](Id id) -> CityBuildQueue& { return cities.players.at(1).cities.at(id).queue; };
+        projects.city = [&](Id id) -> GameCore::City::BuildQueue& { return cities.players.at(0).cities.at(id).queue; };
+        other_projects.city = [&](Id id) -> GameCore::City::BuildQueue& { return cities.players.at(1).cities.at(id).queue; };
         game.grants = &grants;
         processor.turn = 17;
         m.enabled = true;
@@ -164,7 +164,7 @@ struct Fixture : test::ConstructionFixture {
             units[i].hero_class = i;
             m.classes[i] = {.unit=i, .project=i};
         }
-        grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{}; };
+        grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
         city.gold.unit_faith.resize(4);
         rival.gold.unit_faith.resize(4);
         city.buildings.entries.resize(2);
@@ -194,11 +194,11 @@ struct Fixture : test::ConstructionFixture {
 
 void test_construction() {
     Fixture f;
-    auto manager = heroes::Manager::CreateComponent(f.transfer.pressure);
+    auto manager = GameCore::Game::HeroesManager::CreateComponent(f.transfer.pressure);
     check(manager->world == nullptr && manager->archive_id == UINT32_MAX &&
           manager->handles.empty() && manager->claimants.empty() && manager->valid.empty() &&
           manager->low_lifespan_threshold == 10 &&
-          manager->goody_hut == initialization::MakeHash("IMPROVEMENT_GOODY_HUT"),
+          manager->goody_hut == GameCore::Utilities::MakeHash("IMPROVEMENT_GOODY_HUT"),
           "constructor precedes rule-dependent reset");
     auto& p = manager->players.try_emplace(0, *manager, 0, f.projects, f.stats).first->second;
     check(&p.grants.player == &f.game.players[0] && p.discovery_project == -1 &&
@@ -216,14 +216,14 @@ void test_construction() {
     manager.reset();
     check(!f.grants.hero_manager && !f.gameplay.calls, "unbound before deletion");
 
-    heroes::RosterHero child;
+    GameCore::Unit::Hero child;
     check(!child.GetUnit() && !child.IsHero() &&
-          child.GetOriginCityID() == NotificationTarget{-1,2,UINT32_MAX}, "unbound unit hero");
+          child.GetOriginCityID() == GameCore::Player::ComponentID{-1,2,UINT32_MAX}, "unbound unit hero");
     auto& unit = *f.grants.State(0).CreateAt(3);
     child.Initialize(unit);
     child.Set(2, f.m);
     child.SetOriginCityID(f.city.GetComponentID());
-    const heroes::RosterHero copy(child);
+    const GameCore::Unit::Hero copy(child);
     child.Reset();
     check(copy.GetUnit() == &unit && copy.GetClass() == 2 && copy.IsHero() &&
           copy.GetOriginCityID() == f.city.GetComponentID() && !child.IsHero() &&
@@ -235,11 +235,11 @@ void test_event_listeners() {
     auto& m = f.m;
     auto& signals = f.game.GetSignals();
     auto& unit = *f.grants.State(1).CreateAt(2);
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.builder, sight};
-    archaeology::World archaeology{harvest, f.works, 7};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Game::Archaeology archaeology{harvest, f.works, 7};
     m.archaeology = &archaeology;
-    archaeology::GreatWorks works;
+    Archaeology::GreatWorks works;
     archaeology.work_definitions = &works;
     f.works.objects.emplace().hero = 9;
     GameCore::Definition::GreatWorkObjectType object;
@@ -262,7 +262,7 @@ void test_event_listeners() {
     check(logged == std::vector<int>{-1, 1}, "unknown hero logs sentinel, first match wins");
 
     auto& owner = f.grants.State(0);
-    religion::FaithInputs inputs{f.faith};
+    Simulation::Religion::FaithInputs inputs{f.faith};
     CityPurchase purchase{f.queue, 42, owner.treasury, owner.religion, inputs, f};
     m.purchases[{0,42}] = &purchase;
     f.costs.entries[0].cost = 100;
@@ -316,8 +316,8 @@ void test_lifecycle() {
     p.Initialize(player);
     p.SubscribeToSignals();
     m.SubscribeToSignals();
-    check(m.archive_id == NotificationTarget{-1,90,0}.GetBits() &&
-          p.archive_id == NotificationTarget{0,91,0}.GetBits() && p.discovery_project == 4,
+    check(m.archive_id == GameCore::Player::ComponentID{-1,90,0}.GetBits() &&
+          p.archive_id == GameCore::Player::ComponentID{0,91,0}.GetBits() && p.discovery_project == 4,
           "component archive ownership and project resolution");
     s.player_initialized.Emit(&f.game.players[1]);
     check(p.order.empty(), "foreign initialization");
@@ -372,17 +372,17 @@ void test_influence() {
     Fixture f;
     auto& p = f.owner;
     auto& s = f.game.GetSignals();
-    diplomacy::DiplomaticRelations diplomacy{3};
-    influence::EnvoyOrders orders{diplomacy};
-    influence::PlayerInfluence influence;
-    dismissal_commands::Player levy;
-    orders.players.emplace(2, influence::EnvoyPlayer{influence, levy, influence::Kind::minor});
+    GameCore::Game::DiplomaticRelations diplomacy{3};
+    Influence::EnvoyOrders orders{diplomacy};
+    GameCore::Player::Influence influence;
+    DismissalCommands::Player levy;
+    orders.players.emplace(2, Influence::EnvoyPlayer{influence, levy, Influence::Kind::minor});
     s.envoys = &orders;
     f.game.players[2].id = 2;
     f.processor.players[2].valid = true;
     f.config.slots[0].SetAsHuman();
     p.order = {{1,0}, {2,0}, {3,0}, {0,0}};
-    std::vector<heroes::Source> sources;
+    std::vector<Heroes::Source> sources;
     f.m.discovered_report = [&](int, int, auto source) { sources.push_back(source); };
     s.gave_influence_token.Emit(0, 2, 0, -1, false);
     check(!f.gameplay.calls && p.InfluenceCityStateAttemptDiscoverHero(nullptr, true) == -1,
@@ -393,7 +393,7 @@ void test_influence() {
     levy.suzerain = 0;
     s.gave_influence_token.Emit(0, 2, 1, -1, false);
     check(p.suzerain_count[2] == 1 && p.influence_chance[2] == 10 && p.IsHeroDiscovered(1) &&
-          sources == std::vector<heroes::Source>{{4,2}} && f.gameplay.calls == 1,
+          sources == std::vector<Heroes::Source>{{4,2}} && f.gameplay.calls == 1,
           "first suzerain uses separate chance");
     check(p.InfluenceCityStateAttemptDiscoverHero(&f.game.players[2], true) == 2 &&
           p.influence_chance[2] == 10 && p.suzerain_count[2] == 2 && f.gameplay.calls == 1,
@@ -401,7 +401,7 @@ void test_influence() {
     f.m.influence_percent = 48;
     s.gave_influence_token.Emit(0, 2, 1, -1, false);
     check(p.suzerain_count[2] == 3 && p.influence_chance[2] == 0 && p.IsHeroDiscovered(3) &&
-          sources.back() == heroes::Source{3,2} && f.gameplay.calls == 2,
+          sources.back() == Heroes::Source{3,2} && f.gameplay.calls == 2,
           "equal roll succeeds and clears accumulated ordinary progress");
     f.config.slots[0].SetAsAI();
     s.gave_influence_token.Emit(0, 2, 1, -1, false);
@@ -457,16 +457,16 @@ void test_order() {
     check(!p.CouldClaimHeroNow(0), "missing project district");
     m.classes[0].district = -1;
     p.RebuildHeroDiscoveryOrder();
-    check(p.order == std::vector<heroes::Weight>{{1,101},{0,95},{2,0},{3,0}} &&
+    check(p.order == std::vector<Heroes::Weight>{{1,101},{0,95},{2,0},{3,0}} &&
           f.gameplay.calls == 2 && f.gameplay.seed == 2524885223u, "weights and ordered zero tail");
     m.ValidatePlayerHeroDiscoveryOrders(false);
-    check(f.gameplay.calls == 3 && f.other_player.order.front() == heroes::Weight{1,93},
+    check(f.gameplay.calls == 3 && f.other_player.order.front() == Heroes::Weight{1,93},
           "only missing order rebuilt");
     m.valid[2] = true;
     m.InitializePostLoad();
     check(!m.valid[2] && f.gameplay.calls == 3, "post-load refresh preserves populated orders");
     m.ValidatePlayerHeroDiscoveryOrders(true);
-    check(f.gameplay.calls == 6 && p.order.front() == heroes::Weight{0,109}, "forced in roster order");
+    check(f.gameplay.calls == 6 && p.order.front() == Heroes::Weight{0,109}, "forced in roster order");
     f.game.lists.minors.push_back(3);
     m.RebuildValidHeroClasses();
     check(m.IsHeroClassValid(2), "minor ratio refreshed");
@@ -505,8 +505,8 @@ void test_discovery() {
               "project and discovery precede signal");
         trace += 'S';
     };
-    m.discovered_report = [&](int, int, heroes::Source s) {
-        check(s == heroes::Source{7, -1}, "encounter source");
+    m.discovered_report = [&](int, int, Heroes::Source s) {
+        check(s == Heroes::Source{7, -1}, "encounter source");
         trace += 'R';
     };
     m.discovered_notice = [&](int, int, auto) { trace += 'N'; };
@@ -523,7 +523,7 @@ void test_discovery() {
     p.SetHeroDiscovered(1, true, {});
     m.classes[2].project = -1;
     p.SetHeroDiscovered(2, true, {});
-    check(p.order == std::vector<heroes::Weight>{{1,2}} && !p.IsHeroDiscovered(2),
+    check(p.order == std::vector<Heroes::Weight>{{1,2}} && !p.IsHeroDiscovered(2),
           "erase first before duplicate and missing-project exits");
     p.SetHeroDiscovered(1, false, {});
     check(!p.IsHeroDiscovered(1) && !f.projects.GetSpecialAllowedProject(1) &&
@@ -540,7 +540,7 @@ void test_rolls() {
     auto& p = f.owner;
     auto& m = f.m;
     p.order = {{1,0},{3,0},{2,0},{0,0}};
-    std::vector<heroes::Source> events;
+    std::vector<Heroes::Source> events;
     m.discovered_report = [&](int, int, auto source) { events.push_back(source); };
     f.processor.turn = 1;
     check(p.NewContinentAttemptDiscoverHero(4, true) == -1 && !f.gameplay.calls,
@@ -564,7 +564,7 @@ void test_rolls() {
     m.wonder_percent = 200;
     m.OnFindWonder(0, -1);
     m.OnFindWonder(0, 5);
-    check(events == std::vector<heroes::Source>{{2,-1},{2,-1},{5,7},{6,5}} &&
+    check(events == std::vector<Heroes::Source>{{2,-1},{2,-1},{5,7},{6,5}} &&
           f.gameplay.calls == 3 && f.gameplay.seed == 662824084 && p.order.empty(),
           "continent inclusive draw, certain wonder skips draw");
     p.order = {{1,0}};
@@ -579,8 +579,8 @@ void test_discovery_signals() {
     auto& m = f.m;
     f.owner.order = {{0, 0}, {1, 0}, {2, 0}, {3, 0}};
     m.continent_percent = m.wonder_percent = m.hut_percent = 100;
-    visibility::Manager sight{f.game};
-    visibility::Discovery rules{f.grants, f.yields, 2};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Visibility::Discovery rules{f.grants, f.yields, 2};
     sight.discovery = &rules;
     f.game.allocation = {0};
     sight.Initialize(16, 12, true, false);
@@ -591,7 +591,7 @@ void test_discovery_signals() {
     f.plot.feature = f.plot.continent = 1;
     std::vector<int> events;
     m.discovered_report = [&](int, int, auto source) { events.push_back(source.type); };
-    sight.ViewPlotContents(0, f.p->index, -1, true, visibility::State::visible, visibility::no_source);
+    sight.ViewPlotContents(0, f.p->index, -1, true, Visibility::State::visible, Visibility::no_source);
     auto& unit = *f.grants.State(0).CreateAt(2);
     unit.type = 3;
     unit.operations.location = f.p->location;
@@ -608,11 +608,11 @@ void test_discovery_signals() {
     unit.hero_class = -1;
     signals.unit_find_wonder.Emit(&unit, 1, f.p->location);
     check(f.grants.State(0).treasury.GetGoldBalance() == 22*256, "only a hero receives exploration gold");
-    village::GoodyHut hut{f.grants};
+    GameCore::Player::Goody_Hut hut{f.grants};
     hut.plots = &f.yields;
     hut.types = {{1, -1, {{1, 1}}}};
     hut.player_goodies.resize(1);
-    f.defs.improvements = {{1}, {initialization::MakeHash("IMPROVEMENT_GOODY_HUT")}};
+    f.defs.improvements = {{1}, {GameCore::Utilities::MakeHash("IMPROVEMENT_GOODY_HUT")}};
     f.plot.improvement = 0;
     m.OnUnitTriggerGoodyHut(&unit, 1, f.yields);
     f.plot.improvement = 1;
@@ -630,7 +630,7 @@ void test_claims() {
     p.RegisterClaimData(2);
     p.SetHeroLastAppearanceEra(2, 3);
     p.SetHeroLastAppearanceEra(0, 3);
-    check(p.claims == std::vector<heroes::Claim>{{2,1,17,3},{2,1,17,1}} &&
+    check(p.claims == std::vector<GameCore::Player::HeroClaimData>{{2,1,17,3},{2,1,17,1}} &&
           p.GetHeroLastAppearanceEra(2) == 3 && p.GetHeroLastAppearanceEra(0) == -1,
           "claim timestamp and first-match appearance");
     m.SetHeroClaimPlayer(-1, 0);
@@ -667,10 +667,10 @@ void test_claims() {
     f.other_player.SetHeroDiscovered(0, true, {});
     f.stats.constructed[0] = 3;
     m.track = [&](int turn, auto totals, auto heroes) {
-        check(turn == 17 && totals[0] == heroes::PlayerTotals{1,1,0,0} &&
-              totals[1] == heroes::PlayerTotals{0,1,1,2} &&
-              heroes[0] == heroes::HeroTotals{0,2,3,0} &&
-              heroes[1] == heroes::HeroTotals{1,0,0,-1}, "tracking aggregates");
+        check(turn == 17 && totals[0] == Heroes::PlayerTotals{1,1,0,0} &&
+              totals[1] == Heroes::PlayerTotals{0,1,1,2} &&
+              heroes[0] == Heroes::HeroTotals{0,2,3,0} &&
+              heroes[1] == Heroes::HeroTotals{1,0,0,-1}, "tracking aggregates");
     };
     m.DoTurn(17, f.game.lists.majors);
     check(!f.gameplay.calls, "world tracking consumes no random draw");
@@ -769,7 +769,7 @@ void test_rewards() {
     auto& m = f.m;
     auto& unit = *f.grants.State(0).CreateAt(2);
     unit.type = 0;
-    heroes::RosterHero hero{&unit};
+    GameCore::Unit::Hero hero{&unit};
     f.grants.types[0].action_charges = 3;
     check(m.GetHeroClassBaseCharges(0) == 3 && !m.GetHeroClassBaseCharges(-1), "base charges");
     hero.Set(0, m);
@@ -779,7 +779,7 @@ void test_rewards() {
     hero.Set(0, m);
     hero.SetOriginCityID({0,2,99});
     hero.SetOriginCityID({});
-    check(hero.GetOriginCityID() == NotificationTarget{0,2,99}, "invalid origin ignored");
+    check(hero.GetOriginCityID() == GameCore::Player::ComponentID{0,2,99}, "invalid origin ignored");
     unit.operations.location = f.city.GetLocation();
     check(!m.TryPlaceHeroEpic({}, 0), "missing parent");
     m.classes[0].epic = 0;
@@ -789,14 +789,14 @@ void test_rewards() {
     auto& slots = f.transfer.GreatWorks(f.city);
     slots.ChangeExtraGreatWorkSlots(1,8,2,f.slots);
     check(m.TryPlaceHeroEpic(hero, 0) && slots.GetGreatWorkInSlot(1,0) == 0, "fallback city");
-    visibility::Manager sight{f.game};
-    harvest::World harvest{f.builder, sight};
-    archaeology::World archaeology{harvest, f.works, 7};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Game::Archaeology archaeology{harvest, f.works, 7};
     m.archaeology = &archaeology;
     unit.archaeology.SetGreatWorkIndex(0);
     CityTraining::SetHomeCityID(unit, 42);
     int reports = 0;
-    f.works.report = [&](relics::Report r) {
+    f.works.report = [&](Relics::Report r) {
         check(r.unit == unit.id && r.work == 0 && slots.GetGreatWorkInSlot(1,1) == 0, "artifact actor after slot");
         ++reports;
     };
@@ -807,10 +807,10 @@ void test_rewards() {
     f.game.allocation = {0};
     f.game.lists.alive = {0};
     sight.Initialize(16, 12, true, false);
-    f.defs.resources = {{initialization::MakeHash("RESOURCE_ANTIQUITY_SITE"), plot_yield::artifact_class, "artifact"}};
+    f.defs.resources = {{GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE"), PlotYield::artifact_class, "artifact"}};
     harvest.resource_count = harvest.land_resource_count = {0};
     for (auto& tile : f.yields.plots) tile.impassable = true;
-    world::EventChoices choices;
+    World::EventChoices choices;
     m.ConsiderAntiquitySite(choices, unit.operations.location, *f.p);
     f.plot.impassable = false;
     m.ConsiderAntiquitySite(choices, unit.operations.location, *f.p);

@@ -1,9 +1,9 @@
 #include "GameCore/Unit/Trade.hpp"
 
-namespace c6::trade {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c3e040
-void Unit::Destruct() {
+void Trade::Destruct() {
     /* XP2 assembly
     0x2c3e040: jmp    1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
     */
@@ -11,7 +11,7 @@ void Unit::Destruct() {
 }
 
 // XP2 pending 0x2c48860
-AutoVariableString Unit::toString() const {
+AutoVariableString Trade::toString() const {
     /* XP2 assembly
     0x2c48860: push   rbp
     0x2c48861: push   r15
@@ -62,4 +62,4 @@ AutoVariableString Unit::toString() const {
     ::xp2::unimplemented(0x2c48860);
 }
 
-} // namespace c6::trade
+} // namespace GameCore::Unit

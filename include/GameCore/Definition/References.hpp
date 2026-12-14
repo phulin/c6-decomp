@@ -7,18 +7,27 @@
 #include <string>
 #include <vector>
 
-namespace c6::civics { struct Civic; }
-namespace c6::plot_yield { struct Feature; }
-namespace c6::influence { struct Government; }
-namespace c6::governors { struct Definition; }
-namespace c6 { struct ProjectAmenities; }
-namespace c6::plot_yield { struct Resource; }
-namespace c6::builder { struct Route; }
-namespace c6::victory { struct TieBreaker; }
-namespace c6::research { struct Technology; }
-namespace c6::plot_yield { struct Terrain; }
-
 namespace GameCore::Definition {
+
+struct Civic;
+
+struct Feature;
+
+struct Government;
+
+struct Governor;
+
+struct Project;
+
+struct Resource;
+
+struct Route;
+
+struct ScoringLineItem;
+
+struct Technology;
+
+struct Terrain;
 
 class Adjacency_YieldChange;
 class Adjacent_AppealYieldChange;
@@ -36,7 +45,7 @@ class Building_CitizenYieldChange;
 class Building_GreatWork;
 class Building_YieldChange;
 class Building_YieldDistrictCopy;
-using Civic = c6::civics::Civic;
+using Civic = GameCore::Definition::Civic;
 class Civilization;
 class CivilizationCitizenName;
 class CommemorationType;
@@ -52,12 +61,12 @@ class EmergencyReward;
 class Era;
 class ExcludedDistrict;
 class ExcludedGreatPersonClass;
-using Feature = c6::plot_yield::Feature;
+using Feature = GameCore::Definition::Feature;
 class GameSpeed_Duration;
 class GoodyHutSubType;
-using Government = c6::influence::Government;
+using Government = GameCore::Definition::Government;
 class GovernmentSlot;
-using Governor = c6::governors::Definition;
+using Governor = GameCore::Definition::Governor;
 class GovernorPromotion;
 class GreatPersonClass;
 class GreatPersonIndividual;
@@ -85,7 +94,7 @@ class NamedRiver;
 class NamedSea;
 class NamedVolcano;
 class Policy;
-using Project = c6::ProjectAmenities;
+using Project = GameCore::Definition::Project;
 class PseudoYield;
 class RandomAgenda;
 class RandomEvent;
@@ -94,16 +103,16 @@ class RandomEvent_Frequency;
 class RandomEvent_PillagedImprovement;
 class RandomEvent_Terrain;
 class RandomEvent_Yield;
-using Resource = c6::plot_yield::Resource;
-using Route = c6::builder::Route;
-using ScoringLineItem = c6::victory::TieBreaker;
+using Resource = GameCore::Definition::Resource;
+using Route = GameCore::Definition::Route;
+using ScoringLineItem = GameCore::Definition::ScoringLineItem;
 class StartingBoostedCivic;
 class StartingBoostedTechnology;
 class StartingBuilding;
 class StartingCivic;
 class StartingGovernment;
-using Technology = c6::research::Technology;
-using Terrain = c6::plot_yield::Terrain;
+using Technology = GameCore::Definition::Technology;
+using Terrain = GameCore::Definition::Terrain;
 class Trait;
 class Unit;
 class UnitCapture;

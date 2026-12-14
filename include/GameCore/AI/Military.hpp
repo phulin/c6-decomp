@@ -9,7 +9,7 @@
 #include <EASTL/fixed_vector.h>
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include <deque>
 #include <map>
 #include <vector>
@@ -18,7 +18,7 @@ namespace GameCore::AI {
 
 // Keep operations stable across insertions and visit live slots in index order.
 class ActiveOperations {
-    using Slots = c6::RecycledIDContainer<Operation::Operation>;
+    using Slots = RecycledIDContainer<Operation::Operation>;
     friend class Military;
     std::map<unsigned, Operation::Operation> rows;
     std::deque<unsigned> free_slots;
@@ -34,7 +34,7 @@ public:
 };
 
 class Military {
-    friend struct c6::BarbarianManager;
+    friend struct GameCore::Barbarian::Manager;
 public:
     bool CanConstructUnits() const;
     // XP2 declaration 0x1fe4a80
@@ -48,7 +48,7 @@ public:
     const ActiveOperations& GetAllOperations() const;
     // XP2 declaration 0x210f9d0
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetScoutUses();
-    std::vector<c6::FixedPointT<8>> & GetScoutUses();
+    std::vector<FixedPointT<8>> & GetScoutUses();
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetAllowedOperationTypes();
     std::vector<int> & GetAllowedOperationTypes();
     // XP2 declaration 0x2127f10
@@ -63,13 +63,13 @@ public:
     void bind(Player::Instance& owner);
     // Supplied definitions must outlive their evaluators.
     Operation::OperationEvaluator& addEvaluator(const Operation::OperationDef&, PlayerTypes enemy = PlayerTypes{-1});
-    const c6::FAutoArchive& archive() const { return m_syncArchive; }
+    const FAutoArchive& archive() const { return m_syncArchive; }
     ~Military();
     Operation::Operation& install(unsigned id, Player::Instance& owner);
     // XP2 declaration 0x2147700
     void Initialize(GameCore::Player::Instance * player);
     void Uninitialize();
-    GameCore::AI::Operation::Operation * StartMilitaryOperation(unsigned int opHash, c6::PlotCoord target, bool allowInvalidStart);
+    GameCore::AI::Operation::Operation * StartMilitaryOperation(unsigned int opHash, Simulation::PlotCoord target, bool allowInvalidStart);
     // XP2 declaration 0x2147d40
     GameCore::AI::Operation::Operation * StartMilitaryOperation(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
     // XP2 declaration 0x2147e70
@@ -85,7 +85,7 @@ public:
     // XP2 declaration 0x2148600
     void EndNonwarOperations();
     void EndOperation(unsigned id);
-    c6::FixedPointT<8> GetOperationAdvantage(c6::FixedPointT<8> multiplier, const GameCore::Player::Instance * enemy, c6::FixedPointT<8> enemyStrength) const;
+    FixedPointT<8> GetOperationAdvantage(FixedPointT<8> multiplier, const GameCore::Player::Instance * enemy, FixedPointT<8> enemyStrength) const;
     // XP2 declaration 0x2148880
     GameCore::FixedPoint GetUnitPreference(GameCore::UnitPromotionClassTypes unitClass) const;
     // XP2 declaration 0x2148990
@@ -140,26 +140,26 @@ public:
     void ScriptForceUpdateTargets();
     // XP2 declaration 0x214d170
     // DWARF: static FAutoArchive * CreateOperation(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::c6::FAutoArchive * CreateOperation(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
+    static ::FAutoArchive * CreateOperation(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x214d200
     // DWARF: static bool DestroyOperation(FAutoArchiveHeader & destroyArchive);
-    static bool DestroyOperation(::c6::FAutoArchiveHeader & destroyArchive);
+    static bool DestroyOperation(::FAutoArchiveHeader & destroyArchive);
     // XP2 declaration 0x214d2b0
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x21d6320
     GameCore::TechTypes GetDesiredTech() const;
     // XP2 declaration 0x2702c10
     // DWARF: const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetLevyCosts() const;
-    const std::vector<c6::FixedPointT<8>> & GetLevyCosts() const;
+    const std::vector<FixedPointT<8>> & GetLevyCosts() const;
     // XP2 declaration 0x2702c20
     // DWARF: const Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetLevyValues() const;
-    const std::vector<c6::FixedPointT<8>> & GetLevyValues() const;
+    const std::vector<FixedPointT<8>> & GetLevyValues() const;
     void AllowUnitConstruction(bool allow);
 private:
     static const int AI_MILITARY = -1383754548;
     static const int AI_OPERATION_EVAL = 1424274763;
     static const int OBSOLETE_ALLOWED_NUM_OPERATIONS = 5;
-    ::c6::FAutoArchiveClassContainer<GameCore::AI::Military> m_syncArchive{*this, "AI::Military"};  // 0x0
+    ::FAutoArchiveClassContainer<GameCore::AI::Military> m_syncArchive{*this, "AI::Military"};  // 0x0
     GameCore::Player::Instance* m_player{};  // 0x98
     Control::ControlPriority m_priority{2};  // 0xa0
     GameCore::Message::Handle m_turnActivateSignal;  // 0xb8
@@ -182,17 +182,17 @@ private:
     bool m_onWarFooting{};  // 0x268
     std::vector<int> m_turnsCitiesTaken{};  // 0x280
     eastl::fixed_vector<int, 64> m_regionalMilitaryStrength{};  // 0x2a8
-    std::vector<c6::FixedPointT<8>> m_defaultUnitPreferences{};  // 0x3e0
-    std::vector<c6::FixedPointT<8>> m_modifiedUnitPreferences{};  // 0x408
-    std::vector<c6::FixedPointT<8>> m_pseudoYieldPreferences{};  // 0x430
-    std::vector<c6::FixedPointT<8>> m_scoutUsePreferences;  // 0x458
-    ::c6::FixedPointT<8> m_genericUnitPreference{};  // 0x488
+    std::vector<FixedPointT<8>> m_defaultUnitPreferences{};  // 0x3e0
+    std::vector<FixedPointT<8>> m_modifiedUnitPreferences{};  // 0x408
+    std::vector<FixedPointT<8>> m_pseudoYieldPreferences{};  // 0x430
+    std::vector<FixedPointT<8>> m_scoutUsePreferences;  // 0x458
+    ::FixedPointT<8> m_genericUnitPreference{};  // 0x488
     int m_desiredNumExplorers{};  // 0x4a0
     int m_desiredNumNavalExplorers{1};  // 0x4b8
     int m_currentExplorers{};  // 0x4d0
     int m_currentNavalExplorers{};  // 0x4e8
-    std::vector<c6::FixedPointT<8>> m_levyMilitaryCost{};  // 0x500
-    std::vector<c6::FixedPointT<8>> m_levyMilitaryValue{};  // 0x528
+    std::vector<FixedPointT<8>> m_levyMilitaryCost{};  // 0x500
+    std::vector<FixedPointT<8>> m_levyMilitaryValue{};  // 0x528
     std::vector<GameCore::AI::MilitaryDefense> m_civDefense;  // 0x550
     bool m_allowUnitConstruction{true};  // 0x568
     eastl::fixed_vector<bool, 64> m_prepareForWarWith{};  // 0x580

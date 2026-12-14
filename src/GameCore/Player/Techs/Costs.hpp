@@ -1,12 +1,12 @@
 #pragma once
 
-namespace c6::initialization {
+namespace GameCore::Player { struct Instance; }
 
-struct Player;
+namespace Simulation::Initialization {
 
 // Resolve the optional live managers without creating a roster during setup.
-void RecomputeUnitCosts(Player&);
-void UpdateUnitTechs(Player&);
-void RecomputeDistrictCosts(Player&);
+void RecomputeUnitCosts(GameCore::Player::Instance&);
+void UpdateUnitTechs(GameCore::Player::Instance&);
+void RecomputeDistrictCosts(GameCore::Player::Instance&);
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

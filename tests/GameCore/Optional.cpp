@@ -53,7 +53,7 @@ void optional_values() {
     Optional<std::pair<int, int*>> pair(nullptr);
     check(!pair.IsValid() && pair.Get() == std::pair<int, int*>{}, "default pair payload");
 
-    using Fixed = c6::FixedPointT<8>;
+    using Fixed = FixedPointT<8>;
     Optional<Fixed> fixed;
     check(&(fixed = Fixed{-257}) == &fixed && fixed.Get().raw == -257, "assign fixed");
     auto shifted = std::move(fixed);

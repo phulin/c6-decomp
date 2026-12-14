@@ -11,11 +11,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Id;
 using init::Hash;
-using message_stream::Write;
+using MessageStream::Write;
 using Counts = std::vector<std::int16_t>;
 
 void check(bool ok, const char* message) {
@@ -29,12 +29,12 @@ void reject(auto action) {
     throw std::runtime_error("accepted invalid input");
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     const std::vector<std::string> keys{"One", "Two", "One"};
-    init::NameManager names{grants, 0, keys};
+    GameCore::Player::NameManager names{grants, 0, keys};
     init::GrantPlayer& state = grants.State(0);
     Fixture() {
-        config.slots[0] = init::Slot{3, 20, 30, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 20, 30, init::major};
         game.players[0].id = 0;
         state.names = {{true, false}, {false, false}, {false, true}};
         gameplay.Initialize(591941);
@@ -99,16 +99,16 @@ void versions() {
     std::stringstream legacy;
     Write(legacy, 1);
     Write(legacy, 2);
-    message_stream::WriteArray(legacy, Counts{31, 32});
+    MessageStream::WriteArray(legacy, Counts{31, 32});
     Write(legacy, 1);
-    message_stream::WriteArray(legacy, Counts{17, 12});
+    MessageStream::WriteArray(legacy, Counts{17, 12});
     legacy.put('!');
     legacy >> f.names;
     check(values == Counts{17, 0, 0} && legacy.get() == '!', "legacy vector and excess data consumed");
     std::stringstream short_array;
     Write(short_array, 3);
     Write(short_array, 4);
-    message_stream::WriteArray(short_array, Counts{1, 2});
+    MessageStream::WriteArray(short_array, Counts{1, 2});
     short_array >> f.names;
     check(values == Counts{1, 2, 0, 0}, "short inner count and larger saved catalog");
     std::stringstream invalid;
@@ -126,8 +126,8 @@ void player_body() {
     f.game.InitializePlayerManager();
     auto& owner = *f.game.ManagerInitializePlayer(0, -1);
     init::PlayerStream stream{f.config};
-    init::Player::Formations groups(0);
-    player_effects::Bonuses bonuses{owner};
+    GameCore::Player::Instance::Formations groups(0);
+    PlayerEffects::Bonuses bonuses{owner};
     std::vector<Id> goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.name_manager = &f.names;
@@ -143,11 +143,11 @@ void player_body() {
     f.state.name_counts.clear();
     stream.ReadPlayer(wire, owner, records, [](Part part, auto& in, auto&) {
         Part actual;
-        message_stream::Read(in, actual);
+        MessageStream::Read(in, actual);
         return part == actual && part != Part::names;
     });
     check(f.state.name_counts == Counts{2, 7, 4} && wire.peek() == EOF, "bound player names");
-    init::NameManager other(f.grants, 1);
+    GameCore::Player::NameManager other(f.grants, 1);
     records.name_manager = &other;
     reject<std::invalid_argument>([&] { stream.WritePlayer(wire, owner, records, write); });
     f.no_draws();

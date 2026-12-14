@@ -33,7 +33,7 @@ int32_t IGameFalloutManager::lGetReactorByIndex(lua_State* L) {
     int city = -1;
     if (world.grid.GetPlot(reactor->plot)) {
         const auto& plot = world.build.yields.plots.at(reactor->plot);
-        city = int(c6::teleport_operations::GetOwningCity(plot).GetID());
+        city = int(Simulation::TeleportOperations::GetOwningCity(plot).GetID());
     }
     field("CityID", city);
     field("Age", reactor->age);
@@ -46,7 +46,7 @@ IGameFalloutManager::IGameFalloutManager() = default;
 
 // Linux XP2 RVA 0x2ceb0b0
 int32_t IGameFalloutManager::lGetReactorCount(lua_State* L) {
-    return BasicLuaMethod(L, &c6::world::Fallout::GetReactorCount);
+    return BasicLuaMethod(L, &GameCore::Game::Fallout::Manager::GetReactorCount);
 }
 
 } // namespace GameCore::Lua::XP2

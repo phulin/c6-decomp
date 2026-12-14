@@ -11,34 +11,34 @@
 
 #include <algorithm>
 
-namespace c6::unit_lifetime {
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x26aece0
-const Manager* Manager::Get(const components::Game& game) {
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
     return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.unit_manager_index));
 }
 
 // Linux XP2 RVA 0x26aed00
-Manager* Manager::Edit(components::Game& game) {
+Manager* Manager::Edit(Simulation::Components::Game& game) {
     return dynamic_cast<Manager*>(game.EditComponentByIndex(game.unit_manager_index));
 }
 
 // Linux XP2 RVA 0x26aed20
-void Manager::RegisterComponent(components::Game& game, const char* name, components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
     game.unit_manager_index = game.RegisterComponent(name, std::move(factory));
-    game.unit_manager_hash = initialization::MakeHash(name);
+    game.unit_manager_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x26aeda0
-std::unique_ptr<Manager> Manager::CreateComponent(found_city::World& world) {
+std::unique_ptr<Manager> Manager::CreateComponent(GameCore::City::Placement& world) {
     return std::make_unique<Manager>(world);
 }
 
 // Linux XP2 RVA 0x26aee10
-Manager::Manager(found_city::World& state) : world(state) {}
+Manager::Manager(GameCore::City::Placement& state) : world(state) {}
 
 // Linux XP2 RVA 0x26aee60
-void Manager::Initialize(components::Game* parent) { game = parent; }
+void Manager::Initialize(Simulation::Components::Game* parent) { game = parent; }
 
 // Linux XP2 RVA 0x26aee70
 void Manager::Uninitialize() {}
@@ -51,25 +51,29 @@ void Manager::Reset() {
 }
 
 // Linux XP2 RVA 0x26af880
-void Manager::ChangeMovesRemaining(const StartingUnit& unit, Id whole_moves) {
+void Manager::ChangeMovesRemaining(const Instance& unit, Simulation::UnitLifetime::Id whole_moves) {
     auto& grants = world.grants;
-    const auto delta = static_cast<Id>(static_cast<std::uint32_t>(whole_moves) << 8);
+    const auto delta = static_cast<Simulation::UnitLifetime::Id>(static_cast<std::uint32_t>(whole_moves) << 8);
     grants.players.at(unit.owner).movement.ChangeUnitMovesRemaining(unit.id, delta, grants.reports);
 }
 
 // Linux XP2 RVA 0x26af8b0
-void Manager::FinishMoves(const StartingUnit& unit) {
+void Manager::FinishMoves(const Instance& unit) {
     auto& grants = world.grants;
     grants.players.at(unit.owner).movement.FinishUnitMoves(unit.id, grants.reports);
 }
 
+} // namespace GameCore::Unit
+
+namespace Simulation::UnitLifetime {
+
 // Linux XP2 RVA 0x20e82e0
-Component GetComponentID(const StartingUnit& unit) {
+Component GetComponentID(const GameCore::Unit::Instance& unit) {
     return {static_cast<std::int16_t>(unit.owner), 1, unit.id};
 }
 
 // Linux XP2 RVA 0x2d31aa0
-void RemovePromotableUnit(PromoteUnit& notice, Component unit) {
+void RemovePromotableUnit(GameCore::Reporting::Notification::PromoteUnit& notice, Component unit) {
     if (unit == empty) return;
     for (auto it = notice.units.begin(); it != notice.units.end();) {
         if (*it != unit) {
@@ -83,9 +87,13 @@ void RemovePromotableUnit(PromoteUnit& notice, Component unit) {
     }
 }
 
+}
+
+namespace GameCore::Unit {
+
 // XP2 ignores the optional placement parameters and always passes (1, 0).
 // Linux XP2 RVA 0x2ba5450
-StartingUnit* Manager::Create(Id owner, initialization::Hash type, Id x, Id y, initialization::Hash city) {
+Instance* Manager::Create(Simulation::UnitLifetime::Id owner, Simulation::Initialization::Hash type, Simulation::UnitLifetime::Id x, Simulation::UnitLifetime::Id y, Simulation::Initialization::Hash city) {
     auto* unit = world.grants.Create(owner, type, city);
     if (!unit) return nullptr;
     if (world.grants.Set(*unit, x, y, 1, 0)) return unit;
@@ -94,7 +102,7 @@ StartingUnit* Manager::Create(Id owner, initialization::Hash type, Id x, Id y, i
 }
 
 // Linux XP2 RVA 0x2c15870
-StartingUnit* Manager::EditUnit(Occupant key) const {
+Instance* Manager::EditUnit(Simulation::Initialization::Occupant key) const {
     if (key.owner == -1 || key.id == UINT32_MAX) return nullptr;
     auto& players = world.grants.players;
     const auto it = players.find(key.owner);
@@ -102,16 +110,16 @@ StartingUnit* Manager::EditUnit(Occupant key) const {
 }
 
 // Linux XP2 RVA 0x2920240
-bool Manager::IsBesieged(const District& district, PlotCoord location) const {
+bool Manager::IsBesieged(const Simulation::UnitLifetime::District& district, Simulation::PlotCoord location) const {
     const auto player = world.players.find(district.city.owner);
     const auto* city = player == world.players.end() ? nullptr
-        : teleport_operations::FindCity(player->second, district.city.id);
+        : Simulation::TeleportOperations::FindCity(player->second, district.city.id);
     if (city ? city->GetCombat().HasSiegeProtection() : district.siege_protection) return false;
     const auto owner = district.city.owner;
     if (best_defender(owner, location)) return true;
     auto& grants = world.grants;
     bool surrounded = true;
-    for (Id direction = 0; direction < 6; ++direction) {
+    for (Simulation::UnitLifetime::Id direction = 0; direction < 6; ++direction) {
         const auto* plot = grants.game.map->GetAdjacentPlot(location, direction);
         if (!plot || !plot->location.IsValid() || world.plots.at(plot->index).impassable) continue;
         for (const auto key : grants.occupants.GetUnits(plot->location, 0)) {
@@ -125,14 +133,14 @@ bool Manager::IsBesieged(const District& district, PlotCoord location) const {
 }
 
 // Linux XP2 RVA 0x2920480
-void Manager::SetSiegeStatus(District& district, bool value) {
+void Manager::SetSiegeStatus(Simulation::UnitLifetime::District& district, bool value) {
     if (district.state.besieged == value) return;
     district.state.besieged = value;
     if (report_siege) report_siege(district.city, value);
 }
 
 // Linux XP2 RVA 0x2be1ff0
-void Manager::CheckSiegePlot(PlotCoord center, Id owner, const Map::Plot& plot) {
+void Manager::CheckSiegePlot(Simulation::PlotCoord center, Simulation::UnitLifetime::Id owner, const GameCore::Map::IInstance::Plot& plot) {
     const auto& map = *world.grants.game.map;
     if (plot.location == center || map.GetPlotDistance(map.GetPlotIndex(center), plot.index) > 3) return;
     const auto& tile = world.plots.at(plot.index);
@@ -143,19 +151,19 @@ void Manager::CheckSiegePlot(PlotCoord center, Id owner, const Map::Plot& plot) 
 }
 
 // Linux XP2 RVA 0x2be1ab0
-void Manager::CheckForSiegeNear(PlotCoord center, Id owner) {
-    world.grants.game.map->IterateNeighbors(center.x, center.y, 3, [&](const Map::Plot* plot) {
+void Manager::CheckForSiegeNear(Simulation::PlotCoord center, Simulation::UnitLifetime::Id owner) {
+    world.grants.game.map->IterateNeighbors(center.x, center.y, 3, [&](const GameCore::Map::IInstance::Plot* plot) {
         CheckSiegePlot(center, owner, *plot);
     });
 }
 
 // Linux XP2 RVA 0x26af000
-bool Manager::DestroyUnit(StartingUnit* unit, bool delay) {
+bool Manager::DestroyUnit(Instance* unit, bool delay) {
     if (!unit) return false;
     auto& grants = world.grants;
     const auto& map = *grants.game.map;
     const auto layer = unit->layer;
-    for (Id direction = 0; direction < 6; ++direction) {
+    for (Simulation::UnitLifetime::Id direction = 0; direction < 6; ++direction) {
         const auto* plot = map.GetAdjacentPlot(unit->operations.location, direction);
         if (!plot) continue;
         for (const auto key : grants.occupants.GetUnits(plot->location, layer)) {
@@ -173,13 +181,13 @@ bool Manager::DestroyUnit(StartingUnit* unit, bool delay) {
 
     // Each child unlinks itself. XP2 copies the list and resolves every ID
     // through the dying unit's owner, regardless of the owner in the key.
-    const auto children = pairings.GetChildren(GetComponentID(*unit));
+    const auto children = pairings.GetChildren(Simulation::UnitLifetime::GetComponentID(*unit));
     for (const auto child : children) {
         if (auto* found = grants.players.at(unit->owner).FindByID(child.id)) {
             Kill(found, true, -1);
         }
     }
-    const auto key = GetComponentID(*unit);
+    const auto key = Simulation::UnitLifetime::GetComponentID(*unit);
     pairings.RemoveChild(pairings.GetParent(key), key);
     CheckForSiegeNear(unit->operations.location, unit->owner);
     if (delay) {
@@ -191,28 +199,28 @@ bool Manager::DestroyUnit(StartingUnit* unit, bool delay) {
 }
 
 // Linux XP2 RVA 0x26aeff0
-bool Manager::Kill(StartingUnit* unit, bool delay, Id) {
+bool Manager::Kill(Instance* unit, bool delay, Simulation::UnitLifetime::Id) {
     return DestroyUnit(unit, delay);
 }
 
 // Bind the combat callbacks to the roster. The reference can expire in Kill.
 // Linux XP2 RVA 0x26aeff0
-void Manager::Kill(combat::MeleeUnit& health, bool delay, Id player) {
+void Manager::Kill(Simulation::Combat::MeleeUnit& health, bool delay, Simulation::UnitLifetime::Id player) {
     Kill(EditUnit({health.owner, health.id}), delay, player);
 }
 
 // Linux XP2 RVA 0x26af300
-bool Manager::DoDelayedDeath(StartingUnit& unit) {
-    return combat::DoDelayedDeath(unit.health, *this);
+bool Manager::DoDelayedDeath(Instance& unit) {
+    return Simulation::Combat::DoDelayedDeath(unit.health, *this);
 }
 
-} // namespace c6::unit_lifetime
+} // namespace GameCore::Unit
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x2c1c180
-void ConstructUnitBase(StartingUnit& unit, movement::Unit& moving) {
-    unit = StartingUnit{0, 0, none};
+void ConstructUnitBase(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& moving) {
+    unit = GameCore::Unit::Instance{0, 0, none};
     unit.direction = unit.ai_type = 0;
     unit.trade.definition = unit.trade.trader = false;
     moving = {};
@@ -220,7 +228,7 @@ void ConstructUnitBase(StartingUnit& unit, movement::Unit& moving) {
 }
 
 // Linux XP2 RVA 0x2c128b0
-void ConstructUnitCommon(StartingUnit& unit, movement::Unit& moving) {
+void ConstructUnitCommon(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& moving) {
     ConstructUnitBase(unit, moving);
     unit.operations.automation = 0;
     moving.activity = 0;
@@ -229,7 +237,7 @@ void ConstructUnitCommon(StartingUnit& unit, movement::Unit& moving) {
 
 // XP2's child components point at their parent. Bind our copied keys to
 // the reserved slot before any external views borrow the new entry.
-static void bind_slot(StartingUnit& unit, movement::Unit& moving, Id owner, Hash id) {
+static void bind_slot(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& moving, Id owner, Hash id) {
     unit.owner = unit.health.owner = moving.owner = owner;
     unit.id = unit.health.id = id;
     // The standalone roster uses -1 for a null definition.
@@ -237,7 +245,7 @@ static void bind_slot(StartingUnit& unit, movement::Unit& moving, Id owner, Hash
 }
 
 // Linux XP2 RVA 0x2c24f10
-void ConstructUnit(StartingUnit& unit, movement::Unit& moving, StartingGrants* grants) {
+void ConstructUnit(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& moving, StartingGrants* grants) {
     const Id owner = unit.owner;
     const Hash id = unit.id;
     ConstructUnitCommon(unit, moving);
@@ -257,7 +265,7 @@ void ConstructUnit(StartingUnit& unit, movement::Unit& moving, StartingGrants* g
     unit.religion.Initialize(unit, moving, {});
     if (grants && grants->construct_component)
         grants->construct_component(UnitComponent::rock_band, unit);
-    heroes::RosterHero{}.Initialize(unit);
+    GameCore::Unit::Hero{}.Initialize(unit);
 
     unit.archive.formation_changed = OnFormationIDChanged;
     unit.archive.priority = 1;
@@ -265,13 +273,13 @@ void ConstructUnit(StartingUnit& unit, movement::Unit& moving, StartingGrants* g
 }
 
 // A normal assignment replaces both the cached link and the serialized ID.
-void AssignFormation(StartingUnit& unit, movement::Unit& moving, std::optional<Hash> value) {
+void AssignFormation(GameCore::Unit::Instance& unit, Simulation::Movement::Unit& moving, std::optional<Hash> value) {
     unit.unresolved_formation.reset();
-    formation_commands::SetFormation(moving, value);
+    FormationCommands::SetFormation(moving, value);
 }
 
 // A stream or delta can carry a different generation for a live slot.
-void RestoreFormationLink(StartingUnit& unit, StartingGrants& grants, Hash value) {
+void RestoreFormationLink(GameCore::Unit::Instance& unit, StartingGrants& grants, Hash value) {
     auto& player = grants.players.at(unit.owner).movement;
     auto& moving = player.units.at(unit.id);
     const auto* group = player.formations.Find(value);
@@ -280,17 +288,21 @@ void RestoreFormationLink(StartingUnit& unit, StartingGrants& grants, Hash value
 }
 
 // Linux XP2 RVA 0x2c263c0
-void OnFormationIDChanged(StartingUnit& unit, StartingGrants& grants, Hash value) {
+void OnFormationIDChanged(GameCore::Unit::Instance& unit, StartingGrants& grants, Hash value) {
     RestoreFormationLink(unit, grants, value);
 }
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x233dde0
-std::uint32_t UnitValidation::CheckNoUnitReferences(const StartingUnit* unit) const {
+std::uint32_t Validation::CheckNoUnitReferences(const GameCore::Unit::Instance* unit) const {
     if (log_priority < 3) return 0;
     std::uint32_t count = 0;
     for (const auto& [id, reference] : objects.GetObjects()) {
         auto object = reference.lock();
-        const auto* owner = dynamic_cast<const modifiers::events::UnitObject*>(object.get());
+        const auto* owner = dynamic_cast<const GameEffects::Objects::Unit*>(object.get());
         if (!owner || owner->GetUnit() != unit) continue;
         if (count == 0 && warning) warning();
         if (log_references) log_references(object);
@@ -299,31 +311,39 @@ std::uint32_t UnitValidation::CheckNoUnitReferences(const StartingUnit* unit) co
     return count;
 }
 
+} // namespace GameEffects
+
+namespace GameCore::Unit {
+
 // Linux XP2 RVA 0x26b0d10
-std::optional<std::uint64_t>& StartingUnit::GetAutoArchive() { return archive_id; }
+std::optional<std::uint64_t>& Instance::GetAutoArchive() { return archive_id; }
+
+} // namespace GameCore::Unit
+
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x2ba54a0
-StartingUnit* GrantPlayer::CreateAt(movement::Id key) {
+GameCore::Unit::Instance* GrantPlayer::CreateAt(Simulation::Movement::Id key) {
     return AddUnitSlotAt(key);
 }
 
-// Linux XP2 RVA 0x2c283c0
-void StartingUnit::PostAutoArchiveCreate(StartingGrants& grants) {
-    archive_id = unit_lifetime::GetComponentID(*this).GetBits();
-    auto& player = grants.players.at(owner).movement;
-    auto& moving = player.units.at(id);
-    const auto key = moving.formation.value_or(unresolved_formation.value_or(none));
-    const auto* group = player.formations.Find(key);
-    AssignFormation(*this, moving, group ? std::optional{group->GetID()} : std::nullopt);
 }
 
-} // namespace c6::initialization
+namespace GameCore::Unit {
 
-namespace c6::unit_lifetime {
+// Linux XP2 RVA 0x2c283c0
+void Instance::PostAutoArchiveCreate(Simulation::Initialization::StartingGrants& grants) {
+    archive_id = Simulation::UnitLifetime::GetComponentID(*this).GetBits();
+    auto& player = grants.players.at(owner).movement;
+    auto& moving = player.units.at(id);
+    const auto key = moving.formation.value_or(unresolved_formation.value_or(Simulation::Initialization::none));
+    const auto* group = player.formations.Find(key);
+    Simulation::Initialization::AssignFormation(*this, moving, group ? std::optional{group->GetID()} : std::nullopt);
+}
 
 // Linux XP2 RVA 0x26afd90
-StartingUnit* Manager::CreateUnit(NotificationTarget header,
-        const std::function<void(StartingUnit&, movement::Unit&)>& load) {
+Instance* Manager::CreateUnit(GameCore::Player::ComponentID header,
+        const std::function<void(Instance&, Simulation::Movement::Unit&)>& load) {
     auto& player = world.grants.players.at(header.GetPlayer());
     auto* unit = player.CreateAt(header.GetID());
     if (!unit) return nullptr;
@@ -333,7 +353,7 @@ StartingUnit* Manager::CreateUnit(NotificationTarget header,
 }
 
 // Linux XP2 RVA 0x26afe20
-bool Manager::DestroyUnit(NotificationTarget header) {
+bool Manager::DestroyUnit(GameCore::Player::ComponentID header) {
     auto* unit = EditUnit({header.GetPlayer(), header.GetID()});
     if (!unit) return false;
     Kill(unit, false, -1);
@@ -341,8 +361,8 @@ bool Manager::DestroyUnit(NotificationTarget header) {
 }
 
 // Linux XP2 RVA 0x26afe80
-movement::Formation* Manager::CreateFormation(NotificationTarget header,
-        const std::function<void(movement::Formation&)>& load) {
+GameCore::Formation::Instance* Manager::CreateFormation(GameCore::Player::ComponentID header,
+        const std::function<void(GameCore::Formation::Instance&)>& load) {
     auto& groups = world.grants.players.at(header.GetPlayer()).movement.formations;
     auto* group = groups.CreateAt(header.GetID());
     if (!group) return nullptr;
@@ -352,7 +372,7 @@ movement::Formation* Manager::CreateFormation(NotificationTarget header,
 }
 
 // Linux XP2 RVA 0x26aff10
-bool Manager::DestroyFormation(NotificationTarget header) {
+bool Manager::DestroyFormation(GameCore::Player::ComponentID header) {
     auto& groups = world.grants.players.at(header.GetPlayer()).movement.formations;
     const auto* group = groups.Find(header.GetID());
     if (!group) return false;
@@ -364,25 +384,25 @@ bool Manager::DestroyFormation(NotificationTarget header) {
 MovementNode::MovementNode() : result{0, 0, 0, -1, -1} {}
 
 // Linux XP2 RVA 0x26aec20
-void MovementNode::Copy(const skip_turn::PathNode& node) { result = node; }
+void MovementNode::Copy(const GameCore::Pathfinder::ResultNode& node) { result = node; }
 
 // Linux XP2 RVA 0x26aff80
-bool Manager::GetMoveToPath(NotificationTarget key, std::uint32_t destination, std::vector<MovementNode>& nodes,
-                            std::vector<Id>& crossings, const PathInputs& inputs) const {
+bool Manager::GetMoveToPath(GameCore::Player::ComponentID key, std::uint32_t destination, std::vector<MovementNode>& nodes,
+                            std::vector<Simulation::UnitLifetime::Id>& crossings, const Simulation::UnitLifetime::PathInputs& inputs) const {
     crossings.clear();
     const auto& map = *world.grants.game.map;
     if (destination >= static_cast<std::uint32_t>(map.GetPlotCount())) return false;
     nodes.clear();
     const auto* unit = EditUnit({key.GetOwner(), key.GetID()});
-    const auto* plot = map.GetPlot(static_cast<Id>(destination));
+    const auto* plot = map.GetPlot(static_cast<Simulation::UnitLifetime::Id>(destination));
     if (!unit || !plot) return false;
     const auto& moving = world.grants.players.at(unit->owner).movement.units.at(unit->id);
     const bool attack = moving.can_attack;
     const auto flags = attack && moving.GetAttacksRemaining() > 0 ? 0x4010u : 0x4000u;
-    skip_turn::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     if (inputs.test_move(&cache, plot->location, flags) <= 0) return false;
 
-    const movement::Grid grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()};
+    const Simulation::Movement::Grid grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()};
     const auto& path = cache.GetPathNodeArray();
     nodes.resize(path.size());
     std::int16_t entry = -1;
@@ -412,10 +432,6 @@ bool Manager::GetMoveToPath(NotificationTarget key, std::uint32_t destination, s
     return true;
 }
 
-} // namespace c6::unit_lifetime
-
-namespace c6::unit_lifetime {
-
 // XP2 pending 0x26aee30
 // XP2 pending 0x26aee40
 void Manager::Destruct() {
@@ -432,10 +448,6 @@ void Manager::Destruct() {
     */
     ::xp2::unimplemented(0x26aee30);
 }
-
-} // namespace c6::unit_lifetime
-
-namespace c6::unit_lifetime {
 
 // XP2 pending 0x26b1700
 void MovementNode::Construct(GameCore::Unit::MovementNode &&) {
@@ -456,4 +468,4 @@ void MovementNode::Construct(GameCore::Unit::MovementNode &&) {
     ::xp2::unimplemented(0x26b1700);
 }
 
-} // namespace c6::unit_lifetime
+} // namespace GameCore::Unit

@@ -4,8 +4,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
-namespace req = c6::requirements;
+using namespace Simulation::Modifiers;
+namespace req = Simulation::Requirements;
 using Leaves = std::vector<req::Leaf>;
 using Sets = std::vector<Set>;
 
@@ -13,19 +13,19 @@ void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
-struct Probe final : req::SimpleRequirement {
+struct Probe final : GameEffects::Requirements::SimpleRequirement {
     bool valid = true;
     bool OnInitialize(const req::Parameters&) override { return valid; }
-    req::State Test() override { return req::NotMet; }
+    GameEffects::RequirementState Test() override { return GameEffects::RequirementState::NotMet; }
 };
 
 struct Fixture {
-    Object owner = std::make_shared<ModifierObject>(11);
-    Object subject = std::make_shared<ModifierObject>(12);
-    Object other = std::make_shared<ModifierObject>(13);
-    std::shared_ptr<req::Definition> leaf = std::make_shared<req::Definition>();
-    std::shared_ptr<req::SetDefinition> set = std::make_shared<req::SetDefinition>();
-    RequirementSystem system;
+    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(11);
+    Object subject = std::make_shared<GameEffects::Objects::ModifierObject>(12);
+    Object other = std::make_shared<GameEffects::Objects::ModifierObject>(13);
+    std::shared_ptr<GameEffects::SimpleRequirementDefinition> leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    std::shared_ptr<GameEffects::SimpleRequirementSetDefinition> set = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
+    GameEffects::RequirementSystem system;
     int registrations = 0;
     Fixture() {
         leaf->id = "eligible";
@@ -37,7 +37,7 @@ struct Fixture {
             ++registrations;
             check(entry == leaf, "registered definition");
         }};
-        system.set_types[5] = [] { return std::make_shared<req::TestAll>(); };
+        system.set_types[5] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
         system.AddRequirementDefinition(leaf);
         system.AddRequirementSetDefinition(set);
     }
@@ -50,8 +50,8 @@ void definitions() {
     check(f.leaf->GetId() == "eligible" && f.leaf->GetTypeId() == 4 &&
           f.set->GetId() == "condition" && f.set->GetTypeId() == 5 &&
           f.set->GetRequirements().size() == 2, "definition fields");
-    s.AddRequirementDefinition(std::make_shared<req::Definition>(*f.leaf));
-    s.AddRequirementSetDefinition(std::make_shared<req::SetDefinition>(*f.set));
+    s.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(*f.leaf));
+    s.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(*f.set));
     check(f.registrations == 1 && s.GetRequirementDefinition("eligible") == f.leaf &&
           s.GetRequirementSetDefinition("condition") == f.set, "first registration wins");
     check(!s.GetRequirementDefinition("") && !s.GetRequirementSetDefinition("") &&
@@ -84,7 +84,7 @@ void lookup() {
     check(first && a && first->GetRequirements() == Leaves{a,a} && a->GetInstanceId() == 1 &&
           first->GetInstanceId() == 2 && s.GetRequirement(1) == a && s.GetRequirementSet(2) == first &&
           !s.GetRequirement(2) && !s.GetRequirementSet(1), "shared sequence and duplicate members");
-    auto alias = std::make_shared<ModifierObject>(11);
+    auto alias = std::make_shared<GameEffects::Objects::ModifierObject>(11);
     check(s.GetRequirementSet(alias,f.subject,"condition") == first &&
           s.GetRequirement(alias,f.subject,"eligible") == a, "context key uses instance ID");
     auto second = s.GetRequirementSet(f.other,f.subject,"condition");
@@ -126,14 +126,14 @@ void lifetime() {
     check(!s.GetRequirement(1), "temporary release");
     auto created = s.GetRequirement(f.owner,f.subject,"eligible");
     check(created->GetInstanceId() == 2, "expired entry replaced");
-    auto same_id = std::make_shared<ModifierObject>(12);
+    auto same_id = std::make_shared<GameEffects::Objects::ModifierObject>(12);
     auto distinct = s.GetRequirement(f.owner,same_id,"eligible");
     check(distinct != created && distinct->GetInstanceId() == 3, "subject caches are separate");
 }
 
 void shutdown() {
-    std::weak_ptr<const req::Definition> definition;
-    std::weak_ptr<const req::SetDefinition> set_definition;
+    std::weak_ptr<const GameEffects::SimpleRequirementDefinition> definition;
+    std::weak_ptr<const GameEffects::SimpleRequirementSetDefinition> set_definition;
     std::weak_ptr<GameEffects::IRequirement> temporary;
     std::weak_ptr<int> factory;
     std::vector<int> order;
@@ -180,11 +180,11 @@ void shutdown() {
 
 void activation() {
     Fixture f;
-    auto definition = std::make_shared<SimpleModifierDefinition>();
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->id = "bonus";
     definition->owner_set = "condition";
     definition->subject_set = "condition";
-    auto collection = std::make_shared<Owner>();
+    auto collection = std::make_shared<GameEffects::Collections::Owner>();
     collection->Initialize(f.subject);
     int balance = 0;
     Effect effect;
@@ -192,15 +192,15 @@ void activation() {
     effect.remove = [&](const Object&,Id) { --balance; return true; };
     auto& s = f.system;
     {
-        DynamicModifier m(f.owner, definition, effect, {}, s.Resolver(), collection);
+        GameEffects::Modifiers::DynamicModifier m(f.owner, definition, effect, {}, s.Resolver(), collection);
         m.SetInstanceId(17);
         m.Activate();
         check(!m.IsActivated() && !s.GetRequirement(3), "gated owner");
-        std::static_pointer_cast<Probe>(s.GetRequirement(1))->SetState(req::Met,true);
+        std::static_pointer_cast<Probe>(s.GetRequirement(1))->SetState(GameEffects::RequirementState::Met,true);
         check(m.IsActivated() && s.GetRequirement(3) && balance == 0, "subject not met");
-        std::static_pointer_cast<Probe>(s.GetRequirement(3))->SetState(req::Met,true);
+        std::static_pointer_cast<Probe>(s.GetRequirement(3))->SetState(GameEffects::RequirementState::Met,true);
         check(balance == 1 && m.GetSubjects() == Objects{f.subject}, "subject event");
-        std::static_pointer_cast<Probe>(s.GetRequirement(1))->SetState(req::NotMet,true);
+        std::static_pointer_cast<Probe>(s.GetRequirement(1))->SetState(GameEffects::RequirementState::NotMet,true);
         check(balance == 0 && !s.GetRequirement(3) && !s.GetRequirementSet(4), "drop subject listeners");
     }
     check(s.GetAllRequirementSets().empty() && s.GetAllRequirements().empty(), "no retained graph");

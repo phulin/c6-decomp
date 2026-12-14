@@ -11,18 +11,18 @@ const char* AdjustUnitProperty::GetTypeName() { return "EFFECT_ADJUST_UNIT_PROPE
 void AdjustUnitProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24c64b0
-AdjustUnitProperty::AdjustUnitProperty(c6::modifiers::AttachmentBindings& bindings)
-    : UnitEffect(bindings) {}
+AdjustUnitProperty::AdjustUnitProperty(Simulation::Modifiers::AttachmentBindings& bindings)
+    : GameEffects::Effects::UnitEffect(bindings) {}
 
 // Linux XP2 RVA 0x2433590
 AdjustUnitProperty::~AdjustUnitProperty() = default;
 
 // Linux XP2 RVA 0x235a950
-bool AdjustUnitProperty::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustUnitProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_Amount = args.GetNumericValue("Amount", 0) >> 8;
-    m_Key = c6::initialization::MakeHash(args.GetStringValue("Key", "").c_str());
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
     return true;
 }
 

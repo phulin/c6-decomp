@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Civilization.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Civilization::SetAdjective(const char* adjective) {
 // Linux XP2 RVA 0x21ef950
 void Civilization::SetCivilizationType(const char* civilizationType) {
     m_CivilizationType = civilizationType ? civilizationType : "";
-    m_CivilizationTypeHash = civilizationType ? c6::initialization::MakeHash(civilizationType) : 0;
+    m_CivilizationTypeHash = civilizationType ? GameCore::Utilities::MakeHash(civilizationType) : 0;
 }
 
 // Linux XP2 RVA 0x21ef990

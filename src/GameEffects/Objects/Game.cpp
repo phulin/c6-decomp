@@ -4,54 +4,50 @@
 
 #include <bit>
 
-namespace c6::modifiers::events {
+namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23eb610
-GameObject::GameObject(Objects& objects, Id subtype, Id value)
+Game::Game(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Id value)
     : ModifierObject(0), objects(objects), subtype(subtype), value(value) {}
 
 // Linux XP2 RVA 0x23eb680
-ObjectTypeId GameObject::GetTypeId() const {
-    return std::bit_cast<ObjectTypeId>(std::array{0x443a48e2c7d95be2ULL, 0xedce29f9916d4987ULL});
+Simulation::Modifiers::ObjectTypeId Game::GetTypeId() const {
+    return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(std::array{0x443a48e2c7d95be2ULL, 0xedce29f9916d4987ULL});
 }
 
 // Linux XP2 RVA 0x23eb8b0
-bool GameObject::Equal(const ModifierObject& other) const {
-    const auto* rhs = dynamic_cast<const GameObject*>(&other);
+bool Game::Equal(const ModifierObject& other) const {
+    const auto* rhs = dynamic_cast<const Game*>(&other);
     return rhs && subtype == rhs->subtype && value == rhs->value;
 }
 
 // Linux XP2 RVA 0x23eb920
-bool GameObject::IsTemporary() const { return false; }
+bool Game::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23eb950
-Game* GameObject::EditGame() { return &objects.world.grants.game; }
+Simulation::Modifiers::Events::Game* Game::EditGame() { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23eb970
-const Game* GameObject::GetGame() const { return &objects.world.grants.game; }
+const Simulation::Modifiers::Events::Game* Game::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23eb930
-Id GameObject::GetGameSubType() const { return subtype; }
+Simulation::Modifiers::Id Game::GetGameSubType() const { return subtype; }
 
 // Linux XP2 RVA 0x23eb940
-Id GameObject::GetGameSubValue() const { return value; }
+Simulation::Modifiers::Id Game::GetGameSubValue() const { return value; }
 
 // Linux XP2 RVA 0x23eb740
-ObjectInterface* GameObject::QueryInterface(const ObjectTypeId& type, bool report) {
-    if (type == IGameInterface::GetInterfaceTypeId()) return static_cast<GameInterface*>(this);
+Simulation::Modifiers::Events::ObjectInterface* Game::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
 
 // Linux XP2 RVA 0x23eb6a0
-Object GameObject::GetPrimaryObject() { return MakeGameObject(objects, 0, 0); }
-
-} // namespace c6::modifiers::events
-
-namespace c6::modifiers::events {
+Simulation::Modifiers::Object Game::GetPrimaryObject() { return Simulation::Modifiers::Events::MakeGameObject(objects, 0, 0); }
 
 // XP2 pending 0x23eb660
-void GameObject::Destruct() {
+void Game::Destruct() {
     /* XP2 assembly
     0x23eb660: push   rbx
     0x23eb661: mov    rbx,rdi
@@ -64,7 +60,7 @@ void GameObject::Destruct() {
 }
 
 // XP2 pending 0x23eb6c0
-std::string GameObject::GetTypeName() const {
+std::string Game::GetTypeName() const {
     /* XP2 assembly
     0x23eb6c0: push   r14
     0x23eb6c2: push   rbx
@@ -90,7 +86,7 @@ std::string GameObject::GetTypeName() const {
 }
 
 // XP2 pending 0x23eb700
-std::string GameObject::GetName() const {
+std::string Game::GetName() const {
     /* XP2 assembly
     0x23eb700: push   r14
     0x23eb702: push   rbx
@@ -116,7 +112,7 @@ std::string GameObject::GetName() const {
 }
 
 // XP2 pending 0x23eb7d0
-std::string GameObject::ToString() const {
+std::string Game::ToString() const {
     /* XP2 assembly
     0x23eb7d0: push   r14
     0x23eb7d2: push   rbx
@@ -142,7 +138,7 @@ std::string GameObject::ToString() const {
 }
 
 // XP2 pending 0x23eb810
-bool GameObject::operator<(const GameEffects::IModifierObject & rhs) const {
+bool Game::operator<(const GameEffects::IModifierObject & rhs) const {
     /* XP2 assembly
     0x23eb810: push   r15
     0x23eb812: push   r14
@@ -198,4 +194,4 @@ bool GameObject::operator<(const GameEffects::IModifierObject & rhs) const {
     ::xp2::unimplemented(0x23eb810);
 }
 
-} // namespace c6::modifiers::events
+} // namespace GameEffects::Objects

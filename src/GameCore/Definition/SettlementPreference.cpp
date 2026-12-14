@@ -1,5 +1,5 @@
 #include "GameCore/Definition/SettlementPreference.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 void SettlementPreference::SetPreferenceType(const char* preferenceType) {
     if (preferenceType) m_PreferenceType = preferenceType;
     else m_PreferenceType.reset();
-    m_PreferenceTypeHash = preferenceType ? c6::initialization::MakeHash(preferenceType) : 0;
+    m_PreferenceTypeHash = preferenceType ? GameCore::Utilities::MakeHash(preferenceType) : 0;
 }
 
 // Linux XP2 RVA 0x226e4c0

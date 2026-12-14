@@ -1,4 +1,4 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
@@ -9,9 +9,7 @@
 #include <map>
 #include <stdexcept>
 
-namespace c6::victory {
-using requirements::State;
-using found_city::Record;
+namespace Simulation::Victory {
 
 namespace {
 void Disconnect(std::span<Unsubscribe> handles) {
@@ -23,11 +21,19 @@ Id AddScore(Id sum_q8, Id points) {
 }
 }
 
+}
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x2525550
-Id TieBreaker::GetTieBreakerPriority() const { return priority; }
+Simulation::Victory::Id ScoringLineItem::GetTieBreakerPriority() const { return priority; }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::Victory {
 
 // Linux XP2 RVA 0x2427bd0
-const score::Scoring& TeamWorld::GetScoring(Id player) const {
+const GameCore::Player::Scoring& TeamWorld::GetScoring(Id player) const {
     const auto* upkeep = game.players.at(player).active_upkeep();
     const auto* component = upkeep ? upkeep->scoring : nullptr;
     if (!component) throw std::logic_error("missing scoring component for living major");
@@ -50,27 +56,31 @@ bool TeamWorld::HasEverBuiltACity(Id player) const {
     return it != players.end() && it->second.peak != 0;
 }
 
-bool TeamWorld::CountsForDomination(const Record& city) const {
+bool TeamWorld::CountsForDomination(const GameCore::City::Instance& city) const {
     const auto& states = transfers.states.at(city.key.owner);
     const auto it = states.find(city.key.id);
     if (city.queue.effects.delayed_death && (it == states.end() || !it->second.transferring))
         return false;
-    return city_transfer::IsOriginalCapital(city);
+    return CityTransfer::IsOriginalCapital(city);
 }
+
+}
+
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2393470
 // Linux XP2 RVA 0x2393520
 TeamHasHighestScore::~TeamHasHighestScore() {
-    Disconnect(handles_);
+    Simulation::Victory::Disconnect(handles_);
 }
 
 // Linux XP2 RVA 0x23932d0
-bool TeamHasHighestScore::OnInitialize(const requirements::Parameters&) {
-    Disconnect(handles_);
+bool TeamHasHighestScore::OnInitialize(const Simulation::Requirements::Parameters&) {
+    Simulation::Victory::Disconnect(handles_);
     auto& signals = world_.game.GetSignals();
     handles_[0] = signals.player_turn_start.Subscribe(
         // Linux XP2 RVA 0x2408320
-        [this](Id) { OnGameTurnIncremented(); });
+        [this](Simulation::Victory::Id) { OnGameTurnIncremented(); });
     // Linux XP2 RVA 0x2408400
     auto changed = [this](std::uint32_t) { OnGameTurnIncremented(); };
     handles_[1] = signals.turn_started.Subscribe(changed);
@@ -84,52 +94,52 @@ void TeamHasHighestScore::OnGameTurnIncremented() {
 }
 
 // Linux XP2 RVA 0x23939e0
-void TeamHasHighestScore::FilterByHighestScore(std::vector<TeamScore>& scores) {
+void TeamHasHighestScore::FilterByHighestScore(std::vector<Simulation::Victory::TeamScore>& scores) {
     const auto best = std::ranges::max_element(scores,
         // Linux XP2 RVA 0x23f9040
-        [](TeamScore a, TeamScore b) { return a.score_q8 < b.score_q8; });
+        [](Simulation::Victory::TeamScore a, Simulation::Victory::TeamScore b) { return a.score_q8 < b.score_q8; });
     if (best == scores.end()) return;
     std::erase_if(scores,
         // Linux XP2 RVA 0x2408d60
-        [high = best->score_q8](TeamScore score) { return score.score_q8 != high; });
+        [high = best->score_q8](Simulation::Victory::TeamScore score) { return score.score_q8 != high; });
 }
 
 // Linux XP2 RVA 0x2393a70
-bool TeamHasHighestScore::ContainsTeam(std::span<const TeamScore> scores, Id team) {
+bool TeamHasHighestScore::ContainsTeam(std::span<const Simulation::Victory::TeamScore> scores, Simulation::Victory::Id team) {
     return std::ranges::any_of(scores,
         // Linux XP2 RVA 0x2408d70
-        [team](TeamScore score) { return score.team == team; });
+        [team](Simulation::Victory::TeamScore score) { return score.team == team; });
 }
 
 // Linux XP2 RVA 0x2393540
-State TeamHasHighestScore::Test() {
-    if (!game_interface_ || team_ == none) return requirements::NotMet;
+GameEffects::RequirementState TeamHasHighestScore::Test() {
+    if (!game_interface_ || team_ == Simulation::Victory::none) return GameEffects::RequirementState::NotMet;
     const auto& game = world_.game;
     const auto& majors = game.GetAliveMajors();
     if (!std::ranges::any_of(majors,
         // Linux XP2 RVA 0x2408410
-        [&](Id player) { return game.GetTeam(player) == team_; })) return requirements::NotMet;
+        [&](Simulation::Victory::Id player) { return game.GetTeam(player) == team_; })) return GameEffects::RequirementState::NotMet;
 
-    std::map<Id, Id> totals;
-    for (Id player : majors) totals.try_emplace(game.GetTeam(player), 0);
-    for (Id player : majors) {
+    std::map<Simulation::Victory::Id, Simulation::Victory::Id> totals;
+    for (Simulation::Victory::Id player : majors) totals.try_emplace(game.GetTeam(player), 0);
+    for (Simulation::Victory::Id player : majors) {
         const auto points = world_.GetScore(player);
         auto& total = totals[game.GetTeam(player)];
-        total = AddScore(total, points);
+        total = Simulation::Victory::AddScore(total, points);
     }
-    std::vector<TeamScore> tied;
+    std::vector<Simulation::Victory::TeamScore> tied;
     tied.reserve(totals.size());
     std::ranges::transform(totals, std::back_inserter(tied),
         // Linux XP2 RVA 0x2408430
-        [](const auto& entry) { return TeamScore{entry.first, entry.second}; });
+        [](const auto& entry) { return Simulation::Victory::TeamScore{entry.first, entry.second}; });
     FilterByHighestScore(tied);
-    if (!ContainsTeam(tied, team_)) return requirements::NotMet;
-    if (tied.size() == 1) return requirements::Met;
+    if (!ContainsTeam(tied, team_)) return GameEffects::RequirementState::NotMet;
+    if (tied.size() == 1) return GameEffects::RequirementState::Met;
 
-    std::vector<TieBreaker> items(world_.tie_breakers.begin(), world_.tie_breakers.end());
+    std::vector<GameCore::Definition::ScoringLineItem> items(world_.tie_breakers.begin(), world_.tie_breakers.end());
     std::ranges::sort(items,
         // Linux XP2 RVA 0x2408970
-        [](const TieBreaker& a, const TieBreaker& b) {
+        [](const GameCore::Definition::ScoringLineItem& a, const GameCore::Definition::ScoringLineItem& b) {
             return a.GetTieBreakerPriority() > b.GetTieBreakerPriority();
         });
     for (const auto& item : items) {
@@ -137,69 +147,69 @@ State TeamHasHighestScore::Test() {
         // original ID but receives the subject's raw subtotal for this item.
         std::ranges::transform(tied, tied.begin(),
             // Linux XP2 RVA 0x2408c90
-            [&](TeamScore score) {
+            [&](Simulation::Victory::TeamScore score) {
                 score.score_q8 = 0;
-                for (Id player : majors) {
+                for (Simulation::Victory::Id player : majors) {
                     if (game.GetTeam(player) == team_) {
-                        const Id raw = world_.GetScoring(player).GetRawScore(item);
-                        score.score_q8 = AddScore(score.score_q8, raw);
+                        const Simulation::Victory::Id raw = world_.GetScoring(player).GetRawScore(item);
+                        score.score_q8 = Simulation::Victory::AddScore(score.score_q8, raw);
                     }
                 }
                 return score;
             });
         FilterByHighestScore(tied);
-        if (!ContainsTeam(tied, team_)) return requirements::NotMet;
-        if (tied.size() == 1) return requirements::Met;
+        if (!ContainsTeam(tied, team_)) return GameEffects::RequirementState::NotMet;
+        if (tied.size() == 1) return GameEffects::RequirementState::Met;
     }
     const auto first = std::ranges::min_element(tied,
         // Linux XP2 RVA 0x23f9030
-        [](TeamScore a, TeamScore b) { return a.team < b.team; });
-    return first != tied.end() && first->team == team_ ? requirements::Met : requirements::NotMet;
+        [](Simulation::Victory::TeamScore a, Simulation::Victory::TeamScore b) { return a.team < b.team; });
+    return first != tied.end() && first->team == team_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c9500
 // Linux XP2 RVA 0x23c95d0
 TeamDominationVictory::~TeamDominationVictory() {
-    Disconnect(handles_);
+    Simulation::Victory::Disconnect(handles_);
 }
 
 // Linux XP2 RVA 0x23c9260
-bool TeamDominationVictory::OnInitialize(const requirements::Parameters&) {
-    Disconnect(handles_);
-    if (team_ == none) return true;
+bool TeamDominationVictory::OnInitialize(const Simulation::Requirements::Parameters&) {
+    Simulation::Victory::Disconnect(handles_);
+    if (team_ == Simulation::Victory::none) return true;
     handles_[0] = world_.built.Subscribe(
         // Linux XP2 RVA 0x2419100
-        [this](const Record* city, bool) { OnCityBuiltOrDestroyed(city); });
+        [this](const GameCore::City::Instance* city, bool) { OnCityBuiltOrDestroyed(city); });
     handles_[1] = world_.destroyed.Subscribe(
         // Linux XP2 RVA 0x24191e0
-        [this](const Record* city) { OnCityBuiltOrDestroyed(city); });
+        [this](const GameCore::City::Instance* city) { OnCityBuiltOrDestroyed(city); });
     handles_[2] = world_.razed.Subscribe(
         // Linux XP2 RVA 0x24192c0
-        [this](Id player, const Record* city) { OnCityRazed(player, city); });
+        [this](Simulation::Victory::Id player, const GameCore::City::Instance* city) { OnCityRazed(player, city); });
     handles_[3] = world_.player_destroyed.Subscribe(
         // Linux XP2 RVA 0x24193a0
-        [this](Id player) { OnPlayerRemoved(player); });
+        [this](Simulation::Victory::Id player) { OnPlayerRemoved(player); });
     return true;
 }
 
 // Linux XP2 RVA 0x23c9060
-bool TeamDominationVictory::GetProgress(Id& current, Id& total) const {
-    if (team_ == none) return false;
+bool TeamDominationVictory::GetProgress(Simulation::Victory::Id& current, Simulation::Victory::Id& total) const {
+    if (team_ == Simulation::Victory::none) return false;
     const auto& majors = world_.GetWasEverAliveMajorIDs();
     const auto& alive = world_.game.GetAlive();
     if (alive.empty()) return false;
     current = total = 0;
-    for (Id player : alive) {
+    for (Simulation::Victory::Id player : alive) {
         if (world_.game.IsMajor(player) && !world_.HasEverBuiltACity(player)) ++total;
         const auto& roster = world_.transfers.cities.players;
         const auto it = roster.find(player);
         if (it == roster.end()) continue;
         for (const auto& [id, city] : it->second.cities) {
             if (!world_.CountsForDomination(city)) continue;
-            const auto owner = city_transfer::GetOriginalOwner(city);
+            const auto owner = Simulation::CityTransfer::GetOriginalOwner(city);
             if (!std::ranges::any_of(majors,
                 // Linux XP2 RVA 0x2419020
-                [owner](Id major) { return major == owner; })) continue;
+                [owner](Simulation::Victory::Id major) { return major == owner; })) continue;
             if (world_.game.GetTeam(player) == team_) ++current;
             ++total;
         }
@@ -208,71 +218,71 @@ bool TeamDominationVictory::GetProgress(Id& current, Id& total) const {
 }
 
 // Linux XP2 RVA 0x23c95f0
-State TeamDominationVictory::Test() {
-    if (team_ == none) return requirements::NeverMet;
+GameEffects::RequirementState TeamDominationVictory::Test() {
+    if (team_ == Simulation::Victory::none) return GameEffects::RequirementState::NeverMet;
     const auto& majors = world_.GetWasEverAliveMajorIDs();
     const auto& game = world_.game;
     const auto& alive = game.GetAlive();
-    if (alive.empty()) return requirements::NeverMet;
+    if (alive.empty()) return GameEffects::RequirementState::NeverMet;
     if (std::ranges::all_of(alive,
         // Linux XP2 RVA 0x24193b0
-        [&](Id p) { return !game.turn_state(p).IsAlive() || game.GetTeam(p) == team_; }))
-        return requirements::AlwaysMet;
+        [&](Simulation::Victory::Id p) { return !game.turn_state(p).IsAlive() || game.GetTeam(p) == team_; }))
+        return GameEffects::RequirementState::AlwaysMet;
 
-    for (Id player : alive) {
-        if (game.IsMajor(player) && !world_.HasEverBuiltACity(player)) return requirements::NotMet;
+    for (Simulation::Victory::Id player : alive) {
+        if (game.IsMajor(player) && !world_.HasEverBuiltACity(player)) return GameEffects::RequirementState::NotMet;
         const auto& roster = world_.transfers.cities.players;
         const auto it = roster.find(player);
         if (it == roster.end()) continue;
         for (const auto& [id, city] : it->second.cities) {
             if (!world_.CountsForDomination(city)) continue;
-            const auto owner = city_transfer::GetOriginalOwner(city);
+            const auto owner = Simulation::CityTransfer::GetOriginalOwner(city);
             if (std::ranges::any_of(majors,
                 // Linux XP2 RVA 0x24193f0
-                [owner](Id major) { return major == owner; }) && game.GetTeam(player) != team_)
-                return requirements::NotMet;
+                [owner](Simulation::Victory::Id major) { return major == owner; }) && game.GetTeam(player) != team_)
+                return GameEffects::RequirementState::NotMet;
         }
     }
-    return requirements::AlwaysMet;
+    return GameEffects::RequirementState::AlwaysMet;
 }
 
 // Linux XP2 RVA 0x23c9820
-void TeamDominationVictory::OnCityBuiltOrDestroyed(const Record*) {
+void TeamDominationVictory::OnCityBuiltOrDestroyed(const GameCore::City::Instance*) {
     Invalidate();
 }
 
 // Linux XP2 RVA 0x23c9830
-void TeamDominationVictory::OnCityRazed(Id, const Record* city) {
-    if (city && city_transfer::IsOriginalCapital(*city)) Invalidate();
+void TeamDominationVictory::OnCityRazed(Simulation::Victory::Id, const GameCore::City::Instance* city) {
+    if (city && Simulation::CityTransfer::IsOriginalCapital(*city)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c9850
-void TeamDominationVictory::OnPlayerRemoved(Id player) {
+void TeamDominationVictory::OnPlayerRemoved(Simulation::Victory::Id player) {
     if (world_.game.GetTeam(player) != team_) Invalidate();
 }
 
-} // namespace c6::victory
+} // namespace GameEffects::Requirements
 
-namespace c6::victory {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22172a0
-void TieBreaker::SetCategory(const char* value) {
+void ScoringLineItem::SetCategory(const char* value) {
     category = value ? value : "";
 }
 
 // Linux XP2 RVA 0x22172c0
-void TieBreaker::SetLineItemType(const char* value) {
+void ScoringLineItem::SetLineItemType(const char* value) {
     m_LineItemType = value ? value : "";
-    line_item_type_hash = value ? c6::initialization::MakeHash(m_LineItemType.c_str()) : 0;
+    line_item_type_hash = value ? GameCore::Utilities::MakeHash(m_LineItemType.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x2217300
-void TieBreaker::SetName(const char* value) {
+void ScoringLineItem::SetName(const char* value) {
     name = value ? value : "";
 }
 
 // XP2 pending 0x226de60
-void TieBreaker::Construct() {
+void ScoringLineItem::Construct() {
     /* XP2 assembly
     0x226de60: push   r15
     0x226de62: push   r14
@@ -316,131 +326,131 @@ void TieBreaker::Construct() {
 }
 
 // Linux XP2 RVA 0x226dee0
-void TieBreaker::SetDatabaseRowId(std::int32_t value) {
+void ScoringLineItem::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x226def0
-void TieBreaker::SetIsBuildings(bool value) {
-    if (value) flags |= score::buildings;
-    else flags &= ~score::buildings;
+void ScoringLineItem::SetIsBuildings(bool value) {
+    if (value) flags |= Simulation::Score::buildings;
+    else flags &= ~Simulation::Score::buildings;
 }
 
 // Linux XP2 RVA 0x226df00
-void TieBreaker::SetIsCities(bool value) {
-    if (value) flags |= score::cities;
-    else flags &= ~score::cities;
+void ScoringLineItem::SetIsCities(bool value) {
+    if (value) flags |= Simulation::Score::cities;
+    else flags &= ~Simulation::Score::cities;
 }
 
 // Linux XP2 RVA 0x226df10
-void TieBreaker::SetIsCivics(bool value) {
-    if (value) flags |= score::civics;
-    else flags &= ~score::civics;
+void ScoringLineItem::SetIsCivics(bool value) {
+    if (value) flags |= Simulation::Score::civics;
+    else flags &= ~Simulation::Score::civics;
 }
 
 // Linux XP2 RVA 0x226df20
-void TieBreaker::SetIsConverted(bool value) {
-    if (value) flags |= score::converted;
-    else flags &= ~score::converted;
+void ScoringLineItem::SetIsConverted(bool value) {
+    if (value) flags |= Simulation::Score::converted;
+    else flags &= ~Simulation::Score::converted;
 }
 
 // Linux XP2 RVA 0x226df30
-void TieBreaker::SetIsDistricts(bool value) {
-    if (value) flags |= score::districts;
-    else flags &= ~score::districts;
+void ScoringLineItem::SetIsDistricts(bool value) {
+    if (value) flags |= Simulation::Score::districts;
+    else flags &= ~Simulation::Score::districts;
 }
 
 // Linux XP2 RVA 0x226df40
-void TieBreaker::SetIsEraScore(bool value) {
-    if (value) flags |= score::era_score;
-    else flags &= ~score::era_score;
+void ScoringLineItem::SetIsEraScore(bool value) {
+    if (value) flags |= Simulation::Score::era_score;
+    else flags &= ~Simulation::Score::era_score;
 }
 
 // Linux XP2 RVA 0x226df50
-void TieBreaker::SetIsGoldPerTurn(bool value) {
-    if (value) flags |= score::gold_per_turn;
-    else flags &= ~score::gold_per_turn;
+void ScoringLineItem::SetIsGoldPerTurn(bool value) {
+    if (value) flags |= Simulation::Score::gold_per_turn;
+    else flags &= ~Simulation::Score::gold_per_turn;
 }
 
 // Linux XP2 RVA 0x226df60
-void TieBreaker::SetIsGreatPeople(bool value) {
-    if (value) flags |= score::great_people;
-    else flags &= ~score::great_people;
+void ScoringLineItem::SetIsGreatPeople(bool value) {
+    if (value) flags |= Simulation::Score::great_people;
+    else flags &= ~Simulation::Score::great_people;
 }
 
 // Linux XP2 RVA 0x226df80
-void TieBreaker::SetMultiplier(float value) {
+void ScoringLineItem::SetMultiplier(float value) {
     multiplier = value;
 }
 
 // Linux XP2 RVA 0x226df90
-void TieBreaker::SetIsPillage(bool value) {
-    if (value) flags |= score::pillage;
-    else flags &= ~score::pillage;
+void ScoringLineItem::SetIsPillage(bool value) {
+    if (value) flags |= Simulation::Score::pillage;
+    else flags &= ~Simulation::Score::pillage;
 }
 
 // Linux XP2 RVA 0x226dfb0
-void TieBreaker::SetIsPopulation(bool value) {
-    if (value) flags |= score::population;
-    else flags &= ~score::population;
+void ScoringLineItem::SetIsPopulation(bool value) {
+    if (value) flags |= Simulation::Score::population;
+    else flags &= ~Simulation::Score::population;
 }
 
 // Linux XP2 RVA 0x226dfd0
-void TieBreaker::SetIsReligion(bool value) {
-    if (value) flags |= score::religion;
-    else flags &= ~score::religion;
+void ScoringLineItem::SetIsReligion(bool value) {
+    if (value) flags |= Simulation::Score::religion;
+    else flags &= ~Simulation::Score::religion;
 }
 
 // Linux XP2 RVA 0x226dff0
-void TieBreaker::SetIsScaleByCost(bool value) {
-    if (value) flags |= score::scale_by_cost;
-    else flags &= ~score::scale_by_cost;
+void ScoringLineItem::SetIsScaleByCost(bool value) {
+    if (value) flags |= Simulation::Score::scale_by_cost;
+    else flags &= ~Simulation::Score::scale_by_cost;
 }
 
 // Linux XP2 RVA 0x226e010
-void TieBreaker::SetIsScoringScenario1(bool value) {
-    if (value) flags |= score::scenario1;
-    else flags &= ~score::scenario1;
+void ScoringLineItem::SetIsScoringScenario1(bool value) {
+    if (value) flags |= Simulation::Score::scenario1;
+    else flags &= ~Simulation::Score::scenario1;
 }
 
 // Linux XP2 RVA 0x226e030
-void TieBreaker::SetIsScoringScenario2(bool value) {
-    if (value) flags |= score::scenario2;
-    else flags &= ~score::scenario2;
+void ScoringLineItem::SetIsScoringScenario2(bool value) {
+    if (value) flags |= Simulation::Score::scenario2;
+    else flags &= ~Simulation::Score::scenario2;
 }
 
 // Linux XP2 RVA 0x226e050
-void TieBreaker::SetIsScoringScenario3(bool value) {
-    if (value) flags |= score::scenario3;
-    else flags &= ~score::scenario3;
+void ScoringLineItem::SetIsScoringScenario3(bool value) {
+    if (value) flags |= Simulation::Score::scenario3;
+    else flags &= ~Simulation::Score::scenario3;
 }
 
 // Linux XP2 RVA 0x226e070
-void TieBreaker::SetIsTechs(bool value) {
-    if (value) flags |= score::techs;
-    else flags &= ~score::techs;
+void ScoringLineItem::SetIsTechs(bool value) {
+    if (value) flags |= Simulation::Score::techs;
+    else flags &= ~Simulation::Score::techs;
 }
 
 // Linux XP2 RVA 0x226e090
-void TieBreaker::SetTieBreakerPriority(std::int32_t value) {
+void ScoringLineItem::SetTieBreakerPriority(std::int32_t value) {
     priority = value;
 }
 
 // Linux XP2 RVA 0x226e0a0
-void TieBreaker::SetIsTrade(bool value) {
-    if (value) flags |= score::trade;
-    else flags &= ~score::trade;
+void ScoringLineItem::SetIsTrade(bool value) {
+    if (value) flags |= Simulation::Score::trade;
+    else flags &= ~Simulation::Score::trade;
 }
 
 // Linux XP2 RVA 0x226e0c0
-void TieBreaker::SetIsWonders(bool value) {
-    if (value) flags |= score::wonders;
-    else flags &= ~score::wonders;
+void ScoringLineItem::SetIsWonders(bool value) {
+    if (value) flags |= Simulation::Score::wonders;
+    else flags &= ~Simulation::Score::wonders;
 }
 
 // XP2 pending 0x22802c0
 // XP2 pending 0x2280300
-void TieBreaker::Destruct() {
+void ScoringLineItem::Destruct() {
     /* XP2 assembly
     0x22802c0: push   rbx
     0x22802c1: mov    rbx,rdi
@@ -469,38 +479,38 @@ void TieBreaker::Destruct() {
 }
 
 // Linux XP2 RVA 0x2303420
-void TieBreaker::SetCollectionIndex(std::uint32_t value) {
+void ScoringLineItem::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x2303950
-std::uint32_t TieBreaker::GetTypeHash() const {
+std::uint32_t ScoringLineItem::GetTypeHash() const {
     return line_item_type_hash;
 }
 
 // Linux XP2 RVA 0x231e2b0
-void TieBreaker::ResolveProperties(Database::IDatabaseQuery1* query) {
+void ScoringLineItem::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231e2e0
-const char* TieBreaker::GetTypeName() const {
+const char* ScoringLineItem::GetTypeName() const {
     return m_LineItemType.c_str();
 }
 
 // Linux XP2 RVA 0x2320be0
-std::int32_t TieBreaker::GetDatabaseRowId() const {
+std::int32_t ScoringLineItem::GetDatabaseRowId() const {
     return database_row_id;
 }
 
 // Linux XP2 RVA 0x2320f30
-void TieBreaker::SetCategoryReference(const GameCore::Definition::ScoringCategory * categoryReference) {
+void ScoringLineItem::SetCategoryReference(const GameCore::Definition::ScoringCategory * categoryReference) {
     category_reference = categoryReference;
 }
 
-} // namespace c6::victory
+} // namespace GameCore::Definition
 
-namespace c6::victory {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23c9040
 const char* TeamDominationVictory::GetTypeName() { return "REQUIREMENT_TEAM_DOMINATION_VICTORY"; }
@@ -508,14 +518,10 @@ const char* TeamDominationVictory::GetTypeName() { return "REQUIREMENT_TEAM_DOMI
 // Linux XP2 RVA 0x23c9050
 void TeamDominationVictory::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::victory
-
-namespace c6::victory {
-
 // Linux XP2 RVA 0x23932b0
 const char* TeamHasHighestScore::GetTypeName() { return "REQUIREMENT_TEAM_HAS_HIGHEST_SCORE"; }
 
 // Linux XP2 RVA 0x23932c0
 void TeamHasHighestScore::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::victory
+} // namespace GameEffects::Requirements

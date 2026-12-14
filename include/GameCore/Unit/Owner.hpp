@@ -4,19 +4,19 @@
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
-namespace c6::unit_owner {
+namespace Simulation::UnitOwner {
 
-using Unit = initialization::StartingUnit;
-using initialization::Id;
-using initialization::Hash;
+using Unit = GameCore::Unit::Instance;
+using Initialization::Id;
+using Initialization::Hash;
 
 struct Manager {
-    unit_lifetime::Manager& lifetime;
+    GameCore::Unit::Manager& lifetime;
     CityTraining& live;
-    combat::HealthEffects& health;
-    skip_turn::Effects& effects;
+    Combat::HealthEffects& health;
+    SkipTurn::Effects& effects;
     // Resolve by both owner and ID. Both rosters can have the same ID.
-    std::function<UnitExperience&(Unit&)> experience;
+    std::function<GameCore::Unit::Experience&(Unit&)> experience;
     // Optional full initialization including the levy bit. The stock
     // StartingGrants path handles ordinary, non-levied units.
     std::function<Unit*(Id owner, PlotCoord, Hash type, bool levied)> initialize{};
@@ -28,4 +28,4 @@ struct Manager {
     }
 };
 
-} // namespace c6::unit_owner
+} // namespace Simulation::UnitOwner

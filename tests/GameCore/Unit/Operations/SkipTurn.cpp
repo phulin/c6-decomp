@@ -10,9 +10,9 @@
 
 namespace {
 
-using namespace c6::skip_turn;
+using namespace Simulation::SkipTurn;
 using Type = EventType;
-using c6::PlotCoord;
+using Simulation::PlotCoord;
 
 void Check(bool ok, const char* message) {
     if (!ok) {
@@ -21,20 +21,20 @@ void Check(bool ok, const char* message) {
 }
 
 struct Fixture : Effects {
-    c6::movement::Player player;
-    c6::movement::Unit& unit = player.units[UINT32_MAX - 1];
+    Simulation::Movement::Player player;
+    Simulation::Movement::Unit& unit = player.units[UINT32_MAX - 1];
     Operations ops;
-    PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     Context ctx{3, UINT32_MAX - 1, 3, -1, 20, 17, 8, true, true, true, false,
                 false, true, true, 1, 1};
-    c6::Map map{10, 10, false, false};
-    c6::movement::Formation& formation = player.formations[7];
+    GameCore::Map::IInstance map{10, 10, false, false};
+    GameCore::Formation::Instance& formation = player.formations[7];
     FormationState group{formation, {4, 5}, [this](auto id) {
         return id == ctx.unit_id ? &manager : nullptr;
     }};
-    Manager manager{unit, ops, &cache, ctx, *this, &group};
+    GameCore::Unit::Operations::Manager manager{unit, ops, &cache, ctx, *this, &group};
     Request skip{{ctx.skip_id}};
-    Request move = MoveTo::MakeRequest(ctx, 6, 5, 0x31);
+    Request move = GameCore::Unit::Operations::MoveTo::MakeRequest(ctx, 6, 5, 0x31);
     std::vector<std::int32_t> scripts;
     std::function<void(const Event&)> on_send;
     std::vector<Event> events;
@@ -68,7 +68,7 @@ struct Fixture : Effects {
         return script;
     }
 
-    void Send(std::int32_t owner, c6::movement::Id id, Event event) override {
+    void Send(std::int32_t owner, Simulation::Movement::Id id, Event event) override {
         Check(owner == ctx.owner && id == ctx.unit_id && !aftermath, "report identity and phase");
         if (event.type == Type::deactivated || event.type == Type::started) {
             Check(!ops.queue.empty(), "handler reports before deletion");
@@ -82,7 +82,7 @@ struct Fixture : Effects {
             Check(!ops.needs_movement_completion && event.location == ops.location,
                   "movement completion clears flag before report");
         } else if (event.type == Type::emptied) {
-            Check(ops.queue.empty() && !ops.timer && cache.path.empty() && cache.location == c6::PlotCoord{-9999, -9999},
+            Check(ops.queue.empty() && !ops.timer && cache.path.empty() && cache.location == Simulation::PlotCoord{-9999, -9999},
                   "timer and cache cleared before empty report");
         } else if (event.type == Type::started && fail_start) {
             throw std::logic_error("subscriber failed");
@@ -112,7 +112,7 @@ void Legality() {
     f.ops.fortify_turns = 1;
     Check(!f.manager.HandlerCanStart(), "fortified human");
     f.ops.fortify_turns = 0;
-    for (auto activity : {hold, c6::skip_turn::sleep, intercept}) {
+    for (auto activity : {hold, Simulation::SkipTurn::sleep, intercept}) {
         f.unit.activity = activity;
         Check(!f.manager.CanStart(true), "visible query still applies activity rules");
     }
@@ -217,7 +217,7 @@ void FailedActivation() {
 
 void HandlerContracts() {
     Fixture f;
-    Node node;
+    GameCore::Unit::Operations::Node node;
     StartData start;
     ProcessingData data;
     Check(node.runtime_id == -1 && node.directive == -1 && !node.parameters && !node.flags &&
@@ -227,7 +227,7 @@ void HandlerContracts() {
     Check(data.steps == 0 && data.eta == 0 && data.last_valid_location == PlotCoord{-9999, -9999} &&
           !data.done && !data.action && !data.teleported && !data.segment_done,
           "processing data defaults");
-    const SkipTurn skip;
+    const GameCore::Unit::Operations::SkipTurn skip;
     Check(skip.hash == 0x2c681908, "Skip Turn initializes its registered hash");
     Check(skip.GetOperationHash() == 0x2c681908 && skip.CheckInsert(f.manager, f.skip) &&
           skip.CanBeInterrupted() && skip.CanStart(f.manager, f.skip, {}, false),
@@ -251,9 +251,9 @@ void HandlerContracts() {
 
 void MessageDelivery() {
     Fixture f;
-    UnitOperation message{f.ctx.owner, f.ctx.unit_id, f.skip, InsertMode::append};
+    GameCore::Messages::UnitOperation message{f.ctx.owner, f.ctx.unit_id, f.skip, InsertMode::append};
     int lookups = 0;
-    auto find = [&](auto owner, auto unit) -> Manager* {
+    auto find = [&](auto owner, auto unit) -> GameCore::Unit::Operations::Manager* {
         Check(owner == f.ctx.owner && unit == f.ctx.unit_id, "lookup component ID");
         return ++lookups == 1 ? nullptr : &f.manager;
     };
@@ -299,38 +299,38 @@ void StateChanges() {
     m.SetAutomateType(4);
     Check(f.ops.GetAutomateType() == 4 && f.ops.IsAutomated() && f.ops.queue.empty() && f.unit.activity == awake &&
           f.events.back() == Event{Type::activity, 0, awake}, "automation clears then wakes");
-    Node n{f.skip, 12, hold, 9};
+    GameCore::Unit::Operations::Node n{f.skip, 12, hold, 9};
     m.GetPushNodeDefaults(n, false);
-    Check(n == Node{f.skip, 20, hold, 9}, "no actor only updates push turn");
+    Check(n == GameCore::Unit::Operations::Node{f.skip, 20, hold, 9}, "no actor only updates push turn");
     m.GetPushNodeDefaults(n);
-    Check(n == Node{f.skip, 20, awake, 4}, "current pre-operation state");
+    Check(n == GameCore::Unit::Operations::Node{f.skip, 20, awake, 4}, "current pre-operation state");
 }
 
 void QueueSlots() {
     Fixture f;
     auto& nodes = f.ops.queue;
     const auto& view = nodes;
-    Check(node_queue::IsEmpty(view) && !node_queue::GetSize(view) && !node_queue::Front(nodes) && !node_queue::Front(view),
+    Check(NodeQueue::IsEmpty(view) && !NodeQueue::GetSize(view) && !NodeQueue::Front(nodes) && !NodeQueue::Front(view),
           "empty queue endpoints");
-    Node head{f.move, 42, c6::skip_turn::sleep, 2}, other{f.skip, 18, awake, 5};
-    node_queue::Remove(nodes, &head);
-    node_queue::PushFront(nodes, head);
-    Check(node_queue::Front(view) == &nodes[0] && node_queue::Front(nodes) == &nodes[0] &&
-          nodes.front() == head && !node_queue::IsEmpty(view), "empty push copies payload");
-    node_queue::PushBack(nodes, other);
-    node_queue::PushBack(nodes, head);
-    node_queue::PushBack(nodes, other);
-    node_queue::PushFront(nodes, other);
-    Check(node_queue::GetSize(view) == 5 && nodes == std::vector<Node>{other, head, other, head, other},
+    GameCore::Unit::Operations::Node head{f.move, 42, Simulation::SkipTurn::sleep, 2}, other{f.skip, 18, awake, 5};
+    NodeQueue::Remove(nodes, &head);
+    NodeQueue::PushFront(nodes, head);
+    Check(NodeQueue::Front(view) == &nodes[0] && NodeQueue::Front(nodes) == &nodes[0] &&
+          nodes.front() == head && !NodeQueue::IsEmpty(view), "empty push copies payload");
+    NodeQueue::PushBack(nodes, other);
+    NodeQueue::PushBack(nodes, head);
+    NodeQueue::PushBack(nodes, other);
+    NodeQueue::PushFront(nodes, other);
+    Check(NodeQueue::GetSize(view) == 5 && nodes == std::vector<GameCore::Unit::Operations::Node>{other, head, other, head, other},
           "front insertion shifts all nodes with their original shared parameters");
-    node_queue::Remove(nodes, &head);
-    node_queue::Remove(nodes, nullptr);
-    Check(node_queue::GetSize(view) == 5, "equal values and null are not matching slots");
-    node_queue::Remove(nodes, &nodes[3]);
-    Check(nodes == std::vector<Node>{other, head, other, other}, "remove by address among duplicates");
-    node_queue::Remove(nodes, &nodes.back());
-    node_queue::Remove(nodes, node_queue::Front(nodes));
-    Check(nodes == std::vector<Node>{head, other}, "remove endpoints");
+    NodeQueue::Remove(nodes, &head);
+    NodeQueue::Remove(nodes, nullptr);
+    Check(NodeQueue::GetSize(view) == 5, "equal values and null are not matching slots");
+    NodeQueue::Remove(nodes, &nodes[3]);
+    Check(nodes == std::vector<GameCore::Unit::Operations::Node>{other, head, other, other}, "remove by address among duplicates");
+    NodeQueue::Remove(nodes, &nodes.back());
+    NodeQueue::Remove(nodes, NodeQueue::Front(nodes));
+    Check(nodes == std::vector<GameCore::Unit::Operations::Node>{head, other}, "remove endpoints");
 }
 
 void QueueEdits() {
@@ -339,9 +339,9 @@ void QueueEdits() {
     m.Clear();
     m.PopFront();
     Check(f.events.empty() && f.cache.path.size() == 1, "empty pop and clear");
-    struct Shift : BaseHandler {
-        Shift() : BaseHandler(0x10000) {}
-        bool Deactivate(Manager& manager, const Node&) const override {
+    struct Shift : GameCore::Unit::Operations::BaseHandler {
+        Shift() : GameCore::Unit::Operations::BaseHandler(0x10000) {}
+        bool Deactivate(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node&) const override {
             auto& queue = manager.GetQueue();
             queue.erase(queue.begin());
             return false;
@@ -351,7 +351,7 @@ void QueueEdits() {
     shifted.ctx.handlers[31] = &shift;
     shifted.ops.queue = {{Operation{31}}, {shifted.skip}, {shifted.move}};
     shifted.manager.PopFront();
-    Check(shifted.ops.queue == std::vector<Node>{{shifted.move}} && !shifted.cache.path.empty(),
+    Check(shifted.ops.queue == std::vector<GameCore::Unit::Operations::Node>{{shifted.move}} && !shifted.cache.path.empty(),
           "the shifted node occupies the same slot and is also removed");
     shifted.ops.queue.front().runtime_id = 31;
     shifted.manager.PopFront();
@@ -363,7 +363,7 @@ void QueueEdits() {
     f.unit.activity = operation;
     f.ops.timer = 4;
     m.DeleteNode(1);
-    Check(f.ops.queue == std::vector<Node>{{f.move}} && f.ops.timer == 4 &&
+    Check(f.ops.queue == std::vector<GameCore::Unit::Operations::Node>{{f.move}} && f.ops.timer == 4 &&
           f.unit.activity == operation && f.events.size() == 2, "delete a nonfront node");
     m.DeleteNode(0);
     Check(f.ops.queue.empty() && !f.ops.timer && f.cache.path.empty() &&
@@ -402,24 +402,24 @@ void QueueEdits() {
           immediate.ops.queue.empty(), "insert with immediate activation");
 }
 
-struct Supplied : BaseHandler {
-    Supplied() : BaseHandler(0x80333333) {}
+struct Supplied : GameCore::Unit::Operations::BaseHandler {
+    Supplied() : GameCore::Unit::Operations::BaseHandler(0x80333333) {}
     bool veto = false;
     bool CanBeInterrupted() const override { return false; }
-    bool CheckInsert(Manager& m, Request& copy) const override {
+    bool CheckInsert(GameCore::Unit::Operations::Manager& m, Request& copy) const override {
         Check(m.operations.queue.empty(), "check insert sees earlier clear");
         copy.directive = 32;
         copy.from_user = true;
         return !veto;
     }
-    bool CanStart(const Manager&, const Operation&, std::optional<PlotCoord>, bool) const override {
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Operation&, std::optional<PlotCoord>, bool) const override {
         return true;
     }
-    void Start(Manager& m, const Node&, StartData& data) const override {
+    void Start(GameCore::Unit::Operations::Manager& m, const GameCore::Unit::Operations::Node&, StartData& data) const override {
         m.operations.location = {8, 2};
         data.action = true;
     }
-    bool Deactivate(Manager& m, const Node&) const override {
+    bool Deactivate(GameCore::Unit::Operations::Manager& m, const GameCore::Unit::Operations::Node&) const override {
         m.DeleteNode(0);
         return true;
     }
@@ -430,7 +430,7 @@ void AddModes() {
     f.move.append = true;
     Check(f.manager.Add(f.move) == Result::queued && f.manager.Add(f.skip, InsertMode::prepend)
           == Result::queued && f.manager.Add(f.move, InsertMode::append) == Result::queued &&
-          f.ops.queue == std::vector<Node>{{f.move, 20, awake}, {f.skip, 20, awake},
+          f.ops.queue == std::vector<GameCore::Unit::Operations::Node>{{f.move, 20, awake}, {f.skip, 20, awake},
                                            {f.move, 20, awake}} && !f.script_calls,
           "USE_REQUEST with append, PREPEND and APPEND all push back");
     f.skip.append = true;
@@ -445,7 +445,7 @@ void AddModes() {
     h.ops.queue.push_back({h.move});
     h.skip.from_user = true;
     Check(h.manager.Add(h.skip, InsertMode::append) == Result::queued &&
-          h.ops.queue == std::vector<Node>{{h.skip, 20, awake, -1}} &&
+          h.ops.queue == std::vector<GameCore::Unit::Operations::Node>{{h.skip, 20, awake, -1}} &&
           h.events == std::vector<Event>{{Type::deactivated, 0, move_to_hash, 0},
               {Type::emptied}, {Type::inserted, 0, h.ctx.skip_id}},
           "automation clear during append neither activates nor reports for a remote owner");
@@ -494,9 +494,9 @@ void OtherHandlers() {
 
 void MoveHandler() {
     Fixture f;
-    MoveTo move;
+    GameCore::Unit::Operations::MoveTo move;
     auto& m = f.manager;
-    Request request = MoveTo::MakeRequest(f.ctx, 6, 5, -1);
+    Request request = GameCore::Unit::Operations::MoveTo::MakeRequest(f.ctx, 6, 5, -1);
     Check(move.hash == 0x580f2f68, "Move To initializes its registered hash");
     Check(move.GetOperationHash() == 0x580f2f68 && request.runtime_id == 8 &&
           request.parameters->target == PlotCoord{6, 5} && request.parameters->modifiers == -1 &&
@@ -524,7 +524,7 @@ void MoveHandler() {
     f.ctx.move_disabled = false;
     Check(m.CanStart(request) && f.scripts == std::vector<std::int32_t>{8},
           "manager calls script with Move To ID");
-    const Node node{request};
+    const GameCore::Unit::Operations::Node node{request};
     StartData start;
     Check(move.GetTargetPlot(m, node) == f.map.GetPlot(6, 5), "target from shared parameters");
     move.Start(m, node, start);
@@ -550,7 +550,7 @@ void MoveHandler() {
           f.events.back() == Event{Type::deactivated, 0, 0x580f2f68, 1},
           "move deactivation completes movement then reports");
     f.ctx.move_to_id = -1;
-    const auto absent = MoveTo::MakeRequest(f.ctx, 1, 2, 3);
+    const auto absent = GameCore::Unit::Operations::MoveTo::MakeRequest(f.ctx, 1, 2, 3);
     Check(absent.runtime_id == -1 && !absent.parameters && absent.flags == 0,
           "missing registration returns default request");
 }
@@ -559,14 +559,14 @@ void Automation() {
     Fixture f, escort;
     auto& m = f.manager;
     Check(!f.unit.NeedsAttention() && !f.ops.HasPendingOperations() &&
-          Manager::IsFormationMemberReadyToMove(nullptr) && m.IsReadyToMove(), "initial readiness");
+          GameCore::Unit::Operations::Manager::IsFormationMemberReadyToMove(nullptr) && m.IsReadyToMove(), "initial readiness");
     f.formation.members.push_back(4);
     f.group.find = [&](auto id) { return id == 4 ? &escort.manager : &m; };
     escort.ops.timer = 2;
     Check(!m.IsReadyToMove(), "busy escort");
     escort.ops.timer = 0;
     escort.ops.delayed_death = true;
-    Check(!Manager::IsFormationMemberReadyToMove(&escort.manager), "delayed member");
+    Check(!GameCore::Unit::Operations::Manager::IsFormationMemberReadyToMove(&escort.manager), "delayed member");
     escort.ops.delayed_death = false;
     escort.ops.automation = 3;
     Check(!m.IsReadyToMove(), "automated member");
@@ -577,7 +577,7 @@ void Automation() {
     escort.unit.activity = hold;
     Check(!m.IsReadyToMove(), "member on hold");
     escort.unit.activity = awake;
-    f.group.find = [](auto) -> Manager* { return nullptr; };
+    f.group.find = [](auto) -> GameCore::Unit::Operations::Manager* { return nullptr; };
     Check(m.IsReadyToMove(), "missing members are skipped");
     f.formation.members.pop_back();
     int tested = 0;
@@ -612,12 +612,12 @@ void Automation() {
           "delayed death clears timer but does not activate");
     f.ops.delayed_death = false;
     StartData start;
-    Check(SkipTurn{}.CheckAutoStart(m, f.ops.queue.front(), start), "default auto-start");
+    Check(GameCore::Unit::Operations::SkipTurn{}.CheckAutoStart(m, f.ops.queue.front(), start), "default auto-start");
     m.UpdateAutomation();
     Check(!f.ops.HasPendingOperations() && f.unit.activity == hold, "skip activates on automation");
     struct Reject final : Supplied {
         bool clear = false;
-        bool CheckAutoStart(Manager&, const Node&, StartData& data) const override {
+        bool CheckAutoStart(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, StartData& data) const override {
             data.remove = clear;
             return false;
         }
@@ -662,8 +662,8 @@ void FormationCompletion() {
     f.ops.needs_movement_completion = other.ops.needs_movement_completion = true;
     other.ctx.unit_id = 9;
     f.formation.members = {9, 33, f.ctx.unit_id};
-    std::vector<c6::movement::Id> seen;
-    f.group.find = [&](auto id) -> Manager* {
+    std::vector<Simulation::Movement::Id> seen;
+    f.group.find = [&](auto id) -> GameCore::Unit::Operations::Manager* {
         seen.push_back(id);
         if (id == f.ctx.unit_id) {
             Check(!other.ops.needs_movement_completion, "finish in member order");
@@ -677,13 +677,13 @@ void FormationCompletion() {
 }
 
 // Isolate the manager loop from the real path and movement effects.
-struct ScriptedMove : MoveTo {
+struct ScriptedMove : GameCore::Unit::Operations::MoveTo {
     explicit ScriptedMove(Fixture& f) {
         f.ctx.handlers.emplace(f.ctx.move_to_id, this);
         f.ctx.move_to_id = 99;
     }
-    std::function<bool(c6::movement::Unit&, const Node&, ProcessingData&)> run;
-    bool Update(Manager& manager, const Node& node, ProcessingData& data) const override {
+    std::function<bool(Simulation::Movement::Unit&, const GameCore::Unit::Operations::Node&, ProcessingData&)> run;
+    bool Update(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node& node, ProcessingData& data) const override {
         return run(manager.unit, node, data);
     }
 };
@@ -704,7 +704,7 @@ void Continuation() {
     f.events.clear();
     f.unit.remaining_q8 = 0;
     ScriptedMove f_move(f);
-    f_move.run = [&](auto&, const Node&, ProcessingData& state) {
+    f_move.run = [&](auto&, const GameCore::Unit::Operations::Node&, ProcessingData& state) {
         Check(f.group.evaluating && state.segment_done, "formation can move despite stationary actor");
         state.action = true;
         return false;
@@ -724,7 +724,7 @@ void Continuation() {
           "without movement CheckComplete still runs, Continue leaves deletion to Activate");
     f.ops.location = {1, 2};
     f.unit.remaining_q8 = 1;
-    f_move.run = [&](auto&, const Node&, ProcessingData& state) {
+    f_move.run = [&](auto&, const GameCore::Unit::Operations::Node&, ProcessingData& state) {
         state.action = true;
         return true;
     };
@@ -732,7 +732,7 @@ void Continuation() {
     f.manager.Continue(data);
     Check(data.action && !data.done && !f.group.evaluating && f.events.empty() && !f.ops.timer,
           "true Update skips completion, timing and segment report");
-    f_move.run = [&](auto&, const Node&, ProcessingData&) {
+    f_move.run = [&](auto&, const GameCore::Unit::Operations::Node&, ProcessingData&) {
         f.manager.DeleteNode(0);
         return false;
     };
@@ -744,7 +744,7 @@ void Continuation() {
     limit.ops.queue.push_back({limit.move});
     int iterations = 0;
     ScriptedMove limit_move(limit);
-    limit_move.run = [&](auto&, const Node&, ProcessingData& state) {
+    limit_move.run = [&](auto&, const GameCore::Unit::Operations::Node&, ProcessingData& state) {
         Check(state.steps == iterations++ && !state.action && !state.done && limit.group.evaluating,
               "per-step reset and step number");
         state.action = true;
@@ -764,7 +764,7 @@ void ActivationLoop() {
     Check(f.manager.Activate() == Result::busy && !f.script_calls, "busy activation");
     f.ops.timer = 0;
     ScriptedMove f_move(f);
-    f_move.run = [&](auto&, const Node& node, ProcessingData& data) {
+    f_move.run = [&](auto&, const GameCore::Unit::Operations::Node& node, ProcessingData& data) {
         Check(f.unit.activity == operation && node.parameters == f.move.parameters &&
               f.ops.queue.size() == 2 && f.cache.path.empty(), "start enters continuation");
         f.ops.location = node.parameters->target;
@@ -786,7 +786,7 @@ void ActivationLoop() {
     hidden.unit.activity = operation;
     hidden.ctx.visible_to_any_human = [](PlotCoord) { return false; };
     ScriptedMove hidden_move(hidden);
-    hidden_move.run = [&](auto&, const Node&, ProcessingData& data) {
+    hidden_move.run = [&](auto&, const GameCore::Unit::Operations::Node&, ProcessingData& data) {
         data.action = true;
         hidden.formation.remaining_q8 = 0;
         return false;
@@ -799,18 +799,18 @@ void ActivationLoop() {
     h.ops.queue = {{h.move}, {h.skip}};
     h.unit.activity = operation;
     ScriptedMove h_move(h);
-    h_move.run = [&](auto&, const Node&, ProcessingData& data) {
+    h_move.run = [&](auto&, const GameCore::Unit::Operations::Node&, ProcessingData& data) {
         data.segment_done = true;
         return false;
     };
     Check(h.manager.Activate() == Result::continued && !h.script_calls && h.ops.queue.size() == 2 &&
           h.events.back().type == Type::segment_ended, "continuation bypasses CanStart");
-    h_move.run = [&](auto&, const Node&, ProcessingData& data) {
+    h_move.run = [&](auto&, const GameCore::Unit::Operations::Node&, ProcessingData& data) {
         h.ops.delayed_death = true;
         data.done = true;
         return false;
     };
-    Check(h.manager.Activate() == Result::continued && h.ops.queue == std::vector<Node>{{h.skip}} &&
+    Check(h.manager.Activate() == Result::continued && h.ops.queue == std::vector<GameCore::Unit::Operations::Node>{{h.skip}} &&
           !h.script_calls, "delayed death stops after deletion");
 
     Fixture stationary;
@@ -829,14 +829,14 @@ void ActivationLoop() {
           rejection.scripts == std::vector<std::int32_t>{17}, "rejected move advances to Skip Turn");
 }
 
-namespace mv = c6::movement;
+namespace mv = Simulation::Movement;
 
 struct Walk : Fixture, mv::Reporter {
     MoveServices world{player, *this};
     std::vector<mv::Event> reports;
     std::vector<std::string> stages;
     std::vector<PlotCoord> searches;
-    mv::TwoLayer finder{{10, 10, false, false}, {false, true}};
+    GameCore::Pathfinder::TwoLayer finder{{10, 10, false, false}, {false, true}};
     std::uint32_t last_flags = 0;
     int terrain = 1;
     bool blocked = false;
@@ -845,7 +845,7 @@ struct Walk : Fixture, mv::Reporter {
     PlotCoord goal{6, 5};
 
     Walk() {
-        move = MoveTo::MakeRequest(ctx, goal.x, goal.y, 0);
+        move = GameCore::Unit::Operations::MoveTo::MakeRequest(ctx, goal.x, goal.y, 0);
         manager.moves = &world;
         formation.domain = unit.domain = 2;
         unit.needs_attention = true;
@@ -859,7 +859,7 @@ struct Walk : Fixture, mv::Reporter {
         world.tutorial = [](auto&, auto) { return 0; };
         world.enemy_at = world.test_attack = [](auto&, auto) { return false; };
         world.edge = [this](auto from, auto to) {
-            mv::Step step{{1, 2, 2, 2}, {10, 10, false, false}, {}, {}, {},
+            GameCore::Rules::Movement::Instance step{{1, 2, 2, 2}, {10, 10, false, false}, {}, {}, {},
                           false, false, false, {}};
             step.from.location = from;
             step.to.location = to;
@@ -925,12 +925,12 @@ struct Walk : Fixture, mv::Reporter {
 
 void ResultNodes() {
     Walk w;
-    mv::PathNode a{-3, 4, nullptr, 512, 1}, b{2, 4, &a, 100, 1}, c{3, 4, &b, 0, 2};
-    PathNode result{100, 3, 4, 1, 1};
+    GameCore::Pathfinder::WorkingNode a{-3, 4, nullptr, 512, 1}, b{2, 4, &a, 100, 1}, c{3, 4, &b, 0, 2};
+    GameCore::Pathfinder::ResultNode result{100, 3, 4, 1, 1};
     result.Clear();
     Check(result.GetLocation() == PlotCoord{-1, -1} && !result.data1_q8 && !result.data2 &&
           !result.flags, "result reset uses signed short sentinels");
-    PathNode fresh;
+    GameCore::Pathfinder::ResultNode fresh;
     Check(fresh.GetLocation() == result.GetLocation() && !fresh.data1_q8 && !fresh.data2 &&
           !fresh.flags, "new path cache entries start cleared");
     result.SetFlag(4);
@@ -957,8 +957,8 @@ void ResultNodes() {
           !cache.GetPathLastNode() && !cache.GetPathLastPlot(w.map) && cache.GetPathNodeArray().empty(),
           "null search clears path");
     w.group.formation.members = {100, w.ctx.unit_id, 101, w.ctx.unit_id};
-    std::vector<Manager*> units{nullptr};
-    Check(w.group.GetUnits(units) == 2 && units == std::vector<Manager*>{&w.manager, &w.manager} &&
+    std::vector<GameCore::Unit::Operations::Manager*> units{nullptr};
+    Check(w.group.GetUnits(units) == 2 && units == std::vector<GameCore::Unit::Operations::Manager*>{&w.manager, &w.manager} &&
           w.group.IsEvaluatingOperation(), "GetUnits skips nulls and retains duplicates");
     w.ops.SetLocation({-8, 1});
     Check(w.ops.location == PlotCoord{-8, 1}, "unit location assignment");
@@ -1052,7 +1052,7 @@ void PlacementAndChildren() {
 
     Fixture second;
     second.ctx.unit_id = 9;
-    w.group.find = [&](auto id) -> Manager* {
+    w.group.find = [&](auto id) -> GameCore::Unit::Operations::Manager* {
         return id == 9 ? &second.manager : id == w.ctx.unit_id ? &w.manager : nullptr;
     };
     w.formation.members = {77, w.ctx.unit_id, 9, w.ctx.unit_id};
@@ -1114,7 +1114,7 @@ void StepExecution() {
     fresh.terrain = 3;
     fresh.unit.can_attack = fresh.formation.can_attack = true;
     fresh.formation.can_capture = true;
-    std::vector<Manager*> empty;
+    std::vector<GameCore::Unit::Operations::Manager*> empty;
     fresh.world.captures.occupants = [&](auto to) -> const auto& {
         Check(to == fresh.middle && fresh.group.location == to && fresh.reports.empty(),
               "capture after placement before payment");
@@ -1190,7 +1190,7 @@ void EntryCaptures() {
     dead.ops.delayed_death = true;
     saved.ctx.owner = doomed.ctx.owner = 7;
     saved.ops.location = doomed.ops.location = w.middle;
-    const std::vector<Manager*> occupants{&doomed.manager, &dead.manager, &spy.manager,
+    const std::vector<GameCore::Unit::Operations::Manager*> occupants{&doomed.manager, &dead.manager, &spy.manager,
                                          &saved.manager, &w.manager, nullptr};
     auto& c = w.world.captures;
     c.occupants = [&](auto p) -> const auto& {
@@ -1198,7 +1198,7 @@ void EntryCaptures() {
         return occupants;
     };
     c.at_war = [](auto first, auto second) { return first == 3 && second == 7; };
-    std::vector<Manager*> attempts;
+    std::vector<GameCore::Unit::Operations::Manager*> attempts;
     c.try_capture = [&](auto& other, auto& attacker, auto p) {
         Check(&attacker == &w.manager && p == w.middle, "capture arguments");
         attempts.push_back(&other);
@@ -1222,15 +1222,15 @@ void EntryCaptures() {
         impact = true;
     };
     Check(MoveExecution(w.manager).MoveTo(w.goal, 0) == 1 && impact &&
-          attempts == std::vector<Manager*>{&saved.manager, &doomed.manager},
+          attempts == std::vector<GameCore::Unit::Operations::Manager*>{&saved.manager, &doomed.manager},
           "reverse capture traversal skips missing, combat, spy and delayed units");
 }
 
 void MoveUpdate() {
     Walk w;
-    MoveTo move;
+    GameCore::Unit::Operations::MoveTo move;
     ProcessingData data;
-    const Node order{w.move, w.ctx.turn};
+    const GameCore::Unit::Operations::Node order{w.move, w.ctx.turn};
     Fixture peer;
     peer.unit.activity = hold;
     peer.ops.queue.push_back({peer.skip});
@@ -1251,7 +1251,7 @@ void MoveUpdate() {
     data.eta = 99;
     data.action = false;
     w.formation.moved_into_zoc = true;
-    Check(!move.Update(w.manager, Node{w.move}, data) && data.segment_done && !data.done &&
+    Check(!move.Update(w.manager, GameCore::Unit::Operations::Node{w.move}, data) && data.segment_done && !data.done &&
           !data.action && data.eta == 99 && w.ops.location == w.middle,
           "older request and ZOC stop without changing ETA");
 
@@ -1265,7 +1265,7 @@ void MoveUpdate() {
     };
     combat.world.friendly_count = [](auto&) { return UINT32_MAX; };
     data = {};
-    Check(!move.Update(combat.manager, Node{combat.move}, data) && data.done && data.teleported &&
+    Check(!move.Update(combat.manager, GameCore::Unit::Operations::Node{combat.move}, data) && data.done && data.teleported &&
           !data.action && data.last_valid_location == combat.middle && combat.reports.empty(),
           "attack on visible first step permits teleported location even when overfull");
     Walk enemy;
@@ -1278,26 +1278,26 @@ void MoveUpdate() {
     };
     data = {};
     data.last_valid_location = enemy.middle;
-    Check(!move.Update(enemy.manager, Node{enemy.move, enemy.ctx.turn}, data) && restored &&
+    Check(!move.Update(enemy.manager, GameCore::Unit::Operations::Node{enemy.move, enemy.ctx.turn}, data) && restored &&
           data.done && !data.action, "enemy stops move and invalid final placement restores prior plot");
     Walk automated;
     automated.ctx.automation_player = automated.ctx.owner;
     automated.world.test_target_attack = [](auto&, const auto&) { return true; };
     data = {};
-    Check(!move.Update(automated.manager, Node{automated.move, automated.ctx.turn}, data) &&
+    Check(!move.Update(automated.manager, GameCore::Unit::Operations::Node{automated.move, automated.ctx.turn}, data) &&
           data.segment_done && data.action && automated.ops.location == automated.middle,
           "automation sets segment flag but still attempts formation movement");
     Walk later;
     later.terrain = 3;
     later.formation.has_moved = true;
     data = {};
-    Check(!move.Update(later.manager, Node{later.move, later.ctx.turn}, data) &&
+    Check(!move.Update(later.manager, GameCore::Unit::Operations::Node{later.move, later.ctx.turn}, data) &&
           data.segment_done && data.eta == -1 && !data.action && later.stages.empty(),
           "next step in later turn defers without placement");
 }
 
 struct LegalWalk : Walk {
-    mv::Placement rules{map, formation, player.units, ctx.owner, 2};
+    GameCore::Rules::Players::Shared::Instance rules{map, formation, player.units, ctx.owner, 2};
     mv::Player outsider;
     mv::Unit& other = outsider.units[8];
     mv::Unit& ally = player.units[9];
@@ -1334,7 +1334,7 @@ struct LegalWalk : Walk {
         rules.delayed_death = [](auto&) { return false; };
         rules.visible = [&](auto, auto pos) { return ctx.visible_to_owner(*map.GetPlot(pos)); };
         world.edge = [&](auto from, auto to) {
-            mv::Step step{{1, 2, 2, 1}, {10, 10, false, false}, Tile(from), Tile(to), {},
+            GameCore::Rules::Movement::Instance step{{1, 2, 2, 1}, {10, 10, false, false}, Tile(from), Tile(to), {},
                           formation.can_embark, false, false, {}};
             step.to.terrain_cost = 1;
             return step;
@@ -1385,14 +1385,14 @@ void ShorePlacement() {
     w.rules.unlock_embarkation = true;
     w.ops.needs_movement_completion = true;
     auto& effects = w.world.ordinary;
-    effects.visibility_state = [&](const Manager&, PlotCoord p, bool) { return p == w.middle ? 2 : 0; };
-    effects.embark_changed = [&](Manager& m, bool embarked, bool placed) {
+    effects.visibility_state = [&](const GameCore::Unit::Operations::Manager&, PlotCoord p, bool) { return p == w.middle ? 2 : 0; };
+    effects.embark_changed = [&](GameCore::Unit::Operations::Manager& m, bool embarked, bool placed) {
         Check(placed && m.unit.embarked == embarked && !m.operations.needs_movement_completion &&
               w.List(m.operations.location) == std::vector<const mv::Unit*>{&m.unit},
               "embarkation uses the live map and completed operation");
         w.stages.emplace_back(embarked ? "embark" : "disembark");
     };
-    effects.report = [&](Manager&, const c6::initialization::PlacementReport& event) {
+    effects.report = [&](GameCore::Unit::Operations::Manager&, const Simulation::Initialization::PlacementReport& event) {
         if (event.event == 0xc1300ee7) {
             w.stages.emplace_back(event.visible ? "visible" : "hidden");
         } else {
@@ -1419,7 +1419,7 @@ void ShorePlacement() {
 
 void ControlledStep() {
     LegalWalk w;
-    mv::Movement pool{{false, true}};
+    GameCore::Formation::Movement pool{{false, true}};
     pool.Initialize(w.map);
     auto& finder = *pool.finders.front();
     finder.path.queries = w.finder.path.queries;
@@ -1437,7 +1437,7 @@ void ControlledStep() {
     Check(!execution.IsInZOC() && execution.TestMoveTo(w.middle, 0) == 1 &&
           w.cache.GetPathFirstNode()->data1_q8 == 0 && w.unit.remaining_q8 == 512,
           "preview spends full budget on controlled step without moving");
-    auto request = MoveTo::MakeRequest(w.ctx, w.middle.x, w.middle.y, 0);
+    auto request = GameCore::Unit::Operations::MoveTo::MakeRequest(w.ctx, w.middle.x, w.middle.y, 0);
     Check(w.manager.Execute(request) == Result::continued && w.entered == std::vector{w.middle} &&
           !w.unit.remaining_q8 && !w.formation.remaining_q8 && w.formation.HasMovedIntoZOC() &&
           execution.IsInZOC() && w.reports.back() == mv::Event{mv::EventType::formation_zoc, 7, 1},
@@ -1461,7 +1461,7 @@ void PreviewRoutes() {
     LegalWalk w;
     MoveExecution movement(w.manager);
     const MoveExecution& preview = movement;
-    PathCache output;
+    GameCore::Pathfinder::ResultNodeArray output;
     output.location = w.origin;
     w.cache.location = w.middle;
     w.cache.path.push_back({0, 4, 0, 2, 2});
@@ -1563,7 +1563,7 @@ void AlternativeRoutes() {
     Walk w;
     // Two steps via (5,5) or (5,6). Entering (5,5) would use all movement.
     w.goal = {6, 6};
-    w.move = MoveTo::MakeRequest(w.ctx, w.goal.x, w.goal.y, 0);
+    w.move = GameCore::Unit::Operations::MoveTo::MakeRequest(w.ctx, w.goal.x, w.goal.y, 0);
     const auto previous_edge = w.world.edge;
     w.world.edge = [&](auto from, auto to) {
         auto edge = previous_edge(from, to);
@@ -1665,6 +1665,9 @@ void Limits() {
 
 void HandlerLifetimes() {
     // Virtual complete destruction leaves caller-owned storage reusable.
+    using GameCore::Unit::Operations::MoveTo;
+    using GameCore::Unit::Operations::SkipTurn;
+    using GameCore::Unit::Operations::BaseHandler;
     alignas(MoveTo) alignas(SkipTurn) unsigned char storage[std::max(sizeof(MoveTo), sizeof(SkipTurn))];
     BaseHandler* handler = new (storage) MoveTo;
     Check(handler->GetHash() == MoveTo::GetOperationHash(), "first handler");
@@ -1738,7 +1741,6 @@ int main() {
 // XP2 test 0x2da2da0 Manager::GetOperationDetailText
 // XP2 test 0x2da3230 Manager::~Manager
 // XP2 test 0x2da3260 Manager::~Manager
-
 
 // XP2 test 0x2bea5d0 Node::operator=
 // XP2 test 0x2c3eef0 Node::Node

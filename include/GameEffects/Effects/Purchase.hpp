@@ -4,19 +4,23 @@
 
 #include "GameCore/City/Gold.hpp"
 
-namespace c6::initialization { struct GrantPlayer; }
+namespace Simulation::Initialization { struct GrantPlayer; }
 
-namespace c6::purchase_effects {
+namespace Simulation::PurchaseEffects {
 using Int = std::int32_t;
 
 // Decoded argument values. Numeric arguments are signed Q8.
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x24310a0
 struct AdjustBuildingPurchaseCost {
-    Int building = -1, amount = 0;
-    bool Initialize(Int type = -1, Int amount_q8 = 0);
-    bool Apply(CityGold& gold, const PlayerBuildingProduction& player) const;
-    bool Remove(CityGold& gold, const PlayerBuildingProduction& player) const;
+    Simulation::PurchaseEffects::Int building = -1, amount = 0;
+    bool Initialize(Simulation::PurchaseEffects::Int type = -1, Simulation::PurchaseEffects::Int amount_q8 = 0);
+    bool Apply(GameCore::City::Gold& gold, const Simulation::PlayerBuildingProduction& player) const;
+    bool Remove(GameCore::City::Gold& gold, const Simulation::PlayerBuildingProduction& player) const;
 
 public:
     static const char * GetTypeName();
@@ -27,10 +31,10 @@ public:
 
 // Linux XP2 RVA 0x24335b0 0x24335e0
 struct AdjustUnitPurchaseCost {
-    std::vector<Int> units{}, amounts{};
-    bool Initialize(std::span<const Int> types, std::span<const Int> amounts_q8);
-    bool Apply(CityGold& gold, const initialization::GrantPlayer& owner) const;
-    bool Remove(CityGold& gold, const initialization::GrantPlayer& owner) const;
+    std::vector<Simulation::PurchaseEffects::Int> units{}, amounts{};
+    bool Initialize(std::span<const Simulation::PurchaseEffects::Int> types, std::span<const Simulation::PurchaseEffects::Int> amounts_q8);
+    bool Apply(GameCore::City::Gold& gold, const Simulation::Initialization::GrantPlayer& owner) const;
+    bool Remove(GameCore::City::Gold& gold, const Simulation::Initialization::GrantPlayer& owner) const;
 
 public:
     static const char * GetTypeName();
@@ -41,12 +45,12 @@ public:
 
 // Linux XP2 RVA 0x24373e0 0x2437410
 struct AdjustAllUnitsPurchaseCost {
-    Int amount = 0;
+    Simulation::PurchaseEffects::Int amount = 0;
     std::string domain{};
     bool include_civilian = false;
-    bool Initialize(Int amount_q8 = 0, std::string unit_domain = {}, bool civilians = false);
-    bool Apply(CityGold& gold, std::span<const TrainingDefinition> definitions) const;
-    bool Remove(CityGold& gold, std::span<const TrainingDefinition> definitions) const;
+    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0, std::string unit_domain = {}, bool civilians = false);
+    bool Apply(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions) const;
+    bool Remove(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions) const;
 
 public:
     static const char * GetTypeName();
@@ -57,10 +61,10 @@ public:
 
 // Linux XP2 RVA 0x2435830
 struct AdjustAllBuildingsPurchaseCost {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(CityGold& gold) const;
-    bool Remove(CityGold& gold) const;
+    Simulation::PurchaseEffects::Int amount = 0;
+    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
+    bool Apply(GameCore::City::Gold& gold) const;
+    bool Remove(GameCore::City::Gold& gold) const;
 
 public:
     static const char * GetTypeName();
@@ -71,10 +75,10 @@ public:
 
 // Linux XP2 RVA 0x2437380
 struct AdjustAllDistrictsPurchaseCost {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(CityGold& gold) const;
-    bool Remove(CityGold& gold) const;
+    Simulation::PurchaseEffects::Int amount = 0;
+    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
+    bool Apply(GameCore::City::Gold& gold) const;
+    bool Remove(GameCore::City::Gold& gold) const;
 
 public:
     static const char * GetTypeName();
@@ -85,10 +89,10 @@ public:
 
 // Linux XP2 RVA 0x2435a90
 struct AdjustCityGoldFromCitizens {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(CityGold& gold) const;
-    bool Remove(CityGold& gold) const;
+    Simulation::PurchaseEffects::Int amount = 0;
+    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
+    bool Apply(GameCore::City::Gold& gold) const;
+    bool Remove(GameCore::City::Gold& gold) const;
 
 public:
     static const char * GetTypeName();
@@ -99,10 +103,10 @@ public:
 
 // Linux XP2 RVA 0x2432780
 struct AdjustPlotPurchaseCost {
-    Int amount = 0;
-    bool Initialize(Int amount_q8 = 0);
-    bool Apply(CityPurchase& city) const;
-    bool Remove(CityPurchase& city) const;
+    Simulation::PurchaseEffects::Int amount = 0;
+    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
+    bool Apply(Simulation::CityPurchase& city) const;
+    bool Remove(Simulation::CityPurchase& city) const;
 
 public:
     static const char * GetTypeName();
@@ -113,10 +117,10 @@ public:
 
 // Linux XP2 RVA 0x24381a0
 struct AdjustPlotPurchaseCostTerrain {
-    Int terrain = -1, amount = 0;
-    bool Initialize(Int type = -1, Int amount_q8 = 0);
-    bool Apply(CityPurchase& city) const;
-    bool Remove(CityPurchase& city) const;
+    Simulation::PurchaseEffects::Int terrain = -1, amount = 0;
+    bool Initialize(Simulation::PurchaseEffects::Int type = -1, Simulation::PurchaseEffects::Int amount_q8 = 0);
+    bool Apply(Simulation::CityPurchase& city) const;
+    bool Remove(Simulation::CityPurchase& city) const;
 
 public:
     static const char * GetTypeName();
@@ -127,10 +131,10 @@ public:
 
 // Linux XP2 RVA 0x2434270
 struct EnableBuildingFaithPurchase {
-    Int district = -1;
-    bool Initialize(Int type = -1);
-    bool Apply(CityGold& gold, std::span<const BuildingDefinition> definitions) const;
-    bool Remove(CityGold& gold, std::span<const BuildingDefinition> definitions) const;
+    Simulation::PurchaseEffects::Int district = -1;
+    bool Initialize(Simulation::PurchaseEffects::Int type = -1);
+    bool Apply(GameCore::City::Gold& gold, std::span<const Simulation::BuildingDefinition> definitions) const;
+    bool Remove(GameCore::City::Gold& gold, std::span<const Simulation::BuildingDefinition> definitions) const;
 
 public:
     static const char * GetTypeName();
@@ -141,10 +145,10 @@ public:
 
 // Linux XP2 RVA 0x2434290
 struct EnableSpecificBuildingFaithPurchase {
-    Int building = -1;
-    bool Initialize(Int type = -1);
-    bool Apply(CityGold& gold) const;
-    bool Remove(CityGold& gold) const;
+    Simulation::PurchaseEffects::Int building = -1;
+    bool Initialize(Simulation::PurchaseEffects::Int type = -1);
+    bool Apply(GameCore::City::Gold& gold) const;
+    bool Remove(GameCore::City::Gold& gold) const;
 
 public:
     static const char * GetTypeName();
@@ -157,10 +161,10 @@ public:
 struct EnableUnitFaithPurchase {
     std::string tag{};
     bool Initialize(std::string unit_tag = {});
-    bool Apply(CityGold& gold, std::span<const TrainingDefinition> definitions,
-        const TagRepository& tags, bool heroes_active) const;
-    bool Remove(CityGold& gold, std::span<const TrainingDefinition> definitions,
-        const TagRepository& tags, bool heroes_active) const;
+    bool Apply(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions,
+        const GameCore::Tag::Repository& tags, bool heroes_active) const;
+    bool Remove(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions,
+        const GameCore::Tag::Repository& tags, bool heroes_active) const;
 
 public:
     static const char * GetTypeName();
@@ -169,4 +173,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::purchase_effects
+} // namespace GameEffects::Effects

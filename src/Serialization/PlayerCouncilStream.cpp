@@ -9,10 +9,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 
 template<class T>
 T read(std::istream& in) {
@@ -90,7 +90,7 @@ std::istream& CongressStream::ReadResolution(std::istream& in, Id& resolution) c
 }
 
 // Linux XP2 RVA 0x2a653e0
-std::ostream& CongressStream::WriteRefund(std::ostream& out, const congress::Refund& refund) const {
+std::ostream& CongressStream::WriteRefund(std::ostream& out, const Congress::Refund& refund) const {
     Write(out, Id{12});
     WriteResolution(out, refund.resolution);
     Write(out, refund.option);
@@ -98,7 +98,7 @@ std::ostream& CongressStream::WriteRefund(std::ostream& out, const congress::Ref
 }
 
 // Linux XP2 RVA 0x2a65430
-std::istream& CongressStream::ReadRefund(std::istream& in, congress::Refund& refund) const {
+std::istream& CongressStream::ReadRefund(std::istream& in, Congress::Refund& refund) const {
     read<Id>(in); // Independent version word, no gates.
     ReadResolution(in, refund.resolution);
     Read(in, refund.option);
@@ -167,7 +167,7 @@ bool CongressStream::ReadVersionedBonuses(std::istream& in, std::vector<Id>& val
 }
 
 // Linux XP2 RVA 0x2a65480
-std::ostream& CongressStream::WriteCongress(std::ostream& out, const player_effects::Bonuses& bonuses) const {
+std::ostream& CongressStream::WriteCongress(std::ostream& out, const PlayerEffects::Bonuses& bonuses) const {
     Write(out, Id{12});
     Write(out, council.favor);
     Write(out, council.favor_earned);
@@ -190,7 +190,7 @@ std::ostream& CongressStream::WriteCongress(std::ostream& out, const player_effe
 }
 
 // Linux XP2 RVA 0x2a65600
-std::istream& CongressStream::ReadCongress(std::istream& in, player_effects::Bonuses& bonuses) const {
+std::istream& CongressStream::ReadCongress(std::istream& in, PlayerEffects::Bonuses& bonuses) const {
     const auto version = read<Id>(in);
     Read(in, council.favor);
     council.favor_earned = since(in, version, 3);
@@ -224,7 +224,7 @@ std::istream& CongressStream::ReadCongress(std::istream& in, player_effects::Bon
 
 // Linux XP2 RVA 0x2b1ed50
 std::ostream& InfluenceStream::WriteInfluence(std::ostream& out) const {
-    const message_stream::YieldArrayStream rates{yields};
+    const MessageStream::YieldArrayStream rates{yields};
     const auto& p = envoys.influence;
     const auto& levy = envoys.levy;
     Write(out, Id{22});
@@ -289,14 +289,14 @@ std::istream& InfluenceStream::ReadInfluence(std::istream& in, std::optional<Id>
     if (version >= 16) read_slots(in, envoys.virtual_tokens);
     if (read<Hash>(in) != envoys.blocked_from.size()) throw std::invalid_argument("expected 64 influence flags");
     for (std::size_t i = 0; i < envoys.blocked_from.size(); ++i) envoys.blocked_from.set(i, read<bool>(in));
-    message_stream::YieldArrayStream{yields}.ReadYields(in, envoys.yield_per_given_token);
+    MessageStream::YieldArrayStream{yields}.ReadYields(in, envoys.yield_per_given_token);
     if (version >= 2) ReadPlayerID(in, levy.suzerain);
     else levy.suzerain = -1;
     envoys.suzerain_changes = since(in, version, 12);
     envoys.unique_bonus_disabled = since(in, version, 17);
     levy.counter = since(in, version, 2, -1);
-    message_stream::ReadVersionedYields(in, yields, envoys.yield_modifier_per_tributary, version, 4, 0);
-    message_stream::ReadVersionedYields(in, yields, envoys.yield_per_tributary, version, 5, 0);
+    MessageStream::ReadVersionedYields(in, yields, envoys.yield_modifier_per_tributary, version, 4, 0);
+    MessageStream::ReadVersionedYields(in, yields, envoys.yield_per_tributary, version, 5, 0);
     if (version >= 6) read_slots(in, envoys.open_borders);
     if (version >= 18) {
         levy.discounts.clear();
@@ -316,4 +316,4 @@ std::istream& InfluenceStream::ReadInfluence(std::istream& in, std::optional<Id>
     return in;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

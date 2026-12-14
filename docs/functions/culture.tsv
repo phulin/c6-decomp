@@ -297,5 +297,5 @@ rva	implementation	test	status	limits
 0x2be5b40	GameCore::Player::Culture::DoesCultureBombConvertsCity	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
 0x2d2cae0	Simulation::Policies::Rules::PolicyRequireCities	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	-
 0x2d2caf0	Simulation::Policies::Rules::GovernmentAllowEmptyPolicySlots	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	-
-0x2d57990	Simulation::Utilities::ComputeTurnsLeft	tests/GameCore/City/BuildQueue.cpp CheckTurns	implemented	-
-0x2d57aa0	Simulation::Utilities::ComputePercentComplete	tests/GameCore/City/BuildQueue.cpp CheckPercent	implemented	Rejects positive costs that wrap to zero in Q8.
+0x2d57990	GameCore::Utilities::ComputeTurnsLeft	tests/GameCore/City/BuildQueue.cpp CheckTurns	implemented	-
+0x2d57aa0	GameCore::Utilities::ComputePercentComplete	tests/GameCore/City/BuildQueue.cpp CheckPercent	implemented	Rejects positive costs that wrap to zero in Q8.

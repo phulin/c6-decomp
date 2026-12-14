@@ -28,8 +28,8 @@ public:
     // XP2 declaration 0x200e850
     virtual ~DiplomaticActionContract();
 private:
-    ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract> m_enemy;  // 0x170
-    ::c6::FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract> m_action;  // 0x188
+    ::FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract> m_enemy;  // 0x170
+    ::FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract> m_action;  // 0x188
 };
 
 } // namespace GameCore::AI::Control

@@ -8,11 +8,11 @@ namespace GameCore::Lua {
 
 namespace {
 struct ResearchState {
-    const c6::research::GameTechs& rules;
-    const c6::research::ResearchEffects& effects;
-    const c6::research::ScienceInputs* inputs;
+    const GameCore::Game::Techs& rules;
+    const Simulation::Research::ResearchEffects& effects;
+    const Simulation::Research::ScienceInputs* inputs;
 
-    const c6::research::ScienceInputs& science(lua_State* L) const {
+    const Simulation::Research::ScienceInputs& science(lua_State* L) const {
         if (!inputs) luaL_error(L, "Player has no science inputs.");
         return *inputs;
     }
@@ -101,7 +101,7 @@ int32_t IPlayerTechs::lSetResearchingTech(lua_State* L) {
     auto* techs = GetInstance(L, 1);
     const auto state = researchState(L, techs);
     const auto mode = [L] {
-        return c6::research::InsertMode(lua_gettop(L) >= 3 ? int(lua_tointeger(L, 3)) : 0);
+        return Simulation::Research::InsertMode(lua_gettop(L) >= 3 ? int(lua_tointeger(L, 3)) : 0);
     };
     if (lua_type(L, 2) == detail::table) {
         Utility::NumberOrHashArray values;
@@ -119,7 +119,7 @@ int32_t IPlayerTechs::lSetResearchingTech(lua_State* L) {
 int32_t IPlayerTechs::lGetScienceYield(lua_State* L) {
     auto* techs = GetInstance(L, 1);
     const auto state = researchState(L, techs);
-    Args::pushValue(L, c6::FixedPointT<8>{techs->GetScienceYield(state.science(L))});
+    Args::pushValue(L, FixedPointT<8>{techs->GetScienceYield(state.science(L))});
     return 1;
 }
 
@@ -147,7 +147,7 @@ int32_t IPlayerTechs::lGetResearchProgress(lua_State* L) {
     auto* techs = GetInstance(L, 1);
     const int id = int(Args::toValue<TechTypes>(L, 2));
     const auto state = researchState(L, techs);
-    Args::pushValue(L, c6::FixedPointT<8>{techs->GetResearchProgress(state.rules, id)});
+    Args::pushValue(L, FixedPointT<8>{techs->GetResearchProgress(state.rules, id)});
     return 1;
 }
 
@@ -211,7 +211,7 @@ int32_t IPlayerTechs::lReverseBoost(lua_State* L) {
 int32_t IPlayerTechs::lSetResearchProgress(lua_State* L) {
     auto* techs = GetInstance(L, 1);
     const int id = int(Args::toValue<TechTypes>(L, 2));
-    const auto value = Args::toValue<c6::FixedPointT<8>>(L, 3).raw;
+    const auto value = Args::toValue<FixedPointT<8>>(L, 3).raw;
     const auto state = researchState(L, techs);
     Args::pushValue(L, techs->SetResearchProgress(state.rules, id, value, state.effects));
     return 1;
@@ -220,7 +220,7 @@ int32_t IPlayerTechs::lSetResearchProgress(lua_State* L) {
 // Linux XP2 RVA 0x2cdd310
 int32_t IPlayerTechs::lChangeCurrentResearchProgress(lua_State* L) {
     auto* techs = GetInstance(L, 1);
-    const auto value = Args::toValue<c6::FixedPointT<8>>(L, 2).raw;
+    const auto value = Args::toValue<FixedPointT<8>>(L, 2).raw;
     const auto state = researchState(L, techs);
     Args::pushValue(L, techs->ChangeCurrentResearchProgress(state.rules, value, state.effects));
     return 1;

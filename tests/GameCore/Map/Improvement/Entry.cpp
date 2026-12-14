@@ -12,24 +12,24 @@
 #include <iostream>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Id;
 using init::Hash;
-using improvement_entry::Damage;
-using Health = combat::MeleeUnit;
+using ImprovementEntry::Damage;
+using Health = Combat::MeleeUnit;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture, combat::HealthEffects {
-    movement::Relations relations{3, {0, 0, 0}};
-    improvement_entry::Rules rules{builder, relations, *this};
+struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
+    Simulation::Movement::Relations relations{3, {0, 0, 0}};
+    ImprovementEntry::Rules rules{builder, relations, *this};
     init::GrantPlayer& player = grants.State(0);
-    congress::Player delegate{};
-    stats::Stats stats{player.treasury, delegate};
-    init::StartingUnit* unit;
+    GameCore::Player::Congress delegate{};
+    GameCore::Player::Stats stats{player.treasury, delegate};
+    GameCore::Unit::Instance* unit;
     std::vector<Id> trace;
 
     Fixture() {
@@ -51,7 +51,7 @@ struct Fixture : test::ConstructionFixture, combat::HealthEffects {
         builder.definitions[0].track_visibility = 1;
     }
 
-    void place(const Map::Plot* site, Id type, Id owner) {
+    void place(const GameCore::Map::IInstance::Plot* site, Id type, Id owner) {
         yields.plots.at(site->index).improvement = type;
         auto& record = cities.plots.at(site->index);
         record.improvement = type;
@@ -168,7 +168,7 @@ void initiation_rites() {
     f.player.treasury.SetGoldBalance(2560);
     f.player.dispersal_healing = 100;
     f.unit->health.damage = 66;
-    religion_effects::AdjustPlayerFaithFromDispersal camp;
+    GameEffects::Effects::AdjustPlayerFaithFromDispersal camp;
     check(camp.Initialize(50 * 256) && !camp.Apply(f.player.religion) &&
           f.player.religion.GetFaithFromDispersal() == 50 && !f.faith.players[0].GetFaithBalance(),
           "Initiation Rites modifier before camp activation");
@@ -209,7 +209,7 @@ void activation() {
     live.initialized = true;
     live.modifiers.healing_from_dispersal = 9;
     live.hut_replacements.resize(3, -1);
-    player_effects::Grants{live}.SetModifiedGoody(1, 2);
+    PlayerEffects::Grants{live}.SetModifiedGoody(1, 2);
     f.defs.improvements[2].goody = true;
     f.config.slots[0].level = init::barbarian;
     check(!r.UnitActivateImprovement(f.unit, f.p), "barbarian rejected");
@@ -299,7 +299,7 @@ void live_entry() {
     def.remove_on_entry = true;
     f.player.modified_goody[1] = 2;
     f.defs.improvements[2].goody = true;
-    village::GoodyHut hut{f.grants};
+    GameCore::Player::Goody_Hut hut{f.grants};
     hut.types = {{.weight=1, .improvement=2, .subtypes={{.index=3, .weight=1}}}};
     hut.plots = &f.yields;
     hut.Initialize(0);
@@ -333,8 +333,8 @@ void live_entry() {
 
 void dispersal() {
     Fixture f;
-    Clans clans;
-    BarbarianManager npc;
+    GameCore::Barbarian::ClansManager clans;
+    GameCore::Barbarian::Manager npc;
     ClanOperations rules{npc, f.builder};
     ClanDispersal action{rules, f.rules};
     const auto at = f.p->location;
@@ -349,13 +349,13 @@ void dispersal() {
     f.techs.nodes = {{0}, {1}, {2}};
     f.techs.boosts = {{0, 40}, {1, 40}, {2, 40}};
     auto& techs = f.player.techs;
-    techs = research::PlayerTechs(f.techs);
+    techs = GameCore::Player::Techs(f.techs);
     techs.acquired[0] = true;
     techs.boost_triggered[1] = true;
     std::string sequence;
     f.player.research_effects.boost = [&](auto kind, Id tech, Id, Id source) {
         check(tech == 2 && source == 9 && f.stats.GetBarbarianCampsCleared() == 1, "only missing boost");
-        if (kind == research::BoostReport::triggered) sequence += 'b';
+        if (kind == Research::BoostReport::triggered) sequence += 'b';
     };
     action.GrantBoostsFromStolenTechs(&tribe, -1);
     action.GrantBoostsFromStolenTechs(nullptr, 0);
@@ -383,16 +383,16 @@ void dispersal() {
     f.unit->health.damage = 8;
     f.defs.improvements[2].goody = true;
     f.player.modified_goody[1] = 2;
-    village::GoodyHut hut{f.grants};
+    GameCore::Player::Goody_Hut hut{f.grants};
     f.rules.villages[0] = &hut;
     hut.types = {{1, 2, {{0, 1}}}};
     hut.Initialize(0);
     bool ready = false, notify = false;
     PromotionUnitType type{1, 0};
     PlayerPromotions promotions{f.gameplay, 10, {&type, 1}, {}};
-    UnitExperience xp{*f.unit, f.unit->health, promotions, ready, notify};
-    village::Experience experience{xp};
-    hut.experience = [&](const auto&) -> village::Experience& { return experience; };
+    GameCore::Unit::Experience xp{*f.unit, f.unit->health, promotions, ready, notify};
+    Village::Experience experience{xp};
+    hut.experience = [&](const auto&) -> Village::Experience& { return experience; };
     hut.unit_triggered = [&](auto& unit, const auto&) {
         check(xp.points == 4 && unit.health.damage == 8, "experience before village before healing");
         sequence += 'v';
@@ -431,11 +431,11 @@ void dispersal() {
 }
 
 void registered_clans() {
-    namespace cmd = unit_commands;
-    namespace ops = skip_turn;
+    namespace cmd = UnitCommands;
+    namespace ops = SkipTurn;
     Fixture f;
-    Clans clans;
-    BarbarianManager npc;
+    GameCore::Barbarian::ClansManager clans;
+    GameCore::Barbarian::Manager npc;
     npc.clans = &clans;
     npc.names = {{0}};
     npc.types.resize(1);
@@ -449,18 +449,18 @@ void registered_clans() {
     f.builder.definitions[1].dispersal_gold = 10;
     ClanOperations rules{npc, f.builder};
     ClanDispersal action{rules, f.rules};
-    cmd::Manager manager;
+    GameCore::XP2::Unit::Commands::Manager manager;
     manager.clans = &action;
     manager.Initialize();
     manager.RegisterRaidClan();
     manager.RegisterDisperseClan();
-    auto* raid = dynamic_cast<cmd::RaidClan*>(manager.GetHandlerFromHash(cmd::raid_clan));
-    auto* disperse = dynamic_cast<cmd::DisperseClan*>(manager.GetHandlerFromHash(cmd::disperse_clan));
+    auto* raid = dynamic_cast<GameCore::Unit::Commands::RaidClan*>(manager.GetHandlerFromHash(cmd::raid_clan));
+    auto* disperse = dynamic_cast<GameCore::Unit::Commands::DisperseClan*>(manager.GetHandlerFromHash(cmd::disperse_clan));
     check(raid && disperse && raid->camp == 1 && disperse->camp == 1 && !disperse->xp, "bound clan definitions");
     struct Reports : ops::Effects {
         std::vector<Hash> seen;
         std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
-        void Send(Id, movement::Id, ops::Event event) override {
+        void Send(Id, Simulation::Movement::Id, ops::Event event) override {
             if (event.type == cmd::command_started) seen.push_back(event.subtype);
         }
         void ProcessPending() override {}
@@ -470,7 +470,7 @@ void registered_clans() {
     context.unit_id = f.unit->id;
     context.tactical_commands = true;
     auto& movement = f.player.movement.units.at(f.unit->id);
-    ops::Manager operations{movement, f.unit->operations, nullptr, context, reports};
+    GameCore::Unit::Operations::Manager operations{movement, f.unit->operations, nullptr, context, reports};
     ClanEntry entry{f.map};
     std::array<PlotCoord, 1> cities{{{0, 0}}};
     entry.cities = [&](Id) { return std::span<const PlotCoord>(cities); };
@@ -507,10 +507,10 @@ void registered_clans() {
 void live_sight() {
     Fixture f;
     f.game.allocation = f.game.lists.ever_alive = f.game.lists.alive;
-    visibility::Manager vis{f.game};
+    GameCore::Map::Player::Visibility::Manager vis{f.game};
     f.game.visibility = &vis;
     vis.Initialize(16, 12, true, false);
-    unit_sight::Manager vision{f.grants, f.yields, vis};
+    GameCore::Unit::Sight::Manager vision{f.grants, f.yields, vis};
     f.grants.unit_sight = &vision;
     const auto& view = vis.GetVisibility(0);
     const auto center = f.p->index;
@@ -560,8 +560,8 @@ void annex() {
     f.cities.workers = [&](auto& city) {
         WorkerInputs inputs{city.key, plots, yields};
         inputs.food_surplus_q8 = [] { return 0; };
-        f.defs.yields = {{plot_yield::food}};
-        f.defs.terrain_changes = {{100, {plot_yield::food, 1}}};
+        f.defs.yields = {{PlotYield::food}};
+        f.defs.terrain_changes = {{100, {PlotYield::food, 1}}};
         f.yields.players.slots[0] = {0, &f.viewer};
         inputs.yield_rules = &f.yields;
         return inputs;

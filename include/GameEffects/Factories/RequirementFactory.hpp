@@ -53,7 +53,7 @@ public:
     // Linux XP2 template RequirementFactory.ValidateDefinition
     ValidateDefinitionResult ValidateDefinition(const RequirementDefinitionReference& definition) const override {
         if (!definition) return ValidateDefinitionResult::UnknownError;
-        const auto type = c6::initialization::MakeHash(Requirement::GetTypeName());
+        const auto type = GameCore::Utilities::MakeHash(Requirement::GetTypeName());
         return definition->GetTypeId() == type ? ValidateDefinitionResult::Valid
                                                : ValidateDefinitionResult::UnknownError;
     }

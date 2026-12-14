@@ -3,12 +3,12 @@
 
 int main() {
     OwnerFixture f;
-    ev::CongressObject object(f.objects);
+    GameEffects::Objects::Congress object(f.objects);
     check(object.EditGame() == &f.game && object.GetGame() == &f.game, "shared game");
     check(!object.IsTemporary() && object.GetTypeId().bytes.front() == 0xde &&
-          object.Equal(ev::CongressObject(f.objects)) && !object.Equal(ev::TeamObject(f.objects, 0)),
+          object.Equal(GameEffects::Objects::Congress(f.objects)) && !object.Equal(GameEffects::Objects::Team(f.objects, 0)),
           "one congress per game");
-    check(object.QueryInterface(ev::IGameInterface::GetInterfaceTypeId(), true) ==
+    check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::GameInterface*>(&object), "Game interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {

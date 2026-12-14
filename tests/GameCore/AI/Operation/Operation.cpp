@@ -45,18 +45,18 @@
 
 namespace {
 using namespace GameCore::AI::Operation;
-using Unit = c6::initialization::StartingUnit;
+using Unit = GameCore::Unit::Instance;
 
 void check(bool value, std::source_location at = std::source_location::current()) {
     if (!value) throw std::runtime_error("operation check failed at line " + std::to_string(at.line()));
 }
 
-void Teams(c6::initialization::Player& player, Unit& unit) {
+void Teams(GameCore::Player::Instance& player, Unit& unit) {
     OperationTeam team;
     check(!team.m_player && !team.m_teamDef && !team.m_isAtMinimums && !team.m_isReady);
     check(!team.m_isFullStrength && !team.m_hasEnemiesNear && int(team.m_neededUnit) == -1);
     check(!team.size() && team.GetNewUnits().empty() && !team.HasUnit(&unit));
-    for (auto point : team.m_opPositions) check(point == c6::PlotCoord::Default());
+    for (auto point : team.m_opPositions) check(point == Simulation::PlotCoord::Default());
     TeamDefinition def;
     team.Initialize(&player, def);
     team.SetTargetPoint({0, 4});
@@ -82,7 +82,7 @@ void Teams(c6::initialization::Player& player, Unit& unit) {
     team.m_memberStorageLocation = {{11, 4}};
     team.m_endangeredMembers = {9};
     auto& pair = team.m_formationPairs.emplace_back();
-    check(pair.Location == c6::PlotCoord::Default());
+    check(pair.Location == Simulation::PlotCoord::Default());
     pair.FirstUnit = unit.GetID();
     pair.SecondUnit = 9;
     pair.Location = {1, 2};
@@ -108,13 +108,13 @@ void Teams(c6::initialization::Player& player, Unit& unit) {
     check(copy.m_memberStorage.front().front() == unit.GetID() && copy.m_perRequirement.front() == 3);
     check(copy.m_memberStorageLocation == team.m_memberStorageLocation && copy.m_opPositions == team.m_opPositions);
     check(copy.m_endangeredMembers.front() == 9 && copy.m_teamTargets.front().TargetId.id == 8);
-    check(copy.m_teamTargets.front().RefreshPriority && copy.m_teamTargets.front().Location == c6::PlotCoord{5, 6});
+    check(copy.m_teamTargets.front().RefreshPriority && copy.m_teamTargets.front().Location == Simulation::PlotCoord{5, 6});
     const auto& saved = copy.m_formationPairs.front();
-    check(saved.FirstUnit == unit.GetID() && saved.SecondUnit == 9 && saved.Location == c6::PlotCoord{1, 2});
+    check(saved.FirstUnit == unit.GetID() && saved.SecondUnit == 9 && saved.Location == Simulation::PlotCoord{1, 2});
 }
 
-void Assignment(c6::initialization::Player& player, Unit& unit) {
-    c6::NpcUnit view;
+void Assignment(GameCore::Player::Instance& player, Unit& unit) {
+    Simulation::NpcUnit view;
     view.record = &unit;
     player.ai_control->units = {&view};
     auto& tree = player.GetBehaviorTreeManager().install(11, "Recruit", 0, GameCore::AI::Control::ControlPriority{2});
@@ -182,11 +182,11 @@ void Assignment(c6::initialization::Player& player, Unit& unit) {
     check(tree.m_markForDestroy);
     player.ai_control->units.clear();
 }
-using Player = c6::initialization::Player;
+using Player = GameCore::Player::Instance;
 using Enemy = GameCore::PlayerTypes;
-using Coord = c6::PlotCoord;
+using Coord = Simulation::PlotCoord;
 
-void Startup(c6::test::ConstructionFixture& world, Player& player, GameCore::AI::Targets& targets) {
+void Startup(Simulation::Test::ConstructionFixture& world, Player& player, GameCore::AI::Targets& targets) {
     GameCore::Definition::TargetTypeCollection types;
     for (const char* name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_SCRIPT_SUPPLIED", "TARGET_NAVAL_SUPERIORITY"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
@@ -254,7 +254,7 @@ void Startup(c6::test::ConstructionFixture& world, Player& player, GameCore::AI:
     targets.targetTypes = nullptr;
 }
 
-void Knowledge(c6::test::ConstructionFixture& world, Player& player, GameCore::AI::Targets& targets) {
+void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, GameCore::AI::Targets& targets) {
     auto& game = world.game;
     GameCore::Game::GlobalParameters rules;
     auto& knowledge = targets.EditKnowledgeBase();
@@ -263,15 +263,15 @@ void Knowledge(c6::test::ConstructionFixture& world, Player& player, GameCore::A
     knowledge.parameters = &rules;
     world.grants.types = {{.combat = 15, .ranged = 20}, {.combat = 11}};
     game.lists.alive = {0, 2, 1};
-    c6::movement::Relations relations{3, {0, -1, 0}};
+    Simulation::Movement::Relations relations{3, {0, -1, 0}};
     targets.relations = &relations;
     game.turn_state(1).valid = true;
-    world.config.slots[1].level = c6::initialization::major;
-    c6::city_transfer::World transfers{world.cities};
-    c6::city_transfer::Player enemy{transfers, 1};
-    c6::city_transfer::Roster roster{enemy};
-    c6::congress::Player voter;
-    auto stats = c6::stats::Stats::Construct(roster.grants, voter);
+    world.config.slots[1].level = Simulation::Initialization::major;
+    Simulation::CityTransfer::World transfers{world.cities};
+    Simulation::CityTransfer::Player enemy{transfers, 1};
+    Simulation::CityTransfer::Roster roster{enemy};
+    GameCore::Player::Congress voter;
+    auto stats = GameCore::Player::Stats::Construct(roster.grants, voter);
     roster.grants.statistics = &stats;
     roster.grants.max_melee = 39;
     auto observe = [&](int owner, int type, int age, Coord at) -> GameCore::AI::UnitInfo& {
@@ -316,7 +316,7 @@ void Knowledge(c6::test::ConstructionFixture& world, Player& player, GameCore::A
     check(op.Initialize(&player, 77, def, Enemy{1}, target, target));
     check(op.GetTargetStrength() == 39 + 12 + 14 && op.m_knownEnemyDistricts.size() == 2);
     check(op.m_knownEnemies.size() == 1 && op.m_knownEnemies.front().Num == 1);
-    world.config.slots[1].level = c6::initialization::barbarian;
+    world.config.slots[1].level = Simulation::Initialization::barbarian;
     op.UpdateEnemyInfo();
     check(op.GetTargetStrength() == 20 + 12 + 14);
     op.SetEnemyPlayer(Enemy{-1});
@@ -340,7 +340,7 @@ void Knowledge(c6::test::ConstructionFixture& world, Player& player, GameCore::A
     targets.relations = nullptr;
 }
 
-void CityOrder(c6::test::ConstructionFixture& world, Player& player) {
+void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     GameCore::Definition::BehaviorTreeCollection rows;
     auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
     row->SetTreeName("Assault");
@@ -355,22 +355,22 @@ void CityOrder(c6::test::ConstructionFixture& world, Player& player) {
     auto& trees = player.GetBehaviorTreeManager();
     trees.factory = &factory;
     OperationDef def;
-    def.NameHash = int(c6::initialization::MakeHash("Order"));
+    def.NameHash = int(GameCore::Utilities::MakeHash("Order"));
     def.BehaviorTreeName = "Assault";
     def.Priority = GameCore::AI::Control::ControlPriority{2};
     GameCore::AI::Military military;
     player.military_ai = &military;
     military.bind(player);
     military.addEvaluator(def);
-    std::vector<c6::NpcUnitDefinition> definitions;
-    c6::NpcPlayer npc{0, world.yields, definitions};
-    c6::BarbarianManager manager;
+    std::vector<Simulation::NpcUnitDefinition> definitions;
+    Simulation::NpcPlayer npc{0, world.yields, definitions};
+    GameCore::Barbarian::Manager manager;
     manager.player = &npc;
     manager.build = &world.builder;
     manager.tribes.resize(2);
     auto& tribe = manager.tribes[1];
     tribe.camp = {3, 4};
-    auto& city = world.cities.players[1].cities.try_emplace(19, c6::WorkerCityID{1, 19},
+    auto& city = world.cities.players[1].cities.try_emplace(19, Simulation::WorkerCityID{1, 19},
         world.grants.State(1).religion).first->second;
     city.identity.location = {8, 5};
     world.config.slots[1].status = 3;
@@ -406,15 +406,15 @@ void CityOrder(c6::test::ConstructionFixture& world, Player& player) {
 } // namespace
 
 int main() {
-    c6::test::ConstructionFixture world;
-    c6::city_transfer::World transfers{world.cities};
-    c6::city_transfer::Player owner{transfers, 0};
-    c6::city_transfer::Roster roster{owner};
+    Simulation::Test::ConstructionFixture world;
+    Simulation::CityTransfer::World transfers{world.cities};
+    Simulation::CityTransfer::Player owner{transfers, 0};
+    Simulation::CityTransfer::Roster roster{owner};
     auto& player = world.game.players[0];
     player.game = &world.game;
     player.id = 0;
-    player.player_signals = std::make_unique<c6::initialization::PlayerSignals>();
-    c6::AIControl control;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    GameCore::AI::Control::Manager control;
     control.initialized = true;
     player.ai_control = &control;
     GameCore::AI::BehaviorTree::Manager trees;
@@ -425,7 +425,7 @@ int main() {
     Teams(player, unit);
     Assignment(player, unit);
     world.game.grants = &world.grants;
-    world.config.slots[0].level = c6::initialization::barbarian;
+    world.config.slots[0].level = Simulation::Initialization::barbarian;
     GameCore::AI::Targets targets;
     player.external_targets = &targets;
     Startup(world, player, targets);

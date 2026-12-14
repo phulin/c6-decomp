@@ -7,16 +7,16 @@
 
 #include <string>
 
-namespace c6::builder { struct Parameters; }
+namespace GameCore { struct ImprovementInitializationParameters; }
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
-using Player = initialization::Player;
-using Unit = initialization::StartingUnit;
-using City = found_city::Record;
+using Player = GameCore::Player::Instance;
+using Unit = GameCore::Unit::Instance;
+using City = GameCore::City::Instance;
 using District = DistrictWork;
 using Hash = std::uint32_t;
-using Component = NotificationTarget;
+using Component = GameCore::Player::ComponentID;
 
 enum class Source { belief, building, civic, district, government, improvement, policy, project, technology,
                     ability, promotion, great_person_birth };
@@ -26,23 +26,31 @@ struct Rule {
     std::vector<std::string> modifiers;
 };
 
+}
+
+namespace GameEffects {
+
 struct ImprovementReference {
-    Component city{-1, 2, UINT32_MAX};
-    Id plot = -1, type = -1, owner = -1;
+    Simulation::Modifiers::Events::Component city{-1, 2, UINT32_MAX};
+    Simulation::Modifiers::Id plot = -1, type = -1, owner = -1;
     ImprovementReference();
-    static ImprovementReference Create(const found_city::World&, const Map::Plot*, const builder::Parameters&);
-    ImprovementReference(const found_city::World&, const Map::Plot*, Id type);
-    ImprovementReference(const found_city::World&, const Map::Plot*, Id type, Id owner);
-    ImprovementReference(const found_city::World&, Component key, const Map::Plot*, Id type);
+    static ImprovementReference Create(const GameCore::City::Placement&, const GameCore::Map::IInstance::Plot*, const GameCore::ImprovementInitializationParameters&);
+    ImprovementReference(const GameCore::City::Placement&, const GameCore::Map::IInstance::Plot*, Simulation::Modifiers::Id type);
+    ImprovementReference(const GameCore::City::Placement&, const GameCore::Map::IInstance::Plot*, Simulation::Modifiers::Id type, Simulation::Modifiers::Id owner);
+    ImprovementReference(const GameCore::City::Placement&, Simulation::Modifiers::Events::Component key, const GameCore::Map::IInstance::Plot*, Simulation::Modifiers::Id type);
     bool operator==(const ImprovementReference&) const;
 
 public:
-    ImprovementReference(Component city, const Map::Plot* plot, Id type, Id owner);
+    ImprovementReference(Simulation::Modifiers::Events::Component city, const GameCore::Map::IInstance::Plot* plot, Simulation::Modifiers::Id type, Simulation::Modifiers::Id owner);
     // XP2 declaration 0x23de0a0
     bool operator<(const GameEffects::ImprovementReference & other) const;
     // XP2 declaration 0x242fe30
     static void Construct(const GameEffects::ImprovementReference &);
 };
+
+} // namespace GameEffects
+
+namespace Simulation::Modifiers::Events {
 
 using ReligionReference = std::pair<Id, Id>;
 using BeliefReference = std::pair<Id, ReligionReference>;
@@ -81,26 +89,30 @@ struct DistrictInterface : ObjectInterface {
     virtual const District* GetDistrict() const = 0;
 };
 
-struct PlayerObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface {
-    bool IsTemporary() const;
-    Id GetPlayerSubType() const;
-    Id GetPlayerSubValue() const;
-    PlayerObject(Objects&, const Player*, Id subtype, Hash hash);
-    ObjectTypeId GetTypeId() const override;
-    bool Equal(const ModifierObject&) const override;
-    Object GetPrimaryObject() override;
-    const Player* GetPlayer() const override;
-    Id GetPlayerId() const override;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    Id GetTeam() const override;
-    const std::vector<Id>* GetTeamPlayers() const override;
-    Player* EditPlayer() override;
+}
 
-    Objects& objects;
-    Id player, subtype;
-    Hash hash;
+namespace GameEffects::Objects {
+
+struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface {
+    bool IsTemporary() const;
+    Simulation::Modifiers::Id GetPlayerSubType() const;
+    Simulation::Modifiers::Id GetPlayerSubValue() const;
+    Player(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::Player*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
+    bool Equal(const ModifierObject&) const override;
+    Simulation::Modifiers::Object GetPrimaryObject() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Id GetTeam() const override;
+    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+
+    Simulation::Modifiers::Events::Objects& objects;
+    Simulation::Modifiers::Id player, subtype;
+    Simulation::Modifiers::Events::Hash hash;
 
 public:
     // XP2 declaration 0x23ed590
@@ -118,34 +130,34 @@ public:
     std::string ToString() const;
 };
 
-struct UnitObject final : ModifierObject, UnitInterface, GameInterface, TeamInterface, PlayerInterface, PlotInterface {
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
-    Id GetUnitSubType() const;
-    Id GetUnitSubValue() const;
+    Simulation::Modifiers::Id GetUnitSubType() const;
+    Simulation::Modifiers::Id GetUnitSubValue() const;
     bool IsFixedLocation() const;
-    UnitObject(Objects&, const Unit*, Id subtype, Hash hash);
-    ObjectTypeId GetTypeId() const override;
+    Unit(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::Unit*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
-    Object GetPrimaryObject() override;
-    const Unit* GetUnit() const override;
-    Component GetUnitComponentId() const override;
-    Id GetPlayerId() const override;
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    Id GetTeam() const override;
-    const std::vector<Id>* GetTeamPlayers() const override;
-    Player* EditPlayer() override;
-    const Player* GetPlayer() const override;
-    const Map::Plot* GetPlot() const override;
-    Id GetPlotIndex() const override;
-    PlotCoord GetPlotLocation() const override;
-    Unit* EditUnit() override;
+    Simulation::Modifiers::Object GetPrimaryObject() override;
+    const Simulation::Modifiers::Events::Unit* GetUnit() const override;
+    Simulation::Modifiers::Events::Component GetUnitComponentId() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Id GetTeam() const override;
+    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    Simulation::Modifiers::Id GetPlotIndex() const override;
+    Simulation::PlotCoord GetPlotLocation() const override;
+    Simulation::Modifiers::Events::Unit* EditUnit() override;
 
-    Objects& objects;
-    Component key;
-    Id subtype;
-    Hash hash;
+    Simulation::Modifiers::Events::Objects& objects;
+    Simulation::Modifiers::Events::Component key;
+    Simulation::Modifiers::Id subtype;
+    Simulation::Modifiers::Events::Hash hash;
 
 public:
     // XP2 declaration 0x23f0cc0
@@ -163,6 +175,10 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
+} // namespace GameEffects::Objects
+
+namespace Simulation::Modifiers::Events {
+
 // Query the live record on each dispatch. The object stores only its component ID.
 struct CityInterface : ObjectInterface {
     virtual Component GetCityComponentId() const = 0;
@@ -172,35 +188,39 @@ protected:
     ~CityInterface() = default;
 };
 
-struct CityObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
-        PlotInterface, CityInterface {
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    bool IsTemporary() const;
-    Id GetCitySubType() const;
-    Id GetCitySubValue() const;
-    bool IsFixedLocation() const;
-    CityObject(Objects&, const City*, Id subtype, Hash hash);
-    ObjectTypeId GetTypeId() const override;
-    bool Equal(const ModifierObject&) const override;
-    Object GetPrimaryObject() override;
-    City* GetCity() const override;
-    Component GetCityComponentId() const override;
-    City* EditCity() override;
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    Id GetTeam() const override;
-    const std::vector<Id>* GetTeamPlayers() const override;
-    Player* EditPlayer() override;
-    const Player* GetPlayer() const override;
-    Id GetPlayerId() const override;
-    const Map::Plot* GetPlot() const override;
-    Id GetPlotIndex() const override;
-    PlotCoord GetPlotLocation() const override;
+}
 
-    Objects& objects;
-    Component key;
-    Id subtype;
-    Hash hash;
+namespace GameEffects::Objects {
+
+struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
+        Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    bool IsTemporary() const;
+    Simulation::Modifiers::Id GetCitySubType() const;
+    Simulation::Modifiers::Id GetCitySubValue() const;
+    bool IsFixedLocation() const;
+    City(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::City*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
+    bool Equal(const ModifierObject&) const override;
+    Simulation::Modifiers::Object GetPrimaryObject() override;
+    Simulation::Modifiers::Events::City* GetCity() const override;
+    Simulation::Modifiers::Events::Component GetCityComponentId() const override;
+    Simulation::Modifiers::Events::City* EditCity() override;
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Id GetTeam() const override;
+    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
+    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    Simulation::Modifiers::Id GetPlotIndex() const override;
+    Simulation::PlotCoord GetPlotLocation() const override;
+
+    Simulation::Modifiers::Events::Objects& objects;
+    Simulation::Modifiers::Events::Component key;
+    Simulation::Modifiers::Id subtype;
+    Simulation::Modifiers::Events::Hash hash;
 
 public:
     // XP2 declaration 0x23e8ea0
@@ -218,38 +238,38 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-struct DistrictObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface,
-        PlotInterface, DistrictInterface, CityInterface {
+struct District final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
+        Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::DistrictInterface, Simulation::Modifiers::Events::CityInterface {
     bool IsTemporary() const;
-    Id GetDistrictSubType() const;
-    Id GetDistrictSubValue() const;
-    Component GetDistrictComponentId() const;
+    Simulation::Modifiers::Id GetDistrictSubType() const;
+    Simulation::Modifiers::Id GetDistrictSubValue() const;
+    Simulation::Modifiers::Events::Component GetDistrictComponentId() const;
     bool IsFixedLocation() const;
-    DistrictObject(Objects&, const District*, Id subtype, Hash hash);
-    ObjectTypeId GetTypeId() const override;
+    District(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::District*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
-    Object GetPrimaryObject() override;
-    const District* GetDistrict() const override;
-    City* GetCity() const override;
-    Component GetCityComponentId() const override;
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    District* EditDistrict() override;
-    City* EditCity() override;
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    Id GetTeam() const override;
-    const std::vector<Id>* GetTeamPlayers() const override;
-    Player* EditPlayer() override;
-    const Player* GetPlayer() const override;
-    Id GetPlayerId() const override;
-    const Map::Plot* GetPlot() const override;
-    Id GetPlotIndex() const override;
-    PlotCoord GetPlotLocation() const override;
+    Simulation::Modifiers::Object GetPrimaryObject() override;
+    const Simulation::Modifiers::Events::District* GetDistrict() const override;
+    Simulation::Modifiers::Events::City* GetCity() const override;
+    Simulation::Modifiers::Events::Component GetCityComponentId() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::District* EditDistrict() override;
+    Simulation::Modifiers::Events::City* EditCity() override;
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Id GetTeam() const override;
+    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
+    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    Simulation::Modifiers::Id GetPlotIndex() const override;
+    Simulation::PlotCoord GetPlotLocation() const override;
 
-    Objects& objects;
-    Component key;
-    Id subtype;
-    Hash hash;
+    Simulation::Modifiers::Events::Objects& objects;
+    Simulation::Modifiers::Events::Component key;
+    Simulation::Modifiers::Id subtype;
+    Simulation::Modifiers::Events::Hash hash;
 
 public:
     // XP2 declaration 0x23e9f80
@@ -267,19 +287,19 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-struct BeliefObject final : ModifierObject, BeliefInterface, ReligionInterface, GameInterface {
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+struct Belief final : ModifierObject, Simulation::Modifiers::Events::BeliefInterface, Simulation::Modifiers::Events::ReligionInterface, Simulation::Modifiers::Events::GameInterface {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
-    BeliefObject(Objects& objects, BeliefReference value);
-    ObjectTypeId GetTypeId() const override;
+    Belief(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Events::BeliefReference value);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
-    BeliefReference GetBelief() const override;
-    ReligionReference GetReligion() const override;
-    Game* EditGame() override;
-    const Game* GetGame() const override;
+    Simulation::Modifiers::Events::BeliefReference GetBelief() const override;
+    Simulation::Modifiers::Events::ReligionReference GetReligion() const override;
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
 
-    Id belief, player, religion;
-    Objects& objects;
+    Simulation::Modifiers::Id belief, player, religion;
+    Simulation::Modifiers::Events::Objects& objects;
 
 public:
     // XP2 declaration 0x23e86b0
@@ -297,31 +317,31 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-struct ImprovementObject final : ModifierObject, ImprovementInterface, GameInterface, TeamInterface, PlayerInterface,
-        PlotInterface, CityInterface {
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+struct Improvement final : ModifierObject, Simulation::Modifiers::Events::ImprovementInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
+        Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
-    Id GetImprovement() const override;
+    Simulation::Modifiers::Id GetImprovement() const override;
     bool IsFixedLocation() const;
-    ImprovementObject(Objects& objects, const ImprovementReference& reference);
-    ObjectTypeId GetTypeId() const override;
+    Improvement(Simulation::Modifiers::Events::Objects& objects, const GameEffects::ImprovementReference& reference);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
-    Component GetCityComponentId() const override;
-    City* EditCity() override;
-    City* GetCity() const override;
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    Player* EditPlayer() override;
-    const Player* GetPlayer() const override;
-    Id GetPlayerId() const override;
-    Id GetTeam() const override;
-    const std::vector<Id>* GetTeamPlayers() const override;
-    const Map::Plot* GetPlot() const override;
-    Id GetPlotIndex() const override;
-    PlotCoord GetPlotLocation() const override;
+    Simulation::Modifiers::Events::Component GetCityComponentId() const override;
+    Simulation::Modifiers::Events::City* EditCity() override;
+    Simulation::Modifiers::Events::City* GetCity() const override;
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
+    Simulation::Modifiers::Id GetTeam() const override;
+    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
+    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    Simulation::Modifiers::Id GetPlotIndex() const override;
+    Simulation::PlotCoord GetPlotLocation() const override;
 
-    ImprovementReference reference;
-    Objects& objects;
+    GameEffects::ImprovementReference reference;
+    Simulation::Modifiers::Events::Objects& objects;
 
 public:
     // XP2 declaration 0x23ec980
@@ -339,22 +359,22 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-struct TeamObject final : ModifierObject, GameInterface, TeamInterface, PlayerInterface {
-    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
-    TeamObject(Objects& objects, Id team);
-    ObjectTypeId GetTypeId() const override;
+struct Team final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Team(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id team);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
-    Id GetTeam() const override;
-    Game* EditGame() override;
-    const Game* GetGame() const override;
-    Player* EditPlayer() override;
-    const Player* GetPlayer() const override;
-    Id GetPlayerId() const override;
-    const std::vector<Id>* GetTeamPlayers() const override;
+    Simulation::Modifiers::Id GetTeam() const override;
+    Simulation::Modifiers::Events::Game* EditGame() override;
+    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Events::Player* EditPlayer() override;
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override;
+    Simulation::Modifiers::Id GetPlayerId() const override;
+    const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
 
-    Id team;
-    Objects& objects;
+    Simulation::Modifiers::Id team;
+    Simulation::Modifiers::Events::Objects& objects;
 
 public:
     // XP2 declaration 0x23ef800
@@ -372,12 +392,16 @@ public:
     std::string ToString() const;
 };
 
+} // namespace GameEffects::Objects
+
+namespace Simulation::Modifiers::Events {
+
 struct Objects {
-    found_city::World& world;
-    const plot_yield::Rules& plots;
+    GameCore::City::Placement& world;
+    const GameCore::Map::Improvement::Yields& plots;
     std::function<District*(Component)> district;
-    std::function<void(const ModifierObject&, ObjectTypeId)> unsupported_interface{};
-    ObjectPool pool{};
+    std::function<void(const GameEffects::Objects::ModifierObject&, ObjectTypeId)> unsupported_interface{};
+    GameEffects::ObjectPool pool{};
     std::map<std::pair<Source, Id>, Rule> rules{};
 
     Object MakeObject(const Player*);
@@ -400,4 +424,4 @@ struct Objects {
     const Player* FindPlayer(Id) const;
 };
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

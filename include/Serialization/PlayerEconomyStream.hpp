@@ -5,12 +5,12 @@
 
 #include <iosfwd>
 
-namespace c6::plot_yield { struct Definitions; }
+namespace GameCore::AI { struct ValueManager; }
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 struct TreasuryStream {
-    Treasury& treasury;
+    GameCore::Player::Treasury& treasury;
     std::span<const std::uint32_t> improvements;
 
     static std::ostream& WriteDeal(std::ostream&, const GoldDealKey&);
@@ -20,8 +20,8 @@ struct TreasuryStream {
 };
 
 struct ResourcesStream {
-    PlayerResources& resources; // Initialized with the owner's live visibility view.
-    const plot_yield::Definitions& definitions;
+    GameCore::Player::Resources& resources; // Initialized with the owner's live visibility view.
+    const GameCore::AI::ValueManager& definitions;
 
     std::ostream& WriteCityResource(std::ostream&, const CityResource&) const;
     std::istream& ReadCityResource(std::istream&, CityResource&) const;
@@ -31,4 +31,4 @@ struct ResourcesStream {
     std::istream& ReadResources(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

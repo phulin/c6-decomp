@@ -12,35 +12,39 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include <vector>
 
-namespace c6::culture_operations {
+namespace Simulation::CultureOperations {
 
-using initialization::Hash;
-using initialization::Id;
-using initialization::StartingUnit;
-using unit_operations::Registry;
-namespace ops = skip_turn;
-using Plot = Map::Plot;
+using Initialization::Hash;
+using Initialization::Id;
 
-[[nodiscard]] const visibility::Instance& GetLocalPlayerVisibility(
-    const initialization::Initializer&, const visibility::Manager&);
+using UnitOperations::Registry;
+namespace ops = SkipTurn;
+using Plot = GameCore::Map::IInstance::Plot;
+
+[[nodiscard]] const GameCore::Map::Player::Visibility::Instance& GetLocalPlayerVisibility(
+    const Initialization::Initializer&, const GameCore::Map::Player::Visibility::Manager&);
 
 // Shared observer and unit reports for the two culture operations.
-bool ReportStart(ops::Manager&, StartingUnit&, const initialization::Initializer&,
-                 const visibility::Manager*, Hash operation, Hash subtype);
+bool ReportStart(GameCore::Unit::Operations::Manager&, GameCore::Unit::Instance&, const Initialization::Initializer&,
+                 const GameCore::Map::Player::Visibility::Manager*, Hash operation, Hash subtype);
 
-struct Park {
-    Id founder, turn;
-    std::vector<Id> plots; // Base, NW, NE, then the tile two rows north.
-    Id feature = -1; // Last natural wonder, if any, for naming.
+}
+
+namespace GameCore::Game {
+
+struct ParkData {
+    Simulation::CultureOperations::Id founder, turn;
+    std::vector<Simulation::CultureOperations::Id> plots; // Base, NW, NE, then the tile two rows north.
+    Simulation::CultureOperations::Id feature = -1; // Last natural wonder, if any, for naming.
     std::string name{};
-    Park();
+    ParkData();
     // Linux XP2 RVA 0x2a0a450
-    Park(Park&&) noexcept = default;
+    ParkData(ParkData&&) noexcept = default;
     // Linux XP2 RVA 0x2a0aac0
-    Park(const Park&) = default;
-    Park& operator=(const Park&) = default;
-    Park& operator=(Park&&) noexcept = default;
-    [[nodiscard]] NotificationTarget GetID() const;
+    ParkData(const ParkData&) = default;
+    ParkData& operator=(const ParkData&) = default;
+    ParkData& operator=(ParkData&&) noexcept = default;
+    [[nodiscard]] GameCore::Player::ComponentID GetID() const;
 
 public:
     // XP2 declaration 0x2a04a80
@@ -58,6 +62,10 @@ public:
     String::Basic GetName() const;
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::CultureOperations {
+
 enum class ParkEvent : Hash {
     created = 0xbe698d56, visibility = 0xd5243371, removing = 0x83aca6da, removed = 0x6359a82c
 };
@@ -65,9 +73,9 @@ enum class ParkEvent : Hash {
 struct ParkReport {
     ParkEvent event;
     PlotCoord location;
-    NotificationTarget park;
+    GameCore::Player::ComponentID park;
     Id player = -1;
-    visibility::State state = visibility::State::unknown;
+    Visibility::State state = Visibility::State::unknown;
     bool operator==(const ParkReport&) const = default;
 };
 
@@ -75,56 +83,60 @@ struct PotentialPark {
     Id base, appeal;
 };
 
-struct NationalParks final : components::Component {
-    builder::World& world;
-    std::vector<Park> parks{};
-    Id owning_amenities = 2, nearby_cities = 4;
-    std::function<void(Id, PlotCoord)> constructed{};
-    std::function<void(Id, PlotCoord)> removed{};
-    std::function<void(ParkReport)> report{};
+}
+
+namespace GameCore::Game {
+
+struct NationalParks final : Simulation::Components::Component {
+    GameCore::Map::Improvement::Builder& world;
+    std::vector<ParkData> parks{};
+    Simulation::CultureOperations::Id owning_amenities = 2, nearby_cities = 4;
+    std::function<void(Simulation::CultureOperations::Id, Simulation::PlotCoord)> constructed{};
+    std::function<void(Simulation::CultureOperations::Id, Simulation::PlotCoord)> removed{};
+    std::function<void(Simulation::CultureOperations::ParkReport)> report{};
     // Localization is external. Exactly one argument identifies the name source.
-    std::function<std::string(Id feature, const found_city::Record* city)> park_name{};
+    std::function<std::string(Simulation::CultureOperations::Id feature, const GameCore::City::Instance* city)> park_name{};
 
-    requirements::Signal<Id, PlotCoord> park_constructed{}, park_removed{};
-    initialization::Initializer* game = nullptr;
+    Simulation::Requirements::Signal<Simulation::CultureOperations::Id, Simulation::PlotCoord> park_constructed{}, park_removed{};
+    Simulation::Initialization::Initializer* game = nullptr;
 
-    explicit NationalParks(builder::World&);
-    [[nodiscard]] static std::unique_ptr<NationalParks> CreateComponent(builder::World&);
-    [[nodiscard]] static const NationalParks* Get(const components::Game&);
-    [[nodiscard]] static NationalParks* Edit(components::Game&);
+    explicit NationalParks(GameCore::Map::Improvement::Builder&);
+    [[nodiscard]] static std::unique_ptr<NationalParks> CreateComponent(GameCore::Map::Improvement::Builder&);
+    [[nodiscard]] static const NationalParks* Get(const Simulation::Components::Game&);
+    [[nodiscard]] static NationalParks* Edit(Simulation::Components::Game&);
     void Initialize() override;
     void Uninitialize() override;
     void Reset();
     void DoTurn() override;
-    static bool HigherAppeal(const PotentialPark&, const PotentialPark&);
-    bool CloserCity(const Plot& base, WorkerCityID first, WorkerCityID second) const;
+    static bool HigherAppeal(const Simulation::CultureOperations::PotentialPark&, const Simulation::CultureOperations::PotentialPark&);
+    bool CloserCity(const Simulation::CultureOperations::Plot& base, Simulation::WorkerCityID first, Simulation::WorkerCityID second) const;
 
-    [[nodiscard]] const Park* FindParkID(NotificationTarget) const;
-    [[nodiscard]] Hash GetCount() const;
-    [[nodiscard]] const Park* GetAtIndex(Hash) const;
-    [[nodiscard]] const Park* GetAtLocation(PlotCoord) const;
-    [[nodiscard]] std::string GetNationalParkName(PlotCoord) const;
-    bool RestoreVisibility(const Park*) const;
-    bool RestoreVisualState(const Park*) const;
-    void RemovePark(Id plot);
-    void RemoveParks(const found_city::Record&);
+    [[nodiscard]] const ParkData* FindParkID(GameCore::Player::ComponentID) const;
+    [[nodiscard]] Simulation::CultureOperations::Hash GetCount() const;
+    [[nodiscard]] const ParkData* GetAtIndex(Simulation::CultureOperations::Hash) const;
+    [[nodiscard]] const ParkData* GetAtLocation(Simulation::PlotCoord) const;
+    [[nodiscard]] std::string GetNationalParkName(Simulation::PlotCoord) const;
+    bool RestoreVisibility(const ParkData*) const;
+    bool RestoreVisualState(const ParkData*) const;
+    void RemovePark(Simulation::CultureOperations::Id plot);
+    void RemoveParks(const GameCore::City::Instance&);
 
-    [[nodiscard]] const Park* FindPark(PlotCoord) const;
-    [[nodiscard]] bool IsNationalPark(PlotCoord) const;
-    [[nodiscard]] bool IsValidParkTile(const Plot*, Id player) const;
-    [[nodiscard]] bool HasPassableTile(Id base) const;
-    [[nodiscard]] std::vector<Id> GetPossibleParks(Id player) const;
-    [[nodiscard]] std::vector<Id> GetPossibleParkTiles(Id player) const;
-    [[nodiscard]] const Plot* GetAssociatedBaseTile(const Plot&, Id player) const;
-    void DesignatePark(Id player, PlotCoord base);
-    void ChangeTourismNationalParksModifier(Id player, Id change);
-    [[nodiscard]] Id GetTourismNationalParksModifier(Id player) const;
-    [[nodiscard]] Id GetTourismFromPark(const Park&) const;
-    [[nodiscard]] Id GetTourismFromParkAt(Id plot) const;
-    [[nodiscard]] Id GetParkTourismForCity(const found_city::Record&) const;
-    void RecordTourismFromParks(Id player);
-    void ApplyNationalParkAmenityToNearbyCities(Id player, const Plot&, const found_city::Record&);
-    void ComputeParkAmenitiesForPlayer(Id player);
+    [[nodiscard]] const ParkData* FindPark(Simulation::PlotCoord) const;
+    [[nodiscard]] bool IsNationalPark(Simulation::PlotCoord) const;
+    [[nodiscard]] bool IsValidParkTile(const Simulation::CultureOperations::Plot*, Simulation::CultureOperations::Id player) const;
+    [[nodiscard]] bool HasPassableTile(Simulation::CultureOperations::Id base) const;
+    [[nodiscard]] std::vector<Simulation::CultureOperations::Id> GetPossibleParks(Simulation::CultureOperations::Id player) const;
+    [[nodiscard]] std::vector<Simulation::CultureOperations::Id> GetPossibleParkTiles(Simulation::CultureOperations::Id player) const;
+    [[nodiscard]] const Simulation::CultureOperations::Plot* GetAssociatedBaseTile(const Simulation::CultureOperations::Plot&, Simulation::CultureOperations::Id player) const;
+    void DesignatePark(Simulation::CultureOperations::Id player, Simulation::PlotCoord base);
+    void ChangeTourismNationalParksModifier(Simulation::CultureOperations::Id player, Simulation::CultureOperations::Id change);
+    [[nodiscard]] Simulation::CultureOperations::Id GetTourismNationalParksModifier(Simulation::CultureOperations::Id player) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetTourismFromPark(const ParkData&) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetTourismFromParkAt(Simulation::CultureOperations::Id plot) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetParkTourismForCity(const GameCore::City::Instance&) const;
+    void RecordTourismFromParks(Simulation::CultureOperations::Id player);
+    void ApplyNationalParkAmenityToNearbyCities(Simulation::CultureOperations::Id player, const Simulation::CultureOperations::Plot&, const GameCore::City::Instance&);
+    void ComputeParkAmenitiesForPlayer(Simulation::CultureOperations::Id player);
 
 public:
     // XP2 declaration 0x2a04bf0
@@ -141,83 +153,99 @@ public:
     void GetCitiesToReceiveExtraAmeneties(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * parkPlot, const GameCore::City::Instance * parkCity, std::vector<GameCore::City::Instance *> & cities) const;
 };
 
-void ChangeParkCharges(StartingUnit&, Id change, ops::Effects&);
+} // namespace GameCore::Game
 
-struct DesignatePark final : ops::BaseHandler {
-    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
-    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
-    NationalParks& parks;
-    explicit DesignatePark(NationalParks&);
-    static std::unique_ptr<DesignatePark> Create(NationalParks&);
-    static bool Register(Registry&, NationalParks&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const Registry&);
-    static ops::Request MakeRequest(const Registry&, Id x, Id y);
-    std::shared_ptr<ops::Parameters> MakeParameters() const override;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+namespace Simulation::CultureOperations {
+
+void ChangeParkCharges(GameCore::Unit::Instance&, Id change, ops::Effects&);
+
+}
+
+namespace GameCore::Unit::Operations {
+
+struct DesignatePark final : BaseHandler {
+    static GameCore::SharedParameters::SingleLocation* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*);
+    GameCore::Game::NationalParks& parks;
+    explicit DesignatePark(GameCore::Game::NationalParks&);
+    static std::unique_ptr<DesignatePark> Create(GameCore::Game::NationalParks&);
+    static bool Register(Simulation::UnitOperations::Registry&, GameCore::Game::NationalParks&);
+    static Simulation::CultureOperations::Hash GetOperationHash();
+    static Simulation::CultureOperations::Id GetOperationType(const Simulation::UnitOperations::Registry&);
+    static Simulation::SkipTurn::Request MakeRequest(const Simulation::UnitOperations::Registry&, Simulation::CultureOperations::Id x, Simulation::CultureOperations::Id y);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(Manager&, const Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~DesignatePark() override;
 };
+
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::CultureOperations {
 
 struct VenueModifiers {
     std::map<Id, Id> districts{}, improvements{};
     Id national_park = 0, natural_wonder = 0;
 };
 
+}
+
+namespace GameCore::Unit {
+
 // Unit-specific state, keyed by owner and full recycled unit ID in Tourism.
 struct RockBand {
-    Id level = 1, sales = 0;
+    Simulation::CultureOperations::Id level = 1, sales = 0;
     bool max_level = false, max_promotions = false;
-    VenueModifiers levels{}, tourism{};
-    Id peace = 0, loyalty = 0, range = 0, range_percent = 0, convert = 0;
-    std::map<Id, Id> yields{};
-    std::vector<Id> concerts{};
-    UnitExperience* experience = nullptr;
+    Simulation::CultureOperations::VenueModifiers levels{}, tourism{};
+    Simulation::CultureOperations::Id peace = 0, loyalty = 0, range = 0, range_percent = 0, convert = 0;
+    std::map<Simulation::CultureOperations::Id, Simulation::CultureOperations::Id> yields{};
+    std::vector<Simulation::CultureOperations::Id> concerts{};
+    Experience* experience = nullptr;
 
     RockBand();
     void Reset();
-    void Initialize(UnitExperience&);
-    [[nodiscard]] Id GetLevel() const;
+    void Initialize(Experience&);
+    [[nodiscard]] Simulation::CultureOperations::Id GetLevel() const;
     [[nodiscard]] bool IsMaxLevel() const;
     [[nodiscard]] bool IsMaxPromotions() const;
-    [[nodiscard]] Id GetAlbumSales(Id owner, const initialization::StartingGrants&) const;
-    void ChangeAlbumSales(Id delta);
-    void ChangeLevel(Id delta);
+    [[nodiscard]] Simulation::CultureOperations::Id GetAlbumSales(Simulation::CultureOperations::Id owner, const Simulation::Initialization::StartingGrants&) const;
+    void ChangeAlbumSales(Simulation::CultureOperations::Id delta);
+    void ChangeLevel(Simulation::CultureOperations::Id delta);
     void ChangeMaxLevel(bool);
     void ChangeMaxPromotions(bool);
-    [[nodiscard]] Id GetPostTourismBombForeignLoyalty() const;
-    [[nodiscard]] Id GetModifiedTourismBombPlayerRange() const;
-    [[nodiscard]] Id GetModifiedTourismBombValueAtRange() const;
-    [[nodiscard]] Id GetModifiedTourismBombValueTargetPeace() const;
-    [[nodiscard]] Id GetModifiedYieldPerTourismBomb(Id yield) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetPostTourismBombForeignLoyalty() const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedTourismBombPlayerRange() const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedTourismBombValueAtRange() const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedTourismBombValueTargetPeace() const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedYieldPerTourismBomb(Simulation::CultureOperations::Id yield) const;
     [[nodiscard]] bool IsTourismBombConvertCity() const;
-    [[nodiscard]] Id GetModifiedRockbandLevelDistrict(Id district) const;
-    [[nodiscard]] Id GetModifiedRockbandLevelImprovement(Id improvement) const;
-    [[nodiscard]] Id GetModifiedRockbandLevelNationaPark() const;
-    [[nodiscard]] Id GetModifiedRockbandLevelNaturalWonder() const;
-    [[nodiscard]] Id GetModifiedTourismBombValueDistrict(Id district) const;
-    [[nodiscard]] Id GetModifiedTourismBombValueImprovement(Id improvement) const;
-    [[nodiscard]] Id GetModifiedTourismBombValueNationalPark() const;
-    [[nodiscard]] Id GetModifiedTourismBombValueNaturalWonder() const;
-    void ChangeModifiedRockbandLevelDistrict(Id district, Id delta);
-    void ChangeModifiedRockbandLevelImprovement(Id improvement, Id delta);
-    void ChangeModifiedRockbandLevelNationalPark(Id delta);
-    void ChangeModifiedRockbandLevelNaturalWonder(Id delta);
-    void ChangeModifiedTourismBombValueDistrict(Id district, Id delta);
-    void ChangeModifiedTourismBombValueImprovement(Id improvement, Id delta);
-    void ChangeModifiedTourismBombValueNationalPark(Id delta);
-    void ChangeModifiedTourismBombValueNaturalWonder(Id delta);
-    void ChangeModifiedTourismBombValueTargetPeace(Id delta);
-    void ChangeModifiedTourismBombPlayerRange(Id delta);
-    void ChangeModifiedTourismBombValueAtRange(Id delta);
-    void ChangePostTourismBombForeignLoyalty(Id delta);
-    void ChangeModifiedYieldPerTourismBomb(Id yield, Id delta);
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedRockbandLevelDistrict(Simulation::CultureOperations::Id district) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedRockbandLevelImprovement(Simulation::CultureOperations::Id improvement) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedRockbandLevelNationaPark() const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedRockbandLevelNaturalWonder() const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedTourismBombValueDistrict(Simulation::CultureOperations::Id district) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedTourismBombValueImprovement(Simulation::CultureOperations::Id improvement) const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedTourismBombValueNationalPark() const;
+    [[nodiscard]] Simulation::CultureOperations::Id GetModifiedTourismBombValueNaturalWonder() const;
+    void ChangeModifiedRockbandLevelDistrict(Simulation::CultureOperations::Id district, Simulation::CultureOperations::Id delta);
+    void ChangeModifiedRockbandLevelImprovement(Simulation::CultureOperations::Id improvement, Simulation::CultureOperations::Id delta);
+    void ChangeModifiedRockbandLevelNationalPark(Simulation::CultureOperations::Id delta);
+    void ChangeModifiedRockbandLevelNaturalWonder(Simulation::CultureOperations::Id delta);
+    void ChangeModifiedTourismBombValueDistrict(Simulation::CultureOperations::Id district, Simulation::CultureOperations::Id delta);
+    void ChangeModifiedTourismBombValueImprovement(Simulation::CultureOperations::Id improvement, Simulation::CultureOperations::Id delta);
+    void ChangeModifiedTourismBombValueNationalPark(Simulation::CultureOperations::Id delta);
+    void ChangeModifiedTourismBombValueNaturalWonder(Simulation::CultureOperations::Id delta);
+    void ChangeModifiedTourismBombValueTargetPeace(Simulation::CultureOperations::Id delta);
+    void ChangeModifiedTourismBombPlayerRange(Simulation::CultureOperations::Id delta);
+    void ChangeModifiedTourismBombValueAtRange(Simulation::CultureOperations::Id delta);
+    void ChangePostTourismBombForeignLoyalty(Simulation::CultureOperations::Id delta);
+    void ChangeModifiedYieldPerTourismBomb(Simulation::CultureOperations::Id yield, Simulation::CultureOperations::Id delta);
     void AddTourismBombCityConvertCity();
     void RemoveTourismBombCityConvertCity();
-    void AddConcertPlot(Id plot);
-    [[nodiscard]] bool GetRockBandPlayedAtPlot(Id plot) const;
+    void AddConcertPlot(Simulation::CultureOperations::Id plot);
+    [[nodiscard]] bool GetRockBandPlayedAtPlot(Simulation::CultureOperations::Id plot) const;
 
 public:
     // XP2 declaration 0x2c2d2e0
@@ -230,6 +258,10 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 };
+
+} // namespace GameCore::Unit
+
+namespace Simulation::CultureOperations {
 
 struct UnitDefinition {
     bool possible;
@@ -251,39 +283,39 @@ struct ActivationPlot {
 };
 
 struct Tourism {
-    NationalParks& parks;
-    unit_lifetime::Manager& lifetime;
+    GameCore::Game::NationalParks& parks;
+    GameCore::Unit::Manager& lifetime;
     // Borrow the active player's major roster including its live culture components.
-    std::function<const civics::TourismWorld&(Id)> players;
-    std::map<std::pair<Id, Hash>, RockBand> bands{};
+    std::function<const Simulation::Civics::TourismWorld&(Id)> players;
+    std::map<std::pair<Id, Hash>, GameCore::Unit::RockBand> bands{};
     std::map<Hash, UnitDefinition> units{};
     std::map<Hash, Id> buildings{};
     std::vector<ConcertResult> results{}; // Collection order, highest threshold first.
     Id wonder_value = 0, max_level = 0, max_promotions = 0;
     std::function<bool(Id)> at_war_with_major{};
-    std::function<bool(const StartingUnit&)> has_name{};
-    std::function<void(StartingUnit&, PlotCoord, Id tourism, Id result)> performed{};
+    std::function<bool(const GameCore::Unit::Instance&)> has_name{};
+    std::function<void(GameCore::Unit::Instance&, PlotCoord, Id tourism, Id result)> performed{};
 
-    NationalParks& SharedParks() const;
-    [[nodiscard]] const RockBand& GetRockBand(const StartingUnit&) const;
-    RockBand& EditRockBand(const StartingUnit&);
-    void VisitActivationPlot(const StartingUnit&, const visibility::Instance&, const Plot*,
+    GameCore::Game::NationalParks& SharedParks() const;
+    [[nodiscard]] const GameCore::Unit::RockBand& GetRockBand(const GameCore::Unit::Instance&) const;
+    GameCore::Unit::RockBand& EditRockBand(const GameCore::Unit::Instance&);
+    void VisitActivationPlot(const GameCore::Unit::Instance&, const GameCore::Map::Player::Visibility::Instance&, const Plot*,
                              std::vector<ActivationPlot>&) const;
-    void GetActivationPlots(const StartingUnit&, std::vector<ActivationPlot>&, Id radius = -1) const;
-    [[nodiscard]] bool CanEverTourismBomb(const StartingUnit*) const;
-    [[nodiscard]] bool CanTourismBomb(const Plot*, const StartingUnit*, Requirement&) const;
+    void GetActivationPlots(const GameCore::Unit::Instance&, std::vector<ActivationPlot>&, Id radius = -1) const;
+    [[nodiscard]] bool CanEverTourismBomb(const GameCore::Unit::Instance*) const;
+    [[nodiscard]] bool CanTourismBomb(const Plot*, const GameCore::Unit::Instance*, Requirement&) const;
     [[nodiscard]] Id GetTourismBombValueBuilding(Id building) const;
     [[nodiscard]] Id GetTourismBombValueWonders() const;
-    [[nodiscard]] Id GetTourismBombValue(const Plot*, const StartingUnit*) const;
-    [[nodiscard]] Id CalculateLevel(const StartingUnit&, PlotCoord) const;
-    [[nodiscard]] Id ComputeDieRollModifier(const StartingUnit&, PlotCoord) const;
+    [[nodiscard]] Id GetTourismBombValue(const Plot*, const GameCore::Unit::Instance*) const;
+    [[nodiscard]] Id CalculateLevel(const GameCore::Unit::Instance&, PlotCoord) const;
+    [[nodiscard]] Id ComputeDieRollModifier(const GameCore::Unit::Instance&, PlotCoord) const;
     [[nodiscard]] static Id GetNumRollsForResult(Id low, Id high);
-    [[nodiscard]] std::vector<Id> GetResultsArray(const StartingUnit&, PlotCoord) const;
-    [[nodiscard]] Id GetProbabilityUnitDies(const StartingUnit&, PlotCoord) const;
-    [[nodiscard]] Id GetConcertResult(const StartingUnit&) const;
+    [[nodiscard]] std::vector<Id> GetResultsArray(const GameCore::Unit::Instance&, PlotCoord) const;
+    [[nodiscard]] Id GetProbabilityUnitDies(const GameCore::Unit::Instance&, PlotCoord) const;
+    [[nodiscard]] Id GetConcertResult(const GameCore::Unit::Instance&) const;
     [[nodiscard]] static Id CalculateTourismBonusYield(Id tourism, Id percent);
-    void LevelUpRockBand(StartingUnit&);
-    void ResolveAdditionalTourismBombEffects(Id result, StartingUnit&, PlotCoord, Id tourism,
+    void LevelUpRockBand(GameCore::Unit::Instance&);
+    void ResolveAdditionalTourismBombEffects(Id result, GameCore::Unit::Instance&, PlotCoord, Id tourism,
                                              ops::Effects* reports = nullptr);
 };
 
@@ -292,27 +324,35 @@ struct Preview {
     Requirement result;
 };
 
-struct TourismBomb final : ops::BaseHandler {
-    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
-    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
-    Tourism& rules;
+}
+
+namespace GameCore::Unit::Operations::XP2 {
+
+struct TourismBomb final : GameCore::Unit::Operations::BaseHandler {
+    static GameCore::SharedParameters::SingleLocation* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*);
+    Simulation::CultureOperations::Tourism& rules;
     // Optional numeric preview for direct admission queries.
-    Preview* preview = nullptr;
-    explicit TourismBomb(Tourism&);
-    static std::unique_ptr<TourismBomb> Create(Tourism&);
-    static bool Register(Registry&, Tourism&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const Registry&);
-    static ops::Request MakeRequest(const Registry&, PlotCoord);
-    std::shared_ptr<ops::Parameters> MakeParameters() const override;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
+    Simulation::CultureOperations::Preview* preview = nullptr;
+    explicit TourismBomb(Simulation::CultureOperations::Tourism&);
+    static std::unique_ptr<TourismBomb> Create(Simulation::CultureOperations::Tourism&);
+    static bool Register(Simulation::UnitOperations::Registry&, Simulation::CultureOperations::Tourism&);
+    static Simulation::CultureOperations::Hash GetOperationHash();
+    static Simulation::CultureOperations::Id GetOperationType(const Simulation::UnitOperations::Registry&);
+    static Simulation::SkipTurn::Request MakeRequest(const Simulation::UnitOperations::Registry&, Simulation::PlotCoord);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    void Start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, Simulation::SkipTurn::StartData&) const override;
 
 public:
     ~TourismBomb() override;
 };
 
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::CultureOperations {
+
 // Register before binding manager contexts. Missing operation definitions are skipped.
 void RegisterAvailable(Registry&, Tourism&);
 
-} // namespace c6::culture_operations
+} // namespace Simulation::CultureOperations

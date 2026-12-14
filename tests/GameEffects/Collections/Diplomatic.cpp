@@ -7,33 +7,33 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::modifiers;
-namespace col = c6::modifiers::collections;
+using namespace Simulation::Modifiers;
+namespace col = Simulation::Modifiers::Collections;
 using col::AllianceReference;
-using Store = c6::congress::EmergencyStore;
+using Store = Simulation::Congress::EmergencyStore;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
-Object object(Id id) { return std::make_shared<ModifierObject>(id); }
+Object object(Id id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 
-struct PlayerSubject final : ModifierObject, c6::modifiers::events::PlayerInterface {
-    PlayerSubject(Id instance, Id player) : ModifierObject{instance}, player{player} {}
-    c6::modifiers::events::Player* EditPlayer() override { return nullptr; }
-    const c6::modifiers::events::Player* GetPlayer() const override { return nullptr; }
+struct PlayerSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::PlayerInterface {
+    PlayerSubject(Id instance, Id player) : GameEffects::Objects::ModifierObject{instance}, player{player} {}
+    Simulation::Modifiers::Events::Player* EditPlayer() override { return nullptr; }
+    const Simulation::Modifiers::Events::Player* GetPlayer() const override { return nullptr; }
     Id GetPlayerId() const override { return player; }
     Id player;
 };
 
-struct AllianceSubject final : ModifierObject, c6::modifiers::events::AllianceInterface {
-    AllianceSubject(Id instance, AllianceReference alliance) : ModifierObject{instance}, alliance{alliance} {}
+struct AllianceSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::AllianceInterface {
+    AllianceSubject(Id instance, AllianceReference alliance) : GameEffects::Objects::ModifierObject{instance}, alliance{alliance} {}
     AllianceReference GetAlliance() const override { return alliance; }
     AllianceReference alliance;
 };
 
-struct EmergencySubject final : ModifierObject, c6::modifiers::events::EmergencyInterface {
-    EmergencySubject(Id instance, Store::Key key) : ModifierObject{instance}, key{key} {}
+struct EmergencySubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::EmergencyInterface {
+    EmergencySubject(Id instance, Store::Key key) : GameEffects::Objects::ModifierObject{instance}, key{key} {}
     Store::Key GetEmergency() const override { return key; }
     Store::Key key;
 };
@@ -41,7 +41,7 @@ struct EmergencySubject final : ModifierObject, c6::modifiers::events::Emergency
 struct Fixture {
     col::Roster data;
     Store store;
-    c6::diplomacy::DiplomaticRelations game{4};
+    GameCore::Game::DiplomaticRelations game{4};
     col::DiplomaticRoster groups{data, store, game};
     col::Player p{std::make_shared<PlayerSubject>(1, 1), 1}, q{object(2), 2}, other{object(3), 3};
     col::City a{object(4), {1, 10}, true}, b{object(5), {2, 10}, true};
@@ -86,7 +86,7 @@ struct Fixture {
 struct Events {
     std::vector<Id> ids;
     int changes = 0;
-    explicit Events(SimpleCollection& c) {
+    explicit Events(GameEffects::Collections::SimpleCollection& c) {
         c.GetOnChanged().Subscribe([this] { ++changes; });
         c.GetOnItemsAddedOrRemoved().Subscribe([this](const Object& o, bool add) {
             ids.push_back((add ? 1 : -1) * o->GetInstanceId());
@@ -94,7 +94,7 @@ struct Events {
     }
 };
 
-void items(SimpleCollection& c, const Objects& expected) {
+void items(GameEffects::Collections::SimpleCollection& c, const Objects& expected) {
     Objects out{object(-1)};
     check(c.Items(out) && out == expected, "ordered collection snapshot");
 }
@@ -103,10 +103,10 @@ void lifetimes() {
     Fixture f;
     auto& r = f.data;
     {
-        col::AllianceCities cities{f.groups};
-        col::AllianceDistricts districts{f.groups};
-        col::AlliancePlayers players{f.groups};
-        col::AllianceUnits units{f.groups};
+        GameEffects::Collections::AllianceCities cities{f.groups};
+        GameEffects::Collections::AllianceDistricts districts{f.groups};
+        GameEffects::Collections::AlliancePlayers players{f.groups};
+        GameEffects::Collections::AllianceUnits units{f.groups};
         check(cities.Initialize(f.pair) && districts.Initialize(f.pair) &&
               players.Initialize(f.pair) && units.Initialize(f.pair), "bind alliance");
         check(!r.built.Empty() && !r.city_destroyed.Empty() && !r.constructed.Empty() &&
@@ -119,7 +119,7 @@ void lifetimes() {
           r.player_initialized.Empty() && r.unit_created.Empty() && r.unit_destroyed.Empty(),
           "alliance subscriptions released");
 
-    auto trained = f.groups.Factory(1, col::AllianceTrainedUnits::GetTypeName())->create({});
+    auto trained = f.groups.Factory(1, GameEffects::Collections::AllianceTrainedUnits::GetTypeName())->create({});
     check(trained && !r.unit_created.Empty(), "training subscribes without an alliance interface");
     Events events(*trained);
     r.unit_created.Emit({object(22), -1}, nullptr);
@@ -131,17 +131,17 @@ void lifetimes() {
 
 void factories() {
     Fixture f;
-    f.factory<col::AllianceCities>("COLLECTION_ALLIANCE_CITIES", f.pair);
-    f.factory<col::AllianceDistricts>("COLLECTION_ALLIANCE_DISTRICTS", f.pair);
-    f.factory<col::AlliancePlayers>("COLLECTION_ALLIANCE_PLAYERS", f.pair);
-    f.factory<col::AllianceTrainedUnits>("COLLECTION_ALLIANCE_TRAINED_UNITS", f.pair);
-    f.factory<col::AllianceUnits>("COLLECTION_ALLIANCE_UNITS", f.pair);
-    f.factory<col::EmergencyCapitalCities>("COLLECTION_EMERGENCY_CAPITAL_CITIES", f.emergency);
-    f.factory<col::EmergencyCities>("COLLECTION_EMERGENCY_CITIES", f.emergency);
-    f.factory<col::EmergencyDistricts>("COLLECTION_EMERGENCY_DISTRICTS", f.emergency);
-    f.factory<col::EmergencyPlayers>("COLLECTION_EMERGENCY_PLAYERS", f.emergency);
-    f.factory<col::EmergencyUnits>("COLLECTION_EMERGENCY_UNITS", f.emergency);
-    f.factory<col::PlayerAlliances>("COLLECTION_PLAYER_ALLIANCES", f.p.object);
+    f.factory<GameEffects::Collections::AllianceCities>("COLLECTION_ALLIANCE_CITIES", f.pair);
+    f.factory<GameEffects::Collections::AllianceDistricts>("COLLECTION_ALLIANCE_DISTRICTS", f.pair);
+    f.factory<GameEffects::Collections::AlliancePlayers>("COLLECTION_ALLIANCE_PLAYERS", f.pair);
+    f.factory<GameEffects::Collections::AllianceTrainedUnits>("COLLECTION_ALLIANCE_TRAINED_UNITS", f.pair);
+    f.factory<GameEffects::Collections::AllianceUnits>("COLLECTION_ALLIANCE_UNITS", f.pair);
+    f.factory<GameEffects::Collections::EmergencyCapitalCities>("COLLECTION_EMERGENCY_CAPITAL_CITIES", f.emergency);
+    f.factory<GameEffects::Collections::EmergencyCities>("COLLECTION_EMERGENCY_CITIES", f.emergency);
+    f.factory<GameEffects::Collections::EmergencyDistricts>("COLLECTION_EMERGENCY_DISTRICTS", f.emergency);
+    f.factory<GameEffects::Collections::EmergencyPlayers>("COLLECTION_EMERGENCY_PLAYERS", f.emergency);
+    f.factory<GameEffects::Collections::EmergencyUnits>("COLLECTION_EMERGENCY_UNITS", f.emergency);
+    f.factory<GameEffects::Collections::PlayerAlliances>("COLLECTION_PLAYER_ALLIANCES", f.p.object);
     check(!f.groups.Factory(1, "MISSING"), "unregistered collection");
     f.data.unit_created.Emit(f.u, nullptr);
     f.data.city_destroyed.Emit(f.a);
@@ -149,11 +149,11 @@ void factories() {
 
 void alliances() {
     Fixture f;
-    col::AllianceCities cities{f.groups};
-    col::AllianceDistricts districts{f.groups};
-    col::AlliancePlayers players{f.groups};
-    col::AllianceUnits units{f.groups};
-    col::AllianceTrainedUnits trained{f.groups};
+    GameEffects::Collections::AllianceCities cities{f.groups};
+    GameEffects::Collections::AllianceDistricts districts{f.groups};
+    GameEffects::Collections::AlliancePlayers players{f.groups};
+    GameEffects::Collections::AllianceUnits units{f.groups};
+    GameEffects::Collections::AllianceTrainedUnits trained{f.groups};
     check(cities.Initialize(f.pair) && districts.Initialize(f.pair) && players.Initialize(f.pair) &&
           units.Initialize(f.pair) && trained.Initialize(f.pair), "alliance initializers");
     items(cities, {f.b.object, f.a.object});
@@ -205,11 +205,11 @@ void alliances() {
 
 void emergencies() {
     Fixture f;
-    col::EmergencyCapitalCities capitals{f.groups};
-    col::EmergencyCities cities{f.groups};
-    col::EmergencyDistricts districts{f.groups};
-    col::EmergencyPlayers players{f.groups};
-    col::EmergencyUnits units{f.groups};
+    GameEffects::Collections::EmergencyCapitalCities capitals{f.groups};
+    GameEffects::Collections::EmergencyCities cities{f.groups};
+    GameEffects::Collections::EmergencyDistricts districts{f.groups};
+    GameEffects::Collections::EmergencyPlayers players{f.groups};
+    GameEffects::Collections::EmergencyUnits units{f.groups};
     check(capitals.Initialize(f.emergency) && cities.Initialize(f.emergency) &&
           districts.Initialize(f.emergency) && players.Initialize(f.emergency) &&
           units.Initialize(f.emergency), "emergency initializers");
@@ -275,12 +275,12 @@ void emergencies() {
 
 void player_alliances() {
     Fixture f;
-    col::PlayerAlliances alliances{f.groups};
+    GameEffects::Collections::PlayerAlliances alliances{f.groups};
     Objects out;
     check(!alliances.Initialize(f.pair) && !alliances.GetItems(out) &&
           alliances.Initialize(f.p.object), "player interface required");
     check(col::MakeAllianceReference(f.q, f.p, 5) == f.pair->alliance, "preserve participant order");
-    c6::diplomacy::PlayerDiplomacy first, second;
+    GameCore::Player::Diplomacy first, second;
     first.player = 1;
     second.player = 2;
     f.game.players[1] = &first;

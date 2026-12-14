@@ -9,20 +9,20 @@
 #include <sstream>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture {
+struct Fixture : Test::ConstructionFixture {
     std::array<ZoningDefinition, 2> types{};
-    PlayerDistrictProduction player{types, {1, 20}};
-    DistrictProduction districts{player, yields, {}, yields.cities.front().center};
-    district_placement::World sites{world, types};
-    district_placement::Construction build{sites, city};
-    rules::cities::Instance instance{sites};
-    plot_yield::DistrictState center{0, true};
+    GameCore::Player::Districts player{types, {1, 20}};
+    GameCore::City::Districts districts{player, yields, {}, yields.cities.front().center};
+    DistrictConstruction::World sites{world, types};
+    DistrictConstruction::Construction build{sites, city};
+    GameCore::Rules::Cities::Instance instance{sites};
+    PlotYield::DistrictState center{0, true};
 
     Fixture() {
         types[1].canal = true;
@@ -35,7 +35,7 @@ struct Fixture : test::ConstructionFixture {
         other(d).owner = 0;
         other(d).city_id = 42;
     }
-    const Map::Plot* beyond(int d, int turn = 0) const {
+    const GameCore::Map::IInstance::Plot* beyond(int d, int turn = 0) const {
         return map.GetAdjacentPlot(neighbor(d)->location, (d + turn + 6) % 6);
     }
     void axis(int d) {
@@ -52,8 +52,8 @@ void lifecycle() {
     auto empty = [&] {
         return signals.plot_city_ownership_changed.Empty() && signals.plot_submerged_state_changed.Empty();
     };
-    rules::cities::Owner owner{new rules::cities::Instance(f.sites)};
-    auto* rules = rules::cities::Get(owner);
+    Rules::Cities::Owner owner{new GameCore::Rules::Cities::Instance(f.sites)};
+    auto* rules = GameCore::Rules::Cities::Get(owner);
     check(rules == owner.get() && rules->last_read_version == 0 && empty(), "initial city rule state");
     constexpr auto id = 0xd65a8912u;
     check(rules->GetID() == id && rules->IsKindOf(id) && rules->IsKindOf(0) &&
@@ -76,11 +76,11 @@ void lifecycle() {
     rules->SubscribeToSignals();
     check(!empty() && rules->last_read_version == 7, "direct subscription preserves version");
     rules->Uninitialize(owner);
-    check(empty() && !rules::cities::Get(owner), "uninitialize releases game owner");
+    check(empty() && !GameCore::Rules::Cities::Get(owner), "uninitialize releases game owner");
     f.instance.Uninitialize(owner);
     check(empty(), "uninitialize without registered game instance");
     {
-        rules::cities::Instance temporary{f.sites};
+        GameCore::Rules::Cities::Instance temporary{f.sites};
         temporary.Initialize();
         temporary.SubscribeToSignals();
         temporary.UnsubscribeFromSignals();
@@ -88,9 +88,9 @@ void lifecycle() {
               "replaced handles leave the first pair subscribed");
     }
     check(empty(), "destroyed receiver has no live callbacks");
-    auto* detached = new rules::cities::Instance(f.sites);
+    auto* detached = new GameCore::Rules::Cities::Instance(f.sites);
     detached->SubscribeToSignals();
-    rules::cities::DeleteInstance{}(detached);
+    Rules::Cities::DeleteInstance{}(detached);
     check(empty(), "deleting destructor disconnects both live handles");
 }
 
@@ -99,7 +99,7 @@ void submergence() {
     const auto calls = f.gameplay.GetCallCount();
     ResourceClimate resources;
     resources.roster = &f.game;
-    climate::Manager climate{resources, &f.yields};
+    GameCore::Game::Climate::Manager climate{resources, &f.yields};
     f.world.climate = &climate;
     climate.lowlands = {{0, f.p->index}};
     std::array<BuildingDefinition, 5> definitions{};
@@ -152,7 +152,7 @@ void submergence() {
 
 void nearest() {
     Fixture f;
-    const rules::cities::shared::Instance shared;
+    const GameCore::Rules::Cities::Shared::Instance shared;
     const auto nearest = [&](int owner, int radius) {
         return shared.GetNearestPlayerCity(f.sites, owner, f.p->location, radius);
     };
@@ -199,7 +199,7 @@ void precreation() {
     f.queue.zoning_plots.assign(2, -1);
     f.queue.districts_q8.assign(2, 0);
     f.queue.district_multipliers_q8.assign(2, 256);
-    wonders::Construction construction{f.world, f.city};
+    Wonders::Construction construction{f.world, f.city};
     BuildingProduction production{{}};
     production.wonders = &construction;
     f.queue.effects.buildings = &production;
@@ -229,7 +229,7 @@ void rejection() {
     f.sites.hill_terrains.insert(0);
     check(f.direction() == -1, "hill site");
     f.sites.hill_terrains.clear();
-    plot_yield::DistrictState canal{1, false};
+    PlotYield::DistrictState canal{1, false};
     f.land(2);
     f.other(2).district = &canal;
     check(f.direction() == 0, "district type without city instance");

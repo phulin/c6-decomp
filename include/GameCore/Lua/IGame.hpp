@@ -3,14 +3,14 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.hpp"
 
-namespace c6::initialization { struct Initializer; }
+namespace Simulation::Initialization { struct Initializer; }
 
 namespace GameCore::Lua {
 
 class IGame : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance> {
 public:
     static void Register(lua_State * L);
-    static c6::initialization::Initializer* GetInstance(lua_State *, int);
+    static Simulation::Initialization::Initializer* GetInstance(lua_State *, int);
     virtual void RegisterMembers(lua_State * L);
 protected:
     static int32_t lGetComponentID(lua_State * L);

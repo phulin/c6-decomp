@@ -278,7 +278,7 @@ bool NameUnit::MakeRequests(const GameCore::PlayerTypes playerId, GameCore::IDTy
 }
 
 // XP2 pending 0x2d8cdb0
-std::shared_ptr<c6::unit_commands::Parameters> NameUnit::MakeParameters() const {
+std::shared_ptr<Simulation::UnitCommands::Parameters> NameUnit::MakeParameters() const {
     /* XP2 assembly
     0x2d8cdb0: push   rbp
     0x2d8cdb1: push   r14

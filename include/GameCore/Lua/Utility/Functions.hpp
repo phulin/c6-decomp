@@ -23,7 +23,7 @@ template<> int Get<int>(lua_State*, int);
 template<> double Get<double>(lua_State*, int);
 template<> const char* Get<const char*>(lua_State*, int);
 template<> GameCore::Player::ComponentID Get<GameCore::Player::ComponentID>(lua_State*, int);
-template<> c6::PlotCoord Get<c6::PlotCoord>(lua_State*, int);
+template<> Simulation::PlotCoord Get<Simulation::PlotCoord>(lua_State*, int);
 
 // The analog conversions return references. SetField widens unsigned
 // arguments to double only after the reference has been read.
@@ -58,7 +58,7 @@ struct ArgValidator<unsigned> {
     static void Validate(double&, bool&, lua_State*) {}
 };
 
-void Push(lua_State* L, const c6::PlotCoord& location);
+void Push(lua_State* L, const Simulation::PlotCoord& location);
 bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index);
 }
 
@@ -90,7 +90,7 @@ bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, cons
 // XP2 declaration 0x2ce7bb0
 bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, xp2::Type<"GameCore::Interfaces::IScriptSystem1::EventTarget"> eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args);
 bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
-bool GetPlotLocation(lua_State * L, c6::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+bool GetPlotLocation(lua_State * L, Simulation::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c40
 bool GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c50

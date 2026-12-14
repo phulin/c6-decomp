@@ -5,7 +5,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Requirements/Victory/Functions.hpp"
 
-namespace c6::requirements {
+namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2394670
 void TeamHasMostReligionFollowers::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -76,11 +76,11 @@ bool TeamHasMostReligionFollowers::CheckFollowerCount(int& count, std::vector<co
     return GameEffects::Requirements::Victory::CheckTeamPointsSumLead(
         data_, GetContext(), GetSubject(), count, tied,
         // Linux XP2 RVA 0x2409260
-        [](const ScenarioBindings& data, int player) { return data.Followers(player); });
+        [](const Simulation::Requirements::ScenarioBindings& data, int player) { return data.Followers(player); });
 }
 
 // Linux XP2 RVA 0x23947d0
-bool TeamHasMostReligionFollowers::OnInitialize(const Parameters&) {
+bool TeamHasMostReligionFollowers::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect(handles_);
     auto& signals = data_.world.game.GetSignals();
     handles_[0] = signals.turn_started.Subscribe(
@@ -94,13 +94,13 @@ bool TeamHasMostReligionFollowers::OnInitialize(const Parameters&) {
 TeamHasMostReligionFollowers::~TeamHasMostReligionFollowers() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x2394910
-State TeamHasMostReligionFollowers::Test() {
+GameEffects::RequirementState TeamHasMostReligionFollowers::Test() {
     int count;
     std::vector<const std::vector<int>*> tied;
-    return CheckFollowerCount(count, tied) && tied.empty() ? Met : NotMet;
+    return CheckFollowerCount(count, tied) && tied.empty() ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2394b90
 void TeamHasMostReligionFollowers::OnGameTurnStarted() { Invalidate(); }
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

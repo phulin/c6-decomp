@@ -13,16 +13,16 @@ const char* AdjustPlayerGainTilesEnRoute::GetTypeName() { return "EFFECT_ADJUST_
 void AdjustPlayerGainTilesEnRoute::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x258dbb0
-AdjustPlayerGainTilesEnRoute::AdjustPlayerGainTilesEnRoute(c6::modifiers::WorldBindings& bindings) : PlayerEffect(bindings) {}
+AdjustPlayerGainTilesEnRoute::AdjustPlayerGainTilesEnRoute(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x2436270
 AdjustPlayerGainTilesEnRoute::~AdjustPlayerGainTilesEnRoute() = default;
 
 // Linux XP2 RVA 0x23a7600
-bool AdjustPlayerGainTilesEnRoute::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
+bool AdjustPlayerGainTilesEnRoute::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
     arguments.functions = data_.functions;
-    i_GainTileRadius = c6::FixedPointT<8>::AsInt(arguments.GetNumericValue("GainTileRadius", 0));
+    i_GainTileRadius = FixedPointT<8>::AsInt(arguments.GetNumericValue("GainTileRadius", 0));
     return true;
 }
 

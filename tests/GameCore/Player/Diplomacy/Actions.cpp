@@ -9,7 +9,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::diplomacy;
+using namespace Simulation::Diplomacy;
 constexpr Id pledge = 0x9c55a0d8, spy = 0xc298a89c, delegation = 0x1ec6b6b0;
 
 void Check(bool result, const char* name) {
@@ -17,16 +17,16 @@ void Check(bool result, const char* name) {
 }
 
 struct Fixture {
-    c6::Treasury money[3]{c6::Treasury{0}, c6::Treasury{1}, c6::Treasury{2}};
-    c6::TreasuryInputs inputs;
-    c6::PlayerResources stock{c6::Economic{100}, {}};
-    c6::congress::Player congress[3];
-    PlayerDiplomacy p[3];
-    Manager sessions;
-    DiplomaticRelations relations{3};
+    GameCore::Player::Treasury money[3]{GameCore::Player::Treasury{0}, GameCore::Player::Treasury{1}, GameCore::Player::Treasury{2}};
+    Simulation::TreasuryInputs inputs;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    GameCore::Player::Congress congress[3];
+    GameCore::Player::Diplomacy p[3];
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{3};
     std::array<Int, 3> alive{0, 1, 2};
-    c6::deals::Treaties terms{relations, {}, {}, alive};
-    c6::deals::Context context;
+    Simulation::Deals::Treaties terms{relations, {}, {}, alive};
+    Simulation::Deals::Context context;
     WarContext world{context};
     ProposalEffects proposals{world};
     DiplomaticActions actions{sessions, proposals};
@@ -40,7 +40,7 @@ struct Fixture {
             p[i].player = i;
             p[i].alive_majors = {0, 1, 2};
             relations.players[i] = &p[i];
-            context.players.emplace(i, c6::deals::Player{money[i], inputs, stock});
+            context.players.emplace(i, Simulation::Deals::Player{money[i], inputs, stock});
             context.players.at(i).team = i;
             context.players.at(i).congress = proposals.congress[i] = &congress[i];
             world.players[i].banned.resize(32);
@@ -68,15 +68,15 @@ struct Fixture {
 
     bool Reason(const char* why) const {
         return reasons.size() == 1 && reasons.front().first == 0xbd03bdd8 &&
-               std::get<Id>(reasons.front().second) == c6::initialization::MakeHash(why);
+               std::get<Id>(reasons.front().second) == GameCore::Utilities::MakeHash(why);
     }
 };
 
 void Records() {
-    PlayerDiplomacy p;
-    PromiseData empty;
+    GameCore::Player::Diplomacy p;
+    GameCore::Player::PromiseData empty;
     Check(!empty.turn && !empty.refused && !empty.broken && !empty.reported && !empty.repeated &&
-          empty.broken_turn == -1 && !IncursionData{}.turn, "record defaults");
+          empty.broken_turn == -1 && !GameCore::Player::IncursionData{}.turn, "record defaults");
     Int turn = 77;
     bool broken = true, refused = true;
     Check(!p.IsPromiseMade(1, spy, &turn, &broken, &refused) && !p.GetLastPromiseMade(1, spy, &turn, &broken)
@@ -110,7 +110,7 @@ void Records() {
     for (Int t : {9, 7, 10, 9, -2}) p.AddIncursionData(1, spy, t);
     p.AddIncursionData(1, 0x84c5abf2, -999);
     p.AddIncursionData(2, spy, 1);
-    std::vector<IncursionData> out(1);
+    std::vector<GameCore::Player::IncursionData> out(1);
     Check(!p.GetIncursionsSince(1, pledge, -1, &out) && p.GetIncursionsSince(1, spy, 7, &out) == 3 &&
           out.size() == 4 && out[0].turn == 0 && out[1].turn == 9 && out[2].turn == 10 && out[3].turn == 9,
           "strict cutoff appends duplicates in insertion order");
@@ -237,7 +237,7 @@ void Effects() {
     Fixture f;
     auto& player = f.p[0];
     auto& subject = f.world.players[0];
-    AddDiploActionOverride effect;
+    GameEffects::Effects::AddDiploActionOverride effect;
     Int civic = 88, tech = 77;
     Check(!player.GetDiploActionPrereqOverride(0, civic, tech) && civic == 88 && tech == 77, "miss untouched");
     Check(effect.Initialize() && effect.action == 0 && effect.civic == -1 && effect.tech == -1 &&
@@ -247,7 +247,7 @@ void Effects() {
           player.action_overrides.size() == 2 && player.GetDiploActionPrereqOverride(6, civic, tech) &&
           civic == 4 && tech == 7 && player.action_overrides[1].tech == 9, "permanent first match");
 
-    AdjustBannedDiplomaticActions ban;
+    GameEffects::Effects::AdjustBannedDiplomaticActions ban;
     Check(ban.Initialize() && ban.action == -1 && !ban.banned, "ban default");
     subject.ChangeBannedDiploActions(3, INT32_MAX);
     Check(ban.Initialize(3, true) && ban.Apply(subject) && subject.banned[3] == INT32_MIN &&
@@ -255,7 +255,7 @@ void Effects() {
     Check(ban.Initialize(4) && ban.Apply(subject) && subject.banned[4] == -1 &&
           ban.Remove(subject) && !subject.banned[4], "unban can go negative");
 
-    AdjustBannedDiplomaticActionsSpecificCivilization specific;
+    GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization specific;
     Check(specific.Initialize() && specific.action == -1 && specific.civilization == -1, "pair defaults");
     subject.AddBannedDiploActionsSpecificCivilizations(4, 3);
     subject.AddBannedDiploActionsSpecificCivilizations(1, 3);
@@ -287,8 +287,8 @@ void DelegationFixture() {
     Check(!f.Valid(delegation) && !f.queries, "fractional shortfall");
     f.money[0].SetGoldBalance(12800);
     Check(ordinary() && f.queries == 1 && f.money[0].GetGoldBalance() == 12800, "funded archived delegation");
-    f.proposals.response = [](const Action&, Int) { return 1; };
-    f.sessions.Dispatch(c6::diplomacy::Delegation::CreateAction(0, 1, true));
+    f.proposals.response = [](const GameCore::Diplomacy::Action::Instance&, Int) { return 1; };
+    f.sessions.Dispatch(GameCore::Diplomacy::Action::SetDelegation::CreateAction(0, 1, true));
     Check(f.money[0].GetGoldBalance() == 6400 && f.money[1].GetGoldBalance() == 6400 &&
           f.p[0].HasDelegationAt(1) && !f.Valid(delegation) && f.queries == 1, "same cost on delivery and duplicate rejection");
     f.relations.speed.cost_percent = 150;
@@ -300,17 +300,17 @@ void DelegationFixture() {
 void Prerequisites() {
     Fixture f;
     auto& rule = f.Allow(delegation, 6);
-    c6::civics::GameCulture civics;
+    GameCore::Game::Culture civics;
     civics.nodes = {{0}, {1}, {2}};
     civics.definitions = {{10}, {10}, {10}};
-    c6::civics::PlayerCulture a{civics}, b{civics};
+    GameCore::Player::Culture a{civics}, b{civics};
     f.actions.civics = &civics;
     f.actions.culture[0] = &a;
     f.actions.culture[1] = &b;
-    c6::research::GameTechs graph;
+    GameCore::Game::Techs graph;
     graph.nodes = {{0}, {1}};
     graph.definitions = {{10}, {10}};
-    c6::research::PlayerTechs x{graph}, y{graph};
+    GameCore::Player::Techs x{graph}, y{graph};
     f.relations.technologies = &graph;
     f.relations.sources[0].techs = &x;
     f.relations.sources[1].techs = &y;
@@ -400,10 +400,10 @@ void Eligibility() {
     f.Allow(0x00eb1858, 1);
     f.sessions.deals_enabled = false;
     Check(!f.Valid(1, false), "manager deal gate");
-    c6::PlayerNotifications list;
+    GameCore::Reporting::Notification::PlayerNotifications list;
     list.records.push_back({.type = 0xe661da67, .id = 7});
     f.sessions.players[1].notifications = &list;
-    f.sessions.players[1].notices[7] = {0, c6::diplomacy::Delegation::action_type};
+    f.sessions.players[1].notices[7] = {0, GameCore::Diplomacy::Action::SetDelegation::action_type};
     Check(!f.Valid(6) && owner.IsDiplomaticActionValidIgnoringNotifications(6, 1, false, false, false,
           nullptr, f.world), "pending reverse notification");
     actor.ChangeBannedDiploActions(6, 1);
@@ -456,7 +456,7 @@ void AllianceAndWar() {
     f.terms.permanent_war = false;
     Check(f.Valid(5), "peace returns before generic bans or conversions");
     f.Allow(0xe6955567, 7).no_friendship = true;
-    auto friend_action = DeclareFriend::CreateAction(0, 1, true, false);
+    auto friend_action = GameCore::Diplomacy::Action::SetFriend::CreateAction(0, 1, true, false);
     Check(f.proposals.ValidFriend(friend_action), "friendship callback resolves action hash");
     r.SetHasDeclaredFriendship(0, 1, true, 1);
     Check(!f.proposals.ValidFriend(friend_action), "bound proposal validates live state");
@@ -470,7 +470,7 @@ void Conditions() {
     f.world.players[0].converted_by[1] = true;
     Check(f.Valid(0), "conversion direction");
     rule.occupied_city = true;
-    c6::city_transfer::Diplomacy occupation;
+    GameCore::AI::Diplomatic occupation;
     f.relations.sources[1].occupation = &occupation;
     Check(!f.Valid(0), "occupied city missing");
     occupation.SetOccupyingOriginalCity(0, true);
@@ -484,7 +484,7 @@ void Conditions() {
     f.world.alive_minors = {2};
     f.context.players.at(2).suzerain = 0;
     Check(!f.Valid(0), "peace with city-state");
-    f.relations.war_types[f.relations.index(1, 2)] = Int(war::formal);
+    f.relations.war_types[f.relations.index(1, 2)] = Int(War::formal);
     Check(f.Valid(0), "war with allied city-state");
     rule.lead = 2;
     Check(!f.Valid(0), "insufficient era lead");
@@ -548,10 +548,10 @@ void CasusBelli() {
     w.players[0].converted_by[1] = true;
     w.rules[hashes[4]].lead = 2;
     owner.UpdateAvailableCasusBelli(w);
-    Check(sent == std::vector<Id>{war::holy} && owner.available_casus_belli[1][0], "live war eligibility");
+    Check(sent == std::vector<Id>{War::holy} && owner.available_casus_belli[1][0], "live war eligibility");
     w.players[0].chronology = 2;
     owner.DoTurn(40);
-    Check(sent == std::vector<Id>{war::holy, war::colonial} && owner.available_casus_belli[1][4],
+    Check(sent == std::vector<Id>{War::holy, War::colonial} && owner.available_casus_belli[1][4],
           "upkeep emits only new causes");
     std::vector<Int> order;
     w.action_valid = [&](Int actor, Int action, Int target, bool first, bool second, bool third,
@@ -566,16 +566,16 @@ void CasusBelli() {
     sent.clear();
     owner.UpdateAvailableCasusBelli(w);
     Check(order == std::vector<Int>{4,0,2,3,1,5,6,7,8} &&
-          sent == std::vector<Id>{war::colonial, war::holy, war::liberation, war::protectorate,
-                                  war::reconquest, war::territorial, war::golden, war::retribution,
-                                  war::ideological} && owner.available_casus_belli[2][2],
+          sent == std::vector<Id>{War::colonial, War::holy, War::liberation, War::protectorate,
+                                  War::reconquest, War::territorial, War::golden, War::retribution,
+                                  War::ideological} && owner.available_casus_belli[2][2],
           "native notice order and untouched unmet player");
     sent.clear();
     owner.available_casus_belli[1] = {};
     owner.at_war[1] = true;
-    f.relations.war_types[f.relations.index(0, 1)] = Int(war::formal);
+    f.relations.war_types[f.relations.index(0, 1)] = Int(War::formal);
     owner.UpdateAvailableCasusBelli(w);
-    Check(sent == std::vector<Id>{war::reconquest} && owner.available_casus_belli[1][0],
+    Check(sent == std::vector<Id>{War::reconquest} && owner.available_casus_belli[1][0],
           "reconquest omits the redundant war test, all flags still written");
 }
 } // namespace

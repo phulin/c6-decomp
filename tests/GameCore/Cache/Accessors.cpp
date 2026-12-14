@@ -185,7 +185,7 @@ void trade_cache() {
     fields.m_iFavorPerTurnFromTradingPartners = -4;
     fields.m_iLandRangeRefuel = 5;
     fields.m_iWaterRangeRefuel = 6;
-    fields.m_axInternationalYieldMultipliers.push_back(c6::FixedPointT<8>{-77});
+    fields.m_axInternationalYieldMultipliers.push_back(FixedPointT<8>{-77});
     auto copy = event;
     auto moved = std::move(copy);
     cache.Update(moved, false);
@@ -387,7 +387,7 @@ void unit_cache() {
     event.m_kConstants = {id, GameCore::UnitTypes(37), GameCore::PlayerTypes(2)};
     event.m_uiMapLayer = 4;
     auto& v = event.m_kVariants;
-    check(v.m_kLocation == c6::PlotCoord::Default() && !v.m_xMovesRemaining.raw, "unit defaults");
+    check(v.m_kLocation == Simulation::PlotCoord::Default() && !v.m_xMovesRemaining.raw, "unit defaults");
     v.m_eOwner = GameCore::PlayerTypes(7);
     v.m_eActivity = GameCore::UnitActivityTypes(8);
     v.m_eAutomation = GameCore::UnitAutomateTypes(-1);
@@ -481,7 +481,7 @@ void unit_cache() {
     cache.Update(band, true);
     check(first->GetRockBand().GetAlbumSales() == 211, "rock band event");
 
-    c6::initialization::StartingUnit source{2, 7, 15};
+    GameCore::Unit::Instance source{2, 7, 15};
     source.veteran.abilities = {0, 1, -1, 2};
     Unit::Ability ability(first);
     ability.Initialize(&source, false);
@@ -588,7 +588,7 @@ void district_cache() {
     static_assert(sizeof(District::Instance) == 0x58 && sizeof(District::EventStream::Entry) == 0x58);
     DistrictListCache cache(nullptr);
     auto* district = cache.m_kDistricts.AddAt(9);
-    check(!district->GetAirUnitCount() && district->GetLocation() == c6::PlotCoord::Default(),
+    check(!district->GetAirUnitCount() && district->GetLocation() == Simulation::PlotCoord::Default(),
           "district defaults");
     District::EventStream::Entry event;
     event.m_eCommand = District::EventStream::Command::UPDATE;

@@ -1,9 +1,9 @@
 #pragma once
 
-namespace c6::rules::techs {
-namespace shared {
+namespace GameCore::Rules::Techs {
+namespace Shared {
 struct Instance {
     Instance();
 };
-} // namespace shared
+} // namespace Shared
 }

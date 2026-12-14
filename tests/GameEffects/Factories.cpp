@@ -20,7 +20,7 @@ namespace {
 using namespace GameEffects;
 using namespace GameEffects::Factories;
 using namespace std::literals;
-using c6::initialization::MakeHash;
+using GameCore::Utilities::MakeHash;
 using Result = ValidateDefinitionResult;
 
 void Check(bool valid, const char* message) {
@@ -195,9 +195,9 @@ void CheckCollectionFactory(Instance& game) {
     Check(second.use_count() == 1, "products outlive factory");
 }
 
-using LeafDefinition = c6::requirements::Definition;
+using LeafDefinition = GameEffects::SimpleRequirementDefinition;
 
-struct Leaf final : c6::requirements::ConstRequirement {
+struct Leaf final : GameEffects::Requirements::ConstRequirement {
     static const char* GetTypeName() { return "REQUIREMENT_TEST"; }
     static void GetTypeInfo(TypeInfo& info) {
         info.Argument("Explicit").DefaultValue("ignored");
@@ -205,7 +205,7 @@ struct Leaf final : c6::requirements::ConstRequirement {
         info.Argument("Amount").DefaultValue("0");
         info.Argument("AnotherArgumentWithALongName").DefaultValue("last");
     }
-    bool OnInitialize(const c6::requirements::Parameters& params) override {
+    bool OnInitialize(const Simulation::Requirements::Parameters& params) override {
         return params.context && params.subject != params.context;
     }
 };
@@ -248,7 +248,7 @@ void CheckRequirementFactory(Instance& game) {
           "last factory product releases both object references");
 }
 
-using SetDefinition = c6::requirements::SetDefinition;
+using SetDefinition = GameEffects::SimpleRequirementSetDefinition;
 
 struct Set final : IRequirementSet {
     static const char* GetTypeName() { return "REQUIREMENTSET_TEST_ALL"; }

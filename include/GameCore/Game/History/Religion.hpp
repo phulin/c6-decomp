@@ -4,24 +4,24 @@
 
 #include "GameCore/Game/History/Manager.hpp"
 
-namespace c6::governors { struct Instance; }
-namespace c6::religion { struct CityReligion; }
+namespace GameCore::Governor { struct Instance; }
+namespace GameCore::City { struct Religion; }
 
-namespace c6::history {
+namespace GameCore::Game::History {
 
-struct ReligionDispatchers : Dispatcher {
+struct BeliefAddedToReligionMomentDispatcher : IHistoricMomentDispatcher {
     bool InitializeBeliefAdded();
-    void OnBeliefAdded(Id player, Id religion, Id belief) const;
+    void OnBeliefAdded(Simulation::History::Id player, Simulation::History::Id religion, Simulation::History::Id belief) const;
     bool InitializeInquisitionLaunched();
-    void OnInquisitionLaunched(Id player, Id religion) const;
+    void OnInquisitionLaunched(Simulation::History::Id player, Simulation::History::Id religion) const;
     bool InitializeReligionFounded();
-    void OnReligionFounded(Id player, Id religion) const;
+    void OnReligionFounded(Simulation::History::Id player, Simulation::History::Id religion) const;
     bool InitializeCityChangesReligion();
-    void OnCityChangesReligion(const religion::CityReligion*, Id previous, Id current) const;
+    void OnCityChangesReligion(const GameCore::City::Religion*, Simulation::History::Id previous, Simulation::History::Id current) const;
     bool InitializeGovernorAppointed();
-    void OnGovernorAppointed(const governors::Instance*) const;
+    void OnGovernorAppointed(const GameCore::Governor::Instance*) const;
     bool InitializeGovernorPromoted();
-    void OnGovernorPromoted(const governors::Instance*, Id promotion) const;
+    void OnGovernorPromoted(const GameCore::Governor::Instance*, Simulation::History::Id promotion) const;
 
 public:
     // XP2 declaration 0x29ed590
@@ -30,4 +30,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

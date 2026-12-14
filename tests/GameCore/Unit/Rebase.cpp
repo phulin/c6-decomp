@@ -8,18 +8,18 @@
 #include <string>
 
 namespace {
-using namespace c6;
-using Key = NotificationTarget;
+using namespace Simulation;
+using Key = GameCore::Player::ComponentID;
 using Locations = Rebase::Locations;
-using namespace c6::skip_turn;
+using namespace Simulation::SkipTurn;
 
 void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
 struct Other {
-    movement::Unit moves;
-    combat::MeleeUnit health;
+    Simulation::Movement::Unit moves;
+    Combat::MeleeUnit health;
     Operations ops;
     TurnUnit unit{moves, health, ops};
 
@@ -31,31 +31,31 @@ struct Other {
     }
 };
 
-struct Fixture : movement::Reporter, Effects {
+struct Fixture : Simulation::Movement::Reporter, Effects {
     static constexpr int start = 34;
     static constexpr Key aircraft{2, 1, 17}, base{2, 0x46, start};
-    Map map{16, 8, false, false};
-    ObjectPairing pairs;
+    GameCore::Map::IInstance map{16, 8, false, false};
+    GameCore::ObjectPairing::Manager pairs;
     ImprovementCapture capture{2, true, map, pairs};
-    movement::Player player;
+    Simulation::Movement::Player player;
     MoveServices world{player, *this};
-    movement::Unit& moves = player.units[17];
-    movement::Formation& formation = player.formations[7];
+    Simulation::Movement::Unit& moves = player.units[17];
+    GameCore::Formation::Instance& formation = player.formations[7];
     Operations ops;
-    combat::MeleeUnit health;
+    Combat::MeleeUnit health;
     TurnUnit plane{moves, health, ops};
     Context ctx{};
-    PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     FormationState group{formation, map.GetPlotXY(start), [this](auto id) {
         return id == aircraft.id ? &manager : nullptr;
     }};
-    Manager manager{moves, ops, &cache, ctx, *this, &group, &world};
-    initialization::UnitContainer occupants;
+    GameCore::Unit::Operations::Manager manager{moves, ops, &cache, ctx, *this, &group, &world};
+    GameCore::Map::UnitContainer occupants;
     std::map<int, std::uint8_t> counts;
     Rebase rules{capture, occupants, counts, {{plane, &manager}}};
     std::map<int, UnitEndPlot> end_plots;
     std::vector<std::string> trace;
-    std::vector<movement::Event> reports;
+    std::vector<Simulation::Movement::Event> reports;
     int hidden = -1, kills = 0, notices = 0, expected_origin = start;
 
     Fixture() {
@@ -99,7 +99,7 @@ struct Fixture : movement::Reporter, Effects {
         };
         world.validate = [](const auto&, auto, auto, auto*, int, auto) { return 1; };
         world.edge = [](auto from, auto to) {
-            movement::Step step{{1,2,2,2}, {16,8,false,false}, {}, {}, {}, false,false,false,{}};
+            GameCore::Rules::Movement::Instance step{{1,2,2,2}, {16,8,false,false}, {}, {}, {}, false,false,false,{}};
             step.from.location = from;
             step.to.location = to;
             step.to.terrain_cost = 1;
@@ -112,7 +112,7 @@ struct Fixture : movement::Reporter, Effects {
             const auto residents = occupants.GetUnits(to, moves.layer);
             check(to == actor.operations.location && group.location == to &&
                   plane.plot->index == map.GetPlotIndex(to) &&
-                  std::ranges::find(residents, initialization::Occupant{2,17}) != residents.end(),
+                  std::ranges::find(residents, Initialization::Occupant{2,17}) != residents.end(),
                   "all positions and the layer grid updated before reporting");
             trace.emplace_back("report");
         };
@@ -149,11 +149,11 @@ struct Fixture : movement::Reporter, Effects {
         return out;
     }
 
-    void Send(movement::Event event) override {
+    void Send(Simulation::Movement::Event event) override {
         reports.push_back(event);
         trace.emplace_back("points");
     }
-    void Send(int, movement::Id, Event event) override {
+    void Send(int, Simulation::Movement::Id, Event event) override {
         trace.emplace_back(event.type == EventType::activity ? "activity" : "complete");
     }
     std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
@@ -278,11 +278,11 @@ void try_rebase() {
     f.ops.fortify_turns = 5;
     f.cache.path.push_back({1,1,1,1,1});
     check(f.rules.TryReBase(&f.air(), from, true) && f.pairs.GetParent(f.aircraft) == destination &&
-          f.plane.location == f.map.GetPlotXY(38) && f.moves.activity == fortify::heal,
+          f.plane.location == f.map.GetPlotXY(38) && f.moves.activity == Fortify::heal,
           "first candidate wins and activates healing");
     check(f.trace.at(0) == "unpair" && f.trace.at(1) == "pair" && f.trace.at(2) == "activity" &&
           f.trace.at(3) == "points" && f.trace.back() == "notice" && f.notices == 1 &&
-          f.reports.front() == movement::Event{movement::EventType::unit_moves,17,640},
+          f.reports.front() == Simulation::Movement::Event{Simulation::Movement::EventType::unit_moves,17,640},
           "pair then set activity, add full maximum, notify last");
     check(!f.moves.remaining_q8 && !f.formation.remaining_q8 && f.formation.has_moved &&
           !f.formation.moved_into_zoc && !f.ops.needs_movement_completion && f.cache.path.empty() &&
@@ -361,7 +361,7 @@ void placement() {
               "visibility sees the correct live coordinates");
         return arriving ? 0 : 2;
     };
-    f.world.ordinary.report = [&](auto& actor, const initialization::PlacementReport& event) {
+    f.world.ordinary.report = [&](auto& actor, const Initialization::PlacementReport& event) {
         if (event.event == 0xbe121408) {
             check(event.parent == f.base && event.was_visible && !event.visible &&
                   actor.operations.needs_movement_completion, "deferred aircraft includes paired parent");
@@ -409,17 +409,17 @@ void carrier_move() {
     formation.members = {55};
     Operations ops;
     ops.location = to;
-    combat::MeleeUnit health;
+    Combat::MeleeUnit health;
     health.owner = 2;
     health.id = 55;
     TurnUnit carrier{carrier_moves, health, ops};
     carrier.location = to;
-    PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     Context context = f.ctx;
     context.unit_id = 55;
     FormationState group{formation, to, {}};
-    Manager manager{carrier_moves, ops, &cache, context, f, &group, &f.world};
-    group.find = [&](movement::Id id) { return id == 55 ? &manager : &f.manager; };
+    GameCore::Unit::Operations::Manager manager{carrier_moves, ops, &cache, context, f, &group, &f.world};
+    group.find = [&](Simulation::Movement::Id id) { return id == 55 ? &manager : &f.manager; };
     f.capture.plots[38].layer_zero = {&carrier};
     f.occupants.AddUnit({2,55}, to, 0, f.map);
     f.rules.units.push_back({carrier, &manager, 1});
@@ -430,7 +430,7 @@ void carrier_move() {
     check(moving.MoveChildren(from, f.map.GetPlotXY(36), true) && f.plane.location == from &&
           f.moves.activity == intercept && !f.notices, "in-range interceptor stays on patrol");
     check(moving.MoveChildren(from, to, true) && f.plane.location == to &&
-          f.moves.activity == fortify::heal && f.pairs.GetParent(f.aircraft) == key &&
+          f.moves.activity == Fortify::heal && f.pairs.GetParent(f.aircraft) == key &&
           f.notices == 1 && !f.kills, "interceptor rejoins moving parent despite a full deck");
 }
 

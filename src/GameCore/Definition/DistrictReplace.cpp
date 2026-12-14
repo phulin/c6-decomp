@@ -1,12 +1,12 @@
 #include "GameCore/Definition/DistrictReplace.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5320
 void DistrictReplace::SetCivUniqueDistrictType(const char* civUniqueDistrictType) {
     m_CivUniqueDistrictType = civUniqueDistrictType ? civUniqueDistrictType : "";
-    m_CivUniqueDistrictTypeHash = civUniqueDistrictType ? c6::initialization::MakeHash(civUniqueDistrictType) : 0;
+    m_CivUniqueDistrictTypeHash = civUniqueDistrictType ? GameCore::Utilities::MakeHash(civUniqueDistrictType) : 0;
 }
 
 // Linux XP2 RVA 0x21f5360

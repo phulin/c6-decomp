@@ -1,12 +1,12 @@
 #include "GameCore/Definition/StartBiasRiver.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217e80
 void StartBiasRiver::SetCivilizationType(const char* civilizationType) {
     m_CivilizationType = civilizationType ? civilizationType : "";
-    m_CivilizationTypeHash = civilizationType ? c6::initialization::MakeHash(civilizationType) : 0;
+    m_CivilizationTypeHash = civilizationType ? GameCore::Utilities::MakeHash(civilizationType) : 0;
 }
 
 // Linux XP2 RVA 0x226ea10

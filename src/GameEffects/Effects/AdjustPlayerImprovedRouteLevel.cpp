@@ -13,16 +13,16 @@ const char* AdjustPlayerImprovedRouteLevel::GetTypeName() { return "EFFECT_ADJUS
 void AdjustPlayerImprovedRouteLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2496760
-AdjustPlayerImprovedRouteLevel::AdjustPlayerImprovedRouteLevel(c6::modifiers::WorldBindings& bindings) : PlayerEffect(bindings) {}
+AdjustPlayerImprovedRouteLevel::AdjustPlayerImprovedRouteLevel(Simulation::Modifiers::WorldBindings& bindings) : GameEffects::Effects::PlayerEffect(bindings) {}
 
 // Linux XP2 RVA 0x2432100
 AdjustPlayerImprovedRouteLevel::~AdjustPlayerImprovedRouteLevel() = default;
 
 // Linux XP2 RVA 0x234ebf0
-bool AdjustPlayerImprovedRouteLevel::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor arguments(definition, context);
+bool AdjustPlayerImprovedRouteLevel::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor arguments(definition, context);
     arguments.functions = data_.functions;
-    m_iImprovedRouteLevel = c6::FixedPointT<8>::AsInt(arguments.GetNumericValue("ImprovedRouteLevel", 0));
+    m_iImprovedRouteLevel = FixedPointT<8>::AsInt(arguments.GetNumericValue("ImprovedRouteLevel", 0));
     return true;
 }
 

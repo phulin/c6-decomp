@@ -5,14 +5,14 @@
 #include <array>
 #include <string>
 
-namespace c6 { struct BarbarianManager; }
+namespace GameCore::Barbarian { struct Manager; }
 
 namespace GameCore::AI::BehaviorTree {
 
 class BarbarianRecruiter : public Control::UnitEvaluator {
 public:
     using TagList = std::vector<std::string>;
-    BarbarianRecruiter(const c6::BarbarianManager&, int tribe, unsigned melee, unsigned ranged,
+    BarbarianRecruiter(const GameCore::Barbarian::Manager&, int tribe, unsigned melee, unsigned ranged,
                        unsigned siege, unsigned support, Definition::BarbarianAttackForceReference def);
     ~BarbarianRecruiter();
     bool ChooseUnitsFrom(std::vector<Unit::Instance*>& availableUnits) override;
@@ -23,7 +23,7 @@ private:
     std::array<unsigned, 4> m_counts;
     Definition::BarbarianAttackForceReference m_attackDef;
     TagList m_neededTags;
-    const c6::BarbarianManager& manager;
+    const GameCore::Barbarian::Manager& manager;
 };
 
 } // namespace GameCore::AI::BehaviorTree

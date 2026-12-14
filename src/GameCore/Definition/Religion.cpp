@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Religion.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -21,7 +21,7 @@ void Religion::SetName(const char* name) {
 // Linux XP2 RVA 0x220a0d0
 void Religion::SetReligionType(const char* religionType) {
     m_ReligionType = religionType ? religionType : "";
-    m_ReligionTypeHash = religionType ? c6::initialization::MakeHash(religionType) : 0;
+    m_ReligionTypeHash = religionType ? GameCore::Utilities::MakeHash(religionType) : 0;
 }
 
 // Linux XP2 RVA 0x2246310

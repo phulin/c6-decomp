@@ -7,32 +7,32 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::relocation_commands;
-namespace ops = skip_turn;
-namespace init = initialization;
+using namespace Simulation;
+using namespace Simulation::RelocationCommands;
+namespace ops = SkipTurn;
+namespace init = Initialization;
 constexpr PlotCoord near{7, 6}, far{10, 6};
-using unit_commands::priority_target;
+using UnitCommands::priority_target;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : test::ConstructionFixture, ops::Effects {
-    unit_lifetime::Manager lifetime{cities};
+struct Fixture : Test::ConstructionFixture, ops::Effects {
+    GameCore::Unit::Manager lifetime{cities};
     init::GrantPlayer& player = grants.State(0);
-    movement::Player& roster = player.movement;
+    Simulation::Movement::Player& roster = player.movement;
     ops::MoveServices moves{roster, *this};
-    ObjectPairing pairing;
+    GameCore::ObjectPairing::Manager pairing;
     ImprovementCapture fields{0, true, map, pairing};
-    Manager commands;
+    GameCore::XP2::Unit::Commands::Manager commands;
     State state{lifetime, commands, 1, 4};
     std::map<Hash, ops::Context> contexts;
-    std::map<Hash, ops::Manager> managers;
-    std::map<Hash, ops::PathCache> caches;
+    std::map<Hash, GameCore::Unit::Operations::Manager> managers;
+    std::map<Hash, GameCore::Pathfinder::ResultNodeArray> caches;
     std::map<Hash, ops::FormationState> views;
-    std::map<Hash, movement::Placement> placements;
-    std::vector<const movement::Unit*> residents;
+    std::map<Hash, GameCore::Rules::Players::Shared::Instance> placements;
+    std::vector<const Simulation::Movement::Unit*> residents;
     std::vector<ops::Event> events;
     std::vector<Hash> flags, order;
     int blocker_updates = 0;
@@ -42,7 +42,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 
     Fixture() {
         gameplay.Initialize(120);
-        config.slots[0] = init::Slot{3, 0x1234, 0xabcd, init::major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 0x1234, 0xabcd, init::major};
         grants.types.resize(2);
         for (Hash i = 0; i < 2; ++i) {
             auto& type = grants.types[i];
@@ -64,7 +64,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             check(owner == fields.player, "owner airfields");
             return fields;
         };
-        state.placement = [&](const Actor& a) -> const movement::Placement& {
+        state.placement = [&](const Actor& a) -> const GameCore::Rules::Players::Shared::Instance& {
             const auto id = *a.operations.unit.formation;
             auto& rules = placements.try_emplace(id, map, roster.formations.at(id), roster.units, 0, 0)
                               .first->second;
@@ -72,7 +72,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
             for (Int i = 0; i < 2; ++i)
                 rules.definitions[i].formation_class_hash = grants.types[i].formation_class;
             rules.delayed_death = [](auto&) { return false; };
-            rules.occupants = [&](PlotCoord where, Int layer) -> movement::Occupants {
+            rules.occupants = [&](PlotCoord where, Int layer) -> Simulation::Movement::Occupants {
                 residents.clear();
                 for (auto key : grants.occupants.GetUnits(where, layer)) {
                     auto* unit = lifetime.EditUnit(key);
@@ -125,7 +125,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         };
     }
 
-    void bind(ops::Manager& op) {
+    void bind(GameCore::Unit::Operations::Manager& op) {
         const auto group = *op.unit.formation;
         op.cache = &caches[group];
         op.formation = &views.try_emplace(group, roster.formations.at(group), op.operations.location,
@@ -169,21 +169,21 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
         }
     }
 
-    Request request(Hash hash, PlotCoord target = init::invalid) {
+    GameCore::Unit::Commands::Request request(Hash hash, PlotCoord target = init::invalid) {
         Values values;
         if (target.IsValid())
-            values.scalars = {{unit_operations::key::x, target.x}, {unit_operations::key::y, target.y}};
-        Request out;
+            values.scalars = {{UnitOperations::Key::x, target.x}, {UnitOperations::Key::y, target.y}};
+        GameCore::Unit::Commands::Request out;
         check(commands.MakeRequest(hash, values, out), "location request");
         return out;
     }
 
-    void Send(movement::Event event) override {
-        if (event.type == movement::EventType::unit_exhausted) order.push_back(7);
+    void Send(Simulation::Movement::Event event) override {
+        if (event.type == Simulation::Movement::EventType::unit_exhausted) order.push_back(7);
     }
     void Send(Int, Hash, ops::Event event) override {
         events.push_back(event);
-        if (event.type == unit_commands::command_started) order.push_back(event.subtype);
+        if (event.type == UnitCommands::command_started) order.push_back(event.subtype);
         else if (event.type == ops::EventType::activity) order.push_back(Hash(*event.first));
         else if (event.type == ops::EventType::movement_completed) order.push_back(8);
         else order.push_back(Hash(event.type));
@@ -194,18 +194,18 @@ struct Fixture : test::ConstructionFixture, ops::Effects {
 };
 
 void modifiers() {
-    movement::Unit unit;
+    Simulation::Movement::Unit unit;
     auto& m = unit.modifiers;
     check(!m.CanParadrop() && m.GetJumpRange() == 0, "initial movement modifiers");
     m.SetCanParadrop(true);
     m.SetJumpRange(-2);
     check(m.CanParadrop() && m.GetJumpRange() == -2, "signed jump range");
-    AdjustUnitParadropAbility drop;
+    GameEffects::Effects::AdjustUnitParadropAbility drop;
     check(drop.Initialize({}) && drop.Apply(unit) && !m.CanParadrop() &&
           drop.Remove(unit) && m.CanParadrop(), "missing CanDrop defaults false and removal inverts");
     check(drop.Initialize(true) && drop.Apply(unit) && m.CanParadrop() &&
           drop.Remove(unit) && !m.CanParadrop(), "remove true");
-    AdjustUnitJumpAbility ability;
+    GameEffects::Effects::AdjustUnitJumpAbility ability;
     check(ability.Initialize({}) && ability.Apply(unit) && !m.GetJumpRange() &&
           ability.Remove(unit) && m.GetJumpRange() == 1, "remove zero jump sets one");
     check(ability.Initialize(-1) && ability.range == -1 && ability.Initialize(1023) &&
@@ -215,16 +215,16 @@ void modifiers() {
 
 void factories() {
     Fixture f;
-    unit_commands::Manager registry;
-    check(Airlift::Create(f.state)->GetHash() == airlift, "Airlift factory");
-    Airlift::Register(registry, f.state);
-    check(dynamic_cast<Airlift*>(registry.GetHandlerFromHash(airlift)), "Airlift registration");
-    check(Jump::Create(f.state)->GetHash() == jump, "Jump factory");
-    Jump::Register(registry, f.state);
-    check(dynamic_cast<Jump*>(registry.GetHandlerFromHash(jump)), "Jump registration");
-    check(Paradrop::Create(f.state)->GetHash() == paradrop, "Paradrop factory");
-    Paradrop::Register(registry, f.state);
-    check(dynamic_cast<Paradrop*>(registry.GetHandlerFromHash(paradrop)), "Paradrop registration");
+    GameCore::XP2::Unit::Commands::Manager registry;
+    check(GameCore::Unit::Commands::Airlift::Create(f.state)->GetHash() == airlift, "Airlift factory");
+    GameCore::Unit::Commands::Airlift::Register(registry, f.state);
+    check(dynamic_cast<GameCore::Unit::Commands::Airlift*>(registry.GetHandlerFromHash(airlift)), "Airlift registration");
+    check(GameCore::Unit::Commands::Jump::Create(f.state)->GetHash() == jump, "Jump factory");
+    GameCore::Unit::Commands::Jump::Register(registry, f.state);
+    check(dynamic_cast<GameCore::Unit::Commands::Jump*>(registry.GetHandlerFromHash(jump)), "Jump registration");
+    check(GameCore::Unit::Commands::Paradrop::Create(f.state)->GetHash() == paradrop, "Paradrop factory");
+    GameCore::Unit::Commands::Paradrop::Register(registry, f.state);
+    check(dynamic_cast<GameCore::Unit::Commands::Paradrop*>(registry.GetHandlerFromHash(paradrop)), "Paradrop registration");
 }
 
 void requests() {
@@ -242,9 +242,9 @@ void requests() {
               r.runtime_id == (hash == airlift ? slot : f.commands.GetHandlerIDFromHash(priority_target)),
               "native typed helper command hash");
     };
-    verify.operator()<Airlift>(airlift, 14);
-    verify.operator()<Jump>(jump, 16);
-    verify.operator()<Paradrop>(paradrop, 36);
+    verify.operator()<GameCore::Unit::Commands::Airlift>(airlift, 14);
+    verify.operator()<GameCore::Unit::Commands::Jump>(jump, 16);
+    verify.operator()<GameCore::Unit::Commands::Paradrop>(paradrop, 36);
 }
 
 void drop_locations() {
@@ -284,8 +284,8 @@ void airfields() {
     Fixture f;
     auto a = f.add();
     f.airfields();
-    Airlift lift(f.state);
-    Paradrop drop(f.state);
+    GameCore::Unit::Commands::Airlift lift(f.state);
+    GameCore::Unit::Commands::Paradrop drop(f.state);
     bool found = false;
     auto& home = f.fields.districts.front();
     home.complete = false;
@@ -328,14 +328,14 @@ void gates() {
     auto a = f.add();
     f.airfields();
     auto& move = a.operations.unit;
-    Airlift lift(f.state);
-    Jump blink(f.state);
-    Paradrop drop(f.state);
-    Request r = f.request(jump, far);
+    GameCore::Unit::Commands::Airlift lift(f.state);
+    GameCore::Unit::Commands::Jump blink(f.state);
+    GameCore::Unit::Commands::Paradrop drop(f.state);
+    GameCore::Unit::Commands::Request r = f.request(jump, far);
     Values out;
-    auto accepted = [&](BaseHandler& h) { return h.CanStart(a, r, true, &out); };
+    auto accepted = [&](GameCore::Unit::Commands::BaseHandler& h) { return h.CanStart(a, r, true, &out); };
     check(accepted(lift) && accepted(blink) && accepted(drop), "all eligible");
-    for (BaseHandler* h : std::vector<BaseHandler*>{&lift, &blink, &drop}) {
+    for (GameCore::Unit::Commands::BaseHandler* h : std::vector<GameCore::Unit::Commands::BaseHandler*>{&lift, &blink, &drop}) {
         auto definition = f.commands.hold_cycling.extract(h->GetHash());
         check(!accepted(*h), "missing command definition");
         f.commands.hold_cycling.insert(std::move(definition));
@@ -389,8 +389,8 @@ void gates() {
 void drop_targets() {
     Fixture f;
     auto a = f.add();
-    Jump blink(f.state);
-    Paradrop drop(f.state);
+    GameCore::Unit::Commands::Jump blink(f.state);
+    GameCore::Unit::Commands::Paradrop drop(f.state);
     Values out;
     const auto request = f.request(paradrop, far);
     f.hidden = f.remote;
@@ -426,7 +426,7 @@ void drop_targets() {
     check(drop.CanStart(a, empty, false, &out) && out.arrays[targets].size() == 4 &&
           f.commands.HoldCycling(a), "visible, valid neighbors excluding self");
     const auto expected = out.arrays.at(targets);
-    check(blink.CanStart(a, Command{}, false, &out) && out.arrays.at(targets) == expected,
+    check(blink.CanStart(a, GameCore::Unit::Commands::Command{}, false, &out) && out.arrays.at(targets) == expected,
           "missing parameters select ordered neighbors");
     check(blink.CanStart(a, selected, false, nullptr), "selected jump target");
     f.reject_flags = 4;
@@ -437,7 +437,7 @@ void drop_targets() {
 void lift_targets() {
     Fixture f;
     auto a = f.add();
-    Airlift lift(f.state);
+    GameCore::Unit::Commands::Airlift lift(f.state);
     Values out;
     f.airfields();
     auto r = f.request(airlift, far);
@@ -521,9 +521,9 @@ void live_placement() {
         f.processor.players[id].valid = f.processor.players[id].alive = true;
         f.game.players[id].encountered_units.resize(g.types.size());
     }
-    visibility::Manager visibility{f.game};
-    visibility::Discovery discovery{g, f.yields, 0};
-    unit_sight::Manager sight{g, f.yields, visibility};
+    GameCore::Map::Player::Visibility::Manager visibility{f.game};
+    Visibility::Discovery discovery{g, f.yields, 0};
+    GameCore::Unit::Sight::Manager sight{g, f.yields, visibility};
     f.game.visibility = &visibility;
     visibility.discovery = &discovery;
     visibility.Initialize(16, 12, true, false);
@@ -612,14 +612,14 @@ void message() {
     auto a = f.add();
     auto& unit = a.unit;
     const auto id = unit.id;
-    unit_commands::UnitCommand saved;
-    unit_commands::Cache cache{f.commands,
+    GameCore::Messages::UnitCommand saved;
+    GameCore::Cache::Unit::Manager cache{f.commands,
         [&](Int owner, Hash key) { return owner == 0 && key == id ? &a : nullptr; },
         [](Int) { return true; }, [](Int) { return true; },
         [&](const auto& message) { saved = message; }};
-    unit_commands::UnitCommands api{cache};
+    GameCore::Exports::UnitCommands api{cache};
     Values input, out;
-    input.scalars = {{unit_operations::key::x, far.x}, {unit_operations::key::y, far.y}};
+    input.scalars = {{UnitOperations::Key::x, far.x}, {UnitOperations::Key::y, far.y}};
     check(api.CanStart(0, id, jump, input, false, &out) &&
           !cache.GetCommandResults(0, id, jump, input, false, &out), "cache gates and separate results");
     api.Request(0, id, jump, input);
@@ -638,13 +638,13 @@ void rejected() {
     Fixture f;
     auto a = f.add();
     f.airfields();
-    Airlift lift(f.state);
-    Paradrop drop(f.state);
-    Jump blink(f.state);
+    GameCore::Unit::Commands::Airlift lift(f.state);
+    GameCore::Unit::Commands::Paradrop drop(f.state);
+    GameCore::Unit::Commands::Jump blink(f.state);
     const auto r = f.request(airlift, far);
     f.reject_flags = 5;
-    for (BaseHandler* h : std::vector<BaseHandler*>{&lift, &drop, &blink}) {
-        h->Start(a, Command{});
+    for (GameCore::Unit::Commands::BaseHandler* h : std::vector<GameCore::Unit::Commands::BaseHandler*>{&lift, &drop, &blink}) {
+        h->Start(a, GameCore::Unit::Commands::Command{});
         h->Start(a, r);
     }
     f.reject_flags = -1;

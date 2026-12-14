@@ -8,11 +8,11 @@
 
 #include <optional>
 
-namespace c6 { struct UnitExperience; }
-namespace c6::found_city { struct World; }
-namespace c6::rules { class Catalog; }
+namespace GameCore::Unit { struct Experience; }
+namespace GameCore::City { struct Placement; }
+namespace Simulation::Rules { class Catalog; }
 
-namespace c6::components {
+namespace Simulation::Components {
 
 struct NameCatalog {
     using Key = std::optional<std::string>;
@@ -34,28 +34,32 @@ struct NameCatalog {
     std::vector<std::pair<Key, Key>> unit_names; // ID order.
 };
 
-NameCatalog LoadNameCatalog(const rules::Catalog&);
+NameCatalog LoadNameCatalog(const Rules::Catalog&);
 
-struct NameManager final : Component {
+}
+
+namespace GameCore::Game {
+
+struct NameManager final : Simulation::Components::Component {
     using Names = std::vector<std::string>;
-    using Key = NameCatalog::Key;
+    using Key = Simulation::Components::NameCatalog::Key;
 
-    NameManager(found_city::World&, const NameCatalog&);
+    NameManager(GameCore::City::Placement&, const Simulation::Components::NameCatalog&);
     std::uint64_t archive_id;
-    found_city::World& world;
-    const NameCatalog& catalog;
+    GameCore::City::Placement& world;
+    const Simulation::Components::NameCatalog& catalog;
     bool skip_continent_searches = false;
     Names used;
-    std::vector<std::pair<Hash, std::string>> unit_parts;
+    std::vector<std::pair<Simulation::Components::Hash, std::string>> unit_parts;
 
     void Initialize() override;
     void Uninitialize() override;
     void Reset();
     // Both this manager and its catalog must outlive the founding callbacks.
     void BindFounding();
-    void GenerateCityName(Id owner, bool capital, PlotCoord location, std::string& name);
+    void GenerateCityName(Simulation::Components::Id owner, bool capital, Simulation::PlotCoord location, std::string& name);
     bool GenerateCityName(const Key& civilization, const Key& leader, const Key& continent,
-                          bool capital, Id depth, std::string& name);
+                          bool capital, Simulation::Components::Id depth, std::string& name);
     bool FindCapitalCityName(bool capital, const Key& civilization, const Key& leader,
                              std::string& name) const;
     void GetPossibleCityNames(const Key& civilization, const Key& leader, const Key& continent,
@@ -67,23 +71,23 @@ struct NameManager final : Component {
     bool CityNameWasUsed(const std::string& name) const;
     void RemoveDuplicates(Names&) const;
     void RemoveCityNamesInUse(Names&) const;
-    bool PickWeightedRandomName(Names&, Id depth, std::string& name);
+    bool PickWeightedRandomName(Names&, Simulation::Components::Id depth, std::string& name);
     bool PickWeightedRandomName(const Names&, std::string& name);
 
     using Unit = GameCore::Unit::Instance;
-    bool GetUnitNamePart(const Unit&, Hash part, std::string& out, weighted::Roll roll);
-    Hash GetUnitNamePrefix(const Unit&);
-    Hash GetUnitNameSuffix(const Unit&);
-    bool GenerateUnitName(const Unit&, Hash prefix, Hash suffix, std::string& out, weighted::Roll roll);
-    bool GenerateUnitName(const Unit&, std::string& out, weighted::Roll roll);
+    bool GetUnitNamePart(const Unit&, Simulation::Components::Hash part, std::string& out, Simulation::Weighted::Roll roll);
+    Simulation::Components::Hash GetUnitNamePrefix(const Unit&);
+    Simulation::Components::Hash GetUnitNameSuffix(const Unit&);
+    bool GenerateUnitName(const Unit&, Simulation::Components::Hash prefix, Simulation::Components::Hash suffix, std::string& out, Simulation::Weighted::Roll roll);
+    bool GenerateUnitName(const Unit&, std::string& out, Simulation::Weighted::Roll roll);
     // Shared by the AI naming sites after their respective eligibility checks.
-    bool NameUnnamedVeteran(UnitExperience&);
+    bool NameUnnamedVeteran(GameCore::Unit::Experience&);
 
-    static const NameManager* Get(const Game&);
-    static NameManager* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
-    static std::unique_ptr<NameManager> CreateComponent(found_city::World&, const NameCatalog&);
+    static const NameManager* Get(const Simulation::Components::Game&);
+    static NameManager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<NameManager> CreateComponent(GameCore::City::Placement&, const Simulation::Components::NameCatalog&);
     ~NameManager() override;
 };
 
-} // namespace c6::components
+} // namespace GameCore::Game

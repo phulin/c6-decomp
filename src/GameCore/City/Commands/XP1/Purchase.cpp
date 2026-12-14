@@ -13,20 +13,20 @@ std::shared_ptr<BaseHandler::Payload> Purchase::NewParameters() const {
 }
 
 // Linux XP2 RVA 0x2821300
-bool Purchase::MakeRequest(const Manager& manager, Id district, c6::city_command_requests::Request& out) {
+bool Purchase::MakeRequest(const Manager& manager, Id district, Simulation::CityCommandRequests::Request& out) {
     auto* parameters = Prepare(manager, out);
     if (!dynamic_cast<ClassParameters*>(parameters)) return false;
-    c6::CityPurchase::SetDistrictParameters(district, parameters);
+    Simulation::CityPurchase::SetDistrictParameters(district, parameters);
     return true;
 }
 
 // Linux XP2 RVA 0x28213b0
-bool Purchase::MakeRequest(const Manager& manager, Id district, const c6::PlotCoord&,
-                           c6::city_command_requests::Request& out) {
+bool Purchase::MakeRequest(const Manager& manager, Id district, const Simulation::PlotCoord&,
+                           Simulation::CityCommandRequests::Request& out) {
     auto* parameters = Prepare(manager, out);
     if (!dynamic_cast<ClassParameters*>(parameters)) return false;
     // Both overloads use slot 0x80. The coordinate argument is discarded.
-    c6::CityPurchase::SetDistrictParameters(district, parameters);
+    Simulation::CityPurchase::SetDistrictParameters(district, parameters);
     return true;
 }
 
@@ -41,15 +41,15 @@ Purchase::Purchase() = default;
 // Linux XP2 RVA 0x2821540
 Purchase::~Purchase() = default;
 
-bool Purchase::CanStart(const c6::CityCommandManager& manager, const c6::CityCommand& request,
-                        bool preview, c6::CityCommandResults* results) const {
-    const auto* item = std::get_if<c6::PurchaseRequest>(&request.parameters);
+bool Purchase::CanStart(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request,
+                        bool preview, Simulation::CityCommandResults* results) const {
+    const auto* item = std::get_if<Simulation::PurchaseRequest>(&request.parameters);
     return manager.purchase && item && manager.purchase->CanStartXP1(*item, preview,
         results ? &results->plots : nullptr, results ? &results->production : nullptr);
 }
 
-bool Purchase::Start(const c6::CityCommandManager& manager, const c6::CityCommand& request) const {
-    const auto* item = std::get_if<c6::PurchaseRequest>(&request.parameters);
+bool Purchase::Start(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request) const {
+    const auto* item = std::get_if<Simulation::PurchaseRequest>(&request.parameters);
     return manager.purchase && item && manager.purchase->StartXP1(*item, manager.context);
 }
 

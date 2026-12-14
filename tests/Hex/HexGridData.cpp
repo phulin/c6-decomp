@@ -28,17 +28,17 @@ void marks() {
 } // namespace
 
 void check_hex_data() {
-    using Region = c6::regions::RegionSplitter::MarkData;
-    using Ocean = c6::map::OceanSplitter::MarkData;
+    using Region = GameCore::Map::Region::RegionSplitter::MarkData;
+    using Ocean = Simulation::Map::OceanSplitter::MarkData;
     marks<Region, &Region::mMark>();
     marks<Ocean, &Ocean::mark>();
-    c6::map::OceanSplitter::MarkGrid ocean;
+    Simulation::Map::OceanSplitter::MarkGrid ocean;
     ocean.Resize({5, 4});
     ocean.SetWrapX(true);
     ocean.SetValue(HEXVec_i{9, 2}, Ocean(85));
     if (ocean[10].mark != 85) throw std::runtime_error("ocean hex write");
 
-    using Cached = c6::map::TerritoryBuilder::CachedPlotData;
+    using Cached = GameCore::Map::Territory::Builder::CachedPlotData;
     Hex::DynamicHexGrid<Hex::HexGridData<Cached>> water;
     water.Resize({5, 4});
     water.GetValue(FGXInt2{2, 1}).iLandmassID = -1;

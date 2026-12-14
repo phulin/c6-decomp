@@ -14,7 +14,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace c6 {
+namespace Simulation {
 
 void NotificationParameters::SetInteger(std::uint32_t key, std::int32_t value) {
     integers[key] = value;
@@ -36,22 +36,30 @@ void NotificationParameters::SetInteger(std::uint32_t key, std::int32_t value) {
     }
 }
 
-std::int32_t Notification::Integer(std::uint32_t key) const {
+}
+
+namespace GameCore::Reporting::Notification {
+
+std::int32_t Instance::Integer(std::uint32_t key) const {
     const auto entry = integers.find(key);
     return entry == integers.end() ? 0 : entry->second;
 }
 
-namespace reporting {
+} // namespace GameCore::Reporting::Notification
 
-void RegisterDuplicateChecks(NotificationManager& manager) {
-    const auto register_types = [&](Notification::DuplicateCheck check, std::initializer_list<std::uint32_t> types) {
-        auto pool = std::make_shared<NotificationPool>();
+namespace Simulation {
+
+namespace Reporting {
+
+void RegisterDuplicateChecks(GameCore::Reporting::Notification::Manager& manager) {
+    const auto register_types = [&](GameCore::Reporting::Notification::Instance::DuplicateCheck check, std::initializer_list<std::uint32_t> types) {
+        auto pool = std::make_shared<GameCore::Reporting::Notification::PoolType>();
         for (auto type : types) {
             manager.pools.try_emplace(static_cast<DecisionType>(type), pool);
             manager.Register(static_cast<DecisionType>(type),
                 [pool, check](const AutoDecision& definition, const PlayerDecisions& player,
                               const NotificationRequest& request) {
-                    auto record = Notification::Create(pool, definition, player, true, request);
+                    auto record = GameCore::Reporting::Notification::Instance::Create(pool, definition, player, true, request);
                     record.duplicate_check = check;
                     return record;
                 });
@@ -70,15 +78,15 @@ void RegisterDuplicateChecks(NotificationManager& manager) {
 namespace {
 
 struct Overrides {
-    const NotificationTarget* target = nullptr;
+    const GameCore::Player::ComponentID* target = nullptr;
     const PlotCoord* location = nullptr;
     const std::string* message = nullptr;
     const std::string* summary = nullptr;
 };
 
-NotificationTarget deliver(const Recipient& to, Type type, Overrides fields,
+GameCore::Player::ComponentID deliver(const Recipient& to, Type type, Overrides fields,
                            const NotificationParameters* parameters = nullptr,
-                           std::initializer_list<Value> values = {}) {
+                           std::initializer_list<GameCore::Reporting::Value> values = {}) {
     if (!to.manager.AcceptsNotifications(to.update)) return {-1, 0, UINT32_MAX};
     NotificationRequest request{.automatic = false, .map = to.map};
     if (parameters) request.parameters = *parameters;
@@ -86,8 +94,8 @@ NotificationTarget deliver(const Recipient& to, Type type, Overrides fields,
         const auto key = item.GetKey();
         const auto& value = item.GetValue();
         if (value.GetType() == Data::VariantValueType::dvt_UserType &&
-            value.bytes.size() == sizeof(NotificationTarget)) {
-            NotificationTarget target;
+            value.bytes.size() == sizeof(GameCore::Player::ComponentID)) {
+            GameCore::Player::ComponentID target;
             std::memcpy(&target, value.bytes.data(), sizeof(target));
             request.parameters.target = target;
         } else if (value.GetType() == Data::VariantValueType::dvt_Coord2DInt32 &&
@@ -125,71 +133,71 @@ NotificationTarget deliver(const Recipient& to, Type type, Overrides fields,
 } // namespace
 
 // Linux XP2 RVA 0x2d4b390
-NotificationTarget Send(const Recipient& to, Type type) {
+GameCore::Player::ComponentID Send(const Recipient& to, Type type) {
     return to.manager.Send(type.kind, type.subtype, to.definitions, to.player, to.update, to.effects);
 }
 
 // Linux XP2 RVA 0x2d4b3e0
-NotificationTarget Send(const Recipient& to, Type type, NotificationTarget target) {
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, GameCore::Player::ComponentID target) {
     return deliver(to, type, {&target});
 }
 
 // Linux XP2 RVA 0x2d4b510
-NotificationTarget Send(const Recipient& to, Type type, NotificationTarget target,
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, GameCore::Player::ComponentID target,
                         const std::string& message, const std::string& summary) {
     return deliver(to, type, {&target, nullptr, &message, &summary});
 }
 
 // Linux XP2 RVA 0x2d4b5c0
-NotificationTarget Send(const Recipient& to, Type type, NotificationTarget target, PlotCoord location,
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, GameCore::Player::ComponentID target, PlotCoord location,
                         const std::string& message, const std::string& summary) {
     return deliver(to, type, {&target, &location, &message, &summary});
 }
 
 // Linux XP2 RVA 0x2d4b680
-NotificationTarget Send(const Recipient& to, Type type, PlotCoord location) {
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, PlotCoord location) {
     return deliver(to, type, {.location = &location});
 }
 
 // Linux XP2 RVA 0x2d4b710
-NotificationTarget Send(const Recipient& to, Type type, PlotCoord location,
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, PlotCoord location,
                         const std::string& message, const std::string& summary) {
     return deliver(to, type, {nullptr, &location, &message, &summary});
 }
 
 // Linux XP2 RVA 0x2d4bc60
-NotificationTarget Send(const Recipient& to, Type type, const std::string& message,
-                        const std::string& summary, Value first) {
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, const std::string& message,
+                        const std::string& summary, GameCore::Reporting::Value first) {
     return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {first});
 }
 
 // Linux XP2 RVA 0x2d4bd80
-NotificationTarget Send(const Recipient& to, Type type, const std::string& message,
-                        const std::string& summary, Value first, Value second) {
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, const std::string& message,
+                        const std::string& summary, GameCore::Reporting::Value first, GameCore::Reporting::Value second) {
     return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {first, second});
 }
 
 // Linux XP2 RVA 0x2d4c040
-NotificationTarget Send(const Recipient& to, Type type, const std::string& message, const std::string& summary,
-                        Value first, Value second, Value third, Value fourth) {
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, const std::string& message, const std::string& summary,
+                        GameCore::Reporting::Value first, GameCore::Reporting::Value second, GameCore::Reporting::Value third, GameCore::Reporting::Value fourth) {
     return deliver(to, type, {.message = &message, .summary = &summary}, nullptr, {first, second, third, fourth});
 }
 
 // Linux XP2 RVA 0x2d4c1e0
-NotificationTarget Send(const Recipient& to, Type type, const NotificationParameters& parameters) {
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, const NotificationParameters& parameters) {
     return deliver(to, type, {}, &parameters);
 }
 
 // Linux XP2 RVA 0x2d4c260
-NotificationTarget Send(const Recipient& to, Type type, const std::string& message,
+GameCore::Player::ComponentID Send(const Recipient& to, Type type, const std::string& message,
                         const std::string& summary, const NotificationParameters& parameters) {
     return deliver(to, type, {.message = &message, .summary = &summary}, &parameters);
 }
 
-} // namespace reporting
-} // namespace c6
+} // namespace Reporting
+} // namespace Simulation
 
-namespace c6::reporting {
+namespace GameCore::Reporting {
 
 // Linux XP2 RVA 0x2d4b2a0
 unsigned int Value::GetKey() const {
@@ -241,6 +249,10 @@ Value::Value(unsigned int key, const char16_t* input) : key(key) {
     value.Set(input != nullptr);
 }
 
+} // namespace GameCore::Reporting
+
+namespace Simulation::Reporting {
+
 template<typename T>
 static void set_buffer(Data::TypedVariant& value, Data::VariantValueType type,
                        const T* input, unsigned int count) {
@@ -251,44 +263,48 @@ static void set_buffer(Data::TypedVariant& value, Data::VariantValueType type,
     value.SetValue(sizeof(T), count, std::move(bytes), count ? 0x01000000 : 0);
 }
 
+}
+
+namespace GameCore::Reporting {
+
 // Linux XP2 RVA 0x2d4cd70
-Value::Value(unsigned int key, const NotificationTarget& target) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_UserType, &target, 1);
+Value::Value(unsigned int key, const GameCore::Player::ComponentID& target) : key(key) {
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_UserType, &target, 1);
 }
 
 // Linux XP2 RVA 0x2d4cdd0
-Value::Value(unsigned int key, const PlotCoord& plot) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_Coord2DInt32, &plot, 1);
+Value::Value(unsigned int key, const Simulation::PlotCoord& plot) : key(key) {
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_Coord2DInt32, &plot, 1);
 }
 
 // Linux XP2 RVA 0x2d4cb90
 Value::Value(unsigned int key, const bool* input, unsigned int count) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_Bool, input, count);
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_Bool, input, count);
 }
 
 // Linux XP2 RVA 0x2d4cbe0
 Value::Value(unsigned int key, const int32_t* input, unsigned int count) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_Int32, input, count);
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_Int32, input, count);
 }
 
 // Linux XP2 RVA 0x2d4cc30
 Value::Value(unsigned int key, const uint32_t* input, unsigned int count) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_UInt32, input, count);
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_UInt32, input, count);
 }
 
 // Linux XP2 RVA 0x2d4cc80
 Value::Value(unsigned int key, const int64_t* input, unsigned int count) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_Int64, input, count);
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_Int64, input, count);
 }
 
 // Linux XP2 RVA 0x2d4ccd0
 Value::Value(unsigned int key, const uint64_t* input, unsigned int count) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_UInt64, input, count);
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_UInt64, input, count);
 }
 
 // Linux XP2 RVA 0x2d4cd20
 Value::Value(unsigned int key, const float* input, unsigned int count) : key(key) {
-    set_buffer(value, Data::VariantValueType::dvt_Float, input, count);
+    Simulation::Reporting::set_buffer(value, Data::VariantValueType::dvt_Float, input, count);
 }
 
 // Linux XP2 RVA 0x2d4ce30
@@ -304,4 +320,4 @@ Value::Value(unsigned int key, Data::TypedVariant* input) : key(key) {
     }
 }
 
-} // namespace c6::reporting
+} // namespace GameCore::Reporting

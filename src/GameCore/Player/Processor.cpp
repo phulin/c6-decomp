@@ -1,4 +1,4 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
@@ -47,7 +47,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace c6 {
+namespace Simulation {
 
 // Linux XP2 RVA 0x2021030
 bool PlayerTurn::IsTurnActive() const noexcept {
@@ -125,13 +125,17 @@ bool PlayerTurn::PreviouslyActiveThisTurn() const noexcept {
     return !needs_activation_event && !active;
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b31590
-bool PlayerTurnManager::IsBarbarian() const noexcept {
+bool TurnManager::IsBarbarian() const noexcept {
     return player.civilization_level == 0xd959ec24u;
 }
 
 // Linux XP2 RVA 0x2c27eb0
-void PlayerTurnManager::SetAttacksRemaining(movement::Id id, std::int32_t value) {
+void TurnManager::SetAttacksRemaining(Simulation::Movement::Id id, std::int32_t value) {
     auto& unit = player.units.at(id);
     if (unit.attacks_remaining != value) {
         unit.attacks_remaining = value;
@@ -140,12 +144,12 @@ void PlayerTurnManager::SetAttacksRemaining(movement::Id id, std::int32_t value)
 }
 
 // Linux XP2 RVA 0x26af860
-void PlayerTurnManager::RestoreAttacksRemaining(movement::Id id) {
+void TurnManager::RestoreAttacksRemaining(Simulation::Movement::Id id) {
     SetAttacksRemaining(id, player.units.at(id).GetMaxNumAttacks());
 }
 
 // Linux XP2 RVA 0x2c27f70
-void PlayerTurnManager::SetProcessedTurn(movement::Id id, bool processed) {
+void TurnManager::SetProcessedTurn(Simulation::Movement::Id id, bool processed) {
     auto& flag = effects.ProcessedTurn(id);
     if (flag != processed) {
         flag = processed;
@@ -155,6 +159,10 @@ void PlayerTurnManager::SetProcessedTurn(movement::Id id, bool processed) {
     }
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2a5b250
 void PlayerCities::DoTurnActivate(std::int32_t player) noexcept {
     ImprovementCapture::HandleImprovementVisResets(player);
@@ -163,31 +171,39 @@ void PlayerCities::DoTurnActivate(std::int32_t player) noexcept {
 // Linux XP2 RVA 0x269be70
 void PlayerHeroes::DoTurn() noexcept {}
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ba0b10
-PlayerTurnManager::PlayerTurnManager(movement::Player& owner, ActivationEffects& effects,
-                                     PlayerUpkeep* upkeep) noexcept
+TurnManager::TurnManager(Simulation::Movement::Player& owner, Simulation::ActivationEffects& effects,
+                                     Simulation::PlayerUpkeep* upkeep) noexcept
     : player(owner), effects(effects), upkeep(upkeep) {}
 
 // Linux XP2 RVA 0x2ba0b30
-PlayerTurnManager PlayerTurnManager::Initialize(movement::Player& owner, ActivationEffects& effects) {
+TurnManager TurnManager::Initialize(Simulation::Movement::Player& owner, Simulation::ActivationEffects& effects) {
     return {owner, effects};
 }
 
 // Linux XP2 RVA 0x2ba0b40
-void PlayerTurnManager::Uninitialize() noexcept {}
+void TurnManager::Uninitialize() noexcept {}
 
 // Linux XP2 RVA 0x2ba0b50
-void PlayerTurnManager::Reset() noexcept {}
+void TurnManager::Reset() noexcept {}
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Local owner lookup for the shared first-activation signal. A roster and
 // diplomacy state can both expose the same player and signal collection.
 namespace {
 struct ActivationOwner {
-    initialization::GameSignals& signals;
+    GameCore::Game::Signals& signals;
     std::int32_t id;
 };
 
-std::optional<ActivationOwner> activation_owner(const PlayerTurnManager& manager) {
+std::optional<ActivationOwner> activation_owner(const GameCore::Player::TurnManager& manager) {
     if (auto* owner = manager.city_transfers)
         return ActivationOwner{owner->world.cities.grants.game.GetSignals(), owner->owner};
     auto* diplomacy = manager.upkeep ? manager.upkeep->diplomacy : nullptr;
@@ -196,12 +212,16 @@ std::optional<ActivationOwner> activation_owner(const PlayerTurnManager& manager
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ba0b60
-void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& on_activation) {
-    using enum ActivationStep;
+void TurnManager::DoTurnActivate(bool first, const std::function<void()>& on_activation) {
+    using enum Simulation::ActivationStep;
     if (first) {
         effects.Run(begin_signal);
-        if (auto owner = activation_owner(*this)) owner->signals.player_turn_start.Emit(owner->id);
+        if (auto owner = Simulation::activation_owner(*this)) owner->signals.player_turn_start.Emit(owner->id);
         if (upkeep && upkeep->diplomacy) {
             auto& owner = *upkeep->diplomacy;
             if (!owner.state && owner.manager && owner.manager->wars)
@@ -308,11 +328,11 @@ void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& 
                     else effects.Run(step);
                     break;
                 case cities:
-                    if (improvements) PlayerCities::DoTurnActivate(improvements->player);
+                    if (improvements) Simulation::PlayerCities::DoTurnActivate(improvements->player);
                     else effects.Run(step);
                     break;
                 case heroes:
-                    PlayerHeroes::DoTurn();
+                    Simulation::PlayerHeroes::DoTurn();
                     break;
                 case congress:
                     if (u.congress) u.congress->DoTurn();
@@ -407,7 +427,7 @@ void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& 
             } else effects.Run(trade_capacity_notification);
         }
 
-        const auto activate = [&](movement::Id id) {
+        const auto activate = [&](Simulation::Movement::Id id) {
             player.RestoreUnitMovement(id, effects);
             RestoreAttacksRemaining(id);
             if (unit_start) {
@@ -445,6 +465,10 @@ void PlayerTurnManager::DoTurnActivate(bool first, const std::function<void()>& 
     if (ai_control) ai_control->DoTurnActivate(true, Gameplay());
     else effects.ActivateAIControl(true);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x206e2d0
 std::int32_t ActivationCity::GetJustConqueredFrom() const noexcept {
@@ -612,19 +636,27 @@ void TurnUnit::SetEligibleToHeal(bool eligible) noexcept {
 }
 
 // Linux XP2 RVA 0x26af6a0
-void TurnUnit::Heal(combat::HealthEffects& effects) {
+void TurnUnit::Heal(Combat::HealthEffects& effects) {
     health.eligible_to_heal = movement.eligible_to_heal;
     healing.has_plot = plot != nullptr;
-    combat::HealUnit(&health, healing, effects);
+    Combat::HealUnit(&health, healing, effects);
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2da1840
-void PlayerTurnManager::SetActivityType(TurnUnit& unit, std::uint32_t activity, UnitEndEffects& end) {
+void TurnManager::SetActivityType(Simulation::TurnUnit& unit, std::uint32_t activity, Simulation::UnitEndEffects& end) {
     if (unit.GetActivityType() != activity) {
         unit.movement.activity = activity;
         end.ReportActivity(unit.health.id, activity);
     }
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation {
 
 namespace {
 
@@ -643,7 +675,7 @@ std::int32_t resisted_damage(std::int32_t damage, std::int32_t resistance) {
 
 void apply_plot_damage(TurnUnit& unit, UnitEndEffects& end, UnitLoss cause, std::int32_t amount,
                        std::int32_t owner, PlotCoord location) {
-    combat::ChangeDamage(unit.health, amount, -1, end);
+    Combat::ChangeDamage(unit.health, amount, -1, end);
     if (unit.health.IsDead()) {
         const auto id = unit.health.id;
         if (cause == UnitLoss::fallout) {
@@ -657,14 +689,18 @@ void apply_plot_damage(TurnUnit& unit, UnitEndEffects& end, UnitLoss cause, std:
 
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ba79e0
-void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
-                                       const world::Fallout* fallout) {
+void TurnManager::UnitsDoEndTurn(std::int32_t turn, Simulation::UnitEndEffects& end,
+                                       const GameCore::Game::Fallout::Manager* fallout) {
     if (effects.UnitOrder().empty()) {
         return;
     }
     const auto water_damage = end.WaterDamage();
-    std::vector<movement::Id> deferred;
+    std::vector<Simulation::Movement::Id> deferred;
     for (std::size_t i = 0;; ++i) {
         const auto order = effects.UnitOrder();
         if (i >= order.size()) {
@@ -685,12 +721,12 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
             const bool exposed = fallout ? fallout->HasFallout(plot->index) : plot->fallout_turns > 0;
             if (exposed && (!plot->fallout_turn || *plot->fallout_turn < turn)) {
                 const auto damage = fallout ? fallout->GetFalloutDamage() : end.FalloutDamage();
-                apply_plot_damage(unit, end, UnitLoss::fallout,
-                    resisted_damage(damage, unit.GetWMDFalloutResistance()), owner, location);
+                Simulation::apply_plot_damage(unit, end, Simulation::UnitLoss::fallout,
+                    Simulation::resisted_damage(damage, unit.GetWMDFalloutResistance()), owner, location);
             }
             if (water_damage != 0 && plot->water) {
-                apply_plot_damage(unit, end, UnitLoss::water,
-                    resisted_damage(water_damage, unit.GetWaterDamageResistance()), owner, location);
+                Simulation::apply_plot_damage(unit, end, Simulation::UnitLoss::water,
+                    Simulation::resisted_damage(water_damage, unit.GetWaterDamageResistance()), owner, location);
             }
         }
 
@@ -709,10 +745,10 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
             if (before <= 1) {
                 end.ReportUnit(id, 0x35c46e9e);
                 if (unit.health.hero) {
-                    end.NotifyLoss({id, UnitLoss::hero_expired, 0xd1b78a2b, owner, location,
+                    end.NotifyLoss({id, Simulation::UnitLoss::hero_expired, 0xd1b78a2b, owner, location,
                                     unit.hero_class});
                 } else {
-                    end.NotifyLoss({id, UnitLoss::expired, 0x3f11d594, owner, location});
+                    end.NotifyLoss({id, Simulation::UnitLoss::expired, 0x3f11d594, owner, location});
                 }
                 unit.SetEligibleToHeal(false);
                 end.Kill(unit.health, true, -1);
@@ -729,15 +765,15 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
         }
         unit.movement_plot = -1;
         if (unit.health.hero) {
-            if (hero_manager) heroes::Hero{&unit, *hero_manager}.DoEndTurn();
+            if (hero_manager) Simulation::Heroes::Hero{&unit, *hero_manager}.DoEndTurn();
             else end.EndHeroTurn(id);
             if (live_hero) live_hero->hero_ranged_modifier = unit.ranged_modifier;
         }
         unit.Heal(end);
         const auto activity = unit.GetActivityType();
-        if ((activity == skip_turn::hold && (unit.human || fortify::GetFortifyTurns(unit.operations) == 0)) ||
-            (activity == fortify::heal && (!unit.human || unit.IsAutomated() || unit.health.damage == 0))) {
-            SetActivityType(unit, skip_turn::awake, end);
+        if ((activity == Simulation::SkipTurn::hold && (unit.human || Simulation::Fortify::GetFortifyTurns(unit.operations) == 0)) ||
+            (activity == Simulation::Fortify::heal && (!unit.human || unit.IsAutomated() || unit.health.damage == 0))) {
+            SetActivityType(unit, Simulation::SkipTurn::awake, end);
         }
     }
     // Only units already marked on entry to their visit are destroyed here.
@@ -747,72 +783,74 @@ void PlayerTurnManager::UnitsDoEndTurn(std::int32_t turn, UnitEndEffects& end,
 }
 
 // Linux XP2 RVA 0x2b315c0
-bool PlayerTurnManager::IsMajor() const noexcept {
+bool TurnManager::IsMajor() const noexcept {
     return player.civilization_level == 0x253718b0u;
 }
 
-Random& PlayerTurnManager::Gameplay() const {
+GameCore::Random& TurnManager::Gameplay() const {
     if (!gameplay) throw std::logic_error("AI control needs the world gameplay stream");
     return *gameplay;
 }
 
 // Linux XP2 RVA 0x2ba1750
-void PlayerTurnManager::DoBeginTurn() {
+void TurnManager::DoBeginTurn() {
     if (ai_control) ai_control->BeginTurn();
-    else effects.Run(ActivationStep::begin_ai_turn);
+    else effects.Run(Simulation::ActivationStep::begin_ai_turn);
 }
 
 // Linux XP2 RVA 0x2ba16c0
-void PlayerTurnManager::DoTurn(const PlayerTurn& owner) {
+void TurnManager::DoTurn(const Simulation::PlayerTurn& owner) {
     if (!owner.human) {
         if (ai_control) ai_control->DoTurn(owner.active, Gameplay());
-        else effects.Run(ActivationStep::ai_turn);
+        else effects.Run(Simulation::ActivationStep::ai_turn);
     }
 }
 
 // Linux XP2 RVA 0x2ba16f0
-void PlayerTurnManager::DoTurnDeactivate(const PlayerTurn& owner) {
+void TurnManager::DoTurnDeactivate(const Simulation::PlayerTurn& owner) {
     if (IsMajor()) {
         if (gossip) {
             if (!upkeep || !upkeep->diplomacy)
                 throw std::logic_error("Recording gossip requires the player diplomacy manager");
             upkeep->diplomacy->RecordVisibilityLevels(*gossip);
-        } else effects.Run(ActivationStep::record_visibility);
+        } else effects.Run(Simulation::ActivationStep::record_visibility);
     }
     if (ai_control) ai_control->DoTurnDeactivate(true);
-    else effects.Run(ActivationStep::deactivate_ai_control);
+    else effects.Run(Simulation::ActivationStep::deactivate_ai_control);
     if (city_end) {
-        CityEndTurn{effects, *city_end}.DoTurnDeactivate(owner);
+        Simulation::CityEndTurn{effects, *city_end}.DoTurnDeactivate(owner);
     } else {
-        effects.Run(ActivationStep::deactivate_cities);
+        effects.Run(Simulation::ActivationStep::deactivate_cities);
     }
     if (upkeep) {
         upkeep->resources.DoTurnDeactivate(upkeep->resource_effects);
     } else {
-        effects.Run(ActivationStep::deactivate_resources);
+        effects.Run(Simulation::ActivationStep::deactivate_resources);
     }
 }
 
 // Linux XP2 RVA 0x2ba1770
-void PlayerTurnManager::DoEndTurn(std::int32_t turn, const world::Fallout* fallout) {
+void TurnManager::DoEndTurn(std::int32_t turn, const GameCore::Game::Fallout::Manager* fallout) {
     if (unit_end) {
         UnitsDoEndTurn(turn, *unit_end, fallout);
     } else {
-        effects.Run(ActivationStep::end_units);
+        effects.Run(Simulation::ActivationStep::end_units);
     }
     if (city_end) {
-        CityEndTurn{effects, *city_end}.DoEndTurn(turn);
+        Simulation::CityEndTurn{effects, *city_end}.DoEndTurn(turn);
     } else {
-        effects.Run(ActivationStep::end_cities);
+        effects.Run(Simulation::ActivationStep::end_cities);
     }
     if (upkeep) {
         upkeep->culture.DoEndTurn();
     } else {
-        effects.Run(ActivationStep::end_culture);
+        effects.Run(Simulation::ActivationStep::end_culture);
     }
 }
 
-namespace world {
+} // namespace GameCore::Player
+
+namespace Simulation::World {
 
 // Linux XP2 RVA 0x2b60ff0
 Id PlayerReligion::GetPantheon() const noexcept {
@@ -877,19 +915,23 @@ void Quests::DoTurn() {
 
 // Linux XP2 RVA 0x263ef30
 std::int32_t EventChoices::GetTotalWeight() const noexcept {
-    return weighted::WeightedVector<Id, 1>::Total(weights);
+    return GameCore::Utilities::WeightedVector<Id, 1>::Total(weights);
 }
 
 // Linux XP2 RVA 0x263ce80
-Id EventChoices::ChooseByWeight(Random& gameplay) const noexcept {
+Id EventChoices::ChooseByWeight(GameCore::Random& gameplay) const noexcept {
     const auto roll = gameplay.Get(static_cast<std::uint16_t>(GetTotalWeight()));
-    return weighted::WeightedVector<Id, 1>::Select(weights, roll, &WeightedIndex::index);
+    return GameCore::Utilities::WeightedVector<Id, 1>::Select(weights, roll, &WeightedIndex::index);
 }
 
 // Linux XP2 RVA 0x2a0f990
-PossibleEvent EventChoices::ChooseEvent(Random& gameplay) const {
+PossibleEvent EventChoices::ChooseEvent(GameCore::Random& gameplay) const {
     return events.at(ChooseByWeight(gameplay));
 }
+
+} // namespace Simulation::World
+
+namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd9a50
 bool Volcano::IsActive() const noexcept {
@@ -901,6 +943,12 @@ bool NaturalWonderVolcano::IsActive() const noexcept {
     return true;
 }
 
+} // namespace GameCore::Map::Feature
+
+namespace Simulation {
+
+namespace World {
+
 // Linux XP2 RVA 0x2dd6550
 std::int32_t Volcanoes::GetNumNormalVolcanoes(bool named_only) const noexcept {
     return std::ranges::count_if(normal, [named_only](const auto& v) {
@@ -910,14 +958,14 @@ std::int32_t Volcanoes::GetNumNormalVolcanoes(bool named_only) const noexcept {
 
 // Linux XP2 RVA 0x2dd6490
 std::int32_t Volcanoes::GetNumActiveVolcanoes() const noexcept {
-    return std::ranges::count_if(normal, &Volcano::IsActive);
+    return std::ranges::count_if(normal, &GameCore::Map::Feature::Volcano::IsActive);
 }
 
 // Linux XP2 RVA 0x2dd63a0
 std::int32_t Volcanoes::GetPercentVolcanoesActive() const noexcept {
     const auto total = static_cast<std::uint32_t>(normal.size() + wonders.size());
     const auto active = static_cast<std::uint32_t>(
-        GetNumActiveVolcanoes() + std::ranges::count_if(wonders, &NaturalWonderVolcano::IsActive));
+        GetNumActiveVolcanoes() + std::ranges::count_if(wonders, &GameCore::Map::Feature::NaturalWonderVolcano::IsActive));
     return total == 0 ? 100 : (100u * active) / total;
 }
 
@@ -936,7 +984,7 @@ void report_volcano(Effects& effects, Id plot, std::uint32_t notification) {
 } // namespace
 
 // Linux XP2 RVA 0x2dd4200
-void Volcanoes::SetVolcanoActive(bool named_only, std::int32_t turn, Random& gameplay,
+void Volcanoes::SetVolcanoActive(bool named_only, std::int32_t turn, GameCore::Random& gameplay,
                                  Effects& effects) {
     const auto available = GetNumNormalVolcanoes(named_only) - GetNumActiveVolcanoes();
     if (available <= 0) {
@@ -956,7 +1004,7 @@ void Volcanoes::SetVolcanoActive(bool named_only, std::int32_t turn, Random& gam
 }
 
 // Linux XP2 RVA 0x2dd45d0
-void Volcanoes::SetVolcanoInactive(bool named_only, Random& gameplay, Effects& effects) {
+void Volcanoes::SetVolcanoInactive(bool named_only, GameCore::Random& gameplay, Effects& effects) {
     // All active normal volcanoes count towards the draw, even unnamed ones.
     const auto active = GetNumActiveVolcanoes();
     if (active <= 0) {
@@ -994,7 +1042,7 @@ std::int32_t RandomEvents::GetExpectedGameTurns() const noexcept {
 }
 
 // Linux XP2 RVA 0x2a0f590
-bool RandomEvents::ChangeVolcanoStatus(Id setting, std::int32_t turn, Random& gameplay,
+bool RandomEvents::ChangeVolcanoStatus(Id setting, std::int32_t turn, GameCore::Random& gameplay,
                                        Effects& effects) {
     const auto all = volcanoes.GetNumNormalVolcanoes(false);
     const auto named = volcanoes.GetNumNormalVolcanoes(true);
@@ -1034,7 +1082,7 @@ bool RandomEvents::ChangeVolcanoStatus(Id setting, std::int32_t turn, Random& ga
 }
 
 // Linux XP2 RVA 0x2a0f470
-void RandomEvents::DoTurn(std::int32_t turn, Random& gameplay, Effects& effects) {
+void RandomEvents::DoTurn(std::int32_t turn, GameCore::Random& gameplay, Effects& effects) {
     if (!(capabilities ? capabilities->HasCapability(0x72ce2afbu) : enabled)) {
         return;
     }
@@ -1115,7 +1163,7 @@ void Congress::DoTurn(Effects& effects) {
     segments.SetTurnSegmentDisabled(resolution, true);
 }
 
-} // namespace world
+} // namespace World
 
 // Linux XP2 RVA 0x2a480e0
 void WorldTurnManager::MapDoTurn(std::int32_t turn) {
@@ -1126,17 +1174,17 @@ void WorldTurnManager::MapDoTurn(std::int32_t turn) {
     for (std::uint32_t i = 0; i < effects.MapComponentCount(); ++i) {
         if (game) {
             auto* slot = game->components->map->EditComponentByIndex(i);
-            if (auto* component = dynamic_cast<components::MapComponent*>(slot)) {
+            if (auto* component = dynamic_cast<GameCore::Map::Component::IInstance*>(slot)) {
                 component->DoTurn();
                 continue;
             }
             if (i == game->components->map->feature_index)
-                features = {i, map_turn::FeatureManager::Edit(*game->components)};
-            if (auto* river = dynamic_cast<components::RiverComponent*>(slot))
+                features = {i, GameCore::Map::Feature::Manager::Edit(*game->components)};
+            if (auto* river = dynamic_cast<Components::RiverComponent*>(slot))
                 rivers = {i, &river->manager};
         }
         if (features.manager && i == features.index) {
-            auto* events = game ? random_events::Component::Get(*game->components) : nullptr;
+            auto* events = game ? Simulation::RandomEvents::Component::Get(*game->components) : nullptr;
             features.manager->DoTurn(turn, (events ? events->world : random_events).volcanoes);
         } else if (rivers.manager && i == rivers.index)
             rivers.manager->DoTurn(turn);
@@ -1162,7 +1210,7 @@ std::uint32_t WorldTurnManager::ClearTempRoutes() {
 // Linux XP2 RVA 0x2c05960
 void WorldTurnManager::TradeDoTurn() {
     if (ClearTempRoutes() != 0) {
-        effects.Run(world::Step::temp_routes_cleared);
+        effects.Run(World::Step::temp_routes_cleared);
     }
 }
 
@@ -1172,14 +1220,14 @@ void WorldTurnManager::GreatPeopleDoTurn() {
     if (great_people) timeline_initialized = great_people->timeline_initialized;
     if (!timeline_initialized) {
         if (great_people) great_people->InitializeTimeline(false);
-        else effects.Run(world::Step::initialize_timeline);
+        else effects.Run(World::Step::initialize_timeline);
         timeline_initialized = true;
         if (great_people) great_people->timeline_initialized = true;
     }
     if (great_people && great_people->grants) great_people->CheckGuarantees(-1, -1);
     else effects.CheckGuarantees(-1, -1);
     if (great_people) great_people->CheckLapsedClaims();
-    else effects.Run(world::Step::check_lapsed_claims);
+    else effects.Run(World::Step::check_lapsed_claims);
 }
 
 // Linux XP2 RVA 0x29a8670
@@ -1189,14 +1237,14 @@ void WorldTurnManager::FalloutDoTurn() {
         fallout->UpdateNuclearReactorStatus();
         return;
     }
-    effects.Run(world::Step::update_fallout);
-    effects.Run(world::Step::update_reactor_status);
+    effects.Run(World::Step::update_fallout);
+    effects.Run(World::Step::update_reactor_status);
 }
 
 // Linux XP2 RVA 0x26472b0
 void WorldTurnManager::EconomicDoTurn() {
     if (economy) economy->RecalculateValues();
-    else effects.Run(world::Step::recalculate_values);
+    else effects.Run(World::Step::recalculate_values);
 }
 
 // Linux XP2 RVA 0x2661e40
@@ -1207,14 +1255,14 @@ namespace {
 // The standalone managers take a Random reference. Propagate nested draws
 // to the owning game's sync flag, including when a later callback throws.
 struct WorldDraws {
-    initialization::Initializer* game;
+    Initialization::Initializer* game;
     std::uint32_t calls;
     ~WorldDraws() {
-        if (game && calls != game->gameplay.GetCallCount()) initialization::EditGameplay(*game);
+        if (game && calls != game->gameplay.GetCallCount()) Initialization::EditGameplay(*game);
     }
 };
 
-void update_event_inputs(initialization::Initializer& game, world::RandomEvents& events) {
+void update_event_inputs(Initialization::Initializer& game, World::RandomEvents& events) {
     events.capabilities = game.capability_manager;
     const auto& config = game.config;
     if (events.capabilities ? events.capabilities->HasCapability(0x72ce2afbu) : events.enabled) {
@@ -1235,7 +1283,7 @@ void update_event_inputs(initialization::Initializer& game, world::RandomEvents&
     }
 }
 
-void update_climate_players(initialization::Initializer& game, climate::Manager& manager) {
+void update_climate_players(Initialization::Initializer& game, GameCore::Game::Climate::Manager& manager) {
     manager.ever_alive = game.GetWasEverAlive();
     manager.ever_alive_majors = game.GetWasEverAliveMajors();
     manager.alive_barbarians.clear();
@@ -1249,14 +1297,14 @@ void update_climate_players(initialization::Initializer& game, climate::Manager&
 
 // Linux XP2 RVA 0x2d77fa0
 void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
-    using enum world::Step;
+    using enum Simulation::World::Step;
     auto* registry = game ? game->components : nullptr;
     WorldDraws draws{game, gameplay.GetCallCount()};
     if (!registry && quest_manager) quest_manager->turn = turn;
     MapDoTurn(turn);
-    if (registry) climate_manager = climate::Manager::Edit(*registry);
+    if (registry) climate_manager = GameCore::Game::Climate::Manager::Edit(*registry);
     auto* atmosphere = climate_manager;
-    auto* event_slot = registry ? random_events::Component::Get(*registry) : nullptr;
+    auto* event_slot = registry ? Simulation::RandomEvents::Component::Get(*registry) : nullptr;
     auto& settings = event_slot ? event_slot->world : random_events;
     if (settings.manager && (!registry || !atmosphere)) atmosphere = &settings.manager->climate;
     if (atmosphere) {
@@ -1264,13 +1312,13 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         atmosphere->DoTurn(turn, effects.AliveMajors(), settings.GetRealism());
     } else effects.Run(climate);
 
-    if (registry) trade = components::TradeComponent::Edit(*registry);
+    if (registry) trade = Components::TradeComponent::Edit(*registry);
     if (trade) {
         trade->turn = turn;
         if (game) trade->ever_alive = game->GetWasEverAlive();
     }
     TradeDoTurn();
-    if (registry) great_people = components::GreatPeopleComponent::Edit(*registry);
+    if (registry) great_people = Components::GreatPeopleComponent::Edit(*registry);
     if (great_people) {
         great_people->turn = turn;
         if (game) {
@@ -1283,11 +1331,11 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         }
     }
     GreatPeopleDoTurn();
-    auto* faith = registry ? religion::GameReligionComponent::Edit(*registry) : nullptr;
+    auto* faith = registry ? Simulation::Religion::GameReligionComponent::Edit(*registry) : nullptr;
     (faith ? faith->world : religion).DoTurn(effects.AliveMajors());
 
     if (registry) {
-        quest_manager = components::QuestsComponent::Edit(*registry);
+        quest_manager = Components::QuestsComponent::Edit(*registry);
         if (quest_manager) {
             quest_manager->turn = turn;
             quest_manager->ever_alive = game->GetWasEverAlive();
@@ -1295,7 +1343,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     }
     (quest_manager ? quest_manager->records : quests).DoTurn();
 
-    auto* slot = registry ? random_events::Component::Edit(*registry) : nullptr;
+    auto* slot = registry ? Simulation::RandomEvents::Component::Edit(*registry) : nullptr;
     auto& events = slot ? slot->world : random_events;
     if (slot) events.manager = &slot->events;
     if (game) update_event_inputs(*game, events);
@@ -1306,7 +1354,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     }
     events.DoTurn(turn, gameplay, effects);
     FalloutDoTurn();
-    if (registry) relations = diplomacy::DiplomaticRelations::Edit(*registry);
+    if (registry) relations = GameCore::Game::DiplomaticRelations::Edit(*registry);
     if (relations) {
         if (game) {
             relations->ever_alive_majors = game->GetWasEverAliveMajors();
@@ -1314,13 +1362,13 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         }
         relations->DoTurn(turn, effects.AliveMajors());
     } else effects.Run(diplomatic_relations);
-    if (registry) game_eras = components::ErasComponent::Edit(*registry);
+    if (registry) game_eras = Components::ErasComponent::Edit(*registry);
     if (game_eras) {
         game_eras->DoTurn(turn);
         congress.era = game_eras->GetCurrentEra();
     } else effects.Run(eras);
 
-    auto* emergencies = registry ? components::EmergencyComponent::Edit(*registry)
+    auto* emergencies = registry ? Components::EmergencyComponent::Edit(*registry)
                                 : congress.manager ? congress.manager->emergency_manager : nullptr;
     if (emergencies) {
         auto& session = emergencies->congress;
@@ -1330,9 +1378,9 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         emergencies->DoTurn(turn);
     } else effects.Run(emergency);
     if (registry) {
-        congress.manager = components::CongressComponent::Edit(*registry);
+        congress.manager = Components::CongressComponent::Edit(*registry);
         congress.capabilities = game->capability_manager;
-        congress.diplomacy_rules = diplomacy::DiplomacyRules::Get(*registry->rules);
+        congress.diplomacy_rules = GameCore::Rules::Diplomacy::Instance::Get(*registry->rules);
     }
     // Emergency actions can change player state before the favor pass.
     if (auto* session = congress.manager) {
@@ -1359,9 +1407,9 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         }
     }
     congress.DoTurn(effects);
-    if (registry) economy = monopolies::Manager::Edit(*registry);
+    if (registry) economy = GameCore::Game::Economic::Manager::Edit(*registry);
     EconomicDoTurn();
-    if (registry) hero_manager = components::HeroesComponent::Edit(*registry);
+    if (registry) hero_manager = Components::HeroesComponent::Edit(*registry);
     if (hero_manager) hero_manager->DoTurn(turn, effects.AliveMajors());
     else effects.Run(heroes);
 }
@@ -1386,8 +1434,12 @@ void TurnEffects::ResetAccumulatedTurnTime() noexcept {
     ai_turn_time = 0;
 }
 
+}
+
+namespace GameCore::Game::Autoplay {
+
 // Linux XP2 RVA 0x2824880
-void Autoplay::SetActive(bool value) noexcept {
+void Manager::SetActive(bool value) noexcept {
     if (active != value) {
         pending_change = true;
         pending_state = value;
@@ -1395,7 +1447,7 @@ void Autoplay::SetActive(bool value) noexcept {
 }
 
 // Linux XP2 RVA 0x2824910
-void Autoplay::EndTurn(TurnEffects& effects) {
+void Manager::EndTurn(Simulation::TurnEffects& effects) {
     if (active) {
         if (turns >= 0 && --turns <= 0) {
             SetActive(false);
@@ -1407,6 +1459,10 @@ void Autoplay::EndTurn(TurnEffects& effects) {
     }
     end_turn_signaled = true;
 }
+
+} // namespace GameCore::Game::Autoplay
+
+namespace GameCore::Phase {
 
 // Linux XP2 RVA 0x2a0c9d0
 bool Processor::IsTurnProcessing() const noexcept {
@@ -1430,7 +1486,7 @@ std::int32_t Processor::GetCurrentPhase() const noexcept {
 
 // Linux XP2 RVA 0x2b5c890
 bool Processor::AnyNeedTurnActivate() const noexcept {
-    return std::ranges::any_of(players, &PlayerTurn::NeedsTurnActivate);
+    return std::ranges::any_of(players, &Simulation::PlayerTurn::NeedsTurnActivate);
 }
 
 // Linux XP2 RVA 0x2a0c430
@@ -1461,7 +1517,7 @@ bool Processor::PlayerDecisionReady(std::int32_t id, bool pending_messages,
            !ai_processing && !NeedsTurnAdvance() && !IsTurnProcessing() && !IsNewTurn();
 }
 
-void Processor::SyncDiplomacy(TurnEffects& effects) const {
+void Processor::SyncDiplomacy(Simulation::TurnEffects& effects) const {
     auto* game = effects.diplomacy;
     if (!game) return;
     game->local_player = local_player;
@@ -1497,7 +1553,7 @@ void Processor::ValidateRoster() const {
 }
 
 // Linux XP2 RVA 0x2b5adc0
-void Processor::SetTurnActive(std::int32_t id, bool active, TurnEffects& effects) {
+void Processor::SetTurnActive(std::int32_t id, bool active, Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     if (player.active == active) {
         return;
@@ -1517,7 +1573,7 @@ void Processor::SetTurnActive(std::int32_t id, bool active, TurnEffects& effects
         }
     }
     SyncDiplomacy(effects);
-    using enum TurnReport::Type;
+    using enum Simulation::TurnReport::Type;
     const auto type = id == local_player ? (active ? local_active : local_inactive)
                                          : (active ? other_active : other_inactive);
     effects.ReportTurn({type, id});
@@ -1532,6 +1588,10 @@ void Processor::BeginPhaseTurn() noexcept {
 void Processor::EndPhaseTurn() noexcept {
     phase = -1;
 }
+
+} // namespace GameCore::Phase
+
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x295d3a0
 const char* TurnSegment::GetName() const { return name ? name->c_str() : nullptr; }
@@ -1572,14 +1632,18 @@ std::uint32_t TurnPhase::GetActiveSegmentTypeHash() const { return segment_type;
 // Linux XP2 RVA 0x2a55ba0
 const TurnSegment* TurnPhase::GetActiveSegment() const { return segment ? &*segment : nullptr; }
 
+} // namespace GameCore::Definition
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2a54700
-void Processor::InitializeTurnPhaseData(std::span<const TurnPhase> definitions, std::uint32_t type) {
+void Processor::InitializeTurnPhaseData(std::span<const GameCore::Definition::TurnPhase> definitions, std::uint32_t type) {
     phases.clear();
     for (const auto& row : definitions)
         if (row.GetTurnPhaseTypeHash() == type) phases.push_back(row);
     std::stable_sort(phases.begin(), phases.end(),
         // Linux XP2 RVA 0x2a55800
-        [](const TurnPhase& a, const TurnPhase& b) { return a.GetPhaseOrder() < b.GetPhaseOrder(); });
+        [](const GameCore::Definition::TurnPhase& a, const GameCore::Definition::TurnPhase& b) { return a.GetPhaseOrder() < b.GetPhaseOrder(); });
 }
 
 // Linux XP2 RVA 0x2a54fe0
@@ -1595,12 +1659,12 @@ bool Processor::IsCurrentTurnSegment(std::uint32_t type) const {
 }
 
 // Linux XP2 RVA 0x2a54f20
-const std::vector<TurnPhase>& Processor::GetTurnPhases() const noexcept {
+const std::vector<GameCore::Definition::TurnPhase>& Processor::GetTurnPhases() const noexcept {
     return phases;
 }
 
 // Linux XP2 RVA 0x2a55230
-const TurnPhase* Processor::GetCurrentPhaseDefinition() const {
+const GameCore::Definition::TurnPhase* Processor::GetCurrentPhaseDefinition() const {
     return phase == -1 ? nullptr : &phases.at(phase);
 }
 
@@ -1614,12 +1678,12 @@ std::uint32_t Processor::GetCurrentTurnSegment() const {
 // Linux XP2 RVA 0x2a55320
 std::uint32_t Processor::GetPhaseTurnMode() const {
     const auto* def = GetCurrentPhaseDefinition();
-    return def ? def->GetTurnModeHash() : TurnPhase::sequential;
+    return def ? def->GetTurnModeHash() : GameCore::Definition::TurnPhase::sequential;
 }
 
 // Linux XP2 RVA 0x2a552c0
 bool Processor::HasDynamicTurnPhases() const {
-    return std::ranges::any_of(phases, [](const auto& def) { return def.mode == TurnPhase::dynamic; });
+    return std::ranges::any_of(phases, [](const auto& def) { return def.mode == GameCore::Definition::TurnPhase::dynamic; });
 }
 
 // Linux XP2 RVA 0x2a54f30
@@ -1756,7 +1820,7 @@ std::uint32_t Processor::GetActiveHumanPlayerCount() const {
     return count;
 }
 
-PlayerDecisions Processor::CurrentDecisions(std::int32_t id, const TurnNotifications& binding) const {
+Simulation::PlayerDecisions Processor::CurrentDecisions(std::int32_t id, const Simulation::TurnNotifications& binding) const {
     auto current = binding.decisions;
     current.player = id;
     current.human = players.at(id).human;
@@ -1767,7 +1831,7 @@ PlayerDecisions Processor::CurrentDecisions(std::int32_t id, const TurnNotificat
 }
 
 // Linux XP2 RVA 0x2a55010
-std::int32_t Processor::CalcPhaseTimeLimit(TurnEffects& effects) const {
+std::int32_t Processor::CalcPhaseTimeLimit(Simulation::TurnEffects& effects) const {
     const auto* def = GetCurrentPhaseDefinition();
     const auto* seg = def ? def->GetActiveSegment() : nullptr;
     if (!seg) return 0;
@@ -1791,9 +1855,13 @@ std::int32_t Processor::CalcPhaseTimeLimit(TurnEffects& effects) const {
         seg->GetTimeLimit_PerCity() * cities + seg->GetTimeLimit_PerUnit() * units);
 }
 
+} // namespace GameCore::Phase
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2b316a0
 bool PlayerTurn::IsSimultaneousTurns(std::uint32_t mode) const noexcept {
-    return human && (mode == TurnPhase::dynamic ? simultaneous : mode == TurnPhase::simultaneous);
+    return human && (mode == GameCore::Definition::TurnPhase::dynamic ? simultaneous : mode == GameCore::Definition::TurnPhase::simultaneous);
 }
 
 // Linux XP2 RVA 0x2b5bcb0
@@ -1801,8 +1869,12 @@ bool PlayerTurn::NeedsSimultaneousActivate(bool simultaneous_turns) const noexce
     return NeedsTurnActivate() && simultaneous_turns;
 }
 
+}
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2b5be80
-void Processor::SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& effects) {
+void Processor::SetSimultaneousTurns(std::int32_t id, bool value, Simulation::TurnEffects& effects) {
     auto& p = players.at(id);
     if (p.simultaneous == value) return;
     p.simultaneous = value;
@@ -1810,7 +1882,7 @@ void Processor::SetSimultaneousTurns(std::int32_t id, bool value, TurnEffects& e
 }
 
 // Linux XP2 RVA 0x2a0bef0
-void Processor::ActivatePlayersAtTurnStart(TurnEffects& effects) {
+void Processor::ActivatePlayersAtTurnStart(Simulation::TurnEffects& effects) {
     SyncDiplomacy(effects);
     const auto alive = LivingPlayers();
     for (auto id : alive) {
@@ -1825,13 +1897,13 @@ void Processor::ActivatePlayersAtTurnStart(TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2a0c9e0
-void Processor::BeginPhase(std::uint32_t previous, TurnEffects& effects) {
+void Processor::BeginPhase(std::uint32_t previous, Simulation::TurnEffects& effects) {
     BeginPlayerPhase(effects);
     if (effects.world && effects.world->congress.manager) {
         auto& session = *effects.world->congress.manager;
         session.current_turn = turn;
         session.segment = GetCurrentTurnSegment();
-        WorldDraws draws{effects.world->game, effects.world->gameplay.GetCallCount()};
+        Simulation::WorldDraws draws{effects.world->game, effects.world->gameplay.GetCallCount()};
         session.OnNewPhaseStarted(std::bit_cast<std::int32_t>(previous), effects.world->gameplay);
     }
     effects.BeginPhase(previous, GetCurrentPhase());
@@ -1844,7 +1916,7 @@ void Processor::BeginPhase(std::uint32_t previous, TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2a0cae0
-void Processor::DoAutomation(TurnEffects& effects) {
+void Processor::DoAutomation(Simulation::TurnEffects& effects) {
     for (auto id : turn_order) {
         const auto& p = players.at(id);
         if (!p.valid) continue;
@@ -1854,7 +1926,7 @@ void Processor::DoAutomation(TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2a54880
-bool Processor::ActivateNextTurnPhase(bool& changed, TurnEffects& effects) {
+bool Processor::ActivateNextTurnPhase(bool& changed, Simulation::TurnEffects& effects) {
     if (phase != -1 && IsAllowTacticalCommands(-1)) {
         DoAutomation(effects);
         if (active_count) {
@@ -1881,7 +1953,7 @@ bool Processor::ActivateNextTurnPhase(bool& changed, TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2a0bf90
-bool Processor::ActivateNextPlayer(TurnEffects& effects) {
+bool Processor::ActivateNextPlayer(Simulation::TurnEffects& effects) {
     auto activate = [&](bool nonhuman_only) {
         for (auto id : turn_order) {
             const auto& p = players.at(id);
@@ -1900,7 +1972,11 @@ bool Processor::ActivateNextPlayer(TurnEffects& effects) {
     return changed;
 }
 
-static AIControl* bind_control(TurnEffects& effects, const PlayerTurn& player, std::int32_t id) {
+} // namespace GameCore::Phase
+
+namespace Simulation {
+
+static GameCore::AI::Control::Manager* bind_control(TurnEffects& effects, const PlayerTurn& player, std::int32_t id) {
     auto* manager = effects.managers[id];
     if (!manager || !manager->ai_control) return nullptr;
     auto* ai = manager->ai_control;
@@ -1911,8 +1987,12 @@ static AIControl* bind_control(TurnEffects& effects, const PlayerTurn& player, s
     return ai;
 }
 
+}
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2b5a8c0
-void Processor::BeginPlayerTurns(TurnEffects& effects) {
+void Processor::BeginPlayerTurns(Simulation::TurnEffects& effects) {
     active_count = 0;
     human_first_activated = false;
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
@@ -1929,7 +2009,7 @@ void Processor::BeginPlayerTurns(TurnEffects& effects) {
         player.blocking_state = 0;
         if (player.alive) {
             if (auto* manager = effects.managers[id]) {
-                bind_control(effects, player, id);
+                Simulation::bind_control(effects, player, id);
                 manager->DoBeginTurn();
             } else {
                 effects.BeginPlayerTurn(id);
@@ -1939,7 +2019,7 @@ void Processor::BeginPlayerTurns(TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2a0c460
-void Processor::BeginTurn(TurnEffects& effects) {
+void Processor::BeginTurn(Simulation::TurnEffects& effects) {
     ValidateRoster();
     if (effects.world && effects.world->game && &effects.world->game->processor != this)
         throw std::invalid_argument("world belongs to another processor");
@@ -1949,7 +2029,7 @@ void Processor::BeginTurn(TurnEffects& effects) {
     const auto upcoming = [&] {
         return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(turn) + unsigned(advance_turn));
     };
-    effects.ReportRound({RoundReport::Type::upcoming_turn, upcoming()});
+    effects.ReportRound({Simulation::RoundReport::Type::upcoming_turn, upcoming()});
     BeginPlayerTurns(effects);
     BeginPhaseTurn();
     if (advance_turn) turn = upcoming();
@@ -1957,7 +2037,7 @@ void Processor::BeginTurn(TurnEffects& effects) {
     if (effects.world) {
         effects.world->DoBeginTurn(turn);
     }
-    effects.ReportRound({RoundReport::Type::begin_turn, turn});
+    effects.ReportRound({Simulation::RoundReport::Type::begin_turn, turn});
     if (effects.world && effects.world->game)
         effects.world->game->GetSignals().turn_started.Emit(turn);
     effects.BeginWorldTurn(turn);
@@ -1968,7 +2048,7 @@ void Processor::BeginTurn(TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2b5ab10
-void Processor::BeginPlayerPhase(TurnEffects& effects) {
+void Processor::BeginPlayerPhase(Simulation::TurnEffects& effects) {
     for (auto& player : players) {
         if (player.alive && player.human) {
             player.SetNeedsTurnActivate(true);
@@ -1977,16 +2057,16 @@ void Processor::BeginPlayerPhase(TurnEffects& effects) {
     for (auto& player : players) {
         player.phase_updates = 0;
     }
-    effects.ReportRound({RoundReport::Type::begin_phase, GetCurrentPhase()});
+    effects.ReportRound({Simulation::RoundReport::Type::begin_phase, GetCurrentPhase()});
 }
 
 // Linux XP2 RVA 0x2b5abe0
-void Processor::EndPlayerPhase(TurnEffects& effects) {
-    effects.ReportRound({RoundReport::Type::end_phase, GetCurrentPhase()});
+void Processor::EndPlayerPhase(Simulation::TurnEffects& effects) {
+    effects.ReportRound({Simulation::RoundReport::Type::end_phase, GetCurrentPhase()});
 }
 
 // Linux XP2 RVA 0x2a0ca90
-void Processor::EndPhase(TurnEffects& effects) {
+void Processor::EndPhase(Simulation::TurnEffects& effects) {
     if (effects.world && effects.world->congress.manager) {
         effects.world->congress.manager->OnPhaseEnded();
     }
@@ -1995,7 +2075,7 @@ void Processor::EndPhase(TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2b5aa00
-void Processor::EndPlayerTurns(TurnEffects& effects) {
+void Processor::EndPlayerTurns(Simulation::TurnEffects& effects) {
     effects.StartEndTurnTimer();
     for (std::int32_t id = 0; id < std::ssize(players); ++id) {
         if (!players[id].valid || !players[id].alive) {
@@ -2014,13 +2094,13 @@ void Processor::EndPlayerTurns(TurnEffects& effects) {
     const auto elapsed = static_cast<std::uint64_t>(milliseconds);
     const auto ai = effects.GetAccumulatedTurnTime();
     effects.ResetAccumulatedTurnTime();
-    effects.ReportRound({RoundReport::Type::timing, static_cast<std::int32_t>(elapsed),
+    effects.ReportRound({Simulation::RoundReport::Type::timing, static_cast<std::int32_t>(elapsed),
                          static_cast<std::int32_t>(ai)});
-    effects.BroadcastGameTurnComplete(GameTurnComplete{local_player});
+    effects.BroadcastGameTurnComplete(GameCore::Messages::GameTurnComplete{local_player});
 }
 
 // Linux XP2 RVA 0x2a0c750
-void Processor::EndTurn(TurnEffects& effects) {
+void Processor::EndTurn(Simulation::TurnEffects& effects) {
     ValidateRoster();
     if (phase < 0 || phase >= std::ssize(phases) || IsNewTurn() || active_count || AnyNeedTurnActivate()) {
         throw std::invalid_argument("cannot end turn with outstanding player activations");
@@ -2030,8 +2110,8 @@ void Processor::EndTurn(TurnEffects& effects) {
     turn_complete = true;
     EndPlayerTurns(effects);
     EndPhaseTurn();
-    effects.ReportRound({RoundReport::Type::end_turn, turn});
-    if (effects.diplomacy) diplomacy::SessionSetup::TurnEnded{*effects.diplomacy}(turn);
+    effects.ReportRound({Simulation::RoundReport::Type::end_turn, turn});
+    if (effects.diplomacy) Simulation::Diplomacy::SessionSetup::TurnEnded{*effects.diplomacy}(turn);
     if (effects.world && effects.world->game)
         effects.world->game->GetSignals().turn_ended.Emit(turn);
     effects.EndWorldTurn(turn);
@@ -2039,19 +2119,19 @@ void Processor::EndTurn(TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2b5c3d0
-void Processor::DoOverstackedCheck(std::int32_t id, unit_lifetime::Manager& manager,
-                                   const movement::Placement& rules) const {
+void Processor::DoOverstackedCheck(std::int32_t id, GameCore::Unit::Manager& manager,
+                                   const GameCore::Rules::Players::Shared::Instance& rules) const {
     if (players.at(id).human) return;
     auto& grants = manager.world.grants;
     auto player = grants.players.find(id);
     if (player == grants.players.end()) return;
     auto& roster = player->second;
-    std::vector<movement::Id> ids;
+    std::vector<Simulation::Movement::Id> ids;
     roster.GetUnitIDs(ids);
     for (auto key : ids) {
         auto* unit = roster.FindByID(key);
         if (!unit) continue;
-        const auto turns = fortify::GetFortifyTurns(unit->operations);
+        const auto turns = Simulation::Fortify::GetFortifyTurns(unit->operations);
         (void)unit->GetPlot(rules.map);
         const auto location = unit->GetLayeredLocation(grants.occupants);
         const auto residents = grants.occupants.GetUnits(location);
@@ -2066,7 +2146,7 @@ void Processor::DoOverstackedCheck(std::int32_t id, unit_lifetime::Manager& mana
             if (!rules.CanShareLocation(&moving, &peer)) continue;
             const auto occupants = rules.occupants(location.location, location.layer);
             if (rules.GetFriendlyUnitsOfTypeCount(moving, occupants, false) > rules.plot_unit_limit &&
-                fortify::GetFortifyTurns(other->operations) >= turns) over_limit = true;
+                Simulation::Fortify::GetFortifyTurns(other->operations) >= turns) over_limit = true;
         }
         if (over_limit) {
             (void)rules.ValidateRange(&moving, 1, true);
@@ -2077,7 +2157,7 @@ void Processor::DoOverstackedCheck(std::int32_t id, unit_lifetime::Manager& mana
 }
 
 // Linux XP2 RVA 0x2b5ac00
-void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
+void Processor::DoTurnActivate(std::int32_t id, Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     if (player.needs_activation_event) {
         const bool first = player.first_activation;
@@ -2096,24 +2176,24 @@ void Processor::DoTurnActivate(std::int32_t id, TurnEffects& effects) {
         auto* manager = effects.managers[id];
         if (manager && manager->upkeep) manager->upkeep->turn = turn;
         // With no player owner, use the world's +0x990 signal at the same boundary.
-        if (first && effects.world && effects.world->game && !(manager && activation_owner(*manager)))
+        if (first && effects.world && effects.world->game && !(manager && Simulation::activation_owner(*manager)))
             effects.world->game->GetSignals().player_turn_start.Emit(id);
         if (manager) {
-            bind_control(effects, player, id);
+            Simulation::bind_control(effects, player, id);
             manager->DoTurnActivate(first, on_activation);
         } else {
             effects.DoTurnActivate(id, first);
             on_activation();
         }
-        effects.ReportTurn({TurnReport::Type::activated, id, first});
+        effects.ReportTurn({Simulation::TurnReport::Type::activated, id, first});
     }
 }
 
 // Linux XP2 RVA 0x2b5acb0
-void Processor::DoTurn(std::int32_t id, TurnEffects& effects) {
+void Processor::DoTurn(std::int32_t id, Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     if (auto* manager = effects.managers[id]) {
-        bind_control(effects, player, id);
+        Simulation::bind_control(effects, player, id);
         manager->DoTurn(player);
     } else {
         effects.DoTurn(id);
@@ -2126,10 +2206,10 @@ void Processor::DoTurn(std::int32_t id, TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2b5c720
-void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
+void Processor::UpdatePlayer(std::int32_t id, Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     if (!player.active) {
-        if (auto* ai = bind_control(effects, player, id)) {
+        if (auto* ai = Simulation::bind_control(effects, player, id)) {
             ai->DoTurn(false, effects.managers[id]->Gameplay());
         } else effects.DoInactiveAITurn(id);
         return;
@@ -2142,7 +2222,7 @@ void Processor::UpdatePlayer(std::int32_t id, TurnEffects& effects) {
     UpdateEndTurnBlockingState(id, effects);
 }
 
-void Processor::UpdateEndTurnBlockingState(std::int32_t id, TurnEffects& effects) {
+void Processor::UpdateEndTurnBlockingState(std::int32_t id, Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     if (auto* n = effects.notifications[id]) {
         auto update = n->update;
@@ -2156,17 +2236,29 @@ void Processor::UpdateEndTurnBlockingState(std::int32_t id, TurnEffects& effects
     }
 }
 
+} // namespace GameCore::Phase
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2b5b7d0
 void PlayerTurn::SetNeedsTurnActivate(bool value) noexcept {
     needs_activation = value;
 }
 
+}
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2b5b7f0
-void Processor::SetPlayerRevived(std::int32_t id, TurnEffects& effects) {
+void Processor::SetPlayerRevived(std::int32_t id, Simulation::TurnEffects& effects) {
     SetTurnComplete(id, true, 0xb6fa1284, effects);
     players.at(id).automation_processed = true;
     players[id].SetNeedsTurnActivate(false);
 }
+
+} // namespace GameCore::Phase
+
+namespace Simulation {
 
 static bool automation_diplomacy(TurnEffects& effects, std::int32_t id) {
     // The second statement query follows the open-session query in XP2.
@@ -2186,8 +2278,12 @@ static UnitStart* live_units(TurnEffects& effects, std::int32_t id) {
     return start && start->roster ? start : nullptr;
 }
 
+}
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2b5b1a0
-void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
+void Processor::DoAutomation(std::int32_t id, Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     if (player.HasProcessedAutomation()) return;
     if (!IsAllowTacticalCommands(id) || !player.alive) {
@@ -2195,7 +2291,7 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
         return;
     }
     const bool human = player.human;
-    auto* live = live_units(effects, id);
+    auto* live = Simulation::live_units(effects, id);
     auto* roster = effects.automation[id];
     processing_automation = id;
     if (!live && !roster) {
@@ -2206,7 +2302,7 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
         return;
     }
     bool needs_attention = false;
-    auto process = [&](skip_turn::Manager& bound) {
+    auto process = [&](GameCore::Unit::Operations::Manager& bound) {
         const bool pending = bound.operations.HasPendingOperations();
         auto ctx = bound.context;
         ctx.turn = turn;
@@ -2220,7 +2316,7 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
             ctx.local_player = local_player;
             if (unit.disabled_operations) ctx.disabled_operations = &*unit.disabled_operations;
         }
-        skip_turn::Manager manager{bound.unit, bound.operations, bound.cache, ctx, bound.effects,
+        GameCore::Unit::Operations::Manager manager{bound.unit, bound.operations, bound.cache, ctx, bound.effects,
                                    bound.formation, bound.moves};
         manager.UpdateAutomation();
         if (human && !manager.IsDoingPartialMove() && pending && player.turn_complete &&
@@ -2239,7 +2335,7 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
     }
     processing_automation = -1;
 
-    const bool diplomacy = automation_diplomacy(effects, id) && !any_multiplayer;
+    const bool diplomacy = Simulation::automation_diplomacy(effects, id) && !any_multiplayer;
     const bool engine = !network_multiplayer && effects.EngineWantsUnready(id);
     if (diplomacy || engine || (human && needs_attention)) {
         const auto reason = diplomacy ? 0xfc731e25u : engine ? 0xd60b7e54u : 0x05006ddau;
@@ -2252,27 +2348,27 @@ void Processor::DoAutomation(std::int32_t id, TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2b5ad20
-void Processor::DeactivatePlayer(std::int32_t id, TurnEffects& effects) {
+void Processor::DeactivatePlayer(std::int32_t id, Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     SetTurnActive(id, false, effects);
     DoAutomation(id, effects);
     if (player.active) {
         // Automation reactivated the player in the same activation.
         player.needs_activation_event = false;
-        effects.ReportTurn({TurnReport::Type::activated, id, false, 0x07085d90});
+        effects.ReportTurn({Simulation::TurnReport::Type::activated, id, false, 0x07085d90});
     } else {
         if (auto* manager = effects.managers[id]) {
-            bind_control(effects, player, id);
+            Simulation::bind_control(effects, player, id);
             manager->DoTurnDeactivate(player);
         } else {
             effects.DoTurnDeactivate(id);
         }
-        effects.ReportTurn({TurnReport::Type::deactivated, id});
+        effects.ReportTurn({Simulation::TurnReport::Type::deactivated, id});
     }
 }
 
 // Linux XP2 RVA 0x2a0beb0
-void Processor::SetAIProcessed(TurnEffects& effects) {
+void Processor::SetAIProcessed(Simulation::TurnEffects& effects) {
     const auto current = turn;
     if (last_ai_turn != current) {
         effects.EngineRequest(0x4fc6296a);
@@ -2281,20 +2377,20 @@ void Processor::SetAIProcessed(TurnEffects& effects) {
 }
 
 // Linux XP2 RVA 0x2a0b2e0
-void Processor::SetInitialAIProcessed(std::int32_t id, TurnEffects& effects) {
+void Processor::SetInitialAIProcessed(std::int32_t id, Simulation::TurnEffects& effects) {
     const auto current = turn;
     if (last_initial_ai.at(id) == current) return;
     const auto& player = players[id];
-    UnitCounts counts;
-    if (auto* live = live_units(effects, id)) live->GetUnitCounts(player.human, counts);
-    else GetUnitCounts(effects.Decisions(id), player.human, counts);
+    Simulation::UnitCounts counts;
+    if (auto* live = Simulation::live_units(effects, id)) live->GetUnitCounts(player.human, counts);
+    else Simulation::GetUnitCounts(effects.Decisions(id), player.human, counts);
     if (player.active && counts.excluded) return;
     last_initial_ai[id] = current;
     if (id == local_player) effects.EngineRequest(0x91d5ac36);
 }
 
 // Linux XP2 RVA 0x2a0c0c0
-std::vector<std::int32_t> Processor::GetPlayersToProcess(TurnEffects& effects) {
+std::vector<std::int32_t> Processor::GetPlayersToProcess(Simulation::TurnEffects& effects) {
     const auto alive = LivingPlayers();
     for (auto id : alive) {
         const auto& p = players.at(id);
@@ -2313,7 +2409,7 @@ std::vector<std::int32_t> Processor::GetPlayersToProcess(TurnEffects& effects) {
         if (p.active && p.human) {
             selected.push_back(id);
         } else if (!skip_inactive && !p.active) {
-            auto* ai = bind_control(effects, p, id);
+            auto* ai = Simulation::bind_control(effects, p, id);
             if (!(ai ? ai->HasOutOfTurnProcessing() : effects.HasOutOfTurnProcessing(id))) continue;
             selected.push_back(id);
             skip_inactive = true;
@@ -2321,6 +2417,10 @@ std::vector<std::int32_t> Processor::GetPlayersToProcess(TurnEffects& effects) {
     }
     return selected;
 }
+
+} // namespace GameCore::Phase
+
+namespace Simulation {
 
 static bool pending_diplomacy(TurnEffects& effects, std::int32_t id, bool include_open) {
     if (auto* manager = effects.diplomacy) {
@@ -2333,8 +2433,12 @@ static bool pending_diplomacy(TurnEffects& effects, std::int32_t id, bool includ
            effects.HasPendingControlStatements(1, 1);
 }
 
+}
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2a0c2b0
-std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects) {
+std::vector<std::int32_t> Processor::GetPlayersToDeactivate(Simulation::TurnEffects& effects) {
     std::vector<std::int32_t> selected;
     for (auto id : turn_order) {
         const auto& p = players.at(id);
@@ -2343,14 +2447,14 @@ std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects
             auto_player_game = false;
         } else {
             if (p.human) continue;
-            auto* ai = bind_control(effects, p, id);
+            auto* ai = Simulation::bind_control(effects, p, id);
             if (!(ai ? ai->IsDoneTurn() : effects.IsDoneTurn(id))) continue;
             if (effects.diplomacy) effects.diplomacy->ValidatePending(id);
             else effects.ValidatePending(id);
-            if (pending_diplomacy(effects, id, false) && !any_multiplayer) continue;
-            UnitCounts counts;
-            if (auto* live = live_units(effects, id)) live->GetUnitCounts(p.human, counts);
-            else GetUnitCounts(effects.Decisions(id), p.human, counts);
+            if (Simulation::pending_diplomacy(effects, id, false) && !any_multiplayer) continue;
+            Simulation::UnitCounts counts;
+            if (auto* live = Simulation::live_units(effects, id)) live->GetUnitCounts(p.human, counts);
+            else Simulation::GetUnitCounts(effects.Decisions(id), p.human, counts);
         }
         selected.push_back(id);
     }
@@ -2358,9 +2462,9 @@ std::vector<std::int32_t> Processor::GetPlayersToDeactivate(TurnEffects& effects
 }
 
 // Linux XP2 RVA 0x2a0cb70
-void Processor::Update(TurnEffects& effects) {
+void Processor::Update(Simulation::TurnEffects& effects) {
     ValidateRoster();
-    if (active_count != std::ranges::count(players, true, &PlayerTurn::active) ||
+    if (active_count != std::ranges::count(players, true, &Simulation::PlayerTurn::active) ||
         (!IsNewTurn() && ((phase < 0 && !network_multiplayer) || phase >= std::ssize(phases)))) {
         throw std::invalid_argument("inconsistent active roster or turn phase");
     }
@@ -2394,7 +2498,7 @@ void Processor::Update(TurnEffects& effects) {
         effects.WaitForJobs();
         if (!yield && !any_multiplayer) {
             for (auto id : LivingPlayers()) {
-                if (players.at(id).active && pending_diplomacy(effects, id, true)) {
+                if (players.at(id).active && Simulation::pending_diplomacy(effects, id, true)) {
                     yield = true;
                     break;
                 }
@@ -2403,6 +2507,10 @@ void Processor::Update(TurnEffects& effects) {
     }
     autoplay.Update(*this, effects.autoplay_effects);
 }
+
+} // namespace GameCore::Phase
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2a5b570
 void PlayerCities::RemoveUnassignedProductionOverflow() {
@@ -2422,14 +2530,22 @@ void PlayerCities::DoSetTurnComplete(std::uint32_t reason) {
     }
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2ba17b0
-void PlayerTurnManager::DoSetTurnComplete(PlayerCities& cities, std::uint32_t reason) {
+void TurnManager::DoSetTurnComplete(Simulation::PlayerCities& cities, std::uint32_t reason) {
     cities.DoSetTurnComplete(reason);
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2b5b840
 bool Processor::SetTurnComplete(std::int32_t id, bool complete, std::uint32_t reason,
-                                TurnEffects& effects) {
+                                Simulation::TurnEffects& effects) {
     auto& player = players.at(id);
     player.turn_complete = complete;
     if (complete) {
@@ -2446,23 +2562,31 @@ bool Processor::SetTurnComplete(std::int32_t id, bool complete, std::uint32_t re
     return true;
 }
 
+} // namespace GameCore::Phase
+
+namespace GameCore::AI {
+
 // Linux XP2 RVA 0x2667960
 bool GlobalAi::IsProcessingAi() const noexcept {
     return work_count > 0;
 }
 
+} // namespace GameCore::AI
+
+namespace GameCore::Phase {
+
 // Linux XP2 RVA 0x2661bc0
-bool Processor::IsAiProcessing(TurnEffects& effects) const {
+bool Processor::IsAiProcessing(Simulation::TurnEffects& effects) const {
     if (!effects.global_ai.IsProcessingAi()) return false;
     const auto waiting = [&](std::int32_t id, auto& diplomacy_state) {
         const auto& player = id == std::ssize(players) && effects.scratch_turn
             ? *effects.scratch_turn : players.at(id);
         if (player.human || !player.IsTurnActive() || any_multiplayer) return false;
         // The two session tests are global to control type 1, even for another NPC.
-        return diplomacy_state.HasPendingControlStatements(1, diplomacy::either) ||
+        return diplomacy_state.HasPendingControlStatements(1, Simulation::Diplomacy::either) ||
                diplomacy_state.HasOpenControlSession(1) ||
-               diplomacy_state.HasPendingAction(id, diplomacy::either) ||
-               diplomacy_state.HasPendingDeal(id, diplomacy::either);
+               diplomacy_state.HasPendingAction(id, Simulation::Diplomacy::either) ||
+               diplomacy_state.HasPendingDeal(id, Simulation::Diplomacy::either);
     };
     if (auto* manager = effects.diplomacy) {
         for (auto id : manager->ever_alive)
@@ -2476,7 +2600,7 @@ bool Processor::IsAiProcessing(TurnEffects& effects) const {
 }
 
 // Linux XP2 RVA 0x2661ba0
-void Processor::GameUpdate(TurnEffects& effects) {
+void Processor::GameUpdate(Simulation::TurnEffects& effects) {
     Update(effects);
     if (effects.diplomacy) effects.diplomacy->ProcessPending();
     else effects.ProcessPendingDiplomacy();
@@ -2488,8 +2612,8 @@ bool Processor::NeedsTurnAdvance() const noexcept {
 }
 
 // Linux XP2 RVA 0x2b5bb00
-bool Processor::RequestTurnUnready(const PlayerTurn& player, std::uint32_t reason,
-                                   TurnEffects& effects) const {
+bool Processor::RequestTurnUnready(const Simulation::PlayerTurn& player, std::uint32_t reason,
+                                   Simulation::TurnEffects& effects) const {
     auto id = static_cast<std::int32_t>(std::ssize(players));
     if (&player != effects.scratch_turn) {
         const auto it = std::ranges::find_if(players, [&](const auto& p) { return &p == &player; });
@@ -2500,23 +2624,27 @@ bool Processor::RequestTurnUnready(const PlayerTurn& player, std::uint32_t reaso
 }
 
 // Linux XP2 RVA 0x2b5b8d0
-bool Processor::RequestTurnUnready(std::int32_t id, std::uint32_t reason, TurnEffects& effects) const {
+bool Processor::RequestTurnUnready(std::int32_t id, std::uint32_t reason, Simulation::TurnEffects& effects) const {
     if (static_cast<std::uint32_t>(id) > players.size()) return false;
     const auto* player = id == std::ssize(players) ? effects.scratch_turn : &players[id];
     return player && RequestTurnUnready(*player, reason, effects);
 }
 
 // Linux XP2 RVA 0x2d24090
-bool Processor::HandleSendTurnUnready(bool unreadies, TurnEffects& effects,
-                                      const std::function<void(PlayerTurnUnready)>& send) const {
+bool Processor::HandleSendTurnUnready(bool unreadies, Simulation::TurnEffects& effects,
+                                      const std::function<void(GameCore::Messages::PlayerTurnUnready)>& send) const {
     const auto id = local_player;
     if (!unreadies || id < 0 || id >= std::ssize(players)) return false;
     const auto& p = players[id];
     if (!p.CanUnreadyTurn(GetPhaseTurnMode(), IsTurnProcessing()) ||
         !RequestTurnUnready(p, 0xd60b7e54, effects)) return false;
-    send(PlayerTurnUnready{id});
+    send(GameCore::Messages::PlayerTurnUnready{id});
     return true;
 }
+
+} // namespace GameCore::Phase
+
+namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d28140
 PlayerTurnUnready::PlayerTurnUnready() noexcept : player(-1) {}
@@ -2535,25 +2663,25 @@ bool PlayerTurnUnready::GetUnreadiesTurn() const noexcept {
 }
 
 // Linux XP2 RVA 0x2d281c0
-void PlayerTurnUnready::Execute(Processor& processor, TurnEffects& effects) const {
+void PlayerTurnUnready::Execute(GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const {
     if (player < 0 || player >= std::ssize(processor.players)) return;
     const auto& p = processor.players[player];
     if (!p.CanUnreadyTurn(processor.GetPhaseTurnMode(), processor.IsTurnProcessing()) ||
         !processor.RequestTurnUnready(p, 0x0a99df6c, effects)) return;
     processor.SetTurnComplete(player, false, 0xb6fa1284, effects);
     processor.SetTurnActive(player, true, effects);
-    using enum TurnReport::Type;
+    using enum Simulation::TurnReport::Type;
     effects.ReportTurn({player == processor.local_player ? local_unready : other_unready, player});
 }
 
 // Linux XP2 RVA 0x2d27b50
-void PlayerTurnComplete::Execute(Processor& processor, bool paused, TurnEffects& effects) const {
+void PlayerTurnComplete::Execute(GameCore::Phase::Processor& processor, bool paused, Simulation::TurnEffects& effects) const {
     if (player < 0 || player >= std::ssize(processor.players)) {
         return;
     }
     const auto& sender = processor.players[player];
     if (sender.human && paused) {
-        effects.ReportTurn({TurnReport::Type::paused_completion, player});
+        effects.ReportTurn({Simulation::TurnReport::Type::paused_completion, player});
         return;
     }
     if (sender.IsTurnComplete()) {
@@ -2575,7 +2703,7 @@ bool GameTurnComplete::GetUnreadiesTurn() const noexcept {
 }
 
 // Linux XP2 RVA 0x2d232b0
-void GameTurnComplete::Execute(Processor& processor, TurnEffects& effects) const {
+void GameTurnComplete::Execute(GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const {
     if (processor.NeedsTurnAdvance() || player < 0 || player >= std::ssize(processor.players)) {
         return;
     }
@@ -2587,8 +2715,12 @@ void GameTurnComplete::Execute(Processor& processor, TurnEffects& effects) const
     }
 }
 
+} // namespace GameCore::Messages
+
+namespace GameCore::Phase {
+
 void Processor::ExecutePlayerTurnComplete(std::int32_t id, std::uint32_t reason, bool paused,
-                                          TurnEffects& effects) {
+                                          Simulation::TurnEffects& effects) {
     if (id < 0 || id >= std::ssize(players) || !players[id].valid) {
         throw std::invalid_argument("invalid turn owner");
     }
@@ -2603,12 +2735,12 @@ void Processor::ExecutePlayerTurnComplete(std::int32_t id, std::uint32_t reason,
     if (!player.active || (phase < 0 && !network_multiplayer) || phase >= std::ssize(phases) || IsNewTurn()) {
         throw std::invalid_argument("turn request outside an activation");
     }
-    PlayerTurnComplete{id, reason}.Execute(*this, paused, effects);
+    GameCore::Messages::PlayerTurnComplete{id, reason}.Execute(*this, paused, effects);
 }
 
-} // namespace c6
+} // namespace GameCore::Phase
 
-namespace c6 {
+namespace GameCore::AI {
 
 // XP2 pending 0x1fcc340
 ::GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport>& GlobalAi::GetTechBoostHandler() {
@@ -6784,7 +6916,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127310
-::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetYieldBonusHandler() {
+::GameCore::AI::Lists::Handler<FixedPointT<8>>& GlobalAi::GetYieldBonusHandler() {
     /* XP2 assembly
     0x2127310: lea    rax,[rdi+0x1b50]
     0x2127317: ret
@@ -6793,7 +6925,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127320
-::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetYieldSensitivityHandler() {
+::GameCore::AI::Lists::Handler<FixedPointT<8>>& GlobalAi::GetYieldSensitivityHandler() {
     /* XP2 assembly
     0x2127320: lea    rax,[rdi+0x1ca0]
     0x2127327: ret
@@ -6802,7 +6934,7 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetGo
 }
 
 // XP2 pending 0x2127330
-::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetPseudoYieldBonusHandler() {
+::GameCore::AI::Lists::Handler<FixedPointT<8>>& GlobalAi::GetPseudoYieldBonusHandler() {
     /* XP2 assembly
     0x2127330: lea    rax,[rdi+0x18b0]
     0x2127337: ret
@@ -6861,7 +6993,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x214f640
-::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetUnitPreferenceHandler() {
+::GameCore::AI::Lists::Handler<FixedPointT<8>>& GlobalAi::GetUnitPreferenceHandler() {
     /* XP2 assembly
     0x214f640: lea    rax,[rdi+0x1df0]
     0x214f647: ret
@@ -6870,7 +7002,7 @@ GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
 }
 
 // XP2 pending 0x214f650
-::GameCore::AI::Lists::Handler<c6::FixedPointT<8>>& GlobalAi::GetScoutUseHandler() {
+::GameCore::AI::Lists::Handler<FixedPointT<8>>& GlobalAi::GetScoutUseHandler() {
     /* XP2 assembly
     0x214f650: lea    rax,[rdi+0x1a00]
     0x214f657: ret
@@ -7041,33 +7173,33 @@ GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
     ::xp2::unimplemented(0x28e1440);
 }
 
-} // namespace c6
+} // namespace GameCore::AI
 
-namespace c6 {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a6e0
 void TurnPhase::SetActiveSegmentType(const char* value) {
     active_segment_type = value ? value : "";
-    segment_type = value ? c6::initialization::MakeHash(active_segment_type.c_str()) : 0;
+    segment_type = value ? GameCore::Utilities::MakeHash(active_segment_type.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x221a720
 void TurnPhase::SetInactiveSegmentType(const char* value) {
     if (value) inactive_segment_type = value;
     else inactive_segment_type.reset();
-    inactive_segment_type_hash = value ? c6::initialization::MakeHash(inactive_segment_type->c_str()) : 0;
+    inactive_segment_type_hash = value ? GameCore::Utilities::MakeHash(inactive_segment_type->c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x221a7a0
 void TurnPhase::SetTurnMode(const char* value) {
     turn_mode = value ? value : "";
-    mode = value ? c6::initialization::MakeHash(turn_mode.c_str()) : 0;
+    mode = value ? GameCore::Utilities::MakeHash(turn_mode.c_str()) : 0;
 }
 
 // Linux XP2 RVA 0x221a7e0
 void TurnPhase::SetTurnPhaseType(const char* value) {
     turn_phase_type = value ? value : "";
-    type = value ? c6::initialization::MakeHash(turn_phase_type.c_str()) : 0;
+    type = value ? GameCore::Utilities::MakeHash(turn_phase_type.c_str()) : 0;
 }
 
 // XP2 pending 0x2272e60
@@ -7194,10 +7326,6 @@ void TurnPhase::SetInactiveSegment(const GameCore::Definition::TurnSegment * ina
     inactive_segment = inactiveSegment;
 }
 
-} // namespace c6
-
-namespace c6 {
-
 // Linux XP2 RVA 0x221a9d0
 void TurnSegment::SetName(const char* value) {
     if (value) name = value;
@@ -7213,7 +7341,7 @@ void TurnSegment::SetSound(const char* value) {
 // Linux XP2 RVA 0x221aa90
 void TurnSegment::SetTurnSegmentType(const char* value) {
     m_TurnSegmentType = value ? value : "";
-    hash = value ? c6::initialization::MakeHash(m_TurnSegmentType.c_str()) : 0;
+    hash = value ? GameCore::Utilities::MakeHash(m_TurnSegmentType.c_str()) : 0;
 }
 
 // XP2 pending 0x2273130
@@ -7350,12 +7478,12 @@ const char* TurnSegment::GetSound() const {
     return sound ? sound->c_str() : nullptr;
 }
 
-} // namespace c6
+} // namespace GameCore::Definition
 
-namespace c6 {
+namespace GameCore::Game::Autoplay {
 
 // XP2 pending 0x28248f0
-void Autoplay::SetDisableAssertsForAutoplay(bool bState) {
+void Manager::SetDisableAssertsForAutoplay(bool bState) {
     /* XP2 assembly
     0x28248f0: mov    rax,QWORD PTR [rip+0x12f0b41]        # 3b15438 <GameCore::Game::Autoplay::Manager::m_bActive-0xee674>
     0x28248f7: cmp    BYTE PTR [rax],0x0
@@ -7369,7 +7497,7 @@ void Autoplay::SetDisableAssertsForAutoplay(bool bState) {
 }
 
 // XP2 pending 0x2a26a20
-bool Autoplay::IsActive() {
+bool Manager::IsActive() {
     /* XP2 assembly
     0x2a26a20: mov    rax,QWORD PTR [rip+0x10eea11]        # 3b15438 <GameCore::Game::Autoplay::Manager::m_bActive-0xee674>
     0x2a26a27: mov    al,BYTE PTR [rax]
@@ -7379,7 +7507,7 @@ bool Autoplay::IsActive() {
 }
 
 // XP2 pending 0x2ca07b0
-int Autoplay::GetTurns() {
+int Manager::GetTurns() {
     /* XP2 assembly
     0x2ca07b0: mov    rax,QWORD PTR [rip+0xe6dcb1]        # 3b0e468 <GameCore::Game::Autoplay::Manager::m_iTurns-0xf5640>
     0x2ca07b7: mov    eax,DWORD PTR [rax]
@@ -7389,7 +7517,7 @@ int Autoplay::GetTurns() {
 }
 
 // XP2 pending 0x2ca07c0
-GameCore::PlayerTypes Autoplay::GetReturnAsPlayer() {
+GameCore::PlayerTypes Manager::GetReturnAsPlayer() {
     /* XP2 assembly
     0x2ca07c0: mov    rax,QWORD PTR [rip+0xe660d9]        # 3b068a0 <GameCore::Game::Autoplay::Manager::m_eLocalPlayerResumeAs-0xf94f0>
     0x2ca07c7: mov    eax,DWORD PTR [rax]
@@ -7399,7 +7527,7 @@ GameCore::PlayerTypes Autoplay::GetReturnAsPlayer() {
 }
 
 // XP2 pending 0x2ca07d0
-GameCore::PlayerTypes Autoplay::GetObserveAsPlayer() {
+GameCore::PlayerTypes Manager::GetObserveAsPlayer() {
     /* XP2 assembly
     0x2ca07d0: mov    rax,QWORD PTR [rip+0xe79c51]        # 3b1a428 <GameCore::Game::Autoplay::Manager::m_eLocalObserveAs-0xe596c>
     0x2ca07d7: mov    eax,DWORD PTR [rax]
@@ -7409,7 +7537,7 @@ GameCore::PlayerTypes Autoplay::GetObserveAsPlayer() {
 }
 
 // XP2 pending 0x2ca07e0
-bool Autoplay::GetDisableAssertsForAutoplay() {
+bool Manager::GetDisableAssertsForAutoplay() {
     /* XP2 assembly
     0x2ca07e0: mov    rax,QWORD PTR [rip+0xe812d9]        # 3b21ac0 <GameCore::Game::Autoplay::Manager::m_bDisableAssertsWhileActive-0xe1fef>
     0x2ca07e7: mov    al,BYTE PTR [rax]
@@ -7418,9 +7546,9 @@ bool Autoplay::GetDisableAssertsForAutoplay() {
     ::xp2::unimplemented(0x2ca07e0);
 }
 
-} // namespace c6
+} // namespace GameCore::Game::Autoplay
 
-namespace c6 {
+namespace GameCore::Messages {
 
 // XP2 pending 0x2d23330
 void GameTurnComplete::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -7448,10 +7576,6 @@ void GameTurnComplete::Destruct() {
     */
     ::xp2::unimplemented(0x2d23360);
 }
-
-} // namespace c6
-
-namespace c6 {
 
 // XP2 pending 0x2d28060
 void PlayerTurnComplete::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -7481,10 +7605,6 @@ void PlayerTurnComplete::Destruct() {
     ::xp2::unimplemented(0x2d280d0);
 }
 
-} // namespace c6
-
-namespace c6 {
-
 // XP2 pending 0x2d28490
 void PlayerTurnUnready::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
@@ -7512,9 +7632,9 @@ void PlayerTurnUnready::Destruct() {
     ::xp2::unimplemented(0x2d284c0);
 }
 
-} // namespace c6
+} // namespace GameCore::Messages
 
-namespace c6 {
+namespace GameCore::Phase {
 
 // XP2 pending 0x2a54850
 void Processor::Uninitialize() {
@@ -7552,16 +7672,16 @@ const char* Processor::GetCurrentTurnSegmentName() const {
     return segment ? segment->GetName() : nullptr;
 }
 
-} // namespace c6
+} // namespace GameCore::Phase
 
-namespace c6 {
+namespace GameCore::Player {
 
 // XP2 pending 0x2ba0b20
-void PlayerTurnManager::Destruct() {
+void TurnManager::Destruct() {
     /* XP2 assembly
     0x2ba0b20: ret
     */
     ::xp2::unimplemented(0x2ba0b20);
 }
 
-} // namespace c6
+} // namespace GameCore::Player

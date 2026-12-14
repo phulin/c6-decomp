@@ -1,12 +1,12 @@
 #include "GameCore/Definition/GoodyHut.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fa0e0
 void GoodyHut::SetGoodyHutType(const char* goodyHutType) {
     m_GoodyHutType = goodyHutType ? goodyHutType : "";
-    m_GoodyHutTypeHash = goodyHutType ? c6::initialization::MakeHash(goodyHutType) : 0;
+    m_GoodyHutTypeHash = goodyHutType ? GameCore::Utilities::MakeHash(goodyHutType) : 0;
 }
 
 // Linux XP2 RVA 0x21fa120

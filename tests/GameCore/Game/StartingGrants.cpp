@@ -16,33 +16,34 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::initialization;
+using namespace Simulation;
+using namespace Simulation::Initialization;
+using GameCore::Utilities::MakeHash;
 using enum GrantStep;
 constexpr Hash settler_hash = 0xd0649d28;
 constexpr Hash ancient = 0x10000, later = 0x20000, early = 0x30000;
-constexpr movement::Id first = 65536, second = 131073;
+constexpr Simulation::Movement::Id first = 65536, second = 131073;
 constexpr PlotCoord center{18, 11}, west{17, 11};
 
 void expect(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : Effects, religion::FaithEffects, movement::Reporter {
-    Configuration config;
-    Processor processor;
-    Random gameplay, map_random;
-    Map map{44, 26, true, false};
+struct Fixture : Effects, Simulation::Religion::FaithEffects, Simulation::Movement::Reporter {
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay, map_random;
+    GameCore::Map::IInstance map{44, 26, true, false};
     Initializer game{config, processor, gameplay, map_random, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
     std::vector<std::tuple<GrantStep, Id, Id>> events;
     std::vector<Step> steps;
     std::vector<Id> balances;
-    std::vector<movement::Event> movement_events;
+    std::vector<Simulation::Movement::Event> movement_events;
     std::map<Id, PlacementPlot> tiles;
 
     Fixture() {
@@ -52,7 +53,7 @@ struct Fixture : Effects, religion::FaithEffects, movement::Reporter {
         config.EditMapConfiguration().SetSeedInput(917431);
         config.eras = {{ancient, 0}, {later, 2}, {early, 1}};
         config.start_eras = {{ancient, -4000}, {later, 400}, {early, -1000}};
-        config.slots[0] = Slot{3, 0x1234, 0xabcd, major};
+        config.slots[0] = GameCore::Configuration::Player::Instance{3, 0x1234, 0xabcd, major};
         game.players[0].location = center;
         game.players[0].era = 0;
         gameplay.Initialize(config.sync_seed);
@@ -78,13 +79,13 @@ struct Fixture : Effects, religion::FaithEffects, movement::Reporter {
             def.attack = i != 0;
             def.capture = i != 0;
         }
-        grants.plot = [&](const StartingUnit&, const Map::Plot& p) {
+        grants.plot = [&](const GameCore::Unit::Instance&, const GameCore::Map::IInstance::Plot& p) {
             if (tiles.contains(p.index)) return tiles.at(p.index);
             PlacementPlot t;
             t.revealed = true;
             return t;
         };
-        grants.dispatch = [&](GrantStep step, Id owner, StartingUnit* unit, Id value) {
+        grants.dispatch = [&](GrantStep step, Id owner, GameCore::Unit::Instance* unit, Id value) {
             events.emplace_back(step, owner, unit ? static_cast<Id>(unit->id) : value);
         };
     }
@@ -99,15 +100,15 @@ struct Fixture : Effects, religion::FaithEffects, movement::Reporter {
     bool GenerateRandomMap() override { return true; }
     bool AssignStartingPositions() override { return false; }
     void ReportError(Error, Hash) override { throw std::runtime_error("setup failed"); }
-    void Send(movement::Event event) override { movement_events.push_back(event); }
+    void Send(Simulation::Movement::Event event) override { movement_events.push_back(event); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id value) override { balances.push_back(value); }
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
 };
 
 void test_recorded_start() {
@@ -193,7 +194,7 @@ void test_reused_managers() {
     state.techs.queue = {1};
     state.policies.current = 0;
     formations.CreateAt(first);
-    state.units.emplace(first, StartingUnit{0, 0, first});
+    state.units.emplace(first, GameCore::Unit::Instance{0, 0, first});
     expect(player.Reset() && formations.empty() && !formations.owner && state.units.empty() &&
            state.techs.queue.empty() &&
            state.culture.queue.empty() && state.policies.current == -1 && !state.treasury.GetGoldBalance() &&
@@ -202,7 +203,7 @@ void test_reused_managers() {
     state.treasury.SetGoldBalance(456);
     state.culture.queue = {1};
     formations.CreateAt(first);
-    state.units.emplace(state.unit_slots.Allocate(0), StartingUnit{0, 0, first});
+    state.units.emplace(state.unit_slots.Allocate(0), GameCore::Unit::Instance{0, 0, first});
     g.UninitializePlayerManager();
     expect(formations.empty() && state.units.empty() && !state.unit_slots.serial && state.treasury.archive_id == UINT32_MAX &&
            state.culture.archive_id == UINT32_MAX && state.treasury.GetGoldBalance() == 456 &&
@@ -218,8 +219,8 @@ void test_previous() {
     Fixture f;
     auto& g = f.grants;
     auto& s = g.State(0);
-    std::vector<std::pair<research::ResearchStep, Id>> trace;
-    s.research_effects.dispatch = [&](research::ResearchStep step, Id tech) {
+    std::vector<std::pair<Research::ResearchStep, Id>> trace;
+    s.research_effects.dispatch = [&](Research::ResearchStep step, Id tech) {
         expect(s.techs.acquired.at(tech), "acquisition flag before costs");
         trace.emplace_back(step, tech);
     };
@@ -231,7 +232,7 @@ void test_previous() {
     expect(trace.empty() && f.events.empty(), "chronology one skips earlier rows");
     g.SetAllTechsByPreviousEra(0, 1);
     g.SetAllCivicsByPreviousEra(0, 1);
-    using enum research::ResearchStep;
+    using enum Simulation::Research::ResearchStep;
     expect(trace == decltype(trace){{unit_costs, 2}, {district_costs, 2}, {game_acquired, 2},
         {unit_costs, 0}, {district_costs, 0}, {game_acquired, 0}}, "tech order and repeated flag");
     expect(f.events == decltype(f.events){{game_civic, 0, 0}, {game_civic, 0, 2}, {player_civic, 0, 2}},
@@ -240,7 +241,7 @@ void test_previous() {
     expect(s.techs.acquired == earlier && s.culture.acquired == earlier &&
         s.techs.queue == std::vector<Id>{0} && s.culture.queue == std::vector<Id>{2} &&
         !s.culture.completed_this_turn, "raw earlier-era flags bypass completion");
-    f.config.slots[63] = Slot{1, 0x1234, none, barbarian};
+    f.config.slots[63] = GameCore::Configuration::Player::Instance{1, 0x1234, none, barbarian};
     f.game.players[63].era = 1;
     f.game.lists.alive = {63};
     expect(f.game.InitializePlayersFromStartPositions(false) && g.State(63).techs.acquired == earlier &&
@@ -250,9 +251,9 @@ void test_previous() {
 void test_previous_boosts() {
     Fixture f;
     auto& grants = f.grants;
-    research::BoostManager boosts;
+    GameCore::Boost::Manager boosts;
     grants.boost_manager = &boosts;
-    research::BoostWorld world{f.techs, f.culture, {{10, 0, -1, -1, 1}, {39, -1, 2, 1}}};
+    Research::BoostWorld world{f.techs, f.culture, {{10, 0, -1, -1, 1}, {39, -1, 2, 1}}};
     world.player = [&](Id id) { return grants.FindBoostPlayer(id); };
     boosts.Initialize(&world);
     boosts.Reset();
@@ -261,7 +262,7 @@ void test_previous_boosts() {
     f.culture.InitializeNewGame(f.gameplay);
     f.techs.InitializeNewGame(f.gameplay);
     expect(!grants.FindBoostPlayer(0), "uncreated slot has no boost recipient");
-    f.config.slots[63] = Slot{1, 0x1234, none, barbarian};
+    f.config.slots[63] = GameCore::Configuration::Player::Instance{1, 0x1234, none, barbarian};
     for (Id owner : {0, 63}) {
         grants.SetAllTechsByPreviousEra(owner, 1);
         grants.SetAllCivicsByPreviousEra(owner, 1);
@@ -289,7 +290,7 @@ void test_boosts_and_balances() {
     expect(!state.techs.boost_triggered[0] && !state.culture.boost_triggered[0], "missing era");
     f.config.start_era = ancient;
     int signals = 0;
-    state.research_effects.boost = [&](research::BoostReport, Id tech, Id before, Id source) {
+    state.research_effects.boost = [&](Research::BoostReport, Id tech, Id before, Id source) {
         expect(tech == 0 && before == 0 && source == -1 && state.culture.boost_triggered[0],
                "configured civic before technology boost, source minus one");
         ++signals;
@@ -471,10 +472,10 @@ void test_lookup() {
     f.config.slots[1].status = 3;
     expect(g.Create(1, 1)->IsHuman(f.game), "each owner has independent control");
     const auto& espionage = unit->GetEspionage();
-    expect(&espionage == &unit->operations && teleport_operations::GetOperation(espionage) == -1,
+    expect(&espionage == &unit->operations && TeleportOperations::GetOperation(espionage) == -1,
            "unit has espionage state even when not a spy");
     unit->operations.espionage_operation = 7;
-    expect(teleport_operations::GetOperation(espionage) == 7, "borrowed espionage reflects mission changes");
+    expect(TeleportOperations::GetOperation(espionage) == 7, "borrowed espionage reflects mission changes");
     unit->type = -1;
     expect(unit->GetType() == -1 && s.Find(-1) == unit, "missing type sentinel passes through");
 }
@@ -499,7 +500,7 @@ void test_formation_strength() {
 void test_unit_reset() {
     Fixture f;
     auto& owner = f.grants.State(0);
-    owner.units.emplace(first, StartingUnit{0, 0, first});
+    owner.units.emplace(first, GameCore::Unit::Instance{0, 0, first});
     owner.movement.units[first] = {};
     owner.unit_slots.serial = first;
     owner.peak_units = 4;
@@ -566,7 +567,7 @@ void test_unit_reset() {
     player.unlimited = production.free_passes = {2};
     player.proposed.push_back({2, 4});
     production.SetBuildDisabled(0, true);
-    owner.units.emplace(owner.unit_slots.Allocate(0), StartingUnit{0, 0, first});
+    owner.units.emplace(owner.unit_slots.Allocate(0), GameCore::Unit::Instance{0, 0, first});
     manager.Uninitialize();
     expect(manager.archive_id == none && owner.units.empty() && manager.extra_build_by_type.empty() &&
            manager.wall_attack_by_class.empty() && manager.fuel_demands.empty() && manager.embark_passes.empty() &&
@@ -737,7 +738,7 @@ void test_unit_clear() {
     expect(state.unit_slots.released.empty() && !state.unit_slots.serial, "empty unit container");
     for (int i = 0; i < 9; ++i) {
         const auto id = state.unit_slots.Allocate(state.units.size());
-        state.units.emplace(id, StartingUnit{0, 0, id});
+        state.units.emplace(id, GameCore::Unit::Instance{0, 0, id});
         state.movement.units[id] = {};
     }
     state.movement.formations.CreateAt(first);
@@ -805,9 +806,9 @@ void test_base_promotions() {
            "signed add flags survive overflow and duplicate matches continue until erase");
     player.ResetPromotionChoices(state);
     std::map<Hash, std::pair<bool, bool>> readiness;
-    std::map<Hash, UnitExperience> views;
+    std::map<Hash, GameCore::Unit::Experience> views;
     std::vector<std::pair<Hash, Id>> promoted;
-    g.experience = [&](StartingUnit& unit) -> UnitExperience& {
+    g.experience = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Experience& {
         auto& flags = readiness[unit.id];
         auto [it, created] = views.try_emplace(unit.id, unit, unit.health, player, flags.first, flags.second);
         if (created) it->second.promoted = [&, id = unit.id](int index) {
@@ -829,7 +830,7 @@ void test_base_promotions() {
            f.gameplay.seed == 0xaebbbb9a && state.HasBasePromotion(1, 3) &&
            promoted == decltype(promoted){{b.id, 1}, {a.id, 3}},
            "draw by class hash, excluding zero counts and skipping owned promotion");
-    PlayerUnitsGrantRandomBasePromotion effect;
+    GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion effect;
     expect(effect.Initialize({}) && effect.type == -1 && effect.Apply(player, g, 0) && !effect.Remove() &&
            f.gameplay.calls == 1, "one-way effect succeeds on missing definition");
     expect(effect.Initialize(1) && effect.Apply(player, g, 0) && f.gameplay.calls == 2 &&
@@ -854,9 +855,9 @@ void test_base_promotions() {
     hostile.grants.types[1].initial_level = 2;
     PlayerPromotions barred{hostile.gameplay, 5, types, defs};
     barred.ResetPromotionChoices(hostile.grants.State(0));
-    std::optional<UnitExperience> rejected;
+    std::optional<GameCore::Unit::Experience> rejected;
     bool ready = false, notify = false;
-    hostile.grants.experience = [&](StartingUnit& unit) -> UnitExperience& {
+    hostile.grants.experience = [&](GameCore::Unit::Instance& unit) -> GameCore::Unit::Experience& {
         return rejected.emplace(unit, unit.health, barred, ready, notify);
     };
     auto* unit = hostile.grants.Create(0, 1);
@@ -867,7 +868,7 @@ void test_base_promotions() {
 void test_unit_startup() {
     Fixture f;
     auto& g = f.grants;
-    StartingUnit u{0, 1, first};
+    GameCore::Unit::Instance u{0, 1, first};
     auto& moving = g.State(0).movement.units[first];
     u.operations.location = center;
     u.processed_turn = true;
@@ -882,11 +883,11 @@ void test_unit_startup() {
     u.SetAiPlanner(nullptr);
     expect(!u.ai_planner && !u.InitializeInstance(g, 80) && !u.GetDefinition(g), "unknown definition");
     moving.embarked = moving.immobile = u.operations.delayed_death = true;
-    moving.activity = skip_turn::sleep;
+    moving.activity = SkipTurn::sleep;
     u.operations.automation = 6;
     expect(!u.InitializeCommon(g, 80, moving) && moving.domain == -1 && !moving.embarked &&
            !moving.immobile && !u.operations.IsDelayedDeath() && !u.operations.IsAutomated() &&
-           moving.activity == skip_turn::awake, "common fields initialize even on lookup failure");
+           moving.activity == SkipTurn::awake, "common fields initialize even on lookup failure");
     expect(u.InitializeCommon(g, 1, moving) && moving.domain == 2, "common initialization");
     constexpr Hash domains[]{0x643eada3, 0x5397d46f, 0xb6e1baac, 0xc03bbd2f, 0x44c22cdb};
     for (Id i = 0; i < 5; ++i) {
@@ -906,20 +907,20 @@ void test_unit_startup() {
     u.health.healing = {4, -2, 1};
     u.health.religious_healing = {3, -8, 12};
     u.health.healing.Reset(moving);
-    expect(!moving.can_heal_after_action && u.health.healing == c6::combat::HealingModifiers{} &&
+    expect(!moving.can_heal_after_action && u.health.healing == GameCore::Unit::HealthModifiers{} &&
            u.health.religious_healing.enemy == 3, "independent reset including healing flag");
     u.health.religious_healing.Reset();
-    expect(u.health.religious_healing == c6::combat::HealthReligionModifiers{}, "religious healing reset");
+    expect(u.health.religious_healing == GameCore::Unit::HealthReligionModifiers{}, "religious healing reset");
 }
 
 void test_initial_abilities() {
     Fixture f;
     auto& g = f.grants;
     auto& player = g.State(0);
-    unit_operations::Definitions definitions({{skip_turn::skip_hash}, {skip_turn::move_to_hash}});
+    UnitOperations::Definitions definitions({{SkipTurn::skip_hash}, {SkipTurn::move_to_hash}});
     g.operation_definitions = &definitions;
-    g.operation_overrides = {{skip_turn::skip_hash, true}, {0xfeeeca11, true},
-                             {skip_turn::move_to_hash, true}, {skip_turn::skip_hash, false}};
+    g.operation_overrides = {{SkipTurn::skip_hash, true}, {0xfeeeca11, true},
+                             {SkipTurn::move_to_hash, true}, {SkipTurn::skip_hash, false}};
     g.abilities = {{.all_units = true}, {.all_combat_units = true}, {.tags = {9}},
                    {.all_units = true, .inactive = true}, {.tags = {10}}};
     g.unit_tags[1] = {9};
@@ -928,7 +929,7 @@ void test_initial_abilities() {
     g.types[1].spread_charges = 4;
     player.base_promotions = {{1, 5, 1}};
     std::vector<Id> gained;
-    g.ability_signal = [&](StartingUnit& u, Id index, bool active) {
+    g.ability_signal = [&](GameCore::Unit::Instance& u, Id index, bool active) {
         expect(u.veteran.HasAbility(index) == active && u.promotions.empty(), "signal precedes promotions");
         gained.push_back(active ? index : -index);
     };
@@ -978,7 +979,7 @@ void test_unit_rules() {
     g.types[1].base_lifespan = 11;
     expect(!g.GetUnitBaseLifespan(-1) && !g.GetUnitBaseLifespan(92) &&
            !g.GetUnitBaseLifespan(0) && g.GetUnitBaseLifespan(1) == 16, "missing and speed-scaled durations");
-    eras::Speed speed{67, {{0x50b150fa, 75, {{11, 9}}}}};
+    Eras::Speed speed{67, {{0x50b150fa, 75, {{11, 9}}}}};
     g.duration_speed = &speed;
     auto& u = *g.Create(0, 1);
     expect(g.GetUnitBaseLifespan(1) == 9 && u.lifespan == 9 &&
@@ -1015,12 +1016,12 @@ void test_unit_creation() {
     s.base_promotions.push_back({1, 8, 1});
     g.AssignBasePromotions(unit);
     expect(unit->promotions == std::set<Id>{4, 8} && f.events.size() == 6, "promotion gating");
-    StartingUnit direct{0, 0, second};
+    GameCore::Unit::Instance direct{0, 0, second};
     s.movement.units.try_emplace(second);
     expect(g.InitializeUnit(direct) && direct.military_formation == -1 &&
         s.movement.units.at(second).remaining_q8 == 512, "direct initialization");
     g.CreateFormation(direct);
-    expect(s.movement.formations.at(second).members == std::vector<movement::Id>{second} &&
+    expect(s.movement.formations.at(second).members == std::vector<Simulation::Movement::Id>{second} &&
         s.movement.units.at(second).formation == second && !f.movement_events.empty(), "new formation");
 
     Fixture h;
@@ -1043,9 +1044,9 @@ void test_unit_creation() {
 void test_tracked_grants() {
     Fixture f;
     auto& state = f.grants.State(0);
-    congress::Player congress;
+    GameCore::Player::Congress congress;
     congress.id = 0;
-    stats::Stats stats{state.treasury, congress};
+    GameCore::Player::Stats stats{state.treasury, congress};
     state.statistics = &stats;
     stats.ChangeDiplomaticVictoryPointsBasedOnTooltip("LOC_DVP_TOOLTIP_OTHER_SOURCES", 3);
     stats.ChangeDiplomaticVictoryPointsBasedOnTooltip("other", 1);
@@ -1080,7 +1081,7 @@ void test_creation_parameters() {
     s.name_counts = {0};
     s.base_promotions = {{1, 4, 1}};
     std::vector<UnitComponent> initialized;
-    g.component = [&](UnitComponent c, StartingUnit& u) {
+    g.component = [&](UnitComponent c, GameCore::Unit::Instance& u) {
         if (c == UnitComponent::set_hero)
             expect(u.hero_class == 1 && !u.lifespan && u.promotions.contains(4), "hero after promotion");
         initialized.push_back(c);
@@ -1110,7 +1111,7 @@ void test_creation_parameters() {
     expect(probe && !probe->levied && probe->citizen_name == -1 && !f.gameplay.calls &&
            probe->promotions.contains(4) && f.events.size() == 4,
            "scratch player retains base promotions without naming or experience");
-    StartingUnit missing{0, -1, 50};
+    GameCore::Unit::Instance missing{0, -1, 50};
     auto& moving = s.movement.units[50];
     moving.invalid_terrain = {true};
     missing.operations.timer = 2;
@@ -1124,20 +1125,20 @@ void test_creation_parameters() {
            moving.remaining_q8 == 512 && !missing.health.damage && !missing.operations.timer &&
            !missing.ai_planner && !missing.zoc && missing.promotions.empty() && moving.ignore_feature.size() == 3 &&
            !missing.GetTrade().IsImmuneToPlunder(4) && !missing.GetTrade().definition &&
-           !missing.GetTrade().trader && missing.GetTrade().GetLastOriginTradeCity() == trade::no_city &&
+           !missing.GetTrade().trader && missing.GetTrade().GetLastOriginTradeCity() == Trade::no_city &&
            !moving.invalid_terrain[0] && !moving.invalid_terrain[16], "definition-less initialization fallback");
 }
 
 void test_formation_attachment() {
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     auto& g = f.grants;
     g.types.resize(2);
     g.types[0].hash = 100;
     g.types[0].base_moves = 3;
     g.types[1].hash = 101;
     g.types[1].base_moves = 2;
-    unit_lifetime::Manager lifetime{f.cities};
-    formation_commands::State formations{lifetime, {}, {}, {}};
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, {}, {}};
     g.formations = &formations;
     auto& player = g.State(0);
     auto& roster = player.movement;
@@ -1163,23 +1164,23 @@ void test_formation_attachment() {
 }
 
 void test_grid_construction() {
-    UnitContainer grid;
+    GameCore::Map::UnitContainer grid;
     expect(!grid.width && !grid.height && !grid.GetLayerCount() && grid.GetUnits(center).empty(),
            "new unit container has no geometry or occupancy");
-    UnitLayer empty{3, 0, 7}, wrapped{4, 65536, 65536};
+    GameCore::Map::SparseComponentIDGridEntry empty{3, 0, 7}, wrapped{4, 65536, 65536};
     expect(!empty.GetGridSize() && empty.GetHeight() == 7 && !empty.Get(0) &&
            !wrapped.GetGridSize() && !wrapped.Add({0, first}, 0), "grid product wraps in 32 bits");
-    UnitLayer cells{5, 3, 2};
+    GameCore::Map::SparseComponentIDGridEntry cells{5, 3, 2};
     expect(cells.GetGridSize() == 6 && !cells.GetAllocationCount() && !cells.Get(5) &&
            cells.Add({0, first}, {2, 1}) && cells.Get(5) && !cells.Add({0, first}, 6),
            "new sparse grid owns dimensions and starts with all cells empty");
-    LayeredPlotCoord source{west, 0x80000001u};
-    const LayeredPlotCoord copy{source};
+    GameCore::LayeredPlotCoord source{west, 0x80000001u};
+    const GameCore::LayeredPlotCoord copy{source};
     source.location = center;
     source.layer = none;
     expect(copy.location == west && copy.GetLayerID() == 0x80000001u, "independent layered copy");
-    expect(LayeredPlotCoord{center, none}.GetLayerID() == none &&
-           LayeredPlotCoord{west, 0x80000001u}.GetLayerID() == 0x80000001u,
+    expect(GameCore::LayeredPlotCoord{center, none}.GetLayerID() == none &&
+           GameCore::LayeredPlotCoord{west, 0x80000001u}.GetLayerID() == 0x80000001u,
            "layer ID preserves all bits");
 }
 
@@ -1378,7 +1379,7 @@ void test_placement_effects() {
     port.building_fortification = {7};
     moving.can_embark = true;
     std::vector<bool> transitions;
-    g.embark_changed = [&](StartingUnit& current, bool value, bool placed) {
+    g.embark_changed = [&](GameCore::Unit::Instance& current, bool value, bool placed) {
         expect(&current == &unit && current.health.embarked == value && moving.embarked == value &&
                placed && !orders.GetNeedsMovementCompletion() &&
                g.occupants.GetUnitCount(current.operations.location) == 1,
@@ -1405,7 +1406,7 @@ void test_placement_effects() {
     moving.domain = 1;
     expect(g.Set(unit, far, 10) == 1 && orders.GetNeedsMovementCompletion(),
            "air movement can defer across nonadjacent plots");
-    g.locally_visible = [&](const StartingUnit& current, PlotCoord position, bool arriving) {
+    g.locally_visible = [&](const GameCore::Unit::Instance& current, PlotCoord position, bool arriving) {
         expect(current.operations.location == position && g.occupants.GetUnitCount(position) == 1,
                "visibility reads occupied plots");
         return !arriving;
@@ -1414,7 +1415,7 @@ void test_placement_effects() {
            "loss of visibility completes a deferred move");
     g.locally_visible = {};
     f.events.clear();
-    g.dispatch = [&](GrantStep step, Id, StartingUnit* active, Id previous) {
+    g.dispatch = [&](GrantStep step, Id, GameCore::Unit::Instance* active, Id previous) {
         expect(step == remove_sight && active == &unit && previous == f.map.GetPlotIndex(center) &&
                orders.location == center && !g.occupants.GetUnitCount(center),
                "sight removal occurs after unlinking but before coordinate write");
@@ -1424,7 +1425,7 @@ void test_placement_effects() {
            player.movement.formations.at(first).GetLocation() == invalid && f.events.size() == 1 &&
            g.layer_zero_counts.at(f.map.GetPlotIndex(center)) == 0, "off-map set skips all arrival effects");
     f.game.map = nullptr;
-    g.dispatch = [&](GrantStep step, Id, StartingUnit*, Id previous) {
+    g.dispatch = [&](GrantStep step, Id, GameCore::Unit::Instance*, Id previous) {
         expect(step == entry_effects && previous == -1 && orders.location == center,
                "mapless placement dispatches only the location signal");
         f.events.emplace_back(step, 0, first);
@@ -1444,12 +1445,12 @@ void test_placement_filters() {
     auto& tile = f.tiles[f.map.GetPlotIndex(center)];
     tile.impassable = true;
     std::vector<Hash> calls;
-    g.defender = [&](const StartingUnit& unit, PlotCoord p, Hash flags) -> std::optional<bool> {
+    g.defender = [&](const GameCore::Unit::Instance& unit, PlotCoord p, Hash flags) -> std::optional<bool> {
         expect(&unit == &u && p == center, "defender query subject");
         calls.push_back(flags);
         return true;
     };
-    LocationFilter filter = [&](const Map::Plot* p, const StartingUnit* unit, const UnitType* type) {
+    LocationFilter filter = [&](const GameCore::Map::IInstance::Plot* p, const GameCore::Unit::Instance* unit, const UnitType* type) {
         expect(unit == &u && p->location == center && type == &g.types.at(1), "filter arguments");
         calls.push_back(1);
         return false;
@@ -1468,12 +1469,12 @@ void test_placement_filters() {
     tile.borders_closed = true;
     moving.enter_foreign = true;
     u.barbarian_tribe = 0;
-    plot_yield::Definitions defs{};
-    plot_yield::Rules world{f.map, defs};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields world{f.map, defs};
     std::vector<NpcUnitDefinition> npc_types(2);
     NpcPlayer npc{0, world, npc_types};
-    Clans clans{0, 0, 0};
-    BarbarianManager manager;
+    GameCore::Barbarian::ClansManager clans{0, 0, 0};
+    GameCore::Barbarian::Manager manager;
     manager.player = &npc;
     manager.clans = &clans;
     g.barbarians = &manager;
@@ -1490,7 +1491,7 @@ void test_placement_filters() {
 
     const PlotCoord east{19, 11};
     std::vector<PlotCoord> visited;
-    LocationFilter reject = [&, n = 0](const Map::Plot* p, const StartingUnit*, const UnitType*) mutable {
+    LocationFilter reject = [&, n = 0](const GameCore::Map::IInstance::Plot* p, const GameCore::Unit::Instance*, const UnitType*) mutable {
         expect(++n == 1, "each candidate gets an independent filter copy");
         visited.push_back(p->location);
         return p->location != east;
@@ -1520,12 +1521,12 @@ void test_placement_reports() {
     auto& moving = g.State(0).movement.units.at(unit.id);
     std::vector<Hash> order;
     std::vector<PlacementReport> reports;
-    g.placement.report = [&](const StartingUnit& u, const PlacementReport& report) {
+    g.placement.report = [&](const GameCore::Unit::Instance& u, const PlacementReport& report) {
         expect(&u == &unit, "movement report subject");
         reports.push_back(report);
         order.push_back(report.event);
     };
-    g.locally_visible = [](const StartingUnit&, PlotCoord p, bool) { return p == center; };
+    g.locally_visible = [](const GameCore::Unit::Instance&, PlotCoord p, bool) { return p == center; };
     expect(g.Set(unit, center, 0) == 1 && order == std::vector<Hash>{0xb8515a41, 0xc1300ee7, 0x9deb82e7} &&
            reports[0].team_visible && reports[0].charges == 4 && reports[1].first_placement &&
            reports[1].visibility_state == 2, "initial placement, visibility and location reports");
@@ -1536,12 +1537,12 @@ void test_placement_reports() {
     destination.district = true;
     destination.district_id = {1, 3, 25};
     destination.owning_city = {1, 2, 39};
-    g.placement.city_unit_changed = [&](NotificationTarget city) { order.push_back(city.id); };
+    g.placement.city_unit_changed = [&](GameCore::Player::ComponentID city) { order.push_back(city.id); };
     g.check_siege = [&](PlotCoord, Id) { order.push_back(3); };
-    g.placement.rule_60 = [&](StartingUnit&, PlotCoord p) { expect(p == west, "destination"); order.push_back(4); };
-    g.placement.rule_68 = [&](StartingUnit&, PlotCoord) { order.push_back(5); };
-    g.placement.diplomacy = [&](StartingUnit&, PlotCoord p) { expect(p == center, "previous"); order.push_back(6); };
-    g.placement.units = [&](StartingUnit&, PlotCoord) { order.push_back(7); };
+    g.placement.rule_60 = [&](GameCore::Unit::Instance&, PlotCoord p) { expect(p == west, "destination"); order.push_back(4); };
+    g.placement.rule_68 = [&](GameCore::Unit::Instance&, PlotCoord) { order.push_back(5); };
+    g.placement.diplomacy = [&](GameCore::Unit::Instance&, PlotCoord p) { expect(p == center, "previous"); order.push_back(6); };
+    g.placement.units = [&](GameCore::Unit::Instance&, PlotCoord) { order.push_back(7); };
     order.clear();
     reports.clear();
     expect(g.Set(unit, west, 4) == 1 && order == std::vector<Hash>{0xcc6f2070, 0xc1300ee7, 39, 0xc1f57315,
@@ -1551,15 +1552,15 @@ void test_placement_reports() {
     g.placement.rule_60 = g.placement.diplomacy = {};
     g.placement.parent = [&](Occupant key) {
         expect(key == Occupant{0, first}, "aircraft pairing query");
-        return NotificationTarget{0, 1, 40};
+        return GameCore::Player::ComponentID{0, 1, 40};
     };
     moving.domain = 1;
     reports.clear();
     expect(g.Set(unit, center, 14) == 1 && reports.size() == 4 && reports[1].event == 0xbe121408 &&
-           reports[1].parent == NotificationTarget{0, 1, 40} && reports[2].event == 0x89facdc3 &&
+           reports[1].parent == GameCore::Player::ComponentID{0, 1, 40} && reports[2].event == 0x89facdc3 &&
            reports[3].event == 0x4ce3627a, "aircraft parent, city arrival and district departure");
     expect(reports[1].moved &&
-           std::get<NotificationTarget>(reports[1].moved->Get().at(0xc02eac8a)) == *reports[1].parent &&
+           std::get<GameCore::Player::ComponentID>(reports[1].moved->Get().at(0xc02eac8a)) == *reports[1].parent &&
            std::get<bool>(reports[1].moved->Get().at(0xc6a27b74)) &&
            !std::get<bool>(reports[1].moved->Get().at(0x476bda03)), "live aircraft move parameters");
     reports.clear();
@@ -1573,7 +1574,7 @@ void test_restore_visibility() {
     auto& g = f.grants;
     f.game.allocation = f.game.lists.ever_alive = {0, 1};
     f.processor.local_player = 1;
-    visibility::Manager manager{f.game};
+    GameCore::Map::Player::Visibility::Manager manager{f.game};
     f.game.visibility = &manager;
     manager.Initialize(44, 26, true, false);
     manager.effects.team_visibility = [](const TurnUnit&) { return false; };
@@ -1583,14 +1584,14 @@ void test_restore_visibility() {
     auto& unit = *g.Create(0, 1);
     auto& moving = g.State(0).movement.units.at(unit.id);
     std::vector<PlacementReport> reports;
-    g.placement.report = [&](const StartingUnit& subject, const PlacementReport& report) {
-        expect(&subject == &unit && report.target == NotificationTarget{0, 1, unit.id},
+    g.placement.report = [&](const GameCore::Unit::Instance& subject, const PlacementReport& report) {
+        expect(&subject == &unit && report.target == GameCore::Player::ComponentID{0, 1, unit.id},
                "restore reports use unit component");
         reports.push_back(report);
     };
     unit.health.damage = unit.health.max_damage = 85;
     unit.build_charges = 3;
-    moving.activity = skip_turn::sleep;
+    moving.activity = SkipTurn::sleep;
     expect(unit.RestoreVisibility(g) && reports.empty(), "dead unit");
     unit.health.damage = 7;
     expect(unit.RestoreVisibility(g) && reports.empty(), "unplaced unit");
@@ -1601,17 +1602,17 @@ void test_restore_visibility() {
     expect(unit.RestoreVisibility(g) && reports.size() == 3 && reports[0].event == 0xf8a5ab14 &&
            reports[0].damage == 7 && !reports[0].previous && reports[0].max_damage == 85 &&
            reports[1].event == 0xb2176dc4 && reports[1].charges == 4 && !reports[1].previous &&
-           reports[2].event == 0xe23b112d && reports[2].activity == skip_turn::sleep,
+           reports[2].event == 0xe23b112d && reports[2].activity == SkipTurn::sleep,
            "unknown plot still reports damage, larger spread count and activity");
-    viewer.SetGroupRevealed(visibility::own, plot, true);
+    viewer.SetGroupRevealed(Visibility::own, plot, true);
     reports.clear();
     unit.build_charges = 5;
     expect(unit.RestoreVisibility(g) && reports.size() == 4 && reports[0].event == 0xc1300ee7 &&
            reports[0].visibility_state == 1 && reports[2].charges == 5, "revealed plot and build count");
-    viewer.SetGroupVisibilityCount(visibility::combined, plot, 1);
+    viewer.SetGroupVisibilityCount(Visibility::combined, plot, 1);
     unit.health.damage = unit.build_charges = 0;
     unit.religion = {};
-    moving.activity = skip_turn::awake;
+    moving.activity = SkipTurn::awake;
     reports.clear();
     expect(unit.RestoreVisibility(g) && reports.size() == 1 && reports[0].visibility_state == 2 &&
            !f.gameplay.calls && !f.map_random.calls, "visible and awake with zero damage and charges");
@@ -1622,7 +1623,7 @@ void test_placement_visibility() {
     auto& g = f.grants;
     f.game.allocation = f.game.lists.ever_alive = {0, 1};
     f.processor.local_player = 1;
-    visibility::Manager manager{f.game};
+    GameCore::Map::Player::Visibility::Manager manager{f.game};
     f.game.visibility = &manager;
     manager.Initialize(44, 26, true, false);
     manager.effects.team_visibility = [](const TurnUnit&) { return false; };
@@ -1630,14 +1631,14 @@ void test_placement_visibility() {
     source.AddOutgoingVisibility(1);
     auto& unit = *g.Create(0, 1);
     std::vector<Id> changes;
-    g.placement.report = [&](const StartingUnit&, const PlacementReport& event) {
+    g.placement.report = [&](const GameCore::Unit::Instance&, const PlacementReport& event) {
         if (event.event == 0xc1300ee7) changes.push_back(event.visibility_state);
     };
     g.Set(unit, center, 0);
     expect(changes == std::vector<Id>{2}, "outgoing sight makes an arriving unit visible");
     source.AddOutgoingVisibilityBlocker(1);
     auto& viewer = manager.EditVisibility(1);
-    viewer.SetGroupVisibilityCount(visibility::combined, f.map.GetPlotIndex(center), 1);
+    viewer.SetGroupVisibilityCount(Visibility::combined, f.map.GetPlotIndex(center), 1);
     g.Set(unit, west, 2);
     expect(changes == std::vector<Id>{2, 0} && !unit.operations.GetNeedsMovementCompletion(),
            "blocked sharing falls back to local unit and plot sight");
@@ -1683,7 +1684,7 @@ void test_names() {
         "least-used pool, single candidate still draws");
     g.types[1].archaeologist = true;
     Id observed = -1;
-    g.dispatch = [&](GrantStep step, Id, StartingUnit* unit, Id) {
+    g.dispatch = [&](GrantStep step, Id, GameCore::Unit::Instance* unit, Id) {
         if (step == game_unit) observed = unit->citizen_name;
     };
     expect(g.Create(0, g.types[1].hash)->citizen_name == 0 && observed == 0 &&
@@ -1741,7 +1742,6 @@ int main() {
         return 1;
     }
 }
-
 
 // XP2 test 0x2a4f050 SparseComponentIDGridEntry::SparseComponentIDGridEntry
 

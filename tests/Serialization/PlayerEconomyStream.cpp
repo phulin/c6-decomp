@@ -13,14 +13,14 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-namespace init = initialization;
+using namespace Simulation;
+namespace init = Initialization;
 using init::Hash;
 using init::Id;
 using init::ResourcesStream;
 using init::TreasuryStream;
-using message_stream::Read;
-using message_stream::Write;
+using MessageStream::Read;
+using MessageStream::Write;
 
 void check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
@@ -75,7 +75,7 @@ std::string gold_record(Id version) {
 }
 
 void gold() {
-    Treasury t{0};
+    GameCore::Player::Treasury t{0};
     t.Initialize(0, true);
     const auto archive_id = t.archive_id;
     TreasuryStream stream{t, improvements};
@@ -121,11 +121,11 @@ void gold() {
     check(!signals, "truncated treasury does not invoke balance observers");
 }
 
-struct Fixture : test::ConstructionFixture {
-    init::Player& player = game.players[0];
+struct Fixture : Test::ConstructionFixture {
+    GameCore::Player::Instance& player = game.players[0];
     init::GrantPlayer& grant = grants.State(0);
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {ResourceConsumption{true, 0, 2, 50}, std::nullopt}};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 2, 50}, std::nullopt}};
     PlayerUpkeep upkeep{techs, grant.techs, grant.treasury, culture, grant.culture, influence, resources};
     ResourcesStream stock{resources, defs};
     TreasuryStream gold{grant.treasury, improvements};
@@ -285,7 +285,7 @@ void stockpile(Fixture& f) {
 void player_body(Fixture& f) {
     using Part = init::PlayerPart;
     init::PlayerStream stream{f.config};
-    player_effects::Bonuses bonuses{f.player};
+    PlayerEffects::Bonuses bonuses{f.player};
     std::vector<Id> goodies;
     init::PlayerRecords records{f.grant.movement.formations, goodies, bonuses};
     records.resources_stream = &f.stock;
@@ -316,7 +316,7 @@ void player_body(Fixture& f) {
           f.player.GetResources()->GetAvailableResourceAmount(1) == 11, "bound player records");
     r.IncrementAccumulatedResources({});
     check(r.GetAvailableResourceAmount(0) == 2, "activation uses restored extraction");
-    Treasury other{0};
+    GameCore::Player::Treasury other{0};
     TreasuryStream wrong{other, improvements};
     records.treasury_stream = &wrong;
     std::stringstream untouched("!");
@@ -347,12 +347,12 @@ void archived(const std::filesystem::path& root) {
         return result;
     };
     const auto catalogs = keys(46971 + 44, 42, 4);
-    plot_yield::Definitions defs{};
+    GameCore::AI::ValueManager defs{};
     for (Hash key : keys(36317 + 4, 52, 1)) defs.resources.push_back({key, 0, {}});
-    init::Player player;
-    plot_yield::Player viewer;
-    Treasury t{0};
-    PlayerResources r{Economic{100}, std::vector<std::optional<ResourceConsumption>>(defs.resources.size())};
+    GameCore::Player::Instance player;
+    PlotYield::Player viewer;
+    GameCore::Player::Treasury t{0};
+    GameCore::Player::Resources r{Economic{100}, std::vector<std::optional<GameCore::Definition::Resource_Consumption>>(defs.resources.size())};
     TreasuryStream treasury{t, catalogs};
     ResourcesStream resources{r, defs};
     std::size_t total = 0;

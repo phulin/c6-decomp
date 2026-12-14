@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Building_TourismBomb_XP2.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee260
 void Building_TourismBomb_XP2::SetBuildingType(const char* buildingType) {
     m_BuildingType = buildingType ? buildingType : "";
-    m_BuildingTypeHash = buildingType ? c6::initialization::MakeHash(buildingType) : 0;
+    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
 }
 
 // Linux XP2 RVA 0x2227820

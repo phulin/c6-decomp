@@ -6,15 +6,15 @@
 #include "GameEffects/Requirements/CityHasCounterspy.hpp"
 #include "GameEffects/Requirements/CityIsProducingProject.hpp"
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 
-Object SocietyBindings::Resolve(const requirements::Object& ref) const {
+Object SocietyBindings::Resolve(const Requirements::Object& ref) const {
     if (!ref) return {};
     auto object = objects.pool.FindObject(ref->GetInstanceId());
     return object.get() == ref.get() ? object : Object{};
 }
 
-initialization::GameSignals& SocietyBindings::Signals() const {
+GameCore::Game::Signals& SocietyBindings::Signals() const {
     return objects.world.grants.game.GetSignals();
 }
 
@@ -27,15 +27,15 @@ std::optional<CollectionFactory> SocietyBindings::Collection(Hash type, std::str
     }};
 }
 
-bool SocietyBindings::Register(RequirementSystem& system, Hash type, std::string_view name) {
+bool SocietyBindings::Register(GameEffects::RequirementSystem& system, Hash type, std::string_view name) {
     auto bind = [&]<class T>() {
         if (name != T::GetTypeName()) return false;
         system.leaf_types[type].create = [this] { return std::make_shared<T>(*this); };
         return true;
     };
     return bind.operator()<GameEffects::Requirements::PlayerIsMajor>() ||
-           bind.operator()<requirements::CityHasCounterspy>() ||
-           bind.operator()<requirements::CityIsProducingProject>();
+           bind.operator()<GameEffects::Requirements::CityHasCounterspy>() ||
+           bind.operator()<GameEffects::Requirements::CityIsProducingProject>();
 }
 
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

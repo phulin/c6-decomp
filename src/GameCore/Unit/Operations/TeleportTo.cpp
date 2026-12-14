@@ -1,5 +1,5 @@
 #include "GameCore/Map/CityContainer.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
@@ -9,30 +9,30 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::teleport_operations {
+namespace Simulation::TeleportOperations {
 
 // Linux XP2 RVA 0x1fe2410
-Id GetFeatureType(const plot_yield::Plot& plot) {
+Id GetFeatureType(const PlotYield::Plot& plot) {
     return plot.feature;
 }
 
 // Linux XP2 RVA 0x1fe24c0
-bool IsImpassable(const plot_yield::Plot& plot) {
+bool IsImpassable(const PlotYield::Plot& plot) {
     return plot.impassable;
 }
 
 // Linux XP2 RVA 0x1fe25b0
-bool IsCity(const plot_yield::Plot& plot, const plot_yield::Definitions& defs) {
+bool IsCity(const PlotYield::Plot& plot, const GameCore::AI::ValueManager& defs) {
     return plot.IsCity(defs);
 }
 
 // Linux XP2 RVA 0x1fe2460
-NotificationTarget GetOwningCity(const plot_yield::Plot& plot) {
+GameCore::Player::ComponentID GetOwningCity(const PlotYield::Plot& plot) {
     return {plot.owner, 2, plot.city_id};
 }
 
 // Linux XP2 RVA 0x20b4490
-bool IsSpy(const initialization::UnitType& type) {
+bool IsSpy(const Initialization::UnitType& type) {
     return type.spy;
 }
 
@@ -41,22 +41,22 @@ Id GetOperation(const ops::Operations& operations) {
     return operations.espionage_operation;
 }
 
-NotificationTarget World::GetCity(PlotCoord location) const {
+GameCore::Player::ComponentID World::GetCity(PlotCoord location) const {
     return GameCore::Map::CityContainer(&terrain.builder.yields).GetCity(location);
 }
 
 // Linux XP2 RVA 0x2a5cc90
-const found_city::Record* FindSlot(const found_city::Player::List& cities, Hash id) {
-    return RecycledIDContainer<const found_city::Record>::Find(cities, id);
+const GameCore::City::Instance* FindSlot(const FoundCity::Player::List& cities, Hash id) {
+    return RecycledIDContainer<const GameCore::City::Instance>::Find(cities, id);
 }
 
 // Linux XP2 RVA 0x2a597e0
-const found_city::Record* FindCity(const found_city::Player& player, Hash id) {
+const GameCore::City::Instance* FindCity(const FoundCity::Player& player, Hash id) {
     return FindSlot(player.GetList(), id);
 }
 
 // Linux XP2 RVA 0x286dc40
-const found_city::Record* World::GetCity(Id owner, Hash id) const {
+const GameCore::City::Instance* World::GetCity(Id owner, Hash id) const {
     if (!terrain.builder.yields.players.GetValidPlayer(owner)) return nullptr;
     const auto& players = terrain.builder.game.players;
     const auto player = players.find(owner);
@@ -64,7 +64,7 @@ const found_city::Record* World::GetCity(Id owner, Hash id) const {
 }
 
 // Linux XP2 RVA 0x286dc80
-const found_city::Record* World::GetCityAt(PlotCoord location) const {
+const GameCore::City::Instance* World::GetCityAt(PlotCoord location) const {
     if (!location.IsValid()) return nullptr;
     const auto key = GetCity(location);
     return key.IsValid() ? GetCity(key.owner, key.id) : nullptr;
@@ -74,11 +74,11 @@ namespace {
 
 PlotCoord destination(const ops::Operation& order) {
     return order.parameters
-        ? dynamic_cast<const unit_operations::SingleLocation&>(*order.parameters).AsLocation()
-        : initialization::invalid;
+        ? dynamic_cast<const GameCore::SharedParameters::SingleLocation&>(*order.parameters).AsLocation()
+        : Initialization::invalid;
 }
 
-bool available(const World& world, const ops::Manager& actor, PlotCoord dest, Hash flags) {
+bool available(const World& world, const GameCore::Unit::Operations::Manager& actor, PlotCoord dest, Hash flags) {
     const auto status = actor.moves->placement_rules
         ? actor.moves->placement_rules->IsValidLocation(actor.unit, dest, flags)
         : actor.moves->validate(actor.unit, dest, flags, nullptr, INT32_MAX, {});
@@ -88,24 +88,24 @@ bool available(const World& world, const ops::Manager& actor, PlotCoord dest, Ha
     return rules.GetFriendlyUnitsOfTypeCount(actor.unit, occupants, false) < actor.context.plot_unit_limit;
 }
 
-bool publish(unit_operations::Results& out, Rebase::Locations& plots) {
+bool publish(UnitOperations::Results& out, Rebase::Locations& plots) {
     if (plots.empty()) return false;
     out.arrays[targets] = std::move(plots);
     return true;
 }
 
-RebaseMember& member(Rebase& bases, const ops::Manager& actor) {
+RebaseMember& member(Rebase& bases, const GameCore::Unit::Operations::Manager& actor) {
     const auto it = std::ranges::find(bases.units, &actor, &RebaseMember::manager);
     if (it == bases.units.end()) throw std::invalid_argument("missing aircraft in owner roster");
     return *it;
 }
 
-const initialization::UnitType* definition(const World& world, const ops::Manager& actor) {
+const Initialization::UnitType* definition(const World& world, const GameCore::Unit::Operations::Manager& actor) {
     const auto& types = world.terrain.builder.game.grants.types;
     return Hash(actor.unit.type) < types.size() ? &types[actor.unit.type] : nullptr;
 }
 
-const plot_yield::Plot* origin_city(const World& world, std::optional<PlotCoord> origin) {
+const PlotYield::Plot* origin_city(const World& world, std::optional<PlotCoord> origin) {
     const auto& rules = world.terrain.builder.yields;
     const auto* plot = origin ? rules.map.GetPlot(*origin) : nullptr;
     if (!plot) return nullptr;
@@ -113,7 +113,7 @@ const plot_yield::Plot* origin_city(const World& world, std::optional<PlotCoord>
     return IsCity(tile, rules.defs) ? &tile : nullptr;
 }
 
-Id place(const World& world, ops::Manager& actor, PlotCoord destination, Hash options) {
+Id place(const World& world, GameCore::Unit::Operations::Manager& actor, PlotCoord destination, Hash options) {
     if (actor.moves->placement) return actor.moves->placement(actor, destination, options, 0);
     return world.SetUnit(actor, destination, options, 0);
 }
@@ -121,144 +121,156 @@ Id place(const World& world, ops::Manager& actor, PlotCoord destination, Hash op
 } // namespace
 
 void World::Register(Registry& registry) const {
-    ReBase::Register(registry, *this);
-    TeleportTo::Register(registry, *this);
-    TeleportToCity::Register(registry, *this);
+    GameCore::Unit::Operations::ReBase::Register(registry, *this);
+    GameCore::Unit::Operations::TeleportTo::Register(registry, *this);
+    GameCore::Unit::Operations::TeleportToCity::Register(registry, *this);
 }
 
+}
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db85e0
-Hash TeleportTo::GetOperationHash() {
+Simulation::TeleportOperations::Hash TeleportTo::GetOperationHash() {
     return 0xc8ce5dfb;
 }
 
 // Linux XP2 RVA 0x2db7f40
-Id TeleportTo::GetOperationType(const ops::Context& context) {
+Simulation::TeleportOperations::Id TeleportTo::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db7f70
-TeleportTo::TeleportTo(const World& world)
+TeleportTo::TeleportTo(const Simulation::TeleportOperations::World& world)
     : BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2db7f00
-std::unique_ptr<TeleportTo> TeleportTo::Create(const World& world) {
+std::unique_ptr<TeleportTo> TeleportTo::Create(const Simulation::TeleportOperations::World& world) {
     return std::make_unique<TeleportTo>(world);
 }
 
 // Linux XP2 RVA 0x2db7ed0
-bool TeleportTo::Register(Registry& registry, const World& world) {
+bool TeleportTo::Register(Simulation::UnitOperations::Registry& registry, const Simulation::TeleportOperations::World& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db8490
-std::shared_ptr<ops::Parameters> TeleportTo::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> TeleportTo::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2db8520
-bool TeleportTo::MakeRequest(const Registry& registry, PlotCoord dest, ops::Request& out) {
+bool TeleportTo::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::PlotCoord dest, Simulation::SkipTurn::Request& out) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     out.runtime_id = registry.GetHandlerIDFromHash(GetOperationHash());
     out.parameters = handler->MakeParameters();
-    dynamic_cast<unit_operations::SingleLocation&>(*out.parameters).target = dest;
+    dynamic_cast<GameCore::SharedParameters::SingleLocation&>(*out.parameters).target = dest;
     return true;
 }
 
 // Linux XP2 RVA 0x2db8d60
-Hash TeleportToCity::GetOperationHash() {
+Simulation::TeleportOperations::Hash TeleportToCity::GetOperationHash() {
     return 0x1e5838b9;
 }
 
 // Linux XP2 RVA 0x2db86a0
-Id TeleportToCity::GetOperationType(const ops::Context& context) {
+Simulation::TeleportOperations::Id TeleportToCity::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2db86d0
-TeleportToCity::TeleportToCity(const World& world)
-    : PreviewHandler(GetOperationHash()), world(world) {}
+TeleportToCity::TeleportToCity(const Simulation::TeleportOperations::World& world)
+    : Simulation::UnitOperations::PreviewHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2db8660
-std::unique_ptr<TeleportToCity> TeleportToCity::Create(const World& world) {
+std::unique_ptr<TeleportToCity> TeleportToCity::Create(const Simulation::TeleportOperations::World& world) {
     return std::make_unique<TeleportToCity>(world);
 }
 
 // Linux XP2 RVA 0x2db8630
-bool TeleportToCity::Register(Registry& registry, const World& world) {
+bool TeleportToCity::Register(Simulation::UnitOperations::Registry& registry, const Simulation::TeleportOperations::World& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2db8ae0
-std::shared_ptr<ops::Parameters> TeleportToCity::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> TeleportToCity::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dc1ff0
-Hash xp1::TeleportToCity::GetOperationHash() {
+Simulation::TeleportOperations::Hash TeleportToCity::GetOperationHash() {
     return 0x1e5838b9;
 }
 
 // Linux XP2 RVA 0x2dc1cb0
-Id xp1::TeleportToCity::GetOperationType(const ops::Context& context) {
+Simulation::TeleportOperations::Id TeleportToCity::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc1ce0
-xp1::TeleportToCity::TeleportToCity(const World& world)
-    : teleport_operations::TeleportToCity(world) {}
+TeleportToCity::TeleportToCity(const Simulation::TeleportOperations::World& world)
+    : GameCore::Unit::Operations::TeleportToCity(world) {}
 
 // Linux XP2 RVA 0x2dc1c40
-std::unique_ptr<xp1::TeleportToCity> xp1::TeleportToCity::Create(const World& world) {
-    return std::make_unique<xp1::TeleportToCity>(world);
+std::unique_ptr<TeleportToCity> TeleportToCity::Create(const Simulation::TeleportOperations::World& world) {
+    return std::make_unique<TeleportToCity>(world);
 }
 
 // Linux XP2 RVA 0x2dc1c10
-bool xp1::TeleportToCity::Register(Registry& registry, const World& world) {
+bool TeleportToCity::Register(Simulation::UnitOperations::Registry& registry, const Simulation::TeleportOperations::World& world) {
     return registry.Register(Create(world));
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2da8250
-Hash ReBase::GetOperationHash() {
+Simulation::TeleportOperations::Hash ReBase::GetOperationHash() {
     return 0xc124d677;
 }
 
 // Linux XP2 RVA 0x2da79b0
-Id ReBase::GetOperationType(const ops::Context& context) {
+Simulation::TeleportOperations::Id ReBase::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2da79e0
-ReBase::ReBase(const World& world)
-    : PreviewHandler(GetOperationHash()), world(world) {}
+ReBase::ReBase(const Simulation::TeleportOperations::World& world)
+    : Simulation::UnitOperations::PreviewHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2da7970
-std::unique_ptr<ReBase> ReBase::Create(const World& world) {
+std::unique_ptr<ReBase> ReBase::Create(const Simulation::TeleportOperations::World& world) {
     return std::make_unique<ReBase>(world);
 }
 
 // Linux XP2 RVA 0x2da7940
-bool ReBase::Register(Registry& registry, const World& world) {
+bool ReBase::Register(Simulation::UnitOperations::Registry& registry, const Simulation::TeleportOperations::World& world) {
     return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2da81c0
-std::shared_ptr<ops::Parameters> ReBase::MakeParameters() const {
-    return std::make_shared<unit_operations::SingleLocation>();
+std::shared_ptr<Simulation::SkipTurn::Parameters> ReBase::MakeParameters() const {
+    return std::make_shared<GameCore::SharedParameters::SingleLocation>();
 }
 
 // Linux XP2 RVA 0x2da8100
-bool ReBase::MakeRequest(const Registry& registry, PlotCoord dest, ops::Request& out) {
+bool ReBase::MakeRequest(const Simulation::UnitOperations::Registry& registry, Simulation::PlotCoord dest, Simulation::SkipTurn::Request& out) {
     const auto* handler = registry.GetHandlerFromHash(GetOperationHash());
     if (!handler) return false;
     out.runtime_id = handler->GetType();
     out.parameters = handler->MakeParameters();
-    dynamic_cast<unit_operations::SingleLocation&>(*out.parameters).target = dest;
+    dynamic_cast<GameCore::SharedParameters::SingleLocation&>(*out.parameters).target = dest;
     return true;
 }
 
 // Linux XP2 RVA 0x2db8060
-bool TeleportTo::CanUnitEverTeleport(const ops::Manager* actor) const {
+bool TeleportTo::CanUnitEverTeleport(const Manager* actor) const {
     if (!actor || !actor->context.has_plot) return false;
     const auto& rules = world.terrain.builder.yields;
     const auto* plot = rules.map.GetPlot(actor->operations.location);
@@ -266,36 +278,36 @@ bool TeleportTo::CanUnitEverTeleport(const ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2db8090
-bool TeleportTo::IsValidTeleportDestination(const ops::Manager* actor, const Map::Plot* dest) const {
+bool TeleportTo::IsValidTeleportDestination(const Manager* actor, const GameCore::Map::IInstance::Plot* dest) const {
     if (!actor || !dest || !dest->location.IsValid() || !CanUnitEverTeleport(actor) ||
         actor->operations.location == dest->location) return false;
     const auto& rules = world.terrain.builder.yields;
     const auto& tile = rules.plots.at(dest->index);
     if (!tile.IsWater(rules.defs) || world.placement(*actor).plot(dest->location).IsShallowWater() ||
-        world.terrain.IsLake(*dest) || IsImpassable(tile) || GetFeatureType(tile) != -1) return false;
-    return available(world, *actor, dest->location, 0);
+        world.terrain.IsLake(*dest) || Simulation::TeleportOperations::IsImpassable(tile) || Simulation::TeleportOperations::GetFeatureType(tile) != -1) return false;
+    return Simulation::TeleportOperations::available(world, *actor, dest->location, 0);
 }
 
 // Linux XP2 RVA 0x2db7fa0
-bool TeleportTo::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                          std::optional<PlotCoord>, bool visible_only) const {
+bool TeleportTo::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order,
+                          std::optional<Simulation::PlotCoord>, bool visible_only) const {
     if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
     if (visible_only) return true;
     if (!actor.context.map) return false;
-    const auto dest = destination(order);
+    const auto dest = Simulation::TeleportOperations::destination(order);
     return dest.IsValid() && IsValidTeleportDestination(&actor, actor.context.map->GetPlot(dest));
 }
 
 // Linux XP2 RVA 0x2db8210
-void TeleportTo::Start(ops::Manager& actor, const ops::Node& node, ops::StartData&) const {
-    const auto dest = destination(node);
+void TeleportTo::Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData&) const {
+    const auto dest = Simulation::TeleportOperations::destination(node);
     if (!dest.IsValid()) return;
-    actor.Send({ops::EventType::started, GetHash(), 0});
-    if (place(world, actor, dest, 0) != 1) return;
-    std::vector<ops::Manager*> members;
+    actor.Send({Simulation::SkipTurn::EventType::started, GetHash(), 0});
+    if (Simulation::TeleportOperations::place(world, actor, dest, 0) != 1) return;
+    std::vector<Manager*> members;
     (void)actor.formation->GetUnits(members);
     for (auto* peer : members) {
-        if (&peer->unit != &actor.unit) place(world, *peer, dest, 8);
+        if (&peer->unit != &actor.unit) Simulation::TeleportOperations::place(world, *peer, dest, 8);
     }
     auto& moves = *actor.moves;
     auto& roster = world.terrain.builder.game.grants.players.at(actor.context.owner);
@@ -306,18 +318,18 @@ void TeleportTo::Start(ops::Manager& actor, const ops::Node& node, ops::StartDat
         if (!child_unit) continue;
         auto* unit = actor.formation->find(child_unit->id);
         if (!unit) continue;
-        if (unit->unit.activity == ops::intercept) {
+        if (unit->unit.activity == Simulation::SkipTurn::intercept) {
             moves.rebase_unit(*unit, unit->operations.location, dest, false);
         } else {
-            place(world, *unit, dest, 8);
+            Simulation::TeleportOperations::place(world, *unit, dest, 8);
         }
     }
 }
 
 // Linux XP2 RVA 0x2db8b70
-bool TeleportToCity::CanUnitEverTeleport(const ops::Manager* actor) const {
+bool TeleportToCity::CanUnitEverTeleport(const Manager* actor) const {
     if (!actor) return false;
-    const auto* type = definition(world, *actor);
+    const auto* type = Simulation::TeleportOperations::definition(world, *actor);
     if (!type) return false;
     if (type->IsMakeTradeRoute()) return true;
     const auto& player = world.terrain.builder.game.grants.players.at(actor->context.owner);
@@ -326,7 +338,7 @@ bool TeleportToCity::CanUnitEverTeleport(const ops::Manager* actor) const {
 }
 
 // Linux XP2 RVA 0x2db8bf0
-bool TeleportToCity::IsValidTeleportDestination(const ops::Manager* actor, PlotCoord dest) const {
+bool TeleportToCity::IsValidTeleportDestination(const Manager* actor, Simulation::PlotCoord dest) const {
     if (!actor || !dest.IsValid() || !CanUnitEverTeleport(actor) ||
         actor->operations.location == dest) return false;
     const auto* city = world.GetCityAt(dest);
@@ -334,20 +346,20 @@ bool TeleportToCity::IsValidTeleportDestination(const ops::Manager* actor, PlotC
     const auto owner = actor->context.owner;
     if ((!city || city->key.owner != owner) &&
         (!district || actor->unit.domain != 0 || district->key.owner != owner)) return false;
-    return available(world, *actor, dest, 1);
+    return Simulation::TeleportOperations::available(world, *actor, dest, 1);
 }
 
 // Shared suffix of the two CanStart bodies. XP2 scans district lists, including
 // other players, in alive order and writes the result only when nonempty.
-bool TeleportToCity::CheckTargets(const ops::Manager& actor, const ops::Operation& order,
-                                  const plot_yield::Plot& origin, unit_operations::Results* results) const {
-    const auto* type = definition(world, actor);
-    if (type && !IsSpy(*type) && !type->IsMakeTradeRoute() &&
+bool TeleportToCity::CheckTargets(const Manager& actor, const Simulation::SkipTurn::Operation& order,
+                                  const Simulation::PlotYield::Plot& origin, Simulation::UnitOperations::Results* results) const {
+    const auto* type = Simulation::TeleportOperations::definition(world, actor);
+    if (type && !Simulation::TeleportOperations::IsSpy(*type) && !type->IsMakeTradeRoute() &&
         origin.owner != actor.context.owner) return false;
-    const auto dest = destination(order);
+    const auto dest = Simulation::TeleportOperations::destination(order);
     if (dest.IsValid()) return IsValidTeleportDestination(&actor, dest);
     if (!results) return false;
-    Rebase::Locations plots;
+    Simulation::Rebase::Locations plots;
     for (const auto id : world.terrain.builder.game.grants.game.lists.alive) {
         const auto it = world.districts.players.find(id);
         if (it == world.districts.players.end()) continue;
@@ -356,77 +368,85 @@ bool TeleportToCity::CheckTargets(const ops::Manager& actor, const ops::Operatio
             if (plot && IsValidTeleportDestination(&actor, plot->location)) plots.push_back(plot->index);
         }
     }
-    return publish(*results, plots);
+    return Simulation::TeleportOperations::publish(*results, plots);
 }
 
 // Linux XP2 RVA 0x2db8700
-bool TeleportToCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                              std::optional<PlotCoord> plot, bool visible_only,
-                              unit_operations::Results* results) const {
+bool TeleportToCity::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order,
+                              std::optional<Simulation::PlotCoord> plot, bool visible_only,
+                              Simulation::UnitOperations::Results* results) const {
     if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
     if (visible_only) return true;
     if (!actor.unit.CanMove()) return false;
-    const auto* origin = origin_city(world, plot);
+    const auto* origin = Simulation::TeleportOperations::origin_city(world, plot);
     return origin && CheckTargets(actor, order, *origin, results);
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace GameCore::Unit::Operations::XP1 {
+
 // Linux XP2 RVA 0x2dc1d10
-bool xp1::TeleportToCity::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                                   std::optional<PlotCoord> plot, bool visible_only,
-                                   unit_operations::Results* results) const {
+bool TeleportToCity::CanStart(const GameCore::Unit::Operations::Manager& actor, const Simulation::SkipTurn::Operation& order,
+                                   std::optional<Simulation::PlotCoord> plot, bool visible_only,
+                                   Simulation::UnitOperations::Results* results) const {
     if (!actor.operations.location.IsValid() || !CanUnitEverTeleport(&actor)) return false;
     if (visible_only) return true;
     if (!actor.unit.CanMove()) return false;
-    const auto* origin = origin_city(world, plot);
-    return origin && GetOperation(actor.operations) == -1 && CheckTargets(actor, order, *origin, results);
+    const auto* origin = Simulation::TeleportOperations::origin_city(world, plot);
+    return origin && Simulation::TeleportOperations::GetOperation(actor.operations) == -1 && CheckTargets(actor, order, *origin, results);
 }
 
+} // namespace GameCore::Unit::Operations::XP1
+
+namespace GameCore::Unit::Operations {
+
 // Linux XP2 RVA 0x2db89e0
-void TeleportToCity::Start(ops::Manager& actor, const ops::Node& node, ops::StartData&) const {
-    const auto dest = destination(node);
+void TeleportToCity::Start(Manager& actor, const Node& node, Simulation::SkipTurn::StartData&) const {
+    const auto dest = Simulation::TeleportOperations::destination(node);
     if (!dest.IsValid()) return;
     const auto& ctx = actor.context;
-    if (formation_commands::GetUnitCount(actor.formation->formation) >= 2) {
+    if (Simulation::FormationCommands::GetUnitCount(actor.formation->formation) >= 2) {
         auto& cities = world.terrain.builder.game;
         cities.RemoveUnit(ctx.owner, actor.unit.formation.value(), ctx.unit_id);
         cities.grants.CreateFormation(cities.grants.players.at(ctx.owner).units.at(ctx.unit_id));
         world.refresh(actor);
     }
-    actor.Send({ops::EventType::started, GetHash(), 0});
-    place(world, actor, dest, 0);
+    actor.Send({Simulation::SkipTurn::EventType::started, GetHash(), 0});
+    Simulation::TeleportOperations::place(world, actor, dest, 0);
     actor.moves->player.FinishUnitMoves(ctx.unit_id, actor.moves->reports);
 }
 
 // Linux XP2 RVA 0x2da7ae0
-bool ReBase::CanStart(const ops::Manager& actor, const ops::Operation& order,
-                      std::optional<PlotCoord>, bool visible_only, unit_operations::Results* results) const {
+bool ReBase::CanStart(const Manager& actor, const Simulation::SkipTurn::Operation& order,
+                      std::optional<Simulation::PlotCoord>, bool visible_only, Simulation::UnitOperations::Results* results) const {
     if (actor.unit.domain != 1 || actor.unit.GetMovesRemaining() <= 0) return false;
     if (visible_only) return true;
     const auto& map = *actor.context.map;
     const auto origin = actor.operations.location;
     const auto* from = map.GetPlot(origin);
-    const auto dest = destination(order);
+    const auto dest = Simulation::TeleportOperations::destination(order);
     auto& bases = world.bases(actor.context.owner);
-    const auto& air = member(bases, actor);
+    const auto& air = Simulation::TeleportOperations::member(bases, actor);
     if (!dest.IsValid()) {
         if (!results) return false;
-        Rebase::Locations plots;
+        Simulation::Rebase::Locations plots;
         plots.reserve(64);
         (void)bases.GetReBaseLocations(&air, from, plots);
-        return publish(*results, plots);
+        return Simulation::TeleportOperations::publish(*results, plots);
     }
 
-    const Id range = Id(2u * actor.unit.GetMaxMoves());
-    if (Map::GetPlotDistance(origin, dest, map.GetGridWidth(), map.GetGridHeight(),
+    const Simulation::TeleportOperations::Id range = Simulation::TeleportOperations::Id(2u * actor.unit.GetMaxMoves());
+    if (GameCore::Map::IInstance::GetPlotDistance(origin, dest, map.GetGridWidth(), map.GetGridHeight(),
                              map.IsWrapX(), map.IsWrapY()) > range) return false;
     const auto* plot = map.GetPlot(dest);
     const auto& sites = bases.owner;
     // For each parent kind, the intercept branch also accepts the current
     // parent or a full base. ReBaseUnit still performs its own checks.
-    const auto accepts = [&](NotificationTarget key, Id slots) {
+    const auto accepts = [&](GameCore::Player::ComponentID key, Simulation::TeleportOperations::Id slots) {
         return (key != sites.pairing.GetParent(air.GetComponentID()) &&
                 slots > sites.pairing.GetNumChildren(key) && dest != actor.operations.location) ||
-               actor.unit.activity == ops::intercept;
+               actor.unit.activity == Simulation::SkipTurn::intercept;
     };
     const auto* district = world.districts.GetDistrictAt(dest);
     if (district && district->key.owner == actor.context.owner && !district->pillaged &&
@@ -446,24 +466,28 @@ bool ReBase::CanStart(const ops::Manager& actor, const ops::Operation& order,
 }
 
 // Linux XP2 RVA 0x2da7a10
-void ReBase::Start(ops::Manager* actor, const ops::Node& node, ops::StartData& data) const {
+void ReBase::Start(Manager* actor, const Node& node, Simulation::SkipTurn::StartData& data) const {
     if (actor) {
-        const auto dest = destination(node);
+        const auto dest = Simulation::TeleportOperations::destination(node);
         if (dest.IsValid()) {
             auto& bases = world.bases(actor->context.owner);
-            if (bases.ReBaseUnit(member(bases, *actor), actor->operations.location, dest, false)) {
-                actor->Send({ops::EventType::started, GetHash(), 0});
+            if (bases.ReBaseUnit(Simulation::TeleportOperations::member(bases, *actor), actor->operations.location, dest, false)) {
+                actor->Send({Simulation::SkipTurn::EventType::started, GetHash(), 0});
             }
         }
     }
     data.remove = true;
 }
 
+} // namespace GameCore::Unit::Operations
+
+namespace Simulation::TeleportOperations {
+
 // Linux XP2 RVA 0x2c41520
-Id World::SetUnit(ops::Manager& actor, PlotCoord dest, Hash options, Hash validate) const {
+Id World::SetUnit(GameCore::Unit::Operations::Manager& actor, PlotCoord dest, Hash options, Hash validate) const {
     if ((options != 0 && options != 8) || validate != 0)
         throw std::invalid_argument("unexpected teleport placement flags");
-    initialization::UnitPlacement move(actor, *actor.moves, &terrain.builder.game.grants);
+    Initialization::UnitPlacement move(actor, *actor.moves, &terrain.builder.game.grants);
     if (actor.unit.domain == 1) {
         move.bases = &bases(actor.context.owner);
         move.turn = &member(*move.bases, actor).unit;
@@ -481,66 +505,54 @@ Id World::SetUnit(ops::Manager& actor, PlotCoord dest, Hash options, Hash valida
     return move.Set(dest, options, validate);
 }
 
-} // namespace c6::teleport_operations
+} // namespace Simulation::TeleportOperations
 
-namespace c6 {
+namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da8280
-unit_operations::SingleLocation* teleport_operations::ReBase::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* ReBase::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2da8290
-const unit_operations::SingleLocation* teleport_operations::ReBase::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* ReBase::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2db8610
-unit_operations::SingleLocation* teleport_operations::TeleportTo::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* TeleportTo::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2db8620
-const unit_operations::SingleLocation* teleport_operations::TeleportTo::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* TeleportTo::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2db8d90
-unit_operations::SingleLocation* teleport_operations::TeleportToCity::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::SingleLocation*>(parameters);
+GameCore::SharedParameters::SingleLocation* TeleportToCity::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<GameCore::SharedParameters::SingleLocation*>(parameters);
 }
 
 // Linux XP2 RVA 0x2db8da0
-const unit_operations::SingleLocation* teleport_operations::TeleportToCity::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::SingleLocation*>(parameters);
+const GameCore::SharedParameters::SingleLocation* TeleportToCity::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const GameCore::SharedParameters::SingleLocation*>(parameters);
 }
-
-}  // namespace c6
-
-namespace c6::teleport_operations {
 
 // Linux XP2 RVA 0x2da8260
 ReBase::~ReBase() = default;
 
-} // namespace c6::teleport_operations
-
-namespace c6::teleport_operations {
-
 // Linux XP2 RVA 0x2db85f0
 TeleportTo::~TeleportTo() = default;
-
-} // namespace c6::teleport_operations
-
-namespace c6::teleport_operations {
 
 // Linux XP2 RVA 0x2db8d70
 TeleportToCity::~TeleportToCity() = default;
 
-} // namespace c6::teleport_operations
+} // namespace GameCore::Unit::Operations
 
-namespace c6::teleport_operations::xp1 {
+namespace GameCore::Unit::Operations::XP1 {
 
 // Linux XP2 RVA 0x2dc2000
 TeleportToCity::~TeleportToCity() = default;
 
-} // namespace c6::teleport_operations::xp1
+} // namespace GameCore::Unit::Operations::XP1

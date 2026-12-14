@@ -12,60 +12,68 @@
 
 #include <algorithm>
 
-namespace c6::history {
+namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e4b80
 bool CityPopulationChangedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
         manager.dispatcher_listeners.push_back(game.GetSignals().city_population_changed.Subscribe(
-            [dispatcher = *this](const found_city::Record* city, Id delta) {
+            [dispatcher = *this](const GameCore::City::Instance* city, Simulation::History::Id delta) {
                 dispatcher.OnSignal(city, delta);
             }));
     return true;
 }
 
 // Linux XP2 RVA 0x29e4bf0
-void CityPopulationChangedMomentDispatcher::OnSignal(const found_city::Record* city, Id delta) const {
+void CityPopulationChangedMomentDispatcher::OnSignal(const GameCore::City::Instance* city, Simulation::History::Id delta) const {
     if (!city) return; // Native signal requires a live city.
-    const Id population = city->city.GetPopulation();
-    const Id previous = Id(Hash(population) - Hash(delta));
-    const Id owner = city->GetOwner();
-    struct Milestone { Id size; Hash first, later; };
+    const Simulation::History::Id population = city->city.GetPopulation();
+    const Simulation::History::Id previous = Simulation::History::Id(Simulation::History::Hash(population) - Simulation::History::Hash(delta));
+    const Simulation::History::Id owner = city->GetOwner();
+    struct Milestone { Simulation::History::Id size; Simulation::History::Hash first, later; };
     constexpr Milestone milestones[] = {
         {25, 0x8f851c6d, 0xe508e5a9}, {20, 0x39c745d4, 0x25f1ce6c},
         {15, 0x69376be4, 0x02c108a0}, {10, 0xe9831509, 0x5f7c39de}
     };
     for (const auto& [size, first, later] : milestones) {
         if (population < size || previous >= size) continue;
-        Hash type = first;
+        Simulation::History::Hash type = first;
         if (HasMoment(first, -1)) {
             if (HasMoment(first, owner) || HasMoment(later, owner)) return;
             type = later;
         }
-        Moment moment(type, owner, PlotCoord::Default());
+        Moment moment(type, owner, Simulation::PlotCoord::Default());
         moment.SetCityName(city->name);
         HandleMoment(moment);
         return;
     }
 }
 
+} // namespace GameCore::Game::History
+
+namespace Simulation::History {
+
 namespace {
 constexpr Hash reclaimed = 0x7b80ed95;
 
-Hash city_count(const Manager& history, Id owner) {
+Hash city_count(const GameCore::Game::History::Manager& history, Id owner) {
     const auto& players = history.cities.terrain.builder.game.players;
     const auto it = players.find(owner);
     return it == players.end() ? 0 : it->second.Size();
 }
 } // namespace
 
+}
+
+namespace GameCore::Game::History {
+
 // Linux XP2 RVA 0x29e4fa0
 bool CityTransferredMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
         manager.dispatcher_listeners.push_back(game.GetSignals().city_transferred.Subscribe(
-            [dispatcher = *this](const found_city::Record* city, Id recipient, Hash transfer) {
+            [dispatcher = *this](const GameCore::City::Instance* city, Simulation::History::Id recipient, Simulation::History::Hash transfer) {
                 dispatcher.OnSignal(city, recipient, transfer);
             }));
     return true;
@@ -73,24 +81,24 @@ bool CityTransferredMomentDispatcher::Initialize() {
 
 // Linux XP2 RVA 0x29e5010
 void CityTransferredMomentDispatcher::OnSignal(
-    const found_city::Record* city, Id recipient, Hash transfer) const {
+    const GameCore::City::Instance* city, Simulation::History::Id recipient, Simulation::History::Hash transfer) const {
     if (!city || recipient == -1) return;
-    const Id owner = city->GetOwner();
-    if (city_transfer::GetOriginalOwner(*city) == recipient && transfer != city_transfer::cultural &&
-        !HasMomentWithActionPlot(reclaimed, city->GetLocation(), recipient)) {
-        Moment moment(reclaimed, recipient, city->GetLocation());
+    const Simulation::History::Id owner = city->GetOwner();
+    if (Simulation::CityTransfer::GetOriginalOwner(*city) == recipient && transfer != Simulation::CityTransfer::cultural &&
+        !HasMomentWithActionPlot(Simulation::History::reclaimed, city->GetLocation(), recipient)) {
+        Moment moment(Simulation::History::reclaimed, recipient, city->GetLocation());
         HandleMoment(moment);
     }
     if (!manager.eras.game.IsMajor(owner)) return;
-    Hash type = UINT32_MAX;
-    if (city_transfer::IsOriginalCapital(*city) && city_transfer::GetOriginalOwner(*city) == owner &&
-        city_transfer::GetOriginalOwner(*city) != recipient)
+    Simulation::History::Hash type = UINT32_MAX;
+    if (Simulation::CityTransfer::IsOriginalCapital(*city) && Simulation::CityTransfer::GetOriginalOwner(*city) == owner &&
+        Simulation::CityTransfer::GetOriginalOwner(*city) != recipient)
         type = 0x3f73a78b;
     // The source still owns the city. Losing its last city supersedes the capital case.
-    if (city_count(manager, owner) < 2) type = 0x0d747809;
+    if (Simulation::History::city_count(manager, owner) < 2) type = 0x0d747809;
     if (type == UINT32_MAX) return;
     Moment moment(type, recipient, city->GetLocation());
-    moment.SetExtraData(other_player, owner);
+    moment.SetExtraData(Simulation::History::other_player, owner);
     HandleMoment(moment);
 }
 
@@ -99,18 +107,18 @@ bool DisloyalCityKeptMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
         manager.dispatcher_listeners.push_back(game.GetSignals().disloyal_city_kept.Subscribe(
-            [dispatcher = *this](Id player, const found_city::Record* city) {
+            [dispatcher = *this](Simulation::History::Id player, const GameCore::City::Instance* city) {
                 dispatcher.OnSignal(player, city);
             }));
     return true;
 }
 
 // Linux XP2 RVA 0x29e5890
-void DisloyalCityKeptMomentDispatcher::OnSignal(Id player, const found_city::Record* city) const {
+void DisloyalCityKeptMomentDispatcher::OnSignal(Simulation::History::Id player, const GameCore::City::Instance* city) const {
     if (!city) return;
-    if (city_transfer::GetOriginalOwner(*city) == player &&
-        !HasMomentWithActionPlot(reclaimed, city->GetLocation(), player)) {
-        Moment moment(reclaimed, player, city->GetLocation());
+    if (Simulation::CityTransfer::GetOriginalOwner(*city) == player &&
+        !HasMomentWithActionPlot(Simulation::History::reclaimed, city->GetLocation(), player)) {
+        Moment moment(Simulation::History::reclaimed, player, city->GetLocation());
         HandleMoment(moment);
     }
     Moment moment(0x6c173686, player, city->GetLocation());
@@ -122,22 +130,22 @@ bool CityBuiltMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
         manager.dispatcher_listeners.push_back(game.GetSignals().city_built.Subscribe(
-            [dispatcher = *this](const found_city::Record* city, bool transfer) {
+            [dispatcher = *this](const GameCore::City::Instance* city, bool transfer) {
                 dispatcher.OnSignal(city, transfer);
             }));
     return true;
 }
 
 // Linux XP2 RVA 0x29e8d70
-void CityBuiltMomentDispatcher::VisitWonder(const Map::Plot* plot, Id& feature) const {
+void CityBuiltMomentDispatcher::VisitWonder(const GameCore::Map::IInstance::Plot* plot, Simulation::History::Id& feature) const {
     if (!plot) return;
     const auto& rules = manager.cities.terrain.builder.yields;
     const auto& tile = rules.plots.at(plot->index);
-    if (tile.IsNaturalWonder(rules.defs)) feature = teleport_operations::GetFeatureType(tile);
+    if (tile.IsNaturalWonder(rules.defs)) feature = Simulation::TeleportOperations::GetFeatureType(tile);
 }
 
 // Linux XP2 RVA 0x29e8e70
-void CityBuiltMomentDispatcher::VisitCity(const Map::Plot* plot, Id owner, NotificationTarget& nearby) const {
+void CityBuiltMomentDispatcher::VisitCity(const GameCore::Map::IInstance::Plot* plot, Simulation::History::Id owner, GameCore::Player::ComponentID& nearby) const {
     if (!plot) return;
     const auto& rules = manager.cities.terrain.builder.yields;
     const auto& tile = rules.plots.at(plot->index);
@@ -145,14 +153,14 @@ void CityBuiltMomentDispatcher::VisitCity(const Map::Plot* plot, Id owner, Notif
     const auto& game = manager.eras.game;
     const auto* sight = game.visibility ? game.visibility : rules.visibility;
     if (!sight || !sight->GetVisibility(owner).IsRevealed(plot->GetLocation())) return;
-    const Id other = tile.GetOwner();
+    const Simulation::History::Id other = tile.GetOwner();
     const auto& relations = manager.diplomacy.relations;
     if (game.IsMajor(other) && relations.player(other).HasMet(owner, relations) && nearby.IsInvalid())
-        nearby = teleport_operations::GetOwningCity(tile);
+        nearby = Simulation::TeleportOperations::GetOwningCity(tile);
 }
 
 // Linux XP2 RVA 0x29e9020
-void CityBuiltMomentDispatcher::VisitRiver(const Map::Plot* plot, Id& river) const {
+void CityBuiltMomentDispatcher::VisitRiver(const GameCore::Map::IInstance::Plot* plot, Simulation::History::Id& river) const {
     if (!plot) return;
     const auto* rivers = manager.rivers;
     if (!rivers && manager.volcanoes) rivers = &manager.volcanoes->rivers;
@@ -161,30 +169,30 @@ void CityBuiltMomentDispatcher::VisitRiver(const Map::Plot* plot, Id& river) con
 }
 
 // Linux XP2 RVA 0x29e9140
-void CityBuiltMomentDispatcher::VisitVolcano(const Map::Plot* plot, Id& volcano) const {
+void CityBuiltMomentDispatcher::VisitVolcano(const GameCore::Map::IInstance::Plot* plot, Simulation::History::Id& volcano) const {
     const auto* features = manager.volcanoes;
     if (plot && features && features->terrain.IsVolcano(plot->index))
         volcano = features->GetVolcanoType(plot->index);
 }
 
 // Linux XP2 RVA 0x29e3f60
-void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool transfer) const {
+void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city, bool transfer) const {
     auto& game = manager.eras.game;
     if (!city || !game.game_attached || transfer) return;
-    const Id owner = city->GetOwner();
-    const Id count = Id(city_count(manager, owner));
-    Id rival = -1, largest = 0;
-    for (Id player : game.GetAliveMajors()) {
+    const Simulation::History::Id owner = city->GetOwner();
+    const Simulation::History::Id count = Simulation::History::Id(Simulation::History::city_count(manager, owner));
+    Simulation::History::Id rival = -1, largest = 0;
+    for (Simulation::History::Id player : game.GetAliveMajors()) {
         if (!game.GetPlayer(player) || player == owner) continue;
-        const Id other = Id(city_count(manager, player));
+        const Simulation::History::Id other = Simulation::History::Id(Simulation::History::city_count(manager, player));
         if (other > largest) {
             rival = player;
             largest = other;
         }
     }
-    if (rival != -1 && Id(Hash(count) - 3) >= largest && !HasMoment(0x23dc6db5, owner)) {
+    if (rival != -1 && Simulation::History::Id(Simulation::History::Hash(count) - 3) >= largest && !HasMoment(0x23dc6db5, owner)) {
         Moment moment(0x23dc6db5, owner, city->GetLocation());
-        moment.SetExtraData(other_player, rival);
+        moment.SetExtraData(Simulation::History::other_player, rival);
         HandleMoment(moment);
     }
     const auto* map = game.map;
@@ -192,7 +200,7 @@ void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool tr
     const auto* center = city->GetPlot(*map);
     if (!center) return;
 
-    Id wonder = -1;
+    Simulation::History::Id wonder = -1;
     map->IterateNeighbors(center, 2, [&](const auto* p) { VisitWonder(p, wonder); });
     if (wonder != -1 && !HasMomentWithData(0x4ff93421, 0x536178f1, wonder, owner)) {
         Moment moment(0x4ff93421, owner, city->GetLocation());
@@ -200,18 +208,18 @@ void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool tr
         HandleMoment(moment);
     }
 
-    NotificationTarget nearby;
+    GameCore::Player::ComponentID nearby;
     map->IterateNeighbors(center, 5, [&](const auto* p) { VisitCity(p, owner, nearby); });
     if (nearby.IsValid()) {
         Moment moment(0xf01373a2, owner, city->GetLocation());
-        moment.SetExtraData(other_player, nearby.owner);
+        moment.SetExtraData(Simulation::History::other_player, nearby.owner);
         moment.SetCityName(city->name);
         if (const auto* other = manager.cities.GetCity(nearby.owner, nearby.id))
             moment.SetOtherCityName(other->name);
         HandleMoment(moment);
     }
 
-    Id river = -1;
+    Simulation::History::Id river = -1;
     map->IterateNeighbors(center, 2, [&](const auto* p) { VisitRiver(p, river); });
     if (river != -1 && !HasMoment(0xc76a2ec5, owner)) {
         Moment moment(0xc76a2ec5, owner, city->GetLocation());
@@ -220,7 +228,7 @@ void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool tr
         HandleMoment(moment);
     }
 
-    Id volcano = -1;
+    Simulation::History::Id volcano = -1;
     map->IterateNeighbors(center, 2, [&](const auto* p) { VisitVolcano(p, volcano); });
     if (volcano != -1 && !HasMoment(0x9598d6ba, owner)) {
         Moment moment(0x9598d6ba, owner, city->GetLocation());
@@ -232,8 +240,8 @@ void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool tr
     const auto& builder = manager.cities.terrain.builder;
     const auto& plots = builder.yields.plots;
     const auto& tile = plots.at(center->index);
-    const Id continent = tile.GetContinentType();
-    if (continent != -1 && city_count(manager, owner) >= 2) {
+    const Simulation::History::Id continent = tile.GetContinentType();
+    if (continent != -1 && Simulation::History::city_count(manager, owner) >= 2) {
         const auto& cities = builder.game.players.at(owner).GetList();
         const auto same_continent = [&](const auto& entry) {
             const auto& other = entry.second;
@@ -248,7 +256,7 @@ void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool tr
         }
     }
     // Each pair is checked independently after any earlier moment callbacks.
-    const auto terrain = [&](Id first, Id second, Hash type) {
+    const auto terrain = [&](Simulation::History::Id first, Simulation::History::Id second, Simulation::History::Hash type) {
         if (tile.GetTerrainType() == first || tile.GetTerrainType() == second) {
             Moment moment(type, owner, center->GetLocation());
             HandleMoment(moment);
@@ -258,10 +266,6 @@ void CityBuiltMomentDispatcher::OnSignal(const found_city::Record* city, bool tr
     terrain(12, 13, 0xb28f2afd);
     terrain(9, 10, 0x5f16461e);
 }
-
-} // namespace c6::history
-
-namespace c6::history {
 
 // XP2 pending 0x29ed5d0
 void CityBuiltMomentDispatcher::Destruct() {
@@ -291,10 +295,6 @@ void CityBuiltMomentDispatcher::Construct() {
     ::xp2::unimplemented(0x29ef810);
 }
 
-} // namespace c6::history
-
-namespace c6::history {
-
 // XP2 pending 0x29ed610
 void CityPopulationChangedMomentDispatcher::Destruct() {
     /* XP2 assembly
@@ -322,10 +322,6 @@ void CityPopulationChangedMomentDispatcher::Construct() {
     */
     ::xp2::unimplemented(0x29f01e0);
 }
-
-} // namespace c6::history
-
-namespace c6::history {
 
 // XP2 pending 0x29ed650
 void CityTransferredMomentDispatcher::Destruct() {
@@ -355,10 +351,6 @@ void CityTransferredMomentDispatcher::Construct() {
     ::xp2::unimplemented(0x29f07b0);
 }
 
-} // namespace c6::history
-
-namespace c6::history {
-
 // XP2 pending 0x29ed6f0
 void DisloyalCityKeptMomentDispatcher::Destruct() {
     /* XP2 assembly
@@ -387,4 +379,4 @@ void DisloyalCityKeptMomentDispatcher::Construct() {
     ::xp2::unimplemented(0x29f1510);
 }
 
-} // namespace c6::history
+} // namespace GameCore::Game::History

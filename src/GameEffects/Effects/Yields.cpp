@@ -4,14 +4,14 @@
 #include <cmath>
 #include <stdexcept>
 
-namespace c6::yield_effects {
+namespace Simulation::YieldEffects {
 namespace {
 
 Id negate(Id value) {
     return static_cast<Id>(0u - static_cast<std::uint32_t>(value));
 }
 
-Id build_building(const Record& city, Id type) {
+Id build_building(const GameCore::City::Instance& city, Id type) {
     if (const auto* production = city.queue.effects.buildings) {
         if (production->player) return production->player->GetBuildBuilding(type);
         if (production->build_building) return production->build_building(type);
@@ -21,7 +21,7 @@ Id build_building(const Record& city, Id type) {
     return it == replacements.end() ? type : it->second;
 }
 
-void change_district_buildings(Record& city, Id district, Id yield, Id delta, std::span<const Id> indices) {
+void change_district_buildings(GameCore::City::Instance& city, Id district, Id yield, Id delta, std::span<const Id> indices) {
     const auto* production = city.queue.effects.buildings;
     if (!production) throw std::logic_error("missing building definitions for district yields");
     const auto definitions = production->definitions;
@@ -42,8 +42,12 @@ Id population_q8(float amount) {
 
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23456b0
-bool AdjustBuildingYieldModifier::Initialize(const Arguments& args) {
+bool AdjustBuildingYieldModifier::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     building = args.building;
     yield = args.yield;
@@ -51,19 +55,19 @@ bool AdjustBuildingYieldModifier::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x23457b0
-bool AdjustBuildingYieldModifier::Apply(Record& city) const {
+bool AdjustBuildingYieldModifier::Apply(GameCore::City::Instance& city) const {
     city.yields.value().ChangeYieldModifier(building, yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23457e0
-bool AdjustBuildingYieldModifier::Remove(Record& city) const {
-    city.yields.value().ChangeYieldModifier(building, yield, negate(amount));
+bool AdjustBuildingYieldModifier::Remove(GameCore::City::Instance& city) const {
+    city.yields.value().ChangeYieldModifier(building, yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2348dd0
-bool AdjustCityYieldChange::Initialize(std::span<const Id> types, std::span<const Id> amounts_q8) {
+bool AdjustCityYieldChange::Initialize(std::span<const Simulation::YieldEffects::Id> types, std::span<const Simulation::YieldEffects::Id> amounts_q8) {
     yields.assign(types.begin(), types.end());
     amounts.clear();
     for (const auto value : amounts_q8) amounts.push_back(value >> 8);
@@ -71,59 +75,59 @@ bool AdjustCityYieldChange::Initialize(std::span<const Id> types, std::span<cons
 }
 
 // Linux XP2 RVA 0x2348f30
-bool AdjustCityYieldChange::Apply(Record& city) const {
+bool AdjustCityYieldChange::Apply(GameCore::City::Instance& city) const {
     for (std::size_t i = 0; i < yields.size(); ++i)
         if (i < amounts.size()) city.ChangeYieldChange(yields[i], amounts[i]);
     return true;
 }
 
 // Linux XP2 RVA 0x2348fc0
-bool AdjustCityYieldChange::Remove(Record& city) const {
+bool AdjustCityYieldChange::Remove(GameCore::City::Instance& city) const {
     for (std::size_t i = 0; i < yields.size(); ++i)
-        if (i < amounts.size()) city.ChangeYieldChange(yields[i], negate(amounts[i]));
+        if (i < amounts.size()) city.ChangeYieldChange(yields[i], Simulation::YieldEffects::negate(amounts[i]));
     return true;
 }
 
 // Linux XP2 RVA 0x2349490
-bool AdjustCityYieldModifierFromFaith::Initialize(const Arguments& args) {
+bool AdjustCityYieldModifierFromFaith::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x2349550
-bool AdjustCityYieldModifierFromFaith::Apply(Record& city) const {
+bool AdjustCityYieldModifierFromFaith::Apply(GameCore::City::Instance& city) const {
     city.ChangeYieldModifierFromFaithCity(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2349570
-bool AdjustCityYieldModifierFromFaith::Remove(Record& city) const {
-    city.ChangeYieldModifierFromFaithCity(yield, negate(amount));
+bool AdjustCityYieldModifierFromFaith::Remove(GameCore::City::Instance& city) const {
+    city.ChangeYieldModifierFromFaithCity(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23495b0
-bool AdjustCityYieldPerDistrict::Initialize(const Arguments& args) {
+bool AdjustCityYieldPerDistrict::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x2349670
-bool AdjustCityYieldPerDistrict::Apply(Record& city) const {
+bool AdjustCityYieldPerDistrict::Apply(GameCore::City::Instance& city) const {
     city.ChangeYieldPerDistrict(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2349690
-bool AdjustCityYieldPerDistrict::Remove(Record& city) const {
-    city.ChangeYieldPerDistrict(yield, negate(amount));
+bool AdjustCityYieldPerDistrict::Remove(GameCore::City::Instance& city) const {
+    city.ChangeYieldPerDistrict(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2349860
-bool AdjustCityYieldPerTerrainType::Initialize(const Arguments& args) {
+bool AdjustCityYieldPerTerrainType::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount_q8 = args.amount_q8;
     yield = args.yield;
     terrain = args.terrain;
@@ -131,209 +135,209 @@ bool AdjustCityYieldPerTerrainType::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x2349950
-bool AdjustCityYieldPerTerrainType::Apply(Record& city) const {
+bool AdjustCityYieldPerTerrainType::Apply(GameCore::City::Instance& city) const {
     city.yields.value().AddYieldPerTerrainType(terrain, yield, amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x2349990
-bool AdjustCityYieldPerTerrainType::Remove(Record& city) const {
+bool AdjustCityYieldPerTerrainType::Remove(GameCore::City::Instance& city) const {
     city.yields.value().RemoveYieldPerTerrainType(terrain, yield, amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x234a2c0
-bool AdjustDistrictBaseYieldChange::Initialize(const Arguments& args) {
+bool AdjustDistrictBaseYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x234a380
-bool AdjustDistrictBaseYieldChange::Apply(DistrictYields& district) const {
+bool AdjustDistrictBaseYieldChange::Apply(Simulation::DistrictYields& district) const {
     district.ChangeBaseYieldChange(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a3a0
-bool AdjustDistrictBaseYieldChange::Remove(DistrictYields& district) const {
-    district.ChangeBaseYieldChange(yield, negate(amount));
+bool AdjustDistrictBaseYieldChange::Remove(Simulation::DistrictYields& district) const {
+    district.ChangeBaseYieldChange(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234a680
-bool AdjustDistrictExtraRegionalYield::Initialize(const Arguments& args) {
+bool AdjustDistrictExtraRegionalYield::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x234a740
-bool AdjustDistrictExtraRegionalYield::Apply(DistrictWork& district) const {
+bool AdjustDistrictExtraRegionalYield::Apply(Simulation::DistrictWork& district) const {
     district.ChangeExtraRegionalYield(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a760
-bool AdjustDistrictExtraRegionalYield::Remove(DistrictWork& district) const {
-    district.ChangeExtraRegionalYield(yield, negate(amount));
+bool AdjustDistrictExtraRegionalYield::Remove(Simulation::DistrictWork& district) const {
+    district.ChangeExtraRegionalYield(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234aed0
-bool AdjustDistrictYieldBasedOnAdjacencyBonus::Initialize(const Arguments& args) {
+bool AdjustDistrictYieldBasedOnAdjacencyBonus::Initialize(const Simulation::YieldEffects::Arguments& args) {
     source = args.yield_to_mirror;
     target = args.yield_to_grant;
     return true;
 }
 
 // Linux XP2 RVA 0x234af80
-bool AdjustDistrictYieldBasedOnAdjacencyBonus::Apply(DistrictYields& district) const {
+bool AdjustDistrictYieldBasedOnAdjacencyBonus::Apply(Simulation::DistrictYields& district) const {
     district.AddYieldAdjacencyBonusMirror(source, target);
     return true;
 }
 
 // Linux XP2 RVA 0x234afa0
-bool AdjustDistrictYieldBasedOnAdjacencyBonus::Remove(DistrictYields& district) const {
+bool AdjustDistrictYieldBasedOnAdjacencyBonus::Remove(Simulation::DistrictYields& district) const {
     district.RemoveYieldAdjacencyBonusMirror(source, target);
     return true;
 }
 
 // Linux XP2 RVA 0x234afe0
-bool AdjustDistrictYieldChange::Initialize(const Arguments& args) {
+bool AdjustDistrictYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x234b0a0
-bool AdjustDistrictYieldChange::Apply(DistrictYields& district) const {
+bool AdjustDistrictYieldChange::Apply(Simulation::DistrictYields& district) const {
     district.ChangeYieldChange(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b0c0
-bool AdjustDistrictYieldChange::Remove(DistrictYields& district) const {
-    district.ChangeYieldChange(yield, negate(amount));
+bool AdjustDistrictYieldChange::Remove(Simulation::DistrictYields& district) const {
+    district.ChangeYieldChange(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234b100
-bool AdjustDistrictYieldModifier::Initialize(const Arguments& args) {
+bool AdjustDistrictYieldModifier::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x234b1c0
-bool AdjustDistrictYieldModifier::Apply(DistrictYields& district) const {
+bool AdjustDistrictYieldModifier::Apply(Simulation::DistrictYields& district) const {
     district.ChangeAdjacencyYieldModifier(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b1e0
-bool AdjustDistrictYieldModifier::Remove(DistrictYields& district) const {
-    district.ChangeAdjacencyYieldModifier(yield, negate(amount));
+bool AdjustDistrictYieldModifier::Remove(Simulation::DistrictYields& district) const {
+    district.ChangeAdjacencyYieldModifier(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234c400
-bool AdjustFollowerYieldModifier::Initialize(const Arguments& args) {
+bool AdjustFollowerYieldModifier::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x234c4c0
-bool AdjustFollowerYieldModifier::Apply(Record& city) const {
+bool AdjustFollowerYieldModifier::Apply(GameCore::City::Instance& city) const {
     city.ChangeFollowerYieldModifier(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c4e0
-bool AdjustFollowerYieldModifier::Remove(Record& city) const {
-    city.ChangeFollowerYieldModifier(yield, negate(amount));
+bool AdjustFollowerYieldModifier::Remove(GameCore::City::Instance& city) const {
+    city.ChangeFollowerYieldModifier(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2352540
-bool AdjustPlayerYieldChange::Initialize(const Arguments& args) {
+bool AdjustPlayerYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x2352600
-bool AdjustPlayerYieldChange::Apply(initialization::Player& player, const plot_yield::YieldTypes& types) const {
+bool AdjustPlayerYieldChange::Apply(GameCore::Player::Instance& player, const Simulation::PlotYield::YieldTypes& types) const {
     player.ChangeYieldRate(yield, amount, types);
     return true;
 }
 
 // Linux XP2 RVA 0x2352620
-bool AdjustPlayerYieldChange::Remove(initialization::Player& player, const plot_yield::YieldTypes& types) const {
-    player.ChangeYieldRate(yield, negate(amount), types);
+bool AdjustPlayerYieldChange::Remove(GameCore::Player::Instance& player, const Simulation::PlotYield::YieldTypes& types) const {
+    player.ChangeYieldRate(yield, Simulation::YieldEffects::negate(amount), types);
     return true;
 }
 
 // Linux XP2 RVA 0x2353dc0
-bool AdjustResourceYieldByCount::Initialize(const Arguments& args) {
+bool AdjustResourceYieldByCount::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x2353e80
-bool AdjustResourceYieldByCount::Apply(Record& city) const {
+bool AdjustResourceYieldByCount::Apply(GameCore::City::Instance& city) const {
     city.resources.ChangeResourceYieldByCount(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2353ea0
-bool AdjustResourceYieldByCount::Remove(Record& city) const {
-    city.resources.ChangeResourceYieldByCount(yield, negate(amount));
+bool AdjustResourceYieldByCount::Remove(GameCore::City::Instance& city) const {
+    city.resources.ChangeResourceYieldByCount(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x235ccb0
-bool AdjustWonderYieldChange::Initialize(const Arguments& args) {
+bool AdjustWonderYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x235cd70
-bool AdjustWonderYieldChange::Apply(Record& city) const {
+bool AdjustWonderYieldChange::Apply(GameCore::City::Instance& city) const {
     city.yields.value().ChangeWonderYieldChange(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235cd90
-bool AdjustWonderYieldChange::Remove(Record& city) const {
-    city.yields.value().ChangeWonderYieldChange(yield, negate(amount));
+bool AdjustWonderYieldChange::Remove(GameCore::City::Instance& city) const {
+    city.yields.value().ChangeWonderYieldChange(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x235cdd0
-bool AdjustYieldByNumberOfResources::Initialize(const Arguments& args) {
+bool AdjustYieldByNumberOfResources::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x235ce90
-bool AdjustYieldByNumberOfResources::Apply(Record& city) const {
+bool AdjustYieldByNumberOfResources::Apply(GameCore::City::Instance& city) const {
     city.resources.ChangeYieldByNumberOfResources(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235ceb0
-bool AdjustYieldByNumberOfResources::Remove(Record& city) const {
-    city.resources.ChangeYieldByNumberOfResources(yield, negate(amount));
+bool AdjustYieldByNumberOfResources::Remove(GameCore::City::Instance& city) const {
+    city.resources.ChangeYieldByNumberOfResources(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x235e9f0
-bool CityAdjustBuildingFeatureYieldChange::Initialize(const Arguments& args) {
+bool CityAdjustBuildingFeatureYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
     feature = args.feature;
     yield = args.yield;
     amount = args.amount_q8 >> 8;
@@ -341,19 +345,19 @@ bool CityAdjustBuildingFeatureYieldChange::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x235eae0
-bool CityAdjustBuildingFeatureYieldChange::Apply(Record& city) const {
+bool CityAdjustBuildingFeatureYieldChange::Apply(GameCore::City::Instance& city) const {
     city.yields.value().ChangeYieldChangeFromFeature(feature, yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235eb10
-bool CityAdjustBuildingFeatureYieldChange::Remove(Record& city) const {
-    city.yields.value().ChangeYieldChangeFromFeature(feature, yield, negate(amount));
+bool CityAdjustBuildingFeatureYieldChange::Remove(GameCore::City::Instance& city) const {
+    city.yields.value().ChangeYieldChangeFromFeature(feature, yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a2030
-bool AdjustBuildingYieldChange::Initialize(const Arguments& args) {
+bool AdjustBuildingYieldChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     building = args.building;
     yield = args.yield;
@@ -362,8 +366,8 @@ bool AdjustBuildingYieldChange::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x23a2150
-bool AdjustBuildingYieldChange::Apply(Record& city) {
-    building = build_building(city, building);
+bool AdjustBuildingYieldChange::Apply(GameCore::City::Instance& city) {
+    building = Simulation::YieldEffects::build_building(city, building);
     if (building != -1) {
         auto& rates = city.yields.value();
         if (city_states_only) rates.ChangeYieldChangeCityStates(building, yield, amount);
@@ -373,18 +377,18 @@ bool AdjustBuildingYieldChange::Apply(Record& city) {
 }
 
 // Linux XP2 RVA 0x23a21c0
-bool AdjustBuildingYieldChange::Remove(Record& city) {
-    building = build_building(city, building);
+bool AdjustBuildingYieldChange::Remove(GameCore::City::Instance& city) {
+    building = Simulation::YieldEffects::build_building(city, building);
     if (building != -1) {
         auto& rates = city.yields.value();
-        if (city_states_only) rates.ChangeYieldChangeCityStates(building, yield, negate(amount));
-        else rates.ChangeYieldChange(building, yield, negate(amount));
+        if (city_states_only) rates.ChangeYieldChangeCityStates(building, yield, Simulation::YieldEffects::negate(amount));
+        else rates.ChangeYieldChange(building, yield, Simulation::YieldEffects::negate(amount));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23a2250
-bool AdjustBuildingYieldModifiersForDistrict::Initialize(const Arguments& args) {
+bool AdjustBuildingYieldModifiersForDistrict::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     district = args.district;
     yield = args.yield;
@@ -392,27 +396,27 @@ bool AdjustBuildingYieldModifiersForDistrict::Initialize(const Arguments& args) 
 }
 
 // Linux XP2 RVA 0x23a2350
-bool AdjustBuildingYieldModifiersForDistrict::Apply(Record& city, std::span<const Id> indices) const {
-    change_district_buildings(city, district, yield, amount, indices);
+bool AdjustBuildingYieldModifiersForDistrict::Apply(GameCore::City::Instance& city, std::span<const Simulation::YieldEffects::Id> indices) const {
+    Simulation::YieldEffects::change_district_buildings(city, district, yield, amount, indices);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2400
-bool AdjustBuildingYieldModifiersForDistrict::Remove(Record& city, std::span<const Id> indices) const {
-    change_district_buildings(city, district, yield, negate(amount), indices);
+bool AdjustBuildingYieldModifiersForDistrict::Remove(GameCore::City::Instance& city, std::span<const Simulation::YieldEffects::Id> indices) const {
+    Simulation::YieldEffects::change_district_buildings(city, district, yield, Simulation::YieldEffects::negate(amount), indices);
     return true;
 }
 
 // Linux XP2 RVA 0x23a25c0
-bool AdjustCityAllYieldsChange::Initialize(const Arguments& args) {
+bool AdjustCityAllYieldsChange::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a2640
-bool AdjustCityAllYieldsChange::Apply(Record& city, std::span<const Id> indices) const {
+bool AdjustCityAllYieldsChange::Apply(GameCore::City::Instance& city, std::span<const Simulation::YieldEffects::Id> indices) const {
     const auto count = indices.empty() ? std::ssize(city.yields.value().rules.defs.yields) : std::ssize(indices);
-    for (Id i = 0; i < count; ++i) {
+    for (Simulation::YieldEffects::Id i = 0; i < count; ++i) {
         const auto yield = indices.empty() ? i : indices[i];
         if (yield != -1) city.ChangeYieldChange(yield, amount);
     }
@@ -420,54 +424,54 @@ bool AdjustCityAllYieldsChange::Apply(Record& city, std::span<const Id> indices)
 }
 
 // Linux XP2 RVA 0x23a26c0
-bool AdjustCityAllYieldsChange::Remove(Record& city, std::span<const Id> indices) const {
+bool AdjustCityAllYieldsChange::Remove(GameCore::City::Instance& city, std::span<const Simulation::YieldEffects::Id> indices) const {
     const auto count = indices.empty() ? std::ssize(city.yields.value().rules.defs.yields) : std::ssize(indices);
-    for (Id i = 0; i < count; ++i) {
+    for (Simulation::YieldEffects::Id i = 0; i < count; ++i) {
         const auto yield = indices.empty() ? i : indices[i];
-        if (yield != -1) city.ChangeYieldChange(yield, negate(amount));
+        if (yield != -1) city.ChangeYieldChange(yield, Simulation::YieldEffects::negate(amount));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23a2830
-bool AdjustCityAllowedIncomingRegionalStacking::Initialize(const Arguments& args) {
+bool AdjustCityAllowedIncomingRegionalStacking::Initialize(const Simulation::YieldEffects::Arguments& args) {
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x23a28a0
-bool AdjustCityAllowedIncomingRegionalStacking::Apply(Record& city) const {
+bool AdjustCityAllowedIncomingRegionalStacking::Apply(GameCore::City::Instance& city) const {
     city.ChangeAllowIncomingRegionalStackingCount(yield, 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23a28c0
-bool AdjustCityAllowedIncomingRegionalStacking::Remove(Record& city) const {
+bool AdjustCityAllowedIncomingRegionalStacking::Remove(GameCore::City::Instance& city) const {
     city.ChangeAllowIncomingRegionalStackingCount(yield, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23a4050
-bool AdjustCityYieldPerPopulation::Initialize(const Arguments& args) {
+bool AdjustCityYieldPerPopulation::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = static_cast<float>(args.amount_q8) / 256.0f;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x23a4110
-bool AdjustCityYieldPerPopulation::Apply(Record& city) const {
-    city.ChangeExtraYieldPerPopulation(yield, population_q8(amount));
+bool AdjustCityYieldPerPopulation::Apply(GameCore::City::Instance& city) const {
+    city.ChangeExtraYieldPerPopulation(yield, Simulation::YieldEffects::population_q8(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a4150
-bool AdjustCityYieldPerPopulation::Remove(Record& city) const {
-    city.ChangeExtraYieldPerPopulation(yield, population_q8(-amount));
+bool AdjustCityYieldPerPopulation::Remove(GameCore::City::Instance& city) const {
+    city.ChangeExtraYieldPerPopulation(yield, Simulation::YieldEffects::population_q8(-amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a4c40
-bool AdjustDistrictYieldBasedOnAppeal::Initialize(const Arguments& args) {
+bool AdjustDistrictYieldBasedOnAppeal::Initialize(const Simulation::YieldEffects::Arguments& args) {
     description = args.description;
     yield = args.yield;
     minimum = args.required_appeal_q8 >> 8;
@@ -478,60 +482,56 @@ bool AdjustDistrictYieldBasedOnAppeal::Initialize(const Arguments& args) {
 }
 
 // Linux XP2 RVA 0x23a4e70
-bool AdjustDistrictYieldBasedOnAppeal::Apply(plot_yield::CityState& city) const {
+bool AdjustDistrictYieldBasedOnAppeal::Apply(Simulation::PlotYield::CityState& city) const {
     if (district != -1 && minimum >= 0)
         city.AddDynamicAdjacencyBonus(district, -1, -1, false, minimum, false, yield, tiles, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a4f20
-bool AdjustDistrictYieldBasedOnAppeal::Remove(plot_yield::CityState& city) const {
+bool AdjustDistrictYieldBasedOnAppeal::Remove(Simulation::PlotYield::CityState& city) const {
     if (district != -1 && minimum >= 0)
         city.RemoveDynamicAdjacencyBonus(district, -1, -1, false, minimum, false, yield);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf5f0
-bool AdjustCityYieldFromPoweredBuilding::Initialize(const Arguments& args) {
+bool AdjustCityYieldFromPoweredBuilding::Initialize(const Simulation::YieldEffects::Arguments& args) {
     yield = args.yield;
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23cf6b0
-bool AdjustCityYieldFromPoweredBuilding::Apply(Record& city) const {
+bool AdjustCityYieldFromPoweredBuilding::Apply(GameCore::City::Instance& city) const {
     city.ChangeYieldChangesBonusWithPowerModifier(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf6d0
-bool AdjustCityYieldFromPoweredBuilding::Remove(Record& city) const {
-    city.ChangeYieldChangesBonusWithPowerModifier(yield, negate(amount));
+bool AdjustCityYieldFromPoweredBuilding::Remove(GameCore::City::Instance& city) const {
+    city.ChangeYieldChangesBonusWithPowerModifier(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf830
-bool AdjustCityYieldPerTerrainClassCities::Initialize(const Arguments& args) {
+bool AdjustCityYieldPerTerrainClassCities::Initialize(const Simulation::YieldEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x23cf8f0
-bool AdjustCityYieldPerTerrainClassCities::Apply(Record& city) const {
+bool AdjustCityYieldPerTerrainClassCities::Apply(GameCore::City::Instance& city) const {
     city.ChangeYieldPerTerrainClassCities(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf910
-bool AdjustCityYieldPerTerrainClassCities::Remove(Record& city) const {
-    city.ChangeYieldPerTerrainClassCities(yield, negate(amount));
+bool AdjustCityYieldPerTerrainClassCities::Remove(GameCore::City::Instance& city) const {
+    city.ChangeYieldPerTerrainClassCities(yield, Simulation::YieldEffects::negate(amount));
     return true;
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x23a2010
 const char* AdjustBuildingYieldChange::GetTypeName() { return "EFFECT_ADJUST_BUILDING_YIELD_CHANGE"; }
@@ -554,10 +554,6 @@ void AdjustBuildingYieldChange::Construct() {
     ::xp2::unimplemented(0x2575c70);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x2345690
 const char* AdjustBuildingYieldModifier::GetTypeName() { return "EFFECT_ADJUST_BUILDING_YIELD_MODIFIER"; }
 
@@ -578,10 +574,6 @@ void AdjustBuildingYieldModifier::Construct() {
     */
     ::xp2::unimplemented(0x246f6e0);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x23a2230
 const char* AdjustBuildingYieldModifiersForDistrict::GetTypeName() { return "EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT"; }
@@ -604,10 +596,6 @@ void AdjustBuildingYieldModifiersForDistrict::Construct() {
     ::xp2::unimplemented(0x25761d0);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x23a25a0
 const char* AdjustCityAllYieldsChange::GetTypeName() { return "EFFECT_ADJUST_CITY_ALL_YIELDS_CHANGE"; }
 
@@ -629,10 +617,6 @@ void AdjustCityAllYieldsChange::Construct() {
     ::xp2::unimplemented(0x2576c90);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x23a2810
 const char* AdjustCityAllowedIncomingRegionalStacking::GetTypeName() { return "EFFECT_ADJUST_CITY_ALLOWED_INCOMING_REGIONAL_STACKING"; }
 
@@ -653,10 +637,6 @@ void AdjustCityAllowedIncomingRegionalStacking::Construct() {
     */
     ::xp2::unimplemented(0x2577750);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x2348db0
 const char* AdjustCityYieldChange::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_CHANGE"; }
@@ -697,10 +677,6 @@ void AdjustCityYieldChange::Construct() {
     ::xp2::unimplemented(0x247d130);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x23cf5d0
 const char* AdjustCityYieldFromPoweredBuilding::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_FROM_POWERED_BUILDING"; }
 
@@ -721,10 +697,6 @@ void AdjustCityYieldFromPoweredBuilding::Construct() {
     */
     ::xp2::unimplemented(0x25ee520);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x2349470
 const char* AdjustCityYieldModifierFromFaith::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_MODIFIER_FROM_FAITH"; }
@@ -747,10 +719,6 @@ void AdjustCityYieldModifierFromFaith::Construct() {
     ::xp2::unimplemented(0x247e230);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x2349590
 const char* AdjustCityYieldPerDistrict::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_DISTRICT"; }
 
@@ -771,10 +739,6 @@ void AdjustCityYieldPerDistrict::Construct() {
     */
     ::xp2::unimplemented(0x247e790);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x23a4030
 const char* AdjustCityYieldPerPopulation::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_POPULATION"; }
@@ -797,10 +761,6 @@ void AdjustCityYieldPerPopulation::Construct() {
     ::xp2::unimplemented(0x257f8d0);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x23cf810
 const char* AdjustCityYieldPerTerrainClassCities::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES"; }
 
@@ -821,10 +781,6 @@ void AdjustCityYieldPerTerrainClassCities::Construct() {
     */
     ::xp2::unimplemented(0x25eefe0);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x2349840
 const char* AdjustCityYieldPerTerrainType::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_TYPE"; }
@@ -849,10 +805,6 @@ void AdjustCityYieldPerTerrainType::Construct() {
     ::xp2::unimplemented(0x247f2d0);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x234a2a0
 const char* AdjustDistrictBaseYieldChange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE"; }
 
@@ -873,10 +825,6 @@ void AdjustDistrictBaseYieldChange::Construct() {
     */
     ::xp2::unimplemented(0x2481910);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x234a660
 const char* AdjustDistrictExtraRegionalYield::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_YIELD"; }
@@ -899,10 +847,6 @@ void AdjustDistrictExtraRegionalYield::Construct() {
     ::xp2::unimplemented(0x2482e90);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x234aeb0
 const char* AdjustDistrictYieldBasedOnAdjacencyBonus::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_ADJACENCY_BONUS"; }
 
@@ -923,10 +867,6 @@ void AdjustDistrictYieldBasedOnAdjacencyBonus::Construct() {
     */
     ::xp2::unimplemented(0x2485430);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x23a4c20
 const char* AdjustDistrictYieldBasedOnAppeal::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_APPEAL"; }
@@ -960,10 +900,6 @@ void AdjustDistrictYieldBasedOnAppeal::Construct() {
     ::xp2::unimplemented(0x2582490);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x234afc0
 const char* AdjustDistrictYieldChange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_YIELD_CHANGE"; }
 
@@ -984,10 +920,6 @@ void AdjustDistrictYieldChange::Construct() {
     */
     ::xp2::unimplemented(0x2485990);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x234b0e0
 const char* AdjustDistrictYieldModifier::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_YIELD_MODIFIER"; }
@@ -1010,10 +942,6 @@ void AdjustDistrictYieldModifier::Construct() {
     ::xp2::unimplemented(0x2485ef0);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x234c3e0
 const char* AdjustFollowerYieldModifier::GetTypeName() { return "EFFECT_ADJUST_FOLLOWER_YIELD_MODIFIER"; }
 
@@ -1034,10 +962,6 @@ void AdjustFollowerYieldModifier::Construct() {
     */
     ::xp2::unimplemented(0x248a500);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x2352520
 const char* AdjustPlayerYieldChange::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_CHANGE"; }
@@ -1060,10 +984,6 @@ void AdjustPlayerYieldChange::Construct() {
     ::xp2::unimplemented(0x24a4b50);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x2353da0
 const char* AdjustResourceYieldByCount::GetTypeName() { return "EFFECT_ADJUST_RESOURCE_YIELD_BY_COUNT"; }
 
@@ -1084,10 +1004,6 @@ void AdjustResourceYieldByCount::Construct() {
     */
     ::xp2::unimplemented(0x24aa9c0);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x235cc90
 const char* AdjustWonderYieldChange::GetTypeName() { return "EFFECT_ADJUST_WONDER_YIELD_CHANGE"; }
@@ -1110,10 +1026,6 @@ void AdjustWonderYieldChange::Construct() {
     ::xp2::unimplemented(0x24ce120);
 }
 
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
-
 // Linux XP2 RVA 0x235cdb0
 const char* AdjustYieldByNumberOfResources::GetTypeName() { return "EFFECT_ADJUST_YIELD_BY_NUMBER_OF_RESOURCES"; }
 
@@ -1134,10 +1046,6 @@ void AdjustYieldByNumberOfResources::Construct() {
     */
     ::xp2::unimplemented(0x24ce680);
 }
-
-} // namespace c6::yield_effects
-
-namespace c6::yield_effects {
 
 // Linux XP2 RVA 0x235e940
 const char* CityAdjustBuildingFeatureYieldChange::GetTypeName() { return "EFFECT_ADJUST_BUILDING_FEATURE_YIELD_CHANGE"; }
@@ -1172,4 +1080,4 @@ void CityAdjustBuildingFeatureYieldChange::Construct() {
     ::xp2::unimplemented(0x24d1a50);
 }
 
-} // namespace c6::yield_effects
+} // namespace GameEffects::Effects

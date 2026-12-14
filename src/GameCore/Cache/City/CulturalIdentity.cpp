@@ -9,13 +9,13 @@ CulturalIdentity::CulturalIdentity(GameCore::Cache::City::Instance * pkParent) :
 
 // Linux XP2 RVA 0x27121c0
 void CulturalIdentity::Initialize(const GameCore::City::CulturalIdentity * pkCulturalIdentity, bool,
-    const c6::identity::Context& world) {
+    const Simulation::Identity::Context& world) {
     Fill(pkCulturalIdentity, m_kValues, world);
 }
 
 // Linux XP2 RVA 0x27121d0
 void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalIdentity, GameCore::Cache::City::CulturalIdentity::Values & kValues,
-    const c6::identity::Context& world) {
+    const Simulation::Identity::Context& world) {
     const auto& local = *pkCulturalIdentity;
     auto& v = kValues;
     v.m_xLoyalty.raw = local.GetLoyalty();
@@ -32,20 +32,20 @@ void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalI
         return GameCore::Player::CityID(PlayerTypes(id.GetOwner()), id.GetID());
     };
     v.m_aCityIdentityPressures.clear();
-    std::vector<c6::identity::CityIdentityPressure> cities;
-    const c6::identity::PressureQuery query{world, local.owner, local.location, local.liberator};
+    std::vector<GameCore::City::CityIdentityPressure> cities;
+    const Simulation::Identity::PressureQuery query{world, local.owner, local.location, local.liberator};
     v.m_xLoyaltyPerTurnFromIdentityPressureRatio.raw = query.GetLoyaltyPerTurnFromIdentityPressureRatio(&cities);
     for (const auto& row : cities) {
         v.m_aCityIdentityPressures.push_back({cityID(row.source), {row.GetIdentityPressureTotal()},
             {row.ownership_q8}, {row.population_q8}, {row.age_q8}, {row.modifiers_q8}});
     }
     v.m_aGovernorIdentityPressures.clear();
-    c6::identity::Nearby governors;
+    Simulation::Identity::Nearby governors;
     local.GetIdentityPerTurnFromNearbyGovernors(world, -1, &governors);
     for (const auto& row : governors)
         v.m_aGovernorIdentityPressures.push_back({cityID(row.source), PlayerTypes(row.player), {row.amount_q8}});
     v.m_aGreatWorkIdentityPressures.clear();
-    c6::identity::Nearby works;
+    Simulation::Identity::Nearby works;
     local.GetIdentityPerTurnFromNearbyGreatWorks(world, -1, &works);
     for (const auto& row : works)
         v.m_aGreatWorkIdentityPressures.push_back({cityID(row.source), PlayerTypes(row.player), {row.amount_q8}});
@@ -69,19 +69,19 @@ void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalI
     v.m_eConversionOutcome = local.GetConversionOutcome();
     v.m_iTurnsToConversion = local.GetTurnsToConversion();
     v.m_bAlwaysFullyLoyal = local.IsAlwaysFullyLoyal(world);
-    v.m_eLoyaltyLevel = LoyaltyLevels(c6::CityGrowth::GetLoyaltyLevel(local.GetLoyalty()));
+    v.m_eLoyaltyLevel = LoyaltyLevels(GameCore::City::Growth::GetLoyaltyLevel(local.GetLoyalty()));
 }
 
 // Linux XP2 RVA 0x2712940
 void CulturalIdentity::Update(const GameCore::City::CulturalIdentity * pkCulturalIdentity, bool, bool bSyncCheck,
-    const c6::identity::Context& world) {
+    const Simulation::Identity::Context& world) {
     if (bSyncCheck) Check(pkCulturalIdentity, m_kValues, world);
     Fill(pkCulturalIdentity, m_kValues, world);
 }
 
 // Linux XP2 RVA 0x2712970
 void CulturalIdentity::Check(const GameCore::City::CulturalIdentity * pkCulturalIdentity, const GameCore::Cache::City::CulturalIdentity::Values &,
-    const c6::identity::Context& world) {
+    const Simulation::Identity::Context& world) {
     Values scratch;
     Fill(pkCulturalIdentity, scratch, world);
 }
@@ -98,17 +98,17 @@ GameCore::Cache::City::Instance * CulturalIdentity::GetCity() const {
 }
 
 // Linux XP2 RVA 0x27129f0
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedCities() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedCities() const {
     return {};
 }
 
 // Linux XP2 RVA 0x2712a00
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignCities() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignCities() const {
     return {};
 }
 
 // Linux XP2 RVA 0x2712a10
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGovernors() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGovernors() const {
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGovernorIdentityPressures)
         if (row.eGovernorOwner == GetCity()->GetOwner()) total += row.xIdentityPressureFromGovernor.raw;
@@ -116,7 +116,7 @@ c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGovernors(
 }
 
 // Linux XP2 RVA 0x2712a90
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGovernors() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGovernors() const {
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGovernorIdentityPressures)
         if (row.eGovernorOwner != GetCity()->GetOwner()) total += row.xIdentityPressureFromGovernor.raw;
@@ -124,7 +124,7 @@ c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGovernor
 }
 
 // Linux XP2 RVA 0x2712b10
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGreatWorks() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGreatWorks() const {
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGreatWorkIdentityPressures)
         if (row.eGreatWorkOwner != GetCity()->GetOwner()) total += row.xIdentityPressureFromGreatWork.raw;
@@ -132,7 +132,7 @@ c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyForeignGreatWor
 }
 
 // Linux XP2 RVA 0x2712b90
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGreatWorks() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGreatWorks() const {
     unsigned total = 0;
     for (const auto& row : m_kValues.m_aGreatWorkIdentityPressures)
         if (row.eGreatWorkOwner == GetCity()->GetOwner()) total += row.xIdentityPressureFromGreatWork.raw;
@@ -165,77 +165,77 @@ const GameCore::IdentityConversionOutcome CulturalIdentity::GetConversionOutcome
 }
 
 // Linux XP2 RVA 0x2779570
-c6::FixedPointT<8> CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio() const {
+FixedPointT<8> CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio() const {
     return m_kValues.m_xLoyaltyPerTurnFromIdentityPressureRatio;
 }
 
 // Linux XP2 RVA 0x2779590
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromGovernor() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromGovernor() const {
     return m_kValues.m_xIdentityPerTurnFromGovernor;
 }
 
 // Linux XP2 RVA 0x27795b0
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOwnership() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOwnership() const {
     return m_kValues.m_xIdentityPerTurnFromOwnership;
 }
 
 // Linux XP2 RVA 0x27795d0
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOccupation() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOccupation() const {
     return m_kValues.m_xIdentityPerTurnFromOccupation;
 }
 
 // Linux XP2 RVA 0x27795f0
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromMartialLaw() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromMartialLaw() const {
     return m_kValues.m_xIdentityPerTurnFromMartialLaw;
 }
 
 // Linux XP2 RVA 0x2779610
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromHappiness() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromHappiness() const {
     return m_kValues.m_xIdentityPerTurnFromHappiness;
 }
 
 // Linux XP2 RVA 0x2779630
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromReligion() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromReligion() const {
     return m_kValues.m_xIdentityPerTurnFromReligion;
 }
 
 // Linux XP2 RVA 0x2779650
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromStarvation() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromStarvation() const {
     return m_kValues.m_xIdentityPerTurnFromStarvation;
 }
 
 // Linux XP2 RVA 0x2779670
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromTradeRoutes() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromTradeRoutes() const {
     return m_kValues.m_xIdentityPerTurnFromTradeRoutes;
 }
 
 // Linux XP2 RVA 0x2779690
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromInfluenceTokens() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromInfluenceTokens() const {
     return m_kValues.m_xIdentityPerTurnFromInfluenceTokens;
 }
 
 // Linux XP2 RVA 0x27796b0
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromModifiers() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromModifiers() const {
     return m_kValues.m_xIdentityPerTurnFromModifiers;
 }
 
 // Linux XP2 RVA 0x27796e0
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOriginalOwnership() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOriginalOwnership() const {
     return m_kValues.m_xIdentityPerTurnFromOriginalOwnership;
 }
 
 // Linux XP2 RVA 0x2779700
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOwnershipBeforeOccupation() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromOwnershipBeforeOccupation() const {
     return m_kValues.m_xIdentityPerTurnFromOwnershipBeforeOccupation;
 }
 
 // Linux XP2 RVA 0x2779720
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromFreeCities() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromFreeCities() const {
     return m_kValues.m_xIdentityPerTurnFromFreeCities;
 }
 
 // Linux XP2 RVA 0x2779740
-c6::FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromCityStates() const {
+FixedPointT<8> CulturalIdentity::GetIdentityPerTurnFromCityStates() const {
     return m_kValues.m_xIdentityPerTurnFromCityStates;
 }
 
@@ -245,17 +245,17 @@ bool CulturalIdentity::IsAlwaysFullyLoyal() const {
 }
 
 // Linux XP2 RVA 0x2779850
-c6::FixedPointT<8> CulturalIdentity::GetMaxLoyalty() const {
+FixedPointT<8> CulturalIdentity::GetMaxLoyalty() const {
     return m_kValues.m_xMaxLoyalty;
 }
 
 // Linux XP2 RVA 0x27798f0
-c6::FixedPointT<8> CulturalIdentity::GetLoyalty() const {
+FixedPointT<8> CulturalIdentity::GetLoyalty() const {
     return m_kValues.m_xLoyalty;
 }
 
 // Linux XP2 RVA 0x2779930
-c6::FixedPointT<8> CulturalIdentity::GetLoyaltyPerTurn() const {
+FixedPointT<8> CulturalIdentity::GetLoyaltyPerTurn() const {
     return m_kValues.m_xLoyaltyPerTurn;
 }
 

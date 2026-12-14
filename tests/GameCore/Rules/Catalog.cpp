@@ -14,18 +14,18 @@ void compare_catalog(const char* path);
 int main(int argc, char** argv) {
     if (argc > 2) return 2;
     std::ios::sync_with_stdio(false);
-    constexpr c6::Economic standard{100};
-    const c6::congress::Rules rules;
-    c6::congress::Resolution ballot;
-    const c6::ProductionCosts costs{.tech_percent = 0, .civic_percent = 0, .game_escalation = 1000};
+    constexpr Simulation::Economic standard{100};
+    const Simulation::Congress::Rules rules;
+    GameCore::Congress::Resolution ballot;
+    const Simulation::ProductionCosts costs{.tech_percent = 0, .civic_percent = 0, .game_escalation = 1000};
     std::int32_t kind, a, b, c;
     while (std::cin >> kind >> a >> b >> c) {
         switch (kind) {
         case 1:
-            std::cout << c6::GetTurnMonthForGame(a) << ' ' << c6::GetTurnYearForGame(a) << '\n';
+            std::cout << Simulation::GetTurnMonthForGame(a) << ' ' << Simulation::GetTurnYearForGame(a) << '\n';
             break;
         case 2:
-            std::cout << c6::GetTurnFromDate(a, b) << '\n';
+            std::cout << Simulation::GetTurnFromDate(a, b) << '\n';
             break;
         case 3: {
             const auto level = standard.GetHappinessFromSurplusAmenities(c);
@@ -36,8 +36,8 @@ int main(int argc, char** argv) {
             break;
         }
         case 4:
-            std::cout << c6::Utilities::ComputeTurnsLeft(a, b, c) << ' '
-                      << c6::Utilities::ComputePercentComplete(a, b) << '\n';
+            std::cout << GameCore::Utilities::ComputeTurnsLeft(a, b, c) << ' '
+                      << GameCore::Utilities::ComputePercentComplete(a, b) << '\n';
             break;
         case 5:
             std::cout << rules.GetFavorCostOfVotes(a) << ' ' << rules.GetMaxVoteswithFavor(b) << '\n';
@@ -55,19 +55,19 @@ int main(int argc, char** argv) {
             break;
         }
         case 7:
-            std::cout << c6::combat::GetStrengthReductionForDamage(a, b, c) << '\n';
+            std::cout << Simulation::Combat::GetStrengthReductionForDamage(a, b, c) << '\n';
             break;
         case 8: {
-            const c6::combat::Strength unit{a, b}, opponent{c, 0};
-            std::cout << c6::combat::CalculateUnitVsUnitDamage(unit, opponent) << ' '
-                      << c6::combat::CalculateUnitVsUnitDamage(opponent, unit) << '\n';
+            const Simulation::Combat::Strength unit{a, b}, opponent{c, 0};
+            std::cout << Simulation::Combat::CalculateUnitVsUnitDamage(unit, opponent) << ' '
+                      << Simulation::Combat::CalculateUnitVsUnitDamage(opponent, unit) << '\n';
             break;
         }
         case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: {
             const auto production = costs.ComputeCostEscalation(kind - 10, a, b, c);
-            const auto purchase = c6::CityPurchase::CalculatePurchaseCostFromProductionCost;
-            std::cout << production << ' ' << purchase(production, c6::PurchaseYield::gold)
-                      << ' ' << purchase(production, c6::PurchaseYield::faith) << '\n';
+            const auto purchase = Simulation::CityPurchase::CalculatePurchaseCostFromProductionCost;
+            std::cout << production << ' ' << purchase(production, Simulation::PurchaseYield::gold)
+                      << ' ' << purchase(production, Simulation::PurchaseYield::faith) << '\n';
             break;
         }
         default:

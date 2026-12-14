@@ -13,7 +13,7 @@
 #include <string>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 using Yield = PurchaseYield;
 using Kind = ProductionKind;
 
@@ -22,58 +22,58 @@ void Check(bool passed, const char* message) {
 }
 
 constexpr ProductionItem unit{Kind::unit, 0}, building{Kind::building, 0}, district{Kind::district, 0};
-const PurchaseRequest gold_unit{BuildQueueNode{unit}, Yield::gold};
-const PurchaseRequest faith_unit{BuildQueueNode{unit, 1}, Yield::faith};
-const PurchaseRequest gold_building{BuildQueueNode{building}, Yield::gold};
-const PurchaseRequest faith_building{BuildQueueNode{building}, Yield::faith};
-const PurchaseRequest gold_district{BuildQueueNode{district, 0, 8}, Yield::gold};
-const PurchaseRequest faith_district{BuildQueueNode{district}, Yield::faith};
+const PurchaseRequest gold_unit{GameCore::City::BuildQueueNode{unit}, Yield::gold};
+const PurchaseRequest faith_unit{GameCore::City::BuildQueueNode{unit, 1}, Yield::faith};
+const PurchaseRequest gold_building{GameCore::City::BuildQueueNode{building}, Yield::gold};
+const PurchaseRequest faith_building{GameCore::City::BuildQueueNode{building}, Yield::faith};
+const PurchaseRequest gold_district{GameCore::City::BuildQueueNode{district, 0, 8}, Yield::gold};
+const PurchaseRequest faith_district{GameCore::City::BuildQueueNode{district}, Yield::faith};
 
-struct Signals final : religion::FaithEffects {
+struct Signals final : Simulation::Religion::FaithEffects {
     std::string events;
     bool CanTrain(std::uint32_t, int) override { throw std::logic_error("unexpected faith scan"); }
     bool CanConstruct(std::uint32_t, int) override { throw std::logic_error("unexpected faith scan"); }
-    int PurchaseCost(std::uint32_t, religion::FaithItem, int, int) override {
+    int PurchaseCost(std::uint32_t, Simulation::Religion::FaithItem, int, int) override {
         throw std::logic_error("city must compute quote");
     }
-    void NotifyPurchase(int, religion::FaithItem, int) override { events += 'N'; }
-    void Notify(int, religion::FaithNotice) override { events += 'n'; }
+    void NotifyPurchase(int, Simulation::Religion::FaithItem, int) override { events += 'N'; }
+    void Notify(int, Simulation::Religion::FaithNotice) override { events += 'n'; }
     void PurchaseSignal(int, int, int) override { events += 'P'; }
     void BalanceSignal(int, int) override { events += 'F'; }
-    void Report(int, religion::FaithReport report) override {
-        Check(report == religion::FaithReport::balance, "faith report type");
+    void Report(int, Simulation::Religion::FaithReport report) override {
+        Check(report == Simulation::Religion::FaithReport::balance, "faith report type");
         events += 'f';
     }
 };
 
 struct Fixture {
     City city{4, 13};
-    CityBuildQueue queue;
-    Treasury treasury{0};
-    religion::PlayerReligion owner{0};
-    world::Religion world;
-    religion::FaithCity cities[1]{{17}};
-    religion::FaithInputs faith{.world = world, .cities = cities};
+    GameCore::City::BuildQueue queue;
+    GameCore::Player::Treasury treasury{0};
+    GameCore::Player::Religion owner{0};
+    World::Religion world;
+    Simulation::Religion::FaithCity cities[1]{{17}};
+    Simulation::Religion::FaithInputs faith{.world = world, .cities = cities};
     Signals signals;
     CityPurchase p{queue, 17, treasury, owner, faith, signals};
-    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 0, 50}}};
+    GameCore::Player::Resources stock{Economic{100}, {GameCore::Definition::Resource_Consumption{true, 0, 0, 50}}};
     TrainingDefinition unit_defs[1]{};
     PlayerUnitProduction units;
     UnitTraining training{unit_defs, units, &city};
-    CityBuildings owned;
+    GameCore::City::Buildings owned;
     BuildingWork work;
     BuildingStats stats;
     BuildingCompletion completion{owned, 3, &stats, 63};
     BuildingDefinition building_defs[2]{};
     BuildingProduction buildings{building_defs};
-    Map map{44, 26, true, false};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules plots{map, defs};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields plots{map, defs};
     ZoningDefinition zones[2]{};
-    PlayerDistrictProduction districts{zones, {61, 50}};
-    plot_yield::DistrictState state{0};
+    GameCore::Player::Districts districts{zones, {61, 50}};
+    PlotYield::DistrictState state{0};
     DistrictWork campus{state, 8};
-    DistrictProduction zoning{districts, plots, {&campus}, 7};
+    GameCore::City::Districts zoning{districts, plots, {&campus}, 7};
 
     Fixture() {
         treasury.SetGoldBalance(500 * 256 + 7);
@@ -117,7 +117,7 @@ struct Fixture {
 
 void CheckLivePrices() {
     Fixture f;
-    found_city::Record city{{0, 17}, f.owner};
+    GameCore::City::Instance city{{0, 17}, f.owner};
     auto& gold = city.gold;
     gold.Initialize(city, {1, 2, 2, 3});
     auto& p = f.p;
@@ -129,8 +129,8 @@ void CheckLivePrices() {
           p.GetDistrictCostModifier(0) == 10, "purchase quotes read the bound city gold component");
     p.SetCanPurchaseDistricts(true);
     Check(gold.purchase_districts && p.CanPurchaseDistricts(), "live purchase permission");
-    purchase_effects::AdjustPlotPurchaseCost plot;
-    purchase_effects::AdjustPlotPurchaseCostTerrain terrain;
+    GameEffects::Effects::AdjustPlotPurchaseCost plot;
+    GameEffects::Effects::AdjustPlotPurchaseCostTerrain terrain;
     Check(plot.Initialize(-257) && plot.Apply(p) && p.GetPlotCostModifier() == -2 &&
           terrain.Initialize(1, 513) && terrain.Apply(p) && p.GetPlotCostTerrainModifier(1) == 2 &&
           gold.terrain_modifiers[0] == 0, "plot cost adjustments");
@@ -240,7 +240,7 @@ void CheckPlacement() {
     f.state.pillaged = false;
     def.tracks_religion = true;
     f.zones[0].allows_holy_city = true;
-    plot_yield::DistrictState second{0, true};
+    PlotYield::DistrictState second{0, true};
     DistrictWork other{second, 9};
     f.zoning.districts.push_back(&other);
     visits.clear();
@@ -258,7 +258,7 @@ void CheckPlacement() {
 
 void CheckDispatch() {
     Fixture f;
-    Processor turns;
+    GameCore::Phase::Processor turns;
     turns.phase = 0;
     turns.phases[0].segment->strategic = true;
     auto& player = turns.players[0];
@@ -266,10 +266,10 @@ void CheckDispatch() {
     CityCommandManager manager{turns, nullptr};
     PurchaseRequest stale;
     stale.SetUnit(8, 2, 3, Yield::faith);
-    Check(stale.parameters == BuildQueueNode{{Kind::unit, 8}, 2, 3} && stale.yield == Yield::faith,
+    Check(stale.parameters == GameCore::City::BuildQueueNode{{Kind::unit, 8}, 2, 3} && stale.yield == Yield::faith,
           "unit parameter fields");
     stale.SetBuilding(4, 5, Yield::gold);
-    Check(stale.parameters == BuildQueueNode{{Kind::building, 4}, 2, 5} && stale.yield == Yield::gold,
+    Check(stale.parameters == GameCore::City::BuildQueueNode{{Kind::building, 4}, 2, 5} && stale.yield == Yield::gold,
           "building setter preserves unused formation");
     Check(!manager.MakeBuilding(1, 1, Yield::faith, stale) && !manager.MakeUnit(1, 1, 1, Yield::gold, stale) &&
           stale.parameters->item.index == 4, "failed handler lookup preserves request");
@@ -278,7 +278,7 @@ void CheckDispatch() {
     stale.SetPlot({1, 2});
     Check(stale.plot == PlotCoord{1, 2} && !stale.parameters && stale.yield == Yield::gold,
           "plot setter changes kind and location without changing currency");
-    CityCommandRegistry empty;
+    GameCore::City::Commands::Manager empty;
     CityCommandManager missing{turns, &f.p, false, nullptr, empty};
     Check(!missing.MakeUnit(1, 1, 1, Yield::gold, stale) && !missing.MakeBuilding(1, 1, Yield::faith, stale) &&
         !missing.MakePlot({3, 4}, stale) && !missing.CanStart(gold_unit, true) && !missing.Start(gold_unit) &&
@@ -304,8 +304,8 @@ void CheckDispatch() {
     player.human = false;
     Check(manager.CanStart(gold_unit) && !f.p.UpdatesEndTurnBlockingState(), "AI and blocker policy");
     Check(!f.p.CanStart({}) && !f.p.Start({}) && !f.p.StartXP1({}) &&
-          !f.p.CanStart({BuildQueueNode{{Kind::project, 0}}, Yield::gold}) &&
-          !f.p.CanStart({BuildQueueNode{district}, Yield::production}), "missing or unsupported parameters");
+          !f.p.CanStart({GameCore::City::BuildQueueNode{{Kind::project, 0}}, Yield::gold}) &&
+          !f.p.CanStart({GameCore::City::BuildQueueNode{district}, Yield::production}), "missing or unsupported parameters");
     f.treasury.SetGoldBalance(160 * 256 - 1);
     Check(!manager.Execute(gold_unit) && f.signals.events.empty(), "fraction short, no change");
     f.treasury.ChangeGoldBalance(1);
@@ -318,7 +318,7 @@ void CheckDispatch() {
 void CheckTreasuryLookups() {
     Fixture f;
     auto& gold = f.treasury;
-    Treasury foreign{1};
+    GameCore::Player::Treasury foreign{1};
     foreign.SetGoldBalance(1000 * 256);
     Check(!foreign.CanAffordUnit(17, 0, 0, f.p) && !foreign.CanAffordBuilding(17, 0, f.p) &&
           !foreign.CanAffordDistrict(17, 0, f.p), "owner must match the treasury");
@@ -433,7 +433,7 @@ void CheckDiagnostics() {
     f.units.entries[0].resource_cost = 3;
     f.units.banned = Yield::gold;
     def.stackable = false;
-    Processor turns;
+    GameCore::Phase::Processor turns;
     turns.players[0].active = true;
     CityCommandManager manager{turns, &f.p};
     const CityCommand request{manager.handlers.GetHandlerIDFromHash(CityCommand::purchase), gold_unit};
@@ -464,7 +464,7 @@ void CheckDiagnostics() {
     def.stackable = true;
     f.units.banned = Yield::faith;
     diagnostics = {};
-    Check(!f.p.CanStart({BuildQueueNode{unit}, Yield::faith}, false, nullptr, &diagnostics) &&
+    Check(!f.p.CanStart({GameCore::City::BuildQueueNode{unit}, Yield::faith}, false, nullptr, &diagnostics) &&
           Failures(diagnostics).front().key == "LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_FAITH", "faith ban");
     def.prerequisite_population = 6;
     diagnostics = {};
@@ -507,13 +507,13 @@ void CheckBaseExecution() {
 
 void CheckOtherYields() {
     Fixture f;
-    const PurchaseRequest other{BuildQueueNode{unit}, Yield::production};
+    const PurchaseRequest other{GameCore::City::BuildQueueNode{unit}, Yield::production};
     f.units.banned = Yield::production;
     f.treasury.SetGoldBalance(0);
     f.world.players[0].faith_q8 = 0;
     Check(f.p.CanStartBase(other) && f.p.CanStartXP1(other) && f.p.CanStart(other),
           "units skip affordability for yields other than gold and faith");
-    const PurchaseRequest unspecified{BuildQueueNode{building}, Yield::none};
+    const PurchaseRequest unspecified{GameCore::City::BuildQueueNode{building}, Yield::none};
     Check(!f.p.CanStartBase(unspecified) && !f.p.CanStart(unspecified) && f.p.CanStart(unspecified, true),
           "non-gold building checks faith");
     f.world.players[0].faith_q8 = 205 * 256;
@@ -521,7 +521,7 @@ void CheckOtherYields() {
           f.p.StartBase(unspecified) && !f.world.players[0].faith_q8 && f.treasury.GetGoldBalance() == 0,
           "both non-gold debits go to faith");
     Fixture d;
-    const PurchaseRequest unknown{BuildQueueNode{district, 0, 8}, Yield::none};
+    const PurchaseRequest unknown{GameCore::City::BuildQueueNode{district, 0, 8}, Yield::none};
     Check(!d.p.CanStart(unknown, true) && d.p.Start(unknown) &&
           d.treasury.GetGoldBalance() == 260 * 256 + 7, "unchecked non-faith district delegates to XP1 gold");
 }
@@ -718,7 +718,7 @@ void CheckPrerequisitePlots() {
     f.zones[0].hash = 0x71727374;
     f.defs.districts.resize(2);
     f.defs.districts[0].replaced_by = {1};
-    plot_yield::DistrictState replacement{1, true, true};
+    PlotYield::DistrictState replacement{1, true, true};
     DistrictWork special{replacement, 9};
     d.districts = {nullptr, &f.campus, &special};
     Check(d.GetPrereqDistrictPlotID(0) == 9 && d.GetPrereqDistrictPlotID(0x71727374) == 9 &&
@@ -743,21 +743,21 @@ void CheckPrerequisitePlots() {
 }
 
 void CheckGovernorPermissions() {
-    using namespace governors;
+    using namespace Governors;
     Fixture f;
-    identity::Player player{.id = 0};
-    identity::Context context{};
-    identity::CulturalIdentity identity{f.city, 0, {7, 0}};
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context context{};
+    GameCore::City::CulturalIdentity identity{f.city, 0, {7, 0}};
     Site site{.id = 17, .identity = identity, .purchase = &f.p};
-    Rules rules;
-    Governors managers{player, context, rules, std::span{&site, 1}};
+    Governors::Rules rules;
+    GameCore::Player::Governors managers{player, context, rules, std::span{&site, 1}};
     f.p.governors = &managers;
     auto& g = managers.instances[0];
     g.assigned = site.key();
     g.type = 0;
     g.promotions = {1};
-    AdjustCityCanPurchaseDistricts gold;
-    AdjustCanFaithPurchaseDistricts faith;
+    GameEffects::Effects::AdjustCityCanPurchaseDistricts gold;
+    GameEffects::Effects::AdjustCanFaithPurchaseDistricts faith;
     Check(gold.Initialize({}) && !gold.enabled && gold.Apply(managers, site) && !f.p.CanPurchaseDistricts() &&
           gold.Remove(managers, site) && f.p.CanPurchaseDistricts(), "removal writes the inverse flag");
     Check(faith.Initialize({}) && !faith.enabled && faith.Apply(managers, g) && g.faith_purchase_districts == -1 &&
@@ -802,14 +802,14 @@ void CheckDistricts() {
     Check(p.CanStart(gold_district) && p.Start(gold_district) && f.state.complete &&
           f.signals.events == "SDE", "gold district delegates to XP1");
     Fixture g;
-    identity::Player player{.id = 0};
-    identity::Context context{};
-    governors::Rules rules;
-    governors::Governors managers{player, context, rules};
+    GameCore::Player::CulturalIdentity player{.id = 0};
+    Identity::Context context{};
+    Governors::Rules rules;
+    GameCore::Player::Governors managers{player, context, rules};
     g.p.governors = &managers;
     auto& governor = managers.instances[0];
     int grants = 1;
-    g.p.faith_district_grants = [&](const governors::Instance& assigned) {
+    g.p.faith_district_grants = [&](const GameCore::Governor::Instance& assigned) {
         Check(&assigned == &governor, "governor grant query");
         return grants;
     };
@@ -835,8 +835,8 @@ void CheckDistricts() {
           g.world.players[0].faith_q8 == 1 && g.treasury.GetGoldBalance() == 500 * 256 + 7 &&
           g.signals.events == "FfDE", "faith uses zoned plot and bypasses XP1 gold path");
     Fixture rejected;
-    Check(!rejected.p.StartXP1({BuildQueueNode{{Kind::district, 99}, 0, 8}, Yield::gold}) &&
-          !rejected.p.Start({BuildQueueNode{district, 0, 99999}, Yield::faith}) &&
+    Check(!rejected.p.StartXP1({GameCore::City::BuildQueueNode{{Kind::district, 99}, 0, 8}, Yield::gold}) &&
+          !rejected.p.Start({GameCore::City::BuildQueueNode{district, 0, 99999}, Yield::faith}) &&
           rejected.treasury.GetGoldBalance() == 500 * 256 + 7 &&
           rejected.world.players[0].faith_q8 == 500 * 256 + 3 && rejected.signals.events.empty(),
           "unresolved definition or plot exits before payment and completion");
@@ -853,7 +853,7 @@ void CheckRecordedPurchases() {
         auto& p = f.p;
         p.city = 65536;
         p.center = f.work.center = f.map.GetPlot(PlotCoord{18, 11})->index;
-        Processor turns;
+        GameCore::Phase::Processor turns;
         turns.players[0].active = true;
         CityCommandManager manager{turns, &p};
         PurchaseRequest request;
@@ -879,12 +879,12 @@ void CheckRecordedPurchases() {
             };
             p.finish_moves = [](auto id) { Check(id == 196610, "bound Scout ID"); };
             Check(manager.MakeUnit(20, 0, 502, Yield::gold, request) &&
-                  request.parameters == BuildQueueNode{{Kind::unit, 20}, 0, 502} &&
+                  request.parameters == GameCore::City::BuildQueueNode{{Kind::unit, 20}, 0, 502} &&
                   p.GetUnitPurchaseCost(request.yield, 20, 0) == 120, "50818 Scout request and quote");
         } else {
             f.completion.definition_cost = 60;
             Check(manager.MakeBuilding(0, 502, Yield::gold, request) &&
-                  request.parameters == BuildQueueNode{building, 0, 502} &&
+                  request.parameters == GameCore::City::BuildQueueNode{building, 0, 502} &&
                   p.GetBuildingPurchaseCost(request.yield, 0) == 240, "14259 Monument request and quote");
         }
         Check(static_cast<int>(request.yield) == 2, "recorded yield");

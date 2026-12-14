@@ -1,12 +1,12 @@
 #include "GameCore/Definition/Project_XP1.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2206f00
 void Project_XP1::SetProjectType(const char* projectType) {
     m_ProjectType = projectType ? projectType : "";
-    m_ProjectTypeHash = projectType ? c6::initialization::MakeHash(projectType) : 0;
+    m_ProjectTypeHash = projectType ? GameCore::Utilities::MakeHash(projectType) : 0;
 }
 
 // Linux XP2 RVA 0x2243810

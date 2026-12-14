@@ -3,19 +3,19 @@
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 
-namespace c6::builder { struct World; }
-namespace c6::civics { struct TourismWorld; }
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace Simulation::Civics { struct TourismWorld; }
 
-namespace c6::modifiers {
+namespace Simulation::Modifiers {
 
 // Bound to live city and player managers. Definition names are in database index order.
 struct CityRewardBindings {
-    builder::World& world;
+    GameCore::Map::Improvement::Builder& world;
     std::span<const std::string> yield_types{}, feature_types{};
-    std::span<const ArgumentFunction> functions{};
-    std::function<const civics::TourismWorld&(Id owner)> tourism{};
-    std::function<ProductionRules(const found_city::Record&)> rules{};
-    std::function<const BuildingCompletion*(const found_city::Record&)> completion{};
+    std::span<const GameEffects::ArgumentFunction> functions{};
+    std::function<const Simulation::Civics::TourismWorld&(Id owner)> tourism{};
+    std::function<ProductionRules(const GameCore::City::Instance&)> rules{};
+    std::function<const BuildingCompletion*(const GameCore::City::Instance&)> completion{};
 };
 
-} // namespace c6::modifiers
+} // namespace Simulation::Modifiers

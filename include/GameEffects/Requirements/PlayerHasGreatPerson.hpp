@@ -2,11 +2,15 @@
 
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 
-namespace c6::initialization { struct StartingUnit; }
+namespace GameCore::Unit { struct Instance; }
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
 struct Scenario;
+
+}
+
+namespace GameEffects::Requirements {
 
 class PlayerHasGreatPerson : public SimpleRequirement {
 public:
@@ -14,19 +18,19 @@ public:
     PlayerHasGreatPerson() = default;
     // Linux XP2 RVA 0x23bd7a0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_GREAT_PERSON"; }
-    explicit PlayerHasGreatPerson(Scenario& data) : data_(&data) {}
+    explicit PlayerHasGreatPerson(Simulation::Requirements::Scenario& data) : data_(&data) {}
     static void GetTypeInfo(GameEffects::TypeInfo&);
     ~PlayerHasGreatPerson() override;
-    bool OnInitialize(const c6::requirements::Parameters&) override;
-    c6::requirements::State Test() override;
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
 private:
-    c6::requirements::Scenario* data_ = nullptr;
-    Unsubscribe m_OnGreatPersonCreated{};
-    Unsubscribe m_OnGreatPersonActivated{};
-    Unsubscribe m_OnUnitRetreated{};
-    Unsubscribe m_OnUnitDestroyed{};
+    Simulation::Requirements::Scenario* data_ = nullptr;
+    Simulation::Requirements::Unsubscribe m_OnGreatPersonCreated{};
+    Simulation::Requirements::Unsubscribe m_OnGreatPersonActivated{};
+    Simulation::Requirements::Unsubscribe m_OnUnitRetreated{};
+    Simulation::Requirements::Unsubscribe m_OnUnitDestroyed{};
     std::int32_t m_eGreatPerson{};
-    void OnUnitChanged(const initialization::StartingUnit* unit);
+    void OnUnitChanged(const GameCore::Unit::Instance* unit);
 };
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

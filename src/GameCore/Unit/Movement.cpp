@@ -1,5 +1,5 @@
 #include "FixedPointT.hpp"
-#include "GameCore/RecycledIDContainer.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Rules/Movement/Definitions.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -18,16 +18,16 @@
 #include <thread>
 #include <utility>
 
-namespace c6::movement {
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2bcad60
 std::int32_t TerrainDefinition::GetMovementCost() const { return movement_cost; }
 
 // Linux XP2 RVA 0x20df1d0
-std::int32_t GetBaseMoves(const initialization::UnitType& row) { return row.base_moves; }
+std::int32_t GetBaseMoves(const Initialization::UnitType& row) { return row.base_moves; }
 
 // Linux XP2 RVA 0x1fe5280
-std::int32_t GetBuildCharges(const initialization::UnitType& row) { return row.build_charges; }
+std::int32_t GetBuildCharges(const Initialization::UnitType& row) { return row.build_charges; }
 
 namespace {
 
@@ -67,7 +67,7 @@ bool requires_embark(const Plot& plot) {
 
 // Linux XP2 RVA 0x293e8d0, 0x293eb30
 template <class Query>
-int32_t formation_moves(const Formation& formation, const Units& units, int32_t initial,
+int32_t formation_moves(const GameCore::Formation::Instance& formation, const Units& units, int32_t initial,
                         Query query) {
     int32_t minimum = initial;
     int32_t escort = 0;
@@ -87,7 +87,7 @@ int32_t formation_moves(const Formation& formation, const Units& units, int32_t 
 }
 
 template <class Predicate>
-bool ignores(const Formation& formation, const Units& units, Predicate predicate) {
+bool ignores(const GameCore::Formation::Instance& formation, const Units& units, Predicate predicate) {
     bool all = true;
     for (const auto id : formation.members) {
         const auto found = units.find(id);
@@ -103,7 +103,7 @@ bool ignores(const Formation& formation, const Units& units, Predicate predicate
     return all;
 }
 
-void require_members(const Formation& formation, const Units& units) {
+void require_members(const GameCore::Formation::Instance& formation, const Units& units) {
     for (const auto id : formation.members) {
         if (!units.contains(id)) {
             throw std::invalid_argument("Formation attribute update requires all members");
@@ -116,7 +116,7 @@ void require_members(const Formation& formation, const Units& units) {
 // Linux XP2 RVA 0x26b1030
 bool Grid::IsAdjacentPlotCoord(PlotCoord first, PlotCoord second) const {
     for (int32_t direction = 0; direction < 6; ++direction) {
-        if (Map::GetAdjacentPlotCoord(first, direction, width, height, wrap_x, wrap_y) == second) {
+        if (GameCore::Map::IInstance::GetAdjacentPlotCoord(first, direction, width, height, wrap_x, wrap_y) == second) {
             return true;
         }
     }
@@ -138,14 +138,22 @@ int32_t Plot::GetMovementCost(int32_t city_cost) const {
 Values::Values() = default;
 
 // Linux XP2 RVA 0x2945d40
-Values::Values(const Formation* group, const Plot* source, const Plot* destination,
+Values::Values(const GameCore::Formation::Instance* group, const Plot* source, const Plot* destination,
                int32_t base, int32_t maximum, int32_t remaining, int32_t exit, ZoneOfControl zoc)
     : formation(group), from(source), to(destination), base_q8(q8(base)), maximum_q8(maximum),
       remaining_q8(remaining), exit_moves_q8(exit), selector(zoc) {}
 
-Values Step::CostValues(int32_t exit, ZoneOfControl selector) const & {
+}
+
+namespace GameCore::Rules::Movement {
+
+Simulation::Movement::Values Instance::CostValues(int32_t exit, Simulation::Movement::ZoneOfControl selector) const & {
     return {formation, &from, &to, moves.base, moves.maximum_q8, moves.remaining_q8, exit, selector};
 }
+
+} // namespace GameCore::Rules::Movement
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2945e70
 void Values::ChangeRegularCost(int32_t delta_q8) {
@@ -178,98 +186,102 @@ int32_t Values::GetToPlotExitCost() const {
     return to_plot_exit_q8;
 }
 
+}
+
+namespace GameCore::Rules::Movement {
+
 // Linux XP2 RVA 0x2bed3b0
-bool Step::IsRiverCrossing() const {
+bool Instance::IsRiverCrossing() const {
     return !from.water && !to.water && !from.city && !to.city && river_in_direction;
 }
 
 // Linux XP2 RVA 0x2bed460
-bool Step::IsBridgeBetweenPlots() const {
-    return IsRiverCrossing() && usable(from) && from.route->bridged
-        && usable(to) && to.route->bridged;
+bool Instance::IsBridgeBetweenPlots() const {
+    return IsRiverCrossing() && Simulation::Movement::usable(from) && from.route->bridged
+        && Simulation::Movement::usable(to) && to.route->bridged;
 }
 
 // Linux XP2 RVA 0x2bed5a0
-void Step::ToPlotCity(Values& values) const {
+void Instance::ToPlotCity(Simulation::Movement::Values& values) const {
     if (to.city) {
-        values.UpdateSoftMaximumCost(q8(parameters.city_cost));
+        values.UpdateSoftMaximumCost(Simulation::Movement::q8(parameters.city_cost));
     }
 }
 
 // Linux XP2 RVA 0x2bed5f0
-void Step::ToPlotTerrain(Values& values) const {
+void Instance::ToPlotTerrain(Simulation::Movement::Values& values) const {
     if (to.terrain_cost) {
-        values.ChangeRegularCost(q8(ignore.terrain ? 1 : *to.terrain_cost));
+        values.ChangeRegularCost(Simulation::Movement::q8(ignore.terrain ? 1 : *to.terrain_cost));
     }
 }
 
 // Linux XP2 RVA 0x2bed680
-void Step::ToPlotFeature(Values& values) const {
+void Instance::ToPlotFeature(Simulation::Movement::Values& values) const {
     if (to.feature_change && !ignore.feature) {
-        values.ChangeRegularCost(q8(*to.feature_change));
+        values.ChangeRegularCost(Simulation::Movement::q8(*to.feature_change));
     }
 }
 
 // Linux XP2 RVA 0x2bed700
-void Step::ToPlotImprovement(Values& values) const {
+void Instance::ToPlotImprovement(Simulation::Movement::Values& values) const {
     if (to.improvement_change) {
-        values.ChangeRegularCost(q8(*to.improvement_change));
+        values.ChangeRegularCost(Simulation::Movement::q8(*to.improvement_change));
     }
 }
 
 // Linux XP2 RVA 0x2bed760
-void Step::AlongRoute(Values& values) const {
-    if (!usable(to) || !usable(from) || (IsRiverCrossing() && !IsBridgeBetweenPlots())
+void Instance::AlongRoute(Simulation::Movement::Values& values) const {
+    if (!Simulation::Movement::usable(to) || !Simulation::Movement::usable(from) || (IsRiverCrossing() && !IsBridgeBetweenPlots())
         || !from.route->cost || !to.route->cost) {
         return;
     }
     const float source = *from.route->cost;
     const float destination = *to.route->cost;
-    values.UpdateSoftMaximumCost(route_q8(destination > source ? destination : source));
+    values.UpdateSoftMaximumCost(Simulation::Movement::route_q8(destination > source ? destination : source));
 }
 
 // Linux XP2 RVA 0x2bed890
-void Step::CrossingRiver(Values& values) const {
+void Instance::CrossingRiver(Simulation::Movement::Values& values) const {
     if (IsRiverCrossing() && !ignore.rivers) {
-        values.ChangeRegularCost(q8(parameters.river_cost));
+        values.ChangeRegularCost(Simulation::Movement::q8(parameters.river_cost));
     }
 }
 
 // Linux XP2 RVA 0x2bed8f0
-void Step::CrossingPortal(Values& values) const {
+void Instance::CrossingPortal(Simulation::Movement::Values& values) const {
     if (!grid.IsAdjacentPlotCoord(to.location, from.location) && portal_has_exit) {
-        values.ChangeRegularCost(q8(parameters.portal_cost));
+        values.ChangeRegularCost(Simulation::Movement::q8(parameters.portal_cost));
     }
 }
 
-void Step::CrossShore(Values& values) const {
+void Instance::CrossShore(Simulation::Movement::Values& values) const {
     // Both district checks use source completion. The destination replaces the source.
     const bool free = from.district_complete
         && to.district_free_embark.value_or(from.district_free_embark.value_or(false));
     if (!free && !ignore.shores) {
-        values.ChangeRegularCost(q8(parameters.embark_cost));
+        values.ChangeRegularCost(Simulation::Movement::q8(parameters.embark_cost));
     }
     if (values.base_q8 < values.remaining_q8) {
-        values.ChangeToPlotExitCost(subtract(values.remaining_q8, values.base_q8));
+        values.ChangeToPlotExitCost(Simulation::Movement::subtract(values.remaining_q8, values.base_q8));
     }
 }
 
 // Linux XP2 RVA 0x2bed9f0
-void Step::Embarking(Values& values) const {
-    if (can_embark && requires_embark(to) && !from.water) {
+void Instance::Embarking(Simulation::Movement::Values& values) const {
+    if (can_embark && Simulation::Movement::requires_embark(to) && !from.water) {
         CrossShore(values);
     }
 }
 
 // Linux XP2 RVA 0x2bedbb0
-void Step::Disembarking(Values& values) const {
-    if (can_embark && requires_embark(from) && !to.water) {
+void Instance::Disembarking(Simulation::Movement::Values& values) const {
+    if (can_embark && Simulation::Movement::requires_embark(from) && !to.water) {
         CrossShore(values);
     }
 }
 
 // Linux XP2 RVA 0x2949850
-void Step::ApplyMovementRules(Values& values) const {
+void Instance::ApplyMovementRules(Simulation::Movement::Values& values) const {
     ToPlotCity(values);
     ToPlotTerrain(values);
     ToPlotFeature(values);
@@ -282,27 +294,31 @@ void Step::ApplyMovementRules(Values& values) const {
 }
 
 // Linux XP2 RVA 0x2948430
-int32_t Step::MovementCostNoZOC() const {
-    auto values = CostValues(0, ZoneOfControl::clear);
+int32_t Instance::MovementCostNoZOC() const {
+    auto values = CostValues(0, Simulation::Movement::ZoneOfControl::clear);
     ApplyMovementRules(values);
     return values.GetFinalCost();
 }
 
 // Linux XP2 RVA 0x29484e0
-int32_t Step::MovementCost(bool slowed_by_zoc, uint32_t flags) const {
-    auto values = CostValues(0, ZoneOfControl::query);
+int32_t Instance::MovementCost(bool slowed_by_zoc, uint32_t flags) const {
+    auto values = CostValues(0, Simulation::Movement::ZoneOfControl::query);
     return MovementCost(values, slowed_by_zoc, flags);
 }
 
 // Linux XP2 RVA 0x2949170
-int32_t Step::MovementCost(Values& values, bool slowed_by_zoc, uint32_t flags) const {
-    const bool slowed = (flags & (1u << 11)) == 0 && (values.selector == ZoneOfControl::slowed
-        || (values.selector == ZoneOfControl::query && slowed_by_zoc));
+int32_t Instance::MovementCost(Simulation::Movement::Values& values, bool slowed_by_zoc, uint32_t flags) const {
+    const bool slowed = (flags & (1u << 11)) == 0 && (values.selector == Simulation::Movement::ZoneOfControl::slowed
+        || (values.selector == Simulation::Movement::ZoneOfControl::query && slowed_by_zoc));
     const auto penalty = values.remaining_q8 > 0 ? values.remaining_q8 : values.maximum_q8;
     values.UpdateHardMinimumCost(slowed ? penalty : values.exit_moves_q8);
     ApplyMovementRules(values);
     return values.GetFinalCost();
 }
+
+} // namespace GameCore::Rules::Movement
+
+namespace Simulation::Movement {
 
 namespace {
 
@@ -336,8 +352,12 @@ bool Relations::IsPermanentlyAllied(int32_t a, int32_t b) const {
     return a != b && permanent.at(relation_index(player_count, a, b));
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x2aa4bb0
-bool Placement::IsAtWarWith(int32_t a, int32_t b) const {
+bool Instance::IsAtWarWith(int32_t a, int32_t b) const {
     if (b == -1) {
         return false;
     }
@@ -346,12 +366,16 @@ bool Placement::IsAtWarWith(int32_t a, int32_t b) const {
 }
 
 // Linux XP2 RVA 0x2aa8730
-bool Placement::HasOpenBordersFrom(int32_t a, int32_t b) const {
+bool Instance::HasOpenBordersFrom(int32_t a, int32_t b) const {
     const auto& source = players.at(a);
     const auto& open = source.diplomacy ? source.diplomacy->open_borders_from : source.open_borders_from;
     return open.at(b) != 0 || relations.IsAllied(a, b)
         || relations.IsPermanentlyAllied(a, b);
 }
+
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
 
 bool PlacementPlayer::enforces() const {
     return diplomacy ? diplomacy->enforce_borders : enforces_borders;
@@ -362,18 +386,26 @@ bool PlacementPlayer::IsBlockedEntry(int32_t type) const {
     return (diplomacy ? diplomacy->blocked_entry : blocked_entry).at(type);
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x26ae6c0
-bool Placement::AreOnSameTeam(int32_t a, int32_t b) const {
+bool Instance::AreOnSameTeam(int32_t a, int32_t b) const {
     const auto* first = a == -1 ? nullptr : &players.at(a);
     const auto* second = b == -1 ? nullptr : &players.at(b);
     return first && first->player && second && second->player &&
         (a == b || (first->team != -1 && first->team == second->team));
 }
 
-const UnitDefinition* Placement::Definition(int32_t type) const {
+const Simulation::Movement::UnitDefinition* Instance::Definition(int32_t type) const {
     const auto it = definitions.find(type);
     return it == definitions.end() ? nullptr : &it->second;
 }
+
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2ba5e40
 bool PlacementPlayer::HasEmbarkUnitPass(int32_t type) const {
@@ -392,8 +424,12 @@ void PlacementPlayer::RemoveEmbarkUnitPass(int32_t type) {
     if (match != embark_passes.end()) embark_passes.erase(match);
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x2ba5c70
-bool Placement::CanEmbark(int32_t player, int32_t type) const {
+bool Instance::CanEmbark(int32_t player, int32_t type) const {
     const auto& state = players.at(player);
     if (!state.player) {
         throw std::invalid_argument("embark query requires a player");
@@ -420,7 +456,7 @@ bool Placement::CanEmbark(int32_t player, int32_t type) const {
 }
 
 // Linux XP2 RVA 0x2c27a90
-bool Placement::CanEmbark(const Unit& unit) const {
+bool Instance::CanEmbark(const Simulation::Movement::Unit& unit) const {
     if (unit.domain == 0) {
         return false;
     }
@@ -428,6 +464,10 @@ bool Placement::CanEmbark(const Unit& unit) const {
         (unit.original_owner != unit.owner && unit.original_owner != -1 &&
          players.at(unit.original_owner).valid && CanEmbark(unit.original_owner, unit.type));
 }
+
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2c27ba0
 std::vector<int32_t> Unit::GetInvalidTerrains() const {
@@ -450,8 +490,12 @@ bool Unit::IsCargo() const {
     return false;
 }
 
+}
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x293c3b0
-uint32_t Formation::GetUnits(const Units& owner_units, std::vector<const Unit*>& out) const {
+uint32_t Instance::GetUnits(const Simulation::Movement::Units& owner_units, std::vector<const Simulation::Movement::Unit*>& out) const {
     out.clear();
     for (const auto id : members) {
         const auto member = owner_units.find(id);
@@ -462,13 +506,21 @@ uint32_t Formation::GetUnits(const Units& owner_units, std::vector<const Unit*>&
     return static_cast<uint32_t>(out.size());
 }
 
+} // namespace GameCore::Formation
+
+namespace Simulation::Movement {
+
 // Linux XP2 RVA 0x26afa40
 bool AreSameFormationClass(const UnitDefinition* a, const UnitDefinition* b) {
     return a && b && a->formation_class_hash == b->formation_class_hash;
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x26af8c0
-bool Placement::AreTheSameType(int32_t a, int32_t b) const {
+bool Instance::AreTheSameType(int32_t a, int32_t b) const {
     const auto* first = Definition(a);
     const auto* second = Definition(b);
     if (!first || !second) {
@@ -480,37 +532,37 @@ bool Placement::AreTheSameType(int32_t a, int32_t b) const {
     if (left != right || left == excluded || first->trader || second->trader) {
         return false;
     }
-    if (AreSameFormationClass(first, second)) {
+    if (Simulation::Movement::AreSameFormationClass(first, second)) {
         return true;
     }
     const bool first_combat = first->combat > 0 || first->range > 0;
     const bool second_combat = second->combat > 0 || second->range > 0;
-    return first_combat == second_combat && AreSameFormationClass(first, second);
+    return first_combat == second_combat && Simulation::Movement::AreSameFormationClass(first, second);
 }
 
 // These three XP2 entry points return constants without inspecting their arguments.
 // Linux XP2 RVA 0x2c42d50
-int32_t Placement::Validate(const Unit*, bool) noexcept { return 1; }
+int32_t Instance::Validate(const Simulation::Movement::Unit*, bool) noexcept { return 1; }
 
 // Linux XP2 RVA 0x2c42d60
-int32_t Placement::ValidateRange(const Unit*, int32_t, bool) noexcept { return 1; }
+int32_t Instance::ValidateRange(const Simulation::Movement::Unit*, int32_t, bool) noexcept { return 1; }
 
 // Linux XP2 RVA 0x2c43290
-bool Placement::CanShareLocation(const Unit*, const Unit*) noexcept { return false; }
+bool Instance::CanShareLocation(const Simulation::Movement::Unit*, const Simulation::Movement::Unit*) noexcept { return false; }
 
 // Linux XP2 RVA 0x2c43240
-bool Placement::AreUnitsOfSameType(const Unit& a, const Unit& b, bool) const {
+bool Instance::AreUnitsOfSameType(const Simulation::Movement::Unit& a, const Simulation::Movement::Unit& b, bool) const {
     return AreTheSameType(a.type, b.type);
 }
 
 // Linux XP2 RVA 0x2be1250
-bool Placement::AreRivalUnits(const Unit& a, const Unit& b) const {
+bool Instance::AreRivalUnits(const Simulation::Movement::Unit& a, const Simulation::Movement::Unit& b) const {
     return a.owner != b.owner && a.religious_strength > 0 && b.religious_strength > 0
         && a.religion != b.religion && !AreOnSameTeam(a.owner, b.owner);
 }
 
 // Linux XP2 RVA 0x2c432a0
-uint32_t Placement::GetFriendlyUnitsOfTypeCount(const Unit& subject, Occupants list, bool) const {
+uint32_t Instance::GetFriendlyUnitsOfTypeCount(const Simulation::Movement::Unit& subject, Simulation::Movement::Occupants list, bool) const {
     uint32_t count = 0;
     for (const auto* other : list) {
         if (!other || IsAtWarWith(subject.owner, other->owner) ||
@@ -527,7 +579,7 @@ uint32_t Placement::GetFriendlyUnitsOfTypeCount(const Unit& subject, Occupants l
 }
 
 // Linux XP2 RVA 0x2c433f0
-uint32_t Placement::GetFriendlyUnitsOfTypeCount(Occupants list, bool flag) const {
+uint32_t Instance::GetFriendlyUnitsOfTypeCount(Simulation::Movement::Occupants list, bool flag) const {
     uint32_t count = 0;
     for (const auto id : formation.members) {
         const auto member = units.find(id);
@@ -538,9 +590,13 @@ uint32_t Placement::GetFriendlyUnitsOfTypeCount(Occupants list, bool flag) const
     return count;
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
+
 namespace {
 template<class T>
-uint32_t visible_opponents(const Placement& rules, int32_t player, std::span<T* const> list,
+uint32_t visible_opponents(const GameCore::Rules::Players::Shared::Instance& rules, int32_t player, std::span<T* const> list,
                            std::vector<T*>& result) {
     result.clear();
     const auto owner = rules.players.find(player);
@@ -556,33 +612,37 @@ uint32_t visible_opponents(const Placement& rules, int32_t player, std::span<T* 
 }
 } // namespace
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x2c434b0
-uint32_t Placement::GetVisibleOpposingUnits(int32_t player, Occupants list,
-                                            std::vector<const Unit*>& result) const {
-    return visible_opponents(*this, player, list, result);
+uint32_t Instance::GetVisibleOpposingUnits(int32_t player, Simulation::Movement::Occupants list,
+                                            std::vector<const Simulation::Movement::Unit*>& result) const {
+    return Simulation::Movement::visible_opponents(*this, player, list, result);
 }
 
 // Linux XP2 RVA 0x2c435a0
-uint32_t Placement::GetVisibleOpposingUnits(int32_t player, std::span<Unit* const> list,
-                                            std::vector<Unit*>& result) const {
-    return visible_opponents(*this, player, list, result);
+uint32_t Instance::GetVisibleOpposingUnits(int32_t player, std::span<Simulation::Movement::Unit* const> list,
+                                            std::vector<Simulation::Movement::Unit*>& result) const {
+    return Simulation::Movement::visible_opponents(*this, player, list, result);
 }
 
 // Linux XP2 RVA 0x2c43730
-bool Placement::HasVisibleEnemyUnit(int32_t player, Occupants list) const {
-    std::vector<const Unit*> opposing;
+bool Instance::HasVisibleEnemyUnit(int32_t player, Simulation::Movement::Occupants list) const {
+    std::vector<const Simulation::Movement::Unit*> opposing;
     return GetVisibleOpposingUnits(player, list, opposing) && HasEnemyUnit(player, opposing);
 }
 
 // Linux XP2 RVA 0x2c43870
-bool Placement::HasVisibleEnemyUnit(int32_t player, Occupants list, bool* obstructs) const {
+bool Instance::HasVisibleEnemyUnit(int32_t player, Simulation::Movement::Occupants list, bool* obstructs) const {
     if (obstructs) *obstructs = false;
-    std::vector<const Unit*> opposing;
+    std::vector<const Simulation::Movement::Unit*> opposing;
     return GetVisibleOpposingUnits(player, list, opposing) && HasEnemyUnit(player, opposing, obstructs);
 }
 
 // Linux XP2 RVA 0x2be16c0
-bool Placement::HasEnemyUnit(int32_t player, Occupants list) const {
+bool Instance::HasEnemyUnit(int32_t player, Simulation::Movement::Occupants list) const {
     if (player == -1 || !players.at(player).player) return false;
     // XP2 restarts the inner scan at begin on each pass (0x2be1719).
     for (std::size_t pass = 0; pass < list.size(); ++pass)
@@ -592,8 +652,8 @@ bool Placement::HasEnemyUnit(int32_t player, Occupants list) const {
 }
 
 // Linux XP2 RVA 0x2be1410
-bool Placement::HasRivalUnit(const Formation& group, Occupants list) const {
-    std::vector<const Unit*> members;
+bool Instance::HasRivalUnit(const GameCore::Formation::Instance& group, Simulation::Movement::Occupants list) const {
+    std::vector<const Simulation::Movement::Unit*> members;
     if (!group.GetUnits(units, members)) return false;
     for (const auto* member : members)
         for (const auto* other : list)
@@ -602,14 +662,14 @@ bool Placement::HasRivalUnit(const Formation& group, Occupants list) const {
 }
 
 // Linux XP2 RVA 0x2c43690
-bool Placement::HasVisibleEnemyUnit(const Formation* group, Occupants list) const {
-    std::vector<const Unit*> opposing;
+bool Instance::HasVisibleEnemyUnit(const GameCore::Formation::Instance* group, Simulation::Movement::Occupants list) const {
+    std::vector<const Simulation::Movement::Unit*> opposing;
     return group && GetVisibleOpposingUnits(owner, list, opposing) &&
         (HasEnemyUnit(owner, opposing) || HasRivalUnit(*group, opposing));
 }
 
 // Linux XP2 RVA 0x2be1780
-bool Placement::HasEnemyUnit(int32_t player, Occupants list, bool* obstructs) const {
+bool Instance::HasEnemyUnit(int32_t player, Simulation::Movement::Occupants list, bool* obstructs) const {
     if (obstructs) {
         *obstructs = false;
     }
@@ -623,7 +683,7 @@ bool Placement::HasEnemyUnit(int32_t player, Occupants list, bool* obstructs) co
             if (IsAtWarWith(player, other->owner)) {
                 found = true;
                 if (obstructs) {
-                    *obstructs |= fortify::IsCombat(*other);
+                    *obstructs |= Simulation::Fortify::IsCombat(*other);
                 }
             }
         }
@@ -632,12 +692,12 @@ bool Placement::HasEnemyUnit(int32_t player, Occupants list, bool* obstructs) co
 }
 
 // Linux XP2 RVA 0x2be14e0
-bool Placement::HasRivalUnit(const Formation& group, Occupants list, bool* obstructs) const {
+bool Instance::HasRivalUnit(const GameCore::Formation::Instance& group, Simulation::Movement::Occupants list, bool* obstructs) const {
     if (obstructs) {
         *obstructs = false;
     }
     bool found = false;
-    std::vector<const Unit*> members;
+    std::vector<const Simulation::Movement::Unit*> members;
     (void)group.GetUnits(units, members);
     for (const auto* member : members) {
         for (const auto* other : list) {
@@ -653,14 +713,14 @@ bool Placement::HasRivalUnit(const Formation& group, Occupants list, bool* obstr
 }
 
 // Linux XP2 RVA 0x2c437b0
-bool Placement::HasVisibleEnemyUnit(const Formation* group, Occupants list, bool* obstructs) const {
-    std::vector<const Unit*> opposing;
+bool Instance::HasVisibleEnemyUnit(const GameCore::Formation::Instance* group, Simulation::Movement::Occupants list, bool* obstructs) const {
+    std::vector<const Simulation::Movement::Unit*> opposing;
     return group && GetVisibleOpposingUnits(owner, list, opposing) &&
         (HasEnemyUnit(owner, opposing, obstructs) || HasRivalUnit(*group, opposing, obstructs));
 }
 
 // Linux XP2 RVA 0x28cecc0
-bool Placement::IsUnitVisible(int32_t player, const Unit* unit, uint32_t flags) const {
+bool Instance::IsUnitVisible(int32_t player, const Simulation::Movement::Unit* unit, uint32_t flags) const {
     if (player == -1 || !unit) {
         return false;
     }
@@ -673,24 +733,32 @@ bool Placement::IsUnitVisible(int32_t player, const Unit* unit, uint32_t flags) 
     return def && (!def->team_visibility || unit->owner == player);
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
+
 // Linux XP2 RVA 0x2bdfdb0
 bool IsBetterDefenderThan(const Unit* candidate, const Unit* incumbent) {
     return !incumbent || (candidate && candidate->combat > incumbent->combat);
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x28c9e70
-const Unit* Placement::GetBestDefender(PlotCoord dest, int32_t defender_owner,
-        int32_t attacker_owner, const Unit* attacker, uint32_t flags) const {
+const Simulation::Movement::Unit* Instance::GetBestDefender(Simulation::PlotCoord dest, int32_t defender_owner,
+        int32_t attacker_owner, const Simulation::Movement::Unit* attacker, uint32_t flags) const {
     const bool bypass = (flags & 0x20) && attacker && attacker->bypass_combat;
     const auto list = occupants(dest, attacker ? attacker->layer : 0);
     const bool check_visibility = attacker_owner != -1 && players.at(attacker_owner).visibility;
-    const Unit* best = nullptr;
+    const Simulation::Movement::Unit* best = nullptr;
     for (const auto* other : list) {
         if (!other || delayed_death(*other) ||
             (defender_owner != -1 && defender_owner != other->owner) ||
             other->owner == attacker_owner ||
             ((flags & 1) && attacker_owner != -1 && !IsAtWarWith(other->owner, attacker_owner)) ||
-            (!(flags & 8) && !bypass && !fortify::IsCombat(*other)) || other == attacker ||
+            (!(flags & 8) && !bypass && !Simulation::Fortify::IsCombat(*other)) || other == attacker ||
             (check_visibility && !IsUnitVisible(attacker_owner, other, flags)) ||
             ((flags & 4) && (!other->CanMove() || other->IsCargo())) ||
             ((flags & 0x10) && other->domain == 1)) {
@@ -701,7 +769,7 @@ const Unit* Placement::GetBestDefender(PlotCoord dest, int32_t defender_owner,
                            (other->embarked && !other->fight_while_embarked)))) {
             return other;
         }
-        if (IsBetterDefenderThan(other, best)) {
+        if (Simulation::Movement::IsBetterDefenderThan(other, best)) {
             best = other;
         }
     }
@@ -709,7 +777,7 @@ const Unit* Placement::GetBestDefender(PlotCoord dest, int32_t defender_owner,
 }
 
 // Linux XP2 RVA 0x28cc4c0
-const PlacementDistrict* Placement::GetEnemyDistrict(PlotCoord dest, int32_t player) const {
+const Simulation::Movement::PlacementDistrict* Instance::GetEnemyDistrict(Simulation::PlotCoord dest, int32_t player) const {
     if (!dest.IsValid()) {
         return nullptr;
     }
@@ -719,17 +787,21 @@ const PlacementDistrict* Placement::GetEnemyDistrict(PlotCoord dest, int32_t pla
 }
 
 // Linux XP2 RVA 0x28cea90
-bool Placement::IsEnemyAt(const Unit& unit, int x, int y) const {
-    return IsEnemyAt(unit, PlotCoord{x, y});
+bool Instance::IsEnemyAt(const Simulation::Movement::Unit& unit, int x, int y) const {
+    return IsEnemyAt(unit, Simulation::PlotCoord{x, y});
 }
 
 // Linux XP2 RVA 0x28ceac0
-bool Placement::IsEnemyAt(const Unit& unit, const Map::Plot* plot) const {
+bool Instance::IsEnemyAt(const Simulation::Movement::Unit& unit, const GameCore::Map::IInstance::Plot* plot) const {
     return plot && IsEnemyAt(unit, plot->location.x, plot->location.y);
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
+
 namespace {
-const Unit* resolveUnit(const Placement& placement, const NotificationTarget& key) {
+const Unit* resolveUnit(const GameCore::Rules::Players::Shared::Instance& placement, const GameCore::Player::ComponentID& key) {
     const auto player = placement.players.find(key.owner);
     if (player == placement.players.end() || !player->second.player) return nullptr;
     const auto& units = player->second.player->units;
@@ -743,11 +815,15 @@ const Unit* resolveUnit(const Placement& placement, const NotificationTarget& ke
 }
 } // namespace
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x28cedf0
-bool Placement::HasReligiousDefender(UnitIDs list, int defender, int attacker, uint32_t options) const {
+bool Instance::HasReligiousDefender(Simulation::Movement::UnitIDs list, int defender, int attacker, uint32_t options) const {
     const bool check_visibility = attacker != -1 && players.at(attacker).visibility;
     for (const auto& key : list) {
-        const auto* unit = resolveUnit(*this, key);
+        const auto* unit = Simulation::Movement::resolveUnit(*this, key);
         if (!unit || delayed_death(*unit) || unit->owner == attacker ||
             (defender != -1 && unit->owner != defender)) continue;
         if (check_visibility && !IsUnitVisible(attacker, unit, 0)) continue;
@@ -758,32 +834,32 @@ bool Placement::HasReligiousDefender(UnitIDs list, int defender, int attacker, u
 }
 
 // Linux XP2 RVA 0x2be1310
-bool Placement::HasRivalUnit(const Formation& group, UnitIDs list) const {
-    std::vector<const Unit*> members;
+bool Instance::HasRivalUnit(const GameCore::Formation::Instance& group, Simulation::Movement::UnitIDs list) const {
+    std::vector<const Simulation::Movement::Unit*> members;
     if (!group.GetUnits(units, members)) return false;
     for (const auto* member : members)
         for (const auto& key : list)
-            if (const auto* other = resolveUnit(*this, key); other && AreRivalUnits(*member, *other))
+            if (const auto* other = Simulation::Movement::resolveUnit(*this, key); other && AreRivalUnits(*member, *other))
                 return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2be15f0
-bool Placement::HasRivalUnit(UnitIDs first, UnitIDs second) const {
+bool Instance::HasRivalUnit(Simulation::Movement::UnitIDs first, Simulation::Movement::UnitIDs second) const {
     for (const auto& key : first) {
-        const auto* member = resolveUnit(*this, key);
+        const auto* member = Simulation::Movement::resolveUnit(*this, key);
         if (!member) continue;
         for (const auto& candidate : second)
-            if (const auto* other = resolveUnit(*this, candidate); other && AreRivalUnits(*member, *other))
+            if (const auto* other = Simulation::Movement::resolveUnit(*this, candidate); other && AreRivalUnits(*member, *other))
                 return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x28ce9d0
-bool Placement::IsEnemyAt(const Unit& unit, PlotCoord dest) const {
+bool Instance::IsEnemyAt(const Simulation::Movement::Unit& unit, Simulation::PlotCoord dest) const {
     const auto* defender = GetBestDefender(dest, -1, unit.owner, &unit, 0x101);
-    if (defender && (defender->domain != 1 || defender->activity == skip_turn::intercept)) {
+    if (defender && (defender->domain != 1 || defender->activity == Simulation::SkipTurn::intercept)) {
         return true;
     }
     const auto* district = GetEnemyDistrict(dest, unit.owner);
@@ -792,10 +868,14 @@ bool Placement::IsEnemyAt(const Unit& unit, PlotCoord dest) const {
 }
 
 // Linux XP2 RVA 0x28cf040
-bool Placement::IsEnemyCity(PlotCoord dest, int32_t player) const {
+bool Instance::IsEnemyCity(Simulation::PlotCoord dest, int32_t player) const {
     const auto city = plot(dest).city_owner;
     return city != -1 && IsAtWarWith(city, player);
 }
+
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2bc8370
 int32_t Plot::GetDomainMask(int32_t domain) {
@@ -812,10 +892,14 @@ bool Plot::IsDomainValid(int32_t domain) const {
     return IsDomainMaskValid(GetDomainMask(domain));
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x2c424c0
-int32_t Placement::IsValidLocation(const Unit& unit, PlotCoord dest, uint32_t options,
-        PlotCoord* result, int32_t range, PlacementFilter filter) const {
-    const Plot* target = map.IsPlot(dest) ? &plot(dest) : nullptr;
+int32_t Instance::IsValidLocation(const Simulation::Movement::Unit& unit, Simulation::PlotCoord dest, uint32_t options,
+        Simulation::PlotCoord* result, int32_t range, Simulation::Movement::PlacementFilter filter) const {
+    const Simulation::Movement::Plot* target = map.IsPlot(dest) ? &plot(dest) : nullptr;
     if (target && !(options & 0x20)) {
         const auto& p = *target;
         bool rejected = p.impassable;
@@ -855,7 +939,7 @@ int32_t Placement::IsValidLocation(const Unit& unit, PlotCoord dest, uint32_t op
                 }
             } else if (war && p.district && p.district->defensible) {
                 rejected = unit.ranged_combat > unit.combat || unit.bombard_combat > unit.combat
-                    || (options & 0x40) || (fortify::IsCombat(unit) && !(options & 1));
+                    || (options & 0x40) || (Simulation::Fortify::IsCombat(unit) && !(options & 1));
             }
             const auto* player = players.at(subject).player;
             if (!player) {
@@ -885,6 +969,10 @@ int32_t Placement::IsValidLocation(const Unit& unit, PlotCoord dest, uint32_t op
     return 0;
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
+
 // Linux XP2 RVA 0x2424370
 bool Plot::IsCliffCrossing(int32_t direction) const {
     return direction != -1 && (static_cast<uint32_t>(cliffs) & (1u << (direction & 31)));
@@ -895,8 +983,12 @@ bool Plot::IsShallowWater() const {
     return water && terrain_shallow.value_or(false);
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x2bc9990
-bool Placement::IsAdjacentToLand(PlotCoord pos) const {
+bool Instance::IsAdjacentToLand(Simulation::PlotCoord pos) const {
     for (int32_t i = 0; i < 6; ++i) {
         const auto* neighbor = map.GetAdjacentPlot(pos, i);
         if (neighbor && !plot(neighbor->location).water) {
@@ -907,7 +999,7 @@ bool Placement::IsAdjacentToLand(PlotCoord pos) const {
 }
 
 // Linux XP2 RVA 0x2bc9a70
-bool Placement::IsAdjacentToShallowWater(PlotCoord pos) const {
+bool Instance::IsAdjacentToShallowWater(Simulation::PlotCoord pos) const {
     for (int32_t i = 0; i < 6; ++i) {
         const auto* neighbor = map.GetAdjacentPlot(pos, i);
         if (neighbor && plot(neighbor->location).IsShallowWater()) {
@@ -917,19 +1009,27 @@ bool Placement::IsAdjacentToShallowWater(PlotCoord pos) const {
     return false;
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x293d780
-bool Formation::GetIgnoreCliffs(const Units& owner_units) const {
-    return ignores(*this, owner_units, [](const Unit& unit) { return unit.CanIgnoreCliffs(); });
+bool Instance::GetIgnoreCliffs(const Simulation::Movement::Units& owner_units) const {
+    return Simulation::Movement::ignores(*this, owner_units, [](const Simulation::Movement::Unit& unit) { return unit.CanIgnoreCliffs(); });
 }
 
-UnitPlacement Placement::Validator() const {
-    return [this](const Unit& unit, PlotCoord dest, uint32_t options, PlotCoord* result,
-                  int32_t range, PlacementFilter filter) {
+} // namespace GameCore::Formation
+
+namespace GameCore::Rules::Players::Shared {
+
+Simulation::Movement::UnitPlacement Instance::Validator() const {
+    return [this](const Simulation::Movement::Unit& unit, Simulation::PlotCoord dest, uint32_t options, Simulation::PlotCoord* result,
+                  int32_t range, Simulation::Movement::PlacementFilter filter) {
         return IsValidLocation(unit, dest, options, result, range, std::move(filter));
     };
 }
 
-bool Placement::ShoreAllowed(const Plot& from, const Plot& to, uint32_t options) const {
+bool Instance::ShoreAllowed(const Simulation::Movement::Plot& from, const Simulation::Movement::Plot& to, uint32_t options) const {
     if (from.IsCliffCrossing(map.GetDirectionToPlot(from.location, to.location)) &&
         !from.city && !to.city && !formation.GetIgnoreCliffs(units)) {
         return false;
@@ -939,31 +1039,39 @@ bool Placement::ShoreAllowed(const Plot& from, const Plot& to, uint32_t options)
 }
 
 // Linux XP2 RVA 0x2bedd70
-bool Placement::CanEmbarkTo(PlotCoord from, PlotCoord to, bool allow_embarked) const {
+bool Instance::CanEmbarkTo(Simulation::PlotCoord from, Simulation::PlotCoord to, bool allow_embarked) const {
     return (!formation.IsEmbarked() || allow_embarked) && plot(to).water && formation.CanEmbark()
         && IsAdjacentToShallowWater(from) && ShoreAllowed(plot(from), plot(to), 1);
 }
 
 // Linux XP2 RVA 0x2bedeb0
-bool Placement::CanDisembarkTo(PlotCoord from, PlotCoord to, bool allow_unembarked,
+bool Instance::CanDisembarkTo(Simulation::PlotCoord from, Simulation::PlotCoord to, bool allow_unembarked,
                                 bool allow_naval) const {
     return formation.CanEmbark() && (formation.IsEmbarked() || allow_unembarked) && plot(from).water
         && IsAdjacentToLand(from) && ShoreAllowed(plot(from), plot(to), allow_naval ? 129 : 1);
 }
+
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2424340
 int32_t TurnAround(int32_t direction) {
     return static_cast<uint32_t>(direction) < 6 ? (direction + 3) % 6 : -1;
 }
 
+}
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x2c28e10
-bool Placement::ExertsZOC(const Unit& unit) const {
+bool Instance::ExertsZOC(const Simulation::Movement::Unit& unit) const {
     return !unit.IsEmbarked() && zoc(unit);
 }
 
 // Linux XP2 RVA 0x2beebe0
-void Placement::CheckImprovementZOC(bool& found, int32_t player, PlotCoord center,
-                                    PlotCoord pos) const {
+void Instance::CheckImprovementZOC(bool& found, int32_t player, Simulation::PlotCoord center,
+                                    Simulation::PlotCoord pos) const {
     if (found) return;
     const auto& tile = plot(pos);
     if (tile.improvement == -1 || tile.improvement_owner == -1 || tile.improvement_pillaged ||
@@ -974,30 +1082,38 @@ void Placement::CheckImprovementZOC(bool& found, int32_t player, PlotCoord cente
     found = (pos == center ? control.center : control.adjacent).value_or(0) > 0;
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x2949050
-bool Movement::ConsumesAllMoves(const Formation*, const Map::Plot*, const Map::Plot*, const Map::Plot*) {
+bool Movement::ConsumesAllMoves(const Instance*, const GameCore::Map::IInstance::Plot*, const GameCore::Map::IInstance::Plot*, const GameCore::Map::IInstance::Plot*) {
     return false;
 }
 
 // Linux XP2 RVA 0x2949840
-bool Movement::CostsOnlyOne(const Formation*, const Map::Plot*, const Map::Plot*, const Map::Plot*) {
+bool Movement::CostsOnlyOne(const Instance*, const GameCore::Map::IInstance::Plot*, const GameCore::Map::IInstance::Plot*, const GameCore::Map::IInstance::Plot*) {
     return false;
 }
 
+} // namespace GameCore::Formation
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x2bed340
-bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
-        initialization::LayeredPlotCoord location, PlotCoord final_destination, bool full) const {
+bool Instance::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
+        GameCore::LayeredPlotCoord location, Simulation::PlotCoord final_destination, bool full) const {
     const auto* dest = map.GetPlot(final_destination.x, final_destination.y);
     return IsInEnemyZOC(player, domain, religion, location, dest, full);
 }
 
 // Linux XP2 RVA 0x2becf40
-bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
-        initialization::LayeredPlotCoord location, const Map::Plot* final_destination, bool full) const {
+bool Instance::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
+        GameCore::LayeredPlotCoord location, const GameCore::Map::IInstance::Plot* final_destination, bool full) const {
     const auto to = location.location;
     const auto layer_id = int32_t(location.GetLayerID());
     bool found = false;
-    map.IterateNeighbors(to.x, to.y, 1, [&](const Map::Plot* tile) {
+    map.IterateNeighbors(to.x, to.y, 1, [&](const GameCore::Map::IInstance::Plot* tile) {
         CheckImprovementZOC(found, player, to, tile->location);
     });
     if (found) return true;
@@ -1013,8 +1129,8 @@ bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
             found = true;
             continue;
         }
-        const terrain::Edges edges{.river_crossings = tile.river_crossings};
-        if (edges.IsRiverCrossing(TurnAround(d)) && !tile.city) continue;
+        const Simulation::Terrain::Edges edges{.river_crossings = tile.river_crossings};
+        if (edges.IsRiverCrossing(Simulation::Movement::TurnAround(d)) && !tile.city) continue;
         for (const auto* unit : occupants(pos, layer_id)) {
             if (!unit || unit->owner == player ||
                 (layer_id != 3 && !IsAtWarWith(player, unit->owner)) ||
@@ -1031,31 +1147,35 @@ bool Placement::IsInEnemyZOC(int32_t player, int32_t domain, int32_t religion,
 
 // XP2 ignores the traversed source. The layer lookup uses the formation's actual location.
 // Linux XP2 RVA 0x2949740
-bool Placement::IsSlowedByZOC(PlotCoord formation_location, PlotCoord to,
-                               std::optional<PlotCoord> exception) const {
+bool Instance::IsSlowedByZOC(Simulation::PlotCoord formation_location, Simulation::PlotCoord to,
+                               std::optional<Simulation::PlotCoord> exception) const {
     if (formation.IgnoresZOC()) return false;
     const auto domain = formation.GetDomain();
     const auto religion = formation.GetReligionType(units);
     const auto current_layer = GetLocationLayer(formation_location);
-    const initialization::LayeredPlotCoord destination{to, uint32_t(current_layer)};
+    const GameCore::LayeredPlotCoord destination{to, uint32_t(current_layer)};
     const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, current_layer), false);
     return IsInEnemyZOC(owner, domain, religion, destination,
                         exception ? map.GetPlot(*exception) : nullptr, count >= plot_unit_limit);
 }
 
 // Linux XP2 RVA 0x2949060
-bool Placement::IsSlowedByZOC(PlotCoord to, std::optional<PlotCoord> exception,
-                               const PathSearch& cache) const {
+bool Instance::IsSlowedByZOC(Simulation::PlotCoord to, std::optional<Simulation::PlotCoord> exception,
+                               const Simulation::Movement::PathSearch& cache) const {
     if (cache.IgnoresZOC()) return false;
-    const initialization::LayeredPlotCoord destination{to, uint32_t(cache.layer)};
+    const GameCore::LayeredPlotCoord destination{to, uint32_t(cache.layer)};
     const auto count = GetFriendlyUnitsOfTypeCount(occupants(to, cache.layer), false);
     return IsInEnemyZOC(cache.GetOwner(), cache.GetDomainType(), cache.GetReligion(), destination,
                         exception ? map.GetPlot(*exception) : nullptr, count >= plot_unit_limit);
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace Simulation::Movement {
+
 namespace {
 
-void bind_path_occupancy(const Placement& rules, PathQueries& q, const int32_t& layer) {
+void bind_path_occupancy(const GameCore::Rules::Players::Shared::Instance& rules, PathQueries& q, const int32_t& layer) {
     q.friendly_count = [&rules, &layer](auto pos) {
         return rules.GetFriendlyUnitsOfTypeCount(rules.occupants(pos, layer), false);
     };
@@ -1073,11 +1193,15 @@ void bind_path_occupancy(const Placement& rules, PathQueries& q, const int32_t& 
 
 }  // namespace
 
-void Placement::BindPath(PathSearch& search) const {
+}
+
+namespace GameCore::Rules::Players::Shared {
+
+void Instance::BindPath(Simulation::Movement::PathSearch& search) const {
     auto& q = search.queries;
     BindPath(q);
     search.map = &map;
-    bind_path_occupancy(*this, q, search.layer);
+    Simulation::Movement::bind_path_occupancy(*this, q, search.layer);
     q.location_layer = [this](auto pos) { return GetLocationLayer(pos); };
     q.slowed_by_zoc = [this, &search](auto, auto to) {
         return IsSlowedByZOC(search.FormationLocation(), to, search.GetFinalDestination());
@@ -1087,11 +1211,11 @@ void Placement::BindPath(PathSearch& search) const {
     };
 }
 
-void Placement::BindPath(PathQueries& q) const {
+void Instance::BindPath(Simulation::Movement::PathQueries& q) const {
     q.placement = [this](auto pos, auto options) {
         return formation.IsValidLocation(units, pos, options, nullptr, INT32_MAX, {}, Validator());
     };
-    bind_path_occupancy(*this, q, layer);
+    Simulation::Movement::bind_path_occupancy(*this, q, layer);
     q.can_embark = [this](auto from, auto to) { return CanEmbarkTo(from, to, true); };
     q.can_disembark = [this](auto from, auto to, bool naval) {
         return CanDisembarkTo(from, to, true, naval);
@@ -1108,10 +1232,14 @@ void Placement::BindPath(PathQueries& q) const {
     q.bribe_turns = [this](auto tribe, auto player) { return bribe_turns(tribe, player).value(); };
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x2c43140
-int32_t Formation::IsValidLocation(const Units& owner_units, const PlotCoord& location,
-        uint32_t options, PlotCoord* result, int32_t range, PlacementFilter filter,
-        const UnitPlacement& validate) const {
+int32_t Instance::IsValidLocation(const Simulation::Movement::Units& owner_units, const Simulation::PlotCoord& location,
+        uint32_t options, Simulation::PlotCoord* result, int32_t range, Simulation::Movement::PlacementFilter filter,
+        const Simulation::Movement::UnitPlacement& validate) const {
     const auto count = static_cast<uint32_t>(members.size());
     for (uint32_t i = 0; i < count; ++i) {
         const auto found = owner_units.find(members[i]);
@@ -1125,6 +1253,10 @@ int32_t Formation::IsValidLocation(const Units& owner_units, const PlotCoord& lo
     }
     return 1;
 }
+
+} // namespace GameCore::Formation
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x29455b0
 uint32_t MoveOptionsToPlacementValidateOptions(uint32_t flags) {
@@ -1148,14 +1280,14 @@ bool PathSearch::PathDestValid(PlotCoord location, bool has_formation) const {
 
 // Linux XP2 RVA 0x2948fc0
 int32_t PathSearch::PathHeuristic(PlotCoord from, PlotCoord to, int32_t edge_q8) const {
-    const auto distance = Map::GetPlotDistance(from, to, grid.width, grid.height,
+    const auto distance = GameCore::Map::IInstance::GetPlotDistance(from, to, grid.width, grid.height,
                                                grid.wrap_x, grid.wrap_y);
     const auto factor = edge_q8 < 0 ? 1000 : std::min(edge_q8 / 256, 1000);
     return static_cast<int32_t>(static_cast<uint32_t>(distance) * static_cast<uint32_t>(factor));
 }
 
 // Linux XP2 RVA 0x2949230
-void PathSearch::PathNodeInitializeCache(const PathNode* parent, PathNode& child) const {
+void PathSearch::PathNodeInitializeCache(const GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child) const {
     auto& c = child.cache;
     if (c.initialized) {
         return;
@@ -1204,7 +1336,7 @@ void PathSearch::PathNodeInitializeCache(const PathNode* parent, PathNode& child
 }
 
 // Linux XP2 RVA 0x2945790
-void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode& child) {
+void PathSearch::CalculateMovementPoints(const GameCore::Pathfinder::WorkingNode* parent, const GameCore::Pathfinder::WorkingNode& child) {
     if (last.parent == parent && last.child == &child) {
         return;
     }
@@ -1257,7 +1389,7 @@ void PathSearch::CalculateMovementPoints(const PathNode* parent, const PathNode&
 }
 
 // Linux XP2 RVA 0x2945c40
-bool PathSearch::PathAdd(const PathNode* parent, PathNode& child, int32_t event) {
+bool PathSearch::PathAdd(const GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child, int32_t event) {
     if (event != 5) {
         CalculateMovementPoints(parent, child);
         child.remaining_q8 = GetLastMovementRemaining();
@@ -1268,7 +1400,7 @@ bool PathSearch::PathAdd(const PathNode* parent, PathNode& child, int32_t event)
 }
 
 // Linux XP2 RVA 0x2946a80
-bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
+bool PathSearch::PathValid(const GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child) {
     PathNodeInitializeCache(parent, child);
     CalculateMovementPoints(parent, child);
     if (!parent) {
@@ -1287,7 +1419,7 @@ bool PathSearch::PathValid(const PathNode* parent, PathNode& child) {
     // Start with the proposed edge. The child may still link to a different parent.
     int32_t next_turn = -1;
     bool obstruction = false;
-    const PathNode* node = &child;
+    const GameCore::Pathfinder::WorkingNode* node = &child;
     auto turn = GetLastMovementTurns();
     bool first = true;
     while (node) {
@@ -1375,8 +1507,12 @@ int32_t AddClamped(int32_t a, int32_t b, bool* overflow) {
     return FixedPointT<8>::AddClamped(a, b, overflow);
 }
 
+}
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x293dba0
-int32_t Formation::GetReligionType(const Units& units) const {
+int32_t Instance::GetReligionType(const Simulation::Movement::Units& units) const {
     for (const auto id : members) {
         auto member = units.find(id);
         if (member != units.end()) return member->second.religion;
@@ -1384,21 +1520,33 @@ int32_t Formation::GetReligionType(const Units& units) const {
     return -1;
 }
 
+} // namespace GameCore::Formation
+
+namespace GameCore::Rules::Players::Shared {
+
 // Linux XP2 RVA 0x293daf0
-int32_t Placement::GetLocationLayer(PlotCoord formation_location) const {
+int32_t Instance::GetLocationLayer(Simulation::PlotCoord formation_location) const {
     if (!formation_location.IsValid() || formation.members.empty()) return -1;
     return unit_layer ? unit_layer(owner, formation.members.front(), formation_location) : layer;
 }
 
+} // namespace GameCore::Rules::Players::Shared
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x2702e40
-int32_t Formation::GetDomain() const {
+int32_t Instance::GetDomain() const {
     return domain;
 }
 
 // Linux XP2 RVA 0x294aed0
-bool Formation::IgnoresZOC() const {
+bool Instance::IgnoresZOC() const {
     return ignores_zoc;
 }
+
+} // namespace GameCore::Formation
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x294a980
 int32_t PathSearch::GetLastMovementTurns() const { return last.turn; }
@@ -1413,7 +1561,7 @@ int32_t PathSearch::GetLastMovementExitCost() const { return last.exit_q8; }
 int32_t PathSearch::GetLastMovementCost() const { return last.cost_q8; }
 
 // Linux XP2 RVA 0x294ac40
-const visibility::Instance* PathSearch::GetPlayerVisibility() const { return sight; }
+const GameCore::Map::Player::Visibility::Instance* PathSearch::GetPlayerVisibility() const { return sight; }
 
 // Linux XP2 RVA 0x294ac80
 int32_t PathSearch::GetStartingMovementRemaining() const { return starting_q8; }
@@ -1484,7 +1632,7 @@ static std::optional<PlotCoord> destination_plot(const PathSearch& path) {
     const auto [x, y] = path.destination;
     if (x == -9999 || y == -9999) return std::nullopt;
     const auto [width, height, wrap_x, wrap_y] = path.grid;
-    const PlotCoord p{Map::CoordRange(x, width, wrap_x), Map::CoordRange(y, height, wrap_y)};
+    const PlotCoord p{GameCore::Map::IInstance::CoordRange(x, width, wrap_x), GameCore::Map::IInstance::CoordRange(y, height, wrap_y)};
     if (p.x < 0 || p.x >= width || p.y < 0 || p.y >= height) return std::nullopt;
     return p;
 }
@@ -1539,7 +1687,7 @@ void PathSearch::PathInitialize(const PathFormation& input) {
 }
 
 // Linux XP2 RVA 0x2946520
-int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
+int32_t PathSearch::PathCost(const GameCore::Pathfinder::WorkingNode& parent, const GameCore::Pathfinder::WorkingNode& child) {
     CalculateMovementPoints(&parent, child);
     const auto from = parent.location();
     const auto to = child.location();
@@ -1591,14 +1739,14 @@ int32_t PathSearch::PathCost(const PathNode& parent, const PathNode& child) {
 }
 
 // Linux XP2 RVA 0x2947510
-int32_t PathSearch::PathNodeExtraChildrenCount(const PathNode& node) const {
+int32_t PathSearch::PathNodeExtraChildrenCount(const GameCore::Pathfinder::WorkingNode& node) const {
     if (IncludesNavalUnit() || !queries.portals) return 0;
     const auto* portal = queries.portals->GetPortalAtPlot(node.location());
     return portal ? static_cast<int32_t>(portal->GetExitCount()) : 0;
 }
 
 // Linux XP2 RVA 0x2947550
-bool PathSearch::PathNodeGetExtraChildren(const PathNode& node, int32_t index, PlotCoord& out) const {
+bool PathSearch::PathNodeGetExtraChildren(const GameCore::Pathfinder::WorkingNode& node, int32_t index, PlotCoord& out) const {
     if (!queries.portals || index < 0) return false;
     const auto* portal = queries.portals->GetPortalAtPlot(node.location());
     if (!portal || static_cast<std::uint32_t>(index) >= portal->GetExitCount()) return false;
@@ -1606,16 +1754,20 @@ bool PathSearch::PathNodeGetExtraChildren(const PathNode& node, int32_t index, P
     return true;
 }
 
+}
+
+namespace GameCore::Pathfinder {
+
 // Linux XP2 RVA 0x294ad40
-void PathNode::Cache::SetNumFriendlyUnitsOfType(uint32_t count) {
+void WorkingNode::Cache::SetNumFriendlyUnitsOfType(uint32_t count) {
     friendly = static_cast<std::uint16_t>(count);
 }
 
 // Linux XP2 RVA 0x294a940
-uint32_t PathNode::Cache::GetNumFriendlyUnitsOfType() const { return friendly; }
+uint32_t WorkingNode::Cache::GetNumFriendlyUnitsOfType() const { return friendly; }
 
 // Linux XP2 RVA 0x2a520d0
-PathNode PathNode::WorkingNode() { return {-1, -1}; }
+WorkingNode WorkingNode::MakeWorkingNode() { return {-1, -1}; }
 
 // Linux XP2 RVA 0x2a52b30
 PackedCoord::PackedCoord(uint32_t x, uint32_t y)
@@ -1628,10 +1780,10 @@ int32_t PackedCoord::GetX() const { return value >> 8; }
 int32_t PackedCoord::GetY() const { return value & 255; }
 
 // Linux XP2 RVA 0x2a525a0
-PlotCoord PackedCoord::GetCoord() const { return {GetX(), GetY()}; }
+Simulation::PlotCoord PackedCoord::GetCoord() const { return {GetX(), GetY()}; }
 
 // Linux XP2 RVA 0x2a52210
-void PathNode::Clear() {
+void WorkingNode::Clear() {
     parent = nullptr;
     total_q8 = known_q8 = exit_q8 = heuristic = remaining_q8 = turn = 0;
     status = Status::unseen;
@@ -1640,43 +1792,47 @@ void PathNode::Clear() {
 }
 
 // Linux XP2 RVA 0x2a51490
-void PathNode::PushChild(const PathNode& child) {
+void WorkingNode::PushChild(const WorkingNode& child) {
     children.emplace_back(child.x, child.y);
 }
+
+} // namespace GameCore::Pathfinder
+
+namespace Simulation::Movement {
 
 namespace {
 
 PathDelegates formation_delegates() {
     PathDelegates d;
-    d.is_path_dest = [](PlotCoord p, const void*, TwoLayer& f) {
+    d.is_path_dest = [](PlotCoord p, const void*, GameCore::Pathfinder::TwoLayer& f) {
         return f.path.PathDest(p);
     };
-    d.dest_valid = [](PlotCoord p, const void* data, TwoLayer& f) {
+    d.dest_valid = [](PlotCoord p, const void* data, GameCore::Pathfinder::TwoLayer& f) {
         return f.GetScratchBuffer().PathDestValid(p, data != nullptr);
     };
-    d.edge_cost = [](PathNode& parent, PathNode& child, int, const void*, TwoLayer& f) {
+    d.edge_cost = [](GameCore::Pathfinder::WorkingNode& parent, GameCore::Pathfinder::WorkingNode& child, int, const void*, GameCore::Pathfinder::TwoLayer& f) {
         return f.GetScratchBuffer().PathCost(parent, child);
     };
-    d.valid = [](PathNode* parent, PathNode& child, int, const void*, TwoLayer& f) {
+    d.valid = [](GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child, int, const void*, GameCore::Pathfinder::TwoLayer& f) {
         return f.GetScratchBuffer().PathValid(parent, child);
     };
-    d.notify_child = [](PathNode* parent, PathNode& child, int event, const void*, TwoLayer& f) {
+    d.notify_child = [](GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child, int event, const void*, GameCore::Pathfinder::TwoLayer& f) {
         return f.GetScratchBuffer().PathAdd(parent, child, event);
     };
-    d.notify_list = [](PathNode*, PathNode& node, int event, const void*, TwoLayer& f) {
+    d.notify_list = [](GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode& node, int event, const void*, GameCore::Pathfinder::TwoLayer& f) {
         return f.PathNodeAdd(node, event);
     };
-    d.extra_count = [](const PathNode& node, TwoLayer& f) {
+    d.extra_count = [](const GameCore::Pathfinder::WorkingNode& node, GameCore::Pathfinder::TwoLayer& f) {
         return f.GetScratchBuffer().PathNodeExtraChildrenCount(node);
     };
-    d.extra_child = [](const PathNode& node, int index, PlotCoord& out, TwoLayer& f) {
+    d.extra_child = [](const GameCore::Pathfinder::WorkingNode& node, int index, PlotCoord& out, GameCore::Pathfinder::TwoLayer& f) {
         return f.path.PathNodeGetExtraChildren(node, index, out);
     };
-    d.initialize = [](const void*, const PathFormation* input, TwoLayer& f) {
+    d.initialize = [](const void*, const PathFormation* input, GameCore::Pathfinder::TwoLayer& f) {
         if (!input || !input->formation) throw std::invalid_argument("Missing path formation");
         f.GetScratchBuffer().PathInitialize(*input);
     };
-    d.uninitialize = [](TwoLayer& f) { f.path.PathUninitialize(); };
+    d.uninitialize = [](GameCore::Pathfinder::TwoLayer& f) { f.path.PathUninitialize(); };
     return d;
 }
 
@@ -1685,26 +1841,26 @@ PathDelegates formation_delegates() {
 // Adapt the existing trade, map and region callback objects to individual slots.
 PathDelegates BindCallbacks(PathCallbacks& c) {
     PathDelegates d;
-    d.is_path_dest = [&c](PlotCoord p, const void*, TwoLayer&) { return c.PathDest(p); };
-    d.dest_valid = [&c](PlotCoord p, const void*, TwoLayer&) { return c.PathDestValid(p); };
-    d.edge_cost = [&c](PathNode& a, PathNode& b, int, const void*, TwoLayer&) {
+    d.is_path_dest = [&c](PlotCoord p, const void*, GameCore::Pathfinder::TwoLayer&) { return c.PathDest(p); };
+    d.dest_valid = [&c](PlotCoord p, const void*, GameCore::Pathfinder::TwoLayer&) { return c.PathDestValid(p); };
+    d.edge_cost = [&c](GameCore::Pathfinder::WorkingNode& a, GameCore::Pathfinder::WorkingNode& b, int, const void*, GameCore::Pathfinder::TwoLayer&) {
         return c.PathCost(a, b);
     };
-    d.valid = [&c](PathNode* a, PathNode& b, int, const void*, TwoLayer&) {
+    d.valid = [&c](GameCore::Pathfinder::WorkingNode* a, GameCore::Pathfinder::WorkingNode& b, int, const void*, GameCore::Pathfinder::TwoLayer&) {
         return c.PathValid(a, b);
     };
-    d.notify_child = [&c](PathNode* a, PathNode& b, int event, const void*, TwoLayer&) {
+    d.notify_child = [&c](GameCore::Pathfinder::WorkingNode* a, GameCore::Pathfinder::WorkingNode& b, int event, const void*, GameCore::Pathfinder::TwoLayer&) {
         return c.PathAdd(a, b, event);
     };
-    d.notify_list = [&c](PathNode*, PathNode& b, int event, const void*, TwoLayer&) {
+    d.notify_list = [&c](GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode& b, int event, const void*, GameCore::Pathfinder::TwoLayer&) {
         return c.PathNodeAdd(b, event);
     };
-    d.extra_count = [&c](const PathNode& n, TwoLayer&) { return c.PathNodeExtraChildrenCount(n); };
-    d.extra_child = [&c](const PathNode& n, int i, PlotCoord& out, TwoLayer&) {
+    d.extra_count = [&c](const GameCore::Pathfinder::WorkingNode& n, GameCore::Pathfinder::TwoLayer&) { return c.PathNodeExtraChildrenCount(n); };
+    d.extra_child = [&c](const GameCore::Pathfinder::WorkingNode& n, int i, PlotCoord& out, GameCore::Pathfinder::TwoLayer&) {
         return c.PathNodeGetExtraChildren(n, i, out);
     };
-    d.initialize = [&c](const void*, const PathFormation*, TwoLayer&) { c.PathInitialize(); };
-    d.uninitialize = [&c](TwoLayer&) { c.PathUninitialize(); };
+    d.initialize = [&c](const void*, const PathFormation*, GameCore::Pathfinder::TwoLayer&) { c.PathInitialize(); };
+    d.uninitialize = [&c](GameCore::Pathfinder::TwoLayer&) { c.PathUninitialize(); };
     return d;
 }
 
@@ -1712,27 +1868,31 @@ PathDelegates BindCallbacks(PathCallbacks& c) {
 InitializationParameters::InitializationParameters() = default;
 
 // Linux XP2 RVA 0x2a50260
-InitializationParameters::InitializationParameters(const Map& map)
+InitializationParameters::InitializationParameters(const GameCore::Map::IInstance& map)
     : grid{map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY()} {}
 
 // Linux XP2 RVA 0x2a50340
 PathfinderInstance::PathfinderInstance() = default;
+
+}
+
+namespace GameCore::Pathfinder {
 
 // Linux XP2 RVA 0x2a53e50
 TwoLayer::TwoLayer() = default;
 
 // Standalone adapter for an initialized finder. Only the direct formation
 // tests opt in to a heuristic. The movement pool binds the XP2 defaults.
-TwoLayer::TwoLayer(Grid grid, Execution host, PathCallbacks* callbacks) : TwoLayer() {
+TwoLayer::TwoLayer(Simulation::Movement::Grid grid, Execution host, Simulation::Movement::PathCallbacks* callbacks) : TwoLayer() {
     execution = host;
-    InitializationParameters parameters;
+    Simulation::Movement::InitializationParameters parameters;
     parameters.grid = grid;
     if (callbacks) {
-        parameters.delegates = BindCallbacks(*callbacks);
+        parameters.delegates = Simulation::Movement::BindCallbacks(*callbacks);
         InitializeInstance(parameters);
     } else {
-        parameters.delegates = formation_delegates();
-        parameters.delegates.heuristic = &PathSearch::PathHeuristic;
+        parameters.delegates = Simulation::Movement::formation_delegates();
+        parameters.delegates.heuristic = &Simulation::Movement::PathSearch::PathHeuristic;
         Initialize(parameters);
     }
 }
@@ -1746,23 +1906,23 @@ void TwoLayer::UninitializeInstance() {
     pending.clear();
     last_node = nullptr;
     path.last = {};
-    std::vector<PathNode>().swap(normal_nodes);
+    std::vector<WorkingNode>().swap(normal_nodes);
 }
 
 // Linux XP2 RVA 0x2a540c0
 void TwoLayer::Uninitialize() {
     UninitializeInstance();
-    std::vector<PathNode>().swap(partial_nodes);
+    std::vector<WorkingNode>().swap(partial_nodes);
 }
 
 // Linux XP2 RVA 0x2a50650
-void TwoLayer::InitializeInstance(const InitializationParameters& parameters) {
+void TwoLayer::InitializeInstance(const Simulation::Movement::InitializationParameters& parameters) {
     const auto grid = parameters.grid;
     if (grid.width < 0 || grid.height < 0 || grid.width > 32768 || grid.height > 32768) {
         throw std::invalid_argument("Pathfinder dimensions must fit signed node coordinates");
     }
     Uninitialize();
-    static_cast<PathDelegates&>(*this) = parameters.delegates;
+    static_cast<Simulation::Movement::PathDelegates&>(*this) = parameters.delegates;
     data = parameters.data;
     path.grid = grid;
     path.origin = path.destination = {-1, -1};
@@ -1773,7 +1933,7 @@ void TwoLayer::InitializeInstance(const InitializationParameters& parameters) {
     normal_nodes.reserve(grid.width * grid.height);
     for (int32_t x = 0; x < grid.width; ++x) {
         for (int32_t y = 0; y < grid.height; ++y) {
-            auto& node = normal_nodes.emplace_back(PathNode::WorkingNode());
+            auto& node = normal_nodes.emplace_back(WorkingNode::MakeWorkingNode());
             node.x = static_cast<std::int16_t>(x);
             node.y = static_cast<std::int16_t>(y);
         }
@@ -1781,22 +1941,30 @@ void TwoLayer::InitializeInstance(const InitializationParameters& parameters) {
 }
 
 // Linux XP2 RVA 0x2a53ee0
-void TwoLayer::Initialize(const InitializationParameters& parameters) {
+void TwoLayer::Initialize(const Simulation::Movement::InitializationParameters& parameters) {
     Uninitialize();
     InitializeInstance(parameters);
     partial_nodes = normal_nodes;
 }
 
+} // namespace GameCore::Pathfinder
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x294b910
 MovementPathFinder::MovementPathFinder() = default;
 
 // Linux XP2 RVA 0x294b970
-void MovementPathFinder::Initialize(const InitializationParameters& parameters) {
-    TwoLayer::Initialize(parameters);
+void MovementPathFinder::Initialize(const Simulation::Movement::InitializationParameters& parameters) {
+    GameCore::Pathfinder::TwoLayer::Initialize(parameters);
 }
 
 // Linux XP2 RVA 0x294b980
-void MovementPathFinder::Uninitialize() { TwoLayer::Uninitialize(); }
+void MovementPathFinder::Uninitialize() { GameCore::Pathfinder::TwoLayer::Uninitialize(); }
+
+} // namespace GameCore::Formation
+
+namespace GameCore::Pathfinder {
 
 // Linux XP2 RVA 0x2a50910
 void TwoLayer::GetLock() { lock.lock(); }
@@ -1806,6 +1974,10 @@ bool TwoLayer::TryLock() { return lock.try_lock(); }
 
 // Linux XP2 RVA 0x2a50930
 void TwoLayer::ReleaseLock() { lock.unlock(); }
+
+} // namespace GameCore::Pathfinder
+
+namespace GameCore::Formation {
 
 // Linux XP2 RVA 0x2945100
 MovementPathFinder* Movement::AcquirePathFinder() {
@@ -1823,17 +1995,21 @@ void Movement::Uninitialize() {
     while (!finders.empty()) finders.pop_back();
 }
 
+} // namespace GameCore::Formation
+
+namespace GameCore::Pathfinder {
+
 // Linux XP2 RVA 0x294a930
 void* TwoLayer::GetScratchPointer1() { return scratch1; }
 
 // Linux XP2 RVA 0x294a950
-PathSearch& TwoLayer::GetScratchBuffer() { return path; }
+Simulation::Movement::PathSearch& TwoLayer::GetScratchBuffer() { return path; }
 
 // Linux XP2 RVA 0x294a960
 uint32_t TwoLayer::GetInfo() const { return path.flags; }
 
 // Linux XP2 RVA 0x294abf0
-PathNode* TwoLayer::GetLastNode() { return last_node; }
+WorkingNode* TwoLayer::GetLastNode() { return last_node; }
 
 // Linux XP2 RVA 0x294ac20
 int32_t TwoLayer::GetDestX() const { return path.destination.x; }
@@ -1857,8 +2033,8 @@ bool TwoLayer::IsWrapY() const { return path.grid.wrap_y; }
 void TwoLayer::SetAbort(bool abort) { path.abort = abort; }
 
 // Linux XP2 RVA 0x2a541a0
-const Map::Plot* TwoLayer::GetPathEndTurnPlot() const {
-    const PathNode* node = last_node;
+const GameCore::Map::IInstance::Plot* TwoLayer::GetPathEndTurnPlot() const {
+    const WorkingNode* node = last_node;
     if (!node) return nullptr;
     if (node->parent) {
         while (node && node->turn != 1) node = node->parent;
@@ -1869,56 +2045,56 @@ const Map::Plot* TwoLayer::GetPathEndTurnPlot() const {
 }
 
 // Linux XP2 RVA 0x2949c00
-PathDelegates::Destination TwoLayer::SetIsPathDestDelegate(Destination value) {
+Simulation::Movement::PathDelegates::Destination TwoLayer::SetIsPathDestDelegate(Destination value) {
     return std::exchange(is_path_dest, std::move(value));
 }
 
 // Linux XP2 RVA 0x2949c60
-PathDelegates::Node TwoLayer::SetValidDelegate(Node value) {
+Simulation::Movement::PathDelegates::Node TwoLayer::SetValidDelegate(Node value) {
     return std::exchange(valid, std::move(value));
 }
 
 // Linux XP2 RVA 0x2949ca0
-PathDelegates::Node TwoLayer::SetNotifyListDelegate(Node value) {
+Simulation::Movement::PathDelegates::Node TwoLayer::SetNotifyListDelegate(Node value) {
     return std::exchange(notify_list, std::move(value));
 }
 
 // Linux XP2 RVA 0x2949ee0
-PathDelegates::Node TwoLayer::SetNotifyChildDelegate(Node value) {
+Simulation::Movement::PathDelegates::Node TwoLayer::SetNotifyChildDelegate(Node value) {
     return std::exchange(notify_child, std::move(value));
 }
 
 // Linux XP2 RVA 0x294a080
-PathDelegates::Destination TwoLayer::SetDestValidDelegate(Destination value) {
+Simulation::Movement::PathDelegates::Destination TwoLayer::SetDestValidDelegate(Destination value) {
     return std::exchange(dest_valid, std::move(value));
 }
 
 // Linux XP2 RVA 0x294a0d0
-PathDelegates::Initializer TwoLayer::GetInitializeDelegate() const { return initialize; }
+Simulation::Movement::PathDelegates::Initializer TwoLayer::GetInitializeDelegate() const { return initialize; }
 
 // Linux XP2 RVA 0x294a0f0
-PathDelegates::Initializer TwoLayer::SetInitializeDelegate(Initializer value) {
+Simulation::Movement::PathDelegates::Initializer TwoLayer::SetInitializeDelegate(Initializer value) {
     return std::exchange(initialize, std::move(value));
 }
 
 // Linux XP2 RVA 0x294a1e0
-PathDelegates::Heuristic TwoLayer::SetHeuristicDelegate(Heuristic value) {
+Simulation::Movement::PathDelegates::Heuristic TwoLayer::SetHeuristicDelegate(Heuristic value) {
     return std::exchange(heuristic, std::move(value));
 }
 
 // Linux XP2 RVA 0x294ae00
-bool TwoLayer::IsPathDest(PlotCoord p) {
+bool TwoLayer::IsPathDest(Simulation::PlotCoord p) {
     return is_path_dest && is_path_dest(p, data, *this) != 0;
 }
 
 // Linux XP2 RVA 0x2a52340
-int32_t TwoLayer::udFunc(const Node& callback, PathNode* parent, PathNode& child, int32_t event) {
-    return q8(callback ? callback(parent, child, event, data, *this) : 1);
+int32_t TwoLayer::udFunc(const Node& callback, WorkingNode* parent, WorkingNode& child, int32_t event) {
+    return Simulation::Movement::q8(callback ? callback(parent, child, event, data, *this) : 1);
 }
 
 // Linux XP2 RVA 0x2a52510
-int32_t TwoLayer::udFunc(const Cost& callback, PathNode& parent, PathNode& child, int32_t event) {
-    return callback ? callback(parent, child, event, data, *this) : q8(1);
+int32_t TwoLayer::udFunc(const Cost& callback, WorkingNode& parent, WorkingNode& child, int32_t event) {
+    return callback ? callback(parent, child, event, data, *this) : Simulation::Movement::q8(1);
 }
 
 // Linux XP2 RVA 0x294aab0
@@ -1952,8 +2128,12 @@ void TwoLayer::SetScratchPointer2(void* value) {
     scratch2 = value;
 }
 
+} // namespace GameCore::Pathfinder
+
+namespace GameCore::AI::Planning {
+
 // Linux XP2 RVA 0x21b78d0
-void PlotsOnly::Initialize(const Unit& unit, bool moves_required, int32_t turns) {
+void PlotsOnly::Initialize(const Simulation::Movement::Unit& unit, bool moves_required, int32_t turns) {
     require_moves = moves_required;
     // The separate range read has no effect on the capacity calculation.
     const uint32_t radius = static_cast<uint32_t>(unit.GetMaxMoves()) * static_cast<uint32_t>(turns);
@@ -1964,28 +2144,32 @@ void PlotsOnly::Initialize(const Unit& unit, bool moves_required, int32_t turns)
 bool PlotsOnly::GetsCombatInfo() const { return false; }
 
 // Linux XP2 RVA 0x21b7910
-void PlotsOnly::AddReachablePosition(PlotCoord p, PlotCoord, uint32_t, int32_t remaining_q8,
+void PlotsOnly::AddReachablePosition(Simulation::PlotCoord p, Simulation::PlotCoord, uint32_t, int32_t remaining_q8,
                                      bool combat) {
     if (combat || (require_moves && remaining_q8 == 0)) return;
     if (std::find(positions.begin(), positions.end(), p) == positions.end()) positions.push_back(p);
 }
 
+} // namespace GameCore::AI::Planning
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x2945150
-bool MovementPathFinder::BreadthFirstPathDest(PlotCoord) const { return false; }
+bool MovementPathFinder::BreadthFirstPathDest(Simulation::PlotCoord) const { return false; }
 
 // Linux XP2 RVA 0x2949730
-int32_t MovementPathFinder::BreadthFirstPathHeuristic(PlotCoord, PlotCoord, int32_t) const {
+int32_t MovementPathFinder::BreadthFirstPathHeuristic(Simulation::PlotCoord, Simulation::PlotCoord, int32_t) const {
     return 0;
 }
 
 // Linux XP2 RVA 0x2945570
-void MovementPathFinder::CustomMovesRemainingPathInitialize(const PathFormation& input) {
+void MovementPathFinder::CustomMovesRemainingPathInitialize(const Simulation::Movement::PathFormation& input) {
     path.PathInitialize(input);
-    GetScratchBuffer().starting_q8 = q8(formation->GetMaxMoves(input.units));
+    GetScratchBuffer().starting_q8 = Simulation::Movement::q8(formation->GetMaxMoves(input.units));
 }
 
 // Linux XP2 RVA 0x2945160
-bool MovementPathFinder::BreadthFirstPathValid(PathNode* parent, PathNode& child) {
+bool MovementPathFinder::BreadthFirstPathValid(GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child) {
     path.PathNodeInitializeCache(parent, child);
     path.CalculateMovementPoints(parent, child);
     auto& cache = GetScratchBuffer();
@@ -2000,7 +2184,7 @@ bool MovementPathFinder::BreadthFirstPathValid(PathNode* parent, PathNode& child
         if (!forced_stop && reach.is_unit(to) && !(move_flags & 0x200)) {
             for (const auto& occupant : reach.units(to, cache.layer)) {
                 if (path.queries.at_war(cache.GetOwner(), occupant.owner) && occupant.unit &&
-                    fortify::IsCombat(*occupant.unit)) {
+                    Simulation::Fortify::IsCombat(*occupant.unit)) {
                     forced_stop = true;
                 }
             }
@@ -2008,7 +2192,7 @@ bool MovementPathFinder::BreadthFirstPathValid(PathNode* parent, PathNode& child
     }
     if (forced_stop) {
         auto& last = cache.last;
-        last.cost_q8 = add(cache.GetLastMovementCost(), cache.GetLastMovementRemaining());
+        last.cost_q8 = Simulation::Movement::add(cache.GetLastMovementCost(), cache.GetLastMovementRemaining());
         last.remaining_q8 = last.exit_q8 = 0;
     }
     // Even a forced stop performs the source ZOC query before bypassing rejection.
@@ -2016,14 +2200,14 @@ bool MovementPathFinder::BreadthFirstPathValid(PathNode* parent, PathNode& child
         reach.in_zoc(parent->location()) && !forced_stop) return false;
     if (cache.GetLastMovementTurns() > max_turns) return false;
     if (cache.GetLastMovementTurns() == max_turns &&
-        cache.GetLastMovementRemaining() < q8(minimum_moves)) return false;
+        cache.GetLastMovementRemaining() < Simulation::Movement::q8(minimum_moves)) return false;
     return path.PathValid(parent, child);
 }
 
 // Linux XP2 RVA 0x294a5c0
-bool MovementPathFinder::BreadthFirstPlanningPathNodeAdd(PathNode* parent, PathNode& node,
+bool MovementPathFinder::BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& node,
                                                          int32_t event) {
-    auto* out = static_cast<PlotsOnly*>(GetScratchPointer1());
+    auto* out = static_cast<GameCore::AI::Planning::PlotsOnly*>(GetScratchPointer1());
     if (out && (event == 5 || (!parent && event == 3))) {
         const auto p = node.location();
         const auto& c = node.cache;
@@ -2032,7 +2216,7 @@ bool MovementPathFinder::BreadthFirstPlanningPathNodeAdd(PathNode* parent, PathN
             const auto occupants = reach.units(p, GetScratchBuffer().layer);
             allowed = occupants.empty() || occupants.front().owner == path.GetOwner();
         }
-        if (allowed && path.queries.placement(p, MoveOptionsToPlacementValidateOptions(GetInfo()))) {
+        if (allowed && path.queries.placement(p, Simulation::Movement::MoveOptionsToPlacementValidateOptions(GetInfo()))) {
             out->AddReachablePosition(p, node.parent ? node.parent->location() : p,
                                       node.turn, node.remaining_q8, false);
         }
@@ -2041,9 +2225,9 @@ bool MovementPathFinder::BreadthFirstPlanningPathNodeAdd(PathNode* parent, PathN
 }
 
 // Linux XP2 RVA 0x294a7c0
-bool MovementPathFinder::BreadthFirstPlanningChildNodeAdd(PathNode* parent, PathNode& child,
+bool MovementPathFinder::BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode* parent, GameCore::Pathfinder::WorkingNode& child,
                                                           int32_t event) {
-    auto* out = static_cast<PlotsOnly*>(GetScratchPointer1());
+    auto* out = static_cast<GameCore::AI::Planning::PlotsOnly*>(GetScratchPointer1());
     if (!out || !out->GetsCombatInfo()) return path.PathAdd(parent, child, event);
     path.CalculateMovementPoints(parent, child);
     auto& cache = GetScratchBuffer();
@@ -2059,28 +2243,28 @@ bool MovementPathFinder::BreadthFirstPlanningChildNodeAdd(PathNode* parent, Path
 }
 
 // Linux XP2 RVA 0x294a2a0
-void Movement::BreadthFirstSearch(const PathFormation& input, PlotCoord origin, PlotsOnly& out,
+void Movement::BreadthFirstSearch(const Simulation::Movement::PathFormation& input, Simulation::PlotCoord origin, GameCore::AI::Planning::PlotsOnly& out,
                                   bool full_moves, int32_t turns, uint32_t flags) {
     if (turns != 1 && turns != 2) return;
     if (!input.formation) throw std::invalid_argument("Missing path formation");
     auto& f = *AcquirePathFinder();
     f.SetScratchPointer1(&out);
-    auto dest = f.SetIsPathDestDelegate([&f](PlotCoord p, const void*, TwoLayer&) {
+    auto dest = f.SetIsPathDestDelegate([&f](Simulation::PlotCoord p, const void*, GameCore::Pathfinder::TwoLayer&) {
         return f.BreadthFirstPathDest(p);
     });
-    auto valid = f.SetValidDelegate([&f](PathNode* a, PathNode& b, int, const void*, TwoLayer&) {
+    auto valid = f.SetValidDelegate([&f](GameCore::Pathfinder::WorkingNode* a, GameCore::Pathfinder::WorkingNode& b, int, const void*, GameCore::Pathfinder::TwoLayer&) {
         return f.BreadthFirstPathValid(a, b);
     });
-    auto list = f.SetNotifyListDelegate([&f](PathNode* a, PathNode& b, int e, const void*, TwoLayer&) {
+    auto list = f.SetNotifyListDelegate([&f](GameCore::Pathfinder::WorkingNode* a, GameCore::Pathfinder::WorkingNode& b, int e, const void*, GameCore::Pathfinder::TwoLayer&) {
         return f.BreadthFirstPlanningPathNodeAdd(a, b, e);
     });
-    auto child = f.SetNotifyChildDelegate([&f](PathNode* a, PathNode& b, int e, const void*, TwoLayer&) {
+    auto child = f.SetNotifyChildDelegate([&f](GameCore::Pathfinder::WorkingNode* a, GameCore::Pathfinder::WorkingNode& b, int e, const void*, GameCore::Pathfinder::TwoLayer&) {
         return f.BreadthFirstPlanningChildNodeAdd(a, b, e);
     });
     auto dest_valid = f.SetDestValidDelegate({});
     auto initialize = f.GetInitializeDelegate();
     if (full_moves) {
-        initialize = f.SetInitializeDelegate([&f](const void*, const PathFormation* request, TwoLayer&) {
+        initialize = f.SetInitializeDelegate([&f](const void*, const Simulation::Movement::PathFormation* request, GameCore::Pathfinder::TwoLayer&) {
             f.CustomMovesRemainingPathInitialize(*request);
         });
     }
@@ -2102,7 +2286,7 @@ void Movement::BreadthFirstSearch(const PathFormation& input, PlotCoord origin, 
     f.move_flags = flags | 0x800;
     if (!input.formation->HasMoved()) f.move_flags |= 0x100;
     try {
-        f.GeneratePath(input, origin, PlotCoord::Default(), f.move_flags, false);
+        f.GeneratePath(input, origin, Simulation::PlotCoord::Default(), f.move_flags, false);
     } catch (...) {
         // A missing host query must not leave the borrowed result or callbacks installed.
         restore();
@@ -2128,10 +2312,10 @@ void Movement::Initialize(const std::function<uint32_t(uint32_t, uint32_t)>& opt
 }
 
 // Linux XP2 RVA 0x2945f40
-void Movement::Initialize(const Map& world) {
+void Movement::Initialize(const GameCore::Map::IInstance& world) {
     map = &world;
     if (finders.size() > maximum) finders.resize(maximum);
-    const Grid grid{world.GetGridWidth(), world.GetGridHeight(), world.IsWrapX(), world.IsWrapY()};
+    const Simulation::Movement::Grid grid{world.GetGridWidth(), world.GetGridHeight(), world.IsWrapX(), world.IsWrapY()};
     for (auto it = finders.begin(); it != finders.end();) {
         auto& finder = **it;
         if (finder.GetWidth() != grid.width || finder.GetHeight() != grid.height) {
@@ -2142,8 +2326,8 @@ void Movement::Initialize(const Map& world) {
         finder.ForceReset();
         ++it;
     }
-    InitializationParameters parameters(world);
-    parameters.delegates = formation_delegates();
+    Simulation::Movement::InitializationParameters parameters(world);
+    parameters.delegates = Simulation::Movement::formation_delegates();
     while (finders.size() < maximum) {
         auto finder = std::make_unique<MovementPathFinder>();
         finder->execution = execution;
@@ -2157,8 +2341,12 @@ void Movement::Initialize(const Map& world) {
     }
 }
 
+} // namespace GameCore::Formation
+
+namespace GameCore::Pathfinder {
+
 // Linux XP2 RVA 0x2a521f0
-bool TwoLayer::isValid(PlotCoord p) const {
+bool TwoLayer::isValid(Simulation::PlotCoord p) const {
     return p.x >= 0 && p.y >= 0 && p.x < path.grid.width && p.y < path.grid.height;
 }
 
@@ -2174,17 +2362,17 @@ int32_t TwoLayer::yRange(int32_t y) const {
     return !IsWrapY() ? y : y < 0 ? y % height + height : y % height;
 }
 
-PathNode& TwoLayer::normal(PlotCoord p) {
+WorkingNode& TwoLayer::normal(Simulation::PlotCoord p) {
     return normal_nodes.at(p.x * path.grid.height + p.y);
 }
 
 // Linux XP2 RVA 0x2a54180
-PathNode& TwoLayer::GetPartialMoveNode(PlotCoord p) {
+WorkingNode& TwoLayer::GetPartialMoveNode(Simulation::PlotCoord p) {
     return partial_nodes.at(p.x * path.grid.height + p.y);
 }
 
 // Linux XP2 RVA 0x29455e0
-bool TwoLayer::PathNodeAdd(PathNode& node, int32_t event) {
+bool TwoLayer::PathNodeAdd(WorkingNode& node, int32_t event) {
     const auto to = node.location();
     if (static_cast<uint32_t>(event) > 1 || node.remaining_q8 <= 0 || IsPathDest(to)) {
         return true;
@@ -2197,7 +2385,7 @@ bool TwoLayer::PathNodeAdd(PathNode& node, int32_t event) {
     partial.turn = node.turn;
     partial.heuristic = node.heuristic;
     const auto penalty = static_cast<int32_t>(static_cast<uint32_t>(node.remaining_q8) * 1000u);
-    partial.known_q8 = AddClamped(node.known_q8, penalty);
+    partial.known_q8 = Simulation::Movement::AddClamped(node.known_q8, penalty);
     partial.total_q8 = node.total_q8;
     partial.exit_q8 = node.exit_q8;
     partial.parent = node.parent;
@@ -2207,13 +2395,13 @@ bool TwoLayer::PathNodeAdd(PathNode& node, int32_t event) {
 }
 
 // Linux XP2 RVA 0x2a517c0
-void TwoLayer::AddToOpen(PathNode& node) {
-    node.status = PathNode::Status::open;
+void TwoLayer::AddToOpen(WorkingNode& node) {
+    node.status = WorkingNode::Status::open;
     auto pos = open.begin();
-    const auto key = [](const PathNode& n) { return std::pair{n.total_q8, n.known_q8}; };
+    const auto key = [](const WorkingNode& n) { return std::pair{n.total_q8, n.known_q8}; };
     if (!open.empty() && !(key(node) < key(*open.front()))) {
-        const auto distance = [&](const PathNode& end) {
-            return std::fabs(static_cast<float>(subtract(node.total_q8, end.total_q8)) / 256.0f);
+        const auto distance = [&](const WorkingNode& end) {
+            return std::fabs(static_cast<float>(Simulation::Movement::subtract(node.total_q8, end.total_q8)) / 256.0f);
         };
         if (key(node) > key(*open.back())) {
             pos = open.end();
@@ -2234,7 +2422,7 @@ void TwoLayer::AddToOpen(PathNode& node) {
 }
 
 // Linux XP2 RVA 0x2a514d0
-void TwoLayer::UpdateOpenNode(PathNode& node) {
+void TwoLayer::UpdateOpenNode(WorkingNode& node) {
     auto current = std::find(open.begin(), open.end(), &node);
     if (current == open.end()) {
         throw std::logic_error("Missing open node");
@@ -2247,28 +2435,28 @@ void TwoLayer::UpdateOpenNode(PathNode& node) {
 }
 
 // Linux XP2 RVA 0x2a50de0
-PathNode* TwoLayer::GetBest() {
+WorkingNode* TwoLayer::GetBest() {
     if (open.empty()) {
         return nullptr;
     }
     auto* node = open.front();
     open.pop_front();
     udFunc(notify_list, nullptr, *node, 2);
-    node->status = PathNode::Status::closed;
+    node->status = WorkingNode::Status::closed;
     closed.push_back(node);
     udFunc(notify_list, nullptr, *node, 3);
     return node;
 }
 
 // Linux XP2 RVA 0x2a51bf0
-void TwoLayer::Push(PathNode& node) {
+void TwoLayer::Push(WorkingNode& node) {
     if (std::find(pending.begin(), pending.end(), &node) == pending.end()) {
         pending.push_back(&node);
     }
 }
 
 // Linux XP2 RVA 0x2a51c50
-PathNode* TwoLayer::Pop() {
+WorkingNode* TwoLayer::Pop() {
     if (pending.empty()) {
         return nullptr;
     }
@@ -2278,16 +2466,16 @@ PathNode* TwoLayer::Pop() {
 }
 
 // Linux XP2 RVA 0x2a515b0
-void TwoLayer::UpdateParents(PathNode& start) {
+void TwoLayer::UpdateParents(WorkingNode& start) {
     for (auto* parent = &start; parent; parent = Pop()) {
         for (const auto packed : parent->children) {
             auto& child = normal(packed.GetCoord());
-            const auto known = AddClamped(parent->known_q8, udFunc(edge_cost, *parent, child, 0));
+            const auto known = Simulation::Movement::AddClamped(parent->known_q8, udFunc(edge_cost, *parent, child, 0));
             if (known < child.known_q8 && parent->parent != &child) {
                 child.known_q8 = known;
-                child.total_q8 = AddClamped(known, q8(child.heuristic));
+                child.total_q8 = Simulation::Movement::AddClamped(known, Simulation::Movement::q8(child.heuristic));
                 child.parent = parent;
-                if (child.status == PathNode::Status::open) {
+                if (child.status == WorkingNode::Status::open) {
                     UpdateOpenNode(child);
                 }
                 udFunc(notify_child, parent, child, 3);
@@ -2298,18 +2486,18 @@ void TwoLayer::UpdateParents(PathNode& start) {
 }
 
 // Linux XP2 RVA 0x2a51150
-void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
-    const auto known = AddClamped(parent.known_q8, udFunc(edge_cost, parent, child, 0));
+void TwoLayer::LinkChild(WorkingNode& parent, WorkingNode& child) {
+    const auto known = Simulation::Movement::AddClamped(parent.known_q8, udFunc(edge_cost, parent, child, 0));
     udFunc(notify_child, &parent, child, 5);
-    if (child.status != PathNode::Status::unseen) {
+    if (child.status != WorkingNode::Status::unseen) {
         parent.PushChild(child);
         if (known >= child.known_q8) {
             return;
         }
         child.parent = &parent;
         child.known_q8 = known;
-        child.total_q8 = AddClamped(known, q8(child.heuristic));
-        if (child.status == PathNode::Status::open) {
+        child.total_q8 = Simulation::Movement::AddClamped(known, Simulation::Movement::q8(child.heuristic));
+        if (child.status == WorkingNode::Status::open) {
             UpdateOpenNode(child);
             udFunc(notify_child, &parent, child, 1);
         } else {
@@ -2321,17 +2509,17 @@ void TwoLayer::LinkChild(PathNode& parent, PathNode& child) {
     child.parent = &parent;
     child.known_q8 = known;
     child.heuristic = heuristic
-        ? heuristic(path, child.location(), path.destination, subtract(known, parent.known_q8))
+        ? heuristic(path, child.location(), path.destination, Simulation::Movement::subtract(known, parent.known_q8))
         : 0;
-    child.total_q8 = AddClamped(known, q8(child.heuristic));
+    child.total_q8 = Simulation::Movement::AddClamped(known, Simulation::Movement::q8(child.heuristic));
     udFunc(notify_child, &parent, child, 4);
     AddToOpen(child);
     parent.PushChild(child);
 }
 
 // Linux XP2 RVA 0x2a50eb0
-void TwoLayer::CreateChildren(PathNode& parent) {
-    const auto visit = [&](PlotCoord p) {
+void TwoLayer::CreateChildren(WorkingNode& parent) {
+    const auto visit = [&](Simulation::PlotCoord p) {
         if (isValid(p)) {
             auto& child = normal(p);
             if (udFunc(valid, &parent, child, 0) > 0) {
@@ -2339,7 +2527,7 @@ void TwoLayer::CreateChildren(PathNode& parent) {
             }
         }
     };
-    constexpr PlotCoord offsets[] = {{0, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, 0}, {-1, 1}};
+    constexpr Simulation::PlotCoord offsets[] = {{0, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, 0}, {-1, 1}};
     const auto q = parent.x - (parent.y >> 1);
     for (const auto delta : offsets) {
         // Range the axial row before converting back to offset coordinates.
@@ -2352,7 +2540,7 @@ void TwoLayer::CreateChildren(PathNode& parent) {
     if (!extra_count || !extra_child) return;
     const auto count = extra_count(parent, *this);
     for (int32_t i = 0; i < count; ++i) {
-        PlotCoord exit;
+        Simulation::PlotCoord exit;
         const bool found = extra_child(parent, i, exit, *this);
         if (!found) {
             throw std::logic_error("Portal exits changed during path generation");
@@ -2377,11 +2565,19 @@ int32_t TwoLayer::Step() {
     return IsPathDest(last_node->location());
 }
 
+} // namespace GameCore::Pathfinder
+
+namespace Simulation::Movement {
+
 // Linux XP2 RVA 0x2947500
 void PathSearch::PathUninitialize() const {}
 
+}
+
+namespace GameCore::Pathfinder {
+
 // Linux XP2 RVA 0x2a50940
-bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, PlotCoord to,
+bool TwoLayer::GenerateInstancePath(const Simulation::Movement::PathFormation* input, Simulation::PlotCoord from, Simulation::PlotCoord to,
                                     uint32_t flags, bool reuse) {
     reuse = reuse && !force_reset && from.x == GetStartX() && from.y == GetStartY()
         && flags == GetInfo();
@@ -2415,8 +2611,8 @@ bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, 
         auto& root = normal(from);
         root.Clear();
         if (heuristic) {
-            root.heuristic = heuristic(path, path.origin, path.destination, q8(-1));
-            root.total_q8 = AddClamped(root.known_q8, q8(root.heuristic));
+            root.heuristic = heuristic(path, path.origin, path.destination, Simulation::Movement::q8(-1));
+            root.total_q8 = Simulation::Movement::AddClamped(root.known_q8, Simulation::Movement::q8(root.heuristic));
         } else {
             root.total_q8 = root.known_q8;
         }
@@ -2431,8 +2627,8 @@ bool TwoLayer::GenerateInstancePath(const PathFormation* input, PlotCoord from, 
     }
     // The validator receives the requested coordinates. The closed-node
     // probe then reloads the destination from the finder.
-    const PlotCoord target{GetDestX(), GetDestY()};
-    if (isValid(target) && normal(target).status == PathNode::Status::closed) {
+    const Simulation::PlotCoord target{GetDestX(), GetDestY()};
+    if (isValid(target) && normal(target).status == WorkingNode::Status::closed) {
         last_node = &normal(target);
         finish();
         return true;
@@ -2454,7 +2650,7 @@ void TwoLayer::SetData(const void* value) {
 }
 
 // Linux XP2 RVA 0x2a54220
-bool TwoLayer::GeneratePath(const PathFormation& input, PlotCoord from, PlotCoord to,
+bool TwoLayer::GeneratePath(const Simulation::Movement::PathFormation& input, Simulation::PlotCoord from, Simulation::PlotCoord to,
                             uint32_t flags, bool reuse) {
     if (!input.formation || (execution.app_thread && execution.core_executing)) {
         return false;
@@ -2462,6 +2658,10 @@ bool TwoLayer::GeneratePath(const PathFormation& input, PlotCoord from, PlotCoor
     SetData(input.formation);
     return GenerateInstancePath(input, from, to, flags, reuse);
 }
+
+} // namespace GameCore::Pathfinder
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x293e9e0
 bool Unit::GetIgnoreTerrainCost() const {
@@ -2475,7 +2675,7 @@ int32_t Unit::GetDomain() const {
 
 // Linux XP2 RVA 0x2c12ca0
 bool Unit::IsEmbarked() const {
-    return activity != skip_turn::intercept && embarked;
+    return activity != SkipTurn::intercept && embarked;
 }
 
 // Linux XP2 RVA 0x293e9f0
@@ -2483,10 +2683,18 @@ bool Unit::HasEscortMobility() const {
     return escort_mobility;
 }
 
-// Linux XP2 RVA 0x293d420
-bool Formation::GetIgnoreCost(const Units& units) const {
-    return ignores(*this, units, [](const Unit& unit) { return unit.GetIgnoreTerrainCost(); });
 }
+
+namespace GameCore::Formation {
+
+// Linux XP2 RVA 0x293d420
+bool Instance::GetIgnoreCost(const Simulation::Movement::Units& units) const {
+    return Simulation::Movement::ignores(*this, units, [](const Simulation::Movement::Unit& unit) { return unit.GetIgnoreTerrainCost(); });
+}
+
+} // namespace GameCore::Formation
+
+namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2422af0
 void Unit::SetIgnoreTerrain(int32_t index, bool value) {
@@ -2522,7 +2730,7 @@ void Unit::SetCanMoveAfterAttacking(int32_t delta) {
 }
 
 // Linux XP2 RVA 0x2702c60
-const MovementModifiers& Unit::GetMovementModifiers() const {
+const GameCore::Unit::MovementModifiers& Unit::GetMovementModifiers() const {
     return modifiers;
 }
 
@@ -2625,8 +2833,12 @@ void Unit::SetNeedsAttention(bool value) {
     needs_attention = value;
 }
 
+}
+
+namespace GameCore::Formation {
+
 // Linux XP2 RVA 0x293cd80
-bool Formation::IncludesUnitOfDomain(const Units& units, int32_t requested) const {
+bool Instance::IncludesUnitOfDomain(const Simulation::Movement::Units& units, int32_t requested) const {
     for (const auto id : members) {
         if (units.at(id).domain == requested) {
             return true;
@@ -2636,70 +2848,70 @@ bool Formation::IncludesUnitOfDomain(const Units& units, int32_t requested) cons
 }
 
 // Linux XP2 RVA 0x294abb0
-bool Formation::HasMoved() const {
+bool Instance::HasMoved() const {
     return has_moved;
 }
 
 // Linux XP2 RVA 0x26b0c10
-bool Formation::HasMovedIntoZOC() const {
+bool Instance::HasMovedIntoZOC() const {
     return moved_into_zoc;
 }
 
 // Linux XP2 RVA 0x2beefd0
-bool Formation::IsEmbarked() const {
+bool Instance::IsEmbarked() const {
     return embarked;
 }
 
 // Linux XP2 RVA 0x294aba0
-bool Formation::CanAttack() const {
+bool Instance::CanAttack() const {
     return can_attack;
 }
 
 // Linux XP2 RVA 0x213d050
-bool Formation::CanCapture() const {
+bool Instance::CanCapture() const {
     return can_capture;
 }
 
 // Linux XP2 RVA 0x293e7f0
-int32_t Formation::GetFormationsMoves(const Units& units, int32_t (Unit::*query)(int32_t) const,
+int32_t Instance::GetFormationsMoves(const Simulation::Movement::Units& units, int32_t (Simulation::Movement::Unit::*query)(int32_t) const,
                                       int32_t domain) const {
-    return formation_moves(*this, units, 9001,
-        [=](const Unit& unit) { return (unit.*query)(domain); });
+    return Simulation::Movement::formation_moves(*this, units, 9001,
+        [=](const Simulation::Movement::Unit& unit) { return (unit.*query)(domain); });
 }
 
 // Linux XP2 RVA 0x293d130
-int32_t Formation::GetBaseMoves(const Units& units, int32_t /*requested_domain*/) const {
+int32_t Instance::GetBaseMoves(const Simulation::Movement::Units& units, int32_t /*requested_domain*/) const {
     // XP2 always passes -1 to the member reduction, even for a water step.
-    return GetFormationsMoves(units, &Unit::GetBaseMoves, -1);
+    return GetFormationsMoves(units, &Simulation::Movement::Unit::GetBaseMoves, -1);
 }
 
 // Linux XP2 RVA 0x293d160
-int32_t Formation::GetMaxMoves(const Units& units) const {
-    return formation_moves(*this, units, 9001, [](const Unit& unit) { return unit.GetMaxMoves(); });
+int32_t Instance::GetMaxMoves(const Simulation::Movement::Units& units) const {
+    return Simulation::Movement::formation_moves(*this, units, 9001, [](const Simulation::Movement::Unit& unit) { return unit.GetMaxMoves(); });
 }
 
 // Linux XP2 RVA 0x213d320
-int32_t Formation::GetMovesRemaining() const {
+int32_t Instance::GetMovesRemaining() const {
     return remaining_q8;
 }
 
 // Linux XP2 RVA 0x293d100
-bool Formation::CanMove() const {
+bool Instance::CanMove() const {
     return remaining_q8 > 0;
 }
 
 // Linux XP2 RVA 0x293d4d0, 0x293d590, 0x293d6d0, 0x293d830
-Ignores Formation::GetIgnores(const Units& units, int32_t terrain, int32_t feature) const {
+Simulation::Movement::Ignores Instance::GetIgnores(const Simulation::Movement::Units& units, int32_t terrain, int32_t feature) const {
     return {
-        ignores(*this, units, [terrain](const Unit& unit) { return unit.GetIgnoreTerrain(terrain); }),
-        ignores(*this, units, [feature](const Unit& unit) { return unit.GetIgnoreFeature(feature); }),
-        ignores(*this, units, [](const Unit& unit) { return unit.CanIgnoreRivers(); }),
-        ignores(*this, units, [](const Unit& unit) { return unit.CanIgnoreShores(); }),
+        Simulation::Movement::ignores(*this, units, [terrain](const Simulation::Movement::Unit& unit) { return unit.GetIgnoreTerrain(terrain); }),
+        Simulation::Movement::ignores(*this, units, [feature](const Simulation::Movement::Unit& unit) { return unit.GetIgnoreFeature(feature); }),
+        Simulation::Movement::ignores(*this, units, [](const Simulation::Movement::Unit& unit) { return unit.CanIgnoreRivers(); }),
+        Simulation::Movement::ignores(*this, units, [](const Simulation::Movement::Unit& unit) { return unit.CanIgnoreShores(); }),
     };
 }
 
 // Linux XP2 RVA 0x293d2c0
-void Formation::SetHasMoved(Units& units, bool value) {
+void Instance::SetHasMoved(Simulation::Movement::Units& units, bool value) {
     has_moved = value;
     for (const auto id : members) {
         if (auto found = units.find(id); found != units.end()) {
@@ -2708,8 +2920,12 @@ void Formation::SetHasMoved(Units& units, bool value) {
     }
 }
 
+} // namespace GameCore::Formation
+
+namespace Simulation::Movement {
+
 // Linux XP2 RVA 0x20214e0
-const Formation* Player::GetFormation(Id id) const {
+const GameCore::Formation::Instance* Player::GetFormation(Id id) const {
     const auto link = units.at(id).formation;
     if (!link) return nullptr;
     const auto it = formations.find(*link);
@@ -2891,9 +3107,9 @@ void Player::FinishFormationMoves(Id id, Reporter& reports) {
     UpdateAttributes(id, reports);
 }
 
-}  // namespace c6::movement
+}  // namespace Simulation::Movement
 
-namespace c6::movement {
+namespace GameCore::AI::Planning {
 
 // XP2 pending 0x213cd30
 ::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> PlotsOnly::begin() {
@@ -2927,12 +3143,12 @@ void PlotsOnly::Destruct() {
     ::xp2::unimplemented(0x21b78c0);
 }
 
-} // namespace c6::movement
+} // namespace GameCore::AI::Planning
 
-namespace c6::movement {
+namespace GameCore::Formation {
 
 // XP2 pending 0x293bdf0
-void Formation::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x293bdf0: push   r15
     0x293bdf2: push   r14
@@ -3052,10 +3268,6 @@ void Formation::Destruct() {
     */
     ::xp2::unimplemented(0x293bdf0);
 }
-
-} // namespace c6::movement
-
-namespace c6::movement {
 
 // XP2 pending 0x2142ae0
 GameCore::Formation::Movement & Movement::GetInstance() {
@@ -3510,10 +3722,6 @@ int Movement::BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode
     ::xp2::unimplemented(0x2949f10);
 }
 
-} // namespace c6::movement
-
-namespace c6::movement {
-
 // XP2 pending 0x294b940
 // XP2 pending 0x294b950
 void MovementPathFinder::Destruct() {
@@ -3531,9 +3739,9 @@ void MovementPathFinder::Destruct() {
     ::xp2::unimplemented(0x294b940);
 }
 
-} // namespace c6::movement
+} // namespace GameCore::Formation
 
-namespace c6::movement {
+namespace GameCore::Pathfinder {
 
 // XP2 pending 0x2a53e80
 // XP2 pending 0x2a53ec0
@@ -3569,12 +3777,8 @@ void TwoLayer::Destruct() {
     ::xp2::unimplemented(0x2a53e80);
 }
 
-} // namespace c6::movement
-
-namespace c6::movement {
-
 // XP2 pending 0x2a545d0
-void PathNode::Destruct() {
+void WorkingNode::Destruct() {
     /* XP2 assembly
     0x2a545d0: add    rdi,0x38
     0x2a545d4: jmp    1e24e40 <GameCore::Pathfinder::NodeVector<GameCore::Pathfinder::PackedCoord, 6u, Types::LinearAlloc::Default<1u, 0u> >::~NodeVector()@plt>
@@ -3582,9 +3786,9 @@ void PathNode::Destruct() {
     ::xp2::unimplemented(0x2a545d0);
 }
 
-} // namespace c6::movement
+} // namespace GameCore::Pathfinder
 
-namespace c6::movement {
+namespace GameCore::Player {
 
 // XP2 pending 0x2b04de0
 void Formations::Destruct() {
@@ -3595,12 +3799,12 @@ void Formations::Destruct() {
     ::xp2::unimplemented(0x2b04de0);
 }
 
-} // namespace c6::movement
+} // namespace GameCore::Player
 
-namespace c6::movement {
+namespace GameCore::Rules::Movement {
 
 // XP2 pending 0x2bece70
-bool Step::IsKindOf(unsigned int uiType) const {
+bool Instance::IsKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bece70: mov    al,0x1
     0x2bece72: cmp    esi,0xcd11f644
@@ -3615,7 +3819,7 @@ bool Step::IsKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2bece90
-bool Step::IsFinalKindOf(unsigned int uiType) const {
+bool Instance::IsFinalKindOf(unsigned int uiType) const {
     /* XP2 assembly
     0x2bece90: cmp    esi,0xcd11f644
     0x2bece96: sete   al
@@ -3625,7 +3829,7 @@ bool Step::IsFinalKindOf(unsigned int uiType) const {
 }
 
 // XP2 pending 0x2becea0
-void Step::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x2becea0: push   rbx
     0x2becea1: mov    rbx,rdi
@@ -3643,7 +3847,7 @@ void Step::Construct() {
 }
 
 // XP2 pending 0x2beced0
-void Step::Read(Serialization::IStream & stream) {
+void Instance::Read(Serialization::IStream & stream) {
     /* XP2 assembly
     0x2beced0: lea    rax,[rdi+0x8]
     0x2beced4: mov    rdi,rsi
@@ -3654,7 +3858,7 @@ void Step::Read(Serialization::IStream & stream) {
 }
 
 // XP2 pending 0x2becee0
-void Step::Write(Serialization::OStream & stream) {
+void Instance::Write(Serialization::OStream & stream) {
     /* XP2 assembly
     0x2becee0: ret
     */
@@ -3662,7 +3866,7 @@ void Step::Write(Serialization::OStream & stream) {
 }
 
 // XP2 pending 0x2becf10
-void Step::Uninitialize() {
+void Instance::Uninitialize() {
     /* XP2 assembly
     0x2becf10: mov    rdi,QWORD PTR [rip+0x1019891]        # 3c067a8 <GameCore::Rules::Movement::ms_pkInstance>
     0x2becf17: test   rdi,rdi
@@ -3678,7 +3882,7 @@ void Step::Uninitialize() {
 }
 
 // XP2 pending 0x2beefe0
-void Step::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2beefe0: push   rbx
     0x2beefe1: mov    rbx,rdi
@@ -3691,7 +3895,7 @@ void Step::Destruct() {
 }
 
 // XP2 pending 0x2bef000
-unsigned int Step::GetID() const {
+unsigned int Instance::GetID() const {
     /* XP2 assembly
     0x2bef000: mov    eax,0xcd11f644
     0x2bef005: ret
@@ -3699,12 +3903,12 @@ unsigned int Step::GetID() const {
     ::xp2::unimplemented(0x2bef000);
 }
 
-} // namespace c6::movement
+} // namespace GameCore::Rules::Movement
 
-namespace c6::movement {
+namespace GameCore::Rules::Players::Shared {
 
 // XP2 pending 0x26ae6b0
-void Placement::Construct() {
+void Instance::Construct() {
     /* XP2 assembly
     0x26ae6b0: ret
     */
@@ -3712,7 +3916,7 @@ void Placement::Construct() {
 }
 
 // XP2 pending 0x26ae740
-const char * Placement::GetAgendaName(const char * szAgendaModifierID) {
+const char * Instance::GetAgendaName(const char * szAgendaModifierID) {
     /* XP2 assembly
     0x26ae740: push   rbp
     0x26ae741: push   r15
@@ -3842,9 +4046,9 @@ const char * Placement::GetAgendaName(const char * szAgendaModifierID) {
     ::xp2::unimplemented(0x26ae740);
 }
 
-} // namespace c6::movement
+} // namespace GameCore::Rules::Players::Shared
 
-namespace c6::movement {
+namespace GameCore::Unit {
 
 // XP2 pending 0x2c2cac0
 AutoVariableString MovementModifiers::toString() const {
@@ -3904,4 +4108,4 @@ AutoVariableString MovementModifiers::toString() const {
     ::xp2::unimplemented(0x2c2cac0);
 }
 
-} // namespace c6::movement
+} // namespace GameCore::Unit

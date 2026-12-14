@@ -12,10 +12,10 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::stats {
+namespace Simulation::Stats {
 namespace {
 using Wide = std::int64_t;
-using Formation = combat::MilitaryFormation;
+using Formation = Combat::MilitaryFormation;
 constexpr Int sea = 0, air = 1, land = 2;
 
 Int add(Int a, Int b) { return static_cast<Int>(Wide{a} + b); }
@@ -28,7 +28,7 @@ T& required(T* component) {
     return *component;
 }
 
-Int sum_yields(const Stats& stats, auto query) {
+Int sum_yields(const GameCore::Player::Stats& stats, auto query) {
     Int sum = 0;
     for (const auto* city : stats.cities) {
         for (std::size_t i = 0; i < stats.yield_count; ++i) {
@@ -38,7 +38,7 @@ Int sum_yields(const Stats& stats, auto query) {
     return sum;
 }
 
-Int combat_count(const Stats& stats, Int domain, std::optional<Formation> formation = {}) {
+Int combat_count(const GameCore::Player::Stats& stats, Int domain, std::optional<Formation> formation = {}) {
     Int count = 0;
     for (const auto& unit : stats.units) {
         if (domain != -1 && unit.domain != domain) continue;
@@ -49,7 +49,7 @@ Int combat_count(const Stats& stats, Int domain, std::optional<Formation> format
     return count;
 }
 
-void record_strength(Stats& stats, const Unit& unit) {
+void record_strength(GameCore::Player::Stats& stats, const Unit& unit) {
     if (!stats.IsUnitAffectMaxStrengthStats(unit.type)) return;
     auto& owner = required(stats.player);
     owner.UpdateMaxMeleeStrengthTrained(unit.melee.GetCombat(false));
@@ -57,7 +57,7 @@ void record_strength(Stats& stats, const Unit& unit) {
     stats.UpdateMaxBombardStrengthTrained(unit.GetBombardCombat());
 }
 
-Int best_unit(const Stats& stats, const Training& training, auto matches) {
+Int best_unit(const GameCore::Player::Stats& stats, const Training& training, auto matches) {
     Int best = -1, strength = 0;
     for (std::size_t i = 0; i < stats.definitions.size(); ++i) {
         const auto& def = stats.definitions[i];
@@ -74,14 +74,18 @@ Int best_unit(const Stats& stats, const Training& training, auto matches) {
     return best;
 }
 
-bool met_other(const Stats& stats, Int other) {
+bool met_other(const GameCore::Player::Stats& stats, Int other) {
     return other != stats.congress.id && stats.congress.met.contains(other);
 }
 } // namespace
 
+}
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x2a1bda0
-void GameStats::Initialize(initialization::GameSignals& signals, std::size_t units, std::size_t count) {
-    archive_id = NotificationTarget{-1, 0xa, 0}.GetBits();
+void Stats::Initialize(Signals& signals, std::size_t units, std::size_t count) {
+    archive_id = GameCore::Player::ComponentID{-1, 0xa, 0}.GetBits();
     if (unsubscribe) unsubscribe();
     unsubscribe = signals.building_constructed.Subscribe(
         [this](auto*, Int type, Int plot, bool built) { buildings.OnBuildingConstructed(type, plot, built); });
@@ -91,14 +95,14 @@ void GameStats::Initialize(initialization::GameSignals& signals, std::size_t uni
 }
 
 // Linux XP2 RVA 0x2a1beb0
-void GameStats::Uninitialize() {
+void Stats::Uninitialize() {
     archive_id = UINT32_MAX;
     if (unsubscribe) unsubscribe();
     unsubscribe = {};
 }
 
 // Linux XP2 RVA 0x2a1bee0
-void GameStats::Reset() {
+void Stats::Reset() {
     constructed.assign(unit_count, 0);
     buildings.counts.assign(building_count, 0);
     buildings.fallback = 0;
@@ -112,55 +116,59 @@ void GameStats::Reset() {
 }
 
 // Linux XP2 RVA 0x2a1c010
-void GameStats::DoTurn() {}
+void Stats::DoTurn() {}
 
 // Linux XP2 RVA 0x2a1c020
-void GameStats::UnitConstructed(const initialization::StartingUnit* unit) {
+void Stats::UnitConstructed(const GameCore::Unit::Instance* unit) {
     if (unit) IncrementNumUnitsConstructed(unit->GetType());
 }
 
 // Linux XP2 RVA 0x2a1c040
-void GameStats::IncrementNumUnitsConstructed(Int type) {
+void Stats::IncrementNumUnitsConstructed(Int type) {
     if (static_cast<std::size_t>(type) >= unit_count) return;
     auto& count = constructed.at(type);
-    count = add(count, 1);
+    count = Simulation::Stats::add(count, 1);
 }
 
 // Linux XP2 RVA 0x29c7510
-GameStats::Int GameStats::GetNumUnitsConstructed(Int type) const {
+Stats::Int Stats::GetNumUnitsConstructed(Int type) const {
     return constructed.at(type);
 }
 
 // Linux XP2 RVA 0x2a1c080
-void GameStats::OnCombatOccuredBeforeSignal(const ranged_operations::Results& result) {
-    const auto delayed = [&](ranged_operations::Slot slot) {
+void Stats::OnCombatOccuredBeforeSignal(const GameCore::Combat::Results& result) {
+    const auto delayed = [&](Simulation::RangedOperations::Slot slot) {
         const auto* unit = result.GetUnit(slot);
         return unit && unit->orders.operations.IsDelayedDeath();
     };
-    if (delayed(ranged_operations::Slot::attacker) || delayed(ranged_operations::Slot::defender))
-        killed = add(killed, 1);
+    if (delayed(Simulation::RangedOperations::Slot::attacker) || delayed(Simulation::RangedOperations::Slot::defender))
+        killed = Simulation::Stats::add(killed, 1);
 }
 
 // Linux XP2 RVA 0x241f0f0
-GameStats::Int GameStats::GetNumUnitsKilled() const { return killed; }
+Stats::Int Stats::GetNumUnitsKilled() const { return killed; }
 
 // Linux XP2 RVA 0x2c88de0
-GameStats::Int GameStats::GetTotalAlliancesFormed() const { return alliances; }
+Stats::Int Stats::GetTotalAlliancesFormed() const { return alliances; }
 
 // Linux XP2 RVA 0x2c88df0
-GameStats::Int GameStats::GetTotalEmergencyAlliances() const { return emergency_alliances; }
+Stats::Int Stats::GetTotalEmergencyAlliances() const { return emergency_alliances; }
 
 // Linux XP2 RVA 0x2c88e00
-GameStats::Int GameStats::GetTotalFreeCities() const { return free_cities; }
+Stats::Int Stats::GetTotalFreeCities() const { return free_cities; }
 
 // Linux XP2 RVA 0x2c88e10
-GameStats::Int GameStats::GetSmallestEmergencyAllianceSize() const { return smallest; }
+Stats::Int Stats::GetSmallestEmergencyAllianceSize() const { return smallest; }
 
 // Linux XP2 RVA 0x2c88e20
-GameStats::Int GameStats::GetLargestEmergencyAllianceSize() const { return largest; }
+Stats::Int Stats::GetLargestEmergencyAllianceSize() const { return largest; }
 
 // Linux XP2 RVA 0x2c88e30
-float GameStats::GetAverageEmergencyAllianceSize() const { return average; }
+float Stats::GetAverageEmergencyAllianceSize() const { return average; }
+
+} // namespace GameCore::Game
+
+namespace Simulation::Stats {
 
 // Linux XP2 RVA 0x20a9180
 Int Unit::GetDamage() const {
@@ -187,7 +195,7 @@ Int Unit::GetBombardCombat() const {
 }
 
 // Linux XP2 RVA 0x2037a80
-Int GetDiplomaticFavor(const congress::Player& player) {
+Int GetDiplomaticFavor(const GameCore::Player::Congress& player) {
     return player.favor;
 }
 
@@ -196,19 +204,23 @@ Int GetYieldFromDistricts(const CityYields& city, Int yield) {
     return city.CalculateYieldFromDistricts(yield).Value();
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b7dbc0
-Stats Stats::Construct(initialization::GrantPlayer& owner, congress::Player& voter) {
+Stats Stats::Construct(Simulation::Initialization::GrantPlayer& owner, Congress& voter) {
     return {.treasury = owner.treasury, .congress = voter, .player = &owner, .yields_q8 = {}};
 }
 
 // Linux XP2 RVA 0x2b7f6a0
-void Stats::Initialize(initialization::GrantPlayer& owner, bool is_scratch) {
+void Stats::Initialize(Simulation::Initialization::GrantPlayer& owner, bool is_scratch) {
     player = &owner;
     scratch = is_scratch;
     history.observations = {};
     if (subscription) {
-        subscription(Signal::transfer, true);
-        if (!scratch) subscription(Signal::damage, true);
+        subscription(Simulation::Stats::Signal::transfer, true);
+        if (!scratch) subscription(Simulation::Stats::Signal::damage, true);
     }
     Reset();
 }
@@ -216,8 +228,8 @@ void Stats::Initialize(initialization::GrantPlayer& owner, bool is_scratch) {
 // Linux XP2 RVA 0x2b7f670
 void Stats::Uninitialize() {
     if (subscription) {
-        subscription(Signal::transfer, false);
-        subscription(Signal::damage, false);
+        subscription(Simulation::Stats::Signal::transfer, false);
+        subscription(Simulation::Stats::Signal::damage, false);
     }
 }
 
@@ -234,231 +246,239 @@ void Stats::Reset() {
 }
 
 // Linux XP2 RVA 0x2b85320
-const initialization::GrantPlayer* Stats::GetPlayer() const {
+const Simulation::Initialization::GrantPlayer* Stats::GetPlayer() const {
     return player;
 }
 
 // Linux XP2 RVA 0x2b7fc20
 void Stats::DoTurnActivate() {
     history.military = CalculateMilitaryStrength(-1);
-    history.strength[air] = CalculateMilitaryStrength(air);
-    history.strength[land] = CalculateMilitaryStrength(land);
-    history.strength[sea] = CalculateMilitaryStrength(sea);
+    history.strength[Simulation::Stats::air] = CalculateMilitaryStrength(Simulation::Stats::air);
+    history.strength[Simulation::Stats::land] = CalculateMilitaryStrength(Simulation::Stats::land);
+    history.strength[Simulation::Stats::sea] = CalculateMilitaryStrength(Simulation::Stats::sea);
     history.gold_strength = (treasury.GetGoldBalance() / 12) >> 8;
     const auto count = yield_order.empty() ? yield_count : yield_order.size();
     for (std::size_t i = 0; i < count; ++i) {
-        const auto index = yield_order.empty() ? static_cast<Int>(i) : yield_order[i];
+        const auto index = yield_order.empty() ? static_cast<Simulation::Stats::Int>(i) : yield_order[i];
         yields_q8.at(index) = GetYield(index, false);
     }
     history.previous_favor = history.current_favor;
-    history.current_favor = GetDiplomaticFavor(congress);
-    history.favor_gains = add(history.favor_gains, std::max(0, GetNewFavor()));
+    history.current_favor = Simulation::Stats::GetDiplomaticFavor(congress);
+    history.favor_gains = Simulation::Stats::add(history.favor_gains, std::max(0, GetNewFavor()));
     if (GetScienceVictoryPointsPerTurn() != 0) {
         ChangeScienceVictoryPoints(GetScienceVictoryPointsPerTurn());
     }
 }
 
 // Linux XP2 RVA 0x2b7fe40
-Int Stats::CalculateMilitaryStrength(Int domain) const {
-    Int total = 0;
+Simulation::Stats::Int Stats::CalculateMilitaryStrength(Simulation::Stats::Int domain) const {
+    Simulation::Stats::Int total = 0;
     for (const auto& unit : units) {
         if (domain != -1 && unit.domain != domain) continue;
         const auto melee = unit.melee.GetCombat(false);
         const auto strength = std::max(melee, unit.GetRangedCombat());
-        const auto remaining = subtract(unit.melee.max_damage, unit.GetDamage());
-        const auto weighted = static_cast<Int>((Wide{whole(strength)} * whole(remaining)) >> 8);
-        const auto maximum = whole(unit.melee.max_damage);
+        const auto remaining = Simulation::Stats::subtract(unit.melee.max_damage, unit.GetDamage());
+        const auto weighted = static_cast<Simulation::Stats::Int>((Simulation::Stats::Wide{Simulation::Stats::whole(strength)} * Simulation::Stats::whole(remaining)) >> 8);
+        const auto maximum = Simulation::Stats::whole(unit.melee.max_damage);
         if (!maximum) throw std::domain_error("zero maximum unit damage");
-        total = add(total, static_cast<Int>(Wide{weighted} * 256 / maximum));
+        total = Simulation::Stats::add(total, static_cast<Simulation::Stats::Int>(Simulation::Stats::Wide{weighted} * 256 / maximum));
     }
-    if (domain == -1) total = add(total, treasury.GetGoldBalance() / 12);
+    if (domain == -1) total = Simulation::Stats::add(total, treasury.GetGoldBalance() / 12);
     return total >> 8;
 }
 
 // Linux XP2 RVA 0x2b81ab0
-Int Stats::GetMilitaryStrength(Int domain, bool include_gold) const {
-    if (domain >= sea && domain <= land) return history.strength[domain];
-    return subtract(history.military, include_gold ? 0 : history.gold_strength);
+Simulation::Stats::Int Stats::GetMilitaryStrength(Simulation::Stats::Int domain, bool include_gold) const {
+    if (domain >= Simulation::Stats::sea && domain <= Simulation::Stats::land) return history.strength[domain];
+    return Simulation::Stats::subtract(history.military, include_gold ? 0 : history.gold_strength);
 }
 
 // Linux XP2 RVA 0x2b80080
-Int Stats::GetYield(Int yield, bool cached) const {
+Simulation::Stats::Int Stats::GetYield(Simulation::Stats::Int yield, bool cached) const {
     if (cached) return yields_q8.at(yield);
-    Int total = 0;
+    Simulation::Stats::Int total = 0;
     if (yield != -1) {
-        for (const auto* city : cities) total = add(total, city->GetYield(yield));
+        for (const auto* city : cities) total = Simulation::Stats::add(total, city->GetYield(yield));
     }
     return total;
 }
 
 // Linux XP2 RVA 0x2b83f90
-Int Stats::GetBuildingYields() const {
-    return sum_yields(*this, &CityYields::GetYieldFromBuildings);
+Simulation::Stats::Int Stats::GetBuildingYields() const {
+    return Simulation::Stats::sum_yields(*this, &Simulation::CityYields::GetYieldFromBuildings);
 }
 
 // Linux XP2 RVA 0x2b840b0
-Int Stats::GetPopulationYields() const {
-    return sum_yields(*this, &CityYields::GetYieldFromPopulation);
+Simulation::Stats::Int Stats::GetPopulationYields() const {
+    return Simulation::Stats::sum_yields(*this, &Simulation::CityYields::GetYieldFromPopulation);
 }
 
 // Linux XP2 RVA 0x2b841d0
-Int Stats::GetOutgoingTradeRouteYields() const {
-    return sum_yields(*this, &CityYields::GetYieldFromOutgoingTradeRoutes);
+Simulation::Stats::Int Stats::GetOutgoingTradeRouteYields() const {
+    return Simulation::Stats::sum_yields(*this, &Simulation::CityYields::GetYieldFromOutgoingTradeRoutes);
 }
 
 // Linux XP2 RVA 0x2b845f0
-Int Stats::GetTileYields() const {
-    return sum_yields(*this, &CityYields::GetYieldFromTiles);
+Simulation::Stats::Int Stats::GetTileYields() const {
+    return Simulation::Stats::sum_yields(*this, &Simulation::CityYields::GetYieldFromTiles);
 }
 
 // Linux XP2 RVA 0x2b84710
-Int Stats::GetDistrictYields() const {
-    return sum_yields(*this, GetYieldFromDistricts);
+Simulation::Stats::Int Stats::GetDistrictYields() const {
+    return Simulation::Stats::sum_yields(*this, Simulation::Stats::GetYieldFromDistricts);
 }
 
 // Linux XP2 RVA 0x2b83670
-Int Stats::GetNewFavor() const {
-    return subtract(history.current_favor, history.previous_favor);
+Simulation::Stats::Int Stats::GetNewFavor() const {
+    return Simulation::Stats::subtract(history.current_favor, history.previous_favor);
 }
 
 // Linux XP2 RVA 0x2b837f0
-Int Stats::GetScienceVictoryPoints() const {
+Simulation::Stats::Int Stats::GetScienceVictoryPoints() const {
     return history.science_q8;
 }
 
 // Linux XP2 RVA 0x2b801c0
-Int Stats::GetScienceVictoryPointsPerTurn() const {
+Simulation::Stats::Int Stats::GetScienceVictoryPointsPerTurn() const {
     return history.science_per_turn_q8;
 }
 
 // Linux XP2 RVA 0x2b83850
-Int Stats::GetScienceVictoryPointsTotalNeeded(Int required, const Economic& economic) const {
-    return economic.AdjustForGameSpeed(whole(required));
+Simulation::Stats::Int Stats::GetScienceVictoryPointsTotalNeeded(Simulation::Stats::Int required, const Simulation::Economic& economic) const {
+    return economic.AdjustForGameSpeed(Simulation::Stats::whole(required));
 }
 
 // Linux XP2 RVA 0x2b801e0
-void Stats::ChangeScienceVictoryPoints(Int delta_q8) {
-    history.science_q8 = add(history.science_q8, delta_q8);
+void Stats::ChangeScienceVictoryPoints(Simulation::Stats::Int delta_q8) {
+    history.science_q8 = Simulation::Stats::add(history.science_q8, delta_q8);
     if (delta_q8 && science_changed) science_changed(congress.id);
 }
 
+} // namespace GameCore::Player
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23d4c80
-bool AdjustPlayerScienceVPPerTurn::Initialize(Int value_q8) {
+bool AdjustPlayerScienceVPPerTurn::Initialize(Simulation::Stats::Int value_q8) {
     amount_q8 = value_q8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d4d10
-bool AdjustPlayerScienceVPPerTurn::Apply(Stats& player) const {
+bool AdjustPlayerScienceVPPerTurn::Apply(GameCore::Player::Stats& player) const {
     player.ChangeScienceVictoryPointsPerTurn(amount_q8);
     return true;
 }
 
 // Linux XP2 RVA 0x23d4d50
-bool AdjustPlayerScienceVPPerTurn::Remove(Stats& player) const {
-    player.ChangeScienceVictoryPointsPerTurn(subtract(0, amount_q8));
+bool AdjustPlayerScienceVPPerTurn::Remove(GameCore::Player::Stats& player) const {
+    player.ChangeScienceVictoryPointsPerTurn(Simulation::Stats::subtract(0, amount_q8));
     return true;
 }
 
+} // namespace GameEffects::Effects
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b83810
-void Stats::ChangeScienceVictoryPointsPerTurn(Int delta_q8) {
-    history.science_per_turn_q8 = add(history.science_per_turn_q8, delta_q8);
+void Stats::ChangeScienceVictoryPointsPerTurn(Simulation::Stats::Int delta_q8) {
+    history.science_per_turn_q8 = Simulation::Stats::add(history.science_per_turn_q8, delta_q8);
 }
 
 // Linux XP2 RVA 0x2b83680
-const Int& Stats::GetDiplomaticVictoryPoints() const {
+const Simulation::Stats::Int& Stats::GetDiplomaticVictoryPoints() const {
     return congress.victory_points_q8;
 }
 
 // Linux XP2 RVA 0x2b83690
-Int& Stats::ChangeDiplomaticVictoryPoints() {
+Simulation::Stats::Int& Stats::ChangeDiplomaticVictoryPoints() {
     return congress.victory_points_q8;
 }
 
-void Stats::AddDiplomaticStep(Hash source, Int priority, Int delta_q8) {
-    Int removed = 0;
-    std::erase_if(history.diplomatic_steps, [&](const DiplomaticStep& step) {
+void Stats::AddDiplomaticStep(Simulation::Stats::Hash source, Simulation::Stats::Int priority, Simulation::Stats::Int delta_q8) {
+    Simulation::Stats::Int removed = 0;
+    std::erase_if(history.diplomatic_steps, [&](const Simulation::Stats::DiplomaticStep& step) {
         if (step.source != source) return false;
-        removed = add(removed, step.points.Value());
+        removed = Simulation::Stats::add(removed, step.points.Value());
         return true;
     });
     auto& points = ChangeDiplomaticVictoryPoints();
-    points = subtract(points, removed);
-    const auto replacement = add(removed, delta_q8);
+    points = Simulation::Stats::subtract(points, removed);
+    const auto replacement = Simulation::Stats::add(removed, delta_q8);
     if (history.include_diplomatic_steps)
         history.diplomatic_steps.push_back({source, {replacement}, priority});
-    points = add(points, replacement);
+    points = Simulation::Stats::add(points, replacement);
 }
 
 // Linux XP2 RVA 0x2b836a0
-void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int delta) {
-    AddDiplomaticStep(initialization::MakeHash(tooltip), 0, whole(delta));
+void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Simulation::Stats::Int delta) {
+    AddDiplomaticStep(GameCore::Utilities::MakeHash(tooltip), 0, Simulation::Stats::whole(delta));
     SendDiploVPSignal(delta, false);
 }
 
 // Linux XP2 RVA 0x2b837a0
-void Stats::SendDiploVPSignal(Int delta, bool flag) const {
+void Stats::SendDiploVPSignal(Simulation::Stats::Int delta, bool flag) const {
     if (game_signals) game_signals->diplomatic_vp_changed.Emit(congress.id, delta, flag);
     if (diplomatic_changed) diplomatic_changed(congress.id, delta, flag);
 }
 
 // Linux XP2 RVA 0x2b83240
-Int Stats::GetNumGreatWorks() const {
-    const auto& culture = required(congress.visitor_stats);
-    Int total = 0;
+Simulation::Stats::Int Stats::GetNumGreatWorks() const {
+    const auto& culture = Simulation::Stats::required(congress.visitor_stats);
+    Simulation::Stats::Int total = 0;
     for (const auto& city : culture.cities) {
-        std::vector<Int> works;
+        std::vector<Simulation::Stats::Int> works;
         culture.GetGreatWorksInCity(city.record.key.id, works);
-        total = add(total, Int(works.size()));
+        total = Simulation::Stats::add(total, Simulation::Stats::Int(works.size()));
     }
     return total;
 }
 
 // Linux XP2 RVA 0x2b80a10
-Int Stats::GetNumCivicsCulturevated(const civics::GameCulture& game) const {
+Simulation::Stats::Int Stats::GetNumCivicsCulturevated(const GameCore::Game::Culture& game) const {
     return player ? GetPlayer()->culture.GetNumCivicsCompleted(game, false) : 0;
 }
 
 // Linux XP2 RVA 0x2645850
-Int Stats::GetNumCivicsCompleted(const civics::GameCulture& game) const {
+Simulation::Stats::Int Stats::GetNumCivicsCompleted(const GameCore::Game::Culture& game) const {
     return GetNumCivicsCulturevated(game);
 }
 
 // Linux XP2 RVA 0x2b80a40
-Int Stats::GetNumCivicsCulturevatedPerEra(const civics::GameCulture& game, Int era) const {
+Simulation::Stats::Int Stats::GetNumCivicsCulturevatedPerEra(const GameCore::Game::Culture& game, Simulation::Stats::Int era) const {
     if (!player || static_cast<std::size_t>(era) >= game.eras.size()) return 0;
-    Int count = 0;
+    Simulation::Stats::Int count = 0;
     for (const auto civic : game.eras[era].civics) count += player->culture.HasCivic(game, civic);
     return count;
 }
 
 // Linux XP2 RVA 0x2b80ad0
-Int Stats::GetNumTechsResearched() const {
+Simulation::Stats::Int Stats::GetNumTechsResearched() const {
     return player ? GetPlayer()->techs.GetNumTechsResearched(false) : 0;
 }
 
 // Linux XP2 RVA 0x2b80b00
-Int Stats::GetNumTechnologiesResearchedPerEra(const research::GameTechs& game, Int era) const {
+Simulation::Stats::Int Stats::GetNumTechnologiesResearchedPerEra(const GameCore::Game::Techs& game, Simulation::Stats::Int era) const {
     if (!player || static_cast<std::size_t>(era) >= game.eras.size()) return 0;
-    Int count = 0;
+    Simulation::Stats::Int count = 0;
     for (const auto tech : game.eras[era].technologies) count += player->techs.HasTech(game, tech);
     return count;
 }
 
 // Linux XP2 RVA 0x2b80b90
-Int Stats::GetNumBuildingsOfType(Int type) const {
-    return required(score).GetNumBuildings(type);
+Simulation::Stats::Int Stats::GetNumBuildingsOfType(Simulation::Stats::Int type) const {
+    return Simulation::Stats::required(score).GetNumBuildings(type);
 }
 
 // Linux XP2 RVA 0x2b80d70
-Int Stats::GetNumThemedBuildings() const {
-    Int total = 0;
-    for (const auto& city : required(congress.visitor_stats).cities) {
-        const auto& works = required(city.rules.great_works);
+Simulation::Stats::Int Stats::GetNumThemedBuildings() const {
+    Simulation::Stats::Int total = 0;
+    for (const auto& city : Simulation::Stats::required(congress.visitor_stats).cities) {
+        const auto& works = Simulation::Stats::required(city.rules.great_works);
         for (std::size_t i = 0; i < works.rules.buildings.size(); ++i) {
-            const auto type = static_cast<Int>(i);
+            const auto type = static_cast<Simulation::Stats::Int>(i);
             if (!city.record.buildings.HasBuilding(type)) continue;
-            total = add(total, required(city.buildings).IsBuildingThemedCorrectly(
+            total = Simulation::Stats::add(total, Simulation::Stats::required(city.buildings).IsBuildingThemedCorrectly(
                 type, works, player ? &player->culture : nullptr));
         }
     }
@@ -466,32 +486,32 @@ Int Stats::GetNumThemedBuildings() const {
 }
 
 // Linux XP2 RVA 0x2b80880
-Int Stats::GetOverallHappiness() const {
-    Int total = 0;
-    for (const auto* city : cities) total = add(total, static_cast<Int>(city->happiness));
+Simulation::Stats::Int Stats::GetOverallHappiness() const {
+    Simulation::Stats::Int total = 0;
+    for (const auto* city : cities) total = Simulation::Stats::add(total, static_cast<Simulation::Stats::Int>(city->happiness));
     return total;
 }
 
 // Linux XP2 RVA 0x2b80770
-Int Stats::GetNumOwnedTiles(const plot_yield::Rules& map) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumOwnedTiles(const GameCore::Map::Improvement::Yields& map) const {
+    Simulation::Stats::Int count = 0;
     for (const auto& plot : map.plots) count += plot.owner == congress.id;
     return count;
 }
 
 // Linux XP2 RVA 0x2b807f0
-Int Stats::GetNumOwnedCoastalLandTiles(const plot_yield::Rules& map,
-    const std::function<bool(Int, Int)>& coastal_land) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumOwnedCoastalLandTiles(const GameCore::Map::Improvement::Yields& map,
+    const std::function<bool(Simulation::Stats::Int, Simulation::Stats::Int)>& coastal_land) const {
+    Simulation::Stats::Int count = 0;
     for (std::size_t i = 0; i < map.plots.size(); ++i) {
-        if (map.plots[i].owner == congress.id && coastal_land(static_cast<Int>(i), -1)) ++count;
+        if (map.plots[i].owner == congress.id && coastal_land(static_cast<Simulation::Stats::Int>(i), -1)) ++count;
     }
     return count;
 }
 
 // Linux XP2 RVA 0x2b80370
-Int Stats::GetNumImprovedTiles(const plot_yield::Rules& map, Int camp) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumImprovedTiles(const GameCore::Map::Improvement::Yields& map, Simulation::Stats::Int camp) const {
+    Simulation::Stats::Int count = 0;
     for (const auto& plot : map.plots) {
         if (plot.owner == congress.id && plot.GetDistrictType() == -1 &&
             plot.improvement != -1 && plot.improvement != camp && !plot.pillaged) ++count;
@@ -500,8 +520,8 @@ Int Stats::GetNumImprovedTiles(const plot_yield::Rules& map, Int camp) const {
 }
 
 // Linux XP2 RVA 0x2b82640
-Int Stats::GetNumImprovementsOfType(const plot_yield::Rules& map, Int type) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumImprovementsOfType(const GameCore::Map::Improvement::Yields& map, Simulation::Stats::Int type) const {
+    Simulation::Stats::Int count = 0;
     for (const auto& plot : map.plots) {
         if (plot.owner == congress.id && plot.improvement == type && !plot.pillaged) ++count;
     }
@@ -509,71 +529,79 @@ Int Stats::GetNumImprovementsOfType(const plot_yield::Rules& map, Int type) cons
 }
 
 // Linux XP2 RVA 0x2b80950
-Int Stats::GetNumUnpillagedImprovements(const plot_yield::Rules& map,
-    std::span<const Int> improvement_plots) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumUnpillagedImprovements(const GameCore::Map::Improvement::Yields& map,
+    std::span<const Simulation::Stats::Int> improvement_plots) const {
+    Simulation::Stats::Int count = 0;
     for (const auto index : improvement_plots) count += !map.plots.at(index).pillaged;
     return count;
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Stats {
+
 // Linux XP2 RVA 0x20e3580
-bool IsMountain(const plot_yield::Plot& plot) {
+bool IsMountain(const PlotYield::Plot& plot) {
     return plot.terrain >= 2 && plot.terrain <= 14 && plot.terrain % 3 == 2;
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b842f0
-Int Stats::CalculateImprovedTilePercentage(const plot_yield::Rules& map,
-    std::span<const std::vector<Int>> purchased_by_city) const {
-    Int eligible = 0, improved = 0;
+Simulation::Stats::Int Stats::CalculateImprovedTilePercentage(const GameCore::Map::Improvement::Yields& map,
+    std::span<const std::vector<Simulation::Stats::Int>> purchased_by_city) const {
+    Simulation::Stats::Int eligible = 0, improved = 0;
     for (const auto& plots : purchased_by_city) {
-        eligible = add(eligible, whole(static_cast<Int>(plots.size())));
+        eligible = Simulation::Stats::add(eligible, Simulation::Stats::whole(static_cast<Simulation::Stats::Int>(plots.size())));
         for (const auto index : plots) {
             const auto& plot = map.plots.at(index);
-            if (plot.district || plot.IsNaturalWonder(map.defs) || IsMountain(plot)) {
-                eligible = subtract(eligible, 256);
+            if (plot.district || plot.IsNaturalWonder(map.defs) || Simulation::Stats::IsMountain(plot)) {
+                eligible = Simulation::Stats::subtract(eligible, 256);
             } else if (plot.improvement != -1) {
-                improved = add(improved, 256);
+                improved = Simulation::Stats::add(improved, 256);
             }
         }
     }
     if (eligible <= 0) return 0;
-    const auto ratio = static_cast<Int>(Wide{improved} * 256 / eligible);
-    return static_cast<Int>(Wide{ratio} * 100) >> 8;
+    const auto ratio = static_cast<Simulation::Stats::Int>(Simulation::Stats::Wide{improved} * 256 / eligible);
+    return static_cast<Simulation::Stats::Int>(Simulation::Stats::Wide{ratio} * 100) >> 8;
 }
 
 // Linux XP2 RVA 0x2b81d40
-Int Stats::GetBestUnitOfPromotionClass(Int promotion, const Training& training) const {
-    return best_unit(*this, training, [promotion](const UnitDefinition& def) {
+Simulation::Stats::Int Stats::GetBestUnitOfPromotionClass(Simulation::Stats::Int promotion, const Simulation::Stats::Training& training) const {
+    return Simulation::Stats::best_unit(*this, training, [promotion](const Simulation::Stats::UnitDefinition& def) {
         return def.promotion_class != -1 && def.promotion_class == promotion;
     });
 }
 
 // Linux XP2 RVA 0x2b81ed0
-Int Stats::GetBestUnitOfDomain(Int domain, const Training& training) const {
-    return best_unit(*this, training, [domain](const UnitDefinition& def) {
+Simulation::Stats::Int Stats::GetBestUnitOfDomain(Simulation::Stats::Int domain, const Simulation::Stats::Training& training) const {
+    return Simulation::Stats::best_unit(*this, training, [domain](const Simulation::Stats::UnitDefinition& def) {
         return def.domain == domain;
     });
 }
 
 // Linux XP2 RVA 0x2b80eb0
-Int Stats::GetNumUnitsOfType(Int type, Int formation, bool levies, bool production) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumUnitsOfType(Simulation::Stats::Int type, Simulation::Stats::Int formation, bool levies, bool production) const {
+    Simulation::Stats::Int count = 0;
     for (const auto& unit : units) {
         if (unit.type != type || unit.melee.delayed_death || (!levies && unit.levied)) continue;
-        const Int actual = unit.no_formation ? -1 : static_cast<Int>(unit.melee.formation);
+        const Simulation::Stats::Int actual = unit.no_formation ? -1 : static_cast<Simulation::Stats::Int>(unit.melee.formation);
         if ((!formation && actual == -1) || actual == formation) ++count;
     }
     if (production) {
         for (const auto* city : cities) {
-            if (city->queue.GetCurrentProduction(ProductionKind::unit) == type) ++count;
+            if (city->queue.GetCurrentProduction(Simulation::ProductionKind::unit) == type) ++count;
         }
     }
     return count;
 }
 
 // Linux XP2 RVA 0x2b810c0
-Int Stats::GetNumUnitsOfPromotionClass(Int promotion) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumUnitsOfPromotionClass(Simulation::Stats::Int promotion) const {
+    Simulation::Stats::Int count = 0;
     for (const auto& unit : units) {
         if (unit.melee.delayed_death) continue;
         if (static_cast<std::size_t>(unit.type) >= definitions.size()) {
@@ -586,23 +614,23 @@ Int Stats::GetNumUnitsOfPromotionClass(Int promotion) const {
 }
 
 // Linux XP2 RVA 0x2b811e0
-Int Stats::GetNumCombatUnits() const {
-    return combat_count(*this, -1);
+Simulation::Stats::Int Stats::GetNumCombatUnits() const {
+    return Simulation::Stats::combat_count(*this, -1);
 }
 
 // Linux XP2 RVA 0x2b812c0
-Int Stats::GetNumLandUnits() const {
-    return combat_count(*this, land);
+Simulation::Stats::Int Stats::GetNumLandUnits() const {
+    return Simulation::Stats::combat_count(*this, Simulation::Stats::land);
 }
 
 // Linux XP2 RVA 0x2b81970
-Int Stats::GetNumNavalUnits() const {
-    return combat_count(*this, sea);
+Simulation::Stats::Int Stats::GetNumNavalUnits() const {
+    return Simulation::Stats::combat_count(*this, Simulation::Stats::sea);
 }
 
 // Linux XP2 RVA 0x2b813c0
-Int Stats::GetNumReligiousUnits(bool healers) const {
-    Int count = 0;
+Simulation::Stats::Int Stats::GetNumReligiousUnits(bool healers) const {
+    Simulation::Stats::Int count = 0;
     for (const auto& unit : units) {
         if ((unit.spread_charges > 0 || (healers && unit.heal_charges > 0)) &&
             !unit.melee.delayed_death) ++count;
@@ -611,183 +639,183 @@ Int Stats::GetNumReligiousUnits(bool healers) const {
 }
 
 // Linux XP2 RVA 0x2b814f0
-Int Stats::GetNumCorps() const {
-    return combat_count(*this, land, Formation::corps);
+Simulation::Stats::Int Stats::GetNumCorps() const {
+    return Simulation::Stats::combat_count(*this, Simulation::Stats::land, Simulation::Stats::Formation::corps);
 }
 
 // Linux XP2 RVA 0x2b81610
-Int Stats::GetNumArmy() const {
-    return combat_count(*this, land, Formation::army);
+Simulation::Stats::Int Stats::GetNumArmy() const {
+    return Simulation::Stats::combat_count(*this, Simulation::Stats::land, Simulation::Stats::Formation::army);
 }
 
 // Linux XP2 RVA 0x2b81730
-Int Stats::GetNumFleet() const {
-    return combat_count(*this, sea, Formation::corps);
+Simulation::Stats::Int Stats::GetNumFleet() const {
+    return Simulation::Stats::combat_count(*this, Simulation::Stats::sea, Simulation::Stats::Formation::corps);
 }
 
 // Linux XP2 RVA 0x2b81850
-Int Stats::GetNumArmada() const {
-    return combat_count(*this, sea, Formation::army);
+Simulation::Stats::Int Stats::GetNumArmada() const {
+    return Simulation::Stats::combat_count(*this, Simulation::Stats::sea, Simulation::Stats::Formation::army);
 }
 
 // Linux XP2 RVA 0x2b81a70
-Int Stats::GetMaxMeleeStrengthTrained() const {
-    return required(player).max_melee;
+Simulation::Stats::Int Stats::GetMaxMeleeStrengthTrained() const {
+    return Simulation::Stats::required(player).max_melee;
 }
 
 // Linux XP2 RVA 0x2b81a80
-Int Stats::GetMaxRangedStrengthTrained(Int minimum_city_strike) const {
-    return std::max(required(player).max_ranged, minimum_city_strike);
+Simulation::Stats::Int Stats::GetMaxRangedStrengthTrained(Simulation::Stats::Int minimum_city_strike) const {
+    return std::max(Simulation::Stats::required(player).max_ranged, minimum_city_strike);
 }
 
 // Linux XP2 RVA 0x2b81aa0
-Int Stats::GetMaxBombardStrengthTrained() const {
+Simulation::Stats::Int Stats::GetMaxBombardStrengthTrained() const {
     return history.max_bombard;
 }
 
 // Linux XP2 RVA 0x2b81c30
-void Stats::UpdateMaxBombardStrengthTrained(Int strength) {
+void Stats::UpdateMaxBombardStrengthTrained(Simulation::Stats::Int strength) {
     if (strength > history.max_bombard) history.max_bombard = strength;
 }
 
 // Linux XP2 RVA 0x2b81b60
-bool Stats::IsUnitAffectMaxStrengthStats(Int type) const {
+bool Stats::IsUnitAffectMaxStrengthStats(Simulation::Stats::Int type) const {
     if (static_cast<std::size_t>(type) >= definitions.size()) return false;
     const auto& row = definitions[type];
-    return row.domain != air && !row.exclude_from_strength && row.can_form.value_or(true);
+    return row.domain != Simulation::Stats::air && !row.exclude_from_strength && row.can_form.value_or(true);
 }
 
 // Linux XP2 RVA 0x2b81c50
-void Stats::IncrementNumUnitsConstructed(Int type) {
+void Stats::IncrementNumUnitsConstructed(Simulation::Stats::Int type) {
     if (static_cast<std::size_t>(type) >= definitions.size()) return;
     auto& count = constructed.at(type);
-    count = add(count, 1);
+    count = Simulation::Stats::add(count, 1);
 }
 
 // Linux XP2 RVA 0x2b81d00
-Int Stats::GetNumUnitsConstructed(Int type) const {
+Simulation::Stats::Int Stats::GetNumUnitsConstructed(Simulation::Stats::Int type) const {
     return static_cast<std::size_t>(type) < constructed.size() ? constructed[type] : 0;
 }
 
 // Linux XP2 RVA 0x2b81af0
-void Stats::UnitConstructed(const Unit& unit) {
-    record_strength(*this, unit);
+void Stats::UnitConstructed(const Simulation::Stats::Unit& unit) {
+    Simulation::Stats::record_strength(*this, unit);
     IncrementNumUnitsConstructed(unit.type);
 }
 
 // Linux XP2 RVA 0x2b81c90
-void Stats::UnitUpgraded(const Unit& unit) {
-    record_strength(*this, unit);
+void Stats::UnitUpgraded(const Simulation::Stats::Unit& unit) {
+    Simulation::Stats::record_strength(*this, unit);
 }
 
 // Linux XP2 RVA 0x2b7f910
-void Stats::OnCityTransferred(Int city_owner, Int other_player, Hash transfer) {
+void Stats::OnCityTransferred(Simulation::Stats::Int city_owner, Simulation::Stats::Int other_player, Simulation::Stats::Hash transfer) {
     if (transfer != 0xd3fb88ac) return;
-    if (city_owner == congress.id) history.revolted = add(history.revolted, 1);
-    else if (other_player == congress.id) history.annexed = add(history.annexed, 1);
+    if (city_owner == congress.id) history.revolted = Simulation::Stats::add(history.revolted, 1);
+    else if (other_player == congress.id) history.annexed = Simulation::Stats::add(history.annexed, 1);
 }
 
 // Linux XP2 RVA 0x2849bf0
-void Stats::ChangeBarbariansKilled(Int delta) {
-    history.barbarians = add(history.barbarians, delta);
+void Stats::ChangeBarbariansKilled(Simulation::Stats::Int delta) {
+    history.barbarians = Simulation::Stats::add(history.barbarians, delta);
 }
 
 // Linux XP2 RVA 0x263d280
-void Stats::ChangeBarbarianCampsCleared(Int delta) {
-    history.camps = add(history.camps, delta);
+void Stats::ChangeBarbarianCampsCleared(Simulation::Stats::Int delta) {
+    history.camps = Simulation::Stats::add(history.camps, delta);
 }
 
 // Linux XP2 RVA 0x28e0a50
-void Stats::ChangeNumPillagedTiles(Int delta) {
-    auto& tiles = required(score).tiles_pillaged;
-    tiles = add(tiles, delta);
+void Stats::ChangeNumPillagedTiles(Simulation::Stats::Int delta) {
+    auto& tiles = Simulation::Stats::required(score).tiles_pillaged;
+    tiles = Simulation::Stats::add(tiles, delta);
 }
 
 // Linux XP2 RVA 0x2b820a0
-void Stats::ChangeWMDCityHits(Int delta) {
-    history.city_hits = add(history.city_hits, delta);
+void Stats::ChangeWMDCityHits(Simulation::Stats::Int delta) {
+    history.city_hits = Simulation::Stats::add(history.city_hits, delta);
     if (city_hits_changed) city_hits_changed(congress.id, history.city_hits);
 }
 
 // Linux XP2 RVA 0x2b83620
-void Stats::ChangeGoldSpentLevying(Int delta) {
-    history.levy_gold = add(history.levy_gold, delta);
+void Stats::ChangeGoldSpentLevying(Simulation::Stats::Int delta) {
+    history.levy_gold = Simulation::Stats::add(history.levy_gold, delta);
 }
 
 // Linux XP2 RVA 0x2b83650
-void Stats::ChangeEmergenciesJoined(Int delta) {
-    history.emergencies = add(history.emergencies, delta);
+void Stats::ChangeEmergenciesJoined(Simulation::Stats::Int delta) {
+    history.emergencies = Simulation::Stats::add(history.emergencies, delta);
 }
 
 // Linux XP2 RVA 0x2b84b80
-void Stats::AddWonderLostPlot(Int index) {
+void Stats::AddWonderLostPlot(Simulation::Stats::Int index) {
     lost_plots.push_back(index);
 }
 
 // Linux XP2 RVA 0x2b84ba0
-bool Stats::IsWonderLostPlot(Int index) const {
+bool Stats::IsWonderLostPlot(Simulation::Stats::Int index) const {
     return std::ranges::find(lost_plots, index) != lost_plots.end();
 }
 
 // Linux XP2 RVA 0x2b84830
-void Stats::OnPlayerRemovedPlotFeature(Int owner, Int) {
-    if (!met_other(*this, owner)) return;
+void Stats::OnPlayerRemovedPlotFeature(Simulation::Stats::Int owner, Simulation::Stats::Int) {
+    if (!Simulation::Stats::met_other(*this, owner)) return;
     auto& count = history.observations.removed.at(owner);
-    count = add(count, 1);
+    count = Simulation::Stats::add(count, 1);
 }
 
 // Linux XP2 RVA 0x2b848c0
-void Stats::OnNationalParkConstructed(Int owner, PlotCoord) {
-    if (!met_other(*this, owner)) return;
+void Stats::OnNationalParkConstructed(Simulation::Stats::Int owner, Simulation::PlotCoord) {
+    if (!Simulation::Stats::met_other(*this, owner)) return;
     auto& count = history.observations.parks.at(owner);
-    count = add(count, 1);
+    count = Simulation::Stats::add(count, 1);
 }
 
 // Linux XP2 RVA 0x2b84940
-void Stats::OnPlayerPlacedFeature(Int, Int) {}
+void Stats::OnPlayerPlacedFeature(Simulation::Stats::Int, Simulation::Stats::Int) {}
 
 // Linux XP2 RVA 0x2b84950
-void Stats::OnPlayerPlacedForest(Int owner, Int feature, Int forest) {
-    if (feature != forest || !met_other(*this, owner)) return;
+void Stats::OnPlayerPlacedForest(Simulation::Stats::Int owner, Simulation::Stats::Int feature, Simulation::Stats::Int forest) {
+    if (feature != forest || !Simulation::Stats::met_other(*this, owner)) return;
     auto& count = history.observations.forests.at(owner);
-    count = add(count, 1);
+    count = Simulation::Stats::add(count, 1);
 }
 
 // Linux XP2 RVA 0x2b84a00
-void Stats::OnPlayerBuiltWMD(Int owner, Int delta) {
-    if (!met_other(*this, owner)) return;
+void Stats::OnPlayerBuiltWMD(Simulation::Stats::Int owner, Simulation::Stats::Int delta) {
+    if (!Simulation::Stats::met_other(*this, owner)) return;
     auto& count = history.observations.known_wmd.at(owner);
-    count = add(count, delta);
+    count = Simulation::Stats::add(count, delta);
 }
 
 // Linux XP2 RVA 0x2b84ab0
-void Stats::OnPlayerClearedBanditCamp(Int improvement, const combat::MeleeUnit& unit, Int camp) {
+void Stats::OnPlayerClearedBanditCamp(Simulation::Stats::Int improvement, const Simulation::Combat::MeleeUnit& unit, Simulation::Stats::Int camp) {
     if (unit.owner == congress.id || camp == -1 || camp != improvement ||
         !congress.met.contains(unit.owner)) return;
     auto& count = history.observations.camps.at(unit.owner);
-    count = add(count, 1);
+    count = Simulation::Stats::add(count, 1);
 }
 
 // Linux XP2 RVA 0x2ab7730
-void Stats::ChangeMetCityStateWarCounts(Int other, Int delta) {
+void Stats::ChangeMetCityStateWarCounts(Simulation::Stats::Int other, Simulation::Stats::Int delta) {
     auto& count = history.observations.wars.at(other);
-    count = add(count, delta);
+    count = Simulation::Stats::add(count, delta);
 }
 
 // Linux XP2 RVA 0x2ab77d0
-void Stats::ChangePlayerRevived(Int other, bool value) {
+void Stats::ChangePlayerRevived(Simulation::Stats::Int other, bool value) {
     history.observations.revived.at(other) = value;
 }
 
 // Linux XP2 RVA 0x27ea8d0
-bool Stats::GetHasRevivedPlayer(Int other) const {
+bool Stats::GetHasRevivedPlayer(Simulation::Stats::Int other) const {
     return history.observations.revived.at(other) != 0;
 }
 
 // Linux XP2 RVA 0x2b7f9c0
-void Stats::OnRandomEventDamage(std::optional<Hash> effect, std::span<const Damage> by_player) {
+void Stats::OnRandomEventDamage(std::optional<Simulation::Stats::Hash> effect, std::span<const Simulation::Stats::Damage> by_player) {
     if (!ever_alive || scratch || !effect) return;
-    Damage* total;
+    Simulation::Stats::Damage* total;
     switch (*effect) {
     case 0x949223ba: total = &history.drought; break;
     case 0x4916dab4: total = &history.flood; break;
@@ -799,201 +827,197 @@ void Stats::OnRandomEventDamage(std::optional<Hash> effect, std::span<const Dama
         throw std::out_of_range("missing player random event damage");
     }
     const auto& change = by_player[congress.id];
-    total->fertility = add(total->fertility, change.fertility);
-    total->population = add(total->population, change.population);
-    total->tiles = add(total->tiles, change.tiles);
-    total->units = add(total->units, change.units);
+    total->fertility = Simulation::Stats::add(total->fertility, change.fertility);
+    total->population = Simulation::Stats::add(total->population, change.population);
+    total->tiles = Simulation::Stats::add(total->tiles, change.tiles);
+    total->units = Simulation::Stats::add(total->units, change.units);
 }
 
 // Linux XP2 RVA 0x24292f0
-Int Stats::GetNumCitiesRevolted() const {
+Simulation::Stats::Int Stats::GetNumCitiesRevolted() const {
     return history.revolted;
 }
 
 // Linux XP2 RVA 0x24292e0
-Int Stats::GetNumCitiesAnnexed() const {
+Simulation::Stats::Int Stats::GetNumCitiesAnnexed() const {
     return history.annexed;
 }
 
 // Linux XP2 RVA 0x2b835d0
-Int Stats::GetTotalCitiesLostToDisloyalty() const {
+Simulation::Stats::Int Stats::GetTotalCitiesLostToDisloyalty() const {
     return history.lost_disloyalty;
 }
 
 // Linux XP2 RVA 0x2b835e0
-Int Stats::GetTotalCitiesGainedFromDisloyalty() const {
+Simulation::Stats::Int Stats::GetTotalCitiesGainedFromDisloyalty() const {
     return history.gained_disloyalty;
 }
 
 // Linux XP2 RVA 0x2b835f0
-Int Stats::GetTotalNumberOfAlliancesFormed() const {
+Simulation::Stats::Int Stats::GetTotalNumberOfAlliancesFormed() const {
     return history.alliances;
 }
 
 // Linux XP2 RVA 0x2b83600
-Int Stats::GetTotalNumberOfEmergencyAlliancesFormed() const {
+Simulation::Stats::Int Stats::GetTotalNumberOfEmergencyAlliancesFormed() const {
     return history.emergency_alliances;
 }
 
 // Linux XP2 RVA 0x2b838c0
-Int Stats::GetTotalGovernorsAppointed() const {
+Simulation::Stats::Int Stats::GetTotalGovernorsAppointed() const {
     return history.governors;
 }
 
 // Linux XP2 RVA 0x2b838d0
-Int Stats::GetTotalGovernorAssignments() const {
+Simulation::Stats::Int Stats::GetTotalGovernorAssignments() const {
     return history.assignments;
 }
 
 // Linux XP2 RVA 0x2425d20
-Int Stats::GetBarbariansKilled() const {
+Simulation::Stats::Int Stats::GetBarbariansKilled() const {
     return history.barbarians;
 }
 
 // Linux XP2 RVA 0x2425d30
-Int Stats::GetBarbarianCampsCleared() const {
+Simulation::Stats::Int Stats::GetBarbarianCampsCleared() const {
     return history.camps;
 }
 
 // Linux XP2 RVA 0x2425f30
-Int Stats::GetWMDCityHits() const {
+Simulation::Stats::Int Stats::GetWMDCityHits() const {
     return history.city_hits;
 }
 
 // Linux XP2 RVA 0x2b83610
-Int Stats::GetGoldSpentLevying() const {
+Simulation::Stats::Int Stats::GetGoldSpentLevying() const {
     return history.levy_gold;
 }
 
 // Linux XP2 RVA 0x2b83640
-Int Stats::GetEmergenciesJoined() const {
+Simulation::Stats::Int Stats::GetEmergenciesJoined() const {
     return history.emergencies;
 }
 
 // Linux XP2 RVA 0x2b838e0
-Int Stats::GetFertilityAddedByDroughts() const {
+Simulation::Stats::Int Stats::GetFertilityAddedByDroughts() const {
     return history.drought.fertility;
 }
 
 // Linux XP2 RVA 0x2b838f0
-Int Stats::GetTilesDamagedByDroughts() const {
+Simulation::Stats::Int Stats::GetTilesDamagedByDroughts() const {
     return history.drought.tiles;
 }
 
 // Linux XP2 RVA 0x2b83900
-Int Stats::GetPopulationLostByDroughts() const {
+Simulation::Stats::Int Stats::GetPopulationLostByDroughts() const {
     return history.drought.population;
 }
 
 // Linux XP2 RVA 0x2b83910
-Int Stats::GetUnitsKilledByDroughts() const {
+Simulation::Stats::Int Stats::GetUnitsKilledByDroughts() const {
     return history.drought.units;
 }
 
 // Linux XP2 RVA 0x2b83920
-Int Stats::GetFertilityAddedByFloods() const {
+Simulation::Stats::Int Stats::GetFertilityAddedByFloods() const {
     return history.flood.fertility;
 }
 
 // Linux XP2 RVA 0x2b83930
-Int Stats::GetTilesDamagedByFloods() const {
+Simulation::Stats::Int Stats::GetTilesDamagedByFloods() const {
     return history.flood.tiles;
 }
 
 // Linux XP2 RVA 0x2b83940
-Int Stats::GetPopulationLostByFloods() const {
+Simulation::Stats::Int Stats::GetPopulationLostByFloods() const {
     return history.flood.population;
 }
 
 // Linux XP2 RVA 0x2b83950
-Int Stats::GetUnitsKilledByFloods() const {
+Simulation::Stats::Int Stats::GetUnitsKilledByFloods() const {
     return history.flood.units;
 }
 
 // Linux XP2 RVA 0x2b83960
-Int Stats::GetFertilityAddedByStorms() const {
+Simulation::Stats::Int Stats::GetFertilityAddedByStorms() const {
     return history.storm.fertility;
 }
 
 // Linux XP2 RVA 0x2b83970
-Int Stats::GetTilesDamagedByStorms() const {
+Simulation::Stats::Int Stats::GetTilesDamagedByStorms() const {
     return history.storm.tiles;
 }
 
 // Linux XP2 RVA 0x2b83980
-Int Stats::GetPopulationLostByStorms() const {
+Simulation::Stats::Int Stats::GetPopulationLostByStorms() const {
     return history.storm.population;
 }
 
 // Linux XP2 RVA 0x2b83990
-Int Stats::GetUnitsKilledByStorms() const {
+Simulation::Stats::Int Stats::GetUnitsKilledByStorms() const {
     return history.storm.units;
 }
 
 // Linux XP2 RVA 0x2b839a0
-Int Stats::GetFertilityAddedByVolcanos() const {
+Simulation::Stats::Int Stats::GetFertilityAddedByVolcanos() const {
     return history.volcano.fertility;
 }
 
 // Linux XP2 RVA 0x2b839b0
-Int Stats::GetTilesDamagedByVolcanos() const {
+Simulation::Stats::Int Stats::GetTilesDamagedByVolcanos() const {
     return history.volcano.tiles;
 }
 
 // Linux XP2 RVA 0x2b839c0
-Int Stats::GetPopulationLostByVolcanos() const {
+Simulation::Stats::Int Stats::GetPopulationLostByVolcanos() const {
     return history.volcano.population;
 }
 
 // Linux XP2 RVA 0x2b839d0
-Int Stats::GetUnitsKilledByVolcanos() const {
+Simulation::Stats::Int Stats::GetUnitsKilledByVolcanos() const {
     return history.volcano.units;
 }
 
 // Linux XP2 RVA 0x2b848a0
-Int Stats::GetMetOtherPlayerPlotFeatureRemovedCount(Int other) const {
+Simulation::Stats::Int Stats::GetMetOtherPlayerPlotFeatureRemovedCount(Simulation::Stats::Int other) const {
     return history.observations.removed.at(other);
 }
 
 // Linux XP2 RVA 0x2b84920
-Int Stats::GetMetOtherPlayerParkConstructedCount(Int other) const {
+Simulation::Stats::Int Stats::GetMetOtherPlayerParkConstructedCount(Simulation::Stats::Int other) const {
     return history.observations.parks.at(other);
 }
 
 // Linux XP2 RVA 0x2b849e0
-Int Stats::GetMetOtherPlayerPlacedForestCount(Int other) const {
+Simulation::Stats::Int Stats::GetMetOtherPlayerPlacedForestCount(Simulation::Stats::Int other) const {
     return history.observations.forests.at(other);
 }
 
 // Linux XP2 RVA 0x2b84a90
-Int Stats::GetOtherPlayerKnownWMDCount(Int other) const {
+Simulation::Stats::Int Stats::GetOtherPlayerKnownWMDCount(Simulation::Stats::Int other) const {
     return history.observations.known_wmd.at(other);
 }
 
 // Linux XP2 RVA 0x2b84b60
-Int Stats::GetMetOtherPlayerClearedBanditCampCount(Int other) const {
+Simulation::Stats::Int Stats::GetMetOtherPlayerClearedBanditCampCount(Simulation::Stats::Int other) const {
     return history.observations.camps.at(other);
 }
 
 // Linux XP2 RVA 0x2425420
-Int Stats::GetMetCityStateWarCounts(Int other) const {
+Simulation::Stats::Int Stats::GetMetCityStateWarCounts(Simulation::Stats::Int other) const {
     return history.observations.wars.at(other);
 }
 
 // Linux XP2 RVA 0x2b82300
-Int Stats::GetNumDistrictsPossible(const found_city::Player& owner, Int population_per) {
-    Int total = 0;
+Simulation::Stats::Int Stats::GetNumDistrictsPossible(const Simulation::FoundCity::Player& owner, Simulation::Stats::Int population_per) {
+    Simulation::Stats::Int total = 0;
     for (auto it = owner.Begin(); it != owner.End(); ++it) {
         const auto& city = it->second;
-        const auto& districts = required(city.GetDistricts().production);
-        total = add(total, districts.GetNumAllowedDistricts(city.city, population_per));
+        const auto& districts = Simulation::Stats::required(city.GetDistricts().production);
+        total = Simulation::Stats::add(total, districts.GetNumAllowedDistricts(city.city, population_per));
     }
     return total;
 }
-
-} // namespace c6::stats
-
-namespace c6::stats {
 
 // XP2 pending 0x2b7f0e0
 void Stats::Destruct() {
@@ -1245,8 +1269,12 @@ void Stats::Destruct() {
     ::xp2::unimplemented(0x2b7f0e0);
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Stats {
+
 namespace {
-auto city_roster(const initialization::GrantPlayer& owner, const initialization::Initializer& game) {
+auto city_roster(const Initialization::GrantPlayer& owner, const Initialization::Initializer& game) {
     const auto& instance = required(game.GetPlayer(owner.religion.id));
     const auto* roster = instance.GetCities();
     // Before turn activation Lua can create cities in the map's shared store.
@@ -1258,18 +1286,22 @@ auto city_roster(const initialization::GrantPlayer& owner, const initialization:
 }
 } // namespace
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b80640
 int Stats::GetNumCitiesOnLandmassOfSize(int minimum, int maximum) const {
-    const auto& owner = required(GetPlayer());
-    const auto& game = required(owner.grants).game;
-    const auto* roster = city_roster(owner, game);
+    const auto& owner = Simulation::Stats::required(GetPlayer());
+    const auto& game = Simulation::Stats::required(owner.grants).game;
+    const auto* roster = Simulation::Stats::city_roster(owner, game);
     if (!roster) return 0;
     int count = 0;
     for (auto it = roster->Begin(); it != roster->End(); ++it) {
         const auto location = it->second.GetLocation();
-        const auto& map = required(game.GetMap());
-        const auto& plot = required(map.grid.GetPlot(location));
-        const auto& mass = required(map.View(plot.index).GetLandmass());
+        const auto& map = Simulation::Stats::required(game.GetMap());
+        const auto& plot = Simulation::Stats::required(map.grid.GetPlot(location));
+        const auto& mass = Simulation::Stats::required(map.View(plot.index).GetLandmass());
         if (mass.GetPlotCount() >= minimum && mass.GetPlotCount() <= maximum) ++count;
     }
     return count;
@@ -1309,13 +1341,13 @@ int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
 
 // Linux XP2 RVA 0x2b828b0
 int Stats::GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const {
-    if (Int(eReligion) == -1) return 0;
-    const auto& owner = required(GetPlayer());
-    const auto* roster = city_roster(owner, required(owner.grants).game);
+    if (Simulation::Stats::Int(eReligion) == -1) return 0;
+    const auto& owner = Simulation::Stats::required(GetPlayer());
+    const auto* roster = Simulation::Stats::city_roster(owner, Simulation::Stats::required(owner.grants).game);
     if (!roster) return 0;
     int count = 0;
     for (auto it = roster->Begin(); it != roster->End(); ++it)
-        if (it->second.GetReligion().GetMajorityReligion() == Int(eReligion)) ++count;
+        if (it->second.GetReligion().GetMajorityReligion() == Simulation::Stats::Int(eReligion)) ++count;
     return count;
 }
 
@@ -1670,9 +1702,9 @@ void Stats::LogStats() {
     ::xp2::unimplemented(0x2b839e0);
 }
 
-} // namespace c6::stats
+} // namespace GameCore::Player
 
-namespace c6::stats {
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d4c60
 const char* AdjustPlayerScienceVPPerTurn::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SCIENCE_VICTORY_POINTS_PER_TURN"; }
@@ -1697,4 +1729,4 @@ void AdjustPlayerScienceVPPerTurn::Construct() {
     ::xp2::unimplemented(0x2604150);
 }
 
-} // namespace c6::stats
+} // namespace GameEffects::Effects

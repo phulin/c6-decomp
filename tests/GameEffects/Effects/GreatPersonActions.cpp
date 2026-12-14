@@ -12,20 +12,20 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::great_people;
+using namespace Simulation;
+using namespace Simulation::GreatPeople;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
-struct Fixture : test::ConstructionFixture {
-    modifiers::events::Objects objects{cities, yields, {}};
-    diplomacy::DiplomaticRelations relations{3};
-    std::array<diplomacy::PlayerDiplomacy, 3> players{};
-    std::array<influence::PlayerInfluence, 3> envoys{};
-    std::array<dismissal_commands::Player, 3> levies{};
-    influence::EnvoyOrders orders{relations};
+struct Fixture : Test::ConstructionFixture {
+    Modifiers::Events::Objects objects{cities, yields, {}};
+    GameCore::Game::DiplomaticRelations relations{3};
+    std::array<GameCore::Player::Diplomacy, 3> players{};
+    std::array<GameCore::Player::Influence, 3> envoys{};
+    std::array<DismissalCommands::Player, 3> levies{};
+    Influence::EnvoyOrders orders{relations};
     CityStateAction action{objects, orders};
     ActionUnit person{0, 0, 7};
 
@@ -33,9 +33,9 @@ struct Fixture : test::ConstructionFixture {
         for (int i = 0; i < 3; ++i) {
             players[i].player = i;
             relations.players[i] = &players[i];
-            levies[i].level = influence::CivilizationLevel{i != 2, i == 2};
-            auto kind = i == 2 ? influence::Kind::minor : influence::Kind::major;
-            orders.players.emplace(i, influence::EnvoyPlayer{envoys[i], levies[i], kind});
+            levies[i].level = Influence::CivilizationLevel{i != 2, i == 2};
+            auto kind = i == 2 ? Influence::Kind::minor : Influence::Kind::major;
+            orders.players.emplace(i, Influence::EnvoyPlayer{envoys[i], levies[i], kind});
         }
         orders.ever_alive = orders.alive = {0, 1, 2};
         relations.SetHasMet(0, 2, 1);
@@ -47,12 +47,12 @@ struct Fixture : test::ConstructionFixture {
 
 void envoys() {
     Fixture f;
-    BecomeCitySuzerain perry;
-    GrantFreeEnvoysHere zhou;
+    GameEffects::Effects::BecomeCitySuzerain perry;
+    GameEffects::Effects::GrantFreeEnvoysHere zhou;
     check(perry.Initialize() && !perry.remove_others && zhou.Initialize() && !zhou.amount, "defaults");
     check(!perry.Apply(f.action, nullptr) && !zhou.Apply(f.action, nullptr), "missing unit");
     auto& unit = f.person;
-    unit.operations.location = initialization::invalid;
+    unit.operations.location = Initialization::invalid;
     check(!perry.Apply(f.action, &unit) && !zhou.Apply(f.action, &unit), "missing plot");
     unit.operations.location = f.p->location;
     for (int owner : {-1, 1}) {
@@ -87,25 +87,25 @@ void envoys() {
           minor.received[0] == 7 && !f.gameplay.GetCallCount(), "permanent envoy effects");
 }
 
-void register_modifier(modifiers::ModifierSystem& system, const std::string& id) {
-    using namespace modifiers;
-    auto definition = std::make_shared<SimpleModifierDefinition>();
+void register_modifier(GameEffects::ModifierSystem& system, const std::string& id) {
+    using namespace Modifiers;
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->id = id;
     definition->type = 1;
-    auto effect = MakeEffectFactory(1, [] { return std::make_shared<DoNothing>(); });
-    system.GetLibrary().factories[1] = std::make_shared<DynamicModifierFactory>(
+    auto effect = MakeEffectFactory(1, [] { return std::make_shared<GameEffects::Effects::DoNothing>(); });
+    system.GetLibrary().factories[1] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
         Resolve{}, nullptr, std::make_shared<EffectFactory>(std::move(effect)));
     system.AddModifierDefinition(definition);
 }
 
 void gift() {
     Fixture f;
-    modifiers::ModifierSystem system;
+    GameEffects::ModifierSystem system;
     const std::string name = "GREATPERSON_CITY_STATE_ABSORB_EXPANSIONS_LOYALTY_ATTACHMENT";
     register_modifier(system, name);
     auto& old = f.cities.players[2].cities.try_emplace(42, WorkerCityID{2, 42}, f.grants.State(2).religion)
                     .first->second;
-    UnitTransferCityAsGiftAndApplyModifier raffles;
+    GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier raffles;
     int calls = 0;
     const auto transfer = [&](ActionCity& city, int target, unsigned reason) -> ActionCity* {
         check(&city == &old && target == 0 && reason == 0x9368ee51u, "gift transfer arguments");
@@ -136,25 +136,25 @@ void live_gift() {
     f.game.lists.majors = {0};
     f.game.lists.alive = f.game.lists.ever_alive = {0, 2};
     f.processor.players[0].major = true;
-    f.config.slots[0].level = initialization::major;
-    f.config.slots[2].level = religion::minor_level;
+    f.config.slots[0].level = Initialization::major;
+    f.config.slots[2].level = Simulation::Religion::minor_level;
     f.cities.center_district = 0;
     f.cities.workers = [](ActionCity& city) {
         WorkerInputs inputs{city.key};
         inputs.food_surplus_q8 = [] { return 0; };
         return inputs;
     };
-    city_transfer::World transfers{f.cities};
+    CityTransfer::World transfers{f.cities};
     transfers.RefreshViews();
-    auto* original = f.cities.Create(2, {2, false, false, initialization::none, 1, "Port"},
+    auto* original = f.cities.Create(2, {2, false, false, Initialization::none, 1, "Port"},
                                      f.p->location, false);
     check(original, "created minor city");
     original->identity.loyalty_q8 = 57 * 256;
     f.plot.city_id = original->GetID();
     transfers.RefreshViews();
-    modifiers::ModifierSystem system;
+    GameEffects::ModifierSystem system;
     register_modifier(system, "loyalty");
-    UnitTransferCityAsGiftAndApplyModifier effect;
+    GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier effect;
     check(effect.Initialize(&system, "loyalty") && effect.Apply(f.action, &f.person) &&
           f.cities.players.at(2).cities.empty() && f.game.players[0].city_order.size() == 1,
           "gift moves the city between live rosters");
@@ -168,8 +168,8 @@ void configure_units(Fixture& f) {
     f.game.grants = &f.grants;
     f.processor.players[0].valid = true;
     f.game.players[0].id = 0;
-    f.config.slots[0] = initialization::Slot{3, 1, 2, initialization::major};
-    f.grants.plot = [](const auto&, const auto&) { return initialization::PlacementPlot{}; };
+    f.config.slots[0] = GameCore::Configuration::Player::Instance{3, 1, 2, Initialization::major};
+    f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
     f.grants.types.resize(5);
     for (int i = 0; i < 5; ++i) {
         f.grants.types[i].hash = 0x10000 + i;
@@ -182,9 +182,9 @@ void by_class() {
     Fixture f;
     configure_units(f);
     auto& state = f.grants.State(0);
-    congress::Player congress;
-    std::array<stats::UnitDefinition, 5> rows{};
-    stats::Stats stats{state.treasury, congress, {}, {}, rows};
+    GameCore::Player::Congress congress;
+    std::array<Stats::UnitDefinition, 5> rows{};
+    GameCore::Player::Stats stats{state.treasury, congress, {}, {}, rows};
     stats.player = &state;
     CityTraining live{f.grants, stats, 0, 42, f.city.GetLocation()};
     std::array<TrainingDefinition, 5> types{};
@@ -193,10 +193,10 @@ void by_class() {
     UnitTraining training{types, costs, &f.city.city};
     training.creation = &live;
     f.queue.effects.units = &training;
-    modifiers::ModifierSystem system;
+    GameEffects::ModifierSystem system;
     const std::string name = "HANNO_FREE_UNIT_MOVEMENT_BUFF";
     register_modifier(system, name);
-    GrantUnitByClassAndApplyAbility hanno;
+    GameEffects::Effects::GrantUnitByClassAndApplyAbility hanno;
     const auto city = f.objects.MakeObject(&f.city);
     check(hanno.Initialize(system) && hanno.promotion_class == -1 && hanno.modifier_id.empty() &&
           !hanno.Apply(f.objects, {}) && hanno.Apply(f.objects, city) && state.units.empty(),
@@ -208,7 +208,7 @@ void by_class() {
           !hanno.Apply(f.objects, unit), "unit needs capital");
     f.game.players[0].city_order = {42};
     f.city.identity.capital = true;
-    admiral.operations.location = initialization::invalid;
+    admiral.operations.location = Initialization::invalid;
     check(!hanno.Apply(f.objects, unit), "invalid unit location");
     admiral.operations.location = f.p->location;
     for (auto& row : rows) {
@@ -247,12 +247,12 @@ void districts() {
     state.build_units[1] = 3;
     auto& city = f.cities.players[2].cities.try_emplace(42, WorkerCityID{2, 42}, f.grants.State(2).religion)
                      .first->second;
-    PlayerDistrictProduction owner{};
-    DistrictProduction production{owner, f.yields, {}};
+    GameCore::Player::Districts owner{};
+    GameCore::City::Districts production{owner, f.yields, {}};
     city.queue.effects.districts = &production;
     city.districts.world = &f.cities;
     city.districts.parent = &city;
-    plot_yield::DistrictState ready{1, true}, unfinished{1, false};
+    PlotYield::DistrictState ready{1, true}, unfinished{1, false};
     DistrictWork a{ready, 40}, b{ready, 41}, c{ready, 42}, d{unfinished, 43}, e{ready, 44}, g{ready, 45};
     int damage = 0, outer = 0;
     TurnDistrict defended{2, damage, outer};
@@ -272,10 +272,10 @@ void districts() {
             check(player == 0, "stats to activating player");
             events.push_back(unit ? 100 + unit->type : -2);
         }};
-    GrantUnitInEachDistrict tupac;
+    GameEffects::Effects::GrantUnitInEachDistrict tupac;
     check(tupac.Initialize() && tupac.ignore_defensible && !tupac.unique_override && tupac.unit_type == -1,
           "district defaults");
-    f.person.operations.location = initialization::invalid;
+    f.person.operations.location = Initialization::invalid;
     check(tupac.Apply(data, f.person), "missing plot succeeds");
     f.person.operations.location = f.p->location;
     f.plot.city_id = UINT32_MAX;

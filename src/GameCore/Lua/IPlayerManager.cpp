@@ -14,7 +14,7 @@ void IPlayerManager::Register(lua_State* L) {
 }
 
 // Linux XP2 RVA 0x2cdab60
-c6::initialization::Initializer* IPlayerManager::GetInstance(lua_State* L, int) {
+Simulation::Initialization::Initializer* IPlayerManager::GetInstance(lua_State* L, int) {
     return &ScriptMapBindings::Get(L).map.world.game;
 }
 
@@ -51,7 +51,7 @@ void IPlayerManager::RegisterMembers(lua_State* L) {
 }
 
 namespace {
-using c6::initialization::Initializer;
+using Simulation::Initialization::Initializer;
 
 const Initializer* playerArgument(lua_State* L, int& id) {
     if (lua_gettop(L) < 1) return nullptr;

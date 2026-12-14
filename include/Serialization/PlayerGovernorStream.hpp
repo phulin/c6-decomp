@@ -4,16 +4,16 @@
 
 #include <iosfwd>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Both adjacent records refer to the same live identity via state.player.
 struct PlayerGovernorStream {
-    using Hash = governors::Hash;
-    using Id = governors::Int;
-    using Instance = governors::Instance;
+    using Hash = Governors::Hash;
+    using Id = Governors::Int;
+    using Instance = GameCore::Governor::Instance;
     using Grievance = std::pair<Id, Id>;
 
-    governors::Governors& state;
+    GameCore::Player::Governors& state;
 
     std::ostream& WriteIdentity(std::ostream&) const;
     std::istream& ReadIdentity(std::istream&) const;
@@ -40,4 +40,4 @@ struct PlayerGovernorStream {
     std::istream& ReadGovernors(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

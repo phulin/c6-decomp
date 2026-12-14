@@ -1,4 +1,4 @@
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/District/Pillage.hpp"
@@ -30,7 +30,7 @@
 #include <sstream>
 #include <utility>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 namespace {
 
 template<class Row>
@@ -57,11 +57,15 @@ const char* type_name(const std::optional<std::string>& name, bool unresolved) n
 
 } // namespace
 
-// Linux XP2 RVA 0x28ead70
-Slot::Slot() = default;
+}
 
-Slot::Slot(Id status, Hash civilization, Hash leader, Hash level, Id team, Hash handicap,
-           Hash era, bool alive, PlotCoord position) : Slot() {
+namespace GameCore::Configuration::Player {
+
+// Linux XP2 RVA 0x28ead70
+Instance::Instance() = default;
+
+Instance::Instance(Simulation::Initialization::Id status, Simulation::Initialization::Hash civilization, Simulation::Initialization::Hash leader, Simulation::Initialization::Hash level, Simulation::Initialization::Id team, Simulation::Initialization::Hash handicap,
+           Simulation::Initialization::Hash era, bool alive, Simulation::PlotCoord position) : Instance() {
     this->status = status;
     this->civilization = civilization;
     this->leader = leader;
@@ -74,7 +78,7 @@ Slot::Slot(Id status, Hash civilization, Hash leader, Hash level, Id team, Hash 
 }
 
 // Replacing a slot's decoded values keeps the destination's player key.
-Slot& Slot::operator=(const Slot& other) {
+Instance& Instance::operator=(const Instance& other) {
     EditValues() = other.GetValues();
     return *this;
 }
@@ -82,62 +86,62 @@ Slot& Slot::operator=(const Slot& other) {
 // The parent owns one typed store per player key. Return its live slot so
 // repeated initialization reuses any values already entered for that key.
 // Linux XP2 RVA 0x28ead90
-Slot& Slot::Initialize(Configuration& parent, Id id) {
+Instance& Instance::Initialize(GameCore::Configuration::Game::Instance& parent, Simulation::Initialization::Id id) {
     auto& players = parent.EditRootValues().players;
-    const Hash key = static_cast<Hash>(id);
-    Slot& slot = key < players.size() ? players[key] : parent.fallback;
+    const Simulation::Initialization::Hash key = static_cast<Simulation::Initialization::Hash>(id);
+    Instance& slot = key < players.size() ? players[key] : parent.fallback;
     slot.id_ = id;
     return slot;
 }
 
 // Linux XP2 RVA 0x263d860
-Id Slot::GetID() const noexcept { return id_; }
+Simulation::Initialization::Id Instance::GetID() const noexcept { return id_; }
 
 // Linux XP2 RVA 0x29fbd40
-const SlotValues& Slot::GetValues() const noexcept { return *this; }
+const Simulation::Initialization::SlotValues& Instance::GetValues() const noexcept { return *this; }
 
 // Linux XP2 RVA 0x29fbd30
-SlotValues& Slot::EditValues() noexcept { return *this; }
+Simulation::Initialization::SlotValues& Instance::EditValues() noexcept { return *this; }
 
 // Linux XP2 RVA 0x28eb040
-Hash Slot::GetCivilizationTypeID() const noexcept { return civilization; }
+Simulation::Initialization::Hash Instance::GetCivilizationTypeID() const noexcept { return civilization; }
 
 // Linux XP2 RVA 0x28eb070
-const char* Slot::GetCivilizationTypeName(bool unresolved) const noexcept {
-    return type_name(civilization_name, unresolved);
+const char* Instance::GetCivilizationTypeName(bool unresolved) const noexcept {
+    return Simulation::Initialization::type_name(civilization_name, unresolved);
 }
 
 // Linux XP2 RVA 0x28eb1d0
-std::string_view Slot::GetCivilizationDescription() const noexcept { return description; }
+std::string_view Instance::GetCivilizationDescription() const noexcept { return description; }
 
 // Linux XP2 RVA 0x28eb220
-std::string_view Slot::GetCivilizationShortDescription() const noexcept { return short_description; }
+std::string_view Instance::GetCivilizationShortDescription() const noexcept { return short_description; }
 
 // Linux XP2 RVA 0x28eb2c0
-Hash Slot::GetCivilizationLevelTypeID() const noexcept { return level; }
+Simulation::Initialization::Hash Instance::GetCivilizationLevelTypeID() const noexcept { return level; }
 
 // Linux XP2 RVA 0x28eb710
-Hash Slot::GetLeaderTypeID() const noexcept { return leader; }
+Simulation::Initialization::Hash Instance::GetLeaderTypeID() const noexcept { return leader; }
 
 // Linux XP2 RVA 0x28eb740
-const char* Slot::GetLeaderTypeName(bool unresolved) const noexcept {
-    return type_name(leader_name, unresolved);
+const char* Instance::GetLeaderTypeName(bool unresolved) const noexcept {
+    return Simulation::Initialization::type_name(leader_name, unresolved);
 }
 
 // Linux XP2 RVA 0x28ebc70
-std::string_view Slot::GetLeaderName() const noexcept {
+std::string_view Instance::GetLeaderName() const noexcept {
     if (display_name.empty()) return GetCivilizationShortDescription();
     return display_name;
 }
 
 // Linux XP2 RVA 0x28ebcb0
-Hash Slot::GetLeaderRandomPoolID() const noexcept { return leader_pool; }
+Simulation::Initialization::Hash Instance::GetLeaderRandomPoolID() const noexcept { return leader_pool; }
 
 // Linux XP2 RVA 0x28ebd50
-std::string_view Slot::GetNickName() const noexcept { return nickname; }
+std::string_view Instance::GetNickName() const noexcept { return nickname; }
 
 // Linux XP2 RVA 0x28ebe00
-std::string_view Slot::GetSlotName() const noexcept {
+std::string_view Instance::GetSlotName() const noexcept {
     switch (GetSlotStatus()) {
     case 0: return IsHumanRequired() ? "LOC_SLOTTYPE_HUMANREQ" : "LOC_SLOTTYPE_OPEN";
     case 1: case 5: return "LOC_SLOTTYPE_AI";
@@ -149,7 +153,7 @@ std::string_view Slot::GetSlotName() const noexcept {
 }
 
 // Linux XP2 RVA 0x28ebec0
-std::string_view Slot::GetPlayerName(const Configuration& config) const noexcept {
+std::string_view Instance::GetPlayerName(const GameCore::Configuration::Game::Instance& config) const noexcept {
     switch (GetSlotStatus()) {
     case 1: case 5: return GetLeaderName();
     case 3: return config.IsAnyMultiplayer() ? GetNickName() : GetLeaderName();
@@ -158,64 +162,64 @@ std::string_view Slot::GetPlayerName(const Configuration& config) const noexcept
 }
 
 // Linux XP2 RVA 0x28ebf10
-Hash Slot::GetAgendaTypeID() const noexcept { return agenda; }
+Simulation::Initialization::Hash Instance::GetAgendaTypeID() const noexcept { return agenda; }
 
 // Linux XP2 RVA 0x28ebff0
-Hash Slot::GetHandicapTypeID() const noexcept { return handicap; }
+Simulation::Initialization::Hash Instance::GetHandicapTypeID() const noexcept { return handicap; }
 
 // Linux XP2 RVA 0x28ec050
-Hash Slot::GetStartingEraTypeID() const {
+Simulation::Initialization::Hash Instance::GetStartingEraTypeID() const {
     if (!starting_era_name) return era;
-    if (starting_era_name->empty()) return none;
-    const Hash type = MakeHash(starting_era_name->c_str());
-    if (type == 0x23e4013a) return none;
+    if (starting_era_name->empty()) return Simulation::Initialization::none;
+    const Simulation::Initialization::Hash type = GameCore::Utilities::MakeHash(starting_era_name->c_str());
+    if (type == 0x23e4013a) return Simulation::Initialization::none;
     return type == 0x45e1d15f ? 0 : type;
 }
 
 // Linux XP2 RVA 0x28ebe70
-Id Slot::GetSlotStatus() const noexcept { return status; }
+Simulation::Initialization::Id Instance::GetSlotStatus() const noexcept { return status; }
 
 // Linux XP2 RVA 0x28ebea0
-bool Slot::IsHumanRequired() const noexcept { return human_required; }
+bool Instance::IsHumanRequired() const noexcept { return human_required; }
 
 // Linux XP2 RVA 0x28ec130
-PlotCoord Slot::GetStartingPosition() const noexcept { return position; }
+Simulation::PlotCoord Instance::GetStartingPosition() const noexcept { return position; }
 
 // Linux XP2 RVA 0x28eb9d0
-void Slot::SetColor(Hash value) noexcept { color = value; }
+void Instance::SetColor(Simulation::Initialization::Hash value) noexcept { color = value; }
 
 // Linux XP2 RVA 0x28ec2d0
-void Slot::SetHidden(bool value) noexcept { hidden = value; }
+void Instance::SetHidden(bool value) noexcept { hidden = value; }
 
 // Linux XP2 RVA 0x28ec2f0
-void Slot::SetAlive(bool value) noexcept { alive = value; }
+void Instance::SetAlive(bool value) noexcept { alive = value; }
 
 // Linux XP2 RVA 0x28ec110
-void Slot::SetHumanRequired(bool value) noexcept { human_required = value; }
+void Instance::SetHumanRequired(bool value) noexcept { human_required = value; }
 
 // Linux XP2 RVA 0x28ec170
-void Slot::SetStartingPosition(PlotCoord value) noexcept { position = value; }
+void Instance::SetStartingPosition(Simulation::PlotCoord value) noexcept { position = value; }
 
 // Linux XP2 RVA 0x28eb200
-void Slot::SetCivilizationDescription(const char* text) { description = text ? text : ""; }
+void Instance::SetCivilizationDescription(const char* text) { description = text ? text : ""; }
 
 // Linux XP2 RVA 0x28eb250
-void Slot::SetCivilizationShortDescription(const char* text) { short_description = text ? text : ""; }
+void Instance::SetCivilizationShortDescription(const char* text) { short_description = text ? text : ""; }
 
 // Linux XP2 RVA 0x28eb2a0
-void Slot::SetCivilizationAdjective(const char* text) { civilization_adjective = text ? text : ""; }
+void Instance::SetCivilizationAdjective(const char* text) { civilization_adjective = text ? text : ""; }
 
 // Linux XP2 RVA 0x28eb310
-void Slot::SetCivilizationLevelTypeName(const char* name) {
+void Instance::SetCivilizationLevelTypeName(const char* name) {
     level_name = name ? name : "";
-    level = level_name.empty() ? none : MakeHash(level_name.c_str());
+    level = level_name.empty() ? Simulation::Initialization::none : GameCore::Utilities::MakeHash(level_name.c_str());
 }
 
 // Linux XP2 RVA 0x28eb9f0
-void Slot::SetAgendaTypeName(const char* name) {
+void Instance::SetAgendaTypeName(const char* name) {
     if (!name || !*name) {
         agenda_name = "";
-        agenda = none;
+        agenda = Simulation::Initialization::none;
     } else if (std::ranges::equal(std::string_view(name), std::string_view("UNDEFINED"),
                                   [](char a, char b) {
                                       return (a >= 'a' && a <= 'z' ? a - 'a' + 'A' : a) == b;
@@ -224,17 +228,17 @@ void Slot::SetAgendaTypeName(const char* name) {
         agenda = 0;
     } else {
         agenda_name = name;
-        agenda = MakeHash(agenda_name->c_str());
+        agenda = GameCore::Utilities::MakeHash(agenda_name->c_str());
     }
 }
 
 // Linux XP2 RVA 0x28ebc50
-void Slot::SetLeaderName(const char* text) { display_name = text ? text : ""; }
+void Instance::SetLeaderName(const char* text) { display_name = text ? text : ""; }
 
 // Linux XP2 RVA 0x28ebae0
-bool Slot::SetLeaderDefaults(const Configuration& config) {
-    const Hash type = GetLeaderTypeID();
-    if (missing(type)) {
+bool Instance::SetLeaderDefaults(const GameCore::Configuration::Game::Instance& config) {
+    const Simulation::Initialization::Hash type = GetLeaderTypeID();
+    if (Simulation::Initialization::missing(type)) {
         SetLeaderName(nullptr);
         SetAgendaTypeName(nullptr);
         return true;
@@ -250,14 +254,22 @@ bool Slot::SetLeaderDefaults(const Configuration& config) {
     return true;
 }
 
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e4460
-Configuration::Configuration() { Initialize(); }
+Instance::Instance() { Initialize(); }
 
 // Linux XP2 RVA 0x28e46d0
-Configuration::~Configuration() = default;
+Instance::~Instance() = default;
+
+} // namespace GameCore::Configuration::Game
+
+namespace Simulation::Initialization {
 
 namespace {
-using Properties = plot_yield::PropertyMap;
+using Properties = PlotYield::PropertyMap;
 
 Properties copy_properties(const Properties& source, unsigned depth = 0) {
     if (depth > 64) throw std::invalid_argument("configuration nesting");
@@ -267,15 +279,15 @@ Properties copy_properties(const Properties& source, unsigned depth = 0) {
     return copy;
 }
 
-const plot_yield::Property* lookup(const Properties& values, const char* name) {
-    return values.FindVariant(MakeHash(name));
+const PlotYield::Property* lookup(const Properties& values, const char* name) {
+    return values.FindVariant(GameCore::Utilities::MakeHash(name));
 }
 
-bool flag(const plot_yield::Property& v) {
+bool flag(const PlotYield::Property& v) {
     return bool(v);
 }
 
-void decode_slot(Slot& slot, Properties values) {
+void decode_slot(GameCore::Configuration::Player::Instance& slot, Properties values) {
     slot.EditValues() = SlotValues{};
     slot.variants = std::move(values);
     if (slot.variants.empty()) return;
@@ -298,8 +310,8 @@ void decode_slot(Slot& slot, Properties values) {
     if (auto* v = field("HUMAN_REQUIRED")) slot.human_required = flag(*v);
     if (auto* v = field("STARTING_POSITION"); v && (v->flags & 0x20000000) && v->bytes.size() >= 8) {
         std::istringstream data(v->bytes);
-        message_stream::Read(data, slot.position.x);
-        message_stream::Read(data, slot.position.y);
+        MessageStream::Read(data, slot.position.x);
+        MessageStream::Read(data, slot.position.y);
     }
     text("CIVILIZATION_TYPE_NAME", slot.civilization_name);
     text("CIVILIZATION_LEVEL_TYPE_NAME", slot.level_name);
@@ -317,7 +329,7 @@ void decode_slot(Slot& slot, Properties values) {
 // GAME_ROOT and PLAYER_n become the simulator's decoded views. The map
 // configuration binds its own child during Initialize. The fallback has a
 // separate parent and the definition tables are external to the root.
-void load_root(Configuration& config, Properties root) {
+void load_root(GameCore::Configuration::Game::Instance& config, Properties root) {
     GameValues game{};
     // These getters convert an absent property directly to zero. A fresh
     // simulator configuration instead supplies a playable setup by default.
@@ -351,7 +363,7 @@ void load_root(Configuration& config, Properties root) {
         throw std::invalid_argument("MAP_ROOT must hold a property map");
     for (auto& slot : config.slots) {
         const auto name = "PLAYER_" + std::to_string(slot.GetID());
-        const auto key = MakeHash(name.c_str());
+        const auto key = GameCore::Utilities::MakeHash(name.c_str());
         if (auto* value = root.FindVariant(key)) {
             auto child = std::move(*value);
             root.erase(key);
@@ -366,33 +378,45 @@ void load_root(Configuration& config, Properties root) {
 }
 } // namespace
 
+}
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e5350
-Configuration& Configuration::operator=(const plot_yield::PropertyMap& values) {
+Instance& Instance::operator=(const Simulation::PlotYield::PropertyMap& values) {
     AllocateMap();
-    load_root(*this, copy_properties(values));
+    Simulation::Initialization::load_root(*this, Simulation::Initialization::copy_properties(values));
     Initialize();
     return *this;
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Configuration::Player {
+
 // Linux XP2 RVA 0x28ec380
-std::istream& operator>>(std::istream& in, Slot& slot) {
-    Properties values;
-    message_stream::ReadProperties(in, values);
-    decode_slot(slot, std::move(values));
+std::istream& operator>>(std::istream& in, Instance& slot) {
+    Simulation::Initialization::Properties values;
+    Simulation::MessageStream::ReadProperties(in, values);
+    Simulation::Initialization::decode_slot(slot, std::move(values));
     return in;
 }
 
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e5a10
-std::istream& operator>>(std::istream& in, Configuration& config) {
-    Id version;
-    message_stream::Read(in, version);
+std::istream& operator>>(std::istream& in, Instance& config) {
+    Simulation::Initialization::Id version;
+    Simulation::MessageStream::Read(in, version);
     config.AllocateMap();
-    Properties values;
-    message_stream::ReadProperties(in, values);
-    load_root(config, std::move(values));
+    Simulation::Initialization::Properties values;
+    Simulation::MessageStream::ReadProperties(in, values);
+    Simulation::Initialization::load_root(config, std::move(values));
     config.Initialize();
-    Hash count;
-    message_stream::Read(in, count);
+    Simulation::Initialization::Hash count;
+    Simulation::MessageStream::Read(in, count);
     for (auto& slot : config.EditPlayers()) {
         if (!count) break;
         in >> slot;
@@ -404,182 +428,194 @@ std::istream& operator>>(std::istream& in, Configuration& config) {
 }
 
 // Bind the views to this copy without refreshing the cached participants.
-void Configuration::bind_participants() {
+void Instance::bind_participants() {
     participant_slots_.clear();
-    for (Id id : participants) participant_slots_.push_back(&slots.at(id));
+    for (Simulation::Initialization::Id id : participants) participant_slots_.push_back(&slots.at(id));
 }
 
-Configuration::Configuration(const Configuration& other) : ConfigurationState(other) {
+Instance::Instance(const Instance& other) : Simulation::Initialization::ConfigurationState(other) {
     AllocateMap();
-    root_->values = copy_properties(other.root_->values);
+    root_->values = Simulation::Initialization::copy_properties(other.root_->values);
     root_->map.Initialize(root_->values);
     InitializeGameVariants();
     bind_participants();
 }
 
-Configuration& Configuration::operator=(const Configuration& other) {
+Instance& Instance::operator=(const Instance& other) {
     if (this == &other) return *this;
-    ConfigurationState::operator=(other);
-    root_->values = copy_properties(other.root_->values);
+    Simulation::Initialization::ConfigurationState::operator=(other);
+    root_->values = Simulation::Initialization::copy_properties(other.root_->values);
     root_->map.Initialize(root_->values);
     bind_participants();
     return *this;
 }
 
 // Linux XP2 RVA 0x28e5390
-void Configuration::AllocateMap() {
+void Instance::AllocateMap() {
     if (!root_) root_.emplace(slots);
 }
 
 // Linux XP2 RVA 0x28e54d0
-void Configuration::InitializeGameVariants() {
+void Instance::InitializeGameVariants() {
     auto& root = EditRootValues();
     if (!root.game) root.game = this;
 }
 
 // Linux XP2 RVA 0x28e4540
-void Configuration::Initialize() {
+void Instance::Initialize() {
     AllocateMap();
-    for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) Slot::Initialize(*this, id);
-    Slot::Initialize(*this, -1);
+    for (Simulation::Initialization::Id id = 0; id < static_cast<Simulation::Initialization::Id>(slots.size()); ++id) GameCore::Configuration::Player::Instance::Initialize(*this, id);
+    GameCore::Configuration::Player::Instance::Initialize(*this, -1);
     root_->map.Initialize(root_->values);
     UpdatePlayerLists();
     InitializeGameVariants();
 }
 
 // Linux XP2 RVA 0x263d8a0
-ConfigurationRoot& Configuration::EditRootValues() noexcept { return *root_; }
+Simulation::Initialization::ConfigurationRoot& Instance::EditRootValues() noexcept { return *root_; }
 
 // Linux XP2 RVA 0x29fbd50
-GameValues& Configuration::EditGameValues() noexcept { return *root_->game; }
+Simulation::Initialization::GameValues& Instance::EditGameValues() noexcept { return *root_->game; }
 
 // Linux XP2 RVA 0x2792270
-const std::vector<const Slot*>& Configuration::GetParticipants() const noexcept {
+const std::vector<const GameCore::Configuration::Player::Instance*>& Instance::GetParticipants() const noexcept {
     return participant_slots_;
 }
 
 // Linux XP2 RVA 0x28e8990
-const GameValues& Configuration::GetGameValues() const noexcept { return *root_->game; }
+const Simulation::Initialization::GameValues& Instance::GetGameValues() const noexcept { return *root_->game; }
 
 // Linux XP2 RVA 0x263da90
-const PlayerSlots& Configuration::GetPlayers() const noexcept { return slots; }
+const Simulation::Initialization::PlayerSlots& Instance::GetPlayers() const noexcept { return slots; }
 
 // Linux XP2 RVA 0x263d830
-PlayerSlots& Configuration::EditPlayers() noexcept { return slots; }
+Simulation::Initialization::PlayerSlots& Instance::EditPlayers() noexcept { return slots; }
 
 // Linux XP2 RVA 0x28e8a80
-const MapConfiguration& Configuration::GetMapConfiguration() const noexcept { return root_->map; }
+const GameCore::Configuration::Map::Instance& Instance::GetMapConfiguration() const noexcept { return root_->map; }
 
 // Linux XP2 RVA 0x28eabf0
-MapConfiguration& Configuration::EditMapConfiguration() noexcept { return root_->map; }
+GameCore::Configuration::Map::Instance& Instance::EditMapConfiguration() noexcept { return root_->map; }
 
 // Linux XP2 RVA 0x2003e70
-const std::vector<Id>& Configuration::GetParticipantsIDs() const noexcept { return participants; }
+const std::vector<Simulation::Initialization::Id>& Instance::GetParticipantsIDs() const noexcept { return participants; }
 
 // Linux XP2 RVA 0x28e47b0
-Id Configuration::GetStoredStartTurn() const noexcept {
+Simulation::Initialization::Id Instance::GetStoredStartTurn() const noexcept {
     return GetGameValues().resolved_start_turn.value_or(0);
 }
 
 // Linux XP2 RVA 0x28e47d0
-Id Configuration::GetStoredStartYear() const noexcept { return GetGameValues().start_year.value_or(0); }
+Simulation::Initialization::Id Instance::GetStoredStartYear() const noexcept { return GetGameValues().start_year.value_or(0); }
 
 // Linux XP2 RVA 0x28e47f0
-bool Configuration::HasStartYear() const noexcept { return GetGameValues().start_year.has_value(); }
+bool Instance::HasStartYear() const noexcept { return GetGameValues().start_year.has_value(); }
 
 // Linux XP2 RVA 0x28e4810
-Hash Configuration::GetTurnLimitType() const noexcept { return GetGameValues().turn_limit; }
+Simulation::Initialization::Hash Instance::GetTurnLimitType() const noexcept { return GetGameValues().turn_limit; }
 
 // Linux XP2 RVA 0x28e4830
-Id Configuration::GetMaxTurns() const noexcept { return GetGameValues().max_turns; }
+Simulation::Initialization::Id Instance::GetMaxTurns() const noexcept { return GetGameValues().max_turns; }
 
 // Linux XP2 RVA 0x28e49a0
-Hash Configuration::GetStartEra() const noexcept { return GetGameValues().start_era; }
+Simulation::Initialization::Hash Instance::GetStartEra() const noexcept { return GetGameValues().start_era; }
 
 // Linux XP2 RVA 0x28e4a20
-Hash Configuration::GetSyncRandomSeed() const noexcept { return GetGameValues().sync_seed; }
+Simulation::Initialization::Hash Instance::GetSyncRandomSeed() const noexcept { return GetGameValues().sync_seed; }
 
 // Linux XP2 RVA 0x28e4e30
-Id Configuration::GetRealism() const noexcept { return GetGameValues().realism.value_or(2); }
+Simulation::Initialization::Id Instance::GetRealism() const noexcept { return GetGameValues().realism.value_or(2); }
 
 // Linux XP2 RVA 0x28e4cb0
-Hash Configuration::GetHandicapType() const noexcept { return GetGameValues().handicap; }
+Simulation::Initialization::Hash Instance::GetHandicapType() const noexcept { return GetGameValues().handicap; }
 
 // Linux XP2 RVA 0x28e4960
-Hash Configuration::GetGameSpeedType() const noexcept { return GetGameValues().speed; }
+Simulation::Initialization::Hash Instance::GetGameSpeedType() const noexcept { return GetGameValues().speed; }
 
 // Linux XP2 RVA 0x28e4980
-Hash Configuration::GetCalendarType() const noexcept { return GetGameValues().calendar; }
+Simulation::Initialization::Hash Instance::GetCalendarType() const noexcept { return GetGameValues().calendar; }
 
 // Linux XP2 RVA 0x28e4cd0
-bool Configuration::IsQuickMovement() const noexcept { return GetGameValues().quick_movement; }
+bool Instance::IsQuickMovement() const noexcept { return GetGameValues().quick_movement; }
 
 // Linux XP2 RVA 0x28e4d50
-bool Configuration::IsSynchronousMultiplayer() const noexcept {
+bool Instance::IsSynchronousMultiplayer() const noexcept {
     return IsHotseat() || IsPlayByCloud();
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace Simulation::Initialization {
+
 // Linux XP2 RVA 0x28e5640
-Configuration& EditInstance(Initializer& game) noexcept { return game.config; }
+GameCore::Configuration::Game::Instance& EditInstance(Initializer& game) noexcept { return game.config; }
 
 // Linux XP2 RVA 0x28e5630
-const Configuration& GetInstance(const Initializer& game) noexcept { return game.config; }
+const GameCore::Configuration::Game::Instance& GetInstance(const Initializer& game) noexcept { return game.config; }
+
+}
+
+namespace GameCore::Configuration::Player {
 
 // Linux XP2 RVA 0x28ec1a0
-bool Slot::IsParticipant() const noexcept {
+bool Instance::IsParticipant() const noexcept {
     return status == 1 || status == 3;
 }
 
 // Linux XP2 RVA 0x28ec1c0
-bool Slot::IsPossibleParticipant() const noexcept {
+bool Instance::IsPossibleParticipant() const noexcept {
     return status == 0 || status == 1 || status == 3 || status == 5;
 }
 
 // Linux XP2 RVA 0x28ec1e0
-bool Slot::IsAvailable() const noexcept {
+bool Instance::IsAvailable() const noexcept {
     return status == 0 || status == 5;
 }
 
 // Linux XP2 RVA 0x28ec220
-bool Slot::IsObserver() const noexcept {
+bool Instance::IsObserver() const noexcept {
     return status == 4;
 }
 
 // Linux XP2 RVA 0x28ec200
-bool Slot::IsInUse() const noexcept {
+bool Instance::IsInUse() const noexcept {
     return IsPossibleParticipant() || IsObserver();
 }
 
 // Linux XP2 RVA 0x28ec350
-bool Slot::IsMinor() const noexcept {
-    return level == religion::minor_level;
+bool Instance::IsMinor() const noexcept {
+    return level == Simulation::Religion::minor_level;
 }
 
 // Linux XP2 RVA 0x28ec230
-bool Slot::IsHuman() const noexcept {
+bool Instance::IsHuman() const noexcept {
     return status == 3;
 }
 
 // Linux XP2 RVA 0x28eb9c0
-bool Slot::IsMajor() const noexcept {
-    return level == major;
+bool Instance::IsMajor() const noexcept {
+    return level == Simulation::Initialization::major;
 }
+
+} // namespace GameCore::Configuration::Player
+
+namespace GameCore::Configuration::Game {
 
 // XP2 indexes the inline vector directly. The address for index 64
 // coincides with the separately initialized configuration fallback.
 // Linux XP2 RVA 0x29fbd20
-Slot& Configuration::EditPlayerConfiguration(Hash index) {
+GameCore::Configuration::Player::Instance& Instance::EditPlayerConfiguration(Simulation::Initialization::Hash index) {
     if (index == slots.size()) return fallback;
     return slots.at(index);
 }
 
 // Linux XP2 RVA 0x28e4e80
-bool Configuration::IsWorldBuilderEditor() const noexcept {
+bool Instance::IsWorldBuilderEditor() const noexcept {
     return world_builder;
 }
 
 // Linux XP2 RVA 0x28e5420
-void Configuration::UpdatePlayerLists() {
+void Instance::UpdatePlayerLists() {
     participants.clear();
     participant_slots_.clear();
     for (const auto& slot : slots) {
@@ -590,25 +626,25 @@ void Configuration::UpdatePlayerLists() {
 }
 
 // Linux XP2 RVA 0x28e4fa0
-Id Configuration::GetFirstAvailablePlayer() const noexcept {
-    for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) {
+Simulation::Initialization::Id Instance::GetFirstAvailablePlayer() const noexcept {
+    for (Simulation::Initialization::Id id = 0; id < static_cast<Simulation::Initialization::Id>(slots.size()); ++id) {
         if (slots[id].IsAvailable()) return id;
     }
     return -1;
 }
 
 // Linux XP2 RVA 0x28e5010
-Id Configuration::GetFirstNotInUsePlayer() const noexcept {
-    for (Id id = 0; id < static_cast<Id>(slots.size()); ++id) {
+Simulation::Initialization::Id Instance::GetFirstNotInUsePlayer() const noexcept {
+    for (Simulation::Initialization::Id id = 0; id < static_cast<Simulation::Initialization::Id>(slots.size()); ++id) {
         if (!slots[id].IsInUse()) return id;
     }
     return -1;
 }
 
 // Linux XP2 RVA 0x29f8530
-Id Configuration::FindMatchingPlayer(const Slot& source) const {
-    for (Id id : participants) {
-        const Slot& slot = slots.at(id);
+Simulation::Initialization::Id Instance::FindMatchingPlayer(const GameCore::Configuration::Player::Instance& source) const {
+    for (Simulation::Initialization::Id id : participants) {
+        const GameCore::Configuration::Player::Instance& slot = slots.at(id);
         if (slot.level == source.level && slot.civilization == source.civilization &&
             slot.leader == source.leader) return id;
     }
@@ -616,43 +652,47 @@ Id Configuration::FindMatchingPlayer(const Slot& source) const {
 }
 
 // Linux XP2 RVA 0x28e48b0
-bool Configuration::IsNetworkMultiplayer() const noexcept {
+bool Instance::IsNetworkMultiplayer() const noexcept {
     return game_mode == 0xe75806e8 || game_mode == 0x0138409a ||
            game_mode == 0x07cd5e0a || game_mode == 0x453f23e2;
 }
 
 // Linux XP2 RVA 0x28e4870
-Hash Configuration::GetTurnPhaseType() const noexcept {
-    return IsNetworkMultiplayer() ? network_phase_type : TurnPhase::local;
+Simulation::Initialization::Hash Instance::GetTurnPhaseType() const noexcept {
+    return IsNetworkMultiplayer() ? network_phase_type : GameCore::Definition::TurnPhase::local;
 }
 
 // Linux XP2 RVA 0x28e4cf0
-bool Configuration::IsAnyMultiplayer() const noexcept {
+bool Instance::IsAnyMultiplayer() const noexcept {
     return game_mode != 0xe9685ee7;
 }
 
 // Linux XP2 RVA 0x28e4d70
-bool Configuration::IsHotseat() const noexcept {
+bool Instance::IsHotseat() const noexcept {
     return game_mode == 0x0c67cee3;
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x2306b20
-Hash StartEra::GetTypeHash() const { return type; }
+Simulation::Initialization::Hash StartEra::GetTypeHash() const { return type; }
 
 // Linux XP2 RVA 0x2965070
 const char* StartEra::GetEraType() const { return era_type.c_str(); }
 
 // Linux XP2 RVA 0x28e5c80
-Hash StartEra::GetEraTypeHash() const { return type; }
+Simulation::Initialization::Hash StartEra::GetEraTypeHash() const { return type; }
 
 // Linux XP2 RVA 0x2b2c2d0
-Id StartEra::GetFaith() const { return faith; }
+Simulation::Initialization::Id StartEra::GetFaith() const { return faith; }
 
 // Linux XP2 RVA 0x2b2c2c0
-Id StartEra::GetGold() const { return gold; }
+Simulation::Initialization::Id StartEra::GetGold() const { return gold; }
 
 // Linux XP2 RVA 0x2b2c610
-Id StartEra::GetGrowthRate() const { return growth_rate; }
+Simulation::Initialization::Id StartEra::GetGrowthRate() const { return growth_rate; }
 
 // Linux XP2 RVA 0x2b2c600
 bool StartEra::IsIgnoreGoodyHutTurn() const { return ignore_goody_hut_turn; }
@@ -661,54 +701,66 @@ bool StartEra::IsIgnoreGoodyHutTurn() const { return ignore_goody_hut_turn; }
 bool StartEra::IsObsoleteReligion() const { return obsolete_religion; }
 
 // Linux XP2 RVA 0x2b2c620
-Id StartEra::GetProductionRate() const { return production_rate; }
+Simulation::Initialization::Id StartEra::GetProductionRate() const { return production_rate; }
 
 // Linux XP2 RVA 0x2b2c5d0
-Id StartEra::GetStartingAmenitiesCapital() const { return starting_amenities_capital; }
+Simulation::Initialization::Id StartEra::GetStartingAmenitiesCapital() const { return starting_amenities_capital; }
 
 // Linux XP2 RVA 0x2b2c5e0
-Id StartEra::GetStartingAmenitiesOtherCities() const { return starting_amenities_other_cities; }
+Simulation::Initialization::Id StartEra::GetStartingAmenitiesOtherCities() const { return starting_amenities_other_cities; }
 
 // Linux XP2 RVA 0x2b2c5b0
-Id StartEra::GetStartingHousingCapital() const { return starting_housing_capital; }
+Simulation::Initialization::Id StartEra::GetStartingHousingCapital() const { return starting_housing_capital; }
 
 // Linux XP2 RVA 0x2b2c5c0
-Id StartEra::GetStartingHousingOtherCities() const { return starting_housing_other_cities; }
+Simulation::Initialization::Id StartEra::GetStartingHousingOtherCities() const { return starting_housing_other_cities; }
 
 // Linux XP2 RVA 0x2b2c390
-Id StartEra::GetStartingMeleeStrengthMajor() const { return starting_melee_strength_major; }
+Simulation::Initialization::Id StartEra::GetStartingMeleeStrengthMajor() const { return starting_melee_strength_major; }
 
 // Linux XP2 RVA 0x2b2c450
-Id StartEra::GetStartingMeleeStrengthMinor() const { return starting_melee_strength_minor; }
+Simulation::Initialization::Id StartEra::GetStartingMeleeStrengthMinor() const { return starting_melee_strength_minor; }
 
 // Linux XP2 RVA 0x2b2c590
-Id StartEra::GetStartingPopulationCapital() const { return starting_population_capital; }
+Simulation::Initialization::Id StartEra::GetStartingPopulationCapital() const { return starting_population_capital; }
 
 // Linux XP2 RVA 0x2b2c5a0
-Id StartEra::GetStartingPopulationOtherCities() const { return starting_population_other_cities; }
+Simulation::Initialization::Id StartEra::GetStartingPopulationOtherCities() const { return starting_population_other_cities; }
 
 // Linux XP2 RVA 0x2b2c3a0
-Id StartEra::GetStartingRangedStrengthMajor() const { return starting_ranged_strength_major; }
+Simulation::Initialization::Id StartEra::GetStartingRangedStrengthMajor() const { return starting_ranged_strength_major; }
 
 // Linux XP2 RVA 0x2b2c460
-Id StartEra::GetStartingRangedStrengthMinor() const { return starting_ranged_strength_minor; }
+Simulation::Initialization::Id StartEra::GetStartingRangedStrengthMinor() const { return starting_ranged_strength_minor; }
 
 // Linux XP2 RVA 0x2b2c5f0
-Id StartEra::GetTiles() const { return tiles; }
+Simulation::Initialization::Id StartEra::GetTiles() const { return tiles; }
 
 // Linux XP2 RVA 0x2965080
-Id StartEra::GetYear() const { return year; }
+Simulation::Initialization::Id StartEra::GetYear() const { return year; }
+
+} // namespace GameCore::Definition
+
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b31550
-bool Player::IsAI(const Configuration& config) const {
+bool Instance::IsAI(const GameCore::Configuration::Game::Instance& config) const {
     return !config.GetPlayerConfiguration(id).IsHuman();
 }
 
+} // namespace GameCore::Player
+
+namespace GameCore::Definition {
+
 // Linux XP2 RVA 0x2b2c630
-Id StartEra::GetDistrictProductionRate() const { return district_production_rate; }
+Simulation::Initialization::Id StartEra::GetDistrictProductionRate() const { return district_production_rate; }
+
+} // namespace GameCore::Definition
+
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x2b2bf10
-Id Initializer::GetDistrictProductionRate(const Configuration& config) {
+Id Initializer::GetDistrictProductionRate(const GameCore::Configuration::Game::Instance& config) {
     const Hash key = config.start_era;
     if (key >= config.eras.size() && !IsHash(key)) return 1;
     const Id index = find_index(config.eras, key);
@@ -716,23 +768,27 @@ Id Initializer::GetDistrictProductionRate(const Configuration& config) {
     return row == -1 ? 1 : config.start_eras[row].GetDistrictProductionRate();
 }
 
+}
+
+namespace GameCore::Configuration::Game {
+
 // Linux XP2 RVA 0x28e49c0
-void Configuration::SetStartEra(Hash type) {
-    const Id index = find_index(start_eras, type);
+void Instance::SetStartEra(Simulation::Initialization::Hash type) {
+    const Simulation::Initialization::Id index = Simulation::Initialization::find_index(start_eras, type);
     if (index != -1) start_era = start_eras[index].GetTypeHash();
 }
 
 // Linux XP2 RVA 0x29f56d0
-void Configuration::ValidateConfiguration() {
-    if (start_era != none && find_index(start_eras, start_era) == -1) {
-        SetStartEra(start_eras.empty() ? none : start_eras.front().type);
+void Instance::ValidateConfiguration() {
+    if (start_era != Simulation::Initialization::none && Simulation::Initialization::find_index(start_eras, start_era) == -1) {
+        SetStartEra(start_eras.empty() ? Simulation::Initialization::none : start_eras.front().type);
     }
 }
 
 // Linux XP2 RVA 0x29f55d0
-Id Configuration::GetStartYear() const {
+Simulation::Initialization::Id Instance::GetStartYear() const {
     if (HasStartYear()) return GetStoredStartYear();
-    if (start_era != none) {
+    if (start_era != Simulation::Initialization::none) {
         for (const auto& row : start_eras) {
             if (row.GetEraTypeHash() == start_era) return row.GetYear();
         }
@@ -741,27 +797,31 @@ Id Configuration::GetStartYear() const {
 }
 
 // Linux XP2 RVA 0x29f5680
-Id Configuration::GetStartTurn() const {
-    const Id year = GetStartYear();
+Simulation::Initialization::Id Instance::GetStartTurn() const {
+    const Simulation::Initialization::Id year = GetStartYear();
     if (turn_from_date) return turn_from_date(GetCalendarType(), year, 0, GetGameSpeedType(), GetStartEra());
-    return c6::GetTurnFromDate(*this, year, 0);
+    return Simulation::GetTurnFromDate(*this, year, 0);
 }
 
 // Linux XP2 RVA 0x2661420
-Id Configuration::CalculateMaxTurn() const noexcept {
-    if (turn_limit == none || turn_limit == 0x809925de) return 0;
+Simulation::Initialization::Id Instance::CalculateMaxTurn() const noexcept {
+    if (turn_limit == Simulation::Initialization::none || turn_limit == 0x809925de) return 0;
     if (turn_limit == 0x026a0850) return max_turns > 0 ? max_turns : 500;
     std::uint32_t total = 0;
     if (!speed_turns.empty()) {
         for (const auto& turns : speed_turns) total += turns.value_or(0);
-    } else if (const Id index = find_index(game_speeds, speed); index != -1) {
+    } else if (const Simulation::Initialization::Id index = Simulation::Initialization::find_index(game_speeds, speed); index != -1) {
         for (const auto& row : game_speeds[index].increments) total += row.turns;
     }
-    return static_cast<Id>(total) > 0 ? static_cast<Id>(total) : 500;
+    return static_cast<Simulation::Initialization::Id>(total) > 0 ? static_cast<Simulation::Initialization::Id>(total) : 500;
 }
 
+} // namespace GameCore::Configuration::Game
+
+namespace Simulation::Initialization {
+
 // Linux XP2 RVA 0x290caf0
-void Initializer::InitializeSyncRandomSeed(Random* stream, Id seed) noexcept {
+void Initializer::InitializeSyncRandomSeed(GameCore::Random* stream, Id seed) noexcept {
     if (stream) stream->Initialize(static_cast<Hash>(seed));
 }
 
@@ -869,10 +929,10 @@ void Initializer::InitializeComponents() {
     InitializeBaseComponents();
     effects.Run(Step::register_xp2_commands);
     auto* city_registry = city_commands;
-    if (!city_registry && components) city_registry = CityCommandRegistry::Edit(*components);
+    if (!city_registry && components) city_registry = GameCore::City::Commands::Manager::Edit(*components);
     if (city_registry) city_registry->RegisterXP2();
     auto* city_ops = city_operations;
-    if (!city_ops && components) city_ops = CityOperationManager::Edit(*components);
+    if (!city_ops && components) city_ops = GameCore::City::Operations::Manager::Edit(*components);
     if (city_ops) {
         CityBuildOperation::RegisterBase(*city_ops);
         CityBuildOperation::RegisterXP2(*city_ops);
@@ -901,7 +961,7 @@ bool Initializer::InitializeGame() {
     if (state || !signals) signals = make_signals();
     effects.Run(Step::create_signals);
     if (state) {
-        state->effects = std::make_unique<modifiers::ModifierSystem>();
+        state->effects = std::make_unique<GameEffects::ModifierSystem>();
         game_effects = state->effects.get();
     } else effects.Run(Step::create_game_effects);
     effects.Run(Step::global_parameters);
@@ -909,8 +969,8 @@ bool Initializer::InitializeGame() {
     else effects.Run(Step::capabilities);
     if (components) {
         components->rules->Initialize();
-        auto* rules = diplomacy::DiplomacyRules::Get(*components->rules);
-        auto* relations = diplomacy::DiplomaticRelations::Edit(*components);
+        auto* rules = GameCore::Rules::Diplomacy::Instance::Get(*components->rules);
+        auto* relations = GameCore::Game::DiplomaticRelations::Edit(*components);
         if (relations && rules) relations->rules = rules;
         if (auto* world = diplomacy_setup && game_attached ? diplomacy_setup->turns.world : nullptr) {
             if (rules) world->congress.diplomacy_rules = rules;
@@ -922,7 +982,7 @@ bool Initializer::InitializeGame() {
     InitializePlayerManager();
     if (state)
         state->map_initialized = GetSignals().map_initialized.Subscribe(
-            [state](map::Instance* map) { state->OnMapInitialized(map); });
+            [state](GameCore::Map::Instance* map) { state->OnMapInitialized(map); });
     else effects.Run(Step::subscribe_map_initialized);
     effects.Run(Step::formation_movement);
     effects.Run(Step::trade_movement);
@@ -1004,7 +1064,7 @@ void Initializer::InitializeAliveState(Id id, bool alive) {
 }
 
 // Linux XP2 RVA 0x2b519d0
-Player* Initializer::AllocateInstance(Id id) {
+GameCore::Player::Instance* Initializer::AllocateInstance(Id id) {
     if (auto* instance = GetPlayer(id)) return instance;
     auto* instance = id == scratch_id ? &scratch_player : &players.at(id);
     instance->Construct(*this, id);
@@ -1031,7 +1091,7 @@ Player* Initializer::AllocateInstance(Id id) {
 }
 
 // Linux XP2 RVA 0x2b51180
-Player* Initializer::ManagerInitializePlayer(const PlayerParameters& parameters) {
+GameCore::Player::Instance* Initializer::ManagerInitializePlayer(const PlayerParameters& parameters) {
     const Id id = parameters.id;
     if (!IsPlayerManagerInitialized()) return nullptr;
     auto* player = AllocateInstance(id);
@@ -1236,11 +1296,15 @@ void Initializer::InitializeAISystems() {
     }
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b30de0
-void Player::InitializeAgenda(Id agenda) {
+void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
     const auto* rules = game ? game->agenda_rules : nullptr;
     if (!rules || !rules->ai_instanced || !rules->ai_initialized || !rules->notify) return;
-    using enum PlayerPart;
+    using enum Simulation::Initialization::PlayerPart;
     for (auto part : {city_manager, culture_ai, diplomatic, economic, grand_strategic,
                       homeland, military, research, tactical, behavior_trees}) {
         rules->notify(part, *this, agenda);
@@ -1248,19 +1312,19 @@ void Player::InitializeAgenda(Id agenda) {
 }
 
 // Linux XP2 RVA 0x2b31780
-bool Player::IsAgendaAllowed(Id agenda) const {
-    for (Id held : agendas) {
+bool Instance::IsAgendaAllowed(Simulation::Initialization::Id agenda) const {
+    for (Simulation::Initialization::Id held : agendas) {
         if (held == -1) continue;
         if (!game || !game->agenda_rules) throw std::logic_error("missing agenda definitions");
         const auto& row = game->agenda_rules->agendas.at(held);
-        for (Id other : row.first_exclusions) if (other != -1 && other == agenda) return false;
-        for (Id other : row.second_exclusions) if (other != -1 && other == agenda) return false;
+        for (Simulation::Initialization::Id other : row.first_exclusions) if (other != -1 && other == agenda) return false;
+        for (Simulation::Initialization::Id other : row.second_exclusions) if (other != -1 && other == agenda) return false;
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2b318a0
-bool Player::AddAgenda(Id agenda, Id visibility) {
+bool Instance::AddAgenda(Simulation::Initialization::Id agenda, Simulation::Initialization::Id visibility) {
     if (!IsAgendaAllowed(agenda)) return false;
     std::size_t i = 0;
     for (; i < agendas.size(); ++i) {
@@ -1283,10 +1347,14 @@ bool Player::AddAgenda(Id agenda, Id visibility) {
     return true;
 }
 
+} // namespace GameCore::Player
+
+namespace Simulation::Initialization {
+
 namespace {
 
-auto first_agenda(world::EventChoices& choices, Id id) {
-    return std::ranges::find(choices.weights, id, &world::WeightedIndex::index);
+auto first_agenda(World::EventChoices& choices, Id id) {
+    return std::ranges::find(choices.weights, id, &World::WeightedIndex::index);
 }
 
 // Only integer inputs occur in the XP2 Q8 products here.
@@ -1294,9 +1362,9 @@ Id agenda_product(Id a, Id b) {
     return static_cast<Id>(static_cast<Hash>(a) * static_cast<Hash>(b) << 8);
 }
 
-bool apply_agenda_preferences(const AgendaRules& rules, const Player& player, Id leader,
-                              const std::vector<Id>& used, world::EventChoices& pool,
-                              world::EventChoices& guaranteed, std::vector<Id>& saved) {
+bool apply_agenda_preferences(const AgendaRules& rules, const GameCore::Player::Instance& player, Id leader,
+                              const std::vector<Id>& used, World::EventChoices& pool,
+                              World::EventChoices& guaranteed, std::vector<Id>& saved) {
     const auto it = rules.preferred_by_leader.find(leader);
     const std::vector<AgendaRules::Preference> empty;
     const auto& preferred = it == rules.preferred_by_leader.end() ? empty : it->second;
@@ -1379,7 +1447,7 @@ void Initializer::InitializePlayerRandomAgendas(Id count, const std::vector<Id>&
     const Id era = find_index(config.eras, config.start_era);
     const bool obsolete = era >= 0 && static_cast<std::size_t>(era) < config.start_eras.size() &&
                           config.start_eras[era].IsObsoleteReligion();
-    world::EventChoices pool;
+    World::EventChoices pool;
     for (Id tag : tags) {
         for (Id agenda : rules.tags.at(tag)) {
             const auto& rows = rules.agendas.at(agenda).random_rows;
@@ -1396,7 +1464,7 @@ void Initializer::InitializePlayerRandomAgendas(Id count, const std::vector<Id>&
         auto& owner = players[id];
         if (player != -1 && player != owner.GetID()) continue;
         std::vector<Id> saved(used.size());
-        world::EventChoices guaranteed;
+        World::EventChoices guaranteed;
         const Id leader = find_index(config.leaders, config.slots[id].leader);
         const bool use_guaranteed = leader != -1 &&
             apply_agenda_preferences(rules, owner, leader, used, pool, guaranteed, saved);
@@ -1480,80 +1548,96 @@ bool StartPosInfo::operator==(const StartPosInfo& other) const noexcept {
     return type == other.type && index == other.index;
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x29fb750
-const std::map<Id, StartPosInfo>& StartPositions::GetStartPositions() const {
+const std::map<Simulation::Initialization::Id, Simulation::Initialization::StartPosInfo>& StartPosInfo::GetStartPositions() const {
     return game.starts.positions;
 }
 
 // Linux XP2 RVA 0x29fbe20
-StartPosInfo StartPositions::Info(StartType type) {
+Simulation::Initialization::StartPosInfo StartPosInfo::Info(Simulation::Initialization::StartType type) {
     return {type, -1};
 }
 
 // Linux XP2 RVA 0x29fb850
-StartPosInfo StartPositions::RandomMajor() {
-    return Info(StartType::random_major);
+Simulation::Initialization::StartPosInfo StartPosInfo::RandomMajor() {
+    return Info(Simulation::Initialization::StartType::random_major);
 }
 
 // Linux XP2 RVA 0x29fb870
-StartPosInfo StartPositions::RandomMinor() {
-    return Info(StartType::random_minor);
+Simulation::Initialization::StartPosInfo StartPosInfo::RandomMinor() {
+    return Info(Simulation::Initialization::StartType::random_minor);
 }
 
 // Linux XP2 RVA 0x2b35b50
-StartPosInfo StartPositions::PlayerInfo(Id player) {
-    return {StartType::player, player};
+Simulation::Initialization::StartPosInfo StartPosInfo::PlayerInfo(Simulation::Initialization::Id player) {
+    return {Simulation::Initialization::StartType::player, player};
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
 
 static Id start_index(const std::map<Hash, Id>& types, Hash key) {
     if (key >= types.size() && key <= 0x7ff) return -1;
     return find_index(types, key);
 }
 
+}
+
+namespace GameCore::Map {
+
 // Linux XP2 RVA 0x2d0f800
-StartPosInfo StartPositions::Info(Leader leader) const {
-    return {StartType::leader, start_index(game.config.leaders, leader.type)};
+Simulation::Initialization::StartPosInfo StartPosInfo::Info(Leader leader) const {
+    return {Simulation::Initialization::StartType::leader, Simulation::Initialization::start_index(game.config.leaders, leader.type)};
 }
 
 // Linux XP2 RVA 0x2d0f820
-StartPosInfo StartPositions::Info(Civilization civ) const {
-    return {StartType::civilization, start_index(game.config.civilizations, civ.type)};
+Simulation::Initialization::StartPosInfo StartPosInfo::Info(Civilization civ) const {
+    return {Simulation::Initialization::StartType::civilization, Simulation::Initialization::start_index(game.config.civilizations, civ.type)};
 }
 
 // Linux XP2 RVA 0x29fb770
-Id StartPositions::GetStartPositionCount(Leader leader) const {
+Simulation::Initialization::Id StartPosInfo::GetStartPositionCount(Leader leader) const {
     return game.starts.GetStartPositionCount(Info(leader));
 }
 
 // Linux XP2 RVA 0x29fb7a0
-Id StartPositions::GetStartPositionByIndex(Id index, Leader leader) const {
+Simulation::Initialization::Id StartPosInfo::GetStartPositionByIndex(Simulation::Initialization::Id index, Leader leader) const {
     return game.starts.GetStartPositionByIndex(index, Info(leader));
 }
 
 // Linux XP2 RVA 0x29fb7e0
-Id StartPositions::GetStartPositionCount(Civilization civ) const {
+Simulation::Initialization::Id StartPosInfo::GetStartPositionCount(Civilization civ) const {
     return game.starts.GetStartPositionCount(Info(civ));
 }
 
 // Linux XP2 RVA 0x29fb810
-Id StartPositions::GetStartPositionByIndex(Id index, Civilization civ) const {
+Simulation::Initialization::Id StartPosInfo::GetStartPositionByIndex(Simulation::Initialization::Id index, Civilization civ) const {
     return game.starts.GetStartPositionByIndex(index, Info(civ));
 }
 
 // Linux XP2 RVA 0x2b32f20
-void StartPositions::SetStartPosition(Id plot, Id player) {
+void StartPosInfo::SetStartPosition(Simulation::Initialization::Id plot, Simulation::Initialization::Id player) {
     game.SetStartPosition(plot, PlayerInfo(player));
 }
 
 // Linux XP2 RVA 0x2d670f0
-void StartPositions::SetStartPosition(Id plot, Leader leader) {
+void StartPosInfo::SetStartPosition(Simulation::Initialization::Id plot, Leader leader) {
     game.SetStartPosition(plot, Info(leader));
 }
 
 // Linux XP2 RVA 0x2d67130
-void StartPositions::SetStartPosition(Id plot, Civilization civ) {
+void StartPosInfo::SetStartPosition(Simulation::Initialization::Id plot, Civilization civ) {
     game.SetStartPosition(plot, Info(civ));
 }
+
+} // namespace GameCore::Map
+
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x2d0f390
 Id StartPositioner::GetStartPosition(StartPosInfo info) const {
@@ -1639,7 +1723,7 @@ void Initializer::SetLocation(Id id, PlotCoord location) {
     if (configured != location) {
         if (!map) throw std::logic_error("setting a start position requires a map");
         if (location.IsValid()) {
-            StartPositions{*this}.SetStartPosition(map->GetPlotIndex(location), id);
+            GameCore::Map::StartPosInfo{*this}.SetStartPosition(map->GetPlotIndex(location), id);
         } else if (configured.IsValid()) {
             ClearStartPosition(map->GetPlotIndex(configured));
         }
@@ -1683,8 +1767,8 @@ void Initializer::InitializeTeams() {
 bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
     if (config.world_builder) return true;
     if (!map) throw std::logic_error("starting positions require a generated map");
-    const auto settler_type = static_cast<Id>(MakeHash("UNIT_SETTLER"));
-    const StartPositions positions{*this};
+    const auto settler_type = static_cast<Id>(GameCore::Utilities::MakeHash("UNIT_SETTLER"));
+    const GameCore::Map::StartPosInfo positions{*this};
     const bool initially_empty = positions.GetStartPositions().empty();
     bool missing_plot = false;
     const auto choose = [&](const auto& source, auto info) {
@@ -1710,9 +1794,9 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
         } else if (slot.position.IsValid() && map->GetPlot(slot.position)) {
             SetLocation(id, slot.position);
         } else {
-            Id plot = choose(positions, StartPositions::Leader{slot.leader});
+            Id plot = choose(positions, GameCore::Map::StartPosInfo::Leader{slot.leader});
             if (plot == -1) {
-                plot = choose(positions, StartPositions::Civilization{slot.civilization});
+                plot = choose(positions, GameCore::Map::StartPosInfo::Civilization{slot.civilization});
             }
             if (plot == -1) {
                 if (slot.level == free_cities) continue;
@@ -1830,12 +1914,12 @@ void Initializer::CloseWorldBuilderMap() {
 // Linux XP2 RVA 0x29f8300
 bool Initializer::ResolveScriptedValues() {
     if (!OpenWorldBuilderMap() || !map_files->database_open || !map_files->database_open()) return true;
-    Configuration source;
+    GameCore::Configuration::Game::Instance source;
     map_files->read_players(source);
     auto remaining = static_cast<std::uint32_t>(config.city_state_count);
     for (Id id : source.participants) {
         if (!remaining) continue;
-        const Slot& slot = source.slots.at(id);
+        const GameCore::Configuration::Player::Instance& slot = source.slots.at(id);
         if (!slot.IsMinor()) continue;
         Id destination = config.FindMatchingPlayer(slot);
         --remaining;
@@ -1951,12 +2035,12 @@ bool Initializer::InitializeNewGame() {
     return success;
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization
 
-namespace c6::initialization {
+namespace GameCore::Configuration::Game {
 
 // XP2 pending 0x28e45f0
-void Configuration::Construct(::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * pkVariants, bool bOwnsValues) {
+void Instance::Construct(::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * pkVariants, bool bOwnsValues) {
     /* XP2 assembly
     0x28e45f0: push   rbp
     0x28e45f1: push   r15
@@ -2024,7 +2108,7 @@ void Configuration::Construct(::xp2::Type<"GameCore::Configuration::Game::Instan
 }
 
 // XP2 pending 0x28e4730
-::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * Configuration::DisconnectValues() {
+::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * Instance::DisconnectValues() {
     /* XP2 assembly
     0x28e4730: push   rbx
     0x28e4731: mov    rbx,QWORD PTR [rdi+0x80]
@@ -2038,48 +2122,48 @@ void Configuration::Construct(::xp2::Type<"GameCore::Configuration::Game::Instan
     ::xp2::unimplemented(0x28e4730);
 }
 
-const plot_yield::PropertyMap* Configuration::GameVariants() const {
-    return GetRootValues().values.GetVariant(MakeHash("GAME_ROOT")).AsMap();
+const Simulation::PlotYield::PropertyMap* Instance::GameVariants() const {
+    return GetRootValues().values.GetVariant(GameCore::Utilities::MakeHash("GAME_ROOT")).AsMap();
 }
 
 // Linux XP2 RVA 0x28e4750
-const char* Configuration::GetRuleSet() const {
+const char* Instance::GetRuleSet() const {
     const auto* values = GameVariants();
-    return values ? values->GetVariant(MakeHash("RULESET")).AsString() : nullptr;
+    return values ? values->GetVariant(GameCore::Utilities::MakeHash("RULESET")).AsString() : nullptr;
 }
 
 // Linux XP2 RVA 0x28e4770
-void Configuration::SetRuleSet(const char* ruleset) {
-    const auto key = MakeHash("RULESET");
+void Instance::SetRuleSet(const char* ruleset) {
+    const auto key = GameCore::Utilities::MakeHash("RULESET");
     if (!ruleset && !GameVariants()) return;
-    auto& child = EditRootValues().values[MakeHash("GAME_ROOT")];
+    auto& child = EditRootValues().values[GameCore::Utilities::MakeHash("GAME_ROOT")];
     if (!child.AsMap()) {
         child.type = 10;
-        child.entries = std::make_shared<plot_yield::PropertyMap>();
+        child.entries = std::make_shared<Simulation::PlotYield::PropertyMap>();
     }
     if (ruleset) child.entries->SetVariant(key, ruleset);
     else child.entries->RemoveVariant(key);
 }
 
 // Linux XP2 RVA 0x28e4850
-GameCore::TurnTimerTypes Configuration::GetTurnTimerType() const {
+GameCore::TurnTimerTypes Instance::GetTurnTimerType() const {
     const auto* values = GameVariants();
     return static_cast<GameCore::TurnTimerTypes>(
-        values ? values->GetVariant(MakeHash("TURN_TIMER_TYPE")).AsInt() : 0);
+        values ? values->GetVariant(GameCore::Utilities::MakeHash("TURN_TIMER_TYPE")).AsInt() : 0);
 }
 
 // Linux XP2 RVA 0x28e4d20
-bool Configuration::IsLAN() const {
+bool Instance::IsLAN() const {
     return GetGameValues().game_mode == 0x0138409a;
 }
 
 // Linux XP2 RVA 0x28e4e60
-GameCore::Configuration::GameModeTypes Configuration::GetGameMode() const {
+GameCore::Configuration::GameModeTypes Instance::GetGameMode() const {
     return static_cast<GameCore::Configuration::GameModeTypes>(GetGameValues().game_mode);
 }
 
 // XP2 pending 0x28e4f50
-unsigned int Configuration::GetAvailablePlayerCount() const {
+unsigned int Instance::GetAvailablePlayerCount() const {
     /* XP2 assembly
     0x28e4f50: push   rbp
     0x28e4f51: push   r14
@@ -2113,7 +2197,7 @@ unsigned int Configuration::GetAvailablePlayerCount() const {
 }
 
 // XP2 pending 0x28e5080
-unsigned int Configuration::GetInUsePlayerCount() const {
+unsigned int Instance::GetInUsePlayerCount() const {
     /* XP2 assembly
     0x28e5080: push   rbp
     0x28e5081: push   r14
@@ -2147,7 +2231,7 @@ unsigned int Configuration::GetInUsePlayerCount() const {
 }
 
 // XP2 pending 0x28e50d0
-unsigned int Configuration::GetHumanPlayerCount() const {
+unsigned int Instance::GetHumanPlayerCount() const {
     /* XP2 assembly
     0x28e50d0: push   rbp
     0x28e50d1: push   r14
@@ -2181,7 +2265,7 @@ unsigned int Configuration::GetHumanPlayerCount() const {
 }
 
 // XP2 pending 0x28e5120
-unsigned int Configuration::GetAIPlayerCount() const {
+unsigned int Instance::GetAIPlayerCount() const {
     /* XP2 assembly
     0x28e5120: push   rbp
     0x28e5121: push   r14
@@ -2215,7 +2299,7 @@ unsigned int Configuration::GetAIPlayerCount() const {
 }
 
 // XP2 pending 0x28e51c0
-unsigned int Configuration::GetObserverCount() const {
+unsigned int Instance::GetObserverCount() const {
     /* XP2 assembly
     0x28e51c0: push   rbp
     0x28e51c1: push   r14
@@ -2249,7 +2333,7 @@ unsigned int Configuration::GetObserverCount() const {
 }
 
 // XP2 pending 0x28e5210
-bool Configuration::IsValidTeam(GameCore::TeamTypes eTeam) const {
+bool Instance::IsValidTeam(GameCore::TeamTypes eTeam) const {
     /* XP2 assembly
     0x28e5210: push   rbp
     0x28e5211: push   r14
@@ -2289,7 +2373,7 @@ bool Configuration::IsValidTeam(GameCore::TeamTypes eTeam) const {
 }
 
 // XP2 pending 0x28e5270
-unsigned int Configuration::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const {
+unsigned int Instance::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const {
     /* XP2 assembly
     0x28e5270: push   rbp
     0x28e5271: push   r15
@@ -2334,7 +2418,7 @@ unsigned int Configuration::GetTeamPlayerCount(GameCore::TeamTypes eTeam) const 
 }
 
 // XP2 pending 0x28e52f0
-Localization::String Configuration::GetTeamName(GameCore::TeamTypes eTeam) const {
+Localization::String Instance::GetTeamName(GameCore::TeamTypes eTeam) const {
     /* XP2 assembly
     0x28e52f0: push   rbp
     0x28e52f1: push   rbx
@@ -2368,7 +2452,7 @@ Localization::String Configuration::GetTeamName(GameCore::TeamTypes eTeam) const
 }
 
 // XP2 pending 0x28e5650
-std::vector<std::pair<const char *, const char *>> Configuration::GetRequiredMods() const {
+std::vector<std::pair<const char *, const char *>> Instance::GetRequiredMods() const {
     /* XP2 assembly
     0x28e5650: push   rbp
     0x28e5651: push   r15
@@ -2484,7 +2568,7 @@ std::vector<std::pair<const char *, const char *>> Configuration::GetRequiredMod
 }
 
 // XP2 pending 0x28e57e0
-std::vector<std::pair<const char *, const char *>> Configuration::GetEnabledMods() const {
+std::vector<std::pair<const char *, const char *>> Instance::GetEnabledMods() const {
     /* XP2 assembly
     0x28e57e0: push   rbp
     0x28e57e1: push   r15
@@ -2600,16 +2684,16 @@ std::vector<std::pair<const char *, const char *>> Configuration::GetEnabledMods
 }
 
 // Linux XP2 RVA 0x2c7e600
-const ConfigurationRoot& Configuration::GetRootValues() const {
+const Simulation::Initialization::ConfigurationRoot& Instance::GetRootValues() const {
     return *root_;
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Configuration::Game
 
-namespace c6::initialization {
+namespace GameCore::Configuration::Player {
 
 // XP2 pending 0x28eae80
-void Slot::UnInitialize() {
+void Instance::UnInitialize() {
     /* XP2 assembly
     0x28eae80: push   r14
     0x28eae82: push   rbx
@@ -2690,12 +2774,12 @@ void Slot::UnInitialize() {
 }
 
 // Linux XP2 RVA 0x28eb2f0
-const char* Slot::GetCivilizationLevelTypeName() const {
+const char* Instance::GetCivilizationLevelTypeName() const {
     return level_name.empty() ? nullptr : level_name.c_str();
 }
 
 // XP2 pending 0x28ebf40
-const char * Slot::GetAgendaTypeName() const {
+const char * Instance::GetAgendaTypeName() const {
     /* XP2 assembly
     0x28ebf40: push   rax
     0x28ebf41: mov    rdi,QWORD PTR [rdi+0x10]
@@ -2711,8 +2795,8 @@ const char * Slot::GetAgendaTypeName() const {
 }
 
 // Linux XP2 RVA 0x28ebf60
-void Slot::SetStartingEraTypeName(const char* name) {
-    const auto key = MakeHash("STARTING_ERA_TYPE_NAME");
+void Instance::SetStartingEraTypeName(const char* name) {
+    const auto key = GameCore::Utilities::MakeHash("STARTING_ERA_TYPE_NAME");
     if (name && std::ranges::equal(std::string_view(name), std::string_view("UNDEFINED"),
                                    [](unsigned char a, char b) { return std::toupper(a) == b; })) {
         variants.RemoveVariant(key);
@@ -2725,21 +2809,21 @@ void Slot::SetStartingEraTypeName(const char* name) {
 }
 
 // Linux XP2 RVA 0x28ec020
-GameCore::PlayerColorTypes Slot::GetColor() const {
+GameCore::PlayerColorTypes Instance::GetColor() const {
     return static_cast<GameCore::PlayerColorTypes>(color);
 }
 
 // Linux XP2 RVA 0x28ec0b0
-const char* Slot::GetStartingEraTypeName(bool unresolved) const {
+const char* Instance::GetStartingEraTypeName(bool unresolved) const {
     if (!starting_era_name) {
         if (!unresolved) return nullptr;
-        return variants.contains(MakeHash("STARTING_ERA_TYPE_NAME")) ? "DEFAULT" : "UNDEFINED";
+        return variants.contains(GameCore::Utilities::MakeHash("STARTING_ERA_TYPE_NAME")) ? "DEFAULT" : "UNDEFINED";
     }
     return unresolved && starting_era_name->empty() ? "DEFAULT" : starting_era_name->c_str();
 }
 
 // XP2 pending 0x28ec240
-bool Slot::IsAI() const {
+bool Instance::IsAI() const {
     /* XP2 assembly
     0x28ec240: push   rax
     0x28ec241: call   1fb9118 <GameCore::Configuration::Player::Instance::GetSlotStatus() const@plt>
@@ -2752,7 +2836,7 @@ bool Slot::IsAI() const {
 }
 
 // XP2 pending 0x28ec250
-bool Slot::IsClosed() const {
+bool Instance::IsClosed() const {
     /* XP2 assembly
     0x28ec250: push   rax
     0x28ec251: call   1fb9118 <GameCore::Configuration::Player::Instance::GetSlotStatus() const@plt>
@@ -2765,7 +2849,7 @@ bool Slot::IsClosed() const {
 }
 
 // XP2 pending 0x28ec260
-bool Slot::IsLocked() const {
+bool Instance::IsLocked() const {
     /* XP2 assembly
     0x28ec260: push   rax
     0x28ec261: mov    rdi,QWORD PTR [rdi+0x10]
@@ -2781,7 +2865,7 @@ bool Slot::IsLocked() const {
 }
 
 // XP2 pending 0x28ec280
-void Slot::SetLocked(bool bState) {
+void Instance::SetLocked(bool bState) {
     /* XP2 assembly
     0x28ec280: mov    eax,esi
     0x28ec282: mov    rdi,QWORD PTR [rdi+0x10]
@@ -2796,7 +2880,7 @@ void Slot::SetLocked(bool bState) {
 }
 
 // XP2 pending 0x28ec310
-bool Slot::IsAlive() const {
+bool Instance::IsAlive() const {
     /* XP2 assembly
     0x28ec310: push   rax
     0x28ec311: mov    rdi,QWORD PTR [rdi+0x10]
@@ -2820,7 +2904,7 @@ bool Slot::IsAlive() const {
 }
 
 // XP2 pending 0x28ec340
-bool Slot::IsBarbarian() const {
+bool Instance::IsBarbarian() const {
     /* XP2 assembly
     0x28ec340: push   rax
     0x28ec341: call   1fb9160 <GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeID() const@plt>
@@ -2832,14 +2916,14 @@ bool Slot::IsBarbarian() const {
     ::xp2::unimplemented(0x28ec340);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Configuration::Player
 
-namespace c6::initialization {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22180c0
 void StartEra::SetEraType(const char* value) {
     era_type = value ? value : "";
-    type = value ? c6::initialization::MakeHash(era_type.c_str()) : 0;
+    type = value ? GameCore::Utilities::MakeHash(era_type.c_str()) : 0;
 }
 
 // XP2 pending 0x226edf0
@@ -3024,37 +3108,37 @@ void StartEra::SetEraReference(const GameCore::Definition::Era * eraReference) {
     era_reference = eraReference;
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Definition
 
-namespace c6::initialization {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fcc8d0
-GameCore::AI::GrandStrategic & Player::GetGrandStrategicAI() {
+GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() {
     return *grand_strategic_ai;
 }
 
 // Linux XP2 RVA 0x1fcca90
-GameCore::AI::Control::Manager & Player::GetAiControlManager() {
+GameCore::AI::Control::Manager & Instance::GetAiControlManager() {
     return *ai_control;
 }
 
 // Linux XP2 RVA 0x1fccde0
-GameCore::AI::BehaviorTree::Manager & Player::GetBehaviorTreeManager() {
+GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() {
     return *behavior_trees;
 }
 
 // Linux XP2 RVA 0x1fcce80
-GameCore::AI::Military & Player::GetMilitaryAI() {
+GameCore::AI::Military & Instance::GetMilitaryAI() {
     return *military_ai;
 }
 
 // Linux XP2 RVA 0x1fcd150
-const GameCore::AI::Targets & Player::GetTargets() const {
+const GameCore::AI::Targets & Instance::GetTargets() const {
     return *external_targets;
 }
 
 // XP2 pending 0x1fceb10
-GameCore::AI::CultureAi & Player::GetCultureAI() {
+GameCore::AI::CultureAi & Instance::GetCultureAI() {
     /* XP2 assembly
     0x1fceb10: mov    rax,QWORD PTR [rdi+0x660]
     0x1fceb17: ret
@@ -3063,7 +3147,7 @@ GameCore::AI::CultureAi & Player::GetCultureAI() {
 }
 
 // XP2 pending 0x1fcebf0
-GameCore::AI::Research & Player::GetResearchAI() {
+GameCore::AI::Research & Instance::GetResearchAI() {
     /* XP2 assembly
     0x1fcebf0: mov    rax,QWORD PTR [rdi+0x690]
     0x1fcebf7: ret
@@ -3072,17 +3156,17 @@ GameCore::AI::Research & Player::GetResearchAI() {
 }
 
 // Linux XP2 RVA 0x1fd02a0
-GameCore::Player::Signals & Player::GetSignals() {
+GameCore::Player::Signals & Instance::GetSignals() {
     return *player_signals;
 }
 
 // Linux XP2 RVA 0x1fe23c0
-const GameCore::AI::GrandStrategic & Player::GetGrandStrategicAI() const {
+const GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() const {
     return *grand_strategic_ai;
 }
 
 // XP2 pending 0x1fe2560
-const GameCore::AI::Research & Player::GetResearchAI() const {
+const GameCore::AI::Research & Instance::GetResearchAI() const {
     /* XP2 assembly
     0x1fe2560: mov    rax,QWORD PTR [rdi+0x690]
     0x1fe2567: ret
@@ -3091,7 +3175,7 @@ const GameCore::AI::Research & Player::GetResearchAI() const {
 }
 
 // XP2 pending 0x1fe2580
-const GameCore::AI::CultureAi & Player::GetCultureAI() const {
+const GameCore::AI::CultureAi & Instance::GetCultureAI() const {
     /* XP2 assembly
     0x1fe2580: mov    rax,QWORD PTR [rdi+0x660]
     0x1fe2587: ret
@@ -3100,12 +3184,12 @@ const GameCore::AI::CultureAi & Player::GetCultureAI() const {
 }
 
 // Linux XP2 RVA 0x1fe2640
-const GameCore::AI::Military & Player::GetMilitaryAI() const {
+const GameCore::AI::Military & Instance::GetMilitaryAI() const {
     return *military_ai;
 }
 
 // XP2 pending 0x1fe50a0
-GameCore::AI::Economic & Player::GetEconomicAI() {
+GameCore::AI::Economic & Instance::GetEconomicAI() {
     /* XP2 assembly
     0x1fe50a0: mov    rax,QWORD PTR [rdi+0x670]
     0x1fe50a7: ret
@@ -3114,7 +3198,7 @@ GameCore::AI::Economic & Player::GetEconomicAI() {
 }
 
 // XP2 pending 0x1fe5110
-const GameCore::AI::Diplomatic & Player::GetDiplomaticAI() const {
+const GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() const {
     /* XP2 assembly
     0x1fe5110: mov    rax,QWORD PTR [rdi+0x668]
     0x1fe5117: ret
@@ -3123,12 +3207,12 @@ const GameCore::AI::Diplomatic & Player::GetDiplomaticAI() const {
 }
 
 // Linux XP2 RVA 0x1fe58f0
-const GameCore::AI::Control::Manager & Player::GetAiControlManager() const {
+const GameCore::AI::Control::Manager & Instance::GetAiControlManager() const {
     return *ai_control;
 }
 
 // XP2 pending 0x2020230
-GameCore::AI::Planning::Manager & Player::EditUnitPlanning() {
+GameCore::AI::Planning::Manager & Instance::EditUnitPlanning() {
     /* XP2 assembly
     0x2020230: mov    rax,QWORD PTR [rdi+0x6a8]
     0x2020237: ret
@@ -3137,7 +3221,7 @@ GameCore::AI::Planning::Manager & Player::EditUnitPlanning() {
 }
 
 // XP2 pending 0x2020280
-GameCore::AI::Diplomatic & Player::GetDiplomaticAI() {
+GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() {
     /* XP2 assembly
     0x2020280: mov    rax,QWORD PTR [rdi+0x668]
     0x2020287: ret
@@ -3146,7 +3230,7 @@ GameCore::AI::Diplomatic & Player::GetDiplomaticAI() {
 }
 
 // XP2 pending 0x20204a0
-GameCore::AI::Homeland & Player::GetHomelandAI() {
+GameCore::AI::Homeland & Instance::GetHomelandAI() {
     /* XP2 assembly
     0x20204a0: mov    rax,QWORD PTR [rdi+0x680]
     0x20204a7: ret
@@ -3155,7 +3239,7 @@ GameCore::AI::Homeland & Player::GetHomelandAI() {
 }
 
 // XP2 pending 0x2020570
-GameCore::AI::Tactical & Player::GetTacticalAI() {
+GameCore::AI::Tactical & Instance::GetTacticalAI() {
     /* XP2 assembly
     0x2020570: mov    rax,QWORD PTR [rdi+0x698]
     0x2020577: ret
@@ -3164,7 +3248,7 @@ GameCore::AI::Tactical & Player::GetTacticalAI() {
 }
 
 // XP2 pending 0x208ea40
-const GameCore::Player::WMDs & Player::GetWMDs() const {
+const GameCore::Player::WMDs & Instance::GetWMDs() const {
     /* XP2 assembly
     0x208ea40: mov    rax,QWORD PTR [rdi+0x760]
     0x208ea47: ret
@@ -3173,7 +3257,7 @@ const GameCore::Player::WMDs & Player::GetWMDs() const {
 }
 
 // XP2 pending 0x208ea90
-const GameCore::AI::Economic & Player::GetEconomicAI() const {
+const GameCore::AI::Economic & Instance::GetEconomicAI() const {
     /* XP2 assembly
     0x208ea90: mov    rax,QWORD PTR [rdi+0x670]
     0x208ea97: ret
@@ -3182,12 +3266,12 @@ const GameCore::AI::Economic & Player::GetEconomicAI() const {
 }
 
 // Linux XP2 RVA 0x20f31f0
-const GameCore::AI::BehaviorTree::Manager & Player::GetBehaviorTreeManager() const {
+const GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() const {
     return *behavior_trees;
 }
 
 // XP2 pending 0x21269d0
-const GameCore::AI::InfluenceMap & Player::GetInfluenceMap() const {
+const GameCore::AI::InfluenceMap & Instance::GetInfluenceMap() const {
     /* XP2 assembly
     0x21269d0: mov    rax,QWORD PTR [rdi+0x6c0]
     0x21269d7: ret
@@ -3196,7 +3280,7 @@ const GameCore::AI::InfluenceMap & Player::GetInfluenceMap() const {
 }
 
 // XP2 pending 0x2421ef0
-GameCore::Player::WMDs & Player::EditWMDs() {
+GameCore::Player::WMDs & Instance::EditWMDs() {
     /* XP2 assembly
     0x2421ef0: mov    rax,QWORD PTR [rdi+0x760]
     0x2421ef7: ret
@@ -3205,7 +3289,7 @@ GameCore::Player::WMDs & Player::EditWMDs() {
 }
 
 // XP2 pending 0x24245b0
-GameCore::Player::Heroes & Player::EditHeroes() {
+GameCore::Player::Heroes & Instance::EditHeroes() {
     /* XP2 assembly
     0x24245b0: mov    rax,QWORD PTR [rdi+0x770]
     0x24245b7: ret
@@ -3214,7 +3298,7 @@ GameCore::Player::Heroes & Player::EditHeroes() {
 }
 
 // XP2 pending 0x265a690
-const GameCore::Player::Heroes & Player::GetHeroes() const {
+const GameCore::Player::Heroes & Instance::GetHeroes() const {
     /* XP2 assembly
     0x265a690: mov    rax,QWORD PTR [rdi+0x770]
     0x265a697: ret
@@ -3223,7 +3307,7 @@ const GameCore::Player::Heroes & Player::GetHeroes() const {
 }
 
 // XP2 pending 0x27a30a0
-const GameCore::Player::NameManager & Player::GetNameManager() const {
+const GameCore::Player::NameManager & Instance::GetNameManager() const {
     /* XP2 assembly
     0x27a30a0: mov    rax,QWORD PTR [rdi+0x6e0]
     0x27a30a7: ret
@@ -3232,7 +3316,7 @@ const GameCore::Player::NameManager & Player::GetNameManager() const {
 }
 
 // XP2 pending 0x2974bb0
-GameCore::Player::NameManager & Player::EditNameManager() {
+GameCore::Player::NameManager & Instance::EditNameManager() {
     /* XP2 assembly
     0x2974bb0: mov    rax,QWORD PTR [rdi+0x6e0]
     0x2974bb7: ret
@@ -3241,7 +3325,7 @@ GameCore::Player::NameManager & Player::EditNameManager() {
 }
 
 // XP2 pending 0x2b2f4a0
-void Player::Destruct() {
+void Instance::Destruct() {
     /* XP2 assembly
     0x2b2f4a0: push   rbx
     0x2b2f4a1: mov    rbx,rdi
@@ -3254,7 +3338,7 @@ void Player::Destruct() {
 }
 
 // XP2 pending 0x2b30cd0
-void Player::InitializeAiSystems() {
+void Instance::InitializeAiSystems() {
     /* XP2 assembly
     0x2b30cd0: push   rbx
     0x2b30cd1: mov    rbx,rdi
@@ -3322,7 +3406,7 @@ void Player::InitializeAiSystems() {
 }
 
 // XP2 pending 0x2b312f0
-bool Player::RestoreVisualState() {
+bool Instance::RestoreVisualState() {
     /* XP2 assembly
     0x2b312f0: push   r15
     0x2b312f2: push   r14
@@ -3409,7 +3493,7 @@ bool Player::RestoreVisualState() {
 }
 
 // XP2 pending 0x2b31410
-bool Player::RestoreVisibility() {
+bool Instance::RestoreVisibility() {
     /* XP2 assembly
     0x2b31410: push   r15
     0x2b31412: push   r14
@@ -3496,7 +3580,7 @@ bool Player::RestoreVisibility() {
 }
 
 // XP2 pending 0x2b31a90
-const char * Player::GetName() const {
+const char * Instance::GetName() const {
     /* XP2 assembly
     0x2b31a90: push   rbx
     0x2b31a91: mov    rbx,rdi
@@ -3512,7 +3596,7 @@ const char * Player::GetName() const {
 }
 
 // XP2 pending 0x2b31ab0
-const char * Player::GetCivilizationDescription() const {
+const char * Instance::GetCivilizationDescription() const {
     /* XP2 assembly
     0x2b31ab0: push   rbx
     0x2b31ab1: mov    rbx,rdi
@@ -3528,7 +3612,7 @@ const char * Player::GetCivilizationDescription() const {
 }
 
 // XP2 pending 0x2b32ae0
-GameCore::AI::Espionage & Player::GetEspionageAI() {
+GameCore::AI::Espionage & Instance::GetEspionageAI() {
     /* XP2 assembly
     0x2b32ae0: push   r14
     0x2b32ae2: push   rbx
@@ -3553,7 +3637,7 @@ GameCore::AI::Espionage & Player::GetEspionageAI() {
 }
 
 // XP2 pending 0x2b32b20
-const GameCore::AI::Espionage & Player::GetEspionageAI() const {
+const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
     /* XP2 assembly
     0x2b32b20: push   r14
     0x2b32b22: push   rbx
@@ -3578,7 +3662,7 @@ const GameCore::AI::Espionage & Player::GetEspionageAI() const {
 }
 
 // XP2 pending 0x2b32b60
-GameCore::AI::Religious & Player::GetReligiousAI() {
+GameCore::AI::Religious & Instance::GetReligiousAI() {
     /* XP2 assembly
     0x2b32b60: push   r14
     0x2b32b62: push   rbx
@@ -3604,7 +3688,7 @@ GameCore::AI::Religious & Player::GetReligiousAI() {
 }
 
 // XP2 pending 0x2b32ba0
-const GameCore::AI::Religious & Player::GetReligiousAI() const {
+const GameCore::AI::Religious & Instance::GetReligiousAI() const {
     /* XP2 assembly
     0x2b32ba0: push   r14
     0x2b32ba2: push   rbx
@@ -3630,8 +3714,8 @@ const GameCore::AI::Religious & Player::GetReligiousAI() const {
 }
 
 // Linux XP2 RVA 0x2cd3630
-GameCore::Player::PlayerID Player::GetComponentID() const {
+GameCore::Player::PlayerID Instance::GetComponentID() const {
     return {static_cast<std::int16_t>(id), 0x12, 0};
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Player

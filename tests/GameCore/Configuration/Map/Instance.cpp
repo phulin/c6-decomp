@@ -4,14 +4,15 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6::initialization;
-using c6::plot_yield::PropertyMap;
+using namespace Simulation::Initialization;
+using GameCore::Utilities::MakeHash;
+using Simulation::PlotYield::PropertyMap;
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
 void binding() {
-    MapConfiguration map;
+    GameCore::Configuration::Map::Instance map;
     map.Reset();
     PropertyMap parent;
     parent[1].Set(77);
@@ -28,11 +29,11 @@ void binding() {
     map.BindEntries();
     check(map.GetMapSize() == -8 && map.GetRandomSeed() == 0xf2345678u && map.GetMapWorldWrap(),
           "default preserves decoded size and seed bits");
-    MapConfiguration alias;
+    GameCore::Configuration::Map::Instance alias;
     alias.Initialize(parent);
     check(&alias.GetValues() == &values && alias.GetMapSize() == -8, "reuse existing MAP_ROOT");
-    Configuration game;
-    check(&map_configuration::GetInstance(game) == &game.EditMapConfiguration(),
+    GameCore::Configuration::Game::Instance game;
+    check(&MapConfiguration::GetInstance(game) == &game.EditMapConfiguration(),
           "current game configuration");
     alias.Reset();
     check(values.size() == 1 && !map.GetMapSize() && !map.GetRandomSeed() &&
@@ -41,7 +42,7 @@ void binding() {
 
 void scripts() {
     PropertyMap parent;
-    MapConfiguration map;
+    GameCore::Configuration::Map::Instance map;
     map.Initialize(parent);
     wchar_t output[260]{L'!'};
     check(!map.HasScript() && !map.GetScript(output, 260) && output[0] == L'!' &&

@@ -14,11 +14,11 @@ public:
     GeneratedPowerSource1& operator=(const GeneratedPowerSource1&);
     GeneratedPowerSource1(GeneratedPowerSource1&&);
     GeneratedPowerSource1& operator=(GeneratedPowerSource1&&);
-    c6::FixedPointT<8> m_xAmount;  // 0x0
+    FixedPointT<8> m_xAmount;  // 0x0
     GameCore::ResourceTypes m_eSource;  // 0x4
-    c6::FixedPointT<8> m_xSourceConsumed;  // 0x8
+    FixedPointT<8> m_xSourceConsumed;  // 0x8
     alignas(8) GameCore::Player::CityID m_kToCity;  // 0x10
-    c6::PlotCoord m_kLocation = c6::PlotCoord::Default();  // 0x18
+    Simulation::PlotCoord m_kLocation = Simulation::PlotCoord::Default();  // 0x18
 };
 
 } // namespace GameCore::CityPower::Reflection

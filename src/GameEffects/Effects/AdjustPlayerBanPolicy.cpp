@@ -8,7 +8,7 @@
 namespace GameEffects::Effects {
 
 namespace {
-bool set_ban(c6::initialization::Player* player, int policy, bool banned) {
+bool set_ban(GameCore::Player::Instance* player, int policy, bool banned) {
     if (!player) return false;
     if (auto* upkeep = player->active_upkeep(); upkeep && upkeep->culture_turn.policies) {
         auto& turn = upkeep->culture_turn;
@@ -33,8 +33,8 @@ const char* AdjustPlayerBanPolicy::GetTypeName() { return "EFFECT_ADJUST_PLAYER_
 void AdjustPlayerBanPolicy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23d2a40
-bool AdjustPlayerBanPolicy::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustPlayerBanPolicy::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_ePolicy = GameCore::PolicyTypes(args.GetDefinitionIndex("PolicyType", data_.policies, UINT32_MAX));
     return true;
@@ -59,7 +59,7 @@ bool AdjustPlayerBanPolicy::SupportsRemove() const {
 AdjustPlayerBanPolicy::~AdjustPlayerBanPolicy() = default;
 
 // Linux XP2 RVA 0x25fb990
-AdjustPlayerBanPolicy::AdjustPlayerBanPolicy(c6::modifiers::WorldBindings& bindings)
-    : PlayerEffect(bindings) {}
+AdjustPlayerBanPolicy::AdjustPlayerBanPolicy(Simulation::Modifiers::WorldBindings& bindings)
+    : GameEffects::Effects::PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

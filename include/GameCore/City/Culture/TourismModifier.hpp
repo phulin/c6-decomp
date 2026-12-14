@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace c6::tourism {
+namespace Simulation::Tourism {
 
 struct Modifier {
     std::int32_t improvement, object;
@@ -11,4 +11,4 @@ struct Modifier {
     bool operator==(const Modifier&) const = default;
 };
 
-} // namespace c6::tourism
+} // namespace Simulation::Tourism

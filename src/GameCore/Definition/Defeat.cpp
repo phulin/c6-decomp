@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Defeat.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -11,7 +11,7 @@ void Defeat::SetBlurb(const char* blurb) {
 // Linux XP2 RVA 0x21f1cf0
 void Defeat::SetDefeatType(const char* defeatType) {
     m_DefeatType = defeatType ? defeatType : "";
-    m_DefeatTypeHash = defeatType ? c6::initialization::MakeHash(defeatType) : 0;
+    m_DefeatTypeHash = defeatType ? GameCore::Utilities::MakeHash(defeatType) : 0;
 }
 
 // Linux XP2 RVA 0x21f1d30

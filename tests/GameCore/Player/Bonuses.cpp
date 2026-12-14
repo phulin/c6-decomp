@@ -5,8 +5,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::player_effects;
+using namespace Simulation;
+using namespace Simulation::PlayerEffects;
 using List = std::vector<Id>;
 
 void check(bool ok, const char* why) {
@@ -14,7 +14,7 @@ void check(bool ok, const char* why) {
 }
 
 void lifecycle() {
-    Player owner;
+    GameCore::Player::Instance owner;
     owner.id = 6;
     Bonuses b{owner};
     const Hash keys[]{0x10001, 0x20002, 0x10001};
@@ -35,17 +35,17 @@ void lifecycle() {
 }
 
 void flat_bonus() {
-    Player owner;
+    GameCore::Player::Instance owner;
     Bonuses b{owner};
-    policies::Rules rules;
-    policies::PlayerPolicies policies{rules};
+    Policies::Rules rules;
+    Policies::PlayerPolicies policies{rules};
     b.policies = &policies;
-    const auto key = initialization::MakeHash("BONUS_TEST");
+    const auto key = GameCore::Utilities::MakeHash("BONUS_TEST");
     b.flat = {{0x7000, 9}, {key, 0}, {7, 4}};
     check(b.GetTypeIndex(0) == 0 && b.GetTypeIndex(key) == 1 &&
           b.GetIndex(7) == -1 && b.GetIndex(0x8000) == -1, "direct and hashed bonus lookup");
-    AdjustFlatBonus effect;
-    check(effect.Initialize() && effect.bonus == initialization::MakeHash("") && effect.amount == 0 &&
+    GameEffects::Effects::AdjustFlatBonus effect;
+    check(effect.Initialize() && effect.bonus == GameCore::Utilities::MakeHash("") && effect.amount == 0 &&
           effect.Initialize(-257, "BONUS_TEST") && effect.bonus == key && effect.amount == -2 &&
           effect.Apply(b) && b.GetFlatBonus(1) == -2 && b.GetTotalBonus(key) == -2, "negative flat bonus");
     policies.anarchy_end = 0;
@@ -62,16 +62,16 @@ void flat_bonus() {
 }
 
 void amounts() {
-    Player p;
+    GameCore::Player::Instance p;
     Bonuses b{p};
-    AdjustPlayerCityTiles tiles;
+    GameEffects::Effects::AdjustPlayerCityTiles tiles;
     check(tiles.Initialize({.amount_q8 = 511}) && tiles.Apply(b) &&
           b.GetNumberOfModifiedCityTiles() == 1 && tiles.Remove(b), "tiles round down");
     b.ChangeNumberOfModifiedCityTiles(INT32_MAX);
     b.ChangeNumberOfModifiedCityTiles(1);
     check(b.GetNumberOfModifiedCityTiles() == INT32_MIN, "tile modifier wraps");
-    AdjustUnitPillageDistrictModifier district;
-    AdjustUnitPillageImprovementModifier improvement;
+    GameEffects::Effects::AdjustUnitPillageDistrictModifier district;
+    GameEffects::Effects::AdjustUnitPillageImprovementModifier improvement;
     auto context = std::make_shared<Id>(7);
     for (auto [amount, expected] : {std::pair{-1,-200}, {0,-100}, {1,0}, {2,100}, {9,800}, {10,10}, {23,23}}) {
         BonusArguments args{.amount_q8 = amount * 256 + 55, .context = context};
@@ -86,18 +86,18 @@ void amounts() {
     b.ChangePillageImprovementModifiers(12);
     check(b.GetPillageDistrictModifiers() == -8 && b.GetPillageImprovementModifiers() == 12,
           "independent plunder counters");
-    AdjustPlayerHealingFromDispersal heal;
+    GameEffects::Effects::AdjustPlayerHealingFromDispersal heal;
     b.ChangeHealingFromDispersal(1);
     check(heal.Initialize({.amount_q8 = 3 * 256}) && !heal.Apply(b) &&
           p.modifiers.healing_from_dispersal == 4 && heal.Remove(b) &&
           p.modifiers.healing_from_dispersal == 1, "healing applies despite false return");
-    AdjustUnitIgnoreStrategicResourceLevied ignore;
+    GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied ignore;
     b.ChangeIgnoreStrategicResourceLevied(1);
     check(ignore.Initialize({}) && ignore.Apply(b) && !b.GetIgnoreStrategicResourceLevied() &&
           ignore.Remove(b) && b.GetIgnoreStrategicResourceLevied() &&
           ignore.Initialize({.ignore = true}) && ignore.Apply(b) &&
           p.modifiers.ignore_strategic_resource_levied == 2 && ignore.Remove(b), "levied counter");
-    GrantCombatAdjacency adjacency;
+    GameEffects::Effects::GrantCombatAdjacency adjacency;
     b.SetCombatAdjacency(true);
     check(adjacency.Initialize({}) && adjacency.Apply(b) && !p.military_combat_adjacency &&
           adjacency.Initialize({.enable = true}) && adjacency.Apply(b) && !adjacency.SupportsRemove() &&
@@ -105,25 +105,25 @@ void amounts() {
 }
 
 void assignments() {
-    Player p;
+    GameCore::Player::Instance p;
     Bonuses b{p};
     b.SetMoveCapitalDistrict(2);
     b.SetMoveCapitalProject(8);
-    AdjustPlayerCapital capital;
+    GameEffects::Effects::AdjustPlayerCapital capital;
     check(capital.Initialize({.project = 7}) && capital.Apply(b) && b.GetMoveCapitalProject() == 7 &&
           b.GetMoveCapitalDistict() == 2 && capital.Remove(b) && b.GetMoveCapitalProject() == -1 &&
           b.GetMoveCapitalDistict() == 2, "skip missing district and clear only project");
     check(capital.Initialize({.district = 3, .project = 6}) && capital.Apply(b) &&
           b.GetMoveCapitalDistict() == 3 && b.GetMoveCapitalProject() == 6 && capital.Remove(b) &&
           b.GetMoveCapitalDistict() == -1 && b.GetMoveCapitalProject() == -1, "clear both");
-    AdjustDistrictAddNavalUnit naval;
+    GameEffects::Effects::AdjustDistrictAddNavalUnit naval;
     check(naval.Initialize({.district = 4}) && naval.SupportsRemove() && naval.Apply(b),
           "district list grant");
     b.SetDistrictAddNavalUnits(5);
     b.RemoveDistrictAddNavalUnits(6);
     check(b.GetDistrictAddNavalUnitsArray() == List{4,5} && naval.Remove(b) &&
           b.GetDistrictAddNavalUnits(4) && !b.GetDistrictAddNavalUnits(5), "naval removal pops tail");
-    AdjustSettledForeignContinentUnitClass foreign;
+    GameEffects::Effects::AdjustSettledForeignContinentUnitClass foreign;
     check(foreign.Initialize({.promotion_class = 3}) && foreign.SupportsRemove() && foreign.Apply(b),
           "unit class grant");
     b.SetFoundForeignContinentCityAddUnitClasses(7);
@@ -133,24 +133,24 @@ void assignments() {
 }
 
 void handlers() {
-    Player p;
+    GameCore::Player::Instance p;
     p.id = 8;
     Bonuses b{p};
-    found_city::Player cities;
+    FoundCity::Player cities;
     cities.home_continent = 2;
-    score::Player trade;
+    Score::Player trade;
     trade.id = p.id;
-    Treasury treasury{p.id};
-    congress::Player congress;
+    GameCore::Player::Treasury treasury{p.id};
+    GameCore::Player::Congress congress;
     congress.id = p.id;
-    stats::Stats stats{treasury, congress};
-    stats::UnitDefinition units[]{{2, 4}, {2, 4}, {0, 5}};
+    GameCore::Player::Stats stats{treasury, congress};
+    Stats::UnitDefinition units[]{{2, 4}, {2, 4}, {0, 5}};
     units[0].combat = 8;
     units[1].combat = 15;
     stats.definitions = units;
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    stats::Training training{techs, culture, [](Id) { return true; }};
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Stats::Training training{techs, culture, [](Id) { return true; }};
     PlayerEvents events{b, cities, trade, stats, training, Economic{150}};
     List trace;
     CitySite city{8, 17, {3,4}};
@@ -162,7 +162,7 @@ void handlers() {
     events.CityDestroyed(4, nullptr);
     check(trace == List{21,21}, "city destruction probes editor even for null city");
     trace.clear();
-    GrantInfluenceTokenLevyMilitary levy;
+    GameEffects::Effects::GrantInfluenceTokenLevyMilitary levy;
     b.ChangeModifiedLevyTokens(1);
     check(levy.Initialize({.amount_q8 = 512}) && !levy.Apply(b) && p.modifiers.levy_tokens == 3 &&
           !levy.SupportsRemove() && !levy.Remove(b), "levy grant returns false after mutation");
@@ -174,8 +174,8 @@ void handlers() {
     events.OnPlayerLevyMilitary(8, 5);
     check(trace == List{5,5}, "each token rechecks current count");
     trace.clear();
-    GoldenAgeTradeRouteCapacity golden;
-    FoundForeignContinentCityTradeRouteCapacity abroad;
+    GameEffects::Effects::GoldenAgeTradeRouteCapacity golden;
+    GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity abroad;
     check(golden.Initialize({.amount_q8 = 512}) && golden.SupportsRemove() && golden.Apply(b) &&
           abroad.Initialize({.amount_q8 = 768}) && abroad.SupportsRemove() && abroad.Apply(b),
           "trade capacity grants");
@@ -221,7 +221,7 @@ void handlers() {
     district.district = 4;
     events.OnDistrictConstructed(&district, true);
     check(trace == List{2}, "one domain zero unit despite duplicate grants");
-    AdjustPlayerGreatPersonFavorModifier favor;
+    GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier favor;
     check(favor.Initialize({.amount_q8 = 1024}) && favor.SupportsRemove() && favor.Apply(b) &&
           b.GetGreatPersonFavorModifier() == 4, "favor grant");
     trace.clear();

@@ -11,7 +11,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
+using namespace Simulation;
 constexpr auto none = 0xffffffffu;
 constexpr PlotCoord center{6, 4};
 
@@ -19,25 +19,25 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-research::GameTechs tech_graph() {
-    research::GameTechs game;
+GameCore::Game::Techs tech_graph() {
+    GameCore::Game::Techs game;
     game.definitions = {{1}, {2}, {3, -1, true}, {4}};
     game.nodes = {{0}, {1}, {2}, {3, false}};
     game.iteration = {2, 1, 0};
     return game;
 }
 
-civics::GameCulture civic_graph() {
-    civics::GameCulture game;
+GameCore::Game::Culture civic_graph() {
+    GameCore::Game::Culture game;
     game.definitions = {{1}, {2}, {3, -1, true}, {4}};
     game.nodes = {{0}, {1}, {2}, {3, false}};
     return game;
 }
 
 struct Fixture {
-    Map map{14, 9, false, false};
-    plot_yield::Definitions defs{};
-    plot_yield::Rules world{map, defs};
+    GameCore::Map::IInstance map{14, 9, false, false};
+    GameCore::AI::ValueManager defs{};
+    GameCore::Map::Improvement::Yields world{map, defs};
     std::vector<NpcUnitDefinition> units{
         {"one", {"CLASS_MELEE", "defender"}, 10},
         {"two", {"CLASS_RANGED"}, 30},
@@ -50,20 +50,20 @@ struct Fixture {
     std::deque<NpcUnit> created{};
     std::vector<int> attempts{};
     NpcPlayer player{63, world, units};
-    research::GameTechs techs = tech_graph();
-    civics::GameCulture civics = civic_graph();
-    research::PlayerTechs owned{techs}, t1{techs}, t2{techs};
-    civics::PlayerCulture culture{civics}, c1{civics}, c2{civics};
+    GameCore::Game::Techs techs = tech_graph();
+    GameCore::Game::Culture civics = civic_graph();
+    GameCore::Player::Techs owned{techs}, t1{techs}, t2{techs};
+    GameCore::Player::Culture culture{civics}, c1{civics}, c2{civics};
     NpcKnowledge knowledge{techs, civics, owned, culture};
-    BarbarianManager m;
-    Random rng;
+    GameCore::Barbarian::Manager m;
+    GameCore::Random rng;
 
     Fixture() {
         defs.types = {0, 1, 2, 3, 4, 5};
         defs.terrains = {{11}, {12, true}};
         defs.improvements = {{9}};
-        defs.districts = {{plot_yield::city_center}};
-        defs.terrain_changes = {{11, {plot_yield::food, 2}}};
+        defs.districts = {{PlotYield::city_center}};
+        defs.terrain_changes = {{11, {PlotYield::food, 2}}};
         for (auto& plot : world.plots) plot.terrain = 0;
         player.occupied = [&](int i) {
             return std::ranges::any_of(player.units, [&](auto* unit) {
@@ -111,7 +111,7 @@ struct Fixture {
         };
     }
 
-    BarbarianTribe& tribe() {
+    GameCore::Barbarian::Instance& tribe() {
         auto& t = m.tribes.emplace_back();
         t.alive = true;
         t.camp = center;
@@ -125,18 +125,18 @@ using Signal = NpcGame::Signal;
 
 void free_signals() {
     Fixture f;
-    FreeCitiesManager m;
+    GameCore::FreeCities::Manager m;
     f.player.id = 62;
     std::vector<Signal> connected, removed;
     bool revealed = false;
     std::function<PlotCoord(int,int)> locate;
     NpcGame game;
     game.subscribe = [&](Signal signal, NpcGame::Receiver receiver) {
-        check(revealed && std::get<FreeCitiesManager*>(receiver) == &m && m.player == &f.player,
+        check(revealed && std::get<GameCore::FreeCities::Manager*>(receiver) == &m && m.player == &f.player,
               "free signal recipient after reveal");
         if (signal == Signal::location) {
             check(!locate, "location disconnected before replacement");
-            locate = [owner = std::get<FreeCitiesManager*>(receiver)](int id, int index) {
+            locate = [owner = std::get<GameCore::FreeCities::Manager*>(receiver)](int id, int index) {
                 return owner->GetFreeCityLocation(id, index);
             };
         }
@@ -153,8 +153,8 @@ void free_signals() {
     check(m.game == &game && m.archive_id == 51 && !m.player && connected.empty(), "free parent link");
     m.InitializeSignals();
     check(connected.empty(), "absent player skips registration");
-    initialization::Slot slot;
-    slot.level = initialization::free_cities;
+    GameCore::Configuration::Player::Instance slot;
+    slot.level = Initialization::free_cities;
     m.InitializePlayer(f.player, slot, [&](int id) { revealed = id == 62; });
     check(&m.GetPlayer() == &f.player && m.GetPlayer().id == 62, "free cities borrows initialized player");
     const std::vector order{Signal::city_transferred, Signal::improvement_pillaged,
@@ -187,18 +187,18 @@ void free_signals() {
 
 void component_constructors() {
     Fixture f;
-    components::Context context;
-    components::Game owner(context, {});
-    check(!FreeCitiesManager::Get(owner) && !FreeCitiesManager::Edit(owner), "missing free cities");
-    auto fresh = std::make_unique<FreeCitiesManager>();
+    Components::Context context;
+    Components::Game owner(context, {});
+    check(!GameCore::FreeCities::Manager::Get(owner) && !GameCore::FreeCities::Manager::Edit(owner), "missing free cities");
+    auto fresh = std::make_unique<GameCore::FreeCities::Manager>();
     check(!fresh->player && !fresh->game && fresh->control_priority == 4 && fresh->cities.empty() &&
           std::ranges::none_of(fresh->handles, [](auto& h) { return bool(h); }), "manager defaults");
     owner.AddComponent(std::move(fresh), "FreeCitiesManager");
     owner.free_cities_index = 0;
-    auto* manager = FreeCitiesManager::Edit(owner);
-    check(manager && FreeCitiesManager::Get(owner) == manager, "shared game component");
+    auto* manager = GameCore::FreeCities::Manager::Edit(owner);
+    check(manager && GameCore::FreeCities::Manager::Get(owner) == manager, "shared game component");
     manager->player = &f.player;
-    FreeCity city;
+    GameCore::FreeCities::Instance city;
     check(!city.parent && !city.location.IsValid() && city.buildable_units.empty() &&
           city.buildable_walls.empty(), "fresh free city");
     city.parent = &f.player;
@@ -211,17 +211,17 @@ void component_constructors() {
     city.urban_defenses = 77;
     city.buildable_units = {true, false};
     city.buildable_walls = {false, true};
-    FreeCity moved(std::move(city));
+    GameCore::FreeCities::Instance moved(std::move(city));
     check(city.parent == &f.player && moved.parent == city.parent && moved.alive &&
           moved.location == center && moved.index == 3 && moved.turns_since_unit == 7 &&
           moved.retaliation_target == 2 && moved.retaliation_tree == 32 && moved.urban_defenses == 77 &&
           moved.buildable_units == std::vector<bool>{true, false} &&
           moved.buildable_walls == std::vector<bool>{false, true}, "free city parent and build masks");
     manager->cities.push_back(std::move(moved));
-    check(FreeCitiesManager::Get(owner)->GetFreeCityAt(center) == &manager->cities.front(),
+    check(GameCore::FreeCities::Manager::Get(owner)->GetFreeCityAt(center) == &manager->cities.front(),
           "registered free city lookup");
 
-    BarbarianTribe tribe;
+    GameCore::Barbarian::Instance tribe;
     tribe.index = 5;
     tribe.camp = center;
     tribe.alive = true;
@@ -235,7 +235,7 @@ void component_constructors() {
     tribe.incite_targets = {{7, 100}};
     tribe.local_food = 42;
     const auto* scouted = tribe.scouted.data();
-    BarbarianTribe camp(std::move(tribe));
+    GameCore::Barbarian::Instance camp(std::move(tribe));
     check(camp.index == 5 && camp.camp == center && camp.alive && camp.scouted.data() == scouted &&
           camp.scouted[0].id == 7 && camp.raided[0].owner == 3 && camp.needed[0] == "scout" &&
           camp.last_raid == 13 && camp.clan_techs[0] == 4 && camp.bribes[0] == 5 &&
@@ -249,8 +249,8 @@ void component_constructors() {
 void free_events() {
     Fixture f;
     f.player.id = 62;
-    FreeCitiesManager m{&f.player};
-    initialization::UnitContainer occupants;
+    GameCore::FreeCities::Manager m{&f.player};
+    GameCore::Map::UnitContainer occupants;
     NpcGame game;
     game.occupants = &occupants;
     m.Initialize(game);
@@ -267,7 +267,7 @@ void free_events() {
     check(m.GetFreeCityAt(center) == &m.cities[1] && !m.GetFreeCityAt({1,1}) &&
           !m.GetFreeCityAt({-9999,-9999}), "coordinate lookup requires valid location and live slot");
     std::vector<int> targets;
-    m.start_retaliation = [&](FreeCity& city, int owner) {
+    m.start_retaliation = [&](GameCore::FreeCities::Instance& city, int owner) {
         check(city.index == 1, "first live match");
         targets.push_back(owner);
     };
@@ -315,7 +315,7 @@ void free_events() {
 
 void free_reset() {
     Fixture f;
-    FreeCity city;
+    GameCore::FreeCities::Instance city;
     city.index = 8;
     city.location = center;
     city.alive = true;
@@ -370,13 +370,13 @@ void barbarian_signals() {
     Fixture f;
     auto& m = f.m;
     NpcGame game;
-    AIControl control;
+    GameCore::AI::Control::Manager control;
     std::vector<Signal> connected, removed;
     const std::vector order{Signal::tree_notice, Signal::location, Signal::combat, Signal::game_started,
         Signal::improvement_created, Signal::improvement_destroyed, Signal::city_spotted,
         Signal::pillage, Signal::turn_activate};
     game.subscribe = [&](Signal signal, NpcGame::Receiver receiver) {
-        check(std::get<BarbarianManager*>(receiver) == &m && m.archive_id == 0x44003f,
+        check(std::get<GameCore::Barbarian::Manager*>(receiver) == &m && m.archive_id == 0x44003f,
               "archive before registration");
         connected.push_back(signal);
         if (signal == Signal::turn_activate) control.listeners.emplace_back(&m);
@@ -389,11 +389,11 @@ void barbarian_signals() {
     f.units[4].tags.push_back("CLASS_ANTI_CAVALRY");
     m.Initialize(game);
     check(m.game == &game && connected.empty(), "unmodded manager initialization");
-    initialization::Slot slot;
-    slot.level = initialization::barbarian;
+    GameCore::Configuration::Player::Instance slot;
+    slot.level = Initialization::barbarian;
     m.InitializePlayer(f.player, slot, 0, std::array{0}, 3);
     check(connected == order && m.defender_types == std::vector{1,4} &&
-          std::get<BarbarianManager*>(control.listeners.at(0)) == &m, "signal order and defender scan");
+          std::get<GameCore::Barbarian::Manager*>(control.listeners.at(0)) == &m, "signal order and defender scan");
     f.knowledge.free_techs = {true};
     control.DoTurnActivate(false, f.rng);
     check(!f.owned.acquired[0], "registered listener skips repeat activation");
@@ -433,7 +433,7 @@ void clan_lifetime() {
     auto owner = std::make_shared<int>(1);
     bool disconnected = false;
     {
-        Clans clans;
+        GameCore::Barbarian::ClansManager clans;
         check(!clans.manager && clans.unique_claims.empty() &&
               std::ranges::none_of(clans.handles, [](const auto& h) { return bool(h); }),
               "empty clan handles, parent and claims");
@@ -447,14 +447,14 @@ void clan_lifetime() {
 void clan_signals() {
     Fixture f;
     auto& m = f.m;
-    Clans clans{};
+    GameCore::Barbarian::ClansManager clans{};
     NpcGame game;
     const std::vector order{Signal::tribe_created, Signal::tribe_destroyed, Signal::tech_stolen,
         Signal::unique_unit_claimed, Signal::converted, Signal::raided, Signal::hired, Signal::bribed,
         Signal::bribe_expired, Signal::ransomed, Signal::incited, Signal::turn_ended, Signal::city_built};
     std::vector<Signal> connected, removed;
     game.subscribe = [&](Signal signal, NpcGame::Receiver receiver) {
-        check(m.game == &game && clans.manager == &m && std::get<Clans*>(receiver) == &clans,
+        check(m.game == &game && clans.manager == &m && std::get<GameCore::Barbarian::ClansManager*>(receiver) == &clans,
               "parent links before clan subscriptions");
         connected.push_back(signal);
         return [&, signal] { removed.push_back(signal); };
@@ -491,13 +491,13 @@ void barbarian_events() {
           m.GetAttackingTribe(9) == &m.tribes[1] && !m.GetAttackingTribe(6),
           "match resolved target even in inactive slots");
     int notices = 0;
-    m.tree_notice = [&](BarbarianTribe& tribe, unsigned id) {
+    m.tree_notice = [&](GameCore::Barbarian::Instance& tribe, unsigned id) {
         check(&tribe == &t && id == 12, "notice receiver");
         ++notices;
     };
     for (auto index : {-1, 0, 2}) m.OnBehaviorTreeNotice(12, index);
     check(notices == 1, "notice bounds");
-    Clans clans{};
+    GameCore::Barbarian::ClansManager clans{};
     m.clans = &clans;
     m.allowed_raid_turn.resize(64);
     m.max_throttle_per_raid = 10;
@@ -507,11 +507,11 @@ void barbarian_events() {
     const auto& tile = *f.map.GetPlot(4);
     auto& plot = f.world.plots.at(4);
     plot.owner = 2;
-    initialization::StartingUnit record{1, 0, 14};
+    GameCore::Unit::Instance record{1, 0, 14};
     NpcUnit scout;
     scout.record = &record;
     int alerts = 0;
-    m.city_spotted = [&](BarbarianTribe& tribe, const NpcUnit& unit, const plot_yield::CityState* city) {
+    m.city_spotted = [&](GameCore::Barbarian::Instance& tribe, const NpcUnit& unit, const PlotYield::CityState* city) {
         check(&tribe == &t && &unit == &scout && (!alerts ? !city : city == &f.world.cities[0]),
               "forward resolved or missing city");
         ++alerts;
@@ -533,7 +533,7 @@ void barbarian_events() {
     m.handicap = [](int) { return 4; };
     m.clans = nullptr;
     plot.improvement = -1;
-    plot_yield::DistrictState district{0};
+    PlotYield::DistrictState district{0};
     plot.district = &district;
     plot.city_id = 11;
     f.world.cities.push_back({{2,11}, 4});
@@ -543,22 +543,22 @@ void barbarian_events() {
 }
 
 void component_and_state() {
-    components::Context context;
-    components::XP2Game game{context, [](components::Group, std::string_view) -> components::Factory {
-        return [] { return std::make_unique<components::Component>(); };
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](Components::Group, std::string_view) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
     }};
-    check(!BarbarianManager::Get(game) && !BarbarianManager::Edit(game), "no component yet");
+    check(!GameCore::Barbarian::Manager::Get(game) && !GameCore::Barbarian::Manager::Edit(game), "no component yet");
     game.RegisterComponents();
-    check(game.barbarian_index == 13 && game.barbarian_hash == initialization::MakeHash("BarbarianManager"),
+    check(game.barbarian_index == 13 && game.barbarian_hash == GameCore::Utilities::MakeHash("BarbarianManager"),
           "XP2 registration order and name");
-    BarbarianManager::RegisterComponent(game, "BarbarianManager", BarbarianManager::CreateComponent);
-    auto fresh = BarbarianManager::CreateComponent();
+    GameCore::Barbarian::Manager::RegisterComponent(game, "BarbarianManager", GameCore::Barbarian::Manager::CreateComponent);
+    auto fresh = GameCore::Barbarian::Manager::CreateComponent();
     check(fresh && !fresh->player && fresh->control_priority == 4 && !fresh->desired_camps &&
           !fresh->total_camps_placed && fresh->improvement == -1, "empty component defaults");
     game.CreateComponents();
-    auto& manager = *BarbarianManager::Edit(game);
-    check(&manager == BarbarianManager::Get(game) && !manager.GetClansManager(), "live component lookup");
-    Clans clans{};
+    auto& manager = *GameCore::Barbarian::Manager::Edit(game);
+    check(&manager == GameCore::Barbarian::Manager::Get(game) && !manager.GetClansManager(), "live component lookup");
+    GameCore::Barbarian::ClansManager clans{};
     manager.clans = &clans;
     check(manager.EditClansManager() == &clans && manager.GetClansManager() == &clans, "same clans");
     Fixture f;
@@ -609,18 +609,18 @@ void placement_visitors() {
     m.improvement = 0;
     m.min_camp = 0;
     m.plots[plot.index].can_have_camp = true;
-    CampLocation history;
+    GameCore::Barbarian::CampLocation history;
     check(history.GetPlotIndex() == -1, "negative default");
     history.SetPlotIndex(plot.index);
     check(history.GetPlotIndex() == plot.index, "camp index");
-    CampSite site;
+    GameCore::Barbarian::CampLocationEvaluation site;
     int scratch = 7;
     check(site.index == -1 && site.score_q8 == -256 && m.EvaluateRegionPlot(plot, site, scratch) &&
           site.index == plot.index && !site.score_q8 && scratch == 7, "delegate leaves scratch untouched");
-    check(CampSite::LowerScore(CampSite{}, site) && !CampSite::LowerScore(site, {4,0}),
+    check(GameCore::Barbarian::CampLocationEvaluation::LowerScore(GameCore::Barbarian::CampLocationEvaluation{}, site) && !GameCore::Barbarian::CampLocationEvaluation::LowerScore(site, {4,0}),
           "regional selection compares score alone");
     bool found = false;
-    const Map::Plot* last = nullptr;
+    const GameCore::Map::IInstance::Plot* last = nullptr;
     data.resource = 3;
     data.owner = 2;
     m.VisitResource(plot, 3, found, last);
@@ -638,7 +638,7 @@ void placement_visitors() {
     t.VisitFoodPlot(f.world, &plot);
     check(t.GetLocalFoodYield() == 2, "null and owned plots skipped");
     m.alive_majors.push_back({2,f.t1,f.c1,true,2});
-    plot_yield::DistrictState district{0};
+    PlotYield::DistrictState district{0};
     data.district = &district;
     int farthest = 0;
     bool blocked = false;
@@ -662,7 +662,7 @@ void placement_visitors() {
     check(sea && coast == 2, "open water sets sea flag");
     std::vector<NpcUnit*> result;
     t.VisitUnitSite(f.player, plot, 0, 1, result);
-    FreeCity city;
+    GameCore::FreeCities::Instance city;
     city.index = 3;
     city.VisitUnitSite(f.player, plot, 5, 1, result);
     check(f.attempts.empty(), "land domain required by Free Cities even for water definition");
@@ -747,10 +747,10 @@ void external_city_orders() {
     m.alive_majors.push_back({1,f.t1,f.c1,true,2});
     f.world.cities.push_back({{1,19},12});
     auto* city = &f.world.cities.front();
-    initialization::StartingUnit u{63,0,0x10001}, dying{63,0,0x20001}, other{63,0,8};
+    GameCore::Unit::Instance u{63,0,0x10001}, dying{63,0,0x20001}, other{63,0,8};
     NpcUnit scout{.controller=41, .record=&u}, second{.controller=41, .record=&dying},
         unrelated{.controller=12, .record=&other};
-    AIControl control;
+    GameCore::AI::Control::Manager control;
     control.units = f.player.units = {&second, &unrelated, &scout};
     m.control = &control;
     dying.operations.delayed_death = true;
@@ -823,9 +823,9 @@ void external_city_orders() {
 
 void initialization_and_transfer() {
     Fixture f;
-    BarbarianManager m;
-    FreeCitiesManager free;
-    initialization::Slot slot;
+    GameCore::Barbarian::Manager m;
+    GameCore::FreeCities::Manager free;
+    GameCore::Configuration::Player::Instance slot;
     std::vector<int> steps;
     auto signals = [&] { steps.push_back(1); };
     auto reveal = [&](int id) { steps.push_back(id); };
@@ -835,16 +835,16 @@ void initialization_and_transfer() {
     check(steps.empty() && !m.player && !free.player, "initialization level gates");
     m.alive_majors.push_back({1,f.t1,f.c1});
     m.alive_majors.push_back({2,f.t2,f.c2});
-    slot.level = initialization::barbarian;
+    slot.level = Initialization::barbarian;
     m.total_camps_placed = 1;
     m.InitializePlayer(f.player, slot, 0, improvements, 3, signals);
     check(m.player == &f.player && m.desired_camps == 6 && m.improvement == 0 &&
           m.allowed_raid_turn == std::vector<int>(64) && !m.total_camps_placed,
           "last camp definition and initial major count");
-    m.InitializePlayer(f.player, slot, initialization::MakeHash("NO_BARBARIAN_TRIBES"),
+    m.InitializePlayer(f.player, slot, GameCore::Utilities::MakeHash("NO_BARBARIAN_TRIBES"),
         improvements, 3, signals);
     check(!m.desired_camps, "disabled agenda");
-    Clans clans{};
+    GameCore::Barbarian::ClansManager clans{};
     m.clans = &clans;
     m.plots.resize(f.map.GetPlotCount());
     m.plots[0].region = 5;
@@ -852,7 +852,7 @@ void initialization_and_transfer() {
     clans.game_started = [&] { check(m.regions.size() == 1, "regions before clan start"); steps.push_back(2); };
     m.OnGameStarted(std::array{5});
 
-    slot.level = initialization::free_cities;
+    slot.level = Initialization::free_cities;
     f.player.id = 62;
     free.InitializePlayer(f.player, slot, reveal, signals);
     check(steps == std::vector<int>{1,1,2,62,1} && free.player == &f.player, "reveal then signals");
@@ -868,7 +868,7 @@ void initialization_and_transfer() {
     std::vector<int> queries;
     transfer.can_train = [&](int i) { queries.push_back(i); return i != 0; };
     transfer.can_construct = [](int i) { return i == 1; };
-    FreeCity test;
+    GameCore::FreeCities::Instance test;
     test.Initialize(f.player,transfer,8);
     check(test.parent == &f.player && test.urban_defenses == 100 && queries == std::vector<int>{0,3,6} &&
           test.buildable_units == std::vector<bool>{1,0,0,1,0,0,0} &&
@@ -897,7 +897,7 @@ void initialization_and_transfer() {
 }
 
 void controller_lifetime() {
-    AIControl ai;
+    GameCore::AI::Control::Manager ai;
     ai.player = 63;
     ai.controllers = {{1}, {2, false}, {0x10001}, {3}, {4}};
     NpcUnit a{1}, b{2}, c{0x10001}, d{3}, e{4}, f{3};
@@ -908,7 +908,7 @@ void controller_lifetime() {
     doomed.MarkForDestroy();
     check(doomed.ShouldDestroy() && std::as_const(ai).Find(0x10001), "deferred removal");
     ai.has_out_of_turn_processing = true;
-    std::vector<AIControl::Step> events;
+    std::vector<GameCore::AI::Control::Manager::Step> events;
     ai.run = [&](auto step) { events.push_back(step); };
     ai.begin_signal = [&](int p) {
         check(p == -1 && !ai.HasOutOfTurnProcessing() && ai.Find(2), "begin signal order");
@@ -917,8 +917,8 @@ void controller_lifetime() {
     ai.BeginTurn();
     check(ai.HasOutOfTurnProcessing() && ai.controllers.size() == 3 && !ai.Find(2) &&
           !ai.Find(0x10001) && a.controller == 1 && b.controller == none && c.controller == none &&
-          ai.removing == none && events == std::vector{AIControl::Step::process_ai,
-          AIControl::Step::end_processing}, "invalid and marked controllers removed together");
+          ai.removing == none && events == std::vector{GameCore::AI::Control::Manager::Step::process_ai,
+          GameCore::AI::Control::Manager::Step::end_processing}, "invalid and marked controllers removed together");
     ai.FreeUnits(3);
     check(ai.Find(3) && d.controller == none && f.controller == none, "detach all units");
     ai.removing = 4;
@@ -932,10 +932,10 @@ void controller_lifetime() {
 }
 
 void control_turn() {
-    using enum AIControl::Step;
-    AIControl ai;
-    Random rng;
-    std::vector<AIControl::Step> events;
+    using enum GameCore::AI::Control::Manager::Step;
+    GameCore::AI::Control::Manager ai;
+    GameCore::Random rng;
+    std::vector<GameCore::AI::Control::Manager::Step> events;
     ai.run = [&](auto event) { events.push_back(event); };
     int off = 0;
     ai.off_turn_signal = [&] { return ++off == 1; };
@@ -971,7 +971,7 @@ void control_turn() {
     ai.priority = 2;
     events.clear();
     finished.clear();
-    ai.listeners = {AIControl::Listener{[&](int p, bool first, Random& stream) {
+    ai.listeners = {GameCore::AI::Control::Manager::Listener{[&](int p, bool first, GameCore::Random& stream) {
         check(!first && &stream == &rng && p == ai.priority, "control change flag");
     }}};
     ai.DoTurn(true, rng);
@@ -987,7 +987,7 @@ void control_turn() {
 
 void control() {
     Fixture f;
-    AIControl control;
+    GameCore::AI::Control::Manager control;
     control.player = f.player.id;
     control.has_out_of_turn_processing = true;
     NpcUnit stale{0x10001}, live{1}, idle{};
@@ -996,12 +996,12 @@ void control() {
     check(control.Find(1) && !control.Find(0x10001), "full recycled IDs");
     auto& tribe = f.tribe();
     f.m.boldness_per_turn = 5;
-    FreeCitiesManager cities{&f.player};
+    GameCore::FreeCities::Manager cities{&f.player};
     cities.cities.emplace_back().alive = true;
     cities.city_at = [](PlotCoord) { return nullptr; };
     std::vector<int> calls;
-    using enum AIControl::Step;
-    std::vector<AIControl::Step> steps;
+    using enum GameCore::AI::Control::Manager::Step;
+    std::vector<GameCore::AI::Control::Manager::Step> steps;
     control.run = [&](auto step) {
         if (step == unlock) check(!control.has_out_of_turn_processing && stale.controller != none,
                                   "clear flag before unlock and before validating controllers");
@@ -1010,7 +1010,7 @@ void control() {
     int signals = 0;
     control.off_turn_signal = [&] { return ++signals < 2; };
     control.listeners = {
-        AIControl::Listener{[&](int p, bool first, Random& stream) {
+        GameCore::AI::Control::Manager::Listener{[&](int p, bool first, GameCore::Random& stream) {
             check(p == control.priority && first && &stream == &f.rng, "listener arguments");
             check(stale.controller == none && live.controller == 1 && idle.controller == none,
                   "controller cleanup");
@@ -1018,7 +1018,7 @@ void control() {
             calls.push_back(p);
         }},
         &f.m, &cities,
-        AIControl::Listener{[&](int p, bool, Random&) {
+        GameCore::AI::Control::Manager::Listener{[&](int p, bool, GameCore::Random&) {
             check(tribe.boldness == 5 && cities.cities[0].turns_since_unit == 1, "single dispatch");
             calls.push_back(p + 10);
         }}
@@ -1051,7 +1051,7 @@ void acquisition() {
     f.c1.acquired[0] = true;
     std::vector<int> techs;
     f.knowledge.effects.dispatch = [&](auto step, int id) {
-        if (step == research::ResearchStep::player_acquired) {
+        if (step == Research::ResearchStep::player_acquired) {
             techs.push_back(id);
             f.c2.acquired[1] = true;
         }
@@ -1078,7 +1078,7 @@ void acquisition() {
 
 void free_units() {
     Fixture f;
-    FreeCitiesManager m;
+    GameCore::FreeCities::Manager m;
     auto& city = m.cities.emplace_back();
     city.alive = true;
     city.location = center;
@@ -1095,8 +1095,8 @@ void free_units() {
     m.DoTurnActivate(3, true, f.rng);
     m.DoTurnActivate(4, false, f.rng);
     check(!city.turns_since_unit && city.retaliation_tree == 12, "free city gates");
-    CityBuildQueue queue;
-    CityBuildings buildings;
+    GameCore::City::BuildQueue queue;
+    GameCore::City::Buildings buildings;
     FreeCitySite site{queue, buildings, {-1, 0, 1}};
     m.city_at = [&](PlotCoord p) {
         check(p == center, "city lookup");
@@ -1148,14 +1148,14 @@ void free_units() {
 
 void repairs() {
     Fixture f;
-    CityBuildQueue queue;
-    CityBuildings buildings;
+    GameCore::City::BuildQueue queue;
+    GameCore::City::Buildings buildings;
     buildings.entries.resize(4);
     buildings.entries[2].pillaged = true;
     FreeCitySite site{queue, buildings};
-    FreeCitiesManager m{&f.player};
+    GameCore::FreeCities::Manager m{&f.player};
     m.city_at = [&](PlotCoord) { return &site; };
-    FreeCity city;
+    GameCore::FreeCities::Instance city;
     city.alive = true;
     city.buildable_walls = {true, true, false, true};
     site.all_pillaged = {std::nullopt, PlotCoord{3,4}, PlotCoord{4,4}};
@@ -1293,7 +1293,7 @@ void tribe_turn() {
 void clan_technology() {
     Fixture f;
     auto& tribe = f.tribe();
-    Clans clans{25,10,5};
+    GameCore::Barbarian::ClansManager clans{25,10,5};
     clans.manager = &f.m;
     f.m.clans = &clans;
     auto choose = [&] { return clans.GetBestTechStealForTribe(&tribe, f.rng); };
@@ -1330,7 +1330,7 @@ void clans() {
     Fixture f;
     auto& t = f.tribe();
     auto& m = f.m;
-    Clans clans{25,10,5};
+    GameCore::Barbarian::ClansManager clans{25,10,5};
     m.clans = &clans;
     m.current_turn = 45;
     t.conversion = -1;
@@ -1441,8 +1441,8 @@ void evaluation() {
     m.plots[0].area_size = 10;
     m.InitializeCampEvaluators(std::array{1,3});
     check(m.regions.size() == 1 && m.regions[0].sites.size() == 2, "region or area above ten");
-    CampSite site;
-    check(site < CampSite{plot,0} && !(site < site), "Q8 ordering");
+    GameCore::Barbarian::CampLocationEvaluation site;
+    check(site < GameCore::Barbarian::CampLocationEvaluation{plot,0} && !(site < site), "Q8 ordering");
     m.regions[0].Execute(m);
     check(m.regions[0].complete && m.regions[0].has_location &&
           m.regions[0].sites[0].index == plot && m.regions[0].sites[1].score_q8 == 0, "stable ties");
@@ -1450,7 +1450,7 @@ void evaluation() {
     check(!m.EvaluateCampLocation(plot,site) && site.index == plot && site.score_q8 == -256,
           "visibility rejection");
     m.plots[plot].visible = false;
-    plot_yield::DistrictState district{0};
+    PlotYield::DistrictState district{0};
     f.world.plots[index(8)].district = &district;
     f.world.plots[index(8)].owner = 0;
     m.alive_majors.push_back({0,f.t1,f.c1,true,2});
@@ -1460,7 +1460,7 @@ void evaluation() {
     f.world.plots[index(3)].improvement = 0;
     check(!m.EvaluateCampLocation(plot,site), "camp distance equality rejected");
     f.world.plots[index(3)].improvement = -1;
-    m.previous_camps = {CampLocation{}, CampLocation{index(1)}, CampLocation{index(2)}};
+    m.previous_camps = {GameCore::Barbarian::CampLocation{}, GameCore::Barbarian::CampLocation{index(1)}, GameCore::Barbarian::CampLocation{index(2)}};
     check(m.GetPreviousCampDistanceFromPlot(plot) == 4, "nearest historic camp");
     for (int x : {0,9,10}) m.tribes.emplace_back().camp = {x,4};
     check(m.EvaluateCampLocation(plot,site) && site.score_q8 == (4+3+4+2)*256,
@@ -1469,7 +1469,7 @@ void evaluation() {
     m.plots[plot].area_size = 15;
     m.plots[plot].coastal_land = true;
     int water = 0;
-    f.map.IterateRing(6,4,1,[&](const Map::Plot* neighbor) {
+    f.map.IterateRing(6,4,1,[&](const GameCore::Map::IInstance::Plot* neighbor) {
         if (++water <= 4) {
             f.world.plots[neighbor->index].terrain = 1;
             m.plots[neighbor->index].lake = true;
@@ -1495,9 +1495,9 @@ void names() {
     m.improvement = 0;
     m.OnImprovementCreated(0,1,f.rng);
     check(m.num_camps == 0, "ignore other improvements");
-    Clans clans{};
+    GameCore::Barbarian::ClansManager clans{};
     auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
-    auto context = std::make_unique<test::DefinitionContext>();
+    auto context = std::make_unique<Test::DefinitionContext>();
     context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto& rows = const_cast<GameCore::Definition::BarbarianTribeCollection&>(
         GameCore::Definitions::GetBarbarianTribeDefinitions());
@@ -1516,7 +1516,7 @@ void names() {
     m.clans = nullptr;
     m.OnImprovementCreated(0,0,f.rng);
     check(m.num_camps == 1 && m.total_camps_placed == 1 && m.tribes.back().index == 2 &&
-          m.previous_camps == std::vector{CampLocation{0}} && f.created.size() == 2, "camp creates defender and scout");
+          m.previous_camps == std::vector{GameCore::Barbarian::CampLocation{0}} && f.created.size() == 2, "camp creates defender and scout");
 }
 
 void camps() {
@@ -1556,7 +1556,7 @@ void camps() {
     m.DoTurnActivate(4,true,f.rng);
     // 1/4 picks region 1, then 1/3 picks plot 2. Draw a name. The next
     // region's sole plot is at distance 2 and costs both draws despite rejection.
-    check(m.num_camps == 1 && m.previous_camps == std::vector{CampLocation{2}} &&
+    check(m.num_camps == 1 && m.previous_camps == std::vector{GameCore::Barbarian::CampLocation{2}} &&
           m.tribes[0].boldness == 7 && events == std::vector{1,2} &&
           f.rng.calls == 5 && f.rng.seed == 4182499122u,
           "weighted region, stable site, name draw, no reroll for nearby plot, immediate activation");

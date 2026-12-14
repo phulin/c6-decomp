@@ -9,10 +9,8 @@
 
 namespace {
 using namespace owner_tests;
-using cleanup_orders::ClearContamination;
-using cleanup_orders::Retrain;
-using cleanup_orders::Property;
-namespace uo = unit_operations;
+using CleanupOrders::Property;
+namespace uo = UnitOperations;
 constexpr Hash clear_hash = 0x9582ab1e, retrain_hash = 0x41df0e9f, permission = 0x457dea47;
 constexpr auto location = ops::EventType(0xb6b48d9c);
 constexpr auto visible_action = ops::EventType(0x981a9186);
@@ -21,24 +19,24 @@ constexpr auto consumed = ops::EventType(0xc1300ee7);
 constexpr PlotCoord other{1, 4};
 
 struct Game : Fixture {
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules yields{map, defs};
-    plot_yield::Player player;
-    builder::World build{cities, yields};
-    world::Fallout fallout{map};
-    visibility::Instance local;
-    cleanup_orders::World cleanup{build, fallout, local};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    PlotYield::Player player;
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    GameCore::Game::Fallout::Manager fallout{map};
+    GameCore::Map::Player::Visibility::Instance local;
+    CleanupOrders::World cleanup{build, fallout, local};
     uo::Definitions definitions{{{retrain_hash}, {clear_hash}}};
     uo::Registry registry{definitions};
     const Id index = map.GetPlotIndex(center);
     const Id next = map.GetPlotIndex(other);
     Unit& unit = *grants.InitUnit(0, warrior, center);
     ops::Context context{0, unit.id, 0, -1, 1, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::MoveServices moves{grants.State(0).movement, *this};
     ops::FormationState formation{moves.player.formations.at(*moving(unit).formation), center,
         [this](Hash id) { return unit.id == id ? &manager : nullptr; }};
-    ops::Manager manager{moving(unit), unit.operations, &cache, context, *this, &formation, &moves};
+    GameCore::Unit::Operations::Manager manager{moving(unit), unit.operations, &cache, context, *this, &formation, &moves};
 
     Game() {
         local.Initialize(nullptr, 0, 12, 9, true, false);
@@ -46,9 +44,9 @@ struct Game : Fixture {
         context.map = &map;
         context.visible_to_any_human = [](PlotCoord) { return false; };
         yields.players.slots[0] = {0, &player};
-        defs.yields = {{plot_yield::food}};
+        defs.yields = {{PlotYield::food}};
         defs.terrains = {{100}};
-        defs.terrain_changes = {{100, {plot_yield::food, 1}}};
+        defs.terrain_changes = {{100, {PlotYield::food, 1}}};
         for (auto& plot : yields.plots) plot.terrain = 0;
         unit.build_charges = 2;
         manager.unit.combat = 0;
@@ -64,16 +62,16 @@ struct Game : Fixture {
 
 void registration() {
     Game f;
-    ClearContamination clear(f.cleanup);
-    Retrain retrain;
-    check(ClearContamination::GetOperationHash() == clear_hash && Retrain::GetOperationHash() == retrain_hash &&
+    GameCore::Unit::Operations::ClearContamination clear(f.cleanup);
+    GameCore::Unit::Operations::Retrain retrain;
+    check(GameCore::Unit::Operations::ClearContamination::GetOperationHash() == clear_hash && GameCore::Unit::Operations::Retrain::GetOperationHash() == retrain_hash &&
           clear.GetHash() == clear_hash && retrain.GetHash() == retrain_hash, "constructor hashes");
-    auto handler = ClearContamination::Create(f.cleanup);
+    auto handler = GameCore::Unit::Operations::ClearContamination::Create(f.cleanup);
     check(&handler->world == &f.cleanup && handler->GetHash() == clear_hash &&
-          Retrain::Create()->GetHash() == retrain_hash, "factories");
-    check(ClearContamination::GetOperationType(f.context) == 1 && Retrain::GetOperationType(f.context) == 0,
+          GameCore::Unit::Operations::Retrain::Create()->GetHash() == retrain_hash, "factories");
+    check(GameCore::Unit::Operations::ClearContamination::GetOperationType(f.context) == 1 && GameCore::Unit::Operations::Retrain::GetOperationType(f.context) == 0,
           "definition indices");
-    const auto request = ClearContamination::MakeRequest(f.context);
+    const auto request = GameCore::Unit::Operations::ClearContamination::MakeRequest(f.context);
     check(request.runtime_id == 1 && !request.parameters && request.directive == -1 &&
           !request.flags && !request.append && !request.from_user, "plain cleanup request");
     ops::Request parsed;
@@ -81,9 +79,9 @@ void registration() {
           f.registry.MakeRequest(retrain_hash, {}, parsed) && parsed.runtime_id == 0, "registered requests");
     uo::Definitions none{{}};
     uo::Registry empty{none};
-    check(!ClearContamination::Register(empty, f.cleanup) && !Retrain::Register(empty), "absent definitions");
+    check(!GameCore::Unit::Operations::ClearContamination::Register(empty, f.cleanup) && !GameCore::Unit::Operations::Retrain::Register(empty), "absent definitions");
     empty.Bind(f.context);
-    check(ClearContamination::MakeRequest(f.context).runtime_id == -1 && Retrain::GetOperationType(f.context) == -1,
+    check(GameCore::Unit::Operations::ClearContamination::MakeRequest(f.context).runtime_id == -1 && GameCore::Unit::Operations::Retrain::GetOperationType(f.context) == -1,
           "missing handler IDs");
 }
 
@@ -135,7 +133,7 @@ void properties() {
 
 void eligibility() {
     Game f;
-    ClearContamination clear(f.cleanup);
+    GameCore::Unit::Operations::ClearContamination clear(f.cleanup);
     auto& m = f.manager;
     const auto request = clear.MakeRequest(f.context);
     check(!clear.CanStart(m, request, center, true) && !clear.CanStart(m, request, {}, false), "no fallout");
@@ -174,9 +172,9 @@ void eligibility() {
 
 void clear_tile() {
     Game f;
-    ClearContamination clear(f.cleanup);
+    GameCore::Unit::Operations::ClearContamination clear(f.cleanup);
     f.fallout.AddFallout(f.next, 3);
-    f.local.SetGroupVisibilityCount(visibility::combined, f.index, 1);
+    f.local.SetGroupVisibilityCount(Visibility::combined, f.index, 1);
     ops::StartData data;
     clear.Start(f.manager, {}, data);
     check(!data.action && !data.remove && f.manager.unit.CanMove() && f.unit.build_charges == 2 &&
@@ -191,7 +189,7 @@ void clear_tile() {
         f.trace += "signal ";
     };
     f.fallout.report_change = [&](PlotCoord, Id, bool) { f.trace += "report "; };
-    f.cleanup.cleared = [&](Unit& unit, const Map::Plot& plot, Id owner) {
+    f.cleanup.cleared = [&](Unit& unit, const GameCore::Map::IInstance::Plot& plot, Id owner) {
         check(&unit == &f.unit && plot.index == f.index && owner == 0 && f.unit.build_charges == 2 &&
               f.manager.unit.CanMove() && f.events.size() == 3, "visible signal before charge debit");
         f.trace += "cleared ";
@@ -217,7 +215,7 @@ void last_charge() {
         const auto before = f.manager.unit.remaining_q8;
         f.cleanup.cleared = [](auto&, auto&, Id) { throw std::runtime_error("hidden cleanup signal"); };
         ops::StartData data;
-        ClearContamination(f.cleanup).Start(f.manager, {}, data);
+        GameCore::Unit::Operations::ClearContamination(f.cleanup).Start(f.manager, {}, data);
         std::vector<ops::Event> expected{{ops::EventType::started, clear_hash, 0}, {charges, 0, 0, 1}};
         if (!combat) expected.push_back({consumed, 0, 0});
         check(data.action && !data.remove && f.events == expected && f.unit.build_charges == 0 &&
@@ -251,25 +249,25 @@ void work() {
     f.build.definitions.resize(1);
     f.build.definitions[0].removable = true;
     f.cities.plots.at(f.index).improvement_owner = 0;
-    builder::BuildImprovement improve(f.build);
-    builder::RemoveImprovement remove(f.build);
+    GameCore::Unit::Operations::XP2::BuildImprovement improve(f.build);
+    GameCore::Unit::Operations::XP2::RemoveImprovement remove(f.build);
     WorkerPlot plots[2]{{.location = other}, {.location = center}};
     WorkerYield yields[]{{0}};
     WorkerInputs workers{{0, 77}, plots, yields};
     workers.yield_rules = &f.yields;
     rules.RefreshWorker(plots[1]);
     check(!improve.CanStart(f.manager, {}, center, true) && !remove.CanStart(f.manager, {}, center, false) &&
-          !CityCitizens::CanWork(1, workers), "live fallout overrides clean snapshots");
+          !GameCore::City::Citizens::CanWork(1, workers), "live fallout overrides clean snapshots");
     f.build.tiles.at(f.index).fallout = true;
     auto& helper = *f.grants.InitUnit(0, warrior, other);
     auto context = f.context;
     context.unit_id = helper.id;
-    ops::Manager second{f.moving(helper), helper.operations, nullptr, context, f};
+    GameCore::Unit::Operations::Manager second{f.moving(helper), helper.operations, nullptr, context, f};
     ops::StartData data;
-    ClearContamination(rules).Start(f.manager, {}, data);
+    GameCore::Unit::Operations::ClearContamination(rules).Start(f.manager, {}, data);
     rules.RefreshWorker(plots[1]);
     check(improve.CanStart(second, {}, center, true) && remove.CanStart(second, {}, center, false) &&
-          CityCitizens::CanWork(1, workers), "cleanup restores access despite stale contaminated snapshot");
+          GameCore::City::Citizens::CanWork(1, workers), "cleanup restores access despite stale contaminated snapshot");
     f.fallout.AddFallout(f.index, 1);
     check(!f.build.CanWorkFallout(-1, f.index), "later contamination");
     f.fallout.UpdateFallout();
@@ -278,21 +276,20 @@ void work() {
 }
 
 void requirement() {
-    using cleanup_orders::PlotHasFallout;
-    namespace req = requirements;
+    namespace req = Requirements;
     Game f;
-    PlotHasFallout::Moved moved;
+    GameEffects::Requirements::PlotHasFallout::Moved moved;
     const auto context = std::make_shared<req::ModifierObject>(1);
     const auto subject = std::make_shared<req::ModifierObject>(2);
-    const req::Parameters parameters{std::make_shared<req::Definition>(), context, subject};
-    const Map::Plot* current = nullptr;
-    const world::Fallout* game = nullptr;
+    const req::Parameters parameters{std::make_shared<GameEffects::SimpleRequirementDefinition>(), context, subject};
+    const GameCore::Map::IInstance::Plot* current = nullptr;
+    const GameCore::Game::Fallout::Manager* game = nullptr;
     unsigned tests = 0;
     std::string subscriptions;
-    std::vector<req::State> states;
+    std::vector<GameEffects::RequirementState> states;
     {
-        PlotHasFallout leaf;
-        c6::test::CheckFreshRequirement(leaf);
+        GameEffects::Requirements::PlotHasFallout leaf;
+        Simulation::Test::CheckFreshRequirement(leaf);
         leaf.plot = [&](const req::Object& object) {
             check(object == subject, "read plot from subject");
             return current;
@@ -303,27 +300,27 @@ void requirement() {
             return game;
         };
         leaf.unit = [&](const req::Object&) { return init::Occupant{0, f.unit.id}; };
-        leaf.subscribe_changed = [&](PlotHasFallout::Changed callback) {
+        leaf.subscribe_changed = [&](GameEffects::Requirements::PlotHasFallout::Changed callback) {
             subscriptions += "+c";
             f.fallout.signal = callback;
             return [&] { subscriptions += "-c"; f.fallout.signal = {}; };
         };
-        leaf.subscribe_moved = [&](PlotHasFallout::Moved callback) {
+        leaf.subscribe_moved = [&](GameEffects::Requirements::PlotHasFallout::Moved callback) {
             subscriptions += "+m";
             moved = callback;
             return [&] { subscriptions += "-m"; moved = {}; };
         };
         {
-            PlotHasFallout direct;
+            GameEffects::Requirements::PlotHasFallout direct;
             direct.subscribe_changed = leaf.subscribe_changed;
             direct.subscribe_moved = leaf.subscribe_moved;
             check(direct.OnInitialize(parameters) && subscriptions == "+c+m", "subscribe in order");
         }
-        check(leaf.Initialize(parameters) && !leaf.IsMet() && leaf.Test() == req::NotMet && !tests,
+        check(leaf.Initialize(parameters) && !leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::NotMet && !tests,
               "missing plot skips context");
         leaf.GetOnStateChanged().Subscribe([&](auto*, auto, auto after) { states.push_back(after); });
         current = f.map.GetPlot(center);
-        check(leaf.Test() == req::NotMet, "missing game");
+        check(leaf.Test() == GameEffects::RequirementState::NotMet, "missing game");
         game = &f.fallout;
         tests = 0;
         leaf.OnFalloutChanged(other, 8, 0);
@@ -331,9 +328,9 @@ void requirement() {
         leaf.OnFalloutChanged(center, 12, 0);
         check(tests == 1 && !leaf.IsMet(), "change rechecks live state regardless of supplied timer");
         f.fallout.AddFallout(f.index, 5);
-        check(leaf.IsMet() && leaf.Test() == req::Met, "active fallout");
+        check(leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::Met, "active fallout");
         ops::StartData data;
-        ClearContamination(f.cleanup).Start(f.manager, {}, data);
+        GameCore::Unit::Operations::ClearContamination(f.cleanup).Start(f.manager, {}, data);
         check(!leaf.IsMet(), "manual cleanup invalidates requirement");
         f.fallout.AddFallout(f.next, 1);
         current = f.map.GetPlot(other);
@@ -346,7 +343,7 @@ void requirement() {
         moved(f.unit, other, center);
         check(tests == 4, "movement subscription");
         f.fallout.UpdateFallout();
-        check(!leaf.IsMet() && states == std::vector<req::State>{req::Met, req::NotMet, req::Met, req::NotMet},
+        check(!leaf.IsMet() && states == std::vector<GameEffects::RequirementState>{GameEffects::RequirementState::Met, GameEffects::RequirementState::NotMet, GameEffects::RequirementState::Met, GameEffects::RequirementState::NotMet},
               "expiry and unchanged state notifications");
     }
     check(!f.fallout.signal && !moved && subscriptions == "+c+m-c-m+c+m-c-m", "release both signal handles");
@@ -355,7 +352,7 @@ void requirement() {
 
 void disabled_retrain() {
     Game f;
-    Retrain handler;
+    GameCore::Unit::Operations::Retrain handler;
     auto& m = f.manager;
     ops::Request request;
     check(f.registry.MakeRequest(retrain_hash, {}, request), "construct Retrain request");

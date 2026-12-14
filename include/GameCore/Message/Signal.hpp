@@ -4,9 +4,9 @@
 
 namespace GameCore::Message {
 
-template<class Signature, class Collector = c6::initialization::NotifyAll>
-class Signal : public c6::initialization::ProtoSignal<Signature, Collector> {
-    using Base = c6::initialization::ProtoSignal<Signature, Collector>;
+template<class Signature, class Collector = Simulation::Initialization::NotifyAll>
+class Signal : public Simulation::Initialization::ProtoSignal<Signature, Collector> {
+    using Base = Simulation::Initialization::ProtoSignal<Signature, Collector>;
 
 public:
     using CallbackFunction = typename Base::Callback;

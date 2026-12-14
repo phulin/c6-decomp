@@ -9,32 +9,36 @@
 #include <string>
 #include <vector>
 
-namespace c6 { class Random; }
+namespace GameCore { class Random; }
 
-namespace c6::diplomacy {
+namespace Simulation::Diplomacy {
 
 using Int = std::int32_t;
 using Id = std::uint32_t;
-struct PlayerDiplomacy;
+}
+
+namespace GameCore::Player {
+
+struct Diplomacy;
 
 struct DiplomaticModifierTracker {
     // Raw signed Q8 values. The active and inactive intervals share one counter.
     bool active = false;
-    Int value = 0, elapsed = 0;
+    Simulation::Diplomacy::Int value = 0, elapsed = 0;
     std::string name = "Unknown";
-    Int visibility = -1;
-    Int initial = 0, maximum = 0, increment = 0, increment_turns = 0, reduction = 0, reduction_turns = 0;
+    Simulation::Diplomacy::Int visibility = -1;
+    Simulation::Diplomacy::Int initial = 0, maximum = 0, increment = 0, increment_turns = 0, reduction = 0, reduction_turns = 0;
 
     DiplomaticModifierTracker();
     DiplomaticModifierTracker(const DiplomaticModifierTracker&);
     DiplomaticModifierTracker& operator=(const DiplomaticModifierTracker&) = default;
-    bool Initialize(Int start, Int limit, Int step, Int interval, Int decay_interval,
-                    Int decay, const std::string& label, Int access);
+    bool Initialize(Simulation::Diplomacy::Int start, Simulation::Diplomacy::Int limit, Simulation::Diplomacy::Int step, Simulation::Diplomacy::Int interval, Simulation::Diplomacy::Int decay_interval,
+                    Simulation::Diplomacy::Int decay, const std::string& label, Simulation::Diplomacy::Int access);
     void Activate();
     void Deactivate();
     void Update();
-    [[nodiscard]] Int Value() const;
-    [[nodiscard]] Int Visibility() const;
+    [[nodiscard]] Simulation::Diplomacy::Int Value() const;
+    [[nodiscard]] Simulation::Diplomacy::Int Visibility() const;
     [[nodiscard]] bool IsActive() const;
     [[nodiscard]] const std::string& GetName() const;
 
@@ -47,62 +51,62 @@ public:
 };
 
 struct DiplomacyBlackboard {
-    using Trackers = std::map<Id, DiplomaticModifierTracker>;
+    using Trackers = std::map<Simulation::Diplomacy::Id, DiplomaticModifierTracker>;
     template<class T> using Slots = std::array<T, 64>;
     template<class T> using Records = std::map<std::int64_t, Slots<T>>;
 
     DiplomacyBlackboard();
-    void Initialize(PlayerDiplomacy& owner, Random& gameplay, bool flag0, bool flag1);
+    void Initialize(Diplomacy& owner, GameCore::Random& gameplay, bool flag0, bool flag1);
     void Uninitialize();
-    [[nodiscard]] const PlayerDiplomacy& GetPlayer() const;
-    void Activate(Int other, Id modifier, Int start, Int limit, Int step, Int interval,
-                  Int decay_interval, Int decay, const std::string& label, Int access);
-    void Deactivate(Int other, Id modifier);
+    [[nodiscard]] const Diplomacy& GetPlayer() const;
+    void Activate(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Int start, Simulation::Diplomacy::Int limit, Simulation::Diplomacy::Int step, Simulation::Diplomacy::Int interval,
+                  Simulation::Diplomacy::Int decay_interval, Simulation::Diplomacy::Int decay, const std::string& label, Simulation::Diplomacy::Int access);
+    void Deactivate(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id modifier);
     void Update();
-    [[nodiscard]] const Trackers& GetAllDiplomaticModifiersFrom(Int other) const;
-    [[nodiscard]] Int GetDiplomaticModifier(Int other, Int visibility) const;
-    [[nodiscard]] Int GetDiplomaticModifierFrom(Int other, Int visibility, Id modifier) const;
+    [[nodiscard]] const Trackers& GetAllDiplomaticModifiersFrom(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetDiplomaticModifier(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int visibility) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetDiplomaticModifierFrom(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int visibility, Simulation::Diplomacy::Id modifier) const;
 
-    [[nodiscard]] std::int64_t GetId(Id modifier, Id key) const;
-    Int& GetFixed(Id modifier, Id key, Int other);
-    const Int& GetFixed(Id modifier, Id key, Int other) const;
-    void SetFixed(Id modifier, Id key, Int other, Int value);
-    Id& GetUnsigned(Id modifier, Id key, Int other);
-    const Id& GetUnsigned(Id modifier, Id key, Int other) const;
-    void SetUnsigned(Id modifier, Id key, Int other, Id value);
-    bool& GetBool(Id modifier, Id key, Int other);
-    const bool& GetBool(Id modifier, Id key, Int other) const;
-    void SetBool(Id modifier, Id key, Int other, bool value);
+    [[nodiscard]] std::int64_t GetId(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key) const;
+    Simulation::Diplomacy::Int& GetFixed(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other);
+    const Simulation::Diplomacy::Int& GetFixed(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other) const;
+    void SetFixed(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int value);
+    Simulation::Diplomacy::Id& GetUnsigned(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other);
+    const Simulation::Diplomacy::Id& GetUnsigned(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other) const;
+    void SetUnsigned(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other, Simulation::Diplomacy::Id value);
+    bool& GetBool(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other);
+    const bool& GetBool(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other) const;
+    void SetBool(Simulation::Diplomacy::Id modifier, Simulation::Diplomacy::Id key, Simulation::Diplomacy::Int other, bool value);
 
-    [[nodiscard]] Int GetFirstImpression(Int other) const;
-    [[nodiscard]] Int GetOneSidedTradeValueTo(Int other) const;
-    void ChangeOneSidedTradeValueTo(Int other, Int amount, Int max_modifier);
-    [[nodiscard]] Int GetBrokenPromiseTurn(Int other) const;
-    [[nodiscard]] Int GetBrokenPromisesOn(Int other) const;
-    [[nodiscard]] Int GetBrokenPledgesOn(Int other) const;
-    [[nodiscard]] Int GetKeptPromisesOn(Int other) const;
-    [[nodiscard]] Int GetKeptPledgesOn(Int other) const;
-    [[nodiscard]] Int GetNoPromisesOn(Int other) const;
-    [[nodiscard]] Int GetNoPledgesOn(Int other) const;
-    void ResetBrokenPromisesOn(Int other);
-    void ResetBrokenPledgesOn(Int other);
-    void ChangeBrokenPromisesOn(Int other, Int delta, Int turn);
-    void ChangeBrokenPledgesOn(Int other, Int delta);
-    void ChangeKeptPromisesOn(Int other, Int delta);
-    void ChangeKeptPledgesOn(Int other, Int delta);
-    void ChangeNoPromisesOn(Int other, Int amount);
-    void ChangeNoPledgesOn(Int other, Int amount);
+    [[nodiscard]] Simulation::Diplomacy::Int GetFirstImpression(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetOneSidedTradeValueTo(Simulation::Diplomacy::Int other) const;
+    void ChangeOneSidedTradeValueTo(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int amount, Simulation::Diplomacy::Int max_modifier);
+    [[nodiscard]] Simulation::Diplomacy::Int GetBrokenPromiseTurn(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetBrokenPromisesOn(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetBrokenPledgesOn(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetKeptPromisesOn(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetKeptPledgesOn(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNoPromisesOn(Simulation::Diplomacy::Int other) const;
+    [[nodiscard]] Simulation::Diplomacy::Int GetNoPledgesOn(Simulation::Diplomacy::Int other) const;
+    void ResetBrokenPromisesOn(Simulation::Diplomacy::Int other);
+    void ResetBrokenPledgesOn(Simulation::Diplomacy::Int other);
+    void ChangeBrokenPromisesOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta, Simulation::Diplomacy::Int turn);
+    void ChangeBrokenPledgesOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta);
+    void ChangeKeptPromisesOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta);
+    void ChangeKeptPledgesOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int delta);
+    void ChangeNoPromisesOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int amount);
+    void ChangeNoPledgesOn(Simulation::Diplomacy::Int other, Simulation::Diplomacy::Int amount);
 
-    PlayerDiplomacy* player = nullptr;
-    Records<Int> fixed{};
-    Records<Id> numbers{};
+    Diplomacy* player = nullptr;
+    Records<Simulation::Diplomacy::Int> fixed{};
+    Records<Simulation::Diplomacy::Id> numbers{};
     Records<bool> flags{};
     std::vector<Trackers> trackers{};
     // Three serialized scalars, in stream order. Their uses are unresolved.
-    Int parameter = -1, parameter_q8 = 0, scale_q8 = 256;
-    Slots<Int> broken_promises{}, broken_promise_count{}, broken_pledge_count{};
-    Slots<Int> kept_promises{}, kept_pledges{}, no_promises{}, no_pledges{};
-    Slots<Int> first_impressions{}, one_sided_trade{};
+    Simulation::Diplomacy::Int parameter = -1, parameter_q8 = 0, scale_q8 = 256;
+    Slots<Simulation::Diplomacy::Int> broken_promises{}, broken_promise_count{}, broken_pledge_count{};
+    Slots<Simulation::Diplomacy::Int> kept_promises{}, kept_pledges{}, no_promises{}, no_pledges{};
+    Slots<Simulation::Diplomacy::Int> first_impressions{}, one_sided_trade{};
 
 public:
     // XP2 declaration 0x2ac9b00
@@ -120,4 +124,4 @@ public:
     void LogModifierUpdate(GameCore::PlayerTypes ePlayer, GameCore::PlayerTypes eOpponent, String::Basic name, GameCore::FixedPoint newValue);
 };
 
-} // namespace c6::diplomacy
+} // namespace GameCore::Player

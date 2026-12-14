@@ -9,9 +9,9 @@
 namespace GameCore::Lua {
 
 namespace {
-c6::NotificationTarget componentArgument(lua_State* L) {
+GameCore::Player::ComponentID componentArgument(lua_State* L) {
     const int count = lua_gettop(L);
-    c6::NotificationTarget key{};
+    GameCore::Player::ComponentID key{};
     if (count > 0 && !::Lua::Details::Get(L, &key, 1) && count == 2) {
         key.SetPlayer(int(lua_tointeger(L, 1)));
         key.SetID(unsigned(lua_tointeger(L, 2)));
@@ -53,7 +53,7 @@ void ICityManager::RegisterMembers(lua_State* L) {
 int32_t ICityManager::lGetCity(lua_State* L) {
     const auto key = componentArgument(L);
     if (!key.IsValid()) return 0;
-    auto* result = c6::growth_effects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
+    auto* result = Simulation::GrowthEffects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
     if (!result) return 0;
     ICity::Push(L, result);
     return 1;
@@ -61,9 +61,9 @@ int32_t ICityManager::lGetCity(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca5a00
 int32_t ICityManager::lGetCityAt(lua_State* L) {
-    auto location = c6::PlotCoord::Default();
+    auto location = Simulation::PlotCoord::Default();
     if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
-    auto* result = c6::map::CityManager{ScriptMapBindings::Get(L).map.world}.EditCityAt(location);
+    auto* result = GameCore::City::CManager{ScriptMapBindings::Get(L).map.world}.EditCityAt(location);
     if (!result) return 0;
     ICity::Push(L, result);
     return 1;
@@ -240,7 +240,7 @@ int32_t ICityManager::lGetDistrict(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca5d10
 int32_t ICityManager::lGetDistrictAt(lua_State* L) {
-    auto location = c6::PlotCoord::Default();
+    auto location = Simulation::PlotCoord::Default();
     if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
     auto* districts = ScriptMapBindings::Get(L).districts;
     if (!districts) return luaL_error(L, "Missing district manager.");

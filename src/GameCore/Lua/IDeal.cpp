@@ -32,7 +32,7 @@ int pushDealItem(lua_State* L, Diplomacy::Deal::Item::Instance* item) {
 }
 
 template<class Match>
-int pushDealItems(lua_State* L, const c6::deals::Items& items, Match matches) {
+int pushDealItems(lua_State* L, const Simulation::Deals::Items& items, Match matches) {
     int count = 0;
     for (const auto& item : items)
         if (matches(*item)) ++count;

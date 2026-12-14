@@ -12,27 +12,26 @@ void check(bool ok) {
 }
 
 void timer() {
-    using c6::Stopwatch;
     std::vector<double> log;
     double now = 3.0;
-    Stopwatch::Timer clock{[&] { return now; },
-        [&](const Stopwatch& watch, const char* text, double interval) {
+    GameCore::Stopwatch::Timer clock{[&] { return now; },
+        [&](const GameCore::Stopwatch& watch, const char* text, double interval) {
             check(watch.data0 == 12 && std::string_view(text) == "second");
             log.push_back(interval);
         }};
-    Stopwatch::SetGlobalDisabled(true);
-    check(!Stopwatch::GetGlobalEnabled());
+    GameCore::Stopwatch::SetGlobalDisabled(true);
+    check(!GameCore::Stopwatch::GetGlobalEnabled());
     {
-        Stopwatch outer(clock, "first", 7, L"timer", 5, false, true);
+        GameCore::Stopwatch outer(clock, "first", 7, L"timer", 5, false, true);
         check(!outer.started && outer.nesting == 0 && outer.send_event && outer.flags == 5 &&
               outer.threshold == -1 && outer.GetDeltaInSeconds() == 0);
-        Stopwatch::SetGlobalEnabled(true);
-        check(!Stopwatch::GetGlobalDisabled());
+        GameCore::Stopwatch::SetGlobalEnabled(true);
+        check(!GameCore::Stopwatch::GetGlobalDisabled());
         outer.End();
         outer.Start();
         outer.SetMessage("second");
         outer.SetData0(12);
-        Stopwatch inner(clock, nullptr, 0, nullptr, 0, true, false);
+        GameCore::Stopwatch inner(clock, nullptr, 0, nullptr, 0, true, false);
         check(inner.nesting == 1 && !inner.started && !inner.send_event);
         now = 4.25;
         outer.End();
@@ -40,21 +39,21 @@ void timer() {
         now = 5;
     }
     check(log == std::vector<double>{1.25, 2.0});
-    Stopwatch last(clock, nullptr, 0, nullptr, 0, true, false);
+    GameCore::Stopwatch last(clock, nullptr, 0, nullptr, 0, true, false);
     check(last.nesting == 0);
 }
 
 void database() {
     int order = 0;
-    c6::DatabaseLogger::Logging logging{
+    GameCore::DatabaseLogger::Logging logging{
         [&](auto hash, auto file, int flags, bool option) {
             check(order++ == 0 && hash == 219963701 && std::wstring_view(file) == L"Database.log" &&
                   flags == 5 && !option);
         },
         [&](auto hash, bool enabled) { check(order++ == 1 && hash == 219963701 && enabled); }};
-    c6::DatabaseLogger logger(logging, "rules");
+    GameCore::DatabaseLogger logger(logging, "rules");
     check(order == 2 && std::string_view(logger.context) == "rules");
-    using Writer = c6::modifiers::DatabaseWriter;
+    using Writer = GameEffects::DatabaseWriter;
     Writer empty(nullptr);
     check(!empty.db && !empty.types && !empty.effects && !empty.arguments);
     std::vector<std::string> sql;

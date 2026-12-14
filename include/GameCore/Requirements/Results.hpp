@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-namespace c6::requirements {
+namespace GameCore::Requirements {
 
 struct Results {
     // Linux XP2 RVA 0x1fe2a10
@@ -33,4 +33,4 @@ struct Results {
     bool needs_suzerain_territory = false, needs_experience_eligible_unit = false;
 };
 
-} // namespace c6::requirements
+} // namespace GameCore::Requirements

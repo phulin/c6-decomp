@@ -4,9 +4,9 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Resources.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 
-const PlayerResources* ResourceRequirement::Stock(const PlayerView* p) const {
+const GameCore::Player::Resources* ResourceRequirement::Stock(const PlayerView* p) const {
     if (!p) return nullptr;
     const auto it = resources_.stock.find(p->player.id);
     return it == resources_.stock.end() ? nullptr : it->second;
@@ -17,22 +17,26 @@ bool ResourceTypeRequirement::Matches(const PlayerView* player, Int resource) co
     return player && owner && &owner->player == &player->player && resource == type_;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x23811d0
-bool PlayerHasDesiredLuxury::OnInitialize(const Parameters&) {
+bool PlayerHasDesiredLuxury::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = resources_.constructed.Subscribe(
         // Linux XP2 RVA 0x2401bd0
-        [this](const plot_yield::Plot* p) { OnLuxuriesChanged(p); });
+        [this](const Simulation::PlotYield::Plot* p) { OnLuxuriesChanged(p); });
     handles_[1] = resources_.destroyed.Subscribe(
         // Linux XP2 RVA 0x2401cb0
-        [this](const plot_yield::Plot* p) { OnLuxuriesChanged(p); });
+        [this](const Simulation::PlotYield::Plot* p) { OnLuxuriesChanged(p); });
     // Linux XP2 RVA 0x2401d90
-    auto changed = [this](const plot_yield::Plot* p) { OnLuxuriesChanged(p); };
+    auto changed = [this](const Simulation::PlotYield::Plot* p) { OnLuxuriesChanged(p); };
     handles_[2] = resources_.pillaged.Subscribe(changed);
     handles_[3] = resources_.repaired.Subscribe(changed);
     handles_[4] = resources_.conquered.Subscribe(
         // Linux XP2 RVA 0x2401e70
-        [this](Int, const found_city::Record* city) {
+        [this](Int, const GameCore::City::Instance* city) {
             const auto& rules = resources_.plots;
             const auto* p = city ? rules.map.GetPlot(city->identity.location) : nullptr;
             OnLuxuriesChanged(p ? &rules.plots.at(p->index) : nullptr);
@@ -48,23 +52,23 @@ bool PlayerHasDesiredLuxury::OnInitialize(const Parameters&) {
 }
 
 // Linux XP2 RVA 0x23817d0
-State PlayerHasDesiredLuxury::Test() {
+GameEffects::RequirementState PlayerHasDesiredLuxury::Test() {
     const auto* context = Stock(ResolvePlayer(GetContext()));
     const auto* subject = Stock(ResolvePlayer(GetSubject()));
-    if (!context || !subject) return NotMet;
+    if (!context || !subject) return GameEffects::RequirementState::NotMet;
     constexpr std::uint32_t luxury = 0xa9f06a65;
     const auto& definitions = resources_.plots.defs.resources;
     for (std::size_t i = 0; i < definitions.size(); ++i) {
-        if (GrowthPlots::GetResourceClassTypeHash(definitions[i]) != luxury) continue;
+        if (Simulation::GrowthPlots::GetResourceClassTypeHash(definitions[i]) != luxury) continue;
         const Int id = static_cast<Int>(i);
         if (context->GetAvailableResourceAmount(id, true) == 0 &&
-            subject->GetAvailableResourceAmount(id, true) > 0) return Met;
+            subject->GetAvailableResourceAmount(id, true) > 0) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23818f0
-void PlayerHasDesiredLuxury::OnLuxuriesChanged(const plot_yield::Plot* plot) {
+void PlayerHasDesiredLuxury::OnLuxuriesChanged(const Simulation::PlotYield::Plot* plot) {
     const auto* a = ResolvePlayer(GetContext());
     const auto* b = ResolvePlayer(GetSubject());
     if (a && b && plot && (plot->owner == a->player.id || plot->owner == b->player.id)) Invalidate();
@@ -79,76 +83,72 @@ void PlayerHasDesiredLuxury::OnTradeDealChanged(Int first, Int second) {
 }
 
 // Linux XP2 RVA 0x2384ef0
-bool PlayerHasResourceVisibility::OnInitialize(const Parameters&) {
+bool PlayerHasResourceVisibility::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = resources_.visibility.Subscribe(
         // Linux XP2 RVA 0x2403a30
-        [this](const PlayerView* p, Int type) { OnPlayerResourceVisibilityChanged(p, type); });
+        [this](const Simulation::Requirements::PlayerView* p, Int type) { OnPlayerResourceVisibilityChanged(p, type); });
     return true;
 }
 
 // Linux XP2 RVA 0x2385080
-State PlayerHasResourceVisibility::Test() {
+GameEffects::RequirementState PlayerHasResourceVisibility::Test() {
     const auto* owner = ResolvePlayer(GetContext());
     const auto& rules = resources_.plots;
     const auto* p = owner ? rules.players.GetValidPlayer(owner->player.id) : nullptr;
-    return p && rules.IsResourceVisible(*p, type_) ? Met : NotMet;
+    return p && rules.IsResourceVisible(*p, type_) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23850d0
-void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(const PlayerView* p, Int type) {
+void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(const Simulation::Requirements::PlayerView* p, Int type) {
     if (Matches(p, type)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23be420
-bool PlayerHasResourceOwned::OnInitialize(const Parameters&) {
+bool PlayerHasResourceOwned::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = resources_.resources.Subscribe(
         // Linux XP2 RVA 0x2414860
-        [this](const PlayerView* p, Int type, ResourceOwnership, Int) { OnPlayerResourcesChanged(p, type); });
+        [this](const Simulation::Requirements::PlayerView* p, Int type, Simulation::ResourceOwnership, Int) { OnPlayerResourcesChanged(p, type); });
     return true;
 }
 
 // Linux XP2 RVA 0x23be5b0
-State PlayerHasResourceOwned::Test() {
+GameEffects::RequirementState PlayerHasResourceOwned::Test() {
     const auto* stock = Stock(ResolvePlayer(GetContext()));
-    return stock && stock->HasResource(type_, ResourceOwnership::Owned) ? Met : NotMet;
+    return stock && stock->HasResource(type_, Simulation::ResourceOwnership::Owned) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23be600
-void PlayerHasResourceOwned::OnPlayerResourcesChanged(const PlayerView* player, Int type) {
+void PlayerHasResourceOwned::OnPlayerResourcesChanged(const Simulation::Requirements::PlayerView* player, Int type) {
     if (Matches(player, type)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23f30b0
-bool PlayerHasResourceImproved::OnInitialize(const Parameters&) {
+bool PlayerHasResourceImproved::OnInitialize(const Simulation::Requirements::Parameters&) {
     Disconnect();
     handles_[0] = resources_.resources.Subscribe(
         // Linux XP2 RVA 0x241a6e0
-        [this](const PlayerView* p, Int type, ResourceOwnership, Int) { OnPlayerResourcesChanged(p, type); });
+        [this](const Simulation::Requirements::PlayerView* p, Int type, Simulation::ResourceOwnership, Int) { OnPlayerResourcesChanged(p, type); });
     return true;
 }
 
 // Linux XP2 RVA 0x23f3240
-State PlayerHasResourceImproved::Test() {
+GameEffects::RequirementState PlayerHasResourceImproved::Test() {
     const auto* p = ResolvePlayer(GetContext());
-    if (!p) return NotMet;
+    if (!p) return GameEffects::RequirementState::NotMet;
     const auto cities = resources_.cities.find(p->player.id);
     if (cities != resources_.cities.end()) {
         for (const auto& area : cities->second)
-            if (area.CountLocalResourceTypes(type_, true) > 0) return Met;
+            if (area.CountLocalResourceTypes(type_, true) > 0) return GameEffects::RequirementState::Met;
     }
-    return NotMet;
+    return GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23f3330
-void PlayerHasResourceImproved::OnPlayerResourcesChanged(const PlayerView* p, Int type) {
+void PlayerHasResourceImproved::OnPlayerResourcesChanged(const Simulation::Requirements::PlayerView* p, Int type) {
     if (Matches(p, type)) Invalidate();
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23811b0
 const char* PlayerHasDesiredLuxury::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_DESIRED_LUXURY"; }
@@ -156,19 +156,11 @@ const char* PlayerHasDesiredLuxury::GetTypeName() { return "REQUIREMENT_PLAYER_H
 // Linux XP2 RVA 0x23811c0
 void PlayerHasDesiredLuxury::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23f3090
 const char* PlayerHasResourceImproved::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_RESOURCE_IMPROVED"; }
 
 // Linux XP2 RVA 0x23f30a0
 void PlayerHasResourceImproved::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23be400
 const char* PlayerHasResourceOwned::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_RESOURCE_OWNED"; }
@@ -176,14 +168,10 @@ const char* PlayerHasResourceOwned::GetTypeName() { return "REQUIREMENT_PLAYER_H
 // Linux XP2 RVA 0x23be410
 void PlayerHasResourceOwned::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2384ed0
 const char* PlayerHasResourceVisibility::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_RESOURCE_VISIBILITY"; }
 
 // Linux XP2 RVA 0x2384ee0
 void PlayerHasResourceVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

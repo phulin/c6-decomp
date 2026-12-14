@@ -73,7 +73,7 @@ std::vector<int> & GrandStrategic::EditFavoredProjects() {
 }
 
 // XP2 pending 0x210f2a0
-std::vector<c6::FixedPointT<8>> & GrandStrategic::GetPseudoyieldPriorityBoosts() {
+std::vector<FixedPointT<8>> & GrandStrategic::GetPseudoyieldPriorityBoosts() {
     /* XP2 assembly
     0x210f2a0: add    rdi,0x430
     0x210f2a7: jmp    1ee8fa0 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::PseudoYield>, &GameCore::Definitions::GetPseudoYieldDefinitions, void>::edit()@plt>
@@ -82,7 +82,7 @@ std::vector<c6::FixedPointT<8>> & GrandStrategic::GetPseudoyieldPriorityBoosts()
 }
 
 // XP2 pending 0x2110130
-std::vector<c6::FixedPointT<8>> & GrandStrategic::GetYieldPriorityBoosts() {
+std::vector<FixedPointT<8>> & GrandStrategic::GetYieldPriorityBoosts() {
     /* XP2 assembly
     0x2110130: lea    rax,[rdi+0x490]
     0x2110137: ret
@@ -91,7 +91,7 @@ std::vector<c6::FixedPointT<8>> & GrandStrategic::GetYieldPriorityBoosts() {
 }
 
 // XP2 pending 0x2110eb0
-std::vector<c6::FixedPointT<8>> & GrandStrategic::GetYieldSensitivities() {
+std::vector<FixedPointT<8>> & GrandStrategic::GetYieldSensitivities() {
     /* XP2 assembly
     0x2110eb0: add    rdi,0x470
     0x2110eb7: jmp    1ea0160 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::edit()@plt>

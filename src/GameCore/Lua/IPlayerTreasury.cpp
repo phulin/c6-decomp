@@ -6,7 +6,7 @@
 namespace GameCore::Lua {
 
 namespace {
-const c6::TreasuryInputs& treasuryInputs(lua_State* L, Player::Treasury* treasury) {
+const Simulation::TreasuryInputs& treasuryInputs(lua_State* L, Player::Treasury* treasury) {
     const auto* player = ScriptMapBindings::Get(L).map.world.game.GetPlayer(treasury->GetPlayer());
     auto* active = player ? player->active_upkeep() : nullptr;
     if (!active || &active->treasury != treasury) luaL_error(L, "Player has no treasury inputs.");
@@ -39,28 +39,28 @@ int32_t IPlayerTreasury::lChangeGoldBalanceByPercentage(lua_State* L) {
 int32_t IPlayerTreasury::lGetGoldYield(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
     const auto& inputs = treasuryInputs(L, treasury);
-    Args::pushValue(L, c6::FixedPointT<8>{treasury->GetGoldYield(inputs)});
+    Args::pushValue(L, FixedPointT<8>{treasury->GetGoldYield(inputs)});
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdddb0
 int32_t IPlayerTreasury::lGetGoldBalance(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
-    Args::pushValue(L, c6::FixedPointT<8>{treasury->GetGoldBalance()});
+    Args::pushValue(L, FixedPointT<8>{treasury->GetGoldBalance()});
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdddc0
 int32_t IPlayerTreasury::lSetGoldBalance(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
-    treasury->SetGoldBalance(Args::toValue<c6::FixedPointT<8>>(L, 2).raw);
+    treasury->SetGoldBalance(Args::toValue<FixedPointT<8>>(L, 2).raw);
     return 0;
 }
 
 // Linux XP2 RVA 0x2cdddd0
 int32_t IPlayerTreasury::lChangeGoldBalance(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
-    treasury->ChangeGoldBalance(Args::toValue<c6::FixedPointT<8>>(L, 2).raw);
+    treasury->ChangeGoldBalance(Args::toValue<FixedPointT<8>>(L, 2).raw);
     return 0;
 }
 
@@ -68,7 +68,7 @@ int32_t IPlayerTreasury::lChangeGoldBalance(lua_State* L) {
 int32_t IPlayerTreasury::lGetTotalMaintenance(lua_State* L) {
     auto* treasury = GetInstance(L, 1);
     const auto& inputs = treasuryInputs(L, treasury);
-    Args::pushValue(L, c6::FixedPointT<8>{treasury->GetTotalMaintenance(inputs)});
+    Args::pushValue(L, FixedPointT<8>{treasury->GetTotalMaintenance(inputs)});
     return 1;
 }
 

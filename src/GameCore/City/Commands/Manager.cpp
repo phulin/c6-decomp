@@ -13,11 +13,11 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
 using Int = std::int32_t;
 using Hash = std::uint32_t;
-using found_city::CityHexspace;
+using FoundCity::CityHexspace;
 
 WorkerYield& YieldAt(const CityCommandContext& context, Int yield) {
     auto focus = context.focus.empty() ? std::span{context.city.citizens.focus} : context.focus;
@@ -27,8 +27,12 @@ WorkerYield& YieldAt(const CityCommandContext& context, Int yield) {
 
 } // namespace
 
+}
+
+namespace GameCore::City::Commands {
+
 // Linux XP2 RVA 0x281b3e0
-void CityCommandRegistry::Register(std::unique_ptr<Base> handler) {
+void Manager::Register(std::unique_ptr<Base> handler) {
     for (auto& current : handlers) {
         if (current->GetHash() != handler->GetHash()) continue;
         const auto id = static_cast<Id>(&current - handlers.data());
@@ -45,105 +49,105 @@ void CityCommandRegistry::Register(std::unique_ptr<Base> handler) {
 
 // Linux XP2 RVA 0x281aef0
 // Linux XP2 RVA 0x281af50
-CityCommandRegistry::~CityCommandRegistry() {
+Manager::~Manager() {
     Uninitialize();
 }
 
 // Linux XP2 RVA 0x281b4d0
-CityCommandRegistry::CityCommandRegistry() = default;
+Manager::Manager() = default;
 
 // Linux XP2 RVA 0x281ada0
-const CityCommandRegistry* CityCommandRegistry::Get(const components::Game& game) {
-    return dynamic_cast<const CityCommandRegistry*>(game.GetComponentByIndex(game.city_commands_index));
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.city_commands_index));
 }
 
 // Linux XP2 RVA 0x281adc0
-CityCommandRegistry* CityCommandRegistry::Edit(components::Game& game) {
-    return dynamic_cast<CityCommandRegistry*>(game.EditComponentByIndex(game.city_commands_index));
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.city_commands_index));
 }
 
 // Linux XP2 RVA 0x281ade0
-void CityCommandRegistry::RegisterComponent(components::Game& game, const char* name, components::Factory create) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
     game.city_commands_index = game.RegisterComponent(name, std::move(create));
-    game.city_commands_hash = initialization::MakeHash(name);
+    game.city_commands_hash = GameCore::Utilities::MakeHash(name);
 }
 
 // Linux XP2 RVA 0x281ae60
-std::unique_ptr<CityCommandRegistry> CityCommandRegistry::CreateComponent() {
-    return std::make_unique<CityCommandRegistry>();
+std::unique_ptr<Manager> Manager::CreateComponent() {
+    return std::make_unique<Manager>();
 }
 
 // Linux XP2 RVA 0x281af70
-void CityCommandRegistry::Initialize() {
+void Manager::Initialize() {
     Uninitialize();
     handlers.reserve(8);
     RegisterCommands();
 }
 
 // Linux XP2 RVA 0x281afa0
-void CityCommandRegistry::Uninitialize() { UnregisterCommands(); }
+void Manager::Uninitialize() { UnregisterCommands(); }
 
 // Linux XP2 RVA 0x281afb0
-void CityCommandRegistry::Reset() {}
+void Manager::Reset() {}
 
 // Linux XP2 RVA 0x281afc0
-void CityCommandRegistry::RegisterCommands() {}
+void Manager::RegisterCommands() {}
 
 // Linux XP2 RVA 0x281b030
-CityCommandRegistry::Base* CityCommandRegistry::GetHandler(Id type) {
+Manager::Base* Manager::GetHandler(Id type) {
     return static_cast<Hash>(type) < handlers.size() ? handlers[type].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x281b070
-CityCommandRegistry::Base* CityCommandRegistry::GetHandlerFromHash(Hash hash) {
+Manager::Base* Manager::GetHandlerFromHash(Hash hash) {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
 
 // Linux XP2 RVA 0x2819a20
-city_command_requests::SetFocus* SetFocus::EditParameters(city_command_requests::Parameters* parameters) {
-    return static_cast<city_command_requests::SetFocus*>(parameters);
+Simulation::CityCommandRequests::SetFocus* SetFocus::EditParameters(Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<Simulation::CityCommandRequests::SetFocus*>(parameters);
 }
 
 // Linux XP2 RVA 0x2819a30
-const city_command_requests::SetFocus* SetFocus::GetParameters(const city_command_requests::Parameters* parameters) {
-    return static_cast<const city_command_requests::SetFocus*>(parameters);
+const Simulation::CityCommandRequests::SetFocus* SetFocus::GetParameters(const Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<const Simulation::CityCommandRequests::SetFocus*>(parameters);
 }
 
 // Linux XP2 RVA 0x281ad10
-city_command_requests::ManageCitizen* ManageCitizen::EditParameters(city_command_requests::Parameters* parameters) {
-    return static_cast<city_command_requests::ManageCitizen*>(parameters);
+Simulation::CityCommandRequests::ManageCitizen* ManageCitizen::EditParameters(Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<Simulation::CityCommandRequests::ManageCitizen*>(parameters);
 }
 
 // Linux XP2 RVA 0x281ad20
-const city_command_requests::ManageCitizen* ManageCitizen::GetParameters(const city_command_requests::Parameters* parameters) {
-    return static_cast<const city_command_requests::ManageCitizen*>(parameters);
+const Simulation::CityCommandRequests::ManageCitizen* ManageCitizen::GetParameters(const Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<const Simulation::CityCommandRequests::ManageCitizen*>(parameters);
 }
 
 // Linux XP2 RVA 0x281f100
-city_command_requests::SwapTileOwner* SwapTileOwner::EditParameters(city_command_requests::Parameters* parameters) {
-    return static_cast<city_command_requests::SwapTileOwner*>(parameters);
+Simulation::CityCommandRequests::SwapTileOwner* SwapTileOwner::EditParameters(Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<Simulation::CityCommandRequests::SwapTileOwner*>(parameters);
 }
 
 // Linux XP2 RVA 0x281f110
-const city_command_requests::SwapTileOwner* SwapTileOwner::GetParameters(const city_command_requests::Parameters* parameters) {
-    return static_cast<const city_command_requests::SwapTileOwner*>(parameters);
+const Simulation::CityCommandRequests::SwapTileOwner* SwapTileOwner::GetParameters(const Simulation::CityCommandRequests::Parameters* parameters) {
+    return static_cast<const Simulation::CityCommandRequests::SwapTileOwner*>(parameters);
 }
 
 // Linux XP2 RVA 0x281afd0
-void CityCommandRegistry::UnregisterCommands() {
+void Manager::UnregisterCommands() {
     handlers.clear();
     ids.clear();
 }
 
 // Linux XP2 RVA 0x281b0d0
-Int CityCommandRegistry::GetHandlerIDFromHash(Hash hash) const {
+Simulation::Int Manager::GetHandlerIDFromHash(Hash hash) const {
     const auto it = ids.find(hash);
     return it == ids.end() ? -1 : it->second;
 }
 
 // Linux XP2 RVA 0x281b130
-Hash CityCommandRegistry::GetHash(Id type) const {
+Simulation::Hash Manager::GetHash(Id type) const {
     const auto key = static_cast<Hash>(type);
     if (key < handlers.size()) return handlers[key]->GetHash();
     return ids.contains(key) ? key : 0xffffffffu;
@@ -151,49 +155,49 @@ Hash CityCommandRegistry::GetHash(Id type) const {
 
 // Guard malformed indices in addition to the native -1 sentinel.
 // Linux XP2 RVA 0x281b050
-const CityCommandRegistry::Base* CityCommandRegistry::GetHandler(Id type) const {
+const Manager::Base* Manager::GetHandler(Id type) const {
     return static_cast<Hash>(type) < handlers.size() ? handlers[type].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x281b0a0
-const CityCommandRegistry::Base* CityCommandRegistry::GetHandlerFromHash(Hash hash) const {
+const Manager::Base* Manager::GetHandlerFromHash(Hash hash) const {
     const auto id = GetHandlerIDFromHash(hash);
     return id == -1 ? nullptr : GetHandler(id);
 }
 
 // Linux XP2 RVA 0x281dda0
-void CityCommandRegistry::RegisterRangeAttack() {
+void Manager::RegisterRangeAttack() {
     Register(RangeAttack::Create());
 }
 
 // Linux XP2 RVA 0x2819480
-void CityCommandRegistry::RegisterSetFocus() {
+void Manager::RegisterSetFocus() {
     Register(SetFocus::Create());
 }
 
 // Linux XP2 RVA 0x281a790
-void CityCommandRegistry::RegisterManageCitizen() {
+void Manager::RegisterManageCitizen() {
     Register(ManageCitizen::Create());
 }
 
 // Linux XP2 RVA 0x281eaa0
-void CityCommandRegistry::RegisterSwapTileOwner() {
+void Manager::RegisterSwapTileOwner() {
     Register(SwapTileOwner::Create());
 }
 
 // Linux XP2 RVA 0x2704f30
-void CityCommandRegistry::RegisterPurchase() {
+void Manager::RegisterPurchase() {
     Register(GameCore::City::Commands::XP2::Purchase::Create());
 }
 
 // Linux XP2 RVA 0x281ff00
-void CityCommandRegistry::RegisterDestroy() {
+void Manager::RegisterDestroy() {
     Register(GameCore::City::Commands::XP1::Destroy::Create());
 }
 
 // City command registration order from XP2 InitializeComponents (0x2d77d86).
 // Preserve the indices of unsupported handlers without accepting those commands.
-void CityCommandRegistry::RegisterXP2() {
+void Manager::RegisterXP2() {
     RegisterPurchase();
     RegisterRangeAttack();
     RegisterSetFocus();
@@ -204,15 +208,19 @@ void CityCommandRegistry::RegisterXP2() {
     Register({0xd79111d4}); // NameCity
 }
 
-const CityCommandRegistry& CityCommandRegistry::XP2() {
-    static const CityCommandRegistry stock = [] {
-        CityCommandRegistry registry;
+const Manager& Manager::XP2() {
+    static const Manager stock = [] {
+        Manager registry;
         registry.Initialize();
         registry.RegisterXP2();
         return registry;
     }();
     return stock;
 }
+
+} // namespace GameCore::City::Commands
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x281b230
 bool CityCommandManager::CanStart(const CityCommand& request, bool preview, CityCommandResults* results) const {
@@ -280,13 +288,17 @@ void CityCommandContext::SetDisfavoredYield(Int index, bool enabled) const {
     if (report_focus) report_focus(0xe808a01e, city.key);
 }
 
+}
+
+namespace GameCore::City::Commands {
+
 // Linux XP2 RVA 0x28194b0
 std::unique_ptr<SetFocus> SetFocus::Create() {
     return std::make_unique<SetFocus>();
 }
 
 // Linux XP2 RVA 0x28194f0
-SetFocus::SetFocus() { hash = CityCommand::set_focus; }
+SetFocus::SetFocus() { hash = Simulation::CityCommand::set_focus; }
 
 // Linux XP2 RVA 0x28199f0
 SetFocus::~SetFocus() = default;
@@ -296,13 +308,13 @@ std::shared_ptr<SetFocus::Payload> SetFocus::NewParameters() const {
 }
 
 // Linux XP2 RVA 0x2819760
-void SetFocus::SetParameters(CityCommand& request, Int yield, bool enabled) {
-    request.parameters = CityCommand::Focus{0, yield, enabled};
+void SetFocus::SetParameters(Simulation::CityCommand& request, Simulation::Int yield, bool enabled) {
+    request.parameters = Simulation::CityCommand::Focus{0, yield, enabled};
 }
 
 // Linux XP2 RVA 0x2819790
-bool SetFocus::MakeRequest(const CityCommandRegistry& registry, Int yield, bool enabled, CityCommand& request) {
-    const auto* handler = registry.GetHandlerFromHash(CityCommand::set_focus);
+bool SetFocus::MakeRequest(const Manager& registry, Simulation::Int yield, bool enabled, Simulation::CityCommand& request) {
+    const auto* handler = registry.GetHandlerFromHash(Simulation::CityCommand::set_focus);
     if (!handler) return false;
     request.type = handler->GetType();
     SetParameters(request, yield, enabled);
@@ -310,18 +322,18 @@ bool SetFocus::MakeRequest(const CityCommandRegistry& registry, Int yield, bool 
 }
 
 // Linux XP2 RVA 0x28196c0
-bool SetFocus::CanStart(const CityCommandManager&, const CityCommand&, bool, CityCommandResults*) const {
+bool SetFocus::CanStart(const Simulation::CityCommandManager&, const Simulation::CityCommand&, bool, Simulation::CityCommandResults*) const {
     return true;
 }
 
 // Linux XP2 RVA 0x28196d0
-bool SetFocus::Start(const CityCommandManager& manager, const CityCommand& request) const {
-    const auto* focus = std::get_if<CityCommand::Focus>(&request.parameters);
+bool SetFocus::Start(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request) const {
+    const auto* focus = std::get_if<Simulation::CityCommand::Focus>(&request.parameters);
     const auto* ctx = manager.context;
     if (!focus || !ctx) return false;
     if (focus->mode == 0) ctx->SetFavoredYield(focus->yield, focus->enabled);
     else ctx->SetDisfavoredYield(focus->yield, focus->enabled);
-    ctx->BaseStart(CityCommand::set_focus);
+    ctx->BaseStart(Simulation::CityCommand::set_focus);
     return true;
 }
 
@@ -329,6 +341,10 @@ bool SetFocus::Start(const CityCommandManager& manager, const CityCommand& reque
 bool SetFocus::UpdatesEndTurnBlockingState() {
     return false;
 }
+
+} // namespace GameCore::City::Commands
+
+namespace Simulation {
 
 // Linux XP2 RVA 0x2899050
 bool CityCommandContext::GetManagedPlots(CityCommandResults* results) const {
@@ -350,13 +366,17 @@ bool CityCommandContext::GetManagedPlots(CityCommandResults* results) const {
     return true;
 }
 
+}
+
+namespace GameCore::City::Commands {
+
 // Linux XP2 RVA 0x281a7c0
 std::unique_ptr<ManageCitizen> ManageCitizen::Create() {
     return std::make_unique<ManageCitizen>();
 }
 
 // Linux XP2 RVA 0x281a800
-ManageCitizen::ManageCitizen() { hash = CityCommand::manage_citizen; }
+ManageCitizen::ManageCitizen() { hash = Simulation::CityCommand::manage_citizen; }
 
 // Linux XP2 RVA 0x281ace0
 ManageCitizen::~ManageCitizen() = default;
@@ -366,13 +386,13 @@ std::shared_ptr<ManageCitizen::Payload> ManageCitizen::NewParameters() const {
 }
 
 // Linux XP2 RVA 0x281ab30
-void ManageCitizen::SetParameters(CityCommand& request, PlotCoord location) {
-    request.parameters = CityCommand::Location{location, 5};
+void ManageCitizen::SetParameters(Simulation::CityCommand& request, Simulation::PlotCoord location) {
+    request.parameters = Simulation::CityCommand::Location{location, 5};
 }
 
 // Linux XP2 RVA 0x281ab60
-bool ManageCitizen::MakeRequest(const CityCommandRegistry& registry, PlotCoord location, CityCommand& request) {
-    const auto* handler = registry.GetHandlerFromHash(CityCommand::manage_citizen);
+bool ManageCitizen::MakeRequest(const Manager& registry, Simulation::PlotCoord location, Simulation::CityCommand& request) {
+    const auto* handler = registry.GetHandlerFromHash(Simulation::CityCommand::manage_citizen);
     if (!handler) return false;
     request.type = handler->GetType();
     SetParameters(request, location);
@@ -380,25 +400,25 @@ bool ManageCitizen::MakeRequest(const CityCommandRegistry& registry, PlotCoord l
 }
 
 // Linux XP2 RVA 0x281a990
-bool ManageCitizen::CanStart(const CityCommandManager& manager, const CityCommand& request,
-    bool, CityCommandResults* results) const {
-    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+bool ManageCitizen::CanStart(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request,
+    bool, Simulation::CityCommandResults* results) const {
+    const auto* params = std::get_if<Simulation::CityCommand::Location>(&request.parameters);
     return params && params->kind == 5 && manager.context && manager.context->GetManagedPlots(results);
 }
 
 // Linux XP2 RVA 0x281a9d0
-bool ManageCitizen::Start(const CityCommandManager& manager, const CityCommand& request) const {
-    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+bool ManageCitizen::Start(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request) const {
+    const auto* params = std::get_if<Simulation::CityCommand::Location>(&request.parameters);
     const auto* ctx = manager.context;
     if (!params || params->kind != 5 || !ctx) return false;
     const auto* map = ctx->world.cities.grants.game.map;
     const auto* plot = map ? map->GetPlot(params->plot) : nullptr;
     if (!plot) return false; // Native GetCityIndexFromPlot assumes a resolved plot.
     auto& city = ctx->city;
-    const auto index = CityHexspace::GetCityIndexFromPlot(*map, city, *plot);
+    const auto index = Simulation::FoundCity::CityHexspace::GetCityIndexFromPlot(*map, city, *plot);
     city.citizens.ForceWorkerToPlot(index, city.city, ctx->Workers());
     if (ctx->report_managed) ctx->report_managed(city.key, city.identity.location);
-    ctx->BaseStart(CityCommand::manage_citizen);
+    ctx->BaseStart(Simulation::CityCommand::manage_citizen);
     return true;
 }
 
@@ -407,8 +427,12 @@ bool ManageCitizen::UpdatesEndTurnBlockingState() {
     return false;
 }
 
+} // namespace GameCore::City::Commands
+
+namespace Simulation {
+
 // Linux XP2 RVA 0x2882890
-void CityCommandContext::CheckSwapNeighbor(const Map::Plot* neighbor, bool& adjacent, bool& other_center) const {
+void CityCommandContext::CheckSwapNeighbor(const GameCore::Map::IInstance::Plot* neighbor, bool& adjacent, bool& other_center) const {
     if (!neighbor) return;
     const auto& tile = world.cities.plots.at(neighbor->index);
     if (tile.purchased == city.key) adjacent = true;
@@ -427,7 +451,7 @@ bool CityCommandContext::CanSwapPlotFromCity(PlotCoord location) const {
     const auto state = states.find(owner->key.id);
     if (state != states.end() && state->second.activation.GetJustConqueredFrom() != -1) return false;
     if (world.IsOccupied(*owner, true) || tile.district != -1) return false;
-    const builder::Improvement* improvement = nullptr;
+    const GameCore::Definition::Improvement_XP2* improvement = nullptr;
     if (tile.improvement != -1) {
         if (static_cast<Hash>(tile.improvement) >= improvements.size())
             throw std::out_of_range("missing swap improvement");
@@ -441,7 +465,7 @@ bool CityCommandContext::CanSwapPlotFromCity(PlotCoord location) const {
     });
     if (!adjacent || other_center) return false;
     if (economic && economic->IsAllowedToUse(city.key.owner) && improvement &&
-        (improvement->mode == builder::Mode::industry || improvement->mode == builder::Mode::corporation))
+        (improvement->mode == Builder::Mode::industry || improvement->mode == Builder::Mode::corporation))
         return false;
     return true;
 }
@@ -451,13 +475,17 @@ void CityCommandContext::SwapPlotFromCity(PlotCoord location) const {
     if (CanSwapPlotFromCity(location)) world.cities.AnnexPlot(city, location);
 }
 
+}
+
+namespace GameCore::City::Commands {
+
 // Linux XP2 RVA 0x281ead0
 std::unique_ptr<SwapTileOwner> SwapTileOwner::Create() {
     return std::make_unique<SwapTileOwner>();
 }
 
 // Linux XP2 RVA 0x281eb10
-SwapTileOwner::SwapTileOwner() { hash = CityCommand::swap_tile_owner; }
+SwapTileOwner::SwapTileOwner() { hash = Simulation::CityCommand::swap_tile_owner; }
 
 // Linux XP2 RVA 0x281f0d0
 SwapTileOwner::~SwapTileOwner() = default;
@@ -467,13 +495,13 @@ std::shared_ptr<SwapTileOwner::Payload> SwapTileOwner::NewParameters() const {
 }
 
 // Linux XP2 RVA 0x281eeb0
-void SwapTileOwner::SetParameters(CityCommand& request, PlotCoord location) {
-    request.parameters = CityCommand::Location{location, 6};
+void SwapTileOwner::SetParameters(Simulation::CityCommand& request, Simulation::PlotCoord location) {
+    request.parameters = Simulation::CityCommand::Location{location, 6};
 }
 
 // Linux XP2 RVA 0x281ef60
-bool SwapTileOwner::MakeRequest(const CityCommandRegistry& registry, PlotCoord location, CityCommand& request) {
-    const auto* handler = registry.GetHandlerFromHash(CityCommand::swap_tile_owner);
+bool SwapTileOwner::MakeRequest(const Manager& registry, Simulation::PlotCoord location, Simulation::CityCommand& request) {
+    const auto* handler = registry.GetHandlerFromHash(Simulation::CityCommand::swap_tile_owner);
     if (!handler) return false;
     request.type = handler->GetType();
     SetParameters(request, location);
@@ -481,16 +509,16 @@ bool SwapTileOwner::MakeRequest(const CityCommandRegistry& registry, PlotCoord l
 }
 
 // Linux XP2 RVA 0x281ec80
-bool SwapTileOwner::CanStart(const CityCommandManager& manager, const CityCommand& request,
-    bool preview, CityCommandResults* results) const {
-    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+bool SwapTileOwner::CanStart(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request,
+    bool preview, Simulation::CityCommandResults* results) const {
+    const auto* params = std::get_if<Simulation::CityCommand::Location>(&request.parameters);
     const auto* ctx = manager.context;
     if (!params || params->kind != 6 || !ctx) return false;
     const auto* map = ctx->world.cities.grants.game.map;
     if (!map) return false;
     std::vector<Hash> plots;
-    for (Int i = 0; i < static_cast<Int>(CityHexspace::GetNumPlots()); ++i) {
-        const auto* plot = CityHexspace::GetPlotFromCityIndex(*map, ctx->city, i);
+    for (Simulation::Int i = 0; i < static_cast<Simulation::Int>(Simulation::FoundCity::CityHexspace::GetNumPlots()); ++i) {
+        const auto* plot = Simulation::FoundCity::CityHexspace::GetPlotFromCityIndex(*map, ctx->city, i);
         if (!plot || !ctx->CanSwapPlotFromCity(plot->location)) continue;
         if (preview) return true;
         plots.push_back(plot->index);
@@ -501,12 +529,12 @@ bool SwapTileOwner::CanStart(const CityCommandManager& manager, const CityComman
 }
 
 // Linux XP2 RVA 0x281edf0
-bool SwapTileOwner::Start(const CityCommandManager& manager, const CityCommand& request) const {
-    const auto* params = std::get_if<CityCommand::Location>(&request.parameters);
+bool SwapTileOwner::Start(const Simulation::CityCommandManager& manager, const Simulation::CityCommand& request) const {
+    const auto* params = std::get_if<Simulation::CityCommand::Location>(&request.parameters);
     const auto* ctx = manager.context;
     if (!params || !ctx || !ctx->CanSwapPlotFromCity(params->plot)) return false;
     ctx->SwapPlotFromCity(params->plot);
-    ctx->BaseStart(CityCommand::swap_tile_owner);
+    ctx->BaseStart(Simulation::CityCommand::swap_tile_owner);
     return true;
 }
 
@@ -515,4 +543,4 @@ bool SwapTileOwner::UpdatesEndTurnBlockingState() {
     return false;
 }
 
-} // namespace c6
+} // namespace GameCore::City::Commands

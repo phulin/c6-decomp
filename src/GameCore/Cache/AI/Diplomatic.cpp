@@ -140,7 +140,7 @@ int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes ePlayer) const {
 }
 
 // XP2 pending 0x2706210
-std::vector<std::pair<c6::FixedPointT<8>, Localization::String>> Diplomatic::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
+std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
     /* XP2 assembly
     0x2706210: push   rbp
     0x2706211: push   r14

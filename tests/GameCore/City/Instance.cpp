@@ -6,23 +6,23 @@
 
 namespace {
 
-using namespace c6;
-using namespace c6::found_city;
+using namespace Simulation;
+using namespace Simulation::FoundCity;
 
 void check(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
 
 struct Fixture {
-    Map map{10, 8, true, false};
-    plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    plot_yield::Rules rules{map, defs};
-    religion::PlayerReligion owner{3};
-    Record city{{3, 0x12340005}, owner};
+    GameCore::Map::IInstance map{10, 8, true, false};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields rules{map, defs};
+    GameCore::Player::Religion owner{3};
+    GameCore::City::Instance city{{3, 0x12340005}, owner};
     std::array<ZoningDefinition, 2> zones{};
-    PlayerDistrictProduction player{zones, {0, 0}};
-    DistrictProduction roster{player, rules, {}};
-    plot_yield::DistrictState center{0}, other{1};
+    GameCore::Player::Districts player{zones, {0, 0}};
+    GameCore::City::Districts roster{player, rules, {}};
+    PlotYield::DistrictState center{0}, other{1};
     DistrictWork first{center, 12}, second{other, 32};
 
     Fixture() {
@@ -82,7 +82,7 @@ void startup() {
     check(growth.GetFood() == -31 && growth.last_starving == 22 && turn.state == &city.turn &&
           turn.state->GetProjectProduction(), "founding hooks leave existing state alone");
 
-    Record next{{3, 0x20004}, f.owner};
+    GameCore::City::Instance next{{3, 0x20004}, f.owner};
     growth.Initialize(next);
     turn.Initialize(next);
     check(&growth.GetCity() == &next && growth.GetFood() == -31 && growth.last_starving == 22 &&
@@ -122,24 +122,24 @@ void identifiers() {
     check(!city.IsDelayedDeath(), "new city is live");
     city.queue.effects.delayed_death = true;
     check(city.IsDelayedDeath(), "queue and city observe one death flag");
-    check(World::GetLocation(nullptr) == PlotCoord::Default() &&
-          World::GetComponentID(nullptr) == NotificationTarget{-1, 2, UINT32_MAX} &&
-          World::GetName(nullptr) == "Unknown City", "absent city sentinels");
+    check(GameCore::City::Placement::GetLocation(nullptr) == PlotCoord::Default() &&
+          GameCore::City::Placement::GetComponentID(nullptr) == GameCore::Player::ComponentID{-1, 2, UINT32_MAX} &&
+          GameCore::City::Placement::GetName(nullptr) == "Unknown City", "absent city sentinels");
     city.name = "River";
     city.identity.location = {3, 1};
-    const auto copy = World::GetLocation(&city);
+    const auto copy = GameCore::City::Placement::GetLocation(&city);
     city.identity.location = PlotCoord::Default();
-    check(copy == PlotCoord{3, 1} && World::GetComponentID(&city) == city.GetComponentID() &&
-          World::GetName(&city) == "River", "manager copies city location and reads live identity");
+    check(copy == PlotCoord{3, 1} && GameCore::City::Placement::GetComponentID(&city) == city.GetComponentID() &&
+          GameCore::City::Placement::GetName(&city) == "River", "manager copies city location and reads live identity");
     f.rules.plots[f.first.plot].owner = 7;
     f.first.id = 0x30004;
-    check(World::GetLocation(nullptr, f.map) == PlotCoord::Default() &&
-          World::GetComponentID(nullptr, f.rules) == NotificationTarget{-1, 3, UINT32_MAX} &&
-          World::GetLocation(&f.first, f.map) == f.map.GetPlotXY(12) &&
-          World::GetComponentID(&f.first, f.rules) == NotificationTarget{7, 3, 0x30004},
+    check(GameCore::City::Placement::GetLocation(nullptr, f.map) == PlotCoord::Default() &&
+          GameCore::City::Placement::GetComponentID(nullptr, f.rules) == GameCore::Player::ComponentID{-1, 3, UINT32_MAX} &&
+          GameCore::City::Placement::GetLocation(&f.first, f.map) == f.map.GetPlotXY(12) &&
+          GameCore::City::Placement::GetComponentID(&f.first, f.rules) == GameCore::Player::ComponentID{7, 3, 0x30004},
           "district sentinels and plot-derived owner");
     check(city.GetOwner() == 3 && city.GetID() == 0x12340005 &&
-          city.GetComponentID() == NotificationTarget{3, 2, 0x12340005} &&
+          city.GetComponentID() == GameCore::Player::ComponentID{3, 2, 0x12340005} &&
           !city.GetPlot(f.map), "unplaced identity");
     city.SetComponentID(3, 0xfabcdef0);
     check(city.archive_id == 0xfabcdef000020003ULL && city.GetID() == 0xfabcdef0 &&
@@ -149,7 +149,7 @@ void identifiers() {
     check(location == PlotCoord{-1, 3} && city.GetX() == -1 && city.GetY() == 3 &&
           city.GetPlot(f.map) == f.map.GetPlot(9, 3), "current coordinates passed to wrapping map");
     city.SetAiController(0xff00ff00u);
-    check(city.controller_id == 0xff00ff00u && city.city_build_ai_id == initialization::none,
+    check(city.controller_id == 0xff00ff00u && city.city_build_ai_id == Initialization::none,
           "controller ID is independent from city build component");
     const auto& props = city.GetDynamicProperties();
     city.EditDynamicProperties()[16].Set(-100);
@@ -168,7 +168,7 @@ void bindings() {
     Fixture f;
     const auto& city = f.city;
     check(!city.GetModifierObject(), "initially no modifier");
-    auto object = std::make_shared<modifiers::ModifierObject>(41);
+    auto object = std::make_shared<GameEffects::Objects::ModifierObject>(41);
     std::weak_ptr weak = object;
     city.SetModifierObject(std::move(object));
     auto retained = city.GetModifierObject();
@@ -268,7 +268,7 @@ void city_yields() {
     auto& city = f.city;
     auto& rates = *city.yields;
     std::vector<Id> reported;
-    city.yield_report = [&](Hash event, NotificationTarget id, Id yield) {
+    city.yield_report = [&](Hash event, GameCore::Player::ComponentID id, Id yield) {
         check(event == 0xef1e2348 && id == city.GetComponentID(), "yield report target");
         reported.push_back(yield);
         check(rates.effects[2].follower_percent == 4 && (yield == 2 || rates.effects[0].change == 6),
@@ -281,7 +281,7 @@ void city_yields() {
     rates.locked = true;
     rates.cache[0] = 15;
     reported.clear();
-    city.yield_report = [&](Hash event, NotificationTarget id, Id yield) {
+    city.yield_report = [&](Hash event, GameCore::Player::ComponentID id, Id yield) {
         check(event == 0xef1e2348 && id == city.GetComponentID(), "setter report target");
         reported.push_back(yield);
         if (yield == 0) check(city.GetYieldModifier(0) == 25, "modifier visible at report");
@@ -298,7 +298,7 @@ void city_yields() {
     check(city.GetYieldModifier(6) == -8 && city.GetYieldModifier(0) == 25 &&
           reported == std::vector<Id>{0, 2, 3, 1, 1, -1}, "fallback and repeated assignment both report");
     rates.established_governor_titles = 2;
-    std::vector<GameAttribute> result(9);
+    std::vector<Simulation::GameAttribute> result(9);
     city.GetCityYields(result);
     check(result.size() == 6 && result[0].base.Value() == 1536 && result[0].modifier.Value() == 6400 &&
           result[0].Value() == 1920 && result[5].Value() == 0 && rates.cache[0] == 15,

@@ -1,12 +1,12 @@
 #include "GameCore/Definition/MinorCivBonus.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2202740
 void MinorCivBonus::SetMinorCivBonusType(const char* minorCivBonusType) {
     m_MinorCivBonusType = minorCivBonusType ? minorCivBonusType : "";
-    m_MinorCivBonusTypeHash = minorCivBonusType ? c6::initialization::MakeHash(minorCivBonusType) : 0;
+    m_MinorCivBonusTypeHash = minorCivBonusType ? GameCore::Utilities::MakeHash(minorCivBonusType) : 0;
 }
 
 // Linux XP2 RVA 0x2202780

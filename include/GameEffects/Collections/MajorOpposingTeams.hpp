@@ -4,20 +4,20 @@
 
 namespace GameEffects::Collections {
 
-class MajorOpposingTeams final : public c6::modifiers::collections::RosterCollection {
+class MajorOpposingTeams final : public Simulation::Modifiers::Collections::RosterCollection {
 public:
-    explicit MajorOpposingTeams(c6::modifiers::collections::Roster&);
+    explicit MajorOpposingTeams(Simulation::Modifiers::Collections::Roster&);
     MajorOpposingTeams(const MajorOpposingTeams&) = delete;
     MajorOpposingTeams& operator=(const MajorOpposingTeams&) = delete;
     ~MajorOpposingTeams() override;
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
 
 private:
-    void OnPlayerRemovedFromOrAddedToGame(c6::modifiers::Id);
-    c6::modifiers::Id team_{};
+    void OnPlayerRemovedFromOrAddedToGame(Simulation::Modifiers::Id);
+    Simulation::Modifiers::Id team_{};
 };
 
 } // namespace GameEffects::Collections

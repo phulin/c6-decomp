@@ -3,11 +3,11 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
-namespace c6 { struct DistrictWork; }
+namespace Simulation { struct DistrictWork; }
 
 namespace GameCore::Lua {
 
-class IDistrict : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, c6::DistrictWork> {
+class IDistrict : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, Simulation::DistrictWork> {
 public:
     // Linux XP2 RVA 0x2ca3d00
     static const char* GetTypeName() { return "District"; }

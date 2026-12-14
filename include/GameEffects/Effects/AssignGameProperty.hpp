@@ -11,15 +11,15 @@ class AssignGameProperty : public GameEffects::Effects::GameEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    explicit AssignGameProperty(c6::modifiers::WorldBindings&);
+    explicit AssignGameProperty(Simulation::Modifiers::WorldBindings&);
     ~AssignGameProperty() override;
-    using GameEffect::Apply;
-    using GameEffect::Remove;
-    bool Initialize(const c6::modifiers::Definition&) override;
-    bool Apply(c6::initialization::Initializer&);
-    bool Remove(c6::initialization::Initializer&);
-    bool Apply(const c6::modifiers::Object&) override;
-    bool Remove(const c6::modifiers::Object&) override;
+    using GameEffects::Effects::GameEffect::Apply;
+    using GameEffects::Effects::GameEffect::Remove;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(Simulation::Initialization::Initializer&);
+    bool Remove(Simulation::Initialization::Initializer&);
+    bool Apply(const Simulation::Modifiers::Object&) override;
+    bool Remove(const Simulation::Modifiers::Object&) override;
     bool Apply(Game&) override;
     bool Remove(Game&) override;
 private:

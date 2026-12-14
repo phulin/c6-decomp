@@ -4,7 +4,7 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Prerequisite lookups for UNITCOMMAND_FORM_CORPS and UNITCOMMAND_FORM_ARMY.
 struct FormationUnlock {
@@ -35,18 +35,18 @@ struct UnitManager {
     std::vector<Id>& extra_build_by_type = owner.extra_build_by_type;
     std::vector<Id>& wall_attack_by_class = owner.wall_attack_by_class;
 
-    Player* parent = nullptr;
+    GameCore::Player::Instance* parent = nullptr;
     std::uint64_t archive_id = none;
     const UnitManagerRules* rules = nullptr;
     void Construct();
     void Destroy();
-    void Initialize(Player&, const TrainingTraits&, const BuildingCosts&, std::size_t resources,
+    void Initialize(GameCore::Player::Instance&, const TrainingTraits&, const BuildingCosts&, std::size_t resources,
                     std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
     static void Clear(GrantPlayer&);
     void Uninitialize();
     void RecomputeAllCosts();
-    void UpdateTechUnlocks(Hash formation, movement::Reporter&);
-    void DoTechUpdates(movement::Reporter&);
+    void UpdateTechUnlocks(Hash formation, Simulation::Movement::Reporter&);
+    void DoTechUpdates(Simulation::Movement::Reporter&);
     void Reset(const TrainingTraits&, const BuildingCosts&, std::size_t resources,
                std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
     void InitializeResourceCosts();
@@ -57,4 +57,4 @@ struct UnitManager {
     void RemoveFreePass(Id type);
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Notification.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -7,7 +7,7 @@ namespace GameCore::Definition {
 void Notification::SetGroupType(const char* groupType) {
     if (groupType) m_GroupType = groupType;
     else m_GroupType.reset();
-    m_GroupTypeHash = groupType ? c6::initialization::MakeHash(groupType) : 0;
+    m_GroupTypeHash = groupType ? GameCore::Utilities::MakeHash(groupType) : 0;
 }
 
 // Linux XP2 RVA 0x2204950
@@ -25,21 +25,21 @@ void Notification::SetMessage(const char* message) {
 // Linux XP2 RVA 0x2204a10
 void Notification::SetNotificationType(const char* notificationType) {
     m_NotificationType = notificationType ? notificationType : "";
-    m_NotificationTypeHash = notificationType ? c6::initialization::MakeHash(notificationType) : 0;
+    m_NotificationTypeHash = notificationType ? GameCore::Utilities::MakeHash(notificationType) : 0;
 }
 
 // Linux XP2 RVA 0x2204a50
 void Notification::SetSeverityType(const char* severityType) {
     if (severityType) m_SeverityType = severityType;
     else m_SeverityType.reset();
-    m_SeverityTypeHash = severityType ? c6::initialization::MakeHash(severityType) : 0;
+    m_SeverityTypeHash = severityType ? GameCore::Utilities::MakeHash(severityType) : 0;
 }
 
 // Linux XP2 RVA 0x2204ad0
 void Notification::SetSubType(const char* subType) {
     if (subType) m_SubType = subType;
     else m_SubType.reset();
-    m_SubTypeHash = subType ? c6::initialization::MakeHash(subType) : 0;
+    m_SubTypeHash = subType ? GameCore::Utilities::MakeHash(subType) : 0;
 }
 
 // Linux XP2 RVA 0x2204b50

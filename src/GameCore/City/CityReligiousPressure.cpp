@@ -3,7 +3,7 @@
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x271fbf0
-c6::FixedPointT<8> CityReligiousPressure::GetReligiousPressureTotal() const {
+FixedPointT<8> CityReligiousPressure::GetReligiousPressureTotal() const {
     return {static_cast<int>(static_cast<unsigned>(xReligiousPressureFromCity.raw) + xReligiousPressureFromTrade.raw)};
 }
 

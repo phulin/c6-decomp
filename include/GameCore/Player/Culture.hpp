@@ -21,24 +21,32 @@
 #include <utility>
 #include <vector>
 
-namespace c6 { struct WorkerCityID; struct PlayerDistrictProduction; struct ZoningDefinition; }
-namespace c6::initialization { struct Player; }
-namespace c6::relics { struct Culture; }
-namespace c6::tourism { struct Rules; struct City; struct Player; }
-namespace c6::culture_operations { struct NationalParks; }
-namespace c6::policies {
+namespace Simulation { struct WorkerCityID; }
+namespace GameCore::Player { struct Districts; }
+namespace Simulation { struct ZoningDefinition; }
+namespace GameCore::Player { struct Instance; }
+namespace Simulation::Relics { struct Culture; }
+namespace Simulation::Tourism { struct Rules; struct City; struct Player; }
+namespace GameCore::Game { struct NationalParks; }
+
+namespace Simulation::Policies {
 struct Rules;
 struct PlayerPolicies;
 struct Context;
 enum class Signal;
 }
 
-namespace c6::initialization { struct GameSignals; struct Initializer; }
+namespace GameCore::Game { struct Signals; }
+namespace Simulation::Initialization { struct Initializer; }
 
-namespace c6::civics {
+namespace Simulation::Civics {
 
 using CivicId = std::int32_t;
 inline constexpr CivicId no_civic = -1;
+
+}
+
+namespace GameCore::Definition {
 
 struct Civic {
     std::int32_t cost;
@@ -128,25 +136,33 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
 };
 
+} // namespace GameCore::Definition
+
+namespace Simulation::Civics {
+
 // Borrow the ordered definition slots owned by GameCulture.
 struct CivicCollection {
-    std::span<const Civic> rows;
-    [[nodiscard]] const Civic* At(std::uint32_t index) const;
-    [[nodiscard]] const Civic* AtRow(std::int32_t row_id) const;
+    std::span<const GameCore::Definition::Civic> rows;
+    [[nodiscard]] const GameCore::Definition::Civic* At(std::uint32_t index) const;
+    [[nodiscard]] const GameCore::Definition::Civic* AtRow(std::int32_t row_id) const;
     [[nodiscard]] std::uint32_t size() const;
     [[nodiscard]] std::uint32_t GetCount() const;
 };
 
+}
+
+namespace GameCore::Game {
+
 struct CivicNode {
-    CivicId type = no_civic;
+    Simulation::Civics::CivicId type = Simulation::Civics::no_civic;
     bool active = true;
     std::int32_t cost_q8 = -256;
-    std::vector<CivicId> prerequisites{};
-    [[nodiscard]] CivicId GetType() const;
+    std::vector<Simulation::Civics::CivicId> prerequisites{};
+    [[nodiscard]] Simulation::Civics::CivicId GetType() const;
     [[nodiscard]] bool IsActive() const;
     [[nodiscard]] std::int32_t GetCost() const;
-    [[nodiscard]] const std::vector<CivicId>& GetPrereqs() const;
-    void AddPrereq(CivicId id);
+    [[nodiscard]] const std::vector<Simulation::Civics::CivicId>& GetPrereqs() const;
+    void AddPrereq(Simulation::Civics::CivicId id);
 
 public:
     // XP2 declaration 0x29773f0
@@ -168,41 +184,49 @@ public:
     GameCore::Game::CivicNode & Assign(GameCore::Game::CivicNode &&);
 };
 
+} // namespace GameCore::Game
+
+namespace Simulation::Civics {
+
 struct Era {
     std::int32_t chronology;
     std::vector<CivicId> civics{};
 };
 
-using Requirement = research::BoostRequirement;
+using Requirement = Research::BoostRequirement;
 
 struct Boost {
     CivicId civic;
     std::int32_t percent;
     // Resolved prerequisites of the referenced units, building, improvement and district.
     std::vector<Requirement> requirements{};
-    research::TechId boosting_tech = research::no_tech;
+    Research::TechId boosting_tech = Research::no_tech;
     std::int32_t boost_kind = -1;
     std::int32_t num_items = 0;
 };
 
-struct GameCulture final : components::Component {
-    explicit GameCulture(std::int32_t speed_percent = 100);
+}
 
-    static void RegisterComponent(components::Game&, const char* name, components::Factory);
-    static const GameCulture* Get(const components::Game&);
-    static GameCulture* Edit(components::Game&);
+namespace GameCore::Game {
+
+struct Culture final : Simulation::Components::Component {
+    explicit Culture(std::int32_t speed_percent = 100);
+
+    static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
+    static const Culture* Get(const Simulation::Components::Game&);
+    static Culture* Edit(Simulation::Components::Game&);
 
     std::uint64_t archive_id;
-    std::vector<Civic> definitions;
+    std::vector<GameCore::Definition::Civic> definitions;
     // Stable storage for link rows supplied by the SQLite catalog adapter.
     std::vector<std::unique_ptr<GameCore::Definition::CivicPrereq>> prerequisite_rows;
     // One nullable PrereqCivic name per unit or improvement in collection order.
     std::vector<std::optional<std::string>> unit_civics, improvement_civics;
     std::vector<std::int32_t> great_work_object_types;
     std::vector<CivicNode> nodes;
-    std::vector<CivicId> iteration;
-    std::vector<Boost> boosts;
-    std::vector<Era> eras;
+    std::vector<Simulation::Civics::CivicId> iteration;
+    std::vector<Simulation::Civics::Boost> boosts;
+    std::vector<Simulation::Civics::Era> eras;
     std::int32_t current_era = -1;
     std::int32_t after_era_percent_change = 20;
     std::int32_t before_era_percent_change = -20;
@@ -214,30 +238,30 @@ struct GameCulture final : components::Component {
     std::int32_t conflicting_government_multiplier = 1;
 
     // The game and its Great Work storage share the gameplay stream.
-    relics::Culture* works = nullptr;
+    Simulation::Relics::Culture* works = nullptr;
     using Lookup = std::function<std::int32_t(std::uint32_t)>;
     Lookup slot_index{}, object_index{};
     void Initialize() override;
     void InitializeNewGame() override;
     void InitializePostLoad() override;
     void Uninitialize() override;
-    [[nodiscard]] const Civic* FindCivic(std::uint32_t key) const;
+    [[nodiscard]] const GameCore::Definition::Civic* FindCivic(std::uint32_t key) const;
     void ValidateCivics();
     void ClearCivics();
     void Reset();
-    void InitializeNewGame(Random& gameplay, bool game_present = true);
-    void BuildCivics(Random& gameplay, bool game_present = true);
+    void InitializeNewGame(GameCore::Random& gameplay, bool game_present = true);
+    void BuildCivics(GameCore::Random& gameplay, bool game_present = true);
     [[nodiscard]] std::int32_t GetNumCivics() const;
-    [[nodiscard]] CivicNode* EditCivicNode(CivicId id);
-    [[nodiscard]] const CivicNode* GetCivicNode(CivicId id) const;
-    [[nodiscard]] std::span<const CivicId> GetCivicPrerequisites(CivicId id) const;
-    [[nodiscard]] bool HasCivic(CivicId id) const;
-    [[nodiscard]] std::int32_t GetCivicCost(CivicId id, bool base_cost = false) const;
-    [[nodiscard]] bool HasBoost(CivicId id) const;
-    [[nodiscard]] std::int32_t GetBoostValue(const Boost& boost) const;
+    [[nodiscard]] CivicNode* EditCivicNode(Simulation::Civics::CivicId id);
+    [[nodiscard]] const CivicNode* GetCivicNode(Simulation::Civics::CivicId id) const;
+    [[nodiscard]] std::span<const Simulation::Civics::CivicId> GetCivicPrerequisites(Simulation::Civics::CivicId id) const;
+    [[nodiscard]] bool HasCivic(Simulation::Civics::CivicId id) const;
+    [[nodiscard]] std::int32_t GetCivicCost(Simulation::Civics::CivicId id, bool base_cost = false) const;
+    [[nodiscard]] bool HasBoost(Simulation::Civics::CivicId id) const;
+    [[nodiscard]] std::int32_t GetBoostValue(const Simulation::Civics::Boost& boost) const;
 
 private:
-    Economic economic_;
+    Simulation::Economic economic_;
 
 public:
     // XP2 declaration 0x21dffe0
@@ -255,13 +279,17 @@ public:
     void Destruct();
 };
 
-namespace detail {
-[[nodiscard]] bool MatchesCivic(const CivicNode&, CivicId);
-[[nodiscard]] bool InvalidCivicNode(const GameCulture&, const CivicNode&);
-[[nodiscard]] bool InvalidIterationCivic(const GameCulture&, CivicId);
-[[nodiscard]] bool InvalidCivicPrereq(const GameCulture&, CivicId);
-[[nodiscard]] bool UnitCivicMatches(const Civic&, std::uint32_t hash);
-[[nodiscard]] bool ImprovementCivicMatches(const Civic&, std::uint32_t hash);
+} // namespace GameCore::Game
+
+namespace Simulation::Civics {
+
+namespace Detail {
+[[nodiscard]] bool MatchesCivic(const GameCore::Game::CivicNode&, CivicId);
+[[nodiscard]] bool InvalidCivicNode(const GameCore::Game::Culture&, const GameCore::Game::CivicNode&);
+[[nodiscard]] bool InvalidIterationCivic(const GameCore::Game::Culture&, CivicId);
+[[nodiscard]] bool InvalidCivicPrereq(const GameCore::Game::Culture&, CivicId);
+[[nodiscard]] bool UnitCivicMatches(const GameCore::Definition::Civic&, std::uint32_t hash);
+[[nodiscard]] bool ImprovementCivicMatches(const GameCore::Definition::Civic&, std::uint32_t hash);
 void RemoveByValue(std::vector<CivicId>& queue, CivicId id);
 void Remove(std::vector<CivicId>& queue, std::span<const CivicId> other);
 
@@ -272,8 +300,8 @@ struct WeightedElement {
 };
 using Pool = std::vector<WeightedElement>;
 Pool::iterator Erase(Pool& pool, std::size_t index);
-CivicId RemoveAtRandom(Pool& pool, Random& gameplay);
-}  // namespace detail
+CivicId RemoveAtRandom(Pool& pool, GameCore::Random& gameplay);
+}  // namespace Detail
 
 enum class InsertMode { Replace, Front, Back };
 enum class PlayerKind { Major, Barbarian, Other };
@@ -322,7 +350,11 @@ enum class Report : std::uint32_t {
 // For other_* notifications, the other player is the recipient.
 using Observer = std::function<void(Report, std::int32_t)>;
 
-struct PlayerCulture;
+}
+
+namespace GameCore::Player { struct Culture; }
+
+namespace Simulation::Civics {
 
 struct TourismLocation {
     std::int32_t plot;
@@ -344,13 +376,13 @@ struct TourismCity {
     std::int32_t nonreligious = 0;
     std::int32_t min_era = -1;
     std::int32_t enhanced_percent = 0;
-    const tourism::City* live = nullptr; // Supplies both recording and current outputs when bound.
+    const Tourism::City* live = nullptr; // Supplies both recording and current outputs when bound.
 };
 
 struct Major {
     std::int32_t id;
     std::int32_t team;
-    PlayerCulture& culture;
+    GameCore::Player::Culture& culture;
     std::bitset<64> met{};
     std::int32_t majority_religion = -1;
     std::int32_t era = -1;
@@ -371,7 +403,7 @@ struct TourismWorld {
     bool game_present = true;
     bool winning_team = false;
     bool culture_victory_enabled = true;
-    culture_operations::NationalParks* parks = nullptr;
+    GameCore::Game::NationalParks* parks = nullptr;
 };
 
 enum class CivicStep {
@@ -394,14 +426,14 @@ struct CivicEffects {
 struct CultureTurn {
     CultureInputs yield{};
     const TourismWorld* tourism = nullptr; // Majors only.
-    policies::PlayerPolicies* policies = nullptr;
-    const policies::Context* context = nullptr;
+    Policies::PlayerPolicies* policies = nullptr;
+    const Policies::Context* context = nullptr;
     std::int32_t turn = 0; // Used with dark and golden when no policy context is provided.
     std::int32_t era_start_turn = -1;
     bool dark = false;
     bool golden = false;
     Observer report{};
-    std::function<void(const policies::PlayerPolicies&, policies::Signal, std::int32_t)> policy_signal{};
+    std::function<void(const Policies::PlayerPolicies&, Policies::Signal, std::int32_t)> policy_signal{};
 };
 
 struct CultureBombTrigger {
@@ -410,13 +442,17 @@ struct CultureBombTrigger {
     bool operator==(const CultureBombTrigger&) const = default;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Argument processor results. Missing definition references resolve to -1.
 // Linux XP2 RVA 0x2430e50
 struct AddCultureBombTrigger {
-    CultureBombTrigger trigger{};
-    bool Initialize(const CultureBombTrigger& arguments = {});
-    bool Apply(PlayerCulture&) const;
-    bool Remove(PlayerCulture&) const;
+    Simulation::Civics::CultureBombTrigger trigger{};
+    bool Initialize(const Simulation::Civics::CultureBombTrigger& arguments = {});
+    bool Apply(GameCore::Player::Culture&) const;
+    bool Remove(GameCore::Player::Culture&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -429,8 +465,8 @@ public:
 // Linux XP2 RVA 0x2438720
 struct AllDistrictsCultureBomb {
     bool Initialize();
-    bool Apply(PlayerCulture&, std::span<const ZoningDefinition>) const;
-    bool Remove(PlayerCulture&, std::span<const ZoningDefinition>) const;
+    bool Apply(GameCore::Player::Culture&, std::span<const Simulation::ZoningDefinition>) const;
+    bool Remove(GameCore::Player::Culture&, std::span<const Simulation::ZoningDefinition>) const;
 
 public:
     static const char * GetTypeName();
@@ -438,6 +474,10 @@ public:
     // XP2 declaration 0x2616910
     static void Construct();
 };
+
+} // namespace GameEffects::Effects
+
+namespace GameCore::Player {
 
 struct GreatWorkObjectTourismModifier {
     GreatWorkObjectTourismModifier();
@@ -451,18 +491,18 @@ public:
     AutoVariableString toString() const;
 };
 
-struct PlayerCulture {
-    explicit PlayerCulture(initialization::Player* player);
-    explicit PlayerCulture(const GameCulture& game, initialization::Player* player = nullptr);
+struct Culture {
+    explicit Culture(Instance* player);
+    explicit Culture(const GameCore::Game::Culture& game, Instance* player = nullptr);
 
     std::vector<bool> acquired;
     std::vector<bool> boost_triggered;
     std::vector<std::int32_t> progress_q8;
-    std::vector<CivicId> queue;
+    std::vector<Simulation::Civics::CivicId> queue;
     std::int32_t overflow_q8 = 0;
     std::int32_t culture_rate_change_q8 = 0;
     bool completed_this_turn = false;
-    CivicId completed_civic = no_civic;
+    Simulation::Civics::CivicId completed_civic = Simulation::Civics::no_civic;
     bool government_change_considered = false;
     std::int32_t lifetime_culture_q8 = 0;
     std::int32_t staycationers = 0;
@@ -483,13 +523,13 @@ struct PlayerCulture {
     std::array<std::int32_t, 64> tourists_from{};
     std::array<bool, 64> dominant_over{};
     std::array<std::int32_t, 64> turns_until_dominant{};
-    std::vector<TourismLocation> locations;
+    std::vector<Simulation::Civics::TourismLocation> locations;
     std::int32_t alliance_culture_q8 = 0;
     std::int32_t auto_themed_building = -1;
-    std::vector<CultureBombTrigger> culture_bomb_triggers;
+    std::vector<Simulation::Civics::CultureBombTrigger> culture_bomb_triggers;
     std::vector<std::pair<std::int32_t, std::int32_t>> tourism_into_favor;
     bool culture_bomb_converts_city = false;
-    std::vector<std::pair<std::int32_t, CivicId>> feature_unlocks;
+    std::vector<std::pair<std::int32_t, Simulation::Civics::CivicId>> feature_unlocks;
     std::int32_t national_park_tourism_modifier_q8 = 0;
     std::vector<GreatWorkObjectTourismModifier> great_work_tourism;
     std::vector<std::pair<std::int32_t, std::int32_t>> building_favor;
@@ -500,40 +540,40 @@ struct PlayerCulture {
     std::int32_t auto_themed_wonder_slots = std::numeric_limits<std::int32_t>::max();
     std::int32_t all_great_works_tourism_modifier = 0, all_great_works_yield_modifier = 0;
     // Optional binding for the global civic acquisition signal.
-    const CivicEffects* effects = nullptr;
-    research::BoostManager* boost_manager = nullptr;
+    const Simulation::Civics::CivicEffects* effects = nullptr;
+    GameCore::Boost::Manager* boost_manager = nullptr;
     std::int32_t owner = -1;
-    resource_reveal::Resources* resources = nullptr;
+    Simulation::ResourceReveal::Resources* resources = nullptr;
     // When attached, the player's event listener delivers the resource callback.
-    initialization::GameSignals* game_signals = nullptr;
+    GameCore::Game::Signals* game_signals = nullptr;
 
-    initialization::Player* parent = nullptr;
+    Instance* parent = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
 
-    void Initialize(initialization::Player&, const GameCulture&, policies::PlayerPolicies&, const policies::Rules&);
+    void Initialize(Instance&, const GameCore::Game::Culture&, Simulation::Policies::PlayerPolicies&, const Simulation::Policies::Rules&);
     void Uninitialize();
-    [[nodiscard]] const initialization::Player& GetPlayer() const;
-    [[nodiscard]] initialization::Player& EditPlayer();
-    [[nodiscard]] std::vector<CivicId>& EditCivicQueue();
-    void Reset(const GameCulture&, policies::PlayerPolicies&, const policies::Rules&);
-    void SetCivicCompletedThisTurn(bool value, const Observer& report = {});
-    bool operator==(const PlayerCulture&) const = default;
+    [[nodiscard]] const Instance& GetPlayer() const;
+    [[nodiscard]] Instance& EditPlayer();
+    [[nodiscard]] std::vector<Simulation::Civics::CivicId>& EditCivicQueue();
+    void Reset(const GameCore::Game::Culture&, Simulation::Policies::PlayerPolicies&, const Simulation::Policies::Rules&);
+    void SetCivicCompletedThisTurn(bool value, const Simulation::Civics::Observer& report = {});
+    bool operator==(const Culture&) const = default;
     [[nodiscard]] std::int32_t GetStaycationers() const;
     [[nodiscard]] std::int32_t GetLifetimeCulture() const;
     [[nodiscard]] bool CivicCompletedThisTurn() const;
-    [[nodiscard]] CivicId GetCivicCompletedThisTurn() const;
+    [[nodiscard]] Simulation::Civics::CivicId GetCivicCompletedThisTurn() const;
     [[nodiscard]] bool GovernmentChangeConsidered() const;
     void SetGovernmentChangeConsidered(bool value, const std::function<void()>& update_blocking);
 
     [[nodiscard]] std::int32_t GetCultureRateChange() const;
-    void SetCultureRateChange(std::int32_t value_q8, const Observer& = {});
-    void ChangeCultureRateChange(std::int32_t delta_q8, const Observer& = {});
-    [[nodiscard]] GameAttribute CalculateCultureYield(const CultureInputs&) const;
-    [[nodiscard]] std::int32_t GetCultureYield(const CultureInputs&) const;
-    [[nodiscard]] static bool IsInAnarchy(const policies::PlayerPolicies&);
-    static void EndAnarchy(policies::PlayerPolicies&);
-    void CheckGovernmentNotifications(const Observer&) const;
-    void DoCulture(const GameCulture&, const CultureTurn&);
+    void SetCultureRateChange(std::int32_t value_q8, const Simulation::Civics::Observer& = {});
+    void ChangeCultureRateChange(std::int32_t delta_q8, const Simulation::Civics::Observer& = {});
+    [[nodiscard]] Simulation::GameAttribute CalculateCultureYield(const Simulation::Civics::CultureInputs&) const;
+    [[nodiscard]] std::int32_t GetCultureYield(const Simulation::Civics::CultureInputs&) const;
+    [[nodiscard]] static bool IsInAnarchy(const Simulation::Policies::PlayerPolicies&);
+    static void EndAnarchy(Simulation::Policies::PlayerPolicies&);
+    void CheckGovernmentNotifications(const Simulation::Civics::Observer&) const;
+    void DoCulture(const GameCore::Game::Culture&, const Simulation::Civics::CultureTurn&);
 
     void ChangeStaycationers(std::int32_t delta);
     [[nodiscard]] std::int32_t GetLastTurnStaycationers() const;
@@ -554,8 +594,8 @@ struct PlayerCulture {
     [[nodiscard]] std::int32_t GetOtherGovernmentIntoleranceMultiplier() const;
     void ChangeOtherGovernmentIntoleranceModifier(std::int32_t delta);
     [[nodiscard]] std::int32_t GetOtherGovernmentIntoleranceModifier(
-        const policies::Rules&, std::int32_t first, std::int32_t second) const;
-    [[nodiscard]] static std::int32_t GetTurnAdopted(const policies::PlayerPolicies&);
+        const Simulation::Policies::Rules&, std::int32_t first, std::int32_t second) const;
+    [[nodiscard]] static std::int32_t GetTurnAdopted(const Simulation::Policies::PlayerPolicies&);
 
     void SetAutoThemedBuilding(std::int32_t type);
     [[nodiscard]] std::int32_t GetAutoThemedBuilding() const;
@@ -572,51 +612,51 @@ struct PlayerCulture {
 
     void AddTourismIntoFavor(std::int32_t tourism, std::int32_t favor);
     void RemoveTourismIntoFavor(std::int32_t tourism, std::int32_t favor);
-    [[nodiscard]] std::int32_t GetTourismIntoFavorCalculated(const tourism::Player&) const;
+    [[nodiscard]] std::int32_t GetTourismIntoFavorCalculated(const Simulation::Tourism::Player&) const;
     void SetFavorPerTurnFromBuilding(std::int32_t building, std::int32_t value);
     [[nodiscard]] std::int32_t GetFavorPerTurnFromBuilding(std::int32_t building) const;
     [[nodiscard]] std::int32_t CalcFavorPerTurnFromCurrentBuildings(
-        const tourism::Player&, std::int32_t building_count) const;
+        const Simulation::Tourism::Player&, std::int32_t building_count) const;
 
     [[nodiscard]] std::int32_t GetTouristsAt(std::int32_t plot) const;
     void ChangeTourismNationalParksModifier(std::int32_t change);
     [[nodiscard]] std::int32_t GetTourismNationalParksModifier() const;
     // DWARF: bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
-    [[nodiscard]] bool IsEverAutoThemable(GameCore::BuildingTypes building, const tourism::Player&) const;
+    [[nodiscard]] bool IsEverAutoThemable(GameCore::BuildingTypes building, const Simulation::Tourism::Player&) const;
     // DWARF: bool HasGreatWork(GameCore::GreatWorkListIndex iIndex, GameCore::Player::CityID * pCityId, GameCore::BuildingTypes * pBuilding, int * pSlot) const;
-    [[nodiscard]] bool HasGreatWork(std::int32_t work, const tourism::Player&, WorkerCityID* city = nullptr,
+    [[nodiscard]] bool HasGreatWork(std::int32_t work, const Simulation::Tourism::Player&, Simulation::WorkerCityID* city = nullptr,
         std::int32_t* building = nullptr, std::int32_t* slot = nullptr) const;
     // DWARF: int GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const;
-    [[nodiscard]] std::int32_t GetTourismAt(std::int32_t plot, const tourism::Rules&,
-        std::span<const tourism::City> cities) const;
+    [[nodiscard]] std::int32_t GetTourismAt(std::int32_t plot, const Simulation::Tourism::Rules&,
+        std::span<const Simulation::Tourism::City> cities) const;
     void AddTourismAtPlot(std::int32_t plot, std::int32_t amount);
-    void RecordTourism(const TourismWorld&);
-    [[nodiscard]] std::int32_t ComputeTourismOn(const GameCulture&, const TourismWorld&,
-        const Major& other) const;
+    void RecordTourism(const Simulation::Civics::TourismWorld&);
+    [[nodiscard]] std::int32_t ComputeTourismOn(const GameCore::Game::Culture&, const Simulation::Civics::TourismWorld&,
+        const Simulation::Civics::Major& other) const;
     [[nodiscard]] std::int32_t GetTourismOn(std::int32_t player) const;
     void ChangeTourismOn(std::int32_t player, std::int32_t delta_q8);
     [[nodiscard]] std::int32_t GetTouristsFrom(std::int32_t player) const;
-    [[nodiscard]] std::int32_t GetTheoreticalTouristsFrom(const GameCulture&, const TourismWorld&,
-        const Major& origin) const;
-    [[nodiscard]] std::int32_t ComputeTouristsFrom(const GameCulture&, const TourismWorld&,
-        const Major& origin) const;
-    [[nodiscard]] std::int32_t GetTotalTouristsFromMyCiv(const GameCulture&, const TourismWorld&) const;
-    void RecomputeTourismOn(const GameCulture&, const TourismWorld&, const Major& other);
-    void ApplyTourism(const GameCulture&, const TourismWorld&);
-    void DistributeTourists(const TourismWorld&);
-    [[nodiscard]] std::int32_t GetTouristsTo(const TourismWorld&) const;
+    [[nodiscard]] std::int32_t GetTheoreticalTouristsFrom(const GameCore::Game::Culture&, const Simulation::Civics::TourismWorld&,
+        const Simulation::Civics::Major& origin) const;
+    [[nodiscard]] std::int32_t ComputeTouristsFrom(const GameCore::Game::Culture&, const Simulation::Civics::TourismWorld&,
+        const Simulation::Civics::Major& origin) const;
+    [[nodiscard]] std::int32_t GetTotalTouristsFromMyCiv(const GameCore::Game::Culture&, const Simulation::Civics::TourismWorld&) const;
+    void RecomputeTourismOn(const GameCore::Game::Culture&, const Simulation::Civics::TourismWorld&, const Simulation::Civics::Major& other);
+    void ApplyTourism(const GameCore::Game::Culture&, const Simulation::Civics::TourismWorld&);
+    void DistributeTourists(const Simulation::Civics::TourismWorld&);
+    [[nodiscard]] std::int32_t GetTouristsTo(const Simulation::Civics::TourismWorld&) const;
     [[nodiscard]] bool IsDominantOver(std::int32_t player) const;
     void SetDominantOver(std::int32_t player, bool value);
     [[nodiscard]] std::int32_t GetTurnsUntilDominant(std::int32_t player) const;
     void SetTurnsUntilDominant(std::int32_t player, std::int32_t turns);
-    [[nodiscard]] std::int32_t ComputeTurnsUntilDominant(const TourismWorld&, const Major&) const;
-    [[nodiscard]] std::int32_t GetTurnsUntilVictory(const TourismWorld&) const;
-    void CheckForDominance(const TourismWorld&, const Observer& = {});
+    [[nodiscard]] std::int32_t ComputeTurnsUntilDominant(const Simulation::Civics::TourismWorld&, const Simulation::Civics::Major&) const;
+    [[nodiscard]] std::int32_t GetTurnsUntilVictory(const Simulation::Civics::TourismWorld&) const;
+    void CheckForDominance(const Simulation::Civics::TourismWorld&, const Simulation::Civics::Observer& = {});
 
     void ChangeFreeCivicBoostWonderEra(std::int32_t delta);
     [[nodiscard]] std::int32_t GetFreeCivicBoostWonderEra() const;
-    [[nodiscard]] bool HasCivicsForUnit(const GameCulture&, std::int32_t unit) const;
-    [[nodiscard]] bool HasCivicsForImprovement(const GameCulture&, std::int32_t improvement) const;
+    [[nodiscard]] bool HasCivicsForUnit(const GameCore::Game::Culture&, std::int32_t unit) const;
+    [[nodiscard]] bool HasCivicsForImprovement(const GameCore::Game::Culture&, std::int32_t improvement) const;
 
     void SetCultureBombConvertsCity(bool value);
     [[nodiscard]] bool DoesCultureBombConvertsCity() const;
@@ -628,74 +668,74 @@ struct PlayerCulture {
     void RemoveImprovementCultureBombTrigger(std::int32_t type, bool capture_owned);
     [[nodiscard]] bool IsImprovementCultureBombTrigger(std::int32_t type, bool* capture_owned = nullptr) const;
     [[nodiscard]] bool IsBuildingCultureBombTrigger(std::int32_t type, bool* capture_owned = nullptr) const;
-    [[nodiscard]] bool IsDistrictCultureBombTrigger(const PlayerDistrictProduction&,
+    [[nodiscard]] bool IsDistrictCultureBombTrigger(const Districts&,
         std::int32_t type, bool* capture_owned = nullptr) const;
 
-    [[nodiscard]] bool HasCivic(const GameCulture& game, CivicId id) const;
-    [[nodiscard]] bool HasBoostBeenTriggered(const GameCulture& game, CivicId id) const;
-    [[nodiscard]] std::int32_t GetCulturalProgress(const GameCulture& game, CivicId id) const;
-    [[nodiscard]] std::int32_t GetCultureCost(const GameCulture& game, CivicId id) const;
+    [[nodiscard]] bool HasCivic(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const;
+    [[nodiscard]] bool HasBoostBeenTriggered(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const;
+    [[nodiscard]] std::int32_t GetCulturalProgress(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const;
+    [[nodiscard]] std::int32_t GetCultureCost(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(
-        const GameCulture& game, CivicId id, std::int32_t yield_q8) const;
+        const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, std::int32_t yield_q8) const;
     [[nodiscard]] std::int32_t GetTurnsLeft(
-        const GameCulture& game, CivicId id, const CultureInputs& input) const;
+        const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, const Simulation::Civics::CultureInputs& input) const;
     [[nodiscard]] std::int32_t GetTurnsLeftOnCurrentCivic(
-        const GameCulture& game, const CultureInputs& input) const;
+        const GameCore::Game::Culture& game, const Simulation::Civics::CultureInputs& input) const;
     [[nodiscard]] std::int32_t EstimateTurnsTo(
-        const GameCulture& game, CivicId id, std::int32_t yield_q8) const;
-    [[nodiscard]] std::int32_t GetNumCivicsCompleted(const GameCulture& game, bool repeats) const;
-    [[nodiscard]] std::int32_t GetPercentCompleteAllCivics(const GameCulture& game) const;
-    [[nodiscard]] bool IsRemainingCivic(const GameCulture& game, CivicId id) const;
-    [[nodiscard]] bool MoreCivics(const GameCulture& game) const;
-    [[nodiscard]] bool CanProgress(const GameCulture& game, CivicId id) const;
-    [[nodiscard]] bool IsCivicRevealed(const GameCulture& game, CivicId id) const;
+        const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, std::int32_t yield_q8) const;
+    [[nodiscard]] std::int32_t GetNumCivicsCompleted(const GameCore::Game::Culture& game, bool repeats) const;
+    [[nodiscard]] std::int32_t GetPercentCompleteAllCivics(const GameCore::Game::Culture& game) const;
+    [[nodiscard]] bool IsRemainingCivic(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const;
+    [[nodiscard]] bool MoreCivics(const GameCore::Game::Culture& game) const;
+    [[nodiscard]] bool CanProgress(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const;
+    [[nodiscard]] bool IsCivicRevealed(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const;
 
-    [[nodiscard]] const std::vector<CivicId>& GetCivicQueue() const noexcept;
-    [[nodiscard]] CivicId GetProgressingCivic() const;
-    [[nodiscard]] bool IsProgressingCivic(CivicId id) const;
-    void SetProgressingCivic(const GameCulture& game, CivicId id, InsertMode mode, const Observer& = {});
-    void SetProgressingCivic(std::vector<CivicId> incoming, InsertMode mode, const Observer& = {});
+    [[nodiscard]] const std::vector<Simulation::Civics::CivicId>& GetCivicQueue() const noexcept;
+    [[nodiscard]] Simulation::Civics::CivicId GetProgressingCivic() const;
+    [[nodiscard]] bool IsProgressingCivic(Simulation::Civics::CivicId id) const;
+    void SetProgressingCivic(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, Simulation::Civics::InsertMode mode, const Simulation::Civics::Observer& = {});
+    void SetProgressingCivic(std::vector<Simulation::Civics::CivicId> incoming, Simulation::Civics::InsertMode mode, const Simulation::Civics::Observer& = {});
 
     // Progress setters report completion. Cross-player signals are separate.
-    void SetCivic(const GameCulture& game, CivicId id, bool value);
-    bool SetCulturalProgress(const GameCulture& game, CivicId id, std::int32_t value_q8,
-        const TourismWorld* tourism = nullptr, const Observer& = {});
-    bool ChangeCulturalProgress(const GameCulture& game, CivicId id, std::int32_t delta_q8,
-        const TourismWorld* tourism = nullptr, const Observer& = {});
-    bool ChangeCurrentCulturalProgress(const GameCulture& game, std::int32_t delta_q8);
+    void SetCivic(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, bool value);
+    bool SetCulturalProgress(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, std::int32_t value_q8,
+        const Simulation::Civics::TourismWorld* tourism = nullptr, const Simulation::Civics::Observer& = {});
+    bool ChangeCulturalProgress(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, std::int32_t delta_q8,
+        const Simulation::Civics::TourismWorld* tourism = nullptr, const Simulation::Civics::Observer& = {});
+    bool ChangeCurrentCulturalProgress(const GameCore::Game::Culture& game, std::int32_t delta_q8);
     // Civic portion only. Supply the final yield and resolved age/anarchy transitions.
-    void DoCulture(const GameCulture& game, std::int32_t yield_q8,
+    void DoCulture(const GameCore::Game::Culture& game, std::int32_t yield_q8,
         bool anarchy_ended = false, bool dark_or_golden_age_started = false);
     void DoEndTurn();
-    void OnPlayerCivicCulturevated(const GameCulture& game, CivicId id, PlayerKind source,
-        PlayerKind recipient, std::span<const PlayerCulture> alive_majors,
-        const initialization::Initializer* live = nullptr);
+    void OnPlayerCivicCulturevated(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, Simulation::Civics::PlayerKind source,
+        Simulation::Civics::PlayerKind recipient, std::span<const Culture> alive_majors,
+        const Simulation::Initialization::Initializer* live = nullptr);
 
-    [[nodiscard]] bool CanTriggerBoost(const GameCulture& game, CivicId id,
-        const research::GameTechs& techs, const research::PlayerTechs& player_techs,
+    [[nodiscard]] bool CanTriggerBoost(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id,
+        const GameCore::Game::Techs& techs, const Techs& player_techs,
         std::int32_t unique_districts_available) const;
-    void SetFeatureModifiedUnlock(std::int32_t feature, CivicId civic);
+    void SetFeatureModifiedUnlock(std::int32_t feature, Simulation::Civics::CivicId civic);
     [[nodiscard]] std::int32_t GetModifiedBoost() const;
     void ChangeModifiedBoost(std::int32_t change);
-    [[nodiscard]] bool CanTriggerThisBoost(const GameCulture& game, const Boost& boost,
-        const research::GameTechs& techs, const research::PlayerTechs& player_techs,
+    [[nodiscard]] bool CanTriggerThisBoost(const GameCore::Game::Culture& game, const Simulation::Civics::Boost& boost,
+        const GameCore::Game::Techs& techs, const Techs& player_techs,
         std::int32_t unique_districts_available) const;
-    void TriggerBoost(const GameCulture& game, CivicId id, std::int32_t source = 0);
-    void ReverseBoost(const GameCulture& game, CivicId id);
-    void GrantRandomBoostsByEra(const GameCulture& game, std::int32_t count,
-        std::int32_t first, std::int32_t last, Random& gameplay);
-    void GrantRandomBoostGoodyHut(const GameCulture& game, std::int32_t count, Random& gameplay,
+    void TriggerBoost(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id, std::int32_t source = 0);
+    void ReverseBoost(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id);
+    void GrantRandomBoostsByEra(const GameCore::Game::Culture& game, std::int32_t count,
+        std::int32_t first, std::int32_t last, GameCore::Random& gameplay);
+    void GrantRandomBoostGoodyHut(const GameCore::Game::Culture& game, std::int32_t count, GameCore::Random& gameplay,
         std::int32_t source = 1);
-    void GrantRandomCivics(const GameCulture& game, std::int32_t count, Random& gameplay,
-        const CultureTurn& input = {});
-    void SetNumFreeCivicBoostOnNewEra(const GameCulture& game, std::int32_t change,
-        bool immediate, std::int32_t player_era, Random& gameplay);
+    void GrantRandomCivics(const GameCore::Game::Culture& game, std::int32_t count, GameCore::Random& gameplay,
+        const Simulation::Civics::CultureTurn& input = {});
+    void SetNumFreeCivicBoostOnNewEra(const GameCore::Game::Culture& game, std::int32_t change,
+        bool immediate, std::int32_t player_era, GameCore::Random& gameplay);
 
 private:
-    [[nodiscard]] detail::Pool BoostCandidates(const GameCulture& game,
+    [[nodiscard]] Simulation::Civics::Detail::Pool BoostCandidates(const GameCore::Game::Culture& game,
         std::int32_t first, std::int32_t last) const;
-    void CheckStorage(const GameCulture& game) const;
-    void CheckContext(const GameCulture&, const CultureTurn&) const;
+    void CheckStorage(const GameCore::Game::Culture& game) const;
+    void CheckContext(const GameCore::Game::Culture&, const Simulation::Civics::CultureTurn&) const;
 
 public:
     // XP2 declaration 0x2a71590
@@ -721,4 +761,4 @@ public:
     Localization::String GetTouristsFromTooltip(GameCore::PlayerTypes ePlayer) const;
 };
 
-}  // namespace c6::civics
+} // namespace GameCore::Player

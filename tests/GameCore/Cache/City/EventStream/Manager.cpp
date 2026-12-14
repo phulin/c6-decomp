@@ -84,13 +84,13 @@ void city_events() {
     GameCore::Cache::Map::Instance map(nullptr);
     map.Initialize(&f.world, false);
     map.EditCityPlots().Initialize();
-    c6::CachedTurn player(owner);
-    c6::CachedTurn* players[] = {nullptr, nullptr, &player};
+    GameCore::Cache::Player::Instance player(owner);
+    GameCore::Cache::Player::Instance* players[] = {nullptr, nullptr, &player};
     const PlayerTypes alive[] = {owner};
-    c6::PowerRules power;
-    c6::BorderExpansion border{f.map, f.gameplay};
-    c6::city_transfer::World transfers{f.cities};
-    c6::trade::Manager trade{f.map};
+    Simulation::PowerRules power;
+    Simulation::BorderExpansion border{f.map, f.gameplay};
+    Simulation::CityTransfer::World transfers{f.cities};
+    GameCore::Trade::Manager trade{f.map};
     Engine engine;
     Services::ms_pkEngineUtility = &engine;
     Manager::Initialize({f.world, map, players, alive, owner, power, border, transfers, trade, 3});
@@ -176,12 +176,12 @@ void city_events() {
     check(engine.blocks == std::vector<unsigned>{0xe05ec908, 0xd559f80d, 0xd559f80d, 0xe05ec908},
           "nested block dispatch and empty end");
     // Bind a live city to its real district, yield and identity owners.
-    c6::religion::PlayerReligion religion{2};
-    c6::plot_yield::Player mapped;
+    GameCore::Player::Religion religion{2};
+    Simulation::PlotYield::Player mapped;
     f.yields.players.slots[2] = {0, &mapped};
     f.defs.yields.resize(6);
-    c6::PlayerDistrictProduction production{};
-    c6::DistrictProduction districts{production, f.yields, {}};
+    GameCore::Player::Districts production{};
+    GameCore::City::Districts districts{production, f.yields, {}};
     auto& live = f.cities.players[2].cities.try_emplace(cityID, WorkerCityID{2, cityID}, religion).first->second;
     check(live.HasCityBuildAI(), "constructed AI ownership");
     live.has_city_build_ai = false;
@@ -190,11 +190,11 @@ void city_events() {
     live.city.population = 11;
     live.city.growth.food_q8 = 303;
     live.queue.effects.districts = &districts;
-    live.yields.emplace(c6::CityYields{live.city, live.citizens, live.queue, f.yields, live.plot_state});
+    live.yields.emplace(Simulation::CityYields{live.city, live.citizens, live.queue, f.yields, live.plot_state});
     live.EditDynamicProperties().SetVariant(17, 99);
     f.faith.players[2].pantheon = 3;
-    c6::identity::Player identityPlayers[] = {{{}, 2}};
-    const c6::identity::CulturalIdentity* identities[] = {&live.identity};
+    GameCore::Player::CulturalIdentity identityPlayers[] = {{{}, 2}};
+    const GameCore::City::CulturalIdentity* identities[] = {&live.identity};
     transfers.pressure.map = &f.map;
     transfers.pressure.alive = identityPlayers;
     transfers.pressure.cities = identities;
@@ -272,8 +272,8 @@ void city_events() {
     f.game.visibility = nullptr;
     f.culture.definitions.push_back({20});
     f.culture.nodes.push_back({0});
-    c6::city_transfer::Player foundingPlayer{transfers, 2};
-    c6::city_transfer::Roster roster{foundingPlayer};
+    Simulation::CityTransfer::Player foundingPlayer{transfers, 2};
+    Simulation::CityTransfer::Roster roster{foundingPlayer};
     roster.grants.culture.lifetime_culture_q8 = 751;
     roster.grants.culture.queue = {0};
     roster.grants.culture.progress_q8.at(0) = 514;
@@ -281,17 +281,17 @@ void city_events() {
     roster.grants.policies.slots.push_back({0, -1});
     const PlotCoord site{3, 1};
     const int centerIndex = f.map.GetPlotIndex(site);
-    f.defs.districts = {{plot_yield::city_center}};
+    f.defs.districts = {{PlotYield::city_center}};
     f.cities.center_district = 0;
     const ZoningDefinition zones[] = {{}};
     production.definitions = zones;
     production.costs.resize(1);
-    f.cities.workers = [](found_city::Record&) {
+    f.cities.workers = [](GameCore::City::Instance&) {
         WorkerInputs inputs;
         inputs.food_surplus_q8 = [] { return 0; };
         return inputs;
     };
-    plot_yield::DistrictState state{0};
+    PlotYield::DistrictState state{0};
     DistrictWork district{state, centerIndex};
     districts.set_district_type = [&](int type, int plot) {
         check(type == 0 && plot == centerIndex, "placement district");
@@ -299,8 +299,8 @@ void city_events() {
         return true;
     };
     f.cities.create_city_build_ai = [](auto&, bool) { return std::nullopt; };
-    f.cities.dispatch = [&](found_city::Step step, found_city::Record* record, auto*, int) {
-        if (step != found_city::Step::initialized) return;
+    f.cities.dispatch = [&](FoundCity::Step step, GameCore::City::Instance* record, auto*, int) {
+        if (step != FoundCity::Step::initialized) return;
         record->queue.effects.districts = &districts;
         record->identity.always_loyal = 1;
         identities[0] = &record->identity;

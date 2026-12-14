@@ -29,7 +29,7 @@ void ITradeManager::PushMethods(lua_State* L, int t) {
     GameCore::Lua::detail::setMethod(L, t, "CalculateYieldFromIncomingRoutes", lCalculateYieldFromIncomingRoutes);
 }
 
-static bool tradeEndpoints(lua_State* L, c6::trade::CityID& from, c6::trade::CityID& to) {
+static bool tradeEndpoints(lua_State* L, Simulation::Trade::CityID& from, Simulation::Trade::CityID& to) {
     Player::CityID origin, destination;
     if (!GetOriginAndDestination(L, ITradeManager::GetStartingArgIndex(), origin, destination)) return false;
     from = {origin.GetPlayer(), origin.GetID()};
@@ -40,7 +40,7 @@ static bool tradeEndpoints(lua_State* L, c6::trade::CityID& from, c6::trade::Cit
 // Linux XP2 RVA 0x2cdfb80
 int32_t ITradeManager::lCanStartRoute(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     bool allowed = false;
     if (tradeEndpoints(L, from, to)) {
         allowed = manager->CanStartRoute(from, to, false);
@@ -52,7 +52,7 @@ int32_t ITradeManager::lCanStartRoute(lua_State* L) {
 // Linux XP2 RVA 0x2cdfc20
 int32_t ITradeManager::lCanStartRouteWithResource(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     bool allowed = false;
     if (tradeEndpoints(L, from, to)) {
         const int resource = lua_tointeger(L, 6);
@@ -65,21 +65,21 @@ int32_t ITradeManager::lCanStartRouteWithResource(lua_State* L) {
 // Linux XP2 RVA 0x2cdfcd0
 int32_t ITradeManager::lCalculateOriginYieldFromPotentialRoute(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateOriginYieldFromPotentialRoute(from, to, yield);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdfda0
 int32_t ITradeManager::lCalculateOriginYieldsFromPotentialRoute(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         amounts = manager->CalculateOriginYieldsFromPotentialRoute(from, to);
     }
@@ -90,21 +90,21 @@ int32_t ITradeManager::lCalculateOriginYieldsFromPotentialRoute(lua_State* L) {
 // Linux XP2 RVA 0x2cdfeb0
 int32_t ITradeManager::lCalculateDestinationYieldFromPotentialRoute(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateDestinationYieldFromPotentialRoute(from, to, yield);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2cdff80
 int32_t ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         amounts = manager->CalculateDestinationYieldsFromPotentialRoute(from, to);
     }
@@ -115,22 +115,22 @@ int32_t ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(lua_State* 
 // Linux XP2 RVA 0x2ce0090
 int32_t ITradeManager::lCalculateOriginYieldFromAttachingResource(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateOriginYieldFromAttachingResource(from, to, yield, resource);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce0170
 int32_t ITradeManager::lCalculateOriginYieldsFromAttachingResource(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         const int resource = lua_tointeger(L, 6);
         amounts = manager->CalculateOriginYieldsFromAttachingResource(from, to, resource);
@@ -142,22 +142,22 @@ int32_t ITradeManager::lCalculateOriginYieldsFromAttachingResource(lua_State* L)
 // Linux XP2 RVA 0x2ce02a0
 int32_t ITradeManager::lCalculateDestinationYieldFromAttachingResource(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateDestinationYieldFromAttachingResource(from, to, yield, resource);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce0380
 int32_t ITradeManager::lCalculateDestinationYieldsFromAttachingResource(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         const int resource = lua_tointeger(L, 6);
         amounts = manager->CalculateDestinationYieldsFromAttachingResource(from, to, resource);
@@ -169,21 +169,21 @@ int32_t ITradeManager::lCalculateDestinationYieldsFromAttachingResource(lua_Stat
 // Linux XP2 RVA 0x2ce04b0
 int32_t ITradeManager::lCalculateOriginYieldFromPath(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateOriginYieldFromPath(from, to, yield);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce0580
 int32_t ITradeManager::lCalculateOriginYieldsFromPath(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         amounts = manager->CalculateOriginYieldsFromPath(from, to);
     }
@@ -194,21 +194,21 @@ int32_t ITradeManager::lCalculateOriginYieldsFromPath(lua_State* L) {
 // Linux XP2 RVA 0x2ce0690
 int32_t ITradeManager::lCalculateDestinationYieldFromPath(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         raw = manager->CalculateDestinationYieldFromPath(from, to, yield);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce0760
 int32_t ITradeManager::lCalculateDestinationYieldsFromPath(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         amounts = manager->CalculateDestinationYieldsFromPath(from, to);
     }
@@ -219,22 +219,22 @@ int32_t ITradeManager::lCalculateDestinationYieldsFromPath(lua_State* L) {
 // Linux XP2 RVA 0x2ce0870
 int32_t ITradeManager::lCalculateOriginYieldFromModifiers(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateOriginYieldFromModifiers(from, to, yield, resource, true);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce0960
 int32_t ITradeManager::lCalculateOriginYieldsFromModifiers(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         const int resource = lua_tointeger(L, 6);
         amounts = manager->CalculateOriginYieldsFromModifiers(from, to, resource, true, -1);
@@ -246,22 +246,22 @@ int32_t ITradeManager::lCalculateOriginYieldsFromModifiers(lua_State* L) {
 // Linux XP2 RVA 0x2ce0aa0
 int32_t ITradeManager::lCalculateDestinationYieldFromModifiers(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
+    Simulation::Trade::CityID from, to;
     int raw = 0;
     if (tradeEndpoints(L, from, to)) {
         const int yield = lua_tointeger(L, 6);
         const int resource = lua_tointeger(L, 7);
         raw = manager->CalculateDestinationYieldFromModifiers(from, to, yield, resource, true);
     }
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce0b90
 int32_t ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State* L) {
     auto* manager = GetInstance(L, 1);
-    c6::trade::CityID from, to;
-    c6::trade::Amounts amounts;
+    Simulation::Trade::CityID from, to;
+    Simulation::Trade::Amounts amounts;
     if (tradeEndpoints(L, from, to)) {
         const int resource = lua_tointeger(L, 6);
         amounts = manager->CalculateDestinationYieldsFromModifiers(from, to, resource, true, -1);
@@ -277,7 +277,7 @@ int32_t ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State* L) {
     const Player::CityID city(static_cast<PlayerTypes>(owner), lua_tointeger(L, 3));
     const int yield = lua_tointeger(L, 4);
     const auto raw = manager->CalculateYieldFromOutgoingRoutes({city.GetPlayer(), city.GetID()}, yield);
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 
@@ -288,7 +288,7 @@ int32_t ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State* L) {
     const Player::CityID city(static_cast<PlayerTypes>(owner), lua_tointeger(L, 3));
     const int yield = lua_tointeger(L, 4);
     const auto raw = manager->CalculateYieldFromIncomingRoutes({city.GetPlayer(), city.GetID()}, yield);
-    Args::pushValue(L, c6::FixedPointT<8>{raw});
+    Args::pushValue(L, FixedPointT<8>{raw});
     return 1;
 }
 

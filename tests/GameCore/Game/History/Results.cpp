@@ -16,11 +16,11 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::history;
-namespace init = c6::initialization;
-namespace result = c6::ranged_operations;
-namespace ops = c6::skip_turn;
+using namespace Simulation;
+using namespace Simulation::History;
+namespace init = Simulation::Initialization;
+namespace result = Simulation::RangedOperations;
+namespace ops = Simulation::SkipTurn;
 
 constexpr Hash formation = 0xa70fb69d, level = 0xb4184046, admiral = 0x921f308f,
                general = 0x37e51378, ordinary = 0xba979044, water = 0x4f0a785e;
@@ -33,14 +33,14 @@ void check(bool ok, const char* why) {
 }
 
 struct Participant {
-    init::StartingUnit& unit;
-    movement::Unit& move;
+    GameCore::Unit::Instance& unit;
+    Simulation::Movement::Unit& move;
     ops::Context context{};
-    ops::Manager orders;
+    GameCore::Unit::Operations::Manager orders;
     TurnUnit turn{move, unit.health, unit.operations};
     UnitMaintenance maintenance{turn};
     bool promote = false, notice = false;
-    UnitExperience experience;
+    GameCore::Unit::Experience experience;
     result::Actor actor{orders, maintenance, {experience}};
 
     Participant(init::GrantPlayer& roster, Id owner, PlotCoord plot, PlayerPromotions& promotions,
@@ -58,24 +58,24 @@ struct Participant {
     }
 };
 
-struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects {
-    great_people::GreatPeople people;
-    score::Eras scores;
-    eras::GameEras ages{game, people, techs, culture, scores};
-    capabilities::Manager caps;
+struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects {
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras ages{game, people, techs, culture, scores};
+    GameCore::Game::Capabilities::Manager caps;
     TrainingDistricts districts{map, {}};
-    teleport_operations::World lookup{world, districts};
-    diplomacy::DiplomaticRelations relations{2};
-    requirements::RelationQueries queries{relations, processor.turn, {},
+    TeleportOperations::World lookup{world, districts};
+    GameCore::Game::DiplomaticRelations relations{2};
+    Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
-    Manager history{ages, lookup, queries};
-    CombatOccurredMomentDispatcher dispatch{{history}};
-    const std::vector<Moment>& list = history.GetMomentList();
-    init::GameSignals& signals = game.GetSignals();
+    GameCore::Game::History::Manager history{ages, lookup, queries};
+    GameCore::Game::History::CombatOccurredMomentDispatcher dispatch{{history}};
+    const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
+    GameCore::Game::Signals& signals = game.GetSignals();
     PlayerPromotions promotions{gameplay, 5, {}, {}};
     Participant a{grants.State(0), 0, source, promotions, *this};
     Participant d{grants.State(1), 1, event, promotions, *this};
-    result::Results r{&a.actor, &d.actor, nullptr, event, result::Type::ranged};
+    GameCore::Combat::Results r{&a.actor, &d.actor, nullptr, event, result::Type::ranged};
 
     Fixture() {
         config.eras = {{1001, 0}};
@@ -94,7 +94,7 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         game.players[0].era = 2;
         game.players[1].era = 5;
         people.current_era = 0;
-        caps.Initialize(capabilities::Rules{{capability, subscription_capability}});
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability}});
         game.capability_manager = &caps;
         // Scores observed in the archived 10,439-moment XP2 history.
         history.definitions[formation].era_score = 1;
@@ -103,12 +103,12 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
         history.definitions[admiral].era_score = 2;
         history.definitions[ordinary].era_score = 0;
         history.definitions[water].era_score = 0;
-        grants.types = {{init::MakeHash("UNIT_COMANDANTE_GENERAL")}, {init::MakeHash("UNIT_GREAT_GENERAL")},
-                        {init::MakeHash("UNIT_GREAT_ADMIRAL")}, {1234}};
+        grants.types = {{GameCore::Utilities::MakeHash("UNIT_COMANDANTE_GENERAL")}, {GameCore::Utilities::MakeHash("UNIT_GREAT_GENERAL")},
+                        {GameCore::Utilities::MakeHash("UNIT_GREAT_ADMIRAL")}, {1234}};
         grants.abilities.resize(4);
-        grants.abilities[0].hash = init::MakeHash("ABILITY_GREAT_ADMIRAL_STRENGTH");
-        grants.abilities[2].hash = init::MakeHash("ABILITY_COMANDANTE_AOE_STRENGTH");
-        grants.abilities[3].hash = init::MakeHash("ABILITY_GREAT_GENERAL_STRENGTH");
+        grants.abilities[0].hash = GameCore::Utilities::MakeHash("ABILITY_GREAT_ADMIRAL_STRENGTH");
+        grants.abilities[2].hash = GameCore::Utilities::MakeHash("ABILITY_COMANDANTE_AOE_STRENGTH");
+        grants.abilities[3].hash = GameCore::Utilities::MakeHash("ABILITY_GREAT_GENERAL_STRENGTH");
         gameplay.Initialize(1234);
         map_rng.Initialize(4321);
     }
@@ -126,14 +126,14 @@ struct Fixture : test::ConstructionFixture, ops::Effects, combat::HealthEffects 
     void Send(Id, Hash, ops::Event) override {}
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id) override {}
-    void Kill(combat::MeleeUnit& unit, bool delayed, Id killer) override {
+    void Kill(Combat::MeleeUnit& unit, bool delayed, Id killer) override {
         check(&unit == &d.unit.health && delayed && killer == 0, "delayed removal before signal");
         unit.delayed_death = d.unit.operations.delayed_death = true;
     }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
 };
 
 void initialize() {
@@ -262,7 +262,7 @@ void people() {
     f.add(6, 2, 17, source, 1);
     f.add(7, 0, 18, source);
     f.add(8, 1, 19, {2, 6});
-    Moment prior(admiral, 1, source, {{individual, 13}});
+    GameCore::Game::History::Moment prior(admiral, 1, source, {{individual, 13}});
     f.history.HandleMoment(prior);
     check(f.list.size() == 1 && f.scores.GetPlayerCurrentScore(1) == 2, "other player's prior award");
     const auto expect = [&](Hash type, Id value) {
@@ -300,15 +300,15 @@ void people() {
 
 void live() {
     Fixture f;
-    visibility::Manager vision{f.game};
+    GameCore::Map::Player::Visibility::Manager vision{f.game};
     f.game.local_observer = 0;
     vision.Initialize(16, 12, true, false);
-    unit_sight::Manager sight{f.grants, f.yields, vision};
+    GameCore::Unit::Sight::Manager sight{f.grants, f.yields, vision};
     auto& moves = f.grants.State(0).movement;
-    movement::Placement placement{f.map, moves.formations[0], moves.units, 0, 0};
-    result::World combat{sight, f.gameplay, f, f, {},
-        [&](const auto&) -> const movement::Placement& { return placement; }, {}};
-    stats::GameStats stats;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, moves.formations[0], moves.units, 0, 0};
+    GameCore::Combat::Manager combat{sight, f.gameplay, f, f, {},
+        [&](const auto&) -> const GameCore::Rules::Players::Shared::Instance& { return placement; }, {}};
+    GameCore::Game::Stats stats;
     combat.game_stats = &stats;
     VariantKeys keys;
     f.history.Initialize(keys);
@@ -326,7 +326,7 @@ void live() {
             f.game.players[1].era = 6;
         }
     });
-    combat.effect = [&](result::Step step, const result::Results& event) {
+    combat.effect = [&](result::Step step, const GameCore::Combat::Results& event) {
         if (step == result::Step::player_signal) {
             check(&event == &f.r && f.scores.GetPlayerCurrentScore(0) == 2 &&
                   order == std::vector<Hash>{general, water}, "score and both records before the player signal");

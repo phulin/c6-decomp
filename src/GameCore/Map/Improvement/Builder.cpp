@@ -1,6 +1,6 @@
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "GameCore/Unit/Operations/Functions.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -22,14 +22,18 @@
 #include <memory>
 #include <stdexcept>
 
-namespace c6::builder {
+namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b1ce00
-Player::Player(const initialization::Player*) {}
+Improvements::Improvements(const Instance*) {}
+
+} // namespace GameCore::Player
+
+namespace Simulation::Builder {
 
 namespace {
 
-namespace ops = skip_turn;
+namespace ops = SkipTurn;
 
 bool valid(const auto& rows, Id index) {
     return static_cast<std::size_t>(index) < rows.size();
@@ -44,7 +48,7 @@ Id add(Id a, Id b) {
 }
 
 template<class Predicate>
-bool neighbor(const plot_yield::Rules& rules, const Plot& p, Predicate matches) {
+bool neighbor(const GameCore::Map::Improvement::Yields& rules, const Plot& p, Predicate matches) {
     for (Id d = 0; d < 6; ++d) {
         const auto* q = rules.map.GetAdjacentPlot(p.location, d);
         if (q && matches(rules.plots.at(q->index))) return true;
@@ -52,30 +56,34 @@ bool neighbor(const plot_yield::Rules& rules, const Plot& p, Predicate matches) 
     return false;
 }
 
-bool adjacent_required(const Improvement& row) {
+bool adjacent_required(const GameCore::Definition::Improvement_XP2& row) {
     return !row.adjacent_resource_rows.empty() || row.sea_resource || row.bonus_or_luxury || row.luxury;
 }
 
 } // namespace
 
-World::World(found_city::World& game, plot_yield::Rules& yields)
+}
+
+namespace GameCore::Map::Improvement {
+
+Builder::Builder(GameCore::City::Placement& game, Yields& yields)
     : game(game), yields(yields), tiles(yields.map.GetPlotCount()) {}
 
-bool World::HasFallout(Id plot) const {
+bool Builder::HasFallout(Simulation::Builder::Id plot) const {
     return fallout ? fallout->HasFallout(plot) : tiles.at(plot).fallout;
 }
 
-bool World::CanWorkFallout(Id player, Id plot) const {
+bool Builder::CanWorkFallout(Simulation::Builder::Id player, Simulation::Builder::Id plot) const {
     return cleanup && cleanup->IsAllowedToWorkFallout(player, plot);
 }
 
-const Player& World::State(Id id) const {
-    static const Player empty{};
+const GameCore::Player::Improvements& Builder::State(Simulation::Builder::Id id) const {
+    static const GameCore::Player::Improvements empty{};
     auto it = players.find(id);
     return it != players.end() ? it->second : empty;
 }
 
-found_city::Record* World::CityAt(const Plot& p) const {
+GameCore::City::Instance* Builder::CityAt(const Simulation::Builder::Plot& p) const {
     const auto& plot = yields.plots.at(p.index);
     const auto player = game.players.find(plot.owner);
     if (player == game.players.end()) return nullptr;
@@ -84,7 +92,7 @@ found_city::Record* World::CityAt(const Plot& p) const {
     return it == cities.end() ? nullptr : &it->second;
 }
 
-bool World::Prerequisites(Id player, Id tech, Id civic) const {
+bool Builder::Prerequisites(Simulation::Builder::Id player, Simulation::Builder::Id tech, Simulation::Builder::Id civic) const {
     if (tech == -1 && civic == -1) return true;
     if (player == -1) return false;
     const auto& state = game.grants.players.at(player);
@@ -92,62 +100,70 @@ bool World::Prerequisites(Id player, Id tech, Id civic) const {
            (civic == -1 || state.culture.HasCivic(game.grants.civics, civic));
 }
 
-bool World::MatchesUnit(const BuildUnit& row, Id unit) const {
+bool Builder::MatchesUnit(const Simulation::Builder::BuildUnit& row, Simulation::Builder::Id unit) const {
     const auto& types = game.grants.types;
-    return valid(types, row.unit) && valid(types, unit) && types[row.unit].hash == types[unit].hash;
+    return Simulation::Builder::valid(types, row.unit) && Simulation::Builder::valid(types, unit) && types[row.unit].hash == types[unit].hash;
 }
 
-bool World::Compatible(Id type, Id resource) const {
-    return resource != -1 && valid(definitions, type) &&
+bool Builder::Compatible(Simulation::Builder::Id type, Simulation::Builder::Id resource) const {
+    return resource != -1 && Simulation::Builder::valid(definitions, type) &&
            std::ranges::any_of(definitions[type].resources,
-               [resource](const Resource& r) { return r.type == resource; });
+               [resource](const Simulation::Builder::Resource& r) { return r.type == resource; });
 }
 
 // Linux XP2 RVA 0x2dc3150
-Id World::GetImprovementReference(Id key) const {
+Simulation::Builder::Id Builder::GetImprovementReference(Simulation::Builder::Id key) const {
     const auto& rows = yields.defs.improvements;
-    const Hash value = static_cast<Hash>(key);
-    if (value < 0x800) return valid(rows, key) ? key : -1;
+    const Simulation::Builder::Hash value = static_cast<Simulation::Builder::Hash>(key);
+    if (value < 0x800) return Simulation::Builder::valid(rows, key) ? key : -1;
     if (key != -1) {
         for (auto i = rows.size(); i; --i) {
-            if (rows[i - 1].hash == value) return static_cast<Id>(i - 1);
+            if (rows[i - 1].hash == value) return static_cast<Simulation::Builder::Id>(i - 1);
         }
     }
     return -1;
 }
 
 // Linux XP2 RVA 0x296a6e0
-bool World::IsDroughtRelatedImprovement(Id event, Id type) const {
+bool Builder::IsDroughtRelatedImprovement(Simulation::Builder::Id event, Simulation::Builder::Id type) const {
     const auto it = drought_improvements.find(event);
-    return it != drought_improvements.end() && contains(it->second, type);
+    return it != drought_improvements.end() && Simulation::Builder::contains(it->second, type);
 }
 
 // Linux XP2 RVA 0x2a397f0
-bool World::CanEverHave(Id type, Id player) const {
-    if (player == -1 || !valid(definitions, type)) return false;
+bool Builder::CanEverHave(Simulation::Builder::Id type, Simulation::Builder::Id player) const {
+    if (player == -1 || !Simulation::Builder::valid(definitions, type)) return false;
     const auto trait = definitions[type].trait;
     if (trait == -1) return true;
     const auto* who = yields.players.GetValidPlayer(player);
     return who && who->civilization_traits && who->leader_traits &&
-           (contains(*who->civilization_traits, trait) || contains(*who->leader_traits, trait));
+           (Simulation::Builder::contains(*who->civilization_traits, trait) || Simulation::Builder::contains(*who->leader_traits, trait));
 }
 
-static bool has_grant(const World& world, Id player, Id type) {
-    if (static_cast<Hash>(player) > initialization::Initializer::scratch_id) return false;
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::Builder {
+
+static bool has_grant(const GameCore::Map::Improvement::Builder& world, Id player, Id type) {
+    if (static_cast<Hash>(player) > Initialization::Initializer::scratch_id) return false;
     auto* instance = world.game.grants.game.GetPlayer(player);
-    return instance && player_effects::Grants{*instance}.GetSpecialAllowedImprovement(type);
+    return instance && PlayerEffects::Grants{*instance}.GetSpecialAllowedImprovement(type);
 }
+
+}
+
+namespace GameCore::Map::Improvement {
 
 // Linux XP2 RVA 0x2a3b270
-bool World::CanBuildImprovement(Id type, Id player, Id unit, bool check_unit) const {
-    if (!valid(definitions, type)) return false;
+bool Builder::CanBuildImprovement(Simulation::Builder::Id type, Simulation::Builder::Id player, Simulation::Builder::Id unit, bool check_unit) const {
+    if (!Simulation::Builder::valid(definitions, type)) return false;
     const auto& state = State(player);
-    if (player != -1 && !state.allowed.contains(type) && !has_grant(*this, player, type) &&
+    if (player != -1 && !state.allowed.contains(type) && !Simulation::Builder::has_grant(*this, player, type) &&
         !std::ranges::any_of(state.city_allowed, [type](const auto& c) { return c.second.contains(type); })
         && !CanEverHave(type, player)) return false;
     if (!check_unit) return true;
     for (const auto& row : definitions[type].units) {
-        if (!valid(game.grants.types, row.unit)) continue;
+        if (!Simulation::Builder::valid(game.grants.types, row.unit)) continue;
         // A concrete unit returns on the first resolved reference, even on mismatch.
         if (unit != -1) return unit == row.unit;
         if (state.trainable.contains(row.unit) || game.grants.players.at(player).Find(row.unit)) return true;
@@ -156,9 +172,9 @@ bool World::CanBuildImprovement(Id type, Id player, Id unit, bool check_unit) co
 }
 
 // Linux XP2 RVA 0x2bca5a0
-Id World::GetCountImprovementsAdjacent(const Plot& p, Id type) const {
-    Id count = 0;
-    for (Id d = 0; d < 6; ++d) {
+Simulation::Builder::Id Builder::GetCountImprovementsAdjacent(const Simulation::Builder::Plot& p, Simulation::Builder::Id type) const {
+    Simulation::Builder::Id count = 0;
+    for (Simulation::Builder::Id d = 0; d < 6; ++d) {
         const auto* q = yields.map.GetAdjacentPlot(p.location, d);
         if (q && yields.plots.at(q->index).improvement == type) ++count;
     }
@@ -166,34 +182,38 @@ Id World::GetCountImprovementsAdjacent(const Plot& p, Id type) const {
 }
 
 // Linux XP2 RVA 0x2bca4a0
-bool World::IsAdjacentNotOwnedByPlayer(const Plot& p, Id player) const {
-    return neighbor(yields, p, [player](const auto& q) { return q.owner != player; });
+bool Builder::IsAdjacentNotOwnedByPlayer(const Simulation::Builder::Plot& p, Simulation::Builder::Id player) const {
+    return Simulation::Builder::neighbor(yields, p, [player](const auto& q) { return q.owner != player; });
 }
 
 // Linux XP2 RVA 0x2a3a9d0
-bool World::ValidAdjacentTerrain(const Plot& p, Id type) const {
+bool Builder::ValidAdjacentTerrain(const Simulation::Builder::Plot& p, Simulation::Builder::Id type) const {
     const auto& row = definitions.at(type);
     if (row.adjacent_terrains.empty()) return false;
-    Id count = 0;
-    for (Id terrain : row.adjacent_terrains) {
+    Simulation::Builder::Id count = 0;
+    for (Simulation::Builder::Id terrain : row.adjacent_terrains) {
         if (terrain == -1) continue;
-        for (Id d = 0; d < 6; ++d) {
+        for (Simulation::Builder::Id d = 0; d < 6; ++d) {
             const auto* q = yields.map.GetAdjacentPlot(p.location, d);
-            if (q && yields.plots.at(q->index).terrain == terrain) count = add(count, 1);
+            if (q && yields.plots.at(q->index).terrain == terrain) count = Simulation::Builder::add(count, 1);
         }
     }
     return count >= row.terrain_amount;
 }
 
 // Linux XP2 RVA 0x2a3aae0
-bool World::InvalidAdjacentFeature(const Plot& p, Id type) const {
-    for (Id feature : definitions.at(type).invalid_adjacent_features) {
-        if (feature != -1 && neighbor(yields, p, [feature](const auto& q) {
+bool Builder::InvalidAdjacentFeature(const Simulation::Builder::Plot& p, Simulation::Builder::Id type) const {
+    for (Simulation::Builder::Id feature : definitions.at(type).invalid_adjacent_features) {
+        if (feature != -1 && Simulation::Builder::neighbor(yields, p, [feature](const auto& q) {
             return q.feature == feature;
         })) return true;
     }
     return false;
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::Builder {
 
 // Linux XP2 RVA 0x2a3d530
 void AdjacentImprovement::operator()(const Plot* p) const {
@@ -209,22 +229,22 @@ void AdjacentSpecialty::operator()(const Plot* p) const {
 }
 
 // Linux XP2 RVA 0x2a3d690
-bool valid_terrain::MatchesTerrain(const plot_yield::Terrain& row, Hash key) {
+bool ValidTerrain::MatchesTerrain(const GameCore::Definition::Terrain& row, Hash key) {
     return row.hash == key;
 }
 
 // Linux XP2 RVA 0x2a3d6b0
-bool valid_terrain::MatchesImprovement(const plot_yield::Improvement& row, Hash key) {
+bool ValidTerrain::MatchesImprovement(const PlotYield::Improvement& row, Hash key) {
     return row.hash == key;
 }
 
 // Linux XP2 RVA 0x2a3d6d0
-bool valid_terrain::MatchesCivic(const civics::Civic& row, Hash key) {
+bool ValidTerrain::MatchesCivic(const GameCore::Definition::Civic& row, Hash key) {
     return row.hash == key;
 }
 
 // Linux XP2 RVA 0x2a3d6f0
-bool valid_terrain::MatchesTechnology(Hash technology, Hash key) {
+bool ValidTerrain::MatchesTechnology(Hash technology, Hash key) {
     return technology == key;
 }
 
@@ -237,7 +257,7 @@ void AdjacentResource::operator()(const Plot* p) const {
 void RevealedResource::Sea(const Plot* p) const {
     if (!rules.plots.at(p->index).IsWater(rules.defs)) return;
     const Id id = rules.ReadRevealedResource(player, p->index);
-    if (id != -1 && rules.defs.resources.at(id).class_hash != plot_yield::artifact_class)
+    if (id != -1 && rules.defs.resources.at(id).class_hash != PlotYield::artifact_class)
         found = true;
 }
 
@@ -256,26 +276,26 @@ void RevealedResource::Luxury(const Plot* p) const {
 }
 
 // Linux XP2 RVA 0x2a3dd40
-bool valid_feature::MatchesFeature(const plot_yield::Feature& row, Hash key) {
+bool ValidFeature::MatchesFeature(const GameCore::Definition::Feature& row, Hash key) {
     return row.hash == key;
 }
 
 // Linux XP2 RVA 0x2a3dd60
-bool valid_feature::MatchesImprovement(const plot_yield::Improvement& row, Hash key) {
+bool ValidFeature::MatchesImprovement(const PlotYield::Improvement& row, Hash key) {
     return row.hash == key;
 }
 
 // Linux XP2 RVA 0x2a3dd80
-bool valid_feature::MatchesCivic(const civics::Civic& row, Hash key) {
+bool ValidFeature::MatchesCivic(const GameCore::Definition::Civic& row, Hash key) {
     return row.hash == key;
 }
 
 // Linux XP2 RVA 0x2a3dda0
-bool valid_feature::MatchesTechnology(Hash technology, Hash key) {
+bool ValidFeature::MatchesTechnology(Hash technology, Hash key) {
     return technology == key;
 }
 
-void LoadPlacementRows(World& world, std::span<const PlacementRow> terrains,
+void LoadPlacementRows(GameCore::Map::Improvement::Builder& world, std::span<const PlacementRow> terrains,
                        std::span<const PlacementRow> features, std::span<const Hash> technologies) {
     const auto& defs = world.yields.defs;
     const auto& grants = world.game.grants;
@@ -299,23 +319,27 @@ void LoadPlacementRows(World& world, std::span<const PlacementRow> terrains,
             (world.definitions[improvement].*output).push_back({type, tech, civic});
         }
     };
-    load(terrains, defs.terrains, &Improvement::terrains, valid_terrain::MatchesTerrain,
-         valid_terrain::MatchesImprovement, valid_terrain::MatchesCivic, valid_terrain::MatchesTechnology);
-    load(features, defs.features, &Improvement::features, valid_feature::MatchesFeature,
-         valid_feature::MatchesImprovement, valid_feature::MatchesCivic, valid_feature::MatchesTechnology);
+    load(terrains, defs.terrains, &GameCore::Definition::Improvement_XP2::terrains, ValidTerrain::MatchesTerrain,
+         ValidTerrain::MatchesImprovement, ValidTerrain::MatchesCivic, ValidTerrain::MatchesTechnology);
+    load(features, defs.features, &GameCore::Definition::Improvement_XP2::features, ValidFeature::MatchesFeature,
+         ValidFeature::MatchesImprovement, ValidFeature::MatchesCivic, ValidFeature::MatchesTechnology);
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2a3afe0
-bool World::ValidAdjacentResource(const Plot& p, Id type, Id player) const {
+bool Builder::ValidAdjacentResource(const Simulation::Builder::Plot& p, Simulation::Builder::Id type, Simulation::Builder::Id player) const {
     const auto& row = definitions.at(type);
     bool found = false;
     if (!row.adjacent_resource_rows.empty()) {
-        for (Id index : row.adjacent_resource_rows) {
+        for (Simulation::Builder::Id index : row.adjacent_resource_rows) {
             if (!found && index != -1)
-                yields.map.IterateNeighbors(&p, 1, AdjacentResource{yields, index, found});
+                yields.map.IterateNeighbors(&p, 1, Simulation::Builder::AdjacentResource{yields, index, found});
         }
     } else {
-        const RevealedResource check{yields, player, found};
+        const Simulation::Builder::RevealedResource check{yields, player, found};
         if (row.sea_resource) yields.map.IterateNeighbors(&p, 1, [&](auto q) { check.Sea(q); });
         else if (row.bonus_or_luxury) yields.map.IterateNeighbors(&p, 1, [&](auto q) { check.BonusOrLuxury(q); });
         else if (row.luxury) yields.map.IterateNeighbors(&p, 1, [&](auto q) { check.Luxury(q); });
@@ -324,8 +348,8 @@ bool World::ValidAdjacentResource(const Plot& p, Id type, Id player) const {
 }
 
 // Linux XP2 RVA 0x2a3abc0
-bool World::ValidFeature(Id player, Id type, Id feature) const {
-    if (!valid(yields.defs.features, feature) || !valid(definitions, type)) return false;
+bool Builder::ValidFeature(Simulation::Builder::Id player, Simulation::Builder::Id type, Simulation::Builder::Id feature) const {
+    if (!Simulation::Builder::valid(yields.defs.features, feature) || !Simulation::Builder::valid(definitions, type)) return false;
     for (const auto& row : definitions[type].features) {
         if (row.type != feature) continue;
         if (row.tech == -1 && row.civic == -1) return true;
@@ -335,32 +359,32 @@ bool World::ValidFeature(Id player, Id type, Id feature) const {
     return false;
 }
 
-bool World::EconomicMode(Id player) const {
+bool Builder::EconomicMode(Simulation::Builder::Id player) const {
     return economy ? economy->manager.IsAllowedToUse(player) : State(player).economic_mode;
 }
 
 // Linux XP2 RVA 0x2649140
-bool World::CanHaveIndustry(Id player, Id resource, Preview* out) const {
+bool Builder::CanHaveIndustry(Simulation::Builder::Id player, Simulation::Builder::Id resource, Simulation::Builder::Preview* out) const {
     if (player == -1 || !economy || !EconomicMode(player)) return false;
     const auto& business = economy->manager;
     if (business.HasIndustryOf(player, resource)) {
-        if (out) out->business = BusinessFailure::industry_present;
+        if (out) out->business = Simulation::Builder::BusinessFailure::industry_present;
         return false;
     }
     if (business.HasCorporationOf(player, resource)) {
-        if (out) out->business = BusinessFailure::corporation_present;
+        if (out) out->business = Simulation::Builder::BusinessFailure::corporation_present;
         return false;
     }
     if (economy->currency == -1 || !Prerequisites(player, economy->currency, -1) ||
-        !valid(yields.defs.resources, resource) || !valid(business.map_resources, resource)) return false;
+        !Simulation::Builder::valid(yields.defs.resources, resource) || !Simulation::Builder::valid(business.map_resources, resource)) return false;
     if (yields.defs.resources[resource].class_hash != 0xa9f06a65) {
-        if (out) out->business = BusinessFailure::not_luxury;
+        if (out) out->business = Simulation::Builder::BusinessFailure::not_luxury;
         return false;
     }
-    const Id count = business.GetNumControlledResources(player, resource);
+    const Simulation::Builder::Id count = business.GetNumControlledResources(player, resource);
     if (count >= economy->industry_required) return true;
     if (out) {
-        out->business = BusinessFailure::insufficient_resources;
+        out->business = Simulation::Builder::BusinessFailure::insufficient_resources;
         out->required = economy->industry_required;
         out->controlled = count;
     }
@@ -368,20 +392,20 @@ bool World::CanHaveIndustry(Id player, Id resource, Preview* out) const {
 }
 
 // Linux XP2 RVA 0x26494f0
-bool World::CanHaveCorporation(Id player, Id resource, Preview* out) const {
+bool Builder::CanHaveCorporation(Simulation::Builder::Id player, Simulation::Builder::Id resource, Simulation::Builder::Preview* out) const {
     if (player == -1 || resource == -1 || !economy || !EconomicMode(player)) return false;
     const auto& business = economy->manager;
     for (const auto& rival : business.corporations) {
         if (rival.resource != resource) continue;
         if (rival.player == player) {
-            if (out) out->business = BusinessFailure::corporation_present;
+            if (out) out->business = Simulation::Builder::BusinessFailure::corporation_present;
             return false;
         }
-        const Id theirs = business.GetNumControlledResources(rival.player, resource);
-        const Id ours = business.GetNumControlledResources(player, resource);
+        const Simulation::Builder::Id theirs = business.GetNumControlledResources(rival.player, resource);
+        const Simulation::Builder::Id ours = business.GetNumControlledResources(player, resource);
         if (theirs >= ours) {
             if (out) {
-                out->business = BusinessFailure::rival_corporation;
+                out->business = Simulation::Builder::BusinessFailure::rival_corporation;
                 out->required = theirs;
                 out->controlled = ours;
             }
@@ -389,17 +413,17 @@ bool World::CanHaveCorporation(Id player, Id resource, Preview* out) const {
         }
     }
     if (!business.HasIndustryOf(player, resource)) {
-        if (out) out->business = BusinessFailure::missing_industry;
+        if (out) out->business = Simulation::Builder::BusinessFailure::missing_industry;
         return false;
     }
-    if (!valid(yields.defs.resources, resource) || economy->economics == -1 ||
-        !Prerequisites(player, economy->economics, -1) || !valid(business.map_resources, resource) ||
+    if (!Simulation::Builder::valid(yields.defs.resources, resource) || economy->economics == -1 ||
+        !Prerequisites(player, economy->economics, -1) || !Simulation::Builder::valid(business.map_resources, resource) ||
         yields.defs.resources[resource].class_hash != 0xa9f06a65) return false;
-    const Id required = std::min(economy->corporation_required, business.GetNumResourceType(resource));
-    const Id count = business.GetNumControlledResources(player, resource);
+    const Simulation::Builder::Id required = std::min(economy->corporation_required, business.GetNumResourceType(resource));
+    const Simulation::Builder::Id count = business.GetNumControlledResources(player, resource);
     if (count >= required) return true;
     if (out) {
-        out->business = BusinessFailure::insufficient_resources;
+        out->business = Simulation::Builder::BusinessFailure::insufficient_resources;
         out->required = required;
         out->controlled = count;
     }
@@ -407,58 +431,58 @@ bool World::CanHaveCorporation(Id player, Id resource, Preview* out) const {
 }
 
 // Linux XP2 RVA 0x264a730
-bool World::CanCreateIndustryAt(Id player, Id type, const Plot* p, Preview* out) const {
+bool Builder::CanCreateIndustryAt(Simulation::Builder::Id player, Simulation::Builder::Id type, const Simulation::Builder::Plot* p, Simulation::Builder::Preview* out) const {
     if (!EconomicMode(player) || player == -1 || !p) return false;
-    if (!economy) return economic_allowed(player, type, *p, Mode::industry);
+    if (!economy) return economic_allowed(player, type, *p, Simulation::Builder::Mode::industry);
     const auto& plot = yields.plots.at(p->index);
     if (plot.owner != player || !CanHaveIndustry(player, plot.resource, out)) return false;
     const auto* city = CityAt(*p);
     if (type == -1 || !city) return false;
     const auto* cities = economy->manager.cities;
     if (!cities || &cities->cities != &game) throw std::logic_error("missing matching city plots");
-    std::vector<Id> purchased;
+    std::vector<Simulation::Builder::Id> purchased;
     cities->GetPurchasedPlots(city->key, purchased);
-    for (Id index : purchased) {
+    for (Simulation::Builder::Id index : purchased) {
         const auto& other = yields.plots.at(index);
         if (other.owner != player || other.city_id != city->key.id || other.improvement == -1) continue;
-        if (definitions.at(other.improvement).mode != Mode::ordinary) {
+        if (definitions.at(other.improvement).mode != Simulation::Builder::Mode::ordinary) {
             if (out) out->city_has_business = true;
             return false;
         }
     }
-    return valid(definitions, type) && definitions[type].mode == Mode::industry &&
+    return Simulation::Builder::valid(definitions, type) && definitions[type].mode == Simulation::Builder::Mode::industry &&
            Compatible(type, plot.resource);
 }
 
 // Linux XP2 RVA 0x264aa30
-bool World::CanFoundCorporationAt(Id player, Id type, const Plot* p, Preview* out) const {
+bool Builder::CanFoundCorporationAt(Simulation::Builder::Id player, Simulation::Builder::Id type, const Simulation::Builder::Plot* p, Simulation::Builder::Preview* out) const {
     if (!EconomicMode(player) || player == -1 || !p) return false;
-    if (!economy) return economic_allowed(player, type, *p, Mode::corporation);
+    if (!economy) return economic_allowed(player, type, *p, Simulation::Builder::Mode::corporation);
     const auto& plot = yields.plots.at(p->index);
     if (!CanHaveCorporation(player, plot.resource, out) ||
         plot.improvement == -1 || plot.pillaged) return false;
-    const Id existing = GetImprovementReference(plot.improvement);
-    return existing != -1 && definitions.at(existing).mode == Mode::industry &&
-           valid(definitions, type) && definitions[type].mode == Mode::corporation &&
+    const Simulation::Builder::Id existing = GetImprovementReference(plot.improvement);
+    return existing != -1 && definitions.at(existing).mode == Simulation::Builder::Mode::industry &&
+           Simulation::Builder::valid(definitions, type) && definitions[type].mode == Simulation::Builder::Mode::corporation &&
            Compatible(type, plot.resource);
 }
 
 // Linux XP2 RVA 0x2a398f0
-bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential) const {
-    if (!valid(definitions, type)) return false;
+bool Builder::CanHaveImprovement(const Simulation::Builder::Plot& p, Simulation::Builder::Id type, Simulation::Builder::Id player, bool potential) const {
+    if (!Simulation::Builder::valid(definitions, type)) return false;
     const auto& row = definitions[type];
     const auto& plot = yields.plots.at(p.index);
     const auto& tile = tiles.at(p.index);
     const auto& state = State(player);
     const auto* city = CityAt(p);
     const auto& city_allowed = State(plot.owner).city_allowed;
-    if (player != -1 && !state.allowed.contains(type) && !has_grant(*this, player, type) &&
+    if (player != -1 && !state.allowed.contains(type) && !Simulation::Builder::has_grant(*this, player, type) &&
         !(city && city_allowed.contains(plot.city_id) && city_allowed.at(plot.city_id).contains(type)) &&
         !CanEverHave(type, player)) return false;
     if (plot.IsCity(yields.defs) || tile.national_park || tile.flooded) return false;
     if (!row.same_adjacent) {
         bool same = false;
-        yields.map.IterateNeighbors(&p, 1, AdjacentImprovement{yields, type, same});
+        yields.map.IterateNeighbors(&p, 1, Simulation::Builder::AdjacentImprovement{yields, type, same});
         if (same) return false;
     }
 
@@ -478,8 +502,8 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
     if (row.in_line) {
         const auto count = GetCountImprovementsAdjacent(p, type);
         if (count > 2) return false;
-        const Plot* first = nullptr;
-        for (Id d = 0; count > 0 && d < 6; ++d) {
+        const Simulation::Builder::Plot* first = nullptr;
+        for (Simulation::Builder::Id d = 0; count > 0 && d < 6; ++d) {
             const auto* q = yields.map.GetAdjacentPlot(p.location, d);
             if (!q || yields.plots.at(q->index).improvement != type) continue;
             if (GetCountImprovementsAdjacent(*q, type) > 1 ||
@@ -491,24 +515,24 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
     if (plot.IsNaturalWonder(yields.defs) || plot.GetDistrictType() != -1 ||
         (row.river && !plot.river) || yields.IsWonderComplete(plot)) return false;
     if (!potential && (plot.improvement == type ||
-        (plot.improvement != -1 && row.mode == Mode::ordinary))) return false;
+        (plot.improvement != -1 && row.mode == Simulation::Builder::Mode::ordinary))) return false;
     if ((row.minimum_appeal && yields.GetAppeal(p) < *row.minimum_appeal) ||
         (row.coast && !tile.coastal_land)) return false;
     if (row.no_specialty && owner != -1) {
         bool found = false;
-        yields.map.IterateNeighbors(&p, 1, AdjacentSpecialty{*this, owner, found});
+        yields.map.IterateNeighbors(&p, 1, Simulation::Builder::AdjacentSpecialty{*this, owner, found});
         if (found) return false;
     }
-    if (row.mode == Mode::ordinary || !EconomicMode(player)) {
-        if ((row.domain == Domain::land && plot.IsWater(yields.defs)) ||
-            (row.domain == Domain::sea && !plot.IsWater(yields.defs))) return false;
+    if (row.mode == Simulation::Builder::Mode::ordinary || !EconomicMode(player)) {
+        if ((row.domain == Simulation::Builder::Domain::land && plot.IsWater(yields.defs)) ||
+            (row.domain == Simulation::Builder::Domain::sea && !plot.IsWater(yields.defs))) return false;
     }
-    if (row.adjacent_land && !neighbor(yields, p, [&](const auto& q) {
+    if (row.adjacent_land && !Simulation::Builder::neighbor(yields, p, [&](const auto& q) {
         return !q.IsWater(yields.defs);
     })) return false;
     if (row.one_per_city && yields.players.IsValid(player) && city && player == owner) {
-        for (Id index : state.improved) {
-            if (!valid(yields.plots, index)) continue;
+        for (Simulation::Builder::Id index : state.improved) {
+            if (!Simulation::Builder::valid(yields.plots, index)) continue;
             const auto& other = yields.plots[index];
             if (other.improvement == type && other.owner == owner && other.city_id == plot.city_id)
                 return false;
@@ -522,15 +546,15 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
         const auto it = game.features.find(feature);
         return it != game.features.end() && it->second.removable;
     };
-    const Id resource = yields.GetVisibleResource(player, plot.resource);
-    if (valid(yields.defs.resources, resource)) {
-        if (row.mode == Mode::industry && !CanCreateIndustryAt(player, type, &p, nullptr)) return false;
-        if (row.mode == Mode::corporation && !CanFoundCorporationAt(player, type, &p, nullptr)) return false;
+    const Simulation::Builder::Id resource = yields.GetVisibleResource(player, plot.resource);
+    if (Simulation::Builder::valid(yields.defs.resources, resource)) {
+        if (row.mode == Simulation::Builder::Mode::industry && !CanCreateIndustryAt(player, type, &p, nullptr)) return false;
+        if (row.mode == Simulation::Builder::Mode::corporation && !CanFoundCorporationAt(player, type, &p, nullptr)) return false;
         for (const auto& match : row.resources) {
-            if (!valid(yields.defs.resources, match.type) ||
+            if (!Simulation::Builder::valid(yields.defs.resources, match.type) ||
                 yields.defs.resources[match.type].hash != yields.defs.resources[resource].hash) continue;
-            if (row.enforce_terrain && valid(yields.defs.terrains, plot.terrain) &&
-                std::ranges::find(row.terrains, plot.terrain, &Prerequisite::type) == row.terrains.end())
+            if (row.enforce_terrain && Simulation::Builder::valid(yields.defs.terrains, plot.terrain) &&
+                std::ranges::find(row.terrains, plot.terrain, &Simulation::Builder::Prerequisite::type) == row.terrains.end())
                 return false;
             if (feature == -1 || !match.must_remove_feature || ValidFeature(player, type, feature)) return true;
             if (row.buildable && (!potential || !removable())) return false;
@@ -538,7 +562,7 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
         if (!potential || !harvestable.contains(resource)) return false;
     }
     if (feature != -1) {
-        if (valid(yields.defs.features, feature)) {
+        if (Simulation::Builder::valid(yields.defs.features, feature)) {
             if (ValidFeature(player, type, feature)) return true;
             if (!row.buildable) return false;
         }
@@ -553,20 +577,20 @@ bool World::CanHaveImprovement(const Plot& p, Id type, Id player, bool potential
         if (player == -1 && (terrain.tech != -1 || terrain.civic != -1)) continue;
         if (!Prerequisites(player, -1, terrain.civic) ||
             !Prerequisites(player, terrain.tech, -1)) return false;
-        if (!adjacent_required(row) || ValidAdjacentResource(p, type, player)) return true;
+        if (!Simulation::Builder::adjacent_required(row) || ValidAdjacentResource(p, type, player)) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2b6cc50
-Id World::GetResourceExtractableAt(Id player, const Plot* p) const {
+Simulation::Builder::Id Builder::GetResourceExtractableAt(Simulation::Builder::Id player, const Simulation::Builder::Plot* p) const {
     if (!p) return -1;
     const auto& plot = yields.plots.at(p->index);
     return GetResourceExtractableAt(player, p, plot.pillaged ? -1 : plot.improvement);
 }
 
 // Linux XP2 RVA 0x2b6ce30
-Id World::GetResourceExtractableAt(Id player, const Plot* p, Id improvement) const {
+Simulation::Builder::Id Builder::GetResourceExtractableAt(Simulation::Builder::Id player, const Simulation::Builder::Plot* p, Simulation::Builder::Id improvement) const {
     if (!p) return -1;
     const auto& plot = yields.plots.at(p->index);
     const auto district = plot.IsDistrictComplete() && !plot.IsDistrictPillaged()
@@ -575,7 +599,7 @@ Id World::GetResourceExtractableAt(Id player, const Plot* p, Id improvement) con
 }
 
 // Linux XP2 RVA 0x2b6cd30
-Id World::GetResourceExtractableAt(Id player, const Plot* p, Id improvement, Id district) const {
+Simulation::Builder::Id Builder::GetResourceExtractableAt(Simulation::Builder::Id player, const Simulation::Builder::Plot* p, Simulation::Builder::Id improvement, Simulation::Builder::Id district) const {
     if (!p) return -1;
     const auto& plot = yields.plots.at(p->index);
     if (plot.resource == -1 || !tiles.at(p->index).resource_count || plot.owner != player ||
@@ -585,14 +609,14 @@ Id World::GetResourceExtractableAt(Id player, const Plot* p, Id improvement, Id 
 
 // Adapter for the purchased-plot input of PlayerResources::IncrementAccumulatedResources.
 // Extraction rates use the visible resource even when the deposit count is zero.
-ResourcePlot World::StockpilePlot(Id player, const Plot& p) const {
+Simulation::ResourcePlot Builder::StockpilePlot(Simulation::Builder::Id player, const Simulation::Builder::Plot& p) const {
     const auto& plot = yields.plots.at(p.index);
     const auto visible = yields.GetVisibleResource(player, plot.resource);
     bool compatible = false;
-    if (visible != -1 && valid(definitions, plot.improvement)) {
+    if (visible != -1 && Simulation::Builder::valid(definitions, plot.improvement)) {
         const auto hash = yields.defs.resources.at(visible).hash;
         for (const auto& row : definitions[plot.improvement].resources) {
-            if (valid(yields.defs.resources, row.type) && yields.defs.resources[row.type].hash == hash) {
+            if (Simulation::Builder::valid(yields.defs.resources, row.type) && yields.defs.resources[row.type].hash == hash) {
                 compatible = true;
                 break;
             }
@@ -602,20 +626,20 @@ ResourcePlot World::StockpilePlot(Id player, const Plot& p) const {
 }
 
 // Linux XP2 RVA 0x2b708c0
-void World::HandleResourceChangeOnTile(Id player, const Plot* p, Id before, Id after) {
+void Builder::HandleResourceChangeOnTile(Simulation::Builder::Id player, const Simulation::Builder::Plot* p, Simulation::Builder::Id before, Simulation::Builder::Id after) {
     if (!p || before == after || (before != -1 && after != -1)) return;
     const auto resource = before == -1 ? after : before;
-    if (!valid(yields.defs.resources, resource)) return;
-    if (valid(consumption, resource) && consumption[resource] && consumption[resource]->accumulate) return;
+    if (!Simulation::Builder::valid(yields.defs.resources, resource)) return;
+    if (Simulation::Builder::valid(consumption, resource) && consumption[resource] && consumption[resource]->accumulate) return;
     auto& state = players.at(player);
     if (!state.stock) throw std::logic_error("missing plot owner resource account");
-    const Id count = tiles.at(p->index).resource_count;
-    state.stock->ChangeResourceAmount(resource, ResourceOwnership::Owned,
+    const Simulation::Builder::Id count = tiles.at(p->index).resource_count;
+    state.stock->ChangeResourceAmount(resource, Simulation::ResourceOwnership::Owned,
                                      before == -1 ? count : -count, state.effects);
 }
 
 // Linux XP2 RVA 0x2b70840
-void World::OnImprovementConstructed(Id player, const Plot* p, const Parameters& params) {
+void Builder::OnImprovementConstructed(Simulation::Builder::Id player, const Simulation::Builder::Plot* p, const GameCore::ImprovementInitializationParameters& params) {
     if (!p || yields.plots.at(p->index).owner != player) return;
     const auto after = GetResourceExtractableAt(player, p, params.type);
     const auto before = GetResourceExtractableAt(player, p, -1);
@@ -623,7 +647,7 @@ void World::OnImprovementConstructed(Id player, const Plot* p, const Parameters&
 }
 
 // Linux XP2 RVA 0x2b70ac0
-void World::OnImprovementDestroyed(Id player, const Plot* p, Id, Id old_type, bool pillaged) {
+void Builder::OnImprovementDestroyed(Simulation::Builder::Id player, const Simulation::Builder::Plot* p, Simulation::Builder::Id, Simulation::Builder::Id old_type, bool pillaged) {
     if (!p || yields.plots.at(p->index).owner != player || pillaged) return;
     const auto after = GetResourceExtractableAt(player, p, -1);
     const auto before = GetResourceExtractableAt(player, p, old_type);
@@ -631,8 +655,8 @@ void World::OnImprovementDestroyed(Id player, const Plot* p, Id, Id old_type, bo
 }
 
 // Linux XP2 RVA 0x2b82640
-Id World::GetNumImprovementsOfType(Id player, Id type) const {
-    Id count = 0;
+Simulation::Builder::Id Builder::GetNumImprovementsOfType(Simulation::Builder::Id player, Simulation::Builder::Id type) const {
+    Simulation::Builder::Id count = 0;
     for (const auto& plot : yields.plots) {
         if (plot.owner == player && plot.improvement == type && !plot.pillaged) ++count;
     }
@@ -640,8 +664,8 @@ Id World::GetNumImprovementsOfType(Id player, Id type) const {
 }
 
 // Linux XP2 RVA 0x28448f0
-void World::OnImprovementConstructed(const Plot& p, Id type, const Boost& boost) {
-    const Id owner = yields.plots.at(p.index).owner;
+void Builder::OnImprovementConstructed(const Simulation::Builder::Plot& p, Simulation::Builder::Id type, const Simulation::Builder::Boost& boost) {
+    const Simulation::Builder::Id owner = yields.plots.at(p.index).owner;
     if (boost.improvement == -1 || owner == -1) return;
     const auto resource = yields.ReadRevealedResource(owner, p.index);
     if (boost.improvement != type || GetNumImprovementsOfType(owner, type) < boost.count) return;
@@ -651,12 +675,20 @@ void World::OnImprovementConstructed(const Plot& p, Id type, const Boost& boost)
     }
 }
 
+} // namespace GameCore::Map::Improvement
+
+namespace GameCore {
+
 // Linux XP2 RVA 0x2525e80
-Parameters::Parameters(Id type) : type(type), owner(-1), direction(-1), flag(false) {}
+ImprovementInitializationParameters::ImprovementInitializationParameters(Simulation::Builder::Id type) : type(type), owner(-1), direction(-1), flag(false) {}
 
 // Linux XP2 RVA 0x2a3ddc0
-Parameters::Parameters(Id type, Id owner, Id direction, bool flag)
+ImprovementInitializationParameters::ImprovementInitializationParameters(Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag)
     : type(type), owner(owner), direction(direction), flag(flag) {}
+
+} // namespace GameCore
+
+namespace Simulation::Builder {
 
 // Linux XP2 RVA 0x2a3e820
 void Tile::SetDirection(Id direction, bool replace) {
@@ -673,52 +705,60 @@ void Area::ChangeImprovementCount(Id type, Id delta) {
     if (type != -1) counts.at(type) = add(counts.at(type), delta);
 }
 
+}
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b1d570
-const initialization::Player& Player::GetPlayer() const { return *parent; }
+const Instance& Improvements::GetPlayer() const { return *parent; }
 
 // Linux XP2 RVA 0x2b1cfb0
-void Player::Reset() {
+void Improvements::Reset() {
     improved.clear();
     improvement_array_size = 0;
 }
 
 // Linux XP2 RVA 0x2b1cf40
-void Player::Initialize(const initialization::Player& player) {
+void Improvements::Initialize(const Instance& player) {
     parent = &player;
     Reset();
-    archive_id = NotificationTarget{static_cast<std::int16_t>(GetPlayer().GetID()), 0x2a, 0}.GetBits();
+    archive_id = ComponentID{static_cast<std::int16_t>(GetPlayer().GetID()), 0x2a, 0}.GetBits();
 }
 
 // Linux XP2 RVA 0x2b1cff0
-void Player::Uninitialize() {
-    archive_id = initialization::none;
+void Improvements::Uninitialize() {
+    archive_id = Simulation::Initialization::none;
 }
 
 // Linux XP2 RVA 0x27dcaf0
-Hash Player::GetImprovementPlotListSize() const {
-    return static_cast<Hash>(improved.size());
+Simulation::Builder::Hash Improvements::GetImprovementPlotListSize() const {
+    return static_cast<Simulation::Builder::Hash>(improved.size());
 }
 
 // Linux XP2 RVA 0x2b1d180
-bool Player::OwnsImprovementAtPlot(Id index) const {
-    return contains(improved, index);
+bool Improvements::OwnsImprovementAtPlot(Simulation::Builder::Id index) const {
+    return Simulation::Builder::contains(improved, index);
 }
 
 // Linux XP2 RVA 0x2b1d110
-void Player::GetImprovementPlots(Id* plots, Hash capacity) const {
+void Improvements::GetImprovementPlots(Simulation::Builder::Id* plots, Simulation::Builder::Hash capacity) const {
     if (!plots) return;
-    for (Hash i = 0; i < capacity && i < improved.size(); ++i) plots[i] = improved[i];
+    for (Simulation::Builder::Hash i = 0; i < capacity && i < improved.size(); ++i) plots[i] = improved[i];
 }
 
 // Linux XP2 RVA 0x2b1d000
-void Player::AddImprovement(Id index) {
-    if (index >= 0 && !contains(improved, index)) improved.push_back(index);
+void Improvements::AddImprovement(Simulation::Builder::Id index) {
+    if (index >= 0 && !Simulation::Builder::contains(improved, index)) improved.push_back(index);
 }
 
 // Linux XP2 RVA 0x2b1d090
-void Player::RemoveImprovement(Id index) {
+void Improvements::RemoveImprovement(Simulation::Builder::Id index) {
     if (index >= 0) std::erase(improved, index);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::Builder {
 
 // Linux XP2 RVA 0x2be4a30
 CultureBombRecord::CultureBombRecord() : center(PlotCoord::Default()) {}
@@ -770,7 +810,7 @@ void CultureBomb::BindImprovements() {
     world.culture_bomb = [this](PlotCoord center, bool capture) { DoCultureBombAt(center, capture); };
 }
 
-void CultureBomb::BindConstruction(found_city::Record& city, BuildingProduction& buildings) {
+void CultureBomb::BindConstruction(GameCore::City::Instance& city, BuildingProduction& buildings) {
     buildings.culture_bomb_trigger = [this, &city](Id type) -> std::optional<bool> {
         const auto& culture = world.game.grants.players.at(city.key.owner).culture;
         bool capture;
@@ -782,7 +822,7 @@ void CultureBomb::BindConstruction(found_city::Record& city, BuildingProduction&
     };
 }
 
-void CultureBomb::BindConstruction(found_city::Record& city, DistrictProduction& districts) {
+void CultureBomb::BindConstruction(GameCore::City::Instance& city, GameCore::City::Districts& districts) {
     districts.culture_bomb = [this, &city, &districts](Id type, Id index) {
         const auto& culture = world.game.grants.players.at(city.key.owner).culture;
         bool capture;
@@ -792,7 +832,7 @@ void CultureBomb::BindConstruction(found_city::Record& city, DistrictProduction&
 }
 
 // Linux XP2 RVA 0x2be4ab0
-bool CultureBomb::AcquireCultureBombTile(found_city::Record& city, PlotCoord target, PlotCoord center) {
+bool CultureBomb::AcquireCultureBombTile(GameCore::City::Instance& city, PlotCoord target, PlotCoord center) {
     const auto* p = world.yields.map.GetPlot(target);
     if (!p) return false;
     auto& plot = world.yields.plots.at(p->index);
@@ -804,7 +844,7 @@ bool CultureBomb::AcquireCultureBombTile(found_city::Record& city, PlotCoord tar
         if (!world.game.grants.entry) {
             const auto& live = world.game.plots.at(p->index);
             plot.owner = static_cast<std::int8_t>(live.owner);
-            plot.city_id = live.purchased ? live.purchased->id : initialization::none;
+            plot.city_id = live.purchased ? live.purchased->id : Initialization::none;
             plot.improvement = static_cast<std::int16_t>(live.improvement);
         }
     };
@@ -836,7 +876,7 @@ bool CultureBomb::AcquireCultureBombTile(found_city::Record& city, PlotCoord tar
             }
             if (dequeue_district) dequeue_district(*prior, district);
             else {
-                city_transfer::CityRules local;
+                CityTransfer::CityRules local;
                 auto* transfers = world.game.transfers;
                 auto& rules = transfers ? transfers->city_rules.at(previous) : local;
                 rules.RemoveDistrict(*prior, district);
@@ -900,17 +940,21 @@ void CultureBomb::DoCultureBombAt(PlotCoord center, bool capture_owned) {
     }
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x2bc9260
-void World::SetImprovementOwner(const Plot& p, Id owner) {
+void Builder::SetImprovementOwner(const Simulation::Builder::Plot& p, Simulation::Builder::Id owner) {
     auto& old = game.plots.at(p.index).improvement_owner;
     if (old == owner) return;
-    const auto sight = [&](Id player, Id delta) {
-        const auto change = [&](Id plot) {
+    const auto sight = [&](Simulation::Builder::Id player, Simulation::Builder::Id delta) {
+        const auto change = [&](Simulation::Builder::Id plot) {
             if (auto* manager = game.grants.game.visibility) manager->ChangeVisibilityCount(player, plot, delta, -1, true);
             else if (visibility) visibility(player, plot, delta);
         };
         change(p.index);
-        for (Id d = 0; d < 6; ++d) {
+        for (Simulation::Builder::Id d = 0; d < 6; ++d) {
             if (const auto* q = yields.map.GetAdjacentPlot(p.location, d))
                 change(q->index);
         }
@@ -931,91 +975,91 @@ void World::SetImprovementOwner(const Plot& p, Id owner) {
 }
 
 // Linux XP2 RVA 0x2a39130
-void World::SetImprovementType(Id x, Id y, Id type, Id owner, Id direction, bool flag) {
+void Builder::SetImprovementType(Simulation::Builder::Id x, Simulation::Builder::Id y, Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag) {
     SetImprovementType(yields.map.GetPlot(x, y), type, owner, direction, flag);
 }
 
 // Linux XP2 RVA 0x2a39190
-void World::SetImprovementType(const Plot* p, Id type, Id owner, Id direction, bool flag) {
-    SetImprovementType(p, Parameters{type, owner, direction, flag});
+void Builder::SetImprovementType(const Simulation::Builder::Plot* p, Simulation::Builder::Id type, Simulation::Builder::Id owner, Simulation::Builder::Id direction, bool flag) {
+    SetImprovementType(p, GameCore::ImprovementInitializationParameters{type, owner, direction, flag});
 }
 
 // Linux XP2 RVA 0x2a3d150
-bool World::RestoreVisibility(const Plot& p) const {
-    const Id type = yields.plots.at(p.index).GetImprovementType();
+bool Builder::RestoreVisibility(const Simulation::Builder::Plot& p) const {
+    const Simulation::Builder::Id type = yields.plots.at(p.index).GetImprovementType();
     if (type == -1) return true;
     const auto& game_state = game.grants.game;
     const auto* sight = game_state.visibility;
     if (!sight || sight->AreVisibilityUpdateMessagesDisabled()) return true;
-    const Id observer = game_state.local_observer;
+    const Simulation::Builder::Id observer = game_state.local_observer;
     if (sight->GetRevealedImprovementType(observer, p.index) == type && plot_report) {
         const auto state = sight->GetVisibility(observer).GetRevealedState(p.index);
-        plot_report(0xf391d7b3, p.location, static_cast<Id>(state));
+        plot_report(0xf391d7b3, p.location, static_cast<Simulation::Builder::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2a3d210
-bool World::RestoreVisibility() const {
-    for (Hash i = 0; i < yields.map.GetPlotCount(); ++i)
-        RestoreVisibility(*yields.map.GetPlot(Id(i)));
+bool Builder::RestoreVisibility() const {
+    for (Simulation::Builder::Hash i = 0; i < yields.map.GetPlotCount(); ++i)
+        RestoreVisibility(*yields.map.GetPlot(Simulation::Builder::Id(i)));
     return true;
 }
 
 // Linux XP2 RVA 0x2a3d260
-bool World::SwapVisibility(Id previous) const {
+bool Builder::SwapVisibility(Simulation::Builder::Id previous) const {
     if (previous == -1) return RestoreVisibility();
     const auto& game_state = game.grants.game;
-    const Id observer = game_state.local_observer;
+    const Simulation::Builder::Id observer = game_state.local_observer;
     const auto* sight = game_state.visibility;
     if (observer == previous || !sight) return true;
     const auto& current = sight->GetVisibility(observer);
     const auto& old = sight->GetVisibility(previous);
-    for (Hash i = 0; i < yields.map.GetPlotCount(); ++i) {
-        const Id type = sight->GetRevealedImprovementType(observer, Id(i));
-        const Id before = sight->GetRevealedImprovementType(previous, Id(i));
+    for (Simulation::Builder::Hash i = 0; i < yields.map.GetPlotCount(); ++i) {
+        const Simulation::Builder::Id type = sight->GetRevealedImprovementType(observer, Simulation::Builder::Id(i));
+        const Simulation::Builder::Id before = sight->GetRevealedImprovementType(previous, Simulation::Builder::Id(i));
         if (type == -1 && before == -1) continue;
         const auto old_state = old.GetRevealedState(i);
         const auto state = current.GetRevealedState(i);
         if ((before != type || old_state != state) && plot_report)
-            plot_report(0xf391d7b3, yields.map.GetPlotXY(Id(i)), static_cast<Id>(state));
+            plot_report(0xf391d7b3, yields.map.GetPlotXY(Simulation::Builder::Id(i)), static_cast<Simulation::Builder::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2a39380
-bool World::RestoreVisualState(const Plot& p) {
-    const Id type = yields.plots.at(p.index).improvement;
+bool Builder::RestoreVisualState(const Simulation::Builder::Plot& p) {
+    const Simulation::Builder::Id type = yields.plots.at(p.index).improvement;
     if (type == -1) return true;
     auto& setup = game.grants.game;
     if (!setup.visibility_disabled && plot_report)
         plot_report(0xe5b20b82, p.location, game.plots.at(p.index).improvement_owner);
     auto* sight = setup.visibility;
     if (!sight) return true;
-    for (Id player : setup.lists.alive) {
+    for (Simulation::Builder::Id player : setup.lists.alive) {
         if (sight->GetVisibility(player).IsRevealed(p.location))
             sight->SetRevealedImprovementType(player, p.index, type);
     }
     sight->SetRevealedImprovementType(1000, p.index, type);
-    const Id local = setup.local_observer;
+    const Simulation::Builder::Id local = setup.local_observer;
     if (!sight->AreVisibilityUpdateMessagesDisabled() &&
         sight->GetRevealedImprovementType(local, p.index) == type && plot_report) {
         const auto state = sight->GetVisibility(local).GetRevealedState(p.index);
-        plot_report(0xf391d7b3, p.location, static_cast<Id>(state));
+        plot_report(0xf391d7b3, p.location, static_cast<Simulation::Builder::Id>(state));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2a391d0
-void World::SetImprovementType(const Plot* p, const Parameters& params) {
+void Builder::SetImprovementType(const Simulation::Builder::Plot* p, const GameCore::ImprovementInitializationParameters& params) {
     if (!p) return;
     auto& plot = yields.plots.at(p->index);
-    const Id old = plot.improvement;
+    const Simulation::Builder::Id old = plot.improvement;
     if (old == params.type) return;
     auto& city_plot = game.plots.at(p->index);
     auto& tile = tiles.at(p->index);
     const auto area = areas.find(tile.area);
-    const auto write = [&](Id type) {
+    const auto write = [&](Simulation::Builder::Id type) {
         tile.visibility_count.reset();
         city_plot.improvement = plot.improvement = static_cast<std::int16_t>(type);
         plot.pillaged = false;
@@ -1023,7 +1067,7 @@ void World::SetImprovementType(const Plot* p, const Parameters& params) {
     if (old != -1) {
         const bool pillaged = plot.pillaged;
         if (area != areas.end()) area->second.ChangeImprovementCount(old, -1);
-        const Id previous = city_plot.improvement_owner;
+        const Simulation::Builder::Id previous = city_plot.improvement_owner;
         SetImprovementOwner(*p, -1);
         write(-1);
         auto& signals = game.grants.game.GetSignals();
@@ -1050,49 +1094,61 @@ void World::SetImprovementType(const Plot* p, const Parameters& params) {
     else if (calculate_monopolies) calculate_monopolies();
 }
 
+} // namespace GameCore::Map::Improvement
+
+namespace Simulation::Builder {
+
 // Linux XP2 RVA 0x20deef0
-Id GetBuildCharges(const StartingUnit& unit) {
+Id GetBuildCharges(const GameCore::Unit::Instance& unit) {
     return unit.build_charges;
 }
 
 // Linux XP2 RVA 0x2d81920
-void SetBuildCharges(StartingUnit& unit, Id value) {
+void SetBuildCharges(GameCore::Unit::Instance& unit, Id value) {
     unit.build_charges = value;
 }
 
 // Linux XP2 RVA 0x2c28ae0
-void ChangeBuildCharges(StartingUnit& unit, Id delta, ops::Effects& effects) {
+void ChangeBuildCharges(GameCore::Unit::Instance& unit, Id delta, ops::Effects& effects) {
     const Id old = unit.build_charges;
     unit.build_charges = std::max(0, add(old, delta));
     if (delta) effects.Send(unit.owner, unit.id,
         {static_cast<ops::EventType>(0xb2176dc4), 0, unit.build_charges, old});
 }
 
+}
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc2200
-BuildImprovement::BuildImprovement(World& world) : BaseHandler(GetOperationHash()), world(world) {}
+BuildImprovement::BuildImprovement(GameCore::Map::Improvement::Builder& world) : GameCore::Unit::Operations::BaseHandler(GetOperationHash()), world(world) {}
 
 // Linux XP2 RVA 0x2dc3950
-Hash BuildImprovement::GetOperationHash() {
+Simulation::Builder::Hash BuildImprovement::GetOperationHash() {
     return 0x1d60e778;
 }
 
 // Linux XP2 RVA 0x2dc3740
-Id BuildImprovement::GetRequestImprovementType(const ops::Request& request) {
+Simulation::Builder::Id BuildImprovement::GetRequestImprovementType(const Simulation::SkipTurn::Request& request) {
     return request.parameters ? request.parameters->improvement : -1;
 }
 
 // Linux XP2 RVA 0x2dc3760
-void BuildImprovement::SetAsRequestImprovementType(ops::Request* request, Id type) const {
+void BuildImprovement::SetAsRequestImprovementType(Simulation::SkipTurn::Request* request, Simulation::Builder::Id type) const {
     if (!request) return;
     if (!request->parameters) request->parameters = MakeParameters();
     request->parameters->improvement = type;
 }
 
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
+
 // Both handlers derive directly from BaseHandler. The two MakeRequest entries
 // dispatch the factory and setter through the same slots (0x80 and 0xc8).
 namespace {
 bool make_improvement_request(const ops::Context& context, Id type, ops::Request& request) {
-    const Id id = context.GetHandlerIDFromHash(BuildImprovement::GetOperationHash());
+    const Id id = context.GetHandlerIDFromHash(GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash());
     if (id == -1) return false;
     const auto* handler = context.registry ? context.registry->GetHandler(id) : context.handlers.at(id);
     const auto make = [&](const auto& builder) {
@@ -1101,39 +1157,55 @@ bool make_improvement_request(const ops::Context& context, Id type, ops::Request
         builder.SetAsRequestImprovementType(&request, type);
         return true;
     };
-    if (auto* xp = dynamic_cast<const BuildImprovement*>(handler)) return make(*xp);
+    if (auto* xp = dynamic_cast<const GameCore::Unit::Operations::XP2::BuildImprovement*>(handler)) return make(*xp);
     if (auto* base = dynamic_cast<const GameCore::Unit::Operations::BuildImprovement*>(handler))
         return make(*base);
     return false;
 }
 } // namespace
 
-// Linux XP2 RVA 0x2dc37f0
-bool BuildImprovement::MakeRequest(const ops::Context& context, Id type, ops::Request& request) {
-    return make_improvement_request(context, type, request);
 }
+
+namespace GameCore::Unit::Operations::XP2 {
+
+// Linux XP2 RVA 0x2dc37f0
+bool BuildImprovement::MakeRequest(const Simulation::SkipTurn::Context& context, Simulation::Builder::Id type, Simulation::SkipTurn::Request& request) {
+    return Simulation::Builder::make_improvement_request(context, type, request);
+}
+
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
 
 // The base and XP2 handlers have identical selection and start sequences.
 // Only XP2 filters adjacent builds, checks droughts and previews extraction.
 struct ImprovementOperation {
-    World& world;
+    GameCore::Map::Improvement::Builder& world;
     bool expansion;
-    Id best(const Plot&, const StartingUnit&, Id) const;
-    bool can_start(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool, Preview*,
-                   unit_operations::Results* = nullptr) const;
-    void start(ops::Manager&, const ops::Node&, ops::StartData&, Hash) const;
+    Id best(const Plot&, const GameCore::Unit::Instance&, Id) const;
+    bool can_start(const GameCore::Unit::Operations::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool, Preview*,
+                   UnitOperations::Results* = nullptr) const;
+    void start(GameCore::Unit::Operations::Manager&, const GameCore::Unit::Operations::Node&, ops::StartData&, Hash) const;
     Id resolve(Id key) const {
         return expansion ? world.GetImprovementReference(key)
                          : GameCore::Unit::Operations::GetImprovementReference(world, key);
     }
 };
 
-// Linux XP2 RVA 0x2dc31b0
-Id BuildImprovement::GetBestValidImprovement(const Plot& p, const StartingUnit& unit, Id player) const {
-    return ImprovementOperation{world, true}.best(p, unit, player);
 }
 
-Id ImprovementOperation::best(const Plot& p, const StartingUnit& unit, Id player) const {
+namespace GameCore::Unit::Operations::XP2 {
+
+// Linux XP2 RVA 0x2dc31b0
+Simulation::Builder::Id BuildImprovement::GetBestValidImprovement(const Simulation::Builder::Plot& p, const GameCore::Unit::Instance& unit, Simulation::Builder::Id player) const {
+    return Simulation::Builder::ImprovementOperation{world, true}.best(p, unit, player);
+}
+
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
+
+Id ImprovementOperation::best(const Plot& p, const GameCore::Unit::Instance& unit, Id player) const {
     const auto& plot = world.yields.plots.at(p.index);
     if (plot.improvement != -1 || plot.GetDistrictType() != -1 || !world.CityAt(p)) return -1;
     if (world.city_build_ai) {
@@ -1147,27 +1219,35 @@ Id ImprovementOperation::best(const Plot& p, const StartingUnit& unit, Id player
     return -1;
 }
 
-// Local adapter for the operation manager, which supplies no preview result map.
-bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                std::optional<PlotCoord> location, bool visible_only) const {
-    return CanStart(manager, op, location, visible_only, static_cast<Preview*>(nullptr));
 }
 
+namespace GameCore::Unit::Operations::XP2 {
+
+// Local adapter for the operation manager, which supplies no preview result map.
+bool BuildImprovement::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& op,
+                                std::optional<Simulation::PlotCoord> location, bool visible_only) const {
+    return CanStart(manager, op, location, visible_only, static_cast<Simulation::Builder::Preview*>(nullptr));
+}
+
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace GameCore::Map::Improvement {
+
 // Common suffix of the two explicit improvement previews.
-void World::Describe(const Plot& p, Id type, Description& result) const {
+void Builder::Describe(const Simulation::Builder::Plot& p, Simulation::Builder::Id type, Simulation::Builder::Description& result) const {
     const auto& def = yields.defs.improvements.at(type);
-    const Id yield = yields.defs.types.NameToYieldType(def.appeal_yield);
-    if (valid(yields.defs.yields, yield)) {
-        const Id product = Id(Hash(yields.GetAppeal(p)) * Hash(def.appeal_percent) * 256u);
-        const Id amount = (product / 100) >> 8;
+    const Simulation::Builder::Id yield = yields.defs.types.NameToYieldType(def.appeal_yield);
+    if (Simulation::Builder::valid(yields.defs.yields, yield)) {
+        const Simulation::Builder::Id product = Simulation::Builder::Id(Simulation::Builder::Hash(yields.GetAppeal(p)) * Simulation::Builder::Hash(def.appeal_percent) * 256u);
+        const Simulation::Builder::Id amount = (product / 100) >> 8;
         if (amount > 0) {
             result.yields.push_back({yield, amount});
             result.last_yield_from_appeal = true;
         }
     }
     const auto& row = definitions.at(type);
-    if (Id housing = row.housing.GetHousing(); housing > 0) {
-        const Id tiles = row.housing.GetTilesRequired();
+    if (Simulation::Builder::Id housing = row.housing.GetHousing(); housing > 0) {
+        const Simulation::Builder::Id tiles = row.housing.GetTilesRequired();
         if (tiles > 0) result.housing = float(housing) / float(tiles);
         else result.housing = housing;
     }
@@ -1177,15 +1257,23 @@ void World::Describe(const Plot& p, Id type, Description& result) const {
     if (row.air_slots > 0) result.air_slots = row.air_slots;
 }
 
+} // namespace GameCore::Map::Improvement
+
+namespace GameCore::Unit::Operations::XP2 {
+
 // Linux XP2 RVA 0x2dc2230
-bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                std::optional<PlotCoord> location, bool visible_only, Preview* out) const {
-    return ImprovementOperation{world, true}.can_start(manager, op, location, visible_only, out);
+bool BuildImprovement::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& op,
+                                std::optional<Simulation::PlotCoord> location, bool visible_only, Simulation::Builder::Preview* out) const {
+    return Simulation::Builder::ImprovementOperation{world, true}.can_start(manager, op, location, visible_only, out);
 }
 
-bool ImprovementOperation::can_start(const ops::Manager& manager, const ops::Operation& op,
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
+
+bool ImprovementOperation::can_start(const GameCore::Unit::Operations::Manager& manager, const ops::Operation& op,
                                      std::optional<PlotCoord> location, bool visible_only, Preview* out,
-                                     unit_operations::Results* results) const {
+                                     UnitOperations::Results* results) const {
     const auto owner = manager.context.owner;
     const auto& unit = world.game.grants.players.at(owner).units.at(manager.context.unit_id);
     if (GetBuildCharges(unit) <= 0 || !manager.unit.CanMove() || !location) return false;
@@ -1203,7 +1291,7 @@ bool ImprovementOperation::can_start(const ops::Manager& manager, const ops::Ope
         if (out) out->drought = true;
         return false;
     }
-    const auto matches = [&](const Improvement& definition) {
+    const auto matches = [&](const GameCore::Definition::Improvement_XP2& definition) {
         return std::ranges::any_of(definition.units,
             [&](const BuildUnit& r) { return world.MatchesUnit(r, unit.type); });
     };
@@ -1226,7 +1314,7 @@ bool ImprovementOperation::can_start(const ops::Manager& manager, const ops::Ope
     const auto& row = world.definitions.at(type);
     if (out) {
         for (Id i = 0; valid(world.yields.defs.yields, i); ++i) {
-            std::vector<plot_yield::Contribution> contributions;
+            std::vector<PlotYield::Contribution> contributions;
             const auto amount = world.yields.GetYieldFrom(key, i, p, &contributions);
             if (amount > 0) out->yields.push_back({i, amount});
         }
@@ -1273,36 +1361,48 @@ bool ImprovementOperation::can_start(const ops::Manager& manager, const ops::Ope
     return matches(row) && world.CanHaveImprovement(*p, type, owner, false);
 }
 
+}
+
+namespace GameCore::Map::Improvement {
+
 // Linux XP2 RVA 0x290b9f0
-const visibility::Instance* World::GetLocalPlayerVisibility() const {
+const GameCore::Map::Player::Visibility::Instance* Builder::GetLocalPlayerVisibility() const {
     const auto& setup = game.grants.game;
-    Id player = setup.processor.local_player;
+    Simulation::Builder::Id player = setup.processor.local_player;
     if (player == -1) player = setup.local_observer;
     return setup.visibility ? &setup.visibility->GetVisibility(player) : nullptr;
 }
 
 // Shared report sequence in the operation handlers.
-void World::ReportObserver(ops::Manager& manager, const StartingUnit& unit) const {
-    const Id observer = game.grants.game.local_observer;
+void Builder::ReportObserver(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Instance& unit) const {
+    const Simulation::Builder::Id observer = game.grants.game.local_observer;
     const auto location = unit.operations.location;
     if (observer == unit.owner || observer == 1000)
-        manager.Send({ops::EventType(0xb6b48d9c), 0, location.x, location.y});
+        manager.Send({Simulation::SkipTurn::EventType(0xb6b48d9c), 0, location.x, location.y});
 }
 
-void World::ReportBuild(ops::Manager& manager, StartingUnit& unit) const {
+void Builder::ReportBuild(GameCore::Unit::Operations::Manager& manager, GameCore::Unit::Instance& unit) const {
     const auto* local = GetLocalPlayerVisibility();
     if (!local || !game.grants.game.visibility->effects.team_visibility) return;
-    const TurnUnit view{manager.unit, unit.health, unit.operations, {}, nullptr,
+    const Simulation::TurnUnit view{manager.unit, unit.health, unit.operations, {}, nullptr,
                         unit.operations.location, unit.type};
-    if (local->IsVisible(&view)) manager.Send({ops::EventType(0x981a9186), 0xe74dc69d});
+    if (local->IsVisible(&view)) manager.Send({Simulation::SkipTurn::EventType(0x981a9186), 0xe74dc69d});
 }
+
+} // namespace GameCore::Map::Improvement
+
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc32f0
-void BuildImprovement::Start(ops::Manager& manager, const ops::Node& node, ops::StartData& data) const {
-    ImprovementOperation{world, true}.start(manager, node, data, hash);
+void BuildImprovement::Start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node& node, Simulation::SkipTurn::StartData& data) const {
+    Simulation::Builder::ImprovementOperation{world, true}.start(manager, node, data, hash);
 }
 
-void ImprovementOperation::start(ops::Manager& manager, const ops::Node& node, ops::StartData& data,
+} // namespace GameCore::Unit::Operations::XP2
+
+namespace Simulation::Builder {
+
+void ImprovementOperation::start(GameCore::Unit::Operations::Manager& manager, const GameCore::Unit::Operations::Node& node, ops::StartData& data,
                                  Hash hash) const {
     const auto owner = manager.context.owner;
     auto& grants = world.game.grants;
@@ -1329,7 +1429,7 @@ void ImprovementOperation::start(ops::Manager& manager, const ops::Node& node, o
         if (row.fortification > 0) {
             for (auto occupant : grants.occupants.GetUnits(unit.operations.location, 0)) {
                 auto& other = grants.players.at(occupant.owner).units.at(occupant.id);
-                fortify::SetFortifyTurns(other.operations, row.fortification);
+                Fortify::SetFortifyTurns(other.operations, row.fortification);
                 manager.effects.Send(other.owner, other.id, {static_cast<ops::EventType>(0xf90fc0eb)});
             }
         }
@@ -1344,7 +1444,7 @@ void ImprovementOperation::start(ops::Manager& manager, const ops::Node& node, o
         const auto match = std::ranges::find_if(row.units,
             [&](const BuildUnit& r) { return world.MatchesUnit(r, unit.type); });
         if (match == row.units.end() || match->consumes_charge) ChangeBuildCharges(unit, -1, manager.effects);
-        if (GetBuildCharges(unit) > 0 || (!manager.unit.embarked && fortify::IsCombat(manager.unit))) {
+        if (GetBuildCharges(unit) > 0 || (!manager.unit.embarked && Fortify::IsCombat(manager.unit))) {
             player.movement.FinishUnitMoves(unit.id, grants.reports);
         } else {
             manager.Send({static_cast<ops::EventType>(0xc1300ee7), 0, 0});
@@ -1355,81 +1455,85 @@ void ImprovementOperation::start(ops::Manager& manager, const ops::Node& node, o
     data.remove = true;
 }
 
-// Only enumeration writes the two numeric result keys. Descriptions and
-// rejection text stay in the structured Preview used by direct callers.
-bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                std::optional<PlotCoord> location, bool visible, unit_operations::Results* out) const {
-    Preview preview;
-    return ImprovementOperation{world, true}.can_start(manager, op, location, visible, out ? &preview : nullptr, out);
 }
 
-} // namespace c6::builder
+namespace GameCore::Unit::Operations::XP2 {
+
+// Only enumeration writes the two numeric result keys. Descriptions and
+// rejection text stay in the structured Preview used by direct callers.
+bool BuildImprovement::CanStart(const GameCore::Unit::Operations::Manager& manager, const Simulation::SkipTurn::Operation& op,
+                                std::optional<Simulation::PlotCoord> location, bool visible, Simulation::UnitOperations::Results* out) const {
+    Simulation::Builder::Preview preview;
+    return Simulation::Builder::ImprovementOperation{world, true}.can_start(manager, op, location, visible, out ? &preview : nullptr, out);
+}
+
+} // namespace GameCore::Unit::Operations::XP2
 
 namespace GameCore::Unit::Operations {
-namespace ops = c6::skip_turn;
-using c6::builder::ImprovementOperation;
+namespace ops = Simulation::SkipTurn;
+using Simulation::Builder::ImprovementOperation;
 
 // Linux XP2 RVA 0x2d985d0
 bool BuildImprovement::MakeRequest(const ops::Context& context, Id type, ops::Request& request) {
-    return c6::builder::make_improvement_request(context, type, request);
+    return Simulation::Builder::make_improvement_request(context, type, request);
 }
 
 // Linux XP2 RVA 0x2d97f80
-std::int32_t BuildImprovement::GetBestValidImprovement(const c6::Map::Plot* plot,
-                                                       const c6::initialization::StartingUnit& unit, Id player) const {
+std::int32_t BuildImprovement::GetBestValidImprovement(const GameCore::Map::IInstance::Plot* plot,
+                                                       const GameCore::Unit::Instance& unit, Id player) const {
     return plot ? ImprovementOperation{world, false}.best(*plot, unit, player) : -1;
 }
 
-bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                std::optional<c6::PlotCoord> location, bool visible) const {
+bool BuildImprovement::CanStart(const GameCore::Unit::Operations::Manager& manager, const ops::Operation& op,
+                                std::optional<Simulation::PlotCoord> location, bool visible) const {
     return ImprovementOperation{world, false}.can_start(manager, op, location, visible, nullptr);
 }
 
-bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                std::optional<c6::PlotCoord> location, bool visible,
-                                c6::unit_operations::Results* out) const {
-    c6::builder::Preview preview;
+bool BuildImprovement::CanStart(const GameCore::Unit::Operations::Manager& manager, const ops::Operation& op,
+                                std::optional<Simulation::PlotCoord> location, bool visible,
+                                Simulation::UnitOperations::Results* out) const {
+    Simulation::Builder::Preview preview;
     return ImprovementOperation{world, false}.can_start(manager, op, location, visible, out ? &preview : nullptr, out);
 }
 
 // Linux XP2 RVA 0x2d972f0
-bool BuildImprovement::CanStart(const ops::Manager& manager, const ops::Operation& op,
-                                std::optional<c6::PlotCoord> location, bool visible,
-                                c6::builder::Preview* out) const {
+bool BuildImprovement::CanStart(const GameCore::Unit::Operations::Manager& manager, const ops::Operation& op,
+                                std::optional<Simulation::PlotCoord> location, bool visible,
+                                Simulation::Builder::Preview* out) const {
     return ImprovementOperation{world, false}.can_start(manager, op, location, visible, out);
 }
 
 // Linux XP2 RVA 0x2d980d0
-void BuildImprovement::Start(ops::Manager& manager, const Node& node, ops::StartData& data) const {
+void BuildImprovement::Start(GameCore::Unit::Operations::Manager& manager, const Node& node, ops::StartData& data) const {
     ImprovementOperation{world, false}.start(manager, node, data, hash);
 }
 
 } // namespace GameCore::Unit::Operations
 
-namespace c6 {
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc3a30
-unit_operations::BuildParameters* builder::BuildImprovement::EditParameters(skip_turn::Parameters* parameters) {
-    return static_cast<unit_operations::BuildParameters*>(parameters);
+Simulation::UnitOperations::BuildParameters* BuildImprovement::EditParameters(Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<Simulation::UnitOperations::BuildParameters*>(parameters);
 }
 
 // Linux XP2 RVA 0x2dc3a40
-const unit_operations::BuildParameters* builder::BuildImprovement::GetParameters(const skip_turn::Parameters* parameters) {
-    return static_cast<const unit_operations::BuildParameters*>(parameters);
+const Simulation::UnitOperations::BuildParameters* BuildImprovement::GetParameters(const Simulation::SkipTurn::Parameters* parameters) {
+    return static_cast<const Simulation::UnitOperations::BuildParameters*>(parameters);
 }
 
-}  // namespace c6
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::builder {
+namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2200f00
-void Improvement::SetImprovementType(const char* value) {
+void Improvement_XP2::SetImprovementType(const char* value) {
     m_ImprovementType = value ? value : "";
-    improvement_type_hash = value ? c6::initialization::MakeHash(m_ImprovementType.c_str()) : 0;
+    improvement_type_hash = value ? GameCore::Utilities::MakeHash(m_ImprovementType.c_str()) : 0;
 }
 
 // XP2 pending 0x223d5a0
-void Improvement::Construct() {
+void Improvement_XP2::Construct() {
     /* XP2 assembly
     0x223d5a0: push   r14
     0x223d5a2: push   rbx
@@ -1455,33 +1559,33 @@ void Improvement::Construct() {
 }
 
 // Linux XP2 RVA 0x223d5e0
-void Improvement::SetDatabaseRowId(std::int32_t value) {
+void Improvement_XP2::SetDatabaseRowId(std::int32_t value) {
     database_row_id = value;
 }
 
 // Linux XP2 RVA 0x223d5f0
-void Improvement::SetIsAllowImpassableMovement(bool value) {
+void Improvement_XP2::SetIsAllowImpassableMovement(bool value) {
     allow_impassable_movement = value;
 }
 
 // Linux XP2 RVA 0x223d600
-void Improvement::SetIsBuildOnAdjacentPlot(bool value) {
+void Improvement_XP2::SetIsBuildOnAdjacentPlot(bool value) {
     adjacent_plot = value;
 }
 
 // Linux XP2 RVA 0x223d610
-void Improvement::SetIsDisasterResistant(bool value) {
+void Improvement_XP2::SetIsDisasterResistant(bool value) {
     disaster_resistant = value;
 }
 
 // Linux XP2 RVA 0x223d620
-void Improvement::SetIsPreventsDrought(bool value) {
+void Improvement_XP2::SetIsPreventsDrought(bool value) {
     prevents_drought = value;
 }
 
 // XP2 pending 0x227d9d0
 // XP2 pending 0x227da00
-void Improvement::Destruct() {
+void Improvement_XP2::Destruct() {
     /* XP2 assembly
     0x227d9d0: push   rbx
     0x227d9d1: mov    rbx,rdi
@@ -1506,26 +1610,26 @@ void Improvement::Destruct() {
 }
 
 // Linux XP2 RVA 0x22e0c10
-void Improvement::SetCollectionIndex(std::uint32_t value) {
+void Improvement_XP2::SetCollectionIndex(std::uint32_t value) {
     collection_index = value;
 }
 
 // Linux XP2 RVA 0x231cbb0
-void Improvement::ResolveProperties(Database::IDatabaseQuery1* query) {
+void Improvement_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
     GameCore::Definition::ResolveViewProperties(definition_properties, query, GetTypeName());
 }
 
 // Linux XP2 RVA 0x231cbe0
-const char* Improvement::GetTypeName() const {
+const char* Improvement_XP2::GetTypeName() const {
     return m_ImprovementType.c_str();
 }
 
-} // namespace c6::builder
+} // namespace GameCore::Definition
 
-namespace c6::builder {
+namespace GameCore {
 
 // XP2 pending 0x28bcf70
-void Parameters::Construct() {
+void ImprovementInitializationParameters::Construct() {
     /* XP2 assembly
     0x28bcf70: mov    QWORD PTR [rdi],0xffffffffffffffff
     0x28bcf77: mov    DWORD PTR [rdi+0x8],0xffffffff
@@ -1535,21 +1639,21 @@ void Parameters::Construct() {
     ::xp2::unimplemented(0x28bcf70);
 }
 
-} // namespace c6::builder
+} // namespace GameCore
 
-namespace c6::builder {
+namespace GameCore::Map::Improvement {
 
 // Linux XP2 RVA 0x2a39530
-void World::SetImprovementPillaged(int x, int y, bool value, GameCore::PlayerTypes actor) {
+void Builder::SetImprovementPillaged(int x, int y, bool value, GameCore::PlayerTypes actor) {
     const auto* plot = yields.map.GetPlot(x, y);
     if (!plot) return;
     auto* pillage = game.grants.game.GetSignals().pillage;
     if (!pillage || &pillage->build != this) throw std::logic_error("improvement pillage requires the map's pillage handler");
-    pillage->SetImprovementPillaged(plot, value, Id(actor));
+    pillage->SetImprovementPillaged(plot, value, Simulation::Builder::Id(actor));
 }
 
 // XP2 pending 0x2a3d000
-int World::GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const {
+int Builder::GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource) const {
     /* XP2 assembly
     0x2a3d000: push   rbp
     0x2a3d001: push   r15
@@ -1615,7 +1719,7 @@ int World::GetNumImprovements(GameCore::ImprovementTypes eImprovement, GameCore:
 }
 
 // XP2 pending 0x2a3d100
-bool World::RestoreVisualState() {
+bool Builder::RestoreVisualState() {
     /* XP2 assembly
     0x2a3d100: push   rbp
     0x2a3d101: push   rbx
@@ -1648,12 +1752,12 @@ bool World::RestoreVisualState() {
     ::xp2::unimplemented(0x2a3d100);
 }
 
-} // namespace c6::builder
+} // namespace GameCore::Map::Improvement
 
-namespace c6::builder {
+namespace GameCore::Player {
 
 // XP2 pending 0x2b1cf00
-void Player::Destruct() {
+void Improvements::Destruct() {
     /* XP2 assembly
     0x2b1cf00: push   rbx
     0x2b1cf01: mov    rbx,rdi
@@ -1670,24 +1774,24 @@ void Player::Destruct() {
     ::xp2::unimplemented(0x2b1cf00);
 }
 
-} // namespace c6::builder
+} // namespace GameCore::Player
 
-namespace c6::builder {
+namespace GameCore::Unit::Operations::XP2 {
 
 // Linux XP2 RVA 0x2dc2090
-Id BuildImprovement::GetOperationType(const ops::Context& context) {
+Simulation::Builder::Id BuildImprovement::GetOperationType(const Simulation::SkipTurn::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
 }
 
 // Linux XP2 RVA 0x2dc3a10
 BuildImprovement::~BuildImprovement() = default;
 
-} // namespace c6::builder
+} // namespace GameCore::Unit::Operations::XP2
 
-namespace c6::unit_operations {
+namespace Simulation::UnitOperations {
 
 // Linux XP2 RVA 0x2dc3960
-BuildParameters::BuildParameters(const builder::World& world) : definitions{world} {}
+BuildParameters::BuildParameters(const GameCore::Map::Improvement::Builder& world) : definitions{world} {}
 
 // Linux XP2 RVA 0x2dc39f0
 BuildParameters::~BuildParameters() = default;
@@ -1701,4 +1805,4 @@ std::string BuildParameters::toString() const {
            "), uiModifiers: " + std::to_string(Hash(modifiers));
 }
 
-} // namespace c6::unit_operations
+} // namespace Simulation::UnitOperations

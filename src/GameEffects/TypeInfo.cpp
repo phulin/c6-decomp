@@ -5,7 +5,7 @@
 
 namespace GameEffects {
 namespace {
-using namespace c6::modifiers::events;
+using namespace Simulation::Modifiers::Events;
 
 // Linux XP2 RVA 0x233cdc0
 void AssignOrClear(std::string& field, const char* text) {

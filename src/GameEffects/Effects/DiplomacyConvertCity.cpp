@@ -11,7 +11,7 @@ const char* DiplomacyConvertCity::GetTypeName() { return "EFFECT_DIPLOMACY_CONVE
 void DiplomacyConvertCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2366a00
-bool DiplomacyConvertCity::DiplomacySimpleEffect_Initialize(const c6::diplomacy::DiplomacyArguments& args) {
+bool DiplomacyConvertCity::DiplomacySimpleEffect_Initialize(const Simulation::Diplomacy::DiplomacyArguments& args) {
     m_ConversionPenalty = unsigned(args.conversion_penalty >> 8);
     return true;
 }
@@ -21,10 +21,10 @@ bool DiplomacyConvertCity::Apply(int other, int id) {
     const auto* trade = context->relations.trade;
     if (!trade) return false;
     const int first = GetOwner().player;
-    const bool connected = c6::diplomacy::CountOutgoingRoutesTo(*trade, first, other) > 0 ||
-                           c6::diplomacy::CountOutgoingRoutesTo(*trade, other, first) > 0;
+    const bool connected = Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, first, other) > 0 ||
+                           Simulation::Diplomacy::CountOutgoingRoutesTo(*trade, other, first) > 0;
     SetModifierValue(connected ? int(m_ConversionPenalty) : 0);
-    DiplomacySimpleEffect::Apply(other, id);
+    GameEffects::Effects::DiplomacySimpleEffect::Apply(other, id);
     return true;
 }
 

@@ -3,7 +3,7 @@
 #include <span>
 #include <utility>
 
-namespace c6::detail {
+namespace Simulation::Detail {
 
 // The native heap fallback promotes the right child on a tie, then pushes
 // the saved element back up the path only on strict comparisons.
@@ -91,4 +91,4 @@ void AslSort(std::span<T> rows, std::size_t budget, Less less) {
     AslSort(rows.subspan(hi), budget, less);
 }
 
-} // namespace c6::detail
+} // namespace Simulation::Detail

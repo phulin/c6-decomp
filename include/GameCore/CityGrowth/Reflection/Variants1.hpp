@@ -12,13 +12,13 @@ public:
     Variants1();
     int m_iTurnsUntilGrowth;  // 0x0
     int m_iTurnsUntilStarvation;  // 0x4
-    c6::FixedPointT<8> m_xFoodSurplus;  // 0x8
-    c6::FixedPointT<8> m_xHousingGrowthModifier;  // 0xc
-    c6::FixedPointT<8> m_xHappinessGrowthModifier;  // 0x10
-    c6::FixedPointT<8> m_xOtherGrowthModifier;  // 0x14
-    c6::FixedPointT<8> m_xOccupationGrowthModifier;  // 0x18
-    c6::FixedPointT<8> m_xLoyaltyGrowthModifier;  // 0x1c
-    c6::FixedPointT<8> m_xOverallGrowthModifier;  // 0x20
+    FixedPointT<8> m_xFoodSurplus;  // 0x8
+    FixedPointT<8> m_xHousingGrowthModifier;  // 0xc
+    FixedPointT<8> m_xHappinessGrowthModifier;  // 0x10
+    FixedPointT<8> m_xOtherGrowthModifier;  // 0x14
+    FixedPointT<8> m_xOccupationGrowthModifier;  // 0x18
+    FixedPointT<8> m_xLoyaltyGrowthModifier;  // 0x1c
+    FixedPointT<8> m_xOverallGrowthModifier;  // 0x20
     int m_iHousing;  // 0x24
     int m_iHousingFromWater;  // 0x28
     int m_iHousingFromBuildings;  // 0x2c
@@ -46,8 +46,8 @@ public:
     int m_iAmenitiesFromNaturalWonders;  // 0x84
     int m_iAmenitiesFromTraits;  // 0x88
     GameCore::HappinessTypes m_eHappiness;  // 0x8c
-    c6::FixedPointT<8> m_xHappinessNonFoodYieldModifier;  // 0x90
-    c6::FixedPointT<8> m_xFood;  // 0x94
+    FixedPointT<8> m_xHappinessNonFoodYieldModifier;  // 0x90
+    FixedPointT<8> m_xFood;  // 0x94
     int m_iGrowthThreshold;  // 0x98
 };
 

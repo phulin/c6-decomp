@@ -11,34 +11,34 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
 struct Fixture {
-    diplomacy::DiplomaticRelations game{3};
-    diplomacy::PlayerDiplomacy states[3];
-    initialization::Player players[3];
+    GameCore::Game::DiplomaticRelations game{3};
+    GameCore::Player::Diplomacy states[3];
+    GameCore::Player::Instance players[3];
     PlayerView a{players[0]}, b{players[1]}, c{players[2]};
     const PlayerView* views[3]{&a, &b, &c};
     int turn = 20, grace = 0;
     int majors[3]{0, 1, 2};
     bool alive[3]{true, true, true};
     PlayerSignals signals;
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     PlayerQueries q{signals,
         [](const Object& o) -> std::optional<int> { if (o) return o->GetInstanceId(); return {}; },
         [this](int id) { return id >= 0 && id < 3 ? views[id] : nullptr; }};
     RelationQueries r{game, turn, majors, [this](int id) { return alive[id]; }};
-    deals::Treaties treaties{game, {}, {}, majors};
-    deals::Context context;
-    deals::Manager manager{context};
-    diplomacy::WarContext war{context};
-    diplomacy::ProposalEffects promises{war};
+    Deals::Treaties treaties{game, {}, {}, majors};
+    Deals::Context context;
+    GameCore::Diplomacy::Deal::Manager manager{context};
+    Diplomacy::WarContext war{context};
+    Diplomacy::ProposalEffects promises{war};
     TreatySignals events{q, r, manager, promises};
 
     Fixture() {
@@ -53,7 +53,7 @@ struct Fixture {
     }
 
     template<class T> void registration(std::string_view name) {
-        modifiers::RequirementSystem system;
+        GameEffects::RequirementSystem system;
         check(name == T::GetTypeName() && events.Register(system, 9, name), "leaf name");
         auto leaf = system.leaf_types.at(9).create();
         check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "registered leaf type");
@@ -62,27 +62,27 @@ struct Fixture {
 
 void registration() {
     Fixture f;
-    f.registration<Ally>("REQUIREMENT_ALLY");
-    f.registration<DeclaredFriend>("REQUIREMENT_DECLARED_FRIEND");
-    f.registration<DefensivePact>("REQUIREMENT_DEFENSIVE_PACT");
-    f.registration<Delegation>("REQUIREMENT_DELEGATION");
-    f.registration<DemandReceived>("REQUIREMENT_DEMAND_RECEIVED");
-    f.registration<Denounced>("REQUIREMENT_DENOUNCED");
-    f.registration<DenouncedFriend>("REQUIREMENT_DENOUNCED_FRIEND");
-    f.registration<EspionageIntrusionDetected>("REQUIREMENT_ESPIONAGE_DETECTED");
-    f.registration<HadFriendlyMeeting>("REQUIREMENT_HAD_FRIENDLY_MEETING");
-    f.registration<OpenBorders>("REQUIREMENT_OPEN_BORDERS");
-    f.registration<ResidentEmbassy>("REQUIREMENT_RESIDENT_EMBASSY");
+    f.registration<GameEffects::Requirements::Ally>("REQUIREMENT_ALLY");
+    f.registration<GameEffects::Requirements::DeclaredFriend>("REQUIREMENT_DECLARED_FRIEND");
+    f.registration<GameEffects::Requirements::DefensivePact>("REQUIREMENT_DEFENSIVE_PACT");
+    f.registration<GameEffects::Requirements::Delegation>("REQUIREMENT_DELEGATION");
+    f.registration<GameEffects::Requirements::DemandReceived>("REQUIREMENT_DEMAND_RECEIVED");
+    f.registration<GameEffects::Requirements::Denounced>("REQUIREMENT_DENOUNCED");
+    f.registration<GameEffects::Requirements::DenouncedFriend>("REQUIREMENT_DENOUNCED_FRIEND");
+    f.registration<GameEffects::Requirements::EspionageIntrusionDetected>("REQUIREMENT_ESPIONAGE_DETECTED");
+    f.registration<GameEffects::Requirements::HadFriendlyMeeting>("REQUIREMENT_HAD_FRIENDLY_MEETING");
+    f.registration<GameEffects::Requirements::OpenBorders>("REQUIREMENT_OPEN_BORDERS");
+    f.registration<GameEffects::Requirements::ResidentEmbassy>("REQUIREMENT_RESIDENT_EMBASSY");
     check(f.events.friendship.Empty() && f.events.delegation.Empty() && f.events.borders_ended.Empty() &&
           f.r.started.Empty() && f.r.met.Empty(), "registration releases subscriptions");
 }
 
 void friendships() {
     Fixture f;
-    Ally ally(f.events);
-    DeclaredFriend declared(f.events);
-    DenouncedFriend denounced(f.events);
-    HadFriendlyMeeting meeting(f.events);
+    GameEffects::Requirements::Ally ally(f.events);
+    GameEffects::Requirements::DeclaredFriend declared(f.events);
+    GameEffects::Requirements::DenouncedFriend denounced(f.events);
+    GameEffects::Requirements::HadFriendlyMeeting meeting(f.events);
     check(ally.Initialize(f.params) && declared.Initialize(f.params) && denounced.Initialize(f.params) &&
           meeting.Initialize(f.params), "friendship leaves");
     f.game.alliance_types[f.game.index(0,1)] = 2;
@@ -104,15 +104,15 @@ void friendships() {
     f.r.started.Emit(&f.b);
     check(!declared.IsMet() && !denounced.IsMet(), "dead majors skipped and friendship ended");
     f.views[1] = nullptr;
-    check(ally.Test() == NotMet && meeting.Test() == NotMet, "unresolved player");
+    check(ally.Test() == GameEffects::RequirementState::NotMet && meeting.Test() == GameEffects::RequirementState::NotMet, "unresolved player");
 }
 
 void directed() {
     Fixture f;
-    Delegation delegation(f.events);
-    ResidentEmbassy embassy(f.events);
-    DefensivePact pact(f.events);
-    Denounced denounced(f.events);
+    GameEffects::Requirements::Delegation delegation(f.events);
+    GameEffects::Requirements::ResidentEmbassy embassy(f.events);
+    GameEffects::Requirements::DefensivePact pact(f.events);
+    GameEffects::Requirements::Denounced denounced(f.events);
     check(delegation.Initialize(f.params) && embassy.Initialize(f.params) && pact.Initialize(f.params) &&
           denounced.Initialize(f.params), "directed leaves");
     f.states[1].delegation[0] = f.states[1].embassy[0] = true;
@@ -140,7 +140,7 @@ void directed() {
 
 void borders() {
     Fixture f;
-    OpenBorders leaf(f.events);
+    GameEffects::Requirements::OpenBorders leaf(f.events);
     check(leaf.Initialize(f.params) && !leaf.IsMet() && f.r.started.Empty(), "zero grace skips turns");
     f.grace = 3 * 256 + 1;
     check(leaf.Initialize(f.params) && leaf.GetTurnsSinceOpenBordersEnded(0, 1) == -1, "never opened");
@@ -155,19 +155,19 @@ void borders() {
     check(leaf.IsMet() && leaf.GetTurnsSinceOpenBordersEnded(0, 1) == 2, "grace active");
     ++f.turn;
     f.r.started.Emit(&f.b);
-    check(leaf.IsMet() && leaf.Test() == NotMet, "context turn required to expire");
+    check(leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::NotMet, "context turn required to expire");
     f.r.started.Emit(&f.a);
     check(!leaf.IsMet(), "exclusive upper bound");
     f.game.alliance_types[f.game.index(0,1)] = 2;
-    check(leaf.Test() == Met, "alliance fallback");
+    check(leaf.Test() == GameEffects::RequirementState::Met, "alliance fallback");
     f.game.alliance_types[f.game.index(0,1)] = -1;
     f.game.SetPermanentAlliance(0, 1, f.turn);
-    check(leaf.Test() == Met, "permanent alliance fallback");
+    check(leaf.Test() == GameEffects::RequirementState::Met, "permanent alliance fallback");
 }
 
 void demand() {
     Fixture f;
-    DemandReceived leaf(f.events);
+    GameEffects::Requirements::DemandReceived leaf(f.events);
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "no deals");
     auto other = f.manager.CreateDeal(2, 0);
     other->SetIsDemand(true);
@@ -175,12 +175,12 @@ void demand() {
     auto deal = f.manager.CreateDeal(0, 1);
     auto* active = deal.get();
     f.manager.AddDeal(std::move(deal));
-    check(leaf.Test() == NotMet, "unrelated demand and regular deal");
+    check(leaf.Test() == GameEffects::RequirementState::NotMet, "unrelated demand and regular deal");
     active->SetIsDemand(true);
     f.events.demand.Emit(f.a, f.b);
     check(!leaf.IsMet(), "wrong direction");
     f.views[1] = nullptr;
-    check(leaf.Test() == Met, "test uses interface ids");
+    check(leaf.Test() == GameEffects::RequirementState::Met, "test uses interface ids");
     f.views[1] = &f.b;
     f.events.demand.Emit(f.b, f.a);
     check(leaf.IsMet(), "subject demand");
@@ -188,16 +188,16 @@ void demand() {
 
 void intrusion() {
     Fixture f;
-    auto def = std::make_shared<Definition>();
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->triggered = true;
     f.params.definition = def;
-    EspionageIntrusionDetected leaf(f.events);
+    GameEffects::Requirements::EspionageIntrusionDetected leaf(f.events);
     auto& promise = f.states[0].promises[1][0xc298a89c];
     promise.turn = f.turn - 1;
-    check(leaf.Initialize(f.params) && leaf.Test() == Met && leaf.GetState() == NotMet, "trigger initialized");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::Met && leaf.GetState() == GameEffects::RequirementState::NotMet, "trigger initialized");
     int pulses = 0;
-    leaf.GetOnStateChanged().Subscribe([&](auto*, State, State state) {
-        check(state == MetOnce && promise.broken && promise.broken_turn == f.turn, "promise before notification");
+    leaf.GetOnStateChanged().Subscribe([&](auto*, GameEffects::RequirementState, GameEffects::RequirementState state) {
+        check(state == GameEffects::RequirementState::MetOnce && promise.broken && promise.broken_turn == f.turn, "promise before notification");
         ++pulses;
     });
     f.events.spy_detected.Emit(f.b, f.a);
@@ -210,18 +210,18 @@ void intrusion() {
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(Ally(f.events));
-    CheckFreshRequirement(DeclaredFriend(f.events));
-    CheckFreshRequirement(DefensivePact(f.events));
-    CheckFreshRequirement(Delegation(f.events));
-    CheckFreshRequirement(DemandReceived(f.events));
-    CheckFreshRequirement(Denounced(f.events));
-    CheckFreshRequirement(DenouncedFriend(f.events));
-    CheckFreshRequirement(EspionageIntrusionDetected(f.events));
-    CheckFreshRequirement(HadFriendlyMeeting(f.events));
-    CheckFreshRequirement(OpenBorders(f.events));
-    CheckFreshRequirement(ResidentEmbassy(f.events));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::Ally(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::DeclaredFriend(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::DefensivePact(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::Delegation(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::DemandReceived(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::Denounced(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::DenouncedFriend(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::EspionageIntrusionDetected(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::HadFriendlyMeeting(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::OpenBorders(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::ResidentEmbassy(f.events));
 }
 
 } // namespace

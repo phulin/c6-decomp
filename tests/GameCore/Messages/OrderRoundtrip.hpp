@@ -5,14 +5,14 @@
 #include <sstream>
 #include <stdexcept>
 
-namespace c6::test {
+namespace Simulation::Test {
 
-inline std::unique_ptr<player_operations::Message> RoundTripPlayerOrder(
-    const player_operations::Manager& manager, const player_operations::Request& order) {
-    using namespace player_operations;
+inline std::unique_ptr<GameCore::Messages::PlayerOperation> RoundTripPlayerOrder(
+    const PlayerOperations::Manager& manager, const GameCore::Player::Operations::Request& order) {
+    using namespace PlayerOperations;
     std::stringstream wire;
-    Message(manager.player, order).PutInBufferBody(wire);
-    auto decoded = Message::CreateMessage();
+    GameCore::Messages::PlayerOperation(manager.player, order).PutInBufferBody(wire);
+    auto decoded = GameCore::Messages::PlayerOperation::CreateMessage();
     decoded->SetFromBufferBody(wire);
     const auto& request = decoded->request;
     if (decoded->owner != manager.player || request.type != order.type ||
@@ -30,4 +30,4 @@ inline std::unique_ptr<player_operations::Message> RoundTripPlayerOrder(
     return decoded;
 }
 
-} // namespace c6::test
+} // namespace Simulation::Test

@@ -1,276 +1,276 @@
 #include "GameEffects/Effects/RockBand.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-namespace c6::rock_band_effects {
+namespace Simulation::RockBandEffects {
 namespace {
 Id negate(Id value) { return Id(0u - std::uint32_t(value)); }
 } // namespace
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x23d4a70
-bool AdjustPlayerRockBandUnitAlbumSales::Initialize(const Arguments& args) {
+bool AdjustPlayerRockBandUnitAlbumSales::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d4af0
-bool AdjustPlayerRockBandUnitAlbumSales::Apply(GrantPlayer& subject) const {
+bool AdjustPlayerRockBandUnitAlbumSales::Apply(Simulation::Initialization::GrantPlayer& subject) const {
     subject.ChangeRockBandAlbumSalesModifier(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d4b10
-bool AdjustPlayerRockBandUnitAlbumSales::Remove(GrantPlayer& subject) const {
-    subject.ChangeRockBandAlbumSalesModifier(negate(amount));
+bool AdjustPlayerRockBandUnitAlbumSales::Remove(Simulation::Initialization::GrantPlayer& subject) const {
+    subject.ChangeRockBandAlbumSalesModifier(Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6680
-bool AdjustRockBandLevelDistrict::Initialize(const Arguments& args) {
+bool AdjustRockBandLevelDistrict::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     district = args.district;
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6740
-bool AdjustRockBandLevelDistrict::Apply(RockBand& subject) const {
+bool AdjustRockBandLevelDistrict::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedRockbandLevelDistrict(district, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6760
-bool AdjustRockBandLevelDistrict::Remove(RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelDistrict(district, negate(amount));
+bool AdjustRockBandLevelDistrict::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedRockbandLevelDistrict(district, Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d67a0
-bool AdjustRockBandLevelImprovement::Initialize(const Arguments& args) {
+bool AdjustRockBandLevelImprovement::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     improvement = args.improvement;
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6860
-bool AdjustRockBandLevelImprovement::Apply(RockBand& subject) const {
+bool AdjustRockBandLevelImprovement::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedRockbandLevelImprovement(improvement, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6880
-bool AdjustRockBandLevelImprovement::Remove(RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelImprovement(improvement, negate(amount));
+bool AdjustRockBandLevelImprovement::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedRockbandLevelImprovement(improvement, Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d68c0
-bool AdjustRockBandLevelNationalPark::Initialize(const Arguments& args) {
+bool AdjustRockBandLevelNationalPark::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6940
-bool AdjustRockBandLevelNationalPark::Apply(RockBand& subject) const {
+bool AdjustRockBandLevelNationalPark::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedRockbandLevelNationalPark(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6960
-bool AdjustRockBandLevelNationalPark::Remove(RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelNationalPark(negate(amount));
+bool AdjustRockBandLevelNationalPark::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedRockbandLevelNationalPark(Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d69a0
-bool AdjustRockBandLevelNaturalWonder::Initialize(const Arguments& args) {
+bool AdjustRockBandLevelNaturalWonder::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6a20
-bool AdjustRockBandLevelNaturalWonder::Apply(RockBand& subject) const {
+bool AdjustRockBandLevelNaturalWonder::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedRockbandLevelNaturalWonder(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6a40
-bool AdjustRockBandLevelNaturalWonder::Remove(RockBand& subject) const {
-    subject.ChangeModifiedRockbandLevelNaturalWonder(negate(amount));
+bool AdjustRockBandLevelNaturalWonder::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedRockbandLevelNaturalWonder(Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6a80
-bool AdjustRockBandTourismBombValueTargetPeace::Initialize(const Arguments& args) {
+bool AdjustRockBandTourismBombValueTargetPeace::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d6b00
-bool AdjustRockBandTourismBombValueTargetPeace::Apply(RockBand& subject) const {
+bool AdjustRockBandTourismBombValueTargetPeace::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedTourismBombValueTargetPeace(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6b20
-bool AdjustRockBandTourismBombValueTargetPeace::Remove(RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueTargetPeace(negate(amount));
+bool AdjustRockBandTourismBombValueTargetPeace::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedTourismBombValueTargetPeace(Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6fc0
-bool AdjustTourismBombConvertCity::Initialize(const Arguments& args) {
+bool AdjustTourismBombConvertCity::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     convert = args.convert;
     return true;
 }
 
 // Linux XP2 RVA 0x23d7020
-bool AdjustTourismBombConvertCity::Apply(RockBand& subject) const {
+bool AdjustTourismBombConvertCity::Apply(GameCore::Unit::RockBand& subject) const {
     if (convert) subject.AddTourismBombCityConvertCity();
     else subject.RemoveTourismBombCityConvertCity();
     return true;
 }
 
 // Linux XP2 RVA 0x23d7050
-bool AdjustTourismBombConvertCity::Remove(RockBand& subject) const {
+bool AdjustTourismBombConvertCity::Remove(GameCore::Unit::RockBand& subject) const {
     if (convert) subject.RemoveTourismBombCityConvertCity();
     else subject.AddTourismBombCityConvertCity();
     return true;
 }
 
 // Linux XP2 RVA 0x23d70a0
-bool AdjustTourismBombDistrict::Initialize(const Arguments& args) {
+bool AdjustTourismBombDistrict::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     district = args.district;
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d7160
-bool AdjustTourismBombDistrict::Apply(RockBand& subject) const {
+bool AdjustTourismBombDistrict::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedTourismBombValueDistrict(district, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7180
-bool AdjustTourismBombDistrict::Remove(RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueDistrict(district, negate(amount));
+bool AdjustTourismBombDistrict::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedTourismBombValueDistrict(district, Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d71c0
-bool AdjustTourismBombNationalPark::Initialize(const Arguments& args) {
+bool AdjustTourismBombNationalPark::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d7240
-bool AdjustTourismBombNationalPark::Apply(RockBand& subject) const {
+bool AdjustTourismBombNationalPark::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedTourismBombValueNationalPark(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7260
-bool AdjustTourismBombNationalPark::Remove(RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueNationalPark(negate(amount));
+bool AdjustTourismBombNationalPark::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedTourismBombValueNationalPark(Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d72a0
-bool AdjustTourismBombNaturalWonder::Initialize(const Arguments& args) {
+bool AdjustTourismBombNaturalWonder::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d7320
-bool AdjustTourismBombNaturalWonder::Apply(RockBand& subject) const {
+bool AdjustTourismBombNaturalWonder::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedTourismBombValueNaturalWonder(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7340
-bool AdjustTourismBombNaturalWonder::Remove(RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueNaturalWonder(negate(amount));
+bool AdjustTourismBombNaturalWonder::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedTourismBombValueNaturalWonder(Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7380
-bool AdjustTourismBombRange::Initialize(const Arguments& args) {
+bool AdjustTourismBombRange::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     modifier = args.modifier_q8 >> 8;
     range = args.range_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d7450
-bool AdjustTourismBombRange::Apply(RockBand& subject) const {
+bool AdjustTourismBombRange::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedTourismBombPlayerRange(range);
     subject.ChangeModifiedTourismBombValueAtRange(modifier);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7490
-bool AdjustTourismBombRange::Remove(RockBand& subject) const {
-    subject.ChangeModifiedTourismBombPlayerRange(negate(range));
-    subject.ChangeModifiedTourismBombValueAtRange(negate(modifier));
+bool AdjustTourismBombRange::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedTourismBombPlayerRange(Simulation::RockBandEffects::negate(range));
+    subject.ChangeModifiedTourismBombValueAtRange(Simulation::RockBandEffects::negate(modifier));
     return true;
 }
 
 // Linux XP2 RVA 0x23d74f0
-bool AdjustTourismBombValueImprovement::Initialize(const Arguments& args) {
+bool AdjustTourismBombValueImprovement::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     improvement = args.improvement;
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d75b0
-bool AdjustTourismBombValueImprovement::Apply(RockBand& subject) const {
+bool AdjustTourismBombValueImprovement::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedTourismBombValueImprovement(improvement, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d75d0
-bool AdjustTourismBombValueImprovement::Remove(RockBand& subject) const {
-    subject.ChangeModifiedTourismBombValueImprovement(improvement, negate(amount));
+bool AdjustTourismBombValueImprovement::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedTourismBombValueImprovement(improvement, Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d8680
-bool AdjustUnitPostTourismBombLoyalty::Initialize(const Arguments& args) {
+bool AdjustUnitPostTourismBombLoyalty::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23d8700
-bool AdjustUnitPostTourismBombLoyalty::Apply(RockBand& subject) const {
+bool AdjustUnitPostTourismBombLoyalty::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangePostTourismBombForeignLoyalty(amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d8720
-bool AdjustUnitPostTourismBombLoyalty::Remove(RockBand& subject) const {
-    subject.ChangePostTourismBombForeignLoyalty(negate(amount));
+bool AdjustUnitPostTourismBombLoyalty::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangePostTourismBombForeignLoyalty(Simulation::RockBandEffects::negate(amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d89c0
-bool AdjustYieldPerTourismBomb::Initialize(const Arguments& args) {
+bool AdjustYieldPerTourismBomb::Initialize(const Simulation::RockBandEffects::Arguments& args) {
     amount = args.amount_q8 >> 8;
     yield = args.yield;
     return true;
 }
 
 // Linux XP2 RVA 0x23d8a80
-bool AdjustYieldPerTourismBomb::Apply(RockBand& subject) const {
+bool AdjustYieldPerTourismBomb::Apply(GameCore::Unit::RockBand& subject) const {
     subject.ChangeModifiedYieldPerTourismBomb(yield, amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d8aa0
-bool AdjustYieldPerTourismBomb::Remove(RockBand& subject) const {
-    subject.ChangeModifiedYieldPerTourismBomb(yield, negate(amount));
+bool AdjustYieldPerTourismBomb::Remove(GameCore::Unit::RockBand& subject) const {
+    subject.ChangeModifiedYieldPerTourismBomb(yield, Simulation::RockBandEffects::negate(amount));
     return true;
 }
-
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
 
 // Linux XP2 RVA 0x23d4a20
 const char* AdjustPlayerRockBandUnitAlbumSales::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ROCK_BAND_UNIT_ALBUM_SALES"; }
@@ -298,10 +298,6 @@ void AdjustPlayerRockBandUnitAlbumSales::Construct() {
     ::xp2::unimplemented(0x2603620);
 }
 
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
-
 // Linux XP2 RVA 0x23d6660
 const char* AdjustRockBandLevelDistrict::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_DISTRICT"; }
 
@@ -322,10 +318,6 @@ void AdjustRockBandLevelDistrict::Construct() {
     */
     ::xp2::unimplemented(0x260ace0);
 }
-
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
 
 // Linux XP2 RVA 0x23d6780
 const char* AdjustRockBandLevelImprovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_IMPROVEMENT"; }
@@ -348,10 +340,6 @@ void AdjustRockBandLevelImprovement::Construct() {
     ::xp2::unimplemented(0x260b240);
 }
 
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
-
 // Linux XP2 RVA 0x23d68a0
 const char* AdjustRockBandLevelNationalPark::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_NATIONAL_PARK"; }
 
@@ -372,10 +360,6 @@ void AdjustRockBandLevelNationalPark::Construct() {
     */
     ::xp2::unimplemented(0x260b7a0);
 }
-
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
 
 // Linux XP2 RVA 0x23d6980
 const char* AdjustRockBandLevelNaturalWonder::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_LEVEL_NATURAL_WONDER"; }
@@ -398,10 +382,6 @@ void AdjustRockBandLevelNaturalWonder::Construct() {
     ::xp2::unimplemented(0x260bd00);
 }
 
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
-
 // Linux XP2 RVA 0x23d6a60
 const char* AdjustRockBandTourismBombValueTargetPeace::GetTypeName() { return "EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE"; }
 
@@ -422,10 +402,6 @@ void AdjustRockBandTourismBombValueTargetPeace::Construct() {
     */
     ::xp2::unimplemented(0x260c260);
 }
-
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
 
 // Linux XP2 RVA 0x23d6fa0
 const char* AdjustTourismBombConvertCity::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_CONVERT_CITY"; }
@@ -448,10 +424,6 @@ void AdjustTourismBombConvertCity::Construct() {
     ::xp2::unimplemented(0x260dd40);
 }
 
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
-
 // Linux XP2 RVA 0x23d7080
 const char* AdjustTourismBombDistrict::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_DISTRICT"; }
 
@@ -472,10 +444,6 @@ void AdjustTourismBombDistrict::Construct() {
     */
     ::xp2::unimplemented(0x260e2a0);
 }
-
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
 
 // Linux XP2 RVA 0x23d71a0
 const char* AdjustTourismBombNationalPark::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_NATIONAL_PARK"; }
@@ -498,10 +466,6 @@ void AdjustTourismBombNationalPark::Construct() {
     ::xp2::unimplemented(0x260e800);
 }
 
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
-
 // Linux XP2 RVA 0x23d7280
 const char* AdjustTourismBombNaturalWonder::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_NATURAL_WONDER"; }
 
@@ -522,10 +486,6 @@ void AdjustTourismBombNaturalWonder::Construct() {
     */
     ::xp2::unimplemented(0x260ed60);
 }
-
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
 
 // Linux XP2 RVA 0x23d7360
 const char* AdjustTourismBombRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_RANGE"; }
@@ -548,10 +508,6 @@ void AdjustTourismBombRange::Construct() {
     ::xp2::unimplemented(0x260f2c0);
 }
 
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
-
 // Linux XP2 RVA 0x23d74d0
 const char* AdjustTourismBombValueImprovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_TOURISM_BOMB_IMPROVEMENT"; }
 
@@ -572,10 +528,6 @@ void AdjustTourismBombValueImprovement::Construct() {
     */
     ::xp2::unimplemented(0x260f820);
 }
-
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
 
 // Linux XP2 RVA 0x23d8660
 const char* AdjustUnitPostTourismBombLoyalty::GetTypeName() { return "EFFECT_ADJUST_UNIT_POST_TOURISM_BOMB_LOYALTY"; }
@@ -598,10 +550,6 @@ void AdjustUnitPostTourismBombLoyalty::Construct() {
     ::xp2::unimplemented(0x26153a0);
 }
 
-} // namespace c6::rock_band_effects
-
-namespace c6::rock_band_effects {
-
 // Linux XP2 RVA 0x23d89a0
 const char* AdjustYieldPerTourismBomb::GetTypeName() { return "EFFECT_ADJUST_UNIT_YIELD_PER_TOURISM_BOMB"; }
 
@@ -623,4 +571,4 @@ void AdjustYieldPerTourismBomb::Construct() {
     ::xp2::unimplemented(0x26163c0);
 }
 
-} // namespace c6::rock_band_effects
+} // namespace GameEffects::Effects

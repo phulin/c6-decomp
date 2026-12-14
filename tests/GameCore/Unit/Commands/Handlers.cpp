@@ -14,21 +14,21 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::unit_commands;
-namespace ops = c6::skip_turn;
+using namespace Simulation;
+using namespace Simulation::UnitCommands;
+namespace ops = Simulation::SkipTurn;
 
 void check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
 }
 
-struct Probe : BaseHandler {
-    using BaseHandler::BaseHandler;
+struct Probe : GameCore::Unit::Commands::BaseHandler {
+    using GameCore::Unit::Commands::BaseHandler::BaseHandler;
     std::function<void()> destroyed{};
     std::vector<int> calls{};
     bool accept = false;
     ~Probe() override { if (destroyed) destroyed(); }
-    bool CanStart(const Actor&, const Command& cmd, bool preview, Values* out) override {
+    bool CanStart(const Actor&, const GameCore::Unit::Commands::Command& cmd, bool preview, Values* out) override {
         check(cmd.runtime_id == runtime_id, "wrong handler");
         calls.push_back(preview ? 1 : 2);
         if (out) {
@@ -37,21 +37,21 @@ struct Probe : BaseHandler {
         }
         return accept;
     }
-    bool GetResults(const Actor&, const Command&, bool preview, Values* out) override {
+    bool GetResults(const Actor&, const GameCore::Unit::Commands::Command&, bool preview, Values* out) override {
         calls.push_back(preview ? 3 : 4);
         if (out) out->scalars[hash] = 9;
         return true;
     }
-    void Start(Actor&, const Command&) override { calls.push_back(5); }
+    void Start(Actor&, const GameCore::Unit::Commands::Command&) override { calls.push_back(5); }
 };
 
 void registration() {
-    Command cmd;
-    Request request;
+    GameCore::Unit::Commands::Command cmd;
+    GameCore::Unit::Commands::Request request;
     check(cmd.runtime_id == -1 && !cmd.parameters && !cmd.flags &&
           request.runtime_id == -1 && !request.from_user, "empty command and request");
-    Manager m;
-    const Manager& registry = m;
+    GameCore::XP2::Unit::Commands::Manager m;
+    const GameCore::XP2::Unit::Commands::Manager& registry = m;
     check(!m.GetHandler(0) && !registry.GetHandler(-1) && !m.GetHandlerFromHash(42) &&
         !registry.GetHandlerFromHash(42) && m.GetHandlerIDFromHash(42) == -1, "empty lookups");
     std::vector<int> removals;
@@ -78,7 +78,7 @@ void registration() {
     check(removals == std::vector{1, 3, 2} && !m.GetHandler(0) &&
         !m.GetHandlerFromHash(42), "ordered release and both indexes cleared");
     std::vector<Hash> expansion;
-    m.factory = [&](Hash h, bool xp2) -> std::unique_ptr<BaseHandler> {
+    m.factory = [&](Hash h, bool xp2) -> std::unique_ptr<GameCore::Unit::Commands::BaseHandler> {
         if (xp2) {
             expansion.push_back(h);
             return std::make_unique<Probe>(h);
@@ -115,18 +115,18 @@ void registration() {
     check(!m.GetHandler(0) && m.GetHandlerIDFromHash(promote) == -1, "uninitialize");
 }
 
-struct Fixture : ops::Effects, movement::Reporter, combat::HealthEffects {
-    initialization::StartingUnit unit{0, 21, 131073};
-    movement::Player player{};
-    movement::Unit& mover = player.units[unit.id];
+struct Fixture : ops::Effects, Simulation::Movement::Reporter, Combat::HealthEffects {
+    GameCore::Unit::Instance unit{0, 21, 131073};
+    Simulation::Movement::Player player{};
+    Simulation::Movement::Unit& mover = player.units[unit.id];
     ops::Context context{0, unit.id, 0, -1, 1, 8, 10, true, true, true, false,
                          false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::FormationState group{player.formations[unit.id], {1, 2}, {}};
     ops::MoveServices moves{player, *this};
-    ops::Manager operations{mover, unit.operations, &cache, context, *this, &group, &moves};
+    GameCore::Unit::Operations::Manager operations{mover, unit.operations, &cache, context, *this, &group, &moves};
     Actor actor{operations, unit};
-    Manager manager;
+    GameCore::XP2::Unit::Commands::Manager manager;
     std::vector<ops::Event> events{};
     std::vector<Hash> order{};
     Fixture() {
@@ -139,12 +139,12 @@ struct Fixture : ops::Effects, movement::Reporter, combat::HealthEffects {
         group.formation.members = {unit.id};
         manager.Initialize();
     }
-    void Send(int owner, movement::Id id, ops::Event event) override {
+    void Send(int owner, Simulation::Movement::Id id, ops::Event event) override {
         check(owner == unit.owner && id == unit.id, "command actor");
         events.push_back(event);
         order.push_back(static_cast<Hash>(event.type));
     }
-    void Send(movement::Event event) override { order.push_back(static_cast<Hash>(event.type)); }
+    void Send(Simulation::Movement::Event event) override { order.push_back(static_cast<Hash>(event.type)); }
     std::optional<bool> CanStartOperation(int, int, int) override { throw std::logic_error("script"); }
     void ProcessPending() override { throw std::logic_error("process pending"); }
     int blocking_updates = 0;
@@ -152,11 +152,11 @@ struct Fixture : ops::Effects, movement::Reporter, combat::HealthEffects {
         check(player == unit.owner, "update owner's blocking state");
         ++blocking_updates;
     }
-    void Kill(combat::MeleeUnit&, bool, int) override { throw std::logic_error("kill"); }
-    void DamageChanged(const combat::MeleeUnit&, int, int, int) override { order.push_back(1); }
-    void ClearOperations(combat::MeleeUnit&) override { operations.Clear(); }
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void UnitHealed(const combat::MeleeUnit&, int, int) override { throw std::logic_error("heal"); }
+    void Kill(Combat::MeleeUnit&, bool, int) override { throw std::logic_error("kill"); }
+    void DamageChanged(const Combat::MeleeUnit&, int, int, int) override { order.push_back(1); }
+    void ClearOperations(Combat::MeleeUnit&) override { operations.Clear(); }
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void UnitHealed(const Combat::MeleeUnit&, int, int) override { throw std::logic_error("heal"); }
 
     Probe& add(Hash h) {
         auto p = std::make_unique<Probe>(h);
@@ -166,10 +166,10 @@ struct Fixture : ops::Effects, movement::Reporter, combat::HealthEffects {
     }
 };
 
-struct Locked : ops::BaseHandler {
-    Locked() : BaseHandler(77) {}
+struct Locked : GameCore::Unit::Operations::BaseHandler {
+    Locked() : GameCore::Unit::Operations::BaseHandler(77) {}
     bool CanBeInterrupted() const override { return false; }
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override {
+    bool CanStart(const GameCore::Unit::Operations::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override {
         return false;
     }
 };
@@ -179,34 +179,34 @@ void command_messages() {
     auto& probe = f.add(42);
     const auto id = f.unit.id;
     bool present = true, cached = false, live = false;
-    std::vector<UnitCommand> sent;
+    std::vector<GameCore::Messages::UnitCommand> sent;
     std::string calls;
-    Cache cache{f.manager,
-        [&](Int owner, movement::Id unit) -> Actor* {
+    GameCore::Cache::Unit::Manager cache{f.manager,
+        [&](Int owner, Simulation::Movement::Id unit) -> Actor* {
             calls += 'f';
             return owner == 0 && present && unit == id ? &f.actor : nullptr;
         },
         [&](Int) { calls += 'c'; return cached; },
         [&](Int) { calls += 'l'; return live; },
-        [&](const UnitCommand& msg) { calls += 'b'; sent.push_back(msg); },
+        [&](const GameCore::Messages::UnitCommand& msg) { calls += 'b'; sent.push_back(msg); },
         [&](bool acquire) { calls += acquire ? '+' : '-'; }};
-    UnitCommands api{cache};
-    auto message = UnitCommand::CreateMessage();
+    GameCore::Exports::UnitCommands api{cache};
+    auto message = GameCore::Messages::UnitCommand::CreateMessage();
     check(message->GetUnreadiesTurn() && message->type == 0x493830af &&
-          message->name == UnitCommand::GetInstanceName() && message->name == "UnitCommand" &&
+          message->name == GameCore::Messages::UnitCommand::GetInstanceName() && message->name == "UnitCommand" &&
           message->owner == -1 && message->unit == UINT32_MAX, "empty unit command");
     message->Execute(cache);
-    Request request;
+    GameCore::Unit::Commands::Request request;
     check(f.manager.MakeRequest(promote, {{{0xc8b78a39, 7}, {0xc65a8ea6, 3}}}, request),
           "promotion message arguments");
     request.from_user = true;
     message->Init(0, id, request);
     check(message->request.parameters == request.parameters && message->request.flags == 3 &&
           message->request.from_user && message->unit == id, "request retains shared parameters and source");
-    Command copy, moved;
+    GameCore::Unit::Commands::Command copy, moved;
     copy = request;
     moved = std::move(copy);
-    Request transferred;
+    GameCore::Unit::Commands::Request transferred;
     transferred = std::move(request);
     check(!copy.parameters && !request.parameters && moved.parameters == message->request.parameters &&
           transferred.parameters == moved.parameters && transferred.from_user &&
@@ -255,7 +255,7 @@ void dispatch() {
     auto& m = f.manager;
     auto& a = f.actor;
     auto& p = f.add(42);
-    Request r;
+    GameCore::Unit::Commands::Request r;
     r.runtime_id = p.runtime_id;
     r.flags = 7;
     Values v;
@@ -300,7 +300,7 @@ void dispatch() {
     f.unit.operations.timer = 10;
     check(m.CanStart(a, r) && m.GetResults(a, r), "AI ignores pause, timer alone allowed");
     p.calls.clear();
-    Processor turns;
+    GameCore::Phase::Processor turns;
     a.turns = &turns;
     turns.phase = 0;
     blocked();
@@ -312,7 +312,7 @@ void dispatch() {
     blocked();
     f.context.paused = false;
     check(m.CanStart(a, r), "live processor");
-    m.Start(a, Request{});
+    m.Start(a, GameCore::Unit::Commands::Request{});
     check(p.calls == std::vector{2}, "unknown start has no effect");
     bool failed = false;
     try { m.MakeRequest(0x73cd1698, {}, r); } catch (const std::logic_error&) { failed = true; }
@@ -328,7 +328,7 @@ void cycling() {
     auto& last = f.add(90);
     next.accept = last.accept = true;
     m.hold_cycling = {{upgrade, false}, {100, true}, {101, true}, {90, true}};
-    Map map{5, 5, false, false};
+    GameCore::Map::IInstance map{5, 5, false, false};
     f.context.map = &map;
     f.context.adjacent_cost = [](const auto&) { return std::nullopt; };
     f.context.command_holds_cycling = [&] { return m.HoldCycling(f.actor); };
@@ -344,9 +344,9 @@ void cycling() {
 void queue_commands() {
     Fixture f;
     auto& a = f.actor;
-    Wake w;
-    Cancel c;
-    auto r = Cancel::MakeRequest(f.manager);
+    GameCore::Unit::Commands::Wake w;
+    GameCore::Unit::Commands::Cancel c;
+    auto r = GameCore::Unit::Commands::Cancel::MakeRequest(f.manager);
     check(r.runtime_id == 1 && !r.parameters && c.GetHash() == cancel && w.GetHash() == wake,
           "command identities");
     check(!w.MakeParameters() && !c.GetResults(a, r, false, nullptr), "base defaults");
@@ -386,38 +386,38 @@ void queue_commands() {
 }
 
 void priority_requests() {
-    Manager manager;
-    check(PriorityTarget::MakeRequest(manager).runtime_id == -1, "missing priority registration");
-    PriorityTarget handler(nullptr);
-    check(handler.GetHash() == 0x940a6c81 && PriorityTarget::Create(nullptr)->GetHash() == priority_target,
+    GameCore::XP2::Unit::Commands::Manager manager;
+    check(GameCore::Unit::Commands::PriorityTarget::MakeRequest(manager).runtime_id == -1, "missing priority registration");
+    GameCore::Unit::Commands::PriorityTarget handler(nullptr);
+    check(handler.GetHash() == 0x940a6c81 && GameCore::Unit::Commands::PriorityTarget::Create(nullptr)->GetHash() == priority_target,
           "priority constructor and factory");
-    PriorityTarget::Register(manager);
-    check(dynamic_cast<PriorityTarget*>(manager.GetHandler(0)), "direct priority registration");
+    GameCore::Unit::Commands::PriorityTarget::Register(manager);
+    check(dynamic_cast<GameCore::Unit::Commands::PriorityTarget*>(manager.GetHandler(0)), "direct priority registration");
     manager.Initialize();
-    auto request = PriorityTarget::MakeRequest(manager);
-    check(request.runtime_id == 37 && !PriorityTarget::GetParameters(request.parameters) &&
-          dynamic_cast<PriorityTarget*>(manager.GetHandler(37)), "typed priority request only sets slot");
+    auto request = GameCore::Unit::Commands::PriorityTarget::MakeRequest(manager);
+    check(request.runtime_id == 37 && !GameCore::Unit::Commands::PriorityTarget::GetParameters(request.parameters) &&
+          dynamic_cast<GameCore::Unit::Commands::PriorityTarget*>(manager.GetHandler(37)), "typed priority request only sets slot");
     request.parameters = handler.MakeParameters();
-    auto* params = PriorityTarget::GetParameters(request.parameters);
+    auto* params = GameCore::Unit::Commands::PriorityTarget::GetParameters(request.parameters);
     check(params && params == request.parameters.get() && !params->target.IsValid() && !params->modifiers,
           "fresh priority location");
     check(manager.MakeRequest(priority_target, {{{0x97b20a17, 16}}}, request) &&
-          PriorityTarget::GetParameters(request.parameters)->modifiers == 16,
+          GameCore::Unit::Commands::PriorityTarget::GetParameters(request.parameters)->modifiers == 16,
           "priority location factory works without combat bindings");
 }
 
 void requests() {
-    Manager m;
+    GameCore::XP2::Unit::Commands::Manager m;
     m.Initialize();
-    Request r;
-    Promote p;
-    Promote::ClassParameters params;
+    GameCore::Unit::Commands::Request r;
+    GameCore::Unit::Commands::Promote p;
+    GameCore::Unit::Commands::Promote::ClassParameters params;
     check(!params.modifiers && !params.promotion && params.Read({}), "zero initialized");
     Values v{{{0xc65a8ea6,-7}, {0x97b20a17,13}, {0xc8b78a39,8}}};
     check(params.Read(v) && params.promotion == 8 && params.Read({}) && params.promotion == 8,
           "only read the present promotion");
-    check(p.GetHash() == promote && Promote::GetCommandType(m) == 13 &&
-          dynamic_cast<Promote::ClassParameters*>(p.MakeParameters().get()), "promote identity");
+    check(p.GetHash() == promote && GameCore::Unit::Commands::Promote::GetCommandType(m) == 13 &&
+          dynamic_cast<GameCore::Unit::Commands::Promote::ClassParameters*>(p.MakeParameters().get()), "promote identity");
     r.from_user = true;
     check(p.MakeRequest(v, r) && r.runtime_id == -1 && r.flags == -7 &&
           r.parameters->modifiers == 13 && r.from_user, "base request leaves ID and request flag");
@@ -427,27 +427,27 @@ void requests() {
     r.runtime_id = 99;
     check(!m.MakeParameters(r) && r.parameters == old, "missing index");
     check(m.MakeRequest(promote, v, r) && r.runtime_id == 13 && old != r.parameters &&
-          dynamic_cast<Promote::ClassParameters&>(*r.parameters).promotion == 8,
+          dynamic_cast<GameCore::Unit::Commands::Promote::ClassParameters&>(*r.parameters).promotion == 8,
           "manager delegates to parameter reader");
     check(m.MakeParameters(r) && !r.parameters->modifiers && r.flags == -7,
           "parameter allocation resets modifiers only");
-    check(Promote::MakeRequests(m, -1, r) && r.runtime_id == 13 && r.flags == -7 &&
-          dynamic_cast<Promote::ClassParameters&>(*r.parameters).promotion == -1,
+    check(GameCore::Unit::Commands::Promote::MakeRequests(m, -1, r) && r.runtime_id == 13 && r.flags == -7 &&
+          dynamic_cast<GameCore::Unit::Commands::Promote::ClassParameters&>(*r.parameters).promotion == -1,
           "direct request stores sentinel");
     check(m.MakeRequest(wake, {}, r) && !r.parameters && r.flags == -7 &&
           m.MakeParameters(r) && !r.parameters, "missing flags and no parameter object");
 }
 
 struct PromotionFixture : Fixture {
-    Random rng;
+    GameCore::Random rng;
     PromotionUnitType types[22]{};
     PromotionType defs[10]{};
     PlayerPromotions player_xp{rng, 5, types, defs};
     TurnUnit view{mover, unit.health, unit.operations};
     UnitStartActor start{view, operations};
-    UnitExperience xp{unit, unit.health, player_xp, start.can_promote, start.notify_needed};
+    GameCore::Unit::Experience xp{unit, unit.health, player_xp, start.can_promote, start.notify_needed};
     Promotions state{xp, *this, 50};
-    PromoteUnit notice{};
+    GameCore::Reporting::Notification::PromoteUnit notice{};
     PromotionFixture() {
         actor.promotions = &state;
         types[21] = {3, 0};
@@ -465,19 +465,19 @@ struct PromotionFixture : Fixture {
 
 void promotion_queries() {
     PromotionFixture f;
-    Promote p;
-    Request r;
+    GameCore::Unit::Commands::Promote p;
+    GameCore::Unit::Commands::Request r;
     Values results;
     auto& a = f.actor;
     check(!p.CanStart(a, r, false, nullptr) && !p.GetResults(a, r, true, nullptr),
           "without output map a choice is required");
-    Promote::MakeRequests(f.manager, -1, r);
+    GameCore::Unit::Commands::Promote::MakeRequests(f.manager, -1, r);
     check(!p.CanStart(a, r, true, nullptr) && !p.GetResults(a, r, false, nullptr) &&
         p.CanStart(a, r, true, &results) && results.arrays.at(0x315247e7) == std::vector{7,9},
         "result map ignores requested promotion and preserves collection order");
-    Promote::MakeRequests(f.manager, 8, r);
+    GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 8, r);
     check(!p.CanStart(a, r, false, nullptr), "missing prerequisite");
-    Promote::MakeRequests(f.manager, 7, r);
+    GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 7, r);
     check(p.CanStart(a, r, false, nullptr) && p.GetResults(a, r, false, nullptr), "available");
     f.unit.operations.queue.emplace_back(8, 1, ops::awake, -1);
     check(!p.CanStart(a, r, true, nullptr) && p.GetResults(a, r, false, nullptr), "pending queue");
@@ -504,20 +504,20 @@ void parameter_dispatch() {
         Hash value = 0;
         bool Read(const Values&) override { return true; }
         void WritePayload(std::ostream& out, const Codec&) const override {
-            message_stream::Write(out, value);
+            MessageStream::Write(out, value);
         }
         void ReadPayload(std::istream& in, const Codec&) override {
-            message_stream::Read(in, value);
+            MessageStream::Read(in, value);
         }
     };
     struct Handler final : Probe {
         using Probe::Probe;
         std::shared_ptr<Parameters> MakeParameters() const override { return std::make_shared<Payload>(); }
     };
-    Manager manager;
+    GameCore::XP2::Unit::Commands::Manager manager;
     manager.Register(std::make_unique<Handler>(0x5555));
     Codec codec{manager};
-    Request order;
+    GameCore::Unit::Commands::Request order;
     order.runtime_id = 0;
     order.flags = -7;
     order.from_user = true;
@@ -527,7 +527,7 @@ void parameter_dispatch() {
     std::stringstream stream;
     check(&codec.WriteRequest(stream, order) == &stream &&
           stream.str() == words({0, 0xfffffff9, 0xaa005566}), "virtual payload write after header");
-    Request decoded;
+    GameCore::Unit::Commands::Request decoded;
     check(&codec.ReadRequest(stream, decoded) == &stream && decoded.runtime_id == 0 && decoded.flags == -7 &&
           !decoded.from_user && decoded.parameters != payload &&
           dynamic_cast<Payload&>(*decoded.parameters).value == payload->value, "registry creates typed reader");
@@ -538,7 +538,7 @@ void parameter_dispatch() {
     check(unknown.tellg() == 12 && decoded.parameters == previous && decoded.from_user &&
           decoded.runtime_id == 99 && decoded.flags == 8 &&
           dynamic_cast<Payload&>(*previous).value == 0xeeee, "missing handler still reads retained payload");
-    Request empty;
+    GameCore::Unit::Commands::Request empty;
     std::istringstream absent(words({UINT32_MAX, 5, 123}));
     codec.ReadRequest(absent, empty);
     check(absent.tellg() == 8 && !empty.parameters && empty.flags == 5, "empty request skips virtual read");
@@ -546,7 +546,7 @@ void parameter_dispatch() {
 
 void streams() {
     Fixture f;
-    const Hash battlecry = initialization::MakeHash("PROMOTION_BATTLECRY");
+    const Hash battlecry = GameCore::Utilities::MakeHash("PROMOTION_BATTLECRY");
     const Hash rows[]{0x12345678, battlecry}, swapped[]{battlecry, 0x12345678};
     Codec codec{f.manager, rows}, reverse{f.manager, swapped};
     check(codec.HashToIndex(1) == 1 && codec.HashToIndex(battlecry) == 1 &&
@@ -554,12 +554,12 @@ void streams() {
           codec.IndexToHash(0) == rows[0] && codec.IndexToHash(Int(battlecry)) == battlecry &&
           codec.IndexToHash(-1) == UINT32_MAX && codec.IndexToHash(20) == UINT32_MAX,
           "promotion references accept indices and known hashes");
-    Request order;
-    Promote::MakeRequests(f.manager, 1, order);
+    GameCore::Unit::Commands::Request order;
+    GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 1, order);
     order.flags = -2;
     order.from_user = true;
     order.parameters->modifiers = 4;
-    UnitCommand sent, received;
+    GameCore::Messages::UnitCommand sent, received;
     sent.Init(3, 65537, order);
     std::stringstream bytes;
     codec.PutInBufferBody(bytes, sent);
@@ -568,7 +568,7 @@ void streams() {
     const auto& r = received.request;
     check(received.owner == 3 && received.component_type == 1 && received.unit == 65537 &&
           r.runtime_id == 13 && r.flags == -2 && !r.from_user && r.parameters->modifiers == 4 &&
-          dynamic_cast<Promote::ClassParameters&>(*r.parameters).promotion == 0,
+          dynamic_cast<GameCore::Unit::Commands::Promote::ClassParameters&>(*r.parameters).promotion == 0,
           "receiver resolves promotion by hash");
     std::ostringstream relayed;
     reverse.PutInBufferBody(relayed, received);
@@ -579,33 +579,33 @@ void streams() {
     catch (const std::runtime_error&) { rejected = true; }
     check(rejected, "incomplete promotion word");
 
-    Request decoded;
+    GameCore::Unit::Commands::Request decoded;
     std::stringstream requests;
-    check(Upgrade::MakeRequests(f.manager, {19, 11}, order), "location request");
+    check(GameCore::Unit::Commands::Upgrade::MakeRequests(f.manager, {19, 11}, order), "location request");
     order.parameters->modifiers = 7;
     codec.WriteRequest(requests, order);
     check(requests.str() == words({15, 0xfffffffe, 1, 19, 11, 7}), "location layout");
     codec.ReadRequest(requests, decoded);
-    check(Upgrade::EditParameters(decoded.parameters).target == PlotCoord{19, 11} &&
+    check(GameCore::Unit::Commands::Upgrade::EditParameters(decoded.parameters).target == PlotCoord{19, 11} &&
           decoded.parameters->modifiers == 7 && decoded.flags == -2, "location decode");
 
     struct Escort final : Probe {
         using Probe::Probe;
         std::shared_ptr<Parameters> MakeParameters() const override {
-            return std::make_shared<formation_commands::SingleUnit>();
+            return std::make_shared<GameCore::SharedParameters::SingleUnit>();
         }
     };
-    f.manager.Register(std::make_unique<Escort>(formation_commands::enter));
+    f.manager.Register(std::make_unique<Escort>(FormationCommands::enter));
     order.runtime_id = 3;
     check(f.manager.MakeParameters(order), "escort factory");
-    auto& escort = dynamic_cast<formation_commands::SingleUnit&>(*order.parameters);
+    auto& escort = dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*order.parameters);
     escort.target = {-1, 1, 0x80010002};
     escort.modifiers = -1;
     std::stringstream units;
     codec.WriteRequest(units, order);
     check(units.str() == words({3, 0xfffffffe, 1, 0x1ffff, 0x80010002, UINT32_MAX}), "unit layout");
     codec.ReadRequest(units, decoded);
-    check(dynamic_cast<formation_commands::SingleUnit&>(*decoded.parameters).target == escort.target &&
+    check(dynamic_cast<GameCore::SharedParameters::SingleUnit&>(*decoded.parameters).target == escort.target &&
           decoded.parameters->modifiers == -1, "signed owner and modifiers");
     std::stringstream empty;
     order.runtime_id = 1;
@@ -624,16 +624,16 @@ void battlecry() {
     f.rng.calls = 601;
     f.rng.resets = 0;
     f.rng.sync = 1;
-    Request r;
+    GameCore::Unit::Commands::Request r;
     auto& xp = f.xp;
-    check(Promote::MakeRequests(f.manager, 7, r) && f.manager.CanStart(f.actor, r) &&
+    check(GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 7, r) && f.manager.CanStart(f.actor, r) &&
           xp.GetLevel() == 1 && xp.GetExperiencePoints() == 15 && xp.GetExperienceForNextLevel() == 15 &&
           f.start.CanPromote() && f.start.notify_needed && xp.at_threshold && !xp.HasPromotion(7) &&
           f.unit.health.damage == 25 && f.mover.CanMove(), "before Battlecry");
 
     // Additional synthetic subscriber and notification checks.
-    const auto component = unit_lifetime::GetComponentID(f.unit);
-    const NotificationTarget other{0, 1, 3};
+    const auto component = UnitLifetime::GetComponentID(f.unit);
+    const GameCore::Player::ComponentID other{0, 1, 3};
     f.notice.AddPromotableUnit(component);
     f.notice.AddPromotableUnit(other);
     f.notice.SetTarget(component);
@@ -651,20 +651,20 @@ void battlecry() {
         f.order.push_back(3);
     };
     std::array<Hash, 8> promotions{};
-    promotions[7] = initialization::MakeHash("PROMOTION_BATTLECRY");
+    promotions[7] = GameCore::Utilities::MakeHash("PROMOTION_BATTLECRY");
     Codec codec{f.manager, promotions};
-    UnitCommand sent, received;
+    GameCore::Messages::UnitCommand sent, received;
     sent.Init(f.unit.owner, f.unit.id, r);
     std::stringstream stream;
     codec.PutInBufferBody(stream, sent);
     codec.SetFromBufferBody(stream, received);
-    Cache cache{f.manager, [&](Int owner, movement::Id id) {
+    GameCore::Cache::Unit::Manager cache{f.manager, [&](Int owner, Simulation::Movement::Id id) {
         return owner == f.unit.owner && id == f.unit.id ? &f.actor : nullptr;
     }, {}, {}, {}};
-    c6::messages::Manager delivery;
+    Simulation::Messages::Manager delivery;
     delivery.Initialize();
     delivery.BindUnitCommands(codec, cache);
-    delivery.QueueMessage(f.unit.owner, c6::messages::Encode(received, codec));
+    delivery.QueueMessage(f.unit.owner, Simulation::Messages::Encode(received, codec));
     delivery.ProcessMessages();
     check(f.blocking_updates == 1, "decoded promotion dispatched once");
     check(!f.manager.CanStart(f.actor, r) && xp.GetLevel() == 2 && xp.GetExperiencePoints() == 15 &&
@@ -702,8 +702,8 @@ void stored_promotions() {
     f.player_xp.selections = {{7, 0}, {9, 0}};
     f.unit.stored_promotions = 1;
     f.mover.combat = 0;
-    s.find_notification = [](int) -> PromoteUnit* { throw std::logic_error("AI notification"); };
-    AdjustUnitPromoteNoFinishMoves effect;
+    s.find_notification = [](int) -> GameCore::Reporting::Notification::PromoteUnit* { throw std::logic_error("AI notification"); };
+    GameEffects::Effects::AdjustUnitPromoteNoFinishMoves effect;
     check(effect.Initialize({}) && !effect.enabled && effect.SupportsRemove() &&
           effect.Apply(xp) && !s.GetPromoteNoFinishMoves(), "default effect increments to zero");
     check(effect.Initialize(true) && effect.enabled, "resolved no-finish flag");
@@ -712,9 +712,9 @@ void stored_promotions() {
         f.context.player_human = false;
     };
     f.rng.seed = 9;
-    Request r;
-    Promote::MakeRequests(f.manager, 7, r);
-    Promote p;
+    GameCore::Unit::Commands::Request r;
+    GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 7, r);
+    GameCore::Unit::Commands::Promote p;
     p.Start(f.actor, r);
     check(signal == 7 && xp.level == 2 && xp.points == 45 && xp.can_promote && xp.notify_needed &&
           !xp.at_threshold && f.unit.stored_promotions == 0 && f.unit.health.damage == 25 &&
@@ -732,21 +732,21 @@ void external_selection() {
     auto& p = f.player_xp;
     f.types[21].random_choices = 1;
     p.selections = {{7, 0}, {8, 0}, {9, 0}};
-    GrantUnitTypeUnlimitedPromotionChoices grant;
+    GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices grant;
     grant.Initialize(21);
     grant.Apply(p);
     f.xp.SetLevelAndExperience(1, 15);
     check(p.proposed.size() == 3 && !f.rng.calls && !f.xp.HasPromotion(7),
           "unlimited choices wait for the order, including a gated candidate");
-    Request r;
+    GameCore::Unit::Commands::Request r;
     Values values;
-    Promote::MakeRequests(f.manager, 8, r);
+    GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 8, r);
     check(!f.manager.CanStart(f.actor, r) && p.proposed.size() == 3 && f.xp.can_promote &&
           f.mover.CanMove() && !f.rng.calls, "unmet prerequisite leaves choices intact");
-    Promote handler;
+    GameCore::Unit::Commands::Promote handler;
     check(handler.GetResults(f.actor, r, false, &values) &&
           values.arrays.at(0x315247e7) == std::vector{7, 9}, "legal subset in collection order");
-    Promote::MakeRequests(f.manager, 9, r);
+    GameCore::Unit::Commands::Promote::MakeRequests(f.manager, 9, r);
     check(f.manager.CanStart(f.actor, r), "externally supplied valid promotion");
     handler.Start(f.actor, r);
     check(f.xp.HasPromotion(9) && !f.xp.HasPromotion(7) && f.xp.level == 2 &&
@@ -756,6 +756,9 @@ void external_selection() {
 
 void HandlerLifetimes() {
     // Virtual complete destruction leaves caller-owned storage reusable.
+    using GameCore::Unit::Commands::Cancel;
+    using GameCore::Unit::Commands::Wake;
+    using GameCore::Unit::Commands::BaseHandler;
     alignas(Cancel) alignas(Wake) unsigned char storage[std::max(sizeof(Cancel), sizeof(Wake))];
     BaseHandler* handler = new (storage) Cancel;
     check(handler->GetHash() == cancel, "first handler");

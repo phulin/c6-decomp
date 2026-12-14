@@ -14,11 +14,12 @@
 #include <span>
 #include <vector>
 
-namespace c6::found_city { struct Player; }
-namespace c6::initialization { struct GrantPlayer; struct GameSignals; }
-namespace c6::score { struct Player; }
+namespace Simulation::FoundCity { struct Player; }
+namespace Simulation::Initialization { struct GrantPlayer; }
+namespace GameCore::Game { struct Signals; }
+namespace Simulation::Score { struct Player; }
 
-namespace c6::stats {
+namespace Simulation::Stats {
 
 using Int = std::int32_t;
 using Hash = std::uint32_t;
@@ -35,7 +36,7 @@ struct UnitDefinition {
 // Borrow the live melee, damage and formation state. The other base strengths
 // come from the definition, with zero for a missing row.
 struct Unit {
-    const combat::MeleeUnit& melee;
+    const Combat::MeleeUnit& melee;
     Int type, domain;
     Int ranged = 0, bombard = 0, ranged_modifier = 0, bombard_modifier = 0;
     bool levied = false, no_formation = false; // native -1 vs standard 0
@@ -47,8 +48,8 @@ struct Unit {
 };
 
 struct Training {
-    const research::GameTechs& techs;
-    const civics::GameCulture& culture;
+    const GameCore::Game::Techs& techs;
+    const GameCore::Game::Culture& culture;
     std::function<bool(Int type)> can_ever_train;
 };
 
@@ -89,18 +90,22 @@ struct History {
 
 enum class Signal { transfer, damage };
 
-[[nodiscard]] bool IsMountain(const plot_yield::Plot& plot);
-[[nodiscard]] Int GetDiplomaticFavor(const congress::Player& player);
+[[nodiscard]] bool IsMountain(const PlotYield::Plot& plot);
+[[nodiscard]] Int GetDiplomaticFavor(const GameCore::Player::Congress& player);
 [[nodiscard]] Int GetYieldFromDistricts(const CityYields& city, Int yield);
 
-struct Stats;
+}
+
+namespace GameCore::Player { struct Stats; }
+
+namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2437fe0
 struct AdjustPlayerScienceVPPerTurn {
-    Int amount_q8 = 0;
-    bool Initialize(Int value_q8 = 0);
-    bool Apply(Stats&) const;
-    bool Remove(Stats&) const;
+    Simulation::Stats::Int amount_q8 = 0;
+    bool Initialize(Simulation::Stats::Int value_q8 = 0);
+    bool Apply(GameCore::Player::Stats&) const;
+    bool Remove(GameCore::Player::Stats&) const;
 
 public:
     static const char * GetTypeName();
@@ -109,157 +114,161 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace GameCore::Player {
+
 struct Stats {
-    static Stats Construct(initialization::GrantPlayer&, congress::Player&);
+    static Stats Construct(Simulation::Initialization::GrantPlayer&, Congress&);
     const Treasury& treasury;
-    congress::Player& congress;
-    std::span<const Unit> units{};
-    std::span<const CityYields* const> cities{};
-    std::span<const UnitDefinition> definitions{};
+    Congress& congress;
+    std::span<const Simulation::Stats::Unit> units{};
+    std::span<const Simulation::CityYields* const> cities{};
+    std::span<const Simulation::Stats::UnitDefinition> definitions{};
     std::size_t yield_count = 6, project_count = 0;
-    std::span<const Int> yield_order{}; // Empty uses ascending collection indices.
+    std::span<const Simulation::Stats::Int> yield_order{}; // Empty uses ascending collection indices.
     // Bind the same player for training and knowledge queries. The score view
     // holds the pillaged tile count. Both can be absent for turn activation.
-    initialization::GrantPlayer* player = nullptr;
-    score::Player* score = nullptr;
+    Simulation::Initialization::GrantPlayer* player = nullptr;
+    Simulation::Score::Player* score = nullptr;
     bool ever_alive = true, scratch = false;
-    std::function<void(Signal, bool subscribe)> subscription{};
-    std::function<void(Int player)> science_changed{};
-    std::function<void(Int player, Int change, bool flag)> diplomatic_changed{};
-    std::function<void(Int player, Int total)> city_hits_changed{};
+    std::function<void(Simulation::Stats::Signal, bool subscribe)> subscription{};
+    std::function<void(Simulation::Stats::Int player)> science_changed{};
+    std::function<void(Simulation::Stats::Int player, Simulation::Stats::Int change, bool flag)> diplomatic_changed{};
+    std::function<void(Simulation::Stats::Int player, Simulation::Stats::Int total)> city_hits_changed{};
 
-    History history{};
-    std::vector<Int> constructed = std::vector<Int>(definitions.size());
-    ProjectStats projects{std::vector<Int>(project_count)};
-    std::vector<Int> lost_plots{};
-    std::vector<Int> yields_q8 = std::vector<Int>(yield_count);
+    Simulation::Stats::History history{};
+    std::vector<Simulation::Stats::Int> constructed = std::vector<Simulation::Stats::Int>(definitions.size());
+    Simulation::ProjectStats projects{std::vector<Simulation::Stats::Int>(project_count)};
+    std::vector<Simulation::Stats::Int> lost_plots{};
+    std::vector<Simulation::Stats::Int> yields_q8 = std::vector<Simulation::Stats::Int>(yield_count);
 
-    initialization::GameSignals* game_signals = nullptr;
+    GameCore::Game::Signals* game_signals = nullptr;
 
-    void Initialize(initialization::GrantPlayer& owner, bool is_scratch);
+    void Initialize(Simulation::Initialization::GrantPlayer& owner, bool is_scratch);
     void Uninitialize();
     void Reset();
-    [[nodiscard]] const initialization::GrantPlayer* GetPlayer() const;
+    [[nodiscard]] const Simulation::Initialization::GrantPlayer* GetPlayer() const;
     void DoTurnActivate();
-    [[nodiscard]] Int CalculateMilitaryStrength(Int domain) const;
-    [[nodiscard]] Int GetMilitaryStrength(Int domain, bool include_gold) const;
-    [[nodiscard]] Int GetYield(Int yield, bool cached) const;
-    [[nodiscard]] Int GetBuildingYields() const;
-    [[nodiscard]] Int GetPopulationYields() const;
-    [[nodiscard]] Int GetOutgoingTradeRouteYields() const;
-    [[nodiscard]] Int GetTileYields() const;
-    [[nodiscard]] Int GetDistrictYields() const;
-    [[nodiscard]] Int GetNewFavor() const;
-    [[nodiscard]] Int GetScienceVictoryPoints() const;
-    [[nodiscard]] Int GetScienceVictoryPointsPerTurn() const;
-    [[nodiscard]] Int GetScienceVictoryPointsTotalNeeded(Int required, const Economic& economic) const;
-    void ChangeScienceVictoryPoints(Int delta_q8);
-    void ChangeScienceVictoryPointsPerTurn(Int delta_q8);
-    [[nodiscard]] const Int& GetDiplomaticVictoryPoints() const;
-    [[nodiscard]] Int& ChangeDiplomaticVictoryPoints();
-    void AddDiplomaticStep(Hash source, Int priority, Int delta_q8);
-    void ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Int delta);
-    void SendDiploVPSignal(Int delta, bool flag) const;
+    [[nodiscard]] Simulation::Stats::Int CalculateMilitaryStrength(Simulation::Stats::Int domain) const;
+    [[nodiscard]] Simulation::Stats::Int GetMilitaryStrength(Simulation::Stats::Int domain, bool include_gold) const;
+    [[nodiscard]] Simulation::Stats::Int GetYield(Simulation::Stats::Int yield, bool cached) const;
+    [[nodiscard]] Simulation::Stats::Int GetBuildingYields() const;
+    [[nodiscard]] Simulation::Stats::Int GetPopulationYields() const;
+    [[nodiscard]] Simulation::Stats::Int GetOutgoingTradeRouteYields() const;
+    [[nodiscard]] Simulation::Stats::Int GetTileYields() const;
+    [[nodiscard]] Simulation::Stats::Int GetDistrictYields() const;
+    [[nodiscard]] Simulation::Stats::Int GetNewFavor() const;
+    [[nodiscard]] Simulation::Stats::Int GetScienceVictoryPoints() const;
+    [[nodiscard]] Simulation::Stats::Int GetScienceVictoryPointsPerTurn() const;
+    [[nodiscard]] Simulation::Stats::Int GetScienceVictoryPointsTotalNeeded(Simulation::Stats::Int required, const Simulation::Economic& economic) const;
+    void ChangeScienceVictoryPoints(Simulation::Stats::Int delta_q8);
+    void ChangeScienceVictoryPointsPerTurn(Simulation::Stats::Int delta_q8);
+    [[nodiscard]] const Simulation::Stats::Int& GetDiplomaticVictoryPoints() const;
+    [[nodiscard]] Simulation::Stats::Int& ChangeDiplomaticVictoryPoints();
+    void AddDiplomaticStep(Simulation::Stats::Hash source, Simulation::Stats::Int priority, Simulation::Stats::Int delta_q8);
+    void ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Simulation::Stats::Int delta);
+    void SendDiploVPSignal(Simulation::Stats::Int delta, bool flag) const;
 
-    [[nodiscard]] Int GetNumGreatWorks() const;
-    [[nodiscard]] Int GetNumCivicsCulturevated(const civics::GameCulture&) const;
-    [[nodiscard]] Int GetNumCivicsCompleted(const civics::GameCulture&) const;
-    [[nodiscard]] Int GetNumCivicsCulturevatedPerEra(const civics::GameCulture&, Int era) const;
-    [[nodiscard]] Int GetNumTechsResearched() const;
-    [[nodiscard]] Int GetNumTechnologiesResearchedPerEra(const research::GameTechs&, Int era) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumGreatWorks() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumCivicsCulturevated(const GameCore::Game::Culture&) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumCivicsCompleted(const GameCore::Game::Culture&) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumCivicsCulturevatedPerEra(const GameCore::Game::Culture&, Simulation::Stats::Int era) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumTechsResearched() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumTechnologiesResearchedPerEra(const GameCore::Game::Techs&, Simulation::Stats::Int era) const;
 
-    [[nodiscard]] Int GetNumThemedBuildings() const;
-    [[nodiscard]] Int GetNumBuildingsOfType(Int type) const;
-    [[nodiscard]] Int GetOverallHappiness() const;
-    [[nodiscard]] Int GetNumOwnedTiles(const plot_yield::Rules& map) const;
-    [[nodiscard]] Int GetNumOwnedCoastalLandTiles(const plot_yield::Rules& map,
-        const std::function<bool(Int plot, Int minimum)>& coastal_land) const;
-    [[nodiscard]] Int GetNumImprovedTiles(const plot_yield::Rules& map, Int camp) const;
-    [[nodiscard]] Int GetNumImprovementsOfType(const plot_yield::Rules& map, Int type) const;
-    [[nodiscard]] Int GetNumUnpillagedImprovements(const plot_yield::Rules& map,
-        std::span<const Int> improvement_plots) const;
-    [[nodiscard]] Int CalculateImprovedTilePercentage(const plot_yield::Rules& map,
-        std::span<const std::vector<Int>> purchased_by_city) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumThemedBuildings() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumBuildingsOfType(Simulation::Stats::Int type) const;
+    [[nodiscard]] Simulation::Stats::Int GetOverallHappiness() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumOwnedTiles(const GameCore::Map::Improvement::Yields& map) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumOwnedCoastalLandTiles(const GameCore::Map::Improvement::Yields& map,
+        const std::function<bool(Simulation::Stats::Int plot, Simulation::Stats::Int minimum)>& coastal_land) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumImprovedTiles(const GameCore::Map::Improvement::Yields& map, Simulation::Stats::Int camp) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumImprovementsOfType(const GameCore::Map::Improvement::Yields& map, Simulation::Stats::Int type) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumUnpillagedImprovements(const GameCore::Map::Improvement::Yields& map,
+        std::span<const Simulation::Stats::Int> improvement_plots) const;
+    [[nodiscard]] Simulation::Stats::Int CalculateImprovedTilePercentage(const GameCore::Map::Improvement::Yields& map,
+        std::span<const std::vector<Simulation::Stats::Int>> purchased_by_city) const;
 
-    [[nodiscard]] Int GetBestUnitOfPromotionClass(Int promotion, const Training& training) const;
-    [[nodiscard]] Int GetBestUnitOfDomain(Int domain, const Training& training) const;
-    [[nodiscard]] Int GetNumUnitsOfType(Int type, Int formation, bool levies, bool production) const;
-    [[nodiscard]] Int GetNumUnitsOfPromotionClass(Int promotion) const;
-    [[nodiscard]] Int GetNumCombatUnits() const;
-    [[nodiscard]] Int GetNumLandUnits() const;
-    [[nodiscard]] Int GetNumNavalUnits() const;
-    [[nodiscard]] Int GetNumReligiousUnits(bool healers) const;
-    [[nodiscard]] Int GetNumCorps() const;
-    [[nodiscard]] Int GetNumArmy() const;
-    [[nodiscard]] Int GetNumFleet() const;
-    [[nodiscard]] Int GetNumArmada() const;
-    [[nodiscard]] Int GetMaxMeleeStrengthTrained() const;
-    [[nodiscard]] Int GetMaxRangedStrengthTrained(Int minimum_city_strike) const;
-    [[nodiscard]] Int GetMaxBombardStrengthTrained() const;
-    void UpdateMaxBombardStrengthTrained(Int strength);
-    [[nodiscard]] bool IsUnitAffectMaxStrengthStats(Int type) const;
-    void IncrementNumUnitsConstructed(Int type);
-    [[nodiscard]] Int GetNumUnitsConstructed(Int type) const;
-    void UnitConstructed(const Unit& unit);
-    void UnitUpgraded(const Unit& unit);
+    [[nodiscard]] Simulation::Stats::Int GetBestUnitOfPromotionClass(Simulation::Stats::Int promotion, const Simulation::Stats::Training& training) const;
+    [[nodiscard]] Simulation::Stats::Int GetBestUnitOfDomain(Simulation::Stats::Int domain, const Simulation::Stats::Training& training) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumUnitsOfType(Simulation::Stats::Int type, Simulation::Stats::Int formation, bool levies, bool production) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumUnitsOfPromotionClass(Simulation::Stats::Int promotion) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumCombatUnits() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumLandUnits() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumNavalUnits() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumReligiousUnits(bool healers) const;
+    [[nodiscard]] Simulation::Stats::Int GetNumCorps() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumArmy() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumFleet() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumArmada() const;
+    [[nodiscard]] Simulation::Stats::Int GetMaxMeleeStrengthTrained() const;
+    [[nodiscard]] Simulation::Stats::Int GetMaxRangedStrengthTrained(Simulation::Stats::Int minimum_city_strike) const;
+    [[nodiscard]] Simulation::Stats::Int GetMaxBombardStrengthTrained() const;
+    void UpdateMaxBombardStrengthTrained(Simulation::Stats::Int strength);
+    [[nodiscard]] bool IsUnitAffectMaxStrengthStats(Simulation::Stats::Int type) const;
+    void IncrementNumUnitsConstructed(Simulation::Stats::Int type);
+    [[nodiscard]] Simulation::Stats::Int GetNumUnitsConstructed(Simulation::Stats::Int type) const;
+    void UnitConstructed(const Simulation::Stats::Unit& unit);
+    void UnitUpgraded(const Simulation::Stats::Unit& unit);
 
-    void OnCityTransferred(Int city_owner, Int other_player, Hash transfer);
-    [[nodiscard]] static Int GetNumDistrictsPossible(const found_city::Player&, Int population_per);
-    [[nodiscard]] Int GetNumCitiesRevolted() const;
-    [[nodiscard]] Int GetNumCitiesAnnexed() const;
-    [[nodiscard]] Int GetTotalCitiesLostToDisloyalty() const;
-    [[nodiscard]] Int GetTotalCitiesGainedFromDisloyalty() const;
-    [[nodiscard]] Int GetTotalNumberOfAlliancesFormed() const;
-    [[nodiscard]] Int GetTotalNumberOfEmergencyAlliancesFormed() const;
-    [[nodiscard]] Int GetTotalGovernorsAppointed() const;
-    [[nodiscard]] Int GetTotalGovernorAssignments() const;
-    void ChangeBarbariansKilled(Int delta);
-    [[nodiscard]] Int GetBarbariansKilled() const;
-    void ChangeBarbarianCampsCleared(Int delta);
-    [[nodiscard]] Int GetBarbarianCampsCleared() const;
-    void ChangeNumPillagedTiles(Int delta);
-    void ChangeWMDCityHits(Int delta);
-    [[nodiscard]] Int GetWMDCityHits() const;
-    void ChangeGoldSpentLevying(Int delta);
-    [[nodiscard]] Int GetGoldSpentLevying() const;
-    void ChangeEmergenciesJoined(Int delta);
-    [[nodiscard]] Int GetEmergenciesJoined() const;
-    void AddWonderLostPlot(Int index);
-    [[nodiscard]] bool IsWonderLostPlot(Int index) const;
+    void OnCityTransferred(Simulation::Stats::Int city_owner, Simulation::Stats::Int other_player, Simulation::Stats::Hash transfer);
+    [[nodiscard]] static Simulation::Stats::Int GetNumDistrictsPossible(const Simulation::FoundCity::Player&, Simulation::Stats::Int population_per);
+    [[nodiscard]] Simulation::Stats::Int GetNumCitiesRevolted() const;
+    [[nodiscard]] Simulation::Stats::Int GetNumCitiesAnnexed() const;
+    [[nodiscard]] Simulation::Stats::Int GetTotalCitiesLostToDisloyalty() const;
+    [[nodiscard]] Simulation::Stats::Int GetTotalCitiesGainedFromDisloyalty() const;
+    [[nodiscard]] Simulation::Stats::Int GetTotalNumberOfAlliancesFormed() const;
+    [[nodiscard]] Simulation::Stats::Int GetTotalNumberOfEmergencyAlliancesFormed() const;
+    [[nodiscard]] Simulation::Stats::Int GetTotalGovernorsAppointed() const;
+    [[nodiscard]] Simulation::Stats::Int GetTotalGovernorAssignments() const;
+    void ChangeBarbariansKilled(Simulation::Stats::Int delta);
+    [[nodiscard]] Simulation::Stats::Int GetBarbariansKilled() const;
+    void ChangeBarbarianCampsCleared(Simulation::Stats::Int delta);
+    [[nodiscard]] Simulation::Stats::Int GetBarbarianCampsCleared() const;
+    void ChangeNumPillagedTiles(Simulation::Stats::Int delta);
+    void ChangeWMDCityHits(Simulation::Stats::Int delta);
+    [[nodiscard]] Simulation::Stats::Int GetWMDCityHits() const;
+    void ChangeGoldSpentLevying(Simulation::Stats::Int delta);
+    [[nodiscard]] Simulation::Stats::Int GetGoldSpentLevying() const;
+    void ChangeEmergenciesJoined(Simulation::Stats::Int delta);
+    [[nodiscard]] Simulation::Stats::Int GetEmergenciesJoined() const;
+    void AddWonderLostPlot(Simulation::Stats::Int index);
+    [[nodiscard]] bool IsWonderLostPlot(Simulation::Stats::Int index) const;
 
-    void OnPlayerRemovedPlotFeature(Int owner, Int feature);
-    void OnNationalParkConstructed(Int owner, PlotCoord plot);
-    void OnPlayerPlacedFeature(Int owner, Int feature);
-    void OnPlayerPlacedForest(Int owner, Int feature, Int forest);
-    void OnPlayerBuiltWMD(Int owner, Int delta);
-    void OnPlayerClearedBanditCamp(Int improvement, const combat::MeleeUnit& unit, Int camp);
-    void ChangeMetCityStateWarCounts(Int other, Int delta);
-    void ChangePlayerRevived(Int other, bool value);
-    [[nodiscard]] Int GetMetOtherPlayerPlotFeatureRemovedCount(Int other) const;
-    [[nodiscard]] Int GetMetOtherPlayerParkConstructedCount(Int other) const;
-    [[nodiscard]] Int GetMetOtherPlayerPlacedForestCount(Int other) const;
-    [[nodiscard]] Int GetOtherPlayerKnownWMDCount(Int other) const;
-    [[nodiscard]] Int GetMetOtherPlayerClearedBanditCampCount(Int other) const;
-    [[nodiscard]] Int GetMetCityStateWarCounts(Int other) const;
-    [[nodiscard]] bool GetHasRevivedPlayer(Int other) const;
+    void OnPlayerRemovedPlotFeature(Simulation::Stats::Int owner, Simulation::Stats::Int feature);
+    void OnNationalParkConstructed(Simulation::Stats::Int owner, Simulation::PlotCoord plot);
+    void OnPlayerPlacedFeature(Simulation::Stats::Int owner, Simulation::Stats::Int feature);
+    void OnPlayerPlacedForest(Simulation::Stats::Int owner, Simulation::Stats::Int feature, Simulation::Stats::Int forest);
+    void OnPlayerBuiltWMD(Simulation::Stats::Int owner, Simulation::Stats::Int delta);
+    void OnPlayerClearedBanditCamp(Simulation::Stats::Int improvement, const Simulation::Combat::MeleeUnit& unit, Simulation::Stats::Int camp);
+    void ChangeMetCityStateWarCounts(Simulation::Stats::Int other, Simulation::Stats::Int delta);
+    void ChangePlayerRevived(Simulation::Stats::Int other, bool value);
+    [[nodiscard]] Simulation::Stats::Int GetMetOtherPlayerPlotFeatureRemovedCount(Simulation::Stats::Int other) const;
+    [[nodiscard]] Simulation::Stats::Int GetMetOtherPlayerParkConstructedCount(Simulation::Stats::Int other) const;
+    [[nodiscard]] Simulation::Stats::Int GetMetOtherPlayerPlacedForestCount(Simulation::Stats::Int other) const;
+    [[nodiscard]] Simulation::Stats::Int GetOtherPlayerKnownWMDCount(Simulation::Stats::Int other) const;
+    [[nodiscard]] Simulation::Stats::Int GetMetOtherPlayerClearedBanditCampCount(Simulation::Stats::Int other) const;
+    [[nodiscard]] Simulation::Stats::Int GetMetCityStateWarCounts(Simulation::Stats::Int other) const;
+    [[nodiscard]] bool GetHasRevivedPlayer(Simulation::Stats::Int other) const;
 
-    void OnRandomEventDamage(std::optional<Hash> effect, std::span<const Damage> by_player);
-    [[nodiscard]] Int GetFertilityAddedByDroughts() const;
-    [[nodiscard]] Int GetTilesDamagedByDroughts() const;
-    [[nodiscard]] Int GetPopulationLostByDroughts() const;
-    [[nodiscard]] Int GetUnitsKilledByDroughts() const;
-    [[nodiscard]] Int GetFertilityAddedByFloods() const;
-    [[nodiscard]] Int GetTilesDamagedByFloods() const;
-    [[nodiscard]] Int GetPopulationLostByFloods() const;
-    [[nodiscard]] Int GetUnitsKilledByFloods() const;
-    [[nodiscard]] Int GetFertilityAddedByStorms() const;
-    [[nodiscard]] Int GetTilesDamagedByStorms() const;
-    [[nodiscard]] Int GetPopulationLostByStorms() const;
-    [[nodiscard]] Int GetUnitsKilledByStorms() const;
-    [[nodiscard]] Int GetFertilityAddedByVolcanos() const;
-    [[nodiscard]] Int GetTilesDamagedByVolcanos() const;
-    [[nodiscard]] Int GetPopulationLostByVolcanos() const;
-    [[nodiscard]] Int GetUnitsKilledByVolcanos() const;
+    void OnRandomEventDamage(std::optional<Simulation::Stats::Hash> effect, std::span<const Simulation::Stats::Damage> by_player);
+    [[nodiscard]] Simulation::Stats::Int GetFertilityAddedByDroughts() const;
+    [[nodiscard]] Simulation::Stats::Int GetTilesDamagedByDroughts() const;
+    [[nodiscard]] Simulation::Stats::Int GetPopulationLostByDroughts() const;
+    [[nodiscard]] Simulation::Stats::Int GetUnitsKilledByDroughts() const;
+    [[nodiscard]] Simulation::Stats::Int GetFertilityAddedByFloods() const;
+    [[nodiscard]] Simulation::Stats::Int GetTilesDamagedByFloods() const;
+    [[nodiscard]] Simulation::Stats::Int GetPopulationLostByFloods() const;
+    [[nodiscard]] Simulation::Stats::Int GetUnitsKilledByFloods() const;
+    [[nodiscard]] Simulation::Stats::Int GetFertilityAddedByStorms() const;
+    [[nodiscard]] Simulation::Stats::Int GetTilesDamagedByStorms() const;
+    [[nodiscard]] Simulation::Stats::Int GetPopulationLostByStorms() const;
+    [[nodiscard]] Simulation::Stats::Int GetUnitsKilledByStorms() const;
+    [[nodiscard]] Simulation::Stats::Int GetFertilityAddedByVolcanos() const;
+    [[nodiscard]] Simulation::Stats::Int GetTilesDamagedByVolcanos() const;
+    [[nodiscard]] Simulation::Stats::Int GetPopulationLostByVolcanos() const;
+    [[nodiscard]] Simulation::Stats::Int GetUnitsKilledByVolcanos() const;
 
 public:
     // XP2 declaration 0x2b7f0e0
@@ -272,4 +281,4 @@ public:
     void LogStats();
 };
 
-} // namespace c6::stats
+} // namespace GameCore::Player

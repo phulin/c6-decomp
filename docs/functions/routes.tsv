@@ -1,107 +1,107 @@
 rva	implementation	test	status	limits
-0x26b1140	Simulation::Routes::Portal::GetSourcePlots	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x294af30	Simulation::Routes::Portal::GetExitCount	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcea20	Simulation::Routes::Connections::GetHighBits	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
-0x2bcea30	Simulation::Routes::Connections::GetLowBits	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
-0x2bceaf0	Simulation::Routes::Connections::Connections	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
-0x2bceb00	Simulation::Routes::Connections::SetConnection	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
-0x2bceb20	Simulation::Routes::Connections::SetBits	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
-0x2bcf3a0	Simulation::Routes::Portal::Initialize	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf3b0	Simulation::Routes::Portal::GetEntrancePlotLocation	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf3e0	Simulation::Routes::Portal::GetEntrancePlot	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf400	Simulation::Routes::Portal::HasExitAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf450	Simulation::Routes::Portal::HasExitAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf480	Simulation::Routes::Portal::HasExitAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf4b0	Simulation::Routes::Portal::GetExitPlotLocation	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf510	Simulation::Routes::Portal::GetExitPlot	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf570	Simulation::Routes::Portal::AddExitAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf5d0	Simulation::Routes::Portal::AddExitAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf600	Simulation::Routes::Portal::AddExitAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf630	Simulation::Routes::Portal::RemoveExitAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf680	Simulation::Routes::Portal::RemoveExitAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf6b0	Simulation::Routes::Portal::RemoveExitAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf6e0	Simulation::Routes::Portal::AddSourceAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf750	Simulation::Routes::Portal::AddSourceAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf790	Simulation::Routes::Portal::AddSourceAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf7d0	Simulation::Routes::Portal::RemoveSourceAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf830	Simulation::Routes::Portal::RemoveSourceAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf870	Simulation::Routes::Portal::RemoveSourceAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf8b0	Simulation::Routes::Portal::HasSourceAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf900	Simulation::Routes::Portal::HasSourceAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf930	Simulation::Routes::Portal::HasSourceAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bcf960	Simulation::Routes::AreaPortal::AddSourceAt	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
-0x2bcf980	Simulation::Routes::AreaPortal::AttachAreas	tests/GameCore/Map/Route/Manager.cpp areas	implemented	Live area identities and mountain flags.
-0x2bcfa30	Simulation::Routes::AreaPortal::RemoveSourceAt	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
-0x2bcfa60	Simulation::Routes::AreaPortal::LinksArea	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
-0x2bcfab0	Simulation::Routes::AreaPortal::AddArea	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
-0x2bcfad0	Simulation::Routes::AreaPortal::LinksAnyArea	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
-0x2bcfb60	Simulation::Routes::AreaPortal::Read	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
-0x2bcfd00	Simulation::Routes::AreaPortal::Write	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Synthetic little-endian records.
-0x2bcfde0	Simulation::Routes::Manager::Get(const Initializer&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
-0x2bcfe00	Simulation::Routes::Manager::Get(const Map*)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
-0x2bcfe20	Simulation::Routes::Manager::Get(const Map&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
-0x2bcfe40	Simulation::Routes::Manager::Edit(Initializer&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
-0x2bcfe60	Simulation::Routes::Manager::Edit(Map*)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
-0x2bcfe80	Simulation::Routes::Manager::Edit(Map&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
-0x2bcfea0	Simulation::Routes::Manager::RegisterComponent	tests/GameCore/Map/Instance.cpp route_component	implemented	Component index belongs to the map registry.
-0x2bcff10	Simulation::Routes::Manager::CreateComponent	tests/GameCore/Map/Instance.cpp route_component	implemented	Map and attached area identities must outlive the component. Uses standard allocation.
-0x2bcff90	Simulation::Routes::Manager::Manager	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bcffd0	Simulation::Routes::PortalTable::PortalTable	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0020	Simulation::Routes::Manager::Initialize	tests/GameCore/Map/Route/Manager.cpp links	implemented	External property key registration.
-0x2bd0070	Simulation::Routes::Manager::GetPropertyValueManager	tests/GameCore/Map/Instance.cpp route_component	implemented	Explicit initializer replaces global lookup.
-0x2bd0080	Simulation::Routes::PortalTable::Initialize	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd00d0	Simulation::Routes::Manager::Uninitialize	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd00e0	Simulation::Routes::Manager::Reset	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd00f0	Simulation::Routes::Manager::Read	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
-0x2bd0120	Simulation::Routes::Manager::ReadPortals	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
-0x2bd0230	Simulation::Routes::Manager::Write	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Synthetic little-endian records.
-0x2bd0260	Simulation::Routes::Manager::WritePortals	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Synthetic little-endian records.
-0x2bd0340	Simulation::Routes::PortalTable::Reserve	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0350	Simulation::Routes::PortalTable::AddAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	Representable one-based 16-bit slots.
-0x2bd03d0	Simulation::Routes::PortalTable::GetWidth	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd03e0	Simulation::Routes::PortalTable::GetHeight	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd03f0	Simulation::Routes::PortalTable::GetInstanceCount	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0400	Simulation::Routes::PortalTable::begin() const	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0410	Simulation::Routes::PortalTable::end() const	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0420	Simulation::Routes::Manager::GetPortalAtPlot(Id)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd0430	Simulation::Routes::PortalTable::GetAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0480	Simulation::Routes::Manager::GetPortalAtPlot(Id, Id)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd0490	Simulation::Routes::PortalTable::GetAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd04a0	Simulation::Routes::Manager::GetPortalAtPlot(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd04b0	Simulation::Routes::Manager::GetPortalAtPlot(Plot*)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd04f0	Simulation::Routes::Manager::AddPortalAtPlot	tests/GameCore/Map/Route/Manager.cpp links	implemented	Requires a valid entrance and stable area identities.
-0x2bd0570	Simulation::Routes::PortalTable::EditAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0580	Simulation::Routes::PortalTable::AddAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	Representable one-based 16-bit slots.
-0x2bd0590	Simulation::Routes::Manager::AddPortalLinks	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd06c0	Simulation::Routes::Manager::RemovePortalAtPlot	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd0730	Simulation::Routes::Manager::RemovePortalLinks	tests/GameCore/Map/Route/Manager.cpp links	implemented	Requires a portal from this manager.
-0x2bd07a0	Simulation::Routes::PortalTable::RemoveAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd07b0	Simulation::Routes::Manager::RemoveAllPortalsAtPlot	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd08b0	Simulation::Routes::PortalTable::begin()	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd08c0	Simulation::Routes::PortalTable::end()	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd08d0	Simulation::Routes::Manager::GetIndexedPortal	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd08e0	Simulation::Routes::PortalTable::GetAtInstanceIndex	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0910	Simulation::Routes::Manager::GetSharedArea	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd09b0	Simulation::Routes::Manager::GetSourcePlotInArea	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
-0x2bd0a30	Simulation::Routes::PortalTable::~PortalTable	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
-0x2bd0b20	Simulation::Routes::AreaPortal::VisitLegacySource	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Supplied improvement query.
-0x2bd0b70	Simulation::Routes::PortalTable::EditAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0bc0	Simulation::Routes::PortalTable::RemoveAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2bd0d10	Simulation::Routes::Connections::Connections(uint64_t)	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
-0x2bd0f90	Simulation::Routes::AreaPortal::AreaPortal	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
-0x2bd0fe0	Simulation::Routes::Portal::GetEntrancePlotIndex	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bd0ff0	Simulation::Routes::AreaPortal::operator=(AreaPortal&&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
-0x2bd1020	Simulation::Routes::AreaPortal::~AreaPortal	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
-0x2bd1100	Simulation::Routes::AreaPortal::GetAreas	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
-0x2bd1110	Simulation::Routes::Portal::~Portal	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
-0x2bd1140	Simulation::Routes::Portal::~Portal	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
-0x2bd1160	Simulation::Routes::AreaPortal::~AreaPortal	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
-0x2bd1180	Simulation::Routes::Manager::~Manager	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
-0x2bd11b0	Simulation::Routes::Manager::~Manager	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
-0x2bd11d0	Simulation::Routes::Portal::Portal	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
-0x2bd14f0	Simulation::Routes::Portal::operator=(const Portal&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
-0x2bd2b40	Simulation::Routes::AreaPortal::AreaPortal(AreaPortal&&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
-0x2bd2ba0	Simulation::Routes::Portal::Portal(const Portal&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
-0x2ccab90	Simulation::Routes::Portal::GetExitPlotIndex	tests/GameCore/Map/Route/Manager.cpp portal	implemented	Requires a valid offset as in XP2.
-0x2ccc790	Simulation::Routes::PortalTable::GetInstanceCount	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
-0x2ccc7e0	Simulation::Routes::Manager::GetPortalCount	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x26b1140	GameCore::Map::Route::Portal::Instance::GetSourcePlots	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x294af30	GameCore::Map::Route::Portal::Instance::GetExitCount	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcea20	GameCore::Map::Route::Connections::GetHighBits	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
+0x2bcea30	GameCore::Map::Route::Connections::GetLowBits	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
+0x2bceaf0	GameCore::Map::Route::Connections::Connections	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
+0x2bceb00	GameCore::Map::Route::Connections::SetConnection	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
+0x2bceb20	GameCore::Map::Route::Connections::SetBits	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
+0x2bcf3a0	GameCore::Map::Route::Portal::Instance::Initialize	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf3b0	GameCore::Map::Route::Portal::Instance::GetEntrancePlotLocation	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf3e0	GameCore::Map::Route::Portal::Instance::GetEntrancePlot	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf400	GameCore::Map::Route::Portal::Instance::HasExitAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf450	GameCore::Map::Route::Portal::Instance::HasExitAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf480	GameCore::Map::Route::Portal::Instance::HasExitAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf4b0	GameCore::Map::Route::Portal::Instance::GetExitPlotLocation	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf510	GameCore::Map::Route::Portal::Instance::GetExitPlot	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf570	GameCore::Map::Route::Portal::Instance::AddExitAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf5d0	GameCore::Map::Route::Portal::Instance::AddExitAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf600	GameCore::Map::Route::Portal::Instance::AddExitAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf630	GameCore::Map::Route::Portal::Instance::RemoveExitAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf680	GameCore::Map::Route::Portal::Instance::RemoveExitAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf6b0	GameCore::Map::Route::Portal::Instance::RemoveExitAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf6e0	GameCore::Map::Route::Portal::Instance::AddSourceAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf750	GameCore::Map::Route::Portal::Instance::AddSourceAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf790	GameCore::Map::Route::Portal::Instance::AddSourceAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf7d0	GameCore::Map::Route::Portal::Instance::RemoveSourceAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf830	GameCore::Map::Route::Portal::Instance::RemoveSourceAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf870	GameCore::Map::Route::Portal::Instance::RemoveSourceAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf8b0	GameCore::Map::Route::Portal::Instance::HasSourceAt(Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf900	GameCore::Map::Route::Portal::Instance::HasSourceAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf930	GameCore::Map::Route::Portal::Instance::HasSourceAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bcf960	GameCore::Map::Route::Portal::AreaInstance::AddSourceAt	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
+0x2bcf980	GameCore::Map::Route::Portal::AreaInstance::AttachAreas	tests/GameCore/Map/Route/Manager.cpp areas	implemented	Live area identities and mountain flags.
+0x2bcfa30	GameCore::Map::Route::Portal::AreaInstance::RemoveSourceAt	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
+0x2bcfa60	GameCore::Map::Route::Portal::AreaInstance::LinksArea	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
+0x2bcfab0	GameCore::Map::Route::Portal::AreaInstance::AddArea	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
+0x2bcfad0	GameCore::Map::Route::Portal::AreaInstance::LinksAnyArea	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
+0x2bcfb60	GameCore::Map::Route::Portal::AreaInstance::Read	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
+0x2bcfd00	GameCore::Map::Route::Portal::AreaInstance::Write	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Synthetic little-endian records.
+0x2bcfde0	GameCore::Map::Route::Manager::Get(const Initializer&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
+0x2bcfe00	GameCore::Map::Route::Manager::Get(const Map*)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
+0x2bcfe20	GameCore::Map::Route::Manager::Get(const Map&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
+0x2bcfe40	GameCore::Map::Route::Manager::Edit(Initializer&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
+0x2bcfe60	GameCore::Map::Route::Manager::Edit(Map*)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
+0x2bcfe80	GameCore::Map::Route::Manager::Edit(Map&)	tests/GameCore/Map/Instance.cpp route_component	implemented	Per-game map registry. Missing or mismatched slots return null.
+0x2bcfea0	GameCore::Map::Route::Manager::RegisterComponent	tests/GameCore/Map/Instance.cpp route_component	implemented	Component index belongs to the map registry.
+0x2bcff10	GameCore::Map::Route::Manager::CreateComponent	tests/GameCore/Map/Instance.cpp route_component	implemented	Map and attached area identities must outlive the component. Uses standard allocation.
+0x2bcff90	GameCore::Map::Route::Manager::Manager	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bcffd0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::SparseAttributeTable	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0020	GameCore::Map::Route::Manager::Initialize	tests/GameCore/Map/Route/Manager.cpp links	implemented	External property key registration.
+0x2bd0070	GameCore::Map::Route::Manager::GetPropertyValueManager	tests/GameCore/Map/Instance.cpp route_component	implemented	Explicit initializer replaces global lookup.
+0x2bd0080	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::Initialize	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd00d0	GameCore::Map::Route::Manager::Uninitialize	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd00e0	GameCore::Map::Route::Manager::Reset	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd00f0	GameCore::Map::Route::Manager::Read	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
+0x2bd0120	GameCore::Map::Route::Manager::ReadPortals	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Live area identities. Version 1 records require improvement queries.
+0x2bd0230	GameCore::Map::Route::Manager::Write	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Synthetic little-endian records.
+0x2bd0260	GameCore::Map::Route::Manager::WritePortals	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Synthetic little-endian records.
+0x2bd0340	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::Reserve	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0350	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::AddAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	Representable one-based 16-bit slots.
+0x2bd03d0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetWidth	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd03e0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetHeight	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd03f0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetInstanceCount	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0400	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::begin() const	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0410	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::end() const	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0420	GameCore::Map::Route::Manager::GetPortalAtPlot(Id)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd0430	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0480	GameCore::Map::Route::Manager::GetPortalAtPlot(Id, Id)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd0490	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetAt(Id, Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd04a0	GameCore::Map::Route::Manager::GetPortalAtPlot(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd04b0	GameCore::Map::Route::Manager::GetPortalAtPlot(Plot*)	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd04f0	GameCore::Map::Route::Manager::AddPortalAtPlot	tests/GameCore/Map/Route/Manager.cpp links	implemented	Requires a valid entrance and stable area identities.
+0x2bd0570	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::EditAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0580	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::AddAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	Representable one-based 16-bit slots.
+0x2bd0590	GameCore::Map::Route::Manager::AddPortalLinks	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd06c0	GameCore::Map::Route::Manager::RemovePortalAtPlot	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd0730	GameCore::Map::Route::Manager::RemovePortalLinks	tests/GameCore/Map/Route/Manager.cpp links	implemented	Requires a portal from this manager.
+0x2bd07a0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::RemoveAt(PlotCoord)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd07b0	GameCore::Map::Route::Manager::RemoveAllPortalsAtPlot	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd08b0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::begin()	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd08c0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::end()	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd08d0	GameCore::Map::Route::Manager::GetIndexedPortal	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd08e0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetAtInstanceIndex	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0910	GameCore::Map::Route::Manager::GetSharedArea	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd09b0	GameCore::Map::Route::Manager::GetSourcePlotInArea	tests/GameCore/Map/Route/Manager.cpp links	implemented	-
+0x2bd0a30	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::~SparseAttributeTable	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
+0x2bd0b20	GameCore::Map::Route::Portal::AreaInstance::VisitLegacySource	tests/GameCore/Map/Route/Manager.cpp streams	implemented	Supplied improvement query.
+0x2bd0b70	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::EditAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0bc0	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::RemoveAt(Id)	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2bd0d10	GameCore::Map::Route::Connections::Connections(uint64_t)	tests/GameCore/Map/Route/Manager.cpp connections	implemented	-
+0x2bd0f90	GameCore::Map::Route::Portal::AreaInstance::AreaInstance	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
+0x2bd0fe0	GameCore::Map::Route::Portal::Instance::GetEntrancePlotIndex	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bd0ff0	GameCore::Map::Route::Portal::AreaInstance::operator=(AreaInstance&&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
+0x2bd1020	GameCore::Map::Route::Portal::AreaInstance::~AreaInstance	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
+0x2bd1100	GameCore::Map::Route::Portal::AreaInstance::GetAreas	tests/GameCore/Map/Route/Manager.cpp areas	implemented	-
+0x2bd1110	GameCore::Map::Route::Portal::Instance::~Instance	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
+0x2bd1140	GameCore::Map::Route::Portal::Instance::~Instance	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
+0x2bd1160	GameCore::Map::Route::Portal::AreaInstance::~AreaInstance	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
+0x2bd1180	GameCore::Map::Route::Manager::~Manager	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
+0x2bd11b0	GameCore::Map::Route::Manager::~Manager	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Standard C++ destruction and deallocation replace engine allocators.
+0x2bd11d0	GameCore::Map::Route::Portal::Instance::Instance	tests/GameCore/Map/Route/Manager.cpp portal	implemented	-
+0x2bd14f0	GameCore::Map::Route::Portal::Instance::operator=(const Instance&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
+0x2bd2b40	GameCore::Map::Route::Portal::AreaInstance::AreaInstance(AreaInstance&&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
+0x2bd2ba0	GameCore::Map::Route::Portal::Instance::Instance(const Instance&)	tests/GameCore/Map/Route/Manager.cpp special_members	implemented	Copies logical elements and borrows the same area identities and map.
+0x2ccab90	GameCore::Map::Route::Portal::Instance::GetExitPlotIndex	tests/GameCore/Map/Route/Manager.cpp portal	implemented	Requires a valid offset as in XP2.
+0x2ccc790	GameCore::Map::SparseAttributeTable<GameCore::Map::Route::Portal::AreaInstance>::GetInstanceCount	tests/GameCore/Map/Route/Manager.cpp sparse_table	implemented	-
+0x2ccc7e0	GameCore::Map::Route::Manager::GetPortalCount	tests/GameCore/Map/Route/Manager.cpp links	implemented	-

@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x2d018a0
 Generator::Generator(Initializer& game, std::string_view path)
@@ -31,7 +31,7 @@ bool Generator::IsValid() const noexcept {
 }
 
 // Linux XP2 RVA 0x29fb8d0
-Random& Generator::GetRandom(Initializer& game) noexcept {
+GameCore::Random& Generator::GetRandom(Initializer& game) noexcept {
     return game.map_random;
 }
 
@@ -55,7 +55,7 @@ const MapDefinition* MapScripts::At(Hash index) const {
 
 // Linux XP2 RVA 0x2974b70
 const MapDefinition* MapScripts::Find(const char* name) const {
-    return At(static_cast<Hash>(FindMap(MakeHash(name))));
+    return At(static_cast<Hash>(FindMap(GameCore::Utilities::MakeHash(name))));
 }
 
 // Linux XP2 RVA 0x29072c0
@@ -276,8 +276,8 @@ void ScriptMap::RecalculateAreas() {
 }
 
 // Linux XP2 RVA 0x2cce4e0
-bool ScriptMap::GetFeatureParameters(const FeatureArgument& argument, terrain::FeatureParam& param,
-                                     terrain::FeatureCheckOptions& options) {
+bool ScriptMap::GetFeatureParameters(const FeatureArgument& argument, Terrain::FeatureParam& param,
+                                     Terrain::FeatureCheckOptions& options) {
     const auto* table = std::get_if<FeatureTable>(&argument);
     if (!table) return false;
     if (table->ignore_existing) options.ignore_existing = *table->ignore_existing;
@@ -290,8 +290,8 @@ bool ScriptMap::GetFeatureParameters(const FeatureArgument& argument, terrain::F
 
 // Linux XP2 RVA 0x2ccdb40
 bool ScriptMap::CanHaveFeature(const Plot& p, Id feature, const FeatureArgument& argument) const {
-    terrain::FeatureParam param(feature, -1);
-    terrain::FeatureCheckOptions options;
+    Terrain::FeatureParam param(feature, -1);
+    Terrain::FeatureCheckOptions options;
     if (!GetFeatureParameters(argument, param, options)) {
         const bool* skip = std::get_if<bool>(&argument);
         options.check_multi_tiled = !GameCore::luaL_optbool(skip ? std::optional{*skip} : std::nullopt, true);
@@ -302,8 +302,8 @@ bool ScriptMap::CanHaveFeature(const Plot& p, Id feature, const FeatureArgument&
 // Linux XP2 RVA 0x2ccdc10
 std::optional<std::vector<Id>> ScriptMap::GetFeaturePlacementPlotList(
         const Plot& p, Id feature, const FeatureArgument& argument) const {
-    terrain::FeatureParam param(feature, -1);
-    terrain::FeatureCheckOptions options;
+    Terrain::FeatureParam param(feature, -1);
+    Terrain::FeatureCheckOptions options;
     GetFeatureParameters(argument, param, options);
     std::vector<Id> plots;
     // XP2 tests the vector length even if the shape search failed.
@@ -320,7 +320,7 @@ bool ScriptMap::SetFeatureType(const Plot& p, Id feature) {
 // Linux XP2 RVA 0x2ccd9c0
 bool ScriptMap::SetMultiPlotFeatureType(const std::vector<Id>* plots, Id feature) {
     if (!plots) return false;
-    return world.GetTerrainBuilder().SetMultiTiledFeatureType(*plots, terrain::FeatureParam(feature));
+    return world.GetTerrainBuilder().SetMultiTiledFeatureType(*plots, Terrain::FeatureParam(feature));
 }
 
 // Linux XP2 RVA 0x2ccdd40
@@ -343,7 +343,7 @@ Id ScriptMap::CanHaveResource(const Plot& p, Hash key, const std::function<void(
     Id type = Id(key);
     if (key >= rows.size()) {
         // DefinitionCollection::Find accepts a hash even below the IsHash threshold.
-        auto it = std::ranges::find(rows, key, &plot_yield::Resource::hash);
+        auto it = std::ranges::find(rows, key, &GameCore::Definition::Resource::hash);
         if (it == rows.end()) return 1; // The existing Lua stack top becomes the result.
         type = Id(it - rows.begin());
     }
@@ -354,7 +354,7 @@ Id ScriptMap::CanHaveResource(const Plot& p, Hash key, const std::function<void(
 
 // Linux XP2 RVA 0x2ccac30
 void ScriptMap::SetResourceType(const Plot& p, Hash key, std::optional<Id> quantity) {
-    const Id type = trade_operations::Resources{world.build.yields.defs}.GetIndex(key);
+    const Id type = TradeOperations::Resources{world.build.yields.defs}.GetIndex(key);
     if (type != -1 && !quantity) throw std::invalid_argument("expected resource quantity");
     world.GetResourceBuilder().SetResourceType(p, type, type == -1 ? 0 : *quantity);
 }
@@ -382,7 +382,7 @@ Id ScriptMap::GetAdjacentResourceCount(Arguments args) const {
 }
 
 // Linux XP2 RVA 0x2cd3130
-Player* ScriptMap::GetPlayerInstance(std::optional<Id> reference) const {
+GameCore::Player::Instance* ScriptMap::GetPlayerInstance(std::optional<Id> reference) const {
     if (!world.game.IsPlayerManagerInitialized() || !reference) return nullptr;
     return world.game.EditValidPlayer(*reference);
 }
@@ -400,17 +400,17 @@ void ScriptMap::SetStartingPlot(std::optional<Id> reference, const Plot& p) {
         world.game.SetLocation(player->GetID(), p.GetLocation());
 }
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization
 
-namespace c6::initialization {
+namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2d134e0
-StartPosInfo StartPositions::None() {
-    return Info(StartType::empty);
+Simulation::Initialization::StartPosInfo StartPosInfo::None() {
+    return Info(Simulation::Initialization::StartType::empty);
 }
 
 // XP2 pending 0x2d14250
-void StartPositions::Construct() {
+void StartPosInfo::Construct() {
     /* XP2 assembly
     0x2d14250: movabs rax,0xffffffff00000000
     0x2d1425a: mov    QWORD PTR [rdi],rax
@@ -419,4 +419,4 @@ void StartPositions::Construct() {
     ::xp2::unimplemented(0x2d14250);
 }
 
-} // namespace c6::initialization
+} // namespace GameCore::Map

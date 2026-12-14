@@ -2,16 +2,16 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Player/Processor.hpp"
 
-namespace c6::requirements {
+namespace Simulation::Requirements {
 namespace {
-using religion::Id;
-using religion::none;
+using Simulation::Religion::Id;
+using Simulation::Religion::none;
 
-bool owns(const ReligionCity* city, std::optional<Id> player) {
+bool owns(const ReligionCity* city, std::optional<Simulation::Religion::Id> player) {
     return city && city->faith && player && city->faith->parent->owner.id == *player;
 }
 
-bool received(const religion::GameReligion& game, Id player, Id type) {
+bool received(const GameCore::Game::Religion& game, Simulation::Religion::Id player, Simulation::Religion::Id type) {
     for (const auto* city : game.ever_alive_cities) {
         if (city->parent->owner.id == player && city->GetMajorityReligion() == type) return true;
     }
@@ -28,280 +28,280 @@ void ReligionRequirement::Listen(Unsubscribe next) {
     stop_ = std::move(next);
 }
 
-const religion::PlayerReligion* ReligionRequirement::Player(const Object& object) const {
+const GameCore::Player::Religion* ReligionRequirement::Player(const Object& object) const {
     const auto id = queries_.player_id(object);
     return id ? queries_.player(*id) : nullptr;
 }
 
+}
+
+namespace GameEffects::Requirements {
+
 // Linux XP2 RVA 0x2384cc0
-bool PlayerHasPantheon::OnInitialize(const Parameters&) {
+bool PlayerHasPantheon::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.pantheon.Subscribe(
         // Linux XP2 RVA 0x2403950
-        [this](const ReligionCity* city, Id previous, Id current) {
+        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
             OnCityChangedPantheon(city, previous, current);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x2384df0
-State PlayerHasPantheon::Test() {
+GameEffects::RequirementState PlayerHasPantheon::Test() {
     const auto belief = queries_.belief(GetContext());
     const auto* player = Player(GetSubject());
     return belief && player && queries_.world.players.at(player->id).GetPantheon() == *belief
-        ? Met : NotMet;
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2384e70
-void PlayerHasPantheon::OnCityChangedPantheon(const ReligionCity* city, Id, Id) {
-    if (owns(city, queries_.player_id(GetSubject()))) Invalidate();
+void PlayerHasPantheon::OnCityChangedPantheon(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
+    if (Simulation::Requirements::owns(city, queries_.player_id(GetSubject()))) Invalidate();
 }
 
 // Linux XP2 RVA 0x2374b60
-bool CityFollowsPantheon::OnInitialize(const Parameters&) {
+bool CityFollowsPantheon::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.pantheon.Subscribe(
         // Linux XP2 RVA 0x23fd840
-        [this](const ReligionCity* city, Id previous, Id current) {
+        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
             OnCityChangedPantheon(city, previous, current);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x2374c90
-State CityFollowsPantheon::Test() {
+GameEffects::RequirementState CityFollowsPantheon::Test() {
     const auto belief = queries_.belief(GetContext());
     const auto* city = queries_.city(GetSubject());
     return belief && city && city->faith && city->faith->GetActivePantheon(queries_.world) == *belief
-        ? Met : NotMet;
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2374d10
-void CityFollowsPantheon::OnCityChangedPantheon(const ReligionCity* city, Id, Id) {
+void CityFollowsPantheon::OnCityChangedPantheon(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
     const auto* subject = queries_.city(GetSubject());
     if (subject && subject->faith && city && subject->id == city->id) Invalidate();
 }
 
 // Linux XP2 RVA 0x2374d90
-bool CityFollowsReligion::OnInitialize(const Parameters&) {
+bool CityFollowsReligion::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.conversion.Subscribe(
         // Linux XP2 RVA 0x23fd920
-        [this](const ReligionCity* city, Id previous, Id current) {
+        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
             OnCityChangedReligion(city, previous, current);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x2374ec0
-State CityFollowsReligion::Test() {
+GameEffects::RequirementState CityFollowsReligion::Test() {
     const auto* city = queries_.city(GetSubject());
-    if (!city || !city->faith) return NotMet;
+    if (!city || !city->faith) return GameEffects::RequirementState::NotMet;
     const auto& faith = *city->faith;
     if (const auto key = queries_.religion(GetContext())) {
-        if (faith.GetMajorityReligion() == key->type) return Met;
+        if (faith.GetMajorityReligion() == key->type) return GameEffects::RequirementState::Met;
         return faith.parent->owner.GainsAllFollowerBeliefs() && faith.GetNumFollowers(key->type) > 0
-            ? Met : NotMet;
+            ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
     }
     const auto* player = Player(GetContext());
-    if (!player || !queries_.game) return NotMet;
+    if (!player || !queries_.game) return GameEffects::RequirementState::NotMet;
     const auto* row = queries_.game->GetReligionCreatedByPlayer(player->id);
-    return row && faith.GetMajorityReligion() == row->type ? Met : NotMet;
+    return row && faith.GetMajorityReligion() == row->type ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2374fd0
-void CityFollowsReligion::OnCityChangedReligion(const ReligionCity* city, Id, Id) {
+void CityFollowsReligion::OnCityChangedReligion(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
     const auto* subject = queries_.city(GetSubject());
     if (subject && subject->faith && city && subject->id == city->id) Invalidate();
 }
 
 // Linux XP2 RVA 0x2379c30
-bool FoundedNoReligion::OnInitialize(const Parameters&) {
+bool FoundedNoReligion::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.founded.Subscribe(
         // Linux XP2 RVA 0x23ff910
-        [this](Id player, Id type) {
+        [this](Simulation::Religion::Id player, Simulation::Religion::Id type) {
             OnReligionFounded(player, type);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x2379d60
-State FoundedNoReligion::Test() {
+GameEffects::RequirementState FoundedNoReligion::Test() {
     const auto* player = Player(GetContext());
-    return player && queries_.game && player->GetReligionTypeCreated(*queries_.game) != none
-        ? NeverMet : Met;
+    return player && queries_.game && player->GetReligionTypeCreated(*queries_.game) != Simulation::Religion::none
+        ? GameEffects::RequirementState::NeverMet : GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x2379db0
-void FoundedNoReligion::OnReligionFounded(Id, Id) {
+void FoundedNoReligion::OnReligionFounded(Simulation::Religion::Id, Simulation::Religion::Id) {
     Invalidate();
 }
 
 // Linux XP2 RVA 0x23baf10
-bool PlayerFoundedNoReligion::OnInitialize(const Parameters&) {
+bool PlayerFoundedNoReligion::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.founded.Subscribe(
         // Linux XP2 RVA 0x24131f0
-        [this](Id player, Id type) {
+        [this](Simulation::Religion::Id player, Simulation::Religion::Id type) {
             OnReligionFounded(player, type);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x23bb040
-State PlayerFoundedNoReligion::Test() {
+GameEffects::RequirementState PlayerFoundedNoReligion::Test() {
     const auto* player = Player(GetSubject());
-    return player && queries_.game && player->GetReligionTypeCreated(*queries_.game) != none
-        ? NeverMet : Met;
+    return player && queries_.game && player->GetReligionTypeCreated(*queries_.game) != Simulation::Religion::none
+        ? GameEffects::RequirementState::NeverMet : GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23bb090
-void PlayerFoundedNoReligion::OnReligionFounded(Id, Id) {
+void PlayerFoundedNoReligion::OnReligionFounded(Simulation::Religion::Id, Simulation::Religion::Id) {
     Invalidate();
 }
 
 // Linux XP2 RVA 0x237f1f0
-bool PlayerFoundedReligionWithBelief::OnInitialize(const Parameters&) {
+bool PlayerFoundedReligionWithBelief::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.belief_added.Subscribe(
         // Linux XP2 RVA 0x2400dd0
-        [this](Id player, Id type, Id belief) {
+        [this](Simulation::Religion::Id player, Simulation::Religion::Id type, Simulation::Religion::Id belief) {
             OnBeliefAddedToReligion(player, type, belief);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x237f380
-State PlayerFoundedReligionWithBelief::Test() {
+GameEffects::RequirementState PlayerFoundedReligionWithBelief::Test() {
     const auto* player = Player(GetSubject());
-    if (!queries_.game || !player) return NotMet;
+    if (!queries_.game || !player) return GameEffects::RequirementState::NotMet;
     const auto* row = queries_.game->GetReligionCreatedByPlayer(player->id);
-    return row && std::ranges::find(row->beliefs, belief_) != row->beliefs.end() ? Met : NotMet;
+    return row && std::ranges::find(row->beliefs, belief_) != row->beliefs.end() ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237f440
-void PlayerFoundedReligionWithBelief::OnBeliefAddedToReligion(Id, Id, Id belief) {
+void PlayerFoundedReligionWithBelief::OnBeliefAddedToReligion(Simulation::Religion::Id, Simulation::Religion::Id, Simulation::Religion::Id belief) {
     if (belief == belief_) Invalidate();
 }
 
 // Linux XP2 RVA 0x237ef30
-bool PlayerFoundedOurReligion::OnInitialize(const Parameters&) {
+bool PlayerFoundedOurReligion::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.conversion.Subscribe(
         // Linux XP2 RVA 0x2400cf0
-        [this](const ReligionCity* city, Id previous, Id current) {
+        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
             OnCityChangesReligion(city, previous, current);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x237f060
-State PlayerFoundedOurReligion::Test() {
+GameEffects::RequirementState PlayerFoundedOurReligion::Test() {
     const auto* context = Player(GetContext());
     const auto* subject = Player(GetSubject());
-    if (!context || !subject || !queries_.game) return NotMet;
+    if (!context || !subject || !queries_.game) return GameEffects::RequirementState::NotMet;
     const auto type = subject->GetReligionTypeCreated(*queries_.game);
-    return type != none && context->GetReligionInMajorityOfCities(*queries_.game) == type
-        ? Met : NotMet;
+    return type != Simulation::Religion::none && context->GetReligionInMajorityOfCities(*queries_.game) == type
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237f100
-void PlayerFoundedOurReligion::OnCityChangesReligion(const ReligionCity* city, Id previous, Id current) {
+void PlayerFoundedOurReligion::OnCityChangesReligion(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
     const auto* context = Player(GetContext());
     const auto* subject = Player(GetSubject());
-    if (!context || !subject || !queries_.game || !owns(city, context->id)) return;
+    if (!context || !subject || !queries_.game || !Simulation::Requirements::owns(city, context->id)) return;
     const auto type = subject->GetReligionTypeCreated(*queries_.game);
     if (previous == type || current == type) Invalidate();
 }
 
 // Linux XP2 RVA 0x2387400
-bool PlayerMajorityReligionIsOwner::OnInitialize(const Parameters&) {
+bool PlayerMajorityReligionIsOwner::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.conversion.Subscribe(
         // Linux XP2 RVA 0x2404880
-        [this](const ReligionCity* city, Id previous, Id current) {
+        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
             OnCityChangedReligion(city, previous, current);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x2387530
-State PlayerMajorityReligionIsOwner::Test() {
+GameEffects::RequirementState PlayerMajorityReligionIsOwner::Test() {
     const auto members = queries_.team(GetContext());
-    if (members.empty() || !queries_.game) return NotMet;
+    if (members.empty() || !queries_.game) return GameEffects::RequirementState::NotMet;
     const auto* subject = Player(GetSubject());
-    if (!subject) return NotMet;
+    if (!subject) return GameEffects::RequirementState::NotMet;
     const auto type = subject->GetReligionInMajorityOfCities(*queries_.game);
-    const auto* row = type == none ? nullptr : queries_.game->GetReligion(type);
-    if (!row || row->founder == none) return NotMet;
-    return std::ranges::find(members, row->founder) != members.end() ? Met : NotMet;
+    const auto* row = type == Simulation::Religion::none ? nullptr : queries_.game->GetReligion(type);
+    if (!row || row->founder == Simulation::Religion::none) return GameEffects::RequirementState::NotMet;
+    return std::ranges::find(members, row->founder) != members.end() ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2387620
-void PlayerMajorityReligionIsOwner::OnCityChangedReligion(const ReligionCity* city, Id, Id) {
-    if (city && owns(city, queries_.player_id(GetSubject()))) Invalidate();
+void PlayerMajorityReligionIsOwner::OnCityChangedReligion(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
+    if (city && Simulation::Requirements::owns(city, queries_.player_id(GetSubject()))) Invalidate();
 }
 
 // Linux XP2 RVA 0x2388b70
-bool PlayerReligionReceived::OnInitialize(const Parameters&) {
+bool PlayerReligionReceived::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.conversion.Subscribe(
         // Linux XP2 RVA 0x2404ec0
-        [this](const ReligionCity* city, Id previous, Id current) {
+        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
             OnCityChangedReligion(city, previous, current);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x2388ca0
-State PlayerReligionReceived::Test() {
+GameEffects::RequirementState PlayerReligionReceived::Test() {
     const auto context = queries_.player_id(GetContext());
     const auto* subject = Player(GetSubject());
-    if (!context || !subject || !queries_.game) return NotMet;
+    if (!context || !subject || !queries_.game) return GameEffects::RequirementState::NotMet;
     const auto type = subject->GetReligionTypeCreated(*queries_.game);
-    if (type <= 0) return NotMet;
-    return received(*queries_.game, *context, type) ? Met : NotMet;
+    if (type <= 0) return GameEffects::RequirementState::NotMet;
+    return Simulation::Requirements::received(*queries_.game, *context, type) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2388db0
-void PlayerReligionReceived::OnCityChangedReligion(const ReligionCity* city, Id, Id) {
-    if (owns(city, queries_.player_id(GetContext()))) Invalidate();
+void PlayerReligionReceived::OnCityChangedReligion(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
+    if (Simulation::Requirements::owns(city, queries_.player_id(GetContext()))) Invalidate();
 }
 
 // Linux XP2 RVA 0x2388800
-bool PlayerReligionNotReceived::OnInitialize(const Parameters&) {
+bool PlayerReligionNotReceived::OnInitialize(const Simulation::Requirements::Parameters&) {
     Listen(queries_.signals.conversion.Subscribe(
         // Linux XP2 RVA 0x2404de0
-        [this](const ReligionCity* city, Id previous, Id current) {
+        [this](const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id previous, Simulation::Religion::Id current) {
             OnCityChangedReligion(city, previous, current);
         }));
     return true;
 }
 
 // Linux XP2 RVA 0x23889b0
-State PlayerReligionNotReceived::Test() {
+GameEffects::RequirementState PlayerReligionNotReceived::Test() {
     const auto context = queries_.player_id(GetContext());
     const auto* subject = Player(GetSubject());
-    if (!context || !subject || !queries_.game) return NotMet;
+    if (!context || !subject || !queries_.game) return GameEffects::RequirementState::NotMet;
     const auto type = subject->GetReligionTypeCreated(*queries_.game);
-    if (type <= 0) return NotMet;
+    if (type <= 0) return GameEffects::RequirementState::NotMet;
     const auto* row = queries_.game->GetReligion(type);
-    if (!row) return Met;
-    const auto age = Id(std::uint32_t(queries_.turn) - std::uint32_t(row->founded_turn));
-    if (age < delay_) return NotMet;
-    return received(*queries_.game, *context, type) ? NotMet : Met;
+    if (!row) return GameEffects::RequirementState::Met;
+    const auto age = Simulation::Religion::Id(std::uint32_t(queries_.turn) - std::uint32_t(row->founded_turn));
+    if (age < delay_) return GameEffects::RequirementState::NotMet;
+    return Simulation::Requirements::received(*queries_.game, *context, type) ? GameEffects::RequirementState::NotMet : GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x2388b00
-void PlayerReligionNotReceived::OnCityChangedReligion(const ReligionCity* city, Id, Id) {
-    if (owns(city, queries_.player_id(GetContext()))) Invalidate();
+void PlayerReligionNotReceived::OnCityChangedReligion(const Simulation::Requirements::ReligionCity* city, Simulation::Religion::Id, Simulation::Religion::Id) {
+    if (Simulation::Requirements::owns(city, queries_.player_id(GetContext()))) Invalidate();
 }
 
 // Linux XP2 RVA 0x2386c00
-State PlayerIsReligionFounder::Test() {
+GameEffects::RequirementState PlayerIsReligionFounder::Test() {
     const auto key = queries_.religion(GetContext());
     const auto* player = Player(GetSubject());
-    if (!key || !player || !queries_.game) return NeverMet;
-    if (player->IsReligionCreatedBy(key->type, key->founder, *queries_.game)) return AlwaysMet;
+    if (!key || !player || !queries_.game) return GameEffects::RequirementState::NeverMet;
+    if (player->IsReligionCreatedBy(key->type, key->founder, *queries_.game)) return GameEffects::RequirementState::AlwaysMet;
     return player->GetReligionInMajorityOfCities(*queries_.game) == key->type &&
-           player->GainsFounderBeliefOfMajorityReligion() ? AlwaysMet : NeverMet;
+           player->GainsFounderBeliefOfMajorityReligion() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2374b40
 const char* CityFollowsPantheon::GetTypeName() { return "REQUIREMENT_CITY_FOLLOWS_PANTHEON"; }
@@ -309,19 +309,11 @@ const char* CityFollowsPantheon::GetTypeName() { return "REQUIREMENT_CITY_FOLLOW
 // Linux XP2 RVA 0x2374b50
 void CityFollowsPantheon::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2374d70
 const char* CityFollowsReligion::GetTypeName() { return "REQUIREMENT_CITY_FOLLOWS_RELIGION"; }
 
 // Linux XP2 RVA 0x2374d80
 void CityFollowsReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2379c10
 const char* FoundedNoReligion::GetTypeName() { return "REQUIREMENT_FOUNDED_NO_RELIGION"; }
@@ -329,19 +321,11 @@ const char* FoundedNoReligion::GetTypeName() { return "REQUIREMENT_FOUNDED_NO_RE
 // Linux XP2 RVA 0x2379c20
 void FoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23baef0
 const char* PlayerFoundedNoReligion::GetTypeName() { return "REQUIREMENT_PLAYER_FOUNDED_NO_RELIGION"; }
 
 // Linux XP2 RVA 0x23baf00
 void PlayerFoundedNoReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x237ef10
 const char* PlayerFoundedOurReligion::GetTypeName() { return "REQUIREMENT_PLAYER_FOUNDED_OUR_RELIGION"; }
@@ -349,19 +333,11 @@ const char* PlayerFoundedOurReligion::GetTypeName() { return "REQUIREMENT_PLAYER
 // Linux XP2 RVA 0x237ef20
 void PlayerFoundedOurReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x237f1d0
 const char* PlayerFoundedReligionWithBelief::GetTypeName() { return "REQUIREMENT_PLAYER_FOUNDED_RELIGION_WITH_BELIEF"; }
 
 // Linux XP2 RVA 0x237f1e0
 void PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2384c80
 const char* PlayerHasPantheon::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_PANTHEON"; }
@@ -373,10 +349,6 @@ void PlayerHasPantheon::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.ContextInterface<GameEffects::IBeliefInterface>();
     info.SubjectInterface<GameEffects::IPlayerInterface>();
 }
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x2386be0
 const char* PlayerIsReligionFounder::GetTypeName() { return "REQUIREMENT_PLAYER_IS_RELIGION_FOUNDER"; }
@@ -399,19 +371,11 @@ void PlayerIsReligionFounder::Construct() {
     ::xp2::unimplemented(0x2530550);
 }
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x23873e0
 const char* PlayerMajorityReligionIsOwner::GetTypeName() { return "REQUIREMENT_PLAYER_MAJORITY_RELIGION_IS_OWNER"; }
 
 // Linux XP2 RVA 0x23873f0
 void PlayerMajorityReligionIsOwner::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::requirements
-
-namespace c6::requirements {
 
 // Linux XP2 RVA 0x23887e0
 const char* PlayerReligionNotReceived::GetTypeName() { return "REQUIREMENT_PLAYER_RELIGION_NOT_RECEIVED"; }
@@ -419,14 +383,10 @@ const char* PlayerReligionNotReceived::GetTypeName() { return "REQUIREMENT_PLAYE
 // Linux XP2 RVA 0x23887f0
 void PlayerReligionNotReceived::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
-
-namespace c6::requirements {
-
 // Linux XP2 RVA 0x2388b50
 const char* PlayerReligionReceived::GetTypeName() { return "REQUIREMENT_PLAYER_RELIGION_RECEIVED"; }
 
 // Linux XP2 RVA 0x2388b60
 void PlayerReligionReceived::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-} // namespace c6::requirements
+} // namespace GameEffects::Requirements

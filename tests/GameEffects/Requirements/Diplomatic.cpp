@@ -15,45 +15,45 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 
 void check(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }
 
 struct Fixture {
-    test::ConstructionFixture map;
-    diplomacy::DiplomaticRelations game{3};
-    diplomacy::PlayerDiplomacy states[3];
-    initialization::Player players[3];
+    Test::ConstructionFixture map;
+    GameCore::Game::DiplomaticRelations game{3};
+    GameCore::Player::Diplomacy states[3];
+    GameCore::Player::Instance players[3];
     PlayerView a{players[0]}, b{players[1]}, c{players[2]};
     const PlayerView* views[3]{&a, &b, &c};
     int turn = 20;
     int majors[3]{0, 1, 2};
     bool alive[3]{true, true, true};
     PlayerSignals signals;
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     PlayerQueries q{signals,
         [](const Object& o) -> std::optional<int> { if (o) return o->GetInstanceId(); return {}; },
         [this](int id) { return id >= 0 && id < 3 ? views[id] : nullptr; }};
     RelationQueries r{game, turn, majors, [this](int id) { return alive[id]; }};
-    deals::Treaties treaties{game, {}, {}, majors};
-    deals::Context context;
-    deals::Manager manager{context};
-    diplomacy::WarContext war{context};
-    diplomacy::ProposalEffects promises{war};
+    Deals::Treaties treaties{game, {}, {}, majors};
+    Deals::Context context;
+    GameCore::Diplomacy::Deal::Manager manager{context};
+    Diplomacy::WarContext war{context};
+    Diplomacy::ProposalEffects promises{war};
     TreatySignals trade{q, r, manager, promises};
-    congress::EmergencyStore emergencies;
+    Congress::EmergencyStore emergencies;
     CityEventSignals conversions{q, r, promises, emergencies, {}};
-    congress::Player owner;
-    stats::Stats counters{map.grants.State(0).treasury, owner};
+    GameCore::Player::Congress owner;
+    GameCore::Player::Stats counters{map.grants.State(0).treasury, owner};
     DiplomaticArguments args;
     std::vector<PlotCoord> camps;
     std::vector<KnownUnitType> units;
     DiplomaticConditions events{conversions, trade, map.cities, map.yields,
-        [this](int id) -> const stats::Stats& {
+        [this](int id) -> const GameCore::Player::Stats& {
             check(id == 0, "statistics observer");
             return counters;
         },
@@ -79,7 +79,7 @@ struct Fixture {
     }
 
     template<class T> void registration(std::string_view name) {
-        modifiers::RequirementSystem system;
+        GameEffects::RequirementSystem system;
         check(name == T::GetTypeName() && events.Register(system, 9, name), "leaf name");
         auto leaf = system.leaf_types.at(9).create();
         check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "registered leaf type");
@@ -88,11 +88,11 @@ struct Fixture {
 
 void registration() {
     Fixture f;
-    f.registration<PlayerCivilized>("REQUIREMENT_PLAYER_CIVILIZED");
-    f.registration<PlayerIsNotWarmonger>("REQUIREMENT_PLAYER_IS_NOT_WARMONGER");
-    f.registration<NearCultureBorder>("REQUIREMENT_NEAR_CULTURE_BORDER");
-    f.registration<PlayerIsSameReligion>("REQUIREMENT_PLAYER_IS_SAME_RELIGION");
-    f.registration<PlayerIsSharingInfo>("REQUIREMENT_PLAYER_IS_SHARING_INFO");
+    f.registration<GameEffects::Requirements::PlayerCivilized>("REQUIREMENT_PLAYER_CIVILIZED");
+    f.registration<GameEffects::Requirements::PlayerIsNotWarmonger>("REQUIREMENT_PLAYER_IS_NOT_WARMONGER");
+    f.registration<GameEffects::Requirements::NearCultureBorder>("REQUIREMENT_NEAR_CULTURE_BORDER");
+    f.registration<GameEffects::Requirements::PlayerIsSameReligion>("REQUIREMENT_PLAYER_IS_SAME_RELIGION");
+    f.registration<GameEffects::Requirements::PlayerIsSharingInfo>("REQUIREMENT_PLAYER_IS_SHARING_INFO");
     check(f.r.started.Empty() && f.trade.borders.Empty() && f.trade.embassy.Empty() &&
           f.trade.friendship.Empty() && f.trade.delegation.Empty() && f.conversions.converted.Empty() &&
           f.events.friendship_ended.Empty(), "release listeners");
@@ -100,7 +100,7 @@ void registration() {
 
 void camps() {
     Fixture f;
-    PlayerCivilized leaf(f.events);
+    GameEffects::Requirements::PlayerCivilized leaf(f.events);
     f.counters.history.observations.camps[1] = 3;
     f.args.cleared_camp_q8 = 2 * 256 + 255;
     f.args.threshold_q8 = 6 * 256;
@@ -108,7 +108,7 @@ void camps() {
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "strict score threshold");
     f.counters.history.observations.camps[1] = 4;
     f.r.started.Emit(&f.b);
-    check(!leaf.IsMet() && leaf.Test() == Met, "subject turn ignored");
+    check(!leaf.IsMet() && leaf.Test() == GameEffects::RequirementState::Met, "subject turn ignored");
     f.r.started.Emit(&f.a);
     check(leaf.IsMet(), "context turn retest");
     auto& cities = f.map.cities.players[1].cities;
@@ -123,34 +123,34 @@ void camps() {
     f.args.ignored_camp_q8 = 2 * 256;
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "one ignored camp at wrapped edge");
     add(1, {14, 2});
-    check(leaf.Test() == Met, "same camp counts per city and supersedes cleared score");
+    check(leaf.Test() == GameEffects::RequirementState::Met, "same camp counts per city and supersedes cleared score");
     f.params.subject = f.params.context;
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "ignore self");
 }
 
 void grievances() {
     Fixture f;
-    auto leaf = std::make_shared<PlayerIsNotWarmonger>(f.events);
+    auto leaf = std::make_shared<GameEffects::Requirements::PlayerIsNotWarmonger>(f.events);
     auto& pair = f.game.pairs[f.game.index(2,1)];
     pair.holder = 2;
     pair.grievance = 7;
     check(leaf->Initialize(f.params) && leaf->IsMet(), "unmet major");
     f.game.SetHasMet(0, 2, f.turn);
     f.r.started.Emit(&f.a);
-    check(leaf->IsMet() && leaf->Test() == NotMet, "context turn ignored");
+    check(leaf->IsMet() && leaf->Test() == GameEffects::RequirementState::NotMet, "context turn ignored");
     f.r.started.Emit(&f.b);
     check(!leaf->IsMet(), "subject turn refreshes known grievance");
     pair.holder = 1;
-    check(leaf->Test() == NotMet, "negative modifier also fails");
+    check(leaf->Test() == GameEffects::RequirementState::NotMet, "negative modifier also fails");
     f.alive[2] = false;
-    check(leaf->Test() == Met, "exclude dead majors");
+    check(leaf->Test() == GameEffects::RequirementState::Met, "exclude dead majors");
     leaf.reset();
     check(f.r.started.Empty(), "weak listener releases");
 }
 
 void borders() {
     Fixture f;
-    NearCultureBorder leaf(f.events);
+    GameEffects::Requirements::NearCultureBorder leaf(f.events);
     f.args.allowed_distance_q8 = 256;
     f.args.units_q8 = 2 * 256 + 201;
     f.args.lookback_q8 = 10 * 256;
@@ -174,21 +174,21 @@ void borders() {
     f.r.started.Emit(&f.b);
     check(leaf.IsMet() && promise.broken, "four domestic units and one foreign, strict lookback");
     f.states[0].AddIncursionData(1, 0x626c7a34, 11);
-    check(leaf.Test() == NeverMet, "recent liberator");
+    check(leaf.Test() == GameEffects::RequirementState::NeverMet, "recent liberator");
     f.params.subject = f.params.context;
-    check(leaf.Initialize(f.params) && leaf.Test() == NeverMet, "same player");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NeverMet, "same player");
     f.params.subject.reset();
-    check(leaf.Initialize(f.params) && leaf.Test() == NotMet, "missing subject");
+    check(leaf.Initialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet, "missing subject");
 }
 
 void religion_match() {
     Fixture f;
-    PlayerIsSameReligion leaf(f.events);
+    GameEffects::Requirements::PlayerIsSameReligion leaf(f.events);
     check(leaf.Initialize(f.params) && !leaf.IsMet(), "two absent religions");
     auto& game = f.map.religions;
     game.religions.Edit().push_back({3, 1, {1, 1}});
     f.map.city.faith.majority = 3;
-    religion::CityReligion* cities[]{&f.map.city.faith};
+    GameCore::City::Religion* cities[]{&f.map.city.faith};
     game.ever_alive_cities = cities;
     f.conversions.converted.Emit(f.a, f.c, f.map.city.key);
     check(!leaf.IsMet() && leaf.ArePlayersFollowingSameReligion(0, 1), "only recipient matters");
@@ -201,7 +201,7 @@ void religion_match() {
 
 void exchanges() {
     Fixture f;
-    PlayerIsSharingInfo well(f.events), poorly(f.events);
+    GameEffects::Requirements::PlayerIsSharingInfo well(f.events), poorly(f.events);
     check(well.Initialize(f.params), "default sharing");
     f.args.sharing_well = false;
     check(poorly.Initialize(f.params) && poorly.IsMet(), "no sharing");
@@ -238,12 +238,12 @@ void exchanges() {
 
 void test_constructors() {
     Fixture f;
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlayerCivilized(f.events));
-    CheckFreshRequirement(PlayerIsNotWarmonger(f.events));
-    CheckFreshRequirement(NearCultureBorder(f.events));
-    CheckFreshRequirement(PlayerIsSameReligion(f.events));
-    CheckFreshRequirement(PlayerIsSharingInfo(f.events));
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlayerCivilized(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsNotWarmonger(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::NearCultureBorder(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSameReligion(f.events));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSharingInfo(f.events));
 }
 
 } // namespace

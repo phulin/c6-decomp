@@ -12,7 +12,7 @@ public:
     // XP2 declaration 0x286d170
     virtual ~CInstance();
 private:
-    ::c6::FAutoVariable<bool, GameCore::City::CInstance> m_bDelayedDeath;  // 0x200
+    ::FAutoVariable<bool, GameCore::City::CInstance> m_bDelayedDeath;  // 0x200
 };
 
 } // namespace GameCore::City

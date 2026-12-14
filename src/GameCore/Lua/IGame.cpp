@@ -21,11 +21,11 @@
 namespace GameCore::Lua {
 namespace {
 // The live bindings resolve the initializer that owns the turn and RNG references.
-struct LiveGameMethods : MethodWrapper<IGame, c6::initialization::Initializer> {
+struct LiveGameMethods : MethodWrapper<IGame, Simulation::Initialization::Initializer> {
     using MethodWrapper::BasicLuaMethod;
 };
 
-c6::victory::VictoryManager& liveVictory(lua_State* L) {
+GameCore::Game::VictoryManager& liveVictory(lua_State* L) {
     auto* manager = IGame::GetInstance(L, 1)->GetVictoryManager();
     if (!manager) luaL_error(L, "Victory manager is not bound.");
     return *manager;
@@ -34,7 +34,7 @@ c6::victory::VictoryManager& liveVictory(lua_State* L) {
 int gameRuleType(lua_State* L, int index = 1) {
     switch (lua_type(L, index)) {
     case 3: return static_cast<int>(lua_tointeger(L, index));
-    case 4: return static_cast<int>(c6::initialization::MakeHash(lua_tolstring(L, index, nullptr)));
+    case 4: return static_cast<int>(GameCore::Utilities::MakeHash(lua_tolstring(L, index, nullptr)));
     default: return luaL_error(L, "Invalid argument type.  Expected number or string.");
     }
 }
@@ -47,7 +47,7 @@ void IGame::Register(lua_State* L) {
 }
 
 // Linux XP2 RVA 0x2cb2790
-c6::initialization::Initializer* IGame::GetInstance(lua_State* L, int) {
+Simulation::Initialization::Initializer* IGame::GetInstance(lua_State* L, int) {
     return &ScriptMapBindings::Get(L).map.world.game;
 }
 
@@ -98,7 +98,7 @@ void IGame::RegisterMembers(lua_State* L) {
 // Linux XP2 RVA 0x2cb2b20
 int32_t IGame::lGetComponentID(lua_State* L) {
     GetInstance(L, 1);
-    ::Lua::Details::Push(L, c6::Game::GetComponentID());
+    ::Lua::Details::Push(L, GameCore::Game::Instance::GetComponentID());
     return 1;
 }
 
@@ -106,7 +106,7 @@ int32_t IGame::lGetComponentID(lua_State* L) {
 int32_t IGame::lGetTradeManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    ITradeManager::Push(L, game->components ? c6::components::TradeComponent::Edit(*game->components) : nullptr);
+    ITradeManager::Push(L, game->components ? Simulation::Components::TradeComponent::Edit(*game->components) : nullptr);
     return 1;
 }
 
@@ -114,7 +114,7 @@ int32_t IGame::lGetTradeManager(lua_State* L) {
 int32_t IGame::lGetGreatPeople(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    auto* component = game->components ? c6::components::GreatPeopleComponent::Edit(*game->components) : nullptr;
+    auto* component = game->components ? Simulation::Components::GreatPeopleComponent::Edit(*game->components) : nullptr;
     IGameGreatPeople::Push(L, component);
     return 1;
 }
@@ -123,7 +123,7 @@ int32_t IGame::lGetGreatPeople(lua_State* L) {
 int32_t IGame::lGetQuestsManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    IQuestsManager::Push(L, game->components ? c6::components::QuestsComponent::Edit(*game->components) : nullptr);
+    IQuestsManager::Push(L, game->components ? Simulation::Components::QuestsComponent::Edit(*game->components) : nullptr);
     return 1;
 }
 
@@ -131,7 +131,7 @@ int32_t IGame::lGetQuestsManager(lua_State* L) {
 int32_t IGame::lGetBarbarianManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    IBarbarianTribes::Push(L, game->components ? c6::BarbarianManager::Edit(*game->components) : nullptr);
+    IBarbarianTribes::Push(L, game->components ? GameCore::Barbarian::Manager::Edit(*game->components) : nullptr);
     return 1;
 }
 
@@ -139,7 +139,7 @@ int32_t IGame::lGetBarbarianManager(lua_State* L) {
 int32_t IGame::lGetFalloutManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    auto* component = game->components ? c6::world::Fallout::Edit(*game->components) : nullptr;
+    auto* component = game->components ? GameCore::Game::Fallout::Manager::Edit(*game->components) : nullptr;
     IGameFalloutManager::Push(L, component);
     return 1;
 }
@@ -148,7 +148,7 @@ int32_t IGame::lGetFalloutManager(lua_State* L) {
 int32_t IGame::lGetHeroesManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    IGameHeroesManager::Push(L, game->components ? c6::components::HeroesComponent::Edit(*game->components) : nullptr);
+    IGameHeroesManager::Push(L, game->components ? Simulation::Components::HeroesComponent::Edit(*game->components) : nullptr);
     return 1;
 }
 
@@ -164,7 +164,7 @@ int32_t IGame::lGetRandNum(lua_State* L) {
 
 // Linux XP2 RVA 0x2cb2ce0
 int32_t IGame::lGetPhaseName(lua_State* L) {
-    const auto* name = c6::Game::GetCurrentTurnPhaseName(GetInstance(L, 1)->processor);
+    const auto* name = GameCore::Game::Instance::GetCurrentTurnPhaseName(GetInstance(L, 1)->processor);
     if (!name) return 0;
     lua_pushstring(L, name);
     return 1;
@@ -174,7 +174,7 @@ int32_t IGame::lGetPhaseName(lua_State* L) {
 int32_t IGame::lGetReligion(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    auto* component = game->components ? c6::religion::GameReligionComponent::Edit(*game->components) : nullptr;
+    auto* component = game->components ? Simulation::Religion::GameReligionComponent::Edit(*game->components) : nullptr;
     IGameReligion::Push(L, component ? &component->game : nullptr);
     return 1;
 }
@@ -216,7 +216,7 @@ int32_t IGame::lGetDefeatRequirements(lua_State* L) {
     const int owner = static_cast<int>(luaL_checkinteger(L, 1));
     const int type = gameRuleType(L, 2);
     const auto set = liveVictory(L).GetDefeatRequirements(type, owner);
-    const auto* instance = dynamic_cast<const c6::requirements::SimpleRequirementSet*>(set.get());
+    const auto* instance = dynamic_cast<const GameEffects::RequirementSets::SimpleRequirementSet*>(set.get());
     lua_pushinteger(L, instance ? instance->GetInstanceId() : -1);
     return 1;
 }
@@ -226,7 +226,7 @@ int32_t IGame::lGetVictoryRequirements(lua_State* L) {
     const int owner = static_cast<int>(luaL_checkinteger(L, 1));
     const int type = gameRuleType(L, 2);
     const auto set = liveVictory(L).GetVictoryRequirements(type, owner);
-    const auto* instance = dynamic_cast<const c6::requirements::SimpleRequirementSet*>(set.get());
+    const auto* instance = dynamic_cast<const GameEffects::RequirementSets::SimpleRequirementSet*>(set.get());
     lua_pushinteger(L, instance ? instance->GetInstanceId() : -1);
     return 1;
 }
@@ -666,78 +666,78 @@ IGame::IGame() = default;
 
 // Linux XP2 RVA 0x2cb3cc0
 int32_t IGame::lGetCurrentGameTurn(lua_State* L) {
-    return LiveGameMethods::BasicLuaMethod(L, &c6::initialization::Initializer::GetCurrentGameTurn);
+    return LiveGameMethods::BasicLuaMethod(L, &Simulation::Initialization::Initializer::GetCurrentGameTurn);
 }
 
 // Linux XP2 RVA 0x2cb3cd0
 int32_t IGame::lSetCurrentGameTurn(lua_State* L) {
-    return LiveGameMethods::BasicLuaMethod(L, &c6::initialization::Initializer::SetCurrentGameTurn);
+    return LiveGameMethods::BasicLuaMethod(L, &Simulation::Initialization::Initializer::SetCurrentGameTurn);
 }
 
 // Linux XP2 RVA 0x2cb3ce0
 int32_t IGame::lGetLocalPlayer(lua_State* L) {
-    return LiveGameMethods::BasicLuaMethod(L, &c6::initialization::Initializer::GetLocalPlayer);
+    return LiveGameMethods::BasicLuaMethod(L, &Simulation::Initialization::Initializer::GetLocalPlayer);
 }
 
 // Linux XP2 RVA 0x2cb3cf0
 int32_t IGame::lGetLocalObserver(lua_State* L) {
-    return LiveGameMethods::BasicLuaMethod(L, &c6::initialization::Initializer::GetLocalObserver);
+    return LiveGameMethods::BasicLuaMethod(L, &Simulation::Initialization::Initializer::GetLocalObserver);
 }
 
 // Linux XP2 RVA 0x2cb3d00
 int32_t IGame::lObserverCanSeePlayer(lua_State* L) {
-    return LiveGameMethods::BasicLuaMethod(L, &c6::initialization::Initializer::ObserverCanSeePlayer);
+    return LiveGameMethods::BasicLuaMethod(L, &Simulation::Initialization::Initializer::ObserverCanSeePlayer);
 }
 
 // Linux XP2 RVA 0x2cb3d10
 int32_t IGame::lGetRandomSeed(lua_State* L) {
-    return LiveGameMethods::BasicLuaMethod(L, &c6::initialization::Initializer::GetRandomSeed);
+    return LiveGameMethods::BasicLuaMethod(L, &Simulation::Initialization::Initializer::GetRandomSeed);
 }
 
 // Linux XP2 RVA 0x2cb3d20
 int32_t IGame::lSetRandomSeed(lua_State* L) {
-    return LiveGameMethods::BasicLuaMethod(L, &c6::initialization::Initializer::SetRandomSeed);
+    return LiveGameMethods::BasicLuaMethod(L, &Simulation::Initialization::Initializer::SetRandomSeed);
 }
 
 // Linux XP2 RVA 0x2cb3d30
 int32_t IGame::lIsAllowStrategicCommands(lua_State* L) {
     const auto& processor = GetInstance(L, 1)->processor;
-    Args::pushValue(L, c6::Game::IsAllowStrategicCommands(processor, Args::toValue<int>(L, GetStartingArgIndex())));
+    Args::pushValue(L, GameCore::Game::Instance::IsAllowStrategicCommands(processor, Args::toValue<int>(L, GetStartingArgIndex())));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb3d40
 int32_t IGame::lIsAllowTacticalCommands(lua_State* L) {
     const auto& processor = GetInstance(L, 1)->processor;
-    Args::pushValue(L, c6::Game::IsAllowTacticalCommands(processor, Args::toValue<int>(L, GetStartingArgIndex())));
+    Args::pushValue(L, GameCore::Game::Instance::IsAllowTacticalCommands(processor, Args::toValue<int>(L, GetStartingArgIndex())));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb3d50
 int32_t IGame::lGetCurrentTurnPhase(lua_State* L) {
     const auto& processor = GetInstance(L, 1)->processor;
-    Args::pushValue(L, c6::Game::GetCurrentTurnPhase(processor));
+    Args::pushValue(L, GameCore::Game::Instance::GetCurrentTurnPhase(processor));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb3d60
 int32_t IGame::lGetCurrentTurnPhaseName(lua_State* L) {
     const auto& processor = GetInstance(L, 1)->processor;
-    Args::pushValue(L, c6::Game::GetCurrentTurnPhaseName(processor));
+    Args::pushValue(L, GameCore::Game::Instance::GetCurrentTurnPhaseName(processor));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb3d70
 int32_t IGame::lGetCurrentTurnSegment(lua_State* L) {
     const auto& processor = GetInstance(L, 1)->processor;
-    Args::pushValue(L, c6::Game::GetCurrentTurnSegment(processor));
+    Args::pushValue(L, GameCore::Game::Instance::GetCurrentTurnSegment(processor));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb3d80
 int32_t IGame::lGetCurrentTurnSegmentName(lua_State* L) {
     const auto& processor = GetInstance(L, 1)->processor;
-    Args::pushValue(L, c6::Game::GetCurrentTurnSegmentName(processor));
+    Args::pushValue(L, GameCore::Game::Instance::GetCurrentTurnSegmentName(processor));
     return 1;
 }
 

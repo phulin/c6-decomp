@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitCommand.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
@@ -12,7 +12,7 @@ void UnitCommand::SetCategoryInUI(const char* categoryInUI) {
 // Linux XP2 RVA 0x221c950
 void UnitCommand::SetCommandType(const char* commandType) {
     m_CommandType = commandType ? commandType : "";
-    m_CommandTypeHash = commandType ? c6::initialization::MakeHash(commandType) : 0;
+    m_CommandTypeHash = commandType ? GameCore::Utilities::MakeHash(commandType) : 0;
 }
 
 // Linux XP2 RVA 0x221c990

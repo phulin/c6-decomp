@@ -18,20 +18,20 @@
 #include <utility>
 
 namespace {
-using namespace c6;
-using namespace c6::map;
-namespace init = c6::initialization;
-namespace py = c6::plot_yield;
+using namespace Simulation;
+using namespace Simulation::Map;
+namespace init = Simulation::Initialization;
+namespace py = Simulation::PlotYield;
 
 template<class Faith>
-struct MapFixture : init::Effects, Faith, religion::Effects, combat::HealthEffects,
-                    movement::Reporter {
-    void Kill(combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
-    void DamageChanged(const combat::MeleeUnit&, Id, Id, Id) override {}
-    bool HealOperationAtFront(const combat::MeleeUnit&) override { return false; }
-    void ClearOperations(combat::MeleeUnit&) override {}
-    void UnitHealed(const combat::MeleeUnit&, Id, Id) override {}
-    void Send(movement::Event) override {}
+struct MapFixture : init::Effects, Faith, Simulation::Religion::Effects, Combat::HealthEffects,
+                    Simulation::Movement::Reporter {
+    void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::runtime_error("unexpected death"); }
+    void DamageChanged(const Combat::MeleeUnit&, Id, Id, Id) override {}
+    bool HealOperationAtFront(const Combat::MeleeUnit&) override { return false; }
+    void ClearOperations(Combat::MeleeUnit&) override {}
+    void UnitHealed(const Combat::MeleeUnit&, Id, Id) override {}
+    void Send(Simulation::Movement::Event) override {}
     void Run(init::Step step, Id, Id) override {
         if (step == init::Step::map_init_data)
             game.parameters.emplace(6, 3, 120, -150, false, false, 97);
@@ -49,42 +49,42 @@ struct MapFixture : init::Effects, Faith, religion::Effects, combat::HealthEffec
     void ReportError(init::Error, Hash) override { throw std::runtime_error("setup"); }
     bool CanTrain(Hash, Id) override { return false; }
     bool CanConstruct(Hash, Id) override { return false; }
-    Id PurchaseCost(Hash, religion::FaithItem, Id, Id) override { return 0; }
-    void NotifyPurchase(Id, religion::FaithItem, Id) override {}
-    void Notify(Id, religion::FaithNotice) override {}
+    Id PurchaseCost(Hash, Simulation::Religion::FaithItem, Id, Id) override { return 0; }
+    void NotifyPurchase(Id, Simulation::Religion::FaithItem, Id) override {}
+    void Notify(Id, Simulation::Religion::FaithNotice) override {}
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
-    void Report(Id, religion::FaithReport) override {}
+    void Report(Id, Simulation::Religion::FaithReport) override {}
     void GiveFreeTokenToPlayer(Id, Id) override {}
-    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
-    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void CityChangedReligion(GameCore::City::Religion&, Id, Id) override {}
+    void ReportReligion(const GameCore::City::Religion&, Id) override {}
     void PlayerSignal(Id, Id, Id) override {}
-    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
-    void ReportFollowers(const religion::CityReligion&) override {}
+    void SetHasCityConvertedBy(Id, Id, const GameCore::City::Religion&) override {}
+    void ReportFollowers(const GameCore::City::Religion&) override {}
     bool ReligiousAlliance(Id, Id) const override { return false; }
-    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+    Id TradePressure(const GameCore::City::Religion&, const GameCore::City::Religion&, Id, bool) const override {
         return 0;
     }
-    init::Configuration config;
-    Processor processor;
-    Random gameplay{true}, map_rng;
-    Map map;
+    GameCore::Configuration::Game::Instance config;
+    GameCore::Phase::Processor processor;
+    GameCore::Random gameplay{true}, map_rng;
+    GameCore::Map::IInstance map;
     init::Initializer game{config, processor, gameplay, map_rng, *this, &map};
-    research::GameTechs techs;
-    civics::GameCulture culture;
-    policies::Rules policies;
-    world::Religion faith;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+    Policies::Rules policies;
+    World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
-    religion::GameReligion religions{map, *this};
-    found_city::World cities{grants, religions};
-    py::Definitions defs{{0, 1, 2, 3, 4, 5}};
-    py::Rules yields{map, defs};
-    builder::World build{cities, yields};
-    wonders::World land{build};
-    visibility::Manager sight{game};
-    harvest::World harvest{build, sight};
-    terrain::Builder terrain{harvest, land};
-    Instance world{map, terrain};
+    GameCore::Game::Religion religions{map, *this};
+    GameCore::City::Placement cities{grants, religions};
+    GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
+    GameCore::Map::Improvement::Yields yields{map, defs};
+    GameCore::Map::Improvement::Builder build{cities, yields};
+    Wonders::World land{build};
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Harvest::World harvest{build, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance world{map, terrain};
 
     MapFixture(Id width = 5, Id height = 4, bool wrap = false) : map(width, height, wrap, false) {
         game.map_instance = &world;
@@ -103,6 +103,6 @@ struct MapFixture : init::Effects, Faith, religion::Effects, combat::HealthEffec
     }
 };
 
-using Fixture = MapFixture<religion::FaithEffects>;
+using Fixture = MapFixture<Simulation::Religion::FaithEffects>;
 
 } // namespace

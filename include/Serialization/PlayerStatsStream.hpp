@@ -4,17 +4,17 @@
 #include "GameCore/Player/Stats.hpp"
 #include "Serialization/YieldArrayStream.hpp"
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 struct PlayerStatsStream {
-    using Id = stats::Int;
-    using Hash = stats::Hash;
-    using Step = stats::DiplomaticStep;
+    using Id = Stats::Int;
+    using Hash = Stats::Hash;
+    using Step = Stats::DiplomaticStep;
 
-    stats::Stats& state;
-    city_operations::Types<ProductionKind::unit> units;
-    city_operations::Types<ProductionKind::project> projects;
-    message_stream::YieldArrayStream yield_array;
+    GameCore::Player::Stats& state;
+    CityOperations::Types<ProductionKind::unit> units;
+    CityOperations::Types<ProductionKind::project> projects;
+    MessageStream::YieldArrayStream yield_array;
 
     // Each callback handles one complete Localization::String in step order.
     std::function<void(std::ostream&, const Step&)> write_label{};
@@ -44,4 +44,4 @@ struct PlayerStatsStream {
     std::istream& ReadStats(std::istream&) const;
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

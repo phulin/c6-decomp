@@ -6,22 +6,22 @@
 
 #include <string>
 
-namespace c6::great_people { class GreatPeoplePoints; }
+namespace GameCore::Player { class GreatPeoplePoints; }
 
-namespace c6::research_effects {
+namespace Simulation::ResearchEffects {
 
-using modifiers::Id;
-using modifiers::Object;
+using Modifiers::Id;
+using Modifiers::Object;
 
 struct Player {
-    const research::GameTechs& technologies;
-    const civics::GameCulture& civics;
-    research::PlayerTechs& techs;
-    civics::PlayerCulture& culture;
-    const research::ResearchEffects& effects;
-    Random& gameplay;
+    const GameCore::Game::Techs& technologies;
+    const GameCore::Game::Culture& civics;
+    GameCore::Player::Techs& techs;
+    GameCore::Player::Culture& culture;
+    const Research::ResearchEffects& effects;
+    GameCore::Random& gameplay;
     Id era = -1;
-    civics::CultureTurn turn{};
+    Simulation::Civics::CultureTurn turn{};
 };
 
 // The player interface is queried again on each call. Null denotes a missing player.
@@ -30,19 +30,23 @@ using Resolve = std::function<Player*(const Object&)>;
 // The caller supplies argument processor outputs, including resolved definition indexes.
 struct Arguments {
     Id amount_q8 = 0;
-    Id tech_type = research::no_tech;
+    Id tech_type = Research::no_tech;
     Id start_era_type = -1, end_era_type = -1;
     bool grant_tech_if_boosted = false;
     bool apply_immediately = false;
 };
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2436d10
 struct GrantBoostWithGreatPerson {
-    Id person_class = -1;
+    Simulation::ResearchEffects::Id person_class = -1;
     bool tech_boost = true, other_players = true;
-    bool Initialize(Id type = -1, bool technology = true, bool others = true);
-    bool Apply(great_people::GreatPeoplePoints&) const;
-    bool Remove(great_people::GreatPeoplePoints&) const;
+    bool Initialize(Simulation::ResearchEffects::Id type = -1, bool technology = true, bool others = true);
+    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
+    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
 
 public:
     static const char * GetTypeName();
@@ -53,15 +57,15 @@ public:
 
 // Linux XP2 RVA 0x2431790 0x24317b0
 struct AdjustCivicBoost {
-    Object owner{};
-    Id amount = 0;
-    bool Initialize(const Object&, const Arguments&);
-    void AttachModifier(Id) const;
-    void DetachModifier(Id) const;
-    void BeforeUpdate(Id) const;
-    void AfterUpdate(Id) const;
-    bool Apply(const Resolve&) const;
-    bool Remove(const Resolve&) const;
+    Simulation::ResearchEffects::Object owner{};
+    Simulation::ResearchEffects::Id amount = 0;
+    bool Initialize(const Simulation::ResearchEffects::Object&, const Simulation::ResearchEffects::Arguments&);
+    void AttachModifier(Simulation::ResearchEffects::Id) const;
+    void DetachModifier(Simulation::ResearchEffects::Id) const;
+    void BeforeUpdate(Simulation::ResearchEffects::Id) const;
+    void AfterUpdate(Simulation::ResearchEffects::Id) const;
+    bool Apply(const Simulation::ResearchEffects::Resolve&) const;
+    bool Remove(const Simulation::ResearchEffects::Resolve&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -77,15 +81,15 @@ public:
 
 // Linux XP2 RVA 0x2432a30 0x2432a50
 struct AdjustTechnologyBoost {
-    Object owner{};
-    Id amount = 0;
-    bool Initialize(const Object&, const Arguments&);
-    void AttachModifier(Id) const;
-    void DetachModifier(Id) const;
-    void BeforeUpdate(Id) const;
-    void AfterUpdate(Id) const;
-    bool Apply(const Resolve&) const;
-    bool Remove(const Resolve&) const;
+    Simulation::ResearchEffects::Object owner{};
+    Simulation::ResearchEffects::Id amount = 0;
+    bool Initialize(const Simulation::ResearchEffects::Object&, const Simulation::ResearchEffects::Arguments&);
+    void AttachModifier(Simulation::ResearchEffects::Id) const;
+    void DetachModifier(Simulation::ResearchEffects::Id) const;
+    void BeforeUpdate(Simulation::ResearchEffects::Id) const;
+    void AfterUpdate(Simulation::ResearchEffects::Id) const;
+    bool Apply(const Simulation::ResearchEffects::Resolve&) const;
+    bool Remove(const Simulation::ResearchEffects::Resolve&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -101,10 +105,10 @@ public:
 
 // Linux XP2 RVA 0x2431ce0
 struct AdjustFreeCivicBoostWonderEra {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::ResearchEffects::Id amount = 0;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -116,10 +120,10 @@ public:
 
 // Linux XP2 RVA 0x2431d20
 struct AdjustFreeTechBoostWonderEra {
-    Id amount = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::ResearchEffects::Id amount = 0;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -131,9 +135,9 @@ public:
 
 // Linux XP2 RVA 0x24346b0
 struct GrantPlayerRandomCivic {
-    Id count = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player*) const;
+    Simulation::ResearchEffects::Id count = 0;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player*) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -145,9 +149,9 @@ public:
 
 // Linux XP2 RVA 0x24346d0
 struct GrantPlayerRandomTechnology {
-    Id count = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player*) const;
+    Simulation::ResearchEffects::Id count = 0;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player*) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -159,16 +163,16 @@ public:
 
 // Linux XP2 RVA 0x24eb240
 struct GrantPlayerSpecificTechBoostGreatPerson {
-    Object owner{};
-    Id tech = research::no_tech;
+    Simulation::ResearchEffects::Object owner{};
+    Simulation::ResearchEffects::Id tech = Simulation::Research::no_tech;
     bool grant_tech_if_boosted = false;
-    bool Initialize(const Object&, const Arguments&);
-    void AttachModifier(Id) const;
-    void DetachModifier(Id) const;
-    void BeforeUpdate(Id) const;
-    void AfterUpdate(Id) const;
-    bool Apply(const Resolve&) const;
-    bool Remove(const Resolve&) const;
+    bool Initialize(const Simulation::ResearchEffects::Object&, const Simulation::ResearchEffects::Arguments&);
+    void AttachModifier(Simulation::ResearchEffects::Id) const;
+    void DetachModifier(Simulation::ResearchEffects::Id) const;
+    void BeforeUpdate(Simulation::ResearchEffects::Id) const;
+    void AfterUpdate(Simulation::ResearchEffects::Id) const;
+    bool Apply(const Simulation::ResearchEffects::Resolve&) const;
+    bool Remove(const Simulation::ResearchEffects::Resolve&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -184,10 +188,10 @@ public:
 
 // Linux XP2 RVA 0x2434710
 struct GrantPlayerSpecificTechnology {
-    Id tech = research::no_tech;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::ResearchEffects::Id tech = Simulation::Research::no_tech;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -199,10 +203,10 @@ public:
 
 // Linux XP2 RVA 0x2434370
 struct GrantAllTechnologyBoostByEra {
-    Id first = -1, last = -1;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::ResearchEffects::Id first = -1, last = -1;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -214,10 +218,10 @@ public:
 
 // Linux XP2 RVA 0x24347e0
 struct GrantRandomCivicBoostByEra {
-    Id first = -1, last = -1, count = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::ResearchEffects::Id first = -1, last = -1, count = 0;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -229,10 +233,10 @@ public:
 
 // Linux XP2 RVA 0x2434820
 struct GrantRandomTechnologyBoostByEra {
-    Id first = -1, last = -1, count = 0;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    Simulation::ResearchEffects::Id first = -1, last = -1, count = 0;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
     [[nodiscard]] bool SupportsRemove() const;
 
 public:
@@ -244,11 +248,11 @@ public:
 
 // Linux XP2 RVA 0x2434800
 struct GrantRandomCivicBoostsOnNewEra {
-    Id count = 0;
+    Simulation::ResearchEffects::Id count = 0;
     bool immediate = false;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -259,11 +263,11 @@ public:
 
 // Linux XP2 RVA 0x2434840
 struct GrantRandomTechnologyBoostsOnNewEra {
-    Id count = 0;
+    Simulation::ResearchEffects::Id count = 0;
     bool immediate = false;
-    bool Initialize(const Arguments&);
-    bool Apply(Player&) const;
-    bool Remove(Player&) const;
+    bool Initialize(const Simulation::ResearchEffects::Arguments&);
+    bool Apply(Simulation::ResearchEffects::Player&) const;
+    bool Remove(Simulation::ResearchEffects::Player&) const;
 
 public:
     static const char * GetTypeName();
@@ -272,9 +276,13 @@ public:
     static void Construct();
 };
 
+} // namespace GameEffects::Effects
+
+namespace Simulation::ResearchEffects {
+
 // Local adapters for DynamicModifier. Only the owner effects retain the original context.
 template<class T>
-modifiers::Effect BindOwner(T effect, Resolve resolve) {
+Modifiers::Effect BindOwner(T effect, Resolve resolve) {
     auto instance = std::make_shared<T>(std::move(effect));
     return {
         [instance](Id id) { instance->AttachModifier(id); },
@@ -287,8 +295,8 @@ modifiers::Effect BindOwner(T effect, Resolve resolve) {
 }
 
 template<class T>
-modifiers::Effect BindSubject(T effect, Resolve resolve) {
-    modifiers::Effect result;
+Modifiers::Effect BindSubject(T effect, Resolve resolve) {
+    Modifiers::Effect result;
     result.apply = [effect, resolve](const Object& subject, Id) {
         auto* player = resolve(subject);
         if constexpr (requires { effect.Apply(player); }) return effect.Apply(player);
@@ -304,4 +312,4 @@ modifiers::Effect BindSubject(T effect, Resolve resolve) {
     return result;
 }
 
-} // namespace c6::research_effects
+} // namespace Simulation::ResearchEffects

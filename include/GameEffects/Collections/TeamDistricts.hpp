@@ -4,15 +4,15 @@
 
 namespace GameEffects::Collections {
 
-class TeamDistricts final : public c6::modifiers::collections::RosterCollection {
+class TeamDistricts final : public Simulation::Modifiers::Collections::RosterCollection {
 public:
-    explicit TeamDistricts(c6::modifiers::collections::Roster&);
+    explicit TeamDistricts(Simulation::Modifiers::Collections::Roster&);
     TeamDistricts(const TeamDistricts&) = delete;
     TeamDistricts& operator=(const TeamDistricts&) = delete;
     ~TeamDistricts() override;
     static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo&);
-    bool GetItems(c6::modifiers::Objects&) override;
+    bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
 
 private:

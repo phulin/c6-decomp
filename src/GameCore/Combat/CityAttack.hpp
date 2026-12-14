@@ -3,17 +3,15 @@
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 
-namespace c6::city_combat {
-using ranged_operations::Actor;
-using ranged_operations::Hash;
-using ranged_operations::Id;
-using ranged_operations::Results;
-using ranged_operations::Type;
-using ranged_operations::Unit;
-using ranged_operations::World;
+namespace Simulation::CityCombat {
+using RangedOperations::Actor;
+using RangedOperations::Hash;
+using RangedOperations::Id;
+using RangedOperations::Type;
+using RangedOperations::Unit;
 
 struct ExperienceMember {
-    const village::Experience& xp;
+    const Village::Experience& xp;
     const Unit& movement;
     bool barbarian, free_cities;
 };
@@ -21,17 +19,17 @@ struct ExperienceMember {
 Id CalculateExperienceEarned(bool attacking, const ExperienceMember* attacker, const ExperienceMember* defender,
                              Type type, Hash versus, bool kill, bool free_district);
 
-void AdjustRetreats(const city_range_attack::Manager&, city_range_attack::Results&);
-void AdjustRetreats(const World&, Results&);
+void AdjustRetreats(const CityRangeAttack::Manager&, CityRangeAttack::Results&);
+void AdjustRetreats(const GameCore::Combat::Manager&, GameCore::Combat::Results&);
 
 struct Side {
     Id owner = -1;
     bool major = false;
-    const combat::MeleeUnit* unit = nullptr;
+    const Combat::MeleeUnit* unit = nullptr;
 };
-using WearinessLookup = std::function<city_range_attack::Weariness(Id, Id)>;
-void ApplyWarWeariness(const WearinessLookup&, Id era_points, const movement::Placement&, PlotCoord,
+using WearinessLookup = std::function<CityRangeAttack::Weariness(Id, Id)>;
+void ApplyWarWeariness(const WearinessLookup&, Id era_points, const GameCore::Rules::Players::Shared::Instance&, PlotCoord,
                        Type type, Hash versus, bool special, Side attacker, Side defender,
                        const std::function<bool(Id)>& is_major);
 
-} // namespace c6::city_combat
+} // namespace Simulation::CityCombat

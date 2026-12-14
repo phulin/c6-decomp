@@ -3,9 +3,9 @@
 
 namespace GameCore::Unit::Operations::XP2 {
 
-namespace ops = c6::skip_turn;
-using c6::builder::Hash;
-using c6::builder::Id;
+namespace ops = Simulation::SkipTurn;
+using Simulation::Builder::Hash;
+using Simulation::Builder::Id;
 
 // Linux XP2 RVA 0x2dc7c00
 Id Repair::GetOperationType(const ops::Context& context) {
@@ -13,19 +13,19 @@ Id Repair::GetOperationType(const ops::Context& context) {
 }
 
 // Linux XP2 RVA 0x2dc7c30
-Repair::Repair(World& world) : c6::unit_pillage::Repair(world) {}
+Repair::Repair(World& world) : GameCore::Unit::Operations::Repair(world) {}
 
 // Linux XP2 RVA 0x2dc7ed0
 Hash Repair::GetOperationHash() { return 0x08ca367f; }
 
 // Local operation manager adapter without a result map.
-bool Repair::CanStart(const Manager& manager, const ops::Operation&, std::optional<c6::PlotCoord> coord,
+bool Repair::CanStart(const Manager& manager, const ops::Operation&, std::optional<Simulation::PlotCoord> coord,
                       bool visible_only) const {
     return CanStart(manager, coord, visible_only, nullptr);
 }
 
 // Linux XP2 RVA 0x2dc7c60
-bool Repair::CanStart(const Manager& manager, std::optional<c6::PlotCoord> coord, bool visible_only,
+bool Repair::CanStart(const Manager& manager, std::optional<Simulation::PlotCoord> coord, bool visible_only,
                       Preview* preview) const {
     const auto* p = world.Resolve(coord);
     if (!world.Repairable(manager, p, true)) return false;
@@ -43,7 +43,7 @@ std::unique_ptr<Repair> Repair::Create(World& world) {
 }
 
 // Linux XP2 RVA 0x2dc7b60
-bool Repair::Register(c6::unit_operations::Registry& registry, World& world) {
+bool Repair::Register(Simulation::UnitOperations::Registry& registry, World& world) {
     return registry.Register(Create(world));
 }
 

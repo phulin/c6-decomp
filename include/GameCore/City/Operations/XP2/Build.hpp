@@ -10,9 +10,9 @@ public:
     static std::unique_ptr<Build> Create();
     Build();
     ~Build() override;
-    virtual bool CanStart(const c6::CityBuildOperation&, const c6::CityBuildQueue&, const c6::BuildRequest&,
-                          bool, c6::ProductionDiagnostics*) const;
-    virtual bool Start(const c6::CityBuildOperation&, c6::CityBuildQueue&, const c6::BuildRequest&) const;
+    virtual bool CanStart(const Simulation::CityBuildOperation&, const GameCore::City::BuildQueue&, const Simulation::BuildRequest&,
+                          bool, Simulation::ProductionDiagnostics*) const;
+    virtual bool Start(const Simulation::CityBuildOperation&, GameCore::City::BuildQueue&, const Simulation::BuildRequest&) const;
 };
 
 namespace XP2 {
@@ -21,9 +21,9 @@ public:
     static std::unique_ptr<Build> Create();
     Build();
     ~Build() override;
-    bool CanStart(const c6::CityBuildOperation&, const c6::CityBuildQueue&, const c6::BuildRequest&,
-                  bool, c6::ProductionDiagnostics*) const override;
-    bool Start(const c6::CityBuildOperation&, c6::CityBuildQueue&, const c6::BuildRequest&) const override;
+    bool CanStart(const Simulation::CityBuildOperation&, const GameCore::City::BuildQueue&, const Simulation::BuildRequest&,
+                  bool, Simulation::ProductionDiagnostics*) const override;
+    bool Start(const Simulation::CityBuildOperation&, GameCore::City::BuildQueue&, const Simulation::BuildRequest&) const override;
 };
 } // namespace XP2
 

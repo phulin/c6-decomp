@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace c6::initialization {
+namespace Simulation::Initialization {
 
 // Recycled IDs keep the slot in the low half. Active entries are linked
 // by slot even when a recently reused slot has a higher creation serial.
@@ -25,4 +25,4 @@ struct ComponentSlots {
     void ReserveSlot(std::size_t count, std::uint32_t id);
 };
 
-} // namespace c6::initialization
+} // namespace Simulation::Initialization

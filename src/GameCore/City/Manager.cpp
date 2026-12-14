@@ -4,13 +4,12 @@
 
 namespace GameCore::City {
 namespace {
-::c6::NotificationTarget component(const ::c6::FAutoArchiveHeader& header) {
+GameCore::Player::ComponentID component(const ::FAutoArchiveHeader& header) {
     const auto bits = header.GetID();
     return {static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
             static_cast<std::uint32_t>(bits >> 32)};
 }
 } // namespace
-
 
 // XP2 pending 0x28ba220
 unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
@@ -118,7 +117,7 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
 }
 
 // Linux XP2 RVA 0x28bc470
-::c6::FAutoArchive* Manager::CreateCity(const ::c6::PlayerCitiesStream& stream, const ::c6::FAutoArchiveHeader& header, std::istream& data) {
+::FAutoArchive* Manager::CreateCity(const ::Simulation::PlayerCitiesStream& stream, const ::FAutoArchiveHeader& header, std::istream& data) {
     /* XP2 assembly
     0x28bc470: push   r15
     0x28bc472: push   r14
@@ -173,7 +172,7 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
 }
 
 // Linux XP2 RVA 0x28bc500
-bool Manager::DestroyCity(::c6::city_transfer::World& world, const ::c6::FAutoArchiveHeader& header) {
+bool Manager::DestroyCity(::Simulation::CityTransfer::World& world, const ::FAutoArchiveHeader& header) {
     const auto key = component(header);
     if (!key.IsValid()) return false;
     auto* city = world.Find({key.GetPlayer(), key.GetID()});
@@ -183,7 +182,7 @@ bool Manager::DestroyCity(::c6::city_transfer::World& world, const ::c6::FAutoAr
 }
 
 // XP2 pending 0x28bc600
-::c6::FAutoArchive * Manager::CreateDistrict(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+::FAutoArchive * Manager::CreateDistrict(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x28bc600: push   r15
     0x28bc602: push   r14
@@ -231,7 +230,7 @@ bool Manager::DestroyCity(::c6::city_transfer::World& world, const ::c6::FAutoAr
 }
 
 // XP2 pending 0x28bc690
-bool Manager::DestroyDistrict(::c6::FAutoArchiveHeader & destroyArchive) {
+bool Manager::DestroyDistrict(::FAutoArchiveHeader & destroyArchive) {
     /* XP2 assembly
     0x28bc690: push   r14
     0x28bc692: push   rbx

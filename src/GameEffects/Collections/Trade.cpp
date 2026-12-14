@@ -1,9 +1,9 @@
 #include "GameEffects/Collections/Trade.hpp"
 
-namespace c6::modifiers::collections {
+namespace Simulation::Modifiers::Collections {
 
 // Linux XP2 RVA 0x23ddb50
-Object TradeRoster::MakeObject(const trade::Route& route) const {
+Object TradeRoster::MakeObject(const GameCore::Trade::Route& route) const {
     return active(route);
 }
 
@@ -17,6 +17,10 @@ Object TradeRoster::MakePotentialTradeRouteObject(WorkerCityID from, WorkerCityI
     return potential(from, to);
 }
 
+}
+
+namespace GameEffects::Collections {
+
 // Linux XP2 RVA 0x239a320
 std::string_view AllianceTradeRoutes::GetTypeName() { return "COLLECTION_ALLIANCE_TRADEROUTES"; }
 
@@ -25,16 +29,16 @@ bool AllianceTradeRoutes::OnInitialize() {
     Disconnect();
     handles_[0] = routes_.started.Subscribe(
         // Linux XP2 RVA 0x240b5a0
-        [this](WorkerCityID from, WorkerCityID to) { OnTradeRouteAdded(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnTradeRouteAdded(from, to); });
     handles_[1] = routes_.preview.Subscribe(
         // Linux XP2 RVA 0x240b680
-        [this](WorkerCityID from, WorkerCityID to) { OnPotentialTradeRouteAdded(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnPotentialTradeRouteAdded(from, to); });
     handles_[2] = routes_.ended.Subscribe(
         // Linux XP2 RVA 0x240b7a0
-        [this](WorkerCityID from, WorkerCityID to) { OnTradeRouteRemoved(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnTradeRouteRemoved(from, to); });
     handles_[3] = routes_.finalized.Subscribe(
         // Linux XP2 RVA 0x240b8c0
-        [this](WorkerCityID from, WorkerCityID to) { OnPotentialTradeRouteRemoved(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnPotentialTradeRouteRemoved(from, to); });
     handles_[4] = routes_.cleared.Subscribe(
         // Linux XP2 RVA 0x240b9a0
         [this] { Invalidate(); });
@@ -42,24 +46,24 @@ bool AllianceTradeRoutes::OnInitialize() {
 }
 
 // Linux XP2 RVA 0x239a620
-bool AllianceTradeRoutes::GetItems(Objects& out) {
+bool AllianceTradeRoutes::GetItems(Simulation::Modifiers::Objects& out) {
     const auto& game = routes_.game;
     const auto [a, b] = Allies();
     if (!a || !a->alive || !b || !b->alive) return true;
     out.reserve(game.CountOutgoingRoutes(a->id) + game.CountOutgoingRoutes(b->id) + game.CountTempRoutes());
     for (const auto* city : a->cities) {
-        trade::CityTrade{city->key}.IterateOutgoingRoutes(&game,
+        GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
             // Linux XP2 RVA 0x240ba80
-            [&](const trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
+            [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
     }
     for (const auto* city : b->cities) {
-        trade::CityTrade{city->key}.IterateOutgoingRoutes(&game,
+        GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
             // Linux XP2 RVA 0x240bbb0
-            [&](const trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
+            [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
     }
     game.IterateTempRoutes(
         // Linux XP2 RVA 0x240bce0
-        [&](const trade::Route& route) {
+        [&](const GameCore::Trade::Route& route) {
             const auto from = route.GetOriginCity();
             if (from.owner == a->id || from.owner == b->id)
                 out.push_back(routes_.MakePotentialTradeRouteObject(from, route.GetDestinationCity()));
@@ -68,28 +72,28 @@ bool AllianceTradeRoutes::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x239a930
-void AllianceTradeRoutes::OnTradeRouteAdded(WorkerCityID from, WorkerCityID to) {
+void AllianceTradeRoutes::OnTradeRouteAdded(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         AddItem(routes_.MakeTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239a9e0
-void AllianceTradeRoutes::OnTradeRouteRemoved(WorkerCityID from, WorkerCityID to) {
+void AllianceTradeRoutes::OnTradeRouteRemoved(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         RemoveItem(routes_.MakeTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239aa80
-void AllianceTradeRoutes::OnPotentialTradeRouteAdded(WorkerCityID from, WorkerCityID to) {
+void AllianceTradeRoutes::OnPotentialTradeRouteAdded(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         AddItem(routes_.MakePotentialTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239ab30
-void AllianceTradeRoutes::OnPotentialTradeRouteRemoved(WorkerCityID from, WorkerCityID to) {
+void AllianceTradeRoutes::OnPotentialTradeRouteRemoved(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto pair = groups_.AllianceFor(GetOwner());
     if (pair && pair->Contains(from.owner))
         RemoveItem(routes_.MakePotentialTradeRouteObject(from, to));
@@ -103,16 +107,16 @@ bool EmergencyTradeRoutes::OnInitialize() {
     Disconnect();
     handles_[0] = routes_.started.Subscribe(
         // Linux XP2 RVA 0x240cbf0
-        [this](WorkerCityID from, WorkerCityID to) { OnTradeRouteAdded(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnTradeRouteAdded(from, to); });
     handles_[1] = routes_.preview.Subscribe(
         // Linux XP2 RVA 0x240ccd0
-        [this](WorkerCityID from, WorkerCityID to) { OnPotentialTradeRouteAdded(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnPotentialTradeRouteAdded(from, to); });
     handles_[2] = routes_.ended.Subscribe(
         // Linux XP2 RVA 0x240cdf0
-        [this](WorkerCityID from, WorkerCityID to) { OnTradeRouteRemoved(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnTradeRouteRemoved(from, to); });
     handles_[3] = routes_.finalized.Subscribe(
         // Linux XP2 RVA 0x240cf10
-        [this](WorkerCityID from, WorkerCityID to) { OnPotentialTradeRouteRemoved(from, to); });
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) { OnPotentialTradeRouteRemoved(from, to); });
     handles_[4] = routes_.cleared.Subscribe(
         // Linux XP2 RVA 0x240cff0
         [this] { Invalidate(); });
@@ -120,7 +124,7 @@ bool EmergencyTradeRoutes::OnInitialize() {
 }
 
 // Linux XP2 RVA 0x239d3a0
-bool EmergencyTradeRoutes::GetItems(Objects& out) {
+bool EmergencyTradeRoutes::GetItems(Simulation::Modifiers::Objects& out) {
     const auto& game = routes_.game;
     const auto* event = EditEvent();
     if (!event || event->target == -1) return true;
@@ -131,23 +135,23 @@ bool EmergencyTradeRoutes::GetItems(Objects& out) {
     out.reserve(count + game.CountTempRoutes());
     if (target) {
         for (const auto* city : target->cities) {
-            trade::CityTrade{city->key}.IterateOutgoingRoutes(&game,
+            GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
                 // Linux XP2 RVA 0x240d0d0
-                [&](const trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
+                [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
         }
     }
     for (auto id : event->members) {
         const auto* player = data_.player(id);
         if (!player) continue;
         for (const auto* city : player->cities) {
-            trade::CityTrade{city->key}.IterateOutgoingRoutes(&game,
+            GameCore::City::Trade{city->key}.IterateOutgoingRoutes(&game,
                 // Linux XP2 RVA 0x240d200
-                [&](const trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
+                [&](const GameCore::Trade::Route& route) { out.push_back(routes_.MakeObject(route)); });
         }
     }
     game.IterateTempRoutes(
         // Linux XP2 RVA 0x240d330
-        [&](const trade::Route& route) {
+        [&](const GameCore::Trade::Route& route) {
             const auto from = route.GetOriginCity();
             if (event->ContainsPlayerID(from.owner))
                 out.push_back(routes_.MakePotentialTradeRouteObject(from, route.GetDestinationCity()));
@@ -156,50 +160,54 @@ bool EmergencyTradeRoutes::GetItems(Objects& out) {
 }
 
 // Linux XP2 RVA 0x239d700
-void EmergencyTradeRoutes::OnTradeRouteAdded(WorkerCityID from, WorkerCityID to) {
+void EmergencyTradeRoutes::OnTradeRouteAdded(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto* event = Event();
     if (event && (event->ContainsPlayerID(from.owner) || event->ContainsPlayerID(to.owner)))
         AddItem(routes_.MakeTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239d7d0
-void EmergencyTradeRoutes::OnTradeRouteRemoved(WorkerCityID from, WorkerCityID to) {
+void EmergencyTradeRoutes::OnTradeRouteRemoved(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto* event = Event();
     if (event && (event->ContainsPlayerID(from.owner) || event->ContainsPlayerID(to.owner)))
         RemoveItem(routes_.MakeTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239d8a0
-void EmergencyTradeRoutes::OnPotentialTradeRouteAdded(WorkerCityID from, WorkerCityID to) {
+void EmergencyTradeRoutes::OnPotentialTradeRouteAdded(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto* event = Event();
     if (event && (event->ContainsPlayerID(from.owner) || event->ContainsPlayerID(to.owner)))
         AddItem(routes_.MakePotentialTradeRouteObject(from, to));
 }
 
 // Linux XP2 RVA 0x239d970
-void EmergencyTradeRoutes::OnPotentialTradeRouteRemoved(WorkerCityID from, WorkerCityID to) {
+void EmergencyTradeRoutes::OnPotentialTradeRouteRemoved(Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
     const auto* event = Event();
     if (event && (event->ContainsPlayerID(from.owner) || event->ContainsPlayerID(to.owner)))
         RemoveItem(routes_.MakePotentialTradeRouteObject(from, to));
 }
 
+} // namespace GameEffects::Collections
+
+namespace Simulation::Modifiers::Collections {
+
 std::optional<CollectionFactory> TradeRoster::Factory(std::uint32_t type, std::string_view name) {
-    if (name != AllianceTradeRoutes::GetTypeName() && name != EmergencyTradeRoutes::GetTypeName()) return {};
-    const bool alliance = name == AllianceTradeRoutes::GetTypeName();
+    if (name != GameEffects::Collections::AllianceTradeRoutes::GetTypeName() && name != GameEffects::Collections::EmergencyTradeRoutes::GetTypeName()) return {};
+    const bool alliance = name == GameEffects::Collections::AllianceTradeRoutes::GetTypeName();
     return CollectionFactory{type, [this, alliance](const Object& owner) {
-        std::shared_ptr<SimpleCollection> result;
-        if (alliance) result = std::make_shared<AllianceTradeRoutes>(*this);
-        else result = std::make_shared<EmergencyTradeRoutes>(*this);
+        std::shared_ptr<GameEffects::Collections::SimpleCollection> result;
+        if (alliance) result = std::make_shared<GameEffects::Collections::AllianceTradeRoutes>(*this);
+        else result = std::make_shared<GameEffects::Collections::EmergencyTradeRoutes>(*this);
         return result->Initialize(owner) ? result : nullptr;
     }};
 }
 
-} // namespace c6::modifiers::collections
+} // namespace Simulation::Modifiers::Collections
 
-namespace c6::modifiers::collections {
+namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x25642e0
-AllianceTradeRoutes::AllianceTradeRoutes(TradeRoster& roster) : DiplomaticCollection(roster.groups), routes_(roster) {}
+AllianceTradeRoutes::AllianceTradeRoutes(Simulation::Modifiers::Collections::TradeRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster.groups), routes_(roster) {}
 
 // Linux XP2 RVA 0x239a210
 // Linux XP2 RVA 0x239a300
@@ -207,10 +215,6 @@ AllianceTradeRoutes::~AllianceTradeRoutes() = default;
 
 // Linux XP2 RVA 0x239a330
 void AllianceTradeRoutes::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-} // namespace c6::modifiers::collections
-
-namespace c6::modifiers::collections {
 
 // XP2 pending 0x239cf90
 // XP2 pending 0x239d080
@@ -353,4 +357,4 @@ void EmergencyTradeRoutes::Construct() {
     ::xp2::unimplemented(0x2569e60);
 }
 
-} // namespace c6::modifiers::collections
+} // namespace GameEffects::Collections

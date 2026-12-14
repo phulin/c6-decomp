@@ -11,7 +11,7 @@ class ReligionInCity1 {
 public:
     GameCore::ReligionTypes m_eReligion;  // 0x0
     int m_iFollowers;  // 0x4
-    c6::FixedPointT<8> m_xPressure;  // 0x8
+    FixedPointT<8> m_xPressure;  // 0x8
 };
 
 } // namespace GameCore::CityReligion::Reflection

@@ -14,15 +14,18 @@
 #include <string>
 #include <vector>
 
-namespace c6 { struct ProjectProduction; struct ProductionDiagnostics; }
-namespace c6::found_city { struct Record; }
-namespace c6::builder { struct World; struct Parameters; }
-namespace c6::city_transfer { struct World; }
-namespace c6::initialization { struct Player; struct StartingUnit; }
-namespace c6::research { struct Technology; }
-namespace c6::trade { struct Manager; }
+namespace Simulation::Monopolies { struct Archive; }
+namespace Simulation { struct ProjectProduction; struct ProductionDiagnostics; }
+namespace GameCore::City { struct Instance; }
+namespace GameCore::Map::Improvement { struct Builder; }
+namespace GameCore { struct ImprovementInitializationParameters; }
+namespace Simulation::CityTransfer { struct World; }
+namespace GameCore::Player { struct Instance; }
+namespace GameCore::Unit { struct Instance; }
+namespace GameCore::Definition { struct Technology; }
+namespace GameCore::Trade { struct Manager; }
 
-namespace c6::monopolies {
+namespace Simulation::Monopolies {
 
 using Int = std::int32_t;
 using Hash = std::uint32_t;
@@ -33,8 +36,12 @@ struct Parameters {
     Int base_gold = 5, medium_gold = 10, maximum_gold = 25, foreign_trade_gold = 5;
 };
 
+}
+
+namespace GameCore::Game::Economic {
+
 struct ResourceMonopolySummary {
-    Int player, count;
+    Simulation::Monopolies::Int player, count;
     ResourceMonopolySummary();
 
 public:
@@ -43,11 +50,11 @@ public:
     AutoVariableString toString() const;
 };
 
-struct Business {
-    Int player, resource;
+struct PlayerIndustry {
+    Simulation::Monopolies::Int player, resource;
     bool deactivated = false;
-    Business();
-    Business(Int owner, Int type, bool inactive = false)
+    PlayerIndustry();
+    PlayerIndustry(Simulation::Monopolies::Int owner, Simulation::Monopolies::Int type, bool inactive = false)
         : player(owner), resource(type), deactivated(inactive) {}
 
 public:
@@ -56,10 +63,10 @@ public:
     AutoVariableString toString() const;
 };
 
-struct PlayerCorporation : Business {
-    PlotCoord location = PlotCoord::Default();
+struct PlayerCorporation : PlayerIndustry {
+    Simulation::PlotCoord location = Simulation::PlotCoord::Default();
     std::string name{};
-    using Business::Business;
+    using PlayerIndustry::PlayerIndustry;
     PlayerCorporation();
     PlayerCorporation(const PlayerCorporation&);
     PlayerCorporation& operator=(const PlayerCorporation&) = default;
@@ -78,120 +85,128 @@ public:
     GameCore::Game::Economic::PlayerCorporation & Assign(const GameCore::Game::Economic::PlayerCorporation &);
 };
 
-[[nodiscard]] bool IsResourceExtractableAt(const builder::World&, Int player, const Map::Plot*);
-[[nodiscard]] bool HasRouteTo(const trade::Manager&, Int player, Int other);
+} // namespace GameCore::Game::Economic
+
+namespace Simulation::Monopolies {
+
+[[nodiscard]] bool IsResourceExtractableAt(const GameCore::Map::Improvement::Builder&, Int player, const GameCore::Map::IInstance::Plot*);
+[[nodiscard]] bool HasRouteTo(const GameCore::Trade::Manager&, Int player, Int other);
 
 enum class Signal {
     constructed, pillaged, repaired, destroyed, destroyed_by_unit,
     technology_researched, city_transferred, tile_resource_visibility_changed
 };
 
-struct Manager final : components::Component {
+}
+
+namespace GameCore::Game::Economic {
+
+struct Manager final : Simulation::Components::Component {
     Manager();
     ~Manager() override;
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
     std::uint64_t archive_id;
-    static const Manager* Get(const components::Game&);
-    static Manager* Edit(components::Game&);
-    static void RegisterComponent(components::Game&, const char*, components::Factory);
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
     static std::unique_ptr<Manager> CreateComponent();
     // The builder and city transfer managers must share the same founding world.
-    builder::World* world = nullptr;
-    city_transfer::World* cities = nullptr;
-    const trade::Manager* trade = nullptr;
-    Parameters parameters{};
-    std::function<bool(Hash)> capability{};
-    std::function<Int(Int, Hash)> allowance{};
+    GameCore::Map::Improvement::Builder* world = nullptr;
+    Simulation::CityTransfer::World* cities = nullptr;
+    const GameCore::Trade::Manager* trade = nullptr;
+    Simulation::Monopolies::Parameters parameters{};
+    std::function<bool(Simulation::Monopolies::Hash)> capability{};
+    std::function<Simulation::Monopolies::Int(Simulation::Monopolies::Int, Simulation::Monopolies::Hash)> allowance{};
     // Synchronous. A loss without a successor also uses the gained signal in XP2.
-    std::function<void(Int, Int)> gained{}, lost{};
+    std::function<void(Simulation::Monopolies::Int, Simulation::Monopolies::Int)> gained{}, lost{};
 
     // Populated from the map's cached counts during restoration.
-    std::vector<Int> map_resources{};
-    std::vector<Business> industries{};
+    std::vector<Simulation::Monopolies::Int> map_resources{};
+    std::vector<PlayerIndustry> industries{};
     std::vector<PlayerCorporation> corporations{};
-    std::function<void(Hash event, PlotCoord, Int player, Int resource, Int count)> corporation_report{};
-    std::function<void(Hash event, PlotCoord, Int player, Int resource)> rename_report{};
-    std::function<void(Hash notice, Int player, Int resource, PlotCoord)> business_notice{};
+    std::function<void(Simulation::Monopolies::Hash event, Simulation::PlotCoord, Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource, Simulation::Monopolies::Int count)> corporation_report{};
+    std::function<void(Simulation::Monopolies::Hash event, Simulation::PlotCoord, Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource)> rename_report{};
+    std::function<void(Simulation::Monopolies::Hash notice, Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource, Simulation::PlotCoord)> business_notice{};
 
     using Release = std::function<void()>;
-    std::function<Release(Signal, Manager&)> subscribe{};
+    std::function<Release(Simulation::Monopolies::Signal, Manager&)> subscribe{};
     // GreatWork_ImprovementType resource hashes keyed by Great Work collection index.
-    std::map<Int, Hash> product_resources{};
-    Int corporation_improvement = -1;
-    std::function<void(found_city::Record&, Int type)> work_added{};
-    std::function<void(Hash event, Int player, const found_city::Record&, Int building, Int work)> report{};
-    std::function<void(Hash notice, const found_city::Record&, Int building, Int type)> notify{};
+    std::map<Simulation::Monopolies::Int, Simulation::Monopolies::Hash> product_resources{};
+    Simulation::Monopolies::Int corporation_improvement = -1;
+    std::function<void(GameCore::City::Instance&, Simulation::Monopolies::Int type)> work_added{};
+    std::function<void(Simulation::Monopolies::Hash event, Simulation::Monopolies::Int player, const GameCore::City::Instance&, Simulation::Monopolies::Int building, Simulation::Monopolies::Int work)> report{};
+    std::function<void(Simulation::Monopolies::Hash notice, const GameCore::City::Instance&, Simulation::Monopolies::Int building, Simulation::Monopolies::Int type)> notify{};
 
     void Initialize() override;
     void SubscribeToSignals();
     void UnsubscribeFromSignals();
     void Uninitialize() override;
-    bool InitializeVisualState(Int sequence);
-    bool RestoreVisualState(Int sequence);
-    void GetPlayerIndustries(std::vector<Business>&) const;
+    bool InitializeVisualState(Simulation::Monopolies::Int sequence);
+    bool RestoreVisualState(Simulation::Monopolies::Int sequence);
+    void GetPlayerIndustries(std::vector<PlayerIndustry>&) const;
     void GetPlayerCorporations(std::vector<PlayerCorporation>&) const;
-    [[nodiscard]] bool CityHasImprovementType(const found_city::Record*, Int type) const;
-    static bool IndustryTechMatches(const research::Technology&, Hash);
-    static bool CorporationTechMatches(const research::Technology&, Hash);
-    void BindBusinessRules(Int industry_required, Int corporation_required);
-    [[nodiscard]] std::string GetCorporationName(Int player, Int resource) const;
-    void SetCorporationName(Int player, Int resource, std::string name);
-    [[nodiscard]] bool CityHasResourceCorporation(const found_city::Record*, Int resource,
-                                                  bool final_check, ProductionDiagnostics*) const;
-    [[nodiscard]] bool CanCreateNewProduct(Int player, Int resource) const;
-    [[nodiscard]] bool HasAvailableBuildingForProduct(Int player) const;
-    bool GrantRandomProduct(Int player, found_city::Record*, Int resource);
-    void BindProducts(found_city::Record&, ProjectProduction&) const;
+    [[nodiscard]] bool CityHasImprovementType(const GameCore::City::Instance*, Simulation::Monopolies::Int type) const;
+    static bool IndustryTechMatches(const GameCore::Definition::Technology&, Simulation::Monopolies::Hash);
+    static bool CorporationTechMatches(const GameCore::Definition::Technology&, Simulation::Monopolies::Hash);
+    void BindBusinessRules(Simulation::Monopolies::Int industry_required, Simulation::Monopolies::Int corporation_required);
+    [[nodiscard]] std::string GetCorporationName(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource) const;
+    void SetCorporationName(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource, std::string name);
+    [[nodiscard]] bool CityHasResourceCorporation(const GameCore::City::Instance*, Simulation::Monopolies::Int resource,
+                                                  bool final_check, Simulation::ProductionDiagnostics*) const;
+    [[nodiscard]] bool CanCreateNewProduct(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] bool HasAvailableBuildingForProduct(Simulation::Monopolies::Int player) const;
+    bool GrantRandomProduct(Simulation::Monopolies::Int player, GameCore::City::Instance*, Simulation::Monopolies::Int resource);
+    void BindProducts(GameCore::City::Instance&, Simulation::ProjectProduction&) const;
     void Reset();
     [[nodiscard]] bool IsActive() const;
-    [[nodiscard]] bool IsAllowedToUse(Int player) const;
+    [[nodiscard]] bool IsAllowedToUse(Simulation::Monopolies::Int player) const;
     void RecalculateValues();
     void CalculatePlayerControlledResources();
     void CalculateResourceMonopolies();
-    void OnResourceVisibilityChanged(const initialization::Player*, Int resource);
-    [[nodiscard]] Int GetNumControlledResources(Int player, Int resource) const;
-    [[nodiscard]] Int GetNumResourceType(Int resource) const;
-    [[nodiscard]] bool HasResourceMonopoly(Int player) const;
-    [[nodiscard]] bool HasResourceMonopolyOf(Int player, Int resource) const;
-    [[nodiscard]] bool IsResourceMonopoly(Int resource) const;
-    [[nodiscard]] Int GetResourceMonopolyPlayer(Int resource) const;
-    void GetMapResources(std::vector<Int>& result) const;
+    void OnResourceVisibilityChanged(const GameCore::Player::Instance*, Simulation::Monopolies::Int resource);
+    [[nodiscard]] Simulation::Monopolies::Int GetNumControlledResources(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] Simulation::Monopolies::Int GetNumResourceType(Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] bool HasResourceMonopoly(Simulation::Monopolies::Int player) const;
+    [[nodiscard]] bool HasResourceMonopolyOf(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] bool IsResourceMonopoly(Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] Simulation::Monopolies::Int GetResourceMonopolyPlayer(Simulation::Monopolies::Int resource) const;
+    void GetMapResources(std::vector<Simulation::Monopolies::Int>& result) const;
     void GetResourceMonopolies(std::vector<ResourceMonopolySummary>& result) const;
-    void GetPlayerControlledResources(std::vector<std::vector<Int>>& result) const;
+    void GetPlayerControlledResources(std::vector<std::vector<Simulation::Monopolies::Int>>& result) const;
 
-    void OnImprovementConstructed(const Map::Plot*, const builder::Parameters&);
-    void OnTechResearched(const initialization::Player*, Int tech);
-    void OnImprovementPillaged(const Map::Plot*, Int type);
-    void OnImprovementRepaired(const Map::Plot*, Int type);
-    void OnImprovementDestroyed(const Map::Plot*, Int previous_owner, Int type, bool pillaged);
-    void OnImprovementDestroyedByUnit(Int type, const initialization::StartingUnit*);
-    void OnPlotAnnexed(Int player, const Map::Plot*);
-    void OnCityTransferred(const found_city::Record*, Int player);
-    void EstablishIndustry(Int player, PlotCoord location);
-    void FoundCorporation(Int player, PlotCoord location);
-    void DeactivateIndustry(Int player, PlotCoord location);
-    void DeactivateCorporation(Int player, PlotCoord location);
-    void ReactivateIndustry(Int player, PlotCoord location);
-    void ReactivateCorporation(Int player, PlotCoord location);
-    void RemoveIndustry(Int player, PlotCoord location);
-    void RemoveCorporation(Int player, PlotCoord location);
-    [[nodiscard]] bool HasIndustry(Int player) const;
-    [[nodiscard]] bool HasIndustryOf(Int player, Int resource) const;
-    [[nodiscard]] bool HasCorporation(Int player) const;
-    [[nodiscard]] bool HasCorporationOf(Int player, Int resource) const;
-    [[nodiscard]] Int GetCorporationPlayer(Int resource) const;
-    [[nodiscard]] Int GetNumIndustries(Int player, bool) const;
-    [[nodiscard]] Int GetNumCorporations(Int player, bool) const;
-    [[nodiscard]] Int GetGoldFromMonopolies(Int player) const;
-    [[nodiscard]] Int GetTourismFromMonopolies(Int player) const;
+    void OnImprovementConstructed(const GameCore::Map::IInstance::Plot*, const GameCore::ImprovementInitializationParameters&);
+    void OnTechResearched(const GameCore::Player::Instance*, Simulation::Monopolies::Int tech);
+    void OnImprovementPillaged(const GameCore::Map::IInstance::Plot*, Simulation::Monopolies::Int type);
+    void OnImprovementRepaired(const GameCore::Map::IInstance::Plot*, Simulation::Monopolies::Int type);
+    void OnImprovementDestroyed(const GameCore::Map::IInstance::Plot*, Simulation::Monopolies::Int previous_owner, Simulation::Monopolies::Int type, bool pillaged);
+    void OnImprovementDestroyedByUnit(Simulation::Monopolies::Int type, const GameCore::Unit::Instance*);
+    void OnPlotAnnexed(Simulation::Monopolies::Int player, const GameCore::Map::IInstance::Plot*);
+    void OnCityTransferred(const GameCore::City::Instance*, Simulation::Monopolies::Int player);
+    void EstablishIndustry(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    void FoundCorporation(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    void DeactivateIndustry(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    void DeactivateCorporation(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    void ReactivateIndustry(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    void ReactivateCorporation(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    void RemoveIndustry(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    void RemoveCorporation(Simulation::Monopolies::Int player, Simulation::PlotCoord location);
+    [[nodiscard]] bool HasIndustry(Simulation::Monopolies::Int player) const;
+    [[nodiscard]] bool HasIndustryOf(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] bool HasCorporation(Simulation::Monopolies::Int player) const;
+    [[nodiscard]] bool HasCorporationOf(Simulation::Monopolies::Int player, Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] Simulation::Monopolies::Int GetCorporationPlayer(Simulation::Monopolies::Int resource) const;
+    [[nodiscard]] Simulation::Monopolies::Int GetNumIndustries(Simulation::Monopolies::Int player, bool) const;
+    [[nodiscard]] Simulation::Monopolies::Int GetNumCorporations(Simulation::Monopolies::Int player, bool) const;
+    [[nodiscard]] Simulation::Monopolies::Int GetGoldFromMonopolies(Simulation::Monopolies::Int player) const;
+    [[nodiscard]] Simulation::Monopolies::Int GetTourismFromMonopolies(Simulation::Monopolies::Int player) const;
 
 private:
-    friend struct Archive;
+    friend Simulation::Monopolies::Archive;
     std::array<Release, 8> subscriptions_{};
-    [[nodiscard]] std::vector<Int> products(Int resource) const;
+    [[nodiscard]] std::vector<Simulation::Monopolies::Int> products(Simulation::Monopolies::Int resource) const;
     std::vector<ResourceMonopolySummary> summaries_{};
-    std::vector<std::vector<Int>> controlled_{};
+    std::vector<std::vector<Simulation::Monopolies::Int>> controlled_{};
 
 public:
     // XP2 declaration 0x2646990
@@ -200,17 +215,21 @@ public:
     void HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer);
 };
 
+} // namespace GameCore::Game::Economic
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2433bc0
-struct CityGrantRandomResourceProduct final : modifiers::BaseEffect {
-    explicit CityGrantRandomResourceProduct(Manager& manager) : manager(manager) {}
-    Manager& manager;
-    Int resource = -1;
+struct CityGrantRandomResourceProduct final : BaseEffect {
+    explicit CityGrantRandomResourceProduct(GameCore::Game::Economic::Manager& manager) : manager(manager) {}
+    GameCore::Game::Economic::Manager& manager;
+    Simulation::Monopolies::Int resource = -1;
     static std::string_view GetTypeName();
-    [[nodiscard]] Int GetDefinitionIndex(const modifiers::ArgumentProcessor&, std::string_view, Int fallback) const;
-    bool Initialize(const modifiers::Definition&) override;
-    bool Apply(const modifiers::Object&) override;
-    bool Apply(found_city::Record*);
-    bool Remove(const modifiers::Object&) override;
+    [[nodiscard]] Simulation::Monopolies::Int GetDefinitionIndex(const GameEffects::ArgumentProcessor&, std::string_view, Simulation::Monopolies::Int fallback) const;
+    bool Initialize(const Simulation::Modifiers::Definition&) override;
+    bool Apply(const Simulation::Modifiers::Object&) override;
+    bool Apply(GameCore::City::Instance*);
+    bool Remove(const Simulation::Modifiers::Object&) override;
     bool SupportsRemove() const override;
 
 public:
@@ -219,4 +238,4 @@ public:
     static void Construct();
 };
 
-} // namespace c6::monopolies
+} // namespace GameEffects::Effects

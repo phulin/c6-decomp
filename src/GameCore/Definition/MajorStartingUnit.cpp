@@ -1,12 +1,12 @@
 #include "GameCore/Definition/MajorStartingUnit.hpp"
-#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2201b90
 void MajorStartingUnit::SetDistrict(const char* district) {
     m_District = district ? district : "";
-    m_DistrictHash = district ? c6::initialization::MakeHash(district) : 0;
+    m_DistrictHash = district ? GameCore::Utilities::MakeHash(district) : 0;
 }
 
 // Linux XP2 RVA 0x2201bd0

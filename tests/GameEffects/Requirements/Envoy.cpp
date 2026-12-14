@@ -14,8 +14,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace c6;
-using namespace c6::requirements;
+using namespace Simulation;
+using namespace Simulation::Requirements;
 using Int = std::int32_t;
 
 void check(bool ok, const char* message) {
@@ -23,19 +23,19 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    diplomacy::DiplomaticRelations game{5};
-    diplomacy::PlayerDiplomacy diplomacy[5];
-    initialization::Player players[5];
+    GameCore::Game::DiplomaticRelations game{5};
+    GameCore::Player::Diplomacy diplomacy[5];
+    GameCore::Player::Instance players[5];
     PlayerView a{players[0]}, b{players[1]}, c{players[2]}, x{players[3]}, y{players[4]};
     const PlayerView* views[5]{&a, &b, &c, &x, &y};
-    influence::PlayerInfluence influence[5];
-    dismissal_commands::Player levy[5];
-    influence::EnvoyOrders orders{game};
-    initialization::Configuration configuration;
+    GameCore::Player::Influence influence[5];
+    DismissalCommands::Player levy[5];
+    Influence::EnvoyOrders orders{game};
+    GameCore::Configuration::Game::Instance configuration;
     Int turn = 7;
     Int majors[3]{0, 1, 2};
     PlayerSignals signals;
-    Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(3),
+    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(3),
                       std::make_shared<ModifierObject>(0)};
     PlayerQueries q{signals,
         [](const Object& o) -> std::optional<Int> {
@@ -51,9 +51,9 @@ struct Fixture {
         for (Int id = 0; id < 5; ++id) {
             players[id].id = diplomacy[id].player = id;
             game.players[id] = &diplomacy[id];
-            auto kind = id < 3 ? influence::Kind::major : influence::Kind::minor;
-            levy[id].level = influence::CivilizationLevel{id < 3, id >= 3};
-            orders.players.emplace(id, influence::EnvoyPlayer{influence[id], levy[id], kind});
+            auto kind = id < 3 ? Influence::Kind::major : Influence::Kind::minor;
+            levy[id].level = Influence::CivilizationLevel{id < 3, id >= 3};
+            orders.players.emplace(id, Influence::EnvoyPlayer{influence[id], levy[id], kind});
             orders.alive.push_back(id);
         }
     }
@@ -75,14 +75,14 @@ void shared() {
 
 void tokens() {
     Fixture f;
-    PlayerHasGivenInfluenceTokens two(f.q, f.envoys, 767), zero(f.q, f.envoys);
+    GameEffects::Requirements::PlayerHasGivenInfluenceTokens two(f.q, f.envoys, 767), zero(f.q, f.envoys);
     check(two.Initialize(f.params) && !two.IsMet() && zero.Initialize(f.params) && zero.IsMet(),
           "zero minimum and positive threshold");
     auto& x = f.orders.players.at(3);
     x.received[0] = 1;
     x.virtual_tokens[0] = 1;
     f.envoys.token.Emit(f.a, f.y, 1, 0, true);
-    check(!two.IsMet() && two.Test() == Met, "different recipient");
+    check(!two.IsMet() && two.Test() == GameEffects::RequirementState::Met, "different recipient");
     f.envoys.token.Emit(f.b, f.x, -3, 1, false);
     check(two.IsMet(), "other sender triggers recount including virtual tokens");
     x.virtual_tokens[0] = 0;
@@ -94,8 +94,8 @@ void tokens() {
 
 void suzerain() {
     Fixture f;
-    PlayerIsSuzerain current(f.q, f.envoys);
-    check(current.Initialize(f.params) && current.Test() == NotMet, "no suzerain");
+    GameEffects::Requirements::PlayerIsSuzerain current(f.q, f.envoys);
+    check(current.Initialize(f.params) && current.Test() == GameEffects::RequirementState::NotMet, "no suzerain");
     f.levy[3].suzerain = 0;
     f.envoys.token.Emit(f.a, f.y, 1, -1, false);
     check(!current.IsMet(), "other city");
@@ -104,12 +104,12 @@ void suzerain() {
     f.levy[3].suzerain = 1;
     current.OnPlayerGaveInfluenceToken(f.a, f.x);
     check(!current.IsMet(), "changed suzerain");
-    namespace col = modifiers::collections;
+    namespace col = Modifiers::Collections;
     col::Roster roster;
-    congress::EmergencyStore events;
+    Congress::EmergencyStore events;
     col::DiplomaticRoster groups{roster, events, f.game};
-    struct Subject final : modifiers::ModifierObject, modifiers::events::AllianceInterface {
-        Subject() : ModifierObject{42} {}
+    struct Subject final : GameEffects::Objects::ModifierObject, Modifiers::Events::AllianceInterface {
+        Subject() : GameEffects::Objects::ModifierObject{42} {}
         mutable int calls = 0;
         col::AllianceReference GetAlliance() const override {
             ++calls;
@@ -117,12 +117,12 @@ void suzerain() {
         }
     };
     auto source = std::make_shared<Subject>();
-    influence::AlliancePlayersShareSuzerain sharing;
+    GameEffects::Effects::AlliancePlayersShareSuzerain sharing;
     f.orders.turn = f.turn;
     check(sharing.Initialize({}) && sharing.Apply(f.orders, groups) && sharing.Remove(f.orders, groups) &&
           f.game.GetSharesSuzerainTurn(0, 1) == -1, "missing alliance interface succeeds without a write");
     check(sharing.Initialize(source) && sharing.owner == source && sharing.Apply(f.orders, groups) &&
-          f.game.GetSharesSuzerainTurn(0, 1) == f.turn && current.Test() == Met,
+          f.game.GetSharesSuzerainTurn(0, 1) == f.turn && current.Test() == GameEffects::RequirementState::Met,
           "effect owner supplies the two sharing players");
     f.r.allied.Emit(f.a, f.c, 0);
     check(!current.IsMet(), "only the live suzerain's alliances trigger a refresh");
@@ -137,9 +137,9 @@ void suzerain() {
     f.r.leveled.Emit(f.b, f.a, 2);
     check(current.IsMet(), "level event");
     f.params.subject = std::make_shared<ModifierObject>(4);
-    check(current.Initialize(f.params) && current.Test() == NeverMet, "minor cannot qualify");
+    check(current.Initialize(f.params) && current.Test() == GameEffects::RequirementState::NeverMet, "minor cannot qualify");
     f.params.subject.reset();
-    check(current.Initialize(f.params) && current.Test() == NeverMet, "missing subject");
+    check(current.Initialize(f.params) && current.Test() == GameEffects::RequirementState::NeverMet, "missing subject");
 }
 
 void types() {
@@ -150,7 +150,7 @@ void types() {
         if (hash == 77 || hash == 78) return 6;
         return std::nullopt;
     };
-    PlayerIsSuzerainXType two(f.q, f.envoys, 6, 2 * 256), zero(f.q, f.envoys, 5);
+    GameEffects::Requirements::PlayerIsSuzerainXType two(f.q, f.envoys, 6, 2 * 256), zero(f.q, f.envoys, 5);
     check(two.Initialize(f.params) && zero.Initialize(f.params) && !zero.IsMet() && !two.IsMet(),
           "zero still requires a suzerain");
     f.levy[3].suzerain = 0;
@@ -160,16 +160,16 @@ void types() {
     two.OnPlayerGaveInfluenceToken(f.b, f.x);
     check(two.IsMet(), "inherited leader type");
     f.configuration.slots[4].leader = 99;
-    check(two.Test() == NotMet, "unknown leader");
+    check(two.Test() == GameEffects::RequirementState::NotMet, "unknown leader");
     f.configuration.slots[4].leader = 77;
     f.orders.alive.pop_back();
-    check(two.Test() == NotMet, "dead minor excluded");
+    check(two.Test() == GameEffects::RequirementState::NotMet, "dead minor excluded");
 }
 
 void unique_bonus() {
     Fixture f;
-    PlayerIsSuzerainBonusEnabled enabled(f.q, f.envoys);
-    check(enabled.Initialize(f.params) && enabled.Test() == Met, "enabled");
+    GameEffects::Requirements::PlayerIsSuzerainBonusEnabled enabled(f.q, f.envoys);
+    check(enabled.Initialize(f.params) && enabled.Test() == GameEffects::RequirementState::Met, "enabled");
     f.orders.players.at(3).unique_bonus_disabled = 2;
     f.envoys.disabled.Emit(nullptr, true);
     f.envoys.disabled.Emit(&f.a, true);
@@ -179,7 +179,7 @@ void unique_bonus() {
     f.orders.players.at(3).unique_bonus_disabled = 0;
     enabled.OnPlayerSuzerainUniqueBonusDisableChanged(&f.x, true);
     check(enabled.IsMet(), "reenabled");
-    influence::AdjustPlayerSuzerainBonusDisabled disable;
+    GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled disable;
     std::vector<bool> states;
     f.orders.signals.unique_bonus = [&](Int player, bool disabled) {
         f.envoys.disabled.Emit(f.views[player], disabled);
@@ -192,14 +192,14 @@ void unique_bonus() {
           states == std::vector<bool>{false, false, false, true, true},
           "stacked disable effects notify the live requirement on every signed count change");
     f.params.context.reset();
-    check(enabled.Initialize(f.params) && enabled.Test() == NeverMet, "missing player");
+    check(enabled.Initialize(f.params) && enabled.Test() == GameEffects::RequirementState::NeverMet, "missing player");
 }
 
 void competition() {
     Fixture f;
     f.params.context = std::make_shared<ModifierObject>(1);
-    PlayerCompetingMinors half(f.q, f.envoys, 50 * 256 + 255), any(f.q, f.envoys);
-    PlayerNotCompetingMinors separate(f.q, f.envoys);
+    GameEffects::Requirements::PlayerCompetingMinors half(f.q, f.envoys, 50 * 256 + 255), any(f.q, f.envoys);
+    GameEffects::Requirements::PlayerNotCompetingMinors separate(f.q, f.envoys);
     check(half.Initialize(f.params) && any.Initialize(f.params) && separate.Initialize(f.params) &&
           !half.IsMet() && !any.IsMet() && separate.IsMet(), "no investment");
     auto& x = f.orders.players.at(3);
@@ -208,7 +208,7 @@ void competition() {
     check(!any.IsMet() && separate.IsMet(), "context needs tokens");
     x.received[1] = 4;
     f.envoys.token.Emit(f.b, f.x, 4, 1, true);
-    check(!any.IsMet() && any.Test() == Met && separate.IsMet() && separate.Test() == NotMet,
+    check(!any.IsMet() && any.Test() == GameEffects::RequirementState::Met && separate.IsMet() && separate.Test() == GameEffects::RequirementState::NotMet,
           "context token changes leave cached result untouched");
     f.envoys.token.Emit(f.a, f.y, 1, 0, true);
     check(!half.IsMet() && any.IsMet() && !separate.IsMet(), "strict half and any recipient");
@@ -217,29 +217,29 @@ void competition() {
     check(half.IsMet(), "virtual tokens count");
     x.virtual_tokens[0] = 0;
     x.received[1] = 3;
-    check(half.Test() == Met, "truncate percent product");
+    check(half.Test() == GameEffects::RequirementState::Met, "truncate percent product");
     x.received[1] = 1 << 30;
     x.received[0] = 0;
-    check(half.Test() == Met && separate.Test() == Met, "signed 32-bit product wraps before division");
+    check(half.Test() == GameEffects::RequirementState::Met && separate.Test() == GameEffects::RequirementState::Met, "signed 32-bit product wraps before division");
     x.received[1] = x.received[0] = 3;
-    x.kind = influence::Kind::free_cities;
-    check(half.Test() == NotMet && separate.Test() == NotMet, "free cities only in wider scan");
-    x.kind = influence::Kind::barbarian;
+    x.kind = Influence::Kind::free_cities;
+    check(half.Test() == GameEffects::RequirementState::NotMet && separate.Test() == GameEffects::RequirementState::NotMet, "free cities only in wider scan");
+    x.kind = Influence::Kind::barbarian;
     separate.OnPlayerGaveInfluenceToken(f.a, f.x, -1);
     check(separate.IsMet(), "barbarians excluded");
-    x.kind = influence::Kind::minor;
+    x.kind = Influence::Kind::minor;
     f.params.context = std::make_shared<ModifierObject>(3);
     x.received[3] = 1;
     check(any.Initialize(f.params) && !any.IsMet() && separate.Initialize(f.params) &&
           !separate.IsMet(), "only competing skips the context's own row");
     f.orders.alive.clear();
-    check(half.Test() == NotMet && separate.Test() == Met, "empty roster");
+    check(half.Test() == GameEffects::RequirementState::NotMet && separate.Test() == GameEffects::RequirementState::Met, "empty roster");
 }
 
 void involvement() {
     Fixture f;
-    PlayerConqueringAllyingMinors involved(f.q, f.envoys);
-    PlayerNotInvolvedMinors clear(f.q, f.envoys);
+    GameEffects::Requirements::PlayerConqueringAllyingMinors involved(f.q, f.envoys);
+    GameEffects::Requirements::PlayerNotInvolvedMinors clear(f.q, f.envoys);
     check(involved.Initialize(f.params) && clear.Initialize(f.params) &&
           !involved.IsMet() && clear.IsMet(), "neither war nor occupation nor suzerainty");
     auto& kind = f.orders.players.at(3).kind;
@@ -250,37 +250,37 @@ void involvement() {
           "war between others ignored");
     f.r.war.Emit(f.x, f.a, 0, true);
     check(involved.IsMet() && !clear.IsMet(), "defender also qualifies");
-    for (auto excluded : {influence::Kind::major, influence::Kind::barbarian, influence::Kind::free_cities}) {
+    for (auto excluded : {Influence::Kind::major, Influence::Kind::barbarian, Influence::Kind::free_cities}) {
         kind = excluded;
         check(!f.envoys.HasActiveDOWOnMinor(0), "war status excludes special civilizations");
     }
-    kind = influence::Kind::other;
+    kind = Influence::Kind::other;
     check(f.envoys.HasActiveDOWOnMinor(0), "war excludes only three kinds");
     war = -1;
     f.r.peace.Emit(f.x, f.c);
     check(involved.IsMet() && !clear.IsMet(), "peace between others ignored");
     f.r.peace.Emit(f.a, f.x);
     check(!involved.IsMet() && clear.IsMet(), "peace refresh");
-    kind = influence::Kind::free_cities;
+    kind = Influence::Kind::free_cities;
     f.levy[3].suzerain = 0;
     f.envoys.token.Emit(f.c, f.x, 1, 2, false);
     check(!involved.IsMet() && clear.IsMet(), "recipient alone does not trigger");
     f.envoys.token.Emit(f.a, f.y, -1, 1, false);
     check(involved.IsMet() && !clear.IsMet(), "suzerain scan includes free cities");
-    kind = influence::Kind::barbarian;
+    kind = Influence::Kind::barbarian;
     involved.OnPlayerGaveInfluenceToken(f.a, f.y, 0);
     clear.OnPlayerGaveInfluenceToken(f.a, f.y, 0);
     check(!involved.IsMet() && clear.IsMet(), "barbarian suzerainty ignored");
     f.levy[3].suzerain = -1;
-    found_city::Player towns;
-    religion::PlayerReligion religion{0};
+    FoundCity::Player towns;
+    GameCore::Player::Religion religion{0};
     auto& city = towns.cities.try_emplace(4, WorkerCityID{0, 4}, religion).first->second;
     f.game.sources[0].cities = &towns;
     for (Int original : {0, 1, 3}) {
         city.identity.original_owner = original;
         check(!f.envoys.HasConqueredMinor(0), "own city, major and barbarian ignored");
     }
-    kind = influence::Kind::free_cities;
+    kind = Influence::Kind::free_cities;
     f.orders.alive = {0, 1, 2, 4};
     check(f.envoys.HasConqueredMinor(0), "original owner can be defeated");
     f.game.sources[0].roster = &f.players[0];
@@ -297,12 +297,12 @@ void involvement() {
 
 void protection() {
     Fixture f;
-    Treasury treasury{3};
-    congress::Player congress;
-    stats::Stats stats{treasury, congress};
+    GameCore::Player::Treasury treasury{3};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{treasury, congress};
     f.envoys.statistics = [&](Int player) { return player == 3 ? &stats : nullptr; };
-    PlayerCityStateProtector bounded(f.q, f.envoys, {511, 2 * 256});
-    PlayerCityStateProtector unbounded(f.q, f.envoys, {5 * 256, 0, true, true});
+    GameEffects::Requirements::PlayerCityStateProtector bounded(f.q, f.envoys, {511, 2 * 256});
+    GameEffects::Requirements::PlayerCityStateProtector unbounded(f.q, f.envoys, {5 * 256, 0, true, true});
     check(bounded.Initialize(f.params) && !bounded.IsMet() &&
           unbounded.Initialize(f.params) && unbounded.IsMet(), "independent bounds");
     stats.history.observations.wars[0] = 1;
@@ -311,20 +311,20 @@ void protection() {
     f.r.started.Emit(&f.x);
     check(bounded.IsMet(), "inclusive lower");
     stats.history.observations.wars[0] = 2;
-    check(bounded.Test() == Met, "inclusive upper");
+    check(bounded.Test() == GameEffects::RequirementState::Met, "inclusive upper");
     stats.history.observations.wars[0] = 3;
     bounded.OnTurnStarted(f.x);
-    check(!bounded.IsMet() && unbounded.Test() == Met, "above upper");
+    check(!bounded.IsMet() && unbounded.Test() == GameEffects::RequirementState::Met, "above upper");
     f.params.subject = f.params.context;
     check(unbounded.Initialize(f.params) && !unbounded.IsMet(), "self excluded");
 }
 
 void lahore() {
     Fixture f;
-    auto def = std::make_shared<Definition>();
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     def->arguments = {{"LeaderType", "LEADER_MINOR_CIV_LAHORE"}};
     f.params.definition = def;
-    const auto lahore = initialization::MakeHash("LEADER_MINOR_CIV_LAHORE");
+    const auto lahore = GameCore::Utilities::MakeHash("LEADER_MINOR_CIV_LAHORE");
     f.configuration.leaders = {{lahore, 7}, {77, 8}};
     f.configuration.slots[3].leader = 77;
     f.configuration.slots[4].leader = lahore;
@@ -332,8 +332,8 @@ void lahore() {
     f.levy[4].suzerain = 1;
     f.envoys.inherited_leader = [](auto) { return 7; };
     {
-        PlayerIsSuzerainOfX leaf(f.q, f.envoys);
-        check(leaf.Initialize(f.params) && leaf.OnInitialize(f.params) && leaf.Test() == NotMet,
+        GameEffects::Requirements::PlayerIsSuzerainOfX leaf(f.q, f.envoys);
+        check(leaf.Initialize(f.params) && leaf.OnInitialize(f.params) && leaf.Test() == GameEffects::RequirementState::NotMet,
               "match exact leader and suzerain on the same minor");
         f.levy[4].suzerain = 0;
         f.envoys.token.Emit(f.b, f.x, 1, -1, false);
@@ -348,7 +348,7 @@ void lahore() {
         f.params.subject.reset();
         check(leaf.Initialize(f.params) && leaf.IsMet(), "missing interface falls back to context");
         f.configuration.leaders.erase(lahore);
-        check(leaf.Test() == NotMet, "unresolved configured leader");
+        check(leaf.Test() == GameEffects::RequirementState::NotMet, "unresolved configured leader");
         def->arguments.clear();
         check(leaf.Initialize(f.params) && !leaf.IsMet(), "missing leader is not a wildcard");
         f.params.context.reset();
@@ -359,18 +359,18 @@ void lahore() {
 
 void test_constructors() {
     Fixture f;
-    c6::test::CheckFreshRequirement(PlayerIsSuzerainOfX(f.q, f.envoys));
-    check(PlayerIsSuzerainOfX::GetTypeName() == "REQUIREMENT_PLAYER_IS_SUZERAIN_OF_X", "requirement type");
-    using c6::test::CheckFreshRequirement;
-    CheckFreshRequirement(PlayerCityStateProtector(f.q, f.envoys));
-    CheckFreshRequirement(PlayerCompetingMinors(f.q, f.envoys));
-    CheckFreshRequirement(PlayerConqueringAllyingMinors(f.q, f.envoys));
-    CheckFreshRequirement(PlayerHasGivenInfluenceTokens(f.q, f.envoys));
-    CheckFreshRequirement(PlayerIsSuzerain(f.q, f.envoys));
-    CheckFreshRequirement(PlayerIsSuzerainXType(f.q, f.envoys, 1));
-    CheckFreshRequirement(PlayerNotCompetingMinors(f.q, f.envoys));
-    CheckFreshRequirement(PlayerNotInvolvedMinors(f.q, f.envoys));
-    CheckFreshRequirement(PlayerIsSuzerainBonusEnabled(f.q, f.envoys));
+    Simulation::Test::CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerainOfX(f.q, f.envoys));
+    check(GameEffects::Requirements::PlayerIsSuzerainOfX::GetTypeName() == "REQUIREMENT_PLAYER_IS_SUZERAIN_OF_X", "requirement type");
+    using Simulation::Test::CheckFreshRequirement;
+    CheckFreshRequirement(GameEffects::Requirements::PlayerCityStateProtector(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerCompetingMinors(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerConqueringAllyingMinors(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasGivenInfluenceTokens(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerain(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerainXType(f.q, f.envoys, 1));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerNotCompetingMinors(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerNotInvolvedMinors(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerainBonusEnabled(f.q, f.envoys));
 }
 
 } // namespace

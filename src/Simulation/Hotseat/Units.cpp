@@ -8,12 +8,12 @@
 #include <ostream>
 #include <stdexcept>
 
-namespace c6 {
+namespace Simulation {
 namespace {
-namespace init = initialization;
-namespace mv = movement;
-namespace op = skip_turn;
-namespace orders = unit_operations;
+namespace init = Initialization;
+namespace mv = Simulation::Movement;
+namespace op = SkipTurn;
+namespace orders = UnitOperations;
 
 // City centers cap their underlying terrain cost at one. The tile west of
 // each capital uses rough land with the same yields as the ordinary plains.
@@ -21,8 +21,8 @@ constexpr mv::Parameters costs{1, 2, 2, 2};
 constexpr std::array<mv::TerrainDefinition, 3> terrain_costs{{{2}, {1}, {2}}};
 } // namespace
 
-HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
-                           player_operations::Effects& host, Id mining)
+HotseatUnits::HotseatUnits(GameCore::City::Placement& world, GameCore::Exports::Context& context,
+                           PlayerOperations::Effects& host, Id mining)
     : cities(world), grants(cities.grants), map(*grants.game.map), messages(context), effects(host),
       build{cities, *cities.yield_rules},
       cache{handlers, [this](Id id) { return messages.turns.players.at(id).IsTurnActive(); },
@@ -30,8 +30,8 @@ HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
             [this](Id owner, Hash id) { return find(owner, id); }},
       plots(map.GetPlotCount()), occupants(map.GetPlotCount()) {
     handlers.Initialize();
-    if (!op::MoveTo::Register(handlers)) throw std::logic_error("missing Move To");
-    if (!builder::BuildImprovement::Register(handlers, build))
+    if (!GameCore::Unit::Operations::MoveTo::Register(handlers)) throw std::logic_error("missing Move To");
+    if (!GameCore::Unit::Operations::XP2::BuildImprovement::Register(handlers, build))
         throw std::logic_error("missing Build Improvement");
     build.definitions.resize(2);
     for (auto& row : build.definitions) row.units.push_back({0});
@@ -42,12 +42,12 @@ HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
     for (auto& tile : build.tiles) tile.area = 0;
     build.areas[0].counts.resize(build.definitions.size());
     messages.manager.BindUnitOperations(cache, [this](Id owner) { return actors.contains(owner); });
-    grants.experience = [this](Unit& unit) -> UnitExperience& {
+    grants.experience = [this](Unit& unit) -> GameCore::Unit::Experience& {
         return experience.try_emplace(&unit, unit, grants.game.gameplay).first->second.state;
     };
     grants.operation_definitions = &rows;
-    grants.types = {{.hash = init::MakeHash("UNIT_BUILDER"),
-                     .formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN"),
+    grants.types = {{.hash = GameCore::Utilities::MakeHash("UNIT_BUILDER"),
+                     .formation_class = GameCore::Utilities::MakeHash("FORMATION_CLASS_CIVILIAN"),
                      .base_moves = 2, .sight = 2, .build_charges = 3}};
     grants.plot = [this](const Unit& unit, const auto& plot) {
         const auto& p = tile(plot.location);
@@ -58,7 +58,7 @@ HotseatUnits::HotseatUnits(found_city::World& world, messages::Context& context,
     };
 }
 
-void HotseatUnits::add(city_transfer::Roster& roster, const found_city::Record& capital) {
+void HotseatUnits::add(CityTransfer::Roster& roster, const GameCore::City::Instance& capital) {
     const auto center = capital.GetLocation();
     const auto index = map.GetPlotIndex(center);
     cities.plots.at(index).city = true;
@@ -101,7 +101,7 @@ mv::Occupants HotseatUnits::stack(PlotCoord pos, Id layer) {
     return list;
 }
 
-HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster& roster)
+HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, CityTransfer::Roster& roster)
     : unit(record), player(roster.grants.movement), moving(player.units.at(unit.id)),
       group(player.formations.at(*moving.formation)),
       context{unit.owner, unit.id, -1, -1, 0, -1, -1, false, false, true,
@@ -121,7 +121,7 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster&
         return placement.plot(plot.location).GetMovementCost(costs.city_cost);
     };
 
-    placement.definitions[unit.type] = {"UNIT_BUILDER", init::MakeHash("DOMAIN_LAND"),
+    placement.definitions[unit.type] = {"UNIT_BUILDER", GameCore::Utilities::MakeHash("DOMAIN_LAND"),
                                          unit.GetDefinition(w.grants)->formation_class};
     for (Id id : {0, 1}) {
         auto& slot = placement.players[id];
@@ -153,13 +153,13 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster&
     auto& q = services.finder->path.queries;
     q.edge = services.edge = [this](PlotCoord from, PlotCoord to) {
         const auto& dest = placement.plot(to);
-        return mv::Step{costs, services.finder->path.grid, placement.plot(from), dest,
+        return GameCore::Rules::Movement::Instance{costs, services.finder->path.grid, placement.plot(from), dest,
             group.GetIgnores(player.units, dest.terrain, -1), group.can_embark, false, false, {}, &group};
     };
     q.is_automated = [this](Hash) { return unit.operations.IsAutomated(); };
     q.revealed = [](PlotCoord) { return true; };
     q.feature = [](PlotCoord) { return std::nullopt; };
-    if (const auto* portals = routes::Manager::Get(w.grants.game))
+    if (const auto* portals = GameCore::Map::Route::Manager::Get(w.grants.game))
         portals->BindMovement(services);
     q.canyon = q.hills = [](PlotCoord) { return false; };
     q.adjacent_nonrevealed = [](PlotCoord) { return 0; };
@@ -170,7 +170,7 @@ HotseatUnits::Actor::Actor(HotseatUnits& w, Unit& record, city_transfer::Roster&
     start.Bind(roster, w.messages.effects);
 }
 
-op::Manager* HotseatUnits::find(Id owner, Hash id) {
+GameCore::Unit::Operations::Manager* HotseatUnits::find(Id owner, Hash id) {
     auto it = actors.find(owner);
     if (it == actors.end() || it->second.unit.GetID() != id ||
         it->second.unit.operations.IsDelayedDeath()) return nullptr;
@@ -189,9 +189,9 @@ bool HotseatUnits::improve(Id owner, Hash id, Id type) {
     if (Hash(type) >= build.definitions.size() || !messages.PlayerDecisionReady(owner)) return false;
     auto* actor = find(owner, id);
     if (!actor || !actor->IsReadyToMove()) return false;
-    const auto hash = builder::BuildImprovement::GetOperationHash();
-    const orders::Arguments args{{orders::key::improvement, build.yields.defs.improvements.at(type).hash}};
-    const orders::UnitOperations api{cache};
+    const auto hash = GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash();
+    const orders::Arguments args{{orders::Key::improvement, build.yields.defs.improvements.at(type).hash}};
+    const GameCore::Exports::UnitOperations api{cache};
     if (!api.CanStart(owner, id, hash, args, false)) return false;
     api.Request(owner, id, hash, args);
     messages.ProcessMessages();
@@ -204,8 +204,8 @@ bool HotseatUnits::move(Id owner, Hash id, Id plot) {
     const auto* target = map.GetPlot(plot);
     if (!actor || !target || !actor->IsReadyToMove()) return false;
     const auto pos = target->location;
-    const orders::Arguments args{{orders::key::x, Hash(pos.x)}, {orders::key::y, Hash(pos.y)}};
-    const orders::UnitOperations api{cache};
+    const orders::Arguments args{{orders::Key::x, Hash(pos.x)}, {orders::Key::y, Hash(pos.y)}};
+    const GameCore::Exports::UnitOperations api{cache};
     if (!api.CanStart(owner, id, op::move_to_hash, args, false)) return false;
     // XP2 CanStart checks the operation, not reachability. Restrict this
     // external order to paths finishing now, without touching the live cache.
@@ -224,8 +224,8 @@ void HotseatUnits::inspect(Id owner, std::ostream& out) const {
     }
     out << a.unit.GetID() << ' ' << a.group.GetID() << ' ' << a.unit.GetPlot(map)->index << ' '
         << a.unit.GetLocationLayer(grants.occupants) << ' ' << a.moving.GetMovesRemaining() << ' '
-        << a.group.GetMovesRemaining() << ' ' << builder::GetBuildCharges(a.unit) << ' '
+        << a.group.GetMovesRemaining() << ' ' << Builder::GetBuildCharges(a.unit) << ' '
         << a.group.HasMoved() << ' ' << a.unit.GetOperationQueue().size() << '\n';
 }
 
-} // namespace c6
+} // namespace Simulation

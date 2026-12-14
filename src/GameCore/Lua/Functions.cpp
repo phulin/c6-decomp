@@ -13,12 +13,12 @@ int GetFractalFlags(lua_State* L, int idx) {
     luaL_checktype(L, idx, detail::table);
     const int top = lua_gettop(L);
     int flags = 0;
-    if (HasFlag(L, idx, "FRAC_WRAP_X")) flags |= c6::fractal::wrap_x;
-    if (HasFlag(L, idx, "FRAC_WRAP_Y")) flags |= c6::fractal::wrap_y;
-    if (HasFlag(L, idx, "FRAC_PERCENT")) flags |= c6::fractal::percent;
-    if (HasFlag(L, idx, "FRAC_POLAR")) flags |= c6::fractal::polar;
-    if (HasFlag(L, idx, "FRAC_CENTER_RIFT")) flags |= c6::fractal::center_rift;
-    if (HasFlag(L, idx, "FRAC_INVERT_HEIGHTS")) flags |= c6::fractal::invert;
+    if (HasFlag(L, idx, "FRAC_WRAP_X")) flags |= Simulation::Fractal::wrap_x;
+    if (HasFlag(L, idx, "FRAC_WRAP_Y")) flags |= Simulation::Fractal::wrap_y;
+    if (HasFlag(L, idx, "FRAC_PERCENT")) flags |= Simulation::Fractal::percent;
+    if (HasFlag(L, idx, "FRAC_POLAR")) flags |= Simulation::Fractal::polar;
+    if (HasFlag(L, idx, "FRAC_CENTER_RIFT")) flags |= Simulation::Fractal::center_rift;
+    if (HasFlag(L, idx, "FRAC_INVERT_HEIGHTS")) flags |= Simulation::Fractal::invert;
     lua_settop(L, top);
     return flags;
 }
@@ -29,7 +29,7 @@ bool HasFlag(lua_State* L, int idx, const char* flag) {
     return lua_type(L, -1) != detail::nil;
 }
 
-static const c6::climate::Manager& sharedClimateManager(lua_State* L) {
+static const GameCore::Game::Climate::Manager& sharedClimateManager(lua_State* L) {
     const bool live = Scripting::Manager::IsGameCoreState(L);
     auto& host = ScriptMapBindings::Get(L);
     if (!live) {
@@ -42,7 +42,7 @@ static const c6::climate::Manager& sharedClimateManager(lua_State* L) {
 }
 
 // Linux XP2 RVA 0x2cb6e20
-const c6::climate::Manager& climate::GetSharedData(lua_State* L) {
+const GameCore::Game::Climate::Manager& climate::GetSharedData(lua_State* L) {
     return sharedClimateManager(L);
 }
 
@@ -767,7 +767,7 @@ int PushRiverInfo(lua_State * L, unsigned int nWantRiver) {
 }
 
 // Linux XP2 RVA 0x2ccea00
-const c6::climate::Manager& coastal_lowland::GetSharedData(lua_State* L) {
+const GameCore::Game::Climate::Manager& coastal_lowland::GetSharedData(lua_State* L) {
     return sharedClimateManager(L);
 }
 
@@ -795,7 +795,7 @@ void PushVector(lua_State* L, const std::vector<std::int32_t>& amounts) {
     lua_createtable(L, static_cast<int>(amounts.size()), 0);
     int index = 1;
     for (auto raw : amounts) {
-        Args::pushValue(L, c6::FixedPointT<8>{raw});
+        Args::pushValue(L, FixedPointT<8>{raw});
         lua_rawseti(L, -2, index++);
     }
 }

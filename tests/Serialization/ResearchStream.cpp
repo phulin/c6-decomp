@@ -14,10 +14,10 @@
 #include <string_view>
 
 namespace {
-using namespace c6;
-using namespace c6::research::stream;
-using message_stream::Write;
-using message_stream::Read;
+using namespace Simulation;
+using namespace Simulation::Research::Stream;
+using MessageStream::Write;
+using MessageStream::Read;
 using Int = std::int32_t;
 using IDs = std::vector<Int>;
 
@@ -26,7 +26,7 @@ void expect(bool condition, const char* message) {
 }
 
 void technology() {
-    research::GameTechs source, game;
+    GameCore::Game::Techs source, game;
     source.definitions = {{1}, {2}, {3}};
     source.definitions[0].hash = 0xa1234567;
     source.definitions[1].hash = 102;
@@ -34,7 +34,7 @@ void technology() {
     game.definitions = {source.definitions[2], source.definitions[0], {4}};
     game.definitions.back().hash = 104;
     game.nodes = {{0}, {1}, {2}};
-    research::PlayerTechs saved(source), loaded(game);
+    GameCore::Player::Techs saved(source), loaded(game);
     saved.queue = {2, 0, 1, 2, 2};
     saved.acquired = {true, false, false};
     saved.boost_triggered = {false, true, true};
@@ -57,7 +57,7 @@ void technology() {
 
     std::stringstream data;
     WritePlayerTechs(data, source, saved);
-    research::PlayerTechs copy(source);
+    GameCore::Player::Techs copy(source);
     ReadPlayerTechs(data, source, copy);
     expect(copy == saved, "technology fields round trip");
     data.seekg(0);
@@ -71,7 +71,7 @@ void technology() {
     loaded.TriggerBoost(game, 2);
     expect(loaded.progress_q8 == IDs{601, -23, 512} && loaded.boost_triggered[2],
            "saved Eureka suppresses a duplicate, new boost updates live progress");
-    loaded.DoResearch(game, research::ScienceInputs{});
+    loaded.DoResearch(game, Research::ScienceInputs{});
     expect(loaded.acquired[0] && loaded.overflow_q8 == 16 && loaded.progress_q8[0] == 0 &&
            loaded.queue == IDs{-1, 0, 0}, "loaded science, overflow and progress finish the front and prune");
 
@@ -98,7 +98,7 @@ void technology() {
 }
 
 void graph() {
-    civics::GameCulture game;
+    GameCore::Game::Culture game;
     game.definitions = {{3}, {5}};
     game.definitions[0].hash = 300;
     game.definitions[1].hash = 400;
@@ -111,7 +111,7 @@ void graph() {
     WriteCivic(fields, game, 1);
     WriteCivicNode(fields, game, game.nodes.front());
     Int civic;
-    civics::CivicNode node;
+    GameCore::Game::CivicNode node;
     ReadCivic(fields, game, civic);
     ReadCivicNode(fields, game, node);
     expect(civic == 1 && node.type == 1 && !node.active && node.cost_q8 == 513 &&
@@ -124,14 +124,14 @@ void graph() {
     expect(node.active && node.type == 0 && node.cost_q8 == -256 && node.prerequisites.empty(),
            "v5 uses definition cost");
 
-    Random random;
-    relics::Rules rules;
-    relics::Culture works{random, rules};
+    GameCore::Random random;
+    Relics::Rules rules;
+    Relics::Culture works{random, rules};
     game.works = &works;
     const std::array<std::uint32_t, 2> hashes{73, 84};
     auto& work = works.works.emplace_back(1, 17, "A name", 56);
     WriteGreatWork(fields, hashes, work);
-    relics::GreatWork copy;
+    GameCore::Game::GreatWork copy;
     ReadGreatWork(fields, hashes, copy);
     expect(copy.type == 1 && copy.player == 17 && copy.name == "A name" && copy.turn == 56,
            "Great Work key, owner, turn, and counted text");
@@ -160,8 +160,8 @@ void graph() {
 }
 
 struct Fixture {
-    civics::GameCulture game;
-    policies::Rules rules;
+    GameCore::Game::Culture game;
+    Policies::Rules rules;
     std::array<std::uint32_t, 2> keys{600, 700};
     CultureCatalog defs{game, rules, keys, keys, keys, keys, keys};
 
@@ -197,16 +197,16 @@ void culture_fields() {
            queue == IDs{-1, 0, -1, -1} && flags[0] && flags[1] && progress == IDs{97, 11},
            "unknown civic values consumed, untouched destination preserved");
 
-    policies::Slot slot;
+    Policies::Slot slot;
     WriteSlot(wire, rules, {5, 1});
     ReadSlot(wire, rules, slot);
-    expect(slot == policies::Slot{5, 1}, "policy slot fields");
-    std::array slots{slot, policies::Slot{1, 0}};
+    expect(slot == Policies::Slot{5, 1}, "policy slot fields");
+    std::array slots{slot, Policies::Slot{1, 0}};
     expect(WriteSlots(wire, rules, slots), "write slot array");
     slot = {};
     expect(ReadSlots(wire, rules, {&slot, 1}) == 2 && slot == slots.front(), "consume excess slots");
-    policies::SlotReplacement replacement{};
-    policies::SlotModifier modifier{};
+    Policies::SlotReplacement replacement{};
+    Policies::SlotModifier modifier{};
     WriteReplacement(wire, {2, 3, true});
     WriteSlotModifier(wire, rules, {1, 6, -1});
     ReadReplacement(wire, replacement);
@@ -220,18 +220,18 @@ void culture_fields() {
     WriteTourists(wire, {17, 22});
     ReadTourists(wire, pair);
     expect(pair == Pair{17, 22}, "individual tourist count");
-    civics::TourismLocation location{51, 39, 4, 22, {{3, 5}, {7, 10}}}, restored{};
+    Simulation::Civics::TourismLocation location{51, 39, 4, 22, {{3, 5}, {7, 10}}}, restored{};
     WriteLocation(wire, location);
     ReadLocation(wire, restored);
     expect(location == restored, "tourism location preserves per-player counts");
 
-    civics::CultureBombTrigger trigger{1, 0, 1, false}, saved;
+    Simulation::Civics::CultureBombTrigger trigger{1, 0, 1, false}, saved;
     WriteTrigger(wire, f.defs, trigger);
     ReadTrigger(wire, f.defs, saved);
     expect(saved == trigger, "trigger flags");
     for (Int x : {43, -1, 700, 600}) Write(wire, x);
     ReadTrigger(wire, f.defs, saved);
-    expect(saved == civics::CultureBombTrigger{-1, 1, 0, true}, "older trigger captures owned tiles");
+    expect(saved == Simulation::Civics::CultureBombTrigger{-1, 1, 0, true}, "older trigger captures owned tiles");
     WriteUnlock(wire, f.defs, {1, 0});
     WriteTourismFavor(wire, {120, 5});
     WritePolicyFavor(wire, rules, {0, 13});
@@ -246,7 +246,7 @@ void culture_fields() {
     expect(pair == Pair{1, 13}, "policy favor hash");
     ReadBuildingFavor(wire, f.keys, pair);
     expect(pair == Pair{0, -4}, "building favor hash");
-    civics::GreatWorkObjectTourismModifier tourism, result;
+    GameCore::Player::GreatWorkObjectTourismModifier tourism, result;
     tourism.type = 47;
     tourism.modifier = -12;
     tourism.no_tourism = true;
@@ -257,8 +257,8 @@ void culture_fields() {
 
 void player_culture() {
     Fixture f;
-    civics::PlayerCulture p(f.game), loaded(f.game);
-    policies::PlayerPolicies state(f.rules), after(f.rules);
+    GameCore::Player::Culture p(f.game), loaded(f.game);
+    Policies::PlayerPolicies state(f.rules), after(f.rules);
     p.acquired = {true, false};
     p.boost_triggered = {false, true};
     p.progress_q8 = {0, 440};
@@ -320,7 +320,7 @@ void player_culture() {
     state.policy_favor = {{0, 41}};
     std::stringstream wire;
     WritePlayerCulture(wire, f.defs, p, state);
-    initialization::GameSignals signals;
+    GameCore::Game::Signals signals;
     std::vector<Pair> acquisitions;
     signals.civic_culturevated.Subscribe([&](Int owner, Int id) { acquisitions.emplace_back(owner, id); });
     loaded.game_signals = &signals;
@@ -342,7 +342,7 @@ void player_culture() {
     f.game.boosts = {{1, 100}};
     loaded.TriggerBoost(f.game, 1);
     expect(loaded.progress_q8[1] == 440, "inspiration already triggered");
-    loaded.DoCulture(f.game, civics::CultureTurn{});
+    loaded.DoCulture(f.game, Simulation::Civics::CultureTurn{});
     expect(loaded.HasCivic(f.game, 1) && loaded.completed_civic == 1 && loaded.queue.empty() &&
            loaded.overflow_q8 == 31 && loaded.lifetime_culture_q8 == 10512 &&
            acquisitions == std::vector<Pair>{{7, 1}}, "loaded culture completes and prunes");
@@ -371,9 +371,9 @@ void player_culture() {
 }
 
 void player_body() {
-    namespace init = initialization;
+    namespace init = Initialization;
     using Part = init::PlayerPart;
-    test::ConstructionFixture f;
+    Test::ConstructionFixture f;
     f.gameplay.Initialize(713);
     f.map_rng.Initialize(56);
     f.techs.definitions = {{7}};
@@ -388,12 +388,12 @@ void player_body() {
     player.game = &f.game;
     f.game.grants = &f.grants;
     auto& saved = f.grants.State(1);
-    research::PlayerTechs techs(f.techs);
-    civics::PlayerCulture culture(f.culture);
-    policies::PlayerPolicies policies(f.policies);
-    policies::Context context{f.policies, f.culture, culture, f.techs, techs};
-    influence::PlayerInfluence influence;
-    PlayerResources resources{Economic{100}, {}};
+    GameCore::Player::Techs techs(f.techs);
+    GameCore::Player::Culture culture(f.culture);
+    Policies::PlayerPolicies policies(f.policies);
+    Policies::Context context{f.policies, f.culture, culture, f.techs, techs};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, techs, saved.treasury, f.culture, culture, influence, resources};
     upkeep.culture_turn.policies = &policies;
     upkeep.culture_turn.context = &context;
@@ -404,8 +404,8 @@ void player_body() {
     culture.tourism_on_q8[7] = 322;
     policies.enacted[0] = true;
     init::PlayerStream stream{f.config};
-    init::Player::Formations groups(1);
-    player_effects::Bonuses bonuses{player};
+    GameCore::Player::Instance::Formations groups(1);
+    PlayerEffects::Bonuses bonuses{player};
     IDs goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.tech_rules = &f.techs;
@@ -448,7 +448,7 @@ void player_body() {
     };
     upkeep.culture_turn.context = nullptr;
     reject([&] { stream.ReadPlayer(rejected, player, records, reader); });
-    research::GameTechs other;
+    GameCore::Game::Techs other;
     records.tech_rules = &other;
     records.culture_catalog = nullptr;
     reject([&] { stream.WritePlayer(rejected, player, records, writer); });
@@ -460,8 +460,8 @@ void player_body() {
 
 void previous_culture() {
     Fixture f;
-    civics::PlayerCulture p(f.game);
-    policies::PlayerPolicies state(f.rules);
+    GameCore::Player::Culture p(f.game);
+    Policies::PlayerPolicies state(f.rules);
     for (Int version : {25, 38, 39}) {
         std::stringstream wire;
         const auto integers = [&](std::initializer_list<Int> values) {
@@ -521,9 +521,9 @@ void previous_culture() {
 }
 
 void archived() {
-    research::GameTechs techs;
-    civics::GameCulture game;
-    policies::Rules rules;
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture game;
+    Policies::Rules rules;
     auto catalog = [](auto& rows, auto read) {
         std::uint32_t size;
         Read(std::cin, size);
@@ -544,16 +544,16 @@ void archived() {
     ReadCulture(std::cin, game);
     WriteCulture(std::cout, game);
 
-    research::PlayerTechs science(techs);
-    policies::PlayerPolicies policies(rules);
-    civics::PlayerCulture culture(game);
+    GameCore::Player::Techs science(techs);
+    Policies::PlayerPolicies policies(rules);
+    GameCore::Player::Culture culture(game);
     for (int i = 0; i < 4; ++i) {
         ReadPlayerTechs(std::cin, techs, science);
         ReadPlayerCulture(std::cin, defs, culture, policies);
         WritePlayerTechs(std::cout, techs, science);
         WritePlayerCulture(std::cout, defs, culture, policies);
         if (i % 2 == 0) {
-            science.DoResearch(techs, research::ScienceInputs{});
+            science.DoResearch(techs, Research::ScienceInputs{});
             culture.ChangeCurrentCulturalProgress(game, 2560);
             WritePlayerTechs(std::cout, techs, science);
             WritePlayerCulture(std::cout, defs, culture, policies);

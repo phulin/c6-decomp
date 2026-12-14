@@ -9,25 +9,29 @@
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
 
-namespace c6::emergency { struct Manager; }
+namespace GameCore::Emergency { struct Manager; }
 
-namespace c6::elimination {
+namespace Simulation::Elimination {
 
-using initialization::Hash;
-using initialization::Id;
-using found_city::Record;
-using victory::Player;
-using victory::Unsubscribe;
+using Initialization::Hash;
+using Initialization::Id;
 
-struct PlayerRules final : components::Component {
-    static PlayerRules* Get(const components::RuleManager&);
-    Hash last_read_version = 0;
-    std::function<void(Hash event, Hash reason, Hash key, Id)> report{};
-    std::function<void(initialization::Player&, Hash)> introduced{};
+using Victory::Player;
+using Victory::Unsubscribe;
+
+}
+
+namespace GameCore::Rules::Players {
+
+struct Instance final : Simulation::Components::Component {
+    static Instance* Get(const GameCore::Rules::Manager&);
+    Simulation::Elimination::Hash last_read_version = 0;
+    std::function<void(Simulation::Elimination::Hash event, Simulation::Elimination::Hash reason, Simulation::Elimination::Hash key, Simulation::Elimination::Id)> report{};
+    std::function<void(GameCore::Player::Instance&, Simulation::Elimination::Hash)> introduced{};
     void Initialize() override;
     void InitializePostLoad() override;
-    [[nodiscard]] Hash GetID() const;
-    void PlayerIntroduced(initialization::Initializer&, Id player, Hash reason);
+    [[nodiscard]] Simulation::Elimination::Hash GetID() const;
+    void PlayerIntroduced(Simulation::Initialization::Initializer&, Simulation::Elimination::Id player, Simulation::Elimination::Hash reason);
 
 public:
     // XP2 declaration 0x2bf1380
@@ -40,7 +44,7 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf13f0
     void Write(Serialization::OStream & stream);
-    using c6::components::Component::Uninitialize;
+    using Simulation::Components::Component::Uninitialize;
     // XP2 declaration 0x2bf1420
     void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bf18f0
@@ -49,6 +53,10 @@ public:
     // XP2 declaration 0x2bf2000
     void Destruct();
 };
+
+} // namespace GameCore::Rules::Players
+
+namespace Simulation::Elimination {
 
 struct CapturedSpy {
     Id owner;
@@ -64,7 +72,7 @@ struct Captivity {
     [[nodiscard]] Hash GetNumSpiesCaptured() const;
     [[nodiscard]] const CapturedSpy* GetNthCapturedSpy(Id index) const;
     [[nodiscard]] const std::vector<CapturedSpy>& GetCapturedSpies() const;
-    void AddCapturedSpy(const UnitExperience&, const initialization::StartingGrants&);
+    void AddCapturedSpy(const GameCore::Unit::Experience&, const Initialization::StartingGrants&);
     const CapturedSpy* GetCapturedSpy(Id owner, Id name) const;
     void RemoveCapturedSpy(Id owner, Id name);
     void OnPlayerDestroyed(Id owner);
@@ -94,53 +102,53 @@ public:
 
 // One host per initialized game, kept at a stable address. The caller owns the
 // VictoryManager and supplies its definitions and the destruction signal sites.
-struct World final : victory::VictoryEffects, victory::DefeatEffects {
-    city_transfer::World& transfers;
-    initialization::Initializer& game;
+struct World final : Victory::VictoryEffects, Victory::DefeatEffects {
+    CityTransfer::World& transfers;
+    Initialization::Initializer& game;
     TurnEffects& turns;
-    emergency::Manager* emergencies = nullptr;
-    PlayerRules rules{};
+    GameCore::Emergency::Manager* emergencies = nullptr;
+    GameCore::Rules::Players::Instance rules{};
     bool occupied_forever = false;
-    victory::TeamWorld teams{game, transfers};
-    victory::DiplomaticPoints diplomatic_points;
+    Victory::TeamWorld teams{game, transfers};
+    Victory::DiplomaticPoints diplomatic_points;
     std::array<Captivity, 64> captivity{};
-    std::array<PlayerEspionage*, 64> espionage{};
+    std::array<GameCore::Player::Espionage*, 64> espionage{};
 
-    std::function<void(Id, const Record&)> city_ceded{};
+    std::function<void(Id, const GameCore::City::Instance&)> city_ceded{};
     std::function<void(Id)> destroyed{};
     std::function<void(Id, bool)> report_alive{};
     std::function<void(Id, Hash reason)> report_revived{};
     std::function<void(Id, Id)> team_won{};
-    std::function<void(victory::Event, Id, Id)> report{};
+    std::function<void(Victory::Event, Id, Id)> report{};
     std::function<void(Id, Id, Hash)> request_session{};
-    std::function<std::shared_ptr<victory::RequirementSet>(victory::Scope, Id, Id)> other_set{};
+    std::function<std::shared_ptr<Victory::RequirementSet>(Victory::Scope, Id, Id)> other_set{};
 
-    World(city_transfer::World&, TurnEffects&);
+    World(CityTransfer::World&, TurnEffects&);
     World(const World&) = delete;
     World& operator=(const World&) = delete;
 
     [[nodiscard]] bool IsAlive(Id player) const;
     [[nodiscard]] bool WasEverAlive(Id player) const;
-    [[nodiscard]] const Record* GetCapitalCity(Id owner) const;
-    static const Record* GetCapitalCity(const initialization::Player&, const found_city::World&, Id owner);
+    [[nodiscard]] const GameCore::City::Instance* GetCapitalCity(Id owner) const;
+    static const GameCore::City::Instance* GetCapitalCity(const GameCore::Player::Instance&, const GameCore::City::Placement&, Id owner);
     void SetAlive(Id player, bool alive);
     void OnPlayerDefeated(Id listener, Id player, Id defeat);
     void PlayerDefeated(Id listener, Id player, Id defeat);
     void ReturnAllCapturedSpies(Id captor);
-    void OnCityLiberated(Id listener, Id liberator, const Record*);
-    void CityLiberated(Id listener, const Record*, Hash reason);
+    void OnCityLiberated(Id listener, Id liberator, const GameCore::City::Instance*);
+    void CityLiberated(Id listener, const GameCore::City::Instance*, Hash reason);
 
     // Victory signal and roster bindings. Pass the victim while still
     // addressable, with the roster in its state at signal delivery.
     // Bind CityDestroyed to transfer Step::destroying, and UnitDestroyed
     // to founding Step::delayed_death. Both run before container removal.
-    void CityDestroyed(Record&);
-    void UnitDestroyed(const initialization::StartingUnit&);
+    void CityDestroyed(GameCore::City::Instance&);
+    void UnitDestroyed(const GameCore::Unit::Instance&);
     Unsubscribe SubscribePlayer(std::function<void(const Player&)>) override;
-    Unsubscribe SubscribeCityDestroyed(std::function<void(const victory::DefeatCity*)>) override;
-    Unsubscribe SubscribeUnitDestroyed(std::function<void(const victory::DefeatUnit*)>) override;
-    std::shared_ptr<victory::RequirementSet> GetRequirementSet(victory::Scope, Id, Id) override;
-    const victory::DefeatRoster* GetRoster(Id) const override;
+    Unsubscribe SubscribeCityDestroyed(std::function<void(const Victory::DefeatCity*)>) override;
+    Unsubscribe SubscribeUnitDestroyed(std::function<void(const Victory::DefeatUnit*)>) override;
+    std::shared_ptr<Victory::RequirementSet> GetRequirementSet(Victory::Scope, Id, Id) override;
+    const Victory::DefeatRoster* GetRoster(Id) const override;
     const Player* GetValidPlayer(Id) const override;
     std::span<const Player* const> GetAlive() const override;
     std::span<const Player* const> GetAliveMajors() const override;
@@ -149,19 +157,19 @@ struct World final : victory::VictoryEffects, victory::DefeatEffects {
     bool IsAtWarWith(Id, Id) const override;
     void TeamWon(Id, Id) override;
     void PlayerDefeated(Id, Id) override;
-    void Report(victory::Event, Id, Id) override;
+    void Report(Victory::Event, Id, Id) override;
     void RequestSession(Id, Id, Hash) override;
 
 private:
     Signal<const Player&> revived_;
-    Signal<const victory::DefeatCity*> city_destroyed_;
-    Signal<const victory::DefeatUnit*> unit_destroyed_;
+    Signal<const Victory::DefeatCity*> city_destroyed_;
+    Signal<const Victory::DefeatUnit*> unit_destroyed_;
     mutable std::array<Player, 64> players_{};
     mutable std::vector<const Player*> alive_, majors_;
     // Temporary projections used only during a synchronous leaf test.
-    mutable std::vector<victory::DefeatCity> cities_;
-    mutable std::vector<victory::DefeatUnit> units_;
-    mutable victory::DefeatRoster roster_{};
+    mutable std::vector<Victory::DefeatCity> cities_;
+    mutable std::vector<Victory::DefeatUnit> units_;
+    mutable Victory::DefeatRoster roster_{};
 };
 
-} // namespace c6::elimination
+} // namespace Simulation::Elimination

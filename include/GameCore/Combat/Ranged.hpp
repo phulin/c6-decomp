@@ -10,24 +10,34 @@
 
 #include <map>
 
-namespace c6 { struct FreeCitiesManager; struct PlayerBuildingProduction; }
-namespace c6::city_range_attack { struct District; struct Manager; }
-namespace c6::found_city { struct Player; struct Record; }
-namespace c6::religion { struct GameReligion; }
-namespace c6::diplomacy { struct DiplomaticRelations; }
-namespace c6::unit_pillage { struct World; }
-namespace c6::city_transfer { struct World; }
-namespace c6::plot_yield { struct Plot; }
-namespace c6::great_people { struct GreatPeople; class GreatPeoplePoints; }
-namespace c6::melee_operations { struct War; struct Conquest; struct ReligiousCombat; }
+namespace GameCore::FreeCities { struct Manager; }
+namespace Simulation { struct PlayerBuildingProduction; }
+namespace Simulation::CityRangeAttack { struct District; struct Manager; }
+namespace Simulation::FoundCity { struct Player; }
+namespace GameCore::City { struct Instance; }
 
-namespace c6::stats { struct GameStats; }
-namespace c6::ranged_operations {
+namespace GameCore::Game {
 
-namespace ops = skip_turn;
-using Registry = unit_operations::Registry;
-using Unit = movement::Unit;
-using Site = movement::PlacementDistrict;
+struct Religion;
+
+struct DiplomaticRelations;
+
+} // namespace GameCore::Game
+
+namespace Simulation::UnitPillage { struct World; }
+namespace Simulation::CityTransfer { struct World; }
+namespace Simulation::PlotYield { struct Plot; }
+namespace GameCore::Game { struct GreatPeople; }
+namespace GameCore::Player { class GreatPeoplePoints; }
+namespace Simulation::MeleeOperations { struct War; struct Conquest; struct ReligiousCombat; }
+namespace GameCore::Game { struct Stats; }
+
+namespace Simulation::RangedOperations {
+
+namespace ops = SkipTurn;
+using Registry = UnitOperations::Registry;
+using Unit = Simulation::Movement::Unit;
+using Site = Simulation::Movement::PlacementDistrict;
 
 // Loaded in collection order. The row's position is its collection index.
 struct PromotionClasses {
@@ -44,15 +54,15 @@ struct PromotionClasses {
 
 };
 
-[[nodiscard]] Id GetEraOfPrereqs(const initialization::StartingGrants&, Id type);
-[[nodiscard]] Id UnitEra(const initialization::StartingGrants&, Id type, Id owner);
+[[nodiscard]] Id GetEraOfPrereqs(const Initialization::StartingGrants&, Id type);
+[[nodiscard]] Id UnitEra(const Initialization::StartingGrants&, Id type, Id owner);
 
 // Borrow the same unit from all three managers. As in movement::Placement,
 // combat, ranged_combat and bombard_combat on the mover are resolved values.
 struct Actor {
-    ops::Manager& orders;
+    GameCore::Unit::Operations::Manager& orders;
     UnitMaintenance& maintenance;
-    village::Experience xp;
+    Village::Experience xp;
     bool& attack_after_moving = xp.state.unit.attack_after_moving;
     bool target_air = false, free_cities = false;
     bool ignore_district_penalty = false, retreat_when_killed = false, force_retreat = false;
@@ -87,7 +97,7 @@ struct Actor {
     void ChangeBonusPointsPerKillStrength(Id person_class, Id delta);
     [[nodiscard]] Id GetBonusPointsPerKill(Id person_class) const;
     [[nodiscard]] Id GetBonusPointsPerKillStrength(Id person_class) const;
-    [[nodiscard]] Id GetEra(const initialization::StartingGrants&) const;
+    [[nodiscard]] Id GetEra(const Initialization::StartingGrants&) const;
     [[nodiscard]] Id GetPostCombatHeal() const;
     [[nodiscard]] Id GetRange() const;
     [[nodiscard]] Id GetFormationUnitCount() const;
@@ -95,17 +105,17 @@ struct Actor {
     [[nodiscard]] bool GetCanMoveAfterAttacking() const;
     [[nodiscard]] Id GetAttacksRemaining() const;
     bool ChangeAttacksRemaining(Id delta);
-    void SyncMovesRemaining(movement::Player&, movement::Reporter&) const;
+    void SyncMovesRemaining(Simulation::Movement::Player&, Simulation::Movement::Reporter&) const;
 };
 
 // DefenseModifier from each terrain and feature definition in collection order.
 struct PlotDefense {
     std::vector<Id> terrains{}, features{};
-    [[nodiscard]] Id GetDefenseModifier(const plot_yield::Plot&) const;
+    [[nodiscard]] Id GetDefenseModifier(const PlotYield::Plot&) const;
 };
 
 struct VictoryBonuses {
-    great_people::GreatPeoplePoints* points = nullptr;
+    GameCore::Player::GreatPeoplePoints* points = nullptr;
 };
 
 struct PlayerWalls {
@@ -114,14 +124,14 @@ struct PlayerWalls {
     Id same_religion = 0;
 
     [[nodiscard]] bool GetEnableWallAttackWholeGamePromotionClass(
-        Id index, const initialization::GrantPlayer* units = nullptr) const;
+        Id index, const Initialization::GrantPlayer* units = nullptr) const;
     [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligion() const;
     [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligionPromotionClass(
         Hash type, const PromotionClasses& classes) const;
 };
 
 struct CityWalls {
-    const found_city::Record& city;
+    const GameCore::City::Instance& city;
 
     [[nodiscard]] bool GetPreventBypassOuterDefenses() const;
     [[nodiscard]] bool GetPreventMeleeAttackOuterDefenses() const;
@@ -136,7 +146,7 @@ struct District {
     bool free_cities = false, barbarian = false;
     const CityWalls* walls = nullptr;
     bool capture_removes_defenses = false, capture_removes_buildings = false;
-    city_range_attack::District* strike = nullptr;
+    CityRangeAttack::District* strike = nullptr;
 
     [[nodiscard]] bool HasMaxDamage() const;
 };
@@ -144,7 +154,7 @@ struct District {
 struct Targets {
     std::vector<Hash> plots{}, types{};
     bool any = false;
-    void Publish(unit_operations::Results& out) &&;
+    void Publish(UnitOperations::Results& out) &&;
 };
 
 enum class Step {
@@ -161,103 +171,107 @@ struct RetreatRule {
 };
 
 struct RetreatSites {
-    const found_city::Player* cities = nullptr;
+    const FoundCity::Player* cities = nullptr;
     std::vector<Id> improvement_plots{};
 };
 
-struct World {
-    unit_sight::Manager& sight;
-    Random& gameplay;
-    combat::HealthEffects& health;
-    movement::Reporter& reports;
-    std::function<Actor&(const Unit&)> actor;
-    std::function<const movement::Placement&(const Actor&)> placement;
-    std::function<District&(const Site&)> district;
+}
+
+namespace GameCore::Combat {
+
+struct Manager {
+    GameCore::Unit::Sight::Manager& sight;
+    GameCore::Random& gameplay;
+    Simulation::Combat::HealthEffects& health;
+    Simulation::Movement::Reporter& reports;
+    std::function<Simulation::RangedOperations::Actor&(const Simulation::RangedOperations::Unit&)> actor;
+    std::function<const GameCore::Rules::Players::Shared::Instance&(const Simulation::RangedOperations::Actor&)> placement;
+    std::function<Simulation::RangedOperations::District&(const Simulation::RangedOperations::Site&)> district;
     // Resolved strength inputs, including any contributions of the active proposal.
-    std::function<combat::MeleeContext(const Results&)> modifiers{};
-    std::function<bool(Id, Id)> can_declare{};
-    std::function<bool(Id, Hash)> banned{};
-    std::function<PlotCoord(Actor&, bool)> find_retreat{};
+    std::function<Simulation::Combat::MeleeContext(const Results&)> modifiers{};
+    std::function<bool(Simulation::RangedOperations::Id, Simulation::RangedOperations::Id)> can_declare{};
+    std::function<bool(Simulation::RangedOperations::Id, Simulation::RangedOperations::Hash)> banned{};
+    std::function<Simulation::PlotCoord(Simulation::RangedOperations::Actor&, bool)> find_retreat{};
     std::function<bool(const Results&)> capture_allowed{};
-    std::function<Id(const Results&)> try_capture{};
-    std::function<void(Id, Id, PlotCoord, Id)> joint_war_xp{};
-    std::function<void(Step, const Results&)> effect{};
+    std::function<Simulation::RangedOperations::Id(const Results&)> try_capture{};
+    std::function<void(Simulation::RangedOperations::Id, Simulation::RangedOperations::Id, Simulation::PlotCoord, Simulation::RangedOperations::Id)> joint_war_xp{};
+    std::function<void(Simulation::RangedOperations::Step, const Results&)> effect{};
 
     // Layer IDs in map order. Empty for a single layer (the attacker's).
-    std::vector<Id> layers{};
-    const melee_operations::War* war = nullptr;
-    const melee_operations::Conquest* conquest = nullptr;
+    std::vector<Simulation::RangedOperations::Id> layers{};
+    const Simulation::MeleeOperations::War* war = nullptr;
+    const Simulation::MeleeOperations::Conquest* conquest = nullptr;
     // Optional host override for a complete religious attack.
-    std::function<bool(Actor&, PlotCoord, Type, bool*)> other_attack{};
+    std::function<bool(Simulation::RangedOperations::Actor&, Simulation::PlotCoord, Simulation::RangedOperations::Type, bool*)> other_attack{};
 
-    const melee_operations::ReligiousCombat* religious = nullptr;
+    const Simulation::MeleeOperations::ReligiousCombat* religious = nullptr;
 
-    const diplomacy::DiplomaticRelations* relations = nullptr;
-    unit_pillage::World* air_pillage = nullptr;
+    const GameCore::Game::DiplomaticRelations* relations = nullptr;
+    Simulation::UnitPillage::World* air_pillage = nullptr;
 
-    PromotionClasses promotion_classes{};
-    std::map<Id, PlayerWalls> wall_effects{};
-    const FreeCitiesManager* free_cities = nullptr;
-    const religion::GameReligion* religions = nullptr;
-    const city_range_attack::Manager* strikes = nullptr;
-    std::function<bool(Results&, Random*, bool)> generate_icbm{};
+    Simulation::RangedOperations::PromotionClasses promotion_classes{};
+    std::map<Simulation::RangedOperations::Id, Simulation::RangedOperations::PlayerWalls> wall_effects{};
+    const GameCore::FreeCities::Manager* free_cities = nullptr;
+    const GameCore::Game::Religion* religions = nullptr;
+    const Simulation::CityRangeAttack::Manager* strikes = nullptr;
+    std::function<bool(Results&, GameCore::Random*, bool)> generate_icbm{};
     std::function<void(const Results&)> resolve_icbm{};
-    std::function<bool(Id owner, Hash type, PlotCoord)> detonate_wmd{};
-    std::function<void(Id owner, Hash type, Id delta)> change_weapon_count{};
-    std::function<void(const Results&, Id member)> report_visibility{};
+    std::function<bool(Simulation::RangedOperations::Id owner, Simulation::RangedOperations::Hash type, Simulation::PlotCoord)> detonate_wmd{};
+    std::function<void(Simulation::RangedOperations::Id owner, Simulation::RangedOperations::Hash type, Simulation::RangedOperations::Id delta)> change_weapon_count{};
+    std::function<void(const Results&, Simulation::RangedOperations::Id member)> report_visibility{};
     std::function<void(const Results&)> report_combat{};
 
-    combat::CombatProposals* proposals = nullptr;
-    const great_people::GreatPeople* people = nullptr;
-    city_transfer::World* territory = nullptr;
-    std::map<Id, VictoryBonuses> victory{};
-    const PlotDefense* plot_defense = nullptr;
-    std::vector<RetreatRule> retreat_rules{};
-    std::map<Id, RetreatSites> retreats{};
+    GameEffects::CombatProposals* proposals = nullptr;
+    const GameCore::Game::GreatPeople* people = nullptr;
+    Simulation::CityTransfer::World* territory = nullptr;
+    std::map<Simulation::RangedOperations::Id, Simulation::RangedOperations::VictoryBonuses> victory{};
+    const Simulation::RangedOperations::PlotDefense* plot_defense = nullptr;
+    std::vector<Simulation::RangedOperations::RetreatRule> retreat_rules{};
+    std::map<Simulation::RangedOperations::Id, Simulation::RangedOperations::RetreatSites> retreats{};
 
-    stats::GameStats* game_stats = nullptr;
+    GameCore::Game::Stats* game_stats = nullptr;
 
     // Ordered combat reports and game signal. UnitKilled can have no opposing unit.
-    std::function<void(Hash event, const Actor& victim, const Actor& victor)> unit_defeated{};
-    std::function<void(Id owner, Hash type, PlotCoord)> unit_notification{};
-    std::function<void(const Actor& victim, const Actor* victor)> unit_killed{};
+    std::function<void(Simulation::RangedOperations::Hash event, const Simulation::RangedOperations::Actor& victim, const Simulation::RangedOperations::Actor& victor)> unit_defeated{};
+    std::function<void(Simulation::RangedOperations::Id owner, Simulation::RangedOperations::Hash type, Simulation::PlotCoord)> unit_notification{};
+    std::function<void(const Simulation::RangedOperations::Actor& victim, const Simulation::RangedOperations::Actor* victor)> unit_killed{};
 
-    static void Initialize(const std::function<void(Hash)>& register_log);
-    [[nodiscard]] static bool IsEnemyOrZOC(Id player, PlotCoord, const movement::Placement&);
-    [[nodiscard]] PlotCoord FindRetreatWhenKilledPlot(const Actor*, bool first_valid) const;
-    bool TryForcedRetreat(Actor*, Actor*, const Results&, Hash report_id) const;
+    static void Initialize(const std::function<void(Simulation::RangedOperations::Hash)>& register_log);
+    [[nodiscard]] static bool IsEnemyOrZOC(Simulation::RangedOperations::Id player, Simulation::PlotCoord, const GameCore::Rules::Players::Shared::Instance&);
+    [[nodiscard]] Simulation::PlotCoord FindRetreatWhenKilledPlot(const Simulation::RangedOperations::Actor*, bool first_valid) const;
+    bool TryForcedRetreat(Simulation::RangedOperations::Actor*, Simulation::RangedOperations::Actor*, const Results&, Simulation::RangedOperations::Hash report_id) const;
 
-    static Type GetCombatTypeFromMembers(const Results&);
+    static Simulation::RangedOperations::Type GetCombatTypeFromMembers(const Results&);
     static void SetCombatTypeFromMembers(Results*);
 
-    [[nodiscard]] Hash GetDefenseType(const District&, const Actor&) const;
-    [[nodiscard]] bool BypassSupport(const Actor*, Hash promotion_class) const;
-    [[nodiscard]] bool MeleeSupport(const Actor*, Hash promotion_class) const;
-    [[nodiscard]] bool TestAdjacentEnemyUnits(const District&, const Actor&,
-                                             const std::function<bool(const Actor*)>&) const;
-    [[nodiscard]] bool CanBypassOuterDefenses(const District&, const Actor&) const;
-    [[nodiscard]] bool CanMeleeAttackOuterDefenses(const District&, const Actor&) const;
+    [[nodiscard]] Simulation::RangedOperations::Hash GetDefenseType(const Simulation::RangedOperations::District&, const Simulation::RangedOperations::Actor&) const;
+    [[nodiscard]] bool BypassSupport(const Simulation::RangedOperations::Actor*, Simulation::RangedOperations::Hash promotion_class) const;
+    [[nodiscard]] bool MeleeSupport(const Simulation::RangedOperations::Actor*, Simulation::RangedOperations::Hash promotion_class) const;
+    [[nodiscard]] bool TestAdjacentEnemyUnits(const Simulation::RangedOperations::District&, const Simulation::RangedOperations::Actor&,
+                                             const std::function<bool(const Simulation::RangedOperations::Actor*)>&) const;
+    [[nodiscard]] bool CanBypassOuterDefenses(const Simulation::RangedOperations::District&, const Simulation::RangedOperations::Actor&) const;
+    [[nodiscard]] bool CanMeleeAttackOuterDefenses(const Simulation::RangedOperations::District&, const Simulation::RangedOperations::Actor&) const;
 
-    [[nodiscard]] bool AreTeamsFriendly(const Actor&, Id target) const;
-    [[nodiscard]] bool CanAttackPlot(const Actor*, const Map::Plot*) const;
-    [[nodiscard]] bool CanUseWMD(const Actor&, Results*) const;
-    [[nodiscard]] bool CanDeployWMD(const Actor*, Id incoming, Results*) const;
-    [[nodiscard]] bool CanAirPillage(const Actor&, Id incoming, PlotCoord) const;
-    [[nodiscard]] bool TestAirAttackInto(const Actor&, PlotCoord) const;
-    [[nodiscard]] bool TestAirAttackInto(const Actor&, Id x, Id y) const;
-    [[nodiscard]] bool TestAirAttackInto(const Actor&, const Map::Plot*) const;
-    [[nodiscard]] bool IsBetterAntiAirThan(const Unit*, const Unit*, const Unit*) const;
-    [[nodiscard]] const Unit* GetBestAntiAir(const movement::Placement&, PlotCoord, const Unit* excluded,
-                                            Id defender, Id attacker, const Unit*, Hash flags) const;
-    void AddSupportMembers(Results*, Hash flags) const;
-    bool AirAttackInto(Actor&, PlotCoord) const;
-    bool AirAttackInto(Actor&, Id x, Id y) const;
-    bool AirAttackInto(Actor&, const Map::Plot*) const;
-    bool GenerateAirCombatResults(Results*, Random*) const;
-    void GenerateAirUnitVsUnitCombatResults(Results&, Random*) const;
-    void GenerateAirUnitVsDistrictCombatResults(Results&, Random*) const;
-    bool GenerateAirUnitVsLocationCombatResults(Results&, Random*) const;
-    void SendUnitDeathNotification(const Results&, Slot victim, Slot victor) const;
+    [[nodiscard]] bool AreTeamsFriendly(const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id target) const;
+    [[nodiscard]] bool CanAttackPlot(const Simulation::RangedOperations::Actor*, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] bool CanUseWMD(const Simulation::RangedOperations::Actor&, Results*) const;
+    [[nodiscard]] bool CanDeployWMD(const Simulation::RangedOperations::Actor*, Simulation::RangedOperations::Id incoming, Results*) const;
+    [[nodiscard]] bool CanAirPillage(const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id incoming, Simulation::PlotCoord) const;
+    [[nodiscard]] bool TestAirAttackInto(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    [[nodiscard]] bool TestAirAttackInto(const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y) const;
+    [[nodiscard]] bool TestAirAttackInto(const Simulation::RangedOperations::Actor&, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] bool IsBetterAntiAirThan(const Simulation::RangedOperations::Unit*, const Simulation::RangedOperations::Unit*, const Simulation::RangedOperations::Unit*) const;
+    [[nodiscard]] const Simulation::RangedOperations::Unit* GetBestAntiAir(const GameCore::Rules::Players::Shared::Instance&, Simulation::PlotCoord, const Simulation::RangedOperations::Unit* excluded,
+                                            Simulation::RangedOperations::Id defender, Simulation::RangedOperations::Id attacker, const Simulation::RangedOperations::Unit*, Simulation::RangedOperations::Hash flags) const;
+    void AddSupportMembers(Results*, Simulation::RangedOperations::Hash flags) const;
+    bool AirAttackInto(Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    bool AirAttackInto(Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y) const;
+    bool AirAttackInto(Simulation::RangedOperations::Actor&, const GameCore::Map::IInstance::Plot*) const;
+    bool GenerateAirCombatResults(Results*, GameCore::Random*) const;
+    void GenerateAirUnitVsUnitCombatResults(Results&, GameCore::Random*) const;
+    void GenerateAirUnitVsDistrictCombatResults(Results&, GameCore::Random*) const;
+    bool GenerateAirUnitVsLocationCombatResults(Results&, GameCore::Random*) const;
+    void SendUnitDeathNotification(const Results&, Simulation::RangedOperations::Slot victim, Simulation::RangedOperations::Slot victor) const;
     void ResolveInterceptorKilledByAttacker(const Results&) const;
     void ResolveAttackerKilledByInterceptor(const Results&) const;
     void ResolveNonFatalAttackerInterception(const Results&) const;
@@ -268,76 +282,76 @@ struct World {
     void ResolveAirUnitVsDistrictCombat(const Results&) const;
     void ResolveAirUnitVsLocationCombat(const Results&) const;
 
-    void BindMoveTo(ops::MoveServices&) const;
-    [[nodiscard]] const Unit* GetBestReligiousDefender(const movement::Placement&, movement::Occupants,
-                                                      Id, Id, const Unit*, Hash) const;
-    [[nodiscard]] const Unit* GetBestReligiousDefender(const movement::Placement&, PlotCoord,
-                                                      Id, Id, const Unit*, Hash) const;
-    [[nodiscard]] bool TestAttackInto(const Actor&, PlotCoord) const;
-    [[nodiscard]] bool TestAttackInto(const Actor&, Id x, Id y) const;
-    [[nodiscard]] bool TestAttackInto(const Actor&, const Map::Plot*) const;
-    bool AttackInto(Actor&, PlotCoord, bool* teleported = nullptr) const;
-    bool AttackInto(Actor&, Id x, Id y, bool* teleported = nullptr) const;
-    bool AttackInto(Actor&, const Map::Plot*, bool* teleported = nullptr) const;
-    void GenerateMeleeUnitVsUnitCombatResults(Results&, Random*) const;
-    void GenerateMeleeUnitVsDistrictCombatResults(Results&, Random*) const;
-    bool GenerateMeleeCombatResults(Results*, Random*) const;
+    void BindMoveTo(Simulation::SkipTurn::MoveServices&) const;
+    [[nodiscard]] const Simulation::RangedOperations::Unit* GetBestReligiousDefender(const GameCore::Rules::Players::Shared::Instance&, Simulation::Movement::Occupants,
+                                                      Simulation::RangedOperations::Id, Simulation::RangedOperations::Id, const Simulation::RangedOperations::Unit*, Simulation::RangedOperations::Hash) const;
+    [[nodiscard]] const Simulation::RangedOperations::Unit* GetBestReligiousDefender(const GameCore::Rules::Players::Shared::Instance&, Simulation::PlotCoord,
+                                                      Simulation::RangedOperations::Id, Simulation::RangedOperations::Id, const Simulation::RangedOperations::Unit*, Simulation::RangedOperations::Hash) const;
+    [[nodiscard]] bool TestAttackInto(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    [[nodiscard]] bool TestAttackInto(const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y) const;
+    [[nodiscard]] bool TestAttackInto(const Simulation::RangedOperations::Actor&, const GameCore::Map::IInstance::Plot*) const;
+    bool AttackInto(Simulation::RangedOperations::Actor&, Simulation::PlotCoord, bool* teleported = nullptr) const;
+    bool AttackInto(Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y, bool* teleported = nullptr) const;
+    bool AttackInto(Simulation::RangedOperations::Actor&, const GameCore::Map::IInstance::Plot*, bool* teleported = nullptr) const;
+    void GenerateMeleeUnitVsUnitCombatResults(Results&, GameCore::Random*) const;
+    void GenerateMeleeUnitVsDistrictCombatResults(Results&, GameCore::Random*) const;
+    bool GenerateMeleeCombatResults(Results*, GameCore::Random*) const;
     void ResolveMeleeCombat(const Results&) const;
     void ResolveMeleeUnitVsUnitCombat(const Results&) const;
     void ResolveMeleeUnitVsDistrictCombat(const Results&) const;
-    bool GenerateReligiousCombatResults(Results*, Random*, bool execution = true) const;
-    bool GenerateReligiousUnitVsUnitCombatResults(Results&, Random*, bool execution = true) const;
+    bool GenerateReligiousCombatResults(Results*, GameCore::Random*, bool execution = true) const;
+    bool GenerateReligiousUnitVsUnitCombatResults(Results&, GameCore::Random*, bool execution = true) const;
     void ResolveReligiousCombat(const Results&) const;
     void ResolveReligiousUnitVsUnitCombat(const Results&) const;
     void AwardPostCombatEffects(const Results&) const;
 
-    bool CanAttackTarget(const Actor& context, Id player, const Unit* defender, Type) const;
-    bool CanAttackTarget(const Actor& context, const city_range_attack::District* source, const Unit* defender, Type) const;
-    [[nodiscard]] bool CanAttackPlayer(const Actor&, Id player, Id target) const;
-    [[nodiscard]] bool CanAttackTarget(const Actor&, Id player, const Site*, Type) const;
-    [[nodiscard]] bool CanAttackTarget(const Actor&, const Site&, Type) const;
-    [[nodiscard]] bool CanAttackTarget(const Actor&, const Actor&, Type) const;
-    [[nodiscard]] bool TestPriorityTargetAttackInto(const Actor&, PlotCoord) const;
-    bool PriorityTargetAttackInto(Actor&, PlotCoord) const;
-    bool TestRangedAttackInto(const Actor& unit, int x, int y) const;
-    bool TestRangedAttackInto(const Actor& unit, const Map::Plot* plot) const;
-    [[nodiscard]] bool TestRangedAttackInto(const Actor&, PlotCoord) const;
-    bool RangedAttackInto(Actor&, PlotCoord) const;
-    bool RangedAttackInto(Actor&, Id x, Id y) const;
-    bool RangedAttackInto(Actor&, const Map::Plot*) const;
-    [[nodiscard]] Id CalculateDamage(const Results&, Hash defense, Random*) const;
-    void GenerateRangedUnitVsUnitCombatResults(Results&, Random*) const;
-    void GenerateBombardUnitVsUnitCombatResults(Results&, Random*) const;
-    void GenerateRangedUnitVsDistrictCombatResults(Results&, Random*) const;
-    void GenerateBombardUnitVsDistrictCombatResults(Results&, Random*) const;
-    bool GenerateRangedCombatResults(Results*, Random*, bool execution = true) const;
-    bool GenerateBombardCombatResults(Results*, Random*) const;
-    bool GenerateCombatResults(Results&, Random*, bool execution = true) const;
-    bool GenerateCombatResults(Type, Actor*, Actor*, Results&) const;
-    bool GenerateCombatResults(Type, Actor*, District*, Results&) const;
+    bool CanAttackTarget(const Simulation::RangedOperations::Actor& context, Simulation::RangedOperations::Id player, const Simulation::RangedOperations::Unit* defender, Simulation::RangedOperations::Type) const;
+    bool CanAttackTarget(const Simulation::RangedOperations::Actor& context, const Simulation::CityRangeAttack::District* source, const Simulation::RangedOperations::Unit* defender, Simulation::RangedOperations::Type) const;
+    [[nodiscard]] bool CanAttackPlayer(const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id player, Simulation::RangedOperations::Id target) const;
+    [[nodiscard]] bool CanAttackTarget(const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id player, const Simulation::RangedOperations::Site*, Simulation::RangedOperations::Type) const;
+    [[nodiscard]] bool CanAttackTarget(const Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::Site&, Simulation::RangedOperations::Type) const;
+    [[nodiscard]] bool CanAttackTarget(const Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Type) const;
+    [[nodiscard]] bool TestPriorityTargetAttackInto(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    bool PriorityTargetAttackInto(Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    bool TestRangedAttackInto(const Simulation::RangedOperations::Actor& unit, int x, int y) const;
+    bool TestRangedAttackInto(const Simulation::RangedOperations::Actor& unit, const GameCore::Map::IInstance::Plot* plot) const;
+    [[nodiscard]] bool TestRangedAttackInto(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    bool RangedAttackInto(Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    bool RangedAttackInto(Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id x, Simulation::RangedOperations::Id y) const;
+    bool RangedAttackInto(Simulation::RangedOperations::Actor&, const GameCore::Map::IInstance::Plot*) const;
+    [[nodiscard]] Simulation::RangedOperations::Id CalculateDamage(const Results&, Simulation::RangedOperations::Hash defense, GameCore::Random*) const;
+    void GenerateRangedUnitVsUnitCombatResults(Results&, GameCore::Random*) const;
+    void GenerateBombardUnitVsUnitCombatResults(Results&, GameCore::Random*) const;
+    void GenerateRangedUnitVsDistrictCombatResults(Results&, GameCore::Random*) const;
+    void GenerateBombardUnitVsDistrictCombatResults(Results&, GameCore::Random*) const;
+    bool GenerateRangedCombatResults(Results*, GameCore::Random*, bool execution = true) const;
+    bool GenerateBombardCombatResults(Results*, GameCore::Random*) const;
+    bool GenerateCombatResults(Results&, GameCore::Random*, bool execution = true) const;
+    bool GenerateCombatResults(Simulation::RangedOperations::Type, Simulation::RangedOperations::Actor*, Simulation::RangedOperations::Actor*, Results&) const;
+    bool GenerateCombatResults(Simulation::RangedOperations::Type, Simulation::RangedOperations::Actor*, Simulation::RangedOperations::District*, Results&) const;
     void ResolveRangedCombat(const Results&) const;
     void ResolveRangedUnitVsUnitCombat(const Results&) const;
     void ResolveRangedUnitVsDistrictCombat(const Results&) const;
     void ResolveCombat(Results&) const;
 
 private:
-    void strengths(Results&, combat::MeleeContext) const;
-    Id support_modifier(const Unit& defender, const Unit& attacker) const;
-    bool meets_air_health_threshold(const Actor&, Id incoming) const;
-    Id generate_support(Results&, Random*, bool location = false) const;
-    void generate_air_strike(Results&, Type) const;
-    void air_multiplayer_notice(const Results&, Slot recipient) const;
-    void air_relic(const Results&, Slot victim) const;
-    void air_defeat_event(const Results&, Slot victim, Slot victor) const;
-    void resolve_support(const Results&, std::optional<Slot> attacker_loss, bool unit_target = false) const;
-    void pillage_location(const Results&, const Map::Plot&) const;
-    const Unit* best_defender(const Actor&, PlotCoord, Hash flags = 1) const;
-    const Unit* melee_defender(const Actor&, PlotCoord) const;
-    Id melee_move_cost(Actor&, PlotCoord) const;
-    void advance(const Results&, PlotCoord, bool captured) const;
-    void generate_unit(Results&, Type, Random*) const;
-    void generate_district(Results&, Type, Random*) const;
-    void emit(Step, const Results&) const;
+    void strengths(Results&, Simulation::Combat::MeleeContext) const;
+    Simulation::RangedOperations::Id support_modifier(const Simulation::RangedOperations::Unit& defender, const Simulation::RangedOperations::Unit& attacker) const;
+    bool meets_air_health_threshold(const Simulation::RangedOperations::Actor&, Simulation::RangedOperations::Id incoming) const;
+    Simulation::RangedOperations::Id generate_support(Results&, GameCore::Random*, bool location = false) const;
+    void generate_air_strike(Results&, Simulation::RangedOperations::Type) const;
+    void air_multiplayer_notice(const Results&, Simulation::RangedOperations::Slot recipient) const;
+    void air_relic(const Results&, Simulation::RangedOperations::Slot victim) const;
+    void air_defeat_event(const Results&, Simulation::RangedOperations::Slot victim, Simulation::RangedOperations::Slot victor) const;
+    void resolve_support(const Results&, std::optional<Simulation::RangedOperations::Slot> attacker_loss, bool unit_target = false) const;
+    void pillage_location(const Results&, const GameCore::Map::IInstance::Plot&) const;
+    const Simulation::RangedOperations::Unit* best_defender(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord, Simulation::RangedOperations::Hash flags = 1) const;
+    const Simulation::RangedOperations::Unit* melee_defender(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    Simulation::RangedOperations::Id melee_move_cost(Simulation::RangedOperations::Actor&, Simulation::PlotCoord) const;
+    void advance(const Results&, Simulation::PlotCoord, bool captured) const;
+    void generate_unit(Results&, Simulation::RangedOperations::Type, GameCore::Random*) const;
+    void generate_district(Results&, Simulation::RangedOperations::Type, GameCore::Random*) const;
+    void emit(Simulation::RangedOperations::Step, const Results&) const;
 
 public:
     // XP2 declaration 0x28c9780
@@ -368,12 +382,16 @@ public:
     static void ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults, unsigned int uiPArentEventID);
 };
 
+} // namespace GameCore::Combat
+
+namespace Simulation::RangedOperations {
+
 [[nodiscard]] Type GetCombatType(const Unit*, const Unit*);
 [[nodiscard]] Type GetCombatType(const Unit*, const Site*);
 [[nodiscard]] bool CanCapture(const Actor&, const District&);
 [[nodiscard]] bool CanAttackDomain(const Unit&, Id domain);
 [[nodiscard]] bool CanFightWhileEmbarked(const Unit&, Type);
-[[nodiscard]] Id CalculateExperienceEarned(const Results&, bool attacking, bool kill);
+[[nodiscard]] Id CalculateExperienceEarned(const GameCore::Combat::Results&, bool attacking, bool kill);
 void ChangeDamage(District*, Id delta, Hash defense, Id owner, Id turn);
 
 [[nodiscard]] bool CanBypassCombatUnits(const Unit&);
@@ -381,12 +399,16 @@ void SetBypassCombatUnits(Unit&, bool);
 [[nodiscard]] bool CanFightWhileEmbarked(const Unit&);
 void SetFightWhileEmbarked(Unit&, bool);
 
+}
+
+namespace GameEffects::Effects {
+
 // Linux XP2 RVA 0x2432c60
 struct AdjustUnitBypassCombatUnit {
-    Id enabled = 0;
+    Simulation::RangedOperations::Id enabled = 0;
     bool Initialize(std::optional<bool> bypass);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::RangedOperations::Unit&) const;
+    bool Remove(Simulation::RangedOperations::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -397,10 +419,10 @@ public:
 
 // Linux XP2 RVA 0x2438590
 struct AdjustUnitFightWhileEmbarked {
-    Id enabled = 0;
+    Simulation::RangedOperations::Id enabled = 0;
     bool Initialize(std::optional<bool> can_fight);
-    bool Apply(Unit&) const;
-    bool Remove(Unit&) const;
+    bool Apply(Simulation::RangedOperations::Unit&) const;
+    bool Remove(Simulation::RangedOperations::Unit&) const;
 
 public:
     static const char * GetTypeName();
@@ -409,49 +431,53 @@ public:
     static void Construct();
 };
 
-struct AirAttack final : ops::BaseHandler {
-    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
-    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
-    World& world;
-    explicit AirAttack(World&);
-    static std::unique_ptr<AirAttack> Create(World&);
-    static bool Register(Registry&, World&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const ops::Context&);
-    static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
-    std::shared_ptr<ops::Parameters> MakeParameters() const override;
-    void VisitNeighbor(const Actor&, PlotCoord origin, Id range, const Map::Plot&, Targets&) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
-                  unit_operations::Results*) const override;
-    bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets*) const;
-    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+} // namespace GameEffects::Effects
+
+namespace GameCore::Unit::Operations {
+
+struct AirAttack final : BaseHandler {
+    static GameCore::SharedParameters::SingleLocation* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*);
+    GameCore::Combat::Manager& world;
+    explicit AirAttack(GameCore::Combat::Manager&);
+    static std::unique_ptr<AirAttack> Create(GameCore::Combat::Manager&);
+    static bool Register(Simulation::RangedOperations::Registry&, GameCore::Combat::Manager&);
+    static Simulation::RangedOperations::Hash GetOperationHash();
+    static Simulation::RangedOperations::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static bool MakeRequest(const Simulation::RangedOperations::Registry&, Simulation::PlotCoord, Simulation::SkipTurn::Request&);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    void VisitNeighbor(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord origin, Simulation::RangedOperations::Id range, const GameCore::Map::IInstance::Plot&, Simulation::RangedOperations::Targets&) const;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool,
+                  Simulation::UnitOperations::Results*) const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, bool visible_only, Simulation::RangedOperations::Targets*) const;
+    bool Update(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;
 
 public:
     ~AirAttack() override;
 };
 
-struct RangeAttack final : ops::BaseHandler {
-    static unit_operations::SingleLocation* EditParameters(skip_turn::Parameters*);
-    static const unit_operations::SingleLocation* GetParameters(const skip_turn::Parameters*);
-    World& world;
-    explicit RangeAttack(World&);
-    static std::unique_ptr<RangeAttack> Create(World&);
-    static bool Register(Registry&, World&);
-    static Hash GetOperationHash();
-    static Id GetOperationType(const ops::Context&);
-    static bool MakeRequest(const Registry&, PlotCoord, ops::Request&);
-    std::shared_ptr<ops::Parameters> MakeParameters() const override;
-    bool HasNecessaryVisionOfPlot(const Actor&, PlotCoord, PlotCoord, Id range, bool indirect) const;
-    void VisitRing(const Actor&, const Map::Plot*, Targets&) const;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
-    bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool,
-                  unit_operations::Results*) const override;
-    bool CanStart(const ops::Manager&, const ops::Operation&, bool visible_only, Targets* out) const;
-    bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
+struct RangeAttack final : BaseHandler {
+    static GameCore::SharedParameters::SingleLocation* EditParameters(Simulation::SkipTurn::Parameters*);
+    static const GameCore::SharedParameters::SingleLocation* GetParameters(const Simulation::SkipTurn::Parameters*);
+    GameCore::Combat::Manager& world;
+    explicit RangeAttack(GameCore::Combat::Manager&);
+    static std::unique_ptr<RangeAttack> Create(GameCore::Combat::Manager&);
+    static bool Register(Simulation::RangedOperations::Registry&, GameCore::Combat::Manager&);
+    static Simulation::RangedOperations::Hash GetOperationHash();
+    static Simulation::RangedOperations::Id GetOperationType(const Simulation::SkipTurn::Context&);
+    static bool MakeRequest(const Simulation::RangedOperations::Registry&, Simulation::PlotCoord, Simulation::SkipTurn::Request&);
+    std::shared_ptr<Simulation::SkipTurn::Parameters> MakeParameters() const override;
+    bool HasNecessaryVisionOfPlot(const Simulation::RangedOperations::Actor&, Simulation::PlotCoord, Simulation::PlotCoord, Simulation::RangedOperations::Id range, bool indirect) const;
+    void VisitRing(const Simulation::RangedOperations::Actor&, const GameCore::Map::IInstance::Plot*, Simulation::RangedOperations::Targets&) const;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool) const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, std::optional<Simulation::PlotCoord>, bool,
+                  Simulation::UnitOperations::Results*) const override;
+    bool CanStart(const Manager&, const Simulation::SkipTurn::Operation&, bool visible_only, Simulation::RangedOperations::Targets* out) const;
+    bool Update(Manager&, const Node&, Simulation::SkipTurn::ProcessingData&) const override;
 
 public:
     ~RangeAttack() override;
 };
 
-} // namespace c6::ranged_operations
+} // namespace GameCore::Unit::Operations

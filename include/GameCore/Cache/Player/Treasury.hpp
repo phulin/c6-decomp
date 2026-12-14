@@ -6,7 +6,7 @@
 
 #include <string>
 
-namespace c6 { struct TreasuryInputs; }
+namespace Simulation { struct TreasuryInputs; }
 
 namespace GameCore::Cache::Player {
 
@@ -19,13 +19,13 @@ public:
     // XP2 declaration 0x27f0c20
     void Update(const GameCore::Player::Treasury * pkTreasury, bool bUpdateChildObjects, bool bSyncCheck);
     void Uninitialize();
-    static void Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer, const c6::TreasuryInputs& inputs);
+    static void Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer, const Simulation::TreasuryInputs& inputs);
     void Update(const GameCore::Cache::PlayerTreasury::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    c6::FixedPointT<8> GetGoldYield() const;
+    FixedPointT<8> GetGoldYield() const;
     // XP2 declaration 0x27f0ef0
     // DWARF: std::__1::string GetGoldYieldToolTip() const;
     std::string GetGoldYieldToolTip() const;
-    c6::FixedPointT<8> GetGoldBalance() const;
+    FixedPointT<8> GetGoldBalance() const;
     int GetTotalMaintenance() const;
     // XP2 declaration 0x27f0f60
     // DWARF: std::__1::string GetTotalMaintenanceToolTip() const;

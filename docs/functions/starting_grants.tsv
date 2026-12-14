@@ -55,7 +55,7 @@ rva	implementation	test	status	limits
 0x2c424c0	Simulation::Initialization::StartingGrants::IsValidLocation	tests/GameCore/Game/StartingGrants.cpp test_placement_filters, test_water_search, test_placement	implemented	Custom filters, defender flags and live clan bribes. Terrain, border, combat and defender queries supplied.
 0x2c42d70	Simulation::Initialization::StartingGrants::FindAlternateLocation	tests/GameCore/Game/StartingGrants.cpp test_placement_filters, test_water_search, test_placement	implemented	Copies filter per candidate, resolves live layer and effective domain. Visibility, areas and closest water supplied.
 0x2c43240	Simulation::Initialization::StartingGrants::AreUnitsOfSameType	tests/GameCore/Game/StartingGrants.cpp test_placement	implemented	-
-0x2d577c0	Simulation::Initialization::MakeHash	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	-
+0x2d577c0	GameCore::Utilities::MakeHash	tests/GameCore/Game/StartingGrants.cpp test_lookup	implemented	-
 0x2a4ece0	Simulation::Initialization::FindOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
 0x2a4ede0	Simulation::Initialization::FindOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.
 0x2a4ed80	Simulation::Initialization::RemoveOccupant	tests/GameCore/Game/StartingGrants.cpp test_layer_queries	implemented	Live layers in insertion order.

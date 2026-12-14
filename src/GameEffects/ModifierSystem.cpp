@@ -5,7 +5,7 @@
 #include <bit>
 #include <unordered_set>
 
-namespace c6::modifiers {
+namespace GameEffects {
 
 // Linux XP2 RVA 0x2325d50
 ArgumentDefinition::ArgumentDefinition() = default;
@@ -23,12 +23,20 @@ ArgumentDefinition::ArgumentDefinition(std::string key, std::string text, std::s
 // Linux XP2 RVA 0x2325e60
 bool ArgumentDefinition::operator==(const ArgumentDefinition&) const = default;
 
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
+
 // Linux XP2 RVA 0x233b150
 ModifierFlags::ModifierFlags() : permanent(false), run_once(false), new_only(false), repeatable(false) {}
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x233b160
 SimpleModifierDefinition SimpleModifierDefinition::Create(std::string name, std::uint32_t kind,
-        const ModifierFlags& flags, ModifierArguments args, std::string owner, std::string subject,
+        const Simulation::Modifiers::ModifierFlags& flags, Simulation::Modifiers::ModifierArguments args, std::string owner, std::string subject,
         std::uint16_t owner_count, std::uint16_t subject_count) {
     return {std::move(name), flags.permanent, flags.run_once, flags.new_only, flags.repeatable,
             owner_count, subject_count, std::move(owner), std::move(subject), kind, std::move(args)};
@@ -36,9 +44,9 @@ SimpleModifierDefinition SimpleModifierDefinition::Create(std::string name, std:
 
 // Linux XP2 RVA 0x233b240
 SimpleModifierDefinition SimpleModifierDefinition::WithArguments(const SimpleModifierDefinition& base,
-                                                                 ModifierArguments overrides) {
+                                                                 Simulation::Modifiers::ModifierArguments overrides) {
     // The override constructor initializes the flags anew and copies only the first three.
-    ModifierFlags flags;
+    Simulation::Modifiers::ModifierFlags flags;
     flags.new_only = base.IsNewOnly();
     flags.permanent = base.IsPermanent();
     flags.run_once = base.IsRunOnce();
@@ -56,31 +64,35 @@ SimpleModifierDefinition SimpleModifierDefinition::WithArguments(const SimpleMod
 }
 
 // Linux XP2 RVA 0x233b580
-const ModifierArguments& SimpleModifierDefinition::GetArguments() const { return arguments; }
+const Simulation::Modifiers::ModifierArguments& SimpleModifierDefinition::GetArguments() const { return arguments; }
 
 // Linux XP2 RVA 0x233b590
-ModifierArguments& SimpleModifierDefinition::EditArguments() { return arguments; }
+Simulation::Modifiers::ModifierArguments& SimpleModifierDefinition::EditArguments() { return arguments; }
 
 // Linux XP2 RVA 0x233b510
 std::uint32_t SimpleModifierDefinition::GetTypeId() const { return type; }
 
 // Linux XP2 RVA 0x2331590
-AttachModifierResult::AttachModifierResult(Id code) : code(code) {}
+AttachModifierResult::AttachModifierResult(Simulation::Modifiers::Id code) : code(code) {}
 
 // Linux XP2 RVA 0x23315a0
-AttachModifierResult::AttachModifierResult(Id code, Modifier modifier)
+AttachModifierResult::AttachModifierResult(Simulation::Modifiers::Id code, Simulation::Modifiers::Modifier modifier)
     : code(code), modifier(std::move(modifier)) {}
 
+} // namespace GameEffects
+
+namespace GameEffects::Factories {
+
 // Linux XP2 RVA 0x2327dc0
-DynamicModifierFactory::DynamicModifierFactory(Resolve resolve, std::shared_ptr<CollectionFactory> collection,
-                                               std::shared_ptr<EffectFactory> effect)
+DynamicModifierFactory::DynamicModifierFactory(Simulation::Modifiers::Resolve resolve, std::shared_ptr<Simulation::Modifiers::CollectionFactory> collection,
+                                               std::shared_ptr<Simulation::Modifiers::EffectFactory> effect)
     : resolve(std::move(resolve)), collection(std::move(collection)), effect(std::move(effect)) {}
 
 // Linux XP2 RVA 0x2327e00
-Modifier DynamicModifierFactory::Create(const Object& object, const Definition& definition,
-                                         std::function<void(Id)> clear) const {
+Simulation::Modifiers::Modifier DynamicModifierFactory::Create(const Simulation::Modifiers::Object& object, const Simulation::Modifiers::Definition& definition,
+                                         std::function<void(Simulation::Modifiers::Id)> clear) const {
     auto primary = object->GetPrimaryObject();
-    std::shared_ptr<SimpleCollection> items;
+    std::shared_ptr<GameEffects::Collections::SimpleCollection> items;
     if (collection) {
         items = collection->create(primary);
         if (!items) return {};
@@ -88,12 +100,12 @@ Modifier DynamicModifierFactory::Create(const Object& object, const Definition& 
     if (!effect) return {};
     auto instance = effect->create(definition, primary);
     if (!instance) return {};
-    return std::make_shared<DynamicModifier>(object, definition, std::move(*instance), Set{},
+    return std::make_shared<GameEffects::Modifiers::DynamicModifier>(object, definition, std::move(*instance), Simulation::Modifiers::Set{},
                                              resolve, std::move(items), std::move(clear));
 }
 
 // Linux XP2 RVA 0x2328270
-Id DynamicModifierFactory::ValidateDefinition(const Definition& definition) const {
+Simulation::Modifiers::Id DynamicModifierFactory::ValidateDefinition(const Simulation::Modifiers::Definition& definition) const {
     return effect ? effect->validate(definition) : 1;
 }
 
@@ -105,23 +117,27 @@ std::uint32_t DynamicModifierFactory::GetCollectionTypeId() const {
 // Linux XP2 RVA 0x23282b0
 std::uint32_t DynamicModifierFactory::GetEffectTypeId() const { return effect ? effect->type : 0; }
 
+} // namespace GameEffects::Factories
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x241ba10
-std::shared_ptr<DynamicModifierFactory> ModifierLibrary::GetModifierFactoryByType(std::uint32_t type) const {
+std::shared_ptr<GameEffects::Factories::DynamicModifierFactory> ModifierLibrary::GetModifierFactoryByType(std::uint32_t type) const {
     const auto it = factories.find(type);
     return it == factories.end() ? nullptr : it->second;
 }
 
 // Linux XP2 RVA 0x241b900
-bool ModifierLibrary::Register(std::uint32_t type, const std::shared_ptr<DynamicModifierFactory>& factory) {
-    using Repository = GameEffects::FactoryRepository<std::uint32_t, std::shared_ptr<DynamicModifierFactory>>;
+bool ModifierLibrary::Register(std::uint32_t type, const std::shared_ptr<GameEffects::Factories::DynamicModifierFactory>& factory) {
+    using Repository = GameEffects::FactoryRepository<std::uint32_t, std::shared_ptr<GameEffects::Factories::DynamicModifierFactory>>;
     return Repository::Register(factories, type, factory);
 }
 
 // Linux XP2 RVA 0x232eca0
-void ModifierLibrary::Initialize(const ModifierRegistry& registry) {
-    const auto owner = initialization::MakeHash("COLLECTION_OWNER");
+void ModifierLibrary::Initialize(const Simulation::Modifiers::ModifierRegistry& registry) {
+    const auto owner = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
     for (const auto& row : registry.rows) {
-        std::shared_ptr<CollectionFactory> collection;
+        std::shared_ptr<Simulation::Modifiers::CollectionFactory> collection;
         if (row.collection != owner) {
             const auto found = std::ranges::find_if(registry.collections,
                 // Linux XP2 RVA 0x23f91f0
@@ -133,15 +149,19 @@ void ModifierLibrary::Initialize(const ModifierRegistry& registry) {
             // Linux XP2 RVA 0x23f9210
             [&row](const auto& item) { return item->type == row.effect; });
         if (effect == registry.effects.end()) continue;
-        Register(row.type, std::make_shared<DynamicModifierFactory>(registry.resolve, collection, *effect));
+        Register(row.type, std::make_shared<GameEffects::Factories::DynamicModifierFactory>(registry.resolve, collection, *effect));
     }
 }
 
 // Linux XP2 RVA 0x2328cf0
-void ModifierSystem::Initialize(const ModifierRegistry& registry) {
+void ModifierSystem::Initialize(const Simulation::Modifiers::ModifierRegistry& registry) {
     library_.Initialize(registry);
-    library_.owner_type = initialization::MakeHash("COLLECTION_OWNER");
+    library_.owner_type = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
 }
+
+} // namespace GameEffects
+
+namespace Simulation::Modifiers {
 
 // Linux XP2 RVA 0x20ea2f0
 std::uint32_t HashSequence(std::string_view key) {
@@ -150,19 +170,23 @@ std::uint32_t HashSequence(std::string_view key) {
     return hash;
 }
 
+}
+
+namespace GameEffects {
+
 // Linux XP2 RVA 0x232f120
-std::vector<Definition> ModifierSystem::GetModifierDefinitions() const {
+std::vector<Simulation::Modifiers::Definition> ModifierSystem::GetModifierDefinitions() const {
     // Replay the MSVC2012 table order only when enumerating. Each new bucket
     // goes at the end of the list, each collision at the front of its bucket.
-    std::vector<std::vector<Definition>> buckets(8);
+    std::vector<std::vector<Simulation::Modifiers::Definition>> buckets(8);
     std::vector<std::size_t> order;
-    const auto insert = [&](const Definition& def) {
-        const auto key = HashSequence(def->GetId()) & (buckets.size() - 1);
+    const auto insert = [&](const Simulation::Modifiers::Definition& def) {
+        const auto key = Simulation::Modifiers::HashSequence(def->GetId()) & (buckets.size() - 1);
         auto& bucket = buckets[key];
         if (bucket.empty()) order.push_back(key);
         bucket.push_back(def);
     };
-    std::vector<Definition> result;
+    std::vector<Simulation::Modifiers::Definition> result;
     result.reserve(definitions_.size());
     const auto collect = [&] {
         result.clear();
@@ -190,16 +214,16 @@ std::vector<Definition> ModifierSystem::GetModifierDefinitions() const {
 ModifierSystem::ModifierSystem() = default;
 
 // Linux XP2 RVA 0x232f070
-Id ModifierSystem::GetNextModifierId() const { return next_; }
+Simulation::Modifiers::Id ModifierSystem::GetNextModifierId() const { return next_; }
 
 // Linux XP2 RVA 0x232f080
-void ModifierSystem::SetNextModifierId(Id id) { next_ = id; }
+void ModifierSystem::SetNextModifierId(Simulation::Modifiers::Id id) { next_ = id; }
 
 // Linux XP2 RVA 0x232f090
 ModifierLibrary& ModifierSystem::GetLibrary() { return library_; }
 
 // Linux XP2 RVA 0x232f0a0
-void ModifierSystem::AddModifierDefinition(const Definition& definition) {
+void ModifierSystem::AddModifierDefinition(const Simulation::Modifiers::Definition& definition) {
     const auto factory = library_.GetModifierFactoryByType(definition->GetTypeId());
     if (factory && factory->extend_arguments) factory->extend_arguments(definition);
     if (definitions_.emplace(definition->GetId(), definition).second)
@@ -207,7 +231,7 @@ void ModifierSystem::AddModifierDefinition(const Definition& definition) {
 }
 
 // Linux XP2 RVA 0x232f1e0
-Definition ModifierSystem::GetModifierDefinition(const std::string& name) const {
+Simulation::Modifiers::Definition ModifierSystem::GetModifierDefinition(const std::string& name) const {
     const auto it = definitions_.find(name);
     return it == definitions_.end() ? nullptr : it->second;
 }
@@ -230,7 +254,7 @@ void ModifierSystem::ClearAllModifierDefinitions() {
 }
 
 // Linux XP2 RVA 0x232f2d0
-AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const std::string& name,
+AttachModifierResult ModifierSystem::AttachModifier(const Simulation::Modifiers::Object& owner, const std::string& name,
                                                      bool activate) {
     if (!owner || name.empty()) return AttachModifierResult(2);
     auto definition = GetModifierDefinition(name);
@@ -239,8 +263,8 @@ AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const s
 }
 
 // Linux XP2 RVA 0x232fa90
-AttachModifierResult ModifierSystem::AttachModifierWithState(const Object& owner, Definition definition,
-    Objects subjects, Objects tracked, const Objects& ignored, bool active, bool was_active, Id id) {
+AttachModifierResult ModifierSystem::AttachModifierWithState(const Simulation::Modifiers::Object& owner, Simulation::Modifiers::Definition definition,
+    Simulation::Modifiers::Objects subjects, Simulation::Modifiers::Objects tracked, const Simulation::Modifiers::Objects& ignored, bool active, bool was_active, Simulation::Modifiers::Id id) {
     if (!owner || !definition) return AttachModifierResult(3);
     const auto limit = definition->GetOwnerStackLimit();
     if (limit && GetModifierOwnedByCount(definition->GetId(), owner) >= limit)
@@ -248,7 +272,7 @@ AttachModifierResult ModifierSystem::AttachModifierWithState(const Object& owner
     const auto factory = library_.GetModifierFactoryByType(definition->GetTypeId());
     if (!factory) return AttachModifierResult(1);
     if (factory->extend_arguments) factory->extend_arguments(definition);
-    auto modifier = factory->Create(owner, definition, [this, lifetime = std::weak_ptr(lifetime_)](Id id) {
+    auto modifier = factory->Create(owner, definition, [this, lifetime = std::weak_ptr(lifetime_)](Simulation::Modifiers::Id id) {
         if (!lifetime.expired()) ClearModifier(id);
     });
     if (!modifier) return AttachModifierResult(factory->ValidateDefinition(definition) == 2 ? 2 : 3);
@@ -259,7 +283,7 @@ AttachModifierResult ModifierSystem::AttachModifierWithState(const Object& owner
 }
 
 // Linux XP2 RVA 0x232f380
-AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const Definition& definition,
+AttachModifierResult ModifierSystem::AttachModifier(const Simulation::Modifiers::Object& owner, const Simulation::Modifiers::Definition& definition,
                                                      bool activate) {
     if (!owner || !definition) return AttachModifierResult(3);
     const auto limit = definition->GetOwnerStackLimit();
@@ -267,12 +291,12 @@ AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const D
         return AttachModifierResult(4);
     const auto factory = library_.GetModifierFactoryByType(definition->GetTypeId());
     if (!factory) return AttachModifierResult(1);
-    auto modifier = factory->Create(owner, definition, [this, lifetime = std::weak_ptr(lifetime_)](Id id) {
+    auto modifier = factory->Create(owner, definition, [this, lifetime = std::weak_ptr(lifetime_)](Simulation::Modifiers::Id id) {
         if (!lifetime.expired()) ClearModifier(id);
     });
     if (!modifier) return AttachModifierResult(factory->ValidateDefinition(definition) == 2 ? 2 : 3);
     const auto id = next_;
-    next_ = std::bit_cast<Id>(static_cast<std::uint32_t>(id) + 1u);
+    next_ = std::bit_cast<Simulation::Modifiers::Id>(static_cast<std::uint32_t>(id) + 1u);
     modifier->SetInstanceId(id);
     instances_.emplace(modifier->GetInstanceId(), modifier);
     if (activate) modifier->Activate();
@@ -280,8 +304,8 @@ AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const D
 }
 
 // Linux XP2 RVA 0x232f720
-AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const std::string& name,
-                                                     ModifierArguments arguments, bool activate) {
+AttachModifierResult ModifierSystem::AttachModifier(const Simulation::Modifiers::Object& owner, const std::string& name,
+                                                     Simulation::Modifiers::ModifierArguments arguments, bool activate) {
     if (!owner || name.empty()) return AttachModifierResult(2);
     auto definition = GetModifierDefinition(name);
     if (!definition) return AttachModifierResult(1);
@@ -289,8 +313,8 @@ AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const s
 }
 
 // Linux XP2 RVA 0x232f810
-AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const Definition& definition,
-                                                     ModifierArguments arguments, bool activate) {
+AttachModifierResult ModifierSystem::AttachModifier(const Simulation::Modifiers::Object& owner, const Simulation::Modifiers::Definition& definition,
+                                                     Simulation::Modifiers::ModifierArguments arguments, bool activate) {
     if (!definition) return AttachModifierResult(3);
     if (arguments.empty()) return AttachModifier(owner, definition, activate);
     auto copy = std::make_shared<SimpleModifierDefinition>(
@@ -299,9 +323,9 @@ AttachModifierResult ModifierSystem::AttachModifier(const Object& owner, const D
 }
 
 // Linux XP2 RVA 0x232f920
-Id ModifierSystem::GetModifierOwnedByCount(const std::string& name, const Object& object) const {
+Simulation::Modifiers::Id ModifierSystem::GetModifierOwnedByCount(const std::string& name, const Simulation::Modifiers::Object& object) const {
     if (!object) return 0;
-    Id count = 0;
+    Simulation::Modifiers::Id count = 0;
     for (const auto& [id, modifier] : instances_) {
         if (!modifier || modifier->GetDefinition()->GetId() != name) continue;
         const auto& owner = modifier->GetOwner();
@@ -311,52 +335,52 @@ Id ModifierSystem::GetModifierOwnedByCount(const std::string& name, const Object
 }
 
 // Linux XP2 RVA 0x2330750
-Modifier ModifierSystem::GetModifier(Id id) const {
+Simulation::Modifiers::Modifier ModifierSystem::GetModifier(Simulation::Modifiers::Id id) const {
     const auto it = instances_.find(id);
     return it == instances_.end() ? nullptr : it->second;
 }
 
 // Linux XP2 RVA 0x2331100
-Modifiers ModifierSystem::GetAllModifiers() const {
-    Modifiers result;
+Simulation::Modifiers::Modifiers ModifierSystem::GetAllModifiers() const {
+    Simulation::Modifiers::Modifiers result;
     for (const auto& [_, instance] : instances_) result.push_back(instance);
     return result;
 }
 
 // Linux XP2 RVA 0x2331200
-Modifiers ModifierSystem::GetModifiersAffecting(const Object& object) const {
-    Modifiers result;
+Simulation::Modifiers::Modifiers ModifierSystem::GetModifiersAffecting(const Simulation::Modifiers::Object& object) const {
+    Simulation::Modifiers::Modifiers result;
     if (!object) return result;
-    std::vector<Id> ids;
+    std::vector<Simulation::Modifiers::Id> ids;
     object->GetModifiersAffecting(ids);
-    for (Id id : ids) result.push_back(GetModifier(id));
+    for (Simulation::Modifiers::Id id : ids) result.push_back(GetModifier(id));
     return result;
 }
 
 // Linux XP2 RVA 0x2331310
-Modifiers ModifierSystem::GetModifiersOwnedBy(const Object& object) const {
-    Modifiers result;
+Simulation::Modifiers::Modifiers ModifierSystem::GetModifiersOwnedBy(const Simulation::Modifiers::Object& object) const {
+    Simulation::Modifiers::Modifiers result;
     if (!object) return result;
-    for (Id id : object->GetOwnedModifiers())
+    for (Simulation::Modifiers::Id id : object->GetOwnedModifiers())
         if (auto instance = GetModifier(id)) result.push_back(std::move(instance));
     return result;
 }
 
 // Linux XP2 RVA 0x2331400
-Modifiers ModifierSystem::GetModifiersReferencing(const Object& object) const {
-    Modifiers result;
+Simulation::Modifiers::Modifiers ModifierSystem::GetModifiersReferencing(const Simulation::Modifiers::Object& object) const {
+    Simulation::Modifiers::Modifiers result;
     for (const auto& [_, instance] : instances_)
         if (instance->References(object)) result.push_back(instance);
     return result;
 }
 
 // Linux XP2 RVA 0x23307b0
-void ModifierSystem::ClearModifier(const Modifier& modifier) {
+void ModifierSystem::ClearModifier(const Simulation::Modifiers::Modifier& modifier) {
     if (modifier) ClearModifier(modifier->GetInstanceId());
 }
 
 // Linux XP2 RVA 0x2331050
-bool ModifierSystem::ClearModifier(Id id) {
+bool ModifierSystem::ClearModifier(Simulation::Modifiers::Id id) {
     const auto it = instances_.find(id);
     if (it == instances_.end()) return false;
     auto held = it->second;
@@ -365,10 +389,10 @@ bool ModifierSystem::ClearModifier(Id id) {
 }
 
 // Linux XP2 RVA 0x2330fd0
-void ModifierSystem::ClearModifiers(const Object& owner) {
+void ModifierSystem::ClearModifiers(const Simulation::Modifiers::Object& owner) {
     if (!owner) return;
     const auto ids = owner->GetOwnedModifiers();
-    for (Id id : ids) ClearModifier(id);
+    for (Simulation::Modifiers::Id id : ids) ClearModifier(id);
 }
 
 // Linux XP2 RVA 0x2328980
@@ -383,10 +407,10 @@ void ModifierSystem::DisableAllModifiers() {
 }
 
 // Linux XP2 RVA 0x2331560
-void ModifierSystem::ObjectDestroyed(const Object& object) {
+void ModifierSystem::ObjectDestroyed(const Simulation::Modifiers::Object& object) {
     if (!object) return;
     ClearModifiers(object);
     object->GetOnDestroyed().Emit(object);
 }
 
-} // namespace c6::modifiers
+} // namespace GameEffects

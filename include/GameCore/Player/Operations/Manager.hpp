@@ -19,23 +19,43 @@
 #include <vector>
 
 namespace GameCore::Lua { struct Host; }
-namespace c6 { class Treasury; struct Map; }
-namespace c6::visibility { struct Manager; }
-namespace c6::great_people { struct GreatPeople; class GreatPeoplePoints; }
-namespace c6::eras { struct GameEras; }
-namespace c6::religion { struct GameReligion; struct PlayerReligion; struct FoundingEffects; }
-namespace c6::world { struct Religion; struct Congress; }
-namespace c6::research { struct GameTechs; struct PlayerTechs; enum class Report : std::uint32_t; }
-namespace c6::civics { struct GameCulture; struct PlayerCulture; enum class Report : std::uint32_t; }
-namespace c6::governors { struct Governors; }
+namespace GameCore::Player { class Treasury; }
+namespace GameCore::Map { struct IInstance; }
+namespace GameCore::Map::Player::Visibility { struct Manager; }
+namespace GameCore::Game { struct GreatPeople; }
+namespace GameCore::Player { class GreatPeoplePoints; }
 
-namespace c6::archaeology { struct World; }
-namespace c6::culture_operations { struct ActivationPlot; }
-namespace c6::found_city { struct Record; }
-namespace c6::initialization { struct StartingUnit; }
-namespace c6::unit_lifetime { struct Manager; }
+namespace GameCore::Game {
 
-namespace c6::player_operations {
+struct Eras;
+
+struct Religion;
+
+} // namespace GameCore::Game
+
+namespace GameCore::Player { struct Religion; }
+namespace Simulation::Religion { struct FoundingEffects; }
+namespace Simulation::World { struct Religion; struct Congress; }
+namespace GameCore::Game { struct Techs; }
+namespace GameCore::Player { struct Techs; }
+namespace Simulation::Research { enum class Report : std::uint32_t; }
+namespace GameCore::Game { struct Culture; }
+namespace GameCore::Player { struct Culture; }
+namespace Simulation::Civics { enum class Report : std::uint32_t; }
+namespace GameCore::Player { struct Governors; }
+namespace GameCore::Game { struct Archaeology; }
+namespace Simulation::CultureOperations { struct ActivationPlot; }
+namespace GameCore::City { struct Instance; }
+
+namespace GameCore::Unit {
+
+struct Instance;
+
+struct Manager;
+
+} // namespace GameCore::Unit
+
+namespace Simulation::PlayerOperations {
 
 using Hash = std::uint32_t;
 using Id = std::int32_t;
@@ -58,7 +78,7 @@ enum class Operation : Hash {
     resolution_vote = 0xb0cfd998, submit_turn = 0x35239b93
 };
 
-namespace key {
+namespace Key {
 inline constexpr Hash tech = 0x14b7f8a8, civic = 0xa60f82f4, insert_mode = 0xac2fdc09,
     belief = 0xa44b2907, religion = 0x22a25b8b, religion_name = 0x0addd95f,
     player_one = 0x0483191c, player_two = 0x6f25158b, individual = 0x385fc342, yield = 0x2b8aba02,
@@ -104,17 +124,21 @@ private:
     std::vector<Entry> entries;
 };
 
+}
+
+namespace GameCore::Player::Operations {
+
 struct Request {
-    Operation type;
-    Id mode;
-    Parameters parameters{};
+    Simulation::PlayerOperations::Operation type;
+    Simulation::PlayerOperations::Id mode;
+    Simulation::PlayerOperations::Parameters parameters{};
     Request();
     ~Request();
     Request(const Request&);
     Request(Request&&) noexcept;
     Request& operator=(const Request&);
-    [[nodiscard]] const Parameters& GetParameters() const;
-    Parameters& EditParameters();
+    [[nodiscard]] const Simulation::PlayerOperations::Parameters& GetParameters() const;
+    Simulation::PlayerOperations::Parameters& EditParameters();
 };
 
 struct BaseHandler {
@@ -122,18 +146,18 @@ struct BaseHandler {
     [[nodiscard]] virtual bool CanBeInterrupted() const { return false; }
     // Linux XP2 RVA 0x2b56010
     virtual bool Deactivate() { return true; }
-    Operation type;
-    Id player = -1;
-    Parameters parameters{};
+    Simulation::PlayerOperations::Operation type;
+    Simulation::PlayerOperations::Id player = -1;
+    Simulation::PlayerOperations::Parameters parameters{};
 
     BaseHandler();
-    explicit BaseHandler(Operation operation) : BaseHandler() { type = operation; }
+    explicit BaseHandler(Simulation::PlayerOperations::Operation operation) : BaseHandler() { type = operation; }
     virtual ~BaseHandler();
-    Operation GetType() const;
-    void Initialize(Id, const Parameters&);
-    void Initialize(Id, const Request&);
-    [[nodiscard]] virtual bool MakeRequest(Id, const Parameters&, Request*) const;
-    [[nodiscard]] virtual bool CanStart(bool visible_only, Parameters* results) const = 0;
+    Simulation::PlayerOperations::Operation GetType() const;
+    void Initialize(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&);
+    void Initialize(Simulation::PlayerOperations::Id, const Request&);
+    [[nodiscard]] virtual bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const;
+    [[nodiscard]] virtual bool CanStart(bool visible_only, Simulation::PlayerOperations::Parameters* results) const = 0;
     virtual void Start();
     virtual bool Write(std::ostream&) const;
     virtual bool Read(std::istream&);
@@ -142,6 +166,10 @@ struct BaseHandler {
     void Destruct();
 };
 
+} // namespace GameCore::Player::Operations
+
+namespace Simulation::PlayerOperations {
+
 struct Factories {
     Factory script{}, observer{}, hire{}, bribe{}, ransom{}, incite{};
 
@@ -149,17 +177,21 @@ struct Factories {
     void BindScript(GameCore::Lua::Host&);
 };
 
-struct Registry {
-    std::map<Hash, std::string> names{};
-    std::map<Operation, GameCore::Player::Operations::HandlerEntry> handlers{};
+}
+
+namespace GameCore::Player::Operations {
+
+struct Manager {
+    std::map<Simulation::PlayerOperations::Hash, std::string> names{};
+    std::map<Simulation::PlayerOperations::Operation, GameCore::Player::Operations::HandlerEntry> handlers{};
 
     void RegisterName(const char*);
-    [[nodiscard]] const char* GetKeyName(Hash) const;
-    void RegisterHandler(Operation, const Factory&);
-    void RegisterHandler(const char*, const Factory&);
-    void Initialize(const Factories& = {});
-    [[nodiscard]] Handler CreateHandler(Operation) const;
-    [[nodiscard]] Handler CreateHandler(Id, const Request&) const;
+    [[nodiscard]] const char* GetKeyName(Simulation::PlayerOperations::Hash) const;
+    void RegisterHandler(Simulation::PlayerOperations::Operation, const Simulation::PlayerOperations::Factory&);
+    void RegisterHandler(const char*, const Simulation::PlayerOperations::Factory&);
+    void Initialize(const Simulation::PlayerOperations::Factories& = {});
+    [[nodiscard]] Simulation::PlayerOperations::Handler CreateHandler(Simulation::PlayerOperations::Operation) const;
+    [[nodiscard]] Simulation::PlayerOperations::Handler CreateHandler(Simulation::PlayerOperations::Id, const Request&) const;
 
 public:
     // XP2 declaration 0x2b562f0
@@ -172,6 +204,10 @@ public:
     static void Uninitialize();
 };
 
+} // namespace GameCore::Player::Operations
+
+namespace Simulation::PlayerOperations {
+
 struct Effects {
     virtual ~Effects() = default;
     virtual void ReportOperation(Id player, Hash operation) = 0;
@@ -179,36 +215,36 @@ struct Effects {
 };
 
 struct Religion {
-    religion::GameReligion& game;
-    world::Religion& world;
-    religion::PlayerReligion& player;
-    religion::FoundingEffects& effects;
+    GameCore::Game::Religion& game;
+    World::Religion& world;
+    GameCore::Player::Religion& player;
+    Simulation::Religion::FoundingEffects& effects;
     Id turn;
 };
 
 struct Technologies {
-    const research::GameTechs& game;
-    research::PlayerTechs& player;
+    const GameCore::Game::Techs& game;
+    GameCore::Player::Techs& player;
     std::span<const Hash> hashes{};
-    std::function<void(research::Report, Id)> report{};
+    std::function<void(Research::Report, Id)> report{};
 };
 
 struct Civics {
-    const civics::GameCulture& game;
-    civics::PlayerCulture& player;
+    const GameCore::Game::Culture& game;
+    GameCore::Player::Culture& player;
     std::span<const Hash> hashes{};
-    std::function<void(civics::Report, Id)> report{};
+    std::function<void(Simulation::Civics::Report, Id)> report{};
 };
 
 struct Unlock {
     Id cost;
     bool with_faith;
-    Treasury* treasury;
+    GameCore::Player::Treasury* treasury;
     std::function<void(Id)> report_civic_completed;
 };
 
 struct Congress {
-    world::Congress& world;
+    World::Congress& world;
     Id current_turn;
     Id& considered_turn;
     Id& completed_turn;
@@ -217,16 +253,20 @@ struct Congress {
     std::function<void(Id player, Id resolution, Hash kind, Id selection, Id option)> decide{};
 };
 
+}
+
+namespace GameCore::Unit {
+
 // Ordered units and building storage are supplied by the culture and unit managers.
 struct Archaeology {
-    Hash unit, home_city;
-    Id home_building, artifact, work;
+    Simulation::PlayerOperations::Hash unit, home_city;
+    Simulation::PlayerOperations::Id home_building, artifact, work;
     bool choosing;
     bool can_extract_sea = false;
     std::function<void()> unsubscribe_home{};
 
     Archaeology();
-    Archaeology(Hash parent, Hash city, Id building, Id record, Id great_work, bool pending, bool sea = false)
+    Archaeology(Simulation::PlayerOperations::Hash parent, Simulation::PlayerOperations::Hash city, Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id record, Simulation::PlayerOperations::Id great_work, bool pending, bool sea = false)
         : unit(parent), home_city(city), home_building(building), artifact(record), work(great_work),
           choosing(pending), can_extract_sea(sea) {}
     Archaeology(const Archaeology&) = default;
@@ -234,25 +274,25 @@ struct Archaeology {
     Archaeology(Archaeology&&) = default;
     Archaeology& operator=(Archaeology&&) noexcept;
 
-    void SubscribeHome(unit_lifetime::Manager&, const initialization::StartingUnit&);
-    void OnHomeCityDestroyed(unit_lifetime::Manager&, initialization::StartingUnit* parent,
-                             const found_city::Record* city, Id building, Id plot, bool pillaged);
-    [[nodiscard]] bool GetExtractArtifact(const archaeology::World&, const initialization::StartingUnit*,
-                                          const Map::Plot*) const;
-    void GetActivationPlots(const archaeology::World&, const initialization::StartingUnit&,
-                            std::vector<culture_operations::ActivationPlot>&, Id range = -1) const;
+    void SubscribeHome(Manager&, const Instance&);
+    void OnHomeCityDestroyed(Manager&, Instance* parent,
+                             const GameCore::City::Instance* city, Simulation::PlayerOperations::Id building, Simulation::PlayerOperations::Id plot, bool pillaged);
+    [[nodiscard]] bool GetExtractArtifact(const GameCore::Game::Archaeology&, const Instance*,
+                                          const GameCore::Map::IInstance::Plot*) const;
+    void GetActivationPlots(const GameCore::Game::Archaeology&, const Instance&,
+                            std::vector<Simulation::CultureOperations::ActivationPlot>&, Simulation::PlayerOperations::Id range = -1) const;
 
-    void Initialize(Hash unit_id);
+    void Initialize(Simulation::PlayerOperations::Hash unit_id);
     void Reset();
 
-    [[nodiscard]] Hash GetHomeCityID() const;
-    [[nodiscard]] Id GetHomeBuilding() const;
-    [[nodiscard]] Id GetArtifactIndex() const;
-    [[nodiscard]] Id GetGreatWorkIndex() const;
+    [[nodiscard]] Simulation::PlayerOperations::Hash GetHomeCityID() const;
+    [[nodiscard]] Simulation::PlayerOperations::Id GetHomeBuilding() const;
+    [[nodiscard]] Simulation::PlayerOperations::Id GetArtifactIndex() const;
+    [[nodiscard]] Simulation::PlayerOperations::Id GetGreatWorkIndex() const;
     [[nodiscard]] bool IsChoosingArtifact() const;
     [[nodiscard]] bool IsCanExtractSeaArtifacts() const;
-    void SetArtifactIndex(Id);
-    void SetGreatWorkIndex(Id);
+    void SetArtifactIndex(Simulation::PlayerOperations::Id);
+    void SetGreatWorkIndex(Simulation::PlayerOperations::Id);
     void SetChoosingArtifact(bool);
     void SetCanExtractSeaArtifacts(bool);
 
@@ -262,13 +302,17 @@ public:
     AutoVariableString toString() const;
 };
 
+} // namespace GameCore::Unit
+
+namespace Simulation::PlayerOperations {
+
 struct Artifacts {
-    std::function<Archaeology*()> next;
+    std::function<GameCore::Unit::Archaeology*()> next;
     std::function<void(Id work, Id owner)> set_player;
-    std::function<void(Archaeology&)> add_to_building;
+    std::function<void(GameCore::Unit::Archaeology&)> add_to_building;
     std::function<void(Hash unit)> report_chosen;
     std::function<Id(Hash city, Id building)> free_slot;
-    std::function<void(const std::function<void(const Archaeology&)>&)> for_each_unit;
+    std::function<void(const std::function<void(const GameCore::Unit::Archaeology&)>&)> for_each_unit;
     std::function<void(Hash unit, Id)> report_removal;
     std::function<void(Hash unit)> delayed_destroy;
 };
@@ -299,7 +343,7 @@ struct Calls {
 };
 
 struct Manager {
-    const Registry& registry;
+    const GameCore::Player::Operations::Manager& registry;
     Effects& effects;
     Id player;
     bool turn_active, strategic_commands, human, paused;
@@ -308,34 +352,38 @@ struct Manager {
     std::optional<Technologies> technologies{};
     std::optional<Civics> culture{};
     std::span<const Hash> districts{};
-    governors::Governors* governors = nullptr;
+    GameCore::Player::Governors* governors = nullptr;
     Congress* congress = nullptr;
-    great_people::GreatPeople* people = nullptr;
-    great_people::GreatPeoplePoints* points = nullptr;
-    eras::GameEras* eras = nullptr;
+    GameCore::Game::GreatPeople* people = nullptr;
+    GameCore::Player::GreatPeoplePoints* points = nullptr;
+    GameCore::Game::Eras* eras = nullptr;
     Unlock* unlock = nullptr;
     Artifacts* artifacts = nullptr;
     Works* works = nullptr;
     Calls calls{};
 
-    static bool GetInsertMode(const Parameters&, Request&);
-    [[nodiscard]] bool MakeRequest(Operation, const Parameters&, Request&) const;
+    static bool GetInsertMode(const Parameters&, GameCore::Player::Operations::Request&);
+    [[nodiscard]] bool MakeRequest(Operation, const Parameters&, GameCore::Player::Operations::Request&) const;
     [[nodiscard]] bool CanStart(Operation, const Parameters&, bool visible_only, Parameters* results = nullptr) const;
-    [[nodiscard]] static bool CanStart(const BaseHandler*, bool visible_only, Parameters* results = nullptr);
-    [[nodiscard]] bool CanStart(const Request&, bool visible_only) const;
-    void Process(const Request&) const;
+    [[nodiscard]] static bool CanStart(const GameCore::Player::Operations::BaseHandler*, bool visible_only, Parameters* results = nullptr);
+    [[nodiscard]] bool CanStart(const GameCore::Player::Operations::Request&, bool visible_only) const;
+    void Process(const GameCore::Player::Operations::Request&) const;
 };
 
+}
+
+namespace GameCore::Player::Operations {
+
 struct StartObserverMode : BaseHandler {
-    const Map& map;
-    visibility::Manager& sight;
-    std::function<void(Id)> set_observer;
+    const GameCore::Map::IInstance& map;
+    GameCore::Map::Player::Visibility::Manager& sight;
+    std::function<void(Simulation::PlayerOperations::Id)> set_observer;
 
     using BaseHandler::Read;
     using BaseHandler::Write;
-    StartObserverMode(const Map&, visibility::Manager&, std::function<void(Id)>);
-    bool MakeRequest(Id, const Parameters&, Request*) const override;
-    bool CanStart(bool, Parameters*) const override;
+    StartObserverMode(const GameCore::Map::IInstance&, GameCore::Map::Player::Visibility::Manager&, std::function<void(Simulation::PlayerOperations::Id)>);
+    bool MakeRequest(Simulation::PlayerOperations::Id, const Simulation::PlayerOperations::Parameters&, Request*) const override;
+    bool CanStart(bool, Simulation::PlayerOperations::Parameters*) const override;
     void Start() override;
 
 public:
@@ -349,4 +397,4 @@ public:
     void Destruct();
 };
 
-} // namespace c6::player_operations
+} // namespace GameCore::Player::Operations

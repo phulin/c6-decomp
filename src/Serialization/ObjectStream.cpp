@@ -16,13 +16,13 @@
 #include "GameEffects/Objects/PotentialTradeRoute.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
 
-namespace c6::modifiers::events {
+namespace Simulation::Modifiers::Events {
 namespace {
 using In = std::istream;
 using Out = std::ostream;
-using initialization::ReadPlayerID;
-using initialization::WritePlayerID;
-namespace wire = message_stream;
+using Initialization::ReadPlayerID;
+using Initialization::WritePlayerID;
+namespace wire = MessageStream;
 
 template<class T = Id>
 T take(In& in) {
@@ -91,7 +91,7 @@ ComponentRecord read_component(In& in) {
 } // namespace
 
 // Linux XP2 RVA 0x23e84c0
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<AllianceObject>& object, const Alliances& rows) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Alliance>& object, const Alliances& rows) const {
     wire::Write(out, 1u);
     const auto key = object->GetAlliance();
     WritePlayerID(out, key.first);
@@ -100,18 +100,18 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<AllianceObject>& object
 }
 
 // Linux XP2 RVA 0x23e8520
-In& ObjectStream::Read(In& in, std::shared_ptr<AllianceObject>& object, const Alliances& rows) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Alliance>& object, const Alliances& rows) const {
     take<Hash>(in);
-    collections::AllianceReference key;
+    Collections::AllianceReference key;
     ReadPlayerID(in, key.first);
     ReadPlayerID(in, key.second);
     read_alliance(in, key.type, rows);
-    object = std::static_pointer_cast<AllianceObject>(MakeObject(objects, key));
+    object = std::static_pointer_cast<GameEffects::Objects::Alliance>(MakeObject(objects, key));
     return in;
 }
 
 // Linux XP2 RVA 0x23e8c00
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<BeliefObject>& object,
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Belief>& object,
                          const Beliefs& beliefs, const Religions& religions) const {
     wire::Write(out, 1u);
     const auto belief = object->GetBelief();
@@ -122,19 +122,19 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<BeliefObject>& object,
 }
 
 // Linux XP2 RVA 0x23e8c70
-In& ObjectStream::Read(In& in, std::shared_ptr<BeliefObject>& object,
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Belief>& object,
                        const Beliefs& beliefs, const Religions& religions) const {
     take<Hash>(in);
     const auto belief = Serialization::ReadHashToIndex(in, beliefs);
     Id player, religion;
     ReadPlayerID(in, player);
     read_religion(in, religion, religions);
-    object = std::static_pointer_cast<BeliefObject>(objects.MakeObject(belief, player, religion));
+    object = std::static_pointer_cast<GameEffects::Objects::Belief>(objects.MakeObject(belief, player, religion));
     return in;
 }
 
 // Linux XP2 RVA 0x23eb4b0
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<EmergencyObject>& object, const Emergencies& rows) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Emergency>& object, const Emergencies& rows) const {
     wire::Write(out, 1u);
     const auto [target, type, start] = object->GetEmergency();
     WritePlayerID(out, target);
@@ -143,57 +143,57 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<EmergencyObject>& objec
 }
 
 // Linux XP2 RVA 0x23eb510
-In& ObjectStream::Read(In& in, std::shared_ptr<EmergencyObject>& object, const Emergencies& rows,
-                       const congress::EmergencyStore& store, map::CityManager cities) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Emergency>& object, const Emergencies& rows,
+                       const Congress::EmergencyStore& store, GameCore::City::CManager cities) const {
     take<Hash>(in);
     Id target, type;
     ReadPlayerID(in, target);
     read_emergency(in, type, rows);
-    object = std::static_pointer_cast<EmergencyObject>(MakeObject(objects, store, cities, {target, type, take(in)}));
+    object = std::static_pointer_cast<GameEffects::Objects::Emergency>(MakeObject(objects, store, cities, {target, type, take(in)}));
     return in;
 }
 
 // Linux XP2 RVA 0x23e9d80
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<CongressObject>&) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Congress>&) const {
     return wire::Write(out, 1u);
 }
 
 // Linux XP2 RVA 0x23e9da0
-In& ObjectStream::Read(In& in, std::shared_ptr<CongressObject>& object) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Congress>& object) const {
     take<Hash>(in);
-    object = std::static_pointer_cast<CongressObject>(MakeCongressObject(objects));
+    object = std::static_pointer_cast<GameEffects::Objects::Congress>(MakeCongressObject(objects));
     return in;
 }
 
 // Linux XP2 RVA 0x23eb990
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Game>& object) const {
     wire::Write(out, 2u);
     wire::Write(out, object->GetGameSubType());
     return wire::Write(out, object->GetGameSubValue());
 }
 
 // Linux XP2 RVA 0x23eb9e0
-In& ObjectStream::Read(In& in, std::shared_ptr<GameObject>& object) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Game>& object) const {
     const auto sub = read_subtype(in, take<Hash>(in));
-    object = std::static_pointer_cast<GameObject>(MakeGameObject(objects, sub.type, sub.value));
+    object = std::static_pointer_cast<GameEffects::Objects::Game>(MakeGameObject(objects, sub.type, sub.value));
     return in;
 }
 
 // Linux XP2 RVA 0x23efe00
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<TeamObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Team>& object) const {
     wire::Write(out, 1u);
     return wire::Write(out, object->GetTeam());
 }
 
 // Linux XP2 RVA 0x23efe40
-In& ObjectStream::Read(In& in, std::shared_ptr<TeamObject>& object) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Team>& object) const {
     take<Hash>(in);
     const auto team = take(in);
     const auto& game = objects.world.grants.game;
     for (auto id : game.GetWasEverAlive()) {
         if (game.GetTeam(id) != team) continue;
         if (team != -1) {
-            object = std::static_pointer_cast<TeamObject>(MakeObject(objects, team));
+            object = std::static_pointer_cast<GameEffects::Objects::Team>(MakeObject(objects, team));
             return in;
         }
         break;
@@ -203,7 +203,7 @@ In& ObjectStream::Read(In& in, std::shared_ptr<TeamObject>& object) const {
 }
 
 // Linux XP2 RVA 0x23edb70
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<PlayerObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Player>& object) const {
     wire::Write(out, 2u);
     WritePlayerID(out, object->GetPlayerId());
     wire::Write(out, object->GetPlayerSubType());
@@ -211,20 +211,20 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<PlayerObject>& object) 
 }
 
 // Linux XP2 RVA 0x23edbf0
-In& ObjectStream::Read(In& in, std::shared_ptr<PlayerObject>& object) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Player>& object) const {
     const auto version = take<Hash>(in);
     Id id;
     ReadPlayerID(in, id);
     const auto sub = read_subtype(in, version);
     if (objects.FindPlayer(id)) {
         auto* player = objects.world.grants.game.GameGetPlayer(id);
-        object = std::static_pointer_cast<PlayerObject>(objects.MakeObject(player, sub.type, sub.value));
+        object = std::static_pointer_cast<GameEffects::Objects::Player>(objects.MakeObject(player, sub.type, sub.value));
     } else object.reset();
     return in;
 }
 
 // Linux XP2 RVA 0x23ea980
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<DistrictObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::District>& object) const {
     const auto key = object->GetDistrictComponentId();
     object->GetDistrict();
     wire::Write(out, 2u);
@@ -235,17 +235,17 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<DistrictObject>& object
 }
 
 // Linux XP2 RVA 0x23eaa30
-In& ObjectStream::Read(In& in, std::shared_ptr<DistrictObject>& object) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::District>& object) const {
     const auto [player, id, sub] = read_component(in);
     const auto* district = objects.FindPlayer(player) && objects.district
         ? objects.district({std::int16_t(player), 3, id}) : nullptr;
-    if (district) object = std::static_pointer_cast<DistrictObject>(objects.MakeObject(district, sub.type, sub.value));
+    if (district) object = std::static_pointer_cast<GameEffects::Objects::District>(objects.MakeObject(district, sub.type, sub.value));
     else object.reset();
     return in;
 }
 
 // Linux XP2 RVA 0x23f1570
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<UnitObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Unit>& object) const {
     const auto* unit = object->GetUnit();
     wire::Write(out, 2u);
     WritePlayerID(out, unit ? unit->GetOwner() : -1);
@@ -255,7 +255,7 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<UnitObject>& object) co
 }
 
 // Linux XP2 RVA 0x23f1620
-In& ObjectStream::Read(In& in, std::shared_ptr<UnitObject>& object) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Unit>& object) const {
     const auto [player, id, sub] = read_component(in);
     const Unit* unit = nullptr;
     if (objects.FindPlayer(player)) {
@@ -263,7 +263,7 @@ In& ObjectStream::Read(In& in, std::shared_ptr<UnitObject>& object) const {
         const auto it = players.find(player);
         if (it != players.end()) unit = it->second.FindByID(id);
     }
-    if (unit) object = std::static_pointer_cast<UnitObject>(objects.MakeObject(unit, sub.type, sub.value));
+    if (unit) object = std::static_pointer_cast<GameEffects::Objects::Unit>(objects.MakeObject(unit, sub.type, sub.value));
     else object.reset();
     return in;
 }
@@ -282,7 +282,7 @@ In& read_city(In& in, GameCore::Player::CityID& city) {
     return in;
 }
 
-void write_endpoint(Out& out, trade::CityID endpoint) {
+void write_endpoint(Out& out, Trade::CityID endpoint) {
     GameCore::Player::CityID city;
     city.Set(endpoint.owner, endpoint.id);
     write_city(out, city);
@@ -295,43 +295,43 @@ Out& write_route(Out& out, const TradeRouteInterface& route) {
     return out;
 }
 
-Object read_route(In& in, const collections::TradeRoster& routes, bool preview) {
+Object read_route(In& in, const Collections::TradeRoster& routes, bool preview) {
     take<Hash>(in);
     GameCore::Player::CityID origin, destination;
     read_city(in, origin);
     read_city(in, destination);
-    const trade::CityID from{origin.GetOwner(), origin.GetID()}, to{destination.GetOwner(), destination.GetID()};
+    const Trade::CityID from{origin.GetOwner(), origin.GetID()}, to{destination.GetOwner(), destination.GetID()};
     const auto* route = preview ? routes.game.GetTempRoute(from, to) : routes.game.GetRoute(from, to);
     return route ? routes.MakeObject(*route) : Object{};
 }
 } // namespace
 
 // Linux XP2 RVA 0x23eefb0
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<PotentialTradeRouteObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::PotentialTradeRoute>& object) const {
     return write_route(out, *object);
 }
 
 // Linux XP2 RVA 0x23ef010
-In& ObjectStream::ReadPotentialTradeRoute(In& in, Object& object, const collections::TradeRoster& routes) const {
+In& ObjectStream::ReadPotentialTradeRoute(In& in, Object& object, const Collections::TradeRoster& routes) const {
     // XP2 resolves a preview but calls the same TradeRoute factory as the active reader.
     object = read_route(in, routes, true);
     return in;
 }
 
 // Linux XP2 RVA 0x23f09e0
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<TradeRouteObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::TradeRoute>& object) const {
     return write_route(out, *object);
 }
 
 // Linux XP2 RVA 0x23f0a40
-In& ObjectStream::Read(In& in, std::shared_ptr<TradeRouteObject>& object, const collections::TradeRoster& routes) const {
-    object = std::static_pointer_cast<TradeRouteObject>(read_route(in, routes, false));
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::TradeRoute>& object, const Collections::TradeRoster& routes) const {
+    object = std::static_pointer_cast<GameEffects::Objects::TradeRoute>(read_route(in, routes, false));
     return in;
 }
 
 // Linux XP2 RVA 0x23ed1f0
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<ImprovementObject>& object,
-                         const unit_operations::Improvements& rows) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Improvement>& object,
+                         const UnitOperations::Improvements& rows) const {
     const auto* plot = object->GetPlot();
     const auto type = object->GetImprovement();
     wire::Write(out, 3u);
@@ -342,8 +342,8 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<ImprovementObject>& obj
 }
 
 // Linux XP2 RVA 0x23ed290
-In& ObjectStream::Read(In& in, std::shared_ptr<ImprovementObject>& object,
-                       const unit_operations::Improvements& rows) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Improvement>& object,
+                       const UnitOperations::Improvements& rows) const {
     const auto version = take<Hash>(in);
     if (version < 2) throw std::runtime_error("unsupported improvement object version");
     const auto index = take(in);
@@ -355,31 +355,31 @@ In& ObjectStream::Read(In& in, std::shared_ptr<ImprovementObject>& object,
     if (version > 2) ReadPlayerID(in, owner);
     else if (plot) owner = objects.world.plots.at(index).GetImprovementOwner();
     if (plot) {
-        const ImprovementReference key(city, plot, type, owner);
-        object = std::static_pointer_cast<ImprovementObject>(MakeObject(objects, key));
+        const GameEffects::ImprovementReference key(city, plot, type, owner);
+        object = std::static_pointer_cast<GameEffects::Objects::Improvement>(MakeObject(objects, key));
     } else object.reset();
     return in;
 }
 
 // Linux XP2 RVA 0x2372a20
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<ArtifactExtractionObject>& object) const {
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::ArtifactExtraction>& object) const {
     wire::Write(out, 1u);
     wire::Write(out, object->location);
     return wire::Write(out, object->turn);
 }
 
 // Linux XP2 RVA 0x2372a70
-In& ObjectStream::Read(In& in, std::shared_ptr<ArtifactExtractionObject>& object) const {
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::ArtifactExtraction>& object) const {
     take<Hash>(in);
     // The native reader takes turn first, despite the writer's coordinate-first layout.
     const auto turn = take(in);
     const auto location = take<PlotCoord>(in);
-    object = std::static_pointer_cast<ArtifactExtractionObject>(MakeObject(objects, location, turn));
+    object = std::static_pointer_cast<GameEffects::Objects::ArtifactExtraction>(MakeObject(objects, location, turn));
     return in;
 }
 
 // Linux XP2 RVA 0x23739b0
-Out& ObjectStream::Write(Out& out, const std::shared_ptr<UnitDeathObject>& object,
+Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::UnitDeath>& object,
                          Units units, Districts districts) const {
     wire::Write(out, 1u);
     wire::Write(out, object->unique_id);
@@ -393,11 +393,11 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<UnitDeathObject>& objec
 }
 
 // Linux XP2 RVA 0x2373a60
-In& ObjectStream::Read(In& in, std::shared_ptr<UnitDeathObject>& object,
+In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::UnitDeath>& object,
                        Units units, Districts districts) const {
     take<Hash>(in);
     // The factory publishes the pooled identity before the snapshot is filled.
-    object = std::static_pointer_cast<UnitDeathObject>(MakeObject(objects, nullptr, take(in)));
+    object = std::static_pointer_cast<GameEffects::Objects::UnitDeath>(MakeObject(objects, nullptr, take(in)));
     object->victim_unit = units.Read(in);
     ReadPlayerID(in, object->victim_player);
     ReadPlayerID(in, object->killer_player);
@@ -406,4 +406,4 @@ In& ObjectStream::Read(In& in, std::shared_ptr<UnitDeathObject>& object,
     wire::Read(in, object->location);
     return wire::Read(in, object->turn);
 }
-} // namespace c6::modifiers::events
+} // namespace Simulation::Modifiers::Events

@@ -6,68 +6,68 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
 
-namespace c6 {
+namespace Simulation {
 
 // Local scenario bindings, one singleton formation per human. All actors
 // borrow the units, operations and formation caches owned by StartingGrants.
-class HotseatUnits final : public skip_turn::Effects {
+class HotseatUnits final : public SkipTurn::Effects {
     using Id = std::int32_t;
     using Hash = std::uint32_t;
-    using Unit = initialization::StartingUnit;
+    using Unit = GameCore::Unit::Instance;
 
-    found_city::World& cities;
-    initialization::StartingGrants& grants;
-    const Map& map;
-    messages::Context& messages;
-    player_operations::Effects& effects;
-    builder::World build;
-    unit_operations::Definitions rows{{{skip_turn::move_to_hash}, {builder::BuildImprovement::GetOperationHash()}}};
-    unit_operations::Registry handlers{rows};
-    unit_operations::Cache cache;
+    GameCore::City::Placement& cities;
+    Initialization::StartingGrants& grants;
+    const GameCore::Map::IInstance& map;
+    GameCore::Exports::Context& messages;
+    PlayerOperations::Effects& effects;
+    GameCore::Map::Improvement::Builder build;
+    UnitOperations::Definitions rows{{{SkipTurn::move_to_hash}, {GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash()}}};
+    UnitOperations::Registry handlers{rows};
+    UnitOperations::Cache cache;
     ResourceClimate climate;
     struct Experience {
         PlayerPromotions promotions;
         bool ready = false, notify = false;
-        UnitExperience state;
-        Experience(Unit& unit, Random& random)
-            : promotions{random, 5, {}, {}}, state(UnitExperience::Create(unit, promotions, ready, notify)) {}
+        GameCore::Unit::Experience state;
+        Experience(Unit& unit, GameCore::Random& random)
+            : promotions{random, 5, {}, {}}, state(GameCore::Unit::Experience::Create(unit, promotions, ready, notify)) {}
     };
     std::map<Unit*, Experience> experience;
-    std::vector<movement::Plot> plots;
-    std::vector<std::vector<const movement::Unit*>> occupants;
+    std::vector<Simulation::Movement::Plot> plots;
+    std::vector<std::vector<const Simulation::Movement::Unit*>> occupants;
 
     struct Actor {
         Unit& unit;
-        movement::Player& player;
-        movement::Unit& moving;
-        movement::Formation& group;
-        skip_turn::Context context;
-        skip_turn::FormationState formation;
-        movement::Placement placement;
-        movement::Movement paths{{false, true}};
-        skip_turn::MoveServices services;
-        skip_turn::Manager manager;
+        Simulation::Movement::Player& player;
+        Simulation::Movement::Unit& moving;
+        GameCore::Formation::Instance& group;
+        SkipTurn::Context context;
+        SkipTurn::FormationState formation;
+        GameCore::Rules::Players::Shared::Instance placement;
+        GameCore::Formation::Movement paths{{false, true}};
+        SkipTurn::MoveServices services;
+        GameCore::Unit::Operations::Manager manager;
         TurnUnit turn;
         UnitActivation maintenance;
         UnitStart start;
 
-        Actor(HotseatUnits&, Unit&, city_transfer::Roster&);
+        Actor(HotseatUnits&, Unit&, CityTransfer::Roster&);
     };
     std::map<Id, Actor> actors;
-    skip_turn::Manager* find(Id, Hash);
-    const movement::Plot& tile(PlotCoord);
-    movement::Occupants stack(PlotCoord, Id layer);
+    GameCore::Unit::Operations::Manager* find(Id, Hash);
+    const Simulation::Movement::Plot& tile(PlotCoord);
+    Simulation::Movement::Occupants stack(PlotCoord, Id layer);
     std::optional<bool> CanStartOperation(Id, Id, Id) override { return {}; }
-    void Send(Id, Hash, skip_turn::Event) override {}
+    void Send(Id, Hash, SkipTurn::Event) override {}
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(Id id) override { effects.UpdateEndTurnBlockingState(id); }
 
 public:
-    HotseatUnits(found_city::World&, messages::Context&, player_operations::Effects&, std::int32_t mining);
-    void add(city_transfer::Roster&, const found_city::Record&);
+    HotseatUnits(GameCore::City::Placement&, GameCore::Exports::Context&, PlayerOperations::Effects&, std::int32_t mining);
+    void add(CityTransfer::Roster&, const GameCore::City::Instance&);
     bool improve(Id, Hash, Id type);
     bool move(Id, Hash, Id plot);
     void inspect(Id, std::ostream&) const;
 };
 
-} // namespace c6
+} // namespace Simulation

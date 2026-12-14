@@ -11,15 +11,15 @@ const char* AdjustUnitEraStrengthModifier::GetTypeName() { return "EFFECT_ADJUST
 void AdjustUnitEraStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x24b6cd0
-AdjustUnitEraStrengthModifier::AdjustUnitEraStrengthModifier(c6::modifiers::AttachmentBindings& bindings)
-    : UnitEffect(bindings) {}
+AdjustUnitEraStrengthModifier::AdjustUnitEraStrengthModifier(Simulation::Modifiers::AttachmentBindings& bindings)
+    : GameEffects::Effects::UnitEffect(bindings) {}
 
 // Linux XP2 RVA 0x2432e80
 AdjustUnitEraStrengthModifier::~AdjustUnitEraStrengthModifier() = default;
 
 // Linux XP2 RVA 0x2357130
-bool AdjustUnitEraStrengthModifier::Initialize(const c6::modifiers::Definition& definition) {
-    c6::modifiers::ArgumentProcessor args(definition, context);
+bool AdjustUnitEraStrengthModifier::Initialize(const Simulation::Modifiers::Definition& definition) {
+    GameEffects::ArgumentProcessor args(definition, context);
     args.functions = data_.functions;
     m_Amount = args.GetNumericValue("Amount", 0) >> 8;
     return true;

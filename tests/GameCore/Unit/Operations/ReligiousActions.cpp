@@ -5,8 +5,8 @@
 
 namespace {
 using namespace owner_tests;
-using namespace c6::religious_actions;
-namespace registry = unit_operations;
+using namespace Simulation::ReligiousActions;
+namespace registry = UnitOperations;
 
 constexpr Hash heal = 0xb2bdb074;
 constexpr auto changed = ops::EventType(0xb2176dc4), depleted = ops::EventType(0xc1300ee7);
@@ -15,7 +15,7 @@ constexpr auto position = ops::EventType(0xb6b48d9c);
 
 registry::Definitions slots() {
     // linux-operation-registry/native-1.json supplies slot 55. Other hashes are synthetic.
-    std::vector<registry::Definition> rows;
+    std::vector<GameCore::Definition::UnitOperation> rows;
     for (Hash i = 0; i < 63; ++i) rows.push_back({i == 55 ? heal : 0xbe000000u + i});
     return registry::Definitions(std::move(rows));
 }
@@ -30,20 +30,20 @@ struct Scenario : Fixture {
         return *grants.InitUnit(0, type, center);
     }
     Unit& unit;
-    cmd::Manager commands;
+    GameCore::XP2::Unit::Commands::Manager commands;
     Rules rules{lifetime, *this, commands};
     registry::Definitions rows = slots();
     registry::Registry handlers{rows};
     ops::Context context{0, unit.id, 0, -1, 31, -1, -1, true, true, true, false, false, true, true, 1, 1};
-    ops::PathCache cache;
+    GameCore::Pathfinder::ResultNodeArray cache;
     ops::FormationState formation{grants.State(0).movement.formations.at(*moving(unit).formation),
         center, [this](Hash id) { return id == unit.id ? &manager : nullptr; }};
-    ops::Manager manager{moving(unit), unit.operations, &cache, context, *this, &formation};
+    GameCore::Unit::Operations::Manager manager{moving(unit), unit.operations, &cache, context, *this, &formation};
     cmd::Actor actor{manager, unit};
     bool war = false, ability = true;
-    identity::Context identities;
+    Identity::Context identities;
     std::vector<Occupant> reported;
-    std::vector<rel::CityReligion*> cities_in_order;
+    std::vector<GameCore::City::Religion*> cities_in_order;
     std::vector<Id> responsible;
 
     explicit Scenario(Id type = warrior) : unit(prepare(type)) {
@@ -53,7 +53,7 @@ struct Scenario : Fixture {
         manager.unit.activity = ops::awake;
         manager.unit.religion = type == warrior ? -1 : 1;
         rules.has_spread_dissent = [&](const Unit&) { return ability; };
-        rules.congress = [&](Id owner) -> c6::congress::Player& {
+        rules.congress = [&](Id owner) -> GameCore::Player::Congress& {
             check(owner == 0, "favor recipient");
             return congress;
         };
@@ -77,7 +77,7 @@ struct Scenario : Fixture {
         return result;
     }
 
-    found_city::Record& city(Id owner, Hash id, PlotCoord location) {
+    GameCore::City::Instance& city(Id owner, Hash id, PlotCoord location) {
         const WorkerCityID city_key{owner, id};
         auto& result = cities.players[owner].cities.try_emplace(id, city_key, grants.State(owner).religion)
                            .first->second;
@@ -101,38 +101,38 @@ struct Scenario : Fixture {
 
 void registration() {
     Scenario f;
-    check(ReligiousHeal::GetOperationHash() == heal && ReligiousHeal{f.rules}.GetHash() == heal &&
-          ReligiousHeal::Create(f.rules)->GetHash() == heal && ReligiousHeal::GetOperationType(f.context) == 55,
+    check(GameCore::Unit::Operations::ReligiousHeal::GetOperationHash() == heal && GameCore::Unit::Operations::ReligiousHeal{f.rules}.GetHash() == heal &&
+          GameCore::Unit::Operations::ReligiousHeal::Create(f.rules)->GetHash() == heal && GameCore::Unit::Operations::ReligiousHeal::GetOperationType(f.context) == 55,
           "heal hash, factory and slot");
     const auto* handler = f.handlers.GetHandler(55);
     check(handler && handler == f.handlers.GetHandlerFromHash(heal) && handler->GetType() == 55 &&
           !handler->MakeParameters(), "archived reverse lookup and parameter kind");
-    const auto op = ReligiousHeal::MakeRequest(f.context);
+    const auto op = GameCore::Unit::Operations::ReligiousHeal::MakeRequest(f.context);
     check(op.runtime_id == 55 && !op.parameters && !op.from_user && !op.append, "heal request");
     f.handlers.Uninitialize();
-    check(ReligiousHeal::GetOperationType(f.context) == -1, "unregistered heal");
+    check(GameCore::Unit::Operations::ReligiousHeal::GetOperationType(f.context) == -1, "unregistered heal");
 
-    check(CondemnHeretic{f.rules}.GetHash() == condemn && CondemnHeretic::Create(f.rules)->hash == condemn &&
-          XP2CondemnHeretic{f.rules}.GetHash() == condemn && XP2CondemnHeretic::Create(f.rules)->hash == condemn,
+    check(GameCore::Unit::Commands::CondemnHeretic{f.rules}.GetHash() == condemn && GameCore::Unit::Commands::CondemnHeretic::Create(f.rules)->hash == condemn &&
+          GameCore::Unit::Commands::XP2::CondemnHeretic{f.rules}.GetHash() == condemn && GameCore::Unit::Commands::XP2::CondemnHeretic::Create(f.rules)->hash == condemn,
           "condemn factories");
-    CondemnHeretic::Register(f.rules);
-    check(dynamic_cast<CondemnHeretic*>(f.commands.GetHandler(9)) &&
-          !dynamic_cast<XP2CondemnHeretic*>(f.commands.GetHandler(9)), "base registration");
-    XP2CondemnHeretic::Register(f.rules);
-    const auto request = CondemnHeretic::MakeRequest(f.commands);
-    check(dynamic_cast<XP2CondemnHeretic*>(f.commands.GetHandler(9)) &&
+    GameCore::Unit::Commands::CondemnHeretic::Register(f.rules);
+    check(dynamic_cast<GameCore::Unit::Commands::CondemnHeretic*>(f.commands.GetHandler(9)) &&
+          !dynamic_cast<GameCore::Unit::Commands::XP2::CondemnHeretic*>(f.commands.GetHandler(9)), "base registration");
+    GameCore::Unit::Commands::XP2::CondemnHeretic::Register(f.rules);
+    const auto request = GameCore::Unit::Commands::CondemnHeretic::MakeRequest(f.commands);
+    check(dynamic_cast<GameCore::Unit::Commands::XP2::CondemnHeretic*>(f.commands.GetHandler(9)) &&
           request.runtime_id == 9 && !request.parameters && !request.from_user, "expansion replacement");
-    SpreadDissent spread{f.rules};
-    check(spread.GetHash() == dissent && SpreadDissent::Create(f.rules)->hash == dissent &&
-          SpreadDissent::GetCommandType(f.commands) == 38 &&
-          dynamic_cast<SpreadDissent*>(f.commands.GetHandler(38)), "dissent factory and slot");
+    GameCore::Unit::Commands::SpreadDissent spread{f.rules};
+    check(spread.GetHash() == dissent && GameCore::Unit::Commands::SpreadDissent::Create(f.rules)->hash == dissent &&
+          GameCore::Unit::Commands::SpreadDissent::GetCommandType(f.commands) == 38 &&
+          dynamic_cast<GameCore::Unit::Commands::SpreadDissent*>(f.commands.GetHandler(38)), "dissent factory and slot");
     auto parameters = spread.MakeParameters();
-    check(!SpreadDissent::EditParameters(parameters).target.IsValid(), "empty location");
-    cmd::Request location;
-    check(SpreadDissent::MakeRequests(f.commands, {4, 3}, location) && location.runtime_id == 38 &&
-          SpreadDissent::EditParameters(location.parameters).target == PlotCoord{4, 3}, "set location");
-    check(f.commands.MakeRequest(dissent, {.scalars = {{registry::key::x, 2}, {registry::key::y, 7}}}, location)
-          && SpreadDissent::EditParameters(location.parameters).target == PlotCoord{2, 7}, "shared location read");
+    check(!GameCore::Unit::Commands::SpreadDissent::EditParameters(parameters).target.IsValid(), "empty location");
+    GameCore::Unit::Commands::Request location;
+    check(GameCore::Unit::Commands::SpreadDissent::MakeRequests(f.commands, {4, 3}, location) && location.runtime_id == 38 &&
+          GameCore::Unit::Commands::SpreadDissent::EditParameters(location.parameters).target == PlotCoord{4, 3}, "set location");
+    check(f.commands.MakeRequest(dissent, {.scalars = {{registry::Key::x, 2}, {registry::Key::y, 7}}}, location)
+          && GameCore::Unit::Commands::SpreadDissent::EditParameters(location.parameters).target == PlotCoord{2, 7}, "shared location read");
 }
 
 void modifiers() {
@@ -144,8 +144,8 @@ void modifiers() {
     check(!religion->IsAnyoneCondemns() && religion->GetAnyoneCondemnsFavor() == -1, "nonpositive amount");
     religion->SetCondemnProhibited(true);
     check(religion->IsCondemnProhibited(), "ban independent of favor");
-    AdjustAnyoneCondemnsFavor favor;
-    AdjustCondemnProhibited ban;
+    GameEffects::Effects::AdjustAnyoneCondemnsFavor favor;
+    GameEffects::Effects::AdjustCondemnProhibited ban;
     for (Id type : {-1, 0, 98}) {
         check(favor.Initialize({}, type) && favor.amount == 1 && !favor.Apply(game) && !favor.Remove(game) &&
               ban.Initialize({}, type) && ban.prohibited && !ban.Apply(game) && !ban.Remove(game),
@@ -159,19 +159,19 @@ void modifiers() {
 
     auto& founder = f.grants.State(1).religion;
     founder.ChangeCombatLoss(-5);
-    AdjustReligiousCombatLoss loss;
+    GameEffects::Effects::AdjustReligiousCombatLoss loss;
     check(loss.Initialize() && loss.reduction == 0 && loss.Initialize(10 * 256 + 20) && loss.Apply(founder) &&
           founder.GetCombatLoss() == -15 && !loss.SupportsRemove() && loss.Remove(founder) &&
           founder.GetCombatLoss() == -5, "loss applies negative amount despite supports-remove flag");
-    rel::CityReligion city;
+    GameCore::City::Religion city;
     city.ChangeReligiousCombatBonus(-1);
-    AdjustCityReligiousCombatBonus territory;
+    GameEffects::Effects::AdjustCityReligiousCombatBonus territory;
     check(territory.Initialize() && !territory.amount && territory.Initialize(3 * 256 + 255) &&
           territory.Apply(city) && city.GetReligiousCombatBonus() == 2 && territory.Remove(city) &&
           city.GetReligiousCombatBonus() == -1, "city bonus stacks and reverses");
     founder.strength_by_religion.resize(3);
     founder.ChangeUnitsReligionStrengthByReligion(1, 7);
-    AdjustUnitsReligiousStrengthByReligionType specific;
+    GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType specific;
     check(specific.Initialize() && specific.index == -1 && !specific.amount &&
           specific.Initialize(-257, 1) && specific.amount == -2 && !specific.Apply(founder) &&
           founder.GetUnitsReligionStrengthByReligion(45, 1) == 5 &&
@@ -179,13 +179,13 @@ void modifiers() {
           !founder.GetUnitsReligionStrengthByReligion(2, 2) && !specific.Remove(founder) &&
           founder.GetUnitsReligionStrengthByReligion(45, 1) == 7, "player effect mutates before returning false");
     city.SetReligionIgnoreCombat(true);
-    AdjustCityReligionIgnoreCombat immunity;
+    GameEffects::Effects::AdjustCityReligionIgnoreCombat immunity;
     check(city.IsReligionIgnoreCombat() && immunity.Initialize() && immunity.Apply(city) &&
           !city.IsReligionIgnoreCombat() && immunity.Remove(city) && city.IsReligionIgnoreCombat() &&
           !city.IsReligionIgnorePressure(), "combat immunity separate from passive pressure");
     auto& state = f.manager.unit;
     state.modifiers.ChangeDirectLoyaltyDamage(12);
-    AdjustUnitDirectLoyaltyDamage loyalty;
+    GameEffects::Effects::AdjustUnitDirectLoyaltyDamage loyalty;
     check(loyalty.Initialize() && loyalty.amount == 0 && loyalty.Initialize(25 * 256 + 1) &&
           loyalty.Apply(state) && state.modifiers.GetDirectLoyaltyDamage() == 30 && loyalty.Remove(state) &&
           state.modifiers.GetDirectLoyaltyDamage() == 5 && loyalty.Remove(state) &&
@@ -234,7 +234,7 @@ void pressure() {
 
 void healing() {
     Scenario f(apostle);
-    ReligiousHeal handler{f.rules};
+    GameCore::Unit::Operations::ReligiousHeal handler{f.rules};
     const auto can = [&](bool preview) { return handler.CanStart(f.manager, {}, PlotCoord{6, 7}, preview); };
     check(can(true) && !can(false), "preview without targets");
     f.manager.unit.remaining_q8 = 0;
@@ -287,7 +287,7 @@ void healing() {
     f.unchanged_rng();
 
     Scenario g(apostle);
-    const auto request = ReligiousHeal::MakeRequest(g.context);
+    const auto request = GameCore::Unit::Operations::ReligiousHeal::MakeRequest(g.context);
     check(g.manager.Execute(request) == ops::Result::rejected_removed && g.manager.GetQueue().empty(),
           "rejected operation removed");
     g.unit.religion.ChangeReligiousHealCharges(-1, g);
@@ -305,7 +305,7 @@ void healing() {
               "last charge visible to listener");
         signal.unit.religion.ChangeReligiousHealCharges(1, signal);
     });
-    ReligiousHeal{signal.rules}.Start(signal.manager, {}, data);
+    GameCore::Unit::Operations::ReligiousHeal{signal.rules}.Start(signal.manager, {}, data);
     disconnect_last();
     check(!signal.unit.operations.IsDelayedDeath() && !signal.manager.unit.CanMove() &&
           signal.unit.religion.GetReligiousHealCharges() == 1, "reread charge after signal");
@@ -314,8 +314,8 @@ void healing() {
 
 void condemnation() {
     Scenario f;
-    CondemnHeretic base{f.rules};
-    XP2CondemnHeretic xp2{f.rules};
+    GameCore::Unit::Commands::CondemnHeretic base{f.rules};
+    GameCore::Unit::Commands::XP2::CondemnHeretic xp2{f.rules};
     cmd::Values results;
     const auto can = [&](auto& handler, bool preview = false) {
         results = {};
@@ -362,7 +362,7 @@ void condemnation() {
     auto& victim = g.target(1, 2);
     auto& city = g.city(1, 44, {1, 4}).faith;
     city.entries.push_back({1, 0, 110 * 256});
-    auto request = CondemnHeretic::MakeRequest(g.commands);
+    auto request = GameCore::Unit::Commands::CondemnHeretic::MakeRequest(g.commands);
     g.commands.Execute(g.actor, request);
     check(!victim.operations.IsDelayedDeath() && g.manager.unit.CanMove() && g.events.empty(),
           "peaceful command rejected");
@@ -394,11 +394,11 @@ void condemnation() {
     Scenario h;
     auto& missing = h.target(1, 8);
     h.war = true;
-    XP2CondemnHeretic{h.rules}.Start(h.actor, {});
+    GameCore::Unit::Commands::XP2::CondemnHeretic{h.rules}.Start(h.actor, {});
     check(!missing.operations.IsDelayedDeath() && !h.manager.unit.CanMove(),
           "XP2 start skips unresolved religion but finishes");
     h.manager.unit.remaining_q8 = 256;
-    CondemnHeretic{h.rules}.Start(h.actor, {});
+    GameCore::Unit::Commands::CondemnHeretic{h.rules}.Start(h.actor, {});
     check(missing.operations.IsDelayedDeath() && !h.manager.unit.CanMove(), "base war path");
     h.unchanged_rng();
 
@@ -406,7 +406,7 @@ void condemnation() {
     auto& banned = prohibited.target(1, 2);
     prohibited.war = true;
     prohibited.religions.EditReligion(2)->SetCondemnProhibited(true);
-    XP2CondemnHeretic{prohibited.rules}.Start(prohibited.actor, {});
+    GameCore::Unit::Commands::XP2::CondemnHeretic{prohibited.rules}.Start(prohibited.actor, {});
     check(banned.operations.IsDelayedDeath(), "direct start skips prohibition check");
 
     for (bool expansion : {false, true}) {
@@ -417,8 +417,8 @@ void condemnation() {
         stack.war = true;
         std::vector<Occupant> notices;
         stack.rules.notify = [&](Notice notice) { notices.push_back(notice.victim); };
-        if (expansion) XP2CondemnHeretic{stack.rules}.Start(stack.actor, {});
-        else CondemnHeretic{stack.rules}.Start(stack.actor, {});
+        if (expansion) GameCore::Unit::Commands::XP2::CondemnHeretic{stack.rules}.Start(stack.actor, {});
+        else GameCore::Unit::Commands::CondemnHeretic{stack.rules}.Start(stack.actor, {});
         check(first.operations.IsDelayedDeath() && !skipped.operations.IsDelayedDeath() &&
               last.operations.IsDelayedDeath() && notices == std::vector{key(first), key(last), key(last)},
               "cached end sees shifted slot and unchanged tail");
@@ -428,9 +428,9 @@ void condemnation() {
 
 void dissent_command() {
     Scenario f;
-    SpreadDissent spread{f.rules};
-    cmd::Request request;
-    check(SpreadDissent::MakeRequests(f.commands, {5, 8}, request), "request remote location");
+    GameCore::Unit::Commands::SpreadDissent spread{f.rules};
+    GameCore::Unit::Commands::Request request;
+    check(GameCore::Unit::Commands::SpreadDissent::MakeRequests(f.commands, {5, 8}, request), "request remote location");
     const auto can = [&](bool preview) { return spread.CanStart(f.actor, request, preview, nullptr); };
     check(!can(true), "requires action charge");
     f.unit.action_charges = 2;
@@ -485,14 +485,14 @@ void dissent_command() {
 
     f.events.clear();
     f.manager.unit.remaining_q8 = 256;
-    f.unit.religion.SetRelicUponDeath(relics::martyred_apostle);
-    relics::Rules definitions{4, {0}, {{4}}, {{8, 4}}};
+    f.unit.religion.SetRelicUponDeath(Relics::martyred_apostle);
+    Relics::Rules definitions{4, {0}, {{4}}, {{8, 4}}};
     definitions.buildings.resize(1);
-    relics::Culture culture{f.gameplay, definitions};
-    CityBuildings buildings{{{13}}};
-    relics::Buildings sites[]{{city.identity, buildings, {{0, {{8}}}}}};
-    relics::Player relics{f.grants.State(0).religion, f.map, culture, sites};
-    f.rules.relics = [&](Id owner) -> const c6::relics::Player& {
+    Relics::Culture culture{f.gameplay, definitions};
+    GameCore::City::Buildings buildings{{{13}}};
+    Relics::Buildings sites[]{{city.identity, buildings, {{0, {{8}}}}}};
+    Relics::Player relics{f.grants.State(0).religion, f.map, culture, sites};
+    f.rules.relics = [&](Id owner) -> const Simulation::Relics::Player& {
         check(owner == 0 && !f.unit.operations.IsDelayedDeath() &&
               f.events.back().type == depleted, "relic before removal");
         return relics;

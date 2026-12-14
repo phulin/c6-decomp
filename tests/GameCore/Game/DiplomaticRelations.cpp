@@ -16,7 +16,7 @@
 #include <type_traits>
 
 namespace {
-using namespace c6::diplomacy;
+using namespace Simulation::Diplomacy;
 using enum RelationSignal;
 
 void check(bool ok, const char* message) {
@@ -24,8 +24,8 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture {
-    DiplomaticRelations game{4};
-    PlayerDiplomacy p[4];
+    GameCore::Game::DiplomaticRelations game{4};
+    GameCore::Player::Diplomacy p[4];
     std::vector<std::tuple<RelationSignal, Int, Int, Int>> signals;
     std::vector<std::tuple<Id, Int, Int, Int>> reports;
     std::vector<std::tuple<Id, Int, Int>> notices;
@@ -51,53 +51,53 @@ struct Fixture {
 };
 
 void TestRelationComponent() {
-    namespace component = c6::components;
+    namespace component = Simulation::Components;
     component::Context context;
-    component::XP2Game world{context, [](auto, auto) -> component::Factory {
+    GameCore::XP2::Game::Instance world{context, [](auto, auto) -> component::Factory {
         return [] { return std::make_unique<component::Component>(); };
     }};
     world.RegisterComponents();
     check(world.relations_index == 14 &&
-          world.relations_hash == c6::initialization::MakeHash("DiplomaticRelations") &&
-          !DiplomaticRelations::Get(world) && !DiplomaticRelations::Edit(world),
+          world.relations_hash == GameCore::Utilities::MakeHash("DiplomaticRelations") &&
+          !GameCore::Game::DiplomaticRelations::Get(world) && !GameCore::Game::DiplomaticRelations::Edit(world),
           "XP2 registers the relations position and hash before creation");
-    DiplomaticRelations::RegisterComponent(world, "DiplomaticRelations", DiplomaticRelations::CreateComponent);
+    GameCore::Game::DiplomaticRelations::RegisterComponent(world, "DiplomaticRelations", GameCore::Game::DiplomaticRelations::CreateComponent);
     check(world.relations_index == 14 && world.factories.size() == 34, "replace relation factory in place");
     world.CreateComponents();
-    auto* live = DiplomaticRelations::Edit(world);
-    check(live && DiplomaticRelations::Get(world) == live && world.GetComponentByIndex(14) == live &&
+    auto* live = GameCore::Game::DiplomaticRelations::Edit(world);
+    check(live && GameCore::Game::DiplomaticRelations::Get(world) == live && world.GetComponentByIndex(14) == live &&
           !live->player_count && live->pairs.empty(), "factory defers table initialization");
-    DiplomaticRelations empty{DiplomaticRelations::Uninitialized{}};
+    GameCore::Game::DiplomaticRelations empty{GameCore::Game::DiplomaticRelations::Uninitialized{}};
     check(!empty.player_count && empty.grievance_log.empty() && empty.permanent.empty() &&
           !empty.GetAlliesShareVisFlag(), "blank relation store");
-    auto fresh = DiplomaticRelations::CreateComponent();
+    auto fresh = GameCore::Game::DiplomaticRelations::CreateComponent();
     check(fresh && fresh.get() != live && fresh->pairs.empty(), "factory creates independent storage");
-    world.rules->Register("DIPLOMACY", [] { return std::make_unique<DiplomacyRules>(); });
-    check(!DiplomacyRules::Get(*world.rules), "registration alone creates no diplomacy rules");
-    c6::test::ConstructionFixture f;
+    world.rules->Register("DIPLOMACY", [] { return std::make_unique<GameCore::Rules::Diplomacy::Instance>(); });
+    check(!GameCore::Rules::Diplomacy::Instance::Get(*world.rules), "registration alone creates no diplomacy rules");
+    Simulation::Test::ConstructionFixture f;
     f.game.components = &world;
     check(f.game.InitializeGame() && live->archive_id == 0x6ffff && live->pairs.size() == 2016 &&
-          live->rules && live->rules == DiplomacyRules::Get(*world.rules) &&
-          live->rules == world.rules->GetRules(c6::initialization::MakeHash("DIPLOMACY")),
+          live->rules && live->rules == GameCore::Rules::Diplomacy::Instance::Get(*world.rules) &&
+          live->rules == world.rules->GetRules(GameCore::Utilities::MakeHash("DIPLOMACY")),
           "startup connects registered game and rule components");
     live->EditWarChangedTurn(3, 1) = 12;
     live->Uninitialize();
-    check(live->archive_id == UINT32_MAX && DiplomaticRelations::Get(world)->GetWarChangedTurn(1, 3) == 12,
+    check(live->archive_id == UINT32_MAX && GameCore::Game::DiplomaticRelations::Get(world)->GetWarChangedTurn(1, 3) == 12,
           "detach archive without clearing pair data");
 }
 
 void TestSymmetricDeals() {
     using Player = GameCore::PlayerTypes;
     using War = GameCore::WarTypes;
-    DiplomaticRelations game(4);
-    c6::plot_yield::Players manager;
+    GameCore::Game::DiplomaticRelations game(4);
+    Simulation::PlotYield::Players manager;
     game.player_manager = &manager;
     for (Int i = 0; i < 4; ++i) manager.slots[i].mapping = 3 - i;
 
     // The order here enumerates the vector directly, independently of index().
     constexpr Int pairs[][2] = {{0, 3}, {1, 3}, {2, 3}, {0, 2}, {1, 2}, {0, 1}};
     auto exercise = [&]<class T>(T value) {
-        DiplomaticRelations::Deals<T> rows(6);
+        GameCore::Game::DiplomaticRelations::Deals<T> rows(6);
         for (std::size_t i = 0; i < 6; ++i) {
             const auto a = Player(pairs[i][0]), b = Player(pairs[i][1]);
             auto& row = game.GetSymmetricDeal(a, b, rows);
@@ -124,7 +124,7 @@ void TestSymmetricDeals() {
     exercise(Player(-1));
     exercise(-123456);
 
-    DiplomaticRelations::Deals<War> wars(6);
+    GameCore::Game::DiplomaticRelations::Deals<War> wars(6);
     game.EditSymmetricDealGameTurn(Player(1), Player(2), wars) = 41;
     check(&game.EditSymmetricDealGameTurn(Player(2), Player(1), wars) == &wars[4].game_turn &&
           wars[4].game_turn == 41, "edit aliases reverse turn");
@@ -174,7 +174,7 @@ void TestRelationSetup() {
     const Int living[]{1, 2, 0};
     check(!game.GetLastTurnPlayerWasOfferedDeal(2, living) && !game.GetLastTurnPlayerWasOfferedDeal(2, {}),
           "deal query discards each turn stamp");
-    DiplomacyRules rules;
+    GameCore::Rules::Diplomacy::Instance rules;
     check(!rules.last_read_version, "rule constructor clears version");
     rules.last_read_version = 8;
     rules.Initialize();
@@ -201,8 +201,8 @@ void TestRelationSetup() {
     rules.speed.cost_percent = 150;
     check(rules.GetWorldCongressTurnsBetweenSessions() == 36, "speed fallback");
     rules.speed.scaling = {{0xafc894aa, 50, {{24, 15}}}};
-    c6::world::Congress world;
-    c6::congress::Manager manager;
+    Simulation::World::Congress world;
+    GameCore::Congress::Manager manager;
     world.diplomacy_rules = &rules;
     world.elapsed = 11;
     check(rules.GetWorldCongressTurnsBetweenSessions() == 15 && manager.GetTurnsUntilNextNormalSession(world) == 4,
@@ -217,7 +217,7 @@ void TestDiplomaticFavor() {
     Fixture f;
     auto& g = f.game;
     auto& a = f.p[0];
-    c6::congress::Manager m;
+    GameCore::Congress::Manager m;
     m.alive_majors = {2, 0, 1};
     m.relations = &g;
     m.rules.alliance = 1;
@@ -240,8 +240,8 @@ void TestDiplomaticFavor() {
     check(a.GetFavorPerDelegation() == -1 && a.GetFavorPerEmbassy() == -2 &&
           !a.CalculateFavorPerDelegation(g, missing) && !a.CalculateFavorPerEmbassy(g, missing),
           "nonpositive rates skip traversal");
-    PlayerAdjustFavorFromDelegations delegation;
-    PlayerAdjustFavorFromEmbassies embassy;
+    GameEffects::Effects::PlayerAdjustFavorFromDelegations delegation;
+    GameEffects::Effects::PlayerAdjustFavorFromEmbassies embassy;
     check(delegation.Initialize(4 * 256 + 255) && delegation.Apply(a) && a.GetFavorPerDelegation() == 3 &&
           a.CalculateFavorPerDelegation(g, m.alive_majors) == 6, "only incoming delegations");
     check(embassy.Initialize(7 * 256 + 1) && embassy.Apply(a) && a.GetFavorPerEmbassy() == 5 &&
@@ -252,13 +252,13 @@ void TestDiplomaticFavor() {
     g.SetIsAllied(0, 3, 2, 6);
     a.ChangeAlliancePointsWithPlayer(2, 25);
     owner.ChangeAllianceFavorMultiplier(10);
-    c6::congress::AdjustPlayerAllianceFavorMultiplier alliance;
+    GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier alliance;
     check(alliance.Initialize(40 * 256 + 100) && alliance.SupportsRemove() && alliance.Apply(owner) &&
           owner.GetAllianceFavorMultiplier() == 50 &&
           a.CalcFavorPerTurnFromAlliances(g, m.alive_majors, owner, 1) == 6,
           "sum levels one and three before rounding");
     const auto rate = owner.GetDiplomaticFavorPerTurn(m, true);
-    using c6::congress::Source;
+    using Simulation::Congress::Source;
     check(rate.value_q8 == 15 * 256 && rate.steps_q8.at(10) == std::pair{Source::alliances, 6 * 256} &&
           rate.steps_q8.at(11) == std::pair{Source::delegation, 6 * 256} &&
           rate.steps_q8.at(12) == std::pair{Source::embassy, 5 * 256}, "live diplomacy in favor order");
@@ -280,11 +280,11 @@ void TestWearinessDistribution() {
     Fixture f;
     auto& player = f.p[0];
     auto& source = f.game.sources[0];
-    c6::found_city::Player cities;
-    c6::religion::PlayerReligion religion{0};
+    Simulation::FoundCity::Player cities;
+    GameCore::Player::Religion religion{0};
     source.cities = &cities;
     const auto city = [&](Id id, Int original, Int population) {
-        auto& record = cities.cities.try_emplace(id, c6::WorkerCityID{0, id}, religion).first->second;
+        auto& record = cities.cities.try_emplace(id, Simulation::WorkerCityID{0, id}, religion).first->second;
         record.identity.original_owner = original;
         record.city.population = population;
     };
@@ -335,10 +335,10 @@ void TestWearinessDistribution() {
           "enemy, peaceful, unrelated foreign, founded. Larger cities first, then roster order");
     check(!distribution.losses.GetCityWarWeariness(14) && !distribution.losses.GetCityWarWeariness(16) &&
           player.weariness[2] == 109, "subthreshold founder excluded from pool, no cost for zero population");
-    c6::AmenitySources amenities;
+    Simulation::AmenitySources amenities;
     amenities.city_id = 12;
     amenities.diplomacy = &distribution.losses;
-    check(c6::CityGrowth::GetAmenitiesLostFromWarWeariness(amenities) == 5, "growth reads the distribution");
+    check(GameCore::City::Growth::GetAmenitiesLostFromWarWeariness(amenities) == 5, "growth reads the distribution");
 
     player.at_war[1] = true;
     player.met[1] = player.met[2] = true;
@@ -346,24 +346,24 @@ void TestWearinessDistribution() {
     player.apply_weariness = [&] { distribution.ApplyWarWeariness(player, source); };
     player.DoTurn(1);
     check(rows.size() == 2 && matches(0, 12, 3) && matches(1, 13, 1) &&
-          c6::CityGrowth::GetAmenitiesLostFromWarWeariness(amenities) == 3,
+          GameCore::City::Growth::GetAmenitiesLostFromWarWeariness(amenities) == 3,
           "upkeep decays before descending opponent order and clears the previous rows");
-    distribution.economic = c6::Economic{100, false};
+    distribution.economic = Simulation::Economic{100, false};
     distribution.ApplyWarWeariness(player, source);
     check(rows.empty(), "disabled amenities skip all cities");
 }
 
 void TestWarModifiers() {
-    PlayerDiplomacy p;
-    AdjustPlayerWarmongerMultiplier scale;
+    GameCore::Player::Diplomacy p;
+    GameEffects::Effects::AdjustPlayerWarmongerMultiplier scale;
     check(!scale.amount_q8 && scale.Initialize() && scale.amount_q8 == 256 && scale.Initialize(-257) && scale.Apply(p) &&
           !scale.SupportsRemove() && !scale.Remove(p) && p.warmonger_scaling_q8 == -257,
           "warmonger multiplier keeps fraction and rejects removal");
     check(scale.Initialize(0x1000001) && scale.Apply(p) && p.warmonger_scaling_q8 == 0x1000000 &&
           scale.Initialize(INT32_MAX) && scale.amount_q8 == INT32_MIN, "binary32 rounding and low word");
-    c6::civics::GameCulture game;
-    c6::civics::PlayerCulture culture{game};
-    AdjustPlayerOtherGovernmentIntolerance intolerance;
+    GameCore::Game::Culture game;
+    GameCore::Player::Culture culture{game};
+    GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance intolerance;
     check(intolerance.Initialize() && intolerance.multiplier == 1 && !intolerance.flat_bonus &&
           intolerance.Apply(culture) && culture.GetOtherGovernmentIntoleranceMultiplier() == 512,
           "default intolerance adds one");
@@ -374,9 +374,9 @@ void TestWarModifiers() {
     p.ChangeAlliedWarWarmongerDiscount(INT32_MAX);
     p.ChangeJointWarExperienceRange(-1);
     p.ChangeJointWarPlunderMultiplier(2);
-    AdjustPlayerAlliedWarWarmongerDiscount discount;
-    AdjustPlayerJointWarExperience experience;
-    AdjustPlayerJointWarPlunder plunder;
+    GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount discount;
+    GameEffects::Effects::AdjustPlayerJointWarExperience experience;
+    GameEffects::Effects::AdjustPlayerJointWarPlunder plunder;
     check(discount.Initialize(511) && discount.discount == 1 && discount.Apply(p) &&
           p.allied_war_discount == INT32_MIN && discount.Remove(p) && p.allied_war_discount == INT32_MAX,
           "allied war discount wraps and removes");
@@ -386,7 +386,7 @@ void TestWarModifiers() {
     check(plunder.Initialize(-257) && plunder.multiplier == -2 && plunder.Apply(p) &&
           p.GetJointWarPlunderMultiplier() == 0 && plunder.Remove(p) && p.GetJointWarPlunderMultiplier() == 2,
           "negative Q8 rounds down");
-    AdjustPlayerMaxWarmongerPercent cap;
+    GameEffects::Effects::AdjustPlayerMaxWarmongerPercent cap;
     check(p.GetMaxWarmongerPercent() == INT32_MAX, "initial warmonger cap");
     p.SetMaxWarmongerPercent(80);
     check(cap.Initialize(45 * 256 + 1) && cap.max_percent == 45 && cap.Apply(p) &&
@@ -400,7 +400,7 @@ void TestWarModifiers() {
         return p.GetEnemyWarWearinessMultiplier() == 1 && p.GetDomesticWarWearinessMultiplier() == 2 &&
                p.GetOverallWarWearinessMultiplier() == 3;
     };
-    AdjustWarWeariness wear;
+    GameEffects::Effects::AdjustWarWeariness wear;
     check(wear.Initialize(-1, true, true, true) && wear.amount == -1 && wear.Apply(p) &&
           !p.GetEnemyWarWearinessMultiplier() && p.GetDomesticWarWearinessMultiplier() == 2 &&
           p.GetOverallWarWearinessMultiplier() == 3 && wear.Remove(p) && unchanged(), "enemy takes priority");
@@ -431,9 +431,9 @@ void TestAllianceModifiers() {
     a.ChangeAlliancePointsModifier(2);
     b.ChangeAlliancePointsForCommonEnemyModifier(-3);
     b.ChangeAlliancePointsForTradeModifier(5);
-    AdjustPlayerAlliancePointsForModifier flat;
-    AdjustPlayerAlliancePointsForCommonEnemyModifier enemy;
-    AdjustPlayerAlliancePointsForTradeModifier trade;
+    GameEffects::Effects::AdjustPlayerAlliancePointsForModifier flat;
+    GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier enemy;
+    GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier trade;
     check(flat.Initialize(257) && flat.amount == 1 && flat.Apply(a) && a.GetAlliancePointsModifier() == 3 &&
           enemy.Initialize(1024) && enemy.amount == 4 && enemy.Apply(b) &&
           b.GetAlliancePointsForCommonEnemyModifier() == 1 && trade.Initialize(-1) && trade.amount == -1 &&
@@ -474,7 +474,7 @@ void TestGrievanceModifiers() {
     auto& b = f.p[1];
     a.ChangeGrievanceGenerationModifier(5);
     b.ChangeGrievanceGenerationModifier(-10);
-    AdjustGrievanceGeneration generation;
+    GameEffects::Effects::AdjustGrievanceGeneration generation;
     check(generation.SupportsRemove() && generation.Initialize(30 * 256 + 15) && generation.amount == 30 &&
           generation.Apply(a) && a.GetGrievanceGenerationModifier() == 35, "generation effect");
     a.ApplyGrievancesFromPlayer(1, 0, g, 3, "ignored");
@@ -491,8 +491,8 @@ void TestGrievanceModifiers() {
           "both generation rates contribute before truncation");
     g.grievance_decay_rate = 4;
     a.ChangeGrievanceDecayModifier(5);
-    AdjustGrievanceDecay decay;
-    DisableGrievanceDecay stop;
+    GameEffects::Effects::AdjustGrievanceDecay decay;
+    GameEffects::Effects::DisableGrievanceDecay stop;
     check(decay.SupportsRemove() && decay.Initialize(45 * 256) && decay.amount == 45 && decay.Apply(a) &&
           a.GetGrievanceDecayModifier() == 50 && g.ComputeGrievanceChangePerTurn(0, 1, 5) == -6,
           "holder decay modifier");
@@ -513,12 +513,12 @@ void TestGrievanceModifiers() {
     a.ApplyGrievancesFromPlayer(1, 1, g, 10, "round");
     check(!g.grievance_log.back().amount && g.pairs.at(g.index(0, 1)).grievance_turn == 10,
           "nonzero input logs even after scaling to zero");
-    GrievanceLogItem blank;
+    GameCore::Game::GrievanceLogItem blank;
     check(blank.reason.empty() && blank.detail.empty(), "empty grievance keys");
-    GrievanceLogItem item{1, 3, 11, 8, "test", "value"};
-    GrievanceLogItem copy(item);
+    GameCore::Game::GrievanceLogItem item{1, 3, 11, 8, "test", "value"};
+    GameCore::Game::GrievanceLogItem copy(item);
     copy.reason += " copy";
-    GrievanceLogItem moved(std::move(copy));
+    GameCore::Game::GrievanceLogItem moved(std::move(copy));
     check(moved.player == 1 && moved.other == 3 && moved.turn == 11 && moved.amount == 8 &&
           moved.reason == "test copy" && moved.detail == "value" && item.reason == "test" &&
           copy.amount == 8, "copy and move both grievance keys and event fields");
@@ -539,9 +539,9 @@ void TestAllianceYields() {
     auto& d = f.p[3];
     a.alive_majors = {0, 3, 2, 1};
     const Id types[]{0x40c39831, 0xd22c5d65, 0xd71225de};
-    c6::deals::Treaties terms{g, {}, types};
+    Simulation::Deals::Treaties terms{g, {}, types};
     auto owner = std::make_shared<Int>(34);
-    AlliancePlayerResearchAgreement period;
+    GameEffects::Effects::AlliancePlayerResearchAgreement period;
     g.speed.cost_percent = 150;
     a.SetAllianceResearchTurns(3);
     check(period.Initialize(g.speed, 10 * 256 + 255, owner) && period.owner == owner && period.amount == 15 &&
@@ -549,16 +549,16 @@ void TestAllianceYields() {
           period.Remove(a, b) && !a.GetAllianceResearchTurns() && !b.GetAllianceResearchTurns(),
           "research period scales after conversion and removes to zero");
 
-    c6::research::GameTechs graph;
+    GameCore::Game::Techs graph;
     graph.nodes = {{0}, {1}};
     graph.definitions = {{100}, {100}};
     graph.iteration = {0, 1};
-    c6::research::PlayerTechs self{graph}, partner{graph};
+    GameCore::Player::Techs self{graph}, partner{graph};
     g.technologies = &graph;
     g.sources[0].techs = &self;
     g.sources[1].techs = &partner;
     a.SetAllianceScienceMultiplier(1);
-    AlliancePlayerScienceForAllyTechs science;
+    GameEffects::Effects::AlliancePlayerScienceForAllyTechs science;
     check(science.Initialize(20 * 256 + 1, owner) && science.owner == owner && science.Apply(a, b) &&
           b.alliance_science == 20 && !a.GetScienceMultiplierFromAlliances(terms), "no research ally");
     g.SetIsAllied(0, 1, 1, 4);
@@ -574,24 +574,24 @@ void TestAllianceYields() {
           !a.GetScienceMultiplierFromAlliances(terms) && !b.alliance_science, "ally knows owner technology");
 
     g.SetIsAllied(0, 2, 0, 4);
-    c6::test::ConstructionFixture live;
+    Simulation::Test::ConstructionFixture live;
     auto& ally = live.cities.players[2];
-    for (Id id : {5, 6}) ally.cities.try_emplace(id, c6::WorkerCityID{2, id}, live.grants.State(2).religion);
+    for (Id id : {5, 6}) ally.cities.try_emplace(id, Simulation::WorkerCityID{2, id}, live.grants.State(2).religion);
     g.sources[2].cities = &ally;
     std::vector<Id> visits;
     g.sources[2].culture_yield_q8 = [&](Id id) { visits.push_back(id); return 259; };
-    AlliancePlayerCultureSharingWithAlly culture;
+    GameEffects::Effects::AlliancePlayerCultureSharingWithAlly culture;
     a.SetAllianceCultureMultiplier(-1);
     check(culture.Initialize(33 * 256 + 127, owner) && culture.owner == owner && culture.Apply(a, c) &&
           c.alliance_culture == 33 && a.GetCultureFromAlliances(terms) == 168 &&
           visits == std::vector<Id>{5, 6} && culture.Remove(a, c) && !c.alliance_culture &&
           !a.GetCultureFromAlliances(terms), "percentage and each city truncate separately");
-    c6::tourism::Player tourist{0}, other{2};
-    AlliancePlayerTourismSharingWithAlly tourism;
+    Simulation::Tourism::Player tourist{0}, other{2};
+    GameEffects::Effects::AlliancePlayerTourismSharingWithAlly tourism;
     check(tourism.Initialize(767, owner) && tourism.owner == owner && tourism.Apply(tourist, other) &&
           tourist.alliance_percent == 2 && other.alliance_percent == 2 && tourism.Remove(tourist, other) &&
           !tourist.alliance_percent && !other.alliance_percent, "tourism writes to existing player components");
-    AlliancePlayerEnvoyPointsPerAllyTributary envoys;
+    GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary envoys;
     a.SetAllianceEnvoysIncrease(8);
     check(envoys.Initialize(-1, owner) && envoys.owner == owner && envoys.Apply(a, c) &&
           a.alliance_envoys == -1 && c.alliance_envoys == -1 && envoys.Remove(a, c) &&
@@ -599,8 +599,8 @@ void TestAllianceYields() {
 
     g.SetIsAllied(0, 3, 2, 4);
     g.sources[0].cities = &live.cities.players[0];
-    AlliancePlayerFaithIncomeFromAllyReligion faith;
-    AlliancePlayerReligiousPressure pressure;
+    GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion faith;
+    GameEffects::Effects::AlliancePlayerReligiousPressure pressure;
     a.SetAllianceFaithFromCitizens(1);
     a.SetAllianceReligiousPressureIncrease(1);
     check(faith.Initialize(513, owner) && faith.owner == owner && faith.Apply(a, d) && d.alliance_faith == 2 &&
@@ -669,18 +669,18 @@ void TestPlayerAlliance() {
     auto& b = f.p[1];
     a.IndividualSetHasAllied(6, 0, g, 1);
     check(f.signals.empty(), "invalid player");
-    c6::religion::PlayerReligion religion{0};
-    c6::found_city::Player cities[2];
+    GameCore::Player::Religion religion{0};
+    Simulation::FoundCity::Player cities[2];
     for (Int i : {0, 1}) {
-        cities[i].cities.try_emplace(3, c6::WorkerCityID{i, 3}, religion);
+        cities[i].cities.try_emplace(3, Simulation::WorkerCityID{i, 3}, religion);
         g.sources[i].cities = &cities[i];
     }
-    c6::initialization::Player roster;
+    GameCore::Player::Instance roster;
     roster.city_order = {3, 1};
-    cities[0].cities.try_emplace(1, c6::WorkerCityID{0, 1}, religion);
+    cities[0].cities.try_emplace(1, Simulation::WorkerCityID{0, 1}, religion);
     g.sources[0].roster = &roster;
     std::vector<Int> order;
-    g.effects.displace_spies = [&](c6::WorkerCityID key, Int other) {
+    g.effects.displace_spies = [&](Simulation::WorkerCityID key, Int other) {
         check(key.owner == 1 - other, "spy visitor");
         order.push_back(key.id == 1 ? 2 : key.owner);
     };
@@ -735,9 +735,9 @@ void TestPoints() {
     f.p[1].alliance_modifier = 3;
     g.effects.same_society = [](Int a, Int b) { return a == 0 && b == 1 ? 0 : -1; };
     for (Int enemy : {2, 3}) for (Int owner : {0, 1}) g.war_types[g.index(enemy, owner)] = 0;
-    c6::Map map{44, 26, true, false};
-    c6::trade::Manager trade{map};
-    const c6::WorkerCityID one{0, 1}, two{0, 2}, three{1, 3};
+    GameCore::Map::IInstance map{44, 26, true, false};
+    GameCore::Trade::Manager trade{map};
+    const Simulation::WorkerCityID one{0, 1}, two{0, 2}, three{1, 3};
     trade.cities = {{one}, {two}, {three}};
     auto route = [&](auto from, auto to) {
         trade.graph.AddPath(from, to, {1, 2});
@@ -795,13 +795,13 @@ void TestOccupation() {
     g.grievance_decay_rate = 6;
     g.possess_capital = 12;
     g.possess_city = 3;
-    c6::city_transfer::Diplomacy occ[2];
+    GameCore::AI::Diplomatic occ[2];
     occ[0].occupying[1] = occ[1].occupying[0] = true;
     g.sources[0].occupation = &occ[0];
     g.sources[1].occupation = &occ[1];
-    c6::religion::PlayerReligion religion{1};
-    c6::found_city::Player cities;
-    auto& city = cities.cities.try_emplace(7, c6::WorkerCityID{1, 7}, religion).first->second;
+    GameCore::Player::Religion religion{1};
+    Simulation::FoundCity::Player cities;
+    auto& city = cities.cities.try_emplace(7, Simulation::WorkerCityID{1, 7}, religion).first->second;
     city.original_capital = true;
     city.identity.original_owner = 0;
     g.sources[1].cities = &cities;
@@ -814,20 +814,20 @@ void TestOccupation() {
     g.ChangeGrievanceScore(0, 1, 1, 2);
     check(g.ComputeGrievanceChangePerTurn(0, 1, 2) == 3 && g.ComputeGrievanceChangePerTurn(1, 0, 2) == 3,
           "occupation signs and capital precedence");
-    c6::identity::Player player{.id=1};
-    c6::identity::Context world{};
-    c6::governors::Rules rules;
-    c6::City capital{1, 0};
-    c6::identity::CulturalIdentity host{capital, 0, {21, 12}};
+    GameCore::Player::CulturalIdentity player{.id=1};
+    Simulation::Identity::Context world{};
+    Simulation::Governors::Rules rules;
+    Simulation::City capital{1, 0};
+    GameCore::City::CulturalIdentity host{capital, 0, {21, 12}};
     host.capital = true;
-    c6::governors::Site site{7, host};
-    c6::governors::Governors governors{player, world, rules, {&site, 1}};
+    Simulation::Governors::Site site{7, host};
+    GameCore::Player::Governors governors{player, world, rules, {&site, 1}};
     auto& governor = governors.instances[2];
     governor.id = 0x20002;
     governor.assigned = site.key();
     g.sources[1].governors = &governors;
-    const c6::governors::AdjustGovernorAlliancePoints points{5};
-    const c6::governors::AdjustGovernorGrievenceScore score{7, 2};
+    const GameEffects::Effects::AdjustGovernorAlliancePoints points{5};
+    const GameEffects::Effects::AdjustGovernorGrievenceScore score{7, 2};
     points.Apply(governors, governor);
     score.Apply(governors, governor);
     governor.AddModifiedGrievancePoints(-1, 3);
@@ -899,7 +899,7 @@ void TestTurn() {
 void TestResearch() {
     Fixture f;
     auto& g = f.game;
-    c6::research::GameTechs graph;
+    GameCore::Game::Techs graph;
     for (Int i = 0; i < 5; ++i) {
         graph.nodes.push_back({i});
         graph.definitions.push_back({100});
@@ -907,7 +907,7 @@ void TestResearch() {
     }
     graph.definitions[4].repeatable = true;
     graph.iteration = {2, -1, 1, 0, 3, 4};
-    c6::research::PlayerTechs a{graph}, b{graph};
+    GameCore::Player::Techs a{graph}, b{graph};
     a.acquired[0] = true;
     b.acquired[2] = b.acquired[3] = b.acquired[4] = true;
     b.boost_triggered[1] = true;
@@ -931,7 +931,7 @@ void TestResearch() {
     std::vector<Int> awards;
     for (Int owner : {0, 1}) {
         g.sources[owner].research_effects.boost = [&, owner](auto type, Int tech, Int, Int source) {
-            if (type != c6::research::BoostReport::triggered) return;
+            if (type != Simulation::Research::BoostReport::triggered) return;
             check(source == 5 && (!owner || a.boost_triggered[1]), "ordered boosts with source five");
             awards.push_back(tech);
         };
